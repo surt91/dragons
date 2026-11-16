@@ -361,6 +361,14 @@ export type KampfStufe = (typeof KAMPF_STUFEN)[number];
 export const KAMPF_LAGE = { grenzen: [0.88, 1.0, 1.12] as const } as const;
 
 /**
+ * Einschätzung eines Kampfs vor der Nennung (vorläufig, abzunehmen): Im Kampf zählt vor allem, ob der Drache gegen seinen
+ * Losgegner gewinnt (Sieger vor Verlierern). Die Siegquote kommt aus `versuche` Kämpfen, zur Hälfte durchschnittlich
+ * (Führung `p[0]`), zur Hälfte aufmerksam geführt (`p[1]`); ab `favorit` Favorit, ab `podium` Podestkandidat, ab
+ * `aussenseiter` Außenseiter, darunter chancenlos.
+ */
+export const KAMPF_AUSSICHT = { versuche: 16, p: [0.5, 0.8] as const, favorit: 0.75, podium: 0.5, aussenseiter: 0.15 } as const;
+
+/**
  * Wertung des Kampfs (vorläufig, abzunehmen): je gewonnenem Gang `band` Punkte für das abgerissene Band und nach der
  * Deutlichkeit `gang` (knapp, klar, überlegen); am Ende je eigenes Band, das noch hängt, `jeEigenesBand`. Ein Sieg zählt
  * `sieg` dazu: So stehen Sieger vor Verlierern, unter ihnen entscheiden die Punkte (`kampfwertung`). Sieger ist, wer mehr

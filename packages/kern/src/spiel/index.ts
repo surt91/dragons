@@ -19,7 +19,7 @@ export {
   KRUG_BAUCH, FUEHRUNG, KEINE_HANDHABUNG, type Handhabung, type ZielForm, type BahnRegel, type RennstreckeDef,
   PROBEN_KULISSEN, PROBE, KARTE_LESEN, KARTE_LESEN_GRUENDE, GELAENDE, LANDMARKEN, HIMMELSRICHTUNGEN, type ProbenKulisse,
   type ProbenAufgabeDef, type ProbenDisziplin, type GelaendeId, type LandmarkeId, type Himmelsrichtung, type HinweisArt, type KartenDef,
-  KOMMANDOS, KOMMANDO, ZEICHEN, FEINE_ZEICHEN, AUFLOESUNG, RINGREGELN, KAMPF_STUFEN, KAMPF_LAGE, type KampfStufe, RINGREGEL_REIHENFOLGE, KAMPF, KAMPF_PUNKTE, ANSAGE, KAMPF_TECHNIK,
+  KOMMANDOS, KOMMANDO, ZEICHEN, FEINE_ZEICHEN, AUFLOESUNG, RINGREGELN, KAMPF_STUFEN, KAMPF_LAGE, KAMPF_AUSSICHT, type KampfStufe, RINGREGEL_REIHENFOLGE, KAMPF, KAMPF_PUNKTE, ANSAGE, KAMPF_TECHNIK,
   type Kommando, type KommandoDef, type Zeichen, type FeinesZeichen, type PaarungDef, type RingregelDef, type KampfAttribut,
 } from './daten/minispiele.ts';
 /** Minispiele, deren Ergebnis die Wertung ist (ADR 0021): die Logik von Rennen und Zielschießen ohne DOM. */
@@ -221,7 +221,7 @@ export {
   type Startvorbereitung, type GegnerAnzeige, type Nennung, type Nennungen, type NennungsOptionen, type PersonalFuehrung, EINER_JE_GESTUET_TEXT,
 } from './wettbewerb.ts';
 export {
-  startaussicht, anschlagbrett, kampfAushang, pokale, ranglistenZeilen, ergebnisWorte, type ErgebnisWorte, EINSCHAETZUNG_NAMEN, type RanglistenZeile, type Pokal, type Startaussicht,
+  startaussicht, kampfSiegquote, anschlagbrett, kampfAushang, pokale, ranglistenZeilen, ergebnisWorte, type ErgebnisWorte, EINSCHAETZUNG_NAMEN, type RanglistenZeile, type Pokal, type Startaussicht,
   type Aussichtsstufe, type Einschaetzung, type AussichtZahlen, type Anschlagbrett, type AnschlagEintrag,
 } from './wettbewerb-anzeige.ts';
 export {

@@ -13,7 +13,7 @@ import type { SpielArt } from './arten.ts';
 /** Merkmale, die der Richter am Aussehen vergleicht. */
 export type StandardMerkmal =
   | 'bauplan' | 'hornTyp' | 'rumpfLaenge' | 'farbton' | 'rueckenTyp' | 'schwanzSpitze' | 'musterTyp'
-  | 'fluegel' | 'schnauze' | 'kontrast' | 'kamm' | 'musterGroesse';
+  | 'fluegel' | 'schnauze' | 'kontrast' | 'kamm' | 'musterGroesse' | 'schillern';
 
 export interface StandardMerkmalDef {
   /** Anzeigename auf der Standardtafel. */
@@ -44,12 +44,14 @@ export const STANDARD_MERKMALE: Readonly<Record<StandardMerkmal, StandardMerkmal
   kontrast: { name: 'Musterkontrast', messung: 'linear', toleranz: 0.3, locus: 'PCONT', wert: 'kontrast' },
   kamm: { name: 'Kopfkamm', messung: 'linear', toleranz: 4, locus: 'CREST', wert: 'kamm' },
   musterGroesse: { name: 'Mustergröße', messung: 'linear', toleranz: 0.5, locus: 'PSCALE', wert: 'groesse' },
+  // Z-gebunden: Männchen zeigen den Mittelwert ihrer beiden Allele, Weibchen ihr einziges (`IRI`).
+  schillern: { name: 'Schillern', messung: 'linear', toleranz: 0.2, locus: 'IRI', wert: 'schillern' },
 };
 
 /** Reihenfolge auf der Standardtafel: erst die Artmerkmale, dann die Zuchtziele. */
 export const STANDARD_REIHENFOLGE: readonly StandardMerkmal[] = [
   'bauplan', 'hornTyp', 'rumpfLaenge', 'farbton', 'musterTyp', 'kontrast', 'musterGroesse', 'rueckenTyp', 'schwanzSpitze',
-  'fluegel', 'schnauze', 'kamm',
+  'fluegel', 'schnauze', 'kamm', 'schillern',
 ];
 
 export interface IdealstandardDef {
@@ -68,7 +70,7 @@ export interface IdealstandardDef {
 const ARTMERKMALE = { bauplan: 2, hornTyp: 1, rumpfLaenge: 1 } as const;
 
 /**
- * Idealstandards der spielbaren Arten (Startwerte, ADR 0011, Lindwurm ADR 0017). Je sieben Zuchtziele, davon meist
+ * Idealstandards der spielbaren Arten (Startwerte, ADR 0011, Lindwurm ADR 0017, Himmelsdrache ADR 0029). Je sieben Zuchtziele, davon meist
  * zwei bis drei rezessiv (Rückenkamm, Schwanzspitze, Musterung – nur reinerbig sichtbar, dafür braucht man das Labor),
  * die übrigen intermediär (bei Mischerbigen halb sichtbar). Allelhäufigkeit im Wildbestand 10–30 %.
  */
@@ -101,10 +103,18 @@ export const IDEALSTANDARD: Readonly<Record<SpielArt, IdealstandardDef>> = {
     // Die Keule zeigt sich schon mischerbig: halbes Gewicht, sonst streut die Standardtreue der Wildtiere zu weit.
     toleranzen: { farbton: 25, kontrast: 0.1, musterGroesse: 0.3, schnauze: 0.35 },
   },
+  // Himmelsdrache: fliederfarben wie der Abendhimmel, Netzmuster, riesiges Muster, mittlerer Kontrast, feine Schnauze,
+  // kleiner Kopfkamm, Opalschimmer. Mähne, Quaste und Geweih bleiben Kennzeichen der Art (Bauplan, Hörner). Nur das
+  // Netz ist rezessiv; der Opalschimmer ist Z-gebunden, mischerbige Männchen liegen dazwischen.
+  himmelsdrache: {
+    ideal: { HUE: 'flieder', PAT: 'netz', PSCALE: 'riesig', PCONT: 'mittel', SNOUT: 'fein', CREST: 'klein', IRI: 'opal' },
+    gewichte: { ...ARTMERKMALE, farbton: 2, musterTyp: 1, musterGroesse: 1, kontrast: 0.5, schnauze: 0.5, kamm: 1, schillern: 1 },
+    toleranzen: { farbton: 55, schnauze: 0.2 },
+  },
 };
 
 /**
- * Standard für Arten des Genetik-Katalogs, die noch nicht im Spiel sind (Himmelsdrache): der typische Vertreter
+ * Standard für Arten des Genetik-Katalogs, die noch nicht im Spiel sind (heute keine): der typische Vertreter
  * der Art, verglichen in den bisherigen Merkmalen. Wildtiere erreichen hier fast immer über 85 %.
  */
 export const DURCHSCHNITTSSTANDARD: Readonly<Partial<Record<StandardMerkmal, number>>> = {

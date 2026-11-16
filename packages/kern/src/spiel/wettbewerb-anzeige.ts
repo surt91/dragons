@@ -7,13 +7,14 @@ import { type Festtag, type Veranstaltung, festtagInWoche, veranstaltung } from 
 import { eigenerDrache } from './grundlagen.ts';
 import { type Disziplin, type Korridor, type Liga, type Platzierung, type Spielstand, type StartErgebnis } from './typen.ts';
 import {
-  type KorridorEinfluss, gegnerfeld, imKorridor, kampfBeiP, kampfgegnerIndex, korridorEinfluesse, leistungsbezug, runde, startbedingungen,
+  type KorridorEinfluss, type Minispielaufgabe, gegnerfeld, imKorridor, kampfBeiP, kampfgegnerIndex, korridorEinfluesse, leistungsbezug, runde, startbedingungen,
 } from './wettbewerb-wertung.ts';
-import { RINGREGELN, type RingregelDef } from './daten/minispiele.ts';
+import { KAMPF_AUSSICHT, RINGREGELN, type RingregelDef } from './daten/minispiele.ts';
+import { erzeugePilot } from './minispiele/kampf.ts';
 import { ringregelVon } from './festtage.ts';
 import { stellwerte } from './stellwerte.ts';
-import { inHeutigerEinheit, ordnung, ordnungFuer, platzUnter } from './wettbewerb-einheit.ts';
-import { ergebnisBeiP } from './wettbewerb-leistung.ts';
+import { inHeutigerEinheit, kampfwertung, ordnung, ordnungFuer, platzUnter } from './wettbewerb-einheit.ts';
+import { aufgabenSeed, ergebnisBeiP } from './wettbewerb-leistung.ts';
 import {
   type GegnerAnzeige, type Nennung, type Nennungen, gegnerAnzeigen, gestundeteGebuehr, nennungen, personalFuer, pruefeSelbstFuehren,
   pruefeStart, rufDeckelText, startzahlenSichtbar, zugangsGrund,
@@ -137,8 +138,9 @@ export function startaussicht(stand: Spielstand, veranstaltungId: string, drache
   const teilnehmer = ohneLos.length + (los === null ? 0 : 1) + 1;
   const bestenfalls = platzBei(1);
   const mittel = platzBei(ASSISTENZ_P);
-  const einschaetzung: Einschaetzung = bestenfalls > v.preisgeld.length ? 'chancenlos'
+  const nachPlatz: Einschaetzung = bestenfalls > v.preisgeld.length ? 'chancenlos'
     : mittel === 1 ? 'favorit' : mittel <= v.preisgeld.length ? 'podium' : 'aussenseiter';
+  const { einschaetzung, siegquote } = einschaetzungDerDisziplin(bed.aufgabe, nachPlatz);
   const gemessen = startzahlenSichtbar(stand);
   const anzeigen = gegnerAnzeigen(stand, v, gegner);
   let text: string;
@@ -148,7 +150,9 @@ export function startaussicht(stand: Spielstand, veranstaltungId: string, drache
     const plaetze = stufen.map((x) => x.platz);
     const besterPlatz = Math.min(...plaetze);
     const schlechtesterPlatz = Math.max(...plaetze);
-    text = einschaetzung === 'chancenlos'
+    text = siegquote !== null
+      ? `${EINSCHAETZUNG_NAMEN[einschaetzung].charAt(0).toUpperCase()}${EINSCHAETZUNG_NAMEN[einschaetzung].slice(1)}: gewinnt etwa ${Math.round(siegquote * 10) * 10} % der Kämpfe gegen den Losgegner.`
+      : einschaetzung === 'chancenlos'
       ? `Chancenlos: bestenfalls Platz ${bestenfalls} von ${teilnehmer}.`
       : besterPlatz === schlechtesterPlatz
         ? `${EINSCHAETZUNG_NAMEN[einschaetzung]}: Platz ${besterPlatz} von ${teilnehmer}, fast unabhängig vom Spiel.`
@@ -165,6 +169,36 @@ export function startaussicht(stand: Spielstand, veranstaltungId: string, drache
     assistenzmodus: stand.einstellungen.assistenzmodus, einschaetzung, text,
     zuSchlagen: bestenZuerst.length > 0 ? { sieg: bestenZuerst[0]!, podest: bestenZuerst[2] ?? null } : null,
   };
+}
+
+/**
+ * Einschätzung je Modus der Disziplin: im Feld nach dem Platz (wie bisher), im Zweikampf nach der Siegquote gegen den
+ * Losgegner (`kampfSiegquote`) – dort zählt vor allem der Sieg, der Platz unter den Siegern hängt an wenigen Punkten.
+ */
+function einschaetzungDerDisziplin(a: Minispielaufgabe, nachPlatz: Einschaetzung): { readonly einschaetzung: Einschaetzung; readonly siegquote: number | null } {
+  switch (a.disziplin) {
+    case 'kampf': {
+      const q = kampfSiegquote(a);
+      const k = KAMPF_AUSSICHT;
+      return { einschaetzung: q >= k.favorit ? 'favorit' : q >= k.podium ? 'podium' : q >= k.aussenseiter ? 'aussenseiter' : 'chancenlos', siegquote: q };
+    }
+    case 'schau': case 'rennen': case 'zielschiessen': return { einschaetzung: nachPlatz, siegquote: null };
+    default: return a satisfies never;
+  }
+}
+
+/**
+ * Wie oft der Drache gegen seinen Losgegner gewinnt, durchschnittlich bis aufmerksam geführt (`KAMPF_AUSSICHT`): Anteil
+ * der Siege aus Kämpfen mit verschiedenen Piloten (eigene Seeds, der Kampf selbst bleibt derselbe).
+ */
+export function kampfSiegquote(a: Extract<Minispielaufgabe, { disziplin: 'kampf' }>): number {
+  const k = KAMPF_AUSSICHT;
+  let siege = 0;
+  for (let i = 0; i < k.versuche; i++) {
+    const p = k.p[i % k.p.length]!;
+    if (kampfwertung(kampfBeiP(a, p, erzeugePilot(p, aufgabenSeed(a.aufgabe.seed, `aussicht:${i}`))).eigen).sieg) siege++;
+  }
+  return siege / k.versuche;
 }
 
 // ---------------------------------------------------------------- Anschlagbrett

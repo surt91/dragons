@@ -7,7 +7,7 @@
 -->
 <script lang="ts">
   import {
-    ARTEN, type ArtId, FARBSCHLAG, type FarbschlagFortschritt, SPIEL_ARTEN, type SpielArt, anerkannteFarbschlaege, farbschlagFortschritt, istSpielArt, meldeFarbschlagAn,
+    ARTEN, FARBSCHLAG, type FarbschlagFortschritt, SPIEL_ARTEN, type SpielArt, anerkannteFarbschlaege, farbschlagFortschritt, meldeFarbschlagAn,
     pruefeFarbschlag,
   } from '@drachen/kern';
   import Urkunde from '../lib/komponenten/Urkunde.svelte';
@@ -54,8 +54,11 @@
   const tierName = (id: string): string => s.drachen[id]?.rufname ?? id;
   /** Ausprägung mit großem Anfangsbuchstaben („Dunkel“ statt „dunkel“). */
   const gross = (x: string): string => x.charAt(0).toLocaleUpperCase('de') + x.slice(1);
-  /** „des Funkendrachen“, „des Lindwurms“; Arten außerhalb des Spiels haben keine Farbschläge. */
-  const genitiv = (a: ArtId): string => (istSpielArt(a) ? ART_GENITIV[a] : ARTEN[a].name);
+  /**
+   * „des Funkendrachen“, „des Lindwurms“. Seit dem Himmelsdrachen (ADR 0029) sind alle Arten des Genetik-Katalogs im
+   * Spiel; kommt dort eine Art hinzu, die noch nicht spielbar ist, meldet der Aufruf mit `f.art` einen Typfehler.
+   */
+  const genitiv = (a: SpielArt): string => ART_GENITIV[a];
 </script>
 
 <Fenster breite="breit" titel="Farbschläge" untertitel="Lohn: Urkunde und Ruf +{FARBSCHLAG.ruf}" onschliessen={schliessen}>

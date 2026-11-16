@@ -2,7 +2,7 @@
 import type { ArtId } from '../daten/referenz-aussehen.ts';
 import { artFrequenzen, erzeugeGruender } from '../genetik/gruender.ts';
 import { GEN_KATALOG } from '../genetik/katalog.ts';
-import { setzeGenotyp } from '../genetik/genom.ts';
+import { genotyp, setzeGenotyp } from '../genetik/genom.ts';
 import { ausdruecken } from '../genetik/phaenotyp.ts';
 import type { AllelId, Geschlecht, Individuum, LocusId } from '../genetik/typen.ts';
 import { reineArt } from '../kreuzbarkeit.ts';
@@ -81,7 +81,10 @@ export function erzeugeWildDrache(art: ArtId, zufall: Zufall, o: WildtierOptione
     individuum = erzeugeGruender(art, zufall, { id: o.id, geschlecht: o.geschlecht });
   }
   let genom = individuum.genom;
-  for (const [locus, allele] of Object.entries(o.genotypen ?? {})) genom = setzeGenotyp(genom, locus, allele, o.id);
+  for (const [locus, allele] of Object.entries(o.genotypen ?? {})) {
+    // Z-gebundene Loci (Schillern) tragen Weibchen nur einmal: Dann gilt das erste Allel der Vorgabe.
+    genom = setzeGenotyp(genom, locus, allele.slice(0, genotyp(genom, locus).length), o.id);
+  }
   const ph = ausdruecken(genom, { musterSeed: individuum.musterSeed });
 
   const basis = reifeZiel(o.alter);

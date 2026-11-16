@@ -27,6 +27,7 @@ export const ART_GENITIV: Readonly<Record<SpielArt, string>> = {
   wyvern: 'Wyvern',
   funkendrache: 'Funkendrachen',
   lindwurm: 'Lindwurms',
+  himmelsdrache: 'Himmelsdrachen',
 };
 
 export const jahreszeitName = (j: Jahreszeit): string => JAHRESZEIT_NAMEN[j];

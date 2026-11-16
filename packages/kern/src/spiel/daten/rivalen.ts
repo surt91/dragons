@@ -54,8 +54,9 @@ export interface ZuechterDef {
  *
  * Wahl der Gesichter (vorläufig): die beiden stärksten Gestüte (Ammerland, Glutgrund), die beiden mit +1 % (Kaltfurt,
  * Silberquell) und das schwächste (Wolkenweid) – so gibt es einen Rivalen, den man früh schlagen kann, und zwei, an
- * denen man sich bis in die Königliche Liga misst; alle drei Lieblingsarten sind vertreten. Feldfüller bleiben die
- * drei Gestüte aus der Mitte ohne eigenes Profil (Nebelmoor, Rabenstein, Dornenhag).
+ * denen man sich bis in die Königliche Liga misst; alle Lieblingsarten sind vertreten (Kaltfurt züchtet seit ADR 0029
+ * Himmelsdrachen). Feldfüller bleiben die drei Gestüte aus der Mitte ohne eigenes Profil (Nebelmoor, Rabenstein,
+ * Dornenhag).
  */
 export const ZUECHTER = {
   ammerland: {
@@ -71,12 +72,12 @@ export const ZUECHTER = {
   nebelmoor: null,
   kaltfurt: {
     name: 'Ricarda Kaltfurt', anrede: '', zug: 'ehrgeizig', rolle: 'die ehrgeizige Aufsteigerin',
-    beschreibung: 'Sie hat den Zwinger vom Vater übernommen und will ihn ganz nach oben bringen. Ihre Wyvern sind schnell '
-      + 'und hart trainiert. Sie führt Buch über jede Niederlage, auch über deine.',
+    beschreibung: 'Sie hat den Zwinger vom Vater übernommen und will ihn ganz nach oben bringen. Als Einzige im Land '
+      + 'züchtet sie Himmelsdrachen, ausdauernd und hart trainiert. Sie führt Buch über jede Niederlage, auch über deine.',
     stimme: 'knapp und spitz, zählt Siege und Niederlagen',
     gruss: 'Bis zum nächsten Fest', unterschrift: 'Ricarda Kaltfurt',
     disziplin: 'rennen', heimatliga: 'regional',
-    namen: ['Pfeilwind', 'Sturmkante', 'Frostflug', 'Klingenschwinge', 'Eilwind', 'Kaltblitz'],
+    namen: ['Pfeilwind', 'Sturmkante', 'Frostflug', 'Wolkenklinge', 'Eilwind', 'Kaltblitz'],
   },
   rabenstein: null,
   silberquell: {

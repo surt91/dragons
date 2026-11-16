@@ -397,12 +397,13 @@ function artenDerKlasse(v: Veranstaltung): readonly SpielArt[] {
 }
 
 /**
- * Wer das Feld stellt: die Rivalen-Gestüte, in Klassen nur seltener Arten (Artklasse Lindwurm, Bodenrennen) die
- * Gastgestüte aus deren Heimat (`GAST_GESTUETE`, ADR 0017).
+ * Wer das Feld stellt: die Rivalen-Gestüte, in Klassen nur seltener Arten (Artklassen Lindwurm und Himmelsdrache,
+ * Bodenrennen) die Gastgestüte aus deren Heimat (`GAST_GESTUETE`, ADR 0017, 0029).
  */
 function teilnehmendeGestuete(v: Veranstaltung): { readonly gestuete: readonly RivaleDef[]; readonly gast: boolean } {
-  const gast = artenDerKlasse(v).every((a) => SPIEL_ART[a].verbreitung.art === 'selten');
-  return { gestuete: gast ? GAST_GESTUETE : RIVALEN, gast };
+  const arten = artenDerKlasse(v);
+  const gast = arten.every((a) => SPIEL_ART[a].verbreitung.art === 'selten');
+  return { gestuete: gast ? GAST_GESTUETE.filter((g) => arten.includes(g.schwerpunkt)) : RIVALEN, gast };
 }
 
 /** Mischt eine Liste mit festem Zufall (Fisher-Yates). */

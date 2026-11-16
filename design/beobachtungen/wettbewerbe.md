@@ -7,8 +7,8 @@ Disziplinen, Klassen, Lindwurm und Bodenrennen (ADR 0017), Zielschießen (ADR 00
 | Punkt | Quelle | Status | Idee |
 |---|---|---|---|
 | Artklassen der Schau stehen nur Drachen dieser Art offen; Mischlinge starten in der offenen Klasse (neue Regel aus der Umsetzung) | Kern-Bericht Block 1 | beobachten | im Spieltest prüfen, ob Kreuzungen dadurch zu wenig Startmöglichkeiten haben |
-| Idealstandard für Lindwurm und Himmelsdrache fehlt | Kern-Bericht Block 1 | geplant | Lindwurm erledigt (`b53e94c`, [ADR 0017](../entscheidungen/0017-lindwurm-als-vierte-art.md)); Himmelsdrache nach 1.0 |
-| Schau-Minispiel wertet die Schwanzlänge (`minispiele/schau/logik.ts`): Der längere Schwanz des Himmelsdrachen (245 statt 220) hebt diesen Teilwert leicht | Überarbeitung 2026-11-11 | beobachten | beim nächsten Balancing der Schau mitprüfen |
+| Idealstandard für Lindwurm und Himmelsdrache fehlt | Kern-Bericht Block 1 | erledigt | Lindwurm `b53e94c` ([ADR 0017](../entscheidungen/0017-lindwurm-als-vierte-art.md)); Himmelsdrache `7e419a0` ([ADR 0029](../entscheidungen/0029-himmelsdrache-als-fuenfte-art.md)) |
+| Schau-Minispiel wertet die Schwanzlänge (`minispiele/schau/logik.ts`): Der längere Schwanz des Himmelsdrachen (245 statt 220) hebt diesen Teilwert leicht | Überarbeitung 2026-11-11 | erledigt | geprüft mit ADR 0029: kein unverdienter Vorteil. Die Stärken entscheiden nur, welches Merkmal im Moment die beste Wahl ist; die Güte eines Moments ist auf die angebotenen Merkmale normiert (`momentQualitaet`). Der Himmelsdrache liegt beim Schwanz mit 0,69 zwischen Glutdrache (0,66) und Wyvern (0,75), der Lindwurm hat 0,85. Ihm fehlt dafür das Merkmal Flügel. Nichts geändert |
 
 ## Lindwurm und Bodenrennen
 
@@ -19,6 +19,17 @@ Disziplinen, Klassen, Lindwurm und Bodenrennen (ADR 0017), Zielschießen (ADR 00
 | Lindwurm-Gestüt gewinnt in den ersten zwei Jahren öfter als das Funkendrachen-Gestüt (43–58 % statt 30–40 %); Grund sind die zufälligen Gründer der Probe, das Bodenrennen der Dorfliga ist so leicht wie das Flugrennen für Funkendrachen | Langzeit-Probe 2026-11-15 ([balancing.md](../balancing.md#lindwurm-als-vierte-art-und-bodenrennen-2026-11-15)) | beobachten | mit der Startdrachen-Wahl ein Lindwurm-Lehrpaar wie beim Funkendrachen |
 | Flugtechniken (Blitzstart, Thermikflug, Steilkurve) und Bodentechniken (Schnellstoß, Gleichschritt, Geröllgang) sind neue Texte ohne Spieltest | ADR 0017 (Nachtrag) | beobachten | im Spieltest lesen |
 | Minispiel am Boden: Kulisse gezeichnet wie das Flugrennen (prozedural, kein Bild); Geröllhang statt Himmel, Felstore, Sonnensteine; der Schrittmacher ist immer ein Lindwurm und sieht dem eigenen Lindwurm sehr ähnlich | Bodenrennen in der App | beobachten | im Spieltest: Lesbarkeit, ob der Hang „hangauf/hangab“ verständlich ist; Schrittmacher farbig absetzen |
+
+## Himmelsdrache (ADR 0029)
+
+| Punkt | Quelle | Status | Idee |
+|---|---|---|---|
+| **Zur Abnahme:** Rufschwelle 40, Idealstandard mit neuem Merkmal „Schillern“ (Opal im Wildbestand 15 % statt 5 %), Gastgestüte von der Wolkenterrasse, Felder (Flugrennen Regional 1, Königlich 1,5), Rivalin Kaltfurt | Himmelsdrache 2026-11-17 | zur Abnahme | Zahlen in `SPIEL_ART`, `IDEALSTANDARD`, `NPC_FELD`, `GAST_GESTUETE` |
+| Flugrennen der höheren Ligen sind mit Himmelsdrachen im Feld etwas leichter: Dritter im Mittel 2 % (Regional) bzw. 3 % (Königlich) langsamer, weil Himmelsdrachen langsamer fliegen als die Wyvern, die sie teils ersetzen; der simulierte Spieler startet öfter im Regionalrennen | Langzeit-Probe 2026-11-17 | beobachten | Gewicht `NPC_FELD[liga].rennArten.flug.himmelsdrache` senken, falls Rennen im Spieltest zu leicht werden |
+| Das Flugrennen der Dorfliga ist für ein Himmelsdrachen-Gestüt so leicht wie für das Funkendrachen-Gestüt; im Dorf gewinnt es etwas öfter (Dorf-Siegquote der Jahre 1–2 41 % statt 30–40 %), wie beim Lindwurm wegen der zufälligen Gründer der Probe | Langzeit-Probe 2026-11-17 | beobachten | mit der Startdrachen-Wahl |
+| Der Odem ist bei allen Arten ein Feuerball, auch beim Himmelsdrachen (Wind), Wyvern (Gift) und Lindwurm (Erde); das Element wirkt im Zielschießen nicht | Himmelsdrache 2026-11-17 | beobachten | Odem je Element zeichnen (Farbe, Form), wenn Elemente im Spiel eine Rolle bekommen |
+| In der Ringvorführung fehlt dem Himmelsdrachen wie dem Lindwurm das Merkmal „Flügel“; mag ein Richter Flügel nicht, ist diese Abneigung für ihn wirkungslos | Himmelsdrache 2026-11-17 | beobachten | – |
+| Test „Gelege mit einem Ei“ des Lindwurms (`lindwurm.test.ts`) erzeugt in jedem Seed dasselbe Tier (die Nummer im leeren Gestüt bestimmt den Zufall), prüft also nur ein Weibchen | Himmelsdrache 2026-11-17 | offen | wie im Test des Himmelsdrachen mehrere Tiere in einem Stand |
 
 ## Zielschießen
 

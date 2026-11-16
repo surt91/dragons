@@ -162,9 +162,10 @@ describe('Lindwurm im Spiel: Standard, Artklasse, Händler, Deckkatalog (ADR 001
       expect(ohne.some((a) => hauptart(a.drache.artanteile) === 'lindwurm')).toBe(false);
       expect(mitLw.filter((a) => hauptart(a.drache.artanteile) === 'lindwurm')).toHaveLength(1);
       expect(mitLw.slice(0, ohne.length)).toEqual(ohne);
-      // Auch neben der namhaften Zucht: Sie bleibt das letzte Angebot.
+      // Auch neben der namhaften Zucht: Sie bleibt das letzte Angebot, davor stehen die seltenen Arten.
       const namhaft = mit(RUF.namhafteZuchtAb);
-      expect(hauptart(namhaft.at(-2)!.drache.artanteile)).toBe('lindwurm');
+      expect(namhaft.slice(ohne.length, -1).map((a) => hauptart(a.drache.artanteile))).toContain('lindwurm');
+      expect(VERBREITETE_ARTEN).toContain(hauptart(namhaft.at(-1)!.drache.artanteile));
     }
   });
 
@@ -174,11 +175,13 @@ describe('Lindwurm im Spiel: Standard, Artklasse, Händler, Deckkatalog (ADR 001
       const roh = deckruedenDerSaison(seed, 30);
       const lw = roh.filter((d) => hauptart(d.artanteile) === 'lindwurm');
       expect(lw).toHaveLength(1);
-      expect(roh.at(-1)!.id).toBe(lw[0]!.id);
+      // Die Rüden seltener Arten stehen hinter denen der verbreiteten.
+      const verbreitet = roh.filter((d) => (VERBREITETE_ARTEN as readonly string[]).includes(hauptart(d.artanteile) ?? ''));
+      expect(roh.slice(0, verbreitet.length)).toEqual(verbreitet);
       const unten = { ...basis, gestuet: { ...basis.gestuet, ruf: LINDWURM_RUF - 1, geld: 5000 } };
       const oben = { ...basis, gestuet: { ...basis.gestuet, ruf: LINDWURM_RUF, geld: 5000 } };
-      expect(deckkatalog(unten).map((r) => r.id)).toEqual(roh.slice(0, -1).map((d) => d.id));
-      expect(deckkatalog(oben).map((r) => r.id)).toEqual(roh.map((d) => d.id));
+      expect(deckkatalog(unten).map((r) => r.id)).toEqual(verbreitet.map((d) => d.id));
+      expect(deckkatalog(oben).map((r) => r.id)).toEqual([...verbreitet, lw[0]!].map((d) => d.id));
       expect(pruefePartner(unten, lw[0]!.id)).toMatch(/gibt es in dieser Jahreszeit nicht/);
       expect(pruefePartner(oben, lw[0]!.id)).toBeNull();
       expect(deckkatalog(oben).at(-1)!.artId).toBe('lindwurm');

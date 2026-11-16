@@ -102,6 +102,8 @@ interface Ressourcen {
   uni: Record<UniformName, WebGLUniformLocation | null>;
   vao: WebGLVertexArrayObject;
   aniso: EXT_texture_filter_anisotropic | null;
+  /** Anisotrope Filterung der Teile (höchstens 8): einmal je Kontext gelesen, `getParameter` wartet auf die Grafik. */
+  anisoStufe: number;
   /** Weiße 1×1-Textur für Befehle ohne Teil oder Maske. */
   weiss: WebGLTexture;
 }
@@ -143,9 +145,10 @@ function ressourcenAnlegen(gl: WebGL2RenderingContext): Ressourcen {
   gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE);
   // Erweiterungen gelten nach der Rückkehr eines Kontexts nur, wenn sie neu angefordert werden
   const aniso = gl.getExtension('EXT_texture_filter_anisotropic');
+  const anisoStufe = aniso ? Math.min(8, gl.getParameter(aniso.MAX_TEXTURE_MAX_ANISOTROPY_EXT) as number) : 1;
   const weiss = neueTextur(gl, gl.CLAMP_TO_EDGE, gl.CLAMP_TO_EDGE);
   gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([255, 255, 255, 255]));
-  return { programm: p, attr, uni, vao, aniso, weiss };
+  return { programm: p, attr, uni, vao, aniso, anisoStufe, weiss };
 }
 
 /** Voreingestellte Stärke der Musterlasur auf Papier (Auflage B: Muster prominenter). */
@@ -291,7 +294,7 @@ export class DrachenRenderer {
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, bild);
     gl.generateMipmap(gl.TEXTURE_2D);
     const aniso = res.aniso;
-    if (aniso) gl.texParameterf(gl.TEXTURE_2D, aniso.TEXTURE_MAX_ANISOTROPY_EXT, Math.min(8, gl.getParameter(aniso.MAX_TEXTURE_MAX_ANISOTROPY_EXT) as number));
+    if (aniso) gl.texParameterf(gl.TEXTURE_2D, aniso.TEXTURE_MAX_ANISOTROPY_EXT, res.anisoStufe);
     this.texturen.set(url, { tex, breite: bild.width, hoehe: bild.height });
     this.verworfen.delete(url);
   }

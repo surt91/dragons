@@ -13,7 +13,7 @@ import {
 } from '@drachen/kern';
 import { fenster, zumRaum } from '../lib/fenster.ts';
 import { RASTER, type Raster } from '../lib/trophaeenzimmer.ts';
-import { bild, gibtBild } from './bilder.ts';
+import { bild, erstesBild, gibtBild } from './bilder.ts';
 import {
   EHRENPLATZ_HOEHE, TROPHAEENZIMMER_VARIANTEN, WAND, WANDSTUECK_PLATZ, ZELLE, rasterRechteck,
 } from './daten/trophaeenzimmer.ts';
@@ -21,8 +21,8 @@ import { anker, anzahl, drachenAussehen, flaeche, grundSzene, requisite } from '
 import { PLAKETTE_FLAECHE, PLAKETTE_ZOOM, TROPHAEEN_ZOOM_ZIMMER, stueckAnsicht, stueckHoehe } from './trophaeen.ts';
 import type { Flaeche, Hotspot, Objekt, Polygon, RaumDef, RaumKontext, Szene, Variante } from './typen.ts';
 
-/** Bild der Urkunde an der Wand, bis die Wandstücke eigene Bilder haben (als Platzhalter vermerkt). */
-const WANDSTUECK_BILD = 'kontor/trophaee-urkunde';
+/** Ersatz für ein Wandstück ohne eigenes Bild (`trophaeenzimmer/wandstueck-<id>`): die gerahmte Urkunde, als Platzhalter vermerkt. */
+const WANDSTUECK_ERSATZ = 'kontor/trophaee-urkunde';
 
 /** Rand um ein Stück in seinem Feld (Bühnenpixel). */
 const RAND = 8;
@@ -161,8 +161,10 @@ export function aufbauenTrophaeenzimmer(k: RaumKontext, v: Variante): Szene {
   for (const w of z.wandstuecke) {
     if (w.seit === null) continue;
     const a = WANDSTUECK_PLATZ[w.id];
+    const { bild: wb, ersatz } = erstesBild(`trophaeenzimmer/wandstueck-${w.id}`, WANDSTUECK_ERSATZ);
     objekte.push({
-      art: 'bild', id: `wandstueck-${w.id}`, anker: `wandstueck-${w.id}`, bild: WANDSTUECK_BILD, x: a.x, y: a.y, h: a.h, platzhalter: true, schatten: false,
+      art: 'bild', id: `wandstueck-${w.id}`, anker: `wandstueck-${w.id}`, bild: wb, x: a.x, y: a.y, h: a.h, schatten: false,
+      ...(ersatz ? { platzhalter: true } : {}),
       hotspot: { text: `${w.name} – ansehen`, aktion: fenster({ art: 'wandstueck', id: w.id }), zeiger: 'ansehen' },
     });
   }

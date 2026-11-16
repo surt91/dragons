@@ -41,5 +41,13 @@ export const GLUECKSBRINGER = {
 export type GlueckId = keyof typeof GLUECKSBRINGER;
 export const GLUECK_IDS = Object.keys(GLUECKSBRINGER) as readonly GlueckId[];
 
-/** Grenzen für alle Glücksbringer zusammen: höchstens so viele Punkte, so viel Anteil „glänzend“, so viel Schutz. */
-export const GLUECK_GRENZEN = { punkte: 10, anteil: 0.2, faktor: 0.5 } as const;
+/**
+ * Grenzen für alle Glücksbringer zusammen, je Wirkungsart: höchstens so viele Punkte, so viel Anteil „glänzend“, als
+ * Faktor auf die Erschöpfung nicht unter diesen Wert.
+ */
+export const GLUECK_GRENZEN = { chance: 10, guete: 0.2, schutz: 0.5 } as const satisfies Readonly<Record<GlueckWirkung['art'], number>>;
+
+/** Wirkung in Worten für die Planung (die Chance zeigt die Planung als Punkte). */
+export const GLUECK_WIRKUNG_WORT = {
+  chance: null, guete: 'öfter glänzend', schutz: 'weniger Erschöpfung',
+} as const satisfies Readonly<Record<GlueckWirkung['art'], string | null>>;

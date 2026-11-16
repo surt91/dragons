@@ -70,7 +70,7 @@ export {
   type ExpeditionId, type ExpeditionErfolgDef, type ExpeditionZugabeDef, type EinflussArt,
 } from './daten/expeditionen.ts';
 export {
-  GLUECKSBRINGER, GLUECK_IDS, GLUECK_GRENZEN, type GluecksbringerDef, type GlueckWirkung,
+  GLUECKSBRINGER, GLUECK_IDS, GLUECK_GRENZEN, GLUECK_WIRKUNG_WORT, type GluecksbringerDef, type GlueckWirkung,
 } from './daten/gluecksbringer.ts';
 export { wirkendeGluecksbringer, glueckswirkung, type WirkenderGluecksbringer } from './gluecksbringer.ts';
 export {
@@ -78,7 +78,7 @@ export {
   type WerkbankInfo, type RezeptInfo, type RezeptZustand, type ZutatInfo, type EsseDrache,
 } from './werkbank.ts';
 export {
-  expeditionen, expeditionsPlanung, pruefeExpedition, brecheAuf, kundschafterStufe, werteWort,
+  expeditionen, expeditionsPlanung, pruefeExpedition, brecheAuf, kundschafterStufe,
   type EinflussPosten, type ExpeditionInfo, type ExpeditionZustand, type ExpeditionsPlanung, type ExpeditionsKandidat, type AusruestungsZeile,
 } from './expedition.ts';
 export {

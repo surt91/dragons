@@ -15,6 +15,7 @@ import {
 } from '../../src/index.ts';
 import type { AusflugErgebnisDef, AusflugSzeneDef } from '../../src/spiel/daten/ausfluege.ts';
 import { vermerkeSzene } from '../../src/spiel/ausflug.ts';
+import { aussichtsPunkte } from '../../src/spiel/expedition.ts';
 import { aendereDrache, fuegeTierHinzu, leeresGestuet, reich } from './hilfen.ts';
 
 /** Gestüt mit Labor in der Werkstatt-Stufe und gebauter Werkbank, dazu ein erwachsener Drache mit kräftigem Odem. */
@@ -429,7 +430,7 @@ describe('Erreichbarkeit in Teil 3: keine Sackgasse, kein Kreis', () => {
 /** Rang einer Einschätzung, um Richtungen zu vergleichen. */
 const RANG = { schwer: 0, machbar: 1, leicht: 2 } as const;
 const kandidat = (s: Spielstand, id: ExpeditionId, d: string, w?: number) => expeditionsPlanung(s, id, w).kandidaten.find((k) => k.drachenId === d)!;
-const summe = (s: Spielstand, id: ExpeditionId, d: string, w?: number) => kandidat(s, id, d, w).einfluesse.reduce((n, x) => n + x.punkte, 0);
+const summe = (s: Spielstand, id: ExpeditionId, d: string, w?: number) => aussichtsPunkte(s, id, d, w).summe;
 
 describe('Expeditionen: Einflüsse, Güte, Glücksbringer, Wildfang', () => {
   it('jeder Einfluss wirkt in die richtige Richtung: Erfahrung, Kundschafterin, Glücksbringer, Dauer, Versuche', () => {

@@ -8,7 +8,7 @@
 -->
 <script lang="ts">
   import {
-    EINFLUSS_NAMEN, EXPEDITION_TEXTE, brecheAuf, expeditionsPlanung, pruefeExpedition, type ProbenEinschaetzung, unterwegs, werteWort,
+    EINFLUSS_NAMEN, EXPEDITION_TEXTE, brecheAuf, expeditionsPlanung, pruefeExpedition, type ProbenEinschaetzung, unterwegs,
   } from '@drachen/kern';
   import Fenster from './Fenster.svelte';
   import Aktionsknopf from '../lib/komponenten/Aktionsknopf.svelte';
@@ -108,7 +108,7 @@
             {#each gewaehlt.einfluesse as e, i (i)}
               <li data-einfluss={e.art}>
                 <span><strong>{EINFLUSS_NAMEN[e.art]}</strong> <span class="klein leise">{e.was}</span></span>
-                <span class="wirkung" class:minus={e.punkte < 0}>{e.art === 'werte' ? werteWort(e.punkte) : `+${Math.round(e.punkte)}`}</span>
+                <span class="wirkung" class:minus={!e.hilft}>{e.wirkung}</span>
               </li>
             {/each}
           </ul>

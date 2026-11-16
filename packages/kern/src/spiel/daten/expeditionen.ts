@@ -228,6 +228,14 @@ export const EINFLUSS_NAMEN = {
   dauer: 'mehr Zeit', versuche: 'frühere Versuche',
 } as const satisfies Readonly<Record<EinflussArt, string>>;
 
+/**
+ * Wie die Planung einen Posten zeigt: als Wort (die Werte des Drachen, damit verborgene Ausprägungen verborgen bleiben)
+ * oder als Punkte. Ein neuer Einfluss muss das hier entscheiden.
+ */
+export const EINFLUSS_ANZEIGE = {
+  werte: 'wort', wesen: 'punkte', erfahrung: 'punkte', kundschafterin: 'punkte', gluecksbringer: 'punkte', dauer: 'punkte', versuche: 'punkte',
+} as const satisfies Readonly<Record<EinflussArt, 'wort' | 'punkte'>>;
+
 /** Güte einer gelungenen Expedition in Worten. */
 export const GUETE_NAMEN = {
   knapp: 'knapp gelungen', gelungen: 'gelungen', glaenzend: 'glänzend gelungen',

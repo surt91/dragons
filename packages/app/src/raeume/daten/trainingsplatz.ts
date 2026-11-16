@@ -1,7 +1,7 @@
 /**
  * Trainingsplatz (ADR 0022) als Panorama im Freien (2800 px, scrollt): eine Wiese mit Zaun und vier Stellplätzen
- * nebeneinander. Auf drei stehen die Anlagen (Präsentationsring, Flugparcours, Schießstand) als eingesetzte Bildteile je
- * Stufe; der vierte bleibt frei für den Kampfring. Ungebaute Anlagen zeigen nur die Wiese.
+ * nebeneinander. Darauf stehen die Anlagen (Präsentationsring, Flugparcours, Schießstand, Kampfring) als eingesetzte
+ * Bildteile je Stufe. Ungebaute Anlagen zeigen nur die Wiese.
  *
  * Maßstab: Menschenmaß im Freien, etwas näher als die Stadt (Weltmaßstab 0,36: ein Mensch ≈ 200 px). Keine Drachen.
  * Der Hintergrund ist gemalt (werkzeuge/raeume: Skizze nach `layout.TRAININGSPLATZ`, dieselben Stellplätze wie hier,
@@ -16,13 +16,10 @@ import type { Anker, Variante } from '../typen.ts';
 
 export const TRAININGSPLATZ_BREITE = 2800;
 
-/** Zahl der Stellplätze im Bild: drei Anlagen und einer für den Kampfring. */
+/** Zahl der Stellplätze im Bild: einer je Anlage. */
 export const STELLPLAETZE = 4;
 
-/**
- * Stellplatz jeder Anlage (1 … `STELLPLAETZE`). Vollständig über die Anlagen: Kommt der Kampfring dazu, verlangt der
- * Compiler hier seinen Platz (frei ist Nummer 4).
- */
+/** Stellplatz jeder Anlage (1 … `STELLPLAETZE`). Vollständig über die Anlagen: Eine neue verlangt hier ihren Platz. */
 export const STELLPLATZ_DER_ANLAGE = {
   praesentationsring: 1,
   flugparcours: 2,
@@ -53,10 +50,8 @@ export const ANLAGEN_LAGE = {
   'flugparcours-2': { x: 1057, y: 740, b: 592 },
   'schiessstand-1': { x: 1615, y: 745, b: 453 },
   'schiessstand-2': { x: 1666, y: 747, b: 492 },
-  // Platzhalter (Kampf im Kern, Bilder folgen): Mitte des vierten Stellplatzes, bis der Kampfring gemalt ist
-  // (design/beobachtungen/raeume-und-bilder.md).
-  'kampfring-1': { x: 2390, y: 745, b: 520 },
-  'kampfring-2': { x: 2390, y: 745, b: 560 },
+  'kampfring-1': { x: 2396, y: 728, b: 543 },
+  'kampfring-2': { x: 2396, y: 736, b: 731 },
 } as const satisfies Readonly<Record<AnlageBild, Anker>>;
 
 function stellplatzAnker(): Record<string, Anker> {

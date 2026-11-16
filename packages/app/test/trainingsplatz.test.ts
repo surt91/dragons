@@ -87,8 +87,7 @@ describe('Raum Trainingsplatz', () => {
       expect(Math.abs(a.y - (y0 + fuss![1] * (y1 - y0))), `${schluessel} y`).toBeLessThanOrEqual(1);
       expect(Math.abs((a.b ?? 0) - (x1 - x0)), `${schluessel} b`).toBeLessThanOrEqual(1);
     };
-    // Platzhalter (Kampf im Kern, Bilder folgen): Der Kampfring hat noch kein gemaltes Bild und keine Herkunft.
-    for (const [k, a] of Object.entries(ANLAGEN_LAGE)) if (gibtBild(`trainingsplatz/${k}`)) pruefe(`trainingsplatz/${k}`, a, 0);
+    for (const [k, a] of Object.entries(ANLAGEN_LAGE)) pruefe(`trainingsplatz/${k}`, a, 0);
     // Übersicht: Bild mit 344 px Seitenreserve, Anker im Kern
     for (const k of ['trainingsplatz', 'trainingsplatz-winter']) pruefe(`hof/${k}`, HOF.anker[k]!, 344);
   });
@@ -99,10 +98,9 @@ describe('Raum Trainingsplatz', () => {
     expect(o).toContain('anlage-flugparcours');
     expect(o).not.toContain('anlage-schiessstand');
     expect(o).toContain('coach-flugjockey-wendel');
-    // Platzhalter (Kampf im Kern, Bilder folgen): Der Kampfring zeigt bis zu seinem Bild einen erkennbaren Platzhalter.
     for (const a of ANLAGEN) for (const stufe of [1, 2]) {
-      if (a === 'kampfring') expect(anlagenBild(a, stufe).ersatz, `${a}-${stufe}`).toBe(true);
-      else expect(gibtBild(gebaeudeBild(a, stufe)), `${a}-${stufe}`).toBe(true);
+      expect(gibtBild(gebaeudeBild(a, stufe)), `${a}-${stufe}`).toBe(true);
+      expect(anlagenBild(a, stufe).ersatz, `${a}-${stufe}`).toBe(false);
     }
     const ring = szeneFuer('trainingsplatz', demo).objekte.find((x) => x.id === 'anlage-flugparcours');
     expect(ring?.art === 'bild' && ring.bild).toBe('trainingsplatz/flugparcours-2');

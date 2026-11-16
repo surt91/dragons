@@ -1,0 +1,103 @@
+{
+  "art": "insitu",
+  "auftrag": "tp-kampfring-1",
+  "seed": 3,
+  "prompt": "Image 1 shows a wide summer meadow of a training ground with a low wooden fence, trees and a small shed at the back and a sandy path in front with a red rectangular frame drawn on it. Draw a round sparring ring with ribbon posts exactly inside the red frame, filling it: a round sparring ring for dragons standing on the meadow, seen from the front and a little from above: a flat circle of trampled, reddish-brown sand, edged all around by a low kerb of half-buried round logs about knee high, with a narrow gap in the front; around it stand eight sturdy wooden posts, a little taller than a man, and from the top of each post hang long coloured cloth ribbons in red, blue and white, fluttering a little; the sand inside is empty. It carries no letters, numbers, symbols or writing of any kind. Draw it from the same viewpoint as the room, in the same light, at the size of the frame and with the same line width as the room around it. It casts no shadow, and no shadow is painted anywhere. Then remove the red frame completely and keep everything else in image 1 exactly unchanged. Same hand-coloured pen drawing: warm brown ink line work with fine hatching, transparent watercolour washes and cream paper left open for the lights; no opaque paint, no smooth digital shading, no white borders or white outlines around anything.",
+  "referenzen": [
+    "app:trainingsplatz/trainingsplatz (Ausschnitt ab 1733,300, 1.5-fach, roter Zielrahmen (2110, 500, 2670, 760))"
+  ],
+  "hintergrund": "trainingsplatz/trainingsplatz",
+  "hintergrund_blob": "68adf4d582232f457e5f572cf4d27ea689af6426",
+  "rahmen": [
+    2110,
+    500,
+    2670,
+    760
+  ],
+  "fenster": [
+    1733,
+    300,
+    1.5
+  ],
+  "stil": "papier-federaquarell",
+  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+  "werkzeug": "werkzeuge/raeume/insitu.py",
+  "dauer": 18.2,
+  "freistellen": {
+    "prompt": "Keep the sparring ring and its posts exactly as it is, with all its parts and colours. Paint everything else in the picture – the background, the walls, the floor and everything around it – in one flat, uniform pure green colour (#00FF00) without any texture, lines or shading. Nothing else changes.",
+    "seed": 3,
+    "ausschnitt": [
+      172,
+      93,
+      1600,
+      897
+    ]
+  },
+  "registrierung": {
+    "massstab": 1.0,
+    "dx": 4,
+    "dy": -2,
+    "korrelation": 0.7247
+  },
+  "urteil": "ok",
+  "bbox_buehne": [
+    2117.7,
+    502.7,
+    2661.0,
+    728.0
+  ],
+  "zoom": 1.5,
+  "guete": 19.39,
+  "stem": "tp-kampfring-1:s3",
+  "messung": {
+    "rechteck": [
+      158,
+      163,
+      1600,
+      807
+    ],
+    "drift_ring": 19.35,
+    "drift_global": 27.58,
+    "registrierung": {
+      "massstab": 1.01,
+      "dx": 0,
+      "dy": 2,
+      "korrelation": 0.7349
+    },
+    "flaeche_geraet": 188995,
+    "soll_flaeche": 180180,
+    "flaeche_objekt": 344333,
+    "flaeche_umfeld": 303130,
+    "randberuehrung": 0.0,
+    "hintergrund_anteil": 0.008,
+    "unten": 641,
+    "oben": 305,
+    "mitte_x": 990,
+    "hoehe": 415,
+    "breite": 1176,
+    "fuss_abstand": -29,
+    "mitte_abstand": 4,
+    "ok": true,
+    "schatten_bbox": [
+      503,
+      242,
+      1492,
+      717
+    ],
+    "glanz_bbox": [
+      389,
+      238,
+      1584,
+      671
+    ],
+    "freistellen": {
+      "iou_differenzmaske": 0.482,
+      "versatz": [
+        2,
+        -4
+      ]
+    },
+    "massstab_ist": 0.99
+  },
+  "geliefert": "2026-11-16 17:29"
+}

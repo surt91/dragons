@@ -779,6 +779,22 @@ AUFTRAEGE: dict[str, dict] = {
         ("zielschiessen-zinn", "a small pewter target-shooting trophy",
          "a small round target disc of dull grey pewter with raised concentric rings on a short column, on a square "
          "light wooden base, standing on the shelf; no crown, no ribbon."),
+        # Kampf (ADR 0028, 2026-11-16): zwei Drachen, die sich aufgerichtet gegenüberstehen, wie das große Bild
+        # (v1, Seeds 3–6, ohne „narrow“: Drachen mit ausgebreiteten Flügeln, fast 100 px breit – der Platz im
+        # Schrank ist 55 px)
+        ("kampf-gold", "a gilded sparring trophy",
+         "a narrow gilded figure, twice as tall as wide, of two small dragons rearing up close together face to "
+         "face with their wings folded and their front claws raised against each other, a short ribbon at each "
+         "one's neck, a small crown on the plinth between their feet, on a low round plinth on a small square dark "
+         "wooden base, standing on the shelf."),
+        ("kampf-messing", "a brass sparring trophy",
+         "a narrow brass figure, twice as tall as wide, of two small dragons rearing up close together face to face "
+         "with their wings folded and their front claws raised against each other, a red and blue band around the "
+         "plinth, on a small square dark wooden base, standing on the shelf; no crown."),
+        ("kampf-zinn", "a small pewter sparring trophy",
+         "a small narrow figure of dull grey pewter, twice as tall as wide, of two little dragons rearing up close "
+         "together face to face with folded wings, on a low round plinth on a small square light wooden base, "
+         "standing on the shelf; no crown, no ribbon."),
     )},
     **{f"kontor-trophaee-{k}": {"basis": b_, "was": w, "kurz": "trophy", "wie": wie}
        for k, b_, w, wie in (
@@ -891,6 +907,14 @@ AUFTRAEGE: dict[str, dict] = {
          "a simple target range on the meadow: three round targets of bound straw with painted red rings, each "
          "standing upright on a wooden easel, in a row towards the back, and in front on the left a low wooden "
          "bench with five brown clay jugs standing on it."),
+        # Kampfring (ADR 0028, 2026-11-16): rund statt oval, Pfosten mit Bändern statt Bretterbande, damit er sich vom
+        # Präsentationsring auf Stellplatz 1 klar unterscheidet
+        ("kampfring-1", 2390, 560, 260, "a round sparring ring with ribbon posts", "sparring ring and its posts",
+         "a round sparring ring for dragons standing on the meadow, seen from the front and a little from above: a "
+         "flat circle of trampled, reddish-brown sand, edged all around by a low kerb of half-buried round logs "
+         "about knee high, with a narrow gap in the front; around it stand eight sturdy wooden posts, a little "
+         "taller than a man, and from the top of each post hang long coloured cloth ribbons in red, blue and "
+         "white, fluttering a little; the sand inside is empty."),
     )},
     **{f"tp-{n}": {"basis": f"tp-{n[:-1]}1", "ausbau": True, "hoeher": hh, "was": w, "kurz": k, "wie": wie}
        for n, hh, w, k, wie in (
@@ -909,6 +933,14 @@ AUFTRAEGE: dict[str, dict] = {
          "it is now a long shooting range: a straight lane of trampled sand runs from the front far back to a row "
          "of four straw targets in front of a tall backstop wall of wooden planks, and at the side of the lane stand "
          "two tall poles with white wind vanes and long streamers. The bench with the jugs stays in front."),
+        ("kampfring-2", 1.65, "sparring ring", "arena with fire bowls, judges' bench and stand",
+         "it is now a small arena, no wider than before: the ring, its sand, its log kerb and the posts with the "
+         "ribbons stay exactly the same and the same size; just in front of the ring, on its left and on its right "
+         "but still within the width of the ring, stand two round iron fire bowls on short stone pillars "
+         "with small flames burning in them; directly behind the ring stands a small wooden stand with two rising "
+         "rows of plank benches under a plain dark-green canvas roof, and in the middle of it, raised a little, a "
+         "long wooden judges' bench with a carved front panel. The meadow to the left and to the right stays "
+         "empty."),
     )},
     # Trainingsplatz auf der Übersicht (hof-sommer, Bildpixel = Kern-x + 344): Anker trainingsplatz (Fuß x 320,
     # y 565, b 210) auf der freien Wiese links vom Kontor, unter dem Labor; deckt dort nur Busch und Stein
@@ -945,8 +977,10 @@ AUFTRAEGE: dict[str, dict] = {
 }
 
 
-for _n in ("kontor-trophaee-schau-zinn", "kontor-trophaee-zielschiessen-zinn"):
+for _n in ("kontor-trophaee-schau-zinn", "kontor-trophaee-zielschiessen-zinn", "kontor-trophaee-kampf-zinn"):
     AUFTRAEGE[_n]["massstab_min"] = 0.6   # Dorfpokale bewusst klein
+# Das dunkelgrüne Zeltdach der Arena wurde mit dem grünen Schlüssel halb durchsichtig (Zaun schien durch)
+AUFTRAEGE["tp-kampfring-2"]["schluessel"] = "magenta"
 
 
 def app_auftraege(muster: list[str]) -> list[str]:

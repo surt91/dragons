@@ -29,6 +29,18 @@ const hash = (h) => async (page) => {
 
 const taste = (t) => async (page) => page.keyboard.press(t);
 
+/** Hotspot über die Liste für Tastatur und Bildschirmleser auslösen (wie `Spieler.hotspot` der Prüfungen). */
+const hotspot = (text) => async (page) => {
+  const ok = await page.evaluate((t) => {
+    const k = [...document.querySelectorAll('nav[aria-label^="Dinge im Raum"] button')].find((x) => x.textContent.includes(t));
+    if (!k) return false;
+    k.focus();
+    k.click();
+    return true;
+  }, text);
+  if (!ok) throw new Error(`Hotspot „${text}“ nicht gefunden`);
+};
+
 /** Bedingungen, ab denen ein Schritt sichtbar begonnen hat (vorher gilt „bereit“ nicht). */
 const fensterOffen = (art) => `document.querySelector('[data-raum]')?.dataset.fenster === '${art}' && !!document.querySelector('[data-fensterschicht] [data-fenstertitel]')`;
 const FENSTER_ZU = `!document.querySelector('[data-fensterschicht] [data-fenstertitel]')`;
@@ -70,14 +82,19 @@ export const SZENEN = {
     ],
   },
   fenster: {
-    adresse: '/?demo=zucht#/kontor',
+    // Fenster über die Hotspot-Liste öffnen (`?fenster=` wirkt nur beim Laden der Seite)
+    adresse: '/?demo=zucht#/box/D3',
     schritte: [
-      { name: 'steckbrief', bis: fensterOffen('steckbrief'), tun: hash('#/kontor?fenster=steckbrief:D3') },
+      { name: 'steckbrief', bis: fensterOffen('steckbrief'), tun: hotspot('Steckbrief von') },
       { name: 'schliessen', bis: FENSTER_ZU, tun: taste('Escape') },
-      { name: 'zuchtbuch', bis: fensterOffen('zuchtbuch'), tun: hash('#/kontor?fenster=zuchtbuch:D3') },
+      { name: 'kontor', tun: hash('#/kontor') },
+      { name: 'zuchtbuch', bis: fensterOffen('zuchtbuch'), tun: hotspot('Zuchtbuch:') },
       { name: 'schliessen2', bis: FENSTER_ZU, tun: taste('Escape') },
-      { name: 'anschlagbrett', bis: fensterOffen('anschlagbrett'), tun: hash('#/stadt?fenster=anschlagbrett') },
-      { name: 'paarungsbuch', bis: fensterOffen('paarung'), tun: hash('#/bruthaus?fenster=paarung') },
+      { name: 'stadt', tun: hash('#/stadt') },
+      { name: 'anschlagbrett', bis: fensterOffen('anschlagbrett'), tun: hotspot('Anschlagbrett:') },
+      { name: 'schliessen3', bis: FENSTER_ZU, tun: taste('Escape') },
+      { name: 'bruthaus', tun: hash('#/bruthaus') },
+      { name: 'paarungsbuch', bis: fensterOffen('paarung'), tun: hotspot('Paarungsbuch') },
     ],
   },
   weiter: {

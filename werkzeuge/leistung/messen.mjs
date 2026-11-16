@@ -346,8 +346,10 @@ function zusammenfassen(laeufe, distOrdner) {
   const gemessen = laeufe.filter((l) => !l.profil && !l.abbruch);
   const profiliert = laeufe.find((l) => l.profil && !l.abbruch);
   const schritte = {};
-  for (const name of Object.keys(gemessen[0]?.schritte ?? {})) {
-    const kennzahlen = Object.keys(gemessen[0].schritte[name]).filter((k) => typeof gemessen[0].schritte[name][k] === 'number' || gemessen[0].schritte[name][k] === null);
+  // Schritte und Kennzahlen aus dem ersten Lauf (mit `--wiederholungen 0` aus dem Profillauf)
+  const muster = gemessen[0] ?? profiliert;
+  for (const name of Object.keys(muster?.schritte ?? {})) {
+    const kennzahlen = Object.keys(muster.schritte[name]).filter((k) => typeof muster.schritte[name][k] === 'number' || muster.schritte[name][k] === null);
     schritte[name] = Object.fromEntries(kennzahlen.map((k) => [k, statistik(gemessen.map((l) => l.schritte[name]?.[k]))]));
     const nie = gemessen.filter((l) => l.schritte[name]?.stillMs === null).length;
     if (nie) schritte[name].nieStill = nie;

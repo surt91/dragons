@@ -5,7 +5,7 @@
 import { type Aussehen, type ArtId, type Bauplan, type Pose, REFERENZ_AUSSEHEN } from '@drachen/kern';
 import { describe, expect, it } from 'vitest';
 import {
-  BOXTUER_VARIANTEN, HALTUNGSPROFILE, POSEN, allePunkte, bauen, bildDaten, bildInhalt, bildRahmen, nackenForm, rollWinkel,
+  BOXTUER_MAUL, BOXTUER_VARIANTEN, HALTUNGSPROFILE, POSEN, allePunkte, bauen, bildDaten, bildInhalt, bildRahmen, nackenForm, rollWinkel,
   tuerHoehe, zeichenplan, type Geometrie,
 } from '../src/index.ts';
 import { ersteUnendliche } from './hilfen.ts';
@@ -248,6 +248,21 @@ describe('Boxtür-Pose', () => {
       expect(doesen.bbox.maxY, art).toBeLessThan(wach.bbox.maxY);
       expect(doesen.befehle.find((b) => b.name === 'kopf')?.material.auge?.zu, art).toBe(true);
       expect(wach.befehle.find((b) => b.name === 'kopf')?.material.auge?.zu, art).toBe(false);
+    }
+  });
+
+  it('fressend kaut: Die Stufen öffnen das Maul verschieden weit, Kopf und Hals bleiben, wo sie sind', () => {
+    for (const art of ARTEN) {
+      const a = REFERENZ_AUSSEHEN[art];
+      const stufen = BOXTUER_MAUL.fressen.map((_, kauStufe) => zeichenplan(a, { pose: 'boxtuer', variante: 'fressen', kauStufe }));
+      expect(stufen.length, art).toBeGreaterThan(1);
+      for (const p of stufen.slice(1)) {
+        expect(p.auge, art).toEqual(stufen[0]!.auge);
+        expect(p.tuer, art).toEqual(stufen[0]!.tuer);
+        expect(p.kopfTief, art).toBe(stufen[0]!.kopfTief);
+      }
+      const unterkiefer = (p: (typeof stufen)[number]) => p.befehle.find((b) => b.name === 'kopf-kiefer')?.netz.pos;
+      expect(new Set(stufen.map((p) => JSON.stringify(unterkiefer(p)))).size, art).toBe(stufen.length);
     }
   });
 

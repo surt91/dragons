@@ -253,13 +253,13 @@ export const TEIL_DATEN = {
     },
   },
   "keule": {
-    "quelle": "keule-v2-s1.png",
+    "quelle": "papier/keule-v3-s1.png",
     "breite": 900,
-    "hoehe": 250,
+    "hoehe": 283,
     "meta": {
-      "ankerV": 0.348,
-      "dicke": 0.512,
-      "spitzeAb": 0.74,
+      "ankerV": 0.5212,
+      "dicke": 0.3074,
+      "spitzeAb": 0.43,
     },
   },
   "quaste": {

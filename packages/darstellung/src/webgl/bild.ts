@@ -25,6 +25,8 @@ export interface BildOptionen {
   variante?: BoxtuerVariante;
   /** Kiefer geöffnet (rad), siehe `PlanOptionen.kieferWinkel`. */
   kieferWinkel?: number;
+  /** Nur 'boxtuer': Bild der Kaubewegung, siehe `PlanOptionen.kauStufe`. */
+  kauStufe?: number;
   /**
    * Nur 'boxtuer': Höhe der Türkante über dem Boden in Welt-Einheiten (Standard `tuerHoehe(aussehen)`). Für Jungtiere die
    * Türhöhe des erwachsenen Referenztiers übergeben – dann schaut der Kopf gerade so über die Tür.

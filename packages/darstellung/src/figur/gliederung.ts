@@ -13,7 +13,8 @@
  * einem Leibteil und ist ein eigenes Papierteil hinter dem Leib. So entstehen an den Gliedgrenzen keine Splitter.
  */
 import type { Aussehen } from '@drachen/kern';
-import { AUFSICHT, bauen } from '../geometrie/bauen.ts';
+import { AUFSICHT, alleFluegel, bauen } from '../geometrie/bauen.ts';
+import { fluegelName } from '../geometrie/fluegel.ts';
 import { fluegelSchlag } from '../geometrie/haltung.ts';
 import type { Roehre } from '../geometrie/kurven.ts';
 import type { Bein, Fluegel, Geometrie, Rechteck } from '../geometrie/typen.ts';
@@ -356,14 +357,14 @@ export function gliederfigur(a: Aussehen, optionen: GliederOptionen = {}): Glied
   // ---------------------------------------------------------------- Flügel
   const fluegel: FluegelGlieder[] = [];
   const fluegelBauen = (f: Fluegel): void => {
-    const seite = f.fern ? 'fern' : 'nah';
-    const eb = ebene(`fluegel-${seite}`, befehle.filter((x) => x.name.startsWith(`fluegel-${seite}`)));
+    const name = fluegelName(f);
+    const eb = ebene(name, befehle.filter((x) => x.name.startsWith(`${name}-`)));
     const eltern = leibTeilVon(iS);
     const k = Math.max(1e-3, f.spannweite) / 200;
     const klammer = Math.max(1.8 * st, 3 * k);
     const aussen = f.felder.filter((fe) => !fe.innen), innenFeld = f.felder.find((fe) => fe.innen);
     if ((f.art !== 'zeigen' && f.art !== 'schlag') || aussen.length === 0 || !innenFeld) {
-      fluegel.push({ fluegel: f, innen: neu(`fluegel-${seite}`, 'fluegel', f.fern, eb, null, f.R, klammer), hand: -1, eltern, schliessen: 1 });
+      fluegel.push({ fluegel: f, innen: neu(name, 'fluegel', f.fern, eb, null, f.R, klammer), hand: -1, eltern, schliessen: 1 });
       return;
     }
     const letztes = aussen[aussen.length - 1]!;
@@ -378,18 +379,18 @@ export function gliederfigur(a: Aussehen, optionen: GliederOptionen = {}): Glied
       ...f.knochen.slice(2).map((kn) => kapsel(kn.von, kn.bis, kn.rVon * 2.6, kn.rBis * 2.6 + 1.5 * st)),
       vieleck(f.daumen, 3 * st), kreis(f.W, 6.5 * k),
     ];
-    const innen = neu(`fluegel-${seite}-innen`, 'fluegel', f.fern, eb, innenFormen, f.R, klammer);
-    const hand = neu(`fluegel-${seite}-hand`, 'fluegel', f.fern, eb, handFormen, f.W, klammer * 0.8);
+    const innen = neu(`${name}-innen`, 'fluegel', f.fern, eb, innenFormen, f.R, klammer);
+    const hand = neu(`${name}-hand`, 'fluegel', f.fern, eb, handFormen, f.W, klammer * 0.8);
     // Schließen: die Hand dreht sich um W zum hinteren Hautansatz B hin
     const m = f.F[Math.floor(f.F.length / 2)] ?? f.F[0]!;
     const kreuz = (m[0] - f.W[0]) * (f.B[1] - f.W[1]) - (m[1] - f.W[1]) * (f.B[0] - f.W[0]);
     fluegel.push({ fluegel: f, innen, hand, eltern, schliessen: kreuz >= 0 ? 1 : -1 });
   };
 
-  if (geo.fluegel) fluegelBauen(geo.fluegel.fern);
+  alleFluegel(geo).filter((f) => f.fern).forEach(fluegelBauen);
   geo.beine.fern.forEach(beinBauen);
   geo.beine.nah.forEach(beinBauen);
-  if (geo.fluegel) fluegelBauen(geo.fluegel.nah);
+  alleFluegel(geo).filter((f) => !f.fern).forEach(fluegelBauen);
 
   // ---------------------------------------------------------------- Zeichenreihenfolge
   const reihenfolge: number[] = [];

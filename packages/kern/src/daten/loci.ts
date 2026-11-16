@@ -291,12 +291,12 @@ export const LOCI: readonly LocusDef[] = [
   {
     id: 'WSHAPE', name: 'Flügelform', gruppe: 'bauplan', art: 'mendel', chromosom: 1, position: 70,
     allele: [
-      { id: 'segel', name: 'Segelflügel', dominanz: 3, werte: { finger: 4, hebung: 0 }, wirkung: { ausdauer: 4 } },
-      { id: 'faecher', name: 'Fächerflügel', dominanz: 2, werte: { finger: 4, hebung: 8 }, wirkung: { wendigkeit: 3, ausdauer: 2 } },
-      { id: 'sichel', name: 'Sichelflügel', dominanz: 1, werte: { finger: 3, hebung: 6 }, wirkung: { wendigkeit: 6 } },
+      { id: 'segel', name: 'Segelflügel', dominanz: 3, werte: { finger: 4, hebung: 0, paare: 1 }, wirkung: { ausdauer: 4 } },
+      { id: 'faecher', name: 'Fächerflügel', dominanz: 2, werte: { finger: 4, hebung: 8, paare: 1 }, wirkung: { wendigkeit: 3, ausdauer: 2 } },
+      { id: 'sichel', name: 'Sichelflügel', dominanz: 1, werte: { finger: 3, hebung: 6, paare: 1 }, wirkung: { wendigkeit: 6 } },
       {
         id: 'urschwinge', name: 'Urschwinge (Vierflügeligkeit)', dominanz: 0, entstehung: 'atavismus',
-        werte: { finger: 4, hebung: 4 }, wirkung: { wendigkeit: 4, ausdauer: 4 },
+        werte: { finger: 4, hebung: 4, paare: 2 }, wirkung: { wendigkeit: 4, ausdauer: 4 },
         beschreibung: 'Rezessives Ur-Allel: reinerbig vier Flügel.',
       },
     ],

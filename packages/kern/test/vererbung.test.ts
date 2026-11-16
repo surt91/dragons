@@ -177,6 +177,14 @@ describe('Epistasie', () => {
     expect(ausdruecken(c.genom).aussehen.fluegelFinger).not.toBe(ausdruecken(d.genom).aussehen.fluegelFinger);
   });
 
+  it('Urschwinge: nur reinerbig mit Flügeln zwei Flügelpaare', () => {
+    const paare = (wing: [string, string], form: [string, string]) => ausdruecken(tier('weiblich', { WING: wing, WSHAPE: form }).genom).aussehen.fluegelPaare;
+    expect(paare(['W', 'W'], ['urschwinge', 'urschwinge'])).toBe(2);
+    expect(paare(['W', 'W'], ['segel', 'urschwinge'])).toBe(1);
+    expect(paare(['W', 'W'], ['sichel', 'sichel'])).toBe(1);
+    expect(paare(['w', 'w'], ['urschwinge', 'urschwinge'])).toBe(1);
+  });
+
   it('verdeckte Flügelgene werden weitervererbt und kehren durch Kreuzung zurück', () => {
     const z = erzeugeZufall(109);
     // Flügellose Mutter (Lindwurm-artig) mit verdeckten Sichelflügeln und riesiger Spannweite.

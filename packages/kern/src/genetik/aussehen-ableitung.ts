@@ -57,6 +57,7 @@ export function aussehenAusAusdruck(
   const form = locusAusdruck(ausdruck, 'WSHAPE');
   const fluegel = anlage === 0 || spann.maskiert ? 0 : anlage * (spann.werte.spannweite ?? 1);
   const fluegelFinger: 3 | 4 = form.maskiert ? 3 : (form.werte.finger ?? 3) >= 3.5 ? 4 : 3;
+  const fluegelPaare: 1 | 2 = !form.maskiert && fluegel > 0 && (form.werte.paare ?? 1) > 1.5 ? 2 : 1;
   const fluegelHebung = form.maskiert ? 0 : (form.werte.hebung ?? 0) - 8 * schwere('fluegelkruemmung');
 
   // Horn: Form vom dominanten Allel, brüchiges Horn verkürzt.
@@ -111,6 +112,7 @@ export function aussehenAusAusdruck(
     fluegel: runde(fluegel, 3),
     fluegelHebung: runde(fluegelHebung, 1),
     fluegelFinger,
+    fluegelPaare,
     farbe: farben.farbe,
     bauch: farben.bauch,
     haut: farben.haut,

@@ -118,7 +118,7 @@ describe('Zeichenplan – Zufallsdrachen (fast-check)', () => {
     kamm: fc.integer({ min: 0, max: 8 }), wangenStacheln: fc.integer({ min: 0, max: 5 }), zaehne: fc.boolean(), barthaare: zahl(0, 4),
     rueckenTyp: fc.constantFrom('stacheln', 'platten', 'maehne', 'keine'), rueckenGroesse: zahl(0, 40),
     schwanzSpitze: fc.constantFrom('spaten', 'stachel', 'keule', 'quaste', 'keine'), spitzenGroesse: zahl(0, 70),
-    fluegel: zahl(0, 2), fluegelHebung: zahl(-20, 40), fluegelFinger: fc.constantFrom(3 as const, 4 as const),
+    fluegel: zahl(0, 2), fluegelHebung: zahl(-20, 40), fluegelFinger: fc.constantFrom(3 as const, 4 as const), fluegelPaare: fc.constantFrom(1 as const, 2 as const),
     farbe: hsl, bauch: hsl, haut: hsl, horn: hsl, auge: hsl, maehne: fc.option(hsl, { nil: undefined }),
     muster: fc.record({ typ: fc.constantFrom('flecken', 'streifen', 'netz'), kontrast: zahl(0, 1), groesse: zahl(0.2, 3), farbe: hsl, seed: fc.integer({ min: 0, max: 1000 }) }),
     schillern: zahl(0, 1),

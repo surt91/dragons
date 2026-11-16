@@ -23,6 +23,7 @@ const FAELLE: [string, Gliederfigur][] = [
   ...ARTEN.map((art): [string, Gliederfigur] => [art, gliederfigur(REFERENZ_AUSSEHEN[art])]),
   ['funkendrache-jung', gliederfigur(jungtier(REFERENZ_AUSSEHEN.funkendrache, 0.2))],
   ['lindwurm-jung', gliederfigur(jungtier(REFERENZ_AUSSEHEN.lindwurm, 0.3))],
+  ['glutdrache-urschwinge', gliederfigur({ ...REFERENZ_AUSSEHEN.glutdrache, fluegelPaare: 2 })],
 ];
 const STILL = { morphe: { atmen: false, stauchen: false, blinzeln: false } };
 const abstand = (a: Punkt, b: Punkt): number => Math.hypot(a[0] - b[0], a[1] - b[1]);

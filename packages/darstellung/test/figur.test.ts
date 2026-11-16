@@ -34,6 +34,7 @@ const FAELLE: [string, Aussehen][] = [
   ['wyvern-jungdrache', jungtier(REFERENZ_AUSSEHEN.wyvern, 0.5)],
   ['lindwurm-schluepfling', jungtier(REFERENZ_AUSSEHEN.lindwurm, 0.1)],
   ['himmelsdrache-jungdrache', jungtier(REFERENZ_AUSSEHEN.himmelsdrache, 0.4)],
+  ['wyvern-urschwinge', { ...REFERENZ_AUSSEHEN.wyvern, fluegelPaare: 2 }],
 ];
 const FIGUREN = new Map(FAELLE.map(([name, a]) => [name, gliederfigur(a)]));
 const figur = (name: string): Gliederfigur => FIGUREN.get(name)!;
@@ -107,7 +108,7 @@ describe('Gliederfigur – Aufbau', () => {
       expect(b.eltern).toBeLessThan(f.leib.length - f.halsTeile);
     }
     expect(f.beine.length).toBe(f.geo.beine.nah.length + f.geo.beine.fern.length);
-    expect(f.fluegel.length).toBe(f.geo.fluegel ? 2 : 0);
+    expect(f.fluegel.length).toBe((f.geo.fluegel ? 2 : 0) + (f.geo.hinterfluegel ? 2 : 0));
     expect(f.spitze >= 0).toBe(f.geo.spitze !== null && f.ebenen.spitze !== undefined);
   });
 

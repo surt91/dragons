@@ -23,6 +23,7 @@ function schluepfling(a: Aussehen): Aussehen {
 const FAELLE: [string, Aussehen][] = [
   ...ARTEN.map((art): [string, Aussehen] => [art, REFERENZ_AUSSEHEN[art]]),
   ['funkendrache-schluepfling', schluepfling(REFERENZ_AUSSEHEN.funkendrache)],
+  ['glutdrache-urschwinge', { ...REFERENZ_AUSSEHEN.glutdrache, fluegelPaare: 2 }],
 ];
 const STAND = new Map(FAELLE.map(([n, a]) => [n, gliederfigur(a)]));
 const stand = (n: string): Gliederfigur => STAND.get(n)!;

@@ -4,7 +4,7 @@
   Stellung; darüber läuft die Bewegung der Pose (Atmen, Fressen …) Bild für Bild in einem Canvas, das die ganze Bewegung
   fasst. Bei reduzierter Bewegung bleibt das Standbild. Solange ein Fenster über der Bühne offen ist (`ruht`), steht die
   Bewegung im zuletzt gezeichneten Bild still und läuft danach dort weiter, wo sie stand (Haken `data-figur-bewegung`).
-  In der Boxtür-Pose (gerendertes Standbild) sitzt die Türkante des Bildes auf dem Anker, beim Fressen die
+  In der Boxtür-Pose (gerendertes Standbild; beim Fressen kaut der Drache in wenigen gerenderten Bildern) sitzt die Türkante des Bildes auf dem Anker, beim Fressen die
   Schnauzenspitze im Trog (`BoxtuerAngabe.schnauze`); was vom Hals unter der Türkante liegt, schneidet die Bühne weg
   (die Halbtür steht davor).
   Meldet Rahmen und Alphamaske für den Treffertest an die Bühne (`onlage`). Lässt sich das Bild nicht malen (keine
@@ -42,7 +42,7 @@
 
 <script lang="ts">
   import {
-    type RaumBewegung, type RaumBitmap, drachenBewegung, drachenBewegungSofort, drachenRaumBild, drachenRaumBildSofort, eiRaumBild,
+    type RaumBewegung, type RaumBildOptionen, type RaumBitmap, drachenBewegung, drachenBewegungSofort, drachenRaumBild, drachenRaumBildSofort, eiRaumBild,
     eiRaumBildSofort,
   } from '../lib/drachenbilder.ts';
   import { bewegungReduziert } from '../lib/einstellungen.svelte.ts';
@@ -71,6 +71,13 @@
   let bewegung = $state.raw<RaumBewegung | null>(null);
   let leinwand = $state<HTMLCanvasElement | null>(null);
 
+  /** Optionen für Standbild und Bewegung eines Drachen (Pose bzw. Porträt oder Boxtür). */
+  const bildOptionen = (obj: DrachenObjekt): RaumBildOptionen => ({
+    massstab: obj.massstab, pose: obj.pose, dichte, ...(obj.portraet ? { portraet: obj.portraet } : {}),
+    ...(obj.boxtuer ? { boxtuer: obj.boxtuer.variante } : {}),
+    ...(obj.boxtuer?.tuerHoehe !== undefined ? { tuerHoehe: obj.boxtuer.tuerHoehe } : {}),
+  });
+
   $effect(() => {
     const obj = o;
     void grafik.versuch;
@@ -88,11 +95,7 @@
       if (sofort) bitmap = sofort;
       else eiRaumBild(obj.ei, opt).then(fertig, gescheitert);
     } else {
-      const opt = {
-        massstab: obj.massstab, pose: obj.pose, dichte, ...(obj.portraet ? { portraet: obj.portraet } : {}),
-        ...(obj.boxtuer ? { boxtuer: obj.boxtuer.variante } : {}),
-        ...(obj.boxtuer?.tuerHoehe !== undefined ? { tuerHoehe: obj.boxtuer.tuerHoehe } : {}),
-      };
+      const opt = bildOptionen(obj);
       const sofort = drachenRaumBildSofort(obj.aussehen, opt);
       if (sofort) bitmap = sofort;
       else drachenRaumBild(obj.aussehen, opt).then(fertig, gescheitert);
@@ -102,16 +105,16 @@
     };
   });
 
-  // Laufende Bewegung der Papierfigur (nicht bei Porträt und Boxtür, nicht bei reduzierter Bewegung oder zu langsamem
-  // Zeichnen)
-  const bewegt = $derived(o.art === 'drache' && !o.portraet && !o.boxtuer && !bewegungReduziert() && !zuLangsam);
+  // Laufende Bewegung der Papierfigur bzw. Kauen an der Boxtür (nicht beim Porträt, nicht bei reduzierter Bewegung oder
+  // zu langsamem Zeichnen)
+  const bewegt = $derived(o.art === 'drache' && !o.portraet && !bewegungReduziert() && !zuLangsam);
   $effect(() => {
     const obj = o;
     if (!bewegt || obj.art !== 'drache') {
       bewegung = null;
       return;
     }
-    const opt = { massstab: obj.massstab, pose: obj.pose, dichte };
+    const opt = bildOptionen(obj);
     const sofort = drachenBewegungSofort(obj.aussehen, opt);
     bewegung = sofort ?? null;
     if (sofort) return;

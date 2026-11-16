@@ -97,7 +97,7 @@ MANUELL: dict[str, dict] = {
     # Spitzen: ab hier (u) beginnt die eigentliche Spitze, links davon liegt Schwanz
     "spaten": {"spitzeAb": 0.48},
     "giftstachel": {"spitzeAb": 0.42},
-    "keule": {"spitzeAb": 0.74},
+    "keule": {"spitzeAb": 0.43},
     "quaste": {"spitzeAb": 0.45},
 }
 

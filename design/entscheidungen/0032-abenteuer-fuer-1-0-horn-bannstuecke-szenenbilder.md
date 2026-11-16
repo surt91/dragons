@@ -103,6 +103,15 @@ Gebaut ohne neue Geschichten; das bestehende Spiel verhält sich unverändert (L
 6. **Beiname** als Katalog mit beiden Geschlechtsformen (`BEINAMEN`, leer bis zur ersten Geschichte), am Drachen nur die Kennung; der erste bleibt. Er steht im Steckbrief hinter dem Namen und im Lebensbuch.
 7. **Kein Versionssprung** (Kern-Regel 5, Ausnahme): `Drache.beiname` ist optional mit festgelegter Bedeutung (fehlt = kein Beiname), `beiname` ist ein neuer Wert der Lebensbuch-Arten, und der laufende Ausflug behält seine gespeicherte Form (nur die Szene wechselt). Alles andere steht in den Daten, nicht im Stand. Szenen-Kennungen bleiben, wie sie sind.
 
+## Nachtrag: Anmerkungen des Buchautors (Spieltest 2, Nr. 16; Vorschlag, abzunehmen)
+
+Der Auftraggeber hat im zweiten Spieltest festgelegt, dass das Abenteuerbuch mit der Stimme seines Autors spricht, nicht als Spielhinweis; der Hinweis auf einen anderen Weg (Punkt 7 oben) ist eine Vermutung des Autors, und bei einem geöffneten Weg darf stehen, weshalb er möglich war. Umgesetzt:
+
+- **Anderer Weg:** nach dem Abschluss, wenn ein geöffneter Weg ungegangen blieb, als Vermutung nach dem Öffner: „Ich nehme an, dass ein mutiger Drache hier auch einen anderen Weg gefunden hätte.“ bzw. „… dass ein starker Drache …“. Das Buch verrät nur die Art des Drachen, keine Schwelle.
+- **Geöffneter Weg:** wenn das Gestüt einen geöffneten Weg gegangen ist, schon während das Abenteuer läuft: „Diesen Weg konnten wir nur gehen, weil unser Drache wendig genug war.“ Welcher Drache den Weg ging, ist nicht gespeichert; darum „unser Drache“.
+- **Übrige Zeilen der Seite** in derselben Stimme: „Ich denke, hier gibt es noch mehr zu entdecken.“, „Ich vermute, die Spur führt weiter: Ruinen.“, „Dafür fehlt mir noch: Seil.“
+- Die Sätze stehen als Daten im Kern (`OEFFNER_ANMERKUNG` je Wesenszug und Wert, `ABENTEUER_TEXTE`); `andererWeg` und `geoeffneterWeg` liefern den Öffner, der Eintrag im Buch den Text. Am Spielstand ändert sich nichts.
+
 ## Konsequenzen
 
 - Die Mechanik (Bauabschnitt 2) kommt vor den Inhalten; sie ändert am bestehenden Spiel nichts.

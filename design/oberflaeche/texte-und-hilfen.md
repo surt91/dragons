@@ -40,6 +40,10 @@ Entscheidung des Auftraggebers vom 2026-11-13: Sehr offizielle Briefe siezen und
 - **Nie:** Umgangssprache wie „super“, „toll“, „okay“ oder „kriegen“. Keine Ketten von Ausrufezeichen.
 - Die Zeilen unter dem Brief („Ruf +1“) sind Zustände ohne Anrede. Sie bleiben in beiden Tönen gleich.
 
+Briefe klingen wie Briefe (Spieltest 2, Nr. 15): Sie erzählen und schließen mit Gruß und Unterschrift. Bedienhinweise („Drücke auf ‚Weiter‘“) und Regeln stehen nie darin; was ein Brief für das Spiel bedeutet, steht in den Zeilen darunter, Erklärungen hinter dem Info-Zeichen.
+
+Das Abenteuerbuch spricht mit der Stimme seines Autors (Spieltest 2, Nr. 16): Er schreibt seine Vermutungen hinein („Ich denke, hier gibt es noch mehr zu entdecken.“), keine Spielhinweise. Siehe [ADR 0032, Nachtrag](../entscheidungen/0032-abenteuer-fuer-1-0-horn-bannstuecke-szenenbilder.md).
+
 Der Ton hängt an der Briefart. Er steht an einer Stelle im Kern (`BRIEF_TON` in `packages/kern/src/spiel/daten/post.ts`).
 
 | Briefart | Absender | Ton | Grund |

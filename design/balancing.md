@@ -398,3 +398,52 @@ Die Zahl, die dem „35 % Wertvorsprung“ des Rennens entspricht: Aus dem Nacht
 - **Blessuren:** 0,02 je Jahr (Funkendrachen), 0,03 (Lindwurm), 0,08 (Glutdrache); Festtage mit geschontem Stammstarter 0,01 / 0,02 / 0,05 je Jahr.
 
 **Befund:** Der Kampf verschiebt die Leiter kaum, er gibt Glut- und Lindwurm-Gestüten eine zweite Einnahme. Funkendrachen-Gründer sind keine Kämpfer. Blessuren sind so selten, dass sie kaum auffallen. Stellschrauben nach dem Spieltest: `KAMPF.vorteil`, `ANSAGE`, `NPC_FELD[liga].kampf`, `BLESSUR`.
+
+## Kampfliga (2026-11-17)
+
+[ADR 0032](entscheidungen/0032-kampfliga.md). Alles lokal gemessen.
+
+**1. Unentschieden** (`node packages/kern/werkzeuge/kampf-abstimmung.ts --liga --kreuz`, 60 Seeds je Ringregel, Gegnerführung 0,6): Sieg / Unentschieden / Niederlage nach Bändern am Ende, in %, je Pilot des eigenen Drachen. Gleich viele Bänder kommen in **4,7 %** aller 18 000 Kämpfe vor (Spiegelkämpfe bei Führung 0,3, 0,6 und 0,9: je 6,2 %); damit bleibt es beim Unentschieden (Richterspruch erst ab einem Viertel). Ohne `--liga` ist die Ausgabe byte-gleich zu `main`: Das Minispiel ist unverändert.
+
+| Paarung | Zufall | sauber | aufmerksam | ideal | Gänge | ohne Band |
+|---|---|---|---|---|---|---|
+| glutdrache gegen glutdrache  | 18/13/69 | 31/12/57 |  68/9/23 |   98/2/0 | 6.0 | 2.3 |
+| wyvern gegen wyvern          |  14/9/77 |  18/4/78 | 38/16/46 |   98/2/0 | 5.6 | 2.2 |
+| funkendrache gegen funkendrache |  16/7/77 |  24/5/71 | 59/11/30 |   98/2/0 | 5.6 | 2.4 |
+| lindwurm gegen lindwurm      |  16/8/76 |  46/2/52 |  76/3/21 |  100/0/0 | 5.0 | 1.4 |
+| himmelsdrache gegen himmelsdrache | 26/11/63 |  55/6/39 |   92/1/7 |   98/1/1 | 4.7 | 1.4 |
+| alle Spiegelkämpfe           | 18/10/72 |  35/6/59 |  67/8/25 |   98/1/1 | 5.4 | 1.9 |
+| Glutdrache gegen 1,35-fachen |  0/0/100 |   3/0/97 |   3/0/97 |   5/1/94 | 4.1 | 0.6 |
+| Wyvern gegen 1,35-fachen     |  0/0/100 |  0/0/100 |   3/1/96 |  19/7/74 | 4.2 | 0.8 |
+| glutdrache gegen wyvern      |  73/5/22 |  83/2/15 |   99/0/1 |  100/0/0 | 3.4 | 0.3 |
+| glutdrache gegen funkendrache |  79/12/9 |  87/2/11 |  100/0/0 |  100/0/0 | 3.7 | 0.7 |
+| glutdrache gegen lindwurm    | 27/11/62 |  42/3/55 |  74/2/24 |   99/1/0 | 4.7 | 0.8 |
+| glutdrache gegen himmelsdrache |   88/5/7 |  88/2/10 |   97/2/1 |  100/0/0 | 3.4 | 0.2 |
+| wyvern gegen glutdrache      |   1/1/98 |   0/1/99 |  8/12/80 |  32/6/62 | 5.4 | 2.3 |
+| wyvern gegen funkendrache    |  21/9/70 |  22/4/74 | 49/14/37 |   98/2/0 | 5.9 | 2.8 |
+| wyvern gegen lindwurm        |   1/2/97 |   3/0/97 |  10/3/87 | 72/16/12 | 4.8 | 1.4 |
+| wyvern gegen himmelsdrache   |  11/3/86 |  18/6/76 | 49/15/36 |   93/0/7 | 5.9 | 2.9 |
+| funkendrache gegen glutdrache |   0/1/99 |  0/0/100 |   3/4/93 | 17/13/70 | 4.7 | 1.6 |
+| funkendrache gegen wyvern    |  12/9/79 |  24/2/74 |  52/8/40 |   98/2/0 | 5.4 | 1.8 |
+| funkendrache gegen lindwurm  |  0/0/100 |   1/0/99 |   3/4/93 | 48/18/34 | 5.1 | 2.0 |
+| funkendrache gegen himmelsdrache |   9/2/89 |  10/8/82 |  51/9/40 |   93/1/6 | 6.0 | 3.5 |
+| lindwurm gegen glutdrache    |  12/5/83 |  46/0/54 |  74/3/23 |   97/1/2 | 4.7 | 0.9 |
+| lindwurm gegen wyvern        |  57/9/34 |  63/3/34 |   95/2/3 |   98/1/1 | 4.3 | 1.4 |
+| lindwurm gegen funkendrache  |  78/6/16 |  78/2/20 |   97/0/3 |   99/0/1 | 3.8 | 0.7 |
+| lindwurm gegen himmelsdrache |  71/5/24 |  79/5/16 |   97/2/1 |  100/0/0 | 3.5 | 0.3 |
+| himmelsdrache gegen glutdrache |   0/1/99 |  0/0/100 |   8/7/85 |   8/9/83 | 4.7 | 1.5 |
+| himmelsdrache gegen wyvern   |  42/7/51 |  48/4/48 |   90/2/8 |   96/1/3 | 4.6 | 1.5 |
+| himmelsdrache gegen funkendrache |  49/8/43 |  68/6/26 |   90/2/8 |  100/0/0 | 3.8 | 0.6 |
+| himmelsdrache gegen lindwurm |  0/0/100 |  0/0/100 |   3/8/89 | 34/31/35 | 5.0 | 1.6 |
+
+**2. Langzeit-Probe** (Ausgangswert auf `main` mit derselben Probe, ergänzt nur um das Zählen der Kampf-Ehrung; Funkendrachen 12 Seeds × 15 Jahre, `--art glutdrache` und `--art lindwurm` je 6 × 10; bindungsorientiert, p ≈ 0,55):
+
+- **Ohne Kampf** (`--ohne-kampf`) byte-gleich zu `main`.
+- **Ertrag des Kampfs je Jahr** (Preisgeld bzw. Siegprämien der Kämpfe plus Ehrung der Kampftabelle; in Klammern abzüglich Startgebühren): Funkendrachen 160 (132) → 384 (251), Glutdrachen 1358 (1158) → 866 (639), Lindwurm 639 (505) → 844 (598); Mittel 719 → 698. Siegprämie dafür Dorf 70, Regional 120, Königlich 180 (`KAMPFLIGA.siegpraemie`). Je Art lässt sich der alte Ertrag mit Prämien allein nicht treffen: Glut- und Lindwurm-Gestüte gewinnen in der Liga fast gleich viele Kämpfe in denselben Ligen (Siege je Jahr Dorf / Regional 5,5 / 2,6 bzw. 5,3 / 2,3), hatten vorher aber sehr verschiedene Erträge.
+- **Kämpfe und Minispiele:** Kämpfe je Jahr 0,9 / 6,5 / 3,5 → 6,1 / 9,7 / 10,2; Minispiele je Jahr 8 → 13,1 / 14,8 / 14,9 (Ligakampf zusätzlich selbst).
+- **Tabelle:** Siege in % der Ligakämpfe 65 / 83 / 75; Unentschieden 0,3–0,5 je Jahr; bester Tabellenplatz am Jahresende im Median 4 / 2 / 2; Ligapokale je Lauf 1 / 3,5 / 4.
+- **Gesamt** (Preisgeld und Ehrung je Jahr, Jahre 3–15): Funkendrachen 4420 → 4911, Glutdrachen 3488 → 3951, Lindwurm 4667 → 4375. Der Spieler nennt Favoriten zuerst für den Ligakampf; Lindwurm-Gestüte verlieren dadurch Bodenrennen (26593 → 10595 je Lauf), Funkendrachen Flugrennen (19548 → 8988), die Schau gewinnt.
+- **Blessuren** je Jahr 0,21 / 0,12 / 0,25 (vorher 0,03 / 0,07 / 0,02), weil mehr gekämpft wird.
+
+**Befund:** Die Liga verteilt den Ertrag des Kampfs breiter: Wer kämpfen kann, kämpft jetzt an jedem Spieltag. Stellschrauben: `KAMPFLIGA.siegpraemie`, `KAMPFLIGA.praemie`, `JAHRESWERTUNG.ehrung`; im Spieltest, ob 13–15 Minispiele im Jahr zu viel sind.
+

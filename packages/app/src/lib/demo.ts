@@ -175,7 +175,7 @@ function ausgebaut(): Demo {
   let { stand: s, bericht } = schlupf();
   s = benenne(s);
   s = reich(s, 12000);
-  for (const g of ['stall', 'labor', 'bruthaus', 'kontor', 'stall'] as const) s = versuche(s, (x) => baueAus(x, g));
+  for (const g of ['stall', 'labor', 'labor', 'bruthaus', 'kontor', 'stall'] as const) s = versuche(s, (x) => baueAus(x, g));
   for (const g of ['messstand', 'pigmentprisma', 'erbfolgeAbakus', 'blutprobenkasten', 'schierlampe'] as const) s = versuche(s, (x) => kaufeGeraet(x, g));
   for (const p of ['tieraerztin-hella', 'talentspaeher-rudi', 'flugjockey-wendel']) s = versuche(s, (x) => stellePersonalEin(x, p));
   for (const a of s.markt.angebot.slice(0, 2)) if (pruefeKauf(s, a.id) === null) s = versuche(s, (x) => kaufeDrache(x, a.id));
@@ -313,7 +313,7 @@ function zucht(): Demo {
   let { stand: s, bericht } = schlupf(ZUCHT_SEED);
   s = benenne(s);
   s = reich(s, 30000);
-  for (const g of ['stall', 'stall', 'labor', 'labor', 'bruthaus', 'bruthaus', 'kontor'] as const) s = versuche(s, (x) => baueAus(x, g));
+  for (const g of ['stall', 'stall', 'labor', 'labor', 'labor', 'bruthaus', 'bruthaus', 'kontor'] as const) s = versuche(s, (x) => baueAus(x, g));
   for (const g of Object.keys(GERAETE) as GeraetId[]) s = versuche(s, (x) => kaufeGeraet(x, g));
   for (const p of ['tieraerztin-hella', 'talentspaeher-rudi', 'flugjockey-wendel']) s = versuche(s, (x) => stellePersonalEin(x, p));
   const zukauf = s.markt.angebot.find((a) => a.drache.geschlecht === 'weiblich' && pruefeKauf(s, a.id) === null) ?? s.markt.angebot.find((a) => pruefeKauf(s, a.id) === null);

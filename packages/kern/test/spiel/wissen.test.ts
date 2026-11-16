@@ -3,10 +3,10 @@ import {
   type Spielstand, auspraegung, baueAus, belegteStellplaetze, pruefeGeraetekauf, entlassePersonal, fuenfStufen, glanzAuspraegung, kaufeGeraet, personalKandidaten,
   prognose, sichtbareInfo, stellePersonalEin, symmetrieAuspraegung, zuchtnotizbuch,
 } from '../../src/index.ts';
-import { fuegeTierHinzu, leeresGestuet, reich } from './hilfen.ts';
+import { fuegeTierHinzu, leeresGestuet, reich, mitLabor } from './hilfen.ts';
 
 function gestuetMitTraeger(seed = 1) {
-  let s = reich(leeresGestuet(seed));
+  let s = mitLabor(reich(leeresGestuet(seed)));
   const w = fuegeTierHinzu(s, { art: 'funkendrache', geschlecht: 'weiblich', genotypen: { ALB: ['A', 'a'], GLAND: ['G', 'g'] } });
   const m = fuegeTierHinzu(w.stand, { art: 'funkendrache', geschlecht: 'maennlich', genotypen: { ALB: ['A', 'a'] } });
   s = m.stand;
@@ -90,6 +90,15 @@ describe('Geräte und Wissenschaftler', () => {
       expect(t.von).toBeGreaterThan(0.5);
       expect(f.bis).toBeLessThan(0.5);
     }
+  });
+
+  it('ohne Labor kein Laborgerät; die Schierlampe steht im Bruthaus und geht immer', () => {
+    const s = reich(leeresGestuet(1));
+    expect(s.gebaeude.labor).toBe(0);
+    expect(pruefeGeraetekauf(s, 'messstand')).toMatch(/erst ein Labor/);
+    expect(() => kaufeGeraet(s, 'messstand')).toThrow(expect.objectContaining({ code: 'keinLabor' }));
+    expect(pruefeGeraetekauf(s, 'schierlampe')).toBeNull();
+    expect(pruefeGeraetekauf(baueAus(s, 'labor'), 'messstand')).toBeNull();
   });
 
   it('Laborgeräte brauchen Stellplätze; die Laborkammer fasst nicht alle', () => {

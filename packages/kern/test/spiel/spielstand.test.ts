@@ -16,17 +16,17 @@ function alsVersion4(s: Parameters<typeof serialisiere>[0]) {
 }
 
 describe('Neues Spiel', () => {
-  it('Start-Gestüt (ADR 0007): Funkendrachen-Paar mit Lehrgen, ihr Ei im Nest, Gebäude der Stufe 1, Stallbursche', () => {
+  it('Start-Gestüt (ADR 0007, ADR 0031 Nachtrag): Funkendrachen-Paar mit Lehrgen, ihr Ei im Nest, nur Kontor, Stall, Bruthaus und Sonnenwiese, Stallbursche', () => {
     const s = neuesSpiel(1);
     expect(s.version).toBe(6);
     expect(s.wettbewerb).toEqual({ offeneStarts: [], ergebnisse: [], begegnungen: {}, ehrungen: [] });
     expect(s.zucht).toEqual({ halterEier: [], zuchtbuch: [], deckakte: [], farbschlaege: [] });
     expect(s.woche).toBe(0);
     expect(s.gestuet).toMatchObject({ geld: 1200, kuerzel: 'AS', name: 'Aschenhorst' });
-    expect(s.gebaeude).toEqual({ stall: 1, bruthaus: 1, labor: 1, kontor: 1, sonnenwiese: 1, werkbank: 0, praesentationsring: 0, flugparcours: 0, schiessstand: 0, kampfring: 0 });
+    expect(s.gebaeude).toEqual({ stall: 1, bruthaus: 1, labor: 0, kontor: 1, sonnenwiese: 1, werkbank: 0, praesentationsring: 0, flugparcours: 0, schiessstand: 0, kampfring: 0 });
     expect(kapazitaet(s, 'stall')).toBe(3);
     expect(kapazitaet(s, 'bruthaus')).toBe(2);
-    expect(kapazitaet(s, 'labor')).toBe(6);
+    expect(kapazitaet(s, 'labor')).toBe(0);
     expect(kapazitaet(s, 'sonnenwiese')).toBe(2);
     expect(s.personal).toContainEqual(expect.objectContaining({ id: 'stallbursche', rolle: 'coach', disziplin: 'alle', stufe: 0 }));
     const tiere = stallDrachen(s);

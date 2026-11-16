@@ -102,7 +102,8 @@ function anlage(id: AnlageId, name: string, stufen: readonly [Omit<GebaeudeStufe
 }
 
 /**
- * Gebäude mit sichtbaren Ausbaustufen (wirtschaft-und-progression.md, ADR 0007). Wirkungen:
+ * Gebäude mit sichtbaren Ausbaustufen (wirtschaft-und-progression.md, ADR 0007). Zu Beginn stehen nur Kontor, Stall,
+ * Bruthaus und Sonnenwiese (`start: 1`); alles andere wird erst gebaut (ADR 0031, Nachtrag Startgebäude). Wirkungen:
  * - Stall: Boxen (3/5/8), höhere Stufen heben die Stimmung leicht
  * - Bruthaus: Nester (2/4/6) für Eier in Brut und Schlüpflinge; Kinderstube mit 1/1/2 Plätzen (`KINDERSTUBE`)
  * - Labor: Stellplätze (6/10/14) für Geräte
@@ -130,9 +131,10 @@ export const GEBAEUDE: Readonly<Record<GebaeudeId, GebaeudeDef>> = {
     ],
   },
   labor: {
-    id: 'labor', name: 'Labor', einheit: 'Stellplätze', start: 1,
+    // Steht nicht von Anfang an (Spieltest 2, Entscheidung des Auftraggebers): Preis der Kammer vorläufig, abzunehmen.
+    id: 'labor', name: 'Labor', einheit: 'Stellplätze', start: 0,
     stufen: [
-      { name: 'Laborkammer', kapazitaet: 6, preis: 0, beschreibung: 'Eine Kammer mit sechs Stellplätzen für Geräte.' },
+      { name: 'Laborkammer', kapazitaet: 6, preis: 400, beschreibung: 'Eine Kammer mit sechs Stellplätzen für Geräte.' },
       { name: 'Werkstatt', kapazitaet: 10, preis: 900, beschreibung: 'Zehn Stellplätze, Archivregal und Platz für eine Werkbank.' },
       { name: 'Turmlabor', kapazitaet: 14, preis: 2400, beschreibung: 'Vierzehn Stellplätze über zwei Etagen.' },
     ],

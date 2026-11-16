@@ -25,7 +25,7 @@ const { raster: RASTER, umrisse: U } = UMRISSE as unknown as { raster: number; u
 /** Abstand (Bühnenpixel), den flache Bildteile zu jedem anderen halten. */
 const ABSTAND = 8;
 /** Bildteile ohne Dach: dürfen nichts überdecken und nicht überdeckt werden. */
-const FLACH = new Set(['trainingsplatz', 'briefkasten']);
+const FLACH = new Set(['trainingsplatz']);
 
 type BildObjekt = Extract<Objekt, { art: 'bild' }>;
 

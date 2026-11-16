@@ -3,14 +3,14 @@ import {
   FARBSCHLAG, type Spielstand, anerkannteFarbschlaege, farbschlagFortschritt, farbschlagKandidaten, kaufeGeraet,
   meldeFarbschlagAn, offeneEntscheidungen, pruefeFarbschlag, setzeGenotyp, trageInZuchtbuchEin,
 } from '../../src/index.ts';
-import { aendereDrache, fuegeTierHinzu, leeresGestuet, reich } from './hilfen.ts';
+import { aendereDrache, fuegeTierHinzu, leeresGestuet, reich, mitLabor } from './hilfen.ts';
 
 /**
  * Linie über zwei Generationen: Gründer A × B (Generation 0) → Kinder K1, K2 (Generation 1); K1 × C (fremd) → Enkel
  * E (Generation 2). Alle drei Nachkommen tragen `genotyp` reinerbig; keine Inzucht. K2 lebt bei einem Halter.
  */
 function linie(locus: string, allel: string, seed = 1): { s: Spielstand; k1: string; k2: string; e: string; a: string } {
-  let s = reich(leeresGestuet(seed));
+  let s = mitLabor(reich(leeresGestuet(seed)));
   const start = { herkunft: 'start' as const };
   const a = fuegeTierHinzu(s, { art: 'funkendrache', geschlecht: 'weiblich', alter: 100, aenderung: start });
   const b = fuegeTierHinzu(a.stand, { art: 'funkendrache', geschlecht: 'maennlich', alter: 100, aenderung: start });

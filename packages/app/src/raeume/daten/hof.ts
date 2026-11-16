@@ -4,8 +4,8 @@
  *
  * Anker: `<gebaeude>-<stufe>` (Fußpunkt und Breite des Gebäudes je Ausbaustufe; Bauplätze aus dem Spike, per
  * Farbsegmentierung gefunden), `wiese-i`
- * (Ruheständler), `sonnenwiese` (Schild), `liebling` (Drache mit Seelenband), `briefkasten` (am Weg vor dem Kontor),
- * `trainingsplatz` (ab der ersten Anlage, links vom Kontor).
+ * (Ruheständler), `liebling` (Drache mit Seelenband), `trainingsplatz` (ab der ersten Anlage, links vom Kontor).
+ * Sonnenwiese ohne Schild und kein Briefkasten (Spieltest 2, Nr. 9).
  * Flächen: `tor` (Weg zur Stadt), `sonnenwiese`.
  */
 import { gibtBild } from '../bilder.ts';
@@ -85,11 +85,7 @@ export const HOF: Variante = {
     'wiese-2': { x: 1310, y: 728 },
     'wiese-3': { x: 1235, y: 800 },
     'wiese-4': { x: 1390, y: 785 },
-    sonnenwiese: { x: 1290, y: 668 },
     liebling: { x: 935, y: 700 },
-    // Briefkasten am Weg vor dem Kontor (Fußpunkt des Pfostens, Breite des Bilds; in situ gezeichnet,
-    // werkzeuge/raeume/insitu.py hof-briefkasten)
-    briefkasten: { x: 731, y: 614, h: 63 },
     // Trainingsplatz (ADR 0022) auf der freien Wiese links vom Kontor, unter dem Labor. In situ gemalt bei
     // (294, 561, b 168) (werkzeuge/raeume/insitu.py hof-trainingsplatz); dort lag der Zaun hinter dem Grasfleck von
     // Kontor 2 und 3, der ihn mit harter Kante abschnitt (Rückmeldung 2026-11-17). Deshalb 29 px links, 66 px höher und

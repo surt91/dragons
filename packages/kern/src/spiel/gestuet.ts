@@ -105,14 +105,24 @@ export function geraetPreis(stand: Spielstand, geraet: GeraetId): number {
   return preisNachGrad(stellwerte(stand), GERAETE[geraet].preis);
 }
 
+/** Warum ein Gerät im Labor keinen Platz hat (kein Labor gebaut oder zu wenig Stellplätze), oder `null`. */
+function laborSperre(stand: Spielstand, geraet: GeraetId): { readonly code: 'keinLabor' | 'laborVoll'; readonly grund: string } | null {
+  const def = GERAETE[geraet];
+  if (def.ort !== 'labor') return null;
+  if (gebaeudeStufe(stand, 'labor') === 0) return { code: 'keinLabor', grund: `Für ${def.name} brauchst du erst ein Labor.` };
+  if (belegteStellplaetze(stand) + def.stellplaetze > kapazitaet(stand, 'labor')) {
+    return { code: 'laborVoll', grund: `Im Labor ist nicht genug Platz für ${def.name}.` };
+  }
+  return null;
+}
+
 /** Prüft einen Gerätekauf; liefert den Grund oder `null`. */
 export function pruefeGeraetekauf(stand: Spielstand, geraet: GeraetId): string | null {
   const def = GERAETE[geraet];
   if (!def) return `Gerät ${geraet} gibt es nicht.`;
   if (stand.geraete.includes(geraet)) return `${def.name} ist schon vorhanden.`;
-  if (def.ort === 'labor' && belegteStellplaetze(stand) + def.stellplaetze > kapazitaet(stand, 'labor')) {
-    return `Im Labor ist nicht genug Platz für ${def.name}.`;
-  }
+  const sperre = laborSperre(stand, geraet);
+  if (sperre) return sperre.grund;
   const kosten = geraetPreis(stand, geraet);
   if (stand.gestuet.geld < kosten) return `Dir fehlen ${Math.ceil(kosten - stand.gestuet.geld)} Gold.`;
   return null;
@@ -123,7 +133,7 @@ export function kaufeGeraet(stand: Spielstand, geraet: GeraetId): Spielstand {
   if (!def) throw new Spielfehler('unbekanntesGeraet', `Gerät ${geraet} gibt es nicht.`);
   if (stand.geraete.includes(geraet)) throw new Spielfehler('schonVorhanden', `${def.name} ist schon vorhanden.`);
   const grund = pruefeGeraetekauf(stand, geraet);
-  if (grund) throw new Spielfehler(grund.startsWith('Im Labor') ? 'laborVoll' : 'zuWenigGeld', grund);
+  if (grund) throw new Spielfehler(laborSperre(stand, geraet)?.code ?? 'zuWenigGeld', grund);
   return { ...zahle(stand, geraetPreis(stand, geraet), def.name), geraete: [...stand.geraete, geraet] };
 }
 

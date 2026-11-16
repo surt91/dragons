@@ -1,6 +1,6 @@
 /**
- * Neues Spiel (ADR 0007, ADR 0031): Gebäude in Stufe 1 (Holzstall mit 3 Boxen, Brutschuppen mit 2 Nestern, Laborkammer,
- * Stube, Sonnenwiese), Startgeld, Stallbursche, ein Willkommensbrief und die Gründer – je nach Startweg:
+ * Neues Spiel (ADR 0007, ADR 0031 mit Nachtrag Startgebäude): die Gebäude mit ihrer Startstufe (`GEBAEUDE[g].start`: Holzstall mit 3
+ * Boxen, Brutschuppen mit 2 Nestern, Stube, Sonnenwiese; Labor und alles Weitere wird erst gebaut), Startgeld, Stallbursche, ein Willkommensbrief und die Gründer – je nach Startweg:
  *
  * - **klassisch** (ohne Angabe): ein Paar Funkendrachen und ihr erstes Ei im Nest. Lehrgen (ADR 0012, `GRUENDERPAAR`):
  *   Beide Funkendrachen sind mischerbig am Grundton (Bernstein/Zitrin, intermediär) – der Nachwuchs spaltet 1 : 2 : 1 in

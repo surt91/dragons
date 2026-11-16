@@ -3,7 +3,7 @@
   Gene oder Anlagen lesen, zeigen mit der Schierlampe ihren Bereich schon im Ei.
 -->
 <script lang="ts">
-  import { GERAETE, belegteStellplaetze, geraetPreis, kapazitaet, kaufeGeraet, pruefeGeraetekauf } from '@drachen/kern';
+  import { GERAETE, belegteStellplaetze, gebaeudeStufe, geraetPreis, kapazitaet, kaufeGeraet, pruefeGeraetekauf } from '@drachen/kern';
   import Fenster from './Fenster.svelte';
   import Portraet from './Portraet.svelte';
   import Aktionsknopf from '../lib/komponenten/Aktionsknopf.svelte';
@@ -16,9 +16,10 @@
   const s = $derived(spiel.stand);
   /** Geräte, die erst seit dem Block Zucht im Angebot sind (Platzhalterbild im Labor). */
   const neu = new Set(['knochenleuchte', 'musterlinse', 'skelettspiegel']);
+  const laborText = $derived(gebaeudeStufe(s, 'labor') > 0 ? `Labor: ${belegteStellplaetze(s)} von ${kapazitaet(s, 'labor')} Stellplätzen belegt` : 'Noch kein Labor gebaut');
 </script>
 
-<Fenster breite="breit" titel="Feinmechaniker Zahnrad & Sohn" untertitel="Labor: {belegteStellplaetze(s)} von {kapazitaet(s, 'labor')} Stellplätzen belegt" onschliessen={schliessen}>
+<Fenster breite="breit" titel="Feinmechaniker Zahnrad & Sohn" untertitel={laborText} onschliessen={schliessen}>
   {#snippet portraet()}<Portraet bild="portraets/feinmechaniker" name="Meister Zahnrad" rolle="Feinmechaniker" farbe="#3a4e6e" />{/snippet}
   <p class="rede">„Jedes Gerät zeigt Euch, was in Euren Drachen steckt.“</p>
   <ul class="liste-schlicht">

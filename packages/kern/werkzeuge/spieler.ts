@@ -45,13 +45,13 @@
 import {
   type ArtId, type Aussehen, DISZIPLINEN, type Disziplin, type Drache, type Ei, type Festtag, type GeraetId, type Halt, type Liga, type Schwerpunkt,
   type GebaeudeId, type Spielstand, type Startaussicht, ANLAGE_DER_DISZIPLIN, GERAETE, beginneLehrauftrag, pruefeLehrauftrag, idealstandardVon, LIGEN, personalKandidaten, geraetPreis, STANDARD_MERKMALE, TECHNIKEN,
-  alterInWochen, angebotsInfo, artBezeichnung, ausbauPreis, ausflugsziele, aussehenVon, baueAus, behalteJungtier,
+  alterInWochen, angebotsInfo, belegteStellplaetze, artBezeichnung, ausbauPreis, ausflugsziele, aussehenVon, baueAus, behalteJungtier,
   beginneAusflug, bekannteGenotypen, benenneDrache, bereiteSchauVor, bereiteStartVor, besondereTage, bestaetigeZuwendung,
   bruteAus, deckkatalog, eiAussehen, eiInfo, eigeneDrachen, entlassePersonal, erzeugeZufall, farbschlagFortschritt,
   festtagInWoche, freieBoxen, freieKinderstubenPlaetze, freieNester, freieZuchtbuchPlaetze, gebaeudeStufe, gibEiAb, hauptart,
   istZuchtreif, kalender, kapazitaet, kaufeDrache, kaufeGeraet, kinderstubenTiere, lebensphase, meldeFarbschlagAn,
   nennungen, pflegeBrut, pruefeAusbau, pruefeAusflug, pruefeBehalten, pruefeBrutpflege, pruefeEintragung, pruefeFarbschlag,
-  pruefeGeraetekauf, pruefeKauf, pruefeName, pruefeRuhestand, pruefeSchauvorbereitung, pruefeSchwerpunktZiel, pruefeStart,
+  pruefeKauf, pruefeName, pruefeRuhestand, pruefeSchauvorbereitung, pruefeSchwerpunktZiel, pruefeStart,
   pruefeTechnik, pruefeVerpaarung, pruefeVermittlung, ruhestaendler, schickeInRuhestand, stallDrachen, standardvergleich,
   startaussicht, stellePersonalEin, trageAusZuchtbuch, trageInZuchtbuchEin, uebeTechnik, vergleicheAussehen,
   verkaufeDrache, vermittleDrache, verpaareDrachen, verpaarungsvorschau, waehleImAusflug, weisePlanZu, weiter, werteStartAus,
@@ -937,7 +937,8 @@ export function erzeugeSpieler(profil: Spielerprofil, seed: number): Spieler {
     const stallVoll = belegt(s) >= kapazitaet(s, 'stall');
     const wartend = kinderstubenTiere(s).length > 0;
     type Posten = { was: string; preis: number | null; noetig: boolean; aktion: () => Spielstand; art: 'kauf' | 'ausbau' };
-    const laborVoll = (g: GeraetId) => pruefeGeraetekauf(s, g)?.startsWith('Im Labor') ?? false;
+    // Kein Platz im Labor (oder noch kein Labor): Dann ist der Ausbau des Labors dran, nicht das Gerät.
+    const laborVoll = (g: GeraetId) => GERAETE[g].ort === 'labor' && belegteStellplaetze(s) + GERAETE[g].stellplaetze > kapazitaet(s, 'labor');
     const geraet = (g: GeraetId): Posten => ({
       was: GERAETE[g].name, preis: geraetPreis(s, g), noetig: !s.geraete.includes(g) && !laborVoll(g), aktion: () => kaufeGeraet(s, g), art: 'kauf',
     });

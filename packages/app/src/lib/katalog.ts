@@ -202,6 +202,7 @@ export const KATALOG = {
   statuszeile: e('bedienung', 'Statuszeile', 'Die Zeile unten sagt, was ein Klick tut.'),
   hotspots: e('bedienung', 'Hotspots', 'Alles, was du im Raum anklicken kannst. Taste H hebt alle hervor.'),
   handbuch: e('bedienung', 'Handbuch', 'Alle Erklärungen nach Themen. Du findest es im Regal im Kontor, im Menü und mit Taste B.'),
+  drachenbilder: e('bedienung', 'Drachenbilder', 'Drachen und Eier malt dein Browser mit der Grafikkarte. Ist sie gerade nicht erreichbar, fehlen nur die Bilder; das Spiel läuft weiter. „Erneut versuchen“ malt sie neu.'),
 } as const satisfies Record<string, Eintrag>;
 
 export type InfoSchluessel = keyof typeof KATALOG;

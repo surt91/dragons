@@ -88,7 +88,9 @@ const LADER: Readonly<Record<Ladeart, (p: Posten, leise: boolean) => Promise<voi
   schrift: async (p) => {
     await schriften.get(p.schluessel)?.load();
   },
-  // Ohne WebGL2 zeichnet die App keine Drachen; das ist kein Ladefehler und hält den Start nicht auf
+  // Ohne WebGL2 zeichnet die App keine Drachen; das ist kein Ladefehler und hält den Start nicht auf (die App zeigt
+  // dann den Grafikhinweis, lib/grafik.ts). Ist der Kontext gerade verloren, wartet der Posten höchstens die Frist der
+  // Darstellung ab (`KONTEXT_FRIST_MS`)
   renderer: async () => {
     await standardRenderer().catch((fehler: unknown) => console.error('Renderer der Drachen nicht verfügbar:', fehler));
   },

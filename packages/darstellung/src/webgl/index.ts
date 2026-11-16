@@ -1,6 +1,7 @@
 export {
-  DrachenRenderer, MUSTER_PAPIER, standardRenderer, type RenderOptionen, type TeileQuellen,
+  DrachenRenderer, MUSTER_PAPIER, beobachteGrafik, grafikNeuVersuchen, standardRenderer, type RenderOptionen, type TeileQuellen,
 } from './renderer.ts';
+export { GrafikFehler, KONTEXT_FRIST_MS, type GrafikFehlerArt, type KontextZustand } from './kontext.ts';
 export { teilDateienFuer, teilDateienFuerEi } from './bedarf.ts';
 export { zeichenplan, KOPF_TEIL, type Befehl, type Zeichenplan, type PlanOptionen, type MusterQuelle } from './plan.ts';
 export {

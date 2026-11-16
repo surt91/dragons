@@ -6,7 +6,8 @@
   In der Boxtür-Pose (gerendertes Standbild) sitzt die Türkante des Bildes auf dem Anker, beim Fressen die
   Schnauzenspitze im Trog (`BoxtuerAngabe.schnauze`); was vom Hals unter der Türkante liegt, schneidet die Bühne weg
   (die Halbtür steht davor).
-  Meldet Rahmen und Alphamaske für den Treffertest an die Bühne (`onlage`).
+  Meldet Rahmen und Alphamaske für den Treffertest an die Bühne (`onlage`). Lässt sich das Bild nicht malen (keine
+  Grafik, lib/grafik.ts), steht ein gestrichelter Platzhalter im geschätzten Rahmen; er ist als Rechteck anklickbar.
 -->
 <script module lang="ts">
   /**
@@ -40,7 +41,10 @@
     eiRaumBildSofort,
   } from '../lib/drachenbilder.ts';
   import { bewegungReduziert } from '../lib/einstellungen.svelte.ts';
-  import { type Lage, type Rechteck, drachenRahmen, inGrenzen, objektZ, stabilerWert, tuerAusschnitt } from '../raeume/geometrie.ts';
+  import { grafik } from '../lib/grafik.ts';
+  import {
+    type Lage, type Rechteck, drachenRahmen, figurRahmenGeschaetzt, inGrenzen, objektZ, stabilerWert, tuerAusschnitt,
+  } from '../raeume/geometrie.ts';
   import { figurSchatten, objektEbene, schattenEbene, umfangMitSchatten } from '../raeume/ebenen.ts';
   import SchattenEbenen from './SchattenEbenen.svelte';
   import type { DrachenObjekt, EiObjekt } from '../raeume/typen.ts';
@@ -55,20 +59,27 @@
   let { objekt: o, dichte, aktiv, onlage }: Props = $props();
 
   let bitmap = $state.raw<RaumBitmap | null>(null);
+  /** Das Bild ließ sich nicht malen. */
+  let fehlt = $state(false);
   let bewegung = $state.raw<RaumBewegung | null>(null);
   let leinwand = $state<HTMLCanvasElement | null>(null);
 
   $effect(() => {
     const obj = o;
+    void grafik.versuch;
     let aktuell = true;
+    fehlt = false;
     const fertig = (b: RaumBitmap) => {
       if (aktuell) bitmap = b;
+    };
+    const gescheitert = () => {
+      if (aktuell) fehlt = true;
     };
     if (obj.art === 'ei') {
       const opt = { massstab: obj.massstab, dichte };
       const sofort = eiRaumBildSofort(obj.ei, opt);
       if (sofort) bitmap = sofort;
-      else eiRaumBild(obj.ei, opt).then(fertig, () => {});
+      else eiRaumBild(obj.ei, opt).then(fertig, gescheitert);
     } else {
       const opt = {
         massstab: obj.massstab, pose: obj.pose, dichte, ...(obj.portraet ? { portraet: obj.portraet } : {}),
@@ -77,7 +88,7 @@
       };
       const sofort = drachenRaumBildSofort(obj.aussehen, opt);
       if (sofort) bitmap = sofort;
-      else drachenRaumBild(obj.aussehen, opt).then(fertig, () => {});
+      else drachenRaumBild(obj.aussehen, opt).then(fertig, gescheitert);
     }
     return () => {
       aktuell = false;
@@ -129,7 +140,7 @@
 
   const spiegeln = $derived(o.spiegeln === true);
   const rahmen = $derived.by((): Rechteck | null => {
-    if (!bitmap) return null;
+    if (!bitmap) return fehlt ? figurRahmenGeschaetzt(o) : null;
     if (o.art === 'drache' && o.portraet) {
       return { x0: o.x - bitmap.breite / 2, y0: o.y - bitmap.hoehe, x1: o.x + bitmap.breite / 2, y1: o.y };
     }
@@ -170,7 +181,7 @@
   });
 
   $effect(() => {
-    onlage(o.id, rahmen && bitmap ? { rahmen, maske: bitmap.maske, gespiegelt: spiegeln, umfang: umfangMitSchatten(rahmen, schatten) } : null);
+    onlage(o.id, rahmen ? { rahmen, maske: bitmap?.maske ?? null, gespiegelt: bitmap ? spiegeln : false, umfang: umfangMitSchatten(rahmen, schatten) } : null);
   });
   $effect(() => () => onlage(o.id, null));
 
@@ -208,6 +219,21 @@
       {/if}
     </div>
   </div>
+{:else if rahmen}
+  <div
+    class="objekt figur-fehlt"
+    class:aktiv
+    data-id={o.id}
+    data-figur={o.art}
+    data-figur-fehlt
+    style:left="{rahmen.x0}px"
+    style:top="{rahmen.y0}px"
+    style:width="{rahmen.x1 - rahmen.x0}px"
+    style:height="{rahmen.y1 - rahmen.y0}px"
+    style:z-index={objektEbene(objektZ(o))}
+  >
+    {#if o.art === 'drache'}<span>Bild nicht verfügbar</span>{/if}
+  </div>
 {/if}
 
 <style>
@@ -224,6 +250,18 @@
     position: absolute;
     max-width: none;
   }
+  /* Platzhalter ohne Grafik: gestrichelter Umriss wie „Bild nicht verfügbar“ in den Fenstern */
+  .figur-fehlt {
+    display: grid;
+    place-items: center;
+    border: 2px dashed var(--fehler);
+    border-radius: 50% 50% 12% 12% / 40% 40% 10% 10%;
+    background: color-mix(in srgb, var(--papier-hell) 60%, transparent);
+    color: var(--fehler);
+    font-size: var(--groesse-klein);
+    text-align: center;
+  }
+
   /* Keine Farbangleichung: Papierfiguren haben dasselbe Druckbild wie die Räume (stil/spiel.css). Hervorhebung mit
      Taste H wie beim Standbild: heller Papiersaum mit blauem Tintenschein */
   :global(.raumbuehne.alle-zeigen) .objekt.figur.drache:not(.aktiv) canvas.bewegt {

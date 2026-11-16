@@ -225,29 +225,6 @@ def stadt() -> str:
     return svg("\n".join(teile), "Stadt · Markt")
 
 
-# Tür ins Trophäenzimmer an der rechten Seitenwand des Kontors (Weltkoordinaten x 2190 … 2410, y 195 … 840; Anker `tuer`
-# in src/raeume/daten/kontor.ts: Mitte der Unterkante 2300, 840, Höhe 645). Ecken in der Flucht von Boden und Täfelung.
-KT_LINKS, KT_OBEN, KT_B, KT_H = 2190, 195, 220, 645
-KT_ECKEN = ((2200, 203), (2400, 217), (2400, 832), (2200, 734))
-
-
-def kontor_tuer() -> str:
-    pkt = [(x - KT_LINKS, y - KT_OBEN) for x, y in KT_ECKEN]
-    pfad = "M" + " L".join(f"{x} {y}" for x, y in pkt) + "Z"
-    (ax, ay), (bx, by), (cx, cy), (dx, dy) = pkt
-    innen = [(ax + 20, ay + 26), (bx - 20, by + 26), (cx - 20, cy - 6), (dx + 20, dy - 4)]
-    pfad_innen = "M" + " L".join(f"{x:g} {y:g}" for x, y in innen) + "Z"
-    teile = (f'<path d="{pfad}" fill="#5a3a1e" stroke="#2a1606" stroke-width="5"/>'
-             f'<path d="{pfad_innen}" fill="#7a4a22" stroke="#2a1606" stroke-width="3"/>'
-             f'<circle cx="{ax + 40}" cy="{(ay + dy) / 2 + 30}" r="9" fill="#c8a050" stroke="#2a1606" stroke-width="2"/>'
-             f'<path d="{pfad}" fill="none" stroke="#e8c060" stroke-width="3" stroke-dasharray="12 8"/>'
-             '<g font-family="Georgia, serif"><rect x="24" y="250" width="172" height="62" rx="5" fill="#2a1a0c" fill-opacity=".8"/>'
-             '<text x="110" y="273" text-anchor="middle" font-size="13" fill="#e8c060" letter-spacing="2">PLATZHALTER</text>'
-             '<text x="110" y="297" text-anchor="middle" font-size="15" fill="#fff1c8">Tür: Trophäenzimmer</text></g>')
-    return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{KT_B}" height="{KT_H}" viewBox="0 0 {KT_B} {KT_H}">\n'
-            f"<title>Platzhalter: Tür ins Trophäenzimmer</title>\n{teile}\n</svg>\n")
-
-
 # ------------------------------------------------------------------ Wandkarte im Kontor (Fenster `karte`)
 
 # Lage der Ausflugsziele, des Gestüts und der Stadt als Anteil des Bildes; dieselben Werte in src/lib/karte.ts
@@ -311,7 +288,6 @@ def main() -> None:
         "bruthaus/bruthaus-1.svg": bruthaus(1), "bruthaus/bruthaus-2.svg": bruthaus(2), "bruthaus/bruthaus-3.svg": bruthaus(3),
         "kontor/kontor-1.svg": kontor(1), "kontor/kontor-2.svg": kontor(2), "kontor/kontor-3.svg": kontor(3),
         "stadt/stadt.svg": stadt(),
-        "kontor/tuer-trophaeenzimmer.svg": kontor_tuer(),
         "kontor/karte.svg": kontor_karte(),
     }
     for name, text in dateien.items():

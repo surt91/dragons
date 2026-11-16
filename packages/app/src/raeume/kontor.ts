@@ -20,7 +20,7 @@ import { anker, ankerReihe, anzahl, flaeche, gold, grundSzene, jahreszeitVon, re
 import { PLAKETTE_FLAECHE, PLAKETTE_ZOOM, TROPHAEEN_ZOOM, stueckAnsicht, stueckText } from './trophaeen.ts';
 import type { Flaeche, Objekt, Polygon, Punkt, RaumDef, RaumKontext, Schild, Szene, Variante } from './typen.ts';
 
-/** Die Tür ins Trophäenzimmer an der rechten Seitenwand (Platzhalter, bis sie ins Kontorbild gemalt ist). */
+/** Die Tür ins Trophäenzimmer an der rechten Seitenwand (in situ gemalter Bildteil, in allen Stufen derselbe). */
 export const TUER_BILD = 'kontor/tuer-trophaeenzimmer';
 
 /** Gebäude, deren nächste Stufe gerade bezahlbar und erlaubt ist (dann liegt ein Plan auf dem Bautisch). */

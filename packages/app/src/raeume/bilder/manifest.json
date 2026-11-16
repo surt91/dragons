@@ -2613,23 +2613,23 @@
     "hoehe": 228
   },
   "kontor/tuer-trophaeenzimmer": {
-    "datei": "platzhalter/kontor/tuer-trophaeenzimmer.svg",
+    "datei": "kontor/tuer-trophaeenzimmer.webp",
     "art": "sprite",
-    "breite": 220,
-    "hoehe": 645,
+    "breite": 204,
+    "hoehe": 795,
     "fuss": [
-      0.5,
-      1.0
+      0.9387,
+      0.9987
     ],
     "stand": [
-      0.1,
-      0.9
+      0.1667,
+      0.9902
     ],
     "schwerpunkt": [
-      0.5,
-      0.5
+      0.5215,
+      0.4889
     ],
-    "platzhalter": true
+    "quelle": "werkzeuge/raeume/insitu.py: kontor-tuer-trophaeenzimmer s4"
   },
   "kontor/zuchtbuch": {
     "datei": "kontor/zuchtbuch.webp",

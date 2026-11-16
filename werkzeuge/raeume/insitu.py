@@ -700,6 +700,20 @@ AUFTRAEGE: dict[str, dict] = {
                                  "a big sheet with the pencil drawing of a building plan, a pair of brass compasses, "
                                  "a set square and a long wooden ruler. It is as tall as a man's hip, as wide as the "
                                  "red frame." + KEIN_TEXT)},
+    # Tür ins Trophäenzimmer an der freien rechten Seitenwand des Bauwinkels (2026-11-16; Kern-x 2190–2410, Bild = Kern
+    # + 344). Die Wand flieht steil nach hinten: Boden- und Täfelungslinie fallen nach rechts. Ein Bildteil für alle
+    # drei Stufen – der Bauwinkel ist in allen derselbe neue Teil (umzeichnen.py anbauen --von).
+    "kontor-tuer-trophaeenzimmer": {"hg": "kontor/kontor-2", "rahmen": (2534, 190, 2754, 850), "zoom": 1.25,
+                                    "raum": _KONTOR_BAUWINKEL + ". On the right a plain side wall runs steeply towards "
+                                    "the viewer",
+                                    "was": "a tall panelled door set into the right side wall", "kurz": "door and its frame",
+                                    "desc": ("a tall, closed, solid door of dark polished walnut with two raised panels, "
+                                             "a heavy moulded door frame and a brass door handle, set into the side "
+                                             "wall that runs steeply towards the viewer: the door is seen at the same "
+                                             "steep angle as that wall, its top and bottom edges slanting exactly like "
+                                             "the panelling and the floor line of the wall; its foot stands on the "
+                                             "floor. Above the door a small carved crest of gilded laurel leaves."
+                                             + KEIN_TEXT)},
     "kontor-bautisch-plan": {"basis": "kontor-bautisch", "was": "drafting table", "kurz": "drafting table",
                              "wie": "a rolled-up building plan tied with a red ribbon now lies across the front of "
                                     "the tilted board."},

@@ -1,0 +1,103 @@
+{
+  "art": "insitu",
+  "auftrag": "kontor-tuer-trophaeenzimmer",
+  "seed": 4,
+  "prompt": "Image 1 shows a study in a farmhouse: plastered walls above wooden panelling, an open wooden cupboard, a brass wall lamp and building plans pinned to the wall, and a wooden floor. On the right a plain side wall runs steeply towards the viewer with a red rectangular frame drawn on it. Draw a tall panelled door set into the right side wall exactly inside the red frame, filling it: a tall, closed, solid door of dark polished walnut with two raised panels, a heavy moulded door frame and a brass door handle, set into the side wall that runs steeply towards the viewer: the door is seen at the same steep angle as that wall, its top and bottom edges slanting exactly like the panelling and the floor line of the wall; its foot stands on the floor. Above the door a small carved crest of gilded laurel leaves. It carries no letters, numbers, symbols or writing of any kind. Draw it from the same viewpoint as the room, in the same light, at the size of the frame and with the same line width as the room around it. It casts no shadow, and no shadow is painted anywhere. Then remove the red frame completely and keep everything else in image 1 exactly unchanged. Same hand-coloured pen drawing: warm brown ink line work with fine hatching, transparent watercolour washes and cream paper left open for the lights; no opaque paint, no smooth digital shading, no white borders or white outlines around anything.",
+  "referenzen": [
+    "app:kontor/kontor-2 (Ausschnitt ab 1564,160, 1.25-fach, roter Zielrahmen (2534, 190, 2754, 850))"
+  ],
+  "hintergrund": "kontor/kontor-2",
+  "hintergrund_blob": "57847947da4de35dc4eb2daf3e5f3d4cc2507a33",
+  "rahmen": [
+    2534,
+    190,
+    2754,
+    850
+  ],
+  "fenster": [
+    1564,
+    160,
+    1.25
+  ],
+  "stil": "papier-federaquarell",
+  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+  "werkzeug": "werkzeuge/raeume/insitu.py",
+  "dauer": 6.1,
+  "freistellen": {
+    "prompt": "Keep the door and its frame exactly as it is, with all its parts and colours. Paint everything else in the picture – the background, the walls, the floor and everything around it – in one flat, uniform pure green colour (#00FF00) without any texture, lines or shading. Nothing else changes.",
+    "seed": 3,
+    "ausschnitt": [
+      0,
+      0,
+      1600,
+      900
+    ]
+  },
+  "registrierung": {
+    "massstab": 1.0,
+    "dx": 0,
+    "dy": 0,
+    "korrelation": 0.9297
+  },
+  "urteil": "ok",
+  "bbox_buehne": [
+    2562.4,
+    196.8,
+    2725.6,
+    832.8
+  ],
+  "zoom": 1.25,
+  "guete": 10.36,
+  "stem": "kontor-tuer-trophaeenzimmer:s4",
+  "messung": {
+    "rechteck": [
+      1059,
+      0,
+      1600,
+      900
+    ],
+    "drift_ring": 10.32,
+    "drift_global": 25.12,
+    "registrierung": {
+      "massstab": 1.0,
+      "dx": 2,
+      "dy": 0,
+      "korrelation": 0.9201
+    },
+    "flaeche_geraet": 149886,
+    "soll_flaeche": 124781,
+    "flaeche_objekt": 155764,
+    "flaeche_umfeld": 213507,
+    "randberuehrung": 0.0,
+    "hintergrund_anteil": 0.0,
+    "unten": 839,
+    "oben": 47,
+    "mitte_x": 1356,
+    "hoehe": 723,
+    "breite": 312,
+    "fuss_abstand": -99,
+    "mitte_abstand": 6,
+    "ok": true,
+    "schatten_bbox": [
+      1172,
+      0,
+      1530,
+      859
+    ],
+    "glanz_bbox": [
+      1221,
+      31,
+      1552,
+      773
+    ],
+    "freistellen": {
+      "iou_differenzmaske": 0.831,
+      "versatz": [
+        8,
+        -8
+      ]
+    },
+    "massstab_ist": 0.99
+  },
+  "geliefert": "2026-11-16 06:07"
+}

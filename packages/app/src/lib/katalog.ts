@@ -98,8 +98,8 @@ export const KATALOG = {
   kriechwyvern: e('arten', 'Kriechwyvern', 'Der Mischling aus Wyvern und Lindwurm läuft auf zwei Beinen und hat Stummelflügel. Fliegen kann er nicht, und fast immer bleibt er ohne Nachwuchs.', ['stummelfluegel', 'mischling']),
 
   // ------------------------------------------------------------ Festtage
-  festtag: e('festtage', 'Festtag', 'Achtmal im Jahr gibt es Schau, Rennen und Zielschießen, an sieben davon auch einen Spieltag der Kampfliga. Du nennst bis zu drei Drachen, jeden für einen Start. Der Ligakampf kommt dazu.', ['selbstFuehren', 'liga', 'kampfliga']),
-  nennen: e('festtage', 'Nennen', 'Du meldest einen Drachen für einen Start an. Die Startgebühr zahlst du dabei.'),
+  festtag: e('festtage', 'Festtag', 'Achtmal im Jahr gibt es Schau, Rennen und Zielschießen, an sieben davon auch einen Spieltag der Kampfliga. Du meldest bis zu drei Drachen an, jeden für einen Start. Der Ligakampf kommt dazu.', ['selbstFuehren', 'liga', 'kampfliga']),
+  anmelden: e('festtage', 'Anmelden', 'Du meldest einen Drachen für einen Start an. Die Startgebühr zahlst du dabei.'),
   selbstFuehren: e('festtage', 'Selbst führen', 'Einen Start je Festtag führst du selbst im Minispiel, den Ligakampf darfst du zusätzlich selbst kämpfen. Nur so stärkst du die Bindung. Die anderen Starts führt dein Personal.', ['assistenzmodus']),
   schau: e('festtage', 'Schau', 'Richter bewerten, wie nah ein Drache dem Standard kommt. Dazu zählen Glanz und Symmetrie.', ['standard', 'artklasse']),
   rennen: e('festtage', 'Rennen', 'Ein Wettlauf über eine Strecke, in der Luft oder am Boden. Je nach Strecke zählen andere Werte.', ['rennklasse']),

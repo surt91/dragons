@@ -80,7 +80,7 @@ describe('Schauvorbereitung', () => {
     let t = { ...r1.stand, woche: 1 };
     expect(startaussicht(t, schau.id, a).einfluesse).toContainEqual(expect.objectContaining({ quelle: 'vorbereitung', o: 0, basis: SCHAUVORBEREITUNG.bonusJeTag }));
     t = bereiteStartVor(t, schau.id, a).stand;
-    expect(pruefeSchauvorbereitung(t, a)).toMatch(/schon genannt/);
+    expect(pruefeSchauvorbereitung(t, a)).toMatch(/schon angemeldet/);
     expect(beendeWoche(t).stand.drachen[a]!.schauvorbereitung).toBeUndefined();
     // Jungtiere und Ruheständler nicht.
     const jung = fuegeTierHinzu(s, { geschlecht: 'maennlich', alter: 3 });

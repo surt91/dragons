@@ -106,7 +106,7 @@ export function aufbauenStadt(k: RaumKontext, v: Variante): Szene {
   });
   flaechen.push({
     id: 'anschlagbrett', punkte: flaeche(v, 'anschlagbrett'),
-    hotspot: { text: `Anschlagbrett: ${naechster!.name}${naechster!.woche === s.woche ? ' diese Woche' : ''} – nennen`, aktion: brett, zeiger: 'benutzen' },
+    hotspot: { text: `Anschlagbrett: ${naechster!.name}${naechster!.woche === s.woche ? ' diese Woche' : ''} – anmelden`, aktion: brett, zeiger: 'benutzen' },
   });
   flaechen.push({
     id: 'verbandshaus', punkte: flaeche(v, 'verbandshaus'),

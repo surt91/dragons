@@ -12,7 +12,7 @@ Der Bildschirm sagt, was ist und was man tun kann. Warum etwas so ist, erfährt 
 
 | Art | Aufgabe | Regel | Beispiel |
 |---|---|---|---|
-| Beschriftung | benennt eine Sache: Überschrift, Feld, Reiter | höchstens drei Wörter | „Deine Nennungen“ |
+| Beschriftung | benennt eine Sache: Überschrift, Feld, Reiter | höchstens drei Wörter | „Deine Anmeldungen“ |
 | Handlung | Knopf oder anklickbare Stelle | höchstens drei Wörter, sagt was passiert | „Selbst führen“ |
 | Zustand | sagt, was gerade gilt | ein Satz, höchstens zwölf Wörter | „Noch 2 besondere Tage.“ |
 | Erklärung | sagt, warum oder wie | nie dauerhaft sichtbar, nur hinter dem Info-Zeichen; höchstens drei kurze Sätze | siehe unten |
@@ -90,7 +90,8 @@ Ein Wort je Sache. Die Spalte „Erklärung“ ist zugleich der Ausgangstext fü
 | Halt | Die Zeit hält an, wenn etwas deine Entscheidung braucht. Danach geht es mit „Weiter“ weiter. |
 | Schwerpunkt | Zuwendung, die jede Woche wirkt: trainieren, pflegen oder spielen. Du hast fünf und kannst sie jederzeit umstellen. |
 | Besonderer Tag | Ein einzelner Tag für etwas Besonderes, zum Beispiel einen Ausflug. Du hast drei je Jahreszeit; ungenutzte verfallen. |
-| Festtag | Achtmal im Jahr gibt es Schau und Rennen. Du nennst bis zu drei Drachen, jeden für einen Start. |
+| Festtag | Achtmal im Jahr gibt es Schau und Rennen. Du meldest bis zu drei Drachen an, jeden für einen Start. |
+| Anmelden | Du meldest einen Drachen für einen Start an. Die Startgebühr zahlst du dabei. Nicht „nennen“ (Spieltest 2, Nr. 17). |
 | Selbst führen | Einen Start je Festtag führst du selbst im Minispiel. Nur er stärkt die Bindung. Die anderen führt dein Personal. |
 | Einschätzung | Sagt, was dein Drache erwarten kann: Favorit, Podestkandidat, Außenseiter oder chancenlos. Zahlen dazu zeigt der Messstand. |
 | Artklasse | Schau unter Drachen derselben Art. Mischlinge starten in der offenen Klasse. |
@@ -139,7 +140,7 @@ Ein optionales Tutorial führt durch alle wichtigen Funktionen ([Roadmap, Phase 
   1. Stall und Boxansicht
   2. Plan der Jahreszeit
   3. „Weiter“ und der erste Halt
-  4. Festtag: nennen und selbst führen
+  4. Festtag: anmelden und selbst führen
   5. Schlupf und Namensgebung
   6. ein besonderer Tag
   7. Post und der erste Schlupfbrief

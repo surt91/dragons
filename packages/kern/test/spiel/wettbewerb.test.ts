@@ -384,15 +384,15 @@ describe('Starts und Nennungen je Festtag', () => {
     expect(vb.personal).toMatchObject({ name: 'Stallbursche Jost', skill: 0, erwartungP: 0.4 });
     expect(vb.gemessen).toBe(false);
     expect(vb.drache.aussehen.bauplan).toBe('wyvern');
-    expect(pruefeStart(t, v.id, ids[0]!)).toMatch(/schon genannt/);
+    expect(pruefeStart(t, v.id, ids[0]!)).toMatch(/schon angemeldet/);
     // Je Drache ein Start je Festtag – auch nicht in einer anderen Veranstaltung des Tages.
     const regional = rennen(s.woche, 'regional');
-    expect(pruefeStart({ ...t, gestuet: { ...t.gestuet, ruf: 30 } }, regional.id, ids[0]!)).toMatch(/heute schon genannt/);
+    expect(pruefeStart({ ...t, gestuet: { ...t.gestuet, ruf: 30 } }, regional.id, ids[0]!)).toMatch(/heute schon angemeldet/);
     const zweiter = bereiteStartVor(t, v.id, ids[1]!);
     expect(zweiter.vorbereitung.fuehrung).toBe('personal');
     t = zweiter.stand;
     t = bereiteStartVor(t, v.id, ids[2]!).stand;
-    expect(pruefeStart(t, v.id, ids[3]!)).toMatch(/Alle 3 Nennungen/);
+    expect(pruefeStart(t, v.id, ids[3]!)).toMatch(/Alle 3 Anmeldungen/);
     expect(() => bereiteStartVor(t, v.id, ids[3]!)).toThrow();
     // Am nächsten Festtag ist wieder alles frei.
     const naechster = rennen(wocheMit('rennen', s.woche + 1));
@@ -901,7 +901,7 @@ describe('Startaussicht vor der Nennung (ADR 0001, 0014)', () => {
     const danach = startaussicht(nach, v.id, ids[2]!);
     expect(danach.teilnehmer).toBe(9);
     expect(danach.zahlen!.bestenfalls).toBeGreaterThanOrEqual(2);
-    expect(startaussicht(nach, v.id, ids[0]!).grund).toMatch(/schon genannt/);
+    expect(startaussicht(nach, v.id, ids[0]!).grund).toMatch(/schon angemeldet/);
   });
 
   it('Begegnungen: Je Gegner-Gestüt merkt sich das Spiel das letzte Ergebnis in Liga und Disziplin', () => {
@@ -949,7 +949,7 @@ describe('Leere Truhe: angeschriebenes Nenngeld (Dorfliga)', () => {
     const sieg = werteStartAus(a.stand, a.vorbereitung.start.id, 0.5);
     expect(sieg.ergebnis).toMatchObject({ platz: 1, einbehalten: v.startgebuehr });
     expect(sieg.stand.gestuet.geld).toBe(5 + v.preisgeld[0]! - v.startgebuehr);
-    expect(sieg.stand.post.at(-1)!.folgen).toContain('Davon 15 Gold für das angeschriebene Nenngeld');
+    expect(sieg.stand.post.at(-1)!.folgen).toContain('Davon 15 Gold für die angeschriebene Startgebühr');
   });
 
   it('ohne Preisgeld bleibt die Gebühr als Schuld, die am Wochenende der Gönner übernimmt', () => {

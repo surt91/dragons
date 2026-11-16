@@ -1023,7 +1023,7 @@ test('Arbeitswand im Kontor: Pinnwand → Hinweis im Abenteuerbuch → zurück; 
   await s.schliesseAlles();
 });
 
-test('Himmelsdrache: kaufen, nennen, ein Flugrennen fliegen', async ({ page }) => {
+test('Himmelsdrache: kaufen, anmelden, ein Flugrennen fliegen', async ({ page }) => {
   const s = await neuerSpieler(page);
   // Vorführstand „himmelsdrache“ (ADR 0029): Ruf der seltenen Art, ein Himmelsdrache bei der Händlerin, Festtag
   await s.gehe('/?demo=himmelsdrache#/haendlerhof?fenster=haendler');
@@ -1050,8 +1050,8 @@ test('Himmelsdrache: kaufen, nennen, ein Flugrennen fliegen', async ({ page }) =
   })()`);
   pruefe(gewaehlt, 'am Plakat des Dorfrennens einen weiteren Himmelsdrachen wählen');
   pruefe(await s.warteAuf(`(document.querySelector(${JSON.stringify(`${plakat} [data-startet]`)})?.textContent ?? '').includes('Flugrennen')`, 3000), 'das Plakat sagt: Er startet im Flugrennen');
-  pruefe(await s.klickeKnopf('führt', `${plakat} button`), 'Himmelsdrachen nennen (Personal)');
-  pruefe(await s.warteAuf(`document.querySelectorAll(${JSON.stringify(`${plakat} p`)}).length > 0 && [...document.querySelectorAll(${JSON.stringify(`${plakat} p`)})].some((p) => p.textContent.includes('genannt'))`, 5000), 'genannt am Plakat');
+  pruefe(await s.klickeKnopf('führt', `${plakat} button`), 'Himmelsdrachen anmelden (Personal)');
+  pruefe(await s.warteAuf(`document.querySelectorAll(${JSON.stringify(`${plakat} p`)}).length > 0 && [...document.querySelectorAll(${JSON.stringify(`${plakat} p`)})].some((p) => p.textContent.includes('angemeldet'))`, 5000), 'angemeldet am Plakat');
   await s.foto('h2-himmelsdrache-anschlagbrett');
   // Austragen: Die Stute fliegt selbst geführt (Testmodus), der zweite läuft mit dem Personal
   await s.setzeHash('#/stadt?test=gut');

@@ -188,7 +188,7 @@ export function pruefeSchauvorbereitung(stand: Spielstand, drachenId: string): s
   const phase = lebensphase(d, stand.woche);
   if (phase !== 'halbstarker' && phase !== 'adult' && phase !== 'alt') return `${d.rufname} ist noch zu jung für die Schau.`;
   const f = naechsterFesttag(stand.woche);
-  if (genanntBei(stand, drachenId, f.id)) return `Zu spät: ${d.rufname} ist für „${f.name}“ schon genannt.`;
+  if (genanntBei(stand, drachenId, f.id)) return `Zu spät: ${d.rufname} ist für „${f.name}“ schon angemeldet.`;
   const tage = d.schauvorbereitung?.festtag === f.id ? d.schauvorbereitung.tage : 0;
   if (tage >= SCHAUVORBEREITUNG.maxTage) return `${d.rufname} ist für „${f.name}“ schon bestens vorbereitet.`;
   return null;

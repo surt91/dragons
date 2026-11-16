@@ -308,10 +308,10 @@ export function pruefeStart(stand: Spielstand, veranstaltungId: string, drachenI
   const klasse = klassenGrund(d, v);
   if (klasse) return klasse;
   const n = nennungen(stand, v.festtag);
-  if (n.starts.some((s) => s.drachenId === drachenId)) return `${d.rufname} ist heute schon genannt.`;
+  if (n.starts.some((s) => s.drachenId === drachenId)) return `${d.rufname} ist heute schon angemeldet.`;
   const modus = DISZIPLIN[v.disziplin].modus;
   if (einerJeGestuet(modus) && n.starts.some((s) => s.veranstaltungId === v.id)) return EINER_JE_GESTUET_TEXT;
-  if (belegtNennung(modus) && n.frei <= 0) return `Alle ${NENNUNGSLIMIT} Nennungen sind vergeben.`;
+  if (belegtNennung(modus) && n.frei <= 0) return `Alle ${NENNUNGSLIMIT} Anmeldungen sind vergeben.`;
   if (stand.gestuet.geld < v.startgebuehr && !LIGEN[v.liga].nenngeldStunden) return 'Nicht genug Geld für die Startgebühr.';
   return null;
 }
@@ -723,7 +723,7 @@ export function werteStartAus(
     const feld = w.feld;
     const folgen = [
       ...(w.preisgeld > 0 ? [`Preisgeld ${w.preisgeld} Gold`] : []),
-      ...(einbehalten > 0 ? [`Davon ${einbehalten} Gold für das angeschriebene Nenngeld`] : []),
+      ...(einbehalten > 0 ? [`Davon ${einbehalten} Gold für die angeschriebene Startgebühr`] : []),
       ...(rufAenderung > 0 ? [`Ruf +${rufAenderung}`] : w.felder.rufGedeckelt ? [rufDeckelFolge(v.liga)] : w.felder.rufAmFesttagVergeben ? [RUF_JE_FESTTAG_TEXT] : []),
     ];
     s = schreibeBrief(s, {

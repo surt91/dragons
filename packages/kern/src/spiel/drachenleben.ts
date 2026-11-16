@@ -341,7 +341,7 @@ export function pruefeRuhestand(stand: Spielstand, drachenId: string): string | 
   if (phase !== 'alt' && alterInWochen(d, stand.woche) < LEBEN.ruhestandAbJahre * WOCHEN_JE_JAHR) {
     return `${d.rufname} ist noch zu jung für den Ruhestand.`;
   }
-  if (stand.wettbewerb.offeneStarts.some((s) => s.drachenId === drachenId)) return `${d.rufname} ist für einen Wettbewerb genannt.`;
+  if (stand.wettbewerb.offeneStarts.some((s) => s.drachenId === drachenId)) return `${d.rufname} ist für einen Wettbewerb angemeldet.`;
   if (freieWiesenplaetze(stand) <= 0) return 'Auf der Sonnenwiese ist kein Platz frei.';
   return null;
 }

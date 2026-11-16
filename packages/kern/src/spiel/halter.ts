@@ -213,7 +213,7 @@ export function pruefeVermittlung(stand: Spielstand, drachenId: string): string 
   if (!d || !istEigen(d)) return 'Der Drache gehört nicht zum Gestüt.';
   const weg = abwesenheitsGrund(stand, drachenId);
   if (weg) return weg;
-  if (stand.wettbewerb.offeneStarts.some((x) => x.drachenId === drachenId)) return `${d.rufname} ist für einen Start genannt.`;
+  if (stand.wettbewerb.offeneStarts.some((x) => x.drachenId === drachenId)) return `${d.rufname} ist für einen Start angemeldet.`;
   return null;
 }
 

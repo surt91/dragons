@@ -20,7 +20,7 @@ export const HALTE = {
 } as const;
 
 export const HALT_TEXTE = {
-  festtag: 'Festtag {festtag}: Wen nennst du, wen führst du selbst?',
+  festtag: 'Festtag {festtag}: Wen meldest du an, wen führst du selbst?',
   meisterschaft: 'Festtag Meisterschaft: Wer holt den Meistertitel?',
   jahreszeit: 'Der {jahreszeit} beginnt: Plane deine Schwerpunkte.',
   neuesJahr: 'Jahr {jahr} beginnt: Plane deine Schwerpunkte.',

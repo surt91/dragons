@@ -84,7 +84,7 @@ export {
   type BesondereTage, type TagErgebnis, type TechnikInfo, type TechnikLernart,
 } from './besondere-tage.ts';
 export {
-  trainingsplatz, disziplinenDerAnlage, meistertechnikenDerAnlage, pruefeUebungslauf, uebungslauf, uebungsErgebnis,
+  trainingsplatz, disziplinenDerAnlage, meistertechnikenDerAnlage, uebungsziele, pruefeUebungslauf, uebungslauf, uebungsErgebnis,
   pruefeLehrauftrag, beginneLehrauftrag, pruefeLehrauftragAbbruch, brecheLehrauftragAb, lehrauftraege,
   type Trainingsplatz, type AnlagenInfo, type Uebungsziel, type Uebungslauf, type Uebungsergebnis, type LehrauftragInfo,
 } from './trainingsplatz.ts';

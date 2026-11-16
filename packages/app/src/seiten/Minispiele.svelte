@@ -17,9 +17,8 @@
   } from '@drachen/kern';
   import Seitenkopf from '../lib/komponenten/Seitenkopf.svelte';
   import Piktogramm from '../lib/komponenten/Piktogramm.svelte';
-  import Ringvorfuehrung from '../minispiele/Ringvorfuehrung.svelte';
-  import Rennen from '../minispiele/Rennen.svelte';
-  import Zielschiessen from '../minispiele/Zielschiessen.svelte';
+  import Minispiel from '../minispiele/Minispiel.svelte';
+  import type { Einsatz } from '../minispiele/laden.ts';
   import { spiel as spielstand } from '../lib/spiel.svelte.ts';
   import { attributName } from '../lib/texte.ts';
   import { formatP } from '../lib/format.ts';
@@ -33,7 +32,7 @@
 
   /**
    * Welches Minispiel mit welcher Klasse bzw. Zielbahn: je Disziplin, was sie zusätzlich wählt. Die Tabelle ist über
-   * `Disziplin` vollständig, eine neue Disziplin meldet hier und in der Auswahl unten einen Typfehler.
+   * `Disziplin` vollständig, eine neue Disziplin meldet hier und in `einsatz` einen Typfehler.
    */
   type JeDisziplin<T extends Record<Disziplin, object>> = T;
   type SpielartZusatz = JeDisziplin<{ schau: object; rennen: { readonly rennklasse: Rennklasse }; zielschiessen: { readonly bahn: Zielbahn } }>;
@@ -51,7 +50,15 @@
   const SPIEL_IDS = Object.keys(SPIELE) as Spiel[];
   const istSpiel = (x: string | undefined): x is Spiel => x !== undefined && x in SPIELE;
 
-  const unbekannt = (art: never): string => `Kein Minispiel für ${JSON.stringify(art)}.`;
+  /** Was das Minispiel ohne Start bekommt: Strecke, Ziele und Fahrwerte aus Seed und Reglern. */
+  function einsatz(art: Spielart, s: number, w: Partial<Record<AttributId, number>>): Einsatz {
+    switch (art.disziplin) {
+      case 'schau': return { disziplin: art.disziplin, seed: s };
+      case 'rennen': return { disziplin: art.disziplin, seed: s, rennklasse: art.rennklasse, ...probeRennen(art.rennklasse, s, w) };
+      case 'zielschiessen': return { disziplin: art.disziplin, seed: s, aufgabe: probeAufgabe(art.bahn, s, w) };
+      default: return art satisfies never;
+    }
+  }
 
   /** Strecke (Sprint) und Fahrwerte ohne Start: Rennwert aus den Reglern wie im Kern. */
   function probeRennen(klasse: Rennklasse, s: number, w: Partial<Record<AttributId, number>>) {
@@ -225,17 +232,7 @@
 
   <div class="spielflaeche">
     {#key schluessel}
-      {@const art: Spielart = SPIELE[spiel].art}
-      {#if art.disziplin === 'schau'}
-        <Ringvorfuehrung aussehen={drache.aussehen} {werte} {seed} {assistenz} {testmodus} {haltBei} wiederholbar onergebnis={ergebnis} />
-      {:else if art.disziplin === 'rennen'}
-        {@const r = probeRennen(art.rennklasse, seed, werte)}
-        <Rennen aussehen={drache.aussehen} {werte} {seed} rennklasse={art.rennklasse} strecke={r.strecke} fahrwerte={r.fahrwerte} {assistenz} {testmodus} {haltBei} wiederholbar onergebnis={ergebnis} />
-      {:else if art.disziplin === 'zielschiessen'}
-        <Zielschiessen aussehen={drache.aussehen} {werte} {seed} aufgabe={probeAufgabe(art.bahn, seed, werte)} {assistenz} {testmodus} {haltBei} wiederholbar onergebnis={ergebnis} />
-      {:else}
-        <p>{unbekannt(art)}</p>
-      {/if}
+      <Minispiel einsatz={einsatz(SPIELE[spiel].art, seed, werte)} aussehen={drache.aussehen} {werte} {assistenz} {testmodus} {haltBei} wiederholbar onergebnis={ergebnis} />
     {/key}
   </div>
 </div>

@@ -17,6 +17,9 @@ import { szeneFuer } from '../src/raeume/index.ts';
 const zucht = DEMOS.zucht().stand;
 const erwachsen = DEMOS.erwachsen().stand;
 
+/** Spielstand für die Kurzformen der Fenster-Adressen. */
+const stand0 = neuesSpiel(1);
+
 describe('Vorführstände der Zucht', () => {
   it('„zucht“: Zuchtbuch mit Einträgen und Rückdeckern, Halter-Tiere, frischer Schlupfbrief, Gelege in der Eierkiste', () => {
     expect(istDemo('zucht') && istDemo('erwachsen')).toBe(true);
@@ -196,16 +199,16 @@ describe('Räume der Zucht', () => {
 
 describe('Fenster-Kurztexte der Zucht', () => {
   it('Zuchtbuch (auch unter dem alten Namen „stammbaum“), Deckkatalog, Farbschlag, Verbandshaus, Spielstände', () => {
-    expect(fensterAusText('zuchtbuch')).toEqual({ art: 'zuchtbuch' });
-    expect(fensterAusText('zuchtbuch:D7')).toEqual({ art: 'zuchtbuch', drachenId: 'D7' });
-    expect(fensterAusText('zuchtbuch:eingetragen')).toEqual({ art: 'zuchtbuch', reiter: 'eingetragen' });
-    expect(fensterAusText('zuchtbuch:D7:eingetragen')).toEqual({ art: 'zuchtbuch', drachenId: 'D7', reiter: 'eingetragen' });
-    expect(fensterAusText('stammbaum:D3')).toEqual({ art: 'zuchtbuch', drachenId: 'D3' });
-    expect(fensterAusText('deckkatalog:D1')).toEqual({ art: 'deckkatalog', mutter: 'D1' });
-    expect(fensterAusText('farbschlag:wyvern')).toEqual({ art: 'farbschlag', artId: 'wyvern' });
-    expect(fensterAusText('verbandshaus')).toEqual({ art: 'verbandshaus' });
-    expect(fensterAusText('spielstaende')).toEqual({ art: 'spielstaende' });
-    expect(fensterAusText('kinderstube:D5')).toEqual({ art: 'kinderstube', drachenId: 'D5' });
+    expect(fensterAusText('zuchtbuch', stand0)).toEqual({ art: 'zuchtbuch' });
+    expect(fensterAusText('zuchtbuch:D7', stand0)).toEqual({ art: 'zuchtbuch', drachenId: 'D7' });
+    expect(fensterAusText('zuchtbuch:eingetragen', stand0)).toEqual({ art: 'zuchtbuch', reiter: 'eingetragen' });
+    expect(fensterAusText('zuchtbuch:D7:eingetragen', stand0)).toEqual({ art: 'zuchtbuch', drachenId: 'D7', reiter: 'eingetragen' });
+    expect(fensterAusText('stammbaum:D3', stand0)).toEqual({ art: 'zuchtbuch', drachenId: 'D3' });
+    expect(fensterAusText('deckkatalog:D1', stand0)).toEqual({ art: 'deckkatalog', mutter: 'D1' });
+    expect(fensterAusText('farbschlag:wyvern', stand0)).toEqual({ art: 'farbschlag', artId: 'wyvern' });
+    expect(fensterAusText('verbandshaus', stand0)).toEqual({ art: 'verbandshaus' });
+    expect(fensterAusText('spielstaende', stand0)).toEqual({ art: 'spielstaende' });
+    expect(fensterAusText('kinderstube:D5', stand0)).toEqual({ art: 'kinderstube', drachenId: 'D5' });
   });
 });
 

@@ -12,9 +12,8 @@
   } from '@drachen/kern';
   import Fenster from './Fenster.svelte';
   import Info from '../lib/komponenten/Info.svelte';
-  import type Ringvorfuehrung from '../minispiele/Ringvorfuehrung.svelte';
-  import type Rennen from '../minispiele/Rennen.svelte';
-  import type Zielschiessen from '../minispiele/Zielschiessen.svelte';
+  import Minispiel from '../minispiele/Minispiel.svelte';
+  import type { Einsatz } from '../minispiele/laden.ts';
   import { type Leistungswerte, type MinispielErgebnis, istTestmodus } from '../minispiele/typen.ts';
   import { Ausstieg, ausstiegBereitstellen } from '../minispiele/ausstieg.svelte.ts';
   import { spiel } from '../lib/spiel.svelte.ts';
@@ -51,24 +50,16 @@
   let fertig = $state(false);
   const aussehen = untrack(() => (drache ? aussehenVon(drache, spiel.stand.woche) : null));
 
-  /** Das Minispiel der Disziplin, nachgeladen. */
-  type Geladen =
-    | { readonly disziplin: 'schau'; readonly Spiel: typeof Ringvorfuehrung }
-    | { readonly disziplin: 'rennen'; readonly Spiel: typeof Rennen }
-    | { readonly disziplin: 'zielschiessen'; readonly Spiel: typeof Zielschiessen };
-
-  function laden(z: Uebungsziel): Promise<Geladen> {
-    switch (z.disziplin) {
-      case 'schau': return import('../minispiele/Ringvorfuehrung.svelte').then((m) => ({ disziplin: z.disziplin, Spiel: m.default }));
-      case 'rennen': return import('../minispiele/Rennen.svelte').then((m) => ({ disziplin: z.disziplin, Spiel: m.default }));
-      case 'zielschiessen': return import('../minispiele/Zielschiessen.svelte').then((m) => ({ disziplin: z.disziplin, Spiel: m.default }));
-      default: return z satisfies never;
+  /** Was das Minispiel aus der Aufgabe des Laufs bekommt; `null`, wenn dem Lauf dafür etwas fehlt. */
+  function einsatz(l: Uebungslauf, seed: number): Einsatz | null {
+    const a = l.aufgabe;
+    switch (a.disziplin) {
+      case 'schau': return l.korridor ? { disziplin: a.disziplin, seed, wertung: { korridor: l.korridor, basiswert: l.basiswert, rauschen: 0 } } : null;
+      case 'rennen': return l.rennklasse ? { disziplin: a.disziplin, seed, rennklasse: l.rennklasse, strecke: a.strecke, fahrwerte: a.fahrwerte } : null;
+      case 'zielschiessen': return { disziplin: a.disziplin, seed: a.seed, aufgabe: a.aufgabe };
+      default: return a satisfies never;
     }
   }
-  const geladen = untrack(() => (grund ? null : laden(ziel).catch((e: unknown) => {
-    console.error(e);
-    throw e;
-  })));
 
   function gespielt(l: Uebungslauf, e: MinispielErgebnis): void {
     if (typeof e.ausfuehrung === 'string') return;
@@ -105,28 +96,14 @@
           </p>
         {/if}
       </div>
-      {#await geladen}
-        <p class="leise">Wird vorbereitet …</p>
-      {:then g}
-        {#if !g}
-          <p>Dieser Übungslauf geht nicht.</p>
+      {#key nr}
+        {@const e = einsatz(lauf, nr + 1)}
+        {#if e}
+          <Minispiel einsatz={e} {aussehen} werte={werte(lauf)} drache={kurzname(drache)} {testmodus} {haltBei} onergebnis={(x) => gespielt(lauf, x)} />
         {:else}
-          {#key nr}
-            {@const a = lauf.aufgabe}
-            {#if g.disziplin === 'schau' && a.disziplin === 'schau' && lauf.korridor}
-              <g.Spiel {aussehen} werte={werte(lauf)} seed={nr + 1} drache={kurzname(drache)} wertung={{ korridor: lauf.korridor, basiswert: lauf.basiswert, rauschen: 0 }} {testmodus} {haltBei} onergebnis={(e) => gespielt(lauf, e)} />
-            {:else if g.disziplin === 'rennen' && a.disziplin === 'rennen' && lauf.rennklasse}
-              <g.Spiel {aussehen} werte={werte(lauf)} seed={nr + 1} drache={kurzname(drache)} rennklasse={lauf.rennklasse} strecke={a.strecke} fahrwerte={a.fahrwerte} {testmodus} {haltBei} onergebnis={(e) => gespielt(lauf, e)} />
-            {:else if g.disziplin === 'zielschiessen' && a.disziplin === 'zielschiessen'}
-              <g.Spiel {aussehen} werte={werte(lauf)} seed={a.seed} drache={kurzname(drache)} aufgabe={a.aufgabe} {testmodus} {haltBei} onergebnis={(e) => gespielt(lauf, e)} />
-            {:else}
-              <p>Dieser Übungslauf geht nicht.</p>
-            {/if}
-          {/key}
+          <p>Dieser Übungslauf geht nicht.</p>
         {/if}
-      {:catch fehler}
-        <p role="alert">Das Minispiel ließ sich nicht laden: {fehler instanceof Error ? fehler.message : String(fehler)}</p>
-      {/await}
+      {/key}
     </div>
   </Fenster>
 {:else}

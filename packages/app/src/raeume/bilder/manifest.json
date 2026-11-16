@@ -2960,6 +2960,46 @@
     "breite": 246,
     "hoehe": 719
   },
+  "labor/werkbank": {
+    "datei": "platzhalter/labor/werkbank.svg",
+    "art": "sprite",
+    "breite": 560,
+    "hoehe": 420,
+    "fuss": [
+      0.5,
+      1.0
+    ],
+    "stand": [
+      0.1,
+      0.9
+    ],
+    "schwerpunkt": [
+      0.5,
+      0.5
+    ],
+    "platzhalter": true
+  },
+  "labor/werkecke-1": {
+    "datei": "platzhalter/labor/werkecke-1.svg",
+    "art": "hintergrund",
+    "breite": 700,
+    "hoehe": 900,
+    "platzhalter": true
+  },
+  "labor/werkecke-2": {
+    "datei": "platzhalter/labor/werkecke-2.svg",
+    "art": "hintergrund",
+    "breite": 700,
+    "hoehe": 900,
+    "platzhalter": true
+  },
+  "labor/werkecke-3": {
+    "datei": "platzhalter/labor/werkecke-3.svg",
+    "art": "hintergrund",
+    "breite": 700,
+    "hoehe": 900,
+    "platzhalter": true
+  },
   "portraets/feinmechaniker": {
     "datei": "portraets/feinmechaniker.webp",
     "art": "sprite",

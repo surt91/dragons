@@ -114,6 +114,7 @@ export function haltKurz(stand: Spielstand, h: Halt): string {
     case 'warnung': return 'Warnung';
     case 'abschied': return 'Abschied';
     case 'bindungsmoment': return 'Bindungsmoment';
+    case 'rueckkehr': return `${name(stand, h.drachenId)}: zurück`;
     case 'phasenwechsel': case 'erwachsen': case 'zuchtreif': return name(stand, h.drachenId);
   }
 }

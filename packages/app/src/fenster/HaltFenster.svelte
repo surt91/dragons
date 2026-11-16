@@ -37,13 +37,14 @@
   const SYMBOL: Readonly<Record<HaltArt, string>> = {
     festtag: 'pokal', jahreszeit: 'kalender', verpaarung: 'herz', gelege: 'ei', schlupf: 'ei', namenGeben: 'stift',
     phasenwechsel: 'drache', erwachsen: 'drache', zuchtreif: 'drache', kinderstube: 'drache', brief: 'buch', farbschlag: 'farbe',
-    warnung: 'warnung', abschied: 'buch', bindungsmoment: 'herzVoll',
+    warnung: 'warnung', abschied: 'buch', bindungsmoment: 'herzVoll', rueckkehr: 'karte',
   };
   const ERGEBNIS_SYMBOL = {
     eiVerfallen: 'ei', jahreszeit: 'kalender', lehrauftrag: 'stern', markt: 'waage',
     schlupf: 'ei', taubesEi: 'ei', eiAbgegeben: 'ei', schlupfbrief: 'buch', wettbewerb: 'pokal', warnung: 'warnung', mangel: 'warnung',
     insolvenz: 'warnung', tagewerk: 'herz', besondererTag: 'stern', bindung: 'herzVoll', abschied: 'buch', kosten: 'muenze',
     entdeckung: 'auge', notizbuch: 'buch', phasenwechsel: 'drache', kinderstube: 'drache', zuchtbuch: 'buch', mutation: 'stern', neuesJahr: 'kalender',
+    expedition: 'karte', werkbank: 'stern',
   } as const satisfies Readonly<Record<EreignisArt, string>>;
   const wochenText = (n: number) => (n === 1 ? 'einer Woche' : `${n} Wochen`);
   const untertitel = $derived(bericht ? `nach ${wochenText(Math.max(1, bericht.wochen))}` : `${jahreszeitName(datum.jahreszeit)}, Woche ${datum.wocheImJahr}`);

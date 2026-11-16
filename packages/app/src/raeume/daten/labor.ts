@@ -14,11 +14,49 @@
  *
  * Größen nach der gemalten Tischkante (0,9 m): Menschen ≈ 1,7 m stehen vorn 380–400 px hoch (die Spike-Werte von
  * 515 px machten sie im Verhältnis zum Tisch über 2 m groß). Werte aus werkzeuge/raeume/raeume.py.
+ *
+ * Panorama (Teil 3 der Abenteuer, 2026-11-16): Rechts schließt die Werkecke an (Welt-x 1600 … 2300) mit der Werkbank
+ * und der Esse. Der gemalte Raum bleibt links mit seiner linken Seitenreserve stehen (Kachel bis Bild-x 1944); die
+ * Werkecke ist je Stufe eine Platzhalter-Skizze (`labor/werkecke-<stufe>`, werkzeuge/platzhalter.py), bis sie gemalt ist.
+ * Die rechte Seitenreserve des alten Bildes entfällt. Beim Betreten steht der Ausschnitt auf dem alten Raum.
+ * Anker `werkbank`: Fuß und Breite der Werkbank mit Esse (Bild `labor/werkbank`); Fläche `werkbank`: der Platz dafür.
  */
-import { gibtBild } from '../bilder.ts';
-import type { Variante } from '../typen.ts';
+import { gibtBild, istPlatzhalter } from '../bilder.ts';
+import type { Anker, Polygon, Variante } from '../typen.ts';
 
-const AUSGANG = { ausgang: [[0, 872], [1600, 872], [1600, 900], [0, 900]] } as const;
+/** Breite des Panoramas: der alte Raum (1600) und die Werkecke (700). */
+export const LABOR_BREITE = 2300;
+/** Linke Seitenreserve des gemalten Laborbilds (Bild 2288 breit, Raum 344 … 1944). */
+const RESERVE = 344;
+
+const AUSGANG = { ausgang: [[0, 872], [LABOR_BREITE, 872], [LABOR_BREITE, 900], [0, 900]] } as const;
+
+/** Lage der Werkbank je Stufe (Fuß in der Werkecke, dieselben Werte in werkzeuge/platzhalter.py `WE_WERKBANK`). */
+const WERKBANK: Readonly<Record<1 | 2 | 3, Anker>> = {
+  1: { x: 1950, y: 800, b: 440 },
+  2: { x: 1950, y: 805, b: 440 },
+  3: { x: 1950, y: 850, b: 360 },
+};
+
+/** Fläche der Werkbank: ihr Bild samt etwas Rand (Höhe aus dem Seitenverhältnis 560 × 420). */
+function werkbankFlaeche(a: Anker): Polygon {
+  const b = a.b ?? 440, h = (b * 420) / 560;
+  return [[a.x - b / 2 - 10, a.y - h - 10], [a.x + b / 2 + 10, a.y - h - 10], [a.x + b / 2 + 10, a.y + 10], [a.x - b / 2 - 10, a.y + 10]];
+}
+
+/** Macht aus einer Laborstufe das Panorama mit Werkecke. */
+function mitWerkecke(stufe: 1 | 2 | 3, v: Variante, bild: string): Variante {
+  return {
+    ...v,
+    hintergrund: { standard: [{ bild, ausschnitt: [0, 0, RESERVE + 1600, 900] }, { bild: `labor/werkecke-${stufe}` }] },
+    breite: LABOR_BREITE,
+    seitenreserve: { links: RESERVE, rechts: 0 },
+    blickStart: 800,
+    anker: { ...v.anker, werkbank: WERKBANK[stufe] },
+    flaechen: { ...v.flaechen, werkbank: werkbankFlaeche(WERKBANK[stufe]), ...AUSGANG },
+    platzhalter: v.platzhalter ?? (istPlatzhalter(`labor/werkecke-${stufe}`) ? 'Labor: Werkecke als Platzhalter-Skizze' : undefined),
+  };
+}
 
 export const LABOR_1: Variante = {
   id: 'labor-1',
@@ -107,4 +145,8 @@ export const LABOR_3: Variante = gibtBild('labor/labor-3')
   }
   : { ...LABOR_2, id: 'labor-3', platzhalter: 'Turmlabor: Bild folgt – vorerst die Werkstatt' };
 
-export const LABOR_VARIANTEN: readonly Variante[] = [LABOR_1, LABOR_2, LABOR_3];
+export const LABOR_VARIANTEN: readonly Variante[] = [
+  mitWerkecke(1, LABOR_1, 'labor/labor-1'),
+  mitWerkecke(2, LABOR_2, 'labor/labor-2'),
+  mitWerkecke(3, LABOR_3, gibtBild('labor/labor-3') ? 'labor/labor-3' : 'labor/labor-2'),
+];

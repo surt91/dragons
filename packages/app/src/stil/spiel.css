@@ -168,6 +168,12 @@ body.spiel-aktiv {
   }
 }
 
+/* Ein Fenster liegt über der Bühne (`ruht`): Feuer und andere Animationen der Bühne halten an und laufen danach dort
+   weiter, wo sie standen. Vorrang vor dem `animation`-Kürzel der Bausteine (Requisite) */
+.raumbuehne.ruht * {
+  animation-play-state: paused !important;
+}
+
 /* Schrift auf gemalten Trägern: Kreide auf der Schiefertafel, Tinte auf Papier, Druck auf Plakaten */
 .beschriftung {
   position: absolute;

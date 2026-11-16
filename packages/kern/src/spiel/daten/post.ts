@@ -84,6 +84,9 @@ export const EINLADUNG = {
   readonly gruss: string;
 };
 
+/** Briefschluss des Stallburschen (Willkommen, Abschied): Gruß und Unterschrift; der Absender bleibt `ABSENDER.stallbursche`. */
+export const JOST_BRIEF = { gruss: 'Herzliche Grüße aus dem Stall', abschied: 'In stiller Trauer', name: 'Jost' } as const;
+
 /** Grußformel unter amtlichen Briefen des Verbands. */
 export const AMTLICHER_GRUSS = 'Mit vorzüglicher Hochachtung';
 

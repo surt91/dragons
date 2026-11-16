@@ -738,7 +738,7 @@ export function werteStartAus(
       art: 'urkunde', absender: `${ABSENDER.festkomitee} ${v.name}`, betreff: `Siegerurkunde für ${d.rufname}`,
       drachenId: d.id, veranstaltungId: v.id,
       text: `Hiermit wird beurkundet: ${d.name} gewinnt ${wettbewerbImAkkusativ(v.liga, v.disziplin)} `
-        + `${mitFesttag('bei', fest)}, Jahr ${jahr}, mit ${ergebnisText(v.disziplin, wert)}.`
+        + `${mitFesttag('bei', fest)}, Jahr ${jahr}. Ergebnis: ${ergebnisText(v.disziplin, wert)}.`
         + (feld.length > 2 ? ` ${feld.length - 1} Drachen hatten das Nachsehen.` : feld.length === 2 ? ' Ein Drache hatte das Nachsehen.' : '')
         + (meister ? ` ${d.rufname} trägt fortan den Titel „${meister}“.` : '')
         + '\n\nDas Festkomitee gratuliert Ihnen herzlich.',

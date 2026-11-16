@@ -27,6 +27,13 @@
  * vor; sonst jedes zweite Mal ein Ziel, an dem es noch etwas zu entdecken gibt. In einem Schritt nimmt er die erste Wahl,
  * sonst eine zufällige. Proben in einer Disziplin spielt er wie das Minispiel (p um sein Profil, eigener Zufallsstrom),
  * „Karte lesen“ überlässt er dem Drachen.
+ *
+ * Werkbank und Expeditionen (Teil 3): Liegt ein Rezept offen oder steht eine Expedition im Buch, kauft er die fehlende
+ * Händlerware, baut erst die Werkstatt im Labor und dann die Werkbank (wenn die Reserve es erlaubt), fertigt jedes Rezept,
+ * sobald es geht (an der Esse der erste Drache, der sie heizen kann), und schickt, wenn niemand unterwegs ist, einen
+ * Drachen auf die nächste bekannte Expedition: am liebsten keinen Stammstarter, mit der besten Einschätzung, bei
+ * „schwer“ mit der längsten Dauer. Mit `ohneExpeditionen` lässt er beides (Vergleich: kippt die Abwesenheit die
+ * Wettbewerbe?).
  */
 import {
   type ArtId, type Aussehen, DISZIPLINEN, type Disziplin, type Drache, type Ei, type Festtag, type GeraetId, type Halt, type Liga, type Schwerpunkt,
@@ -43,7 +50,7 @@ import {
   verkaufeDrache, vermittleDrache, verpaareDrachen, verpaarungsvorschau, waehleImAusflug, weisePlanZu, weiter, werteStartAus,
   zuchtbuch, zuchtnotizbuch, haltInfo, neuesSpiel, START_PLAENE, type WeiterErgebnis, type SpielArt, erzeugeGruender, rassestandard,
   SCHATZSUCHE_DER_SZENE, abenteuerbuch, abenteuerbuchSeite, alsLeistung, ausflugsProbe, ergebnisBeiP, gegenstandsAngebot, kaufeGegenstand,
-  type ProbenAusfuehrung,
+  type ProbenAusfuehrung, type ProbenEinschaetzung, werkbank, pruefeFertigen, fertige, expeditionen, expeditionsPlanung, brecheAuf,
 } from '../src/index.ts';
 
 export type Haltung = 'bindung' | 'zucht';
@@ -61,12 +68,15 @@ export interface Spielerprofil {
   readonly ohneCoach?: boolean;
   /** Ohne Trainingsplatz: keine Anlagen, keine Lehraufträge (Vergleich vor und nach ADR 0022). */
   readonly ohneTrainingsplatz?: boolean;
+  /** Ohne Werkbank und Expeditionen (Vergleich: Abwesenheit und Wettbewerbe). */
+  readonly ohneExpeditionen?: boolean;
 }
 
 /** Was der Spieler an einem Halt getan hat (für die Messung). */
 export type HandlungsArt =
   | 'name' | 'plan' | 'training' | 'tag' | 'start' | 'verpaarung' | 'brut' | 'eiAbgabe' | 'kinderstube' | 'zuchtbuch'
-  | 'farbschlag' | 'kauf' | 'ausbau' | 'personal' | 'ruhestand' | 'vermittlung' | 'verkauf' | 'drachenkauf' | 'ausruestung';
+  | 'farbschlag' | 'kauf' | 'ausbau' | 'personal' | 'ruhestand' | 'vermittlung' | 'verkauf' | 'drachenkauf' | 'ausruestung'
+  | 'werkbank' | 'expedition';
 
 export interface StartProtokoll {
   readonly liga: Liga;
@@ -109,6 +119,7 @@ const LIGA_RANG: Readonly<Record<Liga, number>> = { dorf: 0, regional: 1, koenig
 /** Trainingsplan je Disziplin: der Startplan, der sie trainiert (`START_PLAENE`). */
 const trainingsplan = (d: Disziplin): string => START_PLAENE.find((p) => p.training === d)!.id;
 const EINSCHAETZUNG_RANG: Readonly<Record<string, number>> = { favorit: 3, podium: 2, aussenseiter: 1, chancenlos: 0 };
+const EINSCHAETZUNG_RANG_EXPEDITION = { leicht: 2, machbar: 1, schwer: 0 } as const satisfies Readonly<Record<ProbenEinschaetzung, number>>;
 /** Ist das Ideal-Allel eines Zuchtziels rezessiv (nur reinerbig sichtbar)? Träger erkennt man nur im Labor oder Notizbuch. */
 function rezessiv(art: ArtId, locus: string): boolean {
   return rassestandard(art).merkmale.some((m) => m.erbgang === 'rezessiv' && STANDARD_MERKMALE[m.merkmal].locus === locus);
@@ -265,6 +276,7 @@ export function erzeugeSpieler(profil: Spielerprofil, seed: number): Spieler {
     // 7. Personal, Käufe, Geldnot.
     s = personal(s, tue);
     s = kaeufe(s, tue);
+    if (!profil.ohneExpeditionen) s = werkbankUndExpeditionen(s, tue);
     s = drachenkauf(s, tue);
     s = geldnot(s, tue);
     return { stand: s, handlungen: h };
@@ -907,6 +919,51 @@ export function erzeugeSpieler(profil: Spielerprofil, seed: number): Spieler {
         return neu;
       }
       return s;
+    }
+    return s;
+  }
+
+  /** Teil 3: Ausrüstung, Werkstatt und Werkbank, Rezepte fertigen, eine Expedition zur Zeit. */
+  function werkbankUndExpeditionen(s0: Spielstand, tue: Tue): Spielstand {
+    let s = s0;
+    const bekannt = expeditionen(s).filter((x) => x.zustand !== 'gelungen');
+    // Händlerware, die eine bekannte Expedition braucht.
+    for (const x of bekannt) {
+      for (const b of x.braucht.filter((z) => !z.vorhanden)) {
+        const g = gegenstandsAngebot(s).find((y) => y.id === b.id && y.grund === null);
+        if (!g || s.gestuet.geld - g.preis! < reserve(s)) continue;
+        s = kaufeGegenstand(s, g.id);
+        tue('ausruestung', { gold: -g.preis!, text: g.id });
+      }
+    }
+    // Werkstatt und Werkbank, sobald es etwas zu fertigen gibt.
+    const offen = werkbank(s).rezepte.filter((r) => r.zustand === 'offen');
+    if (offen.length > 0 || bekannt.some((x) => x.braucht.some((b) => !b.vorhanden && b.werkbank))) {
+      for (const g of ['labor', 'werkbank'] as const) {
+        const preis = ausbauPreis(s, g);
+        if (g === 'labor' && gebaeudeStufe(s, 'labor') >= 2) continue;
+        if (preis === null || pruefeAusbau(s, g) !== null || s.gestuet.geld < preis + reserve(s)) break;
+        s = baueAus(s, g);
+        tue('ausbau', { gold: -preis, text: `${g} Stufe ${gebaeudeStufe(s, g)}` });
+      }
+    }
+    for (const r of werkbank(s).rezepte.filter((x) => x.zustand === 'offen' && x.grund === null)) {
+      const esse = r.esse ? r.esseDrachen.find((d) => d.grund === null)?.drachenId : undefined;
+      if (r.esse && !esse) continue;
+      if (pruefeFertigen(s, r.id, esse) !== null) continue;
+      s = fertige(s, r.id, esse).stand;
+      tue('werkbank', { gold: -r.gold, text: r.id, ...(esse ? { drachenId: esse } : {}) });
+    }
+    // Eine Expedition, wenn niemand unterwegs ist.
+    const stamm = stammstarter(s);
+    for (const x of expeditionen(s).filter((y) => y.grund === null)) {
+      const optionen = x.wochen.flatMap((w) => expeditionsPlanung(s, x.id, w).kandidaten.filter((k) => k.grund === null && k.einschaetzung !== null)
+        .map((k) => ({ ...k, w, rang: EINSCHAETZUNG_RANG_EXPEDITION[k.einschaetzung!] * 10 - (stamm.has(k.drachenId) ? 5 : 0) - w })));
+      const beste = optionen.sort((a, b) => b.rang - a.rang)[0];
+      if (!beste || s.gestuet.geld - x.kosten < reserve(s) / 2) continue;
+      s = brecheAuf(s, x.id, beste.drachenId, beste.w);
+      tue('expedition', { gold: -x.kosten, text: x.id, drachenId: beste.drachenId });
+      break;
     }
     return s;
   }

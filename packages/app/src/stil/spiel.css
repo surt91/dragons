@@ -1402,3 +1402,7 @@ tr.eigen {
   background: var(--siegel-rot) center top / contain no-repeat;
   pointer-events: none;
 }
+/* Brief mit eigenem Siegel (Rivalen): BriefFenster setzt es selbst an dieselbe Stelle */
+.fenster.alltag.eigenes-siegel .fenster-fuss::before {
+  content: none;
+}

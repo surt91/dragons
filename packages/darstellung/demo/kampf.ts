@@ -8,7 +8,8 @@
  * - `?nur=paar&links=funkendrache&rechts=lindwurm` – zwei Drachen gegenüber, jede Paarung der Kommandos
  * - `?nur=leistung` – Zeit je Bild (Lösen und Zeichnen zweier Figuren) für Gehen ohne Bänder und für Kampfbewegungen
  *   mit Bändern und feinen Zeichen; Ergebnis in `data-leistung`
- * - `&massstab=0.78` – CSS-Pixel je Welt-Einheit (Standard: ein Glutdrache ist etwa 250 px hoch); `&arten=…`
+ * - `&massstab=0.78` – CSS-Pixel je Welt-Einheit (Standard: ein Glutdrache ist etwa 250 px hoch); `&arten=…`;
+ *   `&urschwinge=1` – geflügelte Arten mit zwei Flügelpaaren
  * Wenn alles gezeichnet ist, steht `data-fertig="1"` am <body>.
  */
 import { type ArtId, REFERENZ_AUSSEHEN } from '@drachen/kern';
@@ -68,7 +69,8 @@ const FIGUREN = new Map<string, Papierfigur>();
 function figurVon(r: DrachenRenderer, art: ArtId): Papierfigur {
   let f = FIGUREN.get(art);
   if (!f) {
-    f = papierfigur(r, REFERENZ_AUSSEHEN[art], { aufloesung: M * D * 1.1 });
+    const a = REFERENZ_AUSSEHEN[art];
+    f = papierfigur(r, param.get('urschwinge') === '1' ? { ...a, fluegelPaare: 2 } : a, { aufloesung: M * D * 1.1 });
     FIGUREN.set(art, f);
   }
   return f;

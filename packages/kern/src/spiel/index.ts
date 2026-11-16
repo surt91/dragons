@@ -209,7 +209,7 @@ export {
   type Minispielaufgabe, type FeldStarter, gegnerImFeld, kampfgegner, kampfgegnerIndex, kampfBeiP, kampfMitZuegen, startKampfwerte,
   type Kampfgegner, type Kampfgegnerwahl, type Kampfausgang,
 } from './wettbewerb-wertung.ts';
-export { kampfwerte, kampfattributeVon, kampfBasiswert, type KampfNpc } from './wettbewerb-kampf.ts';
+export { kampfwerte, kampfattributeVon, kampfBasiswert, probeKampfaufgabe, type KampfNpc } from './wettbewerb-kampf.ts';
 export {
   zielfuehrung, zielwind, zielscheiben, type Zielschiessaufgabe, type Zielfuehrung, type Zielwind, type Zielscheibe,
 } from './zielschiessen.ts';

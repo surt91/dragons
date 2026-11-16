@@ -215,3 +215,22 @@ export function eigeneKampfaufgabe(
     gegner: npcAnsager(seed, gegner, fuehrungHoechstens, mitTagesform),
   };
 }
+
+/**
+ * Ein Kampf ohne Start (Entwicklerseite): der eigene Drache mit diesen Kampfattributen und Techniken gegen einen Gegner
+ * der Art mit den Werten seiner Art (Niveau 1, ohne Erfahrung), geführt mit `fuehrung`. `finte` ersetzt, wie oft er
+ * fintet (sonst aus dem Seed gezogen), damit sich Finten gezielt ausprobieren lassen.
+ */
+export function probeKampfaufgabe(o: {
+  readonly seed: number; readonly ringregel: Ringregel; readonly eigen: Kampfattribute;
+  readonly handhabung?: Pick<Handhabung, 'vorstossKosten' | 'odemKosten' | 'ausweichenKosten' | 'ruhigesAuge'>;
+  readonly gegnerart: SpielArt; readonly fuehrung?: number; readonly finte?: number;
+}): Kampfaufgabe {
+  const npc: KampfNpc = { art: o.gegnerart, niveau: 1, erfahrung: 0, bindungO: 0, p: o.fuehrung ?? 0.5, tagesform: 0, schluessel: `probe:${o.gegnerart}` };
+  const gegner = npcAnsager(o.seed, npc, 1, false);
+  const finte = o.finte === undefined ? gegner.neigung.finte : Math.min(ANSAGE.finteHoechstens, Math.max(0, o.finte));
+  return {
+    ringregel: o.ringregel, seed: o.seed, eigen: kaempfer(kampfwerte(o.eigen), o.handhabung ?? OHNE_TECHNIK),
+    gegner: { ...gegner, neigung: { ...gegner.neigung, finte } },
+  };
+}

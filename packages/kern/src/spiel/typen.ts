@@ -554,7 +554,11 @@ export interface StartErgebnis {
    * Nur im Kampf (Zweikampf): das Ergebnis des Losgegners aus diesem Kampf. Es ersetzt sein Ergebnis gegen den
    * Gastkämpfer in Rangliste und Jahreswertung (`gegnerImFeld`). Fehlt bei allen anderen Disziplinen.
    */
-  readonly zweikampf?: { readonly gegnerErgebnis: number };
+  readonly zweikampf?: {
+    readonly gegnerErgebnis: number;
+    /** Bänder, die beide am Ende noch tragen (Anzeige). Fehlt bei Ergebnissen, die vor diesem Feld gespeichert wurden. */
+    readonly baender?: { readonly eigen: number; readonly gegner: number };
+  };
 }
 
 /**

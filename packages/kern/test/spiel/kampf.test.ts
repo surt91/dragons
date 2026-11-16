@@ -8,7 +8,7 @@ import {
   type Spielstand, Spielfehler, TECHNIKEN, TECHNIK, anschlagbrett, baueAus, beendeWoche, bereiteStartVor, blessurChance, blickMitAuge,
   einsatzGrund, festtageImJahr, gegnerfeld, jahreswertung, kampf, kampfVerlauf, kampfwertung, kampfgegnerIndex, pruefeSchwerpunktZiel,
   pruefeStart, pruefeTechnik, pruefeUebungslauf, schonungsGrund, startaussicht, startvorbereitung, technikWirkung, uebungsErgebnis,
-  uebungslauf, werteStartAus, festtag, veranstaltung, EINER_JE_GESTUET_TEXT,
+  uebungslauf, werteStartAus, festtag, veranstaltung, EINER_JE_GESTUET_TEXT, probeKampfaufgabe, NPC_ARTWERTE,
 } from '../../src/index.ts';
 import { OHNE_GRAD, aendereDrache, fuegeTierHinzu, leeresGestuet, reich } from './hilfen.ts';
 
@@ -281,6 +281,11 @@ describe('Kampf im Wettbewerb', () => {
       expect(eintrag.ergebnis).toBe(e.zweikampf!.gegnerErgebnis);
       // Nie gewinnen beide Seiten einer Paarung.
       expect(kampfwertung(e.ergebnis).sieg && kampfwertung(e.zweikampf!.gegnerErgebnis).sieg).toBe(false);
+      // Die Bänder am Ende stehen am Ergebnis; wer mehr behält, hat gewonnen.
+      const b = e.zweikampf!.baender!;
+      expect(b.eigen).toBeGreaterThanOrEqual(0);
+      expect(b.gegner).toBeLessThanOrEqual(KAMPF.baender);
+      if (b.eigen !== b.gegner) expect(kampfwertung(e.ergebnis).sieg).toBe(b.eigen > b.gegner);
       const siege = e.rangliste.map((x) => kampfwertung(x.ergebnis).sieg);
       const ersterVerlierer = siege.indexOf(false);
       if (ersterVerlierer >= 0) expect(siege.slice(ersterVerlierer).every((x) => !x)).toBe(true);
@@ -407,5 +412,19 @@ describe('Techniken, Kampfring und Übungskampf', () => {
     expect(veranstaltung(v.id)).toEqual(v);
     expect(festtag(f.id).ringregel).toBe(v.ringregel);
     expect(v.name).toContain(RINGREGELN[v.ringregel!].name);
+  });
+
+  it('ein Probekampf (Entwicklerseite) nimmt Ringregel, Gegnerart und Finten-Neigung und ist spielbar', () => {
+    const eigen = NPC_ARTWERTE.glutdrache;
+    const a = probeKampfaufgabe({ seed: 3, ringregel: 'baenderjagd', eigen, gegnerart: 'wyvern', finte: 0.4, handhabung: { vorstossKosten: 0, odemKosten: 0, ausweichenKosten: 0, ruhigesAuge: 1 } });
+    expect(a.ringregel).toBe('baenderjagd');
+    expect(a.gegner.neigung.finte).toBe(0.4);
+    expect(a.eigen.auge).toBe(1);
+    const b = probeKampfaufgabe({ seed: 3, ringregel: 'baenderjagd', eigen, gegnerart: 'wyvern', finte: 0.9 });
+    expect(b.gegner.neigung.finte).toBeLessThanOrEqual(0.45);
+    expect(b.eigen.auge).toBe(0);
+    const z = kampfVerlauf(a, [{ kommando: 'abwehr', auge: true }, { kommando: 'odem' }]);
+    expect(z.gaenge).toHaveLength(2);
+    expect(z.gaenge[0]!.ansage.sicher).toBe(true);
   });
 });

@@ -619,7 +619,7 @@ export function werteStartAus(
     platz, teilnehmer: feld.length, rangliste: feld, preisgeld, rufAenderung, erfahrung,
     ...(einbehalten > 0 ? { einbehalten } : {}), ...(ligaZuwachs.gedeckelt ? { rufGedeckelt: true } : {}),
     ...(rufSchonVergeben ? { rufAmFesttagVergeben: true } : {}),
-    ...(aus.gegner ? { zweikampf: { gegnerErgebnis: aus.gegner.ergebnis } } : {}),
+    ...(aus.gegner ? { zweikampf: { gegnerErgebnis: aus.gegner.ergebnis, baender: aus.gegner.baender } } : {}),
     ...(blessurBis !== null ? { blessurBis } : {}),
   };
   const jahr = kalender(v.woche).jahr;
@@ -773,7 +773,7 @@ function startErgebnis(
 ): {
   readonly ergebnis: number; readonly p: number; readonly mittel: number;
   /** Nur im Kampf: Ergebnis des Losgegners (aus diesem Kampf und bei mittlerer Führung) und der Rückstand in Bändern. */
-  readonly gegner?: { readonly ergebnis: number; readonly mittel: number; readonly rueckstand: number };
+  readonly gegner?: { readonly ergebnis: number; readonly mittel: number; readonly rueckstand: number; readonly baender: { readonly eigen: number; readonly gegner: number } };
 } {
   const a = bed.aufgabe;
   switch (a.disziplin) {
@@ -801,10 +801,10 @@ function startErgebnis(
       const mittel = kampfBeiP(a, ASSISTENZ_P);
       if (p !== null) {
         const k = kampfBeiP(a, p);
-        return { ergebnis: k.eigen, p, mittel: mittel.eigen, gegner: { ergebnis: k.gegner, mittel: mittel.gegner, rueckstand: k.rueckstand } };
+        return { ergebnis: k.eigen, p, mittel: mittel.eigen, gegner: { ergebnis: k.gegner, mittel: mittel.gegner, rueckstand: k.rueckstand, baender: k.baender } };
       }
       const r = kampfAusZuegen(a, ausfuehrung);
-      return { ergebnis: r.ergebnis, p: r.p, mittel: mittel.eigen, gegner: { ergebnis: r.gegner, mittel: mittel.gegner, rueckstand: r.rueckstand } };
+      return { ergebnis: r.ergebnis, p: r.p, mittel: mittel.eigen, gegner: { ergebnis: r.gegner, mittel: mittel.gegner, rueckstand: r.rueckstand, baender: r.baender } };
     }
     default: return a satisfies never;
   }

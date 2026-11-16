@@ -797,13 +797,13 @@ export function direktesErgebnis(
  */
 export function kampfAusZuegen(
   a: Extract<Minispielaufgabe, { disziplin: 'kampf' }>, ausfuehrung: unknown,
-): { readonly ergebnis: number; readonly p: number; readonly gegner: number; readonly rueckstand: number } {
+): { readonly ergebnis: number; readonly p: number; readonly gegner: number; readonly rueckstand: number; readonly baender: Kampfausgang['baender'] } {
   const objekt = typeof ausfuehrung === 'object' && ausfuehrung !== null ? ausfuehrung : {};
   if (!('zuege' in objekt)) throw new Spielfehler('falscheWertung', 'Im Kampf zählen die Kommandos.');
   const grund = pruefeZuege(a.aufgabe, objekt.zuege);
   if (grund) throw new Spielfehler('ungueltigeWertung', grund);
   const k = kampfMitZuegen(a, objekt.zuege as readonly KampfZug[]);
-  return { ergebnis: k.eigen, p: kampfFuehrung(a.bezug, k.eigen), gegner: k.gegner, rueckstand: k.rueckstand };
+  return { ergebnis: k.eigen, p: kampfFuehrung(a.bezug, k.eigen), gegner: k.gegner, rueckstand: k.rueckstand, baender: k.baender };
 }
 
 /** Führungsgüte eines Kampfs: Punkte ohne Sieg, gemessen an den Punkten der Bezugspiloten im selben Kampf. */
@@ -832,11 +832,16 @@ export interface Kampfausgang {
   readonly gegner: number;
   /** Bänder, die der eigene Drache am Ende weniger hat als der Gegner (negativ: mehr). */
   readonly rueckstand: number;
+  /** Bänder, die beide am Ende noch tragen (für die Anzeige des Ergebnisses). */
+  readonly baender: { readonly eigen: number; readonly gegner: number };
 }
 
 function kampfausgang(z: Kampfzustand): Kampfausgang {
   const e = z.ergebnis!;
-  return { eigen: rundeErgebnis('kampf', e.wertung.eigen), gegner: rundeErgebnis('kampf', e.wertung.gegner), rueckstand: z.gegner.baender - z.eigen.baender };
+  return {
+    eigen: rundeErgebnis('kampf', e.wertung.eigen), gegner: rundeErgebnis('kampf', e.wertung.gegner), rueckstand: z.gegner.baender - z.eigen.baender,
+    baender: { eigen: z.eigen.baender, gegner: z.gegner.baender },
+  };
 }
 
 /** Bezug einer Aufgabe als Leistung (größer = besser); `null` in der Schau. */

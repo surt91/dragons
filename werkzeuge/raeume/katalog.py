@@ -523,7 +523,8 @@ _add("neu-schiessmeister-konrad-portraet", Bild(
 # Porträts der fünf Rivalen-Züchter (ADR 0027), App: portraets/zuechter-<rivale>. Keine Figur im Spiel;
 # gemalt als Bearbeitung eines älteren, umgezeichneten Porträts als Stil- und Ausschnittvorbild (Wärme, runde
 # Gesichter, Brustbild, Kopfgröße), nicht über eine neue Ganzfigur – die neuen Figuren wurden kühler. Freistellen
-# und liefern mit figuren_freistellen.py (Stem „papier/zuechter-<rivale>-s<seed>“).
+# und liefern mit figuren_freistellen.py (Stem „papier/zuechter-<rivale>-s<seed>“). Geliefert (2026-11-16): Ammerland
+# s3, Glutgrund s7, Kaltfurt s5, Silberquell s5, Wolkenweid s3 – je mit dem Prompt, wie er hier steht.
 _ZUECHTER_PORTRAET = (
     "Draw a completely different person as a new head-and-shoulders portrait, in exactly the same drawing technique "
     "as this portrait: the same warm brown ink lines, fine hatching and transparent watercolour washes, the same "
@@ -562,6 +563,12 @@ _ZUECHTER = {
                     "ask a question, a thoughtful half-smile, greying chestnut hair in a loose bun with a pencil "
                     "stuck through it, a mustard-ochre waistcoat over a white blouse with a narrow dark ribbon tie "
                     "and a dark brown tweed jacket, a small magnifying glass on a chain."),
+    "wolkenweid": ("portraets/stallbursche",
+                   "A cheerful, kind-hearted farmer of about forty-five who keeps dragons for the joy of it: a round, "
+                   "sun-tanned face with rosy cheeks and a broad, warm smile with laughing, crinkled eyes, curly "
+                   "sandy-brown hair and a short curly sandy beard, a battered wide straw hat pushed back on his head "
+                   "with a few wildflowers tucked in the band, a loose linen shirt open at the collar with a red "
+                   "neckerchief and a brown corduroy waistcoat."),
 }
 for _id, (_vorbild, _wer) in _ZUECHTER.items():
     ZIELE[f"portraets/zuechter-{_id}"] = ("sprite", 600)

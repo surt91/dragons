@@ -3405,6 +3405,25 @@
     ],
     "quelle": "werkzeuge/raeume/figuren_freistellen.py: portraets/zuechter-silberquell zuechter-silberquell-s5"
   },
+  "portraets/zuechter-wolkenweid": {
+    "datei": "portraets/zuechter-wolkenweid.webp",
+    "art": "sprite",
+    "breite": 557,
+    "hoehe": 600,
+    "fuss": [
+      0.5,
+      1.0
+    ],
+    "stand": [
+      0.0018,
+      1.0
+    ],
+    "schwerpunkt": [
+      0.5105,
+      0.5903
+    ],
+    "quelle": "werkzeuge/raeume/figuren_freistellen.py: portraets/zuechter-wolkenweid zuechter-wolkenweid-s3"
+  },
   "requisiten/ball": {
     "datei": "requisiten/ball.webp",
     "art": "sprite",

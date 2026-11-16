@@ -67,6 +67,14 @@ TEXT = ("This picture shows part of {raum}, already finished: {wand}. On the wal
         "continue straight and level behind and beside the new furniture at exactly the same heights. Only add a soft "
         "contact shadow on the floor where the cabinet stands. ")
 
+# Ohne neues Möbel: Etwas Gemaltes verschwindet, an seiner Stelle ist nur Wand (Monatskalender im Kontor). Die Leinwand
+# trägt dort die grobe Wand (je Zeile gemittelt), die das Modell als Putz fertig malt.
+TEXT_LEER = ("This picture shows part of {raum}, already finished: {wand}. In one place the plaster looks smooth and "
+             "blurred. Draw it as the same cream plastered wall as around it, in exactly the same technique and light: "
+             "the same paper grain, the same faint watercolour wash and only a few light hatching strokes. Nothing "
+             "hangs there and nothing is drawn there: no calendar, no frame, no paper, no nail and no shadow of "
+             "anything. {inhalt}Keep everything else exactly as it is: {bleibt} stay unchanged. ")
+
 
 @dataclass
 class Umbau:
@@ -82,6 +90,7 @@ class Umbau:
     inhalt: str
     bleibt: str
     ton: list = field(default_factory=list)          # [(Messkasten, [Kästen], RGB)] (Kern): Ton danach, siehe ton_angleichen
+    text: str = TEXT                                 # Vorlage des Prompts (TEXT: neue Möbel, TEXT_LEER: nur Wand)
 
     def bild_x(self, x: float) -> float:
         return x + self.reserve
@@ -167,7 +176,28 @@ def _kontor_ton(stufe: int, dx: int) -> list:
              _SCHRANKTON[stufe])]
 
 
-UMBAUTEN: dict[str, Umbau] = {f"kontor-{s}": _kontor(s) for s in (1, 2, 3)}
+# ---------------------------------------------------------------- Kontor: Monatskalender entfernen (Spieltest 2, Nr. 12)
+
+# Gemalter Monatskalender samt Schlagschatten (Kern, am Bild gemessen); der Abreißkalender der App deckte ihn nicht ganz,
+# rechts und unten schaute er hervor. Rechts endet das Fenster des Umbaus vor der grünen Tafel (Kern-x 1033 / 1043 / 1040).
+_MONATSKALENDER = {1: (820, 115, 1020, 348), 2: (840, 118, 1030, 346), 3: (832, 117, 1027, 346)}
+_TAFEL_LINKS = {1: 1033, 2: 1043, 3: 1040}
+
+
+def _kontor_kalender(stufe: int) -> Umbau:
+    x0, y0, x1, y1 = _MONATSKALENDER[stufe]
+    return Umbau(
+        schluessel=f"kontor/kontor-{stufe}", reserve=344, ausschnitt=(1000, 1600),
+        fenster=(x0 - 14, y0 - 20, _TAFEL_LINKS[stufe] - 2, y1 + 30), altes=(x0, y0, x1, y1), oben_wie=y0,
+        bloecke=[], raum=_KONTOR_RAUM[stufe],
+        wand=("a cream plastered wall between a window with curtains on the left and a framed green felt board on the "
+              "right, above dark wooden wall panelling"),
+        inhalt="", bleibt="the window, the curtains, the green board, the panelling and the ceiling beam",
+        text=TEXT_LEER)
+
+
+UMBAUTEN: dict[str, Umbau] = {**{f"kontor-{s}": _kontor(s) for s in (1, 2, 3)},
+                               **{f"kontor-kalender-{s}": _kontor_kalender(s) for s in (1, 2, 3)}}
 
 
 # ---------------------------------------------------------------- Bausteine
@@ -354,7 +384,7 @@ def erzeugen(name: str, seeds: list[int], neu: bool = False) -> None:
     groesse = arbeitsgroesse(B)
     ref = o / "ref.png"
     lw.resize(groesse, Image.LANCZOS).save(ref)
-    text = TEXT.format(raum=u.raum, wand=u.wand, inhalt=u.inhalt, bleibt=u.bleibt) + VERWEIS
+    text = u.text.format(raum=u.raum, wand=u.wand, inhalt=u.inhalt, bleibt=u.bleibt) + VERWEIS
     for seed in seeds:
         stem = f"s{seed}"
         roh = o / f"{stem}-roh.png"

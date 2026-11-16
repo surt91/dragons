@@ -2007,21 +2007,21 @@
     "art": "hintergrund",
     "breite": 2844,
     "hoehe": 900,
-    "quelle": "werkzeuge/raeume/umbau.py: kontor-1 s3"
+    "quelle": "werkzeuge/raeume/umbau.py: kontor-kalender-1 s4"
   },
   "kontor/kontor-2": {
     "datei": "kontor/kontor-2.webp",
     "art": "hintergrund",
     "breite": 2844,
     "hoehe": 900,
-    "quelle": "werkzeuge/raeume/umbau.py: kontor-2 s4"
+    "quelle": "werkzeuge/raeume/umbau.py: kontor-kalender-2 s4"
   },
   "kontor/kontor-3": {
     "datei": "kontor/kontor-3.webp",
     "art": "hintergrund",
     "breite": 2844,
     "hoehe": 900,
-    "quelle": "werkzeuge/raeume/umbau.py: kontor-3 s8"
+    "quelle": "werkzeuge/raeume/umbau.py: kontor-kalender-3 s4"
   },
   "kontor/nadel-neu": {
     "datei": "kontor/nadel-neu.webp",

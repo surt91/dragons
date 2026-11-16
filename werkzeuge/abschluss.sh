@@ -108,6 +108,17 @@ if [[ $lokal == 0 ]]; then
     # (so geschehen am 2026-11-16 bei 541 MB frei). Unter der Schwelle – Reserve und zwei Worker nach `worker_zahl` in
     # abschluss-lauf.sh – läuft er darum lokal.
     frei="$(ssh -o BatchMode=yes "$host" 'nvidia-smi --query-gpu=memory.free --format=csv,noheader,nounits' 2> /dev/null | head -1 | tr -dc 0-9)"
+    # Der Bildserver behält sein Modell auch untätig im Grafikspeicher (rund 12 GB). Ist seine Warteschlange leer,
+    # gibt er es auf Bitte frei (`/free`) und lädt es beim nächsten Bild von selbst wieder.
+    comfy="${COMFY_URL:-}"
+    [[ -n "$comfy" || ! -f "$wurzel/.env" ]] || comfy="$(sed -n 's/^COMFY_URL=//p' "$wurzel/.env" | head -1 | tr -d "\"'")"
+    if [[ -n "$frei" && -n "$comfy" ]] && (( frei < ${ABSCHLUSS_GRAFIK_MB:-3200} )) \
+      && curl -s -m 5 "$comfy/queue" | grep -q '"queue_running": \[\], "queue_pending": \[\]'; then
+      curl -s -m 10 -X POST -H 'Content-Type: application/json' -d '{"unload_models": true, "free_memory": true}' "$comfy/free" > /dev/null || true
+      sleep 3
+      frei="$(ssh -o BatchMode=yes "$host" 'nvidia-smi --query-gpu=memory.free --format=csv,noheader,nounits' 2> /dev/null | head -1 | tr -dc 0-9)"
+      echo "Bildserver untätig – Modell aus dem Grafikspeicher entladen ($frei MB frei)"
+    fi
     if [[ -n "$frei" ]] && (( frei < ${ABSCHLUSS_GRAFIK_MB:-3200} )); then
       lokal=1
       ort="Grafikspeicher des Rechenservers knapp ($frei MB frei) – Lauf lokal"

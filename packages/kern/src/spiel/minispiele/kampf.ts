@@ -25,8 +25,8 @@
  */
 import { erzeugeZufall, type Zufall } from '../../zufall.ts';
 import {
-  ANSAGE, AUFLOESUNG, type FeinesZeichen, KAMPF, KAMPF_PUNKTE, KOMMANDO, KOMMANDOS, type Kommando, type PaarungDef, RINGREGELN,
-  type Zeichen,
+  ANSAGE, AUFLOESUNG, type FeinesZeichen, KAMPF, KAMPF_LAGE, KAMPF_PUNKTE, KAMPF_STUFEN, type KampfStufe, KOMMANDO, KOMMANDOS, type Kommando,
+  type PaarungDef, RINGREGELN, type Zeichen,
 } from '../daten/minispiele.ts';
 import { type Ringregel, Spielfehler } from '../typen.ts';
 import { P_SAUBER } from './fuehrung.ts';
@@ -158,6 +158,40 @@ export function koeder(absicht: Kommando): Kommando[] {
   });
 }
 
+// ---------------------------------------------------------------- Lage
+
+/** Wie stark beide je Kommando sind (mit der Ringregel) und wer dort überlegen ist. */
+export interface Lage {
+  readonly eigen: KampfStufe;
+  readonly gegner: KampfStufe;
+  /** Wer bei gleichem Kommando den Gang gewänne (`KAMPF.patt`), sonst `gleich`. */
+  readonly ueberlegen: 'ich' | 'er' | 'gleich';
+}
+
+function stufeVon(anteil: number): KampfStufe {
+  const i = KAMPF_LAGE.grenzen.findIndex((g) => anteil < g);
+  return KAMPF_STUFEN[i < 0 ? KAMPF_STUFEN.length - 1 : i]!;
+}
+
+/**
+ * Die Lage eines Kampfs je Kommando (für die App, vor dem Kampf und bei der Wahl): Stufen beider Drachen aus ihrer Wucht
+ * mit der Ringregel, gemessen am Mittel beider. Kraft und Mut im Rückstand zeigt die App eigens.
+ */
+export function kampfLage(a: Kampfaufgabe): Readonly<Record<Kommando, Lage>> {
+  const regel = RINGREGELN[a.ringregel];
+  const wert = (k: Kaempfer, c: Kommando) => k.werte[c] * (regel.kommando === c ? regel.faktor : 1);
+  const mittel = KOMMANDOS.reduce((x, c) => x + wert(a.eigen, c) + wert(a.gegner, c), 0) / (2 * KOMMANDOS.length);
+  const lage = {} as Record<Kommando, Lage>;
+  for (const c of KOMMANDOS) {
+    const e = wert(a.eigen, c), g = wert(a.gegner, c);
+    lage[c] = {
+      eigen: stufeVon(e / Math.max(1e-9, mittel)), gegner: stufeVon(g / Math.max(1e-9, mittel)),
+      ueberlegen: e >= g * KAMPF.patt ? 'ich' : g >= e * KAMPF.patt ? 'er' : 'gleich',
+    };
+  }
+  return lage;
+}
+
 // ---------------------------------------------------------------- Ein Gang
 
 /**
@@ -256,10 +290,10 @@ function absichtGewichte(a: Kampfaufgabe, gegner: Seite, verlauf: readonly Gang[
     if (gegner.kraft + 1e-9 < g.kosten[k]) x *= 0.03;
     const schlaegtIhn = anteil((c) => { const p = paarung(c, k); return p.art === 'vergleich' && p.vorteil === 'ich'; });
     const schlaegtSie = anteil((c) => { const p = paarung(k, c); return p.art === 'vergleich' && p.vorteil === 'ich'; });
-    x *= (1 - 0.6 * g.fuehrung * schlaegtIhn) * (1 + 0.6 * g.fuehrung * schlaegtSie);
+    x *= (1 - ANSAGE.liestSpieler * g.fuehrung * schlaegtIhn) * (1 + ANSAGE.liestSpieler * g.fuehrung * schlaegtSie);
     // Er kennt die Stärken des Spielerdrachen: Was dessen Antwort nach Lehrbuch nicht kontern kann, sagt er lieber an.
     const konter = a.eigen.werte[KOMMANDO[k].lehrbuch] * KAMPF.vorteil;
-    x *= Math.min(5, Math.max(0.2, g.werte[k] / Math.max(1, konter))) ** (1.5 * g.fuehrung);
+    x *= Math.min(5, Math.max(0.2, g.werte[k] / Math.max(1, konter))) ** (ANSAGE.meidetLehrbuch * g.fuehrung);
     w[k] = Math.max(1e-6, x);
   }
   return w;
@@ -526,6 +560,19 @@ function idealerZug(s: Pilotsicht): Kommando {
 /** Sauberer Pilot: antwortet nach Lehrbuch auf das grobe Zeichen, ohne auf feine Zeichen oder Kraft zu achten. */
 function sauberZug(s: Pilotsicht): Kommando {
   return KOMMANDO[kommandoVon(s.ansage.grob)].lehrbuch;
+}
+
+/**
+ * Aufmerksamer Spieler (Testmaß, nicht für die Wertung): nutzt nur, was die App zeigt. Er glaubt dem feinen Zeichen
+ * mehr als dem groben, antwortet nach Lehrbuch, setzt das Ruhige Auge bei der ersten Ansage ohne feines Zeichen ein und
+ * teilt die Kraft einfach ein: Reicht sie für die Antwort nicht, deckt er sich (Abwehr) und erholt sich.
+ */
+export function aufmerksamerZug(s: Pilotsicht): Kommando {
+  let ansage = s.ansage;
+  if (s.augeUebrig > 0 && !ansage.sicher && ansage.fein === null) ansage = s.blick() ?? ansage;
+  const erwartet = ansage.sicher || ansage.fein === null ? kommandoVon(ansage.grob) : kommandoVonFein(ansage.fein);
+  const antwort = KOMMANDO[erwartet].lehrbuch;
+  return fehltKraft(s.aufgabe.eigen, s.eigen, antwort) ? 'abwehr' : antwort;
 }
 
 export type Pilotart = 'zufall' | 'sauber' | 'ideal';

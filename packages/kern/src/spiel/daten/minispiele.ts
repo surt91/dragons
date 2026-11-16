@@ -310,9 +310,9 @@ export interface RingregelDef {
  * Kommando und damit die Arten, die es gut können.
  */
 export const RINGREGELN = {
-  draengen: { name: 'Drängen', kommando: 'vorstoss', faktor: 1.2, bevorzugt: 'Wer aus dem Kreis gedrängt wird, verliert ein Band: Stärke und Masse zählen mehr.' },
-  flammengang: { name: 'Flammengang', kommando: 'odem', faktor: 1.2, bevorzugt: 'Zwischen Feuerschalen zählt der Odem mehr: Odem-Kraft ist gefragt.' },
-  baenderjagd: { name: 'Bänderjagd', kommando: 'ausweichen', faktor: 1.2, bevorzugt: 'Die Bänder sitzen locker, wer flink ist, schnappt sie: Wendigkeit zählt mehr.' },
+  draengen: { name: 'Drängen', kommando: 'vorstoss', faktor: 1.1, bevorzugt: 'Wer aus dem Kreis gedrängt wird, verliert ein Band: Stärke und Masse zählen mehr.' },
+  flammengang: { name: 'Flammengang', kommando: 'odem', faktor: 1.1, bevorzugt: 'Zwischen Feuerschalen zählt der Odem mehr: Odem-Kraft ist gefragt.' },
+  baenderjagd: { name: 'Bänderjagd', kommando: 'ausweichen', faktor: 1.1, bevorzugt: 'Die Bänder sitzen locker, wer flink ist, schnappt sie: Wendigkeit zählt mehr.' },
 } as const satisfies Readonly<Record<Ringregel, RingregelDef>>;
 /** Reihenfolge der Ringregeln im Kalender (die von `RINGREGELN`, damit keine fehlt). */
 export const RINGREGEL_REIHENFOLGE = Object.keys(RINGREGELN) as readonly Ringregel[];
@@ -329,20 +329,36 @@ export const RINGREGEL_REIHENFOLGE = Object.keys(RINGREGELN) as readonly Ringreg
  *   `erholung.jeKonstitution`; nach einem Gang, in dem beide abwarten, `ruheErholung` mehr.
  * - `gehorsam`: Je Band Rückstand wirkt ein Kommando um diesen Anteil schwächer, mal (1 − Mut/100).
  * - `aggression`: Vorstoß · (1 + a · (Aggression − 50)/100), Abwehr · (1 − a · (Aggression − 50)/100).
+ * - `spreizung`: Wie weit die Wucht der vier Kommandos eines Drachen auseinanderliegt, als Exponent um ihr Mittel
+ *   (1 = wie die Attribute, 0 = alle gleich). Liegen die Kommandos eines Drachen weiter auseinander als der Vorteil,
+ *   verliert die richtig gelesene Antwort gegen seine Stärke, und Lesen ist wertlos; das Mittel (der Abstand zwischen
+ *   den Drachen) bleibt.
  */
 export const KAMPF = {
   gaenge: 7,
   baender: 3,
-  vorteil: 1.35,
-  patt: 1.08,
+  vorteil: 1.3,
+  patt: 1.17,
   deutlich: [1.35, 1.75] as const,
   matt: 0.5,
   kraft: { grund: 5, jeAusdauer: 0.07 },
-  erholung: { grund: 0.5, jeKonstitution: 0.01 },
+  erholung: { grund: 1.0, jeKonstitution: 0.01 },
   ruheErholung: 1,
   gehorsam: 0.12,
   aggression: 0.3,
+  spreizung: 0.5,
 } as const;
+
+/** Stufen der Lage im Kampf (App: „Vorstoß: du stark · er mittel“), schwächste zuerst. */
+export const KAMPF_STUFEN = ['schwach', 'mittel', 'gut', 'stark'] as const;
+export type KampfStufe = (typeof KAMPF_STUFEN)[number];
+
+/**
+ * Lage im Kampf (vorläufig, abzunehmen): Die Wucht eines Kommandos mit der Ringregel, geteilt durch das Mittel aller
+ * acht Werte beider Drachen, ergibt die Stufe (`grenzen`: obere Grenzen von schwach, mittel und gut). So zeigt die App,
+ * womit der bestmögliche Pilot rechnet, ohne Zahlen und ohne zu verraten, was der Gegner vorhat.
+ */
+export const KAMPF_LAGE = { grenzen: [0.88, 1.0, 1.12] as const } as const;
 
 /**
  * Wertung des Kampfs (vorläufig, abzunehmen): je gewonnenem Gang `band` Punkte für das abgerissene Band und nach der
@@ -366,15 +382,22 @@ export const KAMPF_PUNKTE = {
  * der Finte (perfekt getarnt), sonst keines. Wie oft er fintet, liegt je Gegner in `finte` (aus dem Seed); wer mit
  * Führung 1 führt, fintet bis zu `finteLesen` mal öfter, wenn der Spieler nach Lehrbuch antwortet (höchstens
  * `finteHoechstens`).
+ * Wie der Gegner seine Absicht wählt (je mal seine Führungsgüte): `liestSpieler` – er meidet, was die letzten Kommandos
+ * des Spielers schlagen, und sucht, was sie schlägt; `meidetLehrbuch` – Exponent, mit dem er lieber ansagt, was die
+ * Lehrbuch-Antwort des Spielerdrachens nicht kontern kann (klein halten: sonst bestraft er richtiges Lesen);
+ * `vorliebe` – wie sehr er ansagt, was er am besten kann: Gewicht (Wucht / beste Wucht) hoch `schaerfe` plus `grund`.
  */
 export const ANSAGE = {
   ehrlichFein: 0.55,
   fehlalarm: 0.05,
   tarnung: 0.1,
-  finte: [0.12, 0.26] as const,
-  verrat: { grund: 0.8, jeGelassenheit: -0.006 },
+  finte: [0.26, 0.4] as const,
+  verrat: { grund: 0.6, jeGelassenheit: -0.006 },
   finteLesen: 0.6,
   finteHoechstens: 0.45,
+  liestSpieler: 0.6,
+  meidetLehrbuch: 0.8,
+  vorliebe: { schaerfe: 2, grund: 0.15 },
 } as const;
 
 /**

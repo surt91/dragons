@@ -40,7 +40,8 @@ const runde1 = (x: number) => Math.round(x * 10) / 10;
 
 /**
  * Kampfwerte aus den Attributen (`KOMMANDO[k].attribute`, `KAMPF`): Wucht je Kommando mal `faktor` (Tagesform,
- * Erfahrung, Bindung und Eigenheiten), Aggression hebt den Vorstoß und schwächt die Abwehr; Kraftvorrat aus der Ausdauer,
+ * Erfahrung, Bindung und Eigenheiten), Aggression hebt den Vorstoß und schwächt die Abwehr, um ihr Mittel gestaucht
+ * (`KAMPF.spreizung`); Kraftvorrat aus der Ausdauer,
  * Erholung aus der Konstitution, Mut wie er ist.
  */
 export function kampfwerte(attr: Kampfattribute, faktor = 1): Kampfwerte {
@@ -50,9 +51,13 @@ export function kampfwerte(attr: Kampfattribute, faktor = 1): Kampfwerte {
     return s * faktor;
   };
   const aggr = KAMPF.aggression * (attr.aggression - 50) / 100;
+  const roh: Record<Kommando, number> = { vorstoss: wucht('vorstoss') * (1 + aggr), abwehr: wucht('abwehr') * (1 - aggr), ausweichen: wucht('ausweichen'), odem: wucht('odem') };
+  // Spreizung um das Mittel: Der Abstand der Kommandos eines Drachen wird kleiner, das Mittel bleibt (`KAMPF.spreizung`)
+  const mittel = KOMMANDOS.reduce((x, k) => x + roh[k], 0) / KOMMANDOS.length;
+  const gespreizt = (k: Kommando) => runde1(mittel <= 0 ? 0 : mittel * (Math.max(0, roh[k]) / mittel) ** KAMPF.spreizung);
   return {
-    vorstoss: runde1(wucht('vorstoss') * (1 + aggr)), abwehr: runde1(wucht('abwehr') * (1 - aggr)), ausweichen: runde1(wucht('ausweichen')),
-    odem: runde1(wucht('odem')), kraft: runde1(KAMPF.kraft.grund + KAMPF.kraft.jeAusdauer * attr.ausdauer),
+    vorstoss: gespreizt('vorstoss'), abwehr: gespreizt('abwehr'), ausweichen: gespreizt('ausweichen'),
+    odem: gespreizt('odem'), kraft: runde1(KAMPF.kraft.grund + KAMPF.kraft.jeAusdauer * attr.ausdauer),
     erholung: Math.round((KAMPF.erholung.grund + KAMPF.erholung.jeKonstitution * attr.konstitution) * 100) / 100, mut: attr.mut,
   };
 }
@@ -103,8 +108,8 @@ export function npcKampfwerte(n: KampfNpc, mitTagesform: boolean): Kampfwerte {
 }
 
 /**
- * Neigung eines Gegners (aus dem Seed, lesbar): Er sagt am liebsten an, was er am besten kann (Quadrat der Wucht im
- * Verhältnis zur besten), Aggression zieht zum Vorstoß; wie oft er fintet, ist je Gegner gezogen (`ANSAGE.finte`), wie
+ * Neigung eines Gegners (aus dem Seed, lesbar): Er sagt am liebsten an, was er am besten kann (Wucht im Verhältnis zur
+ * besten hoch `ANSAGE.vorliebe.schaerfe`), Aggression zieht zum Vorstoß; wie oft er fintet, ist je Gegner gezogen (`ANSAGE.finte`), wie
  * leicht er sich verrät, folgt aus seiner Gelassenheit.
  */
 export function neigung(seed: number, schluessel: string, werte: Kampfwerte, art: SpielArt): Neigung {
@@ -112,7 +117,7 @@ export function neigung(seed: number, schluessel: string, werte: Kampfwerte, art
   const beste = Math.max(...KOMMANDOS.map((k) => werte[k]));
   const aggr = (NPC_ARTWERTE[art].aggression - 50) / 100;
   const gewichte = {} as Record<Kommando, number>;
-  for (const k of KOMMANDOS) gewichte[k] = (werte[k] / Math.max(1, beste)) ** 2 + 0.15;
+  for (const k of KOMMANDOS) gewichte[k] = (werte[k] / Math.max(1, beste)) ** ANSAGE.vorliebe.schaerfe + ANSAGE.vorliebe.grund;
   gewichte.vorstoss *= 1 + aggr;
   const [f0, f1] = ANSAGE.finte;
   const verrat = ANSAGE.verrat.grund + ANSAGE.verrat.jeGelassenheit * (NPC_ARTWERTE[art].gelassenheit - 50);

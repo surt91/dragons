@@ -9,6 +9,7 @@ import {
   einsatzGrund, festtageImJahr, gegnerfeld, jahreswertung, kampf, kampfVerlauf, kampfwertung, kampfgegnerIndex, pruefeSchwerpunktZiel,
   pruefeStart, pruefeTechnik, pruefeUebungslauf, schonungsGrund, startaussicht, startvorbereitung, technikWirkung, uebungsErgebnis,
   uebungslauf, werteStartAus, festtag, veranstaltung, EINER_JE_GESTUET_TEXT, probeKampfaufgabe, NPC_ARTWERTE, ergebnisZahl,
+  SPIEL_ARTEN, RINGREGEL_REIHENFOLGE, type Kampfattribute, type SpielArt, kampfLage,
 } from '../../src/index.ts';
 import { OHNE_GRAD, aendereDrache, fuegeTierHinzu, leeresGestuet, reich } from './hilfen.ts';
 
@@ -445,5 +446,68 @@ describe('Techniken, Kampfring und Übungskampf', () => {
   it('die Zahl der Rangliste zerlegt die Kampfwertung: Sieg und Punkte, nie die gespeicherte Summe', () => {
     expect(ergebnisZahl('kampf', KAMPF_PUNKTE.sieg + 18)).toBe('Sieg, 18');
     expect(ergebnisZahl('kampf', 7)).toBe('7');
+  });
+
+  describe('Abstimmung nach dem ersten Spielbild (2026-11-16)', () => {
+    const schwaecher = (a: Kampfattribute, f: number): Kampfattribute => ({
+      ...a, staerke: a.staerke / f, masse: a.masse / f, panzerung: a.panzerung / f, wendigkeit: a.wendigkeit / f, geschwindigkeit: a.geschwindigkeit / f,
+      odemKraft: a.odemKraft / f, odemReichweite: a.odemReichweite / f, ausdauer: a.ausdauer / f, konstitution: a.konstitution / f,
+    });
+    /** Siege (Anteil) und mittlere Gänge eines Piloten gegen einen Gegner derselben Art über Seeds und Ringregeln. */
+    function messe(art: SpielArt, pilot: (seed: number) => kampf.Pilot, faktor = 1, seeds = 20): { siege: number; gaenge: number } {
+      let siege = 0, gaenge = 0, n = 0;
+      for (const ringregel of RINGREGEL_REIHENFOLGE) {
+        for (let seed = 1; seed <= seeds; seed++) {
+          const a = probeKampfaufgabe({ seed, ringregel, eigen: schwaecher(NPC_ARTWERTE[art], faktor), gegnerart: art, fuehrung: 0.6 });
+          const z = simuliereKampf(a, pilot(seed));
+          n++;
+          gaenge += z.gaenge.length;
+          if (z.ergebnis!.sieger === 'eigen') siege++;
+        }
+      }
+      return { siege: siege / n, gaenge: gaenge / n };
+    }
+    const aufmerksam = () => kampf.aufmerksamerZug;
+
+    it('unter Gleichen gewinnt, wer aufmerksam liest, gut die Hälfte – bei keiner Art unter 35 % oder über 85 %', () => {
+      const je = SPIEL_ARTEN.map((art) => messe(art, aufmerksam));
+      const mittel = je.reduce((x, m) => x + m.siege, 0) / je.length;
+      expect(mittel).toBeGreaterThan(0.5);
+      expect(mittel).toBeLessThan(0.75);
+      for (const m of je) {
+        expect(m.siege).toBeGreaterThan(0.35);
+        expect(m.siege).toBeLessThan(0.85);
+      }
+    });
+
+    it('bestmöglich liegt klar darüber, Zufall klar darunter', () => {
+      for (const art of SPIEL_ARTEN) {
+        const a = messe(art, aufmerksam).siege;
+        expect(messe(art, (s) => erzeugePilot('ideal', s)).siege).toBeGreaterThan(a + 0.1);
+        expect(messe(art, (s) => erzeugePilot('zufall', s)).siege).toBeLessThan(a - 0.2);
+      }
+    });
+
+    it('Zucht entscheidet: gegen 1,35-fache Werte gewinnt auch der Aufmerksame selten', () => {
+      for (const art of SPIEL_ARTEN) expect(messe(art, aufmerksam, 1.35).siege).toBeLessThan(0.15);
+    });
+
+    it('ein Kampf unter Gleichen dauert im Mittel fünf bis sechs Gänge', () => {
+      const je = SPIEL_ARTEN.map((art) => messe(art, aufmerksam).gaenge);
+      const mittel = je.reduce((x, g) => x + g, 0) / je.length;
+      expect(mittel).toBeGreaterThanOrEqual(5);
+      expect(mittel).toBeLessThanOrEqual(6.5);
+    });
+
+    it('die Lage zeigt Stufen beider Seiten und wer überlegen ist; die Ringregel wirkt mit', () => {
+      const a = probeKampfaufgabe({ seed: 1, ringregel: 'draengen', eigen: NPC_ARTWERTE.lindwurm, gegnerart: 'wyvern' });
+      const l = kampfLage(a);
+      expect(Object.keys(l)).toHaveLength(KOMMANDOS.length);
+      // Der Lindwurm stößt stärker vor als der Wyvern, der Wyvern weicht besser aus
+      expect(l.vorstoss.ueberlegen).toBe('ich');
+      expect(l.ausweichen.ueberlegen).toBe('er');
+      const ohne = kampfLage({ ...a, ringregel: 'flammengang' });
+      expect(['schwach', 'mittel', 'gut', 'stark'].indexOf(l.vorstoss.eigen)).toBeGreaterThanOrEqual(['schwach', 'mittel', 'gut', 'stark'].indexOf(ohne.vorstoss.eigen));
+    });
   });
 });

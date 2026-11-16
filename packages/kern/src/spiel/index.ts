@@ -19,7 +19,7 @@ export {
   KRUG_BAUCH, FUEHRUNG, KEINE_HANDHABUNG, type Handhabung, type ZielForm, type BahnRegel, type RennstreckeDef,
   PROBEN_KULISSEN, PROBE, KARTE_LESEN, KARTE_LESEN_GRUENDE, GELAENDE, LANDMARKEN, HIMMELSRICHTUNGEN, type ProbenKulisse,
   type ProbenAufgabeDef, type ProbenDisziplin, type GelaendeId, type LandmarkeId, type Himmelsrichtung, type HinweisArt, type KartenDef,
-  KOMMANDOS, KOMMANDO, ZEICHEN, FEINE_ZEICHEN, AUFLOESUNG, RINGREGELN, RINGREGEL_REIHENFOLGE, KAMPF, KAMPF_PUNKTE, ANSAGE, KAMPF_TECHNIK,
+  KOMMANDOS, KOMMANDO, ZEICHEN, FEINE_ZEICHEN, AUFLOESUNG, RINGREGELN, KAMPF_STUFEN, KAMPF_LAGE, type KampfStufe, RINGREGEL_REIHENFOLGE, KAMPF, KAMPF_PUNKTE, ANSAGE, KAMPF_TECHNIK,
   type Kommando, type KommandoDef, type Zeichen, type FeinesZeichen, type PaarungDef, type RingregelDef, type KampfAttribut,
 } from './daten/minispiele.ts';
 /** Minispiele, deren Ergebnis die Wertung ist (ADR 0021): die Logik von Rennen und Zielschießen ohne DOM. */
@@ -30,7 +30,7 @@ export * as kartelesen from './minispiele/kartelesen.ts';
 /** Bänderkampf (wettbewerbe.md, Kampf): Gang für Gang, Ansage und Finte, Piloten und Bezug (ohne DOM). */
 export * as kampf from './minispiele/kampf.ts';
 export {
-  kampfVerlauf, blickMitAuge, KAMPF_HOECHSTWERTUNG, type Kampfaufgabe, type Kampfzustand, type KampfZug, type Ansage, type Gang,
+  kampfVerlauf, blickMitAuge, kampfLage, type Lage as KampfLage, KAMPF_HOECHSTWERTUNG, type Kampfaufgabe, type Kampfzustand, type KampfZug, type Ansage, type Gang,
   type Gangausgang, type Kampfwerte, type Kaempfer, type Kampfbezug, type Kampfergebnis, type Seite,
 } from './minispiele/kampf.ts';
 export {

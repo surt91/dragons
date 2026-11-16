@@ -3367,6 +3367,25 @@
     ],
     "quelle": "werkzeuge/raeume/figuren_freistellen.py: portraets/zuechter-glutgrund zuechter-glutgrund-s7"
   },
+  "portraets/zuechter-kaltfurt": {
+    "datei": "portraets/zuechter-kaltfurt.webp",
+    "art": "sprite",
+    "breite": 471,
+    "hoehe": 600,
+    "fuss": [
+      0.4777,
+      1.0
+    ],
+    "stand": [
+      0.0021,
+      1.0
+    ],
+    "schwerpunkt": [
+      0.4627,
+      0.608
+    ],
+    "quelle": "werkzeuge/raeume/figuren_freistellen.py: portraets/zuechter-kaltfurt zuechter-kaltfurt-s5"
+  },
   "requisiten/ball": {
     "datei": "requisiten/ball.webp",
     "art": "sprite",

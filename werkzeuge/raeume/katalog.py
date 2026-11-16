@@ -548,6 +548,14 @@ _ZUECHTER = {
                   "face with deep lines and clean, unmarked skin, bushy white eyebrows, a bald crown with "
                   "short white hair at the sides and a short, thick white beard, a stern, steady, unsmiling gaze. A "
                   "heavy soot-darkened leather apron over a rust-red wool shirt with an open collar."),
+    "kaltfurt": ("portraets/haendlerin",
+                 "An ambitious young woman of about twenty-eight who races sky dragons, lean and sharp-featured, "
+                 "keen, determined, appraising eyes looking straight at the viewer, one eyebrow a little raised, a "
+                 "confident, challenging, tight-lipped smile, as if she were already counting her next win. "
+                 "Ash-blonde hair pulled back tightly into a low knot, a few strands blown loose. An old-fashioned, "
+                 "double-breasted riding coat of matte, heavy sky-blue wool with a high brown leather collar and "
+                 "brown leather straps buckled across the chest, a white shirt, a pair of old brass flying goggles "
+                 "hanging around her neck, no hat."),
 }
 for _id, (_vorbild, _wer) in _ZUECHTER.items():
     ZIELE[f"portraets/zuechter-{_id}"] = ("sprite", 600)

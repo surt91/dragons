@@ -96,9 +96,10 @@ export function turing(typ: MusterTyp, seed: number, optionen: TuringOptionen = 
   const Du = 0.2097, Dv = 0.105;
   for (let it = 0; it < iter; it++) {
     for (let y = 0; y < h; y++) {
-      const ym = ((y - 1 + h) % h) * b, yp = ((y + 1) % h) * b, y0 = y * b;
+      const ym = (y === 0 ? h - 1 : y - 1) * b, yp = (y === h - 1 ? 0 : y + 1) * b, y0 = y * b;
       for (let x = 0; x < b; x++) {
-        const xm = (x - 1 + b) % b, xp = (x + 1) % b, i = y0 + x;
+        // Nachbarn mit Umlauf am Rand; ohne Modulo in der innersten Schleife (sie läuft 128 · 96 · 4200-mal)
+        const xm = x === 0 ? b - 1 : x - 1, xp = x === b - 1 ? 0 : x + 1, i = y0 + x;
         const u = U[i]!, v = V[i]!;
         const lu = U[y0 + xm]! + U[y0 + xp]! + U[ym + x]! + U[yp + x]! - 4 * u;
         const lv = V[y0 + xm]! + V[y0 + xp]! + V[ym + x]! + V[yp + x]! - 4 * v;

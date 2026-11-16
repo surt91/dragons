@@ -4,7 +4,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import {
-  ALLTAGSSZENEN, AUSFLUG_SZENEN, BESONDERE_FUNDSTUECKE, GEGENSTAENDE, GEGENSTAND_IDS, GERUECHTE, GERUECHT_IDS, KARTE_LESEN, PROBE,
+  ALLTAGSSZENEN, AUSFLUG_SZENEN, ausflugsziele, erzeugeZufall, BESONDERE_FUNDSTUECKE, GEGENSTAENDE, GEGENSTAND_IDS, GERUECHTE, GERUECHT_IDS, KARTE_LESEN, PROBE,
   SCHATZSUCHEN, SCHATZSUCHE_IDS, SELTENHEITEN, type Ausflugsstand, type GegenstandId, type SchatzsucheDef,
   type Spielstand, abenteuerbuch, abenteuerbuchSeite, ausflugsProbe, ausruestung, beginneAusflug, besitztFundstueck, deserialisiere,
   gegenstandsAngebot, kartelesen, karte, kaufeGegenstand, laufenderAusflug, liesAbenteuerbuchSeite, pruefeAbenteuerbuchSeite,
@@ -455,6 +455,41 @@ describe('Eine Schatzsuche Schritt für Schritt (Wrack in der Bucht)', () => {
       expect(versuche).toBeLessThan(15);
       expect(karte(s)[def.ziel].zustand).toBe('abgeschlossen');
     }
+  });
+});
+
+describe('Ein neugieriger Spieler', () => {
+  it('findet mit drei Ausflügen je Jahreszeit alle vier Schätze in wenigen Jahren, nur mit dem, was das Buch zeigt', () => {
+    const jahreszeiten: number[] = [];
+    for (let seed = 1; seed <= 6; seed++) {
+      let { s, a } = gestuet(seed);
+      const zufall = erzeugeZufall(seed);
+      let n = 0;
+      while (SCHATZSUCHE_IDS.some((id) => !besitztFundstueck(s, SCHATZSUCHEN[id].fund)) && n < 60) {
+        s = naechsteSaison(s);
+        n++;
+        for (let tag = 0; tag < 3; tag++) {
+          const eintraege = abenteuerbuch(s).seiten.flatMap((x) => x.eintraege);
+          // Was das Buch als fehlend nennt, kauft er beim Händler.
+          for (const e of eintraege) {
+            if (e.art !== 'schatzsuche' || !e.naechster) continue;
+            for (const name of e.naechster.fehlt) {
+              const g = gegenstandsAngebot(s).find((x) => x.name === name && x.grund === null);
+              if (g) s = kaufeGegenstand(s, g.id);
+            }
+          }
+          const weiter = eintraege.flatMap((e) => (e.art === 'schatzsuche' && e.naechster && e.naechster.fehlt.length === 0 ? [e.naechster.ziel] : []));
+          const offen = ausflugsziele(s, a).filter((z) => z.grund === null && (abenteuerbuchSeite(s, z.id)?.mehrZuEntdecken ?? true));
+          const ziel = weiter[0] ?? zufall.auswahl(offen.length > 0 ? offen : ausflugsziele(s, a)).id;
+          const b = beginneAusflug(s, a, ziel);
+          const wahl = b.szene.wahl.find((w) => w.probe !== null)?.index ?? (zufall.chance(0.5) ? 0 : 1);
+          s = waehleImAusflug(b.stand, wahl, 'allein').stand;
+        }
+      }
+      jahreszeiten.push(n);
+    }
+    // Vier Jahreszeiten sind ein Spieljahr; gemessen 10 bis 14.
+    expect(Math.max(...jahreszeiten), JSON.stringify(jahreszeiten)).toBeLessThanOrEqual(16);
   });
 });
 

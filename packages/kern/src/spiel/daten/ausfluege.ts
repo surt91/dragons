@@ -199,7 +199,10 @@ export const ALLTAGSSZENEN: readonly AusflugSzeneDef[] = [
       },
       {
         text: 'Einen anderen Weg suchen',
-        ergebnis: { text: 'Der Umweg führt an einem Bach vorbei. Im Kies glitzert ein Stück grünes Glas, und {name} trägt es stolz nach Hause.', fundstueck: 'ein Stück grünes Bachglas aus dem Wald', bindung: 1 },
+        ergebnis: {
+          text: 'Der Umweg führt an einer verlassenen Köhlerhütte und einem Bach vorbei. Im Kies glitzert grünes Glas, und {name} trägt es stolz nach Hause.',
+          fundstueck: 'ein Stück grünes Bachglas aus dem Wald', bindung: 1, geruecht: 'koehlerin',
+        },
       },
     ],
   }),
@@ -244,7 +247,10 @@ export const ALLTAGSSZENEN: readonly AusflugSzeneDef[] = [
     wahl: [
       {
         text: 'Beim Netzeschleppen helfen',
-        ergebnis: { text: '{name} zieht die schweren Netze ans Ufer. Der Fischer brummt zufrieden und gibt euch einen Korb Fisch mit.', futter: 10, erfahrung: { disziplin: 'rennen', wert: 0.5 }, erschoepfung: 0.02 },
+        ergebnis: {
+          text: '{name} zieht die schweren Netze ans Ufer. Der Fischer brummt zufrieden, gibt euch Fisch mit und zeigt auf ein Wrack draußen in der Bucht.',
+          futter: 10, erfahrung: { disziplin: 'rennen', wert: 0.5 }, erschoepfung: 0.02, geruecht: 'wrack',
+        },
       },
       {
         text: 'Nach Geschichten fragen',
@@ -334,7 +340,10 @@ export const ALLTAGSSZENEN: readonly AusflugSzeneDef[] = [
       },
       {
         text: 'Abzeichnen und weiterziehen',
-        ergebnis: { text: 'Du zeichnest das Bild in dein Notizbuch. Zu Hause hängst du es neben die Box, und {name} schaut es oft an.', fundstueck: 'eine Zeichnung des Drachenmosaiks aus der Burg', bindung: 1 },
+        ergebnis: {
+          text: 'Du zeichnest das Bild und die Inschrift darunter in dein Notizbuch. Zu Hause hängst du es neben die Box, und {name} schaut es oft an.',
+          fundstueck: 'eine Zeichnung des Drachenmosaiks aus der Burg', bindung: 1, geruecht: 'drachenreiter',
+        },
       },
     ],
   }),
@@ -410,7 +419,10 @@ export const ALLTAGSSZENEN: readonly AusflugSzeneDef[] = [
     wahl: [
       {
         text: 'Vorsichtig tiefer gehen',
-        ergebnis: { text: '{name} findet die Insel trotz des Nebels und landet sanft im Sand. Du klopfst {ihm} lange den Hals.', bindung: 2, erfahrung: { disziplin: 'rennen', wert: 1 } },
+        ergebnis: {
+          text: '{name} findet die Insel trotz des Nebels und landet sanft im Sand, gleich neben einem Kreis aus Steinen. Du klopfst {ihm} lange den Hals.',
+          bindung: 2, erfahrung: { disziplin: 'rennen', wert: 1 }, geruecht: 'steinkreis',
+        },
       },
       {
         text: 'Über den Nebel steigen',

@@ -62,3 +62,15 @@ Disziplinen, Klassen, Lindwurm und Bodenrennen (ADR 0017), Zielschießen (ADR 00
 | Drachen in den Minispielen werden als Papierfigur mit fester Dichte (2) gezeichnet; bei großer Leinwand und hoher Pixeldichte (Leinwand bis 2 × 1300 px) wird die Figur hochgezogen und kann weich wirken. Schrift und Linien auf der Leinwand wachsen mit, folgen aber nicht der Einstellung „große Schrift“ | Minispiele füllender 2026-11-15 | beobachten | Dichte der Spielfigur aus Leinwandmaßstab und `devicePixelRatio` ableiten, falls es auf großen Bildschirmen auffällt |
 | Übungslauf spielt immer selbst, auch im Assistenzmodus (dort gäbe es nur p = 0,5 ohne Spiel); Ergebnis ohne Einordnung, nur der beste Lauf der Sitzung im Untertitel | App-Teil Trainingsplatz 2026-11-16 | zur Abnahme | – |
 | Übungslauf: Ein neuer Lauf („Noch einmal“) nimmt eine andere Strecke bzw. andere Ziele (`lauf` des Kerns), nicht denselben Kurs noch einmal | App-Teil Trainingsplatz 2026-11-16 | zur Abnahme | wenn gewünscht: Wahl „gleicher Kurs“ |
+
+## Rivalen mit Gesichtern (ADR 0027)
+
+| Punkt | Quelle | Status | Idee |
+|---|---|---|---|
+| Fünf Züchter, Namen, Charaktere, Briefe, Namensreihen der Aushängeschilder, Heimatliga und Disziplin je Züchter | Rivalen 2026-11-17 | zur Abnahme | Vorschläge in `daten/rivalen.ts`; Porträts erst nach der Abnahme |
+| Briefe sind in der Dorfliga häufig: Ein guter Spieler gewinnt dort oft gegen Felder mit allen Rivalen, so schreibt fast jeder Züchter seine zwei Glückwünsche im Jahr (Vorführstand: acht Briefe der Rivalen im ersten Jahr) | Rivalen 2026-11-17 | beobachten | Glückwunsch nur, wenn das Aushängeschild im Feld stand, oder `RIVALEN_POST.chance` senken |
+| Glückwunsch schreibt auch ein Züchter, dessen Aushängeschild nicht im Feld stand (sein Gestüt schickte einen anderen Drachen) | Rivalen 2026-11-17 | zur Abnahme | so erzählt die Post auch von Rivalen, die man erst später trifft |
+| Bilanz alter Ergebnisse: Bei archivierten Ranglisten ohne den Rivalen wird sein Platz aus dem Gegnerfeld nachgerechnet; ändert sich später das Gegnerfeld (Balancing), kann eine alte Bilanz anders aussehen. Ergebnisse vor der direkten Wertung bleiben „offen“ | Rivalen 2026-11-17 | beobachten | – |
+| Schrittmacher im Rennen bleibt der Referenzdrache (er ist kein Starter des Felds); das Aushängeschild erscheint nur mit Namen auf den Tafeln „Bestmarke“ und „Fürs Podest“ | Rivalen 2026-11-17 | zur Abnahme | wenn gewünscht: den Schrittmacher im Aussehen des Besten im Feld zeichnen, aber nur, wenn sein Tempo dann auch zu dessen Zeit passt (Umbau des Minispiels) |
+| Im Minispiel-Abschluss (Rangliste nach dem eigenen Lauf) steht das Aushängeschild nur mit Namen, ohne Kopf und Verweis zur Karte (der Rahmen kennt die Veranstaltung nicht) | Rivalen 2026-11-17 | beobachten | Veranstaltung an `Minispielrahmen` durchreichen |
+| Die Tests laufen mit `rivalen.test.ts` einige Sekunden länger (drei Spieljahre mit dem simulierten Spieler, zwei Läufe) | Rivalen 2026-11-17 | beobachten | Läufe mit `texte.test.ts` teilen |

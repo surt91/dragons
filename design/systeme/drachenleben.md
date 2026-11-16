@@ -190,6 +190,7 @@ Entschieden in [ADR 0012](../entscheidungen/0012-jedes-ei-erzaehlt.md). Damit wi
 - Deren Drachen altern ebenfalls und haben eigene Laufbahnen.
 - Man trifft sie auf Festplätzen wieder, sie schreiben Briefe (Glückwünsche, Sticheleien, Angebote für Deckdienste) und reagieren auf die Erfolge des Spielers.
 - Die Simulation der Rivalen bleibt im Kern-1.0 einfach: Ihre Linien „driften“ über Tabellenwerte ([Wirtschaft](wirtschaft-und-progression.md#rivalen)). Ihre Aushängeschilder sind aber echte, vollständig erzeugte Drachen.
+- **Umgesetzt (2026-11-17, [ADR 0027](../entscheidungen/0027-rivalen-mit-gesichtern.md), Einzelheiten vorläufig):** fünf Züchter, je ein Aushängeschild zur Zeit. Es ist abgeleitet aus Weltsamen, Gestüt und Spieljahr (nichts im Spielstand): vier Jahre Laufbahn – im ersten Jahr jung und eine Liga tiefer, dann auf der Höhe, im letzten Jahr der Abschied –, danach folgt ein Nachkomme aus derselben Linie, dessen Partner dem Ideal etwas näher steht. Altern zeigt sich nur in Erzählung und Aussehen, nie in der Stärke. Briefe: Glückwunsch, Stichelei, Abschied, Vorstellung des Nachfolgers, je im Ton des Züchters. Deckdienst-Angebote der Rivalen folgen erst mit dem Markt.
 
 ## Was im Kern neu gebraucht wird
 

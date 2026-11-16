@@ -72,7 +72,7 @@ Konkrete Zuchtziele mit Belohnung, z. B.:
 - Rivalen reagieren auf Moden und auf die Erfolge des Spielers (kaufen z. B. seine Nachzucht).
 - **Beziehungswert**: Rivalen tauschen Deckdienste, werben Coaches ab oder verweigern Geschäfte, je nachdem, wie man mit ihnen umgeht.
 - Für das Kern-1.0 reicht eine einfache Simulation: Die Linien der Rivalen „driften“ über Tabellenwerte, statt wirklich gezüchtet zu werden ([Roadmap](../roadmap.md)).
-- Die Jahreswertung des Langzeit-Slice führt acht Rivalen-Gestüte ([ADR 0013](../entscheidungen/0013-zeit-im-fluss-saisonkalender-und-halte.md)). Wie sie sich zu den 4–6 Rivalen mit Gesichtern verhalten, ist noch offen.
+- Die Jahreswertung des Langzeit-Slice führt acht Rivalen-Gestüte ([ADR 0013](../entscheidungen/0013-zeit-im-fluss-saisonkalender-und-halte.md)). Fünf davon haben einen Züchter mit Gesicht, die übrigen drei bleiben Feldfüller (entschieden 2026-11-17, [ADR 0027](../entscheidungen/0027-rivalen-mit-gesichtern.md)). Beziehungswert, Deckdienste der Rivalen und Abwerben gehören nicht zu diesem Umfang; die Rivalen werden über die Jahre nicht stärker.
 
 ## Ruf
 

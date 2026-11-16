@@ -11,7 +11,11 @@
 import type { GegenstandId } from './abenteuer.ts';
 import type { AusflugSzeneDef } from './ausfluege.ts';
 
-/** Die Esse heizt ein Drache mit seinem Odem: ab dieser Odem-Kraft (Ausprägung 0–100). */
+/**
+ * Die Esse heizt ein Drache mit seinem Odem: ab dieser Odem-Kraft (Ausprägung 0–100) sofort, mit schwächerem Odem bis
+ * zur nächsten Woche (vorläufig: Gründer liegen meist bei 15–25, die Schwelle soll Zucht belohnen, nicht sperren). Nur
+ * ein Drache ganz ohne Odem kann es nicht.
+ */
 export interface EsseDef {
   readonly odemKraftAb: number;
 }
@@ -84,7 +88,7 @@ export const WERKBANK_TEXTE = {
   zuWenigGeld: 'Dafür reicht das Geld nicht.',
   esseOhneDrache: 'Wähle einen Drachen, der die Esse heizt.',
   esseNichtNoetig: 'Für dieses Rezept braucht es die Esse nicht.',
-  odemZuSchwach: 'Der Odem von {name} ist zu schwach für die Esse.',
+  ohneOdem: 'Ohne Odem heizt {name} die Esse nicht.',
   fertig: 'An der Werkbank fertig: {stueck}.',
   inArbeitZeile: 'An der Werkbank in Arbeit: {stueck}, fertig nächste Woche.',
 } as const;

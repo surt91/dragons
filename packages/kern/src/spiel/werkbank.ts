@@ -7,7 +7,8 @@
  * - Gebaut wird die Werkbank wie ein Gebäude (`GEBAEUDE.werkbank`, ab der Werkstatt im Labor).
  * - Ein Rezept ist sichtbar, sobald sein Ausgangsgegenstand da ist, und bleibt als „gefertigt“ stehen. Die Zutaten
  *   werden umgearbeitet und verschwinden aus der Ausrüstung; das Gold zahlt das Gestüt beim Beginnen.
- * - Braucht ein Rezept Zeit (`wochen: 1`), liegt es bis zum nächsten Wochenwechsel in Arbeit
+ * - Braucht ein Rezept Zeit (`wochen: 1`) oder reicht der Odem des Drachen an der Esse nicht für sofort
+ *   (`esse.odemKraftAb`, vorläufig), liegt es bis zum nächsten Wochenwechsel in Arbeit
  *   (`werkbankImWochenwechsel`); solange geht an der Werkbank nichts anderes.
  * - Ergebnis ist ein Gegenstand des Gestüts oder ein Andenken im Hort (Lebensbuch) des Drachen an der Esse, nie ein
  *   Leistungsbonus.
@@ -64,6 +65,8 @@ export interface EsseDrache {
   readonly drachenId: string;
   readonly name: string;
   readonly grund: string | null;
+  /** Sein Odem reicht nicht für sofort: Mit ihm ist das Stück erst nächste Woche fertig. */
+  readonly langsam: boolean;
 }
 
 export type RezeptZustand = 'offen' | 'inArbeit' | 'gefertigt';
@@ -78,7 +81,7 @@ export interface RezeptInfo {
   readonly gold: number;
   /** 0: sofort; 1: fertig nächste Woche. */
   readonly wochen: 0 | 1;
-  /** Die Esse muss ein Drache heizen (ab dieser Odem-Kraft), sonst `null`. */
+  /** Die Esse muss ein Drache heizen (ab dieser Odem-Kraft sofort, darunter bis nächste Woche), sonst `null`. */
   readonly esse: { readonly odemKraftAb: number } | null;
   /** Eigene, anwesende Drachen mit Grund (leer ohne Esse). */
   readonly esseDrachen: readonly EsseDrache[];
@@ -107,8 +110,18 @@ function esseGrund(stand: Spielstand, def: RezeptDef, drachenId: string): string
   if (!d || !istEigen(d)) return 'Der Drache gehört nicht zum Gestüt.';
   const weg = abwesenheitsGrund(stand, drachenId);
   if (weg) return weg;
-  if (def.esse && auspraegung(d, stand.woche).odemKraft < def.esse.odemKraftAb) return fuelleText(WERKBANK_TEXTE.odemZuSchwach, d);
+  if (def.esse && auspraegung(d, stand.woche).odemKraft <= 0) return fuelleText(WERKBANK_TEXTE.ohneOdem, d);
   return null;
+}
+
+/**
+ * Wie lange das Rezept mit diesem Drachen an der Esse dauert: Reicht sein Odem nicht für sofort (`odemKraftAb`), heizt
+ * er die Esse langsamer, und das Stück ist erst mit der nächsten Woche fertig. Die Schwelle ist eine Dauer, keine Sperre.
+ */
+function dauerMit(stand: Spielstand, def: RezeptDef, drachenId: string | undefined): 0 | 1 {
+  if (def.wochen === 1) return 1;
+  const d = drachenId ? stand.drachen[drachenId] : undefined;
+  return def.esse && d && auspraegung(d, stand.woche).odemKraft < def.esse.odemKraftAb ? 1 : 0;
 }
 
 /** Was vor der Wahl des Drachen fehlt (Werkbank, schon gefertigt, in Arbeit, Zutaten, Gold). */
@@ -175,7 +188,7 @@ export function fertige(stand: Spielstand, rezeptId: string, drachenId?: string)
   const d = drachenId ? s.drachen[drachenId] : undefined;
   if (d) s = mitDrache(s, mitLebensbuch(d, { woche: s.woche, art: 'werkbank', text: `Heizte die Esse: ${def.name}.`, bezug: `rezept:${id}` }));
   const zeilen = [...def.zutaten.map((g) => `Umgearbeitet: ${GEGENSTAENDE[g].name}`), ...(def.gold ? [`−${def.gold} Gold`] : [])];
-  if (def.wochen === 1) {
+  if (dauerMit(stand, def, drachenId) === 1) {
     s = { ...s, werkbank: { ...werkbankVon(s), inArbeit: { rezept: id, fertig: s.woche + 1, ...(drachenId ? { drachenId } : {}) } } };
     const zeile = fuelleText(WERKBANK_TEXTE.inArbeitZeile, null, { stueck: ergebnisName(def.ergebnis) });
     return { stand: s, text: def.text, zeilen: [...zeilen, zeile] };
@@ -207,7 +220,9 @@ export function werkbank(stand: Spielstand): WerkbankInfo {
       id, name: def.name, text: def.text, zustand,
       zutaten: def.zutaten.map((g) => ({ id: g, name: GEGENSTAENDE[g].name, vorhanden: zustand !== 'offen' || stand.ausfluege.gegenstaende.includes(g), woher: woher(g) })),
       gold: def.gold ?? 0, wochen: def.wochen, esse: def.esse ?? null,
-      esseDrachen: def.esse && zustand === 'offen' ? kandidaten.map((d) => ({ drachenId: d.id, name: d.rufname, grund: esseGrund(stand, def, d.id) })) : [],
+      esseDrachen: def.esse && zustand === 'offen'
+        ? kandidaten.map((d) => ({ drachenId: d.id, name: d.rufname, grund: esseGrund(stand, def, d.id), langsam: dauerMit(stand, def, d.id) === 1 }))
+        : [],
       ergebnis: { art: def.ergebnis.art, name: ergebnisName(def.ergebnis) },
       grund: zustand === 'offen' ? grundOhneDrache(stand, id) : null,
       gefertigt: fertig ? { woche: fertig.woche, drachenId: fertig.drachenId ?? null, drache: fertig.drachenId ? stand.drachen[fertig.drachenId]?.rufname ?? null : null } : null,

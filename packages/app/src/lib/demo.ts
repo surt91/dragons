@@ -641,8 +641,10 @@ function expeditionDemo(): Demo {
   }
   // Werkbank: den Schlüssel schmieden (an der Esse der erste Drache mit genug Odem); den Granat lässt der Stand liegen
   const schluessel = werkbank(s).rezepte.find((r) => r.id === 'schluessel');
-  const esse = schluessel?.esseDrachen.find((d) => d.grund === null)?.drachenId;
+  const esse = (schluessel?.esseDrachen.find((d) => d.grund === null && !d.langsam) ?? schluessel?.esseDrachen.find((d) => d.grund === null))?.drachenId;
   if (esse) s = versuche(s, (x) => fertige(x, 'schluessel', esse).stand);
+  // mit schwachem Odem ist der Schlüssel erst nächste Woche fertig
+  if (werkbank(s).inArbeit) ({ stand: s, bericht } = woche(s));
   // Der Schlüssel öffnet die eiserne Truhe in den Ruinen: Messingrohr und das Gerücht vom Himmelsgletscher
   ({ stand: s, bericht } = ausflugMit(s, a.id, 'ruinen'));
   // so, dass zur Halbzeit (in zwei Wochen) ein Festtag ist: Dann steht der abwesende Drache am Anschlagbrett

@@ -20,10 +20,11 @@
   const info = $derived(werkbank(s));
   const offen = $derived(info.rezepte.filter((r) => r.zustand === 'offen'));
   const gefertigt = $derived(info.rezepte.filter((r) => r.zustand === 'gefertigt'));
-  /** Gewählter Drache an der Esse je Rezept; ohne Wahl der erste, der sie heizen kann. */
+  /** Gewählter Drache an der Esse je Rezept; ohne Wahl der erste, der sie gleich heiß genug heizt, sonst der erste, der sie überhaupt heizt. */
   let esseWahl = $state<Record<string, string>>({});
   const esseVon = (r: RezeptInfo): string | undefined =>
-    r.esse ? (esseWahl[r.id] ?? r.esseDrachen.find((d) => d.grund === null)?.drachenId ?? r.esseDrachen[0]?.drachenId) : undefined;
+    r.esse ? (esseWahl[r.id] ?? r.esseDrachen.find((d) => d.grund === null && !d.langsam)?.drachenId
+      ?? r.esseDrachen.find((d) => d.grund === null)?.drachenId ?? r.esseDrachen[0]?.drachenId) : undefined;
   /** Rezept, dessen Fertigen gerade nachgefragt wird. */
   let frage = $state<string | null>(null);
 
@@ -64,7 +65,7 @@
         {#if r.esse}
           <label class="feld"><span>An der Esse<Info von="esse" /></span>
             <select value={drache ?? ''} onchange={(e) => (esseWahl = { ...esseWahl, [r.id]: e.currentTarget.value })} data-wahl="esse">
-              {#each r.esseDrachen as d (d.drachenId)}<option value={d.drachenId}>{d.name}{d.grund ? ' – kann nicht' : ''}</option>{/each}
+              {#each r.esseDrachen as d (d.drachenId)}<option value={d.drachenId}>{d.name}{d.grund ? ' – kann nicht' : d.langsam ? ' – fertig erst nächste Woche' : ''}</option>{/each}
             </select>
           </label>
         {/if}

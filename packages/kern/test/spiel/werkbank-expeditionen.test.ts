@@ -11,7 +11,7 @@ import {
   expeditionsPlanung, fertige, festtagInWoche, gefertigterGegenstand, haltInfo, istUnterwegs, karte, naechsteWoche, pruefeAusbau,
   pruefeAusflug, pruefeExpedition, pruefeFertigen, pruefeRuhestand, pruefeSchwerpunktZiel, pruefeStart, pruefeTechnik,
   pruefeUebungslauf, pruefeVerpaarung, pruefeVermittlung, serialisiere, startaussicht, szeneMoeglich, unterwegs, verkaufeDrache,
-  waehleImAusflug, werkbank, weiter, alleErfuellt, pruefeVerkauf, pruefeSchauvorbereitung,
+  waehleImAusflug, werkbank, weiter, alleErfuellt, pruefeVerkauf, pruefeSchauvorbereitung, neuesSpiel,
 } from '../../src/index.ts';
 import type { AusflugErgebnisDef, AusflugSzeneDef } from '../../src/spiel/daten/ausfluege.ts';
 import { vermerkeSzene } from '../../src/spiel/ausflug.ts';
@@ -88,7 +88,7 @@ describe('Werkbank', () => {
     const schwach = fuegeTierHinzu(s, { art: 'funkendrache', geschlecht: 'weiblich', entwicklung: 0, aenderung: { rufname: 'Matt' } });
     const x = mitGegenstaenden(schwach.stand, 'rohgranat');
     expect(pruefeFertigen(x, 'ring')).toMatch(/Esse/);
-    expect(pruefeFertigen(x, 'ring', schwach.id)).toMatch(/Odem von Matt/);
+    expect(pruefeFertigen(x, 'ring', schwach.id)).toMatch(/Ohne Odem heizt Matt/);
     const info = werkbank(x).rezepte.find((r) => r.id === 'ring')!;
     expect(info.esseDrachen.find((d) => d.drachenId === a)!.grund).toBeNull();
     expect(info.esseDrachen.find((d) => d.drachenId === schwach.id)!.grund).toMatch(/Odem/);
@@ -98,6 +98,29 @@ describe('Werkbank', () => {
     expect(r.stand.drachen[a]!.lebensbuch.filter((e) => e.art === 'fundstueck').at(-1)!.text).toMatch(/Granatring/);
     expect(r.stand.drachen[a]!.lebensbuch.some((e) => e.art === 'werkbank')).toBe(true);
     expect(werkbank(r.stand).rezepte[0]).toMatchObject({ zustand: 'gefertigt', gefertigt: { drachenId: a, drache: 'Glut' } });
+  });
+
+  it('mit schwachem Odem dauert es bis zur nächsten Woche, statt zu sperren; Gründer heizen die Esse also immer', () => {
+    const { s } = werkstatt();
+    const m = fuegeTierHinzu(s, { art: 'funkendrache', geschlecht: 'weiblich', entwicklung: 0.3, aenderung: { rufname: 'Matt' } });
+    const x = mitGegenstaenden(m.stand, 'rohgranat', 'bruchschluessel');
+    expect(werkbank(x).rezepte.find((r) => r.id === 'schluessel')!.esseDrachen.find((d) => d.drachenId === m.id)).toMatchObject({ grund: null, langsam: true });
+    const r = fertige(x, 'schluessel', m.id);
+    expect(werkbank(r.stand).inArbeit).toMatchObject({ rezept: 'schluessel' });
+    expect(r.stand.ausfluege.gegenstaende).not.toContain('ruinenschluessel');
+    const danach = naechsteWoche(r.stand).stand;
+    expect(danach.ausfluege.gegenstaende).toContain('ruinenschluessel');
+    // Andenken kommen auch bei langsamer Esse in den Hort dieses Drachen
+    const ring = naechsteWoche(fertige(danach, 'ring', m.id).stand).stand;
+    expect(ring.drachen[m.id]!.lebensbuch.some((e) => e.text.includes('Granatring'))).toBe(true);
+    // Mit den Gründern jedes Seeds lässt sich jedes Rezept mit Esse fertigen (höchstens langsam).
+    for (let seed = 1; seed <= 12; seed++) {
+      let g = baueAus(baueAus(reich(neuesSpiel(seed)), 'labor'), 'werkbank');
+      g = mitGegenstaenden(g, 'rohgranat', 'bruchschluessel');
+      for (const id of ['ring', 'schluessel'] as const) {
+        expect(werkbank(g).rezepte.find((r) => r.id === id)!.esseDrachen.some((d) => d.grund === null), `Seed ${seed} ${id}`).toBe(true);
+      }
+    }
   });
 
   it('der geschmiedete Schlüssel öffnet die eiserne Truhe in den Ruinen', () => {

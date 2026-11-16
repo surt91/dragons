@@ -5,7 +5,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { AusflugSzeneDef } from '../../src/spiel/daten/ausfluege.ts';
 import {
-  type Drache, type Spielstand, abenteuerbuchSeite, laufenderAusflug, pruefeAusflugswahl, waehleImAusflug, wesenZuege,
+  type Drache, type Spielstand, abenteuerbuchSeite, laufenderAusflug, pruefeAusflugswahl, pruefeWeiter, waehleImAusflug, wesenZuege,
 } from '../../src/index.ts';
 import { fuegeTierHinzu, leeresGestuet } from './hilfen.ts';
 
@@ -39,6 +39,23 @@ const TEST = vi.hoisted(() => {
         { text: 'Warten', ergebnis: ergebnis('Gewartet.') },
         { text: 'Umkehren', ergebnis: ergebnis('Umgekehrt.') },
         { text: 'Hinauf', oeffnetDurch: { art: 'wert', attribut: 'wendigkeit', ab: 101 }, ergebnis: ergebnis('Hinauf.') },
+      ],
+    },
+    {
+      id: 'test-tag', ziel: 'wald', titel: 'Am Morgen', text: '{name} ist früh wach.',
+      voraussetzungen: [{ art: 'geruecht', geruecht: 'koehlerin' }, { art: 'gegenstand', gegenstand: 'fernrohr' }],
+      wahl: [
+        { text: 'Aufbrechen', ergebnis: { text: 'Los.', bindung: 1, schliesstAb: true, folge: 'test-mittag' } },
+        { text: 'Rasten', ergebnis: { text: 'Gerastet.', bindung: 1 } },
+        { text: 'In die Sackgasse', ergebnis: { text: 'Hinein.', bindung: 1, folge: 'test-zu' } },
+      ],
+    },
+    {
+      id: 'test-mittag', ziel: 'wald', titel: 'Am Mittag', text: '{name} ist müde.',
+      voraussetzungen: [{ art: 'abgeschlossen', szene: 'test-tag' }],
+      wahl: [
+        { text: 'Weiter', ergebnis: { text: 'Weiter.', stimmung: 1, schliesstAb: true } },
+        { text: 'Heim', ergebnis: { text: 'Heim.', stimmung: 1 } },
       ],
     },
   ];
@@ -115,5 +132,36 @@ describe('Vom Drachen geöffnete Wahl', () => {
     expect(eintrag(beide)).toMatchObject({ andererWeg: false });
     const offen = waehleImAusflug(mitSzene(s, id, 'test-zu'), 0).stand;
     expect(abenteuerbuchSeite(offen, 'wald')!.eintraege.find((e) => e.schluessel === 'szene:test-zu')).toMatchObject({ zustand: 'erlebt', andererWeg: false });
+  });
+});
+
+describe('Folgeszene am selben Tag', () => {
+  it('ein Ergebnis nennt die nächste Szene: Sie ersetzt die laufende, ohne neuen Tag und ohne die Bindung des Ausflugs', () => {
+    const { s, id } = gestuet();
+    const lauf = mitSzene(s, id, 'test-tag');
+    const r = waehleImAusflug(lauf, 0);
+    expect(r.ergebnis.folge).toMatchObject({ szeneId: 'test-mittag', drachenId: id });
+    expect(laufenderAusflug(r.stand)).toEqual(r.ergebnis.folge);
+    // Gespeicherte Form wie vorher: dieselben Felder, nur die Szene ist eine andere.
+    expect(r.stand.zuwendung.ausflug).toEqual({ ...lauf.zuwendung.ausflug, szene: 'test-mittag' });
+    expect(r.stand.zuwendung.tage).toEqual(lauf.zuwendung.tage);
+    expect(pruefeWeiter(r.stand)).not.toBeNull();
+    // Die Folgeszene bringt nur, was ihre Wahl bringt (hier keine Bindung).
+    const vorher = r.stand.drachen[id]!.bindung;
+    const r2 = waehleImAusflug(r.stand, 0);
+    expect(r2.stand.drachen[id]!.bindung).toBe(vorher);
+    expect(r2.ergebnis.folge).toBeNull();
+    expect(laufenderAusflug(r2.stand)).toBeNull();
+    expect(r2.stand.ausfluege.erlebt['test-mittag']).toMatchObject({ anzahl: 1, abgeschlossen: s.woche });
+  });
+
+  it('ohne Folge endet der Tag; eine Folgeszene, die gerade nicht möglich ist, auch', () => {
+    const { s, id } = gestuet();
+    const rasten = waehleImAusflug(mitSzene(s, id, 'test-tag'), 1);
+    expect(rasten.ergebnis.folge).toBeNull();
+    expect(laufenderAusflug(rasten.stand)).toBeNull();
+    const sackgasse = waehleImAusflug(mitSzene(s, id, 'test-tag'), 2);
+    expect(sackgasse.ergebnis.folge).toBeNull();
+    expect(laufenderAusflug(sackgasse.stand)).toBeNull();
   });
 });

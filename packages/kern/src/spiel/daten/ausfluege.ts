@@ -103,6 +103,11 @@ export interface AusflugErgebnisDef {
   readonly erschoepfung?: number;
   /** Die Wahl schließt die Szene ab (z. B. Schatz gefunden): Danach kommt sie nicht wieder. */
   readonly schliesstAb?: true;
+  /**
+   * Folgeszene am selben Tag (ADR 0032, `AUSFLUG_SZENEN`): Sie tritt an die Stelle der laufenden Szene, ohne einen
+   * weiteren besonderen Tag. Ist sie gerade nicht möglich (`szeneMoeglich`), endet der Tag wie sonst.
+   */
+  readonly folge?: string;
 }
 
 /**

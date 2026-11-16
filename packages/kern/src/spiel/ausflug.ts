@@ -17,6 +17,10 @@
  * Minispiel spielen oder abwählen und übergibt das Ergebnis an `waehleImAusflug`. Misslingt die Probe, gilt das zweite
  * Ergebnis der Wahl (`misslungen`); es schließt nie ab.
  *
+ * Ein Ergebnis kann eine Folgeszene am selben Tag nennen (`folge`, ADR 0032): Sie tritt an die Stelle der laufenden
+ * Szene (`laufenderAusflug` liefert dann sie), ohne einen weiteren besonderen Tag; der Ausflug bringt seine eigene
+ * Bindung nur einmal.
+ *
  * Mit der Wahl merkt sich das Gestüt die Szene dauerhaft (`stand.ausfluege.erlebt`): wie oft, wann und mit wem zuerst,
  * welche Wahlen schon getroffen wurden und ob eine Wahl sie abgeschlossen hat. Gerüchte und gefundene Gegenstände kommen
  * in `stand.ausfluege.geruechte` bzw. `.gegenstaende`.
@@ -49,6 +53,12 @@ import { STIMMUNGEN } from './daten/drachenleben.ts';
 import { type Ausflugsstand, type Drache, type Spielstand, Spielfehler } from './typen.ts';
 
 import { abwesenheitsGrund } from './unterwegs.ts';
+
+/**
+ * Szenen, die ein Ergebnis als Folgeszene nennt (ADR 0032): Der Ausflug selbst hat seine Bindung schon in der Szene
+ * davor gebracht, hier zählt nur die der Wahl.
+ */
+const FOLGESZENEN: ReadonlySet<string> = new Set(AUSFLUG_SZENEN.flatMap((x) => x.wahl.flatMap((w: AusflugWahlDef) => [w.ergebnis.folge, w.misslungen?.folge]).flatMap((f) => (f ? [f] : []))));
 
 /** Szenen hinter einem gefertigten Schlüssel haben Vorrang wie die Schritte einer Schatzsuche. */
 const WERKBANK_SZENE_IDS: ReadonlySet<string> = new Set(WERKBANK_SZENEN.map((x) => x.id));
@@ -263,6 +273,8 @@ export interface AusflugErgebnis extends TagErgebnis {
   readonly fundstueck: string | null;
   /** Ausgang der Probe, wenn die Wahl eine verlangte, sonst `null`. */
   readonly probe: ProbenErgebnis | null;
+  /** Die Folgeszene am selben Tag, wenn das Ergebnis eine nennt und sie möglich ist (ADR 0032), sonst `null`. */
+  readonly folge: AusflugSzene | null;
 }
 
 /**
@@ -332,8 +344,8 @@ export function waehleImAusflug(
   const wirkungen: string[] = [];
   if (probe) wirkungen.push(`${probe.name}: ${probe.gelungen ? 'gelungen' : 'misslungen'}`);
 
-  // Bindung: der Ausflug selbst und die Wahl.
-  const b = tagesBindung(d, s.woche, TAETIGKEITEN.ausflug.bindung + (e.bindung ?? 0));
+  // Bindung: der Ausflug selbst (nicht noch einmal in einer Folgeszene) und die Wahl.
+  const b = tagesBindung(d, s.woche, (FOLGESZENEN.has(def.id) ? 0 : TAETIGKEITEN.ausflug.bindung) + (e.bindung ?? 0));
   d = b.drache;
   wirkungen.push(`Bindung +${zahlText(b.zuwachs)}`);
   if (e.erfahrung) {
@@ -386,11 +398,19 @@ export function waehleImAusflug(
   const stimmung = 1 + (e.stimmung ?? 0);
   d = froher(d);
   s = mitTagesStimmung(mitDrache(glueck?.stand ?? besonderes?.stand ?? s, d), d.id, stimmung);
+  const ausfluege = vermerkeSzene(aufgenommen.ausfluege, def, index, d.id, a.woche, e.schliesstAb === true);
+  // Folgeszene am selben Tag: Sie ersetzt die laufende Szene; die gespeicherte Form des Ausflugs bleibt.
+  const folgeDef = e.folge === undefined ? undefined : AUSFLUG_SZENEN.find((x) => x.id === e.folge);
+  const folge = folgeDef && szeneMoeglich(folgeDef, ausfluege) ? folgeDef : null;
   s = {
     ...s,
     gestuet: { ...s.gestuet, geld: Math.round((s.gestuet.geld + gold) * 10) / 10 },
-    zuwendung: { ...s.zuwendung, ausflug: null },
-    ausfluege: vermerkeSzene(aufgenommen.ausfluege, def, index, d.id, a.woche, e.schliesstAb === true),
+    zuwendung: {
+      ...s.zuwendung,
+      ausflug: folge ? { ...a, szene: folge.id } : null,
+      ...(folge ? { szenen: [...s.zuwendung.szenen, folge.id].slice(-2 * AUSFLUG.erinnerung) } : {}),
+    },
+    ausfluege,
   };
   const fertig = abschliessen(s);
   return {
@@ -398,6 +418,7 @@ export function waehleImAusflug(
     ergebnis: {
       art: 'ausflug', zielId: d.id, titel: fuelleText(def.titel, d), text: fuelleText(e.text, d), wirkungen,
       bindungsmomente: fertig.bindungsmomente, wahl: fuelleText(w.text, d), entdeckung, fundstueck: e.fundstueck ?? null, probe,
+      folge: folge ? szeneAnzeige(fertig.stand, fertig.stand.drachen[d.id]!, folge) : null,
     },
   };
 }

@@ -7,6 +7,7 @@ import type { Aussehen } from '../aussehen.ts';
 import { ARTEN } from '../daten/arten.ts';
 import type { ArtId } from '../daten/referenz-aussehen.ts';
 import { type Phaenotyp, ausdruecken } from '../genetik/phaenotyp.ts';
+import type { Genom } from '../genetik/typen.ts';
 import type { Artanteile } from '../kreuzbarkeit.ts';
 import { GRUNDARTEN, type GrundartId, HYBRIDE, HYBRID_MINDESTANTEIL, type HybridDef } from '../daten/verwandtschaft.ts';
 import { type Zufall, erzeugeZufall } from '../zufall.ts';
@@ -90,8 +91,20 @@ export function absoluteWoche(jahr: number, wocheImJahr: number): number {
 
 // ---------------------------------------------------------------- Drachen
 
+/**
+ * Phänotypen je Genom (Objektidentität) und Muster-Seed. Der Phänotyp ist eine reine Funktion von beiden, und ein Genom
+ * wird nie verändert, nur ersetzt (der Stand ist unveränderlich): Derselbe Drache muss nicht bei jeder Abfrage neu
+ * ausgedrückt werden. Ein Genom, das niemand mehr hält, fällt mit seinem Eintrag weg.
+ */
+const PHAENOTYPEN = new WeakMap<Genom, Map<number, Phaenotyp>>();
+
+/** Phänotyp eines Drachen; das Ergebnis wird geteilt und darf nicht verändert werden. */
 export function phaenotypVon(drache: Pick<Drache, 'genom' | 'musterSeed'>): Phaenotyp {
-  return ausdruecken(drache.genom, { musterSeed: drache.musterSeed });
+  let jeSeed = PHAENOTYPEN.get(drache.genom);
+  if (!jeSeed) PHAENOTYPEN.set(drache.genom, (jeSeed = new Map()));
+  let ph = jeSeed.get(drache.musterSeed);
+  if (!ph) jeSeed.set(drache.musterSeed, (ph = ausdruecken(drache.genom, { musterSeed: drache.musterSeed })));
+  return ph;
 }
 
 /** Fliegt ein Drache mit diesem (ausgewachsenen) Aussehen? Himmelsbauplan oder genug Flügel (`RENNEN`). */

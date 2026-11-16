@@ -4353,24 +4353,24 @@
     "quelle": "werkzeuge/raeume: papier/trainingsplatz-v2-s7"
   },
   "trophaeenzimmer/trophaeenzimmer-1": {
-    "datei": "platzhalter/trophaeenzimmer/trophaeenzimmer-1.svg",
+    "datei": "trophaeenzimmer/trophaeenzimmer-1.webp",
     "art": "hintergrund",
     "breite": 2600,
     "hoehe": 900,
-    "platzhalter": true
+    "quelle": "werkzeuge/raeume/trophaeenzimmer.py: papier/trophaeenzimmer-1-s3"
   },
   "trophaeenzimmer/trophaeenzimmer-2": {
-    "datei": "platzhalter/trophaeenzimmer/trophaeenzimmer-2.svg",
+    "datei": "trophaeenzimmer/trophaeenzimmer-2.webp",
     "art": "hintergrund",
     "breite": 2600,
     "hoehe": 900,
-    "platzhalter": true
+    "quelle": "werkzeuge/raeume/trophaeenzimmer.py: papier/trophaeenzimmer-ausbau-2-s4 auf papier/trophaeenzimmer-1-s3"
   },
   "trophaeenzimmer/trophaeenzimmer-3": {
-    "datei": "platzhalter/trophaeenzimmer/trophaeenzimmer-3.svg",
+    "datei": "trophaeenzimmer/trophaeenzimmer-3.webp",
     "art": "hintergrund",
     "breite": 2600,
     "hoehe": 900,
-    "platzhalter": true
+    "quelle": "werkzeuge/raeume/trophaeenzimmer.py: papier/trophaeenzimmer-ausbau-3-s5 auf papier/trophaeenzimmer-1-s3"
   }
 }

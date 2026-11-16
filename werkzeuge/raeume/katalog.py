@@ -954,3 +954,58 @@ _STADT_HAENDLER = (
 _add("stadt-haendler", Bild(
     "stadt/haendler-abschnitt", _SKIZZE + _STADT_HAENDLER + _STIL_AUSSEN, breite=1024, hoehe=928,
     referenzen=["skizze-stadt-haendler"], seeds=[3, 4, 5, 6, 7, 8], diff_max=999))
+
+# Trophäenzimmer (ADR 0023, 2026-11-16): feierlicher Raum hinter der Tür im Kontor, Panorama in Menschenmaß nach der
+# Skizze (layout.TROPHAEENZIMMER). Alle Möbel leer – Trophäen, Fundstücke, Rahmen und Wandstücke setzt die App an die
+# Raster der Raumdaten. Stufe 1 nach der Skizze; Stufe 2 und 3 als Ausbau des gewählten Bilds (trophaeenzimmer.py).
+# Druckbild ohne Bühne mit benannten Innenraumfarben (wie das Bruthaus; der Bühnen-Satz malt Papiermodelle).
+_TROPHAEENZIMMER = (
+    "a wide panoramic view of a solemn, festive trophy room in an old manor house, seen frontally like a theatre "
+    "stage, in warm candle light. The upper wall is covered with deep wine-red damask wallpaper, the lower wall with "
+    "walnut panelling under a thin gilded rail, a dark wooden ceiling beam with a gilded moulding at the top and a "
+    "floor of honey-coloured wooden boards. From left to right: a tall panelled wooden door in a dark frame; a tall "
+    "open display cabinet of honey-brown oak without doors, its dark back wall divided by plain wooden shelf boards "
+    "exactly where the sketch shows them, all shelves completely empty; a faded lighter rectangle on the wallpaper with "
+    "a small brass hook above it where a picture once hung; a brass chandelier with candles hanging from the ceiling; "
+    "a glass display case on a low wooden stand with legs, its back lined with plain deep blue velvet, completely empty "
+    "inside; two brass wall sconces with candles; on the right wall a group of faded lighter rectangles on the "
+    "wallpaper, each with a small brass hook above it, where pictures once hung, all bare; below them a long, low chest "
+    "of drawers of dark wood with brass handles, its top completely empty; at the front right a wooden treasure chest "
+    "with a domed lid and brass bands. Everything is empty: no trophies, no cups, no pictures, no frames on the wall, "
+    "no objects on the shelves, no people, no animals, no signs, no lettering. ")
+_STIL_TROPHAEEN = SATZ["aussen"].replace(
+    "meadows in fresh light green, trees in soft greens, earth and paths in warm ochre, roofs, walls and wood in their "
+    "natural colours, the sky a very pale blue wash",
+    "the wallpaper in a warm, muted wine red, wood in warm honey and walnut browns, brass and gilding in warm "
+    "ochre-gold, the velvet in a soft deep blue")
+assert _STIL_TROPHAEEN != SATZ["aussen"]
+ZIELE["trophaeenzimmer/trophaeenzimmer-1"] = ("panorama", 2600)
+_add("trophaeenzimmer-1", Bild(
+    "trophaeenzimmer/trophaeenzimmer-1", _SKIZZE + _TROPHAEENZIMMER + _STIL_TROPHAEEN, breite=2688, hoehe=928,
+    referenzen=["skizze-trophaeenzimmer-1"], seeds=[3, 4, 5, 6], diff_max=999))
+# Stufe 2 und 3: Ausbau des gewählten Bilds der Stufe 1 (s3). Vorlage: das Bild mit der Skizze der Stufe in den
+# Bereichen layout.tz_ausbau (skizzen.py `trophaeenzimmer-ausbau-<stufe>`); geliefert wird nur, was dort neu gemalt
+# ist (app_liefern.FLICKEN), so bleibt der Raum außerhalb Pixel für Pixel derselbe.
+_TZ_AUSBAU = (
+    "This is a drawing of a festive trophy room in which some areas are still rough blocks of flat colour. Draw only "
+    "these blocks in exactly the same style, colours, light and level of detail as the finished rest of the picture, "
+    "following their layout and proportions exactly: {inhalt} Everything stays empty: no trophies, no objects, no "
+    "pictures, no frames, no lettering. Everything outside the blocks stays exactly unchanged. ")
+_TZ_AUSBAU_INHALT = {
+    2: ("the tall open display cabinet of honey-brown oak without doors now has three shelf compartments one above "
+        "the other, its plain wooden shelf boards exactly where the sketch shows them, a moulded cornice on top; the "
+        "glass display case on its wooden stand with legs is wider and taller, lined with plain deep blue velvet; the "
+        "wine-red damask wallpaper with six faded lighter rectangles in two rows, each with a small brass hook above it, "
+        "where pictures once hung."),
+    3: ("the tall open display cabinet of honey-brown oak without doors now reaches almost to the ceiling with four "
+        "shelf compartments one above the other, its plain wooden shelf boards exactly where the sketch shows them, a "
+        "richly moulded cornice with a little gilding on top; the glass display case on its wooden stand with legs is "
+        "large and grand, lined with plain deep blue velvet, with a carved and gilded top moulding; the wine-red damask "
+        "wallpaper with nine faded lighter rectangles in two rows, each with a small brass hook above it, where "
+        "pictures once hung."),
+}
+for _s, _inhalt in _TZ_AUSBAU_INHALT.items():
+    ZIELE[f"trophaeenzimmer/trophaeenzimmer-{_s}"] = ("panorama", 2600)
+    _add(f"trophaeenzimmer-ausbau-{_s}", Bild(
+        f"trophaeenzimmer/trophaeenzimmer-{_s}", _TZ_AUSBAU.format(inhalt=_inhalt) + _STIL_TROPHAEEN,
+        breite=2688, hoehe=928, referenzen=[f"skizze-trophaeenzimmer-ausbau-{_s}"], seeds=[3, 4, 5, 6], diff_max=999))

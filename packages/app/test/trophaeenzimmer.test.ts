@@ -1,6 +1,6 @@
 /**
  * Trophäenzimmer in der App (ADR 0023): Raum je Kontor-Stufe, Tür im Kontor, Stücke an ihrer Lage im Raster, Rahmen,
- * Wandstücke, Platzhalter-Skizzen deckungsgleich mit den Raumdaten, Tastaturhilfen und der Vorführstand.
+ * Wandstücke, gemalte Bilder nach den Maßen der Raumdaten (layout.py), Tastaturhilfen und der Vorführstand.
  */
 import { describe, expect, it } from 'vitest';
 import {
@@ -11,7 +11,9 @@ import { DEMOS } from '../src/lib/demo.ts';
 import { fensterAusText } from '../src/lib/fenster.ts';
 import { bedeckteFelder, naechsteLage } from '../src/lib/trophaeenzimmer.ts';
 import { bild, gibtBild, istPlatzhalter } from '../src/raeume/bilder.ts';
-import { RASTER_LAGE, TROPHAEENZIMMER_VARIANTEN, WAND, ZELLE, rahmenLagen, rasterRechteck } from '../src/raeume/daten/trophaeenzimmer.ts';
+import {
+  RASTER_LAGE, SCHUBLADENSCHRANK, TROPHAEENZIMMER_BREITE, TROPHAEENZIMMER_VARIANTEN, WAND, WANDSTUECK_PLATZ, ZELLE, rahmenLagen, rasterRechteck,
+} from '../src/raeume/daten/trophaeenzimmer.ts';
 import { KONTOR_VARIANTEN } from '../src/raeume/daten/kontor.ts';
 import { szeneFuer, zurueckAus } from '../src/raeume/index.ts';
 import { TUER_BILD } from '../src/raeume/kontor.ts';
@@ -72,20 +74,30 @@ describe('Raum Trophäenzimmer', () => {
     expect(hoehe(2)).toBeGreaterThan(hoehe(0));
   });
 
-  it('die Platzhalter-Skizzen haben Raster und Rahmen dort, wo die Raumdaten sie erwarten (werkzeuge/platzhalter.py)', () => {
-    const skizzen = import.meta.glob<string>('../src/raeume/bilder/platzhalter/trophaeenzimmer/*.svg', { query: '?raw', import: 'default', eager: true });
+  it('die gemalten Bilder entstanden mit Raster, Rahmen und Möbeln der Raumdaten (Werte aus werkzeuge/raeume/layout.py)', () => {
+    const fs = (globalThis as unknown as { process: { getBuiltinModule(n: string): { readFileSync(p: URL, k: 'utf8'): string } } }).process.getBuiltinModule('node:fs');
+    const layout = fs.readFileSync(new URL('../../../werkzeuge/raeume/layout.py', import.meta.url), 'utf8');
+    const tz = layout.slice(layout.indexOf('TROPHAEENZIMMER = {'));
+    expect(tz).toContain(`"breite": ${TROPHAEENZIMMER_BREITE},`);
     TROPHAEENZIMMER_STUFEN.forEach((m, i) => {
-      const svg = skizzen[`../src/raeume/bilder/platzhalter/trophaeenzimmer/trophaeenzimmer-${i + 1}.svg`];
-      if (!istPlatzhalter(`trophaeenzimmer/trophaeenzimmer-${i + 1}`)) return;
-      expect(svg, `Stufe ${i + 1}`).toBeDefined();
-      for (const moebel of ['pokalschrank', 'vitrine'] as const) {
-        const r = rasterRechteck(moebel, m[moebel]);
-        expect(svg).toContain(`data-raster="${moebel}" x="${r.x}" y="${r.y}" width="${r.b}" height="${r.h}"`);
-      }
-      rahmenLagen(m.rahmen).forEach((a, n) => {
-        expect(svg).toContain(`data-rahmen="${n + 1}" x="${a.x - WAND.rahmenB / 2}" y="${a.y - WAND.rahmenH}"`);
-      });
+      const paar = (r: { spalten: number; zeilen: number }) => `(${r.spalten}, ${r.zeilen})`;
+      expect(tz, `Stufe ${i + 1}`).toContain(
+        `${i + 1}: {"pokalschrank": ${paar(m.pokalschrank)}, "vitrine": ${paar(m.vitrine)}, "rahmen": ${m.rahmen}}`);
+      expect(istPlatzhalter(`trophaeenzimmer/trophaeenzimmer-${i + 1}`)).toBe(false);
     });
+    expect(tz).toContain(`"zelle": {"pokalschrank": (${ZELLE.pokalschrank.b}, ${ZELLE.pokalschrank.h}), "vitrine": (${ZELLE.vitrine.b}, ${ZELLE.vitrine.h})}`);
+    const { pokalschrank: p, vitrine: v } = RASTER_LAGE;
+    expect(tz).toContain(`"raster": {"pokalschrank": (${p.mitte}, ${p.unten}), "vitrine": (${v.mitte}, ${v.unten})}`);
+    expect(tz).toContain(`"wand": {"mitte": ${WAND.mitte}, "rahmen_b": ${WAND.rahmenB}, "rahmen_h": ${WAND.rahmenH}, "abstand": ${WAND.abstandX}, "unten": ${WAND.unten}, "reihe_h": ${WAND.reiheH}}`);
+    const s = SCHUBLADENSCHRANK;
+    expect(tz).toContain(`"schubladenschrank": (${s.x0}, ${s.oben}, ${s.x1}, ${s.unten})`);
+    const w = WANDSTUECK_PLATZ.meisterurkunde;
+    expect(tz).toMatch(new RegExp(`"meisterurkunde": \\(${w.x}, ${w.y}, \\d+, ${w.h}\\)`));
+    // Truhe und Tür: Flächen der Raumdaten
+    const v1 = TROPHAEENZIMMER_VARIANTEN[0]!;
+    const ecken = (f: string) => { const pk = v1.flaechen[f]!; return `(${pk[0]![0]}, ${pk[0]![1]}, ${pk[2]![0]}, ${pk[2]![1]})`; };
+    expect(tz).toContain(`"truhe": ${ecken('truhe')}`);
+    expect(tz).toContain(`"tuer": ${ecken('tuer')}`);
   });
 
   it('hinter der Tür im Kontor; „Zurück“ führt ins Kontor', () => {

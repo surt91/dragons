@@ -1,0 +1,17 @@
+{
+  "art": "erzeugt",
+  "schluessel": "trophaeenzimmer/trophaeenzimmer-1",
+  "werkzeug": "werkzeuge/raeume/trophaeenzimmer.py",
+  "stem": "papier/trophaeenzimmer-1-s3",
+  "seed": 3,
+  "breite": 2688,
+  "hoehe": 928,
+  "referenzen": [
+    "skizze-trophaeenzimmer-1"
+  ],
+  "stil": "papier-federaquarell",
+  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+  "prompt": "Turn this rough blockout sketch into a detailed drawing with exactly the same layout and proportions: a wide panoramic view of a solemn, festive trophy room in an old manor house, seen frontally like a theatre stage, in warm candle light. The upper wall is covered with deep wine-red damask wallpaper, the lower wall with walnut panelling under a thin gilded rail, a dark wooden ceiling beam with a gilded moulding at the top and a floor of honey-coloured wooden boards. From left to right: a tall panelled wooden door in a dark frame; a tall open display cabinet of honey-brown oak without doors, its dark back wall divided by plain wooden shelf boards exactly where the sketch shows them, all shelves completely empty; a faded lighter rectangle on the wallpaper with a small brass hook above it where a picture once hung; a brass chandelier with candles hanging from the ceiling; a glass display case on a low wooden stand with legs, its back lined with plain deep blue velvet, completely empty inside; two brass wall sconces with candles; on the right wall a group of faded lighter rectangles on the wallpaper, each with a small brass hook above it, where pictures once hung, all bare; below them a long, low chest of drawers of dark wood with brass handles, its top completely empty; at the front right a wooden treasure chest with a domed lid and brass bands. Everything is empty: no trophies, no cups, no pictures, no frames on the wall, no objects on the shelves, no people, no animals, no signs, no lettering. A hand-coloured pen drawing like a naturalist's study, filling the whole image from edge to edge: firm, lively line work in warm brown ink with fine parallel hatching in the shadows, washed over with transparent watercolour in natural colours so that the ink lines show through everywhere, on cream paper that is left open for the lights. Everything is washed in clear, light watercolour colours – the wallpaper in a warm, muted wine red, wood in warm honey and walnut browns, brass and gilding in warm ochre-gold, the velvet in a soft deep blue – bright and airy with the paper showing through, no dark areas, no opaque paint, no smooth digital shading, no painted light effects, no white borders or white outlines around anything.",
+  "zuschnitt": "Höhe 900, linke 2600 px",
+  "geliefert": "2026-11-16 06:02"
+}

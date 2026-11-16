@@ -165,6 +165,9 @@
   "stall/tuertrog-leer": "tuertrog-leer-s1",
   "stall/warnschild": "warnschild-s2",
   "trainingsplatz/trainingsplatz": "papier/trainingsplatz-v2-s7",
+  "trophaeenzimmer/trophaeenzimmer-1": "papier/trophaeenzimmer-1-s3",
+  "trophaeenzimmer/trophaeenzimmer-2": "papier/trophaeenzimmer-ausbau-2-s4",
+  "trophaeenzimmer/trophaeenzimmer-3": "papier/trophaeenzimmer-ausbau-3-s5",
   "ui/ecke": "spike:ecke-s1",
   "ui/holz": "spike:holz-v2-s1",
   "ui/pergament": "spike:pergament-v2-s1"

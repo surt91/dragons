@@ -598,6 +598,128 @@ def _trainingsplatz() -> tuple[tuple[int, int], list, tuple[int, int]]:
 
 SKIZZEN["trainingsplatz"] = _trainingsplatz()
 
+WEINROT, WEINROT_HELL, NUSS, NUSS_DUNKEL, GOLD, SAMT, DIELE = (150, 62, 58), (186, 112, 100), (100, 64, 40), \
+    (74, 46, 26), (200, 160, 80), (52, 64, 110), (160, 112, 66)
+MOEBEL = (142, 92, 52)   # Möbel heller als die Täfelung, sonst verschwinden sie vor ihr
+
+
+def _rechteck(x0: float, y0: float, x1: float, y1: float) -> list[tuple[float, float]]:
+    return [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]
+
+
+def _trophaeenzimmer(stufe: int) -> tuple[tuple[int, int], list, tuple[int, int]]:
+    """Trophäenzimmer (layout.TROPHAEENZIMMER) der Kontor-Stufe: weinrote Wand über Nussbaumtäfelung, Dielen; von links
+    Tür, offener Pokalschrank mit Fachböden, helle Stelle mit Haken (Wandstück), Vitrine mit Samtrückwand auf einem
+    Untergestell, helle Stellen mit Haken (Erinnerungswand) über dem flachen Schubladenschrank, Truhe vorn rechts.
+    Alles leer; die Fachböden liegen so, dass ein Stück 8 px über der Zellunterkante steht (App: stueckLage)."""
+    from layout import TROPHAEENZIMMER as TZ, tz_rahmen, tz_raster  # noqa: PLC0415
+    B, H = TZ["zeichen_breite"], 900
+    d, t, b = TZ["decke"], TZ["taefelung"], TZ["boden"]
+    f: list = [(WEINROT, _rechteck(0, 0, B, t)),
+               (NUSS, _rechteck(0, t, B, b)),
+               (DIELE, _rechteck(0, b, B, H))]
+    for x in range(0, B, 260):                                                # Felder der Täfelung
+        f.append((NUSS_DUNKEL, _rechteck(x + 30, t + 40, x + 230, t + 44)))
+        f.append((NUSS_DUNKEL, _rechteck(x + 30, b - 40, x + 230, b - 36)))
+    f += [(GOLD, _rechteck(0, t - 4, B, t + 8)),                              # Goldleiste über der Täfelung
+          (NUSS_DUNKEL, _rechteck(0, 0, B, d)), (GOLD, _rechteck(0, d, B, d + 10)),   # Decke und Kranz
+          (NUSS_DUNKEL, _rechteck(0, b - 6, B, b + 6))]                       # Fußleiste
+    for y in range(b + 30, H, 36):                                            # Dielenfugen
+        f.append((NUSS, _rechteck(0, y, B, y + 3)))
+    # Tür zum Kontor mit Rahmen
+    x0, y0, x1, y1 = TZ["tuer"]
+    f += [(NUSS_DUNKEL, _rechteck(x0 - 22, y0 - 26, x1 + 22, y1)), (MOEBEL, _rechteck(x0, y0, x1, y1)),
+          (NUSS_DUNKEL, _rechteck(x0 + 22, y0 + 24, x1 - 22, y0 + 250)), (NUSS_DUNKEL, _rechteck(x0 + 22, y0 + 290, x1 - 22, y1 - 30)),
+          (GOLD, _rechteck(x1 - 40, (y0 + y1) / 2 - 8, x1 - 24, (y0 + y1) / 2 + 8))]
+    # Pokalschrank: offener Schrank, Rückwand dunkel, Fachböden je Zeile (Oberkante 8 px über der Zellunterkante)
+    x0, y0, x1, y1 = tz_raster("pokalschrank", stufe)
+    zh = TZ["zelle"]["pokalschrank"][1]
+    f += [(MOEBEL, _rechteck(x0 - 22, y0 - 22, x1 + 22, b + 4)),
+          (NUSS_DUNKEL, _rechteck(x0 - 36, y0 - 52, x1 + 36, y0 - 22)), (GOLD, _rechteck(x0 - 30, y0 - 30, x1 + 30, y0 - 24)),
+          (NUSS_DUNKEL, _rechteck(x0, y0, x1, y1))]
+    for y in range(y0 + zh, y1 + 1, zh):
+        f.append((MOEBEL, _rechteck(x0, y - 8, x1, y + 6)))
+    f.append((NUSS_DUNKEL, _rechteck(x0 + 10, y1 + 16, x1 - 10, b - 8)))      # Sockel
+    # Wandstück: helle Stelle mit Haken
+    for mx, unten, wb, wh in TZ["wandstuecke"].values():
+        f += [(WEINROT_HELL, _rechteck(mx - wb / 2, unten - wh, mx + wb / 2, unten)),
+              (GOLD, _rechteck(mx - 4, unten - wh - 16, mx + 4, unten - wh - 6))]
+    # Vitrine: Glaskasten mit Samtrückwand auf einem Untergestell mit Beinen
+    x0, y0, x1, y1 = tz_raster("vitrine", stufe)
+    f += [(MOEBEL, _rechteck(x0 - 20, y0 - 20, x1 + 20, y1 + 20)),
+          (NUSS_DUNKEL, _rechteck(x0 - 32, y0 - 40, x1 + 32, y0 - 20)), (GOLD, _rechteck(x0 - 26, y0 - 26, x1 + 26, y0 - 22)),
+          (SAMT, _rechteck(x0, y0, x1, y1)),
+          (NUSS_DUNKEL, _rechteck(x0 - 26, y1 + 20, x1 + 26, y1 + 40))]
+    for lx in (x0 - 14, x1 - 2):
+        f.append((NUSS_DUNKEL, _rechteck(lx, y1 + 40, lx + 16, b + 4)))
+    # Erinnerungswand: helle Stellen mit Haken
+    w = TZ["wand"]
+    for mx, unten in tz_rahmen(stufe):
+        f += [(WEINROT_HELL, _rechteck(mx - w["rahmen_b"] / 2, unten - w["rahmen_h"], mx + w["rahmen_b"] / 2, unten)),
+              (GOLD, _rechteck(mx - 4, unten - w["rahmen_h"] - 16, mx + 4, unten - w["rahmen_h"] - 6))]
+    # Schubladenschrank: flach, dunkles Holz, freie Platte
+    x0, y0, x1, y1 = TZ["schubladenschrank"]
+    f += [(NUSS_DUNKEL, _rechteck(x0, y0, x1, y1 - 14)), (MOEBEL, _rechteck(x0 - 12, y0 - 10, x1 + 12, y0 + 8))]
+    for i in range(3):
+        dy = y0 + 26 + i * 52
+        for dx0, dx1 in ((x0 + 20, (x0 + x1) / 2 - 8), ((x0 + x1) / 2 + 8, x1 - 20)):
+            f += [(NUSS, _rechteck(dx0, dy, dx1, dy + 42)), (GOLD, _rechteck((dx0 + dx1) / 2 - 12, dy + 18, (dx0 + dx1) / 2 + 12, dy + 24))]
+    for fx in (x0 + 10, x1 - 34):
+        f.append((NUSS_DUNKEL, _rechteck(fx, y1 - 14, fx + 24, y1)))
+    # Truhe vorn rechts: Kasten mit gewölbtem Deckel, Beschläge
+    x0, y0, x1, y1 = TZ["truhe"]
+    f += [(MOEBEL, _rechteck(x0, y0 + 50, x1, y1)),
+          (MOEBEL, [(x0 - 4, y0 + 50), *[(x0 - 4 + (x1 - x0 + 8) * a / 16, y0 + 50 - 48 * math.sin(a / 16 * math.pi)) for a in range(17)]]),
+          (GOLD, _rechteck(x0 + 20, y0 + 10, x0 + 34, y1)), (GOLD, _rechteck(x1 - 34, y0 + 10, x1 - 20, y1)),
+          (GOLD, _rechteck((x0 + x1) / 2 - 14, y0 + 60, (x0 + x1) / 2 + 14, y0 + 92))]
+    # Wandleuchter zwischen Vitrine und Erinnerungswand und über der Truhe, Kronleuchter über der Vitrine
+    for lx, ly in ((1580, 300), (2470, 330)):
+        f += [(GOLD, _rechteck(lx - 6, ly, lx + 6, ly + 60)), (GOLD, _rechteck(lx - 26, ly - 6, lx + 26, ly + 4)),
+              (LICHT, _rechteck(lx - 22, ly - 40, lx - 16, ly - 6)), (LICHT, _rechteck(lx + 16, ly - 40, lx + 22, ly - 6))]
+    f += [(GOLD, _rechteck(1236, d, 1244, 120)), (GOLD, [(1160, 150), (1320, 150), (1290, 180), (1190, 180)])]
+    for kx in (1170, 1205, 1240, 1275, 1310):
+        f.append((LICHT, _rechteck(kx - 3, 118, kx + 3, 150)))
+    return _erzeugungsgroesse(B), f, (B, H)
+
+
+for _s in (1, 2, 3):
+    SKIZZEN[f"trophaeenzimmer-{_s}"] = _trophaeenzimmer(_s)
+
+
+def _trophaeenzimmer_ausbau(stufe: int) -> tuple[tuple[int, int], list, tuple[int, int], Image.Image] | None:
+    """Vorlage für den Ausbau (Stufe 2, 3): das gewählte Bild der Stufe 1, in den Bereichen `layout.tz_ausbau` die
+    Skizze der Stufe darüber. Das Modell malt die Skizzenflächen aus; geliefert wird nur, was in diesen Bereichen liegt
+    (app_liefern.FLICKEN), der Rest bleibt das Bild der Stufe 1. None, solange Stufe 1 nicht gewählt ist."""
+    from bausteine import auswahl_laden, rohpfad  # noqa: PLC0415
+    from layout import TROPHAEENZIMMER as TZ, tz_ausbau  # noqa: PLC0415
+    stem = auswahl_laden().get("trophaeenzimmer/trophaeenzimmer-1")
+    if not stem:
+        return None
+    B, H = TZ["zeichen_breite"], 900
+    from trophaeenzimmer import fuesse_weg  # noqa: PLC0415
+    import numpy as np  # noqa: PLC0415
+    grund = Image.open(rohpfad(stem)).convert("RGB").resize((B, H), Image.LANCZOS)
+    grund = Image.fromarray(fuesse_weg(np.asarray(grund.crop((0, 0, TZ["breite"], H)), np.float32)).round().astype(np.uint8))
+    rest = Image.open(rohpfad(stem)).convert("RGB").resize((B, H), Image.LANCZOS)
+    rest.paste(grund, (0, 0))
+    grund = rest
+    groesse, flaechen, _ = _trophaeenzimmer(stufe)
+    skizze = Image.new("RGB", (B, H))
+    z = ImageDraw.Draw(skizze)
+    for farbe, punkte in flaechen:
+        z.polygon(punkte, fill=farbe)
+    skizze = skizze.filter(ImageFilter.GaussianBlur(2))
+    for x0, y0, x1, _ in tz_ausbau(stufe).values():     # Skizze bis zur Fußleiste, darunter die Dielen der Stufe 1
+        r = (x0, y0, x1, TZ["boden"] + 4)
+        grund.paste(skizze.crop(r), r[:2])
+    return groesse, [], (B, H), grund
+
+
+for _s in (2, 3):
+    _AUSBAU = _trophaeenzimmer_ausbau(_s)
+    if _AUSBAU:
+        SKIZZEN[f"trophaeenzimmer-ausbau-{_s}"] = _AUSBAU
+
 _STADT = _stadt_haendler()
 if _STADT:
     SKIZZEN["stadt-haendler"] = _STADT

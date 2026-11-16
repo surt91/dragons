@@ -10,7 +10,7 @@
   } from '@drachen/kern';
   import { untrack } from 'svelte';
   import Fenster from './Fenster.svelte';
-  import type { HaendlerReiter } from '../lib/fenster.ts';
+  import { HAENDLER_REITER, type HaendlerReiter } from '../lib/fenster.ts';
   import Portraet from './Portraet.svelte';
   import ArtAngabe from '../lib/komponenten/ArtAngabe.svelte';
   import DrachenBild from '../lib/komponenten/DrachenBild.svelte';
@@ -29,6 +29,7 @@
   const eigene = $derived(stallDrachen(s));
   const auffrischenIn = $derived(Math.max(1, MARKT.auffrischenAlleWochen - (s.woche - s.markt.aufgefrischt)));
   const ausruestung = $derived(gegenstandsAngebot(s));
+  const REITER_NAME = { kaufen: 'Kaufen', verkaufen: 'Verkaufen', ausruestung: 'Ausrüstung' } as const satisfies Record<HaendlerReiter, string>;
   let reiter = $state<HaendlerReiter>(untrack(() => reiterStart ?? 'kaufen'));
   let verkaufFragen = $state<string | null>(null);
 </script>
@@ -37,9 +38,9 @@
   {#snippet portraet()}<Portraet bild="portraets/haendlerin" name="Rieke" rolle="Drachenhändlerin" farbe="#7a3a2a" />{/snippet}
   <p class="rede">„Wildfänge und Züchtertiere! Die Zertifikate<Info von="zertifikat" /> lügen nicht.“</p>
   <div class="reiter" role="tablist" aria-label="Handel">
-    <button type="button" role="tab" aria-selected={reiter === 'kaufen'} onclick={() => (reiter = 'kaufen')}>Kaufen</button>
-    <button type="button" role="tab" aria-selected={reiter === 'verkaufen'} onclick={() => (reiter = 'verkaufen')}>Verkaufen</button>
-    <button type="button" role="tab" aria-selected={reiter === 'ausruestung'} onclick={() => (reiter = 'ausruestung')} data-reiter="ausruestung">Ausrüstung</button>
+    {#each HAENDLER_REITER as r (r)}
+      <button type="button" role="tab" aria-selected={reiter === r} onclick={() => (reiter = r)} data-reiter={r}>{REITER_NAME[r]}</button>
+    {/each}
   </div>
   {#if reiter === 'kaufen'}
     <p class="klein leise">Neues Angebot in {auffrischenIn} {auffrischenIn === 1 ? 'Woche' : 'Wochen'}.</p>
@@ -72,7 +73,7 @@
         </li>
       {/each}
     </ul>
-  {:else}
+  {:else if reiter === 'verkaufen'}
     <p class="klein leise">Verkaufte Drachen verlassen deine Linie.<Info von="verkaufen" /></p>
     <ul class="liste-schlicht">
       {#each eigene as d (d.id)}
@@ -93,6 +94,8 @@
         </li>
       {/each}
     </ul>
+  {:else}
+    {reiter satisfies never}
   {/if}
   {#snippet fuss()}<button class="knopf leise" type="button" onclick={schliessen}>Auf Wiedersehen</button>{/snippet}
 </Fenster>

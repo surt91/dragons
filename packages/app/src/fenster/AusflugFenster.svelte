@@ -51,7 +51,7 @@
   }
 
   /** Art der Probe in Worten: die Disziplin; „Karte lesen“ nennt schon ihr Name. */
-  function probenArt(p: NonNullable<AusflugWahl['probe']>): string | null {
+  function probenArtText(p: NonNullable<AusflugWahl['probe']>): string | null {
     switch (p.art) {
       case 'rennen': case 'zielschiessen': return DISZIPLIN_NAMEN[p.art];
       case 'karte': return null;
@@ -91,7 +91,7 @@
             {#each szene.wahl as w (w.index)}
               {#if w.probe}
                 {@const grund = pruefeAusflugswahl(s, w.index)}
-                {@const art = probenArt(w.probe)}
+                {@const art = probenArtText(w.probe)}
                 {@const einschaetzung = allein[w.index] ?? null}
                 <div class="wahl-probe" data-wahl-probe={w.index} data-probe-art={w.probe.art}>
                   <p class="wahl-text"><strong>{w.index === 0 ? 'A' : 'B'}</strong> {w.text}</p>

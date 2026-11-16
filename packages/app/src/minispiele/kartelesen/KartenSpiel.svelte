@@ -21,7 +21,7 @@
   import Aktionsknopf from '../../lib/komponenten/Aktionsknopf.svelte';
   import Info from '../../lib/komponenten/Info.svelte';
   import type { Grabungsstelle, MinispielErgebnis } from '../typen.ts';
-  import { feldBeschreibung, feldName, felder, gelaendeDerKarte, spaltenNamen } from './ansicht.ts';
+  import { GELAENDE_ANSICHT, feldBeschreibung, feldName, felder, gelaendeDerKarte, spaltenNamen } from './ansicht.ts';
   import { LANDMARKEN_ZEICHEN } from './zeichen.ts';
 
   interface Props {
@@ -129,6 +129,9 @@
               aria-label={feldBeschreibung(f)}
               data-feld={f.name}
               data-gelaende={f.gelaende}
+              style:--feld-grund={GELAENDE_ANSICHT[f.gelaende].farbe}
+              style:--feld-muster={GELAENDE_ANSICHT[f.gelaende].muster}
+              style:--feld-mustergroesse={GELAENDE_ANSICHT[f.gelaende].groesse}
               data-landmarke={f.landmarke ?? undefined}
               data-zeiger={f.zeiger ? '' : undefined}
               data-notiert={f.notiert ? '' : undefined}
@@ -181,7 +184,7 @@
     </div>
     <ul class="karte-legende liste-schlicht" aria-label="Gelände">
       {#each gelaendeDerKarte(aufgabe) as l (l)}
-        <li><span class="karte-probe" data-gelaende={l} aria-hidden="true"></span>{GELAENDE[l].name}</li>
+        <li><span class="karte-probe" data-gelaende={l} style:--feld-grund={GELAENDE_ANSICHT[l].farbe} style:--feld-muster={GELAENDE_ANSICHT[l].muster} style:--feld-mustergroesse={GELAENDE_ANSICHT[l].groesse} aria-hidden="true"></span>{GELAENDE[l].name}</li>
       {/each}
     </ul>
     <p class="klein leise karte-tasten">
@@ -248,39 +251,15 @@
     border: 1px solid var(--feld-linie);
     outline: 1px solid var(--gelaende-muster);
     outline-offset: -1px;
-    background-color: var(--gelaende-wiese);
     cursor: var(--zeiger-benutzen);
     overflow: hidden;
   }
-  /* Gelände: Farbe und ein Muster je Art (Halme, Bäumchen, Schraffur, Punkte, Striche, Tupfen) */
-  [data-gelaende='wiese'] {
-    background-color: var(--gelaende-wiese);
-    background-image: repeating-linear-gradient(80deg, transparent 0 9px, var(--gelaende-muster) 9px 10.5px, transparent 10.5px 22px);
-    background-size: 22px 11px;
-  }
-  [data-gelaende='wald'] {
-    background-color: var(--gelaende-wald);
-    background-image: radial-gradient(circle at 50% 45%, var(--gelaende-muster) 0 4px, transparent 4.5px);
-    background-size: 14px 14px;
-  }
-  [data-gelaende='fels'] {
-    background-color: var(--gelaende-fels);
-    background-image: repeating-linear-gradient(45deg, transparent 0 7px, var(--gelaende-muster) 7px 8.5px), repeating-linear-gradient(-45deg, transparent 0 7px, var(--gelaende-muster) 7px 8.5px);
-  }
-  [data-gelaende='sand'] {
-    background-color: var(--gelaende-sand);
-    background-image: radial-gradient(circle, var(--gelaende-muster) 0 1.2px, transparent 1.6px);
-    background-size: 7px 7px;
-  }
-  [data-gelaende='heide'] {
-    background-color: var(--gelaende-heide);
-    background-image: repeating-linear-gradient(135deg, transparent 0 6px, var(--gelaende-muster) 6px 7.5px, transparent 7.5px 12px);
-    background-size: 12px 12px;
-  }
-  [data-gelaende='moos'] {
-    background-color: var(--gelaende-moos);
-    background-image: radial-gradient(ellipse 5px 3px at 50% 50%, var(--gelaende-muster) 0 2.5px, transparent 3px);
-    background-size: 12px 9px;
+  /* Gelände: Farbe und Muster je Art aus GELAENDE_ANSICHT (ansicht.ts) */
+  .karte-feld,
+  .karte-probe {
+    background-color: var(--feld-grund);
+    background-image: var(--feld-muster);
+    background-size: var(--feld-mustergroesse);
   }
   .karte-feld[data-zeiger] {
     box-shadow: inset 0 0 0 3px var(--glut-tief), inset 0 0 0 5px var(--papier-hell);

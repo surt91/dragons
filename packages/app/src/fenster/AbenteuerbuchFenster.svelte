@@ -137,7 +137,7 @@
                     </p>
                   {/if}
                 </section>
-              {:else}
+              {:else if e.art === 'szene'}
                 <section class="eintrag szene" data-eintrag={e.schluessel} data-zustand={e.zustand}>
                   <h4>
                     {e.titel}
@@ -146,6 +146,8 @@
                   </h4>
                   <p class="klein leise">Zuerst {erstesMalText(e.erstesMal)}</p>
                 </section>
+              {:else}
+                {e satisfies never}
               {/if}
             {/each}
             {#if seite.mehrZuEntdecken}<p class="mehr" data-mehr>{buch.mehrText}</p>{/if}

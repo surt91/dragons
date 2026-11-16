@@ -85,7 +85,7 @@ export interface FundstueckDef {
  * Katalog der besonderen Fundstücke: Sie gehören dem Gestüt und stehen in der Vitrine (Fundstücke für den Hort gehören
  * dem Drachen und stehen in `AUSFLUG_SZENEN`). Die Schätze der vier Schatzsuchen (`SCHATZSUCHEN`, je eine Stufe der
  * Seltenheit) sind vorläufig, Namen und Texte vom Auftraggeber abzunehmen. Das Horn nennt der Entwurf für ein Abenteuer;
- * bisher vergibt es keine Szene.
+ * bisher vergibt es keine Szene. Die Eisblume bringt die Expedition zum Himmelsgletscher (`EXPEDITIONEN`, vorläufig).
  */
 export const BESONDERE_FUNDSTUECKE = {
   wilddrachenhorn: {
@@ -117,6 +117,13 @@ export const BESONDERE_FUNDSTUECKE = {
     seltenheit: 'sagenhaft',
     beschreibung: 'Silber, leicht wie Glas, mit Steinen so blass wie Nebel am Morgen. Niemand weiß, wer die Königin war.',
     herkunft: 'schatzsuche',
+  },
+  // Teil 3 (vorläufig, abzunehmen): das Stück der Expedition zum Himmelsgletscher (`EXPEDITIONEN`).
+  gletscherkristall: {
+    name: 'Eisblume vom Himmelsgletscher',
+    seltenheit: 'selten',
+    beschreibung: 'Ein Kristall wie eine Blüte aus Eis. Er schmilzt nicht, auch nicht neben dem Ofen.',
+    herkunft: 'expedition',
   },
 } as const satisfies Readonly<Record<string, FundstueckDef>>;
 export type FundstueckId = keyof typeof BESONDERE_FUNDSTUECKE;
@@ -184,7 +191,7 @@ export const ERINNERUNGSART = {
 export const ERINNERUNGSWUERDIGER_BRIEF = {
   halterbrief: true,
   schlupfbrief: false, urkunde: false, ehrung: false, verband: false, einladung: false, abschied: false, zeitraum: false,
-  wochenbrief: false, mitteilung: false, bindungsmoment: false,
+  wochenbrief: false, mitteilung: false, bindungsmoment: false, unterwegs: false, rueckkehr: false,
 } as const satisfies Readonly<Record<BriefArt, boolean>>;
 
 /**

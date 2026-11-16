@@ -14,6 +14,7 @@ import { bindungsstufe, staerksterWesenszug } from './drachenleben.ts';
 import { aussehenVon, eigeneDrachen, fuelleText, idNummer, kannFliegen, lebensphase, mitDrache, phaenotypVon } from './grundlagen.ts';
 import { schreibeBrief } from './post.ts';
 import { type Brief, type Drache, type Spielstand, Spielfehler } from './typen.ts';
+import { istUnterwegs } from './unterwegs.ts';
 
 /** Kann der Drache fliegen (Himmelsbauplan oder genug Flügel)? */
 export function istFlugfaehig(d: Pick<Drache, 'genom' | 'musterSeed'>): boolean {
@@ -30,10 +31,10 @@ export function reitGrund(d: Drache, woche: number): string | null {
   return null;
 }
 
-/** Drachen mit Seelenband, die den Züchter auf dem Hof begleiten (stärkste Bindung zuerst) – für die Gestütsübersicht. */
+/** Drachen mit Seelenband, die den Züchter auf dem Hof begleiten (stärkste Bindung zuerst, ohne die auf Expedition) – für die Gestütsübersicht. */
 export function hofbegleiter(stand: Spielstand): string[] {
   return eigeneDrachen(stand)
-    .filter((d) => bindungsstufe(d.bindung) === 'seelenband')
+    .filter((d) => bindungsstufe(d.bindung) === 'seelenband' && !istUnterwegs(stand, d.id))
     .sort((a, b) => b.bindung - a.bindung || idNummer(a.id) - idNummer(b.id))
     .map((d) => d.id);
 }

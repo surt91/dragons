@@ -9,11 +9,12 @@ import type { Phaenotyp } from '../genetik/phaenotyp.ts';
 import { trageEin } from '../abstammung.ts';
 import type { Zufall } from '../zufall.ts';
 import { MARKT, RUF } from './daten/wirtschaft.ts';
+import { abwesenheitsGrund } from './unterwegs.ts';
 import { mitLebensbuch } from './drachenleben.ts';
 import { erzeugeWildDrache } from './erzeugung.ts';
 import {
   artBezeichnung, artMischung, auspraegung, aussehenVon, eigenerDrache, erfahrungsSumme, festerZufall, freieBoxen, hauptart, idNummer, kalender, lebensphase,
-  gibZuwendungFrei, mitDrache, phaenotypVon, zufallsname, zufallsstrom,
+  gibZuwendungFrei, istEigen, mitDrache, phaenotypVon, zufallsname, zufallsstrom,
 } from './grundlagen.ts';
 import { SELTENE_ARTEN, type SpielArt, VERBREITETE_ARTEN } from './daten/arten.ts';
 import { standardtreue } from './standard.ts';
@@ -182,15 +183,22 @@ export function kaufeDrache(stand: Spielstand, angebotId: string): Spielstand {
   return mitDrache(s, mitLebensbuch(a.drache, { woche: stand.woche, art: 'ankunft', text: herkunft }));
 }
 
+/** Prüft einen Verkauf an den Händler: eigener Drache, nicht genannt, nicht unterwegs; Grund oder `null`. */
+export function pruefeVerkauf(stand: Spielstand, drachenId: string): string | null {
+  const d = stand.drachen[drachenId];
+  if (!d || !istEigen(d)) return 'Der Drache gehört nicht zum Gestüt.';
+  if (stand.wettbewerb.offeneStarts.some((x) => x.drachenId === drachenId)) return `${d.rufname} ist für einen Wettbewerb genannt.`;
+  return abwesenheitsGrund(stand, drachenId);
+}
+
 /**
  * Verkauft ein eigenes Tier. Marktsättigung drückt den Preis; Mittelmaß kostet Ruf, Qualität bringt Ruf (unter dem
  * Deckel für Zucht und Handel, `zuchtRuf`).
  */
 export function verkaufeDrache(stand: Spielstand, drachenId: string): { stand: Spielstand; erloes: number; rufAenderung: number } {
   const d = eigenerDrache(stand, drachenId);
-  if (stand.wettbewerb.offeneStarts.some((x) => x.drachenId === drachenId)) {
-    throw new Spielfehler('imWettbewerb', `${d.name} ist für einen Wettbewerb genannt.`);
-  }
+  const grund = pruefeVerkauf(stand, drachenId);
+  if (grund) throw new Spielfehler('verkaufNichtMoeglich', grund);
   const erloes = verkaufspreis(stand, drachenId);
   const q = qualitaet(d, stand.woche);
   const rufAenderung = zuchtRuf(stand, q < MARKT.qualitaetSchlecht ? -1 : q > MARKT.qualitaetGut ? 1 : 0).ruf;

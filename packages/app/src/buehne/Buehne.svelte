@@ -44,9 +44,11 @@
     startBlick?: number;
     /** Sichtbare Breite in Bühnenpixeln (≥ 1600; breite Formate zeigen mehr vom Raum, buehnenpassung.ts). */
     sicht?: number;
+    /** Ein Fenster liegt über der Bühne: Bewegungen der Figuren und Animationen der Bühne halten an. */
+    ruht?: boolean;
   }
 
-  let { szene, skala, onaktion, editor = false, oneditor, startBlick, sicht = BUEHNE.breite }: Props = $props();
+  let { szene, skala, onaktion, editor = false, oneditor, startBlick, sicht = BUEHNE.breite, ruht = false }: Props = $props();
 
   /** Seitenreserve des Raumbilds (Bühnenpixel links und rechts über den Kern hinaus; Raumdaten `seitenreserve`, optional). */
   const reserve = $derived(szene.variante.seitenreserve ?? 0);
@@ -325,6 +327,7 @@
   class:alle-zeigen={oberflaeche.hotspotsZeigen}
   class:winter={szene.winter}
   class:panorama
+  class:ruht
   style:width="{sicht}px"
   class:editor
   data-zeiger={zeiger}
@@ -422,7 +425,7 @@
             <div class="bild"><Requisite requisit={o.requisit} b={o.b} h={o.h} /></div>
           </div>
         {:else}
-          <Figur objekt={o} {dichte} aktiv={istAktiv('objekt', o.id)} onlage={lageMelden} />
+          <Figur objekt={o} {dichte} aktiv={istAktiv('objekt', o.id)} {ruht} onlage={lageMelden} />
         {/if}
       {/each}
       {#each szene.masken as m, i (i)}

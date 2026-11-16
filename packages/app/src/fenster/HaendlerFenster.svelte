@@ -5,7 +5,7 @@
 -->
 <script lang="ts">
   import {
-    MARKT, angebotsInfo, belegteBoxen, gegenstandsAngebot, kapazitaet, kaufeDrache, kaufeGegenstand, pruefeKauf, stallDrachen, verkaufeDrache,
+    MARKT, angebotsInfo, belegteBoxen, gegenstandsAngebot, kapazitaet, kaufeDrache, kaufeGegenstand, pruefeKauf, pruefeVerkauf, stallDrachen, verkaufeDrache,
     verkaufspreis,
   } from '@drachen/kern';
   import { untrack } from 'svelte';
@@ -77,7 +77,6 @@
     <p class="klein leise">Verkaufte Drachen verlassen deine Linie.<Info von="verkaufen" /></p>
     <ul class="liste-schlicht">
       {#each eigene as d (d.id)}
-        {@const genannt = s.wettbewerb.offeneStarts.some((x) => x.drachenId === d.id)}
         <li class="angebot">
           <DrachenBild aussehen={drachenAussehen(s, d.id)} alt="" groesse="mini" grund="keiner" />
           <span><strong>{kurzname(d)}</strong></span>
@@ -88,7 +87,7 @@
                 <button class="knopf leise klein" type="button" onclick={() => (verkaufFragen = null)}>Nein</button>
               </span>
             {:else}
-              <Aktionsknopf art="leise klein" grund={genannt ? 'Für einen Festtag genannt.' : null} onclick={() => (verkaufFragen = d.id)}>Verkaufen …</Aktionsknopf>
+              <Aktionsknopf art="leise klein" grund={pruefeVerkauf(s, d.id)} onclick={() => (verkaufFragen = d.id)}>Verkaufen …</Aktionsknopf>
             {/if}
           </span>
         </li>

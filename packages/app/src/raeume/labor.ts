@@ -6,10 +6,13 @@
  * Geräte-Bilder sind austauschbar: `LABOR_GERAETE[g].bild` nennt den Manifest-Schlüssel (fehlt er, zeichnet die Bühne
  * eine Platzhalter-Requisite). Gibt es für die Variante einen in situ gemalten Ausschnitt, gewinnt er (`insitu`).
  * Die Schierlampe steht im Bruthaus.
+ *
+ * Rechts im Panorama die Werkecke (Teil 3): steht die Werkbank, öffnet sie das Fenster „Werkbank“ (Statuszeile: was in
+ * Arbeit oder bereit ist); sonst zeigt ein Staubumriss ihren Platz, und ein Klick führt zum Bau.
  */
-import { type GeraetId, type WissenschaftlerFach, GERAETE, belegteStellplaetze, gebaeudeInfo, gebaeudeStufe } from '@drachen/kern';
+import { type GeraetId, type WissenschaftlerFach, GERAETE, belegteStellplaetze, gebaeudeInfo, gebaeudeStufe, werkbank } from '@drachen/kern';
 import { fenster, zumRaum } from '../lib/fenster.ts';
-import { gibtBild } from './bilder.ts';
+import { gibtBild, istPlatzhalter } from './bilder.ts';
 import { LABOR_VARIANTEN } from './daten/labor.ts';
 import { anker, ankerRechteck, anzahl, flaeche, grundSzene } from './hilfen.ts';
 import type { Flaeche, Objekt, RaumDef, RaumKontext, Schild, Szene, Variante } from './typen.ts';
@@ -120,6 +123,27 @@ export function aufbauenLabor(k: RaumKontext, v: Variante): Szene {
     id: 'geraete', punkte: flaeche(v, 'geraete'),
     hotspot: { text: `${GERAETE_ORT[v.id] ?? 'Laborplan'}: ${anzahl(geraete, 'Gerät', 'Geräte')} – Labortafel`, aktion: fenster({ art: 'geraete' }), zeiger: 'ansehen' },
   });
+
+  // Werkecke rechts (Panorama): die Werkbank mit Esse, sobald gebaut; sonst ihr Platz mit dem Weg zum Bau.
+  const wb = gebaeudeInfo(s, 'werkbank');
+  const wa = anker(v, 'werkbank');
+  if (wb.stufe >= 1) {
+    const w = werkbank(s);
+    const bereit = w.rezepte.filter((r) => r.zustand === 'offen' && r.grund === null).length;
+    const zustand = w.inArbeit ? `${w.inArbeit.name} in Arbeit` : bereit > 0 ? `${anzahl(bereit, 'Rezept', 'Rezepte')} bereit` : 'nichts bereit';
+    objekte.push({
+      art: 'bild', id: 'werkbank', anker: 'werkbank', bild: 'labor/werkbank', x: wa.x, y: wa.y, b: wa.b ?? 440,
+      ...(istPlatzhalter('labor/werkbank') ? { platzhalter: true } : {}),
+      schatten: { breite: 0.95, hoehe: 0.12, deckung: 0.5 },
+      hotspot: { text: `Werkbank mit Esse: ${zustand} – fertigen`, aktion: fenster({ art: 'werkbank' }), zeiger: 'benutzen' },
+    });
+  } else {
+    objekte.push({ art: 'requisit', id: 'werkbank-platz', anker: 'werkbank', x: wa.x, y: wa.y + 2, z: wa.y - 1, b: Math.min(wa.b ?? 420, 360), h: 30, requisit: { typ: 'staubumriss' }, schatten: false });
+    flaechen.push({
+      id: 'werkbank', punkte: flaeche(v, 'werkbank'),
+      hotspot: { text: wb.ausbauGrund ? `Platz für eine Werkbank – ${wb.ausbauGrund}` : 'Platz für eine Werkbank – bauen', aktion: fenster({ art: 'ausbau', gebaeude: 'werkbank' }), zeiger: 'benutzen' },
+    });
+  }
 
   flaechen.push({ id: 'regal', punkte: flaeche(v, 'regal'), hotspot: { text: 'Archivregal – Zuchtbuch', aktion: fenster({ art: 'zuchtbuch' }), zeiger: 'benutzen' } });
   flaechen.push({ id: 'ausgang', punkte: flaeche(v, 'ausgang'), hotspot: { text: 'Hinaus zur Übersicht', aktion: zumRaum('hof'), zeiger: 'gehen' } });

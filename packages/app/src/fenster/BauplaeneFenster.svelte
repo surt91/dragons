@@ -24,6 +24,7 @@
   /** Überschrift und Erklärung je Gruppe am Bautisch. */
   const GRUPPEN = {
     gestuet: { titel: 'Gestüt', info: 'ausbau' },
+    labor: { titel: 'Im Labor', info: 'werkbank' },
     trainingsplatz: { titel: 'Trainingsplatz', info: 'anlage' },
   } as const satisfies Readonly<Record<BauGruppe, { titel: string; info: InfoSchluessel }>>;
   const gruppen = $derived((Object.keys(GRUPPEN) as BauGruppe[]).map((id) => ({ id, ...GRUPPEN[id], gebaeude: gebaeude.filter((g) => BAU_GRUPPE[g.id] === id) })));

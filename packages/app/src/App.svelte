@@ -133,6 +133,7 @@
           oneditor={(v) => (editorVarianten = { ...editorVarianten, [v.id]: v })}
           startBlick={abfrage['blick'] !== undefined ? Number(abfrage['blick']) || 0 : undefined}
           sicht={passung.sicht}
+          ruht={oberflaeche.fenster.length > 0}
         />
       </div>
       <FensterSchicht />

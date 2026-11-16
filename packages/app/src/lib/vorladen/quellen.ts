@@ -1,7 +1,8 @@
 /**
  * Woraus das Vorladen schöpft (plan.ts): Die URLs kommen aus den vorhandenen Katalogen, nichts wird von Hand gepflegt.
  *
- * - Oberfläche: alle Papiertexturen und Mauszeiger aus `stil/` (dieselben Dateien, die die Stilblätter nennen).
+ * - Oberfläche: alle Papiertexturen und Mauszeiger aus `stil/` (dieselben Dateien, die die Stilblätter nennen); was der
+ *   erste Bildschirm nicht zeigt (`OBERFLAECHE_SPAETER`), zu Beginn von Stufe 2.
  * - Erste Szene: die Bilder der Szene, die die Adresse zeigt (`szeneFuer` mit dem Spielstand).
  * - Teile: die Dateien, die die Drachen und Eier des Spielstands und der ersten Szene brauchen (`teilDateienFuer`).
  * - Stufe 2: zuerst die Szenen aller übrigen Räume mit dem jetzigen Stand, dann die übrigen Teile (die Drachen des
@@ -17,11 +18,24 @@ import type { RaumId } from '../fenster.ts';
 import type { PlanEingabe } from './plan.ts';
 
 const glob = (dateien: Record<string, string>): string[] => Object.values(dateien);
-/** Papiertexturen und Mauszeiger (die Zeiger in doppelter Auflösung nennt kein Stilblatt). */
+const PAPIER = import.meta.glob<string>('../../stil/papier/*.webp', { eager: true, query: '?url', import: 'default' });
+const ZEIGER = import.meta.glob<string>(['../../stil/zeiger/*.png', '!**/*@2x.png'], { eager: true, query: '?url', import: 'default' });
+
+/**
+ * Papiertexturen, die der erste Bildschirm nicht zeigt (Ladebildschirm, Einstieg, Plan der Jahreszeit, Räume, Leiste,
+ * Knöpfe und Schilder): Die Siegel stehen nur auf Briefen und Urkunden, Stempel und Buch nennt derzeit kein Stilblatt.
+ * Sie laden zu Beginn von Stufe 2 (ADR 0020, Nachtrag 2026-11-17). Name der Datei in `stil/papier/` ohne Endung.
+ */
+export const PAPIER_SPAETER = ['siegel-rot', 'siegel-gold', 'stempel', 'buch'] as const;
+const spaeter = (pfad: string): boolean => (PAPIER_SPAETER as readonly string[]).includes(pfad.split('/').at(-1)!.replace(/\.webp$/, ''));
+
+/** Papiertexturen und Mauszeiger für Stufe 1 (die Zeiger in doppelter Auflösung nennt kein Stilblatt). */
 export const OBERFLAECHE: readonly string[] = [
-  ...glob(import.meta.glob<string>('../../stil/papier/*.webp', { eager: true, query: '?url', import: 'default' })),
-  ...glob(import.meta.glob<string>(['../../stil/zeiger/*.png', '!**/*@2x.png'], { eager: true, query: '?url', import: 'default' })),
+  ...Object.entries(PAPIER).filter(([pfad]) => !spaeter(pfad)).map(([, url]) => url),
+  ...glob(ZEIGER),
 ];
+/** Papiertexturen für den Beginn von Stufe 2 (`PAPIER_SPAETER`). */
+export const OBERFLAECHE_SPAETER: readonly string[] = Object.entries(PAPIER).filter(([pfad]) => spaeter(pfad)).map(([, url]) => url);
 
 /** Szene eines Raums; ein Raum, der zum Stand nicht passt (Box ohne Drachen), hat keine. */
 function szeneOderNichts(raum: RaumId, stand: Spielstand, parameter?: string): Szene | null {
@@ -75,6 +89,7 @@ export function vorladeEingabe(
   return {
     schriften,
     oberflaeche: OBERFLAECHE,
+    spaeteOberflaeche: OBERFLAECHE_SPAETER,
     ersteSzene: szene ? szeneBilder(szene).map(bildUrl) : [],
     teile: standTeile(stand, szene),
     weitereTeile: [...stand.markt.angebot.flatMap((a) => teilDateienFuer(aussehenVon(a.drache, stand.woche))), ...TEIL_DATEIEN],

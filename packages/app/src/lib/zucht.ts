@@ -8,7 +8,7 @@
 import {
   type Artanteile, type Aussehen, type EiAussehen, type EiInfo, type LinienEintrag, type LinienOrt, type PartnerArt, type Spielstand, RUECKDECKUNG,
   SPIEL_ART, artanteileNachwuchs, aussehenVon, bruthausInfo, deckkatalog, erwarteteInzucht, istZuchtreif, lebensphase, mitPartner, rueckdeckungenImJahr, stallDrachen,
-  standardArtVon, zuchtbuch,
+  standardArtVon, zuchtbuch, istUnterwegs,
 } from '@drachen/kern';
 import { kurzname } from '../raeume/hilfen.ts';
 
@@ -110,7 +110,7 @@ export function partnerListe(stand: Spielstand): PartnerWahl[] {
     .filter((d) => d.geschlecht === 'maennlich' && lebensphase(d, stand.woche) !== 'schluepfling' && !d.kinderstube)
     .map((d): PartnerWahl => ({
       id: d.id, name: kurzname(d), art: 'eigen', aussehen: aussehenVon(d, stand.woche), gebuehr: 0, genutzt: false,
-      zusatz: istZuchtreif(d, stand.woche) ? 'im Stall' : 'im Stall, noch nicht zuchtreif',
+      zusatz: istUnterwegs(stand, d.id) ? 'unterwegs' : istZuchtreif(d, stand.woche) ? 'im Stall' : 'im Stall, noch nicht zuchtreif',
     }));
   const rueck = zuchtbuch(stand).filter((e) => e.rueckdecker).map((e): PartnerWahl => ({
     id: e.id, name: e.rufname, art: 'rueckdeckung', aussehen: e.aussehen, gebuehr: RUECKDECKUNG.gebuehr, genutzt: false,

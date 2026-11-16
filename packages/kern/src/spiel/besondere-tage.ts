@@ -22,6 +22,7 @@ import {
   type BesondererTagArt, type Brief, type Disziplin, type Drache, type GenutzterTag, type Jahreszeit, LEISTUNGSATTRIBUTE,
   type Lehrauftrag, type Leistungsattribut, type Personal, type Rennklasse, type Spielstand, Spielfehler,
 } from './typen.ts';
+import { abwesenheitsGrund } from './unterwegs.ts';
 
 /** Zahl für Texte: eine Nachkommastelle mit Komma, ohne „,0“. */
 export function zahlText(x: number): string {
@@ -112,7 +113,7 @@ export function abschliessen(stand: Spielstand): { stand: Spielstand; bindungsmo
 function eigenerImStall(stand: Spielstand, drachenId: string): Drache | string {
   const d = stand.drachen[drachenId];
   if (!d || !istEigen(d)) return 'Der Drache gehört nicht zum Gestüt.';
-  return d;
+  return abwesenheitsGrund(stand, drachenId) ?? d;
 }
 
 // ---------------------------------------------------------------- Brutpflege

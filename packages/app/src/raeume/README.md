@@ -243,6 +243,7 @@ Stand 2026-11-07. Format jeweils wie oben; Anker nach der Platzhalter-Skizze bzw
 | Bautisch (zwei Zustände: mit und ohne aufgerollten Plan), Trophäen (Form je Disziplin und Einzelstück, Material je Liga, Plakette mit Anzahl) | in situ gezeichnet: `kontor/bautisch`, `kontor/bautisch-plan`, `kontor/trophaee-*`, `kontor/plakette`; die SVG-Requisiten in `Requisite.svelte` bleiben nur als Rückfall | Kontor `bautisch`, `pokal-1…8`. Bauplätze auf der Übersicht entfallen; die alten Sprites `requisiten/bauschild`, `hof/bauplatz` und `requisiten/pokal-gold` sind entfernt (`113cea6`) |
 | Trainingsplatz (ADR 0022): Panorama, je Anlage zwei Stufen als Bildteile, Platz auf der Übersicht | Maße und Lage: [Räume und Bilder](../../../../design/beobachtungen/raeume-und-bilder.md#platzhalter-und-fehlende-bilder) | `daten/trainingsplatz.ts` (`stellplatz-1…4`, `coach-i-1…2`), Übersicht `trainingsplatz` |
 | Feuer im Bruthaus | Flammen je Stärke + Einzelbilder (`bruthaus/flammen-<stärke>[-2,-3]`) | Anker `feuer` (Fuß der Flammen in der gemalten Feuerstelle) – geliefert |
+| Labor als Panorama (ADR 0025): Werkecke je Stufe rechts vom gemalten Raum, Werkbank mit Esse als Sprite | Maße und Lage: [Räume und Bilder](../../../../design/beobachtungen/raeume-und-bilder.md#platzhalter-und-fehlende-bilder) | `daten/labor.ts` (`LABOR_BREITE`, Anker `werkbank`, Fläche `werkbank`); Skizzen `labor/werkecke-1…3`, `labor/werkbank` aus `werkzeuge/platzhalter.py` |
 
 Alle Requisiten und Figuren bitte als **Ebenenpaar** (Objekt + `-schatten`, siehe oben).
 

@@ -20,6 +20,7 @@ import {
   type EigenheitId, type Ereignis, type FutterId, type Lebensphase, type LebensbuchEintrag, type Praegung, type Spielstand,
   Spielfehler, type Stimmung, type VorliebeArt, type Vorlieben,
 } from './typen.ts';
+import { abwesenheitsGrund } from './unterwegs.ts';
 
 // ---------------------------------------------------------------- Bindung
 
@@ -320,6 +321,8 @@ export function benenneDrache(stand: Spielstand, drachenId: string, name: string
 export function pruefeRuhestand(stand: Spielstand, drachenId: string): string | null {
   const d = stand.drachen[drachenId];
   if (!d || d.status !== 'stall') return d?.status === 'ruhestand' ? `${d.rufname} ist schon im Ruhestand.` : 'Der Drache ist nicht im Stall.';
+  const weg = abwesenheitsGrund(stand, drachenId);
+  if (weg) return weg;
   const phase = lebensphase(d, stand.woche);
   if (phase !== 'alt' && alterInWochen(d, stand.woche) < LEBEN.ruhestandAbJahre * WOCHEN_JE_JAHR) {
     return `${d.rufname} ist noch zu jung für den Ruhestand.`;

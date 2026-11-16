@@ -36,6 +36,8 @@ export const BRIEF_TON: Readonly<Record<BriefArt, { readonly ton: BriefTon; read
   wochenbrief: { ton: 'alltag', grund: 'Früherer Wochenbericht des Stallburschen, nur in alten Spielständen.' },
   mitteilung: { ton: 'alltag', grund: 'Willkommensbrief des Stallburschen, kein Schreiben des Verbands.' },
   bindungsmoment: { ton: 'alltag', grund: 'Szene aus dem Lebensbuch, nah und persönlich.' },
+  unterwegs: { ton: 'alltag', grund: 'Die Kundschafterin schreibt von einer Expedition, unterwegs mit deinem Drachen.' },
+  rueckkehr: { ton: 'alltag', grund: 'Die Kundschafterin erzählt von der Rückkehr einer Expedition.' },
 };
 
 /** Grußformel unter amtlichen Briefen des Verbands. */

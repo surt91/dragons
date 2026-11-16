@@ -7,13 +7,14 @@
  * Aufruf (Node 26 führt TypeScript direkt aus):
  *   node packages/kern/werkzeuge/langzeit-probe.ts [--seeds 12] [--jahre 15] [--haltung bindung|zucht] [--p 0.55]
  *     [--seed-start 1] [--alle] [--parallel 12] [--json datei.json] [--knapp] [--art lindwurm]
- *     [--ohne-coach] [--ohne-trainingsplatz]
+ *     [--ohne-coach] [--ohne-trainingsplatz] [--ohne-expeditionen]
  *
  * - `--alle`: beide Haltungen mit p = 0,3 / 0,55 / 0,85 (sechs Profile), parallel in Kindprozessen, dazu eine
  *   Vergleichstabelle der Ziele.
  * - `--json`: Rohdaten (je Lauf und Jahr) in eine Datei.
  * - `--knapp`: nur Ziele und Vergleich, ohne die Jahrestabellen.
  * - `--ohne-trainingsplatz`: Der Spieler baut keine Anlagen und gibt keine Lehraufträge (Vergleich vor und nach ADR 0022).
+ * - `--ohne-expeditionen`: Der Spieler lässt Werkbank und Expeditionen (Vergleich: kippt die Abwesenheit die Wettbewerbe?).
  * - `--art`: Gestüt dieser Art (Gründerpaar und Start-Ei der Art, siehe `Spielerprofil.zielart`), z. B. „Lindwurm-Gestüt“.
  * - intern: `--roh` druckt die Rohdaten eines Profils als JSON (für `--alle`).
  *
@@ -28,7 +29,7 @@ import { writeFileSync } from 'node:fs';
 import {
   type Disziplin, DISZIPLINEN, type Drache, type Liga, type SpielArt, FARBSCHLAG, KOSTEN, VERMITTLUNG, ZUCHTBUCH, type Spielstand, type Veranstaltung, istSpielArt, LIGA_REIHENFOLGE, bindungsstufe, eigeneDrachen,
   festtagInWoche, gegnerfeld, generation, hauptart, kalender, lebensphase, phaenotypVon, schauwert, stallDrachen, standardtreue,
-  startaussicht, pruefeStart, aussehenVon, basiswert, stellwerte,
+  startaussicht, pruefeStart, aussehenVon, basiswert, EXPEDITION_IDS, stellwerte,
 } from '../src/index.ts';
 import { type Haltung, type Handlung, type Spielerprofil, spiele } from './spieler.ts';
 
@@ -53,8 +54,11 @@ const HALTUNG = text('haltung', 'bindung') as Haltung;
 const ALLE = process.argv.includes('--alle');
 const OHNE_COACH = process.argv.includes('--ohne-coach');
 const OHNE_PLATZ = process.argv.includes('--ohne-trainingsplatz');
+const OHNE_EXPEDITIONEN = process.argv.includes('--ohne-expeditionen');
 /** Schalter, die jedes Profil bekommt (auch in den Kindprozessen von `--alle`). */
-const schalter = { ...(OHNE_COACH ? { ohneCoach: true } : {}), ...(OHNE_PLATZ ? { ohneTrainingsplatz: true } : {}) };
+const schalter = {
+  ...(OHNE_COACH ? { ohneCoach: true } : {}), ...(OHNE_PLATZ ? { ohneTrainingsplatz: true } : {}), ...(OHNE_EXPEDITIONEN ? { ohneExpeditionen: true } : {}),
+};
 const ART = text('art', '');
 const ZIELART: SpielArt | undefined = istSpielArt(ART) ? ART : undefined;
 const artProfil = ZIELART ? { zielart: ZIELART } : {};
@@ -139,6 +143,11 @@ interface Lauf {
   horten: { jahre: number; ohneZiel: number };
   /** Wochen (absolut), in denen ein Schatz gehoben wurde. */
   schaetze: number[];
+  /** Werkbank und Expeditionen (Teil 3): Bauwoche, Aufbrüche, Versuche, gelungene, gefertigte Rezepte, Eisblume, Ausgaben. */
+  teil3: {
+    werkbank: number | null; aufbrueche: number; versuche: number; gelungen: number; rezepte: number; eisblume: boolean;
+    letzteExpedition: number | null; werkbankGold: number; expeditionGold: number;
+  };
 }
 
 /** Schau-Potenzial (Messgröße der Probe): Schau-Basiswert bei voller Pflege und Ausbildung, ohne Erfahrung und Alter. */
@@ -185,9 +194,16 @@ function lauf(seed: number, profil: Spielerprofil): Lauf {
   const vermittelteKinder = new Set<string>();
 
   const schaetze: number[] = [];
+  let werkbankWoche: number | null = null;
+  let aufbrueche = 0;
+  let werkbankGold = 0;
+  let expeditionGold = 0;
   const quelle = (q: string, x: number) => (j.rufQuellen[q] = (j.rufQuellen[q] ?? 0) + x);
   const zaehleHandlungen = (hs: readonly Handlung[]) => {
     for (const h of hs) {
+      if (h.art === 'ausbau' && h.text?.startsWith('werkbank')) werkbankWoche ??= h.woche;
+      if (h.art === 'werkbank') werkbankGold += -(h.gold ?? 0);
+      if (h.art === 'expedition') { aufbrueche++; expeditionGold += -(h.gold ?? 0); }
       if (h.art === 'tag' && h.tag) j.tage[h.tag] = (j.tage[h.tag] ?? 0) + 1;
       if (h.art === 'tag' && h.tag === 'ausflug') j.ausflugGold += h.gold ?? 0;
       if (h.art === 'ausruestung') j.ausruestung += -(h.gold ?? 0);
@@ -401,7 +417,15 @@ function lauf(seed: number, profil: Spielerprofil): Lauf {
       if (sb) bindung.zuchtSeelenband.push(sb.woche - d.geschluepft);
     }
   }
-  return { seed, profil, jahre, nachkommen, gruenderPot: gruender.map((d) => schauPotenzial(d).pot), erstes, bindung, horten, schaetze };
+  const ex = ende.expeditionen?.erlebt ?? {};
+  const teil3: Lauf['teil3'] = {
+    werkbank: werkbankWoche, aufbrueche, versuche: Object.values(ex).reduce((a, e) => a + e.versuche, 0),
+    gelungen: Object.values(ex).filter((e) => e.gelungen !== undefined).length,
+    rezepte: Object.keys(ende.werkbank?.gefertigt ?? {}).length, eisblume: (ende.trophaeenzimmer?.fundstuecke ?? []).some((f) => f.id === 'gletscherkristall'),
+    letzteExpedition: Object.values(ex).reduce<number | null>((a, e) => (e.gelungen !== undefined ? Math.max(a ?? 0, e.gelungen) : a), null),
+    werkbankGold: werkbankGold, expeditionGold,
+  };
+  return { seed, profil, jahre, nachkommen, gruenderPot: gruender.map((d) => schauPotenzial(d).pot), erstes, bindung, horten, schaetze, teil3 };
 }
 
 // ---------------------------------------------------------------- Auswertung
@@ -638,6 +662,11 @@ function auswerten(laeufe: readonly Lauf[], titel: string): Zusammenfassung {
       return `${komma(median(zahl))} [${Math.min(...zahl)}–${Math.max(...zahl)}]`;
     })(),
     'Abenteuer: erster / letzter Schatz (Jahr)': `${ereignisJahr(laeufe, (l) => l.schaetze[0] ?? null)} / ${ereignisJahr(laeufe, (l) => (l.schaetze.length === 4 ? l.schaetze[3]! : null))}`,
+    'Teil 3: Werkbank gebaut / letzte Expedition gelungen (Jahr)': `${ereignisJahr(laeufe, (l) => l.teil3.werkbank)} / ${ereignisJahr(laeufe, (l) => (l.teil3.gelungen === EXPEDITION_IDS.length ? l.teil3.letzteExpedition : null))}`,
+    'Teil 3: Expeditionen gelungen je Lauf / Versuche je Lauf / Rezepte je Lauf (Median, Spanne)': [
+      laeufe.map((l) => l.teil3.gelungen), laeufe.map((l) => l.teil3.versuche), laeufe.map((l) => l.teil3.rezepte),
+    ].map((z) => `${komma(median(z))} [${Math.min(...z)}–${Math.max(...z)}]`).join(' / '),
+    'Teil 3: Eisblume gefunden (Läufe) / Gold für Expeditionen und Werkbank je Lauf (Median)': `${laeufe.filter((l) => l.teil3.eisblume).length} von ${n} / ${komma(median(laeufe.map((l) => l.teil3.expeditionGold + l.teil3.werkbankGold)), 0)}`,
     'Abenteuer: Proben gelungen (Anteil, Zahl)': `${prozent(summe(laeufe, alleJahre, (x) => x.probenGelungen), summe(laeufe, alleJahre, (x) => x.proben))} (${summe(laeufe, alleJahre, (x) => x.proben)})`,
     'Abenteuer: Gold aus Ausflügen je Jahr / Ausrüstung je Lauf / Preisgeld je Jahr': `${komma(summe(laeufe, alleJahre, (x) => x.ausflugGold) / n / JAHRE, 0)} / ${komma(median(laeufe.map((l) => l.jahre.reduce((a, x) => a + x.ausruestung, 0))), 0)} / ${komma(summe(laeufe, alleJahre, (x) => x.preisgeld + x.ehrung) / n / JAHRE, 0)}`,
     'Siegquote Regional / Königlich (gesamt)': `${prozent(summe(laeufe, alleJahre, (x) => x.ligen.regional.siege), summe(laeufe, alleJahre, (x) => x.ligen.regional.starts))} / ${prozent(summe(laeufe, alleJahre, (x) => x.ligen.koeniglich.siege), summe(laeufe, alleJahre, (x) => x.ligen.koeniglich.starts))}`,
@@ -691,7 +720,7 @@ async function alleProfile(): Promise<void> {
     for (let von = 0; von < SEEDS; von += groesse) aufgaben.push({ profil, von: SEED_START + von, anzahl: Math.min(groesse, SEEDS - von) });
   }
   const ergebnisse = await Promise.all(aufgaben.map((a) => kind([
-    ...(a.profil.ohneCoach ? ['--ohne-coach'] : []), ...(a.profil.ohneTrainingsplatz ? ['--ohne-trainingsplatz'] : []), ...(a.profil.zielart ? ['--art', a.profil.zielart] : []), '--haltung', a.profil.haltung, '--p', String(a.profil.p), '--seeds', String(a.anzahl), '--seed-start', String(a.von), '--jahre', String(JAHRE),
+    ...(a.profil.ohneCoach ? ['--ohne-coach'] : []), ...(a.profil.ohneTrainingsplatz ? ['--ohne-trainingsplatz'] : []), ...(a.profil.ohneExpeditionen ? ['--ohne-expeditionen'] : []), ...(a.profil.zielart ? ['--art', a.profil.zielart] : []), '--haltung', a.profil.haltung, '--p', String(a.profil.p), '--seeds', String(a.anzahl), '--seed-start', String(a.von), '--jahre', String(JAHRE),
   ])));
   const roh: Record<string, Lauf[]> = {};
   const zusammen: Zusammenfassung[] = [];

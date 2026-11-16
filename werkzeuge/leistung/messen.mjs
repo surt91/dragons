@@ -12,6 +12,7 @@
  *   --szenen a,b         Auswahl aus szenen.mjs (Standard: alle)
  *   --grafik gpu,swiftshader   Grafik der Browser (Standard: gpu; wie pruefung/umgebung.ts)
  *   --drossel 1,4,6      CPU-Drosselung (Emulation.setCPUThrottlingRate; Standard 1)
+ *   --leitung m          Netz auf m Mbit/s drosseln (Network.emulateNetworkConditions, 40 ms Latenz; Standard: ungedrosselt)
  *   --wiederholungen n   je Szene und Einstellung (Standard 5); mehrere Apps laufen abwechselnd
  *   --app name=ordner    gebaute App (mehrfach, für Vorher/Nachher); Standard: Profil-Build des Arbeitsbaums
  *                        (bauen.sh: Auslieferungs-Build mit versteckten Sourcemaps)
@@ -58,6 +59,8 @@ for (const s of szenenNamen) if (!SZENEN[s]) throw new Error(`Szene „${s}“ u
 const grafiken = liste('grafik', 'gpu');
 const drosseln = liste('drossel', '1').map(Number);
 const WDH = Number(wert('wiederholungen', '5'));
+/** Gedrosselte Leitung in Mbit/s (0: ungedrosselt); gilt für alle Szenen, sinnvoll vor allem für den Kaltstart. */
+const LEITUNG = Number(wert('leitung', '0'));
 const MIT_PROFIL = !argv.includes('--ohne-profil');
 const DICHTE = Number(wert('dichte', '1'));
 const PORT = Number(wert('port', '6150'));
@@ -272,6 +275,10 @@ async function lauf(app, basis, szeneName, grafik, drossel, { profil }) {
     const netz = [];
     let stufe = 1;
     await cdp.send('Network.enable');
+    if (LEITUNG > 0) {
+      const durchsatz = (LEITUNG * 1e6) / 8;
+      await cdp.send('Network.emulateNetworkConditions', { offline: false, latency: 40, downloadThroughput: durchsatz, uploadThroughput: durchsatz });
+    }
     const urls = new Map();
     cdp.on('Network.responseReceived', (e) => urls.set(e.requestId, { url: e.response.url, typ: e.type, aus: e.response.fromDiskCache }));
     cdp.on('Network.loadingFinished', (e) => {

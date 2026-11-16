@@ -12,3 +12,5 @@ Der Kern ist deterministisch: gleicher Stand und gleiche Eingaben ergeben densel
 8. **Keine Logik auf Texten oder zerlegten IDs.** Die Bedeutung steht in einem Feld, der Text wird daraus abgeleitet.
 9. **Tests prüfen Regeln:** Invarianten und Spannen über mehrere Seeds, nicht das genaue Ergebnis eines Seeds.
 10. **Nach außen gilt nur der Index.** App und Werkzeuge importieren nichts aus tieferen Dateien. Die README beschreibt Abläufe und Invarianten; Änderungsgeschichte gehört in git und die ADRs.
+11. **Was ein Schwierigkeitsgrad verstellt, wird über `stellwerte.ts` gelesen:** Preise, Startgold und Gegnerwerte nie direkt aus den Tabellen. Eine neue Ausgabe läuft über `preisNachGrad`.
+12. **Abwesenheit über eine Abfrage:** Jede Stelle, an der ein Drache handelt oder gewählt werden kann, fragt `abwesenheitsGrund` (`unterwegs.ts`), nie einen eigenen Vergleich.

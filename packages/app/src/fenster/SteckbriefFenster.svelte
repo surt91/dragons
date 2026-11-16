@@ -6,7 +6,7 @@
 <script lang="ts">
   import {
     BESCHAEFTIGUNGEN, ERBKRANKHEITEN, FUTTER, LEISTUNGSATTRIBUTE, type LocusId, pruefeRuhestand,
-    pruefeVermittlung, schickeInRuhestand, sichtbareInfo, technikInfo, veranstaltung, verkaufeDrache, verkaufspreis, vermittleDrache, vermittlungspreis,
+    pruefeVermittlung, pruefeVerkauf, schickeInRuhestand, unterwegs, sichtbareInfo, technikInfo, veranstaltung, verkaufeDrache, verkaufspreis, vermittleDrache, vermittlungspreis,
     zuchtnotizbuch,
   } from '@drachen/kern';
   import Fenster from './Fenster.svelte';
@@ -42,7 +42,8 @@
   /** Begonnene und gelernte Techniken mit den Übungstagen des Kerns (mit Mentor weniger). */
   const techniken = $derived(info ? technikInfo(s, drachenId).filter((t) => t.aktiv) : []);
   const imStall = $derived(info?.status === 'stall');
-  const genannt = $derived(s.wettbewerb.offeneStarts.some((x) => x.drachenId === drachenId));
+  /** Auf Expedition: wohin und bis wann (der Kern sperrt Zuwendung, Verkauf, Vermittlung, Ruhestand). */
+  const fort = $derived(unterwegs(s).find((x) => x.drachenId === drachenId) ?? null);
   const genotypen = $derived(info ? (Object.entries(info.genotyp) as [LocusId, (typeof info.genotyp)[string]][]) : []);
   let verkaufFragen = $state(false);
   let vermittelnFragen = $state(false);
@@ -84,6 +85,7 @@
 
     {#if reiter === 'steckbrief'}
       <p class="klein art"><ArtAngabe artanteile={info.artanteile} artInfo /></p>
+      {#if fort}<p class="unterwegs" data-unterwegs={fort.expedition}><Piktogramm name="karte" /> Unterwegs: {fort.name}. {fort.zurueckText}<Info von="expedition" /></p>{/if}
       <div class="zwei-spalten">
         <section>
           <h3>Bindung<Info von="bindung" /></h3>
@@ -130,7 +132,7 @@
         </section>
       </div>
       <div class="reihe aktionen">
-        {#if info.ort === 'box' || info.ort === 'notunterbringung' || info.ort === 'bruthaus' || info.ort === 'kinderstube' || info.ort === 'sonnenwiese'}
+        {#if !fort && (info.ort === 'box' || info.ort === 'notunterbringung' || info.ort === 'bruthaus' || info.ort === 'kinderstube' || info.ort === 'sonnenwiese')}
           <button class="knopf" type="button" onclick={() => oberflaeche.oeffne({ art: 'zuwendung', zielId: drachenId })}><Piktogramm name="herz" /> Zuwendung</button>
         {/if}
         {#if imStall && info.plan}
@@ -145,7 +147,7 @@
               <button class="knopf leise" type="button" onclick={() => (verkaufFragen = false)}>Nein</button>
             </span>
           {:else}
-            <Aktionsknopf art="leise" grund={genannt ? `${info.rufname} ist für einen Wettbewerb genannt.` : null} onclick={() => (verkaufFragen = true)}>
+            <Aktionsknopf art="leise" grund={pruefeVerkauf(s, drachenId)} onclick={() => (verkaufFragen = true)}>
               <Piktogramm name="waage" /> Verkaufen · {formatGold(verkaufspreis(s, drachenId))}
             </Aktionsknopf>
           {/if}
@@ -232,6 +234,10 @@
   .werte {
     display: grid;
     gap: 0.35rem;
+  }
+  .unterwegs {
+    font-weight: 600;
+    color: var(--glut-tief);
   }
   .aktionen {
     margin-top: 1.2rem;

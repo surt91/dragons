@@ -29,6 +29,7 @@ import {
 } from './typen.ts';
 import { genGeraete } from './wissen.ts';
 import { eiPreis, kennzeichenFuer, schlupfchance } from './zucht.ts';
+import { abwesenheitsGrund } from './unterwegs.ts';
 
 /** Halter zu einer ID. */
 export function halterDef(id: string): HalterDef {
@@ -210,6 +211,8 @@ export function vermittlungspreis(stand: Spielstand, drachenId: string): number 
 export function pruefeVermittlung(stand: Spielstand, drachenId: string): string | null {
   const d = stand.drachen[drachenId];
   if (!d || !istEigen(d)) return 'Der Drache gehört nicht zum Gestüt.';
+  const weg = abwesenheitsGrund(stand, drachenId);
+  if (weg) return weg;
   if (stand.wettbewerb.offeneStarts.some((x) => x.drachenId === drachenId)) return `${d.rufname} ist für einen Start genannt.`;
   return null;
 }

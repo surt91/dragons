@@ -441,7 +441,7 @@ function rufFuer(art: SpielArt): number {
  * nachgetragen), dann kauft das Gestüt bei der Händlerin eine erwachsene Stute (je Auffrischung bringt sie einen
  * Himmelsdrachen). Mit dem Himmelsdrachen-Rüden des Deckkatalogs legt sie ein Ei, das im Nest schlüpft. Eine zweite
  * Stute vom Händler legt am Festtag ein Ei, das in der Eierkiste liegt. Bis dahin frischt die Händlerin ihr Angebot
- * noch einmal auf; am Festtag ist die erste Stute für das Flugrennen genannt.
+ * noch einmal auf; eine Box ist frei. Am Festtag ist die erste Stute für das Flugrennen genannt.
  */
 function himmelsdrache(): Demo {
   let { stand: s, bericht } = zucht();
@@ -493,6 +493,9 @@ function himmelsdrache(): Demo {
   const ab = s.woche;
   for (let i = 0; i < 12 && !(s.markt.aufgefrischt > ab && festtagInWoche(s.woche)); i++) weiter();
   lege(zweite, false);
+  // Eine Box bleibt frei, damit man den Himmelsdrachen der Händlerin kaufen kann.
+  const abzugeben = stallDrachen(s).find((d) => d.herkunft !== 'start' && art(d.artanteile) !== 'himmelsdrache');
+  if (freieBoxen(s) === 0 && abzugeben) s = versuche(s, (x) => vermittleDrache(x, abzugeben.id).stand);
   for (const b of s.post.slice(0, -3)) if (!b.gelesen) s = markiereGelesen(s, b.id);
   if (erste) s = selbstStart(s, erste, 'rennen');
   return { stand: s, bericht };

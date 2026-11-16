@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   type Artanteile, GAST_GESTUETE, type Halt, type LinienEintrag, ZUCHTBUCH, bruthausInfo, deckkatalog, eigeneDrachen, eiInfo, festtagInWoche,
-  freieZuchtbuchPlaetze, genotyp, haltInfo, kinderstubeInfo, lebensphase, neuesSpiel, pruefeVerpaarung, schlupfbriefInfo, stallDrachen, standardArtVon,
+  freieBoxen, freieZuchtbuchPlaetze, genotyp, haltInfo, kinderstubeInfo, lebensphase, neuesSpiel, pruefeVerpaarung, schlupfbriefInfo, stallDrachen, standardArtVon,
   veranstaltung, verpaarungsvorschau, zuchtbuch,
 } from '@drachen/kern';
 import { DEMOS, istDemo } from '../src/lib/demo.ts';
@@ -190,6 +190,7 @@ describe('Räume der Zucht', () => {
     expect(hd.some((d) => lebensphase(d, s.woche) !== 'adult')).toBe(true);
     expect(Object.values(s.eier).some((e) => art(e.artanteile) === 'himmelsdrache')).toBe(true);
     expect(s.markt.angebot.some((a) => art(a.drache.artanteile) === 'himmelsdrache')).toBe(true);
+    expect(freieBoxen(s)).toBeGreaterThan(0);
     const offen = s.wettbewerb.offeneStarts.find((x) => hd.some((d) => d.id === x.drachenId));
     expect(offen?.fuehrung).toBe('selbst');
     expect(veranstaltung(offen!.veranstaltungId).rennklasse).toBe('flug');

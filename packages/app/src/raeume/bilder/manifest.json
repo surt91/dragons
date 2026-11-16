@@ -4194,10 +4194,10 @@
     "platzhalter": true
   },
   "trainingsplatz/trainingsplatz": {
-    "datei": "platzhalter/trainingsplatz/trainingsplatz.svg",
+    "datei": "trainingsplatz/trainingsplatz.webp",
     "art": "hintergrund",
     "breite": 2800,
     "hoehe": 900,
-    "platzhalter": true
+    "quelle": "werkzeuge/raeume: papier/trainingsplatz-v2-s7"
   }
 }

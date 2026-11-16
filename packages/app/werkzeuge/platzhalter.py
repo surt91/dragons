@@ -228,32 +228,9 @@ def stadt() -> str:
 
 # ------------------------------------------------------------------ Trainingsplatz (ADR 0022)
 
-# Lage muss zu src/raeume/daten/trainingsplatz.ts passen: Panorama-Breite, Fußlinie und Mitten der vier Stellplätze.
-TP_BREITE = 2800
-TP_FUSS = 760
-TP_MITTEN = (470, 1110, 1750, 2390)  # test/trainingsplatz.test.ts gleicht sie mit den Ankern ab
-TP_STELLPLATZ = ("Präsentationsring", "Flugparcours", "Schießstand", "frei für den Kampfring")
-# Größe der eingesetzten Anlagen (Bildteile) in Bühnenpixeln
+# Größe der eingesetzten Anlagen (Bildteile) in Bühnenpixeln; das Panorama ist gemalt (werkzeuge/raeume, Skizze nach
+# layout.TRAININGSPLATZ)
 ANLAGE_B, ANLAGE_H = 560, 400
-
-
-def trainingsplatz() -> str:
-    """Panorama im Freien: Himmel, Hügel, Wiese mit Zaun; vier abgesteckte Stellplätze (der vierte bleibt frei)."""
-    b = TP_BREITE
-    teile = [f'<rect width="{b}" height="900" fill="#b9d4e0"/>',
-             f'<path d="M0 330c300-70 600-40 900-10s700 30 1100-20 600-10 800 20V460H0Z" fill="#94ae7a"/>',
-             f'<rect y="400" width="{b}" height="500" fill="#a9c27e"/>',
-             f'<path d="M0 400h{b}" stroke="#7d9660" stroke-width="6"/>']
-    # Zaun hinten
-    for x in range(20, b, 120):
-        teile.append(f'<rect x="{x}" y="372" width="10" height="56" fill="#6b4a2b"/>')
-    teile.append(f'<path d="M0 388h{b}M0 410h{b}" stroke="#7a5532" stroke-width="6"/>')
-    # Weg vorn, Ausgang zur Übersicht
-    teile.append(f'<path d="M0 860c600-30 1600-30 {b} -10V900H0Z" fill="#cbb98e" stroke="#8a7650" stroke-width="3" stroke-dasharray="10 8"/>'
-                 + beschriftung(200, 880, "Weg zur Übersicht"))
-    for i, (x, name) in enumerate(zip(TP_MITTEN, TP_STELLPLATZ), 1):
-        teile.append(bodenmarke(x, TP_FUSS - 30, f"Stellplatz {i}: {name}", ANLAGE_B))
-    return svg("\n".join(teile), "Trainingsplatz (leer, Anlagen werden eingesetzt)", b, 900)
 
 
 def bildteil(inhalt: str, titel: str, b: int = ANLAGE_B, h: int = ANLAGE_H) -> str:
@@ -333,7 +310,6 @@ def main() -> None:
         "bruthaus/bruthaus-1.svg": bruthaus(1), "bruthaus/bruthaus-2.svg": bruthaus(2), "bruthaus/bruthaus-3.svg": bruthaus(3),
         "kontor/kontor-1.svg": kontor(1), "kontor/kontor-2.svg": kontor(2), "kontor/kontor-3.svg": kontor(3),
         "stadt/stadt.svg": stadt(),
-        "trainingsplatz/trainingsplatz.svg": trainingsplatz(),
         **{f"trainingsplatz/{name}-{s}.svg": f(s) for name, f in (("praesentationsring", praesentationsring), ("flugparcours", flugparcours),
                                                                   ("schiessstand", schiessstand)) for s in (1, 2)},
         "hof/trainingsplatz.svg": hof_trainingsplatz(),

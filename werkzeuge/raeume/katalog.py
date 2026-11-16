@@ -27,7 +27,8 @@ _STIL_AUSSEN = SATZ["aussen"]    # Übersicht, Straße, Außenräume: nur das Dr
 
 # ---------------------------------------------------------------- Ziele: Art und Größe im Export
 # Art: "hintergrund" (1600 × 900) | "panorama" (Höhe 900) | "sprite" (auf Umriss zugeschnitten) | "textur"
-# Kante: größte Kante des Sprites in Pixeln (≈ 1,3–1,6 × der größten Anzeigegröße auf der Bühne)
+# Kante: größte Kante des Sprites in Pixeln (≈ 1,3–1,6 × der größten Anzeigegröße auf der Bühne); bei Panoramen die
+# Zielbreite (0: wie erzeugt)
 
 ZIELE: dict[str, tuple[str, int]] = {}
 
@@ -851,6 +852,24 @@ assert _HOF_KOPPEL_INNEN != _HOF_KOPPEL
 _add("haendlerhof-koppel-innen", Bild(
     "haendlerhof/haendlerhof-koppel", _SKIZZE + _HOF_KOPPEL_INNEN + _STIL_AUSSEN, breite=2688, hoehe=928,
     referenzen=["skizze-haendlerhof-koppel-innen"], seeds=[3, 4, 5, 6, 7, 8, 9, 10], diff_max=999))
+
+# Trainingsplatz (ADR 0022, 2026-11-16): leeres Panorama im Freien in Menschenmaß nach der Skizze (layout.TRAININGSPLATZ);
+# die Anlagen zeichnet insitu.py auf die gelieferte Wiese (Aufträge `tp-…`). Nichts darf auf der Wiese stehen, sonst
+# stünde es unter einer Anlage. Ein Bild für alle Jahreszeiten wie Stadt und Händlerhof. Zielbreite 2800 (kante).
+_TRAININGSPLATZ = ("a wide, open training ground for dragons on a meadow outside a stud farm on a sunny summer day, "
+                   "seen frontally like a theatre stage. Across the back runs a simple, low wooden fence of posts and "
+                   "two rails; behind it a strip of meadow, irregular groups of leafy trees of different sizes, a "
+                   "small wooden tool shed with a shingled roof and soft green hills under a pale sky. On the far left, "
+                   "in front of the fence, stands one big old linden tree. In front of the fence lies a wide, flat, completely empty meadow of short, trampled grass "
+                   "with a few small wildflowers and some worn, sandy patches, with nothing standing on it. Along the "
+                   "bottom edge runs a sandy path. No buildings, no equipment, no animals, no people, no signs, no "
+                   "lettering. ")
+ZIELE["trainingsplatz/trainingsplatz"] = ("panorama", 2800)
+# v1 (gleichmäßige Baumreihe in der Skizze): sechs von sechs sauber, aber eintönig – eine Allee aus gleichen Kugeln
+# hinter einem endlosen Zaun. v2: unregelmäßige Baumgruppen, Geräteschuppen, Linde links (außerhalb der Stellplätze).
+_add("trainingsplatz-v2", Bild(
+    "trainingsplatz/trainingsplatz", _SKIZZE + _TRAININGSPLATZ + _STIL_AUSSEN, breite=2896, hoehe=928,
+    referenzen=["skizze-trainingsplatz"], seeds=[3, 4, 5, 6, 7, 8], diff_max=999))
 
 # Bruthaus als Panorama mit Kinderstube (Neuaufbau 2026-11-13, Arbeitspaket 4; layout.BRUTHAUS_PANORAMA, Skizze
 # skizze-bruthaus-panorama-<stufe>): links der Brutbereich, rechts hinter einem niedrigen Zaun die Kinderstube, je

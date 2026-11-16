@@ -566,6 +566,38 @@ def _stadt_haendler() -> tuple[tuple[int, int], list, tuple[int, int], Image.Ima
     return _erzeugungsgroesse(B), f, (B, H), grund
 
 
+def _trainingsplatz() -> tuple[tuple[int, int], list, tuple[int, int]]:
+    """Trainingsplatz (layout.TRAININGSPLATZ): Himmel, Bäume und Hügel hinter einem Holzzaun, davor eine weite, leere
+    Wiese (die Stellplätze bleiben unmarkiert – die Anlagen setzt die App ein), vorn ein Sandweg."""
+    from layout import TRAININGSPLATZ as TP  # noqa: PLC0415
+    B, H = TP["zeichen_breite"], 900
+    zy0, zy1 = TP["zaun"]
+    f: list = [(HIMMEL, [(0, 0), (B, 0), (B, H), (0, H)]),
+               ((150, 175, 120), [(0, 300), (500, 250), (1100, 285), (1700, 240), (2300, 280), (B, 250), (B, zy1),
+                                  (0, zy1)])]                                  # Hügel in der Ferne
+    # Baumgruppen hinter dem Zaun, unregelmäßig (eine gleichmäßige Reihe malte das Modell als Allee aus Kugeln)
+    for x, b, top in ((-40, 420, 170), (520, 260, 250), (980, 520, 150), (1700, 300, 240), (2080, 460, 180),
+                      (2600, 260, 230)):
+        f.append((BAUM, [(x, zy1 - 20), (x + b * 0.1, top + 70), (x + b * 0.35, top), (x + b * 0.7, top + 20),
+                         (x + b * 0.95, top + 80), (x + b, zy1 - 20)]))
+    sx0, sx1 = 1390, 1630                                                      # Geräteschuppen hinter dem Zaun
+    f.append((HOLZ, [(sx0, 300), (sx1, 300), (sx1, zy1 - 25), (sx0, zy1 - 25)]))
+    f.append((DACH, [(sx0 - 20, 305), ((sx0 + sx1) / 2, 225), (sx1 + 20, 305)]))
+    f.append((WIESE, [(0, zy1 - 30), (B, zy1 - 30), (B, H), (0, H)]))         # Wiese bis vorn
+    for y in TP["riegel"]:
+        f.append((HOLZ, [(0, y), (B, y), (B, y + 14), (0, y + 14)]))
+    for x in range(40, B, TP["pfosten_abstand"]):
+        f.append((HOLZ_DUNKEL, [(x, zy0), (x + 16, zy0), (x + 16, zy1), (x, zy1)]))
+    # große Linde links vor dem Zaun, außerhalb der Stellplätze (der erste beginnt bei x 190)
+    f.append((HOLZ_DUNKEL, [(70, 300), (115, 300), (125, 600), (60, 600)]))
+    f.append((BAUM, [(-30, 380), (0, 120), (80, 40), (170, 90), (190, 330), (120, 400)]))
+    w = TP["weg"]
+    f.append((SAND, [(0, w + 10), (900, w), (1900, w + 4), (B, w - 4), (B, H), (0, H)]))   # Sandweg vorn
+    return _erzeugungsgroesse(B), f, (B, H)
+
+
+SKIZZEN["trainingsplatz"] = _trainingsplatz()
+
 _STADT = _stadt_haendler()
 if _STADT:
     SKIZZEN["stadt-haendler"] = _STADT

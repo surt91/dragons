@@ -308,3 +308,19 @@ BRUTHAUS_GEMESSEN = {
         "nester": [(640, 790), (930, 790), (1220, 790), (785, 880), (1075, 880), (1365, 880)],
         "kinderstube": [(2120, 790, 0.92), (2460, 870, 1.0)]},
 }
+
+
+# Trainingsplatz (ADR 0022): Panorama im Freien in Menschenmaß (App: daten/trainingsplatz.ts, Weltmaßstab 0,36, ein
+# Mensch ≈ 200 px an der Fußlinie der Coaches y 850). Vier leere Stellplätze, Mitte der Vorderkante bei `mitten` und
+# `fuss`, je `stellplatz_breite` breit; die Anlagen setzt die App als Bildteile ein (insitu.py, Aufträge `tp-…`).
+# Gezeichnet wird in `zeichen_breite` (Breite nach dem Aufbereiten der Erzeugungsgröße 2896 × 928), geliefert werden
+# die linken `breite` Pixel (katalog.ZIELE: Panorama mit Zielbreite). Gleiche Werte: daten/trainingsplatz.ts.
+TRAININGSPLATZ = {
+    "breite": 2800, "zeichen_breite": 2809,
+    "mitten": (470, 1110, 1750, 2390), "fuss": 760, "stellplatz_breite": 560, "stellplatz_hoehe": 400,
+    "zaun": (330, 440),            # Oberkante der Pfosten, Fuß des Zauns (hinterer Rand der Wiese)
+    "riegel": (350, 395),          # Oberkanten der beiden Riegel
+    "pfosten_abstand": 230,
+    "baeume": 230,                 # Baumkronen hinter dem Zaun reichen bis etwa hierher hinauf
+    "weg": 862,                    # Oberkante des Wegs vorn (Fläche `ausgang` y 870–900)
+}

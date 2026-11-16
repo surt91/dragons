@@ -61,14 +61,14 @@ describe('Raum Trainingsplatz', () => {
     }
   });
 
-  it('die Platzhalter-Skizze hat ihre Stellplätze dort, wo die Anker stehen (Werte aus werkzeuge/platzhalter.py)', () => {
-    const svg = Object.values(import.meta.glob<string>('../src/raeume/bilder/platzhalter/trainingsplatz/trainingsplatz.svg', { query: '?raw', import: 'default', eager: true }))[0]!;
-    expect(svg).toContain(`width="${TRAININGSPLATZ.breite}"`);
-    for (let n = 1; n <= STELLPLAETZE; n++) {
-      const a = TRAININGSPLATZ.anker[`stellplatz-${n}`]!;
-      // Bodenmarke 30 px hinter der Vorderkante, so breit wie der Stellplatz
-      expect(svg, `stellplatz-${n}`).toMatch(new RegExp(`<ellipse cx="${a.x}" cy="${a.y - 30}" rx="${(a.b ?? 0) / 2}(\\.0)?"`));
-    }
+  it('das gemalte Panorama entstand mit den Stellplätzen der Anker (Werte aus werkzeuge/raeume/layout.py)', () => {
+    const fs = (globalThis as unknown as { process: { getBuiltinModule(n: string): { readFileSync(p: URL, k: 'utf8'): string } } }).process.getBuiltinModule('node:fs');
+    const layout = fs.readFileSync(new URL('../../../werkzeuge/raeume/layout.py', import.meta.url), 'utf8');
+    const tp = layout.slice(layout.indexOf('TRAININGSPLATZ = {'));
+    expect(tp).toContain(`"breite": ${TRAININGSPLATZ.breite},`);
+    const mitten = Array.from({ length: STELLPLAETZE }, (_, i) => TRAININGSPLATZ.anker[`stellplatz-${i + 1}`]!);
+    expect(tp).toContain(`"mitten": (${mitten.map((a) => a.x).join(', ')}), "fuss": ${mitten[0]!.y}, "stellplatz_breite": ${mitten[0]!.b},`);
+    for (const a of mitten) expect([a.y, a.b]).toEqual([mitten[0]!.y, mitten[0]!.b]);
   });
 
   it('zeigt nur gebaute Anlagen, je Stufe ihr Bild (Platzhalter erkennbar), und davor die Coaches', () => {
@@ -80,7 +80,7 @@ describe('Raum Trainingsplatz', () => {
     for (const a of ANLAGEN) for (const stufe of [1, 2]) expect(gibtBild(gebaeudeBild(a, stufe)), `${a}-${stufe}`).toBe(true);
     const ring = szeneFuer('trainingsplatz', demo).objekte.find((x) => x.id === 'anlage-flugparcours');
     expect(ring?.art === 'bild' && ring.bild).toBe('trainingsplatz/flugparcours-2');
-    expect(istPlatzhalter('trainingsplatz/trainingsplatz')).toBe(true);
+    expect(istPlatzhalter('trainingsplatz/trainingsplatz')).toBe(false);
   });
 
   it('ohne Anlage ist der Platz leer; Coaches stehen erst an ihrer gebauten Anlage, der Stallbursche bleibt im Stall', () => {

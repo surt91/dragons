@@ -156,8 +156,11 @@ describe('Stellung lösen', () => {
     const f = figur(name);
     for (const b of BEWEGT) {
       for (const t of [0.3, 1.7, 4.1, 6.5, 9.2]) {
-        const l = loese(f, stellung(f, b, t));
+        const p = stellung(f, b, t), l = loese(f, p);
         const wo = `${b} t=${t}`;
+        // Wende (Kampf): die Figur ist in x gestaucht; Längen werden ungestaucht verglichen
+        const c = Math.cos(Math.PI * p.wende);
+        const laenge = (a: Punkt, q: Punkt): number => Math.hypot((a[0] - q[0]) / c, a[1] - q[1]);
         // Leibkette: das Gelenk eines Glieds liegt dort, wo es sein Nachbar zur Wurzel hin hinträgt
         for (let k = 0; k < f.leib.length; k++) {
           if (k === f.wurzel) continue;
@@ -167,7 +170,11 @@ describe('Stellung lösen', () => {
         }
         const hals = f.leib[f.leib.length - 1]!, kg = f.teile[f.kopf]!.gelenk;
         expect(abstand(auf(l.lage[f.kopf]!, kg), auf(l.lage[hals]!, kg)), `${wo} kopf`).toBeLessThan(1e-6);
-        for (const x of f.anhang) expect(l.lage[x.teil], wo).toBe(l.lage[x.eltern]);
+        // der Kamm klebt am Leibteil; gesträubt (Kampf) hebt er sich höchstens um seinen Hub ab
+        for (const x of f.anhang) {
+          if (p.fein.schuppen === 0) expect(l.lage[x.teil], wo).toBe(l.lage[x.eltern]);
+          else expect(abstand(auf(l.lage[x.teil]!, f.teile[x.teil]!.gelenk), auf(l.lage[x.eltern]!, f.teile[x.teil]!.gelenk)), wo).toBeLessThanOrEqual(x.hub * 1.001 + 1e-9);
+        }
         // Beine: Hüfte am Leib, Knie und Knöchel verbunden, Längen erhalten
         for (const r of f.beine) {
           const bein = r.bein;
@@ -175,8 +182,8 @@ describe('Stellung lösen', () => {
           expect(abstand(huefte, auf(l.lage[f.leib[r.eltern]!]!, bein.anker)), `${wo} Hüfte`).toBeLessThan(1e-6);
           expect(abstand(knie, auf(l.lage[r.unten]!, bein.knie)), `${wo} Knie`).toBeLessThan(1e-6);
           expect(abstand(knoechel, auf(l.lage[r.fuss]!, bein.knoechel)), `${wo} Knöchel`).toBeLessThan(1e-6);
-          expect(abstand(huefte, knie), `${wo} Oberschenkel`).toBeCloseTo(abstand(bein.anker, bein.knie), 6);
-          expect(abstand(knie, knoechel), `${wo} Unterschenkel`).toBeCloseTo(abstand(bein.knie, bein.knoechel), 6);
+          expect(laenge(huefte, knie), `${wo} Oberschenkel`).toBeCloseTo(abstand(bein.anker, bein.knie), 6);
+          expect(laenge(knie, knoechel), `${wo} Unterschenkel`).toBeCloseTo(abstand(bein.knie, bein.knoechel), 6);
         }
         // Flügel: Wurzel am Leib, Hand am Handgelenk
         for (const r of f.fluegel) {

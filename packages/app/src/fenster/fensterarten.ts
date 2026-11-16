@@ -49,6 +49,7 @@ import PersonFenster from './PersonFenster.svelte';
 import PinnwandFenster from './PinnwandFenster.svelte';
 import PlaeneFenster from './PlaeneFenster.svelte';
 import PostFenster from './PostFenster.svelte';
+import PreisverleihungFenster from './PreisverleihungFenster.svelte';
 import RivaleFenster from './RivaleFenster.svelte';
 import ProbeFenster from './ProbeFenster.svelte';
 import SchubladenschrankFenster from './SchubladenschrankFenster.svelte';
@@ -56,6 +57,7 @@ import SonnenwieseFenster from './SonnenwieseFenster.svelte';
 import SpielstaendeFenster from './SpielstaendeFenster.svelte';
 import StandardtafelFenster from './StandardtafelFenster.svelte';
 import SteckbriefFenster from './SteckbriefFenster.svelte';
+import StueckFenster from './StueckFenster.svelte';
 import TagFenster from './TagFenster.svelte';
 import TechnikFenster from './TechnikFenster.svelte';
 import TemperaturFenster from './TemperaturFenster.svelte';
@@ -139,6 +141,7 @@ const FENSTER: { readonly [A in FensterArt]: Eintrag<A> } = {
   lehrauftrag: (f, schliessen) => zeige(LehrauftragFenster, { coachId: f.coachId, schliessen }),
   uebungslauf: (f, schliessen) => zeige(UebungslaufFenster, { drachenId: f.drachenId, ziel: f.ziel, schliessen }),
   ergebnis: (f, schliessen) => zeige(ErgebnisFenster, { festtagId: f.festtagId, schliessen }),
+  preisverleihung: (f, schliessen) => zeige(PreisverleihungFenster, { anlass: f.anlass, schliessen }),
   post: (_, schliessen) => zeige(PostFenster, { schliessen }),
   brief: (f, schliessen) => (istMoment(f.briefId)
     ? zeige(BindungsmomentFenster, { briefId: f.briefId, schliessen })
@@ -149,6 +152,7 @@ const FENSTER: { readonly [A in FensterArt]: Eintrag<A> } = {
   schubladenschrank: (f, schliessen) => zeige(SchubladenschrankFenster, { platz: f.platz, schliessen }),
   erinnerung: (f, schliessen) => zeige(ErinnerungFenster, { platz: f.platz, schliessen }),
   wandstueck: (f, schliessen) => zeige(WandstueckFenster, { id: f.id, schliessen }),
+  stueck: (f, schliessen) => zeige(StueckFenster, { schluessel: f.schluessel, schliessen }),
   finanzen: (_, schliessen) => zeige(FinanzenFenster, { schliessen }),
   notizbuch: (f, schliessen) => zeige(NotizbuchFenster, { reiter: f.reiter, schliessen }),
   rivale: (f, schliessen) => zeige(RivaleFenster, { rivaleId: f.rivaleId, schliessen }),

@@ -138,8 +138,10 @@ async function lageHerstellen(s: Spieler, page: Page, name: string, optionen: Op
   if (optionen.klick && erstesMal) {
     // ein Klick wie ein Spieler (Mitte des Elements), z. B. Leiste der Truhe öffnen oder ein Stück wählen; nur beim
     // ersten Bild (ein zweiter Klick schlösse die Leiste wieder)
-    await page.locator(optionen.klick).first().click({ force: true });
-    await s.ruhe();
+    for (const k of typeof optionen.klick === 'string' ? [optionen.klick] : optionen.klick) {
+      await page.locator(k).first().click({ force: true });
+      await s.ruhe();
+    }
   }
   if (optionen.fokus) {
     // zeigen (Maus darüber) und fokussieren: Zettel mit dem Namen und Statuszeile

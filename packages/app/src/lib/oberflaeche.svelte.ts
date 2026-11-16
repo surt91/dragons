@@ -4,7 +4,7 @@
  * Spielregeln stehen im Kern, der Spielstand in spiel.svelte.ts.
  */
 import {
-  type Ausfuehrung, type Brief, type Halt, laufenderAusflug, offenerSelbstStart, pruefeWeiter, ungelesenePost, verpaareDrachen, werteStartAus,
+  type Ausfuehrung, type Brief, type Halt, laufenderAusflug, offenerSelbstStart, preiseAmFesttag, pruefeWeiter, ungelesenePost, verpaareDrachen, werteStartAus,
 } from '@drachen/kern';
 import { type Aktion, type FensterAuftrag, type RaumId, wegklickbar } from './fenster.ts';
 import { haltZiel, rueckfragen } from './halte.ts';
@@ -149,7 +149,14 @@ class Oberflaeche {
     for (const start of spiel.stand.wettbewerb.offeneStarts.filter((x) => x.festtag === festtagId && x.fuehrung === 'personal')) {
       spiel.tueMit((st) => werteStartAus(st, start.id, 'coach'));
     }
-    this.ersetzeOderOeffne({ art: 'ergebnis', festtagId });
+    // Nach Siegen folgt auf das Ergebnis die Preisverleihung (Spieltest 2, Nr. 24): Sie liegt unter dem Ergebnis und
+    // erscheint, sobald man es schließt.
+    if (preiseAmFesttag(spiel.stand, festtagId).length > 0) {
+      this.ersetzeOderOeffne({ art: 'preisverleihung', anlass: { art: 'festtag', festtagId } });
+      this.oeffne({ art: 'ergebnis', festtagId });
+    } else {
+      this.ersetzeOderOeffne({ art: 'ergebnis', festtagId });
+    }
     for (const id of momente) this.oeffne({ art: 'bindungsmoment', briefId: id });
   }
 

@@ -941,6 +941,17 @@ export function mitVielenTrophaeen(stand: Spielstand): Spielstand {
       }
     }
   }
+  // Meistertitel (Spieltest 2, Nr. 26): je Disziplin der kleine Pokal der Dorfliga, dazu der große der Regional- und der
+  // Königlichen Liga
+  const meister = [...DISZIPLINEN.map((d) => ['dorf', d] as const), ['regional', 'schau'] as const, ['koeniglich', 'rennen'] as const];
+  for (const [liga, disziplin] of meister) {
+    n++;
+    ergebnisse.push({
+      startId: `T${n}`, veranstaltungId: `trophaee-${n}`, veranstaltung: `Meisterschaft ${n}`, liga, disziplin, festtag: `trophaee-${n}`,
+      meisterschaft: true, fuehrung: 'personal', drachenId: drachen[n % drachen.length] ?? 'D1', woche: 10, p: 0.5, quelleP: 'coach',
+      ergebnis: 50, platz: 1, teilnehmer: 8, rangliste: [], preisgeld: 0, rufAenderung: 0, erfahrung: 0,
+    });
+  }
   return {
     ...stand,
     wettbewerb: {

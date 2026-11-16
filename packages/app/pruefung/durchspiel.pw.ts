@@ -214,6 +214,13 @@ class Jahr {
     pruefe(starts >= 2, `Ergebnis zeigt ${starts} Starts`);
     pruefe((await s.fensterText()).includes('selbst geführt') && (await s.fensterText()).includes('vom Personal geführt'), 'Ergebnis: selbst geführt und vom Personal');
     await s.foto(mitMinispiel ? '33-ergebnis-festtag' : '33b-ergebnis-festtag');
+    // Nach einem Sieg folgt auf das Ergebnis die Preisverleihung mit dem Pokal (Spieltest 2, Nr. 24)
+    if ((await s.fensterTitel())?.startsWith('Siegerurkunde')) {
+      pruefe(await s.klickeKnopf('Schließen'), 'Ergebnis schließen');
+      pruefe((await s.warteAufFenster((t) => t === 'Preisverleihung', 5000)) === 'Preisverleihung', 'Preisverleihung nach dem Sieg');
+      pruefe((await s.zaehle('[data-fensterschicht] [data-preis]')) > 0, 'Preisverleihung zeigt den Pokal');
+      await s.foto('33c-preisverleihung');
+    }
     this.z.festtage++;
     if (mitMinispiel) await s.setzeHash('#/stadt');
     await s.schliesseAlles();
@@ -1167,7 +1174,7 @@ async function perTastatur(s: Spieler, name: RegExp): Promise<boolean> {
   return true;
 }
 
-test('Trophäenzimmer: im Raum ziehen (Maus, Finger), antippen, umhängen; Einräumen mit Tastatur; Erinnerung aufhängen und abnehmen', async ({ page, browserName }) => {
+test('Trophäenzimmer: Pokal ansehen; im Modus Umräumen ziehen (Maus, Finger), antippen, umhängen; Einräumen mit Tastatur; Erinnerung aufhängen und abnehmen', async ({ page, browserName }) => {
   const s = await neuerSpieler(page);
   await s.gehe('/?demo=trophaeenzimmer#/kontor?blick=1');
   pruefe(await s.raumBereit(), 'Kontor bereit');
@@ -1182,8 +1189,22 @@ test('Trophäenzimmer: im Raum ziehen (Maus, Finger), antippen, umhängen; Einr�
     await s.ruhe();
   };
 
-  await test.step('Freie Plätze zeigen sich erst beim Zeigen', async () => {
+  await test.step('Ohne „Umräumen“ ist ein Klick auf ein Pokal eine Frage: wann, wo, mit welchem Drachen (Spieltest 2, Nr. 25)', async () => {
     await blick('ArrowLeft', 4);
+    pruefe((await s.zaehle(`${einlage}[data-tz-modus="ansehen"]`)) === 1, 'Ansehen ist die Vorgabe');
+    pruefe((await s.zaehle(`${einlage} [data-ablage]`)) === 0, 'ohne Umräumen keine Plätze und keine Ablagen');
+    const pokal = await s.auswerten<string>(`[...document.querySelectorAll('${einlage} [data-griff^="trophaee:"]')].find((el) => { const r = el.getBoundingClientRect(); return r.width > 0 && r.left >= 0 && r.right <= innerWidth; })?.dataset.griff ?? ''`);
+    pruefe(pokal !== '', 'ein Pokal ist im Blick');
+    pruefe(await s.klickeSelektor(griff(pokal)), 'Pokal anklicken');
+    pruefe(await s.warteAuf(`!!document.querySelector('[data-fensterschicht] [data-stueck-gross]')`, 4000), 'das Stück groß mit seiner Geschichte');
+    pruefe((await s.zaehle('[data-fensterschicht] [data-gewinn]')) > 0, 'mindestens ein Gewinn mit Datum und Veranstaltung');
+    await s.foto('94-trophaeenzimmer-pokal-info');
+    await s.schliesseAlles();
+    pruefe(await s.klickeSelektor(`${einlage} [data-tz-bearbeiten]`), 'Umräumen einschalten');
+    pruefe(await s.warteAuf(`!!document.querySelector('${einlage}[data-tz-modus="umraeumen"]')`, 4000), 'Modus Umräumen');
+  });
+
+  await test.step('Freie Plätze zeigen sich erst beim Zeigen', async () => {
     pruefe((await s.zaehle(`${einlage} [data-sichtbar]`)) === 0, 'ohne Zeigen ist kein Platz zu sehen');
     const [x, y] = await mitte(page, `${einlage} [data-ablage="raster:pokalschrank:3,1"]`);
     await page.mouse.move(x, y);

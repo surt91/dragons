@@ -7,7 +7,7 @@
  */
 import {
   type AnlageId, type BriefArt, type Schwierigkeit, type GebaeudeId, type GeraetId, type ProbenErgebnis, type RivaleId, type SpielArt, type Spielstand, type TagErgebnis,
-  type Taetigkeit, type Uebungsziel, type WahlIndex, type WandstueckId, istRivaleId, istSpielArt,
+  type Taetigkeit, type Uebungsziel, type WahlIndex, type WandstueckId, ausstellbareStuecke, istRivaleId, istSpielArt,
 } from '@drachen/kern';
 import { istAnlage, uebungszielAusText } from './trainingsplatz.ts';
 import { type Raster, istRaster, istWandstueck } from './trophaeenzimmer.ts';
@@ -115,6 +115,11 @@ export type FensterAuftrag =
   | { art: 'uebungslauf'; drachenId: string; ziel: Uebungsziel }
   /** Ergebnisse aller Starts eines Festtags. */
   | { art: 'ergebnis'; festtagId: string }
+  /**
+   * Preisverleihung (Spieltest 2, Nr. 24): die Trophäen, die die Siege eines Festtags bzw. die Ehrung der Jahreswertung
+   * ins Trophäenzimmer bringen, mit Drache, Veranstaltung und Platz.
+   */
+  | { art: 'preisverleihung'; anlass: Preisanlass }
   | { art: 'post' }
   | { art: 'brief'; briefId: string }
   | { art: 'kalender' }
@@ -131,6 +136,8 @@ export type FensterAuftrag =
   | { art: 'erinnerung'; platz: number }
   /** Ein Wandstück mit festem Platz. */
   | { art: 'wandstueck'; id: WandstueckId }
+  /** Ein ausstellbares Stück groß (Trophäe oder Fundstück): wann, wo und mit welchem Drachen (Spieltest 2, Nr. 25). */
+  | { art: 'stueck'; schluessel: string }
   | { art: 'finanzen' }
   /** Bücherregal im Kontor: Zuchtnotizbuch und Ahnengalerie. */
   | { art: 'notizbuch'; reiter?: NotizbuchReiter }
@@ -156,6 +163,9 @@ export type FensterAuftrag =
 
 export type FensterArt = FensterAuftrag['art'];
 
+/** Anlass einer Preisverleihung: die Siege eines Festtags oder die Ehrung der Jahreswertung eines Jahres. */
+export type Preisanlass = { readonly art: 'festtag'; readonly festtagId: string } | { readonly art: 'ehrung'; readonly jahr: number };
+
 /** Der Auftrag einer Fensterart, etwa `AuftragVon<'ei'>` = `{ art: 'ei'; eiId: string }`. */
 export type AuftragVon<A extends FensterArt> = Extract<FensterAuftrag, { art: A }>;
 
@@ -176,8 +186,8 @@ const WEGKLICKBAR: { readonly [A in FensterArt]: boolean } = {
   person: true, gesinde: true, haendler: true, geraetehaendler: true, anschlagbrett: true, anlage: true, lehrauftrag: true,
   // der Übungslauf hat keine Folgen und lässt sich jederzeit beenden
   uebungslauf: true,
-  ergebnis: true, post: true, brief: true, kalender: true, einraeumen: true, truhe: true, schubladenschrank: true,
-  erinnerung: true, wandstueck: true, finanzen: true, notizbuch: true, rivale: true, pinnwand: true, aktenschrank: true, sonnenwiese: true,
+  ergebnis: true, preisverleihung: true, post: true, brief: true, kalender: true, einraeumen: true, truhe: true, schubladenschrank: true,
+  erinnerung: true, wandstueck: true, stueck: true, finanzen: true, notizbuch: true, rivale: true, pinnwand: true, aktenschrank: true, sonnenwiese: true,
   menue: true, einstieg: true,
   // Gründen ohne Siegel: Beim ersten Start geht es klassisch weiter, sonst bleibt der laufende Stand
   gruenden: true,
@@ -287,6 +297,13 @@ const KURZTEXT: { readonly [A in FensterArt]: KurztextLeser<A> } = {
     const e = st.wettbewerb.ergebnisse.at(-1);
     return e ? { art: 'ergebnis', festtagId: e.festtag } : null;
   },
+  preisverleihung: (wert, zusatz, st) => {
+    // `preisverleihung:ehrung:<jahr>`, `preisverleihung:<festtag>` oder `preisverleihung:letzter` (Festtag des letzten Siegs)
+    if (wert === 'ehrung') return /^\d+$/.test(zusatz ?? '') ? { art: 'preisverleihung', anlass: { art: 'ehrung', jahr: Number(zusatz) } } : null;
+    if (wert !== 'letzter') return wert ? { art: 'preisverleihung', anlass: { art: 'festtag', festtagId: wert } } : null;
+    const e = st.wettbewerb.ergebnisse.findLast((x) => x.platz === 1);
+    return e ? { art: 'preisverleihung', anlass: { art: 'festtag', festtagId: e.festtag } } : null;
+  },
   post: nurArt('post'),
   brief: (wert, _, st) => {
     if (!istBriefKurzform(wert)) return wert ? { art: 'brief', briefId: wert } : null;
@@ -301,6 +318,11 @@ const KURZTEXT: { readonly [A in FensterArt]: KurztextLeser<A> } = {
   schubladenschrank: (wert) => (/^\d+$/.test(wert) ? { art: 'schubladenschrank', platz: Number(wert) } : { art: 'schubladenschrank' }),
   erinnerung: (wert) => (/^\d+$/.test(wert) ? { art: 'erinnerung', platz: Number(wert) } : null),
   wandstueck: (wert) => (istWandstueck(wert) ? { art: 'wandstueck', id: wert } : null),
+  // der Schlüssel eines Stücks enthält Doppelpunkte: `stueck:<n>` öffnet das n-te ausstellbare Stück (ab 0)
+  stueck: (wert, _, st) => {
+    const x = /^\d+$/.test(wert) ? ausstellbareStuecke(st)[Number(wert)] : undefined;
+    return x ? { art: 'stueck', schluessel: x.schluessel } : null;
+  },
   finanzen: nurArt('finanzen'),
   notizbuch: (wert) => ({ art: 'notizbuch', ...(istNotizbuchReiter(wert) ? { reiter: wert } : {}) }),
   rivale: (wert) => (istRivaleId(wert) ? { art: 'rivale', rivaleId: wert } : null),

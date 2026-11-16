@@ -4,10 +4,11 @@
  *
  * Optionen je Eintrag: `fokus` (Element zeigen und fokussieren), `zeige` (Element in den Blick rollen), `waehle`
  * ([Auswahlfeld, Wert] setzen), `aufklappen` (<details> öffnen), `minispiel` (Minispiel mit `halt=<s>`: warten, bis es
- * dort steht – Haken `data-angehalten`), `gross: false` (ohne Aufnahme mit großer Schrift).
+ * dort steht – Haken `data-angehalten`), `gross: false` (ohne Aufnahme mit großer Schrift), `klick` (ein oder mehrere
+ * Elemente nacheinander anklicken, z. B. erst „Umräumen“ im Trophäenzimmer).
  */
 
-export type Optionen = { fokus?: string; zeige?: string; waehle?: [string, string]; aufklappen?: string; minispiel?: boolean; gross?: boolean; klick?: string };
+export type Optionen = { fokus?: string; zeige?: string; waehle?: [string, string]; aufklappen?: string; minispiel?: boolean; gross?: boolean; klick?: string | readonly string[] };
 export type Eintrag = [name: string, adresse: string, groesse?: [number, number], optionen?: Optionen];
 export type Erwartet = { aufnahme: string; art: string; wo?: string; grund: string; datum: string };
 
@@ -125,15 +126,20 @@ export const FENSTER: Eintrag[] = [
   ['58g-trophaeenzimmer-wandstueck', '?demo=trophaeenzimmer#/trophaeenzimmer?fenster=wandstueck:meisterurkunde'],
   ['58h-trophaeenzimmer-hotspots', '?demo=trophaeenzimmer#/trophaeenzimmer?hotspots'],
   ['58i-kontor-tuer', '?demo=trophaeenzimmer#/kontor?blick=1'],
+  // Spieltest 2, Nr. 24 und 25: Preisverleihung nach einem Festtag bzw. der Ehrung, ein Stück groß, Modus „Umräumen“
+  ['58r-preisverleihung', '?demo=trophaeenzimmer#/kontor?fenster=preisverleihung:letzter'],
+  ['58s-preisverleihung-ehrung', '?demo=trophaeenzimmer&trophaeen=viele#/kontor?fenster=preisverleihung:ehrung:1'],
+  ['58t-trophaeenzimmer-stueck', '?demo=trophaeenzimmer#/trophaeenzimmer?fenster=stueck:0'],
+  ['58u-trophaeenzimmer-umraeumen', '?demo=trophaeenzimmer#/trophaeenzimmer', [1600, 900], { klick: '[data-tz-bearbeiten]' }],
   ...[1, 2, 3].map((stufe): Eintrag => [`58j-trophaeenzimmer-stufe-${stufe}`, `?demo=trophaeenzimmer&stufen=kontor:${stufe}#/trophaeenzimmer`]),
   ['58k-trophaeenzimmer-leer', '?demo=start#/trophaeenzimmer'],
   // ADR 0026: leer je Stufe, freie Plätze nur beim Zeigen, Leiste der Truhe bzw. des Schubladenschranks, ein gewähltes Stück
   ...[2, 3].map((stufe): Eintrag => [`58l-trophaeenzimmer-leer-stufe-${stufe}`, `?demo=start&stufen=kontor:${stufe}#/trophaeenzimmer`]),
-  ['58m-trophaeenzimmer-zeigen-pokalschrank', '?demo=trophaeenzimmer#/trophaeenzimmer?blick=0', [1600, 900], { fokus: '[data-ablage="raster:pokalschrank:3,1"]' }],
-  ['58n-trophaeenzimmer-zeigen-ehrenplatz', '?demo=trophaeenzimmer#/trophaeenzimmer?blick=0.3', [1600, 900], { fokus: '[data-ablage="ehrenplatz:1"]' }],
-  ['58o-trophaeenzimmer-leiste-truhe', '?demo=trophaeenzimmer#/trophaeenzimmer?blick=1', [1600, 900], { klick: '[data-tz-einlage] [data-ablage="truhe"]' }],
-  ['58p-trophaeenzimmer-leiste-schubladenschrank', '?demo=trophaeenzimmer#/trophaeenzimmer?blick=1', [1280, 720], { klick: '[data-tz-einlage] [data-ablage="schubladenschrank"]' }],
-  ['58q-trophaeenzimmer-gewaehlt', '?demo=trophaeenzimmer#/trophaeenzimmer?blick=0.5', [1920, 1080], { klick: '[data-griff="fundstueck:kompass"]' }],
+  ['58m-trophaeenzimmer-zeigen-pokalschrank', '?demo=trophaeenzimmer#/trophaeenzimmer?blick=0', [1600, 900], { klick: '[data-tz-bearbeiten]', fokus: '[data-ablage="raster:pokalschrank:3,1"]' }],
+  ['58n-trophaeenzimmer-zeigen-ehrenplatz', '?demo=trophaeenzimmer#/trophaeenzimmer?blick=0.3', [1600, 900], { klick: '[data-tz-bearbeiten]', fokus: '[data-ablage="ehrenplatz:1"]' }],
+  ['58o-trophaeenzimmer-leiste-truhe', '?demo=trophaeenzimmer#/trophaeenzimmer?blick=1', [1600, 900], { klick: ['[data-tz-bearbeiten]', '[data-tz-einlage] [data-ablage="truhe"]'] }],
+  ['58p-trophaeenzimmer-leiste-schubladenschrank', '?demo=trophaeenzimmer#/trophaeenzimmer?blick=1', [1280, 720], { klick: ['[data-tz-bearbeiten]', '[data-tz-einlage] [data-ablage="schubladenschrank"]'] }],
+  ['58q-trophaeenzimmer-gewaehlt', '?demo=trophaeenzimmer#/trophaeenzimmer?blick=0.5', [1920, 1080], { klick: ['[data-tz-bearbeiten]', '[data-griff="fundstueck:kompass"]'] }],
   // Abenteuer Teil 2 (ADR 0024, Vorführstände `abenteuer` und `proben`): Abenteuerbuch je Seitenart, Wandkarte, Kontor,
   // Ausflug mit Probe, die kurzen Proben, Karte lesen, Ausrüstung bei der Händlerin
   ['59-abenteuerbuch-abgeschlossen', '?demo=abenteuer#/kontor?fenster=abenteuerbuch:wald'],

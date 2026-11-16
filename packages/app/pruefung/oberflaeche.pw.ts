@@ -115,6 +115,8 @@ async function lageHerstellen(s: Spieler, page: Page, name: string, optionen: Op
       return true;
     }, [sel, wert] as const);
     expect(ok, `${name}: Auswahl ${sel} = ${wert} (Vorführstand geändert?)`).toBe(true);
+    // Eine neue Auswahl kann neue Drachenbilder anstoßen (Art in der Gründerwerkstatt): erst messen, wenn sie gezeichnet sind
+    await s.warteAuf(`!document.querySelector('[data-bild="laedt"]')`, 90_000);
     await s.ruhe();
   }
   if (optionen.zeige) {

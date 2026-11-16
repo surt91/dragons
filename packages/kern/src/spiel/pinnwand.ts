@@ -18,7 +18,9 @@ import {
   AUSSCHNITT_TEXTE, type AusschnittAnlass, PINNWAND, PINNWAND_ART, PINNWAND_BRIEF, PINNWAND_GRUPPE, PINNWAND_GRUPPEN, PINNWAND_TEXTE,
   type PinnwandArt, type PinnwandGruppe, type Zettelform,
 } from './daten/pinnwand.ts';
-import { NENNUNGSLIMIT, type RivaleId } from './daten/wettbewerb.ts';
+import { LIGA_REIHENFOLGE, LIGEN, NENNUNGSLIMIT, type RivaleId } from './daten/wettbewerb.ts';
+import { eigeneLiga, eigeneZeile, ligatabelle, naechsterSpieltag } from './kampfliga.ts';
+import { SPIELTAG_WOCHEN, wertetAlsLiga } from './kampfliga-plan.ts';
 import { type EintragZustand, abenteuerbuch } from './abenteuerbuch.ts';
 import { type Veranstaltung, festtageImJahr, imWettbewerb, mitFesttag, naechsterFesttag } from './festtage.ts';
 import { absoluteWoche, fuelleText, kalender } from './grundlagen.ts';
@@ -30,7 +32,7 @@ import { stellwerte } from './stellwerte.ts';
 import { lehrauftraege } from './trainingsplatz.ts';
 import type { Spielstand } from './typen.ts';
 import { unterwegs } from './unterwegs.ts';
-import { festtagErledigt, festtagNennbar, nennungen, offenerSelbstStart } from './wettbewerb.ts';
+import { belegtNennung, festtagErledigt, festtagNennbar, nennungen, offenerSelbstStart } from './wettbewerb.ts';
 import { ordnung } from './wettbewerb-einheit.ts';
 import { gegnerfeld } from './wettbewerb-wertung.ts';
 
@@ -154,16 +156,40 @@ function festtagQuelle(stand: Spielstand): Roh[] {
   if (bis === 0) {
     const n = nennungen(stand, f.id);
     const namen = n.starts.map((x) => stand.drachen[x.drachenId]?.rufname ?? x.drachenId);
-    zeilen.push(namen.length > 0 ? text(PINNWAND_TEXTE.genannt, { namen: `${namen.join(', ')} (${namen.length} von ${NENNUNGSLIMIT})` }) : PINNWAND_TEXTE.nichtsGenannt);
+    const belegt = n.starts.filter((x) => belegtNennung(x.modus)).length;
+    zeilen.push(namen.length > 0 ? text(PINNWAND_TEXTE.genannt, { namen: `${namen.join(', ')} (${belegt} von ${NENNUNGSLIMIT})` }) : PINNWAND_TEXTE.nichtsGenannt);
     const frei = festtagNennbar(stand, f.id);
     const selbst = offenerSelbstStart(stand, f.id) !== null;
     if (frei && namen.length > 0) zeilen.push(PINNWAND_TEXTE.nennungFrei);
     if (selbst) zeilen.push(PINNWAND_TEXTE.selbstOffen);
     signatur = [signatur, namen.length, frei, selbst].join('|');
   }
+  const liga = ligaZeilen(stand);
+  zeilen.push(...liga);
+  signatur = [signatur, ...liga].join('|');
   // Ist am Festtag alles entschieden, eilt nichts mehr.
   const zuschlag = bis === 0 && festtagErledigt(stand, f.id) ? -PINNWAND.fristBonus * PINNWAND.fristWochen : 0;
   return [{ art: 'festtag', schluessel: `festtag:${f.id}`, signatur, frist: f.woche, zuschlag, titel: f.name, zeilen, ziel: { art: 'anschlagbrett' } }];
+}
+
+/**
+ * Zwei Zeilen zur Kampfliga (ADR 0032) in der Liga, in der das Gestüt zuletzt gekämpft hat (sonst der höchsten offenen):
+ * der nächste Gegner und der Tabellenstand, sobald gekämpft wurde.
+ */
+function ligaZeilen(stand: Spielstand): string[] {
+  const liga = eigeneLiga(stand);
+  const zeilen: string[] = [];
+  const naechster = naechsterSpieltag(stand, liga);
+  if (naechster) {
+    const wann = naechster.woche === stand.woche ? PINNWAND_TEXTE.ligaHeute : text(PINNWAND_TEXTE.ligaWoche, { woche: String(naechster.wocheImJahr) });
+    zeilen.push(text(PINNWAND_TEXTE.ligaGegner, { wann, gegner: naechster.gegner.name, gestuet: naechster.gegner.gestuet }));
+  }
+  const t = ligatabelle(stand, liga);
+  const z = eigeneZeile(t);
+  if (z.kaempfe > 0) {
+    zeilen.push(text(PINNWAND_TEXTE.ligaStand, { liga: LIGEN[liga].bezeichnung, platz: String(z.rang), von: String(t.zeilen.length), punkte: `${z.punkte} ${z.punkte === 1 ? 'Punkt' : 'Punkte'}` }));
+  }
+  return zeilen;
 }
 
 function lehrauftragQuelle(stand: Spielstand): Roh[] {
@@ -242,11 +268,19 @@ export function zeitungsausschnitte(stand: Spielstand): Zeitungsausschnitt[] {
       for (const f of festtage) {
         if (!haengt(f.woche + 1)) continue;
         for (const v of f.veranstaltungen) {
+          // Die Kampfliga kennt keinen Tagessieger; ihr Ausschnitt ist der Ligapokal am Jahresende.
+          if (wertetAlsLiga(v.disziplin)) continue;
           const imFeld = aushaengeschilderImFeld(seed, v).find((a) => a.rivale === id);
           if (!imFeld || !hatGewonnen(stand, imFeld, v)) continue;
           liste.push(ausschnitt('sieg', id, f.woche + 1, imFeld.imJahr, { imWettbewerb: imWettbewerb(v.liga, v.disziplin), beimFest: mitFesttag('bei', f.name) }));
           break;
         }
+      }
+      const nachLiga = absoluteWoche(j, SPIELTAG_WOCHEN.at(-1)!) + 1;
+      if (haengt(nachLiga)) {
+        // Ein Ausschnitt je Rivale: die höchste Liga, die er gewinnt.
+        const l = [...LIGA_REIHENFOLGE].reverse().find((x) => ligatabelle(stand, x, j).zeilen.some((z) => z.rang === 1 && z.team === id));
+        if (l) liste.push(ausschnitt('ligapokal', id, nachLiga, schild, { liga: LIGEN[l].bezeichnung, jahr: String(j) }));
       }
       const letzter = festtage.at(-1)!;
       if (trittAb(schild) && haengt(letzter.woche + 1)) liste.push(ausschnitt('abschied', id, letzter.woche + 1, schild, {}));

@@ -49,7 +49,7 @@ import {
   gegnerfeld, stellwerte, gibEiAb, istZuchtreif, kalender, kapazitaet, kaufeGeraet, kinderstubenTiere, lebensphase, mitPartner, neuesSpiel,
   pflegeBrut, pruefeAusflug, pruefeBrutpflege, pruefeEintragung, pruefeSchauvorbereitung, pruefeSchwerpunktZiel, pruefeStart,
   pruefeTechnik, pruefeVerpaarung, pruefeVermittlung, qualitaet, setzeZuwendung, stallDrachen, startaussicht, stellePersonalEin,
-  trageInZuchtbuchEin, uebeTechnik, veranstaltungenInWoche, verkaufeDrache, vermittleDrache, verpaareDrachen, waehleImAusflug,
+  trageInZuchtbuchEin, uebeTechnik, veranstaltungenInWoche, verkaufeDrache, wertetAlsLiga, vermittleDrache, verpaareDrachen, waehleImAusflug,
   weisePlanZu, weiter, werteStartAus, zuwendungsplan,
 } from '../src/index.ts';
 
@@ -276,7 +276,7 @@ function zug(s0: Spielstand, z: Zaehler, st: Statistik, zufall: ReturnType<typeo
   const veranstaltungen = veranstaltungenInWoche(s.woche);
   if (veranstaltungen.length > 0) {
     const wahl = (x: Spielstand, id: string): Startaussicht | null => {
-      const moeglich = veranstaltungen.filter((v) => pruefeStart(x, v.id, id) === null)
+      const moeglich = veranstaltungen.filter((v) => !wertetAlsLiga(v.disziplin) && pruefeStart(x, v.id, id) === null)
         .map((v) => startaussicht(gemessen(x), v.id, id)).filter((a) => a.einschaetzung !== 'chancenlos');
       return moeglich.sort((a, b) => {
         const podestA = a.zahlen!.stufen[1]!.platz <= 3 ? 1 : 0;
@@ -311,12 +311,12 @@ function zug(s0: Spielstand, z: Zaehler, st: Statistik, zufall: ReturnType<typeo
       if (fuehrung === 'selbst') z.selbst++;
       z.preisgeld += r.ergebnis.preisgeld;
       if (r.ergebnis.platz === 1) z.siege++;
-      if (r.ergebnis.platz <= 3) z.podium++;
+      if (r.ergebnis.platz! <= 3) z.podium++;
       for (const w of [wertung(st, `${v.liga}-${v.disziplin}`), wertung(st, `einschaetzung-${aussicht.einschaetzung}`)]) {
         w.starts++;
         w.siege += r.ergebnis.platz === 1 ? 1 : 0;
-        w.podium += r.ergebnis.platz <= 3 ? 1 : 0;
-        w.platz += r.ergebnis.platz;
+        w.podium += r.ergebnis.platz! <= 3 ? 1 : 0;
+        w.platz += r.ergebnis.platz!;
         w.teilnehmer += r.ergebnis.teilnehmer;
         aussicht.zahlen!.stufen.forEach((x, i) => (w.aussicht[i] = (w.aussicht[i] ?? 0) + x.platz));
       }

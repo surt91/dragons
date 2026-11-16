@@ -21,6 +21,7 @@ import {
   Spielfehler, type Stimmung, type VorliebeArt, type Vorlieben,
 } from './typen.ts';
 import { abwesenheitsGrund } from './unterwegs.ts';
+import { ehrenplatz } from './wettbewerb-einheit.ts';
 
 // ---------------------------------------------------------------- Bindung
 
@@ -363,7 +364,7 @@ function rahmen(d: Drache, siege: number, hoheSiege: number): AhnenEintrag['rahm
 export function verabschiede(stand: Spielstand, drachenId: string): { stand: Spielstand; ereignis: Ereignis } {
   const d = stand.drachen[drachenId]!;
   const jahre = Math.floor(alterInWochen(d, stand.woche) / WOCHEN_JE_JAHR);
-  const siege = stand.wettbewerb.ergebnisse.filter((e) => e.drachenId === d.id && e.platz === 1);
+  const siege = stand.wettbewerb.ergebnisse.filter((e) => e.drachenId === d.id && ehrenplatz(e) === 1);
   const hoheSiege = siege.filter((e) => e.liga !== 'dorf').length;
   const eintrag: AhnenEintrag = {
     drachenId: d.id, name: d.name, geschluepft: d.geschluepft, verabschiedet: stand.woche, titel: d.titel, siege: siege.length,

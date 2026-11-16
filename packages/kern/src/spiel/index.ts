@@ -13,6 +13,7 @@ export {
   RENNKLASSEN, RENNKLASSE_REIHENFOLGE, NPC_NIVEAU_GRENZEN, DISZIPLIN, DISZIPLIN_NAMEN, ARTIKEL, ZIELBAHNEN, ZIELBAHN_REIHENFOLGE,
   ZIELSCHIESSEN, WERTUNG, FUEHRUNG_WORTE, DRACHE_IM_FELD, type Einheit, type WertungDef, type Zielwerte, type Zielgewichte, type ZielbahnDef, type DisziplinDef, type Genus, type NpcStaerke, type NpcArtwerte, type NpcFeldDef, type Rennwerte, type Renngewichte, type RennklasseDef, type LigaDef, type FesttagDef, type RivaleDef,
   RIVALEN_IDS, type RivaleId, type RivalenGestuetDef, SPARRING, type Kampfattribute,
+  KAMPFLIGA, LIGAAUSGAENGE, LIGAAUSGANG_NAMEN, type Ligaausgang, type Wettbewerbsmodus,
 } from './daten/wettbewerb.ts';
 export {
   RENNLAUF, RENNSTRECKEN, RENN_WELT_HOEHE, SCHIESSSTAND, SCHIESSSTAND_BREITE, SCHIESSSTAND_HOEHE, SCHUSS_PUNKTE, BAHN_REGEL, KRUG_LADUNG,
@@ -38,7 +39,7 @@ export {
 } from './minispiele/fuehrung.ts';
 export {
   rundeErgebnis, besserAls, ordnung, platzUnter, ergebnisText, ergebnisZahl, wertungsName, abstandText, inHeutigerEinheit, ordnungFuer,
-  gespeichertesErgebnisText, kampfwertung,
+  gespeichertesErgebnisText, kampfwertung, ehrenplatz,
 } from './wettbewerb-einheit.ts';
 export {
   rennstrecke, schiessaufgabe, rennbezug, schiessbezug, alsLeistung, ergebnisBeiP, pAusErgebnis, pruefeRennzeit, pruefePunkte,
@@ -220,13 +221,20 @@ export {
   type Minispielaufgabe, type FeldStarter, gegnerImFeld, kampfgegner, kampfgegnerIndex, kampfBeiP, kampfMitZuegen, startKampfwerte,
   type Kampfgegner, type Kampfgegnerwahl, type Kampfausgang,
 } from './wettbewerb-wertung.ts';
-export { kampfwerte, kampfattributeVon, kampfBasiswert, probeKampfaufgabe, type KampfNpc } from './wettbewerb-kampf.ts';
+export { kampfwerte, kampfattributeVon, kampfBasiswert, probeKampfaufgabe, ligaausgangAus, type KampfNpc } from './wettbewerb-kampf.ts';
+export {
+  ligaMitglieder, ligaPaarungen, spieltagIndex, wertetAlsLiga, SPIELTAG_WOCHEN, type Ligateam, type Ligapaarung,
+} from './kampfliga-plan.ts';
+export {
+  ligatabelle, eigeneZeile, spielplan, naechsterSpieltag, ligaGegner, stammkaempfer, eigenerLigaausgang, baenderStand, ligakampfText,
+  startAusgangText, eigeneLiga, type Ligatabelle, type LigaZeile, type SpielplanEintrag, type LigaGegner,
+} from './kampfliga.ts';
 export {
   zielfuehrung, zielwind, zielscheiben, type Zielschiessaufgabe, type Zielfuehrung, type Zielwind, type Zielscheibe,
 } from './zielschiessen.ts';
 export {
   besterCoach, pruefeStart, bereiteStartVor, startvorbereitung, werteStartAus, gestundeteGebuehr, nennungen, pruefeSelbstFuehren,
-  pruefeFuehrung, setzeFuehrung, startzahlenSichtbar, festtagNennbar, offenerSelbstStart, festtagErledigt, ligaRuf, rufDeckelText,
+  pruefeFuehrung, setzeFuehrung, startzahlenSichtbar, festtagNennbar, offenerSelbstStart, offeneSelbstStarts, belegtNennung, festtagErledigt, ligaRuf, rufDeckelText,
   RUF_JE_FESTTAG_TEXT, veranstaltungFuer, klassenGrund, zuchtRuf, zuchtRufDeckel, zuchtRufText, letzteBegegnung, begegnungsSchluessel,
   begegnungsText, meistertitel, zielschiessAufgabe, feldVor, type Ausfuehrung, CHAMPION_SIEGE, istChampion, istMeistersieg, archivierteRangliste, archiviereErgebnisse, archiviereWettbewerb,
   type Startvorbereitung, type GegnerAnzeige, type Nennung, type Nennungen, type NennungsOptionen, type PersonalFuehrung, EINER_JE_GESTUET_TEXT,
@@ -277,7 +285,7 @@ export {
   type Zeitungsausschnitt,
 } from './pinnwand.ts';
 export {
-  jahreswertung, wertungsRangliste, wertungsTitel, ehreGestuete, type Jahreswertung, type Wertungstabelle, type GestuetPunkte,
+  jahreswertung, wertungsRangliste, wertungsTitel, ehreGestuete, ehrenSiege, type Jahreswertung, type Wertungstabelle, type GestuetPunkte,
 } from './jahreswertung.ts';
 export {
   angebotsInfo, kaufeDrache, pruefeKauf, pruefeVerkauf, verkaufeDrache, verkaufspreis, marktwert, qualitaet, moeglicheZertifikate,

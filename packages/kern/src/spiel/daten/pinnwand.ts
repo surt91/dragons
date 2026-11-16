@@ -88,15 +88,17 @@ export const PINNWAND_BRIEF = {
 } as const satisfies Readonly<Record<BriefArt, boolean>>;
 
 /** Anlass eines Zeitungsausschnitts über das Aushängeschild eines Rivalen. */
-export const AUSSCHNITT_ANLAESSE = ['sieg', 'abschied', 'vorstellung'] as const;
+export const AUSSCHNITT_ANLAESSE = ['sieg', 'ligapokal', 'abschied', 'vorstellung'] as const;
 export type AusschnittAnlass = (typeof AUSSCHNITT_ANLAESSE)[number];
 
 /**
  * Schlagzeile und Unterzeile je Anlass (`fuelleText`: {schild} Name des Aushängeschilds, {gestuet} Rivalen-Gestüt,
- * {imWettbewerb} etwa „im Regionalrennen“, {beimFest} etwa „beim Sommerfest“, {vorgaenger}). Vorläufig, abzunehmen.
+ * {imWettbewerb} etwa „im Regionalrennen“, {beimFest} etwa „beim Sommerfest“, {vorgaenger}, {liga} etwa „Dorfliga“,
+ * {jahr}). `ligapokal`: Ein Rivale steht nach dem letzten Spieltag an der Spitze der Kampfliga (ADR 0032). Vorläufig, abzunehmen.
  */
 export const AUSSCHNITT_TEXTE = {
   sieg: { schlagzeile: '{schild} siegt {imWettbewerb}', unterzeile: '{gestuet} {beimFest}' },
+  ligapokal: { schlagzeile: '{gestuet} holt den Ligapokal', unterzeile: 'Erster der {liga} im Kampf, Jahr {jahr}' },
   abschied: { schlagzeile: 'Abschied von {schild}', unterzeile: '{gestuet} verabschiedet sein Aushängeschild' },
   vorstellung: { schlagzeile: '{gestuet} stellt {schild} vor', unterzeile: 'Nachfolger von {vorgaenger}' },
 } as const satisfies Readonly<Record<AusschnittAnlass, { readonly schlagzeile: string; readonly unterzeile: string }>>;
@@ -115,6 +117,11 @@ export const PINNWAND_TEXTE = {
   nichtsGenannt: 'Noch niemand genannt.',
   nennungFrei: 'Nennungen frei.',
   selbstOffen: 'Selbst führen steht aus.',
+  /** Kampfliga (ADR 0032): nächster Gegner und Tabellenstand der Liga, in der das Gestüt zuletzt gekämpft hat. */
+  ligaGegner: 'Kampf {wann}: gegen {gegner} ({gestuet}).',
+  ligaHeute: 'diese Woche',
+  ligaWoche: 'in Woche {woche}',
+  ligaStand: '{liga}: Platz {platz} von {von}, {punkte}.',
   lehrauftragTitel: '{technik} für {name}',
   lehrauftrag: 'Bei {coach}: {wochen} von {gesamt} Wochen.',
   schlupfTitel: 'Ei von {mutter}',

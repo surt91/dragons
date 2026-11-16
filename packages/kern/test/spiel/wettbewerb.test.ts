@@ -80,8 +80,10 @@ describe('Saisonkalender: acht Festtage, drei Ligen', () => {
       // Je Liga ein Rennen je Rennklasse, ein Zielschießen, ein Kampf und die Schau: offene Klasse bzw. je Art eine Artklasse.
       const rennen = RENNKLASSE_REIHENFOLGE.length;
       const schau = f.klasse === 'offen' ? 1 : ARTKLASSEN.length;
-      const anzahl = { schau, rennen, zielschiessen: 1, kampf: 1 } satisfies Record<Disziplin, number>;
-      expect(f.veranstaltungen).toHaveLength(3 * (schau + rennen + 2));
+      // Kampf an jedem Spieltag der Kampfliga, in Woche 11 keiner (ADR 0032).
+      const kampf = f.wocheImJahr === 11 ? 0 : 1;
+      const anzahl = { schau, rennen, zielschiessen: 1, kampf } satisfies Record<Disziplin, number>;
+      expect(f.veranstaltungen).toHaveLength(3 * (schau + rennen + 1 + kampf));
       for (const liga of ['dorf', 'regional', 'koeniglich'] as const) {
         for (const disziplin of DISZIPLINEN) {
           const alle = f.veranstaltungen.filter((x) => x.liga === liga && x.disziplin === disziplin);
@@ -438,7 +440,7 @@ describe('Starts und Nennungen je Festtag', () => {
     for (let k = 1; k < 8; k++) expect(e.rangliste[k]!.ergebnis).toBeGreaterThanOrEqual(e.rangliste[k - 1]!.ergebnis);
     expect(e.platz).toBe(1 + e.rangliste.filter((x) => x.ergebnis < e.ergebnis).length);
     expect(e).toMatchObject({ liga: 'dorf', disziplin: 'rennen', veranstaltung: v.name, festtag: v.festtag, fuehrung: 'selbst', meisterschaft: false });
-    expect(e.preisgeld).toBe(v.preisgeld[e.platz - 1] ?? 0);
+    expect(e.preisgeld).toBe(v.preisgeld[e.platz! - 1] ?? 0);
     expect(r.stand.gestuet.geld).toBe(a.stand.gestuet.geld + e.preisgeld);
     expect(r.stand.wettbewerb.offeneStarts).toHaveLength(0);
     expect(r.stand.wettbewerb.ergebnisse).toEqual([e]);
@@ -484,7 +486,7 @@ describe('Starts und Nennungen je Festtag', () => {
     const schwachBest = werteStartAus(b.stand, b.vorbereitung.start.id, 1).ergebnis;
     const starkMittel = werteStartAus(a.stand, a.vorbereitung.start.id, 0.5).ergebnis;
     expect(starkMittel.ergebnis).toBeLessThan(schwachBest.ergebnis);
-    expect(starkMittel.platz).toBeLessThan(schwachBest.platz);
+    expect(starkMittel.platz!).toBeLessThan(schwachBest.platz!);
   });
 
   it('Schau: Das Ergebnis liegt immer im Korridor, Bindung und Eigenheiten berühren nie die Untergrenze', () => {
@@ -621,11 +623,11 @@ describe('Starts und Nennungen je Festtag', () => {
 
   it('ein selbst geführter Start je Festtag; wer selbst geführt wird, lässt sich umstellen', () => {
     const { s, ids, v } = rennstall(12);
-    expect(pruefeSelbstFuehren(s, v.festtag)).toBeNull();
+    expect(pruefeSelbstFuehren(s, v.id)).toBeNull();
     let t = bereiteStartVor(s, v.id, ids[0]!, { fuehrung: 'personal' }).stand;
-    expect(pruefeSelbstFuehren(t, v.festtag)).toBeNull();
+    expect(pruefeSelbstFuehren(t, v.id)).toBeNull();
     t = bereiteStartVor(t, v.id, ids[1]!, { fuehrung: 'selbst' }).stand;
-    expect(pruefeSelbstFuehren(t, v.festtag)).toMatch(/schon .* selbst/);
+    expect(pruefeSelbstFuehren(t, v.id)).toMatch(/schon .* selbst/);
     expect(() => bereiteStartVor(t, v.id, ids[2]!, { fuehrung: 'selbst' })).toThrow(/selbst/);
     expect(startaussicht(t, v.id, ids[2]!).selbstMoeglich).toBe(false);
     const [personalStart, selbstStart] = t.wettbewerb.offeneStarts;
@@ -870,7 +872,7 @@ describe('Startaussicht vor der Nennung (ADR 0001, 0014)', () => {
     expect(n.vorbereitung.gemessen).toBe(true);
     for (const x of z.stufen) {
       const e = werteStartAus(n.stand, n.vorbereitung.start.id, x.p).ergebnis;
-      expect(Math.abs(e.platz - x.platz)).toBeLessThanOrEqual(2);
+      expect(Math.abs(e.platz! - x.platz)).toBeLessThanOrEqual(2);
     }
     // Eine Talentspäherin der Stufe 3 ersetzt den Messstand.
     const expertin = { ...s, personal: [...s.personal, { id: 'm', name: 'Marga', rolle: 'wissenschaftler' as const, fach: 'talentspaeher' as const, stufe: 3, gehalt: 35 }] };

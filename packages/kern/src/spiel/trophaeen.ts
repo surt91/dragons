@@ -7,12 +7,13 @@
  * - **Stapel:** Platz 1–3 eines Starts, je Liga × Disziplin × Platz ein Stück (Platz 1 Pokal, 2 und 3 Rosette).
  * - **Einzelstücke:** der Sieg einer Meisterschaft (Meistertitel, statt eines Pokals im Stapel), jeder Championtitel
  *   eines Drachen (`CHAMPION_SIEGE` Siege in einer Disziplin), jede Ehrung der Jahreswertung (Rang 1 ist „Gestüt des
- *   Jahres“) und jeder anerkannte Farbschlag.
+ *   Jahres“, in der Kampfliga der Ligapokal, ADR 0032) und jeder anerkannte Farbschlag. Ein Ligakampf allein bringt kein Stück.
  */
 import { absoluteWoche, kalender } from './grundlagen.ts';
 import { DISZIPLIN_NAMEN, JAHRESWERTUNG, LIGEN } from './daten/wettbewerb.ts';
 import { GROSS_IN_LIGA, type Groesse, TROPHAEEN_FORM, TROPHAEEN_GROESSE, type TrophaeenArt } from './daten/trophaeenzimmer.ts';
-import { wertungsTitel } from './jahreswertung.ts';
+import { ehrenSiege, wertungsTitel } from './jahreswertung.ts';
+import { wertetAlsLiga } from './kampfliga-plan.ts';
 import { type Disziplin, type Liga, type Spielstand } from './typen.ts';
 import { istChampion, istMeistersieg, meistertitel } from './wettbewerb.ts';
 import { pokale } from './wettbewerb-anzeige.ts';
@@ -46,7 +47,7 @@ export interface Trophaee {
 
 const STUFE = { 1: 'gold', 2: 'silber', 3: 'bronze' } as const;
 const LIGA_WERT: Readonly<Record<Liga, number>> = { dorf: 1, regional: 2, koeniglich: 3 };
-const ART_FOLGE: Readonly<Record<TrophaeenArt, number>> = { meisterpokal: 0, championpokal: 1, ehrenteller: 2, urkunde: 3, pokal: 4, rosette: 5 };
+const ART_FOLGE: Readonly<Record<TrophaeenArt, number>> = { meisterpokal: 0, championpokal: 1, ligapokal: 2, ehrenteller: 3, urkunde: 4, pokal: 5, rosette: 6 };
 
 /** Wertvollere zuerst: Einzelstücke, dann Königlich vor Regional vor Dorf, Platz 1 vor 2 vor 3, dann das jüngere. */
 function vergleiche(a: Trophaee, b: Trophaee): number {
@@ -99,8 +100,10 @@ export function trophaeen(stand: Spielstand): Trophaee[] {
   for (const e of stand.wettbewerb.ehrungen ?? []) {
     const rang = Math.min(3, Math.max(1, e.rang)) as 1 | 2 | 3;
     const name = rang === 1 ? `${wertungsTitel(e.liga, e.disziplin)}, Jahr ${e.jahr}` : `Jahreswertung ${LIGEN[e.liga].bezeichnung} ${DISZIPLIN_NAMEN[e.disziplin]}, Platz ${rang}, Jahr ${e.jahr}`;
+    // Der Erste der Kampfliga bekommt den Ligapokal statt des Ehrentellers (ADR 0032); Zweiter und Dritter den Teller.
+    const art: TrophaeenArt = rang === 1 && wertetAlsLiga(e.disziplin) ? 'ligapokal' : 'ehrenteller';
     stuecke.push({
-      schluessel: `ehrung:${e.jahr}:${e.liga}:${e.disziplin}`, art: 'ehrenteller', name, liga: e.liga, disziplin: e.disziplin, platz: rang,
+      schluessel: `ehrung:${e.jahr}:${e.liga}:${e.disziplin}`, art, name, liga: e.liga, disziplin: e.disziplin, platz: rang,
       stufe: STUFE[rang], anzahl: 1, einzelstueck: true, woche: absoluteWoche(e.jahr, JAHRESWERTUNG.ehrungWoche), drachen: [],
     });
   }
@@ -115,13 +118,12 @@ export function trophaeen(stand: Spielstand): Trophaee[] {
 
 /**
  * Championtitel aus den Ergebnissen: Ein Drache trägt ihn in einer Disziplin ab dem Sieg, mit dem `istChampion` gilt
- * (`woche` = Woche dieses Siegs). Abgeleitet, nicht aus dem Titeltext.
+ * (`woche` = Woche dieses Siegs; Siege nach `ehrenSiege`, mit dem Ligapokal). Abgeleitet, nicht aus dem Titeltext.
  */
 export function championtitel(stand: Spielstand): { readonly drachenId: string; readonly disziplin: Disziplin; readonly woche: number }[] {
   const siege = new Map<string, number>();
   const titel: { drachenId: string; disziplin: Disziplin; woche: number }[] = [];
-  const ergebnisse = [...stand.wettbewerb.ergebnisse].filter((e) => e.platz === 1).sort((a, b) => a.woche - b.woche);
-  for (const e of ergebnisse) {
+  for (const e of ehrenSiege(stand)) {
     const k = `${e.drachenId}:${e.disziplin}`;
     const n = (siege.get(k) ?? 0) + 1;
     siege.set(k, n);

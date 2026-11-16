@@ -23,13 +23,14 @@ import type { SpielArt } from './daten/arten.ts';
 import {
   AUSHAENGESCHILD, LAUFBAHN, type Laufbahnphase, ZUECHTER, type ZuechterDef,
 } from './daten/rivalen.ts';
-import { ERGEBNIS_ARCHIV, LIGA_REIHENFOLGE, RIVALEN, RIVALEN_IDS, type RivaleId, type RivalenGestuetDef } from './daten/wettbewerb.ts';
+import { ERGEBNIS_ARCHIV, type Ligaausgang, RIVALEN, RIVALEN_IDS, type RivaleId, type RivalenGestuetDef } from './daten/wettbewerb.ts';
 import { erzeugeWildDrache, idealAllele } from './erzeugung.ts';
+import { generationImJahr, ligaIn, phaseIm, vonJahrDerGeneration } from './rivalen-laufbahn.ts';
 import { type Veranstaltung, veranstaltung } from './festtage.ts';
 import { absoluteWoche, aussehenVon, festerZufall, kalender, zufallsname } from './grundlagen.ts';
 import { stellwerte } from './stellwerte.ts';
 import type { Brief, Disziplin, Drache, Liga, Platzierung, Spielstand, StartErgebnis } from './typen.ts';
-import { inHeutigerEinheit, ordnungFuer, platzUnter } from './wettbewerb-einheit.ts';
+import { ehrenplatz, inHeutigerEinheit, ordnungFuer, platzUnter } from './wettbewerb-einheit.ts';
 import { feldBesetzung, gegnerfeld } from './wettbewerb-wertung.ts';
 
 // ---------------------------------------------------------------- Züchter
@@ -107,16 +108,6 @@ export interface AushaengeschildImJahr {
 const ORDNUNG_MAENNLICH = ['', ' der Zweite', ' der Dritte', ' der Vierte'];
 const ORDNUNG_WEIBLICH = ['', ' die Zweite', ' die Dritte', ' die Vierte'];
 
-/** Laufbahn beginnt je Gestüt versetzt (aus dem Weltsamen), damit nicht alle im selben Jahr abtreten. */
-function versatz(seed: number, id: RivaleId): number {
-  return festerZufall(seed, `aushaengeschild:${id}`).ganzzahl(0, AUSHAENGESCHILD.jahre - 1);
-}
-
-/** Generation, die in einem Spieljahr antritt (Jahre ≥ 1). */
-function generationImJahr(seed: number, id: RivaleId, jahr: number): number {
-  return Math.floor((Math.max(1, jahr) - 1 + versatz(seed, id)) / AUSHAENGESCHILD.jahre);
-}
-
 function schildName(seed: number, z: ZuechterDef, id: RivaleId, generation: number, geschlecht: Geschlecht): string {
   const n = z.namen.length;
   const start = festerZufall(seed, `aushaengeschild-name:${id}`).ganzzahl(0, n - 1);
@@ -139,7 +130,7 @@ export function aushaengeschildGeneration(seed: number, id: RivaleId, generation
   if (da) return da;
   const g = gestuetDef(id);
   const art = g.schwerpunkt;
-  const vonJahr = generation * AUSHAENGESCHILD.jahre - versatz(seed, id) + 1;
+  const vonJahr = vonJahrDerGeneration(seed, id, generation);
   const debut = absoluteWoche(vonJahr, 1);
   const zz = festerZufall(seed, `aushaengeschild:${id}:${generation}`);
   const kennung = `R-${id}-${generation}`;
@@ -177,18 +168,6 @@ export function aushaengeschildGeneration(seed: number, id: RivaleId, generation
   if (SCHILDER.size >= 500) SCHILDER.delete(SCHILDER.keys().next().value!);
   SCHILDER.set(schluessel, schild);
   return schild;
-}
-
-function phaseIm(laufbahnJahr: number): Laufbahnphase {
-  if (laufbahnJahr === 1) return 'jung';
-  if (laufbahnJahr === AUSHAENGESCHILD.jahre) return 'abschied';
-  return 'hoehe';
-}
-
-/** Liga eines Aushängeschilds in einem Abschnitt der Laufbahn: die Heimatliga, im ersten Jahr eine tiefer. */
-function ligaIn(z: ZuechterDef, phase: Laufbahnphase): Liga {
-  const i = LIGA_REIHENFOLGE.indexOf(z.heimatliga) - LAUFBAHN[phase].ligenTiefer;
-  return LIGA_REIHENFOLGE[Math.max(0, i)]!;
 }
 
 const IM_JAHR = new Map<string, AushaengeschildImJahr>();
@@ -352,10 +331,10 @@ export interface RivalenBegegnung {
   readonly woche: number;
   readonly liga: Liga;
   readonly disziplin: Disziplin;
-  /** Bester eigener Drache und sein Platz. */
+  /** Bester eigener Drache und sein Platz; im Ligakampf (ADR 0032) der eigene Kämpfer, ohne Platz (`null`). */
   readonly drachenId: string;
-  readonly unserPlatz: number;
-  /** Platz des Rivalen; `null`, wenn er nicht mehr bekannt ist (archivierte Rangliste, alte Wertung). */
+  readonly unserPlatz: number | null;
+  /** Platz des Rivalen; `null`, wenn er nicht mehr bekannt ist (archivierte Rangliste, alte Wertung) und im Ligakampf. */
   readonly seinPlatz: number | null;
   /** Name seines Starters (beim Aushängeschild dessen Name). */
   readonly drache: string;
@@ -379,6 +358,9 @@ function platzIn(e: StartErgebnis, x: Platzierung): number {
   const vor = ordnungFuer(e);
   return x.platz ?? 1 + e.rangliste.filter((y) => vor(y, x) < 0).length;
 }
+
+/** Ausgang einer Begegnung im Ligakampf. */
+const LIGA_AUSGANG = { sieg: 'sieg', unentschieden: 'gleichauf', niederlage: 'niederlage' } as const satisfies Readonly<Record<Ligaausgang, Ausgang>>;
 
 function ausgangAus(unser: number, sein: number | null): Ausgang {
   if (sein === null) return unser <= ERGEBNIS_ARCHIV.podest ? 'sieg' : 'offen';
@@ -404,7 +386,25 @@ function begegnungenAus(stand: Spielstand): Map<RivaleId, RivalenBegegnung[]> {
     }
     const besetzung = feldBesetzung(seed, v).filter((s) => !s.gast);
     if (besetzung.length === 0) continue;
-    const bester = eigene.reduce((a, b) => (b.platz < a.platz ? b : a));
+    // Ligakampf (ADR 0032): Begegnet ist nur der Gegner des Spieltags; der Ausgang ist der des Kampfs.
+    const liga = eigene.find((e) => e.ligakampf);
+    if (liga?.ligakampf) {
+      const g = RIVALEN.find((r) => r.name === liga.ligakampf!.gegner.gestuet);
+      if (g) {
+        ergebnis.get(g.id)!.push({
+          veranstaltungId: vId, veranstaltung: liga.veranstaltung, woche: liga.woche, liga: liga.liga, disziplin: liga.disziplin,
+          drachenId: liga.drachenId, unserPlatz: null, seinPlatz: null, drache: liga.ligakampf.gegner.name,
+          aushaengeschild: aushaengeschilderImFeld(seed, v).some((a) => a.rivale === g.id), ausgang: LIGA_AUSGANG[liga.ligakampf.ausgang],
+        });
+      }
+      continue;
+    }
+    const mitPlatz = eigene.flatMap((e) => {
+      const p = ehrenplatz(e);
+      return p === null ? [] : [{ e, p }];
+    });
+    if (mitPlatz.length === 0) continue;
+    const bester = mitPlatz.reduce((a, b) => (b.p < a.p ? b : a));
     // Die zuletzt gewertete Rangliste enthält alle eigenen Starter dieser Veranstaltung.
     const letzte = eigene[eigene.length - 1]!;
     const schilder = aushaengeschilderImFeld(seed, v);
@@ -422,8 +422,8 @@ function begegnungenAus(stand: Spielstand): Map<RivaleId, RivalenBegegnung[]> {
       const schild = schilder.find((a) => a.rivale === g.id);
       ergebnis.get(g.id)!.push({
         veranstaltungId: vId, veranstaltung: letzte.veranstaltung, woche: letzte.woche, liga: letzte.liga, disziplin: letzte.disziplin,
-        drachenId: bester.drachenId, unserPlatz: bester.platz, seinPlatz: sein, drache: schild ? schild.imJahr.schild.name : starter.name,
-        aushaengeschild: schild !== undefined, ausgang: ausgangAus(bester.platz, sein),
+        drachenId: bester.e.drachenId, unserPlatz: bester.p, seinPlatz: sein, drache: schild ? schild.imJahr.schild.name : starter.name,
+        aushaengeschild: schild !== undefined, ausgang: ausgangAus(bester.p, sein),
       });
     }
   }

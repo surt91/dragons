@@ -7,7 +7,8 @@
  *   1. `anschlagbrett(stand)` bzw. `festtagInWoche(stand.woche)` – was steht an, wer ist schon genannt?
  *      `startaussicht(stand, veranstaltungId, drachenId)` – Einschätzung und Gegner vor der Nennung
  *   2. `bereiteStartVor(stand, veranstaltungId, drachenId, { fuehrung })` – Nennung, Startgebühr, alles fürs Minispiel.
- *      Je Festtag führt der Züchter höchstens einen Start selbst, alle übrigen das Personal.
+ *      Je Festtag führt der Züchter höchstens einen Start selbst, alle übrigen das Personal. Ausnahme Kampfliga
+ *      (ADR 0032, vorläufig): Der Ligakampf belegt keine Nennung und darf zusätzlich selbst geführt werden.
  *   3. `werteStartAus(stand, startId, p)` – p aus dem Minispiel (0–1, nur der selbst geführte Start) oder `'coach'`
  * Nicht ausgewertete Starts löst am Wochenende das Personal auf (der beste Coach, mindestens der Stallbursche).
  */
@@ -18,8 +19,8 @@ import { type Phaenotyp } from '../genetik/phaenotyp.ts';
 import { BINDUNG, ERFAHRUNG, ZUWENDUNG } from './daten/drachenleben.ts';
 import { RUF } from './daten/wirtschaft.ts';
 import {
-  ARTIKEL, ASSISTENZ_P, DISZIPLIN, DISZIPLIN_NAMEN, ERGEBNIS_ARCHIV, LIGA_REIHENFOLGE, LIGEN, NENNUNGSLIMIT, RENNKLASSEN,
-  SELBST_GEFUEHRT_JE_FESTTAG,
+  ARTIKEL, ASSISTENZ_P, DISZIPLIN, DISZIPLIN_NAMEN, ERGEBNIS_ARCHIV, KAMPFLIGA, LIGA_REIHENFOLGE, LIGAAUSGANG_NAMEN, LIGEN,
+  NENNUNGSLIMIT, RENNKLASSEN, SELBST_GEFUEHRT_JE_FESTTAG, type Wettbewerbsmodus,
 } from './daten/wettbewerb.ts';
 import { type Zufall } from '../zufall.ts';
 import { bindungsZuwachs, bindungsstufe, deckeZufaelligAuf, erfahrungsZuwachs, mitBindung, mitLebensbuch } from './drachenleben.ts';
@@ -43,7 +44,8 @@ import {
 import type { KampfZug } from './minispiele/kampf.ts';
 import { type AushaengeschildImFeld, aushaengeschildFuer, aushaengeschilderImFeld, istAushaengeschild, mitAushaengeschildern } from './rivalen.ts';
 import { stellwerte } from './stellwerte.ts';
-import { direktKennzeichen, ergebnisText, gespeichertesErgebnisText, inHeutigerEinheit, ordnung, ordnungFuer, platzUnter } from './wettbewerb-einheit.ts';
+import { direktKennzeichen, ehrenplatz, ergebnisText, gespeichertesErgebnisText, inHeutigerEinheit, ordnung, ordnungFuer, platzUnter } from './wettbewerb-einheit.ts';
+import { ligaausgangAus } from './wettbewerb-kampf.ts';
 import { alsLeistung, ergebnisBeiP } from './wettbewerb-leistung.ts';
 import type { Zielschiessaufgabe } from './zielschiessen.ts';
 import { einsatzGrund } from './unterwegs.ts';
@@ -122,29 +124,55 @@ export interface Nennung {
   readonly veranstaltungId: string;
   readonly fuehrung: Fuehrung;
   readonly gewertet: boolean;
+  /** Wie die Disziplin wertet: Ein Ligakampf (`liga`) belegt keine der Nennungen und hat sein eigenes „selbst geführt“. */
+  readonly modus: Wettbewerbsmodus;
 }
 
 export interface Nennungen {
   readonly festtag: string;
+  /** Alle eigenen Starts des Festtags, auch die Ligakämpfe. */
   readonly starts: readonly Nennung[];
-  /** Noch freie Nennungen an diesem Festtag. */
+  /** Noch freie Nennungen an diesem Festtag (Ligakämpfe zählen nicht, ADR 0032). */
   readonly frei: number;
-  /** Drache, den der Züchter an diesem Festtag selbst führt (oder `null`). */
+  /** Drache, den der Züchter an diesem Festtag in einem Wettbewerb mit Feld selbst führt (oder `null`). */
   readonly selbstGefuehrt: string | null;
+}
+
+/** Modus einer gespeicherten Veranstaltung (unbekannte, etwa entfallene Veranstaltungen zählen wie ein Feld). */
+function modusVon(veranstaltungId: string, disziplin?: Disziplin): Wettbewerbsmodus {
+  if (disziplin) return DISZIPLIN[disziplin].modus;
+  try {
+    return DISZIPLIN[veranstaltung(veranstaltungId).disziplin].modus;
+  } catch {
+    return 'feld';
+  }
 }
 
 /** Eigene Starts eines Festtags (offen und gewertet). */
 export function nennungen(stand: Spielstand, festtagId: string): Nennungen {
   const starts: Nennung[] = [
     ...stand.wettbewerb.ergebnisse.filter((e) => e.festtag === festtagId)
-      .map((e) => ({ startId: e.startId, drachenId: e.drachenId, veranstaltungId: e.veranstaltungId, fuehrung: e.fuehrung, gewertet: true })),
+      .map((e) => ({ startId: e.startId, drachenId: e.drachenId, veranstaltungId: e.veranstaltungId, fuehrung: e.fuehrung, gewertet: true, modus: modusVon(e.veranstaltungId, e.disziplin) })),
     ...stand.wettbewerb.offeneStarts.filter((s) => s.festtag === festtagId)
-      .map((s) => ({ startId: s.id, drachenId: s.drachenId, veranstaltungId: s.veranstaltungId, fuehrung: s.fuehrung, gewertet: false })),
+      .map((s) => ({ startId: s.id, drachenId: s.drachenId, veranstaltungId: s.veranstaltungId, fuehrung: s.fuehrung, gewertet: false, modus: modusVon(s.veranstaltungId) })),
   ];
+  const imFeld = starts.filter((x) => belegtNennung(x.modus));
   return {
-    festtag: festtagId, starts, frei: Math.max(0, NENNUNGSLIMIT - starts.length),
-    selbstGefuehrt: starts.find((s) => s.fuehrung === 'selbst')?.drachenId ?? null,
+    festtag: festtagId, starts, frei: Math.max(0, NENNUNGSLIMIT - imFeld.length),
+    selbstGefuehrt: imFeld.find((s) => s.fuehrung === 'selbst')?.drachenId ?? null,
   };
+}
+
+/**
+ * Belegt ein Start dieses Modus eine der Nennungen des Festtags? Der Ligakampf nicht (ADR 0032, vorläufig): Er ist ein
+ * fester Termin des Gestüts und darf zusätzlich zum selbst geführten Start selbst ausgetragen werden.
+ */
+export function belegtNennung(modus: Wettbewerbsmodus): boolean {
+  switch (modus) {
+    case 'feld': return true;
+    case 'liga': return false;
+    default: return modus satisfies never;
+  }
 }
 
 /**
@@ -158,13 +186,23 @@ export function festtagNennbar(stand: Spielstand, festtagId: string): boolean {
   } catch {
     return false;
   }
-  if (f.woche !== stand.woche || nennungen(stand, festtagId).frei <= 0) return false;
+  if (f.woche !== stand.woche) return false;
   return Object.values(stand.drachen).some((d) => d.status === 'stall' && f.veranstaltungen.some((v) => pruefeStart(stand, v.id, d.id) === null));
 }
 
-/** Selbst geführter Start dieses Festtags, der noch auf das Minispiel wartet (Start-ID), sonst `null`. */
+/**
+ * Selbst geführter Start dieses Festtags, der noch auf das Minispiel wartet (Start-ID), sonst `null`. Mit Ligakampf kann
+ * es zwei geben (ADR 0032): zuerst der Start im Feld, dann der Ligakampf.
+ */
 export function offenerSelbstStart(stand: Spielstand, festtagId: string): string | null {
-  return stand.wettbewerb.offeneStarts.find((x) => x.festtag === festtagId && x.fuehrung === 'selbst')?.id ?? null;
+  return offeneSelbstStarts(stand, festtagId)[0] ?? null;
+}
+
+/** Alle selbst geführten Starts dieses Festtags, die noch auf das Minispiel warten: zuerst im Feld, dann Ligakämpfe. */
+export function offeneSelbstStarts(stand: Spielstand, festtagId: string): string[] {
+  const offen = stand.wettbewerb.offeneStarts.filter((x) => x.festtag === festtagId && x.fuehrung === 'selbst');
+  const imFeld = (x: { readonly veranstaltungId: string }) => belegtNennung(modusVon(x.veranstaltungId));
+  return [...offen.filter(imFeld), ...offen.filter((x) => !imFeld(x))].map((x) => x.id);
 }
 
 /**
@@ -176,13 +214,28 @@ export function festtagErledigt(stand: Spielstand, festtagId: string): boolean {
   return !festtagNennbar(stand, festtagId) && offenerSelbstStart(stand, festtagId) === null;
 }
 
-/** Kann der Züchter an diesem Festtag (noch) einen Start selbst führen? Grund oder `null`. `ausser`: Start-ID, die nicht zählt. */
-export function pruefeSelbstFuehren(stand: Spielstand, festtagId: string, ausser?: string): string | null {
-  const selbst = nennungen(stand, festtagId).starts.filter((s) => s.fuehrung === 'selbst' && s.startId !== ausser);
-  if (selbst.length < SELBST_GEFUEHRT_JE_FESTTAG) return null;
+/**
+ * Kann der Züchter in dieser Veranstaltung (noch) selbst führen? Grund oder `null`. Je Festtag ein selbst geführter
+ * Start im Feld und einer in der Kampfliga (`SELBST_GEFUEHRT_JE_FESTTAG`, ADR 0014, 0032). `ausser`: Start-ID, die nicht zählt.
+ */
+export function pruefeSelbstFuehren(stand: Spielstand, veranstaltungId: string, ausser?: string): string | null {
+  let v: Veranstaltung;
+  try {
+    v = veranstaltung(veranstaltungId);
+  } catch (e) {
+    return (e as Error).message;
+  }
+  const modus = DISZIPLIN[v.disziplin].modus;
+  const selbst = nennungen(stand, v.festtag).starts.filter((s) => s.fuehrung === 'selbst' && s.startId !== ausser && s.modus === modus);
+  if (selbst.length < SELBST_GEFUEHRT_JE_FESTTAG[modus]) return null;
   const name = stand.drachen[selbst[0]!.drachenId]?.rufname ?? selbst[0]!.drachenId;
-  return `Du führst heute schon ${name} selbst.`;
+  return SELBST_TEXT[modus](name);
 }
+
+const SELBST_TEXT = {
+  feld: (name: string) => `Du führst heute schon ${name} selbst.`,
+  liga: (name: string) => `Du kämpfst heute schon mit ${name} selbst.`,
+} as const satisfies Readonly<Record<Wettbewerbsmodus, (name: string) => string>>;
 
 // ---------------------------------------------------------------- Starts
 
@@ -214,7 +267,7 @@ export interface Startvorbereitung {
   readonly einfluesse: readonly KorridorEinfluss[];
   /** Die Gegner, wie man sie sieht (keine Zahlen außer aus früheren Begegnungen). */
   readonly gegner: readonly GegnerAnzeige[];
-  /** Im Kampf der zugeloste Gegner (mit Aushängeschild), sonst `null`. Er steht nicht in `feld`: Sein Ergebnis entsteht im Kampf. */
+  /** Im Ligakampf der Gegner laut Spielplan (mit Aushängeschild), sonst `null`. Er steht nicht in `feld`: Sein Ergebnis entsteht im Kampf. */
   readonly kampfgegner: GegnerAnzeige | null;
   /** Wer den Start führt: der Züchter selbst (Minispiel) oder das Personal. */
   readonly fuehrung: Fuehrung;
@@ -256,21 +309,21 @@ export function pruefeStart(stand: Spielstand, veranstaltungId: string, drachenI
   if (klasse) return klasse;
   const n = nennungen(stand, v.festtag);
   if (n.starts.some((s) => s.drachenId === drachenId)) return `${d.rufname} ist heute schon genannt.`;
-  if (einerJeGestuet(v) && n.starts.some((s) => s.veranstaltungId === v.id)) return EINER_JE_GESTUET_TEXT;
-  if (n.frei <= 0) return `Alle ${NENNUNGSLIMIT} Nennungen sind vergeben.`;
+  const modus = DISZIPLIN[v.disziplin].modus;
+  if (einerJeGestuet(modus) && n.starts.some((s) => s.veranstaltungId === v.id)) return EINER_JE_GESTUET_TEXT;
+  if (belegtNennung(modus) && n.frei <= 0) return `Alle ${NENNUNGSLIMIT} Nennungen sind vergeben.`;
   if (stand.gestuet.geld < v.startgebuehr && !LIGEN[v.liga].nenngeldStunden) return 'Nicht genug Geld für die Startgebühr.';
   return null;
 }
 
-/** Sperrgrund, wenn im Zweikampf schon ein eigener Drache genannt ist (so wird nie gegen einen eigenen gelost). */
-export const EINER_JE_GESTUET_TEXT = 'Im Ring kämpft je Gestüt nur ein Drache.';
+/** Sperrgrund, wenn in der Kampfliga schon ein eigener Drache genannt ist (je Gestüt und Spieltag ein Kämpfer). */
+export const EINER_JE_GESTUET_TEXT = 'Je Gestüt kämpft an einem Spieltag ein Drache.';
 
-/** Startet je Gestüt nur ein Drache in dieser Veranstaltung? (im Zweikampf, `DisziplinDef.modus`) */
-function einerJeGestuet(v: Veranstaltung): boolean {
-  const modus = DISZIPLIN[v.disziplin].modus;
+/** Startet je Gestüt nur ein Drache in dieser Veranstaltung? (Kampfliga, `DisziplinDef.modus`) */
+function einerJeGestuet(modus: Wettbewerbsmodus): boolean {
   switch (modus) {
     case 'feld': return false;
-    case 'zweikampf': return true;
+    case 'liga': return true;
     default: return modus satisfies never;
   }
 }
@@ -324,7 +377,7 @@ export function bereiteStartVor(
   const grund = pruefeStart(stand, veranstaltungId, drachenId);
   if (grund) throw new Spielfehler('startNichtMoeglich', grund);
   const v = veranstaltung(veranstaltungId);
-  const selbstGrund = pruefeSelbstFuehren(stand, v.festtag);
+  const selbstGrund = pruefeSelbstFuehren(stand, v.id);
   const fuehrung: Fuehrung = optionen.fuehrung ?? (selbstGrund ? 'personal' : 'selbst');
   if (fuehrung === 'selbst' && selbstGrund) throw new Spielfehler('selbstGefuehrtVergeben', selbstGrund);
   const d = eigenerDrache(stand, drachenId);
@@ -354,7 +407,7 @@ export function bereiteStartVor(
   };
 }
 
-/** Die Gegner, wie man sie vor dem Start sieht, und im Kampf der Losgegner. */
+/** Die Gegner, wie man sie vor dem Start sieht, und im Ligakampf der Gegner laut Spielplan. */
 function gegnerSicht(stand: Spielstand, v: Veranstaltung): Pick<Startvorbereitung, 'gegner' | 'kampfgegner'> {
   const gegner = gegnerAnzeigen(stand, v, gegnerfeld(stand.zufall.seed, v, stellwerte(stand)));
   const los = kampfgegnerIndex(stand.zufall.seed, v);
@@ -365,7 +418,7 @@ function gegnerSicht(stand: Spielstand, v: Veranstaltung): Pick<Startvorbereitun
 export function pruefeFuehrung(stand: Spielstand, startId: string, fuehrung: Fuehrung): string | null {
   const start = stand.wettbewerb.offeneStarts.find((s) => s.id === startId);
   if (!start) return 'Dieser Start ist nicht mehr offen.';
-  if (fuehrung === 'selbst') return pruefeSelbstFuehren(stand, start.festtag, startId);
+  if (fuehrung === 'selbst') return pruefeSelbstFuehren(stand, start.veranstaltungId, startId);
   return null;
 }
 
@@ -423,10 +476,16 @@ function bedingungenDesStarts(stand: Spielstand, start: Start) {
 
 /**
  * Das Feld vor dem eigenen Start: die Gegner mit ihrem Ergebnis und schon gewertete eigene Starts (in der heutigen
- * Einheit), Bester zuerst. So sieht der Spieler im Minispiel, was er schlagen muss. Im Kampf fehlt der Losgegner,
- * solange der eigene Start noch offen ist (`gegnerImFeld`).
+ * Einheit), Bester zuerst. So sieht der Spieler im Minispiel, was er schlagen muss. In der Kampfliga ist das Feld leer:
+ * Dort zählt der eine Kampf gegen den Gegner laut Spielplan, keine Rangliste.
  */
 export function feldVor(stand: Spielstand, v: Veranstaltung): Platzierung[] {
+  const modus = DISZIPLIN[v.disziplin].modus;
+  switch (modus) {
+    case 'feld': break;
+    case 'liga': return [];
+    default: return modus satisfies never;
+  }
   const art = (x: Drache) => hauptart(x.artanteile) ?? undefined;
   return [
     ...gegnerImFeld(stand, v),
@@ -484,8 +543,22 @@ export function zugangsGrund(v: Veranstaltung): string {
  */
 export function zuchtRufDeckel(stand: Spielstand): number {
   let deckel = LIGEN[LIGA_REIHENFOLGE[0]!].rufBis;
-  for (const e of stand.wettbewerb.ergebnisse) if (e.platz <= 3) deckel = Math.max(deckel, LIGEN[e.liga].rufBis);
+  for (const e of stand.wettbewerb.ergebnisse) {
+    const platz = ehrenplatz(e);
+    if (platz !== null && platz <= 3) deckel = Math.max(deckel, LIGEN[e.liga].rufBis);
+  }
+  // Das Podest einer Ligatabelle am Jahresende zählt wie ein Podestplatz (ADR 0032).
+  for (const e of stand.wettbewerb.ehrungen) if (tabellenPodestZaehlt(DISZIPLIN[e.disziplin].modus) && e.rang <= 3) deckel = Math.max(deckel, LIGEN[e.liga].rufBis);
   return Math.min(deckel, RUF.zuchtHoechstens);
+}
+
+/** Zählt ein Podest der Jahreswertung wie ein Podestplatz (Ruf-Deckel der Zucht)? Nur in der Kampfliga, deren Kämpfe keinen Platz haben. */
+function tabellenPodestZaehlt(modus: Wettbewerbsmodus): boolean {
+  switch (modus) {
+    case 'feld': return false;
+    case 'liga': return true;
+    default: return modus satisfies never;
+  }
 }
 
 /**
@@ -519,9 +592,9 @@ export function istChampion(siegeInDisziplin: number): boolean {
   return siegeInDisziplin >= CHAMPION_SIEGE;
 }
 
-/** Ein Ergebnis, das einen Meistertitel bringt: Sieg in einer Meisterschaft. */
-export function istMeistersieg(e: { readonly meisterschaft: boolean; readonly platz: number }): boolean {
-  return e.meisterschaft && e.platz === 1;
+/** Ein Ergebnis, das einen Meistertitel bringt: Sieg in einer Meisterschaft (ein Ligakampf hat keinen Platz). */
+export function istMeistersieg(e: { readonly meisterschaft: boolean; readonly platz?: number }): boolean {
+  return e.meisterschaft && ehrenplatz(e) === 1;
 }
 
 /** Meistertitel einer Liga und Disziplin, z. B. „Dorfmeister Schau“. */
@@ -580,61 +653,41 @@ export function werteStartAus(
   const bed = bedingungenDesStarts(s, start);
   const aus = startErgebnis(v, start, bed, pWert, pWert === null ? ausfuehrung : null, zufall);
   const wert = aus.ergebnis;
-  const art = (x: Drache) => hauptart(x.artanteile) ?? undefined;
-  // Im Kampf kommt der Losgegner mit seinem Ergebnis aus diesem Kampf dazu (bei mittlerer Führung: aus jenem Kampf).
-  const losgegner = (ergebnis: number): Platzierung[] => {
-    const los = kampfgegnerIndex(s.zufall.seed, v);
-    const g = los === null ? undefined : gegnerfeld(s.zufall.seed, v, stellwerte(s))[los];
-    return g ? [{ name: g.name, gestuet: g.gestuet, ergebnis, eigen: false, art: g.art, ...(g.gast ? { gast: true } : {}) }] : [];
-  };
-  const ohneLosgegner = feldVor(s, v);
-  const andere = aus.gegner ? [...ohneLosgegner, ...losgegner(aus.gegner.ergebnis)] : ohneLosgegner;
-  const andereMittel = aus.gegner ? [...ohneLosgegner, ...losgegner(aus.gegner.mittel)] : ohneLosgegner;
-  const feld: Platzierung[] = [
-    ...andere,
-    { name: d.name, gestuet: s.gestuet.name, ergebnis: wert, eigen: true, drachenId: d.id, ...(art(d) ? { art: art(d) } : {}) },
-  ].sort(ordnung(v.disziplin));
-  const platz = platzUnter(v.disziplin, wert, andere.map((x) => x.ergebnis));
-  const platzMittel = platzUnter(v.disziplin, aus.mittel, andereMittel.map((x) => x.ergebnis));
-  const preisgeld = v.preisgeld[platz - 1] ?? 0;
   const einbehalten = start.gestundet ?? 0;
-  // Ruf: unter dem Deckel der Liga, und je Festtag nur für den besten eigenen Platz (was dort schon vergeben ist, zählt).
-  const ligaZuwachs = ligaRuf(s.gestuet.ruf, v.liga, LIGEN[v.liga].ruf[platz - 1] ?? 0);
-  const amFesttag = s.wettbewerb.ergebnisse.filter((e) => e.festtag === v.festtag).reduce((x, e) => x + e.rufAenderung, 0);
-  const rufAenderung = Math.max(0, ligaZuwachs.ruf - amFesttag);
-  const rufSchonVergeben = ligaZuwachs.ruf > 0 && rufAenderung < ligaZuwachs.ruf;
+  const modus = DISZIPLIN[v.disziplin].modus;
+  let w: Wertung;
+  switch (modus) {
+    case 'feld': w = feldWertung(s, v, d, wert, aus.mittel); break;
+    case 'liga': w = ligaWertung(s, v, aus); break;
+    default: return modus satisfies never;
+  }
 
   // Nach einer klaren Niederlage im Kampf selten eine leichte Blessur (eigener Zufallsstrom je Start).
   const blessurBis = aus.gegner ? ziehBlessur(s.zufall.seed, startId, d, aus.gegner.rueckstand, s.woche) : null;
 
   // Erfahrung, Bindung (nur selbst geführt), Lebensbuch, Titel.
   const vorher = d.erfahrung[v.disziplin];
-  const platzBonus = ERFAHRUNG.platzBonus[platz - 1] ?? (platz <= feld.length / 2 ? ERFAHRUNG.obereHaelfte : 0);
-  const erfahrung = erfahrungsZuwachs(vorher, ERFAHRUNG.jeStart + platzBonus);
+  const erfahrung = erfahrungsZuwachs(vorher, ERFAHRUNG.jeStart + w.erfahrungBonus);
   const ergebnis: StartErgebnis = {
     startId, veranstaltungId: v.id, veranstaltung: v.name, liga: v.liga, disziplin: v.disziplin, festtag: v.festtag,
     meisterschaft: v.meisterschaft, fuehrung, drachenId: d.id, woche: start.woche, p: aus.p, quelleP, ergebnis: wert,
     ...direktKennzeichen(v.disziplin),
-    ...(bed.korridor ? { basiswert: start.basiswert, korridor: start.korridor ?? bed.korridor } : {}), platzMittel,
-    platz, teilnehmer: feld.length, rangliste: feld, preisgeld, rufAenderung, erfahrung,
-    ...(einbehalten > 0 ? { einbehalten } : {}), ...(ligaZuwachs.gedeckelt ? { rufGedeckelt: true } : {}),
-    ...(rufSchonVergeben ? { rufAmFesttagVergeben: true } : {}),
-    ...(aus.gegner ? { zweikampf: { gegnerErgebnis: aus.gegner.ergebnis, baender: aus.gegner.baender } } : {}),
+    ...(bed.korridor ? { basiswert: start.basiswert, korridor: start.korridor ?? bed.korridor } : {}),
+    ...w.felder, preisgeld: w.preisgeld, erfahrung,
+    ...(einbehalten > 0 ? { einbehalten } : {}),
     ...(blessurBis !== null ? { blessurBis } : {}),
   };
   const jahr = kalender(v.woche).jahr;
   let x: Drache = { ...d, erfahrung: { ...d.erfahrung, [v.disziplin]: Math.min(ERFAHRUNG.max, vorher + erfahrung) } };
   const bisher = s.wettbewerb.ergebnisse.filter((e) => e.drachenId === d.id);
-  if (bisher.length === 0) x = mitLebensbuch(x, { woche: s.woche, art: 'ersterStart', text: `Erster Start: ${v.name}, Platz ${platz} von ${feld.length} mit ${ergebnisText(v.disziplin, wert)}.`, bezug: v.id });
-  const meister = istMeistersieg({ meisterschaft: v.meisterschaft, platz }) ? `${meistertitel(v.liga, v.disziplin)}, Jahr ${jahr}` : null;
+  if (bisher.length === 0) x = mitLebensbuch(x, { woche: s.woche, art: 'ersterStart', text: `Erster Start: ${v.name}, ${w.kurz}.`, bezug: v.id });
+  const platz = w.felder.platz ?? null;
+  const meister = istMeistersieg({ meisterschaft: v.meisterschaft, ...(platz !== null ? { platz } : {}) }) ? `${meistertitel(v.liga, v.disziplin)}, Jahr ${jahr}` : null;
   if (platz === 1) {
     x = mitLebensbuch({ ...x, titel: [...x.titel, `Sieger ${v.name}, Jahr ${jahr}`] }, { woche: s.woche, art: 'sieg', text: `Sieg: ${v.name}.`, bezug: v.id });
     if (meister) x = mitLebensbuch({ ...x, titel: [...x.titel, meister] }, { woche: s.woche, art: 'titel', text: `Titel: ${meister}.`, bezug: v.id });
-    const siege = bisher.filter((e) => e.platz === 1 && e.disziplin === v.disziplin).length + 1;
-    const champion = `Champion ${DISZIPLIN_NAMEN[v.disziplin]}`;
-    if (istChampion(siege) && !x.titel.includes(champion)) {
-      x = mitLebensbuch({ ...x, titel: [...x.titel, champion] }, { woche: s.woche, art: 'titel', text: `Titel: ${champion} nach ${siege} Siegen.` });
-    }
+    const siege = bisher.filter((e) => ehrenplatz(e) === 1 && e.disziplin === v.disziplin).length + 1;
+    x = mitChampiontitel(x, v.disziplin, siege, s.woche);
   }
   if (quelleP !== 'coach') x = mitBindung(x, x.bindung + bindungsZuwachs(x, lebensphase(x, s.woche), BINDUNG.startSelbst), s.woche).drache;
   // Beim Start zeigt sich manchmal eine beteiligte, noch unbekannte Eigenheit (z. B. Lampenfieber).
@@ -650,26 +703,28 @@ export function werteStartAus(
   // Ein selbst geführter Start kann einen Bindungsmoment auslösen (Brief; die App zeigt ihn als Fenster).
   const momente = schreibeBindungsmomente(s);
   s = momente.stand;
+  const rufAenderung = w.felder.rufAenderung;
   s = {
     ...s,
     gestuet: {
       ...s.gestuet,
-      geld: s.gestuet.geld + preisgeld - einbehalten,
+      geld: s.gestuet.geld + w.preisgeld - einbehalten,
       ruf: Math.min(100, Math.max(0, s.gestuet.ruf + rufAenderung)),
     },
     wettbewerb: {
       ...s.wettbewerb,
       offeneStarts: s.wettbewerb.offeneStarts.filter((o) => o.id !== startId),
       ergebnisse: [...s.wettbewerb.ergebnisse, ergebnis],
-      begegnungen: merkeBegegnungen(s.wettbewerb.begegnungen, v, feld, start.woche),
+      begegnungen: w.feld ? merkeBegegnungen(s.wettbewerb.begegnungen, v, w.feld, start.woche) : s.wettbewerb.begegnungen,
     },
   };
-  if (platz === 1) {
+  if (platz === 1 && w.feld) {
     const fest = festtag(v.festtag).name;
+    const feld = w.feld;
     const folgen = [
-      ...(preisgeld > 0 ? [`Preisgeld ${preisgeld} Gold`] : []),
+      ...(w.preisgeld > 0 ? [`Preisgeld ${w.preisgeld} Gold`] : []),
       ...(einbehalten > 0 ? [`Davon ${einbehalten} Gold für das angeschriebene Nenngeld`] : []),
-      ...(rufAenderung > 0 ? [`Ruf +${rufAenderung}`] : ligaZuwachs.gedeckelt ? [rufDeckelFolge(v.liga)] : rufSchonVergeben ? [RUF_JE_FESTTAG_TEXT] : []),
+      ...(rufAenderung > 0 ? [`Ruf +${rufAenderung}`] : w.felder.rufGedeckelt ? [rufDeckelFolge(v.liga)] : w.felder.rufAmFesttagVergeben ? [RUF_JE_FESTTAG_TEXT] : []),
     ];
     s = schreibeBrief(s, {
       art: 'urkunde', absender: `${ABSENDER.festkomitee} ${v.name}`, betreff: `Siegerurkunde für ${d.rufname}`,
@@ -683,6 +738,78 @@ export function werteStartAus(
     });
   }
   return { stand: s, ergebnis, bindungsmomente: momente.briefe };
+}
+
+/**
+ * Trägt den Championtitel einer Disziplin ein, wenn der Drache mit `siege` Siegen die Schwelle erreicht (`istChampion`)
+ * und ihn noch nicht trägt. Für Siege im Feld und für den Ligapokal (`ehreGestuete`, ADR 0032).
+ */
+export function mitChampiontitel(d: Drache, disziplin: Disziplin, siege: number, woche: number): Drache {
+  const champion = `Champion ${DISZIPLIN_NAMEN[disziplin]}`;
+  if (!istChampion(siege) || d.titel.includes(champion)) return d;
+  return mitLebensbuch({ ...d, titel: [...d.titel, champion] }, { woche, art: 'titel', text: `Titel: ${champion} nach ${siege} Siegen.` });
+}
+
+/** Was eine Wertung je Modus zum Ergebnis beiträgt (`werteStartAus`). */
+interface Wertung {
+  readonly felder: Pick<StartErgebnis, 'platz' | 'platzMittel' | 'teilnehmer' | 'rangliste' | 'rufAenderung' | 'rufGedeckelt' | 'rufAmFesttagVergeben' | 'zweikampf' | 'ligakampf'>;
+  readonly preisgeld: number;
+  /** Zuschlag auf `ERFAHRUNG.jeStart`. */
+  readonly erfahrungBonus: number;
+  /** Kurz für das Lebensbuch, z. B. „Platz 2 von 8 mit 71,4 Punkte“ bzw. „Sieg gegen Rotwind“. */
+  readonly kurz: string;
+  /** Das Feld mit dem eigenen Drachen (für Begegnungen und Urkunde); `null` in der Kampfliga. */
+  readonly feld: readonly Platzierung[] | null;
+}
+
+/** Wertung im Feld: Platz in der Rangliste, Preisgeld und Ruf nach Platz (Ruf je Festtag nur für den besten eigenen Platz). */
+function feldWertung(s: Spielstand, v: Veranstaltung, d: Drache, wert: number, mittel: number): Wertung {
+  const art = (x: Drache) => hauptart(x.artanteile) ?? undefined;
+  const andere = feldVor(s, v);
+  const feld: Platzierung[] = [
+    ...andere,
+    { name: d.name, gestuet: s.gestuet.name, ergebnis: wert, eigen: true, drachenId: d.id, ...(art(d) ? { art: art(d) } : {}) },
+  ].sort(ordnung(v.disziplin));
+  const platz = platzUnter(v.disziplin, wert, andere.map((x) => x.ergebnis));
+  const platzMittel = platzUnter(v.disziplin, mittel, andere.map((x) => x.ergebnis));
+  // Ruf: unter dem Deckel der Liga, und je Festtag nur für den besten eigenen Platz (was dort schon vergeben ist, zählt).
+  const ligaZuwachs = ligaRuf(s.gestuet.ruf, v.liga, LIGEN[v.liga].ruf[platz - 1] ?? 0);
+  const amFesttag = s.wettbewerb.ergebnisse.filter((e) => e.festtag === v.festtag).reduce((x, e) => x + e.rufAenderung, 0);
+  const rufAenderung = Math.max(0, ligaZuwachs.ruf - amFesttag);
+  const rufSchonVergeben = ligaZuwachs.ruf > 0 && rufAenderung < ligaZuwachs.ruf;
+  return {
+    felder: {
+      platzMittel, platz, teilnehmer: feld.length, rangliste: feld, rufAenderung,
+      ...(ligaZuwachs.gedeckelt ? { rufGedeckelt: true } : {}), ...(rufSchonVergeben ? { rufAmFesttagVergeben: true } : {}),
+    },
+    preisgeld: v.preisgeld[platz - 1] ?? 0,
+    erfahrungBonus: ERFAHRUNG.platzBonus[platz - 1] ?? (platz <= feld.length / 2 ? ERFAHRUNG.obereHaelfte : 0),
+    kurz: `Platz ${platz} von ${feld.length} mit ${ergebnisText(v.disziplin, wert)}`,
+    feld,
+  };
+}
+
+/**
+ * Wertung eines Ligakampfs (ADR 0032): Sieg, Unentschieden oder Niederlage nach Bändern, die Siegprämie (beim
+ * Unentschieden ein Teil), Erfahrung mit Zuschlag nach Ausgang; kein Platz, kein Ruf (Ruf gibt die Ehrung am Jahresende).
+ */
+function ligaWertung(s: Spielstand, v: Veranstaltung, aus: ReturnType<typeof startErgebnis>): Wertung {
+  if (!aus.gegner) throw new Spielfehler('keinKampf', `${v.id} hat keinen Gegner.`);
+  const ausgang = ligaausgangAus(aus.gegner.baender);
+  const g = gegnerSicht(s, v).kampfgegner;
+  if (!g) throw new Spielfehler('keinKampf', `${v.id} hat keinen Gegner.`);
+  const gegner = { name: g.name, gestuet: g.gestuet, art: g.art };
+  return {
+    felder: {
+      teilnehmer: 2, rangliste: [], rufAenderung: 0,
+      zweikampf: { gegnerErgebnis: aus.gegner.ergebnis, baender: aus.gegner.baender },
+      ligakampf: { gegner, ausgang },
+    },
+    preisgeld: Math.round(KAMPFLIGA.siegpraemie[v.liga] * KAMPFLIGA.praemie[ausgang]),
+    erfahrungBonus: KAMPFLIGA.erfahrung[ausgang],
+    kurz: `${LIGAAUSGANG_NAMEN[ausgang]} gegen ${gegner.name}`,
+    feld: null,
+  };
 }
 
 /** Merkt sich je Rivalen-Gestüt die Begegnung bei dieser Veranstaltung (Platz in der vollständigen Rangliste). */

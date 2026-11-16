@@ -13,8 +13,9 @@ import { KAMPF_AUSSICHT, RINGREGELN, type RingregelDef } from './daten/minispiel
 import { erzeugePilot } from './minispiele/kampf.ts';
 import { ringregelVon } from './festtage.ts';
 import { stellwerte } from './stellwerte.ts';
-import { inHeutigerEinheit, kampfwertung, ordnung, ordnungFuer, platzUnter } from './wettbewerb-einheit.ts';
+import { ehrenplatz, inHeutigerEinheit, kampfwertung, ordnung, ordnungFuer, platzUnter } from './wettbewerb-einheit.ts';
 import { aufgabenSeed, ergebnisBeiP } from './wettbewerb-leistung.ts';
+import { ligaausgangAus } from './wettbewerb-kampf.ts';
 import {
   type GegnerAnzeige, type Nennung, type Nennungen, gegnerAnzeigen, gestundeteGebuehr, nennungen, personalFuer, pruefeSelbstFuehren,
   pruefeStart, rufDeckelText, startzahlenSichtbar, zugangsGrund,
@@ -70,7 +71,7 @@ export interface Startaussicht {
   readonly einfluesse: readonly KorridorEinfluss[];
   /** Die Gegner: Gestüt, Art, Name und die letzte Begegnung mit diesem Gestüt in Liga und Disziplin. */
   readonly gegner: readonly GegnerAnzeige[];
-  /** Im Kampf der zugeloste Gegner (er steht auch in `gegner`), sonst `null`. */
+  /** Im Ligakampf der Gegner laut Spielplan (er steht auch in `gegner`), sonst `null`. */
   readonly kampfgegner: GegnerAnzeige | null;
   /** Teilnehmer der Rangliste: NPCs, bereits gewertete eigene Starts und dieser Drache. */
   readonly teilnehmer: number;
@@ -151,7 +152,7 @@ export function startaussicht(stand: Spielstand, veranstaltungId: string, drache
     const besterPlatz = Math.min(...plaetze);
     const schlechtesterPlatz = Math.max(...plaetze);
     text = siegquote !== null
-      ? `${EINSCHAETZUNG_NAMEN[einschaetzung].charAt(0).toUpperCase()}${EINSCHAETZUNG_NAMEN[einschaetzung].slice(1)}: gewinnt etwa ${Math.round(siegquote * 10) * 10} % der Kämpfe gegen den Losgegner.`
+      ? `${EINSCHAETZUNG_NAMEN[einschaetzung].charAt(0).toUpperCase()}${EINSCHAETZUNG_NAMEN[einschaetzung].slice(1)}: gewinnt etwa ${Math.round(siegquote * 10) * 10} % der Kämpfe gegen diesen Gegner.`
       : einschaetzung === 'chancenlos'
       ? `Chancenlos: bestenfalls Platz ${bestenfalls} von ${teilnehmer}.`
       : besterPlatz === schlechtesterPlatz
@@ -165,15 +166,15 @@ export function startaussicht(stand: Spielstand, veranstaltungId: string, drache
       personal: personal ? stufe(personal.erwartungP, personal.name) : null,
     } : null,
     einfluesse: korridorEinfluesse(stand, d, v), gegner: anzeigen, kampfgegner: los === null ? null : anzeigen[los] ?? null, teilnehmer,
-    startgebuehr: v.startgebuehr, gestundet: gestundeteGebuehr(stand, v), selbstMoeglich: pruefeSelbstFuehren(stand, v.festtag) === null,
+    startgebuehr: v.startgebuehr, gestundet: gestundeteGebuehr(stand, v), selbstMoeglich: pruefeSelbstFuehren(stand, v.id) === null,
     assistenzmodus: stand.einstellungen.assistenzmodus, einschaetzung, text,
     zuSchlagen: bestenZuerst.length > 0 ? { sieg: bestenZuerst[0]!, podest: bestenZuerst[2] ?? null } : null,
   };
 }
 
 /**
- * Einschätzung je Modus der Disziplin: im Feld nach dem Platz (wie bisher), im Zweikampf nach der Siegquote gegen den
- * Losgegner (`kampfSiegquote`) – dort zählt vor allem der Sieg, der Platz unter den Siegern hängt an wenigen Punkten.
+ * Einschätzung je Disziplin: im Feld nach dem Platz, im Ligakampf nach der Siegquote gegen den Gegner laut Spielplan
+ * (`kampfSiegquote`) – dort zählt nur der Ausgang.
  */
 function einschaetzungDerDisziplin(a: Minispielaufgabe, nachPlatz: Einschaetzung): { readonly einschaetzung: Einschaetzung; readonly siegquote: number | null } {
   switch (a.disziplin) {
@@ -188,15 +189,15 @@ function einschaetzungDerDisziplin(a: Minispielaufgabe, nachPlatz: Einschaetzung
 }
 
 /**
- * Wie oft der Drache gegen seinen Losgegner gewinnt, durchschnittlich bis aufmerksam geführt (`KAMPF_AUSSICHT`): Anteil
- * der Siege aus Kämpfen mit verschiedenen Piloten (eigene Seeds, der Kampf selbst bleibt derselbe).
+ * Wie oft der Drache gegen seinen Gegner gewinnt, durchschnittlich bis aufmerksam geführt (`KAMPF_AUSSICHT`): Anteil
+ * der Siege nach Bändern (`ligaausgangAus`) aus Kämpfen mit verschiedenen Piloten (eigene Seeds, der Kampf bleibt derselbe).
  */
 export function kampfSiegquote(a: Extract<Minispielaufgabe, { disziplin: 'kampf' }>): number {
   const k = KAMPF_AUSSICHT;
   let siege = 0;
   for (let i = 0; i < k.versuche; i++) {
     const p = k.p[i % k.p.length]!;
-    if (kampfwertung(kampfBeiP(a, p, erzeugePilot(p, aufgabenSeed(a.aufgabe.seed, `aussicht:${i}`))).eigen).sieg) siege++;
+    if (ligaausgangAus(kampfBeiP(a, p, erzeugePilot(p, aufgabenSeed(a.aufgabe.seed, `aussicht:${i}`))).baender) === 'sieg') siege++;
   }
   return siege / k.versuche;
 }
@@ -211,7 +212,7 @@ export interface AnschlagEintrag {
   readonly rufHinweis: string | null;
   /** Eigene Nennungen bei dieser Veranstaltung. */
   readonly genannt: readonly Nennung[];
-  /** Im Kampf: die Ringregel (Name, was sie bevorzugt) und der zugeloste Gegner; sonst `null`. */
+  /** Im Ligakampf: die Ringregel (Name, was sie bevorzugt) und der Gegner laut Spielplan; sonst `null`. */
   readonly kampf: { readonly ringregel: RingregelDef; readonly gegner: GegnerAnzeige | null } | null;
 }
 
@@ -246,7 +247,7 @@ export function anschlagbrett(stand: Spielstand): Anschlagbrett {
   };
 }
 
-/** Ringregel und Losgegner einer Kampf-Veranstaltung (`null` bei anderen Disziplinen). */
+/** Ringregel und Gegner laut Spielplan eines Spieltags der Kampfliga (`null` bei anderen Disziplinen). */
 export function kampfAushang(stand: Spielstand, v: Veranstaltung): AnschlagEintrag['kampf'] {
   const los = kampfgegnerIndex(stand.zufall.seed, v);
   if (los === null) return null;
@@ -271,14 +272,16 @@ export interface Pokal {
 }
 
 /**
- * Pokale und Rosetten (Plätze 1–3) für Pokalschrank und Boxtür, abgeleitet aus den Ergebnissen.
- * Mit `drachenId` nur die eines Drachen.
+ * Pokale und Rosetten (Plätze 1–3) für Pokalschrank und Boxtür, abgeleitet aus den Ergebnissen (`ehrenplatz`: ein
+ * Ligakampf bringt keinen; den Ligapokal gibt die Ehrung am Jahresende, `trophaeen`). Mit `drachenId` nur die eines Drachen.
  */
 export function pokale(stand: Spielstand, drachenId?: string): Pokal[] {
   return stand.wettbewerb.ergebnisse
-    .filter((e) => e.platz <= 3 && (drachenId === undefined || e.drachenId === drachenId))
-    .map((e) => {
-      const platz = e.platz as 1 | 2 | 3;
+    .flatMap((e) => {
+      const p = ehrenplatz(e);
+      return p !== null && p <= 3 && (drachenId === undefined || e.drachenId === drachenId) ? [{ e, platz: p as 1 | 2 | 3 }] : [];
+    })
+    .map(({ e, platz }) => {
       return {
         veranstaltungId: e.veranstaltungId, veranstaltung: e.veranstaltung, disziplin: e.disziplin, liga: e.liga,
         meisterschaft: e.meisterschaft, drachenId: e.drachenId, drache: stand.drachen[e.drachenId]?.name ?? e.drachenId, platz, woche: e.woche,

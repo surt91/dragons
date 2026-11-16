@@ -27,6 +27,7 @@ import { absoluteWoche, fuelleText, gebaeudeStufe } from './grundlagen.ts';
 import { type Belegung, type RasterGrund, freieLagen, gueltigeBelegung, pruefeLage } from './raster.ts';
 import { type Trophaee, championtitel, trophaeen, trophaeenGroesse } from './trophaeen.ts';
 import { istMeistersieg } from './wettbewerb.ts';
+import { ehrenplatz } from './wettbewerb-einheit.ts';
 import {
   type Aufstellung, type Ausstellstueck, type Disziplin, type Drache, type Ereignis, type Erinnerung, type Rasterlage,
   type Spielstand, Spielfehler, type StartErgebnis, type TrophaeenzimmerStand,
@@ -294,7 +295,7 @@ function lebtOderLebteHier(d: Drache): boolean {
 
 /** Siege, die ein erster waren, mit ihren Anlässen; älteste zuerst. */
 function ersteSchleifen(stand: Spielstand): { ergebnis: StartErgebnis; anlaesse: SchleifenAnlass[] }[] {
-  const siege = stand.wettbewerb.ergebnisse.filter((e) => e.platz === 1).map((e, i) => ({ e, i })).sort((a, b) => a.e.woche - b.e.woche || a.i - b.i);
+  const siege = stand.wettbewerb.ergebnisse.filter((e) => ehrenplatz(e) === 1).map((e, i) => ({ e, i })).sort((a, b) => a.e.woche - b.e.woche || a.i - b.i);
   const drachen = new Set<string>();
   const disziplinen = new Set<Disziplin>();
   const liste: { ergebnis: StartErgebnis; anlaesse: SchleifenAnlass[] }[] = [];

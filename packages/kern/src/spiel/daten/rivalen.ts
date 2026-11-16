@@ -154,13 +154,18 @@ export const AUSHAENGESCHILD = {
   erfahrung: 40,
 } as const;
 
-/** Wozu ein Züchter schreibt. */
-export type RivalenAnlass = 'glueckwunsch' | 'stichelei' | 'abschied' | 'vorstellung';
+/**
+ * Wozu ein Züchter schreibt. `ligasieg` und `liganiederlage` (ADR 0032): nach dem direkten Ligakampf gegen sein Gestüt –
+ * ein eigener Sieg gegen seinen Kämpfer bzw. eine Niederlage gegen sein Aushängeschild.
+ */
+export type RivalenAnlass = 'glueckwunsch' | 'stichelei' | 'ligasieg' | 'liganiederlage' | 'abschied' | 'vorstellung';
 
 /** Je Anlass: Zählt der Brief zur Grenze `RIVALEN_POST.jeRivaleUndJahr`? Abschied und Vorstellung kommen ohnehin einmal je Aushängeschild. */
 export const RIVALEN_ANLASS = {
   glueckwunsch: { zaehltZurGrenze: true },
   stichelei: { zaehltZurGrenze: true },
+  ligasieg: { zaehltZurGrenze: true },
+  liganiederlage: { zaehltZurGrenze: true },
   abschied: { zaehltZurGrenze: false },
   vorstellung: { zaehltZurGrenze: false },
 } as const satisfies Readonly<Record<RivalenAnlass, { readonly zaehltZurGrenze: boolean }>>;
@@ -182,7 +187,7 @@ export interface BriefVorlage {
 /**
  * Briefe je Charakterzug und Anlass (Ton: Alltag, siehe texte-und-hilfen.md). Platzhalter: `{name}`, `{er}`, `{ihn}`,
  * `{ihm}` für den Drachen des Rivalen (bei der Vorstellung der Nachfolger), `{vorgaenger}`, `{unser}` (Rufname des
- * eigenen Drachen), `{gestuet}` (eigenes Gestüt), `{dieVeranstaltung}` („die Dorfschau“, „das Dorfrennen“), `{imWettbewerb}` („in der Dorfschau“), `{beimFest}` („beim Frühlingsfest“), `{liga}`
+ * eigenen Drachen), `{gegner}` (sein Kämpfer im Ligakampf), `{gestuet}` (eigenes Gestüt), `{dieVeranstaltung}` („die Dorfschau“, „das Dorfrennen“), `{imWettbewerb}` („in der Dorfschau“), `{beimFest}` („beim Frühlingsfest“), `{liga}`
  * (Liga des Nachfolgers im ersten Jahr). Grußformel und Unterschrift setzt der Kern darunter.
  */
 export const RIVALEN_BRIEFE = {
@@ -197,6 +202,16 @@ export const RIVALEN_BRIEFE = {
       text: '{name} hat {beimFest} {dieVeranstaltung} gewonnen, wie es sich für ein Tier aus Haus Ammerland gehört. '
         + 'Dein {unser} hat sich wacker geschlagen.\n\nVier Generationen Stammbuch holt man nicht in ein paar Jahren auf. '
         + 'Ich bin gespannt, ob du es dennoch versuchst.',
+    },
+    ligasieg: {
+      betreff: 'Zum Kampf {beimFest}',
+      text: 'Dein {unser} hat {imWettbewerb} gegen unseren {gegner} gewonnen. Haus Ammerland nimmt eine Niederlage mit Haltung hin.\n\n'
+        + 'Die Tabelle ist lang, das Jahr auch. Wir sprechen uns am Ende der Saison.',
+    },
+    liganiederlage: {
+      betreff: 'Ein Wort zum Ligakampf',
+      text: '{name} hat deinen {unser} {beimFest} geschlagen, wie es sich für ein Tier aus Haus Ammerland gehört.\n\n'
+        + 'Ein Punkt in der Tabelle ist schnell verloren und schwer zurückgeholt.',
     },
     abschied: {
       betreff: '{name} verlässt den Ring',
@@ -220,6 +235,16 @@ export const RIVALEN_BRIEFE = {
       text: '{name} hat {dieVeranstaltung} gewonnen. Dein {unser} hat sich gut gehalten. Aber im Ring reicht gut gehalten nicht.\n\n'
         + 'Komm wieder. Ich sehe mir gern an, was du dazulernst.',
     },
+    ligasieg: {
+      betreff: 'Guter Kampf',
+      text: 'Dein {unser} hat {beimFest} unseren {gegner} geschlagen. Sauber gekämpft, das war verdient.\n\n'
+        + 'In der Liga zählt jeder Spieltag. Bleib dran.',
+    },
+    liganiederlage: {
+      betreff: 'Nach dem Ligakampf',
+      text: '{name} hat deinen {unser} {beimFest} geschlagen. Dein Drache hat sich gut gehalten, aber in der Tabelle zählt der Sieg.\n\n'
+        + 'Abgerechnet wird am Jahresende.',
+    },
     abschied: {
       betreff: '{name} hört auf',
       text: '{name} tritt nach diesem Jahr ab. {Er} war der beste Kämpfer, den ich in zehn Jahren gezogen habe.\n\n'
@@ -241,6 +266,15 @@ export const RIVALEN_BRIEFE = {
       betreff: 'Wie angekündigt',
       text: '{name} hat {dieVeranstaltung} gewonnen, und dein {unser} stand hinter {ihm}. In meinem Buch steht jetzt '
         + 'Kaltfurt vor {gestuet}.\n\nDabei bleibt es. Zwinger Kaltfurt will nach oben, und du stehst im Weg.',
+    },
+    ligasieg: {
+      betreff: 'Notiert',
+      text: 'Dein {unser} hat {beimFest} gegen unseren {gegner} gewonnen. Ich habe es eingetragen.\n\n'
+        + 'Zwei Punkte für dich. Am Ende der Saison rechne ich nach.',
+    },
+    liganiederlage: {
+      betreff: 'Zwei Punkte für uns',
+      text: '{name} hat deinen {unser} {beimFest} geschlagen. Ich habe es eingetragen.\n\nDie Tabelle lügt nicht.',
     },
     abschied: {
       betreff: '{name} geht',
@@ -264,6 +298,16 @@ export const RIVALEN_BRIEFE = {
       text: '{name} hat {dieVeranstaltung} gewonnen, ganz wie meine Rechnung es vorhersagte. Dein {unser} lag dahinter.\n\n'
         + 'Ich habe eine Vermutung, woran es lag. Sie betrifft die Linie, nicht deine Führung. Mehr verrate ich noch nicht.',
     },
+    ligasieg: {
+      betreff: 'Eine Beobachtung zum Kampf',
+      text: 'Dein {unser} hat {beimFest} unseren {gegner} geschlagen. Die Bänder sprachen eine klare Sprache.\n\n'
+        + 'Ich werde die Gänge in meinen Aufzeichnungen nachlesen.',
+    },
+    liganiederlage: {
+      betreff: 'Zum Ligakampf',
+      text: '{name} hat deinen {unser} {beimFest} geschlagen. Die Bänder sprachen eine klare Sprache.\n\n'
+        + 'Ich empfehle, die Ansagen genauer zu lesen.',
+    },
     abschied: {
       betreff: 'Abschluss einer Versuchsreihe',
       text: '{name} tritt nach diesem Jahr ab. Ich habe jeden Start festgehalten, die Aufzeichnungen füllen zwei Bände.\n\n'
@@ -285,6 +329,16 @@ export const RIVALEN_BRIEFE = {
       betreff: 'Ausnahmsweise wir',
       text: 'Stell dir vor: {name} hat {dieVeranstaltung} gewonnen. Ich kann es selbst kaum glauben. Dein {unser} wird es '
         + 'verschmerzen, hoffe ich.\n\nDen Becher Most bezahlst diesmal du. So ist es Sitte auf dem Land.',
+    },
+    ligasieg: {
+      betreff: 'Da staunt der ganze Hof',
+      text: 'Dein {unser} hat {beimFest} unseren {gegner} umgeschubst. Der hat danach erst mal eine Rübe gebraucht.\n\n'
+        + 'Gönn deinem Drachen was Gutes, er hat es sich verdient.',
+    },
+    liganiederlage: {
+      betreff: 'Unser {name} war heute dran',
+      text: '{name} hat deinen {unser} {beimFest} erwischt. Kommt vor, beim nächsten Mal ist es umgekehrt.\n\n'
+        + 'Schöne Grüße vom Hof.',
     },
     abschied: {
       betreff: '{name} geht auf die Weide',

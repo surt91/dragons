@@ -3,21 +3,21 @@
  * Neigung, die Paarungen einer Veranstaltung und der Sparringsgegner des Übungskampfs. Die Logik eines Kampfs selbst
  * steht in `minispiele/kampf.ts`; hier entsteht seine Aufgabe.
  *
- * Paarung (Einzelkampf an jedem Festtag): Die sieben Gegner einer Veranstaltung werden je Spiel und Veranstaltung fest
- * gemischt (`kampfLos`). Der erste ist der Gegner des eigenen Drachen – je Gestüt startet einer, also wird nie gegen
- * einen eigenen gelost; die übrigen sechs kämpfen paarweise gegeneinander. Startet kein eigener Drache, kämpft der
- * erste gegen einen Gastkämpfer, der nicht in der Rangliste steht. In jeder Paarung sagt einer an (der zweite) und der
- * andere antwortet (der erste); der eigene Drache antwortet immer, sein Gegner sagt an.
+ * Paarung (Kampfliga, ADR 0032): Wer an einem Spieltag gegen wen kämpft, sagt der Spielplan (`kampfliga-plan.ts`). Je
+ * Gestüt kämpft einer, also nie ein eigener gegen einen eigenen. Startet kein eigener Drache, kämpft sein Gegner laut
+ * Plan gegen einen Gastkämpfer, der nicht in der Tabelle steht. In jeder Paarung sagt einer an und der andere antwortet;
+ * der eigene Drache antwortet immer, sein Gegner sagt an.
  *
  * Ein Aushängeschild (ADR 0027) ist nur Name und Aussehen: Seine Kampfwerte kommen wie bei jedem Gegner aus Art, Liga
  * und Gestüt, nicht aus seinem Genom. So werden Rivalen nicht über die Generationen stärker.
  */
 import { type Phaenotyp } from '../genetik/phaenotyp.ts';
 import { type Handhabung, KAMPF, KOMMANDO, KOMMANDOS, type Kommando, ANSAGE } from './daten/minispiele.ts';
-import { type Kampfattribute, NPC_ARTWERTE, NPC_FELD } from './daten/wettbewerb.ts';
+import { type Kampfattribute, type Ligaausgang, NPC_ARTWERTE, NPC_FELD, type RivaleId } from './daten/wettbewerb.ts';
 import type { SpielArt } from './daten/arten.ts';
 import { erfahrungsFaktor } from './drachenleben.ts';
 import { type Veranstaltung, ringregelVon } from './festtage.ts';
+import type { Ligapaarung, Ligateam } from './kampfliga-plan.ts';
 import { auspraegung, festerZufall, phaenotypVon } from './grundlagen.ts';
 import { type Kaempfer, type Kampfaufgabe, type Kampfwerte, type Neigung, erzeugePilot, simuliereKampf } from './minispiele/kampf.ts';
 import type { Drache, Liga, Ringregel } from './typen.ts';
@@ -130,23 +130,7 @@ export function npcAnsager(seed: number, n: KampfNpc, fuehrungHoechstens: number
   return { ...kaempfer(werte, OHNE_TECHNIK), neigung: neigung(seed, n.schluessel, npcKampfwerte(n, false), n.art), fuehrung: Math.min(fuehrungHoechstens, n.p) };
 }
 
-// ---------------------------------------------------------------- Los und Paarungen
-
-/** Wie die sieben Gegner gemischt sind: der erste kämpft gegen den eigenen Drachen, die übrigen paarweise. */
-export function kampfLos(seed: number, v: Pick<Veranstaltung, 'id'>, anzahl: number): number[] {
-  const z = festerZufall(seed, `kampf-los:${v.id}`);
-  const x = Array.from({ length: anzahl }, (_, i) => i);
-  for (let i = x.length - 1; i > 0; i--) {
-    const j = Math.floor(z.zahl() * (i + 1));
-    [x[i], x[j]] = [x[j]!, x[i]!];
-  }
-  return x;
-}
-
-/** Index (im Gegnerfeld) des Gegners, gegen den der eigene Drache kämpft. */
-export function losgegner(seed: number, v: Pick<Veranstaltung, 'id'>, anzahl: number): number {
-  return kampfLos(seed, v, anzahl)[0]!;
-}
+// ---------------------------------------------------------------- Paarungen
 
 /** Gastkämpfer: ein durchschnittlicher Gegner der Liga (für den Gegner des Spielers, wenn kein eigener startet, und das Sparring). */
 export function gastkaempfer(seed: number, liga: Liga, schluessel: string, mittel: number, p: number, art?: SpielArt): KampfNpc {
@@ -166,10 +150,10 @@ export function gastkaempfer(seed: number, liga: Liga, schluessel: string, mitte
   return { art: gewaehlt, niveau: mittel, erfahrung: Math.round((e0 + e1) / 2), bindungO: 0, p, tagesform: 0, schluessel: `gast:${schluessel}` };
 }
 
-/** Ergebnis eines Kampfs zwischen zwei Gegnern: der erste antwortet, der zweite sagt an. */
+/** Ergebnis eines Kampfs zwischen zwei Gegnern: der erste antwortet, der zweite sagt an; dazu die Bänder am Ende. */
 export function npcKampf(
   seed: number, ringregel: Ringregel, schluessel: string, antwortet: KampfNpc, sagtAn: KampfNpc, fuehrungHoechstens: number, mitTagesform: boolean,
-): { readonly antwortet: number; readonly sagtAn: number } {
+): { readonly antwortet: number; readonly sagtAn: number; readonly baender: { readonly antwortet: number; readonly sagtAn: number } } {
   const a: Kampfaufgabe = {
     ringregel, seed: aufgabenSeed(seed, `kampf:${schluessel}`),
     eigen: kaempfer(npcKampfwerte(antwortet, mitTagesform), OHNE_TECHNIK),
@@ -177,37 +161,47 @@ export function npcKampf(
   };
   const z = simuliereKampf(a, erzeugePilot(Math.min(fuehrungHoechstens, antwortet.p), aufgabenSeed(seed, `pilot:${antwortet.schluessel}`)));
   const e = z.ergebnis!;
-  return { antwortet: rundeErgebnis('kampf', e.wertung.eigen), sagtAn: rundeErgebnis('kampf', e.wertung.gegner) };
+  return {
+    antwortet: rundeErgebnis('kampf', e.wertung.eigen), sagtAn: rundeErgebnis('kampf', e.wertung.gegner),
+    baender: { antwortet: z.eigen.baender, sagtAn: z.gegner.baender },
+  };
+}
+
+/** Ergebnis eines Gegners an einem Spieltag: Wertung ohne und mit verborgener Tagesform, Bänder am Ende (mit Tagesform). */
+export interface LigaNpcErgebnis {
+  readonly erwartet: number;
+  readonly ergebnis: number;
+  readonly ligakampf: { readonly baender: { readonly eigen: number; readonly gegner: number } };
 }
 
 /**
- * Ergebnisse aller Gegner einer Kampf-Veranstaltung ohne eigenen Drachen (erwartet: ohne, Ergebnis: mit verborgener
- * Tagesform): Der Losgegner kämpft gegen einen Gastkämpfer, die übrigen paarweise.
+ * Ergebnisse aller Gegner eines Spieltags ohne eigenen Drachen (`npcs` in der Reihenfolge von `mitglieder`): die
+ * Paarungen des Spielplans; der Gegner des eigenen Gestüts kämpft gegen den Gastkämpfer.
  */
-export function kampfFeld(
-  seed: number, v: Veranstaltung, npcs: readonly KampfNpc[], gast: KampfNpc, fuehrungHoechstens: number,
-): { readonly erwartet: number; readonly ergebnis: number }[] {
-  const los = kampfLos(seed, v, npcs.length);
+export function ligaFeld(
+  seed: number, v: Veranstaltung, mitglieder: readonly RivaleId[], paarungen: readonly Ligapaarung[], npcs: readonly KampfNpc[], gast: KampfNpc,
+  fuehrungHoechstens: number,
+): LigaNpcErgebnis[] {
   const ringregel = ringregelVon(v);
-  const erwartet: number[] = new Array<number>(npcs.length).fill(0);
-  const ergebnis: number[] = new Array<number>(npcs.length).fill(0);
-  const kaempfe: [number, KampfNpc, number | null, KampfNpc][] = [[los[0]!, npcs[los[0]!]!, null, gast]];
-  for (let i = 1; i + 1 < los.length; i += 2) kaempfe.push([los[i]!, npcs[los[i]!]!, los[i + 1]!, npcs[los[i + 1]!]!]);
-  if (los.length % 2 === 0) kaempfe.push([los[los.length - 1]!, npcs[los[los.length - 1]!]!, null, gast]);
-  for (const [i, a, j, b] of kaempfe) {
-    // Der Losgegner sagt an wie gegen den eigenen Drachen; in den übrigen Paarungen antwortet der erste.
-    const schluessel = `${v.id}:${i}:${j ?? 'gast'}`;
-    for (const mit of [false, true]) {
-      const r = j === null ? npcKampf(seed, ringregel, schluessel, b, a, fuehrungHoechstens, mit) : npcKampf(seed, ringregel, schluessel, a, b, fuehrungHoechstens, mit);
-      const ziel = mit ? ergebnis : erwartet;
-      if (j === null) ziel[i] = r.sagtAn;
-      else {
-        ziel[i] = r.antwortet;
-        ziel[j] = r.sagtAn;
-      }
+  const index = (t: RivaleId) => mitglieder.indexOf(t);
+  const neu: (LigaNpcErgebnis | undefined)[] = npcs.map(() => undefined);
+  const teamIndex = (t: Ligateam): number | null => {
+    switch (t) {
+      case 'eigen': return null;
+      default: return index(t);
     }
+  };
+  for (const p of paarungen) {
+    const i = teamIndex(p.antwortet);
+    const j = index(p.sagtAn);
+    const schluessel = `${v.id}:${i ?? 'gast'}:${j}`;
+    const a = i === null ? gast : npcs[i]!;
+    const ohne = npcKampf(seed, ringregel, schluessel, a, npcs[j]!, fuehrungHoechstens, false);
+    const mit = npcKampf(seed, ringregel, schluessel, a, npcs[j]!, fuehrungHoechstens, true);
+    neu[j] = { erwartet: ohne.sagtAn, ergebnis: mit.sagtAn, ligakampf: { baender: { eigen: mit.baender.sagtAn, gegner: mit.baender.antwortet } } };
+    if (i !== null) neu[i] = { erwartet: ohne.antwortet, ergebnis: mit.antwortet, ligakampf: { baender: { eigen: mit.baender.antwortet, gegner: mit.baender.sagtAn } } };
   }
-  return npcs.map((_, i) => ({ erwartet: erwartet[i]!, ergebnis: ergebnis[i]! }));
+  return neu.map((x) => x!);
 }
 
 /** Kampfaufgabe des eigenen Drachen gegen einen Gegner (seine Kampfwerte, seine Handhabung). */
@@ -238,4 +232,13 @@ export function probeKampfaufgabe(o: {
     ringregel: o.ringregel, seed: o.seed, eigen: kaempfer(kampfwerte(o.eigen), o.handhabung ?? OHNE_TECHNIK),
     gegner: { ...gegner, neigung: { ...gegner.neigung, finte } },
   };
+}
+
+/**
+ * Ausgang eines Ligakampfs nach den Bändern am Ende (ADR 0032): mehr Bänder ist ein Sieg, gleich viele ein Unentschieden.
+ * Die feine Wertung (Punkte der Gänge) entscheidet hier nicht; sie misst nur noch die Führung.
+ */
+export function ligaausgangAus(baender: { readonly eigen: number; readonly gegner: number }): Ligaausgang {
+  if (baender.eigen > baender.gegner) return 'sieg';
+  return baender.eigen < baender.gegner ? 'niederlage' : 'unentschieden';
 }

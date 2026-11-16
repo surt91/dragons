@@ -383,3 +383,13 @@ def tz_ausbau(stufe: int) -> dict[str, tuple[int, int, int, int]]:
 
 
 TZ_NAHT = 10
+
+
+# Wandkarte im Kontor (Fenster `karte`): Lage der Ausflugsziele, des Gestüts und der Stadt als Anteil des Bildes (u, v;
+# Norden oben). Dieselben Werte in packages/app/src/lib/karte.ts (`ZIEL_LAGE`, `GESTUET_LAGE`, `STADT_LAGE`), der Test
+# test/karte-bild.test.ts gleicht ab. Erzeugt in 1216 × 912 (Vielfache von 16), geliefert in 1200 × 900.
+KARTE = {
+    "breite": 1200, "hoehe": 900, "erzeugung": (1216, 912),
+    "lagen": {"wald": (0.33, 0.42), "kueste": (0.17, 0.7), "bergsee": (0.63, 0.27), "ruinen": (0.74, 0.56),
+              "wolkenkamm": (0.86, 0.16), "nebelinseln": (0.08, 0.2), "gestuet": (0.48, 0.6), "stadt": (0.58, 0.78)},
+}

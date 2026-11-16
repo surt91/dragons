@@ -88,7 +88,7 @@ describe('Wandkarte und Kontor', () => {
     expect(kartenAnsicht(k.wolkenkamm)).toBe('verborgen');
   });
 
-  it('Lagen im Bild; die Platzhalter-Skizze nutzt dieselben (werkzeuge/platzhalter.py)', () => {
+  it('Lagen im Bild; die gemalte Karte entstand mit denselben (werkzeuge/raeume/layout.py, KARTE)', () => {
     for (const l of [...Object.values(ZIEL_LAGE), GESTUET_LAGE, STADT_LAGE]) {
       expect(l.u).toBeGreaterThan(0.03);
       expect(l.u).toBeLessThan(0.97);
@@ -96,10 +96,11 @@ describe('Wandkarte und Kontor', () => {
       expect(l.v).toBeLessThan(0.97);
     }
     expect(Object.keys(ZIEL_LAGE).sort()).toEqual(Object.keys(AUSFLUGSZIELE).sort());
-    const py = Object.values(import.meta.glob<string>('../werkzeuge/platzhalter.py', { query: '?raw', import: 'default', eager: true }))[0]!;
-    for (const [ziel, l] of Object.entries(ZIEL_LAGE)) expect(py).toContain(`"${ziel}": (${l.u}, ${l.v})`);
-    expect(py).toContain(`KA_GESTUET, KA_STADT = (${GESTUET_LAGE.u}, ${GESTUET_LAGE.v}), (${STADT_LAGE.u}, ${STADT_LAGE.v})`);
-    expect(istPlatzhalter(KARTE_BILD)).toBe(true);
+    const fs = (globalThis as unknown as { process: { getBuiltinModule(n: string): { readFileSync(p: URL, k: 'utf8'): string } } }).process.getBuiltinModule('node:fs');
+    const layout = fs.readFileSync(new URL('../../../werkzeuge/raeume/layout.py', import.meta.url), 'utf8');
+    const py = layout.slice(layout.indexOf('KARTE = {'));
+    for (const [ziel, l] of Object.entries({ ...ZIEL_LAGE, gestuet: GESTUET_LAGE, stadt: STADT_LAGE })) expect(py).toContain(`"${ziel}": (${l.u}, ${l.v})`);
+    expect(istPlatzhalter(KARTE_BILD)).toBe(false);
     expect(bild(KARTE_BILD).breite / bild(KARTE_BILD).hoehe).toBeCloseTo(4 / 3);
   });
 

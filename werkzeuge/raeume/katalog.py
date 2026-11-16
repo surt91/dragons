@@ -1004,6 +1004,30 @@ _TZ_AUSBAU_INHALT = {
         "wallpaper with nine faded lighter rectangles in two rows, each with a small brass hook above it, where "
         "pictures once hung."),
 }
+# Wandkarte im Kontor (Fenster `karte`, 2026-11-16): alte Landkarte auf Pergament nach der Skizze (layout.KARTE, Lagen
+# wie lib/karte.ts). Ohne Schrift – die App setzt die Namen der bekannten Ziele, von Gestüt und Stadt darüber.
+_KARTE = (
+    "an old hand-drawn map of a small region, seen from directly above with north at the top, drawn in brown ink with "
+    "fine hatching and soft watercolour washes on aged, slightly stained parchment with a thin double border line. In "
+    "the west the sea with gentle wave lines along a ragged coastline with a sandy bay; three small islands in the sea "
+    "in the north-west, half hidden in drifting wisps of mist; in the middle west a forest of many small inked trees; "
+    "in the north a small mountain lake among rocky mountains; in the north-east a long mountain ridge with snowy "
+    "peaks and little clouds around them; in the east a round hill with a small ruined stone tower on it; in the "
+    "middle a small farmstead with a few barns and fenced paddocks; south of it a small walled town with red roofs; a "
+    "dotted road between them; a winding river from the mountain lake to the sea; fields and meadows drawn with small "
+    "strokes; in the bottom right corner a compass rose. No lettering, no names, no labels, no numbers, no writing of "
+    "any kind. ")
+ZIELE["kontor/karte"] = ("karte", 1200)
+_add("karte", Bild("kontor/karte", _SKIZZE + _KARTE + _STIL_AUSSEN, breite=1216, hoehe=912,
+                   referenzen=["skizze-karte"], seeds=[3, 4, 5, 6], diff_max=999))
+# v2: In v1 malte das Modell zusätzliche Ruinen und Höfe (2 von 4 mit der Ruine am falschen Hügel), die Inseln meist
+# ohne Nebel. Jedes Ziel genau einmal, alles Übrige ist leeres Land.
+_KARTE_GENAU = (" Each place appears exactly once and only where the sketch shows it: one farmstead, one town, one hill "
+                "with one ruined tower, one lake, one forest; the rest of the land is open meadow and fields without "
+                "any other buildings, towers or hills. The islands are veiled in thick white mist. ")
+_add("karte-v2", Bild("kontor/karte", _SKIZZE + _KARTE + _KARTE_GENAU + _STIL_AUSSEN, breite=1216, hoehe=912,
+                      referenzen=["skizze-karte"], seeds=[3, 4, 5, 6], diff_max=999))
+
 for _s, _inhalt in _TZ_AUSBAU_INHALT.items():
     ZIELE[f"trophaeenzimmer/trophaeenzimmer-{_s}"] = ("panorama", 2600)
     _add(f"trophaeenzimmer-ausbau-{_s}", Bild(

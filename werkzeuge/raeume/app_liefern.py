@@ -65,6 +65,8 @@ HINTERGRUENDE: dict[str, tuple[str, float]] = {
     "bruthaus/bruthaus-3": ("bruthaus/bruthaus-panorama-3", 1.0),
     # Trainingsplatz (ADR 0022, 2026-11-16): leere Wiese in Menschenmaß, die Anlagen zeichnet insitu.py darauf
     "trainingsplatz/trainingsplatz": ("trainingsplatz/trainingsplatz", 1.0),
+    # Wandkarte im Kontor (Fenster `karte`, 2026-11-16): alte Landkarte ohne Schrift, 1200 × 900
+    "kontor/karte": ("kontor/karte", 1.0),
 }
 
 # Flicken: Bearbeitung eines Ausschnitts (Export-Ziel, Ausschnitt im Hintergrund x0, y0, x1, y1), die nur innerhalb

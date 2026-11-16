@@ -720,6 +720,69 @@ for _s in (2, 3):
     if _AUSBAU:
         SKIZZEN[f"trophaeenzimmer-ausbau-{_s}"] = _AUSBAU
 
+PERGAMENT, MEER, WALD, BERG, SCHNEE, SEE, HUEGEL, DACH_ROT, FELD, FLUSS = (232, 214, 170), (164, 188, 176), \
+    (112, 140, 82), (150, 128, 98), (236, 232, 222), (150, 182, 184), (196, 172, 118), (160, 84, 58), (212, 200, 140), \
+    (150, 182, 184)
+
+
+def _kreis(x: float, y: float, rx: float, ry: float, n: int = 24) -> list[tuple[float, float]]:
+    return [(x + rx * math.cos(2 * math.pi * i / n), y + ry * math.sin(2 * math.pi * i / n)) for i in range(n)]
+
+
+def _karte() -> tuple[tuple[int, int], list, tuple[int, int]]:
+    """Wandkarte im Kontor (layout.KARTE, Lagen wie lib/karte.ts): Meer im Westen mit Küste und Bucht, Nebelinseln
+    im Nordwesten, Wald, Bergsee zwischen Bergen, Wolkenkamm als Kette im Nordosten, Hügel mit Ruine, Gestüt, Stadt, ein
+    Fluss vom See zum Meer, Weg Gestüt–Stadt, Windrose unten rechts. Keine Schrift (die App beschriftet)."""
+    from layout import KARTE  # noqa: PLC0415
+    B, H = KARTE["breite"], KARTE["hoehe"]
+
+    def p(name: str) -> tuple[float, float]:
+        u, v = KARTE["lagen"][name]
+        return u * B, v * H
+
+    kueste = [(260, 0), (250, 120), (285, 210), (250, 330), (175, 450), (140, 560), (205, 650), (215, 730),
+              (180, 820), (210, H)]
+    f: list = [(PERGAMENT, _rechteck(0, 0, B, H)), (MEER, [(0, 0), *kueste, (0, H)])]
+    for (x, y), r in ((p("nebelinseln"), 46), ((156, 280), 26), ((60, 300), 18)):     # Inseln im Nebel
+        f.append((PERGAMENT, _kreis(x, y, r * 1.4, r)))
+    for dx, dy in ((-60, -30), (-20, -50), (25, -28), (-45, 10), (5, 0), (50, 15), (-15, 40), (30, 45), (-70, 35)):
+        x, y = p("wald")[0] + dx, p("wald")[1] + dy                                 # Wald aus kleinen Bäumen
+        f.append((WALD, _kreis(x, y, 22, 18)))
+    bx, by = p("bergsee")
+    for dx, dy in ((-90, -30), (-40, -60), (60, -55), (100, -20)):                 # Berge um den See
+        f.append((BERG, [(bx + dx - 45, by + dy + 40), (bx + dx, by + dy - 40), (bx + dx + 45, by + dy + 40)]))
+    f.append((SEE, _kreis(bx, by, 52, 28)))
+    for i, (u, v) in enumerate(((0.74, 0.2), (0.8, 0.13), (0.86, 0.1), (0.92, 0.14), (0.97, 0.2), (0.9, 0.22))):
+        x, y = u * B, v * H                                                         # Wolkenkamm
+        f += [(BERG, [(x - 50, y + 40), (x, y - 50), (x + 50, y + 40)]), (SCHNEE, [(x - 14, y - 22), (x, y - 50), (x + 14, y - 22)])]
+    rx, ry = p("ruinen")
+    f += [(HUEGEL, [(rx - 80, ry + 30), (rx - 30, ry - 30), (rx + 30, ry - 34), (rx + 80, ry + 30)]),
+          (BERG, _rechteck(rx - 14, ry - 60, rx + 8, ry - 24)), (BERG, _rechteck(rx + 14, ry - 44, rx + 30, ry - 26))]
+    fluss = [(bx - 20, by + 26), (bx - 60, by + 120), (640, 420), (650, 520), (620, 640), (520, 760), (330, 830),
+             (195, 860)]
+    for (x0, y0), (x1, y1) in zip(fluss, fluss[1:]):
+        f.append((FLUSS, [(x0 - 5, y0), (x1 - 5, y1), (x1 + 5, y1), (x0 + 5, y0)]))
+    gx, gy = p("gestuet")
+    f += [(FELD, _rechteck(gx - 60, gy - 30, gx + 60, gy + 40)), (DACH_ROT, _rechteck(gx - 22, gy - 14, gx + 22, gy + 10)),
+          (DACH_ROT, _rechteck(gx + 26, gy - 4, gx + 46, gy + 14))]
+    sx, sy = p("stadt")
+    f.append((BERG, _kreis(sx, sy, 50, 36)))
+    for dx, dy in ((-22, -10), (0, -18), (20, -6), (-10, 12), (16, 14)):
+        f.append((DACH_ROT, _rechteck(sx + dx - 9, sy + dy - 7, sx + dx + 9, sy + dy + 7)))
+    for t in range(12):                                                              # Weg Gestüt – Stadt
+        a, b = t / 12, (t + 0.5) / 12
+        f.append((BERG, [(gx + (sx - gx) * a - 3, gy + (sy - gy) * a), (gx + (sx - gx) * b - 3, gy + (sy - gy) * b),
+                         (gx + (sx - gx) * b + 3, gy + (sy - gy) * b), (gx + (sx - gx) * a + 3, gy + (sy - gy) * a)]))
+    wx, wy = 1100, 800                                                               # Windrose ohne Buchstaben
+    f += [(BERG, [(wx, wy - 60), (wx + 10, wy), (wx, wy + 60), (wx - 10, wy)]),
+          (BERG, [(wx - 60, wy), (wx, wy - 10), (wx + 60, wy), (wx, wy + 10)])]
+    f.append((BERG, _rechteck(10, 10, B - 10, 16)))                                  # Rahmenlinie
+    f += [(BERG, _rechteck(10, H - 16, B - 10, H - 10)), (BERG, _rechteck(10, 10, 16, H - 10)), (BERG, _rechteck(B - 16, 10, B - 10, H - 10))]
+    return KARTE["erzeugung"], f, (B, H)
+
+
+SKIZZEN["karte"] = _karte()
+
 _STADT = _stadt_haendler()
 if _STADT:
     SKIZZEN["stadt-haendler"] = _STADT

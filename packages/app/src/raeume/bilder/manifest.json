@@ -2056,11 +2056,11 @@
     "hoehe": 257
   },
   "kontor/karte": {
-    "datei": "platzhalter/kontor/karte.svg",
+    "datei": "kontor/karte.webp",
     "art": "hintergrund",
     "breite": 1200,
     "hoehe": 900,
-    "platzhalter": true
+    "quelle": "werkzeuge/raeume: papier/karte-v2-s3"
   },
   "kontor/kontor-1": {
     "datei": "kontor/kontor-1.webp",

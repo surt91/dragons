@@ -6,7 +6,7 @@
 <script lang="ts">
   import {
     BESCHAEFTIGUNGEN, ERBKRANKHEITEN, FUTTER, LEISTUNGSATTRIBUTE, type LocusId, pruefeRuhestand,
-    pruefeVermittlung, pruefeVerkauf, schickeInRuhestand, unterwegs, sichtbareInfo, technikInfo, veranstaltung, verkaufeDrache, verkaufspreis, vermittleDrache, vermittlungspreis,
+    pruefeVermittlung, pruefeVerkauf, schickeInRuhestand, schonungsGrund, unterwegs, sichtbareInfo, technikInfo, veranstaltung, verkaufeDrache, verkaufspreis, vermittleDrache, vermittlungspreis,
     zuchtnotizbuch,
   } from '@drachen/kern';
   import Fenster from './Fenster.svelte';
@@ -44,6 +44,8 @@
   const imStall = $derived(info?.status === 'stall');
   /** Auf Expedition: wohin und bis wann (der Kern sperrt Zuwendung, Verkauf, Vermittlung, Ruhestand). */
   const fort = $derived(unterwegs(s).find((x) => x.drachenId === drachenId) ?? null);
+  /** Nach einer Blessur geschont (der Kern sperrt Start, Training und Expedition). */
+  const schonung = $derived(schonungsGrund(s, drachenId));
   const genotypen = $derived(info ? (Object.entries(info.genotyp) as [LocusId, (typeof info.genotyp)[string]][]) : []);
   let verkaufFragen = $state(false);
   let vermittelnFragen = $state(false);
@@ -86,6 +88,7 @@
     {#if reiter === 'steckbrief'}
       <p class="klein art"><ArtAngabe artanteile={info.artanteile} artInfo /></p>
       {#if fort}<p class="unterwegs" data-unterwegs={fort.expedition}><Piktogramm name="karte" /> Unterwegs: {fort.name}. {fort.zurueckText}<Info von="expedition" /></p>{/if}
+      {#if schonung}<p class="unterwegs" data-schonung><Piktogramm name="warnung" /> {schonung}<Info von="blessur" /></p>{/if}
       <div class="zwei-spalten">
         <section>
           <h3>Bindung<Info von="bindung" /></h3>

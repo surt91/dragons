@@ -3329,6 +3329,25 @@
     ],
     "quelle": "werkzeuge/raeume/figuren_freistellen.py: portraets/vermittlerin objekt-s4"
   },
+  "portraets/zuechter-ammerland": {
+    "datei": "portraets/zuechter-ammerland.webp",
+    "art": "sprite",
+    "breite": 474,
+    "hoehe": 600,
+    "fuss": [
+      0.504,
+      1.0
+    ],
+    "stand": [
+      0.0021,
+      0.9979
+    ],
+    "schwerpunkt": [
+      0.4832,
+      0.6046
+    ],
+    "quelle": "werkzeuge/raeume/figuren_freistellen.py: portraets/zuechter-ammerland zuechter-ammerland-s3"
+  },
   "requisiten/ball": {
     "datei": "requisiten/ball.webp",
     "art": "sprite",

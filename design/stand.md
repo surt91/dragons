@@ -2,7 +2,7 @@
 
 Zuerst lesen, wenn eine Sitzung neu einsteigt. Kurz halten: nur, was gerade läuft, was als Nächstes kommt und was beim Auftraggeber liegt. Alles andere steht in [Roadmap](roadmap.md), [Beobachtungen](beobachtungen/README.md) und den ADRs. Nach jedem abgeschlossenen Abschnitt aktualisieren; Erledigtes löschen, nicht sammeln.
 
-Stand: 2026-11-16. `main` ist gepusht: Browser-Prüfungen laufen über Playwright (169 Tests, ohne Befund), Fenster und Rücknavigation sind für neue Räume vorbereitet.
+Stand: 2026-11-16. `main` ist gepusht: Trainingsplatz (mit Platzhalter-Bildern), Kern des Trophäenzimmers und die Erholung nach verlorenem Grafikkontext sind drin; Abschlussprüfung ohne Befund.
 
 ## Läuft gerade
 

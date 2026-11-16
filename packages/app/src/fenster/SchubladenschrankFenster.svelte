@@ -1,15 +1,16 @@
 <!--
   Schubladenschrank im Trophäenzimmer (ADR 0023): oben die Rahmen der Erinnerungswand (einer ist gewählt), darunter
   alle Erinnerungen, die nicht hängen, nach Art. „Aufhängen“ hängt die Erinnerung in den gewählten Rahmen; ob das geht,
-  sagt der Kern (`pruefeAufhaengen`). Aufbewahrte Briefe lassen sich freigeben, verstorbenen Drachen ohne Tafel eine
+  sagt der Kern (`pruefeAufhaengen`); hängt dort schon etwas, wird getauscht (das Alte kommt in den Schubladenschrank).
+  Aufbewahrte Briefe lassen sich freigeben, verstorbenen Drachen ohne Tafel eine
   Gedenktafel widmen. Das Spiel schlägt nichts vor: Die Liste ist nur nach Art und Alter geordnet (Kern).
   Haken: `data-schubladenschrank`, `data-rahmen` (Platz) mit `data-belegt` und `data-gewaehlt`, `data-erinnerung`
   (Schlüssel), `data-widmung` (Drache).
 -->
 <script lang="ts">
   import {
-    ERINNERUNGSART, ERINNERUNGSARTEN, type ErinnerungInfo, aufbewahrteBriefe, gibBriefFrei, haengeAuf, pruefeAufhaengen,
-    pruefeBriefFreigabe, pruefeWidmung, trophaeenzimmer, widmeGedenktafel,
+    ERINNERUNGSART, ERINNERUNGSARTEN, type ErinnerungInfo, type Spielstand, aufbewahrteBriefe, gibBriefFrei, haengeAuf, nimmAb,
+    pruefeAbnehmen, pruefeAufhaengen, pruefeBriefFreigabe, pruefeWidmung, trophaeenzimmer, widmeGedenktafel,
   } from '@drachen/kern';
   import Fenster from './Fenster.svelte';
   import Aktionsknopf from '../lib/komponenten/Aktionsknopf.svelte';
@@ -37,8 +38,14 @@
   /** Gewählter Rahmen: der angeklickte, sonst der erste freie, sonst der erste. */
   const rahmen = $derived(wahl ?? Math.max(0, zimmer.rahmen.findIndex((r) => r === null)));
 
+  /**
+   * Hängt die Erinnerung in den gewählten Rahmen. Hängt dort schon etwas, wird getauscht: zwei Kern-Aktionen
+   * hintereinander, das Alte kommt erst in den Schubladenschrank (nichts geht verloren).
+   */
+  const vorAufhaengen = (st: Spielstand): Spielstand => (pruefeAbnehmen(st, rahmen) === null ? nimmAb(st, rahmen) : st);
+
   function aufhaengen(e: ErinnerungInfo): void {
-    if (spiel.tue((st) => haengeAuf(st, e.erinnerung, rahmen))) wahl = null;
+    if (spiel.tue((st) => haengeAuf(vorAufhaengen(st), e.erinnerung, rahmen))) wahl = null;
   }
 
   const briefId = (e: ErinnerungInfo): string | null => (e.erinnerung.art === 'brief' ? e.erinnerung.briefId : null);
@@ -99,7 +106,7 @@
                   {#if e.woche !== null}<br /><span class="klein leise">{datumText(e.woche)}</span>{/if}
                 </span>
                 <span class="schrank-knoepfe">
-                  <Aktionsknopf art="klein" grund={pruefeAufhaengen(s, e.erinnerung, rahmen)} onclick={() => aufhaengen(e)}>In Rahmen {rahmen + 1}</Aktionsknopf>
+                  <Aktionsknopf art="klein" grund={pruefeAufhaengen(vorAufhaengen(s), e.erinnerung, rahmen)} onclick={() => aufhaengen(e)}>In Rahmen {rahmen + 1}</Aktionsknopf>
                   {#if brief && briefe.has(brief)}
                     <Aktionsknopf art="leise klein" grund={pruefeBriefFreigabe(s, brief)} onclick={() => spiel.tue((st) => gibBriefFrei(st, brief))}>Freigeben</Aktionsknopf>
                     <Info von="aufbewahrterBrief" />

@@ -8,7 +8,7 @@
   - Tastatur: Stück mit Tab erreichen und mit Eingabe oder Leertaste wählen; der Fokus springt auf den ersten möglichen
     Platz, Pfeiltasten wechseln zwischen den möglichen Plätzen, Eingabe stellt auf, Escape hebt die Wahl auf.
   Haken: `data-einraeumen` (Möbel), `data-raster`, `data-platz="spalte,zeile"` mit `data-moeglich`, `data-stueck`
-  (Schlüssel) mit `data-ort` (`raster` oder `lager`), `data-gewaehlt`, `data-lager`.
+  (Schlüssel) mit `data-ort` (`raster` oder `lager`) und `data-lage`, `data-gewaehlt`, `data-lager`, `data-von-selbst`.
 -->
 <script lang="ts">
   import {
@@ -229,6 +229,7 @@
             draggable="true"
             data-stueck={x.schluessel}
             data-ort="raster"
+            data-lage={x.ort?.ort === moebel ? `${x.ort.lage.spalte},${x.ort.lage.zeile}` : undefined}
             data-gewaehlt={x.schluessel === gewaehlt ? '' : undefined}
             aria-pressed={x.schluessel === gewaehlt}
             title={stueckText(x)}
@@ -394,8 +395,6 @@
   .einraeumen-liste {
     display: grid;
     gap: var(--a1);
-    max-height: 22rem;
-    overflow: auto;
   }
   .einraeumen-eintrag {
     display: flex;

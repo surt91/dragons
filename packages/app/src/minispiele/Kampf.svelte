@@ -11,7 +11,7 @@
   ist dieselbe Zahl (`kampfVerlauf`). Im Assistenzmodus führt der Kern den Kampf (leere Liste von Kommandos).
 -->
 <script lang="ts">
-  import { ARTEN, KAMPF, type Kampfaufgabe, type Platzierung, RINGREGELN, ergebnisText, kampfwertung } from '@drachen/kern';
+  import { ARTEN, KAMPF, KOMMANDO, KOMMANDOS, kampfLage, type Kampfaufgabe, type Platzierung, RINGREGELN, ergebnisText, kampfwertung } from '@drachen/kern';
   import Minispielrahmen from './Minispielrahmen.svelte';
   import DrachenBild from '../lib/komponenten/DrachenBild.svelte';
   import AushaengeschildMarke from '../lib/komponenten/AushaengeschildMarke.svelte';
@@ -38,6 +38,7 @@
 
   const richter = $derived(richterDerVeranstaltung(richterKennung ?? seed));
   const regel = $derived(RINGREGELN[aufgabe.ringregel]);
+  const lage = $derived(kampfLage(aufgabe));
 
   let paar = $state<Kampfpaar | null>(null);
   let richterBild = $state<RichterBild | null>(null);
@@ -105,6 +106,17 @@
       {#if aufgabe.eigen.auge > 0}<li><kbd>5</kbd>: Ruhiges Auge<Info von="ruhigesAuge" />, einmal im Kampf.</li>{/if}
       <li>{KAMPF.baender} Bänder je Drache, höchstens {KAMPF.gaenge} Gänge · Richter: {richter.name}</li>
     </ul>
+    <table class="klein kampf-lagetafel" data-lagetafel>
+      <caption>Lage<Info von="kampfLage" />: du gegen {gegner.name}</caption>
+      <tbody>
+        {#each KOMMANDOS as k (k)}
+          <tr data-lage={lage[k].ueberlegen}>
+            <th scope="row">{KOMMANDO[k].name}{#if RINGREGELN[aufgabe.ringregel].kommando === k}<span class="leise"> ({regel.name})</span>{/if}</th>
+            <td class="kampf-lage-{lage[k].ueberlegen}">du {lage[k].eigen} · er {lage[k].gegner}</td>
+          </tr>
+        {/each}
+      </tbody>
+    </table>
     <Spickzettel figur={paar?.gegner ?? null} />
   {/snippet}
   {#snippet spiel(beenden)}
@@ -144,6 +156,26 @@
     align-items: center;
     gap: var(--a2);
     margin: 0;
+  }
+  .kampf-lagetafel {
+    border-collapse: collapse;
+  }
+  .kampf-lagetafel caption {
+    text-align: left;
+    font-weight: 600;
+  }
+  .kampf-lagetafel th,
+  .kampf-lagetafel td {
+    text-align: left;
+    padding: 0 var(--a3) 0 0;
+  }
+  .kampf-lage-ich {
+    color: var(--moos);
+    font-weight: 600;
+  }
+  .kampf-lage-er {
+    color: var(--glut-tief);
+    font-weight: 600;
   }
   .kampf-ausgang {
     margin: 0;

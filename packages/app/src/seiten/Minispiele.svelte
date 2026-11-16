@@ -356,6 +356,10 @@
   .spielflaeche {
     min-width: 0;
   }
+  /* Der Seitenkopf steht über dem Spiel: die Bühne so viel kleiner, dass Steuerung und Bericht im Bild bleiben */
+  .spielflaeche {
+    --spielbuehne-abzug: 40rem;
+  }
   .seitenleiste .blatt {
     padding: var(--a4);
   }

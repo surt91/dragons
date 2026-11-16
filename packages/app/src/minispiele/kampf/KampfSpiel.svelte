@@ -11,7 +11,7 @@
 <script lang="ts">
   import { untrack } from 'svelte';
   import {
-    ARTEN, DISZIPLIN_NAMEN, KAMPF, KOMMANDO, KOMMANDOS, type Kampfaufgabe, type Kommando, RINGREGELN, rundeErgebnis, kampf,
+    ARTEN, DISZIPLIN_NAMEN, KAMPF, KOMMANDO, KOMMANDOS, type Kampfaufgabe, type Kommando, RINGREGELN, type Seite, kampfLage, rundeErgebnis, kampf,
   } from '@drachen/kern';
   import Piktogramm from '../../lib/komponenten/Piktogramm.svelte';
   import DrachenKopf from '../../lib/komponenten/DrachenKopf.svelte';
@@ -58,6 +58,8 @@
   const auge = untrack(() => aufgabe.eigen.auge > 0);
 
   const seiten = $derived(sichtbareSeiten(ab));
+  /** Lage je Kommando (Kern): wie stark beide sind, mit der Ringregel – was der Ausgang mitbestimmt, ohne die Absicht. */
+  const lage = $derived(kampfLage(aufgabe));
   const gezeigt = $derived(sichtbareAnsage(ab));
   const bericht = $derived(berichtGang(ab));
   /** Bänder vor dem Gang, der im Bericht steht (für „welches Band fällt“). */
@@ -135,7 +137,10 @@
     }
   }
 
-  /** Kamera: In der Ansage rückt sie an den Gegner heran (seine Zeichen sind klein), zur Ausführung wieder zurück. */
+  /** Reicht die Kraft für keines der starken Kommandos (Vorstoß, Odem), keucht der Drache (Kern: `fehltKraft`). */
+  const keucht = (k: Kampfaufgabe['eigen'], seite: Seite): boolean => kampf.fehltKraft(k, seite, 'vorstoss') && kampf.fehltKraft(k, seite, 'odem');
+
+  /** „Genauer hinsehen“: In der Ansage blendet ein vergrößertes Bild des Gegners ein (seine Zeichen sind klein), zur Ausführung wieder aus. */
   function kamera(a: Ablauf, seit: number): number {
     switch (a.phase) {
       case 'ansage': return Math.min(1, seit / KAMPF_TEMPO.kamera);
@@ -207,10 +212,9 @@
     }
     return {
       ringregel: aufgabe.ringregel, zeit: t, bewegung: !bewegungReduziert(), richter: richter.bild, punkt,
-      sicher: (a.phase === 'ansage' || a.phase === 'wahl') && a.blick !== null,
       abstand: paar?.abstand ?? OHNE_FIGUR_ABSTAND, kamera: kamera(a, seit),
-      eigen: { figur: paar?.eigen ?? null, wunsch: eigen, t: tE, baender: haengendeBaender(s.eigen.baender), verloren: verloren.eigen, abriss: abrissE },
-      gegner: { figur: paar?.gegner ?? null, wunsch: gegnerW, t: tG, baender: haengendeBaender(s.gegner.baender), verloren: verloren.gegner, abriss: abrissG },
+      eigen: { figur: paar?.eigen ?? null, wunsch: eigen, t: tE, baender: haengendeBaender(s.eigen.baender), verloren: verloren.eigen, abriss: abrissE, keucht: keucht(aufgabe.eigen, s.eigen) },
+      gegner: { figur: paar?.gegner ?? null, wunsch: gegnerW, t: tG, baender: haengendeBaender(s.gegner.baender), verloren: verloren.gegner, abriss: abrissG, keucht: keucht(aufgabe.gegner, s.gegner) },
     };
   }
 
@@ -312,11 +316,6 @@
   {/snippet}
 
   {#snippet ueberlagerung()}
-    {#if spickzettel}
-      <div class="kampf-spickzettel-blatt blatt pergament" role="region" aria-label="Spickzettel">
-        <Spickzettel figur={paar?.gegner ?? null} knapp />
-      </div>
-    {/if}
     {#if gezeigt?.sicher}
       <p class="kampf-auge-marke" data-sicher><Piktogramm name="auge" /> Ruhiges Auge: Diese Ansage ist sicher.</p>
     {/if}
@@ -340,7 +339,8 @@
             onclick={() => { markiert = i; befehl(k); }}
           >
             <span class="kampf-kommando-kopf"><span class="kampf-taste" aria-hidden="true">{i + 1}</span> <strong>{KOMMANDO[k].name}</strong></span>
-            <span class="klein">{kosten} Kraft{#if matt} · <span class="kampf-matt">zu wenig: {mattText()}</span>{/if}</span>
+            <span class="klein">{kosten} Kraft · <span class="kampf-lage {lage[k].ueberlegen}" data-lage={lage[k].ueberlegen} title="Du {lage[k].eigen}, {gegner.name} {lage[k].gegner}">{lage[k].eigen} gegen {lage[k].gegner}</span></span>
+            {#if matt}<span class="klein kampf-matt">zu wenig Kraft: {mattText()}</span>{/if}
           </button>
         {/each}
         {#if auge}
@@ -350,6 +350,11 @@
           </button>
         {/if}
       </div>
+    </div>
+  {/snippet}
+
+  {#snippet neben()}
+    <div class="kampf-seite">
       <div class="kampf-bericht" data-gangbericht={bericht?.nr ?? 'keiner'} aria-live="off">
         {#if bericht && berichtVorher}
           {@const finte = finteText(bericht, gegner.name)}
@@ -361,8 +366,13 @@
           <p class="klein leise">Schau, wie {gegner.name} ansetzt, und wähle dann, ohne Eile.<Info von="kampfAnsage" /></p>
         {/if}
       </div>
+      {#if spickzettel}
+        <div class="kampf-spickzettel-feld" role="region" aria-label="Spickzettel">
+          <Spickzettel figur={paar?.gegner ?? null} knapp />
+        </div>
+      {/if}
       <p class="klein leise kampf-tipp">
-        <kbd>Leertaste</kbd> überspringt<br /><kbd>H</kbd> Spickzettel
+        <kbd>Leertaste</kbd> überspringt · <kbd>H</kbd> Spickzettel
       </p>
     </div>
   {/snippet}
@@ -429,13 +439,15 @@
     height: 100%;
     background: var(--moos);
   }
-  .kampf-steuerung {
+  /* Bericht, Spickzettel und Tasten stehen neben der Bühne (Spielbuehne `neben`), nie über den Figuren */
+  .kampf-seite {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    gap: var(--a1) var(--a3);
+    gap: var(--a2);
+    align-content: start;
   }
-  .kampf-kommandos {
-    grid-column: 1 / -1;
+  .kampf-spickzettel-feld {
+    padding-top: var(--a2);
+    border-top: 2px solid rgb(110 80 40 / 0.35);
   }
   .kampf-kommandos {
     display: grid;
@@ -443,6 +455,8 @@
     gap: var(--a2);
   }
   .kampf-kommando {
+    white-space: normal;
+    overflow-wrap: anywhere;
     display: grid;
     justify-items: start;
     gap: 0;
@@ -472,6 +486,14 @@
     font-size: var(--groesse-klein);
     line-height: 1.3;
   }
+  .kampf-lage.ich {
+    color: var(--moos);
+    font-weight: 600;
+  }
+  .kampf-lage.er {
+    color: var(--glut-tief);
+    font-weight: 600;
+  }
   .kampf-matt {
     color: var(--fehler);
     font-weight: 600;
@@ -489,34 +511,11 @@
   }
   .kampf-tipp {
     margin: 0;
-    max-width: 15rem;
-    text-align: right;
-  }
-  .kampf-spickzettel-blatt {
-    position: absolute;
-    top: var(--a2);
-    left: var(--a2);
-    max-width: min(21rem, 40%);
-    max-height: calc(100% - 2 * var(--a2));
-    overflow: auto;
-    padding: var(--a2) var(--a3);
-    box-shadow: var(--schatten);
-  }
-  /* Ist neben dem Bild Platz (breite, flache Bühne), steht der Spickzettel links daneben statt darüber */
-  @container (min-aspect-ratio: 2.9) {
-    .kampf-spickzettel-blatt {
-      left: auto;
-      right: calc(100% + var(--a2));
-      top: 0;
-      width: calc((100cqw - 100cqh * 16 / 9) / 2 - var(--a3));
-      max-width: none;
-      max-height: 100%;
-    }
   }
   .kampf-auge-marke {
     position: absolute;
     top: var(--a2);
-    right: var(--a2);
+    left: var(--a2);
     margin: 0;
     padding: var(--a1) var(--a3);
     border-radius: var(--rund);

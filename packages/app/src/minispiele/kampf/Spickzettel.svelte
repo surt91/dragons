@@ -90,7 +90,8 @@
     margin: 0;
     padding: 0;
     display: grid;
-    gap: 0.2rem;
+    gap: 0 var(--a3);
+    grid-template-columns: 1fr;
   }
   .kampf-kreis {
     margin: 0;

@@ -8,7 +8,7 @@
  * `kampfPaar` sagt: Der Odem des kürzeren reicht hinüber, jeder Vorstoß bis an den Gegner.
  */
 import type { Aussehen, FeinesZeichen, Kommando, Zeichen } from '@drachen/kern';
-import { BAND_FALL, type BandSeite, KAMPF_ZEICHEN, type KampfBewegung, kampfPaar, kampfStellung, mische } from '@drachen/darstellung';
+import { BAND_FALL, type BandSeite, KAMPF_ZEICHEN, type KampfBewegung, kampfMasse, kampfPaar, kampfStellung, mische } from '@drachen/darstellung';
 import { type SpielFigur, drachenSpielFigur } from '../../lib/drachenbilder.ts';
 import { BAND_REIHENFOLGE, type Band } from './texte.ts';
 
@@ -36,6 +36,8 @@ export interface Kampffigur {
    * (Spickzettel). Vorstoß und Odem reichen darüber hinaus.
    */
   readonly rahmen: { readonly x: number; readonly y: number; readonly breite: number; readonly hoehe: number };
+  /** Maul in der Grundstellung (logische Pixel, relativ zum Bodenpunkt, Blick nach rechts): dort keucht er. */
+  readonly maul: readonly [number, number];
   /**
    * Zeichnet die Figur mit dem Bodenpunkt im Ursprung des Kontexts (Blick nach rechts; der Gegner wird vom Aufrufer
    * gespiegelt). `t`: Sekunden seit Beginn des Wunschs, `baender`: die noch hängen, `seite`: Farbe der Bänder,
@@ -89,8 +91,10 @@ function alsKampffigur(sf: SpielFigur, m: number, weite: number): Kampffigur {
   const s = m / b.massstab;
   // Weltursprung (Bodenpunkt) im Rahmen
   const ox = -b.welt.minX * b.massstab, oy = b.welt.maxY * b.massstab;
+  const maul = kampfMasse(f).maul;
   return {
     rahmen: { x: -ox * s, y: -oy * s, breite: b.breite * s, hoehe: b.hoehe * s },
+    maul: [maul[0] * m, -maul[1] * m],
     zeichne(ctx, w, t, haengen, seite, abriss) {
       let p = kampfStellung(f, bewegungFuer(w), t, { weite, fein: w.art === 'ansage' ? w.fein : null });
       if (w.art !== 'ansage' && w.art !== 'bereit' && t < UEBERGANG) p = mische(kampfStellung(f, 'kampfstand', t), p, t / UEBERGANG);

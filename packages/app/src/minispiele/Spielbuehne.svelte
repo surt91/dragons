@@ -49,11 +49,13 @@
     ueberlagerung?: Snippet;
     /** Steuerung unter der Bühne. */
     unten: Snippet;
+    /** Rechts neben der Bühne (auf schmaler Fläche darunter): Bericht, Spickzettel – nie über den Figuren. */
+    neben?: Snippet;
   }
 
   let {
     schleife, minispiel, beschreibung, bild, ansage, leinwand = $bindable(null), zeiger = {}, mauszeiger, grund = 'var(--leinwand-grund)',
-    abstand = 'var(--a2)', format, ontaste, onloesen, oben, ueberlagerung, unten, ...rest
+    abstand = 'var(--a2)', format, ontaste, onloesen, oben, ueberlagerung, unten, neben, ...rest
   }: Props = $props();
 
   let wurzel = $state<HTMLDivElement | null>(null);
@@ -127,6 +129,7 @@
 >
   {@render oben(pause)}
 
+  <div class="spielbuehne-mitte" class:mit-neben={!!neben}>
   <div class="spielbuehne-flaeche">
     <div class="spielbuehne-bild">
       <p class="unsichtbar">Bild: {bild}</p>
@@ -140,6 +143,8 @@
       {/if}
       {@render ueberlagerung?.()}
     </div>
+  </div>
+  {#if neben}<div class="spielbuehne-neben">{@render neben()}</div>{/if}
   </div>
 
   {@render unten()}
@@ -175,14 +180,49 @@
   }
   /* Bühne: der Platz zwischen Anzeigen und Steuerung, höchstens so hoch, wie das Bild bei voller Breite wäre. Ohne feste
      Höhe des Elternteils (Entwicklerseite) ein Bildschirm abzüglich der Anzeigen. */
+  .spielbuehne-mitte {
+    /* Abzug für Anzeigen und Steuerung; Seiten mit eigenem Kopf (Entwicklerseite) setzen ihn größer */
+    flex: 1 1 calc(100svh - var(--spielbuehne-abzug, 28rem));
+    display: flex;
+    gap: var(--a3);
+    min-height: 0;
+  }
   .spielbuehne-flaeche {
     --volle-breite: calc(100cqw * var(--leinwand-hoehe) / var(--leinwand-breite));
-    flex: 1 1 calc(100svh - 28rem);
+    flex: 1 1 0;
+    min-width: 0;
     max-height: var(--volle-breite);
     min-height: min(15rem, var(--volle-breite));
     container-type: size;
     display: grid;
     place-items: center;
+  }
+  .spielbuehne-mitte:not(.mit-neben) {
+    max-height: calc(100cqw * var(--leinwand-hoehe) / var(--leinwand-breite));
+    min-height: min(15rem, calc(100cqw * var(--leinwand-hoehe) / var(--leinwand-breite)));
+  }
+  /* Mit Spalte daneben darf die Bühne kleiner werden, statt in die Steuerung darunter zu ragen */
+  .spielbuehne-mitte.mit-neben .spielbuehne-flaeche {
+    min-height: min(9rem, var(--volle-breite));
+  }
+  .spielbuehne-neben {
+    flex: 0 1 24rem;
+    min-width: 14rem;
+    overflow: auto;
+  }
+  /* Schmale Fläche: was neben der Bühne steht, kommt darunter */
+  @container (max-width: 52rem) {
+    .spielbuehne-mitte.mit-neben {
+      flex: 0 0 auto;
+      flex-direction: column;
+    }
+    .spielbuehne-mitte.mit-neben .spielbuehne-flaeche {
+      flex: 0 0 auto;
+      height: min(var(--volle-breite), 60svh);
+    }
+    .spielbuehne-neben {
+      flex: 0 0 auto;
+    }
   }
   /* Das Bild so groß, wie die Bühne es im Format der Spielwelt erlaubt; die Spiele rechnen in ihren eigenen Einheiten
      und zeichnen mit dem Maßstab der Leinwand (canvasAnpassen). */

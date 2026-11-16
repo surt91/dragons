@@ -25,10 +25,11 @@ const RING = { x: 480, y: 408, rx: 452, ry: 116 } as const;
 const BODEN_Y = 452;
 export const OHNE_FIGUR_ABSTAND = 460;
 /**
- * Kamera in der Ansage: Sie rückt an den Gegner heran, bis er etwa `hoehe` Pixel hoch ist (zwischen `min` und `max`
- * mal näher), und stellt ihn bei `ziel` ins Bild – die feinen Zeichen sind klein, beim Funkendrachen am kleinsten.
+ * „Genauer hinsehen“ in der Ansage: ein Einblendbild oben rechts zeigt den Gegner vergrößert (bis er etwa `fuellt` des
+ * Bildes hoch ist, zwischen `min`- und `max`-mal), damit die feinen Zeichen lesbar sind; die Bühne selbst bleibt ganz im
+ * Bild, beide Drachen mit Kraft und Bändern sichtbar.
  */
-const KAMERA = { hoehe: 230, min: 1.25, max: 2.1, ziel: [600, 300] as const } as const;
+const LUPE = { x: 610, y: 8, breite: 342, hoehe: 236, fuellt: 0.82, min: 1.3, max: 2.6 } as const;
 const BANDE_Y = 262;
 const PULT = { x: 480, y: BANDE_Y - 4, b: 120, h: 44 } as const;
 /** Richterfigur hinter dem Pult: so hoch, das Pult verdeckt Hüfte und Beine. */
@@ -50,6 +51,8 @@ export interface KampfSeiteBild {
   readonly verloren: number;
   /** Ein Band, das gerade abreißt (die Figur zeigt, wie es fällt). */
   readonly abriss: Abriss | null;
+  /** Die Kraft reicht für kein starkes Kommando: Er keucht (Dampfwölkchen am Maul). */
+  readonly keucht: boolean;
 }
 
 export interface KampfBild {
@@ -61,11 +64,9 @@ export interface KampfBild {
   readonly richter: RichterBild | null;
   /** Wem der Richter gerade den Punkt zeigt (`keiner`: beide halten stand), mit Sekunden seit dem Zeigen. */
   readonly punkt: { readonly fuer: KampfSeite | 'keiner'; readonly t: number } | null;
-  /** Ruhiges Auge: Die Ansage des Gegners ist sicher. */
-  readonly sicher: boolean;
   /** Abstand der Bodenpunkte beider Drachen (logische Pixel, aus `kampfPaar`); das Paar steht mittig im Ring. */
   readonly abstand: number;
-  /** Kamera: 0 = ganzer Ring, 1 = nah am Gegner (während der Ansage). */
+  /** „Genauer hinsehen“: 0 = aus, 1 = Einblendbild des Gegners ganz da (während der Ansage). */
   readonly kamera: number;
 }
 
@@ -367,22 +368,58 @@ function drache(ctx: CanvasRenderingContext2D, b: KampfBild, seite: KampfSeite, 
   ctx.restore();
 }
 
-/** Ruhiges Auge: Über dem Gegner steht ein goldenes Auge, seine Ansage ist sicher. */
-function ruhigesAuge(ctx: CanvasRenderingContext2D, b: KampfBild): void {
-  if (!b.sicher) return;
-  const x = standX(b.abstand).gegner, y = 200;
+/** Leere Kraft: Dampfwölkchen steigen am Maul auf (gezeichnet, keine eigene Bewegung der Figur). */
+function keuchen(ctx: CanvasRenderingContext2D, b: KampfBild, seite: KampfSeite, s: KampfSeiteBild): void {
+  if (!s.keucht || !s.figur) return;
+  const richtung = seite === 'eigen' ? 1 : -1;
+  const x0 = standX(b.abstand)[seite] + richtung * s.figur.maul[0], y0 = BODEN_Y + s.figur.maul[1];
   ctx.save();
-  ctx.globalAlpha = 0.95;
-  const p = new Path2D();
-  p.moveTo(x - 30, y);
-  p.quadraticCurveTo(x, y - 24, x + 30, y);
-  p.quadraticCurveTo(x, y + 24, x - 30, y);
-  p.closePath();
-  papier(ctx, p, '#f6e2a0', 2);
+  for (let i = 0; i < 3; i++) {
+    const k = ((b.bewegung ? b.zeit : 0) * 0.9 + i / 3) % 1;
+    ctx.globalAlpha = 0.55 * (1 - k);
+    ctx.fillStyle = '#f4efe4';
+    ctx.strokeStyle = 'rgba(90, 80, 70, 0.5)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.arc(x0 + richtung * (6 + k * 26), y0 - 4 - k * 22, 4 + k * 7, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
+/** Einblendbild „genauer hinsehen“: der Gegner vergrößert, mit dem Sand hinter ihm. */
+function lupe(ctx: CanvasRenderingContext2D, b: KampfBild): void {
+  const k = glatt(b.kamera);
+  if (k <= 0 || !b.gegner.figur) return;
+  const r = b.gegner.figur.rahmen;
+  const L = LUPE;
+  const z = Math.min(L.max, Math.max(L.min, (L.hoehe * L.fuellt) / r.hoehe));
+  // Mitte des Gegners (gespiegelt)
+  const ax = standX(b.abstand).gegner - (r.x + r.breite / 2), ay = BODEN_Y + r.y + r.hoehe / 2;
+  ctx.save();
+  ctx.globalAlpha = k;
+  const rahmen = new Path2D();
+  rahmen.roundRect(L.x, L.y, L.breite, L.hoehe, 10);
+  papier(ctx, rahmen, '#e8d6ac', 2);
+  ctx.clip(rahmen);
+  ctx.translate(L.x + L.breite / 2, L.y + L.hoehe / 2 + 6);
+  ctx.scale(z, z);
+  ctx.translate(-ax, -ay);
+  const sand = new Path2D();
+  sand.ellipse(RING.x, RING.y, RING.rx, RING.ry, 0, 0, Math.PI * 2);
+  ctx.fillStyle = '#e6d09c';
+  ctx.fill(sand);
+  drache(ctx, b, 'gegner', b.gegner);
+  keuchen(ctx, b, 'gegner', b.gegner);
+  ctx.restore();
+  ctx.save();
+  ctx.globalAlpha = k;
+  ctx.strokeStyle = TUSCHE;
+  ctx.lineWidth = 2.5;
   ctx.beginPath();
-  ctx.arc(x, y, 9, 0, Math.PI * 2);
-  ctx.fillStyle = '#7d5a10';
-  ctx.fill();
+  ctx.roundRect(L.x, L.y, L.breite, L.hoehe, 10);
+  ctx.stroke();
   ctx.restore();
 }
 
@@ -390,18 +427,6 @@ function ruhigesAuge(ctx: CanvasRenderingContext2D, b: KampfBild): void {
 export function zeichneKampf(ctx: CanvasRenderingContext2D, massstab: number, b: KampfBild): void {
   ctx.setTransform(massstab, 0, 0, massstab, 0, 0);
   ctx.clearRect(0, 0, KAMPF_BREITE, KAMPF_HOEHE);
-  // Kamera: in der Ansage rückt sie an den Gegner heran
-  const k = glatt(b.kamera);
-  if (k > 0) {
-    const r = b.gegner.figur?.rahmen ?? { x: -100, y: -120, breite: 220, hoehe: 140 };
-    // Mitte des Gegners (gespiegelt) und wie nah die Kamera kommt
-    const ax = standX(b.abstand).gegner - (r.x + r.breite / 2), ay = BODEN_Y + r.y + r.hoehe / 2;
-    const voll = Math.min(KAMERA.max, Math.max(KAMERA.min, KAMERA.hoehe / r.hoehe));
-    const z = 1 + (voll - 1) * k;
-    ctx.translate(ax + (KAMERA.ziel[0] - ax) * k, ay + (KAMERA.ziel[1] - ay) * k);
-    ctx.scale(z, z);
-    ctx.translate(-ax, -ay);
-  }
   hintergrund(ctx, b);
   richterpult(ctx, b);
   bande(ctx);
@@ -417,5 +442,7 @@ export function zeichneKampf(ctx: CanvasRenderingContext2D, massstab: number, b:
   }
   drache(ctx, b, 'eigen', b.eigen);
   drache(ctx, b, 'gegner', b.gegner);
-  ruhigesAuge(ctx, b);
+  keuchen(ctx, b, 'eigen', b.eigen);
+  keuchen(ctx, b, 'gegner', b.gegner);
+  lupe(ctx, b);
 }

@@ -2,7 +2,7 @@
  * Zeichnet die Ringvorführung (Canvas 2D, logische Größe 960 × 540).
  * Bühne wie ein Bilderbuch: Zeltwand mit Wimpeln, Richterpult, Sandring, Taktleiste.
  */
-import { MERKMAL_INFO, type Programm, SCHAU, type SchauMerkmal, type Treffer } from './logik.ts';
+import { MERKMAL_INFO, type Programm, SCHAU, type SchauMerkmal, type Treffer, wertungspause } from './logik.ts';
 
 export const BREITE = 960;
 export const HOEHE = 540;
@@ -511,9 +511,11 @@ export function zeichneSchau(ctx: CanvasRenderingContext2D, massstab: number, b:
     sprechblase(ctx, 530, 78, text);
   }
 
-  // Countdown
-  if (zeit < SCHAU.vorlauf) {
-    const rest = Math.ceil(SCHAU.vorlauf - zeit);
+  // Countdown: im Vorlauf und in der Wertungspause bis zum nächsten Takt
+  const pause = wertungspause(programm, zeit);
+  const bisTakt = zeit < SCHAU.vorlauf ? SCHAU.vorlauf - zeit : pause?.naechsterTakt ? pause.rest : null;
+  if (bisTakt !== null) {
+    const rest = Math.ceil(bisTakt - 1e-6);
     ctx.font = '700 84px "Fraunces Variable", Georgia, serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';

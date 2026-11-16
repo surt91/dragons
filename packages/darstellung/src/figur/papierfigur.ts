@@ -17,7 +17,7 @@ import { type DrachenRenderer, standardRenderer } from '../webgl/renderer.ts';
 import { bandUmrisse, zeichneBaender } from './baender.ts';
 import { flammenUmrisse, zeichneFlamme } from './flamme.ts';
 import type { BandSeite } from './kampf-namen.ts';
-import { kampfzeichenPunkte, zeichneKampfzeichen, zeichneLeibzeichen } from './kampfzeichen.ts';
+import { kampfzeichenPunkte, zeichneKampfzeichen } from './kampfzeichen.ts';
 import { type Form, type GliederOptionen, type Gliederfigur, type KopfSchicht, befehlsGrenzen, formGrenzen, gliederfigur } from './gliederung.ts';
 import { type Mat, auf, mal, schiebe } from './matrix.ts';
 import type { Loesung } from './stellung.ts';
@@ -368,13 +368,13 @@ export function zeichneFigur(ctx: CanvasRenderingContext2D, figur: Papierfigur, 
       }
     }
     if (i === letzterLeib) {
-      zeichneLeibzeichen(ctx, g, loesung, V);
+      zeichneKampfzeichen(ctx, g, loesung, V, 'leib');
       if (optionen.baender) zeichneBaender(ctx, g, loesung, V, optionen.baender, false);
     }
   }
   klammernZeichnen();
   zeichneFlamme(ctx, g, loesung, V, schatten);
-  zeichneKampfzeichen(ctx, g, loesung, V);
+  zeichneKampfzeichen(ctx, g, loesung, V, 'oben');
   if (optionen.baender) zeichneBaender(ctx, g, loesung, V, optionen.baender, true);
 }
 

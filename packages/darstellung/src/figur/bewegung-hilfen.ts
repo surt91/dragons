@@ -3,8 +3,18 @@
  * mehrere Bewegungen brauchen (Hals beugen, Schwanzspitze nachschwingen, Schlängeln, Blinzeln).
  */
 import { type Gliederfigur, istSchlange } from './gliederung.ts';
+import type { Punkt } from '../geometrie/vektor.ts';
 import { auf } from './matrix.ts';
 import { type Stellung, loese, mische } from './stellung.ts';
+
+export interface Morphs {
+  atmen: boolean;
+  stauchen: boolean;
+  blinzeln: boolean;
+}
+export const ALLE_MORPHS: Morphs = { atmen: true, stauchen: true, blinzeln: true };
+/** Ohne Atmen, Stauchen und Blinzeln (zum Ausmessen fester Stellungen). */
+export const OHNE_MORPHS: Morphs = { atmen: false, stauchen: false, blinzeln: false };
 
 export const grad = (g: number): number => (g * Math.PI) / 180;
 export const TAU = Math.PI * 2;
@@ -87,4 +97,15 @@ export function halsSenkung(f: Gliederfigur, basis: Stellung, ziel: number, gege
     else hi = m;
   }
   return hi;
+}
+
+/** Füße, die im Kampf graben bzw. sich heben: die vorderen (Wyvern ohne Vorderbeine: seine beiden). */
+export function grabendeFuesse(f: Gliederfigur): Gliederfigur['beine'] {
+  const vorn = f.beine.filter((r) => r.bein.vorne);
+  return vorn.length > 0 ? vorn : f.beine;
+}
+
+/** Ende des Schwanzes in der Ruhelage und das Teil, das es trägt (Schwanzspitze bzw. letztes Schwanzglied). */
+export function schwanzEnde(f: Gliederfigur): { teil: number; p: Punkt } {
+  return f.spitze >= 0 && f.geo.spitze ? { teil: f.spitze, p: f.geo.spitze.p } : { teil: f.leib[0]!, p: f.geo.koerper.mitte[0]! };
 }

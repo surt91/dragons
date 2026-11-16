@@ -225,26 +225,30 @@ export function loese(f: Gliederfigur, p: Stellung, optionen: LoeseOptionen = {}
     lage[r.fuss] = zeichnen[r.fuss] = von(b.knoechel, T, ziel.dreh);
   });
 
-  // Wende: die ganze Figur dreht sich um die Hochachse durch die Rumpfmitte (in der Seitenansicht: Spiegeln in x)
-  const wende = Number.isFinite(p.wende) ? Math.cos(Math.PI * Math.max(0, Math.min(1, p.wende))) : 1;
-  if (wende < 1 - 1e-9) {
-    const cx = auf(W, mitte)[0];
-    const S: Mat = [wende, 0, 0, 1, cx * (1 - wende), 0];
-    // gemeinsame Matrizen (aufgeklebte Teile, Lage = Zeichnen) bleiben gemeinsam
-    const gewendet = new Map<Mat, Mat>();
-    const wenden = (m: Mat): Mat => {
-      let n = gewendet.get(m);
-      if (!n) gewendet.set(m, (n = mal(S, m)));
-      return n;
-    };
-    for (let i = 0; i < lage.length; i++) {
-      lage[i] = wenden(lage[i]!);
-      zeichnen[i] = wenden(zeichnen[i]!);
-    }
-  }
+  wenden(lage, zeichnen, auf(W, mitte)[0], p.wende);
   return {
     lage, zeichnen, augenZu: p.augenZu >= 0.5, kiefer, feuer: Math.max(0, Math.min(1, p.feuer)), flackern: p.flackern, fein: p.fein, band: p.band,
   };
+}
+
+/**
+ * Wende: die ganze Figur dreht sich um die Hochachse durch x = `cx` (in der Seitenansicht: Stauchen bzw. Spiegeln in x).
+ * Gemeinsame Matrizen (aufgeklebte Teile, Lage = Zeichnen) bleiben gemeinsam.
+ */
+function wenden(lage: Mat[], zeichnen: Mat[], cx: number, wende: number): void {
+  const c = Number.isFinite(wende) ? Math.cos(Math.PI * Math.max(0, Math.min(1, wende))) : 1;
+  if (c >= 1 - 1e-9) return;
+  const S: Mat = [c, 0, 0, 1, cx * (1 - c), 0];
+  const gewendet = new Map<Mat, Mat>();
+  const wende1 = (m: Mat): Mat => {
+    let n = gewendet.get(m);
+    if (!n) gewendet.set(m, (n = mal(S, m)));
+    return n;
+  };
+  for (let i = 0; i < lage.length; i++) {
+    lage[i] = wende1(lage[i]!);
+    zeichnen[i] = wende1(zeichnen[i]!);
+  }
 }
 
 /**

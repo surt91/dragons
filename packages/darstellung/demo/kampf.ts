@@ -14,8 +14,8 @@
 import { type ArtId, REFERENZ_AUSSEHEN } from '@drachen/kern';
 import {
   BAND_ORTE, type BandOrt, type BandSeite, DrachenRenderer, KAMPF_AUSFUEHRUNGEN, KAMPF_BEWEGUNG, KAMPF_FEINE_ZEICHEN, KAMPF_KOMMANDOS,
-  KAMPF_ZEICHEN, type KampfBewegung, type KampfFeinZeichen, type KampfKommando, type KampfSchritt, type KampfZeichen, type Loesung,
-  type Papierfigur, type Rechteck, type Stellung, SCHATTEN_LEICHT, figurGrenzen, kampfFolge, kampfPaar, kampfStellung,
+  KAMPF_ZEICHEN, type GangAusgang, type KampfFeinZeichen, type KampfKommando, type KampfZeichen, type Loesung,
+  type Papierfigur, type Rechteck, type Stellung, SCHATTEN_LEICHT, figurGrenzen, kampfFolge, kampfGang, kampfPaar, kampfStellung,
   loese, papierfigur, skaliert, stellung, weltAbbildung, zeichneFigur,
 } from '../src/index.ts';
 
@@ -266,36 +266,25 @@ function ring(links: Papierfigur, rechts: Papierfigur, abstand: number, pl: Stel
   return c;
 }
 
-/** Ablauf eines Gangs je Seite: Ansage, Ausführung (Ausweichen mit Schweifhieb, wenn es gewinnt), Getroffen beim Verlierer. */
-function gang(eigen: KampfKommando, gegner: KampfKommando, gewinnt: boolean | null, start: number): { schritte: KampfSchritt[]; treffer: number | null } {
-  const schritte: KampfSchritt[] = [{ bewegung: ZEICHEN_VON[eigen], ab: 0, fein: FEIN_VON[eigen] }, { bewegung: eigen, ab: start }];
-  let treffer: number | null = null;
-  if (gewinnt === true && eigen === 'ausweichen') schritte.push({ bewegung: 'schweifhieb', ab: start + 0.55 });
-  if (gewinnt === false) {
-    const sieger: KampfBewegung = gegner === 'ausweichen' ? 'schweifhieb' : gegner;
-    treffer = start + (gegner === 'ausweichen' ? 0.55 : 0) + KAMPF_BEWEGUNG[sieger].hoehepunkt;
-    schritte.push({ bewegung: 'getroffen', ab: treffer });
-  }
-  return { schritte, treffer };
-}
-
 function paar(r: DrachenRenderer): void {
   const la = (param.get('links') ?? 'funkendrache') as ArtId, ra = (param.get('rechts') ?? 'lindwurm') as ArtId;
   const L = figurVon(r, la), R = figurVon(r, ra);
   const p = kampfPaar(L.glieder, R.glieder);
-  abschnitt(`${la} (links, Bänder blau) gegen ${ra} (rechts, rot): Abstand ${p.abstand.toFixed(0)}, Lücke ${p.luecke.toFixed(0)}, Weite ${p.weite.map((w) => w.toFixed(0)).join(' / ')}`);
+  abschnitt(`${la} (links, Bänder blau) gegen ${ra} (rechts, violett): Abstand ${p.abstand.toFixed(0)}, Lücke ${p.luecke.toFixed(0)}, Weite ${p.weite.map((w) => w.toFixed(0)).join(' / ')}`);
   const start = 1.2;
   const massstab = M * 0.55;
   for (const a of KAMPF_KOMMANDOS) {
     for (const b of KAMPF_KOMMANDOS) {
       const linksGewinnt = SCHLAEGT[a] === b ? true : SCHLAEGT[b] === a ? false : null;
-      const gl = gang(a, b, linksGewinnt, start), gr = gang(b, a, linksGewinnt === null ? null : !linksGewinnt, start);
-      const treffer = gl.treffer ?? gr.treffer;
+      const ausgang = (sieg: boolean | null): GangAusgang => (sieg === null ? 'offen' : sieg ? 'sieg' : 'niederlage');
+      const gl = kampfGang({ zeichen: ZEICHEN_VON[a], fein: FEIN_VON[a], kommando: a, gegner: b, ausgang: ausgang(linksGewinnt), start });
+      const gr = kampfGang({ zeichen: ZEICHEN_VON[b], fein: FEIN_VON[b], kommando: b, gegner: a, ausgang: ausgang(linksGewinnt === null ? null : !linksGewinnt), start });
+      const treffer = gl.treffer;
       const abriss = (t: number | null): Partial<Record<BandOrt, number>> => (t === null ? {} : { hals: t });
       const zeiten = [0.9, start + 0.3, treffer ?? start + 0.6, (treffer ?? start + 0.6) + 0.45, start + 2.2];
       const stl = (t: number): [Stellung, Stellung] => [
-        kampfFolge(L.glieder, gl.schritte, t, { weite: p.weite[0], abriss: abriss(gl.treffer) }),
-        kampfFolge(R.glieder, gr.schritte, t, { weite: p.weite[1], abriss: abriss(gr.treffer) }),
+        kampfFolge(L.glieder, gl.schritte, t, { weite: p.weite[0], abriss: abriss(linksGewinnt === false ? treffer : null) }),
+        kampfFolge(R.glieder, gr.schritte, t, { weite: p.weite[1], abriss: abriss(linksGewinnt === true ? treffer : null) }),
       ];
       // gemeinsamer Ausschnitt: beide Figuren über alle Bilder
       let g: Rechteck | null = null;

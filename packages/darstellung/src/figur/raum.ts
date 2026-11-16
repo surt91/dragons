@@ -17,7 +17,8 @@
  */
 import type { Pose } from '@drachen/kern';
 import type { Rechteck } from '../geometrie/typen.ts';
-import { ALLE_MORPHS, type Bewegung, FEUER_DAUER, GAEHN_ABSTAND, GAEHNEN_DAUER, type Morphs, kampfSchleife, stellung } from './bewegung.ts';
+import { ALLE_MORPHS, type Bewegung, FEUER_DAUER, GAEHN_ABSTAND, GAEHNEN_DAUER, type Morphs, stellung } from './bewegung.ts';
+import { KAMPF_BEWEGUNG } from './kampf.ts';
 import { KAMPF_BEWEGUNGEN } from './kampf-namen.ts';
 import type { Figurhaltung, Gliederfigur } from './gliederung.ts';
 import { figurGrenzen, type Papierfigur } from './papierfigur.ts';
@@ -61,7 +62,7 @@ export function standStellung(f: Gliederfigur, p: PosenFigur): Stellung {
 export function abtastZeiten(bewegung: Bewegung, schritt = 1 / 15): number[] {
   const dauer: Partial<Record<Bewegung, number>> = {
     ruhe: 16.8, stehen: GAEHN_ABSTAND, fressen: 14, gaehnen: GAEHNEN_DAUER, feuerspucken: FEUER_DAUER, liegen: 17, schlummern: 17, gehen: 2.2, fluegel: 2.4, fliegen: 4.4, gleiten: 4.4,
-    ...Object.fromEntries(KAMPF_BEWEGUNGEN.map((b) => [b, kampfSchleife(b)])),
+    ...Object.fromEntries(KAMPF_BEWEGUNGEN.map((b) => [b, KAMPF_BEWEGUNG[b].schleife])),
   };
   const bis = dauer[bewegung] ?? 12;
   const zeiten: number[] = [];

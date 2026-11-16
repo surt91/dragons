@@ -2,7 +2,7 @@ import { type Aussehen, type ArtId, REFERENZ_AUSSEHEN } from '@drachen/kern';
 import { describe, expect, it } from 'vitest';
 import {
   BAND_FALL, BAND_ORTE, BEWEGUNGEN, KAMPF_BLENDE, KAMPF_BEWEGUNG, KAMPF_BEWEGUNGEN, KAMPF_FEINE_ZEICHEN, KAMPF_ZEICHEN, type Gliederfigur, type KampfBewegung,
-  type Punkt, type Stellung, auf, feinesZeichen, gliederfigur, kampfFolge, kampfMasse, kampfPaar, kampfStellung, kieferMaximum, loese,
+  type Punkt, type Stellung, auf, feinesZeichen, gliederfigur, kampfFolge, kampfGang, kampfMasse, kampfPaar, kampfStellung, kieferMaximum, loese,
   stellung,
 } from '../src/index.ts';
 import { bandUmrisse } from '../src/figur/baender.ts';
@@ -195,5 +195,20 @@ describe('Kampf – zwei Figuren gegenüber', () => {
     expect(ma.vorn - ma.ausweichen).toBeGreaterThan(0.5 * p.luecke);
     // das Maul liegt vorn am Kopf
     expect(ma.maul[0]).toBeGreaterThan((ma.vorn + ma.hinten) / 2);
+  });
+});
+
+describe('Kampf – Gang', () => {
+  it('Sieger und Verlierer treffen sich zum selben Zeitpunkt; gewonnenes Ausweichen kontert mit dem Schweifhieb', () => {
+    const start = 2;
+    const sieg = kampfGang({ zeichen: 'schweifHeben', fein: 'schweifspitze', kommando: 'ausweichen', gegner: 'vorstoss', ausgang: 'sieg', start });
+    const nieder = kampfGang({ zeichen: 'ducken', kommando: 'vorstoss', gegner: 'ausweichen', ausgang: 'niederlage', start });
+    expect(sieg.treffer).toBe(nieder.treffer);
+    expect(sieg.schritte.map((s) => s.bewegung)).toEqual(['schweifHeben', 'ausweichen', 'schweifhieb']);
+    expect(nieder.schritte.map((s) => s.bewegung)).toEqual(['ducken', 'vorstoss', 'getroffen']);
+    expect(sieg.treffer).toBeCloseTo(start + KAMPF_BEWEGUNG.ausweichen.konterAb! + KAMPF_BEWEGUNG.schweifhieb.hoehepunkt, 9);
+    const offen = kampfGang({ zeichen: 'zurueckweichen', kommando: 'abwehr', gegner: 'abwehr', ausgang: 'offen', start });
+    expect(offen.treffer).toBeNull();
+    expect(offen.schritte).toHaveLength(2);
   });
 });

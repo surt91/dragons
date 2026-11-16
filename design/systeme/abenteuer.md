@@ -12,7 +12,7 @@ Ausflüge sind heute ein besonderer Tag mit einer kurzen Szene. Abenteuer und Sc
 
 - **Abenteuer und Schatzsuchen** kommen als mehrteilige Ausflüge, nach der Disziplin Kampf.
 - **Abenteuerbuch** als viertes Buch im Buchfenster: je Ausflugsziel eine Seite mit Einträgen in drei Zuständen – *erlebt*, *als Gerücht bekannt*, *abgeschlossen*. Unbekanntes ist unsichtbar.
-- **Gegenstände sind Schlüssel.** Laterne, Seil, Proviant, Sattel und Ähnliches schalten Szenen oder Wahlmöglichkeiten frei. Gegenstände, die Wettbewerbswerte erhöhen, wird es nicht geben.
+- **Gegenstände sind Schlüssel.** Laterne, Seil, Proviant, Sattel und Ähnliches schalten Szenen oder Wahlmöglichkeiten frei. Gegenstände, die Wettbewerbswerte erhöhen, wird es nicht geben. Ausnahme (Idee des Auftraggebers vom 2026-11-17, „vielleicht findet man ein vierblättriges Kleeblatt bei einem Abenteuer“): **Glücksbringer** beeinflussen den Ausgang von Expeditionen und nur den – nie Wettbewerbe, Training, Zucht oder Preise.
 - **Besitz der Gegenstände (2026-11-15):** Werkzeuge (Laterne, Seil, Proviant, Kartenstücke, Sattel) gehören dem Gestüt; jeder Drache hat sie auf dem Ausflug dabei. Fundstücke und Andenken gehören dem Drachen und liegen in seinem Hort. Besondere Fundstücke (der gehobene Schatz, ein seltenes Stück von einer Expedition) gehören stattdessen dem Gestüt und stehen im Trophäenzimmer in einer eigenen **Vitrine** (entschieden 2026-11-15), mit Vermerk, welcher Drache sie gefunden hat. Siehe [Vitrine](trophaeenzimmer.md#vitrine). Es gibt kein Inventar je Drache.
 - **Herkunft der Gegenstände (2026-11-15):** Alltägliches gibt es am Händlerhof zu kaufen. Besonderes (Kartenstück, alter Schlüssel, Edelstein) findet man nur: in Szenen, als Geschenk im Brief oder von einer Expedition. Gegenstände werden nicht verbraucht.
 - **Werkbank im Labor (2026-11-15, Idee des Auftraggebers):** Dort werden einzelne Gegenstände hergestellt, repariert oder verbessert – aus einem gefundenen Edelstein wird ein Ring, ein zerbrochener Schlüssel wird wieder ganz. Siehe [Werkbank](#werkbank).
@@ -31,7 +31,7 @@ Alles bleibt ein Ausflug: ein besonderer Tag, ein Drache, ein Ziel, eine Szene m
 
 - **Schatzsuche:** eine Kette über mehrere Ausflüge – Gerücht → Kartenstück → Ort → Fund. Jede Stufe ist eine Szene, deren Voraussetzung die vorige ist. Der Fund kommt in den [Hort](drachenleben.md#hort) des Drachen oder ins Trophäenzimmer; im Buch steht die Schatzsuche dann als *abgeschlossen*.
 - **Abenteuer:** eine längere Szene mit drei bis fünf Entscheidungen. Wesen und Werte des Drachen bestimmen, was gelingt: Ein mutiger Drache wagt sich in die Höhle, ein kluger findet den zweiten Ausgang. So zählt die Zucht auch abseits der Wettbewerbe.
-- **Expedition** (schon im Konzept, [Wildfänge](arten-und-hybride.md#wildfänge)): Der Drache bleibt zu Hause, ein Expeditionsleiter zieht los und bringt Wildfänge mit. Gerüchte aus Expeditionen können Abenteuer freischalten.
+- **Expedition** (schon im Konzept, [Wildfänge](arten-und-hybride.md#wildfänge)): Ursprünglich blieb der Drache zu Hause, und ein Expeditionsleiter zog los. Entschieden am 2026-11-17 (Auftraggeber, „Vermutlich ist es besser wenn ein Drache mit auf expedition geht“, also vorbehaltlich des Spieltests): Ein Drache geht mit, die Kundschafterin begleitet ihn; auch für Wildfänge („Wildfänge zu fangen kann auch einen Drachen benötigen“). Gerüchte aus Expeditionen können Abenteuer freischalten.
 
 ## Gerüchte
 
@@ -57,7 +57,7 @@ Eine Werkbank mit Esse im Labor, mit eigenem Bild (entschieden 2026-11-15). Reic
 - **Kein Mahlwerk.** Nichts wird am Markt als Rohstoff gekauft, nichts dauert Wochen, nichts muss wiederholt werden. Ein Rezept erscheint erst, wenn sein Ausgangsgegenstand da ist, und verschwindet, wenn es erledigt ist.
 - **Ergebnisse** sind Schlüssel für weitere Szenen (der reparierte Schlüssel öffnet die Truhe in den Ruinen), Andenken für den Hort (der Ring) oder Geschenke, die ein Halter oder Gönner im Brief erwähnt. Keine Leistungsboni.
 - **Im Abenteuerbuch** steht bei einem bekannten Eintrag, dass etwas an der Werkbank zu tun ist. Im Kern ist ein Rezept eine Voraussetzung wie die anderen: Gegenstand vorhanden → Gegenstand vorhanden.
-- **Auch für Expeditionen:** Ein Leiter bringt etwas Beschädigtes oder Rätselhaftes mit, das erst an der Werkbank seinen Zweck zeigt.
+- **Auch für Expeditionen:** Eine Expedition bringt etwas Beschädigtes oder Rätselhaftes mit, das erst an der Werkbank seinen Zweck zeigt.
 
 ## Karte im Kontor
 
@@ -136,10 +136,13 @@ Kern und App ([ADR 0025](../entscheidungen/0025-werkbank-und-expeditionen.md); F
 
 - **Werkbank mit Esse:** ein Gebäude im Labor, baubar ab der Werkstatt (vorläufig 400 Gold). Das Labor ist dafür ein Panorama geworden: Rechts schließt die Werkecke an, in der die Werkbank als eigenes Bild steht (beides Platzhalter). Ein Klick öffnet das Fenster „Werkbank“.
 - **Rezepte** (`REZEPTE`) sind Einzelstücke: Ein Rezept erscheint, sobald sein Ausgangsgegenstand da ist, und bleibt danach als „gefertigt“ stehen. Es braucht bestimmte Gegenstände (sie werden umgearbeitet), manchmal Gold für Zugekauftes, manchmal Zeit bis zur nächsten Woche, manchmal einen Drachen an der Esse (ab einer Odem-Kraft sofort, mit schwächerem Odem erst nächste Woche; vorläufig). Ergebnis ist ein Werkzeug des Gestüts oder ein Andenken im Hort des Drachen an der Esse. Fertigen fragt einmal nach.
-- **Expeditionen** (`EXPEDITIONEN`; dass der Drache selbst geht, ist eine Abweichung vom Entwurf, siehe unten) stehen im Abenteuerbuch auf der Seite ihrer Region, sobald das Gestüt von ihnen weiß, und als Fahne auf der Wandkarte. „Planen“ öffnet das Planungsfenster: Dauer, Drache mit Einschätzung (leicht, machbar, schwer) und was ihm hilft, Ausrüstung (was fehlt, was die Werkbank macht), Kosten, Sperrgrund; „Aufbrechen“ fragt einmal nach.
+- **Expeditionen** (`EXPEDITIONEN`; ein Drache geht mit, entschieden am 2026-11-17) stehen im Abenteuerbuch auf der Seite ihrer Region, sobald das Gestüt von ihnen weiß, und als Fahne auf der Wandkarte. „Planen“ öffnet das Planungsfenster: Dauer, Drache mit Einschätzung (leicht, machbar, schwer) und seinen Glücksbringern, darunter für den gewählten Drachen die Aufschlüsselung, was zählt, dazu die Begleitung mit Stufe, Ausrüstung (was fehlt, was die Werkbank macht), Kosten, Sperrgrund; „Aufbrechen“ fragt einmal nach.
 - **Unterwegs** ist der Drache überall erkennbar: Box leer mit Schild „unterwegs“, Steckbrief mit Ziel und Rückkehrwoche, Anschlagbrett und Paarungsbuch markieren ihn, alle Aktionen nennen den Grund. Je Expedition geht ein Drache; mehrere Expeditionen dürfen zugleich laufen.
 - **Briefe:** Zur Halbzeit schreibt die Kundschafterin Merle einen Brief von unterwegs; bei der Rückkehr hält das Spiel an, und ihr Brief nennt das Ergebnis (Funde, Gerücht, Bindung).
-- **Erfolg** entscheidet die Rückkehr: Chance aus dem Mittel der zählenden Werte, passenden Wesenszügen, mehr Zeit und früheren Versuchen; ein eigener, fester Zufallsstrom je Expedition und Versuch. Misslingt sie, kehrt der Drache erschöpft zurück, und der nächste Versuch ist leichter.
+- **Qualität und Ausgang** (auf die Frage des Auftraggebers vom 2026-11-17, vorläufig): Die Rückkehr entscheidet aus einem eigenen, festen Zufallsstrom je Expedition und Versuch. Die Chance setzt sich zusammen aus den zählenden Werten und dem Wesen des Drachen, seiner Erfahrung (frühere Expeditionen, viele Ausflüge; begrenzt), der Stufe der Kundschafterin (wächst mit allen Expeditionen des Gestüts), Glücksbringern, mehr Zeit und früheren Versuchen. Gelingt sie, ist sie knapp, gelungen oder glänzend: Das Sichere bringt sie immer; glänzend gibt eine Zugabe (Andenken für den Hort oder ein Glücksbringer) und mehr Bindung, knapp kostet mehr Kraft. Der Rückkehrbrief nennt Ausgang und woran es lag. Misslingt sie, kehrt der Drache erschöpft zurück, und der nächste Versuch ist leichter.
+- **Glücksbringer** (`GLUECKSBRINGER`): das vierblättrige Kleeblatt (bei den Pilzen im Wald), der Kristallsplitter und das Sturmglas (Zugaben glänzender Expeditionen). Im Hort wirken sie, wenn dieser Drache geht, beim Gestüt immer; zusammen begrenzt.
+- **Kundschafterin:** Merle begleitet jeden Drachen und lernt mit jeder Expedition dazu (Stufe 0–3, abgeleitet aus den Versuchen). Größere Möglichkeit für später: Kundschafter als Personal mit Stufe und Gehalt über das vorhandene Personal und die Stellwerte.
+- **Wildfang (Muster):** „Die wilden Weiden“ auf den Nebelinseln bringen einmalig einen jungen, scheuen Wyvern mit; Aufbruch nur mit freier Box.
 
 ### Inhalte (vorläufig, vom Auftraggeber abzunehmen)
 
@@ -150,6 +153,9 @@ Der Entwurf nannte nur die Mechanik und als Beispiele den zerbrochenen Schlüsse
 | Die Nordklippen | Küste | Wrack bei Ebbe abgeschlossen (Schatzsuche „Wrack“) | Seil, Proviantbeutel | 2–3 Wochen, 40 Gold | Ausdauer, Wendigkeit; mutig, neugierig | Zerbrochener Schlüssel, Roher Granat, Gerücht von den Kristallhöhlen |
 | Die Kristallhöhlen | Bergsee | Gerücht von den Nordklippen | Laterne, Proviantbeutel | 2–3 Wochen, 50 Gold | Ausdauer, Konstitution; mutig, gelassen | Kristalllinse |
 | Der Himmelsgletscher | Wolkenkamm (nur im Flug) | Gerücht aus der eisernen Truhe | Fernrohr, Proviantbeutel, Seil | 3–4 Wochen, 60 Gold | Ausdauer, Geschwindigkeit, Konstitution; mutig, ehrgeizig | Eisblume vom Himmelsgletscher (besonderes Fundstück, selten) |
+| Die wilden Weiden | Nebelinseln (nur im Flug) | Gerücht aus den Kristallhöhlen | Seil, Proviantbeutel | 3–4 Wochen, 120 Gold | Geschwindigkeit, Stärke, Ausdauer; mutig, gelassen | ein junger, scheuer Wyvern (Wildfang, einmalig) |
+
+Zugaben bei glänzendem Ausgang: Nordklippen das Sturmglas (Gestüt), Kristallhöhlen der Kristallsplitter (Hort), Himmelsgletscher eine Schuppe aus blauem Eis, wilde Weiden eine Kammfeder (beide Hort). Die Kristallhöhlen bringen dazu das Gerücht von den wilden Weiden.
 
 | Rezept | Zutaten | Zeit, Gold, Esse | ergibt | öffnet |
 |---|---|---|---|---|
@@ -161,7 +167,7 @@ Die eiserne Truhe steht im Abenteuerbuch als bekannt, sobald der Schlüssel da i
 
 ### Widersprüche und Lücken
 
-- **Wer geht (Abweichung vom Entwurf, vom Auftraggeber noch zu entscheiden):** Der Entwurf beschreibt die Expedition als Reise eines Expeditionsleiters, während der Drache zu Hause bleibt (Wildfänge). Gebaut ist nach der Auslegung des Auftrags für Teil 3: Der Drache geht (mit der Kundschafterin als Begleitung, die schreibt) und fehlt so lange. Möglichkeiten: so lassen; auf den Leiter umbauen; beides, Wildfänge später über eigene Expeditionen mit Leiter. Wildfänge sind nicht gebaut.
+- **Wer geht:** Der Entwurf beschrieb die Expedition als Reise eines Expeditionsleiters, während der Drache zu Hause bleibt. Vom Auftraggeber am 2026-11-17 entschieden: Ein Drache geht mit auf Expedition (in seinen Worten „vermutlich besser“, also mit Vorbehalt des Spieltests); die Kundschafterin bleibt als Begleitung. Auch Wildfänge brauchen einen Drachen; gebaut ist ein Muster.
 - **Brief mit Entscheidung:** Der Entwurf sieht im Brief von unterwegs eine Entscheidung vor; das Briefsystem kennt keine Wahl im Brief. Der Brief erzählt nur.
 - **Budget:** Der Entwurf nennt Budget als Planungsgröße; gebaut sind feste Kosten je Expedition.
 - **Horn des uralten Wilddrachen:** Der Auftrag schlug als Möglichkeit eine Expedition als Quelle vor; der Entwurf des Trophäenzimmers nennt es ein Fundstück aus einem Abenteuer. Vorläufige Wahl: Es bleibt dem langen Abenteuer vorbehalten; die Expedition bringt ein eigenes Stück.
@@ -175,5 +181,5 @@ Die eiserne Truhe steht im Abenteuerbuch als bekannt, sobald der Schlüssel da i
 - **Karte:** ob das vorhandene Kartenbild im Kontor groß genug ist oder neu gezeichnet wird. Vorläufig drei Zustände je Ziel und je gehobenem Schatz eine Einzelheit.
 - **Proben:** Zählt „Karte lesen“ zur Grenze „höchstens eine Probe je Abenteuer“? Vorläufig nein: Je Schatzsuche höchstens eine Probe in einer Disziplin, dazu die Grabung.
 - **Werkbank:** ob ein Rezept scheitern kann (vorläufig nie), ob Reparieren und Verbessern als eigene Art kommen.
-- **Expeditionen:** Verletzungen (mit dem Kampf), Wildfänge über einen Leiter, eine Entscheidung im Brief von unterwegs.
+- **Expeditionen:** Verletzungen (mit dem Kampf), weitere Wildfänge, eine Entscheidung im Brief von unterwegs, Kundschafter als Personal.
 - **Vertrautheit je Ziel:** ob, und wie stark sie Szenen und Funde verschiebt.

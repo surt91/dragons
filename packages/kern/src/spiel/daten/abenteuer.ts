@@ -3,7 +3,8 @@
  * stehen in `schatzsuchen.ts`, ihre Szenen sind Ausflugsszenen. Alles mit „vorläufig“ hat der Auftraggeber noch nicht
  * abgenommen: Namen, Texte und Preise sind seine Welt.
  *
- * Gegenstände sind Schlüssel, nie Leistungsboni (entschieden 2026-11-15). Sie gehören dem Gestüt, jeder Drache hat sie
+ * Gegenstände sind Schlüssel, nie Leistungsboni (entschieden 2026-11-15; einzige Ausnahme: Glücksbringer in
+ * `gluecksbringer.ts`, nur für Expeditionen, Idee des Auftraggebers vom 2026-11-17). Sie gehören dem Gestüt, jeder Drache hat sie
  * auf dem Ausflug dabei, und sie werden nicht verbraucht. Alltägliches gibt es beim Händler, Besonderes nur zu finden.
  */
 

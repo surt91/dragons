@@ -1,7 +1,8 @@
 /**
  * Ringvorführung (Schau-Minispiel) – reine Logik ohne DOM.
  *
- * Ablauf: Vorlauf, dann vier Laufabschnitte im Wechsel mit vier Präsentationsmomenten.
+ * Ablauf: Vorlauf, dann vier Laufabschnitte im Wechsel mit vier Präsentationsmomenten. Nach jedem Moment hält der
+ * Richter das Schild mit den Punkten der Runde hoch (`wertungspause`); ein Countdown zählt bis zum nächsten Takt.
  * - Ringlauf: Der Spieler hält den Takt des Drachen. Wenig Gelassenheit → unruhiger,
  *   ungleichmäßiger Takt (schwerer zu treffen).
  * - Präsentation: In jedem Moment wählt der Spieler eine von drei Stärken. Wertvoll ist,
@@ -86,6 +87,12 @@ export const SCHAU = {
   momentDauer: 4,
   /** Reaktion des Richters nach dem Moment. */
   momentPause: 1,
+  /**
+   * Danach hält der Richter das Schild mit den Punkten der Runde hoch, und ein Countdown zählt bis zum nächsten Takt
+   * (Spieltest 2, Nr. 28: Die Punkte waren kaum zu lesen, während man schon den Takt treffen musste). Ändert nur den
+   * Ablauf, nicht die Wertung: In der Pause liegt kein Schritt, ein Druck zählt dort nicht.
+   */
+  wertungPause: 3,
   /** Ein Druck zählt nur innerhalb dieses Abstands zu einem Schritt (s). */
   fenster: 0.22,
   /** Trefferstufen: höchste Abweichung (s) → Punkte. */
@@ -233,7 +240,7 @@ export function erzeugeProgramm(o: ProgrammOptionen): Programm {
     // Meist steht das Merkmal im Blick des Richters zur Wahl, aber nicht immer
     const optionen = momentZufall.chance(0.75) ? [blick, ...andere.slice(0, 2)] : andere.slice(0, 3);
     momente.push({ beginn: t, dauer: SCHAU.momentDauer, blick, optionen: mischen(momentZufall, optionen) });
-    t += SCHAU.momentDauer + SCHAU.momentPause;
+    t += SCHAU.momentDauer + SCHAU.momentPause + SCHAU.wertungPause;
   }
 
   return { schlaege, abschnitte, momente, ende: t, richter, unruhe, staerken };
@@ -366,6 +373,20 @@ export function rundenZahl(programm: Programm): number {
 export function rundenEnde(programm: Programm, r: number): number {
   const m = programm.momente[r];
   return m ? m.beginn + m.dauer + SCHAU.momentPause : programm.ende;
+}
+
+/**
+ * Die Pause nach Runde r, in der der Richter das Schild hochhält: von `rundenEnde` bis zum nächsten Laufabschnitt
+ * (bzw. dem Spielende). `rest` sind die Sekunden bis zum nächsten Takt, `naechsterTakt` fehlt nach der letzten Runde.
+ * Außerhalb einer Pause `null`.
+ */
+export function wertungspause(programm: Programm, t: number): { readonly runde: number; readonly rest: number; readonly naechsterTakt: boolean } | null {
+  for (let r = 0; r < rundenZahl(programm); r++) {
+    const von = rundenEnde(programm, r);
+    const bis = programm.abschnitte[r + 1]?.beginn ?? programm.ende;
+    if (t >= von && t < bis) return { runde: r, rest: bis - t, naechsterTakt: r + 1 < programm.abschnitte.length };
+  }
+  return null;
 }
 
 /**

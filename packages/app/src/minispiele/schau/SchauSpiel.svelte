@@ -1,6 +1,8 @@
 <!--
   Laufende Ringvorführung: Bildschleife, Eingaben (Tastatur, Maus, Touch), Testmodus.
-  Die Wertung steckt vollständig in logik.ts; hier wird nur gesammelt und angezeigt.
+  Die Wertung steckt vollständig in logik.ts; hier wird nur gesammelt und angezeigt. Nach jeder Runde hält der Richter
+  das Schild mit ihren Punkten hoch, und ein Countdown zählt bis zum nächsten Takt (`wertungspause`, Haken
+  `data-schau-pause` mit `data-countdown`).
 -->
 <script lang="ts">
   import { onMount, untrack } from 'svelte';
@@ -24,6 +26,7 @@
     simuliereEingaben,
     werteRhythmusAus,
     werteSchauAus,
+    wertungspause,
   } from './logik.ts';
   import { ergebnisText } from '@drachen/kern';
   import Tafel from '../Tafel.svelte';
@@ -89,6 +92,9 @@
   );
   const restzeit = $derived(aktuellerMoment ? Math.max(0, aktuellerMoment.beginn + aktuellerMoment.dauer - zeit) : 0);
   const abschnitt = $derived(Math.min(SCHAU.abschnitte, programm.abschnitte.filter((a) => zeit >= a.beginn - 0.01).length));
+  /** Pause nach einer Runde: Der Richter hält das Schild hoch; ganze Sekunden bis zum nächsten Takt. */
+  const pause = $derived(wertungspause(programm, zeit));
+  const countdown = $derived(pause ? Math.ceil(pause.rest - 1e-6) : null);
 
   function imLaufabschnitt(t: number): boolean {
     return programm.abschnitte.some((a) => t >= a.beginn - SCHAU.fenster && t <= a.ende + SCHAU.fenster);
@@ -222,7 +228,8 @@
     while (stande.length < rundenZahl(programm) && t >= rundenEnde(programm, stande.length)) {
       const r = stande.length;
       stande = [...stande, punkteBei(pNachRunde(programm, druecke, wahlen.map((x) => x ?? null), r))];
-      ansage = `${programm.richter.name}: Runde ${r + 1} bringt ${zehntel(stande[r]! - (stande[r - 1] ?? erscheinung))} Punkte.`;
+      const weiter = r + 1 < rundenZahl(programm) ? ` Weiter in ${Math.round(SCHAU.wertungPause)} Sekunden.` : '';
+      ansage = `${programm.richter.name}: Runde ${r + 1} bringt ${zehntel(stande[r]! - (stande[r - 1] ?? erscheinung))} Punkte.${weiter}`;
     }
     if (t >= programm.ende && !schleife.beendet) {
       schleife.beenden();
@@ -296,10 +303,10 @@
   {/snippet}
 
   {#snippet ueberlagerung()}
-    <div class="richtertafeln" data-richterpunkte={gesamt}>
+    <div class="richtertafeln" class:hochgehalten={pause !== null} data-richterpunkte={gesamt}>
       {#if letzteRunde !== null}
         {#key stande.length}
-          <Tafel titel="Runde {stande.length}" wert={zehntel(letzteRunde)} ton="rot" stab hoch haken="runde" />
+          <Tafel titel="Runde {stande.length}" wert={zehntel(letzteRunde)} ton="rot" stab hoch={pause !== null} haken="runde" />
         {/key}
       {/if}
       <Tafel titel={stande.length === 0 ? 'Erscheinung' : 'Gesamt'} wert={ergebnisText('schau', gesamt)} haken="gesamt" />
@@ -342,6 +349,11 @@
               </button>
             {/each}
           </div>
+        </div>
+      {:else if pause && countdown !== null}
+        <div class="schau-pause" data-schau-pause={pause.runde + 1} data-countdown={pause.naechsterTakt ? countdown : null} aria-hidden="true">
+          <span>{programm.richter.name} zeigt die Punkte für Runde {pause.runde + 1}.</span>
+          {#if pause.naechsterTakt}<strong class="ziffern">Weiter in {countdown}</strong>{/if}
         </div>
       {:else}
         <button
@@ -396,6 +408,24 @@
     gap: var(--a2);
     align-items: flex-start;
     pointer-events: none;
+  }
+  /* In der Wertungspause hält der Richter das Schild groß über den Ring */
+  .richtertafeln.hochgehalten {
+    transform: scale(1.35);
+    transform-origin: top right;
+  }
+  .schau-pause {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--a3);
+    align-items: center;
+    justify-content: center;
+    min-height: 4rem;
+    font-size: var(--groesse-gross);
+  }
+  .schau-pause strong {
+    font-family: var(--schrift-titel);
+    font-size: 1.6rem;
   }
   .steuerung {
     min-height: 7.5rem;

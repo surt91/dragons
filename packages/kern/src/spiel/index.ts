@@ -12,7 +12,7 @@ export {
   NPC_OFFENE_KLASSE, NPC_SCHAU_HALTUNG, NPC_TAGESFORM, AUSSICHT_STUFEN, RIVALEN, RIVALEN_GESTUETE, RIVALE_SCHWERPUNKT, GAST_GESTUETE,
   RENNKLASSEN, RENNKLASSE_REIHENFOLGE, NPC_NIVEAU_GRENZEN, DISZIPLIN, DISZIPLIN_NAMEN, ARTIKEL, ZIELBAHNEN, ZIELBAHN_REIHENFOLGE,
   ZIELSCHIESSEN, WERTUNG, FUEHRUNG_WORTE, DRACHE_IM_FELD, type Einheit, type WertungDef, type Zielwerte, type Zielgewichte, type ZielbahnDef, type DisziplinDef, type Genus, type NpcStaerke, type NpcArtwerte, type NpcFeldDef, type Rennwerte, type Renngewichte, type RennklasseDef, type LigaDef, type FesttagDef, type RivaleDef,
-  RIVALEN_IDS, type RivaleId, type RivalenGestuetDef, SPARRING, type Kampfattribute,
+  RIVALEN_IDS, type RivaleId, type RivalenGestuetDef, type Kampfattribute,
   KAMPFLIGA, LIGAAUSGAENGE, LIGAAUSGANG_NAMEN, type Ligaausgang, type Wettbewerbsmodus,
 } from './daten/wettbewerb.ts';
 export {
@@ -143,7 +143,7 @@ export {
   type BesondereTage, type TagErgebnis, type TechnikInfo, type TechnikLernart,
 } from './besondere-tage.ts';
 export {
-  trainingsplatz, disziplinenDerAnlage, meistertechnikenDerAnlage, uebungsziele, pruefeUebungslauf, uebungslauf, uebungsErgebnis,
+  trainingsplatz, disziplinenDerAnlage, meistertechnikenDerAnlage, uebungsziele, pruefeUebungslauf, pruefeUebenden, uebungsgegner, uebungslauf, uebungsErgebnis,
   pruefeLehrauftrag, beginneLehrauftrag, pruefeLehrauftragAbbruch, brecheLehrauftragAb, lehrauftraege,
   type Trainingsplatz, type AnlagenInfo, type Uebungsziel, type Uebungslauf, type Uebungsergebnis, type LehrauftragInfo,
 } from './trainingsplatz.ts';
@@ -151,6 +151,7 @@ export {
   ausflugsziele, pruefeAusflug, beginneAusflug, laufenderAusflug, pruefeAusflugswahl, waehleImAusflug, wahlOffen, fehlendeGegenstaende,
   type AusflugszielInfo, type AusflugSzene, type AusflugWahl, type AusflugErgebnis,
 } from './ausflug.ts';
+export { geruechtSpuren, pruefeGeruechtNachgehen, geheGeruechtNach, type GeruechtSpur } from './geruecht-spur.ts';
 export {
   voraussetzungErfuellt, alleErfuellt, szeneMoeglich, ketteErfuellt, VORAUSSETZUNG_ROLLE,
 } from './voraussetzungen.ts';

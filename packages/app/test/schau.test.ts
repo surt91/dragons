@@ -18,8 +18,11 @@ import {
   trefferStufe,
   unruheAusGelassenheit,
   verfuegbareMerkmale,
+  pNachRunde,
+  rundenEnde,
   werteRhythmusAus,
   werteSchauAus,
+  wertungspause,
 } from '../src/minispiele/schau/logik.ts';
 import { gibtBild } from '../src/raeume/bilder.ts';
 
@@ -86,12 +89,13 @@ describe('Ringvorführung: Programm', () => {
     expect(programm('wyvern', 30, 7).schlaege).not.toEqual(programm('wyvern', 30, 8).schlaege);
   });
 
-  it('dauert 30–60 s, Schritte aufsteigend und nicht zu dicht', () => {
+  it('dauert 30–60 s (ohne die Wertungspausen), Schritte aufsteigend und nicht zu dicht', () => {
     for (const art of ARTEN) {
       for (const g of [0, 50, 100]) {
         const p = programm(art, g, 3);
-        expect(p.ende).toBeGreaterThanOrEqual(30);
-        expect(p.ende).toBeLessThanOrEqual(60);
+        const spiel = p.ende - SCHAU.abschnitte * SCHAU.wertungPause;
+        expect(spiel).toBeGreaterThanOrEqual(30);
+        expect(spiel).toBeLessThanOrEqual(60);
         expect(p.schlaege).toHaveLength(SCHAU.abschnitte * SCHAU.schlaegeJeAbschnitt);
         expect(p.momente).toHaveLength(SCHAU.abschnitte);
         for (let i = 1; i < p.schlaege.length; i++) {
@@ -119,6 +123,39 @@ describe('Ringvorführung: Programm', () => {
         expect(new Set(m.optionen).size).toBe(3);
       }
     }
+  });
+});
+
+describe('Ringvorführung: Wertungspause (Spieltest 2, Nr. 28)', () => {
+  it('nach jeder Runde eine Pause ohne Schritt, bis der nächste Abschnitt beginnt; der Countdown endet am ersten Takt', () => {
+    for (const seed of [1, 2, 3, 4]) {
+      const p = programm('wyvern', 20, seed);
+      for (let r = 0; r < p.momente.length; r++) {
+        const von = rundenEnde(p, r);
+        const bis = p.abschnitte[r + 1]?.beginn ?? p.ende;
+        expect(bis - von).toBeCloseTo(SCHAU.wertungPause, 9);
+        expect(p.schlaege.some((x) => x >= von - SCHAU.fenster && x < bis), `Runde ${r + 1}`).toBe(false);
+        const mitte = wertungspause(p, (von + bis) / 2);
+        expect(mitte?.runde).toBe(r);
+        expect(mitte?.naechsterTakt).toBe(r + 1 < p.momente.length);
+        expect(mitte!.rest).toBeCloseTo((bis - von) / 2, 9);
+        if (r + 1 < p.momente.length) expect(p.schlaege.find((x) => x >= von)).toBeCloseTo(bis, 9);
+      }
+      expect(wertungspause(p, SCHAU.vorlauf + 0.1)).toBeNull();
+      expect(wertungspause(p, p.momente[0]!.beginn + 0.5)).toBeNull();
+    }
+  });
+
+  it('ändert die Wertung nicht: Ergebnis hängt nur am Abstand der Drücke zu den Schritten', () => {
+    const p = programm('glutdrache', 40, 5);
+    const ohne = { ...p, schlaege: p.schlaege.map((x) => x + 7), abschnitte: p.abschnitte.map((a) => ({ beginn: a.beginn + 7, ende: a.ende + 7 })) };
+    const e = simuliereEingaben(p, 'mittel', 9);
+    const verschoben = e.druecke.map((x) => x + 7);
+    expect(werteSchauAus(ohne, verschoben, e.wahlen).p).toBeCloseTo(werteSchauAus(p, e.druecke, e.wahlen).p, 12);
+    // Ein Druck in der Pause trifft keinen Schritt.
+    const inPause = (rundenEnde(p, 0) + p.abschnitte[1]!.beginn) / 2;
+    expect(werteRhythmusAus(p.schlaege, [inPause]).treffer).toHaveLength(0);
+    expect(pNachRunde(p, e.druecke, e.wahlen, p.momente.length - 1)).toBeCloseTo(werteSchauAus(p, e.druecke, e.wahlen).p, 12);
   });
 });
 

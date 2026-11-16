@@ -402,14 +402,14 @@ export const ALLTAGSSZENEN: readonly AusflugSzeneDef[] = [
       {
         text: 'Das Moos wegkratzen',
         ergebnis: {
-          text: 'Stück für Stück kommt das Bild zum Vorschein, darunter eine Inschrift. {name} stellt sich daneben und hebt den Kopf wie der Drache im Stein.',
+          text: 'Unter dem Moos kommt eine Inschrift zum Vorschein. Sie erzählt vom Helm des letzten Drachenreiters, der unter der Burg liegen soll. {name} hebt den Kopf wie der Drache im Stein.',
           aufdecken: 0.4, stimmung: 1, erfahrung: { disziplin: 'schau', wert: 1 }, geruecht: 'drachenreiter',
         },
       },
       {
         text: 'Abzeichnen und weiterziehen',
         ergebnis: {
-          text: 'Du zeichnest das Bild und die Inschrift darunter in dein Notizbuch. Zu Hause hängst du es neben die Box, und {name} schaut es oft an.',
+          text: 'Du zeichnest Bild und Inschrift ab. Zu Hause liest du sie in Ruhe: Sie erzählt vom Helm des letzten Drachenreiters, der unter der Burg liegen soll. {name} schaut das Blatt oft an.',
           fundstueck: 'eine Zeichnung des Drachenmosaiks aus der Burg', bindung: 1, geruecht: 'drachenreiter',
         },
       },
@@ -454,7 +454,7 @@ export const ALLTAGSSZENEN: readonly AusflugSzeneDef[] = [
       {
         text: 'Höher steigen',
         ergebnis: {
-          text: '{name} schraubt sich höher und höher, bis dir die Ohren knacken. Tief unten liegen die Ruinen. Ihr landet erst, als die Sonne untergeht.',
+          text: '{name} schraubt sich höher, bis dir die Ohren knacken. Tief unten liegen die Ruinen, und im alten Burggraben zeigt sich ein Muster, das man vom Boden aus nie sähe.',
           bindung: 2, erfahrung: { disziplin: 'rennen', wert: 1.5 }, erschoepfung: 0.05, geruecht: 'burggraben',
         },
       },
@@ -513,7 +513,7 @@ export const ALLTAGSSZENEN: readonly AusflugSzeneDef[] = [
       {
         text: 'Am Strand nach Treibgut suchen',
         ergebnis: {
-          text: 'Am Strand liegt eine alte Flaschenpost. Der Zettel darin ist fast unleserlich, aber die grüne Flasche ist wunderschön.',
+          text: 'Am Strand liegt eine alte Flaschenpost. Vom Zettel ist nur ein Satz über die Sandbank an der Küste zu lesen. Die grüne Flasche ist wunderschön.',
           fundstueck: 'eine Flaschenpost von den Nebelinseln', gold: 5, stimmung: 1, geruecht: 'flaschenpost',
         },
       },

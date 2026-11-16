@@ -149,7 +149,7 @@ export const KATALOG = {
 
   // ------------------------------------------------------------ Abenteuer
   abenteuerbuch: e('abenteuer', 'Abenteuerbuch', 'Je Ausflugsziel eine Seite: was du dort erlebt und gehört hast und was noch zu tun ist. Neue Einträge sind markiert, bis du die Seite liest. Es liegt im Kontor, Taste E schlägt es auf.', ['geruecht', 'schatzsuche', 'wandkarte']),
-  geruecht: e('abenteuer', 'Gerücht', 'Etwas, das du unterwegs gehört hast. Ein Gerücht kündigt eine Schatzsuche an oder hilft dir später beim Graben.', ['schatzsuche']),
+  geruecht: e('abenteuer', 'Gerücht', 'Etwas, das du unterwegs gehört hast. Es kündigt eine Schatzsuche oder Expedition an oder hilft dir beim Graben. Mit „Gerücht nachgehen“ führt der Ausflug sicher dorthin, wo es weitergeht.', ['schatzsuche']),
   schatzsuche: e('abenteuer', 'Schatzsuche', 'Sie führt über mehrere Ausflüge: vom Gerücht über ein Kartenstück bis zur Grabung. Oft brauchst du dafür Ausrüstung. Der Schatz kommt in die Vitrine.', ['ausruestung', 'karteLesen', 'vitrine']),
   ausruestung: e('abenteuer', 'Ausrüstung', 'Laterne, Seil, Spaten und Proviant gehören dem Gestüt. Jeder Drache hat sie auf dem Ausflug dabei, und sie nutzen sich nicht ab. Du kaufst sie bei der Händlerin.', ['schatzsuche']),
   probe: e('abenteuer', 'Probe', 'Manche Wahl verlangt eine kurze Probe im Minispiel. Du spielst selbst oder lässt deinen Drachen allein. Misslingt sie, geht es beim nächsten Versuch leichter.', ['probenEinschaetzung']),
@@ -244,7 +244,7 @@ export const KATALOG = {
   goenner: e('gestuet', 'Gönner', 'Ist die Truhe leer und du hast Schulden, springt ein Gönner ein. Er übernimmt die Schulden, aber dein Ruf sinkt.'),
   schiessmeister: e('gestuet', 'Schießmeister', 'Der Coach für das Zielschießen. Er führt deine Starts am Schießstand und trainiert nach Plan.', ['coach', 'zielschiessen']),
   arenameister: e('gestuet', 'Arenameister', 'Der Coach für den Kampf. Er führt deine Kämpfe, trainiert nach Plan und lehrt am Kampfring das Ruhige Auge.', ['coach', 'kampf', 'ruhigesAuge']),
-  uebungskampf: e('gestuet', 'Übungskampf', 'Am Kampfring kämpft dein Drache gegen den Sparringsgegner des Arenameisters, so oft du willst. Es gibt keinen Lohn und keine Blessur.', ['uebungslauf', 'kampf']),
+  uebungskampf: e('gestuet', 'Übungskampf', 'Am Kampfring treten zwei deiner Drachen gegeneinander an, so oft du willst. Du führst den einen, der andere kämpft wie unter einem mittleren Coach. Es gibt keinen Lohn und keine Blessur.', ['uebungslauf', 'kampf']),
   coach: e('gestuet', 'Coach', 'Führt Starts für dich und trainiert nach Plan. Je höher sein Können, desto besser schneidet dein Drache ab.'),
   verkaufen: e('gestuet', 'Verkaufen', 'Die Händlerin zahlt den vollen Preis. Das Tier verlässt deine Linie.'),
 

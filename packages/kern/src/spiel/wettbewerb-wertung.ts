@@ -20,7 +20,7 @@ import {
   DISZIPLIN, type DisziplinDef, ERGEBNIS_RAUSCHEN, GAST_GESTUETE, type RivaleId, KORRIDOR, NPC_ARTWERTE, NPC_FELD, NPC_OFFENE_KLASSE,
   NPC_SCHAU_HALTUNG, NPC_TAGESFORM, RENNEN, RENNKLASSEN, RIVALEN, RIVALE_SCHWERPUNKT, type RivaleDef, type Rennwerte, type Renngewichte,
   ZIELBAHNEN, type Zielgewichte, type Zielwerte,
-  ASSISTENZ_P, SCHAU, SPARRING, TAGESFORM_JE_ERSCHOEPFUNG, TEILNEHMER,
+  ASSISTENZ_P, SCHAU, TAGESFORM_JE_ERSCHOEPFUNG, TEILNEHMER,
 } from './daten/wettbewerb.ts';
 import { bindungsstufe, bindungsstufeDef, erfahrungsFaktor, saisonSchluessel, stimmungDef } from './drachenleben.ts';
 import { type Veranstaltung, rennart, ringregelVon, zielbahnVon } from './festtage.ts';
@@ -34,7 +34,7 @@ import {
   type Kampfaufgabe, type Kampfbezug, type Kampfzustand, type KampfZug, type Pilot, erzeugePilot, kampfZuEnde, kampfbezug, pruefeZuege, simuliereKampf,
 } from './minispiele/kampf.ts';
 import {
-  type KampfNpc, eigeneKampfaufgabe, gastkaempfer, kampfBasiswert, kampfattributeVon, kampfwerte, ligaFeld,
+  type KampfNpc, eigeneKampfaufgabe, eigenerAnsager, gastkaempfer, npcAnsager, kampfBasiswert, kampfattributeVon, kampfwerte, ligaFeld,
 } from './wettbewerb-kampf.ts';
 import { type Ligateam, ligaMitglieder, ligaPaarungen, spieltagIndex } from './kampfliga-plan.ts';
 import { ZUECHTER } from './daten/rivalen.ts';
@@ -623,9 +623,9 @@ function kampfNpc(v: Pick<Veranstaltung, 'id'>, n: Npc): KampfNpc {
 }
 
 /** Gastkämpfer einer Veranstaltung: durchschnittlich für die Liga, geführt wie von einem mittleren Coach der Liga. */
-function kampfGast(seed: number, v: Veranstaltung, w: Stellwerte, art?: SpielArt): KampfNpc {
+function kampfGast(seed: number, v: Veranstaltung, w: Stellwerte): KampfNpc {
   const [s0, s1] = NPC_FELD[v.liga].skill;
-  return gastkaempfer(seed, v.liga, v.id, gegnerStaerke(w, v.liga, 'kampf').mittel, erwartungP((s0 + s1) / 2), art);
+  return gastkaempfer(seed, v.liga, v.id, gegnerStaerke(w, v.liga, 'kampf').mittel, erwartungP((s0 + s1) / 2));
 }
 
 /** Der Gegner eines eigenen Drachen im Ligakampf (laut Spielplan): Index im Gegnerfeld, wer er ist und was er mitbringt. */
@@ -765,8 +765,8 @@ export function startbedingungen(
     }
     case 'kampf': {
       const werte = startKampfwerte(basis, d, woche, o, ph);
-      const g = kampfwahl(seed, v, w, kampf);
-      const aufgabe = eigeneKampfaufgabe(seed, schuetze, ringregelVon(v), werte, basis.handhabung, g.npc, gegnerFuehrungHoechstens(w), kampf.art === 'los' && kampf.mitTagesform);
+      const g = kampfwahl(seed, v, woche, w, kampf);
+      const aufgabe = eigeneKampfaufgabe(seed, schuetze, ringregelVon(v), werte, basis.handhabung, g.ansager);
       return { basis, korridor: null, aufgabe: { disziplin: 'kampf', aufgabe, bezug: kampfbezug(aufgabe), gegner: g.gegner } };
     }
     default: return v.disziplin satisfies never;
@@ -775,20 +775,41 @@ export function startbedingungen(
 
 /**
  * Gegen wen ein Kampf geht: den Losgegner der Veranstaltung (`los`, mit oder ohne seine verborgene Tagesform – die
- * Startaussicht rechnet ohne) oder einen Sparringsgegner einer Art (Übungskampf, ohne Tagesform).
+ * Startaussicht rechnet ohne) oder einen anderen eigenen Drachen (Übungskampf am Kampfring, Spieltest 2, Nr. 29: mit
+ * seinen Werten, Techniken, seiner Tagesform und seinem Wesen; `einfluesse` wie vor einem Start).
  */
 export type Kampfgegnerwahl =
   | { readonly art: 'los'; readonly mitTagesform: boolean }
-  | { readonly art: 'sparring'; readonly gegnerart: SpielArt };
+  | {
+    readonly art: 'eigen'; readonly drache: Drache; readonly einfluesse: readonly KorridorEinfluss[]; readonly gestuet: string;
+    readonly anzeigeArt: SpielArt;
+  };
 
-function kampfwahl(seed: number, v: Veranstaltung, w: Stellwerte, wahl: Kampfgegnerwahl): { readonly npc: KampfNpc; readonly gegner: { readonly name: string; readonly gestuet: string; readonly art: SpielArt } } {
+/** Der Gegner eines Kampfs als ansagender Kämpfer und wie er heißt. */
+function kampfwahl(
+  seed: number, v: Veranstaltung, woche: number, w: Stellwerte, wahl: Kampfgegnerwahl,
+): { readonly ansager: Kampfaufgabe['gegner']; readonly gegner: { readonly name: string; readonly gestuet: string; readonly art: SpielArt } } {
   switch (wahl.art) {
     case 'los': {
       const g = kampfgegner(seed, v, w);
-      return { npc: g.npc, gegner: { name: g.starter.name, gestuet: g.starter.rivale.name, art: g.starter.art } };
+      return {
+        ansager: npcAnsager(seed, g.npc, gegnerFuehrungHoechstens(w), wahl.mitTagesform),
+        gegner: { name: g.starter.name, gestuet: g.starter.rivale.name, art: g.starter.art },
+      };
     }
-    case 'sparring':
-      return { npc: kampfGast(seed, v, w, wahl.gegnerart), gegner: { name: SPARRING.name, gestuet: SPARRING.gestuet, art: wahl.gegnerart } };
+    case 'eigen': {
+      const d = wahl.drache;
+      const ph = phaenotypVon(d);
+      const basis = basiswert(d, v, woche, ph);
+      const werte = startKampfwerte(basis, d, woche, verschiebung(wahl.einfluesse), ph);
+      // Geführt wie der Gastkämpfer der Liga (ein mittlerer Coach), nicht besser, als der Grad Gegner führen lässt
+      const fuehrung = Math.min(gegnerFuehrungHoechstens(w), kampfGast(seed, v, w).p);
+      const wesen = { aggression: ph.potenzial.aggression, gelassenheit: ph.potenzial.gelassenheit };
+      return {
+        ansager: eigenerAnsager(seed, `${v.id}:${d.id}`, werte, basis.handhabung, wesen, fuehrung),
+        gegner: { name: d.rufname, gestuet: wahl.gestuet, art: wahl.anzeigeArt },
+      };
+    }
     default: return wahl satisfies never;
   }
 }

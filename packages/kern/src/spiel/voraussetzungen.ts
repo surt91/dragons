@@ -2,7 +2,7 @@
  * Voraussetzungen von Ausflugsszenen und Wahlen (design/systeme/abenteuer.md), ausgewertet gegen `stand.ausfluege`.
  * Eigenes Modul, damit Ausflug, Proben und Abenteuerbuch sie gleich lesen, ohne einander zu kennen.
  */
-import { GEGENSTAENDE } from './daten/abenteuer.ts';
+import { ABENTEUER_TEXTE, GEGENSTAENDE } from './daten/abenteuer.ts';
 import type { AusflugSzeneDef, AusflugVoraussetzung } from './daten/ausfluege.ts';
 import type { Ausflugsstand } from './typen.ts';
 
@@ -60,4 +60,18 @@ export function alleErfuellt(liste: readonly AusflugVoraussetzung[] | undefined,
 export function szeneMoeglich(def: AusflugSzeneDef, a: Ausflugsstand): boolean {
   return a.erlebt[def.id]?.abgeschlossen === undefined && alleErfuellt(def.voraussetzungen, a)
     && def.wahl.some((w) => w.oeffnetDurch === undefined && alleErfuellt(w.voraussetzungen, a));
+}
+
+/**
+ * Die nächste Szene einer Kette (Schritte einer Schatzsuche, Stationen eines Abenteuers): die erste, die nicht
+ * abgeschlossen ist, wenn die Kette sie schon erlaubt (Gerücht gehört bzw. die vorige abgeschlossen); sonst `null`.
+ */
+export function naechsteSzeneDerKette(szenen: readonly AusflugSzeneDef[], a: Ausflugsstand): AusflugSzeneDef | null {
+  const naechste = szenen.find((x) => a.erlebt[x.id]?.abgeschlossen === undefined);
+  return naechste && ketteErfuellt(naechste.voraussetzungen, a) ? naechste : null;
+}
+
+/** Sperrgrund aus fehlender Ausrüstung („Dafür fehlt euch: Laterne.“), ohne Namen allgemein. */
+export function fehltText(fehlt: readonly string[]): string {
+  return fehlt.length > 0 ? `${ABENTEUER_TEXTE.fehltEuch} ${fehlt.join(', ')}.` : ABENTEUER_TEXTE.fehltEuchEtwas;
 }

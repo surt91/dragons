@@ -1348,13 +1348,15 @@ test('Abenteuer: Schatzsuche vom Gerücht bis in die Vitrine, mit „Karte lesen
   pruefe(await s.raumBereit(), 'Kontor bereit');
 
   // Der Vorführstand wird nicht gespeichert: Alles geht ohne neues Laden der Seite, über Raum und Hotspots
-  const ausflugZuDenRuinen = async (): Promise<void> => {
+  // `geruecht`: über „Gerücht nachgehen“ (Spieltest 2, Nr. 31) statt „Aufbrechen“
+  const ausflugZuDenRuinen = async (geruecht = false): Promise<void> => {
     await s.setzeHash('#/box/D1');
     const ball = await s.treffer('ball', 'Ausflug');
     pruefe(ball, 'Ball in der Box');
     if (ball) await s.klickeBuehne(ball[0], ball[1]);
     pruefe(await s.klickeKnopf('Ziel wählen'), 'Reisekarte öffnen');
-    pruefe(await s.klickeSelektor('[data-fensterschicht] li:has-text("Ruinen") button'), 'zu den Ruinen aufbrechen');
+    if (geruecht) pruefe(await s.klickeSelektor('[data-fensterschicht] [data-geruecht-spur="ruinen"] button:has-text("Gerücht nachgehen")'), 'dem Gerücht in den Ruinen nachgehen');
+    else pruefe(await s.klickeSelektor('[data-fensterschicht] li:has-text("Ruinen") button:has-text("Aufbrechen")'), 'zu den Ruinen aufbrechen');
     pruefe(await s.warteAuf(`!!document.querySelector('[data-fensterschicht] [data-ausflug-wahl]')`, 5000), 'Szene mit Wahl');
   };
   const seiteRuinen = async (): Promise<string> => {
@@ -1372,8 +1374,8 @@ test('Abenteuer: Schatzsuche vom Gerücht bis in die Vitrine, mit „Karte lesen
     await s.foto('a1-abenteuerbuch-geruecht');
   });
 
-  await test.step('Schritt 1: Burgkeller, der Drache brennt die Ranken allein weg', async () => {
-    await ausflugZuDenRuinen();
+  await test.step('Schritt 1: dem Gerücht nachgehen; Burgkeller, der Drache brennt die Ranken allein weg', async () => {
+    await ausflugZuDenRuinen(true);
     pruefe(await s.warteAufText('Der Burgkeller'), 'Szene „Der Burgkeller“');
     pruefe((await s.zaehle('[data-fensterschicht] [data-wahl-probe="0"][data-probe-art="zielschiessen"]')) === 1, 'Wahl mit Probe im Zielschießen');
     pruefe((await s.zaehle('[data-fensterschicht] [data-einschaetzung]')) === 1, 'Einschätzung allein steht dabei');

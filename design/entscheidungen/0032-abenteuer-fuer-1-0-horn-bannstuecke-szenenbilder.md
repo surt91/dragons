@@ -109,3 +109,12 @@ Gebaut ohne neue Geschichten; das bestehende Spiel verhält sich unverändert (L
 - Jede neue Szene braucht ein Bild; die Bildtabelle prüft ein Test (Bauabschnitt 1).
 - Das Trophäenzimmer bekommt eine Nische als neuen Abschnitt (ADR 0026); die Halle des Wächters folgt nach 1.0.
 - Das Horn des uralten Wilddrachen hat damit seine Quelle (offener Punkt aus ADR 0025).
+
+## Nachtrag 2026-11-17: Gerüchten nachgehen, Gerüchte im Ergebnis (Spieltest 2, Nr. 30 und 31)
+
+Entschieden vom Auftraggeber (Befunde aus [Spieltest 2](../reviews/2026-11-17-spieltest-2-befunde.md)): Beim Planen eines Ausflugs steht bei einem Ziel mit Gerücht „Gerücht nachgehen“, bei mehreren mit Auswahl, und es führt sicher zur passenden Szene. Umgesetzt (Einzelheiten in der [README des Kerns](../../packages/kern/src/spiel/README.md#abenteuer-mit-stationen-geöffnete-wahlen-folgeszenen-beinamen-adr-0032)):
+
+1. **„Sicher“ galt vorher nicht ganz:** Der Vorrang (`vorrang`) wählte unter mehreren möglichen Szenen mit Vorrang am Ziel zufällig (in den Ruinen etwa Burgkeller und eiserne Truhe), und fehlte Ausrüstung, kam ohne Hinweis eine alltägliche Szene. Der einfache Ausflug bleibt so (die Langzeit-Probe ist byte-gleich); sicher ist der neue Weg.
+2. **Kern-Aktion** `geheGeruechtNach(stand, drachenId, geruecht)` mit `pruefeGeruechtNachgehen` und der Abfrage `geruechtSpuren` (je ankündigendem Gerücht einer Schatzsuche oder eines Abenteuers: Ziel der nächsten Szene, Sperrgrund). Der Ausflug geht genau in die nächste Szene der Kette, sonst ist er ein gewöhnlicher Ausflug (Tag, Bindung, Wahl). Sperrgründe: der des Ausflugs (Tag, Drache, Reiten), fehlende Ausrüstung („Dafür fehlt euch: Laterne.“), unbekannt, erledigt. Hinweise der Karte und Gerüchte zu Expeditionen sind keine Spur.
+3. **Ein Gerücht erzählt sich im Ergebnis:** `AusflugErgebnis.geruecht` trägt den Text eines neu gehörten Gerüchts, die App zeigt ihn als Kasten „Gerücht“. Ein Test spielt jede Wahl, die ein Gerücht bringt. Die Szenen, die ihr Gerücht verschwiegen (Mosaik, Burggraben, Flaschenpost, eiserne Truhe), erzählen es jetzt auch im Text.
+4. **Spielstand:** unverändert, kein Versionssprung. Der laufende Ausflug merkt sich wie immer nur die Szene.

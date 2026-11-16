@@ -31,7 +31,7 @@ import { BESONDERE_FUNDSTUECKE, type FundstueckId, type Seltenheit } from './dat
 import { GEGENSTAENDE } from './daten/abenteuer.ts';
 import { zimmerVon } from './fundstuecke.ts';
 import { fuelleText } from './grundlagen.ts';
-import { fehlendeGegenstaende, ketteErfuellt, szeneMoeglich } from './voraussetzungen.ts';
+import { fehlendeGegenstaende, naechsteSzeneDerKette, szeneMoeglich } from './voraussetzungen.ts';
 import { type Ausflugsstand, type ErlebteSzene, type ExpeditionsGuete, type Spielstand, Spielfehler } from './typen.ts';
 
 /** Ist der Schatz einer Schatzsuche gehoben (die Grabung, ihr letzter Schritt, abgeschlossen)? */
@@ -235,8 +235,8 @@ function schatzsucheEintrag(stand: Spielstand, id: SchatzsucheId): Omit<Schatzsu
   const funde = [...new Set(def.schritte.flatMap((s) => s.wahl.flatMap((w) => (w.ergebnis.gegenstand ? [w.ergebnis.gegenstand] : []))))]
     .filter((g) => a.gegenstaende.includes(g)).map((g) => GEGENSTAENDE[g].name);
   // Nächster Schritt: der erste nicht abgeschlossene, wenn die Kette ihn schon erlaubt.
-  const naechsteSzene = abgeschlossen ? null : szenen.find((x) => a.erlebt[x.id]?.abgeschlossen === undefined) ?? null;
-  const naechster = naechsteSzene && ketteErfuellt(naechsteSzene.voraussetzungen, a)
+  const naechsteSzene = abgeschlossen ? null : naechsteSzeneDerKette(szenen, a);
+  const naechster = naechsteSzene
     ? {
       ziel: naechsteSzene.ziel,
       titel: a.erlebt[naechsteSzene.id] ? titelVon(stand, naechsteSzene.titel, a.erlebt[naechsteSzene.id]!) : null,
@@ -278,8 +278,8 @@ function abenteuerEintrag(stand: Spielstand, id: AbenteuerId): Omit<AbenteuerEin
   if (!bekannt && schritte.length === 0) return null;
   const abgeschlossen = abenteuerAbgeschlossen(id, a);
   const zustand: EintragZustand = abgeschlossen ? 'abgeschlossen' : schritte.length > 0 ? 'erlebt' : 'geruecht';
-  const naechsteSzene = abgeschlossen ? null : szenen.find((x) => a.erlebt[x.id]?.abgeschlossen === undefined) ?? null;
-  const naechster = naechsteSzene && ketteErfuellt(naechsteSzene.voraussetzungen, a)
+  const naechsteSzene = abgeschlossen ? null : naechsteSzeneDerKette(szenen, a);
+  const naechster = naechsteSzene
     ? {
       ziel: naechsteSzene.ziel,
       titel: a.erlebt[naechsteSzene.id] ? titelVon(stand, naechsteSzene.titel, a.erlebt[naechsteSzene.id]!) : null,

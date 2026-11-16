@@ -3,7 +3,8 @@
   Wirkungen. Hat der Tag einen Bindungsmoment ausgelöst, führt „Weiter“ zu seiner Szene. Verlangte die Wahl eines
   Ausflugs eine Probe, steht ihr Ausgang darüber (aus dem Kern: gelungen oder nicht, Ergebnis und Schwelle bzw. die
   Grabungsstelle); eine misslungene Probe lässt sich beim nächsten Ausflug dorthin wiederholen. Geht der Ausflug am
-  selben Tag mit einer Folgeszene weiter (ADR 0032, `laufenderAusflug`), führt „Weiter“ zu ihr.
+  selben Tag mit einer Folgeszene weiter (ADR 0032, `laufenderAusflug`), führt „Weiter“ zu ihr. Hat der Ausflug ein
+  Gerücht gebracht, steht es unter dem Text (Spieltest 2, Nr. 30; `data-geruecht`).
 -->
 <script lang="ts">
   import { type ProbenErgebnis, type TagErgebnis, ergebnisText, laufenderAusflug } from '@drachen/kern';
@@ -24,10 +25,12 @@
     ergebnis: TagErgebnis;
     /** Ausgang der Probe, wenn die Wahl eine verlangte. */
     probe?: ProbenErgebnis | null;
+    /** Was der Ausflug an neuem Gerücht gebracht hat (Text des Kerns). */
+    geruecht?: string | null;
     schliessen: () => void;
   }
 
-  let { ergebnis: e, probe = null, schliessen }: Props = $props();
+  let { ergebnis: e, probe = null, geruecht = null, schliessen }: Props = $props();
 
   /** Was zur Probe zu lesen ist: Ergebnis und Schwelle in der Einheit der Disziplin bzw. die Grabungsstelle. */
   function probenZeile(p: ProbenErgebnis): string {
@@ -63,6 +66,9 @@
       {#each briefAbsaetze(e.text) as a, i (i)}
         {#if a.art === 'absatz'}<p>{a.text}</p>{:else}<ul>{#each a.punkte as p, k (k)}<li>{p}</li>{/each}</ul>{/if}
       {/each}
+      {#if geruecht}
+        <blockquote class="tag-geruecht" data-geruecht><span class="klein">Gerücht<Info von="geruecht" /></span> {geruecht}</blockquote>
+      {/if}
     </div>
   </div>
   {#if probe}
@@ -99,6 +105,19 @@
   .szene p {
     margin: 0 0 0.6rem;
     max-width: 58ch;
+  }
+  .tag-geruecht {
+    margin: 0.2rem 0 0.6rem;
+    padding: 0.3rem 0.7rem;
+    border-left: 3px solid var(--gold-tief);
+    background: var(--wasch);
+    font-style: italic;
+    max-width: 58ch;
+  }
+  .tag-geruecht .klein {
+    font-style: normal;
+    display: block;
+    color: var(--tinte-leise);
   }
   .probe {
     margin-top: 0.8rem;

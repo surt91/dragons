@@ -6,14 +6,14 @@
 -->
 <script lang="ts">
   import type { Wappen } from '@drachen/kern';
-  import { EIGENE_BAENDER_HOEHE, eigeneBaenderUrl, eigenesWachsUrl } from './siegel.ts';
+  import { EIGENE_BAENDER_HOEHE, EIGENE_BREITE, eigeneBaenderUrl, eigenesWachsUrl } from './siegel.ts';
   import { wappenFarbe } from '../wappen.ts';
 
   let { wappen, groesse = '5rem', baender = true }: { wappen: Wappen; groesse?: string; baender?: boolean } = $props();
 
   const id = $props.id();
   /** Breite der Bilder; das Wachs füllt das obere Quadrat. */
-  const B = 320;
+  const B = EIGENE_BREITE;
   const hoehe = $derived(baender ? EIGENE_BAENDER_HOEHE : B);
   /**
    * Tönung je Pixel (sRGB, 0–1): k1·Bild·Farbe + k2·Bild + k3·Farbe + k4. Der mittlere Grauton des Wachses (≈ 0,84)

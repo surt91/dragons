@@ -43,7 +43,7 @@ python3 -I werkzeuge/siegel/siegel.py liefern --eigene               # gewählte
 python3 -I werkzeuge/siegel/siegel.py liefern eigen-ei --nach=/tmp/x # zum Ausprobieren woanders hin
 ```
 
-Eine neue Figur: Kennung im Kern, Form in `lib/wappen.ts`, Eintrag in `EIGENE`, erzeugen, Seed wählen, liefern.
+Eine neue Figur: Kennung im Kern, Form in `lib/wappen.ts`, Eintrag in `EIGENE`, erzeugen, Seed wählen, liefern. Das Raster der Figuren bleibt voll (`SYMBOLE_SPALTEN` in `lib/wappen.ts`): in ganzen Zeilen ergänzen oder die Spaltenzahl ändern.
 
 ## Größe
 

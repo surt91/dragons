@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { WAPPEN_FARBEN, WAPPEN_SYMBOLE, WAPPEN_VORGABE, type WappenFarbe } from '@drachen/kern';
 import {
-  FARBEN_DER_WAHL, FARBEN_SPALTEN, SYMBOLE_DER_WAHL, SYMBOLE_SPALTEN, WAPPEN_FIGUREN, WAPPEN_LEUCHTDICHTE, figurRand, wappenKontrast,
+  FARBEN_DER_WAHL, FARBEN_SPALTEN, KONTRAST_GRENZE, SYMBOLE_DER_WAHL, SYMBOLE_SPALTEN, WAPPEN_FIGUREN, WAPPEN_LEUCHTDICHTE, figurRand, wappenKontrast,
 } from '../src/lib/wappen.ts';
 
 const fs = (globalThis as unknown as { process: { getBuiltinModule(n: string): { readFileSync(p: URL, k: 'utf8'): string } } })
@@ -48,7 +48,7 @@ describe('Farben des Wappens', () => {
     for (const a of FARBEN_DER_WAHL) for (const b of FARBEN_DER_WAHL) {
       if (a === b) continue;
       const rand = figurRand({ feld: a, figur: b, symbol: 'ei' });
-      expect(rand !== null || wappenKontrast(a, b) >= 2, `${a}/${b}`).toBe(true);
+      expect(rand !== null || wappenKontrast(a, b) >= KONTRAST_GRENZE, `${a}/${b}`).toBe(true);
     }
   });
 });

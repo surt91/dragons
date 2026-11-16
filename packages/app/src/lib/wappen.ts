@@ -13,7 +13,10 @@ export function wappenFarbe(f: WappenFarbe): string {
 /** Farben und Figuren in der Reihenfolge der Wahl (Reihenfolge der Kern-Tabellen). */
 export const FARBEN_DER_WAHL = Object.keys(WAPPEN_FARBEN) as WappenFarbe[];
 export const SYMBOLE_DER_WAHL = Object.keys(WAPPEN_SYMBOLE) as WappenSymbol[];
-/** Spalten der Raster: Farben in zwei Zeilen (hell über dunkel), Figuren in drei. */
+/**
+ * Spalten der Raster: Farben in zwei Zeilen (hell über dunkel), Figuren in drei. Die Raster sind voll (ein Test prüft
+ * es): Neue Farben oder Figuren in ganzen Zeilen ergänzen oder die Spaltenzahl ändern.
+ */
 export const FARBEN_SPALTEN = 10;
 export const SYMBOLE_SPALTEN = 8;
 

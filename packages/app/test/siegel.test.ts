@@ -1,7 +1,7 @@
 /** Siegel der Rivalen (ADR 0027, Nachtrag 2026-11-17): jedes Gestüt mit Züchter hat ein Siegel mit Bild und Herkunft. */
 import { describe, expect, it } from 'vitest';
 import { RIVALEN_IDS, WAPPEN_SYMBOLE, ZUECHTER, neuesSpiel, type WappenSymbol } from '@drachen/kern';
-import { EIGENE_BAENDER_HOEHE, RIVALEN_SIEGEL_NAMEN, eigeneBaenderUrl, eigenesSiegelUrls, eigenesWachsUrl, rivalenSiegel, siegelUrl } from '../src/lib/komponenten/siegel.ts';
+import { EIGENE_BAENDER_HOEHE, EIGENE_BREITE, RIVALEN_SIEGEL_NAMEN, eigeneBaenderUrl, eigenesSiegelUrls, eigenesWachsUrl, rivalenSiegel, siegelUrl } from '../src/lib/komponenten/siegel.ts';
 import { OBERFLAECHE, OBERFLAECHE_SPAETER, vorladeEingabe } from '../src/lib/vorladen/quellen.ts';
 
 const fs = (globalThis as unknown as { process: { getBuiltinModule(n: string): { existsSync(p: URL): boolean; readFileSync(p: URL, k: 'utf8'): string } } })
@@ -46,10 +46,10 @@ describe('Siegel des eigenen Gestüts (ADR 0031, Nachtrag 2026-11-17)', () => {
       expect(() => eigenesWachsUrl(s), s).not.toThrow();
       const h = herkunft(s);
       for (const feld of ['prompt', 'seed', 'modell', 'werkzeug']) expect(h[feld], `${s}: ${feld}`).toBeDefined();
-      expect(h['groesse'], s).toEqual([320, 320]);
+      expect(h['groesse'], s).toEqual([EIGENE_BREITE, EIGENE_BREITE]);
     }
     expect(() => eigeneBaenderUrl()).not.toThrow();
-    expect(herkunft('baender')['groesse']).toEqual([320, EIGENE_BAENDER_HOEHE]);
+    expect(herkunft('baender')['groesse']).toEqual([EIGENE_BREITE, EIGENE_BAENDER_HOEHE]);
   });
 
   it('geladen wird nur das Siegel der gewählten Figur, in Stufe 2', () => {

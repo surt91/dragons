@@ -31,37 +31,41 @@
     }
   }
 
-  /** Einträge des Rasters eines Teils, Spaltenzahl und welcher gewählt ist. */
-  function raster(t: Teil): { eintraege: readonly (WappenFarbe | WappenSymbol)[]; spalten: number; gewaehlt: string } {
+  /** Ein Feld des Rasters: Kennung, Name, wie es aussieht (Farbfeld oder Wappen mit der Figur) und was es wählt. */
+  interface Eintrag {
+    readonly kennung: WappenFarbe | WappenSymbol;
+    readonly name: string;
+    readonly ansicht: { readonly farbe: string } | { readonly wappen: Wappen };
+    readonly wappen: Wappen;
+  }
+
+  const farbe = (f: WappenFarbe, w: Wappen): Eintrag => ({ kennung: f, name: WAPPEN_FARBEN[f], ansicht: { farbe: wappenFarbe(f) }, wappen: w });
+
+  /** Einträge des Rasters eines Teils und seine Spaltenzahl. */
+  function raster(t: Teil, w: Wappen): { eintraege: readonly Eintrag[]; spalten: number; gewaehlt: string } {
     switch (t) {
-      case 'feld': return { eintraege: FARBEN_DER_WAHL, spalten: FARBEN_SPALTEN, gewaehlt: wappen.feld };
-      case 'figur': return { eintraege: FARBEN_DER_WAHL, spalten: FARBEN_SPALTEN, gewaehlt: wappen.figur };
-      case 'symbol': return { eintraege: SYMBOLE_DER_WAHL, spalten: SYMBOLE_SPALTEN, gewaehlt: wappen.symbol };
+      case 'feld': return { eintraege: FARBEN_DER_WAHL.map((f) => farbe(f, { ...w, feld: f })), spalten: FARBEN_SPALTEN, gewaehlt: w.feld };
+      case 'figur': return { eintraege: FARBEN_DER_WAHL.map((f) => farbe(f, { ...w, figur: f })), spalten: FARBEN_SPALTEN, gewaehlt: w.figur };
+      case 'symbol': return {
+        eintraege: SYMBOLE_DER_WAHL.map((s) => ({ kennung: s, name: WAPPEN_SYMBOLE[s], ansicht: { wappen: { ...w, symbol: s } }, wappen: { ...w, symbol: s } })),
+        spalten: SYMBOLE_SPALTEN, gewaehlt: w.symbol,
+      };
       default: return t satisfies never;
     }
   }
-  const r = $derived(raster(teil));
-
-  function waehle(t: Teil, wert: WappenFarbe | WappenSymbol): void {
-    switch (t) {
-      case 'feld': wappen = { ...wappen, feld: wert as WappenFarbe }; return;
-      case 'figur': wappen = { ...wappen, figur: wert as WappenFarbe }; return;
-      case 'symbol': wappen = { ...wappen, symbol: wert as WappenSymbol }; return;
-      default: t satisfies never;
-    }
-  }
+  const r = $derived(raster(teil, wappen));
 
   let rasterEl = $state<HTMLElement>();
 
   /** Pfeile im Raster: links/rechts eins, hoch/runter eine Zeile, Pos1/Ende an den Rand; die Wahl folgt dem Fokus. */
   function rasterTaste(e: KeyboardEvent): void {
-    const i = r.eintraege.indexOf(r.gewaehlt as WappenFarbe & WappenSymbol);
+    const i = r.eintraege.findIndex((x) => x.kennung === r.gewaehlt);
     const n = r.eintraege.length;
     const ziel = { ArrowLeft: i - 1, ArrowRight: i + 1, ArrowUp: i - r.spalten, ArrowDown: i + r.spalten, Home: 0, End: n - 1 }[e.key];
     if (ziel === undefined) return;
     e.preventDefault();
     if (ziel < 0 || ziel >= n) return;
-    waehle(teil, r.eintraege[ziel]!);
+    wappen = r.eintraege[ziel]!.wappen;
     rasterEl?.querySelectorAll<HTMLElement>('[role="radio"]')[ziel]?.focus();
   }
 
@@ -88,16 +92,14 @@
   </div>
   <div id="{uid}-raster" class="wappenwahl-raster" role="radiogroup" aria-label={RASTER_NAME[teil]}
     style:--wappenwahl-spalten={r.spalten} bind:this={rasterEl} data-wappen-raster={teil}>
-    {#each r.eintraege as e (e)}
-      {@const an = e === r.gewaehlt}
-      <button type="button" role="radio" aria-checked={an} tabindex={an ? 0 : -1} class="wappenwahl-feld" class:wappenwahl-symbol={teil === 'symbol'}
-        title={teil === 'symbol' ? WAPPEN_SYMBOLE[e as WappenSymbol] : WAPPEN_FARBEN[e as WappenFarbe]}
-        aria-label={teil === 'symbol' ? WAPPEN_SYMBOLE[e as WappenSymbol] : WAPPEN_FARBEN[e as WappenFarbe]}
-        onclick={() => waehle(teil, e)} onkeydown={rasterTaste} data-wappen-wahl={e}>
-        {#if teil === 'symbol'}
-          <WappenBild wappen={{ ...wappen, symbol: e as WappenSymbol }} groesse="1.55rem" titel={WAPPEN_SYMBOLE[e as WappenSymbol]} />
+    {#each r.eintraege as e (e.kennung)}
+      {@const an = e.kennung === r.gewaehlt}
+      <button type="button" role="radio" aria-checked={an} tabindex={an ? 0 : -1} class="wappenwahl-feld" title={e.name} aria-label={e.name}
+        onclick={() => (wappen = e.wappen)} onkeydown={rasterTaste} data-wappen-wahl={e.kennung}>
+        {#if 'wappen' in e.ansicht}
+          <WappenBild wappen={e.ansicht.wappen} groesse="1.55rem" titel={e.name} />
         {:else}
-          <span class="wappenwahl-farbe" style:background={wappenFarbe(e as WappenFarbe)}></span>
+          <span class="wappenwahl-farbe" style:background={e.ansicht.farbe}></span>
         {/if}
         {#if an}
           <svg class="wappenwahl-haken" viewBox="0 0 20 20" aria-hidden="true">
@@ -189,9 +191,5 @@
     width: 1.1rem;
     right: 0;
     bottom: 0;
-  }
-  .wappenwahl-symbol .wappenwahl-haken {
-    right: -0.1rem;
-    bottom: -0.1rem;
   }
 </style>

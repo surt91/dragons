@@ -64,11 +64,13 @@ export function eigenesWachsUrl(symbol: WappenSymbol): string {
   return eigeneDatei(symbol);
 }
 
-/** Die beiden Bänder unter dem eigenen Siegel; Leinwand 320 × `EIGENE_BAENDER_HOEHE`, das Wachs liegt oben im Quadrat. */
+/** Die beiden Bänder unter dem eigenen Siegel; Leinwand `EIGENE_BREITE` × `EIGENE_BAENDER_HOEHE`, das Wachs liegt oben im Quadrat. */
 export function eigeneBaenderUrl(): string {
   return eigeneDatei('baender');
 }
-/** Höhe der Bänder-Leinwand bei 320 px Breite (ein Test gleicht sie mit der Herkunft der Datei ab). */
+/** Breite aller Bilder der eigenen Siegel; das Wachs ist ein Quadrat dieser Seite (ein Test gleicht es ab). */
+export const EIGENE_BREITE = 320;
+/** Höhe der Bänder-Leinwand bei `EIGENE_BREITE` (ein Test gleicht sie mit der Herkunft der Datei ab). */
 export const EIGENE_BAENDER_HOEHE = 416;
 
 /** Dateien des Siegels zu einem Wappen (für das Vorladen in Stufe 2: nur das gewählte, nicht alle). */

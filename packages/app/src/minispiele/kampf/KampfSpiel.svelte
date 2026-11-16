@@ -153,7 +153,7 @@
     const s = sichtbareSeiten(a);
     const verloren = { eigen: KAMPF.baender - s.eigen.baender, gegner: KAMPF.baender - s.gegner.baender };
     let eigen: Bewegungswunsch = { art: 'bereit' }, gegnerW: Bewegungswunsch = { art: 'bereit' };
-    const tE = seit;
+    let tE = seit;
     let tG = seit;
     let punkt: { fuer: KampfSeite | 'keiner'; t: number } | null = null;
     let abrissE: Abriss | null = null, abrissG: Abriss | null = null;
@@ -174,15 +174,19 @@
         break;
       case 'treffer':
         if (g) {
-          // Der Sieger holt sich das Band (nach gelungenem Ausweichen mit dem Schweifhieb), der andere ist getroffen.
-          const sieger = (k: typeof g.kommando): Bewegungswunsch => (k === 'ausweichen' ? { art: 'konter' } : { art: 'bereit' });
+          // Der Treffer fällt auf den Höhepunkt der Ausführung: Wer nicht getroffen ist, führt sie zu Ende (nach
+          // gelungenem Ausweichen folgt der Schweifhieb, der das Band holt); der andere zuckt getroffen zurück.
+          const weiter = (k: typeof g.kommando, gewonnen: boolean): [Bewegungswunsch, number] =>
+            gewonnen && k === 'ausweichen' ? [{ art: 'konter' }, seit] : [{ art: 'ausfuehrung', kommando: k }, KAMPF_TEMPO.ausfuehrung + seit];
+          [eigen, tE] = weiter(g.kommando, g.ausgang === 'gewonnen');
+          [gegnerW, tG] = weiter(g.gegnerKommando, g.ausgang === 'verloren');
           if (g.ausgang === 'gewonnen') {
-            eigen = sieger(g.kommando);
             gegnerW = { art: 'getroffen' };
+            tG = seit;
             abrissG = { band: fallendesBand(a.vorher.gegner.baender), seit };
           } else if (g.ausgang === 'verloren') {
             eigen = { art: 'getroffen' };
-            gegnerW = sieger(g.gegnerKommando);
+            tE = seit;
             abrissE = { band: fallendesBand(a.vorher.eigen.baender), seit };
           }
           punkt = { fuer: g.ausgang === 'gewonnen' ? 'eigen' : g.ausgang === 'verloren' ? 'gegner' : 'keiner', t: seit };

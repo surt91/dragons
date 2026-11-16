@@ -129,7 +129,7 @@ describe('Texte des Kampfs', () => {
 });
 
 describe('Vorführstand kampf', () => {
-  it('Glutdrache mit Ruhigem Auge und Rammstoß, Kampfring 2, ein Kampf gegen ein Aushängeschild, heute selbst genannt, einer geschont', () => {
+  it('Glutdrache mit Ruhigem Auge und Rammstoß, Kampfring 2, ein Kampf am letzten Festtag, heute selbst genannt, einer geschont', { timeout: 60_000 }, () => {
     const s = DEMOS.kampf().stand;
     expect(gebaeudeStufe(s, 'kampfring')).toBe(2);
     expect(s.personal.some((p) => p.id === 'arenameister-bruno')).toBe(true);

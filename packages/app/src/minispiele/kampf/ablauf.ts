@@ -18,19 +18,20 @@ import {
 } from '@drachen/kern';
 
 /**
- * Tempo des Kampfs in Sekunden (Stellwerte der Darstellung, vorläufig, abzunehmen). Zusammen mit einer kurzen Bedenkzeit
- * dauert ein Gang etwa acht Sekunden, ein Kampf mit sechs bis sieben Gängen also rund eine Minute.
+ * Tempo des Kampfs in Sekunden (Stellwerte der Darstellung, vorläufig, abzunehmen). Ohne Bedenkzeit dauert ein Gang
+ * etwa 3,5 Sekunden; mit vier Sekunden Bedenkzeit und den im Mittel vier Gängen eines Kampfs gut eine halbe Minute.
  */
 export const KAMPF_TEMPO = {
   /** Der Gegner nimmt die Haltung ein, … */
   ansage: 1.3,
   /** … das feine Zeichen erscheint so viel später. */
   fein: 0.55,
-  ausfuehrung: 1.1,
+  /** Bis zum Höhepunkt der Ausführungen (Vorstoß 0,52 s, Odem 0,7 s in der Darstellung); dann fällt der Treffer. */
+  ausfuehrung: 0.75,
   /** So lange fährt die Kamera an den Gegner heran bzw. zurück. */
   kamera: 0.45,
-  /** Band fällt, Richter zeigt den Punkt. */
-  treffer: 1.2,
+  /** Band fällt, Richter zeigt den Punkt, die Ausführungen laufen zu Ende (Odem 1,8 s, Schweifhieb 1,4 s). */
+  treffer: 1.4,
   /** Verbeugen am Ende, bevor das Ergebnis kommt. */
   ende: 2.2,
   /** Nach so vielen Sekunden Bedenkzeit ein leiser Hinweis (nie ein automatisches Kommando). */

@@ -181,7 +181,7 @@ export const FENSTER: Eintrag[] = [
   ['67-kampf-anschlagbrett', '?demo=kampf#/stadt?fenster=anschlagbrett'],
   ['67a-kampf-einfuehrung', '?demo=kampf#/stadt?fenster=minispiel:erster'],
   // Der Testmodus setzt im ersten Gang das Ruhige Auge ein: Ansage, Wahl, sichere Ansage, Ausführung, Treffer
-  ...([[1, 'ansage'], [1.7, 'wahl'], [2.6, 'ruhiges-auge'], [4.2, 'ausfuehrung'], [5.3, 'treffer']] as const).flatMap(([t, phase]): Eintrag[] => ([[1280, 720], [1920, 1080]] as [number, number][]).map(([b, h]) => [
+  ...([[1, 'ansage'], [1.7, 'wahl'], [2.6, 'ruhiges-auge'], [4, 'ausfuehrung'], [5, 'treffer']] as const).flatMap(([t, phase]): Eintrag[] => ([[1280, 720], [1920, 1080]] as [number, number][]).map(([b, h]) => [
     `67b-kampf-${phase}-${b}x${h}`, `?demo=kampf#/stadt?fenster=minispiel:erster&test=gut&halt=${t}`, [b, h], { minispiel: true },
   ])),
   ['67c-kampf-finte', '?demo=start#/minispiele?spiel=kampf-flammengang&drache=ref:glutdrache&gegner=wyvern&seed=2&finte=0.45&test=mittel&halt=3.6', [1600, 900], { minispiel: true }],

@@ -153,4 +153,10 @@ export const ABENTEUER_TEXTE = {
   mehrZuEntdecken: 'Hier gibt es noch mehr zu entdecken.',
   andererWeg: 'Es hätte einen anderen Weg gegeben.',
   zielUnbekannt: 'Dieses Ausflugsziel gibt es nicht.',
+  geruechtUnbekannt: 'Davon hat das Gestüt noch nichts gehört.',
+  geruechtErledigt: 'Diesem Gerücht seid ihr schon bis zum Ende nachgegangen.',
+  geruechtExpedition: 'Diesem Gerücht geht man auf einer Expedition nach.',
+  geruechtHinweis: 'Dieses Gerücht hilft erst beim Karte lesen.',
+  fehltEuch: 'Dafür fehlt euch:',
+  fehltEuchEtwas: 'Dafür fehlt euch noch etwas.',
 } as const;

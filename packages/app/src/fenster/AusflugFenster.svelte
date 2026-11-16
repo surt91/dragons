@@ -8,11 +8,16 @@
   („Weil Funkel mutig ist.“). Eine gesperrte Wahl nennt, was fehlt (Grund des Kerns). Eine Wahl mit Probe (ADR 0024) nennt Name und Art der Probe
   und wie es der Drache allein schaffte (leicht, machbar, schwer); dann gibt es zwei Wege: selbst spielen (Probe-Fenster
   mit dem Minispiel) oder den Drachen allein lassen.
+
+  Geht an einem Ziel ein bekanntes Gerücht weiter (Spieltest 2, Nr. 31), steht dort „Gerücht nachgehen“, bei mehreren
+  mit Auswahl (`geruechtSpuren`); der Ausflug führt dann sicher in die nächste Szene (`geheGeruechtNach`). Was fehlt,
+  sagt der Sperrgrund des Kerns.
 -->
 <script lang="ts">
   import {
     type AusflugWahl, DISZIPLIN_NAMEN, type ProbeAufgabe, type ProbenAusfuehrung, type ProbenEinschaetzung, ausflugsProbe, ausflugsziele, beginneAusflug,
-    besondereTage, laufenderAusflug, pruefeAusflugswahl, type WahlIndex, waehleImAusflug,
+    besondereTage, geheGeruechtNach, type GeruechtId, type GeruechtSpur, geruechtSpuren, laufenderAusflug, pruefeAusflugswahl, type WahlIndex,
+    waehleImAusflug,
   } from '@drachen/kern';
   import Fenster from './Fenster.svelte';
   import Aktionsknopf from '../lib/komponenten/Aktionsknopf.svelte';
@@ -38,13 +43,23 @@
   const d = $derived(s.drachen[id]);
   const ziele = $derived(d ? ausflugsziele(s, id) : []);
   const tage = $derived(besondereTage(s));
+  const spuren = $derived(d ? geruechtSpuren(s, id) : []);
+  /** Gewähltes Gerücht je Ziel (bei mehreren am selben Ziel). */
+  let spurWahl = $state<Partial<Record<string, GeruechtId>>>({});
+  function spurAm(zielId: string): { alle: GeruechtSpur[]; gewaehlt: GeruechtSpur | null } {
+    const alle = spuren.filter((x) => x.ziel === zielId);
+    return { alle, gewaehlt: alle.find((x) => x.geruecht === spurWahl[zielId]) ?? alle[0] ?? null };
+  }
 
   function los(zielId: string): void {
     spiel.tueMit((st) => beginneAusflug(st, id, zielId));
   }
+  function nachgehen(geruecht: GeruechtId): void {
+    spiel.tueMit((st) => geheGeruechtNach(st, id, geruecht));
+  }
   function waehle(wahl: number, ausfuehrung?: ProbenAusfuehrung): void {
     const r = spiel.tueMit((st) => waehleImAusflug(st, wahl, ausfuehrung));
-    if (r) oberflaeche.ersetze({ art: 'tag', ergebnis: r.ergebnis, probe: r.ergebnis.probe });
+    if (r) oberflaeche.ersetze({ art: 'tag', ergebnis: r.ergebnis, probe: r.ergebnis.probe, geruecht: r.ergebnis.geruecht });
   }
   /** Die Probe selbst spielen: Das Probe-Fenster tritt an die Stelle der Szene (zurück führt es hierher). */
   function spielen(wahl: WahlIndex): void {
@@ -119,6 +134,7 @@
           <p>Wohin soll es mit {kurzname(d)} gehen?<Info von="ausflug" /></p>
           <ul class="liste-schlicht ziele">
             {#each ziele as z (z.id)}
+              {@const spur = spurAm(z.id)}
               <li class:gesperrt={z.grund !== null}>
                 <span class="symbol"><Piktogramm name={z.reiten ? 'fluegel' : 'gestuet'} groesse="1.5rem" /></span>
                 <span>
@@ -126,6 +142,22 @@
                   <span class="klein">{z.beschreibung}</span>
                 </span>
                 <Aktionsknopf art="klein" grund={z.grund} onclick={() => los(z.id)}>Aufbrechen</Aktionsknopf>
+                {#if spur.gewaehlt}
+                  {@const g = spur.gewaehlt.geruecht}
+                  <div class="ziel-geruecht" data-geruecht-spur={z.id}>
+                    {#if spur.alle.length > 1}
+                      <label class="feld"><span>Gerücht</span>
+                        <select value={spur.gewaehlt.geruecht} onchange={(e) => (spurWahl = { ...spurWahl, [z.id]: e.currentTarget.value as GeruechtId })} data-wahl="geruecht">
+                          {#each spur.alle as x (x.geruecht)}<option value={x.geruecht}>{x.name}</option>{/each}
+                        </select>
+                      </label>
+                    {:else}
+                      <span class="klein">Gerücht<Info von="geruecht" />: {spur.gewaehlt.name}</span>
+                    {/if}
+                    <span class="klein ziel-geruecht-text">„{spur.gewaehlt.text}“</span>
+                    <Aktionsknopf art="klein" grund={spur.gewaehlt.grund} onclick={() => nachgehen(g)}>Gerücht nachgehen</Aktionsknopf>
+                  </div>
+                {/if}
               </li>
             {/each}
           </ul>
@@ -195,6 +227,27 @@
     padding: 0.45rem 0.6rem;
     border-radius: 2px;
     background: rgb(255 250 238 / 0.45);
+  }
+  /* Gerücht am Ziel: unter Name und Beschreibung, über die ganze Zeile */
+  .ziel-geruecht {
+    grid-column: 2 / -1;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 0.2rem 0.8rem;
+    align-items: center;
+    padding-top: 0.35rem;
+    border-top: 1px dashed var(--linie);
+  }
+  .ziel-geruecht > :first-child,
+  .ziel-geruecht-text {
+    grid-column: 1;
+  }
+  .ziel-geruecht :global(.knopf) {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+  }
+  .ziel-geruecht-text {
+    font-style: italic;
   }
   .ziele li.gesperrt {
     background: rgb(255 250 238 / 0.2);

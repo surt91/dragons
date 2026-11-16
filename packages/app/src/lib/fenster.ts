@@ -80,7 +80,7 @@ export type FensterAuftrag =
   | { art: 'expedition'; expedition: string }
   | { art: 'technik'; drachenId: string }
   /** Ergebnis eines besonderen Tags; nach einem Ausflug mit Probe auch ihr Ausgang. */
-  | { art: 'tag'; ergebnis: TagErgebnis; probe?: ProbenErgebnis | null }
+  | { art: 'tag'; ergebnis: TagErgebnis; probe?: ProbenErgebnis | null; geruecht?: string | null }
   | { art: 'bindungsmoment'; briefId: string }
   | { art: 'kinderstube'; drachenId?: string }
   | { art: 'standardtafel'; artId?: SpielArt; drachenId?: string }

@@ -148,7 +148,7 @@ export const KATALOG = {
 
   // ------------------------------------------------------------ Abenteuer
   abenteuerbuch: e('abenteuer', 'Abenteuerbuch', 'Je Ausflugsziel eine Seite: was du dort erlebt und gehört hast und was noch zu tun ist. Neue Einträge sind markiert, bis du die Seite liest. Es liegt im Kontor, Taste E schlägt es auf.', ['geruecht', 'schatzsuche', 'wandkarte']),
-  geruecht: e('abenteuer', 'Gerücht', 'Etwas, das du unterwegs gehört hast. Ein Gerücht kündigt eine Schatzsuche an oder hilft dir später beim Graben.', ['schatzsuche']),
+  geruecht: e('abenteuer', 'Gerücht', 'Etwas, das du unterwegs gehört hast. Es kündigt eine Schatzsuche oder Expedition an oder hilft dir beim Graben. Mit „Gerücht nachgehen“ führt der Ausflug sicher dorthin, wo es weitergeht.', ['schatzsuche']),
   schatzsuche: e('abenteuer', 'Schatzsuche', 'Sie führt über mehrere Ausflüge: vom Gerücht über ein Kartenstück bis zur Grabung. Oft brauchst du dafür Ausrüstung. Der Schatz kommt in die Vitrine.', ['ausruestung', 'karteLesen', 'vitrine']),
   ausruestung: e('abenteuer', 'Ausrüstung', 'Laterne, Seil, Spaten und Proviant gehören dem Gestüt. Jeder Drache hat sie auf dem Ausflug dabei, und sie nutzen sich nicht ab. Du kaufst sie bei der Händlerin.', ['schatzsuche']),
   probe: e('abenteuer', 'Probe', 'Manche Wahl verlangt eine kurze Probe im Minispiel. Du spielst selbst oder lässt deinen Drachen allein. Misslingt sie, geht es beim nächsten Versuch leichter.', ['probenEinschaetzung']),

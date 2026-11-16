@@ -151,6 +151,7 @@ export {
   ausflugsziele, pruefeAusflug, beginneAusflug, laufenderAusflug, pruefeAusflugswahl, waehleImAusflug, wahlOffen, fehlendeGegenstaende,
   type AusflugszielInfo, type AusflugSzene, type AusflugWahl, type AusflugErgebnis,
 } from './ausflug.ts';
+export { geruechtSpuren, pruefeGeruechtNachgehen, geheGeruechtNach, type GeruechtSpur } from './geruecht-spur.ts';
 export {
   voraussetzungErfuellt, alleErfuellt, szeneMoeglich, ketteErfuellt, VORAUSSETZUNG_ROLLE,
 } from './voraussetzungen.ts';

@@ -31,11 +31,11 @@ import {
   AUSFLUG, AUSFLUGSZIELE, type AusflugErgebnisDef, type AusflugSzeneDef, type AusflugVoraussetzung, type AusflugWahlDef,
   type AusflugszielDef, type AusflugszielId, WERT_OEFFNET_TEXTE, WESEN_ZUG_NAMEN, type WahlIndex, wahlAn,
 } from './daten/ausfluege.ts';
-import { ABENTEUER_TEXTE, GEGENSTAENDE } from './daten/abenteuer.ts';
+import { ABENTEUER_TEXTE, GEGENSTAENDE, GERUECHTE } from './daten/abenteuer.ts';
 import { PROBEN_KULISSEN, type ProbenDisziplin } from './daten/minispiele.ts';
 import { AUSFLUG_SZENEN } from './daten/schatzsuchen.ts';
 import { type ProbenAusfuehrung, type ProbenErgebnis, werteProbeAus } from './abenteuer-probe.ts';
-import { alleErfuellt, fehlendeGegenstaende, szeneMoeglich, voraussetzungErfuellt } from './voraussetzungen.ts';
+import { alleErfuellt, fehlendeGegenstaende, fehltText, szeneMoeglich, voraussetzungErfuellt } from './voraussetzungen.ts';
 import { TAETIGKEITEN } from './daten/drachenleben.ts';
 import { DISZIPLIN_NAMEN } from './daten/wettbewerb.ts';
 import { reitGrund } from './bindungsmomente.ts';
@@ -225,9 +225,20 @@ export function beginneAusflug(stand: Spielstand, drachenId: string, zielId: str
   const grund = pruefeAusflug(stand, drachenId, zielId);
   if (grund) throw new Spielfehler('ausflugNichtMoeglich', grund);
   const ziel = AUSFLUGSZIELE[zielId as AusflugszielId];
+  return brichAuf(stand, drachenId, (s, d, zufall) => waehleSzene(s, d, ziel.id, zufall));
+}
+
+/**
+ * Bricht zu einem Ausflug auf, dessen Szene `szene` bestimmt (aus dem Stand nach dem Zug des Zufallsstroms): verbraucht
+ * den Tag, merkt die Szene als laufenden Ausflug. Die Prüfung macht der Aufrufer (`beginneAusflug`, `geheGeruechtNach`).
+ */
+export function brichAuf(
+  stand: Spielstand, drachenId: string, szene: (s: Spielstand, d: Drache, zufall: Zufall) => AusflugSzeneDef,
+): { stand: Spielstand; szene: AusflugSzene } {
   const strom = zufallsstrom(stand);
   const d = strom.stand.drachen[drachenId]!;
-  const def = waehleSzene(strom.stand, d, ziel.id, strom.zufall);
+  const def = szene(strom.stand, d, strom.zufall);
+  const ziel = AUSFLUGSZIELE[def.ziel];
   let s = nutzeTag(strom.stand, 'ausflug', drachenId, `Ausflug mit ${d.rufname} ${ziel.richtung}: ${fuelleText(def.titel, d)}.`, drachenId);
   s = {
     ...s,
@@ -257,7 +268,7 @@ export function pruefeAusflugswahl(stand: Spielstand, wahl: number, ausfuehrung?
   if (!szene) return 'Gerade ist kein Ausflug unterwegs.';
   const w = szene.wahl.find((x) => x.index === wahl);
   if (!w) return 'Bitte eine der Möglichkeiten wählen.';
-  if (!w.moeglich) return w.fehlt.length > 0 ? `Dafür fehlt euch: ${w.fehlt.join(', ')}.` : 'Dafür fehlt euch noch etwas.';
+  if (!w.moeglich) return fehltText(w.fehlt);
   // „Allein“ heißt: ohne Minispiel; das geht bei jeder Wahl. Ein gespieltes Ergebnis nur bei einer Probe.
   if (ausfuehrung !== undefined && ausfuehrung !== 'allein' && !w.probe) return ABENTEUER_TEXTE.probeFehlt;
   return null;
@@ -273,6 +284,11 @@ export interface AusflugErgebnis extends TagErgebnis {
   readonly probe: ProbenErgebnis | null;
   /** Die Folgeszene am selben Tag, wenn das Ergebnis eine nennt und sie möglich ist (ADR 0032), sonst `null`. */
   readonly folge: AusflugSzene | null;
+  /**
+   * Was das Gestüt mit dieser Wahl neu gehört hat (Text des Gerüchts, `GERUECHTE`), sonst `null`: So erfährt man es in
+   * der Szene selbst, nicht erst im Abenteuerbuch (Spieltest 2, Nr. 30).
+   */
+  readonly geruecht: string | null;
 }
 
 /**
@@ -424,6 +440,7 @@ export function waehleImAusflug(
       art: 'ausflug', zielId: d.id, titel: fuelleText(def.titel, d), text: fuelleText(e.text, d), wirkungen,
       bindungsmomente: fertig.bindungsmomente, wahl: fuelleText(w.text, d), entdeckung, fundstueck: e.fundstueck ?? null, probe,
       folge: folge ? szeneAnzeige(fertig.stand, fertig.stand.drachen[d.id]!, folge) : null,
+      geruecht: e.geruecht && !stand.ausfluege.geruechte.includes(e.geruecht) ? GERUECHTE[e.geruecht].text : null,
     },
   };
 }

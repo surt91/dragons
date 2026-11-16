@@ -107,7 +107,7 @@ export const WERKBANK_SZENEN: readonly AusflugSzeneDef[] = [
       {
         text: 'Die Truhe aufschließen',
         ergebnis: {
-          text: 'Das Schloss knirscht und gibt nach. In der Truhe liegen ein Messingrohr und ein vergilbter Brief. {name} schnuppert am Papier.',
+          text: 'Das Schloss knirscht und gibt nach. In der Truhe liegen ein Messingrohr und ein vergilbter Brief über einen Gletscher hinter dem Wolkenkamm. {name} schnuppert am Papier.',
           gegenstand: 'messingrohr', geruecht: 'gletscher', bindung: 1, schliesstAb: true,
         },
       },

@@ -56,7 +56,7 @@
   function fertig(ausfuehrung: ProbenAusfuehrung): void {
     setTimeout(() => {
       const r = spiel.tueMit((st) => waehleImAusflug(st, wahl, ausfuehrung));
-      if (r) oberflaeche.ersetze({ art: 'tag', ergebnis: r.ergebnis, probe: r.ergebnis.probe });
+      if (r) oberflaeche.ersetze({ art: 'tag', ergebnis: r.ergebnis, probe: r.ergebnis.probe, geruecht: r.ergebnis.geruecht });
     }, 900);
   }
 

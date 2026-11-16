@@ -709,6 +709,12 @@ export interface Spielstand {
    */
   readonly trophaeenzimmer?: TrophaeenzimmerStand;
   /**
+   * Pinnwand im Kontor (ADR 0030): welche Einträge die Übersicht zuletzt gezeigt hat (Schlüssel → Signatur), für die
+   * Markierung „neu“. Fehlt das Feld (neues Spiel, ältere Stände), ist alles neu. Wird beim Ansehen ganz ersetzt und ist
+   * nie länger als die Pinnwand selbst. Sonst steht nichts von der Pinnwand im Stand; sie ist abgeleitet.
+   */
+  readonly pinnwand?: { readonly gesehen: Readonly<Record<string, string>> };
+  /**
    * Werkbank mit Esse (design/systeme/abenteuer.md, „Werkbank“). Fehlt das Feld (neues Spiel, ältere Stände), ist noch
    * nichts gefertigt und nichts in Arbeit.
    */

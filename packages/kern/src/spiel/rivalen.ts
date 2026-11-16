@@ -431,6 +431,41 @@ export function rivalenBilanz(stand: Spielstand, id: RivaleId): RivalenBilanz {
   return bilanzen.get(id)!;
 }
 
+// ---------------------------------------------------------------- Begegnet
+
+const BEKANNT = new WeakMap<readonly StartErgebnis[], { readonly seed: number; readonly ids: ReadonlySet<RivaleId> }>();
+
+/**
+ * Rivalen-Gestüte, denen das Gestüt schon in einem Feld begegnet ist (nur Züge des Felds, ohne Ergebnisse). Die eine
+ * Stelle dieser Regel: Briefe der Rivalen (Abschied, Vorstellung), Akten im Aktenschrank und Zeitungsausschnitte an
+ * der Pinnwand fragen hier. Je Ergebnisliste einmal gerechnet.
+ */
+export function bekannteRivalen(stand: Spielstand): ReadonlySet<RivaleId> {
+  const da = BEKANNT.get(stand.wettbewerb.ergebnisse);
+  if (da && da.seed === stand.zufall.seed) return da.ids;
+  const ids = new Set<RivaleId>();
+  const gesehen = new Set<string>();
+  for (const e of stand.wettbewerb.ergebnisse) {
+    if (gesehen.has(e.veranstaltungId)) continue;
+    gesehen.add(e.veranstaltungId);
+    try {
+      for (const s of feldBesetzung(stand.zufall.seed, veranstaltung(e.veranstaltungId))) {
+        const g = RIVALEN.find((r) => r === s.rivale);
+        if (g) ids.add(g.id);
+      }
+    } catch {
+      // unbekannte Veranstaltung (alter Stand): zählt nicht
+    }
+  }
+  BEKANNT.set(stand.wettbewerb.ergebnisse, { seed: stand.zufall.seed, ids });
+  return ids;
+}
+
+/** Ist das Gestüt diesem Rivalen schon in einem Feld begegnet? */
+export function rivaleBegegnet(stand: Spielstand, id: RivaleId): boolean {
+  return bekannteRivalen(stand).has(id);
+}
+
 // ---------------------------------------------------------------- Übersicht und Karte
 
 /** Was die Rivalen-Karte zeigt. */

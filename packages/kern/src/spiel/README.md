@@ -453,6 +453,15 @@ Regel ([Arten und Hybride](../../../../design/systeme/arten-und-hybride.md), `RI
 
 Festtage sind keine Entscheidung im Sinne dieser Liste (siehe `naechsterFesttag`, `anschlagbrett`); als Halt kommen sie aus `haltInfo`.
 
+## Pinnwand im Kontor (ADR 0030, `pinnwand.ts`)
+
+`pinnwand(stand) → { eintraege, gruppen, imRaum, neu }`: reine Abfrage über alles, was gerade läuft. Je Art (`PinnwandArt`) genau eine Quelle (`QUELLEN`, vollständig); Gruppe, Zettelform und Grunddringlichkeit stehen in `PINNWAND_ART`, die Stellgrößen in `PINNWAND`, die Texte in `PINNWAND_TEXTE` und `AUSSCHNITT_TEXTE`.
+
+- **Einträge** mit Art, Gruppe, Form, Schlüssel und Signatur, Dringlichkeit (Grundwert plus `fristBonus` je Woche, die eine Frist näher rückt), Titel, Zeilen und Ziel (`PinnwandZiel`: Abenteuerbuch, Steckbrief, Anschlagbrett, Lehrauftrag, Ei, Brief, Dossier). Dringendste zuerst; `gruppen` in fester Reihenfolge, nie leer; `imRaum` sind die ersten `PINNWAND.imRaum`.
+- **Aufträge** (`auftrag`) haben noch keine Quelle: Anschlussstelle für den Block „Markt und Aufträge“.
+- **Zeitungsausschnitte** `zeitungsausschnitte(stand)`: Sieg eines Aushängeschilds in einer Veranstaltung (aus der eigenen Rangliste, sonst aus `gegnerfeld` allein), Abschied nach dem letzten Festtag, Vorstellung des Nachfolgers zu Jahresbeginn – nur von Rivalen, denen das Gestüt begegnet ist (`rivaleBegegnet`, dieselbe Regel wie für die Briefe), je `PINNWAND.ausschnittWochen` lang. Kein Zufallszug.
+- **Neu:** `stand.pinnwand.gesehen` (optional; fehlt es, ist alles neu) merkt Schlüssel → Signatur der zuletzt gezeigten Einträge. `sehePinnwandAn(stand)` ersetzt die Merkliste ganz durch die heutigen Einträge; sie ist also nie länger als die Pinnwand.
+
 ## Rassestandard und Standardtafel (ADR 0011)
 
 Der Standard einer Art beschreibt ein **Ideal**: einige Artmerkmale (erfüllt fast jedes Wildtier der Art, sie halten die Arten in der offenen Klasse auseinander) und **Zuchtziele**, deren Ideal-Allele im Wildbestand selten sind. Wildtiere erreichen eine mittlere Standardtreue (ein Test prüft die Spanne je Art), eine durchgezüchtete Linie nahe 100 %. Daten (`daten/standard.ts`): `IDEALSTANDARD` (Ideal-Allele, Gewichte, Toleranzen je Art), `STANDARD_MERKMALE` (Anzeigename, Messung, Toleranz, Locus), `STANDARD_REIHENFOLGE`, `STANDARD_ERFUELLT` / `STANDARD_NAH`. Arten ohne Idealstandard nutzen `DURCHSCHNITTSSTANDARD` (den typischen Vertreter).

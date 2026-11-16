@@ -240,12 +240,20 @@ export {
   type LaufbahnDef, type RivalenAnlass, type BriefVorlage,
 } from './daten/rivalen.ts';
 export {
-  RIVALEN_MIT_GESICHT, istRivaleId, rivaleMitGesicht, aushaengeschildImBrief, rivalenGestuet, zuechter, zuechterName, aushaengeschild, aushaengeschildGeneration,
+  RIVALEN_MIT_GESICHT, bekannteRivalen, rivaleBegegnet, istRivaleId, rivaleMitGesicht, aushaengeschildImBrief, rivalenGestuet, zuechter, zuechterName, aushaengeschild, aushaengeschildGeneration,
   fruehereAushaengeschilder, aushaengeschilderImFeld, aushaengeschildFuer, istAushaengeschild, mitAushaengeschildern, rivalenBilanz, rivalenKarte,
   rivalenUebersicht, type Aushaengeschild, type AushaengeschildImJahr, type AushaengeschildImFeld, type Ausgang,
   type RivalenBegegnung, type RivalenBilanz, type RivalenKarte,
 } from './rivalen.ts';
 export { rivalenPost } from './rivalen-post.ts';
+export {
+  PINNWAND, PINNWAND_ART, PINNWAND_ARTEN, PINNWAND_GRUPPE, PINNWAND_GRUPPEN, PINNWAND_BRIEF, ZETTELFORMEN, AUSSCHNITT_ANLAESSE, AUSSCHNITT_TEXTE,
+  PINNWAND_TEXTE, type PinnwandArt, type PinnwandGruppe, type Zettelform, type AusschnittAnlass,
+} from './daten/pinnwand.ts';
+export {
+  pinnwand, sehePinnwandAn, zeitungsausschnitte, type Pinnwand, type PinnwandEintrag, type PinnwandGruppeInfo, type PinnwandZiel,
+  type Zeitungsausschnitt,
+} from './pinnwand.ts';
 export {
   jahreswertung, wertungsRangliste, wertungsTitel, ehreGestuete, type Jahreswertung, type Wertungstabelle, type GestuetPunkte,
 } from './jahreswertung.ts';

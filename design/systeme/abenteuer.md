@@ -135,8 +135,8 @@ Die App zeigt, was der Kern liefert, und rechnet nichts nach (Abnahme offen; ein
 Kern und App ([ADR 0025](../entscheidungen/0025-werkbank-und-expeditionen.md); Funktionen in der [README des Kerns](../../packages/kern/src/spiel/README.md#werkbank-und-expeditionen-adr-0025); Vorführstand `?demo=expedition`). Alles mit „vorläufig“ wartet auf die Abnahme (einzeln in den [Beobachtungen](../beobachtungen/drachenleben-und-abenteuer.md#abenteuer-und-lebensbuch)).
 
 - **Werkbank mit Esse:** ein Gebäude im Labor, baubar ab der Werkstatt (vorläufig 400 Gold). Das Labor ist dafür ein Panorama geworden: Rechts schließt die Werkecke an, in der die Werkbank als eigenes Bild steht (beides Platzhalter). Ein Klick öffnet das Fenster „Werkbank“.
-- **Rezepte** (`REZEPTE`) sind Einzelstücke: Ein Rezept erscheint, sobald sein Ausgangsgegenstand da ist, und bleibt danach als „gefertigt“ stehen. Es braucht bestimmte Gegenstände (sie werden umgearbeitet), manchmal Gold für Zugekauftes, manchmal Zeit bis zur nächsten Woche, manchmal einen Drachen an der Esse ab einer Odem-Kraft. Ergebnis ist ein Werkzeug des Gestüts oder ein Andenken im Hort des Drachen an der Esse. Fertigen fragt einmal nach.
-- **Expeditionen** (`EXPEDITIONEN`) stehen im Abenteuerbuch auf der Seite ihrer Region, sobald das Gestüt von ihnen weiß, und als Fahne auf der Wandkarte. „Planen“ öffnet das Planungsfenster: Dauer, Drache mit Einschätzung (leicht, machbar, schwer) und was ihm hilft, Ausrüstung (was fehlt, was die Werkbank macht), Kosten, Sperrgrund; „Aufbrechen“ fragt einmal nach.
+- **Rezepte** (`REZEPTE`) sind Einzelstücke: Ein Rezept erscheint, sobald sein Ausgangsgegenstand da ist, und bleibt danach als „gefertigt“ stehen. Es braucht bestimmte Gegenstände (sie werden umgearbeitet), manchmal Gold für Zugekauftes, manchmal Zeit bis zur nächsten Woche, manchmal einen Drachen an der Esse (ab einer Odem-Kraft sofort, mit schwächerem Odem erst nächste Woche; vorläufig). Ergebnis ist ein Werkzeug des Gestüts oder ein Andenken im Hort des Drachen an der Esse. Fertigen fragt einmal nach.
+- **Expeditionen** (`EXPEDITIONEN`; dass der Drache selbst geht, ist eine Abweichung vom Entwurf, siehe unten) stehen im Abenteuerbuch auf der Seite ihrer Region, sobald das Gestüt von ihnen weiß, und als Fahne auf der Wandkarte. „Planen“ öffnet das Planungsfenster: Dauer, Drache mit Einschätzung (leicht, machbar, schwer) und was ihm hilft, Ausrüstung (was fehlt, was die Werkbank macht), Kosten, Sperrgrund; „Aufbrechen“ fragt einmal nach.
 - **Unterwegs** ist der Drache überall erkennbar: Box leer mit Schild „unterwegs“, Steckbrief mit Ziel und Rückkehrwoche, Anschlagbrett und Paarungsbuch markieren ihn, alle Aktionen nennen den Grund. Je Expedition geht ein Drache; mehrere Expeditionen dürfen zugleich laufen.
 - **Briefe:** Zur Halbzeit schreibt die Kundschafterin Merle einen Brief von unterwegs; bei der Rückkehr hält das Spiel an, und ihr Brief nennt das Ergebnis (Funde, Gerücht, Bindung).
 - **Erfolg** entscheidet die Rückkehr: Chance aus dem Mittel der zählenden Werte, passenden Wesenszügen, mehr Zeit und früheren Versuchen; ein eigener, fester Zufallsstrom je Expedition und Versuch. Misslingt sie, kehrt der Drache erschöpft zurück, und der nächste Versuch ist leichter.
@@ -153,18 +153,18 @@ Der Entwurf nannte nur die Mechanik und als Beispiele den zerbrochenen Schlüsse
 
 | Rezept | Zutaten | Zeit, Gold, Esse | ergibt | öffnet |
 |---|---|---|---|---|
-| Den Schlüssel schmieden | Zerbrochener Schlüssel | sofort, Esse ab Odem-Kraft 30 | Alter Schlüssel | die Szene „Die eiserne Truhe“ in den Ruinen (Messingrohr, Gerücht vom Himmelsgletscher) |
-| Den Granat fassen | Roher Granat | sofort, 30 Gold, Esse ab Odem-Kraft 20 | Granatring im Hort des Drachen an der Esse | ein Andenken |
+| Den Schlüssel schmieden | Zerbrochener Schlüssel | sofort mit Odem-Kraft ab 30, sonst nächste Woche | Alter Schlüssel | die Szene „Die eiserne Truhe“ in den Ruinen (Messingrohr, Gerücht vom Himmelsgletscher) |
+| Den Granat fassen | Roher Granat | 30 Gold; sofort mit Odem-Kraft ab 20, sonst nächste Woche | Granatring im Hort des Drachen an der Esse | ein Andenken |
 | Ein Fernrohr bauen | Kristalllinse, Messingrohr | bis nächste Woche | Fernrohr | die Expedition zum Himmelsgletscher |
 
 Die eiserne Truhe steht im Abenteuerbuch als bekannt, sobald der Schlüssel da ist, und kommt beim nächsten Ausflug in die Ruinen vor allen anderen Szenen (wie ein Schritt einer Schatzsuche).
 
 ### Widersprüche und Lücken
 
-- **Wer geht:** Der Entwurf beschreibt die Expedition als Reise eines Expeditionsleiters, während der Drache zu Hause bleibt (Wildfänge); der Auftraggeber hat am 2026-11-16 entschieden, dass ein Drache geht und so lange fehlt. Gebaut ist der Drache, der geht, mit einer Kundschafterin als Begleitung, die schreibt. Wildfänge über einen Leiter sind nicht gebaut.
+- **Wer geht (Abweichung vom Entwurf, vom Auftraggeber noch zu entscheiden):** Der Entwurf beschreibt die Expedition als Reise eines Expeditionsleiters, während der Drache zu Hause bleibt (Wildfänge). Gebaut ist nach der Auslegung des Auftrags für Teil 3: Der Drache geht (mit der Kundschafterin als Begleitung, die schreibt) und fehlt so lange. Möglichkeiten: so lassen; auf den Leiter umbauen; beides, Wildfänge später über eigene Expeditionen mit Leiter. Wildfänge sind nicht gebaut.
 - **Brief mit Entscheidung:** Der Entwurf sieht im Brief von unterwegs eine Entscheidung vor; das Briefsystem kennt keine Wahl im Brief. Der Brief erzählt nur.
 - **Budget:** Der Entwurf nennt Budget als Planungsgröße; gebaut sind feste Kosten je Expedition.
-- **Horn des uralten Wilddrachen:** Der Auftrag schlug eine Expedition als Quelle vor; der Entwurf des Trophäenzimmers nennt es ein Fundstück aus einem Abenteuer. Es bleibt dem langen Abenteuer vorbehalten; die Expedition bringt ein eigenes Stück.
+- **Horn des uralten Wilddrachen:** Der Auftrag schlug als Möglichkeit eine Expedition als Quelle vor; der Entwurf des Trophäenzimmers nennt es ein Fundstück aus einem Abenteuer. Vorläufige Wahl: Es bleibt dem langen Abenteuer vorbehalten; die Expedition bringt ein eigenes Stück.
 - **Labor-Stufe 2** hieß „mit Werkbank“; jetzt „Platz für eine Werkbank“, gebaut wird sie eigens.
 
 ## Offene Fragen

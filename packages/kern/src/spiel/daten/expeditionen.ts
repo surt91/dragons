@@ -1,5 +1,6 @@
 /**
- * Expeditionen (design/systeme/abenteuer.md; Entscheidungen des Auftraggebers im Gespräch vom 2026-11-16): Ein Drache
+ * Expeditionen (design/systeme/abenteuer.md; dass der Drache selbst geht, ist eine Auslegung des Auftrags für Teil 3 und
+ * weicht vom Entwurf ab, in dem ein Expeditionsleiter zieht – vom Auftraggeber noch zu entscheiden, ADR 0025): Ein Drache
  * zieht für einige Wochen los, begleitet von der Kundschafterin, die unterwegs schreibt. Kein Minispiel: Der Spieler
  * plant (wohin, mit welchem Drachen, wie lange; die Ausrüstung des Gestüts ist dabei) und liest zur Halbzeit einen
  * Brief von unterwegs. Der Drache ist so lange weg. Scheitern ist möglich, aber nie endgültig.

@@ -24,6 +24,7 @@
   import { richterDerVeranstaltung } from './schau/logik.ts';
   import KampfSpiel from './kampf/KampfSpiel.svelte';
   import Spickzettel from './kampf/Spickzettel.svelte';
+  import { lageText } from './kampf/texte.ts';
   import { type Kampfpaar, ladeKampfpaar } from './kampf/figur.ts';
   import type { KampfGegner } from './kampf/gegner.ts';
   import type { RichterBild } from './kampf/zeichnen.ts';
@@ -115,7 +116,7 @@
         {#each KOMMANDOS as k (k)}
           <tr data-lage={lage[k].ueberlegen}>
             <th scope="row">{KOMMANDO[k].name}{#if RINGREGELN[aufgabe.ringregel].kommando === k}<span class="leise"> ({regel.name})</span>{/if}</th>
-            <td class="kampf-lage-{lage[k].ueberlegen}">du {lage[k].eigen} · er {lage[k].gegner}</td>
+            <td class="kampf-lage-{lage[k].ueberlegen}">{lageText(lage[k], gegner.name)} <span class="leise">(du {lage[k].eigen}, {gegner.name} {lage[k].gegner})</span></td>
           </tr>
         {/each}
       </tbody>

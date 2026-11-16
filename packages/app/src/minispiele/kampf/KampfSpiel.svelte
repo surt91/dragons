@@ -27,7 +27,7 @@
   } from './ablauf.ts';
   import type { Abriss, Bewegungswunsch, Kampfpaar } from './figur.ts';
   import type { KampfGegner } from './gegner.ts';
-  import { KAMPFAUSGANG, type Sieger, siegerNachBaendern, ansageText, ausgangText, fallendesBand, finteText, haengendeBaender, mattText, werteText } from './texte.ts';
+  import { KAMPFAUSGANG, type Sieger, siegerNachBaendern, ansageText, ausgangText, fallendesBand, finteText, haengendeBaender, lageText, mattText, werteText } from './texte.ts';
   import { KAMPF_BREITE, KAMPF_HOEHE, type KampfSeite, OHNE_FIGUR_ABSTAND, type RichterBild, zeichneKampf } from './zeichnen.ts';
 
   interface Props {
@@ -326,7 +326,8 @@
             onclick={() => { markiert = i; befehl(k); }}
           >
             <span class="kampf-kommando-kopf"><span class="kampf-taste" aria-hidden="true">{i + 1}</span> <strong>{KOMMANDO[k].name}</strong></span>
-            <span class="klein">{kosten} Kraft · <span class="kampf-lage {lage[k].ueberlegen}" data-lage={lage[k].ueberlegen} title="Du {lage[k].eigen}, {gegner.name} {lage[k].gegner}">{lage[k].eigen} gegen {lage[k].gegner}</span></span>
+            <span class="klein">{kosten} Kraft</span>
+            <span class="klein kampf-lage {lage[k].ueberlegen}" data-lage={lage[k].ueberlegen} title="Dein Drache {lage[k].eigen}, {gegner.name} {lage[k].gegner}">{lageText(lage[k], gegner.name)}</span>
             {#if matt}<span class="klein kampf-matt">zu wenig Kraft: {mattText()}</span>{/if}
           </button>
         {/each}
@@ -473,6 +474,15 @@
     font-size: var(--groesse-klein);
     line-height: 1.3;
   }
+  /* Die Lage als helles Schild auf dem roten Knopf: dunkle Tinte auf Papier, grün bzw. rot nur mit gutem Kontrast
+     (Spieltest 2, Nr. 18) */
+  .kampf-lage {
+    display: inline-block;
+    padding: 0 var(--a1);
+    border-radius: var(--rund-klein);
+    background: var(--papier-hell);
+    color: var(--tinte);
+  }
   .kampf-lage.ich {
     color: var(--moos);
     font-weight: 600;
@@ -482,6 +492,9 @@
     font-weight: 600;
   }
   .kampf-matt {
+    padding: 0 var(--a1);
+    border-radius: var(--rund-klein);
+    background: var(--papier-hell);
     color: var(--fehler);
     font-weight: 600;
   }

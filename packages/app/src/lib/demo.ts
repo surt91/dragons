@@ -36,6 +36,10 @@
  *   der nächste Ausflug zu den Ruinen führt zur Grabung mit „Karte lesen“), das Wrack nur als Gerücht (das Seil fehlt);
  *   am Bergsee ein gewöhnlicher Ausflug. Spaten und Laterne sind gekauft, Seil und Proviant nicht. Mindestens zwei
  *   besondere Tage sind übrig, die Seiten des Abenteuerbuchs ungelesen
+ * - `proben`: der Stand `ausgebaut` vor den Proben der Schatzsuchen (ADR 0024): die Gerüchte vom Helm des Drachenreiters
+ *   und von der Krone der Nebelinseln (nachgetragen), Laterne und Proviant gekauft. Ein Ausflug zu den Ruinen führt
+ *   zur Probe „Ranken wegbrennen“, einer zum Wolkenkamm (im Flug) zu „Durch die Schlucht“; für Aufnahmen beginnt
+ *   `?ausflug=D1:ruinen` den Ausflug gleich beim Laden (spiel.svelte.ts)
  */
 import {
   DISZIPLINEN, type Disziplin, GERAETE, type GeraetId, type PartnerArt, type SpielArt, type Spielstand, type StartErgebnis, type Zeitraumbericht, baueAus, behalteJungtier, benenneDrache,
@@ -48,7 +52,7 @@ import {
 
 const DEMO_NAMEN = [
   'start', 'schlupf', 'kinderstube', 'erwachsen', 'ausgebaut', 'zucht', 'jungtiere', 'lindwurm', 'zielschiessen', 'trainingsplatz', 'trophaeenzimmer',
-  'abenteuer',
+  'abenteuer', 'proben',
 ] as const;
 export type DemoName = (typeof DEMO_NAMEN)[number];
 
@@ -597,9 +601,20 @@ function abenteuerDemo(): Demo {
   return { stand: s, bericht };
 }
 
+function probenDemo(): Demo {
+  let { stand: s, bericht } = ausgebaut();
+  for (const st of s.wettbewerb.offeneStarts) s = versuche(s, (x) => werteStartAus(x, st.id, 'coach').stand);
+  // nachgetragen: die Gerüchte (im Spiel aus dem Mosaik im Burghof bzw. der Landung im Nebel)
+  const geruechte: GeruechtId[] = ['drachenreiter', 'steinkreis'];
+  s = { ...s, ausfluege: { ...s.ausfluege, geruechte: [...new Set([...s.ausfluege.geruechte, ...geruechte])] } };
+  s = reich(s, 400);
+  for (const g of ['laterne', 'proviant'] as const) s = versuche(s, (x) => kaufeGegenstand(x, g));
+  return { stand: s, bericht };
+}
+
 export const DEMOS: Readonly<Record<DemoName, () => Demo>> = {
   start, schlupf, kinderstube, erwachsen, ausgebaut, zucht, jungtiere, lindwurm, zielschiessen, trainingsplatz: trainingsplatzDemo,
-  trophaeenzimmer: trophaeenzimmerDemo, abenteuer: abenteuerDemo,
+  trophaeenzimmer: trophaeenzimmerDemo, abenteuer: abenteuerDemo, proben: probenDemo,
 };
 
 /**

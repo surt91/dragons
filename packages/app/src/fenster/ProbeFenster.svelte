@@ -91,10 +91,18 @@
 
 {#if fest}
   <Fenster breite="voll" klasse="mit-minispiel" titel={fest.szene.titel} untertitel="{fest.aufgabe.name} · {kurzname(fest.drache)} · {fest.szene.ziel.name}" fuss={aus.laeuft ? undefined : fuss} onschliessen={zurueck}>
-    <div data-probe={fest.aufgabe.art} data-versuch={fest.aufgabe.versuch}>
+    <div class="probe-spiel" data-probe={fest.aufgabe.art} data-versuch={fest.aufgabe.versuch}>
       <Minispiel einsatz={einsatz(fest.aufgabe)} aussehen={fest.aussehen} werte={fest.werte} drache={kurzname(fest.drache)} {testmodus} {haltBei} />
     </div>
   </Fenster>
 {:else}
   <Fenster titel="Probe" breite="schmal" onschliessen={schliessen}><p>Gerade wartet keine Probe.</p></Fenster>
 {/if}
+
+<style>
+  /* Das Spiel füllt die Höhe des Fensters (wie im Minispielfenster) */
+  .probe-spiel {
+    display: grid;
+    grid-template-rows: minmax(0, 1fr);
+  }
+</style>

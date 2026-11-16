@@ -97,6 +97,9 @@
     if (wechsel) ansagen(neu);
   }
 
+  // Die erste Ansage gleich vorlesen (spätere bei jedem Wechsel der Phase)
+  untrack(() => ansagen(ab));
+
   function ende(spielzeit: number): void {
     schleife.beenden();
     const z = ab.zustand;
@@ -274,9 +277,9 @@
         {@render kraft(seiten.gegner.kraft, aufgabe.gegner.werte.kraft, gegner.name)}
         {@render baender(seiten.gegner.baender, 'gegner')}
         {#if schild}<DrachenKopf aussehen={gegner.aussehen} groesse={26} />{/if}
-        <span><strong class="kampf-name">{gegner.name}</strong> <span class="klein leise">{ARTEN[gegner.art].name}</span></span>
+        <strong class="kampf-name" title="{ARTEN[gegner.art].name} · {gegner.gestuet}">{gegner.name}</strong>
       </div>
-      <span class="spielbuehne-knoepfe kampf-knoepfe">
+      <span class="kampf-knoepfe">
         <button class="knopf leise klein" type="button" onclick={spickzettelUmschalten} aria-expanded={spickzettel} data-spickzettel-knopf>
           <Piktogramm name="buch" /> Spickzettel
         </button>
@@ -335,10 +338,10 @@
           <p class="klein leise">Schau, wie {gegner.name} ansetzt, und wähle dann, ohne Eile.<Info von="kampfAnsage" /></p>
         {/if}
       </div>
+      <p class="klein leise kampf-tipp">
+        <kbd>Leertaste</kbd> überspringt<br /><kbd>H</kbd> Spickzettel
+      </p>
     </div>
-    <p class="klein leise kampf-tipp">
-      <kbd>1</kbd>–<kbd>{KOMMANDOS.length}</kbd> oder <kbd>←</kbd> <kbd>→</kbd> und <kbd>Eingabe</kbd>{#if auge} · <kbd>{KOMMANDOS.length + 1}</kbd> Ruhiges Auge{/if} · <kbd>Leertaste</kbd> überspringt · <kbd>H</kbd> Spickzettel
-    </p>
   {/snippet}
 </Spielbuehne>
 
@@ -353,13 +356,16 @@
     display: flex;
     align-items: center;
     gap: var(--a2);
-    flex: 1 1 14rem;
+    flex: 1 1 auto;
     min-width: 0;
   }
   .kampf-partei.rechts {
     justify-content: flex-end;
   }
   .kampf-knoepfe {
+    display: flex;
+    align-items: center;
+    gap: var(--a2);
     flex: 0 0 auto;
   }
   .kampf-baender {
@@ -402,26 +408,27 @@
   }
   .kampf-steuerung {
     display: grid;
-    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
-    gap: var(--a3);
-    align-items: start;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: var(--a1) var(--a3);
   }
-  @container (max-width: 760px) {
-    .kampf-steuerung {
-      grid-template-columns: 1fr;
-    }
+  .kampf-kommandos {
+    grid-column: 1 / -1;
   }
   .kampf-kommandos {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr));
     gap: var(--a2);
   }
   .kampf-kommando {
     display: grid;
     justify-items: start;
-    gap: 0.1rem;
+    gap: 0;
     text-align: left;
-    padding: var(--a2) var(--a3);
+    padding: var(--a1) var(--a3);
+    min-height: 0;
+  }
+  .kampf-bericht {
+    min-height: 2.6em;
   }
   .kampf-kommando.markiert {
     outline: 3px solid var(--fokus);
@@ -431,7 +438,6 @@
     display: inline-flex;
     align-items: center;
     gap: 0.35rem;
-    font-size: var(--groesse-gross);
   }
   .kampf-taste {
     display: inline-grid;
@@ -451,7 +457,8 @@
     border-color: var(--glut-tief);
   }
   .kampf-bericht p {
-    margin: 0 0 0.2rem;
+    margin: 0;
+    max-width: none;
   }
   .kampf-finte {
     color: var(--glut-tief);
@@ -459,6 +466,8 @@
   }
   .kampf-tipp {
     margin: 0;
+    max-width: 15rem;
+    text-align: right;
   }
   .kampf-spickzettel-blatt {
     position: absolute;
@@ -470,10 +479,21 @@
     padding: var(--a2) var(--a3);
     box-shadow: var(--schatten);
   }
+  /* Ist neben dem Bild Platz (breite, flache Bühne), steht der Spickzettel links daneben statt darüber */
+  @container (min-aspect-ratio: 2.9) {
+    .kampf-spickzettel-blatt {
+      left: auto;
+      right: calc(100% + var(--a2));
+      top: 0;
+      width: calc((100cqw - 100cqh * 16 / 9) / 2 - var(--a3));
+      max-width: none;
+      max-height: 100%;
+    }
+  }
   .kampf-auge-marke {
     position: absolute;
-    top: 30%;
-    right: 6%;
+    top: var(--a2);
+    right: var(--a2);
     margin: 0;
   }
   .kampf-ansage-text {

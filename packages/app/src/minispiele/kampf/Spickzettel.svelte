@@ -2,7 +2,7 @@
   Spickzettel des Kampfs: die vier Ansagen als kleine Bilder mit Namen, was sie ankündigen, ihr feines Zeichen und die
   Antwort nach Lehrbuch, darunter die Tafel „was schlägt was“. Alles aus dem Kern (`KOMMANDO`, `ZEICHEN`,
   `FEINE_ZEICHEN`, `AUFLOESUNG`); warum Finten und feine Zeichen zählen, steht im Katalog. Im laufenden Kampf jederzeit
-  aufklappbar (Taste H), in der Einführung des Kampfs immer offen.
+  aufklappbar (Taste H, knapp in Zeilen), in der Einführung des Kampfs immer offen (als Tafel mit kleinen Bildern).
 -->
 <script lang="ts">
   import { FEINE_ZEICHEN, KOMMANDO, KOMMANDOS, ZEICHEN } from '@drachen/kern';
@@ -27,10 +27,7 @@
     <ul class="kampf-knapp klein">
       {#each KOMMANDOS as k (k)}
         {@const def = KOMMANDO[k]}
-        <li data-zeichen={def.zeichen}>
-          <Zeichenbild {figur} zeichen={def.zeichen} breite={84} />
-          <span><span>{ZEICHEN[def.zeichen].name}</span> → <strong>{def.name}</strong><br /><span class="leise">{FEINE_ZEICHEN[def.fein].name}</span></span>
-        </li>
+        <li data-zeichen={def.zeichen}>{ZEICHEN[def.zeichen].name} → <strong>{def.name}</strong> <span class="leise">· {FEINE_ZEICHEN[def.fein].name}</span></li>
       {/each}
     </ul>
   {:else}
@@ -94,11 +91,6 @@
     padding: 0;
     display: grid;
     gap: 0.2rem;
-  }
-  .kampf-knapp li {
-    display: flex;
-    align-items: center;
-    gap: var(--a2);
   }
   .kampf-kreis {
     margin: 0;

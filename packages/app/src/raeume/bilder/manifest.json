@@ -4352,6 +4352,156 @@
     "hoehe": 900,
     "quelle": "werkzeuge/raeume: papier/trainingsplatz-v2-s7"
   },
+  "trophaeenzimmer/fundstueck-holzdrache": {
+    "datei": "trophaeenzimmer/fundstueck-holzdrache.webp",
+    "art": "sprite",
+    "breite": 163,
+    "hoehe": 156,
+    "fuss": [
+      0.3608,
+      1.0
+    ],
+    "stand": [
+      0.1104,
+      0.9693
+    ],
+    "schwerpunkt": [
+      0.5065,
+      0.5399
+    ],
+    "quelle": "werkzeuge/raeume/insitu.py: tz-fundstueck-holzdrache s6",
+    "schatten": "trophaeenzimmer/fundstueck-holzdrache-schatten",
+    "schattenVersatz": [
+      -7,
+      -5
+    ]
+  },
+  "trophaeenzimmer/fundstueck-holzdrache-schatten": {
+    "datei": "trophaeenzimmer/fundstueck-holzdrache-schatten.webp",
+    "art": "schatten",
+    "breite": 186,
+    "hoehe": 179
+  },
+  "trophaeenzimmer/fundstueck-kompass": {
+    "datei": "trophaeenzimmer/fundstueck-kompass.webp",
+    "art": "sprite",
+    "breite": 252,
+    "hoehe": 261,
+    "fuss": [
+      0.4391,
+      1.0
+    ],
+    "stand": [
+      0.0159,
+      0.9048
+    ],
+    "schwerpunkt": [
+      0.5226,
+      0.4984
+    ],
+    "quelle": "werkzeuge/raeume/insitu.py: tz-fundstueck-kompass s3",
+    "schatten": "trophaeenzimmer/fundstueck-kompass-schatten",
+    "schattenVersatz": [
+      -8,
+      -7
+    ]
+  },
+  "trophaeenzimmer/fundstueck-kompass-schatten": {
+    "datei": "trophaeenzimmer/fundstueck-kompass-schatten.webp",
+    "art": "schatten",
+    "breite": 277,
+    "hoehe": 287
+  },
+  "trophaeenzimmer/fundstueck-nebelkrone": {
+    "datei": "trophaeenzimmer/fundstueck-nebelkrone.webp",
+    "art": "sprite",
+    "breite": 415,
+    "hoehe": 335,
+    "fuss": [
+      0.5012,
+      0.997
+    ],
+    "stand": [
+      0.0843,
+      0.9205
+    ],
+    "schwerpunkt": [
+      0.4998,
+      0.6272
+    ],
+    "quelle": "werkzeuge/raeume/insitu.py: tz-fundstueck-nebelkrone s6",
+    "schatten": "trophaeenzimmer/fundstueck-nebelkrone-schatten",
+    "schattenVersatz": [
+      -9,
+      -3
+    ]
+  },
+  "trophaeenzimmer/fundstueck-nebelkrone-schatten": {
+    "datei": "trophaeenzimmer/fundstueck-nebelkrone-schatten.webp",
+    "art": "schatten",
+    "breite": 441,
+    "hoehe": 357
+  },
+  "trophaeenzimmer/fundstueck-reiterhelm": {
+    "datei": "trophaeenzimmer/fundstueck-reiterhelm.webp",
+    "art": "sprite",
+    "breite": 300,
+    "hoehe": 371,
+    "fuss": [
+      0.1383,
+      1.0
+    ],
+    "stand": [
+      0.0033,
+      0.9133
+    ],
+    "schwerpunkt": [
+      0.4792,
+      0.5371
+    ],
+    "quelle": "werkzeuge/raeume/insitu.py: tz-fundstueck-reiterhelm s4",
+    "schatten": "trophaeenzimmer/fundstueck-reiterhelm-schatten",
+    "schattenVersatz": [
+      -8,
+      -7
+    ]
+  },
+  "trophaeenzimmer/fundstueck-reiterhelm-schatten": {
+    "datei": "trophaeenzimmer/fundstueck-reiterhelm-schatten.webp",
+    "art": "schatten",
+    "breite": 322,
+    "hoehe": 396
+  },
+  "trophaeenzimmer/fundstueck-wilddrachenhorn": {
+    "datei": "trophaeenzimmer/fundstueck-wilddrachenhorn.webp",
+    "art": "sprite",
+    "breite": 550,
+    "hoehe": 348,
+    "fuss": [
+      0.364,
+      1.0
+    ],
+    "stand": [
+      0.12,
+      0.9982
+    ],
+    "schwerpunkt": [
+      0.3786,
+      0.7117
+    ],
+    "quelle": "werkzeuge/raeume/insitu.py: tz-fundstueck-wilddrachenhorn s3",
+    "schatten": "trophaeenzimmer/fundstueck-wilddrachenhorn-schatten",
+    "schattenVersatz": [
+      -9,
+      -6
+    ]
+  },
+  "trophaeenzimmer/fundstueck-wilddrachenhorn-schatten": {
+    "datei": "trophaeenzimmer/fundstueck-wilddrachenhorn-schatten.webp",
+    "art": "schatten",
+    "breite": 575,
+    "hoehe": 373
+  },
   "trophaeenzimmer/trophaeenzimmer-1": {
     "datei": "trophaeenzimmer/trophaeenzimmer-1.webp",
     "art": "hintergrund",

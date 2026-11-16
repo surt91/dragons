@@ -159,8 +159,8 @@ describe('Schätze in der Vitrine', () => {
       s = stelleAuf(s, stueck, { ort: 'vitrine', lage: lage! });
     }
     expect(trophaeenzimmer(s).vitrine.stuecke.filter((x) => x.art === 'fundstueck')).toHaveLength(4);
-    // in der Vitrine des Raums stehen sie als Bild bzw. gezeichneter Platzhalter je Seltenheit
+    // in der Vitrine des Raums stehen sie als gemaltes Bild
     const sz = szeneFuer('trophaeenzimmer', s);
-    for (const id of schaetze) expect(sz.objekte.some((o) => o.id.includes(id))).toBe(true);
+    for (const id of schaetze) expect(sz.objekte.find((o) => o.id.includes(id))).toMatchObject({ art: 'bild', bild: `trophaeenzimmer/fundstueck-${id}` });
   });
 });

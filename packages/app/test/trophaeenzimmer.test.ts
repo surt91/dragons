@@ -4,7 +4,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import {
-  type Spielstand, TROPHAEENZIMMER_STUFEN, baueAus, erinnerungen, gebaeudeStufe, haengeAuf, legeInsLager, moeglicheLagen, neuesSpiel,
+  BESONDERE_FUNDSTUECKE, type Spielstand, TROPHAEENZIMMER_STUFEN, baueAus, erinnerungen, gebaeudeStufe, haengeAuf, legeInsLager, moeglicheLagen, neuesSpiel,
   stelleAuf, trophaeenzimmer, zimmerMasse,
 } from '@drachen/kern';
 import { DEMOS } from '../src/lib/demo.ts';
@@ -148,10 +148,18 @@ describe('Raum Trophäenzimmer', () => {
       expect(o.hotspot?.aktion).toEqual({ art: 'fenster', fenster: { art: 'einraeumen', moebel: 'pokalschrank', stueck: st.schluessel } });
     }
     expect(objekt(sz, 'ehrenplatz')).toBeDefined();
-    // das Fundstück (ohne Bild) als erkennbarer Platzhalter in der Vitrine
+    // das Fundstück gemalt in der Vitrine, eingepasst in seine Felder
     const s = stelleAuf(demo, { art: 'fundstueck', id: 'wilddrachenhorn' }, { ort: 'vitrine', lage: { spalte: 0, zeile: 0 } });
     const horn = objekt(szeneFuer('trophaeenzimmer', s), 'stueck-fundstueck:wilddrachenhorn');
-    expect(horn).toMatchObject({ art: 'requisit', platzhalter: true, requisit: { typ: 'fundstueck', seltenheit: 'kostbar' } });
+    expect(horn).toMatchObject({ art: 'bild', bild: 'trophaeenzimmer/fundstueck-wilddrachenhorn' });
+    expect(horn && 'platzhalter' in horn ? horn.platzhalter : undefined).toBeUndefined();
+  });
+
+  it('jedes besondere Fundstück hat sein gemaltes Bild', () => {
+    for (const id of Object.keys(BESONDERE_FUNDSTUECKE)) {
+      expect(gibtBild(`trophaeenzimmer/fundstueck-${id}`), id).toBe(true);
+      expect(istPlatzhalter(`trophaeenzimmer/fundstueck-${id}`), id).toBe(false);
+    }
   });
 
   it('der Championpokal steht als Meisterpokal da, als Platzhalter vermerkt', () => {

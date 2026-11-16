@@ -333,3 +333,31 @@ Zum Vergleich: Eine Übungstechnik hebt den Basiswert um `TECHNIK.bonus`, in der
 | Ruf 60 erreicht (Jahr, Median) | 7 / 7 / 6 · 10 / 9 / 9 | 7,5 / 7 / 7 · 8 / 8 / 7 |
 
 **Befund:** Mit acht Seeds liegen die Unterschiede im Rauschen der Läufe (die Königsliga-Quoten der bindungsorientierten Profile beruhen auf wenigen Starts). Kein Profil gewinnt oder verliert deutlich; das Preisgeld schwankt um ± 10 %, die Dorf-Siegquote bleibt im Ziel. Die Anlage kostet am Anfang Geld, das vorher in Geräte ging, und die Meistertechnik kommt spät. Der Trainingsplatz ist damit kein Muss. Ob er sich spürbar anfühlt, zeigt der Spieltest; Stellschrauben: `MEISTERTECHNIK`, `TRAININGSANLAGE`, `LEHRAUFTRAG` ([Beobachtungen](beobachtungen/spielgefuehl-und-balancing.md)).
+
+## Kampf im Kern (2026-11-17)
+
+[ADR 0028](entscheidungen/0028-kampf-baenderkampf.md). Zwei Messungen, beide lokal.
+
+**1. Kämpfe allein** (Simulation, 400 Kämpfe je Zeile, Gegner mit Führung 0,5, Werte der Arten aus `NPC_ARTWERTE`): Siege in Prozent je Pilot des eigenen Drachen.
+
+| eigener gegen Gegner | Zufall | nach Lehrbuch | p 0,5 | p 0,8 | bestmöglich |
+|---|---|---|---|---|---|
+| Funkendrache – Funkendrache | 8 | 15 | 26 | 62 | 83 |
+| Glutdrache – Glutdrache | 12 | 16 | 34 | 75 | 95 |
+| Lindwurm – Lindwurm | 6 | 19 | 26 | 54 | 81 |
+| Funkendrache – Glutdrache | 1 | 0 | 6 | 28 | 52 |
+| Funkendrache – Wyvern | 2 | 7 | 10 | 14 | 15 |
+| Lindwurm – Glutdrache | 21 | 49 | 66 | 91 | 100 |
+| Funkendrache gegen 1,1 / 1,2 / 1,35 / 1,5 / 2-fache Werte | – | 11 / 7 / 3 / 0 / 0 | 18 / 12 / 5 / 2 / 1 | – | 51 / 32 / 22 / 10 / 2 |
+
+Die Zahl, die dem „35 % Wertvorsprung“ des Rennens entspricht: Aus dem Nachteil gewinnt ein Gang erst mit 1,46-fachem Wert (`KAMPF.vorteil · KAMPF.patt`); über einen ganzen Kampf gewinnt der bestmögliche Pilot gegen 1,5-fache Werte noch ein Zehntel, gegen doppelte fast nie. Eine harte Garantie wie im Rennen gibt es nicht.
+
+**2. Langzeit-Probe** `node packages/kern/werkzeuge/langzeit-probe.ts` (12 Seeds, 15 Jahre, Funkendrachen-Gestüt, bindungsorientiert, p ≈ 0,55), dazu `--art glutdrache` und `--art lindwurm` (6 Seeds, 10 Jahre).
+
+- **Ohne Kampf** (`--ohne-kampf`) ist die Ausgabe gegenüber `main` (`0b900df`) byte-gleich, auch mit Glutgrunds Wechsel zum Kampf. Dafür mittelt der Erfahrungsaufschlag des Händlers über die drei erfahrensten Disziplinen (`MARKT.erfahrungsDisziplinen`); sonst hätte die vierte Disziplin jeden Drachen ohne Kampferfahrung billiger gemacht (1 Gold Unterschied in späten Jahren).
+- **Mit Kampf, Funkendrachen:** Der Spieler nennt wenige Kämpfe (160 Starts in 12 × 15 Jahren; die Einschätzung sagt für Funkendrachen selten „Podest“), gewinnt ein Drittel, kommt in 70–78 % aufs Podest. Preisgeld aus Kämpfen 1703 je Lauf (Schau 44975, Rennen 7855, Zielschießen 1890). Preisgeld und Ehrung je Jahr 4328 statt 4192 (+3 %); erstes Königlich-Podest in 7 von 12 Läufen statt 2 (Median Jahr 9 statt 8,5); Ruf 60 im Median in Jahr 9 statt 10. Minispiele je Jahr unverändert 8.
+- **Glutdrachen-Gestüt:** Kampf ist nach der Schau die zweite Einnahme (7803 je Lauf gegen Schau 26643, Zielschießen 2208, Rennen 268), Podest 87 / 82 / 89 % in Dorf / Regional / Königlich, Siege 40 %, Ruf aus Kämpfen 7 je Lauf.
+- **Lindwurm-Gestüt:** Kampf 2935 je Lauf (Bodenrennen 20435, Schau 18398), Podest 93 / 78 / 50 %, Siege 35 %.
+- **Blessuren:** 0,02 je Jahr (Funkendrachen), 0,03 (Lindwurm), 0,08 (Glutdrache); Festtage mit geschontem Stammstarter 0,01 / 0,02 / 0,05 je Jahr.
+
+**Befund:** Der Kampf verschiebt die Leiter kaum, er gibt Glut- und Lindwurm-Gestüten eine zweite Einnahme. Funkendrachen-Gründer sind keine Kämpfer. Blessuren sind so selten, dass sie kaum auffallen. Stellschrauben nach dem Spieltest: `KAMPF.vorteil`, `ANSAGE`, `NPC_FELD[liga].kampf`, `BLESSUR`.

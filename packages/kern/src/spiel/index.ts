@@ -126,7 +126,7 @@ export {
   GRUENDUNGSWEGE, GRUENDUNGSWEG_NAME, GRUENDUNG_JE_GRAD, WERKSTATT_KOSTEN, WERKSTATT_ZUFALL, GRUENDUNGSMARKT, WAPPEN_FARBEN, WAPPEN_SYMBOLE,
   WAPPEN_VORGABE, URKUNDE, GRUENDUNG_GRUENDE,
 } from './daten/gruendung.ts';
-export { beendeWoche, summeFinanzen } from './woche.ts';
+export { beendeWoche, einladungsDisziplin, summeFinanzen } from './woche.ts';
 export {
   weiter, naechsteWoche, pruefeWeiter, haltInfo, starteZeit, leererZeitraum,
   type WeiterErgebnis, type WeiterOptionen, type Zeitraumbericht, type HaltInfo, type HaltEintrag,

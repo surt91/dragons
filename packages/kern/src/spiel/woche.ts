@@ -28,7 +28,7 @@ import { type Zuwendung, eigenheitTrainingsFaktor, werteZuwendungAus } from './z
 import { schreibeBindungsmomente } from './bindungsmomente.ts';
 import { saisonSchluessel } from './drachenleben.ts';
 import { type Festtag, festtag, festtagInWoche, imWettbewerb } from './festtage.ts';
-import { FESTTAGE, JAHRESWERTUNG } from './daten/wettbewerb.ts';
+import { FESTTAGE, type FesttagDef, JAHRESWERTUNG } from './daten/wettbewerb.ts';
 import { RINGREGELN } from './daten/minispiele.ts';
 import { EINLADUNG } from './daten/post.ts';
 import type { BriefEntwurf } from './post.ts';
@@ -120,21 +120,45 @@ function hoehepunkt(fest: Festtag, d: Disziplin): string {
   }
 }
 
+/** Disziplinen, die an einem Fest ausgetragen werden (ohne Kampf an einem Fest ohne Spieltag, `FesttagDef.kampf`). */
+function disziplinenAm(def: FesttagDef): readonly Disziplin[] {
+  return DISZIPLINEN.filter((d) => d !== 'kampf' || def.kampf === 'spieltag');
+}
+
+/**
+ * Die Disziplin, für die die Einladung zum `nr`-ten Fest des Jahres `jahr` wirbt: die in `DISZIPLINEN` nächste nach der
+ * der vorigen Einladung, die an diesem Fest ausgetragen wird – über alle Feste seit Jahr 1 fortgezählt. So bewerben
+ * zwei Einladungen hintereinander nie dieselbe Disziplin, auch wenn ein Fest eine auslässt; zu Jahresbeginn rückt die
+ * Folge um eine weiter, damit dasselbe Fest über die Jahre für verschiedene Disziplinen wirbt.
+ */
+export function einladungsDisziplin(jahr: number, nr: number): Disziplin {
+  let vorige = DISZIPLINEN.length - 1;
+  const bis = (jahr - 1) * FESTTAGE.length + nr;
+  for (let k = 0; k <= bis; k++) {
+    const angeboten = disziplinenAm(FESTTAGE[k % FESTTAGE.length]!);
+    // Zu Jahresbeginn eine überspringen: sonst wirbt dasselbe Fest jedes Jahr für dieselbe Disziplin.
+    const erste = k > 0 && k % FESTTAGE.length === 0 ? 2 : 1;
+    for (let schritt = erste; schritt <= DISZIPLINEN.length; schritt++) {
+      const d = DISZIPLINEN[(vorige + schritt) % DISZIPLINEN.length]!;
+      if (angeboten.includes(d)) { vorige = DISZIPLINEN.indexOf(d); break; }
+    }
+  }
+  return DISZIPLINEN[vorige]!;
+}
+
 /**
  * Einladung zum Festtag (ADR 0016, Spieltest 2, Nr. 23): ein Brief des Festkomitees mit dem Anfang des Fests, einem
- * Höhepunkt und Gruß. Der Höhepunkt wechselt der Reihe nach über die Disziplinen, die an diesem Festtag ausgetragen
- * werden: Zwei Einladungen hintereinander bewerben nie dieselbe, und dasselbe Fest wirbt jedes Jahr mit einer anderen.
- * Keine Regeln und Zahlen (Startgebühr, Ligen, Ruf stehen am Anschlagbrett).
+ * Höhepunkt (`einladungsDisziplin`), einem Schluss und Gruß. Keine Regeln und Zahlen (Startgebühr, Ligen, Ruf stehen
+ * am Anschlagbrett).
  */
 function einladung(fest: Festtag): BriefEntwurf {
   const nr = FESTTAGE.findIndex((d) => d.wocheImJahr === fest.wocheImJahr);
   const def = FESTTAGE[nr]!;
-  const angeboten = DISZIPLINEN.filter((d) => fest.veranstaltungen.some((v) => v.disziplin === d));
   const i = fest.jahr + nr;
   const komitee = `${ABSENDER.festkomitee} ${fest.name}`;
   return {
     art: 'einladung', absender: komitee, betreff: `Einladung: ${fest.name}`, festtagId: fest.id,
-    text: `${def.einladung}\n\n${hoehepunkt(fest, angeboten[i % angeboten.length]!)} ${EINLADUNG.schluss[i % EINLADUNG.schluss.length]}`
+    text: `${def.einladung}\n\n${hoehepunkt(fest, einladungsDisziplin(fest.jahr, nr))} ${EINLADUNG.schluss[i % EINLADUNG.schluss.length]}`
       + `\n\n${briefschluss(EINLADUNG.gruss, `Das ${komitee}`)}`,
   };
 }

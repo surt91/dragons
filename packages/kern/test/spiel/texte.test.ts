@@ -7,7 +7,7 @@ import {
   pruefeBehalten, pruefeBesondererTag, pruefeBrutpflege, pruefeEintragung, pruefeGeraetekauf, pruefeKauf, pruefeName,
   pruefeRuhestand, pruefeSchauvorbereitung, pruefeStart, pruefeTechnik, pruefeVermittlung, pruefeVerpaarung, pruefeWeiter,
   serialisiere, setzeGenotyp, startaussicht, trageInZuchtbuchEin, EXPEDITIONEN, EXPEDITION_IDS, EXPEDITION_TEXTE, WERKBANK_TEXTE, REZEPTE,
-  brecheAuf,
+  brecheAuf, einladungsDisziplin, FESTTAGE,
 } from '../../src/index.ts';
 import type { GebaeudeId, GeraetId } from '../../src/index.ts';
 import { spiele } from '../../werkzeuge/spieler.ts';
@@ -148,6 +148,22 @@ describe('Textregeln (ADR 0016)', () => {
       const [kb, b] = einladungen[i]!;
       if (ka.split(':')[0] === kb.split(':')[0]) expect(hoehepunkt(b), b.text).not.toBe(hoehepunkt(a));
     }
+  });
+
+  it('die beworbene Disziplin wechselt von Einladung zu Einladung und wird an ihrem Fest ausgetragen, über viele Jahre', () => {
+    let vorige: string | null = null;
+    const gesehen = new Set<string>();
+    for (let jahr = 1; jahr <= 12; jahr++) {
+      FESTTAGE.forEach((def, nr) => {
+        const d = einladungsDisziplin(jahr, nr);
+        expect(d).not.toBe(vorige);
+        if (def.kampf === 'frei') expect(d).not.toBe('kampf');
+        gesehen.add(`${nr}:${d}`);
+        vorige = d;
+      });
+    }
+    // dasselbe Fest wirbt über die Jahre für verschiedene Disziplinen
+    for (let nr = 0; nr < FESTTAGE.length; nr++) expect([...gesehen].filter((x) => x.startsWith(`${nr}:`)).length).toBeGreaterThan(1);
   });
 
   it('der Bericht über den Zeitraum hat wenige kurze Zeilen', () => {

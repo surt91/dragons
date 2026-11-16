@@ -806,6 +806,51 @@ test('Rivalen: Aushängeschild am Anschlagbrett und in der Rangliste, Rivalen-Ka
   await s.schliesseAlles();
 });
 
+test('Himmelsdrache: kaufen, nennen, ein Flugrennen fliegen', async ({ page }) => {
+  const s = await neuerSpieler(page);
+  // Vorführstand „himmelsdrache“ (ADR 0029): Ruf der seltenen Art, ein Himmelsdrache bei der Händlerin, Festtag
+  await s.gehe('/?demo=himmelsdrache#/haendlerhof?fenster=haendler');
+  pruefe((await s.warteAufFenster((t) => !!t?.startsWith('Drachenhändlerin'), 5000))?.startsWith('Drachenhändlerin'), 'Händlerin im Vorführstand „himmelsdrache“');
+  pruefe((await s.zaehle('[data-fensterschicht] [data-angebot][data-art="himmelsdrache"]')) > 0, 'die Händlerin bietet einen Himmelsdrachen an');
+  await s.foto('h1-himmelsdrache-haendlerin');
+  pruefe(await s.klickeKnopf('Kaufen', '[data-fensterschicht] [data-angebot][data-art="himmelsdrache"] button'), 'Himmelsdrachen kaufen');
+  pruefe((await s.warteAufMeldung('gehört jetzt zu deinem Gestüt')).includes('gehört jetzt zu deinem Gestüt'), 'Kauf gemeldet');
+  pruefe((await s.zaehle('[data-fensterschicht] [data-angebot][data-art="himmelsdrache"]')) === 0, 'der Himmelsdrache steht nicht mehr im Angebot');
+  await s.schliesseAlles();
+  // Nennen: ein zweiter Himmelsdrache des Gestüts für das Dorfrennen, vom Personal geführt (dort fliegt auch Kaltfurts Aushängeschild)
+  await s.setzeHash('#/stadt');
+  await s.raumBereit();
+  pruefe(await s.hotspot('Anschlagbrett'), 'Anschlagbrett über die Hotspot-Liste');
+  pruefe((await s.warteAufFenster((t) => t === 'Anschlagbrett', 5000)) === 'Anschlagbrett', 'Anschlagbrett');
+  const plakat = '[data-fensterschicht] [data-plakat="dorf-rennen"]';
+  const gewaehlt = await s.auswerten<boolean>(`(() => {
+    const e = document.querySelector(${JSON.stringify(`${plakat} select`)});
+    const o = e && [...e.options].find((x) => x.textContent.includes('Himmelsdrache') && !x.textContent.includes('geht nicht'));
+    if (!o) return false;
+    e.value = o.value;
+    e.dispatchEvent(new Event('change', { bubbles: true }));
+    return true;
+  })()`);
+  pruefe(gewaehlt, 'am Plakat des Dorfrennens einen weiteren Himmelsdrachen wählen');
+  pruefe(await s.warteAuf(`(document.querySelector(${JSON.stringify(`${plakat} [data-startet]`)})?.textContent ?? '').includes('Flugrennen')`, 3000), 'das Plakat sagt: Er startet im Flugrennen');
+  pruefe(await s.klickeKnopf('führt', `${plakat} button`), 'Himmelsdrachen nennen (Personal)');
+  pruefe(await s.warteAuf(`document.querySelectorAll(${JSON.stringify(`${plakat} p`)}).length > 0 && [...document.querySelectorAll(${JSON.stringify(`${plakat} p`)})].some((p) => p.textContent.includes('genannt'))`, 5000), 'genannt am Plakat');
+  await s.foto('h2-himmelsdrache-anschlagbrett');
+  // Austragen: Die Stute fliegt selbst geführt (Testmodus), der zweite läuft mit dem Personal
+  await s.setzeHash('#/stadt?test=gut');
+  pruefe(await s.klickeKnopf('Starts austragen'), 'Starts austragen');
+  pruefe(await s.warteAuf(`document.querySelector('[data-minispiel="rennen"]') !== null`, 30000), 'Minispiel Rennen läuft');
+  let titel = await s.warteAufFenster((t) => ergebnisTitel(t) || moment(t), 180000);
+  if (moment(titel)) {
+    await new Jahr(s).bindungsmoment();
+    titel = await s.warteAufFenster(ergebnisTitel, 5000);
+  }
+  pruefe(ergebnisTitel(titel), `Ergebnisfenster nach dem Flugrennen: „${titel}“`);
+  await s.foto('h3-himmelsdrache-ergebnis');
+  await s.setzeHash('#/stadt');
+  await s.schliesseAlles();
+});
+
 test('Trainingsplatz: Anlage bauen, Lehrauftrag, Technik gelernt', async ({ page }) => {
   const s = await neuerSpieler(page);
   const j = new Jahr(s);

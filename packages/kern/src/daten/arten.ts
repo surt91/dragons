@@ -156,7 +156,7 @@ export const ARTEN: Readonly<Record<ArtId, ArtDef>> = {
       SNOUT: { lang: 0.7, fein: 0.2, spitz: 0.1 }, CREST: { kein: 0.9, klein: 0.1 },
       ELEM: { wind: 0.98, gift: 0.02 },
       HUE: { himmelblau: 0.7, eisblau: 0.15, flieder: 0.15 }, SAT: { normal: 0.6, matt: 0.3, blass: 0.1 },
-      MEL: { normal: 0.6, hell: 0.35, dunkel: 0.05 }, IRI: { perl: 0.9, opal: 0.05, matt: 0.05 },
+      MEL: { normal: 0.6, hell: 0.35, dunkel: 0.05 }, IRI: { perl: 0.8, opal: 0.15, matt: 0.05 },
       PAT: { streifen: 0.85, netz: 0.1, flecken: 0.05 }, PSCALE: { weit: 0.7, grob: 0.15, riesig: 0.15 },
       PCONT: { zart: 0.7, schwach: 0.2, mittel: 0.1 },
       STR: stufe(1), MASS: MASSE, ARM: stufe(1), END: stufe(3), SPD: stufe(2), AGI: stufe(2),

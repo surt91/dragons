@@ -3,7 +3,7 @@
  * drachenmassstab.ts), die Händlerin als Figur vor ihrer Drachenscheune; Drachen sind größer als Menschen. Jeder Drache und die Händlerin öffnen das
  * Händler-Fenster; der Ausgang führt zurück auf den Markt.
  *
- * Tiere seltener Arten (Lindwurm, `SPIEL_ART[art].verbreitung`) stehen vorn auf dem ersten Platz. Bringt die Händlerin
+ * Tiere seltener Arten (Lindwurm, Himmelsdrache; `SPIEL_ART[art].verbreitung`) stehen vorn auf den ersten Plätzen. Bringt die Händlerin
  * mehr Tiere, als Plätze im Gehege sind, warten die übrigen in der Scheune; das Fenster zeigt alle.
  */
 import { type Angebot, MARKT, aussehenVon } from '@drachen/kern';

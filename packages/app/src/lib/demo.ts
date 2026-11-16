@@ -57,9 +57,13 @@
  *   ein Brief eines Rivalen in der Post liegt (ADR 0027): Bilanzen mit mehreren Begegnungen, das Aushängeschild von
  *   Haus Ammerland im letzten Jahr (mit Nachfolger), heute ist Festtag und ein selbst geführter Start wartet; die Briefe
  *   der Rivalen sind ungelesen, die übrige Post gelesen
+ * - `himmelsdrache`: der Stand `zucht` mit dem Ruf der seltenen Art (ADR 0029; der Ruf ist nachgetragen), so lange
+ *   weitergespielt, bis eine erwachsene Himmelsdrachen-Stute und ein junger Himmelsdrache vom Händler im Stall stehen;
+ *   die Stute hat mit dem Himmelsdrachen-Rüden des Deckkatalogs ein Ei gelegt, das im Nest liegt. Bei der Händlerin
+ *   steht ein weiterer Himmelsdrache; am Festtag ist die Stute für das Flugrennen genannt und tritt selbst an
  */
 import {
-  DISZIPLINEN, type Disziplin, GERAETE, type GeraetId, type PartnerArt, type SpielArt, type Spielstand, type StartErgebnis, type Zeitraumbericht, baueAus, behalteJungtier, benenneDrache,
+  DISZIPLINEN, type Disziplin, GERAETE, type GeraetId, type PartnerArt, SPIEL_ART, type SpielArt, type Spielstand, type StartErgebnis, type Zeitraumbericht, baueAus, behalteJungtier, benenneDrache,
   aushaengeschilderImFeld, bereiteStartVor, bestaetigeZuwendung, kalender, bruteAus, bruthausInfo, deckkatalog, eigeneDrachen, festtagInWoche, freieBoxen,
   freieZuchtbuchPlaetze, gibEiAb, kaufeDrache, kaufeGeraet, istZuchtreif, kinderstubeInfo, lebensphase, markiereGelesen, naechsteWoche,
   neuesSpiel, pflegeBrut, pruefeAusbrueten, pruefeEintragung, pruefeKauf, pruefeStart, pruefeVerpaarung, setzeSchwerpunkt, stallDrachen,
@@ -69,7 +73,7 @@ import {
 
 const DEMO_NAMEN = [
   'start', 'schlupf', 'kinderstube', 'erwachsen', 'ausgebaut', 'zucht', 'jungtiere', 'lindwurm', 'zielschiessen', 'trainingsplatz', 'trophaeenzimmer',
-  'abenteuer', 'proben', 'expedition', 'rivalen',
+  'abenteuer', 'proben', 'expedition', 'rivalen', 'himmelsdrache',
 ] as const;
 export type DemoName = (typeof DEMO_NAMEN)[number];
 
@@ -424,6 +428,81 @@ function lindwurm(): Demo {
   return { stand: s, bericht };
 }
 
+/** Ruf, ab dem die Händlerin eine seltene Art mitbringt (`SPIEL_ART[art].verbreitung`); verbreitete Arten: 0. */
+function rufFuer(art: SpielArt): number {
+  const v = SPIEL_ART[art].verbreitung;
+  switch (v.art) {
+    case 'verbreitet': return 0;
+    case 'selten': return v.abRuf;
+    default: return v satisfies never;
+  }
+}
+
+/**
+ * Der Himmelsdrache im Spiel (ADR 0029), aus dem Stand `zucht`: Der Ruf wird auf die Schwelle der Art gehoben (nur hier
+ * nachgetragen), dann kauft das Gestüt bei der Händlerin eine erwachsene Stute (je Auffrischung bringt sie einen
+ * Himmelsdrachen). Mit dem Himmelsdrachen-Rüden des Deckkatalogs legt sie ein Ei, das im Nest schlüpft. Eine zweite
+ * Stute vom Händler legt am Festtag ein Ei, das in der Eierkiste liegt. Bis dahin frischt die Händlerin ihr Angebot
+ * noch einmal auf; eine Box ist frei. Am Festtag ist die erste Stute für das Flugrennen genannt.
+ */
+function himmelsdrache(): Demo {
+  let { stand: s, bericht } = zucht();
+  s = reich(s, 6000);
+  s = { ...s, gestuet: { ...s.gestuet, ruf: Math.max(s.gestuet.ruf, rufFuer('himmelsdrache')) } };
+  const weiter = () => {
+    const r = woche(reich(s, 3000));
+    s = benenne(r.stand);
+    bericht = r.bericht;
+  };
+  const art = (anteile: Spielstand['drachen'][string]['artanteile']) => standardArtVon(anteile);
+  /** Wartet auf eine erwachsene Himmelsdrachen-Stute bei der Händlerin und kauft sie (bei vollem Stall geht ein Tier an einen Halter). */
+  const kaufeStute = (): string | undefined => {
+    for (let i = 0; i < 40; i++) {
+      const a = angebotDerArt(s, 'himmelsdrache').find((x) => x.drache.geschlecht === 'weiblich' && lebensphase(x.drache, s.woche) === 'adult');
+      if (a && freieBoxen(s) === 0) {
+        const abzugeben = stallDrachen(s).find((d) => d.herkunft !== 'start' && art(d.artanteile) !== 'himmelsdrache');
+        if (abzugeben) s = versuche(s, (x) => vermittleDrache(x, abzugeben.id).stand);
+      }
+      if (a && pruefeKauf(s, a.id) === null) {
+        s = versuche(s, (x) => kaufeDrache(x, a.id));
+        return a.drache.id;
+      }
+      weiter();
+    }
+    return undefined;
+  };
+  /** Ein Gelege der Stute mit dem Rüden der Art; `insNest`: gleich ausbrüten. */
+  const lege = (stute: string | undefined, insNest: boolean): boolean => {
+    const rued = ruedenDerArt(s, 'himmelsdrache')[0];
+    if (!stute || !rued || pruefeVerpaarung(s, stute, rued.id) !== null) return false;
+    const g = gelegeMit(s, stute, rued.id);
+    s = g.stand;
+    if (insNest) for (const e of g.eier) if (pruefeAusbrueten(s, e) === null) s = versuche(s, (x) => bruteAus(x, e));
+    return g.eier.length > 0;
+  };
+  const erste = kaufeStute();
+  for (let i = 0; i < 12 && !lege(erste, true); i++) weiter();
+  // Schlüpft das Ei nicht, beginnt die Brut mit verschobenem Zufallszähler neu (deterministisch, wie `jungtiere`).
+  const jung = () => eigeneDrachen(s).some((d) => art(d.artanteile) === 'himmelsdrache' && lebensphase(d, s.woche) !== 'adult');
+  const gelegt = { stand: s, bericht };
+  for (let versuch = 0; versuch < 20 && !jung(); versuch++) {
+    s = { ...gelegt.stand, zufall: { ...gelegt.stand.zufall, zaehler: gelegt.stand.zufall.zaehler + versuch } };
+    bericht = gelegt.bericht;
+    for (let i = 0; i < 6 && !jung(); i++) weiter();
+  }
+  const zweite = kaufeStute();
+  // Bis zum Festtag, mit mindestens einer weiteren Auffrischung bei der Händlerin; dort legt die zweite Stute ihr Ei.
+  const ab = s.woche;
+  for (let i = 0; i < 12 && !(s.markt.aufgefrischt > ab && festtagInWoche(s.woche)); i++) weiter();
+  lege(zweite, false);
+  // Eine Box bleibt frei, damit man den Himmelsdrachen der Händlerin kaufen kann.
+  const abzugeben = stallDrachen(s).find((d) => d.herkunft !== 'start' && art(d.artanteile) !== 'himmelsdrache');
+  if (freieBoxen(s) === 0 && abzugeben) s = versuche(s, (x) => vermittleDrache(x, abzugeben.id).stand);
+  for (const b of s.post.slice(0, -3)) if (!b.gelesen) s = markiereGelesen(s, b.id);
+  if (erste) s = selbstStart(s, erste, 'rennen');
+  return { stand: s, bericht };
+}
+
 /** Wochen weiter bis zum nächsten Festtag (offene Starts des heutigen trägt vorher das Personal aus). */
 function bisFesttag(s0: Spielstand): { stand: Spielstand; bericht: Zeitraumbericht | null } {
   let s = s0;
@@ -742,6 +821,7 @@ function rivalenDemo(): Demo {
 export const DEMOS: Readonly<Record<DemoName, () => Demo>> = {
   start, schlupf, kinderstube, erwachsen, ausgebaut, zucht, jungtiere, lindwurm, zielschiessen, trainingsplatz: trainingsplatzDemo,
   trophaeenzimmer: trophaeenzimmerDemo, abenteuer: abenteuerDemo, proben: probenDemo, expedition: expeditionDemo, rivalen: rivalenDemo,
+  himmelsdrache,
 };
 
 /**

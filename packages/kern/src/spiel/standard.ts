@@ -160,6 +160,7 @@ function merkmalWert(m: StandardMerkmal, a: Aussehen): number | string {
     case 'kontrast': return a.muster.kontrast;
     case 'kamm': return a.kamm;
     case 'musterGroesse': return a.muster.groesse;
+    case 'schillern': return a.schillern;
   }
 }
 

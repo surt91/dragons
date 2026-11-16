@@ -14,7 +14,7 @@ const plan = (stand: Spielstand, raum: RaumId | null, parameter?: string) =>
 const schluessel = (p: readonly Posten[]): string[] => p.map((x) => x.schluessel);
 const STAENDE: [string, Spielstand][] = [
   ['neues Spiel', neuesSpiel(1)],
-  ...(['ausgebaut', 'zucht', 'erwachsen', 'lindwurm'] as DemoName[]).map((n): [string, Spielstand] => [n, DEMOS[n]().stand]),
+  ...(['ausgebaut', 'zucht', 'erwachsen', 'lindwurm', 'himmelsdrache'] as DemoName[]).map((n): [string, Spielstand] => [n, DEMOS[n]().stand]),
 ];
 
 describe('Vorladeplan aus den Katalogen', () => {

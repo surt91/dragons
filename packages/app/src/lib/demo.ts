@@ -25,16 +25,23 @@
  * - `trainingsplatz`: der Stand `ausgebaut` mit Trainingsplatz (ADR 0022): Präsentationsring Stufe 1, Großer
  *   Flugparcours (Stufe 2), Schießstand nicht gebaut; Flugjockey Wendel hat einem Drachen eine Meistertechnik gelehrt
  *   (gelernt) und lehrt gerade einem zweiten die nächste (laufender Lehrauftrag)
+ * - `trophaeenzimmer`: der Stand `ausgebaut` (Kontor Stufe 2) mit eingerichtetem Trophäenzimmer (ADR 0023): Trophäen
+ *   aller Größen (dazu ein Meistertitel und ein Stück der Königlichen Liga als nachgetragene Ergebnisse), selbst
+ *   eingeräumt, eine Trophäe in der Truhe, eine auf dem Ehrenplatz; das einzige Fundstück des Katalogs (Horn eines
+ *   uralten Wilddrachen) liegt in der Truhe; an der Wand ein Bildnis, eine erste Schleife und die gewidmete Gedenktafel
+ *   eines verstorbenen Drachen (der Abschied ist nachgetragen), die übrigen Rahmen leer
  */
 import {
   DISZIPLINEN, type Disziplin, GERAETE, type GeraetId, type PartnerArt, type SpielArt, type Spielstand, type StartErgebnis, type Zeitraumbericht, baueAus, behalteJungtier, benenneDrache,
   bereiteStartVor, bestaetigeZuwendung, bruteAus, bruthausInfo, deckkatalog, eigeneDrachen, festtagInWoche, freieBoxen,
   freieZuchtbuchPlaetze, gibEiAb, kaufeDrache, kaufeGeraet, istZuchtreif, kinderstubeInfo, lebensphase, markiereGelesen, naechsteWoche,
   neuesSpiel, pflegeBrut, pruefeAusbrueten, pruefeEintragung, pruefeKauf, pruefeStart, pruefeVerpaarung, setzeSchwerpunkt, stallDrachen,
-  standardArtVon, stellePersonalEin, LEHRAUFTRAG, TECHNIKEN, beginneLehrauftrag, lehrauftraege, pruefeLehrauftrag, veranstaltungFuer, trageInZuchtbuchEin, verpaareDrachen, vermittleDrache, werteStartAus, zuchtbuch, zuwendungsplan,
+  standardArtVon, stellePersonalEin, LEHRAUFTRAG, ausstellbareStuecke, erinnerungen, haengeAuf, legeInsLager, nimmFundstueckAuf, stelleAuf, widmeGedenktafel, TECHNIKEN, beginneLehrauftrag, lehrauftraege, pruefeLehrauftrag, veranstaltungFuer, trageInZuchtbuchEin, verpaareDrachen, vermittleDrache, werteStartAus, zuchtbuch, zuwendungsplan,
 } from '@drachen/kern';
 
-const DEMO_NAMEN = ['start', 'schlupf', 'kinderstube', 'erwachsen', 'ausgebaut', 'zucht', 'jungtiere', 'lindwurm', 'zielschiessen', 'trainingsplatz'] as const;
+const DEMO_NAMEN = [
+  'start', 'schlupf', 'kinderstube', 'erwachsen', 'ausgebaut', 'zucht', 'jungtiere', 'lindwurm', 'zielschiessen', 'trainingsplatz', 'trophaeenzimmer',
+] as const;
 export type DemoName = (typeof DEMO_NAMEN)[number];
 
 export const DEMO_SEED = 4711;
@@ -471,8 +478,64 @@ function trainingsplatzDemo(): Demo {
   return { stand: s, bericht };
 }
 
+/** Ein nachgetragenes Ergebnis (nur für Vorführstände): ein Sieg bzw. Platz an einem früheren Festtag. */
+function nachgetragen(s: Spielstand, n: number, drachenId: string, e: Pick<StartErgebnis, 'liga' | 'disziplin' | 'platz' | 'meisterschaft' | 'woche'>): StartErgebnis {
+  return {
+    startId: `V${n}`, veranstaltungId: `vorfuehrung-${n}`, veranstaltung: e.meisterschaft ? 'Meisterschaft' : `Festtag ${n}`, festtag: `vorfuehrung-${n}`,
+    fuehrung: 'selbst', drachenId, p: 0.8, quelleP: 'spieler', ergebnis: 80, teilnehmer: 8, rangliste: [], preisgeld: 0, rufAenderung: 0, erfahrung: 0,
+    ...e, woche: Math.min(e.woche, s.woche - 1),
+  };
+}
+
+function trophaeenzimmerDemo(): Demo {
+  let { stand: s, bericht } = ausgebaut();
+  for (const st of s.wettbewerb.offeneStarts) s = versuche(s, (x) => werteStartAus(x, st.id, 'coach').stand);
+  const [erster, zweiter, dritter] = eigeneDrachen(s).map((d) => d.id);
+  if (!erster || !zweiter) return { stand: s, bericht };
+  // große Stücke: ein Meistertitel (Regionalliga) und eine Rosette der Königlichen Liga
+  s = {
+    ...s,
+    wettbewerb: {
+      ...s.wettbewerb,
+      ergebnisse: [
+        ...s.wettbewerb.ergebnisse,
+        nachgetragen(s, 1, erster, { liga: 'regional', disziplin: 'schau', platz: 1, meisterschaft: true, woche: 9 }),
+        nachgetragen(s, 2, zweiter, { liga: 'koeniglich', disziplin: 'rennen', platz: 2, meisterschaft: false, woche: 11 }),
+        nachgetragen(s, 3, zweiter, { liga: 'regional', disziplin: 'rennen', platz: 1, meisterschaft: false, woche: 12 }),
+      ],
+    },
+  };
+  // der einzige Eintrag im Katalog der besonderen Fundstücke, gefunden von einem Drachen des Gestüts
+  s = nimmFundstueckAuf(s, 'wilddrachenhorn', erster).stand;
+  // selbst einräumen: eine Trophäe in die Truhe, eine auf den Ehrenplatz
+  const stuecke = ausstellbareStuecke(s).filter((x) => x.art === 'trophaee' && x.ort?.ort === 'pokalschrank' && !x.nurOben);
+  const [inDieTruhe, aufDenEhrenplatz] = stuecke.slice(-2);
+  if (inDieTruhe) s = versuche(s, (x) => legeInsLager(x, inDieTruhe.stueck));
+  if (aufDenEhrenplatz) s = versuche(s, (x) => stelleAuf(x, aufDenEhrenplatz.stueck, { ort: 'ehrenplatz' }));
+  // ein verstorbener Drache (Abschied nachgetragen): Sein Bildnis hängt als Gedenktafel
+  const abschied = dritter ?? zweiter;
+  const d = s.drachen[abschied]!;
+  s = {
+    ...s,
+    drachen: { ...s.drachen, [abschied]: { ...d, status: 'verabschiedet' } },
+    ahnengalerie: [...s.ahnengalerie, { drachenId: abschied, name: d.name, geschluepft: d.geschluepft, verabschiedet: s.woche - 1, titel: [], siege: 0, rahmen: 'holz' }],
+  };
+  s = versuche(s, (x) => widmeGedenktafel(x, abschied));
+  // an der Wand: Bildnis, erste Schleife, Gedenktafel; die übrigen Rahmen bleiben leer
+  const liste = erinnerungen(s);
+  const bildnis = liste.find((e) => e.art === 'bildnis' && !e.gedenktafel && e.drachenId === erster);
+  const schleife = liste.find((e) => e.art === 'schleife');
+  const tafel = liste.find((e) => e.art === 'bildnis' && e.drachenId === abschied);
+  for (const [e, platz] of [[bildnis, 0], [schleife, 2], [tafel, 3]] as const) {
+    if (e) s = versuche(s, (x) => haengeAuf(x, e.erinnerung, platz));
+  }
+  for (const b of s.post.slice(0, -3)) if (!b.gelesen) s = markiereGelesen(s, b.id);
+  return { stand: s, bericht };
+}
+
 export const DEMOS: Readonly<Record<DemoName, () => Demo>> = {
   start, schlupf, kinderstube, erwachsen, ausgebaut, zucht, jungtiere, lindwurm, zielschiessen, trainingsplatz: trainingsplatzDemo,
+  trophaeenzimmer: trophaeenzimmerDemo,
 };
 
 /**

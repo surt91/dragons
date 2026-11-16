@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  type Disziplin, type Liga, type Spielstand, type StartErgebnis, TROPHAEEN, ausgestellteTrophaeen, deserialisiere, pruefeTrophaeenAuswahl,
-  serialisiere, stelleTrophaeenAus, trophaeen, trophaeenGewaehlt,
+  type Disziplin, type Liga, type Spielstand, type StartErgebnis, deserialisiere, serialisiere, trophaeen,
 } from '../../src/index.ts';
 import { leeresGestuet } from './hilfen.ts';
 
@@ -56,44 +55,22 @@ describe('Trophäen: Stapel und Auswahl', () => {
     expect(t.some((x) => x.schluessel === 'stapel:dorf:rennen:1')).toBe(false);
   });
 
-  it('ohne Wahl stehen die wertvollsten aus: Königlich vor Regional vor Dorf, Platz 1 vor 2 vor 3', () => {
+  it('die wertvollsten zuerst: Königlich vor Regional vor Dorf, Platz 1 vor 2 vor 3', () => {
     const s = mitErgebnissen(
       ergebnis('dorf', 'schau', 1, 1), ergebnis('dorf', 'schau', 2, 1), ergebnis('dorf', 'schau', 3, 1), ergebnis('dorf', 'rennen', 1, 1),
       ergebnis('dorf', 'rennen', 2, 1), ergebnis('dorf', 'rennen', 3, 1), ergebnis('regional', 'schau', 3, 4), ergebnis('regional', 'rennen', 2, 4),
       ergebnis('koeniglich', 'schau', 3, 7), ergebnis('koeniglich', 'rennen', 3, 7),
     );
-    expect(trophaeenGewaehlt(s)).toBe(false);
-    const aus = ausgestellteTrophaeen(s);
-    expect(aus).toHaveLength(TROPHAEEN.regalPlaetze);
-    expect(aus.map((x) => x.liga).slice(0, 4)).toEqual(['koeniglich', 'koeniglich', 'regional', 'regional']);
-    expect(aus[2]!.platz).toBe(2);
-    expect(aus.slice(4).map((x) => x.platz)).toEqual([1, 1, 2, 2]);
+    const t = trophaeen(s);
+    expect(t.map((x) => x.liga).slice(0, 4)).toEqual(['koeniglich', 'koeniglich', 'regional', 'regional']);
+    expect(t[2]!.platz).toBe(2);
+    expect(t.slice(4, 8).map((x) => x.platz)).toEqual([1, 1, 2, 2]);
   });
 
-  it('der Spieler wählt aus; die Wahl wird geprüft, gespeichert und mit null zurückgesetzt', () => {
-    const s = mitErgebnissen(ergebnis('dorf', 'schau', 1, 1), ergebnis('dorf', 'schau', 3, 1), ergebnis('regional', 'rennen', 1, 4));
-    const gewaehlt = stelleTrophaeenAus(s, ['stapel:dorf:schau:3']);
-    expect(trophaeenGewaehlt(gewaehlt)).toBe(true);
-    expect(ausgestellteTrophaeen(gewaehlt).map((x) => x.schluessel)).toEqual(['stapel:dorf:schau:3']);
-    expect(ausgestellteTrophaeen(stelleTrophaeenAus(s, []))).toEqual([]);
-
-    expect(pruefeTrophaeenAuswahl(s, ['gibt:es:nicht'])).toMatch(/gibt es nicht/);
-    expect(pruefeTrophaeenAuswahl(s, ['stapel:dorf:schau:1', 'stapel:dorf:schau:1'])).toMatch(/nur einmal/);
-    expect(pruefeTrophaeenAuswahl(s, Array.from({ length: TROPHAEEN.regalPlaetze + 1 }, (_, i) => `x${i}`))).toMatch(/nur 8 Plätze/);
-    expect(() => stelleTrophaeenAus(s, ['gibt:es:nicht'])).toThrow(expect.objectContaining({ code: 'trophaeenAuswahl' }));
-
-    const geladen = deserialisiere(serialisiere(gewaehlt));
-    expect(geladen.wettbewerb.ausgestellt).toEqual(['stapel:dorf:schau:3']);
-    const zurueck = stelleTrophaeenAus(geladen, null);
-    expect(trophaeenGewaehlt(zurueck)).toBe(false);
-    expect('ausgestellt' in zurueck.wettbewerb).toBe(false);
-    expect(ausgestellteTrophaeen(zurueck).map((x) => x.schluessel)).toEqual(['stapel:regional:rennen:1', 'stapel:dorf:schau:1', 'stapel:dorf:schau:3']);
-  });
-
-  it('ältere Stände ohne Wahl laden und zeigen automatisch die wertvollsten', () => {
-    const s = mitErgebnissen(ergebnis('dorf', 'schau', 1, 1));
-    const geladen = deserialisiere(serialisiere(s));
-    expect(geladen.wettbewerb.ausgestellt).toBeUndefined();
-    expect(ausgestellteTrophaeen(geladen)).toHaveLength(1);
+  it('die Wahl aus dem früheren Regal im Kontor lädt weiter (sie wird nur noch gelesen, vom automatischen Pokalschrank)', () => {
+    const s = mitErgebnissen(ergebnis('dorf', 'schau', 1, 1), ergebnis('dorf', 'schau', 3, 1));
+    const alt: Spielstand = { ...s, wettbewerb: { ...s.wettbewerb, ausgestellt: ['stapel:dorf:schau:3'] } };
+    expect(deserialisiere(serialisiere(alt)).wettbewerb.ausgestellt).toEqual(['stapel:dorf:schau:3']);
+    expect(deserialisiere(serialisiere(s)).wettbewerb.ausgestellt).toBeUndefined();
   });
 });

@@ -93,7 +93,7 @@ export {
   type AusflugszielInfo, type AusflugSzene, type AusflugErgebnis,
 } from './ausflug.ts';
 export {
-  bindungsmomentInfo, hofbegleiter, reitGrund, istFlugfaehig, schreibeBindungsmomente, type BindungsmomentInfo,
+  bindungsmomentInfo, bindungsmomentSzene, hofbegleiter, reitGrund, istFlugfaehig, schreibeBindungsmomente, type BindungsmomentInfo,
 } from './bindungsmomente.ts';
 export {
   gelegeSpanne, gelegeChance, elternFruchtbarkeit, setzeBruttemperatur, brutdauer, schlupfchance, bruteAus, pruefeAusbrueten, pruefeEiAbgabe,
@@ -166,7 +166,7 @@ export {
   type Aussichtsstufe, type Einschaetzung, type AussichtZahlen, type Anschlagbrett, type AnschlagEintrag,
 } from './wettbewerb-anzeige.ts';
 export {
-  trophaeen, ausgestellteTrophaeen, trophaeenGewaehlt, pruefeTrophaeenAuswahl, stelleTrophaeenAus, type Trophaee, type TrophaeenArt,
+  trophaeen, type Trophaee, type TrophaeenArt,
   championtitel, trophaeenGroesse,
 } from './trophaeen.ts';
 export {

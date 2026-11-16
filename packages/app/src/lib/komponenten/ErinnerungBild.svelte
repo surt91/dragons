@@ -1,0 +1,100 @@
+<!--
+  ErinnerungBild: eine Erinnerung im gemalten Bilderrahmen (Erinnerungswand, ADR 0023) für Fenster. Das Bildnis zeigt
+  den Drachen aus dem Renderer (Kopf und Hals), die übrigen Arten eine einfache gezeichnete Form je Art (Platzhalter,
+  bis die Erinnerungen gemalt sind: Haken `data-platzhalter`); die Gedenktafel trägt einen Trauerflor.
+-->
+<script lang="ts">
+  import type { ErinnerungInfo } from '@drachen/kern';
+  import Requisite from '../../buehne/Requisite.svelte';
+  import { bildUrl } from '../../raeume/bildquellen.ts';
+  import { gibtBild } from '../../raeume/bilder.ts';
+  import { drachenAussehen } from '../../raeume/hilfen.ts';
+  import { spiel } from '../spiel.svelte.ts';
+  import { drachenRaumBild, drachenRaumBildSofort } from '../drachenbilder.ts';
+
+  interface Props {
+    erinnerung: ErinnerungInfo;
+    /** Breite des Rahmens in CSS-Pixeln (die Höhe folgt dem Rahmen, 5 : 6). */
+    breite?: number;
+  }
+
+  let { erinnerung, breite = 96 }: Props = $props();
+  const hoehe = $derived(Math.round(breite * 1.23));
+  const innenB = $derived(Math.round(breite * 0.7));
+  const innenH = $derived(Math.round(hoehe * 0.72));
+  const rahmen = gibtBild('requisiten/bilderrahmen') ? bildUrl('requisiten/bilderrahmen') : null;
+  const drachenId = $derived(erinnerung.erinnerung.art === 'bildnis' ? erinnerung.erinnerung.drachenId : null);
+  const dichte = Math.min(2, Math.max(1, globalThis.devicePixelRatio || 1));
+  let url = $state<string | null>(null);
+
+  $effect(() => {
+    if (!drachenId || !spiel.stand.drachen[drachenId]) {
+      url = null;
+      return;
+    }
+    const aussehen = drachenAussehen(spiel.stand, drachenId);
+    const o = { massstab: 1, dichte, portraet: { breite: innenB, hoehe: innenH } };
+    const sofort = drachenRaumBildSofort(aussehen, o);
+    if (sofort) {
+      url = sofort.url;
+      return;
+    }
+    let aktuell = true;
+    url = null;
+    drachenRaumBild(aussehen, o).then((b) => {
+      if (aktuell) url = b.url;
+    }, () => {});
+    return () => {
+      aktuell = false;
+    };
+  });
+</script>
+
+<span
+  class="erinnerung-bild"
+  style:width="{breite}px"
+  style:height="{hoehe}px"
+  style:background-image={rahmen ? `url(${rahmen})` : undefined}
+  data-erinnerung-art={erinnerung.art}
+  data-platzhalter={erinnerung.art === 'bildnis' ? undefined : ''}
+  aria-hidden="true"
+>
+  <span class="erinnerung-innen" style:width="{innenB}px" style:height="{innenH}px">
+    {#if drachenId}
+      {#if url}<img src={url} alt="" draggable="false" class:gedaempft={erinnerung.gedenktafel} />{/if}
+    {/if}
+    {#if erinnerung.art !== 'bildnis' || erinnerung.gedenktafel}
+      <span class="erinnerung-form"><Requisite requisit={{ typ: 'erinnerung', art: erinnerung.art, gedenktafel: erinnerung.gedenktafel }} b={innenB} h={innenH} /></span>
+    {/if}
+  </span>
+</span>
+
+<style>
+  .erinnerung-bild {
+    position: relative;
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+    background-size: 100% 100%;
+    background-color: var(--holz);
+  }
+  .erinnerung-innen {
+    position: relative;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+  }
+  .erinnerung-form {
+    position: absolute;
+    inset: 0;
+  }
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    user-select: none;
+  }
+  img.gedaempft {
+    filter: grayscale(0.6) sepia(0.3);
+  }
+</style>

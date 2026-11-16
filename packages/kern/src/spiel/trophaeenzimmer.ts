@@ -11,6 +11,7 @@
  * - **Nichts geht verloren:** Passt eine gespeicherte Stelle nicht mehr (Größe, Raster, unbekanntes Stück), zählt sie beim
  *   Lesen nicht, und das Stück liegt im Lager. Die Raster wachsen mit dem Kontor nur nach rechts und unten.
  */
+import { bindungsmomentSzene } from './bindungsmomente.ts';
 import { BINDUNGSSTUFEN } from './daten/drachenleben.ts';
 import { AUSFLUGSZIELE, AUSFLUG_SZENEN } from './daten/ausfluege.ts';
 import {
@@ -203,6 +204,12 @@ export interface ErinnerungInfo {
   readonly artName: string;
   /** Kurzer Titel fürs Schildchen. */
   readonly titel: string;
+  /**
+   * Was zur Erinnerung erzählt wird, wenn man sie groß ansieht: die Szene eines Bindungsmoments, der Eintrag eines
+   * Ausflugs im Lebensbuch, der Brief, wofür eine Schleife die erste war; `null`, wo es nur Bild und Titel gibt. Wird
+   * aus den Daten gelesen, auf die die Erinnerung zeigt (der Moment braucht dafür seinen Brief nicht mehr).
+   */
+  readonly text: string | null;
   /** Woche, aus der die Erinnerung stammt (Bildnis eines lebenden Drachen: `null`). */
   readonly woche: number | null;
   /** Der Drache, um den es geht (für Bild, Karte mit den größten Erfolgen und den Verweis ins Zuchtbuch). */
@@ -263,13 +270,18 @@ function ersteSchleifen(stand: Spielstand): { ergebnis: StartErgebnis; anlaesse:
   return liste;
 }
 
-function schleifenTitel(stand: Spielstand, e: StartErgebnis, anlass: SchleifenAnlass): string {
+/** Wofür die Schleife die erste war, ohne die Veranstaltung („Erster Sieg von Funkel“). */
+function schleifenAnlass(stand: Spielstand, e: StartErgebnis, anlass: SchleifenAnlass): string {
   switch (anlass) {
-    case 'gestuet': return `Erster Sieg des Gestüts: ${e.veranstaltung}`;
-    case 'drache': return `Erster Sieg von ${stand.drachen[e.drachenId]?.rufname ?? e.drachenId}: ${e.veranstaltung}`;
-    case 'disziplin': return `Erster Sieg ${DISZIPLIN_NAMEN[e.disziplin]}: ${e.veranstaltung}`;
+    case 'gestuet': return 'Erster Sieg des Gestüts';
+    case 'drache': return `Erster Sieg von ${stand.drachen[e.drachenId]?.rufname ?? e.drachenId}`;
+    case 'disziplin': return `Erster Sieg ${DISZIPLIN_NAMEN[e.disziplin]}`;
     default: return unbekannt(anlass);
   }
+}
+
+function schleifenTitel(stand: Spielstand, e: StartErgebnis, anlass: SchleifenAnlass): string {
+  return `${schleifenAnlass(stand, e, anlass)}: ${e.veranstaltung}`;
 }
 
 /** Jahre, deren Ehrung vorbei ist: für jedes gibt es ein Jahresbild. */
@@ -292,11 +304,13 @@ function hatGedenktafel(
 function vorhandeneErinnerungen(stand: Spielstand): Omit<ErinnerungInfo, 'platz' | 'gemalt'>[] {
   const z = zimmerVon(stand);
   const liste: Omit<ErinnerungInfo, 'platz' | 'gemalt'>[] = [];
-  const dazu = (erinnerung: Erinnerung, x: { titel: string; woche: number | null; drachenId: string | null; gedenktafel?: boolean; anlaesse?: SchleifenAnlass[] }) => {
+  const dazu = (erinnerung: Erinnerung, x: {
+    titel: string; text?: string; woche: number | null; drachenId: string | null; gedenktafel?: boolean; anlaesse?: SchleifenAnlass[];
+  }) => {
     const gedenktafel = x.gedenktafel ?? false;
     liste.push({
       erinnerung, schluessel: erinnerungsSchluessel(erinnerung), art: erinnerung.art,
-      artName: gedenktafel ? 'Gedenktafel' : ERINNERUNGSART[erinnerung.art].name, titel: x.titel, woche: x.woche, drachenId: x.drachenId,
+      artName: gedenktafel ? 'Gedenktafel' : ERINNERUNGSART[erinnerung.art].name, titel: x.titel, text: x.text ?? null, woche: x.woche, drachenId: x.drachenId,
       gedenktafel, anlaesse: x.anlaesse ?? [],
     });
   };
@@ -314,11 +328,14 @@ function vorhandeneErinnerungen(stand: Spielstand): Omit<ErinnerungInfo, 'platz'
         }
         break;
       case 'moment': {
-        const momente: { e: Erinnerung; titel: string; woche: number; drachenId: string }[] = [];
+        const momente: { e: Erinnerung; titel: string; text: string; woche: number; drachenId: string }[] = [];
         for (const d of drachen) {
           for (const m of d.bindungsmomente ?? []) {
             const stufe = BINDUNGSSTUFEN.find((b) => b.stufe === m.stufe)!.name;
-            momente.push({ e: { art: 'moment', herkunft: 'bindung', drachenId: d.id, stufe: m.stufe }, titel: `${d.rufname}: ${stufe}`, woche: m.woche, drachenId: d.id });
+            momente.push({
+              e: { art: 'moment', herkunft: 'bindung', drachenId: d.id, stufe: m.stufe }, titel: `${d.rufname}: ${stufe}`,
+              text: bindungsmomentSzene(d, m.stufe).text, woche: m.woche, drachenId: d.id,
+            });
           }
           for (const l of d.lebensbuch) {
             if (l.art !== 'ausflug' || l.bezug === undefined) continue;
@@ -326,16 +343,19 @@ function vorhandeneErinnerungen(stand: Spielstand): Omit<ErinnerungInfo, 'platz'
             if (!szene) continue;
             momente.push({
               e: { art: 'moment', herkunft: 'ausflug', drachenId: d.id, woche: l.woche, szene: szene.id },
-              titel: `${AUSFLUGSZIELE[szene.ziel].name}: ${fuelleText(szene.titel, d)}`, woche: l.woche, drachenId: d.id,
+              titel: `${AUSFLUGSZIELE[szene.ziel].name}: ${fuelleText(szene.titel, d)}`, text: l.text, woche: l.woche, drachenId: d.id,
             });
           }
         }
-        for (const m of momente.sort((a, b) => a.woche - b.woche)) dazu(m.e, { titel: m.titel, woche: m.woche, drachenId: m.drachenId });
+        for (const m of momente.sort((a, b) => a.woche - b.woche)) dazu(m.e, { titel: m.titel, text: m.text, woche: m.woche, drachenId: m.drachenId });
         break;
       }
       case 'schleife':
         for (const { ergebnis: e, anlaesse } of ersteSchleifen(stand)) {
-          dazu({ art: 'schleife', startId: e.startId }, { titel: schleifenTitel(stand, e, anlaesse[0]!), woche: e.woche, drachenId: e.drachenId, anlaesse });
+          dazu({ art: 'schleife', startId: e.startId }, {
+            titel: schleifenTitel(stand, e, anlaesse[0]!), text: anlaesse.map((a) => `${schleifenAnlass(stand, e, a)}.`).join(' '),
+            woche: e.woche, drachenId: e.drachenId, anlaesse,
+          });
         }
         break;
       case 'zuchterfolg':
@@ -345,7 +365,7 @@ function vorhandeneErinnerungen(stand: Spielstand): Omit<ErinnerungInfo, 'platz'
         break;
       case 'brief':
         for (const b of stand.post) {
-          if (ERINNERUNGSWUERDIGER_BRIEF[b.art]) dazu({ art: 'brief', briefId: b.id }, { titel: b.betreff, woche: b.woche, drachenId: b.drachenId ?? null });
+          if (ERINNERUNGSWUERDIGER_BRIEF[b.art]) dazu({ art: 'brief', briefId: b.id }, { titel: b.betreff, text: b.text, woche: b.woche, drachenId: b.drachenId ?? null });
         }
         break;
       case 'jahresbild':
@@ -447,7 +467,8 @@ export function trophaeenzimmer(stand: Spielstand): TrophaeenzimmerInfo {
   for (const x of liste) if (x.platz !== null) rahmen[x.platz] = x;
   return {
     stufe: gebaeudeStufe(stand, 'kontor'),
-    pokalschrank: { mass: masse.pokalschrank, stuecke: am('pokalschrank'), automatisch: e.automatisch },
+    // eine Wahl aus dem früheren Regal ist auch eine eigene: „von selbst“ heißt nur, dass die wertvollsten Stücke stehen
+    pokalschrank: { mass: masse.pokalschrank, stuecke: am('pokalschrank'), automatisch: e.automatisch && !Array.isArray(stand.wettbewerb.ausgestellt) },
     vitrine: { mass: masse.vitrine, stuecke: am('vitrine') },
     ehrenplatz: am('ehrenplatz')[0] ?? null,
     truhe: e.stuecke.filter((s) => s.ort === null),
@@ -552,10 +573,15 @@ export function legeInsLager(stand: Spielstand, stueck: Ausstellstueck): Spielst
   return mitZimmer(stand, speichere(stand, e, stueckSchluessel(stueck), e.automatisch && stueck.art !== 'trophaee'));
 }
 
-/** Wieder automatisch: Im Pokalschrank stehen die wertvollsten Stücke, große oben (die eigene Anordnung entfällt). */
+/**
+ * Wieder automatisch: Im Pokalschrank stehen die wertvollsten Stücke, große oben. Die eigene Anordnung entfällt, ebenso
+ * eine Wahl aus dem früheren Regal im Kontor (`wettbewerb.ausgestellt`; das optionale Feld fällt weg).
+ */
 export function raeumePokalschrankAutomatisch(stand: Spielstand): Spielstand {
   const z = zimmerVon(stand);
-  return z.pokalschrank === null ? stand : mitZimmer(stand, { ...z, pokalschrank: null });
+  const { ausgestellt, ...wettbewerb } = stand.wettbewerb;
+  const ohneRegal = ausgestellt === undefined ? stand : { ...stand, wettbewerb };
+  return z.pokalschrank === null ? ohneRegal : mitZimmer(ohneRegal, { ...z, pokalschrank: null });
 }
 
 /**

@@ -64,7 +64,7 @@ export const FENSTER: Eintrag[] = [
   ['43b-brief-amtlich', '?demo=ausgebaut#/kontor?fenster=brief:verband'],
   ['43c-brief-alltag-einladung', '?demo=ausgebaut#/kontor?fenster=brief:einladung'],
   ['44-kalender', '?demo=ausgebaut#/kontor?fenster=kalender'],
-  ['45-pokalschrank', '?demo=ausgebaut&trophaeen=viele#/kontor?fenster=pokale'],
+  ['45-pokalschrank', '?demo=ausgebaut&trophaeen=viele#/trophaeenzimmer?fenster=einraeumen:pokalschrank'],
   ['46-truhe', '?demo=ausgebaut#/kontor?fenster=finanzen'],
   ['47-notizbuch', '?demo=zucht#/kontor?fenster=notizbuch'],
   ['48-ahnengalerie', '?demo=zucht#/kontor?fenster=notizbuch:ahnen'],
@@ -115,6 +115,18 @@ export const FENSTER: Eintrag[] = [
   ['57i-uebungslauf-6s', '?demo=trainingsplatz#/trainingsplatz?fenster=uebungslauf:D1:rennen-sprint&test=gut&halt=6', [1600, 900], { gross: false, minispiel: true }],
   ['57j-uebersicht-trainingsplatz', '?demo=trainingsplatz#/hof'],
   ['57k-trainingsplatz-hotspots', '?demo=trainingsplatz#/trainingsplatz?hotspots'],
+  // Trophäenzimmer (ADR 0023, Vorführstand `trophaeenzimmer`): Einräumen, Truhe, Schubladenschrank, Erinnerung groß, Tür im Kontor
+  ['58-trophaeenzimmer-einraeumen', '?demo=trophaeenzimmer#/trophaeenzimmer?fenster=einraeumen:pokalschrank'],
+  ['58b-trophaeenzimmer-vitrine-fokus', '?demo=trophaeenzimmer#/trophaeenzimmer?fenster=einraeumen:vitrine', [1600, 900], { fokus: '[data-ort="lager"]' }],
+  ['58c-trophaeenzimmer-truhe', '?demo=trophaeenzimmer#/trophaeenzimmer?fenster=truhe'],
+  ['58d-trophaeenzimmer-schubladenschrank', '?demo=trophaeenzimmer#/trophaeenzimmer?fenster=schubladenschrank'],
+  ['58e-trophaeenzimmer-erinnerung', '?demo=trophaeenzimmer#/trophaeenzimmer?fenster=erinnerung:2'],
+  ['58f-trophaeenzimmer-gedenktafel', '?demo=trophaeenzimmer#/trophaeenzimmer?fenster=erinnerung:3'],
+  ['58g-trophaeenzimmer-wandstueck', '?demo=trophaeenzimmer#/trophaeenzimmer?fenster=wandstueck:meisterurkunde'],
+  ['58h-trophaeenzimmer-hotspots', '?demo=trophaeenzimmer#/trophaeenzimmer?hotspots'],
+  ['58i-kontor-tuer', '?demo=trophaeenzimmer#/kontor?blick=1'],
+  ...[1, 2, 3].map((stufe): Eintrag => [`58j-trophaeenzimmer-stufe-${stufe}`, `?demo=trophaeenzimmer&stufen=kontor:${stufe}#/trophaeenzimmer`]),
+  ['58k-trophaeenzimmer-leer', '?demo=start#/trophaeenzimmer'],
   ['60-uebersicht', '?demo=ausgebaut#/hof'],
   ['61-uebersicht-hotspots', '?demo=ausgebaut#/hof?hotspots'],
   ['62-stall', '?demo=ausgebaut#/stall'],
@@ -126,7 +138,8 @@ export const FENSTER: Eintrag[] = [
     ['stadt', 'stadt'], ['haendlerhof', 'haendlerhof'], ['kontor', 'kontor'], ['hof', 'hof'], ['labor', 'labor'], ['bruthaus', 'bruthaus'],
     ['bruthaus-kinderstube', 'bruthaus', '', 'demo=kinderstube'], ['box', 'box/D3'], ['trainingsplatz', 'trainingsplatz', '', 'demo=trainingsplatz'],
     ['trainingsplatz-alle-1', 'trainingsplatz', '&stufen=praesentationsring:1,flugparcours:1,schiessstand:1', 'demo=trainingsplatz'],
-    ['trainingsplatz-alle-2', 'trainingsplatz', '&stufen=praesentationsring:2,flugparcours:2,schiessstand:2', 'demo=trainingsplatz']] as [string, string, string?, string?][])
+    ['trainingsplatz-alle-2', 'trainingsplatz', '&stufen=praesentationsring:2,flugparcours:2,schiessstand:2', 'demo=trainingsplatz'],
+    ['trophaeenzimmer', 'trophaeenzimmer', '', 'demo=trophaeenzimmer']] as [string, string, string?, string?][])
     .flatMap(([name, raum, zusatz = '', demo = 'demo=ausgebaut']) => FORMATE
       .map(([b, h]): Eintrag => [`7-${name}-${b}x${h}`, `?${demo}${zusatz}#/${raum}`, [b, h]])),
   // Füllung neben der Bühne: drei Vorschläge (Auflage 5c), je Kontor (ohne Panorama) und Stall (Panorama), drei Formate

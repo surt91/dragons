@@ -5,7 +5,7 @@
   (src/raeume/README.md); die Raumlogik greift nur auf diese Zeichnungen zurück, wenn das Bild im Manifest fehlt.
 -->
 <script lang="ts">
-  import type { Disziplin } from '@drachen/kern';
+  import type { Disziplin, ErinnerungsArt, Seltenheit } from '@drachen/kern';
   import type { Requisit } from '../raeume/typen.ts';
 
   interface Props {
@@ -39,6 +39,16 @@
   /** Form des Pokals je Disziplin: Schau Kelch mit Schleife, Rennen geflügelte Figur, Zielschießen Scheibe mit Flamme. */
   const POKAL_FORM = { schau: 'kelch', rennen: 'figur', zielschiessen: 'scheibe' } as const satisfies Readonly<Record<Disziplin, string>>;
   const anteil = (wert: number, min: number, max: number): number => Math.max(0, Math.min(1, (wert - min) / (max - min)));
+
+  /** Platzhalter eines besonderen Fundstücks: Farbe je Seltenheit (ungewöhnlich Horn, selten Bronze, kostbar Elfenbein, sagenhaft Gold). */
+  const FUNDSTUECK_FARBE = {
+    ungewoehnlich: ['#e6d6b8', '#8a7458'], selten: ['#e8b98a', '#7a4a20'], kostbar: ['#f4ecd8', '#8a7a5a'], sagenhaft: ['#fff0a8', '#a07818'],
+  } as const satisfies Readonly<Record<Seltenheit, readonly [string, string]>>;
+
+  /** Platzhalter im Rahmen je Art der Erinnerung (ein Bildnis zeigt den Drachen aus dem Renderer, die Form bleibt leer). */
+  const ERINNERUNG_FORM = {
+    bildnis: 'leer', moment: 'landschaft', schleife: 'schleife', zuchterfolg: 'urkunde', brief: 'brief', jahresbild: 'gestuet',
+  } as const satisfies Readonly<Record<ErinnerungsArt, string>>;
 </script>
 
 <svg viewBox="0 0 {b} {h}" width={b} height={h} aria-hidden="true" overflow="visible">
@@ -281,6 +291,39 @@
     <path d="M{b * 0.04} {h * 0.3} L {b * 0.5} {h * 0.18} L {b * 0.96} {h * 0.3} L {b * 0.96} {h * 0.86} L {b * 0.5} {h * 0.98} L {b * 0.04} {h * 0.86} Z" fill="#5a1e14" stroke="#2a0c06" stroke-width="2" />
     <path d="M{b * 0.08} {h * 0.3} L {b * 0.5} {h * 0.2} L {b * 0.92} {h * 0.3} L {b * 0.5} {h * 0.42} Z" fill="#f2e6c8" />
     <path d="M{b * 0.5} {h * 0.42} V {h * 0.98}" stroke="#d4a640" stroke-width="2" />
+  {:else if r.typ === 'fundstueck'}
+    {@const [hell, dunkel] = FUNDSTUECK_FARBE[r.seltenheit]}
+    <rect x={b * 0.2} y={h * 0.86} width={b * 0.6} height={h * 0.12} rx="2" fill="#4a2e18" stroke="#2a1606" stroke-width="2" />
+    <path d="M{b * 0.12} {h * 0.84} C {b * 0.1} {h * 0.4} {b * 0.5} {h * 0.12} {b * 0.9} {h * 0.06} C {b * 0.62} {h * 0.24} {b * 0.42} {h * 0.5} {b * 0.42} {h * 0.84} Z"
+      fill={hell} stroke={dunkel} stroke-width="2.5" />
+    {#each [0.3, 0.5, 0.7] as t (t)}<path d="M{b * (0.12 + t * 0.4)} {h * (0.84 - t * 0.5)} l{b * 0.12} {h * 0.06}" stroke={dunkel} stroke-width="2" />{/each}
+  {:else if r.typ === 'erinnerung'}
+    {@const form = ERINNERUNG_FORM[r.art]}
+    {#if form === 'landschaft'}
+      <rect x="0" y="0" width={b} height={h} fill="#cfe0e6" />
+      <path d="M0 {h * 0.7} Q {b * 0.3} {h * 0.42} {b * 0.55} {h * 0.62} T {b} {h * 0.55} V {h} H 0 Z" fill="#86a868" />
+      <circle cx={b * 0.75} cy={h * 0.25} r={b * 0.1} fill="#f0d070" />
+    {:else if form === 'schleife'}
+      <path d="M{b * 0.42} {h * 0.5} l{-b * 0.12} {h * 0.42} l{b * 0.1} {-h * 0.06} l{b * 0.06} {h * 0.08} Z M{b * 0.58} {h * 0.5} l{b * 0.12} {h * 0.42} l{-b * 0.1} {-h * 0.06} l{-b * 0.06} {h * 0.08} Z" fill="#2a4a8a" />
+      <circle cx={b / 2} cy={h * 0.4} r={b * 0.26} fill="#2a4a8a" stroke="#f0d070" stroke-width="3" />
+      <circle cx={b / 2} cy={h * 0.4} r={b * 0.13} fill="#f0d070" />
+    {:else if form === 'urkunde'}
+      <rect x={b * 0.12} y={h * 0.1} width={b * 0.76} height={h * 0.8} fill="#f4ead0" stroke="#7a5a2a" stroke-width="2" />
+      {#each [0.22, 0.32, 0.42, 0.52] as y (y)}<path d="M{b * 0.24} {h * y} h{b * 0.52}" stroke="#7a5a2a" stroke-width="2" opacity=".6" />{/each}
+      <circle cx={b * 0.66} cy={h * 0.74} r={b * 0.1} fill="#a8281c" />
+    {:else if form === 'brief'}
+      <rect x={b * 0.14} y={h * 0.14} width={b * 0.72} height={h * 0.72} fill="#fbf4e2" stroke="#6a4a26" stroke-width="2" />
+      {#each [0.26, 0.36, 0.46, 0.56, 0.66] as y (y)}<path d="M{b * 0.24} {h * y} h{b * (0.5 - (y * 10 % 2) * 0.1)}" stroke="#3a3a6a" stroke-width="1.5" opacity=".7" />{/each}
+    {:else if form === 'gestuet'}
+      <rect x="0" y="0" width={b} height={h} fill="#dde6ea" />
+      <path d="M0 {h * 0.72} Q {b * 0.5} {h * 0.58} {b} {h * 0.7} V {h} H 0 Z" fill="#f4f6f8" />
+      <rect x={b * 0.3} y={h * 0.46} width={b * 0.4} height={h * 0.24} fill="#b08a5a" stroke="#4a2e18" stroke-width="2" />
+      <path d="M{b * 0.24} {h * 0.48} L {b * 0.5} {h * 0.3} L {b * 0.76} {h * 0.48} Z" fill="#7a3a24" stroke="#4a2e18" stroke-width="2" />
+    {/if}
+    {#if r.gedenktafel}
+      <!-- Trauerflor über der oberen rechten Ecke -->
+      <path d="M{b * 0.62} 0 H {b * 0.8} L {b} {h * 0.16} V {h * 0.3} Z" fill="#1a1414" opacity=".85" />
+    {/if}
   {:else if r.typ === 'rahmen'}
     <rect x="0" y="0" width={b} height={h} rx="6" fill="#8a5c10" />
     <rect x="5" y="5" width={b - 10} height={h - 10} rx="4" fill="none" stroke="#f0d070" stroke-width="5" />

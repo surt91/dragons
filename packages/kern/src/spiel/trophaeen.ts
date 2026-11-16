@@ -1,7 +1,8 @@
 /**
- * Trophäen im Kontor (Spieltest 2026-11-13, „Trophäen und Hort“, Schritt 1 und 2): Gleiche Pokale und Rosetten
- * bilden einen Stapel mit Anzahl, besondere Erfolge sind Einzelstücke. Das Regal zeigt höchstens
- * `TROPHAEEN.regalPlaetze` Stücke; der Spieler wählt sie aus, sonst stehen dort die wertvollsten.
+ * Trophäen (Spieltest 2026-11-13, „Trophäen und Hort“, Schritt 1 und 2): Gleiche Pokale und Rosetten bilden einen
+ * Stapel mit Anzahl, besondere Erfolge sind Einzelstücke. Ausgestellt werden sie im Pokalschrank des Trophäenzimmers
+ * (trophaeenzimmer.ts); das frühere Regal im Kontor ist abgelöst, seine gespeicherte Wahl liest nur noch der
+ * automatische Pokalschrank.
  *
  * - **Stapel:** Platz 1–3 eines Starts, je Liga × Disziplin × Platz ein Stück (Platz 1 Pokal, 2 und 3 Rosette).
  * - **Einzelstücke:** der Sieg einer Meisterschaft (Meistertitel, statt eines Pokals im Stapel), jeder Championtitel
@@ -9,10 +10,10 @@
  *   Jahres“) und jeder anerkannte Farbschlag.
  */
 import { absoluteWoche, kalender } from './grundlagen.ts';
-import { DISZIPLIN_NAMEN, JAHRESWERTUNG, LIGEN, TROPHAEEN } from './daten/wettbewerb.ts';
+import { DISZIPLIN_NAMEN, JAHRESWERTUNG, LIGEN } from './daten/wettbewerb.ts';
 import { GROSS_IN_LIGA, type Groesse, TROPHAEEN_FORM, TROPHAEEN_GROESSE, type TrophaeenArt } from './daten/trophaeenzimmer.ts';
 import { wertungsTitel } from './jahreswertung.ts';
-import { type Disziplin, type Liga, type Spielstand, Spielfehler } from './typen.ts';
+import { type Disziplin, type Liga, type Spielstand } from './typen.ts';
 import { istChampion, istMeistersieg, meistertitel } from './wettbewerb.ts';
 import { pokale } from './wettbewerb-anzeige.ts';
 
@@ -136,45 +137,4 @@ export function championtitel(stand: Spielstand): { readonly drachenId: string; 
 export function trophaeenGroesse(t: Pick<Trophaee, 'art' | 'liga'>): { readonly groesse: Groesse; readonly nurOben: boolean } {
   const gross = TROPHAEEN_FORM[t.art].gross || (t.liga !== null && GROSS_IN_LIGA[t.liga]);
   return gross ? { groesse: TROPHAEEN_GROESSE.gross, nurOben: true } : { groesse: TROPHAEEN_GROESSE.klein, nurOben: false };
-}
-
-/** Ob der Spieler das Regal selbst bestückt hat (sonst stehen dort automatisch die wertvollsten Stücke). */
-export function trophaeenGewaehlt(stand: Spielstand): boolean {
-  return Array.isArray(stand.wettbewerb.ausgestellt);
-}
-
-/**
- * Die Stücke im Regal, die wertvollsten zuerst: die Wahl des Spielers (`stand.wettbewerb.ausgestellt`), sonst die
- * ersten `TROPHAEEN.regalPlaetze` aus `trophaeen`.
- */
-export function ausgestellteTrophaeen(stand: Spielstand): Trophaee[] {
-  const alle = trophaeen(stand);
-  const wahl = stand.wettbewerb.ausgestellt;
-  if (!Array.isArray(wahl)) return alle.slice(0, TROPHAEEN.regalPlaetze);
-  const gewaehlt = new Set(wahl);
-  return alle.filter((t) => gewaehlt.has(t.schluessel)).slice(0, TROPHAEEN.regalPlaetze);
-}
-
-/** Prüft eine Auswahl fürs Regal; liefert den Grund oder `null`. */
-export function pruefeTrophaeenAuswahl(stand: Spielstand, schluessel: readonly string[]): string | null {
-  if (schluessel.length > TROPHAEEN.regalPlaetze) return `Im Regal sind nur ${TROPHAEEN.regalPlaetze} Plätze.`;
-  if (new Set(schluessel).size !== schluessel.length) return 'Jedes Stück steht nur einmal im Regal.';
-  const vorhanden = new Set(trophaeen(stand).map((t) => t.schluessel));
-  const fremd = schluessel.find((k) => !vorhanden.has(k));
-  return fremd === undefined ? null : `Die Trophäe ${fremd} gibt es nicht.`;
-}
-
-/**
- * Bestückt das Regal mit diesen Stücken (Schlüssel aus `trophaeen`); `null` stellt wieder automatisch die
- * wertvollsten aus. Wirft `Spielfehler` `trophaeenAuswahl`, wenn `pruefeTrophaeenAuswahl` einen Grund nennt.
- */
-export function stelleTrophaeenAus(stand: Spielstand, schluessel: readonly string[] | null): Spielstand {
-  if (schluessel === null) {
-    if (!trophaeenGewaehlt(stand)) return stand;
-    const { ausgestellt: _, ...wettbewerb } = stand.wettbewerb;
-    return { ...stand, wettbewerb };
-  }
-  const grund = pruefeTrophaeenAuswahl(stand, schluessel);
-  if (grund) throw new Spielfehler('trophaeenAuswahl', grund);
-  return { ...stand, wettbewerb: { ...stand.wettbewerb, ausgestellt: [...schluessel] } };
 }

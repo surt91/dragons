@@ -16,6 +16,9 @@
  * - Kinderstube im Vorführstand `erwachsen`: Jungtier im Bruthaus anklicken, vermitteln.
  * - Vorbereiteter Spielstand laden (Menü), einmal „Weiter“, archivierte Rangliste eines alten Festtags.
  * - Zielschießen (ADR 0018) im Vorführstand `zielschiessen`: drittes Plakat, Minispiel im Testmodus, Ergebnis.
+ * - Trophäenzimmer (ADR 0023) im Vorführstand `trophaeenzimmer`: durch die Tür im Kontor, Fundstück aus der Truhe in
+ *   die Vitrine ziehen, per Antippen umstellen, zurück in die Truhe ziehen, mit der Tastatur aufstellen; Pokalschrank
+ *   von selbst einräumen nach Rückfrage; Erinnerung aufhängen, groß ansehen, abnehmen.
  *
  * Jeder Test endet ohne Fehler in der Browser-Konsole (`fixtures.ts`). Der Ablauf hängt am Seed, nicht an der Uhr:
  * Das eigene Spiel beginnt mit `?seed=<SEED>`; gewartet wird auf Zustände (`data-raum`, `data-fenster`, `data-woche`,
@@ -29,7 +32,7 @@
  */
 import type { Page } from '@playwright/test';
 import { expect, test } from './fixtures.ts';
-import { Spieler } from './spieler.ts';
+import { RAUM_DER_ADRESSE, Spieler } from './spieler.ts';
 
 const SEED = Number(process.env['SEED'] ?? 2611);
 
@@ -787,5 +790,66 @@ test('Trainingsplatz: Anlage bauen, Lehrauftrag, Technik gelernt', async ({ page
   pruefe(gelernt, `${drache} beherrscht ${technik}`);
   await s.foto('91-trainingsplatz-meistertechnik-gelernt');
   await s.setzeHash(`#/box/${drache}`);
+  await s.schliesseAlles();
+});
+
+test('Trophäenzimmer: einräumen, umstellen, ins Lager, Tastatur; Erinnerung aufhängen und abnehmen', async ({ page }) => {
+  const s = await neuerSpieler(page);
+  await s.gehe('/?demo=trophaeenzimmer#/kontor?blick=1');
+  pruefe(await s.raumBereit(), 'Kontor bereit');
+  pruefe(await s.hotspot('Tür ins Trophäenzimmer'), 'Tür im Kontor');
+  pruefe(await s.warteAuf(`(${RAUM_DER_ADRESSE}) === 'trophaeenzimmer'`, 8000), 'im Trophäenzimmer');
+  pruefe(await s.raumBereit(), 'Trophäenzimmer bereit');
+  await s.foto('95-trophaeenzimmer');
+
+  // Vitrine: das Horn aus der Truhe hineinziehen (Maus)
+  pruefe(await s.hotspot('Vitrine'), 'Vitrine anklicken');
+  pruefe((await s.warteAufFenster((t) => t === 'Vitrine', 5000)) === 'Vitrine', 'Einräumen der Vitrine offen');
+  const horn = (ort: string) => `[data-fensterschicht] [data-stueck="fundstueck:wilddrachenhorn"][data-ort="${ort}"]`;
+  const lage = (l: string) => s.warteAuf(`document.querySelector(${JSON.stringify(horn('raster'))})?.dataset.lage === '${l}'`, 4000);
+  await page.dragAndDrop(horn('lager'), '[data-fensterschicht] [data-platz="0,0"]');
+  pruefe(await lage('0,0'), 'Horn steht in der Vitrine oben links');
+  // umstellen: antippen, dann einen anderen möglichen Platz antippen
+  pruefe(await s.klickeSelektor(horn('raster')), 'Horn wählen');
+  pruefe(await s.warteAuf(`!!document.querySelector('[data-fensterschicht] [data-platz="2,1"][data-moeglich]')`, 4000), 'mögliche Plätze hervorgehoben');
+  pruefe(await s.klickeSelektor('[data-fensterschicht] [data-platz="2,1"]'), 'neuen Platz antippen');
+  pruefe(await lage('2,1'), 'Horn umgestellt');
+  await s.foto('96-trophaeenzimmer-vitrine');
+  // zurück in die Truhe ziehen
+  await page.dragAndDrop(horn('raster'), '[data-fensterschicht] [data-lager]');
+  pruefe(await s.warteAuf(`!!document.querySelector(${JSON.stringify(horn('lager'))})`, 4000), 'Horn liegt wieder in der Truhe');
+  // Tastatur: wählen mit Eingabe, Pfeil nach rechts, aufstellen mit Eingabe
+  await page.focus(horn('lager'));
+  await s.taste('Enter');
+  pruefe(await s.warteAuf(`document.activeElement?.dataset.platz === '0,0'`, 4000), 'Fokus auf dem ersten möglichen Platz');
+  await s.taste('ArrowRight');
+  pruefe(await s.warteAuf(`document.activeElement?.dataset.platz === '1,0'`, 4000), 'Pfeil wechselt den Platz');
+  await s.taste('Enter');
+  pruefe(await lage('1,0'), 'mit der Tastatur aufgestellt');
+  await s.schliesseAlles();
+
+  // Pokalschrank: von selbst einräumen erst nach Rückfrage
+  pruefe(await s.hotspot('Pokalschrank'), 'Pokalschrank anklicken');
+  pruefe((await s.warteAufFenster((t) => t === 'Pokalschrank', 5000)) === 'Pokalschrank', 'Einräumen des Pokalschranks offen');
+  pruefe(await s.klickeSelektor('[data-fensterschicht] [data-von-selbst]'), 'Von selbst einräumen');
+  pruefe(await s.warteAuf(`!!document.querySelector('[data-fensterschicht] [data-rueckfrage]')`, 4000), 'Rückfrage erscheint');
+  pruefe(await s.klickeKnopf('Von selbst einräumen'), 'Rückfrage bestätigen');
+  pruefe(await s.warteAuf(`document.querySelector('[data-fensterschicht] [data-von-selbst]')?.disabled === true`, 4000), 'jetzt von selbst eingeräumt');
+  await s.schliesseAlles();
+
+  // Erinnerungswand: in den gewählten freien Rahmen aufhängen, groß ansehen, abnehmen
+  pruefe(await s.hotspot('Schubladenschrank'), 'Schubladenschrank öffnen');
+  pruefe((await s.warteAufFenster((t) => t === 'Schubladenschrank', 5000)) === 'Schubladenschrank', 'Schubladenschrank offen');
+  const platz = await s.auswerten<string>(`document.querySelector('[data-fensterschicht] [data-rahmen][data-gewaehlt]')?.dataset.rahmen ?? ''`);
+  pruefe(platz !== '' && (await s.zaehle(`[data-fensterschicht] [data-rahmen="${platz}"][data-belegt]`)) === 0, 'ein freier Rahmen ist gewählt');
+  pruefe(await s.klickeSelektor('[data-fensterschicht] [data-erinnerung] button:not([disabled])'), 'aufhängen');
+  pruefe(await s.warteAuf(`!!document.querySelector('[data-fensterschicht] [data-rahmen="${platz}"][data-belegt]')`, 4000), 'der Rahmen ist belegt');
+  await s.foto('97-trophaeenzimmer-schubladenschrank');
+  pruefe(await s.klickeSelektor(`[data-fensterschicht] [data-rahmen="${platz}"]`), 'den belegten Rahmen wählen');
+  pruefe(await s.klickeKnopf('Ansehen'), 'die neue Erinnerung groß ansehen');
+  pruefe(await s.warteAuf(`!!document.querySelector('[data-fensterschicht] [data-erinnerung-gross]')`, 4000), 'Erinnerung groß');
+  pruefe(await s.klickeKnopf('Abnehmen'), 'abnehmen');
+  pruefe(await s.warteAuf(`!document.querySelector('[data-fensterschicht] [data-erinnerung-gross]')`, 4000), 'Fenster der Erinnerung geschlossen');
+  pruefe(await s.warteAuf(`!document.querySelector('[data-fensterschicht] [data-rahmen="${platz}"][data-belegt]')`, 4000), 'der Rahmen ist wieder leer');
   await s.schliesseAlles();
 });

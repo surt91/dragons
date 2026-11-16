@@ -281,6 +281,8 @@
     if (!el) return;
     const rad = (e: WheelEvent): void => {
       if (!panorama || oberflaeche.oben) return;
+      // über einer Leiste der Einlage rollt ihre Liste, nicht der Blick
+      if ((e.target as HTMLElement).closest?.('[data-kein-rand]')) return;
       e.preventDefault();
       blick = begrenzeBlick(blick + (Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY), szene.breite);
     };

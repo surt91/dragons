@@ -65,7 +65,7 @@
     }
   }
   /** Breite der Leiste am rechten Rand (Bühnenpixel). */
-  const LEISTE_BREITE = 300;
+  const LEISTE_BREITE = 340;
 
   const s = $derived(spiel.stand);
   const z = $derived(trophaeenzimmer(s));
@@ -293,7 +293,7 @@
   const ziehStueck = $derived(gewaehltInfo);
 </script>
 
-<svelte:window onkeydown={taste} />
+<svelte:window onkeydowncapture={taste} />
 
 <div class="tz-einlage" data-tz-einlage bind:this={wurzel} class:tz-waehlt={gewaehlt !== null}>
   <div class="tz-welt" style:width="{szene.breite}px" style:transform="translateX({-blick}px)">
@@ -375,7 +375,7 @@
       {#if ziel}
         <p class="tz-hinweis">Wähle, was dorthin soll.</p>
       {/if}
-      <ul class="tz-leiste-liste">
+      <ul class="tz-leiste-liste" data-tz-liste>
         {#each eintraege(art) as x (x.quelle.schluessel)}
           {@render eintrag(x)}
         {:else}
@@ -520,17 +520,19 @@
     border-image: var(--etikett-hell) 62 fill / 10px stretch;
     filter: var(--schatten-etikett);
     color: var(--tinte);
-    font-size: 18px;
+    /* rem: folgt der Einstellung „große Schrift“ (die Bühne skaliert als Ganzes dazu) */
+    font-size: 1.35rem;
   }
   .tz-leiste-kopf {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    gap: 8px;
+    gap: 6px;
   }
   .tz-leiste-kopf h2 {
-    flex: 1;
+    flex: 1 1 100%;
     margin: 0;
-    font: 400 24px/1.1 var(--schrift-titel);
+    font: 400 1.6rem/1.1 var(--schrift-titel);
   }
   .tz-leiste-liste {
     flex: 1;

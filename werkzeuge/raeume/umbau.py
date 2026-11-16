@@ -1,4 +1,10 @@
-"""Umbau: ein Möbel in einem gelieferten Raumbild ersetzen, alles andere bleibt Pixel für Pixel.
+"""Umbau: ein Möbel in einem gelieferten Raumbild ersetzen oder etwas Gemaltes entfernen, alles andere bleibt Pixel
+für Pixel.
+
+Ohne Blöcke (`TEXT_LEER` innen, `TEXT_WEG` draußen) malt das Modell nur weiter, was um das Entfernte herum ist
+(Monatskalender im Kontor, Schuppen auf dem Trainingsplatz; Spieltest 2). Mehrere Aufträge können dasselbe Bild
+treffen: `liefern` bricht ab, wenn das gelieferte Bild nicht mehr die Vorlage des Auftrags ist (sonst setzte ein
+späterer Lauf eines älteren Auftrags den neueren still zurück) – dann `--neu-vorlage` und neu erzeugen.
 
 Gebraucht für die Arbeitswand im Kontor (ADR 0030): Der alte Trophäenschrank verschwindet, an seiner Stelle hängt eine
 leere Pinnwand über einem Aktenschrank. Bildliste und Maße: design/beobachtungen/raeume-und-bilder.md, Abschnitt
@@ -238,13 +244,13 @@ def auswahl() -> dict[str, str]:
     return json.loads(p.read_text()) if p.exists() else {}
 
 
-def vorlage(name: str) -> tuple[np.ndarray, dict]:
-    """Das gelieferte Bild vor dem Umbau (beim ersten Lauf gesichert)."""
+def vorlage(name: str, neu: bool = False) -> tuple[np.ndarray, dict]:
+    """Das gelieferte Bild vor dem Umbau (beim ersten Lauf gesichert; `neu`: das heute gelieferte übernehmen)."""
     u = UMBAUTEN[name]
     o = ordner(name)
     pfad, info = o / "vorlage.webp", o / "vorlage.json"
     app = APP_BILDER / f"{u.schluessel}.webp"
-    if not pfad.exists():
+    if neu or not pfad.exists():
         pfad.write_bytes(app.read_bytes())
         herkunft = APP_BILDER / f"{u.schluessel}.herkunft.json"
         info.write_text(json.dumps({"datei": f"packages/app/src/raeume/bilder/{u.schluessel}.webp",
@@ -401,7 +407,7 @@ def erzeugen(name: str, seeds: list[int], neu: bool = False) -> None:
     from richten import richten  # noqa: PLC0415
     u = UMBAUTEN[name]
     o = ordner(name)
-    basis, vinfo = vorlage(name)
+    basis, vinfo = vorlage(name, "--neu-vorlage" in sys.argv)
     a0, a1 = u.ausschnitt
     B = a1 - a0
     lw, grob = leinwand(u, basis)
@@ -495,6 +501,14 @@ def liefern(namen: list[str]) -> None:
         u = UMBAUTEN[name]
         stem = a[name]
         o = ORDNER / name
+        # Werkzeuge-Regel 6: nur auf das Bild, auf dem der Auftrag gemalt wurde
+        _, vinfo = vorlage(name)
+        heute = blob_sha1(APP_BILDER / f"{u.schluessel}.webp")
+        h = APP_BILDER / f"{u.schluessel}.herkunft.json"
+        zuletzt = json.loads(h.read_text()).get("auftrag") if h.exists() else None
+        if vinfo["blob"] != heute and zuletzt != name:   # ein anderer Seed desselben Auftrags darf nachgeliefert werden
+            raise SystemExit(f"{name}: {u.schluessel} ist nicht mehr die Vorlage dieses Auftrags (geliefert hat seither ein "
+                             f"anderer). Mit --neu-vorlage die Vorlage erneuern und neu erzeugen.")
         bild = Image.open(o / f"{stem}.png").convert("RGB")
         ziel = APP_BILDER / f"{u.schluessel}.webp"
         bild.save(ziel, quality=LIEFER_GUETE, method=6)

@@ -175,6 +175,8 @@ export class DrachenRenderer {
   private readonly eigene: TeileQuellen;
   private frei = false;
   private readonly musterTexturen = new Map<string, WebGLTexture>();
+  /** Wo das zuletzt gezeichnete Bild im GL-Kanvas liegt (Pixel, y nach unten); der Kanvas ist mindestens so groß. */
+  private bereich = { x: 0, y: 0, breite: 1, hoehe: 1 };
 
   /**
    * Stärke der zweiten Lasur auf den Turing-Mustern (0 = Musterfarbe nur als Lasur wie die Haut,
@@ -356,11 +358,16 @@ export class DrachenRenderer {
     if (fehlt.length > 0) throw new Error(`Teile nicht geladen (vorher DrachenRenderer.laden): ${fehlt.join(', ')}`);
     const gl = this.gl;
     const breite = Math.max(1, Math.round(pxB)), hoehe = Math.max(1, Math.round(pxH));
-    if (this.canvas.width !== breite || this.canvas.height !== hoehe) {
-      this.canvas.width = breite;
-      this.canvas.height = hoehe;
+    // Die Leinwand wächst nur: Jede Größenänderung legt die Zeichenpuffer neu an und wartet auf die Grafik. Das Bild liegt
+    // unten links (Ursprung von WebGL), `bereich` sagt, wo es im Kanvas steht.
+    if (this.canvas.width < breite || this.canvas.height < hoehe) {
+      this.canvas.width = Math.max(this.canvas.width, breite);
+      this.canvas.height = Math.max(this.canvas.height, hoehe);
     }
+    this.bereich = { x: 0, y: this.canvas.height - hoehe, breite, hoehe };
     gl.viewport(0, 0, breite, hoehe);
+    gl.enable(gl.SCISSOR_TEST);
+    gl.scissor(0, 0, breite, hoehe);
     gl.clearColor(0, 0, 0, 0);
     gl.clear(gl.COLOR_BUFFER_BIT);
     gl.enable(gl.BLEND);
@@ -384,10 +391,10 @@ export class DrachenRenderer {
     gl.bindVertexArray(null);
   }
 
-  /** Engster Bereich deckender Pixel im GL-Kanvas (Gerätepixel, y nach unten) oder null. */
+  /** Engster Bereich deckender Pixel im zuletzt gezeichneten Bild (Gerätepixel, y nach unten) oder null. */
   private deckenderBereich(): [x0: number, y0: number, x1: number, y1: number] | null {
     const gl = this.gl;
-    const b = this.canvas.width, h = this.canvas.height;
+    const b = this.bereich.breite, h = this.bereich.hoehe;
     const px = new Uint8Array(b * h * 4);
     gl.readPixels(0, 0, b, h, gl.RGBA, gl.UNSIGNED_BYTE, px);
     let x0 = b, x1 = -1, y0 = h, y1 = -1;
@@ -435,7 +442,8 @@ export class DrachenRenderer {
       ctx.fillStyle = optionen.hintergrund;
       ctx.fillRect(0, 0, breite, hoehe);
     }
-    ctx.drawImage(this.canvas, 0, 0);
+    const q = this.bereich;
+    ctx.drawImage(this.canvas, q.x, q.y, q.breite, q.hoehe, 0, 0, q.breite, q.hoehe);
     // ging der Kontext beim Zeichnen verloren, ist das Bild leer: lieber kein Ergebnis als ein leeres
     this.lebend();
     return ziel;
@@ -449,13 +457,14 @@ export class DrachenRenderer {
     let rahmen = bildRahmen(bildInhalt(plan, optionen), optionen);
     const d = rahmen.dichte;
     this.rendern(plan, rahmen.welt, rahmen.breite * d, rahmen.hoehe * d, optionen.bodenschatten ?? false);
-    let quelle: [number, number, number, number] = [0, 0, this.canvas.width, this.canvas.height];
+    const q = this.bereich;
+    let quelle: [number, number, number, number] = [0, 0, q.breite, q.hoehe];
     if (!optionen.fest) {
       const bereich = this.deckenderBereich();
       if (bereich) {
         const rand = Math.round(Math.max(0, optionen.rand ?? 2) * d);
         const x0 = Math.max(0, bereich[0] - rand), y0 = Math.max(0, bereich[1] - rand);
-        const x1 = Math.min(this.canvas.width, bereich[2] + rand), y1 = Math.min(this.canvas.height, bereich[3] + rand);
+        const x1 = Math.min(q.breite, bereich[2] + rand), y1 = Math.min(q.hoehe, bereich[3] + rand);
         quelle = [x0, y0, x1 - x0, y1 - y0];
         rahmen = zuschneiden(rahmen, x0 / d, y0 / d, x1 / d, y1 / d);
       }
@@ -465,7 +474,7 @@ export class DrachenRenderer {
     canvas.height = quelle[3];
     const ctx = canvas.getContext('2d');
     if (!ctx) throw new Error('2D-Kontext nicht verfügbar');
-    ctx.drawImage(this.canvas, quelle[0], quelle[1], quelle[2], quelle[3], 0, 0, quelle[2], quelle[3]);
+    ctx.drawImage(this.canvas, q.x + quelle[0], q.y + quelle[1], quelle[2], quelle[3], 0, 0, quelle[2], quelle[3]);
     this.lebend();
     return { canvas, ...bildDaten(plan, rahmen) };
   }

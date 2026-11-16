@@ -33,7 +33,7 @@ Nachweis: Die Langzeit-Probe ist vor und nach dem Umbau byte-gleich (6 Seeds, 10
 | Laufbahn | vier Jahre, Beginn je Gestüt versetzt | jedes Jahr wechselt im Mittel etwa ein Aushängeschild |
 | Häufigkeit der Briefe | Glückwunsch oder Stichelei mit 30 %, höchstens zwei je Rivale und Jahr; Abschied und Vorstellung immer, wenn man sich schon begegnet ist; höchstens zwölf im Stapel | Post soll erzählen, nicht fluten |
 | Glückwunsch / Stichelei | Glückwunsch nach einem eigenen Sieg in einem Feld mit dem Rivalen; Stichelei nur, wenn sein Aushängeschild vor einem eigenen Drachen gewann | eine Stichelei braucht den wiedererkennbaren Drachen |
-| Übersicht | dritter Reiter „Rivalen“ im Bücherregal des Kontors | kein neuer Raum, eine Seite in einem vorhandenen Buch |
+| Übersicht | dritter Reiter „Rivalen“ im Bücherregal des Kontors (ersetzt durch ADR 0030: Aktenschrank mit Dossiers) | kein neuer Raum, eine Seite in einem vorhandenen Buch |
 | Brief aufhängen | Briefe der Rivalen sind nicht erinnerungswürdig | entschieden ist nur der Dankesbrief eines Halters |
 | Schrittmacher im Rennen | bleibt der Referenzdrache | er ist kein Starter des Felds (sein Tempo folgt aus den eigenen Fahrwerten); als Aushängeschild gezeichnet würde er etwas behaupten, was nicht stimmt. Der Name des Aushängeschilds erscheint auf den Tafeln „Bestmarke“ und „Fürs Podest“ |
 
@@ -43,3 +43,7 @@ Nachweis: Die Langzeit-Probe ist vor und nach dem Umbau byte-gleich (6 Seeds, 10
 - Gespeicherte Namen in Ranglisten und Begegnungen sind weiterhin die gezogenen; wer Namen braucht, fragt `aushaengeschildFuer`. Ändert sich später das Gegnerfeld, ändern sich auch die abgeleiteten Aushängeschilder alter Ranglisten mit – wie die Jahreswertung.
 - Der Kampf kann einen Gegner aus dem Feld als Aushängeschild zeigen, ohne neue Speicherung ([Wettbewerbe](../systeme/wettbewerbe.md#kampf-arena)).
 - Fünf Porträts (`portraets/zuechter-<rivale>`) stehen aus; bis dahin zeigt die Karte den Platzhalter.
+
+## Nachtrag 2026-11-17 (ADR 0030)
+
+Die Rivalen-Karte heißt jetzt **Dossier** und liegt im **Aktenschrank** des Kontors ([ADR 0030](0030-kontor-arbeitswand-pinnwand-aktenschrank.md)); der Reiter „Rivalen“ im Bücherregal ist entfallen. Eine Akte gibt es erst, wenn das Gestüt dem Rivalen begegnet ist (`rivaleBegegnet`, dieselbe Regel wie für Abschieds- und Vorstellungsbriefe); vorher liegt dort eine leere Mappe ohne Namen, und Rangliste, Anschlagbrett und Jahreswertung verweisen nicht auf ihn. Eine Galerie mit Porträts der Rivalen lehnte der Auftraggeber ab („Ich finde es komisch, Bilder der eigenen Rivalen aufzuhängen.“); Nachrichten über ihre Aushängeschilder hängen stattdessen als Zeitungsausschnitte an der Pinnwand.

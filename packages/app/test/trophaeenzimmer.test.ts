@@ -104,8 +104,15 @@ describe('Raum Trophäenzimmer', () => {
     expect(tz).toContain(`"wand": {"mitte": ${WAND.mitte}, "rahmen_b": ${WAND.rahmenB}, "rahmen_h": ${WAND.rahmenH}, "abstand": ${WAND.abstandX}, "unten": ${WAND.unten}, "reihe_h": ${WAND.reiheH}}`);
     const s = SCHUBLADENSCHRANK;
     expect(tz).toContain(`"schubladenschrank": (${s.x0}, ${s.oben}, ${s.x1}, ${s.unten})`);
+    // das gemalte Wandstück deckt seine helle Stelle ab
+    const stelle = /"meisterurkunde": \((\d+), (\d+), (\d+), (\d+)\)/.exec(tz)!.slice(1).map(Number) as [number, number, number, number];
     const w = WANDSTUECK_PLATZ.meisterurkunde;
-    expect(tz).toMatch(new RegExp(`"meisterurkunde": \\(${w.x}, ${w.y}, \\d+, ${w.h}\\)`));
+    const e = bild('trophaeenzimmer/wandstueck-meisterurkunde');
+    const breite = (w.h * e.breite) / e.hoehe, [fu, fv] = e.fuss ?? [0.5, 1];
+    expect(w.x - fu * breite).toBeLessThanOrEqual(stelle[0] - stelle[2] / 2);
+    expect(w.x + (1 - fu) * breite).toBeGreaterThanOrEqual(stelle[0] + stelle[2] / 2);
+    expect(w.y - fv * w.h).toBeLessThanOrEqual(stelle[1] - stelle[3]);
+    expect(w.y + (1 - fv) * w.h).toBeGreaterThanOrEqual(stelle[1]);
     // Truhe und Tür: Flächen der Raumdaten
     const v1 = TROPHAEENZIMMER_VARIANTEN[0]!;
     const ecken = (f: string) => { const pk = v1.flaechen[f]!; return `(${pk[0]![0]}, ${pk[0]![1]}, ${pk[2]![0]}, ${pk[2]![1]})`; };
@@ -117,6 +124,8 @@ describe('Raum Trophäenzimmer', () => {
     for (const v of KONTOR_VARIANTEN) expect(v.anker['tuer'], v.id).toEqual(KONTOR_VARIANTEN[0]!.anker['tuer']);
     // die Tür steht, wo sie in situ gemalt wurde (Bild mit 344 px Seitenreserve)
     pruefeBildteil(TUER_BILD, KONTOR_VARIANTEN[0]!.anker['tuer']!, 344);
+    // das Abenteuerbuch liegt, wo es auf dem Schreibtisch der Stufe 1 gemalt wurde
+    pruefeBildteil('kontor/abenteuerbuch', KONTOR_VARIANTEN[0]!.anker['abenteuerbuch']!, 344);
     expect(istPlatzhalter(TUER_BILD)).toBe(false);
     const kontor = szeneFuer('kontor', demo);
     expect(objekt(kontor, 'tuer')?.hotspot?.aktion).toEqual({ art: 'raum', raum: 'trophaeenzimmer' });
@@ -162,7 +171,7 @@ describe('Raum Trophäenzimmer', () => {
     }
   });
 
-  it('der Championpokal steht als Meisterpokal da, als Platzhalter vermerkt', () => {
+  it('der Championpokal steht mit seinem eigenen Bild da', () => {
     const s = demo;
     const ergebnisse = [1, 4, 9].map((woche, i) => ({ ...s.wettbewerb.ergebnisse.find((e) => e.platz === 1)!, startId: `C${i}`, woche, disziplin: 'zielschiessen' as const }));
     const mit: Spielstand = { ...s, wettbewerb: { ...s.wettbewerb, ergebnisse: [...s.wettbewerb.ergebnisse, ...ergebnisse] } };
@@ -171,7 +180,8 @@ describe('Raum Trophäenzimmer', () => {
     const lage = moeglicheLagen(mit, champion!.stueck, 'pokalschrank')[0];
     if (!lage) return;
     const o = objekt(szeneFuer('trophaeenzimmer', stelleAuf(mit, champion!.stueck, { ort: 'pokalschrank', lage })), `stueck-${champion!.schluessel}`);
-    expect(o).toMatchObject({ art: 'bild', bild: 'kontor/trophaee-meisterpokal', platzhalter: true });
+    expect(o).toMatchObject({ art: 'bild', bild: 'kontor/trophaee-championpokal' });
+    expect(o && 'platzhalter' in o ? o.platzhalter : undefined).toBeUndefined();
   });
 
   it('Rahmen: hängende Erinnerungen mit Bild und Hotspot zur großen Ansicht, leere als Hotspot zum Schubladenschrank', () => {
@@ -191,7 +201,7 @@ describe('Raum Trophäenzimmer', () => {
     const leer = szeneFuer('trophaeenzimmer', neuesSpiel(7));
     expect(objekt(leer, 'wandstueck-meisterurkunde')).toBeUndefined();
     // der Vorführstand hat einen Meistertitel
-    expect(objekt(szeneFuer('trophaeenzimmer', demo), 'wandstueck-meisterurkunde')).toMatchObject({ art: 'bild', platzhalter: true });
+    expect(objekt(szeneFuer('trophaeenzimmer', demo), 'wandstueck-meisterurkunde')).toMatchObject({ art: 'bild', bild: 'trophaeenzimmer/wandstueck-meisterurkunde' });
   });
 
   it('ein neues Spiel: leeres Zimmer, alle Bilder vorhanden', () => {

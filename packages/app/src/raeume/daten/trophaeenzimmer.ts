@@ -45,9 +45,12 @@ export const WAND = { mitte: 2000, rahmenB: 120, rahmenH: 148, abstandX: 150, un
 /** Schubladenschrank unter der Wand (Platte bei `oben`), mit dem Ehrenplatz in der Mitte der Platte. */
 export const SCHUBLADENSCHRANK = { x0: 1680, x1: 2320, oben: 600, unten: 800 } as const;
 
-/** Feste Plätze der Wandstücke (Unterkante, Höhe): die Urkunde zwischen Pokalschrank und Vitrine. */
+/**
+ * Feste Plätze der Wandstücke (Fuß, Höhe des gemalten Bilds): die Urkunde zwischen Pokalschrank und Vitrine. Das Bild
+ * deckt die helle Stelle mit Haken im Raumbild (layout.py `wandstuecke`: Mitte 905, Unterkante 400, 112 × 140) ganz ab.
+ */
 export const WANDSTUECK_PLATZ = {
-  meisterurkunde: { x: 905, y: 400, h: 140 },
+  meisterurkunde: { x: 905, y: 406, h: 170 },
 } as const satisfies Readonly<Record<WandstueckId, Anker>>;
 
 /** Höhe eines Stücks auf dem Ehrenplatz. */

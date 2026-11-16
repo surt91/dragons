@@ -1907,6 +1907,36 @@
     "breite": 546,
     "hoehe": 368
   },
+  "kontor/abenteuerbuch": {
+    "datei": "kontor/abenteuerbuch.webp",
+    "art": "sprite",
+    "breite": 356,
+    "hoehe": 175,
+    "fuss": [
+      0.5281,
+      1.0
+    ],
+    "stand": [
+      0.2893,
+      0.6489
+    ],
+    "schwerpunkt": [
+      0.4988,
+      0.4471
+    ],
+    "quelle": "werkzeuge/raeume/insitu.py: kontor-abenteuerbuch s5",
+    "schatten": "kontor/abenteuerbuch-schatten",
+    "schattenVersatz": [
+      -10,
+      -8
+    ]
+  },
+  "kontor/abenteuerbuch-schatten": {
+    "datei": "kontor/abenteuerbuch-schatten.webp",
+    "art": "schatten",
+    "breite": 384,
+    "hoehe": 206
+  },
   "kontor/abreisskalender": {
     "datei": "kontor/abreisskalender.webp",
     "art": "sprite",
@@ -2191,6 +2221,36 @@
     "art": "schatten",
     "breite": 259,
     "hoehe": 109
+  },
+  "kontor/trophaee-championpokal": {
+    "datei": "kontor/trophaee-championpokal.webp",
+    "art": "sprite",
+    "breite": 208,
+    "hoehe": 284,
+    "fuss": [
+      0.4904,
+      1.0
+    ],
+    "stand": [
+      0.226,
+      0.7596
+    ],
+    "schwerpunkt": [
+      0.5017,
+      0.5091
+    ],
+    "quelle": "werkzeuge/raeume/insitu.py: kontor-trophaee-championpokal s3",
+    "schatten": "kontor/trophaee-championpokal-schatten",
+    "schattenVersatz": [
+      -11,
+      -3
+    ]
+  },
+  "kontor/trophaee-championpokal-schatten": {
+    "datei": "kontor/trophaee-championpokal-schatten.webp",
+    "art": "schatten",
+    "breite": 238,
+    "hoehe": 311
   },
   "kontor/trophaee-ehrenteller": {
     "datei": "kontor/trophaee-ehrenteller.webp",
@@ -4522,5 +4582,35 @@
     "breite": 2600,
     "hoehe": 900,
     "quelle": "werkzeuge/raeume/trophaeenzimmer.py: papier/trophaeenzimmer-ausbau-3-s5 auf papier/trophaeenzimmer-1-s3"
+  },
+  "trophaeenzimmer/wandstueck-meisterurkunde": {
+    "datei": "trophaeenzimmer/wandstueck-meisterurkunde.webp",
+    "art": "sprite",
+    "breite": 361,
+    "hoehe": 509,
+    "fuss": [
+      0.4962,
+      0.998
+    ],
+    "stand": [
+      0.0,
+      0.9945
+    ],
+    "schwerpunkt": [
+      0.4976,
+      0.5617
+    ],
+    "quelle": "werkzeuge/raeume/insitu.py: tz-wandstueck-meisterurkunde s4",
+    "schatten": "trophaeenzimmer/wandstueck-meisterurkunde-schatten",
+    "schattenVersatz": [
+      -11,
+      -6
+    ]
+  },
+  "trophaeenzimmer/wandstueck-meisterurkunde-schatten": {
+    "datei": "trophaeenzimmer/wandstueck-meisterurkunde-schatten.webp",
+    "art": "schatten",
+    "breite": 391,
+    "hoehe": 538
   }
 }

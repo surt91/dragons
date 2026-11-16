@@ -87,7 +87,7 @@ export function aufbauenKontor(k: RaumKontext, v: Variante): Szene {
     id: 'zuchtbuch', anker: 'zuchtbuch', x: za.x, y: za.y, schatten: { breite: 0.8, hoehe: 0.1, deckung: 0.4 },
     hotspot: { text: `Zuchtbuch: ${eingetragen} von ${ZUCHTBUCH.plaetze} eingetragen – aufschlagen`, aktion: fenster({ art: 'zuchtbuch' }), zeiger: 'benutzen' },
   }, { typ: 'buch' }, (za.h ?? 100) * 0.8, za.h ?? 100, gibtBild('kontor/zuchtbuch') ? 'kontor/zuchtbuch' : 'requisiten/lebensbuch'));
-  // Abenteuerbuch links auf dem Schreibtisch, unter der Wandkarte (gezeichneter Platzhalter, bis `kontor/abenteuerbuch` gemalt ist)
+  // Abenteuerbuch links auf dem Schreibtisch, unter der Wandkarte (in situ gemalt; ohne Bild ein gezeichneter Platzhalter)
   const ab = anker(v, 'abenteuerbuch');
   const neu = abenteuerbuch(s).neu;
   objekte.push(requisite({

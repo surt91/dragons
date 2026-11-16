@@ -17,6 +17,10 @@ Die Befunde aus [Spieltest 2](reviews/2026-11-17-spieltest-2-befunde.md) sind au
 
 Offen aus Spieltest 2, noch nicht vergeben: Nr. 32 Angestellte werden besser (steht in der Roadmap).
 
+Noch offen aus `abenteuer-kern` (beim Zusammenführen übergangen): Bildschirmfoto des Ausflugsfensters ansehen und Agent `wartbarkeit` über die Abenteuer-Mechanik – nach dem Zusammenführen des Text-Zweigs (4), der die Anmerkung des Buchautors einbaut.
+
+Konzept für neun weitere mehrstufige Abenteuer: [Abenteuer-Katalog](systeme/abenteuer-katalog.md), alles abzunehmen; zwölf Fragen an den Auftraggeber am Ende des Dokuments (Auswahl für 1.0, Erzählstimme des Buchs, Jahreszeit als Voraussetzung, Öffner aus Art und Eigenheit, wildes Ei u. a.).
+
 **Danach, in dieser Reihenfolge** (Zuschnitt für 1.0 vom Auftraggeber am 2026-11-17 entschieden, Einzelheiten in der [Roadmap](roadmap.md), Phase 5): Rivalen-Begegnung (Auslöser Zweikampf, gemeinsames Podest, Deckdienst; je mit Vorstellungs-Szene) und Kampfturnier in Woche 11 mit neu entworfenem Pokal · Szenenbild im Ausflugsfenster mit Probebild (Drache als Figur vor der Kulisse) und erste Bildlieferung · Horn-Abenteuer · Eigenheiten auf etwa 24, Abschiedsszene, Tierärztin · Lieferaufträge und Deckanfragen per Brief · Elementar-Resonator, Gemütspendel, Farbkundler, Anatomin, Codex · Hort als sichtbare Andenken · Bannstücke, Nische, Odila, mittellange Abenteuer, Kampfprobe · Atelier der Malerin (verschlossen ohne Bildserver, Porträts, Wappen ändern) · Trainingsplatz in Frühling und Herbst, Unterstand der Sonnenwiese (Vorschlag, nicht entschieden).
 
 ## Was im Spiel steht

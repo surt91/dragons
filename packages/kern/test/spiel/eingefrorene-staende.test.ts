@@ -4,7 +4,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import {
-  AELTESTE_LADBARE_VERSION, ANLAGEN, RIVALEN_MIT_GESICHT, rivalenBilanz, rivalenUebersicht, DISZIPLINEN, GEBAEUDE, SPIELSTAND_VERSION, lehrauftraege, trainingsplatz, type Spielstand, deserialisiere, haltInfo, pokale, pruefeWeiter, serialisiere, weiter,
+  AELTESTE_LADBARE_VERSION, ANLAGEN, RIVALEN_MIT_GESICHT, rivalenBilanz, rivalenUebersicht, DISZIPLINEN, GEBAEUDE, SPIELSTAND_VERSION, lehrauftraege, trainingsplatz, type Spielstand, Spielfehler, WAPPEN_VORGABE, urkundeVon, deserialisiere, haltInfo, pokale, pruefeWeiter, serialisiere, weiter,
 } from '../../src/index.ts';
 
 // Der Kern kennt keine Node-Typen; die zwei Dateifunktionen reichen hier.
@@ -81,6 +81,24 @@ describe('Eingefrorene Spielstände', () => {
     expect(alle.length).toBeGreaterThan(0);
     for (const d of alle) for (const x of DISZIPLINEN) expect(Number.isFinite(d.erfahrung[x])).toBe(true);
     expect(Object.values(s.drachen).every((d) => d.erfahrung[fehlt] === 0)).toBe(true);
+  });
+
+  it.each(VERSIONEN)('Version %i: Wappen – fehlt es, gilt die Vorgabe; alte und neue Kennungen laden, unbekannte nicht (ADR 0031)', (version) => {
+    expect(urkundeVon(deserialisiere(lies(version))).wappen).toEqual(WAPPEN_VORGABE);
+    const mitWappen = (wappen: unknown): string => {
+      const huelle = JSON.parse(lies(version));
+      huelle.stand.gestuet.wappen = wappen;
+      return JSON.stringify(huelle);
+    };
+    // erste Fassung: sieben Tinkturen, sechs Symbole
+    const alt = { feld: 'purpur', figur: 'silber', symbol: 'mond' };
+    expect(urkundeVon(deserialisiere(mitWappen(alt))).wappen).toEqual(alt);
+    // Raster der Farben und Figuren (Nachtrag 2026-11-17)
+    const neu = { feld: 'nachtblau', figur: 'strohgelb', symbol: 'drachenkopf' };
+    expect(urkundeVon(deserialisiere(mitWappen(neu))).wappen).toEqual(neu);
+    for (const falsch of [{ ...alt, feld: 'neonpink' }, { ...alt, figur: 'toString' }, { ...alt, symbol: 'einhorn' }]) {
+      expect(() => deserialisiere(mitWappen(falsch))).toThrow(Spielfehler);
+    }
   });
 
   it.each(VERSIONEN)('Version %i: Anlagen des Trainingsplatzes fehlen und sind nach dem Laden nicht gebaut; Coaches lehren nichts (ADR 0022)', (version) => {

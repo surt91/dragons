@@ -4,8 +4,8 @@
  * Knöpfe kurz und keine erklärenden Absätze in den Fenstern.
  */
 import { describe, expect, it } from 'vitest';
-import { GEN_KATALOG } from '@drachen/kern';
-import { KATALOG, THEMEN, ZWISCHENFORM_INFO, handbuch, istInfoSchluessel } from '../src/lib/katalog.ts';
+import { GEN_KATALOG, SPIEL_ARTEN, werkstattGene } from '@drachen/kern';
+import { KATALOG, THEMEN, ZWISCHENFORM_INFO, genErklaerung, handbuch, istInfoSchluessel } from '../src/lib/katalog.ts';
 
 /** Alle Svelte-Dateien unter `src` mit ihrem Quelltext (Pfad relativ zu `src`). */
 const QUELLEN: Readonly<Record<string, string>> = Object.fromEntries(
@@ -166,5 +166,20 @@ describe('Texte der Oberfläche', () => {
 describe('Katalog: Zwischenformen der Gene', () => {
   it('jedes Gen mit eigenem Namen für Mischerbige (Stummelflügel) hat eine Erklärung', () => {
     for (const l of GEN_KATALOG.loci.filter((x) => x.mischerbigName)) expect(ZWISCHENFORM_INFO[l.id], l.id).toBeDefined();
+  });
+
+  it('jedes Gen der Gründerwerkstatt hat eine Erklärung aus den Kerndaten: Erbgang, bei Stufen zuerst die Wirkung', () => {
+    for (const art of SPIEL_ARTEN) {
+      for (const gen of werkstattGene(art, 'sandbox')) {
+        const e = genErklaerung(gen);
+        expect(e.titel, gen.locus).toBe(gen.name);
+        expect(e.zeilen.length, gen.locus).toBeGreaterThan(0);
+        expect(e.handbuch !== null && istInfoSchluessel(e.handbuch), gen.locus).toBe(true);
+        expect(e.zeilen.join(' '), gen.locus).not.toMatch(/Gerät|undefined|NaN/);
+        if (gen.erbweise.art === 'additiv') expect(e.zeilen[0], gen.locus).toMatch(/^Wirkung je Stufe: /);
+      }
+    }
+    const fluegel = genErklaerung(werkstattGene('funkendrache', 'sandbox').find((g) => g.locus === 'WSHAPE')!);
+    expect(fluegel.zeilen.find((z) => z.startsWith('Urschwinge'))).toMatch(/Wendigkeit \+4, Ausdauer \+4/);
   });
 });

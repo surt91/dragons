@@ -245,6 +245,7 @@ Erreicht ein Drache zum ersten Mal **„Verbunden“** bzw. **„Seelenband“**
 | Funktion | Zweck |
 |---|---|
 | `bindungsmomentInfo(stand, briefId)` | **Fenster:** `{ briefId, drachenId, name, stufe, titel, text, moeglichkeit: 'reiten' \| 'begleiten', reitenMoeglich, aussehen }` |
+| `bindungsmomentSzene(drache, stufe)` | Titel und Szene eines Bindungsmoments, allein aus dem Drachen (Wesen aus Genom und Musterkeim) und der Stufe – derselbe Text wie im Brief, auch wenn der Brief längst aus dem Poststapel gefallen ist (Erinnerungswand) |
 | `hofbegleiter(stand)` | Drachen mit Seelenband (stärkste Bindung zuerst) – für die Gestütsübersicht |
 | `reitGrund(d, woche)`, `istFlugfaehig(d)` | warum (noch) nicht geritten werden kann, bzw. `null` |
 | `schreibeBindungsmomente(stand)` | intern; schreibt vorgemerkte Szenen |
@@ -497,21 +498,18 @@ Im Wochenablauf kürzt `archiviereWettbewerb` die `rangliste` jedes Ergebnisses,
 
 **`pokale(stand, drachenId?)`** → `Pokal[]` `{ veranstaltungId, veranstaltung, disziplin, liga, meisterschaft, drachenId, drache, platz, woche, art: 'gold' | 'silber' | 'bronze' }` für die Rosetten (Boxtür) und als Grundlage der Trophäen – aus den gespeicherten Ergebnissen (`StartErgebnis` mit `veranstaltung`, `liga`, `disziplin`, `festtag`, `meisterschaft`, `fuehrung`).
 
-### Trophäen: Stapel und Auswahl (`trophaeen.ts`)
+### Trophäen: Stapel und Einzelstücke (`trophaeen.ts`)
 
-Das Regal im Kontor zeigt höchstens `TROPHAEEN.regalPlaetze` Stücke. Gleiche Pokale und Rosetten bilden einen **Stapel**, besondere Erfolge sind **Einzelstücke**.
+Gleiche Pokale und Rosetten bilden einen **Stapel**, besondere Erfolge sind **Einzelstücke**. Ausgestellt werden sie im Pokalschrank des Trophäenzimmers (unten); das frühere Regal im Kontor ist abgelöst.
 
 | Funktion | Zweck | Prüfung |
 |---|---|---|
 | `trophaeen(stand)` | alle Stücke, wertvollste zuerst: `Trophaee` = `{ schluessel, art, name, liga, disziplin, platz, stufe, anzahl, einzelstueck, woche, drachen }` | |
-| `ausgestellteTrophaeen(stand)` | die Stücke im Regal: die Wahl des Spielers, sonst die ersten aus `trophaeen` | |
-| `trophaeenGewaehlt(stand)` | ob der Spieler selbst gewählt hat | |
-| `stelleTrophaeenAus(stand, schluessel[] \| null)` | Regal bestücken; `null` = wieder automatisch (Feld entfällt). `Spielfehler` `trophaeenAuswahl` | `pruefeTrophaeenAuswahl(stand, schluessel)`: nicht mehr als Regalplätze, keine Doppelten, nur vorhandene Schlüssel |
 
 - **Stapel** (`art` `'pokal'` bei Platz 1, sonst `'rosette'`): je Liga × Disziplin × Platz, Schlüssel `stapel:<liga>:<disziplin>:<platz>`, `anzahl` = wie oft gewonnen, `drachen` = Namen ohne Doppelte, neueste zuerst.
 - **Einzelstücke:** Sieg einer Meisterschaft (`'meisterpokal'`, `meister:<veranstaltungId>`; zählt nicht zusätzlich im Stapel), jeder Championtitel (`'championpokal'`, `champion:<drachenId>:<disziplin>`, ab dem `CHAMPION_SIEGE`-ten Sieg in der Disziplin, abgeleitet mit `championtitel`), jede Ehrung der Jahreswertung (`'ehrenteller'`, `ehrung:<jahr>:<liga>:<disziplin>`, `platz` = Rang), jeder anerkannte Farbschlag (`'urkunde'`, `farbschlag:<id>`).
 - **Wert:** Einzelstücke zuerst, dann Königlich vor Regional vor Dorf (Farbschlag ohne Liga zuletzt unter den Einzelstücken), Platz 1 vor 2 vor 3, dann das jüngere.
-- **Spielstand:** `stand.wettbewerb.ausgestellt?: string[]` – optional; fehlt es, gilt die automatische Wahl. Stücke einer Wahl, die es nicht mehr gibt, fallen beim Anzeigen still heraus.
+- **Spielstand:** `stand.wettbewerb.ausgestellt?: string[]` – die Wahl aus dem früheren Regal (höchstens `TROPHAEEN.regalPlaetze`), nur noch gelesen: Der automatische Pokalschrank zeigt diese Stücke. Kein Weg schreibt das Feld mehr.
 
 ## Trophäenzimmer (ADR 0023)
 
@@ -534,7 +532,7 @@ Raum hinter der Tür im Kontor ([Entwurf](../../../../design/systeme/trophaeenzi
 | `stelleAuf(stand, stueck, platz)` | aufstellen oder umstellen; `platz` = `{ ort: 'pokalschrank' \| 'vitrine', lage }` oder `{ ort: 'ehrenplatz' }` | `pruefeAufstellen` (Stück vorhanden, nicht flach, richtiges Möbel, zu groß, belegt, nur oben, Ehrenplatz belegt) |
 | `legeInsLager(stand, stueck)` | in die Truhe | `pruefeInsLager` |
 | `raeumePokalschrankAutomatisch(stand)` | wieder automatisch | |
-| `erinnerungen(stand)` | alle Erinnerungen (`ErinnerungInfo`: Art, Titel, Woche, Drache, `gedenktafel`, `anlaesse`, `gemalt`, `platz`) | |
+| `erinnerungen(stand)` | alle Erinnerungen (`ErinnerungInfo`: Art, Titel, `text` (Szene des Bindungsmoments aus Drache und Stufe – auch ohne Brief –, Lebensbuch-Eintrag des Ausflugs, Brief, Anlässe der Schleife; sonst `null`), Woche, Drache, `gedenktafel`, `anlaesse`, `gemalt`, `platz`) | |
 | `haengeAuf(stand, erinnerung, platz)`, `nimmAb(stand, platz)` | aufhängen bzw. umhängen; abnehmen in den Schubladenschrank | `pruefeAufhaengen` (Rahmen vorhanden, frei, Erinnerung vorhanden, Schublade für Briefe), `pruefeAbnehmen` |
 | `widmeGedenktafel(stand, drachenId)` | Tafel für einen verstorbenen Drachen ohne Titel | `pruefeWidmung` |
 | `gibBriefFrei(stand, briefId)` | aufbewahrten Brief zurück in die gewöhnliche Post | `pruefeBriefFreigabe` |
@@ -599,7 +597,7 @@ Stellwerte: `MARKT`, `RUF`, `GERAETE`, `PERSONAL_KANDIDATEN`, `COACH`, `KOSTEN` 
 | **Ei-Fenster** | `eiInfo` (Schale, Schierlampe, `geraete`, `gene`, `potenzial`, `erbkrankheiten`, `zuchtziele` zum Vergleichen, `besonderheit`), Knöpfe `bruteAus` / `pruefeAusbrueten` und `gibEiAb` / `pruefeEiAbgabe` (Erlös `eiPreis`), Brutpflege `pflegeBrut` / `pruefeBrutpflege` (`moeglicheZuwendung`) |
 | **Kinderstube** (beim Bruthaus) | `unterbringung(stand).kinderstube`, `kinderstubeInfo` (Entscheidung, Erlöse), Knöpfe `behalteJungtier` / `pruefeBehalten`, `vermittleDrache` / `pruefeVermittlung`, `verkaufeDrache` |
 | Labor | `stand.geraete`, `GERAETE[g].stellplaetze`, `GERAETE[g].amEi`, `gebaeudeInfo(stand, 'labor')`, `stand.personal`; Abakus: `prognose`, `nachwuchsVorschau` |
-| Kontor | `stand.post`, `ausgestellteTrophaeen(stand)` (Regal) und `trophaeen(stand)` (Trophäenfenster), Bautisch: `gebaeudeInfo`/`pruefeAusbau` je Gebäude, Kalender (`festtagVorschau`, `kalenderVorschau`), Finanzen (`bericht.finanzen`), Jahreswertung (`jahreswertung(stand)`, `stand.wettbewerb.ehrungen`), Standardtafel (siehe unten) |
+| Kontor | `stand.post`, Blick in den Pokalschrank (`trophaeenzimmer(stand).pokalschrank`), Tür ins Trophäenzimmer, Bautisch: `gebaeudeInfo`/`pruefeAusbau` je Gebäude, Kalender (`festtagVorschau`, `kalenderVorschau`), Finanzen (`bericht.finanzen`), Jahreswertung (`jahreswertung(stand)`, `stand.wettbewerb.ehrungen`), Standardtafel (siehe unten) |
 | **Schlupfbrief** (Post) | `schlupfbriefInfo(stand, briefId)` (Bild beim Schlupf bzw. taubes Ei, Halter, Besonderheit), Knopf „ins Zuchtbuch“ `trageInZuchtbuchEin` / `pruefeEintragung` |
 | **Zuchtbuch** (Kontor) | `zuchtbuch(stand)` (Porträts mit `aussehen`, Stammbaum über `eltern`/`generation`, Inzucht, Halter, Eintrag, bekannte Gene), `HALTER` (Profile), `freieZuchtbuchPlaetze`, Knöpfe `trageInZuchtbuchEin` (mit `ersetzt`), `trageAusZuchtbuch` |
 | **Deckkatalog** (Verbandshaus) | `deckkatalog(stand)` (Aussehen, Zertifikate, Gebühr, genutzt), `verpaarungsvorschau(stand, w, rüde)`, `prognose` / `nachwuchsVorschau` (mit Abakus), Knopf `verpaareDrachen` / `pruefeVerpaarung`; Rückdecker aus `zuchtbuch(stand)` (`rueckdecker`), `rueckdeckungenImJahr` |

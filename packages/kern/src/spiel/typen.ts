@@ -677,8 +677,8 @@ export interface Spielstand {
     /** Ehrungen des eigenen Gestüts in der Jahreswertung. */
     readonly ehrungen: readonly Ehrung[];
     /**
-     * Vom Spieler gewählte Trophäen im Regal des Kontors (Schlüssel aus `trophaeen`, höchstens
-     * `TROPHAEEN.regalPlaetze`). Fehlt das Feld, stehen dort die wertvollsten Stücke (auch bei älteren Ständen).
+     * Wahl aus dem früheren Regal im Kontor (Schlüssel aus `trophaeen`, höchstens `TROPHAEEN.regalPlaetze`). Nur noch
+     * gelesen: Der automatische Pokalschrank des Trophäenzimmers zeigt diese Stücke (ADR 0023). Kein Weg schreibt es mehr.
      */
     readonly ausgestellt?: readonly string[];
   };

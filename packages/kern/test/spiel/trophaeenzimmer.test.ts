@@ -5,7 +5,8 @@ import {
   TROPHAEEN_GROESSE, ausstellbareStuecke, beendeWoche, deserialisiere, erinnerungen, freieLagen, gibBriefFrei, gueltigeBelegung,
   haengeAuf, legeInsLager, lebensendeAlter, moeglicheLagen, nimmAb, nimmFundstueckAuf, pruefeAbnehmen, pruefeAufhaengen,
   pruefeAufstellen, pruefeBriefFreigabe, pruefeGemaelde, pruefeInsLager, pruefeLage, pruefeWidmung, raeumePokalschrankAutomatisch,
-  karte, serialisiere, setzeGemaelde, stelleAuf, stelleTrophaeenAus, trophaeen, trophaeenzimmer, wandstuecke, widmeGedenktafel,
+  karte, schreibeBindungsmomente, serialisiere, setzeGemaelde, stelleAuf, trophaeen, trophaeenzimmer, wandstuecke,
+  widmeGedenktafel,
 } from '../../src/index.ts';
 import { verabschiede } from '../../src/spiel/drachenleben.ts';
 import { schreibeBrief } from '../../src/spiel/post.ts';
@@ -144,7 +145,8 @@ describe('Pokalschrank', () => {
   });
 
   it('die Wahl aus dem Regal im Kontor steht auch im Pokalschrank', () => {
-    const s = stelleTrophaeenAus(vieleTrophaeen(), ['stapel:dorf:schau:3']);
+    const v = vieleTrophaeen();
+    const s: Spielstand = { ...v, wettbewerb: { ...v.wettbewerb, ausgestellt: ['stapel:dorf:schau:3'] } };
     expect(trophaeenzimmer(s).pokalschrank.stuecke.map((x) => x.schluessel)).toEqual(['trophaee:stapel:dorf:schau:3']);
   });
 
@@ -278,6 +280,25 @@ describe('Erinnerungswand und Schubladenschrank', () => {
     expect(pruefeAbnehmen(b, 0)).toBe(GRUND.rahmenLeer);
     const c = nimmAb(b, 2);
     expect(erinnerungen(c).find((e) => e.schluessel === 'bildnis:T1')?.platz).toBeNull();
+  });
+
+  it('jede Erinnerung hat ihren Text aus den Daten, auf die sie zeigt; der Bindungsmoment auch ohne seinen Brief', () => {
+    const s = mitErinnerungen();
+    const text = (k: string) => erinnerungen(s).find((e) => e.schluessel === k)?.text;
+    const moment = text('moment:bindung:T1:verbunden');
+    expect(moment).toContain('Funkel');
+    // derselbe Text wie im Brief, den der Wochenlauf schreibt
+    const { stand: mitBrief } = schreibeBindungsmomente(s);
+    const brief = mitBrief.post.find((b) => b.art === 'bindungsmoment')!;
+    expect(brief.text).toBe(moment);
+    // fällt der Brief aus dem Poststapel, bleibt der Text
+    const ohneBrief: Spielstand = { ...mitBrief, post: mitBrief.post.filter((b) => b.id !== brief.id) };
+    expect(erinnerungen(haengeAuf(ohneBrief, { art: 'moment', herkunft: 'bindung', drachenId: 'T1', stufe: 'verbunden' }, 0))
+      .find((e) => e.platz === 0)?.text).toBe(moment);
+    expect(text('moment:ausflug:T1:14:bergsee-kristall')).toBe('Ausflug an den Bergsee: Am Geröllhang.');
+    expect(erinnerungen(s).find((e) => e.art === 'brief')?.text).toBe('Danke.');
+    expect(erinnerungen(s).find((e) => e.art === 'schleife')?.text).toBe('Erster Sieg des Gestüts. Erster Sieg von Funkel. Erster Sieg Schau.');
+    expect(text('bildnis:T1')).toBeNull();
   });
 
   it('Briefe: aufgehängt bleiben sie aufbewahrt und fallen nicht aus dem Poststapel; freigeben geht, wenn sie nicht hängen', () => {

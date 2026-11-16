@@ -42,14 +42,22 @@ function reitZiele(): string {
   return Object.values(AUSFLUGSZIELE).filter((z) => z.reiten).map((z) => z.name).join(' und ');
 }
 
+/**
+ * Titel und Szene eines Bindungsmoments. Beides folgt allein aus dem Drachen (das Wesen hängt an Genom und Musterkeim
+ * und ändert sich nie) und der Stufe; so hat ein Moment seinen Text auch, wenn sein Brief längst aus dem Poststapel
+ * gefallen ist (Erinnerungswand im Trophäenzimmer).
+ */
+export function bindungsmomentSzene(d: Drache, stufe: 'verbunden' | 'seelenband'): { titel: string; text: string } {
+  const def = BINDUNGSMOMENTE[stufe];
+  return { titel: fuelleText(def.titel, d), text: fuelleText(def.szenen[staerksterWesenszug(d) ?? 'freundlich'], d) };
+}
+
 /** Szene (nach dem Wesen des Drachen) und die neue Möglichkeit als Folgen (nach Stufe und Alter). */
 function momentText(d: Drache, stufe: 'verbunden' | 'seelenband', woche: number): { titel: string; text: string; folgen: string[] } {
-  const def = BINDUNGSMOMENTE[stufe];
-  const szene = def.szenen[staerksterWesenszug(d) ?? 'freundlich'];
   const m = BINDUNGSMOMENT_MOEGLICHKEIT;
   const folgen = stufe === 'seelenband' ? [m.begleiten]
     : [AUSFLUG.reitenPhasen.includes(lebensphase(d, woche)) ? m.reiten : m.reitenSpaeter, m.ziele];
-  return { titel: fuelleText(def.titel, d), text: fuelleText(szene, d), folgen: folgen.map((f) => fuelleText(f, d, { ziele: reitZiele() })) };
+  return { ...bindungsmomentSzene(d, stufe), folgen: folgen.map((f) => fuelleText(f, d, { ziele: reitZiele() })) };
 }
 
 /**

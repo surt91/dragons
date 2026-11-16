@@ -2,7 +2,8 @@
   Dossier eines Rivalen (ADR 0027, ADR 0030; früher „Rivalen-Karte“), aus dem Aktenschrank im Kontor: links das Porträt des Züchters (Platzhalter, bis es gemalt ist), daneben sein Text, sein
   aktuelles Aushängeschild groß mit Laufbahn und Eltern, der Nachfolger im letzten Jahr, die Bilanz gegen das eigene
   Gestüt mit den letzten Begegnungen und die früheren Aushängeschilder. Hinter dem Namen des Gestüts unter dem Porträt
-  steht klein das Siegel, mit dem der Züchter seine Briefe siegelt. Alles kommt aus `rivalenKarte` im Kern. Eine
+  steht klein das Siegel, mit dem der Züchter seine Briefe siegelt, mit Bändern wie auf den Briefen (ohne Bänder schnitt
+  der Zuschnitt das Wachs unten ab, Spieltest 2, Nr. 13). Alles kommt aus `rivalenKarte` im Kern. Eine
   Akte gibt es erst, wenn das Gestüt dem Rivalen begegnet ist (`rivaleBegegnet`); vorher sagt das Fenster nur das.
   Haken: `data-rivalenkarte`, `data-bilanz`, `data-frueher`.
 -->
@@ -51,7 +52,7 @@
   {@const a = k.aktuell}
   <Fenster breite="breit" titel={k.zuechterName} untertitel="Dossier · {k.gestuet} · {k.zuechter.rolle}" onschliessen={schliessen}>
     {#snippet portraet()}<Portraet name={k.zuechterName} rolle={k.gestuet} bild={zuechterBild(k.id)}>
-        {#snippet marke()}{#if siegel}<span class="rivale-siegel" data-kartensiegel={k.id}><Siegel {siegel} groesse="2rem" baender={false} /></span>{/if}{/snippet}
+        {#snippet marke()}{#if siegel}<span class="rivale-siegel" data-kartensiegel={k.id}><Siegel {siegel} groesse="2.4rem" /></span>{/if}{/snippet}
       </Portraet>
     {/snippet}
     <div class="rivalenkarte" data-rivalenkarte={k.id}>

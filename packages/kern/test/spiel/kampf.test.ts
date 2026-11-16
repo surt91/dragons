@@ -4,7 +4,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import {
-  AUFLOESUNG, BLESSUR, KAMPF, KAMPF_HOECHSTWERTUNG, KOMMANDO, KOMMANDOS, type Kampfaufgabe, type Kommando, NPC_FELD, RINGREGELN,
+  AUFLOESUNG, BLESSUR, KAMPF, KAMPF_HOECHSTWERTUNG, KAMPF_PUNKTE, KOMMANDO, KOMMANDOS, type Kampfaufgabe, type Kommando, NPC_FELD, RINGREGELN,
   type Spielstand, Spielfehler, TECHNIKEN, TECHNIK, anschlagbrett, baueAus, beendeWoche, bereiteStartVor, blessurChance, blickMitAuge,
   einsatzGrund, festtageImJahr, gegnerfeld, jahreswertung, kampf, kampfVerlauf, kampfwertung, kampfgegnerIndex, pruefeSchwerpunktZiel,
   pruefeStart, pruefeTechnik, pruefeUebungslauf, schonungsGrund, startaussicht, startvorbereitung, technikWirkung, uebungsErgebnis,
@@ -209,6 +209,10 @@ describe('Bezugspiloten und Werte', () => {
       expect(loeseGang(aufgabe(1, kaempfer(30), kaempfer(30), r), s, s, k, k).wert.eigen)
         .toBeGreaterThan(loeseGang(aufgabe(1, kaempfer(30), kaempfer(30), andere), s, s, k, k).wert.eigen);
     }
+  });
+
+  it('der Aufschlag für den Sieg ist größer als alle Punkte eines Kampfs (gespeicherte Form)', () => {
+    expect(KAMPF_HOECHSTWERTUNG - KAMPF_PUNKTE.sieg).toBeLessThan(KAMPF_PUNKTE.sieg);
   });
 
   it('Wertung: Sieger stehen vor Verlierern, dann zählen die Punkte', () => {

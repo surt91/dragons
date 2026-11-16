@@ -372,7 +372,8 @@ export const LEBEN = {
 /**
  * Leichte Blessur nach einer klaren Niederlage im Kampf (vorläufig, abzunehmen; wettbewerbe.md, drachenleben.md). Nichts
  * Bleibendes: Der Drache wird ein paar Wochen geschont – er startet nicht, trainiert nicht und geht nicht auf
- * Expedition; gepflegt, gespielt, verpaart und vermittelt werden kann er.
+ * Expedition (Abfrage `einsatzGrund`; Training fragt `schonungsGrund`). Gepflegt, gespielt, verpaart und vermittelt werden
+ * kann er; Ausflüge (auch mit Probe) und ein laufender oder neuer Lehrauftrag des Coaches gehen weiter (vorläufig).
  * - Klar verloren ist ein Kampf mit mindestens `abRueckstand` Bändern Rückstand am Ende.
  * - Wahrscheinlichkeit: `chance` · `jeWeiteresBand` je Band Rückstand über `abRueckstand` · (1 + `konstitution` ·
  *   (50 − Konstitution)/100), höchstens `hoechstens`.

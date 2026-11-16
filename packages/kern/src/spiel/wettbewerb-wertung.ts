@@ -27,7 +27,7 @@ import { type Veranstaltung, rennart, ringregelVon, zielbahnVon } from './festta
 import type { Handhabung } from './daten/minispiele.ts';
 import { STELLGROESSEN, type Stellwerte } from './daten/schwierigkeit.ts';
 import { gegnerFuehrungHoechstens, gegnerStaerke, stellwerte } from './stellwerte.ts';
-import type { Leistungsbezug } from './minispiele/fuehrung.ts';
+import { type Leistungsbezug, pAusLeistung } from './minispiele/fuehrung.ts';
 import { type Bezugszeiten, type Fahrwerte, type Strecke, fahrwerte } from './minispiele/rennlauf.ts';
 import type { Bezugspunkte } from './minispiele/schiessstand.ts';
 import {
@@ -36,7 +36,7 @@ import {
 import {
   type KampfNpc, eigeneKampfaufgabe, gastkaempfer, kampfBasiswert, kampfFeld, kampfattributeVon, kampfwerte, losgegner,
 } from './wettbewerb-kampf.ts';
-import { rundeErgebnis } from './wettbewerb-einheit.ts';
+import { kampfwertung, rundeErgebnis } from './wettbewerb-einheit.ts';
 import {
   aufgabenSeed, alsLeistung, ergebnisBeiP, pAusErgebnis, pruefePunkte, pruefeRennzeit, rennbezug, rennstrecke, schiessaufgabe, schiessbezug,
 } from './wettbewerb-leistung.ts';
@@ -573,9 +573,9 @@ function kampfNpc(v: Pick<Veranstaltung, 'id'>, n: Npc): KampfNpc {
 }
 
 /** Gastkämpfer einer Veranstaltung: durchschnittlich für die Liga, geführt wie von einem mittleren Coach der Liga. */
-function kampfGast(seed: number, v: Veranstaltung, w: Stellwerte): KampfNpc {
+function kampfGast(seed: number, v: Veranstaltung, w: Stellwerte, art?: SpielArt): KampfNpc {
   const [s0, s1] = NPC_FELD[v.liga].skill;
-  return gastkaempfer(seed, v.liga, v.id, gegnerStaerke(w, v.liga, 'kampf').mittel, erwartungP((s0 + s1) / 2));
+  return gastkaempfer(seed, v.liga, v.id, gegnerStaerke(w, v.liga, 'kampf').mittel, erwartungP((s0 + s1) / 2), art);
 }
 
 /** Der Losgegner eines eigenen Drachen im Kampf: Index im Gegnerfeld, wer er ist und was er im Kampf mitbringt. */
@@ -731,11 +731,8 @@ function kampfwahl(seed: number, v: Veranstaltung, w: Stellwerte, wahl: Kampfgeg
       const g = kampfgegner(seed, v, w);
       return { npc: g.npc, gegner: { name: g.starter.name, gestuet: g.starter.rivale.name, art: g.starter.art } };
     }
-    case 'sparring': {
-      const [s0, s1] = NPC_FELD[v.liga].skill;
-      const npc = gastkaempfer(seed, v.liga, v.id, gegnerStaerke(w, v.liga, 'kampf').mittel, erwartungP((s0 + s1) / 2), wahl.gegnerart);
-      return { npc, gegner: { name: SPARRING.name, gestuet: SPARRING.gestuet, art: wahl.gegnerart } };
-    }
+    case 'sparring':
+      return { npc: kampfGast(seed, v, w, wahl.gegnerart), gegner: { name: SPARRING.name, gestuet: SPARRING.gestuet, art: wahl.gegnerart } };
     default: return wahl satisfies never;
   }
 }
@@ -768,7 +765,7 @@ export function startZielwerte(basis: Basiswert, d: Drache, woche: number, o: nu
  */
 export function direktesErgebnis(
   a: Minispielaufgabe, ausfuehrung: unknown,
-): { readonly ergebnis: number; readonly p: number; readonly gegner?: number; readonly rueckstand?: number } {
+): { readonly ergebnis: number; readonly p: number } {
   const objekt = typeof ausfuehrung === 'object' && ausfuehrung !== null ? ausfuehrung : {};
   switch (a.disziplin) {
     case 'schau': throw new Spielfehler('falscheWertung', 'Die Schau wertet die Vorführung, keine Zeit und keine Punkte.');
@@ -786,14 +783,34 @@ export function direktesErgebnis(
       return { ergebnis: objekt.punkte, p: pAusErgebnis('zielschiessen', alsLeistung('zielschiessen', a.bezug), objekt.punkte) };
     }
     case 'kampf': {
-      if (!('zuege' in objekt)) throw new Spielfehler('falscheWertung', 'Im Kampf zählen die Kommandos.');
-      const grund = pruefeZuege(a.aufgabe, objekt.zuege);
-      if (grund) throw new Spielfehler('ungueltigeWertung', grund);
-      const k = kampfMitZuegen(a, objekt.zuege as readonly KampfZug[]);
-      return { ergebnis: k.eigen, p: pAusErgebnis('kampf', alsLeistung('kampf', a.bezug), k.eigen), gegner: k.gegner, rueckstand: k.rueckstand };
+      const k = kampfAusZuegen(a, ausfuehrung);
+      return { ergebnis: k.ergebnis, p: k.p };
     }
     default: return a satisfies never;
   }
+}
+
+/**
+ * Ergebnis eines Kampfs aus den Kommandos des Spielers (`{ zuege }`), geprüft: die eigene Wertung, die des Gegners, der
+ * Rückstand in Bändern und die Führungsgüte p. p misst die Kampfpunkte ohne den Sieg am Bezug desselben Kampfs, damit
+ * eine knappe, gut geführte Niederlage nicht „schwach“ heißt.
+ */
+export function kampfAusZuegen(
+  a: Extract<Minispielaufgabe, { disziplin: 'kampf' }>, ausfuehrung: unknown,
+): { readonly ergebnis: number; readonly p: number; readonly gegner: number; readonly rueckstand: number } {
+  const objekt = typeof ausfuehrung === 'object' && ausfuehrung !== null ? ausfuehrung : {};
+  if (!('zuege' in objekt)) throw new Spielfehler('falscheWertung', 'Im Kampf zählen die Kommandos.');
+  const grund = pruefeZuege(a.aufgabe, objekt.zuege);
+  if (grund) throw new Spielfehler('ungueltigeWertung', grund);
+  const k = kampfMitZuegen(a, objekt.zuege as readonly KampfZug[]);
+  return { ergebnis: k.eigen, p: kampfFuehrung(a.bezug, k.eigen), gegner: k.gegner, rueckstand: k.rueckstand };
+}
+
+/** Führungsgüte eines Kampfs: Punkte ohne Sieg, gemessen an den Punkten der Bezugspiloten im selben Kampf. */
+export function kampfFuehrung(bezug: Kampfbezug, wertung: number): number {
+  const punkte = (x: number) => kampfwertung(x).punkte;
+  const b = { null: punkte(bezug.null), sauber: punkte(bezug.sauber), ideal: punkte(bezug.ideal) };
+  return pAusLeistung(punkte(wertung), { null: Math.min(b.null, b.sauber), sauber: b.sauber, ideal: Math.max(b.sauber, b.ideal) });
 }
 
 /**

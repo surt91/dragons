@@ -26,7 +26,7 @@ import {
   anlagenStufe, anlagenTrainingsFaktor, fuelleText, gebaeudeStufe, istEigen, lebensphase, mitDrache, phaenotypVon, rennklasseVon,
 } from './grundlagen.ts';
 import {
-  type KorridorEinfluss, type Minispielaufgabe, direktesErgebnis, korridorEinfluesse, schauErgebnis, startbedingungen,
+  type KorridorEinfluss, type Minispielaufgabe, direktesErgebnis, kampfAusZuegen, korridorEinfluesse, schauErgebnis, startbedingungen,
 } from './wettbewerb-wertung.ts';
 import {
   ANLAGEN, type AnlageId, DISZIPLINEN, type Disziplin, type Drache, type Ereignis, type Korridor, type Personal, type Rennklasse,
@@ -223,8 +223,11 @@ export function uebungsErgebnis(
     }
     case 'rennen':
     case 'zielschiessen':
-    case 'kampf':
       return direktesErgebnis(a, ausfuehrung);
+    case 'kampf': {
+      const k = kampfAusZuegen(a, ausfuehrung);
+      return { ergebnis: k.ergebnis, p: k.p, gegner: k.gegner };
+    }
     default: return a satisfies never;
   }
 }

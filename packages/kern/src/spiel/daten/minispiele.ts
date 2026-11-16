@@ -350,7 +350,14 @@ export const KAMPF = {
  * `sieg` dazu: So stehen Sieger vor Verlierern, unter ihnen entscheiden die Punkte (`kampfwertung`). Sieger ist, wer mehr
  * Bänder behält; bei gleich vielen, wer mehr Punkte hat; sonst keiner.
  */
-export const KAMPF_PUNKTE = { band: 2, gang: [1, 2, 3] as const, jeEigenesBand: 1, sieg: 100 } as const;
+export const KAMPF_PUNKTE = {
+  band: 2, gang: [1, 2, 3] as const, jeEigenesBand: 1,
+  /**
+   * Gehört zur gespeicherten Form (Kern-Regel 5): Gespeicherte Ergebnisse tragen den Sieg als diesen Aufschlag. Nur mit
+   * einer Migration ändern; muss größer bleiben als alle Punkte eines Kampfs (Test in `kampf.test.ts`).
+   */
+  sieg: 100,
+} as const;
 
 /**
  * Ansage und Finte (vorläufig, abzunehmen). Ehrlich zeigt ein Drache mit `ehrlichFein` auch das feine Zeichen seines

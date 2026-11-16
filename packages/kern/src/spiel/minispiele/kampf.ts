@@ -522,6 +522,9 @@ function sauberZug(s: Pilotsicht): Kommando {
 
 export type Pilotart = 'zufall' | 'sauber' | 'ideal';
 
+/** Führungsgüte der Bezugspiloten. */
+const PILOT_P = { zufall: 0, sauber: P_SAUBER, ideal: 1 } as const satisfies Readonly<Record<Pilotart, number>>;
+
 /**
  * Ein simulierter Pilot: `zufall` (Führungsgüte 0), `sauber` (P_SAUBER), `ideal` (1) oder eine Führungsgüte p
  * dazwischen: Je Gang spielt er mit der passenden Wahrscheinlichkeit wie der bessere der beiden benachbarten
@@ -532,7 +535,7 @@ export function erzeugePilot(art: Pilotart | number, seed: number): Pilot {
   return (s) => {
     const u = zufall.zahl();
     const v = zufall.zahl();
-    const p = typeof art === 'number' ? Math.min(1, Math.max(0, art)) : art === 'zufall' ? 0 : art === 'sauber' ? P_SAUBER : 1;
+    const p = typeof art === 'number' ? Math.min(1, Math.max(0, art)) : PILOT_P[art];
     if (p >= P_SAUBER) return u < (p - P_SAUBER) / (1 - P_SAUBER) ? idealerZug(s) : sauberZug(s);
     return u < p / P_SAUBER ? sauberZug(s) : KOMMANDOS[Math.floor(v * KOMMANDOS.length)]!;
   };

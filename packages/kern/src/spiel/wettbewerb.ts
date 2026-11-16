@@ -38,7 +38,7 @@ import {
 } from './typen.ts';
 import {
   type KorridorEinfluss, type Minispielaufgabe, coachP, ergebnisImKorridor, erwartungP, gegnerImFeld, gegnerfeld, imKorridor, kampfBeiP,
-  kampfgegnerIndex, korridorEinfluesse, direktesErgebnis, runde, startbedingungen,
+  kampfAusZuegen, kampfgegnerIndex, korridorEinfluesse, direktesErgebnis, runde, startbedingungen,
 } from './wettbewerb-wertung.ts';
 import type { KampfZug } from './minispiele/kampf.ts';
 import { type AushaengeschildImFeld, aushaengeschildFuer, aushaengeschilderImFeld, istAushaengeschild, mitAushaengeschildern } from './rivalen.ts';
@@ -803,8 +803,8 @@ function startErgebnis(
         const k = kampfBeiP(a, p);
         return { ergebnis: k.eigen, p, mittel: mittel.eigen, gegner: { ergebnis: k.gegner, mittel: mittel.gegner, rueckstand: k.rueckstand } };
       }
-      const r = direktesErgebnis(a, ausfuehrung);
-      return { ergebnis: r.ergebnis, p: r.p, mittel: mittel.eigen, gegner: { ergebnis: r.gegner!, mittel: mittel.gegner, rueckstand: r.rueckstand! } };
+      const r = kampfAusZuegen(a, ausfuehrung);
+      return { ergebnis: r.ergebnis, p: r.p, mittel: mittel.eigen, gegner: { ergebnis: r.gegner, mittel: mittel.gegner, rueckstand: r.rueckstand } };
     }
     default: return a satisfies never;
   }

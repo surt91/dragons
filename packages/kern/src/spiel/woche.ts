@@ -41,7 +41,7 @@ import { kinderstubeImWochenwechsel } from './kinderstube.ts';
 import { lehrauftraegeImWochenwechsel } from './trainingsplatz.ts';
 import { heileBlessuren } from './blessur.ts';
 import { expeditionenImWochenwechsel } from './expedition.ts';
-import { istUnterwegs, schonungsGrund } from './unterwegs.ts';
+import { einsatzGrund, istUnterwegs } from './unterwegs.ts';
 import { werkbankImWochenwechsel } from './werkbank.ts';
 import { gedenktafelBeimAbschied } from './trophaeenzimmer.ts';
 import { halterBriefe, zuchtbuchGebuehr } from './zuchtbuch.ts';
@@ -213,7 +213,7 @@ export function beendeWoche(stand: Spielstand): { stand: Spielstand; bericht: Wo
         * (plan.training ? anlagenTrainingsFaktor(s, plan.training) : 1),
       erschoepfungsFaktor: hatEigenheit(d0, 'faulpelz') ? EIGENHEIT_WIRKUNG.faulpelzErschoepfung : 1,
       // Ruheständler und Drachen auf Expedition trainieren nicht.
-      ohneTraining: d0.status === 'ruhestand' || istUnterwegs(s, d0.id) || schonungsGrund(s, d0.id) !== null,
+      ohneTraining: d0.status === 'ruhestand' || einsatzGrund(s, d0.id) !== null,
     });
     futter += r.kosten;
     ereignisse.push(...r.ereignisse);

@@ -496,6 +496,11 @@ test('Gestüt gründen über die Werkstatt mit der Tastatur', async ({ page }) =
   await s.taste('Enter');
   pruefe(await s.warteAuf(`document.querySelector('[data-gruenden]')?.dataset.gruenden === 'werkstatt'`, 3000), 'Werkstatt offen');
   pruefe(await s.warteAuf(`document.querySelectorAll('[data-gruender] [data-bild="fertig"]').length === 2`, 30000), 'Vorschau beider Drachen');
+  // Großansicht eines Gründers: Escape schließt nur sie, die Werkstatt bleibt offen
+  pruefe(await s.klickeSelektor('[data-gruender="maennlich"] [data-gruender-bild]'), 'Großansicht öffnen');
+  pruefe(await s.warteAuf(`!!document.querySelector('[data-grossansicht] [data-bild="fertig"]')`, 30000), 'Großansicht zeigt den Drachen');
+  await s.taste('Escape');
+  pruefe(await s.warteAuf(`!document.querySelector('[data-grossansicht]') && document.querySelector('[data-gruenden]')?.dataset.gruenden === 'werkstatt'`, 3000), 'Escape schließt nur die Großansicht');
   // ein Gen ändern: der Punktestand folgt
   await page.focus('[data-gen="HUE"] select');
   await page.keyboard.press('ArrowDown');

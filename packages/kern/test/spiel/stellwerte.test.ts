@@ -1,7 +1,7 @@
 /**
  * Stellwerte der Schwierigkeitsgrade (Code-Review F13): Jede Stellgröße wirkt an allen Stellen, die sie lesen.
  *
- * Das Spiel kennt nur „Ausgewogen“. Dieser Test schiebt nur hier künstliche Grade in die Tabelle: je Stellgröße einen
+ * Die Grade des Spiels (Schwer, Normal = `ausgewogen`, Sandbox) verstellen vorläufig nichts (ADR 0031). Dieser Test schiebt nur hier künstliche Grade in die Tabelle: je Stellgröße einen
  * („probe-preise“ …), der nur diese verstellt (Faktor aus `PROBE`), und einen, der alle verstellt („probe“). Er vergleicht
  * dasselbe Spiel mit und ohne Grad. Die Prüfungen stehen je Stellgröße in `WIRKUNG`: Kommt eine Stellgröße dazu,
  * verlangt der Compiler hier ihre Prüfung (und in `PROBE` ihren Faktor).

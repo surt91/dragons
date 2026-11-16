@@ -85,6 +85,15 @@ export function erzeugeWildDrache(art: ArtId, zufall: Zufall, o: WildtierOptione
     // Z-gebundene Loci (Schillern) tragen Weibchen nur einmal: Dann gilt das erste Allel der Vorgabe.
     genom = setzeGenotyp(genom, locus, allele.slice(0, genotyp(genom, locus).length), o.id);
   }
+  return drachAusIndividuum(art, { ...individuum, genom }, zufall, o);
+}
+
+/**
+ * Ein Drache aus einem fertigen Genom (Gründerwerkstatt, Gründungsmarkt): wie ein Wildtier, aber das Genom und das
+ * Muster stehen schon fest (`o.genotypen` wird nicht gelesen).
+ */
+export function drachAusIndividuum(art: ArtId, individuum: Individuum, zufall: Zufall, o: WildtierOptionen): Drache {
+  const genom = individuum.genom;
   const ph = ausdruecken(genom, { musterSeed: individuum.musterSeed });
 
   const basis = reifeZiel(o.alter);

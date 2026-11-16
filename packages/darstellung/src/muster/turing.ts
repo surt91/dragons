@@ -38,7 +38,12 @@ export function mulberry32(seed: number): () => number {
   };
 }
 
-const CACHE_GROESSE = 48;
+/**
+ * So viele Muster hält der Cache (je Feld 128 × 96 Zellen à 4 Byte, rund 48 KB; zusammen höchstens rund 6 MB). Die App
+ * rechnet die Muster der Drachen des Spielstands im Leerlauf vor und legt sie hier ab; ihre Obergrenzen richten sich
+ * nach diesem Wert.
+ */
+export const MUSTER_CACHE_GROESSE = 128;
 const cache = new Map<string, MusterFeld>();
 
 export function leereMusterCache(): void {
@@ -61,7 +66,7 @@ export function musterEintragen(typ: MusterTyp, seed: number, feld: MusterFeld, 
   if (feld.breite !== b || feld.hoehe !== h || feld.daten.length !== b * h) return;
   cache.delete(schluessel);
   cache.set(schluessel, feld);
-  while (cache.size > CACHE_GROESSE) cache.delete(cache.keys().next().value!);
+  while (cache.size > MUSTER_CACHE_GROESSE) cache.delete(cache.keys().next().value!);
 }
 
 export function turing(typ: MusterTyp, seed: number, optionen: TuringOptionen = {}): MusterFeld {
@@ -114,7 +119,7 @@ export function turing(typ: MusterTyp, seed: number, optionen: TuringOptionen = 
   const feld: MusterFeld = { daten: V, breite: b, hoehe: h };
   if (mitCache) {
     cache.set(schluessel, feld);
-    while (cache.size > CACHE_GROESSE) cache.delete(cache.keys().next().value!);
+    while (cache.size > MUSTER_CACHE_GROESSE) cache.delete(cache.keys().next().value!);
   }
   return feld;
 }

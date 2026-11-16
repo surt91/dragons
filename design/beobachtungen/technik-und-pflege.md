@@ -30,6 +30,7 @@ Code-Struktur, Spielstand und Migration, Prüfungen (Abschlussprüfung, Playwrig
 | Stellwerte (F13): Händlerangebot und Gehalt werden beim Anbieten bzw. Einstellen mit dem Faktor des Grads in den Stand geschrieben; wechselte der Grad mitten im Spiel, wirkte er dort erst beim nächsten Angebot bzw. der nächsten Einstellung | Umbau F13 2026-11-16 | beobachten | solange der Grad nur beim Start gewählt wird, kein Handlungsbedarf |
 | Bühne: Ob ein Raum gewechselt wurde, liest sie aus Raum, Variante und Titel (`ort` in `Buehne.svelte`); ein Titel, der sich beim Spielen ändert, stellt den Blick zurück. Das Trophäenzimmer hielt seinen Titel deshalb fest (ADR 0026) | ADR 0026, 2026-11-17 | beobachten | wenn ein zweiter Raum es braucht: Raumwechsel ausdrücklich melden (Parameter des Raums statt Titel) |
 | Einlagen der Bühne (`buehne/einlagen.ts`): Bisher nur das Trophäenzimmer. Escape fängt die Einlage in der Einfangphase vor dem „Zurück“ der App ab | ADR 0026, 2026-11-17 | beobachten | wenn eine zweite Einlage kommt, gemeinsame Teile (Leiste, Ziehdarstellung) als Bausteine herauslösen |
+| Titel der Drachen sind gespeicherte Texte (`Drache.titel`); der Porträtrahmen liest sie aus (`rahmen()` in drachenleben.ts: „meister“, „Sieger Sommer“, Kern-Regel 8), und neue Titel ohne Jahr stehen in alten Ständen neben „…, Jahr N“ | Spieltest 2, Nr. 20 (Urteil wartbarkeit) | offen | Titel als Datensatz (Art, Liga, Disziplin) mit Migration, sobald Titel gezeigt oder ausgewertet werden |
 
 ## Leistung
 

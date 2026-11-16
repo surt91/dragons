@@ -152,5 +152,11 @@ export const ABENTEUER_TEXTE = {
   seiteLeer: 'Diese Seite ist noch leer.',
   /** Anmerkung des Buchautors auf einer Seite, auf der noch etwas offen ist (Spieltest 2, Nr. 16). */
   mehrZuEntdecken: 'Ich denke, hier gibt es noch mehr zu entdecken.',
+  /** Weitere Anmerkungen des Buchautors auf einer Seite (Platzhalter `{ort}`, `{liste}`). */
+  spurFuehrt: 'Ich vermute, die Spur führt weiter: {ort}.',
+  dafuerFehlt: 'Dafür fehlt mir noch: {liste}.',
+  mirFehlt: 'Mir fehlt noch: {liste}.',
+  werkbankLiesse: 'An der Werkbank ließe sich anfertigen: {liste}',
+  schluesselPasst: 'Ich glaube, der Schlüssel von der Werkbank passt hier.',
   zielUnbekannt: 'Dieses Ausflugsziel gibt es nicht.',
 } as const;

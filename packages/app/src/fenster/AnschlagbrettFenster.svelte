@@ -202,7 +202,7 @@
             {:else if !brett.heute}
               <p class="klein leise">Anmelden ab Woche {f.wocheImJahr}.</p>
             {:else if drachen.length > 0 && !drachen.some((d) => plakatGrund(s, brett, p, d.id) === null)}
-              <p class="klein leise">{n.frei === 0 && !p.eintraege[0]!.kampf ? 'Alle drei Anmeldungen sind vergeben.' : 'Hier kann gerade kein Drache starten.'}</p>
+              <p class="klein leise">{n.frei === 0 && !p.eintraege[0]!.kampf ? `Alle ${NENNUNGSLIMIT} Anmeldungen sind vergeben.` : 'Hier kann gerade kein Drache starten.'}</p>
             {:else if drachen.length > 0}
               <label class="feld"><span class="klein">Drache</span>
                 <select value={dId} onchange={(e) => (wahl[p.schluessel] = e.currentTarget.value)}>

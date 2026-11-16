@@ -1,12 +1,13 @@
 <!--
   Fensterschicht über der abgedunkelten Bühne: zeigt das oberste Fenster des Stapels. Esc schließt (App),
-  ein Klick neben das Fenster ebenso. Beim Öffnen wandert der Fokus auf den Fenstertitel, beim Schließen zurück.
+  ein Klick neben das Fenster ebenso, außer bei Fenstern, die sich nicht wegklicken lassen (`wegklickbar`, lib/fenster.ts). Beim Öffnen wandert der Fokus auf den Fenstertitel, beim Schließen zurück.
   Welche Komponente zu welcher Fensterart gehört, steht in fensterarten.ts.
 -->
 <script lang="ts">
   import { tick } from 'svelte';
   import { oberflaeche } from '../lib/oberflaeche.svelte.ts';
   import { anzeige } from './fensterarten.ts';
+  import { wegklickbar } from '../lib/fenster.ts';
 
   const f = $derived(oberflaeche.oben);
   const schliessen = (): void => oberflaeche.schliesse();
@@ -28,7 +29,7 @@
   });
 
   function daneben(e: MouseEvent): void {
-    if (e.target === e.currentTarget && f?.art !== 'minispiel') schliessen();
+    if (e.target === e.currentTarget && f && wegklickbar(f)) schliessen();
   }
 </script>
 

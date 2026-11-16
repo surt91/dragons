@@ -23,6 +23,9 @@ const reich = (s: Spielstand): Spielstand => ({ ...s, gestuet: { ...s.gestuet, g
 const objekt = (sz: Szene, id: string) => sz.objekte.find((o) => o.id === id);
 const flaeche = (sz: Szene, id: string) => sz.flaechen.find((f) => f.id === id);
 
+/** Spielstand für die Kurzformen der Fenster-Adressen. */
+const stand0 = neuesSpiel(1);
+
 describe('Vorführstand trophaeenzimmer', () => {
   it('Kontor Stufe 2; Trophäen aller Größen, eine in der Truhe, eine auf dem Ehrenplatz; das Horn in der Truhe', () => {
     expect(gebaeudeStufe(demo, 'kontor')).toBe(2);
@@ -164,14 +167,14 @@ describe('Raum Trophäenzimmer', () => {
 
 describe('Fenster und Bedienung', () => {
   it('Kurztexte der neuen Fenster', () => {
-    expect(fensterAusText('einraeumen:vitrine')).toEqual({ art: 'einraeumen', moebel: 'vitrine' });
-    expect(fensterAusText('einraeumen:sofa')).toBeNull();
-    expect(fensterAusText('truhe')).toEqual({ art: 'truhe' });
-    expect(fensterAusText('schubladenschrank:2')).toEqual({ art: 'schubladenschrank', platz: 2 });
-    expect(fensterAusText('schubladenschrank')).toEqual({ art: 'schubladenschrank' });
-    expect(fensterAusText('erinnerung:0')).toEqual({ art: 'erinnerung', platz: 0 });
-    expect(fensterAusText('wandstueck:meisterurkunde')).toEqual({ art: 'wandstueck', id: 'meisterurkunde' });
-    expect(fensterAusText('pokale')).toBeNull();
+    expect(fensterAusText('einraeumen:vitrine', stand0)).toEqual({ art: 'einraeumen', moebel: 'vitrine' });
+    expect(fensterAusText('einraeumen:sofa', stand0)).toBeNull();
+    expect(fensterAusText('truhe', stand0)).toEqual({ art: 'truhe' });
+    expect(fensterAusText('schubladenschrank:2', stand0)).toEqual({ art: 'schubladenschrank', platz: 2 });
+    expect(fensterAusText('schubladenschrank', stand0)).toEqual({ art: 'schubladenschrank' });
+    expect(fensterAusText('erinnerung:0', stand0)).toEqual({ art: 'erinnerung', platz: 0 });
+    expect(fensterAusText('wandstueck:meisterurkunde', stand0)).toEqual({ art: 'wandstueck', id: 'meisterurkunde' });
+    expect(fensterAusText('pokale', stand0)).toBeNull();
   });
 
   it('Tastatur: Pfeile springen zur nächsten möglichen Lage in der Richtung, sonst bleibt es', () => {

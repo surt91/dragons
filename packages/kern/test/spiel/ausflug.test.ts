@@ -33,6 +33,8 @@ describe('Ausflugsszenen als Daten', () => {
     }
     for (const sz of AUSFLUG_SZENEN) {
       expect(sz.wahl.length).toBeGreaterThanOrEqual(2);
+      // Mindestens eine Wahl steht jedem Drachen offen (ADR 0032).
+      expect(sz.wahl.some((w) => w.oeffnetDurch === undefined), sz.id).toBe(true);
       // Jede Wahl wirkt: Bindung, Stimmung, Entdecken, Erfahrung oder ein Fund.
       for (const w of sz.wahl) expect(Object.keys(w.ergebnis).filter((k) => k !== 'text').length).toBeGreaterThan(0);
     }

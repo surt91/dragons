@@ -134,5 +134,6 @@ export const ABENTEUER_TEXTE = {
   neuesGeruecht: 'Neues Gerücht im Abenteuerbuch',
   seiteLeer: 'Diese Seite ist noch leer.',
   mehrZuEntdecken: 'Hier gibt es noch mehr zu entdecken.',
+  andererWeg: 'Es hätte einen anderen Weg gegeben.',
   zielUnbekannt: 'Dieses Ausflugsziel gibt es nicht.',
 } as const;

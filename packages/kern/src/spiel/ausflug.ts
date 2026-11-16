@@ -24,7 +24,7 @@
 import type { Zufall } from '../zufall.ts';
 import {
   AUSFLUG, AUSFLUGSZIELE, type AusflugErgebnisDef, type AusflugSzeneDef, type AusflugVoraussetzung, type AusflugWahlDef,
-  type AusflugszielDef, type AusflugszielId, type WahlIndex, wahlAn,
+  type AusflugszielDef, type AusflugszielId, WERT_OEFFNET_TEXTE, WESEN_ZUG_NAMEN, type WahlIndex, wahlAn,
 } from './daten/ausfluege.ts';
 import { ABENTEUER_TEXTE, GEGENSTAENDE } from './daten/abenteuer.ts';
 import { PROBEN_KULISSEN, type ProbenDisziplin } from './daten/minispiele.ts';
@@ -41,7 +41,7 @@ import {
 import {
   type Verborgenes, deckeZufaelligAuf, erfahrungsZuwachs, hatEigenheit, mitLebensbuch, verborgenes, wesenZuege,
 } from './drachenleben.ts';
-import { fuelleText, hauptart, istEigen, lebensphase, mitDrache, zufallsstrom } from './grundlagen.ts';
+import { auspraegung, fuelleText, hauptart, istEigen, lebensphase, mitDrache, zufallsstrom } from './grundlagen.ts';
 import { BESONDERE_FUNDSTUECKE } from './daten/trophaeenzimmer.ts';
 import { nimmFundstueckAuf } from './fundstuecke.ts';
 import { nimmGluecksbringerAuf } from './gluecksbringer.ts';
@@ -149,6 +149,8 @@ export interface AusflugWahl {
    * oder „Karte lesen“ ist.
    */
   readonly probe: { readonly name: string; readonly art: ProbenDisziplin | 'karte' } | null;
+  /** Vermerk, warum der Drache diese Wahl geöffnet hat („Weil Funkel mutig ist.“), sonst `null` (`wahlOffen`). */
+  readonly geoeffnet: string | null;
 }
 
 export interface AusflugSzene {
@@ -158,7 +160,10 @@ export interface AusflugSzene {
   readonly szeneId: string;
   readonly titel: string;
   readonly text: string;
-  /** Zwei bis vier Wahlmöglichkeiten; `waehleImAusflug(stand, index, ausfuehrung?)`. */
+  /**
+   * Die Wahlmöglichkeiten, die dem Drachen offen stehen; `waehleImAusflug(stand, index, ausfuehrung?)`. Eine vom Wesen
+   * oder einem Wert geöffnete Wahl fehlt, wenn sie ihm nicht offen ist (ADR 0032), darum zählt `index`, nicht die Stelle.
+   */
   readonly wahl: readonly AusflugWahl[];
 }
 
@@ -173,15 +178,37 @@ function probeAnzeige(w: AusflugWahlDef): AusflugWahl['probe'] {
   }
 }
 
-function szeneAnzeige(a: Ausflugsstand, d: Drache, def: AusflugSzeneDef): AusflugSzene {
+const ZU = { offen: false, vermerk: null } as const;
+
+/**
+ * Steht eine Wahl diesem Drachen offen, und warum (ADR 0032)? Ohne `oeffnetDurch` immer, ohne Vermerk; sonst mit
+ * dem passenden Wesenszug oder ab der Ausprägung des Werts, mit Vermerk („Weil Funkel mutig ist.“).
+ */
+export function wahlOffen(stand: Spielstand, d: Drache, w: AusflugWahlDef): { readonly offen: boolean; readonly vermerk: string | null } {
+  const o = w.oeffnetDurch;
+  if (!o) return { offen: true, vermerk: null };
+  switch (o.art) {
+    case 'wesen': return wesenZuege(d).includes(o.zug) ? { offen: true, vermerk: `Weil ${fuelleText(`{name} ${WESEN_ZUG_NAMEN[o.zug]} ist`, d)}.` } : ZU;
+    case 'wert': return auspraegung(d, stand.woche)[o.attribut] >= o.ab ? { offen: true, vermerk: `Weil ${fuelleText(WERT_OEFFNET_TEXTE[o.attribut], d)}.` } : ZU;
+    default: return o satisfies never;
+  }
+}
+
+function szeneAnzeige(stand: Spielstand, d: Drache, def: AusflugSzeneDef): AusflugSzene {
   const ziel = AUSFLUGSZIELE[def.ziel];
+  const a = stand.ausfluege;
   return {
     drachenId: d.id, name: d.rufname, ziel: { id: ziel.id, name: ziel.name, reiten: ziel.reiten }, szeneId: def.id,
     titel: fuelleText(def.titel, d), text: fuelleText(def.text, d),
-    wahl: def.wahl.map((w: AusflugWahlDef, i) => ({
-      index: i as WahlIndex, text: fuelleText(w.text, d), moeglich: alleErfuellt(w.voraussetzungen, a),
-      fehlt: fehlendeGegenstaende(w.voraussetzungen, a), probe: probeAnzeige(w),
-    })),
+    wahl: def.wahl.flatMap((w: AusflugWahlDef, i): AusflugWahl[] => {
+      const offen = wahlOffen(stand, d, w);
+      return offen.offen
+        ? [{
+          index: i as WahlIndex, text: fuelleText(w.text, d), moeglich: alleErfuellt(w.voraussetzungen, a),
+          fehlt: fehlendeGegenstaende(w.voraussetzungen, a), probe: probeAnzeige(w), geoeffnet: offen.vermerk,
+        }]
+        : [];
+    }),
   };
 }
 
@@ -202,7 +229,7 @@ export function beginneAusflug(stand: Spielstand, drachenId: string, zielId: str
       szenen: [...s.zuwendung.szenen, def.id].slice(-2 * AUSFLUG.erinnerung),
     },
   };
-  return { stand: s, szene: szeneAnzeige(s.ausfluege, d, def) };
+  return { stand: s, szene: szeneAnzeige(s, d, def) };
 }
 
 /** Die Szene des begonnenen Ausflugs (Wahl steht noch aus) oder `null`. */
@@ -210,7 +237,7 @@ export function laufenderAusflug(stand: Spielstand): AusflugSzene | null {
   const a = stand.zuwendung.ausflug;
   const d = a ? stand.drachen[a.drachenId] : undefined;
   const def = a ? AUSFLUG_SZENEN.find((x) => x.id === a.szene) : undefined;
-  return d && def ? szeneAnzeige(stand.ausfluege, d, def) : null;
+  return d && def ? szeneAnzeige(stand, d, def) : null;
 }
 
 /**

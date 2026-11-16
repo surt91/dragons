@@ -8,7 +8,7 @@
  * `{ihm}` (ihm/ihr) nach dem Geschlecht des Drachen. Szenen mit `passtZu` kommen bei passenden Drachen öfter vor.
  */
 import type { ArtId } from '../../daten/referenz-aussehen.ts';
-import type { Beschaeftigung, Disziplin, EigenheitId, Lebensphase } from '../typen.ts';
+import type { Beschaeftigung, Disziplin, EigenheitId, Lebensphase, Leistungsattribut } from '../typen.ts';
 import type { GegenstandId, GeruechtId } from './abenteuer.ts';
 import type { ProbenKulisse } from './minispiele.ts';
 import type { FundstueckId } from './trophaeenzimmer.ts';
@@ -124,8 +124,29 @@ export type AusflugProbeDef =
   | { readonly art: 'disziplin'; readonly kulisse: ProbenKulisse; readonly schwierigkeit: number }
   | { readonly art: 'karte' };
 
+/**
+ * Was eine Wahl öffnet, die nur manche Drachen haben (ADR 0032): ein Wesenszug (`WESEN_ZUEGE`) oder ein Wert, dessen
+ * Ausprägung (0–100) mindestens `ab` erreicht. Ist sie nicht offen, sieht der Spieler sie nicht.
+ */
+export type WahlOeffner =
+  | { readonly art: 'wesen'; readonly zug: WesenZug }
+  | { readonly art: 'wert'; readonly attribut: Leistungsattribut; readonly ab: number };
+
+/**
+ * Vermerk an einer vom Wert geöffneten Wahl, als Nebensatz nach „Weil“ (Platzhalter wie in den Szenen). Beim Wesenszug
+ * steht dort sein Name (`WESEN_ZUG_NAMEN`): „Weil Funkel mutig ist.“
+ */
+export const WERT_OEFFNET_TEXTE = {
+  staerke: '{name} stark genug ist', masse: '{name} schwer genug ist', panzerung: '{name} gut gepanzert ist',
+  ausdauer: '{name} ausdauernd genug ist', geschwindigkeit: '{name} schnell genug ist', wendigkeit: '{name} wendig genug ist',
+  odemKraft: '{name} feurig genug ist', odemReichweite: '{name} weit genug speit', praezision: '{name} genau genug zielt',
+  konstitution: '{name} zäh genug ist',
+} as const satisfies Readonly<Record<Leistungsattribut, string>>;
+
 interface AusflugWahlBasis {
   readonly text: string;
+  /** Nur für Drachen mit diesem Wesenszug oder Wert offen; sonst erscheint die Wahl nicht (fehlt = für alle). */
+  readonly oeffnetDurch?: WahlOeffner;
   /** Ergebnis der Wahl; mit Probe das Ergebnis, wenn sie gelingt. */
   readonly ergebnis: AusflugErgebnisDef;
   /** Nur möglich, wenn alle erfüllt sind (fehlt = immer möglich). */

@@ -175,6 +175,7 @@
                   </h4>
                   {#if e.erstesMal}<p class="klein leise">Zuerst {erstesMalText(e.erstesMal)}</p>
                   {:else}<p class="klein" data-schluessel-hinweis>Dein Schlüssel von der Werkbank passt hier.</p>{/if}
+                  {#if e.andererWeg}<p class="klein" data-anderer-weg>{buch.andererWegText}</p>{/if}
                 </section>
               {:else}
                 {e satisfies never}

@@ -16,7 +16,7 @@
  *   Stand (`signatur`) seitdem geändert hat. Gemerkt wird das in `stand.ausfluege.gelesen`.
  */
 import { ABENTEUER_TEXTE, GERUECHTE, type GeruechtId } from './daten/abenteuer.ts';
-import { AUSFLUGSZIELE, ALLTAGSSZENEN, type AusflugszielId } from './daten/ausfluege.ts';
+import { AUSFLUGSZIELE, ALLTAGSSZENEN, type AusflugSzeneDef, type AusflugszielId } from './daten/ausfluege.ts';
 import type { ExpeditionId } from './daten/expeditionen.ts';
 import { WERKBANK_SZENEN } from './daten/werkbank.ts';
 import { type ExpeditionInfo, type ExpeditionZustand, expeditionen } from './expedition.ts';
@@ -64,6 +64,8 @@ export interface SzenenEintrag extends EintragBasis {
   readonly zustand: EintragZustand;
   readonly anzahl: number;
   readonly erstesMal: ErstesMal | null;
+  /** Abgeschlossen, und ein vom Drachen geöffneter Weg blieb ungegangen (`andererWeg`, ADR 0032). */
+  readonly andererWeg: boolean;
 }
 
 export interface SchrittEintrag {
@@ -140,6 +142,8 @@ export interface Abenteuerbuch {
   readonly neu: number;
   /** Text für `mehrZuEntdecken`. */
   readonly mehrText: string;
+  /** Text für `andererWeg` („Es hätte einen anderen Weg gegeben.“). */
+  readonly andererWegText: string;
 }
 
 // ---------------------------------------------------------------- Ableitungen
@@ -157,6 +161,14 @@ const SCHATZSUCHE_DES_GERUECHTS: ReadonlyMap<GeruechtId, SchatzsucheId> = new Ma
 function geruechteDer(id: SchatzsucheId): GeruechtId[] {
   return [...SCHATZSUCHE_DES_GERUECHTS].filter(([, s]) => s === id).map(([g]) => g)
     .sort((a, b) => Number(b === SCHATZSUCHEN[id].geruecht) - Number(a === SCHATZSUCHEN[id].geruecht));
+}
+
+/**
+ * Gab es in der Szene einen Weg, den ein Drache öffnet und den das Gestüt nie genommen hat (ADR 0032)? Abgeleitet aus
+ * den getroffenen Wahlen, nicht gespeichert; das Buch nennt es erst nach dem Abschluss.
+ */
+export function andererWeg(def: AusflugSzeneDef, e: ErlebteSzene): boolean {
+  return def.wahl.some((w, i) => w.oeffnetDurch !== undefined && !e.gewaehlt.includes(i));
 }
 
 function erstesMal(stand: Spielstand, e: ErlebteSzene): ErstesMal {
@@ -253,11 +265,11 @@ function zielLage(stand: Spielstand, ziel: AusflugszielId): ZielLage {
     const e = a.erlebt[x.id];
     // Was ein gefertigter Schlüssel öffnet, ist bekannt, sobald er da ist (das Buch sagt, wo er passt).
     if (!e && WERKBANK_SZENE_IDS.has(x.id) && szeneMoeglich(x, a)) {
-      return [{ art: 'szene', schluessel: `szene:${x.id}`, signatur: 'geruecht', szeneId: x.id, titel: fuelleText(x.titel, null), zustand: 'geruecht', anzahl: 0, erstesMal: null }];
+      return [{ art: 'szene', schluessel: `szene:${x.id}`, signatur: 'geruecht', szeneId: x.id, titel: fuelleText(x.titel, null), zustand: 'geruecht', anzahl: 0, erstesMal: null, andererWeg: false }];
     }
     if (!e) return [];
     const zustand = e.abgeschlossen === undefined ? 'erlebt' as const : 'abgeschlossen' as const;
-    return [{ art: 'szene', schluessel: `szene:${x.id}`, signatur: zustand, szeneId: x.id, titel: titelVon(stand, x.titel, e), zustand, anzahl: e.anzahl, erstesMal: erstesMal(stand, e) }];
+    return [{ art: 'szene', schluessel: `szene:${x.id}`, signatur: zustand, szeneId: x.id, titel: titelVon(stand, x.titel, e), zustand, anzahl: e.anzahl, erstesMal: erstesMal(stand, e), andererWeg: zustand === 'abgeschlossen' && andererWeg(x, e) }];
   });
   const offeneSchatzsuche = SCHATZSUCHE_IDS.some((id) => SCHATZSUCHEN[id].ziel === ziel && !schatzsucheAbgeschlossen(id, a));
   // Expeditionen zählen nicht zu „mehr zu entdecken“: Sie stehen selbst im Buch und gehen nicht über einen Ausflug.
@@ -286,7 +298,7 @@ function seite(stand: Spielstand, ziel: AusflugszielId): AbenteuerbuchSeite | nu
 /** Das Abenteuerbuch: sichtbare Seiten und die Zahl neuer Einträge. */
 export function abenteuerbuch(stand: Spielstand): Abenteuerbuch {
   const seiten = ZIELE.flatMap((z) => seite(stand, z) ?? []);
-  return { seiten, neu: seiten.reduce((n, s) => n + s.eintraege.filter((e) => e.neu).length, 0), mehrText: ABENTEUER_TEXTE.mehrZuEntdecken };
+  return { seiten, neu: seiten.reduce((n, s) => n + s.eintraege.filter((e) => e.neu).length, 0), mehrText: ABENTEUER_TEXTE.mehrZuEntdecken, andererWegText: ABENTEUER_TEXTE.andererWeg };
 }
 
 /** Eine Seite des Buchs, oder `null`, wenn es sie (noch) nicht gibt. */

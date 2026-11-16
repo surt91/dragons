@@ -4,7 +4,8 @@
   Wirkungen). Solange sie aussteht, gehen „Weiter“ und weitere besondere Tage nicht – die Szene bleibt auch nach dem
   Schließen bzw. Laden erhalten.
 
-  Eine gesperrte Wahl nennt, was fehlt (Grund des Kerns). Eine Wahl mit Probe (ADR 0024) nennt Name und Art der Probe
+  Eine Wahl, die nur manche Drachen haben (ADR 0032), steht nur da, wenn sie offen ist, mit dem Vermerk des Kerns
+  („Weil Funkel mutig ist.“). Eine gesperrte Wahl nennt, was fehlt (Grund des Kerns). Eine Wahl mit Probe (ADR 0024) nennt Name und Art der Probe
   und wie es der Drache allein schaffte (leicht, machbar, schwer); dann gibt es zwei Wege: selbst spielen (Probe-Fenster
   mit dem Minispiel) oder den Drachen allein lassen.
 -->
@@ -97,6 +98,7 @@
                 {@const einschaetzung = allein[stelle] ?? null}
                 <div class="wahl-probe" data-wahl-probe={w.index} data-probe-art={w.probe.art}>
                   <p class="wahl-text"><strong>{buchstabe(stelle)}</strong> {w.text}</p>
+                  {#if w.geoeffnet}<p class="klein" data-geoeffnet>{w.geoeffnet}</p>{/if}
                   <p class="klein">
                     Probe: {w.probe.name}<Info von={PROBEN_ART[w.probe.art].info} />{art ? ` · ${art}` : ''}{#if einschaetzung}
                       {' · '}<span data-einschaetzung={einschaetzung}>allein {EINSCHAETZUNG[einschaetzung]}</span><Info von="probenEinschaetzung" />{/if}
@@ -108,7 +110,7 @@
                 </div>
               {:else}
                 <Aktionsknopf grund={pruefeAusflugswahl(s, w.index)} onclick={() => waehle(w.index)}>
-                  <span class="wahl-text"><strong>{buchstabe(stelle)}</strong> {w.text}</span>
+                  <span class="wahl-text"><strong>{buchstabe(stelle)}</strong> {w.text}{#if w.geoeffnet}<span class="klein wahl-vermerk" data-geoeffnet> · {w.geoeffnet}</span>{/if}</span>
                 </Aktionsknopf>
               {/if}
             {/each}
@@ -166,6 +168,9 @@
     white-space: normal;
     height: auto;
     padding-block: 0.5rem;
+  }
+  .wahl-vermerk {
+    font-style: italic;
   }
   .wahl-text strong {
     margin-right: 0.4rem;

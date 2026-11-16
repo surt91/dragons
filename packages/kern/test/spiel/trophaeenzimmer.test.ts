@@ -148,6 +148,12 @@ describe('Pokalschrank', () => {
     const v = vieleTrophaeen();
     const s: Spielstand = { ...v, wettbewerb: { ...v.wettbewerb, ausgestellt: ['stapel:dorf:schau:3'] } };
     expect(trophaeenzimmer(s).pokalschrank.stuecke.map((x) => x.schluessel)).toEqual(['trophaee:stapel:dorf:schau:3']);
+    // sie gilt als eigene Wahl; „von selbst einräumen“ stellt wieder die wertvollsten auf und löscht das alte Feld
+    expect(trophaeenzimmer(s).pokalschrank.automatisch).toBe(false);
+    const zurueck = raeumePokalschrankAutomatisch(s);
+    expect('ausgestellt' in zurueck.wettbewerb).toBe(false);
+    expect(trophaeenzimmer(zurueck).pokalschrank.automatisch).toBe(true);
+    expect(trophaeenzimmer(zurueck).pokalschrank.stuecke.length).toBeGreaterThan(1);
   });
 
   it('selbst einräumen: Sperrgründe, Umstellen, und die automatische Belegung wird zur eigenen', () => {

@@ -467,7 +467,8 @@ export function trophaeenzimmer(stand: Spielstand): TrophaeenzimmerInfo {
   for (const x of liste) if (x.platz !== null) rahmen[x.platz] = x;
   return {
     stufe: gebaeudeStufe(stand, 'kontor'),
-    pokalschrank: { mass: masse.pokalschrank, stuecke: am('pokalschrank'), automatisch: e.automatisch },
+    // eine Wahl aus dem früheren Regal ist auch eine eigene: „von selbst“ heißt nur, dass die wertvollsten Stücke stehen
+    pokalschrank: { mass: masse.pokalschrank, stuecke: am('pokalschrank'), automatisch: e.automatisch && !Array.isArray(stand.wettbewerb.ausgestellt) },
     vitrine: { mass: masse.vitrine, stuecke: am('vitrine') },
     ehrenplatz: am('ehrenplatz')[0] ?? null,
     truhe: e.stuecke.filter((s) => s.ort === null),
@@ -572,10 +573,15 @@ export function legeInsLager(stand: Spielstand, stueck: Ausstellstueck): Spielst
   return mitZimmer(stand, speichere(stand, e, stueckSchluessel(stueck), e.automatisch && stueck.art !== 'trophaee'));
 }
 
-/** Wieder automatisch: Im Pokalschrank stehen die wertvollsten Stücke, große oben (die eigene Anordnung entfällt). */
+/**
+ * Wieder automatisch: Im Pokalschrank stehen die wertvollsten Stücke, große oben. Die eigene Anordnung entfällt, ebenso
+ * eine Wahl aus dem früheren Regal im Kontor (`wettbewerb.ausgestellt`; das optionale Feld fällt weg).
+ */
 export function raeumePokalschrankAutomatisch(stand: Spielstand): Spielstand {
   const z = zimmerVon(stand);
-  return z.pokalschrank === null ? stand : mitZimmer(stand, { ...z, pokalschrank: null });
+  const { ausgestellt, ...wettbewerb } = stand.wettbewerb;
+  const ohneRegal = ausgestellt === undefined ? stand : { ...stand, wettbewerb };
+  return z.pokalschrank === null ? ohneRegal : mitZimmer(ohneRegal, { ...z, pokalschrank: null });
 }
 
 /**

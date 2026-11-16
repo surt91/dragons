@@ -57,10 +57,15 @@
  *   ein Brief eines Rivalen in der Post liegt (ADR 0027): Bilanzen mit mehreren Begegnungen, das Aushängeschild von
  *   Haus Ammerland im letzten Jahr (mit Nachfolger), heute ist Festtag und ein selbst geführter Start wartet; die Briefe
  *   der Rivalen sind ungelesen, die übrige Post gelesen
+ * - `kontor`: der Stand `rivalen` mit voller Pinnwand und Aktenschrank (ADR 0030): Zeitungsausschnitte über Rivalen
+ *   (Jahreswechsel und letzter Festtag), heute Festtag mit offenem Selbst-Führen, ein laufender Lehrauftrag, ein Drache
+ *   auf Expedition zu den Kristallhöhlen, der Himmelsgletscher bekannt und das Wrack als Gerücht (nachgetragen: die
+ *   Gerüchte; das Seil fehlt). Einem Rivalen mit Züchter ist das Gestüt noch nicht begegnet: Ergebnisse aus Feldern mit
+ *   ihm sind weggelassen (nachgetragen), er hat noch keine Akte. Die Pinnwand ist ungesehen (alle Zettel neu)
  */
 import {
   DISZIPLINEN, type Disziplin, GERAETE, type GeraetId, type PartnerArt, type SpielArt, type Spielstand, type StartErgebnis, type Zeitraumbericht, baueAus, behalteJungtier, benenneDrache,
-  aushaengeschilderImFeld, bereiteStartVor, bestaetigeZuwendung, kalender, bruteAus, bruthausInfo, deckkatalog, eigeneDrachen, festtagInWoche, freieBoxen,
+  RIVALEN, RIVALEN_MIT_GESICHT, type RivaleId, aushaengeschilderImFeld, feldBesetzung, rivaleBegegnet, veranstaltung, bereiteStartVor, bestaetigeZuwendung, kalender, bruteAus, bruthausInfo, deckkatalog, eigeneDrachen, festtagInWoche, freieBoxen,
   freieZuchtbuchPlaetze, gibEiAb, kaufeDrache, kaufeGeraet, istZuchtreif, kinderstubeInfo, lebensphase, markiereGelesen, naechsteWoche,
   neuesSpiel, pflegeBrut, pruefeAusbrueten, pruefeEintragung, pruefeKauf, pruefeStart, pruefeVerpaarung, setzeSchwerpunkt, stallDrachen,
   standardArtVon, stellePersonalEin, type AusflugszielId, type GeruechtId, type ProbenAusfuehrung, ausflugsProbe, beginneAusflug, besondereTage,
@@ -69,7 +74,7 @@ import {
 
 const DEMO_NAMEN = [
   'start', 'schlupf', 'kinderstube', 'erwachsen', 'ausgebaut', 'zucht', 'jungtiere', 'lindwurm', 'zielschiessen', 'trainingsplatz', 'trophaeenzimmer',
-  'abenteuer', 'proben', 'expedition', 'rivalen',
+  'abenteuer', 'proben', 'expedition', 'rivalen', 'kontor',
 ] as const;
 export type DemoName = (typeof DEMO_NAMEN)[number];
 
@@ -739,9 +744,36 @@ function rivalenDemo(): Demo {
   return { stand: s, bericht };
 }
 
+function kontorDemo(): Demo {
+  let { stand: s, bericht } = rivalenDemo();
+  // ein Rivale ohne Akte: Ergebnisse aus Feldern mit ihm sind weggelassen (nachgetragen). Gewählt wird der, ohne den die
+  // meisten Ergebnisse bleiben; es bleiben Begegnungen mit mindestens zwei anderen Rivalen.
+  const ohne = (id: RivaleId): Spielstand => {
+    const def = RIVALEN.find((r) => r.id === id);
+    const mitIhm = (vId: string) => feldBesetzung(s.zufall.seed, veranstaltung(vId)).some((x) => x.rivale === def);
+    return { ...s, wettbewerb: { ...s.wettbewerb, ergebnisse: s.wettbewerb.ergebnisse.filter((e) => !mitIhm(e.veranstaltungId)) } };
+  };
+  const kandidat = [...RIVALEN_MIT_GESICHT].map((id) => ohne(id))
+    .filter((x) => RIVALEN_MIT_GESICHT.filter((id) => rivaleBegegnet(x, id)).length >= 2)
+    .sort((a, b) => b.wettbewerb.ergebnisse.length - a.wettbewerb.ergebnisse.length)[0];
+  if (kandidat) s = kandidat;
+  s = reich(s, 8000);
+  // Lehrauftrag am Großen Flugparcours
+  for (const g of ['flugparcours', 'flugparcours'] as const) s = versuche(s, (x) => baueAus(x, g));
+  s = lehre(s, 'flugjockey-wendel').stand;
+  // nachgetragen: die Gerüchte vom Wrack (Schatzsuche, das Seil fehlt), von den Kristallhöhlen und vom Himmelsgletscher
+  const geruechte: GeruechtId[] = ['wrack', 'kristallhoehlen', 'gletscher'];
+  s = { ...s, ausfluege: { ...s.ausfluege, geruechte: [...new Set([...s.ausfluege.geruechte, ...geruechte])] } };
+  for (const g of ['laterne', 'proviant'] as const) s = versuche(s, (x) => kaufeGegenstand(x, g));
+  const reisender = eigeneDrachen(s).find((d) => pruefeExpedition(s, 'kristallhoehlen', d.id, 3) === null && !s.wettbewerb.offeneStarts.some((x) => x.drachenId === d.id));
+  if (reisender) s = versuche(s, (x) => brecheAuf(x, 'kristallhoehlen', reisender.id, 3));
+  return { stand: s, bericht };
+}
+
 export const DEMOS: Readonly<Record<DemoName, () => Demo>> = {
   start, schlupf, kinderstube, erwachsen, ausgebaut, zucht, jungtiere, lindwurm, zielschiessen, trainingsplatz: trainingsplatzDemo,
   trophaeenzimmer: trophaeenzimmerDemo, abenteuer: abenteuerDemo, proben: probenDemo, expedition: expeditionDemo, rivalen: rivalenDemo,
+  kontor: kontorDemo,
 };
 
 /**

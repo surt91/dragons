@@ -16,6 +16,8 @@
  * - Kinderstube im Vorführstand `erwachsen`: Jungtier im Bruthaus anklicken, vermitteln.
  * - Vorbereiteter Spielstand laden (Menü), einmal „Weiter“, archivierte Rangliste eines alten Festtags.
  * - Zielschießen (ADR 0018) im Vorführstand `zielschiessen`: drittes Plakat, Minispiel im Testmodus, Ergebnis.
+ * - Arbeitswand im Kontor (ADR 0030) im Vorführstand `kontor`: Zettel an der Pinnwand (neue mit roter Nadel) → Klick
+ *   öffnet die Übersicht → ein Hinweis führt ins Abenteuerbuch → zurück → Aktenschrank (ein Rivale ohne Akte) → Dossier.
  * - Trophäenzimmer (ADR 0023, ADR 0026) im Vorführstand `trophaeenzimmer`: durch die Tür im Kontor; freie Plätze erst
  *   beim Zeigen; im Raum ziehen mit echter Mausbewegung in vielen Schritten (aus der Leiste der Truhe in die Vitrine,
  *   von der Vitrine auf einen Ehrenplatz, zurück in die Truhe) und – in Chromium – mit dem Finger (Berührungsereignisse);
@@ -759,7 +761,7 @@ test('Zielschießen am Anschlagbrett', { tag: '@rauch' }, async ({ page }) => {
   await s.schliesseAlles();
 });
 
-test('Rivalen: Aushängeschild am Anschlagbrett und in der Rangliste, Rivalen-Karte, Brief, Festtag austragen', async ({ page }) => {
+test('Rivalen: Aushängeschild am Anschlagbrett und in der Rangliste, Dossier, Brief, Festtag austragen', async ({ page }) => {
   const s = await neuerSpieler(page);
   // Vorführstand „rivalen“ (ADR 0027): Festtag im zweiten Jahr, Briefe der Rivalen in der Post
   await s.gehe('/?demo=rivalen#/stadt?fenster=anschlagbrett');
@@ -772,16 +774,16 @@ test('Rivalen: Aushängeschild am Anschlagbrett und in der Rangliste, Rivalen-Ka
   pruefe((await s.zaehle('[data-fensterschicht] [data-rangliste] [data-aushaengeschild]')) > 0, 'in der Rangliste steht ein Aushängeschild');
   await s.foto('40-rivalen-rangliste');
   pruefe(await s.klickeSelektor('[data-fensterschicht] [data-rangliste] [data-aushaengeschild]'), 'Klick auf das Aushängeschild');
-  pruefe(await s.warteAuf(`document.querySelector('[data-fensterschicht] [data-rivalenkarte]') !== null`, 5000), 'die Rivalen-Karte öffnet sich');
-  pruefe((await s.fensterText()).includes('Bilanz'), 'die Karte zeigt die Bilanz');
-  await s.foto('41-rivalen-karte');
+  pruefe(await s.warteAuf(`document.querySelector('[data-fensterschicht] [data-rivalenkarte]') !== null`, 5000), 'das Dossier öffnet sich');
+  pruefe((await s.fensterText()).includes('Bilanz'), 'das Dossier zeigt die Bilanz');
+  await s.foto('41-rivalen-dossier');
   await s.schliesseAlles();
-  // Brief eines Rivalen: zeigt sein Aushängeschild und führt zur Karte
+  // Brief eines Rivalen: zeigt sein Aushängeschild und führt zum Dossier
   // neue Adresse (anderer Suchteil), damit die Seite neu lädt und das Fenster aus der Adresse öffnet
   await s.gehe('/?demo=rivalen&teil=brief#/kontor?fenster=brief:rivale');
   pruefe(await s.warteAuf(`document.querySelector('[data-fensterschicht] [data-briefbild][data-aushaengeschild]') !== null`, 5000), 'Brief eines Rivalen mit seinem Aushängeschild');
-  pruefe(await s.klickeKnopf('Rivalen-Karte'), 'Brief → Rivalen-Karte');
-  pruefe(await s.warteAuf(`document.querySelector('[data-fensterschicht] [data-rivalenkarte]') !== null`, 5000), 'Rivalen-Karte aus dem Brief');
+  pruefe(await s.klickeKnopf('Dossier'), 'Brief → Dossier');
+  pruefe(await s.warteAuf(`document.querySelector('[data-fensterschicht] [data-rivalenkarte]') !== null`, 5000), 'Dossier aus dem Brief');
   await s.schliesseAlles();
   // Festtag austragen (der selbst geführte Start läuft im Testmodus)
   await s.gehe('/?demo=rivalen&teil=festtag#/stadt?fenster=anschlagbrett');
@@ -795,6 +797,47 @@ test('Rivalen: Aushängeschild am Anschlagbrett und in der Rangliste, Rivalen-Ka
   }
   pruefe(ergebnisTitel(titel), `Ergebnisfenster nach dem Festtag: „${titel}“`);
   await s.setzeHash('#/stadt');
+  await s.schliesseAlles();
+});
+
+test('Arbeitswand im Kontor: Pinnwand → Hinweis im Abenteuerbuch → zurück; Aktenschrank → Dossier (ADR 0030)', async ({ page }) => {
+  const s = await neuerSpieler(page);
+  // Vorführstand „kontor“: volle Pinnwand (alle Zettel neu), Aktenschrank mit einem Rivalen ohne Akte
+  await s.gehe('/?demo=kontor#/kontor');
+  pruefe(await s.raumBereit(), 'Kontor bereit');
+  const zettel = await s.zaehle('[data-buehne] [data-id^="zettel-"]:not([data-id$="-neu"])');
+  pruefe(zettel >= 6 && zettel <= 8, `sechs bis acht Zettel an der Pinnwand (${zettel})`);
+  pruefe((await s.zaehle('[data-buehne] [data-id$="-neu"]')) > 0, 'neue Zettel tragen die rote Nadel');
+  await s.foto('120-kontor-pinnwand');
+  // ein Klick auf einen Zettel trifft die Pinnwand dahinter
+  const p = await s.treffer('zettel-0', 'Pinnwand');
+  pruefe(p !== null, 'über einem Zettel sagt die Statuszeile „Pinnwand“');
+  await s.klickeBuehne(p![0], p![1]);
+  pruefe((await s.warteAufFenster((t) => t === 'Pinnwand', 5000)) === 'Pinnwand', 'Klick öffnet die Übersicht');
+  for (const g of ['hinweise', 'unterwegs', 'festtag', 'laufendes', 'zeitung']) {
+    pruefe((await s.zaehle(`[data-fensterschicht] [data-pinnwand-gruppe="${g}"]`)) === 1, `Gruppe „${g}“`);
+  }
+  pruefe((await s.zaehle('[data-fensterschicht] [data-pinnwand-gruppe="auftraege"]')) === 0, 'ohne Aufträge keine leere Gruppe');
+  pruefe((await s.zaehle('[data-fensterschicht] [data-neu]')) > 0, 'was neu war, bleibt im offenen Fenster markiert');
+  await s.foto('121-pinnwand-uebersicht');
+  // ein Hinweis führt ins Abenteuerbuch, Schließen zurück zur Pinnwand
+  pruefe(await s.klickeSelektor('[data-fensterschicht] [data-pinnwand-eintrag="geruecht"]'), 'Hinweis anklicken');
+  pruefe((await s.warteAufFenster((t) => t === 'Abenteuerbuch', 5000)) === 'Abenteuerbuch', 'Hinweis → Abenteuerbuch');
+  await s.taste('Escape');
+  pruefe((await s.warteAufFenster((t) => t === 'Pinnwand', 5000)) === 'Pinnwand', 'zurück zur Pinnwand');
+  await s.taste('Escape');
+  pruefe(await s.warteAuf(`document.querySelectorAll('[data-buehne] [data-id$="-neu"]').length === 0`, 5000), 'nach dem Ansehen trägt kein Zettel mehr die rote Nadel');
+  // Aktenschrank über die Liste für Tastatur und Bildschirmleser, dann ein Dossier
+  pruefe(await s.hotspot('Aktenschrank'), 'Hotspot „Aktenschrank“');
+  pruefe((await s.warteAufFenster((t) => t === 'Aktenschrank', 5000)) === 'Aktenschrank', 'Aktenschrank öffnet sich');
+  pruefe((await s.zaehle('[data-fensterschicht] [data-akte]')) >= 2, 'mindestens zwei Akten');
+  pruefe((await s.zaehle('[data-fensterschicht] [data-akte-leer]')) === 1, 'ein Rivale hat noch keine Akte');
+  await s.foto('122-aktenschrank');
+  pruefe(await s.klickeKnopf('Dossier'), 'Akte → Dossier');
+  pruefe(await s.warteAuf(`document.querySelector('[data-fensterschicht] [data-rivalenkarte]') !== null`, 5000), 'das Dossier öffnet sich');
+  await s.foto('123-dossier');
+  pruefe(await s.klickeKnopf('Aktenschrank'), 'Dossier → zurück in den Aktenschrank');
+  pruefe((await s.warteAufFenster((t) => t === 'Aktenschrank', 5000)) === 'Aktenschrank', 'wieder im Aktenschrank');
   await s.schliesseAlles();
 });
 

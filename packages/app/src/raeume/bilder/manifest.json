@@ -1967,6 +1967,25 @@
     "breite": 253,
     "hoehe": 378
   },
+  "kontor/arbeitswand": {
+    "datei": "platzhalter/kontor/arbeitswand.svg",
+    "art": "sprite",
+    "breite": 280,
+    "hoehe": 636,
+    "fuss": [
+      0.5,
+      1.0
+    ],
+    "stand": [
+      0.1,
+      0.9
+    ],
+    "schwerpunkt": [
+      0.5,
+      0.5
+    ],
+    "platzhalter": true
+  },
   "kontor/ausblick-fruehling": {
     "datei": "kontor/ausblick-fruehling.webp",
     "art": "hintergrund",
@@ -2113,6 +2132,25 @@
     "hoehe": 900,
     "quelle": "werkzeuge/raeume/umzeichnen.py: kontor/kontor-3 filz-s4"
   },
+  "kontor/nadel-neu": {
+    "datei": "platzhalter/kontor/nadel-neu.svg",
+    "art": "sprite",
+    "breite": 24,
+    "hoehe": 24,
+    "fuss": [
+      0.5,
+      1.0
+    ],
+    "stand": [
+      0.1,
+      0.9
+    ],
+    "schwerpunkt": [
+      0.5,
+      0.5
+    ],
+    "platzhalter": true
+  },
   "kontor/plakette": {
     "datei": "kontor/plakette.webp",
     "art": "sprite",
@@ -2222,456 +2260,6 @@
     "breite": 259,
     "hoehe": 109
   },
-  "kontor/trophaee-championpokal": {
-    "datei": "kontor/trophaee-championpokal.webp",
-    "art": "sprite",
-    "breite": 208,
-    "hoehe": 284,
-    "fuss": [
-      0.4904,
-      1.0
-    ],
-    "stand": [
-      0.226,
-      0.7596
-    ],
-    "schwerpunkt": [
-      0.5017,
-      0.5091
-    ],
-    "quelle": "werkzeuge/raeume/insitu.py: kontor-trophaee-championpokal s3",
-    "schattenVersatz": [
-      -11,
-      -3
-    ],
-    "schatten": "kontor/trophaee-championpokal-schatten"
-  },
-  "kontor/trophaee-championpokal-schatten": {
-    "datei": "kontor/trophaee-championpokal-schatten.webp",
-    "art": "schatten",
-    "breite": 238,
-    "hoehe": 311
-  },
-  "kontor/trophaee-ehrenteller": {
-    "datei": "kontor/trophaee-ehrenteller.webp",
-    "art": "sprite",
-    "breite": 183,
-    "hoehe": 195,
-    "fuss": [
-      0.5165,
-      0.9949
-    ],
-    "stand": [
-      0.1475,
-      0.8852
-    ],
-    "schwerpunkt": [
-      0.4991,
-      0.4992
-    ],
-    "quelle": "werkzeuge/raeume/insitu.py: kontor-trophaee-ehrenteller s5",
-    "schattenVersatz": [
-      -11,
-      -7
-    ],
-    "schatten": "kontor/trophaee-ehrenteller-schatten"
-  },
-  "kontor/trophaee-ehrenteller-schatten": {
-    "datei": "kontor/trophaee-ehrenteller-schatten.webp",
-    "art": "schatten",
-    "breite": 213,
-    "hoehe": 224
-  },
-  "kontor/trophaee-meisterpokal": {
-    "datei": "kontor/trophaee-meisterpokal.webp",
-    "art": "sprite",
-    "breite": 192,
-    "hoehe": 260,
-    "fuss": [
-      0.5078,
-      1.0
-    ],
-    "stand": [
-      0.125,
-      0.8594
-    ],
-    "schwerpunkt": [
-      0.4918,
-      0.5379
-    ],
-    "quelle": "werkzeuge/raeume/insitu.py: kontor-trophaee-meisterpokal s4",
-    "schattenVersatz": [
-      -11,
-      -4
-    ],
-    "schatten": "kontor/trophaee-meisterpokal-schatten"
-  },
-  "kontor/trophaee-meisterpokal-schatten": {
-    "datei": "kontor/trophaee-meisterpokal-schatten.webp",
-    "art": "schatten",
-    "breite": 222,
-    "hoehe": 288
-  },
-  "kontor/trophaee-rennen-gold": {
-    "datei": "kontor/trophaee-rennen-gold.webp",
-    "art": "sprite",
-    "breite": 141,
-    "hoehe": 264,
-    "fuss": [
-      0.4926,
-      1.0
-    ],
-    "stand": [
-      0.1348,
-      0.9007
-    ],
-    "schwerpunkt": [
-      0.506,
-      0.5198
-    ],
-    "quelle": "werkzeuge/raeume/insitu.py: kontor-trophaee-rennen-gold s4",
-    "schattenVersatz": [
-      -8,
-      -4
-    ],
-    "schatten": "kontor/trophaee-rennen-gold-schatten"
-  },
-  "kontor/trophaee-rennen-gold-schatten": {
-    "datei": "kontor/trophaee-rennen-gold-schatten.webp",
-    "art": "schatten",
-    "breite": 165,
-    "hoehe": 291
-  },
-  "kontor/trophaee-rennen-messing": {
-    "datei": "kontor/trophaee-rennen-messing.webp",
-    "art": "sprite",
-    "breite": 130,
-    "hoehe": 250,
-    "fuss": [
-      0.5058,
-      0.996
-    ],
-    "stand": [
-      0.0,
-      0.9154
-    ],
-    "schwerpunkt": [
-      0.4897,
-      0.5155
-    ],
-    "quelle": "werkzeuge/raeume/insitu.py: kontor-trophaee-rennen-messing s3",
-    "schattenVersatz": [
-      -8,
-      -4
-    ],
-    "schatten": "kontor/trophaee-rennen-messing-schatten"
-  },
-  "kontor/trophaee-rennen-messing-schatten": {
-    "datei": "kontor/trophaee-rennen-messing-schatten.webp",
-    "art": "schatten",
-    "breite": 153,
-    "hoehe": 276
-  },
-  "kontor/trophaee-rennen-zinn": {
-    "datei": "kontor/trophaee-rennen-zinn.webp",
-    "art": "sprite",
-    "breite": 136,
-    "hoehe": 225,
-    "fuss": [
-      0.4485,
-      0.9956
-    ],
-    "stand": [
-      0.0074,
-      0.8971
-    ],
-    "schwerpunkt": [
-      0.4781,
-      0.5243
-    ],
-    "quelle": "werkzeuge/raeume/insitu.py: kontor-trophaee-rennen-zinn s3",
-    "schattenVersatz": [
-      -9,
-      -4
-    ],
-    "schatten": "kontor/trophaee-rennen-zinn-schatten"
-  },
-  "kontor/trophaee-rennen-zinn-schatten": {
-    "datei": "kontor/trophaee-rennen-zinn-schatten.webp",
-    "art": "schatten",
-    "breite": 160,
-    "hoehe": 252
-  },
-  "kontor/trophaee-rosette-bronze": {
-    "datei": "kontor/trophaee-rosette-bronze.webp",
-    "art": "sprite",
-    "breite": 141,
-    "hoehe": 252,
-    "fuss": [
-      0.4681,
-      0.996
-    ],
-    "stand": [
-      0.0355,
-      0.9716
-    ],
-    "schwerpunkt": [
-      0.4987,
-      0.4808
-    ],
-    "quelle": "werkzeuge/raeume/insitu.py: kontor-trophaee-rosette-bronze s3",
-    "schattenVersatz": [
-      -11,
-      -6
-    ],
-    "schatten": "kontor/trophaee-rosette-bronze-schatten"
-  },
-  "kontor/trophaee-rosette-bronze-schatten": {
-    "datei": "kontor/trophaee-rosette-bronze-schatten.webp",
-    "art": "schatten",
-    "breite": 171,
-    "hoehe": 281
-  },
-  "kontor/trophaee-rosette-silber": {
-    "datei": "kontor/trophaee-rosette-silber.webp",
-    "art": "sprite",
-    "breite": 139,
-    "hoehe": 250,
-    "fuss": [
-      0.4748,
-      0.996
-    ],
-    "stand": [
-      0.036,
-      0.964
-    ],
-    "schwerpunkt": [
-      0.499,
-      0.4777
-    ],
-    "quelle": "werkzeuge/raeume/insitu.py: kontor-trophaee-rosette-silber s4",
-    "schattenVersatz": [
-      -11,
-      -6
-    ],
-    "schatten": "kontor/trophaee-rosette-silber-schatten"
-  },
-  "kontor/trophaee-rosette-silber-schatten": {
-    "datei": "kontor/trophaee-rosette-silber-schatten.webp",
-    "art": "schatten",
-    "breite": 169,
-    "hoehe": 279
-  },
-  "kontor/trophaee-schau-gold": {
-    "datei": "kontor/trophaee-schau-gold.webp",
-    "art": "sprite",
-    "breite": 150,
-    "hoehe": 253,
-    "fuss": [
-      0.4746,
-      0.996
-    ],
-    "stand": [
-      0.08,
-      0.88
-    ],
-    "schwerpunkt": [
-      0.4943,
-      0.5246
-    ],
-    "quelle": "werkzeuge/raeume/insitu.py: kontor-trophaee-schau-gold s4",
-    "schattenVersatz": [
-      -11,
-      -4
-    ],
-    "schatten": "kontor/trophaee-schau-gold-schatten"
-  },
-  "kontor/trophaee-schau-gold-schatten": {
-    "datei": "kontor/trophaee-schau-gold-schatten.webp",
-    "art": "schatten",
-    "breite": 180,
-    "hoehe": 279
-  },
-  "kontor/trophaee-schau-messing": {
-    "datei": "kontor/trophaee-schau-messing.webp",
-    "art": "sprite",
-    "breite": 154,
-    "hoehe": 249,
-    "fuss": [
-      0.4949,
-      0.996
-    ],
-    "stand": [
-      0.1104,
-      0.8831
-    ],
-    "schwerpunkt": [
-      0.4985,
-      0.4849
-    ],
-    "quelle": "werkzeuge/raeume/insitu.py: kontor-trophaee-schau-messing s4",
-    "schattenVersatz": [
-      -11,
-      -5
-    ],
-    "schatten": "kontor/trophaee-schau-messing-schatten"
-  },
-  "kontor/trophaee-schau-messing-schatten": {
-    "datei": "kontor/trophaee-schau-messing-schatten.webp",
-    "art": "schatten",
-    "breite": 183,
-    "hoehe": 277
-  },
-  "kontor/trophaee-schau-zinn": {
-    "datei": "kontor/trophaee-schau-zinn.webp",
-    "art": "sprite",
-    "breite": 151,
-    "hoehe": 181,
-    "fuss": [
-      0.4868,
-      0.9945
-    ],
-    "stand": [
-      0.1656,
-      0.8212
-    ],
-    "schwerpunkt": [
-      0.4932,
-      0.4299
-    ],
-    "quelle": "werkzeuge/raeume/insitu.py: kontor-trophaee-schau-zinn s4",
-    "schattenVersatz": [
-      -11,
-      -7
-    ],
-    "schatten": "kontor/trophaee-schau-zinn-schatten"
-  },
-  "kontor/trophaee-schau-zinn-schatten": {
-    "datei": "kontor/trophaee-schau-zinn-schatten.webp",
-    "art": "schatten",
-    "breite": 181,
-    "hoehe": 211
-  },
-  "kontor/trophaee-urkunde": {
-    "datei": "kontor/trophaee-urkunde.webp",
-    "art": "sprite",
-    "breite": 169,
-    "hoehe": 209,
-    "fuss": [
-      0.4885,
-      0.9952
-    ],
-    "stand": [
-      0.0888,
-      0.9941
-    ],
-    "schwerpunkt": [
-      0.4914,
-      0.4986
-    ],
-    "quelle": "werkzeuge/raeume/insitu.py: kontor-trophaee-urkunde s4",
-    "schattenVersatz": [
-      -10,
-      -7
-    ],
-    "schatten": "kontor/trophaee-urkunde-schatten"
-  },
-  "kontor/trophaee-urkunde-schatten": {
-    "datei": "kontor/trophaee-urkunde-schatten.webp",
-    "art": "schatten",
-    "breite": 197,
-    "hoehe": 239
-  },
-  "kontor/trophaee-zielschiessen-gold": {
-    "datei": "kontor/trophaee-zielschiessen-gold.webp",
-    "art": "sprite",
-    "breite": 134,
-    "hoehe": 258,
-    "fuss": [
-      0.4779,
-      1.0
-    ],
-    "stand": [
-      0.0075,
-      1.0
-    ],
-    "schwerpunkt": [
-      0.4963,
-      0.5362
-    ],
-    "quelle": "werkzeuge/raeume/insitu.py: kontor-trophaee-zielschiessen-gold s5",
-    "schattenVersatz": [
-      -10,
-      -4
-    ],
-    "schatten": "kontor/trophaee-zielschiessen-gold-schatten"
-  },
-  "kontor/trophaee-zielschiessen-gold-schatten": {
-    "datei": "kontor/trophaee-zielschiessen-gold-schatten.webp",
-    "art": "schatten",
-    "breite": 163,
-    "hoehe": 286
-  },
-  "kontor/trophaee-zielschiessen-messing": {
-    "datei": "kontor/trophaee-zielschiessen-messing.webp",
-    "art": "sprite",
-    "breite": 132,
-    "hoehe": 255,
-    "fuss": [
-      0.5119,
-      1.0
-    ],
-    "stand": [
-      0.0227,
-      0.9773
-    ],
-    "schwerpunkt": [
-      0.5014,
-      0.4682
-    ],
-    "quelle": "werkzeuge/raeume/insitu.py: kontor-trophaee-zielschiessen-messing s5",
-    "schattenVersatz": [
-      -11,
-      -6
-    ],
-    "schatten": "kontor/trophaee-zielschiessen-messing-schatten"
-  },
-  "kontor/trophaee-zielschiessen-messing-schatten": {
-    "datei": "kontor/trophaee-zielschiessen-messing-schatten.webp",
-    "art": "schatten",
-    "breite": 163,
-    "hoehe": 285
-  },
-  "kontor/trophaee-zielschiessen-zinn": {
-    "datei": "kontor/trophaee-zielschiessen-zinn.webp",
-    "art": "sprite",
-    "breite": 136,
-    "hoehe": 197,
-    "fuss": [
-      0.5478,
-      1.0
-    ],
-    "stand": [
-      0.0,
-      1.0
-    ],
-    "schwerpunkt": [
-      0.4903,
-      0.5084
-    ],
-    "quelle": "werkzeuge/raeume/insitu.py: kontor-trophaee-zielschiessen-zinn s3",
-    "schattenVersatz": [
-      -11,
-      -7
-    ],
-    "schatten": "kontor/trophaee-zielschiessen-zinn-schatten"
-  },
-  "kontor/trophaee-zielschiessen-zinn-schatten": {
-    "datei": "kontor/trophaee-zielschiessen-zinn-schatten.webp",
-    "art": "schatten",
-    "breite": 166,
-    "hoehe": 228
-  },
   "kontor/tuer-trophaeenzimmer": {
     "datei": "kontor/tuer-trophaeenzimmer.webp",
     "art": "sprite",
@@ -2690,6 +2278,63 @@
       0.4889
     ],
     "quelle": "werkzeuge/raeume/insitu.py: kontor-tuer-trophaeenzimmer s4"
+  },
+  "kontor/zettel-ausschnitt": {
+    "datei": "platzhalter/kontor/zettel-ausschnitt.svg",
+    "art": "sprite",
+    "breite": 112,
+    "hoehe": 76,
+    "fuss": [
+      0.5,
+      1.0
+    ],
+    "stand": [
+      0.1,
+      0.9
+    ],
+    "schwerpunkt": [
+      0.5,
+      0.5
+    ],
+    "platzhalter": true
+  },
+  "kontor/zettel-brief": {
+    "datei": "platzhalter/kontor/zettel-brief.svg",
+    "art": "sprite",
+    "breite": 92,
+    "hoehe": 120,
+    "fuss": [
+      0.5,
+      1.0
+    ],
+    "stand": [
+      0.1,
+      0.9
+    ],
+    "schwerpunkt": [
+      0.5,
+      0.5
+    ],
+    "platzhalter": true
+  },
+  "kontor/zettel-zettel": {
+    "datei": "platzhalter/kontor/zettel-zettel.svg",
+    "art": "sprite",
+    "breite": 80,
+    "hoehe": 104,
+    "fuss": [
+      0.5,
+      1.0
+    ],
+    "stand": [
+      0.1,
+      0.9
+    ],
+    "schwerpunkt": [
+      0.5,
+      0.5
+    ],
+    "platzhalter": true
   },
   "kontor/zuchtbuch": {
     "datei": "kontor/zuchtbuch.webp",

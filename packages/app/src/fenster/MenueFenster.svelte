@@ -53,7 +53,8 @@
       { name: 'Truhe', fenster: { art: 'finanzen' } },
       { name: 'Zuchtnotizbuch', fenster: { art: 'notizbuch' } },
       { name: 'Ahnengalerie', fenster: { art: 'notizbuch', reiter: 'ahnen' } },
-      { name: 'Rivalen', fenster: { art: 'notizbuch', reiter: 'rivalen' } },
+      { name: 'Aktenschrank', fenster: { art: 'aktenschrank' } },
+      { name: 'Pinnwand', fenster: { art: 'pinnwand' } },
       { name: 'Handbuch', fenster: { art: 'handbuch' } },
     ] },
     { raum: 'trophaeenzimmer', ort: 'Trophäenzimmer', eintraege: [

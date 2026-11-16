@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import {
   type GeraetId, type Spielstand, baueAus, beendeWoche, kalender, kapazitaet, kaufeGeraet, kinderstubenPlaetze, neuesSpiel, stallDrachen,
-  stellePersonalEin, TROPHAEEN, markiereAlleGelesen, trophaeenzimmer, ungelesenePost,
+  stellePersonalEin, PINNWAND, markiereAlleGelesen, pinnwand, sehePinnwandAn, ungelesenePost,
 } from '@drachen/kern';
-import { BILDER, bild, erstesBild, gibtBild, hintergrundBilder, kachelLagen, spriteGroesse } from '../src/raeume/bilder.ts';
+import { BILDER, bild, erstesBild, gibtBild, istPlatzhalter, hintergrundBilder, kachelLagen, spriteGroesse } from '../src/raeume/bilder.ts';
 import { NAVIGATION, RAEUME, szeneFuer, zurueckAus } from '../src/raeume/index.ts';
 import type { Objekt, Szene, Variante } from '../src/raeume/typen.ts';
 import { BUEHNE } from '../src/raeume/typen.ts';
@@ -17,9 +17,8 @@ import { type Rechteck, objektRahmen, polygonRahmen } from '../src/raeume/geomet
 import { ankerReihe } from '../src/raeume/hilfen.ts';
 import { boxtuerZustand, jungtierTuerHoehe } from '../src/raeume/stall.ts';
 import { tuerHoehe } from '@drachen/darstellung';
-import { postHoehe } from '../src/raeume/kontor.ts';
-import { trophaeenRequisit } from '../src/raeume/trophaeen.ts';
-import { KONTOR_BREITE, KONTOR_VARIANTEN } from '../src/raeume/daten/kontor.ts';
+import { ARBEITSWAND_SKIZZE, postHoehe } from '../src/raeume/kontor.ts';
+import { ARBEITSWAND, KONTOR_BREITE, KONTOR_VARIANTEN, ZETTEL } from '../src/raeume/daten/kontor.ts';
 import { weltBreite } from '../src/lib/komponenten/buehnenpassung.ts';
 import { feuerStufe } from '../src/raeume/bruthaus.ts';
 import { imGehege } from '../src/raeume/haendlerhof.ts';
@@ -27,6 +26,7 @@ import { HAENDLERHOF } from '../src/raeume/daten/haendlerhof.ts';
 import { drachenMassstab, referenzDarstellung } from '../src/raeume/drachenmassstab.ts';
 import { BRUT, aussehenVon, reineArt } from '@drachen/kern';
 import { RAUM_IDS, type RaumId, fensterAusText } from '../src/lib/fenster.ts';
+import { DEMOS } from '../src/lib/demo.ts';
 
 const reich = (s: Spielstand, geld = 99999): Spielstand => ({ ...s, gestuet: { ...s.gestuet, geld } });
 const alleVarianten = (): Variante[] => Object.values(RAEUME).flatMap((r) => [...r.varianten]);
@@ -35,6 +35,8 @@ const ids = (sz: Szene) => sz.objekte.map((o) => o.id);
 
 /** Spielstand für die Kurzformen der Fenster-Adressen. */
 const stand0 = neuesSpiel(1);
+/** Kontor mit voller Pinnwand und Aktenschrank (ADR 0030). */
+const mitPinnwand = DEMOS.kontor().stand;
 
 describe('Raumdaten', () => {
   it('jede Variante nennt nur Bilder aus dem Manifest, auch für alle Jahreszeiten', () => {
@@ -486,7 +488,7 @@ describe('Szenen aus dem Spielstand', () => {
     }
   });
 
-  it('Kontor: gemalter Poststapel in der Höhe der ungelesenen Briefe, gemalter Kalender, Pokalschrank leer', () => {
+  it('Kontor: gemalter Poststapel in der Höhe der ungelesenen Briefe, gemalter Kalender, keine Trophäen', () => {
     const sz = szeneFuer('kontor', start);
     const ungelesen = start.post.filter((b) => !b.gelesen).length;
     const stapel = objekteArt(sz, 'bild').find((o) => o.id === 'poststapel')!;
@@ -537,40 +539,69 @@ describe('Szenen aus dem Spielstand', () => {
     expect(voll.gruss).toBe(arm.gruss);
   });
 
-  it('Kontor: der Schrank zeigt den Pokalschrank des Trophäenzimmers, höchstens acht, Form nach Disziplin, Material nach Liga', () => {
-    // je Liga ein anderer Drache: zwei Siege je Disziplin machen noch keinen Champion (der hätte einen Championpokal)
-    const ergebnis = (liga: 'dorf' | 'regional' | 'koeniglich', disziplin: 'schau' | 'rennen', platz: number, woche: number) => ({
-      startId: `S${woche}${liga}${disziplin}${platz}`, veranstaltungId: `V${woche}${liga}${disziplin}${platz}`, veranstaltung: 'Fest', liga, disziplin,
-      festtag: `F${woche}`, meisterschaft: false, fuehrung: 'selbst' as const, drachenId: `D${liga.length}`, woche, p: 0.5, quelleP: 'spieler' as const, ergebnis: 1,
-      platz, teilnehmer: 8, rangliste: [], preisgeld: 0, rufAenderung: 0, erfahrung: 0,
-    });
-    const ergebnisse = (['dorf', 'regional', 'koeniglich'] as const).flatMap((liga, i) => (['schau', 'rennen'] as const)
-      .flatMap((d) => [1, 1, 2, 3].map((platz, k) => ergebnis(liga, d, platz, i * 10 + k))));
-    const s: Spielstand = { ...start, wettbewerb: { ...start.wettbewerb, ergebnisse } };
-    // Formen und Material sind gemalte Bilder je Disziplin und Liga (in situ im Pokalschrank gezeichnet)
-    const sz = szeneFuer('kontor', s);
-    const pokale = objekteArt(sz, 'bild').filter((o) => o.id.startsWith('pokal-'));
-    const imSchrank = trophaeenzimmer(s).pokalschrank.stuecke;
-    expect(pokale).toHaveLength(Math.min(8, imSchrank.length));
-    expect(pokale.length).toBeGreaterThan(4);
-    for (const p of pokale) expect(gibtBild(p.bild), p.bild).toBe(true);
-    // oberstes Fach zuerst: dort stehen die großen Stücke der Königlichen Liga (das wertvollste steht von selbst auf dem
-    // Ehrenplatz des Trophäenzimmers, ADR 0026)
-    expect(pokale[0]!.bild).toBe('kontor/trophaee-schau-gold');
-    // Stapel: Plakette mit der Anzahl vor dem Fuß
-    expect(objekteArt(sz, 'bild').find((o) => o.id === 'plakette-0')?.beschriftung?.zeilen[0]?.text).toBe('2×');
-    expect(pokale.some((p) => p.bild.endsWith('-messing'))).toBe(true);
-    const erste = imSchrank[0]!;
-    if (erste.art !== 'trophaee') throw new Error('Trophäe erwartet');
-    expect(trophaeenRequisit(erste.trophaee)).toMatchObject({ typ: 'trophaee', art: 'pokal', disziplin: 'schau', material: 'gold', krone: true, anzahl: 2 });
-    for (const v of KONTOR_VARIANTEN) expect(ankerReihe(v, 'pokal'), v.id).toHaveLength(TROPHAEEN.regalPlaetze);
-    // jedes Stück und der Schrank führen ins Trophäenzimmer
-    expect(pokale.every((p) => p.hotspot?.aktion.art === 'raum' && p.hotspot.aktion.raum === 'trophaeenzimmer')).toBe(true);
-    expect(sz.flaechen.find((f) => f.id === 'pokalschrank')?.hotspot.aktion).toEqual({ art: 'raum', raum: 'trophaeenzimmer' });
-    // die Wahl aus dem früheren Regal gilt im automatischen Pokalschrank weiter
-    const alt: Spielstand = { ...s, wettbewerb: { ...s.wettbewerb, ausgestellt: ['stapel:dorf:schau:3'] } };
-    const eins = objekteArt(szeneFuer('kontor', alt), 'bild').filter((o) => o.id.startsWith('pokal-'));
-    expect(eins.map((p) => p.bild)).toEqual(['kontor/trophaee-rosette-bronze']);
+  it('Kontor: Arbeitswand statt Schrank – Skizze, die dringendsten Zettel an der Pinnwand, Aktenschrank; keine Trophäen (ADR 0030)', () => {
+    for (const s of [start, mitPinnwand]) {
+      const sz = szeneFuer('kontor', s);
+      expect(ids(sz).filter((i) => i.startsWith('pokal-') || i.startsWith('plakette-'))).toHaveLength(0);
+      expect(sz.flaechen.find((f) => f.id === 'pokalschrank')).toBeUndefined();
+      expect(sz.flaechen.find((f) => f.id === 'pinnwand')?.hotspot.aktion).toEqual({ art: 'fenster', fenster: { art: 'pinnwand' } });
+      expect(sz.flaechen.find((f) => f.id === 'aktenschrank')?.hotspot.aktion).toEqual({ art: 'fenster', fenster: { art: 'aktenschrank' } });
+      // bis zum Neumalen deckt die Skizze den gemalten Schrank ab und ist als Platzhalter vermerkt
+      const skizze = objekteArt(sz, 'bild').find((o) => o.id === 'arbeitswand')!;
+      expect(skizze.bild).toBe(ARBEITSWAND_SKIZZE);
+      expect(skizze.platzhalter === true).toBe(istPlatzhalter(ARBEITSWAND_SKIZZE));
+      const r = objektRahmen(skizze)!;
+      const dx = sz.variante.anker['arbeitswand']!.x - ARBEITSWAND.skizze.x;
+      expect(r.x0).toBeLessThanOrEqual(1310 + dx);
+      expect(r.x1).toBeGreaterThanOrEqual(1562 + dx);
+      expect(r.y0).toBeLessThanOrEqual(100);
+      expect(r.y1).toBeGreaterThanOrEqual(720);
+      // Zettel: die ersten nach Dringlichkeit, Form nach Art, vor der Skizze, ohne eigenen Hotspot (Klick trifft die Pinnwand)
+      const p = pinnwand(s);
+      const zettel = objekteArt(sz, 'bild').filter((o) => /^zettel-\d+$/.test(o.id));
+      expect(zettel).toHaveLength(Math.min(PINNWAND.imRaum, p.eintraege.length));
+      const pw = polygonRahmen(sz.variante.flaechen['pinnwand']!);
+      zettel.forEach((z, i) => {
+        expect(z.bild).toBe(`kontor/zettel-${p.imRaum[i]!.form}`);
+        expect(z.hotspot).toBeUndefined();
+        expect(z.z!).toBeGreaterThan(skizze.y);
+        const zr = objektRahmen(z)!;
+        expect(zr.x0 >= pw.x0 && zr.x1 <= pw.x1 && zr.y0 >= pw.y0 && zr.y1 <= pw.y1, z.id).toBe(true);
+      });
+      expect(ids(sz).filter((i) => i.endsWith('-neu'))).toHaveLength(p.imRaum.filter((e) => e.neu).length);
+    }
+    expect(pinnwand(mitPinnwand).eintraege.length).toBeGreaterThan(1);
+    // nach dem Ansehen trägt kein Zettel mehr die rote Nadel
+    expect(ids(szeneFuer('kontor', sehePinnwandAn(mitPinnwand))).filter((i) => i.endsWith('-neu'))).toHaveLength(0);
+    for (const v of KONTOR_VARIANTEN) expect(ankerReihe(v, 'zettel'), v.id).toHaveLength(PINNWAND.imRaum);
+    // die Zettelplätze überdecken sich nicht (auch nicht in der größten Form)
+    const breit = Math.max(...Object.values(ZETTEL).map((z) => z.b));
+    const hoch = Math.max(...Object.values(ZETTEL).map((z) => z.h));
+    const plaetze = ARBEITSWAND.zettel;
+    for (let i = 0; i < plaetze.length; i++) {
+      for (let k = i + 1; k < plaetze.length; k++) {
+        const [a, b] = [plaetze[i]!, plaetze[k]!];
+        expect(Math.abs(a[0] - b[0]) >= breit || Math.abs(a[1] - b[1]) >= hoch, `${i}/${k}`).toBe(true);
+      }
+    }
+    // Zettelbilder im Seitenverhältnis, in dem sie gemalt bzw. skizziert sind
+    for (const [form, m] of Object.entries(ZETTEL)) {
+      const e = bild(`kontor/zettel-${form}`);
+      expect(e.breite / e.hoehe, form).toBeCloseTo(m.b / m.h, 1);
+    }
+  });
+
+  it('Kontor: dieselbe Arbeitswand wie werkzeuge/raeume/layout.py (Bildliste für das Neumalen)', () => {
+    const fs = (globalThis as unknown as { process: { getBuiltinModule(n: string): { readFileSync(p: URL, k: 'utf8'): string } } }).process.getBuiltinModule('node:fs');
+    const layout = fs.readFileSync(new URL('../../../werkzeuge/raeume/layout.py', import.meta.url), 'utf8');
+    const aw = layout.slice(layout.indexOf('KONTOR_ARBEITSWAND = {')).replace(/\s+/g, ' ');
+    const tupel = (xs: readonly number[]) => `(${xs.join(', ')})`;
+    expect(aw).toContain(`"skizze": ${tupel([ARBEITSWAND.skizze.x, ARBEITSWAND.skizze.y, ARBEITSWAND.skizze.b])},`);
+    expect(aw).toContain(`"pinnwand": ${tupel(ARBEITSWAND.pinnwand)},`);
+    expect(aw).toContain(`"aktenschrank": ${tupel(ARBEITSWAND.aktenschrank)},`);
+    expect(aw).toContain(`"zettel": [${ARBEITSWAND.zettel.map(tupel).join(', ')}],`);
+    expect(aw).toContain(`"versatz": {${KONTOR_VARIANTEN.map((v, i) => `${i + 1}: ${v.anker['arbeitswand']!.x - ARBEITSWAND.skizze.x}`).join(', ')}},`);
+    expect(aw).toContain(`"zettelformen": {${Object.entries(ZETTEL).map(([f, m]) => `"${f}": (${m.b}, ${m.h})`).join(', ')}},`);
   });
 
   it('Stadt: keine Drachen auf der Übersicht, Gehege und Händlerin führen in den Händlerhof; gemalte Aushänge', () => {

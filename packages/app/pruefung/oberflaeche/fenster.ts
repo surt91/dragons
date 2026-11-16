@@ -171,18 +171,26 @@ export const FENSTER: Eintrag[] = [
   ['59z-brief-unterwegs', '?demo=expedition#/kontor?fenster=brief:unterwegs'],
   ['59z2-brief-rueckkehr', '?demo=expedition#/kontor?fenster=brief:rueckkehr'],
   ['59z3-bauplaene-werkbank', '?demo=ausgebaut#/kontor?fenster=bauplaene'],
-  // Rivalen mit Gesichtern (ADR 0027, Vorführstand `rivalen`): Rangliste mit Aushängeschild, Anschlagbrett, Rivalen-Karte,
-  // Übersicht im Bücherregal, Brief eines Rivalen, Jahreswertung mit Verweisen
+  // Rivalen mit Gesichtern (ADR 0027, Vorführstand `rivalen`): Rangliste mit Aushängeschild, Anschlagbrett, Dossier
+  // (früher Rivalen-Karte), Aktenschrank (ADR 0030), Brief eines Rivalen, Jahreswertung mit Verweisen
   ['66-rivalen-ergebnis', '?demo=rivalen#/kontor?fenster=ergebnis:letzter', [1600, 900], { aufklappen: 'details', zeige: '[data-aushaengeschild]' }],
   ['66b-rivalen-anschlagbrett', '?demo=rivalen#/stadt?fenster=anschlagbrett'],
   ['66c-rivalen-anschlagbrett-1280', '?demo=rivalen#/stadt?fenster=anschlagbrett', [1280, 720]],
   ['66d-rivalen-karte', '?demo=rivalen#/kontor?fenster=rivale:ammerland'],
   ...([[1280, 720], [1920, 1080]] as [number, number][]).map(([b, h]): Eintrag => [`66e-rivalen-karte-${b}x${h}`, '?demo=rivalen#/kontor?fenster=rivale:wolkenweid', [b, h]]),
-  ['66f-rivalen-uebersicht', '?demo=rivalen#/kontor?fenster=notizbuch:rivalen'],
-  ['66g-rivalen-uebersicht-1280', '?demo=rivalen#/kontor?fenster=notizbuch:rivalen', [1280, 720]],
+  ['66f-rivalen-aktenschrank', '?demo=rivalen#/kontor?fenster=aktenschrank'],
+  ['66g-rivalen-aktenschrank-1280', '?demo=rivalen#/kontor?fenster=aktenschrank', [1280, 720]],
   ['66h-rivalen-brief', '?demo=rivalen#/kontor?fenster=brief:rivale'],
   ['66i-rivalen-jahreswertung', '?demo=rivalen#/kontor?fenster=jahreswertung'],
   ['66j-rivalen-karte-unbekannt', '?demo=start#/kontor?fenster=rivale:glutgrund'],
+  // Arbeitswand im Kontor (ADR 0030, Vorführstand `kontor`): Übersicht der Pinnwand leer (nur der Festtag) und gefüllt,
+  // Aktenschrank mit einem Rivalen ohne Akte, Dossier
+  ['67-pinnwand-leer', '?demo=start#/kontor?fenster=pinnwand'],
+  ['67b-pinnwand', '?demo=kontor#/kontor?fenster=pinnwand'],
+  ...([[1280, 720], [1920, 1080]] as [number, number][]).map(([b, h]): Eintrag => [`67c-pinnwand-${b}x${h}`, '?demo=kontor#/kontor?fenster=pinnwand', [b, h]]),
+  ['67d-aktenschrank', '?demo=kontor#/kontor?fenster=aktenschrank'],
+  ['67e-aktenschrank-1280', '?demo=kontor#/kontor?fenster=aktenschrank', [1280, 720]],
+  ['67f-dossier', '?demo=kontor#/kontor?fenster=rivale:kaltfurt'],
   ['60-uebersicht', '?demo=ausgebaut#/hof'],
   ['61-uebersicht-hotspots', '?demo=ausgebaut#/hof?hotspots'],
   ['62-stall', '?demo=ausgebaut#/stall'],
@@ -213,6 +221,8 @@ export const FENSTER: Eintrag[] = [
   // Kontor-Panorama (Bauwinkel rechts) in den Prüfformaten
   ...([[1280, 1024], [1920, 1080], [2560, 1080]] as [number, number][]).map(([b, h]): Eintrag => [`7-kontor-rechts-${b}x${h}`, '?demo=ausgebaut#/kontor?blick=1', [b, h]]),
   ['7-haendlerin-1920x1080', '?demo=ausgebaut#/haendlerhof?fenster=haendler', [1920, 1080]],
+  // Kontor mit Arbeitswand (ADR 0030): Pinnwand mit vielen Zetteln und Aktenschrank in allen Stufen und Prüfformaten
+  ...[1, 2, 3].flatMap((stufe) => FORMATE.map(([b, h]): Eintrag => [`7-kontor-arbeitswand-${stufe}-${b}x${h}`, `?demo=kontor&stufen=kontor:${stufe}#/kontor`, [b, h]])),
 ];
 
 /**

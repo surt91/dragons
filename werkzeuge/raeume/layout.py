@@ -410,6 +410,23 @@ LABOR_WERKECKE = {
 }
 
 
+# Arbeitswand im Kontor (ADR 0030): an der Stelle des früheren Schranks (gemalt x 1310 … 1562, y 100 … 720) oben die
+# Pinnwand (Korkfläche im Holzrahmen, ohne eingemalte Zettel – die setzt die App an `zettel`), darunter der Aktenschrank
+# (Fuß auf dem Boden vor der Fußleiste). Bühnen-x im Kern (Bild-x = Kern-x + 344), je Stufe um `versatz` verschoben wie
+# der frühere Schrank. `skizze`: Fuß-x, Fuß-y und Breite der Platzhalter-Skizze, die den Schrank bis zum Neumalen
+# abdeckt. `zettel`: Fußpunkte (unten Mitte) der Zettelplätze, dringendster zuerst; `zettelformen`: Größe je Form (b, h)
+# in Bühnenpixeln. Gleiche Werte: ARBEITSWAND und ZETTEL in packages/app/src/raeume/daten/kontor.ts
+# (test/raeume.test.ts gleicht ab).
+KONTOR_ARBEITSWAND = {
+    "skizze": (1436, 728, 280),
+    "pinnwand": (1318, 112, 1554, 410),
+    "aktenschrank": (1336, 432, 1536, 722),
+    "zettel": [(1376, 190), (1440, 196), (1502, 186), (1366, 288), (1432, 294), (1498, 284), (1440, 386)],
+    "versatz": {1: 0, 2: -3, 3: 2},
+    "zettelformen": {"zettel": (40, 52), "ausschnitt": (56, 38), "brief": (46, 60)},
+}
+
+
 # Wandkarte im Kontor (Fenster `karte`): Lage der Ausflugsziele, des Gestüts und der Stadt als Anteil des Bildes (u, v;
 # Norden oben). Dieselben Werte in packages/app/src/lib/karte.ts (`ZIEL_LAGE`, `GESTUET_LAGE`, `STADT_LAGE`), der Test
 # test/karte-bild.test.ts gleicht ab. Erzeugt in 1216 × 912 (Vielfache von 16), geliefert in 1200 × 900.

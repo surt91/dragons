@@ -23,8 +23,11 @@ import { anker, anzahl, drachenAussehen, flaeche, grundSzene, requisite } from '
 import { PLAKETTE_FLAECHE, erinnerungBild, stueckAnsicht, stueckMass, stueckText } from './trophaeen.ts';
 import type { Anker, Flaeche, Hotspot, Objekt, RaumDef, RaumKontext, Szene, Variante } from './typen.ts';
 
-/** Ersatz für ein Wandstück ohne eigenes Bild (`trophaeenzimmer/wandstueck-<id>`): die gerahmte Urkunde, als Platzhalter vermerkt. */
-const WANDSTUECK_ERSATZ = 'kontor/trophaee-urkunde';
+/**
+ * Ersatz für ein Wandstück ohne eigenes Bild (`trophaeenzimmer/wandstueck-<id>`): die gerahmte Urkunde des ersten
+ * Meistertitels, als Platzhalter vermerkt.
+ */
+const WANDSTUECK_ERSATZ = 'trophaeenzimmer/wandstueck-meisterurkunde';
 /** Höhe der Plakette eines Stapels (Bühnenpixel). */
 const PLAKETTE_HOEHE = 27;
 
@@ -60,7 +63,7 @@ export function stueckFuss(v: Variante, z: ReturnType<typeof trophaeenzimmer>, s
 
 /** Ein Stück als Bühnenobjekt in seiner Darstellungsgröße (`stueckMass`) mit dem Fuß auf (x, y). */
 export function stueckObjekt(s: AusstellstueckInfo, id: string, ankerId: string, x: number, y: number, hotspot?: Hotspot): Objekt[] {
-  const a = stueckAnsicht(s, 'zimmer');
+  const a = stueckAnsicht(s);
   const m = stueckMass(s);
   const hs = hotspot ? { hotspot } : {};
   switch (a.art) {

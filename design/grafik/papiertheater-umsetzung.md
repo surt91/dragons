@@ -24,7 +24,7 @@ Bei Zweifeln: den Auftraggeber fragen. Was offen ist, steht in [Abschnitt 7](#7-
 | Fliegen | Muss funktionieren. Gelöst als zweite Figur desselben Drachen aus der Flugpose. |
 | Arten | Himmelsdrache schlank in drei Bögen, Lindwurm lang in zwei Bögen (Formen stehen im Kern). |
 | Oberfläche | Vollständig im Stil, Richtung „Zuchtbuch“: liniertes Papier, Etiketten als Knöpfe, Griffregister, Federschraffur, Stempel und Abzeichen. Kein Bühnenrahmen. Fensterarten je nach Inhalt (Buch, Blatt, Pergament, Zettel), siehe [Abschnitt 5.3](#53-oberfläche). |
-| Bildmodell | Qwen-Image 2.1 Turbo über den lokalen ComfyUI-Server. Die nicht-kommerzielle Lizenz ist vom Auftraggeber akzeptiert. Keine OpenAI- oder andere externe Bild-API ohne Rückfrage. |
+| Bildmodell | Zweigleisig (Entscheidung des Auftraggebers 2026-11-22): **Qwen-Image 2.1 Turbo** (lokaler ComfyUI-Server, nicht-kommerzielle Lizenz akzeptiert) für Panoramen, Kachel-Abschnitte, In-situ-Umbauten und Batch-Serien; **Nano Banana** (Antigravity `image-generator`) für Abenteuer-Szenenbilder im Standardformat, Porträts und einzelne Schaustücke/Fundstücke. Keine anderen externen Bild-APIs (z. B. OpenAI) ohne Rückfrage. |
 | Zwischenstände | `main` darf während der Umsetzung alte und neue Bilder mischen. Am Ende muss alles einheitlich sein ([Arbeitspaket 7](#arbeitspaket-7-abschluss)). |
 
 Vorbilder zum Ansehen:

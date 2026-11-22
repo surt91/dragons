@@ -22,8 +22,9 @@
   import { erfahrungText } from '../lib/disziplinen.ts';
   import { oberflaeche } from '../lib/oberflaeche.svelte.ts';
   import type { SteckbriefReiter } from '../lib/fenster.ts';
+  import { genZusatz } from '../lib/katalog.ts';
   import {
-    alterText, attributName, datumText, formatAnteil, formatGold, genZusatz, genotypText, geschlechtText, geschlechtZeichen, krankheitName,
+    alterText, attributName, datumText, formatAnteil, formatGold, genotypText, geschlechtText, geschlechtZeichen, krankheitName,
     locusName, phaseName, quelleText, traegerText, zertifikatText,
   } from '../lib/texte.ts';
 

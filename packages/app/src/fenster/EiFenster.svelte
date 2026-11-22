@@ -17,11 +17,11 @@
   import Aktionsknopf from '../lib/komponenten/Aktionsknopf.svelte';
   import Info from '../lib/komponenten/Info.svelte';
   import Piktogramm from '../lib/komponenten/Piktogramm.svelte';
-  import type { InfoSchluessel } from '../lib/katalog.ts';
+  import { type InfoSchluessel, genZusatz } from '../lib/katalog.ts';
   import { spiel } from '../lib/spiel.svelte.ts';
   import { oberflaeche } from '../lib/oberflaeche.svelte.ts';
   import { gelegeVon, schaleText } from '../lib/zucht.ts';
-  import { attributName, datumText, formatAnteil, formatGold, genZusatz } from '../lib/texte.ts';
+  import { attributName, datumText, formatAnteil, formatGold } from '../lib/texte.ts';
 
   interface Props {
     eiId: string;

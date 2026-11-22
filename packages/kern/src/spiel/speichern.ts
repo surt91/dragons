@@ -338,22 +338,24 @@ export function deserialisiere(text: string, migrationen: Readonly<Record<number
   if (wappen !== undefined && !(Object.hasOwn(WAPPEN_FARBEN, wappen.feld) && Object.hasOwn(WAPPEN_FARBEN, wappen.figur) && Object.hasOwn(WAPPEN_SYMBOLE, wappen.symbol))) {
     throw new Spielfehler('ungueltigerSpielstand', 'Unbekanntes Wappen.');
   }
-  for (const d of Object.values(stand.drachen ?? {})) {
-    if (!d.genom || typeof d.genom !== 'object' || !Array.isArray(d.genom.autosomen) || !Array.isArray(d.genom.gonosomen)) {
-      throw new Spielfehler('ungueltigerSpielstand', `Genom von ${d.id} fehlt oder ist unlesbar.`);
+  const pruefeGenomEintrag = (label: string, genom: unknown): void => {
+    if (!genom || typeof genom !== 'object' || !Array.isArray((genom as Drache['genom']).autosomen) || !Array.isArray((genom as Drache['genom']).gonosomen)) {
+      throw new Spielfehler('ungueltigerSpielstand', `Genom von ${label} fehlt oder ist unlesbar.`);
     }
-    const fehler = pruefeGenom(d.genom);
-    if (fehler.length > 0) throw new Spielfehler('ungueltigerSpielstand', `Genom von ${d.id} fehlerhaft: ${fehler[0]}`);
-  }
+    const fehler = pruefeGenom(genom as Drache['genom']);
+    if (fehler.length > 0) throw new Spielfehler('ungueltigerSpielstand', `Genom von ${label} fehlerhaft: ${fehler[0]}`);
+  };
+  for (const d of Object.values(stand.drachen ?? {})) pruefeGenomEintrag(d.id, d.genom);
+  for (const e of Object.values(stand.eier ?? {})) pruefeGenomEintrag(`Ei ${e.id}`, e.genom);
+  for (const a of stand.markt?.angebot ?? []) pruefeGenomEintrag(`Angebot ${a.drache.id}`, a.drache.genom);
   return stand;
 }
 
 /**
  * Füllt Felder auf, die mit einer Aufzählung wachsen (Kern-Regel 5): die Erfahrung je Disziplin (`DISZIPLINEN`) aller
  * Drachen im Stand und im Angebot der Händler; fehlt eine Disziplin, beginnt sie bei 0. Ebenso die Stufe je Gebäude
- * (`GEBAEUDE`): Fehlt ein Gebäude (etwa die Anlagen des Trainingsplatzes in älteren Ständen), ist es nicht gebaut
- * (Stufe 0). Arbeitet auf dem fertig migrierten Stand in heutiger Form, ist also keine Migration. Liefert denselben
- * Stand, wenn nichts fehlt.
+ * (`GEBAEUDE`): Fehlt ein Gebäude in einem älteren Stand, bekommt es seine Startstufe (`GEBAEUDE[g].start`). Arbeitet
+ * auf dem fertig migrierten Stand in heutiger Form, ist also keine Migration. Liefert denselben Stand, wenn nichts fehlt.
  */
 export function ergaenzeAufzaehlungen(stand: Spielstand): Spielstand {
   const voll = (d: Drache): Drache => {
@@ -374,7 +376,7 @@ export function ergaenzeAufzaehlungen(stand: Spielstand): Spielstand {
   const gebaeude: Partial<Record<GebaeudeId, number>> = stand.gebaeude ?? {};
   const fehlend = (Object.keys(GEBAEUDE) as GebaeudeId[]).filter((g) => typeof gebaeude[g] !== 'number');
   const mitGebaeuden = fehlend.length === 0 ? stand.gebaeude
-    : { ...stand.gebaeude, ...Object.fromEntries(fehlend.map((g) => [g, 0])) } as Record<GebaeudeId, number>;
+    : { ...stand.gebaeude, ...Object.fromEntries(fehlend.map((g) => [g, GEBAEUDE[g].start])) } as Record<GebaeudeId, number>;
   if (!geaendert && mitGebaeuden === stand.gebaeude) return stand;
   return { ...stand, drachen, markt: { ...stand.markt, angebot }, gebaeude: mitGebaeuden };
 }

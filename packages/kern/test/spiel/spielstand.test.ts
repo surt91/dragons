@@ -216,6 +216,19 @@ describe('Speichern und Laden', () => {
     const kaputt = JSON.parse(serialisiere(s));
     kaputt.stand.drachen.D1.genom = { ...s.drachen.D1!.genom, autosomen: [] };
     expect(() => deserialisiere(JSON.stringify(kaputt))).toThrow(/Genom/);
+    const kaputtEi = JSON.parse(serialisiere(s));
+    const eiId = Object.keys(kaputtEi.stand.eier)[0]!;
+    kaputtEi.stand.eier[eiId].genom = { ...s.eier[eiId]!.genom, autosomen: [] };
+    expect(() => deserialisiere(JSON.stringify(kaputtEi))).toThrow(/Genom/);
+    const kaputtMarkt = JSON.parse(serialisiere(s));
+    kaputtMarkt.stand.markt.angebot[0].drache.genom = { ...s.markt.angebot[0]!.drache.genom, autosomen: [] };
+    expect(() => deserialisiere(JSON.stringify(kaputtMarkt))).toThrow(/Genom/);
+    const ohneGebaeude = JSON.parse(serialisiere(s));
+    delete ohneGebaeude.stand.gebaeude.sonnenwiese;
+    delete ohneGebaeude.stand.gebaeude.kampfring;
+    const aufgefuellt = deserialisiere(JSON.stringify(ohneGebaeude));
+    expect(aufgefuellt.gebaeude.sonnenwiese).toBe(1);
+    expect(aufgefuellt.gebaeude.kampfring).toBe(0);
   });
 
   it('migriert Spielstände der Version 2 (Futter-Prägung) und spielt sie weiter', () => {

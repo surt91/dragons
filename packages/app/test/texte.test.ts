@@ -3,8 +3,9 @@ import {
   type Genom, SCHWIERIGKEITEN, SCHWIERIGKEIT_REIHENFOLGE, auspraegungImTier, erzeugeGruender, erzeugeZufall, fuenfStufen, genotyp, neuesSpiel,
 } from '@drachen/kern';
 import { gradSpielSatz } from '../src/lib/gruendung.ts';
+import { genZusatz } from '../src/lib/katalog.ts';
 import {
-  ART_GENITIV, alterText, datumText, deckungText, genZusatz, groessenFaktor, wertMitte, wertText, zertifikatText,
+  ART_GENITIV, alterText, datumText, deckungText, groessenFaktor, wertMitte, wertText, zertifikatText,
 } from '../src/lib/texte.ts';
 
 describe('Anzeigetexte', () => {

@@ -5,7 +5,8 @@
 <script lang="ts">
   import type { BekannterGenotyp, LocusId } from '@drachen/kern';
   import Info from './Info.svelte';
-  import { genKurz, genZusatz, locusName } from '../texte.ts';
+  import { genZusatz } from '../katalog.ts';
+  import { genKurz, locusName } from '../texte.ts';
 
   interface Props {
     gene: readonly (readonly [LocusId, BekannterGenotyp])[];

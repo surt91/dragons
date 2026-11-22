@@ -10,7 +10,7 @@
  * führt im Zettel zum Handbuch.
  */
 
-import type { LocusId, SpielArt, WerkstattGen } from '@drachen/kern';
+import type { AuspraegungArt, LocusId, SpielArt, WerkstattGen } from '@drachen/kern';
 import { aufzaehlung, wirkungText } from './texte.ts';
 
 export type Thema = 'zeit' | 'drachen' | 'arten' | 'festtage' | 'abenteuer' | 'zucht' | 'brut' | 'labor' | 'gestuet' | 'gruendung' | 'bedienung';
@@ -290,6 +290,21 @@ export const ART_INFO: Readonly<Record<SpielArt, InfoSchluessel>> = {
 export const ZWISCHENFORM_INFO: Readonly<Partial<Record<LocusId, InfoSchluessel>>> = {
   WING: 'stummelfluegel',
 };
+
+/**
+ * Ausprägung neben dem Genotyp, wo sie mehr sagt als die Allele: verdeckte Gene („verdeckt: Segelflügel“ beim
+ * Lindwurm) und mischerbige Gene mit Zwischenform („Stummelflügel“). Text und Art liefert der Kern (`auspraegung` und
+ * `auspraegungArt` am bekannten Genotyp bzw. am Befund im Ei).
+ */
+export function genZusatz(locus: LocusId, g: { readonly auspraegung: string | null; readonly auspraegungArt: AuspraegungArt | null }): { text: string; info: InfoSchluessel | null } | null {
+  if (g.auspraegung === null) return null;
+  switch (g.auspraegungArt) {
+    case null: case 'offen': return null;
+    case 'verdeckt': return { text: g.auspraegung, info: 'verdeckteAnlage' };
+    case 'zwischenform': return { text: g.auspraegung, info: ZWISCHENFORM_INFO[locus] ?? null };
+    default: return g.auspraegungArt satisfies never;
+  }
+}
 
 export const istInfoSchluessel = (s: string): s is InfoSchluessel => Object.hasOwn(KATALOG, s);
 

@@ -65,22 +65,33 @@ function zustandsHalte(stand: Spielstand, ausgaben: number): Halt[] {
 
   // Offene Entscheidungen (Block Zucht).
   for (const e of offeneEntscheidungen(stand)) {
-    if (e.art === 'eiLagert') {
-      liste.push(halt('gelege', `ei:${e.bezug}`, e.text, 'bruthaus', { eiId: e.bezug, entscheidung: true, dringend: e.dringend }));
-    } else if (e.art === 'namenGeben') {
-      const d = stand.drachen[e.bezug];
-      const ort = d && lebensphase(d, stand.woche) === 'schluepfling' ? 'bruthaus' : d?.kinderstube ? 'kinderstube' : 'box';
-      liste.push(halt('namenGeben', `name:${e.bezug}`, e.text, ort, { drachenId: e.bezug, entscheidung: true }));
-    } else if (e.art === 'kinderstube') {
-      liste.push(halt('kinderstube', `kinderstube:${e.bezug}`, e.text, 'kinderstube', { drachenId: e.bezug, entscheidung: true, dringend: e.dringend }));
-    } else if (e.art === 'verpaarung') {
-      // Einmal je Legepause: Der Anlass hängt am letzten Gelege.
-      const d = stand.drachen[e.bezug];
-      liste.push(halt('verpaarung', `verpaarung:${e.bezug}:${d?.letztesGelege ?? 'nie'}`, e.text, 'box', { drachenId: e.bezug, entscheidung: true }));
-    } else if (e.art === 'zuchtbuch') {
-      liste.push(halt('brief', `zuchtbuch:${e.bezug}`, e.text, 'post', { briefId: e.bezug, entscheidung: true }));
-    } else if (e.art === 'farbschlag') {
-      liste.push(halt('farbschlag', `farbschlag:${e.bezug}`, e.text, 'verbandshaus', { entscheidung: true }));
+    switch (e.art) {
+      case 'eiLagert':
+        liste.push(halt('gelege', `ei:${e.bezug}`, e.text, 'bruthaus', { eiId: e.bezug, entscheidung: true, dringend: e.dringend }));
+        break;
+      case 'namenGeben': {
+        const d = stand.drachen[e.bezug];
+        const ort = d && lebensphase(d, stand.woche) === 'schluepfling' ? 'bruthaus' : d?.kinderstube ? 'kinderstube' : 'box';
+        liste.push(halt('namenGeben', `name:${e.bezug}`, e.text, ort, { drachenId: e.bezug, entscheidung: true }));
+        break;
+      }
+      case 'kinderstube':
+        liste.push(halt('kinderstube', `kinderstube:${e.bezug}`, e.text, 'kinderstube', { drachenId: e.bezug, entscheidung: true, dringend: e.dringend }));
+        break;
+      case 'verpaarung': {
+        // Einmal je Legepause: Der Anlass hängt am letzten Gelege.
+        const d = stand.drachen[e.bezug];
+        liste.push(halt('verpaarung', `verpaarung:${e.bezug}:${d?.letztesGelege ?? 'nie'}`, e.text, 'box', { drachenId: e.bezug, entscheidung: true }));
+        break;
+      }
+      case 'zuchtbuch':
+        liste.push(halt('brief', `zuchtbuch:${e.bezug}`, e.text, 'post', { briefId: e.bezug, entscheidung: true }));
+        break;
+      case 'farbschlag':
+        liste.push(halt('farbschlag', `farbschlag:${e.bezug}`, e.text, 'verbandshaus', { entscheidung: true }));
+        break;
+      default:
+        e.art satisfies never;
     }
   }
 

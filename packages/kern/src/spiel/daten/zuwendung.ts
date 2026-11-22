@@ -307,7 +307,7 @@ export const TECHNIK = {
 // ---------------------------------------------------------------- Schauvorbereitung und Brutpflege
 
 export const SCHAUVORBEREITUNG = {
-  /** Glanz und Präsentation: Schau-Basiswert am nächsten Festtag +3 % je Tag. */
+  /** Glanz und Präsentation: hebt den Schau-Basiswert am nächsten Festtag je Tag um diesen Anteil. */
   bonusJeTag: 0.02,
   /** Höchstens zwei Tage für denselben Festtag. */
   maxTage: 2,

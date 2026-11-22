@@ -3,11 +3,10 @@
  * Spielregeln stehen im Kern; hier wird nur übersetzt und formatiert.
  */
 import {
-  ATTRIBUTE, AUFZUCHT, type AttributId, type AuspraegungArt, type BekannterGenotyp, type Drache, ERBKRANKHEITEN, FUTTER, GERAETE,
+  ATTRIBUTE, AUFZUCHT, type AttributId, type BekannterGenotyp, type Drache, ERBKRANKHEITEN, FUTTER, GERAETE,
   JAHRESZEIT_NAMEN, type Jahreszeit, LEBENSPHASEN, type Lebensphase, type LocusId, type Naehrstoff,
   type RivalenBilanz, type SpielArt, type TraegerAnzeige, type Wirkung, type WirkungsZiel, type WertAnzeige, type Zertifikat, allelDef, kalender, locusDef,
 } from '@drachen/kern';
-import { type InfoSchluessel, ZWISCHENFORM_INFO } from './katalog.ts';
 
 const ganz = new Intl.NumberFormat('de-DE', { maximumFractionDigits: 0 });
 const eins = new Intl.NumberFormat('de-DE', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
@@ -133,21 +132,6 @@ export function allelName(locus: LocusId, allel: string): string {
 /** „Albino (a) / normal (A)“ – Allel-Kürzel mit Namen. */
 export function genotypText(locus: LocusId, g: BekannterGenotyp): string {
   return g.allele.map((a) => `${allelName(locus, a)} (${a})`).join(' / ');
-}
-
-/**
- * Ausprägung neben dem Genotyp, wo sie mehr sagt als die Allele: verdeckte Gene („verdeckt: Segelflügel“ beim
- * Lindwurm) und mischerbige Gene mit Zwischenform („Stummelflügel“). Text und Art liefert der Kern (`auspraegung` und
- * `auspraegungArt` am bekannten Genotyp bzw. am Befund im Ei).
- */
-export function genZusatz(locus: LocusId, g: { readonly auspraegung: string | null; readonly auspraegungArt: AuspraegungArt | null }): { text: string; info: InfoSchluessel | null } | null {
-  if (g.auspraegung === null) return null;
-  switch (g.auspraegungArt) {
-    case null: case 'offen': return null;
-    case 'verdeckt': return { text: g.auspraegung, info: 'verdeckteAnlage' };
-    case 'zwischenform': return { text: g.auspraegung, info: ZWISCHENFORM_INFO[locus] ?? null };
-    default: return g.auspraegungArt satisfies never;
-  }
 }
 
 export function quelleText(q: BekannterGenotyp['quelle']): string {

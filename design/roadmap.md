@@ -66,7 +66,7 @@ Der zweite Vertical Slice ist spielbar. Die noch offenen Bildpunkte unten ruhen,
   - Bindung in Stufen, Stimmung, Tagewerke
   - Eigenheiten und Vorlieben (erster Katalog mit 13 wirksamen und 3 charmanten Einträgen)
   - Erfahrung je Disziplin, Lebensbuch, Post statt nur Wochenbericht, Sonnenwiese, Abschied, Ahnengalerie, Pokale
-- [x] Darstellung: Posen (liegend, schlafend, fressend, fliegend, laufend), Animation (Flügelschlag im Rennen, bereits im Minispiel), Eier mit Schalenfarbe aus den Genen, Porträt-Ausschnitt, Bild-Export mit Bodenpunkt ([Aufnahmen](../packages/darstellung/demo/screenshots/))
+- [x] Darstellung: Posen (liegend, schlafend, fressend, fliegend, laufend), Animation (Flügelschlag im Rennen, bereits im Minispiel), Eier mit Schalenfarbe aus den Genen, Porträt-Ausschnitt, Bild-Export mit Bodenpunkt (lokale Aufnahmen: `node packages/app/werkzeuge/demo-aufnehmen.mjs`)
   - noch schwach: angelegte Flügel in kleinen Bildern, schlafender Lindwurm und Himmelsdrache, Hörner beim Fressen, Marmorierung der Eier
 - [x] Werkzeug `werkzeuge/raeume/` (aus dem Spike übernehmen: Prompts als Daten, Varianten per Bearbeitung, Nieten-Filter, Kontaktbogen) und Grundausstattung an Bildern:
   - Übersicht (Sommer, Winter), Stall, Bruthaus, Labor, Kontor, Stadt

@@ -218,18 +218,24 @@ function abdeckungMessen(k: HTMLElement, art: Schnittart): Deckel[] {
 
 /**
  * Eine Spalte nach dem Scrollen: Endet die Sicht mitten in einer Zeile, rückt der Bildlauf ein Stück weiter, bis unten
- * eine freie Kante liegt – in Richtung des letzten Scrollens, wenn dort binnen zwei Zeilen eine liegt, sonst zurück.
+ * eine freie Kante liegt – in Richtung des letzten Scrollens, wenn dort binnen einer kurzen Spanne eine liegt, sonst
+ * in der Gegenrichtung. Ganzzahlige Schritte (`Math.floor` abwärts, `Math.ceil` aufwärts), damit Firefox mit
+ * ganzzahligem `scrollTop` nicht wieder auf eine angeschnittene Zeile rundet.
  */
 function einrasten(k: HTMLElement, abwaerts: boolean): void {
   const grenze = sichtUnten(k);
   const zurueck = grenze - schnittkante(k, grenze);
   if (zurueck < 1) return;
-  const zeile = 2 * parseFloat(getComputedStyle(k).lineHeight || '24') || 48;
+  const stil = getComputedStyle(k);
+  const zeile = Math.max(2 * (parseFloat(stil.lineHeight) || 24), 3 * (parseFloat(stil.fontSize) || 16));
   const platz = k.scrollHeight - k.clientHeight - k.scrollTop;
   const weiter = schnittkante(k, grenze + Math.min(zeile, platz)) - grenze;
-  // höchstens zwei Zeilen: liegt keine freie Kante so nah, bleibt der Bildlauf, wo der Spieler ihn hingestellt hat
-  if (abwaerts && weiter >= 1) k.scrollBy({ top: weiter, behavior: 'instant' });
-  else if (zurueck <= zeile) k.scrollBy({ top: -zurueck, behavior: 'instant' });
+  const ab = Math.floor(weiter);
+  const auf = Math.ceil(zurueck);
+  // höchstens eine kurze Spanne (zwei Zeilen / drei Schriftgrößen): liegt keine freie Kante so nah, bleibt der Bildlauf stehen
+  if (abwaerts && ab >= 1) k.scrollBy({ top: ab, behavior: 'instant' });
+  else if (zurueck <= zeile) k.scrollBy({ top: -auf, behavior: 'instant' });
+  else if (!abwaerts && ab >= 1) k.scrollBy({ top: ab, behavior: 'instant' });
 }
 
 /**
@@ -273,20 +279,39 @@ export function schnittBeobachten(k: HTMLElement, melde: (z: Schnittzustand) => 
   const mut = new MutationObserver(() => messen());
   mut.observe(k, { childList: true, subtree: true });
   const geladen = (): void => messen();
-  const gescrollt = (): void => messen(false);
   // Eingerastet wird nur nach einem Bildlauf des Spielers (Rad, Wischen, Tasten, Leiste ziehen). Ein Bildlauf aus dem
   // Programm (scrollIntoView, Fokus) bleibt, wo er ist: Er zeigt ein bestimmtes Element, und ein Klick dorthin
   // (Durchspieltest) ginge sonst daneben.
+  // Firefox meldet `scrollend` nach dem Mausrad mitunter verzögert oder gar nicht; ein Rückfall-Timer nach dem letzten
+  // `scroll`-Ereignis fängt das ab, ohne laufendes weiches Scrollen zu unterbrechen.
+  const RAST_VERZUG_MS = 100;
   let vomSpieler = false;
-  const eingabe = (): void => {
-    vomSpieler = true;
-  };
+  let rastTimer: ReturnType<typeof setTimeout> | undefined;
   const angehalten = (): void => {
+    clearTimeout(rastTimer);
+    rastTimer = undefined;
+    if (!vomSpieler) {
+      zuletzt = k.scrollTop;
+      return;
+    }
     const abwaerts = k.scrollTop >= zuletzt;
-    zuletzt = k.scrollTop;
-    if (vomSpieler && !ABDECKEN[art] && z.ueberlauf && k.scrollTop + k.clientHeight < k.scrollHeight - 2) einrasten(k, abwaerts);
     vomSpieler = false;
     zuletzt = k.scrollTop;
+    if (!ABDECKEN[art] && z.ueberlauf && k.scrollTop + k.clientHeight < k.scrollHeight - 2) {
+      einrasten(k, abwaerts);
+      zuletzt = k.scrollTop;
+    }
+  };
+  const gescrollt = (): void => {
+    messen(false);
+    if (vomSpieler) {
+      clearTimeout(rastTimer);
+      rastTimer = setTimeout(angehalten, RAST_VERZUG_MS);
+    }
+  };
+  const eingabe = (): void => {
+    vomSpieler = true;
+    clearTimeout(rastTimer);
   };
   const EINGABEN = ['wheel', 'touchmove', 'keydown', 'pointerdown'] as const;
   for (const e of EINGABEN) k.addEventListener(e, eingabe, { passive: true });
@@ -296,6 +321,7 @@ export function schnittBeobachten(k: HTMLElement, melde: (z: Schnittzustand) => 
   void document.fonts?.ready.then(geladen);
   return () => {
     cancelAnimationFrame(geplant);
+    clearTimeout(rastTimer);
     beob.disconnect();
     mut.disconnect();
     k.removeEventListener('load', geladen, true);

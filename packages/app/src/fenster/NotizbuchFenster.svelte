@@ -48,14 +48,26 @@
     {#if notizen.length === 0}
       <p class="leise">Noch keine Einträge.</p>
     {:else}
-      <table class="tabelle">
-        <thead><tr><th scope="col">Drache</th><th scope="col">Gen</th><th scope="col">Genotyp</th><th scope="col">Sicherheit</th></tr></thead>
-        <tbody>
-          {#each notizen as n (`${n.id}-${n.locus}`)}
-            <tr><th scope="row">{n.name}</th><td>{locusName(n.locus)}</td><td>{genotypText(n.locus, n.g)}<br /><span class="klein leise">{n.g.grund}</span></td><td>{n.g.sicherheit >= 1 ? 'sicher' : formatAnteil(n.g.sicherheit)}</td></tr>
-          {/each}
-        </tbody>
-      </table>
+      <!-- Blockliste aus Zeilenblöcken statt <table>, damit auch Firefox im zweispaltigen Buchsatz über beide Seiten umbricht -->
+      <ul class="notiz-tabelle" role="table" aria-label="Erschlossene Gene">
+        <li class="notiz-zeile notiz-kopf" role="row">
+          <span role="columnheader">Drache</span>
+          <span role="columnheader">Gen</span>
+          <span role="columnheader">Genotyp</span>
+          <span role="columnheader">Sicherheit</span>
+        </li>
+        {#each notizen as n (`${n.id}-${n.locus}`)}
+          <li class="notiz-zeile" role="row">
+            <span class="notiz-drache" role="rowheader">{n.name}</span>
+            <span role="cell">{locusName(n.locus)}</span>
+            <span class="notiz-genotyp" role="cell">
+              <span>{genotypText(n.locus, n.g)}</span>
+              <span class="klein leise">{n.g.grund}</span>
+            </span>
+            <span role="cell">{n.g.sicherheit >= 1 ? 'sicher' : formatAnteil(n.g.sicherheit)}</span>
+          </li>
+        {/each}
+      </ul>
     {/if}
   {:else if reiter === 'ahnen' && ahnen.length === 0}
     <p class="leise">Noch hängt hier kein Porträt.<Info von="ahnengalerie" /></p>
@@ -80,6 +92,42 @@
 <style>
   .erste {
     margin-top: 0;
+  }
+  /* Kontobuch-Liste aus Zeilenblöcken (display: block auf der Liste für mehrspaltigen Umbruch in Firefox und Chromium) */
+  .notiz-tabelle {
+    display: block;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    break-inside: auto;
+    font-size: 0.97em;
+    font-variant-numeric: tabular-nums lining-nums;
+  }
+  .notiz-zeile {
+    display: grid;
+    grid-template-columns: minmax(4.5rem, 1.15fr) minmax(4rem, 0.9fr) minmax(6rem, 1.55fr) auto;
+    column-gap: 0.55rem;
+    align-items: start;
+    padding: 0.22rem 0 0.26rem;
+    border-bottom: 1px solid var(--linie);
+    break-inside: avoid;
+  }
+  .notiz-zeile > * {
+    min-width: 0;
+    overflow-wrap: break-word;
+  }
+  .notiz-kopf {
+    align-items: end;
+    color: var(--tinte-leise);
+    font: italic 400 0.94em/1.3 var(--schrift-titel);
+    border-bottom: 1.5px solid var(--tinte);
+    break-after: avoid;
+  }
+  .notiz-drache {
+    font-weight: 600;
+  }
+  .notiz-genotyp {
+    display: grid;
   }
   .ahnen {
     list-style: none;

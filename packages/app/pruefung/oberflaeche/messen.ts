@@ -12,7 +12,7 @@
  * - Kontrast: Lage, Farbe und Deckkraft jeder sichtbaren Textzeile; `kontrast.ts` rechnet daraus mit einem Bild des
  *   Grundes ohne Schrift (`OHNE_TEXT`) den Kontrast nach WCAG.
  *
- * Die Messung greift noch über einige Stilklassen zu (Bühne, Buchaufbau); offen in
+ * Die Messung greift noch über einzelne Stilklassen des Buchaufbaus zu; offen in
  * `design/beobachtungen/technik-und-pflege.md`.
  */
 
@@ -100,11 +100,11 @@ export const PRUEFEN = `(() => {
   const flaeche = document.querySelector('[data-buehnenflaeche]')?.getBoundingClientRect();
   const verdeckt = [];
   if (flaeche) {
-    for (const el of document.querySelectorAll('.raumtitel, .platzhalter-schild, .schild, .pfeil:not(.ende), .hotspot-liste button')) {
+    for (const el of document.querySelectorAll('[data-buehne-titel], [data-buehne-platzhalter], [data-buehne-schild], [data-buehne-pfeil]:not([data-ende]), [data-buehne-hotspots] button')) {
       const r = el.getBoundingClientRect();
       if (!r.width || !r.height) continue;
       const waagrechtImBild = r.right > flaeche.left && r.left < flaeche.right;
-      if (el.matches('.hotspot-liste button')) {
+      if (el.matches('[data-buehne-hotspots] button')) {
         // Hotspots: mindestens die Hälfte der Höhe sichtbar (waagrecht dürfen Panoramen scrollen)
         const h = Math.min(r.bottom, flaeche.bottom) - Math.max(r.top, flaeche.top);
         if (waagrechtImBild && h < 0.5 * r.height) verdeckt.push({ el: pfad(el), r: [r.left, r.top, r.right, r.bottom].map(Math.round) });
@@ -113,7 +113,7 @@ export const PRUEFEN = `(() => {
       const senkrecht = r.top >= flaeche.top - 1 && r.bottom <= flaeche.bottom + 1;
       const waagrecht = r.left >= flaeche.left - 1 && r.right <= flaeche.right + 1;
       // Namensschilder: senkrecht immer ganz; waagrecht dürfen sie in Panoramen aus dem Blick scrollen
-      if (el.matches('.schild') ? waagrechtImBild && !senkrecht : !(senkrecht && waagrecht)) {
+      if (el.matches('[data-buehne-schild]') ? waagrechtImBild && !senkrecht : !(senkrecht && waagrecht)) {
         verdeckt.push({ el: pfad(el) + (el.textContent?.trim() ? ' „' + el.textContent.trim().slice(0, 40) + '“' : ''), r: [r.left, r.top, r.right, r.bottom].map(Math.round) });
       }
     }
@@ -245,17 +245,17 @@ export const PRUEFEN = `(() => {
     }
   }
   // Schiebepfeile nur in Panoramen (Kern breiter als 1600); Räume ohne Panorama stehen mittig
-  const welt = document.querySelector('[data-buehne] .welt');
+  const welt = document.querySelector('[data-buehne] [data-buehne-welt]');
   const weltBreite = welt ? parseFloat(welt.style.width) : 0;
-  const pfeile = [...document.querySelectorAll('[data-buehne] .pfeil')].length;
+  const pfeile = [...document.querySelectorAll('[data-buehne] [data-buehne-pfeil]')].length;
   const pfeilFehler = weltBreite && weltBreite <= 1600 && pfeile ? [{ el: 'Schiebepfeile ohne Panorama', breite: weltBreite }] : [];
   // Bedienelemente der Bühne überdecken sich nicht (Raumtitel, Namensschilder, Rosetten, Beschriftungen, Pfeilspitzen)
   const ueberdeckt = [];
   if (flaeche) {
-    const teile = [...document.querySelectorAll('[data-buehne] :is(.raumtitel, .schild, .rosetten, .beschriftung, .platzhalter-schild)')]
+    const teile = [...document.querySelectorAll('[data-buehne] :is([data-buehne-titel], [data-buehne-schild], [data-buehne-rosetten], [data-buehne-beschriftung], [data-buehne-platzhalter])')]
       .map((el) => ({ el, r: el.getBoundingClientRect() }))
       .filter(({ r }) => r.width > 0 && r.right > flaeche.left && r.left < flaeche.right);
-    for (const p of document.querySelectorAll('[data-buehne] .pfeil:not(.ende)')) {
+    for (const p of document.querySelectorAll('[data-buehne] [data-buehne-pfeil]:not([data-ende])')) {
       const r = p.getBoundingClientRect(), m = (r.top + r.bottom) / 2, s = r.height / ((r.bottom - r.top) || 1);
       teile.push({ el: p, r: { left: r.left, right: r.right, top: m - 30, bottom: m + 30 } });
     }

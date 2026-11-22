@@ -112,7 +112,7 @@
   // links, unten rechts, unten Mitte); er liegt nie über einem anderen Bedienelement der Bühne.
   let titelEl = $state<HTMLElement | null>(null);
   let titelLage = $state<{ x: number; y: number } | null>(null);
-  const HINDERNISSE = '.schild, .rosetten, .beschriftung, .platzhalter-schild';
+  const HINDERNISSE = '[data-buehne-schild], [data-buehne-rosetten], [data-buehne-beschriftung], [data-buehne-platzhalter]';
   function titelPlatzieren(): void {
     if (!buehne || !titelEl) return;
     const b = buehne.getBoundingClientRect();
@@ -128,7 +128,7 @@
     const hindernisse = [...buehne.querySelectorAll<HTMLElement>(HINDERNISSE)].map((e) => imBild(e.getBoundingClientRect()))
       .filter((r) => r.x1 > 0 && r.x0 < sicht && r.x1 - r.x0 > 0);
     // Pfeilspitzen der Panoramen (mittig am Rand)
-    for (const p of buehne.querySelectorAll<HTMLElement>('.pfeil:not(.ende)')) {
+    for (const p of buehne.querySelectorAll<HTMLElement>('[data-buehne-pfeil]:not([data-ende])')) {
       const r = imBild(p.getBoundingClientRect());
       const m = (r.y0 + r.y1) / 2;
       hindernisse.push({ ...r, y0: m - 34, y1: m + 34 });
@@ -245,7 +245,7 @@
       oberflaeche.status = richtung < 0 ? 'Nach links blicken' : 'Nach rechts blicken';
       return;
     }
-    if ((e.target as HTMLElement).closest?.('.schild[data-hotspot]')) return;
+    if ((e.target as HTMLElement).closest?.('[data-buehne-schild][data-hotspot]')) return;
     const t = sucheTreffer(ziele, flaechenZiele, p[0] + blick, p[1]);
     setzeAktiv(t ? { art: t.art, id: t.ziel.id, hotspot: t.ziel.hotspot! } : null);
   }
@@ -257,7 +257,7 @@
 
   function klicken(e: MouseEvent): void {
     if (editor || !aktiv) return;
-    if ((e.target as HTMLElement).closest?.('.schild[data-hotspot], .hotspot-liste')) return;
+    if ((e.target as HTMLElement).closest?.('[data-buehne-schild][data-hotspot], [data-buehne-hotspots]')) return;
     onaktion(aktiv.hotspot.aktion);
   }
 
@@ -340,7 +340,7 @@
   onpointerleave={verlassen}
   onclick={klicken}
 >
-  <div class="welt" style:width="{szene.breite}px" style:--welt-breite="{szene.breite}px" style:transform="translateX({-blick}px)">
+  <div class="welt" data-buehne-welt style:width="{szene.breite}px" style:--welt-breite="{szene.breite}px" style:transform="translateX({-blick}px)">
     <div class="ebene hintergrund" aria-hidden="true" style:left="{-reserveLinks}px"><Hintergrund bild={szene.hintergrund} /></div>
 
     <div class="ebene szene" aria-hidden="true">
@@ -380,6 +380,7 @@
               {@const fh = (t.flaeche[3] - t.flaeche[1]) * (r.y1 - r.y0)}
               <div
                 class="beschriftung {t.schrift}"
+                data-buehne-beschriftung
                 style:left="{t.flaeche[0] * 100}%"
                 style:top="{t.flaeche[1] * 100}%"
                 style:width="{fb}px"
@@ -448,6 +449,7 @@
           type={s.hotspot ? 'button' : undefined}
           class="schild {s.art ?? 'messing'}"
           class:aktiv={istAktiv('schild', s.id)}
+          data-buehne-schild
           data-hotspot={s.hotspot ? '' : undefined}
           aria-label={s.hotspot?.text}
           style:left="clamp(calc(var(--sicht-seite, 0px) + 90px), {s.x}px, calc(var(--welt-breite) - var(--sicht-seite, 0px) - 90px))"
@@ -465,7 +467,7 @@
           <span class="schild-text">{s.text}</span>
           {#if s.klein}<small>{s.klein}</small>{/if}
           {#if s.rosetten?.length}
-            <span class="rosetten" aria-hidden="true">
+            <span class="rosetten" data-buehne-rosetten aria-hidden="true">
               {#each s.rosetten.slice(0, 5) as r, i (i)}<span class="rosette {r}"></span>{/each}
               {#if s.rosetten.length > 5}<span class="mehr">+{s.rosetten.length - 5}</span>{/if}
             </span>
@@ -474,7 +476,7 @@
       {/each}
     </div>
 
-    <nav class="hotspot-liste" aria-label="Dinge im Raum: {szene.titel}" inert={editor || oberflaeche.oben !== undefined}>
+    <nav class="hotspot-liste" data-buehne-hotspots aria-label="Dinge im Raum: {szene.titel}" inert={editor || oberflaeche.oben !== undefined}>
       <ul>
         {#each liste as h (`${h.art}-${h.id}`)}
           <li>
@@ -514,14 +516,17 @@
   {/if}
 
   {#if panorama}
-    <div class="pfeil links" class:aktiv={richtung < 0} class:ende={blick <= minBlick(szene.breite)} aria-hidden="true"></div>
-    <div class="pfeil rechts" class:aktiv={richtung > 0} class:ende={blick >= maxBlick(szene.breite)} aria-hidden="true"></div>
+    {@const linksEnde = blick <= minBlick(szene.breite)}
+    {@const rechtsEnde = blick >= maxBlick(szene.breite)}
+    <div class="buehne-pfeil links" class:aktiv={richtung < 0} class:ende={linksEnde} data-buehne-pfeil="links" data-ende={linksEnde ? '' : undefined} aria-hidden="true"></div>
+    <div class="buehne-pfeil rechts" class:aktiv={richtung > 0} class:ende={rechtsEnde} data-buehne-pfeil="rechts" data-ende={rechtsEnde ? '' : undefined} aria-hidden="true"></div>
   {/if}
 
   <div
     bind:this={titelEl}
     class="raumtitel"
     class:gelegt={titelLage !== null}
+    data-buehne-titel
     style:left={titelLage ? `${titelLage.x}px` : undefined}
     style:top={titelLage ? `${titelLage.y}px` : undefined}
     style:max-width={szene.variante.titelBreite ? `${szene.variante.titelBreite}px` : undefined}
@@ -532,7 +537,7 @@
     aria-hidden="true"
   >{szene.titel}</div>
   {#if szene.platzhalter}
-    <div class="platzhalter-schild" aria-hidden="true">Platzhalter · {szene.platzhalter}</div>
+    <div class="platzhalter-schild" data-buehne-platzhalter aria-hidden="true">Platzhalter · {szene.platzhalter}</div>
   {/if}
   <div class="blende" class:an={blende} aria-hidden="true"></div>
 </div>

@@ -16,7 +16,7 @@
   import { spiel } from '../lib/spiel.svelte.ts';
   import { oberflaeche } from '../lib/oberflaeche.svelte.ts';
   import { kurzname } from '../raeume/hilfen.ts';
-  import { jahreszeitName } from '../lib/texte.ts';
+  import { anzahl, jahreszeitName } from '../lib/texte.ts';
 
   interface Props {
     zielId: string;
@@ -72,7 +72,7 @@
     const v = info?.schauvorbereitung;
     if (!v) return null;
     try {
-      return `${festtag(v.festtag).name}: ${v.tage} ${v.tage === 1 ? 'Tag' : 'Tage'} vorbereitet`;
+      return `${festtag(v.festtag).name}: ${anzahl(v.tage, 'Tag', 'Tage')} vorbereitet`;
     } catch {
       return null;
     }

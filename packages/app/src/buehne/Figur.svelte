@@ -45,8 +45,10 @@
     type RaumBewegung, type RaumBildOptionen, type RaumBitmap, drachenBewegung, drachenBewegungSofort, drachenRaumBild, drachenRaumBildSofort, eiRaumBild,
     eiRaumBildSofort,
   } from '../lib/drachenbilder.ts';
+  import { bildAuftrag } from '../lib/bild-auftrag.svelte.ts';
   import { bewegungReduziert } from '../lib/einstellungen.svelte.ts';
   import { grafik } from '../lib/grafik.ts';
+  import BildFehler from '../lib/komponenten/BildFehler.svelte';
   import {
     type Lage, type Rechteck, drachenRahmen, figurRahmenGeschaetzt, inGrenzen, objektZ, stabilerWert, tuerAusschnitt,
   } from '../raeume/geometrie.ts';
@@ -65,9 +67,6 @@
 
   let { objekt: o, dichte, aktiv, ruht, onlage }: Props = $props();
 
-  let bitmap = $state.raw<RaumBitmap | null>(null);
-  /** Das Bild ließ sich nicht malen. */
-  let fehlt = $state(false);
   let bewegung = $state.raw<RaumBewegung | null>(null);
   let leinwand = $state<HTMLCanvasElement | null>(null);
 
@@ -78,37 +77,27 @@
     ...(obj.boxtuer?.tuerHoehe !== undefined ? { tuerHoehe: obj.boxtuer.tuerHoehe } : {}),
   });
 
-  $effect(() => {
-    const obj = o;
-    void grafik.versuch;
-    let aktuell = true;
-    fehlt = false;
-    const fertig = (b: RaumBitmap) => {
-      if (aktuell) bitmap = b;
-    };
-    const gescheitert = () => {
-      if (aktuell) fehlt = true;
-    };
-    if (obj.art === 'ei') {
-      const opt = { massstab: obj.massstab, dichte };
-      const sofort = eiRaumBildSofort(obj.ei, opt);
-      if (sofort) bitmap = sofort;
-      else eiRaumBild(obj.ei, opt).then(fertig, gescheitert);
-    } else {
+  const standbild = bildAuftrag<RaumBitmap>(
+    () => {
+      const obj = o;
+      if (obj.art === 'ei') {
+        const opt = { massstab: obj.massstab, dichte };
+        return { sofort: () => eiRaumBildSofort(obj.ei, opt), laden: () => eiRaumBild(obj.ei, opt) };
+      }
       const opt = bildOptionen(obj);
-      const sofort = drachenRaumBildSofort(obj.aussehen, opt);
-      if (sofort) bitmap = sofort;
-      else drachenRaumBild(obj.aussehen, opt).then(fertig, gescheitert);
-    }
-    return () => {
-      aktuell = false;
-    };
-  });
+      return { sofort: () => drachenRaumBildSofort(obj.aussehen, opt), laden: () => drachenRaumBild(obj.aussehen, opt) };
+    },
+    { behalten: true },
+  );
+  const bitmap = $derived(standbild.wert);
+  /** Das Bild ließ sich nicht malen. */
+  const fehlt = $derived(standbild.stand === 'fehler');
 
   // Laufende Bewegung der Papierfigur bzw. Kauen an der Boxtür (nicht beim Porträt, nicht bei reduzierter Bewegung oder
   // zu langsamem Zeichnen)
   const bewegt = $derived(o.art === 'drache' && !o.portraet && !bewegungReduziert() && !zuLangsam);
   $effect(() => {
+    void grafik.versuch;
     const obj = o;
     if (!bewegt || obj.art !== 'drache') {
       bewegung = null;
@@ -261,7 +250,7 @@
     style:height="{rahmen.y1 - rahmen.y0}px"
     style:z-index={objektEbene(objektZ(o))}
   >
-    {#if o.art === 'drache'}<span>Bild nicht verfügbar</span>{/if}
+    <BildFehler form="figur" text={o.art === 'drache' ? 'Bild nicht verfügbar' : null} />
   </div>
 {/if}
 
@@ -278,17 +267,6 @@
   .objekt .spiegel canvas.bewegt {
     position: absolute;
     max-width: none;
-  }
-  /* Platzhalter ohne Grafik: gestrichelter Umriss wie „Bild nicht verfügbar“ in den Fenstern */
-  .figur-fehlt {
-    display: grid;
-    place-items: center;
-    border: 2px dashed var(--fehler);
-    border-radius: 50% 50% 12% 12% / 40% 40% 10% 10%;
-    background: color-mix(in srgb, var(--papier-hell) 60%, transparent);
-    color: var(--fehler);
-    font-size: var(--groesse-klein);
-    text-align: center;
   }
 
   /* Keine Farbangleichung: Papierfiguren haben dasselbe Druckbild wie die Räume (stil/spiel.css). Hervorhebung mit

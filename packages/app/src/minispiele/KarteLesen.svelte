@@ -17,6 +17,7 @@
   import KartenSpiel from './kartelesen/KartenSpiel.svelte';
   import DrachenBild from '../lib/komponenten/DrachenBild.svelte';
   import type { Grabungsstelle, MinispielProps } from './typen.ts';
+  import { anzahl } from '../lib/texte.ts';
   import { feldName } from './kartelesen/ansicht.ts';
 
   interface Props extends Omit<MinispielProps<Grabungsstelle>, 'seed'> {
@@ -39,7 +40,7 @@
       <li>Rechtsklick oder <kbd>Leertaste</kbd> streicht ein Feld für dich durch.</li>
       <li>„Hier graben“ oder <kbd>Eingabe</kbd> gräbt, nur einmal.</li>
     </ul>
-    <p class="klein leise" data-hinweis-zahl>{aufgabe.hinweise.length} {aufgabe.hinweise.length === 1 ? 'Hinweis' : 'Hinweise'} · keine Eile</p>
+    <p class="klein leise" data-hinweis-zahl>{anzahl(aufgabe.hinweise.length, 'Hinweis', 'Hinweise')} · keine Eile</p>
   {/snippet}
   {#snippet spiel(beenden)}
     <KartenSpiel {aufgabe} {quellen} {drache} onfertig={beenden} />

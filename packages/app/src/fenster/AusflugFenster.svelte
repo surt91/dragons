@@ -26,6 +26,7 @@
   import Piktogramm from '../lib/komponenten/Piktogramm.svelte';
   import { spiel } from '../lib/spiel.svelte.ts';
   import { oberflaeche } from '../lib/oberflaeche.svelte.ts';
+  import { anzahl } from '../lib/texte.ts';
   import { drachenAussehen, kurzname } from '../raeume/hilfen.ts';
   import { briefAbsaetze } from './hilfen.ts';
   import { PROBEN_ART } from '../minispiele/proben.ts';
@@ -59,7 +60,7 @@
   }
   function waehle(wahl: number, ausfuehrung?: ProbenAusfuehrung): void {
     const r = spiel.tueMit((st) => waehleImAusflug(st, wahl, ausfuehrung));
-    if (r) oberflaeche.ersetze({ art: 'tag', ergebnis: r.ergebnis, probe: r.ergebnis.probe, geruecht: r.ergebnis.geruecht });
+    if (r) oberflaeche.ersetze({ art: 'tag', ergebnis: r.ergebnis, ausflug: r.ergebnis });
   }
   /** Die Probe selbst spielen: Das Probe-Fenster tritt an die Stelle der Szene (zurück führt es hierher). */
   function spielen(wahl: WahlIndex): void {
@@ -94,7 +95,7 @@
     art="pergament"
     breite="breit"
     titel={szene ? szene.titel : `Ausflug mit ${kurzname(d)}`}
-    untertitel={szene ? `${szene.name} · ${szene.ziel.name}${szene.ziel.reiten ? ' (im Flug)' : ''}` : `Reisekarte · noch ${tage.uebrig} besondere ${tage.uebrig === 1 ? 'Tag' : 'Tage'} übrig`}
+    untertitel={szene ? `${szene.name} · ${szene.ziel.name}${szene.ziel.reiten ? ' (im Flug)' : ''}` : `Reisekarte · noch ${anzahl(tage.uebrig, 'besonderer Tag', 'besondere Tage')} übrig`}
     onschliessen={schliessen}
   >
     <div class="aufbau">

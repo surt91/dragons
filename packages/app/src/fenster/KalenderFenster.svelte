@@ -11,7 +11,7 @@
   import { spiel } from '../lib/spiel.svelte.ts';
   import { oberflaeche } from '../lib/oberflaeche.svelte.ts';
   import { haltKurz, offeneHalte } from '../lib/halte.ts';
-  import { jahreszeitName } from '../lib/texte.ts';
+  import { anzahl, jahreszeitName } from '../lib/texte.ts';
   import { festtagText } from '../lib/disziplinen.ts';
 
   let { schliessen }: { schliessen: () => void } = $props();
@@ -33,8 +33,8 @@
     <li class="reihe"><Piktogramm name="herz" /> <span>Schwerpunkte<Info von="schwerpunkt" />: {5 - plan.frei} von 5 vergeben{plan.bestaetigt ? '' : ', Plan noch offen'}</span></li>
     <li class="reihe"><Piktogramm name="stern" /> <span>Besondere Tage<Info von="besondererTag" />: noch {tage.uebrig} von {tage.gesamt}, bis Woche {kalender(tage.letzteWoche).wocheImJahr}</span></li>
     {#each offen as h (h.schluessel)}<li class="reihe"><Piktogramm name="warnung" /> Offen: {haltKurz(s, h)}</li>{/each}
-    {#if starts > 0}<li class="reihe"><Piktogramm name="pokal" /> {starts} offene{starts === 1 ? 'r' : ''} Start{starts === 1 ? '' : 's'}</li>{/if}
-    {#if abgabe > 0}<li class="reihe"><Piktogramm name="ei" /> {abgabe} ungebrütete{abgabe === 1 ? 's Ei geht' : ' Eier gehen'} am Wochenende an einen Halter.</li>{/if}
+    {#if starts > 0}<li class="reihe"><Piktogramm name="pokal" /> {anzahl(starts, 'offener Start', 'offene Starts')}</li>{/if}
+    {#if abgabe > 0}<li class="reihe"><Piktogramm name="ei" /> {anzahl(abgabe, 'ungebrütetes Ei geht', 'ungebrütete Eier gehen')} am Wochenende an einen Halter.</li>{/if}
   </ul>
   <h3><Piktogramm name="pokal" /> Festtage<Info von="festtag" /></h3>
   <ul class="liste-schlicht">

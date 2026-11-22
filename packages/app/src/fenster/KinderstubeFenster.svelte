@@ -22,7 +22,7 @@
   import { spiel } from '../lib/spiel.svelte.ts';
   import { oberflaeche } from '../lib/oberflaeche.svelte.ts';
   import { drachenAussehen, kurzname } from '../raeume/hilfen.ts';
-  import { attributName, formatAnteil, formatGold, geschlechtText, geschlechtZeichen, groessenFaktor, phaseName } from '../lib/texte.ts';
+  import { anzahl, attributName, formatAnteil, formatGold, geschlechtText, geschlechtZeichen, groessenFaktor, phaseName } from '../lib/texte.ts';
 
   interface Props {
     drachenId?: string;
@@ -63,7 +63,7 @@
   }
 </script>
 
-<Fenster breite="voll" titel="Kinderstube" untertitel="{info.tiere.length} von {info.plaetze} {info.plaetze === 1 ? 'Platz' : 'Plätzen'} belegt" onschliessen={schliessen}>
+<Fenster breite="voll" titel="Kinderstube" untertitel="{info.tiere.length} von {anzahl(info.plaetze, 'Platz', 'Plätzen')} belegt" onschliessen={schliessen}>
   {#if !tier || !d || !sicht}
     <p>Die Kinderstube ist leer.<Info von="kinderstube" /></p>
   {:else}
@@ -88,7 +88,7 @@
               <p class="frist"><Piktogramm name="uhr" /> <strong>Erwachsen: Entscheide bis Woche {kalender(tier.entscheidungBis - 1).wocheImJahr}.</strong><Info von="kinderstube" /></p>
               <p class="klein">Sonst zieht {kurzname(d)} {tier.boxFrei ? 'in den Stall' : 'ohne freie Box in die Notunterbringung'}.</p>
             {:else}
-              <p class="klein">Noch {tier.wochenBisErwachsen} {tier.wochenBisErwachsen === 1 ? 'Woche' : 'Wochen'} bis zum Erwachsenwerden.<Info von="kinderstube" /></p>
+              <p class="klein">Noch {anzahl(tier.wochenBisErwachsen, 'Woche', 'Wochen')} bis zum Erwachsenwerden.<Info von="kinderstube" /></p>
             {/if}
             <div class="reihe">
               {#if !d.benannt}<button class="knopf klein" type="button" onclick={() => oberflaeche.oeffne({ art: 'name', drachenId: d.id })}><Piktogramm name="stift" /> Namen geben</button>{/if}

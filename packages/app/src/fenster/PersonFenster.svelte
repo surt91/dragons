@@ -1,10 +1,11 @@
 <!-- Gespräch mit einer angestellten Person: Rolle, Stufe, Gehalt, Wirkung; entlassen (außer dem Stallburschen). -->
 <script lang="ts">
-  import { STALLBURSCHE, entlassePersonal } from '@drachen/kern';
+  import { type Personal, STALLBURSCHE, entlassePersonal } from '@drachen/kern';
   import Fenster from './Fenster.svelte';
   import Portraet from './Portraet.svelte';
   import Aktionsknopf from '../lib/komponenten/Aktionsknopf.svelte';
   import Info from '../lib/komponenten/Info.svelte';
+  import type { InfoSchluessel } from '../lib/katalog.ts';
   import { spiel } from '../lib/spiel.svelte.ts';
   import { personBild, rolleText, stufeText, wirkungText } from './hilfen.ts';
   import { formatGold } from '../lib/texte.ts';
@@ -14,23 +15,42 @@
     schliessen: () => void;
   }
 
+  /** Persönlicher Gruß nach Kennung (optional, überschreibt den Gruß der Rolle). */
+  const GRUSS_NACH_ID: Readonly<Partial<Record<string, string>>> = {
+    [STALLBURSCHE.id]: '„Die Tröge sind voll, und Eure Starts führe ich gern.“',
+    'tieraerztin-hella': '„Erbkrankheiten verraten sich mir meist schon am Blut.“',
+  };
+
+  /** Standard-Gruß und Darstellung je Rolle – vollständig, damit eine neue Personalrolle hier einen Typfehler meldet. */
+  const ROLLE_ANZEIGE = {
+    coach: {
+      gruss: '„Schickt mich zu den Starts, wenn Ihr selbst nicht wollt.“',
+      info: 'coach',
+      koennen: (person: Personal) => `${person.stufe} von 10`,
+    },
+    wissenschaftler: {
+      gruss: '„Ich sage Euch, was ich in Euren Tieren sehe.“',
+      info: 'wissenschaftler',
+      koennen: (person: Personal) => stufeText(person),
+    },
+  } as const satisfies Readonly<Record<Personal['rolle'], { readonly gruss: string; readonly info: InfoSchluessel; readonly koennen: (person: Personal) => string }>>;
+
+  const grussFuer = (person: Personal): string => GRUSS_NACH_ID[person.id] ?? ROLLE_ANZEIGE[person.rolle].gruss;
+
   let { personalId, schliessen }: Props = $props();
   const p = $derived(spiel.stand.personal.find((x) => x.id === personalId));
   let fragen = $state(false);
-  const GRUSS: Record<string, string> = {
-    stallbursche: '„Die Tröge sind voll, und Eure Starts führe ich gern.“',
-    'tieraerztin-hella': '„Erbkrankheiten verraten sich mir meist schon am Blut.“',
-  };
 </script>
 
 {#if p}
+  {@const anzeige = ROLLE_ANZEIGE[p.rolle]}
   <Fenster titel={p.name} untertitel={rolleText(p)} onschliessen={schliessen}>
     {#snippet portraet()}<Portraet name={p.name} rolle={rolleText(p)} bild={personBild(p)} />{/snippet}
-    <p class="rede">{GRUSS[p.id] ?? (p.rolle === 'coach' ? '„Schickt mich zu den Starts, wenn Ihr selbst nicht wollt.“' : '„Ich sage Euch, was ich in Euren Tieren sehe.“')}</p>
+    <p class="rede">{grussFuer(p)}</p>
     <dl class="steckbrief">
-      <dt>Können</dt><dd>{p.rolle === 'coach' ? `${p.stufe} von 10` : stufeText(p)}</dd>
+      <dt>Können</dt><dd>{anzeige.koennen(p)}</dd>
       <dt>Gehalt</dt><dd>{formatGold(p.gehalt)} je Woche</dd>
-      <dt>Aufgabe{#if p.rolle === 'coach'}<Info von="coach" />{:else}<Info von="wissenschaftler" />{/if}</dt><dd>{wirkungText(p)}</dd>
+      <dt>Aufgabe<Info von={anzeige.info} /></dt><dd>{wirkungText(p)}</dd>
     </dl>
     {#snippet fuss()}
       {#if fragen}

@@ -19,6 +19,7 @@
   import { RENN_KULISSE } from '../minispiele/rennen/kulisse.ts';
   import { DISZIPLIN_ANZEIGE } from '../lib/disziplinen.ts';
   import { oberflaeche } from '../lib/oberflaeche.svelte.ts';
+  import { anzahl } from '../lib/texte.ts';
   import { kurzname } from '../raeume/hilfen.ts';
 
   interface Props {
@@ -74,7 +75,7 @@
 </script>
 
 {#if d}
-  <Fenster breite="breit" titel="Technik üben: {kurzname(d)}" untertitel="{tage.uebrig} besondere {tage.uebrig === 1 ? 'Tag' : 'Tage'} übrig" onschliessen={schliessen}>
+  <Fenster breite="breit" titel="Technik üben: {kurzname(d)}" untertitel="{anzahl(tage.uebrig, 'besonderer Tag', 'besondere Tage')} übrig" onschliessen={schliessen}>
     <p class="klein">{aktiv} von {TECHNIK.maxAktiv} Techniken begonnen oder gelernt<Info von="technikUeben" />.</p>
     {#if auftrag}<p class="klein" data-lehrauftrag-hinweis>{auftrag.coach} lehrt {auftrag.technik}, {auftrag.wochen} von {auftrag.gesamt} Wochen<Info von="lehrauftrag" />.</p>{/if}
     <div class="zwei-spalten gruppen">

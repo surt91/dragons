@@ -10,7 +10,7 @@
   import Piktogramm from '../lib/komponenten/Piktogramm.svelte';
   import Info from '../lib/komponenten/Info.svelte';
   import { spiel } from '../lib/spiel.svelte.ts';
-  import { formatGold } from '../lib/texte.ts';
+  import { anzahl, formatGold } from '../lib/texte.ts';
 
   let { schliessen }: { schliessen: () => void } = $props();
   const s = $derived(spiel.stand);
@@ -26,7 +26,7 @@
     {#each Object.values(GERAETE) as g (g.id)}
       {@const da = s.geraete.includes(g.id)}
       <li class="zeile">
-        <span><strong>{g.name}</strong><Info von={g.id} /><br /><span class="klein leise">{g.ort === 'labor' ? `${g.stellplaetze} ${g.stellplaetze === 1 ? 'Stellplatz' : 'Stellplätze'} im Labor` : 'steht im Bruthaus'}{g.amEi && g.id !== 'schierlampe' ? ' · auch am Ei' : ''}{neu.has(g.id) ? ' · neu' : ''}</span></span>
+        <span><strong>{g.name}</strong><Info von={g.id} /><br /><span class="klein leise">{g.ort === 'labor' ? `${anzahl(g.stellplaetze, 'Stellplatz', 'Stellplätze')} im Labor` : 'steht im Bruthaus'}{g.amEi && g.id !== 'schierlampe' ? ' · auch am Ei' : ''}{neu.has(g.id) ? ' · neu' : ''}</span></span>
         {#if da}
           <span class="abzeichen moos"><Piktogramm name="haken" /> vorhanden</span>
         {:else}

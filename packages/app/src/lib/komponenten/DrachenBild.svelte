@@ -11,8 +11,9 @@
 -->
 <script lang="ts">
   import type { Aussehen } from '@drachen/kern';
+  import { bildAuftrag } from '../bild-auftrag.svelte.ts';
   import { type Groesse, GROESSEN, drachenBildSofort, drachenBildUrl } from '../drachenbilder.ts';
-  import { grafik } from '../grafik.ts';
+  import BildFehler from './BildFehler.svelte';
 
   interface Props {
     aussehen: Aussehen;
@@ -47,30 +48,12 @@
     hoehe: hoehe ?? GROESSEN[groesse].hoehe,
   });
 
-  type Zustand = { art: 'laedt' } | { art: 'fertig'; url: string } | { art: 'fehler'; meldung: string };
-  let zustand = $state<Zustand>({ art: 'laedt' });
-
-  $effect(() => {
-    void grafik.versuch;
+  const auftrag = bildAuftrag(() => {
     const optionen = { breite: masse.breite, hoehe: masse.hoehe, bodenschatten };
-    // Liest das Aussehen vollständig (auch verschachtelt) – Änderungen lösen neues Rendern aus.
-    const sofort = drachenBildSofort(aussehen, optionen);
-    if (sofort) {
-      zustand = { art: 'fertig', url: sofort };
-      return;
-    }
-    let aktuell = true;
-    zustand = { art: 'laedt' };
-    drachenBildUrl(aussehen, optionen).then(
-      (url) => {
-        if (aktuell) zustand = { art: 'fertig', url };
-      },
-      (fehler: unknown) => {
-        if (aktuell) zustand = { art: 'fehler', meldung: fehler instanceof Error ? fehler.message : String(fehler) };
-      },
-    );
-    return () => {
-      aktuell = false;
+    return {
+      // Liest das Aussehen vollständig (auch verschachtelt) – Änderungen lösen neues Rendern aus.
+      sofort: () => drachenBildSofort(aussehen, optionen),
+      laden: () => drachenBildUrl(aussehen, optionen),
     };
   });
 </script>
@@ -80,28 +63,25 @@
   class:aquarell={grund === 'aquarell'}
   style:--breite="{masse.breite}px"
   style:aspect-ratio="{masse.breite} / {masse.hoehe}"
-  aria-busy={zustand.art === 'laedt'}
-  data-bild={zustand.art}
+  aria-busy={auftrag.stand === 'laedt'}
+  data-bild={auftrag.stand}
 >
-  {#if zustand.art === 'fertig'}
+  {#if auftrag.stand === 'fertig' && auftrag.wert}
     <img
-      src={zustand.url}
+      src={auftrag.wert}
       {alt}
       width={masse.breite}
       height={masse.hoehe}
       draggable="false"
       style:scale={skala < 0.99 ? Math.max(0.5, skala) : undefined}
     />
-  {:else if zustand.art === 'laedt'}
+  {:else if auftrag.stand === 'laedt'}
     <div class="platzhalter" role="img" aria-label={alt ? `${alt} – wird gemalt …` : undefined} aria-hidden={alt ? undefined : 'true'}>
       <span class="feder" aria-hidden="true"></span>
       <span class="text" aria-hidden="true">wird gemalt …</span>
     </div>
   {:else}
-    <div class="platzhalter fehler" role="img" aria-label={alt ? `${alt} – Bild nicht verfügbar` : undefined}>
-      <span class="text">Bild nicht verfügbar</span>
-      <span class="unsichtbar">{zustand.meldung}</span>
-    </div>
+    <BildFehler {alt} meldung={auftrag.meldung} />
   {/if}
 </figure>
 
@@ -151,12 +131,6 @@
     gap: var(--a2);
     color: var(--tinte-leise);
     font-size: var(--groesse-klein);
-  }
-
-  .platzhalter.fehler {
-    border: 1px dashed rgb(161 38 27 / 0.5);
-    border-radius: var(--rund);
-    color: var(--fehler);
   }
 
   /* Ei-Silhouette, die sanft pulsiert */

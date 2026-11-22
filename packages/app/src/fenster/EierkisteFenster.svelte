@@ -7,7 +7,7 @@
   import Info from '../lib/komponenten/Info.svelte';
   import { spiel } from '../lib/spiel.svelte.ts';
   import { oberflaeche } from '../lib/oberflaeche.svelte.ts';
-  import { formatGold } from '../lib/texte.ts';
+  import { anzahl, formatGold } from '../lib/texte.ts';
 
   let { schliessen }: { schliessen: () => void } = $props();
   const s = $derived(spiel.stand);
@@ -15,7 +15,7 @@
   const eier = $derived(info.eier.filter((e) => e.zustand === 'gelagert'));
   function wann(verfaellt: number | null): string {
     const n = (verfaellt ?? s.woche) - s.woche - 1;
-    return n <= 0 ? 'am Wochenende' : `in ${n} ${n === 1 ? 'Woche' : 'Wochen'}`;
+    return n <= 0 ? 'am Wochenende' : `in ${anzahl(n, 'Woche', 'Wochen')}`;
   }
 </script>
 

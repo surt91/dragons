@@ -6,7 +6,7 @@
  * `WEGKLICKBAR` (unten) und in der Registrierung der Komponenten (fenster/fensterarten.ts).
  */
 import {
-  type AnlageId, type BriefArt, type Schwierigkeit, type GebaeudeId, type GeraetId, type ProbenErgebnis, type RivaleId, type SpielArt, type Spielstand, type TagErgebnis,
+  type AnlageId, type AusflugErgebnis, type BriefArt, type Schwierigkeit, type GebaeudeId, type GeraetId, type RivaleId, type SpielArt, type Spielstand, type TagErgebnis,
   type Taetigkeit, type Uebungsziel, type WahlIndex, type WandstueckId, ausstellbareStuecke, ehrenplatz, istRivaleId, istSpielArt,
 } from '@drachen/kern';
 import { istAnlage, uebungszielAusText } from './trainingsplatz.ts';
@@ -79,8 +79,8 @@ export type FensterAuftrag =
   /** Planung einer Expedition (Teil 3): Dauer, Drache mit Einschätzung, Ausrüstung, Kosten; Aufbruch mit Rückfrage. */
   | { art: 'expedition'; expedition: string }
   | { art: 'technik'; drachenId: string }
-  /** Ergebnis eines besonderen Tags; nach einem Ausflug mit Probe auch ihr Ausgang. */
-  | { art: 'tag'; ergebnis: TagErgebnis; probe?: ProbenErgebnis | null; geruecht?: string | null }
+  /** Ergebnis eines besonderen Tags; nach einem Ausflug trägt `ausflug` dessen Einzelheiten (Probe, Gerücht …). */
+  | { art: 'tag'; ergebnis: TagErgebnis; ausflug?: AusflugErgebnis }
   | { art: 'bindungsmoment'; briefId: string }
   | { art: 'kinderstube'; drachenId?: string }
   | { art: 'standardtafel'; artId?: SpielArt; drachenId?: string }

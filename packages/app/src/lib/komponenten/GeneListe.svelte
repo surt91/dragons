@@ -6,7 +6,7 @@
   import type { BekannterGenotyp, LocusId } from '@drachen/kern';
   import Info from './Info.svelte';
   import { genZusatz } from '../katalog.ts';
-  import { genKurz, locusName } from '../texte.ts';
+  import { anzahl, genKurz, locusName } from '../texte.ts';
 
   interface Props {
     gene: readonly (readonly [LocusId, BekannterGenotyp])[];
@@ -30,7 +30,7 @@
   <span class="leise">noch keines bekannt</span>
 {:else if klappbar}
   <details>
-    <summary>{gene.length} {gene.length === 1 ? 'Gen' : 'Gene'} bekannt – ansehen</summary>
+    <summary>{anzahl(gene.length, 'Gen', 'Gene')} bekannt – ansehen</summary>
     {@render liste()}
   </details>
 {:else}

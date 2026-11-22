@@ -15,7 +15,7 @@
   import Info from '../lib/komponenten/Info.svelte';
   import { spiel } from '../lib/spiel.svelte.ts';
   import { kurzname } from '../raeume/hilfen.ts';
-  import { FUTTER_LISTE, LEBENSPHASEN_ALLE, jahreszeitName, phaseName } from '../lib/texte.ts';
+  import { FUTTER_LISTE, LEBENSPHASEN_ALLE, anzahl, jahreszeitName, phaseName } from '../lib/texte.ts';
 
   let { schliessen }: { schliessen: () => void } = $props();
   const s = $derived(spiel.stand);
@@ -54,7 +54,7 @@
             <h3>{p.name}{#if i === 0}<Info von="futterplan" />{/if}</h3>
             <p class="reihe klein">
               <span class="abzeichen">{trainingName(p.training)}</span>
-              <span class="abzeichen see">{nutzer(p.id)} {nutzer(p.id) === 1 ? 'Drache' : 'Drachen'}</span>
+              <span class="abzeichen see">{anzahl(nutzer(p.id), 'Drache', 'Drachen')}</span>
               {#each standard as ph (ph)}<span class="abzeichen moos">Standard: {phaseName(ph)}</span>{/each}
             </p>
             <p class="klein">{FUTTER_LISTE.filter((f) => (p.futter[f.id] ?? 0) > 0).map((f) => `${p.futter[f.id]} × ${f.name}`).join(', ') || 'kein Futter'}</p>

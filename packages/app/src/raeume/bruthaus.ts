@@ -211,7 +211,7 @@ export function aufbauenBruthaus(k: RaumKontext, v: Variante): Szene {
   });
   const bewohner = ks.tiere.map((t) => kurzname(s.drachen[t.drachenId]!)).join(', ');
   const ksHotspot = {
-    text: `Kinderstube: ${ks.tiere.length} von ${ks.plaetze} ${ks.plaetze === 1 ? 'Platz' : 'Plätzen'} belegt – ${faellig ? 'Entscheidung fällig' : 'ansehen'}`,
+    text: `Kinderstube: ${ks.tiere.length} von ${anzahl(ks.plaetze, 'Platz', 'Plätzen')} belegt – ${faellig ? 'Entscheidung fällig' : 'ansehen'}`,
     aktion: fenster({ art: 'kinderstube' }), zeiger: 'ansehen' as const,
   };
   flaechen.push({ id: 'kinderstube', punkte: flaeche(v, 'kinderstube'), hotspot: ksHotspot });

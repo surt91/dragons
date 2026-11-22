@@ -5,8 +5,9 @@ import {
 import { gradSpielSatz } from '../src/lib/gruendung.ts';
 import { genZusatz } from '../src/lib/katalog.ts';
 import {
-  ART_GENITIV, alterText, datumText, deckungText, groessenFaktor, wertMitte, wertText, zertifikatText,
+  ART_GENITIV, alterText, anzahl, datumText, deckungText, groessenFaktor, wertMitte, wertText, zertifikatText,
 } from '../src/lib/texte.ts';
+import { anzahl as hilfenAnzahl } from '../src/raeume/hilfen.ts';
 
 describe('Anzeigetexte', () => {
   it('Werte: fünf Stufen, Spanne, exakt', () => {
@@ -24,6 +25,11 @@ describe('Anzeigetexte', () => {
     expect(deckungText(0.5)).toBe('Mangel');
     expect(deckungText(1.1)).toBe('gut');
     expect(deckungText(2)).toBe('Überschuss');
+    expect(anzahl(0, 'Ei', 'Eier')).toBe('0 Eier');
+    expect(anzahl(1, 'Ei', 'Eier')).toBe('1 Ei');
+    expect(anzahl(2, 'Ei', 'Eier')).toBe('2 Eier');
+    expect(anzahl(1000, 'Tag', 'Tage')).toBe('1.000 Tage');
+    expect(hilfenAnzahl).toBe(anzahl);
   });
 
   it('Zertifikate lesbar, Jungtiere kleiner', () => {

@@ -15,7 +15,7 @@
 -->
 <script lang="ts">
   import {
-    type Brief, type LocusId, type SchlupfbriefInfo, aushaengeschildImBrief, briefTon, markiereGelesen, schlupfbriefInfo, sichtbareInfo, stallDrachen,
+    type BriefArt, type LocusId, type SchlupfbriefInfo, aushaengeschildImBrief, briefTon, markiereGelesen, schlupfbriefInfo, sichtbareInfo, stallDrachen,
     kalender, preiseDerEhrung, ungelesenePost, urkundeVon,
   } from '@drachen/kern';
   import WappenBild from '../lib/komponenten/WappenBild.svelte';
@@ -42,18 +42,58 @@
     schliessen: () => void;
   }
 
+  interface BriefAnzeige {
+    /** Zeigt das Tierbild (`drache`), sofern kein Schlupfbrief. */
+    readonly tierBild: boolean;
+    /** Urkundenblatt statt Briefpapier (Überschrift und Siegelfarbe). */
+    readonly urkunde: { readonly titel: string; readonly farbe: 'rot' | 'gold' } | null;
+    /** Bericht über einen Zeitraum (Finanzen, „Was jetzt ansteht“). */
+    readonly zeitraum: boolean;
+    /** Nennt unbenannte Jungtiere mit „Namen geben“. */
+    readonly namenHinweis: boolean;
+    /** Schlupfbrief eines Halters (`schlupfbriefInfo`). */
+    readonly schlupf: boolean;
+    /** Ehrung der Jahreswertung (Jahreswertung, Preisverleihung). */
+    readonly ehrung: boolean;
+    /** Führt zum Anschlagbrett in der Stadt. */
+    readonly anschlagbrett: boolean;
+  }
+
+  const STANDARD: BriefAnzeige = {
+    tierBild: false, urkunde: null, zeitraum: false, namenHinweis: false, schlupf: false, ehrung: false, anschlagbrett: false,
+  };
+
+  /** Darstellung und Zusatzaktionen je Briefart – vollständig, damit eine neue BriefArt hier einen Typfehler meldet. */
+  const BRIEF_ANZEIGE = {
+    zeitraum: { ...STANDARD, zeitraum: true, namenHinweis: true },
+    wochenbrief: { ...STANDARD, namenHinweis: true },
+    einladung: { ...STANDARD, anschlagbrett: true },
+    urkunde: { ...STANDARD, tierBild: true, urkunde: { titel: 'Urkunde', farbe: 'rot' } },
+    verband: { ...STANDARD, tierBild: true },
+    ehrung: { ...STANDARD, urkunde: { titel: 'Ehrung', farbe: 'gold' }, ehrung: true },
+    abschied: { ...STANDARD, tierBild: true },
+    mitteilung: STANDARD,
+    schlupfbrief: { ...STANDARD, schlupf: true },
+    halterbrief: { ...STANDARD, tierBild: true },
+    bindungsmoment: STANDARD,
+    unterwegs: STANDARD,
+    rueckkehr: STANDARD,
+    rivale: STANDARD,
+  } as const satisfies Readonly<Record<BriefArt, BriefAnzeige>>;
+
   let { briefId, schliessen }: Props = $props();
   const s = $derived(spiel.stand);
   const brief = $derived(s.post.find((b) => b.id === briefId));
+  const art = $derived(brief ? BRIEF_ANZEIGE[brief.art] : null);
   /** Folgen für das Spiel („Preisgeld 190 Gold“, „Ruf +1“) – eigene Zeilen unter dem Brief (Kern-Feld, optional). */
-  const folgen = $derived((brief as (Brief & { readonly folgen?: readonly string[] }) | undefined)?.folgen ?? []);
+  const folgen = $derived(brief?.folgen ?? []);
 
   $effect(() => {
     if (brief && !brief.gelesen) untrack(() => spiel.tue((st) => markiereGelesen(st, briefId)));
   });
 
-  const bericht = $derived(brief?.art === 'zeitraum' && spiel.bericht && spiel.bericht.briefId === brief.id ? spiel.bericht : null);
-  const aktuell = $derived(brief?.art === 'zeitraum' && brief.woche === s.woche);
+  const bericht = $derived(art?.zeitraum && spiel.bericht && spiel.bericht.briefId === brief?.id ? spiel.bericht : null);
+  const aktuell = $derived(!!art?.zeitraum && brief?.woche === s.woche);
   const posten = $derived(
     bericht
       ? ([['Futter', bericht.finanzen.futter], ['Unterhalt', bericht.finanzen.unterhalt], ['Personal', bericht.finanzen.personal], ['Notunterbringung', bericht.finanzen.notunterbringung], ['Verbandsgebühr', bericht.finanzen.verbandsgebuehr]] as [string, number][]).filter(([, b]) => b > 0)
@@ -65,7 +105,7 @@
   const drache = $derived(brief?.drachenId ? s.drachen[brief.drachenId] : undefined);
   /** Schlupfbrief: Halter, Bild beim Schlupf bzw. taubes Ei. */
   const schlupf = $derived.by((): SchlupfbriefInfo | null => {
-    if (brief?.art !== 'schlupfbrief') return null;
+    if (!brief || !art?.schlupf) return null;
     try {
       return schlupfbriefInfo(s, brief.id);
     } catch {
@@ -76,18 +116,18 @@
   const bekannt = $derived(schlupf?.drache ? sichtbareInfo(s, schlupf.drache.id) : null);
   const gene = $derived(bekannt ? (Object.entries(bekannt.genotyp) as [LocusId, (typeof bekannt.genotyp)[string]][]) : []);
   /** Andere Briefe über ein Tier (Erfolg beim Halter, Abschied, Verband, Urkunde): das Tier zeigen. */
-  const tierBild = $derived(!schlupf && drache && brief && ['halterbrief', 'abschied', 'verband', 'urkunde'].includes(brief.art) ? drache : undefined);
+  const tierBild = $derived(!schlupf && drache && art?.tierBild ? drache : undefined);
   /** Brief eines Rivalen: das Aushängeschild, von dem er erzählt. */
   const schild = $derived(brief ? aushaengeschildImBrief(s.zufall.seed, brief) : null);
   /** Brief eines Rivalen: das Siegel seines Gestüts statt des roten am Fuß der Alltagspost. */
   const absenderSiegel = $derived(brief?.rivale ? rivalenSiegel(brief.rivale.id) : null);
   /** Urkunden und Ehrungen stehen als Urkundenblatt mit Rahmen, Überschrift und Siegel im Brief. */
-  const urkunde = $derived(brief?.art === 'urkunde' || brief?.art === 'ehrung');
+  const urkunde = $derived(art?.urkunde ?? null);
   /** Amtliche Post außer Urkunden: förmliches Briefpapier mit Kopf. */
   const amtlich = $derived(!!brief && briefTon(brief) === 'amtlich' && !urkunde);
   /** Ehrung der Jahreswertung: das Jahr, wenn es Preise gibt (Ehrenteller, Ligapokal; Preisverleihung). */
   const ehrungsJahr = $derived.by((): number | null => {
-    if (brief?.art !== 'ehrung') return null;
+    if (!brief || !art?.ehrung) return null;
     const jahr = kalender(brief.woche).jahr;
     return preiseDerEhrung(s, jahr).length > 0 ? jahr : null;
   });
@@ -105,7 +145,7 @@
       {/if}
     {/snippet}
     {#if urkunde}
-      <Urkunde titel={brief.art === 'ehrung' ? 'Ehrung' : 'Urkunde'} aussteller="{brief.absender} · {datumText(brief.woche)}" farbe={brief.art === 'ehrung' ? 'gold' : 'rot'}>
+      <Urkunde titel={urkunde.titel} aussteller="{brief.absender} · {datumText(brief.woche)}" farbe={urkunde.farbe}>
         {#if tierBild}
           <div class="urkundenbild"><DrachenBild aussehen={drachenAussehen(s, tierBild.id)} alt={tierBild.rufname} groesse="klein" /></div>
         {/if}
@@ -176,7 +216,7 @@
         {#if d.lebt && !d.eingetragen && drache?.status === 'halter'}<EintragTeil drachenId={d.id} />{/if}
       </section>
     {/if}
-    {#if (brief.art === 'zeitraum' || brief.art === 'wochenbrief') && unbenannt.length > 0}
+    {#if art?.namenHinweis && unbenannt.length > 0}
       <p class="namen" class:beilage={amtlich}><Piktogramm name="ei" /> {unbenannt.length === 1 ? 'Ein Jungtier wartet' : `${unbenannt.length} Jungtiere warten`} auf einen Namen.</p>
     {/if}
     {#snippet fuss()}
@@ -188,14 +228,14 @@
       {/if}
       {#if aktuell}<button class="knopf leise" type="button" onclick={() => oberflaeche.ersetze({ art: 'halt' })}>Was jetzt ansteht</button>{/if}
       {#if brief.rivale}<button class="knopf leise" type="button" onclick={() => oberflaeche.oeffne({ art: 'rivale', rivaleId: brief.rivale!.id })}><Piktogramm name="person" /> Dossier</button>{/if}
-      {#if brief.art === 'ehrung'}<button class="knopf leise" type="button" onclick={() => oberflaeche.oeffne({ art: 'jahreswertung' })}>Jahreswertung</button>{/if}
+      {#if art?.ehrung}<button class="knopf leise" type="button" onclick={() => oberflaeche.oeffne({ art: 'jahreswertung' })}>Jahreswertung</button>{/if}
       {#if ehrungsJahr !== null}{@const jahr = ehrungsJahr}<button class="knopf leise" type="button" data-zur-preisverleihung onclick={() => oberflaeche.oeffne({ art: 'preisverleihung', anlass: { art: 'ehrung', jahr } })}>Preisverleihung</button>{/if}
-      {#if brief.art === 'zeitraum' || brief.art === 'wochenbrief'}
+      {#if art?.namenHinweis}
         {#each unbenannt.slice(0, 3) as d (d.id)}
           <button class="knopf" type="button" onclick={() => oberflaeche.oeffne({ art: 'name', drachenId: d.id })}><Piktogramm name="stift" /> {kurzname(d)}: Namen geben</button>
         {/each}
       {/if}
-      {#if brief.art === 'einladung'}<button class="knopf leise" type="button" onclick={() => { oberflaeche.betrete('stadt'); oberflaeche.oeffne({ art: 'anschlagbrett' }); }}>Zum Anschlagbrett</button>{/if}
+      {#if art?.anschlagbrett}<button class="knopf leise" type="button" onclick={() => { oberflaeche.betrete('stadt'); oberflaeche.oeffne({ art: 'anschlagbrett' }); }}>Zum Anschlagbrett</button>{/if}
       {#if drache && (drache.status === 'stall' || drache.status === 'ruhestand')}<button class="knopf leise" type="button" onclick={() => oberflaeche.betrete('box', drache.id)}>Zu {kurzname(drache)}</button>{/if}
       {#if naechster}<button class="knopf leise" type="button" onclick={() => { oberflaeche.schliesse(); oberflaeche.oeffneBrief(naechster); }}>Nächster Brief ({ungelesenePost(s)})</button>{/if}
       <button class="knopf leise" type="button" onclick={schliessen}>Weglegen</button>

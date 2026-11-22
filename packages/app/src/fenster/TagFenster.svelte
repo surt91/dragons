@@ -7,7 +7,7 @@
   Gerücht gebracht, steht es unter dem Text (Spieltest 2, Nr. 30; `data-geruecht`).
 -->
 <script lang="ts">
-  import { type ProbenErgebnis, type TagErgebnis, ergebnisText, laufenderAusflug } from '@drachen/kern';
+  import { type AusflugErgebnis, type ProbenErgebnis, type TagErgebnis, ergebnisText, laufenderAusflug } from '@drachen/kern';
   import Fenster from './Fenster.svelte';
   import DrachenBild from '../lib/komponenten/DrachenBild.svelte';
   import EiBild from '../lib/komponenten/EiBild.svelte';
@@ -23,14 +23,14 @@
 
   interface Props {
     ergebnis: TagErgebnis;
-    /** Ausgang der Probe, wenn die Wahl eine verlangte. */
-    probe?: ProbenErgebnis | null;
-    /** Was der Ausflug an neuem Gerücht gebracht hat (Text des Kerns). */
-    geruecht?: string | null;
+    /** Einzelheiten nach einem Ausflug (Ausgang der Probe, neu gehörtes Gerücht …). */
+    ausflug?: AusflugErgebnis;
     schliessen: () => void;
   }
 
-  let { ergebnis: e, probe = null, geruecht = null, schliessen }: Props = $props();
+  let { ergebnis: e, ausflug, schliessen }: Props = $props();
+  const probe = $derived(ausflug?.probe ?? null);
+  const geruecht = $derived(ausflug?.geruecht ?? null);
 
   /** Was zur Probe zu lesen ist: Ergebnis und Schwelle in der Einheit der Disziplin bzw. die Grabungsstelle. */
   function probenZeile(p: ProbenErgebnis): string {

@@ -106,10 +106,8 @@ export function trogFutter(stand: Spielstand, d: Drache): FutterId[] {
 
 export const futterName = (f: FutterId): string => FUTTER[f]?.name ?? f;
 
-/** „1 Ei“, „2 Eier“ … */
-export function anzahl(n: number, eins: string, mehr: string): string {
-  return `${n.toLocaleString('de-DE')} ${n === 1 ? eins : mehr}`;
-}
+/** „1 Ei“, „2 Eier“ … (Weiterleitung aus `lib/texte.ts`). */
+export { anzahl } from '../lib/texte.ts';
 
 export const gold = (n: number): string => `${Math.round(n).toLocaleString('de-DE')} Gold`;
 

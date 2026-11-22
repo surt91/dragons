@@ -20,7 +20,7 @@
   import { spiel } from '../lib/spiel.svelte.ts';
   import { seltenZuerst } from '../lib/zucht.ts';
   import { drachenAussehen, kurzname } from '../raeume/hilfen.ts';
-  import { alterText, formatGold, geschlechtText, geschlechtZeichen, phaseName, zertifikatText } from '../lib/texte.ts';
+  import { alterText, anzahl, formatGold, geschlechtText, geschlechtZeichen, phaseName, zertifikatText } from '../lib/texte.ts';
 
   let { reiter: reiterStart, schliessen }: { reiter?: HaendlerReiter; schliessen: () => void } = $props();
   const s = $derived(spiel.stand);
@@ -43,7 +43,7 @@
     {/each}
   </div>
   {#if reiter === 'kaufen'}
-    <p class="klein leise">Neues Angebot in {auffrischenIn} {auffrischenIn === 1 ? 'Woche' : 'Wochen'}.</p>
+    <p class="klein leise">Neues Angebot in {anzahl(auffrischenIn, 'Woche', 'Wochen')}.</p>
     {#if angebote.length === 0}<p class="leise">Gerade ist nichts im Angebot.</p>{/if}
     <ul class="liste-schlicht">
       {#each angebote as a (a.id)}

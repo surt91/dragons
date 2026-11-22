@@ -38,7 +38,7 @@
   import { oberflaeche } from '../lib/oberflaeche.svelte.ts';
   import { type Plakat, klassenName, klassenText, plakatGrund, plakatVeranstaltung, plakate, startText } from '../lib/anschlag.ts';
   import { drachenAussehen, kurzname } from '../raeume/hilfen.ts';
-  import { attributName, formatEins, formatGold } from '../lib/texte.ts';
+  import { anzahl, attributName, formatEins, formatGold } from '../lib/texte.ts';
 
   let { schliessen }: { schliessen: () => void } = $props();
   const s = $derived(spiel.stand);
@@ -131,7 +131,7 @@
   const dracheVon = (id: string) => s.drachen[id];
 </script>
 
-<Fenster breite="voll" schnitt="spalten" titel="Anschlagbrett" untertitel="{f.name}{f.meisterschaft ? ' (Meisterschaft)' : ''} · {brett.heute ? 'diese Woche' : `in ${wochenBis} ${wochenBis === 1 ? 'Woche' : 'Wochen'} (Woche ${f.wocheImJahr})`}" onschliessen={schliessen}>
+<Fenster breite="voll" schnitt="spalten" titel="Anschlagbrett" untertitel="{f.name}{f.meisterschaft ? ' (Meisterschaft)' : ''} · {brett.heute ? 'diese Woche' : `in ${anzahl(wochenBis, 'Woche', 'Wochen')} (Woche ${f.wocheImJahr})`}" onschliessen={schliessen}>
   <div class="brett">
     <div class="haupt">
       <div class="regel">

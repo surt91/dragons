@@ -15,6 +15,11 @@ export const formatGold = (x: number): string => `${ganz.format(Math.round(x))} 
 export const formatEins = (x: number): string => eins.format(x);
 export const formatAnteil = (x: number): string => `${ganz.format(Math.round(x * 100))} %`;
 
+/** „1 Ei“, „2 Eier“ … */
+export function anzahl(n: number, einzahl: string, mehrzahl: string): string {
+  return `${n.toLocaleString('de-DE')} ${n === 1 ? einzahl : mehrzahl}`;
+}
+
 /** Zahl mit Vorzeichen: „+12“, „−3“, „0“. */
 export function mitVorzeichen(n: number): string {
   return n > 0 ? `+${n}` : n < 0 ? `−${-n}` : '0';
@@ -47,10 +52,10 @@ export const LEBENSPHASEN_ALLE: readonly Lebensphase[] = ['schluepfling', 'jungd
 
 export function alterText(wochen: number): string {
   if (wochen < 0) return 'noch im Ei';
-  if (wochen < 24) return wochen === 1 ? '1 Woche' : `${wochen} Wochen`;
+  if (wochen < 24) return anzahl(wochen, 'Woche', 'Wochen');
   const jahre = Math.floor(wochen / 24);
   const rest = wochen % 24;
-  return `${jahre} ${jahre === 1 ? 'Jahr' : 'Jahre'}${rest ? `, ${rest} Wo.` : ''}`;
+  return `${anzahl(jahre, 'Jahr', 'Jahre')}${rest ? `, ${rest} Wo.` : ''}`;
 }
 
 export const geschlechtText = (g: Drache['geschlecht']): string => (g === 'weiblich' ? 'Weibchen' : 'Männchen');
@@ -175,7 +180,7 @@ export function genKurz(locus: LocusId, g: BekannterGenotyp): string {
 /** Bilanz gegen einen Rivalen in einer Zeile: „3 Begegnungen · 2 Mal du vorn · 1 Mal er vorn“ (ADR 0027). */
 export function bilanzText(b: Pick<RivalenBilanz, 'begegnungen' | 'siege' | 'niederlagen'>): string {
   if (b.begegnungen === 0) return 'Noch nicht begegnet';
-  return `${b.begegnungen} ${b.begegnungen === 1 ? 'Begegnung' : 'Begegnungen'} · ${b.siege} Mal du vorn · ${b.niederlagen} Mal er vorn`;
+  return `${anzahl(b.begegnungen, 'Begegnung', 'Begegnungen')} · ${b.siege} Mal du vorn · ${b.niederlagen} Mal er vorn`;
 }
 
 const ORDNUNGSZAHLEN = ['Erster', 'Zweiter', 'Dritter', 'Vierter', 'Fünfter', 'Sechster', 'Siebter', 'Achter'] as const;
@@ -187,5 +192,5 @@ export function ordnungszahl(rang: number): string {
 
 /** „1 Punkt“, „2 Punkte“. */
 export function punkteText(x: number): string {
-  return `${x} ${x === 1 ? 'Punkt' : 'Punkte'}`;
+  return anzahl(x, 'Punkt', 'Punkte');
 }

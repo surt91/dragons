@@ -6,7 +6,7 @@
   import Info from '../lib/komponenten/Info.svelte';
   import Piktogramm from '../lib/komponenten/Piktogramm.svelte';
   import { spiel } from '../lib/spiel.svelte.ts';
-  import { formatAnteil } from '../lib/texte.ts';
+  import { anzahl, formatAnteil } from '../lib/texte.ts';
 
   let { schliessen }: { schliessen: () => void } = $props();
   let temperatur = $state<number | null>(null);
@@ -29,7 +29,7 @@
         <input type="range" min={BRUT.temperaturMin} max={BRUT.temperaturMax} step="1" value={t} oninput={(e) => (temperatur = Number(e.currentTarget.value))} onchange={setzen} aria-describedby="brut-wirkung" />
       </label>
       <ul id="brut-wirkung" class="liste-schlicht klein">
-        <li><Piktogramm name="uhr" /> Brutdauer: {brutdauer(t)} {brutdauer(t) === 1 ? 'Woche' : 'Wochen'}</li>
+        <li><Piktogramm name="uhr" /> Brutdauer: {anzahl(brutdauer(t), 'Woche', 'Wochen')}</li>
         <li><Piktogramm name={optimal ? 'haken' : 'warnung'} /> Schlupfchance {optimal ? 'normal' : 'vermindert'} · am besten {BRUT.optimalMin}–{BRUT.optimalMax} °C</li>
         <li><Piktogramm name="ei" /> {umkehrWahrscheinlichkeit(t) > 0 ? `Etwa ${formatAnteil(umkehrWahrscheinlichkeit(t))} der männlichen Embryonen werden zu Weibchen` : 'Geschlecht wie vererbt'}</li>
       </ul>

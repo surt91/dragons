@@ -5,8 +5,9 @@
 -->
 <script lang="ts">
   import type { Aussehen } from '@drachen/kern';
+  import { bildAuftrag } from '../bild-auftrag.svelte.ts';
   import { drachenRaumBild, drachenRaumBildSofort } from '../drachenbilder.ts';
-  import { grafik } from '../grafik.ts';
+  import BildFehler from './BildFehler.svelte';
 
   interface Props {
     aussehen: Aussehen;
@@ -20,33 +21,20 @@
 
   let { aussehen, alt = '', groesse = 72, gedaempft = false }: Props = $props();
   const dichte = Math.min(2, Math.max(1, globalThis.devicePixelRatio || 1));
-  let url = $state<string | null>(null);
-  let fehler = $state(false);
 
-  $effect(() => {
-    void grafik.versuch;
+  const auftrag = bildAuftrag(() => {
     const o = { massstab: 1, dichte, portraet: { breite: groesse, hoehe: groesse } };
-    const sofort = drachenRaumBildSofort(aussehen, o);
-    fehler = false;
-    if (sofort) {
-      url = sofort.url;
-      return;
-    }
-    let aktuell = true;
-    url = null;
-    drachenRaumBild(aussehen, o).then((b) => {
-      if (aktuell) url = b.url;
-    }, () => {
-      if (aktuell) fehler = true;
-    });
-    return () => {
-      aktuell = false;
+    return {
+      sofort: () => drachenRaumBildSofort(aussehen, o)?.url ?? null,
+      laden: () => drachenRaumBild(aussehen, o).then((b) => b.url),
     };
   });
 </script>
 
-<span class="kopf" data-bild={url ? 'fertig' : fehler ? 'fehler' : 'laedt'} class:gedaempft class:fehler style:--g="{groesse}px" role={alt ? 'img' : undefined} aria-label={alt || undefined} aria-hidden={alt ? undefined : 'true'}>
-  {#if url}<img src={url} alt="" draggable="false" />{:else}<span class="platz"></span>{/if}
+<span class="kopf" data-bild={auftrag.stand} class:gedaempft style:--g="{groesse}px" role={alt ? 'img' : undefined} aria-label={alt || undefined} aria-hidden={alt ? undefined : 'true'}>
+  {#if auftrag.wert}<img src={auftrag.wert} alt="" draggable="false" />
+  {:else if auftrag.stand === 'fehler'}<span class="platz-fehler"><BildFehler form="umriss" /></span>
+  {:else}<span class="platz"></span>{/if}
 </span>
 
 <style>
@@ -71,13 +59,12 @@
   .gedaempft img {
     filter: grayscale(0.85) sepia(0.35) opacity(0.8);
   }
-  .fehler .platz {
-    border: 1px dashed var(--fehler);
-    background: none;
-  }
-  .platz {
+  .platz,
+  .platz-fehler {
     width: 40%;
     height: 50%;
+  }
+  .platz {
     border-radius: 50% 50% 46% 46% / 60% 60% 40% 40%;
     background: rgb(140 100 50 / 0.2);
   }

@@ -23,7 +23,7 @@
   import { oberflaeche } from '../lib/oberflaeche.svelte.ts';
   import { drachenAussehen, kurzname } from '../raeume/hilfen.ts';
   import { PARTNER_GRUPPE, nachwuchsAnteile, partnerListe } from '../lib/zucht.ts';
-  import { phaseName } from '../lib/texte.ts';
+  import { anzahl, phaseName } from '../lib/texte.ts';
 
   interface Props {
     mutter?: string;
@@ -85,7 +85,7 @@
           <div class="bildplatz">{#if mutterId}<DrachenBild aussehen={drachenAussehen(s, mutterId)} alt="Mutter" breite={240} hoehe={90} grund="keiner" />{/if}</div>
         </div>
         {#if vorschau}
-          <p class="klein"><Piktogramm name="ei" /> Frei: {vorschau.freieNester} {vorschau.freieNester === 1 ? 'Nest' : 'Nester'}, {boxenFrei} {boxenFrei === 1 ? 'Box' : 'Boxen'} · danach Legepause<Info von="legepause" /></p>
+          <p class="klein"><Piktogramm name="ei" /> Frei: {anzahl(vorschau.freieNester, 'Nest', 'Nester')}, {anzahl(boxenFrei, 'Box', 'Boxen')} · danach Legepause<Info von="legepause" /></p>
         {/if}
         <h3><Piktogramm name="drache" /> Mögliche Kinder<Info von="erbfolgeAbakus" /></h3>
         <NachwuchsTeil {mutterId} {vaterId} breite={170} hoehe={96} />

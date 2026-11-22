@@ -321,7 +321,7 @@ describe('Erinnerungswand und Schubladenschrank', () => {
     expect(erinnerungen(haengeAuf(ohneBrief, { art: 'moment', herkunft: 'bindung', drachenId: 'T1', stufe: 'verbunden' }, 0))
       .find((e) => e.platz === 0)?.text).toBe(moment);
     expect(text('moment:ausflug:T1:14:bergsee-kristall')).toBe('Ausflug an den Bergsee: Am Geröllhang.');
-    expect(erinnerungen(s).find((e) => e.art === 'brief')?.text).toBe('Danke.');
+    expect(erinnerungen(s).find((e) => e.art === 'brief')?.text).toBe('Liebe Freunde vom Aschenhorst,\n\nDanke.');
     expect(erinnerungen(s).find((e) => e.art === 'schleife')?.text).toBe('Erster Sieg des Gestüts. Erster Sieg von Funkel. Erster Sieg Schau.');
     expect(text('bildnis:T1')).toBeNull();
   });

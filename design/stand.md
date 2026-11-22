@@ -4,10 +4,13 @@ Zuerst lesen, wenn eine Sitzung neu einsteigt. Kurz halten: nur, was gerade läu
 
 Stand: 2026-11-22, Migration auf `AGENTS.md`/`.agents/skills/` (`b5be2c9`), Architektur-Review (`58f8d90`) und alle High- und Medium-Befunde plus offene Pflege-Punkte (Wellen 0, 1 und 2) auf `main` und gepusht; 1.663 Vitest-Tests und Abschlussprüfung an `217dd55` grün (380 Playwright-Tests, Rechenserver).
 
+## Gerade in Arbeit
+
+- **Spieltest 2 – Teilblock 1B (Nr. 32, Angestellte werden besser):** Erfahrung aus Starts/Lehraufträgen/Arbeit bis zur Obergrenze je Person + Fortbildung gegen Gold mit Abwesenheit (`packages/kern/src/spiel/daten/wirtschaft.ts`, `gestuet.ts`, `typen.ts`, `wettbewerb.ts`, `trainingsplatz.ts`, `wissen.ts`, `woche.ts`, `packages/app/src/fenster/PersonFenster.svelte`, `GesindeFenster.svelte`).
+
 ## Hier weitermachen
 
-1. *(Erledigt 2026-11-22, `8e6b4ac`: Abenteuer-Vorarbeiten – simulierter Spieler spielt Folgeszenen zu Ende, Bindung über `LaufenderAusflug.folge`, Datentests über `ABENTEUER_IDS`. Die erste Welle Katalog 7, 3, 1, 2 braucht keinen Umbau mehr.)*
-2. Aus [Spieltest 2](reviews/2026-11-17-spieltest-2-befunde.md) nicht vergeben: Nr. 32 Angestellte werden besser (Erfahrung und Fortbildung, steht in der Roadmap). Offen gebliebene Teile der übrigen Nummern stehen in den Beobachtungen (Quelle „Spieltest 2, Nr. …“), u. a. Moment-Bild der Erinnerungen (wartet auf die Szenenbilder), Statuszeile im Kontor bei 1280×720, Anrede in Briefen, alte Titel mit Jahreszahl, „Titel für ein Jahr!“ im Ergebnisfenster, Preisverleihung nach Personal-Siegen ohne „Starts austragen“.
+1. Aus [Spieltest 2](reviews/2026-11-17-spieltest-2-befunde.md) noch offen: **Nr. 32 Angestellte werden besser** (in Arbeit; die fünf kleinen Reste – Kontor-Statuszeile, Briefanreden, alte Titel beim Laden, „Titel für ein Jahr!“ im Steckbrief, Preisverleihung nach Personal-Siegen – sind umgesetzt und zur Abnahme). Das Moment-Bild der Erinnerungen wartet auf die Szenenbilder.
 
 **Danach, in dieser Reihenfolge** (Zuschnitt für 1.0 vom Auftraggeber am 2026-11-17 entschieden, Einzelheiten in der [Roadmap](roadmap.md), Phase 5): Rivalen-Begegnung (Auslöser Zweikampf, gemeinsames Podest, Deckdienst; je mit Vorstellungs-Szene) und Kampfturnier in Woche 11 mit neu entworfenem Pokal · Szenenbild im Ausflugsfenster mit Probebild (Drache als Figur vor der Kulisse) und erste Bildlieferung · Horn-Abenteuer · Eigenheiten auf etwa 24, Abschiedsszene, Tierärztin · Lieferaufträge und Deckanfragen per Brief · Elementar-Resonator, Gemütspendel, Farbkundler, Anatomin, Codex · Hort als sichtbare Andenken · Bannstücke, Nische, Odila, mittellange Abenteuer, Kampfprobe · Atelier der Malerin (verschlossen ohne Bildserver, Porträts, Wappen ändern) · Trainingsplatz in Frühling und Herbst, Unterstand der Sonnenwiese (Vorschlag, nicht entschieden).
 

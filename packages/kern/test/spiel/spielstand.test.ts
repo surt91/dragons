@@ -289,4 +289,26 @@ describe('Speichern und Laden', () => {
     expect(pokale(geladen)).toEqual([expect.objectContaining({ liga: 'regional', platz: 1, art: 'gold', veranstaltung: 'Sommerschau (Jahr 1, Woche 8)' })]);
     expect(() => wochen(geladen, 30)).not.toThrow();
   });
+
+  it('schreibt alte Meistertitel mit Jahreszahl beim Laden in die heutige Form ohne Jahr um (Spieltest 2, Nr. 20)', () => {
+    const s = neuesSpiel(19);
+    const id = Object.keys(s.drachen)[0]!;
+    const alt = {
+      ...s,
+      drachen: {
+        ...s.drachen,
+        [id]: {
+          ...s.drachen[id]!,
+          titel: ['Dorfmeister Schau, Jahr 1', 'Dorfmeister Schau, Jahr 2', 'Regionalmeister Rennen, Jahr 3', 'Champion Schau'],
+        },
+      },
+      ahnengalerie: [{
+        drachenId: 'D99', name: 'Ahne', geschluepft: -100, verabschiedet: 10,
+        titel: ['Königlicher Meister Kampf, Jahr 4', 'Dorfmeister Zielschießen, Jahr 1'], siege: 4, rahmen: 'gold' as const,
+      }],
+    };
+    const geladen = deserialisiere(serialisiere(alt));
+    expect(geladen.drachen[id]!.titel).toEqual(['Dorfmeister in der Schau', 'Regionalmeister im Rennen', 'Champion Schau']);
+    expect(geladen.ahnengalerie[0]!.titel).toEqual(['Königlicher Meister im Kampf', 'Dorfmeister im Zielschießen']);
+  });
 });

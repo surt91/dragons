@@ -90,6 +90,41 @@ export const JOST_BRIEF = { gruss: 'Herzliche Grüße aus dem Stall', abschied: 
 /** Grußformel unter amtlichen Briefen des Verbands. */
 export const AMTLICHER_GRUSS = 'Mit vorzüglicher Hochachtung';
 
+/** Art der Anrede am Anfang eines Briefs (Spieltest 2, Nr. 15; Züchtername aus der Gründungsurkunde). */
+export type BriefAnredeArt = 'amtlich' | 'alltag' | 'willkommen' | 'keine';
+
+/**
+ * Welche Anrede eine Briefart bekommt – vollständig über alle Briefarten.
+ * - `amtlich`: förmliche Anrede des Verbands (mit Züchtername oder an die Leitung des Gestüts).
+ * - `alltag`: persönliche Anrede (mit Züchtername, sonst „Liebe Freunde vom …“).
+ * - `willkommen`: persönliche Anrede nur, wenn ein Züchtername eingetragen ist (sonst begrüßt schon „Willkommen auf dem …!“).
+ * - `keine`: Urkunden, Ehrungen, Kurzberichte und Bindungsmomente tragen keine Briefanrede.
+ */
+export const BRIEF_ANREDE = {
+  urkunde: 'keine',
+  ehrung: 'keine',
+  verband: 'amtlich',
+  einladung: 'alltag',
+  schlupfbrief: 'alltag',
+  halterbrief: 'alltag',
+  abschied: 'alltag',
+  zeitraum: 'keine',
+  wochenbrief: 'keine',
+  mitteilung: 'willkommen',
+  bindungsmoment: 'keine',
+  unterwegs: 'alltag',
+  rueckkehr: 'alltag',
+  rivale: 'alltag',
+} as const satisfies Readonly<Record<BriefArt, BriefAnredeArt>>;
+
+/** Vorlagen für die Briefanrede (`{zuechter}` aus der Gründungsurkunde, `{gestuet}` Gestütsname). */
+export const BRIEF_ANREDEN = {
+  amtlichMitName: 'Guten Tag, {zuechter},',
+  amtlichOhneName: 'Sehr geehrte Leitung des Gestüts {gestuet},',
+  alltagMitName: 'Guten Tag, {zuechter},',
+  alltagOhneName: 'Liebe Freunde vom {gestuet},',
+} as const;
+
 /**
  * Stapel im Poststapel: Jeder hat eine eigene Grenze und eigene Kennungen (`B<Woche>-<Zeichen><n>`). Briefe der
  * Rivalen (ADR 0027) liegen in einem eigenen Stapel; so verdrängen sie keine andere Post und verschieben keine Kennung,

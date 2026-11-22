@@ -28,7 +28,9 @@ import { jeDisziplin } from './grundlagen.ts';
 import { GEBAEUDE } from './daten/wirtschaft.ts';
 import { SCHWIERIGKEITEN } from './daten/schwierigkeit.ts';
 import { GRUENDUNGSWEG_NAME, WAPPEN_FARBEN, WAPPEN_SYMBOLE } from './daten/gruendung.ts';
+import { DISZIPLIN_NAMEN, LIGA_REIHENFOLGE, LIGEN } from './daten/wettbewerb.ts';
 import { DISZIPLINEN, type Drache, type GebaeudeId, SPIELSTAND_VERSION, type Spielstand, Spielfehler } from './typen.ts';
+import { meistertitel } from './wettbewerb-ruf.ts';
 import { starteZeit } from './zeit.ts';
 
 const FORMAT = 'drachengestuet-spielstand';
@@ -351,16 +353,41 @@ export function deserialisiere(text: string, migrationen: Readonly<Record<number
   return stand;
 }
 
+/** Alte Meistertitel mit Jahreszahl („Dorfmeister Schau, Jahr 1“) → heutige Form ohne Jahr („Dorfmeister in der Schau“). */
+const ALTER_MEISTERTITEL_RE = /^(.+), Jahr \d+$/;
+const ALTE_MEISTERTITEL: ReadonlyMap<string, string> = new Map(
+  LIGA_REIHENFOLGE.flatMap((l) => DISZIPLINEN.map((d) => [`${LIGEN[l].meister} ${DISZIPLIN_NAMEN[d]}`, meistertitel(l, d)] as const)),
+);
+
+function bereinigeTitel(titel: readonly string[]): readonly string[] {
+  let geaendert = false;
+  const neu: string[] = [];
+  for (const t of titel) {
+    const m = ALTER_MEISTERTITEL_RE.exec(t);
+    const ersetzt = m ? (ALTE_MEISTERTITEL.get(m[1]!) ?? t) : t;
+    if (ersetzt !== t) geaendert = true;
+    if (!neu.includes(ersetzt)) neu.push(ersetzt);
+    else geaendert = true;
+  }
+  return geaendert ? neu : titel;
+}
+
 /**
  * Füllt Felder auf, die mit einer Aufzählung wachsen (Kern-Regel 5): die Erfahrung je Disziplin (`DISZIPLINEN`) aller
  * Drachen im Stand und im Angebot der Händler; fehlt eine Disziplin, beginnt sie bei 0. Ebenso die Stufe je Gebäude
- * (`GEBAEUDE`): Fehlt ein Gebäude in einem älteren Stand, bekommt es seine Startstufe (`GEBAEUDE[g].start`). Arbeitet
- * auf dem fertig migrierten Stand in heutiger Form, ist also keine Migration. Liefert denselben Stand, wenn nichts fehlt.
+ * (`GEBAEUDE`): Fehlt ein Gebäude in einem älteren Stand, bekommt es seine Startstufe (`GEBAEUDE[g].start`). Alte
+ * Meistertitel mit Jahreszahl („Dorfmeister Schau, Jahr 1“, Spieltest 2, Nr. 20) werden in die heutige Form ohne Jahr
+ * umgeschrieben. Arbeitet auf dem fertig migrierten Stand in heutiger Form, ist also keine Migration. Liefert denselben
+ * Stand, wenn nichts fehlt.
  */
 export function ergaenzeAufzaehlungen(stand: Spielstand): Spielstand {
   const voll = (d: Drache): Drache => {
     const erfahrung: Partial<Drache['erfahrung']> = d.erfahrung ?? {};
-    return DISZIPLINEN.every((x) => typeof erfahrung[x] === 'number') ? d : { ...d, erfahrung: jeDisziplin((x) => erfahrung[x] ?? 0) };
+    const mitErfahrung = DISZIPLINEN.every((x) => typeof erfahrung[x] === 'number')
+      ? d
+      : { ...d, erfahrung: jeDisziplin((x) => erfahrung[x] ?? 0) };
+    const titel = bereinigeTitel(mitErfahrung.titel);
+    return titel === mitErfahrung.titel ? mitErfahrung : { ...mitErfahrung, titel };
   };
   let geaendert = false;
   const drachen = Object.fromEntries(Object.entries(stand.drachen).map(([id, d]) => {
@@ -373,12 +400,17 @@ export function ergaenzeAufzaehlungen(stand: Spielstand): Spielstand {
     geaendert ||= neu !== a.drache;
     return neu === a.drache ? a : { ...a, drache: neu };
   });
+  const ahnengalerie = stand.ahnengalerie.map((a) => {
+    const titel = bereinigeTitel(a.titel);
+    geaendert ||= titel !== a.titel;
+    return titel === a.titel ? a : { ...a, titel };
+  });
   const gebaeude: Partial<Record<GebaeudeId, number>> = stand.gebaeude ?? {};
   const fehlend = (Object.keys(GEBAEUDE) as GebaeudeId[]).filter((g) => typeof gebaeude[g] !== 'number');
   const mitGebaeuden = fehlend.length === 0 ? stand.gebaeude
     : { ...stand.gebaeude, ...Object.fromEntries(fehlend.map((g) => [g, GEBAEUDE[g].start])) } as Record<GebaeudeId, number>;
   if (!geaendert && mitGebaeuden === stand.gebaeude) return stand;
-  return { ...stand, drachen, markt: { ...stand.markt, angebot }, gebaeude: mitGebaeuden };
+  return { ...stand, drachen, markt: { ...stand.markt, angebot }, ahnengalerie, gebaeude: mitGebaeuden };
 }
 
 /** Ohne Genschema darf kein Genom kompakt stehen. */

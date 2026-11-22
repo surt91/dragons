@@ -16,7 +16,7 @@
 <script lang="ts">
   import {
     type BriefArt, type LocusId, type SchlupfbriefInfo, aushaengeschildImBrief, briefTon, markiereGelesen, schlupfbriefInfo, sichtbareInfo, stallDrachen,
-    kalender, preiseDerEhrung, ungelesenePost, urkundeVon,
+    kalender, preiseAmFesttag, preiseDerEhrung, ungelesenePost, urkundeVon, veranstaltung,
   } from '@drachen/kern';
   import WappenBild from '../lib/komponenten/WappenBild.svelte';
   import { untrack } from 'svelte';
@@ -131,6 +131,17 @@
     const jahr = kalender(brief.woche).jahr;
     return preiseDerEhrung(s, jahr).length > 0 ? jahr : null;
   });
+  /** Siegerurkunde eines Wettbewerbs: der Festtag, wenn er Preise für die Preisverleihung hat (Spieltest 2, Nr. 24). */
+  const urkundenFesttag = $derived.by((): string | null => {
+    if (!brief || brief.art !== 'urkunde' || !brief.veranstaltungId) return null;
+    try {
+      const festtagId = veranstaltung(brief.veranstaltungId).festtag;
+      return preiseAmFesttag(s, festtagId).length > 0 ? festtagId : null;
+    } catch {
+      return null;
+    }
+  });
+  const urkundeInfo = $derived(urkundeVon(s));
   /** Lebt als Halter-Tier: im Zuchtbuch nachschlagen. */
   const inDerLinie = $derived(drache && drache.status !== 'verkauft' && drache.status !== 'fremd' ? drache : undefined);
 </script>
@@ -141,7 +152,7 @@
       {#if amtlich}
         <Siegel groesse="3.2rem" baender={false} />
         <span class="absender-kopf {kapKlasse(brief.absender)}">{brief.absender}</span>
-        <span class="empfaenger-kopf klein" data-empfaenger-wappen><WappenBild wappen={urkundeVon(s).wappen} groesse="1.5rem" /> an das Gestüt {s.gestuet.name}</span>
+        <span class="empfaenger-kopf klein" data-empfaenger-wappen><WappenBild wappen={urkundeInfo.wappen} groesse="1.5rem" /> an {urkundeInfo.zuechter ? `${urkundeInfo.zuechter}, ` : 'das '}Gestüt {s.gestuet.name}</span>
       {/if}
     {/snippet}
     {#if urkunde}
@@ -230,6 +241,7 @@
       {#if brief.rivale}<button class="knopf leise" type="button" onclick={() => oberflaeche.oeffne({ art: 'rivale', rivaleId: brief.rivale!.id })}><Piktogramm name="person" /> Dossier</button>{/if}
       {#if art?.ehrung}<button class="knopf leise" type="button" onclick={() => oberflaeche.oeffne({ art: 'jahreswertung' })}>Jahreswertung</button>{/if}
       {#if ehrungsJahr !== null}{@const jahr = ehrungsJahr}<button class="knopf leise" type="button" data-zur-preisverleihung onclick={() => oberflaeche.oeffne({ art: 'preisverleihung', anlass: { art: 'ehrung', jahr } })}>Preisverleihung</button>{/if}
+      {#if urkundenFesttag}{@const festtagId = urkundenFesttag}<button class="knopf leise" type="button" data-zur-preisverleihung onclick={() => oberflaeche.oeffne({ art: 'preisverleihung', anlass: { art: 'festtag', festtagId } })}>Preisverleihung</button>{/if}
       {#if art?.namenHinweis}
         {#each unbenannt.slice(0, 3) as d (d.id)}
           <button class="knopf" type="button" onclick={() => oberflaeche.oeffne({ art: 'name', drachenId: d.id })}><Piktogramm name="stift" /> {kurzname(d)}: Namen geben</button>

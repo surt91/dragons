@@ -4,7 +4,7 @@
   (Ereignisse je Woche, Ausgaben). Der Brief über den Zeitraum zählt damit als gelesen.
 -->
 <script lang="ts">
-  import { type EreignisArt, type HaltArt, haltInfo, kalender, markiereGelesen } from '@drachen/kern';
+  import { type EreignisArt, type HaltArt, haltInfo, kalender, markiereGelesen, preiseAmFesttag } from '@drachen/kern';
   import { untrack } from 'svelte';
   import Fenster from './Fenster.svelte';
   import Info from '../lib/komponenten/Info.svelte';
@@ -28,6 +28,12 @@
     return liste.filter((e) => e.art !== 'jahreszeit');
   });
   const mehrereWochen = $derived(new Set(ereignisse.map((e) => e.woche)).size > 1);
+  /** Festtag im Berichtszeitraum mit eigenem Sieg (z. B. vom Personal ohne „Starts austragen“, Spieltest 2, Nr. 24). */
+  const preisFesttag = $derived.by((): string | null => {
+    if (!bericht) return null;
+    const ids = new Set(s.wettbewerb.ergebnisse.filter((e) => e.woche >= bericht.von && e.woche < bericht.bis).map((e) => e.festtag));
+    return [...ids].filter((id) => preiseAmFesttag(s, id).length > 0).at(-1) ?? null;
+  });
 
   $effect(() => {
     const b = brief;
@@ -100,6 +106,7 @@
   {/if}
 
   {#snippet fuss()}
+    {#if preisFesttag}{@const festtagId = preisFesttag}<button class="knopf leise" type="button" data-zur-preisverleihung onclick={() => oberflaeche.oeffne({ art: 'preisverleihung', anlass: { art: 'festtag', festtagId } })}><Piktogramm name="pokal" /> Preisverleihung</button>{/if}
     {#if brief}<button class="knopf leise" type="button" onclick={() => oberflaeche.oeffne({ art: 'brief', briefId: brief.id })}><Piktogramm name="buch" /> Bericht als Brief</button>{/if}
     <button class="knopf leise" type="button" onclick={() => oberflaeche.oeffne({ art: 'jahreszeit' })}><Piktogramm name="kalender" /> Plan der Jahreszeit</button>
     <button class="knopf" type="button" onclick={schliessen}>Schließen</button>

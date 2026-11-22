@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import {
   ABENTEUER_TEXTE, AMTLICHER_GRUSS, AUSFLUG_SZENEN, GEGENSTAENDE, GERUECHTE, KARTE_LESEN_GRUENDE, PROBEN_KULISSEN, SCHATZSUCHEN, AUSFLUGSZIELE, BEMERKENSWERTE_MUTATIONEN, BINDUNGSMOMENT_MOEGLICHKEIT, BINDUNGSMOMENTE,
-  BRIEF_TON, type Brief, type BriefArt, EIGENHEITEN, GEBAEUDE, GERAETE, HALT_TEXTE, HALTER, type Spielstand,
-  type StartErgebnis, TAETIGKEITEN, TAG_TEXTE, TECHNIKEN, beendeWoche, briefTon, deserialisiere, eigeneDrachen,
-  festtageImJahr, festtagInWoche, lebensendeAlter, meldeFarbschlagAn, pruefeAusbau, pruefeAusbrueten, pruefeAusflug,
+  BRIEF_ANREDE, BRIEF_TON, type Brief, type BriefArt, EIGENHEITEN, GEBAEUDE, GERAETE, HALT_TEXTE, HALTER, type Spielstand,
+  type StartErgebnis, TAETIGKEITEN, TAG_TEXTE, TECHNIKEN, beendeWoche, briefAnrede, briefTon, deserialisiere, eigeneDrachen,
+  festtageImJahr, festtagInWoche, lebensendeAlter, meldeFarbschlagAn, neuesSpiel, pruefeAusbau, pruefeAusbrueten, pruefeAusflug,
   pruefeBehalten, pruefeBesondererTag, pruefeBrutpflege, pruefeEintragung, pruefeGeraetekauf, pruefeKauf, pruefeName,
   pruefeRuhestand, pruefeSchauvorbereitung, pruefeStart, pruefeTechnik, pruefeVermittlung, pruefeVerpaarung, pruefeWeiter,
   serialisiere, setzeGenotyp, startaussicht, trageInZuchtbuchEin, EXPEDITIONEN, EXPEDITION_IDS, EXPEDITION_TEXTE, WERKBANK_TEXTE, REZEPTE,
@@ -141,8 +141,8 @@ describe('Textregeln (ADR 0016)', () => {
       expect(b.text, b.text).not.toMatch(/Ruf|Startgebühr|Gold|Liga|Preisgeld/);
       expect(b.text, b.text).toMatch(/Herzliche Grüße\nDas Festkomitee/);
     }
-    // Der Höhepunkt (zweiter Absatz) zweier aufeinanderfolgender Einladungen desselben Laufs ist nie derselbe.
-    const hoehepunkt = (b: Brief) => b.text.split('\n\n')[1]!.split('. ')[0];
+    // Der Höhepunkt (dritter Absatz nach Anrede und Festtagsanfang) zweier aufeinanderfolgender Einladungen desselben Laufs ist nie derselbe.
+    const hoehepunkt = (b: Brief) => b.text.split('\n\n')[2]!.split('. ')[0];
     for (let i = 1; i < einladungen.length; i++) {
       const [ka, a] = einladungen[i - 1]!;
       const [kb, b] = einladungen[i]!;
@@ -465,5 +465,29 @@ describe('Ton der Briefe', () => {
     expect(geladen.post[0]!.ton).toBeUndefined();
     expect(briefTon(geladen.post[0]!)).toBe('alltag');
     expect(briefTon(geladen.post[1]!)).toBe('amtlich');
+  });
+
+  it('Briefanreden nutzen den Züchternamen aus der Urkunde oder den Gestütsnamen (Spieltest 2, Nr. 15)', () => {
+    const ohne = neuesSpiel(7, { gestuetName: 'Lindental' });
+    const mit = neuesSpiel(7, { gestuetName: 'Lindental', zuechter: 'Clara Berg' });
+    for (const art of Object.keys(BRIEF_TON) as BriefArt[]) {
+      expect(BRIEF_ANREDE[art], art).toBeDefined();
+    }
+    expect(briefAnrede(ohne, 'verband')).toBe('Sehr geehrte Leitung des Gestüts Lindental,');
+    expect(briefAnrede(mit, 'verband')).toBe('Guten Tag, Clara Berg,');
+    expect(briefAnrede(ohne, 'einladung')).toBe('Liebe Freunde vom Lindental,');
+    expect(briefAnrede(mit, 'einladung')).toBe('Guten Tag, Clara Berg,');
+    expect(briefAnrede(ohne, 'mitteilung')).toBeNull();
+    expect(briefAnrede(mit, 'mitteilung')).toBe('Guten Tag, Clara Berg,');
+    expect(briefAnrede(mit, 'urkunde')).toBeNull();
+    expect(briefAnrede(mit, 'ehrung')).toBeNull();
+    expect(briefAnrede(mit, 'zeitraum')).toBeNull();
+    expect(briefAnrede(mit, 'bindungsmoment')).toBeNull();
+    // Willkommensbrief und erste Einladung übernehmen die Anrede.
+    expect(mit.post[0]!.text.startsWith('Guten Tag, Clara Berg,\n\nWillkommen')).toBe(true);
+    expect(ohne.post[0]!.text.startsWith('Willkommen')).toBe(true);
+    const wocheMit = wochen(mit, 2);
+    const einladung = wocheMit.post.find((b) => b.art === 'einladung');
+    expect(einladung?.text.startsWith('Guten Tag, Clara Berg,\n\n')).toBe(true);
   });
 });

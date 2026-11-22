@@ -44,6 +44,8 @@
   /** Titel, die der Drache heute trägt (Meister ein Jahr lang, Champion), der wichtigste zuerst (Spieltest 2, Nr. 20). */
   const titel = $derived(ehrentitel(s, drachenId));
   const info = $derived(s.drachen[drachenId] ? sichtbareInfo(s, drachenId, zuchtnotizbuch(s)) : undefined);
+  /** Frühere (abgelaufene) Titel aus `d.titel`, die nicht mehr aktiv in `ehrentitel` stehen (Spieltest 2, Nr. 20). */
+  const fruehereTitel = $derived(info ? info.titel.filter((t) => !titel.includes(t)) : []);
   /** Begonnene und gelernte Techniken mit den Übungstagen des Kerns (mit Mentor weniger). */
   const techniken = $derived(info ? technikInfo(s, drachenId).filter((t) => t.aktiv) : []);
   const imStall = $derived(info?.status === 'stall');
@@ -117,10 +119,10 @@
           {/if}
           <h3>Vorlieben<Info von="vorlieben" /></h3>
           <p class="klein">Lieblingsfutter: <strong>{futter(info.vorlieben.lieblingsfutter)}</strong> · Abneigung: <strong>{futter(info.vorlieben.abneigung)}</strong> · Lieblingsbeschäftigung: <strong>{beschaeftigung(info.vorlieben.beschaeftigung)}</strong></p>
-          {#if info.titel.length || info.zustand.erschoepft || info.zustand.uebergewicht || info.zustand.endgroesseGemindert || info.erkrankungen.length}
-            <h3>Titel und Zustand</h3>
+          {#if fruehereTitel.length || info.zustand.erschoepft || info.zustand.uebergewicht || info.zustand.endgroesseGemindert || info.erkrankungen.length}
+            <h3>{fruehereTitel.length ? 'Frühere Titel und Zustand' : 'Zustand'}</h3>
             <ul class="liste-schlicht klein">
-              {#each info.titel as t (t)}<li><Piktogramm name="pokal" /> {t}</li>{/each}
+              {#each fruehereTitel as t (t)}<li class="leise"><Piktogramm name="pokal" /> früher: {t}</li>{/each}
               {#if info.zustand.erschoepft}<li><Piktogramm name="warnung" /> erschöpft<Info von="erschoepfung" /></li>{/if}
               {#if info.zustand.uebergewicht}<li><Piktogramm name="warnung" /> übergewichtig<Info von="uebergewicht" /></li>{/if}
               {#if info.zustand.endgroesseGemindert}<li><Piktogramm name="warnung" /> Endgröße durch Mangel gemindert<Info von="versorgung" /></li>{/if}

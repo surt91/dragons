@@ -4,12 +4,12 @@
  * Bindungsmomente und Abschiedsbriefe.
  */
 import {
-  AMTLICHER_GRUSS, BRIEF_STAPEL, BRIEF_TON, EINLADUNG_AUFBEWAHREN_WOCHEN, POST_MAX, POSTSTAPEL, ZEITRAUM_BRIEFE_MAX,
+  AMTLICHER_GRUSS, BRIEF_ANREDE, BRIEF_ANREDEN, BRIEF_STAPEL, BRIEF_TON, EINLADUNG_AUFBEWAHREN_WOCHEN, POST_MAX, POSTSTAPEL, ZEITRAUM_BRIEFE_MAX,
 } from './daten/post.ts';
 import { aufbewahrteBriefe } from './fundstuecke.ts';
-import { type Brief, type BriefTon, type Spielstand, Spielfehler } from './typen.ts';
+import { type Brief, type BriefArt, type BriefTon, type Spielstand, Spielfehler } from './typen.ts';
 
-export { AMTLICHER_GRUSS, BRIEF_TON, EINLADUNG_AUFBEWAHREN_WOCHEN, POST_MAX, ZEITRAUM_BRIEFE_MAX };
+export { AMTLICHER_GRUSS, BRIEF_ANREDE, BRIEF_TON, EINLADUNG_AUFBEWAHREN_WOCHEN, POST_MAX, ZEITRAUM_BRIEFE_MAX };
 
 export const ABSENDER = {
   stallbursche: 'Stallbursche Jost',
@@ -34,16 +34,35 @@ export function briefschluss(gruss: string, name: string): string {
 }
 
 /**
- * Legt einen neuen, ungelesenen Brief in den Poststapel (Woche = aktuelle Woche, Ton nach `BRIEF_TON`). Jeder Stapel
- * (`BRIEF_STAPEL`, `POSTSTAPEL`) zählt eigene Kennungen und hat eine eigene Grenze: Briefe der Rivalen (ADR 0027)
- * verschieben keine Kennung und verdrängen keine andere Post.
+ * Anrede für einen neuen Brief (`BRIEF_ANREDE`, Spieltest 2, Nr. 15): nutzt den Züchternamen aus der Gründungsurkunde
+ * (`stand.gestuet.zuechter`), sofern gesetzt, sonst den Gestütsnamen; `null` bei Briefarten ohne Anrede.
+ */
+export function briefAnrede(stand: Pick<Spielstand, 'gestuet'>, art: BriefArt): string | null {
+  const zuechter = stand.gestuet.zuechter?.trim() ?? '';
+  const gestuet = stand.gestuet.name;
+  const modus = BRIEF_ANREDE[art];
+  switch (modus) {
+    case 'keine': return null;
+    case 'amtlich': return (zuechter ? BRIEF_ANREDEN.amtlichMitName : BRIEF_ANREDEN.amtlichOhneName).replace('{zuechter}', zuechter).replace('{gestuet}', gestuet);
+    case 'alltag': return (zuechter ? BRIEF_ANREDEN.alltagMitName : BRIEF_ANREDEN.alltagOhneName).replace('{zuechter}', zuechter).replace('{gestuet}', gestuet);
+    case 'willkommen': return zuechter ? BRIEF_ANREDEN.alltagMitName.replace('{zuechter}', zuechter) : null;
+    default: return modus satisfies never;
+  }
+}
+
+/**
+ * Legt einen neuen, ungelesenen Brief in den Poststapel (Woche = aktuelle Woche, Ton nach `BRIEF_TON`, Anrede nach
+ * `BRIEF_ANREDE`). Jeder Stapel (`BRIEF_STAPEL`, `POSTSTAPEL`) zählt eigene Kennungen und hat eine eigene Grenze: Briefe
+ * der Rivalen (ADR 0027) verschieben keine Kennung und verdrängen keine andere Post.
  */
 export function schreibeBrief(stand: Spielstand, entwurf: BriefEntwurf): Spielstand {
   const stapel = BRIEF_STAPEL[entwurf.art];
   const imStapel = (b: Brief) => BRIEF_STAPEL[b.art] === stapel;
   const n = stand.post.filter((b) => b.woche === stand.woche && imStapel(b)).length + 1;
+  const anrede = briefAnrede(stand, entwurf.art);
+  const text = anrede && !entwurf.text.startsWith(anrede) ? `${anrede}\n\n${entwurf.text}` : entwurf.text;
   const brief: Brief = {
-    id: `B${stand.woche}-${POSTSTAPEL[stapel].kennung}${n}`, woche: stand.woche, gelesen: false, ...entwurf, ton: BRIEF_TON[entwurf.art].ton,
+    id: `B${stand.woche}-${POSTSTAPEL[stapel].kennung}${n}`, woche: stand.woche, gelesen: false, ...entwurf, text, ton: BRIEF_TON[entwurf.art].ton,
   };
   let post = [...stand.post, brief];
   const routine = (b: Brief) => b.art === 'zeitraum' || b.art === 'wochenbrief';

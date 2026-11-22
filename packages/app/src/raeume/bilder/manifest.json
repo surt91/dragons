@@ -1,4 +1,11 @@
 {
+  "ausfluege/ruinen-turm": {
+    "datei": "ausfluege/ruinen-turm.webp",
+    "art": "hintergrund",
+    "breite": 960,
+    "hoehe": 640,
+    "vorladen": "bedarf"
+  },
   "box/box-nest": {
     "datei": "box/box-nest.webp",
     "art": "hintergrund",
@@ -418,11 +425,11 @@
       0.4691
     ],
     "quelle": "werkzeuge/raeume/figuren_freistellen.py: figuren/arenameister-bruno neu-arenameister-bruno-s4",
-    "schatten": "figuren/arenameister-bruno-schatten",
     "schattenVersatz": [
       -6,
       -4
-    ]
+    ],
+    "schatten": "figuren/arenameister-bruno-schatten"
   },
   "figuren/arenameister-bruno-schatten": {
     "datei": "figuren/arenameister-bruno-schatten.webp",
@@ -1835,11 +1842,11 @@
       0.4917
     ],
     "quelle": "werkzeuge/raeume/insitu.py: kontor-abenteuerbuch s4",
-    "schatten": "kontor/abenteuerbuch-schatten",
     "schattenVersatz": [
       -11,
       -5
-    ]
+    ],
+    "schatten": "kontor/abenteuerbuch-schatten"
   },
   "kontor/abenteuerbuch-schatten": {
     "datei": "kontor/abenteuerbuch-schatten.webp",
@@ -2596,11 +2603,11 @@
       0.4756
     ],
     "quelle": "werkzeuge/raeume/schaustuecke.py: werkbank s4",
-    "schatten": "labor/werkbank-schatten",
     "schattenVersatz": [
       -3,
       -2
-    ]
+    ],
+    "schatten": "labor/werkbank-schatten"
   },
   "labor/werkbank-schatten": {
     "datei": "labor/werkbank-schatten.webp",
@@ -3019,11 +3026,11 @@
       0.4997
     ],
     "quelle": "werkzeuge/raeume/schaustuecke.py: bilderrahmen s6",
-    "schatten": "requisiten/bilderrahmen-schatten",
     "schattenVersatz": [
       -15,
       -11
-    ]
+    ],
+    "schatten": "requisiten/bilderrahmen-schatten"
   },
   "requisiten/bilderrahmen-schatten": {
     "datei": "requisiten/bilderrahmen-schatten.webp",
@@ -3338,11 +3345,11 @@
       0.4992
     ],
     "quelle": "werkzeuge/raeume/insitu.py: stadt-aushang-kampf s9",
-    "schatten": "stadt/aushang-kampf-schatten",
     "schattenVersatz": [
       -15,
       -10
-    ]
+    ],
+    "schatten": "stadt/aushang-kampf-schatten"
   },
   "stadt/aushang-kampf-schatten": {
     "datei": "stadt/aushang-kampf-schatten.webp",
@@ -3925,11 +3932,11 @@
       0.6151
     ],
     "quelle": "werkzeuge/raeume/schaustuecke.py: verband s7",
-    "schatten": "stall/verband-schatten",
     "schattenVersatz": [
       -16,
       -12
-    ]
+    ],
+    "schatten": "stall/verband-schatten"
   },
   "stall/verband-schatten": {
     "datei": "stall/verband-schatten.webp",
@@ -4045,11 +4052,11 @@
       0.6117
     ],
     "quelle": "werkzeuge/raeume/insitu.py: tp-kampfring-1 s3",
-    "schatten": "trainingsplatz/kampfring-1-schatten",
     "schattenVersatz": [
       -6,
       -4
-    ]
+    ],
+    "schatten": "trainingsplatz/kampfring-1-schatten"
   },
   "trainingsplatz/kampfring-1-schatten": {
     "datei": "trainingsplatz/kampfring-1-schatten.webp",
@@ -4075,11 +4082,11 @@
       0.6108
     ],
     "quelle": "werkzeuge/raeume/insitu.py: tp-kampfring-2 s8",
-    "schatten": "trainingsplatz/kampfring-2-schatten",
     "schattenVersatz": [
       -5,
       -3
-    ]
+    ],
+    "schatten": "trainingsplatz/kampfring-2-schatten"
   },
   "trainingsplatz/kampfring-2-schatten": {
     "datei": "trainingsplatz/kampfring-2-schatten.webp",
@@ -4323,11 +4330,11 @@
       0.5443
     ],
     "quelle": "werkzeuge/raeume/schaustuecke.py: gletscherkristall s4",
-    "schatten": "trophaeenzimmer/fundstueck-gletscherkristall-schatten",
     "schattenVersatz": [
       -17,
       -12
-    ]
+    ],
+    "schatten": "trophaeenzimmer/fundstueck-gletscherkristall-schatten"
   },
   "trophaeenzimmer/fundstueck-gletscherkristall-schatten": {
     "datei": "trophaeenzimmer/fundstueck-gletscherkristall-schatten.webp",
@@ -4353,11 +4360,11 @@
       0.5614
     ],
     "quelle": "werkzeuge/raeume/schaustuecke.py: holzdrache s6",
-    "schatten": "trophaeenzimmer/fundstueck-holzdrache-schatten",
     "schattenVersatz": [
       -30,
       -15
-    ]
+    ],
+    "schatten": "trophaeenzimmer/fundstueck-holzdrache-schatten"
   },
   "trophaeenzimmer/fundstueck-holzdrache-schatten": {
     "datei": "trophaeenzimmer/fundstueck-holzdrache-schatten.webp",
@@ -4383,11 +4390,11 @@
       0.503
     ],
     "quelle": "werkzeuge/raeume/schaustuecke.py: kompass s3",
-    "schatten": "trophaeenzimmer/fundstueck-kompass-schatten",
     "schattenVersatz": [
       -15,
       -12
-    ]
+    ],
+    "schatten": "trophaeenzimmer/fundstueck-kompass-schatten"
   },
   "trophaeenzimmer/fundstueck-kompass-schatten": {
     "datei": "trophaeenzimmer/fundstueck-kompass-schatten.webp",
@@ -4413,11 +4420,11 @@
       0.619
     ],
     "quelle": "werkzeuge/raeume/schaustuecke.py: nebelkrone s6",
-    "schatten": "trophaeenzimmer/fundstueck-nebelkrone-schatten",
     "schattenVersatz": [
       -9,
       -5
-    ]
+    ],
+    "schatten": "trophaeenzimmer/fundstueck-nebelkrone-schatten"
   },
   "trophaeenzimmer/fundstueck-nebelkrone-schatten": {
     "datei": "trophaeenzimmer/fundstueck-nebelkrone-schatten.webp",
@@ -4443,11 +4450,11 @@
       0.5981
     ],
     "quelle": "werkzeuge/raeume/schaustuecke.py: reiterhelm s6",
-    "schatten": "trophaeenzimmer/fundstueck-reiterhelm-schatten",
     "schattenVersatz": [
       -15,
       -11
-    ]
+    ],
+    "schatten": "trophaeenzimmer/fundstueck-reiterhelm-schatten"
   },
   "trophaeenzimmer/fundstueck-reiterhelm-schatten": {
     "datei": "trophaeenzimmer/fundstueck-reiterhelm-schatten.webp",
@@ -4473,11 +4480,11 @@
       0.5782
     ],
     "quelle": "werkzeuge/raeume/schaustuecke.py: wilddrachenhorn s4",
-    "schatten": "trophaeenzimmer/fundstueck-wilddrachenhorn-schatten",
     "schattenVersatz": [
       -15,
       -9
-    ]
+    ],
+    "schatten": "trophaeenzimmer/fundstueck-wilddrachenhorn-schatten"
   },
   "trophaeenzimmer/fundstueck-wilddrachenhorn-schatten": {
     "datei": "trophaeenzimmer/fundstueck-wilddrachenhorn-schatten.webp",
@@ -4522,11 +4529,11 @@
       0.5063
     ],
     "quelle": "werkzeuge/raeume/schaustuecke.py: championpokal s4",
-    "schatten": "trophaeenzimmer/trophaee-championpokal-schatten",
     "schattenVersatz": [
       -8,
       -1
-    ]
+    ],
+    "schatten": "trophaeenzimmer/trophaee-championpokal-schatten"
   },
   "trophaeenzimmer/trophaee-championpokal-schatten": {
     "datei": "trophaeenzimmer/trophaee-championpokal-schatten.webp",
@@ -4552,11 +4559,11 @@
       0.504
     ],
     "quelle": "werkzeuge/raeume/schaustuecke.py: ehrenteller s3",
-    "schatten": "trophaeenzimmer/trophaee-ehrenteller-schatten",
     "schattenVersatz": [
       -21,
       -16
-    ]
+    ],
+    "schatten": "trophaeenzimmer/trophaee-ehrenteller-schatten"
   },
   "trophaeenzimmer/trophaee-ehrenteller-schatten": {
     "datei": "trophaeenzimmer/trophaee-ehrenteller-schatten.webp",
@@ -4582,11 +4589,11 @@
       0.5742
     ],
     "quelle": "werkzeuge/raeume/schaustuecke.py: kampf-gold s9",
-    "schatten": "trophaeenzimmer/trophaee-kampf-gold-schatten",
     "schattenVersatz": [
       -16,
       -6
-    ]
+    ],
+    "schatten": "trophaeenzimmer/trophaee-kampf-gold-schatten"
   },
   "trophaeenzimmer/trophaee-kampf-gold-schatten": {
     "datei": "trophaeenzimmer/trophaee-kampf-gold-schatten.webp",
@@ -4612,11 +4619,11 @@
       0.5706
     ],
     "quelle": "werkzeuge/raeume/schaustuecke.py: kampf-messing s9-s4",
-    "schatten": "trophaeenzimmer/trophaee-kampf-messing-schatten",
     "schattenVersatz": [
       -16,
       -6
-    ]
+    ],
+    "schatten": "trophaeenzimmer/trophaee-kampf-messing-schatten"
   },
   "trophaeenzimmer/trophaee-kampf-messing-schatten": {
     "datei": "trophaeenzimmer/trophaee-kampf-messing-schatten.webp",
@@ -4642,11 +4649,11 @@
       0.5678
     ],
     "quelle": "werkzeuge/raeume/schaustuecke.py: kampf-zinn s9-s3",
-    "schatten": "trophaeenzimmer/trophaee-kampf-zinn-schatten",
     "schattenVersatz": [
       -16,
       -7
-    ]
+    ],
+    "schatten": "trophaeenzimmer/trophaee-kampf-zinn-schatten"
   },
   "trophaeenzimmer/trophaee-kampf-zinn-schatten": {
     "datei": "trophaeenzimmer/trophaee-kampf-zinn-schatten.webp",
@@ -4672,11 +4679,11 @@
       0.5335
     ],
     "quelle": "werkzeuge/raeume/schaustuecke.py: meisterpokal s6",
-    "schatten": "trophaeenzimmer/trophaee-meisterpokal-schatten",
     "schattenVersatz": [
       -9,
       -3
-    ]
+    ],
+    "schatten": "trophaeenzimmer/trophaee-meisterpokal-schatten"
   },
   "trophaeenzimmer/trophaee-meisterpokal-dorf-kampf": {
     "datei": "trophaeenzimmer/trophaee-meisterpokal-dorf-kampf.webp",
@@ -4696,11 +4703,11 @@
       0.5361
     ],
     "quelle": "werkzeuge/raeume/schaustuecke.py: meisterpokal-dorf-kampf s4",
-    "schatten": "trophaeenzimmer/trophaee-meisterpokal-dorf-kampf-schatten",
     "schattenVersatz": [
       -19,
       -9
-    ]
+    ],
+    "schatten": "trophaeenzimmer/trophaee-meisterpokal-dorf-kampf-schatten"
   },
   "trophaeenzimmer/trophaee-meisterpokal-dorf-kampf-schatten": {
     "datei": "trophaeenzimmer/trophaee-meisterpokal-dorf-kampf-schatten.webp",
@@ -4726,11 +4733,11 @@
       0.5639
     ],
     "quelle": "werkzeuge/raeume/schaustuecke.py: meisterpokal-dorf-rennen s4",
-    "schatten": "trophaeenzimmer/trophaee-meisterpokal-dorf-rennen-schatten",
     "schattenVersatz": [
       -18,
       -6
-    ]
+    ],
+    "schatten": "trophaeenzimmer/trophaee-meisterpokal-dorf-rennen-schatten"
   },
   "trophaeenzimmer/trophaee-meisterpokal-dorf-rennen-schatten": {
     "datei": "trophaeenzimmer/trophaee-meisterpokal-dorf-rennen-schatten.webp",
@@ -4756,11 +4763,11 @@
       0.5374
     ],
     "quelle": "werkzeuge/raeume/schaustuecke.py: meisterpokal-dorf-schau s4",
-    "schatten": "trophaeenzimmer/trophaee-meisterpokal-dorf-schau-schatten",
     "schattenVersatz": [
       -18,
       -11
-    ]
+    ],
+    "schatten": "trophaeenzimmer/trophaee-meisterpokal-dorf-schau-schatten"
   },
   "trophaeenzimmer/trophaee-meisterpokal-dorf-schau-schatten": {
     "datei": "trophaeenzimmer/trophaee-meisterpokal-dorf-schau-schatten.webp",
@@ -4786,11 +4793,11 @@
       0.5303
     ],
     "quelle": "werkzeuge/raeume/schaustuecke.py: meisterpokal-dorf-zielschiessen s4",
-    "schatten": "trophaeenzimmer/trophaee-meisterpokal-dorf-zielschiessen-schatten",
     "schattenVersatz": [
       -19,
       -13
-    ]
+    ],
+    "schatten": "trophaeenzimmer/trophaee-meisterpokal-dorf-zielschiessen-schatten"
   },
   "trophaeenzimmer/trophaee-meisterpokal-dorf-zielschiessen-schatten": {
     "datei": "trophaeenzimmer/trophaee-meisterpokal-dorf-zielschiessen-schatten.webp",
@@ -4816,11 +4823,11 @@
       0.5058
     ],
     "quelle": "werkzeuge/raeume/schaustuecke.py: meisterpokal-koeniglich s6",
-    "schatten": "trophaeenzimmer/trophaee-meisterpokal-koeniglich-schatten",
     "schattenVersatz": [
       -8,
       -2
-    ]
+    ],
+    "schatten": "trophaeenzimmer/trophaee-meisterpokal-koeniglich-schatten"
   },
   "trophaeenzimmer/trophaee-meisterpokal-koeniglich-schatten": {
     "datei": "trophaeenzimmer/trophaee-meisterpokal-koeniglich-schatten.webp",
@@ -4852,11 +4859,11 @@
       0.5055
     ],
     "quelle": "werkzeuge/raeume/schaustuecke.py: rennen-gold s5",
-    "schatten": "trophaeenzimmer/trophaee-rennen-gold-schatten",
     "schattenVersatz": [
       -11,
       -5
-    ]
+    ],
+    "schatten": "trophaeenzimmer/trophaee-rennen-gold-schatten"
   },
   "trophaeenzimmer/trophaee-rennen-gold-schatten": {
     "datei": "trophaeenzimmer/trophaee-rennen-gold-schatten.webp",
@@ -4882,11 +4889,11 @@
       0.5037
     ],
     "quelle": "werkzeuge/raeume/schaustuecke.py: rennen-messing s5-s3",
-    "schatten": "trophaeenzimmer/trophaee-rennen-messing-schatten",
     "schattenVersatz": [
       -12,
       -6
-    ]
+    ],
+    "schatten": "trophaeenzimmer/trophaee-rennen-messing-schatten"
   },
   "trophaeenzimmer/trophaee-rennen-messing-schatten": {
     "datei": "trophaeenzimmer/trophaee-rennen-messing-schatten.webp",
@@ -4912,11 +4919,11 @@
       0.5038
     ],
     "quelle": "werkzeuge/raeume/schaustuecke.py: rennen-zinn s5-s3",
-    "schatten": "trophaeenzimmer/trophaee-rennen-zinn-schatten",
     "schattenVersatz": [
       -12,
       -6
-    ]
+    ],
+    "schatten": "trophaeenzimmer/trophaee-rennen-zinn-schatten"
   },
   "trophaeenzimmer/trophaee-rennen-zinn-schatten": {
     "datei": "trophaeenzimmer/trophaee-rennen-zinn-schatten.webp",
@@ -4942,11 +4949,11 @@
       0.5425
     ],
     "quelle": "werkzeuge/raeume/schaustuecke.py: rosette-bronze s3-s3",
-    "schatten": "trophaeenzimmer/trophaee-rosette-bronze-schatten",
     "schattenVersatz": [
       -19,
       -12
-    ]
+    ],
+    "schatten": "trophaeenzimmer/trophaee-rosette-bronze-schatten"
   },
   "trophaeenzimmer/trophaee-rosette-bronze-schatten": {
     "datei": "trophaeenzimmer/trophaee-rosette-bronze-schatten.webp",
@@ -4972,11 +4979,11 @@
       0.5423
     ],
     "quelle": "werkzeuge/raeume/schaustuecke.py: rosette-silber s3",
-    "schatten": "trophaeenzimmer/trophaee-rosette-silber-schatten",
     "schattenVersatz": [
       -19,
       -12
-    ]
+    ],
+    "schatten": "trophaeenzimmer/trophaee-rosette-silber-schatten"
   },
   "trophaeenzimmer/trophaee-rosette-silber-schatten": {
     "datei": "trophaeenzimmer/trophaee-rosette-silber-schatten.webp",
@@ -5002,11 +5009,11 @@
       0.5354
     ],
     "quelle": "werkzeuge/raeume/schaustuecke.py: schau-gold s9",
-    "schatten": "trophaeenzimmer/trophaee-schau-gold-schatten",
     "schattenVersatz": [
       -19,
       -6
-    ]
+    ],
+    "schatten": "trophaeenzimmer/trophaee-schau-gold-schatten"
   },
   "trophaeenzimmer/trophaee-schau-gold-schatten": {
     "datei": "trophaeenzimmer/trophaee-schau-gold-schatten.webp",
@@ -5032,11 +5039,11 @@
       0.4736
     ],
     "quelle": "werkzeuge/raeume/schaustuecke.py: schau-messing s9-s3",
-    "schatten": "trophaeenzimmer/trophaee-schau-messing-schatten",
     "schattenVersatz": [
       -21,
       -16
-    ]
+    ],
+    "schatten": "trophaeenzimmer/trophaee-schau-messing-schatten"
   },
   "trophaeenzimmer/trophaee-schau-messing-schatten": {
     "datei": "trophaeenzimmer/trophaee-schau-messing-schatten.webp",
@@ -5062,11 +5069,11 @@
       0.4715
     ],
     "quelle": "werkzeuge/raeume/schaustuecke.py: schau-zinn s9-s4",
-    "schatten": "trophaeenzimmer/trophaee-schau-zinn-schatten",
     "schattenVersatz": [
       -21,
       -16
-    ]
+    ],
+    "schatten": "trophaeenzimmer/trophaee-schau-zinn-schatten"
   },
   "trophaeenzimmer/trophaee-schau-zinn-schatten": {
     "datei": "trophaeenzimmer/trophaee-schau-zinn-schatten.webp",
@@ -5092,11 +5099,11 @@
       0.5334
     ],
     "quelle": "werkzeuge/raeume/schaustuecke.py: zielschiessen-gold s9",
-    "schatten": "trophaeenzimmer/trophaee-zielschiessen-gold-schatten",
     "schattenVersatz": [
       -20,
       -8
-    ]
+    ],
+    "schatten": "trophaeenzimmer/trophaee-zielschiessen-gold-schatten"
   },
   "trophaeenzimmer/trophaee-zielschiessen-gold-schatten": {
     "datei": "trophaeenzimmer/trophaee-zielschiessen-gold-schatten.webp",
@@ -5122,11 +5129,11 @@
       0.4854
     ],
     "quelle": "werkzeuge/raeume/schaustuecke.py: zielschiessen-messing s9-s3",
-    "schatten": "trophaeenzimmer/trophaee-zielschiessen-messing-schatten",
     "schattenVersatz": [
       -20,
       -14
-    ]
+    ],
+    "schatten": "trophaeenzimmer/trophaee-zielschiessen-messing-schatten"
   },
   "trophaeenzimmer/trophaee-zielschiessen-messing-schatten": {
     "datei": "trophaeenzimmer/trophaee-zielschiessen-messing-schatten.webp",
@@ -5152,11 +5159,11 @@
       0.4855
     ],
     "quelle": "werkzeuge/raeume/schaustuecke.py: zielschiessen-zinn s9-s3",
-    "schatten": "trophaeenzimmer/trophaee-zielschiessen-zinn-schatten",
     "schattenVersatz": [
       -19,
       -14
-    ]
+    ],
+    "schatten": "trophaeenzimmer/trophaee-zielschiessen-zinn-schatten"
   },
   "trophaeenzimmer/trophaee-zielschiessen-zinn-schatten": {
     "datei": "trophaeenzimmer/trophaee-zielschiessen-zinn-schatten.webp",

@@ -3,6 +3,7 @@
  * und die gezeichneten Platzhalter für das, wovon es kein Bild gibt. Rein; die Bühne und die Fenster nutzen es.
  */
 import type { AusstellstueckInfo, Besitzstueck, Disziplin, ErinnerungInfo, ErinnerungsArt, Liga, Seltenheit, Trophaee, TrophaeenArt } from '@drachen/kern';
+import { ausflugSzeneBild } from './ausfluege.ts';
 import { bild, gibtBild } from './bilder.ts';
 import { OBERFACH, RAND, ZELLE } from './daten/trophaeenzimmer.ts';
 import type { BildId, Requisit } from './typen.ts';
@@ -146,6 +147,10 @@ export function erinnerungAnsicht(e: Pick<ErinnerungInfo, 'erinnerung' | 'gedenk
       requisit: e.gedenktafel ? { typ: 'erinnerung', art: 'bildnis', gedenktafel: true } : null,
       platzhalter: false,
     };
+  }
+  if (e.erinnerung.art === 'moment' && e.erinnerung.herkunft === 'ausflug') {
+    const b = ausflugSzeneBild(e.erinnerung.szene);
+    if (b) return { art: 'bild', bild: b, platzhalter: false };
   }
   const b = erinnerungBild(e.erinnerung.art);
   return b

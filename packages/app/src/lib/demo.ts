@@ -1029,11 +1029,14 @@ export function mitAdresse(stand0: Spielstand, params: URLSearchParams): Spielst
   if (params.get('trophaeen') === 'viele') stand = mitVielenTrophaeen(stand);
   // Saison der Kampfliga zu Ende gespielt, `?saison=ende` (Jahresende mit Tabelle und Ligapokal)
   if (params.get('saison') === 'ende') stand = mitSaisonende(stand);
-  // Ausflug beginnen, `?ausflug=D1:ruinen` (Szene mit Probe, Probe-Fenster)
-  const [ausflugDrache, ausflugZiel] = (params.get('ausflug') ?? '').split(':');
+  // Ausflug beginnen, `?ausflug=D1:ruinen` (optional `:szeneId` für Probebilder einer festen Szene)
+  const [ausflugDrache, ausflugZiel, ausflugSzene] = (params.get('ausflug') ?? '').split(':');
   if (ausflugDrache && ausflugZiel) {
     try {
       stand = beginneAusflug(stand, ausflugDrache, ausflugZiel).stand;
+      if (ausflugSzene && stand.zuwendung.ausflug) {
+        stand = { ...stand, zuwendung: { ...stand.zuwendung, ausflug: { ...stand.zuwendung.ausflug, szene: ausflugSzene } } };
+      }
     } catch (e) {
       console.error(e);
     }

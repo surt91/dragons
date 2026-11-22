@@ -15,8 +15,8 @@
 -->
 <script lang="ts">
   import {
-    type AusflugWahl, DISZIPLIN_NAMEN, type ProbeAufgabe, type ProbenAusfuehrung, type ProbenEinschaetzung, ausflugsProbe, ausflugsziele, beginneAusflug,
-    besondereTage, geheGeruechtNach, type GeruechtId, type GeruechtSpur, geruechtSpuren, laufenderAusflug, pruefeAusflugswahl, type WahlIndex,
+    type AusflugWahl, DISZIPLIN_NAMEN, type Lebensphase, type ProbeAufgabe, type ProbenAusfuehrung, type ProbenEinschaetzung, ausflugsProbe, ausflugsziele, beginneAusflug,
+    besondereTage, geheGeruechtNach, type GeruechtId, type GeruechtSpur, geruechtSpuren, laufenderAusflug, lebensphase, pruefeAusflugswahl, type WahlIndex,
     waehleImAusflug,
   } from '@drachen/kern';
   import Fenster from './Fenster.svelte';
@@ -24,9 +24,11 @@
   import DrachenBild from '../lib/komponenten/DrachenBild.svelte';
   import Info from '../lib/komponenten/Info.svelte';
   import Piktogramm from '../lib/komponenten/Piktogramm.svelte';
+  import SzenenBild from '../lib/komponenten/SzenenBild.svelte';
   import { spiel } from '../lib/spiel.svelte.ts';
   import { oberflaeche } from '../lib/oberflaeche.svelte.ts';
   import { anzahl } from '../lib/texte.ts';
+  import { ausflugSzeneBild } from '../raeume/ausfluege.ts';
   import { drachenAussehen, kurzname } from '../raeume/hilfen.ts';
   import { briefAbsaetze } from './hilfen.ts';
   import { PROBEN_ART } from '../minispiele/proben.ts';
@@ -88,6 +90,13 @@
   /** Beschriftung nach der Stelle in der gezeigten Liste: A, B, C, D. */
   const buchstabe = (stelle: number): string => String.fromCharCode(65 + stelle);
   const allein = $derived(szene ? szene.wahl.map((w) => einschaetzungVon(w.probe ? ausflugsProbe(s, w.index) : null)) : []);
+  /** Szenenbild (ADR 0032): 3:2-Kulisse mit dem eigenen Drachen davor; `null`, solange die Szene noch keines hat. */
+  const szenenbild = $derived(szene ? ausflugSzeneBild(szene.szeneId, szene.ziel.id) : null);
+  /** Relative Größe der Papierfigur vor der Szenenkulisse je Lebensphase – vollständig. */
+  const FIGUR_SKALA = {
+    schluepfling: 0.65, jungdrache: 0.72, halbstarker: 0.86, adult: 1, alt: 1,
+  } as const satisfies Readonly<Record<Lebensphase, number>>;
+  const figurSkala = $derived(d ? FIGUR_SKALA[lebensphase(d, s.woche)] : 1);
 </script>
 
 {#if d}
@@ -98,8 +107,12 @@
     untertitel={szene ? `${szene.name} · ${szene.ziel.name}${szene.ziel.reiten ? ' (im Flug)' : ''}` : `Reisekarte · noch ${anzahl(tage.uebrig, 'besonderer Tag', 'besondere Tage')} übrig`}
     onschliessen={schliessen}
   >
-    <div class="aufbau">
-      <DrachenBild aussehen={drachenAussehen(s, d.id)} alt={d.rufname} groesse="klein" />
+    <div class="aufbau" class:mit-szene={szenenbild !== null}>
+      {#if szenenbild}
+        <SzenenBild bildId={szenenbild} aussehen={drachenAussehen(s, d.id)} alt={d.rufname} skala={figurSkala} />
+      {:else}
+        <DrachenBild aussehen={drachenAussehen(s, d.id)} alt={d.rufname} groesse="klein" />
+      {/if}
       <div>
         {#if szene}
           {#each briefAbsaetze(szene.text) as a, i (i)}
@@ -184,6 +197,14 @@
     grid-template-columns: auto 1fr;
     gap: 1.4rem;
     align-items: start;
+  }
+  .aufbau.mit-szene {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  }
+  @media (max-width: 48rem) {
+    .aufbau.mit-szene {
+      grid-template-columns: 1fr;
+    }
   }
   .szenentext {
     max-width: 62ch;

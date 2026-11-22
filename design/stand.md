@@ -2,12 +2,13 @@
 
 Zuerst lesen, wenn eine Sitzung neu einsteigt. Kurz halten: nur, was gerade läuft, was als Nächstes kommt und was beim Auftraggeber liegt. Alles andere steht in [Roadmap](roadmap.md), [Beobachtungen](beobachtungen/README.md) und den ADRs. Nach jedem abgeschlossenen Abschnitt aktualisieren; Erledigtes löschen, nicht sammeln.
 
-Stand: 2026-11-22, Spieltest-2-Abschlussblock (Nr. 32 Angestellte werden besser + die fünf kleinen Spieltest-2-Reste, `5f6db34` & `99c4a1b`) auf `main` und gepusht; 1.671 Vitest-Tests, Typprüfung und Abschlussprüfung an `99c4a1b` grün (380 Playwright-Tests, Rechenserver).
+Stand: 2026-11-23, Spieltest-2-Abschlussblock (`b411baa`, gepusht) und **Szenenbild-Probebild im Ausflugsfenster** (`ausfluege/ruinen-turm` mit Nano Banana, `SzenenBild.svelte`, Drache als Figur vor der 3:2-Kulisse, Bedarfsbild, auch für Erinnerungen im Trophäenzimmer) auf `main`.
 
 ## Hier weitermachen
 
-1. **Rivalen-Begegnung** (Auslöser Zweikampf, gemeinsames Podest, Deckdienst; je mit Vorstellungs-Szene) und **Kampfturnier in Woche 11** mit neu entworfenem Pokal (nächster Block der 1.0-Reihenfolge, [Roadmap](roadmap.md) Phase 5).
-2. **Danach, in dieser Reihenfolge** (Zuschnitt für 1.0 vom Auftraggeber am 2026-11-17 entschieden): Szenenbild im Ausflugsfenster mit Probebild (Drache als Figur vor der Kulisse) und erste Bildlieferung (mit Nano Banana, entsperrt auch das Moment-Bild der Erinnerungen) · Horn-Abenteuer · Eigenheiten auf etwa 24, Abschiedsszene, Tierärztin · Lieferaufträge und Deckanfragen per Brief · Elementar-Resonator, Gemütspendel, Farbkundler, Anatomin, Codex · Hort als sichtbare Andenken · Bannstücke, Nische, Odila, mittellange Abenteuer, Kampfprobe · Atelier der Malerin (verschlossen ohne Bildserver, Porträts, Wappen ändern) · Trainingsplatz in Frühling und Herbst, Unterstand der Sonnenwiese (Vorschlag, nicht entschieden).
+1. **Abnahme des Szenenbild-Probebilds** (`ruinen-turm`, Drache vor Kulisse im Ausflugsfenster) – danach erste Bildlieferung L1 (6 Ziele + übrige Alltagsszenen mit Nano Banana).
+2. **Rivalen-Begegnung** (Auslöser Zweikampf, gemeinsames Podest, Deckdienst; je mit Vorstellungs-Szene) und **Kampfturnier in Woche 11** mit neu entworfenem Pokal (nächster großer Code-Block der 1.0-Reihenfolge, [Roadmap](roadmap.md) Phase 5).
+3. **Danach, in dieser Reihenfolge** (Zuschnitt für 1.0 vom Auftraggeber am 2026-11-17 entschieden): Horn-Abenteuer · Eigenheiten auf etwa 24, Abschiedsszene, Tierärztin · Lieferaufträge und Deckanfragen per Brief · Elementar-Resonator, Gemütspendel, Farbkundler, Anatomin, Codex · Hort als sichtbare Andenken · Bannstücke, Nische, Odila, mittellange Abenteuer, Kampfprobe · Atelier der Malerin (verschlossen ohne Bildserver, Porträts, Wappen ändern) · Trainingsplatz in Frühling und Herbst, Unterstand der Sonnenwiese (Vorschlag, nicht entschieden).
 
 ## Was im Spiel steht
 

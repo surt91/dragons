@@ -28,7 +28,7 @@ from PIL import Image
 ORDNER = Path(__file__).resolve().parent.parent / "src" / "raeume" / "bilder"
 MANIFEST = ORDNER / "manifest.json"
 ENDUNGEN = {".webp", ".png", ".jpg", ".jpeg", ".svg"}
-BEHALTEN = ("quelle", "hinweis", "schattenVersatz")
+BEHALTEN = ("quelle", "hinweis", "schattenVersatz", "vorladen")
 
 
 def standflaeche(alpha: np.ndarray) -> dict:
@@ -81,6 +81,8 @@ def eintrag(pfad: Path) -> dict:
         info.update(standflaeche(np.array(bild.convert("RGBA"))[..., 3]))
     if datei.startswith("ui/"):
         info["art"] = "ui"
+    if datei.startswith("ausfluege/"):
+        info["vorladen"] = "bedarf"
     return info
 
 

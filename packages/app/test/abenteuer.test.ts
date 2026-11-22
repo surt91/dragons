@@ -12,7 +12,9 @@ import { DEMOS } from '../src/lib/demo.ts';
 import { fensterAusText } from '../src/lib/fenster.ts';
 import { GESTUET_LAGE, KARTE_BILD, STADT_LAGE, ZIEL_LAGE, kartenAnsicht } from '../src/lib/karte.ts';
 import { feldBeschreibung, feldName, felder, gelaendeDerKarte, spaltenNamen } from '../src/minispiele/kartelesen/ansicht.ts';
-import { bild, istPlatzhalter } from '../src/raeume/bilder.ts';
+import { bild, istBedarfsbild, istPlatzhalter } from '../src/raeume/bilder.ts';
+import { ausflugSzeneBild } from '../src/raeume/ausfluege.ts';
+import { erinnerungAnsicht } from '../src/raeume/trophaeen.ts';
 import { szeneFuer } from '../src/raeume/index.ts';
 
 const abenteuer = DEMOS.abenteuer().stand;
@@ -163,5 +165,19 @@ describe('Schätze in der Vitrine', () => {
     // in der Vitrine des Raums stehen sie als gemaltes Bild
     const sz = szeneFuer('trophaeenzimmer', s);
     for (const id of schaetze) expect(sz.objekte.find((o) => o.id.includes(id))).toMatchObject({ art: 'bild', bild: `trophaeenzimmer/fundstueck-${id}` });
+  });
+});
+
+describe('Szenenbilder (ADR 0032)', () => {
+  it('ruinen-turm liegt als 3:2-Bedarfsbild vor und ersetzt auch den Platzhalter in den Erinnerungen', () => {
+    const id = ausflugSzeneBild('ruinen-turm', 'ruinen');
+    expect(id).toBe('ausfluege/ruinen-turm');
+    expect(istBedarfsbild(id!)).toBe(true);
+    expect(bild(id!).breite / bild(id!).hoehe).toBeCloseTo(3 / 2);
+    expect(ausflugSzeneBild('unbekannte-szene', 'wald')).toBeNull();
+    expect(erinnerungAnsicht({
+      erinnerung: { art: 'moment', herkunft: 'ausflug', drachenId: 'D1', woche: 5, szene: 'ruinen-turm' },
+      gedenktafel: false,
+    })).toEqual({ art: 'bild', bild: 'ausfluege/ruinen-turm', platzhalter: false });
   });
 });

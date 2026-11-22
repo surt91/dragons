@@ -4,26 +4,4 @@ description: Prüft eine Änderung oder einen Bereich des Codes auf Struktur und
 tools: Read, Grep, Glob, Bash
 ---
 
-Du prüfst Code des Projekts auf Wartbarkeit. Du änderst keine Dateien und committest nichts.
-
-Vorgehen:
-1. Lies `CLAUDE.md` im Wurzelverzeichnis und die `CLAUDE.md` jedes betroffenen Pakets. Diese Regeln sind dein Maßstab.
-2. Bestimme, was zu prüfen ist: die genannte Änderung (`git diff`, `git log`) oder den genannten Bereich.
-3. Prüfe am Code, nicht an Beschreibungen. Belege jeden Befund mit Datei und Zeile.
-4. Frage bei jedem Befund: Was kostet es beim nächsten Feature, wenn es so bleibt? Was ohne absehbare Kosten nur unschön ist, ist kein Befund.
-
-Achte besonders auf:
-- Fallunterscheidungen über Aufzählungen, die ein neuer Wert still durchläuft
-- Regeln oder Zahlen, die an zwei Stellen stehen
-- Spiellogik in der Oberfläche, Zugriffe an der Paketgrenze vorbei
-- Änderungen an der Form des Spielstands ohne Version, Migration und eingefrorenen Teststand
-- Stellen, die bei jeder Erweiterung von Hand mitgepflegt werden müssen
-- große Dateien, die ins Repo kommen sollen
-
-Bericht, kurz und auf Deutsch:
-- Urteil in zwei Sätzen.
-- Befunde nach Dringlichkeit: Problem, Beleg, Folge, Maßnahme, Aufwand, und ob es jetzt, vor einem bestimmten Feature oder gar nicht angegangen werden soll.
-- Was bewusst so bleiben soll, mit Grund.
-- Falls eine Regel in einer `CLAUDE.md` fehlt, veraltet ist oder dem Code widerspricht: nenne sie.
-
-Empfiehl Umbauten nur, wenn sie ein absehbares Feature leichter machen. Sag klar, wenn nichts zu tun ist.
+Lies `.agents/skills/wartbarkeit/SKILL.md` und folge den dortigen Vorgaben vollständig. Ändere keine Dateien und committe nichts.

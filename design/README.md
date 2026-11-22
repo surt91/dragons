@@ -44,5 +44,5 @@ Einstiegspunkt für alle Konzept- und Designdokumente.
 
 - **Status**: *Idee* (lose Sammlung) → *Entwurf* (ausgearbeitet, noch verhandelbar) → *zur Entscheidung* (Optionen liegen vor) → *entschieden* (verbindlich, mit ADR).
 - Verbindliche Entscheidungen werden als ADR in [`entscheidungen/`](entscheidungen/README.md) festgehalten und aus den Systemdokumenten verlinkt.
-- Alle Zahlen sind Startwerte für das Balancing, keine endgültigen Werte. Stellwerte, die der Code schon hat, stehen nur dort; die Dokumente nennen die Konstante (Regel 1 der Wurzel-`CLAUDE.md`).
+- Alle Zahlen sind Startwerte für das Balancing, keine endgültigen Werte. Stellwerte, die der Code schon hat, stehen nur dort; die Dokumente nennen die Konstante (Regel 1 der Wurzel-`AGENTS.md`).
 - Dateinamen ohne Umlaute, Inhalte in korrektem Deutsch.

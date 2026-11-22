@@ -1,6 +1,6 @@
 # Werkzeuge
 
-Regeln: [`CLAUDE.md`](CLAUDE.md). Jeder Unterordner hat eine eigene README mit seinem Verfahren.
+Regeln: [`AGENTS.md`](AGENTS.md). Jeder Unterordner hat eine eigene README mit seinem Verfahren.
 
 ## Ist der Server an? (`server-status.sh`)
 

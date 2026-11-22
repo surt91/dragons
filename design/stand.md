@@ -2,13 +2,12 @@
 
 Zuerst lesen, wenn eine Sitzung neu einsteigt. Kurz halten: nur, was gerade läuft, was als Nächstes kommt und was beim Auftraggeber liegt. Alles andere steht in [Roadmap](roadmap.md), [Beobachtungen](beobachtungen/README.md) und den ADRs. Nach jedem abgeschlossenen Abschnitt aktualisieren; Erledigtes löschen, nicht sammeln.
 
-Stand: 2026-11-22, Migration auf `AGENTS.md`/`.agents/skills/` (`b5be2c9`), Architektur-Review (`58f8d90`), Welle 0 + 1 sowie Welle 2A (**Labor H1**) auf `main` committet (noch nicht gepusht, Abschlussprüfung folgt nach Welle 2B/2C).
+Stand: 2026-11-22, Migration auf `AGENTS.md`/`.agents/skills/` (`b5be2c9`), Architektur-Review (`58f8d90`), Welle 0 + 1 sowie Welle 2A (**Labor H1**, `08361db`) und 2C (**M2/M3/N2/H4-Warnung**) auf `main` committet (noch nicht gepusht, Abschlussprüfung folgt nach Welle 2B).
 
 ## Gerade in Arbeit (Welle 2 – Architektur- & Pflege-Behebung)
 
-Zwei parallele Subagenten auf getrennten Dateibereichen (jeder Block wird nach Abschluss sofort geprüft und einzeln auf `main` committet; Einträge danach löschen):
+Noch ein laufender Subagent (wird nach Abschluss sofort geprüft und auf `main` committet; Abschnitt danach löschen):
 - **2B (CSS M4, Trophäenzimmer Z. 26–28, Abenteuerbuch Z. 41, Firefox Z. 72–73):** `packages/kern/src/spiel/{daten/trophaeenzimmer.ts,trophaeenzimmer.ts,abenteuerbuch.ts,index.ts}`, `packages/app/src/{stil/spiel.css,buehne/*,raeume/trophaeenzimmer.ts,raeume/trophaeen.ts,lib/trophaeenzimmer.ts,lib/komponenten/ErinnerungBild.svelte,fenster/ErinnerungFenster.svelte,fenster/AbenteuerbuchFenster.svelte,fenster/*Notizbuch*,lib/schnittkante.ts}`, `packages/app/pruefung/oberflaeche/messen.ts` + Tests.
-- **2C (Modularisierung M2, Kern-Typzyklen M3, Tests N2, Speicherwarnung H4):** `packages/kern/src/spiel/{wettbewerb.ts,wettbewerb-ruf.ts,id-typen.ts,typen.ts,daten/rivalen.ts,daten/wettbewerb.ts}`, `packages/darstellung/src/{geometrie/bauen.ts,webgl/plan.ts}`, `packages/app/src/lib/{drachenbilder.ts,muster-pool.ts,bild-cache.ts,raum-bitmaps.ts,speicher.ts}`, `packages/app/test/{architektur,oberflaeche,speicher}.test.ts`.
 - **Danach:** Gesamt-`npm run typecheck && npm test`, Beobachtungen archivieren, einmalige Abschlussprüfung (`werkzeuge/abschluss.sh`) und Push.
 
 ## Hier weitermachen

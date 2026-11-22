@@ -3,7 +3,8 @@
  * sich ohne Browser prüfen lassen. Die Prüfung am Bildschirm (Lineatur gegen Schrift, Zeiger je Element, Kontrast)
  * macht die Oberflächenprüfung mit Playwright (`pruefung/oberflaeche.pw.ts`).
  */
-import { describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { bereiteStartVor, festtagInWoche, neuesSpiel, veranstaltungFuer } from '@drachen/kern';
 import { kapitaelchenErlaubt, kapKlasse } from '../src/lib/komponenten/kapitaelchen.ts';
 
 const roh = (q: Record<string, string>): [string, string][] => Object.entries(q).map(([p, t]) => [p.replace('../src/', ''), t]);
@@ -139,5 +140,138 @@ describe('Bühne ohne Rahmen und ohne Beschnitt', () => {
     expect(blickGrenzen(2500, { links: 344, rechts: 0 }, w.sicht).max).toBeGreaterThan(-344);
     // passt die Welt ganz hinein, steht sie mittig – auch bei ungleicher Reserve
     expect(blickGrenzen(1600, { links: 300, rechts: 0 }, 2000)).toEqual({ min: -350, max: -350 });
+  });
+});
+
+describe('Fensterstapel und Oberfläche (oberflaeche.svelte.ts)', () => {
+  type OberflaecheTyp = typeof import('../src/lib/oberflaeche.svelte.ts').oberflaeche;
+  type SpielTyp = typeof import('../src/lib/spiel.svelte.ts').spiel;
+  let oberflaeche: OberflaecheTyp;
+  let spiel: SpielTyp;
+  let letzterHash = '';
+  const gesichert = new Map<string, unknown>();
+
+  const merkeUndSetze = (schluessel: string, wert: unknown): void => {
+    const g = globalThis as Record<string, unknown>;
+    gesichert.set(schluessel, g[schluessel]);
+    g[schluessel] = wert;
+  };
+
+  beforeAll(async () => {
+    // Minimale Laufzeit-Stubs für Svelte-5-Runes und Browser-Globals ohne DOM
+    const stateStub = Object.assign(<T>(v: T): T => v, { raw: <T>(v: T): T => v });
+    merkeUndSetze('$state', stateStub);
+    merkeUndSetze('location', {
+      get hash() { return letzterHash; },
+      set hash(v: string) { letzterHash = v.startsWith('#') ? v : `#${v}`; },
+      search: '',
+      pathname: '/',
+    });
+    merkeUndSetze('window', {
+      addEventListener: () => {},
+      removeEventListener: () => {},
+    });
+    merkeUndSetze('matchMedia', () => ({ matches: true }));
+    ({ oberflaeche } = await import('../src/lib/oberflaeche.svelte.ts'));
+    ({ spiel } = await import('../src/lib/spiel.svelte.ts'));
+  });
+
+  afterAll(() => {
+    const g = globalThis as Record<string, unknown>;
+    for (const [k, v] of gesichert) {
+      if (v === undefined) delete g[k];
+      else g[k] = v;
+    }
+  });
+
+  beforeEach(() => {
+    oberflaeche.schliesseAlle();
+    oberflaeche.status = null;
+    spiel.meldungen = [];
+    letzterHash = '';
+  });
+
+  it('oeffne, oben, schliesse und schliesseAlle verwalten den Stapel in LIFO-Reihenfolge', () => {
+    expect(oberflaeche.oben).toBeUndefined();
+    oberflaeche.status = 'Hinweis';
+    oberflaeche.oeffne({ art: 'post' });
+    expect(oberflaeche.status).toBeNull();
+    expect(oberflaeche.oben).toEqual({ art: 'post' });
+
+    oberflaeche.oeffne({ art: 'finanzen' });
+    expect(oberflaeche.fenster).toEqual([{ art: 'post' }, { art: 'finanzen' }]);
+    expect(oberflaeche.oben).toEqual({ art: 'finanzen' });
+
+    oberflaeche.schliesse();
+    expect(oberflaeche.fenster).toEqual([{ art: 'post' }]);
+
+    oberflaeche.schliesseAlle();
+    expect(oberflaeche.fenster).toEqual([]);
+    expect(oberflaeche.oben).toBeUndefined();
+  });
+
+  it('dedupliziert identische Fenster und holt sie nach oben', () => {
+    oberflaeche.oeffne({ art: 'post' });
+    oberflaeche.oeffne({ art: 'kalender' });
+    oberflaeche.oeffne({ art: 'post' });
+    expect(oberflaeche.fenster).toEqual([{ art: 'kalender' }, { art: 'post' }]);
+  });
+
+  it('ersetze tauscht nur das oberste Fenster aus', () => {
+    oberflaeche.oeffne({ art: 'post' });
+    oberflaeche.oeffne({ art: 'kalender' });
+    oberflaeche.ersetze({ art: 'brief', briefId: 'B1' });
+    expect(oberflaeche.fenster).toEqual([{ art: 'post' }, { art: 'brief', briefId: 'B1' }]);
+  });
+
+  it('oeffneBrief unterscheidet normale Briefe und Bindungsmomente', () => {
+    oberflaeche.oeffneBrief({ id: 'B1', art: 'mitteilung' });
+    expect(oberflaeche.oben).toEqual({ art: 'brief', briefId: 'B1' });
+    oberflaeche.oeffneBrief({ id: 'B2', art: 'bindungsmoment' });
+    expect(oberflaeche.oben).toEqual({ art: 'bindungsmoment', briefId: 'B2' });
+  });
+
+  it('fuehreAus und gehe wechseln Räume (schließen Fenster) und öffnen Ziel-Fenster', () => {
+    oberflaeche.oeffne({ art: 'finanzen' });
+    oberflaeche.fuehreAus({ art: 'raum', raum: 'kontor' });
+    expect(oberflaeche.fenster).toEqual([]);
+    expect(letzterHash).toBe('#/kontor');
+
+    oberflaeche.gehe({ raum: 'stall', fenster: { art: 'anschlagbrett' } });
+    expect(letzterHash).toBe('#/stall');
+    expect(oberflaeche.fenster).toEqual([{ art: 'anschlagbrett' }]);
+  });
+
+  it('ersetzeOderOeffne über trageAus ersetzt ein laufendes Minispiel, stapelt aber über wegklickbarem Fenster', () => {
+    // Woche 1 ist der erste Festtag (Frühlingsfest, wocheImJahr 2 = woche 1)
+    const basis = { ...neuesSpiel(42), woche: 1 };
+    const f = festtagInWoche(basis.woche)!;
+    const drache = Object.values(basis.drachen).find((d) => d.status === 'stall')!;
+    const v = veranstaltungFuer(basis, f.id, 'dorf', 'schau', drache.id)!;
+    const { stand, vorbereitung } = bereiteStartVor(basis, v.id, drache.id, { fuehrung: 'selbst' });
+    spiel.stand = stand;
+
+    // Nicht wegklickbares Minispiel oben → wird vom Ergebnis (bzw. Preisverleihung) ersetzt
+    oberflaeche.oeffne({ art: 'anschlagbrett' });
+    oberflaeche.oeffne({ art: 'minispiel', startId: vorbereitung.start.id });
+    oberflaeche.trageAus(f.id, { startId: vorbereitung.start.id, ausfuehrung: 0.4 });
+    expect(oberflaeche.fenster.some((x) => x.art === 'minispiel')).toBe(false);
+    expect(oberflaeche.fenster[0]).toEqual({ art: 'anschlagbrett' });
+    expect(oberflaeche.oben).toEqual({ art: 'ergebnis', festtagId: f.id });
+
+    // Wegklickbares Fenster oben → bleibt erhalten, Ergebnis kommt obendrauf
+    oberflaeche.schliesseAlle();
+    oberflaeche.oeffne({ art: 'anschlagbrett' });
+    oberflaeche.trageAus(f.id);
+    expect(oberflaeche.fenster[0]).toEqual({ art: 'anschlagbrett' });
+    expect(oberflaeche.oben).toEqual({ art: 'ergebnis', festtagId: f.id });
+  });
+
+  it('Meldungen werden auf höchstens 4 begrenzt und lassen sich einzeln entfernen', () => {
+    for (let i = 1; i <= 6; i++) spiel.melde(`Meldung ${i}`, 'fehler');
+    expect(spiel.meldungen.map((m) => m.text)).toEqual(['Meldung 3', 'Meldung 4', 'Meldung 5', 'Meldung 6']);
+    const ersteId = spiel.meldungen[0]!.id;
+    spiel.entferneMeldung(ersteId);
+    expect(spiel.meldungen.map((m) => m.text)).toEqual(['Meldung 4', 'Meldung 5', 'Meldung 6']);
   });
 });

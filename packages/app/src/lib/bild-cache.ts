@@ -1,0 +1,79 @@
+/**
+ * LRU-Cache und kleine Hilfsfunktionen für Drachenbilder und Raum-Bitmaps.
+ */
+import type { Rechteck } from '@drachen/darstellung';
+
+interface Eintrag<T> {
+  versprechen: Promise<T>;
+  /** Gesetzt, sobald das Ergebnis vorliegt. */
+  wert?: T;
+}
+
+/** Einfacher LRU-Cache für asynchrone Ergebnisse; beim Verdrängen wird `freigeben` aufgerufen. */
+export class BildCache<T> {
+  private readonly eintraege = new Map<string, Eintrag<T>>();
+  private readonly grenze: number;
+  private readonly freigeben: (wert: T) => void;
+
+  constructor(grenze: number, freigeben: (wert: T) => void = () => {}) {
+    this.grenze = grenze;
+    this.freigeben = freigeben;
+  }
+
+  holen(schluessel: string, erzeugen: () => Promise<T>): Promise<T> {
+    const vorhanden = this.eintraege.get(schluessel);
+    if (vorhanden) {
+      // als zuletzt benutzt markieren
+      this.eintraege.delete(schluessel);
+      this.eintraege.set(schluessel, vorhanden);
+      return vorhanden.versprechen;
+    }
+    const eintrag: Eintrag<T> = { versprechen: erzeugen() };
+    eintrag.versprechen.then(
+      (wert) => (eintrag.wert = wert),
+      () => this.eintraege.delete(schluessel),
+    );
+    this.eintraege.set(schluessel, eintrag);
+    while (this.eintraege.size > this.grenze) {
+      const [alt, verdraengt] = this.eintraege.entries().next().value!;
+      this.eintraege.delete(alt);
+      verdraengt.versprechen.then(this.freigeben, () => {});
+    }
+    return eintrag.versprechen;
+  }
+
+  /** Bereits fertiges Ergebnis oder `undefined`. */
+  sofort(schluessel: string): T | undefined {
+    return this.eintraege.get(schluessel)?.wert;
+  }
+}
+
+/** Stabile Zeichenkette aus einem Wert (Schlüssel sortiert), als Cache-Schlüssel. */
+export function stabilerSchluessel(wert: unknown): string {
+  if (wert === null || typeof wert !== 'object') return JSON.stringify(wert) ?? 'undefined';
+  if (Array.isArray(wert)) return `[${wert.map(stabilerSchluessel).join(',')}]`;
+  const o = wert as Record<string, unknown>;
+  return `{${Object.keys(o)
+    .filter((k) => o[k] !== undefined)
+    .sort()
+    .map((k) => `${JSON.stringify(k)}:${stabilerSchluessel(o[k])}`)
+    .join(',')}}`;
+}
+
+/**
+ * Reine Datenkopie. Eingaben können Svelte-Proxys aus `$state` sein; die Kopie entkoppelt den
+ * Auftrag außerdem von späteren Änderungen. JSON genügt, `Aussehen` besteht nur aus Daten.
+ */
+export function datenKopie<T>(wert: T): T {
+  return JSON.parse(JSON.stringify(wert)) as T;
+}
+
+export function alsBlobUrl(canvas: HTMLCanvasElement): Promise<string> {
+  return new Promise((ok, fehler) => {
+    canvas.toBlob((blob) => (blob ? ok(URL.createObjectURL(blob)) : fehler(new Error('Bild konnte nicht erzeugt werden'))), 'image/png');
+  });
+}
+
+/** Abbildung Welt → Pixel eines Bildes mit Weltausschnitt `welt` und `massstab` Pixeln je Welt-Einheit. */
+export const bildAbbildung = (welt: Pick<Rechteck, 'minX' | 'maxY'>, massstab: number): [number, number, number, number, number, number] =>
+  [massstab, 0, 0, -massstab, -welt.minX * massstab, welt.maxY * massstab];

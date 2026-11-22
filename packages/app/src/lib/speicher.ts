@@ -5,12 +5,69 @@
 import { type Spielstand, Spielfehler, deserialisiere, kalender, serialisiere } from '@drachen/kern';
 
 export const SPEICHER_SCHLUESSEL = 'drachengestuet.spielstand.v1';
+/** Angenommene Obergrenze des Browserspeichers (5 MB). */
+export const SPEICHER_GRENZE = 5 * 1024 * 1024;
+/** Ab diesem Füllgrad (70 %) warnt die App, den Spielstand zusätzlich als Datei zu sichern. */
+export const SPEICHER_WARNSCHWELLE = 0.7;
 
 /** Teil der Web-Storage-Schnittstelle, den wir brauchen (in Tests ersetzbar). */
 export interface Speicher {
   getItem(schluessel: string): string | null;
   setItem(schluessel: string, wert: string): void;
   removeItem(schluessel: string): void;
+  readonly length?: number;
+  key?(index: number): string | null;
+}
+
+export interface SpeicherAuslastung {
+  /** Genutzte Bytes im Speicher. */
+  readonly bytes: number;
+  /** Angenommene Obergrenze in Bytes (Standard: 5 MB). */
+  readonly grenze: number;
+  /** Anteil an der Grenze (`bytes / grenze`). */
+  readonly anteil: number;
+  /** `true` ab `SPEICHER_WARNSCHWELLE` (70 % der Grenze). */
+  readonly warnung: boolean;
+}
+
+const utf8Encoder = new TextEncoder();
+
+function byteLaenge(text: string): number {
+  return utf8Encoder.encode(text).byteLength;
+}
+
+/**
+ * Misst die genutzten Bytes des Browserspeichers (`localStorage` bzw. übergebener `Speicher`).
+ * Liefert `{ bytes, grenze, anteil, warnung }`, wobei `warnung` ab 70 % von 5 MB gesetzt ist.
+ */
+export function speicherAuslastung(storage?: Speicher | null, grenze = SPEICHER_GRENZE): SpeicherAuslastung {
+  let quelle: Speicher | null = storage ?? null;
+  if (storage === undefined) {
+    try {
+      quelle = globalThis.localStorage ?? null;
+    } catch {
+      quelle = null;
+    }
+  }
+  if (!quelle) return { bytes: 0, grenze, anteil: 0, warnung: false };
+  let bytes = 0;
+  try {
+    if (typeof quelle.length === 'number' && typeof quelle.key === 'function') {
+      for (let i = 0; i < quelle.length; i++) {
+        const k = quelle.key(i);
+        if (k === null) continue;
+        const v = quelle.getItem(k);
+        if (v !== null) bytes += byteLaenge(v);
+      }
+    } else {
+      const roh = quelle.getItem(SPEICHER_SCHLUESSEL);
+      if (roh !== null) bytes = byteLaenge(roh);
+    }
+  } catch {
+    return { bytes: 0, grenze, anteil: 0, warnung: false };
+  }
+  const anteil = grenze > 0 ? bytes / grenze : 1;
+  return { bytes, grenze, anteil, warnung: anteil >= SPEICHER_WARNSCHWELLE };
 }
 
 export type Ladeergebnis =

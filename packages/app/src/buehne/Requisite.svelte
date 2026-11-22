@@ -5,7 +5,8 @@
   (src/raeume/README.md); die Raumlogik greift nur auf diese Zeichnungen zurück, wenn das Bild im Manifest fehlt.
 -->
 <script lang="ts">
-  import type { Disziplin, ErinnerungsArt, Seltenheit } from '@drachen/kern';
+  import type { Disziplin, Seltenheit } from '@drachen/kern';
+  import { ERINNERUNG_FORM } from '../raeume/trophaeen.ts';
   import type { Requisit } from '../raeume/typen.ts';
 
   interface Props {
@@ -47,11 +48,6 @@
   const FUNDSTUECK_FARBE = {
     ungewoehnlich: ['#e6d6b8', '#8a7458'], selten: ['#e8b98a', '#7a4a20'], kostbar: ['#f4ecd8', '#8a7a5a'], sagenhaft: ['#fff0a8', '#a07818'],
   } as const satisfies Readonly<Record<Seltenheit, readonly [string, string]>>;
-
-  /** Platzhalter im Rahmen je Art der Erinnerung (ein Bildnis zeigt den Drachen aus dem Renderer, die Form bleibt leer). */
-  const ERINNERUNG_FORM = {
-    bildnis: 'leer', moment: 'landschaft', schleife: 'schleife', zuchterfolg: 'urkunde', brief: 'brief', jahresbild: 'gestuet',
-  } as const satisfies Readonly<Record<ErinnerungsArt, string>>;
 </script>
 
 <svg viewBox="0 0 {b} {h}" width={b} height={h} aria-hidden="true" overflow="visible">

@@ -5,17 +5,20 @@
  * `pruefeAufstellen` …).
  */
 import {
-  type Ausstellort, type AusstellstueckInfo, type ErinnerungInfo, type Groesse, type Rasterlage, type Spielstand, WANDSTUECKE, type WandstueckId,
+  AUSSTELLORT, RASTER_ORTE, type AusstellstueckInfo, type ErinnerungInfo, type Groesse, type Rasterlage, type Rasterort, type Spielstand, WANDSTUECKE, type WandstueckId,
   ausstellbareStuecke, erinnerungen, haengeAuf, legeInsLager, moeglicheEhrenplaetze, moeglicheLagen, nimmAb, pruefeAbnehmen,
   pruefeAufhaengen, pruefeAufstellen, pruefeInsLager, Spielfehler, stelleAuf, zimmerMasse,
 } from '@drachen/kern';
 
-/** Die Möbel mit Raster, in die der Spieler Stücke frei setzt. */
-export const RASTER = ['pokalschrank', 'vitrine'] as const satisfies readonly Ausstellort[];
-export type Raster = (typeof RASTER)[number];
+/** Die Möbel mit Raster, in die der Spieler Stücke frei setzt (abgeleitet aus dem Kern). */
+export const RASTER = RASTER_ORTE;
+export type Raster = Rasterort;
 
 /** Name der Möbel mit Raster (Titel, Statuszeile). */
-export const RASTER_NAME = { pokalschrank: 'Pokalschrank', vitrine: 'Vitrine' } as const satisfies Readonly<Record<Raster, string>>;
+export const RASTER_NAME = {
+  pokalschrank: AUSSTELLORT.pokalschrank.name,
+  vitrine: AUSSTELLORT.vitrine.name,
+} as const satisfies Readonly<Record<Raster, string>>;
 
 export function istRaster(x: string): x is Raster {
   return (RASTER as readonly string[]).includes(x);

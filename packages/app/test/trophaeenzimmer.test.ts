@@ -6,14 +6,14 @@
  */
 import { describe, expect, it } from 'vitest';
 import {
-  type AusstellstueckInfo, BESONDERE_FUNDSTUECKE, DISZIPLINEN, LIGA_REIHENFOLGE, SELTENHEITEN, type Spielstand, TROPHAEEN_ARTEN, type Trophaee,
+  type AusstellstueckInfo, BESONDERE_FUNDSTUECKE, DISZIPLINEN, LIGA_REIHENFOLGE, RASTER_ORTE, SELTENHEITEN, type Spielstand, TROPHAEEN_ARTEN, type Trophaee,
   TROPHAEENZIMMER_STUFEN, TROPHAEEN_FORM, baueAus, erinnerungen, gebaeudeStufe,
   haengeAuf, legeInsLager, moeglicheLagen, neuesSpiel, stelleAuf, trophaeenzimmer, zimmerMasse,
 } from '@drachen/kern';
 import { DEMOS } from '../src/lib/demo.ts';
 import { fensterAusText } from '../src/lib/fenster.ts';
 import {
-  type Ablage, type Quelle, ablageAus, ablageText, bedeckteFelder, lageFuerFeld, legeAb, moeglicheAblagen, naechsteLage, pruefeAblage,
+  type Ablage, type Quelle, RASTER, ablageAus, ablageText, bedeckteFelder, lageFuerFeld, legeAb, moeglicheAblagen, naechsteLage, pruefeAblage,
 } from '../src/lib/trophaeenzimmer.ts';
 import { BILDER, bild, gibtBild, istPlatzhalter, kachelLagen } from '../src/raeume/bilder.ts';
 import {
@@ -24,7 +24,7 @@ import { KONTOR_VARIANTEN } from '../src/raeume/daten/kontor.ts';
 import { szeneFuer, zurueckAus } from '../src/raeume/index.ts';
 import { TUER_BILD } from '../src/raeume/kontor.ts';
 import { aufbauenTrophaeenzimmer, rahmenGroesse, rahmenInnen, stueckFuss } from '../src/raeume/trophaeenzimmer.ts';
-import { erinnerungBild, stueckMass, trophaeenBild } from '../src/raeume/trophaeen.ts';
+import { erinnerungAnsicht, erinnerungBild, stueckMass, trophaeenBild } from '../src/raeume/trophaeen.ts';
 import type { Objekt, Szene, Variante } from '../src/raeume/typen.ts';
 
 const demo = DEMOS.trophaeenzimmer().stand;
@@ -402,6 +402,19 @@ describe('Stücke im Raum', () => {
       }
     });
     for (const art of ['schleife', 'zuchterfolg', 'brief', 'jahresbild'] as const) expect(erinnerungBild(art), art).not.toBeNull();
+    expect(RASTER).toBe(RASTER_ORTE);
+    expect(erinnerungAnsicht({ erinnerung: { art: 'bildnis', drachenId: 'D1' }, gedenktafel: false })).toEqual({
+      art: 'bildnis', drachenId: 'D1', gedenktafel: false, requisit: null, platzhalter: false,
+    });
+    expect(erinnerungAnsicht({ erinnerung: { art: 'bildnis', drachenId: 'D1' }, gedenktafel: true })).toEqual({
+      art: 'bildnis', drachenId: 'D1', gedenktafel: true, requisit: { typ: 'erinnerung', art: 'bildnis', gedenktafel: true }, platzhalter: false,
+    });
+    expect(erinnerungAnsicht({ erinnerung: { art: 'schleife', startId: 'S1' }, gedenktafel: false })).toEqual({
+      art: 'bild', bild: 'trophaeenzimmer/erinnerung-schleife', platzhalter: false,
+    });
+    expect(erinnerungAnsicht({ erinnerung: { art: 'moment', herkunft: 'bindung', drachenId: 'D1', stufe: 'verbunden' }, gedenktafel: false })).toEqual({
+      art: 'requisit', requisit: { typ: 'erinnerung', art: 'moment', gedenktafel: false }, platzhalter: true,
+    });
   });
 });
 

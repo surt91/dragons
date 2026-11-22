@@ -21,7 +21,7 @@ import {
   ABSCHNITTE, RAHMEN, RAND, TROPHAEENZIMMER_VARIANTEN, feldRechteck, gibtAbschnitt, zimmerVariante,
 } from './daten/trophaeenzimmer.ts';
 import { anker, anzahl, drachenAussehen, flaeche, grundSzene, requisite } from './hilfen.ts';
-import { PLAKETTE_FLAECHE, erinnerungBild, stueckAnsicht, stueckMass, stueckText } from './trophaeen.ts';
+import { PLAKETTE_FLAECHE, erinnerungAnsicht, stueckAnsicht, stueckMass, stueckText } from './trophaeen.ts';
 import type { Anker, Flaeche, Hotspot, Objekt, RaumDef, RaumKontext, Szene, Variante } from './typen.ts';
 
 /**
@@ -108,27 +108,36 @@ export function rahmenObjekte(s: Spielstand, e: ErinnerungInfo, i: number, ax: n
   const objekte: Objekt[] = [
     requisite({ id: `rahmen-${i}`, anker: `rahmen-${i + 1}`, x: ax, y: ay, z: ay, schatten: false, ...hs }, { typ: 'rahmen' }, rb, rh, 'requisiten/bilderrahmen'),
   ];
-  if (e.erinnerung.art === 'bildnis') {
-    objekte.push({
-      art: 'drache', id: `bildnis-${i}`, anker: `rahmen-${i + 1}`, drachenId: e.erinnerung.drachenId, aussehen: drachenAussehen(s, e.erinnerung.drachenId),
-      pose: 'stehend', x: mx, y: innen.y1, z: ay + 1, massstab: 1, portraet: { breite: ib, hoehe: ih }, schatten: false, ...hs,
-    });
-  }
-  // das gemalte Bild der Art, in die lichte Weite eingepasst; sonst die gezeichnete Form (Moment: Platzhalter; beim
-  // Bildnis leer) und bei der Gedenktafel der Trauerflor
-  const gemalt = erinnerungBild(e.erinnerung.art);
-  if (gemalt) {
-    const g = bild(gemalt);
-    const h = Math.min(ih, (ib * g.hoehe) / g.breite);
-    objekte.push({
-      art: 'bild', id: `erinnerung-${i}`, anker: `rahmen-${i + 1}`, bild: gemalt, x: mx, y: innen.y1 - (ih - h) / 2, z: ay + 2, h,
-      schatten: false, schattenEbene: false, ...hs,
-    });
-  } else if (e.erinnerung.art !== 'bildnis' || e.gedenktafel) {
-    objekte.push({
-      art: 'requisit', id: `erinnerung-${i}`, anker: `rahmen-${i + 1}`, x: mx, y: innen.y1, z: ay + 2, b: ib, h: ih,
-      requisit: { typ: 'erinnerung', art: e.erinnerung.art, gedenktafel: e.gedenktafel }, platzhalter: e.erinnerung.art !== 'bildnis', schatten: false, ...hs,
-    });
+  const ansicht = erinnerungAnsicht(e);
+  switch (ansicht.art) {
+    case 'bildnis':
+      objekte.push({
+        art: 'drache', id: `bildnis-${i}`, anker: `rahmen-${i + 1}`, drachenId: ansicht.drachenId, aussehen: drachenAussehen(s, ansicht.drachenId),
+        pose: 'stehend', x: mx, y: innen.y1, z: ay + 1, massstab: 1, portraet: { breite: ib, hoehe: ih }, schatten: false, ...hs,
+      });
+      if (ansicht.requisit) {
+        objekte.push({
+          art: 'requisit', id: `erinnerung-${i}`, anker: `rahmen-${i + 1}`, x: mx, y: innen.y1, z: ay + 2, b: ib, h: ih,
+          requisit: ansicht.requisit, platzhalter: false, schatten: false, ...hs,
+        });
+      }
+      break;
+    case 'bild': {
+      const g = bild(ansicht.bild);
+      const h = Math.min(ih, (ib * g.hoehe) / g.breite);
+      objekte.push({
+        art: 'bild', id: `erinnerung-${i}`, anker: `rahmen-${i + 1}`, bild: ansicht.bild, x: mx, y: innen.y1 - (ih - h) / 2, z: ay + 2, h,
+        schatten: false, schattenEbene: false, ...hs,
+      });
+      break;
+    }
+    case 'requisit':
+      objekte.push({
+        art: 'requisit', id: `erinnerung-${i}`, anker: `rahmen-${i + 1}`, x: mx, y: innen.y1, z: ay + 2, b: ib, h: ih,
+        requisit: ansicht.requisit, platzhalter: ansicht.platzhalter, schatten: false, ...hs,
+      });
+      break;
+    default: ansicht satisfies never;
   }
   return objekte;
 }

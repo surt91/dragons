@@ -2,13 +2,7 @@
 
 Zuerst lesen, wenn eine Sitzung neu einsteigt. Kurz halten: nur, was gerade läuft, was als Nächstes kommt und was beim Auftraggeber liegt. Alles andere steht in [Roadmap](roadmap.md), [Beobachtungen](beobachtungen/README.md) und den ADRs. Nach jedem abgeschlossenen Abschnitt aktualisieren; Erledigtes löschen, nicht sammeln.
 
-Stand: 2026-11-22, Migration auf `AGENTS.md`/`.agents/skills/` (`b5be2c9`), Architektur-Review (`58f8d90`), Welle 0 + 1 sowie Welle 2A (**Labor H1**, `08361db`) und 2C (**M2/M3/N2/H4-Warnung**) auf `main` committet (noch nicht gepusht, Abschlussprüfung folgt nach Welle 2B).
-
-## Gerade in Arbeit (Welle 2 – Architektur- & Pflege-Behebung)
-
-Noch ein laufender Subagent (wird nach Abschluss sofort geprüft und auf `main` committet; Abschnitt danach löschen):
-- **2B (CSS M4, Trophäenzimmer Z. 26–28, Abenteuerbuch Z. 41, Firefox Z. 72–73):** `packages/kern/src/spiel/{daten/trophaeenzimmer.ts,trophaeenzimmer.ts,abenteuerbuch.ts,index.ts}`, `packages/app/src/{stil/spiel.css,buehne/*,raeume/trophaeenzimmer.ts,raeume/trophaeen.ts,lib/trophaeenzimmer.ts,lib/komponenten/ErinnerungBild.svelte,fenster/ErinnerungFenster.svelte,fenster/AbenteuerbuchFenster.svelte,fenster/*Notizbuch*,lib/schnittkante.ts}`, `packages/app/pruefung/oberflaeche/messen.ts` + Tests.
-- **Danach:** Gesamt-`npm run typecheck && npm test`, Beobachtungen archivieren, einmalige Abschlussprüfung (`werkzeuge/abschluss.sh`) und Push.
+Stand: 2026-11-22, Migration auf `AGENTS.md`/`.agents/skills/` (`b5be2c9`), Architektur-Review (`58f8d90`) und alle High- und Medium-Befunde plus offene Pflege-Punkte (Wellen 0, 1 und 2) auf `main` umgesetzt und geprüft; Abschlussprüfung (`werkzeuge/abschluss.sh`) steht als letzter Schritt vor dem Push an.
 
 ## Hier weitermachen
 

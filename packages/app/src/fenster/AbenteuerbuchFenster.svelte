@@ -16,7 +16,7 @@
 <script lang="ts">
   import { untrack } from 'svelte';
   import {
-    ABENTEUER_TEXTE, AUSFLUGSZIELE, GUETE_NAMEN, type AbenteuerEintrag, type AbenteuerbuchEintrag, type SzenenEintrag, type EintragZustand, type SchatzsucheEintrag, type ErstesMal, type GegenstandHerkunft, SELTENHEIT, abenteuerbuch,
+    AUSFLUGSZIELE, GUETE_NAMEN, type AbenteuerEintrag, type AbenteuerbuchEintrag, type SzenenEintrag, type EintragZustand, type SchatzsucheEintrag, type ErstesMal, type GegenstandHerkunft, SELTENHEIT, abenteuerbuch,
     ausruestung, liesAbenteuerbuchSeite,
   } from '@drachen/kern';
   import Fenster from './Fenster.svelte';
@@ -70,11 +70,6 @@
 
   /** Marke an der Ausrüstung: Gefertigtes ist als solches erkennbar. */
   const HERKUNFT_MARKE = { haendler: null, fund: null, werkbank: 'gefertigt' } as const satisfies Record<GegenstandHerkunft['art'], string | null>;
-
-  /** Eine Anmerkung des Buchautors aus dem Kern mit eingesetzten Platzhaltern. */
-  function notiz(art: 'spurFuehrt' | 'dafuerFehlt' | 'mirFehlt' | 'werkbankLiesse', werte: Readonly<Record<string, string>>): string {
-    return Object.entries(werte).reduce((t, [k, v]) => t.replaceAll(`{${k}}`, v), ABENTEUER_TEXTE[art] as string);
-  }
 
   function erstesMalText(m: ErstesMal): string {
     return `${datumText(m.woche)}${m.drache ? `, mit ${m.drache}` : ''}`;
@@ -157,9 +152,9 @@
                   {#if e.unterwegs}<p class="unterwegs" data-unterwegs>{e.unterwegs} ist unterwegs.</p>{/if}
                   {#if e.versuche > 0 && e.zustand !== 'abgeschlossen'}<p class="klein leise">{anzahl(e.versuche, 'Versuch', 'Versuche')}, zuerst {e.erstesMal ? erstesMalText(e.erstesMal) : ''}</p>{/if}
                   {#if e.gelungen !== null}<p class="klein" data-gelungen data-guete={e.guete}>{e.guete ? GUETE_NAMEN[e.guete] : ''}<Info von="guete" /> {datumText(e.gelungen)}{e.erstesMal?.drache ? `, zuerst mit ${e.erstesMal.drache}` : ''}</p>{/if}
-                  {#if e.fehlt.length > 0}
-                    <p class="fehlt" data-fehlt>{notiz('mirFehlt', { liste: e.fehlt.join(', ') })}</p>
-                    {#if e.ausWerkbank.length > 0}<p class="klein anmerkung" data-werkbank-hinweis>{notiz('werkbankLiesse', { liste: e.ausWerkbank.join(', ') })}<Info von="werkbank" /></p>{/if}
+                  {#if e.fehltText}
+                    <p class="fehlt" data-fehlt>{e.fehltText}</p>
+                    {#if e.werkbankText}<p class="klein anmerkung" data-werkbank-hinweis>{e.werkbankText}<Info von="werkbank" /></p>{/if}
                   {/if}
                   {#if e.zustand !== 'abgeschlossen' && !e.unterwegs}
                     <button class="knopf klein" type="button" data-expedition-planen={e.id} onclick={() => oberflaeche.oeffne({ art: 'expedition', expedition: e.id })}><Piktogramm name="karte" /> Planen</button>
@@ -172,8 +167,8 @@
                     <span class="abzeichen {TON[e.zustand]}">{SZENE[e.zustand]}{e.anzahl > 1 ? `, ${e.anzahl}-mal` : ''}</span>
                     {#if istNeu(e)}<span class="abzeichen glut" data-neu>neu</span>{/if}
                   </h4>
-                  {#if e.erstesMal}<p class="klein leise">Zuerst {erstesMalText(e.erstesMal)}</p>
-                  {:else}<p class="klein anmerkung" data-schluessel-hinweis>{ABENTEUER_TEXTE.schluesselPasst}</p>{/if}
+                  {#if e.erstesMal}<p class="klein leise">Zuerst {erstesMalText(e.erstesMal)}</p>{/if}
+                  {#if e.schluesselHinweis}<p class="klein anmerkung" data-schluessel-hinweis={e.schluesselId ?? ''}>{e.schluesselHinweis}</p>{/if}
                   {@render notizen(e)}
                 </section>
               {:else}
@@ -218,10 +213,8 @@
 
 {#snippet alsNaechstes(e: SchatzsucheEintrag | AbenteuerEintrag)}
   {#if e.naechster}
-    <p class="naechster" data-naechster={e.naechster.ziel}>
-      {notiz('spurFuehrt', { ort: `${AUSFLUGSZIELE[e.naechster.ziel].name}${e.naechster.titel ? `, ${e.naechster.titel}` : ''}` })}
-    </p>
-    {#if e.naechster.fehlt.length > 0}<p class="fehlt" data-fehlt>{notiz('dafuerFehlt', { liste: e.naechster.fehlt.join(', ') })}</p>{/if}
+    <p class="naechster" data-naechster={e.naechster.ziel}>{e.naechster.text}</p>
+    {#if e.naechster.fehltText}<p class="fehlt" data-fehlt>{e.naechster.fehltText}</p>{/if}
   {/if}
 {/snippet}
 

@@ -6,7 +6,7 @@
   Haken: `data-erinnerung-gross` (Schlüssel), `data-erinnerung-text`, `data-umhaengen` (Platz).
 -->
 <script lang="ts">
-  import { erinnerungen, haengeAuf, nimmAb, pokale, pruefeAbnehmen, pruefeAufhaengen, trophaeenzimmer } from '@drachen/kern';
+  import { erinnerungen, groessteErfolge, haengeAuf, nimmAb, pruefeAbnehmen, pruefeAufhaengen, trophaeenzimmer } from '@drachen/kern';
   import Fenster from './Fenster.svelte';
   import Aktionsknopf from '../lib/komponenten/Aktionsknopf.svelte';
   import ErinnerungBild from '../lib/komponenten/ErinnerungBild.svelte';
@@ -25,8 +25,8 @@
   const e = $derived(trophaeenzimmer(s).rahmen[platz] ?? null);
   /** Rahmen, in die sie umgehängt werden kann (der Kern prüft jeden). */
   const frei = $derived(e ? trophaeenzimmer(s).rahmen.map((_, i) => i).filter((i) => i !== platz && pruefeAufhaengen(s, e.erinnerung, i) === null) : []);
-  /** Die letzten Siege des Drachen, um den es geht. */
-  const siege = $derived(e?.drachenId ? pokale(s, e.drachenId).filter((p) => p.platz === 1).sort((a, b) => b.woche - a.woche).slice(0, 3) : []);
+  /** Die größten Erfolge des Drachen, um den es geht (bis zu drei Siege, aus dem Kern). */
+  const siege = $derived(e?.drachenId ? groessteErfolge(s, e.drachenId) : []);
   const absaetze = $derived((e?.text ?? '').split(/\n+/).filter((t) => t.trim() !== ''));
 
   function abnehmen(): void {

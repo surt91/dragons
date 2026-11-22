@@ -2,7 +2,7 @@
  * Bilder der ausstellbaren Stücke (Trophäenzimmer, ADR 0023, ADR 0030): gemalte Trophäen, die Plakette der Stapel
  * und die gezeichneten Platzhalter für das, wovon es kein Bild gibt. Rein; die Bühne und die Fenster nutzen es.
  */
-import type { AusstellstueckInfo, Besitzstueck, Disziplin, ErinnerungsArt, Liga, Seltenheit, Trophaee, TrophaeenArt } from '@drachen/kern';
+import type { AusstellstueckInfo, Besitzstueck, Disziplin, ErinnerungInfo, ErinnerungsArt, Liga, Seltenheit, Trophaee, TrophaeenArt } from '@drachen/kern';
 import { bild, gibtBild } from './bilder.ts';
 import { OBERFACH, RAND, ZELLE } from './daten/trophaeenzimmer.ts';
 import type { BildId, Requisit } from './typen.ts';
@@ -106,6 +106,12 @@ export function fundstueckRequisit(seltenheit: Seltenheit): Requisit {
   return { typ: 'fundstueck', seltenheit };
 }
 
+/** Gezeichnete Platzhalter-Form im Rahmen je Art der Erinnerung (ein Bildnis zeigt den Drachen aus dem Renderer, die Form bleibt leer). */
+export const ERINNERUNG_FORM = {
+  bildnis: 'leer', moment: 'landschaft', schleife: 'schleife', zuchterfolg: 'urkunde', brief: 'brief', jahresbild: 'gestuet',
+} as const satisfies Readonly<Record<ErinnerungsArt, string>>;
+export type ErinnerungForm = (typeof ERINNERUNG_FORM)[ErinnerungsArt];
+
 /**
  * Gemaltes Bild einer Erinnerung im Rahmen der Erinnerungswand (deckend, im Innenmaß des Rahmens). Bildnis und Moment
  * zeichnet die App aus dem Drachen (Renderer); dort und wo ein Bild fehlt, steht die gezeichnete Form.
@@ -118,6 +124,33 @@ const ERINNERUNG_BILD = {
 export function erinnerungBild(art: ErinnerungsArt): BildId | null {
   const b = ERINNERUNG_BILD[art];
   return b !== null && gibtBild(b) ? b : null;
+}
+
+/**
+ * Wie eine Erinnerung im Rahmen erscheint (die eine Wahrheit für Bühne und Fenster, nach dem Muster von `stueckAnsicht`):
+ * - `bildnis`: Porträt des Drachen aus dem Renderer; eine Gedenktafel trägt darüber den Trauerflor (`requisit`).
+ * - `bild`: gemaltes Bild aus dem Manifest.
+ * - `requisit`: gezeichneter Platzhalter (z. B. Moment, oder wenn ein Bild fehlt).
+ */
+export type ErinnerungAnsicht =
+  | { readonly art: 'bildnis'; readonly drachenId: string; readonly gedenktafel: boolean; readonly requisit: Requisit | null; readonly platzhalter: false }
+  | { readonly art: 'bild'; readonly bild: BildId; readonly platzhalter: false }
+  | { readonly art: 'requisit'; readonly requisit: Requisit; readonly platzhalter: true };
+
+export function erinnerungAnsicht(e: Pick<ErinnerungInfo, 'erinnerung' | 'gedenktafel'>): ErinnerungAnsicht {
+  if (e.erinnerung.art === 'bildnis') {
+    return {
+      art: 'bildnis',
+      drachenId: e.erinnerung.drachenId,
+      gedenktafel: e.gedenktafel,
+      requisit: e.gedenktafel ? { typ: 'erinnerung', art: 'bildnis', gedenktafel: true } : null,
+      platzhalter: false,
+    };
+  }
+  const b = erinnerungBild(e.erinnerung.art);
+  return b
+    ? { art: 'bild', bild: b, platzhalter: false }
+    : { art: 'requisit', requisit: { typ: 'erinnerung', art: e.erinnerung.art, gedenktafel: e.gedenktafel }, platzhalter: true };
 }
 
 /**

@@ -138,6 +138,10 @@ export type FundstueckId = keyof typeof BESONDERE_FUNDSTUECKE;
 export const AUSSTELLORTE = ['pokalschrank', 'vitrine', 'ehrenplatz'] as const;
 export type Ausstellort = (typeof AUSSTELLORTE)[number];
 
+/** Ausstellorte mit Raster, in die Stücke frei gestellt werden (eine Wahrheit für Kern und App). */
+export const RASTER_ORTE = ['pokalschrank', 'vitrine'] as const satisfies readonly Ausstellort[];
+export type Rasterort = (typeof RASTER_ORTE)[number];
+
 /** Arten ausstellbarer Stücke (Gegenständliches). */
 export type StueckArt = 'trophaee' | 'fundstueck';
 
@@ -161,12 +165,10 @@ export const AUSSTELLORT = {
  * vorläufig, abzunehmen; die Ehrenplätze wachsen nach dem Wunsch des Auftraggebers („vielleicht auch mehr bei höheren
  * Stufen“, 2026-11-17).
  */
-export const TROPHAEENZIMMER_STUFEN: readonly {
-  readonly pokalschrank: Rastermass;
-  readonly vitrine: Rastermass;
+export const TROPHAEENZIMMER_STUFEN: readonly (Readonly<Record<Rasterort, Rastermass>> & {
   readonly rahmen: number;
   readonly ehrenplaetze: number;
-}[] = [
+})[] = [
   { pokalschrank: { spalten: 4, zeilen: 2 }, vitrine: { spalten: 4, zeilen: 2 }, rahmen: 4, ehrenplaetze: 1 },
   { pokalschrank: { spalten: 4, zeilen: 3 }, vitrine: { spalten: 5, zeilen: 3 }, rahmen: 6, ehrenplaetze: 2 },
   { pokalschrank: { spalten: 5, zeilen: 4 }, vitrine: { spalten: 6, zeilen: 4 }, rahmen: 8, ehrenplaetze: 4 },
@@ -203,8 +205,9 @@ export const ERINNERUNGSWUERDIGER_BRIEF = {
 /**
  * - `briefeHoechstens`: so viele Briefe bewahrt der Schubladenschrank auf (aufgehängte mitgezählt); sie fallen nicht
  *   aus dem Poststapel. Höchstens die Hälfte von `POST_MAX` (Test). Vorläufig, abzunehmen.
+ * - `erfolgeHoechstens`: so viele größte Siege nennt die große Ansicht einer Erinnerung mit Drachenbezug.
  */
-export const ERINNERUNGSWAND = { briefeHoechstens: 24 } as const;
+export const ERINNERUNGSWAND = { briefeHoechstens: 24, erfolgeHoechstens: 3 } as const;
 
 // ---------------------------------------------------------------- Wandstücke
 

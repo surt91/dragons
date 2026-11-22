@@ -163,7 +163,7 @@ export {
   abenteuerbuch, abenteuerbuchSeite, pruefeAbenteuerbuchSeite, liesAbenteuerbuchSeite, karte, schatzsucheAbgeschlossen, andererWeg, geoeffneterWeg,
   abenteuerAbgeschlossen, geruechtBezuege,
   type Abenteuerbuch, type AbenteuerbuchSeite, type AbenteuerbuchEintrag, type SzenenEintrag, type SchatzsucheEintrag, type SchrittEintrag,
-  type ExpeditionEintrag, type AbenteuerEintrag, type GeruechtBezug,
+  type NaechsterSchritt, type ExpeditionEintrag, type AbenteuerEintrag, type GeruechtBezug,
   type EintragZustand, type ErstesMal, type KartenZustand, type KartenOrt,
 } from './abenteuerbuch.ts';
 export { ausruestung, gegenstandsAngebot, pruefeGegenstandkauf, kaufeGegenstand, type GegenstandInfo } from './ausruestung.ts';
@@ -254,7 +254,7 @@ export {
   championtitel, trophaeenGroesse, trophaeenHerkunft, preiseAmFesttag, preiseDerEhrung, ehrentitel, type TrophaeenGewinn, type Preis,
 } from './trophaeen.ts';
 export {
-  trophaeenzimmer, zimmerMasse, ausstellbareStuecke, erinnerungen, wandstuecke, moeglicheLagen, moeglicheEhrenplaetze, hatEhrentitel,
+  trophaeenzimmer, zimmerMasse, ausstellbareStuecke, erinnerungen, groessteErfolge, wandstuecke, moeglicheLagen, moeglicheEhrenplaetze, hatEhrentitel,
   stueckSchluessel, erinnerungsSchluessel,
   pruefeAufstellen, stelleAuf, pruefeInsLager, legeInsLager, raeumePokalschrankAutomatisch,
   pruefeAufhaengen, haengeAuf, pruefeAbnehmen, nimmAb, pruefeWidmung, widmeGedenktafel, pruefeBriefFreigabe, gibBriefFrei,
@@ -266,10 +266,10 @@ export { besitztFundstueck, nimmFundstueckAuf, aufbewahrteBriefe, LEERES_TROPHAE
 export { pruefeLage, freieLagen, gueltigeBelegung, type Belegung, type RasterGrund } from './raster.ts';
 export {
   TROPHAEEN_ARTEN, TROPHAEEN_FORM, TROPHAEEN_GROESSE, SELTENHEITEN, SELTENHEIT, BESONDERE_FUNDSTUECKE, AUSSTELLORTE,
-  AUSSTELLORT, TROPHAEENZIMMER_STUFEN, ERINNERUNGSARTEN, ERINNERUNGSART, ERINNERUNGSWUERDIGER_BRIEF, ERINNERUNGSWAND, WANDSTUECKE,
+  RASTER_ORTE, AUSSTELLORT, TROPHAEENZIMMER_STUFEN, ERINNERUNGSARTEN, ERINNERUNGSART, ERINNERUNGSWUERDIGER_BRIEF, ERINNERUNGSWAND, WANDSTUECKE,
   TROPHAEENZIMMER_GRUENDE,
   type Groesse, type Rastermass, type Seltenheit, type FundstueckHerkunft, type FundstueckDef, type FundstueckId, type Ausstellort,
-  type StueckArt, type ErinnerungsArt, type WandstueckBedingung, type WandstueckId,
+  type Rasterort, type StueckArt, type ErinnerungsArt, type WandstueckBedingung, type WandstueckId,
 } from './daten/trophaeenzimmer.ts';
 export {
   ZUECHTER, LAUFBAHN, AUSHAENGESCHILD, RIVALEN_POST, RIVALEN_BRIEFE, RIVALEN_ANLASS, type ZuechterDef, type Charakterzug, type Laufbahnphase,

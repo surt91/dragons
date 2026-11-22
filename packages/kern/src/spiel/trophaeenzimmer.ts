@@ -16,17 +16,18 @@ import { BINDUNGSSTUFEN } from './daten/drachenleben.ts';
 import { AUSFLUGSZIELE } from './daten/ausfluege.ts';
 import { AUSFLUG_SZENEN } from './daten/schatzsuchen.ts';
 import {
-  AUSSTELLORT, type Ausstellort, BESONDERE_FUNDSTUECKE, ERINNERUNGSART, ERINNERUNGSARTEN, type ErinnerungsArt,
+  AUSSTELLORT, BESONDERE_FUNDSTUECKE, ERINNERUNGSART, ERINNERUNGSARTEN, type ErinnerungsArt,
   ERINNERUNGSWAND, ERINNERUNGSWUERDIGER_BRIEF, type FundstueckHerkunft, type FundstueckId, type Groesse, type Rastermass,
-  SELTENHEIT, type Seltenheit, TROPHAEENZIMMER_GRUENDE as GRUND, TROPHAEENZIMMER_STUFEN, TROPHAEEN_FORM, WANDSTUECKE,
+  type Rasterort, SELTENHEIT, type Seltenheit, TROPHAEENZIMMER_GRUENDE as GRUND, TROPHAEENZIMMER_STUFEN, TROPHAEEN_FORM, WANDSTUECKE,
   type WandstueckBedingung, type WandstueckId,
 } from './daten/trophaeenzimmer.ts';
-import { DISZIPLIN_NAMEN, JAHRESWERTUNG } from './daten/wettbewerb.ts';
+import { DISZIPLIN_NAMEN, JAHRESWERTUNG, LIGA_REIHENFOLGE } from './daten/wettbewerb.ts';
 import { mitZimmer, zimmerVon } from './fundstuecke.ts';
 import { absoluteWoche, fuelleText, gebaeudeStufe } from './grundlagen.ts';
 import { type Belegung, type RasterGrund, freieLagen, gueltigeBelegung, pruefeLage } from './raster.ts';
 import { type Trophaee, championtitel, trophaeen, trophaeenGroesse } from './trophaeen.ts';
 import { istMeistersieg } from './wettbewerb.ts';
+import { type Pokal, pokale } from './wettbewerb-anzeige.ts';
 import { ehrenplatz } from './wettbewerb-einheit.ts';
 import {
   type Aufstellung, type Ausstellstueck, type Disziplin, type Drache, type Ereignis, type Erinnerung, type Rasterlage,
@@ -445,6 +446,22 @@ export function erinnerungen(stand: Spielstand): ErinnerungInfo[] {
   return liste.map((e) => ({ ...e, gemalt: ERINNERUNGSART[e.art].malbar && gemalt.has(e.schluessel), platz: rahmen.get(e.schluessel) ?? null }));
 }
 
+/**
+ * Die größten Erfolge eines Drachen für seine Erinnerung (bis zu `hoechstens` Siege): Meisterschaften vor anderen
+ * Festtagen, höhere Liga zuerst, dann der jüngste Sieg.
+ */
+export function groessteErfolge(stand: Spielstand, drachenId: string, hoechstens: number = ERINNERUNGSWAND.erfolgeHoechstens): Pokal[] {
+  return pokale(stand, drachenId)
+    .filter((p) => p.platz === 1)
+    .sort((a, b) =>
+      Number(b.meisterschaft) - Number(a.meisterschaft)
+      || LIGA_REIHENFOLGE.indexOf(b.liga) - LIGA_REIHENFOLGE.indexOf(a.liga)
+      || b.woche - a.woche
+      || (a.veranstaltungId < b.veranstaltungId ? -1 : a.veranstaltungId > b.veranstaltungId ? 1 : 0),
+    )
+    .slice(0, hoechstens);
+}
+
 // ---------------------------------------------------------------- Wandstücke
 
 export interface WandstueckInfo {
@@ -504,7 +521,7 @@ export interface TrophaeenzimmerInfo {
 export function trophaeenzimmer(stand: Spielstand): TrophaeenzimmerInfo {
   const masse = zimmerMasse(stand);
   const e = einrichtung(stand);
-  const am = (ort: RasterMoebel) => e.stuecke.filter((s) => s.ort?.ort === ort);
+  const am = (ort: Rasterort) => e.stuecke.filter((s) => s.ort?.ort === ort);
   const nach = new Map(e.stuecke.map((s) => [s.schluessel, s]));
   const liste = erinnerungen(stand);
   const rahmen: (ErinnerungInfo | null)[] = Array.from({ length: masse.rahmen }, () => null);
@@ -524,12 +541,12 @@ export function trophaeenzimmer(stand: Spielstand): TrophaeenzimmerInfo {
 
 // ---------------------------------------------------------------- Aufstellen, umstellen, ins Lager
 
-/** Die Möbel mit Raster. */
-export type RasterMoebel = Exclude<Ausstellort, 'ehrenplatz'>;
+/** Die Möbel mit Raster (`Rasterort` aus `daten/trophaeenzimmer.ts`). */
+export type RasterMoebel = Rasterort;
 
 /** Wohin ein Stück gestellt wird: an eine Lage im Raster oder auf einen Ehrenplatz (Platz 0 …). */
 export type Ausstellplatz =
-  | { readonly ort: RasterMoebel; readonly lage: Rasterlage }
+  | { readonly ort: Rasterort; readonly lage: Rasterlage }
   | { readonly ort: 'ehrenplatz'; readonly platz: number };
 
 const RASTER_GRUND: Readonly<Record<RasterGrund, string>> = { ausserhalb: GRUND.ausserhalb, belegt: GRUND.belegt, nurOben: GRUND.nurOben };
@@ -651,7 +668,7 @@ export function raeumePokalschrankAutomatisch(stand: Spielstand): Spielstand {
  * Alle Stellen, an die das Stück an diesem Möbel passt (zeilenweise von oben links; das Stück selbst zählt nicht als
  * belegt). Für das Ziehen und Ablegen und den Weg über die Tastatur. Leer, wenn das Stück dort nicht hingehört.
  */
-export function moeglicheLagen(stand: Spielstand, stueck: Ausstellstueck, ort: RasterMoebel): Rasterlage[] {
+export function moeglicheLagen(stand: Spielstand, stueck: Ausstellstueck, ort: Rasterort): Rasterlage[] {
   const e = einrichtung(stand);
   const s = findeStueck(stand, e, stueck);
   if (typeof s === 'string' || !AUSSTELLORT[ort].nimmt[s.art]) return [];

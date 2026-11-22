@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import {
-  type Ausstellstueck, BESONDERE_FUNDSTUECKE, type Brief, type Disziplin, ERINNERUNGSWAND, GEBAEUDE, type Liga, POST_MAX, SELTENHEIT,
+  type Ausstellstueck, BESONDERE_FUNDSTUECKE, type Brief, type Disziplin, ERINNERUNGSWAND, GEBAEUDE, type Liga, POST_MAX, RASTER_ORTE, SELTENHEIT,
   SELTENHEITEN, type Spielstand, type StartErgebnis, TROPHAEEN, TROPHAEENZIMMER_GRUENDE as GRUND, TROPHAEENZIMMER_STUFEN,
-  TROPHAEEN_GROESSE, ausstellbareStuecke, beendeWoche, deserialisiere, erinnerungen, freieLagen, gibBriefFrei, gueltigeBelegung,
+  TROPHAEEN_GROESSE, ausstellbareStuecke, beendeWoche, deserialisiere, erinnerungen, freieLagen, gibBriefFrei, groessteErfolge, gueltigeBelegung,
   haengeAuf, legeInsLager, lebensendeAlter, moeglicheLagen, nimmAb, nimmFundstueckAuf, pruefeAbnehmen, pruefeAufhaengen,
   pruefeAufstellen, pruefeBriefFreigabe, pruefeGemaelde, pruefeInsLager, pruefeLage, pruefeWidmung, raeumePokalschrankAutomatisch,
   karte, moeglicheEhrenplaetze, schreibeBindungsmomente, serialisiere, setzeGemaelde, stelleAuf, trophaeen, trophaeenzimmer, wandstuecke,
@@ -109,8 +109,9 @@ describe('Daten des Trophäenzimmers', () => {
     expect(new Set(flaeche).size).toBe(SELTENHEITEN.length);
   });
 
-  it('der Schubladenschrank bewahrt weniger Briefe auf, als der Poststapel fasst', () => {
+  it('der Schubladenschrank bewahrt weniger Briefe auf, als der Poststapel fasst; RASTER_ORTE deckt alle Rastermöbel', () => {
     expect(ERINNERUNGSWAND.briefeHoechstens).toBeLessThanOrEqual(POST_MAX / 2);
+    expect(RASTER_ORTE).toEqual(['pokalschrank', 'vitrine']);
   });
 });
 
@@ -359,6 +360,24 @@ describe('Erinnerungswand und Schubladenschrank', () => {
     expect(erinnerungen(g).find((e) => e.schluessel === 'bildnis:T1')?.gemalt).toBe(true);
     expect(erinnerungen(setzeGemaelde(g, { art: 'bildnis', drachenId: 'T1' }, false)).find((e) => e.schluessel === 'bildnis:T1')?.gemalt).toBe(false);
     expect(pruefeGemaelde(s, { art: 'jahresbild', jahr: 1 })).toBe(GRUND.nichtMalbar);
+  });
+
+  it('groessteErfolge: wählt bis zu drei Siege des Drachen – Meisterschaft vor höherer Liga vor jüngerem Sieg', () => {
+    const dorfAlt = ergebnis('dorf', 'schau', 1, 2, 'T1');
+    const dorfNeu = ergebnis('dorf', 'rennen', 1, 20, 'T1');
+    const reg = ergebnis('regional', 'schau', 1, 8, 'T1');
+    const koenig = ergebnis('koeniglich', 'rennen', 1, 6, 'T1');
+    const meisterDorf = ergebnis('dorf', 'zielschiessen', 1, 4, 'T1', true);
+    const zweiter = ergebnis('koeniglich', 'schau', 2, 22, 'T1', true);
+    const anderer = ergebnis('koeniglich', 'schau', 1, 25, 'T2', true);
+    const s = mitErgebnissen(gestuet(), dorfAlt, dorfNeu, reg, koenig, meisterDorf, zweiter, anderer);
+    expect(groessteErfolge(s, 'T1').map((p) => p.veranstaltungId)).toEqual([
+      meisterDorf.veranstaltungId, koenig.veranstaltungId, reg.veranstaltungId,
+    ]);
+    expect(groessteErfolge(s, 'T1', 5).map((p) => p.veranstaltungId)).toEqual([
+      meisterDorf.veranstaltungId, koenig.veranstaltungId, reg.veranstaltungId, dorfNeu.veranstaltungId, dorfAlt.veranstaltungId,
+    ]);
+    expect(groessteErfolge(s, 'T2').map((p) => p.veranstaltungId)).toEqual([anderer.veranstaltungId]);
   });
 });
 

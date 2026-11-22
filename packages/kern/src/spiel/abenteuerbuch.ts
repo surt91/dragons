@@ -64,11 +64,15 @@ export interface SzenenEintrag extends EintragBasis {
   readonly titel: string;
   /**
    * Erlebt oder abgeschlossen; „Gerücht“ heißt hier: noch nicht erlebt, aber bekannt, weil ein gefertigter Schlüssel sie
-   * öffnet (`WERKBANK_SZENEN`). Dann ist `anzahl` 0 und `erstesMal` `null`.
+   * öffnet (`WERKBANK_SZENEN`). Dann ist `anzahl` 0, `erstesMal` `null` und `schluesselId`/`schluesselHinweis` gesetzt.
    */
   readonly zustand: EintragZustand;
   readonly anzahl: number;
   readonly erstesMal: ErstesMal | null;
+  /** Gefertigter Schlüssel von der Werkbank, der eine noch unerlebte Szene öffnet, sonst `null`. */
+  readonly schluesselId: GegenstandId | null;
+  /** Fertige Anmerkung des Buchautors zum passenden Werkbank-Schlüssel (solange noch unerlebt), sonst `null`. */
+  readonly schluesselHinweis: string | null;
   /** Anmerkung, wenn die Szene abgeschlossen ist und ein vom Drachen geöffneter Weg ungegangen blieb (ADR 0032), sonst `null`. */
   readonly andererWeg: string | null;
   /** Anmerkung, weshalb ein gegangener, vom Drachen geöffneter Weg möglich war, sonst `null`. */
@@ -81,6 +85,18 @@ export interface SchrittEintrag {
   readonly ziel: AusflugszielId;
   readonly zustand: 'erlebt' | 'abgeschlossen';
   readonly erstesMal: ErstesMal;
+}
+
+/** Nächster Schritt einer Schatzsuche oder eines Abenteuers samt fertigen Buchanmerkungen. */
+export interface NaechsterSchritt {
+  readonly ziel: AusflugszielId;
+  readonly titel: string | null;
+  readonly fehlt: readonly string[];
+  readonly fehltIds: readonly GegenstandId[];
+  /** Fertige Anmerkung des Buchautors („Ich vermute, die Spur führt weiter: …“). */
+  readonly text: string;
+  /** Fertige Anmerkung zu fehlender Ausrüstung („Dafür fehlt mir noch: …“), sonst `null`. */
+  readonly fehltText: string | null;
 }
 
 export interface SchatzsucheEintrag extends EintragBasis {
@@ -96,12 +112,9 @@ export interface SchatzsucheEintrag extends EintragBasis {
   readonly funde: readonly string[];
   /**
    * Was als Nächstes kommt, wenn das Gestüt es wissen kann (Gerücht gehört bzw. voriger Schritt abgeschlossen): Ziel,
-   * Titel, falls schon erlebt, und die fehlenden Gegenstände (Namen für die Anzeige, IDs für Abfragen).
+   * Titel, falls schon erlebt, fehlende Gegenstände und fertige Anmerkungstexte.
    */
-  readonly naechster: {
-    readonly ziel: AusflugszielId; readonly titel: string | null;
-    readonly fehlt: readonly string[]; readonly fehltIds: readonly GegenstandId[];
-  } | null;
+  readonly naechster: NaechsterSchritt | null;
   /** Der gehobene Schatz mit Finder, sonst `null`. */
   readonly schatz: {
     readonly id: FundstueckId; readonly name: string; readonly seltenheit: Seltenheit; readonly woche: number;
@@ -122,6 +135,10 @@ export interface ExpeditionEintrag extends EintragBasis {
   /** Fehlende Ausrüstung (Namen) und davon, was an der Werkbank entsteht. */
   readonly fehlt: readonly string[];
   readonly ausWerkbank: readonly string[];
+  /** Fertige Anmerkung zu fehlender Ausrüstung („Mir fehlt noch: …“), sonst `null`. */
+  readonly fehltText: string | null;
+  /** Fertige Anmerkung zur Werkbank („An der Werkbank ließe sich anfertigen: …“), sonst `null`. */
+  readonly werkbankText: string | null;
   /** Name des Drachen, der gerade dorthin unterwegs ist, sonst `null`. */
   readonly unterwegs: string | null;
   readonly erstesMal: ErstesMal | null;
@@ -142,10 +159,7 @@ export interface AbenteuerEintrag extends EintragBasis {
   /** Erlebte Stationen in ihrer Reihenfolge. */
   readonly schritte: readonly SchrittEintrag[];
   /** Die nächste Station, wenn die Kette sie schon erlaubt (wie bei der Schatzsuche). */
-  readonly naechster: {
-    readonly ziel: AusflugszielId; readonly titel: string | null;
-    readonly fehlt: readonly string[]; readonly fehltIds: readonly GegenstandId[];
-  } | null;
+  readonly naechster: NaechsterSchritt | null;
   /** Anmerkung, wenn das Abenteuer abgeschlossen ist und an einer Station ein geöffneter Weg ungegangen blieb, sonst `null`. */
   readonly andererWeg: string | null;
   /** Anmerkung, weshalb ein gegangener, vom Drachen geöffneter Weg möglich war (der erste), sonst `null`. */
@@ -253,6 +267,27 @@ function titelVon(stand: Spielstand, titel: string, e: ErlebteSzene): string {
   return fuelleText(titel, stand.drachen[e.ersterDrache] ?? null);
 }
 
+/** Fertigt den nächsten Schritt einer Kette (Schatzsuche oder Abenteuer) samt fertigen Buchanmerkungen. */
+function naechsterSchritt(stand: Spielstand, szene: AusflugSzeneDef | null): NaechsterSchritt | null {
+  if (!szene) return null;
+  const a = stand.ausfluege;
+  const titel = a.erlebt[szene.id] ? titelVon(stand, szene.titel, a.erlebt[szene.id]!) : null;
+  const fehltIds = fehlendeGegenstandIds(szene.voraussetzungen, a);
+  const fehlt = fehltIds.map((g) => GEGENSTAENDE[g].name);
+  const ort = `${AUSFLUGSZIELE[szene.ziel].name}${titel ? `, ${titel}` : ''}`;
+  return {
+    ziel: szene.ziel, titel, fehlt, fehltIds,
+    text: ABENTEUER_TEXTE.spurFuehrt.replaceAll('{ort}', ort),
+    fehltText: fehlt.length > 0 ? ABENTEUER_TEXTE.dafuerFehlt.replaceAll('{liste}', fehlt.join(', ')) : null,
+  };
+}
+
+/** Welcher gefertigte Werkbank-Schlüssel eine Szene öffnet, sonst `null`. */
+function werkbankSchluessel(szene: AusflugSzeneDef): GegenstandId | null {
+  const v = szene.voraussetzungen?.find((x) => x.art === 'gegenstand' && GEGENSTAENDE[x.gegenstand].herkunft.art === 'werkbank');
+  return v?.art === 'gegenstand' ? v.gegenstand : null;
+}
+
 /** Stand einer Schatzsuche (ohne Rücksicht darauf, ob sie sichtbar ist). */
 function schatzsucheEintrag(stand: Spielstand, id: SchatzsucheId): Omit<SchatzsucheEintrag, 'neu'> | null {
   const def: SchatzsucheDef = SCHATZSUCHEN[id];
@@ -269,16 +304,7 @@ function schatzsucheEintrag(stand: Spielstand, id: SchatzsucheId): Omit<Schatzsu
   const funde = [...new Set(def.schritte.flatMap((s) => s.wahl.flatMap((w) => (w.ergebnis.gegenstand ? [w.ergebnis.gegenstand] : []))))]
     .filter((g) => a.gegenstaende.includes(g)).map((g) => GEGENSTAENDE[g].name);
   // Nächster Schritt: der erste nicht abgeschlossene, wenn die Kette ihn schon erlaubt.
-  const naechsteSzene = abgeschlossen ? null : naechsteSzeneDerKette(szenen, a);
-  const fehltIds = naechsteSzene ? fehlendeGegenstandIds(naechsteSzene.voraussetzungen, a) : [];
-  const naechster = naechsteSzene
-    ? {
-      ziel: naechsteSzene.ziel,
-      titel: a.erlebt[naechsteSzene.id] ? titelVon(stand, naechsteSzene.titel, a.erlebt[naechsteSzene.id]!) : null,
-      fehlt: fehltIds.map((g) => GEGENSTAENDE[g].name),
-      fehltIds,
-    }
-    : null;
+  const naechster = abgeschlossen ? null : naechsterSchritt(stand, naechsteSzeneDerKette(szenen, a));
   const fund = zimmerVon(stand).fundstuecke.find((f) => f.id === def.fund);
   const schatz = abgeschlossen && fund
     ? {
@@ -314,16 +340,7 @@ function abenteuerEintrag(stand: Spielstand, id: AbenteuerId): Omit<AbenteuerEin
   if (!bekannt && schritte.length === 0) return null;
   const abgeschlossen = abenteuerAbgeschlossen(id, a);
   const zustand: EintragZustand = abgeschlossen ? 'abgeschlossen' : schritte.length > 0 ? 'erlebt' : 'geruecht';
-  const naechsteSzene = abgeschlossen ? null : naechsteSzeneDerKette(szenen, a);
-  const fehltIds = naechsteSzene ? fehlendeGegenstandIds(naechsteSzene.voraussetzungen, a) : [];
-  const naechster = naechsteSzene
-    ? {
-      ziel: naechsteSzene.ziel,
-      titel: a.erlebt[naechsteSzene.id] ? titelVon(stand, naechsteSzene.titel, a.erlebt[naechsteSzene.id]!) : null,
-      fehlt: fehltIds.map((g) => GEGENSTAENDE[g].name),
-      fehltIds,
-    }
-    : null;
+  const naechster = abgeschlossen ? null : naechsterSchritt(stand, naechsteSzeneDerKette(szenen, a));
   const notizen = anmerkungen(szenen.flatMap((x) => (a.erlebt[x.id] ? [{ def: x, e: a.erlebt[x.id]! }] : [])), abgeschlossen);
   const ersteSchritte = [...schritte].sort((x, y) => x.erstesMal.woche - y.erstesMal.woche);
   return {
@@ -342,12 +359,16 @@ const BUCH_ZUSTAND = {
 /** Stand einer Expedition im Buch. */
 function expeditionEintrag(stand: Spielstand, x: ExpeditionInfo): Omit<ExpeditionEintrag, 'neu'> {
   const zustand = BUCH_ZUSTAND[x.zustand];
-  const fehlt = x.braucht.filter((b) => !b.vorhanden);
+  const fehlend = x.braucht.filter((b) => !b.vorhanden);
+  const fehlt = fehlend.map((b) => b.name);
+  const ausWerkbank = fehlend.filter((b) => b.werkbank).map((b) => b.name);
   const e = x.erlebt;
   return {
     art: 'expedition', schluessel: `expedition:${x.id}`, signatur: [zustand, x.versuche, fehlt.length, x.unterwegs ?? ''].join('|'),
     id: x.id, name: x.name, beschreibung: x.beschreibung, zustand, versuche: x.versuche,
-    fehlt: fehlt.map((b) => b.name), ausWerkbank: fehlt.filter((b) => b.werkbank).map((b) => b.name),
+    fehlt, ausWerkbank,
+    fehltText: fehlt.length > 0 ? ABENTEUER_TEXTE.mirFehlt.replaceAll('{liste}', fehlt.join(', ')) : null,
+    werkbankText: ausWerkbank.length > 0 ? ABENTEUER_TEXTE.werkbankLiesse.replaceAll('{liste}', ausWerkbank.join(', ')) : null,
     unterwegs: x.unterwegs ? stand.drachen[x.unterwegs]?.rufname ?? null : null,
     erstesMal: e ? { woche: e.ersteWoche, drachenId: e.ersterDrache, drache: stand.drachen[e.ersterDrache]?.rufname ?? null } : null,
     gelungen: e?.gelungen ?? null,
@@ -382,11 +403,17 @@ function zielLage(stand: Spielstand, ziel: AusflugszielId): ZielLage {
     const e = a.erlebt[x.id];
     // Was ein gefertigter Schlüssel öffnet, ist bekannt, sobald er da ist (das Buch sagt, wo er passt).
     if (!e && WERKBANK_SZENE_IDS.has(x.id) && szeneMoeglich(x, a)) {
-      return [{ art: 'szene', schluessel: `szene:${x.id}`, signatur: 'geruecht', szeneId: x.id, titel: fuelleText(x.titel, null), zustand: 'geruecht', anzahl: 0, erstesMal: null, andererWeg: null, geoeffnet: null }];
+      return [{
+        art: 'szene', schluessel: `szene:${x.id}`, signatur: 'geruecht', szeneId: x.id, titel: fuelleText(x.titel, null), zustand: 'geruecht',
+        anzahl: 0, erstesMal: null, schluesselId: werkbankSchluessel(x), schluesselHinweis: ABENTEUER_TEXTE.schluesselPasst, andererWeg: null, geoeffnet: null,
+      }];
     }
     if (!e) return [];
     const zustand = e.abgeschlossen === undefined ? 'erlebt' as const : 'abgeschlossen' as const;
-    return [{ art: 'szene', schluessel: `szene:${x.id}`, signatur: zustand, szeneId: x.id, titel: titelVon(stand, x.titel, e), zustand, anzahl: e.anzahl, erstesMal: erstesMal(stand, e), ...anmerkungen([{ def: x, e }], zustand === 'abgeschlossen') }];
+    return [{
+      art: 'szene', schluessel: `szene:${x.id}`, signatur: zustand, szeneId: x.id, titel: titelVon(stand, x.titel, e), zustand,
+      anzahl: e.anzahl, erstesMal: erstesMal(stand, e), schluesselId: null, schluesselHinweis: null, ...anmerkungen([{ def: x, e }], zustand === 'abgeschlossen'),
+    }];
   });
   const abenteuer = ABENTEUER_IDS.filter((id) => abenteuerDef(id).ziel === ziel).flatMap((id) => abenteuerEintrag(stand, id) ?? []);
   const offeneSchatzsuche = SCHATZSUCHE_IDS.some((id) => SCHATZSUCHEN[id].ziel === ziel && !schatzsucheAbgeschlossen(id, a))

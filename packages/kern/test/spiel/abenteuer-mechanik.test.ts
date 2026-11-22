@@ -6,7 +6,7 @@ import { describe, expect, it, vi } from 'vitest';
 import type { AusflugSzeneDef } from '../../src/spiel/daten/ausfluege.ts';
 import type { AbenteuerDef } from '../../src/spiel/daten/abenteuerketten.ts';
 import {
-  AUSFLUG_SZENEN, type AbenteuerId, type Drache, type Spielstand, abenteuerbuchSeite, abenteuerSzenen, ausflugsProbe, beginneAusflug, geruechtBezuege,
+  ABENTEUER_TEXTE, AUSFLUG_SZENEN, type AbenteuerId, type Drache, type Spielstand, abenteuerbuchSeite, abenteuerSzenen, ausflugsProbe, beginneAusflug, geruechtBezuege,
   deserialisiere, laufenderAusflug, pruefeAusflugswahl, pruefeWeiter, serialisiere, sichtbareInfo, waehleImAusflug, wesenZuege,
 } from '../../src/index.ts';
 import { fuegeTierHinzu, leeresGestuet } from './hilfen.ts';
@@ -304,6 +304,30 @@ describe('Abenteuer als Tabelle', () => {
     expect(t3.szenen).toEqual(['tp-4', 'tp-5']);
     expect(eintrag(t3.stand)).toMatchObject({ zustand: 'abgeschlossen', naechster: null, andererWeg: expect.stringMatching(/^Ich nehme an, dass ein mutiger Drache/) });
     expect(abenteuerbuchSeite(t3.stand, 'wald')!.eintraege.find((e) => e.art === 'abenteuer')).toBeDefined();
+  });
+
+  it('Buchanmerkungen kommen fertig gefüllt aus dem Kern: Werkbank-Schlüssel-Grund, Spur, fehlende Ausrüstung', () => {
+    const { s: s0, id } = gestuet();
+    // Werkbank-Schlüssel macht die Szene bekannt mit schluesselId und fertigem schluesselHinweis
+    const mitSchluessel: Spielstand = { ...s0, ausfluege: { ...s0.ausfluege, gegenstaende: ['ruinenschluessel'] } };
+    const truhe = abenteuerbuchSeite(mitSchluessel, 'ruinen')!.eintraege.find((e) => e.schluessel === 'szene:ruinen-truhe');
+    expect(truhe).toMatchObject({
+      art: 'szene', zustand: 'geruecht', erstesMal: null, schluesselId: 'ruinenschluessel', schluesselHinweis: ABENTEUER_TEXTE.schluesselPasst,
+    });
+    // Nach dem Erleben entfallen Schlüssel-Grund und Hinweis
+    const erlebt = waehleImAusflug({ ...mitSchluessel, zuwendung: { ...mitSchluessel.zuwendung, ausflug: { drachenId: id, ziel: 'ruinen', szene: 'ruinen-truhe', woche: s0.woche } } }, 0).stand;
+    expect(abenteuerbuchSeite(erlebt, 'ruinen')!.eintraege.find((e) => e.schluessel === 'szene:ruinen-truhe')).toMatchObject({
+      schluesselId: null, schluesselHinweis: null,
+    });
+    // Schatzsuche (nächster Schritt + fehlende Ausrüstung) und Expedition (fehlt + Werkbank) liefern fertige Texte
+    const mitGeruechten: Spielstand = { ...s0, ausfluege: { ...s0.ausfluege, geruechte: ['wrack', 'gletscher'] } };
+    expect(abenteuerbuchSeite(mitGeruechten, 'kueste')!.eintraege.find((e) => e.art === 'schatzsuche')).toMatchObject({
+      naechster: { text: 'Ich vermute, die Spur führt weiter: Küste.', fehltText: 'Dafür fehlt mir noch: Seil.' },
+    });
+    expect(abenteuerbuchSeite(mitGeruechten, 'wolkenkamm')!.eintraege.find((e) => e.art === 'expedition')).toMatchObject({
+      fehltText: expect.stringMatching(/^Mir fehlt noch: .*Fernrohr/),
+      werkbankText: 'An der Werkbank ließe sich anfertigen: Fernrohr',
+    });
   });
 });
 

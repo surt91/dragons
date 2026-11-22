@@ -2,7 +2,7 @@
 
 Zuerst lesen, wenn eine Sitzung neu einsteigt. Kurz halten: nur, was gerade läuft, was als Nächstes kommt und was beim Auftraggeber liegt. Alles andere steht in [Roadmap](roadmap.md), [Beobachtungen](beobachtungen/README.md) und den ADRs. Nach jedem abgeschlossenen Abschnitt aktualisieren; Erledigtes löschen, nicht sammeln.
 
-Stand: 2026-11-22, Spieltest-2-Abschlussblock (Nr. 32 Angestellte werden besser + die fünf kleinen Spieltest-2-Reste) auf `main`; 1.671 Vitest-Tests und Typprüfung grün (Abschlussprüfung läuft / folgt).
+Stand: 2026-11-22, Spieltest-2-Abschlussblock (Nr. 32 Angestellte werden besser + die fünf kleinen Spieltest-2-Reste, `5f6db34` & `99c4a1b`) auf `main` und gepusht; 1.671 Vitest-Tests, Typprüfung und Abschlussprüfung an `99c4a1b` grün (380 Playwright-Tests, Rechenserver).
 
 ## Hier weitermachen
 

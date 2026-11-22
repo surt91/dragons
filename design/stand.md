@@ -2,7 +2,7 @@
 
 Zuerst lesen, wenn eine Sitzung neu einsteigt. Kurz halten: nur, was gerade läuft, was als Nächstes kommt und was beim Auftraggeber liegt. Alles andere steht in [Roadmap](roadmap.md), [Beobachtungen](beobachtungen/README.md) und den ADRs. Nach jedem abgeschlossenen Abschnitt aktualisieren; Erledigtes löschen, nicht sammeln.
 
-Stand: 2026-11-22, Migration auf `AGENTS.md`/`.agents/skills/` (`b5be2c9`), Architektur-Review (`58f8d90`) und alle High- und Medium-Befunde plus offene Pflege-Punkte (Wellen 0, 1 und 2) auf `main` umgesetzt und geprüft; Abschlussprüfung (`werkzeuge/abschluss.sh`) steht als letzter Schritt vor dem Push an.
+Stand: 2026-11-22, Migration auf `AGENTS.md`/`.agents/skills/` (`b5be2c9`), Architektur-Review (`58f8d90`) und alle High- und Medium-Befunde plus offene Pflege-Punkte (Wellen 0, 1 und 2) auf `main` und gepusht; 1.663 Vitest-Tests und Abschlussprüfung an `217dd55` grün (380 Playwright-Tests, Rechenserver).
 
 ## Hier weitermachen
 
@@ -32,7 +32,7 @@ Arten liegen im Preisgeld weit auseinander; der Gründungsmarkt ist stärker als
 
 ## Arbeitsweise, die nicht in den Regeln steht
 
-- Größere Arbeit geht an Unteragenten (höchstens ein bis zwei parallel oder sequenziell, um Quota und Konflikte zu schonen), bei paralleler Arbeit in eigenen Worktrees (z. B. isolierte Subagenten-Workspaces oder `.claude/worktrees/`) mit eigenem Zweig; sie mergen und pushen nicht. Die Hauptsitzung prüft (Tests, Typprüfung, gezielte Bilder, bei größeren Blöcken Cross-Model-Review nach `AGENTS.md`), führt Zweig für Zweig mit `--no-ff` zusammen (die Dateien in `design/beobachtungen/` haben einen union-Merge; danach auf doppelte Zeilen sehen), pusht, entfernt Worktree und Zweig und aktualisiert diese Datei. Bei einem Konflikt: Merge abbrechen und den Agenten `main` in seinen Zweig führen lassen.
+- Größere Arbeit geht an Unteragenten (höchstens ein bis zwei parallel oder sequenziell, um Quota und Konflikte zu schonen), bei paralleler Arbeit in eigenen Worktrees (z. B. isolierte Subagenten-Workspaces oder `.claude/worktrees/`) mit eigenem Zweig; sie mergen und pushen nicht. Die Hauptsitzung prüft (Tests, Typprüfung, gezielte Bilder), führt Zweig für Zweig mit `--no-ff` zusammen (die Dateien in `design/beobachtungen/` haben einen union-Merge; danach auf doppelte Zeilen sehen), pusht, entfernt Worktree und Zweig und aktualisiert diese Datei. Bei einem Konflikt: Merge abbrechen und den Agenten `main` in seinen Zweig führen lassen.
 - Abschlussprüfung nach [App-Regel 11](../packages/app/AGENTS.md): Unteragenten prüfen nur gezielt; die volle Prüfung läuft einmal an `main` nach dem Zusammenführen einer Runde von Zweigen, Rotes gezielt wiederholen, keine Warteschleifen – in jeden Agentenauftrag schreiben. Sie läuft ohne `--lokal`; ist der Bildserver untätig, entlädt das Skript sein Modell und nimmt den Rechenserver. Erwartet sind vier Zeiger-Befunde (drei im Zielschießen, einer in der Ranken-Probe).
 - Der Rechenserver ist nicht immer an: [Skill `rechenserver`](../.agents/skills/rechenserver/SKILL.md). Auf ihm bleibt unter `/tmp/drachen/` nichts liegen, was nicht mehr gebraucht wird.
 - Bilder nur zum Ansehen entstehen nur auf Anforderung des Auftraggebers. Entscheidungen des Auftraggebers werden mit Datum als seine vermerkt, Vorschläge als „abzunehmen“; im Gespräch wählt er gern aus Optionen im Auswahldialog.

@@ -13,6 +13,15 @@ import type { GlueckId } from './daten/gluecksbringer.ts';
 import type { ErbkrankheitId } from '../daten/erbkrankheiten.ts';
 import type { AllelId, Genom, Geschlecht, LocusId } from '../genetik/typen.ts';
 import type { Artanteile } from '../kreuzbarkeit.ts';
+import {
+  DISZIPLINEN, LEISTUNGSATTRIBUTE, type Bindungsstufe, type Disziplin, type EigenheitId, type Jahreszeit,
+  type Leistungsattribut, type Liga, type Rennklasse, type Ringregel, type Streckenprofil, type Zielbahn,
+} from './id-typen.ts';
+
+export {
+  DISZIPLINEN, LEISTUNGSATTRIBUTE, type Bindungsstufe, type Disziplin, type EigenheitId, type Jahreszeit,
+  type Leistungsattribut, type Liga, type Rennklasse, type Ringregel, type Streckenprofil, type Zielbahn,
+};
 
 /**
  * Version 2: wenige Drachen, Gebäude mit Ausbaustufen, Drachenleben (ADR 0007). Version 1 wird nicht migriert.
@@ -35,25 +44,15 @@ import type { Artanteile } from '../kreuzbarkeit.ts';
  */
 export const SPIELSTAND_VERSION = 6;
 
-/**
- * Disziplinen in ihrer Reihenfolge (Anschlagbrett, Jahreswertung). Eine neue Disziplin kommt hier hinzu; jede Tabelle
- * und jede Fallunterscheidung über `Disziplin` meldet dann einen Typfehler. Felder je Disziplin im Spielstand füllt
- * das Laden auf (`ergaenzeAufzaehlungen` in `speichern.ts`).
- */
-export const DISZIPLINEN = ['schau', 'rennen', 'zielschiessen', 'kampf'] as const;
-export type Disziplin = (typeof DISZIPLINEN)[number];
 export type Lebensphase = 'schluepfling' | 'jungdrache' | 'halbstarker' | 'adult' | 'alt';
 /** Lebensabschnitt (drachenleben.md): Jugend bis erwachsen, Blüte bis etwa 14 Jahre, Veteran ab 16, Alt nach `LIFE`. */
 export type Lebensabschnitt = 'jugend' | 'bluete' | 'veteran' | 'alt';
-export type Jahreszeit = 'fruehling' | 'sommer' | 'herbst' | 'winter';
 export type FutterId = 'hammel' | 'fisch' | 'kohle' | 'erz' | 'beeren';
 export type Naehrstoff = 'protein' | 'fett' | 'mineralien' | 'pigmente' | 'element';
 export type GeraetId =
   | 'messstand' | 'pigmentprisma' | 'blutprobenkasten' | 'erbfolgeAbakus' | 'schierlampe'
   | 'knochenleuchte' | 'musterlinse' | 'skelettspiegel';
 export type WissenschaftlerFach = 'talentspaeher' | 'tieraerztin';
-/** Ligen als Leiter (ADR 0011): Dorf, Regional, Königlich. */
-export type Liga = 'dorf' | 'regional' | 'koeniglich';
 
 /**
  * Schwierigkeitsgrad eines Spiels (Code-Review F13, `SCHWIERIGKEITEN` in `daten/schwierigkeit.ts`), beim Spielstart als
@@ -90,16 +89,6 @@ export interface Wappen {
   readonly figur: WappenFarbe;
   readonly symbol: WappenSymbol;
 }
-export type Streckenprofil = 'sprint' | 'langstrecke' | 'bergpass';
-/** Zielbahn des Zielschießens (wettbewerbe.md): Scheiben (Präzision), Weitziele (Reichweite), Tonkrüge (Odem-Kraft). */
-export type Zielbahn = 'scheiben' | 'weite' | 'kruege';
-/**
- * Ringregel des Kampfs (wettbewerbe.md, Kampf): wechselt von Festtag zu Festtag wie Strecke und Zielbahn. Drängen
- * (Stärke, Masse), Flammengang (Odem-Kraft), Bänderjagd (Wendigkeit); Stellwerte in `RINGREGELN` (`daten/minispiele.ts`).
- */
-export type Ringregel = 'draengen' | 'flammengang' | 'baenderjagd';
-/** Rennklasse nach Bauplan (ADR 0017): Flugrennen für Drachen, die fliegen, Bodenrennen für die übrigen. */
-export type Rennklasse = 'flug' | 'boden';
 /** Schau-Klasse: Rassestandard einer Art oder offene Klasse (bester passender Standard). */
 export type SchauKlasse = SpielArt | 'offen';
 /**
@@ -116,30 +105,14 @@ export type AnlageId = (typeof ANLAGEN)[number];
  */
 export type GebaeudeId = 'stall' | 'bruthaus' | 'labor' | 'kontor' | 'sonnenwiese' | 'werkbank' | AnlageId;
 
-/** Bindungsstufen (drachenleben.md): Scheu 0–19, Vertraut 20–49, Verbunden 50–79, Seelenband 80–100. */
-export type Bindungsstufe = 'scheu' | 'vertraut' | 'verbunden' | 'seelenband';
 /** Stimmung, wöchentlich neu bestimmt. */
 export type Stimmung = 'missmutig' | 'ruhig' | 'zufrieden' | 'uebermuetig';
 
-export type EigenheitId =
-  | 'angeber' | 'lampenfieber' | 'draufgaenger' | 'eitel' | 'sonnenanbeter' | 'gesellig' | 'anhaenglich'
-  | 'eigensinnig' | 'naschkatze' | 'lernbegierig' | 'faulpelz' | 'beschuetzer' | 'fuersorglich'
-  | 'schmetterlingsjaeger' | 'schnarcher' | 'sternengucker';
 /** Lieblingsbeschäftigung (im Slice wirkt sie beim Schwerpunkt „spielen“). */
 export type Beschaeftigung = 'spielen' | 'fliegen' | 'schwimmen' | 'graben' | 'sonnenbaden';
 export type VorliebeArt = 'lieblingsfutter' | 'abneigung' | 'beschaeftigung';
 /** Wie etwas aufgedeckt wurde; die Verhaltensforscherin kommt in Phase 5. */
 export type Aufdeckquelle = 'spielen' | 'beobachtung' | 'forscherin' | 'ausflug';
-
-/** Körperliche Leistungsattribute mit Ausprägung (entwickeln sich durch Wachstum und Training). */
-export type Leistungsattribut =
-  | 'staerke' | 'masse' | 'panzerung' | 'ausdauer' | 'geschwindigkeit' | 'wendigkeit'
-  | 'odemKraft' | 'odemReichweite' | 'praezision' | 'konstitution';
-
-export const LEISTUNGSATTRIBUTE: readonly Leistungsattribut[] = [
-  'staerke', 'masse', 'panzerung', 'ausdauer', 'geschwindigkeit', 'wendigkeit',
-  'odemKraft', 'odemReichweite', 'praezision', 'konstitution',
-];
 
 /** Zertifikat eines Verkäufers – wahr, aber nur für einen Bereich. */
 export type Zertifikat =

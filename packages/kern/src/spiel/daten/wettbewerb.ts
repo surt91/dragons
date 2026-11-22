@@ -5,7 +5,7 @@
 import { SPIEL_ARTEN, type SpielArt } from './arten.ts';
 import type {
   Bindungsstufe, Disziplin, EigenheitId, Jahreszeit, Leistungsattribut, Liga, Rennklasse, Ringregel, Streckenprofil, Zielbahn,
-} from '../typen.ts';
+} from '../id-typen.ts';
 
 /** Grammatisches Geschlecht des Disziplinnamens: „die Schau“, „das Rennen“, „der Kampf“. */
 export type Genus = 'f' | 'n' | 'm';

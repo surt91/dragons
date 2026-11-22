@@ -6,7 +6,7 @@
  *
  * Alle Namen, Charaktere und Texte sind vorläufig und vom Auftraggeber abzunehmen.
  */
-import type { Disziplin, Liga } from '../typen.ts';
+import type { Disziplin, Liga } from '../id-typen.ts';
 import type { RivaleId } from './wettbewerb.ts';
 
 /**

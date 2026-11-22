@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import {
-  type Spielstand, auspraegung, baueAus, belegteStellplaetze, pruefeGeraetekauf, entlassePersonal, fuenfStufen, glanzAuspraegung, kaufeGeraet, personalKandidaten,
+  FACHGEBIETE, GERAET_LOCI, GERAETE, PROGNOSE_LOCI, SPANNE_JE_STUFE, type Spielstand, auspraegung, baueAus, belegteStellplaetze, pruefeGeraetekauf, entlassePersonal, fuenfStufen, glanzAuspraegung, kaufeGeraet, personalKandidaten,
   prognose, sichtbareInfo, stellePersonalEin, symmetrieAuspraegung, zuchtnotizbuch,
 } from '../../src/index.ts';
+import { direktBekannt, genauigkeit } from '../../src/spiel/wissen.ts';
 import { fuegeTierHinzu, leeresGestuet, reich, mitLabor } from './hilfen.ts';
 
 function gestuetMitTraeger(seed = 1) {
@@ -120,6 +121,62 @@ describe('Geräte und Wissenschaftler', () => {
     const fremd: Spielstand = { ...t, drachen: { ...t.drachen, [w]: { ...t.drachen[w]!, status: 'verkauft' } } };
     expect(sichtbareInfo(fremd, w).traeger.glutlosigkeit).toEqual({ art: 'unbekannt' });
     expect(sichtbareInfo(fremd, w).genotyp).not.toHaveProperty('ALB');
+  });
+
+  it('Genotyp-Fachleute werden über GERAET_LOCI ausgewertet (Stufe 1–3, eigene Tiere, Gerät/Zertifikat vorrangig)', () => {
+    const { s, w } = gestuetMitTraeger();
+    const fachgebiete = {
+      ...FACHGEBIETE,
+      farbkundler: { name: 'Farbkundler', deckt: 'pigmentprisma' as const },
+      anatomin: { name: 'Anatomin', deckt: 'skelettspiegel' as const },
+    };
+    const mitFach = (fach: string, stufe: number): Spielstand => ({
+      ...s,
+      personal: [
+        ...s.personal,
+        { id: `${fach}-${stufe}`, name: `${fach} ${stufe}`, rolle: 'wissenschaftler', fach: fach as never, stufe, gehalt: 20 },
+      ],
+    });
+
+    const stufe1 = direktBekannt(mitFach('farbkundler', 1), s.drachen[w]!, fachgebiete);
+    expect(stufe1.ALB).toMatchObject({ allele: ['A', 'a'], sicherheit: SPANNE_JE_STUFE[1]!.genotyp, grund: 'Farbkundler (Stufe 1)' });
+    expect(stufe1.HUE?.sicherheit).toBe(SPANNE_JE_STUFE[1]!.genotyp);
+
+    const stufe2 = direktBekannt(mitFach('farbkundler', 2), s.drachen[w]!, fachgebiete);
+    expect(stufe2.ALB?.sicherheit).toBe(SPANNE_JE_STUFE[2]!.genotyp);
+    expect(stufe2.ALB!.sicherheit).toBeGreaterThan(stufe1.ALB!.sicherheit);
+
+    const stufe3 = direktBekannt(mitFach('farbkundler', 3), s.drachen[w]!, fachgebiete);
+    expect(stufe3.ALB).toMatchObject({ allele: ['A', 'a'], sicherheit: 1, grund: 'Farbkundler' });
+    expect(genauigkeit(mitFach('farbkundler', 3), 'pigmentprisma', s.drachen[w]!, fachgebiete)).toEqual({ art: 'exakt' });
+
+    // Zweites Genotyp-Gerät über dieselbe Ableitung (Skelettspiegel)
+    const skelett = direktBekannt(mitFach('anatomin', 3), s.drachen[w]!, fachgebiete);
+    for (const locus of GERAET_LOCI.skelettspiegel ?? []) expect(skelett[locus]?.sicherheit).toBe(1);
+
+    // Fremde/verkaufte Tiere untersuchen Fachleute nicht
+    const verkauft = { ...s.drachen[w]!, status: 'verkauft' as const };
+    expect(direktBekannt(mitFach('farbkundler', 3), verkauft, fachgebiete)).toEqual({});
+    expect(genauigkeit(mitFach('farbkundler', 3), 'pigmentprisma', verkauft, fachgebiete)).toBeNull();
+
+    // Gerät und Zertifikat haben Vorrang vor einer unsicheren Einschätzung
+    const mitPrisma = kaufeGeraet(mitFach('farbkundler', 1), 'pigmentprisma');
+    expect(direktBekannt(mitPrisma, mitPrisma.drachen[w]!, fachgebiete).ALB).toMatchObject({ sicherheit: 1, grund: GERAETE.pigmentprisma.name });
+    const mitZertifikat = { ...s.drachen[w]!, zertifikate: [{ typ: 'reinerbig' as const, locus: 'ALB', allel: 'A' }] };
+    expect(direktBekannt(mitFach('farbkundler', 1), mitZertifikat, fachgebiete).ALB).toMatchObject({ quelle: 'zertifikat', sicherheit: 1 });
+  });
+
+  it('FACHGEBIETE nennen grammatikalisch fertige Gerätetexte und PROGNOSE_LOCI deckt GERAET_LOCI ab', () => {
+    for (const fach of Object.values(FACHGEBIETE)) {
+      expect(fach.geraetText).toContain(GERAETE[fach.deckt].name);
+      expect(fach.geraetText).toMatch(/^(der|die|das) /);
+    }
+    expect(SPANNE_JE_STUFE[1]!.genotyp).toBeGreaterThan(0);
+    expect(SPANNE_JE_STUFE[2]!.genotyp).toBeGreaterThan(SPANNE_JE_STUFE[1]!.genotyp);
+    expect(SPANNE_JE_STUFE[3]!.genotyp).toBe(1);
+    for (const loci of Object.values(GERAET_LOCI)) {
+      for (const l of loci ?? []) expect(PROGNOSE_LOCI).toContain(l);
+    }
   });
 });
 

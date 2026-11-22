@@ -23,16 +23,55 @@
   import { bildUrl } from '../raeume/bildquellen.ts';
   import { LABOR_GERAETE } from '../raeume/labor.ts';
   import { drachenAussehen, kurzname } from '../raeume/hilfen.ts';
-  import { attributName, formatAnteil, formatGold, genKurz, genotypText, locusName, traegerText, wertText } from '../lib/texte.ts';
+  import { anzahl, attributName, formatAnteil, formatGold, genKurz, genotypText, locusName, traegerText, wertText } from '../lib/texte.ts';
 
   interface Props {
     geraet: GeraetId;
     schliessen: () => void;
   }
 
+  type GeraetAnsicht =
+    | { readonly art: 'messstand'; readonly bereich: string; readonly breite: 'breit' | 'voll' }
+    | { readonly art: 'blutprobenkasten'; readonly bereich: string; readonly breite: 'breit' | 'voll' }
+    | { readonly art: 'knochenleuchte'; readonly bereich: string; readonly breite: 'breit' | 'voll' }
+    | { readonly art: 'abakus'; readonly bereich: string; readonly breite: 'breit' | 'voll' }
+    | { readonly art: 'schierlampe'; readonly bereich: string; readonly breite: 'breit' | 'voll' }
+    | {
+      readonly art: 'gene';
+      readonly bereich: string;
+      readonly breite: 'breit' | 'voll';
+      readonly kurz: boolean;
+      readonly mitKopf: boolean;
+      readonly gruppen: readonly { readonly titel?: string; readonly loci: readonly LocusId[] }[];
+    };
+
+  /** Skelettspiegel: Bauplan und Kopf als zwei Tabellen (sonst zu breit). */
+  const KOPF_LOCI: readonly LocusId[] = ['HEAD', 'HORN', 'SNOUT', 'CREST'];
+  const BAUPLAN_LOCI: readonly LocusId[] = (SKELETT_LOCI as readonly LocusId[]).filter((l) => !KOPF_LOCI.includes(l));
+
+  /** Ansicht, Breite und Bereichs-Beschriftung je Gerät (vollständig über `GeraetId`). */
+  const GERAET_ANSICHT = {
+    messstand: { art: 'messstand', bereich: 'Werte', breite: 'voll' },
+    pigmentprisma: { art: 'gene', bereich: 'Farbgene', breite: 'breit', kurz: false, mitKopf: false, gruppen: [{ loci: PIGMENT_LOCI }] },
+    blutprobenkasten: { art: 'blutprobenkasten', bereich: 'Erbkrankheiten', breite: 'breit' },
+    knochenleuchte: { art: 'knochenleuchte', bereich: 'Potenzial', breite: 'voll' },
+    musterlinse: { art: 'gene', bereich: 'Mustergene', breite: 'breit', kurz: true, mitKopf: true, gruppen: [{ loci: MUSTER_LOCI }] },
+    skelettspiegel: {
+      art: 'gene', bereich: 'Körperbau und Kopf', breite: 'breit', kurz: true, mitKopf: true,
+      gruppen: [{ titel: 'Bauplan', loci: BAUPLAN_LOCI }, { titel: 'Kopf', loci: KOPF_LOCI }],
+    },
+    erbfolgeAbakus: { art: 'abakus', bereich: 'mögliche Kinder', breite: 'breit' },
+    schierlampe: { art: 'schierlampe', bereich: 'Eier im Bruthaus', breite: 'breit' },
+  } as const satisfies Readonly<Record<GeraetId, GeraetAnsicht>>;
+
+  function unmoeglich(x: never): never {
+    throw new Error(`Unbekannte Geräteansicht: ${JSON.stringify(x)}`);
+  }
+
   let { geraet, schliessen }: Props = $props();
   const s = $derived(spiel.stand);
   const def = $derived(GERAETE[geraet]);
+  const ansicht = $derived<GeraetAnsicht>(GERAET_ANSICHT[geraet]);
   const vorhanden = $derived(s.geraete.includes(geraet));
   const bild = $derived(geraet === 'schierlampe' ? 'labor/schierlampe' : LABOR_GERAETE[geraet].bild);
   const notizbuch = $derived(zuchtnotizbuch(s));
@@ -45,46 +84,48 @@
     const g = info.genotyp[l];
     return g ? (kurz ? genKurz(l, g) : genotypText(l, g)) : '?';
   };
-  /** Skelettspiegel: Bauplan und Kopf als zwei Tabellen (sonst zu breit). */
-  const KOPF_LOCI: readonly LocusId[] = ['HEAD', 'HORN', 'SNOUT', 'CREST'];
-  const BAUPLAN_LOCI = $derived((SKELETT_LOCI as readonly LocusId[]).filter((l) => !KOPF_LOCI.includes(l)));
   const eierImBruthaus = $derived(bruthausInfo(s).eier.length);
-  /** Was die Tabelle zeigt (Beschriftung über dem Ergebnis). */
-  const BEREICH: Readonly<Record<GeraetId, string>> = {
-    messstand: 'Werte', pigmentprisma: 'Farbgene', blutprobenkasten: 'Erbkrankheiten', knochenleuchte: 'Potenzial',
-    musterlinse: 'Mustergene', skelettspiegel: 'Körperbau und Kopf', erbfolgeAbakus: 'mögliche Kinder', schierlampe: 'Eier im Bruthaus',
-  };
 </script>
 
-<Fenster breite={!vorhanden ? 'mittel' : geraet === 'knochenleuchte' || geraet === 'messstand' ? 'voll' : 'breit'} titel={def.name} onschliessen={schliessen}>
+<Fenster breite={!vorhanden ? 'mittel' : ansicht.breite} titel={def.name} onschliessen={schliessen}>
   <div class="kopf">
     {#if gibtBild(bild)}<img src={bildUrl(bild)} alt="" />{:else}<span class="platzhalter" aria-hidden="true"><Requisite requisit={{ typ: 'geraet', name: def.name }} b={150} h={110} /></span>{/if}
     <div>
-      <p><strong>{def.name}</strong><Info von={geraet} />{#if vorhanden}{' '}zeigt: {BEREICH[geraet]}{/if}</p>
-      {#if def.amEi && geraet !== 'schierlampe'}<p class="klein">Am Ei<Info von="bereich" />: {s.geraete.includes('schierlampe') ? `${eierImBruthaus} ${eierImBruthaus === 1 ? 'Ei' : 'Eier'} im Bruthaus` : 'nur mit Schierlampe'}</p>{/if}
+      <p><strong>{def.name}</strong><Info von={geraet} />{#if vorhanden}{' '}zeigt: {ansicht.bereich}{/if}</p>
+      {#if def.amEi && geraet !== 'schierlampe'}<p class="klein">Am Ei<Info von="bereich" />: {s.geraete.includes('schierlampe') ? `${anzahl(eierImBruthaus, 'Ei', 'Eier')} im Bruthaus` : 'nur mit Schierlampe'}</p>{/if}
       {#if !vorhanden}
-        <p>Preis <strong>{formatGold(geraetPreis(s, geraet))}</strong>{#if def.ort === 'labor'} · {def.stellplaetze} Stellplätze<Info von="stellplatz" />, {kapazitaet(s, 'labor') - belegteStellplaetze(s)} frei{:else} · steht im Bruthaus{/if}</p>
+        <p>Preis <strong>{formatGold(geraetPreis(s, geraet))}</strong>{#if def.ort === 'labor'} · {anzahl(def.stellplaetze, 'Stellplatz', 'Stellplätze')}<Info von="stellplatz" />, {kapazitaet(s, 'labor') - belegteStellplaetze(s)} frei{:else} · steht im Bruthaus{/if}</p>
       {/if}
     </div>
   </div>
 
   {#if vorhanden}
-    {#if geraet === 'messstand'}
+    {#if ansicht.art === 'messstand'}
       <table class="tabelle">
         <thead><tr><th scope="col">Drache</th>{#each LEISTUNGSATTRIBUTE.slice(0, 8) as a (a)}<th scope="col">{attributName(a)}</th>{/each}</tr></thead>
         <tbody>{#each drachen as { d, info } (d.id)}<tr><th scope="row">{kurzname(d)}</th>{#each LEISTUNGSATTRIBUTE.slice(0, 8) as a (a)}<td class="ziffern">{wertText(info.attribute[a])}</td>{/each}</tr>{/each}</tbody>
       </table>
-    {:else if geraet === 'pigmentprisma'}
-      <table class="tabelle">
-        <thead><tr><th scope="col">Drache</th>{#each PIGMENT_LOCI as l (l)}<th scope="col">{locusName(l)}</th>{/each}</tr></thead>
-        <tbody>{#each drachen as { d, info } (d.id)}<tr><th scope="row">{kurzname(d)}</th>{#each PIGMENT_LOCI as l (l)}<td>{zeigeLocus(info, l)}</td>{/each}</tr>{/each}</tbody>
-      </table>
-    {:else if geraet === 'blutprobenkasten'}
+    {:else if ansicht.art === 'gene'}
+      {#each ansicht.gruppen as gruppe (gruppe.titel ?? geraet)}
+        {#if gruppe.titel}<h3>{gruppe.titel}</h3>{/if}
+        <table class="tabelle">
+          <thead><tr><th scope="col">Drache</th>{#each gruppe.loci as l (l)}<th scope="col">{locusName(l)}</th>{/each}</tr></thead>
+          <tbody>
+            {#each drachen as { d, info } (d.id)}
+              <tr>
+                <th scope="row">{#if ansicht.mitKopf}<span class="tier"><DrachenKopf aussehen={drachenAussehen(s, d.id)} groesse={32} /> {kurzname(d)}</span>{:else}{kurzname(d)}{/if}</th>
+                {#each gruppe.loci as l (l)}<td>{zeigeLocus(info, l, ansicht.kurz)}</td>{/each}
+              </tr>
+            {/each}
+          </tbody>
+        </table>
+      {/each}
+    {:else if ansicht.art === 'blutprobenkasten'}
       <table class="tabelle">
         <thead><tr><th scope="col">Drache</th>{#each ERBKRANKHEITEN as k (k.id)}<th scope="col">{k.name}</th>{/each}</tr></thead>
         <tbody>{#each drachen as { d, info } (d.id)}<tr><th scope="row">{kurzname(d)}</th>{#each ERBKRANKHEITEN as k (k.id)}<td>{traegerText(info.traeger[k.id])}</td>{/each}</tr>{/each}</tbody>
       </table>
-    {:else if geraet === 'knochenleuchte'}
+    {:else if ansicht.art === 'knochenleuchte'}
       <table class="tabelle">
         <thead><tr><th scope="col">Drache</th>{#each LEISTUNGSATTRIBUTE as a (a)}<th scope="col">{attributName(a)}</th>{/each}</tr></thead>
         <tbody>
@@ -96,20 +137,7 @@
           {/each}
         </tbody>
       </table>
-    {:else if geraet === 'musterlinse'}
-      <table class="tabelle">
-        <thead><tr><th scope="col">Drache</th>{#each MUSTER_LOCI as l (l)}<th scope="col">{locusName(l)}</th>{/each}</tr></thead>
-        <tbody>{#each drachen as { d, info } (d.id)}<tr><th scope="row"><span class="tier"><DrachenKopf aussehen={drachenAussehen(s, d.id)} groesse={32} /> {kurzname(d)}</span></th>{#each MUSTER_LOCI as l (l)}<td>{zeigeLocus(info, l, true)}</td>{/each}</tr>{/each}</tbody>
-      </table>
-    {:else if geraet === 'skelettspiegel'}
-      {#each [['Bauplan', BAUPLAN_LOCI], ['Kopf', KOPF_LOCI]] as const as [titel, loci] (titel)}
-        <h3>{titel}</h3>
-        <table class="tabelle">
-          <thead><tr><th scope="col">Drache</th>{#each loci as l (l)}<th scope="col">{locusName(l)}</th>{/each}</tr></thead>
-          <tbody>{#each drachen as { d, info } (d.id)}<tr><th scope="row"><span class="tier"><DrachenKopf aussehen={drachenAussehen(s, d.id)} groesse={32} /> {kurzname(d)}</span></th>{#each loci as l (l)}<td>{zeigeLocus(info, l, true)}</td>{/each}</tr>{/each}</tbody>
-        </table>
-      {/each}
-    {:else if geraet === 'erbfolgeAbakus'}
+    {:else if ansicht.art === 'abakus'}
       <div class="reihe">
         <label class="feld"><span>Mutter</span><select bind:value={mutter}><option value={undefined}>– wählen –</option>{#each weibchen as d (d.id)}<option value={d.id}>{kurzname(d)}</option>{/each}</select></label>
         <label class="feld"><span>Vater</span><select bind:value={vater}><option value={undefined}>– wählen –</option>{#each maennchen as d (d.id)}<option value={d.id}>{kurzname(d)}</option>{/each}</select></label>
@@ -117,7 +145,7 @@
       <PrognoseTeil mutterId={mutter ?? weibchen[0]?.id} vaterId={vater ?? maennchen[0]?.id} />
       <NachwuchsTeil mutterId={mutter ?? weibchen[0]?.id} vaterId={vater ?? maennchen[0]?.id} />
       <p class="klein leise">Fremde Partner wählst du im Paarungsbuch.</p>
-    {:else}
+    {:else if ansicht.art === 'schierlampe'}
       {@const eier = bruthausInfo(s).eier}
       {#if eier.length === 0}
         <p class="leise">Gerade liegen keine Eier im Bruthaus.</p>
@@ -131,6 +159,8 @@
           {/each}
         </ul>
       {/if}
+    {:else}
+      {unmoeglich(ansicht)}
     {/if}
   {/if}
   {#snippet fuss()}

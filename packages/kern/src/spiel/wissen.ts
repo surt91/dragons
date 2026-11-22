@@ -18,7 +18,7 @@ import type { AllelId, Genom, LocusId } from '../genetik/typen.ts';
 import { type Kreuzbarkeit, type Artanteile, kreuzbarkeit } from '../kreuzbarkeit.ts';
 import { BRUT } from './daten/aufzucht.ts';
 import { BINDUNGSSTUFEN, EIGENHEITEN } from './daten/drachenleben.ts';
-import { FACHGEBIETE, GERAET_LOCI, GERAETE, MUSTER_LOCI, PIGMENT_LOCI, SKELETT_LOCI, SPANNE_JE_STUFE } from './daten/wirtschaft.ts';
+import { FACHGEBIETE, type FachgebietDef, GERAET_LOCI, GERAETE, SPANNE_JE_STUFE } from './daten/wirtschaft.ts';
 import { HALTER } from './daten/zucht.ts';
 import { mitPartner } from './deckdienst.ts';
 import { beinameVon, bindungsstufeDef, stimmungDef } from './drachenleben.ts';
@@ -100,20 +100,60 @@ export function genGeraete(stand: Spielstand): GeraetId[] {
   return stand.geraete.filter((g) => GERAETE[g]?.amEi && g !== 'schierlampe');
 }
 
-/** Genauigkeit für einen Gerätebereich: exakt (Gerät oder Experte), Spanne (Wissenschaftler) oder nichts. */
-function genauigkeit(stand: Spielstand, geraet: GeraetId, d?: Pick<Drache, 'befund'>): { art: 'exakt' } | { art: 'spanne'; stufe: number } | null {
-  if (hatGeraet(stand, geraet) || d?.befund?.includes(geraet)) return { art: 'exakt' };
-  const fach = (Object.keys(FACHGEBIETE) as WissenschaftlerFach[]).find((f) => FACHGEBIETE[f].deckt === geraet);
-  const stufe = fach ? wissenschaftlerStufe(stand, fach) : 0;
+/** Höchste Stufe eines angestellten Wissenschaftlers, dessen Fach dieses Gerät abdeckt. */
+function fachFuerGeraet(
+  stand: Spielstand,
+  geraet: GeraetId,
+  fachgebiete: Readonly<Record<string, Pick<FachgebietDef, 'name' | 'deckt'>>> = FACHGEBIETE,
+): { readonly stufe: number; readonly fachName: string } | null {
+  let beste: { stufe: number; fachName: string } | null = null;
+  for (const p of stand.personal) {
+    if (p.rolle !== 'wissenschaftler' || !p.fach) continue;
+    const def = fachgebiete[p.fach];
+    if (def?.deckt !== geraet) continue;
+    if (!beste || p.stufe > beste.stufe) beste = { stufe: p.stufe, fachName: def.name };
+  }
+  return beste;
+}
+
+/** Genauigkeit für einen Gerätebereich: exakt (Gerät, Befund oder Experte), Spanne (Wissenschaftler) oder nichts. */
+export function genauigkeit(
+  stand: Spielstand,
+  geraet: GeraetId,
+  d?: Pick<Drache, 'status' | 'befund'>,
+  fachgebiete: Readonly<Record<string, Pick<FachgebietDef, 'name' | 'deckt'>>> = FACHGEBIETE,
+): { art: 'exakt' } | { art: 'spanne'; stufe: number } | null {
+  const eigen = d ? istEigen(d) : true;
+  if ((eigen && hatGeraet(stand, geraet)) || d?.befund?.includes(geraet)) return { art: 'exakt' };
+  if (!eigen) return null;
+  const stufe = fachFuerGeraet(stand, geraet, fachgebiete)?.stufe ?? 0;
   if (stufe >= 3) return { art: 'exakt' };
   return stufe > 0 ? { art: 'spanne', stufe } : null;
 }
 
 // ---------------------------------------------------------------- Bekannte Genotypen und Zuchtnotizbuch
 
-/** Genotypen aus Geräten (eigene Tiere und `befund`) und Zertifikaten. */
-function direktBekannt(stand: Spielstand, d: Drache): Record<LocusId, BekannterGenotyp> {
+/** Genotypen aus Geräten (eigene Tiere und `befund`), Fachleuten (eigene Tiere) und Zertifikaten. */
+export function direktBekannt(
+  stand: Spielstand,
+  d: Drache,
+  fachgebiete: Readonly<Record<string, Pick<FachgebietDef, 'name' | 'deckt'>>> = FACHGEBIETE,
+): Record<LocusId, BekannterGenotyp> {
   const ergebnis: Record<LocusId, BekannterGenotyp> = {};
+  if (istEigen(d)) {
+    for (const [g, loci] of Object.entries(GERAET_LOCI) as [GeraetId, readonly LocusId[]][]) {
+      const fach = fachFuerGeraet(stand, g, fachgebiete);
+      if (!fach || fach.stufe <= 0) continue;
+      const sicherheit = fach.stufe >= 3 ? 1 : (SPANNE_JE_STUFE[fach.stufe]?.genotyp ?? 0);
+      if (sicherheit <= 0) continue;
+      const grund = fach.stufe >= 3 ? fach.fachName : `${fach.fachName} (Stufe ${fach.stufe})`;
+      for (const locus of loci) {
+        if ((ergebnis[locus]?.sicherheit ?? 0) < sicherheit) {
+          ergebnis[locus] = mitAuspraegung(d.genom, locus, { allele: genotyp(d.genom, locus), quelle: 'geraet', sicherheit, grund });
+        }
+      }
+    }
+  }
   for (const z of d.zertifikate) {
     if (z.typ === 'reinerbig') ergebnis[z.locus] = mitAuspraegung(d.genom, z.locus, { allele: [z.allel, z.allel], quelle: 'zertifikat', sicherheit: 1, grund: 'Zertifikat des Züchters' });
   }
@@ -195,13 +235,17 @@ export function zuchtnotizbuch(stand: Spielstand): Readonly<Record<string, Reado
   return ergebnis;
 }
 
-/** Alles, was der Spieler über den Genotyp eines Tieres weiß (Gerät > Zertifikat > Notizbuch). */
+/** Alles, was der Spieler über den Genotyp eines Tieres weiß (Gerät > Zertifikat > Notizbuch; sicherer gewinnt). */
 export function bekannteGenotypen(
   stand: Spielstand,
   drachenId: string,
   notizbuch: Readonly<Record<string, Readonly<Record<LocusId, BekannterGenotyp>>>> = zuchtnotizbuch(stand),
 ): Record<LocusId, BekannterGenotyp> {
-  return { ...(notizbuch[drachenId] ?? {}), ...direktBekannt(stand, drache(stand, drachenId)) };
+  const ergebnis: Record<LocusId, BekannterGenotyp> = { ...(notizbuch[drachenId] ?? {}) };
+  for (const [locus, g] of Object.entries(direktBekannt(stand, drache(stand, drachenId)))) {
+    if (!ergebnis[locus] || g.sicherheit >= ergebnis[locus]!.sicherheit) ergebnis[locus] = g;
+  }
+  return ergebnis;
 }
 
 // ---------------------------------------------------------------- Sichtbare Info
@@ -360,7 +404,7 @@ export function sichtbareInfo(
   })) as Record<Leistungsattribut | 'glanz' | 'symmetrie', WertAnzeige>;
 
   // Erbkrankheiten: Trägerstatus über Blutprobenkasten bzw. Tierärztin, sonst nur Zertifikate.
-  const blut = eigen ? genauigkeit(stand, 'blutprobenkasten', d) : d.befund?.includes('blutprobenkasten') ? { art: 'exakt' as const } : null;
+  const blut = genauigkeit(stand, 'blutprobenkasten', d);
   const traeger = {} as Record<ErbkrankheitId, TraegerAnzeige>;
   for (const k of ERBKRANKHEITEN) {
     const krank = ph.erkrankungen.some((e) => e.id === k.id);
@@ -386,7 +430,7 @@ export function sichtbareInfo(
         : d.kinderstube ? 'kinderstube'
           : u.notunterbringung.includes(d.id) ? 'notunterbringung' : 'box';
   const halterDef = d.beiHalter ? HALTER.find((h) => h.id === d.beiHalter!.id) : undefined;
-  const potenzialBekannt = bekannteGeraete(stand, d).includes('knochenleuchte');
+  const potenzialBekannt = genauigkeit(stand, 'knochenleuchte', d)?.art === 'exakt';
   const legepauseBis = d.geschlecht === 'weiblich' && d.letztesGelege !== null && stand.woche - d.letztesGelege < BRUT.legepause
     ? d.letztesGelege + BRUT.legepause : null;
   const vorlieben = d.vorlieben;
@@ -494,7 +538,9 @@ export interface Prognose {
 }
 
 /** Loci, für die der Erbfolge-Abakus rechnet (sobald sie bei beiden Eltern bekannt sind). */
-export const PROGNOSE_LOCI: readonly LocusId[] = [...new Set<LocusId>([...PIGMENT_LOCI, ...NOTIZBUCH_LOCI, ...MUSTER_LOCI, ...SKELETT_LOCI])];
+export const PROGNOSE_LOCI: readonly LocusId[] = [
+  ...new Set<LocusId>([...Object.values(GERAET_LOCI).flatMap((l) => l ?? []), ...NOTIZBUCH_LOCI]),
+];
 
 /**
  * Prognose für eine Verpaarung (Erbfolge-Abakus) – rechnet nur mit bekannten Genen. Der Vater kann auch ein

@@ -12,10 +12,16 @@ import { FIGUR_FARBEN, anker, ankerReihe, anzahl, flaeche, grundSzene, requisite
 import { LABOR_GERAETE } from './labor.ts';
 import type { Beschriftung, Flaeche, Objekt, RaumDef, RaumKontext, Schild, Szene, Variante } from './typen.ts';
 
-const GERAET_BILD: Readonly<Record<GeraetId, string>> = {
-  ...Object.fromEntries(Object.entries(LABOR_GERAETE).map(([g, d]) => [g, d.bild])),
+const GERAET_BILD = {
+  messstand: LABOR_GERAETE.messstand.bild,
+  pigmentprisma: LABOR_GERAETE.pigmentprisma.bild,
+  blutprobenkasten: LABOR_GERAETE.blutprobenkasten.bild,
+  erbfolgeAbakus: LABOR_GERAETE.erbfolgeAbakus.bild,
+  knochenleuchte: LABOR_GERAETE.knochenleuchte.bild,
+  musterlinse: LABOR_GERAETE.musterlinse.bild,
+  skelettspiegel: LABOR_GERAETE.skelettspiegel.bild,
   schierlampe: 'labor/schierlampe',
-} as Record<GeraetId, string>;
+} as const satisfies Record<GeraetId, string>;
 
 /**
  * Gemalte Aushänge je Disziplin (in situ am Anschlagbrett gezeichnet, werkzeuge/raeume/insitu_bruthaus.py

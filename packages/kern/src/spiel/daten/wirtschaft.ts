@@ -224,17 +224,24 @@ export const GERAET_LOCI: Readonly<Partial<Record<GeraetId, readonly LocusId[]>>
   skelettspiegel: SKELETT_LOCI,
 };
 
-/** Was ein Wissenschaftler abdeckt (entspricht einem Gerät). */
-export const FACHGEBIETE: Readonly<Record<WissenschaftlerFach, { readonly name: string; readonly deckt: GeraetId }>> = {
-  talentspaeher: { name: 'Talentspäher', deckt: 'messstand' },
-  tieraerztin: { name: 'Tierärztin', deckt: 'blutprobenkasten' },
-};
+export interface FachgebietDef {
+  readonly name: string;
+  readonly deckt: GeraetId;
+  /** Grammatikalisch fertiger Gerätetext mit Artikel im Nominativ (z. B. „der Messstand“, „das Pigmentprisma“). */
+  readonly geraetText: string;
+}
 
-/** Breite der Spannen je Wissenschaftler-Stufe (Stufe 3 = exakt). */
-export const SPANNE_JE_STUFE: Readonly<Record<number, { readonly attribut: number; readonly traeger: number }>> = {
-  1: { attribut: 24, traeger: 0.3 },
-  2: { attribut: 10, traeger: 0.12 },
-  3: { attribut: 0, traeger: 0 },
+/** Was ein Wissenschaftler abdeckt (entspricht einem Gerät). */
+export const FACHGEBIETE = {
+  talentspaeher: { name: 'Talentspäher', deckt: 'messstand', geraetText: 'der Messstand' },
+  tieraerztin: { name: 'Tierärztin', deckt: 'blutprobenkasten', geraetText: 'der Blutprobenkasten' },
+} as const satisfies Readonly<Record<WissenschaftlerFach, FachgebietDef>>;
+
+/** Breite der Spannen bzw. Sicherheit (Genotyp) je Wissenschaftler-Stufe (Stufe 3 = exakt). */
+export const SPANNE_JE_STUFE: Readonly<Record<number, { readonly attribut: number; readonly traeger: number; readonly genotyp: number }>> = {
+  1: { attribut: 24, traeger: 0.3, genotyp: 0.7 },
+  2: { attribut: 10, traeger: 0.12, genotyp: 0.9 },
+  3: { attribut: 0, traeger: 0, genotyp: 1 },
 };
 
 export interface PersonalKandidat {

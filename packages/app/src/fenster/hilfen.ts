@@ -1,5 +1,5 @@
 /** Kleine Hilfen für Fenster-Inhalte (rein). */
-import { DISZIPLINEN, FACHGEBIETE, GERAETE, type Personal, type PersonalKandidat, type RivaleId } from '@drachen/kern';
+import { DISZIPLINEN, FACHGEBIETE, GERAET_LOCI, type Personal, type PersonalKandidat, type RivaleId } from '@drachen/kern';
 import { disziplinListe, imDisziplin } from '../lib/disziplinen.ts';
 import { gibtBild } from '../raeume/bilder.ts';
 import { WISSENSCHAFTLER_BILD } from '../raeume/labor.ts';
@@ -34,8 +34,8 @@ export function wirkungText(p: PersonArt): string {
   }
   const fach = p.fach ? FACHGEBIETE[p.fach] : undefined;
   if (!fach) return '';
-  const geraet = GERAETE[fach.deckt].name;
-  return `Zeigt, was der ${geraet} zeigt, ${p.stufe >= 3 ? 'genau' : 'als Spanne'}.`;
+  const genau = p.stufe >= 3 ? 'genau' : GERAET_LOCI[fach.deckt] ? 'als Einschätzung' : 'als Spanne';
+  return `Zeigt, was ${fach.geraetText} zeigt, ${genau}.`;
 }
 
 export function stufeText(p: Pick<PersonalKandidat, 'rolle' | 'stufe'>): string {

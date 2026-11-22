@@ -8,7 +8,7 @@
 -->
 <script lang="ts">
   import {
-    BRUTPFLEGE_TAG, ERBKRANKHEITEN, type EiInfo, GERAETE, type GeraetId, LEISTUNGSATTRIBUTE, besondereTage, bruteAus, eiInfo,
+    BRUTPFLEGE_TAG, ERBKRANKHEITEN, type EiInfo, GERAET_LOCI, GERAETE, type GeraetId, LEISTUNGSATTRIBUTE, besondereTage, bruteAus, eiInfo,
     eiPreis, gibEiAb, type LocusId, pflegeBrut, pruefeAusbrueten, pruefeBrutpflege, pruefeEiAbgabe,
   } from '@drachen/kern';
   import { untrack } from 'svelte';
@@ -21,7 +21,7 @@
   import { spiel } from '../lib/spiel.svelte.ts';
   import { oberflaeche } from '../lib/oberflaeche.svelte.ts';
   import { gelegeVon, schaleText } from '../lib/zucht.ts';
-  import { attributName, datumText, formatAnteil, formatGold } from '../lib/texte.ts';
+  import { anzahl, attributName, datumText, formatAnteil, formatGold } from '../lib/texte.ts';
 
   interface Props {
     eiId: string;
@@ -75,9 +75,24 @@
 
   /** Rufname eines Elternteils (aus `EiInfo`, auch für Deckrüden und Halter-Tiere). */
   const rufname = (v: { rufname: string }): string => v.rufname;
-  const wochen = (n: number): string => (n <= 0 ? 'am Wochenende' : `in ${n} ${n === 1 ? 'Woche' : 'Wochen'}`);
+  const wochen = (n: number): string => (n <= 0 ? 'am Wochenende' : `in ${anzahl(n, 'Woche', 'Wochen')}`);
   const KOPIEN = ['○○ fehlt', '●○ einmal', '●● reinerbig'] as const;
   const KRANK = { frei: 'frei', traeger: 'Träger', krank: 'erkrankt' } as const;
+
+  /** Piktogramm je Gerät (vollständig über `GeraetId`, damit ein neues Gerät hier auffällt). */
+  const GERAET_ZEICHEN = {
+    messstand: 'waage',
+    pigmentprisma: 'farbe',
+    blutprobenkasten: 'herz',
+    erbfolgeAbakus: 'wuerfel',
+    schierlampe: 'auge',
+    knochenleuchte: 'blitz',
+    musterlinse: 'muster',
+    skelettspiegel: 'haltung',
+  } as const satisfies Readonly<Record<GeraetId, string>>;
+
+  /** Genotyp-Geräte, die am Ei ihren Bereich zeigen (abgeleitet aus `GERAET_LOCI`). */
+  const GEN_GERAETE = (Object.keys(GERAET_LOCI) as GeraetId[]).filter((g) => GERAETE[g].amEi && (GERAET_LOCI[g]?.length ?? 0) > 0);
 
   function zustand(e: EiInfo, da: boolean): string {
     if (!da) return abgegeben[e.id] ?? 'nicht mehr da';
@@ -96,7 +111,7 @@
         { name: 'Art', ...(eier.some((e) => e.mischung) ? { info: 'hybrid' as const } : {}), werte: eier.map((e) => (e.mischung ? `${e.art} · ${e.mischung}` : e.art)) },
         ...(eier.some((e) => e.brutpflege > 0) ? [{ name: 'Brutpflege', info: 'brutpflege' as const, werte: eier.map((e) => {
           const n = Math.round(e.brutpflege / BRUTPFLEGE_TAG.einheiten);
-          return e.brutpflege > 0 ? `${n} ${n === 1 ? 'Tag' : 'Tage'}` : '–';
+          return e.brutpflege > 0 ? anzahl(n, 'Tag', 'Tage') : '–';
         }) }] : []),
       ],
     });
@@ -132,10 +147,10 @@
         })),
       });
     }
-    for (const g of ['pigmentprisma', 'musterlinse', 'skelettspiegel'] as const) {
+    for (const g of GEN_GERAETE) {
       const loci = [...new Map(eier.flatMap((e) => e.gene.filter((x) => x.geraet === g)).map((x) => [x.locus, x.name])).entries()];
       liste.push({
-        titel: GERAETE[g].name, info: g, zeichen: g === 'pigmentprisma' ? 'farbe' : g === 'musterlinse' ? 'muster' : 'haltung', fehlt: fehlt(g), filtern: true,
+        titel: GERAETE[g].name, info: g, zeichen: GERAET_ZEICHEN[g], fehlt: fehlt(g), filtern: true,
         zeilen: loci.map(([locus, name]) => ({
           name,
           ...zeilenInfo(locus),
@@ -183,7 +198,7 @@
 </script>
 
 {#if anfang.length > 0 && erstes}
-  <Fenster breite={anfang.length > 2 ? 'voll' : 'breit'} titel="{mehrere ? 'Gelege' : 'Ei'} von {rufname(erstes.mutter)} × {rufname(erstes.vater)}" untertitel="{mehrere ? `${anfang.length} Eier · ` : ''}gelegt {datumText(erstes.gelegt).split(' · ')[0]}" onschliessen={schliessen}>
+  <Fenster breite={anfang.length > 2 ? 'voll' : 'breit'} titel="{mehrere ? 'Gelege' : 'Ei'} von {rufname(erstes.mutter)} × {rufname(erstes.vater)}" untertitel="{mehrere ? `${anzahl(anfang.length, 'Ei', 'Eier')} · ` : ''}gelegt {datumText(erstes.gelegt).split(' · ')[0]}" onschliessen={schliessen}>
     {#if mehrere}
       <label class="schalter klein kopfzeile"><input type="checkbox" bind:checked={nurUnterschiede} /> <span>Nur Unterschiede zeigen</span></label>
     {/if}
@@ -232,7 +247,7 @@
                   <span class="klein leise">Erlös {formatGold(eiPreis(s, x.id))}</span>
                 {:else}
                   <Aktionsknopf art="klein" grund={pruefeBrutpflege(s, x.id)} onclick={() => brutpflege(x.id)}><Piktogramm name="herz" /> Brutpflege</Aktionsknopf>
-                  <span class="klein leise">Noch {tage.uebrig} {tage.uebrig === 1 ? 'besonderer Tag' : 'besondere Tage'}</span>
+                  <span class="klein leise">Noch {anzahl(tage.uebrig, 'besonderer Tag', 'besondere Tage')}</span>
                 {/if}
               </td>
             {/each}

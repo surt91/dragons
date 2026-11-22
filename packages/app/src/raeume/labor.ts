@@ -19,17 +19,24 @@ import type { Flaeche, Objekt, RaumDef, RaumKontext, Schild, Szene, Variante } f
 
 export type LaborGeraet = Exclude<GeraetId, 'schierlampe'>;
 
-/** Bild und Kurzbeschreibung je Laborgerät (Spike-Bilder; der Blutprobenkasten fehlt noch). */
-export const LABOR_GERAETE: Readonly<Record<LaborGeraet, { bild: string; aktion: string }>> = {
-  messstand: { bild: 'labor/messstand', aktion: 'Werte messen' },
-  pigmentprisma: { bild: 'labor/pigmentprisma', aktion: 'Farbgene ansehen' },
-  blutprobenkasten: { bild: 'labor/blutprobenkasten', aktion: 'Erbkrankheiten prüfen' },
-  erbfolgeAbakus: { bild: 'labor/abakus', aktion: 'Nachwuchs vorhersagen' },
+export interface LaborGeraetDef {
+  readonly bild: string;
+  readonly aktion: string;
+  /** Aufstellung im Labor: Tischgeräte bekommen einen flacheren Schlagschatten als Bodengeräte. */
+  readonly standort: 'tisch' | 'boden';
+}
+
+/** Bild, Kurzbeschreibung und Standort je Laborgerät. */
+export const LABOR_GERAETE = {
+  messstand: { bild: 'labor/messstand', aktion: 'Werte messen', standort: 'boden' },
+  pigmentprisma: { bild: 'labor/pigmentprisma', aktion: 'Farbgene ansehen', standort: 'tisch' },
+  blutprobenkasten: { bild: 'labor/blutprobenkasten', aktion: 'Erbkrankheiten prüfen', standort: 'tisch' },
+  erbfolgeAbakus: { bild: 'labor/abakus', aktion: 'Nachwuchs vorhersagen', standort: 'tisch' },
   // noch ohne Bild: die Bühne zeichnet einen Platzhalter, bis `labor/<gerät>` im Manifest liegt
-  knochenleuchte: { bild: 'labor/knochenleuchte', aktion: 'Potenzial ansehen' },
-  musterlinse: { bild: 'labor/musterlinse', aktion: 'Mustergene ansehen' },
-  skelettspiegel: { bild: 'labor/skelettspiegel', aktion: 'Körperbau ansehen' },
-};
+  knochenleuchte: { bild: 'labor/knochenleuchte', aktion: 'Potenzial ansehen', standort: 'tisch' },
+  musterlinse: { bild: 'labor/musterlinse', aktion: 'Mustergene ansehen', standort: 'tisch' },
+  skelettspiegel: { bild: 'labor/skelettspiegel', aktion: 'Körperbau ansehen', standort: 'tisch' },
+} as const satisfies Readonly<Record<LaborGeraet, LaborGeraetDef>>;
 
 /** Bild je Fachgebiet; solange `labor/talentspaeher` fehlt, steht der Farbkundler aus dem Spike stellvertretend da. */
 export const WISSENSCHAFTLER_BILD: Readonly<Record<WissenschaftlerFach, { readonly bild: string; readonly stellvertreter: boolean }>> = {
@@ -46,8 +53,11 @@ const GERAETE_ORT: Readonly<Record<string, string>> = {
   'labor-3': 'Anatomietafel',
 };
 
-/** Geräte auf dem Tisch (flacherer Schlagschatten als Geräte auf dem Boden). */
-const AUF_TISCH: ReadonlySet<LaborGeraet> = new Set(['pigmentprisma', 'blutprobenkasten', 'erbfolgeAbakus', 'knochenleuchte', 'musterlinse', 'skelettspiegel']);
+/** Schlagschatten je Geräte-Standort (Tischgeräte flacher als Bodengeräte). */
+const GERAET_SCHATTEN = {
+  tisch: { breite: 0.95, hoehe: 0.14, deckung: 0.62, schlag: { stauchung: 0.16, scher: 62, weich: 2.5, deckung: 0.55 } },
+  boden: { breite: 0.95, hoehe: 0.16, deckung: 0.58, schlag: { stauchung: 0.22, scher: 58, weich: 3.5, deckung: 0.5 } },
+} as const satisfies Readonly<Record<LaborGeraetDef['standort'], Objekt['schatten']>>;
 
 /**
  * In situ gemalter Ausschnitt (Verfahren A, werkzeuge/raeume/insitu.py) für Gerät bzw. Fachgebiet `name` auf dieser
@@ -80,7 +90,7 @@ export function aufbauenLabor(k: RaumKontext, v: Variante): Szene {
       } else if (gibtBild(def.bild)) {
         objekte.push({
           art: 'bild', id: `geraet-${g}`, anker: g, bild: def.bild, x: a.x, y: a.y, ...(a.h !== undefined ? { h: a.h } : { b: a.b ?? 150 }),
-          schatten: AUF_TISCH.has(g) ? { breite: 0.95, hoehe: 0.14, deckung: 0.62, schlag: { stauchung: 0.16, scher: 62, weich: 2.5, deckung: 0.55 } } : { breite: 0.95, hoehe: 0.16, deckung: 0.58, schlag: { stauchung: 0.22, scher: 58, weich: 3.5, deckung: 0.5 } },
+          schatten: GERAET_SCHATTEN[def.standort],
           hotspot,
         });
       } else {

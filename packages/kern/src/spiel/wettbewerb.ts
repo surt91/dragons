@@ -16,12 +16,14 @@ import { type Aussehen } from '../aussehen.ts';
 import { type ArtId } from '../daten/referenz-aussehen.ts';
 import { type Phaenotyp } from '../genetik/phaenotyp.ts';
 import { BINDUNG, ERFAHRUNG, ZUWENDUNG } from './daten/drachenleben.ts';
+import { PERSONAL_ENTWICKLUNG } from './daten/wirtschaft.ts';
 import {
   ASSISTENZ_P, DISZIPLIN, ERGEBNIS_ARCHIV, KAMPFLIGA, LIGAAUSGANG_NAMEN, LIGEN,
   NENNUNGSLIMIT, SELBST_GEFUEHRT_JE_FESTTAG, type Wettbewerbsmodus,
 } from './daten/wettbewerb.ts';
 import { type Zufall } from '../zufall.ts';
 import { bindungsZuwachs, bindungsstufe, deckeZufaelligAuf, erfahrungsZuwachs, mitBindung, mitLebensbuch } from './drachenleben.ts';
+import { mitPersonalErfahrung, personalAbwesend } from './gestuet.ts';
 import {
   type Festtag, type Veranstaltung, festtag, imWettbewerb, mitFesttag, veranstaltung, wettbewerbImAkkusativ,
 } from './festtage.ts';
@@ -61,9 +63,9 @@ export {
 
 // ---------------------------------------------------------------- Personal
 
-/** Bester verfügbarer Coach für eine Disziplin (der Stallbursche kann alle). */
+/** Bester verfügbarer (anwesender) Coach für eine Disziplin (der Stallbursche kann alle). */
 export function besterCoach(stand: Spielstand, disziplin: Disziplin): Personal | null {
-  const coaches = stand.personal.filter((p) => p.rolle === 'coach' && (p.disziplin === disziplin || p.disziplin === 'alle'));
+  const coaches = stand.personal.filter((p) => p.rolle === 'coach' && !personalAbwesend(stand, p) && (p.disziplin === disziplin || p.disziplin === 'alle'));
   return [...coaches].sort((a, b) => b.stufe - a.stufe)[0] ?? null;
 }
 
@@ -281,7 +283,7 @@ export interface Startvorbereitung {
  */
 export function startzahlenSichtbar(stand: Spielstand): boolean {
   return stand.geraete.includes('messstand')
-    || stand.personal.some((p) => p.rolle === 'wissenschaftler' && p.fach === 'talentspaeher' && p.stufe >= 3);
+    || stand.personal.some((p) => p.rolle === 'wissenschaftler' && p.fach === 'talentspaeher' && p.stufe >= 3 && !personalAbwesend(stand, p));
 }
 
 /** Prüft, ob ein Drache bei einer Veranstaltung starten darf; liefert den Grund oder `null`. */
@@ -485,11 +487,13 @@ export function werteStartAus(
 
   let pWert: number | null = null;
   let quelleP: StartErgebnis['quelleP'];
+  let gefuehrtVon: Personal | null = null;
   if (ausfuehrung === 'coach') {
     const coach = besterCoach(s, v.disziplin);
     if (!coach) throw new Spielfehler('keinCoach', 'Für diese Disziplin ist niemand angestellt.');
     pWert = coachP(coach.stufe, zufall);
     quelleP = 'coach';
+    gefuehrtVon = coach;
   } else if (s.einstellungen.assistenzmodus) {
     pWert = ASSISTENZ_P;
     quelleP = 'assistenz';
@@ -553,6 +557,11 @@ export function werteStartAus(
     s = mitZeitraumEreignis(s, { art: 'blessur', text: blessurText(x, anlass, blessurBis), drachenId: x.id });
   }
   s = mitDrache(s, x);
+  if (gefuehrtVon) {
+    const r = mitPersonalErfahrung(s, gefuehrtVon.id, PERSONAL_ENTWICKLUNG.jeStart);
+    s = r.stand;
+    if (r.ereignis) s = mitZeitraumEreignis(s, r.ereignis);
+  }
   // Ein selbst geführter Start kann einen Bindungsmoment auslösen (Brief; die App zeigt ihn als Fenster).
   const momente = schreibeBindungsmomente(s);
   s = momente.stand;

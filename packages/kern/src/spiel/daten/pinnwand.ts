@@ -36,7 +36,7 @@ export const PINNWAND_GRUPPE = {
  * - `ausschnitt`: Zeitungsausschnitt über einen Rivalen (`AUSSCHNITT_ANLAESSE`).
  */
 export const PINNWAND_ARTEN = [
-  'auftrag', 'geruecht', 'schatzsuche', 'expedition', 'unterwegs', 'festtag', 'lehrauftrag', 'schlupf', 'brief', 'ausschnitt',
+  'auftrag', 'geruecht', 'schatzsuche', 'expedition', 'unterwegs', 'festtag', 'lehrauftrag', 'fortbildung', 'schlupf', 'brief', 'ausschnitt',
 ] as const;
 export type PinnwandArt = (typeof PINNWAND_ARTEN)[number];
 
@@ -56,6 +56,7 @@ export const PINNWAND_ART = {
   unterwegs: { gruppe: 'unterwegs', form: 'zettel', dringlichkeit: 35 },
   festtag: { gruppe: 'festtag', form: 'brief', dringlichkeit: 40 },
   lehrauftrag: { gruppe: 'laufendes', form: 'zettel', dringlichkeit: 25 },
+  fortbildung: { gruppe: 'laufendes', form: 'zettel', dringlichkeit: 25 },
   schlupf: { gruppe: 'laufendes', form: 'zettel', dringlichkeit: 45 },
   brief: { gruppe: 'laufendes', form: 'brief', dringlichkeit: 35 },
   ausschnitt: { gruppe: 'zeitung', form: 'ausschnitt', dringlichkeit: 10 },
@@ -126,6 +127,8 @@ export const PINNWAND_TEXTE = {
   ligaStand: '{liga}: Platz {platz} von {von}, {punkte}.',
   lehrauftragTitel: '{technik} für {name}',
   lehrauftrag: 'Bei {coach}: {wochen} von {gesamt} Wochen.',
+  fortbildungTitel: 'Fortbildung: {name}',
+  fortbildung: '{wochen} von {gesamt} Wochen, zurück ab Woche {zurueck}.',
   schlupfTitel: 'Ei von {mutter}',
   schlupfJetzt: 'Schlüpft diese Woche.',
   schlupfIn: 'Schlüpft in {wochen}.',

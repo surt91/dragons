@@ -4,7 +4,7 @@ export { FUTTER, BEDARF, AUFNAHME, TRAINING, LEBENSPHASEN, AUFZUCHT, BRUT, type 
 export {
   START, KOSTEN, RUF, GEBAEUDE, KONTOR_VERKAUFSBONUS, GERAETE, PIGMENT_LOCI, MUSTER_LOCI, SKELETT_LOCI, GERAET_LOCI,
   FACHGEBIETE, SPANNE_JE_STUFE, STALLBURSCHE,
-  PERSONAL_KANDIDATEN, COACH, MARKT, TRAININGSANLAGE, ANLAGE_DER_DISZIPLIN, type GebaeudeDef, type GebaeudeStufe, type GeraetDef, type PersonalKandidat,
+  PERSONAL_KANDIDATEN, PERSONAL_ENTWICKLUNG, FORTBILDUNG, COACH, MARKT, TRAININGSANLAGE, ANLAGE_DER_DISZIPLIN, type GebaeudeDef, type GebaeudeStufe, type GeraetDef, type PersonalKandidat,
 } from './daten/wirtschaft.ts';
 export {
   KORRIDOR, ERGEBNIS_RAUSCHEN, ERGEBNIS_ARCHIV, NENNUNGSLIMIT, SELBST_GEFUEHRT_JE_FESTTAG, TEILNEHMER, ASSISTENZ_P, STRECKENPROFILE, SCHAU,
@@ -299,7 +299,9 @@ export {
 } from './markt.ts';
 export {
   baueAus, ausbauPreis, pruefeAusbau, gebaeudeInfo, kaufeGeraet, pruefeGeraetekauf, laborSperre, belegteStellplaetze, geraetPreis,
-  stellePersonalEin, entlassePersonal, personalKandidaten, setzeAssistenzmodus, type GebaeudeInfo,
+  stellePersonalEin, entlassePersonal, personalKandidaten, personalMaxStufe, personalErfahrungSchwelle, personalAbwesend,
+  personalStatus, fortbildungPreis, pruefeFortbildung, schickeAufFortbildung, setzeAssistenzmodus,
+  type GebaeudeInfo, type PersonalEntwicklungInfo,
 } from './gestuet.ts';
 /** Stellwerte eines Schwierigkeitsgrads (Code-Review F13): die eine Stelle für Startgold, Preise und Gegnerstärke. */
 export {

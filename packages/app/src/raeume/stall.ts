@@ -12,7 +12,7 @@
  */
 import {
   AUFZUCHT, type Drache, JAHRESZEIT_NAMEN, SCHWERPUNKTE_JE_JAHRESZEIT, besondereTage, gebaeudeInfo, gebaeudeStufe,
-  aussehenVon, ehrentitel, lebensphase, pokale, schonungsGrund, unterbringung, unterwegs, zuwendungsplan,
+  aussehenVon, ehrentitel, lebensphase, personalAbwesend, pokale, schonungsGrund, unterbringung, unterwegs, zuwendungsplan,
 } from '@drachen/kern';
 import { tuerHoehe } from '@drachen/darstellung';
 import { fenster, zumRaum } from '../lib/fenster.ts';
@@ -258,7 +258,7 @@ export function aufbauenStall(k: RaumKontext, v: Variante): Szene {
   // Personal im Gang: Stallbursche und Coaches (Menschen sind in Drachenräumen klein, ≈ 230 px). Coaches, deren Anlage
   // gebaut ist, stehen auf dem Trainingsplatz (ADR 0022).
   const amPlatz = coachesAmPlatz(s);
-  const coaches = s.personal.filter((p) => p.rolle === 'coach' && !amPlatz.has(p.id));
+  const coaches = s.personal.filter((p) => p.rolle === 'coach' && !amPlatz.has(p.id) && !personalAbwesend(s, p));
   ankerReihe(v, 'person').forEach((a, i) => {
     const p = coaches[i];
     if (!p) return;

@@ -10,7 +10,7 @@
  * Rechts im Panorama die Werkecke (Teil 3): steht die Werkbank, öffnet sie das Fenster „Werkbank“ (Statuszeile: was in
  * Arbeit oder bereit ist); sonst zeigt ein Staubumriss ihren Platz, und ein Klick führt zum Bau.
  */
-import { type GeraetId, type WissenschaftlerFach, GERAETE, belegteStellplaetze, gebaeudeInfo, gebaeudeStufe, werkbank } from '@drachen/kern';
+import { type GeraetId, type WissenschaftlerFach, GERAETE, belegteStellplaetze, gebaeudeInfo, gebaeudeStufe, personalAbwesend, werkbank } from '@drachen/kern';
 import { fenster, zumRaum } from '../lib/fenster.ts';
 import { gibtBild, istPlatzhalter } from './bilder.ts';
 import { LABOR_VARIANTEN } from './daten/labor.ts';
@@ -112,7 +112,7 @@ export function aufbauenLabor(k: RaumKontext, v: Variante): Szene {
     }
   }
 
-  for (const p of s.personal.filter((x) => x.rolle === 'wissenschaftler' && x.fach)) {
+  for (const p of s.personal.filter((x) => x.rolle === 'wissenschaftler' && x.fach && !personalAbwesend(s, x))) {
     const fach = p.fach!;
     const a = v.anker[fach];
     if (!a) continue;

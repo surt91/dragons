@@ -380,6 +380,21 @@ export interface Personal {
    * nichts (auch in älteren Spielständen).
    */
   readonly lehrauftrag?: Lehrauftrag;
+  /** Gesammelte Erfahrung bis zur nächsten Stufe (optional, fehlt = 0; Spieltest 2, Nr. 32). */
+  readonly erfahrung?: number;
+  /**
+   * Laufende Fortbildung (optional, fehlt = anwesend; Spieltest 2, Nr. 32): fehlt bis `bisWoche` (exkl.), kehrt eine
+   * Stufe stärker zurück.
+   */
+  readonly fortbildung?: PersonalFortbildung;
+}
+
+/** Fortbildung einer angestellten Person (fehlt einige Wochen, kehrt eine Stufe besser zurück). */
+export interface PersonalFortbildung {
+  /** Woche (absolut), in der die Fortbildung begann. */
+  readonly seit: number;
+  /** Woche (absolut), ab der die Person zurück ist (und aufgestiegen ist). */
+  readonly bisWoche: number;
 }
 
 /**
@@ -1061,7 +1076,7 @@ export type EreignisArt =
   | 'schlupf' | 'taubesEi' | 'eiVerfallen' | 'phasenwechsel' | 'jahreszeit' | 'neuesJahr' | 'markt' | 'wettbewerb'
   | 'warnung' | 'mangel' | 'insolvenz' | 'notizbuch' | 'kosten' | 'tagewerk' | 'entdeckung' | 'bindung' | 'abschied'
   | 'eiAbgegeben' | 'schlupfbrief' | 'kinderstube' | 'zuchtbuch' | 'mutation' | 'besondererTag' | 'lehrauftrag'
-  | 'expedition' | 'werkbank' | 'blessur';
+  | 'personal' | 'expedition' | 'werkbank' | 'blessur';
 
 export interface Ereignis {
   readonly art: EreignisArt;

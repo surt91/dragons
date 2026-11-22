@@ -22,6 +22,7 @@ import { FACHGEBIETE, type FachgebietDef, GERAET_LOCI, GERAETE, SPANNE_JE_STUFE 
 import { HALTER } from './daten/zucht.ts';
 import { mitPartner } from './deckdienst.ts';
 import { beinameVon, bindungsstufeDef, stimmungDef } from './drachenleben.ts';
+import { personalAbwesend } from './gestuet.ts';
 import {
   WOCHEN_JE_JAHR, alterInWochen, artBezeichnung, artMischung, auspraegung, aussehenVon, drache, festerWert, glanzAuspraegung,
   istEigen, istZuchtreif, jeDisziplin, lebensabschnitt, lebensphase, phaenotypVon, planVon, symmetrieAuspraegung, unterbringung,
@@ -82,9 +83,9 @@ export function hatGeraet(stand: Spielstand, g: GeraetId): boolean {
   return stand.geraete.includes(g);
 }
 
-/** Höchste Stufe eines angestellten Wissenschaftlers mit diesem Fach (0 = keiner). */
+/** Höchste Stufe eines anwesenden angestellten Wissenschaftlers mit diesem Fach (0 = keiner). */
 export function wissenschaftlerStufe(stand: Spielstand, fach: WissenschaftlerFach): number {
-  return Math.max(0, ...stand.personal.filter((p) => p.rolle === 'wissenschaftler' && p.fach === fach).map((p) => p.stufe));
+  return Math.max(0, ...stand.personal.filter((p) => p.rolle === 'wissenschaftler' && p.fach === fach && !personalAbwesend(stand, p)).map((p) => p.stufe));
 }
 
 /**
@@ -108,7 +109,7 @@ function fachFuerGeraet(
 ): { readonly stufe: number; readonly fachName: string } | null {
   let beste: { stufe: number; fachName: string } | null = null;
   for (const p of stand.personal) {
-    if (p.rolle !== 'wissenschaftler' || !p.fach) continue;
+    if (p.rolle !== 'wissenschaftler' || !p.fach || personalAbwesend(stand, p)) continue;
     const def = fachgebiete[p.fach];
     if (def?.deckt !== geraet) continue;
     if (!beste || p.stufe > beste.stufe) beste = { stufe: p.stufe, fachName: def.name };

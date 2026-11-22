@@ -13,7 +13,7 @@
  *   Technik, wenn der Coach entlassen wird (der Auftrag hängt am Coach) oder der Drache den Stall verlässt (Verkauf,
  *   Vermittlung, Ruhestand, Abschied); das meldet der Wochenlauf.
  */
-import { ANLAGE_DER_DISZIPLIN, GEBAEUDE } from './daten/wirtschaft.ts';
+import { ANLAGE_DER_DISZIPLIN, GEBAEUDE, PERSONAL_ENTWICKLUNG } from './daten/wirtschaft.ts';
 import { DISZIPLIN_NAMEN, STRECKENPROFILE, ZIELBAHN_REIHENFOLGE } from './daten/wettbewerb.ts';
 import { SPIEL_ARTEN, type SpielArt } from './daten/arten.ts';
 import { RINGREGEL_REIHENFOLGE } from './daten/minispiele.ts';
@@ -22,6 +22,7 @@ import { stellwerte } from './stellwerte.ts';
 import { LEHRAUFTRAG, TECHNIK, TECHNIKEN, type TechnikDef } from './daten/zuwendung.ts';
 import { lehrauftragFuer, technikLernGrund, wirkungText } from './besondere-tage.ts';
 import { mitLebensbuch } from './drachenleben.ts';
+import { mitPersonalErfahrung, personalAbwesend } from './gestuet.ts';
 import type { Veranstaltung } from './festtage.ts';
 import {
   anlagenStufe, anlagenTrainingsFaktor, fuelleText, gebaeudeStufe, istEigen, lebensphase, mitDrache, phaenotypVon, rennklasseVon, stallDrachen,
@@ -80,7 +81,7 @@ export function trainingsplatz(stand: Spielstand): Trainingsplatz {
       trainingsFaktor: disziplinen[0] ? anlagenTrainingsFaktor(stand, disziplinen[0]) : 1,
       meisterAbStufe: meister.length > 0 ? Math.min(...meister.map(meisterStufe)) : 0,
       meistertechniken: meister.map((t) => ({ id: t.id, name: t.name, wirkungText: wirkungText(t) ?? '' })),
-      coaches: stand.personal.filter((p) => p.rolle === 'coach' && p.disziplin !== undefined && p.disziplin !== 'alle' && disziplinen.includes(p.disziplin)),
+      coaches: stand.personal.filter((p) => p.rolle === 'coach' && !personalAbwesend(stand, p) && p.disziplin !== undefined && p.disziplin !== 'alle' && disziplinen.includes(p.disziplin)),
     };
   });
   return { sichtbar: anlagen.some((a) => a.stufe > 0), anlagen };
@@ -291,6 +292,7 @@ function coachVon(stand: Spielstand, coachId: string): Personal | string {
 export function pruefeLehrauftrag(stand: Spielstand, coachId: string, drachenId: string, technikId: string): string | null {
   const coach = coachVon(stand, coachId);
   if (typeof coach === 'string') return coach;
+  if (personalAbwesend(stand, coach)) return `${coach.name} ist auf Fortbildung.`;
   const def = TECHNIKEN[technikId];
   if (!def) return 'Diese Technik gibt es nicht.';
   const l = def.lernweg;
@@ -423,6 +425,9 @@ export function lehrauftraegeImWochenwechsel(stand: Spielstand): { stand: Spiels
     x = mitLebensbuch(x, { woche: s.woche, art: 'technik', text: `Meistertechnik gelernt: ${def.name}, gelehrt von ${coach.name}.`, bezug: def.id });
     s = mitDrache(s, x);
     ereignisse.push({ art: 'lehrauftrag', text: gelerntSatz(def, d, coach), drachenId: d.id });
+    const erfahrung = mitPersonalErfahrung(s, coach.id, PERSONAL_ENTWICKLUNG.jeLehrauftrag);
+    s = erfahrung.stand;
+    if (erfahrung.ereignis) ereignisse.push(erfahrung.ereignis);
   }
   return { stand: s, ereignisse };
 }

@@ -1,12 +1,13 @@
 <!-- Gesindebörse in der Stadt: Bewerbungen (einstellen mit Handgeld) und das eigene Personal. -->
 <script lang="ts">
-  import { personalKandidaten, stellePersonalEin } from '@drachen/kern';
+  import { personalAbwesend, personalKandidaten, personalStatus, stellePersonalEin } from '@drachen/kern';
   import Fenster from './Fenster.svelte';
   import Portraet from './Portraet.svelte';
   import Aktionsknopf from '../lib/komponenten/Aktionsknopf.svelte';
   import Info from '../lib/komponenten/Info.svelte';
   import { spiel } from '../lib/spiel.svelte.ts';
   import { oberflaeche } from '../lib/oberflaeche.svelte.ts';
+  import { anzahl } from '../raeume/hilfen.ts';
   import { rolleText, stufeText, wirkungText } from './hilfen.ts';
   import { formatGold } from '../lib/texte.ts';
 
@@ -27,7 +28,7 @@
     <ul class="liste-schlicht">
       {#each kandidaten as k, i (k.id)}
         <li class="zeile">
-          <span><strong>{k.name}</strong> · {rolleText(k)}{#if i === erster.coach}<Info von="coach" />{:else if i === erster.wissenschaft}<Info von="wissenschaftler" />{/if}<br /><span class="klein">{stufeText(k)} · {formatGold(k.gehalt)} je Woche · Handgeld {formatGold(k.handgeld)}</span><br /><span class="klein leise">{wirkungText(k)}</span></span>
+          <span><strong>{k.name}</strong> · {rolleText(k)}{#if i === erster.coach}<Info von="coach" />{:else if i === erster.wissenschaft}<Info von="wissenschaftler" />{/if}<br /><span class="klein">{stufeText(k)}{k.maxStufe > k.stufe ? `, bis ${k.maxStufe}` : ''} · {formatGold(k.gehalt)} je Woche · Handgeld {formatGold(k.handgeld)}</span><br /><span class="klein leise">{wirkungText(k)}</span></span>
           <Aktionsknopf art="klein" grund={s.gestuet.geld < k.handgeld ? `Es fehlen ${formatGold(k.handgeld - s.gestuet.geld)}.` : null} onclick={() => spiel.tue((st) => stellePersonalEin(st, k.id), `${k.name} ist eingestellt.`)}>Einstellen</Aktionsknopf>
         </li>
       {/each}
@@ -36,8 +37,9 @@
   <h3>Dein Personal<Info von="personal" /></h3>
   <ul class="liste-schlicht">
     {#each s.personal as p (p.id)}
+      {@const status = personalStatus(s, p.id)}
       <li class="zeile">
-        <span><strong>{p.name}</strong> · {rolleText(p)} · {formatGold(p.gehalt)} je Woche</span>
+        <span><strong>{p.name}</strong> · {rolleText(p)} · {stufeText(p)} · {formatGold(p.gehalt)} je Woche{#if personalAbwesend(s, p) && status?.fortbildung}<br /><span class="klein leise" data-fortbildung="laeuft">Auf Fortbildung, noch {anzahl(status.fortbildung.restWochen, 'Woche', 'Wochen')}</span>{/if}</span>
         <button class="knopf leise klein" type="button" onclick={() => oberflaeche.oeffne({ art: 'person', personalId: p.id })}>Gespräch</button>
       </li>
     {/each}

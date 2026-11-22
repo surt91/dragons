@@ -22,6 +22,7 @@ import {
   lebensendeAlter, lebensphase, mitDrache, phaenotypVon, planVon, stallDrachen, unterbringung, zufallsstrom,
 } from './grundlagen.ts';
 import { marktWoche } from './markt.ts';
+import { personalImWochenwechsel } from './gestuet.ts';
 import { stellwerte } from './stellwerte.ts';
 import { ABSENDER, AMTLICHER_GRUSS, briefschluss, raeumeEinladungenAuf, schreibeBrief } from './post.ts';
 import { type Zuwendung, eigenheitTrainingsFaktor, werteZuwendungAus } from './zuwendung.ts';
@@ -341,6 +342,11 @@ export function beendeWoche(stand: Spielstand): { stand: Spielstand; bericht: Wo
   const lehre = lehrauftraegeImWochenwechsel(s);
   s = lehre.stand;
   ereignisse.push(...lehre.ereignisse);
+
+  // Personal (Spieltest 2, Nr. 32): abgeschlossene Fortbildungen und wöchentliche Erfahrung der Wissenschaftler.
+  const personalEntw = personalImWochenwechsel(s);
+  s = personalEntw.stand;
+  ereignisse.push(...personalEntw.ereignisse);
 
   // Blessuren aus dem Kampf heilen, sobald die Schonung vorbei ist.
   const heilung = heileBlessuren(s);

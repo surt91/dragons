@@ -251,31 +251,62 @@ export interface PersonalKandidat {
   readonly disziplin?: Disziplin | 'alle';
   readonly fach?: WissenschaftlerFach;
   readonly stufe: number;
+  /** Obergrenze des Könnens bzw. der Stufe dieser Person (Spieltest 2, Nr. 32). */
+  readonly maxStufe: number;
   readonly gehalt: number;
   /** Einstellungsgebühr (Handgeld). */
   readonly handgeld: number;
 }
 
 export const STALLBURSCHE: PersonalKandidat = {
-  id: 'stallbursche', name: 'Stallbursche Jost', rolle: 'coach', disziplin: 'alle', stufe: 0, gehalt: 5, handgeld: 0,
+  id: 'stallbursche', name: 'Stallbursche Jost', rolle: 'coach', disziplin: 'alle', stufe: 0, maxStufe: 2, gehalt: 5, handgeld: 0,
 };
 
 /**
  * Gehälter (ADR 0014): Ein Coach der Stufe 3 (p ≈ 0,55 statt 0,40 beim Stallburschen) bringt einem umkämpften
  * Dorf-Starter etwa 25 Gold mehr Preisgeld je Start; mit zwei regelmäßigen Startern an acht Festtagen sind das
  * rund 400 Gold im Jahr – gut das Gehalt von 15 Gold je Woche (360 im Jahr). In höheren Ligen lohnt er mehr.
+ *
+ * Obergrenzen (`maxStufe`, Spieltest 2, Nr. 32; vorläufig, abzunehmen): Angestellte wachsen über Erfahrung und
+ * Fortbildung bis zu ihrer eigenen Grenze, bessere Kräfte zum Einstellen bleiben darüber (Ilka bis 9, Marga startet
+ * auf 3).
  */
 export const PERSONAL_KANDIDATEN: readonly PersonalKandidat[] = [
-  { id: 'flugjockey-wendel', name: 'Flugjockey Wendel', rolle: 'coach', disziplin: 'rennen', stufe: 3, gehalt: 15, handgeld: 100 },
-  { id: 'flugjockey-ilka', name: 'Flugjockey Ilka', rolle: 'coach', disziplin: 'rennen', stufe: 6, gehalt: 30, handgeld: 300 },
-  { id: 'handlerin-ammerland', name: 'Schau-Handlerin Ammerland', rolle: 'coach', disziplin: 'schau', stufe: 3, gehalt: 15, handgeld: 100 },
-  { id: 'schiessmeister-konrad', name: 'Schießmeister Konrad', rolle: 'coach', disziplin: 'zielschiessen', stufe: 3, gehalt: 15, handgeld: 100 },
+  { id: 'flugjockey-wendel', name: 'Flugjockey Wendel', rolle: 'coach', disziplin: 'rennen', stufe: 3, maxStufe: 6, gehalt: 15, handgeld: 100 },
+  { id: 'flugjockey-ilka', name: 'Flugjockey Ilka', rolle: 'coach', disziplin: 'rennen', stufe: 6, maxStufe: 9, gehalt: 30, handgeld: 300 },
+  { id: 'handlerin-ammerland', name: 'Schau-Handlerin Ammerland', rolle: 'coach', disziplin: 'schau', stufe: 3, maxStufe: 6, gehalt: 15, handgeld: 100 },
+  { id: 'schiessmeister-konrad', name: 'Schießmeister Konrad', rolle: 'coach', disziplin: 'zielschiessen', stufe: 3, maxStufe: 6, gehalt: 15, handgeld: 100 },
   // Name vorläufig, abzunehmen.
-  { id: 'arenameister-bruno', name: 'Arenameister Bruno', rolle: 'coach', disziplin: 'kampf', stufe: 3, gehalt: 15, handgeld: 100 },
-  { id: 'talentspaeher-rudi', name: 'Talentspäher Rudi (Anfänger)', rolle: 'wissenschaftler', fach: 'talentspaeher', stufe: 1, gehalt: 12, handgeld: 50 },
-  { id: 'talentspaeherin-marga', name: 'Talentspäherin Marga (Expertin)', rolle: 'wissenschaftler', fach: 'talentspaeher', stufe: 3, gehalt: 35, handgeld: 250 },
-  { id: 'tieraerztin-hella', name: 'Tierärztin Hella (Gesellin)', rolle: 'wissenschaftler', fach: 'tieraerztin', stufe: 2, gehalt: 22, handgeld: 120 },
+  { id: 'arenameister-bruno', name: 'Arenameister Bruno', rolle: 'coach', disziplin: 'kampf', stufe: 3, maxStufe: 6, gehalt: 15, handgeld: 100 },
+  { id: 'talentspaeher-rudi', name: 'Talentspäher Rudi', rolle: 'wissenschaftler', fach: 'talentspaeher', stufe: 1, maxStufe: 2, gehalt: 12, handgeld: 50 },
+  { id: 'talentspaeherin-marga', name: 'Talentspäherin Marga', rolle: 'wissenschaftler', fach: 'talentspaeher', stufe: 3, maxStufe: 3, gehalt: 35, handgeld: 250 },
+  { id: 'tieraerztin-hella', name: 'Tierärztin Hella', rolle: 'wissenschaftler', fach: 'tieraerztin', stufe: 2, maxStufe: 3, gehalt: 22, handgeld: 120 },
 ];
+
+/**
+ * Erfahrung des Personals im Alltag (Spieltest 2, Nr. 32; vorläufig, abzunehmen):
+ * - Coaches sammeln `jeStart` bei jedem geführten Start und `jeLehrauftrag` je abgeschlossenem Lehrauftrag; alle
+ *   `coachJeStufe` Punkte steigt ihr Können um 1 (bis `maxStufe`).
+ * - Wissenschaftler sammeln `jeWoche` je anwesender Woche im Gestüt; alle `wissenschaftlerJeStufe` Punkte steigt ihre
+ *   Stufe um 1 (bis `maxStufe`).
+ */
+export const PERSONAL_ENTWICKLUNG = {
+  jeStart: 1,
+  jeLehrauftrag: 4,
+  coachJeStufe: 12,
+  jeWoche: 1,
+  wissenschaftlerJeStufe: 36,
+} as const;
+
+/**
+ * Fortbildung gegen Gold (Spieltest 2, Nr. 32; vorläufig, abzunehmen): Die angestellte Person fehlt `wochen` Wochen und
+ * kehrt eine Stufe stärker zurück. Grundpreis = `preisBasis + stufe · preisJeStufe`, nach dem Grad (`preisNachGrad`).
+ * Das Gehalt läuft weiter und steigt nach dem Aufstieg nicht (Treue lohnt sich).
+ */
+export const FORTBILDUNG = {
+  coach: { preisBasis: 160, preisJeStufe: 40, wochen: 4 },
+  wissenschaftler: { preisBasis: 180, preisJeStufe: 90, wochen: 6 },
+} as const satisfies Readonly<Record<'coach' | 'wissenschaftler', { readonly preisBasis: number; readonly preisJeStufe: number; readonly wochen: number }>>;
 
 /**
  * Personal im Wettbewerb (ADR 0014): p-Verteilung mit Erwartung 0,40 + 0,05 · Skill (Stallbursche mit Skill 0:

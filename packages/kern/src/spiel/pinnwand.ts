@@ -29,6 +29,7 @@ import {
   rivalenGestuet, siegerDerRangliste, trittAb, vorgestellterNachfolger,
 } from './rivalen.ts';
 import { stellwerte } from './stellwerte.ts';
+import { personalAbwesend } from './gestuet.ts';
 import { lehrauftraege } from './trainingsplatz.ts';
 import type { Spielstand } from './typen.ts';
 import { unterwegs } from './unterwegs.ts';
@@ -42,6 +43,7 @@ export type PinnwandZiel =
   | { readonly art: 'steckbrief'; readonly drachenId: string }
   | { readonly art: 'anschlagbrett' }
   | { readonly art: 'lehrauftrag'; readonly coachId: string }
+  | { readonly art: 'person'; readonly personalId: string }
   | { readonly art: 'ei'; readonly eiId: string }
   | { readonly art: 'brief'; readonly briefId: string }
   | { readonly art: 'dossier'; readonly rivale: RivaleId };
@@ -203,6 +205,20 @@ function lehrauftragQuelle(stand: Spielstand): Roh[] {
   }));
 }
 
+function fortbildungQuelle(stand: Spielstand): Roh[] {
+  return stand.personal.filter((p) => personalAbwesend(stand, p)).map((p) => {
+    const fb = p.fortbildung!;
+    const gesamt = fb.bisWoche - fb.seit;
+    const vergangen = Math.max(0, Math.min(gesamt, stand.woche - fb.seit));
+    return {
+      art: 'fortbildung', schluessel: `fortbildung:${p.id}:${fb.seit}`, signatur: '', frist: fb.bisWoche,
+      titel: text(PINNWAND_TEXTE.fortbildungTitel, { name: p.name }),
+      zeilen: [text(PINNWAND_TEXTE.fortbildung, { wochen: String(vergangen), gesamt: String(gesamt), zurueck: String(kalender(fb.bisWoche).wocheImJahr) })],
+      ziel: { art: 'person', personalId: p.id },
+    };
+  });
+}
+
 function schlupfQuelle(stand: Spielstand): Roh[] {
   return Object.values(stand.eier)
     .filter((e) => e.zustand === 'nest' && e.schlupfWoche !== null && e.schlupfWoche >= stand.woche && e.schlupfWoche - stand.woche <= PINNWAND.schlupfVorWochen)
@@ -317,6 +333,7 @@ const QUELLEN = {
   unterwegs: unterwegsQuelle,
   festtag: festtagQuelle,
   lehrauftrag: lehrauftragQuelle,
+  fortbildung: fortbildungQuelle,
   schlupf: schlupfQuelle,
   brief: briefQuelle,
   ausschnitt: ausschnittQuelle,

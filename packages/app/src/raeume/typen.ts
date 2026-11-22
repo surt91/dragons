@@ -20,12 +20,20 @@ export const BUEHNE = { breite: 1600, hoehe: 900 } as const;
 /** Schlüssel eines Bildes im Manifest (Pfad ohne Endung, z. B. „stall/stall-1“). */
 export type BildId = string;
 
+/**
+ * Ladeklasse beim Vorladen (Standard `'stufen'`): `'stufen'` lädt in Stufe 1 bzw. im Hintergrund in Stufe 2;
+ * `'bedarf'` bleibt aus Stufe 2 heraus und wird erst bei Bedarf nachgeladen (z. B. Abenteuer-Szenenbilder).
+ */
+export type Ladeklasse = 'stufen' | 'bedarf';
+
 export interface BildEintrag {
   /** Datei relativ zu src/raeume/bilder/. */
   readonly datei: string;
   readonly art: 'hintergrund' | 'sprite' | 'ui' | 'schatten';
   readonly breite: number;
   readonly hoehe: number;
+  /** Ladeklasse beim Vorladen; ohne Angabe gilt `'stufen'`. */
+  readonly vorladen?: Ladeklasse;
   /** Sprites: unterster Punkt der Silhouette (u, v normiert). */
   readonly fuss?: readonly [number, number];
   /** Sprites: Breite der Standfläche (u0, u1) – für Kontaktschatten. */

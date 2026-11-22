@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { pokale, ungelesenePost, unterbringung } from '@drachen/kern';
-import { DEMOS, istDemo } from '../src/lib/demo.ts';
+import { laufenderAusflug, pokale, ungelesenePost, unterbringung } from '@drachen/kern';
+import { DEMOS, istDemo, mitAdresse } from '../src/lib/demo.ts';
 import { RAUM_IDS } from '../src/lib/fenster.ts';
 import { szeneFuer } from '../src/raeume/index.ts';
 import { varianteAlsJson, varianteAlsTs } from '../src/raeume/editorausgabe.ts';
@@ -49,6 +49,23 @@ describe('Vorführstände', () => {
         expect(() => szeneFuer(raum, stand, parameter), `${name}/${raum}`).not.toThrow();
       }
     }
+  });
+
+  it('mitAdresse wendet Adressschalter auf einen Vorführstand an', () => {
+    const basis = DEMOS.ausgebaut().stand;
+    const erster = Object.keys(basis.drachen)[0]!;
+    const geaendert = mitAdresse(basis, new URLSearchParams(`woche=30&stufen=labor:1,stall:2&gold=0&ruhestand=${erster}&geraete=schierlampe,pigmentprisma&trophaeen=viele`));
+    expect(geaendert.woche).toBe(30);
+    expect(geaendert.gebaeude.labor).toBe(1);
+    expect(geaendert.gebaeude.stall).toBe(2);
+    expect(geaendert.gestuet.geld).toBe(0);
+    expect(geaendert.drachen[erster]?.status).toBe('ruhestand');
+    expect(geaendert.geraete).toEqual(['schierlampe', 'pigmentprisma']);
+    expect(pokale(geaendert).length).toBeGreaterThan(pokale(basis).length);
+
+    expect(mitAdresse(basis, new URLSearchParams('geraete=keine')).geraete).toEqual([]);
+    const mitAusflug = mitAdresse(DEMOS.proben().stand, new URLSearchParams('ausflug=D1:ruinen'));
+    expect(laufenderAusflug(mitAusflug)?.ziel.id).toBe('ruinen');
   });
 });
 

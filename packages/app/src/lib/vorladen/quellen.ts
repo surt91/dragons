@@ -11,12 +11,13 @@
  */
 import { TEIL_DATEIEN, teilDateienFuer, teilDateienFuerEi } from '@drachen/darstellung';
 import { type Spielstand, aussehenVon, eiAussehen, kalender, stallDrachen, urkundeVon } from '@drachen/kern';
-import { BILDER } from '../../raeume/bilder.ts';
+import { BILDER, ladeklasse } from '../../raeume/bilder.ts';
 import { bildUrl } from '../../raeume/bildquellen.ts';
 import { NAVIGATION, RAEUME, type Szene, szeneBilder, szeneFuer } from '../../raeume/index.ts';
+import type { BildEintrag, BildId } from '../../raeume/typen.ts';
 import { RIVALEN_SIEGEL_NAMEN, eigenesSiegelUrls } from '../komponenten/siegel.ts';
 import type { RaumId } from '../fenster.ts';
-import type { PlanEingabe } from './plan.ts';
+import type { PlanEingabe, Posten } from './plan.ts';
 
 const glob = (dateien: Record<string, string>): string[] => Object.values(dateien);
 const PAPIER = import.meta.glob<string>('../../stil/papier/*.webp', { eager: true, query: '?url', import: 'default' });
@@ -80,13 +81,44 @@ function raeumeMitParameter(stand: Spielstand): [RaumId, string | undefined][] {
   return reihe.map((r) => [r, r === 'box' ? box : undefined]);
 }
 
+/**
+ * Alle vorzuladenden Raumbilder eines Manifests für Stufe 2: kleine Bilder der Fenster vor großen Hintergründen anderer
+ * Stufen; Einträge mit `vorladen: 'bedarf'` bleiben aus Stufe 2 heraus.
+ */
+export function stufenBilder(
+  manifest: Readonly<Record<BildId, Pick<BildEintrag, 'art' | 'vorladen'>>>,
+  zuUrl: (id: BildId) => string = bildUrl,
+): string[] {
+  const eintraege = Object.entries(manifest).filter(([, e]) => ladeklasse(e) !== 'bedarf');
+  return [
+    ...eintraege.filter(([, e]) => e.art !== 'hintergrund'),
+    ...eintraege.filter(([, e]) => e.art === 'hintergrund'),
+  ].map(([id]) => zuUrl(id));
+}
+
+/** Baut Posten zum gezielten Nachladen von Bedarfsbildern (Manifest-Schlüssel, ohne Doppelte und Daten-URLs). */
+export function bedarfsPosten(
+  schluessel: readonly BildId[],
+  zuUrl: (id: BildId) => string = bildUrl,
+  dekodieren = true,
+): Posten[] {
+  const gesehen = new Set<string>();
+  const liste: Posten[] = [];
+  for (const id of schluessel) {
+    const url = zuUrl(id);
+    if (url.startsWith('data:') || gesehen.has(url)) continue;
+    gesehen.add(url);
+    liste.push({ schluessel: url, art: 'bild', gewicht: 1, dekodieren });
+  }
+  return liste;
+}
+
 /** Eingabe des Plans zum Spielstand und zum Raum der Adresse (`null`: Entwicklerseite, keine Szene). */
 export function vorladeEingabe(
   stand: Spielstand, raum: RaumId | null, parameter: string | undefined, schriften: readonly string[], groesse: PlanEingabe['groesse'],
 ): PlanEingabe {
   const raeume = raeumeMitParameter(stand);
   const spaeter: Spielstand = { ...stand, woche: naechsteJahreszeit(stand.woche) };
-  const manifest = Object.entries(BILDER);
   const szene = raum ? szeneOderNichts(raum, stand, parameter) : null;
   return {
     schriften,
@@ -100,10 +132,7 @@ export function vorladeEingabe(
       raeume.flatMap(([r, p]) => szeneUrls(r, stand, p)),
       raeume.flatMap(([r, p]) => szeneUrls(r, spaeter, p)),
     ],
-    alleBilder: [
-      ...manifest.filter(([, e]) => e.art !== 'hintergrund'),
-      ...manifest.filter(([, e]) => e.art === 'hintergrund'),
-    ].map(([id]) => bildUrl(id)),
+    alleBilder: stufenBilder(BILDER),
     groesse,
   };
 }

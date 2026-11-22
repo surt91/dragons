@@ -1,12 +1,13 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { KOPF_TEIL, TEILE, TEIL_DATEIEN, teilDateienFuer, teilDateienFuerEi } from '@drachen/darstellung';
 import { REFERENZ_AUSSEHEN, type Spielstand, aussehenVon, eiAussehen, neuesSpiel } from '@drachen/kern';
-import { BILDER } from '../src/raeume/bilder.ts';
+import { BILDER, ladeklasse } from '../src/raeume/bilder.ts';
 import { bildUrl } from '../src/raeume/bildquellen.ts';
 import { DEMOS, type DemoName } from '../src/lib/demo.ts';
 import { RAUM_IDS, type RaumId } from '../src/lib/fenster.ts';
+import { ladeBedarfsbilder } from '../src/lib/vorladen/laden.ts';
 import { type Posten, type PlanEingabe, RENDERER, deckt, fortschritt, ladeStufe, planeVorladen, schriftGebraucht } from '../src/lib/vorladen/plan.ts';
-import { OBERFLAECHE, OBERFLAECHE_SPAETER, PAPIER_SPAETER, vorladeEingabe } from '../src/lib/vorladen/quellen.ts';
+import { OBERFLAECHE, OBERFLAECHE_SPAETER, PAPIER_SPAETER, bedarfsPosten, stufenBilder, vorladeEingabe } from '../src/lib/vorladen/quellen.ts';
 
 const plan = (stand: Spielstand, raum: RaumId | null, parameter?: string) =>
   planeVorladen(vorladeEingabe(stand, raum, parameter, ['normal 400 16px "EB Garamond"'], () => undefined));
@@ -19,7 +20,10 @@ const STAENDE: [string, Spielstand][] = [
 
 describe('Vorladeplan aus den Katalogen', () => {
   it('jedes Raumbild und jede Datei der Teile steht in genau einer Stufe – für jeden Stand und jeden Startraum', () => {
-    const alle = new Set([...Object.keys(BILDER).map(bildUrl), ...TEIL_DATEIEN].filter((u) => !u.startsWith('data:')));
+    const alle = new Set([
+      ...Object.entries(BILDER).filter(([, e]) => ladeklasse(e) !== 'bedarf').map(([id]) => bildUrl(id)),
+      ...TEIL_DATEIEN,
+    ].filter((u) => !u.startsWith('data:')));
     for (const [name, stand] of STAENDE) {
       for (const raum of [...RAUM_IDS, null]) {
         const p = plan(stand, raum, Object.keys(stand.drachen)[0]);
@@ -164,5 +168,57 @@ describe('Vorladeplan (rein)', () => {
     expect(schriftGebraucht('U+0100-02BA, U+1E00-1E9F')).toBe(false);
     expect(schriftGebraucht('U+0102-0103, U+0110-0111, U+1EA0-1EF9')).toBe(false);
     expect(deckt('U+00??', 0x41)).toBe(true);
+  });
+
+  it('Ladeklasse „bedarf“ bleibt aus Stufe 2 heraus; „stufen“ und Standard laden weiter (Sprites vor Hintergründen)', () => {
+    expect(ladeklasse({})).toBe('stufen');
+    expect(ladeklasse({ vorladen: 'stufen' })).toBe('stufen');
+    expect(ladeklasse({ vorladen: 'bedarf' })).toBe('bedarf');
+
+    const manifest = {
+      'raum/hg': { art: 'hintergrund' as const },
+      'raum/sprite': { art: 'sprite' as const, vorladen: 'stufen' as const },
+      'abenteuer/szene-1': { art: 'hintergrund' as const, vorladen: 'bedarf' as const },
+      'abenteuer/objekt': { art: 'ui' as const, vorladen: 'bedarf' as const },
+    };
+    const urls = stufenBilder(manifest, (id) => `/${id}.webp`);
+    expect(urls).toEqual(['/raum/sprite.webp', '/raum/hg.webp']);
+
+    const p = planeVorladen(eingabe({ alleBilder: urls }));
+    expect(schluessel(p.stufe2)).toEqual(['/raum/sprite.webp', '/raum/hg.webp']);
+    expect(schluessel(p.stufe2)).not.toContain('/abenteuer/szene-1.webp');
+    expect(schluessel(p.stufe2)).not.toContain('/abenteuer/objekt.webp');
+  });
+
+  it('Bedarfsbilder gezielt nachladen: ohne Doppelte und Daten-URLs, merkt Geladenes und bricht bei Fehlern nicht ab', async () => {
+    const posten = bedarfsPosten(['a', 'b', 'a', 'inline'], (id) => (id === 'inline' ? 'data:image/webp;base64,xx' : `/${id}.webp`));
+    expect(posten.map((p) => [p.schluessel, p.art, p.dekodieren])).toEqual([
+      ['/a.webp', 'bild', true],
+      ['/b.webp', 'bild', true],
+    ]);
+
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    try {
+      const geladen: string[] = [];
+      const erledigt = new Set<string>();
+      let kaputt = true;
+      const lader = async (p: Posten): Promise<void> => {
+        if (p.schluessel === '/b.webp' && kaputt) throw new Error('netz');
+        geladen.push(p.schluessel);
+      };
+      const fehler = await ladeBedarfsbilder(['a', 'b', 'a'], { zuUrl: (id) => `/${id}.webp`, lader, erledigt });
+      expect(fehler.map((f) => f.posten.schluessel)).toEqual(['/b.webp']);
+      expect(geladen).toEqual(['/a.webp']);
+      expect(warn).toHaveBeenCalledTimes(1);
+
+      // Zweiter Aufruf lädt nur das fehlgeschlagene Bild nach, nicht das schon geladene
+      kaputt = false;
+      geladen.length = 0;
+      const danach = await ladeBedarfsbilder(['a', 'b'], { zuUrl: (id) => `/${id}.webp`, lader, erledigt });
+      expect(danach).toEqual([]);
+      expect(geladen).toEqual(['/b.webp']);
+    } finally {
+      warn.mockRestore();
+    }
   });
 });

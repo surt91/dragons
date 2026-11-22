@@ -14,11 +14,13 @@
  */
 import { standardRenderer } from '@drachen/darstellung';
 import type { Spielstand } from '@drachen/kern';
+import { bildUrl } from '../../raeume/bildquellen.ts';
+import type { BildId } from '../../raeume/typen.ts';
 import type { Route } from '../routen.ts';
 import { raumDerRoute } from '../routen.ts';
 import { beendeLadebildschirm, zeigeFehler, zeigeFortschritt } from './ladebildschirm.ts';
-import { type Ladeart, type Posten, type Vorladeplan, fortschritt, ladeStufe, planeVorladen, schriftGebraucht } from './plan.ts';
-import { vorladeEingabe } from './quellen.ts';
+import { type Ladeart, type Ladefehler, type Posten, type Vorladeplan, fortschritt, ladeStufe, planeVorladen, schriftGebraucht } from './plan.ts';
+import { bedarfsPosten, vorladeEingabe } from './quellen.ts';
 
 type Haken = 'laeuft' | 'fehler' | 'bereit' | 'fertig';
 const melde = (stand: Haken): void => {
@@ -144,4 +146,28 @@ export async function nachDemStart(posten: readonly Posten[]): Promise<void> {
   const fehler = await ladeStufe(posten, (p) => ladePosten(p, true), { gleichzeitig: GLEICHZEITIG_STUFE2, erledigt: new Set() });
   for (const f of fehler) console.warn(`Vorladen im Hintergrund: ${f.posten.schluessel}`, f.grund);
   melde('fertig');
+}
+
+const erledigtBedarf = new Set<string>();
+
+/**
+ * Lädt gezielt Bedarfsbilder nach (Manifest-Schlüssel mit `vorladen: 'bedarf'`, die aus Stufe 2 herausbleiben).
+ * Schon geladene URLs werden übersprungen; Fehler brechen nichts ab und kommen als Liste zurück.
+ */
+export async function ladeBedarfsbilder(
+  schluessel: readonly BildId[],
+  optionen?: {
+    readonly dekodieren?: boolean;
+    readonly zuUrl?: (id: BildId) => string;
+    readonly lader?: (p: Posten) => Promise<void>;
+    readonly erledigt?: Set<string>;
+  },
+): Promise<Ladefehler[]> {
+  const posten = bedarfsPosten(schluessel, optionen?.zuUrl ?? bildUrl, optionen?.dekodieren ?? true);
+  if (posten.length === 0) return [];
+  const lader = optionen?.lader ?? ((p: Posten) => ladePosten(p, false));
+  const erledigt = optionen?.erledigt ?? erledigtBedarf;
+  const fehler = await ladeStufe(posten, lader, { gleichzeitig: GLEICHZEITIG_STUFE2, erledigt });
+  for (const f of fehler) console.warn(`Bedarfsbild nicht geladen: ${f.posten.schluessel}`, f.grund);
+  return fehler;
 }

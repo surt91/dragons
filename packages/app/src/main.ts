@@ -24,6 +24,7 @@ async function starte(): Promise<ReturnType<typeof mount> | undefined> {
   try {
     pfadZuHashUmleiten();
     einstellungenVerbinden();
+    await spiel.vorbereiten();
     spiel.autospeichernVerbinden();
     // Schriften, Texturen, erste Szene, Teile und Renderer hinter dem Ladebildschirm; der Rest danach (lib/vorladen/)
     const plan = vorladeplan(spiel.stand, navigation.route);

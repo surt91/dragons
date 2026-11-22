@@ -997,3 +997,46 @@ export function mitSaisonende(stand: Spielstand): Spielstand {
   }
   return s;
 }
+
+/**
+ * Wendet die Adressschalter der Vorführstände auf einen Spielstand an (nur für Aufnahmen und Tests, App-Regel 9):
+ * `?woche=<n>`, `?stufen=labor:1,stall:2`, `?gold=0`, `?ruhestand=D1`, `?geraete=keine|…`, `?trophaeen=viele`,
+ * `?saison=ende`, `?ausflug=D1:ruinen`.
+ */
+export function mitAdresse(stand0: Spielstand, params: URLSearchParams): Spielstand {
+  let stand = stand0;
+  // Datum verschieben (Jahreszeiten), `?woche=<n>`
+  const roh = params.get('woche');
+  const w = roh === null ? Number.NaN : Number(roh);
+  if (Number.isInteger(w) && w >= 0) stand = { ...stand, woche: w };
+  // Ausbaustufen setzen, `?stufen=labor:1,stall:2`
+  for (const teil of (params.get('stufen') ?? '').split(',').filter(Boolean)) {
+    const [g, n] = teil.split(':');
+    if (g && g in stand.gebaeude && Number(n) >= 1) stand = { ...stand, gebaeude: { ...stand.gebaeude, [g]: Number(n) } };
+  }
+  // Kassenstand setzen, `?gold=0` (z. B. angeschriebenes Nenngeld bei leerer Truhe)
+  const gold = Number(params.get('gold') ?? Number.NaN);
+  if (Number.isFinite(gold) && gold >= 0) stand = { ...stand, gestuet: { ...stand.gestuet, geld: gold } };
+  // Drachen in den Ruhestand schicken, `?ruhestand=D1` (Sonnenwiese, Boxansicht auf der Wiese)
+  for (const id of (params.get('ruhestand') ?? '').split(',').filter(Boolean)) {
+    const d = stand.drachen[id];
+    if (d) stand = { ...stand, drachen: { ...stand.drachen, [id]: { ...d, status: 'ruhestand' } } };
+  }
+  // Geräte setzen, `?geraete=keine` bzw. `?geraete=schierlampe,pigmentprisma` (Ei-Fenster ohne Geräte …)
+  const geraete = params.get('geraete');
+  if (geraete !== null) stand = { ...stand, geraete: geraete === 'keine' ? [] : (geraete.split(',').filter((g) => g in GERAETE) as GeraetId[]) };
+  // Voller Trophäenschrank, `?trophaeen=viele` (Regal und Trophäenfenster)
+  if (params.get('trophaeen') === 'viele') stand = mitVielenTrophaeen(stand);
+  // Saison der Kampfliga zu Ende gespielt, `?saison=ende` (Jahresende mit Tabelle und Ligapokal)
+  if (params.get('saison') === 'ende') stand = mitSaisonende(stand);
+  // Ausflug beginnen, `?ausflug=D1:ruinen` (Szene mit Probe, Probe-Fenster)
+  const [ausflugDrache, ausflugZiel] = (params.get('ausflug') ?? '').split(':');
+  if (ausflugDrache && ausflugZiel) {
+    try {
+      stand = beginneAusflug(stand, ausflugDrache, ausflugZiel).stand;
+    } catch (e) {
+      console.error(e);
+    }
+  }
+  return stand;
+}

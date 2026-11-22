@@ -9,13 +9,13 @@
  * Vorführstände (`?demo=start|ausgebaut|zucht|…`, siehe demo.ts) werden nicht gespeichert – für Aufnahmen und Tests.
  */
 import {
-  GERAETE, type GeraetId, type NeuesSpielOptionen, type Spielstand, type WeiterErgebnis, type Zeitraumbericht, beginneAusflug, naechsteWoche, neuesSpiel as kernNeuesSpiel,
+  type NeuesSpielOptionen, type Spielstand, type WeiterErgebnis, type Zeitraumbericht, naechsteWoche, neuesSpiel as kernNeuesSpiel,
   serialisiere, weiter as kernWeiter,
 } from '@drachen/kern';
 import {
   type Speicher, dateiname, fehlerMelden, fehlerText, ladeSpielstand, speichereSpielstand, spielstandAusDatei, zufallsSeed,
 } from './speicher.ts';
-import { DEMOS, istDemo, mitSaisonende, mitVielenTrophaeen, type DemoName } from './demo.ts';
+import type { DemoName } from './demo.ts';
 
 export interface Meldung {
   id: number;
@@ -34,15 +34,24 @@ function browserSpeicher(): Speicher | null {
   }
 }
 
-/** `demo` aus der Adresse (vor oder hinter dem Hash). */
-function demoAusAdresse(): DemoName | null {
-  const roh = new URLSearchParams(location.search).get('demo') ?? new URLSearchParams(location.hash.split('?')[1] ?? '').get('demo');
-  return roh && istDemo(roh) ? roh : null;
+/** Suchparameter aus `location.search` (Vorrang) und dem Abfrageteil des Hash. */
+function adressParameter(): URLSearchParams {
+  const params = new URLSearchParams(globalThis.location?.search ?? '');
+  const hashSuche = (globalThis.location?.hash ?? '').split('?')[1];
+  if (hashSuche) {
+    for (const [k, v] of new URLSearchParams(hashSuche)) if (!params.has(k)) params.set(k, v);
+  }
+  return params;
+}
+
+/** Rohwert von `demo` aus der Adresse (vor oder hinter dem Hash); Prüfung gegen `DEMO_NAMEN` erst im nachgeladenen `demo.ts`. */
+function demoParamAusAdresse(): string | null {
+  return adressParameter().get('demo') || null;
 }
 
 /** `?seed=<n>`: fester Seed für ein neues Spiel ohne gespeicherten Stand (Durchspieltest: Ablauf hängt am Seed, nicht am Zufall). */
 function seedAusAdresse(): number | null {
-  const roh = new URLSearchParams(location.search).get('seed');
+  const roh = new URLSearchParams(globalThis.location?.search ?? '').get('seed');
   const seed = roh === null ? Number.NaN : Number(roh);
   return Number.isInteger(seed) && seed >= 0 && seed < 2 ** 32 ? seed : null;
 }
@@ -57,8 +66,6 @@ class Spiel {
   einstieg = $state(false);
   /** Zeitpunkt der letzten automatischen Sicherung. */
   gesichert = $state<Date | null>(null);
-  /** Vorführstand: wird nicht gespeichert. */
-  readonly demo: DemoName | null = demoAusAdresse();
   /**
    * Erster Start ohne gespeicherten Stand und ohne `?seed=`: Die App bietet „Gestüt gründen“ an. Bis zum Siegel läuft
    * ein klassisches Spiel; wer das Gründen schließt, spielt es (wie vor der Gründungsurkunde).
@@ -67,50 +74,50 @@ class Spiel {
   /** `?seed=<n>` aus der Adresse: Weltsamen beim Gründen (Tests, Vorführadressen), sonst `null`. */
   readonly adressSeed: number | null = seedAusAdresse();
 
+  private _demo = $state<DemoName | null>(null);
+  private readonly demoParam: string | null = demoParamAusAdresse();
+  private bereit = false;
   private naechsteMeldung = 1;
   private speicherTimer: ReturnType<typeof setTimeout> | null = null;
-  private readonly speicher = this.demo ? null : browserSpeicher();
+  private speicher: Speicher | null = null;
+
+  /** Vorführstand: wird nicht gespeichert. */
+  get demo(): DemoName | null {
+    return this._demo;
+  }
 
   constructor() {
-    if (this.demo) {
-      const d = DEMOS[this.demo]();
-      // nur für Aufnahmen: Datum verschieben (Jahreszeiten), `?woche=<n>` …
-      const roh = new URLSearchParams(location.search).get('woche');
-      const woche = roh === null ? Number.NaN : Number(roh);
-      let stand = Number.isInteger(woche) && woche >= 0 ? { ...d.stand, woche } : d.stand;
-      // und Ausbaustufen setzen, `?stufen=labor:1,stall:2`
-      for (const teil of (new URLSearchParams(location.search).get('stufen') ?? '').split(',').filter(Boolean)) {
-        const [g, n] = teil.split(':');
-        if (g && g in stand.gebaeude && Number(n) >= 1) stand = { ...stand, gebaeude: { ...stand.gebaeude, [g]: Number(n) } };
-      }
-      // und den Kassenstand, `?gold=0` (z. B. angeschriebenes Nenngeld bei leerer Truhe)
-      const gold = Number(new URLSearchParams(location.search).get('gold') ?? Number.NaN);
-      if (Number.isFinite(gold) && gold >= 0) stand = { ...stand, gestuet: { ...stand.gestuet, geld: gold } };
-      // und Drachen in den Ruhestand schicken, `?ruhestand=D1` (Sonnenwiese, Boxansicht auf der Wiese)
-      for (const id of (new URLSearchParams(location.search).get('ruhestand') ?? '').split(',').filter(Boolean)) {
-        const d = stand.drachen[id];
-        if (d) stand = { ...stand, drachen: { ...stand.drachen, [id]: { ...d, status: 'ruhestand' } } };
-      }
-      // und die Geräte, `?geraete=keine` bzw. `?geraete=schierlampe,pigmentprisma` (Ei-Fenster ohne Geräte …)
-      const geraete = new URLSearchParams(location.search).get('geraete');
-      if (geraete !== null) stand = { ...stand, geraete: geraete === 'keine' ? [] : (geraete.split(',').filter((g) => g in GERAETE) as GeraetId[]) };
-      // und einen vollen Trophäenschrank, `?trophaeen=viele` (Regal und Trophäenfenster)
-      if (new URLSearchParams(location.search).get('trophaeen') === 'viele') stand = mitVielenTrophaeen(stand);
-      // und die Saison der Kampfliga zu Ende gespielt, `?saison=ende` (Jahresende mit Tabelle und Ligapokal)
-      if (new URLSearchParams(location.search).get('saison') === 'ende') stand = mitSaisonende(stand);
-      // und einen Ausflug beginnen, `?ausflug=D1:ruinen` (Szene mit Probe, Probe-Fenster)
-      const [ausflugDrache, ausflugZiel] = (new URLSearchParams(location.search).get('ausflug') ?? '').split(':');
-      if (ausflugDrache && ausflugZiel) {
-        try {
-          stand = beginneAusflug(stand, ausflugDrache, ausflugZiel).stand;
-        } catch (e) {
-          console.error(e);
-        }
-      }
-      this.stand = stand;
-      this.bericht = d.bericht;
-      return;
+    // Normalstart ohne `?demo=`: 100 % synchron, ohne `demo.ts` nachzuladen (App-Regel 9).
+    if (!this.demoParam) {
+      this.ladeNormal();
+      this.bereit = true;
     }
+  }
+
+  /**
+   * Schließt den Start ab: Beim Normalstart sofort erledigt (synchron aus dem Konstruktor); mit `?demo=` wird `demo.ts`
+   * dynamisch nachgeladen und der Vorführstand samt Adressschaltern (`mitAdresse`) aufgebaut.
+   */
+  async vorbereiten(): Promise<void> {
+    if (this.bereit) return;
+    if (this.demoParam) {
+      const { DEMOS, istDemo, mitAdresse } = await import('./demo.ts');
+      if (istDemo(this.demoParam)) {
+        const d = DEMOS[this.demoParam]();
+        this._demo = this.demoParam;
+        this.speicher = null;
+        this.stand = mitAdresse(d.stand, adressParameter());
+        this.bericht = d.bericht;
+        this.bereit = true;
+        return;
+      }
+    }
+    this.ladeNormal();
+    this.bereit = true;
+  }
+
+  private ladeNormal(): void {
+    this.speicher = browserSpeicher();
     const geladen = this.speicher ? ladeSpielstand(this.speicher) : ({ art: 'leer' } as const);
     if (geladen.art === 'geladen') {
       this.stand = geladen.stand;

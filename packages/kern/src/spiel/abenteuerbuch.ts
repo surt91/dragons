@@ -20,20 +20,19 @@
  * - **Neu:** Ein Eintrag ist neu, bis der Spieler seine Seite liest (`liesAbenteuerbuchSeite`) und solange sich sein
  *   Stand (`signatur`) seitdem geändert hat. Gemerkt wird das in `stand.ausfluege.gelesen`.
  */
-import { ABENTEUER_TEXTE, GERUECHTE, type GeruechtId } from './daten/abenteuer.ts';
+import { ABENTEUER_TEXTE, GEGENSTAENDE, type GegenstandId, GERUECHTE, type GeruechtId } from './daten/abenteuer.ts';
 import { AUSFLUGSZIELE, ALLTAGSSZENEN, type AusflugSzeneDef, type AusflugszielId, OEFFNER_ANMERKUNG, type WahlOeffner } from './daten/ausfluege.ts';
 import { EXPEDITIONEN, EXPEDITION_IDS, type ExpeditionId } from './daten/expeditionen.ts';
 import { ABENTEUER_IDS, type AbenteuerDef, type AbenteuerId, abenteuerDef } from './daten/abenteuerketten.ts';
 import { WERKBANK_SZENEN } from './daten/werkbank.ts';
 import { type ExpeditionInfo, type ExpeditionZustand, expeditionen } from './expedition.ts';
 import {
-  AUSFLUG_SZENEN, SCHATZSUCHEN, SCHATZSUCHE_IDS, type SchatzsucheDef, type SchatzsucheId,
+  AUSFLUG_SZENEN, SCHATZSUCHEN, SCHATZSUCHE_IDS, type SchatzsucheDef, type SchatzsucheId, kettenSzenen,
 } from './daten/schatzsuchen.ts';
 import { BESONDERE_FUNDSTUECKE, type FundstueckId, type Seltenheit } from './daten/trophaeenzimmer.ts';
-import { GEGENSTAENDE } from './daten/abenteuer.ts';
 import { zimmerVon } from './fundstuecke.ts';
 import { fuelleText } from './grundlagen.ts';
-import { fehlendeGegenstaende, naechsteSzeneDerKette, szeneMoeglich } from './voraussetzungen.ts';
+import { fehlendeGegenstandIds, naechsteSzeneDerKette, szeneMoeglich } from './voraussetzungen.ts';
 import { type Ausflugsstand, type ErlebteSzene, type ExpeditionsGuete, type Spielstand, Spielfehler } from './typen.ts';
 
 /** Ist der Schatz einer Schatzsuche gehoben (die Grabung, ihr letzter Schritt, abgeschlossen)? */
@@ -97,9 +96,12 @@ export interface SchatzsucheEintrag extends EintragBasis {
   readonly funde: readonly string[];
   /**
    * Was als Nächstes kommt, wenn das Gestüt es wissen kann (Gerücht gehört bzw. voriger Schritt abgeschlossen): Ziel,
-   * Titel, falls schon erlebt, und die fehlenden Gegenstände („Ohne Laterne kommt ihr nicht in den Keller“).
+   * Titel, falls schon erlebt, und die fehlenden Gegenstände (Namen für die Anzeige, IDs für Abfragen).
    */
-  readonly naechster: { readonly ziel: AusflugszielId; readonly titel: string | null; readonly fehlt: readonly string[] } | null;
+  readonly naechster: {
+    readonly ziel: AusflugszielId; readonly titel: string | null;
+    readonly fehlt: readonly string[]; readonly fehltIds: readonly GegenstandId[];
+  } | null;
   /** Der gehobene Schatz mit Finder, sonst `null`. */
   readonly schatz: {
     readonly id: FundstueckId; readonly name: string; readonly seltenheit: Seltenheit; readonly woche: number;
@@ -140,7 +142,10 @@ export interface AbenteuerEintrag extends EintragBasis {
   /** Erlebte Stationen in ihrer Reihenfolge. */
   readonly schritte: readonly SchrittEintrag[];
   /** Die nächste Station, wenn die Kette sie schon erlaubt (wie bei der Schatzsuche). */
-  readonly naechster: { readonly ziel: AusflugszielId; readonly titel: string | null; readonly fehlt: readonly string[] } | null;
+  readonly naechster: {
+    readonly ziel: AusflugszielId; readonly titel: string | null;
+    readonly fehlt: readonly string[]; readonly fehltIds: readonly GegenstandId[];
+  } | null;
   /** Anmerkung, wenn das Abenteuer abgeschlossen ist und an einer Station ein geöffneter Weg ungegangen blieb, sonst `null`. */
   readonly andererWeg: string | null;
   /** Anmerkung, weshalb ein gegangener, vom Drachen geöffneter Weg möglich war (der erste), sonst `null`. */
@@ -260,16 +265,18 @@ function schatzsucheEintrag(stand: Spielstand, id: SchatzsucheId): Omit<Schatzsu
   if (geruechte.length === 0 && schritte.length === 0) return null;
   const abgeschlossen = schatzsucheAbgeschlossen(id, a);
   const zustand: EintragZustand = abgeschlossen ? 'abgeschlossen' : schritte.length > 0 ? 'erlebt' : 'geruecht';
-  const szenen = AUSFLUG_SZENEN.filter((x) => def.schritte.some((s) => s.id === x.id));
+  const szenen = kettenSzenen({ art: 'schatzsuche', id });
   const funde = [...new Set(def.schritte.flatMap((s) => s.wahl.flatMap((w) => (w.ergebnis.gegenstand ? [w.ergebnis.gegenstand] : []))))]
     .filter((g) => a.gegenstaende.includes(g)).map((g) => GEGENSTAENDE[g].name);
   // Nächster Schritt: der erste nicht abgeschlossene, wenn die Kette ihn schon erlaubt.
   const naechsteSzene = abgeschlossen ? null : naechsteSzeneDerKette(szenen, a);
+  const fehltIds = naechsteSzene ? fehlendeGegenstandIds(naechsteSzene.voraussetzungen, a) : [];
   const naechster = naechsteSzene
     ? {
       ziel: naechsteSzene.ziel,
       titel: a.erlebt[naechsteSzene.id] ? titelVon(stand, naechsteSzene.titel, a.erlebt[naechsteSzene.id]!) : null,
-      fehlt: fehlendeGegenstaende(naechsteSzene.voraussetzungen, a),
+      fehlt: fehltIds.map((g) => GEGENSTAENDE[g].name),
+      fehltIds,
     }
     : null;
   const fund = zimmerVon(stand).fundstuecke.find((f) => f.id === def.fund);
@@ -299,7 +306,7 @@ function abenteuerEintrag(stand: Spielstand, id: AbenteuerId): Omit<AbenteuerEin
   const def: AbenteuerDef = abenteuerDef(id);
   const a = stand.ausfluege;
   const bekannt = a.geruechte.includes(def.geruecht);
-  const szenen = AUSFLUG_SZENEN.filter((x) => def.stationen.some((st) => st.id === x.id));
+  const szenen = kettenSzenen({ art: 'abenteuer', id });
   const schritte: SchrittEintrag[] = def.stationen.flatMap((st) => {
     const e = a.erlebt[st.id];
     return e ? [{ szeneId: st.id, titel: titelVon(stand, st.titel, e), ziel: st.ziel, zustand: e.abgeschlossen === undefined ? 'erlebt' as const : 'abgeschlossen' as const, erstesMal: erstesMal(stand, e) }] : [];
@@ -308,11 +315,13 @@ function abenteuerEintrag(stand: Spielstand, id: AbenteuerId): Omit<AbenteuerEin
   const abgeschlossen = abenteuerAbgeschlossen(id, a);
   const zustand: EintragZustand = abgeschlossen ? 'abgeschlossen' : schritte.length > 0 ? 'erlebt' : 'geruecht';
   const naechsteSzene = abgeschlossen ? null : naechsteSzeneDerKette(szenen, a);
+  const fehltIds = naechsteSzene ? fehlendeGegenstandIds(naechsteSzene.voraussetzungen, a) : [];
   const naechster = naechsteSzene
     ? {
       ziel: naechsteSzene.ziel,
       titel: a.erlebt[naechsteSzene.id] ? titelVon(stand, naechsteSzene.titel, a.erlebt[naechsteSzene.id]!) : null,
-      fehlt: fehlendeGegenstaende(naechsteSzene.voraussetzungen, a),
+      fehlt: fehltIds.map((g) => GEGENSTAENDE[g].name),
+      fehltIds,
     }
     : null;
   const notizen = anmerkungen(szenen.flatMap((x) => (a.erlebt[x.id] ? [{ def: x, e: a.erlebt[x.id]! }] : [])), abgeschlossen);

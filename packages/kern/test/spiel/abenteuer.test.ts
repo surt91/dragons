@@ -10,7 +10,7 @@ import {
   type Spielstand, abenteuerbuch, abenteuerbuchSeite, ausflugsProbe, ausruestung, beginneAusflug, besitztFundstueck, deserialisiere,
   gegenstandsAngebot, kartelesen, karte, kaufeGegenstand, laufenderAusflug, liesAbenteuerbuchSeite, pruefeAbenteuerbuchSeite,
   pruefeAusflugswahl, pruefeGegenstandkauf, quelleAlsVoraussetzung, schatzkarte, serialisiere, sichereHinweise, szeneMoeglich,
-  trophaeenzimmer, waehleImAusflug, ABENTEUER_IDS, abenteuerDef, geruechtBezuege,
+  trophaeenzimmer, waehleImAusflug, ABENTEUER_IDS, type AbenteuerDef, abenteuerDef, geruechtBezuege, kettenSzenen,
 } from '../../src/index.ts';
 import type { AusflugErgebnisDef, AusflugSzeneDef } from '../../src/spiel/daten/ausfluege.ts';
 import { vermerkeSzene } from '../../src/spiel/ausflug.ts';
@@ -68,7 +68,11 @@ describe('Schatzsuchen als Daten', () => {
     }
     // Die Vitrine kann alle Größen zeigen.
     expect(new Set([...funde].map((f) => BESONDERE_FUNDSTUECKE[f as keyof typeof BESONDERE_FUNDSTUECKE].seltenheit))).toEqual(new Set(SELTENHEITEN));
-    expect(AUSFLUG_SZENEN.filter((x) => x.wahl.some((w) => w.ergebnis.besonderesFundstueck)).length).toBe(SCHATZSUCHE_IDS.length);
+    const szenenMitFund = AUSFLUG_SZENEN.filter((x) => x.wahl.some((w) => w.ergebnis.besonderesFundstueck));
+    expect(szenenMitFund.length).toBeGreaterThanOrEqual(SCHATZSUCHE_IDS.length);
+    for (const id of SCHATZSUCHE_IDS) {
+      expect(szenenMitFund.filter((x) => x.wahl.some((w) => w.ergebnis.besonderesFundstueck === SCHATZSUCHEN[id].fund))).toHaveLength(1);
+    }
   });
 
   it('Szenen-IDs sind eindeutig, Titel ohne Platzhalter, alle Texte lassen sich füllen', () => {
@@ -103,18 +107,107 @@ describe('Schatzsuchen als Daten', () => {
     }
   });
 
-  it('Abenteuer (ADR 0032): eindeutige Stationen, jede mit einer abschließenden Wahl für jeden Drachen, die erste beginnt einen Tag', () => {
+  /** Prüft die Regeln des Abenteuer-Katalogs (ADR 0032) an einer Definition; liefert gefundene Verstöße. */
+  function abenteuerDatenFehler(def: AbenteuerDef): string[] {
+    const fehler: string[] = [];
+    if (def.stationen.length < 1) return ['mindestens eine Station nötig'];
+    if (def.stationen[0]!.amSelbenTag !== undefined) fehler.push('erste Station darf nicht amSelbenTag sein');
+    const alleProben = def.stationen.flatMap((st) => st.wahl.flatMap((w) => (w.probe ? [w.probe] : [])));
+    if (alleProben.length > 1) fehler.push(`höchstens eine Probe je Abenteuer (${alleProben.length})`);
+    if (alleProben.some((p) => p.art === 'karte')) fehler.push('Karte lesen nur in Schatzsuchen');
+    for (let i = 0; i < def.stationen.length; i++) {
+      const st = def.stationen[i]!;
+      if (st.amSelbenTag) {
+        if (i > 0 && st.ziel !== def.stationen[i - 1]!.ziel) fehler.push(`${st.id}: amSelbenTag verlangt dasselbe Ziel`);
+        if ((st.braucht?.length ?? 0) > 0) fehler.push(`${st.id}: amSelbenTag darf keine eigene Ausrüstung verlangen`);
+      }
+      if (!st.wahl.some((w) => w.ergebnis.schliesstAb && w.oeffnetDurch === undefined && !w.voraussetzungen)) {
+        fehler.push(`${st.id}: braucht eine immer offene, abschließende Wahl ohne Voraussetzungen`);
+      }
+      if (st.wahl.some((w) => w.ergebnis.folge !== undefined || w.misslungen?.folge !== undefined)) {
+        fehler.push(`${st.id}: Folge entsteht über amSelbenTag, nicht direkt`);
+      }
+      const proben = st.wahl.filter((w) => w.probe !== undefined);
+      if (proben.length > 1) fehler.push(`${st.id}: höchstens eine Probe je Station`);
+      if (proben.length > 0 && !st.wahl.some((w) => w.probe === undefined && w.oeffnetDurch === undefined && !w.voraussetzungen)) {
+        fehler.push(`${st.id}: neben einer Probe braucht es eine freie Wahl ohne Probe`);
+      }
+      for (const w of st.wahl) {
+        if ((w.probe === undefined) !== (w.misslungen === undefined)) fehler.push(`${st.id}: probe und misslungen nur gemeinsam`);
+        if (w.misslungen?.schliesstAb !== undefined) fehler.push(`${st.id}: Scheitern schließt nie ab`);
+        if ((w.ergebnis.beiname !== undefined || w.misslungen?.beiname !== undefined) && w.oeffnetDurch === undefined) {
+          fehler.push(`${st.id}: Beiname nur an geöffneter Wahl`);
+        }
+      }
+    }
+    const letzte = def.stationen.at(-1)!;
+    const bringtEtwas = (e: AusflugErgebnisDef): boolean => (e.bindung ?? 0) > 0 || (e.stimmung ?? 0) > 0 || (e.gold ?? 0) > 0 || (e.futter ?? 0) > 0
+      || e.fundstueck !== undefined || e.besonderesFundstueck !== undefined || e.geruecht !== undefined || e.gegenstand !== undefined
+      || e.gluecksbringer !== undefined || e.beiname !== undefined || e.erfahrung !== undefined || (e.aufdecken ?? 0) > 0;
+    for (const w of letzte.wahl) {
+      if (w.ergebnis.schliesstAb && !bringtEtwas(w.ergebnis)) fehler.push(`${letzte.id}: Abschluss muss etwas bringen`);
+    }
+    return fehler;
+  }
+
+  it('Abenteuer (ADR 0032): eindeutige Stationen und alle Katalogregeln (Ziel am selben Tag, höchstens eine Probe, Beiname nur geöffnet, Abschluss bringt etwas)', () => {
     const ids = ABENTEUER_IDS.flatMap((id) => abenteuerDef(id).stationen.map((st) => st.id));
     expect(new Set([...ids, ...AUSFLUG_SZENEN.map((x) => x.id)]).size).toBe(AUSFLUG_SZENEN.length);
     for (const id of ABENTEUER_IDS) {
-      const def = abenteuerDef(id);
-      expect(def.stationen.length, id).toBeGreaterThanOrEqual(1);
-      expect(def.stationen[0]!.amSelbenTag, id).toBeUndefined();
-      for (const st of def.stationen) {
-        expect(st.wahl.some((w) => w.ergebnis.schliesstAb && w.oeffnetDurch === undefined && !w.voraussetzungen), st.id).toBe(true);
-        expect(st.wahl.some((w) => w.ergebnis.folge !== undefined || w.misslungen?.folge !== undefined), st.id).toBe(false);
-      }
+      expect(abenteuerDatenFehler(abenteuerDef(id)), id).toEqual([]);
     }
+    // Regelprüfung selbst bleibt scharf, solange der Katalog leer ist.
+    const gueltig: AbenteuerDef = {
+      name: 'Probe', ziel: 'wald', geruecht: 'koehlerin',
+      stationen: [
+        {
+          id: 'p-1', ziel: 'wald', titel: 'Start', text: '{name} startet.',
+          wahl: [
+            { text: 'Weiter', ergebnis: { text: 'Weiter.', bindung: 1, schliesstAb: true } },
+            { text: 'Rasten', ergebnis: { text: 'Rast.', stimmung: 1 } },
+          ],
+        },
+        {
+          id: 'p-2', ziel: 'wald', titel: 'Ziel', text: '{name} endet.', amSelbenTag: true,
+          wahl: [
+            {
+              text: 'Probe', probe: { art: 'disziplin', kulisse: 'ranken', schwierigkeit: 40 },
+              ergebnis: { text: 'Geschafft.', bindung: 1, schliesstAb: true },
+              misslungen: { text: 'Daneben.', bindung: 0.5 },
+            },
+            { text: 'Umgehen', ergebnis: { text: 'Umgegangen.', stimmung: 1, schliesstAb: true } },
+            { text: 'Mutig', oeffnetDurch: { art: 'wesen', zug: 'mutig' }, ergebnis: { text: 'Mutig.', bindung: 2, beiname: 'x' as never, schliesstAb: true } },
+          ],
+        },
+      ],
+    };
+    expect(abenteuerDatenFehler(gueltig)).toEqual([]);
+    const anderesZiel: AbenteuerDef = { ...gueltig, stationen: [gueltig.stationen[0]!, { ...gueltig.stationen[1]!, ziel: 'kueste' }] };
+    expect(abenteuerDatenFehler(anderesZiel).join(';')).toMatch(/dasselbe Ziel/);
+    const zweiProben: AbenteuerDef = {
+      ...gueltig,
+      stationen: [
+        {
+          ...gueltig.stationen[0]!,
+          wahl: [
+            gueltig.stationen[0]!.wahl[0],
+            { text: 'Zweite Probe', probe: { art: 'disziplin', kulisse: 'ranken', schwierigkeit: 40 }, ergebnis: { text: 'Ok.', bindung: 1 }, misslungen: { text: 'Nein.', bindung: 0.5 } },
+          ],
+        },
+        gueltig.stationen[1]!,
+      ],
+    };
+    expect(abenteuerDatenFehler(zweiProben).join(';')).toMatch(/höchstens eine Probe/);
+    const offenerBeiname: AbenteuerDef = {
+      ...gueltig,
+      stationen: [gueltig.stationen[0]!, { ...gueltig.stationen[1]!, wahl: [gueltig.stationen[1]!.wahl[0], { text: 'Ohne Öffner', ergebnis: { text: 'Ok.', bindung: 1, beiname: 'x' as never, schliesstAb: true } }] }],
+    };
+    expect(abenteuerDatenFehler(offenerBeiname).join(';')).toMatch(/Beiname nur an geöffneter Wahl/);
+    const leererAbschluss: AbenteuerDef = {
+      ...gueltig,
+      stationen: [gueltig.stationen[0]!, { ...gueltig.stationen[1]!, wahl: [{ text: 'Leer', ergebnis: { text: 'Nichts.', schliesstAb: true } }, { text: 'Rast', ergebnis: { text: 'Rast.', stimmung: 1 } }] }],
+    };
+    expect(abenteuerDatenFehler(leererAbschluss).join(';')).toMatch(/Abschluss muss etwas bringen/);
   });
 
   it('Hinweise der Karte: die sicheren vorn, mindestens einer zusätzlich aus einem Gerücht', () => {
@@ -207,6 +300,7 @@ describe('Erreichbarkeit: keine Sackgasse, keine unerfüllbare Voraussetzung, ke
     expect([...a.geruechte].sort()).toEqual([...GERUECHT_IDS].sort());
     expect([...a.gegenstaende].sort()).toEqual([...GEGENSTAND_IDS].sort());
     for (const id of SCHATZSUCHE_IDS) for (const s of SCHATZSUCHEN[id].schritte) expect(a.erlebt[s.id], s.id).toBeDefined();
+    for (const id of ABENTEUER_IDS) for (const st of abenteuerDef(id).stationen) expect(a.erlebt[st.id], st.id).toBeDefined();
     // Teil 3: Die Szenen hinter gefertigten Schlüsseln werden erreicht, und jede Expedition ist irgendwann bekannt und ausgerüstet.
     for (const sz of WERKBANK_SZENEN) expect(a.erlebt[sz.id], sz.id).toBeDefined();
     for (const id of EXPEDITION_IDS) expect(alleErfuellt(EXPEDITIONEN[id].bekannt, a), id).toBe(true);
@@ -243,6 +337,41 @@ describe('Erreichbarkeit: keine Sackgasse, keine unerfüllbare Voraussetzung, ke
         }
       }
       // Rückwärts vom Ziel: von welchen Ständen aus ist der Schatz noch zu heben?
+      const fertig = new Set([...staende].filter(([, a]) => a.erlebt[ziel] !== undefined).map(([k]) => k));
+      expect(fertig.size, id).toBeGreaterThan(0);
+      let gewachsen = true;
+      while (gewachsen) {
+        gewachsen = false;
+        for (const [k, nach] of kanten) {
+          if (!fertig.has(k) && nach.some((n) => fertig.has(n))) {
+            fertig.add(k);
+            gewachsen = true;
+          }
+        }
+      }
+      expect([...staende.keys()].filter((k) => !fertig.has(k)), id).toEqual([]);
+    }
+    for (const id of ABENTEUER_IDS) {
+      const def = abenteuerDef(id);
+      const ketten = kettenSzenen({ art: 'abenteuer', id });
+      const szenen = AUSFLUG_SZENEN.filter((x) => ketten.some((s) => s.id === x.id)
+        || x.wahl.some((w) => w.ergebnis.geruecht === def.geruecht));
+      const start = normiert({ erlebt: {}, geruechte: [], gegenstaende: [] });
+      const ziel = def.stationen.at(-1)!.id;
+      const kanten = new Map<string, string[]>();
+      const staende = new Map<string, Ausflugsstand>([[schluessel(start), start]]);
+      const offen = [start];
+      while (offen.length > 0) {
+        const a = offen.pop()!;
+        const k = schluessel(a);
+        const nach = folgen(a, szenen);
+        kanten.set(k, nach.map(schluessel));
+        for (const b of nach) {
+          if (staende.has(schluessel(b))) continue;
+          staende.set(schluessel(b), b);
+          offen.push(b);
+        }
+      }
       const fertig = new Set([...staende].filter(([, a]) => a.erlebt[ziel] !== undefined).map(([k]) => k));
       expect(fertig.size, id).toBeGreaterThan(0);
       let gewachsen = true;
@@ -417,7 +546,7 @@ describe('Eine Schatzsuche Schritt für Schritt (Wrack in der Bucht)', () => {
     expect(s.ausfluege.geruechte).toEqual(['wrack']);
     const seite = abenteuerbuchSeite(s, 'kueste')!;
     const eintrag = seite.eintraege.find((e) => e.art === 'schatzsuche')!;
-    expect(eintrag).toMatchObject({ zustand: 'geruecht', neu: true, naechster: { ziel: 'kueste', titel: null, fehlt: ['Seil'] }, schritte: [] });
+    expect(eintrag).toMatchObject({ zustand: 'geruecht', neu: true, naechster: { ziel: 'kueste', titel: null, fehlt: ['Seil'], fehltIds: ['seil'] }, schritte: [] });
     // Ohne Seil kommt das Wrack nicht: am Ziel nur Alltägliches.
     expect(szeneMoeglich(SZENE('wrack-ebbe'), s.ausfluege)).toBe(false);
     // 2. Seil und Spaten beim Händler.

@@ -71,8 +71,8 @@ export {
   BEINAMEN, BEINAME_IDS, beinameDef, type BeinameDef, type BeinameId,
 } from './daten/abenteuer.ts';
 export {
-  SCHATZSUCHEN, SCHATZSUCHE_IDS, SCHATZSUCHE_DER_SZENE, ABENTEUER_DER_SZENE, AUSFLUG_SZENEN, schatzsucheSzenen, quelleAlsVoraussetzung,
-  type SchatzsucheDef, type SchatzsucheId, type SchatzsucheSchritt, type HinweisQuelle,
+  SCHATZSUCHEN, SCHATZSUCHE_IDS, SCHATZSUCHE_DER_SZENE, ABENTEUER_DER_SZENE, AUSFLUG_SZENEN, SZENEN_KETTEN, kettenSzenen, schatzsucheSzenen, quelleAlsVoraussetzung,
+  type SchatzsucheDef, type SchatzsucheId, type SchatzsucheSchritt, type HinweisQuelle, type SzenenKette, type KettenInfo,
 } from './daten/schatzsuchen.ts';
 export {
   ABENTEUER, ABENTEUER_IDS, abenteuerDef, abenteuerSzenen, type AbenteuerDef, type AbenteuerId, type AbenteuerStation,
@@ -153,7 +153,7 @@ export {
 } from './ausflug.ts';
 export { geruechtSpuren, pruefeGeruechtNachgehen, geheGeruechtNach, type GeruechtSpur } from './geruecht-spur.ts';
 export {
-  voraussetzungErfuellt, alleErfuellt, szeneMoeglich, ketteErfuellt, VORAUSSETZUNG_ROLLE,
+  voraussetzungErfuellt, alleErfuellt, fehlendeGegenstandIds, szeneFehlt, szeneMoeglich, ketteErfuellt, VORAUSSETZUNG_ROLLE,
 } from './voraussetzungen.ts';
 export {
   ausflugsProbe, probenSchwierigkeit, schatzkarte, sichereHinweise, quellenName,

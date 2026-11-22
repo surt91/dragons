@@ -12,26 +12,14 @@
  */
 import { ABENTEUER_TEXTE, GERUECHTE, type GeruechtId } from './daten/abenteuer.ts';
 import type { AusflugSzeneDef, AusflugszielId } from './daten/ausfluege.ts';
-import { ABENTEUER_IDS, abenteuerDef } from './daten/abenteuerketten.ts';
-import { AUSFLUG_SZENEN, SCHATZSUCHEN, SCHATZSUCHE_IDS } from './daten/schatzsuchen.ts';
+import { type KettenInfo, SZENEN_KETTEN } from './daten/schatzsuchen.ts';
 import { geruechtBezuege } from './abenteuerbuch.ts';
 import { type AusflugSzene, brichAuf, pruefeAusflug } from './ausflug.ts';
-import { fehlendeGegenstaende, fehltText, naechsteSzeneDerKette, szeneMoeglich } from './voraussetzungen.ts';
+import { naechsteSzeneDerKette, szeneFehlt } from './voraussetzungen.ts';
 import { type Spielstand, Spielfehler } from './typen.ts';
 
-/** Eine Kette, der man über ihr ankündigendes Gerücht nachgehen kann. */
-interface Kette {
-  readonly name: string;
-  readonly szenen: readonly AusflugSzeneDef[];
-}
-
-const szenenVon = (ids: readonly string[]): AusflugSzeneDef[] => ids.map((id) => AUSFLUG_SZENEN.find((x) => x.id === id)!);
-
-/** Je ankündigendem Gerücht seine Kette (abgeleitet aus den Tabellen der Schatzsuchen und Abenteuer). */
-const KETTE_DES_GERUECHTS: ReadonlyMap<GeruechtId, Kette> = new Map([
-  ...SCHATZSUCHE_IDS.map((id) => [SCHATZSUCHEN[id].geruecht, { name: SCHATZSUCHEN[id].name, szenen: szenenVon(SCHATZSUCHEN[id].schritte.map((x) => x.id)) }] as const),
-  ...ABENTEUER_IDS.map((id) => [abenteuerDef(id).geruecht, { name: abenteuerDef(id).name, szenen: szenenVon(abenteuerDef(id).stationen.map((x) => x.id)) }] as const),
-]);
+/** Je ankündigendem Gerücht seine Kette (eine Wahrheit aus `SZENEN_KETTEN`). */
+const KETTE_DES_GERUECHTS: ReadonlyMap<GeruechtId, KettenInfo> = new Map(SZENEN_KETTEN.map((k) => [k.geruecht, k]));
 
 /** Ein Gerücht, dem man nachgehen kann, mit dem Ziel seiner nächsten Szene. */
 export interface GeruechtSpur {
@@ -74,13 +62,7 @@ export function pruefeGeruechtNachgehen(stand: Spielstand, drachenId: string, ge
   if (typeof def === 'string') return def;
   const ausflug = pruefeAusflug(stand, drachenId, def.ziel);
   if (ausflug) return ausflug;
-  const a = stand.ausfluege;
-  if (szeneMoeglich(def, a)) return null;
-  const fehlt = new Set([
-    ...fehlendeGegenstaende(def.voraussetzungen, a),
-    ...def.wahl.flatMap((w) => (w.oeffnetDurch === undefined ? fehlendeGegenstaende(w.voraussetzungen, a) : [])),
-  ]);
-  return fehltText([...fehlt]);
+  return szeneFehlt(def, stand.ausfluege);
 }
 
 /** Die Gerüchte, denen das Gestüt nachgehen kann, mit Ziel und dem Sperrgrund für diesen Drachen. */

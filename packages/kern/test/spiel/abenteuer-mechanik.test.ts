@@ -6,7 +6,7 @@ import { describe, expect, it, vi } from 'vitest';
 import type { AusflugSzeneDef } from '../../src/spiel/daten/ausfluege.ts';
 import type { AbenteuerDef } from '../../src/spiel/daten/abenteuerketten.ts';
 import {
-  AUSFLUG_SZENEN, type AbenteuerId, type Drache, type Spielstand, abenteuerbuchSeite, abenteuerSzenen, beginneAusflug, geruechtBezuege,
+  AUSFLUG_SZENEN, type AbenteuerId, type Drache, type Spielstand, abenteuerbuchSeite, abenteuerSzenen, ausflugsProbe, beginneAusflug, geruechtBezuege,
   deserialisiere, laufenderAusflug, pruefeAusflugswahl, pruefeWeiter, serialisiere, sichtbareInfo, waehleImAusflug, wesenZuege,
 } from '../../src/index.ts';
 import { fuegeTierHinzu, leeresGestuet } from './hilfen.ts';
@@ -69,7 +69,18 @@ const TEST = vi.hoisted(() => {
         { id: 'tp-1', ziel: 'wald', titel: 'Station 1', text: '{name} am Fuß.', wahl: [w('Hinauf', true), w('Rasten'), { ...w('Mutig hindurch', true), oeffnetDurch: { art: 'wesen', zug: 'mutig' } }] },
         { id: 'tp-2', ziel: 'wald', titel: 'Station 2', text: '{name} am Hang.', amSelbenTag: true, wahl: [w('Weiter', true), w('Umkehren')] },
         { id: 'tp-3', ziel: 'wald', titel: 'Station 3', text: '{name} oben.', wahl: [w('Ankommen', true), w('Rasten')] },
-        { id: 'tp-4', ziel: 'wald', titel: 'Station 4', text: '{name} vor der Prüfung.', amSelbenTag: true, wahl: [w('Bestehen', true), w('Aufgeben')] },
+        {
+          id: 'tp-4', ziel: 'wald', titel: 'Station 4', text: '{name} vor der Prüfung.', amSelbenTag: true,
+          wahl: [
+            {
+              text: 'Bestehen',
+              probe: { art: 'disziplin', kulisse: 'ranken', schwierigkeit: 40 },
+              ergebnis: { text: 'Bestanden.', stimmung: 1, schliesstAb: true },
+              misslungen: { text: 'Nicht geklappt.', stimmung: 0 },
+            },
+            w('Aufgeben'),
+          ],
+        },
         { id: 'tp-5', ziel: 'wald', titel: 'Station 5', text: '{name} am Ziel.', amSelbenTag: true, wahl: [w('Danken', true), w('Teilen', true)] },
       ],
     },
@@ -183,8 +194,9 @@ describe('Folgeszene am selben Tag', () => {
     const r = waehleImAusflug(lauf, 0);
     expect(r.ergebnis.folge).toMatchObject({ szeneId: 'test-mittag', drachenId: id });
     expect(laufenderAusflug(r.stand)).toEqual(r.ergebnis.folge);
-    // Gespeicherte Form wie vorher: dieselben Felder, nur die Szene ist eine andere.
-    expect(r.stand.zuwendung.ausflug).toEqual({ ...lauf.zuwendung.ausflug, szene: 'test-mittag' });
+    // Laufender Ausflug merkt `folge: true`, damit die Grundbindung nur einmal je Tag zählt.
+    expect(r.stand.zuwendung.ausflug).toEqual({ ...lauf.zuwendung.ausflug, szene: 'test-mittag', folge: true });
+    expect(deserialisiere(serialisiere(r.stand)).zuwendung.ausflug).toEqual(r.stand.zuwendung.ausflug);
     expect(r.stand.zuwendung.tage).toEqual(lauf.zuwendung.tage);
     expect(pruefeWeiter(r.stand)).not.toBeNull();
     // Die Folgeszene bringt nur, was ihre Wahl bringt (hier keine Bindung).
@@ -194,6 +206,38 @@ describe('Folgeszene am selben Tag', () => {
     expect(r2.ergebnis.folge).toBeNull();
     expect(laufenderAusflug(r2.stand)).toBeNull();
     expect(r2.stand.ausfluege.erlebt['test-mittag']).toMatchObject({ anzahl: 1, abgeschlossen: s.woche });
+  });
+
+  it('scheitern → neuer Tag → Bindung: eine wiederholte Folgestation bringt am neuen Tag die volle Ausflugsbindung', () => {
+    const { s: s0, id } = gestuet();
+    let s: Spielstand = { ...s0, ausfluege: { ...s0.ausfluege, geruechte: ['gletscher'] } };
+    // Station 1–2 abschließen, damit Tag 2 bei Station 3 startet.
+    const t1a = beginneAusflug(s, id, 'wald');
+    const t1b = waehleImAusflug(t1a.stand, 0);
+    s = waehleImAusflug(t1b.stand, 0).stand;
+    // Tag 2: Station 3 → Folgestation 4 am selben Tag (`folge: true`); Probe scheitert → keine Grundbindung in Station 4.
+    const t2a = beginneAusflug({ ...s, woche: s.woche + 6 }, id, 'wald');
+    expect(t2a.szene.szeneId).toBe('tp-3');
+    const t2b = waehleImAusflug(t2a.stand, 0);
+    expect(t2b.ergebnis.folge?.szeneId).toBe('tp-4');
+    expect(t2b.stand.zuwendung.ausflug?.folge).toBe(true);
+    const bindungVorProbe = t2b.stand.drachen[id]!.bindung;
+    const gescheitert = waehleImAusflug(t2b.stand, 0, { punkte: 0 });
+    expect(gescheitert.ergebnis.probe?.gelungen).toBe(false);
+    expect(gescheitert.stand.drachen[id]!.bindung).toBe(bindungVorProbe);
+    expect(laufenderAusflug(gescheitert.stand)).toBeNull();
+    // Neuer Tag: Station 4 beginnt als Erststation (`folge` fehlt) → volle Grundbindung des Ausflugs.
+    const t3 = beginneAusflug({ ...gescheitert.stand, woche: gescheitert.stand.woche + 6 }, id, 'wald');
+    expect(t3.szene.szeneId).toBe('tp-4');
+    expect(t3.stand.zuwendung.ausflug?.folge).toBeUndefined();
+    const bindungNeuerTag = t3.stand.drachen[id]!.bindung;
+    const p = ausflugsProbe(t3.stand, 0)!;
+    if (p.art !== 'disziplin' || p.disziplin !== 'zielschiessen') throw new Error('Schießprobe erwartet');
+    const gelungen = waehleImAusflug(t3.stand, 0, { punkte: p.schwelle });
+    expect(gelungen.ergebnis.probe?.gelungen).toBe(true);
+    expect(gelungen.stand.drachen[id]!.bindung).toBeGreaterThan(bindungNeuerTag);
+    expect(gelungen.ergebnis.folge?.szeneId).toBe('tp-5');
+    expect(gelungen.stand.zuwendung.ausflug?.folge).toBe(true);
   });
 
   it('ohne Folge endet der Tag; eine Folgeszene, die gerade nicht möglich ist, auch', () => {
@@ -235,7 +279,9 @@ describe('Abenteuer als Tabelle', () => {
       const szenen = [b.szene.szeneId];
       let x = b.stand;
       for (const wahl of wahlen) {
-        const r = waehleImAusflug(x, wahl);
+        const p = ausflugsProbe(x, wahl);
+        const ausfuehrung = p && p.art === 'disziplin' && p.disziplin === 'zielschiessen' ? { punkte: p.schwelle } : undefined;
+        const r = waehleImAusflug(x, wahl, ausfuehrung);
         x = r.stand;
         if (r.ergebnis.folge) szenen.push(r.ergebnis.folge.szeneId);
       }

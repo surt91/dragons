@@ -664,6 +664,11 @@ export interface LaufenderAusflug {
   /** Szene (`AUSFLUG_SZENEN`). */
   readonly szene: string;
   readonly woche: number;
+  /**
+   * Folgeszene am selben Tag (ADR 0032): Der Ausflug hat seine Grundbindung schon in der Szene davor gebracht.
+   * Fehlt das Feld (Erststation eines Ausflugs, ältere Stände), zählt die volle Bindung des Ausflugs.
+   */
+  readonly folge?: true;
 }
 
 /**

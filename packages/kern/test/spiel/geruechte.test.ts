@@ -4,8 +4,9 @@
  */
 import { describe, expect, it } from 'vitest';
 import {
-  AUSFLUG_SZENEN, GERUECHTE, GERUECHT_IDS, type GeruechtId, type Spielstand, SCHATZSUCHEN, SCHATZSUCHE_IDS, Spielfehler, geheGeruechtNach,
-  geruechtBezuege, geruechtSpuren, laufenderAusflug, pruefeGeruechtNachgehen, waehleImAusflug,
+  AUSFLUG_SZENEN, GERUECHTE, GERUECHT_IDS, type GeruechtId, type Spielstand, SCHATZSUCHEN, SCHATZSUCHE_IDS, SZENEN_KETTEN, Spielfehler,
+  geheGeruechtNach, geruechtBezuege, geruechtSpuren, kettenSzenen, laufenderAusflug, pruefeGeruechtNachgehen, szeneFehlt, szeneMoeglich,
+  waehleImAusflug,
 } from '../../src/index.ts';
 import type { AusflugSzeneDef, AusflugVoraussetzung } from '../../src/spiel/daten/ausfluege.ts';
 import { fuegeTierHinzu, leeresGestuet, reich } from './hilfen.ts';
@@ -120,5 +121,41 @@ describe('Nr. 31: einem Gerücht nachgehen', () => {
     const jung = { ...s0, drachen: { ...s0.drachen, [a]: { ...s0.drachen[a]!, bindung: 0 } } };
     const s = { ...jung, ausfluege: { ...jung.ausfluege, geruechte: ['steinkreis' as const], gegenstaende: ['proviant' as const] } };
     expect(pruefeGeruechtNachgehen(s, a, 'steinkreis')).toMatch(/^Nur im Flug/);
+  });
+
+  it('szeneFehlt ist die genaue Umkehrung von szeneMoeglich und wirft alternative Wahlen nicht zusammen', () => {
+    const basis = AUSFLUG_SZENEN[0]!;
+    const [w0, w1] = basis.wahl;
+    // Szene verlangt Seil; Wahl 0 verlangt Laterne, Wahl 1 nichts → es fehlt nur das Seil, nicht die Laterne.
+    const szeneMitFreierWahl: AusflugSzeneDef = {
+      ...basis, id: 'test-szene-seil',
+      voraussetzungen: [{ art: 'gegenstand', gegenstand: 'seil' }],
+      wahl: [{ ...w0, voraussetzungen: [{ art: 'gegenstand', gegenstand: 'laterne' }] }, w1],
+    };
+    const leer = { erlebt: {}, geruechte: [], gegenstaende: [] };
+    expect(szeneMoeglich(szeneMitFreierWahl, leer)).toBe(false);
+    expect(szeneFehlt(szeneMitFreierWahl, leer)).toBe('Dafür fehlt euch: Seil.');
+    const mitSeil = { ...leer, gegenstaende: ['seil' as const] };
+    expect(szeneMoeglich(szeneMitFreierWahl, mitSeil)).toBe(true);
+    expect(szeneFehlt(szeneMitFreierWahl, mitSeil)).toBeNull();
+    // Zwei alternative Wahlen mit unterschiedlicher Ausrüstung → nennt nur die knappere Wahl, nicht beide zusammen.
+    const alternativ: AusflugSzeneDef = {
+      ...basis, id: 'test-alternativ', voraussetzungen: undefined,
+      wahl: [
+        { ...w0, voraussetzungen: [{ art: 'gegenstand', gegenstand: 'laterne' }, { art: 'gegenstand', gegenstand: 'spaten' }] },
+        { ...w1, voraussetzungen: [{ art: 'gegenstand', gegenstand: 'seil' }] },
+      ],
+    };
+    expect(szeneFehlt(alternativ, leer)).toBe('Dafür fehlt euch: Seil.');
+    expect(szeneFehlt(alternativ, mitSeil)).toBeNull();
+    // Abgeschlossene Szene: nicht möglich und nicht null.
+    const fertig = { ...mitSeil, erlebt: { 'test-alternativ': { anzahl: 1, ersteWoche: 0, ersterDrache: 'D1', gewaehlt: [1], abgeschlossen: 0 } } };
+    expect(szeneMoeglich(alternativ, fertig)).toBe(false);
+    expect(szeneFehlt(alternativ, fertig)).not.toBeNull();
+    // Gemeinsame Ketten-Daten liefern alle Schritte in Reihenfolge.
+    for (const id of SCHATZSUCHE_IDS) {
+      expect(kettenSzenen({ art: 'schatzsuche', id }).map((x) => x.id)).toEqual(SCHATZSUCHEN[id].schritte.map((x) => x.id));
+    }
+    expect(SZENEN_KETTEN.filter((k) => k.art === 'schatzsuche')).toHaveLength(SCHATZSUCHE_IDS.length);
   });
 });

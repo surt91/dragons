@@ -289,3 +289,43 @@ export const ABENTEUER_DER_SZENE: ReadonlyMap<string, AbenteuerId> = new Map(
 export const SCHATZSUCHE_DER_SZENE: ReadonlyMap<string, SchatzsucheId> = new Map(
   SCHATZSUCHE_IDS.flatMap((id) => SCHATZSUCHEN[id].schritte.map((s) => [s.id, id] as const)),
 );
+
+const SZENEN_NACH_ID: ReadonlyMap<string, AusflugSzeneDef> = new Map(AUSFLUG_SZENEN.map((x) => [x.id, x]));
+
+/** Verweis auf eine Kette von Ausflugsszenen (Schatzsuche oder Abenteuer). */
+export type SzenenKette =
+  | { readonly art: 'schatzsuche'; readonly id: SchatzsucheId }
+  | { readonly art: 'abenteuer'; readonly id: AbenteuerId };
+
+/** Eine Kette von Ausflugsszenen mit ihrem ankündigenden Gerücht (für Abenteuerbuch und „Gerücht nachgehen“). */
+export interface KettenInfo {
+  readonly art: SzenenKette['art'];
+  readonly id: SchatzsucheId | AbenteuerId;
+  readonly name: string;
+  readonly geruecht: GeruechtId;
+  readonly szenen: readonly AusflugSzeneDef[];
+}
+
+/**
+ * Die Ausflugsszenen einer Kette in ihrer Reihenfolge (eine Wahrheit für Abenteuerbuch und „Gerücht nachgehen“).
+ * Kommt eine neue Kettenart hinzu, meldet sich der Compiler hier mit einem Typfehler.
+ */
+export function kettenSzenen(kette: SzenenKette): readonly AusflugSzeneDef[] {
+  switch (kette.art) {
+    case 'schatzsuche': return SCHATZSUCHEN[kette.id].schritte.map((s) => SZENEN_NACH_ID.get(s.id)!);
+    case 'abenteuer': return abenteuerDef(kette.id).stationen.map((st) => SZENEN_NACH_ID.get(st.id)!);
+    default: return kette satisfies never;
+  }
+}
+
+/** Alle Ketten von Ausflugsszenen (Schatzsuchen und Abenteuer) mit Name, ankündigendem Gerücht und Szenen. */
+export const SZENEN_KETTEN: readonly KettenInfo[] = [
+  ...SCHATZSUCHE_IDS.map((id): KettenInfo => ({
+    art: 'schatzsuche', id, name: SCHATZSUCHEN[id].name, geruecht: SCHATZSUCHEN[id].geruecht,
+    szenen: kettenSzenen({ art: 'schatzsuche', id }),
+  })),
+  ...ABENTEUER_IDS.map((id): KettenInfo => ({
+    art: 'abenteuer', id, name: abenteuerDef(id).name, geruecht: abenteuerDef(id).geruecht,
+    szenen: kettenSzenen({ art: 'abenteuer', id }),
+  })),
+];

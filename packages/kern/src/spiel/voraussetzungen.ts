@@ -2,7 +2,7 @@
  * Voraussetzungen von Ausflugsszenen und Wahlen (design/systeme/abenteuer.md), ausgewertet gegen `stand.ausfluege`.
  * Eigenes Modul, damit Ausflug, Proben und Abenteuerbuch sie gleich lesen, ohne einander zu kennen.
  */
-import { ABENTEUER_TEXTE, GEGENSTAENDE } from './daten/abenteuer.ts';
+import { ABENTEUER_TEXTE, GEGENSTAENDE, type GegenstandId } from './daten/abenteuer.ts';
 import type { AusflugSzeneDef, AusflugVoraussetzung } from './daten/ausfluege.ts';
 import type { Ausflugsstand } from './typen.ts';
 
@@ -31,16 +31,21 @@ export const VORAUSSETZUNG_ROLLE = {
   gegenstand: 'ausruestung',
 } as const satisfies Readonly<Record<AusflugVoraussetzung['art'], 'kette' | 'ausruestung'>>;
 
-/** Fehlende Ausrüstung einer Liste von Voraussetzungen, in Worten („Laterne“). */
-export function fehlendeGegenstaende(liste: readonly AusflugVoraussetzung[] | undefined, a: Ausflugsstand): string[] {
+/** Fehlende Ausrüstung einer Liste von Voraussetzungen als Gegenstands-IDs (`GEGENSTAENDE`). */
+export function fehlendeGegenstandIds(liste: readonly AusflugVoraussetzung[] | undefined, a: Ausflugsstand): GegenstandId[] {
   return (liste ?? []).flatMap((v) => {
     if (VORAUSSETZUNG_ROLLE[v.art] !== 'ausruestung' || voraussetzungErfuellt(v, a)) return [];
     switch (v.art) {
-      case 'gegenstand': return [GEGENSTAENDE[v.gegenstand].name];
+      case 'gegenstand': return [v.gegenstand];
       case 'erlebt': case 'abgeschlossen': case 'geruecht': return [];
       default: return v satisfies never;
     }
   });
+}
+
+/** Fehlende Ausrüstung einer Liste von Voraussetzungen, in Worten („Laterne“). */
+export function fehlendeGegenstaende(liste: readonly AusflugVoraussetzung[] | undefined, a: Ausflugsstand): string[] {
+  return fehlendeGegenstandIds(liste, a).map((id) => GEGENSTAENDE[id].name);
 }
 
 /** Erfüllt, was zur Kette gehört (ohne Ausrüstung)? */
@@ -54,12 +59,32 @@ export function alleErfuellt(liste: readonly AusflugVoraussetzung[] | undefined,
 }
 
 /**
+ * Warum die Szene gerade nicht vorkommen kann, oder `null`, wenn sie möglich ist (eine Wahrheit mit `szeneMoeglich`).
+ * Nennt fehlende Ausrüstung der Szene und – nur wenn keine freie Wahl möglich ist – die der freien Wahl mit den
+ * wenigsten fehlenden Gegenständen.
+ */
+export function szeneFehlt(def: AusflugSzeneDef, a: Ausflugsstand): string | null {
+  if (a.erlebt[def.id]?.abgeschlossen !== undefined) return ABENTEUER_TEXTE.geruechtErledigt;
+  const szeneOk = alleErfuellt(def.voraussetzungen, a);
+  const frei = def.wahl.filter((w) => w.oeffnetDurch === undefined);
+  const wahlOk = frei.some((w) => alleErfuellt(w.voraussetzungen, a));
+  if (szeneOk && wahlOk) return null;
+  const wahlFehlt = wahlOk
+    ? []
+    : frei
+      .filter((w) => ketteErfuellt(w.voraussetzungen, a))
+      .map((w) => fehlendeGegenstaende(w.voraussetzungen, a))
+      .sort((x, y) => x.length - y.length)[0] ?? [];
+  const fehlt = [...new Set([...fehlendeGegenstaende(def.voraussetzungen, a), ...wahlFehlt])];
+  return fehltText(fehlt);
+}
+
+/**
  * Kann die Szene vorkommen? Voraussetzungen erfüllt, nicht abgeschlossen, mindestens eine Wahl möglich, die jedem
  * Drachen offen steht (eine vom Drachen geöffnete Wahl zählt nicht, ADR 0032: sonst säße ein anderer Drache fest).
  */
 export function szeneMoeglich(def: AusflugSzeneDef, a: Ausflugsstand): boolean {
-  return a.erlebt[def.id]?.abgeschlossen === undefined && alleErfuellt(def.voraussetzungen, a)
-    && def.wahl.some((w) => w.oeffnetDurch === undefined && alleErfuellt(w.voraussetzungen, a));
+  return szeneFehlt(def, a) === null;
 }
 
 /**

@@ -56,8 +56,8 @@ import {
   startaussicht, stellePersonalEin, trageAusZuchtbuch, trageInZuchtbuchEin, uebeTechnik, vergleicheAussehen,
   verkaufeDrache, vermittleDrache, verpaareDrachen, verpaarungsvorschau, waehleImAusflug, weisePlanZu, weiter, werteStartAus,
   zuchtbuch, zuchtnotizbuch, haltInfo, neuesSpiel, type NeuesSpielOptionen, START_PLAENE, type WeiterErgebnis, type SpielArt, erzeugeGruender, rassestandard,
-  SCHATZSUCHE_DER_SZENE, abenteuerbuch, abenteuerbuchSeite, alsLeistung, ausflugsProbe, ergebnisBeiP, gegenstandsAngebot, kaufeGegenstand,
-  type ProbenAusfuehrung, type ProbenEinschaetzung, WERKBANK_SZENEN, werkbank, pruefeFertigen, fertige, expeditionen, expeditionsPlanung, brecheAuf,
+  AUSFLUG_SZENEN, type AusflugSzene, type WahlIndex, wahlAn, abenteuerbuch, abenteuerbuchSeite, alsLeistung, ausflugsProbe, ergebnisBeiP, gegenstandsAngebot, kaufeGegenstand,
+  type ProbenAusfuehrung, type ProbenEinschaetzung, werkbank, pruefeFertigen, fertige, expeditionen, expeditionsPlanung, brecheAuf,
   schonungsGrund, wertetAlsLiga, type Ligaausgang,
 } from '../src/index.ts';
 
@@ -765,7 +765,8 @@ export function erzeugeSpieler(profil: Spielerprofil, seed: number): Spieler {
       const startfaehig = stallDrachen(s).filter((d) => ['halbstarker', 'adult'].includes(lebensphase(d, s.woche)));
       const stamm = stammstarter(s);
       // Zuchtorientiert eher Techniken für die Starter, bindungsorientiert eher Ausflüge.
-      // Wartet ein Schritt einer Schatzsuche, geht der Ausflug vor.
+      // Wartet ein Schritt einer Schatzsuche oder eines Abenteuers (nach Ausrüsten), geht der Ausflug vor.
+      s = ruesteAus(s, tue);
       const technikZuerst = abenteuerZiele(s).length === 0 && (zucht ? tagRunde % 3 !== 2 : tagRunde % 3 === 0);
       tagRunde++;
       const technik = technikZuerst ? waehleTechnik(s, startfaehig.filter((d) => stamm.has(d.id))) : null;
@@ -774,20 +775,26 @@ export function erzeugeSpieler(profil: Spielerprofil, seed: number): Spieler {
         tue('tag', { tag: 'technik', drachenId: technik.drachenId });
         continue;
       }
-      s = ruesteAus(s, tue);
       const ausflug = waehleAusflug(s);
       if (ausflug) {
         const b = beginneAusflug(s, ausflug.drachenId, ausflug.ziel);
-        const zufaellig = zufall.chance(0.5) ? 0 : 1;
-        const bevorzugt = SCHATZSUCHE_DER_SZENE.has(b.szene.szeneId) || WERKBANK_SZENEN.some((x) => x.id === b.szene.szeneId) ? 0 : zufaellig;
-        // Stelle in der gezeigten Liste; gewählt wird mit dem Index der Wahl (geöffnete Wahlen können fehlen).
-        const wahl = b.szene.wahl[b.szene.wahl[bevorzugt]!.moeglich ? bevorzugt : 1 - bevorzugt]!.index;
+        const geldVorher = b.stand.gestuet.geld;
         const fundeVorher = b.stand.trophaeenzimmer?.fundstuecke.length ?? 0;
-        const r = waehleImAusflug(b.stand, wahl, probeSpielen(b.stand, wahl));
-        s = r.stand;
+        let aktuell: AusflugSzene | null = b.szene;
+        let standAusflug = b.stand;
+        let probe: Handlung['probe'];
+        let schritte = 0;
+        while (aktuell && schritte++ < 20) {
+          const wahl = waehleAusflugsWahl(aktuell);
+          const r = waehleImAusflug(standAusflug, wahl, probeSpielen(standAusflug, wahl));
+          standAusflug = r.stand;
+          if (r.ergebnis.probe) probe = { art: r.ergebnis.probe.art, gelungen: r.ergebnis.probe.gelungen };
+          aktuell = r.ergebnis.folge;
+        }
+        s = standAusflug;
         tue('tag', {
-          tag: 'ausflug', drachenId: ausflug.drachenId, gold: Math.round((s.gestuet.geld - b.stand.gestuet.geld) * 10) / 10,
-          ...(r.ergebnis.probe ? { probe: { art: r.ergebnis.probe.art, gelungen: r.ergebnis.probe.gelungen } } : {}),
+          tag: 'ausflug', drachenId: ausflug.drachenId, gold: Math.round((s.gestuet.geld - geldVorher) * 10) / 10,
+          ...(probe ? { probe } : {}),
           ...((s.trophaeenzimmer?.fundstuecke.length ?? 0) > fundeVorher ? { schatz: true } : {}),
         });
         continue;
@@ -814,24 +821,52 @@ export function erzeugeSpieler(profil: Spielerprofil, seed: number): Spieler {
     return optionen.sort((a, b) => b.wert - a.wert)[0] ?? null;
   }
 
+  /** Bevorzugte Wahl in einer Ausflugsszene: eine abschließende Wahl aus den Daten zuerst, sonst zufällig unter den möglichen. */
+  function waehleAusflugsWahl(szene: AusflugSzene): WahlIndex {
+    const moeglich = szene.wahl.filter((w) => w.moeglich);
+    const def = AUSFLUG_SZENEN.find((x) => x.id === szene.szeneId);
+    const abschluss = def ? moeglich.find((w) => wahlAn(def, w.index)?.ergebnis.schliesstAb === true) : undefined;
+    if (abschluss) return abschluss.index;
+    return moeglich[zufall.ganzzahl(0, moeglich.length - 1)]!.index;
+  }
+
   /**
-   * Ziele, an denen laut Abenteuerbuch ein Schritt einer Schatzsuche wartet und nichts mehr fehlt, oder eine Szene, die
-   * ein gefertigter Schlüssel öffnet (im Buch als bekannt, noch nicht erlebt).
+   * Ziele, an denen laut Abenteuerbuch ein Schritt einer Schatzsuche oder eines Abenteuers wartet und nichts mehr fehlt,
+   * oder eine Szene, die ein gefertigter Schlüssel öffnet (im Buch als bekannt, noch nicht erlebt).
    */
   function abenteuerZiele(s: Spielstand): string[] {
     return abenteuerbuch(s).seiten.flatMap((p) => p.eintraege.flatMap((e) => {
-      if (e.art === 'schatzsuche') return e.naechster && e.naechster.fehlt.length === 0 ? [e.naechster.ziel] : [];
-      if (e.art === 'szene') return e.zustand === 'geruecht' ? [p.ziel] : [];
-      return [];
+      switch (e.art) {
+        case 'schatzsuche':
+        case 'abenteuer':
+          return e.naechster && e.naechster.fehltIds.length === 0 ? [e.naechster.ziel] : [];
+        case 'szene':
+          return e.zustand === 'geruecht' ? [p.ziel] : [];
+        case 'expedition':
+          return [];
+        default:
+          return e satisfies never;
+      }
     }));
   }
 
   /** Kauft beim Händler, was laut Abenteuerbuch für den nächsten Schritt fehlt (wenn die Reserve bleibt). */
   function ruesteAus(s0: Spielstand, tue: Tue): Spielstand {
     let s = s0;
-    const fehlt = abenteuerbuch(s).seiten.flatMap((p) => p.eintraege).flatMap((e) => (e.art === 'schatzsuche' && e.naechster ? e.naechster.fehlt : []));
-    for (const name of new Set(fehlt)) {
-      const g = gegenstandsAngebot(s).find((x) => x.name === name && x.grund === null);
+    const fehlt = abenteuerbuch(s).seiten.flatMap((p) => p.eintraege).flatMap((e) => {
+      switch (e.art) {
+        case 'schatzsuche':
+        case 'abenteuer':
+          return e.naechster ? e.naechster.fehltIds : [];
+        case 'szene':
+        case 'expedition':
+          return [];
+        default:
+          return e satisfies never;
+      }
+    });
+    for (const id of new Set(fehlt)) {
+      const g = gegenstandsAngebot(s).find((x) => x.id === id && x.grund === null);
       if (!g || s.gestuet.geld - g.preis! < reserve(s)) continue;
       s = kaufeGegenstand(s, g.id);
       tue('ausruestung', { gold: -g.preis!, text: g.id });

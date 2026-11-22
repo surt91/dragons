@@ -55,12 +55,6 @@ import { type Ausflugsstand, type Drache, type Spielstand, Spielfehler } from '.
 
 import { abwesenheitsGrund } from './unterwegs.ts';
 
-/**
- * Szenen, die ein Ergebnis als Folgeszene nennt (ADR 0032): Der Ausflug selbst hat seine Bindung schon in der Szene
- * davor gebracht, hier zählt nur die der Wahl.
- */
-const FOLGESZENEN: ReadonlySet<string> = new Set(AUSFLUG_SZENEN.flatMap((x) => x.wahl.flatMap((w: AusflugWahlDef) => [w.ergebnis.folge, w.misslungen?.folge]).flatMap((f) => (f ? [f] : []))));
-
 export interface AusflugszielInfo {
   readonly id: AusflugszielId;
   readonly name: string;
@@ -358,8 +352,8 @@ export function waehleImAusflug(
   const wirkungen: string[] = [];
   if (probe) wirkungen.push(`${probe.name}: ${probe.gelungen ? 'gelungen' : 'misslungen'}`);
 
-  // Bindung: der Ausflug selbst (nicht noch einmal in einer Folgeszene) und die Wahl.
-  const b = tagesBindung(d, s.woche, (FOLGESZENEN.has(def.id) ? 0 : TAETIGKEITEN.ausflug.bindung) + (e.bindung ?? 0));
+  // Bindung: der Ausflug selbst (nicht noch einmal in einer Folgeszene am selben Tag) und die Wahl.
+  const b = tagesBindung(d, s.woche, (a.folge ? 0 : TAETIGKEITEN.ausflug.bindung) + (e.bindung ?? 0));
   d = b.drache;
   wirkungen.push(`Bindung +${zahlText(b.zuwachs)}`);
   if (e.erfahrung) {
@@ -420,7 +414,7 @@ export function waehleImAusflug(
   d = froher(d);
   s = mitTagesStimmung(mitDrache(glueck?.stand ?? besonderes?.stand ?? s, d), d.id, stimmung);
   const ausfluege = vermerkeSzene(aufgenommen.ausfluege, def, index, d.id, a.woche, e.schliesstAb === true);
-  // Folgeszene am selben Tag: Sie ersetzt die laufende Szene; die gespeicherte Form des Ausflugs bleibt.
+  // Folgeszene am selben Tag: Sie ersetzt die laufende Szene (`folge: true`, keine zweite Grundbindung).
   const folgeDef = e.folge === undefined ? undefined : AUSFLUG_SZENEN.find((x) => x.id === e.folge);
   const folge = folgeDef && szeneMoeglich(folgeDef, ausfluege) ? folgeDef : null;
   s = {
@@ -428,7 +422,7 @@ export function waehleImAusflug(
     gestuet: { ...s.gestuet, geld: Math.round((s.gestuet.geld + gold) * 10) / 10 },
     zuwendung: {
       ...s.zuwendung,
-      ausflug: folge ? { ...a, szene: folge.id } : null,
+      ausflug: folge ? { ...a, szene: folge.id, folge: true } : null,
       ...(folge ? { szenen: [...s.zuwendung.szenen, folge.id].slice(-2 * AUSFLUG.erinnerung) } : {}),
     },
     ausfluege,

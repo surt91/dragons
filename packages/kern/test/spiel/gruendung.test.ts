@@ -5,11 +5,13 @@
 import { describe, expect, it } from 'vitest';
 import {
   GEN_KATALOG, GRUENDUNGSMARKT, GRUENDUNG_GRUENDE, GRUENDUNG_JE_GRAD, IDEALSTANDARD, SCHWIERIGKEIT_REIHENFOLGE, SPIEL_ARTEN, WAPPEN_VORGABE,
-  WERKSTATT_KOSTEN, type GruenderEntwurf, type GruenderPaar, type SpielArt, allelKosten, deserialisiere, entwurfGenotyp, erzeugeZufall,
+  WERKSTATT_KOSTEN, type GruenderEntwurf, type GruenderPaar, type SpielArt, allelKosten, deserialisiere, dominanzRang, entwurfGenotyp, erzeugeZufall,
   genotyp, gruendungsArten, gruendungsmarkt, gruendungsPunkte, istWaehlbar, neuesSpiel, pruefeGruenderpaar, pruefeMarktwahl, pruefeNeuesSpiel,
   pruefeUrkunde, punktestand, serialisiere, setzeEntwurfGen, stallDrachen, urkundeVon, wandstuecke, werkstattGene, wildFrequenzen,
   wildtypEntwurf, zufallsPaar,
 } from '../../src/index.ts';
+
+import { begrenzteMap } from '../../src/spiel/grundlagen.ts';
 
 const SEEDS = [1, 2, 3, 7, 42];
 const wildPaar = (art: SpielArt): GruenderPaar => [wildtypEntwurf(art, 'weiblich', 1), wildtypEntwurf(art, 'maennlich', 2)];
@@ -118,8 +120,7 @@ describe('Gene der Werkstatt', () => {
           case 'dominanz': {
             expect(locus.art).toBe('mendel');
             expect(e.raenge.flat().sort()).toEqual(gen.allele.map((a) => a.id).sort());
-            const rang = (id: string) => GEN_KATALOG.allele[gen.locus]![id]!.dominanz ?? 0;
-            for (let i = 1; i < e.raenge.length; i++) expect(rang(e.raenge[i - 1]![0]!)).toBeGreaterThan(rang(e.raenge[i]![0]!));
+            for (let i = 1; i < e.raenge.length; i++) expect(dominanzRang(locus, e.raenge[i - 1]![0]!)).toBeGreaterThan(dominanzRang(locus, e.raenge[i]![0]!));
             break;
           }
           case 'intermediaer': expect(['mendel', 'parameter']).toContain(locus.art); break;
@@ -139,6 +140,20 @@ describe('Gene der Werkstatt', () => {
     expect(ur.beschreibung).toBeTruthy();
     expect(fluegel.erbweise.art === 'dominanz' && fluegel.erbweise.raenge.at(-1)).toEqual(['urschwinge']);
     expect(fluegel.verdecktDurch).toEqual({ gen: 'Flügelanlage', allel: 'flügellos' });
+  });
+
+  it('begrenzteMap hält eine feste Obergrenze ein und verdrängt den ältesten Eintrag', () => {
+    const cache = begrenzteMap<string, number>(2);
+    let berechnungen = 0;
+    expect(cache.hole('a', () => ++berechnungen)).toBe(1);
+    expect(cache.hole('a', () => ++berechnungen)).toBe(1);
+    expect(cache.hole('b', () => ++berechnungen)).toBe(2);
+    expect(cache.size).toBe(2);
+    expect(cache.hole('c', () => ++berechnungen)).toBe(3);
+    expect(cache.size).toBe(2);
+    expect(cache.get('a')).toBeUndefined();
+    expect(cache.get('b')).toBe(2);
+    expect(cache.get('c')).toBe(3);
   });
 });
 

@@ -11,6 +11,7 @@ import { erwarteteInzucht, erzeugeVerwandtschaftsrechner } from '../abstammung.t
 import { ERBKRANKHEITEN, type ErbkrankheitId } from '../daten/erbkrankheiten.ts';
 import { werteLociAus, ausgepraegteIds } from '../genetik/ausdruck.ts';
 import { elementAuspraegung } from '../genetik/element.ts';
+import { dominanzRang, erbweise } from '../genetik/erbgang.ts';
 import { genotyp } from '../genetik/genom.ts';
 import { GEN_KATALOG, locusDef } from '../genetik/katalog.ts';
 import type { AllelId, Genom, LocusId } from '../genetik/typen.ts';
@@ -150,8 +151,9 @@ export function zuchtnotizbuch(stand: Spielstand): Readonly<Record<string, Reado
 
   for (const locus of NOTIZBUCH_LOCI) {
     const def = locusDef(locus);
-    const tiefste = Math.min(...def.allele.map((a) => a.dominanz ?? 0));
-    const rezessiv = def.allele.filter((a) => (a.dominanz ?? 0) === tiefste).map((a) => a.id);
+    const e = erbweise(def);
+    if (e.art !== 'dominanz') continue;
+    const rezessiv = e.raenge.at(-1)!;
     if (rezessiv.length !== 1) continue;
     const r = rezessiv[0]!;
     const zeigt = (id: string) => sichtbar.get(id)?.[locus] ?? [];
@@ -606,6 +608,6 @@ function auspraegungText(locus: LocusId, allele: readonly AllelId[]): string | n
   if (def.art !== 'mendel') return null;
   if (def.mischerbigName && new Set(allele).size > 1) return def.mischerbigName;
   const defs = allele.map((id) => def.allele.find((a) => a.id === id)!);
-  const hoechste = Math.max(...defs.map((a) => a.dominanz ?? 0));
-  return [...new Set(defs.filter((a) => (a.dominanz ?? 0) === hoechste).map((a) => a.name))].sort().join(' + ');
+  const hoechste = Math.max(...defs.map((a) => dominanzRang(def, a)));
+  return [...new Set(defs.filter((a) => dominanzRang(def, a) === hoechste).map((a) => a.name))].sort().join(' + ');
 }

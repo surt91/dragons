@@ -1,6 +1,7 @@
 import type { Bauplan } from '../aussehen.ts';
 import { ERBKRANKHEITEN, type ErbkrankheitId } from '../daten/erbkrankheiten.ts';
 import { EXPRESSIONS_PARAMETER, type ExpressionsParameter } from '../daten/parameter.ts';
+import { dominanzRang } from './erbgang.ts';
 import { allele } from './genom.ts';
 import { GEN_KATALOG, type Katalog } from './katalog.ts';
 import type { Allel, AllelDef, Genom, LocusDef, LocusId } from './typen.ts';
@@ -31,8 +32,8 @@ export function werteLociAus(genom: Genom, katalog: Katalog = GEN_KATALOG): Ausd
     const defs = paar.map((a) => katalog.allele[locus.id]![a.id]!);
     let ausgepraegt: readonly AllelDef[] = defs;
     if (locus.art === 'mendel') {
-      const hoechster = Math.max(...defs.map((d) => d.dominanz ?? 0));
-      ausgepraegt = defs.filter((d) => (d.dominanz ?? 0) === hoechster);
+      const hoechster = Math.max(...defs.map((d) => dominanzRang(locus, d)));
+      ausgepraegt = defs.filter((d) => dominanzRang(locus, d) === hoechster);
     }
     const summe = locus.art === 'additiv'
       ? defs.reduce((s, d) => s + (d.wert ?? 0), 0) * (defs.length === 1 ? 2 : 1)

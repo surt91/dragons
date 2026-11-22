@@ -8,6 +8,7 @@ import {
   locusAusdruck, mischerbigkeit, werteLociAus,
 } from './ausdruck.ts';
 import { type ElementAuspraegung, elementAuspraegung } from './element.ts';
+import { dominanzRang } from './erbgang.ts';
 import { GEN_KATALOG, type Katalog } from './katalog.ts';
 import type { AllelId, AttributId, Gengruppe, Genom, LocusId, Wirkung, WirkungsZiel } from './typen.ts';
 
@@ -166,14 +167,14 @@ function seltenheitsPunkte(ausdruck: Ausdruck, element: ElementAuspraegung): num
   let punkte = element.fixiert ? 25 : element.hybrid ? 10 : 0;
   for (const a of Object.values(ausdruck)) {
     if (a.maskiert) continue;
-    const hoechsteDominanz = Math.max(...a.locus.allele.map((d) => d.dominanz ?? 0));
+    const hoechsteDominanz = Math.max(...a.locus.allele.map((d) => dominanzRang(a.locus, d)));
     for (const id of ausgepraegteIds(a)) {
       const def = a.ausgepraegt.find((d) => d.id === id)!;
       if (def.entstehung === 'mutation') { punkte += 40; continue; }
       if (!SICHTBARE_GRUPPEN.has(a.locus.gruppe) || def.defekt || def.entstehung === 'hybrid') continue;
       if (def.entstehung === 'atavismus') { punkte += 30; continue; }
       const f = WILDE_HAEUFIGKEIT[a.locus.id]?.[id] ?? 0;
-      const rezessiv = a.locus.art === 'mendel' && (def.dominanz ?? 0) < hoechsteDominanz;
+      const rezessiv = a.locus.art === 'mendel' && dominanzRang(a.locus, def) < hoechsteDominanz;
       const haeufigkeit = rezessiv ? f * f : f;
       punkte += haeufigkeit < 0.001 ? 20 : haeufigkeit < 0.01 ? 10 : haeufigkeit < 0.05 ? 4 : 0;
     }

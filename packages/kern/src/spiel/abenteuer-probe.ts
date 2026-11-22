@@ -28,7 +28,7 @@ import {
 } from './daten/schatzsuchen.ts';
 import { ASSISTENZ_P, RENNKLASSEN, type Rennwerte, type Zielwerte } from './daten/wettbewerb.ts';
 import type { Veranstaltung } from './festtage.ts';
-import { phaenotypVon, rennklasseVon } from './grundlagen.ts';
+import { begrenzteMap, phaenotypVon, rennklasseVon } from './grundlagen.ts';
 import { P_SAUBER } from './minispiele/fuehrung.ts';
 import {
   type KartenAufgabe, type Lage, type Schatzkarte, erzeugeSchatzkarte, grabeAllein, kartenAufgabe, pruefeGrabung, spuernase, trifft,
@@ -251,7 +251,7 @@ function werteDisziplinAus(p: DisziplinProbe, ausfuehrung: ProbenAusfuehrung): P
 
 // ---------------------------------------------------------------- Karte lesen
 
-const KARTEN = new Map<string, Schatzkarte>();
+const KARTEN = begrenzteMap<string, Schatzkarte>(64);
 
 /** Wie viele Hinweise einer Schatzsuche sicher sind: Ihre Quelle bringt die Kette selbst mit (vorne in der Liste). */
 export function sichereHinweise(def: SchatzsucheDef): number {
@@ -281,18 +281,14 @@ export function quellenName(q: HinweisQuelle): string {
 
 /** Die Karte einer Schatzsuche: fest je Spiel (Seed) und Schatzsuche, zwischengespeichert. */
 export function schatzkarte(seed: number, id: SchatzsucheId): Schatzkarte {
-  const schluessel = `${seed}|${id}`;
-  const da = KARTEN.get(schluessel);
-  if (da) return da;
-  const def: SchatzsucheDef = SCHATZSUCHEN[id];
-  const karte = erzeugeSchatzkarte(
-    aufgabenSeed(seed, `karte:${id}`),
-    { gelaende: def.karte.gelaende, landmarken: def.karte.landmarken, hinweise: def.karte.hinweise.map((h) => h.art) },
-    sichereHinweise(def),
-  );
-  if (KARTEN.size >= 64) KARTEN.delete(KARTEN.keys().next().value!);
-  KARTEN.set(schluessel, karte);
-  return karte;
+  return KARTEN.hole(`${seed}|${id}`, () => {
+    const def: SchatzsucheDef = SCHATZSUCHEN[id];
+    return erzeugeSchatzkarte(
+      aufgabenSeed(seed, `karte:${id}`),
+      { gelaende: def.karte.gelaende, landmarken: def.karte.landmarken, hinweise: def.karte.hinweise.map((h) => h.art) },
+      sichereHinweise(def),
+    );
+  });
 }
 
 function kartenProbe(stand: Spielstand, lage: ProbenLage): KartenProbe {

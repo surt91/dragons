@@ -27,7 +27,7 @@ import { ERGEBNIS_ARCHIV, type Ligaausgang, RIVALEN, RIVALEN_IDS, type RivaleId,
 import { erzeugeWildDrache, idealAllele } from './erzeugung.ts';
 import { generationImJahr, ligaIn, phaseIm, vonJahrDerGeneration } from './rivalen-laufbahn.ts';
 import { type Veranstaltung, veranstaltung } from './festtage.ts';
-import { absoluteWoche, aussehenVon, festerZufall, kalender, zufallsname } from './grundlagen.ts';
+import { absoluteWoche, aussehenVon, begrenzteMap, festerZufall, kalender, zufallsname } from './grundlagen.ts';
 import { stellwerte } from './stellwerte.ts';
 import type { Brief, Disziplin, Drache, Liga, Platzierung, Spielstand, StartErgebnis } from './typen.ts';
 import { ehrenplatz, inHeutigerEinheit, ordnungFuer, platzUnter } from './wettbewerb-einheit.ts';
@@ -116,7 +116,7 @@ function schildName(seed: number, z: ZuechterDef, id: RivaleId, generation: numb
   return `${z.namen[(start + generation) % n]}${ordnung[runde] ?? ` ${runde + 1}.`}`;
 }
 
-const SCHILDER = new Map<string, Aushaengeschild>();
+const SCHILDER = begrenzteMap<string, Aushaengeschild>(500);
 
 /**
  * Das Aushängeschild einer Generation (`null` für Gestüte ohne Züchter): fest aus Weltsamen, Gestüt und Generation.
@@ -125,70 +125,62 @@ const SCHILDER = new Map<string, Aushaengeschild>();
 export function aushaengeschildGeneration(seed: number, id: RivaleId, generation: number): Aushaengeschild | null {
   const z = ZUECHTER[id];
   if (!z) return null;
-  const schluessel = `${seed}:${id}:${generation}`;
-  const da = SCHILDER.get(schluessel);
-  if (da) return da;
-  const g = gestuetDef(id);
-  const art = g.schwerpunkt;
-  const vonJahr = vonJahrDerGeneration(seed, id, generation);
-  const debut = absoluteWoche(vonJahr, 1);
-  const zz = festerZufall(seed, `aushaengeschild:${id}:${generation}`);
-  const kennung = `R-${id}-${generation}`;
-  const wildtier = (kennzeichen: string, geschlecht: Geschlecht | undefined, idealZahl: number) => erzeugeWildDrache(art, zz, {
-    id: kennzeichen, name: kennzeichen, woche: debut, alter: AUSHAENGESCHILD.alterBeimDebut, herkunft: 'markt',
-    ...(geschlecht ? { geschlecht } : {}), genotypen: idealAllele(art, zz, idealZahl, AUSHAENGESCHILD.reinerbigChance).genotypen,
-    bindung: AUSHAENGESCHILD.bindung, trainiert: AUSHAENGESCHILD.trainiert, erfahrung: AUSHAENGESCHILD.erfahrung,
-  });
-  let drache: Drache;
-  let eltern: Aushaengeschild['eltern'] = null;
-  if (generation === 0) {
-    drache = wildtier(kennung, undefined, AUSHAENGESCHILD.idealAllele);
-  } else {
-    const vor = aushaengeschildGeneration(seed, id, generation - 1)!;
-    const idealZahl = AUSHAENGESCHILD.idealAllele + generation * AUSHAENGESCHILD.idealAlleleJeGeneration;
-    let kind: ReturnType<typeof erzeugeNachkomme> | null = null;
-    let partnerName = '';
-    for (let versuch = 0; versuch < AUSHAENGESCHILD.versuche; versuch++) {
-      partnerName = zufallsname(zz);
-      const partner = wildtier(`${kennung}-P${versuch}`, vor.geschlecht === 'weiblich' ? 'maennlich' : 'weiblich', idealZahl);
-      const [mutter, vater] = vor.geschlecht === 'weiblich' ? [vor.drache, partner] : [partner, vor.drache];
-      kind = erzeugeNachkomme(mutter, vater, zz, { kindId: kennung });
-      if (ausdruecken(kind.genom).erkrankungen.length === 0) break;
+  return SCHILDER.hole(`${seed}:${id}:${generation}`, () => {
+    const g = gestuetDef(id);
+    const art = g.schwerpunkt;
+    const vonJahr = vonJahrDerGeneration(seed, id, generation);
+    const debut = absoluteWoche(vonJahr, 1);
+    const zz = festerZufall(seed, `aushaengeschild:${id}:${generation}`);
+    const kennung = `R-${id}-${generation}`;
+    const wildtier = (kennzeichen: string, geschlecht: Geschlecht | undefined, idealZahl: number) => erzeugeWildDrache(art, zz, {
+      id: kennzeichen, name: kennzeichen, woche: debut, alter: AUSHAENGESCHILD.alterBeimDebut, herkunft: 'markt',
+      ...(geschlecht ? { geschlecht } : {}), genotypen: idealAllele(art, zz, idealZahl, AUSHAENGESCHILD.reinerbigChance).genotypen,
+      bindung: AUSHAENGESCHILD.bindung, trainiert: AUSHAENGESCHILD.trainiert, erfahrung: AUSHAENGESCHILD.erfahrung,
+    });
+    let drache: Drache;
+    let eltern: Aushaengeschild['eltern'] = null;
+    if (generation === 0) {
+      drache = wildtier(kennung, undefined, AUSHAENGESCHILD.idealAllele);
+    } else {
+      const vor = aushaengeschildGeneration(seed, id, generation - 1)!;
+      const idealZahl = AUSHAENGESCHILD.idealAllele + generation * AUSHAENGESCHILD.idealAlleleJeGeneration;
+      let kind: ReturnType<typeof erzeugeNachkomme> | null = null;
+      let partnerName = '';
+      for (let versuch = 0; versuch < AUSHAENGESCHILD.versuche; versuch++) {
+        partnerName = zufallsname(zz);
+        const partner = wildtier(`${kennung}-P${versuch}`, vor.geschlecht === 'weiblich' ? 'maennlich' : 'weiblich', idealZahl);
+        const [mutter, vater] = vor.geschlecht === 'weiblich' ? [vor.drache, partner] : [partner, vor.drache];
+        kind = erzeugeNachkomme(mutter, vater, zz, { kindId: kennung });
+        if (ausdruecken(kind.genom).erkrankungen.length === 0) break;
+      }
+      const huelle = wildtier(kennung, undefined, 0);
+      drache = { ...huelle, genom: kind!.genom, geschlecht: kind!.geschlecht, umgekehrt: kind!.umgekehrt, musterSeed: kind!.musterSeed };
+      eltern = { vorgaenger: vor.name, partner: partnerName };
     }
-    const huelle = wildtier(kennung, undefined, 0);
-    drache = { ...huelle, genom: kind!.genom, geschlecht: kind!.geschlecht, umgekehrt: kind!.umgekehrt, musterSeed: kind!.musterSeed };
-    eltern = { vorgaenger: vor.name, partner: partnerName };
-  }
-  const name = schildName(seed, z, id, generation, drache.geschlecht);
-  drache = { ...drache, name: `${name}, ${g.name}`, rufname: name, status: 'fremd' };
-  const schild: Aushaengeschild = {
-    rivale: id, gestuet: g.name, generation, name, art, geschlecht: drache.geschlecht, disziplin: z.disziplin,
-    vonJahr, bisJahr: vonJahr + AUSHAENGESCHILD.jahre - 1, geschluepft: drache.geschluepft, eltern, drache,
-  };
-  if (SCHILDER.size >= 500) SCHILDER.delete(SCHILDER.keys().next().value!);
-  SCHILDER.set(schluessel, schild);
-  return schild;
+    const name = schildName(seed, z, id, generation, drache.geschlecht);
+    drache = { ...drache, name: `${name}, ${g.name}`, rufname: name, status: 'fremd' };
+    return {
+      rivale: id, gestuet: g.name, generation, name, art, geschlecht: drache.geschlecht, disziplin: z.disziplin,
+      vonJahr, bisJahr: vonJahr + AUSHAENGESCHILD.jahre - 1, geschluepft: drache.geschluepft, eltern, drache,
+    };
+  });
 }
 
-const IM_JAHR = new Map<string, AushaengeschildImJahr>();
+const IM_JAHR = begrenzteMap<string, AushaengeschildImJahr>(500);
 
 /** Ein Aushängeschild in einem bestimmten Jahr seiner Laufbahn (das Jahr muss in seiner Laufbahn liegen). */
 function imJahr(schild: Aushaengeschild, jahr: number, seed: number): AushaengeschildImJahr {
-  const schluessel = `${seed}:${schild.rivale}:${schild.generation}:${jahr}`;
-  const da = IM_JAHR.get(schluessel);
-  if (da) return da;
-  const laufbahnJahr = jahr - schild.vonJahr + 1;
-  const phase = phaseIm(laufbahnJahr);
-  const l = LAUFBAHN[phase];
-  const roh = aussehenVon({ ...schild.drache, pigmentierung: l.pigmentierung }, absoluteWoche(jahr, 1));
-  const blass = <T extends { readonly s: number }>(c: T): T => ({ ...c, s: Math.round(c.s * l.saettigung * 1000) / 1000 });
-  const aussehen: Aussehen = l.saettigung === 1 ? roh : {
-    ...roh, farbe: blass(roh.farbe), haut: blass(roh.haut), muster: { ...roh.muster, farbe: blass(roh.muster.farbe) },
-  };
-  const neu = { schild, jahr, laufbahnJahr, phase, liga: ligaIn(ZUECHTER[schild.rivale]!, phase), aussehen };
-  if (IM_JAHR.size >= 500) IM_JAHR.delete(IM_JAHR.keys().next().value!);
-  IM_JAHR.set(schluessel, neu);
-  return neu;
+  return IM_JAHR.hole(`${seed}:${schild.rivale}:${schild.generation}:${jahr}`, () => {
+    const laufbahnJahr = jahr - schild.vonJahr + 1;
+    const phase = phaseIm(laufbahnJahr);
+    const l = LAUFBAHN[phase];
+    const roh = aussehenVon({ ...schild.drache, pigmentierung: l.pigmentierung }, absoluteWoche(jahr, 1));
+    const blass = <T extends { readonly s: number }>(c: T): T => ({ ...c, s: Math.round(c.s * l.saettigung * 1000) / 1000 });
+    const aussehen: Aussehen = l.saettigung === 1 ? roh : {
+      ...roh, farbe: blass(roh.farbe), haut: blass(roh.haut), muster: { ...roh.muster, farbe: blass(roh.muster.farbe) },
+    };
+    return { schild, jahr, laufbahnJahr, phase, liga: ligaIn(ZUECHTER[schild.rivale]!, phase), aussehen };
+  });
 }
 
 /**

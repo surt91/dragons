@@ -17,7 +17,7 @@ import { GAST_GESTUETE, RIVALEN } from './daten/wettbewerb.ts';
 import { DECKKATALOG, RUECKDECKUNG } from './daten/zucht.ts';
 import { erzeugeWildDrache, idealAllele } from './erzeugung.ts';
 import {
-  WOCHEN_JE_JAHR, absoluteWoche, alterInWochen, artBezeichnung, artMischung, aussehenVon, festerZufall, hauptart, istZuchtreif, kalender,
+  WOCHEN_JE_JAHR, absoluteWoche, alterInWochen, artBezeichnung, artMischung, aussehenVon, begrenzteMap, festerZufall, hauptart, istZuchtreif, kalender,
   zufallsname,
 } from './grundlagen.ts';
 import { moeglicheZertifikate, qualitaet } from './markt.ts';
@@ -38,7 +38,7 @@ function saisonBeginn(jahr: number, jahreszeit: Jahreszeit): number {
   return absoluteWoche(jahr, 1 + 6 * JAHRESZEITEN.indexOf(jahreszeit));
 }
 
-const CACHE = new Map<string, Drache>();
+const CACHE = begrenzteMap<string, Drache>(256);
 
 /**
  * Ein Rüde des Katalogs – deterministisch aus Weltsamen, Jahr, Jahreszeit und Nummer. Ohne `selten` zieht er seine Art
@@ -46,31 +46,28 @@ const CACHE = new Map<string, Drache>();
  */
 function erzeugeDeckrued(seed: number, jahr: number, jahreszeit: Jahreszeit, nr: number, selten?: SpielArt): Drache {
   const id = `K${jahr}${KUERZEL[jahreszeit]}${nr}`;
-  const schluessel = `${seed}:${id}`;
-  const vorhanden = CACHE.get(schluessel);
-  if (vorhanden) return vorhanden;
-  const z = festerZufall(seed, `deckrued:${id}`);
-  const art = selten ?? z.auswahl(VERBREITETE_ARTEN);
-  // Einige Ideal-Allele des Standards, reinerbig oder mischerbig.
-  const { genotypen, reinerbig } = idealAllele(art, z, z.ganzzahl(DECKKATALOG.idealAlleleMin, DECKKATALOG.idealAlleleMax), DECKKATALOG.reinerbigChance);
-  // Verbreitete Arten kommen aus den Rivalen-Gestüten, die sie bevorzugen; seltene von den Gastgestüten ihrer Heimat.
-  const zuchten = (selten ? GAST_GESTUETE : RIVALEN).filter((r) => r.schwerpunkt === art);
-  const zucht = z.auswahl(zuchten.length > 0 ? zuchten : RIVALEN).name;
-  const rufname = zufallsname(z);
-  const beginn = saisonBeginn(jahr, jahreszeit);
-  let d = erzeugeWildDrache(art, z, {
-    id, name: `${rufname}, ${zucht}`, rufname, kennzeichen: `VB-${jahr}${KUERZEL[jahreszeit]}${nr}`,
-    woche: beginn, alter: z.ganzzahl(DECKKATALOG.alterMin, DECKKATALOG.alterMax), herkunft: 'markt',
-    geschlecht: 'maennlich', genotypen, bindung: 30, trainiert: DECKKATALOG.trainiert, erfahrung: z.ganzzahl(10, 40),
+  return CACHE.hole(`${seed}:${id}`, () => {
+    const z = festerZufall(seed, `deckrued:${id}`);
+    const art = selten ?? z.auswahl(VERBREITETE_ARTEN);
+    // Einige Ideal-Allele des Standards, reinerbig oder mischerbig.
+    const { genotypen, reinerbig } = idealAllele(art, z, z.ganzzahl(DECKKATALOG.idealAlleleMin, DECKKATALOG.idealAlleleMax), DECKKATALOG.reinerbigChance);
+    // Verbreitete Arten kommen aus den Rivalen-Gestüten, die sie bevorzugen; seltene von den Gastgestüten ihrer Heimat.
+    const zuchten = (selten ? GAST_GESTUETE : RIVALEN).filter((r) => r.schwerpunkt === art);
+    const zucht = z.auswahl(zuchten.length > 0 ? zuchten : RIVALEN).name;
+    const rufname = zufallsname(z);
+    const beginn = saisonBeginn(jahr, jahreszeit);
+    const d = erzeugeWildDrache(art, z, {
+      id, name: `${rufname}, ${zucht}`, rufname, kennzeichen: `VB-${jahr}${KUERZEL[jahreszeit]}${nr}`,
+      woche: beginn, alter: z.ganzzahl(DECKKATALOG.alterMin, DECKKATALOG.alterMax), herkunft: 'markt',
+      geschlecht: 'maennlich', genotypen, bindung: 30, trainiert: DECKKATALOG.trainiert, erfahrung: z.ganzzahl(10, 40),
+    });
+    // Zertifikate: bevorzugt „reinerbig“ für ein Ideal-Allel, sonst wahre Zertifikate wie beim Händler.
+    const n = z.ganzzahl(DECKKATALOG.zertifikateMin, DECKKATALOG.zertifikateMax);
+    const zertifikate: Zertifikat[] = reinerbig.slice(0, n).map(([locus, allel]) => ({ typ: 'reinerbig', locus, allel }));
+    const weitere = moeglicheZertifikate(d).filter((x) => !zertifikate.some((y) => JSON.stringify(y) === JSON.stringify(x)));
+    while (zertifikate.length < n && weitere.length > 0) zertifikate.push(weitere.splice(z.ganzzahl(0, weitere.length - 1), 1)[0]!);
+    return { ...d, zertifikate, status: 'fremd', deckkatalog: `J${jahr}-${jahreszeit}`, lebensbuch: [{ woche: beginn, art: 'ankunft', text: `Deckrüde des Verbands aus ${zucht}.` }] };
   });
-  // Zertifikate: bevorzugt „reinerbig“ für ein Ideal-Allel, sonst wahre Zertifikate wie beim Händler.
-  const n = z.ganzzahl(DECKKATALOG.zertifikateMin, DECKKATALOG.zertifikateMax);
-  const zertifikate: Zertifikat[] = reinerbig.slice(0, n).map(([locus, allel]) => ({ typ: 'reinerbig', locus, allel }));
-  const weitere = moeglicheZertifikate(d).filter((x) => !zertifikate.some((y) => JSON.stringify(y) === JSON.stringify(x)));
-  while (zertifikate.length < n && weitere.length > 0) zertifikate.push(weitere.splice(z.ganzzahl(0, weitere.length - 1), 1)[0]!);
-  d = { ...d, zertifikate, status: 'fremd', deckkatalog: `J${jahr}-${jahreszeit}`, lebensbuch: [{ woche: beginn, art: 'ankunft', text: `Deckrüde des Verbands aus ${zucht}.` }] };
-  CACHE.set(schluessel, d);
-  return d;
 }
 
 /**

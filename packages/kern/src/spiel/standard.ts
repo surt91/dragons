@@ -13,6 +13,7 @@
 import type { Aussehen } from '../aussehen.ts';
 import { ARTEN } from '../daten/arten.ts';
 import type { ArtId } from '../daten/referenz-aussehen.ts';
+import { erbweise } from '../genetik/erbgang.ts';
 import { setzeGenotyp } from '../genetik/genom.ts';
 import { artFrequenzen, erzeugeReferenztier } from '../genetik/gruender.ts';
 import { GEN_KATALOG } from '../genetik/katalog.ts';
@@ -107,7 +108,7 @@ function standarddaten(art: ArtId): Standarddaten {
     return {
       merkmal: m, name: STANDARD_MERKMALE[m].name, gewicht: gewichte[m]!, zuchtziel: zuchtziele.has(m),
       ideal: wertText(m, ideal, ideal, art, 1),
-      erbgang: allel && locus ? erbgang(art, GEN_KATALOG.nachId[locus]!, allel) : null,
+      erbgang: allel && locus ? standardErbgang(art, GEN_KATALOG.nachId[locus]!, allel) : null,
     };
   });
   const daten: Standarddaten = {
@@ -118,13 +119,23 @@ function standarddaten(art: ArtId): Standarddaten {
   return daten;
 }
 
-/** Erbgang des Ideal-Allels: Parameter-Loci sind intermediär, Mendel-Loci nach Dominanz gegen den Wildtyp. */
-function erbgang(art: ArtId, locus: LocusDef, allel: string): Erbgang {
-  if (locus.art !== 'mendel') return 'intermediaer';
+/**
+ * Erbgang des Ideal-Allels gegenüber dem häufigsten Allel der Art, abgeleitet aus `erbweise`:
+ * Mendel-Loci nach Dominanz gegen den Wildtyp (`dominant`/`rezessiv`/`intermediaer`), Parameter-Loci `intermediaer`.
+ * Element-Loci (`kodominant`) und additive Loci haben keinen solchen Standardtafel-Erbgang (`null`) – Element-Gene
+ * heißen einheitlich „kodominant“ (`erbweise`), nicht „intermediär“.
+ */
+export function standardErbgang(art: ArtId, locus: LocusDef, allel: string): Erbgang | null {
   const f = artFrequenzen(art, locus);
-  const wildtyp = Object.entries(f).sort((a, b) => b[1] - a[1])[0]![0];
-  const dominanz = (id: string) => locus.allele.find((a) => a.id === id)?.dominanz ?? 0;
-  return dominanz(allel) < dominanz(wildtyp) ? 'rezessiv' : dominanz(allel) > dominanz(wildtyp) ? 'dominant' : 'intermediaer';
+  const wildtyp = Object.entries(f).sort((a, b) => b[1] - a[1])[0]?.[0];
+  const e = wildtyp !== undefined ? erbweise(locus, [allel, wildtyp]) : erbweise(locus);
+  switch (e.art) {
+    case 'dominanz': return e.raenge[0]!.includes(allel) ? 'dominant' : 'rezessiv';
+    case 'intermediaer': return 'intermediaer';
+    case 'kodominant':
+    case 'additiv': return null;
+    default: return e satisfies never;
+  }
 }
 
 /** Rassestandard einer Art: Idealdrache und Merkmale für die Standardtafel. */

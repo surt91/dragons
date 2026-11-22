@@ -34,7 +34,7 @@ export {
   verpaare, bestimmeGeschlecht, umkehrWahrscheinlichkeit, erzeugeNachkomme,
   type VerpaarungsOptionen, type NachkommenOptionen, type Zeugung,
 } from './genetik/vererbung.ts';
-export { erbweise, type Erbweise } from './genetik/erbgang.ts';
+export { dominanzRang, erbweise, type Erbweise } from './genetik/erbgang.ts';
 export { erzeugeGruender, erzeugeReferenztier, artZuordnung, artFrequenzen, type GruenderOptionen } from './genetik/gruender.ts';
 
 // ---- Expression (Genotyp → Phänotyp)

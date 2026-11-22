@@ -12,6 +12,8 @@ import {
   type Disziplin, DISZIPLINEN, P_SAUBER, alsLeistung, ergebnisBeiP, rennlauf, rennstrecke,
 } from '../../src/index.ts';
 import { erzeugeWildDrache } from '../../src/spiel/erzeugung.ts';
+import { standardErbgang } from '../../src/spiel/standard.ts';
+import { GEN_KATALOG, erbweise } from '../../src/index.ts';
 import { OHNE_GRAD, aendereDrache, fuegeTierHinzu, leeresGestuet, tiefFrieren } from './hilfen.ts';
 
 /** Erste Woche ab `ab` mit einer Veranstaltung der Disziplin. */
@@ -263,6 +265,13 @@ describe('Idealstandard (ADR 0011)', () => {
       for (const andere of SPIEL_ARTEN.filter((x) => x !== art)) expect(standardtreue(st.ideal, andere)).toBeLessThan(55);
     }
     expect(rassestandard('funkendrache').merkmale.find((m) => m.merkmal === 'farbton')).toMatchObject({ name: 'Grundton', ideal: 'Bernstein', erbgang: 'intermediaer' });
+    // Erbgang-Ableitung aus `erbweise`: Element-Gene sind kodominant (nicht fälschlich „intermediär“), additive ebenso null.
+    expect(erbweise(GEN_KATALOG.nachId.ELEM!)).toEqual({ art: 'kodominant' });
+    expect(standardErbgang('funkendrache', GEN_KATALOG.nachId.ELEM!, 'feuer')).toBeNull();
+    expect(standardErbgang('funkendrache', GEN_KATALOG.nachId.AGGR!, 'm+')).toBeNull();
+    expect(standardErbgang('funkendrache', GEN_KATALOG.nachId.DORS!, 'keine')).toBe('rezessiv');
+    expect(standardErbgang('lindwurm', GEN_KATALOG.nachId.TAIL!, 'keule')).toBe('dominant');
+    expect(standardErbgang('funkendrache', GEN_KATALOG.nachId.WING!, 'w')).toBe('intermediaer');
   });
 
   it('Ideal-Allele sind im Wildbestand nur mäßig häufig: Ein Gründerpaar trägt praktisch nie alle', () => {

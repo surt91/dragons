@@ -22,6 +22,38 @@ import {
   type Leistungsattribut, type Plan, type Rennklasse, type Spielstand, Spielfehler,
 } from './typen.ts';
 
+// ---------------------------------------------------------------- Caches
+
+/** Kleiner FIFO-Cache mit Obergrenze für reine, deterministische Modul-Caches (wächst nicht unbegrenzt über viele Seeds). */
+export interface BegrenzteMap<K, V> {
+  get(schluessel: K): V | undefined;
+  set(schluessel: K, wert: V): void;
+  /** Liefert den gespeicherten Wert oder berechnet und speichert ihn (verdrängt bei voller Größe den ältesten Eintrag). */
+  hole(schluessel: K, erzeuge: () => V): V;
+  readonly size: number;
+}
+
+/** Erzeugt eine Map mit fester Obergrenze `max` (verdrängt bei Überschreitung den ältesten Eintrag). */
+export function begrenzteMap<K, V>(max: number): BegrenzteMap<K, V> {
+  const map = new Map<K, V>();
+  const set = (schluessel: K, wert: V): void => {
+    if (max <= 0) return;
+    if (!map.has(schluessel) && map.size >= max) map.delete(map.keys().next().value!);
+    map.set(schluessel, wert);
+  };
+  return {
+    get: (schluessel) => map.get(schluessel),
+    set,
+    hole(schluessel, erzeuge) {
+      if (map.has(schluessel)) return map.get(schluessel)!;
+      const wert = erzeuge();
+      set(schluessel, wert);
+      return wert;
+    },
+    get size() { return map.size; },
+  };
+}
+
 // ---------------------------------------------------------------- Zufall
 
 function fmix32(x: number): number {

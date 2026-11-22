@@ -13,7 +13,7 @@
  */
 import { ZUECHTER } from './daten/rivalen.ts';
 import { DISZIPLIN, FESTTAGE, KAMPFLIGA, RIVALEN_IDS, type RivaleId } from './daten/wettbewerb.ts';
-import { festerZufall } from './grundlagen.ts';
+import { begrenzteMap, festerZufall } from './grundlagen.ts';
 import { ligaDesAushaengeschilds } from './rivalen-laufbahn.ts';
 import type { Disziplin, Liga } from './typen.ts';
 
@@ -59,30 +59,27 @@ function gesetzt(seed: number, jahr: number, liga: Liga): RivaleId[] {
   });
 }
 
-const MITGLIEDER = new Map<string, readonly RivaleId[]>();
+const MITGLIEDER = begrenzteMap<string, readonly RivaleId[]>(200);
 
 /**
  * Die Rivalen einer Liga in einem Jahr (`KAMPFLIGA.gestuete` − 1), in der Reihenfolge ihrer Plätze im Kreisverfahren.
  * Wer gesetzt ist, ist dabei; wer fehlt, entscheidet der Strom der Liga.
  */
 export function ligaMitglieder(seed: number, jahr: number, liga: Liga): readonly RivaleId[] {
-  const schluessel = `${seed}|${jahr}|${liga}`;
-  const da = MITGLIEDER.get(schluessel);
-  if (da) return da;
-  const z = festerZufall(seed, `kampfliga:${jahr}:${liga}`);
-  const fest = gesetzt(seed, jahr, liga);
-  const offen = RIVALEN_IDS.filter((id) => !fest.includes(id));
-  const draussen = offen.length + fest.length - (KAMPFLIGA.gestuete - 1);
-  const raus = new Set<RivaleId>();
-  while (raus.size < draussen) raus.add(offen[z.ganzzahl(0, offen.length - 1)]!);
-  const x = RIVALEN_IDS.filter((id) => !raus.has(id));
-  for (let i = x.length - 1; i > 0; i--) {
-    const j = Math.floor(z.zahl() * (i + 1));
-    [x[i], x[j]] = [x[j]!, x[i]!];
-  }
-  if (MITGLIEDER.size >= 200) MITGLIEDER.delete(MITGLIEDER.keys().next().value!);
-  MITGLIEDER.set(schluessel, x);
-  return x;
+  return MITGLIEDER.hole(`${seed}|${jahr}|${liga}`, () => {
+    const z = festerZufall(seed, `kampfliga:${jahr}:${liga}`);
+    const fest = gesetzt(seed, jahr, liga);
+    const offen = RIVALEN_IDS.filter((id) => !fest.includes(id));
+    const draussen = offen.length + fest.length - (KAMPFLIGA.gestuete - 1);
+    const raus = new Set<RivaleId>();
+    while (raus.size < draussen) raus.add(offen[z.ganzzahl(0, offen.length - 1)]!);
+    const x = RIVALEN_IDS.filter((id) => !raus.has(id));
+    for (let i = x.length - 1; i > 0; i--) {
+      const j = Math.floor(z.zahl() * (i + 1));
+      [x[i], x[j]] = [x[j]!, x[i]!];
+    }
+    return x;
+  });
 }
 
 /** Die Paarungen eines Spieltags (Runde `runde`, 0 = erster Spieltag); die erste ist die des eigenen Gestüts. */

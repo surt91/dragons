@@ -1,8 +1,8 @@
 """Feste Prompt-Bausteine und gemeinsame Hilfen der Raum-Pipeline.
 
-Die Kamera-Bausteine und Vorlagen stammen aus dem Spike `prototypen/spikes/raumansicht/` und sind dort erprobt (siehe
-dessen README, Abschnitte „Prompts“ und „Nachauftrag“). Der Stil kommt seit ADR 0015 aus `werkzeuge/stile/stile.py`
-(gewählter Stil `GEWAEHLT`, Papiertheater in kolorierter Federzeichnung):
+Die Kamera-Bausteine und Vorlagen wurden ursprünglich im Spike `prototypen/spikes/raumansicht/` erprobt und hier
+eigenständig weitergeführt (ohne Laufzeitabhängigkeit von `prototypen/`). Der Stil kommt seit ADR 0015 aus
+`werkzeuge/stile/stile.py` (gewählter Stil `GEWAEHLT`, Papiertheater in kolorierter Federzeichnung):
 
 - Neu-Prompts bekommen einen Stil-Satz vorangestellt, je nach Kamera: Innenräume `Stil.szene` (Papierbühne),
   Übersicht und Straße `Stil.aussen` (nur das Druckbild, ohne Bühne), freigestellte Dinge und Figuren `Stil.objekt`.
@@ -33,8 +33,6 @@ PAPIER_PRAEFIX = "papier/"
 VERWORFEN = ROH / "verworfen"
 EXPORT = HIER / "export"
 PROBEBILDER = HIER / "probebilder"
-SPIKE = WURZEL / "prototypen" / "spikes" / "raumansicht"
-SPIKE_ROH = SPIKE / "roh"
 AUSWAHL_DATEI = HIER / "auswahl.json"
 BUEHNE = (1600, 900)
 
@@ -149,9 +147,8 @@ class Bild:
     hoehe: int = 1024
     transparent: bool = False
     seeds: list[int] = field(default_factory=lambda: [1, 2])
-    # Referenzen: "spike:<stem>" (Rohbild des Spikes), "@<ziel>" (aktuelle Auswahl), "umzeichnen:<schlüssel>:<stem>"
-    # (Ergebnis von umzeichnen.py), "app:<schlüssel>" (Bild der App), "papier/<stem>" (neues Rohbild), "skizze-…",
-    # sonst Rohbild-Stem in roh/
+    # Referenzen: "@<ziel>" (aktuelle Auswahl), "umzeichnen:<schlüssel>:<stem>" (Ergebnis von umzeichnen.py),
+    # "app:<schlüssel>" (Bild der App), "papier/<stem>" (neues Rohbild), "skizze-…", sonst Rohbild-Stem in roh/
     referenzen: list[str] = field(default_factory=list)
     stil: bool = True              # Stil-Satz voranstellen (nur bei Neu-Prompts)
     satz: str = ""                 # Schlüssel in SATZ; leer = aus der Kamera (SATZ_JE_KAMERA)
@@ -210,9 +207,9 @@ def ausschnitt(stem: str) -> Path:
 
 
 def rohpfad(stem: str) -> Path:
-    """Rohbild zu einem Stem finden: spike:<stem>, ausschnitt:…, roh/<stem>.png|.webp (mit „papier/…“ in roh/papier/),
-    roh/verworfen/<stem>.png. Blockout-Skizzen (skizze-…) liegen seit ADR 0015 in roh/papier/ und werden auch ohne
-    Präfix gefunden."""
+    """Rohbild zu einem Stem finden: ausschnitt:…, umzeichnen:…, app:…, roh/<stem>.png|.webp (mit „papier/…“ in
+    roh/papier/), roh/verworfen/<stem>.png. Blockout-Skizzen (skizze-…) liegen seit ADR 0015 in roh/papier/ und werden
+    auch ohne Präfix gefunden."""
     if stem.startswith("ausschnitt:"):
         return ausschnitt(stem)
     if stem.startswith("umzeichnen:"):         # umzeichnen:<schlüssel>:<stem> – Ergebnis von umzeichnen.py
@@ -225,12 +222,6 @@ def rohpfad(stem: str) -> Path:
         pfad = WURZEL / "packages" / "app" / "src" / "raeume" / "bilder" / f"{stem[4:]}.webp"
         if pfad.exists():
             return pfad
-        raise FileNotFoundError(stem)
-    if stem.startswith("spike:"):
-        name = stem.split(":", 1)[1]
-        for p in (SPIKE_ROH / f"{name}.webp", SPIKE_ROH / f"{name}.png", SPIKE_ROH / "verworfen" / f"{name}.png"):
-            if p.exists():
-                return p
         raise FileNotFoundError(stem)
     orte = [ROH / f"{stem}.png", ROH / f"{stem}.webp", VERWORFEN / f"{stem}.png", VERWORFEN / f"{stem}.webp"]
     if stem.startswith("skizze-"):

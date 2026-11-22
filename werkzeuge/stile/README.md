@@ -71,6 +71,6 @@ Für `papier-federaquarell` gilt: `szene` (Papierbühne) nur für Innenräume; b
 - Umzeichnen: Seed 1 lieferte in allen acht Stilen das Original mit Flecken, Seed 2 saubere Ergebnisse. Immer mehrere Seeds erzeugen und Nieten aussortieren. Gestreckt auf 1600 × 900 liegt das Ergebnis 0–8 Pixel neben der Vorlage, meist unter 5.
 - Die vier Stile der zweiten Runde gelangen beim ersten Versuch, weil ihre Sätze von Anfang an Vorbild, Technik und Verbote nennen.
 - Papiertheater ist eine Bühnenform und wird mit einem Druckbild verbunden (`_papierbuehne()` in `stile.py`). Weiße Schnittkanten verschwinden, wenn der Satz sie ausdrücklich ausschließt („without any white border, white outline or sticker edge“) und den Prospekt als einen Bogen ohne Kanten beschreibt; in der Übersicht zeichnet das Modell sie bei farbigen Druckbildern trotzdem um die Gebäude.
-- Auch die Drachen-Teile lassen sich umzeichnen: `prototypen/spikes/papierdrache/teile_umzeichnen.py`.
+- Auch die Drachen-Teile lassen sich umzeichnen: `werkzeuge/teile/teile_umzeichnen.py`.
 - 90er-Raster: Eine gemeinsame Palette über mehrere Bilder ließ den blassgoldenen Drachen grauweiß werden, deshalb eine Palette je Bild. Mit 48 Farben verschwinden einzelne Farben ganz (Flieder der Flügel, Rot des Fleischs).
 - Wörter ziehen Inhalte: „about the size of a pony“ machte aus dem Drachen ein Pferd.

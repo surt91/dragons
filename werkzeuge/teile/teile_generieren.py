@@ -5,7 +5,7 @@ Licht von oben links. Sprites und Streifen mit transparentem Hintergrund, Fläch
 
 Stil: der Satz `teile` des gewählten Stils aus werkzeuge/stile/stile.py (ADR 0015), er enthält auch die Regeln
 Graustufen, Licht von oben links und strenge Seitenansicht. Die Teile des gewählten Stils entstehen allerdings durch
-Umzeichnen der vorhandenen (prototypen/spikes/papierdrache/teile_umzeichnen.py); dieses Skript braucht es nur für
+Umzeichnen der vorhandenen (`werkzeuge/teile/teile_umzeichnen.py`); dieses Skript braucht es nur für
 ganz neue Teile.
 
 Aufruf (aus dem Projektwurzelverzeichnis; ComfyUI siehe werkzeuge/comfyui/README.md):

@@ -6,13 +6,15 @@ Die gemalten Teile, aus denen die Darstellung die Drachen baut (`packages/darste
 |---|---|
 | `teile_generieren.py`, `auswahl.json`, `roh/` | Rohteile vom Bildserver (Qwen-Image 2.1), Auswahl je Rolle |
 | `teile_aufbereiten.py` | Rohteile zuschneiden, normieren, Metadaten nach `src/teile/daten.generiert.ts` (Vorlage `assets/teile-gemalt/`) |
+| `teile_umzeichnen.py` | Gemalte Vorlagen (`assets/teile-gemalt/`) per Bildserver in den Papierstil umzeichnen (`roh/papier/`, `--liefern` → `assets/teile/`) |
+| `augen_zu.py` | Köpfe mit geschlossenem Auge (Schlaf, Dösen) aus den Papier-Köpfen erzeugen (`roh/papier/augen-zu/`, `--liefern` → `assets/teile/`) |
 | `uebersicht.py` | Übersichtsbogen der Teile |
 | `kiefer.json` | Aufträge des Kiefergelenks je Kopfform: Wegpunkte, Drehpunkt, Öffnungswinkel, gewählte Seeds |
 | `kiefer_teilen.py` | Kopf entlang der Maullinie teilen; Teilungsmaske und Kieferdaten (`src/teile/kiefer.generiert.ts`) |
 | `maulinneres.py` | Maulinneres per Inpainting am lokalen Bildserver, mit Zähnen und zahnlos |
 | `teile_webp.py` | Ausgelieferte Fassung: jedes PNG als verlustfreies, bitgleiches WebP daneben (erzeugt) |
 
-Die Teile im Papierstil und die Köpfe mit geschlossenem Auge entstehen noch mit Skripten des Spikes `prototypen/spikes/papierdrache/` (`teile_umzeichnen.py`, `augen_zu.py`, Code-Review F6); sie werden hierher geholt, wenn sie das nächste Mal gebraucht werden.
+Nach jedem Liefern mit `teile_umzeichnen.py --liefern` oder `augen_zu.py --liefern` immer `python3 -I werkzeuge/teile/teile_webp.py` ausführen, damit die ausgelieferten WebP-Dateien und `webp-quellen.generiert.json` nachgezogen werden.
 
 ## Kiefergelenk
 

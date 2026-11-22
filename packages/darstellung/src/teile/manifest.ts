@@ -3,7 +3,7 @@
  *
  * `assets/teile/<rolle>.png` (Graustufe + Alpha) ist seit 2026-11-13 der Satz im Papierstil (ADR 0015): die
  * 19 Drachen-Teile als kolorierbare Federzeichnung (`federaquarell`), das Ei aus dem Satz `federzeichnung`, beide
- * aus `prototypen/spikes/papierdrache/teile/` umgezeichnet. Sie sind deckungsgleich mit den gemalten Teilen
+ * mit `werkzeuge/teile/teile_umzeichnen.py` umgezeichnet. Sie sind deckungsgleich mit den gemalten Teilen
  * (gleiche Maße, Alpha bitgleich), deshalb gelten Maße und Metadaten aus `daten.generiert.ts` unverändert. Die
  * Herkunft (Vorlage, Prompt, Seed, Modell) steht je Teil in `assets/teile/<rolle>.json`.
  *
@@ -203,7 +203,7 @@ export const TEIL_NAMEN: readonly TeilName[] = Object.keys(TEILE) as TeilName[];
 /**
  * Köpfe mit geschlossenem Auge (Schlaf, Dösen): je Kopfform ein eigenes Bild `assets/teile/<kopf>-zu.png`,
  * deckungsgleich mit dem offenen Kopf (gleiche Maße, Alpha bitgleich, gleiche Metadaten). Nur die Augengegend ist neu
- * gezeichnet (`prototypen/spikes/papierdrache/augen_zu.py`); ein Lid als Auflage deckte das gemalte Auge nicht sicher.
+ * gezeichnet (`werkzeuge/teile/augen_zu.py`); ein Lid als Auflage deckte das gemalte Auge nicht sicher.
  */
 export const KOPF_NAMEN: readonly KopfName[] = ['kopf-kraeftig', 'kopf-schlank', 'kopf-funke', 'kopf-wurm', 'kopf-himmel'];
 export const KOPF_ZU: Readonly<Record<KopfName, string>> = Object.fromEntries(KOPF_NAMEN.map((n) => [n, datei(`${n}-zu`)])) as Record<KopfName, string>;

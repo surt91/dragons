@@ -11,20 +11,18 @@
 3. Ausgabe: probebilder/ueberlappungen.json (Bericht), probebilder/ueberlappung-<szene>.jpg (je Paar beide Objekte
    allein auf dem Hintergrund, Ausschnitt um die Überlappung – zur Sichtprüfung) und das Worst-Case-Probebild
    probebilder/<szene>.jpg.
-4. Nachweis zum Spike-Fehler (Messstand-Ausschnitt übermalt das Ei der Schierlampe): beide Spike-Erzeugungen mit
-   dem alten und dem neuen Ausschneiden → probebilder/nachweis-labor-messstand-schierlampe.jpg.
 
-5. Farbigkeit der Innenräume (`--farbigkeit`, Abnahmekriterium „Räume“ 8): mittlere Sättigung (HSV) jedes
+4. Farbigkeit der Innenräume (`--farbigkeit`, Abnahmekriterium „Räume“ 8): mittlere Sättigung (HSV) jedes
    Hintergrunds von Stall, Labor, Kontor, Bruthaus und Boxansicht, auf 160 × 90 verkleinert; sie liegt in der
    gemeinsamen Spanne FARBIGKEIT. Ausnahmen mit Begründung in FARBIGKEIT_AUSNAHMEN. Endet mit Fehler, wenn ein Raum
    ohne Ausnahme herausfällt.
 
-6. Nähte der Räume aus Abschnitten (`--naehte`): je Stufe die gelieferten Abschnitte des Trophäenzimmers in ihrer
+5. Nähte der Räume aus Abschnitten (`--naehte`): je Stufe die gelieferten Abschnitte des Trophäenzimmers in ihrer
    Reihenfolge, an jeder Grenze `abschnitte.naht_sprung` (harte Kante im Verhältnis zur Körnung, Helligkeit der
    Randzonen). Endet mit Fehler, wenn eine Naht auffällt; Skizzen (Platzhalter) zählen nicht. Den Anschluss eines
    Anbaus misst `abschnitte.py naehte` mit der Anbau-Probe.
 
-Aufruf: python3 -I werkzeuge/raeume/pruefen.py [szene …] [--nachweis]
+Aufruf: python3 -I werkzeuge/raeume/pruefen.py [szene …]
         python3 -I werkzeuge/raeume/pruefen.py --farbigkeit
         python3 -I werkzeuge/raeume/pruefen.py --naehte
 """
@@ -39,7 +37,7 @@ import numpy as np
 from PIL import Image, ImageDraw
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from bausteine import EXPORT, PROBEBILDER, SPIKE  # noqa: E402
+from bausteine import PROBEBILDER  # noqa: E402
 from probebild import Export, schrift, zusammensetzen  # noqa: E402
 from probeszenen import VOLL  # noqa: E402
 from layout import tz_abschnitte, tz_bilder  # noqa: E402
@@ -157,46 +155,6 @@ def pruefen(ex: Export, name: str, sz: dict) -> list[dict]:
     return paare
 
 
-def nachweis(ex: Export) -> None:
-    """Spike-Fall Stufe 2: Messstand (vorn, Boden) vor der Schierlampe (hinten, Tisch) – alt gegen neu."""
-    from insitu import ausschneiden_eins, buehne, _beide_ebenen  # noqa: PLC0415
-    roh = SPIKE / "roh" / "insitu"
-    grund_pfad = SPIKE / "roh" / "labor-innen-2-s1.webp"
-    quellen = {"schierlampe": ("2-schierlampe-ref-s4.png", {"x": 252, "y": 510, "flaeche": "tisch"}, (-140, -260, 190, 45),
-                               175),
-               "messstand": ("2-messstand-ref-s3.png", {"x": 220, "y": 808, "flaeche": "boden"}, (-210, -470, 280, 160),
-                             330)}
-    if not all((roh / q[0]).exists() for q in quellen.values()):
-        print("Nachweis übersprungen: Spike-Rohbilder (roh/insitu/*.png, nicht versioniert) fehlen")
-        return
-    o = buehne(Image.open(grund_pfad))
-    grund = Image.fromarray(o.astype(np.uint8))
-    # alt: Spike-Ausschnitte (mit mitgenommenem Hintergrund) übereinander
-    alt = grund.convert("RGBA")
-    for gid in ("schierlampe", "messstand"):
-        meta = json.loads((SPIKE / "assets" / "labor" / "insitu.js").read_text().split("=", 1)[1].rstrip(";\n"))
-        m = meta[f"2-{gid}"]
-        alt.alpha_composite(Image.open(SPIKE / m["datei"]).convert("RGBA"), (m["x"], m["y"]))
-    # neu: dieselben Erzeugungen, zwei Ebenen (Schatten multiplikativ, Objekt ohne Hintergrund)
-    neu = grund
-    for gid in ("schierlampe", "messstand"):
-        datei, anker, rel, soll = quellen[gid]
-        breite = {"schierlampe": 85, "messstand": 215}[gid]
-        info = ausschneiden_eins(o, buehne(Image.open(roh / datei)), anker, rel, 0.4 * soll * soll, (breite, soll))
-        neu = _beide_ebenen(neu, {**info, "bbox": info["bbox"]}, 0, 0)
-    ausschnitt = (90, 270, 470, 840)
-    teile = [alt.convert("RGB").crop(ausschnitt), neu.crop(ausschnitt)]
-    blatt = Image.new("RGB", (2 * 380 + 30, 570 + 50), (250, 248, 244))
-    z = ImageDraw.Draw(blatt)
-    for n, (t, text) in enumerate(zip(teile, ("Spike: Ausschnitt mit Hintergrund",
-                                              "Pipeline: Objekt- + Schatten-Ebene"))):
-        blatt.paste(t, (10 + n * 390, 45))
-        z.text((10 + n * 390, 8), text, fill=(40, 30, 20), font=schrift(13))
-    ziel = PROBEBILDER / "nachweis-labor-messstand-schierlampe.jpg"
-    blatt.save(ziel, quality=85)
-    print(ziel)
-
-
 def saettigung(pfad: Path) -> float:
     """Mittlere Sättigung (HSV, 0–1) des auf 160 × 90 verkleinerten Bilds – dieselbe Kennzahl wie an den Abschlussfotos."""
     klein = Image.open(pfad).convert("RGB").resize((160, 90), Image.LANCZOS)
@@ -262,8 +220,6 @@ def main() -> None:
         kritisch = [f"{p['vorn']}/{p['hinten']}" for p in paare if p["urteil"] == "prüfen"]
         print(f"{name}: {zaehlung}" + (f"  PRÜFEN: {', '.join(kritisch)}" if kritisch else ""))
     bericht_pfad.write_text(json.dumps(dict(sorted(bericht.items())), indent=1, ensure_ascii=False))
-    if "--nachweis" in sys.argv:
-        nachweis(ex)
 
 
 if __name__ == "__main__":

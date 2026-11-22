@@ -7,8 +7,9 @@ entspricht dem Spike (spiel.js/stil.css) und ist die Referenz für die App:
   …-schatten.webp), dann die Objekt-Ebene darüber; Reihenfolge nach `z` aus der Export-JSON.
 - Farbangleichung der Sprites, Prioritätsmasken (Hintergrund über Objekten, deren Fuß hinter der Maske liegt),
   Licht-Overlay und Vignette.
-Drachen kommen aus dem Renderer-Export des Spikes (assets/drachen, Maßstab 1,6 px/E), Eier sind Platzhalter
-(Ellipse in Schalenfarbe; im Spiel kommen sie aus DrachenRenderer.eiBild).
+Drachen-Sprites werden optional aus `DRACHEN_ORDNER` (Umgebungsvariable, Standard `export/drachen/`, Maßstab
+1,6 px/E) geladen und sonst ausgelassen (für echte Spielansichten im Papierstil dient `packages/app/werkzeuge/aufnehmen.sh`).
+Eier sind Platzhalter (Ellipse in Schalenfarbe; im Spiel kommen sie aus DrachenRenderer.eiBild).
 
 Aufruf: python3 -I werkzeuge/raeume/probebild.py [szene …] [--debug]   → werkzeuge/raeume/probebilder/<szene>.jpg
 """
@@ -16,6 +17,7 @@ Aufruf: python3 -I werkzeuge/raeume/probebild.py [szene …] [--debug]   → wer
 from __future__ import annotations
 
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -24,11 +26,11 @@ from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from aufbereiten import standflaeche  # noqa: E402
-from bausteine import EXPORT, PROBEBILDER, SPIKE  # noqa: E402
+from bausteine import EXPORT, PROBEBILDER  # noqa: E402
 from ebenen import faktor_bild, schatten_faktor  # noqa: E402
 
-DRACHEN = SPIKE / "assets" / "drachen"
-DRACHEN_MASSSTAB = 1.6  # px je E im Renderer-Export des Spikes
+DRACHEN = Path(os.environ["DRACHEN_ORDNER"]) if "DRACHEN_ORDNER" in os.environ else EXPORT / "drachen"
+DRACHEN_MASSSTAB = 1.6  # px je E im optionalen Drachen-Export
 EI_WELT_H = 60
 
 
@@ -136,7 +138,10 @@ def objekt_bauen(ex: Export, raum: dict, anker: dict, inhalt: dict) -> dict | No
     sprite_id = None
     if "drache" in inhalt or "ei" in inhalt:
         if "drache" in inhalt:
-            bild = Image.open(DRACHEN / f"{inhalt['drache']}.webp").convert("RGBA")
+            drachen_pfad = DRACHEN / f"{inhalt['drache']}.webp"
+            if not drachen_pfad.exists():
+                raise KeyError(f"drache:{inhalt['drache']}")
+            bild = Image.open(drachen_pfad).convert("RGBA")
             f = m / DRACHEN_MASSSTAB * inhalt.get("faktor", 1)
             bild = bild.resize((max(1, round(bild.width * f)), max(1, round(bild.height * f))), Image.LANCZOS)
             if anker.get("pose") == "boxtuer":

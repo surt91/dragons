@@ -8,6 +8,7 @@ dist/
 werkzeuge/leistung/ergebnis/
 *.tsbuildinfo
 werkzeuge/teile/roh/verworfen/
+werkzeuge/teile/roh/*.png
 prototypen/spikes/raumansicht/roh/verworfen/
 prototypen/spikes/raumansicht/roh/insitu/*.png
 prototypen/spikes/raumansicht/roh/insitu/*.jpg

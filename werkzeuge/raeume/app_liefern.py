@@ -130,7 +130,8 @@ SPRITES: dict[str, tuple[str, str | None]] = {
     "bruthaus/thermometer-leer": ("bruthaus/thermometer-leer", "wand"),
     "bruthaus/thermometer-voll": ("bruthaus/thermometer-voll", None),
     **{f"bruthaus/flammen-{s}{n}": (f"bruthaus/flammen-{s}{n}", None)
-       for s in ("schwach", "mittel", "stark") for n in ("", "-2", "-3") if (s, n) != ("schwach", "-3")},
+       for s in ("schwach", "mittel", "stark") for n in ("", "-2", "-3")
+       if (s, n) not in (("schwach", "-3"), ("stark", "-3"))},
     **{f"kontor/post-{h}": (f"kontor/post-{h}", "kontor") for h in ("wenig", "mittel", "viel")},
     # Stall von vorn (2026-11-08): Namensschild, Warnschild der Notunterbringung, Trog an der Tür je Futter, Rosette Gold
     "stall/namensschild": ("stall/namensschild", "wand"),

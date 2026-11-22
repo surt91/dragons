@@ -19,7 +19,7 @@ python3 -I werkzeuge/raeume/anker.py tueren <ziel>            # Stall von vorn: 
 python3 -I werkzeuge/raeume/insitu.py erzeugen|ausschneiden   # Verfahren A für feste Stellplätze (Labor)
 python3 -I werkzeuge/raeume/raeume.py                         # export/<raum>.json (+ Schatten-Ebenen)
 python3 -I werkzeuge/raeume/probebild.py [szene …]            # probebilder/<szene>.jpg
-python3 -I werkzeuge/raeume/pruefen.py [--nachweis]           # Pflicht: Worst Case + Überlappungsbericht
+python3 -I werkzeuge/raeume/pruefen.py                         # Pflicht: Worst Case + Überlappungsbericht
 python3 -I werkzeuge/raeume/pruefen.py --farbigkeit           # Pflicht nach jedem Raumbild: Sättigung in der gemeinsamen Spanne
 python3 -I werkzeuge/raeume/app_liefern.py --nur=praefix,…    # in die App: packages/app/src/raeume/bilder/ (nur mit --nur!)
 ```
@@ -37,7 +37,7 @@ Gestufte Ketten (Stufe 1 → 2 → 3, Sommer → Winter) entstehen in mehreren L
 | `erzeugen.py` | Erzeugung nach `roh/papier/`; JSON neben jedem Bild (Prompt, Seed, Größe, Referenzen, Stil, Modell, Dauer, Urteil des Nieten-Filters, bei Hintergründen Anteil dunkler Pixel); `--prompts` zeigt die vollständigen Prompts |
 | `skizzen.py` | Blockout-Skizzen als Referenz, wo der Text die Proportionen nicht trägt (breite Box, Ställe von vorn, Händlerhof in Drachenmaß); `--nur=` schreibt nur ausgewählte |
 | `layout.py` | Geometrie des Stalls von vorn (geplant für die Skizze: `STALL_FRONT`, gemessen am Bild: `STALL_FRONT_GEMESSEN`, Anker wie die App: `stall_front_anker`), Händlerhof in Drachenmaß, Darstellungsmaßstab der Drachen (Spiegel von `drachenmassstab.ts` der App); frühere breite Ställe (`STALL`) nur noch für die alten Skizzen |
-| `kontaktbogen.py`, `waehlen.py`, `auswahl.json` | Sichtung und Auswahl als Daten (Ziel → Rohbild bzw. `spike:<stem>`); `insitu/<raum>/<hg>/<anker>`: Hand-Auswahl oder `-` = Rückfall auf das Sprite |
+| `kontaktbogen.py`, `waehlen.py`, `auswahl.json` | Sichtung und Auswahl als Daten (Ziel → Rohbild); `insitu/<raum>/<hg>/<anker>`: Hand-Auswahl oder `-` = Rückfall auf das Sprite |
 | `aufbereiten.py` | Zuschnitt (Bühne 1600 × 900, Panorama Höhe 900), Alpha-Bereinigung, Fußpunkt/Standfläche/Schwerpunkt, WebP; Panoramen aus zwei Rohbildern mit Naht (`NAEHTE`, Auswahl „a+b“); Nachbearbeitung je Ziel (`NACHBEARBEITUNG`: Flammen freistellen, Thermometer leer/voll); `--aufraeumen` |
 | `ebenen.py` | **Ebenenpaar** Objekt + Schatten: Schatten-Ebene eines Sprites aus Alphakanal und Lichtrichtung (Schlag- und Kontaktschatten als Abdunklungsfaktor); Lichtart `wand` für Hängendes (versetzter weicher Schatten auf der Wand) |
 | `insitu.py` | Verfahren A: Zielrahmen, Registrierung (Phasenkorrelation), Differenzmaske, Trennung in Objekt- und Schatten-Ebene, Nieten-Filter mit Maßstabsprüfung, Rückfall auf das Sprite. Seit Arbeitspaket 5 vor allem **In situ auf den Bildern der App** (`app-liste`, `app-erzeugen`, `app-ausschneiden`, `app-liefern`, `app-teilen`, `app-gemeinsam`): Requisit in den leeren Raum des Papierstils zeichnen, mit einer Schlüsselfarbe je Auftrag freistellen, leichter Papierschatten; Aufträge in `AUFTRAEGE` (Stall, Labor, Kontor, Box) |
@@ -55,14 +55,14 @@ Gestufte Ketten (Stufe 1 → 2 → 3, Sommer → Winter) entstehen in mehreren L
 | `raeume.py` | **Raumbeschreibungen als Daten** (Anker je Hintergrundvariante, Masken, Hotspots, Licht, Weltmaßstab) → `export/<raum>.json` |
 | `anker.py` | Raster zum Ablesen; Anker per lokaler Korrelation auf eine Bearbeitung übertragen; Anker eines Raums anzeigen; Türöffnungen eines Stalls von vorn messen (`tueren`) |
 | `probebild.py`, `probeszenen.py` | Probebilder aus dem Export (dieselbe Darstellung wie die Bühne); Szenen und Worst-Case-Belegungen; Boxtür-Pose als Kopf-Ausschnitt des Drachen-Exports (`boxtuer_bauen`) |
-| `pruefen.py` | Überlappungsprüfung, Worst-Case-Probebilder, Nachweis zum Spike-Fehler |
+| `pruefen.py` | Überlappungsprüfung, Worst-Case-Probebilder, Farbigkeit (`--farbigkeit`) und Abschnittsnähte (`--naehte`) |
 | `app_liefern.py` | Lieferung in die App (Schlüssel der App, Ebenenpaare, `schattenVersatz`, In-situ-Anker, `FLICKEN`: bearbeitete Ausschnitte nur innerhalb eines Rechtecks zurück in einen Hintergrund); schreibt `<schlüssel>.herkunft.json` neben jedes gelieferte Bild |
 
 Nicht versioniert: `roh/papier/` (alles, was seit ADR 0015 entsteht: Rohbilder, Skizzen, Umzeichnungen), `roh/verworfen/`, `roh/insitu/*.png`, Diagnose- und Kontaktbögen, `logs/`, `export/`, `probebilder/`. Die ausgewählten Rohbilder des alten Malstils liegen als WebP in `roh/` (Referenzen für die alten Rezepte, nur lesen); alles lässt sich über Prompt und Seed neu erzeugen. Die Herkunft eines gelieferten Bildes steht als `<schlüssel>.herkunft.json` neben ihm in `packages/app/src/raeume/bilder/`.
 
 ## Neuer Stil: umzeichnen, neu aufbauen, liefern
 
-**Stand 2026-11-14:** Alle Bilder der App sind im neuen Stil geliefert; Bestand in [`packages/app/src/raeume/README.md`](../../packages/app/src/raeume/README.md). Ab hier entstehen Bilder nur noch nach den Abschnitten unten; die alten Rezepte (`@ziel`, `spike:`) ziehen den alten Malstil zurück. `app_liefern.py` kennt in `SPRITES` noch die entfernten Schlüssel `hof/bauplatz`, `requisiten/bauschild`, `requisiten/pokal-gold` und `stadt/aushang-zettel`; ein Lauf mit passendem `--nur` legte sie wieder an.
+**Stand 2026-11-14:** Alle Bilder der App sind im neuen Stil geliefert; Bestand in [`packages/app/src/raeume/README.md`](../../packages/app/src/raeume/README.md). Ab hier entstehen Bilder nur noch nach den Abschnitten unten; die alten Rezepte (`@ziel` auf alte Rohbilder) ziehen den alten Malstil zurück (alte `spike:`-Referenzen sind aus `bausteine.py` entfernt). Tote Schlüssel in `app_liefern.py` (`hof/bauplatz`, `requisiten/bauschild`, `requisiten/pokal-gold`, `stadt/aushang-zettel`, `bruthaus/flammen-stark-3`) sind entfernt.
 
 Seit 2026-11-13 (Arbeitspaket 1 der [Umsetzung](../../design/grafik/papiertheater-umsetzung.md)). Verfahren und Grenzen: [Abschnitt 5.2](../../design/grafik/papiertheater-umsetzung.md#52-räume-und-sprites) und [Probe „Räume umzeichnen“](../../prototypen/stilproben/raeume-umzeichnen/README.md). Alle Rohbilder landen in `roh/papier/` (nicht versioniert); geliefert wird mit Herkunft (`<schlüssel>.herkunft.json` neben dem Bild in der App).
 
@@ -111,7 +111,7 @@ python3 -I werkzeuge/raeume/umzeichnen.py liefern-anbau kontor/kontor-2=s6 konto
 - **Ausbeute 2026-11-15:** 4 von 4 deckungsgleich (Rest 0 px). Das Modell setzt die Ecke zur rechten Seitenwand früher als verlangt (bei x ≈ 2075 statt am Bildrand); die freie Seitenwand dahinter bleibt Platz für die spätere Tür zum Trophäenzimmer.
 - **Requisit im neuen Teil:** `insitu.py app-erzeugen kontor-bautisch` (Rahmen in Bildpixeln = Kern-x + 344), Zustand mit Plan als Bearbeitung; beide Zustände mit `app-gemeinsam kontor-bautisch-plan:s5 --vorn=kontor-bautisch:s3 --ab=300` auf eine Leinwand (gleiche Größe und gleicher Fuß, unter der Zeile 300 gilt die Basis – die Bearbeitung hatte ein Bein 9 px tiefer gezeichnet).
 - **Falle (Abenteuerbuch, 2026-11-17):** Das Freistellen mit Grün läuft nur in einem Ausschnitt um den Zielrahmen (1,7-fache Breite). Malt das Modell den Gegenstand größer als den Rahmen (Abenteuerbuch: Maßstab 1,4), schneidet der Ausschnitt ihn ab – geliefert war ein Buch ohne Oberkante und rechtes Ende, dazu eine helle Tischplatte darunter. Auftragsfeld `weite` vergrößert den Ausschnitt (Abenteuerbuch 2,6); `umrisse.py` misst den Rand (`rand`), `test/kontor-bildteile.test.ts` prüft ihn. Ausbeute mit `weite` 2,6 und dem Zusatz „lies well inside the frame … the desk top itself stays“: 4 von 4 ok, davon zwei ganz frei (s3, s4), s5 wieder an der Oberkante, s6 schräg; geliefert s4.
-- **Falle:** Die übrigen In-situ-Aufträge des Kontors (`kontor-post-*`, `kontor-zuchtbuch`, `kontor-abreisskalender`, `kontor-handbuch`) nennen ihre Rahmen noch in Koordinaten des alten 1600-px-Bilds; seit der Seitenreserve (und jetzt dem Panorama) läge ihr Fenster daneben. Vor einem neuen Lauf auf Bildpixel umrechnen (+ 344). Die Trophäen des Kontors und der Auftrag `kontor-plakette` sind entfallen (ADR 0030; die Plakette ist jetzt ein Schaustück, `trophaeenzimmer/plakette`).
+- **Koordinaten mit Seitenreserve:** Alle In-situ-Aufträge auf Bildern mit linker Seitenreserve (`kontor-*`, `labor-*`, `hof-*`) nennen ihre Rahmen in Bildpixeln (`Kern-x + 344`). Die Trophäen des Kontors und der Auftrag `kontor-plakette` sind entfallen (ADR 0030; die Plakette ist jetzt ein Schaustück, `trophaeenzimmer/plakette`).
 
 ### Umbau: Arbeitswand im Kontor (2026-11-17, `umbau.py`)
 
@@ -136,7 +136,7 @@ Der Trophäenschrank verschwindet, an seiner Stelle hängt eine leere Pinnwand �
 2. Eintrag in `katalog.py`, z. B. `Bild(<ziel>, _SKIZZE + <inhalt> + " " + _STIL_INNEN, breite=…, hoehe=928, referenzen=["skizze-<name>"], seeds=[1, 2, 3], diff_max=999)`; Außenräume mit `_STIL_AUSSEN`. Neu-Prompts (ohne Referenz) bekommen den Stil-Satz automatisch nach der Kamera (`innen` → `szene`, `hof`/`strasse` → `aussen`, freigestellt → `objekt`), Bearbeitungen enden mit `VERWEIS`.
 3. `python3 -I werkzeuge/raeume/erzeugen.py <name> [--seeds=…]` → `roh/papier/<name>-s<seed>.png` + JSON; `--prompts` zeigt den vollständigen Prompt vorher.
 4. Sichten (`kontaktbogen.py --nur=<name>`), wählen (`waehlen.py <ziel>=papier/<name>-s<seed>`), `aufbereiten.py --nur=<ziel>`, Anker/Flächen/Türmessung neu (`anker.py`, `raeume.py`, App-Daten), `pruefen.py`, `app_liefern.py --nur=<schlüssel>` (schreibt die Herkunft mit).
-5. Varianten eines neuen oder umgezeichneten Bilds als Bearbeitung mit Referenz im Stil: `"umzeichnen:<schlüssel>:<stem>"` (Ergebnis von `umzeichnen.py`), `"app:<schlüssel>"` (gelieferte Fassung) oder `"papier/<stem>"`. Referenzen auf alte Rohbilder (`@ziel` der alten Auswahl, `spike:…`) ziehen den alten Malstil zurück.
+5. Varianten eines neuen oder umgezeichneten Bilds als Bearbeitung mit Referenz im Stil: `"umzeichnen:<schlüssel>:<stem>"` (Ergebnis von `umzeichnen.py`), `"app:<schlüssel>"` (gelieferte Fassung) oder `"papier/<stem>"`. Referenzen auf alte Rohbilder (`@ziel` der alten Auswahl) ziehen den alten Malstil zurück.
 
 ### Neue Figuren und Porträts ohne Vorlage (2026-11-16)
 
@@ -345,7 +345,7 @@ Maßstab der Art als `faktor`.
 Jede Requisite, Figur und jedes Gebäude kommt als **Objekt-Ebene** (nur Objektpixel) und **Schatten-Ebene** (Abdunklungsfaktor, weiß = unverändert, `multiply`). Die Bühne zeichnet nach der Standlinie (z = Ebene · 10000 + Fuß-y; in der App Schatten `2·z`, Objekt `2·z + 1`); der Schatten eines vorderen Objekts darf ein hinteres abdunkeln.
 
 - **Sprites (B):** Schatten-Ebene aus Alphakanal und Lichtrichtung des Raums (`ebenen.py`), relativ zum Sprite.
-- **In situ (A):** Die Objekt-Ebene enthält nur Pixel im Zielrahmen um den Anker, die sich deutlich ändern; reine Abdunklung im Sockelbereich ist Schatten; große Lücken zwischen Geräteteilen bleiben offen. Die Schatten-Ebene ist das Luminanzverhältnis bearbeitet/original, auf [0, 1] begrenzt, geglättet. Kennzahl `hintergrund_anteil` (Objektpixel, die unverändert Hintergrund zeigen) steht im Manifest. Nachweis zum Spike-Fehler (Messstand übermalt das Ei der Schierlampe): `probebilder/nachweis-labor-messstand-schierlampe.jpg`.
+- **In situ (A):** Die Objekt-Ebene enthält nur Pixel im Zielrahmen um den Anker, die sich deutlich ändern; reine Abdunklung im Sockelbereich ist Schatten; große Lücken zwischen Geräteteilen bleiben offen. Die Schatten-Ebene ist das Luminanzverhältnis bearbeitet/original, auf [0, 1] begrenzt, geglättet. Kennzahl `hintergrund_anteil` (Objektpixel, die unverändert Hintergrund zeigen) steht im Manifest.
 - **Prüfung (`pruefen.py`):** Worst Case je Raum und Stufe (alle Geräte, Nester, Pokale …), Begrenzungen aller Objekte samt Schatten paarweise geschnitten → `probebilder/ueberlappungen.json` und je Szene ein Bogen mit den Paaren. Gefundene Konflikte wurden durch Verschieben der Anker gelöst (Sonnenwiese auf den hinteren Platz, Streifpunkte, Pfleger, Nester im Bruthaus); unsaubere Ausschnitte fallen auf das Sprite zurück.
 
 ## Nachbesserung nach dem Feedback (2026-11-07)

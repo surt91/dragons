@@ -575,8 +575,6 @@ _HOF = ("a hand-coloured map-like view of a green meadow seen from high above at
         "fir forests and single trees")
 _TRAININGSPLATZ = ("a wide summer meadow of a training ground with a low wooden fence, trees and a small shed at the "
                    "back and a sandy path in front")
-_TROPHAEENZIMMER = ("a festive trophy room: a wine-red damask wall above walnut panelling and a large glass display case "
-                    "in a gilded oak frame, lined with deep blue velvet")
 _TOR = ("The gable end facing us is almost entirely one huge open double barn gate for dragons: the opening starts on "
         "the ground and reaches up into the gable to just below the roof ridge, much taller than the side walls, and "
         "it is nearly as wide as the whole gable end; the two gate leaves stand wide open, and inside it is dark. "
@@ -641,39 +639,41 @@ AUFTRAEGE: dict[str, dict] = {
                          "desc": ("a weathered wooden sign board with a thick red painted frame, hanging from a short "
                                   "rope between two iron nails on the wall. The pale wooden panel inside the frame is "
                                   "completely blank." + KEIN_TEXT)},
-    # ---- Labor: Geräte auf den Tischen und am Boden der Laborkammer (Anker von LABOR_1, Breite nach dem Bild); sie
-    # werden als allgemeine Sprites labor/<gerät> geliefert und stehen so auch in Werkstatt, Turmlabor und Schaufenster
+    # ---- Labor: Geräte auf den Tischen und am Boden der Laborkammer (labor/labor-1 hat 344 px linke Seitenreserve,
+    # Bildpixel = Kern-x + 344; Anker aus LABOR_1, Breite nach dem Bild); sie werden als allgemeine Sprites
+    # labor/<gerät> geliefert und stehen so auch in Werkstatt, Turmlabor und Schaufenster
     **{f"labor-{g}": {"hg": "labor/labor-1", "rahmen": r, "zoom": z, "raum": _LABOR, "was": w, "desc": d + KEIN_TEXT,
                       **({"kurz": k} if k else {}), **({"schluessel": "magenta"} if g == "abakus" else {})}
        for g, r, z, w, d, k in (
-        ("pigmentprisma", (526, 352, 604, 482), 2, "a colour prism on a stand",
+        ("pigmentprisma", (870, 352, 948, 482), 2, "a colour prism on a stand",
          "a tall triangular glass prism held upright in a small brass stand on a round wooden foot, standing on the "
          "back part of the table top; the clear glass shows only faint rainbow tints at its edges.", None),
-        ("blutprobenkasten", (186, 400, 278, 482), 2, "a box of blood sample vials",
+        ("blutprobenkasten", (530, 400, 622, 482), 2, "a box of blood sample vials",
          "a small open wooden case with a hinged lid standing up at the back, holding two rows of slim glass vials "
          "with dark red contents and cork stoppers, standing on the back part of the table top.", None),
-        ("abakus", (1290, 360, 1410, 482), 2, "an abacus of coloured beads",
+        ("abakus", (1634, 360, 1754, 482), 2, "an abacus of coloured beads",
          "an upright wooden abacus frame on two small feet with several rows of round beads in red, green, blue and "
          "amber, standing on the back part of the table top.", "abacus"),
-        ("musterlinse", (372, 398, 476, 486), 2, "a large magnifying lens on a stand",
+        ("musterlinse", (716, 398, 820, 486), 2, "a large magnifying lens on a stand",
          "a large round magnifying glass in a brass ring, mounted tilted on an adjustable brass arm with a heavy "
          "round wooden base, standing on the table top.", "magnifying lens on its stand"),
-        ("knochenleuchte", (940, 396, 1050, 488), 2, "a glowing bone lantern",
+        ("knochenleuchte", (1284, 396, 1394, 488), 2, "a glowing bone lantern",
          "a small square lantern of dark iron with panes of milky glass, inside it a pale bone faintly glowing in "
          "warm light, standing on the table top.", "lantern"),
-        ("skelettspiegel", (1110, 396, 1220, 488), 2, "a small standing mirror with a skeleton drawing",
+        ("skelettspiegel", (1454, 396, 1564, 488), 2, "a small standing mirror with a skeleton drawing",
          "a small oval mirror in a turned wooden frame on a tilting stand; next to it lies an open sheet with a "
          "pen drawing of a dragon skeleton, all standing on the table top.", "mirror on its stand and the drawn sheet"),
-        ("schierlampe", (650, 360, 720, 482), 2, "an egg candling lamp",
+        ("schierlampe", (994, 360, 1064, 482), 2, "an egg candling lamp",
          "a small brass oil lamp with a tall cylindrical shade of dark tin that has a round opening at the top where "
          "an egg is held for candling, standing on the back part of the table top.", "candling lamp"),
-        ("messstand", (110, 486, 320, 805), 1.4, "a measuring stand for dragons",
+        ("messstand", (454, 486, 664, 805), 1.4, "a measuring stand for dragons",
          "a tall measuring stand on the floor: a heavy wooden base plate with a large round brass scale dial on a "
          "short column and beside it an upright wooden measuring rod with a sliding brass arm.", "measuring stand"),
     )},
-    # ---- Kontor (Stube, kontor-1): Liegendes liegt auf der Tischplatte (Vorderkante y ≈ 506); Bautisch im Bauwinkel
-    # (siehe dort). Die Trophäen stehen seit ADR 0030 nur im Trophäenzimmer (schaustuecke.py).
-    "kontor-post-wenig": {"hg": "kontor/kontor-1", "rahmen": (540, 474, 660, 504), "zoom": 2, "raum": _KONTOR,
+    # ---- Kontor (Stube, kontor-1 / Panorama kontor-2: 344 px linke Seitenreserve, alle Rahmen in Bildpixeln =
+    # Kern-x + 344): Liegendes liegt auf der Tischplatte (Vorderkante y ≈ 506); Bautisch im Bauwinkel (siehe dort).
+    # Die Trophäen stehen seit ADR 0030 nur im Trophäenzimmer (schaustuecke.py).
+    "kontor-post-wenig": {"hg": "kontor/kontor-1", "rahmen": (884, 474, 1004, 504), "zoom": 2, "raum": _KONTOR,
                           "was": "two letters lying on the desk", "kurz": "letters",
                           "desc": ("two sealed paper letters lying flat on the desk top, one slightly askew on the "
                                    "other, each closed with a red wax seal; seen from the same height as the desk."
@@ -683,7 +683,7 @@ AUFTRAEGE: dict[str, dict] = {
     "kontor-post-viel": {"basis": "kontor-post-wenig", "was": "letters on the desk", "kurz": "pile of letters", "hoeher": 3,
                          "wie": "there is now a tall untidy pile of many sealed letters and envelopes lying flat on "
                                 "top of each other, about three times as high."},
-    "kontor-zuchtbuch": {"hg": "kontor/kontor-1", "rahmen": (928, 458, 1072, 500), "zoom": 2, "raum": _KONTOR,
+    "kontor-zuchtbuch": {"hg": "kontor/kontor-1", "rahmen": (1272, 458, 1416, 500), "zoom": 2, "raum": _KONTOR,
                          "was": "a closed stud book lying on the desk", "kurz": "book",
                          "desc": ("a thick closed ledger bound in dark red leather with brass corners and a ribbon "
                                   "bookmark, lying flat on the desk top, its cover facing up." + KEIN_TEXT)},
@@ -727,14 +727,15 @@ AUFTRAEGE: dict[str, dict] = {
     "kontor-bautisch-plan": {"basis": "kontor-bautisch", "was": "drafting table", "kurz": "drafting table",
                              "wie": "a rolled-up building plan tied with a red ribbon now lies across the front of "
                                     "the tilted board."},
-    # Abreißkalender über dem gemalten Monatskalender (deckt dessen Pseudo-Ziffern ab), Handbuch im Regal links
-    "kontor-abreisskalender": {"hg": "kontor/kontor-1", "rahmen": (820, 112, 1010, 340), "zoom": 1.5, "raum": _KONTOR,
+    # Abreißkalender an der Wand (Bild-x = Kern-x + 344; der alte gemalte Monatskalender wurde mit umbau.py entfernt),
+    # Handbuch im Regal links
+    "kontor-abreisskalender": {"hg": "kontor/kontor-1", "rahmen": (1164, 112, 1354, 340), "zoom": 1.5, "raum": _KONTOR,
                                "was": "a tear-off calendar", "kurz": "tear-off calendar",
                                "desc": ("a tear-off wall calendar hanging on a nail: a dark wooden backboard with a "
                                         "small painted landscape picture at the top and below it a thick pad of blank "
-                                        "cream paper sheets held by two brass clips; it covers the old calendar on "
-                                        "the wall completely. The sheets are completely blank." + KEIN_TEXT)},
-    "kontor-handbuch": {"hg": "kontor/kontor-1", "rahmen": (40, 166, 84, 234), "zoom": 3, "raum": _KONTOR,
+                                        "cream paper sheets held by two brass clips. The sheets are completely blank."
+                                        + KEIN_TEXT)},
+    "kontor-handbuch": {"hg": "kontor/kontor-1", "rahmen": (384, 166, 428, 234), "zoom": 3, "raum": _KONTOR,
                         "was": "a thick handbook on the shelf", "kurz": "book",
                         "desc": ("a thick handbook bound in dark red leather with gilt bands on its spine, standing "
                                  "upright on the shelf beside the other books, its spine facing us." + KEIN_TEXT)},
@@ -774,20 +775,20 @@ AUFTRAEGE: dict[str, dict] = {
                  "was": "a round nest of straw", "kurz": "nest",
                  "desc": ("a big round, shallow nest of woven straw and twigs lying on the floor, its rim raised all "
                           "around and the hollow inside lined with soft hay; one looks a little into it from above.")},
-    # ---- Übersicht (hof-sommer, Kartenmaßstab; Drachen stehen 2,2-fach vergrößert, ein Glutdrache ≈ 105 px): die
-    # Ställe mit einem Tor, das höher ist als ein Drache auf der Übersicht (≥ 110 px), am Anker stall-<stufe>
-    # (Fuß x 1029, y 613); Briefkasten am Weg vor dem Kontor, im Schaubild-Maßstab der Drachen
+    # ---- Übersicht (hof-sommer, 344 px linke Seitenreserve → Bildpixel = Kern-x + 344; Kartenmaßstab, Drachen stehen
+    # 2,2-fach vergrößert, ein Glutdrache ≈ 105 px): die Ställe mit einem Tor, das höher ist als ein Drache auf der
+    # Übersicht (≥ 110 px), am Anker stall-<stufe> (Kern-Fuß x 1029, y 613)
     **{f"hof-stall-{s}": {"hg": "hof/hof-sommer", "rahmen": r, "zoom": 1.5, "raum": _HOF, "was": w, "kurz": k,
                           "desc": d + " " + _TOR}
        for s, r, w, k, d in (
-        (1, (840, 333, 1220, 613), "a wooden dragon stable", "stable building",
+        (1, (1184, 333, 1564, 613), "a wooden dragon stable", "stable building",
          "a long simple barn of dark weathered wooden boards with a steep shingled roof, standing on the meadow, "
          "seen from above at the same angle as the landscape."),
-        (2, (830, 313, 1230, 613), "a half-timbered dragon stable", "stable building",
+        (2, (1174, 313, 1574, 613), "a half-timbered dragon stable", "stable building",
          "a long half-timbered stable with white plaster panels between dark oak beams, a stone base and a steep "
          "tiled roof with a small roof turret, standing on the meadow, seen from above at the same angle as the "
          "landscape."),
-        (3, (815, 293, 1245, 613), "a stone dragon stable", "stable building",
+        (3, (1159, 293, 1589, 613), "a stone dragon stable", "stable building",
          "a long, grand stable of pale dressed stone with buttresses, a slate roof with two small turrets and blue "
          "pennants, standing on the meadow, seen from above at the same angle as the landscape."),
     )},
@@ -867,17 +868,9 @@ AUFTRAEGE: dict[str, dict] = {
                                          "lies on the rails, on the target and on the ring; the masts and pennants "
                                          "stay as they are."},
     # ---- Trophäenzimmer: Die Fundstücke entstehen seit 2026-11-17 als Einzelbild in hoher Auflösung
-    # (schaustuecke.py, Verfahren B); die In-situ-Aufträge `tz-fundstueck-*` (Vitrine der alten Stufe 3) sind entfallen.
-    # Wandstück: Urkunde des ersten Meistertitels an der hellen Stelle mit Haken zwischen Pokalschrank und Vitrine
-    # (helle Stelle x 849–961, y 260–400; der Rahmen ist etwas größer, damit sie nicht hervorschaut)
-    "tz-wandstueck-meisterurkunde": {"hg": "trophaeenzimmer/trophaeenzimmer-1", "rahmen": (843, 254, 967, 406), "zoom": 3,
-                                     "raum": _TROPHAEENZIMMER, "was": "a framed master's certificate", "kurz":
-                                     "framed certificate and its cord",
-                                     "desc": ("a framed certificate hanging by a short cord from the brass hook on the "
-                                              "wall: an ornate gilded frame, inside it a sheet of cream parchment with "
-                                              "a decorative border, faint lines of handwriting and a large red wax "
-                                              "seal with a blue and gold ribbon at the bottom; it covers the lighter "
-                                              "patch of wallpaper completely." + KEIN_TEXT)},
+    # (schaustuecke.py, Verfahren B); die In-situ-Aufträge `tz-fundstueck-*` (Vitrine der alten Stufe 3) sowie
+    # `tz-wandstueck-meisterurkunde` (auf dem mit ADR 0026 entfallenen Panorama `trophaeenzimmer-1`) sind entfallen –
+    # die Meisterurkunde ist geliefert, künftige Wandstücke entstehen als Einzelbild in schaustuecke.py (`wandstueck`).
     # Strohlager der Notunterbringung vorn im Gang (Anker not-1: x 760, y 884, b 300, h 80)
     "stall-strohlager": {"hg": "stall/stall-1", "rahmen": (610, 806, 910, 888), "zoom": 1.5, "raum": _STALL,
                          "was": "a straw bed on the floor",

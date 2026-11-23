@@ -127,3 +127,10 @@ Entschieden vom Auftraggeber (Befunde aus [Spieltest 2](../reviews/2026-11-17-sp
 2. **Kern-Aktion** `geheGeruechtNach(stand, drachenId, geruecht)` mit `pruefeGeruechtNachgehen` und der Abfrage `geruechtSpuren` (je ankündigendem Gerücht einer Schatzsuche oder eines Abenteuers: Ziel der nächsten Szene, Sperrgrund). Der Ausflug geht genau in die nächste Szene der Kette, sonst ist er ein gewöhnlicher Ausflug (Tag, Bindung, Wahl). Sperrgründe: der des Ausflugs (Tag, Drache, Reiten), fehlende Ausrüstung („Dafür fehlt euch: Laterne.“), unbekannt, erledigt. Hinweise der Karte und Gerüchte zu Expeditionen sind keine Spur.
 3. **Ein Gerücht erzählt sich im Ergebnis:** `AusflugErgebnis.geruecht` trägt den Text eines neu gehörten Gerüchts, die App zeigt ihn als Kasten „Gerücht“. Ein Test spielt jede Wahl, die ein Gerücht bringt. Die Szenen, die ihr Gerücht verschwiegen (Mosaik, Burggraben, Flaschenpost, eiserne Truhe), erzählen es jetzt auch im Text.
 4. **Spielstand:** unverändert, kein Versionssprung. Der laufende Ausflug merkt sich wie immer nur die Szene.
+
+## Nachtrag 2026-11-22 / 2026-11-23: Bildmodell Nano Banana und Probebild abgenommen
+
+Entschieden vom Auftraggeber (ersetzt Punkt 10 oben für Szenenbilder, Porträts und Einzelstücke):
+
+1. **Bildmodell (2026-11-22):** Abenteuer-Szenenbilder (3:2), Porträts und schwierige Schaustücke/Bannstücke entstehen mit **Nano Banana** (`image-generator` in Antigravity). Der lokale Bildserver (ComfyUI / Qwen-Image 2.1) bleibt für Panoramen, Kachel-Abschnitte (z. B. Nische im Trophäenzimmer), In-situ-Umbauten und Batch-Serien.
+2. **Probebild abgenommen (2026-11-23):** Das Szenenbild `ausfluege/ruinen-turm` im Ausflugsfenster (`SzenenBild.svelte`, eigener Drache als Figur auf dem Vordergrundstreifen vor der 3:2-Kulisse, Bedarfsbild, zugleich für die Erinnerung „Moment“ im Trophäenzimmer) ist abgenommen. Auch die bestehenden Ausflugs- und Schatzsuchen-Szenen (L1 und L2) erhalten Nano-Banana-Bilder.

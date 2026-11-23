@@ -47,7 +47,7 @@ Raumbilder im Spiel: Maßstab, Requisiten in situ, Jahreszeiten, Platzhalter. Wi
 | Kampf-Pokal: breit (zwei Drachen mit wehenden Bändern, ≈ 1,1 : 1); im Fach steht er niedriger als die hohen Pokale der anderen Disziplinen | Auftrag „Kampf-Bilder“ 2026-11-16 | zur Abnahme | wenn zu klein: schmale Fassung mit angelegten Flügeln neu (`schaustuecke.py kampf-gold`, „narrow, twice as tall as wide, wings folded“) |
 | Anschlagbrett: vier Aushänge (einer je Disziplin) statt drei, dafür kleiner (Höhe 92 statt 104) und leicht überlappend | Auftrag „Kampf-Bilder“ 2026-11-16 | zur Abnahme | – |
 | Die Drachenfigur hat keinen Platz für einen Verband (Darstellung ohne Teil dafür); der Verband hängt nur an Tür, Box und Steckbrief | Auftrag „Kampf-Bilder“ 2026-11-16 | beobachten | falls gewünscht: Binde als Teil der Darstellung (Bein oder Hals) |
-| **Platzhalter:** Die Erinnerung „Moment“ eines Ausflugs (etwa „Ruinen: Der alte Wachturm“) zeigt im Rahmen und in der Großansicht weiter die gezeichnete Landschaft | Spieltest 2, Nr. 10 | offen | wartet auf die Szenenbilder der Ausflüge (ADR 0032, Lieferung L1, 3 : 2): dann im Rahmen den Ausschnitt des Szenenbilds der Szene zeigen (`ERINNERUNG_BILD.moment` braucht dafür die Szene, nicht nur die Art) |
+| **Platzhalter:** Die Erinnerung „Moment“ eines Ausflugs zeigt im Rahmen und in der Großansicht für Szenen ohne eigenes Bild weiter die gezeichnete Landschaft | Spieltest 2, Nr. 10 | teilweise erledigt (2026-11-23) | `erinnerungAnsicht` löst Ausflugsmomente jetzt über `ausflugSzeneBild` auf; `ruinen-turm` zeigt das echte 3:2-Szenenbild, die übrigen bestehenden Szenen folgen mit Lieferung L1/L2 (ADR 0032) |
 
 ### Bildliste Trophäenzimmer (ADR 0026)
 

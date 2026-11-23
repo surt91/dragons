@@ -2,11 +2,11 @@
 
 Zuerst lesen, wenn eine Sitzung neu einsteigt. Kurz halten: nur, was gerade läuft, was als Nächstes kommt und was beim Auftraggeber liegt. Alles andere steht in [Roadmap](roadmap.md), [Beobachtungen](beobachtungen/README.md) und den ADRs. Nach jedem abgeschlossenen Abschnitt aktualisieren; Erledigtes löschen, nicht sammeln.
 
-Stand: 2026-11-23, Spieltest-2-Abschlussblock (`b411baa`, gepusht) und **Szenenbild-Probebild im Ausflugsfenster** (`ausfluege/ruinen-turm` mit Nano Banana, `SzenenBild.svelte`, Drache als Figur vor der 3:2-Kulisse, Bedarfsbild, auch für Erinnerungen im Trophäenzimmer) auf `main`.
+Stand: 2026-11-23, Spieltest-2-Abschlussblock (`b411baa`, gepusht) und **Szenenbild-Probebild im Ausflugsfenster** (`ausfluege/ruinen-turm` mit Nano Banana, `SzenenBild.svelte`, Drache als Figur vor der 3:2-Kulisse, Bedarfsbild, auch für Erinnerungen im Trophäenzimmer) auf `main` und am 2026-11-23 abgenommen.
 
 ## Hier weitermachen
 
-1. **Abnahme des Szenenbild-Probebilds** (`ruinen-turm`, Drache vor Kulisse im Ausflugsfenster) – danach erste Bildlieferung L1 (6 Ziele + übrige Alltagsszenen mit Nano Banana).
+1. **Szenenbilder der bestehenden Ausflüge und Schatzsuchen** (ADR 0032 L1 + L2 mit Nano Banana: 16 übrige Alltagsszenen + 9 Schatzsuchen-Szenen, ggf. 6 Ausflugsziele – nach Kontingent-Klärung mit dem Auftraggeber). Spätere Nacharbeit einzelner Bestandsbilder (Einzelstücke, Porträt-Ausreißer, optional Minispiel-Kulissen) ist für Phase 6 in der [Roadmap](roadmap.md#phase-6--feinschliff-und-veröffentlichung) vorgemerkt.
 2. **Rivalen-Begegnung** (Auslöser Zweikampf, gemeinsames Podest, Deckdienst; je mit Vorstellungs-Szene) und **Kampfturnier in Woche 11** mit neu entworfenem Pokal (nächster großer Code-Block der 1.0-Reihenfolge, [Roadmap](roadmap.md) Phase 5).
 3. **Danach, in dieser Reihenfolge** (Zuschnitt für 1.0 vom Auftraggeber am 2026-11-17 entschieden): Horn-Abenteuer · Eigenheiten auf etwa 24, Abschiedsszene, Tierärztin · Lieferaufträge und Deckanfragen per Brief · Elementar-Resonator, Gemütspendel, Farbkundler, Anatomin, Codex · Hort als sichtbare Andenken · Bannstücke, Nische, Odila, mittellange Abenteuer, Kampfprobe · Atelier der Malerin (verschlossen ohne Bildserver, Porträts, Wappen ändern) · Trainingsplatz in Frühling und Herbst, Unterstand der Sonnenwiese (Vorschlag, nicht entschieden).
 

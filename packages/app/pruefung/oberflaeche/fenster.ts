@@ -185,6 +185,12 @@ export const FENSTER: Eintrag[] = [
     [`59zb-abenteuerbuch-expedition-${b}x${h}`, '?demo=expedition#/kontor?fenster=abenteuerbuch:bergsee', [b, h]],
     [`59zc-wandkarte-${b}x${h}`, '?demo=expedition#/kontor?fenster=karte', [b, h]],
   ])),
+  // Horn-Abenteuer (ADR 0032, Vorführstand `horn`): Szenen mit altem Wilddrachen, geöffneter Wahlvermerk und Abenteuerbuch
+  ['59zd-horn-wolkenwand', '?demo=horn&ausflug=D3:wolkenkamm:horn-wolkenwand#/box/D3?fenster=ausflug:D3'],
+  ['59ze-horn-kessel', '?demo=horn&ausflug=D3:wolkenkamm:horn-kessel#/box/D3?fenster=ausflug:D3'],
+  ['59ze2-horn-kessel-1280', '?demo=horn&ausflug=D3:wolkenkamm:horn-kessel#/box/D3?fenster=ausflug:D3', [1280, 720]],
+  ['59zf-horn-geschenk', '?demo=horn&ausflug=D3:wolkenkamm:horn-geschenk#/box/D3?fenster=ausflug:D3'],
+  ['59zg-abenteuerbuch-horn', '?demo=horn#/kontor?fenster=abenteuerbuch:wolkenkamm'],
   // Rivalen mit Gesichtern (ADR 0027, Vorführstand `rivalen`): Rangliste mit Aushängeschild, Anschlagbrett, Dossier
   // (früher Rivalen-Karte), Aktenschrank (ADR 0030), Brief eines Rivalen, Jahreswertung mit Verweisen
   ['66-rivalen-ergebnis', '?demo=rivalen#/kontor?fenster=ergebnis:letzter', [1600, 900], { aufklappen: 'details', zeige: '[data-aushaengeschild]' }],

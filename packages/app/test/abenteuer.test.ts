@@ -4,9 +4,9 @@
  */
 import { describe, expect, it } from 'vitest';
 import {
-  AUSFLUG_SZENEN, AUSFLUGSZIELE, type AusflugszielId, BESONDERE_FUNDSTUECKE, type FundstueckId, SELTENHEIT, type Spielstand, abenteuerbuch, ausflugsProbe,
-  ausruestung, baueAus, beginneAusflug, besondereTage, gebaeudeStufe, kartelesen, karte, laufenderAusflug, moeglicheLagen, neuesSpiel,
-  nimmFundstueckAuf, stelleAuf, trophaeenzimmer,
+  AUSFLUG_SZENEN, AUSFLUGSZIELE, type AusflugszielId, BESONDERE_FUNDSTUECKE, type FundstueckId, SELTENHEIT, type Spielstand, abenteuerbuch, abenteuerbuchSeite,
+  ausflugsProbe, ausruestung, baueAus, beginneAusflug, besondereTage, besitztFundstueck, gebaeudeStufe, geheGeruechtNach, geruechtSpuren, kartelesen, karte,
+  laufenderAusflug, moeglicheLagen, neuesSpiel, nimmFundstueckAuf, sichtbareInfo, stelleAuf, trophaeenzimmer, waehleImAusflug, zuchtnotizbuch,
 } from '@drachen/kern';
 import { DEMOS } from '../src/lib/demo.ts';
 import { fensterAusText } from '../src/lib/fenster.ts';
@@ -168,9 +168,58 @@ describe('Schätze in der Vitrine', () => {
   });
 });
 
+describe('Vorführstand horn', () => {
+  it('spielt das Horn-Abenteuer mit Funkel (D3) vom Gerücht über Probe, geöffnete Wahlen und Beiname bis zum Wilddrachenhorn', () => {
+    const s0 = DEMOS.horn().stand;
+    expect(besondereTage(s0).uebrig).toBe(3);
+    expect(ausruestung(s0).find((a) => a.id === 'proviant')?.besessen).toBe(true);
+    expect(geruechtSpuren(s0, 'D3')).toContainEqual(expect.objectContaining({
+      geruecht: 'wilddrache', ziel: 'wolkenkamm', grund: null,
+    }));
+
+    // Tag 1: Wolkenwand -> Windscharte am selben Tag, 1. Probenversuch misslingt
+    const t1 = geheGeruechtNach(s0, 'D3', 'wilddrache');
+    expect(t1.szene.szeneId).toBe('horn-wolkenwand');
+    const r1 = waehleImAusflug(t1.stand, 0);
+    expect(r1.ergebnis.folge?.szeneId).toBe('horn-windscharte');
+    expect(ausflugsProbe(r1.stand, 0)).toMatchObject({ art: 'disziplin', einschaetzung: 'schwer' });
+    const r2a = waehleImAusflug(r1.stand, 0, 'allein');
+    expect(r2a.ergebnis.probe?.gelungen).toBe(false);
+
+    // Tag 2: direkter Einstieg an der Windscharte mit geringerer Schwelle, 2. Versuch gelingt
+    const t2 = geheGeruechtNach(r2a.stand, 'D3', 'wilddrache');
+    expect(t2.szene.szeneId).toBe('horn-windscharte');
+    expect(ausflugsProbe(t2.stand, 0)).toMatchObject({ art: 'disziplin', einschaetzung: 'machbar' });
+    const r2b = waehleImAusflug(t2.stand, 0, 'allein');
+    expect(r2b.ergebnis.probe?.gelungen).toBe(true);
+
+    // Tag 3: Kessel -> Prüfung -> Geschenk am selben Tag über geöffnete Wesenswahlen
+    const t3 = geheGeruechtNach(r2b.stand, 'D3', 'wilddrache');
+    expect(t3.szene.szeneId).toBe('horn-kessel');
+    expect(laufenderAusflug(t3.stand)?.wahl.find((w) => w.index === 2)?.geoeffnet).toBe('Weil Funkel gelassen ist.');
+    const r3 = waehleImAusflug(t3.stand, 2);
+    expect(r3.stand.drachen['D3']?.beiname).toBe('wolkenruh');
+    expect(sichtbareInfo(r3.stand, 'D3', zuchtnotizbuch(r3.stand)).beiname).toBe('Wolkenruh');
+    expect(r3.ergebnis.folge?.szeneId).toBe('horn-pruefung');
+    expect(laufenderAusflug(r3.stand)?.wahl.find((w) => w.index === 3)?.geoeffnet).toBe('Weil Funkel neugierig ist.');
+    const r4 = waehleImAusflug(r3.stand, 3);
+    expect(r4.ergebnis.folge?.szeneId).toBe('horn-geschenk');
+    const r5 = waehleImAusflug(r4.stand, 1);
+
+    expect(besitztFundstueck(r5.stand, 'wilddrachenhorn')).toBe(true);
+    expect(karte(r5.stand).wolkenkamm).toMatchObject({ zustand: 'abgeschlossen', offen: false });
+    const eintrag = abenteuerbuchSeite(r5.stand, 'wolkenkamm')?.eintraege.find((e) => e.art === 'abenteuer');
+    expect(eintrag).toMatchObject({
+      art: 'abenteuer',
+      zustand: 'abgeschlossen',
+      fund: expect.objectContaining({ id: 'wilddrachenhorn' }),
+    });
+  });
+});
+
 describe('Szenenbilder (ADR 0032)', () => {
   it('jede bestehende Ausflugs- und Schatzsuchen-Szene liegt als 3:2-Bedarfsbild vor und ersetzt den Platzhalter in den Erinnerungen', () => {
-    expect(AUSFLUG_SZENEN.length).toBeGreaterThanOrEqual(26);
+    expect(AUSFLUG_SZENEN.length).toBeGreaterThanOrEqual(34);
     for (const szene of AUSFLUG_SZENEN) {
       const id = ausflugSzeneBild(szene.id, szene.ziel);
       expect(id, szene.id).toBe(`ausfluege/${szene.id}`);

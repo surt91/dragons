@@ -40,7 +40,7 @@
         style:top="{z.lage.v * 100}%"
         data-karte-ziel={z.id}
         data-ansicht={z.ansicht}
-        aria-label="{z.name}: {KARTEN_ANSICHT_TEXT[z.ansicht]}{z.ort.offen ? ', Schatzsuche offen' : ''}{z.ort.expeditionen.map((x) => `, Expedition ${x.name}${x.unterwegs ? ' unterwegs' : ''}`).join('')} – Seite im Abenteuerbuch"
+        aria-label="{z.name}: {KARTEN_ANSICHT_TEXT[z.ansicht]}{z.ort.offen ? ', Spur offen' : ''}{z.ort.expeditionen.map((x) => `, Expedition ${x.name}${x.unterwegs ? ' unterwegs' : ''}`).join('')} – Seite im Abenteuerbuch"
         onclick={() => oberflaeche.oeffne({ art: 'abenteuerbuch', ziel: z.id })}
       >
         {#each z.ort.gehoben as g (g)}<span class="kreuz" aria-hidden="true" data-gehoben={g}>✕</span>{/each}
@@ -52,7 +52,7 @@
   </figure>
   <p class="klein leise legende">
     <span><span class="kreuz" aria-hidden="true">✕</span> Schatz gehoben</span>
-    <span><span class="offen" aria-hidden="true">?</span> Schatzsuche offen</span>
+    <span><span class="offen" aria-hidden="true">?</span> Spur offen</span>
     <span><span class="fahne" aria-hidden="true">⚑</span> Expedition<Info von="expedition" /></span>
     <span>gestrichelt: nur gehört<Info von="wandkarte" /></span>
   </p>

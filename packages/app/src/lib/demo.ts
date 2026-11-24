@@ -53,6 +53,9 @@
  *   noch kein Spaten; drei besondere Tage übrig. Ein Ausflug zu den Ruinen führt zur Probe „Ranken wegbrennen“, einer
  *   zum Wolkenkamm (im Flug) zu „Durch die Schlucht“; für Aufnahmen beginnt `?ausflug=D1:ruinen` den Ausflug gleich beim
  *   Laden (spiel.svelte.ts). Der Durchspieltest spielt von hier die Schatzsuche des Drachenreiters zu Ende
+ * - `horn`: der Stand `ausgebaut` vor dem Horn-Abenteuer (ADR 0032): das Gerücht vom uralten Wilddrachen ist nachgetragen,
+ *   Proviant gekauft, drei besondere Tage übrig; die erwachsenen Flugdrachen `D2` (Moosschwinge) und `D3` (Funkel) sind
+ *   verbunden und können direkt zum Wolkenkamm aufbrechen (mit `D3` zeigen Station 3 und 4 geöffnete Wahlen)
  * - `rivalen`: der Stand `ausgebaut`, mit Festtagen (die Drachen starten möglichst gegen ein Aushängeschild) weitergespielt bis zum ersten Festtag des zweiten Jahres, an dem
  *   ein Brief eines Rivalen in der Post liegt (ADR 0027): Bilanzen mit mehreren Begegnungen, das Aushängeschild von
  *   Haus Ammerland im letzten Jahr (mit Nachfolger), heute ist Festtag und ein selbst geführter Start wartet; die Briefe
@@ -83,7 +86,7 @@ import {
 
 const DEMO_NAMEN = [
   'start', 'schlupf', 'kinderstube', 'erwachsen', 'ausgebaut', 'zucht', 'jungtiere', 'lindwurm', 'zielschiessen', 'trainingsplatz', 'trophaeenzimmer',
-  'abenteuer', 'proben', 'expedition', 'rivalen', 'kampf', 'turnier', 'himmelsdrache', 'kontor',
+  'abenteuer', 'proben', 'horn', 'expedition', 'rivalen', 'kampf', 'turnier', 'himmelsdrache', 'kontor',
 ] as const;
 export type DemoName = (typeof DEMO_NAMEN)[number];
 
@@ -791,6 +794,22 @@ function probenDemo(): Demo {
   return { stand: s, bericht };
 }
 
+function hornDemo(): Demo {
+  let { stand: s, bericht } = ausgebaut();
+  for (const st of s.wettbewerb.offeneStarts) s = versuche(s, (x) => werteStartAus(x, st.id, 'coach').stand);
+  // nachgetragen: das Gerücht vom uralten Wilddrachen (im Spiel aus dem verlassenen Horst am Wolkenkamm)
+  s = { ...s, ausfluege: { ...s.ausfluege, geruechte: [...new Set([...s.ausfluege.geruechte, 'wilddrache' as const])] } };
+  s = reich(s, 400);
+  s = versuche(s, (x) => kaufeGegenstand(x, 'proviant'));
+  // drei besondere Tage übrig für das zweitägige Horn-Abenteuer; offene Starts unterwegs mitnehmen
+  for (let i = 0; i < 8 && besondereTage(s).uebrig < 3; i++) {
+    for (const st of s.wettbewerb.offeneStarts) s = versuche(s, (x) => werteStartAus(x, st.id, 'coach').stand);
+    ({ stand: s, bericht } = woche(s));
+  }
+  for (const b of s.post.slice(0, -3)) if (!b.gelesen) s = markiereGelesen(s, b.id);
+  return { stand: s, bericht };
+}
+
 /** Festtag wie `festtag`, aber jeder Drache startet möglichst dort, wo ein Aushängeschild im Feld steht. */
 function festtagGegenRivalen(s0: Spielstand): Spielstand {
   let s = s0;
@@ -997,7 +1016,7 @@ function kampfDemo(): Demo {
 
 export const DEMOS: Readonly<Record<DemoName, () => Demo>> = {
   start, schlupf, kinderstube, erwachsen, ausgebaut, zucht, jungtiere, lindwurm, zielschiessen, trainingsplatz: trainingsplatzDemo,
-  trophaeenzimmer: trophaeenzimmerDemo, abenteuer: abenteuerDemo, proben: probenDemo, expedition: expeditionDemo, rivalen: rivalenDemo,
+  trophaeenzimmer: trophaeenzimmerDemo, abenteuer: abenteuerDemo, proben: probenDemo, horn: hornDemo, expedition: expeditionDemo, rivalen: rivalenDemo,
   kampf: kampfDemo, turnier: turnierDemo,
   himmelsdrache, kontor: kontorDemo,
 };

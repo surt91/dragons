@@ -116,8 +116,7 @@
                   <h4>
                     <Piktogramm name="schatz" />
                     {e.name}<Info von="schatzsuche" />
-                    <span class="abzeichen {TON[e.zustand]}">{ZUSTAND[e.zustand]}</span>{#if ZUSTAND_INFO[e.zustand]}<Info von={ZUSTAND_INFO[e.zustand]!} />{/if}
-                    {#if istNeu(e)}<span class="abzeichen glut" data-neu>neu</span>{/if}
+                    {@render eintragAbzeichen(e, ZUSTAND[e.zustand], ZUSTAND_INFO[e.zustand])}
                   </h4>
                   {@render spur(e)}
                   {#if e.funde.length > 0}<p class="klein" data-funde>Gefunden: {e.funde.join(', ')}</p>{/if}
@@ -132,21 +131,26 @@
               {:else if e.art === 'abenteuer'}
                 <section class="eintrag abenteuer" data-eintrag={e.schluessel} data-zustand={e.zustand}>
                   <h4>
-                    {e.name}
-                    <span class="abzeichen {TON[e.zustand]}">{ZUSTAND[e.zustand]}</span>{#if ZUSTAND_INFO[e.zustand]}<Info von={ZUSTAND_INFO[e.zustand]!} />{/if}
-                    {#if istNeu(e)}<span class="abzeichen glut" data-neu>neu</span>{/if}
+                    <Piktogramm name="stern" />
+                    {e.name}<Info von="abenteuer" />
+                    {@render eintragAbzeichen(e, ZUSTAND[e.zustand], ZUSTAND_INFO[e.zustand])}
                   </h4>
                   {@render spur(e)}
                   {@render alsNaechstes(e)}
                   {@render notizen(e)}
+                  {#if e.fund}
+                    <p class="schatz" data-fund={e.fund.id}>
+                      <span>Erhalten: <strong>{e.fund.name}</strong>, {SELTENHEIT[e.fund.seltenheit].name}</span>
+                      <span class="klein leise">{datumText(e.fund.woche)}{e.fund.drache ? `, gefunden von ${e.fund.drache}` : ''}</span>
+                    </p>
+                  {/if}
                 </section>
               {:else if e.art === 'expedition'}
                 <section class="eintrag expedition" data-eintrag={e.schluessel} data-zustand={e.zustand}>
                   <h4>
                     <Piktogramm name="karte" />
                     {e.name}<Info von="expedition" />
-                    <span class="abzeichen {TON[e.zustand]}">{EXPEDITION[e.zustand]}</span>
-                    {#if istNeu(e)}<span class="abzeichen glut" data-neu>neu</span>{/if}
+                    {@render eintragAbzeichen(e, EXPEDITION[e.zustand], null)}
                   </h4>
                   <p class="klein">{e.beschreibung}</p>
                   {#if e.unterwegs}<p class="unterwegs" data-unterwegs>{e.unterwegs} ist unterwegs.</p>{/if}
@@ -164,8 +168,7 @@
                 <section class="eintrag szene" data-eintrag={e.schluessel} data-zustand={e.zustand}>
                   <h4>
                     {e.titel}
-                    <span class="abzeichen {TON[e.zustand]}">{SZENE[e.zustand]}{e.anzahl > 1 ? `, ${e.anzahl}-mal` : ''}</span>
-                    {#if istNeu(e)}<span class="abzeichen glut" data-neu>neu</span>{/if}
+                    {@render eintragAbzeichen(e, `${SZENE[e.zustand]}${e.anzahl > 1 ? `, ${e.anzahl}-mal` : ''}`, null)}
                   </h4>
                   {#if e.erstesMal}<p class="klein leise">Zuerst {erstesMalText(e.erstesMal)}</p>{/if}
                   {#if e.schluesselHinweis}<p class="klein anmerkung" data-schluessel-hinweis={e.schluesselId ?? ''}>{e.schluesselHinweis}</p>{/if}
@@ -187,6 +190,13 @@
   {/snippet}
 </Fenster>
 
+
+{#snippet eintragAbzeichen(e: AbenteuerbuchEintrag, label: string, infoSchluessel: InfoSchluessel | null)}
+  <span class="zustand">
+    <span class="abzeichen {TON[e.zustand]}">{label}</span>{#if infoSchluessel}<Info von={infoSchluessel} />{/if}
+  </span>
+  {#if istNeu(e)}<span class="abzeichen glut" data-neu>neu</span>{/if}
+{/snippet}
 
 {#snippet spur(e: SchatzsucheEintrag | AbenteuerEintrag)}
   {#if e.geruechte.length > 0}
@@ -274,6 +284,11 @@
     margin: 0 0 0.25rem;
     font: italic 400 1.1em var(--schrift-titel);
     color: var(--rote-tinte);
+  }
+  .zustand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
   }
   .eintrag p,
   .eintrag ul {

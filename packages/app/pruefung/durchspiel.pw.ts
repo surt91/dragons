@@ -36,6 +36,9 @@
  *   (unterwegs, das Fernrohr von der Werkbank fehlt) → Planung gesperrt → Box leer und Steckbrief „unterwegs“ → eine Woche:
  *   Brief von unterwegs, am Anschlagbrett nicht nennbar → Rückkehr als Halt mit Brief, Buch „gelungen“ → Fernrohr
  *   fertigen → Himmelsgletscher planen und aufbrechen → Wochen weiter bis zur Rückkehr → Buch.
+ * - Horn-Abenteuer (ADR 0032) im Vorführstand `horn`: Gerücht im Abenteuerbuch → Gerücht nachgehen auf den Wolkenkamm
+ *   (Wolkenwand → Windscharte am selben Tag, 1. Probe allein misslingt, 2. am nächsten Tag gelingt → Kessel → Prüfung →
+ *   Geschenk am dritten Tag mit geöffneten Wesenswahlen) → Beiname im Steckbrief, Fundstück in Buch und Truhe, Wandkarte.
  *
  * Jeder Test endet ohne Fehler in der Browser-Konsole (`fixtures.ts`). Der Ablauf hängt am Seed, nicht an der Uhr:
  * Das eigene Spiel beginnt mit `?seed=<SEED>`; gewartet wird auf Zustände (`data-raum`, `data-fenster`, `data-woche`,
@@ -1676,6 +1679,113 @@ test('Werkbank und Expedition: Rezept fertigen, planen, aufbrechen, Brief von un
     pruefe(await s.warteAufText('Kundschafterin Merle'), 'Brief der Kundschafterin');
     pruefe(/versucht|gelungen/.test(await buchseite('wolkenkamm')), 'das Buch nennt den Versuch');
     await s.foto('w10-buch-gletscher');
+    await s.schliesseAlles();
+  });
+});
+
+/**
+ * Horn-Abenteuer (ADR 0032) im Vorführstand `horn`: mit Funkel (D3) vom Gerücht auf dem Wolkenkamm über die
+ * Windscharten-Probe (erster Versuch allein misslingt, zweiter gelingt) und die geöffneten Wesenswahlen im Kessel
+ * und bei der Prüfung bis zum Wilddrachenhorn in Buch, Steckbrief, Wandkarte und Truhe.
+ */
+test('Horn-Abenteuer auf dem Wolkenkamm: Gerücht, Probe, geöffnete Wahlen, Beiname, Fundstück', async ({ page }, info) => {
+  test.setTimeout(info.timeout * 3);
+  const s = await neuerSpieler(page);
+  await s.gehe('/?demo=horn#/box/D3');
+  pruefe(await s.raumBereit(), 'Box von Funkel bereit');
+
+  const buchseite = async (ziel: string): Promise<string> => {
+    await s.schliesseAlles();
+    await s.taste('e');
+    pruefe((await s.warteAufFenster((t) => t === 'Abenteuerbuch', 5000)) === 'Abenteuerbuch', 'Abenteuerbuch mit Taste E');
+    pruefe(await s.klickeSelektor(`[data-fensterschicht] [data-ziel="${ziel}"]`), `Seite ${ziel}`);
+    return s.auswerten<string>(`document.querySelector('[data-fensterschicht] [data-abenteuer-seite="${ziel}"]')?.textContent ?? ''`);
+  };
+
+  const ausflugZumWolkenkamm = async (): Promise<void> => {
+    await s.schliesseAlles();
+    await s.setzeHash('#/box/D3');
+    pruefe(await s.raumBereit(), 'Box D3 bereit');
+    const ball = await s.treffer('ball', 'Ausflug');
+    pruefe(ball, 'Ball in der Box von Funkel');
+    if (ball) await s.klickeBuehne(ball[0], ball[1]);
+    pruefe(await s.klickeKnopf('Ziel wählen'), 'Reisekarte öffnen');
+    pruefe(await s.klickeSelektor('[data-fensterschicht] [data-geruecht-spur="wolkenkamm"] button:has-text("Gerücht nachgehen")'), 'dem Gerücht am Wolkenkamm nachgehen');
+    pruefe(await s.warteAuf(`!!document.querySelector('[data-fensterschicht] [data-ausflug-wahl]')`, 5000), 'Szene mit Wahl');
+  };
+
+  await test.step('Gerücht im Abenteuerbuch', async () => {
+    const text = await buchseite('wolkenkamm');
+    pruefe(text.includes('Das Horn des uralten Wilddrachen') && text.includes('Gerücht'), 'Abenteuer als Gerücht bekannt');
+    await s.schliesseAlles();
+  });
+
+  await test.step('Tag 1: Wolkenwand zur Windscharte am selben Tag, erste Probe allein misslingt', async () => {
+    await ausflugZumWolkenkamm();
+    pruefe(await s.warteAufText('Die Wolkenwand'), 'Szene „Die Wolkenwand“');
+    pruefe(await s.klickeSelektor('[data-fensterschicht] [data-ausflug-wahl] button:has-text("Die Wolkenwand umfliegen")'), 'Die Wolkenwand umfliegen');
+    pruefe(await s.warteAuf(`!!document.querySelector('[data-fensterschicht] [data-folgeszene]')`, 5000), 'Folgeszene desselben Ausflugs');
+    pruefe(await s.klickeSelektor('[data-fensterschicht] [data-folgeszene]'), 'zur Windscharte weitergehen');
+    pruefe(await s.warteAufText('Die Windscharte'), 'Szene „Die Windscharte“');
+    pruefe((await s.zaehle('[data-fensterschicht] [data-wahl-probe="0"][data-probe-art="rennen"]')) === 1, 'Wahl mit Flugprobe durch die Windscharte');
+    pruefe(await s.klickeSelektor('[data-fensterschicht] [data-wahl-probe="0"] [data-allein]'), 'Windscharte beim ersten Mal allein versuchen');
+    pruefe(await s.warteAuf(`!!document.querySelector('[data-fensterschicht] [data-probe-ergebnis="misslungen"]')`, 5000), 'erste Windscharten-Probe misslingt');
+    pruefe((await s.zaehle('[data-fensterschicht] [data-nochmal]')) === 1, 'Hinweis auf nächsten Versuch');
+    await s.schliesseAlles();
+  });
+
+  await test.step('Tag 2: Windscharte allein im zweiten Versuch bestanden', async () => {
+    await ausflugZumWolkenkamm();
+    pruefe(await s.warteAufText('Die Windscharte'), 'wieder an der Windscharte');
+    pruefe(await s.klickeSelektor('[data-fensterschicht] [data-wahl-probe="0"] [data-allein]'), 'Windscharte beim zweiten Mal allein versuchen');
+    pruefe(await s.warteAuf(`!!document.querySelector('[data-fensterschicht] [data-probe-ergebnis="gelungen"]')`, 5000), 'zweite Windscharten-Probe gelingt');
+    await s.schliesseAlles();
+  });
+
+  await test.step('Tag 3: Kessel, Prüfung und Geschenk am selben Tag über geöffnete Wesenswahlen', async () => {
+    await ausflugZumWolkenkamm();
+    pruefe(await s.warteAufText('Der Kessel des Alten'), 'Szene „Der Kessel des Alten“');
+    pruefe((await s.zaehle('[data-fensterschicht] [data-geoeffnet]')) === 1, 'geöffnete Wesenswahl im Kessel');
+    pruefe(await s.klickeSelektor('[data-fensterschicht] [data-ausflug-wahl] button:has-text("Sich neben ihn legen")'), 'Sich neben ihn legen');
+    pruefe(await s.warteAufText('Wolkenruh'), 'Beiname „Wolkenruh“ im Tagesbericht');
+    pruefe(await s.warteAuf(`!!document.querySelector('[data-fensterschicht] [data-folgeszene]')`, 5000), 'Folgeszene zur Prüfung');
+    pruefe(await s.klickeSelektor('[data-fensterschicht] [data-folgeszene]'), 'weiter zur Prüfung des Alten');
+    pruefe(await s.warteAufText('Die Prüfung des Alten'), 'Szene „Die Prüfung des Alten“');
+    pruefe((await s.zaehle('[data-fensterschicht] [data-geoeffnet]')) === 1, 'geöffnete Wesenswahl bei der Prüfung');
+    pruefe(await s.klickeSelektor('[data-fensterschicht] [data-ausflug-wahl] button:has-text("Sein Steinspiel verstehen")'), 'Sein Steinspiel verstehen');
+    pruefe(await s.warteAuf(`!!document.querySelector('[data-fensterschicht] [data-folgeszene]')`, 5000), 'Folgeszene zum Geschenk');
+    pruefe(await s.klickeSelektor('[data-fensterschicht] [data-folgeszene]'), 'weiter zum Geschenk des Alten');
+    pruefe(await s.warteAufText('Das Geschenk des Alten'), 'Szene „Das Geschenk des Alten“');
+    pruefe(await s.klickeSelektor('[data-fensterschicht] [data-ausflug-wahl] button:has-text("Den Proviant mit ihm teilen")'), 'Den Proviant mit ihm teilen');
+    pruefe(await s.warteAufText('Horn eines uralten Wilddrachen'), 'Wilddrachenhorn im Tagesbericht');
+    await s.schliesseAlles();
+  });
+
+  await test.step('Abenteuerbuch, Steckbrief, Wandkarte und Truhe zeigen den Abschluss', async () => {
+    const buchText = await buchseite('wolkenkamm');
+    pruefe(buchText.includes('abgeschlossen'), 'Abenteuerbuch zeigt Abschluss');
+    pruefe((await s.zaehle('[data-fensterschicht] [data-eintrag="abenteuer:wilddrachenhorn"][data-zustand="abgeschlossen"]')) === 1, 'Abenteuer als abgeschlossen markiert');
+    pruefe((await s.zaehle('[data-fensterschicht] [data-fund="wilddrachenhorn"]')) === 1, 'Fundstück im Abenteuerbuch vermerkt');
+    pruefe(buchText.includes('Horn eines uralten Wilddrachen'), 'Fundstückname im Abenteuerbuch');
+    await s.schliesseAlles();
+
+    await s.setzeHash('#/box/D3');
+    pruefe(await s.raumBereit(), 'Box D3 bereit für Steckbrief');
+    pruefe(await s.hotspot('Steckbrief von'), 'Steckbrief von Funkel öffnen');
+    pruefe(await s.warteAuf(`!!document.querySelector('[data-fensterschicht] [data-beiname]')`, 4000), 'Beiname im Steckbrief sichtbar');
+    pruefe((await s.auswerten<string>(`document.querySelector('[data-fensterschicht] [data-beiname]')?.textContent ?? ''`)).includes('Wolkenruh'), 'Beiname lautet Wolkenruh');
+    await s.schliesseAlles();
+
+    await s.setzeHash('#/kontor');
+    pruefe(await s.raumBereit(), 'Kontor bereit für Wandkarte');
+    pruefe(await s.hotspot('Wandkarte'), 'Wandkarte anklicken');
+    pruefe(await s.warteAuf(`document.querySelector('[data-fensterschicht] [data-karte-ziel="wolkenkamm"]')?.dataset.ansicht === 'abgeschlossen'`, 4000), 'Wolkenkamm auf der Wandkarte abgeschlossen');
+    await s.schliesseAlles();
+
+    await s.setzeHash('#/trophaeenzimmer');
+    pruefe(await s.raumBereit(), 'Trophäenzimmer bereit');
+    pruefe(await perTastatur(s, /^Vitrine/), 'Vitrine über die Tastatur öffnen');
+    pruefe(await s.warteAuf(`!!document.querySelector('[data-fensterschicht] [data-stueck="fundstueck:wilddrachenhorn"][data-ort="lager"]')`, 5000), 'Wilddrachenhorn liegt in der Truhe');
     await s.schliesseAlles();
   });
 });

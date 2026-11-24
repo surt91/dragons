@@ -95,6 +95,7 @@
 
     {#if reiter === 'steckbrief'}
       <p class="klein art"><ArtAngabe artanteile={info.artanteile} artInfo /></p>
+      {#if info.beiname}<p class="klein" data-beiname>Beiname<Info von="beiname" />: <strong>{info.beiname}</strong></p>{/if}
       {#if fort}<p class="unterwegs" data-unterwegs={fort.expedition}><Piktogramm name="karte" /> Unterwegs: {fort.name}. {fort.zurueckText}<Info von="expedition" /></p>{/if}
       {#if schonung}<p class="unterwegs schonung" data-schonung><img src={bildUrl('stall/verband')} alt="Verband" /> {schonung}<Info von="blessur" /></p>{/if}
       <div class="zwei-spalten">

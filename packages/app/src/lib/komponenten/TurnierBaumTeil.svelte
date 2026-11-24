@@ -114,7 +114,8 @@
   .turnier-match.offen {
     min-height: 2.8rem;
     place-items: center;
-    opacity: 0.55;
+    border-style: dashed;
+    background: var(--papier);
   }
   .turnier-match.offen p {
     margin: 0;
@@ -135,7 +136,7 @@
     text-underline-offset: 0.15em;
   }
   .turnier-seite.verlierer {
-    opacity: 0.55;
+    color: var(--tinte-leise);
   }
   .turnier-seed {
     color: var(--tinte-leise);

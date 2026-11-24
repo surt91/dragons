@@ -1,6 +1,132 @@
 {
+  "ausfluege/bergsee-bad": {
+    "datei": "ausfluege/bergsee-bad.webp",
+    "art": "hintergrund",
+    "breite": 960,
+    "hoehe": 640,
+    "vorladen": "bedarf"
+  },
+  "ausfluege/bergsee-kristall": {
+    "datei": "ausfluege/bergsee-kristall.webp",
+    "art": "hintergrund",
+    "breite": 960,
+    "hoehe": 640,
+    "vorladen": "bedarf"
+  },
+  "ausfluege/bergsee-spiegel": {
+    "datei": "ausfluege/bergsee-spiegel.webp",
+    "art": "hintergrund",
+    "breite": 960,
+    "hoehe": 640,
+    "vorladen": "bedarf"
+  },
+  "ausfluege/koehlerin-huette": {
+    "datei": "ausfluege/koehlerin-huette.webp",
+    "art": "hintergrund",
+    "breite": 960,
+    "hoehe": 640,
+    "vorladen": "bedarf"
+  },
+  "ausfluege/koehlerin-meiler": {
+    "datei": "ausfluege/koehlerin-meiler.webp",
+    "art": "hintergrund",
+    "breite": 960,
+    "hoehe": 640,
+    "vorladen": "bedarf"
+  },
+  "ausfluege/krone-klamm": {
+    "datei": "ausfluege/krone-klamm.webp",
+    "art": "hintergrund",
+    "breite": 960,
+    "hoehe": 640,
+    "vorladen": "bedarf"
+  },
+  "ausfluege/krone-steinkreis": {
+    "datei": "ausfluege/krone-steinkreis.webp",
+    "art": "hintergrund",
+    "breite": 960,
+    "hoehe": 640,
+    "vorladen": "bedarf"
+  },
+  "ausfluege/kueste-ebbe": {
+    "datei": "ausfluege/kueste-ebbe.webp",
+    "art": "hintergrund",
+    "breite": 960,
+    "hoehe": 640,
+    "vorladen": "bedarf"
+  },
+  "ausfluege/kueste-fischer": {
+    "datei": "ausfluege/kueste-fischer.webp",
+    "art": "hintergrund",
+    "breite": 960,
+    "hoehe": 640,
+    "vorladen": "bedarf"
+  },
+  "ausfluege/kueste-wellen": {
+    "datei": "ausfluege/kueste-wellen.webp",
+    "art": "hintergrund",
+    "breite": 960,
+    "hoehe": 640,
+    "vorladen": "bedarf"
+  },
+  "ausfluege/nebelinseln-landung": {
+    "datei": "ausfluege/nebelinseln-landung.webp",
+    "art": "hintergrund",
+    "breite": 960,
+    "hoehe": 640,
+    "vorladen": "bedarf"
+  },
+  "ausfluege/nebelinseln-moewen": {
+    "datei": "ausfluege/nebelinseln-moewen.webp",
+    "art": "hintergrund",
+    "breite": 960,
+    "hoehe": 640,
+    "vorladen": "bedarf"
+  },
+  "ausfluege/reiter-graben": {
+    "datei": "ausfluege/reiter-graben.webp",
+    "art": "hintergrund",
+    "breite": 960,
+    "hoehe": 640,
+    "vorladen": "bedarf"
+  },
+  "ausfluege/reiter-keller": {
+    "datei": "ausfluege/reiter-keller.webp",
+    "art": "hintergrund",
+    "breite": 960,
+    "hoehe": 640,
+    "vorladen": "bedarf"
+  },
+  "ausfluege/ruinen-gewitter": {
+    "datei": "ausfluege/ruinen-gewitter.webp",
+    "art": "hintergrund",
+    "breite": 960,
+    "hoehe": 640,
+    "vorladen": "bedarf"
+  },
+  "ausfluege/ruinen-mosaik": {
+    "datei": "ausfluege/ruinen-mosaik.webp",
+    "art": "hintergrund",
+    "breite": 960,
+    "hoehe": 640,
+    "vorladen": "bedarf"
+  },
+  "ausfluege/ruinen-truhe": {
+    "datei": "ausfluege/ruinen-truhe.webp",
+    "art": "hintergrund",
+    "breite": 960,
+    "hoehe": 640,
+    "vorladen": "bedarf"
+  },
   "ausfluege/ruinen-turm": {
     "datei": "ausfluege/ruinen-turm.webp",
+    "art": "hintergrund",
+    "breite": 960,
+    "hoehe": 640,
+    "vorladen": "bedarf"
+  },
+  "ausfluege/ruinen-warme-steine": {
+    "datei": "ausfluege/ruinen-warme-steine.webp",
     "art": "hintergrund",
     "breite": 960,
     "hoehe": 640,
@@ -22,6 +148,34 @@
   },
   "ausfluege/wald-pilze": {
     "datei": "ausfluege/wald-pilze.webp",
+    "art": "hintergrund",
+    "breite": 960,
+    "hoehe": 640,
+    "vorladen": "bedarf"
+  },
+  "ausfluege/wolkenkamm-aufstieg": {
+    "datei": "ausfluege/wolkenkamm-aufstieg.webp",
+    "art": "hintergrund",
+    "breite": 960,
+    "hoehe": 640,
+    "vorladen": "bedarf"
+  },
+  "ausfluege/wolkenkamm-horst": {
+    "datei": "ausfluege/wolkenkamm-horst.webp",
+    "art": "hintergrund",
+    "breite": 960,
+    "hoehe": 640,
+    "vorladen": "bedarf"
+  },
+  "ausfluege/wrack-ebbe": {
+    "datei": "ausfluege/wrack-ebbe.webp",
+    "art": "hintergrund",
+    "breite": 960,
+    "hoehe": 640,
+    "vorladen": "bedarf"
+  },
+  "ausfluege/wrack-sandbank": {
+    "datei": "ausfluege/wrack-sandbank.webp",
     "art": "hintergrund",
     "breite": 960,
     "hoehe": 640,

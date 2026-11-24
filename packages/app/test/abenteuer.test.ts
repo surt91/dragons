@@ -4,7 +4,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import {
-  AUSFLUGSZIELE, type AusflugszielId, BESONDERE_FUNDSTUECKE, type FundstueckId, SELTENHEIT, type Spielstand, abenteuerbuch, ausflugsProbe,
+  AUSFLUG_SZENEN, AUSFLUGSZIELE, type AusflugszielId, BESONDERE_FUNDSTUECKE, type FundstueckId, SELTENHEIT, type Spielstand, abenteuerbuch, ausflugsProbe,
   ausruestung, baueAus, beginneAusflug, besondereTage, gebaeudeStufe, kartelesen, karte, laufenderAusflug, moeglicheLagen, neuesSpiel,
   nimmFundstueckAuf, stelleAuf, trophaeenzimmer,
 } from '@drachen/kern';
@@ -169,15 +169,18 @@ describe('Schätze in der Vitrine', () => {
 });
 
 describe('Szenenbilder (ADR 0032)', () => {
-  it('ruinen-turm liegt als 3:2-Bedarfsbild vor und ersetzt auch den Platzhalter in den Erinnerungen', () => {
-    const id = ausflugSzeneBild('ruinen-turm', 'ruinen');
-    expect(id).toBe('ausfluege/ruinen-turm');
-    expect(istBedarfsbild(id!)).toBe(true);
-    expect(bild(id!).breite / bild(id!).hoehe).toBeCloseTo(3 / 2);
+  it('jede bestehende Ausflugs- und Schatzsuchen-Szene liegt als 3:2-Bedarfsbild vor und ersetzt den Platzhalter in den Erinnerungen', () => {
+    expect(AUSFLUG_SZENEN.length).toBeGreaterThanOrEqual(26);
+    for (const szene of AUSFLUG_SZENEN) {
+      const id = ausflugSzeneBild(szene.id, szene.ziel);
+      expect(id, szene.id).toBe(`ausfluege/${szene.id}`);
+      expect(istBedarfsbild(id!), szene.id).toBe(true);
+      expect(bild(id!).breite / bild(id!).hoehe, szene.id).toBeCloseTo(3 / 2);
+      expect(erinnerungAnsicht({
+        erinnerung: { art: 'moment', herkunft: 'ausflug', drachenId: 'D1', woche: 5, szene: szene.id },
+        gedenktafel: false,
+      }), szene.id).toEqual({ art: 'bild', bild: id, platzhalter: false });
+    }
     expect(ausflugSzeneBild('unbekannte-szene', 'wald')).toBeNull();
-    expect(erinnerungAnsicht({
-      erinnerung: { art: 'moment', herkunft: 'ausflug', drachenId: 'D1', woche: 5, szene: 'ruinen-turm' },
-      gedenktafel: false,
-    })).toEqual({ art: 'bild', bild: 'ausfluege/ruinen-turm', platzhalter: false });
   });
 });

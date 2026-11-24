@@ -1,0 +1,19 @@
+{
+  "art": "szenenbild",
+  "schluessel": "ausfluege/krone-klamm",
+  "szene": "krone-klamm",
+  "ziel": "wolkenkamm",
+  "stil": "papier-federaquarell",
+  "modell": "Nano Banana (Gemini App)",
+  "datum": "2026-11-24",
+  "groesse": [
+    960,
+    640
+  ],
+  "roh_groesse": [
+    2528,
+    1696
+  ],
+  "prompt": "A hand-coloured pen drawing like a naturalist's study, filling the whole image from edge to edge, 3:2 horizontal landscape composition: firm, lively line work in warm brown ink with fine parallel hatching in the shadows, washed over with transparent watercolour in natural colours so that the ink lines show through everywhere, on cream paper that is left open for the lights. Everything is washed in clear, light watercolour colours – bright and airy with the paper showing through, no dark heavy areas, no opaque paint, no smooth digital shading, no painted light effects, no white borders, no frame and no text. Match the exact pen-and-watercolour style of the attached reference images. Subject: The dramatic entrance of a narrow wind-swept alpine gorge behind the mountain crest: towering pale grey-ochre limestone cliff walls rise steeply on left and right, framing a narrow sunlit cleft filled with drifting mist and a distant rocky ledge deep inside. The lower foreground is a flat open strip of flat mountain rock and pale gravel. Seen from a slightly elevated frontal view like a flat paper-theatre backdrop; keep the entire lower foreground strip clear and unobstructed as a stage floor. Empty scene: strictly no dragons, no people, no animals.",
+  "entscheidung": "Auftraggeber 2026-11-23 (halbautomatischer Weg über Gemini App)"
+}

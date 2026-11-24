@@ -232,7 +232,7 @@ class Jahr {
   async bindungsmoment(): Promise<void> {
     const s = this.s;
     const t = await s.fensterTitel();
-    pruefe((await s.fensterText()).includes('Neu:'), `Bindungsmoment „${t}“ nennt die neue Möglichkeit`);
+    pruefe(/(Reiten|Ausflugsziele|begleitet dich auf dem Hof)/.test(await s.fensterText()), `Bindungsmoment „${t}“ nennt die neue Möglichkeit`);
     await s.foto('40-bindungsmoment');
     this.z.momente++;
     await s.klickeKnopf('Schließen');
@@ -292,7 +292,7 @@ class Jahr {
           if (await s.klickeKnopf('Plan bestätigen')) this.z.plan++;
         } else if (ziel) {
           // Brief, Bindungsmoment, Finanzen …: ansehen und weglegen
-          if ((await s.fensterText()).includes('Neu:')) await this.bindungsmoment();
+          if (moment(ziel)) await this.bindungsmoment();
         }
         await s.schliesseAlles();
         // zurück zum Halt, falls noch etwas offen ist
@@ -302,7 +302,7 @@ class Jahr {
         continue;
       }
       if (titel === 'Weiter?' || titel === 'Eine Woche weiter?') return;
-      if ((await s.fensterText()).includes('Neu:')) {
+      if (moment(titel)) {
         await this.bindungsmoment();
         continue;
       }

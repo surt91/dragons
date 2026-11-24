@@ -114,7 +114,7 @@ function staerke(s: Spielstand, id: string, v: Veranstaltung): number {
 
 function bessereDisziplin(s: Spielstand, id: string): 'schau' | 'rennen' {
   const probe = (d: 'schau' | 'rennen'): Veranstaltung => ({
-    id: 'probe', woche: s.woche, name: 'Probe', disziplin: d, liga: 'dorf', klasse: 'offen', strecke: 'sprint',
+    id: 'probe', woche: s.woche, name: 'Probe', disziplin: d, modus: 'feld', liga: 'dorf', klasse: 'offen', strecke: 'sprint',
     startgebuehr: 0, preisgeld: [], rufMindestens: 0, festtag: 'probe', meisterschaft: false,
   });
   // Rennwerte liegen absolut niedriger als Schauwerte; verglichen wird gegen typische NPC-Werte.

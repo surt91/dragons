@@ -246,16 +246,15 @@ function kampfstall(seed = 1, art: 'glutdrache' | 'funkendrache' = 'glutdrache')
 }
 
 describe('Kampf im Wettbewerb', () => {
-  it('jeder Spieltag hat je Liga einen Kampf mit Ringregel, Woche 11 keinen; die Ringregel wechselt', () => {
+  it('jeder Spieltag hat je Liga einen Ligakampf mit Ringregel, Woche 11 ein Kampfturnier; die Ringregel wechselt', () => {
     const regeln = new Set<string>();
     for (const f of festtageImJahr(1)) {
       const k = f.veranstaltungen.filter((v) => v.disziplin === 'kampf');
-      if (f.wocheImJahr === 11) {
-        expect(k).toHaveLength(0);
-        continue;
-      }
       expect(k).toHaveLength(3);
-      for (const v of k) expect(v.ringregel).toBe(f.ringregel);
+      for (const v of k) {
+        expect(v.ringregel).toBe(f.ringregel);
+        expect(v.modus).toBe(f.wocheImJahr === 11 ? 'turnier' : 'liga');
+      }
       regeln.add(f.ringregel);
     }
     expect(regeln.size).toBe(Object.keys(RINGREGELN).length);
@@ -330,7 +329,7 @@ describe('Kampf im Wettbewerb', () => {
     expect(a.teilnehmer).toBe(8);
     const brett = anschlagbrett(s).eintraege.find((x) => x.veranstaltung.id === v.id)!;
     expect(brett.kampf?.ringregel.name).toBe(RINGREGELN[v.ringregel!].name);
-    expect(brett.kampf?.gegner?.gestuet).toBe(a.kampfgegner?.gestuet);
+    if (brett.kampf?.modus === 'liga') expect(brett.kampf.gegner?.gestuet).toBe(a.kampfgegner?.gestuet);
     const r0 = bereiteStartVor(s, v.id, ids[0]!, { fuehrung: 'personal' });
     const r = werteStartAus(r0.stand, r0.vorbereitung.start.id, 'coach');
     expect(r.ergebnis.quelleP).toBe('coach');

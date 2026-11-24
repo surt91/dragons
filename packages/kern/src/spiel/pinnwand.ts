@@ -18,11 +18,12 @@ import {
   AUSSCHNITT_TEXTE, type AusschnittAnlass, PINNWAND, PINNWAND_ART, PINNWAND_BRIEF, PINNWAND_GRUPPE, PINNWAND_GRUPPEN, PINNWAND_TEXTE,
   type PinnwandArt, type PinnwandGruppe, type Zettelform,
 } from './daten/pinnwand.ts';
-import { LIGA_REIHENFOLGE, LIGEN, NENNUNGSLIMIT, type RivaleId } from './daten/wettbewerb.ts';
+import { LIGA_REIHENFOLGE, LIGEN, NENNUNGSLIMIT, type RivaleId, WETTBEWERBSMODUS } from './daten/wettbewerb.ts';
 import { eigeneLiga, eigeneZeile, ligatabelle, naechsterSpieltag } from './kampfliga.ts';
-import { SPIELTAG_WOCHEN, wertetAlsLiga } from './kampfliga-plan.ts';
+import { SPIELTAG_WOCHEN } from './kampfliga-plan.ts';
+import { turnierStatusImJahr } from './kampfturnier.ts';
 import { type EintragZustand, abenteuerbuch } from './abenteuerbuch.ts';
-import { type Veranstaltung, festtageImJahr, imWettbewerb, mitFesttag, naechsterFesttag } from './festtage.ts';
+import { type Veranstaltung, festtageImJahr, imWettbewerb, mitFesttag, naechsterFesttag, wettbewerbImAkkusativ } from './festtage.ts';
 import { absoluteWoche, fuelleText, kalender } from './grundlagen.ts';
 import {
   type AushaengeschildImFeld, type AushaengeschildImJahr, RIVALEN_MIT_GESICHT, aushaengeschild, aushaengeschilderImFeld, istAushaengeschild, rivaleBegegnet,
@@ -286,8 +287,8 @@ export function zeitungsausschnitte(stand: Spielstand): Zeitungsausschnitt[] {
       for (const f of festtage) {
         if (!haengt(f.woche + 1)) continue;
         for (const v of f.veranstaltungen) {
-          // Die Kampfliga kennt keinen Tagessieger; ihr Ausschnitt ist der Ligapokal am Jahresende.
-          if (wertetAlsLiga(v.disziplin)) continue;
+          // Nur Feld-Modi kennen einen Tagessieg-Ausschnitt; Liga und Turnier haben eigene Ausschnitte.
+          if (!WETTBEWERBSMODUS[v.modus].tagessiegAusschnitt) continue;
           const imFeld = aushaengeschilderImFeld(seed, v).find((a) => a.rivale === id);
           if (!imFeld || !hatGewonnen(stand, imFeld, v)) continue;
           liste.push(ausschnitt('sieg', id, f.woche + 1, imFeld.imJahr, { imWettbewerb: imWettbewerb(v.liga, v.disziplin), beimFest: mitFesttag('bei', f.name) }));
@@ -299,6 +300,16 @@ export function zeitungsausschnitte(stand: Spielstand): Zeitungsausschnitt[] {
         // Ein Ausschnitt je Rivale: die höchste Liga, die er gewinnt.
         const l = [...LIGA_REIHENFOLGE].reverse().find((x) => ligatabelle(stand, x, j).zeilen.some((z) => z.rang === 1 && z.team === id));
         if (l) liste.push(ausschnitt('ligapokal', id, nachLiga, schild, { liga: LIGEN[l].bezeichnung, jahr: String(j) }));
+      }
+      const turnierLiga = [...LIGA_REIHENFOLGE].reverse().find((x) => {
+        const st = turnierStatusImJahr(stand, x, j);
+        return st !== null && haengt(st.v.woche + 1) && st.sieger.rivale === id;
+      });
+      if (turnierLiga) {
+        const st = turnierStatusImJahr(stand, turnierLiga, j)!;
+        liste.push(ausschnitt('turnier', id, st.v.woche + 1, schild, {
+          turnier: wettbewerbImAkkusativ(turnierLiga, 'kampf', 'turnier'), sieger: st.sieger.name, jahr: String(j),
+        }));
       }
       const letzter = festtage.at(-1)!;
       if (trittAb(schild) && haengt(letzter.woche + 1)) liste.push(ausschnitt('abschied', id, letzter.woche + 1, schild, {}));

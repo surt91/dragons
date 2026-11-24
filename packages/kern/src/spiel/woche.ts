@@ -121,9 +121,21 @@ function hoehepunkt(fest: Festtag, d: Disziplin): string {
   }
 }
 
-/** Disziplinen, die an einem Fest ausgetragen werden (ohne Kampf an einem Fest ohne Spieltag, `FesttagDef.kampf`). */
+/** Disziplinen, die an einem Fest ausgetragen werden (inkl. Kampfturnier in Woche 11, ohne Kampf nur bei `kampf: 'frei'`). */
 function disziplinenAm(def: FesttagDef): readonly Disziplin[] {
-  return DISZIPLINEN.filter((d) => d !== 'kampf' || def.kampf === 'spieltag');
+  let mitKampf: boolean;
+  switch (def.kampf) {
+    case 'spieltag':
+    case 'turnier':
+      mitKampf = true;
+      break;
+    case 'frei':
+      mitKampf = false;
+      break;
+    default:
+      mitKampf = def.kampf satisfies never;
+  }
+  return DISZIPLINEN.filter((d) => d !== 'kampf' || mitKampf);
 }
 
 /**
@@ -189,7 +201,7 @@ export function beendeWoche(stand: Spielstand): { stand: Spielstand; bericht: Wo
     s = r.stand;
     ereignisse.push({
       art: 'wettbewerb',
-      text: `${startAusgangText(r.ergebnis)} für ${s.drachen[start.drachenId]?.rufname} ${imWettbewerb(r.ergebnis.liga, r.ergebnis.disziplin)}`
+      text: `${startAusgangText(r.ergebnis)} für ${s.drachen[start.drachenId]?.rufname} ${imWettbewerb(r.ergebnis.liga, r.ergebnis.disziplin, r.ergebnis.turnier ? 'turnier' : undefined)}`
         + (r.ergebnis.preisgeld > 0 ? `, ${r.ergebnis.preisgeld} Gold.` : '.'),
       drachenId: start.drachenId,
     });

@@ -193,7 +193,7 @@ export function pruefeUebungslauf(stand: Spielstand, drachenId: string, ziel: Ue
 function uebungsVeranstaltung(stand: Spielstand, d: Drache, ziel: Uebungsziel, lauf: number): Veranstaltung {
   const kennung = `uebung-${d.id}-${lauf}`;
   const basis = {
-    woche: stand.woche, name: 'Übungslauf', liga: 'dorf' as const, startgebuehr: 0, preisgeld: [], rufMindestens: 0,
+    woche: stand.woche, name: 'Übungslauf', liga: 'dorf' as const, modus: 'feld' as const, startgebuehr: 0, preisgeld: [], rufMindestens: 0,
     festtag: kennung, meisterschaft: false,
   };
   switch (ziel.disziplin) {

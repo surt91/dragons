@@ -1,11 +1,12 @@
 <!--
-  Kampfliga am Anschlagbrett (ADR 0033): Tabelle und Spielplan des laufenden Jahres in der gewählten Liga. Der Spielplan
-  nennt je Spieltag Festtag, Ringregel und Gegner (mit Aushängeschild und Züchter, wo es eines gibt) und – wenn gekämpft
-  wurde – den Ausgang. Der Festtag ohne Ligakampf (Woche 11) steht als Ruhetag dazwischen; dort kommt später das Turnier.
+  Kampfliga am Anschlagbrett (ADR 0033, ADR 0034): Tabelle und Spielplan des laufenden Jahres in der gewählten Liga.
+  Der Spielplan nennt je Spieltag Festtag, Ringregel und Gegner (mit Aushängeschild und Züchter) und dazwischen das
+  Kampfturnier in Woche 11 zur Meisterschaft (`turnierStatusImJahr`).
 -->
 <script lang="ts">
   import {
-    FESTTAGE, LIGAAUSGANG_NAMEN, LIGEN, type Liga, RINGREGELN, baenderStand, kalender, ligatabelle, spielplan, type SpielplanEintrag,
+    FESTTAGE, LIGAAUSGANG_NAMEN, LIGEN, type Liga, RINGREGELN, baenderStand, kalender, ligatabelle, spielplan,
+    type SpielplanEintrag, turnierStatusImJahr,
   } from '@drachen/kern';
   import AushaengeschildMarke from '../lib/komponenten/AushaengeschildMarke.svelte';
   import Info from '../lib/komponenten/Info.svelte';
@@ -18,19 +19,30 @@
   const jahr = $derived(kalender(s.woche).jahr);
   const tabelle = $derived(ligatabelle(s, liga, jahr));
   const plan = $derived(spielplan(s, liga, jahr));
-  /** Festtage ohne Ligakampf (Woche im Jahr), die im Spielplan als Ruhetag stehen. */
-  const ruhetage = FESTTAGE.flatMap((f) => {
+  const turnier = $derived(turnierStatusImJahr(s, liga, jahr));
+  type Zeile =
+    | { readonly art: 'spieltag'; readonly x: SpielplanEintrag }
+    | { readonly art: 'turnier'; readonly woche: number; readonly name: string }
+    | { readonly art: 'ruhetag'; readonly woche: number; readonly name: string };
+  /** Festtage neben dem Spielplan: das K.-o.-Kampfturnier in Woche 11 bzw. freie Festtage. */
+  const sondertage = FESTTAGE.flatMap((f): readonly Zeile[] => {
     switch (f.kampf) {
       case 'spieltag': return [];
-      case 'frei': return [{ woche: f.wocheImJahr, name: f.name }];
+      case 'turnier': return [{ art: 'turnier', woche: f.wocheImJahr, name: f.name }];
+      case 'frei': return [{ art: 'ruhetag', woche: f.wocheImJahr, name: f.name }];
       default: return f.kampf satisfies never;
     }
   });
-  type Zeile = { readonly art: 'spieltag'; readonly x: SpielplanEintrag } | { readonly art: 'ruhetag'; readonly woche: number; readonly name: string };
   const zeilen = $derived<Zeile[]>([
     ...plan.map((x): Zeile => ({ art: 'spieltag', x })),
-    ...ruhetage.map((r): Zeile => ({ art: 'ruhetag', ...r })),
+    ...sondertage,
   ].sort((a, b) => (a.art === 'spieltag' ? a.x.wocheImJahr : a.woche) - (b.art === 'spieltag' ? b.x.wocheImJahr : b.woche)));
+
+  function turnierAusgang(wocheImJahr: number): string {
+    if (turnier) return `Sieger: ${turnier.sieger.name}${turnier.eigen ? ' (du)' : ''}`;
+    if (kalender(s.woche).wocheImJahr === wocheImJahr) return 'diese Woche';
+    return '';
+  }
 
   function ausgang(x: SpielplanEintrag): string {
     switch (x.zustand) {
@@ -52,7 +64,7 @@
   <div class="kampfliga-spalten">
     <LigaTabelle {tabelle} titel="Tabelle der Kampfliga, {LIGEN[liga].bezeichnung}" />
     <ol class="kampfliga-plan klein" data-spielplan={liga} aria-label="Spielplan">
-      {#each zeilen as z (z.art === 'spieltag' ? z.x.veranstaltungId : `ruhe-${z.woche}`)}
+      {#each zeilen as z (z.art === 'spieltag' ? z.x.veranstaltungId : `${z.art}-${z.woche}`)}
         {#if z.art === 'spieltag'}
           {@const x = z.x}
           <li class="kampfliga-tag" data-spieltag={x.spieltag} data-zustand={x.zustand} class:kampfliga-heute={x.zustand === 'offen'}>
@@ -62,6 +74,12 @@
               <span class="leise">{x.gegner.gestuet} · {RINGREGELN[x.ringregel].name}</span>
             </span>
             <span class="kampfliga-ausgang" data-ausgang={x.ergebnis?.ausgang ?? ''}>{ausgang(x)}</span>
+          </li>
+        {:else if z.art === 'turnier'}
+          <li class="kampfliga-tag kampfliga-turnier" data-turniertag={z.woche} class:kampfliga-heute={kalender(s.woche).wocheImJahr === z.woche}>
+            <span class="kampfliga-wann">W{z.woche}</span>
+            <span class="kampfliga-wer"><strong>{LIGEN[liga].kampfturnier}</strong><Info von="kampfturnier" /> <span class="leise">· {z.name}</span></span>
+            <span class="kampfliga-ausgang">{turnierAusgang(z.woche)}</span>
           </li>
         {:else}
           <li class="kampfliga-tag kampfliga-ruhe" data-ruhetag={z.woche}>

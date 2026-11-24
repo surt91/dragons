@@ -30,16 +30,40 @@ export interface DisziplinDef {
   /** Wirkt die Schauvorbereitung (`SCHAUVORBEREITUNG`) auf den Basiswert? */
   readonly schauvorbereitung: boolean;
   /**
-   * `feld`: Alle Starter treten gegen dieselbe Aufgabe an und werden nach ihrem Ergebnis gereiht; Plätze bringen
-   * Preisgeld, Ruf, Pokale und Titel. `liga` (Kampfliga, ADR 0033): Je Gestüt kämpft an jedem Spieltag ein Drache gegen
-   * den Gegner laut Spielplan; der Kampf endet mit Sieg, Unentschieden oder Niederlage und zählt in der Ligatabelle
-   * (`KAMPFLIGA`). Einen Platz hat ein Ligakampf nicht.
+   * Wie die Disziplin in der Jahreswertung wertet (`feld`: eine Rangliste; `liga`: Tabellenführung der Kampfliga).
+   * Für einzelne Veranstaltungen (z. B. das Kampfturnier in Woche 11) gilt `Veranstaltung.modus` / `WETTBEWERBSMODUS`.
    */
-  readonly modus: Wettbewerbsmodus;
+  readonly modus: Jahreswertungsmodus;
 }
 
-/** Wie eine Disziplin wertet (`DisziplinDef.modus`). */
-export type Wettbewerbsmodus = 'feld' | 'liga';
+/** Wie eine Disziplin in der Jahreswertung wertet (`DisziplinDef.modus`). */
+export type Jahreswertungsmodus = 'feld' | 'liga';
+
+/** Wie eine konkrete Veranstaltung gewertet und begrenzt wird (ADR 0034). */
+export type Wettbewerbsmodus = 'feld' | 'liga' | 'turnier';
+
+export interface WettbewerbsmodusDef {
+  /** Zählt die Nennung gegen `NENNUNGSLIMIT`? */
+  readonly belegtNennung: boolean;
+  /** Darf je Gestüt höchstens ein Drache starten? */
+  readonly einerJeGestuet: boolean;
+  /** Kontingent-Gruppe für `SELBST_GEFUEHRT_JE_FESTTAG` (Auftraggeber 2026-11-24: Turnier zählt zu `kampf`). */
+  readonly selbstGruppe: 'feld' | 'kampf';
+  /** Zählen Ergebnisse dieses Modus in der Ligatabelle der Kampfliga? */
+  readonly inLigatabelle: boolean;
+  /** Hat dieser Modus eine Tabelle in der Jahreswertung? */
+  readonly inJahreswertung: boolean;
+  /** Erzeugt ein Sieg eines Rivalen-Aushängeschilds einen Tagessieg-Zeitungsausschnitt? */
+  readonly tagessiegAusschnitt: boolean;
+  /** Entscheidet dieser Modus Kämpfe nach K.-o.-Regel (mit Verlängerungsgang)? */
+  readonly ko: boolean;
+}
+
+export const WETTBEWERBSMODUS = {
+  feld: { belegtNennung: true, einerJeGestuet: false, selbstGruppe: 'feld', inLigatabelle: false, inJahreswertung: true, tagessiegAusschnitt: true, ko: false },
+  liga: { belegtNennung: false, einerJeGestuet: true, selbstGruppe: 'kampf', inLigatabelle: true, inJahreswertung: true, tagessiegAusschnitt: false, ko: false },
+  turnier: { belegtNennung: false, einerJeGestuet: true, selbstGruppe: 'kampf', inLigatabelle: false, inJahreswertung: false, tagessiegAusschnitt: false, ko: true },
+} as const satisfies Readonly<Record<Wettbewerbsmodus, WettbewerbsmodusDef>>;
 
 /**
  * Die Disziplinen (wettbewerbe.md): was je Disziplin verschieden ist und keine eigene Tabelle hat. Weitere Tabellen je
@@ -446,6 +470,8 @@ export interface LigaDef extends Readonly<Record<Disziplin, string>> {
   readonly name: string;
   /** Bezeichnung im Satz, z. B. „Dorfliga“, „Königliche Liga“. */
   readonly bezeichnung: string;
+  /** Name des K.-o.-Kampfturniers in Woche 11 (vorläufig, abzunehmen). */
+  readonly kampfturnier: string;
   /** Titel des Meisters, z. B. „Dorfmeister“ (dazu die Disziplin). */
   readonly meister: string;
   readonly rufMindestens: number;
@@ -475,17 +501,17 @@ export const LIGA_REIHENFOLGE: readonly Liga[] = ['dorf', 'regional', 'koeniglic
 export const LIGEN: Readonly<Record<Liga, LigaDef>> = {
   dorf: {
     name: 'Dorf', bezeichnung: 'Dorfliga', schau: 'Dorfschau', rennen: 'Dorfrennen', zielschiessen: 'Dorfschießen', kampf: 'Dorfkampf',
-    meister: 'Dorfmeister',
+    kampfturnier: 'Dorfturnier im Kampf', meister: 'Dorfmeister',
     rufMindestens: 0, rufBis: 25, startgebuehr: 15, preisgeld: [190, 110, 70], ruf: [1, 1, 0], nenngeldStunden: true,
   },
   regional: {
     name: 'Regional', bezeichnung: 'Regionalliga', schau: 'Regionalschau', rennen: 'Regionalrennen', zielschiessen: 'Regionalschießen',
-    kampf: 'Regionalkampf', meister: 'Regionalmeister',
+    kampf: 'Regionalkampf', kampfturnier: 'Regionalturnier im Kampf', meister: 'Regionalmeister',
     rufMindestens: 25, rufBis: 60, startgebuehr: 40, preisgeld: [320, 190, 110], ruf: [1, 0, 0], nenngeldStunden: false,
   },
   koeniglich: {
     name: 'Königlich', bezeichnung: 'Königliche Liga', schau: 'Königliche Schau', rennen: 'Königliches Rennen',
-    zielschiessen: 'Königliches Schießen', kampf: 'Königlicher Kampf', meister: 'Königlicher Meister',
+    zielschiessen: 'Königliches Schießen', kampf: 'Königlicher Kampf', kampfturnier: 'Königliches Kampfturnier', meister: 'Königlicher Meister',
     rufMindestens: 60, rufBis: 100, startgebuehr: 70, preisgeld: [480, 290, 170], ruf: [1, 0, 0], nenngeldStunden: false,
   },
 };
@@ -501,10 +527,10 @@ export interface FesttagDef {
   readonly schau: 'art' | 'offen';
   readonly meisterschaft?: boolean;
   /**
-   * Kampf an diesem Festtag (ADR 0033): `spieltag` – ein Spieltag der Kampfliga je Liga; `frei` – kein Kampf (Woche 11,
-   * dort kommt das Turnier, Schritt 2). So viele Spieltage, wie die Liga Runden hat (`KAMPFLIGA.gestuete` − 1).
+   * Kampf an diesem Festtag (ADR 0033, ADR 0034): `spieltag` – ein Spieltag der Kampfliga je Liga (`KAMPFLIGA.gestuete` − 1);
+   * `turnier` – das 8er-K.-o.-Kampfturnier zur Meisterschaft in Woche 11; `frei` – kein Kampf.
    */
-  readonly kampf: 'spieltag' | 'frei';
+  readonly kampf: 'spieltag' | 'turnier' | 'frei';
   /** Anfang der Einladung (Erzählung, Ton Alltag): wie das Fest aussieht, eine Einladung. Den Rest setzt `EINLADUNG`. */
   readonly einladung: string;
 }
@@ -512,8 +538,8 @@ export interface FesttagDef {
 /**
  * Saisonkalender (ADR 0013): acht Festtage je Jahr, an jedem Festtag je Liga jede Disziplin (`DISZIPLINEN`).
  * Die Schau wechselt zwischen Artklassen (je Art eine Schau) und offener Klasse, das Rennen zwischen den
- * Streckenprofilen, das Zielschießen zwischen den Zielbahnen. Der Festtag in Woche 11 ist die Meisterschaft aller Ligen;
- * an den übrigen sieben ist je Liga ein Spieltag der Kampfliga (`kampf`).
+ * Streckenprofilen, das Zielschießen zwischen den Zielbahnen. Der Festtag in Woche 11 ist die Meisterschaft aller Ligen
+ * mit dem K.-o.-Kampfturnier; an den übrigen sieben ist je Liga ein Spieltag der Kampfliga (`kampf`).
  */
 export const FESTTAGE: readonly FesttagDef[] = [
   { wocheImJahr: 2, name: 'Frühlingsfest', schau: 'art', kampf: 'spieltag',
@@ -522,7 +548,7 @@ export const FESTTAGE: readonly FesttagDef[] = [
     einladung: 'Die Obstbäume stehen in voller Blüte, und das Dorf schmückt sich mit Girlanden. Komm zum Blütenfest und bring deine Drachen mit.' },
   { wocheImJahr: 8, name: 'Mittsommerfest', schau: 'art', kampf: 'spieltag',
     einladung: 'In der kürzesten Nacht des Jahres brennen die Feuer bis zum Morgen. Wir laden dich herzlich zum Mittsommerfest ein.' },
-  { wocheImJahr: 11, name: 'Meisterschaft', schau: 'offen', meisterschaft: true, kampf: 'frei',
+  { wocheImJahr: 11, name: 'Meisterschaft', schau: 'offen', meisterschaft: true, kampf: 'turnier',
     einladung: 'Zur Meisterschaft kommen die besten Gestüte des Landes. Wer hier gewinnt, darf sich ein Jahr lang Meister nennen.' },
   { wocheImJahr: 14, name: 'Erntefest', schau: 'art', kampf: 'spieltag',
     einladung: 'Die Scheunen sind voll, und auf dem Festplatz duftet es nach frischem Brot. Sei unser Gast beim Erntefest.' },
@@ -561,8 +587,8 @@ export const TROPHAEEN = { regalPlaetze: 8 } as const;
  * Nennungen und darf zusätzlich selbst geführt werden.
  */
 export const NENNUNGSLIMIT = 3;
-/** Selbst geführte Starts je Festtag: einer im Feld, einer in der Kampfliga (ADR 0014, 0033). */
-export const SELBST_GEFUEHRT_JE_FESTTAG = { feld: 1, liga: 1 } as const satisfies Readonly<Record<Wettbewerbsmodus, number>>;
+/** Selbst geführte Starts je Festtag: einer im Feld, einer im Kampf (Ligakampf oder Turnier; ADR 0014, 0033, Auftraggeber 2026-11-24). */
+export const SELBST_GEFUEHRT_JE_FESTTAG = { feld: 1, kampf: 1 } as const satisfies Readonly<Record<WettbewerbsmodusDef['selbstGruppe'], number>>;
 
 /**
  * Archiv der Ergebnisse (Speicherplatz, Spielstand-Version 5): Ist ein Ergebnis mindestens `nachWochen` alt, behält
@@ -617,6 +643,24 @@ export const KAMPFLIGA = {
   readonly erfahrung: Readonly<Record<Ligaausgang, number>>;
   readonly siegpraemie: Readonly<Record<Liga, number>>;
 };
+
+/** Runden des Kampfturniers in Woche 11 (8 Starter im K.-o.-System, ADR 0034). */
+export const TURNIERRUNDEN = ['viertelfinale', 'halbfinale', 'finale'] as const;
+export type Turnierrunde = (typeof TURNIERRUNDEN)[number];
+
+export const TURNIERRUNDE = {
+  viertelfinale: { name: 'Viertelfinale', kurz: 'VF', nr: 0 },
+  halbfinale: { name: 'Halbfinale', kurz: 'HF', nr: 1 },
+  finale: { name: 'Finale', kurz: 'Finale', nr: 2 },
+} as const satisfies Readonly<Record<Turnierrunde, { readonly name: string; readonly kurz: string; readonly nr: number }>>;
+
+/** Setzbaum für 8 Teilnehmer (Index 0 = Setzplatz 1): obere Hälfte 1–8 / 4–5, untere Hälfte 2–7 / 3–6. */
+export const TURNIER_PAARUNGEN: readonly (readonly [number, number])[] = [
+  [0, 7],
+  [3, 4],
+  [1, 6],
+  [2, 5],
+] as const;
 
 export interface RivaleDef {
   readonly name: string;

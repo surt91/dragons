@@ -129,6 +129,16 @@ describe('Texte des Kampfs', () => {
       expect(tafelZeile(k).unterliegt).toHaveLength(1);
     }
   });
+
+  it('K.-o.-Kampf (Vorführstand „turnier“): Verlängerungsgang und Vorrunde mit Turnierstand', { timeout: 60_000 }, () => {
+    const koAufgabe: Kampfaufgabe = { ...aufgabe(5), ko: true };
+    expect(kampfVerlauf(koAufgabe, []).gaenge).toEqual([]);
+    const t = DEMOS.turnier().stand;
+    const offen = t.wettbewerb.offeneStarts.find((x) => x.turnier)!;
+    const vb = startvorbereitung(t, offen.id);
+    expect(vb.aufgabe.disziplin === 'kampf' && vb.start.turnier?.runde === 'viertelfinale').toBe(true);
+    expect(vb.aufgabe.disziplin === 'kampf' && vb.aufgabe.aufgabe.ko).toBe(true);
+  });
 });
 
 describe('Vorführstand kampf', () => {

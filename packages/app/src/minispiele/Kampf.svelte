@@ -77,17 +77,21 @@
     return ligaausgangAus({ eigen: e.teilwerte['baenderEigen'] ?? 0, gegner: e.teilwerte['baenderGegner'] ?? 0 });
   }
 
-  /** „gegen Rotwind · Bänder 2 : 0 · 2 Punkte“ (Bänder abgerissen : verloren; Punkte nur im Ligakampf, nicht beim Üben). */
+  /** „gegen Rotwind · Bänder 2 : 0 · 2 Punkte“ (Bänder abgerissen : verloren; Punkte nur im Ligakampf, nicht beim Üben oder K.-o.-Turnier). */
   function ausgang(e: MinispielErgebnis): string {
     const b = baenderStand({ eigen: e.teilwerte['baenderEigen'] ?? 0, gegner: e.teilwerte['baenderGegner'] ?? 0 });
     const punkte = KAMPFLIGA.punkte[ausgangVon(e)];
-    return `gegen ${gegner.name} · Bänder ${b.gewonnen} : ${b.verloren}${wiederholbar ? '' : ` · ${punkteText(punkte)}`}`;
+    return `gegen ${gegner.name} · Bänder ${b.gewonnen} : ${b.verloren}${wiederholbar || aufgabe.ko ? '' : ` · ${punkteText(punkte)}`}`;
   }
 </script>
 
 <Minispielrahmen
   titel="Kampf: {regel.name}" disziplin="kampf" {feld} {drache} {gestuet} info="kampf" startText="Kampf beginnen"
-  ergebnisWort={(e) => LIGAAUSGANG_NAMEN[ausgangVon(e)]}
+  ergebnisWort={(e) => {
+    const a = ausgangVon(e);
+    if (aufgabe.ko && a === 'unentschieden') return 'Wertung entscheidet';
+    return LIGAAUSGANG_NAMEN[a];
+  }}
   assistenz={assistenz ? assistenzErgebnis : null} automatisch={testmodus !== undefined}
   bereit={geladen.figuren && geladen.richter} {wiederholbar} {onergebnis}
 >
@@ -108,7 +112,7 @@
       <li>Schau, wie {gegner.name} ansetzt, dann wähle mit <kbd>1</kbd>–<kbd>4</kbd> oder per Klick, ohne Zeitdruck.</li>
       <li>Auch <kbd>←</kbd> <kbd>→</kbd> und <kbd>Eingabe</kbd> wählen; <kbd>Leertaste</kbd> überspringt die Bewegungen.</li>
       {#if aufgabe.eigen.auge > 0}<li><kbd>5</kbd>: Ruhiges Auge<Info von="ruhigesAuge" />, einmal im Kampf.</li>{/if}
-      <li>{KAMPF.baender} Bänder je Drache, höchstens {KAMPF.gaenge} Gänge · Richter: {richter.name}</li>
+      <li>{KAMPF.baender} Bänder je Drache, höchstens {KAMPF.gaenge} Gänge{aufgabe.ko ? ` (+ bis zu ${KAMPF.verlaengerungMax} Verlängerungsgänge im K.-o.)` : ''} · Richter: {richter.name}</li>
     </ul>
     <table class="klein kampf-lagetafel" data-lagetafel>
       <caption>Lage<Info von="kampfLage" />: du gegen {gegner.name}</caption>

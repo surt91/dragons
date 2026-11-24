@@ -14,7 +14,7 @@
  *   Gestüts gegen den Gegner laut Plan, mit ihren Bändern, soweit gespeichert.
  */
 import { KAMPF } from './daten/minispiele.ts';
-import { KAMPFLIGA, LIGA_REIHENFOLGE, LIGAAUSGANG_NAMEN, LIGEN, type Ligaausgang, RIVALEN, type RivaleId } from './daten/wettbewerb.ts';
+import { KAMPFLIGA, LIGA_REIHENFOLGE, LIGAAUSGANG_NAMEN, LIGEN, type Ligaausgang, RIVALEN, type RivaleId, WETTBEWERBSMODUS } from './daten/wettbewerb.ts';
 import { type Festtag, type Veranstaltung, festtageImJahr } from './festtage.ts';
 import { kalender } from './grundlagen.ts';
 import { type Ligateam, ligaMitglieder, ligaPaarungen, spieltagIndex, wertetAlsLiga } from './kampfliga-plan.ts';
@@ -66,7 +66,7 @@ export interface Ligatabelle {
 function spieltageIm(jahr: number, liga: Liga): { readonly festtag: Festtag; readonly v: Veranstaltung; readonly runde: number }[] {
   return festtageImJahr(jahr).flatMap((f) => {
     const runde = spieltagIndex(f.wocheImJahr);
-    const v = f.veranstaltungen.find((x) => x.liga === liga && wertetAlsLiga(x.disziplin));
+    const v = f.veranstaltungen.find((x) => x.liga === liga && WETTBEWERBSMODUS[x.modus].inLigatabelle);
     return runde === null || !v ? [] : [{ festtag: f, v, runde }];
   });
 }
@@ -149,9 +149,11 @@ function gestuetName(stand: Spielstand, t: Ligateam): string {
 const TABELLEN = new WeakMap<readonly StartErgebnis[], Map<string, Ligatabelle>>();
 
 /** Tabelle der Kampfliga einer Liga und eines Jahres (Standard: das laufende), Stand nach den gewerteten Spieltagen. */
-export function ligatabelle(stand: Spielstand, liga: Liga, jahr: number = kalender(stand.woche).jahr): Ligatabelle {
+export function ligatabelle(
+  stand: Spielstand, liga: Liga, jahr: number = kalender(stand.woche).jahr, vorWoche?: number,
+): Ligatabelle {
   const w = stellwerte(stand);
-  const schluessel = `${stand.zufall.seed}|${stand.woche}|${liga}|${jahr}|${STELLGROESSEN.map((x) => w[x]).join(',')}`;
+  const schluessel = `${stand.zufall.seed}|${stand.woche}|${liga}|${jahr}|${vorWoche ?? ''}|${STELLGROESSEN.map((x) => w[x]).join(',')}`;
   let je = TABELLEN.get(stand.wettbewerb.ergebnisse);
   const da = je?.get(schluessel);
   if (da) return da;
@@ -162,7 +164,7 @@ export function ligatabelle(stand: Spielstand, liga: Liga, jahr: number = kalend
   const tage = spieltageIm(jahr, liga);
   let n = 0;
   for (const t of tage) {
-    if (!veranstaltungGewertet(stand, t.v)) continue;
+    if ((vorWoche !== undefined && t.v.woche >= vorWoche) || !WETTBEWERBSMODUS[t.v.modus].inLigatabelle || !veranstaltungGewertet(stand, t.v)) continue;
     n++;
     for (const k of kaempfeAm(stand, t.v, jahr, t.runde)) {
       alle.push(k);
@@ -308,11 +310,22 @@ export function ligakampfText(e: Pick<StartErgebnis, 'ligakampf' | 'ergebnis' | 
   return `${name} ${s.gewonnen} : ${s.verloren}`;
 }
 
+/** Tabelle der Kampfliga vor einer bestimmten Woche (z. B. Setzliste für das Kampfturnier in Woche 11). */
+export function ligatabelleBisWoche(stand: Spielstand, liga: Liga, jahr: number, vorWoche: number): Ligatabelle {
+  return ligatabelle(stand, liga, jahr, vorWoche);
+}
+
 /**
- * Wie ein Start ausging, kurz: im Feld „Platz 2 von 8“, im Ligakampf „Sieg 2 : 0 gegen Rotwind“ (der Gegner nur, wenn
- * gespeichert). Für Wochenbericht und Listen.
+ * Wie ein Start ausging, kurz: im Feld „Platz 2 von 8“, im Ligakampf „Sieg 2 : 0 gegen Rotwind“, im Kampfturnier
+ * „Turniersieg“ / „Finale (Platz 2)“ / „Halbfinale (Platz 3)“ / „Viertelfinale“. Für Wochenbericht und Listen.
  */
 export function startAusgangText(e: StartErgebnis): string {
+  if (e.turnier) {
+    if (e.platz === 1) return 'Turniersieg';
+    if (e.platz === 2) return 'Finale (Platz 2)';
+    if (e.platz === 3) return 'Halbfinale (Platz 3)';
+    return 'Viertelfinale';
+  }
   if (e.platz !== undefined && !e.ligakampf) return `Platz ${e.platz} von ${e.teilnehmer}`;
   return `${ligakampfText(e)}${e.ligakampf ? ` gegen ${e.ligakampf.gegner.name}` : ''}`;
 }

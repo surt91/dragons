@@ -64,6 +64,8 @@ export interface Kampfaufgabe {
   readonly seed: number;
   readonly eigen: Kaempfer;
   readonly gegner: Kaempfer & { readonly neigung: Neigung; readonly fuehrung: number };
+  /** K.-o.-Kampf im Kampfturnier (Auftraggeber 2026-11-24): bei Bändergleichstand nach `gaenge` folgt der Verlängerungsgang. */
+  readonly ko?: true;
 }
 
 /** Ein Kommando des Spielers für einen Gang; `auge`: Er hat in diesem Gang das Ruhige Auge eingesetzt. */
@@ -364,7 +366,9 @@ export function spieleKampf(a: Kampfaufgabe, pilot: Pilot): Kampfzustand {
   let gegner = startSeite(a.gegner);
   let augeUebrig = a.eigen.auge;
   const gaenge: Gang[] = [];
-  const vorbei = () => eigen.baender <= 0 || gegner.baender <= 0 || gaenge.length >= KAMPF.gaenge;
+  const maxGaenge = a.ko ? KAMPF.gaenge + KAMPF.verlaengerungMax : KAMPF.gaenge;
+  const vorbei = () => eigen.baender <= 0 || gegner.baender <= 0 || gaenge.length >= maxGaenge
+    || (!!a.ko && gaenge.length >= KAMPF.gaenge && eigen.baender !== gegner.baender);
   while (!vorbei()) {
     const u = Array.from({ length: ZUEGE_JE_GANG }, () => z.zahl());
     const v = vorhaben(a, gegner, gaenge, u);
@@ -405,13 +409,25 @@ function ergebnisAus(eigen: Seite, gegner: Seite): Kampfergebnis {
   };
 }
 
+/**
+ * Sieger eines K.-o.-Kampfs (Auftraggeber 2026-11-24): mehr übrige Bänder, sonst mehr Punkte (`wertung`), bei völligem
+ * Gleichstand nach `KAMPF.verlaengerungMax` entscheidet der höhere Setzplatz.
+ */
+export function koSieger(z: Kampfzustand, eigenHoeherGesetzt: boolean): 'eigen' | 'gegner' {
+  if (z.eigen.baender !== z.gegner.baender) return z.eigen.baender > z.gegner.baender ? 'eigen' : 'gegner';
+  const e = z.ergebnis!;
+  if (e.wertung.eigen !== e.wertung.gegner) return e.wertung.eigen > e.wertung.gegner ? 'eigen' : 'gegner';
+  return eigenHoeherGesetzt ? 'eigen' : 'gegner';
+}
+
 /** Höchste Wertung eines Kampfs: Sieg, jeder Gang überlegen gewonnen, kein Band verloren. */
 export const KAMPF_HOECHSTWERTUNG = KAMPF_PUNKTE.sieg + KAMPF.baender * (punkteFuer(3) + KAMPF_PUNKTE.jeEigenesBand);
 
 /** Prüft eine Liste von Zügen (Form und Ruhiges Auge); Grund oder `null`. Gänge nach dem Ende prüft `kampfVerlauf`. */
 export function pruefeZuege(a: Kampfaufgabe, zuege: unknown): string | null {
   if (!Array.isArray(zuege)) return 'Die Kommandos fehlen.';
-  if (zuege.length > KAMPF.gaenge) return `Ein Kampf hat höchstens ${KAMPF.gaenge} Gänge.`;
+  const maxGaenge = a.ko ? KAMPF.gaenge + KAMPF.verlaengerungMax : KAMPF.gaenge;
+  if (zuege.length > maxGaenge) return `Ein Kampf hat höchstens ${maxGaenge} Gänge.`;
   let augen = 0;
   for (const z of zuege) {
     if (typeof z !== 'object' || z === null || !('kommando' in z) || !(KOMMANDOS as readonly unknown[]).includes(z.kommando)) {
@@ -484,7 +500,7 @@ export function kampfZuEnde(a: Kampfaufgabe, zuege: readonly KampfZug[], pilot: 
 /** Bewertet ein Kommando gegen eine angenommene Absicht: +1 gewonnen, −1 verloren, dazu die Deutlichkeit. */
 function gangwert(s: Pilotsicht, mein: Kommando, sein: Kommando): number {
   const r = loeseGang(s.aufgabe, s.eigen, s.gegner, mein, sein);
-  const rest = KAMPF.gaenge - s.gang - 1;
+  const rest = Math.max(0, KAMPF.gaenge - s.gang - 1);
   // Wer vorn liegt, verliert ungern ein Band; im letzten Gang kostet Kraft nichts mehr.
   const vorn = s.eigen.baender > s.gegner.baender ? 1.5 : 1;
   const kraft = rest > 0 ? 0.12 * s.aufgabe.eigen.kosten[mein] : 0;

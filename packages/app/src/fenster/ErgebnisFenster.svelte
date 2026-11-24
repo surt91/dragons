@@ -11,9 +11,10 @@
 <script lang="ts">
   import {
     KAMPFLIGA, LIGAAUSGANG_NAMEN, LIGEN, type LigaGegner, type StartErgebnis, baenderStand, ehrenplatz, eigenerLigaausgang, eigeneZeile, ergebnisWorte, festtag,
-    gespeichertesErgebnisText, kalender, ligaGegner, ligatabelle, meistertitel, ranglistenZeilen, Spielfehler, startzahlenSichtbar, veranstaltung,
+    gespeichertesErgebnisText, kalender, ligaGegner, ligatabelle, meistertitel, ranglistenZeilen, Spielfehler, startAusgangText, startzahlenSichtbar, veranstaltung,
   } from '@drachen/kern';
   import AushaengeschildMarke from '../lib/komponenten/AushaengeschildMarke.svelte';
+  import TurnierBaumTeil from '../lib/komponenten/TurnierBaumTeil.svelte';
   import { ordnungszahl, punkteText } from '../lib/texte.ts';
   import Fenster from './Fenster.svelte';
   import Info from '../lib/komponenten/Info.svelte';
@@ -86,7 +87,13 @@
           {#if d}<DrachenBild aussehen={drachenAussehen(s, d.id)} alt="" groesse="mini" grund="keiner" />{/if}
           <div>
             <p class="titel"><strong>{d ? kurzname(d) : e.drachenId}</strong> bei „{e.veranstaltung}“</p>
-            {#if e.platz !== undefined}
+            {#if e.turnier}
+              <p class="platz">
+                {#if e.platz !== undefined && e.platz <= 3}<span class="medaille m{e.platz}" aria-hidden="true">{e.platz}</span>{/if}
+                <strong data-ergebnis={e.startId}>{startAusgangText(e)}</strong>
+                {@render fuehrung(e)}
+              </p>
+            {:else if e.platz !== undefined}
               {@const platz = e.platz}
               <p class="platz">
                 {#if platz <= 3}<span class="medaille m{platz}" aria-hidden="true">{platz}</span>{/if}
@@ -120,7 +127,10 @@
             {/if}
             <p class="worte" data-worte={e.startId}>{ergebnisWorte(e).text}{#if i === 0}<Info von="ausschlag" />{/if}</p>
             {#if e.meisterschaft && ehrenplatz(e) === 1}
-              <p class="meister"><span aria-hidden="true">★</span> {meistertitel(e.liga, e.disziplin)} – Titel für ein Jahr!<Info von="meisterschaft" /></p>
+              <p class="meister">
+                <span aria-hidden="true">★</span> {meistertitel(e.liga, e.disziplin)} – Titel für ein Jahr!<Info von="meisterschaft" />
+                {#if e.turnier} · Turnierpokal<Info von="turnierpokal" />{/if}
+              </p>
             {/if}
           </div>
         </div>
@@ -137,7 +147,12 @@
         </p>
         {#if e.rufGedeckelt}<p class="klein leise">{e.rufAenderung > 0 ? 'Mehr Ruf bringt diese Liga nicht' : 'Diese Liga bringt dir keinen Ruf mehr'}<Info von="rufGrenze" />.</p>
         {:else if e.rufAmFesttagVergeben}<p class="klein leise">Ruf gab es heute schon für einen besseren Platz<Info von="rufFesttag" />.</p>{/if}
-        {#if rangliste.zeilen.length > 0}
+        {#if e.turnier}
+          <details class="klein" open={e.fuehrung === 'selbst'}>
+            <summary>Turnierbaum</summary>
+            <TurnierBaumTeil teilnehmer={e.turnier.teilnehmer} spiele={e.turnier.spiele} />
+          </details>
+        {:else if rangliste.zeilen.length > 0}
           <details class="klein" open={e.fuehrung === 'selbst' && !rangliste.gekuerzt}>
             <summary>Rangliste{rangliste.gekuerzt ? ' (Auszug)' : ''}</summary>
             <Wertungsliste wertung={e} zeilen={rangliste.zeilen} lueckeDanach={rangliste.lueckeDanach} feld={{ seed: s.zufall.seed, veranstaltungId: e.veranstaltungId }} />

@@ -5,7 +5,7 @@
  */
 import {
   type Ausfuehrung, type Brief, type Halt, type RivaleId, type RivalenErstbegegnung, laufenderAusflug, offenerSelbstStart, preiseAmFesttag,
-  pruefeWeiter, ungelesenePost, verpaareDrachen, werteStartAus,
+  pruefeWeiter, ungelesenePost, verpaareDrachen, werteStartAus, werteTurnierRundeAus,
 } from '@drachen/kern';
 import { type Aktion, type FensterAuftrag, type RaumId, wegklickbar } from './fenster.ts';
 import { haltZiel, rueckfragen } from './halte.ts';
@@ -154,6 +154,27 @@ class Oberflaeche {
         return;
       }
     }
+    this.schliesseFesttagAb(festtagId, momente);
+  }
+
+  /** Wertet eine einzelne Turnierrunde aus; liefert `true`, wenn der Drache weiterkommt und das nächste Match ansteht. */
+  werteTurnierRunde(festtagId: string, startId: string, ausfuehrung: Ausfuehrung): boolean {
+    const r = spiel.tueMit((st) => werteTurnierRundeAus(st, startId, ausfuehrung));
+    if (!r) return false;
+    if (r.weiter) return true;
+    const momente = r.bindungsmomente.map((b) => b.id);
+    this.merkeVorstellungen(r.neueRivalen);
+    const naechster = offenerSelbstStart(spiel.stand, festtagId);
+    if (naechster) {
+      this.ersetzeOderOeffne({ art: 'minispiel', startId: naechster });
+      for (const id of momente) this.oeffne({ art: 'bindungsmoment', briefId: id });
+      return false;
+    }
+    this.schliesseFesttagAb(festtagId, momente);
+    return false;
+  }
+
+  private schliesseFesttagAb(festtagId: string, momente: readonly string[]): void {
     for (const start of spiel.stand.wettbewerb.offeneStarts.filter((x) => x.festtag === festtagId && x.fuehrung === 'personal')) {
       const r = spiel.tueMit((st) => werteStartAus(st, start.id, 'coach'));
       if (r) this.merkeVorstellungen(r.neueRivalen);

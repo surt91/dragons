@@ -22,9 +22,9 @@ export interface Rastermass {
 
 /**
  * Form einer Trophäe: Pokal und Rosette (Stapel), Meister- und Championpokal, Ligapokal (Erster der Kampfliga, ADR 0033),
- * Ehrenteller, gerahmte Urkunde.
+ * Turnierpokal (Sieger des Kampfturniers in Woche 11, ADR 0034), Ehrenteller, gerahmte Urkunde.
  */
-export const TROPHAEEN_ARTEN = ['pokal', 'rosette', 'meisterpokal', 'championpokal', 'ligapokal', 'ehrenteller', 'urkunde'] as const;
+export const TROPHAEEN_ARTEN = ['pokal', 'rosette', 'meisterpokal', 'championpokal', 'ligapokal', 'turnierpokal', 'ehrenteller', 'urkunde'] as const;
 export type TrophaeenArt = (typeof TROPHAEEN_ARTEN)[number];
 
 /**
@@ -33,7 +33,8 @@ export type TrophaeenArt = (typeof TROPHAEEN_ARTEN)[number];
  *   ist größer als die anderen und passt im Pokalschrank nur ins oberste, doppelt hohe Fach (Auftraggeber, 2026-11-17),
  *   sonst auf einen Ehrenplatz. Die Größe gehört zum Stück, nicht zum Platz. Alles aus der Königlichen Liga ist groß
  *   (entschieden 2026-11-15); der Meisterpokal schon ab der Regionalliga – in der Dorfliga ist er klein und je Disziplin
- *   eigen (Auftraggeber, Spieltest 2, Nr. 26); der Championtitel immer (entschieden 2026-11-15).
+ *   eigen (Auftraggeber, Spieltest 2, Nr. 26); der Turnierpokal ebenso ab der Regionalliga (hochgewachsener Turnierpokal);
+ *   der Championtitel immer (entschieden 2026-11-15).
  * - `flach`: steht nicht im Pokalschrank und nicht in der Truhe. Die einzige flache Trophäe ist die Urkunde eines
  *   anerkannten Farbschlags; im Trophäenzimmer ist sie die Erinnerung „Zuchterfolg“ (vorläufig, abzunehmen).
  */
@@ -44,6 +45,7 @@ export const TROPHAEEN_FORM = {
   championpokal: { grossAb: 'immer', flach: false },
   // Groß nur in der Königlichen Liga, wie alles von dort (vorläufig, abzunehmen).
   ligapokal: { grossAb: 'koeniglich', flach: false },
+  turnierpokal: { grossAb: 'regional', flach: false },
   ehrenteller: { grossAb: 'koeniglich', flach: false },
   urkunde: { grossAb: 'koeniglich', flach: true },
 } as const satisfies Readonly<Record<TrophaeenArt, { readonly grossAb: Liga | 'immer'; readonly flach: boolean }>>;

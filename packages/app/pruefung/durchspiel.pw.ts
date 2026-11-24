@@ -867,7 +867,7 @@ test('Zielschießen am Anschlagbrett', { tag: '@rauch' }, async ({ page }) => {
 async function kaempfe(s: Spieler, auge: boolean): Promise<number> {
   const buehne = '[data-minispiel="kampf"]';
   let gaenge = 0;
-  for (let g = 0; g < 8; g++) {
+  for (let g = 0; g < 14; g++) {
     await s.warteAuf(`document.querySelector('${buehne}')?.dataset.phase === 'wahl' || !document.querySelector('${buehne}')`, 20000);
     if ((await s.zaehle(buehne)) === 0) break;
     if (auge && g === 0) {
@@ -908,7 +908,7 @@ test('Kampf: Plakat, Kampf mit der Tastatur und dem Ruhigen Auge, Ergebnis, Übu
   pruefe((await s.zaehle('[data-fensterschicht] [data-ligatabelle] [data-ligazeile]')) === 8, 'die Tabelle der Kampfliga hat acht Gestüte');
   const gespielt = await s.zaehle('[data-fensterschicht] [data-spielplan] [data-zustand="gespielt"]');
   pruefe(gespielt >= 3 && (await s.zaehle('[data-fensterschicht] [data-spielplan] [data-zustand="offen"]')) === 1, `Spielplan: ${gespielt} Spieltage gekämpft, heute einer offen`);
-  pruefe((await s.zaehle('[data-fensterschicht] [data-spielplan] [data-ruhetag]')) === 1, 'Spielplan: Woche 11 ohne Ligakampf');
+  pruefe((await s.zaehle('[data-fensterschicht] [data-spielplan] [data-turniertag]')) === 1, 'Spielplan: Woche 11 als Kampfturnier');
   const kaempfeVorher = Number(await s.auswerten<string>(`document.querySelector('[data-fensterschicht] [data-ligazeile="eigen"] td:nth-of-type(2)').textContent`));
   await s.foto('95-kampf-anschlagbrett');
   pruefe(await s.klickeKnopf('Starts austragen'), 'Starts austragen (Kampf selbst geführt)');
@@ -943,6 +943,58 @@ test('Kampf: Plakat, Kampf mit der Tastatur und dem Ruhigen Auge, Ergebnis, Übu
   pruefe(await s.warteAuf(`document.querySelector('[data-minispiel="kampf"]') !== null`, 10000), 'der Übungskampf läuft');
   pruefe((await kaempfe(s, false)) >= 2, 'Übungskampf gespielt');
   pruefe(await s.warteAuf(`!!document.querySelector('[data-fensterschicht] [data-noch-einmal]')`, 10000), 'nach dem Übungskampf: noch einmal');
+  await s.schliesseAlles();
+});
+
+test('Kampfturnier: Anschlagbrett Woche 11, K.-o.-Baum über die Runden, Ergebnis und Spielplan', async ({ page }) => {
+  const s = await neuerSpieler(page);
+  await s.gehe('/?demo=turnier#/stadt?fenster=anschlagbrett');
+  pruefe((await s.warteAufFenster((t) => t === 'Anschlagbrett', 5000)) === 'Anschlagbrett', 'Anschlagbrett im Vorführstand „turnier“');
+  const plakat = '[data-fensterschicht] [data-plakat$="-kampf"]';
+  pruefe((await s.zaehle(`${plakat} [data-turnierpraemie]`)) === 1, 'das Plakat nennt das K.-o.-Turnier und das Preisgeld');
+  pruefe((await s.zaehle(`${plakat} [data-turniergegner]`)) === 1, 'das Plakat nennt den Viertelfinal-Gegner');
+  pruefe((await s.zaehle(`${plakat} [data-setzplatz]`)) === 1, 'das Plakat nennt den Setzplatz');
+  pruefe((await s.zaehle('[data-fensterschicht] [data-spielplan] [data-turniertag]')) === 1, 'Spielplan hebt Woche 11 als Turniertag hervor');
+  await s.foto('97-turnier-anschlagbrett');
+
+  pruefe(await s.klickeKnopf('Starts austragen'), 'Starts austragen (Kampfturnier)');
+  pruefe(await s.warteAuf(`!!document.querySelector('[data-fensterschicht] [data-turnier-ansicht="viertelfinale"]')`, 10000), 'vor dem Kampf erscheint der K.-o.-Baum für das Viertelfinale');
+  pruefe((await s.zaehle('[data-fensterschicht] [data-turnierbaum] [data-turnier-runde]')) === 3, 'der Baum zeigt alle drei Runden (VF, HF, Finale)');
+  await s.foto('97-turnier-baum');
+
+  let runden = 0;
+  for (let r = 0; r < 3; r++) {
+    if ((await s.zaehle('[data-fensterschicht] [data-turnier-ansicht]')) === 0) break;
+    runden++;
+    await page.locator('[data-fensterschicht] button[data-turnier-weiter]').click();
+    pruefe(await s.warteAuf(`!!document.querySelector('[data-lagetafel]')`, 30000), `Runde ${runden}: Einführung zeigt die Lage`);
+    pruefe(await s.klickeKnopf('Kampf beginnen', 'button', 30000), `Runde ${runden}: Kampf beginnen`);
+    pruefe(await s.warteAuf(`document.querySelector('[data-minispiel="kampf"]') !== null`, 10000), `Runde ${runden}: Kampf läuft`);
+    await kaempfe(s, true);
+    await s.warteAuf(
+      `!!document.querySelector('[data-fensterschicht] [data-turnier-ansicht]')`
+      + ` || !!document.querySelector('[data-fensterschicht] [data-startergebnis]')`
+      + ` || / und du: (Verbunden|Seelenband)$/.test(document.querySelector('[data-fenstertitel]')?.textContent ?? '')`,
+      30000,
+    );
+    const titelJetzt = await s.auswerten<string | null>(`document.querySelector('[data-fenstertitel]')?.textContent ?? null`);
+    if (moment(titelJetzt)) {
+      await new Jahr(s).bindungsmoment();
+      break;
+    }
+    if (ergebnisTitel(titelJetzt)) break;
+  }
+  pruefe(runden >= 1 && runden <= 3, `zwischen einer und drei Turnierrunden gespielt (${runden})`);
+
+  const titel = await s.warteAufFenster(ergebnisTitel, 15000);
+  pruefe(ergebnisTitel(titel), `Ergebnisfenster nach dem Kampfturnier: „${titel}“`);
+  pruefe((await s.zaehle('[data-fensterschicht] [data-turnierbaum]')) === 1, 'das Ergebnis zeigt den fertigen K.-o.-Baum');
+  await s.foto('97-turnier-ergebnis');
+
+  pruefe(await s.klickeKnopf('Zum Anschlagbrett'), 'Ergebnis: zum Anschlagbrett');
+  pruefe((await s.warteAufFenster((t) => t === 'Anschlagbrett', 5000)) === 'Anschlagbrett', 'zurück am Anschlagbrett');
+  const turnierZeile = await s.auswerten<string>(`document.querySelector('[data-fensterschicht] [data-spielplan] [data-turniertag]')?.textContent ?? ''`);
+  pruefe(turnierZeile.includes('Sieger:'), `Spielplan nennt Turniersieger (${turnierZeile.replace(/\s+/g, ' ').trim()})`);
   await s.schliesseAlles();
 });
 

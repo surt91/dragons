@@ -83,7 +83,7 @@ import {
 
 const DEMO_NAMEN = [
   'start', 'schlupf', 'kinderstube', 'erwachsen', 'ausgebaut', 'zucht', 'jungtiere', 'lindwurm', 'zielschiessen', 'trainingsplatz', 'trophaeenzimmer',
-  'abenteuer', 'proben', 'expedition', 'rivalen', 'kampf', 'himmelsdrache', 'kontor',
+  'abenteuer', 'proben', 'expedition', 'rivalen', 'kampf', 'turnier', 'himmelsdrache', 'kontor',
 ] as const;
 export type DemoName = (typeof DEMO_NAMEN)[number];
 
@@ -161,7 +161,7 @@ function festtag(s0: Spielstand): Spielstand {
   for (const d of eigeneDrachen(s)) {
     // Den Ligakampf (ADR 0033) nennen die Vorführstände nur, solange Nennungen frei sind – wie vor der Kampfliga.
     const frei = nennungen(s, f.id).frei > 0;
-    const v = f.veranstaltungen.find((x) => (frei || belegtNennung(DISZIPLIN[x.disziplin].modus)) && pruefeStart(s, x.id, d.id) === null);
+    const v = f.veranstaltungen.find((x) => (frei || belegtNennung(x.modus)) && pruefeStart(s, x.id, d.id) === null);
     if (!v) continue;
     s = versuche(s, (x) => bereiteStartVor(x, v.id, d.id).stand);
   }
@@ -903,9 +903,43 @@ function kontorDemo(): Demo {
   return { stand: s, bericht };
 }
 
-/** Ligakampf einer Liga am heutigen Festtag (`null` ohne Spieltag). */
+/** Ligakampf einer Liga am heutigen Festtag (`null` ohne Spieltag bzw. am Turniertag). */
 function ligakampfHeute(s: Spielstand, liga: Liga): Veranstaltung | null {
-  return festtagInWoche(s.woche)?.veranstaltungen.find((v) => v.disziplin === 'kampf' && v.liga === liga) ?? null;
+  return festtagInWoche(s.woche)?.veranstaltungen.find((v) => v.disziplin === 'kampf' && v.liga === liga && v.modus === 'liga') ?? null;
+}
+
+function turnierDemo(): Demo {
+  let { stand: s, bericht } = ausgebaut();
+  for (const st of s.wettbewerb.offeneStarts) s = versuche(s, (x) => werteStartAus(x, st.id, 'coach').stand);
+  s = reich(s, 9000);
+  s = versuche(s, (x) => stellePersonalEin(x, 'arenameister-bruno'));
+  for (const g of ['kampfring', 'kampfring'] as const) s = versuche(s, (x) => baueAus(x, g));
+  let glut = stallDrachen(s).find((d) => standardArtVon(d.artanteile) === 'glutdrache')?.id;
+  if (glut) {
+    s = versuche(s, (x) => beginneLehrauftrag(x, 'arenameister-bruno', glut!, 'ruhigesAuge'));
+    for (let i = 0; i < 40; i++) {
+      const f = festtagInWoche(s.woche);
+      if (f && kalender(s.woche).jahr >= 2 && f.veranstaltungen.some((v) => v.modus === 'turnier')) break;
+      const vLiga = ligakampfHeute(s, 'dorf');
+      if (vLiga) {
+        const kaempfer = [glut, ...stallDrachen(s).map((d) => d.id)].find((id) => pruefeStart(s, vLiga.id, id) === null);
+        if (kaempfer) {
+          s = versuche(s, (x) => bereiteStartVor(x, vLiga.id, kaempfer, { fuehrung: 'selbst' }).stand);
+          const st = s.wettbewerb.offeneStarts.find((x) => x.veranstaltungId === vLiga.id);
+          if (st) s = versuche(s, (x) => werteStartAus(x, st.id, i % 2 === 0 ? 0.92 : 0.6).stand);
+        }
+      }
+      const r = woche(reich(s, 4000));
+      s = benenne(r.stand);
+      bericht = r.bericht;
+      for (const st of s.wettbewerb.offeneStarts) s = versuche(s, (x) => werteStartAus(x, st.id, 'coach').stand);
+    }
+    const turnierV = festtagInWoche(s.woche)?.veranstaltungen.find((v) => v.modus === 'turnier' && v.liga === 'dorf');
+    const kaempfer = turnierV ? [glut, ...stallDrachen(s).map((d) => d.id)].find((id) => pruefeStart(s, turnierV.id, id) === null) : undefined;
+    if (turnierV && kaempfer) s = versuche(s, (x) => bereiteStartVor(x, turnierV.id, kaempfer, { fuehrung: 'selbst' }).stand);
+  }
+  for (const b of s.post.slice(0, -3)) if (!b.gelesen) s = markiereGelesen(s, b.id);
+  return { stand: s, bericht };
 }
 
 function kampfDemo(): Demo {
@@ -964,7 +998,7 @@ function kampfDemo(): Demo {
 export const DEMOS: Readonly<Record<DemoName, () => Demo>> = {
   start, schlupf, kinderstube, erwachsen, ausgebaut, zucht, jungtiere, lindwurm, zielschiessen, trainingsplatz: trainingsplatzDemo,
   trophaeenzimmer: trophaeenzimmerDemo, abenteuer: abenteuerDemo, proben: probenDemo, expedition: expeditionDemo, rivalen: rivalenDemo,
-  kampf: kampfDemo,
+  kampf: kampfDemo, turnier: turnierDemo,
   himmelsdrache, kontor: kontorDemo,
 };
 
@@ -997,6 +1031,16 @@ export function mitVielenTrophaeen(stand: Spielstand): Spielstand {
       startId: `T${n}`, veranstaltungId: `trophaee-${n}`, veranstaltung: `Meisterschaft ${n}`, liga, disziplin, festtag: `trophaee-${n}`,
       meisterschaft: true, fuehrung: 'personal', drachenId: drachen[n % drachen.length] ?? 'D1', woche: 10, p: 0.5, quelleP: 'coach',
       ergebnis: 50, platz: 1, teilnehmer: 8, rangliste: [], preisgeld: 0, rufAenderung: 0, erfahrung: 0,
+    });
+  }
+  // Turnierpokale des Kampfturniers in Woche 11 (ADR 0034): Dorf normal, Regional und Königlich groß
+  for (const liga of ['dorf', 'regional', 'koeniglich'] as const) {
+    n++;
+    ergebnisse.push({
+      startId: `T${n}`, veranstaltungId: `trophaee-turnier-${liga}`, veranstaltung: `Meisterschaft ${liga}`, liga, disziplin: 'kampf',
+      festtag: `trophaee-turnier-${liga}`, meisterschaft: true, fuehrung: 'selbst', drachenId: drachen[n % drachen.length] ?? 'D1',
+      woche: 11, p: 0.85, quelleP: 'spieler', ergebnis: 112, platz: 1, teilnehmer: 8, rangliste: [], preisgeld: 0, rufAenderung: 0, erfahrung: 0,
+      turnier: { teilnehmer: [], spiele: [] },
     });
   }
   return {

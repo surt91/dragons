@@ -320,6 +320,8 @@ export const RINGREGEL_REIHENFOLGE = Object.keys(RINGREGELN) as readonly Ringreg
 /**
  * Stellwerte des Bänderkampfs (vorläufig, abzunehmen):
  * - `gaenge`: höchstens so viele Gänge; vorher endet der Kampf, wenn ein Drache alle `baender` verloren hat.
+ * - `verlaengerungMax`: im K.-o.-Kampf (Kampfturnier) höchstens so viele Verlängerungsgänge, falls es nach `gaenge`
+ *   nach Bändern unentschieden steht; reißt ein Band, endet der Kampf sofort (Auftraggeber 2026-11-24).
  * - `vorteil`: Faktor auf den Wert dessen, der in der Paarung im Vorteil ist. Aus dem Nachteil gewinnt ein Drache den
  *   Gang nur, wenn sein Wert mehr als `vorteil · patt` mal so groß ist: So viel Wertvorsprung schlägt gute Führung.
  * - `patt`: Ist der größere Wert weniger als so viel mal größer, halten beide stand (kein Band).
@@ -336,6 +338,7 @@ export const RINGREGEL_REIHENFOLGE = Object.keys(RINGREGELN) as readonly Ringreg
  */
 export const KAMPF = {
   gaenge: 7,
+  verlaengerungMax: 5,
   baender: 3,
   vorteil: 1.3,
   patt: 1.17,

@@ -15,7 +15,7 @@ function gestuet(seed = 1) {
 
 function probe(woche: number, teil: Partial<Veranstaltung>): Veranstaltung {
   return {
-    id: 'probe', woche, name: 'Probe', disziplin: 'rennen', liga: 'dorf', klasse: 'offen', rennklasse: 'flug', strecke: 'sprint', startgebuehr: 0, preisgeld: [],
+    id: 'probe', woche, name: 'Probe', disziplin: 'rennen', modus: 'feld', liga: 'dorf', klasse: 'offen', rennklasse: 'flug', strecke: 'sprint', startgebuehr: 0, preisgeld: [],
     rufMindestens: 0, festtag: 'probe', meisterschaft: false, ...teil,
   };
 }

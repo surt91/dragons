@@ -2,13 +2,16 @@
  * Anzeige der Wettbewerbe: Startaussicht vor der Nennung (ADR 0001, 0014), Anschlagbrett, Pokale und Ranglisten.
  * Abfragen, die den Spielstand nicht ändern.
  */
-import { ASSISTENZ_P, AUSSICHT_STUFEN, DRACHE_IM_FELD, FUEHRUNG_WORTE } from './daten/wettbewerb.ts';
+import { ASSISTENZ_P, AUSSICHT_STUFEN, DRACHE_IM_FELD, FUEHRUNG_WORTE, KAMPFLIGA } from './daten/wettbewerb.ts';
 import { type Festtag, type Veranstaltung, festtagInWoche, veranstaltung } from './festtage.ts';
-import { eigenerDrache } from './grundlagen.ts';
-import { type Disziplin, type Korridor, type Liga, type Platzierung, type Spielstand, type StartErgebnis } from './typen.ts';
+import { eigenerDrache, kalender } from './grundlagen.ts';
+import { type Disziplin, type Korridor, type Liga, type Platzierung, type Spielstand, type StartErgebnis, type TurnierTeilnehmer } from './typen.ts';
 import {
-  type KorridorEinfluss, type Minispielaufgabe, gegnerfeld, imKorridor, kampfBeiP, kampfgegnerIndex, korridorEinfluesse, leistungsbezug, runde, startbedingungen,
+  type KorridorEinfluss, type Minispielaufgabe, gegnerfeld, imKorridor, kampfBeiP, kampfNpcFuerRivale, kampfgegnerIndex, korridorEinfluesse,
+  leistungsbezug, runde, startbedingungen,
 } from './wettbewerb-wertung.ts';
+import { SPIELTAG_WOCHEN, spieltagIndex } from './kampfliga-plan.ts';
+import { turnierViertelfinalGegner } from './kampfturnier.ts';
 import { KAMPF_AUSSICHT, RINGREGELN, type RingregelDef } from './daten/minispiele.ts';
 import { erzeugePilot } from './minispiele/kampf.ts';
 import { ringregelVon } from './festtage.ts';
@@ -103,14 +106,31 @@ export function startaussicht(stand: Spielstand, veranstaltungId: string, drache
   const v = veranstaltung(veranstaltungId);
   const d = eigenerDrache(stand, drachenId);
   const w = stellwerte(stand);
-  // Ohne die verborgene Tagesform der Gegner, auch nicht die des Losgegners im Kampf.
-  const bed = startbedingungen(stand.zufall.seed, d, v, stand.woche, korridorEinfluesse(stand, d, v), `${v.id}:${drachenId}`, w, { art: 'los', mitTagesform: false });
+  const gegner = gegnerfeld(stand.zufall.seed, v, w);
+  const anzeigen = gegnerAnzeigen(stand, v, gegner);
+  // Ohne die verborgene Tagesform der Gegner (auch im Kampfturnier: Viertelfinalgegner aus der Setzliste).
+  let los: number | null = null;
+  let kampfgegnerAnzeige: GegnerAnzeige | null = null;
+  let kampfwahl: Parameters<typeof startbedingungen>[7] = { art: 'los', mitTagesform: false };
+  if (v.modus === 'turnier') {
+    const qf = turnierViertelfinalGegner(stand, v, w, d);
+    const idx = qf.gegner.rivale ? gegner.findIndex((_, i) => anzeigen[i]?.gestuet === qf.gegner.gestuet) : -1;
+    los = idx >= 0 ? idx : null;
+    kampfgegnerAnzeige = (idx >= 0 ? anzeigen[idx] : undefined)
+      ?? { name: qf.gegner.name, gestuet: qf.gegner.gestuet, art: qf.gegner.art, bekannt: null, bekanntText: null, aushaengeschild: null };
+    if (qf.gegner.rivale) {
+      const k = kampfNpcFuerRivale(stand.zufall.seed, v, w, qf.gegner.rivale);
+      kampfwahl = { art: 'npc', npc: k.npc, name: qf.gegner.name, gestuet: qf.gegner.gestuet, artId: k.art, mitTagesform: false };
+    }
+  } else {
+    los = kampfgegnerIndex(stand.zufall.seed, v);
+    kampfgegnerAnzeige = los === null ? null : anzeigen[los] ?? null;
+  }
+  const bed = startbedingungen(stand.zufall.seed, d, v, stand.woche, korridorEinfluesse(stand, d, v), `${v.id}:${drachenId}`, w, kampfwahl);
   const bezug = leistungsbezug(bed.aufgabe);
   const k = bed.korridor;
-  const gegner = gegnerfeld(stand.zufall.seed, v, w);
   const eigene = stand.wettbewerb.ergebnisse.filter((e) => e.veranstaltungId === v.id && inHeutigerEinheit(e)).map((e) => e.ergebnis);
   const andere = [...gegner.map((g) => g.erwartet), ...eigene];
-  const los = kampfgegnerIndex(stand.zufall.seed, v);
   const ohneLos = [...gegner.filter((_, i) => i !== los).map((g) => g.erwartet), ...eigene];
   /** Eigenes Ergebnis bei einer Führungsgüte und die Ergebnisse der anderen dabei (im Kampf mit dem des Losgegners). */
   const lauf = (p: number): { readonly ergebnis: number; readonly andere: readonly number[] } => {
@@ -143,7 +163,6 @@ export function startaussicht(stand: Spielstand, veranstaltungId: string, drache
     : mittel === 1 ? 'favorit' : mittel <= v.preisgeld.length ? 'podium' : 'aussenseiter';
   const { einschaetzung, siegquote } = einschaetzungDerDisziplin(bed.aufgabe, nachPlatz);
   const gemessen = startzahlenSichtbar(stand);
-  const anzeigen = gegnerAnzeigen(stand, v, gegner);
   let text: string;
   if (!gemessen) {
     text = einschaetzung === 'chancenlos' ? 'Chancenlos: Für einen Preis reicht es wohl nicht.' : `${EINSCHAETZUNG_NAMEN[einschaetzung]}.`;
@@ -165,7 +184,7 @@ export function startaussicht(stand: Spielstand, veranstaltungId: string, drache
       basiswert: bed.basis.basiswert, korridor: k, bestenfalls, schlechtestenfalls: platzBei(0), stufen,
       personal: personal ? stufe(personal.erwartungP, personal.name) : null,
     } : null,
-    einfluesse: korridorEinfluesse(stand, d, v), gegner: anzeigen, kampfgegner: los === null ? null : anzeigen[los] ?? null, teilnehmer,
+    einfluesse: korridorEinfluesse(stand, d, v), gegner: anzeigen, kampfgegner: kampfgegnerAnzeige, teilnehmer,
     startgebuehr: v.startgebuehr, gestundet: gestundeteGebuehr(stand, v), selbstMoeglich: pruefeSelbstFuehren(stand, v.id) === null,
     assistenzmodus: stand.einstellungen.assistenzmodus, einschaetzung, text,
     zuSchlagen: bestenZuerst.length > 0 ? { sieg: bestenZuerst[0]!, podest: bestenZuerst[2] ?? null } : null,
@@ -204,6 +223,24 @@ export function kampfSiegquote(a: Extract<Minispielaufgabe, { disziplin: 'kampf'
 
 // ---------------------------------------------------------------- Anschlagbrett
 
+export type KampfAushang =
+  | {
+    readonly modus: 'liga';
+    readonly ringregel: RingregelDef;
+    readonly gegner: GegnerAnzeige | null;
+    readonly spieltag: number;
+    readonly spieltage: number;
+    readonly siegpraemie: number;
+  }
+  | {
+    readonly modus: 'turnier';
+    readonly ringregel: RingregelDef;
+    readonly setzplatz: number;
+    readonly erstgegner: GegnerAnzeige;
+    readonly teilnehmer: readonly TurnierTeilnehmer[];
+    readonly preisgeld: readonly number[];
+  };
+
 export interface AnschlagEintrag {
   readonly veranstaltung: Veranstaltung;
   /** Grund, warum das Gestüt hier nicht starten kann (Ruf), sonst `null`. */
@@ -212,8 +249,8 @@ export interface AnschlagEintrag {
   readonly rufHinweis: string | null;
   /** Eigene Nennungen bei dieser Veranstaltung. */
   readonly genannt: readonly Nennung[];
-  /** Im Ligakampf: die Ringregel (Name, was sie bevorzugt) und der Gegner laut Spielplan; sonst `null`. */
-  readonly kampf: { readonly ringregel: RingregelDef; readonly gegner: GegnerAnzeige | null } | null;
+  /** Im Kampf (Ligakampf oder Kampfturnier): Ringregel, Gegner und Modus-Daten; sonst `null`. */
+  readonly kampf: KampfAushang | null;
 }
 
 export interface Anschlagbrett {
@@ -247,12 +284,43 @@ export function anschlagbrett(stand: Spielstand): Anschlagbrett {
   };
 }
 
-/** Ringregel und Gegner laut Spielplan eines Spieltags der Kampfliga (`null` bei anderen Disziplinen). */
-export function kampfAushang(stand: Spielstand, v: Veranstaltung): AnschlagEintrag['kampf'] {
-  const los = kampfgegnerIndex(stand.zufall.seed, v);
-  if (los === null) return null;
-  const anzeigen = gegnerAnzeigen(stand, v, gegnerfeld(stand.zufall.seed, v, stellwerte(stand)));
-  return { ringregel: RINGREGELN[ringregelVon(v)], gegner: anzeigen[los] ?? null };
+/** Ringregel und Gegner laut Spielplan (Ligakampf) bzw. Setzliste (Kampfturnier), sonst `null`. */
+export function kampfAushang(stand: Spielstand, v: Veranstaltung): KampfAushang | null {
+  switch (v.modus) {
+    case 'feld': return null;
+    case 'liga': {
+      const los = kampfgegnerIndex(stand.zufall.seed, v);
+      if (los === null) return null;
+      const anzeigen = gegnerAnzeigen(stand, v, gegnerfeld(stand.zufall.seed, v, stellwerte(stand)));
+      return {
+        modus: 'liga',
+        ringregel: RINGREGELN[ringregelVon(v)],
+        gegner: anzeigen[los] ?? null,
+        spieltag: spieltagIndex(kalender(v.woche).wocheImJahr) ?? 0,
+        spieltage: SPIELTAG_WOCHEN.length,
+        siegpraemie: KAMPFLIGA.siegpraemie[v.liga],
+      };
+    }
+    case 'turnier': {
+      const w = stellwerte(stand);
+      const offen = stand.wettbewerb.offeneStarts.find((x) => x.veranstaltungId === v.id)
+        ?? stand.wettbewerb.ergebnisse.find((x) => x.veranstaltungId === v.id);
+      const eigen = offen ? stand.drachen[offen.drachenId] : undefined;
+      const qf = turnierViertelfinalGegner(stand, v, w, eigen);
+      const anzeigen = gegnerAnzeigen(stand, v, gegnerfeld(stand.zufall.seed, v, w));
+      const erstgegner = anzeigen.find((x) => x.gestuet === qf.gegner.gestuet)
+        ?? { name: qf.gegner.name, gestuet: qf.gegner.gestuet, art: qf.gegner.art, bekannt: null, bekanntText: null, aushaengeschild: null };
+      return {
+        modus: 'turnier',
+        ringregel: RINGREGELN[ringregelVon(v)],
+        setzplatz: qf.setzplatz,
+        erstgegner,
+        teilnehmer: qf.teilnehmer,
+        preisgeld: v.preisgeld,
+      };
+    }
+    default: return v.modus satisfies never;
+  }
 }
 
 // ---------------------------------------------------------------- Pokale
@@ -263,6 +331,7 @@ export interface Pokal {
   readonly disziplin: Disziplin;
   readonly liga: Liga;
   readonly meisterschaft: boolean;
+  readonly turnier?: true;
   readonly drachenId: string;
   readonly drache: string;
   readonly platz: 1 | 2 | 3;
@@ -284,7 +353,8 @@ export function pokale(stand: Spielstand, drachenId?: string): Pokal[] {
     .map(({ e, platz }) => {
       return {
         veranstaltungId: e.veranstaltungId, veranstaltung: e.veranstaltung, disziplin: e.disziplin, liga: e.liga,
-        meisterschaft: e.meisterschaft, drachenId: e.drachenId, drache: stand.drachen[e.drachenId]?.name ?? e.drachenId, platz, woche: e.woche,
+        meisterschaft: e.meisterschaft, ...(e.turnier ? { turnier: true as const } : {}),
+        drachenId: e.drachenId, drache: stand.drachen[e.drachenId]?.name ?? e.drachenId, platz, woche: e.woche,
         art: platz === 1 ? 'gold' as const : platz === 2 ? 'silber' as const : 'bronze' as const,
       };
     });

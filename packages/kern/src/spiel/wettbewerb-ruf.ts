@@ -8,7 +8,8 @@ import { ARTEN } from '../daten/arten.ts';
 import { type Phaenotyp } from '../genetik/phaenotyp.ts';
 import { RUF } from './daten/wirtschaft.ts';
 import {
-  ARTIKEL, DISZIPLIN, DISZIPLIN_NAMEN, LIGA_REIHENFOLGE, LIGEN, RENNKLASSEN, type Wettbewerbsmodus,
+  ARTIKEL, DISZIPLIN, DISZIPLIN_NAMEN, type Jahreswertungsmodus, LIGA_REIHENFOLGE, LIGEN, RENNKLASSEN,
+  WETTBEWERBSMODUS, type Wettbewerbsmodus, type WettbewerbsmodusDef,
 } from './daten/wettbewerb.ts';
 import { mitLebensbuch } from './drachenleben.ts';
 import { type Festtag, type Veranstaltung, artklasse, festtag, ligaImDativ } from './festtage.ts';
@@ -19,27 +20,34 @@ import { ehrenplatz } from './wettbewerb-einheit.ts';
 // ---------------------------------------------------------------- Liga-Modus, Klassen & Gebühren
 
 /**
- * Belegt ein Start dieses Modus eine der Nennungen des Festtags? Der Ligakampf nicht (ADR 0033, vorläufig): Er ist ein
- * fester Termin des Gestüts und darf zusätzlich zum selbst geführten Start selbst ausgetragen werden.
+ * Belegt ein Start dieses Modus eine der Nennungen des Festtags? Ligakampf (ADR 0033) und Kampfturnier (ADR 0034) nicht:
+ * Sie zählen nicht gegen das Nennungslimit und dürfen zusätzlich zum selbst geführten Start selbst ausgetragen werden.
  */
 export function belegtNennung(modus: Wettbewerbsmodus): boolean {
-  switch (modus) {
-    case 'feld': return true;
-    case 'liga': return false;
-    default: return modus satisfies never;
-  }
+  return WETTBEWERBSMODUS[modus].belegtNennung;
 }
 
 /** Sperrgrund, wenn in der Kampfliga schon ein eigener Drache genannt ist (je Gestüt und Spieltag ein Kämpfer). */
 export const EINER_JE_GESTUET_TEXT = 'Je Gestüt kämpft an einem Spieltag ein Drache.';
 
-/** Startet je Gestüt nur ein Drache in dieser Veranstaltung? (Kampfliga, `DisziplinDef.modus`) */
-export function einerJeGestuet(modus: Wettbewerbsmodus): boolean {
+/** Passender Sperrgrund für Veranstaltungen mit einem Starter je Gestüt (Ligakampf bzw. Kampfturnier). */
+export function einerJeGestuetText(modus: Wettbewerbsmodus): string {
   switch (modus) {
-    case 'feld': return false;
-    case 'liga': return true;
+    case 'turnier': return 'Im Kampfturnier kämpft je Gestüt nur ein Drache.';
+    case 'liga':
+    case 'feld': return EINER_JE_GESTUET_TEXT;
     default: return modus satisfies never;
   }
+}
+
+/** Startet je Gestüt nur ein Drache in dieser Veranstaltung (`WETTBEWERBSMODUS[modus].einerJeGestuet`)? */
+export function einerJeGestuet(modus: Wettbewerbsmodus): boolean {
+  return WETTBEWERBSMODUS[modus].einerJeGestuet;
+}
+
+/** Kontingent-Gruppe für `SELBST_GEFUEHRT_JE_FESTTAG` (`feld` oder `kampf`). */
+export function selbstGruppe(modus: Wettbewerbsmodus): WettbewerbsmodusDef['selbstGruppe'] {
+  return WETTBEWERBSMODUS[modus].selbstGruppe;
 }
 
 /**
@@ -145,7 +153,7 @@ export function zuchtRufDeckel(stand: Spielstand): number {
 }
 
 /** Zählt ein Podest der Jahreswertung wie ein Podestplatz (Ruf-Deckel der Zucht)? Nur in der Kampfliga, deren Kämpfe keinen Platz haben. */
-function tabellenPodestZaehlt(modus: Wettbewerbsmodus): boolean {
+function tabellenPodestZaehlt(modus: Jahreswertungsmodus): boolean {
   switch (modus) {
     case 'feld': return false;
     case 'liga': return true;

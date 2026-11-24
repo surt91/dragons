@@ -40,6 +40,7 @@ export function wertetAlsLiga(d: Disziplin): boolean {
 export const SPIELTAG_WOCHEN: readonly number[] = FESTTAGE.flatMap((f) => {
   switch (f.kampf) {
     case 'spieltag': return [f.wocheImJahr];
+    case 'turnier':
     case 'frei': return [];
     default: return f.kampf satisfies never;
   }
@@ -51,12 +52,15 @@ export function spieltagIndex(wocheImJahr: number): number | null {
   return i < 0 ? null : i;
 }
 
+/** Schickt dieser Rivale in diesem Jahr sein Aushängeschild im Kampf in diese Liga? */
+export function istGesetztImKampf(seed: number, id: RivaleId, jahr: number, liga: Liga): boolean {
+  const z = ZUECHTER[id];
+  return z !== null && z.disziplin === 'kampf' && ligaDesAushaengeschilds(seed, id, z, jahr) === liga;
+}
+
 /** Gesetzt ist, wer ein Aushängeschild im Kampf hat und es in diesem Jahr in diese Liga schickt. */
 function gesetzt(seed: number, jahr: number, liga: Liga): RivaleId[] {
-  return RIVALEN_IDS.filter((id) => {
-    const z = ZUECHTER[id];
-    return z !== null && z.disziplin === 'kampf' && ligaDesAushaengeschilds(seed, id, z, jahr) === liga;
-  });
+  return RIVALEN_IDS.filter((id) => istGesetztImKampf(seed, id, jahr, liga));
 }
 
 const MITGLIEDER = begrenzteMap<string, readonly RivaleId[]>(200);

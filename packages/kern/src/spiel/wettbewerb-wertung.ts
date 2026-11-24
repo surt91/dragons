@@ -20,11 +20,11 @@ import {
   DISZIPLIN, type DisziplinDef, ERGEBNIS_RAUSCHEN, GAST_GESTUETE, type RivaleId, KORRIDOR, NPC_ARTWERTE, NPC_FELD, NPC_OFFENE_KLASSE,
   NPC_SCHAU_HALTUNG, NPC_TAGESFORM, RENNEN, RENNKLASSEN, RIVALEN, RIVALE_SCHWERPUNKT, type RivaleDef, type Rennwerte, type Renngewichte,
   ZIELBAHNEN, type Zielgewichte, type Zielwerte,
-  ASSISTENZ_P, SCHAU, TAGESFORM_JE_ERSCHOEPFUNG, TEILNEHMER,
+  ASSISTENZ_P, SCHAU, TAGESFORM_JE_ERSCHOEPFUNG, TEILNEHMER, WETTBEWERBSMODUS,
 } from './daten/wettbewerb.ts';
 import { bindungsstufe, bindungsstufeDef, erfahrungsFaktor, saisonSchluessel, stimmungDef } from './drachenleben.ts';
 import { type Veranstaltung, rennart, ringregelVon, zielbahnVon } from './festtage.ts';
-import type { Handhabung } from './daten/minispiele.ts';
+import { type Handhabung, KAMPF } from './daten/minispiele.ts';
 import { STELLGROESSEN, type Stellwerte } from './daten/schwierigkeit.ts';
 import { gegnerFuehrungHoechstens, gegnerStaerke, stellwerte } from './stellwerte.ts';
 import { type Leistungsbezug, pAusLeistung } from './minispiele/fuehrung.ts';
@@ -36,9 +36,7 @@ import {
 import {
   type KampfNpc, eigeneKampfaufgabe, eigenerAnsager, gastkaempfer, npcAnsager, kampfBasiswert, kampfattributeVon, kampfwerte, ligaFeld,
 } from './wettbewerb-kampf.ts';
-import { type Ligateam, ligaMitglieder, ligaPaarungen, spieltagIndex } from './kampfliga-plan.ts';
-import { ZUECHTER } from './daten/rivalen.ts';
-import { ligaDesAushaengeschilds } from './rivalen-laufbahn.ts';
+import { type Ligateam, istGesetztImKampf, ligaMitglieder, ligaPaarungen, spieltagIndex } from './kampfliga-plan.ts';
 import { kampfwertung, rundeErgebnis } from './wettbewerb-einheit.ts';
 import {
   aufgabenSeed, alsLeistung, ergebnisBeiP, pAusErgebnis, pruefePunkte, pruefeRennzeit, rennbezug, rennstrecke, schiessaufgabe, schiessbezug,
@@ -52,8 +50,8 @@ import { TECHNIK } from './daten/zuwendung.ts';
 import { idealPhaenotyp, standardtreue } from './standard.ts';
 import { SPIEL_ART, SPIEL_ARTEN, type SpielArt, VERBREITETE_ARTEN } from './daten/arten.ts';
 import {
-  type Bindungsstufe, type Disziplin, type Drache, type EigenheitId, type Gegner, type Korridor, type Platzierung, type Rennklasse, type Spielstand, Spielfehler,
-  type Streckenprofil, type Zielbahn,
+  type Bindungsstufe, type Disziplin, type Drache, type EigenheitId, type Gegner, type Korridor, type Liga, type Platzierung,
+  type Rennklasse, type Spielstand, Spielfehler, type Streckenprofil, type Zielbahn,
 } from './typen.ts';
 
 // ---------------------------------------------------------------- Basiswert und Korridor
@@ -480,17 +478,19 @@ export function feldBesetzung(seed: number, v: Veranstaltung): readonly FeldStar
 
 const ZUEGE = new Map<string, { readonly zuege: readonly NpcZug[]; readonly gast: boolean }>();
 
-/** Alle Zufallszüge des Gegnerfelds (fest je Spiel und Veranstaltung, zwischengespeichert); in der Kampfliga die des Spieltags. */
+/** Alle Zufallszüge des Gegnerfelds (fest je Spiel und Veranstaltung, zwischengespeichert); in Liga und Turnier die des Spieltags. */
 function npcZuege(seed: number, v: Veranstaltung): { readonly zuege: readonly NpcZug[]; readonly gast: boolean } {
   const schluessel = `${seed}|${v.id}`;
   const da = ZUEGE.get(schluessel);
   if (da) return da;
-  const modus = DISZIPLIN[v.disziplin].modus;
   let neu: { readonly zuege: readonly NpcZug[]; readonly gast: boolean };
-  switch (modus) {
+  switch (v.modus) {
     case 'feld': neu = feldZuege(seed, v); break;
-    case 'liga': neu = { zuege: ligaZuege(seed, v), gast: false }; break;
-    default: return modus satisfies never;
+    case 'liga':
+    case 'turnier':
+      neu = { zuege: ligaZuege(seed, v), gast: false };
+      break;
+    default: return v.modus satisfies never;
   }
   if (ZUEGE.size >= 2000) ZUEGE.delete(ZUEGE.keys().next().value!);
   ZUEGE.set(schluessel, neu);
@@ -517,30 +517,47 @@ function feldZuege(seed: number, v: Veranstaltung): { readonly zuege: readonly N
   return { zuege, gast };
 }
 
+/** Fester Saisonkämpfer eines Rivalen in dieser Liga und diesem Jahr, mit der Tagesform dieser Veranstaltung. */
+function ligaNpcZug(seed: number, jahr: number, liga: Liga, id: RivaleId, veranstaltungId: string): NpcZug {
+  const rivale = RIVALEN.find((r) => r.id === id)!;
+  const zufall = festerZufall(seed, `kampfliga-kaempfer:${jahr}:${liga}:${id}`);
+  const schild = istGesetztImKampf(seed, id, jahr, liga);
+  const feld = NPC_FELD[liga];
+  const [skillMin, skillMax] = feld.skill;
+  const art = schild || zufall.chance(RIVALE_SCHWERPUNKT) ? rivale.schwerpunkt : gewichtet(zufall, feld.kampfArten);
+  const niveauZug = zufall.gauss();
+  const erfahrungZug = zufall.zahl();
+  const bindung = gewichtet(zufall, feld.bindung);
+  const p = coachP(skillMin + (skillMax - skillMin) * zufall.zahl(), zufall);
+  const name = zufallsname(zufall);
+  const tagesformZug = festerZufall(seed, `kampfliga-tagesform:${veranstaltungId}:${id}`).gauss();
+  return { rivale, art, niveauZug, erfahrungZug, bindung, p, tagesformZug, name, rauschen: 0 };
+}
+
 /**
  * Züge eines Spieltags der Kampfliga (ADR 0033): die sieben Rivalen der Liga in der Reihenfolge des Spielplans
- * (`ligaMitglieder`), jeder mit seinem Kämpfer der Saison – Art, Niveau, Erfahrung, Bindung, Führung und Name fest je
- * Jahr, Liga und Gestüt (`kampfliga-kaempfer:<jahr>:<liga>:<id>`), nur die Tagesform je Spieltag. Ein Gestüt mit
- * Kampf-Aushängeschild schickt in dessen Liga immer die Art des Aushängeschilds (so ist es der Kämpfer).
+ * (`ligaMitglieder`), jeder mit seinem Kämpfer der Saison.
  */
 function ligaZuege(seed: number, v: Veranstaltung): NpcZug[] {
   const jahr = kalender(v.woche).jahr;
+  return ligaMitglieder(seed, jahr, v.liga).map((id) => ligaNpcZug(seed, jahr, v.liga, id, v.id));
+}
+
+function npcDatenAusZug(v: Veranstaltung, w: Stellwerte, z: NpcZug): Npc {
   const feld = NPC_FELD[v.liga];
-  const [skillMin, skillMax] = feld.skill;
-  return ligaMitglieder(seed, jahr, v.liga).map((id): NpcZug => {
-    const rivale = RIVALEN.find((r) => r.id === id)!;
-    const zufall = festerZufall(seed, `kampfliga-kaempfer:${jahr}:${v.liga}:${id}`);
-    const z = ZUECHTER[id];
-    const schild = z !== null && z.disziplin === 'kampf' && ligaDesAushaengeschilds(seed, id, z, jahr) === v.liga;
-    const art = schild || zufall.chance(RIVALE_SCHWERPUNKT) ? rivale.schwerpunkt : gewichtet(zufall, feld.kampfArten);
-    const niveauZug = zufall.gauss();
-    const erfahrungZug = zufall.zahl();
-    const bindung = gewichtet(zufall, feld.bindung);
-    const p = coachP(skillMin + (skillMax - skillMin) * zufall.zahl(), zufall);
-    const name = zufallsname(zufall);
-    const tagesformZug = festerZufall(seed, `kampfliga-tagesform:${v.id}:${id}`).gauss();
-    return { rivale, art, niveauZug, erfahrungZug, bindung, p, tagesformZug, name, rauschen: 0 };
-  });
+  const [erfahrungMin, erfahrungMax] = feld.erfahrung;
+  const offen = v.klasse === 'offen';
+  const staerke = gegnerStaerke(w, v.liga, v.disziplin);
+  const grenzen = staerke.grenzen;
+  const { rivale, art, bindung, p, name, rauschen } = z;
+  const niveau = Math.min(grenzen[1], Math.max(grenzen[0], staerke.mittel + staerke.streuung * z.niveauZug))
+    * (1 + rivale.staerke) * (offen ? 1 + NPC_OFFENE_KLASSE : 1);
+  const erfahrung = Math.round(erfahrungMin + (erfahrungMax - erfahrungMin) * z.erfahrungZug);
+  const b = runde(Math.max(5, npcGrundwert(art, v) * niveau * erfahrungsFaktor(erfahrung)));
+  // Für den Korridor bzw. das Tempo zählt nur die Bindungsstufe; ihre Untergrenze steht für die Stufe.
+  const bindungO = BINDUNGSSTUFEN.find((x) => x.stufe === bindung)!.korridorO;
+  const tagesform = Math.max(-NPC_TAGESFORM.max, Math.min(NPC_TAGESFORM.max, NPC_TAGESFORM.streuung * z.tagesformZug));
+  return { art, niveau, erfahrung, b, bindungO, p, tagesform, rauschen, name };
 }
 
 function rechneGegnerfeld(seed: number, v: Veranstaltung, w: Stellwerte): Gegner[] {
@@ -555,38 +572,34 @@ function rechneGegnerfeld(seed: number, v: Veranstaltung, w: Stellwerte): Gegner
 
 /** Die Gegner einer Veranstaltung mit Niveau, Erfahrung, Bindung, Führung und Tagesform (ohne Ergebnis). */
 function npcDaten(seed: number, v: Veranstaltung, w: Stellwerte): Npc[] {
-  const feld = NPC_FELD[v.liga];
-  const [erfahrungMin, erfahrungMax] = feld.erfahrung;
-  const offen = v.klasse === 'offen';
-  const staerke = gegnerStaerke(w, v.liga, v.disziplin);
-  const grenzen = staerke.grenzen;
   const { zuege } = npcZuege(seed, v);
-  return zuege.map((z): Npc => {
-    const { rivale, art, bindung, p, name, rauschen } = z;
-    const niveau = Math.min(grenzen[1], Math.max(grenzen[0], staerke.mittel + staerke.streuung * z.niveauZug))
-      * (1 + rivale.staerke) * (offen ? 1 + NPC_OFFENE_KLASSE : 1);
-    const erfahrung = Math.round(erfahrungMin + (erfahrungMax - erfahrungMin) * z.erfahrungZug);
-    const b = runde(Math.max(5, npcGrundwert(art, v) * niveau * erfahrungsFaktor(erfahrung)));
-    // Für den Korridor bzw. das Tempo zählt nur die Bindungsstufe; ihre Untergrenze steht für die Stufe.
-    const bindungO = BINDUNGSSTUFEN.find((x) => x.stufe === bindung)!.korridorO;
-    const tagesform = Math.max(-NPC_TAGESFORM.max, Math.min(NPC_TAGESFORM.max, NPC_TAGESFORM.streuung * z.tagesformZug));
-    return { art, niveau, erfahrung, b, bindungO, p, tagesform, rauschen, name };
-  });
+  return zuege.map((z) => npcDatenAusZug(v, w, z));
+}
+
+/** Saisonkämpfer und Zugdaten eines einzelnen Rivalen für das Kampfturnier (gleicher Kämpfer wie an den Spieltagen). */
+export function kampfNpcFuerRivale(
+  seed: number, v: Veranstaltung, w: Stellwerte, id: RivaleId,
+): { readonly rivale: RivaleDef; readonly art: SpielArt; readonly name: string; readonly npc: KampfNpc } {
+  const jahr = kalender(v.woche).jahr;
+  const z = ligaNpcZug(seed, jahr, v.liga, id, v.id);
+  const n = npcDatenAusZug(v, w, z);
+  return { rivale: z.rivale, art: z.art, name: z.name, npc: kampfNpc(v, n) };
 }
 
 type NpcErgebnis = { readonly erwartet: number; readonly ergebnis: number; readonly korridor: Korridor | null } & Pick<Gegner, 'ligakampf'>;
 
 /** Ergebnisse aller Gegner: im Feld jeder für sich, in der Kampfliga aus den Paarungen des Spieltags (`ligaFeld`). */
 function feldErgebnisse(seed: number, v: Veranstaltung, npcs: readonly Npc[], w: Stellwerte): NpcErgebnis[] {
-  const modus = DISZIPLIN[v.disziplin].modus;
-  switch (modus) {
+  switch (v.modus) {
     case 'feld': return npcs.map((n) => npcErgebnis(seed, v, n, w));
     case 'liga': {
       const plan = spieltagsplan(seed, v);
       const r = ligaFeld(seed, v, plan.mitglieder, plan.paarungen, npcs.map((n) => kampfNpc(v, n)), kampfGast(seed, v, w), gegnerFuehrungHoechstens(w));
       return r.map((x) => ({ ...x, korridor: null }));
     }
-    default: return modus satisfies never;
+    // Im Turnier entstehen Kampfausgänge im K.-o.-Baum, nicht im Spieltag-Pool.
+    case 'turnier': return npcs.map(() => ({ erwartet: 0, ergebnis: 0, korridor: null }));
+    default: return v.modus satisfies never;
   }
 }
 
@@ -646,15 +659,16 @@ export function kampfgegner(seed: number, v: Veranstaltung, w: Stellwerte): Kamp
  * Mitgliedern der Liga, laut Spielplan). Nur in der Kampfliga; sonst `null`.
  */
 export function kampfgegnerIndex(seed: number, v: Veranstaltung): number | null {
-  const modus = DISZIPLIN[v.disziplin].modus;
-  switch (modus) {
-    case 'feld': return null;
+  switch (v.modus) {
+    case 'feld':
+    case 'turnier':
+      return null;
     case 'liga': {
       const plan = spieltagsplan(seed, v);
       const eigen = plan.paarungen.find((p) => p.antwortet === EIGEN)!;
       return plan.mitglieder.indexOf(eigen.sagtAn);
     }
-    default: return modus satisfies never;
+    default: return v.modus satisfies never;
   }
 }
 
@@ -766,7 +780,8 @@ export function startbedingungen(
     case 'kampf': {
       const werte = startKampfwerte(basis, d, woche, o, ph);
       const g = kampfwahl(seed, v, woche, w, kampf);
-      const aufgabe = eigeneKampfaufgabe(seed, schuetze, ringregelVon(v), werte, basis.handhabung, g.ansager);
+      const grund = eigeneKampfaufgabe(seed, schuetze, ringregelVon(v), werte, basis.handhabung, g.ansager);
+      const aufgabe: Kampfaufgabe = WETTBEWERBSMODUS[v.modus].ko ? { ...grund, ko: true } : grund;
       return { basis, korridor: null, aufgabe: { disziplin: 'kampf', aufgabe, bezug: kampfbezug(aufgabe), gegner: g.gegner } };
     }
     default: return v.disziplin satisfies never;
@@ -775,11 +790,15 @@ export function startbedingungen(
 
 /**
  * Gegen wen ein Kampf geht: den Losgegner der Veranstaltung (`los`, mit oder ohne seine verborgene Tagesform – die
- * Startaussicht rechnet ohne) oder einen anderen eigenen Drachen (Übungskampf am Kampfring, Spieltest 2, Nr. 29: mit
- * seinen Werten, Techniken, seiner Tagesform und seinem Wesen; `einfluesse` wie vor einem Start).
+ * Startaussicht rechnet ohne), einen bestimmten Kämpfer (`npc`, etwa ein Gegner im Turnierbaum) oder einen anderen
+ * eigenen Drachen (Übungskampf am Kampfring, Spieltest 2, Nr. 29).
  */
 export type Kampfgegnerwahl =
   | { readonly art: 'los'; readonly mitTagesform: boolean }
+  | {
+    readonly art: 'npc'; readonly npc: KampfNpc; readonly name: string; readonly gestuet: string; readonly artId: SpielArt;
+    readonly mitTagesform: boolean;
+  }
   | {
     readonly art: 'eigen'; readonly drache: Drache; readonly einfluesse: readonly KorridorEinfluss[]; readonly gestuet: string;
     readonly anzeigeArt: SpielArt;
@@ -797,6 +816,11 @@ function kampfwahl(
         gegner: { name: g.starter.name, gestuet: g.starter.rivale.name, art: g.starter.art },
       };
     }
+    case 'npc':
+      return {
+        ansager: npcAnsager(seed, wahl.npc, gegnerFuehrungHoechstens(w), wahl.mitTagesform),
+        gegner: { name: wahl.name, gestuet: wahl.gestuet, art: wahl.artId },
+      };
     case 'eigen': {
       const d = wahl.drache;
       const ph = phaenotypVon(d);
@@ -874,13 +898,19 @@ export function direktesErgebnis(
  */
 export function kampfAusZuegen(
   a: Extract<Minispielaufgabe, { disziplin: 'kampf' }>, ausfuehrung: unknown,
-): { readonly ergebnis: number; readonly p: number; readonly gegner: number; readonly rueckstand: number; readonly baender: Kampfausgang['baender'] } {
+): {
+  readonly ergebnis: number; readonly p: number; readonly gegner: number; readonly rueckstand: number;
+  readonly baender: Kampfausgang['baender']; readonly verlaengerung?: true;
+} {
   const objekt = typeof ausfuehrung === 'object' && ausfuehrung !== null ? ausfuehrung : {};
   if (!('zuege' in objekt)) throw new Spielfehler('falscheWertung', 'Im Kampf zählen die Kommandos.');
   const grund = pruefeZuege(a.aufgabe, objekt.zuege);
   if (grund) throw new Spielfehler('ungueltigeWertung', grund);
   const k = kampfMitZuegen(a, objekt.zuege as readonly KampfZug[]);
-  return { ergebnis: k.eigen, p: kampfFuehrung(a.bezug, k.eigen), gegner: k.gegner, rueckstand: k.rueckstand, baender: k.baender };
+  return {
+    ergebnis: k.eigen, p: kampfFuehrung(a.bezug, k.eigen), gegner: k.gegner, rueckstand: k.rueckstand, baender: k.baender,
+    ...(k.verlaengerung ? { verlaengerung: true as const } : {}),
+  };
 }
 
 /** Führungsgüte eines Kampfs: Punkte ohne Sieg, gemessen an den Punkten der Bezugspiloten im selben Kampf. */
@@ -911,6 +941,8 @@ export interface Kampfausgang {
   readonly rueckstand: number;
   /** Bänder, die beide am Ende noch tragen (für die Anzeige des Ergebnisses). */
   readonly baender: { readonly eigen: number; readonly gegner: number };
+  /** `true`, wenn der Kampf in einen Verlängerungsgang ging. */
+  readonly verlaengerung?: true;
 }
 
 function kampfausgang(z: Kampfzustand): Kampfausgang {
@@ -918,6 +950,7 @@ function kampfausgang(z: Kampfzustand): Kampfausgang {
   return {
     eigen: rundeErgebnis('kampf', e.wertung.eigen), gegner: rundeErgebnis('kampf', e.wertung.gegner), rueckstand: z.gegner.baender - z.eigen.baender,
     baender: { eigen: z.eigen.baender, gegner: z.gegner.baender },
+    ...(z.gaenge.length > KAMPF.gaenge ? { verlaengerung: true as const } : {}),
   };
 }
 

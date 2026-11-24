@@ -736,7 +736,9 @@ export function erzeugeSpieler(profil: Spielerprofil, seed: number): Spieler {
       tue('start', {
         gold: r.ergebnis.preisgeld - v.startgebuehr,
         start: {
-          liga: v.liga, disziplin: v.disziplin, ...(r.ergebnis.ligakampf ? { ausgang: r.ergebnis.ligakampf.ausgang } : {}), teilnehmer: r.ergebnis.teilnehmer,
+          liga: v.liga, disziplin: v.disziplin,
+          ...(r.ergebnis.ligakampf ? { ausgang: r.ergebnis.ligakampf.ausgang } : r.ergebnis.platz !== undefined ? { platz: r.ergebnis.platz } : {}),
+          teilnehmer: r.ergebnis.teilnehmer,
           selbst: fuehrung === 'selbst', einschaetzung: a.einschaetzung, preisgeld: r.ergebnis.preisgeld,
           gebuehr: v.startgebuehr - gestundet + (r.ergebnis.einbehalten ?? 0), ruf: r.ergebnis.rufAenderung,
           drachenId: a.drachenId, ...(r.ergebnis.blessurBis !== undefined ? { blessur: true as const } : {}),

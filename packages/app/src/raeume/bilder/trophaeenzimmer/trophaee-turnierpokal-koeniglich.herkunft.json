@@ -1,0 +1,21 @@
+{
+  "stueck": "turnierpokal-koeniglich",
+  "schluessel": "trophaeenzimmer/trophaee-turnierpokal-koeniglich",
+  "groesse": [
+    896,
+    1200
+  ],
+  "stil": "papier-federaquarell",
+  "modell": "nano-banana (image-generator)",
+  "werkzeug": "image-generator + freistellung/schatten",
+  "freigestellt": [
+    501,
+    868
+  ],
+  "geliefert": "2026-11-24 11:50",
+  "lieferung": {
+    "kante": 600,
+    "guete": 82,
+    "alpha": 90
+  }
+}

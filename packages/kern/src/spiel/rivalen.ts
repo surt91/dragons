@@ -379,6 +379,24 @@ function begegnungenAus(stand: Spielstand): Map<RivaleId, RivalenBegegnung[]> {
     }
     const besetzung = feldBesetzung(seed, v).filter((s) => !s.gast);
     if (besetzung.length === 0) continue;
+    // Kampfturnier (ADR 0034): Begegnet sind alle Rivalen, gegen die der eigene Drache im Baum gekämpft hat.
+    const turnier = eigene.find((e) => e.turnier);
+    if (turnier?.turnier) {
+      const eigenIdx = turnier.turnier.teilnehmer.findIndex((t) => t.eigen);
+      const schilder = aushaengeschilderImFeld(seed, v);
+      for (const m of turnier.turnier.spiele) {
+        if (m.sieger === undefined || (m.teilnehmer[0] !== eigenIdx && m.teilnehmer[1] !== eigenIdx)) continue;
+        const eigenSide: 0 | 1 = m.teilnehmer[0] === eigenIdx ? 0 : 1;
+        const t = turnier.turnier.teilnehmer[m.teilnehmer[eigenSide === 0 ? 1 : 0]]!;
+        if (!t.rivale) continue;
+        ergebnis.get(t.rivale)!.push({
+          veranstaltungId: vId, veranstaltung: turnier.veranstaltung, woche: turnier.woche, liga: turnier.liga, disziplin: turnier.disziplin,
+          drachenId: turnier.drachenId, unserPlatz: null, seinPlatz: null, drache: t.name,
+          aushaengeschild: schilder.some((a) => a.rivale === t.rivale), ausgang: m.sieger === eigenSide ? 'sieg' : 'niederlage',
+        });
+      }
+      continue;
+    }
     // Ligakampf (ADR 0033): Begegnet ist nur der Gegner des Spieltags; der Ausgang ist der des Kampfs.
     const liga = eigene.find((e) => e.ligakampf);
     if (liga?.ligakampf) {
@@ -470,6 +488,18 @@ function alleErstbegegnungen(stand: Spielstand): ReadonlyMap<RivaleId, RivalenEr
   const seed = stand.zufall.seed;
   for (const e of stand.wettbewerb.ergebnisse) {
     const unser = stand.drachen[e.drachenId]?.rufname;
+    if (e.turnier) {
+      const eigenIdx = e.turnier.teilnehmer.findIndex((t) => t.eigen);
+      for (const m of e.turnier.spiele) {
+        if (m.sieger === undefined || (m.teilnehmer[0] !== eigenIdx && m.teilnehmer[1] !== eigenIdx)) continue;
+        const t = e.turnier.teilnehmer[m.teilnehmer[0] === eigenIdx ? m.teilnehmer[1] : m.teilnehmer[0]]!;
+        const g = t.rivale && rivaleMitGesicht(t.gestuet);
+        if (g && !karte.has(g)) {
+          merke({ rivale: g, anlass: 'zweikampf', woche: e.woche, veranstaltungId: e.veranstaltungId, drache: t.name, ...(unser ? { unser } : {}) });
+        }
+      }
+      continue;
+    }
     if (e.ligakampf) {
       const g = rivaleMitGesicht(e.ligakampf.gegner.gestuet);
       if (g && !karte.has(g)) {

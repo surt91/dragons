@@ -344,6 +344,18 @@ describe('Stücke im Raum', () => {
     expect(o && 'platzhalter' in o ? o.platzhalter : undefined).toBeUndefined();
   });
 
+  it('Turnierpokale aller drei Ligen haben eigene Gemälde; Regional und Königlich gehören ins obere Fach', () => {
+    const formen: Trophaee[] = LIGA_REIHENFOLGE.map((liga) => ({
+      schluessel: `turnier:J1-W11-${liga}-kampf`, art: 'turnierpokal', name: `Turnierpokal ${liga}`,
+      liga, disziplin: 'kampf', platz: 1, stufe: 'gold', anzahl: 1, einzelstueck: true, woche: 11, drachen: ['D1'],
+    }));
+    for (const tp of formen) {
+      expect(trophaeenBild(tp)).toBe(`trophaeenzimmer/trophaee-turnierpokal-${tp.liga}`);
+      expect(gibtBild(trophaeenBild(tp)!)).toBe(true);
+      expect(istPlatzhalter(trophaeenBild(tp)!)).toBe(false);
+    }
+  });
+
   it('keine sichtbaren leeren Plätze: leere Rahmen und Wandstücke sind weder Objekt noch Fläche', () => {
     const sz = szeneFuer('trophaeenzimmer', demo);
     trophaeenzimmer(demo).rahmen.forEach((r, i) => {

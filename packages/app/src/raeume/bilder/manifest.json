@@ -5256,6 +5256,96 @@
     "breite": 562,
     "hoehe": 662
   },
+  "trophaeenzimmer/trophaee-turnierpokal-dorf": {
+    "datei": "trophaeenzimmer/trophaee-turnierpokal-dorf.webp",
+    "art": "sprite",
+    "breite": 600,
+    "hoehe": 595,
+    "fuss": [
+      0.5035,
+      1.0
+    ],
+    "stand": [
+      0.2933,
+      0.7067
+    ],
+    "schwerpunkt": [
+      0.5016,
+      0.3895
+    ],
+    "quelle": "image-generator (Nano Banana): turnierpokal-dorf",
+    "schattenVersatz": [
+      -25,
+      -19
+    ],
+    "schatten": "trophaeenzimmer/trophaee-turnierpokal-dorf-schatten"
+  },
+  "trophaeenzimmer/trophaee-turnierpokal-dorf-schatten": {
+    "datei": "trophaeenzimmer/trophaee-turnierpokal-dorf-schatten.webp",
+    "art": "schatten",
+    "breite": 671,
+    "hoehe": 669
+  },
+  "trophaeenzimmer/trophaee-turnierpokal-koeniglich": {
+    "datei": "trophaeenzimmer/trophaee-turnierpokal-koeniglich.webp",
+    "art": "sprite",
+    "breite": 346,
+    "hoehe": 600,
+    "fuss": [
+      0.4986,
+      1.0
+    ],
+    "stand": [
+      0.1127,
+      0.8786
+    ],
+    "schwerpunkt": [
+      0.4944,
+      0.5064
+    ],
+    "quelle": "image-generator (Nano Banana): turnierpokal-koeniglich",
+    "schattenVersatz": [
+      -8,
+      -6
+    ],
+    "schatten": "trophaeenzimmer/trophaee-turnierpokal-koeniglich-schatten"
+  },
+  "trophaeenzimmer/trophaee-turnierpokal-koeniglich-schatten": {
+    "datei": "trophaeenzimmer/trophaee-turnierpokal-koeniglich-schatten.webp",
+    "art": "schatten",
+    "breite": 370,
+    "hoehe": 625
+  },
+  "trophaeenzimmer/trophaee-turnierpokal-regional": {
+    "datei": "trophaeenzimmer/trophaee-turnierpokal-regional.webp",
+    "art": "sprite",
+    "breite": 404,
+    "hoehe": 600,
+    "fuss": [
+      0.4839,
+      1.0
+    ],
+    "stand": [
+      0.2698,
+      0.7005
+    ],
+    "schwerpunkt": [
+      0.5011,
+      0.4431
+    ],
+    "quelle": "image-generator (Nano Banana): turnierpokal-regional",
+    "schattenVersatz": [
+      -9,
+      -6
+    ],
+    "schatten": "trophaeenzimmer/trophaee-turnierpokal-regional-schatten"
+  },
+  "trophaeenzimmer/trophaee-turnierpokal-regional-schatten": {
+    "datei": "trophaeenzimmer/trophaee-turnierpokal-regional-schatten.webp",
+    "art": "schatten",
+    "breite": 428,
+    "hoehe": 625
+  },
   "trophaeenzimmer/trophaee-zielschiessen-gold": {
     "datei": "trophaeenzimmer/trophaee-zielschiessen-gold.webp",
     "art": "sprite",

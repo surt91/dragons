@@ -7,8 +7,12 @@
 -->
 <script lang="ts">
   import { untrack } from 'svelte';
-  import { ATTRIBUTE, type AttributId, type Startvorbereitung, rennart, startvorbereitung } from '@drachen/kern';
+  import {
+    ARTEN, ATTRIBUTE, type AttributId, type Startvorbereitung, TURNIERRUNDE, rennart, startvorbereitung,
+  } from '@drachen/kern';
   import Fenster from './Fenster.svelte';
+  import Info from '../lib/komponenten/Info.svelte';
+  import TurnierBaumTeil from '../lib/komponenten/TurnierBaumTeil.svelte';
   import Minispiel from '../minispiele/Minispiel.svelte';
   import type { Einsatz } from '../minispiele/laden.ts';
   import { type Leistungswerte, type MinispielErgebnis, istTestmodus } from '../minispiele/typen.ts';
@@ -26,14 +30,16 @@
   let { startId, schliessen }: Props = $props();
   // Solange das Spiel läuft, steht „Später antreten“ neben der Pause (ausstieg.svelte.ts) und das Fenster hat keinen Fuß
   const aus = ausstiegBereitstellen(new Ausstieg('Später antreten', () => schliessen()));
-  // Die Vorbereitung beim Öffnen festhalten: nach dem Auswerten ist der Start nicht mehr offen
-  const fest = untrack((): Startvorbereitung | null => {
+  const ladeVorbereitung = (id: string): Startvorbereitung | null => {
     try {
-      return startvorbereitung(spiel.stand, startId);
+      return startvorbereitung(spiel.stand, id);
     } catch {
       return null;
     }
-  });
+  };
+  // Die Vorbereitung beim Öffnen festhalten: nach dem letzten Auswerten ist der Start nicht mehr offen
+  let fest = $state<Startvorbereitung | null>(untrack(() => ladeVorbereitung(startId)));
+  let turnierKampf = $state<boolean>(!untrack(() => fest?.start.turnier));
   // Testmodus und Halt beim Öffnen festhalten: Das Minispiel kommt erst nach dem Nachladen, und bis dahin kann die
   // Adresse schon wieder ohne sie sein
   const abfrage = untrack(() => navigation.route.abfrage);
@@ -41,6 +47,16 @@
   const haltBei = abfrage['halt'] ? Number(abfrage['halt']) : undefined;
   const ATTRIBUT_IDS = new Set<string>(ATTRIBUTE.map((a) => a.id));
   const werte = (v: Startvorbereitung): Leistungswerte => Object.fromEntries(Object.entries(v.werte).filter(([k]) => ATTRIBUT_IDS.has(k))) as Partial<Record<AttributId, number>>;
+
+  $effect(() => {
+    if (!fest?.start.turnier || turnierKampf || testmodus === undefined) return;
+    if (haltBei !== undefined) {
+      turnierKampf = true;
+      return;
+    }
+    const timer = setTimeout(() => { turnierKampf = true; }, 150);
+    return () => clearTimeout(timer);
+  });
 
   function seedFuer(id: string): number {
     let h = spiel.stand.zufall.seed >>> 0;
@@ -52,11 +68,12 @@
   function einsatz(v: Startvorbereitung): Einsatz {
     const a = v.aufgabe;
     const onergebnis = fertig;
+    const rundenSuffix = v.start.turnier ? `|${v.start.turnier.runde}` : '';
     switch (a.disziplin) {
       case 'schau': return { spiel: a.disziplin, seed: seedFuer(startId), richterKennung: seedFuer(`${v.start.festtag}|${v.start.veranstaltungId}`), wertung: v.korridor ? { korridor: v.korridor, basiswert: v.basiswert, rauschen: v.rauschen } : undefined, onergebnis };
       case 'rennen': return { spiel: a.disziplin, seed: seedFuer(startId), rennklasse: rennart(v.veranstaltung).rennklasse, strecke: a.strecke, fahrwerte: a.fahrwerte, onergebnis };
       case 'zielschiessen': return { spiel: a.disziplin, seed: a.seed, aufgabe: a.aufgabe, onergebnis };
-      case 'kampf': return { spiel: a.disziplin, seed: a.aufgabe.seed, aufgabe: a.aufgabe, gegner: kampfGegner(a.gegner, v.kampfgegner), richterKennung: seedFuer(`${v.start.festtag}|${v.start.veranstaltungId}`), onergebnis };
+      case 'kampf': return { spiel: a.disziplin, seed: a.aufgabe.seed, aufgabe: a.aufgabe, gegner: kampfGegner(a.gegner, v.kampfgegner), richterKennung: seedFuer(`${v.start.festtag}|${v.start.veranstaltungId}${rundenSuffix}`), onergebnis };
       default: return a satisfies never;
     }
   }
@@ -64,18 +81,60 @@
   function fertig(e: MinispielErgebnis): void {
     const v = fest;
     if (!v) return;
-    setTimeout(() => oberflaeche.trageAus(v.start.festtag, { startId, ausfuehrung: e.ausfuehrung }), 900);
+    setTimeout(() => {
+      if (v.start.turnier) {
+        if (oberflaeche.werteTurnierRunde(v.start.festtag, startId, e.ausfuehrung)) {
+          aus.laeuft = false;
+          fest = ladeVorbereitung(startId);
+          turnierKampf = false;
+        }
+      } else {
+        oberflaeche.trageAus(v.start.festtag, { startId, ausfuehrung: e.ausfuehrung });
+      }
+    }, 900);
   }
 </script>
 
 {#snippet fuss()}<button class="knopf leise" type="button" onclick={aus.aktion}>{aus.text}</button>{/snippet}
 
 {#if fest && fest.fuehrung === 'selbst'}
-  <Fenster breite="voll" klasse="mit-minispiel" titel={fest.veranstaltung.name} untertitel="Start von {fest.drache.name}" fuss={aus.laeuft ? undefined : fuss} onschliessen={schliessen}>
-    <Minispiel einsatz={einsatz(fest)} aussehen={fest.drache.aussehen} werte={werte(fest)} feld={fest.feld} drache={fest.drache.name} gestuet={spiel.stand.gestuet.name} assistenz={fest.assistenzmodus} {testmodus} {haltBei} />
-  </Fenster>
+  {#if fest.start.turnier && !turnierKampf}
+    {@const t = fest.start.turnier}
+    {@const geg = fest.kampfgegner}
+    <Fenster breite="breit" titel={fest.veranstaltung.name} untertitel="{TURNIERRUNDE[t.runde].name} · Start von {fest.drache.name}" onschliessen={schliessen}>
+      <div class="turnier-uebersicht" data-turnier-ansicht={t.runde}>
+        <p class="turnier-hinweis">
+          <strong>{TURNIERRUNDE[t.runde].name}</strong><Info von="kampfturnier" />
+          {#if geg} · gegen <strong>{geg.name}</strong> <span class="leise">({ARTEN[geg.art].name} · {geg.gestuet})</span>{/if}
+        </p>
+        <TurnierBaumTeil teilnehmer={t.teilnehmer} spiele={t.spiele} aktiveRunde={t.runde} />
+      </div>
+      {#snippet fuss()}
+        <button class="knopf leise" type="button" onclick={schliessen}>Später antreten</button>
+        <button class="knopf" type="button" data-turnier-weiter onclick={() => { turnierKampf = true; }}>
+          {TURNIERRUNDE[t.runde].name} starten
+        </button>
+      {/snippet}
+    </Fenster>
+  {:else}
+    <Fenster breite="voll" klasse="mit-minispiel" titel={fest.veranstaltung.name} untertitel="Start von {fest.drache.name}" fuss={aus.laeuft ? undefined : fuss} onschliessen={schliessen}>
+      {#key fest.start.turnier?.runde ?? 'einzel'}
+        <Minispiel einsatz={einsatz(fest)} aussehen={fest.drache.aussehen} werte={werte(fest)} feld={fest.feld} drache={fest.drache.name} gestuet={spiel.stand.gestuet.name} assistenz={fest.assistenzmodus} {testmodus} {haltBei} />
+      {/key}
+    </Fenster>
+  {/if}
 {:else if fest}
   <Fenster titel="Start" breite="schmal" onschliessen={schliessen}><p>{fest.personal?.name ?? 'Das Personal'} führt diesen Start.</p></Fenster>
 {:else}
   <Fenster titel="Start" breite="schmal" onschliessen={schliessen}><p>Dieser Start ist nicht mehr offen.</p></Fenster>
 {/if}
+
+<style>
+  .turnier-uebersicht {
+    display: grid;
+    gap: 0.7rem;
+  }
+  .turnier-hinweis {
+    margin: 0;
+  }
+</style>

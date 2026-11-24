@@ -426,7 +426,7 @@ function lauf(seed: number, profil: Spielerprofil): Lauf {
       .map((d) => generation(s, d.id, merk)));
     j.besteTreueStall = Math.max(0, ...stall.map((d) => standardtreue(aussehenVon(d, s.woche), hauptart(d.artanteile) ?? 'offen')));
     const probe: Veranstaltung = {
-      id: 'probe', woche: s.woche, name: 'Probe', disziplin: 'schau', liga: 'dorf', klasse: ZIELART ?? 'funkendrache', startgebuehr: 0, preisgeld: [],
+      id: 'probe', woche: s.woche, name: 'Probe', disziplin: 'schau', modus: 'feld', liga: 'dorf', klasse: ZIELART ?? 'funkendrache', startgebuehr: 0, preisgeld: [],
       rufMindestens: 0, festtag: 'probe', meisterschaft: false,
     };
     j.besteSchauB = Math.max(0, ...stall.filter((d) => ['adult', 'alt'].includes(lebensphase(d, s.woche))).map((d) => basiswert(d, probe, s.woche).basiswert));

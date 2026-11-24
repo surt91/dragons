@@ -49,7 +49,9 @@ export interface Trophaee {
 
 const STUFE = { 1: 'gold', 2: 'silber', 3: 'bronze' } as const;
 const LIGA_WERT: Readonly<Record<Liga, number>> = { dorf: 1, regional: 2, koeniglich: 3 };
-const ART_FOLGE: Readonly<Record<TrophaeenArt, number>> = { meisterpokal: 0, championpokal: 1, ligapokal: 2, ehrenteller: 3, urkunde: 4, pokal: 5, rosette: 6 };
+const ART_FOLGE: Readonly<Record<TrophaeenArt, number>> = {
+  meisterpokal: 0, turnierpokal: 1, championpokal: 2, ligapokal: 3, ehrenteller: 4, urkunde: 5, pokal: 6, rosette: 7,
+};
 
 /** Wertvollere zuerst: Einzelstücke, dann Königlich vor Regional vor Dorf, Platz 1 vor 2 vor 3, dann das jüngere. */
 function vergleiche(a: Trophaee, b: Trophaee): number {
@@ -66,6 +68,13 @@ export function trophaeen(stand: Spielstand): Trophaee[] {
   const stuecke: Trophaee[] = [];
   const stapel = new Map<string, { t: Trophaee; drachen: { name: string; woche: number }[] }>();
   for (const p of pokale(stand)) {
+    if (p.turnier && p.platz === 1) {
+      stuecke.push({
+        schluessel: pokalSchluessel(p), art: 'turnierpokal', name: `${LIGEN[p.liga].kampfturnier}, Jahr ${kalender(p.woche).jahr}`,
+        liga: p.liga, disziplin: p.disziplin, platz: 1, stufe: 'gold', anzahl: 1, einzelstueck: true, woche: p.woche, drachen: [p.drache],
+      });
+      continue;
+    }
     if (istMeistersieg(p)) {
       stuecke.push({
         schluessel: pokalSchluessel(p), art: 'meisterpokal', name: `${meistertitel(p.liga, p.disziplin)}, Jahr ${kalender(p.woche).jahr}`,
@@ -147,8 +156,9 @@ export function trophaeenGroesse(t: Pick<Trophaee, 'art' | 'liga'>): { readonly 
 
 // ---------------------------------------------------------------- Schlüssel, Herkunft und Preisverleihung
 
-/** Schlüssel des Stücks, das ein Platz 1–3 bringt: der Meistertitel ein eigenes Stück, sonst der Stapel seiner Liga. */
-function pokalSchluessel(p: Pick<Pokal, 'veranstaltungId' | 'liga' | 'disziplin' | 'platz' | 'meisterschaft'>): string {
+/** Schlüssel des Stücks, das ein Platz 1–3 bringt: der Turnierpokal bzw. Meistertitel ein eigenes Stück, sonst der Stapel. */
+function pokalSchluessel(p: Pick<Pokal, 'veranstaltungId' | 'liga' | 'disziplin' | 'platz' | 'meisterschaft' | 'turnier'>): string {
+  if (p.turnier && p.platz === 1) return `turnier:${p.veranstaltungId}`;
   return istMeistersieg(p) ? `meister:${p.veranstaltungId}` : `stapel:${p.liga}:${p.disziplin}:${p.platz}`;
 }
 
@@ -230,7 +240,10 @@ export function preiseAmFesttag(stand: Spielstand, festtagId: string): Preis[] {
     if (e.festtag !== festtagId || ehrenplatz(e) !== 1) continue;
     const drache = stand.drachen[e.drachenId]?.name ?? e.drachenId;
     const gewinn: TrophaeenGewinn = { woche: e.woche, anlass: e.veranstaltung, drachenId: e.drachenId, drache, platz: 1 };
-    const pokal = alle.get(pokalSchluessel({ ...e, platz: 1 }));
+    const pokal = alle.get(pokalSchluessel({
+      veranstaltungId: e.veranstaltungId, liga: e.liga, disziplin: e.disziplin, platz: 1,
+      meisterschaft: e.meisterschaft, ...(e.turnier ? { turnier: true as const } : {}),
+    }));
     if (pokal) preise.push({ trophaee: pokal, gewinn });
     const c = champions.find((x) => x.drachenId === e.drachenId && x.disziplin === e.disziplin && x.woche === e.woche);
     const champion = c ? alle.get(championSchluessel(c)) : undefined;

@@ -18,14 +18,14 @@
 import { ARTEN } from '../daten/arten.ts';
 import type { ArtId } from '../daten/referenz-aussehen.ts';
 import {
-  ARTIKEL, ARTKLASSEN, DISZIPLIN, FESTTAGE, type FesttagDef, LIGA_REIHENFOLGE, LIGEN, MEISTERSCHAFT, RENNKLASSE_REIHENFOLGE, RENNKLASSEN,
-  STRECKENPROFILE, ZIELBAHN_REIHENFOLGE, ZIELBAHNEN,
+  ARTIKEL, ARTKLASSEN, DISZIPLIN, FESTTAGE, type FesttagDef, type Genus, LIGA_REIHENFOLGE, LIGEN, MEISTERSCHAFT,
+  RENNKLASSE_REIHENFOLGE, RENNKLASSEN, STRECKENPROFILE, type Wettbewerbsmodus, ZIELBAHN_REIHENFOLGE, ZIELBAHNEN,
 } from './daten/wettbewerb.ts';
 import { RINGREGELN, RINGREGEL_REIHENFOLGE } from './daten/minispiele.ts';
 import { WOCHEN_JE_JAHR, absoluteWoche, kalender } from './grundlagen.ts';
 import {
-  type Disziplin, DISZIPLINEN, type Jahreszeit, type Liga, type Rennklasse, type Ringregel, type SchauKlasse, type Spielstand, Spielfehler,
-  type Streckenprofil, type Zielbahn,
+  type Disziplin, DISZIPLINEN, type Jahreszeit, type Liga, type Rennklasse, type Ringregel, type SchauKlasse, type Spielstand,
+  Spielfehler, type Streckenprofil, type Zielbahn,
 } from './typen.ts';
 
 export interface Veranstaltung {
@@ -34,6 +34,7 @@ export interface Veranstaltung {
   readonly woche: number;
   readonly name: string;
   readonly disziplin: Disziplin;
+  readonly modus: Wettbewerbsmodus;
   readonly liga: Liga;
   /** Schau: offene Klasse oder die Art der Artklasse. */
   readonly klasse?: SchauKlasse;
@@ -111,8 +112,8 @@ function baueFesttag(jahr: number, def: FesttagDef): Festtag {
         case 'schau':
           for (const klasse of klassen) {
             veranstaltungen.push({
-              ...gemeinsam, id: klasse === 'offen' ? `${id}-${liga}-schau` : `${id}-${liga}-schau-${klasse}`, disziplin, klasse,
-              name: `${def.name}: ${l.schau} (${klassenName(klasse)})`,
+              ...gemeinsam, id: klasse === 'offen' ? `${id}-${liga}-schau` : `${id}-${liga}-schau-${klasse}`, disziplin,
+              modus: 'feld', klasse, name: `${def.name}: ${l.schau} (${klassenName(klasse)})`,
             });
           }
           break;
@@ -120,24 +121,29 @@ function baueFesttag(jahr: number, def: FesttagDef): Festtag {
           for (const rennklasse of RENNKLASSE_REIHENFOLGE) {
             const k = RENNKLASSEN[rennklasse];
             veranstaltungen.push({
-              ...gemeinsam, id: `${id}-${liga}-rennen${k.idZusatz}`, disziplin, rennklasse, strecke,
+              ...gemeinsam, id: `${id}-${liga}-rennen${k.idZusatz}`, disziplin, modus: 'feld', rennklasse, strecke,
               name: `${def.name}: ${l.rennen}${k.namenszusatz} (${STRECKENPROFILE[strecke].name})`,
             });
           }
           break;
         case 'zielschiessen':
           veranstaltungen.push({
-            ...gemeinsam, id: `${id}-${liga}-zielschiessen`, disziplin, zielbahn,
+            ...gemeinsam, id: `${id}-${liga}-zielschiessen`, disziplin, modus: 'feld', zielbahn,
             name: `${def.name}: ${l.zielschiessen} (${ZIELBAHNEN[zielbahn].name})`,
           });
           break;
         case 'kampf':
-          // Ein Spieltag der Kampfliga (ADR 0033); an einem freien Festtag (Woche 11) kein Kampf.
           switch (def.kampf) {
             case 'spieltag':
               veranstaltungen.push({
-                ...gemeinsam, id: `${id}-${liga}-kampf`, disziplin, ringregel,
+                ...gemeinsam, id: `${id}-${liga}-kampf`, disziplin, modus: 'liga', ringregel,
                 name: `${def.name}: ${l.kampf} (${RINGREGELN[ringregel].name})`,
+              });
+              break;
+            case 'turnier':
+              veranstaltungen.push({
+                ...gemeinsam, id: `${id}-${liga}-kampf`, disziplin, modus: 'turnier', ringregel,
+                name: `${def.name}: ${l.kampfturnier} (${RINGREGELN[ringregel].name})`,
               });
               break;
             case 'frei': break;
@@ -183,14 +189,21 @@ function dativ(bezeichnung: string): string {
   return bezeichnung.replace(/^Königliche[rs]? /, 'Königlichen ');
 }
 
+function bezeichnungFuer(liga: Liga, disziplin: Disziplin, modus?: Wettbewerbsmodus): { readonly name: string; readonly genus: Genus } {
+  if (modus === 'turnier' && disziplin === 'kampf') return { name: LIGEN[liga].kampfturnier, genus: 'n' };
+  return { name: LIGEN[liga][disziplin], genus: DISZIPLIN[disziplin].genus };
+}
+
 /** Wettbewerb einer Liga im Dativ für Erzähltexte: „in der Dorfschau“, „im Königlichen Rennen“. */
-export function imWettbewerb(liga: Liga, disziplin: Disziplin): string {
-  return `${ARTIKEL[DISZIPLIN[disziplin].genus].imDativ} ${dativ(LIGEN[liga][disziplin])}`;
+export function imWettbewerb(liga: Liga, disziplin: Disziplin, modus?: Wettbewerbsmodus): string {
+  const b = bezeichnungFuer(liga, disziplin, modus);
+  return `${ARTIKEL[b.genus].imDativ} ${dativ(b.name)}`;
 }
 
 /** Wettbewerb einer Liga im Akkusativ für Erzähltexte: „gewinnt die Dorfschau“, „gewinnt den Königlichen Kampf“. */
-export function wettbewerbImAkkusativ(liga: Liga, disziplin: Disziplin): string {
-  return `${ARTIKEL[DISZIPLIN[disziplin].genus].akkusativ} ${LIGEN[liga][disziplin].replace(/^Königlicher /, 'Königlichen ')}`;
+export function wettbewerbImAkkusativ(liga: Liga, disziplin: Disziplin, modus?: Wettbewerbsmodus): string {
+  const b = bezeichnungFuer(liga, disziplin, modus);
+  return `${ARTIKEL[b.genus].akkusativ} ${b.name.replace(/^Königlicher /, 'Königlichen ').replace(/^Königliches /, 'Königliche ')}`;
 }
 
 /** Liga im Dativ: „Dorfliga“, „Königlichen Liga“ (für „aus der …“, „in der …“). */

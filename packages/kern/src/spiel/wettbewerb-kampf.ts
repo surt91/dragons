@@ -19,7 +19,9 @@ import { erfahrungsFaktor } from './drachenleben.ts';
 import { type Veranstaltung, ringregelVon } from './festtage.ts';
 import type { Ligapaarung, Ligateam } from './kampfliga-plan.ts';
 import { auspraegung, festerZufall, phaenotypVon } from './grundlagen.ts';
-import { type Kaempfer, type Kampfaufgabe, type Kampfwerte, type Neigung, erzeugePilot, simuliereKampf } from './minispiele/kampf.ts';
+import {
+  type Kaempfer, type Kampfaufgabe, type Kampfwerte, type Neigung, erzeugePilot, koSieger, simuliereKampf,
+} from './minispiele/kampf.ts';
 import type { Drache, Liga, Ringregel } from './typen.ts';
 import { aufgabenSeed } from './wettbewerb-leistung.ts';
 import { rundeErgebnis } from './wettbewerb-einheit.ts';
@@ -157,17 +159,27 @@ export function gastkaempfer(seed: number, liga: Liga, schluessel: string, mitte
 /** Ergebnis eines Kampfs zwischen zwei Gegnern: der erste antwortet, der zweite sagt an; dazu die Bänder am Ende. */
 export function npcKampf(
   seed: number, ringregel: Ringregel, schluessel: string, antwortet: KampfNpc, sagtAn: KampfNpc, fuehrungHoechstens: number, mitTagesform: boolean,
-): { readonly antwortet: number; readonly sagtAn: number; readonly baender: { readonly antwortet: number; readonly sagtAn: number } } {
+  ko?: { readonly antwortetHoeherGesetzt: boolean },
+): {
+  readonly antwortet: number;
+  readonly sagtAn: number;
+  readonly baender: { readonly antwortet: number; readonly sagtAn: number };
+  readonly sieger?: 'antwortet' | 'sagtAn';
+  readonly verlaengerung?: true;
+} {
   const a: Kampfaufgabe = {
     ringregel, seed: aufgabenSeed(seed, `kampf:${schluessel}`),
     eigen: kaempfer(npcKampfwerte(antwortet, mitTagesform), OHNE_TECHNIK),
     gegner: npcAnsager(seed, sagtAn, fuehrungHoechstens, mitTagesform),
+    ...(ko ? { ko: true as const } : {}),
   };
   const z = simuliereKampf(a, erzeugePilot(Math.min(fuehrungHoechstens, antwortet.p), aufgabenSeed(seed, `pilot:${antwortet.schluessel}`)));
   const e = z.ergebnis!;
   return {
     antwortet: rundeErgebnis('kampf', e.wertung.eigen), sagtAn: rundeErgebnis('kampf', e.wertung.gegner),
     baender: { antwortet: z.eigen.baender, sagtAn: z.gegner.baender },
+    ...(ko ? { sieger: koSieger(z, ko.antwortetHoeherGesetzt) === 'eigen' ? 'antwortet' as const : 'sagtAn' as const } : {}),
+    ...(z.gaenge.length > KAMPF.gaenge ? { verlaengerung: true as const } : {}),
   };
 }
 

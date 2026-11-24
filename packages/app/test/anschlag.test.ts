@@ -105,3 +105,20 @@ describe('Disziplinen: Texte je Disziplin (ADR 0018)', () => {
     expect(wirkungText({ rolle: 'coach', disziplin: 'alle', stufe: 1 })).toMatch(/Schau, Rennen, Zielschießen und Kampf/);
   });
 });
+
+describe('Anschlagbrett: Kampfturnier in Woche 11', () => {
+  it('das Kampf-Plakat der Meisterschaft in Woche 11 kündigt das Kampfturnier und den Erstrundengegner an', () => {
+    const f11 = festtageImJahr(1).find((f) => f.veranstaltungen.some((v) => v.modus === 'turnier'))!;
+    const s0 = bestaetigeZuwendung(neuesSpiel(23));
+    const s: Spielstand = { ...s0, woche: f11.woche };
+    const brett = anschlagbrett(s);
+    const kampf = plakate(brett, 'dorf').find((p) => p.disziplin === 'kampf')!;
+    expect(kampf.eintraege).toHaveLength(1);
+    expect(kampf.eintraege[0]!.veranstaltung.modus).toBe('turnier');
+    expect(kampf.eintraege[0]!.kampf?.modus).toBe('turnier');
+    if (kampf.eintraege[0]!.kampf?.modus === 'turnier') {
+      expect(kampf.eintraege[0]!.kampf.teilnehmer).toHaveLength(8);
+      expect(kampf.eintraege[0]!.kampf.erstgegner.gestuet).toBeTruthy();
+    }
+  });
+});

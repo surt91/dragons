@@ -224,6 +224,12 @@ export const FENSTER: Eintrag[] = [
   ['68j-kampf-tabelle-spielplan', '?demo=kampf#/stadt?fenster=anschlagbrett', [1600, 900], { zeige: '[data-kampfliga]' }],
   ['68k-kampf-jahresende-jahreswertung', '?demo=kampf&saison=ende#/kontor?fenster=jahreswertung'],
   ['68l-kampf-jahresende-ligapokal', '?demo=kampf&saison=ende#/trophaeenzimmer?fenster=einraeumen:pokalschrank'],
+  // Kampfturnier (ADR 0034): Plakat Woche 11, Spielplan-Markierung, K.-o.-Baum vor dem Kampf, Turnierpokale je Liga
+  ['68m-turnier-anschlagbrett', '?demo=turnier#/stadt?fenster=anschlagbrett'],
+  ['68n-turnier-spielplan', '?demo=turnier#/stadt?fenster=anschlagbrett', [1600, 900], { zeige: '[data-kampfliga]' }],
+  ['68o-turnier-baum', '?demo=turnier#/stadt?fenster=minispiel:erster'],
+  ['68p-turnier-pokale-schrank', '?demo=trophaeenzimmer&trophaeen=viele#/trophaeenzimmer?fenster=einraeumen:pokalschrank'],
+  ['68q-turnier-pokale-raum', '?demo=trophaeenzimmer&trophaeen=viele#/trophaeenzimmer?blick=0'],
   ['68a-kampf-einfuehrung', '?demo=kampf#/stadt?fenster=minispiel:erster'],
   // Der Testmodus setzt im ersten Gang das Ruhige Auge ein: Ansage, Wahl, sichere Ansage, Ausführung, Treffer
   ...([[1, 'ansage'], [1.7, 'wahl'], [2.6, 'ruhiges-auge'], [4, 'ausfuehrung'], [5, 'treffer']] as const).flatMap(([t, phase]): Eintrag[] => ([[1280, 720], [1920, 1080]] as [number, number][]).map(([b, h]) => [

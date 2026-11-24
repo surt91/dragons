@@ -23,7 +23,7 @@
     ARTEN, type Disziplin, EINSCHAETZUNG_NAMEN, type Fuehrung, LIGA_REIHENFOLGE, LIGEN, type Liga, NENNUNGSLIMIT, type Startaussicht,
     type Veranstaltung, anschlagbrett, artBezeichnung, bereiteStartVor, besterCoach, eigeneDrachen, festtagVorschau, kalender,
     ergebnisText, istUnterwegs, offeneSelbstStarts, pruefeFuehrung, rennGewichte, setzeFuehrung, startaussicht, zielGewichte,
-    aushaengeschilderImFeld, schonungsGrund, rivaleMitGesicht, zuechter, zuechterName, KAMPFLIGA, SPIELTAG_WOCHEN, belegtNennung, spieltagIndex, startAusgangText,
+    aushaengeschilderImFeld, schonungsGrund, rivaleMitGesicht, zuechter, zuechterName, belegtNennung, startAusgangText,
   } from '@drachen/kern';
   import KampfligaTeil from './KampfligaTeil.svelte';
   import AushaengeschildMarke from '../lib/komponenten/AushaengeschildMarke.svelte';
@@ -51,9 +51,18 @@
   const letzte = $derived(s.wettbewerb.ergebnisse.findLast((e) => e.festtag !== f.id) ?? s.wettbewerb.ergebnisse.at(-1));
   const offen = $derived(s.wettbewerb.offeneStarts.filter((x) => x.festtag === f.id));
   const selbstOffen = $derived(offeneSelbstStarts(s, f.id));
-  /** Nennungen, die einen der drei Plätze belegen (der Ligakampf nicht, ADR 0033). */
+  /** Nennungen, die einen der drei Plätze belegen (Ligakampf und Kampfturnier nicht, ADR 0033, 0034). */
   const belegt = $derived(n.starts.filter((x) => belegtNennung(x.modus)).length);
-  const spieltag = $derived(spieltagIndex(f.wocheImJahr));
+  const kampfModus = $derived(brett.eintraege.find((e) => e.kampf)?.kampf?.modus ?? null);
+  function kampfZusatz(m: typeof kampfModus): { readonly text: string; readonly info: 'kampfliga' | 'kampfturnier' } | null {
+    switch (m) {
+      case 'liga': return { text: 'der Ligakampf', info: 'kampfliga' };
+      case 'turnier': return { text: 'das Kampfturnier', info: 'kampfturnier' };
+      case null: return null;
+      default: return m satisfies never;
+    }
+  }
+  const zusatz = $derived(kampfZusatz(kampfModus));
   const wochenBis = $derived(f.woche - s.woche);
   /** Zu Beginn die Liga des ersten eigenen Starts an diesem Festtag (etwa des Ligakampfs), sonst die Dorfliga. */
   let liga = $state<Liga>(untrack(() => f.veranstaltungen.find((v) => n.starts.some((x) => x.veranstaltungId === v.id))?.liga ?? 'dorf'));
@@ -137,7 +146,7 @@
       <div class="regel">
         {#if f.meisterschaft}<span class="abzeichen glut meister"><span aria-hidden="true">★</span> Meisterschaft<Info von="meisterschaft" /></span>{/if}
         {#if brett.heute}
-          <span>Bis zu {NENNUNGSLIMIT} Starts<Info von="festtag" />, einen davon selbst geführt<Info von="selbstFuehren" />{#if spieltag !== null}; dazu der Ligakampf<Info von="kampfliga" />{/if}.</span>
+          <span>Bis zu {NENNUNGSLIMIT} Starts<Info von="festtag" />, einen davon selbst geführt<Info von="selbstFuehren" />{#if zusatz}; dazu {zusatz.text}<Info von={zusatz.info} />{/if}.</span>
         {:else}
           <span>Anmelden kannst du ab Woche {f.wocheImJahr}<Info von="festtag" />.</span>
         {/if}
@@ -174,14 +183,25 @@
             </h4>
             {#if p.eintraege[0]!.kampf}
               {@const k = p.eintraege[0]!.kampf}
-              <p class="klein leise" data-siegpraemie>{spieltag !== null ? `Spieltag ${spieltag + 1} von ${SPIELTAG_WOCHEN.length} · ` : ''}Siegprämie {formatGold(KAMPFLIGA.siegpraemie[p.liga])}<Info von="kampfliga" /></p>
-              <p class="klein" data-ringregel><strong>{k.ringregel.name}</strong><Info von="ringregel" />: {k.ringregel.bevorzugt}</p>
-              {#if k.gegner}
-                <p class="klein am-start" data-ligagegner>
-                  <span>Gegner laut Spielplan<Info von="spielplan" />:</span>
-                  {#if k.gegner.aushaengeschild}<AushaengeschildMarke rivale={k.gegner.aushaengeschild.rivale} imJahr={k.gegner.aushaengeschild.imJahr} kopf={28} zuechter />{:else}<strong>{k.gegner.name}</strong>{/if}
-                  <span class="leise">{ARTEN[k.gegner.art].name} · {k.gegner.gestuet}</span>
-                  {#if !k.gegner.aushaengeschild && zuechterVon(k.gegner.gestuet)}<span class="leise" data-zuechter>Züchter: {zuechterVon(k.gegner.gestuet)}</span>{/if}
+              {#if k.modus === 'liga'}
+                <p class="klein leise" data-siegpraemie>Spieltag {k.spieltag + 1} von {k.spieltage} · Siegprämie {formatGold(k.siegpraemie)}<Info von="kampfliga" /></p>
+                <p class="klein" data-ringregel><strong>{k.ringregel.name}</strong><Info von="ringregel" />: {k.ringregel.bevorzugt}</p>
+                {#if k.gegner}
+                  <p class="klein am-start" data-ligagegner>
+                    <span>Gegner laut Spielplan<Info von="spielplan" />:</span>
+                    {#if k.gegner.aushaengeschild}<AushaengeschildMarke rivale={k.gegner.aushaengeschild.rivale} imJahr={k.gegner.aushaengeschild.imJahr} kopf={28} zuechter />{:else}<strong>{k.gegner.name}</strong>{/if}
+                    <span class="leise">{ARTEN[k.gegner.art].name} · {k.gegner.gestuet}</span>
+                    {#if !k.gegner.aushaengeschild && zuechterVon(k.gegner.gestuet)}<span class="leise" data-zuechter>Züchter: {zuechterVon(k.gegner.gestuet)}</span>{/if}
+                  </p>
+                {/if}
+              {:else if k.modus === 'turnier'}
+                <p class="klein leise" data-turnierpraemie>K.-o.-Turnier · Preisgeld {k.preisgeld.join(' / ')} Gold<Info von="kampfturnier" /></p>
+                <p class="klein" data-ringregel><strong>{k.ringregel.name}</strong><Info von="ringregel" />: {k.ringregel.bevorzugt}</p>
+                <p class="klein am-start" data-turniergegner>
+                  <span data-setzplatz={k.setzplatz}>Setzplatz {k.setzplatz} · Viertelfinale gegen</span>
+                  {#if k.erstgegner.aushaengeschild}<AushaengeschildMarke rivale={k.erstgegner.aushaengeschild.rivale} imJahr={k.erstgegner.aushaengeschild.imJahr} kopf={28} zuechter />{:else}<strong>{k.erstgegner.name}</strong>{/if}
+                  <span class="leise">{ARTEN[k.erstgegner.art].name} · {k.erstgegner.gestuet}</span>
+                  {#if !k.erstgegner.aushaengeschild && zuechterVon(k.erstgegner.gestuet)}<span class="leise" data-zuechter>Züchter: {zuechterVon(k.erstgegner.gestuet)}</span>{/if}
                 </p>
               {/if}
             {:else}
@@ -268,7 +288,7 @@
     <aside class="seite" data-schnittspalte>
       {#if brett.heute}
         <section class="nennungen" aria-label="Deine Anmeldungen" data-nennungen>
-          <h3>Deine Anmeldungen <span class="klein leise">({belegt} von {NENNUNGSLIMIT}{n.starts.length > belegt ? ', dazu der Ligakampf' : ''})</span></h3>
+          <h3>Deine Anmeldungen <span class="klein leise">({belegt} von {NENNUNGSLIMIT}{n.starts.length > belegt && zusatz ? `, dazu ${zusatz.text}` : ''})</span></h3>
           {#if n.starts.length === 0}<p class="leise klein">Noch niemand angemeldet.</p>{/if}
           <ul class="liste-schlicht">
             {#each n.starts as x (x.startId)}

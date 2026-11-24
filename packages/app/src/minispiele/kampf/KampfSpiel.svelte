@@ -248,6 +248,7 @@
   /** Kraft in ganzen Punkten (die Kosten sind ganz; was fehlt, zählt nicht). */
   const kraftPunkte = (x: number): number => Math.floor(x + 1e-9);
   const schild = $derived(gegner.schild);
+  const verlaengerung = $derived(!!aufgabe.ko && gangNummer(ab) > KAMPF.gaenge);
 </script>
 
 {#snippet baender(n: number, seite: KampfSeite)}
@@ -286,7 +287,7 @@
         {@render baender(seiten.eigen.baender, 'eigen')}
         {@render kraft(seiten.eigen.kraft, aufgabe.eigen.werte.kraft, drache)}
       </div>
-      <span class="abzeichen kampf-gang" data-gangzahl>Gang {gangNummer(ab)} von höchstens {KAMPF.gaenge}</span>
+      <span class="abzeichen kampf-gang" data-gangzahl>{verlaengerung ? `Verlängerung · Gang ${gangNummer(ab) - KAMPF.gaenge} von ${KAMPF.verlaengerungMax}` : `Gang ${gangNummer(ab)} von höchstens ${KAMPF.gaenge}`}</span>
       <div class="kampf-partei rechts" data-partei="gegner">
         {@render kraft(seiten.gegner.kraft, aufgabe.gegner.werte.kraft, gegner.name)}
         {@render baender(seiten.gegner.baender, 'gegner')}
@@ -303,6 +304,9 @@
   {/snippet}
 
   {#snippet ueberlagerung()}
+    {#if aufgabe.ko && gangNummer(ab) > KAMPF.gaenge && ab.phase !== 'ende'}
+      <p class="kampf-verlaengerung" data-verlaengerung>Verlängerungsgang: Das nächste abgerissene Band entscheidet!</p>
+    {/if}
     {#if gezeigt?.sicher}
       <p class="kampf-auge-marke" data-sicher><Piktogramm name="auge" /> Ruhiges Auge: Diese Ansage ist sicher.</p>
     {/if}
@@ -546,5 +550,17 @@
     border-radius: var(--rund);
     background: var(--pergament);
     border: var(--rand);
+  }
+  .kampf-verlaengerung {
+    position: absolute;
+    top: var(--a2);
+    right: var(--a2);
+    margin: 0;
+    padding: var(--a1) var(--a3);
+    border-radius: var(--rund);
+    border: 2px solid var(--rote-tinte);
+    background: var(--pergament);
+    color: var(--rote-tinte);
+    font-weight: 600;
   }
 </style>

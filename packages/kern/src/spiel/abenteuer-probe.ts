@@ -156,7 +156,7 @@ export function probenSchwierigkeit(schwierigkeit: number, versuch: number): num
 /** Veranstaltung ohne Wettbewerb, auf der die Probe rechnet (für Basiswert, Wind und Ziele). */
 function probenVeranstaltung(stand: Spielstand, d: Drache, kennung: string, def: ProbenAufgabeDef): Veranstaltung {
   const basis = {
-    woche: stand.woche, name: 'Probe', liga: 'dorf' as const, startgebuehr: 0, preisgeld: [], rufMindestens: 0,
+    woche: stand.woche, name: 'Probe', liga: 'dorf' as const, modus: 'feld' as const, startgebuehr: 0, preisgeld: [], rufMindestens: 0,
     festtag: kennung, meisterschaft: false,
   };
   switch (def.disziplin) {

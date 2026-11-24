@@ -6,7 +6,7 @@ import type { Stammbaum } from '../abstammung.ts';
 import type { ArtId } from '../daten/referenz-aussehen.ts';
 import type { SpielArt } from './daten/arten.ts';
 import type { BegegnungsAnlass, RivalenAnlass } from './daten/rivalen.ts';
-import type { Ligaausgang, RivaleId } from './daten/wettbewerb.ts';
+import type { Ligaausgang, RivaleId, Turnierrunde } from './daten/wettbewerb.ts';
 import type { FundstueckId } from './daten/trophaeenzimmer.ts';
 import type { BeinameId, GegenstandId, GeruechtId } from './daten/abenteuer.ts';
 import type { GlueckId } from './daten/gluecksbringer.ts';
@@ -487,6 +487,54 @@ export interface Korridor {
   readonly max: number;
 }
 
+/** Teilnehmer eines Kampfturniers in Setzreihenfolge (`setzplatz` 1–8). */
+export interface TurnierTeilnehmer {
+  readonly setzplatz: number;
+  readonly eigen?: true;
+  readonly rivale?: RivaleId;
+  readonly name: string;
+  readonly gestuet: string;
+  readonly art: ArtId;
+}
+
+/** Ein K.-o.-Kampf im Turnierbaum (Viertelfinale, Halbfinale oder Finale); Indexe verweisen auf `teilnehmer`. */
+export interface TurnierMatch {
+  readonly runde: Turnierrunde;
+  readonly paarung: number;
+  readonly teilnehmer: readonly [number, number];
+  readonly sieger?: 0 | 1;
+  readonly baender?: readonly [number, number];
+  readonly verlaengerung?: true;
+}
+
+/** Eine bereits ausgetragene eigene Runde im laufenden Turnier (Zwischenstand in `Start.turnier`). */
+export interface TurnierVerlaufEintrag {
+  readonly runde: Turnierrunde;
+  /** Index des Gegners in `TurnierStand.teilnehmer`. */
+  readonly gegner: number;
+  readonly eigenBaender: number;
+  readonly gegnerBaender: number;
+  readonly p: number;
+  readonly wertung: number;
+  readonly gegnerWertung: number;
+  readonly verlaengerung?: true;
+}
+
+/** Zwischenstand eines offenen Kampfturniers (ADR 0034; fehlt bei normalen Feld- und Ligastarts). */
+export interface TurnierStand {
+  readonly teilnehmer: readonly TurnierTeilnehmer[];
+  readonly runde: Turnierrunde;
+  readonly spiele: readonly TurnierMatch[];
+  readonly verlauf: readonly TurnierVerlaufEintrag[];
+}
+
+/** Abgespeicherter Turnierbaum im fertigen Ergebnis (ADR 0034). */
+export interface TurnierErgebnis {
+  readonly teilnehmer: readonly TurnierTeilnehmer[];
+  readonly spiele: readonly TurnierMatch[];
+  readonly ausgeschiedenIn?: Turnierrunde;
+}
+
 /** Vorbereiteter Start (Nennung angenommen, Startgebühr bezahlt). */
 export interface Start {
   readonly id: string;
@@ -503,6 +551,8 @@ export interface Start {
   readonly fuehrung: Fuehrung;
   /** Festtag (z. B. „J1-W2“), zu dem die Veranstaltung gehört. */
   readonly festtag: string;
+  /** Zwischenstand eines gestaffelt ausgetragenen Kampfturniers (ADR 0034). */
+  readonly turnier?: TurnierStand;
 }
 
 export interface Platzierung {
@@ -601,6 +651,10 @@ export interface StartErgebnis {
     readonly gegner: { readonly name: string; readonly gestuet: string; readonly art: ArtId };
     readonly ausgang: Ligaausgang;
   };
+  /**
+   * Nur beim K.-o.-Kampfturnier in Woche 11 (ADR 0034): der komplette Turnierbaum und die Runde des Ausscheidens.
+   */
+  readonly turnier?: TurnierErgebnis;
 }
 
 /**

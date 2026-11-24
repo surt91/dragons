@@ -30,7 +30,7 @@ function baue(s: Spielstand, g: GebaeudeId, stufe: number): Spielstand {
 
 function probe(woche: number, teil: Partial<Veranstaltung>): Veranstaltung {
   return {
-    id: 'probe', woche, name: 'Probe', disziplin: 'rennen', liga: 'regional', klasse: 'offen', rennklasse: 'flug', strecke: 'langstrecke',
+    id: 'probe', woche, name: 'Probe', disziplin: 'rennen', modus: 'feld', liga: 'regional', klasse: 'offen', rennklasse: 'flug', strecke: 'langstrecke',
     startgebuehr: 0, preisgeld: [], rufMindestens: 0, festtag: 'probe', meisterschaft: false, ...teil,
   };
 }

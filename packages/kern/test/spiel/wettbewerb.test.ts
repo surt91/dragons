@@ -82,8 +82,8 @@ describe('Saisonkalender: acht Festtage, drei Ligen', () => {
       // Je Liga ein Rennen je Rennklasse, ein Zielschießen, ein Kampf und die Schau: offene Klasse bzw. je Art eine Artklasse.
       const rennen = RENNKLASSE_REIHENFOLGE.length;
       const schau = f.klasse === 'offen' ? 1 : ARTKLASSEN.length;
-      // Kampf an jedem Spieltag der Kampfliga, in Woche 11 keiner (ADR 0033).
-      const kampf = f.wocheImJahr === 11 ? 0 : 1;
+      // Kampf an jedem Festtag: 7 Spieltage in der Kampfliga, in Woche 11 das Kampfturnier (ADR 0033, 0034).
+      const kampf = 1;
       const anzahl = { schau, rennen, zielschiessen: 1, kampf } satisfies Record<Disziplin, number>;
       expect(f.veranstaltungen).toHaveLength(3 * (schau + rennen + 1 + kampf));
       for (const liga of ['dorf', 'regional', 'koeniglich'] as const) {
@@ -671,7 +671,7 @@ describe('Starts und Nennungen je Festtag', () => {
 describe('NPC-Felder (Rivalen-Gestüte, aus dem Standard abgeleitet)', () => {
   const zweiJahre = [1, 2].flatMap((j) => festtageImJahr(j)).flatMap((f) => f.veranstaltungen);
   const probe = (liga: Veranstaltung['liga'], i: number, klasse: Veranstaltung['klasse'] = 'funkendrache', disziplin: Veranstaltung['disziplin'] = 'schau'): Veranstaltung => ({
-    id: `Probe-${liga}-${disziplin}-${i}`, woche: 0, name: 'Probe', disziplin, liga, klasse, strecke: 'sprint', startgebuehr: 0, preisgeld: [],
+    id: `Probe-${liga}-${disziplin}-${i}`, woche: 0, name: 'Probe', disziplin, modus: disziplin === 'kampf' ? 'liga' : 'feld', liga, klasse, strecke: 'sprint', startgebuehr: 0, preisgeld: [],
     ...(disziplin === 'rennen' ? { rennklasse: 'flug' as const } : {}),
     rufMindestens: 0, festtag: 'Probe', meisterschaft: false,
   });

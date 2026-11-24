@@ -11,7 +11,7 @@
  * (`gegnerfeld`), die eigenen stehen in `stand.wettbewerb.ergebnisse`. Gewertet sind Festtage vergangener Wochen und im
  * laufenden Festtag jede Veranstaltung, deren eigener Start schon ausgetragen ist (`veranstaltungGewertet`).
  */
-import { ARTIKEL, DISZIPLIN, DISZIPLIN_NAMEN, JAHRESWERTUNG, LIGA_REIHENFOLGE, LIGEN, RIVALEN_GESTUETE } from './daten/wettbewerb.ts';
+import { ARTIKEL, DISZIPLIN, DISZIPLIN_NAMEN, JAHRESWERTUNG, LIGA_REIHENFOLGE, LIGEN, RIVALEN_GESTUETE, WETTBEWERBSMODUS } from './daten/wettbewerb.ts';
 import { type Veranstaltung, festtageImJahr, ligaImDativ } from './festtage.ts';
 import { absoluteWoche, kalender, mitDrache } from './grundlagen.ts';
 import { ABSENDER, AMTLICHER_GRUSS, briefschluss, schreibeBrief } from './post.ts';
@@ -83,8 +83,8 @@ export function jahreswertung(stand: Spielstand, jahr: number = kalender(stand.w
     const beste = new Map<string, number>();
     for (const v of f.veranstaltungen) {
       if (!veranstaltungGewertet(stand, v)) continue;
-      // Die Kampfliga zählt in ihrer eigenen Tabelle (`ligatabelle`).
-      if (wertetAlsLiga(v.disziplin)) continue;
+      // Die Kampfliga zählt in ihrer eigenen Tabelle (`ligatabelle`), das Kampfturnier gar nicht in der Jahreswertung.
+      if (!WETTBEWERBSMODUS[v.modus].inJahreswertung || wertetAlsLiga(v.disziplin)) continue;
       // Gleichstand teilt sich den Platz und bekommt dessen Punkte (wie Preisgeld und Ruf, `platzUnter`).
       const liste = wertungsRangliste(stand, v);
       for (const x of liste) {

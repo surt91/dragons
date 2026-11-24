@@ -444,6 +444,21 @@ export const ALLTAGSSZENEN: readonly AusflugSzeneDef[] = [
       },
     ],
   }),
+  S({
+    id: 'bergsee-einsiedelei', ziel: 'bergsee', titel: 'Rauch über der Einsiedelei',
+    text: 'Über dem steilen Ufer steigt aus einer kleinen Steinhütte ein dünner Faden Rauch auf. Auf dem Schindeldach sitzt eine einzelne schwarze Dohle und mustert {name}.',
+    passtZu: { wesen: ['vorsichtig', 'neugierig'], eigenheiten: ['gesellig'] },
+    wahl: [
+      {
+        text: 'Leise näher herangehen',
+        ergebnis: { text: 'Hinter den Kiefern schlägt kurz eine hölzerne Tür, dann bleibt es still. Die Dohle wirft {name} eine blanke Nadel aus Messing vor die Krallen.', fundstueck: 'eine kleine Messingnadel von der Einsiedelei', bindung: 1.5, aufdecken: 0.3 },
+      },
+      {
+        text: 'Vom Ufer aus grüßen',
+        ergebnis: { text: 'Die Dohle krächzt leise vom First, und aus dem schmalen Fenster winkt eine Hand. {name} schnaubt freundlich und setzt sich ins Gras.', bindung: 1.5, stimmung: 1 },
+      },
+    ],
+  }),
   // ------------------------------------------------------------ Ruinen
   S({
     id: 'ruinen-turm', ziel: 'ruinen', titel: 'Der alte Wachturm',
@@ -563,6 +578,27 @@ export const ALLTAGSSZENEN: readonly AusflugSzeneDef[] = [
       },
     ],
   }),
+  S({
+    id: 'wolkenkamm-abdruck', ziel: 'wolkenkamm', titel: 'Abdruck im Schnee',
+    text: 'Auf einem sonnigen Firnfeld hinter dem Grat liegt ein gewaltiger Abdruck im Schnee, vier tiefe Krallen, größer als ein ganzer Tisch. {name} tritt staunend an den Rand.',
+    passtZu: { wesen: ['mutig', 'neugierig'], beschaeftigung: ['fliegen'] },
+    wahl: [
+      {
+        text: 'Der Spur im Schnee folgen',
+        ergebnis: {
+          text: 'Die Spur zieht steil hinauf zur Wolkenwand und verliert sich im Wind. Hier oben muss noch ein uralter Wilddrache leben. {name} schnaubt aufgeregt.',
+          bindung: 1.5, aufdecken: 0.3, geruecht: 'wilddrache',
+        },
+      },
+      {
+        text: 'Die Größe am Abdruck messen',
+        ergebnis: {
+          text: '{name} setzt eine Vorderpfote mitten in den Abdruck und wirkt darin wie ein Jungtier. Der alte Wilddrache auf diesem Kamm muss riesig sein.',
+          bindung: 1, stimmung: 2, geruecht: 'wilddrache',
+        },
+      },
+    ],
+  }),
   // ------------------------------------------------------------ Nebelinseln (reitend)
   S({
     id: 'nebelinseln-landung', ziel: 'nebelinseln', titel: 'Landung im Nebel',
@@ -600,6 +636,21 @@ export const ALLTAGSSZENEN: readonly AusflugSzeneDef[] = [
           text: 'Am Strand liegt eine alte Flaschenpost. Vom Zettel ist nur ein Satz über die Sandbank an der Küste zu lesen. Die grüne Flasche ist wunderschön.',
           fundstueck: 'eine Flaschenpost von den Nebelinseln', gold: 5, stimmung: 1, geruecht: 'flaschenpost',
         },
+      },
+    ],
+  }),
+  S({
+    id: 'nebelinseln-lied', ziel: 'nebelinseln', titel: 'Das Lied im Steinkreis',
+    text: 'Weißer Seenebel zieht durch den alten Steinkreis. Durch runde Löcher in den hohen Steinen pfeift der Wind wie eine leise, tiefe Melodie, und {name} legt den Kopf schief.',
+    passtZu: { wesen: ['gelassen', 'neugierig'], eigenheiten: ['sternengucker'] },
+    wahl: [
+      {
+        text: 'Dem Wind im Kreis lauschen',
+        ergebnis: { text: 'Der Ton steigt und fällt mit jeder Böe. {name} summt leise im selben Klang mit, bis der Nebel langsam dünner wird.', bindung: 2, stimmung: 2, aufdecken: 0.3 },
+      },
+      {
+        text: 'Die Steine näher betrachten',
+        ergebnis: { text: 'Der Wind hat die Löcher über Jahrhunderte glatt geschliffen, und zwischen den Steinen hängen feine Salzkrusten. {name} schnuppert lange am kühlen Fels.', bindung: 1.5, erfahrung: { disziplin: 'schau', wert: 1 } },
       },
     ],
   }),

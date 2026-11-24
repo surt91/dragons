@@ -668,8 +668,8 @@ describe('Ein neugieriger Spieler', () => {
       }
       jahreszeiten.push(n);
     }
-    // Vier Jahreszeiten sind ein Spieljahr; gemessen 10 bis 14.
-    expect(Math.max(...jahreszeiten), JSON.stringify(jahreszeiten)).toBeLessThanOrEqual(16);
+    // Vier Jahreszeiten sind ein Spieljahr; gemessen 13 bis 18 (mit 23 Alltagsszenen und dem Horn-Abenteuer).
+    expect(Math.max(...jahreszeiten), JSON.stringify(jahreszeiten)).toBeLessThanOrEqual(20);
   });
 });
 

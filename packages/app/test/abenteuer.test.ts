@@ -219,7 +219,7 @@ describe('Vorführstand horn', () => {
 
 describe('Szenenbilder (ADR 0032)', () => {
   it('jede bestehende Ausflugs- und Schatzsuchen-Szene liegt als 3:2-Bedarfsbild vor und ersetzt den Platzhalter in den Erinnerungen', () => {
-    expect(AUSFLUG_SZENEN.length).toBeGreaterThanOrEqual(34);
+    expect(AUSFLUG_SZENEN.length).toBeGreaterThanOrEqual(37);
     for (const szene of AUSFLUG_SZENEN) {
       const id = ausflugSzeneBild(szene.id, szene.ziel);
       expect(id, szene.id).toBe(`ausfluege/${szene.id}`);

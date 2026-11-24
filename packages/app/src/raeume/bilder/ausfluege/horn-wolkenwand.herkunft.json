@@ -1,0 +1,19 @@
+{
+  "art": "szenenbild",
+  "schluessel": "ausfluege/horn-wolkenwand",
+  "szene": "horn-wolkenwand",
+  "ziel": "wolkenkamm",
+  "stil": "papier-federaquarell",
+  "modell": "Nano Banana (Antigravity image-generator)",
+  "datum": "2026-11-24",
+  "groesse": [
+    960,
+    640
+  ],
+  "roh_groesse": [
+    1264,
+    848
+  ],
+  "prompt": "A hand-coloured pen drawing like a naturalist's study, filling the whole image from edge to edge, 3:2 horizontal landscape composition: firm, lively line work in warm brown ink with fine parallel hatching in the shadows, washed over with transparent watercolour in natural colours so that the ink lines show through everywhere, on cream paper that is left open for the lights. Everything is washed in clear, light watercolour colours – bright and airy with the paper showing through, no dark heavy areas, no opaque paint, no smooth digital shading, no painted light effects, no white borders, no frame and no text. Match the exact pen-and-watercolour style of the attached reference images. Subject: A towering luminous wall of dense pale cream and soft grey-white alpine clouds rising straight ahead behind a windswept rocky mountain ridge, jagged pale grey-ochre cliff rocks framing the right side under a crisp pale blue upper sky. The lower foreground is a flat open strip of weathered alpine rock ridge. Seen from a slightly elevated frontal view like a flat paper-theatre backdrop; keep the entire lower foreground strip clear and unobstructed as a stage floor. Empty scene: strictly no dragons, no people, no animals.",
+  "entscheidung": "Auftraggeber 2026-11-24 (direkte Bilderzeugung mit Nano Banana, Bauabschnitt 3 / L3)"
+}

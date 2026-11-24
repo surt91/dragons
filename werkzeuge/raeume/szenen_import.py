@@ -48,22 +48,42 @@ STIL_FUSS = (
 )
 
 
+STIL_FUSS_ALTDRACHE = (
+    'Seen from a slightly elevated frontal view like a flat paper-theatre backdrop; keep the entire lower '
+    'foreground strip and the entire left half clear and unobstructed as a stage floor. Only the single ancient '
+    'wild dragon on the right side described above; strictly no second dragon, no people, no other animals.'
+)
+
+
 class Szene:
-    def __init__(self, szene_id: str, ziel: str, gruppe: str, titel: str, motiv: str, tiere_erlaubt: bool = False):
+    def __init__(
+        self,
+        szene_id: str,
+        ziel: str,
+        gruppe: str,
+        titel: str,
+        motiv: str,
+        tiere_erlaubt: bool = False,
+        wilddrache: bool = False,
+    ):
         self.id = szene_id
         self.ziel = ziel
         self.gruppe = gruppe
         self.titel = titel
         self.motiv = motiv
         self.tiere_erlaubt = tiere_erlaubt
+        self.wilddrache = wilddrache
 
     @property
     def prompt(self) -> str:
-        ende = STIL_FUSS if self.tiere_erlaubt else f'{STIL_FUSS[:-1]}, no animals.'
+        if self.wilddrache:
+            ende = STIL_FUSS_ALTDRACHE
+        else:
+            ende = STIL_FUSS if self.tiere_erlaubt else f'{STIL_FUSS[:-1]}, no animals.'
         return f'{STIL_KOPF} Subject: {self.motiv} {ende}'
 
 
-# Eine Wahrheit für alle 26 bestehenden Ausflugs- und Schatzsuchen-Szenen (L1 + L2).
+# Eine Wahrheit für alle bestehenden Ausflugs-, Schatzsuchen- und Abenteuer-Szenen (L1–L3).
 SZENEN: tuple[Szene, ...] = (
     # --- Wald (Alltag) ---
     Szene(
@@ -257,6 +277,85 @@ SZENEN: tuple[Szene, ...] = (
         'the watercolour washes light and luminous with cream paper showing through. The lower foreground is '
         'a flat open strip of soft mossy island ground and pale heather.',
     ),
+    # --- Horn-Abenteuer (L3, Wolkenkamm) ---
+    Szene(
+        'horn-wolkenwand', 'wolkenkamm', 'L3', 'Die Wolkenwand',
+        'A towering luminous wall of dense pale cream and soft grey-white alpine clouds rising straight ahead '
+        'behind a windswept rocky mountain ridge, jagged pale grey-ochre cliff rocks framing the right side '
+        'under a crisp pale blue upper sky. The lower foreground is a flat open strip of weathered alpine rock ridge.',
+    ),
+    Szene(
+        'horn-windscharte', 'wolkenkamm', 'L3', 'Die Windscharte',
+        'A dramatic narrow alpine mountain pass gap framed by steep pale grey-ochre rock walls on left and right, '
+        'wisps of white mist streaming through the narrow notch, revealing a distant sunlit rocky mountain basin '
+        'beyond under a pale blue sky. The lower foreground is a flat open strip of pale mountain rock ledge.',
+    ),
+    Szene(
+        'horn-kessel', 'wolkenkamm', 'L3', 'Der Kessel des Alten',
+        'A serene sunlit high-alpine rocky basin surrounded by pale mountain peaks above the clouds. Resting '
+        'peacefully on a broad flat rock shelf in the RIGHT half of the image is a huge, ancient wild mountain '
+        'dragon with weathered granite-grey and mossy scales and two large curved horns, looking calmly toward '
+        'the left. Leave the entire LEFT half and the entire lower foreground strip completely empty, flat pale '
+        'alpine rock and sparse moss as open stage space.',
+        wilddrache=True,
+    ),
+    Szene(
+        'horn-pruefung', 'wolkenkamm', 'L3', 'Die Prüfung des Alten',
+        'A high windswept alpine summit ridge above a sea of pale clouds, airy white wind streaks in the pale blue '
+        'sky. Standing in the RIGHT middle ground on a rocky ledge is the huge ancient granite-grey wild mountain '
+        'dragon with broad wings half-spread and curved horns; just in front of it on the flat stone lies a small '
+        'neat ring of smooth river pebbles. Leave the entire LEFT half and the entire lower foreground strip '
+        'completely open and flat pale mountain stone.',
+        wilddrache=True,
+    ),
+    Szene(
+        'horn-geschenk', 'wolkenkamm', 'L3', 'Das Geschenk des Alten',
+        'A quiet sunlit alpine rocky basin in soft warm afternoon light. Resting calmly in the RIGHT background '
+        'is the huge ancient granite-grey wild mountain dragon with lowered head and closed eyes, visibly missing '
+        'one horn from its brow; lying clearly on the flat pale rock in the RIGHT-CENTER middle ground is its large '
+        'shed curved dragon horn. Leave the entire LEFT half and the entire lower foreground strip completely '
+        'open, flat pale rock and sparse alpine moss.',
+        wilddrache=True,
+    ),
+    # --- Sechs kurze Szenen (L3) ---
+    Szene(
+        'wald-vogelsang', 'wald', 'L3', 'Der Kreis ohne Vogelsang',
+        'A quiet circular clearing beneath tall old beech trees in a forest: green woodland and dappled sunlight '
+        'behind, yet across the leaves, ferns, and exposed roots inside the middle clearing lies a delicate veil '
+        'of pale white hoarfrost like unnatural chill. The lower foreground is a flat open strip of mossy forest trail.',
+    ),
+    Szene(
+        'kueste-strandgut', 'kueste', 'L3', 'Die Strandgutsammlerin',
+        'A breezy pebble and sand shoreline with bleached driftwood, blue-green glass fishing floats, and a woven '
+        'wicker gathering basket resting on a smooth boulder on the right; far out on a rocky headland stands a '
+        'slender old stone lighthouse under a pale sky. The lower foreground is a flat open strip of pale sand and pebbles.',
+    ),
+    Szene(
+        'bergsee-einsiedelei', 'bergsee', 'L3', 'Rauch über der Einsiedelei',
+        'A clear alpine mountain lake shore; nestled among dwarf pines and boulders on the far slope stands a '
+        'small simple stone hermitage cottage with a thin wisp of pale grey smoke rising from its chimney and a '
+        'single small black jackdaw perched on the shingled roof. The lower foreground is a flat open strip of lake pebbles and alpine grass.',
+        tiere_erlaubt=True,
+    ),
+    Szene(
+        'ruinen-dohlen', 'ruinen', 'L3', 'Dohlen im Glockenstuhl',
+        'A ruined hilltop gothic stone castle chapel with an open weathered timber belfry above the broken gable; '
+        'hanging inside the belfry is a large patinated bronze bell clearly missing its iron clapper, with two '
+        'small black jackdaws perched on the wooden beam. The lower foreground is a flat open strip of mossy courtyard flagstones.',
+        tiere_erlaubt=True,
+    ),
+    Szene(
+        'wolkenkamm-abdruck', 'wolkenkamm', 'L3', 'Abdruck im Schnee',
+        'A high sunlit firn snowfield behind a rocky alpine crest overlooking cloud banks; pressed deep into the '
+        'crisp snow in the middle ground is a single colossal four-toed dragon footprint leading up toward a misty '
+        'cliff wall. The lower foreground is a flat open strip of pale mountain rock and snow.',
+    ),
+    Szene(
+        'nebelinseln-lied', 'nebelinseln', 'L3', 'Das Lied im Steinkreis',
+        'A misty island hilltop with tall weathered, wind-carved standing stones pierced by natural holes arranged '
+        'in a circle, thin white sea mist threading softly through the stone openings, pale sea and sky beyond. '
+        'The lower foreground is a flat open strip of soft mossy island heather.',
+    ),
 )
 
 SZENEN_NACH_ID = {s.id: s for s in SZENEN}
@@ -270,7 +369,7 @@ def finde_eingang(szene_id: str) -> Path | None:
     return None
 
 
-def importiere(szene: Szene, quelle: Path, modell: str, ueberschreiben: bool) -> bool:
+def importiere(szene: Szene, quelle: Path, modell: str, entscheidung: str, ueberschreiben: bool) -> bool:
     ziel_webp = AUSGABE / f'{szene.id}.webp'
     ziel_json = AUSGABE / f'{szene.id}.herkunft.json'
     if ziel_webp.exists() and not ueberschreiben:
@@ -296,7 +395,7 @@ def importiere(szene: Szene, quelle: Path, modell: str, ueberschreiben: bool) ->
         'groesse': list(ZIEL_GROESSE),
         'roh_groesse': list(roh_groesse),
         'prompt': szene.prompt,
-        'entscheidung': 'Auftraggeber 2026-11-23 (halbautomatischer Weg über Gemini App)',
+        'entscheidung': entscheidung,
     }
     ziel_json.write_text(json.dumps(herkunft, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
     kb = ziel_webp.stat().st_size / 1024
@@ -319,10 +418,15 @@ def zeige_liste() -> None:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description='Abenteuer-Szenenbilder aus dem Eingangsordner importieren.')
-    parser.add_argument('--liste', action='store_true', help='Zeigt den Stand aller 26 Szenenbilder.')
+    parser.add_argument('--liste', action='store_true', help='Zeigt den Stand aller Szenenbilder.')
     parser.add_argument('--prompt', metavar='ID', help='Gibt den fertigen Prompt einer Szene aus.')
     parser.add_argument('--ueberschreiben', action='store_true', help='Bestehende Zielbilder überschreiben.')
-    parser.add_argument('--modell', default='Nano Banana (Gemini App)', help='Modellangabe für .herkunft.json.')
+    parser.add_argument('--modell', default='Nano Banana (Antigravity image-generator)', help='Modellangabe für .herkunft.json.')
+    parser.add_argument(
+        '--entscheidung',
+        default='Auftraggeber 2026-11-24 (direkte Bilderzeugung mit Nano Banana)',
+        help='Entscheidungsangabe für .herkunft.json.',
+    )
     args = parser.parse_args()
 
     EINGANG.mkdir(parents=True, exist_ok=True)
@@ -349,7 +453,7 @@ def main() -> int:
     neu = 0
     for szene in SZENEN:
         quelle = finde_eingang(szene.id)
-        if quelle and importiere(szene, quelle, args.modell, args.ueberschreiben):
+        if quelle and importiere(szene, quelle, args.modell, args.entscheidung, args.ueberschreiben):
             neu += 1
 
     if neu == 0:

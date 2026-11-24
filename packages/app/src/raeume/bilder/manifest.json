@@ -20,6 +20,41 @@
     "hoehe": 640,
     "vorladen": "bedarf"
   },
+  "ausfluege/horn-geschenk": {
+    "datei": "ausfluege/horn-geschenk.webp",
+    "art": "hintergrund",
+    "breite": 960,
+    "hoehe": 640,
+    "vorladen": "bedarf"
+  },
+  "ausfluege/horn-kessel": {
+    "datei": "ausfluege/horn-kessel.webp",
+    "art": "hintergrund",
+    "breite": 960,
+    "hoehe": 640,
+    "vorladen": "bedarf"
+  },
+  "ausfluege/horn-pruefung": {
+    "datei": "ausfluege/horn-pruefung.webp",
+    "art": "hintergrund",
+    "breite": 960,
+    "hoehe": 640,
+    "vorladen": "bedarf"
+  },
+  "ausfluege/horn-windscharte": {
+    "datei": "ausfluege/horn-windscharte.webp",
+    "art": "hintergrund",
+    "breite": 960,
+    "hoehe": 640,
+    "vorladen": "bedarf"
+  },
+  "ausfluege/horn-wolkenwand": {
+    "datei": "ausfluege/horn-wolkenwand.webp",
+    "art": "hintergrund",
+    "breite": 960,
+    "hoehe": 640,
+    "vorladen": "bedarf"
+  },
   "ausfluege/koehlerin-huette": {
     "datei": "ausfluege/koehlerin-huette.webp",
     "art": "hintergrund",
@@ -62,6 +97,13 @@
     "hoehe": 640,
     "vorladen": "bedarf"
   },
+  "ausfluege/kueste-strandgut": {
+    "datei": "ausfluege/kueste-strandgut.webp",
+    "art": "hintergrund",
+    "breite": 960,
+    "hoehe": 640,
+    "vorladen": "bedarf"
+  },
   "ausfluege/kueste-wellen": {
     "datei": "ausfluege/kueste-wellen.webp",
     "art": "hintergrund",
@@ -92,6 +134,13 @@
   },
   "ausfluege/reiter-keller": {
     "datei": "ausfluege/reiter-keller.webp",
+    "art": "hintergrund",
+    "breite": 960,
+    "hoehe": 640,
+    "vorladen": "bedarf"
+  },
+  "ausfluege/ruinen-dohlen": {
+    "datei": "ausfluege/ruinen-dohlen.webp",
     "art": "hintergrund",
     "breite": 960,
     "hoehe": 640,
@@ -148,6 +197,13 @@
   },
   "ausfluege/wald-pilze": {
     "datei": "ausfluege/wald-pilze.webp",
+    "art": "hintergrund",
+    "breite": 960,
+    "hoehe": 640,
+    "vorladen": "bedarf"
+  },
+  "ausfluege/wald-vogelsang": {
+    "datei": "ausfluege/wald-vogelsang.webp",
     "art": "hintergrund",
     "breite": 960,
     "hoehe": 640,

@@ -339,9 +339,10 @@ SZENEN: tuple[Szene, ...] = (
     ),
     Szene(
         'ruinen-dohlen', 'ruinen', 'L3', 'Dohlen im Glockenstuhl',
-        'A ruined hilltop gothic stone castle chapel with an open weathered timber belfry above the broken gable; '
-        'hanging inside the belfry is a large patinated bronze bell clearly missing its iron clapper, with two '
-        'small black jackdaws perched on the wooden beam. The lower foreground is a flat open strip of mossy courtyard flagstones.',
+        'A ruined hilltop gothic stone castle chapel framed with generous clear pale sky above its top, showing '
+        'an open weathered timber belfry above the broken gable; hanging inside the belfry is a large patinated '
+        'bronze bell whose underside is completely hollow and empty with no clapper at all, and two small black '
+        'jackdaws perched on the wooden beam. The lower foreground is a flat open strip of mossy courtyard flagstones.',
         tiere_erlaubt=True,
     ),
     Szene(

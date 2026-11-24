@@ -6,6 +6,13 @@
     "hoehe": 640,
     "vorladen": "bedarf"
   },
+  "ausfluege/bergsee-einsiedelei": {
+    "datei": "ausfluege/bergsee-einsiedelei.webp",
+    "art": "hintergrund",
+    "breite": 960,
+    "hoehe": 640,
+    "vorladen": "bedarf"
+  },
   "ausfluege/bergsee-kristall": {
     "datei": "ausfluege/bergsee-kristall.webp",
     "art": "hintergrund",
@@ -118,6 +125,13 @@
     "hoehe": 640,
     "vorladen": "bedarf"
   },
+  "ausfluege/nebelinseln-lied": {
+    "datei": "ausfluege/nebelinseln-lied.webp",
+    "art": "hintergrund",
+    "breite": 960,
+    "hoehe": 640,
+    "vorladen": "bedarf"
+  },
   "ausfluege/nebelinseln-moewen": {
     "datei": "ausfluege/nebelinseln-moewen.webp",
     "art": "hintergrund",
@@ -204,6 +218,13 @@
   },
   "ausfluege/wald-vogelsang": {
     "datei": "ausfluege/wald-vogelsang.webp",
+    "art": "hintergrund",
+    "breite": 960,
+    "hoehe": 640,
+    "vorladen": "bedarf"
+  },
+  "ausfluege/wolkenkamm-abdruck": {
+    "datei": "ausfluege/wolkenkamm-abdruck.webp",
     "art": "hintergrund",
     "breite": 960,
     "hoehe": 640,

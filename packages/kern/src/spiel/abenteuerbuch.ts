@@ -160,6 +160,8 @@ export interface AbenteuerEintrag extends EintragBasis {
   readonly schritte: readonly SchrittEintrag[];
   /** Die nächste Station, wenn die Kette sie schon erlaubt (wie bei der Schatzsuche). */
   readonly naechster: NaechsterSchritt | null;
+  /** Besonderes Fundstück aus diesem Abenteuer mit Finder, sobald abgeschlossen und erhalten, sonst `null`. */
+  readonly fund: SchatzsucheEintrag['schatz'];
   /** Anmerkung, wenn das Abenteuer abgeschlossen ist und an einer Station ein geöffneter Weg ungegangen blieb, sonst `null`. */
   readonly andererWeg: string | null;
   /** Anmerkung, weshalb ein gegangener, vom Drachen geöffneter Weg möglich war (der erste), sonst `null`. */
@@ -288,6 +290,16 @@ function werkbankSchluessel(szene: AusflugSzeneDef): GegenstandId | null {
   return v?.art === 'gegenstand' ? v.gegenstand : null;
 }
 
+/** Besonderes Fundstück samt Finder aus dem Trophäenzimmer, sonst `null`. */
+function fundAnzeige(stand: Spielstand, id: FundstueckId): SchatzsucheEintrag['schatz'] {
+  const fund = zimmerVon(stand).fundstuecke.find((f) => f.id === id);
+  if (!fund) return null;
+  return {
+    id, name: BESONDERE_FUNDSTUECKE[id].name, seltenheit: BESONDERE_FUNDSTUECKE[id].seltenheit, woche: fund.woche,
+    drachenId: fund.drachenId, drache: stand.drachen[fund.drachenId]?.rufname ?? null,
+  };
+}
+
 /** Stand einer Schatzsuche (ohne Rücksicht darauf, ob sie sichtbar ist). */
 function schatzsucheEintrag(stand: Spielstand, id: SchatzsucheId): Omit<SchatzsucheEintrag, 'neu'> | null {
   const def: SchatzsucheDef = SCHATZSUCHEN[id];
@@ -305,13 +317,7 @@ function schatzsucheEintrag(stand: Spielstand, id: SchatzsucheId): Omit<Schatzsu
     .filter((g) => a.gegenstaende.includes(g)).map((g) => GEGENSTAENDE[g].name);
   // Nächster Schritt: der erste nicht abgeschlossene, wenn die Kette ihn schon erlaubt.
   const naechster = abgeschlossen ? null : naechsterSchritt(stand, naechsteSzeneDerKette(szenen, a));
-  const fund = zimmerVon(stand).fundstuecke.find((f) => f.id === def.fund);
-  const schatz = abgeschlossen && fund
-    ? {
-      id: def.fund, name: BESONDERE_FUNDSTUECKE[def.fund].name, seltenheit: BESONDERE_FUNDSTUECKE[def.fund].seltenheit, woche: fund.woche,
-      drachenId: fund.drachenId, drache: stand.drachen[fund.drachenId]?.rufname ?? null,
-    }
-    : null;
+  const schatz = abgeschlossen ? fundAnzeige(stand, def.fund) : null;
   const ersteSchritte = [...schritte].sort((x, y) => x.erstesMal.woche - y.erstesMal.woche);
   return {
     art: 'schatzsuche', schluessel: `schatzsuche:${id}`,
@@ -341,12 +347,14 @@ function abenteuerEintrag(stand: Spielstand, id: AbenteuerId): Omit<AbenteuerEin
   const abgeschlossen = abenteuerAbgeschlossen(id, a);
   const zustand: EintragZustand = abgeschlossen ? 'abgeschlossen' : schritte.length > 0 ? 'erlebt' : 'geruecht';
   const naechster = abgeschlossen ? null : naechsterSchritt(stand, naechsteSzeneDerKette(szenen, a));
+  const fundId = def.stationen.flatMap((st) => st.wahl).find((w) => w.ergebnis.besonderesFundstueck)?.ergebnis.besonderesFundstueck;
+  const fund = abgeschlossen && fundId ? fundAnzeige(stand, fundId) : null;
   const notizen = anmerkungen(szenen.flatMap((x) => (a.erlebt[x.id] ? [{ def: x, e: a.erlebt[x.id]! }] : [])), abgeschlossen);
   const ersteSchritte = [...schritte].sort((x, y) => x.erstesMal.woche - y.erstesMal.woche);
   return {
     art: 'abenteuer', schluessel: `abenteuer:${id}`,
     signatur: [zustand, schritte.length, schritte.filter((x) => x.zustand === 'abgeschlossen').length].join('|'),
-    id, name: def.name, zustand, geruechte: bekannt ? [GERUECHTE[def.geruecht].text] : [], schritte, naechster, ...notizen,
+    id, name: def.name, zustand, geruechte: bekannt ? [GERUECHTE[def.geruecht].text] : [], schritte, naechster, fund, ...notizen,
     erstesMal: ersteSchritte[0]?.erstesMal ?? null,
   };
 }
@@ -476,11 +484,11 @@ export function liesAbenteuerbuchSeite(stand: Spielstand, ziel: string): Spielst
 export type KartenZustand = 'unbekannt' | 'besucht' | 'abgeschlossen';
 
 export interface KartenOrt {
-  /** Unbekannt (noch nie dort), besucht, abgeschlossen (dort ist ein Schatz gehoben oder eine Expedition gelungen). */
+  /** Unbekannt (noch nie dort), besucht, abgeschlossen (ein Schatz gehoben, ein Abenteuer abgeschlossen oder eine Expedition gelungen). */
   readonly zustand: KartenZustand;
   /** Schatzsuchen, deren Schatz hier gehoben ist (je eine gemalte Einzelheit, etwa ein Kreuz). */
   readonly gehoben: readonly SchatzsucheId[];
-  /** Eine bekannte Schatzsuche ist hier noch offen (das Buch nennt sie schon). */
+  /** Eine bekannte Schatzsuche oder ein bekanntes Abenteuer ist hier noch offen (das Buch nennt sie schon). */
   readonly offen: boolean;
   /** Bekannte Expeditionen, die hier beginnen: Zustand im Buch und ob gerade ein Drache dorthin unterwegs ist. */
   readonly expeditionen: readonly { readonly id: ExpeditionId; readonly name: string; readonly zustand: EintragZustand; readonly unterwegs: boolean }[];
@@ -494,10 +502,12 @@ export function karte(stand: Spielstand): Readonly<Record<AusflugszielId, Karten
   const ort = (ziel: AusflugszielId): KartenOrt => {
     const l = zielLage(stand, ziel);
     const gehoben = l.schatzsuchen.filter((s) => s.zustand === 'abgeschlossen').map((s) => s.id);
+    const abenteuerFertig = l.abenteuer.some((x) => x.zustand === 'abgeschlossen');
     const gelungen = l.expeditionen.some((x) => x.zustand === 'abgeschlossen');
-    const zustand: KartenZustand = gehoben.length > 0 || gelungen ? 'abgeschlossen' : l.besucht ? 'besucht' : 'unbekannt';
+    const zustand: KartenZustand = gehoben.length > 0 || abenteuerFertig || gelungen ? 'abgeschlossen' : l.besucht ? 'besucht' : 'unbekannt';
     return {
-      zustand, gehoben, offen: l.schatzsuchen.some((s) => s.zustand !== 'abgeschlossen'),
+      zustand, gehoben,
+      offen: l.schatzsuchen.some((s) => s.zustand !== 'abgeschlossen') || l.abenteuer.some((x) => x.zustand !== 'abgeschlossen'),
       expeditionen: l.expeditionen.map((x) => ({ id: x.id, name: x.name, zustand: x.zustand, unterwegs: x.unterwegs !== null })),
     };
   };

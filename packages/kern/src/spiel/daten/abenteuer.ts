@@ -98,7 +98,7 @@ export interface GeruechtDef {
 
 /**
  * Katalog der Gerüchte. Jedes gehört zu genau einer Schatzsuche (`SCHATZSUCHEN`: als ihre Ankündigung oder als
- * zusätzlicher Hinweis für die Karte) oder kündigt genau eine Expedition an (`EXPEDITIONEN`). Sie kommen aus
+ * zusätzlicher Hinweis für die Karte), einer Expedition (`EXPEDITIONEN`) oder einem Abenteuer (`ABENTEUER`). Sie kommen aus
  * Ausflugsszenen und von Expeditionen (vorläufig).
  */
 export const GERUECHTE = {
@@ -118,6 +118,10 @@ export const GERUECHTE = {
   gletscher: {
     text: 'Ein vergilbter Brief aus der Truhe: Hinter dem Wolkenkamm liegt der Himmelsgletscher. Den Weg hinauf sieht nur, wer ein gutes Glas hat.',
   },
+  // Bauabschnitt 3 (ADR 0032, vorläufig): kündigt das Horn-Abenteuer am Wolkenkamm an.
+  wilddrache: {
+    text: 'Am Wolkenkamm soll noch ein uralter Wilddrache leben. Tief hinter der Wolkenwand sucht ihn kaum jemand.',
+  },
 } as const satisfies Readonly<Record<string, GeruechtDef>>;
 export type GeruechtId = keyof typeof GERUECHTE;
 export const GERUECHT_IDS = Object.keys(GERUECHTE) as readonly GeruechtId[];
@@ -128,8 +132,13 @@ export const GERUECHT_IDS = Object.keys(GERUECHTE) as readonly GeruechtId[];
  */
 export type BeinameDef = Readonly<Record<Geschlecht, string>>;
 
-/** Die Beinamen. Leer, bis das erste Abenteuer einen vergibt (sie kommen mit ihrer Geschichte). */
-export const BEINAMEN = {} as const satisfies Readonly<Record<string, BeinameDef>>;
+/** Die Beinamen aus Abenteuern (ADR 0032, vorläufig, abzunehmen). */
+export const BEINAMEN = {
+  sturmgaenger: { maennlich: 'Sturmgänger', weiblich: 'Sturmgängerin' },
+  unbeirrt: { maennlich: 'der Unbeirrte', weiblich: 'die Unbeirrte' },
+  raetselfreund: { maennlich: 'Rätselfreund', weiblich: 'Rätselfreundin' },
+  wolkenruh: { maennlich: 'Wolkenruh', weiblich: 'Wolkenruh' },
+} as const satisfies Readonly<Record<string, BeinameDef>>;
 export type BeinameId = keyof typeof BEINAMEN;
 export const BEINAME_IDS: readonly BeinameId[] = Object.keys(BEINAMEN) as BeinameId[];
 

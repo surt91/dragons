@@ -4,13 +4,13 @@
  */
 import { describe, expect, it } from 'vitest';
 import {
-  ALLTAGSSZENEN, AUSFLUG_SZENEN, ausflugsziele, erzeugeZufall, BESONDERE_FUNDSTUECKE, GEGENSTAENDE, GEGENSTAND_IDS, GERUECHTE, GERUECHT_IDS, KARTE_LESEN, PROBE,
+  ABENTEUER, ALLTAGSSZENEN, AUSFLUG_SZENEN, BEINAMEN, ausflugsziele, auspraegung, erzeugeZufall, BESONDERE_FUNDSTUECKE, GEGENSTAENDE, GEGENSTAND_IDS, GERUECHTE, GERUECHT_IDS, KARTE_LESEN, PROBE,
   SCHATZSUCHEN, SCHATZSUCHE_IDS, SELTENHEITEN, type Ausflugsstand, type GegenstandId, type SchatzsucheDef,
   EXPEDITIONEN, EXPEDITION_IDS, REZEPTE, REZEPT_IDS, WERKBANK_SZENEN, gefertigterGegenstand, type ExpeditionErfolgDef,
   type Spielstand, abenteuerbuch, abenteuerbuchSeite, ausflugsProbe, ausruestung, beginneAusflug, besitztFundstueck, deserialisiere,
-  gegenstandsAngebot, kartelesen, karte, kaufeGegenstand, laufenderAusflug, liesAbenteuerbuchSeite, pruefeAbenteuerbuchSeite,
-  pruefeAusflugswahl, pruefeGegenstandkauf, quelleAlsVoraussetzung, schatzkarte, serialisiere, sichereHinweise, szeneMoeglich,
-  trophaeenzimmer, waehleImAusflug, ABENTEUER_IDS, type AbenteuerDef, abenteuerDef, geruechtBezuege, kettenSzenen,
+  gegenstandsAngebot, geheGeruechtNach, kartelesen, karte, kaufeGegenstand, laufenderAusflug, liesAbenteuerbuchSeite, pruefeAbenteuerbuchSeite,
+  pruefeAusflugswahl, pruefeGegenstandkauf, pruefeGeruechtNachgehen, quelleAlsVoraussetzung, schatzkarte, serialisiere, sichereHinweise, sichtbareInfo, szeneMoeglich,
+  trophaeenzimmer, waehleImAusflug, wahlAn, wesenZuege, ABENTEUER_IDS, type AbenteuerDef, abenteuerDef, geruechtBezuege, kettenSzenen,
 } from '../../src/index.ts';
 import type { AusflugErgebnisDef, AusflugSzeneDef } from '../../src/spiel/daten/ausfluege.ts';
 import { vermerkeSzene } from '../../src/spiel/ausflug.ts';
@@ -653,8 +653,17 @@ describe('Ein neugieriger Spieler', () => {
           const offen = ausflugsziele(s, a).filter((z) => z.grund === null && (abenteuerbuchSeite(s, z.id)?.mehrZuEntdecken ?? true));
           const ziel = weiter[0] ?? zufall.auswahl(offen.length > 0 ? offen : ausflugsziele(s, a)).id;
           const b = beginneAusflug(s, a, ziel);
-          const wahl = b.szene.wahl.find((w) => w.probe !== null)?.index ?? (zufall.chance(0.5) ? 0 : 1);
-          s = waehleImAusflug(b.stand, wahl, 'allein').stand;
+          let aktuell: typeof b.szene | null = b.szene;
+          s = b.stand;
+          while (aktuell) {
+            const moeglich = aktuell.wahl.filter((w) => w.moeglich);
+            const wahl = moeglich.find((w) => w.probe !== null)?.index
+              ?? moeglich.find((w) => wahlAn(SZENE(aktuell!.szeneId), w.index)?.ergebnis.schliesstAb)?.index
+              ?? zufall.auswahl(moeglich).index;
+            const r = waehleImAusflug(s, wahl, 'allein');
+            s = r.stand;
+            aktuell = r.ergebnis.folge;
+          }
         }
       }
       jahreszeiten.push(n);
@@ -752,5 +761,116 @@ describe('Alltägliche Szenen bleiben, wie sie waren', () => {
     }
     expect(versuch).toBeLessThan(30);
     expect(quelleAlsVoraussetzung({ art: 'gegenstand', gegenstand: 'laterne' })).toEqual({ art: 'gegenstand', gegenstand: 'laterne' });
+  });
+});
+
+// ---------------------------------------------------------------- Horn-Abenteuer & L3
+
+describe('Das Horn-Abenteuer (ADR 0032)', () => {
+  it('Einstieg über den verlassenen Horst, sicherer Start mit „Gerücht nachgehen“, zwei Ausflugstage bis zum Horn', () => {
+    const { s: s0, a } = gestuet(7);
+    const schwach = fuegeTierHinzu(s0, { art: 'glutdrache', geschlecht: 'maennlich', entwicklung: 0.2, aenderung: { bindung: 60, rufname: 'Glut' } });
+    // Einstieg über wolkenkamm-horst Wahl 0 bringt das Gerücht im Ergebnis und öffnet die Abenteuer-Seite.
+    const horst = waehleImAusflug(inSzene(schwach.stand, a, 'wolkenkamm-horst'), 0);
+    expect(horst.ergebnis.geruecht).toBe(GERUECHTE.wilddrache.text);
+    let s = horst.stand;
+    expect(abenteuerbuchSeite(s, 'wolkenkamm')?.eintraege[0]).toMatchObject({
+      art: 'abenteuer', id: 'wilddrachenhorn', zustand: 'geruecht', fund: null,
+    });
+    expect(karte(s).wolkenkamm).toMatchObject({ zustand: 'besucht', offen: true });
+
+    // Tag 1: sicherer Aufbruch zu Station 1 (Wolkenwand) -> Folgeszene Station 2 (Windscharte), gescheiterte Probe.
+    const t1 = geheGeruechtNach(s, schwach.id, 'wilddrache');
+    expect(t1.szene.szeneId).toBe('horn-wolkenwand');
+    const r1 = waehleImAusflug(t1.stand, 0);
+    expect(r1.ergebnis.folge?.szeneId).toBe('horn-windscharte');
+    const p = ausflugsProbe(r1.stand, 0);
+    expect(p).toMatchObject({ art: 'disziplin', kulisse: 'schlucht', disziplin: 'rennen' });
+    if (!p || p.art !== 'disziplin' || p.disziplin !== 'rennen') throw new Error('Rennprobe erwartet');
+    const gescheitert = waehleImAusflug(r1.stand, 0, { zeit: Math.max(p.schwelle, p.bezug.sauber) + 5 });
+    expect(gescheitert.ergebnis.probe?.gelungen).toBe(false);
+    expect(gescheitert.ergebnis.folge).toBeNull();
+    expect(laufenderAusflug(gescheitert.stand)).toBeNull();
+
+    // Wiederholung am nächsten Tag mit einem wendigen Drachen (>= 55): Windspalt ohne Probe schließt Station 2 ab.
+    s = naechsteSaison(gescheitert.stand);
+    const wendig = fuegeTierHinzu(s, { art: 'wyvern', geschlecht: 'weiblich', entwicklung: 1, aenderung: { bindung: 60, rufname: 'Flink' } });
+    s = wendig.stand;
+    const t2 = geheGeruechtNach(s, wendig.id, 'wilddrache');
+    expect(t2.szene.szeneId).toBe('horn-windscharte');
+    const windspalt = t2.szene.wahl.find((w) => w.index === 2);
+    expect(windspalt).toMatchObject({ text: 'Durch den Windspalt gleiten', geoeffnet: 'Weil Flink wendig genug ist.' });
+    const r2 = waehleImAusflug(t2.stand, 2);
+    expect(r2.ergebnis.folge).toBeNull(); // Tag 1 endet hier; Station 3 beginnt erst am nächsten Tag.
+    expect(laufenderAusflug(r2.stand)).toBeNull();
+
+    // Tag 2: Kessel des Alten -> Prüfung -> Geschenk (Proviant noch nicht da: Wahl 1 nennt fehlende Ausrüstung).
+    s = naechsteSaison(r2.stand);
+    const t3 = geheGeruechtNach(s, wendig.id, 'wilddrache');
+    expect(t3.szene.szeneId).toBe('horn-kessel');
+    const r3 = waehleImAusflug(t3.stand, 0);
+    expect(r3.ergebnis.folge?.szeneId).toBe('horn-pruefung');
+    const r4 = waehleImAusflug(r3.stand, 0);
+    expect(r4.ergebnis.folge?.szeneId).toBe('horn-geschenk');
+    expect(r4.ergebnis.folge!.wahl.find((w) => w.index === 1)).toMatchObject({ moeglich: false, fehlt: ['Proviantbeutel'] });
+    expect(pruefeAusflugswahl(r4.stand, 1)).toBe('Dafür fehlt euch: Proviantbeutel.');
+
+    // Mit Wahl 0 wird das Horn verliehen und Buch & Wandkarte schließen das Abenteuer ab.
+    const r5 = waehleImAusflug(r4.stand, 0);
+    s = r5.stand;
+    expect(r5.ergebnis.folge).toBeNull();
+    expect(besitztFundstueck(s, 'wilddrachenhorn')).toBe(true);
+    expect(trophaeenzimmer(s).truhe.some((x) => x.stueck.art === 'fundstueck' && x.stueck.id === 'wilddrachenhorn')).toBe(true);
+    const seite = abenteuerbuchSeite(s, 'wolkenkamm')!;
+    expect(seite.eintraege.find((e) => e.schluessel === 'abenteuer:wilddrachenhorn')).toMatchObject({
+      art: 'abenteuer', zustand: 'abgeschlossen', naechster: null,
+      fund: { id: 'wilddrachenhorn', name: BESONDERE_FUNDSTUECKE.wilddrachenhorn.name, drache: 'Flink' },
+      geoeffnet: expect.stringMatching(/wendig genug war/),
+      andererWeg: expect.stringMatching(/^Ich nehme an, dass /),
+    });
+    expect(karte(s).wolkenkamm).toMatchObject({ zustand: 'abgeschlossen', offen: false });
+    expect(pruefeGeruechtNachgehen(s, wendig.id, 'wilddrache')).toMatch(/Ende/);
+  });
+
+  it('Station 5 mit Proviantbeutel ist möglich und stärkt die Bindung noch mehr', () => {
+    const { s: s0, a } = gestuet(9);
+    const s = kaufeGegenstand(s0, 'proviant');
+    const ohne = waehleImAusflug(inSzene(s0, a, 'horn-geschenk'), 0).stand.drachen[a]!.bindung;
+    const mit = waehleImAusflug(inSzene(s, a, 'horn-geschenk'), 1);
+    expect(mit.stand.drachen[a]!.bindung).toBeGreaterThan(ohne);
+    expect(besitztFundstueck(mit.stand, 'wilddrachenhorn')).toBe(true);
+  });
+
+  it('vergibt alle vier Beinamen nach Geschlecht, behält den ersten und speichert/lädt ihn', () => {
+    // Passende Drachen für mutig, gelassen, neugierig und zäh (konstitution >= 42) suchen.
+    let s = leeresGestuet(14);
+    const finde = (pruefe: (d: Spielstand['drachen'][string]) => boolean, geschlecht: 'weiblich' | 'maennlich', art: 'funkendrache' | 'glutdrache') => {
+      for (let i = 0; i < 60; i++) {
+        const k = fuegeTierHinzu(s, { art, geschlecht, entwicklung: 1, aenderung: { bindung: 60 } });
+        s = k.stand;
+        if (pruefe(s.drachen[k.id]!)) return k.id;
+      }
+      throw new Error('Kein passender Drache gefunden');
+    };
+    const mutigNeugierigW = finde((d) => wesenZuege(d).includes('mutig') && wesenZuege(d).includes('neugierig'), 'weiblich', 'funkendrache');
+    const gelassenM = finde((d) => wesenZuege(d).includes('gelassen'), 'maennlich', 'glutdrache');
+    const neugierigW = finde((d) => wesenZuege(d).includes('neugierig'), 'weiblich', 'funkendrache');
+    const zaehM = finde((d) => auspraegung(d, s.woche).konstitution >= 42, 'maennlich', 'glutdrache');
+
+    const rSturm = waehleImAusflug(inSzene(s, mutigNeugierigW, 'horn-wolkenwand'), 2);
+    expect(sichtbareInfo(rSturm.stand, mutigNeugierigW).beiname).toBe(BEINAMEN.sturmgaenger.weiblich);
+    // Zweiter Beiname ändert nichts: der erste bleibt.
+    const zweiter = waehleImAusflug(inSzene(rSturm.stand, mutigNeugierigW, 'horn-pruefung'), 3);
+    expect(sichtbareInfo(zweiter.stand, mutigNeugierigW).beiname).toBe('Sturmgängerin');
+
+    const rRuh = waehleImAusflug(inSzene(s, gelassenM, 'horn-kessel'), 2);
+    expect(sichtbareInfo(rRuh.stand, gelassenM).beiname).toBe(BEINAMEN.wolkenruh.maennlich);
+
+    const rRaetsel = waehleImAusflug(inSzene(s, neugierigW, 'horn-pruefung'), 3);
+    expect(sichtbareInfo(rRaetsel.stand, neugierigW).beiname).toBe(BEINAMEN.raetselfreund.weiblich);
+
+    const rUnbeirrt = waehleImAusflug(inSzene(s, zaehM, 'horn-pruefung'), 2);
+    expect(sichtbareInfo(rUnbeirrt.stand, zaehM).beiname).toBe(BEINAMEN.unbeirrt.maennlich);
+    expect(deserialisiere(serialisiere(rUnbeirrt.stand)).drachen[zaehM]!.beiname).toBe('unbeirrt');
   });
 });

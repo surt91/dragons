@@ -90,8 +90,8 @@ export interface FundstueckDef {
 /**
  * Katalog der besonderen Fundstücke: Sie gehören dem Gestüt und stehen in der Vitrine (Fundstücke für den Hort gehören
  * dem Drachen und stehen in `AUSFLUG_SZENEN`). Die Schätze der vier Schatzsuchen (`SCHATZSUCHEN`, je eine Stufe der
- * Seltenheit) sind vorläufig, Namen und Texte vom Auftraggeber abzunehmen. Das Horn nennt der Entwurf für ein Abenteuer;
- * bisher vergibt es keine Szene. Die Eisblume bringt die Expedition zum Himmelsgletscher (`EXPEDITIONEN`, vorläufig).
+ * Seltenheit) sind vorläufig, Namen und Texte vom Auftraggeber abzunehmen. Das Horn bringt das Abenteuer am Wolkenkamm
+ * (`ABENTEUER.wilddrachenhorn`), die Eisblume die Expedition zum Himmelsgletscher (`EXPEDITIONEN`, vorläufig).
  */
 export const BESONDERE_FUNDSTUECKE = {
   wilddrachenhorn: {

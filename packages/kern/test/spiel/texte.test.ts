@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  ABENTEUER_TEXTE, AMTLICHER_GRUSS, AUSFLUG_SZENEN, GEGENSTAENDE, GERUECHTE, KARTE_LESEN_GRUENDE, PROBEN_KULISSEN, SCHATZSUCHEN, AUSFLUGSZIELE, BEMERKENSWERTE_MUTATIONEN, BINDUNGSMOMENT_MOEGLICHKEIT, BINDUNGSMOMENTE,
+  ABENTEUER, ABENTEUER_TEXTE, AMTLICHER_GRUSS, AUSFLUG_SZENEN, GEGENSTAENDE, GERUECHTE, KARTE_LESEN_GRUENDE, PROBEN_KULISSEN, SCHATZSUCHEN, AUSFLUGSZIELE, BEMERKENSWERTE_MUTATIONEN, BINDUNGSMOMENT_MOEGLICHKEIT, BINDUNGSMOMENTE,
   BRIEF_ANREDE, BRIEF_TON, type Brief, type BriefArt, EIGENHEITEN, GEBAEUDE, GERAETE, HALT_TEXTE, HALTER, type Spielstand,
   type StartErgebnis, TAETIGKEITEN, TAG_TEXTE, TECHNIKEN, beendeWoche, briefAnrede, briefTon, deserialisiere, eigeneDrachen,
   festtageImJahr, festtagInWoche, lebensendeAlter, meldeFarbschlagAn, neuesSpiel, pruefeAusbau, pruefeAusbrueten, pruefeAusflug,
@@ -223,6 +223,7 @@ describe('Textregeln (ADR 0016)', () => {
     }
     const namen = [
       ...Object.values(GEGENSTAENDE).map((g) => g.name), ...Object.values(SCHATZSUCHEN).map((x) => x.name),
+      ...Object.values(ABENTEUER).map((a) => a.name),
       ...Object.values(PROBEN_KULISSEN).map((k) => k.name), ...Object.values(EXPEDITIONEN).map((x) => x.name),
       ...Object.values(REZEPTE).map((r) => r.name),
     ];

@@ -65,7 +65,7 @@ describe('Nr. 30: Wer ein Gerücht hört, liest es im Ergebnis', () => {
 });
 
 describe('Nr. 31: einem Gerücht nachgehen', () => {
-  const ankuendigend = new Set<GeruechtId>(SCHATZSUCHE_IDS.map((id) => SCHATZSUCHEN[id].geruecht));
+  const ankuendigend = new Set<GeruechtId>(SZENEN_KETTEN.map((k) => k.geruecht));
 
   it('ohne Gerücht keine Spur; mit Gerücht genau eine je ankündigendem Gerücht, am Ziel der nächsten Szene', () => {
     const { s, a } = gestuet();
@@ -74,7 +74,7 @@ describe('Nr. 31: einem Gerücht nachgehen', () => {
     const spuren = geruechtSpuren(alle, a);
     expect(new Set(spuren.map((x) => x.geruecht))).toEqual(ankuendigend);
     for (const sp of spuren) {
-      const erster = SCHATZSUCHE_IDS.map((id) => SCHATZSUCHEN[id]).find((d) => d.geruecht === sp.geruecht)!.schritte[0]!;
+      const erster = SZENEN_KETTEN.find((k) => k.geruecht === sp.geruecht)!.szenen[0]!;
       expect(sp.ziel).toBe(erster.ziel);
       expect(sp.text).toBe(GERUECHTE[sp.geruecht].text);
     }

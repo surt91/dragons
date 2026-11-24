@@ -310,6 +310,21 @@ export const ALLTAGSSZENEN: readonly AusflugSzeneDef[] = [
       },
     ],
   }),
+  S({
+    id: 'wald-vogelsang', ziel: 'wald', titel: 'Der Kreis ohne Vogelsang',
+    text: 'Unter den alten Buchen wird es plötzlich still. Kein Vogel singt, und auf den Farnen und Wurzeln schimmert ein feiner Schleier aus Reif. {name} hebt den Kopf und wittert.',
+    passtZu: { wesen: ['vorsichtig', 'neugierig'] },
+    wahl: [
+      {
+        text: 'Still weitergehen',
+        ergebnis: { text: 'Ihr geht schweigend aus der Kälte zurück in den grünen Wald. Erst am Waldrand schüttelt {name} die Flügel.', bindung: 1.5, aufdecken: 0.3 },
+      },
+      {
+        text: 'Den Reif prüfen',
+        ergebnis: { text: 'Der Reif ist trocken wie Staub und schmilzt an deiner Hand nicht. {name} schnaubt leise und tritt zurück.', stimmung: 1, bindung: 1 },
+      },
+    ],
+  }),
   // ------------------------------------------------------------ Küste
   S({
     id: 'kueste-ebbe', ziel: 'kueste', titel: 'Ebbe am Strand',
@@ -362,6 +377,21 @@ export const ALLTAGSSZENEN: readonly AusflugSzeneDef[] = [
           text: 'Der Fischer erzählt von Seedrachen aus seiner Jugend und von einem Wrack draußen in der Bucht. {name} hört zu, als verstünde {er} jedes Wort.',
           bindung: 1, aufdecken: 0.35, geruecht: 'wrack',
         },
+      },
+    ],
+  }),
+  S({
+    id: 'kueste-strandgut', ziel: 'kueste', titel: 'Die Strandgutsammlerin',
+    text: 'Eine alte Frau liest grüne Glaskugeln zwischen Treibholz auf. Sie winkt {name} zu und deutet hinüber zum schmalen Leuchtturm auf der Landzunge.',
+    passtZu: { eigenheiten: ['gesellig'], wesen: ['gelassen', 'neugierig'] },
+    wahl: [
+      {
+        text: 'Den Korb tragen helfen',
+        ergebnis: { text: '{name} hebt den Weidenkorb vorsichtig mit den Zähnen auf den Felsen. Die Alte schenkt euch zwei geräucherte Sprotten.', futter: 8, bindung: 1.5 },
+      },
+      {
+        text: 'Nach dem Leuchtturm fragen',
+        ergebnis: { text: '»Dort drüben brennt manchmal ein Licht«, murmelt sie, »aber das Öl wärmt niemanden.« {name} schaut lange übers Wasser.', bindung: 1, stimmung: 1, aufdecken: 0.3 },
       },
     ],
   }),
@@ -481,6 +511,21 @@ export const ALLTAGSSZENEN: readonly AusflugSzeneDef[] = [
       },
     ],
   }),
+  S({
+    id: 'ruinen-dohlen', ziel: 'ruinen', titel: 'Dohlen im Glockenstuhl',
+    text: 'Oben im zerbrochenen Giebel der Burgkapelle hängt eine große, stumme Glocke. Zwei schwarze Dohlen hüpfen über das Balkenwerk und keckern auf {name} hinab.',
+    passtZu: { wesen: ['neugierig', 'gelassen'], eigenheiten: ['sternengucker'] },
+    wahl: [
+      {
+        text: 'Hinauf zu den Dohlen',
+        ergebnis: { text: 'Die Dohlen flattern erst auf, dann setzt sich eine keck auf das Horn von {name}. In der Kapelle schimmert Moos.', bindung: 1.5, stimmung: 1, aufdecken: 0.3 },
+      },
+      {
+        text: 'In die Kapelle blicken',
+        ergebnis: { text: 'Der Wind streicht durch die leeren Bögen, doch die Glocke rührt sich nicht. {name} findet ein glattes Stück Kupfer unter den Steinen.', fundstueck: 'ein Stück grünes Kupfer aus der Burgkapelle', bindung: 1 },
+      },
+    ],
+  }),
   // ------------------------------------------------------------ Wolkenkamm (reitend)
   S({
     id: 'wolkenkamm-aufstieg', ziel: 'wolkenkamm', titel: 'Über den Wolken',
@@ -507,7 +552,10 @@ export const ALLTAGSSZENEN: readonly AusflugSzeneDef[] = [
     wahl: [
       {
         text: 'Landen und nachsehen',
-        ergebnis: { text: 'Im Horst liegt eine einzelne, glänzende Schuppe, größer als deine Hand. {name} schnuppert lange daran.', fundstueck: 'eine riesige alte Drachenschuppe vom Wolkenkamm', aufdecken: 0.3, bindung: 1 },
+        ergebnis: {
+          text: 'Im Horst liegt eine riesige Schuppe, älter als jeder Stein. Hier oben muss noch ein uralter Wilddrache leben. {name} schnuppert lange daran.',
+          fundstueck: 'eine riesige alte Drachenschuppe vom Wolkenkamm', aufdecken: 0.3, bindung: 1, geruecht: 'wilddrache',
+        },
       },
       {
         text: 'Weiterfliegen',

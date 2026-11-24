@@ -347,8 +347,13 @@ function abenteuerEintrag(stand: Spielstand, id: AbenteuerId): Omit<AbenteuerEin
   const abgeschlossen = abenteuerAbgeschlossen(id, a);
   const zustand: EintragZustand = abgeschlossen ? 'abgeschlossen' : schritte.length > 0 ? 'erlebt' : 'geruecht';
   const naechster = abgeschlossen ? null : naechsterSchritt(stand, naechsteSzeneDerKette(szenen, a));
-  const fundId = def.stationen.flatMap((st) => st.wahl).find((w) => w.ergebnis.besonderesFundstueck)?.ergebnis.besonderesFundstueck;
-  const fund = abgeschlossen && fundId ? fundAnzeige(stand, fundId) : null;
+  const fund = abgeschlossen
+    ? def.stationen.flatMap((st) => st.wahl)
+      .map((w) => w.ergebnis.besonderesFundstueck)
+      .filter((f): f is FundstueckId => f !== undefined)
+      .map((f) => fundAnzeige(stand, f))
+      .find((x) => x !== null) ?? null
+    : null;
   const notizen = anmerkungen(szenen.flatMap((x) => (a.erlebt[x.id] ? [{ def: x, e: a.erlebt[x.id]! }] : [])), abgeschlossen);
   const ersteSchritte = [...schritte].sort((x, y) => x.erstesMal.woche - y.erstesMal.woche);
   return {

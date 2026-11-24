@@ -135,6 +135,7 @@ export function rivalenPost(stand: Spielstand, woche: number): Spielstand {
   let s = stand;
   if (f) {
     let bereit = RIVALEN_MIT_GESICHT.flatMap((id) => {
+      if (!rivaleBegegnet(s, id)) return [];
       const a = anlassAmFesttag(s, f, id);
       return a && darfSchreiben(s, id, jahr, s.woche) && festerZufall(seed, `rivalenpost:${f.id}:${id}`).chance(RIVALEN_POST.chance)
         ? [{ id, a }] : [];

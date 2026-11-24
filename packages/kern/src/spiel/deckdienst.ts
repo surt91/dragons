@@ -66,7 +66,10 @@ function erzeugeDeckrued(seed: number, jahr: number, jahreszeit: Jahreszeit, nr:
     const zertifikate: Zertifikat[] = reinerbig.slice(0, n).map(([locus, allel]) => ({ typ: 'reinerbig', locus, allel }));
     const weitere = moeglicheZertifikate(d).filter((x) => !zertifikate.some((y) => JSON.stringify(y) === JSON.stringify(x)));
     while (zertifikate.length < n && weitere.length > 0) zertifikate.push(weitere.splice(z.ganzzahl(0, weitere.length - 1), 1)[0]!);
-    return { ...d, zertifikate, status: 'fremd', deckkatalog: `J${jahr}-${jahreszeit}`, lebensbuch: [{ woche: beginn, art: 'ankunft', text: `Deckrüde des Verbands aus ${zucht}.` }] };
+    return {
+      ...d, zertifikate, status: 'fremd', deckkatalog: `J${jahr}-${jahreszeit}`, herkunftGestuet: zucht,
+      lebensbuch: [{ woche: beginn, art: 'ankunft', text: `Deckrüde des Verbands aus ${zucht}.` }],
+    };
   });
 }
 

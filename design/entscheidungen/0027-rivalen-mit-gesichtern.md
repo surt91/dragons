@@ -79,3 +79,16 @@ Der Auftraggeber wünschte, einen der Wyvern-Züchter durch einen Himmelsdrachen
 ## Nachtrag 2026-11-17 (ADR 0030)
 
 Die Rivalen-Karte heißt jetzt **Dossier** und liegt im **Aktenschrank** des Kontors ([ADR 0030](0030-kontor-arbeitswand-pinnwand-aktenschrank.md)); der Reiter „Rivalen“ im Bücherregal ist entfallen. Eine Akte gibt es erst, wenn das Gestüt dem Rivalen begegnet ist (`rivaleBegegnet`, dieselbe Regel wie für Abschieds- und Vorstellungsbriefe); vorher liegt dort eine leere Mappe ohne Namen, und Rangliste, Anschlagbrett und Jahreswertung verweisen nicht auf ihn. Eine Galerie mit Porträts der Rivalen lehnte der Auftraggeber ab („Ich finde es komisch, Bilder der eigenen Rivalen aufzuhängen.“); Nachrichten über ihre Aushängeschilder hängen stattdessen als Zeitungsausschnitte an der Pinnwand.
+
+## Nachtrag 2026-11-24: Persönliche Erstbegegnung und Vorstellungs-Szene
+
+Bis hierher galt `rivaleBegegnet`, sobald ein Rivale nur irgendwo in demselben Achterfeld mitlief. Jetzt gilt ein Rivale erst dann als persönlich begegnet (`alleErstbegegnungen` / `stand.rivalen.begegnet`), wenn einer von drei Anlässen eintritt (`BEGEGNUNGS_ANLAESSE`):
+
+1. **Zweikampf (`zweikampf`):** direkter Kampf gegen den Rivalen im Ring (Ligakampf, danach ebenso Kampfturnier).
+2. **Gemeinsames Podest (`podest`):** eigener Drache und ein Drache des Rivalen stehen bei derselben Veranstaltung gemeinsam auf den Plätzen 1–3.
+3. **Deckdienst (`deckdienst`):** Verpaarung mit Gelege mit einem fremden Deckrüden aus dem Gestüt des Rivalen (`Drache.herkunftGestuet`).
+
+Konsequenzen:
+- **Einmalige Vorstellungs-Szene:** Beim ersten Treffen öffnet sich eine kurze Pergament-Szene (`RivalenVorstellungFenster`, `RIVALEN_VORSTELLUNG` je Charakterzug und Anlass — vorläufig, abzunehmen) mit Porträt, Siegel, Anlass und Verweis auf das neue Dossier im Aktenschrank; bei Auswertung am Festtag liegt sie unter Ergebnis/Preisverleihung, beim Deckdienst unter dem Ei-Fenster, bei Personal-Starts als Halt (`rivalenBegegnung`).
+- **Briefe erst nach Begegnung:** Auch Glückwünsche und Sticheleien (`rivalenPost`) schreiben Rivalen erst, wenn `rivaleBegegnet` gilt.
+- **Rückwärtskompatibilität ohne Versionssprung:** Ältere Spielstände ohne `stand.rivalen` bzw. `herkunftGestuet` leiten Zweikampf (`ligakampf`), gemeinsames Podest (auch aus archivierten Ranglisten, `ERGEBNIS_ARCHIV.podest = 3`) und Deckdienst (über `deckruedAusKatalog`) deterministisch nach.

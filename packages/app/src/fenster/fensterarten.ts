@@ -51,6 +51,7 @@ import PlaeneFenster from './PlaeneFenster.svelte';
 import PostFenster from './PostFenster.svelte';
 import PreisverleihungFenster from './PreisverleihungFenster.svelte';
 import RivaleFenster from './RivaleFenster.svelte';
+import RivalenVorstellungFenster from './RivalenVorstellungFenster.svelte';
 import ProbeFenster from './ProbeFenster.svelte';
 import SchubladenschrankFenster from './SchubladenschrankFenster.svelte';
 import SonnenwieseFenster from './SonnenwieseFenster.svelte';
@@ -156,6 +157,7 @@ const FENSTER: { readonly [A in FensterArt]: Eintrag<A> } = {
   finanzen: (_, schliessen) => zeige(FinanzenFenster, { schliessen }),
   notizbuch: (f, schliessen) => zeige(NotizbuchFenster, { reiter: f.reiter, schliessen }),
   rivale: (f, schliessen) => zeige(RivaleFenster, { rivaleId: f.rivaleId, schliessen }),
+  rivalenVorstellung: (f, schliessen) => zeige(RivalenVorstellungFenster, { rivaleId: f.rivaleId, schliessen }),
   pinnwand: (_, schliessen) => zeige(PinnwandFenster, { schliessen }),
   aktenschrank: (_, schliessen) => zeige(AktenschrankFenster, { schliessen }),
   sonnenwiese: (_, schliessen) => zeige(SonnenwieseFenster, { schliessen }),

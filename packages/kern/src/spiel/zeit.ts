@@ -20,6 +20,7 @@ import {
   unterbringung,
 } from './grundlagen.ts';
 import { ABSENDER, schreibeBrief } from './post.ts';
+import { RIVALEN_MIT_GESICHT, rivaleBegegnet, rivalenGestuet, zuechter, zuechterName } from './rivalen.ts';
 import {
   type EreignisArt, type Finanzen, type Halt, type HaltArt, type Spielstand, Spielfehler, type Wochenbericht, type Zeitraum,
   type ZeitraumEreignis,
@@ -160,6 +161,12 @@ function ereignisHalte(vorher: Spielstand, nachher: Spielstand, bericht: Wochenb
     liste.push(halt('bindungsmoment', `moment:${b.id}`, fuelleText(HALT_TEXTE.bindungsmoment, d ?? null, { stufe }), 'post', {
       briefId: b.id, ...(b.drachenId ? { drachenId: b.drachenId } : {}),
     }));
+  }
+  for (const id of RIVALEN_MIT_GESICHT) {
+    if (!rivaleBegegnet(vorher, id) && rivaleBegegnet(nachher, id)) {
+      const text = fuelleText(HALT_TEXTE.rivalenBegegnung, null, { zuechter: zuechterName(zuechter(id)!), gestuet: rivalenGestuet(id) });
+      liste.push(halt('rivalenBegegnung', `rivale:${id}`, text, 'rivale', { rivaleId: id }));
+    }
   }
   return liste;
 }

@@ -4,7 +4,8 @@
  * Spielregeln stehen im Kern, der Spielstand in spiel.svelte.ts.
  */
 import {
-  type Ausfuehrung, type Brief, type Halt, laufenderAusflug, offenerSelbstStart, preiseAmFesttag, pruefeWeiter, ungelesenePost, verpaareDrachen, werteStartAus,
+  type Ausfuehrung, type Brief, type Halt, type RivaleId, type RivalenErstbegegnung, laufenderAusflug, offenerSelbstStart, preiseAmFesttag,
+  pruefeWeiter, ungelesenePost, verpaareDrachen, werteStartAus,
 } from '@drachen/kern';
 import { type Aktion, type FensterAuftrag, type RaumId, wegklickbar } from './fenster.ts';
 import { haltZiel, rueckfragen } from './halte.ts';
@@ -23,6 +24,8 @@ class Oberflaeche {
   beschaeftigt = $state(false);
   /** Editor-Modus der Bühne (nur Entwicklung, `?editor`). */
   editor = $state(false);
+  /** Rivalen aus dem laufenden Festtag, deren Vorstellungs-Szene am Ende unter Ergebnis/Preisverleihung erscheint. */
+  private wartendeVorstellungen: RivaleId[] = [];
 
   get oben(): FensterAuftrag | undefined {
     return this.fenster.at(-1);
@@ -56,6 +59,7 @@ class Oberflaeche {
 
   betrete(raum: RaumId, parameter?: string): void {
     this.schliesseAlle();
+    this.wartendeVorstellungen = [];
     this.status = null;
     navigation.betrete(raum, parameter);
   }
@@ -82,6 +86,7 @@ class Oberflaeche {
    */
   verpaare(mutter: string, vater: string): boolean {
     const r = spiel.tueMit((st) => verpaareDrachen(st, mutter, vater), (x) => x.ergebnis.text);
+    if (r?.neuerRivale) this.oeffne({ art: 'rivalenVorstellung', rivaleId: r.neuerRivale.rivale });
     const ei = r?.ergebnis.eier[0];
     if (ei && spiel.stand.eier[ei.id]) this.oeffne({ art: 'ei', eiId: ei.id });
     return r !== null;
@@ -138,7 +143,10 @@ class Oberflaeche {
     const momente: string[] = [];
     if (selbst) {
       const r = spiel.tueMit((st) => werteStartAus(st, selbst.startId, selbst.ausfuehrung));
-      if (r) momente.push(...r.bindungsmomente.map((b) => b.id));
+      if (r) {
+        momente.push(...r.bindungsmomente.map((b) => b.id));
+        this.merkeVorstellungen(r.neueRivalen);
+      }
       const naechster = offenerSelbstStart(spiel.stand, festtagId);
       if (naechster) {
         this.ersetzeOderOeffne({ art: 'minispiel', startId: naechster });
@@ -147,17 +155,34 @@ class Oberflaeche {
       }
     }
     for (const start of spiel.stand.wettbewerb.offeneStarts.filter((x) => x.festtag === festtagId && x.fuehrung === 'personal')) {
-      spiel.tueMit((st) => werteStartAus(st, start.id, 'coach'));
+      const r = spiel.tueMit((st) => werteStartAus(st, start.id, 'coach'));
+      if (r) this.merkeVorstellungen(r.neueRivalen);
     }
-    // Nach Siegen folgt auf das Ergebnis die Preisverleihung (Spieltest 2, Nr. 24): Sie liegt unter dem Ergebnis und
-    // erscheint, sobald man es schließt.
-    if (preiseAmFesttag(spiel.stand, festtagId).length > 0) {
-      this.ersetzeOderOeffne({ art: 'preisverleihung', anlass: { art: 'festtag', festtagId } });
-      this.oeffne({ art: 'ergebnis', festtagId });
-    } else {
-      this.ersetzeOderOeffne({ art: 'ergebnis', festtagId });
+    const vorstellungen = this.wartendeVorstellungen;
+    this.wartendeVorstellungen = [];
+    // Nach Siegen folgt auf das Ergebnis die Preisverleihung (Spieltest 2, Nr. 24), darunter eine neue Vorstellung;
+    // ganz oben liegen die Bindungsmomente.
+    const stapel: FensterAuftrag[] = [
+      ...vorstellungen.map((rivaleId): FensterAuftrag => ({ art: 'rivalenVorstellung', rivaleId })),
+      ...(preiseAmFesttag(spiel.stand, festtagId).length > 0
+        ? [{ art: 'preisverleihung', anlass: { art: 'festtag', festtagId } } as const] : []),
+      { art: 'ergebnis', festtagId },
+      ...momente.map((briefId): FensterAuftrag => ({ art: 'bindungsmoment', briefId })),
+    ];
+    this.oeffneStapel(stapel);
+  }
+
+  private merkeVorstellungen(neue: readonly RivalenErstbegegnung[]): void {
+    for (const e of neue) {
+      if (!this.wartendeVorstellungen.includes(e.rivale)) this.wartendeVorstellungen.push(e.rivale);
     }
-    for (const id of momente) this.oeffne({ art: 'bindungsmoment', briefId: id });
+  }
+
+  private oeffneStapel(liste: readonly FensterAuftrag[]): void {
+    const [erstes, ...rest] = liste;
+    if (!erstes) return;
+    this.ersetzeOderOeffne(erstes);
+    for (const f of rest) this.oeffne(f);
   }
 
   /** Ersetzt das oberste Fenster, wenn es sich nicht wegklicken lässt (laufendes Minispiel), sonst öffnet es ein neues. */

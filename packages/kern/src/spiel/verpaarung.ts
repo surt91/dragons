@@ -12,8 +12,9 @@ import {
   type PartnerArt, deckruedAusKatalog, mitPartner, partnerArt, partnerGebuehr, pruefePartner,
 } from './deckdienst.ts';
 import { freieNester, istZuchtreif, kalender, mitDrache, zufallsstrom } from './grundlagen.ts';
-import { type Drache, type Ei, type Spielstand, Spielfehler } from './typen.ts';
+import { type Drache, type Ei, type RivalenErstbegegnung, type Spielstand, Spielfehler } from './typen.ts';
 import { gelegeChance, gelegeSpanne, legeEier } from './zucht.ts';
+import { merkeRivalenBegegnungen, rivaleMitGesicht } from './rivalen.ts';
 import { abwesenheitsGrund } from './unterwegs.ts';
 
 /** Prüft eine Verpaarung; liefert den Grund, warum sie nicht geht, oder `null`. */
@@ -97,7 +98,9 @@ export interface Verpaarungsergebnis {
  * kommt dieser als fremdes Tier in Spielstand und Stammbaum; Rückdeckung und Deckrüde kosten bei einem Gelege die
  * Deckgebühr.
  */
-export function verpaareDrachen(stand: Spielstand, mutterId: string, vaterId: string): { stand: Spielstand; ergebnis: Verpaarungsergebnis } {
+export function verpaareDrachen(
+  stand: Spielstand, mutterId: string, vaterId: string,
+): { stand: Spielstand; ergebnis: Verpaarungsergebnis; neuerRivale: RivalenErstbegegnung | null } {
   const grund = pruefeVerpaarung(stand, mutterId, vaterId);
   if (grund) throw new Spielfehler('verpaarungNichtMoeglich', grund);
   const art = partnerArt(stand, vaterId)!;
@@ -118,7 +121,19 @@ export function verpaareDrachen(stand: Spielstand, mutterId: string, vaterId: st
         erfolg: false, eier: [], gebuehr: 0,
         text: `${m.rufname} und ${v.rufname}: diesmal kein Gelege.${kosten} Nächste Woche könnt ihr es wieder versuchen.`,
       },
+      neuerRivale: null,
     };
+  }
+  let neuerRivale: RivalenErstbegegnung | null = null;
+  if (art === 'deckrued') {
+    const gestuet = v.herkunftGestuet ?? deckruedAusKatalog(s.zufall.seed, v.id)?.herkunftGestuet;
+    const rivale = gestuet ? rivaleMitGesicht(gestuet) : null;
+    if (rivale) {
+      // Vor dem Eintragen des Deckakts prüfen, sonst leitet `alleErstbegegnungen` ihn gleich selbst ab.
+      const merke = merkeRivalenBegegnungen(s, [{ rivale, anlass: 'deckdienst', woche: s.woche, drache: v.rufname, unser: m.rufname }]);
+      s = merke.stand;
+      neuerRivale = merke.neu[0] ?? null;
+    }
   }
   if (art === 'deckrued' && !s.drachen[v.id]) {
     s = mitDrache({ ...s, stammbaum: trageEin(s.stammbaum, v.id) }, v);
@@ -140,5 +155,6 @@ export function verpaareDrachen(stand: Spielstand, mutterId: string, vaterId: st
       erfolg: true, eier: r.eier, gebuehr: art === 'eigen' ? 0 : gebuehr,
       text: `${m.rufname} hat ${anzahl === 1 ? 'ein Ei' : `${anzahl} Eier`} gelegt, ${anzahl === 1 ? 'es wartet' : 'sie warten'} im Bruthaus.${deck}`,
     },
+    neuerRivale,
   };
 }

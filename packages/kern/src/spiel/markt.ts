@@ -20,7 +20,7 @@ import { SELTENE_ARTEN, type SpielArt, VERBREITETE_ARTEN } from './daten/arten.t
 import { standardtreue } from './standard.ts';
 import { stellwerte } from './stellwerte.ts';
 import { erloesFaktor } from './zucht.ts';
-import { zuchtRuf } from './wettbewerb.ts';
+import { zuchtRuf } from './wettbewerb-ruf.ts';
 import {
   type Angebot, DISZIPLINEN, type Drache, type Lebensphase, type Spielstand, Spielfehler, type Zertifikat,
 } from './typen.ts';

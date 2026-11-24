@@ -272,14 +272,16 @@ export {
   type Rasterort, type StueckArt, type ErinnerungsArt, type WandstueckBedingung, type WandstueckId,
 } from './daten/trophaeenzimmer.ts';
 export {
-  ZUECHTER, LAUFBAHN, AUSHAENGESCHILD, RIVALEN_POST, RIVALEN_BRIEFE, RIVALEN_ANLASS, type ZuechterDef, type Charakterzug, type Laufbahnphase,
-  type LaufbahnDef, type RivalenAnlass, type BriefVorlage,
+  ZUECHTER, LAUFBAHN, AUSHAENGESCHILD, RIVALEN_POST, RIVALEN_BRIEFE, RIVALEN_ANLASS, BEGEGNUNGS_ANLAESSE, BEGEGNUNG_LABEL, RIVALEN_VORSTELLUNG,
+  type ZuechterDef, type Charakterzug, type Laufbahnphase, type LaufbahnDef, type RivalenAnlass, type BriefVorlage,
+  type BegegnungsAnlass, type VorstellungsVorlage,
 } from './daten/rivalen.ts';
 export {
-  RIVALEN_MIT_GESICHT, bekannteRivalen, rivaleBegegnet, istRivaleId, rivaleMitGesicht, aushaengeschildImBrief, rivalenGestuet, zuechter, zuechterName, aushaengeschild, aushaengeschildGeneration,
+  RIVALEN_MIT_GESICHT, bekannteRivalen, rivaleBegegnet, ersteBegegnung, merkeRivalenBegegnungen, rivalenVorstellung,
+  istRivaleId, rivaleMitGesicht, aushaengeschildImBrief, rivalenGestuet, zuechter, zuechterName, aushaengeschild, aushaengeschildGeneration,
   fruehereAushaengeschilder, aushaengeschilderImFeld, aushaengeschildFuer, istAushaengeschild, mitAushaengeschildern, rivalenBilanz, rivalenKarte,
   rivalenUebersicht, rivalenAkten, type RivalenAkten, type Aushaengeschild, type AushaengeschildImJahr, type AushaengeschildImFeld, type Ausgang,
-  type RivalenBegegnung, type RivalenBilanz, type RivalenKarte,
+  type RivalenBegegnung, type RivalenBilanz, type RivalenKarte, type RivalenVorstellung,
 } from './rivalen.ts';
 export { rivalenPost } from './rivalen-post.ts';
 export {

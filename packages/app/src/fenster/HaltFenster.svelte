@@ -43,7 +43,7 @@
   const SYMBOL: Readonly<Record<HaltArt, string>> = {
     festtag: 'pokal', jahreszeit: 'kalender', verpaarung: 'herz', gelege: 'ei', schlupf: 'ei', namenGeben: 'stift',
     phasenwechsel: 'drache', erwachsen: 'drache', zuchtreif: 'drache', kinderstube: 'drache', brief: 'buch', farbschlag: 'farbe',
-    warnung: 'warnung', abschied: 'buch', bindungsmoment: 'herzVoll', rueckkehr: 'karte',
+    warnung: 'warnung', abschied: 'buch', bindungsmoment: 'herzVoll', rueckkehr: 'karte', rivalenBegegnung: 'person',
   };
   const ERGEBNIS_SYMBOL = {
     eiVerfallen: 'ei', jahreszeit: 'kalender', lehrauftrag: 'stern', markt: 'waage',

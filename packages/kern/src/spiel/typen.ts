@@ -5,7 +5,7 @@
 import type { Stammbaum } from '../abstammung.ts';
 import type { ArtId } from '../daten/referenz-aussehen.ts';
 import type { SpielArt } from './daten/arten.ts';
-import type { RivalenAnlass } from './daten/rivalen.ts';
+import type { BegegnungsAnlass, RivalenAnlass } from './daten/rivalen.ts';
 import type { Ligaausgang, RivaleId } from './daten/wettbewerb.ts';
 import type { FundstueckId } from './daten/trophaeenzimmer.ts';
 import type { BeinameId, GegenstandId, GeruechtId } from './daten/abenteuer.ts';
@@ -268,6 +268,8 @@ export interface Drache {
   readonly besonderheit?: EiBesonderheit;
   /** Deckrüde des Verbands: Katalog-Eintrag (Jahr und Jahreszeit), aus dem er stammt. */
   readonly deckkatalog?: string;
+  /** Herkunftsgestüt eines fremden Deckrüden (für die persönliche Rivalen-Begegnung ohne Namenszerlegung). */
+  readonly herkunftGestuet?: string;
   /** Techniken (ADR 0013): Fortschritt in geübten Tagen je Technik (`TECHNIKEN`); ab `TECHNIK.tage` gelernt. */
   readonly techniken?: Readonly<Record<string, number>>;
   /** Schauvorbereitung für einen Festtag (besondere Tage): Glanz und Präsentation, wirkt nur dort. */
@@ -804,6 +806,11 @@ export interface Spielstand {
    * und noch keine Expedition versucht.
    */
   readonly expeditionen?: ExpeditionsStand;
+  /**
+   * Erste persönliche Begegnungen mit Rivalen-Gestüten (Zweikampf, gemeinsames Podest, Deckdienst). Fehlt bei älteren
+   * Ständen – dort werden frühere Begegnungen aus den Ergebnissen und Deckakten abgeleitet.
+   */
+  readonly rivalen?: RivalenStand;
   /** Briefe, neueste zuletzt. */
   readonly post: readonly Brief[];
   readonly ahnengalerie: readonly AhnenEintrag[];
@@ -1013,14 +1020,33 @@ export interface TrophaeenzimmerStand {
   readonly gemalt: readonly Erinnerung[];
 }
 
+/** Erste persönliche Begegnung mit einem Rivalen mit Züchter. */
+export interface RivalenErstbegegnung {
+  readonly rivale: RivaleId;
+  readonly anlass: BegegnungsAnlass;
+  readonly woche: number;
+  readonly veranstaltungId?: string;
+  /** Name des gegnerischen Drachen bzw. Deckrüden bei dieser Begegnung. */
+  readonly drache?: string;
+  /** Rufname des beteiligten eigenen Drachen. */
+  readonly unser?: string;
+}
+
+/** Gespeicherte Erstbegegnungen mit Rivalen. */
+export interface RivalenStand {
+  readonly begegnet: Readonly<Partial<Record<RivaleId, RivalenErstbegegnung>>>;
+}
+
 /** Warum „Weiter“ anhält (ADR 0013). */
 export type HaltArt =
   | 'festtag' | 'jahreszeit' | 'verpaarung' | 'gelege' | 'schlupf' | 'namenGeben' | 'phasenwechsel' | 'erwachsen'
-  | 'zuchtreif' | 'kinderstube' | 'brief' | 'farbschlag' | 'warnung' | 'abschied' | 'bindungsmoment' | 'rueckkehr';
+  | 'zuchtreif' | 'kinderstube' | 'brief' | 'farbschlag' | 'warnung' | 'abschied' | 'bindungsmoment' | 'rueckkehr'
+  | 'rivalenBegegnung';
 
 /** Wohin die App führt, um den Halt zu behandeln. */
 export type HaltOrt =
-  | 'anschlagbrett' | 'jahreszeitplan' | 'bruthaus' | 'kinderstube' | 'box' | 'post' | 'verbandshaus' | 'kontor' | 'stall';
+  | 'anschlagbrett' | 'jahreszeitplan' | 'bruthaus' | 'kinderstube' | 'box' | 'post' | 'verbandshaus' | 'kontor' | 'stall'
+  | 'rivale';
 
 export interface Halt {
   readonly art: HaltArt;
@@ -1036,6 +1062,7 @@ export interface Halt {
   readonly eiId?: string;
   readonly festtagId?: string;
   readonly briefId?: string;
+  readonly rivaleId?: RivaleId;
 }
 
 export interface Finanzen {

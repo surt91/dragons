@@ -187,6 +187,118 @@ export interface BriefVorlage {
   readonly text: string;
 }
 
+/**
+ * Wodurch das Gestüt einem Rivalen mit Züchter zum ersten Mal persönlich begegnet (`BEGEGNUNG_LABEL`,
+ * `RIVALEN_VORSTELLUNG`): im direkten Kampf im Ring, gemeinsam unter den ersten drei auf dem Podest oder über einen
+ * Deckrüden aus seinem Gestüt.
+ */
+export const BEGEGNUNGS_ANLAESSE = ['zweikampf', 'podest', 'deckdienst'] as const;
+export type BegegnungsAnlass = (typeof BEGEGNUNGS_ANLAESSE)[number];
+
+export const BEGEGNUNG_LABEL = {
+  zweikampf: 'Im Ring begegnet',
+  podest: 'Gemeinsam auf dem Podest',
+  deckdienst: 'Über den Deckdienst',
+} as const satisfies Readonly<Record<BegegnungsAnlass, string>>;
+
+export interface VorstellungsVorlage {
+  readonly titel: string;
+  readonly text: string;
+}
+
+/**
+ * Persönliche Vorstellungs-Szene bei der ersten Begegnung (je Charakterzug und Anlass, vorläufig, abzunehmen).
+ * Platzhalter: `{gestuet}` (eigenes Gestüt), `{unser}` (eigener Drache bzw. Stute beim Deckdienst),
+ * `{drache}` (gegnerischer Drache bzw. Deckrüde), `{imWettbewerb}` (nur bei `zweikampf` und `podest`).
+ */
+export const RIVALEN_VORSTELLUNG = {
+  stolz: {
+    zweikampf: {
+      titel: 'Am Kampfring',
+      text: 'Nach dem letzten Gong tritt Gräfin Adelheid an die Brüstung und mustert {unser} mit kühlem Blick.\n\n'
+        + '„Ich bin Adelheid von Ammerland. Wer {imWettbewerb} gegen {drache} im Ring besteht, dessen Namen behält man sich in Haus Ammerland – {gestuet}, nicht wahr?“',
+    },
+    podest: {
+      titel: 'Auf dem Siegertreppchen',
+      text: 'Am Rand des Podests neigt Gräfin Adelheid knapp den Kopf, während {drache} und {unser} {imWettbewerb} nebeneinander geehrt werden.\n\n'
+        + '„Haus Ammerland teilt das Podest nicht mit jedem, {gestuet}. Dein {unser} zeigt Haltung – wir werden uns noch oft sehen.“',
+    },
+    deckdienst: {
+      titel: 'Ein Wort zum Stammbuch',
+      text: 'Mit der Bestätigung des Verbands trifft eine knappe Botschaft aus Haus Ammerland auf {gestuet} ein.\n\n'
+        + '„{drache} stammt aus unserer ältesten Linie. Ich bin gespannt, was deine {unser} daraus macht – auf einen würdigen Jahrgang.“',
+    },
+  },
+  altmeister: {
+    zweikampf: {
+      titel: 'Am Rand des Rings',
+      text: 'Bertram Glutgrund lehnt gelassen am Pfosten, als {unser} und {drache} {imWettbewerb} den Ring verlassen.\n\n'
+        + '„Guter Gang, {gestuet}. Ich heiße Bertram Glutgrund. Wer mit meinem {drache} die Bänder kreuzt, gehört für mich von heute an dazu.“',
+    },
+    podest: {
+      titel: 'Nach der Ehrung',
+      text: 'Als ihr {imWettbewerb} vom Podest steigt, nickt Bertram Glutgrund {unser} anerkennend zu und streicht seinem {drache} über den Kamm.\n\n'
+        + '„Man sieht selten zwei so ruhige Drachen oben stehen. Ich bin Bertram aus Glutgrund – gut gemacht.“',
+    },
+    deckdienst: {
+      titel: 'Gruß vom Brutfeuer',
+      text: 'Ein kurzer Zettel in derber Handschrift begleitet den Verbandsvermerk für {drache}.\n\n'
+        + '„Bertram Glutgrund hier. Deine {unser} und unser {drache} passen gut zusammen – halte den Brutofen warm, {gestuet}.“',
+    },
+  },
+  ehrgeizig: {
+    zweikampf: {
+      titel: 'Nach dem Schlussgong',
+      text: 'Ricarda Kaltfurt klappt ihr kleines Notizbuch zu und tritt rasch neben deinen Stallplatz {imWettbewerb}.\n\n'
+        + '„Ricarda Kaltfurt. {unser} gegen {drache} steht jetzt in meinem Buch – ab heute merke ich mir jedes Ergebnis von {gestuet}.“',
+    },
+    podest: {
+      titel: 'Ein Blick nach vorn',
+      text: 'Noch während {drache} und {unser} {imWettbewerb} ihre Schleifen tragen, zieht Ricarda Kaltfurt ihre Handschuhe fest.\n\n'
+        + '„Starker Auftritt, {gestuet}. Ich bin Ricarda vom Zwinger Kaltfurt – genießt den Platz, denn beim nächsten Fest stehen wir davor.“',
+    },
+    deckdienst: {
+      titel: 'Ein Blutband zwischen den Ställen',
+      text: 'Aus Zwinger Kaltfurt erreicht {gestuet} eine knappe Nachricht zur Verpaarung mit {drache}.\n\n'
+        + '„Ricarda Kaltfurt hier. Mit {drache} bekommst du bestes Blut für {unser} – vergiss nicht, mir zu zeigen, was daraus wird.“',
+    },
+  },
+  gelehrt: {
+    zweikampf: {
+      titel: 'Mit Feder und Maßband',
+      text: 'Dr. Ottilie Silberquell steckt ihren Stift weg und tritt {imWettbewerb} höflich auf dich zu.\n\n'
+        + '„Dr. Ottilie Silberquell, sehr erfreut. Der Kampf zwischen {unser} und {drache} wirft interessante Fragen über deine Zucht auf {gestuet} auf.“',
+    },
+    podest: {
+      titel: 'Neben dem Podest',
+      text: 'Nach der Siegerehrung {imWettbewerb} notiert Dr. Ottilie Silberquell noch schnell die Abstände zwischen {unser} und {drache}.\n\n'
+        + '„Gestatte, Ottilie Silberquell. Zwei solche Ergebnisse auf einem Podest sind kein Zufall – über {gestuet} werde ich künftig genau Buch führen.“',
+    },
+    deckdienst: {
+      titel: 'Zur Linienführung',
+      text: 'Zusammen mit dem Deckschein von {drache} schickt Dr. Ottilie Silberquell eine sauber beschriftete Karte.\n\n'
+        + '„Die Paarung zwischen {unser} und unserem {drache} verspricht aufschlussreiche Merkmale. Ich bin Ottilie Silberquell – berichte mir gern vom Gelege!“',
+    },
+  },
+  gemuetlich: {
+    zweikampf: {
+      titel: 'Handschlag am Ring',
+      text: 'Jakob Wolkenweid lacht breit und klopft dir {imWettbewerb} herzlich auf die Schulter.\n\n'
+        + '„Das hat gekracht zwischen {unser} und unserem {drache}! Ich bin Jakob Wolkenweid – nach so einem Kampf sind wir keine Fremden mehr.“',
+    },
+    podest: {
+      titel: 'Oben auf dem Treppchen',
+      text: 'Jakob Wolkenweid strahlt übers ganze Gesicht, als {drache} und {unser} {imWettbewerb} auf dem Podest stehen.\n\n'
+        + '„Na sowas, Hof Wolkenweid und {gestuet} Seite an Seite! Ich bin der Jakob – beim nächsten Fest trinken wir einen Most darauf.“',
+    },
+    deckdienst: {
+      titel: 'Gute Nachbarschaft',
+      text: 'Aus Hof Wolkenweid kommt mit der Deckbestätigung für {drache} ein warmer Gruß nach {gestuet}.\n\n'
+        + '„Schön, dass deine {unser} sich unseren {drache} ausgesucht hat! Ich bin Jakob Wolkenweid – auf prächtige Eier im Nest.“',
+    },
+  },
+} as const satisfies Readonly<Record<Charakterzug, Readonly<Record<BegegnungsAnlass, VorstellungsVorlage>>>>;
+
 /** Mindestens eine Fassung je Anlass; ein Rivale schreibt sie der Reihe nach (`rivalenPost`), so wiederholt sich keiner gleich. */
 export type BriefFassungen = readonly [BriefVorlage, ...BriefVorlage[]];
 

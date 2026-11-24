@@ -146,6 +146,8 @@ export type FensterAuftrag =
    * Bilanz und frühere Aushängeschilder. Eine Akte gibt es erst, wenn das Gestüt dem Rivalen begegnet ist.
    */
   | { art: 'rivale'; rivaleId: RivaleId }
+  /** Persönliche Vorstellungs-Szene beim ersten Treffen mit einem Rivalen (Zweikampf, Podest, Deckdienst). */
+  | { art: 'rivalenVorstellung'; rivaleId: RivaleId }
   /** Übersicht der Pinnwand im Kontor (ADR 0030): alles Laufende in Gruppen, jede Zeile führt zur Quelle. */
   | { art: 'pinnwand' }
   /** Aktenschrank im Kontor (ADR 0030): die Dossiers der Rivalen, denen das Gestüt begegnet ist. */
@@ -187,7 +189,7 @@ const WEGKLICKBAR: { readonly [A in FensterArt]: boolean } = {
   // der Übungslauf hat keine Folgen und lässt sich jederzeit beenden
   uebungslauf: true,
   ergebnis: true, preisverleihung: true, post: true, brief: true, kalender: true, einraeumen: true, truhe: true, schubladenschrank: true,
-  erinnerung: true, wandstueck: true, stueck: true, finanzen: true, notizbuch: true, rivale: true, pinnwand: true, aktenschrank: true, sonnenwiese: true,
+  erinnerung: true, wandstueck: true, stueck: true, finanzen: true, notizbuch: true, rivale: true, rivalenVorstellung: true, pinnwand: true, aktenschrank: true, sonnenwiese: true,
   menue: true, einstieg: true,
   // Gründen ohne Siegel: Beim ersten Start geht es klassisch weiter, sonst bleibt der laufende Stand
   gruenden: true,
@@ -326,6 +328,7 @@ const KURZTEXT: { readonly [A in FensterArt]: KurztextLeser<A> } = {
   finanzen: nurArt('finanzen'),
   notizbuch: (wert) => ({ art: 'notizbuch', ...(istNotizbuchReiter(wert) ? { reiter: wert } : {}) }),
   rivale: (wert) => (istRivaleId(wert) ? { art: 'rivale', rivaleId: wert } : null),
+  rivalenVorstellung: (wert) => (istRivaleId(wert) ? { art: 'rivalenVorstellung', rivaleId: wert } : null),
   pinnwand: nurArt('pinnwand'),
   aktenschrank: nurArt('aktenschrank'),
   sonnenwiese: nurArt('sonnenwiese'),

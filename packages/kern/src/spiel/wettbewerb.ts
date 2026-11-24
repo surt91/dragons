@@ -35,14 +35,17 @@ import { ABSENDER, schreibeBrief } from './post.ts';
 import { schreibeBindungsmomente } from './bindungsmomente.ts';
 import {
   type Begegnung, type Bindungsstufe, type Brief, type Disziplin, type Drache, type Fuehrung, type Gegner, type Korridor, type Liga,
-  type Personal, type Platzierung, type Spielstand, Spielfehler, type Start, type StartErgebnis, type Stimmung,
+  type Personal, type Platzierung, type RivalenErstbegegnung, type Spielstand, Spielfehler, type Start, type StartErgebnis, type Stimmung,
 } from './typen.ts';
 import {
   type KorridorEinfluss, type Minispielaufgabe, coachP, ergebnisImKorridor, erwartungP, gegnerImFeld, gegnerfeld, imKorridor, kampfBeiP,
   kampfAusZuegen, kampfgegnerIndex, korridorEinfluesse, direktesErgebnis, runde, startbedingungen,
 } from './wettbewerb-wertung.ts';
 import type { KampfZug } from './minispiele/kampf.ts';
-import { type AushaengeschildImFeld, aushaengeschildFuer, aushaengeschilderImFeld, istAushaengeschild, mitAushaengeschildern } from './rivalen.ts';
+import {
+  type AushaengeschildImFeld, aushaengeschildFuer, aushaengeschilderImFeld, istAushaengeschild, merkeRivalenBegegnungen, mitAushaengeschildern,
+  rivaleMitGesicht,
+} from './rivalen.ts';
 import { stellwerte } from './stellwerte.ts';
 import { direktKennzeichen, ehrenplatz, ergebnisText, gespeichertesErgebnisText, inHeutigerEinheit, ordnung, ordnungFuer, platzUnter } from './wettbewerb-einheit.ts';
 import { ligaausgangAus } from './wettbewerb-kampf.ts';
@@ -473,7 +476,7 @@ export type Ausfuehrung = number | 'coach' | { readonly zeit: number } | { reado
  */
 export function werteStartAus(
   stand: Spielstand, startId: string, ausfuehrung: Ausfuehrung,
-): { stand: Spielstand; ergebnis: StartErgebnis; bindungsmomente: Brief[] } {
+): { stand: Spielstand; ergebnis: StartErgebnis; bindungsmomente: Brief[]; neueRivalen: readonly RivalenErstbegegnung[] } {
   const start = stand.wettbewerb.offeneStarts.find((s) => s.id === startId);
   if (!start) throw new Spielfehler('unbekannterStart', `Start ${startId} ist nicht offen.`);
   const v = veranstaltung(start.veranstaltungId);
@@ -565,6 +568,9 @@ export function werteStartAus(
   // Ein selbst geführter Start kann einen Bindungsmoment auslösen (Brief; die App zeigt ihn als Fenster).
   const momente = schreibeBindungsmomente(s);
   s = momente.stand;
+  // Erstbegegnungen vor dem Eintragen des neuen Ergebnisses prüfen (sonst leitet `alleErstbegegnungen` es schon ab).
+  const begegnung = merkeRivalenBegegnungen(s, rivalenKandidaten(s.zufall.seed, v, x, start.woche, ergebnis));
+  s = begegnung.stand;
   const rufAenderung = w.felder.rufAenderung;
   s = {
     ...s,
@@ -599,7 +605,35 @@ export function werteStartAus(
       ...(folgen.length > 0 ? { folgen } : {}),
     });
   }
-  return { stand: s, ergebnis, bindungsmomente: momente.briefe };
+  return { stand: s, ergebnis, bindungsmomente: momente.briefe, neueRivalen: begegnung.neu };
+}
+
+/** Rivalen-Kandidaten einer Veranstaltung: im Zweikampf der Gegner, sonst gemeinsame Podestplätze (Platz 1–3). */
+function rivalenKandidaten(
+  seed: number, v: Veranstaltung, drache: Drache, woche: number, ergebnis: StartErgebnis,
+): RivalenErstbegegnung[] {
+  if (ergebnis.ligakampf) {
+    const g = rivaleMitGesicht(ergebnis.ligakampf.gegner.gestuet);
+    return g ? [{ rivale: g, anlass: 'zweikampf', woche, veranstaltungId: v.id, drache: ergebnis.ligakampf.gegner.name, unser: drache.rufname }] : [];
+  }
+  const platz = ehrenplatz(ergebnis);
+  if (platz === null || platz > ERGEBNIS_ARCHIV.podest) return [];
+  const schilder = aushaengeschilderImFeld(seed, v);
+  const vor = ordnungFuer(ergebnis);
+  const liste: RivalenErstbegegnung[] = [];
+  for (const x of ergebnis.rangliste) {
+    if (x.eigen) continue;
+    const seinPlatz = x.platz ?? 1 + ergebnis.rangliste.filter((y) => vor(y, x) < 0).length;
+    if (seinPlatz > ERGEBNIS_ARCHIV.podest) continue;
+    const g = rivaleMitGesicht(x.gestuet);
+    if (!g) continue;
+    const schild = schilder.find((a) => istAushaengeschild(a, x));
+    liste.push({
+      rivale: g, anlass: 'podest', woche, veranstaltungId: v.id,
+      drache: schild ? schild.imJahr.schild.name : x.name, unser: drache.rufname,
+    });
+  }
+  return liste;
 }
 
 /** Was eine Wertung je Modus zum Ergebnis beiträgt (`werteStartAus`). */

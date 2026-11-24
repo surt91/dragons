@@ -9,7 +9,8 @@
 -->
 <script lang="ts">
   import {
-    ARTEN, AUSHAENGESCHILD, type Ausgang, DISZIPLIN_NAMEN, LAUFBAHN, LIGEN, type RivaleId, kalender, JAHRESZEIT_NAMEN, rivaleBegegnet, rivalenKarte,
+    ARTEN, AUSHAENGESCHILD, type Ausgang, DISZIPLIN_NAMEN, LAUFBAHN, LIGEN, type RivaleId, kalender, JAHRESZEIT_NAMEN, rivaleBegegnet,
+    rivalenKarte, rivalenVorstellung,
   } from '@drachen/kern';
   import Fenster from './Fenster.svelte';
   import Portraet from './Portraet.svelte';
@@ -32,6 +33,7 @@
   let { rivaleId, schliessen }: Props = $props();
   const s = $derived(spiel.stand);
   const k = $derived(rivaleBegegnet(s, rivaleId) ? rivalenKarte(s, rivaleId) : null);
+  const vorstellung = $derived(k ? rivalenVorstellung(s, rivaleId) : null);
   /** Zurück in den Aktenschrank: liegt er darunter, nur schließen. */
   const zumAktenschrank = (): void => {
     if (oberflaeche.fenster.at(-2)?.art === 'aktenschrank') schliessen();
@@ -57,6 +59,7 @@
     {/snippet}
     <div class="rivalenkarte" data-rivalenkarte={k.id}>
       <p class="rivale-rede">{k.zuechter.beschreibung}</p>
+      {#if vorstellung}<p class="klein leise" data-erstbegegnung>Erste Begegnung: {vorstellung.anlassLabel} · {wann(vorstellung.begegnung.woche)}</p>{/if}
 
       <section class="rivale-schild" aria-label="Aushängeschild">
         <h3><Piktogramm name="stern" /> Aushängeschild<Info von="aushaengeschild" /></h3>

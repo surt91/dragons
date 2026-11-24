@@ -956,9 +956,9 @@ test('Rivalen: Aushängeschild am Anschlagbrett und in der Rangliste, Dossier, B
   pruefe(await s.klickeKnopf('Letzte Ergebnisse'), 'Anschlagbrett → letzte Ergebnisse');
   pruefe(ergebnisTitel(await s.warteAufFenster(ergebnisTitel, 5000)), 'Ergebnisfenster des letzten Festtags');
   await s.auswerten(`document.querySelectorAll('[data-fensterschicht] details').forEach((d) => { d.open = true; })`);
-  pruefe((await s.zaehle('[data-fensterschicht] [data-rangliste] [data-aushaengeschild]')) > 0, 'in der Rangliste steht ein Aushängeschild');
+  pruefe((await s.zaehle('[data-fensterschicht] [data-rangliste] button[data-aushaengeschild]')) > 0, 'in der Rangliste steht ein Aushängeschild');
   await s.foto('40-rivalen-rangliste');
-  pruefe(await s.klickeSelektor('[data-fensterschicht] [data-rangliste] [data-aushaengeschild]'), 'Klick auf das Aushängeschild');
+  pruefe(await s.klickeSelektor('[data-fensterschicht] [data-rangliste] button[data-aushaengeschild]'), 'Klick auf das Aushängeschild');
   pruefe(await s.warteAuf(`document.querySelector('[data-fensterschicht] [data-rivalenkarte]') !== null`, 5000), 'das Dossier öffnet sich');
   pruefe((await s.fensterText()).includes('Bilanz'), 'das Dossier zeigt die Bilanz');
   await s.foto('41-rivalen-dossier');
@@ -990,6 +990,13 @@ test('Rivalen: Aushängeschild am Anschlagbrett und in der Rangliste, Dossier, B
   }
   pruefe(ergebnisTitel(titel), `Ergebnisfenster nach dem Festtag: „${titel}“`);
   await s.setzeHash('#/stadt');
+  await s.schliesseAlles();
+  // Vorstellungs-Szene der persönlichen Begegnung → Knopf ins Dossier
+  await s.gehe('/?demo=rivalen&teil=vorstellung#/kontor?fenster=rivalenVorstellung:ammerland');
+  pruefe(await s.warteAuf(`document.querySelector('[data-fensterschicht] [data-rivalenvorstellung="ammerland"]') !== null`, 5000), 'Vorstellungs-Szene von Haus Ammerland öffnet sich');
+  await s.foto('42-rivalen-vorstellung');
+  pruefe(await s.klickeKnopf('Dossier ansehen'), 'Vorstellungs-Szene → Dossier ansehen');
+  pruefe(await s.warteAuf(`document.querySelector('[data-fensterschicht] [data-rivalenkarte="ammerland"]') !== null`, 5000), 'Dossier von Haus Ammerland aus Vorstellungs-Szene');
   await s.schliesseAlles();
 });
 

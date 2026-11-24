@@ -6,7 +6,7 @@
  * kein weiterer eigener Drache mehr genannt werden kann und kein selbst geführter Start mehr auf das Minispiel wartet
  * (`festtagErledigt`).
  */
-import { type Halt, type HaltEintrag, type Spielstand, festtag, haltInfo, nennungen, offenerSelbstStart } from '@drachen/kern';
+import { type Halt, type HaltEintrag, type Spielstand, festtag, haltInfo, nennungen, offenerSelbstStart, rivalenGestuet } from '@drachen/kern';
 import type { FensterAuftrag, RaumId } from './fenster.ts';
 
 /** Ziel eines Halts: Raum (mit Parameter) und bzw. oder Fenster, dazu die Beschriftung des Knopfs. */
@@ -57,6 +57,12 @@ export function haltZiel(stand: Spielstand, h: Halt): HaltZiel {
       return { raum: 'kontor', fenster: { art: 'finanzen' }, knopf: 'Finanzen ansehen' };
     case 'stall':
       return { raum: 'stall', knopf: 'Zum Stall' };
+    case 'rivale':
+      return h.rivaleId
+        ? { fenster: { art: 'rivalenVorstellung', rivaleId: h.rivaleId }, knopf: 'Begegnung ansehen' }
+        : { raum: 'kontor', fenster: { art: 'aktenschrank' }, knopf: 'Aktenschrank' };
+    default:
+      return h.ort satisfies never;
   }
 }
 
@@ -115,7 +121,9 @@ export function haltKurz(stand: Spielstand, h: Halt): string {
     case 'abschied': return 'Abschied';
     case 'bindungsmoment': return 'Bindungsmoment';
     case 'rueckkehr': return `${name(stand, h.drachenId)}: zurück`;
+    case 'rivalenBegegnung': return h.rivaleId ? rivalenGestuet(h.rivaleId) : 'Begegnung';
     case 'phasenwechsel': case 'erwachsen': case 'zuchtreif': return name(stand, h.drachenId);
+    default: return h.art satisfies never;
   }
 }
 

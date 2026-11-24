@@ -2,7 +2,11 @@
 
 Zuerst lesen, wenn eine Sitzung neu einsteigt. Kurz halten: nur, was gerade läuft, was als Nächstes kommt und was beim Auftraggeber liegt. Alles andere steht in [Roadmap](roadmap.md), [Beobachtungen](beobachtungen/README.md) und den ADRs. Nach jedem abgeschlossenen Abschnitt aktualisieren; Erledigtes löschen, nicht sammeln.
 
-Stand: 2026-11-23, Spieltest-2-Abschlussblock (`b411baa`, gepusht) und **Szenenbild-Probebild im Ausflugsfenster** (`ausfluege/ruinen-turm` mit Nano Banana, `SzenenBild.svelte`, Drache als Figur vor der 3:2-Kulisse, Bedarfsbild, auch für Erinnerungen im Trophäenzimmer) auf `main` und am 2026-11-23 abgenommen.
+Stand: 2026-11-24, **Teilblock 1 – Rivalen-Begegnung mit Vorstellungs-Szene** (Auslöser Zweikampf, Podest ≤ 3 und Deckdienst, `RivalenVorstellungFenster`, strengere `rivaleBegegnet`-Regel und Briefe erst nach Begegnung) auf `main`.
+
+## Gerade in Arbeit
+
+- **Teilblock 2 – Kampfturnier in Woche 11 + Turnierpokal + `Wettbewerbsmodus`-Umbau:** drei Turnierpokale über Nano Banana, `Wettbewerbsmodus`-Tabelle (`feld | liga | turnier`), `istGesetztImKampf`, 8er-K.-o.-Baum in Woche 11 mit Verlängerungsgang und App-Oberfläche (`packages/kern/src/spiel/…`, `packages/app/src/…`, Tests, ADR 0034).
 
 ## Hier weitermachen
 

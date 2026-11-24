@@ -108,5 +108,27 @@ describe('Halte in der Oberfläche', () => {
     expect(wegklickbar({ art: 'minispiel', startId: 'S1' })).toBe(false);
     expect(wegklickbar({ art: 'uebungslauf', drachenId: 'D1', ziel: { disziplin: 'schau' } })).toBe(true);
     expect(wegklickbar({ art: 'post' })).toBe(true);
+    expect(wegklickbar({ art: 'rivalenVorstellung', rivaleId: 'ammerland' })).toBe(true);
+  });
+
+  it('Rivalen-Begegnung als Halt führt zur Vorstellungs-Szene und Kurztext nennt das Gestüt', () => {
+    const halt = {
+      art: 'rivalenBegegnung',
+      text: 'Du bist Gräfin Adelheid von Ammerland begegnet.',
+      schluessel: 'rivale:ammerland',
+      ort: 'rivale',
+      entscheidung: false,
+      dringend: false,
+      rivaleId: 'ammerland',
+    } as const;
+    expect(haltZiel(stand0, halt)).toEqual({
+      fenster: { art: 'rivalenVorstellung', rivaleId: 'ammerland' },
+      knopf: 'Begegnung ansehen',
+    });
+    expect(haltKurz(stand0, halt)).toBe('Haus Ammerland');
+    expect(fensterAusText('rivalenVorstellung:ammerland', stand0)).toEqual({
+      art: 'rivalenVorstellung',
+      rivaleId: 'ammerland',
+    });
   });
 });

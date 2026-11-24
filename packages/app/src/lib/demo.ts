@@ -74,7 +74,7 @@
  */
 import {
   DISZIPLINEN, type Disziplin, GERAETE, type GeraetId, type PartnerArt, SPIEL_ART, type SpielArt, type Spielstand, type StartErgebnis, type Zeitraumbericht, baueAus, behalteJungtier, benenneDrache,
-  RIVALEN, RIVALEN_MIT_GESICHT, type RivaleId, aushaengeschilderImFeld, feldBesetzung, rivaleBegegnet, veranstaltung, bereiteStartVor, bestaetigeZuwendung, kalender, bruteAus, bruthausInfo, deckkatalog, eigeneDrachen, festtagInWoche, freieBoxen,
+  RIVALEN, RIVALEN_MIT_GESICHT, type RivaleId, aushaengeschilderImFeld, deckruedAusKatalog, feldBesetzung, merkeRivalenBegegnungen, rivaleBegegnet, veranstaltung, bereiteStartVor, bestaetigeZuwendung, kalender, bruteAus, bruthausInfo, deckkatalog, eigeneDrachen, festtagInWoche, freieBoxen,
   freieZuchtbuchPlaetze, gibEiAb, kaufeDrache, kaufeGeraet, istZuchtreif, kinderstubeInfo, lebensphase, markiereGelesen, naechsteWoche,
   neuesSpiel, pflegeBrut, pruefeAusbrueten, pruefeEintragung, pruefeKauf, pruefeStart, pruefeVerpaarung, setzeSchwerpunkt, stallDrachen,
   standardArtVon, stellePersonalEin, type AusflugszielId, type GeruechtId, type ProbenAusfuehrung, ausflugsProbe, beginneAusflug, besondereTage,
@@ -817,8 +817,26 @@ function rivalenDemo(): Demo {
     const r = woche(s);
     s = r.stand;
     bericht = r.bericht;
-    if (festtagInWoche(s.woche) && kalender(s.woche).jahr >= 2 && rivalenpost(s)) break;
+    if (festtagInWoche(s.woche) && kalender(s.woche).jahr >= 2 && rivalenpost(s)
+      && rivaleBegegnet(s, 'ammerland') && rivaleBegegnet(s, 'wolkenweid')) break;
     s = festtagGegenRivalen(s);
+  }
+  // Falls Ammerland, Wolkenweid oder das Aushängeschild des ersten Ergebnisses im letzten Festtag im Zufallslauf nicht auf dem Podest lief, nachtragen.
+  const vId = s.wettbewerb.ergebnisse[0]?.veranstaltungId;
+  const letzterFesttag = s.wettbewerb.ergebnisse.at(-1)?.festtag;
+  const erstesErgebnis = s.wettbewerb.ergebnisse.find((e) => e.festtag === letzterFesttag && e.fuehrung === 'selbst')
+    ?? s.wettbewerb.ergebnisse.at(-1);
+  const letztesSchild = erstesErgebnis
+    ? aushaengeschilderImFeld(s.zufall.seed, veranstaltung(erstesErgebnis.veranstaltungId))[0]?.rivale
+    : undefined;
+  const nachzutragen = ['ammerland', 'wolkenweid', ...(letztesSchild ? [letztesSchild] : [])] as const;
+  for (const ziel of new Set(nachzutragen)) {
+    if (rivaleBegegnet(s, ziel)) continue;
+    s = merkeRivalenBegegnungen(s, [{
+      rivale: ziel, anlass: 'podest', woche: Math.max(1, s.woche - 2),
+      ...(vId ? { veranstaltungId: vId } : {}),
+      ...(eigeneDrachen(s)[0] ? { unser: eigeneDrachen(s)[0]!.rufname } : {}),
+    }]).stand;
   }
   for (const b of s.post) if (!b.gelesen && b.art !== 'rivale') s = markiereGelesen(s, b.id);
   const f = festtagInWoche(s.woche);
@@ -832,17 +850,46 @@ function rivalenDemo(): Demo {
 
 function kontorDemo(): Demo {
   let { stand: s, bericht } = rivalenDemo();
-  // ein Rivale ohne Akte: Ergebnisse aus Feldern mit ihm sind weggelassen (nachgetragen). Gewählt wird der, ohne den die
-  // meisten Ergebnisse bleiben; es bleiben Begegnungen mit mindestens zwei anderen Rivalen.
+  // Genau ein Rivale ohne Akte (vier bekannt inkl. Kaltfurt, einer unbekannt; nachgetragen).
   const ohne = (id: RivaleId): Spielstand => {
-    const def = RIVALEN.find((r) => r.id === id);
+    const def = RIVALEN.find((r) => r.id === id)!;
     const mitIhm = (vId: string) => feldBesetzung(s.zufall.seed, veranstaltung(vId)).some((x) => x.rivale === def);
-    return { ...s, wettbewerb: { ...s.wettbewerb, ergebnisse: s.wettbewerb.ergebnisse.filter((e) => !mitIhm(e.veranstaltungId)) } };
+    const { [id]: _weg, ...restBegegnet } = s.rivalen?.begegnet ?? {};
+    return {
+      ...s,
+      wettbewerb: {
+        ...s.wettbewerb,
+        ergebnisse: s.wettbewerb.ergebnisse.filter((e) => e.ligakampf?.gegner.gestuet !== def.name && !mitIhm(e.veranstaltungId)),
+      },
+      zucht: {
+        ...s.zucht,
+        deckakte: s.zucht.deckakte.filter((a) => {
+          const v = s.drachen[a.vater] ?? deckruedAusKatalog(s.zufall.seed, a.vater);
+          return v?.herkunftGestuet !== def.name;
+        }),
+      },
+      ...(s.rivalen ? { rivalen: { begegnet: restBegegnet } } : {}),
+    };
   };
-  const kandidat = [...RIVALEN_MIT_GESICHT].map((id) => ohne(id))
-    .filter((x) => RIVALEN_MIT_GESICHT.filter((id) => rivaleBegegnet(x, id)).length >= 2)
-    .sort((a, b) => b.wettbewerb.ergebnisse.length - a.wettbewerb.ergebnisse.length)[0];
-  if (kandidat) s = kandidat;
+  if (RIVALEN_MIT_GESICHT.every((id) => rivaleBegegnet(s, id))) {
+    const kandidat = RIVALEN_MIT_GESICHT
+      .filter((id) => id !== 'kaltfurt')
+      .map((id) => ohne(id))
+      .filter((x) => RIVALEN_MIT_GESICHT.filter((id) => rivaleBegegnet(x, id)).length === RIVALEN_MIT_GESICHT.length - 1)
+      .sort((a, b) => b.wettbewerb.ergebnisse.length - a.wettbewerb.ergebnisse.length)[0];
+    if (kandidat) s = kandidat;
+  }
+  const vId = s.wettbewerb.ergebnisse[0]?.veranstaltungId;
+  for (const id of ['kaltfurt', ...RIVALEN_MIT_GESICHT.filter((x) => x !== 'kaltfurt')] as const) {
+    if (RIVALEN_MIT_GESICHT.filter((x) => rivaleBegegnet(s, x)).length >= RIVALEN_MIT_GESICHT.length - 1) break;
+    if (!rivaleBegegnet(s, id)) {
+      s = merkeRivalenBegegnungen(s, [{
+        rivale: id, anlass: id === 'glutgrund' ? 'zweikampf' : 'podest', woche: Math.max(1, s.woche - 2),
+        ...(vId ? { veranstaltungId: vId } : {}),
+        ...(eigeneDrachen(s)[0] ? { unser: eigeneDrachen(s)[0]!.rufname } : {}),
+      }]).stand;
+    }
+  }
   s = reich(s, 8000);
   // Lehrauftrag am Großen Flugparcours
   for (const g of ['flugparcours', 'flugparcours'] as const) s = versuche(s, (x) => baueAus(x, g));

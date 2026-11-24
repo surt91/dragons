@@ -191,6 +191,7 @@ export const FENSTER: Eintrag[] = [
   ['66b-rivalen-anschlagbrett', '?demo=rivalen#/stadt?fenster=anschlagbrett'],
   ['66c-rivalen-anschlagbrett-1280', '?demo=rivalen#/stadt?fenster=anschlagbrett', [1280, 720]],
   ['66d-rivalen-karte', '?demo=rivalen#/kontor?fenster=rivale:ammerland'],
+  ['66k-rivalen-vorstellung', '?demo=rivalen#/kontor?fenster=rivalenVorstellung:ammerland'],
   ...([[1280, 720], [1920, 1080]] as [number, number][]).map(([b, h]): Eintrag => [`66e-rivalen-karte-${b}x${h}`, '?demo=rivalen#/kontor?fenster=rivale:wolkenweid', [b, h]]),
   ['66f-rivalen-aktenschrank', '?demo=rivalen#/kontor?fenster=aktenschrank'],
   ['66g-rivalen-aktenschrank-1280', '?demo=rivalen#/kontor?fenster=aktenschrank', [1280, 720]],

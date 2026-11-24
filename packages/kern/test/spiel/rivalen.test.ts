@@ -4,10 +4,12 @@
  */
 import { describe, expect, it } from 'vitest';
 import {
-  AUSHAENGESCHILD, LAUFBAHN, LIGA_REIHENFOLGE, POST_MAX, RIVALEN, RIVALEN_ANLASS, RIVALEN_BRIEFE, RIVALEN_IDS, RIVALEN_MIT_GESICHT, RIVALEN_POST,
-  type Brief, type Spielstand, ZUECHTER, aushaengeschild, aushaengeschildFuer, aushaengeschildGeneration, aushaengeschilderImFeld,
-  feldBesetzung, festtageImJahr, fruehereAushaengeschilder, gegnerfeld, kalender, mitAushaengeschildern, rivalenBilanz,
-  rivalenKarte, rivalenUebersicht, neuesSpiel, ausdruecken,
+  AUSHAENGESCHILD, BEGEGNUNGS_ANLAESSE, LAUFBAHN, LIGA_REIHENFOLGE, POST_MAX, RIVALEN, RIVALEN_ANLASS, RIVALEN_BRIEFE, RIVALEN_IDS,
+  RIVALEN_MIT_GESICHT, RIVALEN_POST, RIVALEN_VORSTELLUNG, type Brief, type Spielstand, ZUECHTER, aushaengeschild, aushaengeschildFuer,
+  aushaengeschildGeneration, aushaengeschilderImFeld, bereiteStartVor, bestaetigeZuwendung, deckkatalog, eigeneDrachen, ersteBegegnung,
+  feldBesetzung, festtagInWoche, festtageImJahr, fruehereAushaengeschilder, gegnerfeld, kalender, merkeRivalenBegegnungen,
+  mitAushaengeschildern, naechsteWoche, neuesSpiel, pruefeStart, pruefeVerpaarung, rivaleBegegnet, rivaleMitGesicht, rivalenBilanz,
+  rivalenKarte, rivalenPost, rivalenUebersicht, rivalenVorstellung, stallDrachen, verpaareDrachen, weiter, werteStartAus, ausdruecken,
 } from '../../src/index.ts';
 import { fuelleText } from '../../src/spiel/grundlagen.ts';
 import { schreibeBrief } from '../../src/spiel/post.ts';
@@ -32,10 +34,11 @@ describe('Züchter und Tabellen', () => {
     }
   });
 
-  it('alle Briefvorlagen lassen sich füllen: keine offenen Platzhalter, kurz', () => {
+  it('alle Briefvorlagen und Vorstellungs-Szenen lassen sich füllen: keine offenen Platzhalter, kurz', () => {
     const werte = {
       vorgaenger: 'Altstern', unser: 'Funke', gestuet: 'Aschenhorst', dieVeranstaltung: 'die Dorfschau',
       imWettbewerb: 'in der Dorfschau', beimFest: 'beim Frühlingsfest', liga: 'Dorfliga', gegner: 'Rotwind',
+      drache: 'Wolkenkind',
     };
     for (const vorlagen of Object.values(RIVALEN_BRIEFE)) {
       for (const v of Object.values(vorlagen).flat()) {
@@ -44,6 +47,14 @@ describe('Züchter und Tabellen', () => {
           expect(t, t).not.toMatch(/[{}()]/);
           expect(t.split(/\s+/).length, t).toBeLessThanOrEqual(55);
         }
+      }
+    }
+    for (const anlaesse of Object.values(RIVALEN_VORSTELLUNG)) {
+      for (const anlass of BEGEGNUNGS_ANLAESSE) {
+        const v = anlaesse[anlass];
+        const t = fuelleText(`${v.titel} ${v.text}`, null, werte);
+        expect(t, t).not.toMatch(/[{}]/);
+        expect(v.text.split('\n\n').length).toBeGreaterThanOrEqual(2);
       }
     }
   });
@@ -294,5 +305,201 @@ describe('Bilanz und Briefe im Spiel', () => {
     // die Kennungen der übrigen Briefe zählen ohne die Briefe der Rivalen weiter
     s = schreibeBrief(s, { art: 'mitteilung', absender: 'A', betreff: 'B', text: 'C' });
     expect(s.post.at(-1)!.id).toBe(`B${s.woche}-2`);
+  });
+});
+
+describe('Persönliche Begegnung (Zweikampf, Podest, Deckdienst)', () => {
+  const starteBisFesttag = (seed: number): Spielstand => {
+    let s = bestaetigeZuwendung(neuesSpiel(seed));
+    for (let i = 0; i < 10 && !festtagInWoche(s.woche); i++) {
+      s = bestaetigeZuwendung(weiter(s).stand);
+    }
+    return s;
+  };
+
+  it('Zweikampf: Ligakampf gegen einen Rivalen mit Züchter löst einmalig die Erstbegegnung aus', () => {
+    // Suche einen Seed/Spieltag, an dem ein Rivale mit Züchter in der Dorfliga antritt
+    let s = starteBisFesttag(7);
+    let kampfV = festtagInWoche(s.woche)?.veranstaltungen.find((v) => v.disziplin === 'kampf' && v.liga === 'dorf');
+    for (let i = 0; i < 6 && (!kampfV || !rivaleMitGesicht(feldBesetzung(s.zufall.seed, kampfV)[0]!.rivale.name)); i++) {
+      if (festtagInWoche(s.woche)) s = bestaetigeZuwendung(weiter(s).stand);
+      kampfV = festtagInWoche(s.woche)?.veranstaltungen.find((v) => v.disziplin === 'kampf' && v.liga === 'dorf');
+    }
+    let gefunden = false;
+    for (let w = 0; w < 20 && !gefunden; w++) {
+      const f = festtagInWoche(s.woche);
+      const kv = f?.veranstaltungen.find((v) => v.disziplin === 'kampf' && v.liga === 'dorf');
+      const d = eigeneDrachen(s).find((x) => kv && pruefeStart(s, kv.id, x.id) === null);
+      if (kv && d) {
+        const vor = bereiteStartVor(s, kv.id, d.id, { fuehrung: 'selbst' });
+        const gegnerId = rivaleMitGesicht(vor.vorbereitung.kampfgegner!.gestuet);
+        if (gegnerId && !rivaleBegegnet(vor.stand, gegnerId)) {
+          const aus = werteStartAus(vor.stand, vor.vorbereitung.start.id, 0.8);
+          expect(aus.neueRivalen.map((x) => x.rivale)).toContain(gegnerId);
+          expect(rivaleBegegnet(aus.stand, gegnerId)).toBe(true);
+          expect(ersteBegegnung(aus.stand, gegnerId)?.anlass).toBe('zweikampf');
+          const szene = rivalenVorstellung(aus.stand, gegnerId);
+          expect(szene).not.toBeNull();
+          expect(szene!.absaetze.join(' ')).not.toMatch(/[{}]/);
+          // Ein zweiter Kampf gegen denselben Rivalen löst keine neue Vorstellung aus
+          expect(merkeRivalenBegegnungen(aus.stand, aus.neueRivalen).neu).toEqual([]);
+          gefunden = true;
+          break;
+        }
+      }
+      s = bestaetigeZuwendung(weiter(s).stand);
+    }
+    expect(gefunden).toBe(true);
+  });
+
+  it('Podest: gemeinsame Plätze 1–3 lösen aus; Platz 4 oder Rivale hinter Platz 3 nicht', () => {
+    const s0 = starteBisFesttag(3);
+    const f = festtagInWoche(s0.woche)!;
+    const schau = f.veranstaltungen.find((v) => v.disziplin === 'schau' && v.liga === 'dorf')!;
+    const gegner = feldBesetzung(s0.zufall.seed, schau).filter((g) => rivaleMitGesicht(g.rivale.name) !== null);
+    expect(gegner.length).toBeGreaterThan(0);
+    const feldMit = gegner.slice(0, 7);
+    const mitPlatz4Ergebnis: Spielstand = {
+      ...s0,
+      wettbewerb: {
+        ...s0.wettbewerb,
+        ergebnisse: [{
+          startId: 'S99', veranstaltungId: schau.id, veranstaltung: schau.name, liga: schau.liga, disziplin: 'schau',
+          festtag: f.id, meisterschaft: false, fuehrung: 'personal', drachenId: 'D1', woche: s0.woche, p: 0.5, quelleP: 'coach',
+          ergebnis: 50, platz: 4, teilnehmer: 8, preisgeld: 0, rufAenderung: 0, erfahrung: 0,
+          rangliste: [
+            ...feldMit.slice(0, 3).map((g, i) => ({ name: g.name, gestuet: g.rivale.name, ergebnis: 90 - i, eigen: false, art: g.art })),
+            { name: s0.drachen.D1!.name, gestuet: s0.gestuet.name, ergebnis: 50, eigen: true, drachenId: 'D1' },
+          ],
+        }],
+      },
+    };
+    for (const r of RIVALEN_MIT_GESICHT) expect(rivaleBegegnet(mitPlatz4Ergebnis, r)).toBe(false);
+
+    // Bei eigenem Podestplatz zählt nur ein Rivale, der ebenfalls auf Platz 1–3 steht (nicht Platz 4)
+    const oben = rivaleMitGesicht(feldMit[0]!.rivale.name)!;
+    const unten = feldMit.slice(1).find((g) => {
+      const id = rivaleMitGesicht(g.rivale.name);
+      return id !== null && id !== oben;
+    });
+    expect(unten).toBeDefined();
+    const untenId = rivaleMitGesicht(unten!.rivale.name)!;
+    const mitPodest: Spielstand = {
+      ...s0,
+      wettbewerb: {
+        ...s0.wettbewerb,
+        ergebnisse: [{
+          startId: 'S100', veranstaltungId: schau.id, veranstaltung: schau.name, liga: schau.liga, disziplin: 'schau',
+          festtag: f.id, meisterschaft: false, fuehrung: 'personal', drachenId: 'D1', woche: s0.woche, p: 0.9, quelleP: 'coach',
+          ergebnis: 95, platz: 1, teilnehmer: 8, preisgeld: 100, rufAenderung: 2, erfahrung: 5,
+          rangliste: [
+            { name: s0.drachen.D1!.name, gestuet: s0.gestuet.name, ergebnis: 95, eigen: true, drachenId: 'D1' },
+            { name: feldMit[0]!.name, gestuet: feldMit[0]!.rivale.name, ergebnis: 90, eigen: false, art: feldMit[0]!.art },
+            { name: 'Gast', gestuet: 'Nebelmoor', ergebnis: 85, eigen: false },
+            { name: unten!.name, gestuet: unten!.rivale.name, ergebnis: 80, eigen: false, art: unten!.art },
+          ],
+        }],
+      },
+    };
+    expect(rivaleBegegnet(mitPodest, oben)).toBe(true);
+    expect(ersteBegegnung(mitPodest, oben)?.anlass).toBe('podest');
+    expect(rivaleBegegnet(mitPodest, untenId)).toBe(false);
+  });
+
+  it('Deckdienst: Verpaarung mit Deckrüden eines Rivalen löst bei Gelege „deckdienst“ aus, Altstände behalten Rückfall', () => {
+    let s = bestaetigeZuwendung(neuesSpiel(1));
+    let fund: { s: Spielstand; weibchenId: string; ruedeId: string; ruedeName: string } | null = null;
+    for (let i = 0; i < 20 && !fund; i++) {
+      const st = { ...s, gestuet: { ...s.gestuet, geld: 1000 } };
+      for (const w of stallDrachen(st).filter((d) => d.geschlecht === 'weiblich')) {
+        const k = deckkatalog(st).find((r) =>
+          RIVALEN_MIT_GESICHT.some((id) => r.name.endsWith(RIVALEN.find((x) => x.id === id)!.name))
+          && pruefeVerpaarung(st, w.id, r.id) === null,
+        );
+        if (k) {
+          fund = { s: st, weibchenId: w.id, ruedeId: k.id, ruedeName: k.name };
+          break;
+        }
+      }
+      if (!fund) s = bestaetigeZuwendung(weiter(s).stand);
+    }
+    expect(fund).not.toBeNull();
+    const { s: basis, weibchenId, ruedeId, ruedeName } = fund!;
+    const rivale = RIVALEN.find((r) => ruedeName.endsWith(r.name))!.id;
+    // Solange probieren bis Gelege fällt (deterministisch über Zufallszähler)
+    let r = verpaareDrachen(basis, weibchenId, ruedeId);
+    for (let z = 1; z < 20 && !r.ergebnis.erfolg; z++) {
+      r = verpaareDrachen({ ...basis, zufall: { ...basis.zufall, zaehler: basis.zufall.zaehler + z } }, weibchenId, ruedeId);
+    }
+    expect(r.ergebnis.erfolg).toBe(true);
+    expect(r.neuerRivale?.rivale).toBe(rivale);
+    expect(r.neuerRivale?.anlass).toBe('deckdienst');
+    expect(rivaleBegegnet(r.stand, rivale)).toBe(true);
+    expect(rivalenVorstellung(r.stand, rivale)?.anlassLabel).toBe('Über den Deckdienst');
+
+    // Rückwärtskompatibilität: Altstand ohne `stand.rivalen` und ohne `Drache.herkunftGestuet`
+    const dracheOhneHerkunft = { ...r.stand.drachen[ruedeId]! };
+    delete (dracheOhneHerkunft as { herkunftGestuet?: string }).herkunftGestuet;
+    const altstand: Spielstand = {
+      ...r.stand,
+      drachen: { ...r.stand.drachen, [ruedeId]: dracheOhneHerkunft },
+    };
+    delete (altstand as { rivalen?: Spielstand['rivalen'] }).rivalen;
+    expect(rivaleBegegnet(altstand, rivale)).toBe(true);
+    expect(ersteBegegnung(altstand, rivale)?.anlass).toBe('deckdienst');
+  });
+
+  it('Briefe der Rivalen kommen erst nach persönlicher Begegnung und Personal-Starts lösen den Halt aus', () => {
+    const s0 = starteBisFesttag(5);
+    const f = festtagInWoche(s0.woche)!;
+    const schau = f.veranstaltungen.find((v) => v.disziplin === 'schau' && v.liga === 'dorf')!;
+    const feld = feldBesetzung(s0.zufall.seed, schau);
+    const fueller = feld.filter((g) => rivaleMitGesicht(g.rivale.name) === null);
+    const ziel = feld.find((g) => rivaleMitGesicht(g.rivale.name) !== null)!;
+    const rivaleId = rivaleMitGesicht(ziel.rivale.name)!;
+    // Ein Sieg ohne Podest für den Rivalen (Feldfüller auf Platz 2 und 3, Rivale auf Platz 4+): noch keine Begegnung → kein Glückwunschbrief
+    const nachOhneBegegnung: Spielstand = {
+      ...s0,
+      woche: s0.woche + 1,
+      wettbewerb: {
+        ...s0.wettbewerb,
+        ergebnisse: [{
+          startId: 'S200', veranstaltungId: schau.id, veranstaltung: schau.name, liga: schau.liga, disziplin: 'schau',
+          festtag: f.id, meisterschaft: false, fuehrung: 'personal', drachenId: 'D1', woche: s0.woche, p: 0.9, quelleP: 'coach',
+          ergebnis: 99, platz: 1, teilnehmer: 8, preisgeld: 100, rufAenderung: 2, erfahrung: 5,
+          rangliste: [
+            { name: s0.drachen.D1!.name, gestuet: s0.gestuet.name, ergebnis: 99, eigen: true, drachenId: 'D1' },
+            ...fueller.map((x, idx) => ({ name: x.name, gestuet: x.rivale.name, ergebnis: 90 - idx, eigen: false, art: x.art })),
+            { name: ziel.name, gestuet: ziel.rivale.name, ergebnis: 70, eigen: false, art: ziel.art },
+          ],
+        }],
+      },
+    };
+    expect(rivaleBegegnet(nachOhneBegegnung, rivaleId)).toBe(false);
+    // Glückwunsch/Stichelei nur nach Begegnung (über mehrere Seeds geprüft: niemals ein Brief für nicht begegnete Rivalen)
+    for (const seed of [1, 2, 3, 4, 5, 6]) {
+      const p = rivalenPost({ ...nachOhneBegegnung, zufall: { ...nachOhneBegegnung.zufall, seed } }, s0.woche);
+      expect(p.post.some((b) => b.art === 'rivale' && b.rivale?.id === rivaleId)).toBe(false);
+    }
+
+    // Halt bei Erstbegegnung über Personal-Start in `naechsteWoche` (garantiert durch einen Ligakampf gegen einen Rivalen mit Züchter)
+    let mitLigaHalt: Spielstand | null = null;
+    for (const seed of [1, 2, 3, 4, 5, 7, 11]) {
+      const st = starteBisFesttag(seed);
+      const fl = festtagInWoche(st.woche)!;
+      const kv = fl.veranstaltungen.find((v) => v.disziplin === 'kampf' && v.liga === 'dorf');
+      const kaempfer = eigeneDrachen(st).find((d) => kv && pruefeStart(st, kv.id, d.id) === null);
+      if (!kv || !kaempfer) continue;
+      const vor = bereiteStartVor(st, kv.id, kaempfer.id, { fuehrung: 'personal' });
+      const gegnerId = rivaleMitGesicht(vor.vorbereitung.kampfgegner!.gestuet);
+      if (gegnerId && !rivaleBegegnet(vor.stand, gegnerId)) {
+        const nachWoche = naechsteWoche(vor.stand);
+        expect(rivaleBegegnet(nachWoche.stand, gegnerId)).toBe(true);
+        expect(nachWoche.halte.some((h) => h.art === 'rivalenBegegnung' && h.ort === 'rivale' && h.rivaleId === gegnerId)).toBe(true);
+        mitLigaHalt = nachWoche.stand;
+        break;
+      }
+    }
+    expect(mitLigaHalt).not.toBeNull();
   });
 });

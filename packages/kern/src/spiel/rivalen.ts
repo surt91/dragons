@@ -21,15 +21,16 @@ import { erzeugeNachkomme } from '../genetik/vererbung.ts';
 import type { Geschlecht } from '../genetik/typen.ts';
 import type { SpielArt } from './daten/arten.ts';
 import {
-  AUSHAENGESCHILD, LAUFBAHN, type Laufbahnphase, ZUECHTER, type ZuechterDef,
+  AUSHAENGESCHILD, BEGEGNUNG_LABEL, LAUFBAHN, type Laufbahnphase, RIVALEN_VORSTELLUNG, ZUECHTER, type ZuechterDef,
 } from './daten/rivalen.ts';
 import { ERGEBNIS_ARCHIV, type Ligaausgang, RIVALEN, RIVALEN_IDS, type RivaleId, type RivalenGestuetDef } from './daten/wettbewerb.ts';
+import { deckruedAusKatalog } from './deckdienst.ts';
 import { erzeugeWildDrache, idealAllele } from './erzeugung.ts';
 import { generationImJahr, ligaIn, phaseIm, vonJahrDerGeneration } from './rivalen-laufbahn.ts';
-import { type Veranstaltung, veranstaltung } from './festtage.ts';
-import { absoluteWoche, aussehenVon, begrenzteMap, festerZufall, kalender, zufallsname } from './grundlagen.ts';
+import { type Veranstaltung, imWettbewerb, veranstaltung } from './festtage.ts';
+import { absoluteWoche, aussehenVon, begrenzteMap, festerZufall, fuelleText, kalender, zufallsname } from './grundlagen.ts';
 import { stellwerte } from './stellwerte.ts';
-import type { Brief, Disziplin, Drache, Liga, Platzierung, Spielstand, StartErgebnis } from './typen.ts';
+import type { Brief, Disziplin, Drache, Liga, Platzierung, RivalenErstbegegnung, Spielstand, StartErgebnis } from './typen.ts';
 import { ehrenplatz, inHeutigerEinheit, ordnungFuer, platzUnter } from './wettbewerb-einheit.ts';
 import { feldBesetzung, gegnerfeld } from './wettbewerb-wertung.ts';
 
@@ -445,37 +446,144 @@ export function rivalenBilanz(stand: Spielstand, id: RivaleId): RivalenBilanz {
 
 // ---------------------------------------------------------------- Begegnet
 
-const BEKANNT = new WeakMap<readonly StartErgebnis[], { readonly seed: number; readonly ids: ReadonlySet<RivaleId> }>();
+const ERSTBEGEGNUNGEN = new WeakMap<Spielstand, ReadonlyMap<RivaleId, RivalenErstbegegnung>>();
 
 /**
- * Rivalen-Gestüte, denen das Gestüt schon in einem Feld begegnet ist (nur Züge des Felds, ohne Ergebnisse). Die eine
- * Stelle dieser Regel: Briefe der Rivalen (Abschied, Vorstellung), Akten im Aktenschrank und Zeitungsausschnitte an
- * der Pinnwand fragen hier. Je Ergebnisliste einmal gerechnet.
+ * Alle ersten persönlichen Begegnungen mit Rivalen-Gestüten:
+ * 1. explizit gespeicherte (`stand.rivalen.begegnet`, beim Zweikampf, gemeinsamen Podest oder Deckdienst gemerkt),
+ * 2. rückwärtskompatibel abgeleitet aus Ergebnissen (`ligakampf` oder gemeinsames Podest Platz 1–3) und Deckakten
+ *    (`art === 'deckrued'` über `Drache.herkunftGestuet` bzw. Deckkatalog) für ältere Spielstände ohne `stand.rivalen`.
+ * Je Spielstand einmal gerechnet.
  */
-export function bekannteRivalen(stand: Spielstand): ReadonlySet<RivaleId> {
-  const da = BEKANNT.get(stand.wettbewerb.ergebnisse);
-  if (da && da.seed === stand.zufall.seed) return da.ids;
-  const ids = new Set<RivaleId>();
-  const gesehen = new Set<string>();
+function alleErstbegegnungen(stand: Spielstand): ReadonlyMap<RivaleId, RivalenErstbegegnung> {
+  const da = ERSTBEGEGNUNGEN.get(stand);
+  if (da) return da;
+  const karte = new Map<RivaleId, RivalenErstbegegnung>();
+  const merke = (e: RivalenErstbegegnung) => {
+    if (!ZUECHTER[e.rivale]) return;
+    const alt = karte.get(e.rivale);
+    if (!alt || e.woche < alt.woche) karte.set(e.rivale, e);
+  };
+  for (const [id, eintrag] of Object.entries(stand.rivalen?.begegnet ?? {}) as [RivaleId, RivalenErstbegegnung | undefined][]) {
+    if (eintrag && ZUECHTER[id]) karte.set(id, eintrag);
+  }
+  const seed = stand.zufall.seed;
   for (const e of stand.wettbewerb.ergebnisse) {
-    if (gesehen.has(e.veranstaltungId)) continue;
-    gesehen.add(e.veranstaltungId);
-    try {
-      for (const s of feldBesetzung(stand.zufall.seed, veranstaltung(e.veranstaltungId))) {
-        const g = RIVALEN.find((r) => r === s.rivale);
-        if (g) ids.add(g.id);
+    const unser = stand.drachen[e.drachenId]?.rufname;
+    if (e.ligakampf) {
+      const g = rivaleMitGesicht(e.ligakampf.gegner.gestuet);
+      if (g && !karte.has(g)) {
+        merke({ rivale: g, anlass: 'zweikampf', woche: e.woche, veranstaltungId: e.veranstaltungId, drache: e.ligakampf.gegner.name, ...(unser ? { unser } : {}) });
       }
-    } catch {
-      // unbekannte Veranstaltung (alter Stand): zählt nicht
+      continue;
+    }
+    const platz = ehrenplatz(e);
+    if (platz === null || platz > ERGEBNIS_ARCHIV.podest) continue;
+    for (const x of e.rangliste) {
+      if (x.eigen || platzIn(e, x) > ERGEBNIS_ARCHIV.podest) continue;
+      const g = rivaleMitGesicht(x.gestuet);
+      if (!g || karte.has(g)) continue;
+      const schild = aushaengeschildFuer(seed, e.veranstaltungId, x);
+      merke({
+        rivale: g, anlass: 'podest', woche: e.woche, veranstaltungId: e.veranstaltungId,
+        drache: schild ? schild.imJahr.schild.name : x.name, ...(unser ? { unser } : {}),
+      });
     }
   }
-  BEKANNT.set(stand.wettbewerb.ergebnisse, { seed: stand.zufall.seed, ids });
-  return ids;
+  for (const akt of stand.zucht.deckakte) {
+    if (akt.art !== 'deckrued') continue;
+    const gespeichert = stand.drachen[akt.vater];
+    const katalog = gespeichert?.herkunftGestuet ? null : deckruedAusKatalog(seed, akt.vater);
+    const gestuet = gespeichert?.herkunftGestuet ?? katalog?.herkunftGestuet;
+    const g = gestuet ? rivaleMitGesicht(gestuet) : null;
+    if (!g || karte.has(g)) continue;
+    const drache = gespeichert?.rufname ?? katalog?.rufname;
+    const unser = stand.drachen[akt.mutter]?.rufname;
+    merke({ rivale: g, anlass: 'deckdienst', woche: akt.woche, ...(drache ? { drache } : {}), ...(unser ? { unser } : {}) });
+  }
+  ERSTBEGEGNUNGEN.set(stand, karte);
+  return karte;
 }
 
-/** Ist das Gestüt diesem Rivalen schon in einem Feld begegnet? */
+/**
+ * Rivalen-Gestüte mit Züchter, denen das Gestüt schon persönlich begegnet ist (Zweikampf, gemeinsames Podest oder
+ * Deckdienst). Die eine Stelle dieser Regel: Briefe der Rivalen, Akten im Aktenschrank und Zeitungsausschnitte an der
+ * Pinnwand fragen hier. Je Spielstand einmal gerechnet.
+ */
+export function bekannteRivalen(stand: Spielstand): ReadonlySet<RivaleId> {
+  return new Set(alleErstbegegnungen(stand).keys());
+}
+
+/** Ist das Gestüt diesem Rivalen schon persönlich begegnet? */
 export function rivaleBegegnet(stand: Spielstand, id: RivaleId): boolean {
-  return bekannteRivalen(stand).has(id);
+  return alleErstbegegnungen(stand).has(id);
+}
+
+/** Anlass und Zeitpunkt der ersten persönlichen Begegnung mit einem Rivalen, sonst `null`. */
+export function ersteBegegnung(stand: Spielstand, id: RivaleId): RivalenErstbegegnung | null {
+  return alleErstbegegnungen(stand).get(id) ?? null;
+}
+
+/**
+ * Merkt neue persönliche Erstbegegnungen im Spielstand (höchstens eine je Rivale mit Züchter). Liefert den
+ * aktualisierten Spielstand und nur diejenigen Kandidaten, die tatsächlich zum ersten Mal begegnet sind.
+ */
+export function merkeRivalenBegegnungen(
+  stand: Spielstand, kandidaten: readonly RivalenErstbegegnung[],
+): { readonly stand: Spielstand; readonly neu: readonly RivalenErstbegegnung[] } {
+  if (kandidaten.length === 0) return { stand, neu: [] };
+  const bekannt = alleErstbegegnungen(stand);
+  const neu: RivalenErstbegegnung[] = [];
+  const gespeichert: Partial<Record<RivaleId, RivalenErstbegegnung>> = { ...stand.rivalen?.begegnet };
+  for (const k of kandidaten) {
+    if (!ZUECHTER[k.rivale] || bekannt.has(k.rivale) || gespeichert[k.rivale]) continue;
+    gespeichert[k.rivale] = k;
+    neu.push(k);
+  }
+  if (neu.length === 0) return { stand, neu: [] };
+  return { stand: { ...stand, rivalen: { ...stand.rivalen, begegnet: gespeichert } }, neu };
+}
+
+/** Daten der persönlichen Vorstellungs-Szene beim ersten Treffen mit einem Rivalen. */
+export interface RivalenVorstellung {
+  readonly rivale: RivaleId;
+  readonly gestuet: string;
+  readonly zuechter: ZuechterDef;
+  readonly zuechterName: string;
+  readonly begegnung: RivalenErstbegegnung;
+  readonly anlassLabel: string;
+  readonly titel: string;
+  readonly absaetze: readonly string[];
+  readonly aktuell: AushaengeschildImJahr;
+}
+
+/** Vorstellungs-Szene zur ersten persönlichen Begegnung (`null`, wenn kein Züchter oder noch nicht begegnet). */
+export function rivalenVorstellung(stand: Spielstand, id: RivaleId): RivalenVorstellung | null {
+  const z = ZUECHTER[id];
+  const begegnung = ersteBegegnung(stand, id);
+  if (!z || !begegnung) return null;
+  const vorlage = RIVALEN_VORSTELLUNG[z.zug][begegnung.anlass];
+  const aktuell = aushaengeschild(stand.zufall.seed, id, kalender(stand.woche).jahr)!;
+  let imWettbewerbText = 'auf dem Festtag';
+  if (begegnung.veranstaltungId) {
+    try {
+      const v = veranstaltung(begegnung.veranstaltungId);
+      imWettbewerbText = imWettbewerb(v.liga, v.disziplin);
+    } catch {
+      // unbekannte Veranstaltung: allgemeiner Hinweis
+    }
+  }
+  const text = fuelleText(vorlage.text, null, {
+    gestuet: stand.gestuet.name,
+    unser: begegnung.unser ?? 'dein Drache',
+    drache: begegnung.drache ?? aktuell.schild.name,
+    imWettbewerb: imWettbewerbText,
+  });
+  return {
+    rivale: id, gestuet: rivalenGestuet(id), zuechter: z, zuechterName: zuechterName(z),
+    begegnung, anlassLabel: BEGEGNUNG_LABEL[begegnung.anlass], titel: vorlage.titel,
+    absaetze: text.split('\n\n'), aktuell,
+  };
 }
 
 // ---------------------------------------------------------------- Übersicht und Karte

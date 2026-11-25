@@ -260,7 +260,8 @@ describe('Raum aus Abschnitten', () => {
       }
       for (let i = 1; i <= m.ehrenplaetze; i++) {
         const a = v.anker[`ehrenplatz-${i}`]!;
-        hindernisse.push({ id: `ehrenplatz-${i}`, box: { x0: a.x - PODEST.breite / 2, x1: a.x + PODEST.breite / 2, y0: a.y - hoechsteTrophyH, y1: a.y } });
+        hindernisse.push({ id: `ehrenplatz-${i}-podest`, box: { x0: a.x - PODEST.breite / 2, x1: a.x + PODEST.breite / 2, y0: a.y, y1: a.y + PODEST.hoehe } });
+        hindernisse.push({ id: `ehrenplatz-${i}-stueck`, box: { x0: a.x - 40, x1: a.x + 40, y0: a.y - hoechsteTrophyH, y1: a.y } });
       }
       for (const [k, a] of Object.entries(v.anker)) {
         if (k.startsWith('wandstueck-')) {

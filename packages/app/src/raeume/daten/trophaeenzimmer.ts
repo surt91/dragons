@@ -114,16 +114,16 @@ export const ABSCHNITTE: readonly Abschnitt[] = [
     moebel: [
       { art: 'podeste', jeStufe: [[500], [400, 600], [400, 600, 170, 830]], boden: 820 },
       { art: 'wandstueck', id: 'meisterurkunde', x: 500, y: 330, h: 170 },
-      { art: 'wandplatz', platz: 3, abStufe: 3, x: 270, y: 330 },
-      { art: 'wandplatz', platz: 4, abStufe: 3, x: 730, y: 330 },
+      { art: 'wandplatz', platz: 3, abStufe: 3, x: 285, y: 395 },
+      { art: 'wandplatz', platz: 4, abStufe: 3, x: 715, y: 395 },
     ],
   },
   {
     id: 'vitrine', breite: 800, bild: 'trophaeenzimmer/vitrine', bedingung: { art: 'immer' },
     moebel: [
       { art: 'vitrine', mitte: 400, unten: 700, boden: 800 },
-      { art: 'wandplatz', platz: 0, abStufe: 1, x: 190, y: 330 },
-      { art: 'wandplatz', platz: 1, abStufe: 1, x: 610, y: 330 },
+      { art: 'wandplatz', platz: 0, abStufe: 1, x: 190, y: 300 },
+      { art: 'wandplatz', platz: 1, abStufe: 1, x: 610, y: 300 },
     ],
   },
   {

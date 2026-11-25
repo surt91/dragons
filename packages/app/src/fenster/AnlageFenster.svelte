@@ -6,7 +6,8 @@
 -->
 <script lang="ts">
   import {
-    type AnlageId, gebaeudeInfo, lehrauftraege, pruefeUebenden, pruefeUebungslauf, stallDrachen, trainingsplatz, uebungsgegner, uebungsziele,
+    type AnlageId, type GegnerFuehrung, gebaeudeInfo, lehrauftraege, pruefeUebenden, pruefeUebungslauf, stallDrachen, trainingsplatz,
+    uebungsgegner, uebungsziele,
   } from '@drachen/kern';
   import Fenster from './Fenster.svelte';
   import Aktionsknopf from '../lib/komponenten/Aktionsknopf.svelte';
@@ -15,7 +16,7 @@
   import { spiel } from '../lib/spiel.svelte.ts';
   import { oberflaeche } from '../lib/oberflaeche.svelte.ts';
   import { disziplinListe } from '../lib/disziplinen.ts';
-  import { mitUebungsgegner, uebtGegenGegner, uebungszielArt, uebungszielName, uebungszielText } from '../lib/trainingsplatz.ts';
+  import { mitUebungsfuehrung, mitUebungsgegner, uebtGegenGegner, uebungszielArt, uebungszielName, uebungszielText } from '../lib/trainingsplatz.ts';
   import { kurzname } from '../raeume/hilfen.ts';
 
   interface Props {
@@ -40,7 +41,8 @@
   const gegner = $derived(zielArt && uebtGegenGegner(zielArt.disziplin) && drachenId ? uebungsgegner(s, drachenId).filter((g) => g.grund === null) : []);
   let gegnerWahl = $state<string | null>(null);
   const gegnerId = $derived(gegner.find((g) => g.id === gegnerWahl)?.id ?? gegner[0]?.id ?? null);
-  const ziel = $derived(zielArt ? mitUebungsgegner(zielArt, gegnerId) : undefined);
+  let fuehrungWahl = $state<GegnerFuehrung>('ki');
+  const ziel = $derived(zielArt ? mitUebungsfuehrung(mitUebungsgegner(zielArt, gegnerId), fuehrungWahl) : undefined);
   /** Warum gerade niemand üben kann: der Grund des Kerns für den gewählten bzw. den ersten Drachen im Stall. */
   const grund = $derived.by(() => {
     if (!ziel) return 'Hier gibt es nichts zu üben.';
@@ -70,6 +72,12 @@
           <label class="feld"><span>Gegner</span>
             <select value={gegnerId ?? ''} onchange={(e) => (gegnerWahl = e.currentTarget.value)} data-wahl="gegner">
               {#each gegner as g (g.id)}<option value={g.id}>{g.name}</option>{/each}
+            </select>
+          </label>
+          <label class="feld"><span>Gegner-Führung</span>
+            <select bind:value={fuehrungWahl} data-wahl="gegner-fuehrung">
+              <option value="ki">KI-Coach</option>
+              <option value="selbst">Selbst führen (2 Spieler)</option>
             </select>
           </label>
         {/if}

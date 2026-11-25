@@ -66,12 +66,16 @@ export interface Kampfaufgabe {
   readonly gegner: Kaempfer & { readonly neigung: Neigung; readonly fuehrung: number };
   /** K.-o.-Kampf im Kampfturnier (Auftraggeber 2026-11-24): bei Bändergleichstand nach `gaenge` folgt der Verlängerungsgang. */
   readonly ko?: true;
+  /** Zweispieler-Übungskampf (Entscheidung 2026-11-25): Beide Drachen werden selbst geführt; keine KI-Ansage, kein Ruhiges Auge. */
+  readonly zweispieler?: true;
 }
 
 /** Ein Kommando des Spielers für einen Gang; `auge`: Er hat in diesem Gang das Ruhige Auge eingesetzt. */
 export interface KampfZug {
   readonly kommando: Kommando;
   readonly auge?: true;
+  /** Im Zweispieler-Übungskampf (`Kampfaufgabe.zweispieler`): das Kommando des Gegners. */
+  readonly gegnerKommando?: Kommando;
 }
 
 /** Was der Spieler vom Gegner sieht: das grobe Zeichen, vielleicht ein feines, und ob die Ansage sicher ehrlich ist. */
@@ -127,7 +131,7 @@ export interface Kampfzustand {
   /** Wie oft der Spieler das Ruhige Auge noch einsetzen kann. */
   readonly augeUebrig: number;
   readonly vorbei: boolean;
-  /** Ansage des nächsten Gangs, solange der Kampf läuft. */
+  /** Ansage des nächsten Gangs, solange der Kampf läuft (null am Ende oder im Zweispieler-Übungskampf). */
   readonly ansage: Ansage | null;
   readonly ergebnis: Kampfergebnis | null;
 }
@@ -359,12 +363,14 @@ function startSeite(k: Kaempfer): Seite {
   return { baender: KAMPF.baender, kraft: k.werte.kraft, punkte: 0 };
 }
 
-/** Spielt den Kampf, bis er vorbei ist oder der Pilot `null` liefert. */
-export function spieleKampf(a: Kampfaufgabe, pilot: Pilot): Kampfzustand {
+function fuehreKampf(
+  a: Kampfaufgabe,
+  waehle: (sicht: Pilotsicht) => { readonly kommando: Kommando; readonly gegner?: Kommando } | null,
+): Kampfzustand {
   const z = erzeugeZufall((a.seed ^ 0x6b616d70) >>> 0);
   let eigen = startSeite(a.eigen);
   let gegner = startSeite(a.gegner);
-  let augeUebrig = a.eigen.auge;
+  let augeUebrig = a.zweispieler ? 0 : a.eigen.auge;
   const gaenge: Gang[] = [];
   const maxGaenge = a.ko ? KAMPF.gaenge + KAMPF.verlaengerungMax : KAMPF.gaenge;
   const vorbei = () => eigen.baender <= 0 || gegner.baender <= 0 || gaenge.length >= maxGaenge
@@ -372,30 +378,45 @@ export function spieleKampf(a: Kampfaufgabe, pilot: Pilot): Kampfzustand {
   while (!vorbei()) {
     const u = Array.from({ length: ZUEGE_JE_GANG }, () => z.zahl());
     const v = vorhaben(a, gegner, gaenge, u);
+    const ansage: Ansage = a.zweispieler ? { grob: KOMMANDO[v.absicht].zeichen, fein: null, sicher: true } : v.ansage;
     let auge = false;
     const blick = (): Ansage | null => {
+      if (a.zweispieler) return null;
       if (auge) return v.wahr;
       if (augeUebrig <= 0) return null;
       auge = true;
       augeUebrig--;
       return v.wahr;
     };
-    const kommando = pilot({ aufgabe: a, gang: gaenge.length, ansage: v.ansage, eigen, gegner, augeUebrig, verlauf: gaenge, blick });
-    if (kommando === null) {
+    const wahl = waehle({ aufgabe: a, gang: gaenge.length, ansage, eigen, gegner, augeUebrig, verlauf: gaenge, blick });
+    if (wahl === null) {
       if (auge) augeUebrig++;
-      return { gaenge, eigen, gegner, augeUebrig, vorbei: false, ansage: v.ansage, ergebnis: null };
+      return { gaenge, eigen, gegner, augeUebrig, vorbei: false, ansage: a.zweispieler ? null : v.ansage, ergebnis: null };
     }
-    const r = loeseGang(a, eigen, gegner, kommando, v.absicht);
+    const gegnerKommando = a.zweispieler && wahl.gegner ? wahl.gegner : v.absicht;
+    const r = loeseGang(a, eigen, gegner, wahl.kommando, gegnerKommando);
     const ruhe = r.ausgang === 'abgewartet';
     const gewinn = r.deutlichkeit === 0 ? 0 : punkteFuer(r.deutlichkeit);
-    eigen = nachGang(a.eigen, eigen, kommando, ruhe, r.ausgang === 'verloren', r.ausgang === 'gewonnen' ? gewinn : 0);
-    gegner = nachGang(a.gegner, gegner, v.absicht, ruhe, r.ausgang === 'gewonnen', r.ausgang === 'verloren' ? gewinn : 0);
+    eigen = nachGang(a.eigen, eigen, wahl.kommando, ruhe, r.ausgang === 'verloren', r.ausgang === 'gewonnen' ? gewinn : 0);
+    gegner = nachGang(a.gegner, gegner, gegnerKommando, ruhe, r.ausgang === 'gewonnen', r.ausgang === 'verloren' ? gewinn : 0);
+    const gangAnsage: Ansage = a.zweispieler
+      ? { grob: KOMMANDO[gegnerKommando].zeichen, fein: null, sicher: true }
+      : auge ? v.wahr : v.ansage;
     gaenge.push({
-      nr: gaenge.length, ansage: auge ? v.wahr : v.ansage, kommando, auge, gegnerKommando: v.absicht, finte: v.finte, ausgang: r.ausgang,
-      satz: r.satz, vorteil: r.vorteil, wert: r.wert, matt: r.matt, deutlichkeit: r.deutlichkeit, nachher: { eigen, gegner },
+      nr: gaenge.length, ansage: gangAnsage, kommando: wahl.kommando, auge, gegnerKommando, finte: a.zweispieler ? false : v.finte,
+      ausgang: r.ausgang, satz: r.satz, vorteil: r.vorteil, wert: r.wert, matt: r.matt, deutlichkeit: r.deutlichkeit,
+      nachher: { eigen, gegner },
     });
   }
   return { gaenge, eigen, gegner, augeUebrig, vorbei: true, ansage: null, ergebnis: ergebnisAus(eigen, gegner) };
+}
+
+/** Spielt den Kampf, bis er vorbei ist oder der Pilot `null` liefert. */
+export function spieleKampf(a: Kampfaufgabe, pilot: Pilot): Kampfzustand {
+  return fuehreKampf(a, (sicht) => {
+    const k = pilot(sicht);
+    return k === null ? null : { kommando: k };
+  });
 }
 
 function ergebnisAus(eigen: Seite, gegner: Seite): Kampfergebnis {
@@ -423,7 +444,7 @@ export function koSieger(z: Kampfzustand, eigenHoeherGesetzt: boolean): 'eigen' 
 /** Höchste Wertung eines Kampfs: Sieg, jeder Gang überlegen gewonnen, kein Band verloren. */
 export const KAMPF_HOECHSTWERTUNG = KAMPF_PUNKTE.sieg + KAMPF.baender * (punkteFuer(3) + KAMPF_PUNKTE.jeEigenesBand);
 
-/** Prüft eine Liste von Zügen (Form und Ruhiges Auge); Grund oder `null`. Gänge nach dem Ende prüft `kampfVerlauf`. */
+/** Prüft eine Liste von Zügen (Form, Ruhiges Auge und im Zweispieler-Kampf auch das Gegner-Kommando); Grund oder `null`. */
 export function pruefeZuege(a: Kampfaufgabe, zuege: unknown): string | null {
   if (!Array.isArray(zuege)) return 'Die Kommandos fehlen.';
   const maxGaenge = a.ko ? KAMPF.gaenge + KAMPF.verlaengerungMax : KAMPF.gaenge;
@@ -434,8 +455,14 @@ export function pruefeZuege(a: Kampfaufgabe, zuege: unknown): string | null {
       return 'Unbekanntes Kommando.';
     }
     if ('auge' in z && z.auge !== undefined) {
+      if (a.zweispieler) return 'Im Zweispieler-Kampf gibt es kein Ruhiges Auge.';
       if (z.auge !== true) return 'Unbekanntes Kommando.';
       augen++;
+    }
+    if ('gegnerKommando' in z && z.gegnerKommando !== undefined) {
+      if (!a.zweispieler || !(KOMMANDOS as readonly unknown[]).includes(z.gegnerKommando)) return 'Unbekanntes Kommando.';
+    } else if (a.zweispieler) {
+      return 'Kommando des Gegners fehlt.';
     }
   }
   if (augen > a.eigen.auge) return a.eigen.auge === 0 ? 'Das Ruhige Auge beherrscht dieser Drache nicht.' : 'Das Ruhige Auge gibt es nur einmal je Kampf.';
@@ -450,11 +477,11 @@ export function pruefeZuege(a: Kampfaufgabe, zuege: unknown): string | null {
 export function kampfVerlauf(a: Kampfaufgabe, zuege: readonly KampfZug[]): Kampfzustand {
   const grund = pruefeZuege(a, zuege);
   if (grund) throw new Spielfehler('ungueltigeWertung', grund);
-  const z = spieleKampf(a, (sicht) => {
+  const z = fuehreKampf(a, (sicht) => {
     const zug = zuege[sicht.gang];
     if (!zug) return null;
     if (zug.auge) sicht.blick();
-    return zug.kommando;
+    return { kommando: zug.kommando, gegner: zug.gegnerKommando };
   });
   if (z.vorbei && zuege.length > z.gaenge.length) throw new Spielfehler('ungueltigeWertung', 'Der Kampf war schon vorbei.');
   return z;
@@ -465,6 +492,7 @@ export function kampfVerlauf(a: Kampfaufgabe, zuege: readonly KampfZug[]): Kampf
  * oder kein Auge mehr übrig ist. Der Zug danach trägt `auge: true`.
  */
 export function blickMitAuge(a: Kampfaufgabe, zuege: readonly KampfZug[]): Ansage {
+  if (a.zweispieler) throw new Spielfehler('keinAuge', 'Im Zweispieler-Kampf gibt es kein Ruhiges Auge.');
   let gesehen: Ansage | null = null;
   const vorher = kampfVerlauf(a, zuege);
   if (vorher.vorbei) throw new Spielfehler('kampfVorbei', 'Der Kampf ist vorbei.');
@@ -485,11 +513,14 @@ export function blickMitAuge(a: Kampfaufgabe, zuege: readonly KampfZug[]): Ansag
 export function kampfZuEnde(a: Kampfaufgabe, zuege: readonly KampfZug[], pilot: Pilot): Kampfzustand {
   const grund = pruefeZuege(a, zuege);
   if (grund) throw new Spielfehler('ungueltigeWertung', grund);
-  const z = spieleKampf(a, (sicht) => {
+  const z = fuehreKampf(a, (sicht) => {
     const zug = zuege[sicht.gang];
-    if (!zug) return pilot(sicht);
-    if (zug.auge) sicht.blick();
-    return zug.kommando;
+    if (zug) {
+      if (zug.auge) sicht.blick();
+      return { kommando: zug.kommando, gegner: zug.gegnerKommando };
+    }
+    const k = pilot(sicht);
+    return k === null ? null : { kommando: k };
   });
   if (zuege.length > z.gaenge.length) throw new Spielfehler('ungueltigeWertung', 'Der Kampf war schon vorbei.');
   return z;

@@ -53,10 +53,10 @@ export function ansageText(name: string, a: Ansage): string {
 }
 
 /** Ausgang eines Gangs als Überschrift (wer den Punkt bekommt, welches Band fällt). */
-export function ausgangText(g: Gang, gegner: string, vorher: { eigen: number; gegner: number }): string {
+export function ausgangText(g: Gang, gegner: string, vorher: { eigen: number; gegner: number }, eigenName?: string): string {
   switch (g.ausgang) {
-    case 'gewonnen': return `Punkt für dich: ${gegner} verliert das ${BAND_NAME[fallendesBand(vorher.gegner)]}.`;
-    case 'verloren': return `Punkt für ${gegner}: Dein Drache verliert das ${BAND_NAME[fallendesBand(vorher.eigen)]}.`;
+    case 'gewonnen': return `Punkt für ${eigenName ?? 'dich'}: ${gegner} verliert das ${BAND_NAME[fallendesBand(vorher.gegner)]}.`;
+    case 'verloren': return `Punkt für ${gegner}: ${eigenName ?? 'Dein Drache'} verliert das ${BAND_NAME[fallendesBand(vorher.eigen)]}.`;
     case 'standgehalten': return 'Kein Punkt: Beide halten stand.';
     case 'abgewartet': return 'Kein Punkt: Beide warten ab.';
     default: return g.ausgang satisfies never;
@@ -70,16 +70,16 @@ const zahl = (x: number): string => String(Math.round(x));
  * Die Werte hinter dem Gang, verständlich: wer im Vorteil war, wessen Wert größer war, ob Kraft fehlte.
  * „Du warst im Vorteil. Wert 64 gegen 52: klar gewonnen.“
  */
-export function werteText(g: Gang, gegner: string): string {
+export function werteText(g: Gang, gegner: string, eigenName?: string): string {
   const teile: string[] = [];
   switch (g.vorteil) {
-    case 'ich': teile.push('Du warst im Vorteil.'); break;
+    case 'ich': teile.push(eigenName ? `${eigenName} war im Vorteil.` : 'Du warst im Vorteil.'); break;
     case 'er': teile.push(`${gegner} war im Vorteil.`); break;
     case 'keiner': teile.push('Keiner war im Vorteil.'); break;
     case null: break;
     default: g.vorteil satisfies never;
   }
-  if (g.matt.eigen) teile.push('Deinem Drachen fehlte die Kraft.');
+  if (g.matt.eigen) teile.push(eigenName ? `${eigenName} fehlte die Kraft.` : 'Deinem Drachen fehlte die Kraft.');
   if (g.matt.gegner) teile.push(`${gegner} fehlte die Kraft.`);
   if (g.ausgang !== 'abgewartet') {
     const wie = g.deutlichkeit === 0 ? 'zu knapp für einen Punkt' : `${DEUTLICH[g.deutlichkeit]} ${g.ausgang === 'gewonnen' ? 'gewonnen' : 'verloren'}`;
@@ -104,6 +104,12 @@ export function finteText(g: Gang, gegner: string): string | null {
     return `Keine Finte: ${gross(FEINE_ZEICHEN[fein].name)} nur aus Unruhe.`;
   }
   return null;
+}
+
+/** Dreht eine `KampfLage` bei Bedarf aus Sicht des Gegners um (für den Zweispieler-Übungskampf). */
+export function lageFuer(l: KampfLage, seite: 'eigen' | 'gegner'): KampfLage {
+  if (seite === 'eigen') return l;
+  return { eigen: l.gegner, gegner: l.eigen, ueberlegen: l.ueberlegen === 'ich' ? 'er' : l.ueberlegen === 'er' ? 'ich' : 'gleich' };
 }
 
 /**

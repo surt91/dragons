@@ -104,6 +104,9 @@ function anlagenName(anlage: AnlageId, stufe: number): string {
 
 // ---------------------------------------------------------------- Übungslauf
 
+/** Wer den Gegner im Übungskampf führt (Entscheidung 2026-11-25): KI-Coach oder ein zweiter Mensch am selben Rechner. */
+export type GegnerFuehrung = 'ki' | 'selbst';
+
 /**
  * Was geübt wird: Schau (offene Klasse), ein Rennen auf einer Strecke, ein Zielschießen auf einer Bahn oder ein
  * Übungskampf nach einer Ringregel gegen einen anderen eigenen Drachen (`gegnerId`, Spieltest 2, Nr. 29; `null`, solange
@@ -113,7 +116,7 @@ export type Uebungsziel =
   | { readonly disziplin: 'schau' }
   | { readonly disziplin: 'rennen'; readonly strecke: Streckenprofil }
   | { readonly disziplin: 'zielschiessen'; readonly zielbahn: Zielbahn }
-  | { readonly disziplin: 'kampf'; readonly ringregel: Ringregel; readonly gegnerId: string | null };
+  | { readonly disziplin: 'kampf'; readonly ringregel: Ringregel; readonly gegnerId: string | null; readonly fuehrung?: GegnerFuehrung };
 
 /** Was man in einer Disziplin üben kann: die Schau, jede Strecke, jede Zielbahn bzw. jede Ringregel (Gegner noch offen). */
 export function uebungsziele(d: Disziplin): Uebungsziel[] {
@@ -121,7 +124,7 @@ export function uebungsziele(d: Disziplin): Uebungsziel[] {
     case 'schau': return [{ disziplin: 'schau' }];
     case 'rennen': return (Object.keys(STRECKENPROFILE) as Streckenprofil[]).map((strecke) => ({ disziplin: 'rennen', strecke }));
     case 'zielschiessen': return ZIELBAHN_REIHENFOLGE.map((zielbahn) => ({ disziplin: 'zielschiessen', zielbahn }));
-    case 'kampf': return RINGREGEL_REIHENFOLGE.map((ringregel) => ({ disziplin: 'kampf', ringregel, gegnerId: null }));
+    case 'kampf': return RINGREGEL_REIHENFOLGE.map((ringregel) => ({ disziplin: 'kampf', ringregel, gegnerId: null, fuehrung: 'ki' }));
     default: return d satisfies never;
   }
 }
@@ -220,9 +223,12 @@ export function uebungslauf(stand: Spielstand, drachenId: string, ziel: Uebungsz
   const v = uebungsVeranstaltung(stand, d, ziel, lauf);
   const einfluesse = korridorEinfluesse(stand, d, v);
   const bed = startbedingungen(stand.zufall.seed, d, v, stand.woche, einfluesse, v.id, stellwerte(stand), gegnerFuer(stand, ziel, v));
+  const aufgabe = ziel.disziplin === 'kampf' && ziel.fuehrung === 'selbst' && bed.aufgabe.disziplin === 'kampf'
+    ? { ...bed.aufgabe, aufgabe: { ...bed.aufgabe.aufgabe, zweispieler: true as const } }
+    : bed.aufgabe;
   return {
     drachenId, ziel, anlage: ANLAGE_DER_DISZIPLIN[ziel.disziplin], rennklasse: v.rennklasse ?? null, werte: bed.basis.werte,
-    basiswert: bed.basis.basiswert, korridor: bed.korridor, aufgabe: bed.aufgabe, einfluesse,
+    basiswert: bed.basis.basiswert, korridor: bed.korridor, aufgabe, einfluesse,
   };
 }
 

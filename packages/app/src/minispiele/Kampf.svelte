@@ -77,9 +77,12 @@
     return ligaausgangAus({ eigen: e.teilwerte['baenderEigen'] ?? 0, gegner: e.teilwerte['baenderGegner'] ?? 0 });
   }
 
+  const zweispieler = $derived(!!aufgabe.zweispieler);
+
   /** „gegen Rotwind · Bänder 2 : 0 · 2 Punkte“ (Bänder abgerissen : verloren; Punkte nur im Ligakampf, nicht beim Üben oder K.-o.-Turnier). */
   function ausgang(e: MinispielErgebnis): string {
     const b = baenderStand({ eigen: e.teilwerte['baenderEigen'] ?? 0, gegner: e.teilwerte['baenderGegner'] ?? 0 });
+    if (zweispieler) return `${drache} gegen ${gegner.name} · Bänder ${b.gewonnen} : ${b.verloren}`;
     const punkte = KAMPFLIGA.punkte[ausgangVon(e)];
     return `gegen ${gegner.name} · Bänder ${b.gewonnen} : ${b.verloren}${wiederholbar || aufgabe.ko ? '' : ` · ${punkteText(punkte)}`}`;
   }
@@ -89,6 +92,7 @@
   titel="Kampf: {regel.name}" disziplin="kampf" {feld} {drache} {gestuet} info="kampf" startText="Kampf beginnen"
   ergebnisWort={(e) => {
     const a = ausgangVon(e);
+    if (zweispieler) return a === 'sieg' ? `${drache} gewinnt` : a === 'niederlage' ? `${gegner.name} gewinnt` : LIGAAUSGANG_NAMEN.unentschieden;
     if (aufgabe.ko && a === 'unentschieden') return 'Wertung entscheidet';
     return LIGAAUSGANG_NAMEN[a];
   }}
@@ -109,37 +113,43 @@
     </p>
     <p class="klein" data-ringregel={aufgabe.ringregel}><strong>{regel.name}</strong><Info von="ringregel" />: {regel.bevorzugt}</p>
     <ul class="klein">
-      <li>Schau, wie {gegner.name} ansetzt, dann wähle mit <kbd>1</kbd>–<kbd>4</kbd> oder per Klick, ohne Zeitdruck.</li>
+      {#if zweispieler}
+        <li>Zweispieler-Übungskampf: Erst wählt <strong>{drache}</strong> verdeckt, danach <strong>{gegner.name}</strong> (mit <kbd>1</kbd>–<kbd>4</kbd>, Pfeilen + Eingabe oder Klick).</li>
+      {:else}
+        <li>Schau, wie {gegner.name} ansetzt, dann wähle mit <kbd>1</kbd>–<kbd>4</kbd> oder per Klick, ohne Zeitdruck.</li>
+      {/if}
       <li>Auch <kbd>←</kbd> <kbd>→</kbd> und <kbd>Eingabe</kbd> wählen; <kbd>Leertaste</kbd> überspringt die Bewegungen.</li>
-      {#if aufgabe.eigen.auge > 0}<li><kbd>5</kbd>: Ruhiges Auge<Info von="ruhigesAuge" />, einmal im Kampf.</li>{/if}
+      {#if !zweispieler && aufgabe.eigen.auge > 0}<li><kbd>5</kbd>: Ruhiges Auge<Info von="ruhigesAuge" />, einmal im Kampf.</li>{/if}
       <li>{KAMPF.baender} Bänder je Drache, höchstens {KAMPF.gaenge} Gänge{aufgabe.ko ? ` (+ bis zu ${KAMPF.verlaengerungMax} Verlängerungsgänge im K.-o.)` : ''} · Richter: {richter.name}</li>
     </ul>
     <table class="klein kampf-lagetafel" data-lagetafel>
-      <caption>Lage<Info von="kampfLage" />: du gegen {gegner.name}</caption>
+      <caption>Lage<Info von="kampfLage" />: {zweispieler ? drache : 'du'} gegen {gegner.name}</caption>
       <tbody>
         {#each KOMMANDOS as k (k)}
           <tr data-lage={lage[k].ueberlegen}>
             <th scope="row">{KOMMANDO[k].name}{#if RINGREGELN[aufgabe.ringregel].kommando === k}<span class="leise"> ({regel.name})</span>{/if}</th>
-            <td class="kampf-lage-{lage[k].ueberlegen}">{lageText(lage[k], gegner.name)} <span class="leise">(du {lage[k].eigen}, {gegner.name} {lage[k].gegner})</span></td>
+            <td class="kampf-lage-{lage[k].ueberlegen}">{lageText(lage[k], gegner.name)} <span class="leise">({zweispieler ? drache : 'du'} {lage[k].eigen}, {gegner.name} {lage[k].gegner})</span></td>
           </tr>
         {/each}
       </tbody>
     </table>
-    <Spickzettel figur={paar?.gegner ?? null} />
+    {#if !zweispieler}<Spickzettel figur={paar?.gegner ?? null} />{/if}
   {/snippet}
   {#snippet spiel(beenden)}
     <KampfSpiel {aufgabe} {drache} {gegner} {paar} richter={{ name: richter.name, bild: richterBild }} {seed} {testmodus} {haltBei}
       onfertig={beenden} />
   {/snippet}
   {#snippet zusatz(e)}
-    <p class="kampf-ausgang" data-kampfausgang><strong>{ausgang(e)}</strong><Info von="kampfliga" /></p>
+    <p class="kampf-ausgang" data-kampfausgang><strong>{ausgang(e)}</strong>{#if !zweispieler}<Info von="kampfliga" />{/if}</p>
   {/snippet}
   {#snippet details(e)}
     <dl class="steckbrief">
       <dt>Gänge</dt>
       <dd>{e.teilwerte['gaenge'] ?? 0}: gewonnen {e.teilwerte['gewonnen'] ?? 0}, verloren {e.teilwerte['verloren'] ?? 0}</dd>
-      <dt>Finten</dt>
-      <dd>{e.teilwerte['finten'] ?? 0}, davon durchschaut {e.teilwerte['fintenDurchschaut'] ?? 0}<Info von="kampfFinte" /></dd>
+      {#if !zweispieler}
+        <dt>Finten</dt>
+        <dd>{e.teilwerte['finten'] ?? 0}, davon durchschaut {e.teilwerte['fintenDurchschaut'] ?? 0}<Info von="kampfFinte" /></dd>
+      {/if}
     </dl>
   {/snippet}
 </Minispielrahmen>

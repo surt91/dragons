@@ -23,11 +23,11 @@
   import Spickzettel from './Spickzettel.svelte';
   import {
     type Ablauf, KAMPF_TEMPO, beginne, berichtGang, gangNummer, kannSchauen, kannWaehlen, laufenderGang, schaue, sichtbareAnsage,
-    sichtbareSeiten, testZuege, ueberspringe, waehle, weiter,
+    sichtbareSeiten, testZuege, ueberspringe, waehle, weiter, zurueckZumErsten,
   } from './ablauf.ts';
   import type { Abriss, Bewegungswunsch, Kampfpaar } from './figur.ts';
   import type { KampfGegner } from './gegner.ts';
-  import { KAMPFAUSGANG, type Sieger, siegerNachBaendern, ansageText, ausgangText, fallendesBand, finteText, haengendeBaender, lageText, mattText, werteText } from './texte.ts';
+  import { KAMPFAUSGANG, type Sieger, siegerNachBaendern, ansageText, ausgangText, fallendesBand, finteText, haengendeBaender, lageFuer, lageText, mattText, werteText } from './texte.ts';
   import { KAMPF_BREITE, KAMPF_HOEHE, type KampfSeite, OHNE_FIGUR_ABSTAND, type RichterBild, zeichneKampf } from './zeichnen.ts';
 
   interface Props {
@@ -53,11 +53,17 @@
   let markiert = $state(0);
   let ansage = $state('');
   let spickzettel = $derived(einstellungen.kampfSpickzettel);
+  const zweispieler = untrack(() => !!aufgabe.zweispieler);
+  const eigenName = $derived(zweispieler ? drache : undefined);
   const testListe = untrack(() => (testmodus ? testZuege(aufgabe, testmodus, seed) : null));
   const schleife = new Spielschleife(bild, { haltBei: untrack(() => haltBei) });
-  const auge = untrack(() => aufgabe.eigen.auge > 0);
+  const auge = untrack(() => !aufgabe.zweispieler && aufgabe.eigen.auge > 0);
 
   const seiten = $derived(sichtbareSeiten(ab));
+  const aktiverSeite: KampfSeite = $derived(zweispieler && ab.amZug === 'gegner' ? 'gegner' : 'eigen');
+  const aktiverKaempfer = $derived(aktiverSeite === 'gegner' ? aufgabe.gegner : aufgabe.eigen);
+  const aktiverName = $derived(aktiverSeite === 'gegner' ? gegner.name : drache);
+  const andererName = $derived(aktiverSeite === 'gegner' ? drache : gegner.name);
   /** Lage je Kommando (Kern): wie stark beide sind, mit der Ringregel – was der Ausgang mitbestimmt, ohne die Absicht. */
   const lage = $derived(kampfLage(aufgabe));
   const gezeigt = $derived(sichtbareAnsage(ab));
@@ -79,12 +85,20 @@
         break;
       }
       case 'treffer':
-        if (g) ansage = `${ausgangText(g, gegner.name, { eigen: a.vorher.eigen.baender, gegner: a.vorher.gegner.baender })} ${finteText(g, gegner.name) ?? ''}`;
+        if (g) ansage = `${ausgangText(g, gegner.name, { eigen: a.vorher.eigen.baender, gegner: a.vorher.gegner.baender }, eigenName)} ${finteText(g, gegner.name) ?? ''}`;
         break;
-      case 'ende':
-        ansage = KAMPFAUSGANG[siegerNachBaendern(a.zustand)].ende;
+      case 'ende': {
+        if (zweispieler) {
+          const sieger = siegerNachBaendern(a.zustand);
+          ansage = sieger === 'eigen' ? `${drache} gewinnt! Beide verbeugen sich.`
+            : sieger === 'gegner' ? `${gegner.name} gewinnt! Beide verbeugen sich.`
+            : KAMPFAUSGANG.keiner.ende;
+        } else ansage = KAMPFAUSGANG[siegerNachBaendern(a.zustand)].ende;
         break;
+      }
       case 'wahl':
+        if (zweispieler) ansage = `Gang ${gangNummer(a)}. Am Zug: ${a.amZug === 'gegner' ? gegner.name : drache}.`;
+        break;
       case 'ausfuehrung':
         break;
       default:
@@ -94,11 +108,11 @@
 
   function setze(neu: Ablauf): void {
     if (neu === ab) return;
-    const wechsel = neu.phase !== ab.phase || neu.blick !== ab.blick;
+    const wechsel = neu.phase !== ab.phase || neu.blick !== ab.blick || neu.amZug !== ab.amZug;
     // Übersprungen bis zur Wahl: Die Ansage des neuen Gangs wird trotzdem vorgelesen
     const uebersprungen = neu.phase === 'wahl' && ab.phase !== 'ansage' && ab.phase !== 'wahl';
     ab = neu;
-    if (uebersprungen) ansagen({ ...neu, phase: 'ansage' });
+    if (uebersprungen) ansagen({ ...neu, phase: zweispieler ? 'wahl' : 'ansage' });
     else if (wechsel) ansagen(neu);
   }
 
@@ -127,7 +141,10 @@
     if (testListe && neu.phase === 'wahl' && spielzeit - neu.seit >= KAMPF_TEMPO.testBedenkzeit) {
       const zug = testListe[neu.zuege.length];
       if (zug?.auge && !neu.blick) neu = schaue(aufgabe, neu, spielzeit);
-      else if (zug) neu = waehle(aufgabe, neu, zug.kommando, spielzeit);
+      else if (zug) {
+        const k = zweispieler && neu.amZug === 'gegner' ? zug.gegnerKommando! : zug.kommando;
+        neu = waehle(aufgabe, neu, k, spielzeit);
+      }
     }
     setze(neu);
     if (ab.phase === 'ende' && spielzeit - ab.seit >= KAMPF_TEMPO.ende && !schleife.beendet) ende(spielzeit);
@@ -215,7 +232,13 @@
     setze(schaue(aufgabe, ab, schleife.spielzeit()));
   }
 
+  function zurueck(): void {
+    if (schleife.pausiert || testListe) return;
+    setze(zurueckZumErsten(ab, schleife.spielzeit()));
+  }
+
   function spickzettelUmschalten(): void {
+    if (zweispieler) return;
     einstellungen.kampfSpickzettel = !einstellungen.kampfSpickzettel;
   }
 
@@ -268,7 +291,9 @@
 <Spielbuehne
   {schleife}
   minispiel="kampf"
-  beschreibung="{DISZIPLIN_NAMEN.kampf} gegen {gegner.name}. Tasten 1 bis 4 wählen ein Kommando{auge ? ', 5 das Ruhige Auge' : ''}, Pfeile und Eingabe ebenso; Leertaste überspringt, H öffnet den Spickzettel, Escape pausiert."
+  beschreibung={zweispieler
+    ? `Zweispieler-${DISZIPLIN_NAMEN.kampf}: ${drache} gegen ${gegner.name}. Erst wählt ${drache} verdeckt, dann ${gegner.name} (Tasten 1 bis 4, Pfeile und Eingabe oder Klick). Leertaste überspringt, Escape pausiert.`
+    : `${DISZIPLIN_NAMEN.kampf} gegen ${gegner.name}. Tasten 1 bis 4 wählen ein Kommando${auge ? ', 5 das Ruhige Auge' : ''}, Pfeile und Eingabe ebenso; Leertaste überspringt, H öffnet den Spickzettel, Escape pausiert.`}
   bild="Kampfring ({RINGREGELN[aufgabe.ringregel].name}): links dein Drache {drache}, rechts {gegner.name}; hinten der Richter am Pult."
   {ansage}
   bind:leinwand={canvas}
@@ -282,22 +307,24 @@
 >
   {#snippet oben(pause)}
     <div class="kampf-kopf">
-      <div class="kampf-partei" data-partei="eigen">
+      <div class="kampf-partei" class:dran={zweispieler && ab.phase === 'wahl' && aktiverSeite === 'eigen'} data-partei="eigen">
         <strong class="kampf-name">{drache}</strong>
         {@render baender(seiten.eigen.baender, 'eigen')}
         {@render kraft(seiten.eigen.kraft, aufgabe.eigen.werte.kraft, drache)}
       </div>
       <span class="abzeichen kampf-gang" data-gangzahl>{verlaengerung ? `Verlängerung · Gang ${gangNummer(ab) - KAMPF.gaenge} von ${KAMPF.verlaengerungMax}` : `Gang ${gangNummer(ab)} von höchstens ${KAMPF.gaenge}`}</span>
-      <div class="kampf-partei rechts" data-partei="gegner">
+      <div class="kampf-partei rechts" class:dran={zweispieler && ab.phase === 'wahl' && aktiverSeite === 'gegner'} data-partei="gegner">
         {@render kraft(seiten.gegner.kraft, aufgabe.gegner.werte.kraft, gegner.name)}
         {@render baender(seiten.gegner.baender, 'gegner')}
         {#if schild}<DrachenKopf aussehen={gegner.aussehen} groesse={26} />{/if}
         <strong class="kampf-name" title="{ARTEN[gegner.art].name} · {gegner.gestuet}">{gegner.name}</strong>
       </div>
       <span class="kampf-knoepfe">
-        <button class="knopf leise klein" type="button" onclick={spickzettelUmschalten} aria-expanded={spickzettel} data-spickzettel-knopf>
-          <Piktogramm name="buch" /> Spickzettel
-        </button>
+        {#if !zweispieler}
+          <button class="knopf leise klein" type="button" onclick={spickzettelUmschalten} aria-expanded={spickzettel} data-spickzettel-knopf>
+            <Piktogramm name="buch" /> Spickzettel
+          </button>
+        {/if}
         {@render pause()}
       </span>
     </div>
@@ -313,17 +340,30 @@
     {#if einstellungen.kampfZeichenAnsagen && gezeigt && (ab.phase === 'wahl' || jetzt - ab.seit >= KAMPF_TEMPO.fein)}
       <p class="kampf-ansage-text" data-ansage-text>{ansageText(gegner.name, gezeigt)}</p>
     {/if}
-    {#if ab.phase === 'wahl' && bedenkzeit >= KAMPF_TEMPO.hinweis && !spickzettel}
+    {#if !zweispieler && ab.phase === 'wahl' && bedenkzeit >= KAMPF_TEMPO.hinweis && !spickzettel}
       <p class="kampf-hinweis" data-bedenkzeit>Kein Grund zur Eile – der Spickzettel (<kbd>H</kbd>) zeigt die Zeichen.</p>
     {/if}
   {/snippet}
 
   {#snippet unten()}
     <div class="kampf-steuerung">
+      {#if zweispieler && ab.phase !== 'ende'}
+        <div class="kampf-am-zug" data-am-zug={aktiverSeite}>
+          {#if ab.phase === 'wahl'}
+            <span>Am Zug: <strong>{aktiverName}</strong> <span class="klein leise">{aktiverSeite === 'eigen' ? '(verdeckte Wahl)' : `· ${drache} hat gewählt`}</span></span>
+            {#if aktiverSeite === 'gegner'}
+              <button type="button" class="knopf leise klein" onclick={zurueck} disabled={!!testListe} data-zug-zurueck>Wahl von {drache} ändern</button>
+            {/if}
+          {:else}
+            <span class="klein leise">{drache} gegen {gegner.name}</span>
+          {/if}
+        </div>
+      {/if}
       <div class="kampf-kommandos" role="group" aria-label="Kommandos">
         {#each KOMMANDOS as k, i (k)}
-          {@const kosten = aufgabe.eigen.kosten[k]}
-          {@const matt = kampf.fehltKraft(aufgabe.eigen, seiten.eigen, k)}
+          {@const kosten = aktiverKaempfer.kosten[k]}
+          {@const matt = kampf.fehltKraft(aktiverKaempfer, seiten[aktiverSeite], k)}
+          {@const kLage = lageFuer(lage[k], aktiverSeite)}
           <button
             type="button" class="knopf kampf-kommando" class:markiert={markiert === i} class:matt
             data-kommando={k} disabled={!kannWaehlen(ab) || !!testListe}
@@ -331,7 +371,7 @@
           >
             <span class="kampf-kommando-kopf"><span class="kampf-taste" aria-hidden="true">{i + 1}</span> <strong>{KOMMANDO[k].name}</strong></span>
             <span class="klein">{kosten} Kraft</span>
-            <span class="klein kampf-lage {lage[k].ueberlegen}" data-lage={lage[k].ueberlegen} title="Dein Drache {lage[k].eigen}, {gegner.name} {lage[k].gegner}">{lageText(lage[k], gegner.name)}</span>
+            <span class="klein kampf-lage {kLage.ueberlegen}" data-lage={kLage.ueberlegen} title="{zweispieler ? aktiverName : 'Dein Drache'} {kLage.eigen}, {andererName} {kLage.gegner}">{lageText(kLage, andererName)}</span>
             {#if matt}<span class="klein kampf-matt">zu wenig Kraft: {mattText()}</span>{/if}
           </button>
         {/each}
@@ -350,21 +390,23 @@
       <div class="kampf-bericht" data-gangbericht={bericht?.nr ?? 'keiner'} aria-live="off">
         {#if bericht && berichtVorher}
           {@const finte = finteText(bericht, gegner.name)}
-          <p><strong>Gang {bericht.nr + 1}: {ausgangText(bericht, gegner.name, berichtVorher)}</strong></p>
-          <p class="klein">Du: {KOMMANDO[bericht.kommando].name} · {gegner.name}: {KOMMANDO[bericht.gegnerKommando].name}. {bericht.satz}</p>
-          <p class="klein leise">{werteText(bericht, gegner.name)}</p>
+          <p><strong>Gang {bericht.nr + 1}: {ausgangText(bericht, gegner.name, berichtVorher, eigenName)}</strong></p>
+          <p class="klein">{zweispieler ? drache : 'Du'}: {KOMMANDO[bericht.kommando].name} · {gegner.name}: {KOMMANDO[bericht.gegnerKommando].name}. {bericht.satz}</p>
+          <p class="klein leise">{werteText(bericht, gegner.name, eigenName)}</p>
           {#if finte}<p class="klein kampf-finte" data-finte={bericht.finte ? 'finte' : 'unruhe'}>{finte}</p>{/if}
+        {:else if zweispieler}
+          <p class="klein leise">Zweispieler-Kampf: Zuerst wählt {drache} verdeckt, danach {gegner.name}.</p>
         {:else}
           <p class="klein leise">Schau, wie {gegner.name} ansetzt, und wähle dann, ohne Eile.<Info von="kampfAnsage" /></p>
         {/if}
       </div>
-      {#if spickzettel}
+      {#if !zweispieler && spickzettel}
         <div class="kampf-spickzettel-feld" role="region" aria-label="Spickzettel">
           <Spickzettel figur={paar?.gegner ?? null} knapp />
         </div>
       {/if}
       <p class="klein leise kampf-tipp">
-        <kbd>Leertaste</kbd> überspringt · <kbd>H</kbd> Spickzettel
+        <kbd>Leertaste</kbd> überspringt{#if !zweispieler} · <kbd>H</kbd> Spickzettel{/if}
       </p>
     </div>
   {/snippet}
@@ -562,5 +604,16 @@
     background: var(--pergament);
     color: var(--rote-tinte);
     font-weight: 600;
+  }
+  .kampf-partei.dran .kampf-name {
+    text-decoration: underline 2px var(--glut-tief);
+    text-underline-offset: 0.2em;
+  }
+  .kampf-am-zug {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--a2);
+    margin-bottom: var(--a1);
   }
 </style>

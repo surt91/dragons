@@ -4,7 +4,8 @@
  * Sperrgründe, Ergebnisse) rechnet der Kern (`trainingsplatz`, `pruefeUebungslauf`, `uebungslauf`, `pruefeLehrauftrag`).
  */
 import {
-  ANLAGEN, type AnlageId, DISZIPLINEN, type Disziplin, type GebaeudeId, RINGREGELN, STRECKENPROFILE, type Uebungsziel, ZIELBAHNEN, uebungsziele,
+  ANLAGEN, type AnlageId, DISZIPLINEN, type Disziplin, type GebaeudeId, type GegnerFuehrung, RINGREGELN, STRECKENPROFILE,
+  type Uebungsziel, ZIELBAHNEN, uebungsziele,
 } from '@drachen/kern';
 
 export function istAnlage(x: string): x is AnlageId {
@@ -35,14 +36,18 @@ export function uebungszielName(z: Uebungsziel): string {
 
 /**
  * Kurztext eines Übungsziels (Adresse, Auswahlfeld): `schau`, `rennen-sprint`, `zielschiessen-kruege`, `kampf-draengen`;
- * im Übungskampf mit gewähltem Gegner dahinter `~<Drache>` (`kampf-draengen~D4`).
+ * im Übungskampf mit gewähltem Gegner dahinter `~<Drache>` (`kampf-draengen~D4`) und bei Zweispieler-Führung `~selbst`.
  */
 export function uebungszielText(z: Uebungsziel): string {
   switch (z.disziplin) {
     case 'schau': return 'schau';
     case 'rennen': return `rennen-${z.strecke}`;
     case 'zielschiessen': return `zielschiessen-${z.zielbahn}`;
-    case 'kampf': return `kampf-${z.ringregel}${z.gegnerId === null ? '' : `${GEGNER_TRENNER}${z.gegnerId}`}`;
+    case 'kampf': {
+      const basis = `kampf-${z.ringregel}`;
+      if (z.gegnerId === null) return z.fuehrung === 'selbst' ? `${basis}${GEGNER_TRENNER}${GEGNER_TRENNER}selbst` : basis;
+      return z.fuehrung === 'selbst' ? `${basis}${GEGNER_TRENNER}${z.gegnerId}${GEGNER_TRENNER}selbst` : `${basis}${GEGNER_TRENNER}${z.gegnerId}`;
+    }
     default: return z satisfies never;
   }
 }
@@ -50,10 +55,19 @@ const GEGNER_TRENNER = '~';
 
 /** Übungsziel aus dem Kurztext; Unbekanntes liefert `null`. */
 export function uebungszielAusText(text: string): Uebungsziel | null {
-  const [art = '', gegnerId] = text.split(GEGNER_TRENNER);
+  const teile = text.split(GEGNER_TRENNER);
+  const [art = '', gegnerTeil, fuehrungTeil, ...rest] = teile;
+  if (rest.length > 0) return null;
   const z = DISZIPLINEN.flatMap(uebungsziele).find((x) => uebungszielText(x) === art);
-  if (!z || gegnerId === undefined) return z ?? null;
-  return mitUebungsgegner(z, gegnerId);
+  if (!z) return null;
+  if (teile.length === 1) return z;
+  if (z.disziplin !== 'kampf') return null;
+  let ziel = mitUebungsgegner(z, gegnerTeil ? gegnerTeil : null);
+  if (fuehrungTeil !== undefined) {
+    if (fuehrungTeil !== 'selbst') return null;
+    ziel = mitUebungsfuehrung(ziel, 'selbst');
+  }
+  return ziel;
 }
 
 /** Ob man in der Disziplin gegen einen eigenen Drachen übt (Übungskampf). */
@@ -78,6 +92,24 @@ export function uebungsgegnerVon(z: Uebungsziel): string | null {
 export function mitUebungsgegner(z: Uebungsziel, gegnerId: string | null): Uebungsziel {
   switch (z.disziplin) {
     case 'kampf': return { ...z, gegnerId };
+    case 'schau': case 'rennen': case 'zielschiessen': return z;
+    default: return z satisfies never;
+  }
+}
+
+/** Wie der Gegner im Übungskampf geführt wird (`'ki'` als Standard außerhalb des Kampfs). */
+export function uebungsfuehrungVon(z: Uebungsziel): GegnerFuehrung {
+  switch (z.disziplin) {
+    case 'kampf': return z.fuehrung ?? 'ki';
+    case 'schau': case 'rennen': case 'zielschiessen': return 'ki';
+    default: return z satisfies never;
+  }
+}
+
+/** Das Übungsziel mit dieser Gegner-Führung (nur im Übungskampf; sonst bleibt es, wie es ist). */
+export function mitUebungsfuehrung(z: Uebungsziel, fuehrung: GegnerFuehrung): Uebungsziel {
+  switch (z.disziplin) {
+    case 'kampf': return { ...z, fuehrung };
     case 'schau': case 'rennen': case 'zielschiessen': return z;
     default: return z satisfies never;
   }

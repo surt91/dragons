@@ -8,7 +8,7 @@ import {
 } from '@drachen/kern';
 import { DEMOS } from '../src/lib/demo.ts';
 import { fensterAusText } from '../src/lib/fenster.ts';
-import { BAU_GRUPPE, gebaeudeBild, mitUebungsgegner, uebungszielAusText, uebungszielText } from '../src/lib/trainingsplatz.ts';
+import { BAU_GRUPPE, gebaeudeBild, mitUebungsfuehrung, mitUebungsgegner, uebungszielAusText, uebungszielText } from '../src/lib/trainingsplatz.ts';
 import { BILDER, gibtBild, istPlatzhalter } from '../src/raeume/bilder.ts';
 import { ANLAGEN_LAGE, STELLPLAETZE, STELLPLATZ_DER_ANLAGE, TRAININGSPLATZ } from '../src/raeume/daten/trainingsplatz.ts';
 import { HOF } from '../src/raeume/daten/hof.ts';
@@ -150,10 +150,14 @@ describe('Übersicht und Schnellnavigation', () => {
 
 describe('Übungsziele und Bautisch', () => {
   it('jedes Übungsziel übersteht den Weg durch die Adresse', () => {
-    for (const z of DISZIPLINEN.flatMap(uebungsziele).flatMap((x) => [x, mitUebungsgegner(x, 'D4')])) {
+    const ziele = DISZIPLINEN.flatMap(uebungsziele).flatMap((x) => [
+      x, mitUebungsgegner(x, 'D4'), mitUebungsfuehrung(mitUebungsgegner(x, 'D4'), 'selbst'),
+    ]);
+    for (const z of ziele) {
       expect(uebungszielAusText(uebungszielText(z))).toEqual(z);
       expect(fensterAusText(`uebungslauf:D3:${uebungszielText(z)}`, stand0)).toEqual({ art: 'uebungslauf', drachenId: 'D3', ziel: z });
     }
+    expect(uebungszielAusText('kampf-draengen~D4~quatsch')).toBeNull();
     expect(fensterAusText('uebungslauf:D3:quatsch', stand0)).toBeNull();
     expect(fensterAusText('anlage:flugparcours', stand0)).toEqual({ art: 'anlage', anlage: 'flugparcours' });
     expect(fensterAusText('anlage:stall', stand0)).toBeNull();

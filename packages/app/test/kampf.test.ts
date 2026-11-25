@@ -5,7 +5,7 @@ import {
   FEINE_ZEICHEN, ZEICHEN, schonungsGrund, standardArtVon, startvorbereitung, veranstaltung,
 } from '@drachen/kern';
 import {
-  KAMPF_TEMPO, beginne, berichtGang, gangNummer, kannSchauen, sichtbareAnsage, sichtbareSeiten, schaue, testZuege, ueberspringe, waehle, weiter,
+  KAMPF_TEMPO, beginne, berichtGang, gangNummer, kannSchauen, sichtbareAnsage, sichtbareSeiten, schaue, testZuege, ueberspringe, waehle, weiter, zurueckZumErsten,
 } from '../src/minispiele/kampf/ablauf.ts';
 import { BAND_ORTE, KAMPF_FEINE_ZEICHEN, KAMPF_KOMMANDOS, KAMPF_ZEICHEN } from '@drachen/darstellung';
 import { DEMOS } from '../src/lib/demo.ts';
@@ -81,6 +81,39 @@ describe('Ablauf des Kampfs', () => {
         expect(z.filter((x) => x.auge).length).toBeLessThanOrEqual(1);
       }
     }
+  });
+
+  it('im Zweispieler-Kampf wählen beide Drachen verdeckt nacheinander; Rückgang vor der zweiten Wahl bleibt möglich', () => {
+    const a: Kampfaufgabe = { ...aufgabe(5, true), zweispieler: true };
+    let ab = beginne(a, 0);
+    expect(ab.phase).toBe('wahl');
+    expect(ab.amZug).toBe('eigen');
+    expect(kannSchauen(ab)).toBe(false);
+    expect(sichtbareAnsage(ab)).toBeNull();
+
+    // Erster Drache wählt verdeckt → zweiter ist am Zug, kein Gang ist aufgelöst.
+    ab = waehle(a, ab, 'vorstoss', 1);
+    expect(ab.phase).toBe('wahl');
+    expect(ab.amZug).toBe('gegner');
+    expect(ab.zuege).toHaveLength(0);
+
+    // Vor der zweiten Wahl kann die erste noch geändert werden.
+    ab = zurueckZumErsten(ab, 2);
+    expect(ab.amZug).toBe('eigen');
+    ab = waehle(a, ab, 'abwehr', 3);
+    expect(ab.amZug).toBe('gegner');
+
+    // Zweiter Drache bestätigt → Ausführung beginnt mit beiden Kommandos.
+    ab = waehle(a, ab, 'vorstoss', 4);
+    expect(ab.phase).toBe('ausfuehrung');
+    expect(ab.zuege).toEqual([{ kommando: 'abwehr', gegnerKommando: 'vorstoss' }]);
+    ab = ueberspringe(ab, 5);
+    expect(['wahl', 'ende']).toContain(ab.phase);
+    if (ab.phase === 'wahl') expect(ab.amZug).toBe('eigen');
+
+    const autoZuege = testZuege(a, 'mittel', 5);
+    expect(kampfVerlauf(a, autoZuege).vorbei).toBe(true);
+    expect(autoZuege.every((z) => z.gegnerKommando !== undefined && !z.auge)).toBe(true);
   });
 });
 

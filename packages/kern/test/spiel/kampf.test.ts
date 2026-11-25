@@ -458,6 +458,31 @@ describe('Techniken, Kampfring und Übungskampf', () => {
     expect(() => uebungslauf(allein, a, ziel(b))).toThrow();
   });
 
+  it('Zweispieler-Übungskampf: beide Kommandos selbst gewählt, ohne Ansage/Auge, normale Kämpfe lehnen gegnerKommando ab', () => {
+    const { s, ids } = kampfstall(2);
+    const gebaut = baueAus(s, 'kampfring');
+    const lauf = uebungslauf(gebaut, ids[0]!, { disziplin: 'kampf', ringregel: 'draengen', gegnerId: ids[1]!, fuehrung: 'selbst' });
+    if (lauf.aufgabe.disziplin !== 'kampf') throw new Error('kein Kampf');
+    const a = lauf.aufgabe.aufgabe;
+    expect(a.zweispieler).toBe(true);
+    expect(kampf.kampfVerlauf(a, [])).toMatchObject({ ansage: null, augeUebrig: 0, vorbei: false });
+    expect(() => kampf.blickMitAuge(a, [])).toThrow(/Zweispieler/);
+    expect(kampf.pruefeZuege(a, [{ kommando: 'vorstoss' }])).toMatch(/Gegners/);
+    expect(kampf.pruefeZuege(a, [{ kommando: 'vorstoss', gegnerKommando: 'abwehr', auge: true }])).toMatch(/Ruhiges Auge/);
+
+    const normal = probeKampfaufgabe({ seed: 3, ringregel: 'draengen', eigen: NPC_ARTWERTE.glutdrache, gegnerart: 'wyvern' });
+    expect(kampf.pruefeZuege(normal, [{ kommando: 'vorstoss', gegnerKommando: 'abwehr' }])).not.toBeNull();
+
+    const z1 = kampf.kampfVerlauf(a, [{ kommando: 'vorstoss', gegnerKommando: 'abwehr' }]);
+    expect(z1.gaenge).toHaveLength(1);
+    expect(z1.gaenge[0]).toMatchObject({ kommando: 'vorstoss', gegnerKommando: 'abwehr', finte: false, ausgang: 'gewonnen' });
+    expect(z1.ansage).toBeNull();
+
+    const erg = uebungsErgebnis(lauf, { zuege: [{ kommando: 'vorstoss', gegnerKommando: 'abwehr' }, { kommando: 'odem', gegnerKommando: 'vorstoss' }] });
+    expect(erg.gegner).toBeDefined();
+    expect(erg.p).toBeGreaterThanOrEqual(0);
+  });
+
   it('eine Veranstaltung des Kampfs ist über ihre ID zu finden; der Festtag nennt die Ringregel', () => {
     const f = festtageImJahr(1)[1]!;
     const v = f.veranstaltungen.find((x) => x.disziplin === 'kampf')!;

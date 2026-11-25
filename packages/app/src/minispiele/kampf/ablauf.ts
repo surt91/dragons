@@ -51,11 +51,19 @@ export interface Ablauf {
   readonly blick: Ansage | null;
   /** Bänder und Kraft vor dem laufenden Gang (während der Ausführung sichtbar). */
   readonly vorher: { readonly eigen: Seite; readonly gegner: Seite };
+  /** Im Zweispieler-Übungskampf: wer gerade wählt (`'eigen'` zuerst, dann `'gegner'`). */
+  readonly amZug?: 'eigen' | 'gegner';
+  /** Im Zweispieler-Übungskampf: verdecktes Kommando des ersten Drachen, bis der zweite wählt. */
+  readonly gewaehltEigen?: Kommando | null;
 }
 
 export function beginne(a: Kampfaufgabe, t: number): Ablauf {
   const zustand = kampfVerlauf(a, []);
-  return { zuege: [], zustand, phase: 'ansage', seit: t, blick: null, vorher: { eigen: zustand.eigen, gegner: zustand.gegner } };
+  return {
+    zuege: [], zustand, phase: a.zweispieler ? 'wahl' : 'ansage', seit: t, blick: null,
+    vorher: { eigen: zustand.eigen, gegner: zustand.gegner },
+    ...(a.zweispieler ? { amZug: 'eigen' as const, gewaehltEigen: null } : {}),
+  };
 }
 
 /** Dauer einer zeitlich begrenzten Phase; `null` für die Wahl (offen). */
@@ -77,8 +85,10 @@ function naechste(ab: Ablauf, t: number): Ablauf {
     case 'ausfuehrung': return { ...ab, phase: 'treffer', seit: t };
     case 'treffer':
       return ab.zustand.vorbei
-        ? { ...ab, phase: 'ende', seit: t }
-        : { ...ab, phase: 'ansage', seit: t, blick: null, vorher: { eigen: ab.zustand.eigen, gegner: ab.zustand.gegner } };
+        ? { ...ab, phase: 'ende', seit: t, ...(ab.amZug ? { amZug: 'eigen' as const, gewaehltEigen: null } : {}) }
+        : ab.amZug
+          ? { ...ab, phase: 'wahl', seit: t, blick: null, amZug: 'eigen', gewaehltEigen: null, vorher: { eigen: ab.zustand.eigen, gegner: ab.zustand.gegner } }
+          : { ...ab, phase: 'ansage', seit: t, blick: null, vorher: { eigen: ab.zustand.eigen, gegner: ab.zustand.gegner } };
     case 'wahl':
     case 'ende':
       return ab;
@@ -109,12 +119,29 @@ export function kannWaehlen(ab: Ablauf): boolean {
   return (ab.phase === 'wahl' || ab.phase === 'ansage') && !ab.zustand.vorbei;
 }
 
-/** Der Spieler wählt ein Kommando: Der Kern spielt den Gang nach, die Ausführung beginnt. */
+/** Der Spieler wählt ein Kommando: Im Zweispieler-Kampf erst verdeckt für Drache 1, dann für Drache 2; sonst sofort Ausführung. */
 export function waehle(a: Kampfaufgabe, ab: Ablauf, kommando: Kommando, t: number): Ablauf {
   if (!kannWaehlen(ab)) return ab;
+  if (a.zweispieler) {
+    if (ab.amZug !== 'gegner') {
+      return { ...ab, phase: 'wahl', seit: t, amZug: 'gegner', gewaehltEigen: kommando };
+    }
+    if (!ab.gewaehltEigen) return ab;
+    const zuege: KampfZug[] = [...ab.zuege, { kommando: ab.gewaehltEigen, gegnerKommando: kommando }];
+    return {
+      ...ab, zuege, zustand: kampfVerlauf(a, zuege), phase: 'ausfuehrung', seit: t,
+      amZug: 'eigen', gewaehltEigen: null, vorher: { eigen: ab.zustand.eigen, gegner: ab.zustand.gegner },
+    };
+  }
   const zug: KampfZug = ab.blick ? { kommando, auge: true } : { kommando };
   const zuege = [...ab.zuege, zug];
   return { ...ab, zuege, zustand: kampfVerlauf(a, zuege), phase: 'ausfuehrung', seit: t, vorher: { eigen: ab.zustand.eigen, gegner: ab.zustand.gegner } };
+}
+
+/** Im Zweispieler-Kampf: Zurück zu Drache 1, solange Drache 2 noch nicht gewählt hat. */
+export function zurueckZumErsten(ab: Ablauf, t: number): Ablauf {
+  if (ab.phase !== 'wahl' || ab.amZug !== 'gegner') return ab;
+  return { ...ab, seit: t, amZug: 'eigen', gewaehltEigen: null };
 }
 
 /** Kann das Ruhige Auge jetzt eingesetzt werden? */
@@ -168,6 +195,10 @@ const TEST_P = { gut: 1, mittel: P_SAUBER, schwach: 0.25 } as const satisfies Re
  */
 export function testZuege(a: Kampfaufgabe, staerke: Spielstaerke, seed: number): KampfZug[] {
   const pilot = kampf.erzeugePilot(TEST_P[staerke], seed);
+  if (a.zweispieler) {
+    const zustand = kampf.simuliereKampf({ ...a, zweispieler: undefined, eigen: { ...a.eigen, auge: 0 } }, pilot);
+    return zustand.gaenge.map((g) => ({ kommando: g.kommando, gegnerKommando: g.gegnerKommando }));
+  }
   const zuege: KampfZug[] = [];
   kampf.simuliereKampf(a, (sicht) => {
     let auge = false;

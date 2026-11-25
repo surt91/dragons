@@ -44,7 +44,7 @@
  */
 import {
   type ArtId, type Aussehen, DISZIPLINEN, type Disziplin, type Drache, type Ei, type Festtag, type GeraetId, type Halt, type Liga, type Schwerpunkt,
-  type GebaeudeId, type Spielstand, type Startaussicht, ANLAGE_DER_DISZIPLIN, GERAETE, beginneLehrauftrag, pruefeLehrauftrag, idealstandardVon, LIGEN, personalKandidaten, geraetPreis, STANDARD_MERKMALE, TECHNIKEN,
+  type GebaeudeId, type Spielstand, type Startaussicht, ANLAGE_DER_DISZIPLIN, GERAETE, KUNDSCHAFTERIN_ID, beginneLehrauftrag, pruefeEntlassen, pruefeLehrauftrag, idealstandardVon, LIGEN, personalKandidaten, geraetPreis, STANDARD_MERKMALE, TECHNIKEN,
   alterInWochen, angebotsInfo, laborSperre, artBezeichnung, ausbauPreis, ausflugsziele, aussehenVon, baueAus, behalteJungtier,
   beginneAusflug, bekannteGenotypen, benenneDrache, bereiteSchauVor, bereiteStartVor, besondereTage, bestaetigeZuwendung,
   bruteAus, deckkatalog, eiAussehen, eiInfo, eigeneDrachen, entlassePersonal, erzeugeZufall, farbschlagFortschritt,
@@ -948,10 +948,10 @@ export function erzeugeSpieler(profil: Spielerprofil, seed: number): Spieler {
         }
       }
     }
-    // Wird das Geld knapp (weniger als drei Wochen der laufenden Kosten), geht der teuerste Coach.
+    // Wird das Geld knapp (weniger als drei Wochen der laufenden Kosten), geht die teuerste entlassbare Person.
     const z = s.zeit.zeitraum;
     const jeWoche = z.wochen > 0 ? z.finanzen.ausgaben / z.wochen : 12 * eigeneDrachen(s).length;
-    const teuer = s.personal.filter((p) => p.id !== 'stallbursche').sort((a, b) => b.gehalt - a.gehalt)[0];
+    const teuer = s.personal.filter((p) => pruefeEntlassen(s, p.id) === null).sort((a, b) => b.gehalt - a.gehalt)[0];
     if (teuer && s.gestuet.geld < 3 * jeWoche) {
       s = entlassePersonal(s, teuer.id);
       tue('personal', { text: `entlässt ${teuer.name}` });
@@ -1059,6 +1059,14 @@ export function erzeugeSpieler(profil: Spielerprofil, seed: number): Spieler {
       if (pruefeFertigen(s, r.id, esse) !== null) continue;
       s = fertige(s, r.id, esse).stand;
       tue('werkbank', { gold: -r.gold, text: r.id, ...(esse ? { drachenId: esse } : {}) });
+    }
+    // Kundschafterin Merle einstellen, sobald Expeditionen bekannt und bezahlbar sind.
+    if (expeditionen(s).length > 0 && !s.personal.some((p) => p.id === KUNDSCHAFTERIN_ID)) {
+      const merle = personalKandidaten(s).find((x) => x.id === KUNDSCHAFTERIN_ID);
+      if (merle && s.gestuet.geld >= merle.handgeld + reserve(s)) {
+        s = stellePersonalEin(s, KUNDSCHAFTERIN_ID);
+        tue('personal', { gold: -merle.handgeld, text: merle.name });
+      }
     }
     // Eine Expedition, wenn niemand unterwegs ist.
     const stamm = stammstarter(s);

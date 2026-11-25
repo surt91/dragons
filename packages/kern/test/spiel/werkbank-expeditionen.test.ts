@@ -11,7 +11,9 @@ import {
   expeditionsPlanung, fertige, festtagInWoche, gefertigterGegenstand, haltInfo, istUnterwegs, karte, naechsteWoche, pruefeAusbau,
   pruefeAusflug, pruefeExpedition, pruefeFertigen, pruefeRuhestand, pruefeSchwerpunktZiel, pruefeStart, pruefeTechnik,
   pruefeUebungslauf, pruefeVerpaarung, pruefeVermittlung, serialisiere, startaussicht, szeneMoeglich, unterwegs, verkaufeDrache,
-  waehleImAusflug, werkbank, weiter, alleErfuellt, GLUECK_IDS, GLUECKSBRINGER, kundschafterStufe, pruefeVerkauf, pruefeSchauvorbereitung, neuesSpiel,
+  waehleImAusflug, werkbank, weiter, alleErfuellt, GLUECK_IDS, GLUECKSBRINGER, KUNDSCHAFTERIN_ID, PERSONAL_ENTWICKLUNG,
+  entlassePersonal, kundschafterStufe, pruefeEntlassen, pruefeFortbildung, pruefeVerkauf, pruefeSchauvorbereitung,
+  schickeAufFortbildung, stellePersonalEin, neuesSpiel,
 } from '../../src/index.ts';
 import type { AusflugErgebnisDef, AusflugSzeneDef } from '../../src/spiel/daten/ausfluege.ts';
 import { vermerkeSzene } from '../../src/spiel/ausflug.ts';
@@ -22,6 +24,7 @@ import { aendereDrache, fuegeTierHinzu, leeresGestuet, reich, mitLabor } from '.
 function werkstatt(seed = 1, entwicklung = 1): { s: Spielstand; a: string; b: string } {
   let s = mitLabor(reich(leeresGestuet(seed)));
   s = baueAus(baueAus(s, 'labor'), 'werkbank');
+  s = stellePersonalEin(s, KUNDSCHAFTERIN_ID);
   const a = fuegeTierHinzu(s, { art: 'glutdrache', geschlecht: 'weiblich', entwicklung, aenderung: { bindung: 60, rufname: 'Glut' } });
   const b = fuegeTierHinzu(a.stand, { art: 'funkendrache', geschlecht: 'maennlich', entwicklung, aenderung: { bindung: 60, rufname: 'Funke' } });
   return { s: b.stand, a: a.id, b: b.id };
@@ -259,6 +262,41 @@ describe('Expeditionen', () => {
     }
   });
 
+  it('Kundschafterin Merle: ohne Anstellung oder auf Fortbildung kein Aufbruch; unterwegs kein Entlassen/Fortbildung; Erfahrung je Expedition', () => {
+    const { s, a } = vorNordklippen(2);
+    // Ohne Merle: Aufbruch gesperrt, Stufe 0
+    const ohne = entlassePersonal(s, KUNDSCHAFTERIN_ID);
+    expect(kundschafterStufe(ohne)).toBe(0);
+    expect(pruefeExpedition(ohne, 'nordklippen', a, 2)).toMatch(/Gesindebörse/);
+    expect(expeditionen(ohne)[0]!.grund).toMatch(/Gesindebörse/);
+    expect(expeditionsPlanung(ohne, 'nordklippen').kundschafterin.angestellt).toBe(false);
+
+    // Während Fortbildung: Aufbruch gesperrt, Stufe 0
+    const fortbildung = schickeAufFortbildung(s, KUNDSCHAFTERIN_ID);
+    expect(kundschafterStufe(fortbildung)).toBe(0);
+    expect(pruefeExpedition(fortbildung, 'nordklippen', a, 2)).toMatch(/Fortbildung/);
+
+    // Während Expedition: Fortbildung und Entlassen gesperrt
+    const weg = brecheAuf(s, 'nordklippen', a, 2);
+    expect(pruefeEntlassen(weg, KUNDSCHAFTERIN_ID)).toMatch(/Expedition/);
+    expect(() => entlassePersonal(weg, KUNDSCHAFTERIN_ID)).toThrow(/Expedition/);
+    expect(pruefeFortbildung(weg, KUNDSCHAFTERIN_ID)).toMatch(/Expedition/);
+
+    // Abgeschlossene Expeditionen geben je PERSONAL_ENTWICKLUNG.jeExpedition; nach kundschafterJeStufe steigt Merle auf Stufe 2.
+    let nach = bis(weg, weg.woche + 2);
+    if (nach.expeditionen!.erlebt.nordklippen?.gelungen !== undefined) {
+      // Zweite Expedition vorbereiten (Himmelsgletscher bekannt & ausgerüstet)
+      nach = mitGegenstaenden({ ...nach, ausfluege: { ...nach.ausfluege, geruechte: ['gletscher'] } }, 'fernrohr');
+      expect(PERSONAL_ENTWICKLUNG.kundschafterJeStufe).toBe(2);
+      const weg2 = brecheAuf(nach, 'himmelsgletscher', a, 3);
+      nach = bis(weg2, weg2.woche + 3);
+    } else {
+      const weg2 = brecheAuf(nach, 'nordklippen', a, 2);
+      nach = bis(weg2, weg2.woche + 2);
+    }
+    expect(nach.personal.find((p) => p.id === KUNDSCHAFTERIN_ID)!.stufe).toBe(2);
+  });
+
   it('Erfolg folgt den Werten: starke Drachen schaffen es öfter; Scheitern ist nie endgültig', () => {
     const quote = (entwicklung: number) => {
       let gelungen = 0;
@@ -439,10 +477,14 @@ describe('Expeditionen: Einflüsse, Güte, Glücksbringer, Wildfang', () => {
     // Erfahrung: frühere Expeditionen im Lebensbuch (höchstens drei zählen)
     const erfahren = aendereDrache(s, a, { lebensbuch: [...s.drachen[a]!.lebensbuch, ...[1, 2, 3, 4, 5].map((w) => ({ woche: w, art: 'expedition' as const, text: 'x' }))] });
     expect(summe(erfahren, 'nordklippen', a) - basis).toBe(EXPEDITION.jeExpedition * EXPEDITION.expeditionenHoechstens);
-    // Kundschafterin: wächst mit den Versuchen aller Expeditionen
-    const versucht = { ...s, expeditionen: { unterwegs: [], erlebt: { kristallhoehlen: { versuche: 6, ersteWoche: 0, ersterDrache: a } } } };
-    expect(kundschafterStufe(versucht)).toBe(EXPEDITION.kundschafterHoechsteStufe);
-    expect(summe(versucht, 'nordklippen', a)).toBeGreaterThan(basis);
+    // Kundschafterin: aus den angestellten Personaldaten (Stufe 1 → 3)
+    expect(kundschafterStufe(s)).toBe(1);
+    const gestiegen: Spielstand = {
+      ...s,
+      personal: s.personal.map((p) => (p.id === KUNDSCHAFTERIN_ID ? { ...p, stufe: EXPEDITION.kundschafterHoechsteStufe } : p)),
+    };
+    expect(kundschafterStufe(gestiegen)).toBe(EXPEDITION.kundschafterHoechsteStufe);
+    expect(summe(gestiegen, 'nordklippen', a)).toBeGreaterThan(basis);
     // Glücksbringer: im Hort nur für diesen Drachen; begrenzt
     const klee = aendereDrache(s, a, { gluecksbringer: ['kleeblatt'] });
     expect(summe(klee, 'nordklippen', a) - basis).toBe(GLUECKSBRINGER.kleeblatt.wirkung.punkte);

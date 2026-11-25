@@ -1,7 +1,7 @@
 <!-- Gespräch mit einer angestellten Person: Rolle, Stufe, Erfahrung, Fortbildung, Gehalt, Wirkung; entlassen (außer dem Stallburschen). -->
 <script lang="ts">
   import {
-    type Personal, STALLBURSCHE, entlassePersonal, kalender, personalStatus, schickeAufFortbildung,
+    KUNDSCHAFTERIN_ID, type Personal, STALLBURSCHE, entlassePersonal, kalender, personalStatus, pruefeEntlassen, schickeAufFortbildung,
   } from '@drachen/kern';
   import Fenster from './Fenster.svelte';
   import Portraet from './Portraet.svelte';
@@ -22,6 +22,7 @@
   const GRUSS_NACH_ID: Readonly<Partial<Record<string, string>>> = {
     [STALLBURSCHE.id]: '„Die Tröge sind voll, und Eure Starts führe ich gern.“',
     'tieraerztin-hella': '„Erbkrankheiten verraten sich mir meist schon am Blut.“',
+    [KUNDSCHAFTERIN_ID]: '„Ich kenne die Pässe und Inseln – sagt Bescheid, wenn ein Drache ausziehen soll.“',
   };
 
   /** Standard-Gruß und Darstellung je Rolle – vollständig, damit eine neue Personalrolle hier einen Typfehler meldet. */
@@ -34,6 +35,11 @@
     wissenschaftler: {
       gruss: '„Ich sage Euch, was ich in Euren Tieren sehe.“',
       info: 'wissenschaftler',
+      koennen: (person: Personal, maxStufe: number) => `${stufeText(person)}${maxStufe > person.stufe ? `, höchstens ${maxStufe}` : ', höchstes Können'}`,
+    },
+    kundschafter: {
+      gruss: '„Sagt Bescheid, wenn ein Drache ausziehen soll.“',
+      info: 'kundschafterin',
       koennen: (person: Personal, maxStufe: number) => `${stufeText(person)}${maxStufe > person.stufe ? `, höchstens ${maxStufe}` : ', höchstes Können'}`,
     },
   } as const satisfies Readonly<Record<Personal['rolle'], { readonly gruss: string; readonly info: InfoSchluessel; readonly koennen: (person: Personal, maxStufe: number) => string }>>;
@@ -71,7 +77,7 @@
         <button class="knopf" type="button" onclick={() => { if (spiel.tue((st) => entlassePersonal(st, p.id), `${p.name} hat das Gestüt verlassen.`)) schliessen(); }}>Ja</button>
         <button class="knopf leise" type="button" onclick={() => (fragen = false)}>Nein</button>
       {:else}
-        <Aktionsknopf art="leise" grund={p.id === STALLBURSCHE.id ? 'Der Stallbursche gehört zum Gestüt.' : null} onclick={() => (fragen = true)}>Entlassen …</Aktionsknopf>
+        <Aktionsknopf art="leise" grund={pruefeEntlassen(s, p.id)} onclick={() => (fragen = true)}>Entlassen …</Aktionsknopf>
         {#if !status.fortbildung && status.stufe < status.maxStufe && p.id !== STALLBURSCHE.id}
           <Aktionsknopf grund={status.fortbildungGrund} onclick={() => spiel.tue((st) => schickeAufFortbildung(st, p.id), `${p.name} reist zur Fortbildung ab.`)}>Fortbildung</Aktionsknopf>
         {/if}

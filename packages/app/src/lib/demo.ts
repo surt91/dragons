@@ -80,7 +80,7 @@ import {
   RIVALEN, RIVALEN_MIT_GESICHT, type RivaleId, aushaengeschilderImFeld, deckruedAusKatalog, feldBesetzung, merkeRivalenBegegnungen, rivaleBegegnet, veranstaltung, bereiteStartVor, bestaetigeZuwendung, kalender, bruteAus, bruthausInfo, deckkatalog, eigeneDrachen, festtagInWoche, freieBoxen,
   freieZuchtbuchPlaetze, gibEiAb, kaufeDrache, kaufeGeraet, istZuchtreif, kinderstubeInfo, lebensphase, markiereGelesen, naechsteWoche,
   neuesSpiel, pflegeBrut, pruefeAusbrueten, pruefeEintragung, pruefeKauf, pruefeStart, pruefeVerpaarung, setzeSchwerpunkt, stallDrachen,
-  standardArtVon, stellePersonalEin, type AusflugszielId, type GeruechtId, type ProbenAusfuehrung, ausflugsProbe, beginneAusflug, besondereTage,
+  standardArtVon, stellePersonalEin, KUNDSCHAFTERIN_ID, type AusflugszielId, type GeruechtId, type ProbenAusfuehrung, ausflugsProbe, beginneAusflug, besondereTage,
   kaufeGegenstand, pruefeAusflug, schatzkarte, waehleImAusflug, brecheAuf, fertige, gebaeudeStufe, istUnterwegs, pruefeExpedition, werkbank, LEHRAUFTRAG, ausstellbareStuecke, BESONDERE_FUNDSTUECKE, erinnerungen, type FundstueckId, haengeAuf, legeInsLager, nimmFundstueckAuf, stelleAuf, widmeGedenktafel, TECHNIKEN, beginneLehrauftrag, lehrauftraege, pruefeLehrauftrag, veranstaltungFuer, trageInZuchtbuchEin, verpaareDrachen, vermittleDrache, werteStartAus, zuchtbuch, zuwendungsplan, mitBlessur, pruefeTechnik, uebeTechnik, ligaGegner, type Liga, type Veranstaltung, nennungen, belegtNennung, DISZIPLIN,
 } from '@drachen/kern';
 
@@ -729,6 +729,7 @@ function expeditionDemo(): Demo {
   let { stand: s, bericht } = ausgebaut();
   for (const st of s.wettbewerb.offeneStarts) s = versuche(s, (x) => werteStartAus(x, st.id, 'coach').stand);
   s = reich(s, 3000);
+  s = versuche(s, (x) => stellePersonalEin(x, KUNDSCHAFTERIN_ID));
   for (let i = 0; i < 2 && gebaeudeStufe(s, 'labor') < 2; i++) s = versuche(s, (x) => baueAus(x, 'labor'));
   s = versuche(s, (x) => baueAus(x, 'werkbank'));
   // nachgetragen: das Gerücht vom Wrack (im Spiel vom alten Fischer an der Küste); gekauft: Seil, Proviant, Laterne
@@ -910,6 +911,7 @@ function kontorDemo(): Demo {
     }
   }
   s = reich(s, 8000);
+  s = versuche(s, (x) => stellePersonalEin(x, KUNDSCHAFTERIN_ID));
   // Lehrauftrag am Großen Flugparcours
   for (const g of ['flugparcours', 'flugparcours'] as const) s = versuche(s, (x) => baueAus(x, g));
   s = lehre(s, 'flugjockey-wendel').stand;

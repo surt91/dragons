@@ -84,7 +84,17 @@
         </ul>
         <p>Kosten: <strong>{formatGold(x.kosten)}</strong></p>
         <h3>Begleitung<Info von="kundschafterin" /></h3>
-        <p data-kundschafterin={planung.kundschafterin.stufe}>{planung.kundschafterin.name}, Stufe {planung.kundschafterin.stufe} von {planung.kundschafterin.hoechsteStufe}</p>
+        {#if !planung.kundschafterin.angestellt}
+          <p class="klein" data-kundschafterin="0">{EXPEDITION_TEXTE.keineKundschafterin}</p>
+          <div class="reihe"><button class="knopf leise klein" type="button" onclick={() => oberflaeche.oeffne({ art: 'gesinde' })}>Gesindebörse</button></div>
+        {:else}
+          <p data-kundschafterin={planung.kundschafterin.stufe}>
+            {planung.kundschafterin.name}, {#if planung.kundschafterin.abwesend}auf Fortbildung{:else}Stufe {planung.kundschafterin.stufe} von {planung.kundschafterin.hoechsteStufe}{/if}
+          </p>
+          {#if planung.kundschafterin.personalId}
+            <div class="reihe"><button class="knopf leise klein" type="button" onclick={() => oberflaeche.oeffne({ art: 'person', personalId: planung.kundschafterin.personalId! })}>Gespräch</button></div>
+          {/if}
+        {/if}
         {#if planung.wildfang}<p class="klein" data-wildfang>Bringt einen Wildfang mit; dafür braucht es eine freie Box.</p>{/if}
       </section>
       <section>

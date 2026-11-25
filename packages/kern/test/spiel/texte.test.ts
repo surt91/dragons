@@ -7,7 +7,7 @@ import {
   pruefeBehalten, pruefeBesondererTag, pruefeBrutpflege, pruefeEintragung, pruefeGeraetekauf, pruefeKauf, pruefeName,
   pruefeRuhestand, pruefeSchauvorbereitung, pruefeStart, pruefeTechnik, pruefeVermittlung, pruefeVerpaarung, pruefeWeiter,
   serialisiere, setzeGenotyp, startaussicht, trageInZuchtbuchEin, EXPEDITIONEN, EXPEDITION_IDS, EXPEDITION_TEXTE, WERKBANK_TEXTE, REZEPTE,
-  brecheAuf, einladungsDisziplin, FESTTAGE,
+  brecheAuf, einladungsDisziplin, FESTTAGE, KUNDSCHAFTERIN_ID, stellePersonalEin,
 } from '../../src/index.ts';
 import type { GebaeudeId, GeraetId } from '../../src/index.ts';
 import { spiele } from '../../werkzeuge/spieler.ts';
@@ -362,7 +362,7 @@ function seltene(): { briefe: Brief[]; namen: Set<string> } {
   }
   // Expeditionen (Teil 3): jede einmal mit einem starken und einmal mit einem schwachen Drachen, Brief von unterwegs und Rückkehr.
   for (const entwicklung of [1, 0]) {
-    let s = reich(leeresGestuet(7));
+    let s = stellePersonalEin(reich(leeresGestuet(7)), KUNDSCHAFTERIN_ID);
     const t = fuegeTierHinzu(s, { art: 'glutdrache', geschlecht: 'weiblich', entwicklung, aenderung: { bindung: 60, rufname: 'Glut' } });
     s = { ...t.stand, ausfluege: { ...t.stand.ausfluege, geruechte: ['kristallhoehlen', 'gletscher', 'wildweiden'], gegenstaende: ['seil', 'proviant', 'laterne', 'fernrohr'] } };
     s = { ...s, ausfluege: { ...s.ausfluege, erlebt: { 'wrack-ebbe': { anzahl: 1, ersteWoche: 0, ersterDrache: t.id, gewaehlt: [0], abgeschlossen: 0 } } } };

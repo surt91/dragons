@@ -3,7 +3,7 @@ export * from './typen.ts';
 export { FUTTER, BEDARF, AUFNAHME, TRAINING, LEBENSPHASEN, AUFZUCHT, BRUT, type FutterDef } from './daten/aufzucht.ts';
 export {
   START, KOSTEN, RUF, GEBAEUDE, KONTOR_VERKAUFSBONUS, GERAETE, PIGMENT_LOCI, MUSTER_LOCI, SKELETT_LOCI, GERAET_LOCI,
-  FACHGEBIETE, SPANNE_JE_STUFE, STALLBURSCHE,
+  FACHGEBIETE, SPANNE_JE_STUFE, STALLBURSCHE, KUNDSCHAFTERIN_ID,
   PERSONAL_KANDIDATEN, PERSONAL_ENTWICKLUNG, FORTBILDUNG, COACH, MARKT, TRAININGSANLAGE, ANLAGE_DER_DISZIPLIN, type GebaeudeDef, type GebaeudeStufe, type GeraetDef, type PersonalKandidat,
 } from './daten/wirtschaft.ts';
 export {
@@ -308,7 +308,7 @@ export {
 } from './markt.ts';
 export {
   baueAus, ausbauPreis, pruefeAusbau, gebaeudeInfo, kaufeGeraet, pruefeGeraetekauf, laborSperre, belegteStellplaetze, geraetPreis,
-  stellePersonalEin, entlassePersonal, personalKandidaten, personalMaxStufe, personalErfahrungSchwelle, personalAbwesend,
+  stellePersonalEin, pruefeEntlassen, entlassePersonal, personalKandidaten, personalMaxStufe, personalErfahrungSchwelle, personalAbwesend,
   personalStatus, fortbildungPreis, pruefeFortbildung, schickeAufFortbildung, setzeAssistenzmodus,
   type GebaeudeInfo, type PersonalEntwicklungInfo,
 } from './gestuet.ts';

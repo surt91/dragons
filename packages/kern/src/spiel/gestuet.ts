@@ -7,6 +7,7 @@ import {
 } from './grundlagen.ts';
 import { preisNachGrad, stellwerte } from './stellwerte.ts';
 import type { Stellwerte } from './daten/schwierigkeit.ts';
+import { expeditionenVon } from './unterwegs.ts';
 import { type Ereignis, type GebaeudeId, type GeraetId, type Personal, type Spielstand, Spielfehler } from './typen.ts';
 
 function zahle(stand: Spielstand, betrag: number, wofuer: string): Spielstand {
@@ -162,9 +163,22 @@ export function stellePersonalEin(stand: Spielstand, kandidatId: string): Spiels
   return { ...s, personal: [...s.personal, personalAusKandidat(w, k)] };
 }
 
+/** Prüft, ob eine angestellte Person entlassen werden kann; Grund oder `null`. */
+export function pruefeEntlassen(stand: Spielstand, personalId: string): string | null {
+  if (personalId === STALLBURSCHE.id) return 'Der Stallbursche gehört zum Gestüt.';
+  const p = stand.personal.find((x) => x.id === personalId);
+  if (!p) return `${personalId} ist nicht angestellt.`;
+  if (p.rolle === 'kundschafter' && expeditionenVon(stand).unterwegs.length > 0) {
+    return `${p.name} begleitet gerade eine Expedition.`;
+  }
+  return null;
+}
+
 export function entlassePersonal(stand: Spielstand, personalId: string): Spielstand {
   if (personalId === STALLBURSCHE.id) throw new Spielfehler('stallbursche', 'Der Stallbursche gehört zum Gestüt.');
   if (!stand.personal.some((p) => p.id === personalId)) throw new Spielfehler('unbekanntesPersonal', `${personalId} ist nicht angestellt.`);
+  const grund = pruefeEntlassen(stand, personalId);
+  if (grund) throw new Spielfehler('entlassenNichtMoeglich', grund);
   return { ...stand, personal: stand.personal.filter((p) => p.id !== personalId) };
 }
 
@@ -181,6 +195,7 @@ export function personalErfahrungSchwelle(rolle: Personal['rolle']): number {
   switch (rolle) {
     case 'coach': return PERSONAL_ENTWICKLUNG.coachJeStufe;
     case 'wissenschaftler': return PERSONAL_ENTWICKLUNG.wissenschaftlerJeStufe;
+    case 'kundschafter': return PERSONAL_ENTWICKLUNG.kundschafterJeStufe;
     default: return rolle satisfies never;
   }
 }
@@ -205,6 +220,9 @@ export function pruefeFortbildung(stand: Spielstand, personalId: string): string
   if (p.id === STALLBURSCHE.id) return 'Der Stallbursche ist im Stall unentbehrlich.';
   if (personalAbwesend(stand, p)) return `${p.name} ist schon auf Fortbildung.`;
   if (p.lehrauftrag) return `${p.name} hat gerade einen Lehrauftrag.`;
+  if (p.rolle === 'kundschafter' && expeditionenVon(stand).unterwegs.length > 0) {
+    return `${p.name} begleitet gerade eine Expedition.`;
+  }
   if (p.stufe >= personalMaxStufe(p)) return `${p.name} hat das höchste Können schon erreicht.`;
   const preis = fortbildungPreis(stand, personalId)!;
   if (stand.gestuet.geld < preis) return `Dir fehlen ${Math.ceil(preis - stand.gestuet.geld)} Gold.`;
@@ -262,8 +280,17 @@ export function personalStatus(stand: Spielstand, personalId: string): PersonalE
   };
 }
 
+function rangBezeichnung(rolle: Personal['rolle'], stufe: number): string {
+  switch (rolle) {
+    case 'coach': return `Können ${stufe}`;
+    case 'wissenschaftler':
+    case 'kundschafter': return `Stufe ${stufe}`;
+    default: return rolle satisfies never;
+  }
+}
+
 function aufstiegsText(p: Pick<Personal, 'name' | 'rolle'>, neuStufe: number, quelle: 'erfahrung' | 'fortbildung'): string {
-  const rang = p.rolle === 'coach' ? `Können ${neuStufe}` : `Stufe ${neuStufe}`;
+  const rang = rangBezeichnung(p.rolle, neuStufe);
   return quelle === 'fortbildung'
     ? `${p.name} kehrt von der Fortbildung zurück, jetzt ${rang}.`
     : `${p.name} erreicht ${rang} durch Erfahrung.`;

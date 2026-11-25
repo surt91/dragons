@@ -369,11 +369,11 @@ export interface Plan {
 export interface Personal {
   readonly id: string;
   readonly name: string;
-  readonly rolle: 'coach' | 'wissenschaftler';
+  readonly rolle: 'coach' | 'wissenschaftler' | 'kundschafter';
   /** Coach: Disziplin oder alle (Stallbursche). */
   readonly disziplin?: Disziplin | 'alle';
   readonly fach?: WissenschaftlerFach;
-  /** Coach-Skill (0–10) bzw. Wissenschaftler-Stufe (1 Anfänger … 3 Experte). */
+  /** Coach-Skill (0–10) bzw. Stufe bei Wissenschaftler und Kundschafterin (1 Anfänger … 3 Experte). */
   readonly stufe: number;
   /** Gehalt je Woche. */
   readonly gehalt: number;

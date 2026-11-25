@@ -78,8 +78,7 @@ export interface ExpeditionDef {
  * - je passendem Wesenszug `jeWesen`;
  * - Erfahrung des Drachen: je früherer Expedition `jeExpedition` (höchstens `expeditionenHoechstens` zählen), je
  *   `ausfluegeJePunkt` Ausflüge im Lebensbuch `jeAusflugsstufe` (höchstens `ausflugsstufenHoechstens`);
- * - die Kundschafterin: Stufe = Versuche aller Expeditionen / `kundschafterVersucheJeStufe` (höchstens
- *   `kundschafterHoechsteStufe`), je Stufe `jeKundschafterstufe`;
+ * - die Kundschafterin: angestelltes Personal (`KUNDSCHAFTERIN_ID`, Stufe 1–3 durch Expeditionen und Fortbildung), je Stufe `jeKundschafterstufe`;
  * - Glücksbringer (`GLUECKSBRINGER`, begrenzt durch `GLUECK_GRENZEN`);
  * - je Woche über der kürzesten Dauer `jeWocheMehr` und je früherem Versuch dieser Expedition `jeVersuch`.
  * Die Chance ist `0,5 + (Punkte − Schwierigkeit) / spanne`, begrenzt auf `chance`. Einschätzung: „leicht“ ab
@@ -97,7 +96,6 @@ export const EXPEDITION = {
   jeAusflugsstufe: 2,
   ausflugsstufenHoechstens: 2,
   jeKundschafterstufe: 3,
-  kundschafterVersucheJeStufe: 2,
   kundschafterHoechsteStufe: 3,
   glaenzendAnteil: 0.35,
   knappAnteil: 0.2,
@@ -192,6 +190,8 @@ export const EXPEDITION_TEXTE = {
   unbekannt: 'Diese Expedition kennt ihr noch nicht.',
   gelungen: 'Diese Expedition ist schon gelungen.',
   schonUnterwegs: 'Dorthin ist schon jemand unterwegs.',
+  keineKundschafterin: 'Stelle zuerst Kundschafterin Merle in der Gesindebörse ein.',
+  kundschafterinFortbildung: '{name} ist gerade auf Fortbildung.',
   falscheDauer: 'Diese Dauer passt nicht zur Expedition.',
   nichtEigen: 'Der Drache gehört nicht zum Gestüt.',
   keinDrache: 'Kein Drache im Stall.',

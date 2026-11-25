@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import {
-  FORTBILDUNG, LEHRAUFTRAG, PERSONAL_ENTWICKLUNG, PERSONAL_KANDIDATEN, STALLBURSCHE,
-  baueAus, beendeWoche, beginneLehrauftrag, bereiteStartVor, besterCoach, deserialisiere, festtagInWoche,
-  fortbildungPreis, neuesSpiel, personalAbwesend, personalMaxStufe, personalStatus, pinnwand,
-  pruefeFortbildung, pruefeLehrauftrag, schickeAufFortbildung, serialisiere, startzahlenSichtbar,
+  FORTBILDUNG, KUNDSCHAFTERIN_ID, LEHRAUFTRAG, PERSONAL_ENTWICKLUNG, PERSONAL_KANDIDATEN, STALLBURSCHE,
+  baueAus, beendeWoche, beginneLehrauftrag, bereiteStartVor, besterCoach, deserialisiere, entlassePersonal, festtagInWoche,
+  fortbildungPreis, kundschafterStufe, neuesSpiel, personalAbwesend, personalMaxStufe, personalStatus, pinnwand,
+  pruefeEntlassen, pruefeFortbildung, pruefeLehrauftrag, schickeAufFortbildung, serialisiere, startzahlenSichtbar,
   stellePersonalEin, trainingsplatz, werteStartAus, wissenschaftlerStufe,
 } from '../../src/index.ts';
 import { aendereDrache, fuegeTierHinzu, reich, wochen } from './hilfen.ts';
@@ -156,5 +156,32 @@ describe('Angestellte werden besser (Spieltest 2, Nr. 32)', () => {
     expect(personalAbwesend(s, hellaNachher)).toBe(false);
     expect(hellaNachher.stufe).toBe(3);
     expect(wissenschaftlerStufe(s, 'tieraerztin')).toBe(3);
+  });
+
+  it('Kundschafterin Merle: Handgeld, Wochengehalt, Fortbildung auf Stufe 2 und Entlassen', () => {
+    const basis = reich(neuesSpiel(51));
+    const kandidat = PERSONAL_KANDIDATEN.find((k) => k.id === KUNDSCHAFTERIN_ID)!;
+    const geldVorher = basis.gestuet.geld;
+    let s = stellePersonalEin(basis, KUNDSCHAFTERIN_ID);
+    expect(s.gestuet.geld).toBe(geldVorher - kandidat.handgeld);
+    expect(kundschafterStufe(s)).toBe(1);
+
+    // Gehalt läuft je Woche weiter
+    const rWoche = beendeWoche(s);
+    expect(rWoche.bericht.finanzen.personal).toBe(STALLBURSCHE.gehalt + kandidat.gehalt);
+
+    // Fortbildung hebt Merle auf Stufe 2 (Gehalt bleibt unverändert)
+    s = schickeAufFortbildung(rWoche.stand, KUNDSCHAFTERIN_ID);
+    expect(kundschafterStufe(s)).toBe(0);
+    s = wochen(s, FORTBILDUNG.kundschafter.wochen);
+    const merle = s.personal.find((p) => p.id === KUNDSCHAFTERIN_ID)!;
+    expect(merle.stufe).toBe(2);
+    expect(merle.gehalt).toBe(kandidat.gehalt);
+    expect(kundschafterStufe(s)).toBe(2);
+
+    // Ohne laufende Expedition darf Merle entlassen werden
+    expect(pruefeEntlassen(s, KUNDSCHAFTERIN_ID)).toBeNull();
+    s = entlassePersonal(s, KUNDSCHAFTERIN_ID);
+    expect(kundschafterStufe(s)).toBe(0);
   });
 });

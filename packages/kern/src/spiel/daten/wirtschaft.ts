@@ -247,7 +247,7 @@ export const SPANNE_JE_STUFE: Readonly<Record<number, { readonly attribut: numbe
 export interface PersonalKandidat {
   readonly id: string;
   readonly name: string;
-  readonly rolle: 'coach' | 'wissenschaftler';
+  readonly rolle: 'coach' | 'wissenschaftler' | 'kundschafter';
   readonly disziplin?: Disziplin | 'alle';
   readonly fach?: WissenschaftlerFach;
   readonly stufe: number;
@@ -257,6 +257,9 @@ export interface PersonalKandidat {
   /** Einstellungsgebühr (Handgeld). */
   readonly handgeld: number;
 }
+
+/** Kennung der Kundschafterin für Expeditionen (Entscheidung 2026-11-25: einstellbares Personal). */
+export const KUNDSCHAFTERIN_ID = 'kundschafterin-merle';
 
 export const STALLBURSCHE: PersonalKandidat = {
   id: 'stallbursche', name: 'Stallbursche Jost', rolle: 'coach', disziplin: 'alle', stufe: 0, maxStufe: 2, gehalt: 5, handgeld: 0,
@@ -281,6 +284,8 @@ export const PERSONAL_KANDIDATEN: readonly PersonalKandidat[] = [
   { id: 'talentspaeher-rudi', name: 'Talentspäher Rudi', rolle: 'wissenschaftler', fach: 'talentspaeher', stufe: 1, maxStufe: 2, gehalt: 12, handgeld: 50 },
   { id: 'talentspaeherin-marga', name: 'Talentspäherin Marga', rolle: 'wissenschaftler', fach: 'talentspaeher', stufe: 3, maxStufe: 3, gehalt: 35, handgeld: 250 },
   { id: 'tieraerztin-hella', name: 'Tierärztin Hella', rolle: 'wissenschaftler', fach: 'tieraerztin', stufe: 2, maxStufe: 3, gehalt: 22, handgeld: 120 },
+  // Werte vorläufig, abzunehmen (Entscheidung 2026-11-25).
+  { id: KUNDSCHAFTERIN_ID, name: 'Kundschafterin Merle', rolle: 'kundschafter', stufe: 1, maxStufe: 3, gehalt: 14, handgeld: 80 },
 ];
 
 /**
@@ -289,6 +294,8 @@ export const PERSONAL_KANDIDATEN: readonly PersonalKandidat[] = [
  *   `coachJeStufe` Punkte steigt ihr Können um 1 (bis `maxStufe`).
  * - Wissenschaftler sammeln `jeWoche` je anwesender Woche im Gestüt; alle `wissenschaftlerJeStufe` Punkte steigt ihre
  *   Stufe um 1 (bis `maxStufe`).
+ * - Die Kundschafterin sammelt `jeExpedition` je abgeschlossener Expedition; alle `kundschafterJeStufe` Punkte steigt
+ *   ihre Stufe um 1 (bis `maxStufe`).
  */
 export const PERSONAL_ENTWICKLUNG = {
   jeStart: 1,
@@ -296,6 +303,8 @@ export const PERSONAL_ENTWICKLUNG = {
   coachJeStufe: 12,
   jeWoche: 1,
   wissenschaftlerJeStufe: 36,
+  jeExpedition: 1,
+  kundschafterJeStufe: 2,
 } as const;
 
 /**
@@ -306,7 +315,8 @@ export const PERSONAL_ENTWICKLUNG = {
 export const FORTBILDUNG = {
   coach: { preisBasis: 160, preisJeStufe: 40, wochen: 4 },
   wissenschaftler: { preisBasis: 180, preisJeStufe: 90, wochen: 6 },
-} as const satisfies Readonly<Record<'coach' | 'wissenschaftler', { readonly preisBasis: number; readonly preisJeStufe: number; readonly wochen: number }>>;
+  kundschafter: { preisBasis: 140, preisJeStufe: 70, wochen: 4 },
+} as const satisfies Readonly<Record<PersonalKandidat['rolle'], { readonly preisBasis: number; readonly preisJeStufe: number; readonly wochen: number }>>;
 
 /**
  * Personal im Wettbewerb (ADR 0014): p-Verteilung mit Erwartung 0,40 + 0,05 · Skill (Stallbursche mit Skill 0:

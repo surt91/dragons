@@ -22,24 +22,39 @@ export function personBild(p: Pick<Personal, 'id' | 'fach'>): string | undefined
 }
 
 export function rolleText(p: PersonArt): string {
-  if (p.rolle === 'coach') return !p.disziplin || p.disziplin === 'alle' ? 'Stallbursche und Coach für alles' : `Coach ${imDisziplin(p.disziplin)}`;
-  return p.fach ? FACHGEBIETE[p.fach].name : 'Wissenschaft';
+  switch (p.rolle) {
+    case 'coach': return !p.disziplin || p.disziplin === 'alle' ? 'Stallbursche und Coach für alles' : `Coach ${imDisziplin(p.disziplin)}`;
+    case 'wissenschaftler': return p.fach ? FACHGEBIETE[p.fach].name : 'Wissenschaft';
+    case 'kundschafter': return 'Kundschafterin';
+    default: return p.rolle satisfies never;
+  }
 }
 
 /** Was eine Person tut, in einem kurzen Satz (die Regel dahinter erklärt der Katalog: `coach`, `wissenschaftler`). */
 export function wirkungText(p: PersonArt): string {
-  if (p.rolle === 'coach') {
-    const fuer = !p.disziplin || p.disziplin === 'alle' ? `in ${disziplinListe(DISZIPLINEN)}` : imDisziplin(p.disziplin);
-    return `Führt deine Starts ${fuer} und trainiert nach Plan.`;
+  switch (p.rolle) {
+    case 'coach': {
+      const fuer = !p.disziplin || p.disziplin === 'alle' ? `in ${disziplinListe(DISZIPLINEN)}` : imDisziplin(p.disziplin);
+      return `Führt deine Starts ${fuer} und trainiert nach Plan.`;
+    }
+    case 'wissenschaftler': {
+      const fach = p.fach ? FACHGEBIETE[p.fach] : undefined;
+      if (!fach) return '';
+      const genau = p.stufe >= 3 ? 'genau' : GERAET_LOCI[fach.deckt] ? 'als Einschätzung' : 'als Spanne';
+      return `Zeigt, was ${fach.geraetText} zeigt, ${genau}.`;
+    }
+    case 'kundschafter': return 'Begleitet Drachen auf Expeditionen und hebt die Erfolgsaussicht.';
+    default: return p.rolle satisfies never;
   }
-  const fach = p.fach ? FACHGEBIETE[p.fach] : undefined;
-  if (!fach) return '';
-  const genau = p.stufe >= 3 ? 'genau' : GERAET_LOCI[fach.deckt] ? 'als Einschätzung' : 'als Spanne';
-  return `Zeigt, was ${fach.geraetText} zeigt, ${genau}.`;
 }
 
 export function stufeText(p: Pick<PersonalKandidat, 'rolle' | 'stufe'>): string {
-  return p.rolle === 'coach' ? `Können ${p.stufe} von 10` : `${['', 'Anfänger', 'Geselle', 'Experte'][p.stufe] ?? 'Stufe'}, Stufe ${p.stufe} von 3`;
+  switch (p.rolle) {
+    case 'coach': return `Können ${p.stufe} von 10`;
+    case 'wissenschaftler':
+    case 'kundschafter': return `${['', 'Anfänger', 'Geselle', 'Experte'][p.stufe] ?? 'Stufe'}, Stufe ${p.stufe} von 3`;
+    default: return p.rolle satisfies never;
+  }
 }
 
 /**

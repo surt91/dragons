@@ -141,7 +141,7 @@ export const KATALOG = {
   rufFesttag: e('festtage', 'Ruf am Festtag', 'Ruf gibt es je Festtag nur einmal, für deinen besten Platz.', ['ruf']),
   rufGrenze: e('festtage', 'Ruf-Grenze', 'Die Dorfliga bringt Ruf bis 25, die Regionalliga bis 60. Die Regionalliga öffnet ab Ruf 25, die Königliche Liga ab 60.', ['liga']),
   startgebuehr: e('festtage', 'Startgebühr', 'Jeder Start kostet eine Gebühr. In der Dorfliga darfst du auch ohne Geld starten: Die Gebühr wird angeschrieben und geht vom Preisgeld ab.'),
-  meisterschaft: e('festtage', 'Meisterschaft', 'Der Festtag in Woche 11 mit höherem Preisgeld. Der Sieger trägt ein Jahr lang den Meistertitel seiner Liga.'),
+  meisterschaft: e('festtage', 'Meisterschaft', 'Der Festtag in Woche 11 mit höherem Preisgeld. Der Sieger trägt bis zur nächsten Meisterschaft derselben Disziplin und Liga den Meistertitel.'),
   jahreswertung: e('festtage', 'Jahreswertung', 'Die Plätze 1 bis 4 bringen den Gestüten Punkte, im Kampf zählt die Tabelle der Kampfliga. Am Jahresende ehrt der Verband die drei Besten jeder Wertung mit Preisgeld und Ruf.', ['gastgestuet', 'kampfliga']),
   fuehrungsguete: e('festtage', 'Führungsgüte', 'Wie gut ein Start geführt war, von 0 bis 1. Gemessen wird an zwei Läufen mit demselben Drachen: sauber ohne Taktik und bestmöglich.', ['ausschlag']),
   assistenzmodus: e('festtage', 'Assistenzmodus', 'Du spielst kein Minispiel. Dein selbst geführter Start zählt wie eine mittlere Leistung, und die Bindung wächst trotzdem.'),

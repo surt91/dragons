@@ -41,7 +41,7 @@
   });
 
   const s = $derived(spiel.stand);
-  /** Titel, die der Drache heute trägt (Meister ein Jahr lang, Champion), der wichtigste zuerst (Spieltest 2, Nr. 20). */
+  /** Titel, die der Drache heute trägt (Meister bis zur nächsten Meisterschaft derselben Disziplin und Liga, Champion), der wichtigste zuerst (Spieltest 2, Nr. 20). */
   const titel = $derived(ehrentitel(s, drachenId));
   const info = $derived(s.drachen[drachenId] ? sichtbareInfo(s, drachenId, zuchtnotizbuch(s)) : undefined);
   /** Frühere (abgelaufene) Titel aus `d.titel`, die nicht mehr aktiv in `ehrentitel` stehen (Spieltest 2, Nr. 20). */

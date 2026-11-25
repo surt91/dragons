@@ -549,7 +549,7 @@ export const FESTTAGE: readonly FesttagDef[] = [
   { wocheImJahr: 8, name: 'Mittsommerfest', schau: 'art', kampf: 'spieltag',
     einladung: 'In der kürzesten Nacht des Jahres brennen die Feuer bis zum Morgen. Wir laden dich herzlich zum Mittsommerfest ein.' },
   { wocheImJahr: 11, name: 'Meisterschaft', schau: 'offen', meisterschaft: true, kampf: 'turnier',
-    einladung: 'Zur Meisterschaft kommen die besten Gestüte des Landes. Wer hier gewinnt, darf sich ein Jahr lang Meister nennen.' },
+    einladung: 'Zur Meisterschaft kommen die besten Gestüte des Landes. Wer hier gewinnt, darf sich bis zur nächsten Meisterschaft Meister nennen.' },
   { wocheImJahr: 14, name: 'Erntefest', schau: 'art', kampf: 'spieltag',
     einladung: 'Die Scheunen sind voll, und auf dem Festplatz duftet es nach frischem Brot. Sei unser Gast beim Erntefest.' },
   { wocheImJahr: 17, name: 'Herbstmarkt', schau: 'offen', kampf: 'spieltag',
@@ -569,8 +569,6 @@ export const ARTKLASSEN: readonly SpielArt[] = SPIEL_ARTEN;
 /** Meisterschaft: höheres Preisgeld, der Sieger trägt den Meistertitel seiner Liga und Disziplin. */
 export const MEISTERSCHAFT = {
   preisgeldFaktor: 1.5,
-  /** So viele Wochen trägt der Sieger den Meistertitel (`ehrentitel`; „ein Jahr lang“, vorläufig, Spieltest 2, Nr. 20). */
-  titelWochen: 24,
 } as const;
 
 /**

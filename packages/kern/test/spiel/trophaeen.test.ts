@@ -124,15 +124,40 @@ describe('Herkunft und Preisverleihung (Spieltest 2, Nr. 24 und 25)', () => {
 });
 
 describe('Ehrentitel eines Drachen (Spieltest 2, Nr. 20)', () => {
-  it('Meistertitel ein Jahr lang, höhere Liga zuerst; Championtitel bleibt; ohne Jahreszahl', () => {
+  it('Meistertitel gilt bis zur nächsten Meisterschaft derselben Disziplin und Liga; Championtitel bleibt; ohne Jahreszahl', () => {
     const siege = Array.from({ length: CHAMPION_SIEGE }, (_, i) => ergebnis('dorf', 'rennen', 1, 2 + i, 'D1'));
-    const s = { ...mitErgebnissen(...siege, ergebnis('dorf', 'schau', 1, 11, 'D1', true), ergebnis('regional', 'rennen', 1, 11, 'D1', true),
-      ergebnis('dorf', 'schau', 1, 11, 'D2', true)), woche: 12 };
+    // Jahr 1, Woche 11 = absolute Woche 10; Jahr 2, Woche 11 = 34; Jahr 3, Woche 11 = 58.
+    const s = { ...mitErgebnissen(...siege, ergebnis('dorf', 'schau', 1, 10, 'D1', true), ergebnis('regional', 'rennen', 1, 10, 'D1', true),
+      ergebnis('dorf', 'schau', 1, 10, 'D2', true)), woche: 12 };
     expect(ehrentitel(s, 'D1')).toEqual(['Regionalmeister im Rennen', 'Dorfmeister in der Schau', 'Champion Rennen']);
     expect(ehrentitel(s, 'D2')).toEqual(['Dorfmeister in der Schau']);
     expect(ehrentitel(s, 'D3')).toEqual([]);
     for (const t of ehrentitel(s, 'D1')) expect(t).not.toMatch(/Jahr/);
-    // Ein Jahr später ist der Meistertitel abgelaufen, der Championtitel bleibt.
-    expect(ehrentitel({ ...s, woche: 11 + 24 }, 'D1')).toEqual(['Champion Rennen']);
+
+    // Unmittelbar vor und noch in der Woche der nächsten Meisterschaft (Woche 34, solange kein neues Ergebnis vorliegt) bleibt der Titel aktiv.
+    expect(ehrentitel({ ...s, woche: 33 }, 'D1')).toEqual(['Regionalmeister im Rennen', 'Dorfmeister in der Schau', 'Champion Rennen']);
+    expect(ehrentitel({ ...s, woche: 34 }, 'D1')).toEqual(['Regionalmeister im Rennen', 'Dorfmeister in der Schau', 'Champion Rennen']);
+
+    // Läuft in Woche 34 dieselbe Disziplin und Liga wieder (selbst nur Platz 2 eines anderen Drachen), endet genau dieser Titel sofort; andere bleiben.
+    const mitNeuerDorfschau: Spielstand = {
+      ...s,
+      woche: 34,
+      wettbewerb: { ...s.wettbewerb, ergebnisse: [...s.wettbewerb.ergebnisse, ergebnis('dorf', 'schau', 2, 34, 'D3', true)] },
+    };
+    expect(ehrentitel(mitNeuerDorfschau, 'D1')).toEqual(['Regionalmeister im Rennen', 'Champion Rennen']);
+    expect(ehrentitel(mitNeuerDorfschau, 'D2')).toEqual([]);
+
+    // Gewinnt D1 erneut im Regionalrennen der Woche 34, trägt er den Titel bis zur Meisterschaft Jahr 3 (Woche 58).
+    const wiedergewonnen: Spielstand = {
+      ...mitNeuerDorfschau,
+      woche: 35,
+      wettbewerb: { ...mitNeuerDorfschau.wettbewerb, ergebnisse: [...mitNeuerDorfschau.wettbewerb.ergebnisse, ergebnis('regional', 'rennen', 1, 34, 'D1', true)] },
+    };
+    expect(ehrentitel(wiedergewonnen, 'D1')).toEqual(['Regionalmeister im Rennen', 'Champion Rennen']);
+    expect(ehrentitel({ ...wiedergewonnen, woche: 58 }, 'D1')).toEqual(['Regionalmeister im Rennen', 'Champion Rennen']);
+    expect(ehrentitel({ ...wiedergewonnen, woche: 59 }, 'D1')).toEqual(['Champion Rennen']);
+
+    // Ohne neues Ergebnis läuft der Meistertitel nach Woche 34 ab; der Championtitel bleibt.
+    expect(ehrentitel({ ...s, woche: 35 }, 'D1')).toEqual(['Champion Rennen']);
   });
 });

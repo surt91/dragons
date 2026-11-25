@@ -809,6 +809,36 @@
     "breite": 228,
     "hoehe": 719
   },
+  "figuren/kraemer": {
+    "datei": "figuren/kraemer.webp",
+    "art": "sprite",
+    "breite": 294,
+    "hoehe": 700,
+    "fuss": [
+      0.733,
+      1.0
+    ],
+    "stand": [
+      0.1361,
+      0.8163
+    ],
+    "schwerpunkt": [
+      0.4739,
+      0.4992
+    ],
+    "quelle": "Nano Banana: figuren/kraemer",
+    "schatten": "figuren/kraemer-schatten",
+    "schattenVersatz": [
+      -7,
+      -2
+    ]
+  },
+  "figuren/kraemer-schatten": {
+    "datei": "figuren/kraemer-schatten.webp",
+    "art": "schatten",
+    "breite": 314,
+    "hoehe": 717
+  },
   "figuren/richter": {
     "datei": "figuren/richter.webp",
     "art": "sprite",
@@ -3001,6 +3031,25 @@
       0.6134
     ],
     "quelle": "werkzeuge/raeume/figuren_freistellen.py: portraets/handlerin-ammerland objekt-s3"
+  },
+  "portraets/kraemer": {
+    "datei": "portraets/kraemer.webp",
+    "art": "sprite",
+    "breite": 626,
+    "hoehe": 600,
+    "fuss": [
+      0.4992,
+      1.0
+    ],
+    "stand": [
+      0.0,
+      1.0
+    ],
+    "schwerpunkt": [
+      0.4718,
+      0.6347
+    ],
+    "quelle": "Nano Banana: portraets/kraemer"
   },
   "portraets/schiessmeister-konrad": {
     "datei": "portraets/schiessmeister-konrad.webp",

@@ -1,0 +1,17 @@
+{
+  "art": "figur",
+  "schluessel": "figuren/kraemer",
+  "stil": "papier-federaquarell",
+  "modell": "Nano Banana (Gemini)",
+  "datum": "2026-11-25",
+  "groesse": [
+    294,
+    700
+  ],
+  "roh_groesse": [
+    2090,
+    2016
+  ],
+  "rohbild": "werkzeuge/raeume/roh/papier/kraemer-figur.jpg",
+  "entscheidung": "Auftraggeber 2026-11-25 (eigener Krämer Kaspar in der Stadt)"
+}

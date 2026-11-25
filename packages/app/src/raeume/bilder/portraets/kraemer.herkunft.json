@@ -1,0 +1,17 @@
+{
+  "art": "portraet",
+  "schluessel": "portraets/kraemer",
+  "stil": "papier-federaquarell",
+  "modell": "Nano Banana (Gemini)",
+  "datum": "2026-11-25",
+  "groesse": [
+    626,
+    600
+  ],
+  "roh_groesse": [
+    2400,
+    1792
+  ],
+  "rohbild": "werkzeuge/raeume/roh/papier/kraemer-portraet.jpg",
+  "entscheidung": "Auftraggeber 2026-11-25 (eigener Krämer Kaspar in der Stadt)"
+}

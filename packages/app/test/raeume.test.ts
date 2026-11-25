@@ -628,6 +628,10 @@ describe('Szenen aus dem Spielstand', () => {
     expect(sz.objekte.find((o) => o.id === 'haendler')?.hotspot?.aktion).toEqual({ art: 'raum', raum: 'haendlerhof' });
     expect(sz.objekte.find((o) => o.id === 'kraemer')?.hotspot?.aktion).toEqual({ art: 'fenster', fenster: { art: 'kraemer' } });
     expect(sz.flaechen.find((f) => f.id === 'kraemer')?.hotspot.aktion).toEqual({ art: 'fenster', fenster: { art: 'kraemer' } });
+    expect(gibtBild('figuren/kraemer')).toBe(true);
+    expect(BILDER['figuren/kraemer']?.platzhalter).toBeUndefined();
+    expect(gibtBild('portraets/kraemer')).toBe(true);
+    expect(BILDER['portraets/kraemer']?.platzhalter).toBeUndefined();
     expect(ids(sz).filter((i) => i.startsWith('schaufenster-')).length).toBe(4);
     expect(ids(sz).filter((i) => i.startsWith('bewerber-')).length).toBeGreaterThan(0);
     const aushaenge = objekteArt(sz, 'bild').filter((o) => o.id.startsWith('plakat-'));

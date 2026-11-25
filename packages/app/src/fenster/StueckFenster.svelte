@@ -30,6 +30,7 @@
     pokalschrank: 'Steht im Pokalschrank.',
     vitrine: 'Steht in der Vitrine.',
     ehrenplatz: 'Steht auf einem Ehrenplatz.',
+    wandplatz: 'Hängt an einem Wandplatz.',
   } as const satisfies Record<Ausstellort, string>;
 
   const HERKUNFT_TEXT = {
@@ -45,7 +46,7 @@
     if (!o) return { art: 'truhe' };
     switch (o.ort) {
       case 'pokalschrank': case 'vitrine': return { art: 'einraeumen', moebel: o.ort, stueck: schluessel };
-      case 'ehrenplatz': return { art: 'truhe' };
+      case 'ehrenplatz': case 'wandplatz': return { art: 'truhe' };
       default: return o satisfies never;
     }
   });

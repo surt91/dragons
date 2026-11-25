@@ -1058,6 +1058,8 @@ export interface TrophaeenzimmerStand {
    * (Stand vor ADR 0026), gilt `ehrenplatz` als Platz 0.
    */
   readonly ehrenplaetze?: readonly { readonly platz: number; readonly stueck: Ausstellstueck }[];
+  /** Stücke an den Wandplätzen (Platz 0 …; Entscheidung 2026-11-25), höchstens eines je Platz und je Stück. */
+  readonly wandplaetze?: readonly { readonly platz: number; readonly stueck: Ausstellstueck }[];
   /** Aufgehängte Erinnerungen je Rahmen (Platz 0 …); höchstens eine je Rahmen. */
   readonly rahmen: readonly { readonly platz: number; readonly erinnerung: Erinnerung }[];
   /**

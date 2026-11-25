@@ -35,7 +35,7 @@
     legeAb, moeglicheAblagen, pruefeAblage, quelleInfo,
   } from '../../lib/trophaeenzimmer.ts';
   import { ziehbar } from '../../lib/ziehen.ts';
-  import { PODEST, feldRechteck } from '../../raeume/daten/trophaeenzimmer.ts';
+  import { PODEST, WANDPLATZ, feldRechteck } from '../../raeume/daten/trophaeenzimmer.ts';
   import { polygonRahmen } from '../../raeume/geometrie.ts';
   import { LEISTE_MASSSTAB, stueckMass, stueckText } from '../../raeume/trophaeen.ts';
   import { rahmenGroesse, stueckFuss } from '../../raeume/trophaeenzimmer.ts';
@@ -50,7 +50,7 @@
   /** Die Leiste, aus der etwas an diese Ablage kommt bzw. in die etwas von dort zurückgeht. */
   function leisteFuer(a: Ablage): Leiste {
     switch (a.art) {
-      case 'raster': case 'ehrenplatz': case 'truhe': return 'truhe';
+      case 'raster': case 'ehrenplatz': case 'wandplatz': case 'truhe': return 'truhe';
       case 'rahmen': case 'schubladenschrank': return 'schubladenschrank';
       default: return a satisfies never;
     }
@@ -128,6 +128,15 @@
       const b = PODEST.breite + 30;
       liste.push({ ablage: { art: 'ehrenplatz', platz }, x0: a.x - b / 2, x1: a.x + b / 2, y0: a.y - 250, y1: a.y + 16, moebel: `ehrenplatz-${platz + 1}`, frei: st === null });
     });
+    z.wandplaetze.forEach((st, platz) => {
+      const a = v.anker[`wandplatz-${platz + 1}`];
+      if (!a) return;
+      liste.push({
+        ablage: { art: 'wandplatz', platz },
+        x0: a.x - WANDPLATZ.breite / 2, x1: a.x + WANDPLATZ.breite / 2, y0: a.y - WANDPLATZ.hoehe, y1: a.y,
+        moebel: `wandplatz-${platz + 1}`, frei: st === null,
+      });
+    });
     const rg = rahmenGroesse();
     z.rahmen.forEach((e, platz) => {
       const a = v.anker[`rahmen-${platz + 1}`];
@@ -155,7 +164,7 @@
 
   const griffe = $derived.by((): Griff[] => {
     const liste: Griff[] = [];
-    for (const st of [...z.pokalschrank.stuecke, ...z.vitrine.stuecke, ...z.ehrenplaetze.flatMap((x) => (x ? [x] : []))]) {
+    for (const st of [...z.pokalschrank.stuecke, ...z.vitrine.stuecke, ...z.ehrenplaetze.flatMap((x) => (x ? [x] : [])), ...z.wandplaetze.flatMap((x) => (x ? [x] : []))]) {
       const f = stueckFuss(v, z, st);
       if (!f) continue;
       const m = stueckMass(st);
@@ -525,7 +534,10 @@
   }
   .tz-platz.tz-rahmen.tz-frei:hover,
   .tz-platz.tz-rahmen.tz-sichtbar,
-  .tz-platz.tz-rahmen.tz-ziel {
+  .tz-platz.tz-rahmen.tz-ziel,
+  .tz-platz.tz-wandplatz.tz-frei:hover,
+  .tz-platz.tz-wandplatz.tz-sichtbar,
+  .tz-platz.tz-wandplatz.tz-ziel {
     box-shadow: none;
     outline: 3px dashed var(--platz-moeglich-rand);
     outline-offset: -6px;

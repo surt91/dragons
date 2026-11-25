@@ -1,11 +1,12 @@
 <!--
   Truhe im Trophäenzimmer (ADR 0023, ADR 0026): was gerade nicht ausgestellt ist, Trophäen und Fundstücke getrennt, dazu
-  die Ehrenplätze (Podeste). Der Weg über Liste und Tastatur; im Raum zieht man die Stücke aus der Leiste der Truhe.
+  die Ehrenplätze (Podeste) und Wandplätze. Der Weg über Liste und Tastatur; im Raum zieht man die Stücke aus der Leiste der Truhe.
   Ein Stück lässt sich aufstellen (öffnet das Einräumen des passenden Möbels mit dem Stück gewählt) oder auf einen
-  Ehrenplatz stellen: „Ehrenplatz“ zeigt die Plätze; ein freier nimmt es auf, auf einem belegten wird nach einer
-  Rückfrage getauscht (zwei Kern-Aktionen hintereinander: das alte Stück in die Truhe, das neue auf den Platz).
-  Haken: `data-truhe`, `data-stueck` (Schlüssel), `data-ehrenplatz` (Platz) mit `data-belegt` (Schlüssel), `data-wahl`
-  (Platz zum Aufstellen), `data-tausch`.
+  Ehrenplatz bzw. Wandplatz setzen: „Ehrenplatz“ oder „Wandplatz“ zeigt die Plätze; ein freier nimmt es auf, auf einem
+  belegten wird nach einer Rückfrage getauscht (zwei Kern-Aktionen hintereinander: das alte Stück in die Truhe, das neue
+  auf den Platz).
+  Haken: `data-truhe`, `data-stueck` (Schlüssel), `data-ehrenplatz` (Platz), `data-wandplatz` (Platz) mit `data-belegt`
+  (Schlüssel), `data-wahl` / `data-wahl-wand` (Platz zum Aufstellen), `data-tausch`.
 -->
 <script lang="ts">
   import {
@@ -22,15 +23,20 @@
 
   let { schliessen }: { schliessen: () => void } = $props();
 
+  type FesterOrt = 'ehrenplatz' | 'wandplatz';
+  const ORT_TITEL = { ehrenplatz: 'Ehrenplätze', wandplatz: 'Wandplätze' } as const satisfies Record<FesterOrt, string>;
+  const ORT_NAME = { ehrenplatz: 'Ehrenplatz', wandplatz: 'Wandplatz' } as const satisfies Record<FesterOrt, string>;
+  const FESTE_ORTE = ['ehrenplatz', 'wandplatz'] as const satisfies readonly FesterOrt[];
+
   const ABSCHNITT = { trophaee: 'Trophäen', fundstueck: 'Fundstücke' } as const satisfies Record<StueckArt, string>;
   const ARTEN = Object.keys(ABSCHNITT) as StueckArt[];
 
   const s = $derived(spiel.stand);
   const zimmer = $derived(trophaeenzimmer(s));
-  /** Stück, für das gerade die Ehrenplätze zur Wahl stehen. */
-  let wahl = $state<string | null>(null);
-  /** Rückfrage zum Tausch: Stück und Platz. */
-  let tausch = $state<{ stueck: AusstellstueckInfo; platz: number } | null>(null);
+  /** Stück und Ortsart, für die gerade die festen Plätze zur Wahl stehen. */
+  let wahl = $state<{ schluessel: string; ort: FesterOrt } | null>(null);
+  /** Rückfrage zum Tausch: Stück, Ortsart und Platz. */
+  let tausch = $state<{ stueck: AusstellstueckInfo; ort: FesterOrt; platz: number } | null>(null);
 
   /** Das Möbel mit Raster, in das ein Stück dieser Art gehört (`AUSSTELLORT` im Kern). */
   const rasterFuer = (x: AusstellstueckInfo) => RASTER.find((m) => AUSSTELLORT[m].nimmt[x.art]);
@@ -40,54 +46,77 @@
     if (moebel) oberflaeche.oeffne({ art: 'einraeumen', moebel, stueck: x.schluessel });
   }
 
-  /** Grund gegen diesen Ehrenplatz; ist er belegt, zählt der Tausch (das alte Stück liegt dann erst in der Truhe). */
-  function platzGrund(x: AusstellstueckInfo, platz: number): string | null {
-    const alt = zimmer.ehrenplaetze[platz];
-    return pruefeAufstellen(alt ? legeInsLager(s, alt.stueck) : s, x.stueck, { ort: 'ehrenplatz', platz });
+  function plaetzeFuer(ort: FesterOrt): readonly (AusstellstueckInfo | null)[] {
+    switch (ort) {
+      case 'ehrenplatz': return zimmer.ehrenplaetze;
+      case 'wandplatz': return zimmer.wandplaetze;
+      default: return ort satisfies never;
+    }
   }
 
-  function aufDenEhrenplatz(x: AusstellstueckInfo, platz: number): void {
-    const alt = zimmer.ehrenplaetze[platz];
-    if (alt && (tausch?.stueck.schluessel !== x.schluessel || tausch.platz !== platz)) {
-      tausch = { stueck: x, platz };
+  function waehle(x: AusstellstueckInfo, ort: FesterOrt): void {
+    wahl = wahl?.schluessel === x.schluessel && wahl.ort === ort ? null : { schluessel: x.schluessel, ort };
+  }
+
+  /** Grund gegen diesen Platz; ist er belegt, zählt der Tausch (das alte Stück liegt dann erst in der Truhe). */
+  function platzGrund(x: AusstellstueckInfo, ort: FesterOrt, platz: number): string | null {
+    const alt = plaetzeFuer(ort)[platz];
+    return pruefeAufstellen(alt ? legeInsLager(s, alt.stueck) : s, x.stueck, { ort, platz });
+  }
+
+  function aufFestenPlatz(x: AusstellstueckInfo, ort: FesterOrt, platz: number): void {
+    const alt = plaetzeFuer(ort)[platz];
+    if (alt && (tausch?.stueck.schluessel !== x.schluessel || tausch.ort !== ort || tausch.platz !== platz)) {
+      tausch = { stueck: x, ort, platz };
       return;
     }
-    if (spiel.tue((st) => stelleAuf(alt ? legeInsLager(st, alt.stueck) : st, x.stueck, { ort: 'ehrenplatz', platz }))) {
+    if (spiel.tue((st) => stelleAuf(alt ? legeInsLager(st, alt.stueck) : st, x.stueck, { ort, platz }))) {
       tausch = null;
       wahl = null;
     }
   }
 </script>
 
+{#snippet platzListe(ort: FesterOrt)}
+  <section>
+    <h3>{ORT_TITEL[ort]}<Info von={ort} /></h3>
+    <ul class="liste-schlicht truhe-liste">
+      {#each plaetzeFuer(ort) as e, i (i)}
+        <li
+          class="truhe-zeile"
+          data-ehrenplatz={ort === 'ehrenplatz' ? i : undefined}
+          data-wandplatz={ort === 'wandplatz' ? i : undefined}
+          data-belegt={e?.schluessel}
+        >
+          <span class="truhe-nummer">{i + 1}</span>
+          {#if e}
+            <StueckBild stueck={e} massstab={0.4} />
+            <span class="truhe-name">{stueckText(e)}</span>
+            <Aktionsknopf art="leise klein" grund={pruefeInsLager(s, e.stueck)} onclick={() => spiel.tue((st) => legeInsLager(st, e.stueck))}>In die Truhe</Aktionsknopf>
+          {:else}
+            <span class="truhe-name klein leise">Frei.</span>
+          {/if}
+        </li>
+      {/each}
+    </ul>
+    {#if tausch && tausch.ort === ort}
+      {@const alt = plaetzeFuer(ort)[tausch.platz]}
+      <div class="truhe-rueckfrage" role="alertdialog" aria-label="Tauschen?" data-tausch>
+        <p class="klein">{alt?.name} kommt dafür in die Truhe.</p>
+        <div class="reihe">
+          <button class="knopf klein" type="button" onclick={() => tausch && aufFestenPlatz(tausch.stueck, tausch.ort, tausch.platz)}>Tauschen</button>
+          <button class="knopf leise klein" type="button" onclick={() => (tausch = null)}>Abbrechen</button>
+        </div>
+      </div>
+    {/if}
+  </section>
+{/snippet}
+
 <Fenster titel="Truhe" untertitel="{zimmer.truhe.length} im Lager" breite="mittel" onschliessen={schliessen}>
   <div class="truhe-inhalt" data-truhe>
-    <section>
-      <h3>Ehrenplätze<Info von="ehrenplatz" /></h3>
-      <ul class="liste-schlicht truhe-liste">
-        {#each zimmer.ehrenplaetze as e, i (i)}
-          <li class="truhe-zeile" data-ehrenplatz={i} data-belegt={e?.schluessel}>
-            <span class="truhe-nummer">{i + 1}</span>
-            {#if e}
-              <StueckBild stueck={e} massstab={0.4} />
-              <span class="truhe-name">{stueckText(e)}</span>
-              <Aktionsknopf art="leise klein" grund={pruefeInsLager(s, e.stueck)} onclick={() => spiel.tue((st) => legeInsLager(st, e.stueck))}>In die Truhe</Aktionsknopf>
-            {:else}
-              <span class="truhe-name klein leise">Frei.</span>
-            {/if}
-          </li>
-        {/each}
-      </ul>
-      {#if tausch}
-        {@const alt = zimmer.ehrenplaetze[tausch.platz]}
-        <div class="truhe-rueckfrage" role="alertdialog" aria-label="Tauschen?" data-tausch>
-          <p class="klein">{alt?.name} kommt dafür in die Truhe.</p>
-          <div class="reihe">
-            <button class="knopf klein" type="button" onclick={() => tausch && aufDenEhrenplatz(tausch.stueck, tausch.platz)}>Tauschen</button>
-            <button class="knopf leise klein" type="button" onclick={() => (tausch = null)}>Abbrechen</button>
-          </div>
-        </div>
-      {/if}
-    </section>
+    {#each FESTE_ORTE as ort (ort)}
+      {@render platzListe(ort)}
+    {/each}
 
     {#each ARTEN as art (art)}
       {@const liste = zimmer.truhe.filter((x) => x.art === art)}
@@ -107,16 +136,22 @@
                     {#if x.art === 'fundstueck'}<span class="klein leise"> · {x.fundstueck.seltenheitName}</span>{/if}
                   </span>
                   <span class="truhe-knoepfe">
-                    <button class="knopf leise klein" type="button" onclick={() => aufstellen(x)}>Aufstellen</button>
-                    <button class="knopf leise klein" type="button" aria-expanded={wahl === x.schluessel} onclick={() => (wahl = wahl === x.schluessel ? null : x.schluessel)}>Ehrenplatz</button>
+                    {#if x.wand !== 'nur'}
+                      <button class="knopf leise klein" type="button" onclick={() => aufstellen(x)}>Aufstellen</button>
+                    {/if}
+                    <button class="knopf leise klein" type="button" aria-expanded={wahl?.schluessel === x.schluessel && wahl.ort === 'ehrenplatz'} onclick={() => waehle(x, 'ehrenplatz')}>Ehrenplatz</button>
+                    {#if x.wand !== 'nein'}
+                      <button class="knopf leise klein" type="button" aria-expanded={wahl?.schluessel === x.schluessel && wahl.ort === 'wandplatz'} onclick={() => waehle(x, 'wandplatz')}>Wandplatz</button>
+                    {/if}
                   </span>
                 </div>
-                {#if wahl === x.schluessel}
-                  <div class="truhe-plaetze" role="group" aria-label="Ehrenplatz wählen">
-                    {#each zimmer.ehrenplaetze as e, i (i)}
-                      <span data-wahl={i}>
-                        <Aktionsknopf art="leise klein" grund={platzGrund(x, i)} onclick={() => aufDenEhrenplatz(x, i)}>
-                          {e ? `Statt ${e.name}` : `Ehrenplatz ${i + 1}`}
+                {#if wahl?.schluessel === x.schluessel}
+                  {@const gewaehlterOrt = wahl.ort}
+                  <div class="truhe-plaetze" role="group" aria-label="{ORT_NAME[gewaehlterOrt]} wählen">
+                    {#each plaetzeFuer(gewaehlterOrt) as e, i (i)}
+                      <span data-wahl={gewaehlterOrt === 'ehrenplatz' ? i : undefined} data-wahl-wand={gewaehlterOrt === 'wandplatz' ? i : undefined}>
+                        <Aktionsknopf art="leise klein" grund={platzGrund(x, gewaehlterOrt, i)} onclick={() => aufFestenPlatz(x, gewaehlterOrt, i)}>
+                          {e ? `Statt ${e.name}` : `${ORT_NAME[gewaehlterOrt]} ${i + 1}`}
                         </Aktionsknopf>
                       </span>
                     {/each}

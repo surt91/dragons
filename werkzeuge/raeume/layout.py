@@ -339,19 +339,23 @@ TROPHAEENZIMMER = {
     "zelle": {"pokalschrank": (100, 130), "vitrine": (80, 80)},
     "oberfach": {"pokalschrank": 2, "vitrine": 1},    # Höhe des obersten Fachs in Zellhöhen
     "podest": (170, 240),                              # Breite, Höhe (Boden bis Oberkante)
+    "wandplatz": (150, 140),                           # Breite, Höhe eines Wandplatzes
     "rahmen": {"b": 120, "h": 148, "abstand": 140, "reihe_h": 175},
     # Spalten × Zeilen je Stufe wie TROPHAEENZIMMER_STUFEN im Kern; Zahl der Rahmen und Ehrenplätze je Stufe
-    "stufen": {1: {"pokalschrank": (4, 2), "vitrine": (4, 2), "rahmen": 4, "ehrenplaetze": 1},
-               2: {"pokalschrank": (4, 3), "vitrine": (5, 3), "rahmen": 6, "ehrenplaetze": 2},
-               3: {"pokalschrank": (5, 4), "vitrine": (6, 4), "rahmen": 8, "ehrenplaetze": 4}},
+    "stufen": {1: {"pokalschrank": (4, 2), "vitrine": (4, 2), "rahmen": 4, "ehrenplaetze": 1, "wandplaetze": 2},
+               2: {"pokalschrank": (4, 3), "vitrine": (5, 3), "rahmen": 6, "ehrenplaetze": 2, "wandplaetze": 3},
+               3: {"pokalschrank": (5, 4), "vitrine": (6, 4), "rahmen": 8, "ehrenplaetze": 4, "wandplaetze": 5}},
     "abschnitte": [
         ("eingang", 1000, {"tuer": (60, 230, 240, 800), "pokalschrank": (620, 740),
                            "wandstuecke": {"gruendungsurkunde": (330, 420, 140)}}),
         ("ehrenhalle", 1000, {"podeste": ([[500], [400, 600], [400, 600, 170, 830]], 820),
-                              "wandstuecke": {"meisterurkunde": (500, 330, 170)}}),
-        ("vitrine", 800, {"vitrine": (400, 700)}),
+                              "wandstuecke": {"meisterurkunde": (500, 330, 170)},
+                              "wandplaetze": [(3, 3, 270, 330), (4, 3, 730, 330)]}),
+        ("vitrine", 800, {"vitrine": (400, 700),
+                          "wandplaetze": [(0, 1, 190, 330), (1, 1, 610, 330)]}),
         ("erinnerungen", 1000, {"erinnerungswand": (340, 440), "schubladenschrank": (80, 600, 580, 800),
-                                "truhe": (660, 690, 880, 810)}),
+                                "truhe": (660, 690, 880, 810),
+                                "wandplaetze": [(2, 2, 795, 440)]}),
     ],
 }
 

@@ -261,7 +261,7 @@ export {
   championtitel, trophaeenGroesse, trophaeenHerkunft, preiseAmFesttag, preiseDerEhrung, ehrentitel, type TrophaeenGewinn, type Preis,
 } from './trophaeen.ts';
 export {
-  trophaeenzimmer, zimmerMasse, ausstellbareStuecke, erinnerungen, groessteErfolge, wandstuecke, moeglicheLagen, moeglicheEhrenplaetze, hatEhrentitel,
+  trophaeenzimmer, zimmerMasse, ausstellbareStuecke, erinnerungen, groessteErfolge, wandstuecke, moeglicheLagen, moeglicheEhrenplaetze, moeglicheWandplaetze, hatEhrentitel,
   stueckSchluessel, erinnerungsSchluessel,
   pruefeAufstellen, stelleAuf, pruefeInsLager, legeInsLager, raeumePokalschrankAutomatisch,
   pruefeAufhaengen, haengeAuf, pruefeAbnehmen, nimmAb, pruefeWidmung, widmeGedenktafel, pruefeBriefFreigabe, gibBriefFrei,
@@ -276,7 +276,7 @@ export {
   RASTER_ORTE, AUSSTELLORT, TROPHAEENZIMMER_STUFEN, ERINNERUNGSARTEN, ERINNERUNGSART, ERINNERUNGSWUERDIGER_BRIEF, ERINNERUNGSWAND, WANDSTUECKE,
   TROPHAEENZIMMER_GRUENDE,
   type Groesse, type Rastermass, type Seltenheit, type FundstueckHerkunft, type FundstueckDef, type FundstueckId, type Ausstellort,
-  type Rasterort, type StueckArt, type ErinnerungsArt, type WandstueckBedingung, type WandstueckId,
+  type Rasterort, type StueckArt, type Wandtauglich, type ErinnerungsArt, type WandstueckBedingung, type WandstueckId,
 } from './daten/trophaeenzimmer.ts';
 export {
   ZUECHTER, LAUFBAHN, AUSHAENGESCHILD, RIVALEN_POST, RIVALEN_BRIEFE, RIVALEN_ANLASS, BEGEGNUNGS_ANLAESSE, BEGEGNUNG_LABEL, RIVALEN_VORSTELLUNG,

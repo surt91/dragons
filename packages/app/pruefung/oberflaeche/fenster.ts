@@ -131,6 +131,7 @@ export const FENSTER: Eintrag[] = [
   ['58s-preisverleihung-ehrung', '?demo=trophaeenzimmer&trophaeen=viele#/kontor?fenster=preisverleihung:ehrung:1'],
   ['58t-trophaeenzimmer-stueck', '?demo=trophaeenzimmer#/trophaeenzimmer?fenster=stueck:0'],
   ['58u-trophaeenzimmer-umraeumen', '?demo=trophaeenzimmer#/trophaeenzimmer', [1600, 900], { klick: '[data-tz-bearbeiten]' }],
+  ['58v-trophaeenzimmer-wandplatz', '?demo=trophaeenzimmer&stufen=kontor:3#/trophaeenzimmer?blick=0.65', [1600, 900], { klick: ['[data-tz-bearbeiten]', '[data-tz-einlage] [data-ablage="wandplatz:0"]', '[data-eintrag="fundstueck:wilddrachenhorn"]', '[data-tz-bearbeiten]'] }],
   ...[1, 2, 3].map((stufe): Eintrag => [`58j-trophaeenzimmer-stufe-${stufe}`, `?demo=trophaeenzimmer&stufen=kontor:${stufe}#/trophaeenzimmer`]),
   ['58k-trophaeenzimmer-leer', '?demo=start#/trophaeenzimmer'],
   // ADR 0026: leer je Stufe, freie Plätze nur beim Zeigen, Leiste der Truhe bzw. des Schubladenschranks, ein gewähltes Stück

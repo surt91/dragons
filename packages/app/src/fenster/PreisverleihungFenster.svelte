@@ -54,6 +54,7 @@
     pokalschrank: 'Steht im Pokalschrank des Trophäenzimmers.',
     vitrine: 'Steht in der Vitrine des Trophäenzimmers.',
     ehrenplatz: 'Steht auf einem Ehrenplatz im Trophäenzimmer.',
+    wandplatz: 'Hängt an einem Wandplatz im Trophäenzimmer.',
   } as const satisfies Record<Ausstellort, string>;
   const ortText = (p: Preis): string => {
     const o = stueckVon(p)?.ort;

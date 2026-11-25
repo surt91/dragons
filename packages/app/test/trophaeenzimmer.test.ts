@@ -17,7 +17,7 @@ import {
 } from '../src/lib/trophaeenzimmer.ts';
 import { BILDER, bild, gibtBild, istPlatzhalter, kachelLagen } from '../src/raeume/bilder.ts';
 import {
-  ABSCHNITTE, ANSCHLUSS, type Abschnitt, OBERFACH, PODEST, RAHMEN, RAND, TROPHAEENZIMMER_VARIANTEN, ZELLE, abschnittBild, feldRechteck,
+  ABSCHNITTE, ANSCHLUSS, type Abschnitt, OBERFACH, PODEST, RAHMEN, RAND, TROPHAEENZIMMER_VARIANTEN, WANDPLATZ, ZELLE, abschnittBild, feldRechteck,
   rasterRechteck, zimmerVariante,
 } from '../src/raeume/daten/trophaeenzimmer.ts';
 import { KONTOR_VARIANTEN } from '../src/raeume/daten/kontor.ts';
@@ -211,11 +211,12 @@ describe('Raum aus Abschnitten', () => {
     expect(tz).toContain(`"zelle": {"pokalschrank": (${ZELLE.pokalschrank.b}, ${ZELLE.pokalschrank.h}), "vitrine": (${ZELLE.vitrine.b}, ${ZELLE.vitrine.h})},`);
     expect(tz).toContain(`"oberfach": {"pokalschrank": ${OBERFACH.pokalschrank}, "vitrine": ${OBERFACH.vitrine}},`);
     expect(tz).toContain(`"podest": (${PODEST.breite}, ${PODEST.hoehe}),`);
+    expect(tz).toContain(`"wandplatz": (${WANDPLATZ.breite}, ${WANDPLATZ.hoehe}),`);
     expect(tz).toContain(`"rahmen": {"b": ${RAHMEN.b}, "h": ${RAHMEN.h}, "abstand": ${RAHMEN.abstandX}, "reihe_h": ${RAHMEN.reiheH}},`);
     TROPHAEENZIMMER_STUFEN.forEach((m, i) => {
       const paar = (r: { spalten: number; zeilen: number }) => `(${r.spalten}, ${r.zeilen})`;
       expect(tz, `Stufe ${i + 1}`).toContain(
-        `${i + 1}: {"pokalschrank": ${paar(m.pokalschrank)}, "vitrine": ${paar(m.vitrine)}, "rahmen": ${m.rahmen}, "ehrenplaetze": ${m.ehrenplaetze}}`);
+        `${i + 1}: {"pokalschrank": ${paar(m.pokalschrank)}, "vitrine": ${paar(m.vitrine)}, "rahmen": ${m.rahmen}, "ehrenplaetze": ${m.ehrenplaetze}, "wandplaetze": ${m.wandplaetze}}`);
     });
     const tupel = (xs: readonly number[]) => `(${xs.join(', ')})`;
     for (const ab of ABSCHNITTE) {
@@ -227,7 +228,58 @@ describe('Raum aus Abschnitten', () => {
           case 'pokalschrank': case 'vitrine': case 'erinnerungswand': expect(zeile, `${ab.id} ${m.art}`).toContain(`"${m.art}": (${m.mitte}, ${m.unten})`); break;
           case 'podeste': expect(zeile, ab.id).toContain(`"podeste": ([${m.jeStufe.map((l) => `[${l.join(', ')}]`).join(', ')}], ${m.boden})`); break;
           case 'wandstueck': expect(zeile, ab.id).toContain(`"${m.id}": (${m.x}, ${m.y}, ${m.h})`); break;
+          case 'wandplatz': expect(zeile, ab.id).toContain(`(${m.platz}, ${m.abStufe}, ${m.x}, ${m.y})`); break;
           default: m satisfies never;
+        }
+      }
+    }
+  });
+
+  it('Wandplätze liegen in allen drei Stufen im neutralen Wandbereich ohne Überlappung mit Möbeln, Podeststücken, Rahmen oder Wandstücken', () => {
+    const schneidet = (a: { x0: number; x1: number; y0: number; y1: number }, b: { x0: number; x1: number; y0: number; y1: number }) =>
+      a.x0 < b.x1 && a.x1 > b.x0 && a.y0 < b.y1 && a.y1 > b.y0;
+    const hoechsteTrophyH = 244;
+    for (let stufe = 1; stufe <= TROPHAEENZIMMER_STUFEN.length; stufe++) {
+      const m = TROPHAEENZIMMER_STUFEN[stufe - 1]!;
+      const v = TROPHAEENZIMMER_VARIANTEN[stufe - 1]!;
+      const wpBoxes = Array.from({ length: m.wandplaetze }, (_, i) => {
+        const id = `wandplatz-${i + 1}`;
+        expect(v.anker[id], `Stufe ${stufe} ${id}`).toBeDefined();
+        return { id, box: rechteckVon(v.flaechen[id]!) };
+      });
+      expect(v.anker[`wandplatz-${m.wandplaetze + 1}`]).toBeUndefined();
+
+      const hindernisse: { id: string; box: { x0: number; x1: number; y0: number; y1: number } }[] = [];
+      for (const raster of RASTER) {
+        const r = rasterRechteck(raster, m[raster], v.anker[raster]!);
+        hindernisse.push({ id: raster, box: { x0: r.x, x1: r.x + r.b, y0: r.y, y1: r.y + r.h } });
+      }
+      for (let i = 1; i <= m.rahmen; i++) {
+        const a = v.anker[`rahmen-${i}`]!;
+        hindernisse.push({ id: `rahmen-${i}`, box: { x0: a.x - RAHMEN.b / 2, x1: a.x + RAHMEN.b / 2, y0: a.y - RAHMEN.h, y1: a.y } });
+      }
+      for (let i = 1; i <= m.ehrenplaetze; i++) {
+        const a = v.anker[`ehrenplatz-${i}`]!;
+        hindernisse.push({ id: `ehrenplatz-${i}`, box: { x0: a.x - PODEST.breite / 2, x1: a.x + PODEST.breite / 2, y0: a.y - hoechsteTrophyH, y1: a.y } });
+      }
+      for (const [k, a] of Object.entries(v.anker)) {
+        if (k.startsWith('wandstueck-')) {
+          const h = a.h ?? 150;
+          hindernisse.push({ id: k, box: { x0: a.x - h / 2, x1: a.x + h / 2, y0: a.y - h, y1: a.y } });
+        }
+      }
+
+      const abschnittGrenzen = ABSCHNITTE.map((ab) => ({ id: ab.id, x: abschnittX(ab.id) }));
+      for (const wp of wpBoxes) {
+        expect(wp.box.y0, wp.id).toBeGreaterThanOrEqual(ANSCHLUSS.decke);
+        expect(wp.box.y1, wp.id).toBeLessThanOrEqual(ANSCHLUSS.taefelung);
+        const ab = abschnittGrenzen.find((g) => wp.box.x0 >= g.x[0] && wp.box.x1 <= g.x[1]);
+        expect(ab, `${wp.id} innerhalb eines Abschnitts`).toBeDefined();
+        expect(wp.box.x0, wp.id).toBeGreaterThanOrEqual(ab!.x[0] + ANSCHLUSS.rand);
+        expect(wp.box.x1, wp.id).toBeLessThanOrEqual(ab!.x[1] - ANSCHLUSS.rand);
+        for (const h of hindernisse) expect(schneidet(wp.box, h.box), `${wp.id} vs ${h.id}`).toBe(false);
+        for (const andere of wpBoxes) {
+          if (andere.id !== wp.id) expect(schneidet(wp.box, andere.box), `${wp.id} vs ${andere.id}`).toBe(false);
         }
       }
     }
@@ -435,11 +487,26 @@ describe('Ziehen und Ablegen im Raum', () => {
 
   it('Ablagen als Text und zurück', () => {
     const ablagen: Ablage[] = [
-      { art: 'raster', moebel: 'vitrine', lage: { spalte: 2, zeile: 1 } }, { art: 'ehrenplatz', platz: 1 }, { art: 'rahmen', platz: 3 },
-      { art: 'truhe' }, { art: 'schubladenschrank' },
+      { art: 'raster', moebel: 'vitrine', lage: { spalte: 2, zeile: 1 } }, { art: 'ehrenplatz', platz: 1 }, { art: 'wandplatz', platz: 2 },
+      { art: 'rahmen', platz: 3 }, { art: 'truhe' }, { art: 'schubladenschrank' },
     ];
     for (const a of ablagen) expect(ablageAus(ablageText(a))).toEqual(a);
-    for (const t of ['raster:sofa:1,1', 'ehrenplatz:x', 'tisch', '', undefined]) expect(ablageAus(t)).toBeNull();
+    for (const t of ['raster:sofa:1,1', 'ehrenplatz:x', 'wandplatz:x', 'tisch', '', undefined]) expect(ablageAus(t)).toBeNull();
+  });
+
+  it('wandtaugliche Stücke lassen sich an Wandplätze hängen (ohne Bodenschatten), Pokale werden abgelehnt', () => {
+    const hornQ: Quelle = { art: 'stueck', schluessel: 'fundstueck:wilddrachenhorn' };
+    expect(moeglicheAblagen(demo, hornQ)).toContainEqual({ art: 'wandplatz', platz: 0 });
+    const s = legeAb(demo, hornQ, { art: 'wandplatz', platz: 0 });
+    expect(trophaeenzimmer(s).wandplaetze[0]?.schluessel).toBe('fundstueck:wilddrachenhorn');
+    const sz = szeneFuer('trophaeenzimmer', s);
+    const stObj = objekt(sz, 'stueck-fundstueck:wilddrachenhorn');
+    expect(stObj).toBeDefined();
+    if (stObj?.art === 'bild') expect(stObj.schatten).toBe(false);
+    else if (stObj?.art === 'requisit') expect(stObj.schatten).toBeUndefined();
+
+    const pokal = trophaeenzimmer(demo).pokalschrank.stuecke.find((x) => x.art === 'trophaee' && x.trophaee.art === 'pokal');
+    if (pokal) expect(pruefeAblage(demo, { art: 'stueck', schluessel: pokal.schluessel }, { art: 'wandplatz', platz: 0 })).not.toBeNull();
   });
 
   it('die möglichen Ablagen kommen aus dem Kern; Ablegen ist die Kern-Aktion', () => {
@@ -517,8 +584,9 @@ describe('Fenster und Bedienung', () => {
     expect(trophaeenzimmer(legeInsLager(s, st.stueck)).truhe.some((x) => x.schluessel === st.schluessel)).toBe(true);
   });
 
-  it('Stufe 3: vier Ehrenplätze im Raum', () => {
+  it('Stufe 3: vier Ehrenplätze und fünf Wandplätze im Raum', () => {
     const sz = szeneFuer('trophaeenzimmer', mitStufe(demo, 3));
     for (let p = 1; p <= 4; p++) expect(flaeche(sz, `ehrenplatz-${p}`), `ehrenplatz-${p}`).toBeDefined();
+    for (let p = 1; p <= 5; p++) expect(flaeche(sz, `wandplatz-${p}`), `wandplatz-${p}`).toBeDefined();
   });
 });

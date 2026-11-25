@@ -47,6 +47,8 @@ export const RAND = 8;
 /** Podest eines Ehrenplatzes: Breite und Höhe (Boden bis Oberkante, auf der das Stück steht). */
 export const PODEST = { breite: 170, hoehe: 240 } as const;
 
+export const WANDPLATZ = { breite: 150, hoehe: 140 } as const;
+
 /**
  * Rahmen der Erinnerungswand (gemalter Bilderrahmen `requisiten/bilderrahmen`, eine eigene Ebene): Größe, lichte Weite
  * (`innen`, Anteile des Rahmenbilds u0, v0, u1, v1: die Leinwand, wie sie `schaustuecke.py` beim Liefern misst
@@ -81,7 +83,9 @@ export type Moebel =
   | { readonly art: 'erinnerungswand'; readonly mitte: number; readonly unten: number }
   | { readonly art: 'schubladenschrank' | 'truhe'; readonly rechteck: readonly [number, number, number, number] }
   /** Wandstück mit festem Platz (Fuß und Höhe des gemalten Bilds). */
-  | { readonly art: 'wandstueck'; readonly id: WandstueckId; readonly x: number; readonly y: number; readonly h: number };
+  | { readonly art: 'wandstueck'; readonly id: WandstueckId; readonly x: number; readonly y: number; readonly h: number }
+  /** Wandplatz für Wilddrachenhorn und wandtaugliche Trophäen, frei je Kontor-Stufe. */
+  | { readonly art: 'wandplatz'; readonly platz: number; readonly abStufe: number; readonly x: number; readonly y: number };
 
 /** Wann es einen Abschnitt gibt; jede Bedingung folgt aus dem Spielstand. */
 export type AbschnittBedingung = { readonly art: 'immer' };
@@ -110,11 +114,17 @@ export const ABSCHNITTE: readonly Abschnitt[] = [
     moebel: [
       { art: 'podeste', jeStufe: [[500], [400, 600], [400, 600, 170, 830]], boden: 820 },
       { art: 'wandstueck', id: 'meisterurkunde', x: 500, y: 330, h: 170 },
+      { art: 'wandplatz', platz: 3, abStufe: 3, x: 270, y: 330 },
+      { art: 'wandplatz', platz: 4, abStufe: 3, x: 730, y: 330 },
     ],
   },
   {
     id: 'vitrine', breite: 800, bild: 'trophaeenzimmer/vitrine', bedingung: { art: 'immer' },
-    moebel: [{ art: 'vitrine', mitte: 400, unten: 700, boden: 800 }],
+    moebel: [
+      { art: 'vitrine', mitte: 400, unten: 700, boden: 800 },
+      { art: 'wandplatz', platz: 0, abStufe: 1, x: 190, y: 330 },
+      { art: 'wandplatz', platz: 1, abStufe: 1, x: 610, y: 330 },
+    ],
   },
   {
     id: 'erinnerungen', breite: 1000, bild: 'trophaeenzimmer/erinnerungen', bedingung: { art: 'immer' },
@@ -122,6 +132,7 @@ export const ABSCHNITTE: readonly Abschnitt[] = [
       { art: 'erinnerungswand', mitte: 340, unten: 440 },
       { art: 'schubladenschrank', rechteck: [80, 600, 580, 800] },
       { art: 'truhe', rechteck: [660, 690, 880, 810] },
+      { art: 'wandplatz', platz: 2, abStufe: 2, x: 795, y: 440 },
     ],
   },
 ];
@@ -210,6 +221,13 @@ function moebelEintragen(m: Moebel, x0: number, stufe: number, anker: Record<str
       return;
     case 'wandstueck':
       anker[`wandstueck-${m.id}`] = { x: x0 + m.x, y: m.y, h: m.h };
+      return;
+    case 'wandplatz':
+      if (stufe < m.abStufe) return;
+      anker[`wandplatz-${m.platz + 1}`] = { x: x0 + m.x, y: m.y, h: WANDPLATZ.hoehe };
+      flaechen[`wandplatz-${m.platz + 1}`] = rechteck(
+        x0 + m.x - WANDPLATZ.breite / 2, m.y - WANDPLATZ.hoehe, x0 + m.x + WANDPLATZ.breite / 2, m.y,
+      );
       return;
     default: m satisfies never;
   }

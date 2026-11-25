@@ -59,29 +59,33 @@ export function stueckFuss(v: Variante, z: ReturnType<typeof trophaeenzimmer>, s
       const a = anker(v, `ehrenplatz-${o.platz + 1}`);
       return { x: a.x, y: a.y };
     }
+    case 'wandplatz': {
+      const a = anker(v, `wandplatz-${o.platz + 1}`);
+      return { x: a.x, y: a.y };
+    }
     default: return o satisfies never;
   }
 }
 
 /** Ein Stück als Bühnenobjekt in seiner Darstellungsgröße (`stueckMass`) mit dem Fuß auf (x, y). */
-export function stueckObjekt(s: AusstellstueckInfo, id: string, ankerId: string, x: number, y: number, hotspot?: Hotspot): Objekt[] {
+export function stueckObjekt(s: AusstellstueckInfo, id: string, ankerId: string, x: number, y: number, hotspot?: Hotspot, anWand = false): Objekt[] {
   const a = stueckAnsicht(s);
   const m = stueckMass(s);
   const hs = hotspot ? { hotspot } : {};
   switch (a.art) {
     case 'bild': {
-      const objekte: Objekt[] = [{ art: 'bild', id, anker: ankerId, bild: a.bild, x, y, h: m.h, ...hs, ...(a.platzhalter ? { platzhalter: true } : {}) }];
+      const objekte: Objekt[] = [{ art: 'bild', id, anker: ankerId, bild: a.bild, x, y, h: m.h, ...(anWand ? { schatten: false } : {}), ...hs, ...(a.platzhalter ? { platzhalter: true } : {}) }];
       if (s.art === 'trophaee' && s.trophaee.anzahl > 1 && gibtBild(PLAKETTE)) {
         objekte.push({
           art: 'bild', id: `${id}-plakette`, anker: ankerId, bild: PLAKETTE, x: x + 14, y: y + 1, z: y + 1,
-          h: PLAKETTE_HOEHE, schattenEbene: false, ...hs,
+          h: PLAKETTE_HOEHE, schattenEbene: false, ...(anWand ? { schatten: false } : {}), ...hs,
           beschriftung: { flaeche: PLAKETTE_FLAECHE, schrift: 'gravur', zeilen: [{ text: `${s.trophaee.anzahl}×`, gross: true }] },
         });
       }
       return objekte;
     }
     case 'requisit':
-      return [{ art: 'requisit', id, anker: ankerId, x, y, b: m.b, h: m.h, requisit: a.requisit, platzhalter: true, schatten: { breite: 0.8, hoehe: 0.08, deckung: 0.35 }, ...hs }];
+      return [{ art: 'requisit', id, anker: ankerId, x, y, b: m.b, h: m.h, requisit: a.requisit, platzhalter: true, ...(anWand ? {} : { schatten: { breite: 0.8, hoehe: 0.08, deckung: 0.35 } }), ...hs }];
     default: return a satisfies never;
   }
 }
@@ -176,6 +180,16 @@ export function aufbauenTrophaeenzimmer(k: RaumKontext, v: Variante): Szene {
     flaechen.push({ id, punkte: flaeche(v, id), hotspot: { text: st ? `Ehrenplatz: ${stueckText(st)}` : 'Ehrenplatz – frei', aktion: truheAuf, zeiger: 'benutzen' } });
   });
 
+  // Wandplätze: Wilddrachenhorn und wandtaugliche Trophäen direkt an der Wand
+  z.wandplaetze.forEach((st, i) => {
+    const id = `wandplatz-${i + 1}`;
+    if (st) {
+      const a: Anker = anker(v, id);
+      objekte.push(...stueckObjekt(st, `stueck-${st.schluessel}`, id, a.x, a.y, { text: `Wandplatz: ${stueckText(st)} – ansehen`, aktion: fenster({ art: 'stueck', schluessel: st.schluessel }), zeiger: 'ansehen' }, true));
+    }
+    flaechen.push({ id, punkte: flaeche(v, id), hotspot: { text: st ? `Wandplatz: ${stueckText(st)}` : 'Wandplatz – frei', aktion: truheAuf, zeiger: 'benutzen' } });
+  });
+
   // Erinnerungswand: nur hängende Erinnerungen; freie Rahmenplätze sind Wand
   z.rahmen.forEach((e, i) => {
     if (!e) return;
@@ -206,7 +220,9 @@ export function aufbauenTrophaeenzimmer(k: RaumKontext, v: Variante): Szene {
   });
   flaechen.push({ id: 'tuer', punkte: flaeche(v, 'tuer'), hotspot: { text: 'Tür – zurück ins Kontor', aktion: zumRaum('kontor'), zeiger: 'gehen' } });
 
-  const ausgestellt = z.pokalschrank.stuecke.length + z.vitrine.stuecke.length + z.ehrenplaetze.filter((x) => x !== null).length;
+  const ausgestellt = z.pokalschrank.stuecke.length + z.vitrine.stuecke.length
+    + z.ehrenplaetze.filter((x) => x !== null).length
+    + z.wandplaetze.filter((x) => x !== null).length;
   // Der Titel bleibt gleich: Ändert er sich, stellt die Bühne den Blick neu ein (Raumwechsel) – hier nach jedem Umstellen.
   const gruss = ausgestellt > 0 || z.truhe.length > 0
     ? `${anzahl(ausgestellt, 'Stück', 'Stücke')} ausgestellt. Klicke auf ein Stück für seine Geschichte.`

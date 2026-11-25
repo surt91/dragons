@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest';
 import {
   type Ausstellstueck, BESONDERE_FUNDSTUECKE, type Brief, type Disziplin, ERINNERUNGSWAND, GEBAEUDE, type Liga, POST_MAX, RASTER_ORTE, SELTENHEIT,
   SELTENHEITEN, type Spielstand, type StartErgebnis, TROPHAEEN, TROPHAEENZIMMER_GRUENDE as GRUND, TROPHAEENZIMMER_STUFEN,
-  TROPHAEEN_GROESSE, ausstellbareStuecke, beendeWoche, deserialisiere, erinnerungen, freieLagen, gibBriefFrei, groessteErfolge, gueltigeBelegung,
-  haengeAuf, legeInsLager, lebensendeAlter, moeglicheLagen, nimmAb, nimmFundstueckAuf, pruefeAbnehmen, pruefeAufhaengen,
+  TROPHAEEN_FORM, TROPHAEEN_GROESSE, ausstellbareStuecke, beendeWoche, deserialisiere, erinnerungen, freieLagen, gibBriefFrei, groessteErfolge, gueltigeBelegung,
+  haengeAuf, legeInsLager, lebensendeAlter, moeglicheLagen, moeglicheWandplaetze, nimmAb, nimmFundstueckAuf, pruefeAbnehmen, pruefeAufhaengen,
   pruefeAufstellen, pruefeBriefFreigabe, pruefeGemaelde, pruefeInsLager, pruefeLage, pruefeWidmung, raeumePokalschrankAutomatisch,
   karte, moeglicheEhrenplaetze, schreibeBindungsmomente, serialisiere, setzeGemaelde, stelleAuf, trophaeen, trophaeenzimmer, wandstuecke,
   widmeGedenktafel, LEERES_TROPHAEENZIMMER,
@@ -486,6 +486,61 @@ describe('Ehrenplätze (ADR 0026)', () => {
     const alt: Spielstand = { ...s, trophaeenzimmer: { ...s.trophaeenzimmer ?? trophaeenzimmerLeer(), rahmen: [{ platz: 8, erinnerung: bildnis.erinnerung }] } };
     expect(trophaeenzimmer(alt).rahmen).toHaveLength(8);
     expect(trophaeenzimmer(alt).schubladenschrank.some((e) => e.schluessel === bildnis.schluessel)).toBe(true);
+  });
+});
+
+describe('Wandplätze (Entscheidung 2026-11-25)', () => {
+  const mitStufe = (s: Spielstand, kontor: number): Spielstand => ({ ...s, gebaeude: { ...s.gebaeude, kontor } });
+
+  it('Zahl der Wandplätze wächst mit der Kontor-Stufe (2 / 3 / 5); Horn, Rosette und Ehrenteller passen auch an die Wand, Pokale nicht', () => {
+    expect(TROPHAEENZIMMER_STUFEN.map((m) => m.wandplaetze)).toEqual([2, 3, 5]);
+    expect(BESONDERE_FUNDSTUECKE.wilddrachenhorn.wand).toBe('auch');
+    expect(TROPHAEEN_FORM.rosette.wand).toBe('auch');
+    expect(TROPHAEEN_FORM.ehrenteller.wand).toBe('auch');
+    expect(TROPHAEEN_FORM.pokal.wand).toBe('nein');
+
+    let s = nimmFundstueckAuf(gestuet(), 'wilddrachenhorn', 'T1').stand;
+    s = mitErgebnissen(s, ergebnis('dorf', 'schau', 1, 1), ergebnis('dorf', 'schau', 2, 2));
+    s = {
+      ...s,
+      wettbewerb: {
+        ...s.wettbewerb,
+        ehrungen: [{ jahr: 1, liga: 'regional', disziplin: 'schau', rang: 1, punkte: 100, preisgeld: 0, ruf: 0 }],
+      },
+    };
+    for (let stufe = 1; stufe <= TROPHAEENZIMMER_STUFEN.length; stufe++) {
+      expect(trophaeenzimmer(mitStufe(s, stufe)).wandplaetze).toHaveLength(TROPHAEENZIMMER_STUFEN[stufe - 1]!.wandplaetze);
+    }
+
+    const drei = mitStufe(s, 3);
+    const rosette = trophaee('stapel:dorf:schau:2');
+    const teller = trophaee('ehrung:1:regional:schau');
+    const pokal = trophaee('stapel:dorf:schau:1');
+
+    expect(pruefeAufstellen(drei, horn, { ort: 'wandplatz', platz: 0 })).toBeNull();
+    expect(pruefeAufstellen(drei, rosette, { ort: 'wandplatz', platz: 1 })).toBeNull();
+    expect(pruefeAufstellen(drei, teller, { ort: 'wandplatz', platz: 4 })).toBeNull();
+    expect(pruefeAufstellen(drei, pokal, { ort: 'wandplatz', platz: 0 })).toBe(GRUND.nichtFuerWand);
+    expect(moeglicheWandplaetze(drei, pokal)).toEqual([]);
+    expect(pruefeAufstellen(drei, horn, { ort: 'wandplatz', platz: 99 })).toBe(GRUND.wandplatzFehlt);
+
+    const t = stelleAuf(stelleAuf(drei, horn, { ort: 'wandplatz', platz: 0 }), rosette, { ort: 'wandplatz', platz: 4 });
+    expect(ort(t, horn)).toEqual({ ort: 'wandplatz', platz: 0 });
+    expect(ort(t, rosette)).toEqual({ ort: 'wandplatz', platz: 4 });
+    expect(pruefeAufstellen(t, teller, { ort: 'wandplatz', platz: 0 })).toBe(GRUND.wandplatzBelegt);
+    expect(moeglicheWandplaetze(t, teller)).toEqual([1, 2, 3]);
+
+    // Die Automatik räumt Pokalschrank/Ehrenplätze auf Wunsch um, belässt aber Stücke auf den Wandplätzen
+    const auto = raeumePokalschrankAutomatisch(legeInsLager(t, pokal));
+    expect(auto.trophaeenzimmer?.wandplaetze).toEqual([
+      { platz: 0, stueck: horn },
+      { platz: 4, stueck: rosette },
+    ]);
+
+    // Übersteht Speichern und Laden
+    const geladen = deserialisiere(serialisiere(t));
+    expect(trophaeenzimmer(geladen)).toEqual(trophaeenzimmer(t));
+    expect(ort(geladen, horn)).toEqual({ ort: 'wandplatz', platz: 0 });
   });
 });
 

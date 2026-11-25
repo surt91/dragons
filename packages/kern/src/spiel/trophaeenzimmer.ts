@@ -16,10 +16,10 @@ import { BINDUNGSSTUFEN } from './daten/drachenleben.ts';
 import { AUSFLUGSZIELE } from './daten/ausfluege.ts';
 import { AUSFLUG_SZENEN } from './daten/schatzsuchen.ts';
 import {
-  AUSSTELLORT, BESONDERE_FUNDSTUECKE, ERINNERUNGSART, ERINNERUNGSARTEN, type ErinnerungsArt,
-  ERINNERUNGSWAND, ERINNERUNGSWUERDIGER_BRIEF, type FundstueckHerkunft, type FundstueckId, type Groesse, type Rastermass,
+  AUSSTELLORT, type Ausstellort, BESONDERE_FUNDSTUECKE, ERINNERUNGSART, ERINNERUNGSARTEN, type ErinnerungsArt,
+  ERINNERUNGSWAND, ERINNERUNGSWUERDIGER_BRIEF, type FundstueckDef, type FundstueckHerkunft, type FundstueckId, type Groesse, type Rastermass,
   type Rasterort, SELTENHEIT, type Seltenheit, TROPHAEENZIMMER_GRUENDE as GRUND, TROPHAEENZIMMER_STUFEN, TROPHAEEN_FORM, WANDSTUECKE,
-  type WandstueckBedingung, type WandstueckId,
+  type WandstueckBedingung, type WandstueckId, type Wandtauglich,
 } from './daten/trophaeenzimmer.ts';
 import { DISZIPLIN_NAMEN, JAHRESWERTUNG, LIGA_REIHENFOLGE } from './daten/wettbewerb.ts';
 import { mitZimmer, zimmerVon } from './fundstuecke.ts';
@@ -104,6 +104,7 @@ export type Besitzstueck = {
    */
   readonly groesse: Groesse;
   readonly nurOben: boolean;
+  readonly wand: Wandtauglich;
 } & ({ readonly art: 'trophaee'; readonly trophaee: Trophaee } | { readonly art: 'fundstueck'; readonly fundstueck: FundstueckInfo });
 
 /** Ein ausstellbares Stück mit allem, was die Anzeige braucht, und seinem Ort. */
@@ -121,22 +122,37 @@ function fundstueckInfo(stand: Spielstand, f: TrophaeenzimmerStand['fundstuecke'
 function besitz(stand: Spielstand): Besitzstueck[] {
   const stuecke: Besitzstueck[] = [];
   for (const t of trophaeen(stand)) {
-    if (TROPHAEEN_FORM[t.art].flach) continue;
+    const form = TROPHAEEN_FORM[t.art];
+    if (form.flach) continue;
     const stueck: Ausstellstueck = { art: 'trophaee', schluessel: t.schluessel };
-    stuecke.push({ art: 'trophaee', stueck, schluessel: stueckSchluessel(stueck), name: t.name, ...trophaeenGroesse(t), trophaee: t });
+    stuecke.push({ art: 'trophaee', stueck, schluessel: stueckSchluessel(stueck), name: t.name, ...trophaeenGroesse(t), wand: form.wand, trophaee: t });
   }
   const gesehen = new Set<string>();
   for (const f of zimmerVon(stand).fundstuecke) {
     if (!(f.id in BESONDERE_FUNDSTUECKE) || gesehen.has(f.id)) continue;
     gesehen.add(f.id);
     const info = fundstueckInfo(stand, f);
+    const def: FundstueckDef = BESONDERE_FUNDSTUECKE[f.id];
     const stueck: Ausstellstueck = { art: 'fundstueck', id: f.id };
     stuecke.push({
       art: 'fundstueck', stueck, schluessel: stueckSchluessel(stueck), name: info.name, groesse: SELTENHEIT[info.seltenheit].groesse,
-      nurOben: false, fundstueck: info,
+      nurOben: false, wand: def.wand ?? 'nein', fundstueck: info,
     });
   }
   return stuecke;
+}
+
+/** Ob dieses Stück an diesen Ort gehört; Sperrgrund oder `null`. */
+function darfAnOrtGrund(stueck: Pick<Besitzstueck, 'art' | 'wand'>, ort: Ausstellort): string | null {
+  switch (ort) {
+    case 'wandplatz': return stueck.wand === 'nein' ? GRUND.nichtFuerWand : null;
+    case 'pokalschrank':
+    case 'vitrine':
+    case 'ehrenplatz':
+      if (!AUSSTELLORT[ort].nimmt[stueck.art]) return GRUND.falscherOrt;
+      return stueck.wand === 'nur' ? GRUND.nurWand : null;
+    default: return unbekannt(ort);
+  }
 }
 
 /**
@@ -150,7 +166,7 @@ function automatischeBelegung(
   const wahl = stand.wettbewerb.ausgestellt;
   // Wer das Regal im Kontor schon selbst bestückt hat, findet seine Wahl im Pokalschrank wieder.
   const gewaehlt = Array.isArray(wahl) ? new Set(wahl) : null;
-  const trophaeen = kandidaten.filter((k) => k.art === 'trophaee' && (gewaehlt === null || gewaehlt.has(k.trophaee.schluessel)));
+  const trophaeen = kandidaten.filter((k) => k.art === 'trophaee' && k.wand !== 'nur' && (gewaehlt === null || gewaehlt.has(k.trophaee.schluessel)));
   const podeste = new Map<number, string>();
   const grosse = trophaeen.filter((t) => t.nurOben);
   freiePodeste.forEach((p, i) => {
@@ -174,6 +190,8 @@ interface Einrichtung {
   readonly vitrine: readonly Belegung[];
   /** Je Ehrenplatz (Platz 0 …) der Schlüssel des Stücks oder `null`. */
   readonly ehrenplaetze: readonly (string | null)[];
+  /** Je Wandplatz (Platz 0 …) der Schlüssel des Stücks oder `null`. */
+  readonly wandplaetze: readonly (string | null)[];
   /** Ehrenplätze, die die Automatik belegt hat (nicht gespeichert, solange der Pokalschrank automatisch bleibt). */
   readonly vonSelbst: ReadonlySet<number>;
   readonly automatisch: boolean;
@@ -189,20 +207,32 @@ function einrichtung(stand: Spielstand): Einrichtung {
   const masse = zimmerMasse(stand);
   const alle = besitz(stand);
   const nach = new Map(alle.map((s) => [s.schluessel, s]));
-  // Ehrenplätze: gültiger Platz, vorhandenes Stück, je Platz und je Stück höchstens einmal
+  const belegt = new Set<string>();
+  // Wandplätze zuerst (einzelne Wandstücke/Stücke an der Wand): gültiger Platz, wandtauglich, höchstens einmal
+  const wandplaetze: (string | null)[] = Array.from({ length: masse.wandplaetze }, () => null);
+  for (const w of z.wandplaetze ?? []) {
+    const k = stueckSchluessel(w.stueck);
+    const s = nach.get(k);
+    if (!Number.isInteger(w.platz) || w.platz < 0 || w.platz >= masse.wandplaetze || wandplaetze[w.platz] !== null || !s || s.wand === 'nein' || belegt.has(k)) continue;
+    wandplaetze[w.platz] = k;
+    belegt.add(k);
+  }
+  // Ehrenplätze: gültiger Platz, vorhandenes Stück, darf aufs Podest, je Platz und je Stück höchstens einmal
   const ehrenplaetze: (string | null)[] = Array.from({ length: masse.ehrenplaetze }, () => null);
-  const aufPodest = new Set<string>();
   for (const e of gespeicherteEhrenplaetze(z)) {
     const k = stueckSchluessel(e.stueck);
-    if (!Number.isInteger(e.platz) || e.platz < 0 || e.platz >= masse.ehrenplaetze || ehrenplaetze[e.platz] !== null || !nach.has(k) || aufPodest.has(k)) continue;
+    const s = nach.get(k);
+    if (!Number.isInteger(e.platz) || e.platz < 0 || e.platz >= masse.ehrenplaetze || ehrenplaetze[e.platz] !== null || !s || s.wand === 'nur' || belegt.has(k)) continue;
     ehrenplaetze[e.platz] = k;
-    aufPodest.add(k);
+    belegt.add(k);
   }
-  const frei = alle.filter((s) => !aufPodest.has(s.schluessel));
+  const frei = alle.filter((s) => !belegt.has(s.schluessel));
   const gelesen = (eintraege: readonly { schluessel: string; lage: Rasterlage }[], art: 'trophaee' | 'fundstueck', mass: Rastermass) =>
     gueltigeBelegung(mass, eintraege.flatMap((e) => {
       const s = nach.get(e.schluessel);
-      return s && s.art === art && !aufPodest.has(s.schluessel) ? [{ schluessel: s.schluessel, lage: e.lage, groesse: s.groesse, nurOben: s.nurOben }] : [];
+      return s && s.art === art && s.wand !== 'nur' && !belegt.has(s.schluessel)
+        ? [{ schluessel: s.schluessel, lage: e.lage, groesse: s.groesse, nurOben: s.nurOben }]
+        : [];
     })).drin;
   const vonSelbst = new Set<number>();
   let pokalschrank: Belegung[];
@@ -221,10 +251,11 @@ function einrichtung(stand: Spielstand): Einrichtung {
     ...pokalschrank.map((b) => [b.schluessel, { ort: 'pokalschrank', lage: b.lage }] as const),
     ...vitrine.map((b) => [b.schluessel, { ort: 'vitrine', lage: b.lage }] as const),
     ...ehrenplaetze.flatMap((k, platz) => (k === null ? [] : [[k, { ort: 'ehrenplatz', platz }] as const])),
+    ...wandplaetze.flatMap((k, platz) => (k === null ? [] : [[k, { ort: 'wandplatz', platz }] as const])),
   ]);
   return {
     stuecke: alle.map((s) => ({ ...s, ort: orte.get(s.schluessel) ?? null })),
-    pokalschrank, vitrine, ehrenplaetze, vonSelbst, automatisch: z.pokalschrank === null,
+    pokalschrank, vitrine, ehrenplaetze, wandplaetze, vonSelbst, automatisch: z.pokalschrank === null,
   };
 }
 
@@ -508,6 +539,8 @@ export interface TrophaeenzimmerInfo {
   readonly vitrine: RasterInfo;
   /** Je Ehrenplatz (Podest, Platz 0 …) das Stück oder `null`; so viele wie die Stufe hat. */
   readonly ehrenplaetze: readonly (AusstellstueckInfo | null)[];
+  /** Je Wandplatz (Platz 0 …) das Stück oder `null`; so viele wie die Stufe hat. */
+  readonly wandplaetze: readonly (AusstellstueckInfo | null)[];
   /** Gegenständliches, das nicht ausgestellt ist: Trophäen, dann Fundstücke. */
   readonly truhe: readonly AusstellstueckInfo[];
   /** Je Rahmen (Platz 0 …) die Erinnerung oder `null`. */
@@ -532,6 +565,7 @@ export function trophaeenzimmer(stand: Spielstand): TrophaeenzimmerInfo {
     pokalschrank: { mass: masse.pokalschrank, stuecke: am('pokalschrank'), automatisch: e.automatisch && !Array.isArray(stand.wettbewerb.ausgestellt) },
     vitrine: { mass: masse.vitrine, stuecke: am('vitrine') },
     ehrenplaetze: e.ehrenplaetze.map((k) => (k === null ? null : nach.get(k)!)),
+    wandplaetze: e.wandplaetze.map((k) => (k === null ? null : nach.get(k)!)),
     truhe: e.stuecke.filter((s) => s.ort === null),
     rahmen,
     schubladenschrank: liste.filter((x) => x.platz === null),
@@ -544,10 +578,11 @@ export function trophaeenzimmer(stand: Spielstand): TrophaeenzimmerInfo {
 /** Die Möbel mit Raster (`Rasterort` aus `daten/trophaeenzimmer.ts`). */
 export type RasterMoebel = Rasterort;
 
-/** Wohin ein Stück gestellt wird: an eine Lage im Raster oder auf einen Ehrenplatz (Platz 0 …). */
+/** Wohin ein Stück gestellt wird: an eine Lage im Raster, auf einen Ehrenplatz oder an einen Wandplatz (Platz 0 …). */
 export type Ausstellplatz =
   | { readonly ort: Rasterort; readonly lage: Rasterlage }
-  | { readonly ort: 'ehrenplatz'; readonly platz: number };
+  | { readonly ort: 'ehrenplatz'; readonly platz: number }
+  | { readonly ort: 'wandplatz'; readonly platz: number };
 
 const RASTER_GRUND: Readonly<Record<RasterGrund, string>> = { ausserhalb: GRUND.ausserhalb, belegt: GRUND.belegt, nurOben: GRUND.nurOben };
 
@@ -559,21 +594,27 @@ function findeStueck(stand: Spielstand, e: Einrichtung, stueck: Ausstellstueck):
 }
 
 /**
- * Prüft, ob ein Stück an diese Stelle passt: Stück vorhanden (keine Urkunde), richtiges Möbel, im Raster nicht zu groß,
- * nicht belegt (das Stück selbst zählt nicht, so geht auch Umstellen), große Trophäen nur oben, Ehrenplatz vorhanden
- * und frei.
+ * Prüft, ob ein Stück an diese Stelle passt: Stück vorhanden (keine Urkunde), passendes Möbel bzw. Wandplatz, im
+ * Raster nicht zu groß, nicht belegt (das Stück selbst zählt nicht, so geht auch Umstellen), große Trophäen nur oben,
+ * Ehren- bzw. Wandplatz vorhanden und frei.
  */
 export function pruefeAufstellen(stand: Spielstand, stueck: Ausstellstueck, platz: Ausstellplatz): string | null {
   const e = einrichtung(stand);
   const s = findeStueck(stand, e, stueck);
   if (typeof s === 'string') return s;
-  if (!AUSSTELLORT[platz.ort].nimmt[s.art]) return GRUND.falscherOrt;
+  const ortGrund = darfAnOrtGrund(s, platz.ort);
+  if (ortGrund) return ortGrund;
   switch (platz.ort) {
     case 'ehrenplatz': {
       if (!Number.isInteger(platz.platz) || platz.platz < 0 || platz.platz >= e.ehrenplaetze.length) return GRUND.ehrenplatzFehlt;
       // was die Automatik dort hingestellt hat, weicht (es steht dann woanders oder liegt in der Truhe)
       const da = e.vonSelbst.has(platz.platz) ? null : e.ehrenplaetze[platz.platz];
       return da !== null && da !== s.schluessel ? GRUND.ehrenplatzBelegt : null;
+    }
+    case 'wandplatz': {
+      if (!Number.isInteger(platz.platz) || platz.platz < 0 || platz.platz >= e.wandplaetze.length) return GRUND.wandplatzFehlt;
+      const da = e.wandplaetze[platz.platz];
+      return da !== null && da !== s.schluessel ? GRUND.wandplatzBelegt : null;
     }
     case 'pokalschrank': case 'vitrine': {
       const grund = pruefeLage(zimmerMasse(stand)[platz.ort], e[platz.ort], s.groesse, platz.lage, { nurOben: s.nurOben, ohne: s.schluessel });
@@ -598,19 +639,22 @@ function speichere(stand: Spielstand, e: Einrichtung, ohne: string, automatisch:
     });
   const ehrenplaetze = e.ehrenplaetze.flatMap((k, platz) =>
     (k === null || k === ohne || (automatisch && e.vonSelbst.has(platz)) ? [] : [{ platz, stueck: nach.get(k)!.stueck }]));
+  const wandplaetze = e.wandplaetze.flatMap((k, platz) =>
+    (k === null || k === ohne ? [] : [{ platz, stueck: nach.get(k)!.stueck }]));
   return {
     ...z,
     pokalschrank: automatisch ? null : zurueck(e.pokalschrank, (s) => (s.art === 'trophaee' ? s.trophaee.schluessel : null)),
     vitrine: zurueck(e.vitrine, (s) => (s.art === 'fundstueck' ? s.fundstueck.id : null)),
     ehrenplatz: null,
     ehrenplaetze,
+    wandplaetze,
   };
 }
 
 /**
- * Stellt ein Stück auf (aus dem Lager) oder um (von einem anderen Platz, auch zwischen Möbeln und von einem bzw. auf
- * einen Ehrenplatz). Räumt der Spieler zum ersten Mal eine Trophäe selbst ein, wird die automatische Belegung des
- * Pokalschranks zu seiner eigenen. Wirft `Spielfehler` `trophaeenzimmer`.
+ * Stellt ein Stück auf (aus dem Lager) oder um (von einem anderen Platz, auch zwischen Möbeln, Podest und Wandplatz).
+ * Räumt der Spieler zum ersten Mal eine Trophäe selbst ein, wird die automatische Belegung des Pokalschranks zu seiner
+ * eigenen. Wirft `Spielfehler` `trophaeenzimmer`.
  */
 export function stelleAuf(stand: Spielstand, stueck: Ausstellstueck, platz: Ausstellplatz): Spielstand {
   const grund = pruefeAufstellen(stand, stueck, platz);
@@ -623,6 +667,10 @@ export function stelleAuf(stand: Spielstand, stueck: Ausstellstueck, platz: Auss
     case 'ehrenplatz': {
       const andere = (z.ehrenplaetze ?? []).filter((x) => x.platz !== platz.platz);
       return mitZimmer(stand, { ...z, ehrenplaetze: [...andere, { platz: platz.platz, stueck }] });
+    }
+    case 'wandplatz': {
+      const andere = (z.wandplaetze ?? []).filter((x) => x.platz !== platz.platz);
+      return mitZimmer(stand, { ...z, wandplaetze: [...andere, { platz: platz.platz, stueck }] });
     }
     case 'pokalschrank':
       if (stueck.art !== 'trophaee') throw new Spielfehler('trophaeenzimmer', GRUND.falscherOrt);
@@ -671,14 +719,23 @@ export function raeumePokalschrankAutomatisch(stand: Spielstand): Spielstand {
 export function moeglicheLagen(stand: Spielstand, stueck: Ausstellstueck, ort: Rasterort): Rasterlage[] {
   const e = einrichtung(stand);
   const s = findeStueck(stand, e, stueck);
-  if (typeof s === 'string' || !AUSSTELLORT[ort].nimmt[s.art]) return [];
+  if (typeof s === 'string' || darfAnOrtGrund(s, ort) !== null) return [];
   return freieLagen(zimmerMasse(stand)[ort], e[ort], s.groesse, { nurOben: s.nurOben, ohne: s.schluessel });
+}
+
+function moeglichePlaetze(stand: Spielstand, stueck: Ausstellstueck, ort: 'ehrenplatz' | 'wandplatz', anzahl: number): number[] {
+  return Array.from({ length: anzahl }, (_, platz) => platz)
+    .filter((platz) => pruefeAufstellen(stand, stueck, { ort, platz }) === null);
 }
 
 /** Die Ehrenplätze, auf die das Stück gestellt werden kann: freie und der, auf dem es steht (Platz 0 …). */
 export function moeglicheEhrenplaetze(stand: Spielstand, stueck: Ausstellstueck): number[] {
-  return Array.from({ length: zimmerMasse(stand).ehrenplaetze }, (_, platz) => platz)
-    .filter((platz) => pruefeAufstellen(stand, stueck, { ort: 'ehrenplatz', platz }) === null);
+  return moeglichePlaetze(stand, stueck, 'ehrenplatz', zimmerMasse(stand).ehrenplaetze);
+}
+
+/** Die Wandplätze, an die das Stück gehängt werden kann: freie und der, an dem es hängt (Platz 0 …). */
+export function moeglicheWandplaetze(stand: Spielstand, stueck: Ausstellstueck): number[] {
+  return moeglichePlaetze(stand, stueck, 'wandplatz', zimmerMasse(stand).wandplaetze);
 }
 
 // ---------------------------------------------------------------- Erinnerungswand

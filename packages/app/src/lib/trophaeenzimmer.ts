@@ -6,7 +6,7 @@
  */
 import {
   AUSSTELLORT, RASTER_ORTE, type AusstellstueckInfo, type ErinnerungInfo, type Groesse, type Rasterlage, type Rasterort, type Spielstand, WANDSTUECKE, type WandstueckId,
-  ausstellbareStuecke, erinnerungen, haengeAuf, legeInsLager, moeglicheEhrenplaetze, moeglicheLagen, nimmAb, pruefeAbnehmen,
+  ausstellbareStuecke, erinnerungen, haengeAuf, legeInsLager, moeglicheEhrenplaetze, moeglicheLagen, moeglicheWandplaetze, nimmAb, pruefeAbnehmen,
   pruefeAufhaengen, pruefeAufstellen, pruefeInsLager, Spielfehler, stelleAuf, zimmerMasse,
 } from '@drachen/kern';
 
@@ -90,6 +90,7 @@ export type Quelle =
 export type Ablage =
   | { readonly art: 'raster'; readonly moebel: Raster; readonly lage: Rasterlage }
   | { readonly art: 'ehrenplatz'; readonly platz: number }
+  | { readonly art: 'wandplatz'; readonly platz: number }
   | { readonly art: 'rahmen'; readonly platz: number }
   | { readonly art: 'truhe' }
   | { readonly art: 'schubladenschrank' };
@@ -98,7 +99,7 @@ export type Ablage =
 export function ablageText(a: Ablage): string {
   switch (a.art) {
     case 'raster': return `raster:${a.moebel}:${a.lage.spalte},${a.lage.zeile}`;
-    case 'ehrenplatz': case 'rahmen': return `${a.art}:${a.platz}`;
+    case 'ehrenplatz': case 'wandplatz': case 'rahmen': return `${a.art}:${a.platz}`;
     case 'truhe': case 'schubladenschrank': return a.art;
     default: return a satisfies never;
   }
@@ -113,7 +114,7 @@ export function ablageAus(text: string | undefined): Ablage | null {
       const [sp, ze] = (b ?? '').split(',').map(zahl);
       return a && istRaster(a) && sp != null && ze != null ? { art, moebel: a, lage: { spalte: sp, zeile: ze } } : null;
     }
-    case 'ehrenplatz': case 'rahmen': {
+    case 'ehrenplatz': case 'wandplatz': case 'rahmen': {
       const p = zahl(a);
       return p === null ? null : { art, platz: p };
     }
@@ -153,6 +154,7 @@ export function pruefeAblage(stand: Spielstand, q: Quelle, a: Ablage): string | 
       switch (a.art) {
         case 'raster': return pruefeAufstellen(stand, x.info.stueck, { ort: a.moebel, lage: a.lage });
         case 'ehrenplatz': return pruefeAufstellen(stand, x.info.stueck, { ort: 'ehrenplatz', platz: a.platz });
+        case 'wandplatz': return pruefeAufstellen(stand, x.info.stueck, { ort: 'wandplatz', platz: a.platz });
         case 'truhe': return pruefeInsLager(stand, x.info.stueck);
         case 'rahmen': case 'schubladenschrank': return 'Hier hängen Erinnerungen.';
         default: return a satisfies never;
@@ -161,7 +163,7 @@ export function pruefeAblage(stand: Spielstand, q: Quelle, a: Ablage): string | 
       switch (a.art) {
         case 'rahmen': return pruefeAufhaengen(stand, x.info.erinnerung, a.platz);
         case 'schubladenschrank': return x.info.platz === null ? 'Die Erinnerung liegt schon im Schubladenschrank.' : pruefeAbnehmen(stand, x.info.platz);
-        case 'raster': case 'ehrenplatz': case 'truhe': return 'Erinnerungen hängen an der Wand.';
+        case 'raster': case 'ehrenplatz': case 'wandplatz': case 'truhe': return 'Erinnerungen hängen an der Wand.';
         default: return a satisfies never;
       }
     default: return x satisfies never;
@@ -178,6 +180,7 @@ export function legeAb(stand: Spielstand, q: Quelle, a: Ablage): Spielstand {
       switch (a.art) {
         case 'raster': return stelleAuf(stand, x.info.stueck, { ort: a.moebel, lage: a.lage });
         case 'ehrenplatz': return stelleAuf(stand, x.info.stueck, { ort: 'ehrenplatz', platz: a.platz });
+        case 'wandplatz': return stelleAuf(stand, x.info.stueck, { ort: 'wandplatz', platz: a.platz });
         case 'truhe': return legeInsLager(stand, x.info.stueck);
         case 'rahmen': case 'schubladenschrank': return stand;
         default: return a satisfies never;
@@ -186,7 +189,7 @@ export function legeAb(stand: Spielstand, q: Quelle, a: Ablage): Spielstand {
       switch (a.art) {
         case 'rahmen': return haengeAuf(stand, x.info.erinnerung, a.platz);
         case 'schubladenschrank': return x.info.platz === null ? stand : nimmAb(stand, x.info.platz);
-        case 'raster': case 'ehrenplatz': case 'truhe': return stand;
+        case 'raster': case 'ehrenplatz': case 'wandplatz': case 'truhe': return stand;
         default: return a satisfies never;
       }
     default: return x satisfies never;
@@ -194,8 +197,8 @@ export function legeAb(stand: Spielstand, q: Quelle, a: Ablage): Spielstand {
 }
 
 /**
- * Alle Ablagen, an die die Quelle kann (aus dem Kern: `moeglicheLagen`, `moeglicheEhrenplaetze`, `pruefeAufhaengen`,
- * Lager). Raster-Ablagen nennen die linke obere Ecke einer möglichen Lage.
+ * Alle Ablagen, an die die Quelle kann (aus dem Kern: `moeglicheLagen`, `moeglicheEhrenplaetze`, `moeglicheWandplaetze`,
+ * `pruefeAufhaengen`, Lager). Raster-Ablagen nennen die linke obere Ecke einer möglichen Lage.
  */
 export function moeglicheAblagen(stand: Spielstand, q: Quelle): Ablage[] {
   const x = quelleInfo(stand, q);
@@ -205,6 +208,7 @@ export function moeglicheAblagen(stand: Spielstand, q: Quelle): Ablage[] {
       const liste: Ablage[] = [];
       for (const moebel of RASTER) for (const lage of moeglicheLagen(stand, x.info.stueck, moebel)) liste.push({ art: 'raster', moebel, lage });
       for (const platz of moeglicheEhrenplaetze(stand, x.info.stueck)) liste.push({ art: 'ehrenplatz', platz });
+      for (const platz of moeglicheWandplaetze(stand, x.info.stueck)) liste.push({ art: 'wandplatz', platz });
       if (pruefeInsLager(stand, x.info.stueck) === null) liste.push({ art: 'truhe' });
       return liste;
     }

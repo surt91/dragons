@@ -15,7 +15,7 @@
 -->
 <script lang="ts">
   import {
-    AUSSTELLORT, type AusstellstueckInfo, type Rasterlage, ausstellbareStuecke, legeInsLager, moeglicheLagen, pruefeAufstellen, pruefeInsLager,
+    type AusstellstueckInfo, type Rasterlage, ausstellbareStuecke, darfAnOrt, legeInsLager, moeglicheLagen, pruefeAufstellen, pruefeInsLager,
     raeumePokalschrankAutomatisch, stelleAuf, trophaeenzimmer,
   } from '@drachen/kern';
   import { tick } from 'svelte';
@@ -49,8 +49,8 @@
   const zelle = $derived({ b: ZELLE_RAUM[moebel].b * MASSSTAB[moebel], h: ZELLE_RAUM[moebel].h * MASSSTAB[moebel] });
   /** Zeilenhöhen des Rasters: Das oberste Fach des Pokalschranks ist höher. */
   const zeilen = $derived(Array.from({ length: raster.mass.zeilen }, (_, z) => `${zeilenHoehe(moebel, z) * MASSSTAB[moebel]}px`).join(' '));
-  /** Was in der Truhe liegt und in dieses Möbel gehört (was wohin darf, steht im Kern: `AUSSTELLORT`). */
-  const lager = $derived(zimmer.truhe.filter((x) => AUSSTELLORT[moebel].nimmt[x.art]));
+  /** Was in der Truhe liegt und in dieses Möbel gehört (was wohin darf, steht im Kern: `darfAnOrt`). */
+  const lager = $derived(zimmer.truhe.filter((x) => darfAnOrt(x, moebel)));
   const alle = $derived(ausstellbareStuecke(s));
 
   // svelte-ignore state_referenced_locally

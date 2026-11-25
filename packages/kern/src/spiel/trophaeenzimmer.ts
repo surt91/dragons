@@ -155,6 +155,11 @@ function darfAnOrtGrund(stueck: Pick<Besitzstueck, 'art' | 'wand'>, ort: Ausstel
   }
 }
 
+/** Ob dieses Stück grundsätzlich an diesen Ort passt (ohne Platzprüfung; eine Wahrheit für Kern und App). */
+export function darfAnOrt(stueck: Pick<Besitzstueck, 'art' | 'wand'>, ort: Ausstellort): boolean {
+  return darfAnOrtGrund(stueck, ort) === null;
+}
+
 /**
  * Die automatische Belegung, solange der Spieler keine Trophäe selbst eingeräumt hat: Auf die freien Ehrenplätze kommen
  * die wertvollsten großen Trophäen, in den Pokalschrank die übrigen, große zuerst ins oberste Fach, dann die anderen,
@@ -166,7 +171,9 @@ function automatischeBelegung(
   const wahl = stand.wettbewerb.ausgestellt;
   // Wer das Regal im Kontor schon selbst bestückt hat, findet seine Wahl im Pokalschrank wieder.
   const gewaehlt = Array.isArray(wahl) ? new Set(wahl) : null;
-  const trophaeen = kandidaten.filter((k) => k.art === 'trophaee' && k.wand !== 'nur' && (gewaehlt === null || gewaehlt.has(k.trophaee.schluessel)));
+  const trophaeen = kandidaten.filter(
+    (k) => k.art === 'trophaee' && darfAnOrt(k, 'pokalschrank') && (gewaehlt === null || gewaehlt.has(k.trophaee.schluessel)),
+  );
   const podeste = new Map<number, string>();
   const grosse = trophaeen.filter((t) => t.nurOben);
   freiePodeste.forEach((p, i) => {
@@ -213,7 +220,7 @@ function einrichtung(stand: Spielstand): Einrichtung {
   for (const w of z.wandplaetze ?? []) {
     const k = stueckSchluessel(w.stueck);
     const s = nach.get(k);
-    if (!Number.isInteger(w.platz) || w.platz < 0 || w.platz >= masse.wandplaetze || wandplaetze[w.platz] !== null || !s || s.wand === 'nein' || belegt.has(k)) continue;
+    if (!Number.isInteger(w.platz) || w.platz < 0 || w.platz >= masse.wandplaetze || wandplaetze[w.platz] !== null || !s || !darfAnOrt(s, 'wandplatz') || belegt.has(k)) continue;
     wandplaetze[w.platz] = k;
     belegt.add(k);
   }
@@ -222,15 +229,15 @@ function einrichtung(stand: Spielstand): Einrichtung {
   for (const e of gespeicherteEhrenplaetze(z)) {
     const k = stueckSchluessel(e.stueck);
     const s = nach.get(k);
-    if (!Number.isInteger(e.platz) || e.platz < 0 || e.platz >= masse.ehrenplaetze || ehrenplaetze[e.platz] !== null || !s || s.wand === 'nur' || belegt.has(k)) continue;
+    if (!Number.isInteger(e.platz) || e.platz < 0 || e.platz >= masse.ehrenplaetze || ehrenplaetze[e.platz] !== null || !s || !darfAnOrt(s, 'ehrenplatz') || belegt.has(k)) continue;
     ehrenplaetze[e.platz] = k;
     belegt.add(k);
   }
   const frei = alle.filter((s) => !belegt.has(s.schluessel));
-  const gelesen = (eintraege: readonly { schluessel: string; lage: Rasterlage }[], art: 'trophaee' | 'fundstueck', mass: Rastermass) =>
+  const gelesen = (eintraege: readonly { schluessel: string; lage: Rasterlage }[], ort: Rasterort, mass: Rastermass) =>
     gueltigeBelegung(mass, eintraege.flatMap((e) => {
       const s = nach.get(e.schluessel);
-      return s && s.art === art && s.wand !== 'nur' && !belegt.has(s.schluessel)
+      return s && darfAnOrt(s, ort) && !belegt.has(s.schluessel)
         ? [{ schluessel: s.schluessel, lage: e.lage, groesse: s.groesse, nurOben: s.nurOben }]
         : [];
     })).drin;
@@ -244,9 +251,9 @@ function einrichtung(stand: Spielstand): Einrichtung {
     }
     pokalschrank = auto.pokalschrank;
   } else {
-    pokalschrank = gelesen(z.pokalschrank.map((a) => ({ schluessel: stueckSchluessel({ art: 'trophaee', schluessel: a.stueck }), lage: a.lage })), 'trophaee', masse.pokalschrank);
+    pokalschrank = gelesen(z.pokalschrank.map((a) => ({ schluessel: stueckSchluessel({ art: 'trophaee', schluessel: a.stueck }), lage: a.lage })), 'pokalschrank', masse.pokalschrank);
   }
-  const vitrine = gelesen(z.vitrine.map((a) => ({ schluessel: stueckSchluessel({ art: 'fundstueck', id: a.stueck }), lage: a.lage })), 'fundstueck', masse.vitrine);
+  const vitrine = gelesen(z.vitrine.map((a) => ({ schluessel: stueckSchluessel({ art: 'fundstueck', id: a.stueck }), lage: a.lage })), 'vitrine', masse.vitrine);
   const orte = new Map<string, StueckOrt>([
     ...pokalschrank.map((b) => [b.schluessel, { ort: 'pokalschrank', lage: b.lage }] as const),
     ...vitrine.map((b) => [b.schluessel, { ort: 'vitrine', lage: b.lage }] as const),

@@ -258,8 +258,12 @@ export interface PersonalKandidat {
   readonly handgeld: number;
 }
 
-/** Kennung der Kundschafterin für Expeditionen (Entscheidung 2026-11-25: einstellbares Personal). */
+/** Kennung und Standardeintrag der Kundschafterin für Expeditionen (Entscheidung 2026-11-25: einstellbares Personal). */
 export const KUNDSCHAFTERIN_ID = 'kundschafterin-merle';
+
+export const KUNDSCHAFTERIN_DEF: PersonalKandidat = {
+  id: KUNDSCHAFTERIN_ID, name: 'Kundschafterin Merle', rolle: 'kundschafter', stufe: 1, maxStufe: 3, gehalt: 14, handgeld: 80,
+};
 
 export const STALLBURSCHE: PersonalKandidat = {
   id: 'stallbursche', name: 'Stallbursche Jost', rolle: 'coach', disziplin: 'alle', stufe: 0, maxStufe: 2, gehalt: 5, handgeld: 0,
@@ -285,7 +289,7 @@ export const PERSONAL_KANDIDATEN: readonly PersonalKandidat[] = [
   { id: 'talentspaeherin-marga', name: 'Talentspäherin Marga', rolle: 'wissenschaftler', fach: 'talentspaeher', stufe: 3, maxStufe: 3, gehalt: 35, handgeld: 250 },
   { id: 'tieraerztin-hella', name: 'Tierärztin Hella', rolle: 'wissenschaftler', fach: 'tieraerztin', stufe: 2, maxStufe: 3, gehalt: 22, handgeld: 120 },
   // Werte vorläufig, abzunehmen (Entscheidung 2026-11-25).
-  { id: KUNDSCHAFTERIN_ID, name: 'Kundschafterin Merle', rolle: 'kundschafter', stufe: 1, maxStufe: 3, gehalt: 14, handgeld: 80 },
+  KUNDSCHAFTERIN_DEF,
 ];
 
 /**

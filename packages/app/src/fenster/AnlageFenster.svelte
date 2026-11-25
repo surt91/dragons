@@ -6,8 +6,8 @@
 -->
 <script lang="ts">
   import {
-    type AnlageId, type GegnerFuehrung, gebaeudeInfo, lehrauftraege, pruefeUebenden, pruefeUebungslauf, stallDrachen, trainingsplatz,
-    uebungsgegner, uebungsziele,
+    type AnlageId, GEGNER_FUEHRUNGEN, GEGNER_FUEHRUNG_NAMEN, type GegnerFuehrung, gebaeudeInfo, lehrauftraege, pruefeUebenden, pruefeUebungslauf,
+    stallDrachen, trainingsplatz, uebungsgegner, uebungsziele,
   } from '@drachen/kern';
   import Fenster from './Fenster.svelte';
   import Aktionsknopf from '../lib/komponenten/Aktionsknopf.svelte';
@@ -76,8 +76,7 @@
           </label>
           <label class="feld"><span>Gegner-Führung</span>
             <select bind:value={fuehrungWahl} data-wahl="gegner-fuehrung">
-              <option value="ki">KI-Coach</option>
-              <option value="selbst">Selbst führen (2 Spieler)</option>
+              {#each GEGNER_FUEHRUNGEN as art (art)}<option value={art}>{GEGNER_FUEHRUNG_NAMEN[art]}</option>{/each}
             </select>
           </label>
         {/if}

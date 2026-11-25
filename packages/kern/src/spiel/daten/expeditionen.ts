@@ -15,6 +15,7 @@ import type { AusflugVoraussetzung, AusflugszielId, WesenZug } from './ausfluege
 import type { SpielArt } from './arten.ts';
 import type { GlueckId } from './gluecksbringer.ts';
 import type { FundstueckId } from './trophaeenzimmer.ts';
+import { KUNDSCHAFTERIN_DEF } from './wirtschaft.ts';
 
 /** Was eine gelungene Expedition bringt (außer Bindung und dem Eintrag im Lebensbuch, die jede bringt). */
 export interface ExpeditionErfolgDef {
@@ -96,7 +97,7 @@ export const EXPEDITION = {
   jeAusflugsstufe: 2,
   ausflugsstufenHoechstens: 2,
   jeKundschafterstufe: 3,
-  kundschafterHoechsteStufe: 3,
+  kundschafterHoechsteStufe: KUNDSCHAFTERIN_DEF.maxStufe,
   glaenzendAnteil: 0.35,
   knappAnteil: 0.2,
   knappErschoepfung: 0.1,
@@ -116,8 +117,8 @@ export const EXPEDITION = {
   bindungMisserfolg: 1,
   /** Ab diesen Lebensphasen kann ein Drache mit. */
   abPhasen: ['adult', 'alt'] as readonly Lebensphase[],
-  /** Absender der Briefe (die Kundschafterin begleitet jeden Drachen; vorläufig). */
-  absender: 'Kundschafterin Merle',
+  /** Absender der Briefe, falls keine eingestellte Kundschafterin vorliegt (Fallback). */
+  absender: KUNDSCHAFTERIN_DEF.name,
   gruss: 'Herzlich, von unterwegs',
 } as const;
 
@@ -190,7 +191,7 @@ export const EXPEDITION_TEXTE = {
   unbekannt: 'Diese Expedition kennt ihr noch nicht.',
   gelungen: 'Diese Expedition ist schon gelungen.',
   schonUnterwegs: 'Dorthin ist schon jemand unterwegs.',
-  keineKundschafterin: 'Stelle zuerst Kundschafterin Merle in der Gesindebörse ein.',
+  keineKundschafterin: `Stelle zuerst ${KUNDSCHAFTERIN_DEF.name} in der Gesindebörse ein.`,
   kundschafterinFortbildung: '{name} ist gerade auf Fortbildung.',
   falscheDauer: 'Diese Dauer passt nicht zur Expedition.',
   nichtEigen: 'Der Drache gehört nicht zum Gestüt.',

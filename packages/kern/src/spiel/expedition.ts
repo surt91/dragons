@@ -373,8 +373,8 @@ export function brecheAuf(stand: Spielstand, expeditionId: string, drachenId: st
 }
 
 /** Brief der Kundschafterin (Ton „Alltag“). */
-function brief(text: string, d: Drache): string {
-  return `${fuelleText(text, d)}\n\n${briefschluss(EXPEDITION.gruss, EXPEDITION.absender)}`;
+function brief(text: string, d: Drache, absender: string): string {
+  return `${fuelleText(text, d)}\n\n${briefschluss(EXPEDITION.gruss, absender)}`;
 }
 
 /**
@@ -404,8 +404,9 @@ function eineExpeditionImWochenwechsel(stand: Spielstand, u: LaufendeExpedition)
   const def: ExpeditionDef = EXPEDITIONEN[u.expedition];
   const zurueck = u.aufbruch + u.wochen;
   if (stand.woche === halbzeitWoche(u) && stand.woche < zurueck) {
+    const absender = kundschafterin(stand)?.name ?? EXPEDITION.absender;
     const s = schreibeBrief(stand, {
-      art: 'unterwegs', absender: EXPEDITION.absender, betreff: `Von unterwegs: ${def.name}`, text: brief(def.unterwegs, d),
+      art: 'unterwegs', absender, betreff: `Von unterwegs: ${def.name}`, text: brief(def.unterwegs, d, absender),
       drachenId: d.id, folgen: [zurueckText(zurueck)],
     });
     return { stand: s, ereignisse: [{ art: 'expedition', text: fuelleText(EXPEDITION_TEXTE.brief, d, { expedition: def.name }), drachenId: d.id }] };
@@ -526,7 +527,7 @@ function kehreZurueck(stand: Spielstand, u: LaufendeExpedition, d0: Drache): { s
   const absender = k?.name ?? EXPEDITION.absender;
   const text = guete !== null ? `${def.erfolg.text}${zugabe ? ` ${zugabe}` : ''}` : def.misserfolg;
   s = schreibeBrief(s, {
-    art: 'rueckkehr', absender, betreff: `Zurück: ${def.name}`, text: brief(text, d), drachenId: d.id, folgen,
+    art: 'rueckkehr', absender, betreff: `Zurück: ${def.name}`, text: brief(text, d, absender), drachenId: d.id, folgen,
   });
   const zeile = fuelleText(guete !== null ? EXPEDITION_TEXTE.gelungenZeile : EXPEDITION_TEXTE.misslungenZeile, d, { expedition: def.name });
   const ereignisse: Ereignis[] = [{ art: 'expedition', text: zeile, drachenId: d.id }];

@@ -10,7 +10,7 @@
 -->
 <script lang="ts">
   import {
-    AUSSTELLORT, type AusstellstueckInfo, type StueckArt, legeInsLager, pruefeAufstellen, pruefeInsLager, stelleAuf, trophaeenzimmer,
+    AUSSTELLORT, type AusstellstueckInfo, type StueckArt, darfAnOrt, legeInsLager, pruefeAufstellen, pruefeInsLager, stelleAuf, trophaeenzimmer,
   } from '@drachen/kern';
   import Fenster from './Fenster.svelte';
   import Aktionsknopf from '../lib/komponenten/Aktionsknopf.svelte';
@@ -25,7 +25,7 @@
 
   type FesterOrt = 'ehrenplatz' | 'wandplatz';
   const ORT_TITEL = { ehrenplatz: 'Ehrenplätze', wandplatz: 'Wandplätze' } as const satisfies Record<FesterOrt, string>;
-  const ORT_NAME = { ehrenplatz: 'Ehrenplatz', wandplatz: 'Wandplatz' } as const satisfies Record<FesterOrt, string>;
+  const ORT_NAME = { ehrenplatz: AUSSTELLORT.ehrenplatz.name, wandplatz: AUSSTELLORT.wandplatz.name } as const satisfies Record<FesterOrt, string>;
   const FESTE_ORTE = ['ehrenplatz', 'wandplatz'] as const satisfies readonly FesterOrt[];
 
   const ABSCHNITT = { trophaee: 'Trophäen', fundstueck: 'Fundstücke' } as const satisfies Record<StueckArt, string>;
@@ -136,11 +136,13 @@
                     {#if x.art === 'fundstueck'}<span class="klein leise"> · {x.fundstueck.seltenheitName}</span>{/if}
                   </span>
                   <span class="truhe-knoepfe">
-                    {#if x.wand !== 'nur'}
+                    {#if RASTER.some((m) => darfAnOrt(x, m))}
                       <button class="knopf leise klein" type="button" onclick={() => aufstellen(x)}>Aufstellen</button>
                     {/if}
-                    <button class="knopf leise klein" type="button" aria-expanded={wahl?.schluessel === x.schluessel && wahl.ort === 'ehrenplatz'} onclick={() => waehle(x, 'ehrenplatz')}>Ehrenplatz</button>
-                    {#if x.wand !== 'nein'}
+                    {#if darfAnOrt(x, 'ehrenplatz')}
+                      <button class="knopf leise klein" type="button" aria-expanded={wahl?.schluessel === x.schluessel && wahl.ort === 'ehrenplatz'} onclick={() => waehle(x, 'ehrenplatz')}>Ehrenplatz</button>
+                    {/if}
+                    {#if darfAnOrt(x, 'wandplatz')}
                       <button class="knopf leise klein" type="button" aria-expanded={wahl?.schluessel === x.schluessel && wahl.ort === 'wandplatz'} onclick={() => waehle(x, 'wandplatz')}>Wandplatz</button>
                     {/if}
                   </span>

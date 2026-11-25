@@ -328,6 +328,14 @@ export function mitPersonalErfahrung(stand: Spielstand, personalId: string, punk
  * Wochenlauf (nach dem Wechsel in die neue Woche): Abgelaufene Fortbildungen enden mit Stufenaufstieg; anwesende
  * Wissenschaftler sammeln langsam wöchentliche Berufserfahrung bis zu ihrer Obergrenze.
  */
+const sammeltWochenerfahrung = (rolle: Personal['rolle']): boolean => {
+  switch (rolle) {
+    case 'wissenschaftler': return true;
+    case 'coach': case 'kundschafter': return false;
+    default: return rolle satisfies never;
+  }
+};
+
 export function personalImWochenwechsel(stand: Spielstand): { stand: Spielstand; ereignisse: Ereignis[] } {
   let s = stand;
   const ereignisse: Ereignis[] = [];
@@ -343,7 +351,7 @@ export function personalImWochenwechsel(stand: Spielstand): { stand: Spielstand;
       ereignisse.push({ art: 'personal', text: aufstiegsText(p, neuStufe, 'fortbildung') });
       continue;
     }
-    if (p.rolle === 'wissenschaftler' && !personalAbwesend(s, p) && p.stufe < personalMaxStufe(p)) {
+    if (sammeltWochenerfahrung(p.rolle) && !personalAbwesend(s, p) && p.stufe < personalMaxStufe(p)) {
       const r = mitPersonalErfahrung(s, p.id, PERSONAL_ENTWICKLUNG.jeWoche);
       s = r.stand;
       if (r.ereignis) ereignisse.push(r.ereignis);

@@ -144,7 +144,7 @@ export {
   type BesondereTage, type TagErgebnis, type TechnikInfo, type TechnikLernart,
 } from './besondere-tage.ts';
 export {
-  trainingsplatz, disziplinenDerAnlage, meistertechnikenDerAnlage, uebungsziele, pruefeUebungslauf, pruefeUebenden, uebungsgegner, uebungslauf, uebungsErgebnis,
+  GEGNER_FUEHRUNGEN, GEGNER_FUEHRUNG_NAMEN, trainingsplatz, disziplinenDerAnlage, meistertechnikenDerAnlage, uebungsziele, pruefeUebungslauf, pruefeUebenden, uebungsgegner, uebungslauf, uebungsErgebnis,
   pruefeLehrauftrag, beginneLehrauftrag, pruefeLehrauftragAbbruch, brecheLehrauftragAb, lehrauftraege,
   type Trainingsplatz, type AnlagenInfo, type GegnerFuehrung, type Uebungsziel, type Uebungslauf, type Uebungsergebnis, type LehrauftragInfo,
 } from './trainingsplatz.ts';
@@ -261,7 +261,7 @@ export {
   championtitel, trophaeenGroesse, trophaeenHerkunft, preiseAmFesttag, preiseDerEhrung, ehrentitel, type TrophaeenGewinn, type Preis,
 } from './trophaeen.ts';
 export {
-  trophaeenzimmer, zimmerMasse, ausstellbareStuecke, erinnerungen, groessteErfolge, wandstuecke, moeglicheLagen, moeglicheEhrenplaetze, moeglicheWandplaetze, hatEhrentitel,
+  trophaeenzimmer, zimmerMasse, ausstellbareStuecke, darfAnOrt, erinnerungen, groessteErfolge, wandstuecke, moeglicheLagen, moeglicheEhrenplaetze, moeglicheWandplaetze, hatEhrentitel,
   stueckSchluessel, erinnerungsSchluessel,
   pruefeAufstellen, stelleAuf, pruefeInsLager, legeInsLager, raeumePokalschrankAutomatisch,
   pruefeAufhaengen, haengeAuf, pruefeAbnehmen, nimmAb, pruefeWidmung, widmeGedenktafel, pruefeBriefFreigabe, gibBriefFrei,

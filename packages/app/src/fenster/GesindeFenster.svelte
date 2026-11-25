@@ -1,10 +1,11 @@
 <!-- Gesindebörse in der Stadt: Bewerbungen (einstellen mit Handgeld) und das eigene Personal. -->
 <script lang="ts">
-  import { personalAbwesend, personalKandidaten, personalStatus, stellePersonalEin } from '@drachen/kern';
+  import { type Personal, personalAbwesend, personalKandidaten, personalStatus, stellePersonalEin } from '@drachen/kern';
   import Fenster from './Fenster.svelte';
   import Portraet from './Portraet.svelte';
   import Aktionsknopf from '../lib/komponenten/Aktionsknopf.svelte';
   import Info from '../lib/komponenten/Info.svelte';
+  import { type InfoSchluessel } from '../lib/katalog.ts';
   import { spiel } from '../lib/spiel.svelte.ts';
   import { oberflaeche } from '../lib/oberflaeche.svelte.ts';
   import { anzahl } from '../raeume/hilfen.ts';
@@ -14,8 +15,12 @@
   let { schliessen }: { schliessen: () => void } = $props();
   const s = $derived(spiel.stand);
   const kandidaten = $derived(personalKandidaten(s));
-  /** Info-Zeichen nur bei der ersten Bewerbung jeder Rolle. */
-  const erster = $derived({ coach: kandidaten.findIndex((k) => k.rolle === 'coach'), wissenschaft: kandidaten.findIndex((k) => k.rolle !== 'coach') });
+
+  const ROLLE_INFO = {
+    coach: 'coach',
+    wissenschaftler: 'wissenschaftler',
+    kundschafter: 'kundschafterin',
+  } as const satisfies Record<Personal['rolle'], InfoSchluessel>;
 </script>
 
 <Fenster breite="breit" titel="Gesindebörse" onschliessen={schliessen}>
@@ -27,8 +32,10 @@
   {:else}
     <ul class="liste-schlicht">
       {#each kandidaten as k, i (k.id)}
+        {@const infoVon = ROLLE_INFO[k.rolle]}
+        {@const zeigeInfo = kandidaten.findIndex((x) => ROLLE_INFO[x.rolle] === infoVon) === i}
         <li class="zeile">
-          <span><strong>{k.name}</strong> · {rolleText(k)}{#if i === erster.coach}<Info von="coach" />{:else if i === erster.wissenschaft}<Info von="wissenschaftler" />{/if}<br /><span class="klein">{stufeText(k)}{k.maxStufe > k.stufe ? `, bis ${k.maxStufe}` : ''} · {formatGold(k.gehalt)} je Woche · Handgeld {formatGold(k.handgeld)}</span><br /><span class="klein leise">{wirkungText(k)}</span></span>
+          <span><strong>{k.name}</strong> · {rolleText(k)}{#if zeigeInfo}<Info von={infoVon} />{/if}<br /><span class="klein">{stufeText(k)}{k.maxStufe > k.stufe ? `, bis ${k.maxStufe}` : ''} · {formatGold(k.gehalt)} je Woche · Handgeld {formatGold(k.handgeld)}</span><br /><span class="klein leise">{wirkungText(k)}</span></span>
           <Aktionsknopf art="klein" grund={s.gestuet.geld < k.handgeld ? `Es fehlen ${formatGold(k.handgeld - s.gestuet.geld)}.` : null} onclick={() => spiel.tue((st) => stellePersonalEin(st, k.id), `${k.name} ist eingestellt.`)}>Einstellen</Aktionsknopf>
         </li>
       {/each}

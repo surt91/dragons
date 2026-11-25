@@ -79,6 +79,15 @@
 
   const zweispieler = $derived(!!aufgabe.zweispieler);
 
+  function zweispielerWort(a: Ligaausgang): string {
+    switch (a) {
+      case 'sieg': return `${drache} gewinnt`;
+      case 'niederlage': return `${gegner.name} gewinnt`;
+      case 'unentschieden': return LIGAAUSGANG_NAMEN.unentschieden;
+      default: return a satisfies never;
+    }
+  }
+
   /** „gegen Rotwind · Bänder 2 : 0 · 2 Punkte“ (Bänder abgerissen : verloren; Punkte nur im Ligakampf, nicht beim Üben oder K.-o.-Turnier). */
   function ausgang(e: MinispielErgebnis): string {
     const b = baenderStand({ eigen: e.teilwerte['baenderEigen'] ?? 0, gegner: e.teilwerte['baenderGegner'] ?? 0 });
@@ -92,7 +101,7 @@
   titel="Kampf: {regel.name}" disziplin="kampf" {feld} {drache} {gestuet} info="kampf" startText="Kampf beginnen"
   ergebnisWort={(e) => {
     const a = ausgangVon(e);
-    if (zweispieler) return a === 'sieg' ? `${drache} gewinnt` : a === 'niederlage' ? `${gegner.name} gewinnt` : LIGAAUSGANG_NAMEN.unentschieden;
+    if (zweispieler) return zweispielerWort(a);
     if (aufgabe.ko && a === 'unentschieden') return 'Wertung entscheidet';
     return LIGAAUSGANG_NAMEN[a];
   }}

@@ -90,9 +90,12 @@
       case 'ende': {
         if (zweispieler) {
           const sieger = siegerNachBaendern(a.zustand);
-          ansage = sieger === 'eigen' ? `${drache} gewinnt! Beide verbeugen sich.`
-            : sieger === 'gegner' ? `${gegner.name} gewinnt! Beide verbeugen sich.`
-            : KAMPFAUSGANG.keiner.ende;
+          switch (sieger) {
+            case 'eigen': ansage = `${drache} gewinnt! Beide verbeugen sich.`; break;
+            case 'gegner': ansage = `${gegner.name} gewinnt! Beide verbeugen sich.`; break;
+            case 'keiner': ansage = KAMPFAUSGANG.keiner.ende; break;
+            default: sieger satisfies never;
+          }
         } else ansage = KAMPFAUSGANG[siegerNachBaendern(a.zustand)].ende;
         break;
       }

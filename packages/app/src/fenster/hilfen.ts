@@ -1,5 +1,5 @@
 /** Kleine Hilfen für Fenster-Inhalte (rein). */
-import { DISZIPLINEN, FACHGEBIETE, GERAET_LOCI, type Personal, type PersonalKandidat, type RivaleId } from '@drachen/kern';
+import { DISZIPLINEN, EXPEDITION, FACHGEBIETE, GERAET_LOCI, type Personal, type PersonalKandidat, type RivaleId } from '@drachen/kern';
 import { disziplinListe, imDisziplin } from '../lib/disziplinen.ts';
 import { gibtBild } from '../raeume/bilder.ts';
 import { WISSENSCHAFTLER_BILD } from '../raeume/labor.ts';
@@ -49,10 +49,11 @@ export function wirkungText(p: PersonArt): string {
 }
 
 export function stufeText(p: Pick<PersonalKandidat, 'rolle' | 'stufe'>): string {
+  const rang = ['', 'Anfänger', 'Geselle', 'Experte'][p.stufe] ?? 'Stufe';
   switch (p.rolle) {
     case 'coach': return `Können ${p.stufe} von 10`;
-    case 'wissenschaftler':
-    case 'kundschafter': return `${['', 'Anfänger', 'Geselle', 'Experte'][p.stufe] ?? 'Stufe'}, Stufe ${p.stufe} von 3`;
+    case 'wissenschaftler': return `${rang}, Stufe ${p.stufe} von 3`;
+    case 'kundschafter': return `${rang}, Stufe ${p.stufe} von ${EXPEDITION.kundschafterHoechsteStufe}`;
     default: return p.rolle satisfies never;
   }
 }

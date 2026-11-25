@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   type Ausstellstueck, BESONDERE_FUNDSTUECKE, type Brief, type Disziplin, ERINNERUNGSWAND, GEBAEUDE, type Liga, POST_MAX, RASTER_ORTE, SELTENHEIT,
   SELTENHEITEN, type Spielstand, type StartErgebnis, TROPHAEEN, TROPHAEENZIMMER_GRUENDE as GRUND, TROPHAEENZIMMER_STUFEN,
-  TROPHAEEN_FORM, TROPHAEEN_GROESSE, ausstellbareStuecke, beendeWoche, deserialisiere, erinnerungen, freieLagen, gibBriefFrei, groessteErfolge, gueltigeBelegung,
+  TROPHAEEN_FORM, TROPHAEEN_GROESSE, ausstellbareStuecke, beendeWoche, darfAnOrt, deserialisiere, erinnerungen, freieLagen, gibBriefFrei, groessteErfolge, gueltigeBelegung,
   haengeAuf, legeInsLager, lebensendeAlter, moeglicheLagen, moeglicheWandplaetze, nimmAb, nimmFundstueckAuf, pruefeAbnehmen, pruefeAufhaengen,
   pruefeAufstellen, pruefeBriefFreigabe, pruefeGemaelde, pruefeInsLager, pruefeLage, pruefeWidmung, raeumePokalschrankAutomatisch,
   karte, moeglicheEhrenplaetze, schreibeBindungsmomente, serialisiere, setzeGemaelde, stelleAuf, trophaeen, trophaeenzimmer, wandstuecke,
@@ -498,6 +498,11 @@ describe('Wandplätze (Entscheidung 2026-11-25)', () => {
     expect(TROPHAEEN_FORM.rosette.wand).toBe('auch');
     expect(TROPHAEEN_FORM.ehrenteller.wand).toBe('auch');
     expect(TROPHAEEN_FORM.pokal.wand).toBe('nein');
+    expect(darfAnOrt({ art: 'fundstueck', wand: 'nur' }, 'wandplatz')).toBe(true);
+    expect(darfAnOrt({ art: 'fundstueck', wand: 'nur' }, 'ehrenplatz')).toBe(false);
+    expect(darfAnOrt({ art: 'fundstueck', wand: 'nur' }, 'vitrine')).toBe(false);
+    expect(darfAnOrt({ art: 'trophaee', wand: 'nur' }, 'pokalschrank')).toBe(false);
+    expect(darfAnOrt({ art: 'trophaee', wand: 'auch' }, 'wandplatz')).toBe(true);
 
     let s = nimmFundstueckAuf(gestuet(), 'wilddrachenhorn', 'T1').stand;
     s = mitErgebnissen(s, ergebnis('dorf', 'schau', 1, 1), ergebnis('dorf', 'schau', 2, 2));

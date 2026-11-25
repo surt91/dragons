@@ -105,7 +105,13 @@ function anlagenName(anlage: AnlageId, stufe: number): string {
 // ---------------------------------------------------------------- Übungslauf
 
 /** Wer den Gegner im Übungskampf führt (Entscheidung 2026-11-25): KI-Coach oder ein zweiter Mensch am selben Rechner. */
-export type GegnerFuehrung = 'ki' | 'selbst';
+export const GEGNER_FUEHRUNGEN = ['ki', 'selbst'] as const;
+export type GegnerFuehrung = (typeof GEGNER_FUEHRUNGEN)[number];
+
+export const GEGNER_FUEHRUNG_NAMEN = {
+  ki: 'KI-Coach',
+  selbst: 'Selbst führen (2 Spieler)',
+} as const satisfies Readonly<Record<GegnerFuehrung, string>>;
 
 /**
  * Was geübt wird: Schau (offene Klasse), ein Rennen auf einer Strecke, ein Zielschießen auf einer Bahn oder ein
@@ -223,9 +229,15 @@ export function uebungslauf(stand: Spielstand, drachenId: string, ziel: Uebungsz
   const v = uebungsVeranstaltung(stand, d, ziel, lauf);
   const einfluesse = korridorEinfluesse(stand, d, v);
   const bed = startbedingungen(stand.zufall.seed, d, v, stand.woche, einfluesse, v.id, stellwerte(stand), gegnerFuer(stand, ziel, v));
-  const aufgabe = ziel.disziplin === 'kampf' && ziel.fuehrung === 'selbst' && bed.aufgabe.disziplin === 'kampf'
-    ? { ...bed.aufgabe, aufgabe: { ...bed.aufgabe.aufgabe, zweispieler: true as const } }
-    : bed.aufgabe;
+  const fuehrung: GegnerFuehrung = ziel.disziplin === 'kampf' ? (ziel.fuehrung ?? 'ki') : 'ki';
+  let aufgabe = bed.aufgabe;
+  if (aufgabe.disziplin === 'kampf') {
+    switch (fuehrung) {
+      case 'ki': break;
+      case 'selbst': aufgabe = { ...aufgabe, aufgabe: { ...aufgabe.aufgabe, zweispieler: true as const } }; break;
+      default: fuehrung satisfies never;
+    }
+  }
   return {
     drachenId, ziel, anlage: ANLAGE_DER_DISZIPLIN[ziel.disziplin], rennklasse: v.rennklasse ?? null, werte: bed.basis.werte,
     basiswert: bed.basis.basiswert, korridor: bed.korridor, aufgabe, einfluesse,

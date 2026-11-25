@@ -4,7 +4,7 @@
  * Sperrgründe, Ergebnisse) rechnet der Kern (`trainingsplatz`, `pruefeUebungslauf`, `uebungslauf`, `pruefeLehrauftrag`).
  */
 import {
-  ANLAGEN, type AnlageId, DISZIPLINEN, type Disziplin, type GebaeudeId, type GegnerFuehrung, RINGREGELN, STRECKENPROFILE,
+  ANLAGEN, type AnlageId, DISZIPLINEN, type Disziplin, type GebaeudeId, GEGNER_FUEHRUNGEN, type GegnerFuehrung, RINGREGELN, STRECKENPROFILE,
   type Uebungsziel, ZIELBAHNEN, uebungsziele,
 } from '@drachen/kern';
 
@@ -45,8 +45,12 @@ export function uebungszielText(z: Uebungsziel): string {
     case 'zielschiessen': return `zielschiessen-${z.zielbahn}`;
     case 'kampf': {
       const basis = `kampf-${z.ringregel}`;
-      if (z.gegnerId === null) return z.fuehrung === 'selbst' ? `${basis}${GEGNER_TRENNER}${GEGNER_TRENNER}selbst` : basis;
-      return z.fuehrung === 'selbst' ? `${basis}${GEGNER_TRENNER}${z.gegnerId}${GEGNER_TRENNER}selbst` : `${basis}${GEGNER_TRENNER}${z.gegnerId}`;
+      const f = z.fuehrung ?? 'ki';
+      switch (f) {
+        case 'ki': return z.gegnerId === null ? basis : `${basis}${GEGNER_TRENNER}${z.gegnerId}`;
+        case 'selbst': return `${basis}${GEGNER_TRENNER}${z.gegnerId ?? ''}${GEGNER_TRENNER}selbst`;
+        default: return f satisfies never;
+      }
     }
     default: return z satisfies never;
   }
@@ -64,8 +68,9 @@ export function uebungszielAusText(text: string): Uebungsziel | null {
   if (z.disziplin !== 'kampf') return null;
   let ziel = mitUebungsgegner(z, gegnerTeil ? gegnerTeil : null);
   if (fuehrungTeil !== undefined) {
-    if (fuehrungTeil !== 'selbst') return null;
-    ziel = mitUebungsfuehrung(ziel, 'selbst');
+    const fuehrung = GEGNER_FUEHRUNGEN.find((f) => f === fuehrungTeil);
+    if (!fuehrung) return null;
+    ziel = mitUebungsfuehrung(ziel, fuehrung);
   }
   return ziel;
 }

@@ -43,7 +43,7 @@ export const GEGENSTAENDE = {
     herkunft: { art: 'haendler', preis: 35 },
   },
   proviant: {
-    name: 'Proviantbeutel', beschreibung: 'Ein wetterfester Beutel für lange Flüge, der Händler füllt ihn jedes Mal neu.',
+    name: 'Proviantbeutel', beschreibung: 'Ein wetterfester Beutel für lange Flüge, der Krämer füllt ihn jedes Mal neu.',
     herkunft: { art: 'haendler', preis: 25 },
   },
   koehlerskizze: {
@@ -150,7 +150,7 @@ export function beinameDef(id: BeinameId): BeinameDef {
 /** Sperrgründe und kurze Zustände rund um Abenteuer (design/oberflaeche/texte-und-hilfen.md). */
 export const ABENTEUER_TEXTE = {
   gegenstandUnbekannt: 'Diesen Gegenstand gibt es nicht.',
-  nichtZuKaufen: 'Das gibt es beim Händler nicht zu kaufen.',
+  nichtZuKaufen: 'Das gibt es beim Krämer nicht zu kaufen.',
   schonDa: 'Das hat das Gestüt schon.',
   zuWenigGeld: 'Dafür reicht das Geld nicht.',
   probeFehlt: 'Diese Wahl verlangt keine Probe.',

@@ -1,11 +1,11 @@
 /**
  * Stadt mit Markt als Panorama (2607 px, scrollt; werkzeuge/raeume): Drachenhändler mit Gehege, Feinmechaniker mit
- * Schaufenster, Gesindebörse (überdachte Bank mit Bewerbern), Anschlagbrett, Verbandshaus.
+ * Schaufenster, Gesindebörse (überdachte Bank mit Bewerbern), Anschlagbrett, Verbandshaus, Krämerladen ganz rechts.
  *
  * Anker: `haendler`, `schaufenster-i` (Geräte hinter Glas), `bewerber-i`, `plakat-i` (vier gemalte Aushänge am
- * Anschlagbrett für die nächsten Veranstaltungen; das Brett ist im Hintergrund leer gemalt).
+ * Anschlagbrett für die nächsten Veranstaltungen; das Brett ist im Hintergrund leer gemalt), `kraemer`.
  * Flächen: `drachenhaendler` (Scheune), `gehege` (beide führen in den Händlerhof mit den angebotenen Drachen),
- * `feinmechaniker`, `gesindeboerse`, `anschlagbrett`, `weg` (zurück zum Gestüt). Das Gehege bleibt auf der Übersicht leer:
+ * `feinmechaniker`, `gesindeboerse`, `anschlagbrett`, `verbandshaus`, `kraemer`, `weg` (zurück zum Gestüt). Das Gehege bleibt auf der Übersicht leer:
  * Winzige Drachen zeigt die Stadt nicht (raumansichten.md, „Darstellung der Drachen im Raum“).
  *
  * Abschnitt Drachenhändler (x 0–745) in Drachenmaß neu aufgebaut (2026-11-13, `layout.STADT_HAENDLER`,
@@ -39,6 +39,7 @@ export const STADT: Variante = {
     'plakat-2': { x: 1661, y: 597, h: 92 },
     'plakat-3': { x: 1717, y: 604, h: 92 },
     'plakat-4': { x: 1773, y: 599, h: 92 },
+    kraemer: { x: 2520, y: 700, h: 176 },
   },
   masken: [],
   flaechen: {
@@ -48,6 +49,7 @@ export const STADT: Variante = {
     gesindeboerse: [[1125, 80], [1545, 80], [1545, 662], [1125, 662]],
     anschlagbrett: [[1548, 448], [1822, 448], [1822, 705], [1548, 705]],
     verbandshaus: [[1810, 100], [2400, 100], [2400, 668], [1810, 668]],
+    kraemer: [[2400, 250], [2607, 250], [2607, 668], [2400, 668]],
     weg: [[600, 900], [700, 820], [1900, 820], [2000, 900]],
   },
 };

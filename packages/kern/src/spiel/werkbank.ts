@@ -42,7 +42,7 @@ export function werkbankGebaut(stand: Spielstand): boolean {
 function woher(g: GegenstandId): string {
   const h = GEGENSTAENDE[g].herkunft;
   switch (h.art) {
-    case 'haendler': return `beim Händler, ${h.preis} Gold`;
+    case 'haendler': return `beim Krämer, ${h.preis} Gold`;
     case 'fund': return 'nur zu finden';
     case 'werkbank': return 'an der Werkbank';
     default: return h satisfies never;
@@ -62,7 +62,7 @@ export interface ZutatInfo {
   readonly id: GegenstandId;
   readonly name: string;
   readonly vorhanden: boolean;
-  /** „beim Händler, 30 Gold“, „nur zu finden“, „an der Werkbank“. */
+  /** „beim Krämer, 30 Gold“, „nur zu finden“, „an der Werkbank“. */
   readonly woher: string;
 }
 

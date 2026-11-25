@@ -68,6 +68,7 @@
     { raum: 'stadt', ort: 'Stadt', eintraege: [
       { name: 'Drachenhändlerin', fenster: { art: 'haendler' } },
       { name: 'Feinmechaniker', fenster: { art: 'geraetehaendler' } },
+      { name: 'Krämer', fenster: { art: 'kraemer' } },
       { name: 'Gesindebörse', fenster: { art: 'gesinde' } },
       { name: 'Anschlagbrett', fenster: { art: 'anschlagbrett' } },
       { name: 'Verbandshaus', fenster: { art: 'verbandshaus' } },

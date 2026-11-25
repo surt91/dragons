@@ -24,7 +24,7 @@ export function istRaum(id: string): id is RaumId {
 export type SteckbriefReiter = 'steckbrief' | 'lebensbuch' | 'gene' | 'abstammung';
 
 /** Reiter der Drachenhändlerin. */
-export const HAENDLER_REITER = ['kaufen', 'verkaufen', 'ausruestung'] as const;
+export const HAENDLER_REITER = ['kaufen', 'verkaufen'] as const;
 export type HaendlerReiter = (typeof HAENDLER_REITER)[number];
 const istHaendlerReiter = (x: string): x is HaendlerReiter => (HAENDLER_REITER as readonly string[]).includes(x);
 
@@ -102,9 +102,11 @@ export type FensterAuftrag =
   | { art: 'spielstaende' }
   | { art: 'person'; personalId: string }
   | { art: 'gesinde' }
-  /** Drachenhändlerin, optional bei einem Reiter aufgeschlagen (Kaufen, Verkaufen, Ausrüstung). */
+  /** Drachenhändlerin, optional bei einem Reiter aufgeschlagen (Kaufen, Verkaufen). */
   | { art: 'haendler'; reiter?: HaendlerReiter }
   | { art: 'geraetehaendler' }
+  /** Krämer in der Stadt: Ausrüstung für Ausflüge und Expeditionen (Laterne, Seil, Spaten, Proviant). */
+  | { art: 'kraemer' }
   | { art: 'anschlagbrett' }
   | { art: 'minispiel'; startId: string }
   /** Eine Anlage des Trainingsplatzes: Übungslauf wählen, Coaches und ihre Lehraufträge (ADR 0022). */
@@ -185,7 +187,7 @@ const WEGKLICKBAR: { readonly [A in FensterArt]: boolean } = {
   halt: true, weiterFragen: true, ausflug: true, technik: true, tag: true, bindungsmoment: true, kinderstube: true,
   standardtafel: true, jahreswertung: true, freieBox: true, ei: true, eierkiste: true, temperatur: true, paarung: true,
   geraet: true, geraete: true, zuchtbuch: true, deckkatalog: true, farbschlag: true, verbandshaus: true, spielstaende: true,
-  person: true, gesinde: true, haendler: true, geraetehaendler: true, anschlagbrett: true, anlage: true, lehrauftrag: true,
+  person: true, gesinde: true, haendler: true, geraetehaendler: true, kraemer: true, anschlagbrett: true, anlage: true, lehrauftrag: true,
   // der Übungslauf hat keine Folgen und lässt sich jederzeit beenden
   uebungslauf: true,
   ergebnis: true, preisverleihung: true, post: true, brief: true, kalender: true, einraeumen: true, truhe: true, schubladenschrank: true,
@@ -280,6 +282,7 @@ const KURZTEXT: { readonly [A in FensterArt]: KurztextLeser<A> } = {
   gesinde: nurArt('gesinde'),
   haendler: (wert) => (istHaendlerReiter(wert) ? { art: 'haendler', reiter: wert } : { art: 'haendler' }),
   geraetehaendler: nurArt('geraetehaendler'),
+  kraemer: nurArt('kraemer'),
   anschlagbrett: nurArt('anschlagbrett'),
   minispiel: (wert, _, st) => {
     if (wert !== 'erster') return wert ? { art: 'minispiel', startId: wert } : null;

@@ -1,11 +1,10 @@
 <!--
-  Drachenhändlerin (Stadt): Angebot mit Aussehen, grober Art, Alter und Zertifikaten (kaufen braucht eine freie Box),
-  Verkauf eigener Drachen mit Preis, Ausrüstung für Ausflüge (ADR 0024: Laterne, Seil, Spaten, Proviant; Angebot,
-  Preis und Sperrgrund aus dem Kern, `gegenstandsAngebot`), was das Gestüt schon hat, ist als im Besitz markiert.
+  Drachenhändlerin (Stadt): Angebot mit Aussehen, grober Art, Alter und Zertifikaten (kaufen braucht eine freie Box)
+  sowie Verkauf eigener Drachen mit Preis.
 -->
 <script lang="ts">
   import {
-    MARKT, angebotsInfo, belegteBoxen, gegenstandsAngebot, kapazitaet, kaufeDrache, kaufeGegenstand, pruefeKauf, pruefeVerkauf, stallDrachen,
+    MARKT, angebotsInfo, belegteBoxen, kapazitaet, kaufeDrache, pruefeKauf, pruefeVerkauf, stallDrachen,
     standardArtVon, verkaufeDrache, verkaufspreis,
   } from '@drachen/kern';
   import { untrack } from 'svelte';
@@ -28,8 +27,7 @@
   const angebote = $derived(seltenZuerst(s.markt.angebot, (a) => a.drache.artanteile).map((a) => ({ ...angebotsInfo(s, a.id), artanteile: a.drache.artanteile })));
   const eigene = $derived(stallDrachen(s));
   const auffrischenIn = $derived(Math.max(1, MARKT.auffrischenAlleWochen - (s.woche - s.markt.aufgefrischt)));
-  const ausruestung = $derived(gegenstandsAngebot(s));
-  const REITER_NAME = { kaufen: 'Kaufen', verkaufen: 'Verkaufen', ausruestung: 'Ausrüstung' } as const satisfies Record<HaendlerReiter, string>;
+  const REITER_NAME = { kaufen: 'Kaufen', verkaufen: 'Verkaufen' } as const satisfies Record<HaendlerReiter, string>;
   let reiter = $state<HaendlerReiter>(untrack(() => reiterStart ?? 'kaufen'));
   let verkaufFragen = $state<string | null>(null);
 </script>
@@ -55,20 +53,6 @@
           </span>
           <span class="preis"><strong>{formatGold(a.preis)}</strong>
             <Aktionsknopf art="klein" grund={pruefeKauf(s, a.id)} onclick={() => spiel.tue((st) => kaufeDrache(st, a.id), `Der Drache gehört jetzt zu deinem Gestüt (${formatGold(a.preis)}).`)}><Piktogramm name="waage" /> Kaufen</Aktionsknopf>
-          </span>
-        </li>
-      {/each}
-    </ul>
-  {:else if reiter === 'ausruestung'}
-    <p class="klein leise">Für Ausflüge, gehört dem Gestüt<Info von="ausruestung" />.</p>
-    <ul class="liste-schlicht" data-ausruestung-angebot>
-      {#each ausruestung as g (g.id)}
-        <li class="angebot ware" data-gegenstand={g.id} data-besessen={g.besessen ? '' : undefined}>
-          <span><strong>{g.name}</strong>{#if g.besessen} <span class="abzeichen moos">im Besitz</span>{/if}<br /><span class="klein">{g.beschreibung}</span></span>
-          <span class="preis">{#if g.preis !== null}<strong>{formatGold(g.preis)}</strong>{/if}
-            {#if !g.besessen}
-              <Aktionsknopf art="klein" grund={g.grund} onclick={() => spiel.tue((st) => kaufeGegenstand(st, g.id), `${g.name} gehört jetzt dem Gestüt.`)}><Piktogramm name="waage" /> Kaufen</Aktionsknopf>
-            {/if}
           </span>
         </li>
       {/each}
@@ -114,9 +98,6 @@
   }
   .angebot :global(.drachenbild) {
     width: 7rem;
-  }
-  .angebot.ware {
-    grid-template-columns: 1fr auto;
   }
   .preis {
     display: grid;

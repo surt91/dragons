@@ -626,6 +626,8 @@ describe('Szenen aus dem Spielstand', () => {
     expect(objekteArt(sz, 'drache')).toHaveLength(0);
     expect(sz.flaechen.find((f) => f.id === 'gehege')?.hotspot.aktion).toEqual({ art: 'raum', raum: 'haendlerhof' });
     expect(sz.objekte.find((o) => o.id === 'haendler')?.hotspot?.aktion).toEqual({ art: 'raum', raum: 'haendlerhof' });
+    expect(sz.objekte.find((o) => o.id === 'kraemer')?.hotspot?.aktion).toEqual({ art: 'fenster', fenster: { art: 'kraemer' } });
+    expect(sz.flaechen.find((f) => f.id === 'kraemer')?.hotspot.aktion).toEqual({ art: 'fenster', fenster: { art: 'kraemer' } });
     expect(ids(sz).filter((i) => i.startsWith('schaufenster-')).length).toBe(4);
     expect(ids(sz).filter((i) => i.startsWith('bewerber-')).length).toBeGreaterThan(0);
     const aushaenge = objekteArt(sz, 'bild').filter((o) => o.id.startsWith('plakat-'));
@@ -720,6 +722,8 @@ describe('Fenster aus der Adresszeile', () => {
     expect(fensterAusText('weiterFragen:einzel', stand0)).toEqual({ art: 'weiterFragen', einzel: true });
     expect(fensterAusText('notizbuch:ahnen', stand0)).toEqual({ art: 'notizbuch', reiter: 'ahnen' });
     expect(fensterAusText('standardtafel:lindwurm:D114', stand0)).toEqual({ art: 'standardtafel', artId: 'lindwurm', drachenId: 'D114' });
+    expect(fensterAusText('kraemer', stand0)).toEqual({ art: 'kraemer' });
+    expect(fensterAusText('haendler:ausruestung', stand0)).toEqual({ art: 'haendler' });
   });
 });
 

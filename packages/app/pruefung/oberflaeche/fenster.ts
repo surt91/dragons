@@ -141,7 +141,7 @@ export const FENSTER: Eintrag[] = [
   ['58p-trophaeenzimmer-leiste-schubladenschrank', '?demo=trophaeenzimmer#/trophaeenzimmer?blick=1', [1280, 720], { klick: ['[data-tz-bearbeiten]', '[data-tz-einlage] [data-ablage="schubladenschrank"]'] }],
   ['58q-trophaeenzimmer-gewaehlt', '?demo=trophaeenzimmer#/trophaeenzimmer?blick=0.5', [1920, 1080], { klick: ['[data-tz-bearbeiten]', '[data-griff="fundstueck:kompass"]'] }],
   // Abenteuer Teil 2 (ADR 0024, Vorführstände `abenteuer` und `proben`): Abenteuerbuch je Seitenart, Wandkarte, Kontor,
-  // Ausflug mit Probe, die kurzen Proben, Karte lesen, Ausrüstung bei der Händlerin
+  // Ausflug mit Probe, die kurzen Proben, Karte lesen, Ausrüstung beim Krämer
   ['59-abenteuerbuch-abgeschlossen', '?demo=abenteuer#/kontor?fenster=abenteuerbuch:wald'],
   ['59b-abenteuerbuch-im-verlauf', '?demo=abenteuer#/kontor?fenster=abenteuerbuch:ruinen'],
   ['59c-abenteuerbuch-geruecht', '?demo=abenteuer#/kontor?fenster=abenteuerbuch:kueste'],
@@ -161,7 +161,7 @@ export const FENSTER: Eintrag[] = [
   ['59o-karte-lesen-einfuehrung', '?demo=abenteuer&ausflug=D1:ruinen#/box/D1?fenster=probe:0'],
   ...([[1280, 720], [1920, 1080]] as [number, number][]).map(([b, h]): Eintrag => [`59p-karte-lesen-${b}x${h}`, '?demo=abenteuer&ausflug=D1:ruinen#/box/D1?fenster=probe:0&test=gut', [b, h], { fokus: '[data-minispiel="kartelesen"] [role="grid"]' }]),
   ['59q-karte-lesen-spuernase', '?demo=abenteuer#/minispiele?spiel=karte-wrack&hinweise=sicher&spuernase=2&test=gut', [1600, 900], { fokus: '[data-minispiel="kartelesen"] [role="grid"]' }],
-  ['59r-haendlerin-ausruestung', '?demo=abenteuer#/haendlerhof?fenster=haendler:ausruestung'],
+  ['59r-kraemer-ausruestung', '?demo=abenteuer#/stadt?fenster=kraemer'],
   // Abenteuer Teil 3 (ADR 0025, Vorführstand `expedition`): Werkbank, Planung, Abenteuerbuch und Karte mit Expeditionen,
   // der Drache D1 unterwegs (Stall, Box, Steckbrief), Briefe von unterwegs und der Rückkehr
   ['59s-werkbank', '?demo=expedition#/labor?fenster=werkbank'],

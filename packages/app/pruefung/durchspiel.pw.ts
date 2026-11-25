@@ -25,7 +25,7 @@
  *   Antippen und Antippen; eine Erinnerung umhängen; im Fenster Einräumen mit der Tastatur aufstellen und mit der Maus
  *   ziehen; Pokalschrank von selbst einräumen nach Rückfrage; Erinnerung aufhängen, groß ansehen, abnehmen.
  * - Abenteuer (ADR 0024) im Vorführstand `proben`: Gerücht im Abenteuerbuch (Taste E) → Burgkeller, der Drache brennt
- *   die Ranken allein weg → Spaten bei der Händlerin → Grabung mit „Karte lesen“ daneben (Maus), die Szene bleibt offen
+ *   die Ranken allein weg → Spaten beim Krämer → Grabung mit „Karte lesen“ daneben (Maus), die Szene bleibt offen
  *   → beim nächsten Ausflug richtig (Tastatur; die Stelle liest der Test aus den Hinweisen, wie ein Spieler) →
  *   Wandkarte → der Helm aus der Truhe in die Vitrine.
  * - Kampf (ADR 0028, Kampfliga ADR 0033) im Vorführstand `kampf`: Plakat mit Spieltag, Ringregel und Gegner laut
@@ -1451,14 +1451,13 @@ test('Abenteuer: Schatzsuche vom Gerücht bis in die Vitrine, mit „Karte lesen
     pruefe((await seiteRuinen()).includes('Dafür fehlt mir noch: Spaten'), 'das Buch nennt den fehlenden Spaten');
   });
 
-  await test.step('Ausrüstung kaufen: Spaten bei der Händlerin', async () => {
-    await s.setzeHash('#/haendlerhof');
-    pruefe(await s.raumBereit(), 'Händlerhof bereit');
-    pruefe(await s.hotspot('Drachenhändlerin Rieke'), 'Händlerin ansprechen');
-    pruefe(await s.klickeSelektor('[data-fensterschicht] [data-reiter="ausruestung"]'), 'Reiter Ausrüstung');
+  await test.step('Ausrüstung kaufen: Spaten beim Krämer', async () => {
+    await s.setzeHash('#/stadt?blick=1');
+    pruefe(await s.raumBereit(), 'Stadt bereit');
+    pruefe(await s.hotspot('Krämer Kaspar'), 'Krämer ansprechen');
     pruefe(await s.klickeSelektor('[data-fensterschicht] [data-gegenstand="spaten"] button'), 'Spaten kaufen');
     pruefe(await s.warteAuf(`document.querySelector('[data-fensterschicht] [data-gegenstand="spaten"]')?.dataset.besessen !== undefined`, 4000), 'Spaten im Besitz');
-    await s.foto('a3-haendlerin-ausruestung');
+    await s.foto('a3-kraemer-ausruestung');
     await s.schliesseAlles();
   });
 

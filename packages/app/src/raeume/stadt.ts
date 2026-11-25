@@ -2,7 +2,7 @@
  * Stadt mit Markt: die Drachenhändlerin mit ihrem Gehege (die angebotenen Drachen stehen im Händlerhof, auf der
  * Übersicht bleibt das Gehege leer), der Feinmechaniker mit den Geräten im Schaufenster, die Gesindebörse mit
  * wartenden Bewerbern, das Anschlagbrett mit gemalten Aushängen der Festtage, das Verbandshaus (Deckkatalog,
- * Farbschläge, Standardtafel, Register des Zuchtbuchs).
+ * Farbschläge, Standardtafel, Register des Zuchtbuchs) und ganz rechts der Krämer Kaspar mit Abenteuerausrüstung.
  */
 import { DISZIPLINEN, DISZIPLIN_NAMEN, type Disziplin, type GeraetId, type Veranstaltung, GERAETE, LIGEN, festtagVorschau, personalKandidaten } from '@drachen/kern';
 import { fenster, zumRaum } from '../lib/fenster.ts';
@@ -117,6 +117,17 @@ export function aufbauenStadt(k: RaumKontext, v: Variante): Szene {
   flaechen.push({
     id: 'verbandshaus', punkte: flaeche(v, 'verbandshaus'),
     hotspot: { text: 'Verbandshaus – eintreten', aktion: fenster({ art: 'verbandshaus' }), zeiger: 'gehen' },
+  });
+
+  const kraemerFenster = fenster({ art: 'kraemer' });
+  const kr = anker(v, 'kraemer');
+  objekte.push(requisite({
+    id: 'kraemer', anker: 'kraemer', x: kr.x, y: kr.y, schatten: { breite: 0.9, hoehe: 0.12, deckung: 0.4 },
+    hotspot: { text: 'Krämer Kaspar – Ausrüstung kaufen', aktion: kraemerFenster, zeiger: 'sprechen' },
+  }, { typ: 'figur', name: 'Krämer Kaspar', farbe: '#6b5632' }, (kr.h ?? 176) * 0.44, kr.h ?? 176, 'figuren/kraemer'));
+  flaechen.push({
+    id: 'kraemer', punkte: flaeche(v, 'kraemer'),
+    hotspot: { text: 'Krämerladen – Ausrüstung kaufen', aktion: kraemerFenster, zeiger: 'sprechen' },
   });
 
   flaechen.push({ id: 'weg', punkte: flaeche(v, 'weg'), hotspot: { text: 'Zurück zum Gestüt', aktion: zumRaum('hof'), zeiger: 'gehen' } });

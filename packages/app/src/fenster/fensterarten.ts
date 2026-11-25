@@ -39,6 +39,7 @@ import KarteFenster from './KarteFenster.svelte';
 import JahreszeitFenster from './JahreszeitFenster.svelte';
 import KalenderFenster from './KalenderFenster.svelte';
 import KinderstubeFenster from './KinderstubeFenster.svelte';
+import KraemerFenster from './KraemerFenster.svelte';
 import LehrauftragFenster from './LehrauftragFenster.svelte';
 import MenueFenster from './MenueFenster.svelte';
 import MinispielFenster from './MinispielFenster.svelte';
@@ -136,6 +137,7 @@ const FENSTER: { readonly [A in FensterArt]: Eintrag<A> } = {
   gesinde: (_, schliessen) => zeige(GesindeFenster, { schliessen }),
   haendler: (f, schliessen) => zeige(HaendlerFenster, { reiter: f.reiter, schliessen }),
   geraetehaendler: (_, schliessen) => zeige(GeraetehaendlerFenster, { schliessen }),
+  kraemer: (_, schliessen) => zeige(KraemerFenster, { schliessen }),
   anschlagbrett: (_, schliessen) => zeige(AnschlagbrettFenster, { schliessen }),
   minispiel: (f, schliessen) => zeige(MinispielFenster, { startId: f.startId, schliessen }),
   anlage: (f, schliessen) => zeige(AnlageFenster, { anlage: f.anlage, schliessen }),

@@ -1,6 +1,6 @@
 # Abenteuer-Katalog: weitere Abenteuer mit mehreren Szenen
 
-Status: Vorschlag, **abzunehmen** – Namen, Figuren, Texte, Stationen, Schwellen und Belohnungen warten alle auf den Auftraggeber; nichts davon ist gebaut · Stand: 2026-11-17 · Anlass: [Spieltest 2](../reviews/2026-11-17-spieltest-2-befunde.md) („mehr Abenteuer mit mehr als einer Szene“, dazu Nr. 16, 30, 31) · Baut auf: [Abenteuer](abenteuer.md), [ADR 0032](../entscheidungen/0032-abenteuer-fuer-1-0-horn-bannstuecke-szenenbilder.md) (Stationen, geöffnete Wahlen, Folgeszenen, Beinamen), [ADR 0024](../entscheidungen/0024-schatzsuchen-proben-abenteuerbuch.md) (Proben), [ADR 0025](../entscheidungen/0025-werkbank-und-expeditionen.md) (Werkbank) · Texte nach [Texte und Hilfen](../oberflaeche/texte-und-hilfen.md)
+Status: Leitentscheidungen vom Auftraggeber am 2026-11-25 getroffen (alle 9 Abenteuer für 1.0 als Lieferung L5 nach L4, mit E1–E4, Ich-Form und 9 eigenen kurzen Gerücht-Szenen; Einzeltexte, Stationen, Schwellen und Belohnungen beim Bau zu prüfen) · Stand: 2026-11-25 · Anlass: [Spieltest 2](../reviews/2026-11-17-spieltest-2-befunde.md) („mehr Abenteuer mit mehr als einer Szene“, dazu Nr. 16, 30, 31) · Baut auf: [Abenteuer](abenteuer.md), [ADR 0032](../entscheidungen/0032-abenteuer-fuer-1-0-horn-bannstuecke-szenenbilder.md) (Stationen, geöffnete Wahlen, Folgeszenen, Beinamen), [ADR 0024](../entscheidungen/0024-schatzsuchen-proben-abenteuerbuch.md) (Proben), [ADR 0025](../entscheidungen/0025-werkbank-und-expeditionen.md) (Werkbank) · Texte nach [Texte und Hilfen](../oberflaeche/texte-und-hilfen.md)
 
 Neun Abenteuer, die neben dem Horn-Abenteuer und den Abenteuern A–D aus ADR 0032 stehen und sie nicht wiederholen. Dort geht es um den Fahlen, seine Bannstücke und den uralten Wilddrachen; die Schatzsuchen haben Karte und Spaten. Hier geht es um die Leute der Gegend, ihre Tiere, ihre Feste und die Jahreszeiten. In jedem macht das Wesen des Drachen einen Unterschied.
 
@@ -28,8 +28,8 @@ Sieben der neun sind reine Daten in der vorhandenen Mechanik. „Jahreszeit (Sti
 
 Jedes Abenteuer ist ein Eintrag in `ABENTEUER` (`packages/kern/src/spiel/daten/abenteuerketten.ts`): ein Gerücht, eine Seite im Buch, Stationen. Was die Felder können, steht in der [README des Kerns](../../packages/kern/src/spiel/README.md#abenteuer-mit-stationen-geöffnete-wahlen-folgeszenen-beinamen-adr-0032). Für diesen Katalog gelten dazu diese Regeln:
 
-1. **Das Gerücht wird erzählt** (Spieltest 2, Nr. 30). Eine Figur sagt es in der Szene, in wörtlicher Rede. Wo es geht, bringen es beide Wahlen der Szene, wie bei den Schatzsuchen. Acht Gerüchte kommen als Zusatz in eine bestehende Alltagsszene, deren Wahl noch kein Gerücht trägt; nur die Drachenpost bekommt eine neue Szene. Das spart Bilder.
-2. **Nachgehen** (Nr. 31): Das Gerücht nennt den Ort, und „Gerücht nachgehen“ steht jeweils an dem Ziel, an dem die nächste Station liegt. Fehlt Ausrüstung, sollte der Knopf das sagen, wie es das Buch schon tut.
+1. **Das Gerücht wird erzählt** (Spieltest 2, Nr. 30). Eine Figur sagt es in der Szene, in wörtlicher Rede. Wo es geht, bringen es beide Wahlen der Szene, wie bei den Schatzsuchen. Alle neun Gerüchte erhalten **eigene kurze Gerücht-Szenen mit eigenem Bild** (entschieden vom Auftraggeber am 2026-11-25 statt Zusätzen an bestehenden Alltagsszenen).
+2. **Nachgehen** (Nr. 31): Das Gerücht nennt den Ort, und „Gerücht nachgehen“ steht jeweils an dem Ziel, an dem die nächste Station liegt. Fehlt Ausrüstung, sollte der Knopf das sagen, wie es das Buch schon tut. **Abenteuer-Stationen erscheinen nur noch gezielt über „Gerücht nachgehen“** (entschieden 2026-11-25); gewöhnliche Ausflüge liefern weiter Alltagsszenen.
 3. **Jede Station hat einen Weg für jeden Drachen:** eine Wahl, die immer offen ist, nichts braucht und weiterführt (das prüft schon ein Test).
 4. **Mindestens eine Wahl je Abenteuer öffnet der Drache** mit seinem Wesen oder einem Wert. Über alle neun kommt jeder der sechs Wesenszüge vor, auch „vorsichtig“ und „ungestüm“, die sonst selten glänzen.
 5. **Ein Beiname hängt an einem Weg, den der Drache selbst geöffnet hat.** So sagt der Name etwas über ihn. Ausnahme ist die Drachenpost (bestandene Probe). Die kurzen Ketten 8 und 9 vergeben keinen.
@@ -43,21 +43,21 @@ Jede Station ist ein Ausflug im Lebensbuch und damit von selbst ein „Moment“
 
 ## Kleine Erweiterungen, die einzelne Abenteuer bräuchten
 
-Keine ist nötig, um den Katalog zu beginnen. Jede hat eine Variante ohne.
+Am 2026-11-25 vom Auftraggeber **alle vier (E1–E4) für 1.0 entschieden**; die Varianten ohne entfallen beim Bau.
 
-| | Erweiterung | Wofür | Was es im Kern hieße | Ohne |
+| | Erweiterung | Wofür | Was es im Kern hieße | Ohne *(entfallen 2026-11-25)* |
 |---|---|---|---|---|
-| E1 | **Jahreszeit als Voraussetzung einer Szene** | 4 und 9 brauchen sie; 3, 5, 6 und 8 würden stimmiger | ein Wert mehr in `AusflugVoraussetzung`; die Auswertung braucht dafür die Woche, nicht nur `stand.ausfluege`; neben „Kette“ und „Ausrüstung“ eine dritte Rolle, die Buch und Knopf als Zustand nennen („Erst im Winter.“). Nichts im Spielstand | 4 wird „Lichter auf dem Wasser“, 9 wird ein Heuhang (jeweils dort beschrieben) |
-| E2 | **Art, Eigenheit und Lieblingsbeschäftigung öffnen eine Wahl** | je eine Zusatzwahl in 2, 5 und 6 | je ein Wert mehr in `WahlOeffner`; `wahlOffen` und der Vermerk („Weil Funkel gern schwimmt.“) melden sich mit einem Typfehler | die Zusatzwahlen entfallen; jedes Abenteuer behält eine geöffnete Wahl |
-| E3 | **Ein wildes Ei als Ergebnis** | Ausbau von 6 | ein Ergebnisfeld, das ein Ei mit wilden Genen ins Gestüt legt (Muster: der Wildfang der Expedition); die Wahl verlangt ein freies Nest; eigener Zufallsstrom. Danach greift alles Vorhandene: Auswahl am Ei, Nest, Halter, Schlupfbrief | 6 endet mit Eischale und Beiname |
-| E4 | **Ein Brief als Folge eines Abenteuers** | Dank des Postmeisters in 1 | ein Ergebnisfeld, das einen Brief auslöst | der Brief entfällt |
+| E1 | **Jahreszeit als Voraussetzung einer Szene** | 4 und 9 brauchen sie; 3, 5, 6 und 8 würden stimmiger | ein Wert mehr in `AusflugVoraussetzung`; die Auswertung braucht dafür die Woche, nicht nur `stand.ausfluege`; neben „Kette“ und „Ausrüstung“ eine dritte Rolle, die Buch und Knopf als Zustand nennen („Erst im Winter.“). Nichts im Spielstand | ~~4 wird „Lichter auf dem Wasser“, 9 wird ein Heuhang~~ |
+| E2 | **Art, Eigenheit und Lieblingsbeschäftigung öffnen eine Wahl** | je eine Zusatzwahl in 2, 5 und 6; geöffnete Wahl darf eine noch unentdeckte Eigenheit direkt verraten | je ein Wert mehr in `WahlOeffner`; `wahlOffen` und der Vermerk („Weil Funkel ein Sternengucker ist.“) melden sich mit einem Typfehler | ~~die Zusatzwahlen entfallen~~ |
+| E3 | **Ein wildes Ei als Ergebnis** | Ausbau von 6 (einmalig ein wildes Lindwurm-Ei, auch vor Ruf 25) | ein Ergebnisfeld, das ein Ei mit wilden Genen ins Gestüt legt (Muster: der Wildfang der Expedition); die Wahl verlangt ein freies Nest; eigener Zufallsstrom. Danach greift alles Vorhandene: Auswahl am Ei, Nest, Halter, Schlupfbrief | ~~6 endet mit Eischale und Beiname~~ |
+| E4 | **Ein Brief als Folge eines Abenteuers** | Dank des Postmeisters in 1 | ein Ergebnisfeld, das einen Brief auslöst | ~~der Brief entfällt~~ |
 
 Keine neue Mechanik, aber Arbeit außerhalb der Datentabellen:
 
 - **Zwei Proben-Kulissen** (`PROBEN_KULISSEN`, Eintrag plus gezeichnete Kulisse): „Über die Brandung“ (Rennen, kurzer Sprint; in 1 und 2) und „Den Firn schmelzen“ (Zielschießen auf Tonkrüge, also Odem-Kraft; in 5).
 - **Die zweite Szene hinter der Werkbank** („Was im Brunnen liegt“, zu 5 und 7): Der Hinweis im Buch („Dein Schlüssel von der Werkbank passt hier.“) gilt heute nur für die eiserne Truhe. Vor dieser Szene braucht der Eintrag einen eigenen Grund je Szene (steht schon in den [Beobachtungen](../beobachtungen/drachenleben-und-abenteuer.md#abenteuer-und-lebensbuch)).
-- **Buchtexte in der Stimme des Autors** (Nr. 16): Die Beispiele unten erzählen den Abschluss als kurzen Eintrag und hängen die Vermutung („Ich nehme an, dass …“) und die Anmerkung zum geöffneten Weg an. Das wären Textfelder am Abenteuer und an der geöffneten Wahl; ihre Form entsteht mit der Arbeit an den Buchtexten.
-- **Bilder:** 26 Szenenbilder (24 Stationen, die neue Alltagsszene, „Was im Brunnen liegt“), dazu die zwei Kulissen. Das Motiv steht je Station in der Tabelle.
+- **Buchtexte in der Stimme des Autors** (Nr. 16, Ich-Form des Züchters bestätigt 2026-11-25): Die Beispiele unten erzählen den Abschluss als kurzen Eintrag und hängen die Vermutung („Ich nehme an, dass …“) und die Anmerkung zum geöffneten Weg an. Das wären Textfelder am Abenteuer und an der geöffneten Wahl; ihre Form entsteht mit der Arbeit an den Buchtexten.
+- **Bilder (Lieferung L5 nach L4, entschieden 2026-11-25):** **34 Szenenbilder** (24 Stationen, 9 eigene kurze Gerücht-Szenen, „Was im Brunnen liegt“), dazu **2 Proben-Kulissen**. Das Motiv der Stationen steht je Station in der Tabelle.
 
 ## Die Abenteuer
 
@@ -121,7 +121,7 @@ Ausbau mit E4, der Dank als Brief (Alltagston):
 
 In Salzhafen verschwinden nachts Netze und die gläsernen Schwimmer dazu. Der Dieb ist ein junger Seedrache, der in einer Grotte seinen Hort aus Glaskugeln aufhängt. Er stiehlt nicht aus Bosheit, er sammelt, wie die eigenen Drachen auch. Der alte Fischer am Steg erzählt schon heute von den Seedrachen seiner Jugend; hier taucht einer auf.
 
-**Gerücht:** Zusatz in „Ebbe am Strand“ (Küste), beide Wahlen; zweite Quelle ist das Ende der Drachenpost. Nachgehen an der Küste.
+**Gerücht:** eigene kurze Gerücht-Szene am Strand (Küste, beide Wahlen; Vorlage unten statt Zusatz in „Ebbe am Strand“, entschieden 2026-11-25); zweite Quelle ist das Ende der Drachenpost. Nachgehen an der Küste.
 
 | Station | Wo und wann | für jeden Drachen | vom Drachen geöffnet | Bild |
 |---|---|---|---|---|
@@ -161,7 +161,7 @@ Im Abenteuerbuch, abgeschlossen:
 
 Im Erlenbruch tanzen abends Lichter über dem Wasser. Wer ihnen folgt, kommt nicht wieder, sagt man. Die Wahrheit ist freundlicher: Die Lichter zeigen, wo der Boden trägt. Ein Kind hat das vor allen Erwachsenen begriffen. Was die Lichter sind, erklärt die Geschichte nicht; unheimlich ist sie durch Dämmerung und Moor, nicht durch Kälte und Stille wie der Fahle.
 
-**Gerücht:** Zusatz in „Die Lichtung mit den Pilzen“ (Wald), beide Wahlen. Nachgehen im Wald.
+**Gerücht:** eigene kurze Gerücht-Szene mit der Pilzsammlerin (Wald, beide Wahlen; Vorlage unten statt Zusatz in „Die Lichtung mit den Pilzen“, entschieden 2026-11-25). Nachgehen im Wald.
 
 | Station | Wo und wann | für jeden Drachen | vom Drachen geöffnet | Bild |
 |---|---|---|---|---|
@@ -203,7 +203,7 @@ Im Abenteuerbuch, abgeschlossen:
 
 In der längsten Nacht stellen die Leute vom Bergsee Lichter aufs Eis, eines für jeden, der fehlt. Wer beim Eisschneiden hilft, feiert mit. Am Ende steht die Frage, für wen das eigene Licht brennt. Die Geschichte berührt, was das Spiel ohnehin trägt: lange Drachenleben, Abschied, Nachwuchs.
 
-**Gerücht:** Zusatz in „Spiegelglattes Wasser“ (Bergsee), beide Wahlen. Man hört es in jeder Jahreszeit; nachgehen am Bergsee im Winter. Außerhalb sagt der Knopf: „Erst im Winter.“
+**Gerücht:** eigene kurze Gerücht-Szene mit dem Hirtenmädchen (Bergsee, beide Wahlen; Vorlage unten statt Zusatz in „Spiegelglattes Wasser“, entschieden 2026-11-25). Man hört es in jeder Jahreszeit; nachgehen am Bergsee im Winter. Außerhalb sagt der Knopf: „Erst im Winter.“
 
 | Station | Wo und wann | für jeden Drachen | vom Drachen geöffnet | Bild |
 |---|---|---|---|---|
@@ -248,7 +248,7 @@ Im Abenteuerbuch, abgeschlossen:
 
 Nach der Ernte fallen die Sterne. Einer verglüht nicht: In der ersten Nacht sieht man ihn fallen, hinter dem nächsten Grat schlägt er ein. Am Ende einer Schneise im Firn liegt ein schwarzer Stein, an dem Nägel hängen bleiben. Ein Splitter davon wird an der Werkbank zur Magnetangel, und die holt später etwas aus dem Burgbrunnen (Abenteuer 7). So geht eine Geschichte an der Werkbank einen Schritt weiter, wie der Entwurf es vorsieht.
 
-**Gerücht:** Zusatz in „Der alte Wachturm“ (Ruinen), Wahl „Hinaufsteigen“. Wer noch nicht reiten kann, hört es trotzdem und hat einen Grund mehr für die Bindung. Nachgehen am Wolkenkamm.
+**Gerücht:** eigene kurze Gerücht-Szene mit Dorflehrerin Mathilde und ihrer Klasse (Ruinen, beide Wahlen; Vorlage unten statt Zusatz in „Der alte Wachturm“, entschieden 2026-11-25). Wer noch nicht reiten kann, hört es trotzdem und hat einen Grund mehr für die Bindung. Nachgehen am Wolkenkamm.
 
 | Station | Wo und wann | für jeden Drachen | vom Drachen geöffnet | Bild |
 |---|---|---|---|---|
@@ -292,7 +292,7 @@ Im Abenteuerbuch, abgeschlossen:
 
 Die Schneeschmelze hat den Bau einer wilden Lindwurmmutter verschüttet. Sie gräbt seit Nächten und wird schwächer. Im Bau liegt ein kaltes Ei. Der Züchter tut hier, was er zu Hause jeden Tag tut, nur für ein fremdes Tier: Er hält ein Ei warm. Beim nächsten Besuch ist die Höhle leer, und zwei Spuren führen bergauf.
 
-**Gerücht:** Zusatz in „Am Geröllhang“ (Bergsee), beide Wahlen. Nachgehen am Bergsee.
+**Gerücht:** eigene kurze Gerücht-Szene mit der Hirtin (Bergsee, beide Wahlen; Vorlage unten statt Zusatz in „Am Geröllhang“, entschieden 2026-11-25). Nachgehen am Bergsee.
 
 | Station | Wo und wann | für jeden Drachen | vom Drachen geöffnet | Bild |
 |---|---|---|---|---|
@@ -336,7 +336,7 @@ Im Abenteuerbuch, abgeschlossen:
 
 Im alten Brunnen jammert es, sobald es dunkel wird. Schon die Großmutter der Ziegenhirtin hat es gehört. Das Gespenst ist eine Uhufamilie, die seit Menschengedenken im Schacht nistet, und diesmal ist ein Junges auf einen Sims gefallen. Die kurze Kette zeigt zum ersten Mal Wahlen, für die Ausrüstung fehlen kann („Dafür fehlt euch: Seil.“); gebaut ist das schon, nur trägt es bisher kein Inhalt.
 
-**Gerücht:** Zusatz in „Warme Steine“ (Ruinen), beide Wahlen. Nachgehen bei den Ruinen.
+**Gerücht:** eigene kurze Gerücht-Szene mit der Ziegenhirtin (Ruinen, beide Wahlen; Vorlage unten statt Zusatz in „Warme Steine“, entschieden 2026-11-25). Nachgehen bei den Ruinen.
 
 | Station | Wo und wann | für jeden Drachen | vom Drachen geöffnet | Bild |
 |---|---|---|---|---|
@@ -378,7 +378,7 @@ Im Abenteuerbuch, abgeschlossen:
 
 In warmen Nächten leuchtet das Meer vor den Nebelinseln. In einer Bucht schlüpfen in dieser Nacht hunderte kleine Schildkröten und laufen in die falsche Richtung. Keine Gefahr, kein Rätsel, kein Fund von Wert: ein Abend, den man sich an die Erinnerungswand hängt.
 
-**Gerücht:** Zusatz in „Die großen Wellen“ (Küste), Wahl „Mit in die Wellen gehen“. Nachgehen bei den Nebelinseln.
+**Gerücht:** eigene kurze Gerücht-Szene mit dem Krabbenfischer (Küste, beide Wahlen; Vorlage unten statt Zusatz in „Die großen Wellen“, entschieden 2026-11-25). Nachgehen bei den Nebelinseln.
 
 | Station | Wo und wann | für jeden Drachen | vom Drachen geöffnet | Bild |
 |---|---|---|---|---|
@@ -417,7 +417,7 @@ Im Abenteuerbuch, abgeschlossen:
 
 Die Kinder aus Birkenried bauen am Waldhang eine Schlittenbahn. Ihnen fehlt jemand, der die Schlitten wieder hinaufzieht. Danach wollen sie den Drachen aus Schnee nachbauen, in voller Größe. Dorflehrerin Mathilde, eine Halterin, steht mit der Teekanne daneben. Ein Tag ohne Aufgabe, nur zum Lachen.
 
-**Gerücht:** Zusatz in „Ein frecher Gast“ (Wald), beide Wahlen. Nachgehen im Wald im Winter; außerhalb: „Erst im Winter.“
+**Gerücht:** eigene kurze Gerücht-Szene mit den Kindern aus Birkenried (Wald, beide Wahlen; Vorlage unten statt Zusatz in „Ein frecher Gast“, entschieden 2026-11-25). Nachgehen im Wald im Winter; außerhalb: „Erst im Winter.“
 
 | Station | Wo und wann | für jeden Drachen | vom Drachen geöffnet | Bild |
 |---|---|---|---|---|
@@ -460,7 +460,7 @@ Alles Einträge in vorhandenen Tabellen, wenn nichts anderes dabeisteht.
 |---|---|
 | `ABENTEUER` | neun Einträge mit zusammen 24 Stationen |
 | `GERUECHTE` | neun, je eines je Abenteuer; das zum Netzdieb hat zwei Quellen |
-| `ALLTAGSSZENEN` | eine neue Szene („Der Postkarren im Hohlweg“); Zusätze am Ergebnistext in acht bestehenden Szenen |
+| `ALLTAGSSZENEN` | neun neue kurze Gerücht-Szenen (eine je Abenteuer, inkl. „Der Postkarren im Hohlweg“, je mit eigenem Bild) |
 | `BEINAMEN` | sieben: der Eilbote / die Eilbotin, der Gezeitenfreund / die Gezeitenfreundin, Moorlicht, der Lichtbringer / die Lichtbringerin, der Sternjäger / die Sternjägerin, der Nesthüter / die Nesthüterin, Geisterschreck |
 | `BESONDERE_FUNDSTUECKE` | zwei: Posttasche der ersten Drachenpost (ungewöhnlich), Sternenstein (selten). Mit Horn und allen bisherigen Stücken füllt das die Vitrine der höchsten Stufe fast ganz; was nicht passt, liegt in der Truhe |
 | `GEGENSTAENDE` | zwei: Sternsplitter (Fund), Magnetangel (Werkbank) |
@@ -470,29 +470,31 @@ Alles Einträge in vorhandenen Tabellen, wenn nichts anderes dabeisteht.
 | `PROBEN_KULISSEN` | zwei: Über die Brandung, Den Firn schmelzen (je mit gezeichneter Kulisse) |
 | Andenken für den Hort | sieben, als Text am Ergebnis: Glaskugel, Glasprisma, Kerzenstumpf, Eischale, Uhufeder, Leuchtmuschel, Kinderzeichnung |
 
-Wo die Gerüchte erzählt werden:
+Wo die Gerüchte erzählt werden (jeweils eigene kurze Gerücht-Szene, entschieden 2026-11-25):
 
-| Abenteuer | Szene | Wer erzählt |
+| Abenteuer | Ziel & eigene Szene (Ausgangstext unten) | Wer erzählt |
 |---|---|---|
-| 1 Die Drachenpost | neu: Der Postkarren im Hohlweg (Wald) | der Postbote |
-| 2 Der Netzdieb | Ebbe am Strand (Küste); dazu das Ende von 1 | eine Fischerin; die Kapitänin |
-| 3 Irrlichter | Die Lichtung mit den Pilzen (Wald) | die Pilzsammlerin |
-| 4 Lichterfest | Spiegelglattes Wasser (Bergsee) | ein Hirtenmädchen |
-| 5 Der gefallene Stern | Der alte Wachturm (Ruinen) | Kinder aus der Klasse von Dorflehrerin Mathilde |
-| 6 Das Ei unter dem Geröll | Am Geröllhang (Bergsee) | die Hirtin |
-| 7 Das Gespenst im Burgbrunnen | Warme Steine (Ruinen) | die Ziegenhirtin |
-| 8 Meeresleuchten | Die großen Wellen (Küste) | ein Krabbenfischer |
-| 9 Die längste Schlittenbahn | Ein frecher Gast (Wald) | zwei Kinder aus Birkenried |
+| 1 Die Drachenpost | Wald: Der Postkarren im Hohlweg | der Postbote |
+| 2 Der Netzdieb | Küste: eigene kurze Szene am Steg (plus Ende von 1) | eine Fischerin; die Kapitänin |
+| 3 Irrlichter | Wald: eigene kurze Szene im Wald (Vorlage „Pilzsammlerin“) | die Pilzsammlerin |
+| 4 Lichterfest | Bergsee: eigene kurze Szene am Bergsee | ein Hirtenmädchen |
+| 5 Der gefallene Stern | Ruinen: eigene kurze Szene bei den Ruinen | Kinder aus der Klasse von Dorflehrerin Mathilde |
+| 6 Das Ei unter dem Geröll | Bergsee: eigene kurze Szene am Bergsee | die Hirtin |
+| 7 Das Gespenst im Burgbrunnen | Ruinen: eigene kurze Szene bei den Ruinen | die Ziegenhirtin |
+| 8 Meeresleuchten | Küste: eigene kurze Szene an der Küste | ein Krabbenfischer |
+| 9 Die längste Schlittenbahn | Wald: eigene kurze Szene am Wald | zwei Kinder aus Birkenried |
 
-Keine dieser Stellen trägt heute ein Gerücht, und ADR 0032 verplant keine davon (das Gerücht zum Horn kommt dort aus „Der verlassene Horst“ und der neuen Szene „Abdruck im Schnee“).
+Keine dieser Stellen verdrängt bestehende Alltagsszenen, und ADR 0032 verplant keine davon (das Gerücht zum Horn kommt dort aus „Der verlassene Horst“ und der neuen Szene „Abdruck im Schnee“).
 
-## Reihenfolge (Vorschlag)
+## Reihenfolge (für 1.0, entschieden 2026-11-25)
 
-1. **Zuerst, reine Daten, zu Fuß erreichbar:** 7 Das Gespenst im Burgbrunnen, 3 Irrlichter, 1 Die Drachenpost, 2 Der Netzdieb. Sie geben schon einem jungen Gestüt Abenteuer mit mehr als einer Szene.
-2. **Danach, im Flug oder mit Werkbank:** 5 Der gefallene Stern mit „Was im Brunnen liegt“, 8 Meeresleuchten, 6 Das Ei unter dem Geröll in der Fassung ohne wildes Ei.
-3. **Mit E1:** 4 Das Lichterfest, 9 Die Schlittenbahn. Das wilde Ei (E3) erst nach einer Entscheidung zur Balance.
+Alle neun Abenteuer kommen noch in 1.0 als Lieferung L5 nach L4 ([ADR 0032](../entscheidungen/0032-abenteuer-fuer-1-0-horn-bannstuecke-szenenbilder.md)), in dieser Reihenfolge:
 
-Wie bei ADR 0032 gilt: Eine Geschichte kommt mit ihren Bildern nach `main`, nicht vorher.
+1. **Zuerst, zu Fuß erreichbar:** 7 Das Gespenst im Burgbrunnen, 3 Irrlichter, 1 Die Drachenpost, 2 Der Netzdieb. Sie geben schon einem jungen Gestüt Abenteuer mit mehr als einer Szene.
+2. **Danach, im Flug oder mit Werkbank:** 5 Der gefallene Stern mit „Was im Brunnen liegt“, 8 Meeresleuchten, 6 Das Ei unter dem Geröll (inkl. E3: einmalig wildes Lindwurm-Ei).
+3. **Mit E1 (Jahreszeiten-Voraussetzung):** 4 Das Lichterfest, 9 Die Schlittenbahn.
+
+Wie bei ADR 0032 gilt: Eine Geschichte kommt mit ihren Bildern (34 Szenenbilder + 2 Proben-Kulissen) nach `main`, nicht vorher.
 
 ## Ideenspeicher
 
@@ -505,17 +507,19 @@ Nicht ausgearbeitet, für eine spätere Runde:
 - **Der Nachzügler** (Wolkenkamm und Nebelinseln, Frühling, rührend): Wilde Drachen ziehen nach Norden. Ein Junges kommt nicht mit.
 - **Die wandernde Insel** (Nebelinseln, unheimlich): Die Fischer zählen eine Insel zu viel. Sie liegt nie zweimal am selben Ort.
 
-## Offene Fragen an den Auftraggeber
+## Entscheidungen des Auftraggebers (2026-11-25)
 
-1. **Auswahl und Zeitpunkt:** Welche der neun kommen in 1.0, welche danach? Vorschlag ist die Reihenfolge oben; die erste Gruppe für 1.0.
-2. **Wer schreibt das Abenteuerbuch?** Die Beispiele sind in der Ich-Form des Züchters geschrieben („Funkel und ich“, „Ich nehme an, …“). Soll es stattdessen ein eigener Buchautor sein, der über das Gestüt schreibt?
-3. **Jahreszeiten (E1):** Dürfen Abenteuer an eine Jahreszeit gebunden sein? Dann wartet ein Gerücht manchmal ein halbes Jahr, und der Knopf sagt „Erst im Winter.“ Ohne E1 gibt es Lichterfest und Schlittenbahn nur in der Fassung ohne Schnee.
-4. **Weitere Öffner (E2):** Sollen auch Art, Eigenheit und Lieblingsbeschäftigung Wahlen öffnen? Und darf eine so geöffnete Wahl eine Eigenheit verraten, die noch nicht entdeckt ist („Weil Funkel ein Sternengucker ist.“)? Es wäre eine neue Art, den Drachen kennenzulernen.
-5. **Das wilde Ei (E3):** Darf ein Abenteuer ein Ei mit wilden Genen bringen? Wenn ja: einmalig, welche Art (Vorschlag Lindwurm), und darf es vor dem Ruf kommen, ab dem der Händler Lindwürmer führt?
-6. **Der junge Seedrache** im Netzdieb ist ein Drache mit Flossen, also einer der Gezeitendrachen, die als Art erst nach 1.0 geplant sind. Darf er schon jetzt als wildes Tier auftreten und die Art ankündigen? Sonst wird der Dieb ein junger Wyvern, der Glänzendes sammelt.
-7. **Halter als Figuren:** Postmeister Fritz, Kapitänin Wiebke Strand und Dorflehrerin Mathilde treten in den Geschichten auf, und zwei von ihnen finden zueinander. Ist das recht, oder sollen Halter nur Briefe schreiben?
-8. **Vorrang:** Stationen kommen heute an ihrem Ziel vor allen anderen Szenen. Mit neun weiteren Abenteuern stehen öfter mehrere zugleich offen, und Alltagsszenen werden selten. Soll eine Station künftig nur noch über „Gerücht nachgehen“ kommen?
-9. **Beinamen:** Sieben neue, jeder nur auf dem Weg, den der Drache selbst geöffnet hat (Regel 5 oben). Ist das die richtige Regel, und sind sieben zu viele, wenn jeder Drache nur einen trägt?
-10. **Gerüchte in bestehenden Szenen:** Acht Gerüchte kommen als Zusatz in vorhandene Alltagsszenen statt in neue. Das spart acht Bilder, macht diese Szenen aber länger. Recht so?
-11. **Verknüpfung über die Werkbank:** Der Sternsplitter wird zur Magnetangel und holt das Hufeisen aus dem Brunnen. Gefällt diese Art, zwei Abenteuer zu verbinden, und darf das Hufeisen ein Glücksbringer sein?
-12. **Bilder:** 26 Szenenbilder und zwei Kulissen kämen zur Bildliste aus ADR 0032 dazu. Sollen sie eine eigene Lieferung nach den dortigen vier werden?
+Alle zwölf Fragen wurden am 2026-11-25 entschieden:
+
+1. **Auswahl und Zeitpunkt:** Alle neun Abenteuer kommen noch in 1.0 (in der Reihenfolge oben).
+2. **Wer schreibt das Abenteuerbuch?** Ich-Form des Züchters („Funkel und ich“, „Ich nehme an, …“).
+3. **Jahreszeiten (E1):** Ja, Jahreszeit als Voraussetzung einer Szene (`AusflugVoraussetzung`) wird gebaut; echte Winterstimmung bei Lichterfest und Schlittenbahn, Knopf zeigt außerhalb „Erst im Winter.“ (Varianten ohne Schnee entfallen).
+4. **Weitere Öffner (E2):** Ja, Art, Eigenheit und Lieblingsbeschäftigung öffnen Wahlen (`WahlOeffner`); eine so geöffnete Wahl darf eine noch unentdeckte Eigenheit direkt verraten („Weil Funkel ein Sternengucker ist.“).
+5. **Das wilde Ei (E3):** Ja, „Das Ei unter dem Geröll“ bringt einmalig ein wildes Lindwurm-Ei (freies Nest nötig), auch schon vor Ruf 25 als besonderer Abenteuer-Fund.
+6. **Der junge Seedrache:** Ja, der junge Seedrache mit Flossen tritt im Netzdieb schon als wildes Tier auf und kündigt die Gezeitendrachen nach 1.0 an.
+7. **Halter als Figuren (E4):** Ja, bekannte Halter (Postmeister Fritz, Kapitänin Wiebke Strand, Dorflehrerin Mathilde) treten in den Geschichten auf, inklusive Dankesbrief von Postmeister Fritz (E4).
+8. **Vorrang:** Ja, Abenteuer-Stationen kommen künftig nur noch gezielt über „Gerücht nachgehen“; normale Ausflüge liefern weiter Alltagsszenen.
+9. **Beinamen:** Ja, alle sieben neuen Beinamen und nur über den Weg, den der Drache selbst geöffnet hat (Ausnahme Drachenpost: bestandene Probe); der erste Beiname bleibt.
+10. **Gerüchte in eigenen Szenen:** Nein zu Zusätzen an bestehenden Alltagsszenen – stattdessen entstehen **eigene kurze Gerücht-Szenen mit je eigenem Bild** (acht neue Szenen + die ohnehin neue „Der Postkarren im Hohlweg“ = neun Gerücht-Szenen).
+11. **Verknüpfung über die Werkbank:** Ja, Sternsplitter → Magnetangel → „Was im Brunnen liegt“ → Hufeisen aus dem Burgbrunnen als Gestüts-Glücksbringer für Expeditionen.
+12. **Bilder:** Ja, als eigene Lieferung **L5** nach L4 ([ADR 0032](../entscheidungen/0032-abenteuer-fuer-1-0-horn-bannstuecke-szenenbilder.md)): **34 Szenenbilder** (24 Stationen + 9 Gerücht-Szenen + „Was im Brunnen liegt“) und **2 Proben-Kulissen**.

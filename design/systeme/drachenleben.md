@@ -183,7 +183,7 @@ Entschieden in [ADR 0012](../entscheidungen/0012-jedes-ei-erzaehlt.md). Damit wi
 - **Vermächtnis:**
   - Champions geben dauerhaft Ruf und einen Mentor-Bonus an ihre Linie weiter.
   - Die Titel-Ahnenreihe erscheint im Namen („Glutherz, Enkel der Ch. Aschenflamme“).
-- Ein Spielmodus ohne Abschied (Drachen bleiben im Ruhestand) ist als Option denkbar ([offene Fragen](../offene-fragen.md)).
+- **Spielmodus ohne Abschied** (entschieden vom Auftraggeber am 2026-11-25 für **1.0**): Option beim Spielstart und in den Einstellungen, mit der Drachen dauerhaft im Ruhestand bleiben und keinen Abschied nehmen.
 
 ## Rivalen mit Gesichtern
 

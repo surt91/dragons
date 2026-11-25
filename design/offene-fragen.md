@@ -5,7 +5,6 @@
 - **Titel** des Spiels: Vorschläge in [titelideen.md](titelideen.md).
 - **Künstler – Ausbau-Kosten**: Soll das Neumalen einer umdekorierten Ausbaustufe im Ausbaupreis enthalten sein (Vorschlag) oder extra kosten? Der Entwurf [Künstler](systeme/kuenstler.md) geht vom Vorschlag aus; bestätigt ist er nicht.
 - **Kampf**: rundenbasierte Kommandos (laut [Wettbewerbe](systeme/wettbewerbe.md)) oder Echtzeit mit Pausenfunktion? Bis zur Entscheidung gilt: rundenbasiert. Auch der Modus (Einzelkampf oder Turnierbaum) wird erst mit dem Bau entschieden ([Wettbewerbe](systeme/wettbewerbe.md#kampf-arena)).
-- **Spielmodus ohne Abschied** (Drachen bleiben im Ruhestand) als Option ([Drachenleben](systeme/drachenleben.md#alter-abschied-und-vermächtnis)).
 - **Lücken aus ADR 0011–0014**, die die Entscheidungen nicht festlegen:
   - Kriterien für den Schlag als zweite Stufe der Anerkennung ([Arten und Hybride](systeme/arten-und-hybride.md#von-der-kreuzung-zur-rasse))
   - wie der Standard einer eigenen Rasse, den der Verband aus den eingereichten Tieren ableitet, zum Idealgedanken aus ADR 0011 passt
@@ -19,6 +18,16 @@
 
 ## Kürzlich entschieden
 
+- **Entscheidungen des Auftraggebers vom 2026-11-25:**
+  - **Abenteuer-Katalog komplett für 1.0 ([Abenteuer-Katalog](systeme/abenteuer-katalog.md)):** Alle neun Abenteuer kommen nach L4 als eigene Lieferung **L5** (34 Szenenbilder + 2 Proben-Kulissen), in der Ich-Form des Züchters, mit den Erweiterungen E1–E4 (Jahreszeit als Voraussetzung, Art/Eigenheit/Lieblingsbeschäftigung als Wahlöffner inkl. Entdecken unentdeckter Eigenheiten, einmaliges wildes Lindwurm-Ei auch vor Ruf 25, Dankesbrief von Postmeister Fritz), mit einem jungen Seedrachen im Netzdieb, bekannten Haltern als Figuren, allen sieben Beinamen (über selbst geöffnete Wege), dem Hufeisen als Gestüts-Glücksbringer, **neun eigenen kurzen Gerücht-Szenen** mit eigenem Bild statt Zusätzen an bestehenden Alltagsszenen, sowie Abenteuer-Stationen **nur noch über „Gerücht nachgehen“** ([ADR 0032](entscheidungen/0032-abenteuer-fuer-1-0-horn-bannstuecke-szenenbilder.md)).
+  - **Spielmodus ohne Abschied in 1.0:** Wählbare Option beim Spielstart und in den Einstellungen – Drachen bleiben im Ruhestand, kein Abschied ([Drachenleben](systeme/drachenleben.md#alter-abschied-und-vermächtnis)).
+  - **Trainingsplatz in Frühling/Herbst & Unterstand auf der Sonnenwiese:** Beides kommt fest in 1.0.
+  - **Meistertitel-Dauer:** Ein Meistertitel gilt als aktiver Ehrentitel bis zur nächsten Meisterschaft derselben Disziplin und Liga (danach „früher: …“).
+  - **Übungskampf-Gegner:** Die Führung des Gegners im Übungskampf ist wählbar zwischen KI-Coach (Standard) und Selbstführen / zweitem Menschen am selben Rechner.
+  - **Trophäenzimmer – Horn & Wand-Trophäen:** Das Wilddrachenhorn darf sowohl an der Wand als auch auf Podest oder in der Vitrine ausgestellt werden; passende Trophäen sollen (je nach Art auch ausschließlich) an die Wand gehängt werden können. Die Farbschlag-Urkunde bleibt Zuchterfolg an der Erinnerungswand ([ADR 0026](entscheidungen/0026-trophaeenzimmer-abschnitte-ehrenplaetze.md)).
+  - **Expeditionen – Merle & Wildfang:** Kundschafterin Merle wird einstellbares Personal mit Gehalt und Stufe; bei vollem Stall kommt ein Wildfang weiter in die Notunterbringung ([ADR 0025](entscheidungen/0025-werkbank-und-expeditionen.md)).
+  - **Abenteuerbuch-Vermerke bestätigt:** „Anderer Weg“ nur bei ungegangenem geöffneten Weg; Wert-Öffner verrät Schwelle ohne Zahl.
+  - **Wartbarkeits-Regeln übernommen:** Alle vier Regelvorschläge der Wartbarkeitsprüfung wurden in `packages/kern/AGENTS.md` und `packages/app/AGENTS.md` eingetragen.
 - ~~Schwierigkeit im laufenden Spiel~~ → vom Auftraggeber am 2026-11-17 entschieden („6. Vorschlag ist gut. 7. klingt auch gut.“): Schwer verstellt auch das Spiel (Startgold × 0,75, Preise × 1,1, Gegnerniveau × 1,05), Normal und Sandbox bleiben bei den Grundwerten; Gründungspunkte Schwer 0, Normal 25, Sandbox ohne Grenze → [ADR 0031](entscheidungen/0031-spielstart-gruendung-werkstatt-markt.md)
 - Gründerwerkstatt in 1.0, Ideal-Allele erlaubt, wenn die Punkte reichen, drei Voreinstellungen Schwer, Normal, Sandbox → [ADR 0031](entscheidungen/0031-spielstart-gruendung-werkstatt-markt.md), Nachtrag in [ADR 0011](entscheidungen/0011-zucht-mit-ertrag.md) (2026-11-17; Punktwerte am selben Tag bestätigt)
 - Anschauliche Wertung: Rennzeit und Schießpunkte direkt aus dem Minispiel, Richterpunkte in der Schau → [ADR 0021](entscheidungen/0021-anschauliche-wertung.md) (2026-11-15; ersetzt ADR 0002 für Rennen und Zielschießen)

@@ -62,3 +62,9 @@ Im Kontor gibt es keinen Blick mehr auf den Pokalschrank und keine kleine Bildfa
 - Gestalt der kleinen Dorf-Meisterpokale (Silber wie der große, nicht Zinn wie die Dorfpokale) und des goldenen Königlichen.
 - Preisverleihung nur für Siege (Platz 1) und Ehrungen; Rosetten für Platz 2 und 3 bekommen keine. Siege, die das Wochenende vom Personal austragen lässt (ohne „Starts austragen“), zeigen keine Preisverleihung.
 - Schalter „Umräumen“ oben links im Raum; der Modus endet beim Verlassen des Zimmers.
+
+## Nachtrag 2026-11-25 (Entscheidungen des Auftraggebers: Horn & Wand-Trophäen)
+
+1. **Wilddrachenhorn flexibel ausstellbar:** Das Horn des uralten Wilddrachen darf sowohl an der **Wand** (Wandstück) als auch auf einem **Podest** (Ehrenplatz) oder in der **Vitrine** ausgestellt werden (noch umzusetzen).
+2. **Passende Trophäen an die Wand:** Passende Trophäen und Schaustücke sollen ebenfalls an der Wand hängen können – je nach Stück wahlweise (wie das Horn) oder ausschließlich (noch umzusetzen).
+3. **Farbschlag-Urkunde:** Bleibt bestätigt als Erinnerung „Zuchterfolg“ an der Erinnerungswand.

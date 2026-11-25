@@ -32,7 +32,7 @@ Teil 3 verlangt eine Werkbank mit Esse im Labor und Expeditionen. Entschieden wa
 | Erfolg | Mittel der Werte, +8 je passendem Wesenszug, +4 je früherer Expedition des Drachen (höchstens 3), +2 je 6 Ausflüge (höchstens 2), +3 je Stufe der Kundschafterin (Stufe = Versuche aller Expeditionen / 2, höchstens 3), Glücksbringer, +8 je Woche mehr, +10 je früherem Versuch; Chance 0,5 + Summe/40, 15–95 % | gute Drachen schaffen es meist sofort, schwache nach wenigen Versuchen; Erfahrung ohne Grind, weil begrenzt |
 | Güte | glänzend, wenn die Zufallszahl unter 35 % der Chance liegt (+ Glücksbringer, höchstens +20 %), knapp im obersten Fünftel; glänzend +2 Bindung und Zugabe, knapp halbe Bindung und +0,1 Erschöpfung | das Sichere kommt immer, Zugaben bleiben Zugaben |
 | Glücksbringer | Kleeblatt (Pilzlichtung im Wald, Hort, +6), Kristallsplitter (glänzend in den Kristallhöhlen, Hort, Erschöpfung halbiert), Sturmglas (glänzend an den Nordklippen, Gestüt, glänzend +10 %); zusammen höchstens +10 Punkte | Kleeblatt ist die Idee des Auftraggebers, Fundort und Zahlen sind vorläufig |
-| Kundschafter | eine Kundschafterin mit Stufe aus der Erfahrung des Gestüts, kein Personal-System | die kleinere Lösung; die größere wären Kundschafter als Personal mit Stufe und Gehalt über das vorhandene Personal und `stellwerte` |
+| Kundschafter | *(abgelöst 2026-11-25)* bisher eine feste Kundschafterin ohne Personal-System | am 2026-11-25 vom Auftraggeber entschieden: Kundschafterin Merle wird einstellbares Personal mit Gehalt und Stufe (siehe Nachtrag) |
 | Wildfang | „Die wilden Weiden“ (Nebelinseln, nur im Flug, bekannt durch ein Gerücht aus den Kristallhöhlen), 3–4 Wochen, 120 Gold, einmalig, junger Wyvern mit Bindung 10 | wie ein Wildfang des Händlers (≈ 250–400 Gold Wert), einmalig, also keine Geldquelle |
 | Erschöpfung | ab 0,5 kein Aufbruch; Rückkehr +0,15, umgekehrt +0,35 | „ein neuer Versuch später“ ohne Sperre in Wochen |
 | Brief von unterwegs | ohne Entscheidung | das Briefsystem kennt keine Wahl im Brief |
@@ -46,3 +46,8 @@ Teil 3 verlangt eine Werkbank mit Esse im Labor und Expeditionen. Entschieden wa
 - Ein neuer Glücksbringer ist ein Eintrag in `GLUECKSBRINGER`; ein neuer Einfluss ist ein Wert in `EinflussArt` und verlangt seinen Namen in `EINFLUSS_NAMEN`.
 - Die Werkecke und die Werkbank sind Platzhalter, bis sie gemalt sind ([Räume und Bilder](../beobachtungen/raeume-und-bilder.md)).
 - Das Horn eines uralten Wilddrachen bleibt dem langen Abenteuer vorbehalten (Trophäenzimmer-Entwurf); die Expedition zum Himmelsgletscher bringt ein eigenes Stück (vorläufige Wahl; die Idee, dem Horn über eine Expedition eine Quelle zu geben, war nur ein Vorschlag im Auftrag).
+
+## Nachtrag 2026-11-25 (Entscheidungen des Auftraggebers)
+
+1. **Kundschafterin Merle als einstellbares Personal:** Merle bleibt nicht kostenlos fest verfügbar, sondern wird einstellbares Personal mit Gehalt und Stufe (über das bestehende Personal-System und `stellwerte.ts`; noch umzusetzen).
+2. **Wildfang bei vollem Stall:** Die bestehende Regel bleibt – ist der Stall bei der Rückkehr einer Wildfang-Expedition voll, kommt der gefangene Wildfang in die Notunterbringung.

@@ -3051,6 +3051,25 @@
     ],
     "quelle": "Nano Banana: portraets/kraemer"
   },
+  "portraets/kundschafterin-merle": {
+    "datei": "portraets/kundschafterin-merle.webp",
+    "art": "sprite",
+    "breite": 454,
+    "hoehe": 600,
+    "fuss": [
+      0.4682,
+      1.0
+    ],
+    "stand": [
+      0.0,
+      1.0
+    ],
+    "schwerpunkt": [
+      0.4867,
+      0.5997
+    ],
+    "quelle": "Nano Banana: portraets/kundschafterin-merle"
+  },
   "portraets/schiessmeister-konrad": {
     "datei": "portraets/schiessmeister-konrad.webp",
     "art": "sprite",
@@ -5582,6 +5601,25 @@
     "breite": 800,
     "hoehe": 900,
     "quelle": "werkzeuge/raeume/abschnitte.py: trophaeenzimmer-3 vitrine s9"
+  },
+  "trophaeenzimmer/wandstueck-gruendungsurkunde": {
+    "datei": "trophaeenzimmer/wandstueck-gruendungsurkunde.webp",
+    "art": "sprite",
+    "breite": 355,
+    "hoehe": 509,
+    "fuss": [
+      0.499,
+      1.0
+    ],
+    "stand": [
+      0.0,
+      1.0
+    ],
+    "schwerpunkt": [
+      0.4985,
+      0.5634
+    ],
+    "quelle": "Nano Banana: trophaeenzimmer/wandstueck-gruendungsurkunde"
   },
   "trophaeenzimmer/wandstueck-meisterurkunde": {
     "datei": "trophaeenzimmer/wandstueck-meisterurkunde.webp",

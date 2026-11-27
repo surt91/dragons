@@ -105,7 +105,7 @@ export const ABSCHNITTE: readonly Abschnitt[] = [
     id: 'eingang', breite: 1000, bild: 'trophaeenzimmer/eingang', bedingung: { art: 'immer' },
     moebel: [
       { art: 'tuer', rechteck: [60, 230, 240, 800] }, { art: 'pokalschrank', mitte: 620, unten: 740, boden: 800 },
-      // Gründungsurkunde (ADR 0031): zwischen Tür und Pokalschrank, vorläufig mit dem Bild der Meisterurkunde
+      // Gründungsurkunde (ADR 0031): zwischen Tür und Pokalschrank
       { art: 'wandstueck', id: 'gruendungsurkunde', x: 330, y: 420, h: 140 },
     ],
   },

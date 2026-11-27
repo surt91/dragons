@@ -1,0 +1,16 @@
+{
+  "art": "schaustueck",
+  "schluessel": "trophaeenzimmer/wandstueck-gruendungsurkunde",
+  "stil": "papier-federaquarell",
+  "modell": "Nano Banana (Gemini)",
+  "datum": "2026-11-27",
+  "groesse": [
+    355,
+    509
+  ],
+  "roh_groesse": [
+    896,
+    1200
+  ],
+  "entscheidung": "Auftraggeber 2026-11-27 (Gründungsurkunde statt Platzhalter-Meisterurkunde)"
+}

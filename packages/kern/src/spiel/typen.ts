@@ -280,9 +280,10 @@ export interface Drache {
   readonly gluecksbringer?: readonly GlueckId[];
   /**
    * Leichte Blessur (Kampf, `BLESSUR`): seit welcher Woche und ab welcher Woche (absolut) der Drache wieder gesund ist.
-   * Bis dahin wird er geschont (`schonungsGrund`). Fehlt das Feld (alle Drachen ohne Blessur, ältere Stände), ist er gesund.
+   * Bis dahin wird er geschont (`schonungsGrund`). `versorgt` zeigt an, ob eine Tierärztin die Schonung bereits verkürzt
+   * hat. Fehlt das Feld (alle Drachen ohne Blessur, ältere Stände), ist er gesund.
    */
-  readonly blessur?: { readonly seit: number; readonly bis: number };
+  readonly blessur?: { readonly seit: number; readonly bis: number; readonly versorgt?: boolean };
 }
 
 /** Bindungsmoment (ADR 0013): eine kurze Szene beim ersten Erreichen von „Verbunden“ bzw. „Seelenband“. */

@@ -60,7 +60,7 @@ import {
 } from './kampfturnier.ts';
 import type { Zielschiessaufgabe } from './zielschiessen.ts';
 import { einsatzGrund } from './unterwegs.ts';
-import { blessurText, mitBlessur, ziehBlessur } from './blessur.ts';
+import { anwesendeTieraerztin, blessurText, mitBlessur, ziehBlessur } from './blessur.ts';
 
 export {
   CHAMPION_SIEGE, EINER_JE_GESTUET_TEXT, RUF_JE_FESTTAG_TEXT, belegtNennung, championName, einerJeGestuet, einerJeGestuetText, gestundeteGebuehr,
@@ -599,10 +599,11 @@ export function werteTurnierRundeAus(
     : aus.p;
   const wertung = turnierWertung(s, v, fortschritt.platz, fortschritt.ergebnis, fortschritt.rangliste);
   // Blessur nur beim Ausscheiden ab 2 Bändern Rückstand (Auftraggeber 2026-11-24).
+  const aerztin = anwesendeTieraerztin(s);
   const blessurBis = fortschritt.platz > 1
-    ? ziehBlessur(s.zufall.seed, startId, d, b.gegner - b.eigen, s.woche)
+    ? ziehBlessur(s.zufall.seed, startId, d, b.gegner - b.eigen, s.woche, aerztin !== null)
     : null;
-  const abschluss = schliesseStartAb(s, zufall, start, v, d, aus.ergebnis, avgP, quelleP, fuehrung, gefuehrtVon, bed.korridor, wertung, blessurBis);
+  const abschluss = schliesseStartAb(s, zufall, start, v, d, aus.ergebnis, avgP, quelleP, fuehrung, gefuehrtVon, bed.korridor, wertung, blessurBis, aerztin?.name ?? null);
   return { weiter: false, ...abschluss };
 }
 
@@ -638,14 +639,15 @@ export function werteStartAus(stand: Spielstand, startId: string, ausfuehrung: A
   }
 
   // Nach einer klaren Niederlage im Kampf selten eine leichte Blessur (eigener Zufallsstrom je Start).
-  const blessurBis = aus.gegner ? ziehBlessur(s.zufall.seed, startId, d, aus.gegner.rueckstand, s.woche) : null;
-  return schliesseStartAb(s, zufall, start, v, d, wert, aus.p, quelleP, fuehrung, gefuehrtVon, bed.korridor, w, blessurBis);
+  const aerztin = anwesendeTieraerztin(s);
+  const blessurBis = aus.gegner ? ziehBlessur(s.zufall.seed, startId, d, aus.gegner.rueckstand, s.woche, aerztin !== null) : null;
+  return schliesseStartAb(s, zufall, start, v, d, wert, aus.p, quelleP, fuehrung, gefuehrtVon, bed.korridor, w, blessurBis, aerztin?.name ?? null);
 }
 
 function schliesseStartAb(
   stand: Spielstand, zufall: Zufall, start: Start, v: Veranstaltung, d: Drache,
   wert: number, p: number, quelleP: StartErgebnis['quelleP'], fuehrung: Fuehrung, gefuehrtVon: Personal | null,
-  bedKorridor: Korridor | null, w: Wertung, blessurBis: number | null,
+  bedKorridor: Korridor | null, w: Wertung, blessurBis: number | null, tieraerztin: string | null = null,
 ): StartAusgang {
   let s = stand;
   const startId = start.id;
@@ -682,8 +684,8 @@ function schliesseStartAb(
   x = deckeZufaelligAuf(x, zufall, ZUWENDUNG.wettbewerbBeobachtung, s.woche, 'beobachtung', (wa) => wa.art === 'eigenheit' && beteiligt.has(wa.id)).drache;
   if (blessurBis !== null) {
     const anlass = imWettbewerb(v.liga, v.disziplin, v.modus);
-    x = mitBlessur(x, s.woche, blessurBis, anlass);
-    s = mitZeitraumEreignis(s, { art: 'blessur', text: blessurText(x, anlass, blessurBis), drachenId: x.id });
+    x = mitBlessur(x, s.woche, blessurBis, anlass, tieraerztin !== null);
+    s = mitZeitraumEreignis(s, { art: 'blessur', text: blessurText(x, anlass, blessurBis, tieraerztin), drachenId: x.id });
   }
   s = mitDrache(s, x);
   if (gefuehrtVon) {

@@ -57,7 +57,7 @@ export {
   EIGENHEITEN, EIGENHEIT_WIRKUNG, BESCHAEFTIGUNGEN, ERFAHRUNG, LEBEN, VORLIEBEN_ERBGANG, VORLIEBEN_PRAEGUNG,
   type BindungsstufeDef, type StimmungDef, type TaetigkeitDef, type EigenheitDef, BLESSUR, BLESSUR_TEXTE,
 } from './daten/drachenleben.ts';
-export { blessurChance, blessurWochen, ziehBlessur, mitBlessur } from './blessur.ts';
+export { anwesendeTieraerztin, blessurChance, blessurWochen, ziehBlessur, mitBlessur } from './blessur.ts';
 export { EI_SCHALE, EI_MUSTER, EI_FORM, EI_ZEICHNUNG } from './daten/eier.ts';
 export {
   BESONDERE_TAGE, TECHNIKEN, TECHNIK, MEISTERTECHNIK, LEHRAUFTRAG, SCHAUVORBEREITUNG, BRUTPFLEGE_TAG, TAG_TEXTE, type TechnikDef,

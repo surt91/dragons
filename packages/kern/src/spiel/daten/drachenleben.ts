@@ -433,13 +433,17 @@ export const BLESSUR = {
   hoechstens: 0.35,
   wochen: [2, 3] as const,
   langsamUnter: 40,
+  /** Eine anwesende Tierärztin verkürzt die Schonung um so viele Wochen (Mindestdauer 1 Woche). */
+  tieraerztinKuerzung: 1,
 } as const;
 
-/** Texte zur Blessur (Platzhalter wie bei den Ausflügen, dazu `{woche}`, `{anlass}`). */
+/** Texte zur Blessur (Platzhalter wie bei den Ausflügen, dazu `{woche}`, `{anlass}`, `{tieraerztin}`). */
 export const BLESSUR_TEXTE = {
   schonung: '{name} hat eine Blessur und wird geschont; ab Woche {woche} ist {er} wieder einsatzbereit.',
   lebensbuch: 'Blessur {anlass}: {er} wird ein paar Wochen geschont.',
   ereignis: '{name} hat sich {anlass} eine Blessur geholt; ab Woche {woche} ist {er} wieder einsatzbereit.',
+  ereignisVersorgt: '{name} hat sich {anlass} eine Blessur geholt; {tieraerztin} versorgt {ihn}, sodass {er} schon ab Woche {woche} wieder einsatzbereit ist.',
+  versorgt: '{tieraerztin} versorgt die Blessur von {name}; ab Woche {woche} ist {er} wieder einsatzbereit.',
   geheilt: '{name} ist wieder ganz gesund.',
 } as const;
 

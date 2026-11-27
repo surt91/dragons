@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import {
   BINDUNG, DISZIPLIN, type Drache, EIGENHEITEN, LEBEN, type Spielstand, WOCHEN_JE_JAHR, ahnengalerie, altAbWochen, altersfaktor,
-  auspraegung, beendeWoche, beginneAusflug, benenneDrache, bindungsstufe, eigeneDrachen, freieWiesenplaetze, lebensabschnitt,
-  lebensendeAlter, lebensphase, legePlanAn, phaenotypVon, setzeSchwerpunkt, setzeZuwendung, type Schwerpunkt, pruefeName, pruefeRuhestand, ruhestaendler,
-  schickeInRuhestand, setzeGenotyp, sichtbareInfo, unterbringung, verborgenes, verpaareDrachen, waehleImAusflug, weisePlanZu,
+  anwesendeTieraerztin, auspraegung, beendeWoche, beginneAusflug, benenneDrache, bindungsstufe, blessurWochen, eigeneDrachen,
+  freieWiesenplaetze, lebensabschnitt, lebensendeAlter, lebensphase, legePlanAn, mitBlessur, phaenotypVon, pruefeName,
+  pruefeRuhestand, ruhestaendler, schickeAufFortbildung, schickeInRuhestand, setzeGenotyp, setzeSchwerpunkt, setzeZuwendung,
+  type Schwerpunkt, sichtbareInfo, stellePersonalEin, unterbringung, verborgenes, verpaareDrachen, waehleImAusflug, weisePlanZu,
   VORLIEBEN_PRAEGUNG, erzeugeZufall,
 } from '../../src/index.ts';
 import { praegeLieblingsfutter } from '../../src/spiel/drachenleben.ts';
@@ -480,5 +481,44 @@ describe('Eigenheiten-Katalog (24 Einträge)', () => {
     }
     expect(trefferNeutral).toBeGreaterThan(40);
     expect(trefferZaeh).toBeLessThan(trefferNeutral * 0.7);
+  });
+});
+
+describe('Tierärztin und Blessur-Schonung', () => {
+  it('verkürzt die Schonung um eine Woche (auf mindestens eine Woche) bei direkter Entstehung und nachträglich im Wochenlauf', () => {
+    expect(blessurWochen(50, false)).toBe(2);
+    expect(blessurWochen(50, true)).toBe(1);
+    expect(blessurWochen(30, false)).toBe(3);
+    expect(blessurWochen(30, true)).toBe(2);
+
+    let { s, a } = zweiTiere(51);
+    s = { ...s, gestuet: { ...s.gestuet, geld: 2000 } };
+    expect(anwesendeTieraerztin(s)).toBeNull();
+    // Drache holt sich eine 3-Wochen-Blessur ohne Tierärztin
+    s = aendereDrache(s, a, mitBlessur(s.drachen[a]!, s.woche, s.woche + 4, 'im Dorfkampf'));
+    // Tierärztin einstellen → im nächsten Wochenwechsel verkürzt sie die Blessur einmalig um 1 Woche
+    s = stellePersonalEin(s, 'tieraerztin-hella');
+    expect(anwesendeTieraerztin(s)?.id).toBe('tieraerztin-hella');
+    const r1 = beendeWoche(s);
+    expect(r1.stand.drachen[a]!.blessur).toEqual({ seit: s.woche, bis: s.woche + 3, versorgt: true });
+    expect(r1.bericht.ereignisse.some((e) => e.art === 'blessur' && e.drachenId === a && e.text.includes('Tierärztin Hella'))).toBe(true);
+    // Keine zweite Verkürzung in der Folgewoche
+    const r2 = beendeWoche(r1.stand);
+    expect(r2.stand.drachen[a]!.blessur?.bis).toBe(s.woche + 3);
+    // In Woche s.woche + 3 ist der Drache wieder gesund
+    const r3 = beendeWoche(r2.stand);
+    expect(r3.stand.drachen[a]!.blessur).toBeUndefined();
+  });
+
+  it('auf Fortbildung verkürzt die Tierärztin keine Blessuren', () => {
+    let { s, a } = zweiTiere(52);
+    s = { ...s, gestuet: { ...s.gestuet, geld: 2000 } };
+    s = stellePersonalEin(s, 'tieraerztin-hella');
+    s = schickeAufFortbildung(s, 'tieraerztin-hella');
+    expect(anwesendeTieraerztin(s)).toBeNull();
+    s = aendereDrache(s, a, mitBlessur(s.drachen[a]!, s.woche, s.woche + 4, 'im Dorfkampf'));
+    const r = beendeWoche(s);
+    expect(r.stand.drachen[a]!.blessur?.bis).toBe(s.woche + 4);
+    expect(r.stand.drachen[a]!.blessur?.versorgt).toBeUndefined();
   });
 });

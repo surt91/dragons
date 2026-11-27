@@ -21,7 +21,7 @@
   /** Persönlicher Gruß nach Kennung (optional, überschreibt den Gruß der Rolle). */
   const GRUSS_NACH_ID: Readonly<Partial<Record<string, string>>> = {
     [STALLBURSCHE.id]: '„Die Tröge sind voll, und Eure Starts führe ich gern.“',
-    'tieraerztin-hella': '„Erbkrankheiten verraten sich mir meist schon am Blut.“',
+    'tieraerztin-hella': '„Erbkrankheiten verraten sich mir meist schon am Blut – und nach einer Blessur bringe ich Eure Tiere schneller wieder auf die Beine.“',
     [KUNDSCHAFTERIN_ID]: '„Ich kenne die Pässe und Inseln – sagt Bescheid, wenn ein Drache ausziehen soll.“',
   };
 

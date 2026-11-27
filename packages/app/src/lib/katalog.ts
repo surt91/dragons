@@ -74,7 +74,7 @@ export const KATALOG = {
   schiesstechnik: e('drachen', 'Schießtechniken', 'Atemruhe, Hoher Bogen und Volle Ladung helfen im Zielschießen, jede auf ihrer Zielbahn.', ['zielbahn', 'technik']),
   kampftechnik: e('drachen', 'Kampftechniken', 'Rammstoß, Kurzer Atem und Schweiffinte sparen Kraft für Vorstoß, Odem oder Ausweichen, jede unter ihrer Ringregel.', ['ringregel', 'technik']),
   ruhigesAuge: e('drachen', 'Ruhiges Auge', 'Meistertechnik des Arenameisters: Einmal je Kampf sieht dein Drache, was der Gegner wirklich vorhat. Diese Ansage ist dann sicher.', ['meistertechnik', 'kampfFinte']),
-  blessur: e('drachen', 'Blessur und Schonung', 'Nach einer klaren Niederlage im Kampf holt sich ein Drache selten eine leichte Blessur. Dann wird er einige Wochen geschont: kein Start, kein Training, keine Expedition. Pflege und Spiel gehen weiter.', ['kampf']),
+  blessur: e('drachen', 'Blessur und Schonung', 'Nach einer klaren Niederlage im Kampf holt sich ein Drache selten eine leichte Blessur. Dann wird er einige Wochen geschont: kein Start, kein Training, keine Expedition. Pflege und Spiel gehen weiter. Eine angestellte Tierärztin verkürzt die Schonung.', ['kampf']),
   bodentechnik: e('drachen', 'Bodentechniken', 'Schnellstoß, Gleichschritt und Geröllgang helfen im Bodenrennen. Lernen kann sie nur ein Drache, der am Boden startet.', ['bodenrennen', 'technik']),
   erfahrung: e('drachen', 'Erfahrung', 'Jeder Start macht einen Drachen erfahrener, gute Plätze noch mehr. Erfahrung hebt seine Leistung ein wenig.'),
   werte: e('drachen', 'Werte', 'Was ein Drache heute kann. Ohne Messstand siehst du nur grobe Stufen.', ['potenzial', 'messstand']),

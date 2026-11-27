@@ -34,9 +34,11 @@ export type Rennklasse = 'flug' | 'boden';
 export type Bindungsstufe = 'scheu' | 'vertraut' | 'verbunden' | 'seelenband';
 
 export type EigenheitId =
-  | 'angeber' | 'lampenfieber' | 'draufgaenger' | 'eitel' | 'sonnenanbeter' | 'gesellig' | 'anhaenglich'
-  | 'eigensinnig' | 'naschkatze' | 'lernbegierig' | 'faulpelz' | 'beschuetzer' | 'fuersorglich'
-  | 'schmetterlingsjaeger' | 'schnarcher' | 'sternengucker';
+  | 'angeber' | 'lampenfieber' | 'draufgaenger' | 'scharfschuetze' | 'kaempferherz'
+  | 'eitel' | 'sonnenanbeter' | 'winterkind' | 'gesellig' | 'einzelgaenger' | 'genuegsam'
+  | 'anhaenglich' | 'eigensinnig' | 'naschkatze' | 'lernbegierig' | 'faulpelz'
+  | 'beschuetzer' | 'fuersorglich' | 'wasserratte' | 'zaeh'
+  | 'schmetterlingsjaeger' | 'schnarcher' | 'sternengucker' | 'schattenfaenger';
 
 /** Körperliche Leistungsattribute mit Ausprägung (entwickeln sich durch Wachstum und Training). */
 export type Leistungsattribut =

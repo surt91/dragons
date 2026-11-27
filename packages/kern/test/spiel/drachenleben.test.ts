@@ -1,12 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import {
-  BINDUNG, type Drache, EIGENHEITEN, LEBEN, type Spielstand, WOCHEN_JE_JAHR, ahnengalerie, altAbWochen, altersfaktor,
-  auspraegung, beendeWoche, benenneDrache, bindungsstufe, eigeneDrachen, freieWiesenplaetze, lebensabschnitt,
+  BINDUNG, DISZIPLIN, type Drache, EIGENHEITEN, LEBEN, type Spielstand, WOCHEN_JE_JAHR, ahnengalerie, altAbWochen, altersfaktor,
+  auspraegung, beendeWoche, beginneAusflug, benenneDrache, bindungsstufe, eigeneDrachen, freieWiesenplaetze, lebensabschnitt,
   lebensendeAlter, lebensphase, legePlanAn, phaenotypVon, setzeSchwerpunkt, setzeZuwendung, type Schwerpunkt, pruefeName, pruefeRuhestand, ruhestaendler,
-  schickeInRuhestand, setzeGenotyp, sichtbareInfo, unterbringung, verborgenes, verpaareDrachen, weisePlanZu,
+  schickeInRuhestand, setzeGenotyp, sichtbareInfo, unterbringung, verborgenes, verpaareDrachen, waehleImAusflug, weisePlanZu,
   VORLIEBEN_PRAEGUNG, erzeugeZufall,
 } from '../../src/index.ts';
 import { praegeLieblingsfutter } from '../../src/spiel/drachenleben.ts';
+import { ziehBlessur } from '../../src/spiel/blessur.ts';
+import { korridorEinfluesse } from '../../src/spiel/wettbewerb-wertung.ts';
 import { aendereDrache, eineWoche, fuegeTierHinzu, leeresGestuet, wochen } from './hilfen.ts';
 
 /** Eine Woche mit den angegebenen Schwerpunkten (früher Tagewerke). */
@@ -44,8 +46,8 @@ describe('Bindung', () => {
 
   it('wächst durch Zuwendung, in der Aufzucht deutlich schneller; mehrere Tagewerke je Woche abnehmend', () => {
     let s = leeresGestuet(2);
-    const jung = fuegeTierHinzu(s, { geschlecht: 'weiblich', alter: 3, aenderung: { bindung: 30 } });
-    const alt = fuegeTierHinzu(jung.stand, { geschlecht: 'maennlich', alter: 40, aenderung: { bindung: 30 } });
+    const jung = fuegeTierHinzu(s, { geschlecht: 'weiblich', alter: 3, aenderung: { bindung: 30, eigenheiten: [] } });
+    const alt = fuegeTierHinzu(jung.stand, { geschlecht: 'maennlich', alter: 40, aenderung: { bindung: 30, eigenheiten: [] } });
     s = alt.stand;
     const n = mitTagewerken(s, [{ taetigkeit: 'spielen', ziel: jung.id }, { taetigkeit: 'spielen', ziel: alt.id }]);
     const zuwachsJung = n.drachen[jung.id]!.bindung - 30;
@@ -381,5 +383,102 @@ describe('Prägung des Lieblingsfutters in der Aufzucht', () => {
     expect(praegeLieblingsfutter(bekannt, erzeugeZufall(1))).toBe(bekannt);
     const ohne = { ...d, praegung: { ...d.praegung, futter: {} } };
     expect(praegeLieblingsfutter(ohne, erzeugeZufall(1))).toBe(ohne);
+  });
+});
+
+describe('Eigenheiten-Katalog (24 Einträge)', () => {
+  it('umfasst 24 Eigenheiten mit symmetrischen Ausschlüssen und deckt alle vier Disziplinen ab', () => {
+    const alle = Object.values(EIGENHEITEN);
+    expect(alle).toHaveLength(24);
+    for (const def of alle) {
+      for (const gegen of def.ausschluss ?? []) {
+        expect(EIGENHEITEN[gegen].ausschluss ?? []).toContain(def.id);
+      }
+    }
+    expect(DISZIPLIN.schau.eigenheit?.id).toBe('angeber');
+    expect(DISZIPLIN.rennen.eigenheit?.id).toBe('draufgaenger');
+    expect(DISZIPLIN.zielschiessen.eigenheit?.id).toBe('scharfschuetze');
+    expect(DISZIPLIN.kampf.eigenheit?.id).toBe('kaempferherz');
+  });
+
+  it('Scharfschütze und Kämpferherz wirken in Zielschießen bzw. Kampf', () => {
+    let { s, a } = zweiTiere(41);
+    s = aendereDrache(s, a, {
+      eigenheiten: [
+        { id: 'scharfschuetze', aufgedeckt: { woche: 0, quelle: 'spielen' } },
+        { id: 'kaempferherz', aufgedeckt: { woche: 0, quelle: 'spielen' } },
+      ],
+    });
+    const d = s.drachen[a]!;
+    const schiessen = korridorEinfluesse(s, d, { id: 'v1', woche: 2, festtag: 'f1', name: 'Dorfschießen', disziplin: 'zielschiessen', liga: 'dorf', meisterschaft: false, modus: 'feld', startgebuehr: 0, preisgeld: [0, 0, 0], rufMindestens: 0 });
+    const kampf = korridorEinfluesse(s, d, { id: 'v2', woche: 2, festtag: 'f1', name: 'Dorfkampf', disziplin: 'kampf', liga: 'dorf', meisterschaft: false, modus: 'liga', startgebuehr: 0, preisgeld: [0, 0, 0], rufMindestens: 0 });
+    expect(schiessen.some((e) => e.eigenheit === 'scharfschuetze' && e.o > 0)).toBe(true);
+    expect(kampf.some((e) => e.eigenheit === 'kaempferherz' && e.o > 0)).toBe(true);
+  });
+
+  it('Einzelgänger, Winterkind und Genügsam wirken auf die Stimmung', () => {
+    let s = leeresGestuet(42);
+    const eins = fuegeTierHinzu(s, { geschlecht: 'weiblich', alter: 40 });
+    s = eins.stand;
+    const d0 = s.drachen[eins.id]!;
+    // Einzelgänger allein im Stall mit 1× Spielen: kein Allein-Abzug → zufrieden (neutral: ruhig)
+    const alleinNeutral = mitTagewerken(aendereDrache(s, eins.id, {
+      eigenheiten: [],
+      vorlieben: { ...d0.vorlieben, lieblingsfutter: 'kohle', abneigung: 'beeren' },
+    }), [{ taetigkeit: 'spielen', ziel: eins.id }]).drachen[eins.id]!.stimmung;
+    const alleinEinzel = mitTagewerken(aendereDrache(s, eins.id, {
+      eigenheiten: [{ id: 'einzelgaenger', aufgedeckt: null }],
+      vorlieben: { ...d0.vorlieben, lieblingsfutter: 'kohle', abneigung: 'beeren' },
+    }), [{ taetigkeit: 'spielen', ziel: eins.id }]).drachen[eins.id]!.stimmung;
+    expect(alleinNeutral).toBe('ruhig');
+    expect(alleinEinzel).toBe('zufrieden');
+
+    // Genügsam: Abneigungsfutter drückt die Stimmung nicht (mit 1× Spielen: zufrieden statt ruhig)
+    const zwei = fuegeTierHinzu(s, { geschlecht: 'maennlich', alter: 40 });
+    const p = legePlanAn(zwei.stand, { name: 'Beerenkost', futter: { beeren: 4, fisch: 2 }, training: null });
+    const mitPlan = weisePlanZu(p.stand, p.planId, [eins.id]);
+    const abneigungOhne = mitTagewerken(aendereDrache(mitPlan, eins.id, {
+      eigenheiten: [],
+      vorlieben: { ...d0.vorlieben, lieblingsfutter: 'kohle', abneigung: 'beeren' },
+    }), [{ taetigkeit: 'spielen', ziel: eins.id }]).drachen[eins.id]!.stimmung;
+    const abneigungGenuegsam = mitTagewerken(aendereDrache(mitPlan, eins.id, {
+      eigenheiten: [{ id: 'genuegsam', aufgedeckt: null }],
+      vorlieben: { ...d0.vorlieben, lieblingsfutter: 'kohle', abneigung: 'beeren' },
+    }), [{ taetigkeit: 'spielen', ziel: eins.id }]).drachen[eins.id]!.stimmung;
+    expect(abneigungOhne).toBe('ruhig');
+    expect(abneigungGenuegsam).toBe('zufrieden');
+
+    // Winterkind: im Winter zufrieden (+1), im Sommer nur ruhig (−1) bzw. mit Erschöpfung missmutig
+    const basis = aendereDrache(zwei.stand, eins.id, {
+      eigenheiten: [{ id: 'winterkind', aufgedeckt: null }],
+      vorlieben: { ...d0.vorlieben, lieblingsfutter: 'kohle', abneigung: 'beeren' },
+    });
+    const sommer = beendeWoche({ ...basis, woche: 6 }).stand.drachen[eins.id]!.stimmung;
+    const winter = beendeWoche({ ...basis, woche: 18 }).stand.drachen[eins.id]!.stimmung;
+    expect(sommer).toBe('ruhig');
+    expect(winter).toBe('zufrieden');
+  });
+
+  it('Wasserratte gewinnt an der Küste mehr Bindung', () => {
+    let { s, a } = zweiTiere(43);
+    const neutral = aendereDrache(s, a, { bindung: 30, eigenheiten: [] });
+    const ratte = aendereDrache(s, a, { bindung: 30, eigenheiten: [{ id: 'wasserratte', aufgedeckt: null }] });
+    const rNeutral = waehleImAusflug(beginneAusflug(neutral, a, 'kueste').stand, 0);
+    const rRatte = waehleImAusflug(beginneAusflug(ratte, a, 'kueste').stand, 0);
+    expect(rRatte.stand.drachen[a]!.bindung).toBeGreaterThan(rNeutral.stand.drachen[a]!.bindung);
+  });
+
+  it('Zäh senkt die Wahrscheinlichkeit einer Blessur deutlich', () => {
+    const { s, a } = zweiTiere(44);
+    const neutral = { ...s.drachen[a]!, eigenheiten: [] };
+    const zaeh = { ...s.drachen[a]!, eigenheiten: [{ id: 'zaeh' as const, aufgedeckt: null }] };
+    let trefferNeutral = 0;
+    let trefferZaeh = 0;
+    for (let i = 0; i < 400; i++) {
+      if (ziehBlessur(i, 'test', neutral, 3, 10) !== null) trefferNeutral++;
+      if (ziehBlessur(i, 'test', zaeh, 3, 10) !== null) trefferZaeh++;
+    }
+    expect(trefferNeutral).toBeGreaterThan(40);
+    expect(trefferZaeh).toBeLessThan(trefferNeutral * 0.7);
   });
 });

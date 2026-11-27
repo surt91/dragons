@@ -6,8 +6,8 @@
  * Zufall: je Anlass ein eigener, benannter Strom aus dem Weltsamen (`festerZufall(seed, 'blessur:…')`), kein bestehender
  * Strom wird geteilt. Riskante Wahlen in Abenteuern können später dieselbe Funktion nutzen.
  */
-import { BLESSUR, BLESSUR_TEXTE } from './daten/drachenleben.ts';
-import { mitLebensbuch } from './drachenleben.ts';
+import { BLESSUR, BLESSUR_TEXTE, EIGENHEIT_WIRKUNG } from './daten/drachenleben.ts';
+import { hatEigenheit, mitLebensbuch } from './drachenleben.ts';
 import { auspraegung, festerZufall, fuelleText, kalender, mitDrache, phaenotypVon } from './grundlagen.ts';
 import type { Drache, Ereignis, Spielstand } from './typen.ts';
 
@@ -30,7 +30,7 @@ export function blessurWochen(konstitution: number): number {
  */
 export function ziehBlessur(seed: number, schluessel: string, d: Drache, rueckstand: number, woche: number): number | null {
   const konstitution = auspraegung(d, woche, phaenotypVon(d)).konstitution;
-  const chance = blessurChance(rueckstand, konstitution);
+  const chance = blessurChance(rueckstand, konstitution) * (hatEigenheit(d, 'zaeh') ? EIGENHEIT_WIRKUNG.zaehBlessur : 1);
   if (chance <= 0 || !festerZufall(seed, `blessur:${schluessel}`).chance(chance)) return null;
   // Geschont in den Wochen nach dem Kampf: Bei zwei Wochen ist der Drache zum nächsten Festtag wieder da, bei drei nicht.
   return woche + 1 + blessurWochen(konstitution);

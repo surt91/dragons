@@ -84,22 +84,30 @@ function stimmungsWert(
   let w = 0;
   const imPlan = (f: FutterId) => (planFutter[f] ?? 0) > 0;
   if (imPlan(d.vorlieben.lieblingsfutter)) w += STIMMUNG.lieblingsfutter * (hatEigenheit(d, 'naschkatze') ? 2 : 1);
-  if (imPlan(d.vorlieben.abneigung)) w += STIMMUNG.abneigung;
+  if (imPlan(d.vorlieben.abneigung) && !hatEigenheit(d, 'genuegsam')) w += STIMMUNG.abneigung;
   if (z) w += Math.min(STIMMUNG.zuwendungMax, z.stimmung * STIMMUNG.zuwendung);
   if (zustand.uebertrainiert) w += STIMMUNG.uebertrainiert;
   else if (d.erschoepfung >= 0.6) w += STIMMUNG.erschoepft;
   if (krank) w += STIMMUNG.krank;
   if (zustand.verdauung) w += STIMMUNG.verdauung;
   const andere = d.status === 'ruhestand' ? u.mentoren.length - 1 + u.stallTiere : u.stallTiere - 1;
-  if (andere <= 0) w += STIMMUNG.allein * (hatEigenheit(d, 'gesellig') ? 2 : 1);
-  else if (hatEigenheit(d, 'gesellig') && andere >= STIMMUNG.geselligAb) w += STIMMUNG.gesellig;
+  if (andere <= 0) {
+    if (!hatEigenheit(d, 'einzelgaenger')) w += STIMMUNG.allein * (hatEigenheit(d, 'gesellig') ? 2 : 1);
+  } else if (andere >= STIMMUNG.geselligAb) {
+    if (hatEigenheit(d, 'gesellig')) w += STIMMUNG.gesellig;
+    if (hatEigenheit(d, 'einzelgaenger')) w += STIMMUNG.einzelgaengerVoll;
+  }
   if (u.notunterbringung.has(d.id)) w += STIMMUNG.ueberbelegt;
   if (d.status === 'stall' && phase !== 'schluepfling') w += STIMMUNG.stallStufe[u.stallStufe] ?? 0;
   if (d.status === 'ruhestand') w += 0.5;
+  const jz = kalender(woche).jahreszeit;
   if (hatEigenheit(d, 'sonnenanbeter')) {
-    const jz = kalender(woche).jahreszeit;
     if (jz === 'sommer') w += STIMMUNG.sonnenanbeterSommer;
     if (jz === 'winter') w += STIMMUNG.sonnenanbeterWinter;
+  }
+  if (hatEigenheit(d, 'winterkind')) {
+    if (jz === 'winter') w += STIMMUNG.winterkindWinter;
+    if (jz === 'sommer') w += STIMMUNG.winterkindSommer;
   }
   return w;
 }

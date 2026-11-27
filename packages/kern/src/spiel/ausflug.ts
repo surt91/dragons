@@ -36,7 +36,7 @@ import { PROBEN_KULISSEN, type ProbenDisziplin } from './daten/minispiele.ts';
 import { AUSFLUG_SZENEN } from './daten/schatzsuchen.ts';
 import { type ProbenAusfuehrung, type ProbenErgebnis, werteProbeAus } from './abenteuer-probe.ts';
 import { alleErfuellt, fehlendeGegenstaende, fehltText, szeneMoeglich, voraussetzungErfuellt } from './voraussetzungen.ts';
-import { TAETIGKEITEN } from './daten/drachenleben.ts';
+import { EIGENHEIT_WIRKUNG, STIMMUNGEN, TAETIGKEITEN } from './daten/drachenleben.ts';
 import { DISZIPLIN_NAMEN } from './daten/wettbewerb.ts';
 import { reitGrund } from './bindungsmomente.ts';
 import {
@@ -50,7 +50,6 @@ import { auspraegung, fuelleText, hauptart, istEigen, lebensphase, mitDrache, zu
 import { BESONDERE_FUNDSTUECKE } from './daten/trophaeenzimmer.ts';
 import { nimmFundstueckAuf } from './fundstuecke.ts';
 import { nimmGluecksbringerAuf } from './gluecksbringer.ts';
-import { STIMMUNGEN } from './daten/drachenleben.ts';
 import { type Ausflugsstand, type Drache, type Spielstand, Spielfehler } from './typen.ts';
 
 import { abwesenheitsGrund } from './unterwegs.ts';
@@ -352,22 +351,24 @@ export function waehleImAusflug(
   const wirkungen: string[] = [];
   if (probe) wirkungen.push(`${probe.name}: ${probe.gelungen ? 'gelungen' : 'misslungen'}`);
 
-  // Bindung: der Ausflug selbst (nicht noch einmal in einer Folgeszene am selben Tag) und die Wahl.
-  const b = tagesBindung(d, s.woche, (a.folge ? 0 : TAETIGKEITEN.ausflug.bindung) + (e.bindung ?? 0));
+  // Bindung: der Ausflug selbst (nicht noch einmal in einer Folgeszene am selben Tag) und die Wahl; Wasserratten gewinnen an Küste und Bergsee mehr.
+  const amWasser = EIGENHEIT_WIRKUNG.wasserratteZiele.includes(def.ziel);
+  const wasserFaktor = amWasser && hatEigenheit(d, 'wasserratte') ? EIGENHEIT_WIRKUNG.wasserratteFaktor : 1;
+  const b = tagesBindung(d, s.woche, ((a.folge ? 0 : TAETIGKEITEN.ausflug.bindung) + (e.bindung ?? 0)) * wasserFaktor);
   d = b.drache;
   wirkungen.push(`Bindung +${zahlText(b.zuwachs)}`);
   if (e.erfahrung) {
-    const x = erfahrungsZuwachs(d.erfahrung[e.erfahrung.disziplin], e.erfahrung.wert);
+    const x = erfahrungsZuwachs(d.erfahrung[e.erfahrung.disziplin], e.erfahrung.wert * wasserFaktor);
     d = { ...d, erfahrung: { ...d.erfahrung, [e.erfahrung.disziplin]: Math.min(100, d.erfahrung[e.erfahrung.disziplin] + x) } };
     if (x > 0) wirkungen.push(`Erfahrung ${DISZIPLIN_NAMEN[e.erfahrung.disziplin]} +${zahlText(x)}`);
   }
   if (e.erschoepfung) d = { ...d, erschoepfung: Math.min(1, Math.round((d.erschoepfung + e.erschoepfung) * 10000) / 10000) };
 
-  // Entdecken: zuerst, was zur Szene passt.
+  // Entdecken: zuerst, was zur Szene passt (am Wasser auch „Wasserratte“).
   let entdeckung: string | null = null;
   if (e.aufdecken) {
     const p = def.passtZu;
-    const passend = (v: Verborgenes) => (v.art === 'eigenheit' && (p?.eigenheiten ?? []).includes(v.id))
+    const passend = (v: Verborgenes) => (v.art === 'eigenheit' && ((p?.eigenheiten ?? []).includes(v.id) || (amWasser && v.id === 'wasserratte')))
       || (v.art === 'vorliebe' && v.vorliebe === 'beschaeftigung' && (p?.beschaeftigung ?? []).includes(d.vorlieben.beschaeftigung));
     const auswahl = verborgenes(d).some(passend) ? passend : () => true;
     const r = deckeZufaelligAuf(d, strom.zufall, e.aufdecken, s.woche, 'ausflug', auswahl);

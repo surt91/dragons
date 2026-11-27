@@ -73,10 +73,8 @@ export const WETTBEWERBSMODUS = {
 export const DISZIPLIN = {
   schau: { genus: 'f', coach: 'Schau-Handler', eigenheit: { id: 'angeber', o: 0.02 }, schauvorbereitung: true, modus: 'feld' },
   rennen: { genus: 'n', coach: 'Flugjockey', eigenheit: { id: 'draufgaenger', o: 0.02 }, schauvorbereitung: false, modus: 'feld' },
-  // Eine eigene Eigenheit fürs Zielschießen kommt mit dem vollständigen Katalog der Eigenheiten (design/beobachtungen/wettbewerbe.md).
-  zielschiessen: { genus: 'n', coach: 'Schießmeister', eigenheit: null, schauvorbereitung: false, modus: 'feld' },
-  // Der Draufgänger wirkt im Rennen; eine eigene Eigenheit für den Kampf kommt mit dem Katalog der Eigenheiten.
-  kampf: { genus: 'm', coach: 'Arenameister', eigenheit: null, schauvorbereitung: false, modus: 'liga' },
+  zielschiessen: { genus: 'n', coach: 'Schießmeister', eigenheit: { id: 'scharfschuetze', o: 0.02 }, schauvorbereitung: false, modus: 'feld' },
+  kampf: { genus: 'm', coach: 'Arenameister', eigenheit: { id: 'kaempferherz', o: 0.02 }, schauvorbereitung: false, modus: 'liga' },
 } as const satisfies Readonly<Record<Disziplin, DisziplinDef>>;
 
 /**

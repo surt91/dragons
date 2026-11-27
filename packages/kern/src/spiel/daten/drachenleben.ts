@@ -97,11 +97,15 @@ export const STIMMUNG = {
   /** Gesellig: mindestens drei andere Drachen im Stall. */
   geselligAb: 3,
   gesellig: 1,
+  /** Einzelgänger: bei mindestens `geselligAb` anderen Drachen im Stall unruhig. */
+  einzelgaengerVoll: -1,
   ueberbelegt: -1,
   /** Stallausbau hebt die Stimmung leicht (je Stufe 1–3). */
   stallStufe: [0, 0, 0.5, 1] as readonly number[],
   sonnenanbeterSommer: 1,
   sonnenanbeterWinter: -1,
+  winterkindWinter: 1,
+  winterkindSommer: -1,
 } as const;
 
 // ---------------------------------------------------------------- Zuwendung (ADR 0013)
@@ -190,7 +194,7 @@ export interface EigenheitDef {
   readonly beschreibung: string;
   /** Spielwirkung in Worten; `null` bei rein charmanten Eigenheiten. */
   readonly wirkung: string | null;
-  readonly bereich: 'schau' | 'rennen' | 'wettbewerb' | 'stimmung' | 'bindung' | 'training' | 'brut' | 'charme';
+  readonly bereich: 'schau' | 'rennen' | 'zielschiessen' | 'kampf' | 'wettbewerb' | 'stimmung' | 'bindung' | 'training' | 'brut' | 'ausflug' | 'charme';
   /**
    * Neigung: Gewicht · exp(Σ k · Abweichung). Wesen und Brutpflege: (Wert − 50)/50;
    * Aufzucht (Zuwendung, Abwechslung): 2 · Grad − 1 mit Grad 0–1.
@@ -208,7 +212,7 @@ export const EIGENHEITEN: Readonly<Record<EigenheitId, EigenheitDef>> = {
   }),
   lampenfieber: E({
     id: 'lampenfieber', name: 'Lampenfieber', satz: 'hat Lampenfieber', bereich: 'wettbewerb', neigung: { mut: -1.2, gelassenheit: -0.6 },
-    ausschluss: ['angeber', 'draufgaenger'],
+    ausschluss: ['angeber', 'draufgaenger', 'scharfschuetze', 'kaempferherz'],
     beschreibung: 'Wird vor den ersten Auftritten einer Jahreszeit unruhig.',
     wirkung: 'Zeigt in den ersten zwei Starts jeder Jahreszeit etwas weniger.',
   }),
@@ -216,18 +220,40 @@ export const EIGENHEITEN: Readonly<Record<EigenheitId, EigenheitDef>> = {
     id: 'draufgaenger', name: 'Draufgänger', satz: 'ist ein Draufgänger', bereich: 'rennen', neigung: { mut: 1.2, aggression: 0.5 }, ausschluss: ['lampenfieber'],
     beschreibung: 'Fliegt jede Kurve enger als nötig.', wirkung: 'Zeigt im Rennen etwas mehr.',
   }),
+  scharfschuetze: E({
+    id: 'scharfschuetze', name: 'Scharfschütze', satz: 'ist ein Scharfschütze', bereich: 'zielschiessen', neigung: { intelligenz: 1, gelassenheit: 0.6 }, ausschluss: ['lampenfieber'],
+    beschreibung: 'Hält die Luft an und zielt noch auf den letzten Span.', wirkung: 'Zeigt im Zielschießen etwas mehr.',
+  }),
+  kaempferherz: E({
+    id: 'kaempferherz', name: 'Kämpferherz', satz: 'hat ein Kämpferherz', bereich: 'kampf', neigung: { mut: 1, aggression: 0.8 }, ausschluss: ['lampenfieber'],
+    beschreibung: 'Wächst im Ring über sich hinaus.', wirkung: 'Zeigt im Kampf etwas mehr.',
+  }),
   eitel: E({
     id: 'eitel', name: 'Eitel', satz: 'ist eitel', bereich: 'schau', neigung: { ehrgeiz: 0.5 },
     beschreibung: 'Bewundert sich in jeder Pfütze.', wirkung: 'Pflegen wirkt doppelt auf Glanz und Stimmung.',
   }),
   sonnenanbeter: E({
-    id: 'sonnenanbeter', name: 'Sonnenanbeter', satz: 'ist ein Sonnenanbeter', bereich: 'stimmung', neigung: { gelassenheit: 0.6 },
+    id: 'sonnenanbeter', name: 'Sonnenanbeter', satz: 'ist ein Sonnenanbeter', bereich: 'stimmung', neigung: { gelassenheit: 0.6 }, ausschluss: ['winterkind'],
     beschreibung: 'Liegt am liebsten in der Sonne.', wirkung: 'Im Sommer gut gelaunt, im Winter eher missmutig.',
   }),
+  winterkind: E({
+    id: 'winterkind', name: 'Winterkind', satz: 'ist ein Winterkind', bereich: 'stimmung', neigung: { gelassenheit: 0.4, mut: 0.4 }, ausschluss: ['sonnenanbeter'],
+    beschreibung: 'Blüht im Frost erst richtig auf.', wirkung: 'Im Winter gut gelaunt, im Sommer eher träge.',
+  }),
   gesellig: E({
-    id: 'gesellig', name: 'Gesellig', satz: 'ist gesellig', bereich: 'stimmung', neigung: { aggression: -1 },
+    id: 'gesellig', name: 'Gesellig', satz: 'ist gesellig', bereich: 'stimmung', neigung: { aggression: -1 }, ausschluss: ['einzelgaenger'],
     beschreibung: 'Braucht Gesellschaft im Stall.',
     wirkung: 'Froh mit vielen Drachen im Stall, allein missmutig.',
+  }),
+  einzelgaenger: E({
+    id: 'einzelgaenger', name: 'Einzelgänger', satz: 'ist ein Einzelgänger', bereich: 'stimmung', neigung: { gelassenheit: 0.5, aggression: 0.6 }, ausschluss: ['gesellig'],
+    beschreibung: 'Hat am liebsten seine Ruhe in der Box.',
+    wirkung: 'Allein im Stall gelassen, in einem vollen Stall eher unruhig.',
+  }),
+  genuegsam: E({
+    id: 'genuegsam', name: 'Genügsam', satz: 'ist genügsam', bereich: 'stimmung', neigung: { gelassenheit: 1 }, ausschluss: ['naschkatze'],
+    beschreibung: 'Nimmt auch einfaches Futter ohne Murren.',
+    wirkung: 'Verdirbt sich durch ungeliebtes Futter nicht die Laune.',
   }),
   anhaenglich: E({
     id: 'anhaenglich', name: 'Anhänglich', satz: 'ist anhänglich', bereich: 'bindung', neigung: { zuwendung: 1.2 }, ausschluss: ['eigensinnig'],
@@ -240,7 +266,7 @@ export const EIGENHEITEN: Readonly<Record<EigenheitId, EigenheitDef>> = {
     wirkung: 'Die Bindung wächst langsamer, ab „Verbunden“ hilft sie im Wettbewerb mehr.',
   }),
   naschkatze: E({
-    id: 'naschkatze', name: 'Naschkatze', satz: 'ist eine Naschkatze', bereich: 'bindung', neigung: { abwechslung: 1.2 },
+    id: 'naschkatze', name: 'Naschkatze', satz: 'ist eine Naschkatze', bereich: 'bindung', neigung: { abwechslung: 1.2 }, ausschluss: ['genuegsam'],
     beschreibung: 'Bettelt um Leckerbissen.', wirkung: 'Lieblingsfutter wirkt doppelt auf Stimmung und Bindung.',
   }),
   lernbegierig: E({
@@ -260,6 +286,16 @@ export const EIGENHEITEN: Readonly<Record<EigenheitId, EigenheitDef>> = {
     id: 'fuersorglich', name: 'Fürsorglich', satz: 'ist fürsorglich', bereich: 'brut', neigung: { brutpflege: 1.2 },
     beschreibung: 'Wacht über jedes Gelege.', wirkung: 'Eigene Eier schlüpfen öfter.',
   }),
+  wasserratte: E({
+    id: 'wasserratte', name: 'Wasserratte', satz: 'ist eine Wasserratte', bereich: 'ausflug', neigung: { mut: 0.4, gelassenheit: 0.4 },
+    beschreibung: 'Springt in jedes Wasser, das tief genug ist.',
+    wirkung: 'Ausflüge an Küste und Bergsee bringen mehr Bindung und Erfahrung.',
+  }),
+  zaeh: E({
+    id: 'zaeh', name: 'Zäh', satz: 'ist zäh', bereich: 'kampf', neigung: { mut: 0.6, gelassenheit: 0.6 },
+    beschreibung: 'Schüttelt Stöße einfach ab.',
+    wirkung: 'Holt sich nach einer Niederlage im Kampf seltener eine Blessur.',
+  }),
   schmetterlingsjaeger: E({
     id: 'schmetterlingsjaeger', name: 'Schmetterlingsjäger', satz: 'ist ein Schmetterlingsjäger', bereich: 'charme', neigung: {},
     beschreibung: 'Jagt im Sommer Schmetterlinge und erwischt nie einen.', wirkung: null,
@@ -271,6 +307,10 @@ export const EIGENHEITEN: Readonly<Record<EigenheitId, EigenheitDef>> = {
   sternengucker: E({
     id: 'sternengucker', name: 'Sternengucker', satz: 'ist ein Sternengucker', bereich: 'charme', neigung: { intelligenz: 0.4 },
     beschreibung: 'Liegt nachts lange wach und schaut in den Himmel.', wirkung: null,
+  }),
+  schattenfaenger: E({
+    id: 'schattenfaenger', name: 'Schattenfänger', satz: 'ist ein Schattenfänger', bereich: 'charme', neigung: { intelligenz: 0.5 },
+    beschreibung: 'Jagt im Abendlicht dem eigenen Schatten über den Hof nach.', wirkung: null,
   }),
 };
 
@@ -297,6 +337,11 @@ export const EIGENHEIT_WIRKUNG = {
   faulpelzErschoepfung: 0.7,
   fuersorglichMutter: 0.06,
   fuersorglichVater: 0.03,
+  /** Wasserratte: Faktor auf Bindung und Erfahrung bei Ausflügen an Küste und Bergsee. */
+  wasserratteFaktor: 1.5,
+  wasserratteZiele: ['kueste', 'bergsee'] as readonly string[],
+  /** Zäh: Faktor auf die Wahrscheinlichkeit einer Blessur nach einer klaren Niederlage im Kampf. */
+  zaehBlessur: 0.5,
 } as const;
 
 export const BESCHAEFTIGUNGEN: Readonly<Record<Beschaeftigung, { readonly name: string; readonly neigung: Readonly<Partial<Record<Neigung, number>>> }>> = {

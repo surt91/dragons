@@ -1,0 +1,16 @@
+{
+  "art": "schaustueck",
+  "schluessel": "trophaeenzimmer/bannstueck-windharfe-gebunden",
+  "stil": "papier-federaquarell",
+  "modell": "Nano Banana (Gemini)",
+  "datum": "2026-11-27",
+  "groesse": [
+    319,
+    500
+  ],
+  "roh_groesse": [
+    896,
+    1200
+  ],
+  "entscheidung": "Auftraggeber 2026-11-27 (L4 Bannstück Windharfe gebunden, ADR 0032)"
+}

@@ -2,7 +2,7 @@
 
 Zuerst lesen, wenn eine Sitzung neu einsteigt. Kurz halten: nur, was gerade läuft, was als Nächstes kommt und was beim Auftraggeber liegt. Alles andere steht in [Roadmap](roadmap.md), [Beobachtungen](beobachtungen/README.md) und den ADRs. Nach jedem abgeschlossenen Abschnitt aktualisieren; Erledigtes löschen, nicht sammeln.
 
-Stand: 2026-11-25, Entscheidungen zu Abenteuer-Katalog, 1.0-Umfang, Trophäen und `AGENTS.md`-Regeln festgehalten; **Rivalen-Begegnung mit Vorstellungs-Szene**, **Kampfturnier in Woche 11 mit Turnierpokalen** ([ADR 0034](entscheidungen/0034-kampfturnier.md)), **Horn-Abenteuer samt Beinamen und Fundstück** sowie **alle 37 bebilderten Ausflugsszenen** (L1, L2 und L3 vollständig, [ADR 0032](entscheidungen/0032-abenteuer-fuer-1-0-horn-bannstuecke-szenenbilder.md)) auf `main` und gepusht.
+Stand: 2026-11-27, alle vier Nacharbeiten aus den Entscheidungen vom 2026-11-25 (**Meistertitel-Dauer**, **Übungskampf zu zweit**, **Kundschafterin Merle als Personal**, **Trophäenzimmer-Wandplätze**) sowie neue Nano-Banana-Bilder (**Merle**, **Gründungsurkunde**, Vorab-Porträts **Odila/Farbkundler/Anatomin/Malerin** und **4/5 Bannstücke für L4** in `manifest.json`; offen für L4 nach Quota-Reset: `bannstueck-laterne-geloest` + 11 Szenenbilder) auf `main` und gepusht.
 
 ## Gerade in Arbeit
 

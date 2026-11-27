@@ -2918,6 +2918,25 @@
     "hoehe": 900,
     "quelle": "werkzeuge/raeume/abschnitte.py: labor-werkecke-3 werkecke s4"
   },
+  "portraets/anatomin": {
+    "datei": "portraets/anatomin.webp",
+    "art": "sprite",
+    "breite": 448,
+    "hoehe": 600,
+    "fuss": [
+      0.4701,
+      1.0
+    ],
+    "stand": [
+      0.0,
+      1.0
+    ],
+    "schwerpunkt": [
+      0.5061,
+      0.5976
+    ],
+    "quelle": "Nano Banana: portraets/anatomin"
+  },
   "portraets/arenameister-bruno": {
     "datei": "portraets/arenameister-bruno.webp",
     "art": "sprite",
@@ -2936,6 +2955,25 @@
       0.6301
     ],
     "quelle": "werkzeuge/raeume/figuren_freistellen.py: portraets/arenameister-bruno arenameister-bruno-portraet-s7"
+  },
+  "portraets/farbkundler": {
+    "datei": "portraets/farbkundler.webp",
+    "art": "sprite",
+    "breite": 446,
+    "hoehe": 600,
+    "fuss": [
+      0.4247,
+      1.0
+    ],
+    "stand": [
+      0.0,
+      1.0
+    ],
+    "schwerpunkt": [
+      0.4943,
+      0.6024
+    ],
+    "quelle": "Nano Banana: portraets/farbkundler"
   },
   "portraets/feinmechaniker": {
     "datei": "portraets/feinmechaniker.webp",
@@ -3069,6 +3107,44 @@
       0.5997
     ],
     "quelle": "Nano Banana: portraets/kundschafterin-merle"
+  },
+  "portraets/malerin": {
+    "datei": "portraets/malerin.webp",
+    "art": "sprite",
+    "breite": 447,
+    "hoehe": 600,
+    "fuss": [
+      0.3876,
+      1.0
+    ],
+    "stand": [
+      0.0,
+      1.0
+    ],
+    "schwerpunkt": [
+      0.4868,
+      0.557
+    ],
+    "quelle": "Nano Banana: portraets/malerin"
+  },
+  "portraets/odila": {
+    "datei": "portraets/odila.webp",
+    "art": "sprite",
+    "breite": 458,
+    "hoehe": 600,
+    "fuss": [
+      0.4962,
+      1.0
+    ],
+    "stand": [
+      0.0,
+      1.0
+    ],
+    "schwerpunkt": [
+      0.519,
+      0.5999
+    ],
+    "quelle": "Nano Banana: portraets/odila"
   },
   "portraets/schiessmeister-konrad": {
     "datei": "portraets/schiessmeister-konrad.webp",
@@ -4540,6 +4616,82 @@
     "breite": 2800,
     "hoehe": 900,
     "quelle": "werkzeuge/raeume/umbau.py: trainingsplatz-schuppen s7"
+  },
+  "trophaeenzimmer/bannstueck-glocke-gebunden": {
+    "datei": "trophaeenzimmer/bannstueck-glocke-gebunden.webp",
+    "art": "sprite",
+    "breite": 359,
+    "hoehe": 500,
+    "fuss": [
+      0.4922,
+      1.0
+    ],
+    "stand": [
+      0.0,
+      1.0
+    ],
+    "schwerpunkt": [
+      0.4993,
+      0.5566
+    ],
+    "quelle": "Nano Banana: trophaeenzimmer/bannstueck-glocke-gebunden"
+  },
+  "trophaeenzimmer/bannstueck-glocke-geloest": {
+    "datei": "trophaeenzimmer/bannstueck-glocke-geloest.webp",
+    "art": "sprite",
+    "breite": 368,
+    "hoehe": 500,
+    "fuss": [
+      0.4999,
+      1.0
+    ],
+    "stand": [
+      0.0,
+      1.0
+    ],
+    "schwerpunkt": [
+      0.5003,
+      0.5138
+    ],
+    "quelle": "Nano Banana: trophaeenzimmer/bannstueck-glocke-geloest"
+  },
+  "trophaeenzimmer/bannstueck-laterne-gebunden": {
+    "datei": "trophaeenzimmer/bannstueck-laterne-gebunden.webp",
+    "art": "sprite",
+    "breite": 282,
+    "hoehe": 500,
+    "fuss": [
+      0.5006,
+      1.0
+    ],
+    "stand": [
+      0.0,
+      1.0
+    ],
+    "schwerpunkt": [
+      0.4952,
+      0.5495
+    ],
+    "quelle": "Nano Banana: trophaeenzimmer/bannstueck-laterne-gebunden"
+  },
+  "trophaeenzimmer/bannstueck-windharfe-gebunden": {
+    "datei": "trophaeenzimmer/bannstueck-windharfe-gebunden.webp",
+    "art": "sprite",
+    "breite": 319,
+    "hoehe": 500,
+    "fuss": [
+      0.4703,
+      1.0
+    ],
+    "stand": [
+      0.0,
+      1.0
+    ],
+    "schwerpunkt": [
+      0.4731,
+      0.4992
+    ],
+    "quelle": "Nano Banana: trophaeenzimmer/bannstueck-windharfe-gebunden"
   },
   "trophaeenzimmer/ehrenhalle-1": {
     "datei": "trophaeenzimmer/ehrenhalle-1.webp",

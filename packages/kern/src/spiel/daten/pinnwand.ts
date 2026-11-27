@@ -83,7 +83,7 @@ export const PINNWAND = {
  * Briefe selbst zählt. Vollständig über alle Briefarten.
  */
 export const PINNWAND_BRIEF = {
-  verband: true, rueckkehr: true,
+  verband: true, rueckkehr: true, auftrag: true, deckanfrage: true,
   urkunde: false, ehrung: false, einladung: false, schlupfbrief: false, halterbrief: false, abschied: false, zeitraum: false,
   wochenbrief: false, mitteilung: false, bindungsmoment: false, unterwegs: false, rivale: false,
 } as const satisfies Readonly<Record<BriefArt, boolean>>;
@@ -114,6 +114,11 @@ export const PINNWAND_TEXTE = {
   spurOffen: 'Die Spur ist noch offen.',
   bereit: 'Bereit zum Aufbruch.',
   unterwegsTitel: '{name} auf Expedition',
+  deckdienstTitel: '{name} zum Decken auswärts',
+  auftragTitel: 'Auftrag: {kunde}',
+  auftragFrist: 'Noch {wochen} (bis Woche {woche}, Jahr {jahr}).',
+  auftragFristJetzt: 'Letzte Woche der Frist.',
+  auftragBereit: 'Passender Drache im Stall bereit.',
   festtagHeute: 'Diese Woche.',
   festtagIn: 'In {wochen}.',
   genannt: 'Angemeldet: {namen}.',

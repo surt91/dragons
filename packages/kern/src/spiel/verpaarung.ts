@@ -15,6 +15,7 @@ import { freieNester, istZuchtreif, kalender, mitDrache, zufallsstrom } from './
 import { type Drache, type Ei, type RivalenErstbegegnung, type Spielstand, Spielfehler } from './typen.ts';
 import { gelegeChance, gelegeSpanne, legeEier } from './zucht.ts';
 import { merkeRivalenBegegnungen, rivaleMitGesicht } from './rivalen.ts';
+import { verbraucheDeckrecht } from './auftraege.ts';
 import { abwesenheitsGrund } from './unterwegs.ts';
 
 /** Prüft eine Verpaarung; liefert den Grund, warum sie nicht geht, oder `null`. */
@@ -138,17 +139,23 @@ export function verpaareDrachen(
   if (art === 'deckrued' && !s.drachen[v.id]) {
     s = mitDrache({ ...s, stammbaum: trageEin(s.stammbaum, v.id) }, v);
   }
+  const nutztDeckrecht = art === 'deckrued' && (s.auftraege?.deckrechte ?? 0) > 0;
   if (art !== 'eigen') {
     s = {
       ...s,
       gestuet: { ...s.gestuet, geld: s.gestuet.geld - gebuehr },
       zucht: { ...s.zucht, deckakte: [...s.zucht.deckakte, { woche: s.woche, mutter: m.id, vater: v.id, art, gebuehr }] },
     };
+    if (nutztDeckrecht) s = verbraucheDeckrecht(s);
   }
   const { min, max } = gelegeSpanne(m);
   const anzahl = z.ganzzahl(min, max);
   const r = legeEier(s, mutterId, vaterId, anzahl, z);
-  const deck = art === 'rueckdeckung' ? ` Die Rückdeckung kostet ${gebuehr} Gold.` : art === 'deckrued' ? ` ${v.rufname} kostet ${gebuehr} Gold Deckgebühr.` : '';
+  const deck = art === 'rueckdeckung'
+    ? ` Die Rückdeckung kostet ${gebuehr} Gold.`
+    : art === 'deckrued'
+      ? (nutztDeckrecht ? ` ${v.rufname} deckt über ein freies Deckrecht.` : ` ${v.rufname} kostet ${gebuehr} Gold Deckgebühr.`)
+      : '';
   return {
     stand: r.stand,
     ergebnis: {

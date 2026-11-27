@@ -40,6 +40,8 @@ export const BRIEF_TON: Readonly<Record<BriefArt, { readonly ton: BriefTon; read
   unterwegs: { ton: 'alltag', grund: 'Die Kundschafterin schreibt von einer Expedition, unterwegs mit deinem Drachen.' },
   rueckkehr: { ton: 'alltag', grund: 'Die Kundschafterin erzählt von der Rückkehr einer Expedition.' },
   rivale: { ton: 'alltag', grund: 'Ein Züchter eines Rivalen-Gestüts schreibt persönlich, von Gestüt zu Gestüt.' },
+  auftrag: { ton: 'alltag', grund: 'Ein Kunde wünscht sich einen bestimmten Drachen aus dem Gestüt.' },
+  deckanfrage: { ton: 'alltag', grund: 'Ein befreundetes Gestüt fragt nach einem Deckdienst.' },
 };
 
 /**
@@ -115,6 +117,8 @@ export const BRIEF_ANREDE = {
   unterwegs: 'alltag',
   rueckkehr: 'alltag',
   rivale: 'alltag',
+  auftrag: 'alltag',
+  deckanfrage: 'alltag',
 } as const satisfies Readonly<Record<BriefArt, BriefAnredeArt>>;
 
 /** Vorlagen für die Briefanrede (`{zuechter}` aus der Gründungsurkunde, `{gestuet}` Gestütsname). */
@@ -142,4 +146,6 @@ export const BRIEF_STAPEL = {
   urkunde: 'post', ehrung: 'post', verband: 'post', einladung: 'post', schlupfbrief: 'post', halterbrief: 'post', abschied: 'post',
   zeitraum: 'post', wochenbrief: 'post', mitteilung: 'post', bindungsmoment: 'post', unterwegs: 'post', rueckkehr: 'post',
   rivale: 'rivalen',
+  auftrag: 'post',
+  deckanfrage: 'post',
 } as const satisfies Readonly<Record<BriefArt, Poststapel>>;

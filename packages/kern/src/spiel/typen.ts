@@ -2,9 +2,11 @@
  * Spielstand und Spielobjekte (zweiter Vertical Slice, ADR 0007). Alles ist reine, JSON-serialisierbare
  * Datenstruktur; Aktionen liefern immer einen neuen Spielstand und verändern den alten nicht.
  */
+import type { HornTyp, RueckenTyp, SchwanzSpitze } from '../aussehen.ts';
 import type { Stammbaum } from '../abstammung.ts';
 import type { ArtId } from '../daten/referenz-aussehen.ts';
 import type { SpielArt } from './daten/arten.ts';
+import type { Farbfamilie, MusterWunsch } from './daten/auftraege.ts';
 import type { BegegnungsAnlass, RivalenAnlass } from './daten/rivalen.ts';
 import type { Ligaausgang, RivaleId, Turnierrunde } from './daten/wettbewerb.ts';
 import type { FundstueckId } from './daten/trophaeenzimmer.ts';
@@ -722,7 +724,7 @@ export interface LaufenderAusflug {
  */
 export type BriefArt =
   | 'zeitraum' | 'wochenbrief' | 'einladung' | 'urkunde' | 'verband' | 'ehrung' | 'abschied' | 'mitteilung' | 'schlupfbrief'
-  | 'halterbrief' | 'bindungsmoment' | 'unterwegs' | 'rueckkehr' | 'rivale';
+  | 'halterbrief' | 'bindungsmoment' | 'unterwegs' | 'rueckkehr' | 'rivale' | 'auftrag' | 'deckanfrage';
 
 /**
  * Ton eines Briefs (Texte und Hilfen, „Ton der Briefe“): `amtlich` siezt und ist gehoben formuliert (Urkunden,
@@ -771,6 +773,85 @@ export interface Brief {
      */
     readonly fassung?: number;
   };
+  /** Lieferauftrag (`art` = `auftrag`, ADR 0035): ID des Auftrags in `stand.auftraege`. */
+  readonly auftragId?: string;
+  /** Deckanfrage (`art` = `deckanfrage`, ADR 0035): ID der Anfrage in `stand.auftraege`. */
+  readonly deckanfrageId?: string;
+}
+
+// ---------------------------------------------------------------- Lieferaufträge & Deckanfragen (ADR 0035)
+
+/** Einzelner Merkmalswunsch eines Lieferauftrags (rein über sichtbares Aussehen oder Geschlecht). */
+export type AuftragWunsch =
+  | { readonly art: 'farbe'; readonly wert: Farbfamilie }
+  | { readonly art: 'muster'; readonly wert: MusterWunsch }
+  | { readonly art: 'horn'; readonly wert: HornTyp }
+  | { readonly art: 'ruecken'; readonly wert: RueckenTyp }
+  | { readonly art: 'schwanz'; readonly wert: SchwanzSpitze }
+  | { readonly art: 'schillern' }
+  | { readonly art: 'geschlecht'; readonly wert: Geschlecht };
+
+/** Besondere Dreingabe eines Lieferauftrags neben Gold und Ruf. */
+export type AuftragDreingabe =
+  | { readonly art: 'andenken'; readonly fundstueck: FundstueckId }
+  | { readonly art: 'ei'; readonly spielArt: SpielArt }
+  | { readonly art: 'deckrecht' }
+  | { readonly art: 'gegenstand'; readonly gegenstand: GegenstandId };
+
+/** Lohn eines Lieferauftrags: mäßiges Gold, Ruf und optionale Dreingabe. */
+export interface AuftragLohn {
+  readonly gold: number;
+  readonly ruf: number;
+  readonly dreingabe?: AuftragDreingabe;
+}
+
+export type LieferauftragStatus = 'offen' | 'angenommen' | 'erfuellt' | 'abgelehnt' | 'abgelaufen';
+
+export interface Lieferauftrag {
+  readonly id: string;
+  readonly briefId: string;
+  readonly kunde: string;
+  readonly ort: string;
+  /** Gewünschte Art (`SpielArt`) oder `null` für beliebige Art. */
+  readonly drachenArt: SpielArt | null;
+  readonly wuensche: readonly AuftragWunsch[];
+  readonly lohn: AuftragLohn;
+  readonly gestelltWoche: number;
+  /** Bis zu dieser Woche (einschließlich) kann das Angebot angenommen werden. */
+  readonly angebotBisWoche: number;
+  /** Bis zu dieser Woche (einschließlich) muss ein angenommener Auftrag geliefert werden. */
+  readonly fristWoche: number;
+  readonly status: LieferauftragStatus;
+  /** Bei `erfuellt`: ID des gelieferten Drachen. */
+  readonly gelieferterDrache?: string;
+}
+
+export type DeckanfrageStatus = 'offen' | 'unterwegs' | 'erfuellt' | 'abgelehnt' | 'abgelaufen';
+
+export interface Deckanfrage {
+  readonly id: string;
+  readonly briefId: string;
+  readonly anfrager: string;
+  readonly gestuet: string;
+  readonly drachenId: string;
+  readonly gebuehr: number;
+  readonly gestelltWoche: number;
+  /** Bis zu dieser Woche (einschließlich) bleibt die Anfrage offen. */
+  readonly angebotBisWoche: number;
+  /** Bei `unterwegs`: absolute Woche, in der der Drache zurückkehrt. */
+  readonly zurueckWoche?: number;
+  readonly status: DeckanfrageStatus;
+}
+
+/** Gespeicherter Stand der Lieferaufträge und Deckanfragen (ADR 0035). Optional im `Spielstand`. */
+export interface AuftragsStand {
+  readonly lieferauftraege: readonly Lieferauftrag[];
+  readonly deckanfragen: readonly Deckanfrage[];
+  /** Verdiente kostenlose Deckrechte (gilt je für eine Verpaarung im Deckkatalog). */
+  readonly deckrechte: number;
+  readonly naechsteId: number;
+  readonly letzterAuftragWoche: number;
+  readonly letzteDeckanfrageWoche: number;
 }
 
 export interface AhnenEintrag {
@@ -866,6 +947,11 @@ export interface Spielstand {
    * Ständen – dort werden frühere Begegnungen aus den Ergebnissen und Deckakten abgeleitet.
    */
   readonly rivalen?: RivalenStand;
+  /**
+   * Lieferaufträge und Deckanfragen per Brief (ADR 0035). Fehlt das Feld (neues Spiel, ältere Stände), gibt es noch
+   * keine Aufträge, keine Deckanfragen und keine freien Deckrechte.
+   */
+  readonly auftraege?: AuftragsStand;
   /** Briefe, neueste zuletzt. */
   readonly post: readonly Brief[];
   readonly ahnengalerie: readonly AhnenEintrag[];
@@ -1164,7 +1250,7 @@ export type EreignisArt =
   | 'schlupf' | 'taubesEi' | 'eiVerfallen' | 'phasenwechsel' | 'jahreszeit' | 'neuesJahr' | 'markt' | 'wettbewerb'
   | 'warnung' | 'mangel' | 'insolvenz' | 'notizbuch' | 'kosten' | 'tagewerk' | 'entdeckung' | 'bindung' | 'abschied'
   | 'eiAbgegeben' | 'schlupfbrief' | 'kinderstube' | 'zuchtbuch' | 'mutation' | 'besondererTag' | 'lehrauftrag'
-  | 'personal' | 'expedition' | 'werkbank' | 'blessur';
+  | 'personal' | 'expedition' | 'werkbank' | 'blessur' | 'auftrag' | 'deckdienst';
 
 export interface Ereignis {
   readonly art: EreignisArt;

@@ -15,8 +15,9 @@
 -->
 <script lang="ts">
   import {
-    type BriefArt, type LocusId, type SchlupfbriefInfo, aushaengeschildImBrief, briefTon, markiereGelesen, schlupfbriefInfo, sichtbareInfo, stallDrachen,
-    kalender, preiseAmFesttag, preiseDerEhrung, ungelesenePost, urkundeVon, veranstaltung,
+    type BriefArt, type LocusId, type SchlupfbriefInfo, auftragInfo, aushaengeschildImBrief, briefTon, deckanfrageInfo,
+    gebeAuftragAuf, lehneAuftragAb, lehneDeckanfrageAb, liefereAuftrag, markiereGelesen, nehmeAuftragAn, nehmeDeckanfrageAn,
+    schlupfbriefInfo, sichtbareInfo, stallDrachen, kalender, preiseAmFesttag, preiseDerEhrung, ungelesenePost, urkundeVon, veranstaltung,
   } from '@drachen/kern';
   import WappenBild from '../lib/komponenten/WappenBild.svelte';
   import { untrack } from 'svelte';
@@ -25,9 +26,11 @@
   import { rivalenSiegel } from '../lib/komponenten/siegel.ts';
   import { kapKlasse } from '../lib/komponenten/kapitaelchen.ts';
   import Fenster from './Fenster.svelte';
+  import Aktionsknopf from '../lib/komponenten/Aktionsknopf.svelte';
   import Piktogramm from '../lib/komponenten/Piktogramm.svelte';
   import Info from '../lib/komponenten/Info.svelte';
   import DrachenBild from '../lib/komponenten/DrachenBild.svelte';
+  import DrachenKopf from '../lib/komponenten/DrachenKopf.svelte';
   import EintragTeil from './EintragTeil.svelte';
   import GeneListe from '../lib/komponenten/GeneListe.svelte';
   import ArtAngabe from '../lib/komponenten/ArtAngabe.svelte';
@@ -79,6 +82,8 @@
     unterwegs: STANDARD,
     rueckkehr: STANDARD,
     rivale: STANDARD,
+    auftrag: STANDARD,
+    deckanfrage: { ...STANDARD, tierBild: true },
   } as const satisfies Readonly<Record<BriefArt, BriefAnzeige>>;
 
   let { briefId, schliessen }: Props = $props();
@@ -144,6 +149,21 @@
   const urkundeInfo = $derived(urkundeVon(s));
   /** Lebt als Halter-Tier: im Zuchtbuch nachschlagen. */
   const inDerLinie = $derived(drache && drache.status !== 'verkauft' && drache.status !== 'fremd' ? drache : undefined);
+  /** Lieferauftrag (ADR 0035): Details, Status, passende Drachen. */
+  const auftrag = $derived(brief?.auftragId ? auftragInfo(s, brief.auftragId) : null);
+  /** Deckanfrage (ADR 0035): Details, Status, Prüfgrund. */
+  const deckanfrage = $derived(brief?.deckanfrageId ? deckanfrageInfo(s, brief.deckanfrageId) : null);
+
+  function liefere(auftragId: string, drachenId: string): void {
+    let meldung = '';
+    if (spiel.tue((st) => {
+      const r = liefereAuftrag(st, auftragId, drachenId);
+      meldung = r.meldung;
+      return r.stand;
+    }) && meldung) {
+      spiel.melde(meldung, 'erfolg');
+    }
+  }
 </script>
 
 {#if brief}
@@ -225,6 +245,72 @@
           <dt>Zuchtbuch<Info von="zuchtbuch" /></dt><dd>{d.eingetragen ? 'eingetragen' : d.lebt ? 'nicht eingetragen' : 'lebt nicht mehr'}</dd>
         </dl>
         {#if d.lebt && !d.eingetragen && drache?.status === 'halter'}<EintragTeil drachenId={d.id} />{/if}
+      </section>
+    {/if}
+    {#if auftrag}
+      {@const a = auftrag.auftrag}
+      <section class="bekannt" data-lieferauftrag={a.status}>
+        <h3><Piktogramm name="buch" /> Lieferauftrag</h3>
+        <dl class="steckbrief klein">
+          <dt>Wünsche</dt><dd>{auftrag.wuenscheText}</dd>
+          <dt>Frist</dt><dd>{datumText(a.fristWoche).split(' · ')[0]}{a.status === 'angenommen' ? ` (noch ${auftrag.restWochen} ${auftrag.restWochen === 1 ? 'Woche' : 'Wochen'})` : ''}</dd>
+          <dt>Lohn</dt><dd>{auftrag.lohnText}</dd>
+        </dl>
+        {#if a.status === 'offen'}
+          <div class="auftrag-aktionen">
+            <Aktionsknopf grund={auftrag.annehmenGrund} onclick={() => spiel.tue((st) => nehmeAuftragAn(st, a.id))}>Auftrag annehmen</Aktionsknopf>
+            <button class="knopf leise" type="button" onclick={() => spiel.tue((st) => lehneAuftragAb(st, a.id))}>Ablehnen</button>
+          </div>
+        {:else if a.status === 'angenommen'}
+          {#if auftrag.kandidaten.length > 0}
+            <p class="klein"><strong>Passende Drachen im Stall:</strong></p>
+            <ul class="auftrag-kandidaten">
+              {#each auftrag.kandidaten as k (k.drachenId)}
+                <li>
+                  <DrachenKopf aussehen={drachenAussehen(s, k.drachenId)} groesse={44} />
+                  <span><strong>{k.rufname}</strong><br /><span class="klein leise">{k.art}</span></span>
+                  <Aktionsknopf grund={k.grund} onclick={() => liefere(a.id, k.drachenId)}>Liefern</Aktionsknopf>
+                </li>
+              {/each}
+            </ul>
+          {:else}
+            <p class="klein leise">Kein passender Drache im Stall.</p>
+          {/if}
+          <div class="auftrag-aktionen">
+            <button class="knopf leise" type="button" onclick={() => spiel.tue((st) => gebeAuftragAuf(st, a.id))}>Auftrag aufgeben</button>
+          </div>
+        {:else if a.status === 'erfuellt'}
+          <p class="klein"><span class="abzeichen moos"><Piktogramm name="haken" /> Erfüllt</span></p>
+        {:else if a.status === 'abgelehnt'}
+          <p class="klein leise">Abgelehnt.</p>
+        {:else}
+          <p class="klein leise">Frist abgelaufen.</p>
+        {/if}
+      </section>
+    {/if}
+    {#if deckanfrage}
+      {@const q = deckanfrage.anfrage}
+      <section class="bekannt" data-deckanfrage={q.status}>
+        <h3><Piktogramm name="herz" /> Deckanfrage</h3>
+        <dl class="steckbrief klein">
+          <dt>Drache</dt><dd><strong>{deckanfrage.drachenName}</strong></dd>
+          <dt>Deckgebühr</dt><dd>{formatGold(q.gebuehr)} (+1 Ruf bei Rückkehr)</dd>
+          <dt>Dauer</dt><dd>1 Woche auf dem {q.gestuet}</dd>
+        </dl>
+        {#if q.status === 'offen'}
+          <div class="auftrag-aktionen">
+            <Aktionsknopf grund={deckanfrage.annehmenGrund} onclick={() => { if (spiel.tue((st) => nehmeDeckanfrageAn(st, q.id))) spiel.melde(`${deckanfrage.drachenName} bricht zum Deckdienst auf (${formatGold(q.gebuehr)}).`, 'erfolg'); }}>Annehmen</Aktionsknopf>
+            <button class="knopf leise" type="button" onclick={() => spiel.tue((st) => lehneDeckanfrageAb(st, q.id))}>Ablehnen</button>
+          </div>
+        {:else if q.status === 'unterwegs'}
+          <p class="klein"><span class="abzeichen moos">{deckanfrage.drachenName} ist derzeit auf dem {q.gestuet}.</span></p>
+        {:else if q.status === 'erfuellt'}
+          <p class="klein"><span class="abzeichen moos"><Piktogramm name="haken" /> Abgeschlossen</span></p>
+        {:else if q.status === 'abgelehnt'}
+          <p class="klein leise">Abgelehnt.</p>
+        {:else}
+          <p class="klein leise">Anfrage abgelaufen.</p>
+        {/if}
       </section>
     {/if}
     {#if art?.namenHinweis && unbenannt.length > 0}
@@ -372,5 +458,28 @@
   }
   .bekannt dl {
     margin: 0 0 0.5rem;
+  }
+  .auftrag-aktionen {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    align-items: center;
+    margin-top: 0.5rem;
+  }
+  .auftrag-kandidaten {
+    list-style: none;
+    margin: 0.3rem 0 0.5rem;
+    padding: 0;
+    display: grid;
+    gap: 0.4rem;
+  }
+  .auftrag-kandidaten li {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    gap: 0.6rem;
+    align-items: center;
+    padding: 0.3rem 0.5rem;
+    background: var(--papier-hell);
+    border: 1px solid var(--rand-fein);
   }
 </style>

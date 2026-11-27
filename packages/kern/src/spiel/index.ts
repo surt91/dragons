@@ -98,8 +98,22 @@ export {
   type EinflussPosten, type ExpeditionInfo, type ExpeditionZustand, type ExpeditionsPlanung, type ExpeditionsKandidat, type AusruestungsZeile,
 } from './expedition.ts';
 export {
-  unterwegs, istUnterwegs, abwesenheitsGrund, schonungsGrund, einsatzGrund, expeditionDes, halbzeitWoche, KEINE_EXPEDITIONEN, type Unterwegs,
+  unterwegs, istUnterwegs, abwesenheitsGrund, schonungsGrund, einsatzGrund, expeditionDes, deckdienstDes, halbzeitWoche, KEINE_EXPEDITIONEN, type Unterwegs,
 } from './unterwegs.ts';
+export {
+  KEINE_AUFTRAEGE, auftraegeVon, deckrechteVon, aktiveLieferauftraege, angenommeneLieferauftraege, aktiveDeckanfragen,
+  trifftFarbfamilie, erfuelltWunsch, erfuelltAuftrag, wunschText, auftragWuenscheText, dreingabeText, auftragLohnText,
+  passendeDrachenFuerAuftrag, auftragInfo, deckanfrageInfo,
+  pruefeAuftragAnnehmen, nehmeAuftragAn, lehneAuftragAb, gebeAuftragAuf, pruefeAuftragLiefern, liefereAuftrag,
+  pruefeDeckanfrageAnnehmen, nehmeDeckanfrageAn, lehneDeckanfrageAb, verbraucheDeckrecht, auftraegeImWochenwechsel,
+  type LieferauftragKandidat, type LieferauftragInfo, type DeckanfrageInfo,
+} from './auftraege.ts';
+export {
+  AUFTRAG_REGELN, DECKANFRAGE_REGELN, FARBFAMILIEN, FARBFAMILIE_TEXT, MUSTER_WUENSCHE, MUSTER_WUNSCH_TEXT,
+  HORN_WUNSCH_TEXT, RUECKEN_WUNSCH_TEXT, SCHWANZ_WUNSCH_TEXT, GESCHLECHT_WUNSCH_TEXT,
+  AUFTRAGGEBER, DECK_ANFRAGER, AUFTRAG_ANDENKEN, AUFTRAG_TEXTE,
+  type Farbfamilie, type MusterWunsch, type AuftraggeberDef, type DeckAnfragerDef,
+} from './daten/auftraege.ts';
 export { BINDUNGSMOMENTE, BINDUNGSMOMENT_MOEGLICHKEIT, BINDUNGSMOMENT_ABSENDER, type MomentWesen } from './daten/bindungsmomente.ts';
 export { HALTE, HALT_TEXTE } from './daten/halte.ts';
 export {

@@ -22,6 +22,7 @@ import { LIGA_REIHENFOLGE, LIGEN, NENNUNGSLIMIT, type RivaleId, WETTBEWERBSMODUS
 import { eigeneLiga, eigeneZeile, ligatabelle, naechsterSpieltag } from './kampfliga.ts';
 import { SPIELTAG_WOCHEN } from './kampfliga-plan.ts';
 import { turnierStatusImJahr } from './kampfturnier.ts';
+import { angenommeneLieferauftraege, auftragWuenscheText, passendeDrachenFuerAuftrag } from './auftraege.ts';
 import { type EintragZustand, abenteuerbuch } from './abenteuerbuch.ts';
 import { type Veranstaltung, festtageImJahr, imWettbewerb, mitFesttag, naechsterFesttag, wettbewerbImAkkusativ } from './festtage.ts';
 import { absoluteWoche, fuelleText, kalender } from './grundlagen.ts';
@@ -144,12 +145,54 @@ function ausDemBuch(stand: Spielstand, art: 'geruecht' | 'schatzsuche' | 'expedi
   return liste;
 }
 
+function auftragQuelle(stand: Spielstand): Roh[] {
+  return angenommeneLieferauftraege(stand).map((a) => {
+    const bis = Math.max(0, a.fristWoche - stand.woche);
+    const k = kalender(a.fristWoche);
+    const bereit = passendeDrachenFuerAuftrag(stand, a.id).some((x) => x.grund === null);
+    const zeilen: string[] = [
+      auftragWuenscheText(a),
+      bis === 0
+        ? PINNWAND_TEXTE.auftragFristJetzt
+        : text(PINNWAND_TEXTE.auftragFrist, { wochen: wochen(bis), woche: String(k.wocheImJahr), jahr: String(k.jahr) }),
+      ...(bereit ? [PINNWAND_TEXTE.auftragBereit] : []),
+    ];
+    return {
+      art: 'auftrag',
+      schluessel: `auftrag:${a.id}`,
+      signatur: `${bereit ? 'bereit' : 'offen'}:${bis <= 2 ? 'eilig' : 'ruhig'}`,
+      frist: a.fristWoche,
+      titel: text(PINNWAND_TEXTE.auftragTitel, { kunde: a.kunde }),
+      zeilen,
+      ziel: { art: 'brief', briefId: a.briefId },
+    };
+  });
+}
+
 function unterwegsQuelle(stand: Spielstand): Roh[] {
-  return unterwegs(stand).map((u) => ({
-    art: 'unterwegs', schluessel: `unterwegs:${u.drachenId}:${u.expedition}`, signatur: String(u.halbzeit), frist: u.zurueck,
-    titel: text(PINNWAND_TEXTE.unterwegsTitel, { name: stand.drachen[u.drachenId]?.rufname ?? u.drachenId }),
-    zeilen: [u.name, u.zurueckText], ziel: { art: 'steckbrief', drachenId: u.drachenId },
-  }));
+  return unterwegs(stand).map((u) => {
+    const name = stand.drachen[u.drachenId]?.rufname ?? u.drachenId;
+    let titel: string;
+    let schluessel: string;
+    switch (u.art) {
+      case 'expedition':
+        titel = text(PINNWAND_TEXTE.unterwegsTitel, { name });
+        schluessel = `unterwegs:${u.drachenId}:${u.expedition}`;
+        break;
+      case 'deckdienst':
+        titel = text(PINNWAND_TEXTE.deckdienstTitel, { name });
+        schluessel = `unterwegs:deck:${u.drachenId}:${u.zurueck}`;
+        break;
+      default:
+        u.art satisfies never;
+        titel = name;
+        schluessel = `unterwegs:${u.drachenId}`;
+    }
+    return {
+      art: 'unterwegs', schluessel, signatur: String(u.halbzeit), frist: u.zurueck,
+      titel, zeilen: [u.name, u.zurueckText], ziel: { art: 'steckbrief', drachenId: u.drachenId },
+    };
+  });
 }
 
 function festtagQuelle(stand: Spielstand): Roh[] {
@@ -337,7 +380,7 @@ function ausschnittQuelle(stand: Spielstand): Roh[] {
  * es sie gibt, liefert sie nichts, und die Gruppe „Aufträge“ erscheint nicht.
  */
 const QUELLEN = {
-  auftrag: () => [],
+  auftrag: auftragQuelle,
   geruecht: (s) => ausDemBuch(s, 'geruecht'),
   schatzsuche: (s) => ausDemBuch(s, 'schatzsuche'),
   expedition: (s) => ausDemBuch(s, 'expedition'),

@@ -50,7 +50,7 @@
     schlupf: 'ei', taubesEi: 'ei', eiAbgegeben: 'ei', schlupfbrief: 'buch', wettbewerb: 'pokal', warnung: 'warnung', mangel: 'warnung',
     insolvenz: 'warnung', tagewerk: 'herz', besondererTag: 'stern', bindung: 'herzVoll', abschied: 'buch', kosten: 'muenze',
     entdeckung: 'auge', notizbuch: 'buch', phasenwechsel: 'drache', kinderstube: 'drache', zuchtbuch: 'buch', mutation: 'stern', neuesJahr: 'kalender',
-    expedition: 'karte', werkbank: 'stern', blessur: 'warnung', personal: 'stern',
+    expedition: 'karte', werkbank: 'stern', blessur: 'warnung', personal: 'stern', auftrag: 'buch', deckdienst: 'herz',
   } as const satisfies Readonly<Record<EreignisArt, string>>;
   const wochenText = (n: number) => (n === 1 ? 'einer Woche' : `${n} Wochen`);
   const untertitel = $derived(bericht ? `nach ${wochenText(Math.max(1, bericht.wochen))}` : `${jahreszeitName(datum.jahreszeit)}, Woche ${datum.wocheImJahr}`);

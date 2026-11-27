@@ -44,6 +44,7 @@ import { kinderstubeImWochenwechsel } from './kinderstube.ts';
 import { lehrauftraegeImWochenwechsel } from './trainingsplatz.ts';
 import { heileBlessuren } from './blessur.ts';
 import { expeditionenImWochenwechsel } from './expedition.ts';
+import { auftraegeImWochenwechsel } from './auftraege.ts';
 import { einsatzGrund, istUnterwegs } from './unterwegs.ts';
 import { werkbankImWochenwechsel } from './werkbank.ts';
 import { gedenktafelBeimAbschied } from './trophaeenzimmer.ts';
@@ -382,6 +383,11 @@ export function beendeWoche(stand: Spielstand): { stand: Spielstand; bericht: Wo
   const expedition = expeditionenImWochenwechsel(s);
   s = expedition.stand;
   ereignisse.push(...expedition.ereignisse);
+
+  // Lieferaufträge und Deckanfragen (ADR 0035): Rückkehr vom Deckdienst, Ablauf, neue Briefe (eigene Zufallsströme).
+  const auftraege = auftraegeImWochenwechsel(s);
+  s = auftraege.stand;
+  ereignisse.push(...auftraege.ereignisse);
 
   let verbandsgebuehr = 0;
   if (neu.jahr !== datum.jahr) {

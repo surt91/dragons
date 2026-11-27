@@ -6,7 +6,7 @@
 -->
 <script lang="ts">
   import {
-    ARTEN, type ArtId, JAHRESZEIT_NAMEN, RUECKDECKUNG, type SpielArt, type Verpaarungsvorschau, deckkatalog, istSpielArt, istZuchtreif, kalender,
+    ARTEN, type ArtId, JAHRESZEIT_NAMEN, RUECKDECKUNG, type SpielArt, type Verpaarungsvorschau, deckkatalog, deckrechteVon, istSpielArt, istZuchtreif, kalender,
     lebensphase, pruefeVerpaarung, sichtbareInfo, stallDrachen, standardArtVon, vergleicheAussehen, verpaarungsvorschau, zuchtbuch,
   } from '@drachen/kern';
   import Fenster from './Fenster.svelte';
@@ -32,6 +32,7 @@
   const s = $derived(spiel.stand);
   const weibchen = $derived(stallDrachen(s).filter((d) => d.geschlecht === 'weiblich' && lebensphase(d, s.woche) !== 'schluepfling' && !d.kinderstube));
   const katalog = $derived(seltenZuerst(deckkatalog(s), (d) => d.artanteile));
+  const freieDeckrechte = $derived(deckrechteVon(s));
   const rueck = $derived(zuchtbuch(s).filter((e) => e.rueckdecker));
   let mutterWahl = $state<string | undefined>(undefined);
   let ruede = $state<string | undefined>(undefined);
@@ -128,7 +129,7 @@
     </section>
 
     <section class="seite">
-      <h3><Piktogramm name="stall" /> Deckrüden der Jahreszeit<Info von="deckruede" /></h3>
+      <h3><Piktogramm name="stall" /> Deckrüden der Jahreszeit<Info von="deckruede" />{#if freieDeckrechte > 0} <span class="abzeichen moos" data-deckrechte>{freieDeckrechte === 1 ? '1 freies Deckrecht' : `${freieDeckrechte} freie Deckrechte`}</span>{/if}</h3>
       {#if katalog.length === 0}
         <p class="leise">Diese Jahreszeit bietet der Verband keine Rüden an.</p>
       {/if}
@@ -144,7 +145,7 @@
                 {#each d.zertifikate as z, j (j)}<li><Piktogramm name="haken" /> {zertifikatText(z)}{#if i === 0 && j === 0}<Info von="zertifikat" />{/if}</li>{/each}
                 {#if d.zertifikate.length === 0}<li class="leise">ohne Zertifikat</li>{/if}
               </ul>
-              <span class="gebuehr"><Piktogramm name="muenze" /> Deckgebühr{#if i === 0}<Info von="deckgebuehr" />{/if} <strong>{formatGold(d.gebuehr)}</strong></span>
+              <span class="gebuehr"><Piktogramm name="muenze" /> Deckgebühr{#if i === 0}<Info von="deckgebuehr" />{/if} <strong>{freieDeckrechte > 0 ? '0 Gold (Deckrecht)' : formatGold(d.gebuehr)}</strong></span>
               {#if d.genutzt}<span class="abzeichen">hat schon gedeckt</span>{/if}
               <button type="button" class="knopf klein" class:leise={ruede !== d.id} aria-pressed={ruede === d.id} disabled={d.genutzt} onclick={() => (ruede = ruede === d.id ? undefined : d.id)}>
                 {ruede === d.id ? '✓ gewählt' : 'Wählen'}

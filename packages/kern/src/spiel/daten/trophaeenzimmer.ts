@@ -138,6 +138,26 @@ export const BESONDERE_FUNDSTUECKE = {
     beschreibung: 'Ein Kristall wie eine Blüte aus Eis. Er schmilzt nicht, auch nicht neben dem Ofen.',
     herkunft: 'expedition',
   },
+  // Lieferaufträge (ADR 0035, vorläufig, abzunehmen): kleine Andenken dankbarer Kunden für die Vitrine bzw. Wand.
+  porzellandrache: {
+    name: 'Porzellandrache der Gräfin',
+    seltenheit: 'ungewoehnlich',
+    beschreibung: 'Eine fein bemalte Figur aus weißem Porzellan mit vergoldeten Flügelspitzen.',
+    herkunft: 'brief',
+  },
+  silberglocke: {
+    name: 'Silberne Stallglocke',
+    seltenheit: 'ungewoehnlich',
+    beschreibung: 'Eine kleine Handglocke mit hellem Klang, gestiftet aus Dankbarkeit für einen wohlgeratenen Drachen.',
+    herkunft: 'brief',
+  },
+  dankesschild: {
+    name: 'Geschnitzter Dankesschild',
+    seltenheit: 'selten',
+    beschreibung: 'Ein kleines Eichenwappen mit eingeschnitztem Drachenprofil, als Zeichen der Verbundenheit überreicht.',
+    herkunft: 'brief',
+    wand: 'auch',
+  },
 } as const satisfies Readonly<Record<string, FundstueckDef>>;
 export type FundstueckId = keyof typeof BESONDERE_FUNDSTUECKE;
 
@@ -207,6 +227,8 @@ export const ERINNERUNGSWUERDIGER_BRIEF = {
   wochenbrief: false, mitteilung: false, bindungsmoment: false, unterwegs: false, rueckkehr: false,
   // Briefe der Rivalen: aufhängen ließe sich etwa ein Glückwunsch; vorläufig nicht (die Wahl liegt beim Auftraggeber)
   rivale: false,
+  auftrag: false,
+  deckanfrage: false,
 } as const satisfies Readonly<Record<BriefArt, boolean>>;
 
 /**

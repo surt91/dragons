@@ -71,9 +71,16 @@ export function schreibeBrief(stand: Spielstand, entwurf: BriefEntwurf): Spielst
     const k = i >= 0 ? i : post.findIndex(routine);
     post = post.filter((_, j) => j !== k);
   }
-  // Briefe, die der Schubladenschrank des Trophäenzimmers aufbewahrt, fallen nicht heraus (höchstens
-  // `ERINNERUNGSWAND.briefeHoechstens`, weniger als `POST_MAX`).
-  return { ...stand, post: gekappt(post, imStapel, POSTSTAPEL[stapel].hoechstens, aufbewahrteBriefe(stand)) };
+  // Briefe, die der Schubladenschrank des Trophäenzimmers aufbewahrt oder die zu offenen Aufträgen/Deckanfragen
+  // gehören, fallen nicht heraus.
+  const geschuetzt = new Set(aufbewahrteBriefe(stand));
+  for (const a of stand.auftraege?.lieferauftraege ?? []) {
+    if (a.status === 'offen' || a.status === 'angenommen') geschuetzt.add(a.briefId);
+  }
+  for (const d of stand.auftraege?.deckanfragen ?? []) {
+    if (d.status === 'offen' || d.status === 'unterwegs') geschuetzt.add(d.briefId);
+  }
+  return { ...stand, post: gekappt(post, imStapel, POSTSTAPEL[stapel].hoechstens, geschuetzt) };
 }
 
 /** Kappt einen Stapel auf `hoechstens` Briefe: zuerst gelesene, nie aufbewahrte; die übrigen Briefe bleiben. */

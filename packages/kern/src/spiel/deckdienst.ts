@@ -156,11 +156,14 @@ export function deckruedGenutzt(stand: Spielstand, id: string): boolean {
   return stand.zucht.deckakte.some((a) => a.art === 'deckrued' && a.vater === id && saisonVon(a.woche) === saison);
 }
 
-/** Gebühr für eine Verpaarung mit diesem Vater (0 bei eigenen Tieren). */
+/** Gebühr für eine Verpaarung mit diesem Vater (0 bei eigenen Tieren oder bei einem freien Deckrecht im Deckkatalog). */
 export function partnerGebuehr(stand: Spielstand, vaterId: string): number {
   const art = partnerArt(stand, vaterId);
   if (art === 'rueckdeckung') return RUECKDECKUNG.gebuehr;
-  if (art === 'deckrued') return deckgebuehr(deckruedAusKatalog(stand.zufall.seed, vaterId)!, stand.woche);
+  if (art === 'deckrued') {
+    if ((stand.auftraege?.deckrechte ?? 0) > 0) return 0;
+    return deckgebuehr(deckruedAusKatalog(stand.zufall.seed, vaterId)!, stand.woche);
+  }
   return 0;
 }
 

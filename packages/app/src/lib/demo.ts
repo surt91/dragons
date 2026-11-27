@@ -82,11 +82,12 @@ import {
   neuesSpiel, pflegeBrut, pruefeAusbrueten, pruefeEintragung, pruefeKauf, pruefeStart, pruefeVerpaarung, setzeSchwerpunkt, stallDrachen,
   standardArtVon, stellePersonalEin, KUNDSCHAFTERIN_ID, type AusflugszielId, type GeruechtId, type ProbenAusfuehrung, ausflugsProbe, beginneAusflug, besondereTage,
   kaufeGegenstand, pruefeAusflug, schatzkarte, waehleImAusflug, brecheAuf, fertige, gebaeudeStufe, istUnterwegs, pruefeExpedition, werkbank, LEHRAUFTRAG, ausstellbareStuecke, BESONDERE_FUNDSTUECKE, erinnerungen, type FundstueckId, haengeAuf, legeInsLager, nimmFundstueckAuf, stelleAuf, widmeGedenktafel, TECHNIKEN, beginneLehrauftrag, lehrauftraege, pruefeLehrauftrag, veranstaltungFuer, trageInZuchtbuchEin, verpaareDrachen, vermittleDrache, werteStartAus, zuchtbuch, zuwendungsplan, mitBlessur, pruefeTechnik, uebeTechnik, ligaGegner, type Liga, type Veranstaltung, nennungen, belegtNennung, DISZIPLIN,
+  auftraegeVon, type Deckanfrage, type Lieferauftrag,
 } from '@drachen/kern';
 
 const DEMO_NAMEN = [
   'start', 'schlupf', 'kinderstube', 'erwachsen', 'ausgebaut', 'zucht', 'jungtiere', 'lindwurm', 'zielschiessen', 'trainingsplatz', 'trophaeenzimmer',
-  'abenteuer', 'proben', 'horn', 'expedition', 'rivalen', 'kampf', 'turnier', 'himmelsdrache', 'kontor',
+  'abenteuer', 'proben', 'horn', 'expedition', 'rivalen', 'kampf', 'turnier', 'himmelsdrache', 'kontor', 'auftraege',
 ] as const;
 export type DemoName = (typeof DEMO_NAMEN)[number];
 
@@ -1016,11 +1017,68 @@ function kampfDemo(): Demo {
   return { stand: s, bericht };
 }
 
+/** Vorführstand `auftraege` (ADR 0035): angenommener Lieferauftrag mit passendem Drachen an der Pinnwand, offener Lieferauftrag, offene Deckanfrage und 1 freies Deckrecht. */
+function auftraegeDemo(): Demo {
+  let { stand: s, bericht } = kontorDemo();
+  const drachen = stallDrachen(s).filter((d) => !istUnterwegs(s, d.id) && lebensphase(d, s.woche) !== 'schluepfling');
+  const passend = drachen[0]!;
+  const maennchen = drachen.find((d) => d.geschlecht === 'maennlich' && istZuchtreif(d, s.woche)) ?? passend;
+  const st = auftraegeVon(s);
+  const briefAng = `B${s.woche}-A1`;
+  const briefOff = `B${s.woche}-A2`;
+  const briefDeck = `B${s.woche}-DK1`;
+  const angenommen: Lieferauftrag = {
+    id: 'A101', briefId: briefAng, kunde: 'Gräfin Hildegard von Falkenried', ort: 'Schloss Falkenried',
+    drachenArt: null, wuensche: [{ art: 'geschlecht', wert: passend.geschlecht }],
+    lohn: { gold: 160, ruf: 3, dreingabe: { art: 'deckrecht' } },
+    gestelltWoche: Math.max(0, s.woche - 2), angebotBisWoche: s.woche + 4, fristWoche: s.woche + 16, status: 'angenommen',
+  };
+  const offen: Lieferauftrag = {
+    id: 'A102', briefId: briefOff, kunde: 'Baumeister Konrad', ort: 'Steinbach',
+    drachenArt: 'glutdrache', wuensche: [{ art: 'farbe', wert: 'rot' }],
+    lohn: { gold: 180, ruf: 3, dreingabe: { art: 'ei', spielArt: 'glutdrache' } },
+    gestelltWoche: s.woche, angebotBisWoche: s.woche + 6, fristWoche: s.woche + 20, status: 'offen',
+  };
+  const deck: Deckanfrage = {
+    id: 'DK101', briefId: briefDeck, anfrager: 'Züchterin Alma', gestuet: 'Gestüt Birkengrund',
+    drachenId: maennchen.id, gebuehr: 120, gestelltWoche: s.woche, angebotBisWoche: s.woche + 3, status: 'offen',
+  };
+  s = {
+    ...s,
+    post: [
+      ...s.post,
+      {
+        id: briefAng, woche: angenommen.gestelltWoche, absender: `${angenommen.kunde} (${angenommen.ort})`,
+        betreff: `Lieferauftrag von ${angenommen.kunde}`, art: 'auftrag', gelesen: true, auftragId: angenommen.id,
+        text: 'Für die kommende Herbstjagd auf unserem Gut suche ich einen wohlgeratenen Drachen.\n\nMit freundlichem Gruß aus Falkenried\nGräfin Hildegard von Falkenried',
+      },
+      {
+        id: briefOff, woche: s.woche, absender: `${offen.kunde} (${offen.ort})`,
+        betreff: `Lieferauftrag von ${offen.kunde}`, art: 'auftrag', gelesen: false, auftragId: offen.id,
+        text: 'Unsere Zunft möchte dem neuen Ratshaus einen stattlichen Drachen als Wappentier schenken.\n\nBeste Grüße aus der Bauhütte\nBaumeister Konrad',
+      },
+      {
+        id: briefDeck, woche: s.woche, absender: `${deck.anfrager} (${deck.gestuet})`,
+        betreff: `Deckanfrage für ${maennchen.rufname}`, art: 'deckanfrage', gelesen: false, drachenId: maennchen.id, deckanfrageId: deck.id,
+        text: `Dein ${maennchen.rufname} hat sich in der Gegend einen Namen gemacht. Dürften wir ihn für eine Woche auf dem ${deck.gestuet} zum Decken ausleihen?\n\nAls Deckgebühr bieten wir ${deck.gebuehr} Gold.\n\nMit Züchtergruß\nZüchterin Alma, Gestüt Birkengrund`,
+      },
+    ],
+    auftraege: {
+      ...st,
+      lieferauftraege: [...st.lieferauftraege, angenommen, offen],
+      deckanfragen: [...st.deckanfragen, deck],
+      deckrechte: Math.max(1, st.deckrechte),
+      naechsteId: Math.max(st.naechsteId, 105),
+    },
+  };
+  return { stand: s, bericht };
+}
+
 export const DEMOS: Readonly<Record<DemoName, () => Demo>> = {
   start, schlupf, kinderstube, erwachsen, ausgebaut, zucht, jungtiere, lindwurm, zielschiessen, trainingsplatz: trainingsplatzDemo,
   trophaeenzimmer: trophaeenzimmerDemo, abenteuer: abenteuerDemo, proben: probenDemo, horn: hornDemo, expedition: expeditionDemo, rivalen: rivalenDemo,
   kampf: kampfDemo, turnier: turnierDemo,
-  himmelsdrache, kontor: kontorDemo,
+  himmelsdrache, kontor: kontorDemo, auftraege: auftraegeDemo,
 };
 
 /**

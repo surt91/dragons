@@ -259,6 +259,11 @@ export const FENSTER: Eintrag[] = [
   ['69f-dossier', '?demo=kontor#/kontor?fenster=rivale:kaltfurt'],
   // wenige Zettel: im neuen Spiel hängt nur der nächste Festtag
   ['69g-kontor-pinnwand-wenig', '?demo=start#/kontor'],
+  // Lieferaufträge und Deckanfragen per Brief (ADR 0035, Vorführstand `auftraege`): Pinnwand, Auftragsbrief, Deckanfrage, Deckkatalog mit Deckrecht
+  ['71a-auftraege-pinnwand', '?demo=auftraege#/kontor?fenster=pinnwand'],
+  ['71b-auftraege-brief-auftrag', '?demo=auftraege#/kontor?fenster=brief:auftrag'],
+  ['71c-auftraege-brief-deckanfrage', '?demo=auftraege#/kontor?fenster=brief:deckanfrage'],
+  ['71d-auftraege-deckkatalog', '?demo=auftraege#/stadt?fenster=deckkatalog'],
   // Gestüt gründen (ADR 0031): Urkunde, Startweg, Gründungsmarkt, Werkstatt je Voreinstellung und mit zu wenig Punkten;
   // der Weltsamen kommt aus `seed` (Markt und Muster gleich bei jedem Lauf)
   ...([[1600, 900], [1280, 720], [1920, 1080]] as [number, number][]).flatMap(([b, h]): Eintrag[] => [

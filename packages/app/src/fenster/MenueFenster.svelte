@@ -4,7 +4,7 @@
   neues Spiel, Tastaturhilfe.
 -->
 <script lang="ts">
-  import { SCHWIERIGKEIT_NAME, setzeAssistenzmodus, urkundeVon } from '@drachen/kern';
+  import { SCHWIERIGKEIT_NAME, setzeAssistenzmodus, setzeOhneAbschied, urkundeVon } from '@drachen/kern';
   import Gruendungsurkunde from '../lib/komponenten/Gruendungsurkunde.svelte';
   import Fenster from './Fenster.svelte';
   import Piktogramm from '../lib/komponenten/Piktogramm.svelte';
@@ -122,6 +122,12 @@
           <input type="checkbox" checked={s.einstellungen.assistenzmodus} onchange={(e) => { const an = e.currentTarget.checked; spiel.tue((st) => setzeAssistenzmodus(st, an), an ? 'Assistenzmodus an.' : 'Assistenzmodus aus.'); }} />
           <strong>Assistenzmodus</strong>
         </label><Info von="assistenzmodus" />
+      </span>
+      <span class="einstellung">
+        <label class="schalter" data-einstellung="ohneAbschied">
+          <input type="checkbox" checked={Boolean(s.einstellungen.ohneAbschied)} onchange={(e) => { const an = e.currentTarget.checked; spiel.tue((st) => setzeOhneAbschied(st, an), an ? 'Spielmodus ohne Abschied an.' : 'Spielmodus ohne Abschied aus.'); }} />
+          <strong>Ohne Abschied</strong>
+        </label><Info von="ohneAbschied" />
       </span>
       <label class="schalter">
         <input type="checkbox" bind:checked={einstellungen.ton} />

@@ -879,7 +879,11 @@ export interface Spielstand {
     readonly deckakte: readonly Deckakt[];
     readonly farbschlaege: readonly AnerkannterFarbschlag[];
   };
-  readonly einstellungen: { readonly assistenzmodus: boolean };
+  readonly einstellungen: {
+    readonly assistenzmodus: boolean;
+    /** Spielmodus ohne Abschied (Entscheidung 2026-11-25): Drachen bleiben dauerhaft im Ruhestand und nehmen keinen Abschied. Optional, fehlt = `false`. */
+    readonly ohneAbschied?: boolean;
+  };
   /**
    * Schwierigkeitsgrad, beim Spielstart gewählt. Fehlt das Feld (ältere Stände und jedes Spiel ohne Wahl, etwa `?seed=`),
    * gilt „Normal“ (`ausgewogen`, `stellwerte`).

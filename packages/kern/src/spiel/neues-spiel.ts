@@ -57,6 +57,8 @@ export interface NeuesSpielOptionen {
   readonly wappen?: Wappen;
   /** Startweg mit Gründern; ohne Angabe klassisch, und das Feld `gruendung` bleibt leer. */
   readonly gruender?: Gruenderwahl;
+  /** Spielmodus ohne Abschied (Entscheidung 2026-11-25); ohne Angabe `false`. */
+  readonly ohneAbschied?: boolean;
 }
 
 /** Vorgefertigte Pläne: Aufzucht für Jungtiere, Erhaltung für Erwachsene, dazu je ein Trainingsplan. */
@@ -152,7 +154,7 @@ export function neuesSpiel(seed: number, optionen: NeuesSpielOptionen = {}): Spi
     post: [],
     ahnengalerie: [],
     zucht: { halterEier: [], zuchtbuch: [], deckakte: [], farbschlaege: [] },
-    einstellungen: { assistenzmodus: false },
+    einstellungen: { assistenzmodus: false, ...(optionen.ohneAbschied ? { ohneAbschied: true } : {}) },
     ...grad,
     ...gruendung,
     naechsteNummer: 1,

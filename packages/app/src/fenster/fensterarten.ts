@@ -6,6 +6,7 @@
 import type { Component } from 'svelte';
 import type { AuftragVon, FensterArt, FensterAuftrag } from '../lib/fenster.ts';
 import { spiel } from '../lib/spiel.svelte.ts';
+import AbschiedFenster from './AbschiedFenster.svelte';
 import AbenteuerbuchFenster from './AbenteuerbuchFenster.svelte';
 import AktenschrankFenster from './AktenschrankFenster.svelte';
 import AnlageFenster from './AnlageFenster.svelte';
@@ -93,8 +94,12 @@ function zeige<P extends Eigenschaften>(komponente: Component<P>, eigenschaften:
 
 type Eintrag<A extends FensterArt> = (f: AuftragVon<A>, schliessen: () => void) => Anzeige;
 
-/** Briefe mit Bindungsmoment erscheinen als eigene Szene. */
+/** Briefe mit Bindungsmoment bzw. Abschied erscheinen als eigene Szene. */
 const istMoment = (briefId: string): boolean => spiel.stand.post.find((b) => b.id === briefId)?.art === 'bindungsmoment';
+const istAbschied = (briefId: string): boolean => {
+  const b = spiel.stand.post.find((x) => x.id === briefId);
+  return b?.art === 'abschied' && Boolean(b.drachenId);
+};
 
 const FENSTER: { readonly [A in FensterArt]: Eintrag<A> } = {
   ausbau: (f, schliessen) => zeige(AusbauFenster, { gebaeude: f.gebaeude, schliessen }),
@@ -119,6 +124,7 @@ const FENSTER: { readonly [A in FensterArt]: Eintrag<A> } = {
   technik: (f, schliessen) => zeige(TechnikFenster, { drachenId: f.drachenId, schliessen }),
   tag: (f, schliessen) => zeige(TagFenster, { ergebnis: f.ergebnis, ausflug: f.ausflug, schliessen }),
   bindungsmoment: (f, schliessen) => zeige(BindungsmomentFenster, { briefId: f.briefId, schliessen }),
+  abschied: (f, schliessen) => zeige(AbschiedFenster, { briefId: f.briefId, schliessen }),
   kinderstube: (f, schliessen) => zeige(KinderstubeFenster, { drachenId: f.drachenId, schliessen }),
   standardtafel: (f, schliessen) => zeige(StandardtafelFenster, { artId: f.artId, drachenId: f.drachenId, schliessen }),
   jahreswertung: (_, schliessen) => zeige(JahreswertungFenster, { schliessen }),
@@ -148,7 +154,9 @@ const FENSTER: { readonly [A in FensterArt]: Eintrag<A> } = {
   post: (_, schliessen) => zeige(PostFenster, { schliessen }),
   brief: (f, schliessen) => (istMoment(f.briefId)
     ? zeige(BindungsmomentFenster, { briefId: f.briefId, schliessen })
-    : zeige(BriefFenster, { briefId: f.briefId, schliessen })),
+    : istAbschied(f.briefId)
+      ? zeige(AbschiedFenster, { briefId: f.briefId, schliessen })
+      : zeige(BriefFenster, { briefId: f.briefId, schliessen })),
   kalender: (_, schliessen) => zeige(KalenderFenster, { schliessen }),
   einraeumen: (f, schliessen) => zeige(EinraeumenFenster, { moebel: f.moebel, stueck: f.stueck, schliessen }),
   truhe: (_, schliessen) => zeige(TruheFenster, { schliessen }),

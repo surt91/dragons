@@ -25,8 +25,9 @@ describe('Labor-Erweiterung: Geräte und Fachleute', () => {
   it('wirkungText nutzt den fertigen Gerätetext aus FACHGEBIETE statt eines harten maskulinen Artikels', () => {
     for (const fach of Object.keys(FACHGEBIETE) as WissenschaftlerFach[]) {
       const def = FACHGEBIETE[fach];
-      expect(wirkungText({ rolle: 'wissenschaftler', fach, stufe: 1 })).toBe(`Zeigt, was ${def.geraetText} zeigt, als Spanne.`);
-      expect(wirkungText({ rolle: 'wissenschaftler', fach, stufe: 3 })).toBe(`Zeigt, was ${def.geraetText} zeigt, genau.`);
+      const zusatz = fach === 'tieraerztin' ? ' Verkürzt zudem die Schonung nach einer Blessur.' : '';
+      expect(wirkungText({ rolle: 'wissenschaftler', fach, stufe: 1 })).toBe(`Zeigt, was ${def.geraetText} zeigt, als Spanne.${zusatz}`);
+      expect(wirkungText({ rolle: 'wissenschaftler', fach, stufe: 3 })).toBe(`Zeigt, was ${def.geraetText} zeigt, genau.${zusatz}`);
     }
   });
 });

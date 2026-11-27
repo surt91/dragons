@@ -49,6 +49,7 @@ export function haltZiel(stand: Spielstand, h: Halt): HaltZiel {
       return { raum: 'box', parameter: h.drachenId!, knopf: `Zu ${name(stand, h.drachenId)}` };
     case 'post':
       if (h.art === 'bindungsmoment' && h.briefId) return { fenster: { art: 'bindungsmoment', briefId: h.briefId }, knopf: 'Moment ansehen' };
+      if (h.art === 'abschied' && h.briefId) return { fenster: { art: 'abschied', briefId: h.briefId }, knopf: 'Abschied ansehen' };
       if (h.briefId) return { fenster: { art: 'brief', briefId: h.briefId }, knopf: h.art === 'brief' ? 'Schlupfbrief lesen' : 'Brief lesen' };
       return { fenster: { art: 'post' }, knopf: 'Zur Post' };
     case 'verbandshaus':

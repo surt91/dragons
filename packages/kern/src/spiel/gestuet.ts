@@ -364,3 +364,8 @@ export function personalImWochenwechsel(stand: Spielstand): { stand: Spielstand;
 export function setzeAssistenzmodus(stand: Spielstand, an: boolean): Spielstand {
   return { ...stand, einstellungen: { ...stand.einstellungen, assistenzmodus: an } };
 }
+
+/** Spielmodus ohne Abschied: Drachen bleiben dauerhaft im Ruhestand und nehmen am Lebensende keinen Abschied. */
+export function setzeOhneAbschied(stand: Spielstand, an: boolean): Spielstand {
+  return { ...stand, einstellungen: { ...stand.einstellungen, ohneAbschied: an } };
+}

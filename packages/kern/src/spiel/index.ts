@@ -205,7 +205,7 @@ export {
 } from './eier.ts';
 export {
   bindungsstufe, bindungsstufeDef, stimmungDef, hatEigenheit, verborgenes, benenneDrache, pruefeName,
-  schickeInRuhestand, pruefeRuhestand, ahnengalerie, erfahrungsFaktor, istGepraegt, wesenZuege, beinameVon, staerksterWesenszug, type Verborgenes,
+  schickeInRuhestand, pruefeRuhestand, ahnengalerie, abschiedInfo, type AbschiedInfo, erfahrungsFaktor, istGepraegt, wesenZuege, beinameVon, staerksterWesenszug, type Verborgenes,
 } from './drachenleben.ts';
 export { markiereGelesen, markiereAlleGelesen, ungelesenePost, raeumeEinladungenAuf, briefAnrede, briefTon, ABSENDER } from './post.ts';
 export { POST_MAX, ZEITRAUM_BRIEFE_MAX, EINLADUNG_AUFBEWAHREN_WOCHEN, BRIEF_ANREDE, BRIEF_TON, AMTLICHER_GRUSS, type BriefAnredeArt } from './daten/post.ts';
@@ -309,7 +309,7 @@ export {
 export {
   baueAus, ausbauPreis, pruefeAusbau, gebaeudeInfo, kaufeGeraet, pruefeGeraetekauf, laborSperre, belegteStellplaetze, geraetPreis,
   stellePersonalEin, pruefeEntlassen, entlassePersonal, personalKandidaten, personalMaxStufe, personalErfahrungSchwelle, personalAbwesend,
-  personalStatus, fortbildungPreis, pruefeFortbildung, schickeAufFortbildung, setzeAssistenzmodus,
+  personalStatus, fortbildungPreis, pruefeFortbildung, schickeAufFortbildung, setzeAssistenzmodus, setzeOhneAbschied,
   type GebaeudeInfo, type PersonalEntwicklungInfo,
 } from './gestuet.ts';
 /** Stellwerte eines Schwierigkeitsgrads (Code-Review F13): die eine Stelle für Startgold, Preise und Gegnerstärke. */

@@ -345,18 +345,20 @@ export function beendeWoche(stand: Spielstand): { stand: Spielstand; bericht: Wo
   s = halter.stand;
   ereignisse.push(...halter.ereignisse);
 
-  for (const d of eigeneDrachen(s).sort((a, b) => idNummer(a.id) - idNummer(b.id))) {
-    if (alterInWochen(d, s.woche) >= lebensendeAlter(d)) {
-      const r = verabschiede(s, d.id);
-      // Trophäenzimmer: Gedenktafel von selbst (Meister, Champion) bzw. aus dem aufgehängten Bildnis.
-      const tafel = gedenktafelBeimAbschied(r.stand, d.id);
-      s = tafel.stand;
-      ereignisse.push(r.ereignis, ...tafel.ereignisse);
+  if (!s.einstellungen.ohneAbschied) {
+    for (const d of eigeneDrachen(s).sort((a, b) => idNummer(a.id) - idNummer(b.id))) {
+      if (alterInWochen(d, s.woche) >= lebensendeAlter(d)) {
+        const r = verabschiede(s, d.id);
+        // Trophäenzimmer: Gedenktafel von selbst (Meister, Champion) bzw. aus dem aufgehängten Bildnis.
+        const tafel = gedenktafelBeimAbschied(r.stand, d.id);
+        s = tafel.stand;
+        ereignisse.push(r.ereignis, ...tafel.ereignisse);
+      }
     }
+    const abschiede = abschiedBeiHaltern(s);
+    s = abschiede.stand;
+    ereignisse.push(...abschiede.ereignisse);
   }
-  const abschiede = abschiedBeiHaltern(s);
-  s = abschiede.stand;
-  ereignisse.push(...abschiede.ereignisse);
 
   // Lehraufträge der Coaches (ADR 0022): beendet, wenn der Drache den Stall verlassen hat, sonst nach einer Jahreszeit gelernt.
   const lehre = lehrauftraegeImWochenwechsel(s);

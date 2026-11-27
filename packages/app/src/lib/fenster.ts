@@ -82,6 +82,7 @@ export type FensterAuftrag =
   /** Ergebnis eines besonderen Tags; nach einem Ausflug trägt `ausflug` dessen Einzelheiten (Probe, Gerücht …). */
   | { art: 'tag'; ergebnis: TagErgebnis; ausflug?: AusflugErgebnis }
   | { art: 'bindungsmoment'; briefId: string }
+  | { art: 'abschied'; briefId: string }
   | { art: 'kinderstube'; drachenId?: string }
   | { art: 'standardtafel'; artId?: SpielArt; drachenId?: string }
   | { art: 'jahreswertung' }
@@ -184,7 +185,7 @@ const WEGKLICKBAR: { readonly [A in FensterArt]: boolean } = {
   probe: false,
   abenteuerbuch: true, karte: true, werkbank: true, expedition: true,
   ausbau: true, bauplaene: true, steckbrief: true, zuwendung: true, name: true, futterplan: true, plaene: true, jahreszeit: true,
-  halt: true, weiterFragen: true, ausflug: true, technik: true, tag: true, bindungsmoment: true, kinderstube: true,
+  halt: true, weiterFragen: true, ausflug: true, technik: true, tag: true, bindungsmoment: true, abschied: true, kinderstube: true,
   standardtafel: true, jahreswertung: true, freieBox: true, ei: true, eierkiste: true, temperatur: true, paarung: true,
   geraet: true, geraete: true, zuchtbuch: true, deckkatalog: true, farbschlag: true, verbandshaus: true, spielstaende: true,
   person: true, gesinde: true, haendler: true, geraetehaendler: true, kraemer: true, anschlagbrett: true, anlage: true, lehrauftrag: true,
@@ -253,6 +254,12 @@ const KURZTEXT: { readonly [A in FensterArt]: KurztextLeser<A> } = {
     // `bindungsmoment:erster` – der neueste Bindungsmoment
     const brief = neuesterBrief(st, 'bindungsmoment');
     return brief ? { art: 'bindungsmoment', briefId: brief.id } : null;
+  },
+  abschied: (wert, _, st) => {
+    if (wert !== 'erster') return wert ? { art: 'abschied', briefId: wert } : null;
+    // `abschied:erster` – der neueste Abschied
+    const brief = neuesterBrief(st, 'abschied');
+    return brief ? { art: 'abschied', briefId: brief.id } : null;
   },
   kinderstube: (wert) => (wert ? { art: 'kinderstube', drachenId: wert } : { art: 'kinderstube' }),
   standardtafel: (wert, zusatz) => ({ art: 'standardtafel', ...(istSpielArt(wert) ? { artId: wert } : {}), ...(zusatz ? { drachenId: zusatz } : {}) }),

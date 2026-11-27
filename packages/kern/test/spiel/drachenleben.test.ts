@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import {
-  BINDUNG, DISZIPLIN, type Drache, EIGENHEITEN, LEBEN, type Spielstand, WOCHEN_JE_JAHR, ahnengalerie, altAbWochen, altersfaktor,
+  BINDUNG, DISZIPLIN, type Drache, EIGENHEITEN, LEBEN, type Spielstand, WOCHEN_JE_JAHR, abschiedInfo, ahnengalerie, altAbWochen, altersfaktor,
   anwesendeTieraerztin, auspraegung, beendeWoche, beginneAusflug, benenneDrache, bindungsstufe, blessurWochen, eigeneDrachen,
-  freieWiesenplaetze, lebensabschnitt, lebensendeAlter, lebensphase, legePlanAn, mitBlessur, phaenotypVon, pruefeName,
-  pruefeRuhestand, ruhestaendler, schickeAufFortbildung, schickeInRuhestand, setzeGenotyp, setzeSchwerpunkt, setzeZuwendung,
+  freieWiesenplaetze, lebensabschnitt, lebensendeAlter, lebensphase, legePlanAn, mitBlessur, neuesSpiel, phaenotypVon, pruefeName,
+  pruefeRuhestand, ruhestaendler, schickeAufFortbildung, schickeInRuhestand, setzeGenotyp, setzeOhneAbschied, setzeSchwerpunkt, setzeZuwendung,
   type Schwerpunkt, sichtbareInfo, stellePersonalEin, unterbringung, verborgenes, verpaareDrachen, waehleImAusflug, weisePlanZu,
   VORLIEBEN_PRAEGUNG, erzeugeZufall,
 } from '../../src/index.ts';
@@ -520,5 +520,47 @@ describe('Tierärztin und Blessur-Schonung', () => {
     const r = beendeWoche(s);
     expect(r.stand.drachen[a]!.blessur?.bis).toBe(s.woche + 4);
     expect(r.stand.drachen[a]!.blessur?.versorgt).toBeUndefined();
+  });
+});
+
+describe('Abschiedsszene und Option „Ohne Abschied“', () => {
+  it('abschiedInfo liefert Lebensdaten, Aussehen und Rahmen eines verabschiedeten Drachen', () => {
+    let s = leeresGestuet(61);
+    const greis = fuegeTierHinzu(s, { geschlecht: 'weiblich', alter: 0 });
+    s = greis.stand;
+    const d = s.drachen[greis.id]!;
+    const ende = lebensendeAlter(d);
+    s = aendereDrache(s, greis.id, { geschluepft: s.woche - ende + 1, titel: ['Dorfmeister Schau'] });
+    const nach = beendeWoche(s).stand;
+    const brief = nach.post.find((b) => b.art === 'abschied' && b.drachenId === greis.id)!;
+    expect(brief).toBeDefined();
+    const info = abschiedInfo(nach, brief.id);
+    expect(info.drachenId).toBe(greis.id);
+    expect(info.istEigener).toBe(true);
+    expect(info.rahmen).toBe('gold');
+    expect(info.drachenTitel).toEqual(['Dorfmeister Schau']);
+    expect(info.alterJahre).toBeGreaterThanOrEqual(25);
+    expect(info.aussehen).toBeDefined();
+  });
+
+  it('im Modus „Ohne Abschied“ bleiben Drachen über das Lebensende hinaus im Gestüt; nach Abschalten nehmen sie Abschied', () => {
+    const start = neuesSpiel(62, { ohneAbschied: true });
+    expect(start.einstellungen.ohneAbschied).toBe(true);
+
+    let s = setzeOhneAbschied(leeresGestuet(63), true);
+    const greis = fuegeTierHinzu(s, { geschlecht: 'maennlich', alter: 0 });
+    s = greis.stand;
+    const d = s.drachen[greis.id]!;
+    const ende = lebensendeAlter(d);
+    s = aendereDrache(s, greis.id, { geschluepft: s.woche - ende + 1, status: 'ruhestand' });
+    const weiterOhne = wochen(s, 3);
+    expect(weiterOhne.drachen[greis.id]!.status).toBe('ruhestand');
+    expect(ahnengalerie(weiterOhne)).toHaveLength(0);
+    expect(weiterOhne.post.some((b) => b.art === 'abschied')).toBe(false);
+
+    // Nach Ausschalten der Option nimmt der Drache im nächsten Wochenwechsel Abschied
+    const mitAbschied = beendeWoche(setzeOhneAbschied(weiterOhne, false)).stand;
+    expect(mitAbschied.drachen[greis.id]!.status).toBe('verabschiedet');
+    expect(ahnengalerie(mitAbschied)).toHaveLength(1);
   });
 });

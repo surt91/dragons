@@ -3,6 +3,7 @@
  * Vorlieben (verborgen, nach und nach aufgedeckt), Erfahrung, Lebensbuch, Namensgebung, Ruhestand,
  * Abschied und Ahnengalerie.
  */
+import type { Aussehen } from '../aussehen.ts';
 import type { Phaenotyp } from '../genetik/phaenotyp.ts';
 import type { Zufall } from '../zufall.ts';
 import { FUTTER } from './daten/aufzucht.ts';
@@ -13,7 +14,7 @@ import {
   LEBEN, type Neigung, STIMMUNGEN, type StimmungDef, VORLIEBEN_ERBGANG, VORLIEBEN_PRAEGUNG,
 } from './daten/drachenleben.ts';
 import {
-  WOCHEN_JE_JAHR, alterInWochen, eigenerDrache, freieWiesenplaetze, gibZuwendungFrei, kalender, lebensphase, mitDrache, phaenotypVon,
+  WOCHEN_JE_JAHR, alterInWochen, aussehenVon, eigenerDrache, freieWiesenplaetze, gibZuwendungFrei, kalender, lebensphase, mitDrache, phaenotypVon,
 } from './grundlagen.ts';
 import { ABSENDER, briefschluss, schreibeBrief } from './post.ts';
 import { JOST_BRIEF } from './daten/post.ts';
@@ -403,6 +404,63 @@ export function verabschiede(stand: Spielstand, drachenId: string): { stand: Spi
     ],
   });
   return { stand: s, ereignis: { art: 'abschied', text: `${d.rufname} ist zur Drachenruh geflogen.`, drachenId: d.id } };
+}
+
+/** Angaben für die ruhige Abschiedsszene (`AbschiedFenster`). */
+export interface AbschiedInfo {
+  readonly briefId: string;
+  readonly drachenId: string;
+  readonly name: string;
+  readonly rufname: string;
+  readonly titel: string;
+  readonly text: string;
+  readonly absender: string;
+  readonly woche: number;
+  readonly alterJahre: number;
+  readonly geschluepft: number;
+  readonly verabschiedet: number;
+  readonly siege: number;
+  readonly drachenTitel: readonly string[];
+  readonly nachkommen: number;
+  readonly rahmen: AhnenEintrag['rahmen'] | null;
+  readonly istEigener: boolean;
+  readonly folgen: readonly string[];
+  readonly aussehen: Aussehen;
+}
+
+/** Liefert die aufbereiteten Angaben eines Abschiedsbriefs für die Abschiedsszene. */
+export function abschiedInfo(stand: Spielstand, briefId: string): AbschiedInfo {
+  const brief = stand.post.find((b) => b.id === briefId);
+  if (!brief || brief.art !== 'abschied' || !brief.drachenId) {
+    throw new Spielfehler('unbekannterBrief', 'Diesen Abschied gibt es nicht.');
+  }
+  const d = stand.drachen[brief.drachenId];
+  if (!d) throw new Spielfehler('unbekannterDrache', 'Der Drache zu diesem Abschied ist nicht bekannt.');
+  const eintrag = stand.ahnengalerie.find((a) => a.drachenId === d.id) ?? null;
+  const verabschiedet = eintrag?.verabschiedet ?? brief.woche;
+  const alterJahre = Math.max(0, Math.floor(alterInWochen(d, verabschiedet) / WOCHEN_JE_JAHR));
+  const siege = eintrag?.siege ?? stand.wettbewerb.ergebnisse.filter((e) => e.drachenId === d.id && ehrenplatz(e) === 1).length;
+  const nachkommen = Object.values(stand.drachen).filter((x) => x.mutter === d.id || x.vater === d.id).length;
+  return {
+    briefId: brief.id,
+    drachenId: d.id,
+    name: d.name,
+    rufname: d.rufname,
+    titel: brief.betreff,
+    text: brief.text,
+    absender: brief.absender,
+    woche: brief.woche,
+    alterJahre,
+    geschluepft: d.geschluepft,
+    verabschiedet,
+    siege,
+    drachenTitel: eintrag?.titel ?? d.titel,
+    nachkommen,
+    rahmen: eintrag?.rahmen ?? null,
+    istEigener: brief.halterId === undefined,
+    folgen: brief.folgen ?? [],
+    aussehen: aussehenVon(d, verabschiedet),
+  };
 }
 
 /** Porträts der verabschiedeten Drachen (älteste zuerst); das Lebensbuch liefert `sichtbareInfo`. */

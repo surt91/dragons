@@ -39,6 +39,7 @@
   let kuerzelEigen = $state<string | null>(null);
   const kuerzel = $derived(kuerzelEigen ?? gestuetKuerzel(name.trim() || START.gestuetName));
   let wappen = $state<Wappen>(WAPPEN_VORGABE);
+  let ohneAbschied = $state(false);
   let gewaehlt = $state<string[]>([]);
   let paar = $state.raw<GruenderPaar>([wildtypEntwurf('funkendrache', 'weiblich', seed % 2 ** 31), wildtypEntwurf('funkendrache', 'maennlich', (seed * 31 + 7) % 2 ** 31)]);
 
@@ -63,6 +64,7 @@
   });
   const optionen = $derived<NeuesSpielOptionen>({
     gestuetName: name.trim(), kuerzel, zuechter: zuechter.trim(), wappen, schwierigkeit: grad, gruender: wahl,
+    ...(ohneAbschied ? { ohneAbschied: true } : {}),
   });
   const grund = $derived(pruefeNeuesSpiel(seed, optionen));
 
@@ -155,6 +157,12 @@
             <p class="klein">{gradSatz(grad)}</p>
             <p class="klein" data-grad-spiel>{gradSpielSatz(grad)}</p>
           </fieldset>
+          <span class="gruenden-option gruenden-breit">
+            <label class="schalter" data-feld="ohneAbschied">
+              <input type="checkbox" bind:checked={ohneAbschied} />
+              <strong>Ohne Abschied</strong>
+            </label><Info von="ohneAbschied" />
+          </span>
         </div>
         <div data-schnittspalte><Gruendungsurkunde name={name.trim()} {zuechter} {kuerzel} {wappen} {grad} {weg} /></div>
       </div>
@@ -229,6 +237,10 @@
   }
   .gruenden-gruppe p {
     margin: 0;
+  }
+  .gruenden-option {
+    display: flex;
+    align-items: baseline;
   }
   .gruenden-wege {
     display: grid;

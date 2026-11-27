@@ -176,8 +176,9 @@ export function halterWoche(stand: Spielstand, zufall: Zufall): { stand: Spielst
   return { stand: s, ereignisse, erloes };
 }
 
-/** Nachzucht bei Haltern nimmt am Lebensende Abschied (eingetragene Tiere mit Brief des Halters). */
+/** Nachzucht bei Haltern nimmt am Lebensende Abschied (eingetragene Tiere mit Brief des Halters); ruht im Modus „Ohne Abschied“. */
 export function abschiedBeiHaltern(stand: Spielstand): { stand: Spielstand; ereignisse: Ereignis[] } {
+  if (stand.einstellungen.ohneAbschied) return { stand, ereignisse: [] };
   let s = stand;
   const ereignisse: Ereignis[] = [];
   for (const d of nachzuchtBeiHaltern(s)) {

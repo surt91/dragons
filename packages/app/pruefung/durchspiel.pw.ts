@@ -1282,7 +1282,7 @@ test('Trophäenzimmer: Pokal ansehen; im Modus Umräumen ziehen (Maus, Finger), 
   });
 
   await test.step('Aus der Leiste der Truhe in die Vitrine ziehen (Maus, viele Schritte)', async () => {
-    await blick('ArrowRight', 12);
+    await blick('ArrowRight', 7);
     pruefe(await s.klickeSelektor(`${einlage} [data-ablage="truhe"]`), 'Truhe anklicken');
     pruefe(await s.warteAuf(`!!document.querySelector('[data-tz-leiste="truhe"]')`, 4000), 'Leiste der Truhe offen');
     await zieheMitMaus(page, '[data-tz-leiste] [data-eintrag="fundstueck:nebelkrone"]', `${einlage} [data-ablage="raster:vitrine:3,1"]`, async () => {
@@ -1319,7 +1319,7 @@ test('Trophäenzimmer: Pokal ansehen; im Modus Umräumen ziehen (Maus, Finger), 
   }
 
   await test.step('Eine Erinnerung im Raum umhängen', async () => {
-    await blick('ArrowRight', 12);
+    await blick('ArrowRight', 3);
     const von = await s.auswerten<string>(`[...document.querySelectorAll('${einlage} [data-griff^="bildnis:"]')][0]?.dataset.griff ?? ''`);
     pruefe(von !== '', 'ein Bildnis hängt');
     await zieheMitMaus(page, griff(von), `${einlage} [data-ablage="rahmen:1"]`);

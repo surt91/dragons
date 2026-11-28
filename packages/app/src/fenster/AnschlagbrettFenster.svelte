@@ -433,14 +433,20 @@
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     gap: var(--a1);
+    min-width: 0;
   }
   .anmelde-knoepfe > :global(.aktion) {
     display: grid;
     justify-items: stretch;
+    min-width: 0;
   }
   .anmelde-knoepfe :global(.knopf) {
     width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
     white-space: normal;
+    overflow-wrap: anywhere;
   }
   .regel {
     display: flex;

@@ -15,9 +15,11 @@
     baender?: boolean;
   } = $props();
   const name = $derived<SiegelName>(siegel ?? `siegel-${farbe}`);
+  /** Nur die beiden Verbandssiegel (`siegel-rot`, `siegel-gold`) tragen Bänder im Bild; Rivalen-Siegel sind 1:1 rund. */
+  const hatBaenderImBild = $derived(name === 'siegel-rot' || name === 'siegel-gold');
 </script>
 
-<span class="siegel" class:ohne-baender={!baender} style:width={groesse} aria-hidden="true" data-siegel={name}>
+<span class="siegel" class:ohne-baender={!baender && hatBaenderImBild} style:width={groesse} aria-hidden="true" data-siegel={name}>
   <img src={siegelUrl(name)} alt="" draggable="false" />
 </span>
 
@@ -33,9 +35,9 @@
     height: auto;
     user-select: none;
   }
-  /* nur der Wachstropfen: oberer, quadratischer Teil des Bildes */
+  /* nur der Wachstropfen: voller oberer 1:1-Teil des Bildes ohne Abschneiden */
   .ohne-baender img {
-    aspect-ratio: 1 / 0.9;
+    aspect-ratio: 1 / 1;
     object-fit: cover;
     object-position: 50% 0;
   }

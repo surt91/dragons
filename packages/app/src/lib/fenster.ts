@@ -94,6 +94,7 @@ export type FensterAuftrag =
   | { art: 'geraet'; geraet: GeraetId }
   | { art: 'geraete' }
   | { art: 'codex' }
+  | { art: 'atelier' }
   /** Zuchtbuch (Kontor; früher „Stammbaum“ im Archivregal): die Linie, die zwölf Plätze, ein gewähltes Tier. */
   | { art: 'zuchtbuch'; drachenId?: string; reiter?: ZuchtbuchReiter }
   /** Deckkatalog des Verbands (Verbandshaus, Paarungsbuch), optional für ein Weibchen. */
@@ -188,7 +189,7 @@ const WEGKLICKBAR: { readonly [A in FensterArt]: boolean } = {
   ausbau: true, bauplaene: true, steckbrief: true, zuwendung: true, name: true, futterplan: true, plaene: true, jahreszeit: true,
   halt: true, weiterFragen: true, ausflug: true, technik: true, tag: true, bindungsmoment: true, abschied: true, kinderstube: true,
   standardtafel: true, jahreswertung: true, freieBox: true, ei: true, eierkiste: true, temperatur: true, paarung: true,
-  geraet: true, geraete: true, codex: true, zuchtbuch: true, deckkatalog: true, farbschlag: true, verbandshaus: true, spielstaende: true,
+  geraet: true, geraete: true, codex: true, atelier: true, zuchtbuch: true, deckkatalog: true, farbschlag: true, verbandshaus: true, spielstaende: true,
   person: true, gesinde: true, haendler: true, geraetehaendler: true, kraemer: true, anschlagbrett: true, anlage: true, lehrauftrag: true,
   // der Übungslauf hat keine Folgen und lässt sich jederzeit beenden
   uebungslauf: true,
@@ -278,6 +279,7 @@ const KURZTEXT: { readonly [A in FensterArt]: KurztextLeser<A> } = {
   geraet: (wert) => (wert ? { art: 'geraet', geraet: wert as GeraetId } : null),
   geraete: nurArt('geraete'),
   codex: nurArt('codex'),
+  atelier: nurArt('atelier'),
   zuchtbuch: (wert, zusatz) => {
     const reiter = zusatz === 'eingetragen' || wert === 'eingetragen' ? 'eingetragen' : zusatz === 'stammbaum' ? 'stammbaum' : undefined;
     const id = wert && wert !== 'eingetragen' ? wert : undefined;

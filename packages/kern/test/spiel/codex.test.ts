@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
-  ELEMENT_LOCI, FACHGEBIETE, GERAETE, WESEN_LOCI, baueAus, belegteStellplaetze, codex, hortInfo, kapazitaet, kaufeGeraet, neuesSpiel,
-  sichtbareInfo, stellePersonalEin,
+  ELEMENT_LOCI, FACHGEBIETE, GERAETE, WESEN_LOCI, aendereWappen, baueAus, belegteStellplaetze, codex, hortInfo, kapazitaet, kaufeGeraet, neuesSpiel,
+  pruefeWappenAenderung, sichtbareInfo, stellePersonalEin, wappenAendernPreis,
 } from '../../src/index.ts';
 
 function mitTurmlabor(seed: number) {
@@ -104,5 +104,19 @@ describe('Hort (sichtbare Andenken in drei Größen)', () => {
     });
     expect(gross.groesse).toBe(3);
     expect(gross.anzahl).toBe(6);
+  });
+});
+
+describe('Atelier der Malerin (Wappen ändern)', () => {
+  it('prüft Farben/Symbol/Geld und ändert das Gestütswappen gegen Gold', () => {
+    const s = neuesSpiel(42);
+    expect(pruefeWappenAenderung(s, { feld: 'rot', figur: 'rot', symbol: 'stern' })).toContain('verschiedene');
+    const neu = { feld: 'nachtblau' as const, figur: 'gold' as const, symbol: 'krone' as const };
+    expect(pruefeWappenAenderung(s, neu)).toBeNull();
+    const preis = wappenAendernPreis(s);
+    const nach = aendereWappen(s, neu);
+    expect(nach.gestuet.wappen).toEqual(neu);
+    expect(nach.gestuet.geld).toBe(s.gestuet.geld - preis);
+    expect(pruefeWappenAenderung(nach, neu)).toContain('bereits');
   });
 });

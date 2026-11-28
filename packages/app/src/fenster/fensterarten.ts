@@ -11,6 +11,7 @@ import AbenteuerbuchFenster from './AbenteuerbuchFenster.svelte';
 import AktenschrankFenster from './AktenschrankFenster.svelte';
 import AnlageFenster from './AnlageFenster.svelte';
 import AnschlagbrettFenster from './AnschlagbrettFenster.svelte';
+import AtelierFenster from './AtelierFenster.svelte';
 import AusbauFenster from './AusbauFenster.svelte';
 import AusflugFenster from './AusflugFenster.svelte';
 import BauplaeneFenster from './BauplaeneFenster.svelte';
@@ -136,6 +137,7 @@ const FENSTER: { readonly [A in FensterArt]: Eintrag<A> } = {
   geraet: (f, schliessen) => zeige(GeraetFenster, { geraet: f.geraet, schliessen }),
   geraete: (_, schliessen) => zeige(GeraeteFenster, { schliessen }),
   codex: (_, schliessen) => zeige(CodexFenster, { schliessen }),
+  atelier: (_, schliessen) => zeige(AtelierFenster, { schliessen }),
   zuchtbuch: (f, schliessen) => zeige(ZuchtbuchFenster, { drachenId: f.drachenId, reiter: f.reiter, schliessen }),
   deckkatalog: (f, schliessen) => zeige(DeckkatalogFenster, { mutter: f.mutter, schliessen }),
   farbschlag: (f, schliessen) => zeige(FarbschlagFenster, { artId: f.artId, schliessen }),

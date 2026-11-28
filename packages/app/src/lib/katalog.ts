@@ -233,6 +233,7 @@ export const KATALOG = {
   schierlampe: e('labor', 'Schierlampe', 'Leuchtet ins Ei: Geschlecht, Vitalität und Elementanlage. Mit ihr zeigen die Laborgeräte ihren Bereich schon im Ei.'),
   wissenschaftler: e('labor', 'Wissenschaftler', 'Zeigt, was ein Gerät zeigt, auch ohne das Gerät. Anfänger nennen eine Spanne, Experten den genauen Wert.'),
   codex: e('labor', 'Codex', 'Das Sammelbuch deines Labors. Es hält alle Arten, Hybride, Farbschläge, untersuchten Allele und Mutationen fest, die dein Gestüt bisher kennengelernt hat.'),
+  atelier: e('gestuet', 'Atelier der Malerin', 'Die Malerin malt gegen Gold ein neues Gestütswappen. Mit einem eigenen lokalen ComfyUI-Bildserver öffnet sie zudem ihr Atelier für Drachen-Porträts.'),
 
   // ------------------------------------------------------------ Gestüt und Geld
   gold: e('gestuet', 'Gold', 'Dein Geld liegt in der Truhe. Futter, Unterhalt und Personal kosten jede Woche.'),

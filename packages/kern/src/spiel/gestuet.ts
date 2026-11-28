@@ -1,6 +1,7 @@
 /** Gestüt-Verwaltung: Gebäude mit Ausbaustufen, Geräte, Personal (inkl. Entwicklung & Fortbildung) und Einstellungen. */
+import { WAPPEN_FARBEN, WAPPEN_SYMBOLE } from './daten/gruendung.ts';
 import {
-  FORTBILDUNG, GEBAEUDE, GERAETE, PERSONAL_ENTWICKLUNG, PERSONAL_KANDIDATEN, STALLBURSCHE, type PersonalKandidat,
+  FORTBILDUNG, GEBAEUDE, GERAETE, KOSTEN, PERSONAL_ENTWICKLUNG, PERSONAL_KANDIDATEN, STALLBURSCHE, type PersonalKandidat,
 } from './daten/wirtschaft.ts';
 import {
   belegteBoxen, belegteNester, gebaeudeStufe, kapazitaet, ruhestaendler,
@@ -8,7 +9,7 @@ import {
 import { preisNachGrad, stellwerte } from './stellwerte.ts';
 import type { Stellwerte } from './daten/schwierigkeit.ts';
 import { expeditionenVon } from './unterwegs.ts';
-import { type Ereignis, type GebaeudeId, type GeraetId, type Personal, type Spielstand, Spielfehler } from './typen.ts';
+import { type Ereignis, type GebaeudeId, type GeraetId, type Personal, type Spielstand, Spielfehler, type Wappen } from './typen.ts';
 
 function zahle(stand: Spielstand, betrag: number, wofuer: string): Spielstand {
   if (stand.gestuet.geld < betrag) throw new Spielfehler('zuWenigGeld', `Für ${wofuer} fehlen dir ${Math.ceil(betrag - stand.gestuet.geld)} Gold.`);
@@ -368,4 +369,35 @@ export function setzeAssistenzmodus(stand: Spielstand, an: boolean): Spielstand 
 /** Spielmodus ohne Abschied: Drachen bleiben dauerhaft im Ruhestand und nehmen am Lebensende keinen Abschied. */
 export function setzeOhneAbschied(stand: Spielstand, an: boolean): Spielstand {
   return { ...stand, einstellungen: { ...stand.einstellungen, ohneAbschied: an } };
+}
+
+/** Preis für das Ändern des Gestütswappens bei der Malerin (nach dem Schwierigkeitsgrad). */
+export function wappenAendernPreis(stand: Spielstand): number {
+  return preisNachGrad(stellwerte(stand), KOSTEN.wappenAendern);
+}
+
+/** Prüft, ob das Gestütswappen bei der Malerin geändert werden kann; Grund (ein Satz) oder `null`. */
+export function pruefeWappenAenderung(stand: Spielstand, wappen: Wappen): string | null {
+  if (!(wappen.feld in WAPPEN_FARBEN) || !(wappen.figur in WAPPEN_FARBEN)) {
+    return 'Unbekannte Wappenfarbe.';
+  }
+  if (!(wappen.symbol in WAPPEN_SYMBOLE)) {
+    return 'Unbekanntes Wappensymbol.';
+  }
+  if (wappen.feld === wappen.figur) return 'Feld und Figur brauchen zwei verschiedene Farben.';
+  const aktuell = stand.gestuet.wappen;
+  if (aktuell && aktuell.feld === wappen.feld && aktuell.figur === wappen.figur && aktuell.symbol === wappen.symbol) {
+    return 'Das ist bereits dein Wappen.';
+  }
+  const preis = wappenAendernPreis(stand);
+  if (stand.gestuet.geld < preis) return `Dir fehlen ${Math.ceil(preis - stand.gestuet.geld)} Gold.`;
+  return null;
+}
+
+/** Ändert das Gestütswappen über das Atelier der Malerin gegen Gold. */
+export function aendereWappen(stand: Spielstand, wappen: Wappen): Spielstand {
+  const grund = pruefeWappenAenderung(stand, wappen);
+  if (grund) throw new Spielfehler('wappenNichtMoeglich', grund);
+  const s = zahle(stand, wappenAendernPreis(stand), 'das neue Gestütswappen');
+  return { ...s, gestuet: { ...s.gestuet, wappen } };
 }

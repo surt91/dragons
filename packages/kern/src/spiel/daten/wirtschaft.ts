@@ -23,6 +23,8 @@ export const KOSTEN = {
   verbandsgebuehr: 15,
   /** Weiche Insolvenz: Rufverlust, wenn der Gönner Schulden übernimmt. */
   goennerRufverlust: 8,
+  /** Gebühr der Malerin für das Neuzeichnen des Gestütswappens (Atelier, Kern-1.0, vorläufig). */
+  wappenAendern: 50,
 } as const;
 
 /**

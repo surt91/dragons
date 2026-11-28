@@ -29,6 +29,7 @@
     { raum: 'hof', ort: 'Übersicht', eintraege: [
       { name: 'Sonnenwiese', fenster: { art: 'sonnenwiese' } },
       { name: 'Was ansteht', fenster: { art: 'halt' } },
+      { name: 'Atelier der Malerin', fenster: { art: 'atelier' } },
     ] },
     { raum: 'stall', ort: 'Stall', eintraege: [
       { name: 'Plan der Jahreszeit', fenster: { art: 'jahreszeit' } },
@@ -42,6 +43,7 @@
     ] },
     { raum: 'labor', ort: 'Labor', eintraege: [
       { name: 'Labortafel', fenster: { art: 'geraete' } },
+      { name: 'Codex', fenster: { art: 'codex' } },
     ] },
     { raum: 'kontor', ort: 'Kontor', eintraege: [
       { name: 'Post', fenster: { art: 'post' } },

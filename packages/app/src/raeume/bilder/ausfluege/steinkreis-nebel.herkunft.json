@@ -1,0 +1,18 @@
+{
+  "art": "szenenbild",
+  "schluessel": "ausfluege/steinkreis-nebel",
+  "szene": "steinkreis-nebel",
+  "ziel": "nebelinseln",
+  "stil": "papier-federaquarell",
+  "modell": "Nano Banana (Gemini, Auftraggeber)",
+  "datum": "2026-11-28",
+  "groesse": [
+    960,
+    640
+  ],
+  "roh_groesse": [
+    2528,
+    1696
+  ],
+  "entscheidung": "Auftraggeber 2026-11-28 (L4 Abenteuer D Station 1, ADR 0032)"
+}

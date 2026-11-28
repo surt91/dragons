@@ -400,6 +400,156 @@ export const ABENTEUER = {
       },
     ],
   },
+  // L4 Abenteuer C (ADR 0032, vorläufig, abzunehmen): Odila vom Bergsee erklärt die Bannstücke.
+  odilasEinsiedelei: {
+    name: 'Odilas Einsiedelei',
+    ziel: 'bergsee',
+    geruecht: 'odila',
+    stationen: [
+      {
+        id: 'odila-pfad',
+        ziel: 'bergsee',
+        titel: 'Der Pfad zur Einsiedelei',
+        text: 'Am sonnigen Ufer des Bergsees windet sich der schmale Pfad hinauf zur Steinhütte. Auf einem niedrigen Steinmännchen sitzt eine schwarze Dohle und blickt {name} wachsam entgegen.',
+        passtZu: { wesen: ['gelassen', 'neugierig'] },
+        wahl: [
+          {
+            text: 'Der Dohle zum Haus folgen',
+            ergebnis: {
+              text: 'Die Dohle hüpft von Stein zu Stein voran, bis die niedrige Holztür der Einsiedelei sich öffnet und Odila euch hereinwinkt.',
+              bindung: 1.5, schliesstAb: true,
+            },
+          },
+          {
+            text: 'Der Dohle etwas zuraunen',
+            oeffnetDurch: { art: 'wesen', zug: 'gelassen' },
+            ergebnis: {
+              text: '{name} legt den Kopf schief und brummt leise. Die Dohle flattert zutraulich voran, und Odila empfängt euch lächelnd an der Schwelle.',
+              bindung: 2, stimmung: 1, schliesstAb: true,
+            },
+          },
+        ],
+      },
+      {
+        id: 'odila-stube',
+        ziel: 'bergsee',
+        titel: 'Odilas Steinstube',
+        text: 'In der schlichten Stube liegen alte Pergamentrollen, Glockenguss-Skizzen und ein geschliffener Bergkristall. Odila erzählt leise von Grauschwinge, dem fahlen Wächter, und seinen sieben Bannstücken.',
+        amSelbenTag: true,
+        passtZu: { wesen: ['neugierig', 'gelassen'] },
+        wahl: [
+          {
+            text: 'Nach dem Fahlen fragen',
+            ergebnis: {
+              text: '»Er ist kein Feind«, sagt Odila leise, »er kann nur nicht Abschied nehmen. Jedes Bannstück, das seinen Zweck wiederfindet, bringt ihn zur Ruhe. Auf den Nebelinseln liegt noch eine Windharfe.«',
+              bindung: 2, stimmung: 1, fundstueck: 'eine Abschrift aus Odilas Chronik', geruecht: 'windharfe', schliesstAb: true,
+            },
+          },
+          {
+            text: 'Die Glockenguss-Skizzen studieren',
+            oeffnetDurch: { art: 'wesen', zug: 'neugierig' },
+            ergebnis: {
+              text: '{name} stupst neugierig an die Zeichnungen. Odila nickt anerkennend und gibt euch eine Skizze mit – und den Hinweis auf eine Windharfe im Steinkreis der Nebelinseln.',
+              bindung: 2.5, stimmung: 2, fundstueck: 'Odilas Zeichnung der sieben Bannstücke', geruecht: 'windharfe', schliesstAb: true,
+            },
+          },
+        ],
+      },
+    ],
+  },
+  // L4 Abenteuer D (ADR 0032, vorläufig, abzunehmen): Kampfprobe gegen den wilden Wyvern und Bannstück 3.
+  waechterSteinkreis: {
+    name: 'Der Wächter am Steinkreis',
+    ziel: 'nebelinseln',
+    geruecht: 'windharfe',
+    stationen: [
+      {
+        id: 'steinkreis-nebel',
+        ziel: 'nebelinseln',
+        titel: 'Nebel um die Menhire',
+        text: 'Aus dem blassen Morgennebel der Insel ragen die hohen, bemoosten Steine des Kreises. Dazwischen klirren leise Saiten – und auf einem Felsen regt sich ein mächtiger Flügel.',
+        passtZu: { wesen: ['vorsichtig', 'mutig'] },
+        wahl: [
+          {
+            text: 'Leise in den Kreis treten',
+            ergebnis: {
+              text: 'Ihr schreitet zwischen den beiden größten Menhiren hindurch. Auf dem Moosfelsen rechts hebt ein wilder, grauer Wyvern den Kopf.',
+              bindung: 1.5, schliesstAb: true,
+            },
+          },
+          {
+            text: 'Am Rand erst spähen',
+            oeffnetDurch: { art: 'wesen', zug: 'vorsichtig' },
+            ergebnis: {
+              text: '{name} mustert jeden Schatten zwischen den Steinen und entdeckt den wilden Wyvern auf dem rechten Felsen, ehe er euch bemerkt.',
+              bindung: 2, stimmung: 1, schliesstAb: true,
+            },
+          },
+        ],
+      },
+      {
+        id: 'steinkreis-waechter',
+        ziel: 'nebelinseln',
+        titel: 'Der wilde Wyvern',
+        text: 'Auf dem bemoosten Felsblock breitet ein wilder Wyvern warnend die Schwingen aus. Er bewacht den Steinkreis wie sein eigenes Revier, und {name} spannt die Muskeln.',
+        amSelbenTag: true,
+        passtZu: { wesen: ['mutig', 'ehrgeizig'] },
+        wahl: [
+          {
+            text: 'Den wilden Wyvern herausfordern',
+            probe: { art: 'disziplin', kulisse: 'steinkreis', schwierigkeit: 42 },
+            ergebnis: {
+              text: '{name} besteht im ehrlichen Kräftemessen. Der wilde Wyvern senkt anerkennend den Kopf, stößt sich vom Felsen ab und verschwindet im Nebel.',
+              bindung: 3, erfahrung: { disziplin: 'kampf', wert: 1.5 }, schliesstAb: true,
+            },
+            misslungen: {
+              text: 'Der wilde Wyvern drängt {name} mit scharfen Finten zurück. Ihr weicht aus dem Kreis zurück und kehrt ein andermal wieder.',
+              bindung: 0.5, erschoepfung: 0.05,
+            },
+          },
+          {
+            text: 'Vor dem Wächter ruhig verharren',
+            ergebnis: {
+              text: '{name} weicht keinen Schritt, greift aber auch nicht an. Nach langem, stillem Blickwechsel schwingt sich der wilde Wyvern in den Nebel davon.',
+              bindung: 2, erschoepfung: 0.03, schliesstAb: true,
+            },
+          },
+          {
+            text: 'Ihm entschlossen entgegengehen',
+            oeffnetDurch: { art: 'wesen', zug: 'mutig' },
+            ergebnis: {
+              text: '{name} tritt furchtlos vor und breitet die Schwingen weit aus. Der wilde Wyvern zögert kurz, neigt den Kopf und fliegt über das Meer davon.',
+              bindung: 2.5, stimmung: 1, erfahrung: { disziplin: 'kampf', wert: 1 }, schliesstAb: true,
+            },
+          },
+        ],
+      },
+      {
+        id: 'steinkreis-harfe',
+        ziel: 'nebelinseln',
+        titel: 'Die Windharfe im Kreis',
+        text: 'Der Nebel lichtet sich über den stillen Steinen. Genau zwischen zwei hohen Menhiren steht eine alte Windharfe aus Treibholz und Messing, deren Saiten fein bereift sind.',
+        amSelbenTag: true,
+        passtZu: { wesen: ['gelassen', 'neugierig'] },
+        wahl: [
+          {
+            text: 'Die Windharfe behutsam bergen',
+            ergebnis: {
+              text: 'Ihr hebt das dritte Bannstück vorsichtig aus dem Kreis. Noch bleiben seine Saiten kalt – Odila wird wissen, wie auch dieser Bann einst gelöst wird.',
+              bindung: 2.5, stimmung: 1, besonderesFundstueck: 'bannstueckWindharfe', schliesstAb: true,
+            },
+          },
+          {
+            text: 'Den letzten Ton abwarten',
+            ergebnis: {
+              text: 'Ein stiller Windstoß lässt die Saiten noch einmal klar aufklingen. Dann nehmt ihr die Windharfe mit ins Gestüt für eure Sammlung.',
+              bindung: 3, stimmung: 2, besonderesFundstueck: 'bannstueckWindharfe', schliesstAb: true,
+            },
+          },
+        ],
+      },
+    ],
+  },
 } as const satisfies Readonly<Record<string, AbenteuerDef>>;
 export type AbenteuerId = keyof typeof ABENTEUER;
 export const ABENTEUER_IDS: readonly AbenteuerId[] = Object.keys(ABENTEUER) as AbenteuerId[];
@@ -426,7 +576,7 @@ export function abenteuerSzenen(def: AbenteuerDef): AusflugSzeneDef[] {
       ? { ...w, ergebnis: { ...w.ergebnis, folge: naechste.id } }
       : w);
     return {
-      id: station.id, ziel: station.ziel, titel: station.titel, text: station.text, vorrang: true,
+      id: station.id, ziel: station.ziel, titel: station.titel, text: station.text, nurUeberSpur: true,
       ...(station.passtZu ? { passtZu: station.passtZu } : {}),
       voraussetzungen: [kette, ...(station.braucht ?? []).map((gegenstand): AusflugVoraussetzung => ({ art: 'gegenstand', gegenstand }))],
       wahl: bildeWahlenAb(station.wahl, mitFolge),

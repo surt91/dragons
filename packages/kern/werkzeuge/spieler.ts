@@ -887,6 +887,7 @@ export function erzeugeSpieler(profil: Spielerprofil, seed: number): Spieler {
         switch (p.disziplin) {
           case 'rennen': return { zeit: ergebnisBeiP('rennen', alsLeistung('rennen', p.bezug), q) };
           case 'zielschiessen': return { punkte: ergebnisBeiP('zielschiessen', alsLeistung('zielschiessen', p.bezug), q) };
+          case 'kampf': return 'allein';
           default: return p satisfies never;
         }
       }

@@ -188,6 +188,20 @@
     "hoehe": 640,
     "vorladen": "bedarf"
   },
+  "ausfluege/odila-pfad": {
+    "datei": "ausfluege/odila-pfad.webp",
+    "art": "hintergrund",
+    "breite": 960,
+    "hoehe": 640,
+    "vorladen": "bedarf"
+  },
+  "ausfluege/odila-stube": {
+    "datei": "ausfluege/odila-stube.webp",
+    "art": "hintergrund",
+    "breite": 960,
+    "hoehe": 640,
+    "vorladen": "bedarf"
+  },
   "ausfluege/reiter-graben": {
     "datei": "ausfluege/reiter-graben.webp",
     "art": "hintergrund",
@@ -239,6 +253,27 @@
   },
   "ausfluege/ruinen-warme-steine": {
     "datei": "ausfluege/ruinen-warme-steine.webp",
+    "art": "hintergrund",
+    "breite": 960,
+    "hoehe": 640,
+    "vorladen": "bedarf"
+  },
+  "ausfluege/steinkreis-harfe": {
+    "datei": "ausfluege/steinkreis-harfe.webp",
+    "art": "hintergrund",
+    "breite": 960,
+    "hoehe": 640,
+    "vorladen": "bedarf"
+  },
+  "ausfluege/steinkreis-nebel": {
+    "datei": "ausfluege/steinkreis-nebel.webp",
+    "art": "hintergrund",
+    "breite": 960,
+    "hoehe": 640,
+    "vorladen": "bedarf"
+  },
+  "ausfluege/steinkreis-waechter": {
+    "datei": "ausfluege/steinkreis-waechter.webp",
     "art": "hintergrund",
     "breite": 960,
     "hoehe": 640,

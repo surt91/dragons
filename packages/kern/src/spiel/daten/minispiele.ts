@@ -437,24 +437,26 @@ export const FUEHRUNG = {
  * Kulisse einer Probe (design/systeme/abenteuer.md, „Proben, sparsam“): eine kurze Fassung eines vorhandenen
  * Minispiels mit eigener Kulisse. Die App zeichnet die Kulisse; der Kern liefert Aufgabe, Bezug und Schwelle.
  */
-export type ProbenKulisse = 'schlucht' | 'ranken';
+export type ProbenKulisse = 'schlucht' | 'ranken' | 'steinkreis';
 
-/** Welches Minispiel eine Probe kürzt und wie: ein Rennen auf den ersten Sekunden einer Strecke, ein Zielschießen mit wenigen Zielen. */
+/** Welches Minispiel eine Probe kürzt und wie: ein Rennen auf den ersten Sekunden, ein Zielschießen mit wenigen Zielen oder ein Bänderkampf. */
 export type ProbenAufgabeDef =
   | { readonly disziplin: 'rennen'; readonly strecke: Streckenprofil; readonly dauer: number }
-  | { readonly disziplin: 'zielschiessen'; readonly zielbahn: Zielbahn; readonly ziele: number };
+  | { readonly disziplin: 'zielschiessen'; readonly zielbahn: Zielbahn; readonly ziele: number }
+  | { readonly disziplin: 'kampf'; readonly ringregel: Ringregel };
 
 /** Disziplinen, in denen es eine kurze Probe gibt (abgeleitet aus `ProbenAufgabeDef`). */
 export type ProbenDisziplin = ProbenAufgabeDef['disziplin'];
 
 /**
  * Kulissen der Proben (vorläufig, abzunehmen): eine Schlucht durchfliegen (Rennen auf den engen Toren des Bergpasses,
- * rund die Hälfte des Sprints) und Dornenranken hoch am Torbogen wegbrennen (drei Weitziele: Hier zählt die Reichweite
- * des Odems, so entscheiden die Werte mit; auf den Scheiben träfe fast jeder Drache gleich gut).
+ * rund die Hälfte des Sprints), Dornenranken hoch am Torbogen wegbrennen (drei Weitziele) und am Steinkreis gegen
+ * einen wilden Wyvern bestehen (Kampfprobe, ADR 0032).
  */
 export const PROBEN_KULISSEN = {
   schlucht: { name: 'Durch die Schlucht', aufgabe: { disziplin: 'rennen', strecke: 'bergpass', dauer: 14 } },
   ranken: { name: 'Ranken wegbrennen', aufgabe: { disziplin: 'zielschiessen', zielbahn: 'weite', ziele: 3 } },
+  steinkreis: { name: 'Am Steinkreis bestehen', aufgabe: { disziplin: 'kampf', ringregel: 'baenderjagd' } },
 } as const satisfies Readonly<Record<ProbenKulisse, { readonly name: string; readonly aufgabe: ProbenAufgabeDef }>>;
 
 /**

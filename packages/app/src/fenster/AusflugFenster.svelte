@@ -72,7 +72,7 @@
   /** Art der Probe in Worten: die Disziplin; „Karte lesen“ nennt schon ihr Name. */
   function probenArtText(p: NonNullable<AusflugWahl['probe']>): string | null {
     switch (p.art) {
-      case 'rennen': case 'zielschiessen': return DISZIPLIN_NAMEN[p.art];
+      case 'rennen': case 'zielschiessen': case 'kampf': return DISZIPLIN_NAMEN[p.art];
       case 'karte': return null;
       default: return p.art satisfies never;
     }

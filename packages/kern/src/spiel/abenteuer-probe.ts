@@ -21,8 +21,10 @@
 import { ABENTEUER_TEXTE, GEGENSTAENDE } from './daten/abenteuer.ts';
 import { type AusflugProbeDef, type AusflugSzeneDef, wahlAn } from './daten/ausfluege.ts';
 import {
-  KARTE_LESEN, PROBE, PROBEN_KULISSEN, RENNLAUF, type ProbenAufgabeDef, type ProbenDisziplin, type ProbenKulisse,
+  KAMPF_PUNKTE, KARTE_LESEN, PROBE, PROBEN_KULISSEN, RENNLAUF, type ProbenAufgabeDef, type ProbenDisziplin, type ProbenKulisse,
 } from './daten/minispiele.ts';
+import { type Kampfaufgabe, type KampfZug, erzeugePilot, kampfVerlauf, spieleKampf } from './minispiele/kampf.ts';
+import { kaempfer, kampfattributeVon, kampfwerte } from './wettbewerb-kampf.ts';
 import {
   AUSFLUG_SZENEN, type HinweisQuelle, SCHATZSUCHEN, SCHATZSUCHE_DER_SZENE, type SchatzsucheDef, type SchatzsucheId, quelleAlsVoraussetzung,
 } from './daten/schatzsuchen.ts';
@@ -46,8 +48,13 @@ import { type Drache, type Spielstand, Spielfehler } from './typen.ts';
 
 // ---------------------------------------------------------------- Typen
 
-/** Wie eine Probe ausgeführt wurde: gespielt (Rennzeit, Punkte, Grabungsstelle) oder abgewählt. */
-export type ProbenAusfuehrung = 'allein' | { readonly zeit: number } | { readonly punkte: number } | { readonly grabung: Lage };
+/** Wie eine Probe ausgeführt wurde: gespielt (Rennzeit, Punkte, Kampf-Züge, Grabungsstelle) oder abgewählt. */
+export type ProbenAusfuehrung =
+  | 'allein'
+  | { readonly zeit: number }
+  | { readonly punkte: number }
+  | { readonly zuege: readonly KampfZug[] }
+  | { readonly grabung: Lage };
 
 /** Wie es allein aussieht: leicht (mit Abstand), machbar (knapp), schwer (allein misslingt sie). */
 export type ProbenEinschaetzung = 'leicht' | 'machbar' | 'schwer';
@@ -66,6 +73,10 @@ export type DisziplinProbe = ProbeBasis & { readonly art: 'disziplin'; readonly 
     | {
       readonly disziplin: 'zielschiessen'; readonly aufgabe: Zielschiessaufgabe; readonly bezug: Bezugspunkte;
       /** Seed des Schießstands (Wackeln der Hand); das Minispiel muss ihn nehmen, damit der Bezug passt. */
+      readonly seed: number;
+    }
+    | {
+      readonly disziplin: 'kampf'; readonly aufgabe: Kampfaufgabe;
       readonly seed: number;
     }
   )
@@ -163,6 +174,7 @@ function probenVeranstaltung(stand: Spielstand, d: Drache, kennung: string, def:
     case 'rennen':
       return { ...basis, id: `${kennung}-rennen`, disziplin: 'rennen', strecke: def.strecke, rennklasse: rennklasseVon(phaenotypVon(d)) };
     case 'zielschiessen': return { ...basis, id: `${kennung}-zielschiessen`, disziplin: 'zielschiessen', zielbahn: def.zielbahn };
+    case 'kampf': return { ...basis, id: `${kennung}-kampf`, disziplin: 'kampf', ringregel: def.ringregel };
     default: return def satisfies never;
   }
 }
@@ -224,6 +236,33 @@ function disziplinProbe(stand: Spielstand, lage: ProbenLage, kulisse: ProbenKuli
         einschaetzung: einschaetzung('zielschiessen', allein, schwelle),
       };
     }
+    case 'kampf': {
+      const kampfSeed = aufgabenSeed(stand.zufall.seed, `${kennung}-kampf`);
+      const eigen = kaempfer(kampfwerte(kampfattributeVon(d, stand.woche)), basis.handhabung);
+      const gegnerAttr = {
+        staerke: schwierigkeit, masse: schwierigkeit, panzerung: schwierigkeit, wendigkeit: schwierigkeit,
+        geschwindigkeit: schwierigkeit, odemKraft: schwierigkeit, odemReichweite: schwierigkeit,
+        ausdauer: schwierigkeit, konstitution: schwierigkeit, mut: schwierigkeit, aggression: 55,
+      };
+      const gegnerBasis = kaempfer(kampfwerte(gegnerAttr), { vorstossKosten: 0, odemKosten: 0, ausweichenKosten: 0, ruhigesAuge: 0 });
+      const aufgabe: Kampfaufgabe = {
+        ringregel: def.ringregel,
+        seed: kampfSeed,
+        eigen,
+        gegner: {
+          ...gegnerBasis,
+          neigung: { gewichte: { vorstoss: 1.2, abwehr: 0.9, ausweichen: 1.3, odem: 0.8 }, finte: 0.22, verrat: 0.35 },
+          fuehrung: 0.45,
+        },
+      };
+      const schwelle = KAMPF_PUNKTE.sieg;
+      const alleinVerlauf = spieleKampf(aufgabe, erzeugePilot(ASSISTENZ_P, kampfSeed ^ 0x51));
+      const allein = alleinVerlauf.ergebnis?.wertung.eigen ?? 0;
+      return {
+        ...gemeinsam, disziplin: 'kampf', aufgabe, seed: kampfSeed, schwelle,
+        einschaetzung: einschaetzung('kampf', allein, schwelle),
+      };
+    }
     default: return def satisfies never;
   }
 }
@@ -240,6 +279,15 @@ function werteDisziplinAus(p: DisziplinProbe, ausfuehrung: ProbenAusfuehrung): P
     case 'zielschiessen':
       ergebnis = allein ? ergebnisBeiP('zielschiessen', alsLeistung('zielschiessen', p.bezug), ASSISTENZ_P)
         : direktesErgebnis({ disziplin: 'zielschiessen', aufgabe: p.aufgabe, bezug: p.bezug, seed: p.seed }, ausfuehrung).ergebnis;
+      break;
+    case 'kampf':
+      if (allein) {
+        ergebnis = spieleKampf(p.aufgabe, erzeugePilot(ASSISTENZ_P, p.seed ^ 0x51)).ergebnis?.wertung.eigen ?? 0;
+      } else if (typeof ausfuehrung === 'object' && 'zuege' in ausfuehrung) {
+        ergebnis = kampfVerlauf(p.aufgabe, ausfuehrung.zuege).ergebnis?.wertung.eigen ?? 0;
+      } else {
+        throw new Spielfehler('falscheProbe', 'Für die Kampfprobe fehlen die Züge.');
+      }
       break;
     default: return p satisfies never;
   }

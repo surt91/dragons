@@ -116,7 +116,7 @@ export { fehlendeGegenstaende, szeneMoeglich, voraussetzungErfuellt };
 export function waehleSzene(
   stand: Spielstand, d: Drache, ziel: AusflugszielId, zufall: Zufall, szenen: readonly AusflugSzeneDef[] = AUSFLUG_SZENEN,
 ): AusflugSzeneDef {
-  const alle = szenen.filter((x) => x.ziel === ziel && szeneMoeglich(x, stand.ausfluege));
+  const alle = szenen.filter((x) => x.ziel === ziel && !x.nurUeberSpur && szeneMoeglich(x, stand.ausfluege));
   if (alle.length === 0) throw new Error(`Am Ausflugsziel ${ziel} ist keine Szene möglich.`);
   const schritte = alle.filter((x) => x.vorrang);
   const verlauf = stand.zuwendung.szenen;

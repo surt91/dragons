@@ -138,6 +138,12 @@ export const GERUECHTE = {
   laterne: {
     text: 'Im verlassenen Leuchtturm an der Küste brennt manchmal ein kaltes Licht, das niemanden wärmt.',
   },
+  odila: {
+    text: 'Über dem Bergsee lebt Odila, einst Glockengießerin und Chronistin der Drachenreiter. Sie kennt die alten Geschichten.',
+  },
+  windharfe: {
+    text: 'Im Steinkreis der Nebelinseln wacht ein wilder Wyvern über eine alte Windharfe, deren Saiten auch ohne Wind klirren.',
+  },
 } as const satisfies Readonly<Record<string, GeruechtDef>>;
 export type GeruechtId = keyof typeof GERUECHTE;
 export const GERUECHT_IDS = Object.keys(GERUECHTE) as readonly GeruechtId[];

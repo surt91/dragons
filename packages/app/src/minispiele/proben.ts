@@ -15,6 +15,7 @@ export interface ProbenAnsicht {
 export const PROBEN_ANSICHT: Readonly<Record<ProbenKulisse, ProbenAnsicht>> = {
   schlucht: { platzhalter: 'Vorläufig in der Kulisse des Flugrennens.' },
   ranken: { platzhalter: 'Vorläufig in der Kulisse des Weitschießens.' },
+  steinkreis: { platzhalter: 'Vorläufig in der Kulisse des Kampfrings.' },
 };
 
 /** Art einer Probe, wie die Wahl im Ausflug sie nennt: ein Wettbewerbsspiel oder „Karte lesen“. */
@@ -24,6 +25,7 @@ export type ProbenArt = ProbenDisziplin | 'karte';
 export const PROBEN_ART: Readonly<Record<ProbenArt, { readonly info: InfoSchluessel; readonly selbst: string }>> = {
   rennen: { info: 'probe', selbst: 'Selbst spielen' },
   zielschiessen: { info: 'probe', selbst: 'Selbst spielen' },
+  kampf: { info: 'probe', selbst: 'Selbst kämpfen' },
   karte: { info: 'karteLesen', selbst: 'Selbst lesen' },
 };
 

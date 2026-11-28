@@ -1,0 +1,18 @@
+{
+  "art": "szenenbild",
+  "schluessel": "ausfluege/odila-stube",
+  "szene": "odila-stube",
+  "ziel": "bergsee",
+  "stil": "papier-federaquarell",
+  "modell": "Nano Banana (Gemini, Auftraggeber)",
+  "datum": "2026-11-28",
+  "groesse": [
+    960,
+    640
+  ],
+  "roh_groesse": [
+    2528,
+    1696
+  ],
+  "entscheidung": "Auftraggeber 2026-11-28 (L4 Abenteuer C Station 2, ADR 0032)"
+}

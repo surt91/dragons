@@ -12,7 +12,7 @@
 <script lang="ts">
   import { untrack } from 'svelte';
   import {
-    type Ausfuehrung, type ProbeAufgabe, type ProbenAusfuehrung, auspraegung, ausflugsProbe, aussehenVon, laufenderAusflug, phaenotypVon,
+    type Ausfuehrung, type ProbeAufgabe, type ProbenAusfuehrung, REFERENZ_AUSSEHEN, auspraegung, ausflugsProbe, aussehenVon, laufenderAusflug, phaenotypVon,
     rennklasseVon, type WahlIndex, waehleImAusflug,
   } from '@drachen/kern';
   import Fenster from './Fenster.svelte';
@@ -60,11 +60,19 @@
     }, 900);
   }
 
-  /** Ergebnis eines Wettbewerbsspiels: Rennzeit bzw. Punkte; ohne Spiel (Assistenzmodus) versucht es der Drache allein. */
+  /** Ergebnis eines Wettbewerbsspiels: Rennzeit, Punkte oder Kampf-Züge; ohne Spiel (Assistenzmodus) versucht es der Drache allein. */
   function alsProbe(a: Ausfuehrung): ProbenAusfuehrung {
-    // Proben gibt es nur in Rennen und Zielschießen; Kommandos eines Kampfs kommen hier nicht vor.
-    return typeof a === 'object' && !('zuege' in a) ? a : 'allein';
+    return typeof a === 'object' ? a : 'allein';
   }
+
+  /** Gegner-Darstellung für die Kampfprobe am Steinkreis (ADR 0032). */
+  const STEINKREIS_GEGNER = {
+    name: 'Wilder Wyvern',
+    gestuet: 'Nebelinseln',
+    art: 'wyvern' as const,
+    aussehen: REFERENZ_AUSSEHEN.wyvern,
+    schild: null,
+  };
 
   /** Was das Minispiel aus der Aufgabe der Probe bekommt. */
   function einsatz(a: ProbeAufgabe): Einsatz {
@@ -80,6 +88,7 @@
             return { spiel: 'rennen', seed: a.versuch + 1, rennklasse, strecke: a.strecke, fahrwerte: a.fahrwerte, probe, onergebnis };
           }
           case 'zielschiessen': return { spiel: 'zielschiessen', seed: a.seed, aufgabe: a.aufgabe, probe, onergebnis };
+          case 'kampf': return { spiel: 'kampf', seed: a.seed, aufgabe: a.aufgabe, gegner: STEINKREIS_GEGNER, onergebnis };
           default: return a satisfies never;
         }
       }

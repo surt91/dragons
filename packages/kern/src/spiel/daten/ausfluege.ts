@@ -244,6 +244,8 @@ export interface AusflugSzeneDef {
    * was ein Schlüssel der Werkbank öffnet): Wer mit Gerücht und Ausrüstung kommt, findet die Fortsetzung.
    */
   readonly vorrang?: true;
+  /** Erscheint nicht bei gewöhnlichen Ausflügen, sondern nur gezielt über „Gerücht nachgehen“ (Entscheidung 2026-11-25). */
+  readonly nurUeberSpur?: true;
   readonly wahl: AusflugWahlen;
 }
 
@@ -455,7 +457,7 @@ export const ALLTAGSSZENEN: readonly AusflugSzeneDef[] = [
       },
       {
         text: 'Vom Ufer aus grüßen',
-        ergebnis: { text: 'Die Dohle krächzt leise vom First, und aus dem schmalen Fenster winkt eine Hand. {name} schnaubt freundlich und setzt sich ins Gras.', bindung: 1.5, stimmung: 1 },
+        ergebnis: { text: 'Die Dohle krächzt leise vom First, und aus dem schmalen Fenster winkt eine ältere Frau – Odila, einst Chronistin der Drachenreiter. {name} schnaubt freundlich.', bindung: 1.5, stimmung: 1, geruecht: 'odila' },
       },
     ],
   }),
@@ -646,7 +648,7 @@ export const ALLTAGSSZENEN: readonly AusflugSzeneDef[] = [
     wahl: [
       {
         text: 'Dem Wind im Kreis lauschen',
-        ergebnis: { text: 'Der Ton steigt und fällt mit jeder Böe. {name} summt leise im selben Klang mit, bis der Nebel langsam dünner wird.', bindung: 2, stimmung: 2, aufdecken: 0.3 },
+        ergebnis: { text: 'Zwischen dem Pfeifen der Steine klirren leise Saiten – als läge eine alte Harfe im Nebel, bewacht von wilden Schwingen. {name} summt leise mit.', bindung: 2, stimmung: 2, aufdecken: 0.3, geruecht: 'windharfe' },
       },
       {
         text: 'Die Steine näher betrachten',

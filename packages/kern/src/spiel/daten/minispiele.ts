@@ -437,7 +437,7 @@ export const FUEHRUNG = {
  * Kulisse einer Probe (design/systeme/abenteuer.md, „Proben, sparsam“): eine kurze Fassung eines vorhandenen
  * Minispiels mit eigener Kulisse. Die App zeichnet die Kulisse; der Kern liefert Aufgabe, Bezug und Schwelle.
  */
-export type ProbenKulisse = 'schlucht' | 'ranken' | 'steinkreis';
+export type ProbenKulisse = 'schlucht' | 'ranken' | 'steinkreis' | 'brandung';
 
 /** Welches Minispiel eine Probe kürzt und wie: ein Rennen auf den ersten Sekunden, ein Zielschießen mit wenigen Zielen oder ein Bänderkampf. */
 export type ProbenAufgabeDef =
@@ -457,6 +457,7 @@ export const PROBEN_KULISSEN = {
   schlucht: { name: 'Durch die Schlucht', aufgabe: { disziplin: 'rennen', strecke: 'bergpass', dauer: 14 } },
   ranken: { name: 'Ranken wegbrennen', aufgabe: { disziplin: 'zielschiessen', zielbahn: 'weite', ziele: 3 } },
   steinkreis: { name: 'Am Steinkreis bestehen', aufgabe: { disziplin: 'kampf', ringregel: 'baenderjagd' } },
+  brandung: { name: 'Über die Brandung', aufgabe: { disziplin: 'rennen', strecke: 'sprint', dauer: 12 } },
 } as const satisfies Readonly<Record<ProbenKulisse, { readonly name: string; readonly aufgabe: ProbenAufgabeDef }>>;
 
 /**

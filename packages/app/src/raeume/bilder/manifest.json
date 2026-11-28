@@ -27,6 +27,55 @@
     "hoehe": 640,
     "vorladen": "bedarf"
   },
+  "ausfluege/bruch-geruecht": {
+    "datei": "ausfluege/bruch-geruecht.webp",
+    "art": "szene",
+    "breite": 960,
+    "hoehe": 640,
+    "vorladen": "bedarf"
+  },
+  "ausfluege/bruch-karren": {
+    "datei": "ausfluege/bruch-karren.webp",
+    "art": "szene",
+    "breite": 960,
+    "hoehe": 640,
+    "vorladen": "bedarf"
+  },
+  "ausfluege/bruch-mitte": {
+    "datei": "ausfluege/bruch-mitte.webp",
+    "art": "szene",
+    "breite": 960,
+    "hoehe": 640,
+    "vorladen": "bedarf"
+  },
+  "ausfluege/bruch-rand": {
+    "datei": "ausfluege/bruch-rand.webp",
+    "art": "szene",
+    "breite": 960,
+    "hoehe": 640,
+    "vorladen": "bedarf"
+  },
+  "ausfluege/brunnen-geruecht": {
+    "datei": "ausfluege/brunnen-geruecht.webp",
+    "art": "szene",
+    "breite": 960,
+    "hoehe": 640,
+    "vorladen": "bedarf"
+  },
+  "ausfluege/brunnen-schreihals": {
+    "datei": "ausfluege/brunnen-schreihals.webp",
+    "art": "szene",
+    "breite": 960,
+    "hoehe": 640,
+    "vorladen": "bedarf"
+  },
+  "ausfluege/brunnen-stimmen": {
+    "datei": "ausfluege/brunnen-stimmen.webp",
+    "art": "szene",
+    "breite": 960,
+    "hoehe": 640,
+    "vorladen": "bedarf"
+  },
   "ausfluege/drachenruh": {
     "datei": "ausfluege/drachenruh.webp",
     "art": "hintergrund",
@@ -188,6 +237,34 @@
     "hoehe": 640,
     "vorladen": "bedarf"
   },
+  "ausfluege/netzdieb-brandung": {
+    "datei": "ausfluege/netzdieb-brandung.webp",
+    "art": "szene",
+    "breite": 960,
+    "hoehe": 640,
+    "vorladen": "bedarf"
+  },
+  "ausfluege/netzdieb-geruecht": {
+    "datei": "ausfluege/netzdieb-geruecht.webp",
+    "art": "szene",
+    "breite": 960,
+    "hoehe": 640,
+    "vorladen": "bedarf"
+  },
+  "ausfluege/netzdieb-grotte": {
+    "datei": "ausfluege/netzdieb-grotte.webp",
+    "art": "szene",
+    "breite": 960,
+    "hoehe": 640,
+    "vorladen": "bedarf"
+  },
+  "ausfluege/netzdieb-steg": {
+    "datei": "ausfluege/netzdieb-steg.webp",
+    "art": "szene",
+    "breite": 960,
+    "hoehe": 640,
+    "vorladen": "bedarf"
+  },
   "ausfluege/odila-pfad": {
     "datei": "ausfluege/odila-pfad.webp",
     "art": "hintergrund",
@@ -198,6 +275,34 @@
   "ausfluege/odila-stube": {
     "datei": "ausfluege/odila-stube.webp",
     "art": "hintergrund",
+    "breite": 960,
+    "hoehe": 640,
+    "vorladen": "bedarf"
+  },
+  "ausfluege/post-forsthaus": {
+    "datei": "ausfluege/post-forsthaus.webp",
+    "art": "szene",
+    "breite": 960,
+    "hoehe": 640,
+    "vorladen": "bedarf"
+  },
+  "ausfluege/post-hafen": {
+    "datei": "ausfluege/post-hafen.webp",
+    "art": "szene",
+    "breite": 960,
+    "hoehe": 640,
+    "vorladen": "bedarf"
+  },
+  "ausfluege/post-hohlweg": {
+    "datei": "ausfluege/post-hohlweg.webp",
+    "art": "szene",
+    "breite": 960,
+    "hoehe": 640,
+    "vorladen": "bedarf"
+  },
+  "ausfluege/post-sennhuette": {
+    "datei": "ausfluege/post-sennhuette.webp",
+    "art": "szene",
     "breite": 960,
     "hoehe": 640,
     "vorladen": "bedarf"
@@ -5117,6 +5222,12 @@
       0.5083,
       0.5582
     ]
+  },
+  "trophaeenzimmer/fundstueck-posttasche": {
+    "datei": "trophaeenzimmer/fundstueck-posttasche.webp",
+    "art": "schaustueck",
+    "breite": 512,
+    "hoehe": 364
   },
   "trophaeenzimmer/fundstueck-reiterhelm": {
     "datei": "trophaeenzimmer/fundstueck-reiterhelm.webp",

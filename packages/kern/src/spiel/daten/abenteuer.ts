@@ -144,6 +144,19 @@ export const GERUECHTE = {
   windharfe: {
     text: 'Im Steinkreis der Nebelinseln wacht ein wilder Wyvern über eine alte Windharfe, deren Saiten auch ohne Wind klirren.',
   },
+  // L5 (Katalog-Abenteuer, Paket 1):
+  burgbrunnen: {
+    text: 'Im Brunnen der alten Burg jammert es, sobald es dunkel wird. Die Ziegenhirtin geht deshalb außen um die Mauer.',
+  },
+  erlenbruch: {
+    text: 'Im Erlenbruch tanzen abends Lichter über dem Wasser. Der Großvater der Pilzsammlerin verlor dort einst seinen Karren.',
+  },
+  drachenpost: {
+    text: 'Drei Briefe finden ihren Empfänger nicht: Forsthaus, Sennhütte, Salzhafen. Postmeister Fritz meint, ein Drache käme überall hin.',
+  },
+  netzdieb: {
+    text: 'In Salzhafen verschwindet jede Nacht ein Netz samt Glaskugeln vom Steg – ohne eine einzige Fußspur im Sand.',
+  },
 } as const satisfies Readonly<Record<string, GeruechtDef>>;
 export type GeruechtId = keyof typeof GERUECHTE;
 export const GERUECHT_IDS = Object.keys(GERUECHTE) as readonly GeruechtId[];
@@ -160,6 +173,11 @@ export const BEINAMEN = {
   unbeirrt: { maennlich: 'der Unbeirrte', weiblich: 'die Unbeirrte' },
   raetselfreund: { maennlich: 'Rätselfreund', weiblich: 'Rätselfreundin' },
   wolkenruh: { maennlich: 'Wolkenruh', weiblich: 'Wolkenruh' },
+  // L5 (Katalog-Abenteuer, Paket 1):
+  geisterschreck: { maennlich: 'Geisterschreck', weiblich: 'Geisterschreck' },
+  moorlicht: { maennlich: 'Moorlicht', weiblich: 'Moorlicht' },
+  eilbote: { maennlich: 'der Eilbote', weiblich: 'die Eilbotin' },
+  gezeitenfreund: { maennlich: 'der Gezeitenfreund', weiblich: 'die Gezeitenfreundin' },
 } as const satisfies Readonly<Record<string, BeinameDef>>;
 export type BeinameId = keyof typeof BEINAMEN;
 export const BEINAME_IDS: readonly BeinameId[] = Object.keys(BEINAMEN) as BeinameId[];

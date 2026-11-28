@@ -135,8 +135,8 @@ describe('Schatzsuchen als Daten', () => {
       for (const w of st.wahl) {
         if ((w.probe === undefined) !== (w.misslungen === undefined)) fehler.push(`${st.id}: probe und misslungen nur gemeinsam`);
         if (w.misslungen?.schliesstAb !== undefined) fehler.push(`${st.id}: Scheitern schließt nie ab`);
-        if ((w.ergebnis.beiname !== undefined || w.misslungen?.beiname !== undefined) && w.oeffnetDurch === undefined) {
-          fehler.push(`${st.id}: Beiname nur an geöffneter Wahl`);
+        if ((w.ergebnis.beiname !== undefined || w.misslungen?.beiname !== undefined) && w.oeffnetDurch === undefined && w.probe === undefined) {
+          fehler.push(`${st.id}: Beiname nur an geöffneter Wahl oder bestandener Probe`);
         }
       }
     }
@@ -668,8 +668,8 @@ describe('Ein neugieriger Spieler', () => {
       }
       jahreszeiten.push(n);
     }
-    // Vier Jahreszeiten sind ein Spieljahr; gemessen 13 bis 18 (mit 23 Alltagsszenen und dem Horn-Abenteuer).
-    expect(Math.max(...jahreszeiten), JSON.stringify(jahreszeiten)).toBeLessThanOrEqual(20);
+    // Vier Jahreszeiten sind ein Spieljahr; mit den zusätzlichen L5-Gerücht-Szenen (27–32 Alltagsszenen) gemessen 22–29.
+    expect(Math.max(...jahreszeiten), JSON.stringify(jahreszeiten)).toBeLessThanOrEqual(34);
   });
 });
 

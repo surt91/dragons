@@ -550,6 +550,416 @@ export const ABENTEUER = {
       },
     ],
   },
+  // L5 Paket 1 (Abenteuer-Katalog: zu Fuß erreichbar):
+  burgbrunnen: {
+    name: 'Das Gespenst im Burgbrunnen',
+    ziel: 'ruinen',
+    geruecht: 'burgbrunnen',
+    stationen: [
+      {
+        id: 'brunnen-stimmen',
+        ziel: 'ruinen',
+        titel: 'Stimmen aus dem Brunnen',
+        text: 'Der Brunnen im Burghof ist tiefer, als das Abendlicht reicht. Aus dem Schacht steigt ein langes, heiseres Jammern. {name} stellt die Nackenschuppen auf.',
+        passtZu: { wesen: ['mutig', 'vorsichtig'] },
+        wahl: [
+          {
+            text: 'Hinunterrufen',
+            ergebnis: {
+              text: 'Dein Ruf hallt zurück, dann kreischt es dreistimmig. Zwei gelbe Augen steigen auf: Ein Uhu landet auf dem Rand und mustert {name}.',
+              bindung: 1.5, stimmung: 1, schliesstAb: true,
+            },
+          },
+          {
+            text: 'Lieber gehen',
+            ergebnis: {
+              text: 'Ihr geht, bevor es ganz dunkel ist. {name} dreht sich dreimal um, während das Jammern euch bis zum Tor folgt.',
+              bindung: 0.5, stimmung: 1,
+            },
+          },
+          {
+            text: 'Die Laterne hinablassen',
+            voraussetzungen: [{ art: 'gegenstand', gegenstand: 'laterne' }, { art: 'gegenstand', gegenstand: 'seil' }],
+            ergebnis: {
+              text: 'Im Lichtkegel zeigt sich ein Nestloch in der Mauer mit zwei empörten Uhuküken – tiefer auf einem Sims sitzt ein drittes und schreit.',
+              bindung: 2, stimmung: 1, schliesstAb: true,
+            },
+          },
+          {
+            text: '{name} hineinsehen lassen',
+            oeffnetDurch: { art: 'wesen', zug: 'mutig' },
+            ergebnis: {
+              text: '{name} schiebt den Kopf bis zu den Schultern in den Schacht. Nach lautem Gezeter fährt {er} zurück – auf der Nase klebt eine Feder.',
+              bindung: 2, stimmung: 2, schliesstAb: true,
+            },
+          },
+        ],
+      },
+      {
+        id: 'brunnen-schreihals',
+        ziel: 'ruinen',
+        titel: 'Der Schreihals',
+        text: 'Auf dem Sims im Schacht sitzt das kleine Uhuküken und sträubt seine Daunen. Der alte Uhu auf dem Brunnenrand verfolgt jede Bewegung.',
+        amSelbenTag: true,
+        passtZu: { wesen: ['mutig', 'gelassen'] },
+        wahl: [
+          {
+            text: 'Den Brunneneimer hinablassen',
+            ergebnis: {
+              text: 'Ihr kurbelt den Eimer hinab und lockt das Junge hinein. Oben flattert es ins Nestloch zurück. Die Ziegenhirtin glaubt kein Wort, schenkt aber Ziegenkäse.',
+              bindung: 2, stimmung: 2, fundstueck: 'eine Uhufeder aus dem Burgbrunnen', schliesstAb: true,
+            },
+          },
+          {
+            text: 'Selbst hinabsteigen',
+            voraussetzungen: [{ art: 'gegenstand', gegenstand: 'seil' }],
+            ergebnis: {
+              text: 'Am Seil steigst du kurz auf den Sims und setzt das Küken behutsam ins Nestloch zurück. Der Uhu schnappt leise mit dem Schnabel.',
+              bindung: 2.5, stimmung: 1, fundstueck: 'eine Uhufeder aus dem Burgbrunnen', schliesstAb: true,
+            },
+          },
+          {
+            text: '{name} hinabklettern lassen',
+            oeffnetDurch: { art: 'wert', attribut: 'wendigkeit', ab: 55 },
+            ergebnis: {
+              text: '{name} klettert geschmeidig an den Steinen hinab, hebt das Küken sacht am Nacken ins Nest zurück und springt federnd wieder heraus.',
+              bindung: 3, stimmung: 2, fundstueck: 'eine Uhufeder aus dem Burgbrunnen', beiname: 'geisterschreck', schliesstAb: true,
+            },
+          },
+        ],
+      },
+    ],
+  },
+  erlenbruch: {
+    name: 'Irrlichter im Erlenbruch',
+    ziel: 'wald',
+    geruecht: 'erlenbruch',
+    stationen: [
+      {
+        id: 'bruch-rand',
+        ziel: 'wald',
+        titel: 'Am Rand des Bruchs',
+        text: 'Nebel liegt zwischen den schwarzen Erlen. Über dem dunklen Wasser schweben blasse Lichtpunkte und wiegen sich lautlos im Abendwind.',
+        braucht: ['laterne'],
+        passtZu: { wesen: ['vorsichtig', 'gelassen'] },
+        wahl: [
+          {
+            text: 'Den Lichtern nachgehen',
+            ergebnis: {
+              text: 'Ihr stapft über nasses Moos tiefer in den Bruch. Die Stiefel werden schwer, doch die Lichter führen sicher weiter hinein.',
+              bindung: 1.5, erschoepfung: 0.04, schliesstAb: true,
+            },
+          },
+          {
+            text: 'Am Rand bleiben',
+            ergebnis: {
+              text: 'Ihr wartet am trockenen Ufer und beobachtet den stillen Tanz über dem Wasser. Ein andermal wagt ihr euch hinein.',
+              bindung: 0.5, stimmung: 1,
+            },
+          },
+          {
+            text: '{name} prüfen lassen',
+            oeffnetDurch: { art: 'wesen', zug: 'vorsichtig' },
+            ergebnis: {
+              text: '{name} prüft jeden Schritt mit der Vorderpranke und findet unter dem Moos einen alten Knüppeldamm. Trockenen Fußes kommt ihr voran.',
+              bindung: 2, stimmung: 1, schliesstAb: true,
+            },
+          },
+        ],
+      },
+      {
+        id: 'bruch-mitte',
+        ziel: 'wald',
+        titel: 'Mitten im Bruch',
+        text: 'Die Lichter stehen jetzt rings um euch. Die Laterne flackert ohne Wind. Irgendwo zwischen den Erlen weint ein Kind. {name} hebt den Kopf.',
+        amSelbenTag: true,
+        passtZu: { wesen: ['gelassen', 'vorsichtig'] },
+        wahl: [
+          {
+            text: 'Auf das Weinen zugehen',
+            ergebnis: {
+              text: 'Auf einem trockenen Buckel sitzt Till, der Enkel der Pilzsammlerin, mit vollem Korb. Sicher geleitet ihr ihn aus dem Moor nach Hause.',
+              bindung: 2, stimmung: 1, schliesstAb: true,
+            },
+          },
+          {
+            text: 'Die Laterne löschen',
+            ergebnis: {
+              text: 'Im Dunkeln siehst du es klar: Die Lichter stehen wie eine Kette dort, wo der Boden trägt – geradewegs bis zu Till auf dem Buckel.',
+              bindung: 2.5, stimmung: 2, schliesstAb: true,
+            },
+          },
+          {
+            text: '{name} still stehen lassen',
+            oeffnetDurch: { art: 'wesen', zug: 'gelassen' },
+            ergebnis: {
+              text: 'Ein Licht setzt sich auf das Horn von {name}, bald sind es zwanzig. Ruhig geht {er} voran, und Till fängt auf seinem Buckel an zu lachen.',
+              bindung: 3, stimmung: 2, beiname: 'moorlicht', schliesstAb: true,
+            },
+          },
+        ],
+      },
+      {
+        id: 'bruch-karren',
+        ziel: 'wald',
+        titel: 'Großvaters Karren',
+        text: 'Am hellen Morgen führt Till euch zu einer gestürzten Erle. Aus dem Torf ragen Rad und Messingschild von Großvaters altem Glashändlerkarren.',
+        braucht: ['seil'],
+        passtZu: { wesen: ['gelassen', 'mutig'] },
+        wahl: [
+          {
+            text: 'Den Karren herausziehen',
+            ergebnis: {
+              text: 'Gemeinsam zieht ihr den Karren frei. Keine einzige Scheibe ist gesprungen; die Pilzsammlerin schenkt euch ein funkelndes Prisma.',
+              bindung: 2, stimmung: 2, fundstueck: 'ein Glasprisma aus Großvaters Karren', erschoepfung: 0.04, schliesstAb: true,
+            },
+          },
+          {
+            text: 'Nur das Schild abnehmen',
+            ergebnis: {
+              text: 'Ihr löst das Messingschild für die Pilzsammlerin und lasst den schweren Karren im Torf. Zum Dank gibt sie euch getrocknete Pilze.',
+              bindung: 1.5, stimmung: 1, schliesstAb: true,
+            },
+          },
+          {
+            text: '{name} allein ziehen lassen',
+            oeffnetDurch: { art: 'wert', attribut: 'masse', ab: 55 },
+            ergebnis: {
+              text: '{name} stemmt sich ins Seil und hebt den ganzen Karren mit einem ruhigen Ruck aus dem Torf. Till staunt mit offenem Mund.',
+              bindung: 2.5, stimmung: 2, fundstueck: 'ein Glasprisma aus Großvaters Karren', schliesstAb: true,
+            },
+          },
+        ],
+      },
+    ],
+  },
+  drachenpost: {
+    name: 'Die Drachenpost',
+    ziel: 'wald',
+    geruecht: 'drachenpost',
+    stationen: [
+      {
+        id: 'post-forsthaus',
+        ziel: 'wald',
+        titel: 'Der Hund vom Forsthaus',
+        text: 'Das Forsthaus liegt hinter einem Lattenzaun. Am Tor hängt ein Schild mit gemaltem Hund; darunter steht der echte und bellt. {name} trägt die Posttasche.',
+        passtZu: { wesen: ['gelassen', 'mutig'] },
+        wahl: [
+          {
+            text: 'Den Brief selbst hineintragen',
+            ergebnis: {
+              text: 'Du kommst bis zur Tür, der Hund bis zu deinem Hosenbein. Der Förster nimmt den Brief und schneidet euch zum Trost dicken Schinken ab.',
+              bindung: 1.5, stimmung: 1, schliesstAb: true,
+            },
+          },
+          {
+            text: '{name} vorangehen lassen',
+            ergebnis: {
+              text: '{name} schiebt das Tor mit der Schnauze auf. Der Hund verstummt und bellt unter der Bank weiter. Der Förster krault {name} den Hals.',
+              bindung: 2, stimmung: 1, schliesstAb: true,
+            },
+          },
+          {
+            text: '{name} ans Tor legen',
+            oeffnetDurch: { art: 'wesen', zug: 'gelassen' },
+            ergebnis: {
+              text: '{name} legt sich vor das Tor und gähnt. Der Hund bellt, bis ihm die Luft ausgeht, und legt sich daneben. Der Förster lacht Tränen.',
+              bindung: 2.5, stimmung: 2, schliesstAb: true,
+            },
+          },
+        ],
+      },
+      {
+        id: 'post-sennhuette',
+        ziel: 'bergsee',
+        titel: 'Der Steig zur Sennhütte',
+        text: 'Hoch über dem Bergsee klebt die Sennhütte am grünen Hang. Der Steig windet sich in engen Kehren bergauf, während Kühe gemütlich den Weg kreuzen.',
+        passtZu: { wesen: ['ehrgeizig', 'gelassen'] },
+        wahl: [
+          {
+            text: 'Zu Fuß hinaufsteigen',
+            ergebnis: {
+              text: 'Oben seid ihr außer Atem, doch die Sennerin strahlt über den Brief und packt euch mehr Bergkäse ein, als ihr tragen könnt.',
+              bindung: 1.5, erschoepfung: 0.04, schliesstAb: true,
+            },
+          },
+          {
+            text: 'Am See rasten',
+            ergebnis: {
+              text: 'Heute ist der Hang zu steil. Ihr rastet am kühlen Wasser und hebt euch den zweiten Brief für das nächste Mal auf.',
+              bindung: 0.5, stimmung: 1,
+            },
+          },
+          {
+            text: '{name} allein hinaufschicken',
+            oeffnetDurch: { art: 'wert', attribut: 'ausdauer', ab: 55 },
+            ergebnis: {
+              text: '{name} steigt leichtfüßig hinauf, gibt den Brief ab und kommt mit einem Laib Bergkäse in der Tasche wieder herunter.',
+              bindung: 2.5, stimmung: 1, schliesstAb: true,
+            },
+          },
+        ],
+      },
+      {
+        id: 'post-hafen',
+        ziel: 'kueste',
+        titel: 'Die Kapitänin legt ab',
+        text: 'Im Hafen von Salzhafen löst Kapitänin Wiebke Strand eben die Leinen ihres Kutters. Der dritte Brief – von Postmeister Fritz selbst – liegt noch in der Tasche.',
+        passtZu: { wesen: ['ehrgeizig', 'mutig'], beschaeftigung: ['fliegen'] },
+        wahl: [
+          {
+            text: 'Vom Steg aus rufen',
+            ergebnis: {
+              text: 'Die Kapitänin wendet noch einmal an den Steg, liest den Brief und schimpft nebenbei über den Netzdieb. Postmeister Fritz schenkt euch die Tasche.',
+              bindung: 2, stimmung: 1, besonderesFundstueck: 'posttasche', geruecht: 'netzdieb',
+              brief: {
+                absender: 'Postmeister Fritz, Wegscheid', betreff: 'Die erste Drachenpost',
+                text: 'Der Brief ist angekommen, und die Antwort auch. Sie hat Ja gesagt – zum Tanz jedenfalls. Dreißig Jahre lang habe ich gesagt, ein Drache trägt die Post besser als jedes Maultier. Die Tasche gehört deinem Drachen.',
+              },
+              schliesstAb: true,
+            },
+          },
+          {
+            text: 'Dem Kutter nachfliegen',
+            probe: { art: 'disziplin', kulisse: 'brandung', schwierigkeit: 40 },
+            ergebnis: {
+              text: '{name} schießt über die Brandung und landet punktgenau auf dem Vorschiff! Wiebke lacht, schimpft über den Netzdieb und winkt zum Steg.',
+              bindung: 2.5, stimmung: 2, erfahrung: { disziplin: 'rennen', wert: 1 },
+              besonderesFundstueck: 'posttasche', beiname: 'eilbote', geruecht: 'netzdieb',
+              brief: {
+                absender: 'Postmeister Fritz, Wegscheid', betreff: 'Die erste Drachenpost',
+                text: 'Der Brief ist angekommen, und die Antwort auch. Sie hat Ja gesagt – zum Tanz jedenfalls. Dreißig Jahre lang habe ich gesagt, ein Drache trägt die Post besser als jedes Maultier. Die Tasche gehört deinem Drachen.',
+              },
+              schliesstAb: true,
+            },
+            misslungen: {
+              text: 'Eine steife Böe drückt {name} zurück ans Ufer. Der Kutter läuft aus – doch beim nächsten Mal passt ihr ihn ab.',
+              bindung: 0.5, erschoepfung: 0.04,
+            },
+          },
+          {
+            text: 'Im Sturmflug einholen',
+            oeffnetDurch: { art: 'wert', attribut: 'geschwindigkeit', ab: 55 },
+            ergebnis: {
+              text: 'Mühelos überholt {name} die Möwen und senkt sich sanft vor das Ruder der Kapitänin. Zwischen Lachen und Schimpfen über den Netzdieb nimmt sie den Brief.',
+              bindung: 3, stimmung: 2, besonderesFundstueck: 'posttasche', beiname: 'eilbote', geruecht: 'netzdieb',
+              brief: {
+                absender: 'Postmeister Fritz, Wegscheid', betreff: 'Die erste Drachenpost',
+                text: 'Der Brief ist angekommen, und die Antwort auch. Sie hat Ja gesagt – zum Tanz jedenfalls. Dreißig Jahre lang habe ich gesagt, ein Drache trägt die Post besser als jedes Maultier. Die Tasche gehört deinem Drachen.',
+              },
+              schliesstAb: true,
+            },
+          },
+        ],
+      },
+    ],
+  },
+  netzdieb: {
+    name: 'Der Netzdieb von Salzhafen',
+    ziel: 'kueste',
+    geruecht: 'netzdieb',
+    stationen: [
+      {
+        id: 'netzdieb-steg',
+        ziel: 'kueste',
+        titel: 'Nachtwache am Steg',
+        text: 'Der Mond glitzert auf dem stillen Wasser am Steg von Salzhafen. Reusen und Netze hängen am Geländer. Plötzlich kräuselt sich die Oberfläche.',
+        passtZu: { wesen: ['neugierig', 'vorsichtig'], beschaeftigung: ['schwimmen'] },
+        wahl: [
+          {
+            text: 'Eine Glaskugel auslegen',
+            ergebnis: {
+              text: 'Kaum rollt die grüne Kugel am Stegrand, schießt ein schmaler Schatten durchs Wasser und zieht das nächste Netz mit sich hinaus.',
+              bindung: 1.5, schliesstAb: true,
+            },
+          },
+          {
+            text: 'Im Boot warten',
+            ergebnis: {
+              text: 'Unter dem Steg hört ihr leises Plätschern und ein vergnügtes Pfeifen. Ein Netz rutscht lautlos ins Wasser und treibt davon.',
+              bindung: 1.5, stimmung: 1, schliesstAb: true,
+            },
+          },
+          {
+            text: 'Heimgehen, es wird kalt',
+            ergebnis: {
+              text: 'Die Nachtluft beißt. Ihr kehrt um – der Dieb wird auch in der nächsten Nacht wiederkommen.',
+              bindung: 0.5, stimmung: 1,
+            },
+          },
+          {
+            text: '{name} ins Wasser lassen',
+            oeffnetDurch: { art: 'beschaeftigung', beschaeftigung: 'schwimmen' },
+            ergebnis: {
+              text: '{name} gleitet lautlos ins kühle Meer und folgt dem pfeifenden Schatten bis an die Brandung der Klippen.',
+              bindung: 2, stimmung: 2, schliesstAb: true,
+            },
+          },
+        ],
+      },
+      {
+        id: 'netzdieb-brandung',
+        ziel: 'kueste',
+        titel: 'Über die Brandung',
+        text: 'Im Morgengrauen zieht eine nasse Schleifspur über den Sand in die schäumende Brandung. Draußen tanzen grüne Glaskugeln auf eine Klippe zu.',
+        amSelbenTag: true,
+        passtZu: { wesen: ['neugierig', 'ehrgeizig'] },
+        wahl: [
+          {
+            text: 'Der Schleifspur folgen',
+            ergebnis: {
+              text: 'Ihr watet am Klippenfuß entlang und entdeckt hinter einer Felsnase den schmalen Eingang einer Gezeitengrotte.',
+              bindung: 1.5, erschoepfung: 0.04, schliesstAb: true,
+            },
+          },
+          {
+            text: 'Über die Brandung nachsetzen',
+            probe: { art: 'disziplin', kulisse: 'brandung', schwierigkeit: 38 },
+            ergebnis: {
+              text: '{name} streicht dicht über die Wellenkämme und sieht genau, in welche Grotte der kleine Dieb mit dem Netz abtaucht.',
+              bindung: 2, erfahrung: { disziplin: 'rennen', wert: 1 }, schliesstAb: true,
+            },
+            misslungen: {
+              text: 'Die Gischt nimmt euch die Sicht, und der Schatten verschwindet zwischen den Klippen. Beim nächsten Mal seid ihr schneller.',
+              bindung: 0.5, erschoepfung: 0.04,
+            },
+          },
+        ],
+      },
+      {
+        id: 'netzdieb-grotte',
+        ziel: 'kueste',
+        titel: 'Die Gezeitengrotte',
+        text: 'Bei Ebbe steht die Grotte offen. Im Laternenlicht hängt die Decke voller Glaskugeln in gestohlenen Netzen. Im Becken liegt ein junger Seedrache mit Flossen und faucht Blasen.',
+        braucht: ['laterne'],
+        passtZu: { wesen: ['neugierig', 'gelassen'] },
+        wahl: [
+          {
+            text: 'Die Netze abnehmen',
+            ergebnis: {
+              text: 'Du schneidest die Netze los und lässt ihm die Kugeln. Die Fischer zahlen Finderlohn – ganz froh macht er dich nicht.',
+              gold: 20, bindung: 1, schliesstAb: true,
+            },
+          },
+          {
+            text: 'Einen Tausch anbieten',
+            ergebnis: {
+              text: 'Für deine blanke Gürtelschnalle schiebt der Kleine drei Netze herüber. Von nun an hängen die Fischer ihm jede Woche eine alte Kugel an den Steg.',
+              bindung: 2.5, stimmung: 2, fundstueck: 'eine grüne Glaskugel aus der Gezeitengrotte', schliesstAb: true,
+            },
+          },
+          {
+            text: '{name} spielen lassen',
+            oeffnetDurch: { art: 'wesen', zug: 'neugierig' },
+            ergebnis: {
+              text: '{name} stupst eine Kugel ins Becken, der Kleine stupst zurück. Zum Abschied schenkt er {name} eine grüne Kugel; am Morgen hängen alle Netze ordentlich am Steg.',
+              bindung: 3, stimmung: 2, fundstueck: 'eine grüne Glaskugel aus der Gezeitengrotte', beiname: 'gezeitenfreund', schliesstAb: true,
+            },
+          },
+        ],
+      },
+    ],
+  },
 } as const satisfies Readonly<Record<string, AbenteuerDef>>;
 export type AbenteuerId = keyof typeof ABENTEUER;
 export const ABENTEUER_IDS: readonly AbenteuerId[] = Object.keys(ABENTEUER) as AbenteuerId[];

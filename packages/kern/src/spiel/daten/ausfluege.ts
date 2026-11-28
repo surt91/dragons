@@ -665,4 +665,89 @@ export const ALLTAGSSZENEN: readonly AusflugSzeneDef[] = [
       },
     ],
   }),
+  // ------------------------------------------------------------ L5 Gerücht-Szenen (Paket 1)
+  S({
+    id: 'brunnen-geruecht', ziel: 'ruinen', titel: 'Ziegen an der Burgmauer',
+    text: 'Eine Ziegenhirtin treibt ihre Herde in großem Bogen außen um die Burgmauer. In den offenen Hof will keines ihrer Tiere treten.',
+    passtZu: { wesen: ['vorsichtig', 'neugierig'] },
+    wahl: [
+      {
+        text: 'Die Hirtin ansprechen',
+        ergebnis: {
+          text: '»Im Brunnen jammert es, sobald es dunkel wird«, sagt sie. »Meine Großmutter hat es schon gehört. Die Ziegen wissen, warum sie nicht hineinwollen.«',
+          bindung: 1, stimmung: 1, geruecht: 'burgbrunnen',
+        },
+      },
+      {
+        text: 'Den Ziegen Platz machen',
+        ergebnis: {
+          text: 'Im Vorbeigehen nickt die Hirtin dir dankbar zu und deutet zum Burghof. »Wenn es dämmert, jammert es aus dem alten Brunnen – bleibt lieber weg!«',
+          bindung: 1.5, geruecht: 'burgbrunnen',
+        },
+      },
+    ],
+  }),
+  S({
+    id: 'bruch-geruecht', ziel: 'wald', titel: 'Die Pilzsammlerin am Bruch',
+    text: 'Am Rand des nebligen Erlenbruchs füllt eine ältere Frau ihren Weidenkorb mit Pfifferlingen. Weiter hinein ins Moor setzt sie keinen Fuß.',
+    passtZu: { wesen: ['vorsichtig', 'gelassen'] },
+    wahl: [
+      {
+        text: 'Nach dem Moor fragen',
+        ergebnis: {
+          text: '»Abends tanzen dort Lichter über dem Wasser«, sagt sie leise. »Mein Großvater ist ihnen nachgegangen. Er kam zurück, sein Karren nicht.«',
+          bindung: 1, stimmung: 1, geruecht: 'erlenbruch',
+        },
+      },
+      {
+        text: 'Pilze am Rand suchen',
+        ergebnis: {
+          text: 'Sie zeigt euch die besten Stellen und warnt vor dem Erlenbruch: »Bei Dämmerung tanzen dort Lichter. Großvaters Karren liegt noch heute im Torf.«',
+          bindung: 1.5, geruecht: 'erlenbruch',
+        },
+      },
+    ],
+  }),
+  S({
+    id: 'post-hohlweg', ziel: 'wald', titel: 'Der Postkarren im Hohlweg',
+    text: 'Im Hohlweg steckt der gelbe Postkarren bis zur Achse im Schlamm. Der Postbote schiebt, das Maultier schaut zu. {name} schaut auch zu.',
+    passtZu: { wesen: ['gelassen', 'mutig'] },
+    wahl: [
+      {
+        text: '{name} ziehen lassen',
+        ergebnis: {
+          text: 'Ein Ruck, und der Karren steht wieder fest. »So einen bräuchten wir«, lacht der Bote. »Forsthaus, Sennhütte, Salzhafen – Postmeister Fritz sagt seit Jahren, drei Briefe seien Arbeit für einen Drachen.«',
+          bindung: 1.5, stimmung: 1, geruecht: 'drachenpost',
+        },
+      },
+      {
+        text: 'Die Säcke umladen helfen',
+        ergebnis: {
+          text: 'Ihr tragt die Postsäcke ans Trockene. Drei Briefe legt der Bote obenauf: »Forsthaus, Sennhütte, Salzhafen. Postmeister Fritz meint, nur ein Drache käme überall hin.«',
+          bindung: 1, stimmung: 1, geruecht: 'drachenpost',
+        },
+      },
+    ],
+  }),
+  S({
+    id: 'netzdieb-geruecht', ziel: 'kueste', titel: 'Der leere Netzpfahl',
+    text: 'Am Strand von Salzhafen steht ein Trockengestell leer, nur ein abgerissenes Seil weht im Wind. Eine Fischerin stapft wütend vorbei.',
+    passtZu: { wesen: ['neugierig'], beschaeftigung: ['schwimmen'] },
+    wahl: [
+      {
+        text: 'Die Fischerin fragen',
+        ergebnis: {
+          text: '»Wieder eins weg«, schimpft sie. »Jede Nacht ein Netz vom Steg in Salzhafen, samt Glaskugeln. Und keine einzige Fußspur im Sand!«',
+          bindung: 1, stimmung: 1, geruecht: 'netzdieb',
+        },
+      },
+      {
+        text: 'Den Strand absuchen',
+        ergebnis: {
+          text: 'Im glatten Sand liegt nur eine grüne Glaskugel, sonst keine Spur. Die Fischerin ruft herüber: »Jede Nacht fehlt ein Netz am Steg in Salzhafen!«',
+          bindung: 1.5, geruecht: 'netzdieb',
+        },
+      },
+    ],
+  }),
 ];

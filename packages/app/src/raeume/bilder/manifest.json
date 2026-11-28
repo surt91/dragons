@@ -27,6 +27,34 @@
     "hoehe": 640,
     "vorladen": "bedarf"
   },
+  "ausfluege/drachenruh": {
+    "datei": "ausfluege/drachenruh.webp",
+    "art": "hintergrund",
+    "breite": 960,
+    "hoehe": 640,
+    "vorladen": "bedarf"
+  },
+  "ausfluege/glocke-kapelle": {
+    "datei": "ausfluege/glocke-kapelle.webp",
+    "art": "hintergrund",
+    "breite": 960,
+    "hoehe": 640,
+    "vorladen": "bedarf"
+  },
+  "ausfluege/glocke-schlucht": {
+    "datei": "ausfluege/glocke-schlucht.webp",
+    "art": "hintergrund",
+    "breite": 960,
+    "hoehe": 640,
+    "vorladen": "bedarf"
+  },
+  "ausfluege/glocke-sichtung": {
+    "datei": "ausfluege/glocke-sichtung.webp",
+    "art": "hintergrund",
+    "breite": 960,
+    "hoehe": 640,
+    "vorladen": "bedarf"
+  },
   "ausfluege/horn-geschenk": {
     "datei": "ausfluege/horn-geschenk.webp",
     "art": "hintergrund",
@@ -113,6 +141,27 @@
   },
   "ausfluege/kueste-wellen": {
     "datei": "ausfluege/kueste-wellen.webp",
+    "art": "hintergrund",
+    "breite": 960,
+    "hoehe": 640,
+    "vorladen": "bedarf"
+  },
+  "ausfluege/laterne-klippe": {
+    "datei": "ausfluege/laterne-klippe.webp",
+    "art": "hintergrund",
+    "breite": 960,
+    "hoehe": 640,
+    "vorladen": "bedarf"
+  },
+  "ausfluege/laterne-licht": {
+    "datei": "ausfluege/laterne-licht.webp",
+    "art": "hintergrund",
+    "breite": 960,
+    "hoehe": 640,
+    "vorladen": "bedarf"
+  },
+  "ausfluege/laterne-turm": {
+    "datei": "ausfluege/laterne-turm.webp",
     "art": "hintergrund",
     "breite": 960,
     "hoehe": 640,
@@ -827,11 +876,11 @@
       0.4992
     ],
     "quelle": "Nano Banana: figuren/kraemer",
-    "schatten": "figuren/kraemer-schatten",
     "schattenVersatz": [
       -7,
       -2
-    ]
+    ],
+    "schatten": "figuren/kraemer-schatten"
   },
   "figuren/kraemer-schatten": {
     "datei": "figuren/kraemer-schatten.webp",
@@ -2924,7 +2973,7 @@
     "breite": 448,
     "hoehe": 600,
     "fuss": [
-      0.4701,
+      0.4984,
       1.0
     ],
     "stand": [
@@ -2932,7 +2981,7 @@
       1.0
     ],
     "schwerpunkt": [
-      0.5061,
+      0.5062,
       0.5976
     ],
     "quelle": "Nano Banana: portraets/anatomin"
@@ -2962,15 +3011,15 @@
     "breite": 446,
     "hoehe": 600,
     "fuss": [
-      0.4247,
+      0.3885,
       1.0
     ],
     "stand": [
       0.0,
-      1.0
+      0.9933
     ],
     "schwerpunkt": [
-      0.4943,
+      0.4944,
       0.6024
     ],
     "quelle": "Nano Banana: portraets/farbkundler"
@@ -3095,7 +3144,7 @@
     "breite": 454,
     "hoehe": 600,
     "fuss": [
-      0.4682,
+      0.5148,
       1.0
     ],
     "stand": [
@@ -3103,8 +3152,8 @@
       1.0
     ],
     "schwerpunkt": [
-      0.4867,
-      0.5997
+      0.4869,
+      0.6
     ],
     "quelle": "Nano Banana: portraets/kundschafterin-merle"
   },
@@ -3114,15 +3163,15 @@
     "breite": 447,
     "hoehe": 600,
     "fuss": [
-      0.3876,
+      0.4089,
       1.0
     ],
     "stand": [
       0.0,
-      1.0
+      0.8993
     ],
     "schwerpunkt": [
-      0.4868,
+      0.487,
       0.557
     ],
     "quelle": "Nano Banana: portraets/malerin"
@@ -3133,7 +3182,7 @@
     "breite": 458,
     "hoehe": 600,
     "fuss": [
-      0.4962,
+      0.4957,
       1.0
     ],
     "stand": [
@@ -3142,7 +3191,7 @@
     ],
     "schwerpunkt": [
       0.519,
-      0.5999
+      0.6011
     ],
     "quelle": "Nano Banana: portraets/odila"
   },
@@ -4623,7 +4672,7 @@
     "breite": 359,
     "hoehe": 500,
     "fuss": [
-      0.4922,
+      0.493,
       1.0
     ],
     "stand": [
@@ -4632,7 +4681,7 @@
     ],
     "schwerpunkt": [
       0.4993,
-      0.5566
+      0.558
     ],
     "quelle": "Nano Banana: trophaeenzimmer/bannstueck-glocke-gebunden"
   },
@@ -4642,16 +4691,16 @@
     "breite": 368,
     "hoehe": 500,
     "fuss": [
-      0.4999,
+      0.5,
       1.0
     ],
     "stand": [
-      0.0,
-      1.0
+      0.2663,
+      0.7418
     ],
     "schwerpunkt": [
       0.5003,
-      0.5138
+      0.5144
     ],
     "quelle": "Nano Banana: trophaeenzimmer/bannstueck-glocke-geloest"
   },
@@ -4661,18 +4710,36 @@
     "breite": 282,
     "hoehe": 500,
     "fuss": [
-      0.5006,
+      0.5,
       1.0
     ],
     "stand": [
-      0.0,
-      1.0
+      0.1277,
+      0.8901
     ],
     "schwerpunkt": [
-      0.4952,
-      0.5495
+      0.4956,
+      0.5501
     ],
     "quelle": "Nano Banana: trophaeenzimmer/bannstueck-laterne-gebunden"
+  },
+  "trophaeenzimmer/bannstueck-laterne-geloest": {
+    "datei": "trophaeenzimmer/bannstueck-laterne-geloest.webp",
+    "art": "sprite",
+    "breite": 277,
+    "hoehe": 500,
+    "fuss": [
+      0.5018,
+      1.0
+    ],
+    "stand": [
+      0.1227,
+      0.8989
+    ],
+    "schwerpunkt": [
+      0.4977,
+      0.5495
+    ]
   },
   "trophaeenzimmer/bannstueck-windharfe-gebunden": {
     "datei": "trophaeenzimmer/bannstueck-windharfe-gebunden.webp",
@@ -4680,16 +4747,16 @@
     "breite": 319,
     "hoehe": 500,
     "fuss": [
-      0.4703,
+      0.4702,
       1.0
     ],
     "stand": [
-      0.0,
-      1.0
+      0.2038,
+      0.7273
     ],
     "schwerpunkt": [
-      0.4731,
-      0.4992
+      0.4738,
+      0.5011
     ],
     "quelle": "Nano Banana: trophaeenzimmer/bannstueck-windharfe-gebunden"
   },
@@ -4783,6 +4850,24 @@
     "breite": 1000,
     "hoehe": 900,
     "quelle": "werkzeuge/raeume/abschnitte.py: trophaeenzimmer-3 erinnerungen s5"
+  },
+  "trophaeenzimmer/fundstueck-dankesschild": {
+    "datei": "trophaeenzimmer/fundstueck-dankesschild.webp",
+    "art": "sprite",
+    "breite": 377,
+    "hoehe": 500,
+    "fuss": [
+      0.4987,
+      1.0
+    ],
+    "stand": [
+      0.2281,
+      0.7719
+    ],
+    "schwerpunkt": [
+      0.4987,
+      0.4731
+    ]
   },
   "trophaeenzimmer/fundstueck-gletscherkristall": {
     "datei": "trophaeenzimmer/fundstueck-gletscherkristall.webp",
@@ -4904,6 +4989,24 @@
     "breite": 626,
     "hoehe": 411
   },
+  "trophaeenzimmer/fundstueck-porzellandrache": {
+    "datei": "trophaeenzimmer/fundstueck-porzellandrache.webp",
+    "art": "sprite",
+    "breite": 358,
+    "hoehe": 500,
+    "fuss": [
+      0.3757,
+      1.0
+    ],
+    "stand": [
+      0.0,
+      0.9693
+    ],
+    "schwerpunkt": [
+      0.5083,
+      0.5582
+    ]
+  },
   "trophaeenzimmer/fundstueck-reiterhelm": {
     "datei": "trophaeenzimmer/fundstueck-reiterhelm.webp",
     "art": "sprite",
@@ -4933,6 +5036,24 @@
     "art": "schatten",
     "breite": 551,
     "hoehe": 643
+  },
+  "trophaeenzimmer/fundstueck-silberglocke": {
+    "datei": "trophaeenzimmer/fundstueck-silberglocke.webp",
+    "art": "sprite",
+    "breite": 306,
+    "hoehe": 500,
+    "fuss": [
+      0.5,
+      1.0
+    ],
+    "stand": [
+      0.0,
+      1.0
+    ],
+    "schwerpunkt": [
+      0.4989,
+      0.6461
+    ]
   },
   "trophaeenzimmer/fundstueck-wilddrachenhorn": {
     "datei": "trophaeenzimmer/fundstueck-wilddrachenhorn.webp",
@@ -5760,7 +5881,7 @@
     "breite": 355,
     "hoehe": 509,
     "fuss": [
-      0.499,
+      0.5,
       1.0
     ],
     "stand": [
@@ -5768,8 +5889,8 @@
       1.0
     ],
     "schwerpunkt": [
-      0.4985,
-      0.5634
+      0.4987,
+      0.5632
     ],
     "quelle": "Nano Banana: trophaeenzimmer/wandstueck-gruendungsurkunde"
   },

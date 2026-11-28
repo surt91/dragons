@@ -1,0 +1,16 @@
+{
+  "art": "schaustueck",
+  "schluessel": "trophaeenzimmer/bannstueck-laterne-geloest",
+  "stil": "papier-federaquarell",
+  "modell": "Nano Banana (Gemini)",
+  "datum": "2026-11-28",
+  "groesse": [
+    277,
+    500
+  ],
+  "roh_groesse": [
+    896,
+    1200
+  ],
+  "entscheidung": "Auftraggeber 2026-11-28 (L4 Bannstück Laterne gelöst, ADR 0032)"
+}

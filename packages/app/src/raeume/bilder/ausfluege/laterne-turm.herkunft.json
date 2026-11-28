@@ -1,0 +1,18 @@
+{
+  "art": "szenenbild",
+  "schluessel": "ausfluege/laterne-turm",
+  "szene": "laterne-turm",
+  "ziel": "kueste",
+  "stil": "papier-federaquarell",
+  "modell": "Nano Banana (Gemini)",
+  "datum": "2026-11-28",
+  "groesse": [
+    960,
+    640
+  ],
+  "roh_groesse": [
+    1264,
+    848
+  ],
+  "entscheidung": "Auftraggeber 2026-11-28 (L4 Abenteuer B Station 2, ADR 0032)"
+}

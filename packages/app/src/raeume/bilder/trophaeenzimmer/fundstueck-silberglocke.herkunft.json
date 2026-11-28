@@ -1,0 +1,16 @@
+{
+  "art": "schaustueck",
+  "schluessel": "trophaeenzimmer/fundstueck-silberglocke",
+  "stil": "papier-federaquarell",
+  "modell": "Nano Banana (Gemini)",
+  "datum": "2026-11-28",
+  "groesse": [
+    306,
+    500
+  ],
+  "roh_groesse": [
+    896,
+    1200
+  ],
+  "entscheidung": "Auftraggeber 2026-11-28 (Auftrags-Andenken Silberglocke, ADR 0035)"
+}

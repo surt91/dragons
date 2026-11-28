@@ -2,11 +2,11 @@
 
 Zuerst lesen, wenn eine Sitzung neu einsteigt. Kurz halten: nur, was gerade läuft, was als Nächstes kommt und was beim Auftraggeber liegt. Alles andere steht in [Roadmap](roadmap.md), [Beobachtungen](beobachtungen/README.md) und den ADRs. Nach jedem abgeschlossenen Abschnitt aktualisieren; Erledigtes löschen, nicht sammeln.
 
-Stand: 2026-11-27, **Lieferaufträge und Deckanfragen per Brief** ([ADR 0035](entscheidungen/0035-lieferauftraege-und-deckanfragen.md), `?demo=auftraege`) sowie **Drachenleben-Ausbau** (Eigenheiten auf 24 inkl. Scharfschütze und Kämpferherz, Tierärztin verkürzt Blessur-Schonung, Abschiedsszene samt Option „Ohne Abschied“ in Spielstart & Einstellungen) auf `main` umgesetzt; außerdem alle vier Nacharbeiten aus den Entscheidungen vom 2026-11-25 (**Meistertitel-Dauer**, **Übungskampf zu zweit**, **Kundschafterin Merle als Personal**, **Trophäenzimmer-Wandplätze**) sowie neue Nano-Banana-Bilder (**Merle**, **Gründungsurkunde**, Vorab-Porträts **Odila/Farbkundler/Anatomin/Malerin** und **4/5 Bannstücke für L4** in `manifest.json`; offen nach Quota-Reset: `ausfluege/drachenruh`, `bannstueck-laterne-geloest`, 3 Auftrags-Andenken + 11 L4-Szenenbilder).
+Stand: 2026-11-28, **Lieferaufträge und Deckanfragen per Brief** ([ADR 0035](entscheidungen/0035-lieferauftraege-und-deckanfragen.md), `?demo=auftraege`) sowie **Drachenleben-Ausbau** (Eigenheiten auf 24 inkl. Scharfschütze und Kämpferherz, Tierärztin verkürzt Blessur-Schonung, Abschiedsszene samt Option „Ohne Abschied“ in Spielstart & Einstellungen) auf `main` umgesetzt; außerdem alle vier Nacharbeiten aus den Entscheidungen vom 2026-11-25 (**Meistertitel-Dauer**, **Übungskampf zu zweit**, **Kundschafterin Merle als Personal**, **Trophäenzimmer-Wandplätze**) sowie neue Nano-Banana-Bilder (**Merle**, **Gründungsurkunde**, Vorab-Porträts **Odila/Farbkundler/Anatomin/Malerin**, alle **5/5 Bannstücke für L4**, **`ausfluege/drachenruh`**, **3 Auftrags-Andenken** und **6/11 L4-Szenenbilder** Abenteuer A–B in `manifest.json`; offen nach Quota-Reset: 5 L4-Szenenbilder für Abenteuer C–D).
 
 ## Gerade in Arbeit
 
-Derzeit nichts.
+- **Block 1 (Labor-Ausbau & Codex):** Elementar-Resonator, Gemütspendel, Farbkundler, Anatomin, Codex (`packages/kern/src/spiel/`, `packages/app/src/`).
 
 ## Hier weitermachen
 

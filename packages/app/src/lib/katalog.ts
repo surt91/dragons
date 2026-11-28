@@ -65,6 +65,7 @@ export const KATALOG = {
   reiten: e('drachen', 'Reiten', 'Ab der Bindung Verbunden lässt sich ein erwachsener, flugfähiger Drache reiten. Manche Ausflugsziele erreichst du nur reitend.', ['bindungsstufe']),
   bindungsmoment: e('drachen', 'Bindungsmoment', 'Ein besonderer Augenblick mit einem Drachen. Er steht im Lebensbuch und in der Post.'),
   stimmung: e('drachen', 'Stimmung', 'Wie es deinem Drachen gerade geht. Gute Stimmung hilft ein wenig im Wettbewerb.'),
+  hort: e('drachen', 'Hort', 'Die kleinen Andenken, die ein Drache auf Ausflügen, Expeditionen oder an der Werkbank sammelt. Sie liegen sichtbar in seiner Box und wachsen in drei Stufen.'),
   eigenheit: e('drachen', 'Eigenheit', 'Ein Zug im Wesen deines Drachen. Eigenheiten zeigen sich, wenn ein Jungtier halbstark wird.'),
   vorlieben: e('drachen', 'Vorlieben', 'Lieblingsfutter hebt die Stimmung, die Abneigung drückt sie. Du entdeckst beides mit der Zeit.'),
   technik: e('drachen', 'Technik', 'Etwas, das ein Drache gelernt hat. Sie hilft in einem bestimmten Wettbewerb. Üben kann er ab halbstark, höchstens vier Techniken.', ['technikUeben', 'meistertechnik']),

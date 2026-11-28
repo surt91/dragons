@@ -327,6 +327,29 @@
     <rect x="0" y="0" width={b} height={h} rx="6" fill="#8a5c10" />
     <rect x="5" y="5" width={b - 10} height={h - 10} rx="4" fill="none" stroke="#f0d070" stroke-width="5" />
     <rect x={b * 0.12} y={h * 0.12} width={b * 0.76} height={h * 0.76} fill="#3a2a1c" stroke="#5a3a10" stroke-width="3" />
+  {:else if r.typ === 'hort'}
+    <!-- Hort in drei sichtbaren Größen (Feder- und Aquarell-Palette: warmbraune Umrisse, Ocker, Messing, Kristall) -->
+    <ellipse cx={b * 0.5} cy={h * 0.86} rx={b * (0.28 + r.groesse * 0.06)} ry={h * 0.11} fill="#8c6d3e" opacity="0.35" />
+    <!-- Größe 1 (klein): glatter Kiesel, Messingmünze, Feder -->
+    <ellipse cx={b * 0.44} cy={h * 0.8} rx={b * 0.12} ry={h * 0.11} fill="#c8b99e" stroke="#4a3520" stroke-width="1.6" />
+    <circle cx={b * 0.58} cy={h * 0.84} r={h * 0.08} fill="#e5be54" stroke="#5a3e14" stroke-width="1.4" />
+    <path d="M{b * 0.34} {h * 0.84} Q {b * 0.48} {h * 0.7} {b * 0.66} {h * 0.72}" fill="none" stroke="#6b4428" stroke-width="1.8" stroke-linecap="round" />
+    <path d="M{b * 0.42} {h * 0.77} Q {b * 0.54} {h * 0.64} {b * 0.66} {h * 0.72} Q {b * 0.54} {h * 0.78} {b * 0.42} {h * 0.77} Z" fill="#d99464" stroke="#5a3820" stroke-width="1.2" />
+    {#if r.groesse >= 2}
+      <!-- Größe 2 (mittel): Bergkristall, Muschel, weitere Münzen und Schale -->
+      <polygon points="{b * 0.28},{h * 0.82} {b * 0.34},{h * 0.48} {b * 0.42},{h * 0.56} {b * 0.41},{h * 0.82}" fill="#cfe2ec" stroke="#4a3520" stroke-width="1.5" />
+      <path d="M{b * 0.6} {h * 0.82} Q {b * 0.72} {h * 0.64} {b * 0.8} {h * 0.82} Z" fill="#e6cfa8" stroke="#5a3e14" stroke-width="1.4" />
+      <circle cx={b * 0.51} cy={h * 0.87} r={h * 0.07} fill="#d4a63a" stroke="#5a3e14" stroke-width="1.3" />
+      <circle cx={b * 0.67} cy={h * 0.85} r={h * 0.065} fill="#e8c866" stroke="#5a3e14" stroke-width="1.3" />
+    {/if}
+    {#if r.groesse >= 3}
+      <!-- Größe 3 (groß): kleine Schatzschatulle, zweiter Kristall, Goldring und Funkeln -->
+      <rect x={b * 0.48} y={h * 0.46} width={b * 0.28} height={h * 0.28} rx="3" fill="#9a6434" stroke="#4a2e16" stroke-width="1.6" />
+      <path d="M{b * 0.47} {h * 0.53} H {b * 0.77}" stroke="#e2b84c" stroke-width="2.2" />
+      <rect x={b * 0.59} y={h * 0.51} width={b * 0.06} height={h * 0.08} fill="#e8c866" stroke="#5a3e14" stroke-width="1.2" />
+      <polygon points="{b * 0.2},{h * 0.83} {b * 0.25},{h * 0.58} {b * 0.31},{h * 0.66} {b * 0.3},{h * 0.83}" fill="#b7d4e4" stroke="#4a3520" stroke-width="1.4" />
+      <circle cx={b * 0.38} cy={h * 0.7} r={h * 0.065} fill="none" stroke="#e5be54" stroke-width="2.4" />
+    {/if}
   {/if}
 </svg>
 

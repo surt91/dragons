@@ -312,6 +312,8 @@ export type Requisit =
   | { readonly typ: 'geraet'; readonly name: string }
   | { readonly typ: 'staubumriss' }
   | { readonly typ: 'strohlager' }
+  /** Sichtbarer Hort eines Drachen in der Box (drei Größen, ohne Regeln). */
+  | { readonly typ: 'hort'; readonly groesse: 1 | 2 | 3 }
   /** Zeichentisch im Kontor (Baupläne); `plan`: Ein Ausbau ist bezahlbar, ein aufgerollter Plan mit Band liegt bereit. */
   | { readonly typ: 'bautisch'; readonly plan: boolean }
   /**

@@ -21,6 +21,7 @@ const GEGENSTAENDE = {
   buerste: { x: 1250, y: 872, b: 150, h: 66 },
   ball: { x: 1405, y: 874, b: 92, h: 92 },
   lebensbuch: { x: 1530, y: 876, b: 110, h: 76 },
+  hort: { x: 1120, y: 860, b: 140, h: 86 },
 } as const;
 
 const AUSGANG = { ausgang: [[0, 884], [1600, 884], [1600, 900], [0, 900]] } as const;
@@ -46,6 +47,7 @@ const GEGENSTAENDE_STALL = {
   buerste: { x: 119, y: 409, b: 76, h: 50 },
   ball: { x: 472, y: 865, b: 82, h: 79 },
   lebensbuch: { x: 1407, y: 867, b: 64, h: 53 },
+  hort: { x: 1185, y: 856, b: 132, h: 82 },
 } as const;
 
 export const BOX_STALL: Variante = {
@@ -88,6 +90,7 @@ const GEGENSTAENDE_WIESE = {
   buerste: { x: 290, y: 377, b: 76, h: 50 },
   ball: { x: 470, y: 872, b: 82, h: 79 },
   lebensbuch: { x: 1330, y: 862, b: 64, h: 53 },
+  hort: { x: 1140, y: 858, b: 132, h: 82 },
 } as const;
 
 export const BOX_WIESE: Variante = {

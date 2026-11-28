@@ -18,6 +18,7 @@ import type { AllelId, Genom, LocusId } from '../genetik/typen.ts';
 import { type Kreuzbarkeit, type Artanteile, kreuzbarkeit } from '../kreuzbarkeit.ts';
 import { BRUT } from './daten/aufzucht.ts';
 import { BINDUNGSSTUFEN, EIGENHEITEN } from './daten/drachenleben.ts';
+import { GLUECKSBRINGER } from './daten/gluecksbringer.ts';
 import { FACHGEBIETE, type FachgebietDef, GERAET_LOCI, GERAETE, SPANNE_JE_STUFE } from './daten/wirtschaft.ts';
 import { HALTER } from './daten/zucht.ts';
 import { mitPartner } from './deckdienst.ts';
@@ -40,6 +41,38 @@ import { schwerpunktText } from './zuwendung.ts';
 
 /** Mendel-Loci mit sichtbarem Merkmal, die das Zuchtnotizbuch auswertet. */
 export const NOTIZBUCH_LOCI: readonly LocusId[] = ['ALB', 'HORN', 'PAT', 'DORS', 'TAIL'];
+
+export type HortGroesse = 0 | 1 | 2 | 3;
+
+export interface HortInfo {
+  readonly anzahl: number;
+  readonly groesse: HortGroesse;
+  readonly stuecke: readonly string[];
+}
+
+/**
+ * Hort eines Drachen (Entscheidung 2026-11-17: sichtbare Andenken in der Box in drei Größen, ohne Regeln).
+ * Rein abgeleitet aus Fundstück-Einträgen im Lebensbuch und persönlichen Glücksbringern.
+ */
+export function hortInfo(d: Pick<Drache, 'lebensbuch' | 'gluecksbringer'>): HortInfo {
+  const stuecke: string[] = [];
+  for (const e of d.lebensbuch) {
+    if (e.art !== 'fundstueck') continue;
+    const kurz = e.text
+      .replace(/^Fand\s+/i, '')
+      .replace(/^Bekam an der Werkbank:\s*/i, '')
+      .replace(/\.$/, '')
+      .trim();
+    if (kurz) stuecke.push(kurz);
+  }
+  for (const g of d.gluecksbringer ?? []) {
+    const def = GLUECKSBRINGER[g];
+    if (def && !stuecke.includes(def.name)) stuecke.push(def.name);
+  }
+  const n = stuecke.length;
+  const groesse: HortGroesse = n === 0 ? 0 : n <= 2 ? 1 : n <= 5 ? 2 : 3;
+  return { anzahl: n, groesse, stuecke };
+}
 
 export interface BekannterGenotyp {
   readonly allele: readonly AllelId[];
@@ -351,6 +384,8 @@ export interface SichtbareInfo {
     readonly unbekannt: number;
   };
   readonly lebensbuch: readonly LebensbuchEintrag[];
+  /** Hort: gesammelte Andenken für die Box in drei sichtbaren Größen, ohne Spielregeln. */
+  readonly hort: HortInfo;
   readonly zustand: { readonly erschoepft: boolean; readonly uebergewicht: boolean; readonly endgroesseGemindert: boolean };
   /** Ausgeprägte Erbkrankheiten sind sichtbar (Symptome). */
   readonly erkrankungen: readonly ErbkrankheitId[];
@@ -491,6 +526,7 @@ export function sichtbareInfo(
       unbekannt: Object.values(vorlieben.aufgedeckt).filter((x) => !x).length,
     },
     lebensbuch: d.lebensbuch,
+    hort: hortInfo(d),
     zustand: { erschoepft: d.erschoepfung >= 0.6, uebergewicht: d.uebergewicht >= 0.3, endgroesseGemindert: d.endgroesse < 0.97 },
     erkrankungen: ph.erkrankungen.map((e) => e.id),
     traeger,

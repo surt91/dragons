@@ -183,6 +183,11 @@
         {/if}
       </div>
     {:else if reiter === 'lebensbuch'}
+      {#if info.hort.anzahl > 0}
+        <p class="klein" data-hort-groesse={info.hort.groesse}>
+          <strong>Hort<Info von="hort" />:</strong> {info.hort.stuecke.join(' · ')}
+        </p>
+      {/if}
       {#if info.lebensbuch.length === 0}
         <p class="leise">Noch keine Einträge.</p>
       {:else}

@@ -107,6 +107,20 @@ export function aufbauenBox(k: RaumKontext, v: Variante): Szene {
     gegenstand('sattel', zuwendung('trainieren', 'Sattel: Trainieren, Technik üben'));
   }
 
+  // Hort: sichtbare Andenken in drei Größen (ohne Regeln, Entscheidung 2026-11-17)
+  if (info.hort.groesse !== 0 && v.anker['hort']) {
+    const ha = anker(v, 'hort');
+    const stueckText = info.hort.anzahl === 1 ? '1 Andenken' : `${info.hort.anzahl} Andenken`;
+    objekte.push(requisite({
+      id: 'hort', anker: 'hort', x: ha.x, y: ha.y, schatten: false,
+      hotspot: {
+        text: `Hort von ${name} (${stueckText}) – Lebensbuch`,
+        aktion: fenster({ art: 'steckbrief', drachenId: d.id, reiter: 'lebensbuch' }),
+        zeiger: 'ansehen',
+      },
+    }, { typ: 'hort', groesse: info.hort.groesse }, ha.b ?? 132, ha.h ?? 82, `requisiten/hort-${info.hort.groesse}`));
+  }
+
   if (v.anker['trog'] && d.status === 'stall') {
     // Die Tröge je Futter liegen deckungsgleich auf einer Leinwand (in situ gezeichnet); der Anker ist deren linke
     // untere Ecke, der Fuß jedes Trogs liegt darin, wo er gezeichnet ist

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  ELEMENT_LOCI, FACHGEBIETE, GERAETE, WESEN_LOCI, baueAus, belegteStellplaetze, codex, kapazitaet, kaufeGeraet, neuesSpiel,
+  ELEMENT_LOCI, FACHGEBIETE, GERAETE, WESEN_LOCI, baueAus, belegteStellplaetze, codex, hortInfo, kapazitaet, kaufeGeraet, neuesSpiel,
   sichtbareInfo, stellePersonalEin,
 } from '../../src/index.ts';
 
@@ -77,5 +77,32 @@ describe('Codex', () => {
     expect(elemGruppe?.entdeckt).toBeGreaterThan(0);
     const wesenGruppe = nachher.gengruppen.find((g) => g.gruppe === 'wesen');
     expect(wesenGruppe?.entdeckt).toBeGreaterThan(0);
+  });
+});
+
+describe('Hort (sichtbare Andenken in drei Größen)', () => {
+  it('leitet Größe 0–3 aus Fundstücken im Lebensbuch und persönlichen Glücksbringern ab', () => {
+    const leer = hortInfo({ lebensbuch: [] });
+    expect(leer).toEqual({ anzahl: 0, groesse: 0, stuecke: [] });
+
+    const klein = hortInfo({ lebensbuch: [{ woche: 2, art: 'fundstueck', text: 'Fand einen glatten Kiesel.' }] });
+    expect(klein.groesse).toBe(1);
+    expect(klein.stuecke).toEqual(['einen glatten Kiesel']);
+
+    const mittel = hortInfo({
+      lebensbuch: [
+        { woche: 2, art: 'fundstueck', text: 'Fand Bernstein.' },
+        { woche: 4, art: 'fundstueck', text: 'Fand eine Feder.' },
+        { woche: 6, art: 'fundstueck', text: 'Bekam an der Werkbank: Granatring.' },
+      ],
+    });
+    expect(mittel.groesse).toBe(2);
+    expect(mittel.stuecke).toEqual(['Bernstein', 'eine Feder', 'Granatring']);
+
+    const gross = hortInfo({
+      lebensbuch: Array.from({ length: 6 }, (_, i) => ({ woche: i + 1, art: 'fundstueck' as const, text: `Fand Stück ${i + 1}.` })),
+    });
+    expect(gross.groesse).toBe(3);
+    expect(gross.anzahl).toBe(6);
   });
 });

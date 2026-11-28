@@ -97,9 +97,8 @@ function kontor(stufe: number, l: Lage): Variante {
       post: { x: l.tisch[0] - 115, y: l.tisch[1] + 18, b: 246 },
       // das Zuchtbuch liegt rechts flach auf dem Schreibtisch (in situ gezeichnet, kontor-zuchtbuch)
       zuchtbuch: { x: l.tisch[0] + 377, y: l.tisch[1] + 21, h: 72 },
-      // das Abenteuerbuch liegt links auf dem Schreibtisch, unter der Wandkarte (in situ gezeichnet, kontor-abenteuerbuch;
-      // Höhe aus der Herkunft)
-      abenteuerbuch: { x: l.abenteuerbuch[0], y: l.abenteuerbuch[1], h: 44 },
+      // das Abenteuerbuch liegt auf einem eigenen freistehenden Lesepult links neben dem Schreibtisch, unter der Wandkarte
+      abenteuerbuch: { x: l.abenteuerbuch[0], y: l.abenteuerbuch[1], h: 275 },
       kalender: { x: Math.round((kx0 + kx1) / 2), y: ky1, b: kx1 - kx0, h: ky1 - ky0 },
       // Abreißkalender (in situ gezeichnet) über dem gemalten Monatskalender, den er ganz abdeckt
       abreisskalender: { x: Math.round((kx0 + kx1) / 2) - 2, y: ky1 + 9, b: kx1 - kx0 - 13 },
@@ -135,12 +134,12 @@ const sprossen = (x0: number, x1: number, y0: number, y1: number, senkrecht: num
 
 export const KONTOR_1: Variante = kontor(1, {
   tisch: [600, 506], kalender: [828, 125, 1000, 330], fenster: [617, 117, 763, 383], karte: [230, 90, 540, 380],
-  truhe: [15, 570, 275, 810], regal: [0, 90, 135, 600], schrank: 0, handbuch: [70, 239], abenteuerbuch: [451, 536],
+  truhe: [15, 570, 275, 810], regal: [0, 90, 135, 600], schrank: 0, handbuch: [70, 239], abenteuerbuch: [345, 765],
   vor_der_scheibe: sprossen(617, 763, 117, 383, 690, [205, 301]),
 });
 export const KONTOR_2: Variante = kontor(2, {
   tisch: [613, 514], kalender: [848, 128, 1015, 328], fenster: [617, 117, 763, 386], karte: [245, 93, 543, 380],
-  truhe: [30, 565, 285, 805], regal: [0, 95, 110, 600], schrank: -3, handbuch: [80, 239], abenteuerbuch: [464, 534],
+  truhe: [30, 565, 285, 805], regal: [0, 95, 110, 600], schrank: -3, handbuch: [80, 239], abenteuerbuch: [345, 765],
   vor_der_scheibe: [
     ...sprossen(617, 763, 107, 386, 694, [206, 296]),
     [[595, 100], [660, 100], [655, 180], [637, 250], [622, 320], [630, 392], [595, 392]],
@@ -149,7 +148,7 @@ export const KONTOR_2: Variante = kontor(2, {
 });
 export const KONTOR_3: Variante = kontor(3, {
   tisch: [602, 517], kalender: [840, 124, 1010, 324], fenster: [617, 117, 763, 388], karte: [256, 94, 530, 380],
-  truhe: [0, 570, 270, 800], regal: [0, 10, 250, 580], schrank: 2, handbuch: [55, 228], abenteuerbuch: [453, 538],
+  truhe: [0, 570, 270, 800], regal: [0, 10, 250, 580], schrank: 2, handbuch: [55, 228], abenteuerbuch: [345, 765],
   vor_der_scheibe: [
     ...sprossen(617, 763, 100, 388, 684, [205, 298]),
     [[590, 95], [662, 95], [645, 180], [622, 250], [606, 330], [615, 394], [590, 394]],

@@ -291,7 +291,7 @@ describe('Raum aus Abschnitten', () => {
     for (const v of KONTOR_VARIANTEN) expect(v.anker['tuer'], v.id).toEqual(KONTOR_VARIANTEN[0]!.anker['tuer']);
     // die Tür steht, wo sie in situ gemalt wurde (Bild mit 344 px Seitenreserve)
     pruefeBildteil(TUER_BILD, KONTOR_VARIANTEN[0]!.anker['tuer']!, 344);
-    pruefeBildteil('kontor/abenteuerbuch', KONTOR_VARIANTEN[0]!.anker['abenteuerbuch']!, 344);
+    expect(istPlatzhalter('kontor/abenteuerbuch')).toBe(false);
     expect(istPlatzhalter(TUER_BILD)).toBe(false);
     const kontor = szeneFuer('kontor', demo);
     expect(objekt(kontor, 'tuer')?.hotspot?.aktion).toEqual({ art: 'raum', raum: 'trophaeenzimmer' });

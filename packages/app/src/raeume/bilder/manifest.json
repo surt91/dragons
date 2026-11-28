@@ -2495,32 +2495,28 @@
   "kontor/abenteuerbuch": {
     "datei": "kontor/abenteuerbuch.webp",
     "art": "sprite",
-    "breite": 234,
-    "hoehe": 132,
+    "breite": 368,
+    "hoehe": 560,
     "fuss": [
-      0.6731,
-      1.0
+      0.5299,
+      0.9982
     ],
     "stand": [
-      0.2906,
-      0.7906
+      0.2826,
+      0.7772
     ],
     "schwerpunkt": [
-      0.5014,
-      0.4917
+      0.5255,
+      0.3651
     ],
-    "quelle": "werkzeuge/raeume/insitu.py: kontor-abenteuerbuch s4",
-    "schattenVersatz": [
-      -11,
-      -5
-    ],
-    "schatten": "kontor/abenteuerbuch-schatten"
+    "schatten": "kontor/abenteuerbuch-schatten",
+    "quelle": "nano-banana: sichtpruefung-2026-11-28"
   },
   "kontor/abenteuerbuch-schatten": {
     "datei": "kontor/abenteuerbuch-schatten.webp",
     "art": "schatten",
-    "breite": 261,
-    "hoehe": 160
+    "breite": 368,
+    "hoehe": 560
   },
   "kontor/abreisskalender": {
     "datei": "kontor/abreisskalender.webp",

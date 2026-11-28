@@ -1884,6 +1884,34 @@
       -2
     ]
   },
+  "hof/sonnenwiese-unterstand": {
+    "datei": "hof/sonnenwiese-unterstand.webp",
+    "art": "sprite",
+    "breite": 360,
+    "hoehe": 315,
+    "fuss": [
+      0.5,
+      0.92
+    ],
+    "stand": [
+      0.08,
+      0.92
+    ]
+  },
+  "hof/sonnenwiese-unterstand-winter": {
+    "datei": "hof/sonnenwiese-unterstand-winter.webp",
+    "art": "sprite",
+    "breite": 360,
+    "hoehe": 315,
+    "fuss": [
+      0.5,
+      0.92
+    ],
+    "stand": [
+      0.08,
+      0.92
+    ]
+  },
   "hof/stall-1": {
     "datei": "hof/stall-1.webp",
     "art": "sprite",

@@ -76,9 +76,22 @@ export function aufbauenHof(k: RaumKontext, v: Variante): Szene {
     });
   }
 
-  // Sonnenwiese mit Ruheständlern
+  // Sonnenwiese mit Ruheständlern (ab Stufe 2 „Große Sonnenwiese“ mit Unterstand)
   const wiese = gebaeudeInfo(s, 'sonnenwiese');
   const alte = ruhestaendler(s);
+  if (wiese.stufe >= 2) {
+    const a = anker(v, 'sonnenwiese-unterstand');
+    objekte.push({
+      art: 'bild', id: 'sonnenwiese-unterstand', anker: 'sonnenwiese-unterstand',
+      bild: winter && gibtBild('hof/sonnenwiese-unterstand-winter') ? 'hof/sonnenwiese-unterstand-winter' : 'hof/sonnenwiese-unterstand',
+      x: a.x, y: a.y, ...(a.b !== undefined ? { b: a.b } : {}),
+      schatten: { breite: 0.9, hoehe: 0.3, dx: 0.08, dy: -0.1, deckung: 0.32 },
+      hotspot: {
+        text: `${wiese.stufenName}: ${anzahl(alte.length, 'Ruheständler', 'Ruheständler')}, ${wiese.kapazitaet} Plätze`,
+        aktion: fenster({ art: 'sonnenwiese' }), zeiger: 'ansehen',
+      },
+    });
+  }
   for (const [i, d] of alte.slice(0, 4).entries()) {
     const a = anker(v, `wiese-${i + 1}`);
     objekte.push({

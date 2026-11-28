@@ -93,6 +93,8 @@ export const HOF: Variante = {
     // Abstand zu allen Gebäuden in allen Stufen und Jahreszeiten: test/hof-ueberdeckung.test.ts.
     trainingsplatz: { x: 265, y: 495, b: 166 },
     'trainingsplatz-winter': { x: 269, y: 498, b: 170 },
+    // Unterstand der Großen Sonnenwiese (Stufe 2): rechts auf der Sonnenwiese, mit Abstand zum Stall.
+    'sonnenwiese-unterstand': { x: 1380, y: 740, b: 140 },
   },
   masken: [],
   flaechen: {

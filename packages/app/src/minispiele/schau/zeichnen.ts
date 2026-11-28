@@ -3,6 +3,7 @@
  * Bühne wie ein Bilderbuch: Zeltwand mit Wimpeln, Richterpult, Sandring, Taktleiste.
  */
 import { MERKMAL_INFO, type Programm, SCHAU, type SchauMerkmal, type Treffer, wertungspause } from './logik.ts';
+import { kulissenBild } from '../kulissenbild.ts';
 
 export const BREITE = 960;
 export const HOEHE = 540;
@@ -497,9 +498,15 @@ function zeichneLeiste(ctx: CanvasRenderingContext2D, b: SchauBild): void {
 export function zeichneSchau(ctx: CanvasRenderingContext2D, massstab: number, b: SchauBild): void {
   ctx.setTransform(massstab, 0, 0, massstab, 0, 0);
   ctx.clearRect(0, 0, BREITE, HOEHE);
-  zeichneZelt(ctx, b.zeit, b.bewegung);
-  zeichneRichter(ctx, b);
-  zeichneRing(ctx);
+  const gemalt = kulissenBild('minispiele/kulisse-schau');
+  if (gemalt) {
+    ctx.drawImage(gemalt, 0, 0, BREITE, HOEHE);
+    zeichneRichter(ctx, b);
+  } else {
+    zeichneZelt(ctx, b.zeit, b.bewegung);
+    zeichneRichter(ctx, b);
+    zeichneRing(ctx);
+  }
   zeichneDrache(ctx, b);
   zeichneLeiste(ctx, b);
 

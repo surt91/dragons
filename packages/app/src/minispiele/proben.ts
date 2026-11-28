@@ -6,18 +6,21 @@
  */
 import type { ProbenDisziplin, ProbenErgebnis, ProbenKulisse } from '@drachen/kern';
 import type { InfoSchluessel } from '../lib/katalog.ts';
+import type { BildId } from '../raeume/typen.ts';
 
 export interface ProbenAnsicht {
   /** Vermerk im Spiel, solange die eigene Kulisse fehlt (`null`, sobald sie gezeichnet ist). */
   readonly platzhalter: string | null;
+  /** Gemalte 16:9-Kulisse im Manifest (`null`, solange das Spiel seinen eigenen Hintergrund nutzt). */
+  readonly bild: BildId | null;
 }
 
 export const PROBEN_ANSICHT: Readonly<Record<ProbenKulisse, ProbenAnsicht>> = {
-  schlucht: { platzhalter: 'Vorläufig in der Kulisse des Flugrennens.' },
-  ranken: { platzhalter: 'Vorläufig in der Kulisse des Weitschießens.' },
-  steinkreis: { platzhalter: 'Vorläufig in der Kulisse des Kampfrings.' },
-  brandung: { platzhalter: 'Vorläufig in der Kulisse des Flugrennens.' },
-  firn: { platzhalter: 'Vorläufig in der Kulisse des Tonkrugschießens.' },
+  schlucht: { platzhalter: null, bild: 'minispiele/kulisse-probe-schlucht' },
+  ranken: { platzhalter: null, bild: 'minispiele/kulisse-probe-ranken' },
+  steinkreis: { platzhalter: 'Vorläufig in der Kulisse des Kampfrings.', bild: null },
+  brandung: { platzhalter: 'Vorläufig in der Kulisse des Flugrennens.', bild: null },
+  firn: { platzhalter: 'Vorläufig in der Kulisse des Tonkrugschießens.', bild: null },
 };
 
 /** Art einer Probe, wie die Wahl im Ausflug sie nennt: ein Wettbewerbsspiel oder „Karte lesen“. */

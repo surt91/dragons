@@ -164,7 +164,7 @@
     {#if probe && PROBEN_ANSICHT[probe.kulisse].platzhalter}<p class="klein leise" data-platzhalter-kulisse>{PROBEN_ANSICHT[probe.kulisse].platzhalter}</p>{/if}
   {/snippet}
   {#snippet spiel(beenden)}
-    <RennSpiel {strecke} {fahrwerte} {feld} {sprite} {rivale} {seed} {rennklasse} {testmodus} {haltBei} onfertig={beenden} />
+    <RennSpiel {strecke} {fahrwerte} {feld} {sprite} {rivale} {seed} {rennklasse} kulisseBild={probe ? PROBEN_ANSICHT[probe.kulisse].bild : (rennklasse === 'boden' ? 'minispiele/kulisse-bodenrennen' : null)} {testmodus} {haltBei} onfertig={beenden} />
   {/snippet}
   {#snippet details(e)}
     <dl class="steckbrief">

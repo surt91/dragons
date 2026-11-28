@@ -2675,7 +2675,7 @@
     "art": "hintergrund",
     "breite": 1200,
     "hoehe": 900,
-    "quelle": "werkzeuge/raeume: papier/karte-v2-s3"
+    "quelle": "nano-banana: phase-6-feinschliff"
   },
   "kontor/kontor-1": {
     "datei": "kontor/kontor-1.webp",
@@ -3304,6 +3304,46 @@
     "hoehe": 900,
     "quelle": "werkzeuge/raeume/abschnitte.py: labor-werkecke-3 werkecke s4"
   },
+  "minispiele/kulisse-bodenrennen": {
+    "datei": "minispiele/kulisse-bodenrennen.webp",
+    "art": "hintergrund",
+    "breite": 1280,
+    "hoehe": 720,
+    "vorladen": "bedarf",
+    "quelle": "nano-banana: phase-6-feinschliff"
+  },
+  "minispiele/kulisse-kampf": {
+    "datei": "minispiele/kulisse-kampf.webp",
+    "art": "hintergrund",
+    "breite": 1280,
+    "hoehe": 720,
+    "vorladen": "bedarf",
+    "quelle": "nano-banana: phase-6-feinschliff"
+  },
+  "minispiele/kulisse-probe-ranken": {
+    "datei": "minispiele/kulisse-probe-ranken.webp",
+    "art": "hintergrund",
+    "breite": 1280,
+    "hoehe": 720,
+    "vorladen": "bedarf",
+    "quelle": "nano-banana: phase-6-feinschliff"
+  },
+  "minispiele/kulisse-probe-schlucht": {
+    "datei": "minispiele/kulisse-probe-schlucht.webp",
+    "art": "hintergrund",
+    "breite": 1280,
+    "hoehe": 720,
+    "vorladen": "bedarf",
+    "quelle": "nano-banana: phase-6-feinschliff"
+  },
+  "minispiele/kulisse-schau": {
+    "datei": "minispiele/kulisse-schau.webp",
+    "art": "hintergrund",
+    "breite": 1280,
+    "hoehe": 720,
+    "vorladen": "bedarf",
+    "quelle": "nano-banana: phase-6-feinschliff"
+  },
   "portraets/anatomin": {
     "datei": "portraets/anatomin.webp",
     "art": "sprite",
@@ -3326,21 +3366,21 @@
   "portraets/arenameister-bruno": {
     "datei": "portraets/arenameister-bruno.webp",
     "art": "sprite",
-    "breite": 564,
+    "breite": 600,
     "hoehe": 600,
     "fuss": [
-      0.4991,
+      0.5,
       1.0
     ],
     "stand": [
-      0.0,
-      1.0
+      0.1,
+      0.9
     ],
     "schwerpunkt": [
-      0.5005,
-      0.6301
+      0.5,
+      0.5
     ],
-    "quelle": "werkzeuge/raeume/figuren_freistellen.py: portraets/arenameister-bruno arenameister-bruno-portraet-s7"
+    "quelle": "nano-banana: phase-6-feinschliff"
   },
   "portraets/farbkundler": {
     "datei": "portraets/farbkundler.webp",
@@ -3535,21 +3575,21 @@
   "portraets/schiessmeister-konrad": {
     "datei": "portraets/schiessmeister-konrad.webp",
     "art": "sprite",
-    "breite": 611,
+    "breite": 600,
     "hoehe": 600,
     "fuss": [
-      0.4992,
+      0.5,
       1.0
     ],
     "stand": [
-      0.0,
-      1.0
+      0.1,
+      0.9
     ],
     "schwerpunkt": [
-      0.4834,
-      0.6385
+      0.5,
+      0.5
     ],
-    "quelle": "werkzeuge/raeume/figuren_freistellen.py: portraets/schiessmeister-konrad neu-schiessmeister-konrad-portraet-s3"
+    "quelle": "nano-banana: phase-6-feinschliff"
   },
   "portraets/stallbursche": {
     "datei": "portraets/stallbursche.webp",
@@ -3630,21 +3670,21 @@
   "portraets/verband": {
     "datei": "portraets/verband.webp",
     "art": "sprite",
-    "breite": 484,
+    "breite": 600,
     "hoehe": 600,
     "fuss": [
-      0.5103,
-      0.995
+      0.5,
+      1.0
     ],
     "stand": [
-      0.0041,
-      0.9793
+      0.1,
+      0.9
     ],
     "schwerpunkt": [
-      0.4841,
-      0.58
+      0.5,
+      0.5
     ],
-    "quelle": "werkzeuge/raeume/figuren_freistellen.py: portraets/verband neu-schreiberin-portraet-s3"
+    "quelle": "nano-banana: phase-6-feinschliff"
   },
   "portraets/vermittlerin": {
     "datei": "portraets/vermittlerin.webp",
@@ -3706,40 +3746,40 @@
   "portraets/zuechter-kaltfurt": {
     "datei": "portraets/zuechter-kaltfurt.webp",
     "art": "sprite",
-    "breite": 471,
+    "breite": 600,
     "hoehe": 600,
     "fuss": [
-      0.4777,
+      0.5,
       1.0
     ],
     "stand": [
-      0.0021,
-      1.0
+      0.1,
+      0.9
     ],
     "schwerpunkt": [
-      0.4627,
-      0.608
+      0.5,
+      0.5
     ],
-    "quelle": "werkzeuge/raeume/figuren_freistellen.py: portraets/zuechter-kaltfurt zuechter-kaltfurt-s5"
+    "quelle": "nano-banana: phase-6-feinschliff"
   },
   "portraets/zuechter-silberquell": {
     "datei": "portraets/zuechter-silberquell.webp",
     "art": "sprite",
-    "breite": 497,
+    "breite": 600,
     "hoehe": 600,
     "fuss": [
-      0.494,
+      0.5,
       1.0
     ],
     "stand": [
-      0.002,
-      0.998
+      0.1,
+      0.9
     ],
     "schwerpunkt": [
-      0.488,
-      0.6159
+      0.5,
+      0.5
     ],
-    "quelle": "werkzeuge/raeume/figuren_freistellen.py: portraets/zuechter-silberquell zuechter-silberquell-s5"
+    "quelle": "nano-banana: phase-6-feinschliff"
   },
   "portraets/zuechter-wolkenweid": {
     "datei": "portraets/zuechter-wolkenweid.webp",
@@ -4700,31 +4740,27 @@
     "datei": "stall/verband.webp",
     "art": "sprite",
     "breite": 600,
-    "hoehe": 419,
+    "hoehe": 337,
     "fuss": [
-      0.0708,
-      1.0
+      0.6383,
+      0.997
     ],
     "stand": [
-      0.0083,
-      0.995
+      0.5167,
+      0.76
     ],
     "schwerpunkt": [
-      0.5456,
-      0.6151
+      0.377,
+      0.4808
     ],
-    "quelle": "werkzeuge/raeume/schaustuecke.py: verband s7",
-    "schattenVersatz": [
-      -16,
-      -12
-    ],
-    "schatten": "stall/verband-schatten"
+    "schatten": "stall/verband-schatten",
+    "quelle": "nano-banana: phase-6-feinschliff"
   },
   "stall/verband-schatten": {
     "datei": "stall/verband-schatten.webp",
     "art": "schatten",
-    "breite": 657,
-    "hoehe": 467
+    "breite": 600,
+    "hoehe": 337
   },
   "stall/warnschild": {
     "datei": "stall/warnschild.webp",
@@ -5154,9 +5190,9 @@
   "trophaeenzimmer/erinnerung-brief": {
     "datei": "trophaeenzimmer/erinnerung-brief.webp",
     "art": "hintergrund",
-    "breite": 280,
-    "hoehe": 356,
-    "quelle": "werkzeuge/raeume: papier/erinnerung-brief-v4-s3"
+    "breite": 480,
+    "hoehe": 360,
+    "quelle": "nano-banana: phase-6-feinschliff"
   },
   "trophaeenzimmer/erinnerung-jahresbild": {
     "datei": "trophaeenzimmer/erinnerung-jahresbild.webp",
@@ -5546,92 +5582,80 @@
   "trophaeenzimmer/trophaee-kampf-gold": {
     "datei": "trophaeenzimmer/trophaee-kampf-gold.webp",
     "art": "sprite",
-    "breite": 566,
+    "breite": 371,
     "hoehe": 600,
     "fuss": [
-      0.5035,
+      0.4987,
       0.9983
     ],
     "stand": [
-      0.1078,
-      0.8993
+      0.2803,
+      0.717
     ],
     "schwerpunkt": [
-      0.5032,
-      0.5742
+      0.4987,
+      0.4131
     ],
-    "quelle": "werkzeuge/raeume/schaustuecke.py: kampf-gold s9",
-    "schattenVersatz": [
-      -16,
-      -6
-    ],
-    "schatten": "trophaeenzimmer/trophaee-kampf-gold-schatten"
+    "schatten": "trophaeenzimmer/trophaee-kampf-gold-schatten",
+    "quelle": "nano-banana: phase-6-feinschliff"
   },
   "trophaeenzimmer/trophaee-kampf-gold-schatten": {
     "datei": "trophaeenzimmer/trophaee-kampf-gold-schatten.webp",
     "art": "schatten",
-    "breite": 618,
-    "hoehe": 658
+    "breite": 371,
+    "hoehe": 600
   },
   "trophaeenzimmer/trophaee-kampf-messing": {
     "datei": "trophaeenzimmer/trophaee-kampf-messing.webp",
     "art": "sprite",
-    "breite": 562,
+    "breite": 401,
     "hoehe": 600,
     "fuss": [
-      0.5044,
-      1.0
+      0.4988,
+      0.9983
     ],
     "stand": [
-      0.1085,
-      0.8986
+      0.2843,
+      0.7132
     ],
     "schwerpunkt": [
-      0.5021,
-      0.5706
+      0.4989,
+      0.3603
     ],
-    "quelle": "werkzeuge/raeume/schaustuecke.py: kampf-messing s9-s4",
-    "schattenVersatz": [
-      -16,
-      -6
-    ],
-    "schatten": "trophaeenzimmer/trophaee-kampf-messing-schatten"
+    "schatten": "trophaeenzimmer/trophaee-kampf-messing-schatten",
+    "quelle": "nano-banana: phase-6-feinschliff"
   },
   "trophaeenzimmer/trophaee-kampf-messing-schatten": {
     "datei": "trophaeenzimmer/trophaee-kampf-messing-schatten.webp",
     "art": "schatten",
-    "breite": 613,
-    "hoehe": 658
+    "breite": 401,
+    "hoehe": 600
   },
   "trophaeenzimmer/trophaee-kampf-zinn": {
     "datei": "trophaeenzimmer/trophaee-kampf-zinn.webp",
     "art": "sprite",
-    "breite": 560,
-    "hoehe": 600,
+    "breite": 420,
+    "hoehe": 562,
     "fuss": [
-      0.5045,
-      1.0
+      0.4988,
+      0.9982
     ],
     "stand": [
-      0.1071,
-      0.9018
+      0.3024,
+      0.6952
     ],
     "schwerpunkt": [
-      0.5028,
-      0.5678
+      0.4993,
+      0.3485
     ],
-    "quelle": "werkzeuge/raeume/schaustuecke.py: kampf-zinn s9-s3",
-    "schattenVersatz": [
-      -16,
-      -7
-    ],
-    "schatten": "trophaeenzimmer/trophaee-kampf-zinn-schatten"
+    "schatten": "trophaeenzimmer/trophaee-kampf-zinn-schatten",
+    "quelle": "nano-banana: phase-6-feinschliff"
   },
   "trophaeenzimmer/trophaee-kampf-zinn-schatten": {
     "datei": "trophaeenzimmer/trophaee-kampf-zinn-schatten.webp",
     "art": "schatten",
-    "breite": 612,
-    "hoehe": 659
+    "breite": 420,
+    "hoehe": 562
   },
   "trophaeenzimmer/trophaee-meisterpokal": {
     "datei": "trophaeenzimmer/trophaee-meisterpokal.webp",

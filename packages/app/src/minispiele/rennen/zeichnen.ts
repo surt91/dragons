@@ -8,6 +8,8 @@ import { RENNLAUF, RENN_WELT_HOEHE, type Rennklasse, rennlauf } from '@drachen/k
 import type { FlugAnimation } from './flug.ts';
 import { type FelsBild, felsLandschaft, felsPfosten, sonnensteine } from './felspfad.ts';
 import { RENN_KULISSE } from './kulisse.ts';
+import { kulissenBild } from '../kulissenbild.ts';
+import type { BildId } from '../../raeume/typen.ts';
 
 export const BREITE = 960;
 export const HOEHE = 540;
@@ -49,6 +51,8 @@ export interface RennBild {
   banner: string | null;
   /** Flügelschlag des eigenen Drachen und des Schrittmachers (nur bei Papierfiguren). */
   flug?: { eigen: FlugAnimation; rivale: FlugAnimation };
+  /** Optionale gemalte 16:9-Kulisse (Bodenrennen oder Schlucht-Probe). */
+  kulisseBild?: BildId | null;
   /** Flug- oder Bodenrennen: Kulisse und Beschriftung. */
   rennklasse: Rennklasse;
 }
@@ -379,7 +383,9 @@ export function zeichneRennen(ctx: CanvasRenderingContext2D, massstab: number, b
   ctx.setTransform(massstab, 0, 0, massstab, 0, 0);
   const z = b.zustand;
   const kameraX = z.x - DRACHE_X / S;
-  ZEICHNER[b.rennklasse].hintergrund(ctx, b, kameraX);
+  const gemalt = b.kulisseBild ? kulissenBild(b.kulisseBild) : null;
+  if (gemalt) ctx.drawImage(gemalt, 0, 0, BREITE, HOEHE);
+  else ZEICHNER[b.rennklasse].hintergrund(ctx, b, kameraX);
   ZEICHNER[b.rennklasse].rast(ctx, b, kameraX);
   ziel(ctx, b, kameraX);
   tore(ctx, b, kameraX);

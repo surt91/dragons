@@ -12,6 +12,8 @@ import {
 } from '@drachen/kern';
 import { ZIEL_KULISSE } from './kulisse.ts';
 import { AUFTAKT, brettZeichen } from './texte.ts';
+import { kulissenBild } from '../kulissenbild.ts';
+import type { BildId } from '../../raeume/typen.ts';
 
 const TUSCHE = 'rgba(62, 40, 18, 0.9)';
 const SCHATTEN = { farbe: 'rgba(50, 32, 10, 0.28)', weich: 5, dx: 1.5, dy: 2.5 } as const;
@@ -41,6 +43,8 @@ export interface ZielBild {
   figur: Schuetzenfigur | null;
   bewegung: boolean;
   meldung: Meldung | null;
+  /** Optionale gemalte 16:9-Kulisse (z. B. Ranken-Probe). */
+  kulisseBild?: BildId | null;
 }
 
 /** Wo der Rahmen des Drachen steht (logische Pixel): vorn links auf dem Stand. Die Figur füllt seine Höhe (`figurLage`). */
@@ -668,8 +672,13 @@ function wimpelkette(ctx: CanvasRenderingContext2D): void {
 
 export function zeichneZielschiessen(ctx: CanvasRenderingContext2D, skala: number, b: ZielBild): void {
   ctx.setTransform(skala, 0, 0, skala, 0, 0);
-  prospekt(ctx, b);
-  bahn(ctx, b);
+  const gemalt = b.kulisseBild ? kulissenBild(b.kulisseBild) : null;
+  if (gemalt) {
+    ctx.drawImage(gemalt, 0, 0, SCHIESSSTAND_BREITE, SCHIESSSTAND_HOEHE);
+  } else {
+    prospekt(ctx, b);
+    bahn(ctx, b);
+  }
   wimpel(ctx, b, 0.95, -1.05);
   wimpel(ctx, b, 0.35, 1.15);
   const s = b.stand;

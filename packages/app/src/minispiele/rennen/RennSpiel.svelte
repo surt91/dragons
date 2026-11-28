@@ -14,6 +14,7 @@
   import { BREITE, HOEHE, type Sprite, WELT_MASSSTAB, zeichneRennen } from './zeichnen.ts';
   import { RENN_KULISSE } from './kulisse.ts';
   import { FLUG_START, type FlugAnimation, flugSchritt, schlagTakt } from './flug.ts';
+  import type { BildId } from '../../raeume/typen.ts';
 
   interface Props {
     strecke: rennlauf.Strecke;
@@ -25,12 +26,14 @@
     seed: number;
     /** Flug- oder Bodenrennen: Kulisse und Benennung. */
     rennklasse: Rennklasse;
+    /** Optionale gemalte 16:9-Kulisse (Bodenrennen oder Abenteuer-Probe). */
+    kulisseBild?: BildId | null;
     testmodus?: Testmodus;
     haltBei?: number;
     onfertig: (ergebnis: MinispielErgebnis) => void;
   }
 
-  let { strecke, fahrwerte, feld, sprite, rivale, seed, rennklasse, testmodus, haltBei, onfertig }: Props = $props();
+  let { strecke, fahrwerte, feld, sprite, rivale, seed, rennklasse, kulisseBild = null, testmodus, haltBei, onfertig }: Props = $props();
   const k = $derived(RENN_KULISSE[rennklasse]);
 
   const COUNTDOWN = 3;
@@ -115,6 +118,7 @@
           zustand: z,
           strecke,
           reise: fahrwerte.reise,
+          kulisseBild,
           sprite,
           rivale,
           bewegung: !bewegungReduziert(),

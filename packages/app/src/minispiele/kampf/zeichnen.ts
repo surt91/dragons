@@ -8,6 +8,7 @@
 import type { Ringregel } from '@drachen/kern';
 import type { Band } from './texte.ts';
 import { type Abriss, BAND_FAELLT, type Bewegungswunsch, type Kampffigur } from './figur.ts';
+import { kulissenBild } from '../kulissenbild.ts';
 
 export const KAMPF_BREITE = 960;
 export const KAMPF_HOEHE = 540;
@@ -384,10 +385,16 @@ function keuchen(ctx: CanvasRenderingContext2D, b: KampfBild, seite: KampfSeite,
 export function zeichneKampf(ctx: CanvasRenderingContext2D, massstab: number, b: KampfBild): void {
   ctx.setTransform(massstab, 0, 0, massstab, 0, 0);
   ctx.clearRect(0, 0, KAMPF_BREITE, KAMPF_HOEHE);
-  hintergrund(ctx, b);
-  richterpult(ctx, b);
-  bande(ctx);
-  ring(ctx, b);
+  const gemalt = kulissenBild('minispiele/kulisse-kampf');
+  if (gemalt) {
+    ctx.drawImage(gemalt, 0, 0, KAMPF_BREITE, KAMPF_HOEHE);
+    richterpult(ctx, b);
+  } else {
+    hintergrund(ctx, b);
+    richterpult(ctx, b);
+    bande(ctx);
+    ring(ctx, b);
+  }
   // Bänder, die schon im Sand liegen (das fallende erst, wenn es an der Figur zu Ende gefallen ist)
   for (const seite of ['eigen', 'gegner'] as const) {
     const s = seite === 'eigen' ? b.eigen : b.gegner;

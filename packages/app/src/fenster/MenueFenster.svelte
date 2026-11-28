@@ -132,9 +132,13 @@
           <strong>Ohne Abschied</strong>
         </label><Info von="ohneAbschied" />
       </span>
-      <label class="schalter">
+      <label class="schalter" data-einstellung="ton">
         <input type="checkbox" bind:checked={einstellungen.ton} />
-        <strong>Taktgeräusche im Minispiel</strong>
+        <strong>Klänge und Klickgeräusche</strong>
+      </label>
+      <label class="schalter" data-einstellung="raumklang">
+        <input type="checkbox" bind:checked={einstellungen.raumklang} />
+        <strong>Raumklang</strong>
       </label>
       <label class="schalter">
         <input type="checkbox" bind:checked={einstellungen.grosseSchrift} />

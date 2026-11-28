@@ -4,8 +4,10 @@
  */
 
 export interface Einstellungen {
-  /** Taktgeräusche in Minispielen. */
+  /** Klänge, Klickgeräusche und Taktgeräusche in Minispielen. */
   ton: boolean;
+  /** Leiser Raumklang je Raum (Hof, Stall, Bruthaus, Kontor, Stadt …). */
+  raumklang: boolean;
   /** Größere Grundschrift. */
   grosseSchrift: boolean;
   /** Dekorative Bewegungen reduzieren (zusätzlich zur Systemvorgabe). */
@@ -20,6 +22,7 @@ const SCHLUESSEL = 'drachengestuet.einstellungen.v1';
 
 const STANDARD: Einstellungen = {
   ton: true,
+  raumklang: true,
   grosseSchrift: false,
   wenigBewegung: false,
   kampfZeichenAnsagen: false,
@@ -33,6 +36,7 @@ function laden(): Einstellungen {
     const gelesen = JSON.parse(roh) as Partial<Einstellungen>;
     return {
       ton: gelesen.ton !== false,
+      raumklang: gelesen.raumklang !== false,
       grosseSchrift: gelesen.grosseSchrift === true,
       wenigBewegung: gelesen.wenigBewegung === true,
       kampfZeichenAnsagen: gelesen.kampfZeichenAnsagen === true,

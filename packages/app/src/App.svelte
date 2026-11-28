@@ -29,6 +29,8 @@
   import { navigation, raumDerRoute } from './lib/navigation.svelte.ts';
   import { oberflaeche } from './lib/oberflaeche.svelte.ts';
   import { spiel } from './lib/spiel.svelte.ts';
+  import { einstellungen } from './lib/einstellungen.svelte.ts';
+  import { klang } from './lib/klang.ts';
   import { istTutorialZiel } from './lib/tutorial.ts';
   import { tutorial } from './lib/tutorial.svelte.ts';
 
@@ -89,6 +91,19 @@
     tutorial.pruefe(spiel.stand, raum, oberflaeche.oben?.art ?? null);
   });
 
+  $effect(() => {
+    const imMinispiel = oberflaeche.oben?.art === 'minispiel';
+    klang.setzeRaum(raum, Boolean(szene?.winter), einstellungen.raumklang && !imMinispiel && !oberflaeche.editor);
+  });
+
+  function beiKlick(e: MouseEvent): void {
+    klang.freischalten();
+    const el = e.target as HTMLElement | null;
+    if (el?.closest('button, [role="tab"], [role="button"], [data-bedienbar], [data-hotspot]')) {
+      klang.spiele('klick', einstellungen.ton);
+    }
+  }
+
   const tutorialZiel = $derived.by(() => {
     const schritt = !spiel.demo && tutorial.aktiv ? tutorial.schritt : null;
     if (!schritt || !raum) return undefined;
@@ -126,7 +141,7 @@
   }
 </script>
 
-<svelte:window onkeydown={taste} />
+<svelte:window onkeydown={(e) => { klang.freischalten(); taste(e); }} onclick={beiKlick} />
 
 {#if raum && szene}
   <!-- Haken für Prüfwerkzeuge (App-Regel 8): Raum, oberstes Fenster, Zahl offener Fenster, Woche, „die Zeit läuft“ -->

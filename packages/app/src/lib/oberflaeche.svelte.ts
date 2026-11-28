@@ -11,7 +11,8 @@ import { type Aktion, type FensterAuftrag, type RaumId, wegklickbar } from './fe
 import { haltZiel, rueckfragen } from './halte.ts';
 import { navigation } from './navigation.svelte.ts';
 import { spiel } from './spiel.svelte.ts';
-import { bewegungReduziert } from './einstellungen.svelte.ts';
+import { bewegungReduziert, einstellungen } from './einstellungen.svelte.ts';
+import { klang } from './klang.ts';
 
 class Oberflaeche {
   /** Offene Fenster, oberstes zuletzt. */
@@ -36,14 +37,17 @@ class Oberflaeche {
     // dasselbe Fenster nicht doppelt stapeln
     const gleich = (a: FensterAuftrag) => JSON.stringify(a) === JSON.stringify(f);
     this.fenster = [...this.fenster.filter((a) => !gleich(a)), f];
+    klang.spiele(f.art === 'preisverleihung' ? 'erfolg' : 'blatt', einstellungen.ton);
   }
 
   /** Ersetzt das oberste Fenster (z. B. Post → Brief ohne Rückweg). */
   ersetze(f: FensterAuftrag): void {
     this.fenster = [...this.fenster.slice(0, -1), f];
+    klang.spiele('blatt', einstellungen.ton);
   }
 
   schliesse(): void {
+    if (this.fenster.length > 0) klang.spiele('zu', einstellungen.ton);
     this.fenster = this.fenster.slice(0, -1);
   }
 
@@ -61,6 +65,7 @@ class Oberflaeche {
     this.schliesseAlle();
     this.wartendeVorstellungen = [];
     this.status = null;
+    klang.spiele('raum', einstellungen.ton);
     navigation.betrete(raum, parameter);
   }
 
@@ -129,6 +134,7 @@ class Oberflaeche {
     };
     this.beschaeftigt = true;
     this.status = einzel ? 'Eine Woche vergeht …' : 'Die Zeit vergeht …';
+    klang.spiele('weiter', einstellungen.ton);
     if (bewegungReduziert()) lauf();
     else setTimeout(lauf, 450);
   }

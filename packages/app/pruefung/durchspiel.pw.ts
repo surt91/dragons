@@ -1788,3 +1788,38 @@ test('Horn-Abenteuer auf dem Wolkenkamm: Gerücht, Probe, geöffnete Wahlen, Bei
     await s.schliesseAlles();
   });
 });
+
+test('Lehrjahr-Tutorial: beim Gründen wählen, Ziel auf der Bühne, Fortschritt und Abschalten im Menü', async ({ page }) => {
+  const s = await neuerSpieler(page);
+  await s.gehe(`/?seed=${SEED}&gruenden=1#/hof`);
+  pruefe((await s.warteAufFenster((t) => t === 'Gestüt gründen', 5000)) === 'Gestüt gründen', 'Gründungsfenster offen');
+
+  await page.locator('[data-feld="tutorial"] input').check();
+  await page.locator('[data-gruenden-weiter] button').click();
+  pruefe(await s.warteAuf(`document.querySelector('[data-gruenden]')?.dataset.gruenden === 'start'`, 3000), 'Schritt Startweg');
+  await page.locator('[data-siegeln] button').click();
+  pruefe((await s.warteAufFenster((t) => !!t?.startsWith('Willkommen'), 5000))?.startsWith('Willkommen'), 'Einstieg erscheint');
+  await s.schliesseAlles();
+  pruefe(await s.raumBereit(), 'Hof bereit');
+
+  pruefe(await s.warteAuf(`document.querySelector('[data-tutorial]')?.dataset.tutorial === 'stall'`, 3000), 'Tutorial zeigt Schritt 1 (Stall)');
+  pruefe((await s.zaehle('[data-tutorial-ziel]')) >= 1, 'Ziel-Hotspot auf dem Hof hervorgehoben');
+  await s.foto('tutorial-hof');
+
+  await page.locator('[data-tutorial-dorthin]').click();
+  await s.warteAuf(`location.hash.startsWith('#/stall')`, 4000);
+  pruefe(await s.raumBereit(), 'Stall über Dorthin betreten');
+  await s.hotspot('Box von');
+  await s.warteAuf(`location.hash.startsWith('#/box/')`, 4000);
+  pruefe(await s.warteAuf(`document.querySelector('[data-tutorial]')?.dataset.tutorial === 'plan'`, 3000), 'Tutorial rückt auf Schritt 2 (Plan)');
+
+  await page.locator('[data-tutorial-weiter]').click();
+  pruefe(await s.warteAuf(`document.querySelector('[data-tutorial]')?.dataset.tutorial === 'weiter'`, 3000), 'Überspringen rückt auf Schritt 3');
+
+  await s.taste('m');
+  pruefe((await s.warteAufFenster((t) => t === 'Menü', 3000)) === 'Menü', 'Menü offen');
+  await page.getByRole('tab', { name: 'Einstellungen' }).click();
+  await page.locator('[data-einstellung="tutorial"] input').uncheck();
+  await s.schliesseAlles();
+  pruefe((await s.zaehle('[data-tutorial]')) === 0, 'Tutorial im Menü abgeschaltet');
+});

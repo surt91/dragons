@@ -1,0 +1,96 @@
+<!--
+  Lehrjahr-Tutorial auf der Bühne: kompakte Pergament-Karte oben links. Zeigt die aktuelle Aufgabe in einem Satz,
+  nutzt den Erklärungskatalog über `<Info>` und bietet Sprung, Überspringen und Beenden.
+-->
+<script lang="ts">
+  import Info from './Info.svelte';
+  import { oberflaeche } from '../oberflaeche.svelte.ts';
+  import { TUTORIAL_SCHRITTE } from '../tutorial.ts';
+  import { tutorial } from '../tutorial.svelte.ts';
+
+  const schritt = $derived(tutorial.schritt);
+
+  function dorthin(): void {
+    const ziel = schritt?.sprung;
+    if (!ziel) return;
+    oberflaeche.betrete(ziel.raum);
+    if (ziel.fenster) oberflaeche.oeffne(ziel.fenster);
+  }
+</script>
+
+{#if tutorial.aktiv}
+  <aside
+    class="tutorial-karte"
+    data-tutorial={schritt?.id ?? 'fertig'}
+    data-tutorial-schritt={tutorial.nummer}
+    aria-label="Lehrjahr-Tutorial"
+  >
+    {#if schritt}
+      <div class="tutorial-kopf">
+        <span class="tutorial-fortschritt">Lehrjahr · {tutorial.nummer} / {TUTORIAL_SCHRITTE.length}</span>
+        <strong>{schritt.titel}<Info von={schritt.info} /></strong>
+      </div>
+      <p class="tutorial-aufgabe">{schritt.aufgabe}</p>
+      <div class="tutorial-aktionen">
+        {#if schritt.sprung}
+          <button type="button" class="knopf klein" onclick={dorthin} data-tutorial-dorthin>Dorthin</button>
+        {/if}
+        <button type="button" class="knopf leise klein" onclick={() => tutorial.ueberspringe()} data-tutorial-weiter>Überspringen</button>
+        <button type="button" class="knopf leise klein" onclick={() => tutorial.beende()} data-tutorial-beenden>Beenden</button>
+      </div>
+    {:else}
+      <div class="tutorial-kopf">
+        <span class="tutorial-fortschritt">Lehrjahr · abgeschlossen</span>
+        <strong>Dein Gestüt läuft.</strong>
+      </div>
+      <div class="tutorial-aktionen">
+        <button type="button" class="knopf klein" onclick={() => tutorial.beende()} data-tutorial-beenden>Schließen</button>
+      </div>
+    {/if}
+  </aside>
+{/if}
+
+<style>
+  .tutorial-karte {
+    position: absolute;
+    top: 0.75rem;
+    left: 0.75rem;
+    z-index: 25;
+    max-width: 24rem;
+    padding: 0.65rem 0.85rem;
+    background: var(--pergament-hell, var(--pergament));
+    color: var(--tinte);
+    border: 2px solid var(--rand-stark, var(--rand));
+    border-radius: var(--radius, 4px);
+    box-shadow: 0 4px 14px color-mix(in srgb, var(--tinte) 24%, transparent);
+    display: grid;
+    gap: 0.4rem;
+  }
+
+  .tutorial-kopf {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.25rem 0.6rem;
+  }
+
+  .tutorial-fortschritt {
+    font-size: 0.82em;
+    color: var(--tinte-leise, var(--tinte));
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+
+  .tutorial-aufgabe {
+    margin: 0;
+    font-size: 0.94em;
+    line-height: 1.35;
+  }
+
+  .tutorial-aktionen {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-top: 0.1rem;
+  }
+</style>

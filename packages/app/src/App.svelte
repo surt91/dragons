@@ -21,13 +21,16 @@
   import Leiste from './buehne/Leiste.svelte';
   import FensterSchicht from './fenster/FensterSchicht.svelte';
   import Meldungen from './lib/komponenten/Meldungen.svelte';
+  import TutorialLeiste from './lib/komponenten/TutorialLeiste.svelte';
   import { sichtbareNavigation, szeneFuer, zurueckAus } from './raeume/index.ts';
   import type { Variante } from './raeume/typen.ts';
   import { buehnePassen, weltBreite } from './lib/komponenten/buehnenpassung.ts';
-  import { type RaumId, fensterAusText, wegklickbar } from './lib/fenster.ts';
+  import { type Aktion, type RaumId, fensterAusText, wegklickbar } from './lib/fenster.ts';
   import { navigation, raumDerRoute } from './lib/navigation.svelte.ts';
   import { oberflaeche } from './lib/oberflaeche.svelte.ts';
   import { spiel } from './lib/spiel.svelte.ts';
+  import { istTutorialZiel } from './lib/tutorial.ts';
+  import { tutorial } from './lib/tutorial.svelte.ts';
 
   const route = $derived(navigation.route);
   const raum = $derived<RaumId | null>(raumDerRoute(route));
@@ -79,6 +82,18 @@
   });
   $effect(() => {
     document.body.classList.toggle('spiel-aktiv', raum !== null);
+  });
+
+  $effect(() => {
+    if (spiel.demo || !tutorial.aktiv) return;
+    tutorial.pruefe(spiel.stand, raum, oberflaeche.oben?.art ?? null);
+  });
+
+  const tutorialZiel = $derived.by(() => {
+    const schritt = !spiel.demo && tutorial.aktiv ? tutorial.schritt : null;
+    if (!schritt || !raum) return undefined;
+    const aktuellerRaum = raum;
+    return (a: Aktion) => istTutorialZiel(a, schritt, aktuellerRaum);
   });
 
   function taste(e: KeyboardEvent): void {
@@ -140,8 +155,10 @@
           startBlick={abfrage['blick'] !== undefined ? Number(abfrage['blick']) || 0 : undefined}
           sicht={passung.sicht}
           ruht={oberflaeche.fenster.length > 0}
+          {tutorialZiel}
         />
       </div>
+      {#if !spiel.demo && !oberflaeche.editor}<TutorialLeiste />{/if}
       <FensterSchicht />
     </main>
     <Leiste {szene} {zurueck} />

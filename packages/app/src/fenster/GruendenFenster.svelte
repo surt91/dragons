@@ -24,6 +24,7 @@
   import { oberflaeche } from '../lib/oberflaeche.svelte.ts';
   import { zufallsSeed } from '../lib/speicher.ts';
   import { spiel } from '../lib/spiel.svelte.ts';
+  import { tutorial } from '../lib/tutorial.svelte.ts';
 
   let { schritt: schrittStart, grad: gradStart, schliessen }: { schritt?: GruendenSchritt; grad?: Schwierigkeit; schliessen: () => void } = $props();
 
@@ -40,6 +41,7 @@
   const kuerzel = $derived(kuerzelEigen ?? gestuetKuerzel(name.trim() || START.gestuetName));
   let wappen = $state<Wappen>(WAPPEN_VORGABE);
   let ohneAbschied = $state(false);
+  let mitTutorial = $state(false);
   let gewaehlt = $state<string[]>([]);
   let paar = $state.raw<GruenderPaar>([wildtypEntwurf('funkendrache', 'weiblich', seed % 2 ** 31), wildtypEntwurf('funkendrache', 'maennlich', (seed * 31 + 7) % 2 ** 31)]);
 
@@ -112,6 +114,8 @@
 
   function siegeln(): void {
     if (!spiel.gruende(seed, optionen)) return;
+    if (mitTutorial) tutorial.starte(seed);
+    else tutorial.beende();
     // betreten schließt alle Fenster, auch dieses
     oberflaeche.betrete('hof');
     oberflaeche.oeffne({ art: 'einstieg' });
@@ -162,6 +166,12 @@
               <input type="checkbox" bind:checked={ohneAbschied} />
               <strong>Ohne Abschied</strong>
             </label><Info von="ohneAbschied" />
+          </span>
+          <span class="gruenden-option gruenden-breit">
+            <label class="schalter" data-feld="tutorial">
+              <input type="checkbox" bind:checked={mitTutorial} />
+              <strong>Lehrjahr-Tutorial</strong>
+            </label><Info von="tutorial" />
           </span>
         </div>
         <div data-schnittspalte><Gruendungsurkunde name={name.trim()} {zuechter} {kuerzel} {wappen} {grad} {weg} /></div>

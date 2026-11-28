@@ -58,6 +58,7 @@ export const KATALOG = {
   schauvorbereitung: e('zeit', 'Schauvorbereitung', 'Ein Tag im Ring vor dem nächsten Festtag. Jeder Tag stärkt die nächste Schau, höchstens zwei Tage je Festtag.'),
   brutpflege: e('zeit', 'Brutpflege', 'Ein Tag am Nest oder mit einem Jungtier. Das Ei schlüpft eher, das Jungtier wächst besser und bindet sich an dich.'),
   personal: e('zeit', 'Personal', 'Dein Personal füttert und trainiert nach Plan und führt Starts, die du nicht selbst führst. Mehr Personal findest du in der Gesindebörse.'),
+  tutorial: e('zeit', 'Lehrjahr-Tutorial', 'Zwölf kurze Aufgaben führen durch das erste Spieljahr und zeigen, wo alles liegt. Du kannst das Tutorial im Menü jederzeit beenden oder neu starten.', ['weiter', 'planDerJahreszeit']),
 
   // ------------------------------------------------------------ Deine Drachen
   bindung: e('drachen', 'Bindung', 'Wie nah dir ein Drache steht. Sie wächst durch Zuwendung und hebt, was er im Wettbewerb zeigen kann.', ['bindungsstufe', 'zuwendung']),

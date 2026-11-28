@@ -46,9 +46,11 @@
     sicht?: number;
     /** Ein Fenster liegt über der Bühne: Bewegungen der Figuren und Animationen der Bühne halten an. */
     ruht?: boolean;
+    /** Optionales Lehrjahr-Tutorial: hebt passende Hotspots auf der Bühne hervor. */
+    tutorialZiel?: (aktion: Aktion) => boolean;
   }
 
-  let { szene, skala, onaktion, editor = false, oneditor, startBlick, sicht = BUEHNE.breite, ruht = false }: Props = $props();
+  let { szene, skala, onaktion, editor = false, oneditor, startBlick, sicht = BUEHNE.breite, ruht = false, tutorialZiel }: Props = $props();
 
   /** Seitenreserve des Raumbilds (Bühnenpixel links und rechts über den Kern hinaus; Raumdaten `seitenreserve`, optional). */
   const reserve = $derived(szene.variante.seitenreserve ?? 0);
@@ -502,6 +504,20 @@
       </ul>
     </nav>
 
+    {#if tutorialZiel && !editor}
+      {#each liste.filter((h) => tutorialZiel(h.hotspot.aktion)) as h (`tut-${h.art}-${h.id}`)}
+        <div
+          class="tutorial-ziel"
+          data-tutorial-ziel
+          aria-hidden="true"
+          style:left="{h.rahmen.x0}px"
+          style:top="{h.rahmen.y0}px"
+          style:width="{h.rahmen.x1 - h.rahmen.x0}px"
+          style:height="{h.rahmen.y1 - h.rahmen.y0}px"
+        ></div>
+      {/each}
+    {/if}
+
   </div>
 
   {#if editor && oneditor}
@@ -541,3 +557,25 @@
   {/if}
   <div class="blende" class:an={blende} aria-hidden="true"></div>
 </div>
+
+<style>
+  .tutorial-ziel {
+    position: absolute;
+    z-index: 950;
+    pointer-events: none;
+    border: 3px dashed var(--gold, var(--rand-stark));
+    border-radius: 10px;
+    box-shadow: 0 0 18px color-mix(in srgb, var(--gold, var(--rand-stark)) 55%, transparent);
+    animation: tutorial-puls 2s ease-in-out infinite;
+  }
+
+  @keyframes tutorial-puls {
+    0%, 100% { opacity: 0.72; }
+    50% { opacity: 1; }
+  }
+
+  :global([data-bewegung='wenig']) .tutorial-ziel {
+    animation: none;
+    opacity: 0.9;
+  }
+</style>

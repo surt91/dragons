@@ -11,6 +11,7 @@
   import Info from '../lib/komponenten/Info.svelte';
   import { einstellungen } from '../lib/einstellungen.svelte.ts';
   import { spiel } from '../lib/spiel.svelte.ts';
+  import { tutorial } from '../lib/tutorial.svelte.ts';
   import { oberflaeche } from '../lib/oberflaeche.svelte.ts';
   import type { FensterAuftrag, RaumId } from '../lib/fenster.ts';
   import { datumText } from '../lib/texte.ts';
@@ -148,6 +149,15 @@
           <input type="checkbox" bind:checked={einstellungen.kampfZeichenAnsagen} />
           <strong>Zeichen im Kampf ansagen</strong>
         </label><Info von="kampfAnsage" />
+      </span>
+      <span class="einstellung tutorial-zeile">
+        <label class="schalter" data-einstellung="tutorial">
+          <input type="checkbox" checked={tutorial.aktiv} onchange={(e) => tutorial.setzeAktiv(e.currentTarget.checked, s.zufall.seed)} />
+          <strong>Lehrjahr-Tutorial</strong>
+        </label><Info von="tutorial" />
+        {#if tutorial.aktiv || tutorial.erledigt.length > 0}
+          <button type="button" class="knopf leise klein" onclick={() => tutorial.starte(s.zufall.seed)} data-tutorial-neustart>Neu starten</button>
+        {/if}
       </span>
     </div>
   {:else if reiter === 'spielstand'}

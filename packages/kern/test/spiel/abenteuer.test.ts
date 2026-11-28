@@ -651,7 +651,7 @@ describe('Ein neugieriger Spieler', () => {
           }
           const weiter = eintraege.flatMap((e) => (e.art === 'schatzsuche' && e.naechster && e.naechster.fehlt.length === 0 ? [e.naechster.ziel] : []));
           const offen = ausflugsziele(s, a).filter((z) => z.grund === null && (abenteuerbuchSeite(s, z.id)?.mehrZuEntdecken ?? true));
-          const ziel = weiter[0] ?? zufall.auswahl(offen.length > 0 ? offen : ausflugsziele(s, a)).id;
+          const ziel = weiter[0] ?? zufall.auswahl(offen.length > 0 ? offen : ausflugsziele(s, a).filter((z) => z.grund === null)).id;
           const b = beginneAusflug(s, a, ziel);
           let aktuell: typeof b.szene | null = b.szene;
           s = b.stand;

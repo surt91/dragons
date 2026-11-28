@@ -442,11 +442,11 @@ function zielLage(stand: Spielstand, ziel: AusflugszielId): ZielLage {
     }];
   });
   const abenteuer = ABENTEUER_IDS.filter((id) => abenteuerDef(id).ziel === ziel).flatMap((id) => abenteuerEintrag(stand, id) ?? []);
-  const offeneSchatzsuche = SCHATZSUCHE_IDS.some((id) => SCHATZSUCHEN[id].ziel === ziel && !schatzsucheAbgeschlossen(id, a))
-    || ABENTEUER_IDS.some((id) => abenteuerDef(id).ziel === ziel && !abenteuerAbgeschlossen(id, a));
-  // Expeditionen zählen nicht zu „mehr zu entdecken“: Sie stehen selbst im Buch und gehen nicht über einen Ausflug.
+  const offeneSchatzsuche = SCHATZSUCHE_IDS.some((id) => SCHATZSUCHEN[id].ziel === ziel && !schatzsucheAbgeschlossen(id, a));
+  // Expeditionen und Spur-Abenteuer (`nurUeberSpur`) zählen nicht zu „mehr zu entdecken“ bei normalen Ausflügen:
+  // Sie stehen selbst im Buch; ihre Gerücht-Szenen sind gewöhnliche Szenen und halten die Anmerkung bis zur Entdeckung aktiv.
   const hier = expeditionen(stand).filter((x) => x.region === ziel).map((x) => expeditionEintrag(stand, x));
-  return { besucht, schatzsuchen, expeditionen: hier, abenteuer, szenen, mehrZuEntdecken: offeneSchatzsuche || amZiel.some((x) => a.erlebt[x.id] === undefined) };
+  return { besucht, schatzsuchen, expeditionen: hier, abenteuer, szenen, mehrZuEntdecken: offeneSchatzsuche || amZiel.some((x) => !x.nurUeberSpur && a.erlebt[x.id] === undefined) };
 }
 
 const RANG: Readonly<Record<EintragZustand, number>> = { geruecht: 0, erlebt: 0, abgeschlossen: 1 };

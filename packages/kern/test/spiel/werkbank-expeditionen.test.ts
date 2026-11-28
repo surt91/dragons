@@ -432,7 +432,7 @@ describe('Erreichbarkeit in Teil 3: keine Sackgasse, kein Kreis', () => {
     const angekuendigt = new Set<string>(EXPEDITION_IDS.flatMap((id) => EXPEDITIONEN[id].bekannt.flatMap((v) => (v.art === 'geruecht' ? [v.geruecht] : []))));
     const szenen = AUSFLUG_SZENEN.filter((x) => x.id.startsWith('wrack-') || WERKBANK_SZENEN.some((w) => w.id === x.id)
       || x.wahl.some((w) => w.ergebnis.geruecht === 'wrack' || (w.ergebnis.geruecht !== undefined && angekuendigt.has(w.ergebnis.geruecht))));
-    const teil3Rezepte = REZEPT_IDS.filter((id) => REZEPTE[id].ergebnis.art !== 'bannstueck');
+    const teil3Rezepte = REZEPT_IDS.filter((id) => REZEPTE[id].ergebnis.art !== 'bannstueck' && id !== 'magnetangel');
     const ziel = [...EXPEDITION_IDS.map((id: ExpeditionId) => `expedition:${id}`), ...teil3Rezepte.map((id) => `rezept:${id}`)];
     const start = norm({ erlebt: {}, geruechte: [], gegenstaende: [] });
     const staende = new Map([[key(start), start]]);

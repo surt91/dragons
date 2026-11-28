@@ -37,6 +37,10 @@ export const GLUECKSBRINGER = {
     name: 'Sturmglas', beschreibung: 'Ein Glas von den Nordklippen, in dem sich vor jedem Wetterwechsel Kristalle bilden.',
     besitz: 'gestuet', wirkung: { art: 'guete', anteil: 0.1 },
   },
+  hufeisen: {
+    name: 'Hufeisen aus dem Burgbrunnen', beschreibung: 'Ein tellergroßes schmiedeeisernes Hufeisen, mit der Magnetangel aus dem alten Brunnen geholt.',
+    besitz: 'gestuet', wirkung: { art: 'chance', punkte: 4 },
+  },
 } as const satisfies Readonly<Record<string, GluecksbringerDef>>;
 export type GlueckId = keyof typeof GLUECKSBRINGER;
 export const GLUECK_IDS = Object.keys(GLUECKSBRINGER) as readonly GlueckId[];

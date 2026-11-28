@@ -92,6 +92,14 @@ export const REZEPTE = {
     zutaten: ['laternenkappe'], wochen: 0, esse: { odemKraftAb: 30 },
     ergebnis: { art: 'bannstueck', fundstueck: 'bannstueckLaterne' },
   },
+  // L5 (Abenteuer-Katalog):
+  magnetangel: {
+    name: 'Eine Magnetangel bauen',
+    text: 'Der Sternsplitter zieht Eisen an. Fest ans Seil gebunden holt er selbst aus tiefen Brunnen herauf, was dort liegt.',
+    fertigText: 'Die Magnetangel ist fertig. Selbst Nägel auf der Werkbank springen ihr entgegen.',
+    zutaten: ['sternsplitter'], wochen: 0,
+    ergebnis: { art: 'gegenstand', gegenstand: 'magnetangel' },
+  },
 } as const satisfies Readonly<Record<string, RezeptDef>>;
 export type RezeptId = keyof typeof REZEPTE;
 export const REZEPT_IDS = Object.keys(REZEPTE) as readonly RezeptId[];
@@ -132,6 +140,25 @@ export const WERKBANK_SZENEN: readonly AusflugSzeneDef[] = [
       {
         text: 'Im Burghof rasten',
         ergebnis: { text: 'Ihr rastet im Burghof in der Sonne. Die Truhe bleibt zu, sie läuft nicht weg.', bindung: 1.5, stimmung: 1 },
+      },
+    ],
+  },
+  {
+    id: 'brunnen-magnet', ziel: 'ruinen', titel: 'Was im Brunnen liegt', vorrang: true,
+    text: 'Im hellen Tageslicht schlafen die Uhus im alten Burgbrunnen. Deine Magnetangel liegt bereit, und {name} späht neugierig über den Steinrand.',
+    voraussetzungen: [{ art: 'abgeschlossen', szene: 'brunnen-schreihals' }, { art: 'gegenstand', gegenstand: 'magnetangel' }],
+    passtZu: { wesen: ['neugierig'] },
+    wahl: [
+      {
+        text: 'Die Magnetangel hinablassen',
+        ergebnis: {
+          text: 'Es klackt tief unten im Wasser. Du ziehst einen alten Eimerhenkel, elf Nägel und ein tellergroßes Hufeisen herauf – ein echter Glücksbringer fürs Gestüt!',
+          gluecksbringer: 'hufeisen', bindung: 1.5, stimmung: 2, schliesstAb: true,
+        },
+      },
+      {
+        text: 'Die Uhus schlafen lassen',
+        ergebnis: { text: 'Ihr lasst die Vögel in Ruhe und genießt die Sonne im Burghof. Der Brunnen läuft nicht weg.', bindung: 1, stimmung: 1 },
       },
     ],
   },

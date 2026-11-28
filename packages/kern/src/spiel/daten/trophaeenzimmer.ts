@@ -178,6 +178,12 @@ export const BESONDERE_FUNDSTUECKE = {
     beschreibung: 'Eine derbe Ledertasche mit Messingschnallen und geprägtem Posthorn. Postmeister Fritz hat sie deinem Drachen vermacht.',
     herkunft: 'abenteuer',
   },
+  sternenstein: {
+    name: 'Sternenstein',
+    seltenheit: 'selten',
+    beschreibung: 'Schwarz, kaum größer als eine Faust und schwerer, als er aussieht. Eiserne Nägel bleiben von selbst an ihm hängen.',
+    herkunft: 'abenteuer',
+  },
   // L4 Bannstücke des Fahlen (ADR 0032, vorläufig, abzunehmen): gebunden gefunden, über die Werkbank lösbar.
   bannstueckGlocke: {
     name: 'Stumme Glocke',

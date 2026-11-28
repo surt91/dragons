@@ -62,6 +62,13 @@
     "hoehe": 640,
     "vorladen": "bedarf"
   },
+  "ausfluege/brunnen-magnet": {
+    "datei": "ausfluege/brunnen-magnet.webp",
+    "art": "szene",
+    "breite": 960,
+    "hoehe": 640,
+    "vorladen": "bedarf"
+  },
   "ausfluege/brunnen-schreihals": {
     "datei": "ausfluege/brunnen-schreihals.webp",
     "art": "szene",
@@ -79,6 +86,34 @@
   "ausfluege/drachenruh": {
     "datei": "ausfluege/drachenruh.webp",
     "art": "hintergrund",
+    "breite": 960,
+    "hoehe": 640,
+    "vorladen": "bedarf"
+  },
+  "ausfluege/geroell-geruecht": {
+    "datei": "ausfluege/geroell-geruecht.webp",
+    "art": "szene",
+    "breite": 960,
+    "hoehe": 640,
+    "vorladen": "bedarf"
+  },
+  "ausfluege/geroell-hoehle": {
+    "datei": "ausfluege/geroell-hoehle.webp",
+    "art": "szene",
+    "breite": 960,
+    "hoehe": 640,
+    "vorladen": "bedarf"
+  },
+  "ausfluege/geroell-rutsch": {
+    "datei": "ausfluege/geroell-rutsch.webp",
+    "art": "szene",
+    "breite": 960,
+    "hoehe": 640,
+    "vorladen": "bedarf"
+  },
+  "ausfluege/geroell-spuren": {
+    "datei": "ausfluege/geroell-spuren.webp",
+    "art": "szene",
     "breite": 960,
     "hoehe": 640,
     "vorladen": "bedarf"
@@ -212,6 +247,55 @@
   "ausfluege/laterne-turm": {
     "datei": "ausfluege/laterne-turm.webp",
     "art": "hintergrund",
+    "breite": 960,
+    "hoehe": 640,
+    "vorladen": "bedarf"
+  },
+  "ausfluege/leuchten-feuer": {
+    "datei": "ausfluege/leuchten-feuer.webp",
+    "art": "szene",
+    "breite": 960,
+    "hoehe": 640,
+    "vorladen": "bedarf"
+  },
+  "ausfluege/leuchten-geruecht": {
+    "datei": "ausfluege/leuchten-geruecht.webp",
+    "art": "szene",
+    "breite": 960,
+    "hoehe": 640,
+    "vorladen": "bedarf"
+  },
+  "ausfluege/leuchten-schildkroeten": {
+    "datei": "ausfluege/leuchten-schildkroeten.webp",
+    "art": "szene",
+    "breite": 960,
+    "hoehe": 640,
+    "vorladen": "bedarf"
+  },
+  "ausfluege/lichterfest-eis": {
+    "datei": "ausfluege/lichterfest-eis.webp",
+    "art": "szene",
+    "breite": 960,
+    "hoehe": 640,
+    "vorladen": "bedarf"
+  },
+  "ausfluege/lichterfest-geruecht": {
+    "datei": "ausfluege/lichterfest-geruecht.webp",
+    "art": "szene",
+    "breite": 960,
+    "hoehe": 640,
+    "vorladen": "bedarf"
+  },
+  "ausfluege/lichterfest-nacht": {
+    "datei": "ausfluege/lichterfest-nacht.webp",
+    "art": "szene",
+    "breite": 960,
+    "hoehe": 640,
+    "vorladen": "bedarf"
+  },
+  "ausfluege/lichterfest-spirale": {
+    "datei": "ausfluege/lichterfest-spirale.webp",
+    "art": "szene",
     "breite": 960,
     "hoehe": 640,
     "vorladen": "bedarf"
@@ -363,6 +447,27 @@
     "hoehe": 640,
     "vorladen": "bedarf"
   },
+  "ausfluege/schlitten-drache": {
+    "datei": "ausfluege/schlitten-drache.webp",
+    "art": "szene",
+    "breite": 960,
+    "hoehe": 640,
+    "vorladen": "bedarf"
+  },
+  "ausfluege/schlitten-geruecht": {
+    "datei": "ausfluege/schlitten-geruecht.webp",
+    "art": "szene",
+    "breite": 960,
+    "hoehe": 640,
+    "vorladen": "bedarf"
+  },
+  "ausfluege/schlitten-hang": {
+    "datei": "ausfluege/schlitten-hang.webp",
+    "art": "szene",
+    "breite": 960,
+    "hoehe": 640,
+    "vorladen": "bedarf"
+  },
   "ausfluege/steinkreis-harfe": {
     "datei": "ausfluege/steinkreis-harfe.webp",
     "art": "hintergrund",
@@ -380,6 +485,34 @@
   "ausfluege/steinkreis-waechter": {
     "datei": "ausfluege/steinkreis-waechter.webp",
     "art": "hintergrund",
+    "breite": 960,
+    "hoehe": 640,
+    "vorladen": "bedarf"
+  },
+  "ausfluege/stern-geruecht": {
+    "datei": "ausfluege/stern-geruecht.webp",
+    "art": "szene",
+    "breite": 960,
+    "hoehe": 640,
+    "vorladen": "bedarf"
+  },
+  "ausfluege/stern-krater": {
+    "datei": "ausfluege/stern-krater.webp",
+    "art": "szene",
+    "breite": 960,
+    "hoehe": 640,
+    "vorladen": "bedarf"
+  },
+  "ausfluege/stern-nacht": {
+    "datei": "ausfluege/stern-nacht.webp",
+    "art": "szene",
+    "breite": 960,
+    "hoehe": 640,
+    "vorladen": "bedarf"
+  },
+  "ausfluege/stern-schneise": {
+    "datei": "ausfluege/stern-schneise.webp",
+    "art": "szene",
     "breite": 960,
     "hoehe": 640,
     "vorladen": "bedarf"
@@ -5227,7 +5360,7 @@
     "datei": "trophaeenzimmer/fundstueck-posttasche.webp",
     "art": "schaustueck",
     "breite": 512,
-    "hoehe": 364
+    "hoehe": 481
   },
   "trophaeenzimmer/fundstueck-reiterhelm": {
     "datei": "trophaeenzimmer/fundstueck-reiterhelm.webp",
@@ -5276,6 +5409,12 @@
       0.4989,
       0.6461
     ]
+  },
+  "trophaeenzimmer/fundstueck-sternenstein": {
+    "datei": "trophaeenzimmer/fundstueck-sternenstein.webp",
+    "art": "schaustueck",
+    "breite": 512,
+    "hoehe": 469
   },
   "trophaeenzimmer/fundstueck-wilddrachenhorn": {
     "datei": "trophaeenzimmer/fundstueck-wilddrachenhorn.webp",

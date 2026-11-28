@@ -96,6 +96,15 @@ export const GEGENSTAENDE = {
     name: 'Vereiste Laternenkappe', beschreibung: 'Der kalte Messingaufsatz der Leuchtturm-Laterne; nur echter Drachenodem kann seinen Frost lösen.',
     herkunft: { art: 'fund' },
   },
+  // L5 (Katalog-Abenteuer, Paket 2):
+  sternsplitter: {
+    name: 'Sternsplitter', beschreibung: 'Ein schweres, schwarzes Eisenstück vom gefallenen Stern, das Eisen wie von selbst anzieht.',
+    herkunft: { art: 'fund' },
+  },
+  magnetangel: {
+    name: 'Magnetangel', beschreibung: 'Ein starkes Seil mit eingefasstem Sternsplitter – holt Eisen auch aus tiefsten Schächten.',
+    herkunft: { art: 'werkbank' },
+  },
 } as const satisfies Readonly<Record<string, GegenstandDef>>;
 export type GegenstandId = keyof typeof GEGENSTAENDE;
 export const GEGENSTAND_IDS = Object.keys(GEGENSTAENDE) as readonly GegenstandId[];
@@ -157,6 +166,22 @@ export const GERUECHTE = {
   netzdieb: {
     text: 'In Salzhafen verschwindet jede Nacht ein Netz samt Glaskugeln vom Steg – ohne eine einzige Fußspur im Sand.',
   },
+  // L5 (Katalog-Abenteuer, Pakete 2 & 3):
+  gefallenerStern: {
+    text: 'Nach der Ernte fallen die Sterne, erzählen die Kinder aus Mathildes Klasse. Vom Wolkenkamm aus sieht man, wo einer herunterkommt.',
+  },
+  meeresleuchten: {
+    text: 'In warmen Nächten leuchtet das Meer vor den Nebelinseln blau wie Feuer. Der Krabbenfischer fährt dann nicht hinaus.',
+  },
+  geroellEi: {
+    text: 'Seit der Schneeschmelze scharrt nachts etwas im Geröll über dem Bergsee – und es wird jede Nacht leiser.',
+  },
+  lichterfest: {
+    text: 'In der längsten Winternacht stellen die Leute vom Bergsee hundert Eislaternen aufs Eis. Wer beim Eisschneiden hilft, feiert mit.',
+  },
+  schlittenbahn: {
+    text: 'Sobald Schnee liegt, wollen die Kinder aus Birkenried am Waldhang die längste Schlittenbahn der Welt bauen.',
+  },
 } as const satisfies Readonly<Record<string, GeruechtDef>>;
 export type GeruechtId = keyof typeof GERUECHTE;
 export const GERUECHT_IDS = Object.keys(GERUECHTE) as readonly GeruechtId[];
@@ -178,6 +203,10 @@ export const BEINAMEN = {
   moorlicht: { maennlich: 'Moorlicht', weiblich: 'Moorlicht' },
   eilbote: { maennlich: 'der Eilbote', weiblich: 'die Eilbotin' },
   gezeitenfreund: { maennlich: 'der Gezeitenfreund', weiblich: 'die Gezeitenfreundin' },
+  // L5 (Katalog-Abenteuer, Pakete 2 & 3):
+  sternjaeger: { maennlich: 'der Sternjäger', weiblich: 'die Sternjägerin' },
+  nesthueter: { maennlich: 'der Nesthüter', weiblich: 'die Nesthüterin' },
+  lichtbringer: { maennlich: 'der Lichtbringer', weiblich: 'die Lichtbringerin' },
 } as const satisfies Readonly<Record<string, BeinameDef>>;
 export type BeinameId = keyof typeof BEINAMEN;
 export const BEINAME_IDS: readonly BeinameId[] = Object.keys(BEINAMEN) as BeinameId[];

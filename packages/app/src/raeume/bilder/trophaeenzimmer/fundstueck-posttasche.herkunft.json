@@ -1,7 +1,6 @@
 {
   "schluessel": "trophaeenzimmer/fundstueck-posttasche",
-  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
-  "seed": 7,
+  "modell": "nano-banana (Auftraggeber)",
   "geliefert": "2026-11-28",
   "webp_qualitaet": 85
 }

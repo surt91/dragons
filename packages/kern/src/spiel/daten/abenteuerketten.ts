@@ -12,6 +12,7 @@
  * - Wahlen können der Drache öffnen (`oeffnetDurch`), einen Beinamen vergeben (`beiname`) und ein besonderes Fundstück
  *   bringen, alles über die Felder der Ausflugsszenen.
  */
+import type { Jahreszeit } from '../typen.ts';
 import type { GegenstandId, GeruechtId } from './abenteuer.ts';
 import {
   type AusflugSzeneDef, type AusflugVoraussetzung, type AusflugWahlDef, type AusflugWahlen, type AusflugszielId, bildeWahlenAb,
@@ -25,6 +26,8 @@ export interface AbenteuerStation {
   readonly text: string;
   /** Gegenstände, ohne die die Station nicht vorkommt (das Abenteuerbuch nennt sie). */
   readonly braucht?: readonly GegenstandId[];
+  /** Jahreszeit, in der die Station nur stattfindet (E1, z. B. Winter für Feste auf Schnee und Eis). */
+  readonly jahreszeit?: Jahreszeit;
   readonly passtZu?: AusflugSzeneDef['passtZu'];
   /** Folgt am selben Tag auf die vorige Station; fehlt = beginnt einen neuen Ausflugstag. */
   readonly amSelbenTag?: true;
@@ -960,6 +963,473 @@ export const ABENTEUER = {
       },
     ],
   },
+  // L5 Pakete 2 & 3 (Abenteuer-Katalog: im Flug, Werkbank & Winter-Feste):
+  gefallenerStern: {
+    name: 'Der gefallene Stern',
+    ziel: 'wolkenkamm',
+    geruecht: 'gefallenerStern',
+    stationen: [
+      {
+        id: 'stern-nacht',
+        ziel: 'wolkenkamm',
+        titel: 'Die Nacht der Sternschnuppen',
+        text: 'Hoch über dem Wolkenmeer ziehen feine Lichtspuren über den klaren Himmel. Plötzlich reißt ein helles Leuchten die Nacht auf und stürzt hinter den nächsten Grat.',
+        braucht: ['proviant'],
+        passtZu: { eigenheiten: ['sternengucker'], wesen: ['neugierig'] },
+        wahl: [
+          {
+            text: 'Die Richtung merken',
+            ergebnis: {
+              text: 'Du peilst die Scharte am Horizont an und zeichnest eine Skizze ins Buch. Morgen findet ihr das Firnfeld wieder.',
+              bindung: 1.5, stimmung: 1, schliesstAb: true,
+            },
+          },
+          {
+            text: 'Sich etwas wünschen',
+            ergebnis: {
+              text: 'Ihr schaut still dem verglühenden Schweif nach. {name} schnaubt leise in die klare Nachtluft und merkt sich den Grat.',
+              bindung: 2, stimmung: 2, schliesstAb: true,
+            },
+          },
+          {
+            text: '{name} die Stelle zeigen',
+            oeffnetDurch: { art: 'eigenheit', eigenheit: 'sternengucker' },
+            ergebnis: {
+              text: '{name} folgt der Bahn mit unverwandtem Blick und deutet genau auf den Grat, hinter dem der Stern niederging.',
+              bindung: 2.5, stimmung: 2, schliesstAb: true,
+            },
+          },
+        ],
+      },
+      {
+        id: 'stern-schneise',
+        ziel: 'wolkenkamm',
+        titel: 'Die Schneise im Firn',
+        text: 'Quer über das sonnige Schneefeld zieht sich eine schwarze Furche, lang wie die Dorfstraße. An ihrem Ende dampft ein Loch; es riecht nach Schmiede.',
+        passtZu: { wesen: ['mutig', 'ehrgeizig'] },
+        wahl: [
+          {
+            text: 'Am Rand landen',
+            ergebnis: {
+              text: 'Ihr landet auf festem Firn und stapft die glasige Furche entlang bis zum Krater. {name} rutscht zweimal aus und tut, als sei es Absicht.',
+              bindung: 1.5, erschoepfung: 0.04, schliesstAb: true,
+            },
+          },
+          {
+            text: 'Über dem Feld kreisen',
+            ergebnis: {
+              text: 'Ihr zieht weite Kreise über dem dampfenden Loch und kehrt für heute um. Der Stein läuft nicht weg.',
+              bindung: 0.5, stimmung: 1,
+            },
+          },
+          {
+            text: 'Im Tiefflug folgen',
+            oeffnetDurch: { art: 'wesen', zug: 'mutig' },
+            ergebnis: {
+              text: '{name} legt die Flügel an, jagt dicht über die schwarze Furche hinweg und zieht direkt am Kraterrand punktgenau hoch!',
+              bindung: 2.5, stimmung: 2, beiname: 'sternjaeger', schliesstAb: true,
+            },
+          },
+        ],
+      },
+      {
+        id: 'stern-krater',
+        ziel: 'wolkenkamm',
+        titel: 'Der Krater',
+        text: 'Im klaren Eis des Kraters liegt ein faustgroßer schwarzer Stein. Als du dein Messer näherst, springt die Klinge mit einem Klacken an das Metall.',
+        amSelbenTag: true,
+        passtZu: { wesen: ['mutig', 'neugierig'] },
+        wahl: [
+          {
+            text: 'Das Eis aufhacken',
+            ergebnis: {
+              text: 'Bis zur Dämmerung hackt ihr den schweren Sternenstein und einen magnetischen Splitter frei. Ein Fall für die Werkbank!',
+              bindung: 1.5, erschoepfung: 0.06, besonderesFundstueck: 'sternenstein', gegenstand: 'sternsplitter', schliesstAb: true,
+            },
+          },
+          {
+            text: 'Den Firn schmelzen',
+            probe: { art: 'disziplin', kulisse: 'firn', schwierigkeit: 40 },
+            ergebnis: {
+              text: 'Gezielt schmilzt {name} das Eis rund um den Krater, bis der Sternenstein samt Splitter dampfend freiliegt.',
+              bindung: 2.5, erfahrung: { disziplin: 'zielschiessen', wert: 1 }, besonderesFundstueck: 'sternenstein', gegenstand: 'sternsplitter', schliesstAb: true,
+            },
+            misslungen: {
+              text: 'Das Eis ist dicker als gedacht, und der Dampf hüllt euch ein. Beim nächsten Mal klappt es besser.',
+              bindung: 0.5, erschoepfung: 0.04,
+            },
+          },
+          {
+            text: 'Das Eis weghauchen',
+            oeffnetDurch: { art: 'wert', attribut: 'odemKraft', ab: 40 },
+            ergebnis: {
+              text: 'Ein einziger warmer Atemstoß von {name} lässt das klare Eis wie Tau zerfließen. Mühelos bergt ihr Sternenstein und Splitter.',
+              bindung: 3, stimmung: 2, besonderesFundstueck: 'sternenstein', gegenstand: 'sternsplitter', schliesstAb: true,
+            },
+          },
+        ],
+      },
+    ],
+  },
+  meeresleuchten: {
+    name: 'Meeresleuchten',
+    ziel: 'nebelinseln',
+    geruecht: 'meeresleuchten',
+    stationen: [
+      {
+        id: 'leuchten-feuer',
+        ziel: 'nebelinseln',
+        titel: 'Blaues Feuer',
+        text: 'Vor den dunklen Schatten der Nebelinseln bricht sich jede Welle in sanftem, leuchtendem Blau. Der Strand glimmt bei jedem Schritt.',
+        passtZu: { wesen: ['ungestuem', 'neugierig'], beschaeftigung: ['schwimmen'] },
+        wahl: [
+          {
+            text: 'Tief übers Wasser gleiten',
+            ergebnis: {
+              text: 'Die Flügelspitzen von {name} streifen die Wellenkämme und ziehen zwei lange Bänder aus blauem Licht hinter sich her.',
+              bindung: 2, stimmung: 2, schliesstAb: true,
+            },
+          },
+          {
+            text: 'In der Bucht landen',
+            ergebnis: {
+              text: 'Sanft setzt {name} im feuchten Sand auf. Jede Pranke hinterlässt einen blauen Umriss im Dunkeln.',
+              bindung: 2, stimmung: 1, schliesstAb: true,
+            },
+          },
+          {
+            text: '{name} hineinspringen lassen',
+            oeffnetDurch: { art: 'wesen', zug: 'ungestuem' },
+            ergebnis: {
+              text: 'Mit einem gewaltigen Satz wirft sich {name} in die Brandung – eine Fontäne aus blauem Licht regnet über euch beide herab!',
+              bindung: 2, stimmung: 3, schliesstAb: true,
+            },
+          },
+        ],
+      },
+      {
+        id: 'leuchten-schildkroeten',
+        ziel: 'nebelinseln',
+        titel: 'Die Bucht der Schildkröten',
+        text: 'Der Sand bewegt sich: Hunderte winzige Schildkröten schlüpfen und krabbeln auf eure blau glimmenden Spuren statt zum Meer. Oben kreisen Möwen.',
+        amSelbenTag: true,
+        passtZu: { wesen: ['vorsichtig', 'gelassen'] },
+        wahl: [
+          {
+            text: 'Still sitzen und warten',
+            ergebnis: {
+              text: 'Ihr rührt euch nicht, bis eure Spuren verlöschen. Eine nach der anderen dreht um und erreicht sicher das blaue Wasser.',
+              bindung: 2.5, stimmung: 2, fundstueck: 'eine Leuchtmuschel von den Nebelinseln', schliesstAb: true,
+            },
+          },
+          {
+            text: 'Eine Rinne ziehen',
+            ergebnis: {
+              text: 'Du ziehst eine Rinne im Sand, {name} eine breitere mit dem Schwanz. Die Kleinen purzeln fröhlich dem Meer entgegen.',
+              bindung: 2.5, stimmung: 2, fundstueck: 'eine Leuchtmuschel von den Nebelinseln', schliesstAb: true,
+            },
+          },
+          {
+            text: '{name} wachen lassen',
+            oeffnetDurch: { art: 'wesen', zug: 'vorsichtig' },
+            ergebnis: {
+              text: '{name} setzt jede Pranke behutsam zwischen die Kleinen und breitet die Flügel schützend aus. Keine Möwe wagt sich herab.',
+              bindung: 3.5, stimmung: 2, fundstueck: 'eine Leuchtmuschel von den Nebelinseln', schliesstAb: true,
+            },
+          },
+        ],
+      },
+    ],
+  },
+  geroellEi: {
+    name: 'Das Ei unter dem Geröll',
+    ziel: 'bergsee',
+    geruecht: 'geroellEi',
+    stationen: [
+      {
+        id: 'geroell-rutsch',
+        ziel: 'bergsee',
+        titel: 'Der frische Rutsch',
+        text: 'Am Geröllhang hat die Schneeschmelze einen Bau verschüttet. Zwischen den Blöcken gräbt eine erschöpfte graue wilde Lindwurmmutter unermüdlich weiter.',
+        passtZu: { wesen: ['gelassen', 'mutig'], eigenheiten: ['fuersorglich'] },
+        wahl: [
+          {
+            text: 'Abstand halten und mitgraben',
+            ergebnis: {
+              text: 'Behutsam räumt ihr Stein um Stein beiseite, bis der schmale Eingang der Höhle wieder frei liegt. Die Wilde lässt euch gewähren.',
+              bindung: 1.5, erschoepfung: 0.04, schliesstAb: true,
+            },
+          },
+          {
+            text: 'Erst nur zusehen',
+            ergebnis: {
+              text: 'Du willst das scheue Tier nicht erschrecken und ziehst dich für heute zurück. Morgen seid ihr wieder da.',
+              bindung: 0.5, stimmung: 1,
+            },
+          },
+          {
+            text: 'Den Block wegrollen',
+            oeffnetDurch: { art: 'wert', attribut: 'staerke', ab: 55 },
+            ergebnis: {
+              text: '{name} stemmt die Schulter gegen den schwersten Felsblock und rollt ihn mit einem Ruck beiseite. Der Bau ist sofort frei.',
+              bindung: 2.5, stimmung: 1, schliesstAb: true,
+            },
+          },
+          {
+            text: '{name} hinlegen lassen',
+            oeffnetDurch: { art: 'wesen', zug: 'gelassen' },
+            ergebnis: {
+              text: '{name} legt sich flach und ruhig in den Kies. Die Wilde verliert sofort ihre Scheu und lässt euch ganz nah ans Geröll.',
+              bindung: 2.5, stimmung: 2, schliesstAb: true,
+            },
+          },
+        ],
+      },
+      {
+        id: 'geroell-hoehle',
+        ziel: 'bergsee',
+        titel: 'Die verschüttete Höhle',
+        text: 'Im kühlen Sand der Höhle liegen zwei grau gesprenkelte Eier, das zweite deutlich kleiner. Die erschöpfte Mutter rollt sich zitternd um das größere und sieht euch an.',
+        amSelbenTag: true,
+        passtZu: { eigenheiten: ['fuersorglich'], wesen: ['gelassen'] },
+        wahl: [
+          {
+            text: 'Das Ei im Mantel wärmen',
+            ergebnis: {
+              text: 'Bis die Sterne kommen, wärmst du die kalten Schalen unter deinem Mantel. Die Wilde legt den Kopf ruhig neben dein Knie.',
+              bindung: 2.5, stimmung: 2, schliesstAb: true,
+            },
+          },
+          {
+            text: 'Ein Feuer entzünden',
+            ergebnis: {
+              text: 'Du schichtest trockene Äste vor dem Eingang auf. Der Fels wird warm, und {name} legt sacht Holz nach.',
+              bindung: 2, stimmung: 1, schliesstAb: true,
+            },
+          },
+          {
+            text: '{name} den Sand wärmen',
+            oeffnetDurch: { art: 'wert', attribut: 'odemKraft', ab: 40 },
+            ergebnis: {
+              text: '{name} haucht sacht im Kreis in den Sand. Die Wilde atmet im gleichen Takt – unter der Schale klopft es leise!',
+              bindung: 3, stimmung: 2, beiname: 'nesthueter', schliesstAb: true,
+            },
+          },
+          {
+            text: '{name} dazulegen lassen',
+            oeffnetDurch: { art: 'eigenheit', eigenheit: 'fuersorglich' },
+            ergebnis: {
+              text: 'Behutsam legt sich {name} neben die Wilde und wärmt den ganzen Bau mit eigener Körperwärme, bis beide ruhig schlafen.',
+              bindung: 3.5, stimmung: 2, schliesstAb: true,
+            },
+          },
+        ],
+      },
+      {
+        id: 'geroell-spuren',
+        ziel: 'bergsee',
+        titel: 'Spuren bergauf',
+        text: 'Im Morgenlicht ist die Höhle leer. Zwei Spuren führen den Hang hinauf – eine große und eine winzige. Im Sand liegen Schalenreste und das kleine, noch ungeschlüpfte zweite Ei.',
+        passtZu: { wesen: ['gelassen', 'neugierig'] },
+        wahl: [
+          {
+            text: 'Die Eischale mitnehmen',
+            ergebnis: {
+              text: 'Du hebst eine sauber gesprenkelte Schalenhälfte für den Hort auf. Auf dem Grat oben raschelt es kurz, dann ist es still.',
+              bindung: 2, stimmung: 2, fundstueck: 'eine grau gesprenkelte Eischale vom Geröllhang', schliesstAb: true,
+            },
+          },
+          {
+            text: 'Den Spuren folgen',
+            ergebnis: {
+              text: 'Auf dem sonnigen Grat erspäht ihr beide noch einmal kurz zwischen den Latschen. {name} schnaubt leise zum Abschied.',
+              bindung: 3, stimmung: 2, erschoepfung: 0.03, fundstueck: 'eine grau gesprenkelte Eischale vom Geröllhang', schliesstAb: true,
+            },
+          },
+          {
+            text: 'Das zweite Ei bergen',
+            ergebnis: {
+              text: 'Die Mutter ist mit dem Erstgeschlüpften weitergezogen. Behutsam bettest du das verwaiste wilde Lindwurm-Ei warm für euer Bruthaus!',
+              bindung: 3, stimmung: 2, fundstueck: 'eine grau gesprenkelte Eischale vom Geröllhang', wildesEi: 'lindwurm', schliesstAb: true,
+            },
+          },
+        ],
+      },
+    ],
+  },
+  lichterfest: {
+    name: 'Das Lichterfest am Bergsee',
+    ziel: 'bergsee',
+    geruecht: 'lichterfest',
+    stationen: [
+      {
+        id: 'lichterfest-eis',
+        ziel: 'bergsee',
+        titel: 'Die Eisschneider',
+        text: 'Der Bergsee ist dick zugefroren. Dorfbewohner sägen klare Eisblöcke für die Laternen der längsten Nacht und laden sie auf einen schweren Holzschlitten.',
+        jahreszeit: 'winter',
+        passtZu: { wesen: ['gelassen', 'mutig'] },
+        wahl: [
+          {
+            text: 'Mit anpacken und sägen',
+            ergebnis: {
+              text: 'Mit roten Wangen und warmem Atem sägt ihr Block um Block aus dem See. Der alte Hirte Korbinian nickt zufrieden.',
+              bindung: 2, stimmung: 2, schliesstAb: true,
+            },
+          },
+          {
+            text: '{name} den Schlitten ziehen',
+            ergebnis: {
+              text: 'Mühelos zieht {name} die volle Fuhre über das knirschende Eis. Die Kinder laufen jubelnd nebenher.',
+              bindung: 2.5, stimmung: 2, schliesstAb: true,
+            },
+          },
+          {
+            text: '{name} Blöcke aushöhlen',
+            oeffnetDurch: { art: 'wert', attribut: 'praezision', ab: 55 },
+            ergebnis: {
+              text: 'Mit feinem, genauem Hauch formt {name} glasglatte Kerzenmulden in jeden Block – schöner als jede Handsäge.',
+              bindung: 3, stimmung: 2, schliesstAb: true,
+            },
+          },
+        ],
+      },
+      {
+        id: 'lichterfest-spirale',
+        ziel: 'bergsee',
+        titel: 'Hundert Lichter',
+        text: 'In der blauen Winterdämmerung windet sich eine weite Spirale aus Eislaternen über den See. Kinder tragen Kienspäne, und der alte Korbinian hält zwei Laternen bereit.',
+        amSelbenTag: true,
+        passtZu: { wesen: ['gelassen', 'neugierig'] },
+        wahl: [
+          {
+            text: 'Korbinian die Lichter anzünden',
+            ergebnis: {
+              text: 'Still entzündet ihr seine beiden Laternen. Er erzählt von einem alten Drachen seiner Jugend, und {name} legt den Kopf schief.',
+              bindung: 2.5, stimmung: 2, schliesstAb: true,
+            },
+          },
+          {
+            text: 'Den Kindern helfen',
+            ergebnis: {
+              text: 'Reihe um Reihe flammen die Kerzen auf, bis die ganze Spirale im Eis wie ein Fluss aus Gold schimmert.',
+              bindung: 2, stimmung: 2, schliesstAb: true,
+            },
+          },
+        ],
+      },
+      {
+        id: 'lichterfest-nacht',
+        ziel: 'bergsee',
+        titel: 'Die längste Nacht',
+        text: 'Alle Lichter brennen; der See sieht aus, als wäre der Sternenhimmel heruntergefallen. Eine letzte Eislaterne hältst du noch in den Händen. {name} wartet still.',
+        amSelbenTag: true,
+        passtZu: { wesen: ['gelassen', 'neugierig'] },
+        wahl: [
+          {
+            text: 'Für die vor uns',
+            ergebnis: {
+              text: 'Du stellst das Licht an den Rand, wo der See zu den Bergen schaut. Ihr bleibt, bis die Kerze still heruntergebrannt ist.',
+              bindung: 3.5, stimmung: 2, fundstueck: 'einen Kerzenstumpf vom Lichterfest', schliesstAb: true,
+            },
+          },
+          {
+            text: 'Für die noch kommen',
+            ergebnis: {
+              text: 'Du stellst das Licht zwischen die der Kinder. {name} stupst die Laterne mit der Schnauze zurecht, bis sie gerade steht.',
+              bindung: 3.5, stimmung: 2, fundstueck: 'einen Kerzenstumpf vom Lichterfest', schliesstAb: true,
+            },
+          },
+          {
+            text: 'Für {name}',
+            ergebnis: {
+              text: 'Du stellst das Licht zwischen die Vorderpranken von {name}. {Er} rührt sich nicht; die Kinder gehen im Bogen um euch herum und flüstern.',
+              bindung: 4, stimmung: 2, fundstueck: 'einen Kerzenstumpf vom Lichterfest', schliesstAb: true,
+            },
+          },
+          {
+            text: '{name} selbst wählen lassen',
+            oeffnetDurch: { art: 'wesen', zug: 'neugierig' },
+            ergebnis: {
+              text: '{name} sucht lange und haucht ganz am Ende der Spirale eine einsame Laterne an. Für wen sie brennt, behält {er} für sich. Korbinian zieht den Hut.',
+              bindung: 4, stimmung: 2, fundstueck: 'einen Kerzenstumpf vom Lichterfest', beiname: 'lichtbringer', schliesstAb: true,
+            },
+          },
+        ],
+      },
+    ],
+  },
+  schlittenbahn: {
+    name: 'Die längste Schlittenbahn der Welt',
+    ziel: 'wald',
+    geruecht: 'schlittenbahn',
+    stationen: [
+      {
+        id: 'schlitten-hang',
+        ziel: 'wald',
+        titel: 'Am Waldhang',
+        text: 'Am verschneiten Hang stehen zwölf Kinder, sechs Schlitten und Lehrerin Mathilde mit einer dampfenden Teekanne. Die Bahn endet in einer weichen Schneewehe.',
+        jahreszeit: 'winter',
+        passtZu: { wesen: ['ehrgeizig', 'ungestuem'] },
+        wahl: [
+          {
+            text: 'Die Schlitten hinaufziehen',
+            ergebnis: {
+              text: 'Sechs Schlitten hintereinander, auf jedem zwei Kinder: {name} zieht sie den Hang hinauf, als wären sie leer. Alle wollen noch einmal!',
+              bindung: 2, stimmung: 2, schliesstAb: true,
+            },
+          },
+          {
+            text: 'Selbst mitfahren',
+            ergebnis: {
+              text: '{name} passt nicht auf den großen Hörnerschlitten und setzt sich trotzdem. Die Fahrt endet krachend und lachend in der Schneewehe.',
+              bindung: 2, stimmung: 3, schliesstAb: true,
+            },
+          },
+          {
+            text: 'Um die Wette rutschen',
+            oeffnetDurch: { art: 'wesen', zug: 'ehrgeizig' },
+            ergebnis: {
+              text: '{name} wirft sich auf den Bauch und saust dem schnellsten Jungen von Birkenried um eine Schnauzenlänge davon – drei Revanchen inklusive!',
+              bindung: 2.5, stimmung: 3, schliesstAb: true,
+            },
+          },
+        ],
+      },
+      {
+        id: 'schlitten-drache',
+        ziel: 'wald',
+        titel: 'Der Schneedrache',
+        text: 'Nach dem Rodeln bauen die Kinder einen lebensgroßen Drachen aus Schnee – mit drei Hörnern zu viel und Tannenzapfen als Augen. Mathilde schenkt Tee aus.',
+        amSelbenTag: true,
+        passtZu: { wesen: ['gelassen', 'ehrgeizig'], eigenheiten: ['angeber', 'eitel'] },
+        wahl: [
+          {
+            text: '{name} Modell stehen lassen',
+            ergebnis: {
+              text: 'Stolz hält {name} den Kopf hoch, während die Kinder auf umgedrehten Schlitten die Flügel formen. Zum Abschied bekommst du eine bunte Kinderzeichnung.',
+              bindung: 2, stimmung: 2, aufdecken: 0.4, fundstueck: 'eine Kinderzeichnung vom Schneedrachen', schliesstAb: true,
+            },
+          },
+          {
+            text: 'Mitbauen',
+            ergebnis: {
+              text: 'Mit nassen Handschuhen formt ihr zusammen Schwanz und Rücken. Am Ende trinken alle heißen Tee um das stolze Schneemonument.',
+              bindung: 2, stimmung: 3, fundstueck: 'eine Kinderzeichnung vom Schneedrachen', schliesstAb: true,
+            },
+          },
+          {
+            text: 'Den Schneedrachen anhauchen',
+            oeffnetDurch: { art: 'wert', attribut: 'praezision', ab: 55 },
+            ergebnis: {
+              text: '{name} haucht den Schnee hauchdünn an, bis er in der Winterluft wie klares Glas glänzt – der Schneedrache wird bis zum Frühling stehen!',
+              bindung: 2.5, stimmung: 3, fundstueck: 'eine Kinderzeichnung vom Schneedrachen', schliesstAb: true,
+            },
+          },
+        ],
+      },
+    ],
+  },
 } as const satisfies Readonly<Record<string, AbenteuerDef>>;
 export type AbenteuerId = keyof typeof ABENTEUER;
 export const ABENTEUER_IDS: readonly AbenteuerId[] = Object.keys(ABENTEUER) as AbenteuerId[];
@@ -988,7 +1458,11 @@ export function abenteuerSzenen(def: AbenteuerDef): AusflugSzeneDef[] {
     return {
       id: station.id, ziel: station.ziel, titel: station.titel, text: station.text, nurUeberSpur: true,
       ...(station.passtZu ? { passtZu: station.passtZu } : {}),
-      voraussetzungen: [kette, ...(station.braucht ?? []).map((gegenstand): AusflugVoraussetzung => ({ art: 'gegenstand', gegenstand }))],
+      voraussetzungen: [
+        kette,
+        ...(station.braucht ?? []).map((gegenstand): AusflugVoraussetzung => ({ art: 'gegenstand', gegenstand })),
+        ...(station.jahreszeit ? [{ art: 'jahreszeit' as const, jahreszeit: station.jahreszeit }] : []),
+      ],
       wahl: bildeWahlenAb(station.wahl, mitFolge),
     };
   });

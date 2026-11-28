@@ -17,6 +17,7 @@ export const PROBEN_ANSICHT: Readonly<Record<ProbenKulisse, ProbenAnsicht>> = {
   ranken: { platzhalter: 'Vorläufig in der Kulisse des Weitschießens.' },
   steinkreis: { platzhalter: 'Vorläufig in der Kulisse des Kampfrings.' },
   brandung: { platzhalter: 'Vorläufig in der Kulisse des Flugrennens.' },
+  firn: { platzhalter: 'Vorläufig in der Kulisse des Tonkrugschießens.' },
 };
 
 /** Art einer Probe, wie die Wahl im Ausflug sie nennt: ein Wettbewerbsspiel oder „Karte lesen“. */

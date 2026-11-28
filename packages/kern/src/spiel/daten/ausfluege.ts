@@ -750,4 +750,110 @@ export const ALLTAGSSZENEN: readonly AusflugSzeneDef[] = [
       },
     ],
   }),
+  // ------------------------------------------------------------ L5 Gerücht-Szenen (Pakete 2 & 3)
+  S({
+    id: 'stern-geruecht', ziel: 'ruinen', titel: 'Sternenwarte am Wachturm',
+    text: 'Auf der Steinterrasse neben dem alten Wachturm hat Dorflehrerin Mathilde Decken, Sternkarten und ein kleines Fernrohr für ihre Schulklasse ausgebreitet.',
+    passtZu: { eigenheiten: ['sternengucker'], wesen: ['neugierig'] },
+    wahl: [
+      {
+        text: 'Durchs Fernrohr schauen',
+        ergebnis: {
+          text: '»Nach der Ernte fallen die Sterne«, erklärt ein Mädchen stolz. »Manche kommen bis herunter – vom Wolkenkamm aus sieht man genau, wo!«',
+          bindung: 1, stimmung: 1, geruecht: 'gefallenerStern',
+        },
+      },
+      {
+        text: 'Den Kindern zuhören',
+        ergebnis: {
+          text: 'Mathilde zeigt über die fernen Gipfel: »Wenn nach der Ernte die Sterne fallen, sieht man vom Wolkenkamm aus, wo ein Sternenstein einschlägt.«',
+          bindung: 1.5, geruecht: 'gefallenerStern',
+        },
+      },
+    ],
+  }),
+  S({
+    id: 'leuchten-geruecht', ziel: 'kueste', titel: 'Der Krabbenfischer am Wasser',
+    text: 'Ein Krabbenfischer zieht sein kleines Holzboot auf den warmen Sand und lacht, als {name} den Kopf neugierig über die Reusen streckt.',
+    passtZu: { beschaeftigung: ['schwimmen'], wesen: ['neugierig'] },
+    wahl: [
+      {
+        text: 'Mit dem Fischer plaudern',
+        ergebnis: {
+          text: '»In warmen Nächten leuchtet das Meer vor den Nebelinseln blau wie Feuer«, sagt er. »Jeder Ruderschlag brennt. Ich fahre dann nicht hinaus – zu schön zum Arbeiten.«',
+          bindung: 1, stimmung: 1, geruecht: 'meeresleuchten',
+        },
+      },
+      {
+        text: 'Beim Boot helfen',
+        ergebnis: {
+          text: 'Zusammen zieht ihr den Kahn trocken. Zum Dank verrät er: »Fliegt an einem warmen Abend zu den Nebelinseln – dort brennt das Meer in blauem Licht!«',
+          bindung: 1.5, geruecht: 'meeresleuchten',
+        },
+      },
+    ],
+  }),
+  S({
+    id: 'geroell-geruecht', ziel: 'bergsee', titel: 'Die Hirtin am Geröllhang',
+    text: 'Auf der Frühlingsweide über dem See hütet eine Hirtin ihre Schafe und blickt immer wieder besorgt hinauf zum frischen Geröllhang.',
+    passtZu: { wesen: ['vorsichtig', 'neugierig'], eigenheiten: ['fuersorglich'] },
+    wahl: [
+      {
+        text: 'Die Hirtin fragen',
+        ergebnis: {
+          text: '»Seit der Schneeschmelze scharrt dort oben jede Nacht etwas im Geröll«, sagt sie leise. »Es klingt wie ein Tier, das etwas sucht – und wird jede Nacht leiser.«',
+          bindung: 1, stimmung: 1, geruecht: 'geroellEi',
+        },
+      },
+      {
+        text: 'Zum Hang hinaufspähen',
+        ergebnis: {
+          text: 'Zwischen frischen Felsbrocken rieselt Staub. Die Hirtin nickt hinauf: »Jede Nacht gräbt dort oben etwas im Geröll, seit der Schnee taut.«',
+          bindung: 1.5, geruecht: 'geroellEi',
+        },
+      },
+    ],
+  }),
+  S({
+    id: 'lichterfest-geruecht', ziel: 'bergsee', titel: 'Spiegelglattes Wasser',
+    text: 'Am Kieselstrand liegen flache Steine auf einem Treibholzstamm. Ein Hirtenmädchen zählt die Ringe auf dem spiegelglatten See und lächelt {name} an.',
+    passtZu: { wesen: ['gelassen', 'neugierig'] },
+    wahl: [
+      {
+        text: 'Steine hüpfen lassen',
+        ergebnis: {
+          text: '»Im Winter geht das nicht«, sagt das Mädchen. »In der längsten Nacht stellen wir hundert Eislaternen aufs Eis. Wer beim Eisschneiden hilft, feiert mit!«',
+          bindung: 1, stimmung: 1, geruecht: 'lichterfest',
+        },
+      },
+      {
+        text: 'Am Ufer ausruhen',
+        ergebnis: {
+          text: 'Das Mädchen erzählt vom Winter am Bergsee: »In der längsten Nacht brennen hundert Lichter auf dem Eis – eins für jeden, der fehlt.«',
+          bindung: 1.5, geruecht: 'lichterfest',
+        },
+      },
+    ],
+  }),
+  S({
+    id: 'schlitten-geruecht', ziel: 'wald', titel: 'Schlitten am Waldrand',
+    text: 'Am Birkenzaun oberhalb der Dorfwiese lehnen zwei alte Hörnerschlitten. Zwei Kinder aus Birkenried mustern {name} mit großen, begeisterten Augen.',
+    passtZu: { wesen: ['ehrgeizig', 'ungestuem'] },
+    wahl: [
+      {
+        text: 'Die Kinder begrüßen',
+        ergebnis: {
+          text: '»So einen brauchen wir!«, ruft das eine. »Sobald Schnee liegt, bauen wir am Waldhang die längste Schlittenbahn der Welt – uns fehlt nur wer zum Hochziehen!«',
+          bindung: 1, stimmung: 1, geruecht: 'schlittenbahn',
+        },
+      },
+      {
+        text: 'Den Hang betrachten',
+        ergebnis: {
+          text: 'Der Hang fällt lang und frei hinab. »Im Winter bauen wir hier die längste Schlittenbahn der Welt«, rufen die Kinder. »Kommt unbedingt vorbei!«',
+          bindung: 1.5, geruecht: 'schlittenbahn',
+        },
+      },
+    ],
+  }),
 ];

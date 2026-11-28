@@ -106,7 +106,7 @@ describe('Ausflug in zwei Schritten', () => {
     // Eitle Drachen sehen am Bergsee öfter ihr Spiegelbild.
     const zaehle = (eitel: boolean) => {
       let n = 0;
-      for (let seed = 1; seed <= 60; seed++) {
+      for (let seed = 1; seed <= 120; seed++) {
         const g = gestuet(seed, eitel ? { eigenheiten: [{ id: 'eitel', aufgedeckt: null }] } : { eigenheiten: [] });
         if (beginneAusflug(g.s, g.a, 'bergsee').szene.szeneId === 'bergsee-spiegel') n++;
       }

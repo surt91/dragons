@@ -2,11 +2,11 @@
 
 Zuerst lesen, wenn eine Sitzung neu einsteigt. Kurz halten: nur, was gerade läuft, was als Nächstes kommt und was beim Auftraggeber liegt. Alles andere steht in [Roadmap](roadmap.md), [Beobachtungen](beobachtungen/README.md) und den ADRs. Nach jedem abgeschlossenen Abschnitt aktualisieren; Erledigtes löschen, nicht sammeln.
 
-Stand: 2026-11-28, **Labor-Ausbau & Codex** (Elementar-Resonator, Gemütspendel, Farbkundler Lorenz, Anatomin Verena, Codex-Sammelbuch), **Hort als sichtbare Andenken** (drei Größen in der Box + Lebensbuch-Übersicht), **Atelier der Malerin** (Schild „Auf Reisen“ + ComfyUI-Bildserver-Einrichtung, Drachen-Porträts, Wappen ändern gegen Gold), **Abenteuer L4 vollständig** (Bannstücke Glocke/Laterne/Windharfe mit gebunden/gelöst-Zustand & Bildern, Werkbank-Lösung, Abenteuer A–D inkl. Odila & Kampfprobe am Steinkreis, alle 11/11 L4-Szenenbilder, Stationen nur noch über „Gerücht nachgehen“), **Trainingsplatz in Frühling und Herbst** (Panorama & Hof-Sprites über Qwen-Image 2.1), **Lieferaufträge und Deckanfragen per Brief** ([ADR 0035](entscheidungen/0035-lieferauftraege-und-deckanfragen.md), `?demo=auftraege`) sowie **Drachenleben-Ausbau** auf `main` umgesetzt; außerdem alle vier Nacharbeiten vom 2026-11-25 und alle 11/11 L4-Szenenbilder.
+Stand: 2026-11-28, **Labor-Ausbau & Codex** (Elementar-Resonator, Gemütspendel, Farbkundler Lorenz, Anatomin Verena, Codex-Sammelbuch), **Hort als sichtbare Andenken** (drei Größen in der Box + Lebensbuch-Übersicht), **Atelier der Malerin** (Schild „Auf Reisen“ + ComfyUI-Bildserver-Einrichtung, Drachen-Porträts, Wappen ändern gegen Gold), **Abenteuer L4 vollständig** (Bannstücke Glocke/Laterne/Windharfe mit gebunden/gelöst-Zustand & Bildern, Werkbank-Lösung, Abenteuer A–D inkl. Odila & Kampfprobe am Steinkreis, alle 11/11 L4-Szenenbilder, Stationen nur noch über „Gerücht nachgehen“), **L5-Kern-Erweiterungen E1–E4** (Jahreszeit-Voraussetzung, Art/Eigenheit/Lieblingsbeschäftigung als Wahlöffner inkl. Eigenheit-Aufdecken, wildes Ei & Brief als Ausflugsergebnis), **Trainingsplatz in Frühling und Herbst** (Panorama & Hof-Sprites über Qwen-Image 2.1), **Lieferaufträge und Deckanfragen per Brief** ([ADR 0035](entscheidungen/0035-lieferauftraege-und-deckanfragen.md), `?demo=auftraege`) sowie **Drachenleben-Ausbau** auf `main` umgesetzt; außerdem alle vier Nacharbeiten vom 2026-11-25 und alle 11/11 L4-Szenenbilder.
 
 ## Gerade in Arbeit
 
-- **Block 4 (L5-Kern-Erweiterungen E1–E4):** Jahreszeit-Voraussetzung, Art/Eigenheit/Lieblingsbeschäftigung als Wahlöffner, wildes Ei und Brief als Ausflugsergebnis (`packages/kern/src/spiel/`).
+- **Nische im Trophäenzimmer & Unterstand der Sonnenwiese** (Qwen-Image 2.1 auf dem Rechenserver).
 
 ## Hier weitermachen
 

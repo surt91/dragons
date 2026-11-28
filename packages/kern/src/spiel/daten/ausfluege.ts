@@ -8,7 +8,8 @@
  * `{ihm}` (ihm/ihr) nach dem Geschlecht des Drachen. Szenen mit `passtZu` kommen bei passenden Drachen öfter vor.
  */
 import type { ArtId } from '../../daten/referenz-aussehen.ts';
-import type { Beschaeftigung, Disziplin, EigenheitId, Lebensphase, Leistungsattribut } from '../typen.ts';
+import type { Beschaeftigung, Disziplin, EigenheitId, Jahreszeit, Lebensphase, Leistungsattribut } from '../typen.ts';
+import type { SpielArt } from './arten.ts';
 import type { BeinameId, GegenstandId, GeruechtId } from './abenteuer.ts';
 import type { ProbenKulisse } from './minispiele.ts';
 import type { FundstueckId } from './trophaeenzimmer.ts';
@@ -110,17 +111,22 @@ export interface AusflugErgebnisDef {
    * weiteren besonderen Tag. Ist sie gerade nicht möglich (`szeneMoeglich`), endet der Tag wie sonst.
    */
   readonly folge?: string;
+  /** E3 (Abenteuer-Katalog): legt ein einmaliges wildes Ei dieser Art ins Bruthaus (Eierkiste). */
+  readonly wildesEi?: SpielArt;
+  /** E4 (Abenteuer-Katalog): legt einen persönlichen Alltagsbrief in die Post. */
+  readonly brief?: { readonly absender: string; readonly betreff: string; readonly text: string };
 }
 
 /**
- * Voraussetzung einer Szene oder Wahl (design/systeme/abenteuer.md), ausgewertet gegen `stand.ausfluege`.
- * Szenen-IDs beziehen sich auf `AUSFLUG_SZENEN`.
+ * Voraussetzung einer Szene oder Wahl (design/systeme/abenteuer.md), ausgewertet gegen `stand.ausfluege` (und bei
+ * `jahreszeit` gegen `stand.woche`, E1). Szenen-IDs beziehen sich auf `AUSFLUG_SZENEN`.
  */
 export type AusflugVoraussetzung =
   | { readonly art: 'erlebt'; readonly szene: string }
   | { readonly art: 'abgeschlossen'; readonly szene: string }
   | { readonly art: 'geruecht'; readonly geruecht: GeruechtId }
-  | { readonly art: 'gegenstand'; readonly gegenstand: GegenstandId };
+  | { readonly art: 'gegenstand'; readonly gegenstand: GegenstandId }
+  | { readonly art: 'jahreszeit'; readonly jahreszeit: Jahreszeit };
 
 /**
  * Probe einer Wahl (design/systeme/abenteuer.md, „Proben, sparsam“): eine kurze Fassung eines Minispiels mit Kulisse
@@ -137,7 +143,10 @@ export type AusflugProbeDef =
  */
 export type WahlOeffner =
   | { readonly art: 'wesen'; readonly zug: WesenZug }
-  | { readonly art: 'wert'; readonly attribut: Leistungsattribut; readonly ab: number };
+  | { readonly art: 'wert'; readonly attribut: Leistungsattribut; readonly ab: number }
+  | { readonly art: 'art'; readonly spielArt: SpielArt }
+  | { readonly art: 'eigenheit'; readonly eigenheit: EigenheitId }
+  | { readonly art: 'beschaeftigung'; readonly beschaeftigung: Beschaeftigung };
 
 /**
  * Vermerk an einer vom Wert geöffneten Wahl, als Nebensatz nach „Weil“ (Platzhalter wie in den Szenen). Beim Wesenszug

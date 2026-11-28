@@ -26,6 +26,7 @@
  * welche Wahlen schon getroffen wurden und ob eine Wahl sie abgeschlossen hat. Gerüchte und gefundene Gegenstände kommen
  * in `stand.ausfluege.geruechte` bzw. `.gegenstaende`.
  */
+import { ARTEN } from '../daten/arten.ts';
 import type { Zufall } from '../zufall.ts';
 import {
   AUSFLUG, AUSFLUGSZIELE, type AusflugErgebnisDef, type AusflugSzeneDef, type AusflugVoraussetzung, type AusflugWahlDef,
@@ -36,9 +37,11 @@ import { PROBEN_KULISSEN, type ProbenDisziplin } from './daten/minispiele.ts';
 import { AUSFLUG_SZENEN } from './daten/schatzsuchen.ts';
 import { type ProbenAusfuehrung, type ProbenErgebnis, werteProbeAus } from './abenteuer-probe.ts';
 import { alleErfuellt, fehlendeGegenstaende, fehltText, szeneMoeglich, voraussetzungErfuellt } from './voraussetzungen.ts';
-import { EIGENHEIT_WIRKUNG, STIMMUNGEN, TAETIGKEITEN } from './daten/drachenleben.ts';
+import { EIGENHEITEN, EIGENHEIT_WIRKUNG, STIMMUNGEN, TAETIGKEITEN } from './daten/drachenleben.ts';
 import { DISZIPLIN_NAMEN } from './daten/wettbewerb.ts';
 import { reitGrund } from './bindungsmomente.ts';
+import { erzeugeBelohnungsEi } from './auftraege.ts';
+import { schreibeBrief } from './post.ts';
 import {
   type TagErgebnis, abschliessen, mitTagesStimmung, nutzeTag, pruefeBesondererTag, tagesBindung, zahlText,
 } from './besondere-tage.ts';
@@ -46,7 +49,7 @@ import {
   type Verborgenes, beinameVon, deckeZufaelligAuf, erfahrungsZuwachs, hatEigenheit, mitBeiname, mitLebensbuch, verborgenes,
   wesenZuege,
 } from './drachenleben.ts';
-import { auspraegung, fuelleText, hauptart, istEigen, lebensphase, mitDrache, zufallsstrom } from './grundlagen.ts';
+import { auspraegung, festerZufall, fuelleText, hauptart, istEigen, lebensphase, mitDrache, zufallsstrom } from './grundlagen.ts';
 import { BESONDERE_FUNDSTUECKE } from './daten/trophaeenzimmer.ts';
 import { nimmFundstueckAuf } from './fundstuecke.ts';
 import { nimmGluecksbringerAuf } from './gluecksbringer.ts';
@@ -116,7 +119,7 @@ export { fehlendeGegenstaende, szeneMoeglich, voraussetzungErfuellt };
 export function waehleSzene(
   stand: Spielstand, d: Drache, ziel: AusflugszielId, zufall: Zufall, szenen: readonly AusflugSzeneDef[] = AUSFLUG_SZENEN,
 ): AusflugSzeneDef {
-  const alle = szenen.filter((x) => x.ziel === ziel && !x.nurUeberSpur && szeneMoeglich(x, stand.ausfluege));
+  const alle = szenen.filter((x) => x.ziel === ziel && !x.nurUeberSpur && szeneMoeglich(x, stand.ausfluege, stand.woche));
   if (alle.length === 0) throw new Error(`Am Ausflugsziel ${ziel} ist keine Szene möglich.`);
   const schritte = alle.filter((x) => x.vorrang);
   const verlauf = stand.zuwendung.szenen;
@@ -185,12 +188,23 @@ const ZU = { offen: false, vermerk: null } as const;
  * Steht eine Wahl diesem Drachen offen, und warum (ADR 0032)? Ohne `oeffnetDurch` immer, ohne Vermerk; sonst mit
  * dem passenden Wesenszug oder ab der Ausprägung des Werts, mit Vermerk („Weil Funkel mutig ist.“).
  */
+const BESCHAEFTIGUNG_OEFFNET = {
+  spielen: 'gern spielt',
+  fliegen: 'gern fliegt',
+  schwimmen: 'gern schwimmt',
+  graben: 'gern gräbt',
+  sonnenbaden: 'gern in der Sonne liegt',
+} as const;
+
 export function wahlOffen(stand: Spielstand, d: Drache, w: AusflugWahlDef): { readonly offen: boolean; readonly vermerk: string | null } {
   const o = w.oeffnetDurch;
   if (!o) return { offen: true, vermerk: null };
   switch (o.art) {
     case 'wesen': return wesenZuege(d).includes(o.zug) ? { offen: true, vermerk: `Weil ${fuelleText(`{name} ${WESEN_ZUG_NAMEN[o.zug]} ist`, d)}.` } : ZU;
     case 'wert': return auspraegung(d, stand.woche)[o.attribut] >= o.ab ? { offen: true, vermerk: `Weil ${fuelleText(WERT_OEFFNET_TEXTE[o.attribut], d)}.` } : ZU;
+    case 'art': return hauptart(d.artanteile) === o.spielArt ? { offen: true, vermerk: `Weil ${fuelleText(`{name} ein ${ARTEN[o.spielArt].name} ist`, d)}.` } : ZU;
+    case 'eigenheit': return hatEigenheit(d, o.eigenheit) ? { offen: true, vermerk: `Weil ${fuelleText(`{name} ${EIGENHEITEN[o.eigenheit].name} ist`, d)}.` } : ZU;
+    case 'beschaeftigung': return d.vorlieben.beschaeftigung === o.beschaeftigung ? { offen: true, vermerk: `Weil ${fuelleText(`{name} ${BESCHAEFTIGUNG_OEFFNET[o.beschaeftigung]}`, d)}.` } : ZU;
     default: return o satisfies never;
   }
 }
@@ -379,6 +393,17 @@ export function waehleImAusflug(
     }
   }
 
+  // E2: Wurde die Wahl über eine noch unentdeckte Eigenheit geöffnet, deckt sie diese direkt auf.
+  if (w.oeffnetDurch?.art === 'eigenheit') {
+    const eigId = w.oeffnetDurch.eigenheit;
+    const eintrag = d.eigenheiten.find((x) => x.id === eigId && !x.aufgedeckt);
+    if (eintrag) {
+      d = { ...d, eigenheiten: d.eigenheiten.map((x) => (x.id === eigId ? { ...x, aufgedeckt: { woche: s.woche, quelle: 'ausflug' as const } } : x)) };
+      entdeckung = `${d.rufname}: Eigenheit ${EIGENHEITEN[eigId].name} entdeckt.`;
+      wirkungen.push(`Entdeckt: ${entdeckung}`);
+    }
+  }
+
   // Funde.
   const gold = (e.gold ?? 0) + (e.futter ?? 0);
   if (e.gold) wirkungen.push(`+${e.gold} Gold`);
@@ -417,7 +442,7 @@ export function waehleImAusflug(
   const ausfluege = vermerkeSzene(aufgenommen.ausfluege, def, index, d.id, a.woche, e.schliesstAb === true);
   // Folgeszene am selben Tag: Sie ersetzt die laufende Szene (`folge: true`, keine zweite Grundbindung).
   const folgeDef = e.folge === undefined ? undefined : AUSFLUG_SZENEN.find((x) => x.id === e.folge);
-  const folge = folgeDef && szeneMoeglich(folgeDef, ausfluege) ? folgeDef : null;
+  const folge = folgeDef && szeneMoeglich(folgeDef, ausfluege, s.woche) ? folgeDef : null;
   s = {
     ...s,
     gestuet: { ...s.gestuet, geld: Math.round((s.gestuet.geld + gold) * 10) / 10 },
@@ -428,6 +453,22 @@ export function waehleImAusflug(
     },
     ausfluege,
   };
+  // E3: Einmaliges wildes Ei ins Bruthaus (Eierkiste)
+  if (e.wildesEi && !stand.ausfluege.erlebt[def.id]?.abgeschlossen) {
+    const zEi = festerZufall(s.zufall.seed, `ausflug-ei:${def.id}`);
+    s = erzeugeBelohnungsEi(s, e.wildesEi, zEi).stand;
+    wirkungen.push(`Wildes ${ARTEN[e.wildesEi].name}-Ei im Bruthaus`);
+  }
+  // E4: Persönlicher Brief als Folge des Abenteuers
+  if (e.brief) {
+    s = schreibeBrief(s, {
+      art: 'verband',
+      absender: e.brief.absender,
+      betreff: fuelleText(e.brief.betreff, d),
+      text: fuelleText(e.brief.text, d),
+    });
+    wirkungen.push(`Neuer Brief: ${e.brief.betreff}`);
+  }
   const fertig = abschliessen(s);
   return {
     stand: fertig.stand,

@@ -62,7 +62,7 @@ export function pruefeGeruechtNachgehen(stand: Spielstand, drachenId: string, ge
   if (typeof def === 'string') return def;
   const ausflug = pruefeAusflug(stand, drachenId, def.ziel);
   if (ausflug) return ausflug;
-  return szeneFehlt(def, stand.ausfluege);
+  return szeneFehlt(def, stand.ausfluege, stand.woche);
 }
 
 /** Die Gerüchte, denen das Gestüt nachgehen kann, mit Ziel und dem Sperrgrund für diesen Drachen. */

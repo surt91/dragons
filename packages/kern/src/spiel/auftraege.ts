@@ -291,7 +291,7 @@ export function pruefeAuftragLiefern(stand: Spielstand, auftragId: string, drach
 }
 
 /** Erzeugt ein seltenes Belohnungs-Ei aus zwei fremden Zuchttieren mit Ideal-Allelen. */
-function erzeugeBelohnungsEi(stand: Spielstand, art: SpielArt, z: Zufall): { stand: Spielstand; ei: Ei } {
+export function erzeugeBelohnungsEi(stand: Spielstand, art: SpielArt, z: Zufall): { stand: Spielstand; ei: Ei } {
   let s = stand;
   const idM = `D${s.naechsteNummer}`;
   const idV = `D${s.naechsteNummer + 1}`;

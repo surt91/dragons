@@ -21,6 +21,8 @@
  *   Stand (`signatur`) seitdem geändert hat. Gemerkt wird das in `stand.ausfluege.gelesen`.
  */
 import { ABENTEUER_TEXTE, GEGENSTAENDE, type GegenstandId, GERUECHTE, type GeruechtId } from './daten/abenteuer.ts';
+import { ARTEN } from '../daten/arten.ts';
+import { EIGENHEITEN } from './daten/drachenleben.ts';
 import { AUSFLUGSZIELE, ALLTAGSSZENEN, type AusflugSzeneDef, type AusflugszielId, OEFFNER_ANMERKUNG, type WahlOeffner } from './daten/ausfluege.ts';
 import { EXPEDITIONEN, EXPEDITION_IDS, type ExpeditionId } from './daten/expeditionen.ts';
 import { ABENTEUER_IDS, type AbenteuerDef, type AbenteuerId, abenteuerDef } from './daten/abenteuerketten.ts';
@@ -242,11 +244,22 @@ export function geoeffneterWeg(def: AusflugSzeneDef, e: ErlebteSzene): WahlOeffn
   return def.wahl.find((w, i) => w.oeffnetDurch !== undefined && e.gewaehlt.includes(i))?.oeffnetDurch ?? null;
 }
 
+const BESCHAEFTIGUNG_WORTE = {
+  spielen: { wer: 'ein verspielter Drache', weil: 'gern spielt' },
+  fliegen: { wer: 'ein flugbegeisterter Drache', weil: 'gern fliegt' },
+  schwimmen: { wer: 'ein wasseraffiner Drache', weil: 'gern schwimmt' },
+  graben: { wer: 'ein grabefreudiger Drache', weil: 'gern gräbt' },
+  sonnenbaden: { wer: 'ein sonnenhungriger Drache', weil: 'gern in der Sonne liegt' },
+} as const;
+
 /** Wer oder was einen Weg öffnet, in den Worten des Buchautors (`OEFFNER_ANMERKUNG`). */
 function oeffnerWorte(o: WahlOeffner): { readonly wer: string; readonly weil: string } {
   switch (o.art) {
     case 'wesen': return OEFFNER_ANMERKUNG.wesen[o.zug];
     case 'wert': return OEFFNER_ANMERKUNG.wert[o.attribut];
+    case 'art': return { wer: `ein ${ARTEN[o.spielArt].name}`, weil: `ein ${ARTEN[o.spielArt].name} war` };
+    case 'eigenheit': return { wer: `ein Drache (${EIGENHEITEN[o.eigenheit].name})`, weil: `${EIGENHEITEN[o.eigenheit].name} war` };
+    case 'beschaeftigung': return BESCHAEFTIGUNG_WORTE[o.beschaeftigung];
     default: return o satisfies never;
   }
 }

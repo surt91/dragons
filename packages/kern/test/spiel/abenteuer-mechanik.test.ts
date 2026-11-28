@@ -6,7 +6,7 @@ import { describe, expect, it, vi } from 'vitest';
 import type { AusflugSzeneDef } from '../../src/spiel/daten/ausfluege.ts';
 import type { AbenteuerDef } from '../../src/spiel/daten/abenteuerketten.ts';
 import {
-  ABENTEUER_TEXTE, AUSFLUG_SZENEN, type AbenteuerId, type Drache, type Spielstand, abenteuerbuchSeite, abenteuerSzenen, ausflugsProbe, beginneAusflug, geruechtBezuege,
+  ABENTEUER_TEXTE, AUSFLUG_SZENEN, type AbenteuerId, type Drache, type Spielstand, abenteuerbuchSeite, abenteuerSzenen, ausflugsProbe, beginneAusflug, geheGeruechtNach, geruechtBezuege,
   deserialisiere, laufenderAusflug, pruefeAusflugswahl, pruefeWeiter, serialisiere, sichtbareInfo, waehleImAusflug, wesenZuege,
 } from '../../src/index.ts';
 import { fuegeTierHinzu, leeresGestuet } from './hilfen.ts';
@@ -212,11 +212,11 @@ describe('Folgeszene am selben Tag', () => {
     const { s: s0, id } = gestuet();
     let s: Spielstand = { ...s0, ausfluege: { ...s0.ausfluege, geruechte: ['gletscher'] } };
     // Station 1–2 abschließen, damit Tag 2 bei Station 3 startet.
-    const t1a = beginneAusflug(s, id, 'wald');
+    const t1a = geheGeruechtNach(s, id, 'gletscher');
     const t1b = waehleImAusflug(t1a.stand, 0);
     s = waehleImAusflug(t1b.stand, 0).stand;
     // Tag 2: Station 3 → Folgestation 4 am selben Tag (`folge: true`); Probe scheitert → keine Grundbindung in Station 4.
-    const t2a = beginneAusflug({ ...s, woche: s.woche + 6 }, id, 'wald');
+    const t2a = geheGeruechtNach({ ...s, woche: s.woche + 6 }, id, 'gletscher');
     expect(t2a.szene.szeneId).toBe('tp-3');
     const t2b = waehleImAusflug(t2a.stand, 0);
     expect(t2b.ergebnis.folge?.szeneId).toBe('tp-4');
@@ -227,7 +227,7 @@ describe('Folgeszene am selben Tag', () => {
     expect(gescheitert.stand.drachen[id]!.bindung).toBe(bindungVorProbe);
     expect(laufenderAusflug(gescheitert.stand)).toBeNull();
     // Neuer Tag: Station 4 beginnt als Erststation (`folge` fehlt) → volle Grundbindung des Ausflugs.
-    const t3 = beginneAusflug({ ...gescheitert.stand, woche: gescheitert.stand.woche + 6 }, id, 'wald');
+    const t3 = geheGeruechtNach({ ...gescheitert.stand, woche: gescheitert.stand.woche + 6 }, id, 'gletscher');
     expect(t3.szene.szeneId).toBe('tp-4');
     expect(t3.stand.zuwendung.ausflug?.folge).toBeUndefined();
     const bindungNeuerTag = t3.stand.drachen[id]!.bindung;
@@ -255,10 +255,10 @@ describe('Abenteuer als Tabelle', () => {
   const PASS = 'testpass' as unknown as AbenteuerId;
   const szene = (id: string) => AUSFLUG_SZENEN.find((x) => x.id === id)!;
 
-  it('die Kette entsteht aus den Daten: Gerücht, vorige Station, Vorrang; abschließende Wahlen führen am selben Tag weiter', () => {
+  it('die Kette entsteht aus den Daten: Gerücht, vorige Station, Spur-Bindung; abschließende Wahlen führen am selben Tag weiter', () => {
     const szenen = abenteuerSzenen(TEST.abenteuer['testpass']!);
     expect(szenen.map((x) => x.id)).toEqual(['tp-1', 'tp-2', 'tp-3', 'tp-4', 'tp-5']);
-    expect(szenen.every((x) => x.vorrang === true)).toBe(true);
+    expect(szenen.every((x) => x.nurUeberSpur === true)).toBe(true);
     expect(szenen[0]!.voraussetzungen).toEqual([{ art: 'geruecht', geruecht: 'gletscher' }]);
     expect(szenen[3]!.voraussetzungen).toEqual([{ art: 'abgeschlossen', szene: 'tp-3' }]);
     const folgen = szenen.map((x) => x.wahl.map((v) => v.ergebnis.folge ?? null));
@@ -275,7 +275,7 @@ describe('Abenteuer als Tabelle', () => {
     expect(eintrag(s)).toMatchObject({ art: 'abenteuer', zustand: 'geruecht', schritte: [], naechster: { ziel: 'wald', titel: null }, andererWeg: null });
     expect(abenteuerbuchSeite(s, 'wald')!.eintraege[0]!.art).toBe('abenteuer');
     const tag = (stand: Spielstand, wahlen: number[]): { stand: Spielstand; szenen: string[] } => {
-      const b = beginneAusflug(stand, id, 'wald');
+      const b = geheGeruechtNach(stand, id, 'gletscher');
       const szenen = [b.szene.szeneId];
       let x = b.stand;
       for (const wahl of wahlen) {

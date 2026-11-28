@@ -56,7 +56,7 @@ import {
   startaussicht, stellePersonalEin, trageAusZuchtbuch, trageInZuchtbuchEin, uebeTechnik, vergleicheAussehen,
   verkaufeDrache, vermittleDrache, verpaareDrachen, verpaarungsvorschau, waehleImAusflug, weisePlanZu, weiter, werteStartAus,
   zuchtbuch, zuchtnotizbuch, haltInfo, neuesSpiel, type NeuesSpielOptionen, START_PLAENE, type WeiterErgebnis, type SpielArt, erzeugeGruender, rassestandard,
-  AUSFLUG_SZENEN, type AusflugSzene, type WahlIndex, wahlAn, abenteuerbuch, abenteuerbuchSeite, alsLeistung, ausflugsProbe, ergebnisBeiP, gegenstandsAngebot, kaufeGegenstand,
+  AUSFLUG_SZENEN, type AusflugSzene, type GeruechtId, type WahlIndex, wahlAn, abenteuerbuch, abenteuerbuchSeite, alsLeistung, ausflugsProbe, ergebnisBeiP, gegenstandsAngebot, geheGeruechtNach, geruechtSpuren, kaufeGegenstand,
   type ProbenAusfuehrung, type ProbenEinschaetzung, werkbank, pruefeFertigen, fertige, expeditionen, expeditionsPlanung, brecheAuf,
   schonungsGrund, wertetAlsLiga, type Ligaausgang,
 } from '../src/index.ts';
@@ -779,7 +779,9 @@ export function erzeugeSpieler(profil: Spielerprofil, seed: number): Spieler {
       }
       const ausflug = waehleAusflug(s);
       if (ausflug) {
-        const b = beginneAusflug(s, ausflug.drachenId, ausflug.ziel);
+        const b = ausflug.geruecht
+          ? geheGeruechtNach(s, ausflug.drachenId, ausflug.geruecht)
+          : beginneAusflug(s, ausflug.drachenId, ausflug.ziel);
         const geldVorher = b.stand.gestuet.geld;
         const fundeVorher = b.stand.trophaeenzimmer?.fundstuecke.length ?? 0;
         let aktuell: AusflugSzene | null = b.szene;
@@ -899,10 +901,12 @@ export function erzeugeSpieler(profil: Spielerprofil, seed: number): Spieler {
    * Ausflug: zuerst ein Ziel, an dem eine Schatzsuche weitergeht (mit einem Drachen, der hin kann); sonst der Drache mit
    * der geringsten Bindung (zuchtorientiert: ein Starter), reitend, wenn es geht.
    */
-  function waehleAusflug(s: Spielstand): { drachenId: string; ziel: string } | null {
+  function waehleAusflug(s: Spielstand): { drachenId: string; ziel: string; geruecht?: GeruechtId } | null {
     const offen = abenteuerZiele(s);
     if (offen.length > 0) {
       for (const x of eigeneDrachen(s).sort((a, b) => a.bindung - b.bindung)) {
+        const spur = geruechtSpuren(s, x.id).find((sp) => sp.grund === null);
+        if (spur) return { drachenId: x.id, ziel: spur.ziel, geruecht: spur.geruecht };
         const ziel = ausflugsziele(s, x.id).find((z) => z.grund === null && offen.includes(z.id));
         if (ziel) return { drachenId: x.id, ziel: ziel.id };
       }

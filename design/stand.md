@@ -10,7 +10,10 @@ Stand: 2026-11-28, **alle Kern-1.0-Blöcke vollständig auf `main` umgesetzt:** 
 
 ## Hier weitermachen
 
-1. **Phase 6 – Feinschliff und Veröffentlichung** ([Roadmap](roadmap.md#phase-6--feinschliff-und-veröffentlichung)): alle Code- und Bild-Blöcke für **1.0** umgesetzt (Balancing-Runde, optionales Lehrjahr-Tutorial, WebAudio-Sound, Animationsfeinschliff, Nano-Banana-Bild-Feinschliff Prio 1–3 inkl. 16:9-Minispiel-Kulissen, Chromium- und Firefox-Lauf). Offen bleiben nur Spieltest/Sichtabnahme durch den Auftraggeber und die freiwillige Veröffentlichung.
+1. **Sichtprüfungs-Nacharbeiten (2026-11-28, vor 1.0-Push)** – alle offenen Punkte mit Dateipfaden dokumentiert in [Räume und Bilder](beobachtungen/raeume-und-bilder.md) und [Oberfläche und Texte](beobachtungen/oberflaeche-und-texte.md):
+   - **Code/Freistellung:** Farbwahl-Kasten in `WappenWahlTeil.svelte` symmetrisch richten; Pokal-Zentrierung auf Ehrenplatz-Podest, Größenverhältnis Pokale mit/ohne Krone & leichte Schrankwand-Überlappung (`trophaeenzimmer.ts`); Bodenschatten für den Bautisch im Kontor ergänzen; weiße Innenpixel in Kampf-Pokal-Griffen und Kamille am Verband sauber freistellen; Platzhaltergerät im Stadt-Laden prüfen; einfachere Wappen-Symbole in `lib/wappen.ts` heraldisch polieren.
+   - **Bilder/Räume:** Trophäenzimmer-Abschnitte (abgeschnittene Tür-Ornamente & Kronleuchter, hohe Prio); Händlerhof-Hintergrundbild im passenden Maßstab (Scheune, Strohhaufen, Trog vs. Drachenhändlerin); Abenteuerbuch/Lesepult im Kontor neu positionieren bzw. größer/passender Winkel.
+   - Danach die lokalen Commits (`12b1402`, `7b4274b` + Nacharbeiten) gesammelt auf `origin/main` pushen.
 
 ## Was im Spiel steht
 

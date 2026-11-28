@@ -1074,32 +1074,28 @@
   "figuren/haendlerin": {
     "datei": "figuren/haendlerin.webp",
     "art": "sprite",
-    "breite": 335,
+    "breite": 295,
     "hoehe": 700,
     "fuss": [
-      0.6806,
-      1.0
+      0.4559,
+      0.9986
     ],
     "stand": [
-      0.0836,
-      0.8478
+      0.1458,
+      0.7661
     ],
     "schwerpunkt": [
-      0.5264,
-      0.5247
+      0.526,
+      0.5033
     ],
-    "quelle": "werkzeuge/raeume/figuren_freistellen.py: figuren/haendlerin objekt-s3",
-    "schattenVersatz": [
-      -7,
-      -4
-    ],
-    "schatten": "figuren/haendlerin-schatten"
+    "schatten": "figuren/haendlerin-schatten",
+    "quelle": "nano-banana: sichtpruefung-2026-11-28"
   },
   "figuren/haendlerin-schatten": {
     "datei": "figuren/haendlerin-schatten.webp",
     "art": "schatten",
-    "breite": 355,
-    "hoehe": 720
+    "breite": 295,
+    "hoehe": 700
   },
   "figuren/handlerin-ammerland": {
     "datei": "figuren/handlerin-ammerland.webp",

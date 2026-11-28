@@ -65,16 +65,15 @@ export function aufbauenStadt(k: RaumKontext, v: Variante): Szene {
   flaechen.push({ id: 'drachenhaendler', punkte: flaeche(v, 'drachenhaendler'), hotspot: { text: `Stall der Drachenhändlerin: ${imGehege} – zum Händlerhof`, aktion: hof, zeiger: 'gehen' } });
   flaechen.push({ id: 'gehege', punkte: flaeche(v, 'gehege'), hotspot: { text: `Gehege der Händlerin: ${imGehege} – ansehen`, aktion: hof, zeiger: 'gehen' } });
 
-  // Geräte im Schaufenster des Feinmechanikers (nur, was man noch nicht hat)
+  // Geräte im Schaufenster des Feinmechanikers (nur, was man noch nicht hat; gemalte Geräte zuerst, keine Platzhalter im Schaufenster)
   const geraeteFenster = fenster({ art: 'geraetehaendler' });
-  const geraete = (Object.keys(GERAETE) as GeraetId[]).filter((g) => !s.geraete.includes(g));
+  const geraete = (Object.keys(GERAETE) as GeraetId[]).filter((g) => !s.geraete.includes(g) && gibtBild(GERAET_BILD[g]));
   const schaufenster = ankerReihe(v, 'schaufenster');
   geraete.slice(0, schaufenster.length).forEach((g, i) => {
     const a = schaufenster[i]!;
     const bild = GERAET_BILD[g];
     const hotspot = { text: `Schaufenster: ${GERAETE[g].name} – ansehen`, aktion: geraeteFenster, zeiger: 'ansehen' as const };
-    if (gibtBild(bild)) objekte.push({ art: 'bild', id: `schaufenster-${g}`, anker: `schaufenster-${i + 1}`, bild, x: a.x, y: a.y, h: a.h ?? 90, schatten: false, hotspot });
-    else objekte.push({ art: 'requisit', id: `schaufenster-${g}`, anker: `schaufenster-${i + 1}`, x: a.x, y: a.y, b: (a.h ?? 90) * 1.1, h: (a.h ?? 90) * 0.8, platzhalter: true, requisit: { typ: 'geraet', name: GERAETE[g].name }, schatten: false, hotspot });
+    objekte.push({ art: 'bild', id: `schaufenster-${g}`, anker: `schaufenster-${i + 1}`, bild, x: a.x, y: a.y, h: a.h ?? 90, schatten: false, hotspot });
   });
   flaechen.push({ id: 'feinmechaniker', punkte: flaeche(v, 'feinmechaniker'), hotspot: { text: 'Feinmechaniker – Geräte kaufen', aktion: geraeteFenster, zeiger: 'sprechen' } });
 

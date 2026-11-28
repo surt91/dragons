@@ -6,14 +6,16 @@ Stand: 2026-11-28, **alle Kern-1.0-Blöcke vollständig auf `main` umgesetzt:** 
 
 ## Gerade in Arbeit
 
-- *(keine offenen Blöcke; Phase-6-Balancing-Runde abgeschlossen)*
+- *(keine offenen Blöcke; Sichtprüfungs-Block 1 abgeschlossen)*
 
 ## Hier weitermachen
 
-1. **Sichtprüfungs-Nacharbeiten (2026-11-28, vor 1.0-Push)** – alle offenen Punkte mit Dateipfaden dokumentiert in [Räume und Bilder](beobachtungen/raeume-und-bilder.md) und [Oberfläche und Texte](beobachtungen/oberflaeche-und-texte.md):
-   - **Code/Freistellung:** Farbwahl-Kasten in `WappenWahlTeil.svelte` symmetrisch richten; Pokal-Zentrierung auf Ehrenplatz-Podest, Größenverhältnis Pokale mit/ohne Krone & leichte Schrankwand-Überlappung (`trophaeenzimmer.ts`); Bodenschatten für den Bautisch im Kontor ergänzen; weiße Innenpixel in Kampf-Pokal-Griffen und Kamille am Verband sauber freistellen; Platzhaltergerät im Stadt-Laden prüfen; einfachere Wappen-Symbole in `lib/wappen.ts` heraldisch polieren.
-   - **Bilder/Räume:** Trophäenzimmer-Abschnitte (abgeschnittene Tür-Ornamente & Kronleuchter, hohe Prio); Händlerhof-Hintergrundbild im passenden Maßstab (Scheune, Strohhaufen, Trog vs. Drachenhändlerin); Abenteuerbuch/Lesepult im Kontor neu positionieren bzw. größer/passender Winkel.
-   - Danach die lokalen Commits (`12b1402`, `7b4274b` + Nacharbeiten) gesammelt auf `origin/main` pushen.
+1. **Sichtprüfungs-Nacharbeiten Block 2 (Bilder/Räume, vor 1.0-Push)** – alle offenen Punkte mit Dateipfaden dokumentiert in [Räume und Bilder](beobachtungen/raeume-und-bilder.md):
+   - **Trophäenzimmer-Abschnitte (hohe Prio):** abgeschnittene Tür-Ornamente & Kronleuchter beheben.
+   - **Händlerhof-Hintergrundbild:** im passenden Maßstab zur neuen Drachenhändlerin (Scheune, Strohhaufen, Trog).
+   - **Abenteuerbuch/Lesepult im Kontor:** neu positionieren bzw. größer/passender Winkel (oder wieder sauber auf dem Schreibtisch; dabei auch `umrisse.py` & `kontor-bildteile.test.ts` nachziehen).
+   - **`labor/gemuetspendel.webp`:** nachliefern (Nano-Banana-Kontingent erschöpft bis 2026-11-29 14:11 UTC oder per ComfyUI/Rechenserver).
+   - Danach die lokalen Commits (`12b1402`, `7b4274b`, Block 1 + Block 2) nach Abschlussprüfung gesammelt auf `origin/main` pushen.
 
 ## Was im Spiel steht
 

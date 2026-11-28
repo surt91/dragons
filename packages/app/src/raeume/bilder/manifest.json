@@ -2965,6 +2965,36 @@
     "breite": 185,
     "hoehe": 162
   },
+  "labor/elementarResonator": {
+    "datei": "labor/elementarResonator.webp",
+    "art": "sprite",
+    "breite": 155,
+    "hoehe": 240,
+    "fuss": [
+      0.4871,
+      1.0
+    ],
+    "stand": [
+      0.0,
+      0.9742
+    ],
+    "schwerpunkt": [
+      0.5152,
+      0.5547
+    ],
+    "quelle": "image-generator (Nano Banana): labor/elementarResonator",
+    "schattenVersatz": [
+      -11,
+      -11
+    ],
+    "schatten": "labor/elementarResonator-schatten"
+  },
+  "labor/elementarResonator-schatten": {
+    "datei": "labor/elementarResonator-schatten.webp",
+    "art": "schatten",
+    "breite": 179,
+    "hoehe": 264
+  },
   "labor/farbkundler": {
     "datei": "labor/farbkundler.webp",
     "art": "sprite",
@@ -4734,25 +4764,29 @@
     "breite": 600,
     "hoehe": 337,
     "fuss": [
-      0.6383,
+      0.635,
       0.997
     ],
     "stand": [
-      0.5167,
-      0.76
+      0.5083,
+      0.7617
     ],
     "schwerpunkt": [
-      0.377,
-      0.4808
+      0.3664,
+      0.4862
     ],
     "schatten": "stall/verband-schatten",
-    "quelle": "nano-banana: phase-6-feinschliff"
+    "quelle": "nano-banana: phase-6-feinschliff",
+    "schattenVersatz": [
+      -11,
+      -11
+    ]
   },
   "stall/verband-schatten": {
     "datei": "stall/verband-schatten.webp",
     "art": "schatten",
-    "breite": 600,
-    "hoehe": 337
+    "breite": 624,
+    "hoehe": 361
   },
   "stall/warnschild": {
     "datei": "stall/warnschild.webp",

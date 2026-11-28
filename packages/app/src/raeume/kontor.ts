@@ -150,16 +150,20 @@ export function aufbauenKontor(k: RaumKontext, v: Variante): Szene {
     ...(istPlatzhalter(TUER_BILD) ? { platzhalter: true } : {}), hotspot: { ...zumZimmer, text: 'Tür ins Trophäenzimmer' },
   });
 
-  // Bautisch: Baupläne aller Gebäude; ist ein Ausbau bezahlbar, liegt ein aufgerollter Plan mit Band darauf
+  // Bautisch: Baupläne aller Gebäude; ist ein Ausbau bezahlbar, liegt ein aufgerollter Plan mit Band darauf.
+  // `schattenEbene: false` nutzt den weichen Boden-Kontaktschatten statt der schwachen In-situ-Kontur.
   const bt = anker(v, 'bautisch');
   const bereit = bezahlbareAusbauten(s).length;
-  objekte.push(requisite({
-    id: 'bautisch', anker: 'bautisch', x: bt.x, y: bt.y, schatten: { breite: 0.95, hoehe: 0.1, deckung: 0.4 },
-    hotspot: {
-      text: bereit > 0 ? `Bautisch: ${anzahl(bereit, 'Ausbau', 'Ausbauten')} bezahlbar – Baupläne` : 'Bautisch – Baupläne ansehen',
-      aktion: fenster({ art: 'bauplaene' }), zeiger: 'benutzen',
-    },
-  }, { typ: 'bautisch', plan: bereit > 0 }, bt.b ?? 240, bt.h ?? 260, bereit > 0 && gibtBild('kontor/bautisch-plan') ? 'kontor/bautisch-plan' : 'kontor/bautisch'));
+  objekte.push({
+    ...requisite({
+      id: 'bautisch', anker: 'bautisch', x: bt.x, y: bt.y, schatten: { breite: 0.96, hoehe: 0.13, deckung: 0.55, dy: -0.01 },
+      hotspot: {
+        text: bereit > 0 ? `Bautisch: ${anzahl(bereit, 'Ausbau', 'Ausbauten')} bezahlbar – Baupläne` : 'Bautisch – Baupläne ansehen',
+        aktion: fenster({ art: 'bauplaene' }), zeiger: 'benutzen',
+      },
+    }, { typ: 'bautisch', plan: bereit > 0 }, bt.b ?? 240, bt.h ?? 260, bereit > 0 && gibtBild('kontor/bautisch-plan') ? 'kontor/bautisch-plan' : 'kontor/bautisch'),
+    ...(gibtBild('kontor/bautisch') ? { schattenEbene: false as const } : {}),
+  });
 
   flaechen.push({ id: 'truhe', punkte: flaeche(v, 'truhe'), hotspot: { text: `Truhe: ${gold(s.gestuet.geld)} – Finanzen`, aktion: fenster({ art: 'finanzen' }), zeiger: 'benutzen' } });
   // Regal: oberstes Brett das Handbuch, darunter Zuchtnotizbuch und Ahnengalerie

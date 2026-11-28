@@ -117,7 +117,7 @@ export const ABSCHNITTE: readonly Abschnitt[] = [
   {
     id: 'ehrenhalle', breite: 1000, bild: 'trophaeenzimmer/ehrenhalle', bedingung: { art: 'immer' },
     moebel: [
-      { art: 'podeste', jeStufe: [[500], [400, 600], [400, 600, 170, 830]], boden: 820 },
+      { art: 'podeste', jeStufe: [[502], [406, 598], [400, 600, 170, 830]], boden: 820 },
       { art: 'wandstueck', id: 'meisterurkunde', x: 500, y: 330, h: 170 },
       { art: 'wandplatz', platz: 3, abStufe: 3, x: 285, y: 395 },
       { art: 'wandplatz', platz: 4, abStufe: 3, x: 715, y: 395 },

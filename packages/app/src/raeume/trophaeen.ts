@@ -188,13 +188,25 @@ export function stueckMass(s: Besitzstueck): { readonly b: number; readonly h: n
   }
 }
 
+/**
+ * Höhenfaktor je Liga, damit gekrönte königliche Pokale (deren Krone Teil der Bildhöhe ist) sichtbar größer wirken
+ * als ungekrönte Dorf- und Regionalpokale derselben Fachgröße.
+ */
+const LIGA_GROESSE = { dorf: 0.86, regional: 0.92, koeniglich: 1 } as const satisfies Record<Liga, number>;
+/** Zusätzlicher seitlicher Abstand im Pokalschrank, damit breite Henkel nicht in die seitlichen Schrankwände ragen. */
+const SCHRANK_SEITENRAND = RAND + 4;
+
 /** Kasten, in den ein Stück eingepasst wird (siehe `stueckMass`). */
 function stueckKasten(s: Besitzstueck): { b: number; h: number } {
   switch (s.art) {
     case 'trophaee': {
       const z = ZELLE.pokalschrank;
       const hoch = s.nurOben ? OBERFACH.pokalschrank : 1;
-      return { b: s.groesse.breite * z.b - 2 * RAND, h: hoch * z.h - 2 * RAND };
+      const skala = s.trophaee.liga === null ? 1 : LIGA_GROESSE[s.trophaee.liga];
+      return {
+        b: s.groesse.breite * z.b - 2 * SCHRANK_SEITENRAND,
+        h: (hoch * z.h - 2 * RAND) * skala,
+      };
     }
     case 'fundstueck': {
       const z = ZELLE.vitrine;

@@ -130,39 +130,68 @@ function kleeblatt(): string {
  * zeichnet die Komponente. `regel`: `evenodd` für Figuren mit Löchern (Hufeisen, Schlüssel …).
  */
 export const WAPPEN_FIGUREN = {
-  ei: { d: 'M50 22 C66 22 74 50 74 64 C74 80 63 90 50 90 C37 90 26 80 26 64 C26 50 34 22 50 22 Z', regel: 'nonzero' },
+  // Drachenei mit feinen Schuppenbögen
+  ei: {
+    d: 'M50 20 C67 20 75 49 75 64 C75 81 64 92 50 92 C36 92 25 81 25 64 C25 49 33 20 50 20 Z '
+      + 'M34 48 Q42 54 50 48 Q58 54 66 48 M30 62 Q40 69 50 62 Q60 69 70 62 M35 76 Q43 82 50 76 Q57 82 65 76',
+    regel: 'nonzero',
+  },
   drachenkopf: {
     d: 'M32 92 C30 80 31 68 37 60 L27 57 L38 52 L30 45 L41 44 C40 40 41 37 44 35 L28 17 L52 33 C58 32 64 34 68 38 '
       + 'L84 43 C88 44 89 48 86 50 L68 52 L62 54 L80 59 C83 60 82 63 79 63 L64 63 C60 66 57 70 57 75 C57 81 58 86 60 92 Z '
       + `${kreis(59, 42, 2.6, true)}`,
     regel: 'nonzero',
   },
+  // Heraldische Drachenschwinge mit Flügelkralle und gefächerten Membranbögen
   schwinge: {
-    d: 'M22 84 C24 56 40 30 78 24 C74 34 70 38 64 42 C72 42 76 44 80 46 C72 52 66 54 58 56 C66 58 70 62 72 66 C62 70 54 70 46 70 C40 76 32 82 22 84 Z',
+    d: 'M22 86 C23 64 31 44 45 31 L42 22 L51 28 C61 23 73 21 84 22 C77 32 76 41 81 49 C71 48 64 52 61 60 '
+      + 'C68 61 73 65 74 71 C63 70 55 73 50 80 C44 77 36 80 22 86 Z '
+      + 'M47 32 C55 41 64 46 76 48 M44 37 C50 49 55 59 60 61 M38 45 C42 57 46 68 49 77',
     regel: 'nonzero',
   },
+  // Drachenklaue mit geschupptem Ansatz, drei gespreizten Vorderkrallen und Sporn
   klaue: {
-    d: 'M42 18 H60 L59 44 C68 48 76 58 77 70 C77 78 74 85 68 90 C70 81 69 74 65 68 C64 77 60 85 52 91 C55 82 55 75 52 68 '
-      + 'C49 75 44 81 36 85 C40 78 42 71 42 63 C38 66 33 72 30 79 C28 66 34 54 43 46 Z M43 27 H59 M43 35 H59',
+    d: 'M42 18 H58 L57 42 C66 44 74 51 78 62 C79 68 78 75 74 80 C74 71 71 64 65 59 '
+      + 'C66 71 62 82 54 92 C54 81 54 72 50 63 C46 72 44 81 40 90 C37 80 37 69 40 59 '
+      + 'C34 63 30 69 27 77 C24 66 28 53 38 45 L28 40 L39 36 Z '
+      + 'M43 26 H57 M43 34 H57 M41 44 Q50 49 58 44',
     regel: 'nonzero',
   },
+  // Drachenschweif in S-Bogen mit Rückenkamm und Pfeilspitze
   schweif: {
-    d: 'M24 34 C36 22 54 28 52 44 C51 54 42 58 42 68 C42 76 50 79 57 74 L60 66 L64 74 L71 64 L70 76 L80 72 L73 83 L84 86 '
-      + 'L70 90 C54 95 33 88 33 70 C33 58 43 52 43 44 C43 35 33 33 28 40 Z',
+    d: 'M24 32 C35 18 56 22 57 38 C58 48 45 54 45 64 C45 73 53 77 62 74 L65 65 L86 77 L64 90 L67 81 '
+      + 'C52 88 33 81 33 65 C33 52 46 47 46 39 C46 31 35 29 28 38 Z '
+      + 'M36 23 L40 17 L44 23 M48 26 L54 22 L55 29 M34 55 L28 58 L33 63',
     regel: 'nonzero',
   },
   horn: {
     d: 'M30 90 C29 62 43 36 76 20 C64 40 58 62 58 90 Z M33 78 C42 77 50 77 58 78 M36 64 C44 63 52 63 59 64.5 M41 50 C48 49 55 50 62 51',
     regel: 'nonzero',
   },
+  // Heraldische Flamme mit drei züngelnden Spitzen und Innenflamme
   flamme: {
-    d: 'M50 20 C56 36 72 44 70 66 C69 82 60 90 50 90 C40 90 30 82 30 68 C30 56 38 50 42 40 C44 52 48 56 52 58 C54 48 50 34 50 20 Z',
+    d: 'M50 18 C54 31 63 37 62 50 C67 46 70 40 71 33 C77 45 77 59 72 72 C67 83 59 90 50 90 '
+      + 'C41 90 32 83 28 71 C23 58 26 44 34 34 C34 42 37 47 41 50 C40 37 45 27 50 18 Z '
+      + 'M50 46 C54 55 60 63 58 74 C56 80 53 84 50 84 C47 84 44 80 42 74 C40 64 46 56 50 46',
     regel: 'nonzero',
   },
-  stern: { d: 'M50 22 L58 45 L82 45 L63 59 L70 82 L50 68 L30 82 L37 59 L18 45 L42 45 Z', regel: 'nonzero' },
+  // Sechsstrahliger heraldischer Stern mit Facettenlinien
+  stern: {
+    d: `${zacken(6, 34, 14, MX, MY)} M50 22 V90 M20.6 39 L79.4 73 M79.4 39 L20.6 73`,
+    regel: 'nonzero',
+  },
   sonne: { d: `${zacken(12, 33, 22)} ${kreis(MX, MY, 15)}`, regel: 'nonzero' },
-  mond: { d: 'M60 22 C40 26 28 42 28 58 C28 76 42 90 62 92 C48 84 42 72 42 58 C42 42 48 30 60 22 Z', regel: 'nonzero' },
-  berg: { d: 'M14 88 L39 42 L49 56 L62 30 L88 88 Z M55 44 L62 30 L69 44 L65.5 41 L62 46 L58.5 41 Z', regel: 'nonzero' },
+  // Kräftige, leicht geneigte Mondsichel mit spitzen Hörnern
+  mond: {
+    d: 'M64 21 C41 22 25 39 25 58 C25 78 41 93 64 91 C50 85 43 72 43 58 C43 43 50 29 64 21 Z',
+    regel: 'nonzero',
+  },
+  // Dreigipfliges Gebirge mit Gratlinie und Schneefirn
+  berg: {
+    d: 'M14 88 L33 47 L42 60 L54 25 L68 55 L75 44 L88 88 Z '
+      + 'M54 25 L51 54 L46 78 M47 45 L51 41 L54 45 L58 41 L61 45',
+    regel: 'nonzero',
+  },
   eiche: {
     d: 'M46 70 L44 86 L37 91 H63 L56 86 L54 70 Z '
       + 'M50 20 C58 20 64 25 65 31 C74 31 80 38 78 46 C84 51 83 61 75 64 C73 71 64 74 58 70 C55 74 45 74 42 70 '
@@ -183,12 +212,17 @@ export const WAPPEN_FIGUREN = {
       + `${kreis(34, 38, 2.2)} ${kreis(35, 56, 2.2)} ${kreis(66, 38, 2.2)} ${kreis(65, 56, 2.2)} ${kreis(41, 76, 2.2)} ${kreis(59, 76, 2.2)}`,
     regel: 'evenodd',
   },
+  // Heraldischer Schlüssel mit Kleeblatt-Reide, Schaftbund und gestuftem Bart
   schluessel: {
-    d: `${kreis(50, 32, 13)} ${kreis(50, 32, 6)} M46 45 H54 V92 H46 Z M54 74 H66 V80 H54 Z M54 84 H64 V90 H54 Z`,
+    d: 'M43 32 A9 9 0 1 1 57 32 A9 9 0 1 1 54 44 V49 H57 V53 H54 V71 H69 V77 H62 V80 H67 V86 H54 V92 H46 V53 H43 V49 H46 V44 A9 9 0 1 1 43 32 Z '
+      + `${kreis(50, 33, 5.2)}`,
     regel: 'evenodd',
   },
+  // Burgturm mit Sockel, Konsolen, Zinnen, Bogentor und Schießscharte
   turm: {
-    d: 'M32 92 V44 H27 V28 H36 V35 H44 V28 H56 V35 H64 V28 H73 V44 H68 V92 Z M43 92 V76 C43 67 57 67 57 76 V92 Z M47 50 H53 V60 H47 Z',
+    d: 'M28 92 L32 46 H26 V26 H35 V34 H44 V26 H56 V34 H65 V26 H74 V46 H68 L72 92 Z '
+      + 'M43 92 V74 C43 65 57 65 57 74 V92 Z M47 50 H53 V60 H47 Z '
+      + 'M32 46 H68 M30 84 H43 M57 84 H70',
     regel: 'evenodd',
   },
   schwert: {
@@ -202,9 +236,18 @@ export const WAPPEN_FIGUREN = {
       + 'M32 29 C19 28 19 49 38 52 L37 47 C26 45 26 34 32 34 Z M68 29 C81 28 81 49 62 52 L63 47 C74 45 74 34 68 34 Z',
     regel: 'nonzero',
   },
-  krone: { d: 'M24 76 L20 38 L35 54 L50 30 L65 54 L80 38 L76 76 Z M24 82 H76 V90 H24 Z', regel: 'nonzero' },
+  // Heraldische Krone mit drei Kleeblatt-Zinken, Zwischenperlen und geschmücktem Reif
+  krone: {
+    d: 'M24 76 L19 42 C24 44 29 50 34 55 L38 45 L42 54 L50 31 L58 54 L62 45 L66 55 C71 50 76 44 81 42 L76 76 Z '
+      + 'M24 80 H76 V89 H24 Z '
+      + `${kreis(50, 26, 3.4)} ${kreis(19, 38, 3)} ${kreis(81, 38, 3)} ${kreis(38, 41, 2.3)} ${kreis(62, 41, 2.3)} `
+      + 'M36 84.5 L40 82 L44 84.5 L40 87 Z M46 84.5 L50 82 L54 84.5 L50 87 Z M56 84.5 L60 82 L64 84.5 L60 87 Z',
+    regel: 'nonzero',
+  },
+  // Heraldisches Herz mit feiner Binnenkontur
   herz: {
-    d: 'M50 88 C36 76 22 64 22 46 C22 34 30 28 38 28 C44 28 48 32 50 38 C52 32 56 28 62 28 C70 28 78 34 78 46 C78 64 64 76 50 88 Z',
+    d: 'M50 89 C36 77 22 63 22 45 C22 33 30 26 39 26 C44 26 48 30 50 36 C52 30 56 26 61 26 C70 26 78 33 78 45 C78 63 64 77 50 89 Z '
+      + 'M30 46 C30 37 35 33 40 33',
     regel: 'nonzero',
   },
 } as const satisfies Record<WappenSymbol, { readonly d: string; readonly regel: 'nonzero' | 'evenodd' }>;

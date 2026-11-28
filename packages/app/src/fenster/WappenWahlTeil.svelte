@@ -166,9 +166,11 @@
   }
   .wappenwahl-feld {
     position: relative;
+    box-sizing: border-box;
+    width: 100%;
     display: grid;
     place-items: center;
-    padding: 0.1rem;
+    padding: 2px;
     border: 2px solid transparent;
     border-radius: 6px;
     background: none;
@@ -179,17 +181,24 @@
     background: var(--wasch);
   }
   .wappenwahl-farbe {
+    box-sizing: border-box;
     display: block;
     width: 100%;
     aspect-ratio: 1;
-    min-width: 1.2rem;
+    min-width: 0;
     border: 1px solid var(--wappen-umriss);
     border-radius: 4px;
   }
   .wappenwahl-haken {
     position: absolute;
-    width: 1.1rem;
-    right: 0;
-    bottom: 0;
+    inset: 0;
+    margin: auto;
+    width: 0.95rem;
+    height: 0.95rem;
+    pointer-events: none;
+  }
+  .wappenwahl-raster[data-wappen-raster='symbol'] .wappenwahl-haken {
+    inset: auto 1px 1px auto;
+    margin: 0;
   }
 </style>

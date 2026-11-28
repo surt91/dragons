@@ -88,6 +88,8 @@ export interface FundstueckInfo {
   readonly woche: number;
   readonly drachenId: string;
   readonly drache: string;
+  /** Nur bei Bannstücken (ADR 0032): `true`, sobald über die Werkbank gelöst, sonst `false`. */
+  readonly geloest?: boolean;
 }
 
 /** Wo ein ausstellbares Stück gerade ist: im Raster mit Lage, auf einem Ehrenplatz oder `null` = im Lager (Truhe). */
@@ -111,10 +113,20 @@ export type Besitzstueck = {
 export type AusstellstueckInfo = Besitzstueck & { readonly ort: StueckOrt };
 
 function fundstueckInfo(stand: Spielstand, f: TrophaeenzimmerStand['fundstuecke'][number]): FundstueckInfo {
-  const def = BESONDERE_FUNDSTUECKE[f.id];
+  const def: FundstueckDef = BESONDERE_FUNDSTUECKE[f.id];
+  const bann = def.bannstueck;
+  const geloest = bann ? Boolean(bann.loesungRezept && stand.werkbank?.gefertigt?.[bann.loesungRezept]) : undefined;
   return {
-    id: f.id, name: def.name, seltenheit: def.seltenheit, seltenheitName: SELTENHEIT[def.seltenheit].name, beschreibung: def.beschreibung,
-    herkunft: def.herkunft, woche: f.woche, drachenId: f.drachenId, drache: stand.drachen[f.drachenId]?.name ?? f.drachenId,
+    id: f.id,
+    name: geloest && bann?.geloestName ? bann.geloestName : def.name,
+    seltenheit: def.seltenheit,
+    seltenheitName: SELTENHEIT[def.seltenheit].name,
+    beschreibung: geloest && bann?.geloestBeschreibung ? bann.geloestBeschreibung : def.beschreibung,
+    herkunft: def.herkunft,
+    woche: f.woche,
+    drachenId: f.drachenId,
+    drache: stand.drachen[f.drachenId]?.name ?? f.drachenId,
+    ...(geloest !== undefined ? { geloest } : {}),
   };
 }
 

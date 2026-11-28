@@ -391,7 +391,7 @@ export const ALLTAGSSZENEN: readonly AusflugSzeneDef[] = [
       },
       {
         text: 'Nach dem Leuchtturm fragen',
-        ergebnis: { text: '»Dort drüben brennt manchmal ein Licht«, murmelt sie, »aber das Öl wärmt niemanden.« {name} schaut lange übers Wasser.', bindung: 1, stimmung: 1, aufdecken: 0.3 },
+        ergebnis: { text: '»Dort drüben brennt manchmal ein Licht«, murmelt sie, »aber das Öl wärmt niemanden.« {name} schaut lange übers Wasser.', bindung: 1, stimmung: 1, aufdecken: 0.3, geruecht: 'laterne' },
       },
     ],
   }),
@@ -537,7 +537,7 @@ export const ALLTAGSSZENEN: readonly AusflugSzeneDef[] = [
       },
       {
         text: 'In die Kapelle blicken',
-        ergebnis: { text: 'Der Wind streicht durch die leeren Bögen, doch die Glocke rührt sich nicht. {name} findet ein glattes Stück Kupfer unter den Steinen.', fundstueck: 'ein Stück grünes Kupfer aus der Burgkapelle', bindung: 1 },
+        ergebnis: { text: 'Der Wind streicht durch die leeren Bögen, doch die Glocke rührt sich nicht, und feiner Reif liegt auf den Steinen. {name} findet ein glattes Stück Kupfer.', fundstueck: 'ein Stück grünes Kupfer aus der Burgkapelle', bindung: 1, geruecht: 'glocke' },
       },
     ],
   }),

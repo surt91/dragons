@@ -84,6 +84,17 @@ export const SELTENHEIT = {
 /** Woher ein besonderes Fundstück kommt (design/systeme/abenteuer.md, „Herkunft der Gegenstände“). */
 export type FundstueckHerkunft = 'abenteuer' | 'schatzsuche' | 'expedition' | 'brief';
 
+export interface BannstueckDef {
+  /** Nummer 1–7 der Bannstücke des Fahlen (ADR 0032). */
+  readonly nr: number;
+  /** Bild-Basis unter `trophaeenzimmer/` (ohne `-gebunden`/`-geloest`). */
+  readonly bildBasis: string;
+  /** Werkbank-Rezept, das dieses Bannstück löst (fehlt = erst nach 1.0 lösbar). */
+  readonly loesungRezept?: string;
+  readonly geloestName?: string;
+  readonly geloestBeschreibung?: string;
+}
+
 export interface FundstueckDef {
   readonly name: string;
   readonly seltenheit: Seltenheit;
@@ -91,6 +102,8 @@ export interface FundstueckDef {
   readonly herkunft: FundstueckHerkunft;
   /** Ob das Fundstück auch (`'auch'`) oder ausschließlich (`'nur'`) an einen Wandplatz passt (fehlt = `'nein'`). */
   readonly wand?: Wandtauglich;
+  /** Bannstück des Fahlen (ADR 0032): gebunden gefunden, über die Werkbank lösbar. */
+  readonly bannstueck?: BannstueckDef;
 }
 
 /**
@@ -157,6 +170,43 @@ export const BESONDERE_FUNDSTUECKE = {
     beschreibung: 'Ein kleines Eichenwappen mit eingeschnitztem Drachenprofil, als Zeichen der Verbundenheit überreicht.',
     herkunft: 'brief',
     wand: 'auch',
+  },
+  // L4 Bannstücke des Fahlen (ADR 0032, vorläufig, abzunehmen): gebunden gefunden, über die Werkbank lösbar.
+  bannstueckGlocke: {
+    name: 'Stumme Glocke',
+    seltenheit: 'kostbar',
+    beschreibung: 'Eine alte Bronzeglocke ohne Klöppel aus der Burgkapelle. Selbst im Sommer schlägt sich feiner Reif an ihrem Rand nieder.',
+    herkunft: 'abenteuer',
+    bannstueck: {
+      nr: 1,
+      bildBasis: 'bannstueck-glocke',
+      loesungRezept: 'glockenKloeppel',
+      geloestName: 'Glocke der Burgkapelle',
+      geloestBeschreibung: 'Mit dem neu geschmiedeten Klöppel hat sie wieder geläutet. Ihr Klang ist warm und klar; der Frost ist gewichen.',
+    },
+  },
+  bannstueckLaterne: {
+    name: 'Laterne mit kaltem Licht',
+    seltenheit: 'kostbar',
+    beschreibung: 'Eine alte Messing-Sturmlaterne vom Leuchtturm. Sie leuchtet blass und eisig, ohne einen Tropfen Öl.',
+    herkunft: 'abenteuer',
+    bannstueck: {
+      nr: 2,
+      bildBasis: 'bannstueck-laterne',
+      loesungRezept: 'laterneEntzuenden',
+      geloestName: 'Laterne mit warmem Licht',
+      geloestBeschreibung: 'Durch den Odem deines Drachen ist das Eis geschmolzen. Nun brennt darin ruhig eine warme, goldene Flamme.',
+    },
+  },
+  bannstueckWindharfe: {
+    name: 'Windharfe vom Steinkreis',
+    seltenheit: 'sagenhaft',
+    beschreibung: 'Ein verwitterter Rahmen aus Treibholz und Messing mit gespannten Saiten, die selbst bei Windstille leise klirren.',
+    herkunft: 'abenteuer',
+    bannstueck: {
+      nr: 3,
+      bildBasis: 'bannstueck-windharfe',
+    },
   },
 } as const satisfies Readonly<Record<string, FundstueckDef>>;
 export type FundstueckId = keyof typeof BESONDERE_FUNDSTUECKE;

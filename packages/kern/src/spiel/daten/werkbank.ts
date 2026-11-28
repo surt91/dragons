@@ -10,6 +10,7 @@
  */
 import type { GegenstandId } from './abenteuer.ts';
 import type { AusflugSzeneDef } from './ausfluege.ts';
+import type { FundstueckId } from './trophaeenzimmer.ts';
 
 /**
  * Die Esse heizt ein Drache mit seinem Odem: ab dieser Odem-Kraft (Ausprägung 0–100) sofort, mit schwächerem Odem bis
@@ -26,7 +27,8 @@ export interface EsseDef {
  */
 export type RezeptErgebnis =
   | { readonly art: 'gegenstand'; readonly gegenstand: GegenstandId }
-  | { readonly art: 'andenken'; readonly name: string };
+  | { readonly art: 'andenken'; readonly name: string }
+  | { readonly art: 'bannstueck'; readonly fundstueck: FundstueckId };
 
 interface RezeptBasis {
   readonly name: string;
@@ -49,6 +51,7 @@ interface RezeptBasis {
 export type RezeptDef = RezeptBasis & (
   | { readonly esse?: EsseDef; readonly ergebnis: { readonly art: 'gegenstand'; readonly gegenstand: GegenstandId } }
   | { readonly esse: EsseDef; readonly ergebnis: { readonly art: 'andenken'; readonly name: string } }
+  | { readonly esse: EsseDef; readonly ergebnis: { readonly art: 'bannstueck'; readonly fundstueck: FundstueckId } }
 );
 
 /** Die Rezepte (vorläufig, abzunehmen). */
@@ -73,6 +76,21 @@ export const REZEPTE = {
     fertigText: 'Das Fernrohr ist fertig. Durch das Glas siehst du die Gipfel zum Greifen nah.',
     zutaten: ['glaslinse', 'messingrohr'], wochen: 1,
     ergebnis: { art: 'gegenstand', gegenstand: 'fernrohr' },
+  },
+  // L4 (ADR 0032, vorläufig): Bannstücke des Fahlen lösen.
+  glockenKloeppel: {
+    name: 'Klöppel für die stumme Glocke schmieden',
+    text: 'Aus der alten Glockenspeise lässt sich ein neuer Klöppel gießen und schmieden, damit die Glocke wieder läutet.',
+    fertigText: '{name} heizt die Esse, und der neue Klöppel erklingt hell. Die Kälte weicht von der Glocke.',
+    zutaten: ['glockenbronze'], wochen: 0, esse: { odemKraftAb: 25 },
+    ergebnis: { art: 'bannstueck', fundstueck: 'bannstueckGlocke' },
+  },
+  laterneEntzuenden: {
+    name: 'Die kalte Laterne warm entzünden',
+    text: 'Nur echter, warmer Drachenodem kann den alten Frost von der Leuchtturm-Laterne lösen.',
+    fertigText: '{name} haucht sanft in das Glas. Das Eis schmilzt zu Tropfen, und die Laterne brennt ruhig und warm.',
+    zutaten: ['laternenkappe'], wochen: 0, esse: { odemKraftAb: 30 },
+    ergebnis: { art: 'bannstueck', fundstueck: 'bannstueckLaterne' },
   },
 } as const satisfies Readonly<Record<string, RezeptDef>>;
 export type RezeptId = keyof typeof REZEPTE;

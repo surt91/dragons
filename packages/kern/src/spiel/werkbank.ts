@@ -14,6 +14,7 @@
  *   Leistungsbonus.
  */
 import { GEGENSTAENDE, type GegenstandId } from './daten/abenteuer.ts';
+import { BESONDERE_FUNDSTUECKE, type FundstueckDef } from './daten/trophaeenzimmer.ts';
 import { REZEPTE, REZEPT_IDS, type RezeptDef, type RezeptErgebnis, type RezeptId, WERKBANK_TEXTE } from './daten/werkbank.ts';
 import { mitLebensbuch } from './drachenleben.ts';
 import { auspraegung, eigeneDrachen, fuelleText, gebaeudeStufe, istEigen, mitDrache, mitZeitraumEreignis } from './grundlagen.ts';
@@ -54,6 +55,10 @@ function ergebnisName(e: RezeptErgebnis): string {
   switch (e.art) {
     case 'gegenstand': return GEGENSTAENDE[e.gegenstand].name;
     case 'andenken': return e.name;
+    case 'bannstueck': {
+      const def: FundstueckDef = BESONDERE_FUNDSTUECKE[e.fundstueck];
+      return def.bannstueck?.geloestName ?? def.name;
+    }
     default: return e satisfies never;
   }
 }
@@ -168,6 +173,11 @@ function stelleFertig(stand: Spielstand, id: RezeptId, drachenId: string | undef
       if (d) s = mitDrache(s, mitLebensbuch(d, { woche: s.woche, art: 'fundstueck', text: `Bekam an der Werkbank: ${e.name}.`, bezug: `rezept:${id}` }));
       break;
     }
+    case 'bannstueck': {
+      const d = drachenId ? s.drachen[drachenId] : undefined;
+      if (d) s = mitDrache(s, mitLebensbuch(d, { woche: s.woche, art: 'werkbank', text: `Löste ein Bannstück: ${ergebnisName(e)}.`, bezug: `rezept:${id}` }));
+      break;
+    }
     default: e satisfies never;
   }
   const w = werkbankVon(s);
@@ -245,7 +255,8 @@ export function werkbank(stand: Spielstand): WerkbankInfo {
 export function gefertigterGegenstand(e: RezeptErgebnis): GegenstandId | null {
   switch (e.art) {
     case 'gegenstand': return e.gegenstand;
-    case 'andenken': return null;
+    case 'andenken':
+    case 'bannstueck': return null;
     default: return e satisfies never;
   }
 }

@@ -87,6 +87,15 @@ export const GEGENSTAENDE = {
     name: 'Fernrohr', beschreibung: 'Messingrohr und Kristalllinse, an der Werkbank zusammengesetzt, für den Blick weit über die Gipfel.',
     herkunft: { art: 'werkbank' },
   },
+  // L4 (ADR 0032, vorläufig): Ausgangsstücke zum Lösen der Bannstücke an der Werkbank.
+  glockenbronze: {
+    name: 'Alter Glockenspan', beschreibung: 'Schwere, klangvolle Glockenspeise aus der Burgkapelle, groß genug für einen neuen Klöppel.',
+    herkunft: { art: 'fund' },
+  },
+  laternenkappe: {
+    name: 'Vereiste Laternenkappe', beschreibung: 'Der kalte Messingaufsatz der Leuchtturm-Laterne; nur echter Drachenodem kann seinen Frost lösen.',
+    herkunft: { art: 'fund' },
+  },
 } as const satisfies Readonly<Record<string, GegenstandDef>>;
 export type GegenstandId = keyof typeof GEGENSTAENDE;
 export const GEGENSTAND_IDS = Object.keys(GEGENSTAENDE) as readonly GegenstandId[];
@@ -121,6 +130,13 @@ export const GERUECHTE = {
   // Bauabschnitt 3 (ADR 0032, vorläufig): kündigt das Horn-Abenteuer am Wolkenkamm an.
   wilddrache: {
     text: 'Am Wolkenkamm soll noch ein uralter Wilddrache leben. Tief hinter der Wolkenwand sucht ihn kaum jemand.',
+  },
+  // L4 (ADR 0032, vorläufig): Gerüchte für die Bannstück-Abenteuer A und B.
+  glocke: {
+    text: 'In der alten Burgkapelle der Ruinen hängt eine stumme Glocke, um die selbst im Sommer Reif liegt.',
+  },
+  laterne: {
+    text: 'Im verlassenen Leuchtturm an der Küste brennt manchmal ein kaltes Licht, das niemanden wärmt.',
   },
 } as const satisfies Readonly<Record<string, GeruechtDef>>;
 export type GeruechtId = keyof typeof GERUECHTE;

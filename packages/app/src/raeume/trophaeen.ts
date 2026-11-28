@@ -2,7 +2,10 @@
  * Bilder der ausstellbaren Stücke (Trophäenzimmer, ADR 0023, ADR 0030): gemalte Trophäen, die Plakette der Stapel
  * und die gezeichneten Platzhalter für das, wovon es kein Bild gibt. Rein; die Bühne und die Fenster nutzen es.
  */
-import type { AusstellstueckInfo, Besitzstueck, Disziplin, ErinnerungInfo, ErinnerungsArt, Liga, Seltenheit, Trophaee, TrophaeenArt } from '@drachen/kern';
+import {
+  BESONDERE_FUNDSTUECKE, type AusstellstueckInfo, type Besitzstueck, type Disziplin, type ErinnerungInfo, type ErinnerungsArt,
+  type FundstueckDef, type Liga, type Seltenheit, type Trophaee, type TrophaeenArt,
+} from '@drachen/kern';
 import { ausflugSzeneBild } from './ausfluege.ts';
 import { bild, gibtBild } from './bilder.ts';
 import { OBERFACH, RAND, ZELLE } from './daten/trophaeenzimmer.ts';
@@ -89,7 +92,10 @@ export function stueckAnsicht(s: Besitzstueck): StueckAnsicht {
         : { art: 'requisit', requisit: trophaeenRequisit(s.trophaee), platzhalter: true };
     }
     case 'fundstueck': {
-      const b = `trophaeenzimmer/fundstueck-${s.fundstueck.id}`;
+      const def: FundstueckDef = BESONDERE_FUNDSTUECKE[s.fundstueck.id];
+      const b = def.bannstueck
+        ? `trophaeenzimmer/${def.bannstueck.bildBasis}-${s.fundstueck.geloest ? 'geloest' : 'gebunden'}`
+        : `trophaeenzimmer/fundstueck-${s.fundstueck.id}`;
       return gibtBild(b) ? { art: 'bild', bild: b, platzhalter: false } : { art: 'requisit', requisit: fundstueckRequisit(s.fundstueck.seltenheit), platzhalter: true };
     }
     default: return s satisfies never;

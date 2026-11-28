@@ -360,12 +360,18 @@ describe('Stücke im Raum', () => {
   });
 
   it('jedes besondere Fundstück hat sein gemaltes Bild', () => {
-    // Andenken aus Lieferaufträgen (ADR 0035): vorgemerkt nach Nano-Banana-Quota-Reset (design/beobachtungen/raeume-und-bilder.md)
-    const offen = new Set(['porzellandrache', 'silberglocke', 'dankesschild']);
-    for (const id of Object.keys(BESONDERE_FUNDSTUECKE)) {
-      if (offen.has(id)) continue;
-      expect(gibtBild(`trophaeenzimmer/fundstueck-${id}`), id).toBe(true);
-      expect(istPlatzhalter(`trophaeenzimmer/fundstueck-${id}`), id).toBe(false);
+    for (const [id, def] of Object.entries(BESONDERE_FUNDSTUECKE)) {
+      if ('bannstueck' in def && def.bannstueck) {
+        expect(gibtBild(`trophaeenzimmer/${def.bannstueck.bildBasis}-gebunden`), `${id} gebunden`).toBe(true);
+        expect(istPlatzhalter(`trophaeenzimmer/${def.bannstueck.bildBasis}-gebunden`), `${id} gebunden`).toBe(false);
+        if ('loesungRezept' in def.bannstueck && def.bannstueck.loesungRezept) {
+          expect(gibtBild(`trophaeenzimmer/${def.bannstueck.bildBasis}-geloest`), `${id} gelöst`).toBe(true);
+          expect(istPlatzhalter(`trophaeenzimmer/${def.bannstueck.bildBasis}-geloest`), `${id} gelöst`).toBe(false);
+        }
+      } else {
+        expect(gibtBild(`trophaeenzimmer/fundstueck-${id}`), id).toBe(true);
+        expect(istPlatzhalter(`trophaeenzimmer/fundstueck-${id}`), id).toBe(false);
+      }
     }
   });
 

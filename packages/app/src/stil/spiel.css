@@ -772,8 +772,8 @@ body.spiel-aktiv {
   animation: fenster-auf 0.16s ease-out both;
 }
 @keyframes fenster-auf {
-  from { opacity: 0; transform: translateY(6px) scale(0.992); }
-  to { opacity: 1; transform: none; }
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
 [data-bewegung='wenig'] .fenster {
   animation: none;

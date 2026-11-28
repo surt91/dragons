@@ -496,7 +496,7 @@
     overflow-wrap: anywhere;
     display: grid;
     justify-items: start;
-    gap: 0;
+    gap: 0.2rem;
     text-align: left;
     padding: var(--a1) var(--a3);
     min-height: 0;

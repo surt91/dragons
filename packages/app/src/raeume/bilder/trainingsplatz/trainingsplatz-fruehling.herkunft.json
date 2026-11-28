@@ -1,0 +1,15 @@
+{
+  "art": "jahreszeit",
+  "schluessel": "trainingsplatz/trainingsplatz-fruehling",
+  "vorlage": "trainingsplatz/trainingsplatz",
+  "stil": "papier-federaquarell",
+  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+  "seed": 11,
+  "dauer": 18.2,
+  "prompt": "Edit this wide dragon training ground panorama into fruehling: fresh spring morning: delicate pale pink and white apple blossoms on the leafy trees behind the fence, tender bright spring green meadow with tiny white daisies and buttercups, soft pale blue spring sky. Keep the exact layout, perspective, fence, tool shed, tree trunks, empty meadow and sandy path in the exact same positions and proportions; add no new buildings, equipment, people or animals. Same hand-coloured pen drawing: warm brown ink line work with fine hatching, transparent watercolour washes and cream paper left open for the lights; bright and airy, no dark heavy areas, no opaque paint, no smooth digital shading, no white borders or white outlines around anything.",
+  "datum": "2026-11-28",
+  "groesse": [
+    2800,
+    900
+  ]
+}

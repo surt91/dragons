@@ -2154,6 +2154,42 @@
     ],
     "schatten": "hof/trainingsplatz-schatten"
   },
+  "hof/trainingsplatz-fruehling": {
+    "datei": "hof/trainingsplatz-fruehling.webp",
+    "art": "sprite",
+    "breite": 504,
+    "hoehe": 334,
+    "fuss": [
+      0.2877,
+      1.0
+    ],
+    "stand": [
+      0.2262,
+      0.5853
+    ],
+    "schwerpunkt": [
+      0.5068,
+      0.5152
+    ]
+  },
+  "hof/trainingsplatz-herbst": {
+    "datei": "hof/trainingsplatz-herbst.webp",
+    "art": "sprite",
+    "breite": 504,
+    "hoehe": 334,
+    "fuss": [
+      0.2877,
+      1.0
+    ],
+    "stand": [
+      0.2262,
+      0.5853
+    ],
+    "schwerpunkt": [
+      0.5068,
+      0.5152
+    ]
+  },
   "hof/trainingsplatz-schatten": {
     "datei": "hof/trainingsplatz-schatten.webp",
     "art": "schatten",
@@ -4700,6 +4736,18 @@
     "breite": 2800,
     "hoehe": 900,
     "quelle": "werkzeuge/raeume/umbau.py: trainingsplatz-schuppen s7"
+  },
+  "trainingsplatz/trainingsplatz-fruehling": {
+    "datei": "trainingsplatz/trainingsplatz-fruehling.webp",
+    "art": "hintergrund",
+    "breite": 2800,
+    "hoehe": 900
+  },
+  "trainingsplatz/trainingsplatz-herbst": {
+    "datei": "trainingsplatz/trainingsplatz-herbst.webp",
+    "art": "hintergrund",
+    "breite": 2800,
+    "hoehe": 900
   },
   "trophaeenzimmer/bannstueck-glocke-gebunden": {
     "datei": "trophaeenzimmer/bannstueck-glocke-gebunden.webp",

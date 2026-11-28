@@ -1,0 +1,15 @@
+{
+  "art": "jahreszeit",
+  "schluessel": "hof/trainingsplatz-fruehling",
+  "vorlage": "hof/trainingsplatz",
+  "stil": "papier-federaquarell",
+  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+  "seed": 13,
+  "dauer": 6.1,
+  "prompt": "Edit this fenced training ground sprite into fruehling: fresh spring meadow grass in tender light spring green with tiny white daisies and yellow blossoms around the fence. Keep the exact shape, size, fence posts, rails, masts, pennants and position completely unchanged. Same hand-coloured pen drawing: warm brown ink line work with fine hatching, transparent watercolour washes and cream paper left open for the lights; bright and airy, no dark heavy areas, no opaque paint, no smooth digital shading, no white borders or white outlines around anything.",
+  "datum": "2026-11-28",
+  "groesse": [
+    504,
+    334
+  ]
+}

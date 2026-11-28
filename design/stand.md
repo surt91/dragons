@@ -10,7 +10,7 @@ Stand: 2026-11-28, **alle Kern-1.0-Blöcke vollständig auf `main` umgesetzt:** 
 
 ## Hier weitermachen
 
-1. **Phase 6 – Feinschliff und Veröffentlichung** ([Roadmap](roadmap.md#phase-6--feinschliff-und-veröffentlichung)): Abschlussprüfung + Firefox-Lauf + Push, danach weitere Animationen sowie der am 2026-11-28 freigegebene Nano-Banana-Bild-Feinschliff (Prio 1 + Prio 2 + Prio 3 inkl. 16:9-Minispiel-Kulissen). *(Umgesetzt am 2026-11-28: Balancing-Runde, optionales Lehrjahr-Tutorial und Sound – Raumklang & Klickgeräusche.)*
+1. **Phase 6 – Feinschliff und Veröffentlichung** ([Roadmap](roadmap.md#phase-6--feinschliff-und-veröffentlichung)): der am 2026-11-28 freigegebene Nano-Banana-Bild-Feinschliff (Prio 1 Einzelstücke, Prio 2 5 Porträt-Ausreißer, Prio 3 16:9-Minispiel-Kulissen – Nano-Banana-Quota-Reset am 2026-11-29 ~14:12 UTC) und abschließend der Firefox-Lauf (`werkzeuge/abschluss.sh --firefox`). *(Umgesetzt am 2026-11-28: Balancing-Runde, optionales Lehrjahr-Tutorial, Sound und Animationsfeinschliff.)*
 
 ## Was im Spiel steht
 

@@ -220,7 +220,12 @@
     data-boxtuer={o.art === 'drache' && o.boxtuer ? (bitmap.halsBreite !== null ? 'pose' : 'platzhalter') : undefined}
     data-figur-bewegung={bewegung ? (ruht ? 'ruht' : 'laeuft') : undefined}
   >
-    <div class="spiegel" class:gespiegelt={spiegeln}>
+    <div
+      class="spiegel"
+      class:gespiegelt={spiegeln}
+      class:ei-wackelt={o.art === 'ei' && !ruht && !bewegungReduziert()}
+      style:--ei-verzug={o.art === 'ei' ? `${-(stabilerWert(o.id) * 6.5).toFixed(2)}s` : undefined}
+    >
       {#if bewegung}
         <canvas
           class="bild bewegt"
@@ -262,6 +267,22 @@
   }
   .spiegel.gespiegelt {
     transform: scaleX(-1);
+  }
+  .spiegel.ei-wackelt {
+    transform-origin: 50% 92%;
+    animation: ei-wackeln 7.2s ease-in-out var(--ei-verzug, 0s) infinite;
+  }
+  @keyframes ei-wackeln {
+    0%, 84%, 100% { transform: rotate(0deg); }
+    87% { transform: rotate(-2.2deg); }
+    91% { transform: rotate(2deg); }
+    95% { transform: rotate(-1deg); }
+  }
+  :global([data-bewegung='wenig']) .spiegel.ei-wackelt {
+    animation: none;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .spiegel.ei-wackelt { animation: none; }
   }
   /* Zeichenbereich der Bewegung: größer als das Standbild, an dessen Bodenpunkt ausgerichtet */
   .objekt .spiegel canvas.bewegt {

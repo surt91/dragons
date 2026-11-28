@@ -142,7 +142,7 @@ Der verbindliche Mindestumfang eines vollständigen Spiels. Alles andere kommt e
 
 ## Phase 6 – Feinschliff und Veröffentlichung
 
-- [x] Balancing, Sound (Raumklang, Klickgeräusche) *(umgesetzt 2026-11-28: Phase-6-Balancing-Runde + WebAudio-Klangsystem `klang.ts` mit Raumklang je Raum und Klick-/Papiergeräuschen)*; offen: weitere Animationen
+- [x] Balancing, Sound (Raumklang, Klickgeräusche), Animationen *(umgesetzt 2026-11-28: Phase-6-Balancing-Runde, WebAudio-Klangsystem `klang.ts`, Papiertheater-Animationen für Fenster, Meldungen, Tutorial-Karte und brütende Eier – alle unter Achtung von `bewegungReduziert`)*
 - **Befunde aus dem Spieltest vom 2026-11-13** ([Dokument](reviews/2026-11-13-spieltest-befunde.md)), alle bis 1.0:
   - mit dem neuen Stil: Maßstab der Räume, Futterpose und Schlaflider der Drachen, Gegenstände passend zum Raum gezeichnet
   - nach Entscheidung des Auftraggebers: Bautisch statt Hammerschilder, Trophäen mit eigenen Formen, Stapeln und Auswahl, Kinderstube als eigener Bereich, Briefkasten statt Briefsymbol

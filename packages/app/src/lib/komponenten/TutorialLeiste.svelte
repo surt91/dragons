@@ -65,6 +65,19 @@
     box-shadow: 0 4px 14px color-mix(in srgb, var(--tinte) 24%, transparent);
     display: grid;
     gap: 0.4rem;
+    animation: tutorial-ein 0.18s ease-out both;
+  }
+
+  @keyframes tutorial-ein {
+    from { opacity: 0; transform: translateY(-4px); }
+    to { opacity: 1; transform: none; }
+  }
+
+  :global([data-bewegung='wenig']) .tutorial-karte {
+    animation: none;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .tutorial-karte { animation: none; }
   }
 
   .tutorial-kopf {

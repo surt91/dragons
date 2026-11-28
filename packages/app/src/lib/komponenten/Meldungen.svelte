@@ -123,6 +123,17 @@
     border-left: 4px double var(--see);
     box-shadow: 0 1px 2px rgb(40 25 10 / 0.45), 0 6px 14px rgb(40 25 10 / 0.3);
     transform: rotate(-0.4deg);
+    animation: meldung-ein 0.18s ease-out both;
+  }
+  @keyframes meldung-ein {
+    from { opacity: 0; transform: translateY(8px) rotate(-0.4deg); }
+    to { opacity: 1; transform: rotate(-0.4deg); }
+  }
+  :global([data-bewegung='wenig']) .meldung {
+    animation: none;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .meldung { animation: none; }
   }
   .meldung p {
     margin: 0;

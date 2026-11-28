@@ -769,6 +769,17 @@ body.spiel-aktiv {
   font-family: var(--schrift-text);
   line-height: 1.5;
   filter: var(--schatten-papier);
+  animation: fenster-auf 0.16s ease-out both;
+}
+@keyframes fenster-auf {
+  from { opacity: 0; transform: translateY(6px) scale(0.992); }
+  to { opacity: 1; transform: none; }
+}
+[data-bewegung='wenig'] .fenster {
+  animation: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .fenster { animation: none; }
 }
 .fenster.schmal { --fenster-breite: 32rem; }
 .fenster.breit { --fenster-breite: 64rem; }

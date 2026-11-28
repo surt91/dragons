@@ -2,7 +2,7 @@
 export * from './typen.ts';
 export { FUTTER, BEDARF, AUFNAHME, TRAINING, LEBENSPHASEN, AUFZUCHT, BRUT, type FutterDef } from './daten/aufzucht.ts';
 export {
-  START, KOSTEN, RUF, GEBAEUDE, KONTOR_VERKAUFSBONUS, GERAETE, PIGMENT_LOCI, MUSTER_LOCI, SKELETT_LOCI, GERAET_LOCI,
+  START, KOSTEN, RUF, GEBAEUDE, KONTOR_VERKAUFSBONUS, GERAETE, PIGMENT_LOCI, MUSTER_LOCI, SKELETT_LOCI, ELEMENT_LOCI, WESEN_LOCI, GERAET_LOCI,
   FACHGEBIETE, SPANNE_JE_STUFE, STALLBURSCHE, KUNDSCHAFTERIN_ID,
   PERSONAL_KANDIDATEN, PERSONAL_ENTWICKLUNG, FORTBILDUNG, COACH, MARKT, TRAININGSANLAGE, ANLAGE_DER_DISZIPLIN, type GebaeudeDef, type GebaeudeStufe, type GeraetDef, type PersonalKandidat,
 } from './daten/wirtschaft.ts';
@@ -337,6 +337,11 @@ export {
   type SichtbareInfo, type WertAnzeige, type TraegerAnzeige, type BekannterGenotyp, type Prognose, type LocusPrognose,
   type Verweis, type BindungsAnzeige, type EigenheitAnzeige,
 } from './wissen.ts';
+export {
+  codex,
+  type CodexArt, type CodexHybrid, type CodexFarbschlag, type CodexAllel, type CodexLocus, type CodexGenGruppe, type CodexBesonderheit,
+  type CodexZaehler, type CodexInfo,
+} from './codex.ts';
 export {
   serialisiere, deserialisiere, migriere, MIGRATIONEN, AELTESTE_LADBARE_VERSION, type Migration,
 } from './speichern.ts';

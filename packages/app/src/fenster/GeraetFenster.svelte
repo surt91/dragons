@@ -7,8 +7,8 @@
 -->
 <script lang="ts">
   import {
-    ERBKRANKHEITEN, GERAETE, type GeraetId, LEISTUNGSATTRIBUTE, type LocusId, MUSTER_LOCI, PIGMENT_LOCI, SKELETT_LOCI, belegteStellplaetze,
-    bruthausInfo, eigeneDrachen, geraetPreis, istZuchtreif, kapazitaet, kaufeGeraet, pruefeGeraetekauf, sichtbareInfo, zuchtnotizbuch,
+    ELEMENT_LOCI, ERBKRANKHEITEN, GERAETE, type GeraetId, LEISTUNGSATTRIBUTE, type LocusId, MUSTER_LOCI, PIGMENT_LOCI, SKELETT_LOCI, WESEN_LOCI,
+    belegteStellplaetze, bruthausInfo, eigeneDrachen, geraetPreis, istZuchtreif, kapazitaet, kaufeGeraet, pruefeGeraetekauf, sichtbareInfo, zuchtnotizbuch,
   } from '@drachen/kern';
   import Fenster from './Fenster.svelte';
   import PrognoseTeil from './PrognoseTeil.svelte';
@@ -59,6 +59,14 @@
     skelettspiegel: {
       art: 'gene', bereich: 'Körperbau und Kopf', breite: 'breit', kurz: true, mitKopf: true,
       gruppen: [{ titel: 'Bauplan', loci: BAUPLAN_LOCI }, { titel: 'Kopf', loci: KOPF_LOCI }],
+    },
+    elementarResonator: {
+      art: 'gene', bereich: 'Element und Drüse', breite: 'breit', kurz: false, mitKopf: true,
+      gruppen: [{ loci: ELEMENT_LOCI }],
+    },
+    gemuetspendel: {
+      art: 'gene', bereich: 'Wesensgene', breite: 'voll', kurz: true, mitKopf: true,
+      gruppen: [{ loci: WESEN_LOCI }],
     },
     erbfolgeAbakus: { art: 'abakus', bereich: 'mögliche Kinder', breite: 'breit' },
     schierlampe: { art: 'schierlampe', bereich: 'Eier im Bruthaus', breite: 'breit' },

@@ -41,7 +41,9 @@ describe('Vorführstände der Zucht', () => {
     expect(ei.schierlampe).not.toBeNull();
     expect(ei.potenzial).not.toBeNull();
     expect(ei.erbkrankheiten).not.toBeNull();
-    expect(new Set(ei.gene.map((g) => g.geraet))).toEqual(new Set(['pigmentprisma', 'musterlinse', 'skelettspiegel']));
+    expect(new Set(ei.gene.map((g) => g.geraet))).toEqual(
+      new Set(['pigmentprisma', 'musterlinse', 'skelettspiegel', 'elementarResonator', 'gemuetspendel']),
+    );
   });
 
   it('„erwachsen“: das Jungtier der Kinderstube ist erwachsen, die Entscheidung steht an', () => {

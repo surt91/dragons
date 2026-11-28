@@ -26,6 +26,7 @@
     {/each}
   </ul>
   {#snippet fuss()}
+    <button class="knopf leise" type="button" onclick={() => oberflaeche.oeffne({ art: 'codex' })}>Codex …</button>
     <button class="knopf leise" type="button" onclick={() => oberflaeche.oeffne({ art: 'ausbau', gebaeude: 'labor' })}>Labor ausbauen …</button>
     <button class="knopf leise" type="button" onclick={() => oberflaeche.oeffne({ art: 'gesinde' })}>Personal suchen …</button>
     <button class="knopf" type="button" onclick={schliessen}>Schließen</button>

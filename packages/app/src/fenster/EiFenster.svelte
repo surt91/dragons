@@ -89,6 +89,8 @@
     knochenleuchte: 'blitz',
     musterlinse: 'muster',
     skelettspiegel: 'haltung',
+    elementarResonator: 'flamme',
+    gemuetspendel: 'stern',
   } as const satisfies Readonly<Record<GeraetId, string>>;
 
   /** Genotyp-Geräte, die am Ei ihren Bereich zeigen (abgeleitet aus `GERAET_LOCI`). */

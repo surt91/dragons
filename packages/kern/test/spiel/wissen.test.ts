@@ -125,16 +125,12 @@ describe('Geräte und Wissenschaftler', () => {
 
   it('Genotyp-Fachleute werden über GERAET_LOCI ausgewertet (Stufe 1–3, eigene Tiere, Gerät/Zertifikat vorrangig)', () => {
     const { s, w } = gestuetMitTraeger();
-    const fachgebiete = {
-      ...FACHGEBIETE,
-      farbkundler: { name: 'Farbkundler', deckt: 'pigmentprisma' as const },
-      anatomin: { name: 'Anatomin', deckt: 'skelettspiegel' as const },
-    };
-    const mitFach = (fach: string, stufe: number): Spielstand => ({
+    const fachgebiete = FACHGEBIETE;
+    const mitFach = (fach: keyof typeof FACHGEBIETE, stufe: number): Spielstand => ({
       ...s,
       personal: [
         ...s.personal,
-        { id: `${fach}-${stufe}`, name: `${fach} ${stufe}`, rolle: 'wissenschaftler', fach: fach as never, stufe, gehalt: 20 },
+        { id: `${fach}-${stufe}`, name: `${fach} ${stufe}`, rolle: 'wissenschaftler', fach, stufe, gehalt: 20 },
       ],
     });
 
@@ -168,7 +164,7 @@ describe('Geräte und Wissenschaftler', () => {
 
   it('FACHGEBIETE nennen grammatikalisch fertige Gerätetexte und PROGNOSE_LOCI deckt GERAET_LOCI ab', () => {
     for (const fach of Object.values(FACHGEBIETE)) {
-      expect(fach.geraetText).toContain(GERAETE[fach.deckt].name);
+      for (const g of fach.deckt) expect(fach.geraetText).toContain(GERAETE[g].name);
       expect(fach.geraetText).toMatch(/^(der|die|das) /);
     }
     expect(SPANNE_JE_STUFE[1]!.genotyp).toBeGreaterThan(0);

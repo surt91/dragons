@@ -111,7 +111,7 @@ function fachFuerGeraet(
   for (const p of stand.personal) {
     if (p.rolle !== 'wissenschaftler' || !p.fach || personalAbwesend(stand, p)) continue;
     const def = fachgebiete[p.fach];
-    if (def?.deckt !== geraet) continue;
+    if (!def?.deckt.includes(geraet)) continue;
     if (!beste || p.stufe > beste.stufe) beste = { stufe: p.stufe, fachName: def.name };
   }
   return beste;
@@ -431,7 +431,7 @@ export function sichtbareInfo(
         : d.kinderstube ? 'kinderstube'
           : u.notunterbringung.includes(d.id) ? 'notunterbringung' : 'box';
   const halterDef = d.beiHalter ? HALTER.find((h) => h.id === d.beiHalter!.id) : undefined;
-  const potenzialBekannt = genauigkeit(stand, 'knochenleuchte', d)?.art === 'exakt';
+  const potenzialBekannt = genauigkeit(stand, 'knochenleuchte', d) !== null;
   const legepauseBis = d.geschlecht === 'weiblich' && d.letztesGelege !== null && stand.woche - d.letztesGelege < BRUT.legepause
     ? d.letztesGelege + BRUT.legepause : null;
   const vorlieben = d.vorlieben;

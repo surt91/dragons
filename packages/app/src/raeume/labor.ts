@@ -36,13 +36,19 @@ export const LABOR_GERAETE = {
   knochenleuchte: { bild: 'labor/knochenleuchte', aktion: 'Potenzial ansehen', standort: 'tisch' },
   musterlinse: { bild: 'labor/musterlinse', aktion: 'Mustergene ansehen', standort: 'tisch' },
   skelettspiegel: { bild: 'labor/skelettspiegel', aktion: 'Körperbau ansehen', standort: 'tisch' },
+  elementarResonator: { bild: 'labor/elementarResonator', aktion: 'Elementgene ansehen', standort: 'tisch' },
+  gemuetspendel: { bild: 'labor/gemuetspendel', aktion: 'Wesensgene ansehen', standort: 'tisch' },
 } as const satisfies Readonly<Record<LaborGeraet, LaborGeraetDef>>;
 
-/** Bild je Fachgebiet; solange `labor/talentspaeher` fehlt, steht der Farbkundler aus dem Spike stellvertretend da. */
+/** Bild je Fachgebiet; solange Raum-Sprites fehlen, steht eine verwandte Figur als Platzhalter da. */
 export const WISSENSCHAFTLER_BILD: Readonly<Record<WissenschaftlerFach, { readonly bild: string; readonly stellvertreter: boolean }>> = {
   tieraerztin: { bild: 'labor/tieraerztin', stellvertreter: false },
+  farbkundler: { bild: 'labor/farbkundler', stellvertreter: false },
   get talentspaeher() {
     return gibtBild('labor/talentspaeher') ? { bild: 'labor/talentspaeher', stellvertreter: false } : { bild: 'labor/farbkundler', stellvertreter: true };
+  },
+  get anatomin() {
+    return gibtBild('labor/anatomin') ? { bild: 'labor/anatomin', stellvertreter: false } : { bild: 'labor/tieraerztin', stellvertreter: true };
   },
 };
 

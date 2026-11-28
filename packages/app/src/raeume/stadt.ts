@@ -20,6 +20,8 @@ const GERAET_BILD = {
   knochenleuchte: LABOR_GERAETE.knochenleuchte.bild,
   musterlinse: LABOR_GERAETE.musterlinse.bild,
   skelettspiegel: LABOR_GERAETE.skelettspiegel.bild,
+  elementarResonator: LABOR_GERAETE.elementarResonator.bild,
+  gemuetspendel: LABOR_GERAETE.gemuetspendel.bild,
   schierlampe: 'labor/schierlampe',
 } as const satisfies Record<GeraetId, string>;
 

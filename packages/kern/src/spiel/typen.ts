@@ -53,8 +53,8 @@ export type FutterId = 'hammel' | 'fisch' | 'kohle' | 'erz' | 'beeren';
 export type Naehrstoff = 'protein' | 'fett' | 'mineralien' | 'pigmente' | 'element';
 export type GeraetId =
   | 'messstand' | 'pigmentprisma' | 'blutprobenkasten' | 'erbfolgeAbakus' | 'schierlampe'
-  | 'knochenleuchte' | 'musterlinse' | 'skelettspiegel';
-export type WissenschaftlerFach = 'talentspaeher' | 'tieraerztin';
+  | 'knochenleuchte' | 'musterlinse' | 'skelettspiegel' | 'elementarResonator' | 'gemuetspendel';
+export type WissenschaftlerFach = 'talentspaeher' | 'tieraerztin' | 'farbkundler' | 'anatomin';
 
 /**
  * Schwierigkeitsgrad eines Spiels (Code-Review F13, `SCHWIERIGKEITEN` in `daten/schwierigkeit.ts`), beim Spielstart als

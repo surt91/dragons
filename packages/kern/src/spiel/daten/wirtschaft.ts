@@ -208,6 +208,9 @@ export const GERAETE: Readonly<Record<GeraetId, GeraetDef>> = {
   knochenleuchte: { id: 'knochenleuchte', name: 'Knochenleuchte', preis: 450, zeigt: 'das Potenzial eines Drachen', ort: 'labor', stellplaetze: 2, amEi: true },
   musterlinse: { id: 'musterlinse', name: 'Musterlinse', preis: 350, zeigt: 'die Gene für das Muster', ort: 'labor', stellplaetze: 1, amEi: true },
   skelettspiegel: { id: 'skelettspiegel', name: 'Skelettspiegel', preis: 400, zeigt: 'die Gene für Körperbau und Kopf, auch verdeckte', ort: 'labor', stellplaetze: 2, amEi: true },
+  // 1.0-Ausbau (vorläufig, abzunehmen): insgesamt 14 Labor-Stellplätze für alle 9 Laborgeräte.
+  elementarResonator: { id: 'elementarResonator', name: 'Elementar-Resonator', preis: 400, zeigt: 'die Gene für Element und Drüse', ort: 'labor', stellplaetze: 1, amEi: true },
+  gemuetspendel: { id: 'gemuetspendel', name: 'Gemütspendel', preis: 350, zeigt: 'die Gene für das Wesen', ort: 'labor', stellplaetze: 1, amEi: true },
 };
 
 /** Loci, die das Pigmentprisma zeigt. */
@@ -216,25 +219,34 @@ export const PIGMENT_LOCI = ['HUE', 'SAT', 'MEL', 'ALB', 'IRI'] as const;
 export const MUSTER_LOCI = ['PAT', 'PSCALE', 'PCONT'] as const;
 /** Loci, die der Skelettspiegel zeigt (Bauplan und Kopf). */
 export const SKELETT_LOCI = ['LIMB', 'WING', 'WSPAN', 'WSHAPE', 'BODY', 'DORS', 'TAIL', 'HEAD', 'HORN', 'SNOUT', 'CREST'] as const;
+/** Loci, die der Elementar-Resonator zeigt (Element und Drüse). */
+export const ELEMENT_LOCI = ['ELEM', 'GLAND'] as const;
+/** Loci, die das Gemütspendel zeigt (Wesens-Gene). */
+export const WESEN_LOCI = ['AGGR', 'INT', 'HIRN', 'CALM', 'BRAVE', 'AMBI'] as const;
 
 /** Welche Loci ein Gerät als Genotyp zeigt (Knochenleuchte und Blutprobenkasten zeigen Anlagen bzw. Trägerstatus). */
 export const GERAET_LOCI: Readonly<Partial<Record<GeraetId, readonly LocusId[]>>> = {
   pigmentprisma: PIGMENT_LOCI,
   musterlinse: MUSTER_LOCI,
   skelettspiegel: SKELETT_LOCI,
+  elementarResonator: ELEMENT_LOCI,
+  gemuetspendel: WESEN_LOCI,
 };
 
 export interface FachgebietDef {
   readonly name: string;
-  readonly deckt: GeraetId;
-  /** Grammatikalisch fertiger Gerätetext mit Artikel im Nominativ (z. B. „der Messstand“, „das Pigmentprisma“). */
+  /** Gerätebereiche, die diese Fachkraft abdeckt (ein Wissenschaftler kann mehrere Bereiche vereinen). */
+  readonly deckt: readonly GeraetId[];
+  /** Grammatikalisch fertiger Gerätetext (z. B. „der Messstand“, „Pigmentprisma und Musterlinse“). */
   readonly geraetText: string;
 }
 
-/** Was ein Wissenschaftler abdeckt (entspricht einem Gerät). */
+/** Was ein Wissenschaftler abdeckt (entspricht einem oder mehreren Geräten). */
 export const FACHGEBIETE = {
-  talentspaeher: { name: 'Talentspäher', deckt: 'messstand', geraetText: 'der Messstand' },
-  tieraerztin: { name: 'Tierärztin', deckt: 'blutprobenkasten', geraetText: 'der Blutprobenkasten' },
+  talentspaeher: { name: 'Talentspäher', deckt: ['messstand'], geraetText: 'der Messstand' },
+  tieraerztin: { name: 'Tierärztin', deckt: ['blutprobenkasten'], geraetText: 'der Blutprobenkasten' },
+  farbkundler: { name: 'Farbkundler', deckt: ['pigmentprisma', 'musterlinse'], geraetText: 'das Pigmentprisma und die Musterlinse' },
+  anatomin: { name: 'Anatomin', deckt: ['skelettspiegel', 'knochenleuchte'], geraetText: 'der Skelettspiegel und die Knochenleuchte' },
 } as const satisfies Readonly<Record<WissenschaftlerFach, FachgebietDef>>;
 
 /** Breite der Spannen bzw. Sicherheit (Genotyp) je Wissenschaftler-Stufe (Stufe 3 = exakt). */
@@ -288,6 +300,9 @@ export const PERSONAL_KANDIDATEN: readonly PersonalKandidat[] = [
   { id: 'talentspaeher-rudi', name: 'Talentspäher Rudi', rolle: 'wissenschaftler', fach: 'talentspaeher', stufe: 1, maxStufe: 2, gehalt: 12, handgeld: 50 },
   { id: 'talentspaeherin-marga', name: 'Talentspäherin Marga', rolle: 'wissenschaftler', fach: 'talentspaeher', stufe: 3, maxStufe: 3, gehalt: 35, handgeld: 250 },
   { id: 'tieraerztin-hella', name: 'Tierärztin Hella', rolle: 'wissenschaftler', fach: 'tieraerztin', stufe: 2, maxStufe: 3, gehalt: 22, handgeld: 120 },
+  // 1.0-Fachleute (Namen und Werte vorläufig, abzunehmen).
+  { id: 'farbkundler-lorenz', name: 'Farbkundler Lorenz', rolle: 'wissenschaftler', fach: 'farbkundler', stufe: 2, maxStufe: 3, gehalt: 24, handgeld: 140 },
+  { id: 'anatomin-verena', name: 'Anatomin Verena', rolle: 'wissenschaftler', fach: 'anatomin', stufe: 2, maxStufe: 3, gehalt: 26, handgeld: 160 },
   // Werte vorläufig, abzunehmen (Entscheidung 2026-11-25).
   KUNDSCHAFTERIN_DEF,
 ];

@@ -226,9 +226,12 @@ export const KATALOG = {
   skelettspiegel: e('labor', 'Skelettspiegel', 'Zeigt die Gene für Körperbau und Kopf, auch verdeckte.'),
   knochenleuchte: e('labor', 'Knochenleuchte', 'Zeigt das Potenzial der Werte, also wie stark ein Drache höchstens werden kann.', ['potenzial']),
   blutprobenkasten: e('labor', 'Blutprobenkasten', 'Zeigt, ob ein Drache Träger einer Erbkrankheit ist.', ['erbkrankheit']),
+  elementarResonator: e('labor', 'Elementar-Resonator', 'Zeigt die Element- und Drüsengene eines Drachen, auch verdeckte Anlagen.', ['labor']),
+  gemuetspendel: e('labor', 'Gemütspendel', 'Zeigt die Wesens-Gene: Mut, Gelassenheit, Aggression, Ehrgeiz und Intelligenz.', ['wesen']),
   erbfolgeAbakus: e('labor', 'Erbfolge-Abakus', 'Sagt für eine Verpaarung voraus, wie die Kinder aussehen können. Er rechnet nur mit bekannten Genen.'),
   schierlampe: e('labor', 'Schierlampe', 'Leuchtet ins Ei: Geschlecht, Vitalität und Elementanlage. Mit ihr zeigen die Laborgeräte ihren Bereich schon im Ei.'),
   wissenschaftler: e('labor', 'Wissenschaftler', 'Zeigt, was ein Gerät zeigt, auch ohne das Gerät. Anfänger nennen eine Spanne, Experten den genauen Wert.'),
+  codex: e('labor', 'Codex', 'Das Sammelbuch deines Labors. Es hält alle Arten, Hybride, Farbschläge, untersuchten Allele und Mutationen fest, die dein Gestüt bisher kennengelernt hat.'),
 
   // ------------------------------------------------------------ Gestüt und Geld
   gold: e('gestuet', 'Gold', 'Dein Geld liegt in der Truhe. Futter, Unterhalt und Personal kosten jede Woche.'),

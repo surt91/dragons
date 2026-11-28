@@ -14,9 +14,10 @@ export function zuechterBild(rivale: RivaleId): string | undefined {
   return gibtBild(`portraets/zuechter-${rivale}`) ? `portraets/zuechter-${rivale}` : undefined;
 }
 
-/** Bild für das Porträt: gemaltes Porträt (`portraets/<id>`), sonst Ausschnitt der Figur, sonst keines (Platzhalter). */
+/** Bild für das Porträt: gemaltes Porträt (`portraets/<id>` oder `portraets/<fach>`), sonst Figur, sonst Platzhalter. */
 export function personBild(p: Pick<Personal, 'id' | 'fach'>): string | undefined {
   if (gibtBild(`portraets/${p.id}`)) return `portraets/${p.id}`;
+  if (p.fach && gibtBild(`portraets/${p.fach}`)) return `portraets/${p.fach}`;
   if (p.fach) return WISSENSCHAFTLER_BILD[p.fach].bild;
   return gibtBild(`figuren/${p.id}`) ? `figuren/${p.id}` : undefined;
 }
@@ -40,9 +41,10 @@ export function wirkungText(p: PersonArt): string {
     case 'wissenschaftler': {
       const fach = p.fach ? FACHGEBIETE[p.fach] : undefined;
       if (!fach) return '';
-      const genau = p.stufe >= 3 ? 'genau' : GERAET_LOCI[fach.deckt] ? 'als Einschätzung' : 'als Spanne';
+      const genau = p.stufe >= 3 ? 'genau' : fach.deckt.some((g) => Boolean(GERAET_LOCI[g])) ? 'als Einschätzung' : 'als Spanne';
+      const verb = fach.deckt.length > 1 ? 'zeigen' : 'zeigt';
       const zusatz = p.fach === 'tieraerztin' ? ' Verkürzt zudem die Schonung nach einer Blessur.' : '';
-      return `Zeigt, was ${fach.geraetText} zeigt, ${genau}.${zusatz}`;
+      return `Zeigt, was ${fach.geraetText} ${verb}, ${genau}.${zusatz}`;
     }
     case 'kundschafter': return 'Begleitet Drachen auf Expeditionen und hebt die Erfolgsaussicht.';
     default: return p.rolle satisfies never;

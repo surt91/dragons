@@ -16,6 +16,7 @@ import AusflugFenster from './AusflugFenster.svelte';
 import BauplaeneFenster from './BauplaeneFenster.svelte';
 import BindungsmomentFenster from './BindungsmomentFenster.svelte';
 import BriefFenster from './BriefFenster.svelte';
+import CodexFenster from './CodexFenster.svelte';
 import DeckkatalogFenster from './DeckkatalogFenster.svelte';
 import EiFenster from './EiFenster.svelte';
 import EierkisteFenster from './EierkisteFenster.svelte';
@@ -134,6 +135,7 @@ const FENSTER: { readonly [A in FensterArt]: Eintrag<A> } = {
   paarung: (f, schliessen) => zeige(PaarungFenster, { mutter: f.mutter, vater: f.vater, schliessen }),
   geraet: (f, schliessen) => zeige(GeraetFenster, { geraet: f.geraet, schliessen }),
   geraete: (_, schliessen) => zeige(GeraeteFenster, { schliessen }),
+  codex: (_, schliessen) => zeige(CodexFenster, { schliessen }),
   zuchtbuch: (f, schliessen) => zeige(ZuchtbuchFenster, { drachenId: f.drachenId, reiter: f.reiter, schliessen }),
   deckkatalog: (f, schliessen) => zeige(DeckkatalogFenster, { mutter: f.mutter, schliessen }),
   farbschlag: (f, schliessen) => zeige(FarbschlagFenster, { artId: f.artId, schliessen }),

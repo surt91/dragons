@@ -22,6 +22,8 @@
   const GRUSS_NACH_ID: Readonly<Partial<Record<string, string>>> = {
     [STALLBURSCHE.id]: '„Die Tröge sind voll, und Eure Starts führe ich gern.“',
     'tieraerztin-hella': '„Erbkrankheiten verraten sich mir meist schon am Blut – und nach einer Blessur bringe ich Eure Tiere schneller wieder auf die Beine.“',
+    'farbkundler-lorenz': '„Jeder Schimmer und jedes Muster hinterlässt eine Spur im Gefieder – ich lese Euch Farbe und Zeichnung direkt ab.“',
+    'anatomin-verena': '„Knochenbau, verborgene Flügelanlagen und das Potenzial eines Tiers zeigen sich mir schon am Wuchs.“',
     [KUNDSCHAFTERIN_ID]: '„Ich kenne die Pässe und Inseln – sagt Bescheid, wenn ein Drache ausziehen soll.“',
   };
 

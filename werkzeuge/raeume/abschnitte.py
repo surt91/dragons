@@ -226,6 +226,9 @@ def _tz_inhalt(a: str, s: int) -> str:
                          "completely empty; on the right a wooden treasure chest with a rounded barrel lid spanning its whole width and brass bands "
                          "standing on the floor with its back against the wall panelling. The wall above the chest of "
                          "drawers stays free."),
+        "nische": ("A solemn row of seven slender, matching square pedestals of dark walnut with gilded top edges, "
+                   "standing evenly spaced on the floor in front of the wall exactly where the seven blocks show them, "
+                   "each with a flat, completely empty top. The wall above the pedestals stays free."),
         "anbau-probe": "Only the bare wall.",
     }
     return teile[a] + _tz_leuchter(a, s) + TZ_PILASTER[s] + TZ_LEER

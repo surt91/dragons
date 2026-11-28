@@ -623,6 +623,7 @@ TZ_LEUCHTER = {
     "ehrenhalle": {1: [210, 790], 2: [210, 790], 3: [210, 790]},
     "vitrine": {1: [400], 2: [400], 3: [400]},
     "erinnerungen": {1: [790], 2: [790], 3: [790]},
+    "nische": {1: [500], 2: [500], 3: [500]},
     "anbau-probe": {1: [300], 2: [300], 3: [300]},
 }
 
@@ -707,6 +708,14 @@ def _trophaeenzimmer(abschnitt: str, stufe: int, breite: int = 0, nur_moebel: bo
                   (MOEBEL, _rechteck(mx - pb / 2 + 14, boden - ph + 20, mx + pb / 2 - 14, boden - 24)),
                   (NUSS_DUNKEL, _rechteck(mx - pb / 2, boden - ph, mx + pb / 2, boden - ph + 20)),
                   (GOLD, _rechteck(mx - pb / 2 + 4, boden - ph + 16, mx + pb / 2 - 4, boden - ph + 20))]
+    if "sockel" in moebel:                                                     # sieben Sockel der Bannstücke (ADR 0032)
+        mitten, boden = moebel["sockel"]
+        sb, sh = 84, 160
+        for mx in mitten:
+            f += [(NUSS_DUNKEL, _rechteck(mx - sb / 2, boden - 18, mx + sb / 2, boden)),
+                  (MOEBEL, _rechteck(mx - sb / 2 + 8, boden - sh + 16, mx + sb / 2 - 8, boden - 18)),
+                  (NUSS_DUNKEL, _rechteck(mx - sb / 2, boden - sh, mx + sb / 2, boden - sh + 16)),
+                  (GOLD, _rechteck(mx - sb / 2 + 3, boden - sh + 12, mx + sb / 2 - 3, boden - sh + 16))]
     if "schubladenschrank" in moebel:
         x0, y0, x1, y1 = moebel["schubladenschrank"]
         f += [(NUSS_DUNKEL, _rechteck(x0, y0, x1, y1 - 14)), (MOEBEL, _rechteck(x0 - 12, y0 - 10, x1 + 12, y0 + 8))]

@@ -5168,6 +5168,24 @@
     "breite": 642,
     "hoehe": 383
   },
+  "trophaeenzimmer/nische-1": {
+    "datei": "trophaeenzimmer/nische-1.webp",
+    "art": "hintergrund",
+    "breite": 1000,
+    "hoehe": 900
+  },
+  "trophaeenzimmer/nische-2": {
+    "datei": "trophaeenzimmer/nische-2.webp",
+    "art": "hintergrund",
+    "breite": 1000,
+    "hoehe": 900
+  },
+  "trophaeenzimmer/nische-3": {
+    "datei": "trophaeenzimmer/nische-3.webp",
+    "art": "hintergrund",
+    "breite": 1000,
+    "hoehe": 900
+  },
   "trophaeenzimmer/plakette": {
     "datei": "trophaeenzimmer/plakette.webp",
     "art": "sprite",

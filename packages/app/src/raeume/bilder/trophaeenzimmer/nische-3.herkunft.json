@@ -1,0 +1,84 @@
+{
+  "raum": "trophaeenzimmer",
+  "stufe": 3,
+  "abschnitt": "nische",
+  "seed": 4,
+  "stem": "s4",
+  "verfahren": "wandvorlage",
+  "wandvorlage": {
+    "datei": "werkzeuge/raeume/vorlagen/trophaeenzimmer-wand-3.webp",
+    "blob": "fa4fb86118d6b8cbdd002eb912f6c625ecaafa5b",
+    "x": 3800
+  },
+  "kontext": null,
+  "arbeitsgroesse": [
+    1024,
+    928
+  ],
+  "stil": "papier-federaquarell",
+  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+  "prompt": "This picture shows the bare wall of a magnificent royal trophy hall in a palace, already finished, with a few rough flat blocks of colour in front of it. Turn the blocks into finished furniture and lamps with exactly the layout and proportions of the blocks, drawn in exactly the same technique, colours and light as the wall. A solemn row of seven slender, matching square pedestals of dark walnut with gilded top edges, standing evenly spaced on the floor in front of the wall exactly where the seven blocks show them, each with a flat, completely empty top. The wall above the pedestals stays free. A large crystal chandelier with many candles hangs from the ceiling exactly where the blocks show. Near the left and the right end two gilded pilasters with carved capitals stand against the wall. The wall above the furniture stays bare wallpaper: no pictures, no frames, no hooks, no lighter patches. Everything is empty: no trophies, no cups, no objects, no candlesticks on the furniture, no people, no animals, no signs, no lettering. Keep the wall exactly as it is, with exactly the same colours and brightness: the wallpaper, the ceiling, the mouldings, the panelling and the floor stay unchanged; only add soft contact shadows where furniture stands. Same hand-coloured pen drawing: warm brown ink line work with fine hatching, transparent watercolour washes and cream paper left open for the lights; no opaque paint, no smooth digital shading, no white borders or white outlines around anything.",
+  "dauer": 4.1,
+  "werkzeug": "werkzeuge/raeume/abschnitte.py",
+  "ausgleich": {
+    "matrix": [
+      [
+        0.99471,
+        0.00529,
+        -1.15776
+      ],
+      [
+        -0.00039,
+        0.97017,
+        13.32755
+      ]
+    ],
+    "rest": {
+      "wiedergefunden": 0.944,
+      "versatz_median_px": 1.0,
+      "versatz_p90_px": 3.0,
+      "anteil_bis_3px": 0.87
+    },
+    "nieten": []
+  },
+  "farbe": {
+    "faktor_mittel": [
+      1.096,
+      0.975,
+      1.081
+    ],
+    "faktor_spanne": [
+      0.728,
+      1.313
+    ]
+  },
+  "schnitt": {
+    "links": {
+      "spalten": [
+        13,
+        47
+      ],
+      "abweichung": 278.2
+    },
+    "rechts": {
+      "spalten": [
+        2,
+        47
+      ],
+      "abweichung": 278.3
+    }
+  },
+  "messung": {
+    "kanten": {},
+    "aus_raster": [],
+    "papierrand": {
+      "links": -1.3,
+      "rechts": 3.3
+    },
+    "farbflaechen": {},
+    "saettigung": 0.631,
+    "helligkeit": 154.9
+  },
+  "geliefert": "2026-11-28",
+  "webp_qualitaet": 82
+}

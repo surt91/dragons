@@ -22,7 +22,7 @@
  * Rahmens, `h` = Rahmenhöhe), `wandstueck-<id>`. Flächen: `pokalschrank`, `vitrine`, `ehrenplatz-1…n` (Podest),
  * `schubladenschrank`, `truhe`, `tuer`. Keine Masken.
  */
-import { type Rasterlage, type Rastermass, type Spielstand, TROPHAEENZIMMER_STUFEN, type WandstueckId } from '@drachen/kern';
+import { BESONDERE_FUNDSTUECKE, type FundstueckDef, type Rasterlage, type Rastermass, type Spielstand, TROPHAEENZIMMER_STUFEN, type WandstueckId } from '@drachen/kern';
 import { gibtBild, istPlatzhalter } from '../bilder.ts';
 import type { Anker, Kachel, Polygon, Variante } from '../typen.ts';
 import type { Raster } from '../../lib/trophaeenzimmer.ts';
@@ -46,6 +46,9 @@ export const RAND = 8;
 
 /** Podest eines Ehrenplatzes: Breite und Höhe (Boden bis Oberkante, auf der das Stück steht). */
 export const PODEST = { breite: 170, hoehe: 240 } as const;
+
+/** Sockel in der Nische der Bannstücke (ADR 0032): sieben Plätze nebeneinander. */
+export const SOCKEL = { breite: 84, hoehe: 160 } as const;
 
 export const WANDPLATZ = { breite: 150, hoehe: 140 } as const;
 
@@ -85,10 +88,12 @@ export type Moebel =
   /** Wandstück mit festem Platz (Fuß und Höhe des gemalten Bilds). */
   | { readonly art: 'wandstueck'; readonly id: WandstueckId; readonly x: number; readonly y: number; readonly h: number }
   /** Wandplatz für Wilddrachenhorn und wandtaugliche Trophäen, frei je Kontor-Stufe. */
-  | { readonly art: 'wandplatz'; readonly platz: number; readonly abStufe: number; readonly x: number; readonly y: number };
+  | { readonly art: 'wandplatz'; readonly platz: number; readonly abStufe: number; readonly x: number; readonly y: number }
+  /** Sieben Sockel für die Bannstücke des Fahlen (ADR 0032). */
+  | { readonly art: 'sockel'; readonly mitten: readonly number[]; readonly boden: number };
 
 /** Wann es einen Abschnitt gibt; jede Bedingung folgt aus dem Spielstand. */
-export type AbschnittBedingung = { readonly art: 'immer' };
+export type AbschnittBedingung = { readonly art: 'immer' } | { readonly art: 'bannstueck' };
 
 export interface Abschnitt {
   readonly id: string;
@@ -135,12 +140,19 @@ export const ABSCHNITTE: readonly Abschnitt[] = [
       { art: 'wandplatz', platz: 2, abStufe: 2, x: 795, y: 440 },
     ],
   },
+  {
+    id: 'nische', breite: 1000, bild: 'trophaeenzimmer/nische', bedingung: { art: 'bannstueck' },
+    moebel: [
+      { art: 'sockel', mitten: [152, 268, 384, 500, 616, 732, 848], boden: 810 },
+    ],
+  },
 ];
 
 export function gibtAbschnitt(stand: Spielstand, a: Abschnitt): boolean {
   switch (a.bedingung.art) {
     case 'immer': return true;
-    default: return a.bedingung.art satisfies never;
+    case 'bannstueck': return (stand.trophaeenzimmer?.fundstuecke ?? []).some((f) => (BESONDERE_FUNDSTUECKE[f.id] as FundstueckDef).bannstueck !== undefined);
+    default: return a.bedingung satisfies never;
   }
 }
 
@@ -229,6 +241,14 @@ function moebelEintragen(m: Moebel, x0: number, stufe: number, anker: Record<str
         x0 + m.x - WANDPLATZ.breite / 2, m.y - WANDPLATZ.hoehe, x0 + m.x + WANDPLATZ.breite / 2, m.y,
       );
       return;
+    case 'sockel':
+      m.mitten.forEach((mx, i) => {
+        const x = x0 + mx;
+        const oben = m.boden - SOCKEL.hoehe;
+        anker[`sockel-${i + 1}`] = { x, y: oben };
+        flaechen[`sockel-${i + 1}`] = rechteck(x - SOCKEL.breite / 2, oben, x + SOCKEL.breite / 2, m.boden);
+      });
+      return;
     default: m satisfies never;
   }
 }
@@ -249,8 +269,9 @@ export function zimmerVariante(stufe: number, abschnitte: readonly Abschnitt[]):
   }
   const platzhalter = kacheln.some((k) => !gibtBild(k.bild) || istPlatzhalter(k.bild));
   const zusatz = abschnitte.map((a) => a.id).join('+');
+  const grund = ABSCHNITTE.filter((a) => a.bedingung.art === 'immer').map((a) => a.id).join('+');
   return {
-    id: `trophaeenzimmer-${stufe}${zusatz === ABSCHNITTE.map((a) => a.id).join('+') ? '' : `-${zusatz}`}`,
+    id: `trophaeenzimmer-${stufe}${zusatz === grund ? '' : `-${zusatz}`}`,
     hintergrund: { standard: kacheln },
     breite: x,
     blickStart: 900,

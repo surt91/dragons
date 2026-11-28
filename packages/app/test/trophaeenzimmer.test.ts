@@ -229,6 +229,7 @@ describe('Raum aus Abschnitten', () => {
           case 'podeste': expect(zeile, ab.id).toContain(`"podeste": ([${m.jeStufe.map((l) => `[${l.join(', ')}]`).join(', ')}], ${m.boden})`); break;
           case 'wandstueck': expect(zeile, ab.id).toContain(`"${m.id}": (${m.x}, ${m.y}, ${m.h})`); break;
           case 'wandplatz': expect(zeile, ab.id).toContain(`(${m.platz}, ${m.abStufe}, ${m.x}, ${m.y})`); break;
+          case 'sockel': expect(zeile, ab.id).toContain(`"sockel": ([${m.mitten.join(', ')}], ${m.boden})`); break;
           default: m satisfies never;
         }
       }

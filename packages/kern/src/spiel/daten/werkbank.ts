@@ -79,7 +79,7 @@ export const REZEPTE = {
   },
   // L4 (ADR 0032, vorläufig): Bannstücke des Fahlen lösen.
   glockenKloeppel: {
-    name: 'Klöppel für die stumme Glocke schmieden',
+    name: 'Einen Glockenklöppel schmieden',
     text: 'Aus der alten Glockenspeise lässt sich ein neuer Klöppel gießen und schmieden, damit die Glocke wieder läutet.',
     fertigText: '{name} heizt die Esse, und der neue Klöppel erklingt hell. Die Kälte weicht von der Glocke.',
     zutaten: ['glockenbronze'], wochen: 0, esse: { odemKraftAb: 25 },

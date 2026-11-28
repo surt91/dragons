@@ -12,6 +12,7 @@
  * Fläche: `ausgang` (Weg vorn). Keine Masken.
  */
 import type { AnlageId } from '@drachen/kern';
+import { gibtBild } from '../bilder.ts';
 import type { Anker, Variante } from '../typen.ts';
 
 export const TRAININGSPLATZ_BREITE = 2800;
@@ -67,7 +68,12 @@ function stellplatzAnker(): Record<string, Anker> {
 
 export const TRAININGSPLATZ: Variante = {
   id: 'trainingsplatz',
-  hintergrund: { standard: 'trainingsplatz/trainingsplatz' },
+  hintergrund: {
+    standard: 'trainingsplatz/trainingsplatz',
+    ...(gibtBild('trainingsplatz/trainingsplatz-fruehling') ? { fruehling: 'trainingsplatz/trainingsplatz-fruehling' } : {}),
+    ...(gibtBild('trainingsplatz/trainingsplatz-herbst') ? { herbst: 'trainingsplatz/trainingsplatz-herbst' } : {}),
+    ...(gibtBild('trainingsplatz/trainingsplatz-winter') ? { winter: 'trainingsplatz/trainingsplatz-winter' } : {}),
+  },
   breite: TRAININGSPLATZ_BREITE,
   blickStart: MITTEN[1],
   weltmassstab: 0.36,

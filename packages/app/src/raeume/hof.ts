@@ -63,13 +63,15 @@ export function aufbauenHof(k: RaumKontext, v: Variante): Szene {
     });
   }
 
-  // Trainingsplatz (ADR 0022): erscheint mit der ersten gebauten Anlage; ein Bild für alle Stufen, im Winter verschneit
-  // (in situ gemalt, Anker je Fassung). Herbst und Frühling zeigen das Sommerbild: Wiese ist nicht freigestellt.
+  // Trainingsplatz (ADR 0022): erscheint mit der ersten gebauten Anlage; nutzt Jahreszeitenbilder, sobald vorhanden.
   if (trainingsplatz(s).sichtbar) {
-    const ankerId = winter ? 'trainingsplatz-winter' : 'trainingsplatz';
+    const zeitBild = jahreszeit === 'sommer' ? 'hof/trainingsplatz' : `hof/trainingsplatz-${jahreszeit}`;
+    const mitZeit = gibtBild(zeitBild);
+    const bildId = mitZeit ? zeitBild : (winter ? 'hof/trainingsplatz-winter' : 'hof/trainingsplatz');
+    const ankerId = v.anker[`trainingsplatz-${jahreszeit}`] && mitZeit ? `trainingsplatz-${jahreszeit}` : (winter ? 'trainingsplatz-winter' : 'trainingsplatz');
     const a = anker(v, ankerId);
     objekte.push({
-      art: 'bild', id: 'trainingsplatz', anker: ankerId, bild: `hof/${ankerId}`, x: a.x, y: a.y, ...(a.b !== undefined ? { b: a.b } : {}),
+      art: 'bild', id: 'trainingsplatz', anker: ankerId, bild: bildId, x: a.x, y: a.y, ...(a.b !== undefined ? { b: a.b } : {}),
       schatten: false, hotspot: { text: 'Trainingsplatz – betreten', aktion: zumRaum('trainingsplatz'), zeiger: 'gehen' },
     });
   }

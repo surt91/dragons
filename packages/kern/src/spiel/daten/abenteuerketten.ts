@@ -227,17 +227,17 @@ export const ABENTEUER = {
         passtZu: { wesen: ['vorsichtig', 'neugierig'] },
         wahl: [
           {
-            text: 'Die Glocke vorsichtig vom Balken lösen',
+            text: 'Die Glocke vom Balken lösen',
             ergebnis: {
-              text: 'Das alte Eisen gibt mit einem dumpfen Knacken nach. Ihr hebt die schwere Glocke herunter und findet daneben ein schweres Stück Glockenspeise. Da fällt ein langer, bleicher Schatten in den Hof.',
+              text: 'Das alte Eisen gibt mit einem dumpfen Knacken nach. Ihr hebt die schwere Glocke herunter und findet daneben ein Stück Glockenspeise. Da fällt ein bleicher Schatten in den Hof.',
               bindung: 1.5, gegenstand: 'glockenbronze', schliesstAb: true,
             },
           },
           {
-            text: 'Erst die Inschrift am Rand untersuchen',
+            text: 'Die Inschrift am Rand prüfen',
             oeffnetDurch: { art: 'wesen', zug: 'neugierig' },
             ergebnis: {
-              text: 'Zwischen dem Frost schimmern alte Zeichen aus der Zeit der Drachenreiter. {name} stößt einen abgebrochenen Bronzespan frei, ehe ihr die Glocke löst – da wird es eisig still im Hof.',
+              text: 'Zwischen dem Frost schimmern alte Zeichen der Drachenreiter. {name} stößt einen Bronzespan frei, ehe ihr die Glocke löst – da wird es eisig still.',
               bindung: 2, stimmung: 1, gegenstand: 'glockenbronze', schliesstAb: true,
             },
           },
@@ -252,17 +252,17 @@ export const ABENTEUER = {
         passtZu: { wesen: ['mutig', 'gelassen'] },
         wahl: [
           {
-            text: 'Schnell zum Ausgang in die Schlucht',
+            text: 'Schnell in die Schlucht fliehen',
             ergebnis: {
               text: 'Ihr weicht rückwärts zum Torbogen zurück. Der Fahle rührt sich nicht, doch die Kälte folgt euch bis an den Rand der Schlucht.',
               bindung: 1.5, erschoepfung: 0.03, schliesstAb: true,
             },
           },
           {
-            text: 'Ruhig stehen bleiben und den Blick erwidern',
+            text: 'Ruhig stehen bleiben',
             oeffnetDurch: { art: 'wesen', zug: 'gelassen' },
             ergebnis: {
-              text: '{name} senkt ruhig den Kopf. Für einen Atemzug wirkt der Fahle nicht drohend, sondern bloß unendlich müde. Dann zieht ihr still zur Schlucht hinaus.',
+              text: '{name} senkt ruhig den Kopf. Für einen Atemzug wirkt der Fahle nicht drohend, sondern bloß unendlich müde. Dann zieht ihr still hinaus.',
               bindung: 2.5, stimmung: 1, schliesstAb: true,
             },
           },
@@ -277,29 +277,29 @@ export const ABENTEUER = {
         passtZu: { wesen: ['mutig', 'ehrgeizig'] },
         wahl: [
           {
-            text: 'Mit der Glocke durch die Schlucht eilen',
+            text: 'Mit der Glocke hindurcheilen',
             probe: { art: 'disziplin', kulisse: 'schlucht', schwierigkeit: 38 },
             ergebnis: {
-              text: '{name} trägt die schwere Glocke sicher zwischen den Felsen hindurch ins Sonnenlicht. Ein erstes Bannstück ist geborgen – an der Werkbank lässt sich wohl ein neuer Klöppel schmieden.',
+              text: '{name} trägt die schwere Glocke sicher ins Sonnenlicht. Ein erstes Bannstück ist geborgen – an der Werkbank lässt sich ein neuer Klöppel schmieden.',
               bindung: 2.5, erfahrung: { disziplin: 'rennen', wert: 1 }, besonderesFundstueck: 'bannstueckGlocke', schliesstAb: true,
             },
             misslungen: {
-              text: 'Der Nebel nimmt euch die Sicht, und ihr stolpert über loses Geröll. Ihr entkommt sicher, doch die Glocke müsst ihr beim nächsten Ausflug noch einmal holen.',
+              text: 'Der Nebel nimmt euch die Sicht. Ihr entkommt sicher, doch die Glocke müsst ihr beim nächsten Ausflug noch einmal holen.',
               bindung: 0.5, erschoepfung: 0.04,
             },
           },
           {
-            text: 'Den sicheren Pfad am Rand nehmen',
+            text: 'Den sicheren Randpfad nehmen',
             ergebnis: {
-              text: 'Langsam, aber sicher führt {name} dich am Felsrand aus dem Nebel hinaus. Die stumme Glocke nehmt ihr mit ins Gestüt – an der Werkbank braucht sie einen neuen Klöppel.',
+              text: 'Langsam, aber sicher führt {name} dich aus dem Nebel hinaus. Die stumme Glocke nehmt ihr mit – an der Werkbank braucht sie einen Klöppel.',
               bindung: 1.5, erschoepfung: 0.04, besonderesFundstueck: 'bannstueckGlocke', schliesstAb: true,
             },
           },
           {
-            text: 'Geschickt über die schmalen Felsbänder gleiten',
+            text: 'Über die Felsbänder gleiten',
             oeffnetDurch: { art: 'wert', attribut: 'wendigkeit', ab: 50 },
             ergebnis: {
-              text: '{name} nutzt jeden Vorsprung mühelos und schwebt mit der Glocke aus der Kälte ins Warme. An der Werkbank lässt sich nun ein Klöppel schmieden.',
+              text: '{name} nutzt jeden Vorsprung mühelos und schwebt mit der Glocke ins Warme. An der Werkbank lässt sich nun ein Klöppel schmieden.',
               bindung: 3, stimmung: 1, erfahrung: { disziplin: 'rennen', wert: 1 }, besonderesFundstueck: 'bannstueckGlocke', schliesstAb: true,
             },
           },
@@ -321,14 +321,14 @@ export const ABENTEUER = {
         passtZu: { wesen: ['vorsichtig', 'mutig'] },
         wahl: [
           {
-            text: 'Die schwere Holztür öffnen und hinaufsteigen',
+            text: 'Die Holztür öffnen und hinaufsteigen',
             ergebnis: {
               text: 'Die Treppe knarrt unter euren Schritten. Je höher ihr steigt, desto kühler wird die Luft im Turm.',
               bindung: 1.5, schliesstAb: true,
             },
           },
           {
-            text: 'Zuerst um den Turm herumspähen',
+            text: 'Zuerst um den Turm spähen',
             oeffnetDurch: { art: 'wesen', zug: 'vorsichtig' },
             ergebnis: {
               text: '{name} prüft die Klippe und die Fensterbögen. Niemand ist im Turm, nur die seltsame Kälte aus der obersten Kammer.',
@@ -346,16 +346,16 @@ export const ABENTEUER = {
         passtZu: { wesen: ['neugierig', 'gelassen'] },
         wahl: [
           {
-            text: 'Die Laterne hinauf in die Galerie tragen',
+            text: 'Die Laterne hinauftragen',
             ergebnis: {
-              text: 'Der Griff ist kalt wie Wintereisen. {name} trägt die Laterne behutsam die letzten Stufen hinauf ins helle Licht der Laternenkammer.',
+              text: 'Der Griff ist kalt wie Wintereisen. {name} trägt die Laterne behutsam die letzten Stufen hinauf in die helle Laternenkammer.',
               bindung: 1.5, gegenstand: 'laternenkappe', schliesstAb: true,
             },
           },
           {
-            text: 'Die Laterne zuerst vorsichtig anhauchen',
+            text: 'Die Laterne vorsichtig anhauchen',
             ergebnis: {
-              text: 'Ein kleiner warmer Hauch von {name} lässt ein paar Tropfen vom Glas perlen. Oben in der sonnigen Galerie lässt sich das Eis wohl ganz lösen.',
+              text: 'Ein kleiner warmer Hauch von {name} lässt ein paar Tropfen vom Glas perlen. Oben in der Galerie lässt sich das Eis lösen.',
               bindung: 2, stimmung: 1, gegenstand: 'laternenkappe', schliesstAb: true,
             },
           },
@@ -365,34 +365,34 @@ export const ABENTEUER = {
         id: 'laterne-licht',
         ziel: 'kueste',
         titel: 'Wärme über dem Meer',
-        text: 'Oben in der hohen Glasgalerie weht salzige Seeluft herein. Auf dem Messingständer steht die Laterne – mit einem gezielten Funken oder an der Werkbank lässt sich ihr kaltes Licht wohl wandeln.',
+        text: 'Oben in der hohen Glasgalerie weht salzige Seeluft herein. Auf dem Messingständer steht die Laterne – mit einem gezielten Funken oder an der Werkbank lässt sich ihr Licht wandeln.',
         amSelbenTag: true,
         passtZu: { wesen: ['ehrgeizig', 'mutig'] },
         wahl: [
           {
-            text: 'Die Laterne sicher mit ins Gestüt nehmen',
+            text: 'Die Laterne mitnehmen',
             ergebnis: {
-              text: 'Ihr packt die Laterne sorgsam ein und steigt hinab zur Küste. An der Werkbank kann {name} sie in Ruhe mit warmem Odem entzünden.',
+              text: 'Ihr packt die Laterne sorgsam ein und steigt hinab. An der Werkbank kann {name} sie in Ruhe mit warmem Odem entzünden.',
               bindung: 2, besonderesFundstueck: 'bannstueckLaterne', schliesstAb: true,
             },
           },
           {
-            text: 'Die Laterne mit einem gezielten Funken wärmen',
+            text: 'Mit einem Funken wärmen',
             probe: { art: 'disziplin', kulisse: 'ranken', schwierigkeit: 36 },
             ergebnis: {
-              text: '{name} setzt einen feinen Funken genau an den Docht. Ein erster warmer Schimmer flackert auf – im Gestüt an der Werkbank vollendet ihr das Werk.',
+              text: '{name} setzt einen feinen Funken an den Docht. Ein erster warmer Schimmer flackert auf – an der Werkbank vollendet ihr das Werk.',
               bindung: 3, erfahrung: { disziplin: 'zielschiessen', wert: 1 }, besonderesFundstueck: 'bannstueckLaterne', schliesstAb: true,
             },
             misslungen: {
-              text: 'Der Funke streift nur das kalte Glas und erlischt. Ihr nehmt die Laterne lieber mit ins Gestüt, um sie an der Werkbank zu lösen.',
-              bindung: 1, besonderesFundstueck: 'bannstueckLaterne', schliesstAb: true,
+              text: 'Der Funke streift nur das kalte Glas und erlischt. Ihr kehrt heim und versucht es ein andermal erneut.',
+              bindung: 0.5, erschoepfung: 0.03,
             },
           },
           {
-            text: 'Mit ruhiger Odem-Kraft den Frost auftauen',
+            text: 'Den Frost mit Odem tauen',
             oeffnetDurch: { art: 'wert', attribut: 'odemKraft', ab: 35 },
             ergebnis: {
-              text: 'Ein gleichmäßiger, warmer Atemzug von {name} lässt den Frost von der Galerie perlen. Die Laterne gebt ihr im Gestüt an der Werkbank endgültig ihr warmes Licht zurück.',
+              text: 'Ein ruhiger, warmer Atemzug von {name} lässt den Frost perlen. An der Werkbank gebt ihr der Laterne endgültig ihr warmes Licht zurück.',
               bindung: 3, stimmung: 1, erfahrung: { disziplin: 'zielschiessen', wert: 1 }, besonderesFundstueck: 'bannstueckLaterne', schliesstAb: true,
             },
           },

@@ -6,7 +6,7 @@ Stand: 2026-11-28, **Labor-Ausbau & Codex** (Elementar-Resonator, Gemütspendel,
 
 ## Gerade in Arbeit
 
-- **Block 6 (Jahreszeiten-Verdrahtung Trainingsplatz):** Trainingsplatz in Frühling und Herbst im Code verdrahten (`packages/app/src/raeume/hof.ts`, `packages/app/src/raeume/daten/trainingsplatz.ts`), damit Qwen-Image-Bilder direkt greifen, sobald der Rechenserver läuft.
+Derzeit nichts.
 
 ## Hier weitermachen
 

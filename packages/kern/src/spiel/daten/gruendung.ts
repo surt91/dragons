@@ -82,7 +82,7 @@ export const GRUENDUNGSMARKT = {
   zuchtAnteil: 0.6,
   idealAllele: [1, 4] as readonly [number, number],
   reinerbigChance: 0.3,
-  freibetrag: 40,
+  freibetrag: 25,
   versucheFreiesPaar: 30,
   preisFaktor: 0.3,
 } as const;

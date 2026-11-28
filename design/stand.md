@@ -6,11 +6,11 @@ Stand: 2026-11-28, **alle Kern-1.0-Blöcke vollständig auf `main` umgesetzt:** 
 
 ## Gerade in Arbeit
 
-- *(keine offenen Blöcke aus Phase 5)*
+- *(keine offenen Blöcke; Phase-6-Balancing-Runde abgeschlossen)*
 
 ## Hier weitermachen
 
-1. **Phase 6 – Feinschliff und Veröffentlichung** ([Roadmap](roadmap.md#phase-6--feinschliff-und-veröffentlichung)): vorgemerkter Bild-Feinschliff (Einzelstücke, Porträt-Ausreißer, optional Minispiel-Kulissen), Firefox-Lauf am Ende der Phase und Abnahme der vorläufigen Wahlen durch den Auftraggeber.
+1. **Phase 6 – Feinschliff und Veröffentlichung** ([Roadmap](roadmap.md#phase-6--feinschliff-und-veröffentlichung)): Abschlussprüfung + Firefox-Lauf + Push, danach optionales Lehrjahr-Tutorial / Sound / Animationen sowie der am 2026-11-28 freigegebene Nano-Banana-Bild-Feinschliff (Prio 1 + Prio 2 + Prio 3 inkl. 16:9-Minispiel-Kulissen).
 
 ## Was im Spiel steht
 
@@ -20,13 +20,13 @@ Alles in `main`, je mit ADR und Vorführstand: Trainingsplatz und Meistertechnik
 
 - **Abnahme aus Spieltest 2** (im Spiel ansehen): Gründerwerkstatt (`?gruenden=1`; Gründerwahl über Knöpfe, Großansicht per Klick) · neue Keule, vier Flügel im Liegen · Startgebäude und Laborkammer für 400 Gold (Wirkung auf die Langzeit-Probe im Nachtrag zu ADR 0031) · neue Bilderrahmen, Tür, Truhe, Vitrine · alle neuen Texte (Einladungen, Rivalenbriefe mit Dämpfung, Willkommensbrief, Abenteuerbuch, Kampfworte, Briefanreden mit Züchtername/Gestüt) · Meisterpokale (Silber im Dorf, Gold mit Krone königlich), Schalter „Umräumen“, alte Titel beim Laden umgeschrieben und abgelaufene im Steckbrief als „früher: …“ · Preisverleihung auch im Halt-Fenster und in Siegerurkunden · Kontor-Statuszeile bei 1280×720 · Angestellte werden besser (Nr. 32: Erfahrung, Fortbildung gegen Gold mit Abwesenheit, Obergrenzen je Person) · Schau-Pause 3 s, geänderte Szenentexte.
 - **Abnahme, Bilder unter `packages/app/screenshots/`:** `befunde-kontor/` (neues Abenteuerbuch auf dem Schreibtisch, kleiner als vorher), `kampf-bilder/`, `platzhalter-abnahme/` (Richter, Pokale, Aushang, Schreiberin, Schießmeister), `zielschiessen-drache/`, `fenster/59zd*`–`59zg*` (Horn-Abenteuer und Abenteuerbuch); nach dem Zusammenführen `kampfliga/` und `wappen/` (Palette, Figuren, Namen).
-- **Abnahme vorläufiger Wahlen:** Trainingsplatz (ADR 0022), Trophäenzimmer (ADR 0023 und 0026), Inhalte und Zahlen der Abenteuer (ADR 0024, 0025), Horn-Abenteuer (`Das Horn des uralten Wilddrachen`, Schwellen `wendigkeit: 55` / `konstitution: 42`, vier Beinamen, alle sechs kurzen Alltagsszenen aus L3 `wald-vogelsang`, `kueste-strandgut`, `bergsee-einsiedelei`, `ruinen-dohlen`, `wolkenkamm-abdruck`, `nebelinseln-lied`, ADR 0032), Zettelgröße der Pinnwand, Kampfturnier in Woche 11 und Turnierpokale (ADR 0034).
+- **Abnahme vorläufiger Wahlen:** *(am 2026-11-28 vom Auftraggeber als 1.0-Stand abgenommen: ADRs 0022–0028, 0032–0035, Personal-Entwicklung Nr. 32, Gegner-Kraftleiste im Kampf sichtbar, 3-Anlässe-Begegnung der Rivalen, Bild-Feinschliff Phase 6 inkl. Prio 3; Feinjustierung nach Spieltest bleibt offen)*
 - **Spieltest:** Wertung der Minispiele, vor allem Zielschießen; die Punkte 7–12 des Spieltests vom 2026-11-13 (umgebaut, nicht abgenommen); Schwer mit Leistungs-Gründern aus der Werkstatt (Frage in [Spielgefühl und Balancing](beobachtungen/spielgefuehl-und-balancing.md)).
 - Freiwillig: Repo öffentlich stellen und Pages-Quelle „GitHub Actions“; Dependabot. Am Ende der Phase steht der Firefox-Lauf an.
 
 ## Bekannte Balancefragen
 
-Arten liegen im Preisgeld weit auseinander; der Gründungsmarkt ist stärker als der klassische Start; im Kampf fällt der Himmelsdrache im Spiegelkampf aus dem Zielbereich, und der bestmögliche Pilot gewinnt 95–100 %. Einzelheiten in [Spielgefühl und Balancing](beobachtungen/spielgefuehl-und-balancing.md) und [Wettbewerbe](beobachtungen/wettbewerbe.md).
+Phase-6-Balancing-Runde vom 2026-11-28 umgesetzt ([Balancing](balancing.md#phase-6-balancing-runde-2026-11-28)): Arten-Spreizung von 1,83× auf 1,29× gesenkt, Gründungsmarkt Schwer unter klassischem Start, Himmelsdrache im Spiegelkampf im Zielband (83 %); offen bleiben nur Spieltest-Feinabstimmung und das Spätspiel-Gold. Einzelheiten in [Spielgefühl und Balancing](beobachtungen/spielgefuehl-und-balancing.md) und [Wettbewerbe](beobachtungen/wettbewerbe.md).
 
 ## Arbeitsweise, die nicht in den Regeln steht
 

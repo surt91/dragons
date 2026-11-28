@@ -305,11 +305,11 @@ function absichtGewichte(a: Kampfaufgabe, gegner: Seite, verlauf: readonly Gang[
   return w;
 }
 
-/** Wie oft der Gegner in diesem Gang fintet: seine Neigung, mehr, wenn der Spieler bisher nach Lehrbuch antwortete. */
+/** Wie oft der Gegner in diesem Gang fintet: seine Neigung, mehr, wenn der Spieler nach Lehrbuch antwortet oder Gänge gewinnt. */
 function finteChance(a: Kampfaufgabe, verlauf: readonly Gang[]): number {
-  const lehrbuch = verlauf.length === 0 ? 0
-    : verlauf.filter((x) => x.kommando === KOMMANDO[kommandoVon(x.ansage.grob)].lehrbuch).length / verlauf.length;
-  return Math.min(ANSAGE.finteHoechstens, a.gegner.neigung.finte * (1 + ANSAGE.finteLesen * a.gegner.fuehrung * lehrbuch));
+  const konter = verlauf.length === 0 ? 0
+    : verlauf.filter((x) => x.kommando === KOMMANDO[kommandoVon(x.ansage.grob)].lehrbuch || x.ausgang === 'gewonnen').length / verlauf.length;
+  return Math.min(ANSAGE.finteHoechstens, a.gegner.neigung.finte * (1 + ANSAGE.finteLesen * a.gegner.fuehrung * konter));
 }
 
 interface Vorhaben {
@@ -555,11 +555,11 @@ export function absichtNachAnsage(a: Kampfaufgabe, ansage: Ansage): Readonly<Rec
     for (const k of KOMMANDOS) roh[k] = k === gezeigt ? 1 : 0;
     return roh;
   }
-  const n = a.gegner.neigung;
-  const summe = KOMMANDOS.reduce((s, k) => s + n.gewichte[k], 0);
-  const pF = n.finte;
+  // Neutraler Mittelwert statt der versteckten Gegner-Zufallszahlen (wie ein sehr guter Mensch ohne Blick in den Code).
+  const pF = (ANSAGE.finte[0] + ANSAGE.finte[1]) / 2;
+  const verrat = Math.max(0.05, ANSAGE.verrat.grund + 50 * ANSAGE.verrat.jeGelassenheit);
   for (const k of KOMMANDOS) {
-    const prior = n.gewichte[k] / summe;
+    const prior = 1 / KOMMANDOS.length;
     let l: number;
     if (k === gezeigt) {
       const fein = ansage.fein === null ? 1 - ANSAGE.ehrlichFein - ANSAGE.fehlalarm
@@ -570,8 +570,8 @@ export function absichtNachAnsage(a: Kampfaufgabe, ansage: Ansage): Readonly<Rec
       if (!kk.includes(gezeigt)) {
         l = 0;
       } else {
-        const fein = ansage.fein === null ? 1 - n.verrat - ANSAGE.tarnung
-          : ansage.fein === KOMMANDO[k].fein ? n.verrat : ansage.fein === KOMMANDO[gezeigt].fein ? ANSAGE.tarnung : 0;
+        const fein = ansage.fein === null ? 1 - verrat - ANSAGE.tarnung
+          : ansage.fein === KOMMANDO[k].fein ? verrat : ansage.fein === KOMMANDO[gezeigt].fein ? ANSAGE.tarnung : 0;
         l = (pF / kk.length) * Math.max(0, fein);
       }
     }

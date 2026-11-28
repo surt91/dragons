@@ -348,7 +348,7 @@ export const KAMPF = {
   erholung: { grund: 1.0, jeKonstitution: 0.01 },
   ruheErholung: 1,
   gehorsam: 0.12,
-  aggression: 0.3,
+  aggression: 0.36,
   spreizung: 0.5,
 } as const;
 
@@ -400,10 +400,10 @@ export const KAMPF_PUNKTE = {
  */
 export const ANSAGE = {
   ehrlichFein: 0.55,
-  fehlalarm: 0.05,
-  tarnung: 0.1,
+  fehlalarm: 0.06,
+  tarnung: 0.12,
   finte: [0.26, 0.4] as const,
-  verrat: { grund: 0.6, jeGelassenheit: -0.006 },
+  verrat: { grund: 0.58, jeGelassenheit: -0.006 },
   finteLesen: 0.6,
   finteHoechstens: 0.45,
   liestSpieler: 0.6,

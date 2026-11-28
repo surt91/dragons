@@ -414,7 +414,7 @@ export const NPC_FELD: Readonly<Record<Liga, NpcFeldDef>> = {
   },
   regional: {
     schau: { mittel: 0.75, streuung: 0.03 },
-    rennen: { mittel: 1.05, streuung: 0.03 },
+    rennen: { mittel: 1.13, streuung: 0.03 },
     zielschiessen: { mittel: 1.15, streuung: 0.03 },
     kampf: { mittel: 1.15, streuung: 0.03 },
     erfahrung: [30, 80],
@@ -426,7 +426,7 @@ export const NPC_FELD: Readonly<Record<Liga, NpcFeldDef>> = {
   },
   koeniglich: {
     schau: { mittel: 0.86, streuung: 0.025 },
-    rennen: { mittel: 1.18, streuung: 0.03 },
+    rennen: { mittel: 1.26, streuung: 0.03 },
     zielschiessen: { mittel: 1.28, streuung: 0.03 },
     kampf: { mittel: 1.28, streuung: 0.03 },
     erfahrung: [50, 100],
@@ -631,7 +631,7 @@ export const KAMPFLIGA = {
   punkte: { sieg: 2, unentschieden: 1, niederlage: 0 },
   praemie: { sieg: 1, unentschieden: 0.5, niederlage: 0 },
   erfahrung: { sieg: 2, unentschieden: 1, niederlage: 0 },
-  siegpraemie: { dorf: 70, regional: 120, koeniglich: 180 },
+  siegpraemie: { dorf: 60, regional: 140, koeniglich: 240 },
 } as const satisfies {
   readonly gestuete: number;
   readonly punkte: Readonly<Record<Ligaausgang, number>>;

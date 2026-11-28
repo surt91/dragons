@@ -546,26 +546,19 @@ describe('Techniken, Kampfring und Übungskampf', () => {
     }
     const aufmerksam = () => kampf.aufmerksamerZug;
 
-    /**
-     * Der Himmelsdrache (ADR 0029) fällt aus dem Rahmen: Seine vier Kommandos liegen eng beieinander (stärkstes / schwächstes
-     * 1,34, die anderen Arten 1,54–1,76) und er hat die meiste Kraft. Gegen einen Himmelsdrachen gewinnt die Lehrbuch-Antwort
-     * fast immer (aufmerksam etwa 92 %, bestmöglich 98 %). Berichtet, nicht an der Art gedreht (Beobachtungen: Wettbewerbe).
-     */
-    const ENG = new Set<SpielArt>(['himmelsdrache']);
-
     it('unter Gleichen gewinnt, wer aufmerksam liest, gut die Hälfte – bei keiner Art unter 35 % oder über 85 %', () => {
       const je = SPIEL_ARTEN.map((art) => [art, messe(art, aufmerksam)] as const);
       const mittel = je.reduce((x, [, m]) => x + m.siege, 0) / je.length;
       expect(mittel).toBeGreaterThan(0.5);
       expect(mittel).toBeLessThan(0.75);
-      for (const [art, m] of je) {
+      for (const [, m] of je) {
         expect(m.siege).toBeGreaterThan(0.35);
-        expect(m.siege).toBeLessThan(ENG.has(art) ? 0.97 : 0.85);
+        expect(m.siege).toBeLessThan(0.85);
       }
     });
 
     it('bestmöglich liegt klar darüber, Zufall klar darunter', () => {
-      for (const art of SPIEL_ARTEN.filter((a) => !ENG.has(a))) {
+      for (const art of SPIEL_ARTEN) {
         const a = messe(art, aufmerksam).siege;
         expect(messe(art, (s) => erzeugePilot('ideal', s)).siege).toBeGreaterThan(a + 0.1);
         expect(messe(art, (s) => erzeugePilot('zufall', s)).siege).toBeLessThan(a - 0.2);

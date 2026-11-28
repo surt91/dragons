@@ -447,3 +447,34 @@ Die Zahl, die dem „35 % Wertvorsprung“ des Rennens entspricht: Aus dem Nacht
 
 **Befund:** Die Liga verteilt den Ertrag des Kampfs breiter: Wer kämpfen kann, kämpft jetzt an jedem Spieltag. Stellschrauben: `KAMPFLIGA.siegpraemie`, `KAMPFLIGA.praemie`, `JAHRESWERTUNG.ehrung`; im Spieltest, ob 13–15 Minispiele im Jahr zu viel sind.
 
+
+## Phase-6-Balancing-Runde (2026-11-28)
+
+Freigegeben vom Auftraggeber am 2026-11-28: Arten-Preisgeld-Spreizung, Gründungsmarkt vs. klassischer Start sowie Himmelsdrache im Spiegelkampf und Kampf-Finten/Bezugspilot (`daten/wettbewerb.ts`, `daten/gruendung.ts`, `daten/minispiele.ts`, `minispiele/kampf.ts`).
+
+**Änderungen:**
+- `NPC_FELD.regional.rennen.mittel` `1.05 → 1.13`, `NPC_FELD.koeniglich.rennen.mittel` `1.18 → 1.26`
+- `KAMPFLIGA.siegpraemie` `{ dorf: 70, regional: 120, koeniglich: 180 } → { dorf: 60, regional: 140, koeniglich: 240 }`
+- `GRUENDUNGSMARKT.freibetrag` `40 → 25`
+- `KAMPF.aggression` `0.3 → 0.36`; `ANSAGE` (`fehlalarm` `0.05 → 0.06`, `tarnung` `0.1 → 0.12`, `verrat.grund` `0.6 → 0.58`); `finteChance` reagiert jetzt auch auf gewonnene Gänge des Spielers; `absichtNachAnsage` nutzt neutrale `ANSAGE`-Mittelwerte statt der versteckten Gegner-Neigungen.
+
+**1. Arten-Vergleich** (`langzeit-probe.ts --alle --profile bindung:0.55 --seeds 6 --jahre 10 --knapp`, Preisgeld + Ehrung je Jahr, Jahre 3–10):
+
+| Art | Preisgeld/Jahr vorher | Preisgeld/Jahr nachher | Dorf-Siegquote J. 1–2 | 1. Regional-Podest | Kampf-Ertrag/Jahr |
+|---|---:|---:|---:|---:|---:|
+| Wyvern | 6.475 | **5.259** | 55 % | J. 2,5 (Königlich J. 9) | 532 |
+| Lindwurm | 5.302 | **4.923** | 53 % | J. 3,5 ✓ | 1.068 |
+| Funkendrache | 4.331 | **4.522** | 36 % ✓ | J. 4,5 ✓ | 233 |
+| Glutdrache | 3.534 | **4.187** | 42 % ✓ | J. 4,0 ✓ | 1.130 |
+| Himmelsdrache | 4.401 | **4.062** | 38 % ✓ | J. 3,5 ✓ | 481 |
+
+Gesamt-Spreizung (höchste / niedrigste Art): **1,83× → 1,29×**.
+
+**2. Gründungsmarkt vs. klassischer Start** (6 Seeds, 5 Jahre, `bindung:0.55`):
+- Klassisch: Dorf-Siegquote **36 % ✓**, Regional-Podest J. 3,5, **3.861 Gold/Jahr**
+- Gründungsmarkt Schwer: Dorf-Siegquote 49 % → **38 % ✓**, Regional-Podest J. 2 → **J. 3**, **3.508 Gold/Jahr** (jetzt unter klassisch)
+- Gründungsmarkt Normal: Dorf-Siegquote 54–56 % → **48 %**, **4.566 Gold/Jahr**
+
+**3. Kampf-Spiegelkämpfe** (`kampf-abstimmung.ts`, 60 Seeds/Ringregel, Gegner `fuehrung = 0.6`):
+- Himmelsdrache: `aufmerksam` **92 % → 83 %** (`sauber` 57 → 46 %, Gänge 4,7 → 5,1, ohne Band 1,4 → 2,0). Alle fünf Arten liegen im Zielband 35–85 %; die Sonder-Ausnahme `ENG` in `kampf.test.ts` wurde entfernt.
+- Alle Spiegelkämpfe: Zufall 21 % | sauber 34 % | aufmerksam 67 % | ideal 98 % (ohne Kenntnis versteckter Gegner-Zufallszahlen).

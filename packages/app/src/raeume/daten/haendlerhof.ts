@@ -3,25 +3,25 @@
  * `skizze-haendlerhof-koppel-v2`, Maße in `layout.HAENDLERHOF_KOPPEL_V2`). Die angebotenen Drachen stehen hier groß im
  * Bild – auf der Stadt-Übersicht bleibt das Gehege leer.
  *
- * Natürlicher Maßstab (2026-11-29): Rieke ≈ 244 px (`MENSCH_IN_DRACHENRAEUMEN`, 1,75 m) steht neben einer passenden
- * Menschentür (≈ 230 px an der Scheunenwand bei y ≈ 658) und bodennah realistischem Zaun, Heuballen, Forke, Eimer und
- * Tränke. Die Scheune zeigt ihr Giebeldach im Bild und hat ein breites, hohes Drachentor (≈ 455 × 435 px); das offene
- * Koppelgatter führt über einen geschwungenen Sandweg Richtung Markt.
+ * Natürlicher Maßstab (2026-11-29): Rieke steht weit vorn im Hof (`y = 868`, `h = 335`, perspektivisch größer als die
+ * ≈ 230 px hohe Menschentür an der weiter hinten liegenden Scheunenwand bei `y ≈ 658` und als `MENSCH_IN_DRACHENRAEUMEN`
+ * an der Wandlinie), neben bodennah realistischem Zaun, Heuballen, Forke, Eimer und Tränke. Die Scheune zeigt ihr
+ * Giebeldach im Bild und hat ein breites, hohes Drachentor (≈ 455 × 435 px); das offene Koppelgatter führt über einen
+ * geschwungenen Sandweg Richtung Markt.
  *
  * Anker: `platz-1` … `platz-4` (angebotene Drachen; 1 und 3 vorn, 2 hinten vor Tränke und Gatter, 4 hinten vor der
- * Scheune hinter Rieke, beide mit Tiefe 0,9; 2 und 4 schauen nach links), `haendlerin` (Figur vor der Scheune). Die
+ * Scheune hinter Rieke, beide mit Tiefe 0,9; 2 und 4 schauen nach links), `haendlerin` (Figur vorn vor der Scheune). Die
  * Plätze liegen so weit auseinander, dass auch vier große Drachen (Himmelsdrache, Lindwurm, aufrechter Wyvern,
  * Glutdrache) einzeln zu sehen und anzuklicken sind. Flächen: `scheune` (Drachenscheune der Händlerin), `ausgang`
  * (zurück auf den Markt).
  */
-import { MENSCH_IN_DRACHENRAEUMEN } from '../drachenmassstab.ts';
 import type { Variante } from '../typen.ts';
 
 export const HAENDLERHOF: Variante = {
   id: 'haendlerhof',
   hintergrund: { standard: 'haendlerhof/haendlerhof' },
   breite: 2607,
-  // Menschen und Architektur: Mensch 1,8 m = 180 E (Weltbild 1 E ≈ 1 cm) ≈ 244 px
+  // Menschen und Architektur: Mensch 1,8 m = 180 E (Weltbild 1 E ≈ 1 cm) ≈ 244 px an der Wandlinie
   weltmassstab: 1.36,
   drachen: 'nah',
   licht: { art: 'tag', x: 0.05, y: 0 },
@@ -30,7 +30,8 @@ export const HAENDLERHOF: Variante = {
     'platz-2': { x: 1760, y: 700, tiefe: 0.9 },
     'platz-3': { x: 2150, y: 846 },
     'platz-4': { x: 560, y: 700, tiefe: 0.9 },
-    haendlerin: { x: 800, y: 868, h: MENSCH_IN_DRACHENRAEUMEN },
+    // Vordergrund-Perspektive (y = 868 vs. Scheunenwand y = 658 mit ≈ 230 px Tür): 335 px ≈ 1,46× Türhöhe
+    haendlerin: { x: 800, y: 868, h: 335 },
   },
   masken: [],
   flaechen: {

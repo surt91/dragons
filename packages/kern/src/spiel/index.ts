@@ -326,6 +326,8 @@ export {
   stellePersonalEin, pruefeEntlassen, entlassePersonal, personalKandidaten, personalMaxStufe, personalErfahrungSchwelle, personalAbwesend,
   personalStatus, fortbildungPreis, pruefeFortbildung, schickeAufFortbildung, setzeAssistenzmodus, setzeOhneAbschied,
   wappenAendernPreis, pruefeWappenAenderung, aendereWappen,
+  DEKO_RAUM_GEBAEUDE, dekoRaumStufe, istUmdekorierenKostenlosNachAusbau, umdekorierPreis, pruefeUmdekorieren,
+  beauftrageUmdekorieren, erstatteUmdekorieren,
   type GebaeudeInfo, type PersonalEntwicklungInfo,
 } from './gestuet.ts';
 /** Stellwerte eines Schwierigkeitsgrads (Code-Review F13): die eine Stelle für Startgold, Preise und Gegnerstärke. */

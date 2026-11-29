@@ -8,10 +8,10 @@
  */
 import { describe, expect, it, vi } from 'vitest';
 import {
-  GEBAEUDE, GERAETE, PERSONAL_KANDIDATEN, SCHWIERIGKEITEN, STELLGROESSEN, START, STALLBURSCHE, START_PLAENE, type GeraetId,
-  type Schwierigkeit, type Spielstand, type Stellgroesse, type Stellwerte, type Veranstaltung, ausbauPreis, baueAus, beendeWoche,
+  GEBAEUDE, GERAETE, KOSTEN, PERSONAL_KANDIDATEN, SCHWIERIGKEITEN, STELLGROESSEN, START, STALLBURSCHE, START_PLAENE, type GeraetId,
+  type Schwierigkeit, type Spielstand, type Stellgroesse, type Stellwerte, type Veranstaltung, ausbauPreis, baueAus, beauftrageUmdekorieren, beendeWoche,
   deserialisiere, festtageImJahr, futterpreis, gegnerFuehrungHoechstens, gebaeudeInfo, gegenstandsAngebot, gegnerfeld, geraetPreis, kaufeGegenstand,
-  kaufeGeraet, neuesSpiel, personalKandidaten, serialisiere, startaussicht, stellePersonalEin, stellwerte, versorgung,
+  kaufeGeraet, neuesSpiel, personalKandidaten, serialisiere, startaussicht, stellePersonalEin, stellwerte, umdekorierPreis, versorgung, wappenAendernPreis,
 } from '../../src/index.ts';
 import { fuegeTierHinzu, leeresGestuet, reich } from './hilfen.ts';
 
@@ -93,6 +93,10 @@ const WIRKUNG = {
     expect(ware.length).toBeGreaterThan(0);
     gegenstandsAngebot(b).forEach((x, i) => expect(x.preis).toBe(p(ware[i]!.preis!)));
     expect(b.gestuet.geld - kaufeGegenstand(b, ware[0]!.id).gestuet.geld).toBe(p(ware[0]!.preis!));
+    // Atelier (Wappen & Umdekorieren).
+    expect(wappenAendernPreis(b)).toBe(p(KOSTEN.wappenAendern));
+    expect(umdekorierPreis(b, 'kontor')).toBe(p(KOSTEN.umdekorieren));
+    expect(beauftrageUmdekorieren(b, 'kontor', 'Warme Holztäfelung').bezahlt).toBe(p(KOSTEN.umdekorieren));
     // Futter: je Portion und je Woche.
     expect(futterpreis(stellwerte(b), 'hammel', 'winter')).toBeCloseTo(futterpreis(stellwerte(a), 'hammel', 'winter') * PROBE.preise, 10);
     const plan = START_PLAENE.find((x) => x.id === 'plan-erhaltung')!;

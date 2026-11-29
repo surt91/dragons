@@ -25,6 +25,8 @@ export const KOSTEN = {
   goennerRufverlust: 8,
   /** Gebühr der Malerin für das Neuzeichnen des Gestütswappens (Atelier, Kern-1.0, vorläufig). */
   wappenAendern: 50,
+  /** Gebühr der Malerin für das Umdekorieren eines Raums (Atelier, ADR 0010, Entscheidung 2026-11-29). */
+  umdekorieren: 180,
 } as const;
 
 /**

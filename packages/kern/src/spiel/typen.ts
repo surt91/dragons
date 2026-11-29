@@ -952,6 +952,8 @@ export interface Spielstand {
    * keine Aufträge, keine Deckanfragen und keine freien Deckrechte.
    */
   readonly auftraege?: AuftragsStand;
+  /** Atelier der Malerin (ADR 0010, Entscheidung 2026-11-29): gemerkte Raum-Umdekorationen für kostenlose Ausbau-Anpassung. */
+  readonly atelier?: AtelierStand;
   /** Briefe, neueste zuletzt. */
   readonly post: readonly Brief[];
   readonly ahnengalerie: readonly AhnenEintrag[];
@@ -1182,6 +1184,22 @@ export interface RivalenErstbegegnung {
 /** Gespeicherte Erstbegegnungen mit Rivalen. */
 export interface RivalenStand {
   readonly begegnet: Readonly<Partial<Record<RivaleId, RivalenErstbegegnung>>>;
+}
+
+/** Begehbare Haupträume, die die Malerin über den Bildserver umdekorieren kann (ADR 0010, Entscheidung 2026-11-29). */
+export const DEKO_RAEUME = ['kontor', 'stall', 'bruthaus', 'labor', 'box', 'trainingsplatz', 'trophaeenzimmer'] as const;
+export type DekoRaumId = (typeof DEKO_RAEUME)[number];
+
+/** Gemerkter Stand einer Raum-Umdekoration (nur Meta-Daten; Bilder liegen getrennt in IndexedDB). */
+export interface AtelierDekoEintrag {
+  /** Ausbaustufe, für die der Raum zuletzt umdekoriert wurde (ermöglicht kostenloses Neumalen nach Ausbau). */
+  readonly stufe: number;
+  /** Zuletzt gewählte Stilbeschreibung. */
+  readonly beschreibung: string;
+}
+
+export interface AtelierStand {
+  readonly deko: Readonly<Partial<Record<DekoRaumId, AtelierDekoEintrag>>>;
 }
 
 /** Warum „Weiter“ anhält (ADR 0013). */

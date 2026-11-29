@@ -55,7 +55,7 @@ export {
 export {
   BINDUNG, BINDUNGSSTUFEN, STIMMUNG, STIMMUNGEN, SCHWERPUNKTE_JE_JAHRESZEIT, TAETIGKEITEN, ZUWENDUNG, COACH_TRAINING_JE_SKILL,
   EIGENHEITEN, EIGENHEIT_WIRKUNG, BESCHAEFTIGUNGEN, ERFAHRUNG, LEBEN, VORLIEBEN_ERBGANG, VORLIEBEN_PRAEGUNG,
-  type BindungsstufeDef, type StimmungDef, type TaetigkeitDef, type EigenheitDef, BLESSUR, BLESSUR_TEXTE,
+  type BindungsstufeDef, type StimmungDef, type TaetigkeitDef, type EigenheitDef, BLESSUR, BLESSUR_TEXTE, LEBENSBUCH_ARCHIV,
 } from './daten/drachenleben.ts';
 export { anwesendeTieraerztin, blessurChance, blessurWochen, ziehBlessur, mitBlessur } from './blessur.ts';
 export { EI_SCHALE, EI_MUSTER, EI_FORM, EI_ZEICHNUNG } from './daten/eier.ts';
@@ -258,6 +258,7 @@ export {
 export {
   zielfuehrung, zielwind, zielscheiben, type Zielschiessaufgabe, type Zielfuehrung, type Zielwind, type Zielscheibe,
 } from './zielschiessen.ts';
+export { archiviereDrachen, verdichteLebensbuch } from './archiv.ts';
 export {
   besterCoach, pruefeStart, bereiteStartVor, startvorbereitung, werteStartAus, werteTurnierRundeAus, gestundeteGebuehr, nennungen, pruefeSelbstFuehren,
   pruefeFuehrung, setzeFuehrung, startzahlenSichtbar, festtagNennbar, offenerSelbstStart, offeneSelbstStarts, belegtNennung, einerJeGestuet,

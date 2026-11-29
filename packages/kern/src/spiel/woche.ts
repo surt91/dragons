@@ -36,6 +36,7 @@ import type { BriefEntwurf } from './post.ts';
 import { ehreGestuete } from './jahreswertung.ts';
 import { startAusgangText } from './kampfliga.ts';
 import { archiviereWettbewerb, besterCoach, werteStartAus } from './wettbewerb.ts';
+import { archiviereDrachen } from './archiv.ts';
 import { zuchtnotizbuch } from './wissen.ts';
 import { brutWoche } from './zucht.ts';
 import { rivalenPost } from './rivalen-post.ts';
@@ -460,8 +461,8 @@ export function beendeWoche(stand: Spielstand): { stand: Spielstand; bericht: Wo
     }
   }
 
-  // 10. Archiv (Speicherplatz): Ranglisten älter als ein Spieljahr kürzen, Einladungen zu lange vergangenen Festtagen entfernen.
-  s = raeumeEinladungenAuf(archiviereWettbewerb(s));
+  // 10. Archiv (Speicherplatz): Ranglisten älter als ein Spieljahr kürzen, Einladungen zu lange vergangenen Festtagen entfernen, lange Lebensbücher und unreferenzierte verabschiedete Tiere bereinigen.
+  s = archiviereDrachen(raeumeEinladungenAuf(archiviereWettbewerb(s)));
 
   // 11. Zeitraum seit dem letzten Halt fortschreiben (daraus wird beim Halt der Brief).
   const z = s.zeit.zeitraum;

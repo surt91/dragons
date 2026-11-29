@@ -447,3 +447,17 @@ export const BLESSUR_TEXTE = {
   geheilt: '{name} ist wieder ganz gesund.',
 } as const;
 
+/**
+ * Kappung langer Lebensbücher im Wochenlauf (Speicherplatz bei langen Partien):
+ * Meilensteine (Schlupf, Titel, Bindung, Ausflüge, Expeditionen, Fundstücke, Techniken, Abschied …) bleiben immer
+ * vollständig erhalten; nur wiederholte Routine-Einträge (`nachkommen`, `sieg`) werden gekappt, sobald sie
+ * `anfang + ende` übersteigen (die ältesten `anfang` und die neuesten `ende` bleiben).
+ */
+export const LEBENSBUCH_ARCHIV = {
+  routineArten: ['nachkommen', 'sieg'] as const,
+  anfang: 3,
+  ende: 15,
+  /** Verabschiedete/verkaufte Tiere ohne Referenzen werden erst nach dieser Schonfrist (Wochen seit letztem Eintrag) entfernt. */
+  drachenNachWochen: 24,
+} as const;
+

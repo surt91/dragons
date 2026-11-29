@@ -21,8 +21,9 @@
 import { ABENTEUER_TEXTE, GEGENSTAENDE } from './daten/abenteuer.ts';
 import { type AusflugProbeDef, type AusflugSzeneDef, wahlAn } from './daten/ausfluege.ts';
 import {
-  KAMPF_PUNKTE, KARTE_LESEN, PROBE, PROBEN_KULISSEN, RENNLAUF, type ProbenAufgabeDef, type ProbenDisziplin, type ProbenKulisse,
+  GRAUSCHWINGE_KAMPF, KAMPF_PUNKTE, KARTE_LESEN, PROBE, PROBEN_KULISSEN, RENNLAUF, type ProbenAufgabeDef, type ProbenDisziplin, type ProbenKulisse,
 } from './daten/minispiele.ts';
+import { geloesteBannstuecke } from './trophaeenzimmer.ts';
 import { type Kampfaufgabe, type KampfZug, erzeugePilot, kampfVerlauf, spieleKampf } from './minispiele/kampf.ts';
 import { kaempfer, kampfattributeVon, kampfwerte } from './wettbewerb-kampf.ts';
 import {
@@ -202,7 +203,11 @@ function disziplinProbe(stand: Spielstand, lage: ProbenLage, kulisse: ProbenKuli
   const v = probenVeranstaltung(stand, d, kennung, def);
   const basis = basiswert(d, v, stand.woche);
   const o = verschiebung(korridorEinfluesse(stand, d, v));
-  const schwierigkeit = probenSchwierigkeit(grundSchwierigkeit, versuch);
+  const geloest = kulisse === 'gruft' ? geloesteBannstuecke(stand) : 0;
+  const effektiveGrundSchwierigkeit = kulisse === 'gruft'
+    ? Math.max(PROBE.mindestSchwierigkeit, grundSchwierigkeit - geloest * GRAUSCHWINGE_KAMPF.erleichterungJeBannstueck)
+    : grundSchwierigkeit;
+  const schwierigkeit = probenSchwierigkeit(effektiveGrundSchwierigkeit, versuch);
   const gemeinsam = { art: 'disziplin' as const, name: PROBEN_KULISSEN[kulisse].name, versuch, kulisse, schwierigkeit };
   switch (def.disziplin) {
     case 'rennen': {
@@ -245,14 +250,19 @@ function disziplinProbe(stand: Spielstand, lage: ProbenLage, kulisse: ProbenKuli
         ausdauer: schwierigkeit, konstitution: schwierigkeit, mut: schwierigkeit, aggression: 55,
       };
       const gegnerBasis = kaempfer(kampfwerte(gegnerAttr), { vorstossKosten: 0, odemKosten: 0, ausweichenKosten: 0, ruhigesAuge: 0 });
+      const gegnerFuehrung = kulisse === 'gruft'
+        ? Math.max(GRAUSCHWINGE_KAMPF.minFuehrung, GRAUSCHWINGE_KAMPF.basisFuehrung - geloest * GRAUSCHWINGE_KAMPF.fuehrungJeBannstueck)
+        : 0.45;
       const aufgabe: Kampfaufgabe = {
         ringregel: def.ringregel,
         seed: kampfSeed,
         eigen,
         gegner: {
           ...gegnerBasis,
-          neigung: { gewichte: { vorstoss: 1.2, abwehr: 0.9, ausweichen: 1.3, odem: 0.8 }, finte: 0.22, verrat: 0.35 },
-          fuehrung: 0.45,
+          neigung: kulisse === 'gruft'
+            ? { gewichte: { vorstoss: 1.1, abwehr: 1.3, ausweichen: 0.8, odem: 1.2 }, finte: 0.28, verrat: 0.30 }
+            : { gewichte: { vorstoss: 1.2, abwehr: 0.9, ausweichen: 1.3, odem: 0.8 }, finte: 0.22, verrat: 0.35 },
+          fuehrung: gegnerFuehrung,
         },
       };
       const schwelle = KAMPF_PUNKTE.sieg;

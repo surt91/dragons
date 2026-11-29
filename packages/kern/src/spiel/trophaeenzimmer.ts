@@ -115,7 +115,9 @@ export type AusstellstueckInfo = Besitzstueck & { readonly ort: StueckOrt };
 function fundstueckInfo(stand: Spielstand, f: TrophaeenzimmerStand['fundstuecke'][number]): FundstueckInfo {
   const def: FundstueckDef = BESONDERE_FUNDSTUECKE[f.id];
   const bann = def.bannstueck;
-  const geloest = bann ? Boolean(bann.loesungRezept && stand.werkbank?.gefertigt?.[bann.loesungRezept]) : undefined;
+  const geloest = bann
+    ? Boolean(bann.immerGeloest || (bann.loesungRezept && stand.werkbank?.gefertigt?.[bann.loesungRezept]))
+    : undefined;
   return {
     id: f.id,
     name: geloest && bann?.geloestName ? bann.geloestName : def.name,
@@ -128,6 +130,22 @@ function fundstueckInfo(stand: Spielstand, f: TrophaeenzimmerStand['fundstuecke'
     drache: stand.drachen[f.drachenId]?.name ?? f.drachenId,
     ...(geloest !== undefined ? { geloest } : {}),
   };
+}
+
+/** Zählt alle über die Werkbank gelösten Bannstücke des Fahlen (Nr. 1–6; steuert Grauschwinges Stärke im Finale). */
+export function geloesteBannstuecke(stand: Spielstand): number {
+  const gefertigt = stand.werkbank?.gefertigt;
+  if (!gefertigt) return 0;
+  let anzahl = 0;
+  for (const def of Object.values(BESONDERE_FUNDSTUECKE) as FundstueckDef[]) {
+    if (def.bannstueck?.loesungRezept && gefertigt[def.bannstueck.loesungRezept]) anzahl++;
+  }
+  return anzahl;
+}
+
+/** Hat Grauschwinge seine Ruhe gefunden (Finale abgeschlossen / Holzkugel im Besitz → Halle des Wächters)? */
+export function grauschwingeZurRuhe(stand: Spielstand): boolean {
+  return zimmerVon(stand).fundstuecke.some((f) => f.id === 'bannstueckHolzkugel');
 }
 
 /** Alles Ausstellbare, das das Gestüt besitzt, ohne Ort: Trophäen (ohne flache) und besondere Fundstücke. */

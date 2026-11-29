@@ -89,8 +89,10 @@ export interface BannstueckDef {
   readonly nr: number;
   /** Bild-Basis unter `trophaeenzimmer/` (ohne `-gebunden`/`-geloest`). */
   readonly bildBasis: string;
-  /** Werkbank-Rezept, das dieses Bannstück löst (fehlt = erst nach 1.0 lösbar). */
+  /** Werkbank-Rezept, das dieses Bannstück löst (fehlt bei `immerGeloest`). */
   readonly loesungRezept?: string;
+  /** Direkt als gelöst erhalten (Bannstück 7, fällt mit der Ruhe Grauschwinges). */
+  readonly immerGeloest?: true;
   readonly geloestName?: string;
   readonly geloestBeschreibung?: string;
 }
@@ -219,6 +221,60 @@ export const BESONDERE_FUNDSTUECKE = {
     bannstueck: {
       nr: 3,
       bildBasis: 'bannstueck-windharfe',
+      loesungRezept: 'windharfeStimmen',
+      geloestName: 'Gestimmte Windharfe',
+      geloestBeschreibung: 'Mit neuen Messingsaiten bespannt und gestimmt singt sie nur noch im echten Wind – klar, warm und friedlich.',
+    },
+  },
+  // Skelettdrachen-Quest (ADR 0032, Entscheidung 2026-11-29): Bannstücke 4–7 für 1.0.
+  bannstueckHandschuh: {
+    name: 'Erstarrter Reiterhandschuh',
+    seltenheit: 'kostbar',
+    beschreibung: 'Ein schwerer Lederhandschuh des letzten Drachenreiters aus der Eisspalte am Bergsee, steif wie Stein vom Frost.',
+    herkunft: 'abenteuer',
+    bannstueck: {
+      nr: 4,
+      bildBasis: 'bannstueck-handschuh',
+      loesungRezept: 'handschuhWaermen',
+      geloestName: 'Geschmeidiger Reiterhandschuh',
+      geloestBeschreibung: 'Im warmen Odem gewachst und geölt ist das alte Leder wieder weich und duftet nach Bienenwachs.',
+    },
+  },
+  bannstueckNamensband: {
+    name: 'Angelaufenes Namensband',
+    seltenheit: 'kostbar',
+    beschreibung: 'Ein verwittertes Lederband mit angelaufenem Messingschild aus dem stillen Wald. Der eingravierte Name liegt unter Reif und Grünspan.',
+    herkunft: 'abenteuer',
+    bannstueck: {
+      nr: 5,
+      bildBasis: 'bannstueck-namensband',
+      loesungRezept: 'namensbandPolieren',
+      geloestName: 'Namensband „Grauschwinge“',
+      geloestBeschreibung: 'Blank poliert leuchtet der alte Name auf dem Messingschild: „Grauschwinge“. Ein Zeichen treuer Freundschaft.',
+    },
+  },
+  bannstueckSteinei: {
+    name: 'Eiskaltes Steinei',
+    seltenheit: 'sagenhaft',
+    beschreibung: 'Ein glatt geschliffenes Steinei vom Reifgrat des Wolkenkamms. Selbst in der Sonne bleibt es klirrend kalt.',
+    herkunft: 'abenteuer',
+    bannstueck: {
+      nr: 6,
+      bildBasis: 'bannstueck-steinei',
+      loesungRezept: 'steineiWaermen',
+      geloestName: 'Warmes Erinnerungs-Ei',
+      geloestBeschreibung: 'In der Esse durchwärmt hält der Stein nun milde, beständige Wärme wie ein geborgenes Nest.',
+    },
+  },
+  bannstueckHolzkugel: {
+    name: 'Holzkugel des Wächters',
+    seltenheit: 'sagenhaft',
+    beschreibung: 'Grauschwinges allererstes Hortstück – eine abgegriffene, von Klauen glatt geriebene Spielkugel aus altem Eichenholz. Er hat sie freiwillig zurückgelassen, als er Ruhe fand.',
+    herkunft: 'abenteuer',
+    bannstueck: {
+      nr: 7,
+      bildBasis: 'bannstueck-holzkugel',
+      immerGeloest: true,
     },
   },
 } as const satisfies Readonly<Record<string, FundstueckDef>>;

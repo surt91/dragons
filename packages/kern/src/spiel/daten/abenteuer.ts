@@ -105,6 +105,23 @@ export const GEGENSTAENDE = {
     name: 'Magnetangel', beschreibung: 'Ein starkes Seil mit eingefasstem Sternsplitter – holt Eisen auch aus tiefsten Schächten.',
     herkunft: { art: 'werkbank' },
   },
+  // Skelettdrachen-Quest (ADR 0032, Entscheidung 2026-11-29): Ausgangsstücke zum Lösen der Bannstücke 3–6.
+  harfensaiten: {
+    name: 'Messing-Harfensaiten', beschreibung: 'Ein Bündel feiner, reiner Messingsaiten mit Stimmwirbeln, um die Windharfe vom Steinkreis neu zu bespannen.',
+    herkunft: { art: 'fund' },
+  },
+  sattelfett: {
+    name: 'Bienenwachs-Sattelfett', beschreibung: 'Eine kleine Zinnkruke mit wohlriechendem Bienenwachs und Öl, um erstarrtes Leder wieder geschmeidig zu machen.',
+    herkunft: { art: 'fund' },
+  },
+  polierkreide: {
+    name: 'Feine Polierkreide', beschreibung: 'Helle Schlämmkreide und ein Leinentuch aus dem alten Reiterlager, um angelaufenes Messing blank zu reiben.',
+    herkunft: { art: 'fund' },
+  },
+  glutasche: {
+    name: 'Alte Herdasche', beschreibung: 'Mineralreiche Asche aus einem uralten Wachfeuer am Wolkenkamm – sie hält die Hitze der Esse lange und gleichmäßig.',
+    herkunft: { art: 'fund' },
+  },
 } as const satisfies Readonly<Record<string, GegenstandDef>>;
 export type GegenstandId = keyof typeof GEGENSTAENDE;
 export const GEGENSTAND_IDS = Object.keys(GEGENSTAENDE) as readonly GegenstandId[];
@@ -182,6 +199,19 @@ export const GERUECHTE = {
   schlittenbahn: {
     text: 'Sobald Schnee liegt, wollen die Kinder aus Birkenried am Waldhang die längste Schlittenbahn der Welt bauen.',
   },
+  // Skelettdrachen-Quest (ADR 0032, Entscheidung 2026-11-29): Bannstücke 4–6 und das Finale.
+  handschuh: {
+    text: 'Am kalten Nordufer des Bergsees soll tief in einer Eisspalte noch der Reiterhandschuh des letzten Drachenreiters liegen.',
+  },
+  namensband: {
+    text: 'Im stillen Teil des Waldes, wo keine Vögel singen, soll unter einer uralten Eiche ein Namensband aus Messing ruhen.',
+  },
+  steinei: {
+    text: 'Hoch auf dem vereisten Wachgrat am Wolkenkamm bewahrt ein alter Horst ein klirrend kaltes Steinei.',
+  },
+  gruft: {
+    text: 'Unter dem Burghof der Ruinen liegt die Gruft des Fahlen. Odila warnt: Erst wenn seine sechs Bannstücke gelöst sind, weicht der Frost von ihm.',
+  },
 } as const satisfies Readonly<Record<string, GeruechtDef>>;
 export type GeruechtId = keyof typeof GERUECHTE;
 export const GERUECHT_IDS = Object.keys(GERUECHTE) as readonly GeruechtId[];
@@ -207,6 +237,8 @@ export const BEINAMEN = {
   sternjaeger: { maennlich: 'der Sternjäger', weiblich: 'die Sternjägerin' },
   nesthueter: { maennlich: 'der Nesthüter', weiblich: 'die Nesthüterin' },
   lichtbringer: { maennlich: 'der Lichtbringer', weiblich: 'die Lichtbringerin' },
+  // Skelettdrachen-Quest (ADR 0032, Entscheidung 2026-11-29):
+  waechterfreund: { maennlich: 'der Wächterfreund', weiblich: 'die Wächterfreundin' },
 } as const satisfies Readonly<Record<string, BeinameDef>>;
 export type BeinameId = keyof typeof BEINAMEN;
 export const BEINAME_IDS: readonly BeinameId[] = Object.keys(BEINAMEN) as BeinameId[];

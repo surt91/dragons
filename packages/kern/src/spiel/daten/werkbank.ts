@@ -100,6 +100,35 @@ export const REZEPTE = {
     zutaten: ['sternsplitter'], wochen: 0,
     ergebnis: { art: 'gegenstand', gegenstand: 'magnetangel' },
   },
+  // Skelettdrachen-Quest (ADR 0032, Entscheidung 2026-11-29): Bannstücke 3–6 lösen.
+  windharfeStimmen: {
+    name: 'Die Windharfe neu bespannen',
+    text: 'Mit frischen Messingsaiten und milder Wärme aus der Esse verliert der Holzrahmen seinen Frost und stimmt sich wieder rein.',
+    fertigText: '{name} wärmt das Holz sanft an. Ein ruhiger, goldener Akkord klingt durch das Labor – die Windharfe ist gelöst.',
+    zutaten: ['harfensaiten'], wochen: 0, esse: { odemKraftAb: 25 },
+    ergebnis: { art: 'bannstueck', fundstueck: 'bannstueckWindharfe' },
+  },
+  handschuhWaermen: {
+    name: 'Den Reiterhandschuh wachsen und wärmen',
+    text: 'Über sanfter Glut schmilzt das Bienenwachs tief in das erstarrte Leder, bis jeder Finger wieder beweglich wird.',
+    fertigText: '{name} hält die Esse mild und ruhig. Der alte Reiterhandschuh taut auf und duftet warm nach Wachs und Leder.',
+    zutaten: ['sattelfett'], wochen: 0, esse: { odemKraftAb: 20 },
+    ergebnis: { art: 'bannstueck', fundstueck: 'bannstueckHandschuh' },
+  },
+  namensbandPolieren: {
+    name: 'Das Namensband reinigen und polieren',
+    text: 'Mit feiner Polierkreide und warmem Messingglanz kommt unter dem Grünspan der Name des alten Wächters wieder zum Vorschein.',
+    fertigText: '{name} bläst die letzten Staubkörner fort. Auf dem blanken Messing steht klar und warm: „Grauschwinge“.',
+    zutaten: ['polierkreide'], wochen: 0, esse: { odemKraftAb: 20 },
+    ergebnis: { art: 'bannstueck', fundstueck: 'bannstueckNamensband' },
+  },
+  steineiWaermen: {
+    name: 'Das steinerne Ei durchwärmen',
+    text: 'In alter Herdasche gebettet nimmt der Stein die Wärme tief bis in den Kern auf und gibt die letzte Kälte frei.',
+    fertigText: '{name} legt seinen kräftigsten Odem in die Asche. Der kalte Reif verdampft, und das Steinei strahlt milde Nestwärme aus.',
+    zutaten: ['glutasche'], wochen: 0, esse: { odemKraftAb: 30 },
+    ergebnis: { art: 'bannstueck', fundstueck: 'bannstueckSteinei' },
+  },
 } as const satisfies Readonly<Record<string, RezeptDef>>;
 export type RezeptId = keyof typeof REZEPTE;
 export const REZEPT_IDS = Object.keys(REZEPTE) as readonly RezeptId[];

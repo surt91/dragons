@@ -354,8 +354,30 @@ describe('Erreichbarkeit: keine Sackgasse, keine unerfüllbare Voraussetzung, ke
     for (const id of ABENTEUER_IDS) {
       const def = abenteuerDef(id);
       const ketten = kettenSzenen({ art: 'abenteuer', id });
-      const szenen = AUSFLUG_SZENEN.filter((x) => ketten.some((s) => s.id === x.id)
-        || x.wahl.some((w) => w.ergebnis.geruecht === def.geruecht));
+      // Transitiv alle Szenen einsammeln, die das Gerücht (oder dessen Vorläufer-Szenen/Gerüchte) liefern.
+      const einbezogen = new Set<string>(ketten.map((s) => s.id));
+      const noetigeGeruechte = new Set<string>([def.geruecht]);
+      let erweitert = true;
+      while (erweitert) {
+        erweitert = false;
+        for (const sz of AUSFLUG_SZENEN) {
+          if (einbezogen.has(sz.id)) {
+            for (const v of sz.voraussetzungen ?? []) {
+              if (v.art === 'abgeschlossen' && !einbezogen.has(v.szene)) {
+                einbezogen.add(v.szene);
+                erweitert = true;
+              } else if (v.art === 'geruecht' && !noetigeGeruechte.has(v.geruecht)) {
+                noetigeGeruechte.add(v.geruecht);
+                erweitert = true;
+              }
+            }
+          } else if (sz.wahl.some((w) => w.ergebnis.geruecht && noetigeGeruechte.has(w.ergebnis.geruecht))) {
+            einbezogen.add(sz.id);
+            erweitert = true;
+          }
+        }
+      }
+      const szenen = AUSFLUG_SZENEN.filter((x) => einbezogen.has(x.id));
       const start = normiert({ erlebt: {}, geruechte: [], gegenstaende: [] });
       const ziel = def.stationen.at(-1)!.id;
       const kanten = new Map<string, string[]>();

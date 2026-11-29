@@ -419,16 +419,16 @@ export const ABENTEUER = {
           {
             text: 'Der Dohle zum Haus folgen',
             ergebnis: {
-              text: 'Die Dohle hüpft von Stein zu Stein voran, bis die niedrige Holztür der Einsiedelei sich öffnet und Odila euch hereinwinkt.',
-              bindung: 1.5, schliesstAb: true,
+              text: 'Die Dohle hüpft voran, bis Odila die Tür öffnet. Schon an der Schwelle warnt sie vor der Gruft unter den Ruinen: Niemand suche den Fahlen, ehe seine Bannstücke gelöst sind.',
+              bindung: 1.5, geruecht: 'gruft', schliesstAb: true,
             },
           },
           {
             text: 'Der Dohle etwas zuraunen',
             oeffnetDurch: { art: 'wesen', zug: 'gelassen' },
             ergebnis: {
-              text: '{name} legt den Kopf schief und brummt leise. Die Dohle flattert zutraulich voran, und Odila empfängt euch lächelnd an der Schwelle.',
-              bindung: 2, stimmung: 1, schliesstAb: true,
+              text: '{name} brummt leise, und die Dohle flattert zutraulich voran. Odila empfängt euch lächelnd an der Schwelle und flüstert schon von der Gruft des Fahlen unter den Ruinen.',
+              bindung: 2, stimmung: 1, geruecht: 'gruft', schliesstAb: true,
             },
           },
         ],
@@ -538,15 +538,15 @@ export const ABENTEUER = {
           {
             text: 'Die Windharfe behutsam bergen',
             ergebnis: {
-              text: 'Ihr hebt das dritte Bannstück vorsichtig aus dem Kreis. Noch bleiben seine Saiten kalt – Odila wird wissen, wie auch dieser Bann einst gelöst wird.',
-              bindung: 2.5, stimmung: 1, besonderesFundstueck: 'bannstueckWindharfe', schliesstAb: true,
+              text: 'Ich hebe das dritte Bannstück vorsichtig aus dem Kreis. Im Kästchen am Fuß liegen noch unversehrte Messing-Harfensaiten – und ein eingeritzter Verweis auf einen Reiterhandschuh in einer Eisspalte am Bergsee.',
+              bindung: 2.5, stimmung: 1, besonderesFundstueck: 'bannstueckWindharfe', gegenstand: 'harfensaiten', geruecht: 'handschuh', schliesstAb: true,
             },
           },
           {
             text: 'Den letzten Ton abwarten',
             ergebnis: {
-              text: 'Ein stiller Windstoß lässt die Saiten noch einmal klar aufklingen. Dann nehmt ihr die Windharfe mit ins Gestüt für eure Sammlung.',
-              bindung: 3, stimmung: 2, besonderesFundstueck: 'bannstueckWindharfe', schliesstAb: true,
+              text: 'Ein stiller Windstoß lässt die Saiten noch einmal klar aufklingen. Dann nehme ich die Windharfe samt dem Bündel Messingsaiten mit – am Rahmen nennt eine Kerbe den Bergsee und den Handschuh des letzten Reiters.',
+              bindung: 3, stimmung: 2, besonderesFundstueck: 'bannstueckWindharfe', gegenstand: 'harfensaiten', geruecht: 'handschuh', schliesstAb: true,
             },
           },
         ],
@@ -1424,6 +1424,355 @@ export const ABENTEUER = {
             ergebnis: {
               text: '{name} haucht den Schnee hauchdünn an, bis er in der Winterluft wie klares Glas glänzt – der Schneedrache wird bis zum Frühling stehen!',
               bindung: 2.5, stimmung: 3, fundstueck: 'eine Kinderzeichnung vom Schneedrachen', schliesstAb: true,
+            },
+          },
+        ],
+      },
+    ],
+  },
+  // Skelettdrachen-Quest (ADR 0032, Entscheidung 2026-11-29): Abenteuer E–H bis zum Finale mit Grauschwinge.
+  erstarrterHandschuh: {
+    name: 'Der erstarrte Handschuh',
+    ziel: 'bergsee',
+    geruecht: 'handschuh',
+    stationen: [
+      {
+        id: 'handschuh-ufer',
+        ziel: 'bergsee',
+        titel: 'Reif am Nordufer',
+        text: 'Am schattigen Nordufer des Bergsees liegt selbst an milden Tagen eine dünne Kruste Reif über dem Geröll. Zwischen den Steinen klafft ein schmaler Felsspalt voll stiller Kälte.',
+        passtZu: { wesen: ['vorsichtig', 'neugierig'] },
+        wahl: [
+          {
+            text: 'Der Reifspur folgen',
+            ergebnis: {
+              text: 'Ihr folgt den vereisten Steinen bis vor eine enge, blau schimmernde Spalte. Am Eingang liegt ein altes Bündel Messingsaiten.',
+              bindung: 1.5, gegenstand: 'harfensaiten', schliesstAb: true,
+            },
+          },
+          {
+            text: 'Den Frostzug prüfen',
+            oeffnetDurch: { art: 'wesen', zug: 'vorsichtig' },
+            ergebnis: {
+              text: '{name} schnuppert ruhig an den Steinen und zeigt dir die festesten Tritte bis zum Spalt – unterwegs findet ihr auch Ersatz-Harfensaiten.',
+              bindung: 2, stimmung: 1, gegenstand: 'harfensaiten', schliesstAb: true,
+            },
+          },
+        ],
+      },
+      {
+        id: 'handschuh-spalte',
+        ziel: 'bergsee',
+        titel: 'Die Kristallspalte',
+        text: 'Hinter dem Eingang weitet sich die Felskluft zu einer schmalen, eisglatten Schlucht. Ganz hinten auf einem Felsabsatz schimmert dunkles Leder im blassen Licht.',
+        amSelbenTag: true,
+        passtZu: { wesen: ['mutig', 'gelassen'] },
+        wahl: [
+          {
+            text: 'Durch die Felsspalte fliegen',
+            probe: { art: 'disziplin', kulisse: 'schlucht', schwierigkeit: 38 },
+            ergebnis: {
+              text: '{name} windet sich sauber zwischen den vereisten Felsrippen hindurch und erreicht den inneren Absatz ohne einen Kratzer.',
+              bindung: 2.5, erfahrung: { disziplin: 'rennen', wert: 1 }, schliesstAb: true,
+            },
+            misslungen: {
+              text: 'Die eisglatten Wände sind heute zu eng. Ihr zieht euch vorsichtig zurück und versucht es ein andermal erneut.',
+              bindung: 0.5, erschoepfung: 0.04,
+            },
+          },
+          {
+            text: 'Am Sims entlangtasten',
+            ergebnis: {
+              text: 'Es kostet Zeit und Kraft, doch Schritt für Schritt erreicht ihr den inneren Absatz der Spalte unversehrt.',
+              bindung: 1.5, erschoepfung: 0.03, schliesstAb: true,
+            },
+          },
+          {
+            text: 'An der Wand entlanggleiten',
+            oeffnetDurch: { art: 'wert', attribut: 'wendigkeit', ab: 50 },
+            ergebnis: {
+              text: 'Mit sicherem Gleichgewicht und feinen Drehungen trägt {name} dich mühelos bis zum hinteren Absatz der Spalte.',
+              bindung: 2.5, stimmung: 1, erfahrung: { disziplin: 'rennen', wert: 1 }, schliesstAb: true,
+            },
+          },
+        ],
+      },
+      {
+        id: 'handschuh-fund',
+        ziel: 'bergsee',
+        titel: 'Der Reiterhandschuh',
+        text: 'Auf dem Felsabsatz liegt ein schwerer, steif gefrorener Drachenreiter-Handschuh neben einer kleinen Zinnkruke. Auf der Stulpe ist ein verwitterter Eichenzweig eingeprägt.',
+        amSelbenTag: true,
+        passtZu: { wesen: ['neugierig', 'gelassen'] },
+        wahl: [
+          {
+            text: 'Handschuh und Kruke bergen',
+            ergebnis: {
+              text: 'Du wickelst das vierte Bannstück ein und steckst die Kruke mit Sattelfett dazu. Der Eichenzweig auf der Stulpe weist in den alten, stillen Wald.',
+              bindung: 2.5, stimmung: 1, besonderesFundstueck: 'bannstueckHandschuh', gegenstand: 'sattelfett', geruecht: 'namensband', schliesstAb: true,
+            },
+          },
+          {
+            text: 'Die Prägung abzeichnen',
+            oeffnetDurch: { art: 'wesen', zug: 'neugierig' },
+            ergebnis: {
+              text: 'Während {name} die Kruke beschnuppert, zeichnest du den Eichenzweig ab: genau so stand er tief im Wald. Dann packt ihr Handschuh und Sattelfett ein.',
+              bindung: 3, stimmung: 2, besonderesFundstueck: 'bannstueckHandschuh', gegenstand: 'sattelfett', geruecht: 'namensband', schliesstAb: true,
+            },
+          },
+        ],
+      },
+    ],
+  },
+  nameImMoos: {
+    name: 'Der Name im Moos',
+    ziel: 'wald',
+    geruecht: 'namensband',
+    stationen: [
+      {
+        id: 'namensband-lichtung',
+        ziel: 'wald',
+        titel: 'Der stumme Baumring',
+        text: 'Fernab der Holzfällerwege stehen sieben alte Eichen im Kreis. Kein Vogel singt zwischen den Kronen, und auf dem Moos in der Mitte liegt matter Raureif.',
+        passtZu: { wesen: ['gelassen', 'vorsichtig'] },
+        wahl: [
+          {
+            text: 'Zur ältesten Eiche gehen',
+            ergebnis: {
+              text: 'Unter dem moosigen Wurzelwerk der ältesten Eiche zeichnet sich eine dicht von Dornenranken verschlossene Höhlung ab.',
+              bindung: 1.5, schliesstAb: true,
+            },
+          },
+          {
+            text: 'Im Kreis still innehalten',
+            oeffnetDurch: { art: 'wesen', zug: 'gelassen' },
+            ergebnis: {
+              text: '{name} senkt respektvoll den Kopf. In der Stille hörst du ein leises metallisches Klirren tief unter den Dornenwurzeln der größten Eiche.',
+              bindung: 2, stimmung: 1, schliesstAb: true,
+            },
+          },
+        ],
+      },
+      {
+        id: 'namensband-wurzel',
+        ziel: 'wald',
+        titel: 'Unter der alten Eiche',
+        text: 'Ein dichtes Geflecht aus bereiften Dornenranken sperrt den Zugang zur Stammhöhlung. Dahinter schimmert mattes, grün angelaufenes Messing.',
+        amSelbenTag: true,
+        passtZu: { wesen: ['mutig', 'ehrgeizig'] },
+        wahl: [
+          {
+            text: 'Die Dornenranken wegbrennen',
+            probe: { art: 'disziplin', kulisse: 'ranken', schwierigkeit: 40 },
+            ergebnis: {
+              text: 'Mit sauber gesetzten Odemstößen löst {name} die gefrorenen Ranken, ohne die alte Eiche zu versengen. Der Weg zur Höhlung ist frei.',
+              bindung: 2.5, erfahrung: { disziplin: 'zielschiessen', wert: 1 }, schliesstAb: true,
+            },
+            misslungen: {
+              text: 'Die feuchten Ranken wollen heute nicht weichen. Ihr lasst die Eiche ruhen und kehrt ein andermal wieder.',
+              bindung: 0.5, erschoepfung: 0.04,
+            },
+          },
+          {
+            text: 'Die Ranken geduldig lösen',
+            ergebnis: {
+              text: 'Mit ruhiger Hand schneidest du Ranke um Ranke frei, während {name} Wache hält. Nach einiger Mühe liegt die Höhlung offen.',
+              bindung: 1.5, erschoepfung: 0.03, schliesstAb: true,
+            },
+          },
+          {
+            text: 'Das Wurzelgeflecht beiseite stemmen',
+            oeffnetDurch: { art: 'wert', attribut: 'staerke', ab: 48 },
+            ergebnis: {
+              text: '{name} stemmt die Schulter gegen das verknorzte Geflecht, bis die Ranken nachgeben und die Höhlung offen vor euch liegt.',
+              bindung: 2.5, stimmung: 1, erfahrung: { disziplin: 'kampf', wert: 1 }, schliesstAb: true,
+            },
+          },
+        ],
+      },
+      {
+        id: 'namensband-fund',
+        ziel: 'wald',
+        titel: 'Das Messingschild',
+        text: 'Im hohlen Stamm liegt ein altes Lederband mit einem schweren Messingschild und einem Säckchen Polierkreide. Selbst unter dem Grünspan erkennt man geprägte Buchstaben.',
+        amSelbenTag: true,
+        passtZu: { wesen: ['neugierig', 'gelassen'] },
+        wahl: [
+          {
+            text: 'Namensband und Kreide bergen',
+            ergebnis: {
+              text: 'Du birgst das fünfte Bannstück samt Polierkreide. Auf der Rückseite des Messings ist der höchste Wachgrat am Wolkenkamm eingeritzt.',
+              bindung: 2.5, stimmung: 1, besonderesFundstueck: 'bannstueckNamensband', gegenstand: 'polierkreide', geruecht: 'steinei', schliesstAb: true,
+            },
+          },
+          {
+            text: 'Moos als Dank lassen',
+            ergebnis: {
+              text: '{name} streift die Rinde sanft mit der Schnauze. Ihr nehmt Namensband und Polierkreide mit; die eingeritzten Gipfel weisen zum Wolkenkamm.',
+              bindung: 3, stimmung: 2, besonderesFundstueck: 'bannstueckNamensband', gegenstand: 'polierkreide', geruecht: 'steinei', schliesstAb: true,
+            },
+          },
+        ],
+      },
+    ],
+  },
+  steinernesEi: {
+    name: 'Das steinerne Ei',
+    ziel: 'wolkenkamm',
+    geruecht: 'steinei',
+    stationen: [
+      {
+        id: 'steinei-grat',
+        ziel: 'wolkenkamm',
+        titel: 'Der Reifgrat',
+        text: 'Hoch über dem Nebelmeer ragt ein vergessener Wachposten der alten Drachenreiter aus dem Grat. Eisiger Wind pfeift über eine flache, von Firn überzogene Steinkuhle.',
+        passtZu: { wesen: ['mutig', 'gelassen'] },
+        wahl: [
+          {
+            text: 'Auf dem Grat landen',
+            ergebnis: {
+              text: '{name} setzt mit sicheren Schwingenschlägen auf dem schmalen Grat auf. In der Steinkuhle liegt eine dicke Firndecke über etwas Rundem.',
+              bindung: 1.5, schliesstAb: true,
+            },
+          },
+          {
+            text: 'Im Windschatten niedergehen',
+            oeffnetDurch: { art: 'wesen', zug: 'vorsichtig' },
+            ergebnis: {
+              text: '{name} findet eine geschützte Kante hinter dem Felsen, sodass ihr ruhig bis an die vereiste Steinkuhle treten könnt.',
+              bindung: 2, stimmung: 1, schliesstAb: true,
+            },
+          },
+        ],
+      },
+      {
+        id: 'steinei-firn',
+        ziel: 'wolkenkamm',
+        titel: 'Das vereiste Nest',
+        text: 'Der jahrzehntealte Firn über dem Horst ist hart wie Glas. Darunter schimmert die glatte Rundung eines steinernen Eis.',
+        amSelbenTag: true,
+        passtZu: { wesen: ['ehrgeizig', 'mutig'] },
+        wahl: [
+          {
+            text: 'Den Firn gezielt schmelzen',
+            probe: { art: 'disziplin', kulisse: 'firn', schwierigkeit: 42 },
+            ergebnis: {
+              text: '{name} taut die harte Eiskruste rund um den Horst sauber auf, bis das steinerne Ei frei in der Asche liegt.',
+              bindung: 2.5, erfahrung: { disziplin: 'zielschiessen', wert: 1.5 }, schliesstAb: true,
+            },
+            misslungen: {
+              text: 'Der schneidende Wind trägt die Wärme heute zu rasch fort. Ihr kehrt erst einmal ins Tal zurück.',
+              bindung: 0.5, erschoepfung: 0.05,
+            },
+          },
+          {
+            text: 'Den Firn vorsichtig abtragen',
+            ergebnis: {
+              text: 'Mit Geduld und klammen Fingern löst ihr die Eisplatte am Rand, bis sich der gesamte Deckel vom Horst heben lässt.',
+              bindung: 1.5, erschoepfung: 0.04, schliesstAb: true,
+            },
+          },
+          {
+            text: 'Das Eis mit Odem schmelzen',
+            oeffnetDurch: { art: 'wert', attribut: 'odemKraft', ab: 45 },
+            ergebnis: {
+              text: 'Ein einziger, gleichmäßig heißer Odemstoß von {name} lässt den Firn zu silbernen Bächen schmelzen.',
+              bindung: 2.5, stimmung: 1, erfahrung: { disziplin: 'zielschiessen', wert: 1 }, schliesstAb: true,
+            },
+          },
+        ],
+      },
+      {
+        id: 'steinei-fund',
+        ziel: 'wolkenkamm',
+        titel: 'Das steinerne Ei',
+        text: 'Im aufgetauten Horst ruht ein schweres, spiegelglattes Steinei in alter, grauer Herdasche – ein stummes Abbild eines Geleges, das nie geschlüpft ist.',
+        amSelbenTag: true,
+        passtZu: { wesen: ['gelassen', 'neugierig'] },
+        wahl: [
+          {
+            text: 'Steinei und Herdasche bergen',
+            ergebnis: {
+              text: 'Du hebst das sechste Bannstück in deine Tasche und füllst die Herdasche ab. Nun fehlt nur noch Grauschwinges Gruft unter den Ruinen.',
+              bindung: 3, stimmung: 1, besonderesFundstueck: 'bannstueckSteinei', gegenstand: 'glutasche', geruecht: 'gruft', schliesstAb: true,
+            },
+          },
+          {
+            text: 'Das Ei kurz wärmen',
+            ergebnis: {
+              text: '{name} legt die Schnauze behutsam an den kalten Stein. Ihr nehmt Steinei und Herdasche mit – der Weg in die Gruft ist nun gewiss.',
+              bindung: 3.5, stimmung: 2, besonderesFundstueck: 'bannstueckSteinei', gegenstand: 'glutasche', geruecht: 'gruft', schliesstAb: true,
+            },
+          },
+        ],
+      },
+    ],
+  },
+  ruheDesFahlen: {
+    name: 'Die Ruhe des Fahlen',
+    ziel: 'ruinen',
+    geruecht: 'gruft',
+    stationen: [
+      {
+        id: 'gruft-abstieg',
+        ziel: 'ruinen',
+        titel: 'Die Treppe unter dem Burghof',
+        text: 'Unter dem verwitterten Gewölbe der Ruinen öffnet sich eine breite, bereifte Steintreppe. Aus der Tiefe dringt kein Grollen, sondern eine weite, schwere Stille.',
+        passtZu: { wesen: ['mutig', 'gelassen'] },
+        wahl: [
+          {
+            text: 'Die Stufen hinabsteigen',
+            ergebnis: {
+              text: 'Schritt für Schritt steigt ihr in die alte Gewölbehalle hinab. Zwischen den Säulen regt sich ein mächtiger, fahl schimmernder Schatten.',
+              bindung: 2, schliesstAb: true,
+            },
+          },
+          {
+            text: 'Ohne Furcht vorangehen',
+            oeffnetDurch: { art: 'wesen', zug: 'mutig' },
+            ergebnis: {
+              text: '{name} schreitet erhobenen Hauptes an deiner Seite hinab. Die Kälte weicht vor {ihm} zurück, als ihr die stille Gewölbehalle betretet.',
+              bindung: 2.5, stimmung: 1, schliesstAb: true,
+            },
+          },
+        ],
+      },
+      {
+        id: 'gruft-begegnung',
+        ziel: 'ruinen',
+        titel: 'Grauschwinge, der Fahle',
+        text: 'In der weiten Steinhalle erhebt sich Grauschwinge, der uralte Skelettdrache. Seine Knochen schimmern wie Mondlicht. Er bewacht seinen Hort nicht aus Hass, sondern weil er den Abschied vergessen hat – nur ein würdiger Drache kann ihn lösen.',
+        amSelbenTag: true,
+        passtZu: { wesen: ['mutig', 'gelassen', 'ehrgeizig'] },
+        wahl: [
+          {
+            text: 'Grauschwinge im Kampf entgegentreten',
+            probe: { art: 'disziplin', kulisse: 'gruft', schwierigkeit: 88 },
+            ergebnis: {
+              text: 'Nach dem letzten Gang hält Grauschwinge inne; das Eis fällt als Staub von seinen Schwingen. Friedlich legt er den Kopf ab – und vor {name} rollt eine alte Holzkugel hervor. Endlich findet er Ruhe.',
+              bindung: 5,
+              stimmung: 3,
+              erfahrung: { disziplin: 'kampf', wert: 3 },
+              besonderesFundstueck: 'bannstueckHolzkugel',
+              beiname: 'waechterfreund',
+              brief: {
+                absender: 'Odila vom Bergsee',
+                betreff: 'Über den Ruinen singen wieder die Vögel',
+                text: 'Heute Morgen saß meine Dohle auf dem alten Glockenstuhl der Burg – und zum ersten Mal seit Menschengedenken sangen dort wieder Amseln.\n\nDu und dein Drache habt getan, was keine Waffe je vermocht hätte: Ihr habt Grauschwinge den Frieden wiedergegeben. In deinem Trophäenzimmer wird seine Nische nun zur Halle des Wächters.\n\nIn tiefer Dankbarkeit\nOdila vom Bergsee',
+              },
+              schliesstAb: true,
+            },
+            misslungen: {
+              text: 'Die eisige Wucht des Fahlen ist noch zu gewaltig. Grauschwinge drängt {name} ohne Groll zur Treppe zurück. Jedes gelöste Bannstück an der Werkbank wird seinen Frost weiter schwächen.',
+              bindung: 1,
+              erschoepfung: 0.08,
+            },
+          },
+          {
+            text: 'Sich still verneigen',
+            ergebnis: {
+              text: '{name} neigt ruhig den Kopf. Grauschwinge rührt sich nicht, während ihr die Stufen hinaufsteigt – löst zuerst weitere Bannstücke an der Werkbank.',
+              bindung: 1,
             },
           },
         ],

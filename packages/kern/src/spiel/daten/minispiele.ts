@@ -437,7 +437,7 @@ export const FUEHRUNG = {
  * Kulisse einer Probe (design/systeme/abenteuer.md, „Proben, sparsam“): eine kurze Fassung eines vorhandenen
  * Minispiels mit eigener Kulisse. Die App zeichnet die Kulisse; der Kern liefert Aufgabe, Bezug und Schwelle.
  */
-export type ProbenKulisse = 'schlucht' | 'ranken' | 'steinkreis' | 'brandung' | 'firn';
+export type ProbenKulisse = 'schlucht' | 'ranken' | 'steinkreis' | 'brandung' | 'firn' | 'gruft';
 
 /** Welches Minispiel eine Probe kürzt und wie: ein Rennen auf den ersten Sekunden, ein Zielschießen mit wenigen Zielen oder ein Bänderkampf. */
 export type ProbenAufgabeDef =
@@ -459,7 +459,21 @@ export const PROBEN_KULISSEN = {
   steinkreis: { name: 'Am Steinkreis bestehen', aufgabe: { disziplin: 'kampf', ringregel: 'baenderjagd' } },
   brandung: { name: 'Über die Brandung', aufgabe: { disziplin: 'rennen', strecke: 'sprint', dauer: 12 } },
   firn: { name: 'Den Firn schmelzen', aufgabe: { disziplin: 'zielschiessen', zielbahn: 'kruege', ziele: 3 } },
+  gruft: { name: 'Vor Grauschwinge bestehen', aufgabe: { disziplin: 'kampf', ringregel: 'baenderjagd' } },
 } as const satisfies Readonly<Record<ProbenKulisse, { readonly name: string; readonly aufgabe: ProbenAufgabeDef }>>;
+
+/**
+ * Skalierung von Grauschwinge im Finale (ADR 0032, Entscheidung 2026-11-29):
+ * Mit jedem gelösten Bannstück (0–6) weicht der Frost von ihm – seine Kampfwerte und seine Führungsgüte sinken spürbar.
+ * Bei 0 gelösten Stücken: 88 / 0,78 (kaum bezwingbar); bei 6 gelösten Stücken: 40 / 0,42 (fair schaffbar).
+ */
+export const GRAUSCHWINGE_KAMPF = {
+  basisSchwierigkeit: 88,
+  erleichterungJeBannstueck: 8,
+  basisFuehrung: 0.78,
+  fuehrungJeBannstueck: 0.06,
+  minFuehrung: 0.42,
+} as const;
 
 /**
  * Wann eine Probe gelingt (vorläufig, abzunehmen). Die Schwelle ist das Ergebnis eines Bezugsdrachen, dessen Werte alle

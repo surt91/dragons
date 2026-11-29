@@ -6,14 +6,11 @@ Stand: 2026-11-28, **alle Kern-1.0-Blöcke vollständig auf `main` umgesetzt:** 
 
 ## Gerade in Arbeit
 
-- **Sichtprüfungs-Nacharbeiten Block 2 (Feinschliff nach Rückmeldung 2026-11-29):** Rieke-Größe/Perspektive im Händlerhof, Truhe in `trophaeenzimmer/erinnerungen-1..3` neu zeichnen (`packages/app/src/raeume/`).
+–
 
 ## Hier weitermachen
 
-1. **Sichtprüfungs-Nacharbeiten Block 2 abschließen & pushen:**
-   - **Händlerhof:** Rieke perspektivisch passend zur Scheunentür vergrößern (`daten/haendlerhof.ts`).
-   - **Trophäenzimmer:** Truhe in `erinnerungen-1..3` neu zeichnen (schöne gewölbte Holztruhe mit Beschlägen, ohne seltsame Seitenschultern).
-   - Danach alle lokalen Commits nach vollständiger Typprüfung & `npm test` gesammelt auf `origin/main` pushen.
+1. **Abschluss & Spieltest vor 1.0:** Alle Sichtprüfungs-Nacharbeiten (Block 1 + Block 2 inkl. Gemütspendel, Trophäenzimmer-Abschnitte & Truhen, Händlerhof-Panorama & Rieke-Perspektive, Kontor-Abenteuerbuch über Wandkarte) sind umgesetzt und auf `origin/main` gepusht. Nächster offener Schritt: Spieltest der abzunehmenden Punkte und Firefox-Abschlusslauf.
 
 ## Was im Spiel steht
 

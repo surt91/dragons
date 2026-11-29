@@ -89,5 +89,16 @@
   },
   "naehte": {},
   "geliefert": "2026-11-16 23:07",
-  "webp_qualitaet": 82
+  "webp_qualitaet": 82,
+  "truhe_flicken": {
+    "datei": "truhe-s2-b21.png",
+    "modell": "qwen_image_2.1_int8_convrot.safetensors",
+    "ausschnitt": [
+      556,
+      516,
+      940,
+      900
+    ],
+    "hinweis": "Truhe in situ mit durchgehend gewölbtem Deckel, Messingbändern und Füßen neu gemalt (2026-11-29)"
+  }
 }

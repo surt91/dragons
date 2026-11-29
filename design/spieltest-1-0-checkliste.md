@@ -29,16 +29,18 @@ Danach `http://localhost:5180` öffnen.
 - [ ] **Stadt & Händlerhof** (`?demo=himmelsdrache#/stadt` und `#/haendlerhof`):
   - **Händlerhof:** neues Panorama im natürlichen Maßstab (Scheune, Menschentür, Heuballen, Gatter) und perspektivisch vergrößerte Rieke.
   - **Stadt:** Händlerin links, Krämer Kaspar rechts, Schaufenster ohne Platzhalter, 4 Aushänge am Brett.
-- [ ] **Trophäenzimmer** (`?demo=trophaeenzimmer#/trophaeenzimmer`):
+- [ ] **Trophäenzimmer & Halle des Wächters** (`?demo=trophaeenzimmer#/trophaeenzimmer`):
   - Keine abgeschnittenen Tür-Ornamente oder Kronleuchter, saubere Abschnittsnähte, neu gemalte Truhen in allen Stufen.
-  - Pokale auf Ehrenplatz-Podesten zentriert; Liga-Größenstaffelung (Dorf klein/Silber, Regional mittel, Königlich groß mit Krone); neue Nische für Bannstücke.
+  - Pokale auf Ehrenplatz-Podesten zentriert; Liga-Größenstaffelung (Dorf klein/Silber, Regional mittel, Königlich groß mit Krone).
+  - **Halle des Wächters** (5. Abschnitt ganz rechts): Schrein mit ruhendem Skelettdrachen-Relief über den 7 Sockeln + alle 7 gelösten Bannstücke (inkl. Windharfe, Handschuh, Namensband, Steinei, Holzkugel).
   - Klick auf ein Stück → Großansicht mit allen Gewinnen; Schalter **„Umräumen“** oben links verständlich?
 - [ ] **Labor, Stall & Box** (`?demo=ausgebaut#/labor`, `#/stall`):
   - Gemütspendel, Elementar-Resonator, Farbkundler Lorenz, Anatomin Verena im Labor; Werkbank in der Werkecke.
   - **Stall (Spieltest 1, Punkte 7–12):** Maßstab der Strohballen, fressender Drache mit bewegtem Kiefer, schlafende Drachen mit deckenden Lidern, Verband bei Schonung (`?demo=kampf#/stall`), Requisiten in Box/Bruthaus/Kontor passend zur Perspektive.
   - **Hort** in der Box sichtbar (drei Größen) + Übersicht im Lebensbuch.
-- [ ] **Jahreszeiten & Atelier:**
-  - Trainingsplatz in Frühling/Herbst (`?demo=trainingsplatz#/trainingsplatz`), Unterstand auf der Großen Sonnenwiese Sommer/Winter, Atelier der Malerin („Auf Reisen“ / ComfyUI-Einrichtung + Wappen ändern).
+- [ ] **Jahreszeiten & Atelier (inkl. Umdekorieren):**
+  - Trainingsplatz in Frühling/Herbst (`?demo=trainingsplatz#/trainingsplatz`), Unterstand auf der Großen Sonnenwiese Sommer/Winter.
+  - **Atelier der Malerin** (`?demo=ausgebaut#/hof` → Atelier): Schild „Auf Reisen“ / ComfyUI-Server einrichten, **Reiter „Räume umdekorieren“** (alle 7 Haupträume, 3 Entwürfe gegen Gold, Stil-Chips, Original & Musterbuch, kostenlos nach Gebäude-Ausbau) und Drachen-Porträt / Wappen ändern.
 
 ---
 
@@ -89,9 +91,10 @@ Danach `http://localhost:5180` öffnen.
 
 ## 4. Abenteuer & Langzeit-Spielgefühl (~30–40 Min.)
 
-- [ ] **Abenteuer & Gerüchte** (`?demo=horn`, `?demo=abenteuer`, `?demo=expedition`):
+- [ ] **Abenteuer & Gerüchte** (`?demo=horn`, `?demo=grauschwinge`, `?demo=abenteuer`, `?demo=expedition`):
   - Knopf **„Gerücht nachgehen“** beim Ausflug planen; normale Ausflüge bringen wieder Alltagsszenen.
-  - **Horn-Abenteuer** & L4/L5-Abenteuer: Ich-Form, geöffnete Wahlen, Buchautor-Anmerkungen im Abenteuerbuch, Beinamen, 3:2-Szenenbilder mit eigenem Drachen davor.
+  - **Horn-Abenteuer** & L4/L5-Abenteuer: geöffnete Wahlen, Buchautor-Anmerkungen im Abenteuerbuch, Beinamen, 3:2-Szenenbilder mit eigenem Drachen davor.
+  - **Skelettdrachen-Finale (`?demo=grauschwinge`):** Im Trophäenzimmer zuerst die **Nische** mit 6 gelösten Bannstücken (7. Sockel noch leer) ansehen; dann in der Box „Ausflug → Ruinen → Gerücht nachgehen (Grauschwinges Gruft)“ starten, Abstieg + Begegnung mit **Grauschwinge** (`6/6 Bannstücke gelöst`) und Bänderkampf gegen ihn bestehen → Holzkugel (Nr. 7), Beiname *Wächterfreund*, Odilas Brief und Verwandlung zur **Halle des Wächters** prüfen!
   - **Werkbank & Expeditionen:** Kundschafterin Merle einstellen, Glücksbringer, Güte (knapp/gelungen/glänzend), Bannstücke-Lösung an der Werkbank.
 - [ ] **Vorbereiteter Stand „Jahr 8, Frühling“:**
   - Regionalliga, Sonnenwiese, Rückdeckung, Trainingsplatz Stufe 2 & **Meistertechniken** (Lohnen sich Preis & 1 Jahreszeit Lehrauftrag? Ist der Effekt spürbar?).

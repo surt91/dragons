@@ -3,7 +3,7 @@
 ## Spieldesign
 
 - **Titel** des Spiels: Vorschläge in [titelideen.md](titelideen.md).
-- **Künstler – Ausbau-Kosten**: Soll das Neumalen einer umdekorierten Ausbaustufe im Ausbaupreis enthalten sein (Vorschlag) oder extra kosten? Der Entwurf [Künstler](systeme/kuenstler.md) geht vom Vorschlag aus; bestätigt ist er nicht.
+- ~~Künstler – Ausbau-Kosten~~ → vom Auftraggeber am 2026-11-29 entschieden: Neumalen einer umdekorierten Ausbaustufe ist im Ausbaupreis enthalten (kostenlos nach Ausbau, umgesetzt in [ADR 0010](entscheidungen/0010-kuenstler-bilder-zur-laufzeit.md)).
 - **Kampf**: rundenbasierte Kommandos (laut [Wettbewerbe](systeme/wettbewerbe.md)) oder Echtzeit mit Pausenfunktion? Bis zur Entscheidung gilt: rundenbasiert. Auch der Modus (Einzelkampf oder Turnierbaum) wird erst mit dem Bau entschieden ([Wettbewerbe](systeme/wettbewerbe.md#kampf-arena)).
 - **Lücken aus ADR 0011–0014**, die die Entscheidungen nicht festlegen:
   - Kriterien für den Schlag als zweite Stufe der Anerkennung ([Arten und Hybride](systeme/arten-und-hybride.md#von-der-kreuzung-zur-rasse))

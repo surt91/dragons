@@ -33,3 +33,12 @@
 - Browser-Hürden (CORS, Zugriff auf private Netze) sprechen für das lokal gestartete Spiel oder die Desktop-Version (Tauri) als empfohlene Nutzung des Künstlers.
 - Die Qualität hängt vom Modell auf dem Server ab. Die Prüfungen fangen grobe Fehler ab, keine Geschmacksfragen. Deshalb gibt es Entwürfe zur Auswahl und die Möglichkeit, ein Bild abzulehnen.
 - Lizenz: Das Spiel liefert keine Modellgewichte aus. Für die Modelle auf dem eigenen Server ist dessen Betreiber verantwortlich.
+
+## Nachtrag 2026-11-29: Umdekorieren der Haupträume in 1.0
+
+Entschieden vom Auftraggeber (2026-11-29): Das Umdekorieren von Räumen im Atelier der Malerin wird vollständig Teil von **1.0**:
+
+- **Umfang:** Alle sieben begehbaren Haupträume (`kontor`, `stall`, `bruthaus`, `labor`, `box`, `trainingsplatz`, `trophaeenzimmer`-Abschnitte) – ohne Einzelgebäude-Sprites auf der Übersicht.
+- **Ablauf & Kosten:** Direkte Entwurfs-Auswahl (3 Entwürfe je Auftrag über Qwen-Image 2.1 `edit` am eigenen ComfyUI-Server) gegen Spielgold (`KOSTEN.umdekorieren`); Fehlschläge werden erstattet. Original und Musterbuch (bis zu 12 gespeicherte Fassungen je Bild in IndexedDB) sind jederzeit wieder wählbar.
+- **Ausbau-Kosten entschieden:** Nach einem Gebäude-Ausbau ist das einmalige Neumalen des ausgebauten Raums auf der neuen Stufe **kostenlos** (im Ausbaupreis enthalten; `istUmdekorierenKostenlosNachAusbau` im Kern).
+- **Technik:** Vollständiger Qwen-Image-2.1-Workflow (`comfyui.ts`), automatische Nieten- und Sobel-Strukturprüfung (`deko-pruefung.ts`), IndexedDB-Speicher (`atelier-speicher.ts`) und Live-Einbindung im Raumhintergrund (`Hintergrund.svelte`). Kein Versionssprung des Spielstands (`atelier` optional).

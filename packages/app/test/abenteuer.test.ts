@@ -107,15 +107,15 @@ describe('Wandkarte und Kontor', () => {
     expect(bild(KARTE_BILD).breite / bild(KARTE_BILD).hoehe).toBeCloseTo(4 / 3);
   });
 
-  it('im Kontor: das Abenteuerbuch auf dem Schreibtisch (neue Einträge in der Statuszeile), die Wandkarte öffnet die Karte', () => {
+  it('im Kontor: die Wandkarte öffnet die Karte und zeigt neue Abenteuerbuch-Einträge (kein Extra-Buch im Raum)', () => {
     for (const stufe of [1, 2, 3]) {
       let s: Spielstand = { ...abenteuer, gestuet: { ...abenteuer.gestuet, geld: 99999 } };
       while (gebaeudeStufe(s, 'kontor') < stufe) s = baueAus(s, 'kontor');
       const sz = szeneFuer('kontor', s);
-      const buch = sz.objekte.find((o) => o.id === 'abenteuerbuch');
-      expect(buch?.hotspot?.aktion).toEqual({ art: 'fenster', fenster: { art: 'abenteuerbuch' } });
-      expect(buch?.hotspot?.text).toMatch(/neue Einträge/);
-      expect(sz.flaechen.find((f) => f.id === 'wandkarte')?.hotspot.aktion).toEqual({ art: 'fenster', fenster: { art: 'karte' } });
+      expect(sz.objekte.find((o) => o.id === 'abenteuerbuch')).toBeUndefined();
+      const karteFl = sz.flaechen.find((f) => f.id === 'wandkarte');
+      expect(karteFl?.hotspot.aktion).toEqual({ art: 'fenster', fenster: { art: 'karte' } });
+      expect(karteFl?.hotspot.text).toMatch(/Abenteuerbuch.*neue Einträge/);
     }
   });
 });

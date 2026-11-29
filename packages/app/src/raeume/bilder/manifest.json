@@ -2496,32 +2496,6 @@
     "breite": 546,
     "hoehe": 368
   },
-  "kontor/abenteuerbuch": {
-    "datei": "kontor/abenteuerbuch.webp",
-    "art": "sprite",
-    "breite": 368,
-    "hoehe": 560,
-    "fuss": [
-      0.3383,
-      0.9982
-    ],
-    "stand": [
-      0.212,
-      0.8152
-    ],
-    "schwerpunkt": [
-      0.5259,
-      0.3636
-    ],
-    "quelle": "nano-banana: sichtpruefung-2026-11-28",
-    "schatten": "kontor/abenteuerbuch-schatten"
-  },
-  "kontor/abenteuerbuch-schatten": {
-    "datei": "kontor/abenteuerbuch-schatten.webp",
-    "art": "schatten",
-    "breite": 368,
-    "hoehe": 560
-  },
   "kontor/abreisskalender": {
     "datei": "kontor/abreisskalender.webp",
     "art": "sprite",

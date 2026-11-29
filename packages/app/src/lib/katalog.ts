@@ -154,7 +154,7 @@ export const KATALOG = {
   felspfad: e('festtage', 'Felspfad', 'Krieche durch alle Felstore; ein verfehltes kostet Strafzeit. Der Schnellstoß kostet Ausdauer, Sonnensteine füllen sie auf. In der Spur des Schrittmachers stößt du günstiger vor.'),
 
   // ------------------------------------------------------------ Abenteuer
-  abenteuerbuch: e('abenteuer', 'Abenteuerbuch', 'Je Ausflugsziel eine Seite: was du dort erlebt und gehört hast und was noch zu tun ist. Neue Einträge sind markiert, bis du die Seite liest. Es liegt im Kontor, Taste E schlägt es auf.', ['geruecht', 'abenteuer', 'schatzsuche', 'wandkarte']),
+  abenteuerbuch: e('abenteuer', 'Abenteuerbuch', 'Je Ausflugsziel eine Seite: was du dort erlebt und gehört hast und was noch zu tun ist. Neue Einträge sind markiert, bis du die Seite liest. Du erreichst es über die Wandkarte im Kontor, im Menü oder mit Taste E.', ['geruecht', 'abenteuer', 'schatzsuche', 'wandkarte']),
   geruecht: e('abenteuer', 'Gerücht', 'Etwas, das du unterwegs gehört hast. Es kündigt eine Schatzsuche, ein Abenteuer oder eine Expedition an oder hilft dir beim Graben. Mit „Gerücht nachgehen“ führt der Ausflug sicher dorthin, wo es weitergeht.', ['schatzsuche', 'abenteuer']),
   abenteuer: e('abenteuer', 'Abenteuer', 'Eine Geschichte über mehrere Stationen und Tage. Manche Wahl öffnet nur ein Drache mit passendem Wesen oder Wert. Am Ende wartet oft ein Fundstück oder ein Beiname.', ['abenteuerbuch', 'beiname']),
   beiname: e('abenteuer', 'Beiname', 'Ein besonderer Name aus einem Abenteuer, der im Steckbrief und im Lebensbuch steht. Jeder Drache behält seinen ersten Beinamen.', ['abenteuer']),

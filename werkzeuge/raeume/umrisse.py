@@ -28,7 +28,7 @@ WURZEL = Path(__file__).resolve().parents[2]
 BILDER = WURZEL / "packages/app/src/raeume/bilder"
 ZIEL = WURZEL / "packages/app/test/umrisse.json"
 # Bildteile außerhalb der Übersicht, deren Rand ein Test prüft
-WEITERE = ("kontor/abenteuerbuch",)
+WEITERE: tuple[str, ...] = ()
 # Alpha ab hier zählt als Fläche (0–255): der weiche Saum am Rand der Bodenflecken bleibt draußen
 SCHWELLE = 24
 # Raster: je RASTER × RASTER Bildpixel eine Zelle; sie zählt, wenn ein Pixel darin zählt (die Fläche wird eher größer)

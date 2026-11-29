@@ -6,7 +6,7 @@
   über die Wandkarte im Raum (Wahl zur Abnahme). Das Kartenbild ist gemalt, ohne Schrift (`lib/karte.ts`).
 -->
 <script lang="ts">
-  import { AUSFLUGSZIELE, type AusflugszielId, karte } from '@drachen/kern';
+  import { AUSFLUGSZIELE, type AusflugszielId, abenteuerbuch, karte } from '@drachen/kern';
   import Fenster from './Fenster.svelte';
   import Info from '../lib/komponenten/Info.svelte';
   import Piktogramm from '../lib/komponenten/Piktogramm.svelte';
@@ -19,6 +19,7 @@
   let { schliessen }: { schliessen: () => void } = $props();
 
   const orte = $derived(karte(spiel.stand));
+  const buchNeu = $derived(abenteuerbuch(spiel.stand).neu);
   const ziele = $derived((Object.keys(orte) as AusflugszielId[])
     .map((id) => ({ id, name: AUSFLUGSZIELE[id].name, ort: orte[id], ansicht: kartenAnsicht(orte[id]), lage: ZIEL_LAGE[id] }))
     .filter((z) => z.ansicht !== 'verborgen'));
@@ -57,7 +58,7 @@
     <span>gestrichelt: nur gehört<Info von="wandkarte" /></span>
   </p>
   {#snippet fuss()}
-    <button class="knopf leise" type="button" onclick={() => oberflaeche.oeffne({ art: 'abenteuerbuch' })}><Piktogramm name="buch" /> Abenteuerbuch</button>
+    <button class="knopf leise" type="button" onclick={() => oberflaeche.oeffne({ art: 'abenteuerbuch' })}><Piktogramm name="buch" /> Abenteuerbuch{#if buchNeu > 0} <span class="abzeichen glut" data-neu>{buchNeu} neu</span>{/if}</button>
     <button class="knopf leise" type="button" onclick={() => oberflaeche.betrete('stadt')}><Piktogramm name="waage" /> In die Stadt</button>
     <button class="knopf" type="button" onclick={schliessen}>Schließen</button>
   {/snippet}

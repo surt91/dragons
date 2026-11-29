@@ -2,9 +2,8 @@
  * Kontor: Schreibtisch mit Poststapel (Höhe = ungelesene Briefe) und dem Zuchtbuch, Wandkalender („Weiter“, Festtage, Plan der
  * Jahreszeit), Standardtafel (die grüne Tafel), Arbeitswand mit Pinnwand (Übersicht über Laufendes) und Aktenschrank
  * (Dossiers der Rivalen, ADR 0030), Bautisch (Baupläne; ein aufgerollter Plan mit Band, wenn ein Ausbau bezahlbar ist), Truhe (Finanzen), Regal
- * (Zuchtnotizbuch, Ahnengalerie), Wandkarte (groß ansehen: Ziele ins Abenteuerbuch, Weg in die Stadt), darunter auf dem
- * Schreibtisch das Abenteuerbuch (ADR 0024), Fenster mit der Jahreszeit, an der rechten Seitenwand die Tür ins
- * Trophäenzimmer (ADR 0023).
+ * (Zuchtnotizbuch, Ahnengalerie), Wandkarte (Ziele, Abenteuerbuch [ADR 0024] und Weg in die Stadt), Fenster mit der Jahreszeit,
+ * an der rechten Seitenwand die Tür ins Trophäenzimmer (ADR 0023).
  *
  * Poststapel und Kalender sind gemalt: der Stapel in drei Höhen (`kontor/post-wenig|mittel|viel`), der Kalender als
  * Abreißkalender, auf dessen leeres Blatt die Woche gedruckt wird.
@@ -87,16 +86,6 @@ export function aufbauenKontor(k: RaumKontext, v: Variante): Szene {
     id: 'zuchtbuch', anker: 'zuchtbuch', x: za.x, y: za.y, schatten: { breite: 0.8, hoehe: 0.1, deckung: 0.4 },
     hotspot: { text: `Zuchtbuch: ${eingetragen} von ${ZUCHTBUCH.plaetze} eingetragen – aufschlagen`, aktion: fenster({ art: 'zuchtbuch' }), zeiger: 'benutzen' },
   }, { typ: 'buch' }, (za.h ?? 100) * 0.8, za.h ?? 100, gibtBild('kontor/zuchtbuch') ? 'kontor/zuchtbuch' : 'requisiten/lebensbuch'));
-  // Abenteuerbuch links auf dem Schreibtisch, unter der Wandkarte (in situ gemalt; ohne Bild ein gezeichneter Platzhalter)
-  const ab = anker(v, 'abenteuerbuch');
-  const neu = abenteuerbuch(s).neu;
-  objekte.push(requisite({
-    id: 'abenteuerbuch', anker: 'abenteuerbuch', x: ab.x, y: ab.y, schatten: { breite: 0.8, hoehe: 0.1, deckung: 0.4 },
-    hotspot: {
-      text: neu > 0 ? `Abenteuerbuch: ${anzahl(neu, 'neuer Eintrag', 'neue Einträge')} – aufschlagen` : 'Abenteuerbuch aufschlagen',
-      aktion: fenster({ art: 'abenteuerbuch' }), zeiger: 'benutzen',
-    },
-  }, { typ: 'buch' }, ab.b ?? 86, ab.h ?? 40, 'kontor/abenteuerbuch'));
   flaechen.push({ id: 'schreibtisch', punkte: flaeche(v, 'schreibtisch'), hotspot: postHotspot });
 
   const festtag = naechsterFesttag(s.woche);
@@ -179,7 +168,16 @@ export function aufbauenKontor(k: RaumKontext, v: Variante): Szene {
   flaechen.push({ id: 'handbuch', punkte: handbuchBrett, hotspot: { text: 'Handbuch aufschlagen', aktion: fenster({ art: 'handbuch' }), zeiger: 'benutzen' } });
   flaechen.push({ id: 'regal', punkte: notizRegal, hotspot: { text: 'Zuchtnotizbuch und Ahnengalerie', aktion: fenster({ art: 'notizbuch' }), zeiger: 'benutzen' } });
   flaechen.push({ id: 'standardtafel', punkte: flaeche(v, 'standardtafel'), hotspot: { text: 'Standardtafel – ansehen', aktion: fenster({ art: 'standardtafel' }), zeiger: 'ansehen' } });
-  flaechen.push({ id: 'wandkarte', punkte: flaeche(v, 'wandkarte'), hotspot: { text: 'Wandkarte – Ziele und Weg in die Stadt', aktion: fenster({ art: 'karte' }), zeiger: 'ansehen' } });
+  const neuAbenteuer = abenteuerbuch(s).neu;
+  flaechen.push({
+    id: 'wandkarte', punkte: flaeche(v, 'wandkarte'),
+    hotspot: {
+      text: neuAbenteuer > 0
+        ? `Wandkarte & Abenteuerbuch: ${anzahl(neuAbenteuer, 'neuer Eintrag', 'neue Einträge')} – öffnen`
+        : 'Wandkarte & Abenteuerbuch – Ziele und Weg in die Stadt',
+      aktion: fenster({ art: 'karte' }), zeiger: 'ansehen',
+    },
+  });
   flaechen.push({ id: 'ausgang', punkte: flaeche(v, 'ausgang'), hotspot: { text: 'Hinaus zur Übersicht', aktion: zumRaum('hof'), zeiger: 'gehen' } });
 
   const info = gebaeudeInfo(s, 'kontor');

@@ -10,8 +10,7 @@
   `ausruestung`); gefertigte Ausrüstung ist als „gefertigt“ markiert.
 
   Lesen: Wird eine Seite aufgeschlagen, liest der Kern sie (`liesAbenteuerbuchSeite`); die Marke „neu“ bleibt auf der
-  offenen Seite stehen, bis man umblättert. Zu finden auf dem Schreibtisch im Kontor, über die Wandkarte, im Menü und
-  mit Taste E (Ort und Taste zur Abnahme).
+  offenen Seite stehen, bis man umblättert. Zu erreichen über die Wandkarte im Kontor, im Menü und mit Taste E.
 -->
 <script lang="ts">
   import { untrack } from 'svelte';

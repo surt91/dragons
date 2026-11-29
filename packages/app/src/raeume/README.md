@@ -102,7 +102,7 @@ Bis neue Raumbilder entstehen, sitzen die neuen Fenster an vorhandenen gemalten 
 | Knochenleuchte, Musterlinse, Skelettspiegel | Labor, gezeichnete Platzhalter auf den Tischen (Anker `knochenleuchte`, `musterlinse`, `skelettspiegel`; je Stufe geprüft: frei von Anatomietafel, Fenstern und den übrigen Geräten, siehe `test/raeume.test.ts`), bis `labor/<gerät>` im Manifest liegt |
 | Halt, Jahreswertung, Bindungsmoment | nur als Fenster (Leiste, Menü, Tasten A und J) |
 | Handbuch (ADR 0016) | oberes Drittel der Fläche `regal` im Kontor (`regalTeilen` in `kontor.ts`; darunter Zuchtnotizbuch und Ahnengalerie), Menü, Taste B |
-| Abenteuerbuch (ADR 0024) | links auf dem Schreibtisch im Kontor (Anker `abenteuerbuch`, in situ gemalt: `kontor/abenteuerbuch`), Wandkarte, Menü, Taste E |
+| Abenteuerbuch (ADR 0024) | über die Wandkarte im Kontor (gemeinsamer Zugang mit Neu-Hinweis), Menü, Taste E |
 | Wandkarte groß (ADR 0024) | Fläche `wandkarte` im Kontor (früher direkt in die Stadt; die Stadt ist jetzt auf der Karte), Menü; Kartenbild `kontor/karte` gemalt ohne Schrift (die App beschriftet die bekannten Ziele) |
 | Probe im Ausflug (ADR 0024) | aus der Szene des Ausflugs („Selbst spielen“ bzw. „Selbst lesen“); `?ausflug=<Drache>:<Ziel>` beginnt für Aufnahmen einen Ausflug beim Laden |
 | Pinnwand, Aktenschrank, Dossier (ADR 0030) | Arbeitswand im Kontor an der Stelle des früheren Schranks (Flächen `pinnwand`, `aktenschrank`; gemalte Zettel `kontor/zettel-<form>` an den Ankern `zettel-1…7`, rote Nadel `kontor/nadel-neu`), Menü; das Dossier auch aus Rangliste, Anschlagbrett, Brief und Jahreswertung; Vorführstand `?demo=kontor` |

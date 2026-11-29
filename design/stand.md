@@ -6,13 +6,14 @@ Stand: 2026-11-28, **alle Kern-1.0-Blöcke vollständig auf `main` umgesetzt:** 
 
 ## Gerade in Arbeit
 
-- **Sichtprüfungs-Nacharbeiten Block 2 (Bilder/Räume):** Abenteuerbuch/Lesepult-Optionen im Kontor zur Auswahl vorbereiten (`packages/app/src/raeume/bilder/`, `werkzeuge/raeume/`).
+- **Sichtprüfungs-Nacharbeiten Block 2 (Feinschliff nach Rückmeldung 2026-11-29):** Rieke-Größe/Perspektive im Händlerhof, Truhe in `trophaeenzimmer/erinnerungen-1..3` neu zeichnen (`packages/app/src/raeume/`).
 
 ## Hier weitermachen
 
-1. **Sichtprüfungs-Nacharbeiten Block 2 (Bilder/Räume, vor 1.0-Push)** – alle offenen Punkte mit Dateipfaden dokumentiert in [Räume und Bilder](beobachtungen/raeume-und-bilder.md):
-   - **Abenteuerbuch/Lesepult im Kontor:** mehrere Optionen mit Bildern zur Auswahl; nach Wahl `umrisse.py` & `kontor-bildteile.test.ts` nachziehen.
-   - Danach die lokalen Commits (`12b1402`, `7b4274b`, Block 1 + Block 2) nach Abschlussprüfung gesammelt auf `origin/main` pushen.
+1. **Sichtprüfungs-Nacharbeiten Block 2 abschließen & pushen:**
+   - **Händlerhof:** Rieke perspektivisch passend zur Scheunentür vergrößern (`daten/haendlerhof.ts`).
+   - **Trophäenzimmer:** Truhe in `erinnerungen-1..3` neu zeichnen (schöne gewölbte Holztruhe mit Beschlägen, ohne seltsame Seitenschultern).
+   - Danach alle lokalen Commits nach vollständiger Typprüfung & `npm test` gesammelt auf `origin/main` pushen.
 
 ## Was im Spiel steht
 

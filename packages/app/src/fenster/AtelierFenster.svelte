@@ -1,14 +1,17 @@
 <!--
-  Atelier der Malerin (Kern-1.0, kuenstler.md):
+  Atelier der Malerin (ADR 0010, Entscheidung 2026-11-29):
   - Ohne eingerichteten Bildserver hängt an der Tür das Schild „Die Malerin ist verreist“ und führt direkt zur
     Server-Einrichtung.
   - Das Wappen des Gestüts ändert nur die Malerin (auch ohne laufenden Bildserver, Entscheidung 2026-11-17).
-  - Mit eingerichtetem Bildserver malt sie Drachen-Porträts zur Laufzeit.
+  - Mit eingerichtetem Bildserver malt sie Drachen-Porträts und dekoriert alle begehbaren Haupträume mit
+    Entwurfsauswahl (2–3 Entwürfe), Nieten-/Strukturprüfung und Musterbuch um.
 -->
 <script lang="ts">
   import {
-    WAPPEN_FARBEN, WAPPEN_SYMBOLE, WAPPEN_VORGABE, type Wappen, type WappenFarbe, type WappenSymbol,
-    aendereWappen, eigeneDrachen, pruefeWappenAenderung, sichtbareInfo, wappenAendernPreis,
+    DEKO_RAEUME, WAPPEN_FARBEN, WAPPEN_SYMBOLE, WAPPEN_VORGABE, type DekoRaumId, type Wappen, type WappenFarbe,
+    type WappenSymbol, aendereWappen, beauftrageUmdekorieren, eigeneDrachen, erstatteUmdekorieren,
+    istUmdekorierenKostenlosNachAusbau, pruefeUmdekorieren, pruefeWappenAenderung, sichtbareInfo, umdekorierPreis,
+    wappenAendernPreis,
   } from '@drachen/kern';
   import Fenster from './Fenster.svelte';
   import Portraet from './Portraet.svelte';
@@ -16,20 +19,26 @@
   import DrachenKopf from '../lib/komponenten/DrachenKopf.svelte';
   import Info from '../lib/komponenten/Info.svelte';
   import WappenBild from '../lib/komponenten/WappenBild.svelte';
+  import { atelierDeko } from '../lib/atelier-deko.svelte.ts';
   import {
     bauePortraetPrompt, entfernePortraet, ladeBildserver, ladePortraets, maleDrachenPortraet, pruefeBildserver,
     speichereBildserver,
   } from '../lib/bildserver.ts';
   import { spiel } from '../lib/spiel.svelte.ts';
   import { formatGold } from '../lib/texte.ts';
+  import {
+    DEKO_RAUM_META, STIL_VORSCHLAEGE, type ErzeugterEntwurf, ausbauHinweisFuerRaum, dekoZieleFuerRaum,
+    erzeugeDekoEntwuerfe, stilNachHauptdrache,
+  } from '../lib/umdekorieren.ts';
   import { FARBEN_DER_WAHL, SYMBOLE_DER_WAHL } from '../lib/wappen.ts';
+  import { bildUrl } from '../raeume/bildquellen.ts';
   import { drachenAussehen, kurzname } from '../raeume/hilfen.ts';
 
   interface Props {
     schliessen: () => void;
   }
 
-  type AtelierReiter = 'portraets' | 'wappen' | 'server';
+  type AtelierReiter = 'umdekorieren' | 'portraets' | 'wappen' | 'server';
 
   let { schliessen }: Props = $props();
   const s = $derived(spiel.stand);
@@ -37,16 +46,18 @@
 
   const startKonfig = ladeBildserver();
   let konfig = $state(startKonfig);
-  let reiter = $state<AtelierReiter>(startKonfig ? 'portraets' : 'server');
+  let reiter = $state<AtelierReiter>(startKonfig ? 'umdekorieren' : 'server');
   let adresse = $state(startKonfig?.adresse ?? 'http://localhost:8188');
   let kopfzeile = $state(startKonfig?.kopfzeile ?? '');
   let serverStatus = $state<string | null>(null);
   let prueft = $state(false);
 
+  // ---- Porträts
   let portraets = $state<Record<string, string>>(ladePortraets());
   let maltId = $state<string | null>(null);
   let malMeldung = $state<string | null>(null);
 
+  // ---- Wappen
   let entwurfFeld = $state<WappenFarbe>(WAPPEN_VORGABE.feld);
   let entwurfFigur = $state<WappenFarbe>(WAPPEN_VORGABE.figur);
   let entwurfSymbol = $state<WappenSymbol>(WAPPEN_VORGABE.symbol);
@@ -61,6 +72,117 @@
   const wappenGrund = $derived(pruefeWappenAenderung(s, entwurf));
   const wappenPreis = $derived(wappenAendernPreis(s));
   const drachen = $derived(eigeneDrachen(s));
+
+  // ---- Umdekorieren
+  let dekoRaum = $state<DekoRaumId>('kontor');
+  const dekoZiele = $derived(dekoZieleFuerRaum(s, dekoRaum));
+  let zielIndex = $state(0);
+  const aktivesZiel = $derived(dekoZiele[zielIndex] ?? dekoZiele[0] ?? null);
+  let dekoBeschreibung = $state('');
+  let dekoLaeuft = $state(false);
+  let dekoMeldung = $state<string | null>(null);
+
+  interface EntwurfsVorschau {
+    readonly entwurf: ErzeugterEntwurf;
+    readonly url: string;
+  }
+  let vorschauen = $state.raw<readonly EntwurfsVorschau[]>([]);
+  let vorschauBeschreibung = $state('');
+
+  $effect(() => {
+    void atelierDeko.lade();
+  });
+
+  $effect(() => {
+    if (zielIndex >= dekoZiele.length) zielIndex = 0;
+  });
+
+  $effect(() => {
+    // Vorbelegung nach Ausbau, falls noch nichts eingetippt ist
+    const gemerkt = s.atelier?.deko[dekoRaum]?.beschreibung;
+    if (!dekoBeschreibung.trim() && gemerkt) dekoBeschreibung = gemerkt;
+  });
+
+  // Object-URLs beim Verlassen des Fensters freigeben
+  $effect(() => () => {
+    for (const v of vorschauen) URL.revokeObjectURL(v.url);
+  });
+
+  const dekoPreis = $derived(umdekorierPreis(s, dekoRaum));
+  const dekoKostenlos = $derived(istUmdekorierenKostenlosNachAusbau(s, dekoRaum));
+  const dekoAusbauHinweis = $derived(ausbauHinweisFuerRaum(s, dekoRaum));
+  const dekoGrund = $derived(aktivesZiel ? pruefeUmdekorieren(s, dekoRaum, dekoBeschreibung) : 'Dieser Raum ist noch nicht gebaut.');
+  const drachenStil = $derived(stilNachHauptdrache(s));
+  const musterbuchSatz = $derived(aktivesZiel ? (atelierDeko.datensaetze[aktivesZiel.bildId] ?? null) : null);
+
+  function verwerfeVorschauen(): void {
+    for (const v of vorschauen) URL.revokeObjectURL(v.url);
+    vorschauen = [];
+  }
+
+  async function starteUmdekorieren(): Promise<void> {
+    if (!konfig || !aktivesZiel || dekoLaeuft) return;
+    const wunsch = dekoBeschreibung.trim();
+    const grund = pruefeUmdekorieren(s, dekoRaum, wunsch);
+    if (grund) {
+      dekoMeldung = grund;
+      return;
+    }
+    verwerfeVorschauen();
+    dekoLaeuft = true;
+    dekoMeldung = 'Die Malerin richtet ihre Farben her …';
+    let bezahlt = 0;
+    let vorher: { readonly stufe: number; readonly beschreibung: string } | null = null;
+    try {
+      const ok = spiel.tue((st) => {
+        const res = beauftrageUmdekorieren(st, dekoRaum, wunsch);
+        bezahlt = res.bezahlt;
+        vorher = res.vorher;
+        return res.stand;
+      });
+      if (!ok) {
+        dekoLaeuft = false;
+        return;
+      }
+      const ergebnis = await erzeugeDekoEntwuerfe(konfig, aktivesZiel, wunsch, {
+        anzahl: 3,
+        onFortschritt: (text) => (dekoMeldung = text),
+      });
+      if (ergebnis.entwuerfe.length === 0) {
+        spiel.tue((st) => erstatteUmdekorieren(st, dekoRaum, bezahlt, vorher));
+        dekoMeldung = bezahlt > 0
+          ? `„Damit bin ich nicht zufrieden“ – alle Entwürfe verworfen, ${formatGold(bezahlt)} erstattet.`
+          : '„Damit bin ich nicht zufrieden“ – kein Entwurf hat die Prüfung bestanden.';
+        return;
+      }
+      vorschauBeschreibung = wunsch;
+      vorschauen = ergebnis.entwuerfe.map((e) => ({ entwurf: e, url: URL.createObjectURL(e.blob) }));
+      dekoMeldung = ergebnis.verworfen > 0
+        ? `${ergebnis.entwuerfe.length} Entwürfe bereit (${ergebnis.verworfen} schwache aussortiert).`
+        : `${ergebnis.entwuerfe.length} Entwürfe bereit – wähle deinen Favoriten.`;
+    } catch (err) {
+      spiel.tue((st) => erstatteUmdekorieren(st, dekoRaum, bezahlt, vorher));
+      const text = err instanceof Error ? err.message : 'Das Umdekorieren ist fehlgeschlagen.';
+      dekoMeldung = bezahlt > 0 ? `${text} (${formatGold(bezahlt)} erstattet.)` : text;
+    } finally {
+      dekoLaeuft = false;
+    }
+  }
+
+  async function uebernehmeEntwurf(v: EntwurfsVorschau): Promise<void> {
+    if (!aktivesZiel) return;
+    await atelierDeko.uebernehmeFassung({
+      id: v.entwurf.id,
+      bildId: aktivesZiel.bildId,
+      raum: dekoRaum,
+      beschreibung: vorschauBeschreibung || dekoBeschreibung.trim(),
+      seed: v.entwurf.seed,
+      erstelltAm: Date.now(),
+      blob: v.entwurf.blob,
+    });
+    verwerfeVorschauen();
+    dekoMeldung = `Neuer Stil für ${aktivesZiel.titel} übernommen und im Musterbuch abgelegt.`;
+  }
 
   async function verbinde(): Promise<void> {
     prueft = true;
@@ -126,19 +248,130 @@
     </p>
   {:else}
     <p class="klein" data-atelier-zustand="offen">
-      „Porträts deiner Drachen oder ein neues Wappen.“ <Info von="atelier" />
+      „Räume umdekorieren, Drachen-Porträts oder ein neues Wappen.“ <Info von="atelier" />
     </p>
   {/if}
 
   <nav class="atelier-reiter" aria-label="Bereiche des Ateliers">
     {#if konfig}
+      <button class="knopf" class:leise={reiter !== 'umdekorieren'} type="button" onclick={() => (reiter = 'umdekorieren')}>Räume umdekorieren</button>
       <button class="knopf" class:leise={reiter !== 'portraets'} type="button" onclick={() => (reiter = 'portraets')}>Drachen-Porträts</button>
     {/if}
     <button class="knopf" class:leise={reiter !== 'wappen'} type="button" onclick={() => (reiter = 'wappen')}>Wappen ändern</button>
     <button class="knopf" class:leise={reiter !== 'server'} type="button" onclick={() => (reiter = 'server')}>Bildserver</button>
   </nav>
 
-  {#if reiter === 'portraets' && konfig}
+  {#if reiter === 'umdekorieren' && konfig}
+    <div class="atelier-deko" data-atelier-umdekorieren>
+      <div class="atelier-deko-wahl">
+        <label class="atelier-feld">
+          <span class="klein"><strong>Raum</strong></span>
+          <select bind:value={dekoRaum} onchange={() => { zielIndex = 0; verwerfeVorschauen(); dekoMeldung = null; }}>
+            {#each DEKO_RAEUME as r (r)}
+              <option value={r}>{DEKO_RAUM_META[r].name}{istUmdekorierenKostenlosNachAusbau(s, r) ? ' (Ausbau – kostenlos)' : ''}</option>
+            {/each}
+          </select>
+        </label>
+
+        {#if dekoZiele.length > 1}
+          <label class="atelier-feld">
+            <span class="klein"><strong>Ansicht / Abschnitt</strong></span>
+            <select bind:value={zielIndex} onchange={() => { verwerfeVorschauen(); dekoMeldung = null; }}>
+              {#each dekoZiele as z, idx (z.bildId)}
+                <option value={idx}>{z.titel}{atelierDeko.urlFuer(z.bildId) ? ' · umdekoriert' : ''}</option>
+              {/each}
+            </select>
+          </label>
+        {/if}
+      </div>
+
+      {#if aktivesZiel}
+        <div class="atelier-deko-aktuell">
+          <img
+            class="atelier-deko-bild"
+            src={atelierDeko.urlFuer(aktivesZiel.bildId) ?? bildUrl(aktivesZiel.bildId)}
+            alt="Aktuelle Ansicht: {aktivesZiel.titel}"
+          />
+          <div class="atelier-deko-info">
+            <p class="klein"><strong>{aktivesZiel.titel}</strong></p>
+            <p class="klein leise">{atelierDeko.urlFuer(aktivesZiel.bildId) ? 'Umdekoriert' : 'Standard-Ansicht'}</p>
+            {#if dekoAusbauHinweis}<p class="klein"><strong>{dekoAusbauHinweis}</strong></p>{/if}
+            {#if atelierDeko.urlFuer(aktivesZiel.bildId)}
+              <button class="knopf leise klein" type="button" onclick={() => atelierDeko.waehleFassung(aktivesZiel.bildId, null)}>
+                Original wiederherstellen
+              </button>
+            {/if}
+          </div>
+        </div>
+
+        <label class="atelier-feld">
+          <span class="klein"><strong>Gewünschter Stil</strong></span>
+          <input type="text" bind:value={dekoBeschreibung} placeholder="z. B. Kupfer und buntes Glas, Blumenkästen …" disabled={dekoLaeuft} />
+        </label>
+
+        <div class="atelier-stil-chips" aria-label="Stil-Vorschläge">
+          {#each STIL_VORSCHLAEGE as v (v.name)}
+            <button class="knopf leise klein" type="button" disabled={dekoLaeuft} onclick={() => (dekoBeschreibung = v.text)}>{v.name}</button>
+          {/each}
+          {#if drachenStil}
+            <button class="knopf leise klein" type="button" disabled={dekoLaeuft} onclick={() => (dekoBeschreibung = drachenStil.text)}>{drachenStil.name}</button>
+          {/if}
+        </div>
+
+        <div class="atelier-aktionen">
+          <Aktionsknopf grund={dekoLaeuft ? 'Die Malerin arbeitet bereits …' : dekoGrund} onclick={starteUmdekorieren}>
+            {#if dekoLaeuft}
+              Malt Entwürfe …
+            {:else if dekoKostenlos}
+              Entwürfe malen (kostenlos nach Ausbau)
+            {:else}
+              Entwürfe malen ({formatGold(dekoPreis)})
+            {/if}
+          </Aktionsknopf>
+          {#if vorschauen.length > 0}
+            <button class="knopf leise klein" type="button" onclick={verwerfeVorschauen}>Entwürfe verwerfen</button>
+          {/if}
+        </div>
+
+        {#if dekoMeldung}<p class="klein">{dekoMeldung}</p>{/if}
+
+        {#if vorschauen.length > 0}
+          <div class="atelier-entwuerfe" data-atelier-entwuerfe>
+            {#each vorschauen as v, idx (v.entwurf.id)}
+              <div class="atelier-entwurf-karte">
+                <img src={v.url} alt="Entwurf {idx + 1} für {aktivesZiel.titel}" />
+                <button class="knopf klein" type="button" onclick={() => uebernehmeEntwurf(v)}>Entwurf {idx + 1} übernehmen</button>
+              </div>
+            {/each}
+          </div>
+        {/if}
+
+        {#if musterbuchSatz && musterbuchSatz.fassungen.length > 0}
+          <div class="atelier-musterbuch" data-atelier-musterbuch>
+            <p class="klein"><strong>Musterbuch ({musterbuchSatz.fassungen.length})</strong></p>
+            <ul class="liste-schlicht">
+              {#each musterbuchSatz.fassungen as f (f.id)}
+                {@const aktiv = musterbuchSatz.aktivId === f.id}
+                <li class="atelier-zeile">
+                  <span class="klein">
+                    <strong>{aktiv ? 'Aktiv · ' : ''}</strong>{f.beschreibung}
+                  </span>
+                  <span class="atelier-aktionen">
+                    {#if !aktiv}
+                      <button class="knopf klein" type="button" onclick={() => atelierDeko.waehleFassung(aktivesZiel.bildId, f.id)}>Aufhängen</button>
+                    {/if}
+                    <button class="knopf leise klein" type="button" onclick={() => atelierDeko.entferneFassung(aktivesZiel.bildId, f.id)}>Entfernen</button>
+                  </span>
+                </li>
+              {/each}
+            </ul>
+          </div>
+        {/if}
+      {:else}
+        <p class="klein leise">Dieser Raum muss zuerst gebaut werden.</p>
+      {/if}
+    </div>
+  {:else if reiter === 'portraets' && konfig}
     {#if malMeldung}<p class="klein">{malMeldung}</p>{/if}
     {#if drachen.length === 0}
       <p class="klein leise">Derzeit leben keine Drachen im Gestüt.</p>
@@ -263,6 +496,70 @@
     display: flex;
     flex-wrap: wrap;
     gap: 0.4rem;
+  }
+  .atelier-deko {
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+  }
+  .atelier-deko-wahl {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+    gap: 0.6rem;
+  }
+  .atelier-deko-aktuell {
+    display: grid;
+    grid-template-columns: minmax(10rem, 15rem) 1fr;
+    gap: 0.85rem;
+    align-items: start;
+    padding: 0.5rem;
+    background: var(--papier-hell, rgb(255 250 238 / 0.5));
+    border: 1px solid rgb(110 80 40 / 0.25);
+    border-radius: 3px;
+  }
+  .atelier-deko-bild {
+    width: 100%;
+    height: auto;
+    max-height: 8.5rem;
+    object-fit: cover;
+    border-radius: 2px;
+    border: 1px solid rgb(110 80 40 / 0.3);
+  }
+  .atelier-deko-info {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    align-items: flex-start;
+  }
+  .atelier-stil-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+  }
+  .atelier-entwuerfe {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+    gap: 0.65rem;
+  }
+  .atelier-entwurf-karte {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    padding: 0.4rem;
+    background: var(--papier-hell, rgb(255 250 238 / 0.6));
+    border: 1px solid rgb(110 80 40 / 0.3);
+    border-radius: 3px;
+  }
+  .atelier-entwurf-karte img {
+    width: 100%;
+    height: auto;
+    max-height: 9rem;
+    object-fit: cover;
+    border-radius: 2px;
+  }
+  .atelier-musterbuch {
+    padding-top: 0.4rem;
+    border-top: 1px solid rgb(110 80 40 / 0.25);
   }
   .atelier-wappen {
     display: grid;

@@ -8,6 +8,7 @@ import './stil/ladebildschirm.css';
 import { mount } from 'svelte';
 import App from './App.svelte';
 import { einstellungenVerbinden } from './lib/einstellungen.svelte.ts';
+import { atelierDeko } from './lib/atelier-deko.svelte.ts';
 import { starteMustervorrat } from './lib/mustervorrat.svelte.ts';
 import { navigation, pfadZuHashUmleiten } from './lib/navigation.svelte.ts';
 import { ueberwacheStart, zeigeNotfall } from './lib/notfall.ts';
@@ -24,6 +25,7 @@ async function starte(): Promise<ReturnType<typeof mount> | undefined> {
   try {
     pfadZuHashUmleiten();
     einstellungenVerbinden();
+    void atelierDeko.lade();
     await spiel.vorbereiten();
     spiel.autospeichernVerbinden();
     // Schriften, Texturen, erste Szene, Teile und Renderer hinter dem Ladebildschirm; der Rest danach (lib/vorladen/)

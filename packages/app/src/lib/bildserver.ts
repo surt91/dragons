@@ -5,6 +5,9 @@
  * Spielstand auch ohne Bildserver vollständig gültig bleibt.
  */
 import type { Aussehen } from '@drachen/kern';
+import {
+  baueQwenWorkflow, fuehreComfyWorkflowAus, pruefeQwenFaehigkeit, serverBasisUrl, serverHeader,
+} from './comfyui.ts';
 
 const KONFIG_SCHLUESSEL = 'drachen:bildserver-v1';
 const PORTRAET_SCHLUESSEL = 'drachen:atelier-portraets-v1';
@@ -27,27 +30,13 @@ function speicher(): Storage | null {
   }
 }
 
-function basisUrl(adresse: string): string {
-  return adresse.trim().replace(/\/+$/, '');
-}
-
-function headerFuer(konfig: BildserverKonfig): Record<string, string> {
-  const h: Record<string, string> = {};
-  const zeile = konfig.kopfzeile?.trim();
-  if (zeile) {
-    const idx = zeile.indexOf(':');
-    if (idx > 0) h[zeile.slice(0, idx).trim()] = zeile.slice(idx + 1).trim();
-  }
-  return h;
-}
-
 export function ladeBildserver(): BildserverKonfig | null {
   const raw = speicher()?.getItem(KONFIG_SCHLUESSEL);
   if (!raw) return null;
   try {
     const parsed = JSON.parse(raw) as Partial<BildserverKonfig>;
     if (typeof parsed.adresse === 'string' && parsed.adresse.trim().length > 0) {
-      return { adresse: basisUrl(parsed.adresse), ...(parsed.kopfzeile ? { kopfzeile: parsed.kopfzeile } : {}) };
+      return { adresse: serverBasisUrl(parsed.adresse), ...(parsed.kopfzeile ? { kopfzeile: parsed.kopfzeile } : {}) };
     }
   } catch {
     return null;
@@ -63,7 +52,7 @@ export function speichereBildserver(konfig: BildserverKonfig | null): void {
     return;
   }
   const sauber: BildserverKonfig = {
-    adresse: basisUrl(konfig.adresse),
+    adresse: serverBasisUrl(konfig.adresse),
     ...(konfig.kopfzeile?.trim() ? { kopfzeile: konfig.kopfzeile.trim() } : {}),
   };
   s.setItem(KONFIG_SCHLUESSEL, JSON.stringify(sauber));
@@ -108,14 +97,20 @@ export function entfernePortraet(drachenId: string): void {
   s.setItem(PORTRAET_SCHLUESSEL, JSON.stringify(alle));
 }
 
-/** Prüft die Erreichbarkeit eines ComfyUI-Servers über `GET /system_stats`. */
+/** Prüft die Erreichbarkeit eines ComfyUI-Servers (`GET /system_stats`) und die Qwen-Image-2.1-Fähigkeit. */
 export async function pruefeBildserver(konfig: BildserverKonfig): Promise<PruefErgebnis> {
-  const url = basisUrl(konfig.adresse);
+  const url = serverBasisUrl(konfig.adresse);
   if (!url) return { ok: false, meldung: 'Bitte eine Server-Adresse angeben (z. B. http://localhost:8188).' };
   try {
-    const antwort = await fetch(`${url}/system_stats`, { headers: headerFuer(konfig) });
+    const antwort = await fetch(`${url}/system_stats`, { headers: serverHeader(konfig) });
     if (!antwort.ok) return { ok: false, meldung: `Server antwortet mit Status ${antwort.status}.` };
-    return { ok: true, meldung: 'Bildserver erreichbar – die Malerin öffnet ihr Atelier.' };
+    const qwen = await pruefeQwenFaehigkeit(konfig);
+    return {
+      ok: true,
+      meldung: qwen.ok
+        ? 'Bildserver erreichbar – die Malerin öffnet ihr Atelier (Qwen-Image 2.1 bereit).'
+        : `Bildserver erreichbar, aber ${qwen.hinweis}`,
+    };
   } catch (err) {
     const text = err instanceof Error ? err.message : String(err);
     return { ok: false, meldung: `Bildserver nicht erreichbar (${text}). Läuft ComfyUI mit --enable-cors-header?` };
@@ -137,45 +132,17 @@ export function bauePortraetPrompt(name: string, art: string, aussehen: Aussehen
   return teile.join(' ');
 }
 
-/** Erzeugt ein Drachen-Porträt über den konfigurierten ComfyUI-Server (sofern dieser einen Standard-Text-zu-Bild-Endpunkt bedient). */
+/** Erzeugt ein Drachen-Porträt über den konfigurierten ComfyUI-Server (Qwen-Image 2.1 Turbo). */
 export async function maleDrachenPortraet(konfig: BildserverKonfig, drachenId: string, prompt: string): Promise<string> {
-  const url = basisUrl(konfig.adresse);
-  const headers = { ...headerFuer(konfig), 'Content-Type': 'application/json' };
-  const workflow = {
-    prompt: {
-      '1': { class_type: 'CLIPTextEncode', inputs: { text: prompt } },
-    },
-    client_id: `drachen-atelier-${drachenId}`,
-  };
-  const start = await fetch(`${url}/prompt`, { method: 'POST', headers, body: JSON.stringify(workflow) });
-  if (!start.ok) throw new Error(`Auftrag abgelehnt (Status ${start.status}).`);
-  const daten = (await start.json()) as { prompt_id?: string };
-  if (!daten.prompt_id) throw new Error('Server lieferte keine Auftragsnummer.');
-
-  const h = headerFuer(konfig);
-  for (let i = 0; i < 45; i++) {
-    await new Promise((r) => setTimeout(r, 1500));
-    const hist = await fetch(`${url}/history/${daten.prompt_id}`, { headers: h });
-    if (!hist.ok) continue;
-    const eintrag = (await hist.json()) as Record<string, { outputs?: Record<string, { images?: { filename: string; subfolder?: string; type?: string }[] }> }>;
-    const ausgabe = eintrag[daten.prompt_id]?.outputs;
-    if (!ausgabe) continue;
-    for (const knoten of Object.values(ausgabe)) {
-      const bild = knoten.images?.[0];
-      if (!bild) continue;
-      const params = new URLSearchParams({ filename: bild.filename, subfolder: bild.subfolder ?? '', type: bild.type ?? 'output' });
-      const res = await fetch(`${url}/view?${params.toString()}`, { headers: h });
-      if (!res.ok) throw new Error('Gemaltes Bild konnte nicht geladen werden.');
-      const blob = await res.blob();
-      const dataUrl = await new Promise<string>((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = () => resolve(String(reader.result));
-        reader.onerror = () => reject(new Error('Bild konnte nicht gelesen werden.'));
-        reader.readAsDataURL(blob);
-      });
-      speicherePortraet(drachenId, dataUrl);
-      return dataUrl;
-    }
-  }
-  throw new Error('Die Farbe ist noch nicht trocken – bitte später erneut versuchen.');
+  const seed = Math.floor(Date.now() % 1_000_000);
+  const workflow = baueQwenWorkflow({ prompt, breite: 768, hoehe: 896, seed, turbo: true, praefix: `drachen-portraet-${drachenId}` });
+  const blob = await fuehreComfyWorkflowAus(konfig, workflow, `drachen-atelier-${drachenId}`);
+  const dataUrl = await new Promise<string>((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result));
+    reader.onerror = () => reject(new Error('Bild konnte nicht gelesen werden.'));
+    reader.readAsDataURL(blob);
+  });
+  speicherePortraet(drachenId, dataUrl);
+  return dataUrl;
 }

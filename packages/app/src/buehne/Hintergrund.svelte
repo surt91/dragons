@@ -11,6 +11,7 @@
   import { bild as bildEintrag, kachelLagen } from '../raeume/bilder.ts';
   import { bildUrl } from '../raeume/bildquellen.ts';
   import type { HintergrundBild } from '../raeume/typen.ts';
+  import { atelierDeko } from '../lib/atelier-deko.svelte.ts';
 
   interface Props {
     bild: HintergrundBild;
@@ -24,7 +25,7 @@
       const e = bildEintrag(k.bild);
       const fx = k.breite / (k.ausschnitt[2] - k.ausschnitt[0]);
       const fy = k.hoehe / (k.ausschnitt[3] - k.ausschnitt[1]);
-      return { ...k, url: bildUrl(k.bild), b: e.breite * fx, h: e.hoehe * fy, links: -k.ausschnitt[0] * fx, oben: -k.ausschnitt[1] * fy };
+      return { ...k, url: atelierDeko.urlFuer(k.bild) ?? bildUrl(k.bild), b: e.breite * fx, h: e.hoehe * fy, links: -k.ausschnitt[0] * fx, oben: -k.ausschnitt[1] * fy };
     }),
   );
 </script>

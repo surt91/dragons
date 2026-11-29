@@ -118,12 +118,20 @@ export interface TrefferZiel<T> {
 
 /**
  * Oberster Treffer: zuerst Objekte (höchstes z zuerst, Alphamaske), dann Flächen (zuletzt angelegte zuerst).
+ * Prioritätsmasken (`masken`), die den Punkt enthalten, verdecken alle Objekte mit `z <= maskenZ(m)` (genau wie
+ * die DOM-Reihenfolge der Bühne: Masken liegen nach den Objekten bei `2 · maskenZ + 1`).
  */
 export function sucheTreffer<O, F>(
   objekte: readonly TrefferZiel<O>[], flaechen: readonly { ziel: F; punkte: Polygon }[], x: number, y: number,
+  masken: readonly Polygon[] = [],
 ): { art: 'objekt'; ziel: O } | { art: 'flaeche'; ziel: F } | null {
+  let verdecktBisZ = -Infinity;
+  for (const m of masken) {
+    if (imPolygon(m, x, y)) verdecktBisZ = Math.max(verdecktBisZ, maskenZ(m));
+  }
   const sortiert = [...objekte].sort((a, b) => b.z - a.z);
   for (const o of sortiert) {
+    if (o.z <= verdecktBisZ) break;
     const px = o.gespiegelt ? o.rahmen.x1 - (x - o.rahmen.x0) - 1e-6 : x;
     if (trifftMaske(o.rahmen, o.maske, px, y)) return { art: 'objekt', ziel: o.ziel };
   }

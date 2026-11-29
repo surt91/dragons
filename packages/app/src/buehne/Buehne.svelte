@@ -248,7 +248,7 @@
       return;
     }
     if ((e.target as HTMLElement).closest?.('[data-buehne-schild][data-hotspot]')) return;
-    const t = sucheTreffer(ziele, flaechenZiele, p[0] + blick, p[1]);
+    const t = sucheTreffer(ziele, flaechenZiele, p[0] + blick, p[1], szene.masken);
     setzeAktiv(t ? { art: t.art, id: t.ziel.id, hotspot: t.ziel.hotspot! } : null);
   }
 

@@ -90,6 +90,24 @@ describe('Treffertest', () => {
     expect(sucheTreffer(o, [], 80, 5)).toEqual({ art: 'objekt', ziel: 'x' });
     expect(sucheTreffer(o, [], 20, 5)).toBeNull();
   });
+
+  it('Prioritätsmasken verdecken Objekte dahinter und lassen Flächen oder vordere Objekte durch', () => {
+    const objekte = [
+      { ziel: 'dahinter', rahmen: { x0: 0, y0: 0, x1: 200, y1: 200 }, z: 150 },
+      { ziel: 'davor', rahmen: { x0: 80, y0: 80, x1: 160, y1: 160 }, z: 250 },
+    ];
+    const flaechen = [{ ziel: 'pult', punkte: rechteck(0, 0, 120, 200) }];
+    // Maske mit Unterkante y = 200 → maskenZ = 200 (verdeckt z <= 200, nicht z = 250)
+    const masken = [rechteck(0, 0, 120, 200)];
+    // Im Maskenbereich über 'dahinter' (z 150 <= 200): Objekt verdeckt → Fläche 'pult' gewinnt
+    expect(sucheTreffer(objekte, flaechen, 50, 50, masken)).toEqual({ art: 'flaeche', ziel: 'pult' });
+    // Im Maskenbereich ohne Fläche: kein Treffer
+    expect(sucheTreffer(objekte, [], 50, 50, masken)).toBeNull();
+    // Außerhalb der Maske über 'dahinter': Objekt wird getroffen
+    expect(sucheTreffer(objekte, flaechen, 180, 50, masken)).toEqual({ art: 'objekt', ziel: 'dahinter' });
+    // Objekt vor der Maske (z 250 > 200) wird auch innerhalb der Maske getroffen
+    expect(sucheTreffer(objekte, flaechen, 100, 100, masken)).toEqual({ art: 'objekt', ziel: 'davor' });
+  });
 });
 
 describe('Lage der Objekte', () => {

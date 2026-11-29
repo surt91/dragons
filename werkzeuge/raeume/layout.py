@@ -383,7 +383,10 @@ TROPHAEENZIMMER = {
                                 "truhe": (660, 690, 880, 810),
                                 "wandplaetze": [(2, 2, 795, 440)]}),
         ("nische", 1000, {"sockel": ([152, 268, 384, 500, 616, 732, 848], 810)}),
+        ("halle", 1000, {"sockel": ([152, 268, 384, 500, 616, 732, 848], 810), "schrein": (230, 125, 770, 500)}),
     ],
+    # Abschnitte, die einander am selben Platz ersetzen (gleiches globales x für nahtlosen Anschluss an `erinnerungen`)
+    "ersetzt": {"halle": "nische"},
 }
 
 
@@ -399,11 +402,18 @@ def tz_bilder() -> list[tuple[str, int]]:
 
 def tz_abschnitt(name: str) -> tuple[int, int, dict]:
     """Linker Rand, Breite und Möbel eines Abschnitts des Grundzimmers."""
+    ersetzt = TROPHAEENZIMMER.get("ersetzt", {})
+    if name in ersetzt:
+        x_basis, _, _ = tz_abschnitt(ersetzt[name])
+        for n, breite, moebel in TROPHAEENZIMMER["abschnitte"]:
+            if n == name:
+                return x_basis, breite, moebel
     x = 0
     for n, breite, moebel in TROPHAEENZIMMER["abschnitte"]:
         if n == name:
             return x, breite, moebel
-        x += breite
+        if n not in ersetzt:
+            x += breite
     raise KeyError(name)
 
 

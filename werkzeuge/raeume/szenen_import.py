@@ -357,6 +357,87 @@ SZENEN: tuple[Szene, ...] = (
         'in a circle, thin white sea mist threading softly through the stone openings, pale sea and sky beyond. '
         'The lower foreground is a flat open strip of soft mossy island heather.',
     ),
+    # --- Skelettdrachen-Quest: Abenteuer E–H (ADR 0032, 2026-11-29) ---
+    Szene(
+        'handschuh-ufer', 'bergsee', 'L4', 'Reif am Nordufer',
+        'The shady northern rocky shore of an alpine mountain lake where a thin pale veil of delicate white hoarfrost '
+        'dusts the pale grey boulders and gravel; on the right, a narrow dark vertical rock cleft opens into the '
+        'cliffside with pale frost curling around its entrance, clear blue alpine lake and distant peaks to the left. '
+        'The lower foreground is a flat open strip of pale frosted pebbles and alpine stones.',
+    ),
+    Szene(
+        'handschuh-spalte', 'bergsee', 'L4', 'Die Kristallspalte',
+        'Inside a narrow luminous ice-glazed mountain rock cleft open to pale blue sky far above: tall pale grey-blue '
+        'limestone rock ribs glazed with thin translucent frost rise on left and right, framing a narrow glowing passage '
+        'leading back to a sunlit rock ledge inside. Keep the watercolour washes bright, translucent and airy. '
+        'The lower foreground is a flat open strip of pale frosted stone floor.',
+    ),
+    Szene(
+        'handschuh-fund', 'bergsee', 'L4', 'Der Reiterhandschuh',
+        'A quiet sunlit alpine rock shelf inside a wide limestone hollow: resting on a flat frosted stone slab in the '
+        'right-center middle ground lies a heavy weathered leather dragon-rider gauntlet dusted with pale hoarfrost '
+        'beside a small dull pewter tin jar, framed by rocky walls and a glimpse of clear blue mountain sky on the left. '
+        'The lower foreground is a flat open strip of pale flat stone.',
+    ),
+    Szene(
+        'namensband-lichtung', 'wald', 'L4', 'Der stumme Baumring',
+        'A solemn circular forest clearing ringed by seven ancient gnarled oak trees under a pale cream sky; soft '
+        'woodland greenery behind, while across the mossy floor in the middle clearing lies a quiet veil of pale white '
+        'hoarfrost, with one colossal ancient oak standing prominently in the center-right. '
+        'The lower foreground is a flat open strip of mossy woodland earth and oak leaves.',
+    ),
+    Szene(
+        'namensband-wurzel', 'wald', 'L4', 'Unter der alten Eiche',
+        'The massive gnarled mossy roots of an ancient oak tree rising on the right and center, framing a dark hollow '
+        'at the base of the trunk woven shut with a dense tangle of frosted thorny briar vines; behind the frosted '
+        'vines glints a faint touch of greenish brass. Bright airy sunlit forest leaves beyond on the left. '
+        'The lower foreground is a flat open strip of mossy earth and soft roots.',
+    ),
+    Szene(
+        'namensband-fund', 'wald', 'L4', 'Das Messingschild',
+        'Inside the wide sunlit hollow at the base of an ancient oak tree on the right, now cleared of briars: resting '
+        'on soft dry moss lies an old worn leather dragon collar bearing a tarnished greenish-brass nameplate beside a '
+        'small tied linen pouch of white chalk; dappled sunlit oak woods visible to the left. '
+        'The lower foreground is a flat open strip of warm ochre forest earth and moss.',
+    ),
+    Szene(
+        'steinei-grat', 'wolkenkamm', 'L4', 'Der Reifgrat',
+        'A high windswept alpine mountain ridge crest overlooking a vast sunlit sea of billowy pale cream clouds; '
+        'on the right stands a weathered ruined stone beacon post of the ancient dragon-riders beside a shallow rock '
+        'hollow crusted with pale sparkling firn snow under a crisp pale blue sky. '
+        'The lower foreground is a flat open strip of weathered pale mountain rock.',
+    ),
+    Szene(
+        'steinei-firn', 'wolkenkamm', 'L4', 'Das vereiste Nest',
+        'A high alpine stone eyrie ledge overlooking sunlit cloud banks and distant sharp peaks; in the right-center '
+        'middle ground, a thick translucent glassy crust of old blue-white firn ice seals a circular stone nest hollow, '
+        'with the smooth pale outline of a stone egg faintly visible beneath the ice. '
+        'The lower foreground is a flat open strip of pale mountain rock ledge.',
+    ),
+    Szene(
+        'steinei-fund', 'wolkenkamm', 'L4', 'Das steinerne Ei',
+        'A high sunlit alpine stone eyrie hollow thawed open in warm clear light, cloud sea stretching below on the left; '
+        'resting peacefully inside a bed of soft pale grey hearth ash in the right-center lies a large, smooth, heavy '
+        'grey-ochre stone dragon egg. The lower foreground is a flat open strip of flat sunlit mountain stone.',
+    ),
+    Szene(
+        'gruft-abstieg', 'ruinen', 'L4', 'Die Treppe unter dem Burghof',
+        'Beneath the broken vaulted stone arches of a ruined hilltop castle, a broad weathered stone staircase dusted '
+        'with delicate white hoarfrost descends gently toward an open medieval stone hall below; soft pale daylight '
+        'streams down from the broken upper arches keeping all colours bright, light and transparent watercolour. '
+        'The lower foreground is a flat open strip of worn pale castle flagstones.',
+    ),
+    Szene(
+        'gruft-begegnung', 'ruinen', 'L4', 'Grauschwinge, der Fahle',
+        'A vast, solemn ruined vaulted stone hall beneath an ancient castle, illuminated by luminous shafts of pale '
+        'silver-cream daylight streaming through high broken arches so all stone walls remain airy, light watercolour '
+        'washes. Resting in dignified, serene majesty on a low stone dais in the RIGHT half of the hall is Grauschwinge, '
+        'a colossal ancient skeletal dragon made of pale moonlight-ivory bones with noble curved horns and wide graceful '
+        'skeletal wings half-folded, dusted with fine pale frost, gazing calmly and without menace toward the left. '
+        'Leave the entire LEFT half and the entire lower foreground strip completely empty, flat pale worn stone '
+        'flagstones as open stage space.',
+        wilddrache=True,
+    ),
 )
 
 SZENEN_NACH_ID = {s.id: s for s in SZENEN}

@@ -710,6 +710,7 @@ TZ_LEUCHTER = {
     "vitrine": {1: [400], 2: [400], 3: [400]},
     "erinnerungen": {1: [790], 2: [790], 3: [790]},
     "nische": {1: [500], 2: [500], 3: [500]},
+    "halle": {1: [165, 835], 2: [165, 835], 3: [165, 835]},
     "anbau-probe": {1: [300], 2: [300], 3: [300]},
 }
 
@@ -813,6 +814,20 @@ def _trophaeenzimmer(abschnitt: str, stufe: int, breite: int = 0, nur_moebel: bo
                   (MOEBEL, _rechteck(mx - sb / 2 + 8, boden - sh + 16, mx + sb / 2 - 8, boden - 18)),
                   (NUSS_DUNKEL, _rechteck(mx - sb / 2, boden - sh, mx + sb / 2, boden - sh + 16)),
                   (GOLD, _rechteck(mx - sb / 2 + 3, boden - sh + 12, mx + sb / 2 - 3, boden - sh + 16))]
+    if "schrein" in moebel:                                                    # Gedenkschrein von Grauschwinge (Halle des Wächters)
+        x0, y0, x1, y1 = moebel["schrein"]
+        mx = (x0 + x1) / 2
+        f += [
+            (NUSS_DUNKEL, [(x0, y1), (x0, y0 + 70), (x0 + 60, y0 + 22), (mx, y0), (x1 - 60, y0 + 22), (x1, y0 + 70), (x1, y1)]),
+            (GOLD, [(x0 + 12, y1 - 12), (x0 + 12, y0 + 76), (x0 + 68, y0 + 32), (mx, y0 + 14), (x1 - 68, y0 + 32), (x1 - 12, y0 + 76), (x1 - 12, y1 - 12)]),
+            ((48, 56, 74), [(x0 + 26, y1 - 24), (x0 + 26, y0 + 84), (x0 + 76, y0 + 44), (mx, y0 + 28), (x1 - 76, y0 + 44), (x1 - 26, y0 + 84), (x1 - 26, y1 - 24)]),
+            # blasse Silhouette des schlafenden/ruhenden Skelettdrachen mit ausgebreiteten Schwingen im Bogenfeld
+            ((224, 222, 212), [(mx - 190, y0 + 170), (mx - 110, y0 + 100), (mx - 35, y0 + 135), (mx, y0 + 95),
+                               (mx + 35, y0 + 135), (mx + 110, y0 + 100), (mx + 190, y0 + 170),
+                               (mx + 145, y0 + 245), (mx + 50, y0 + 265), (mx, y0 + 310), (mx - 50, y0 + 265), (mx - 145, y0 + 245)]),
+            (NUSS_DUNKEL, _rechteck(x0 - 16, y1 - 14, x1 + 16, y1 + 8)),
+            (GOLD, _rechteck(x0 - 10, y1 - 8, x1 + 10, y1)),
+        ]
     if "schubladenschrank" in moebel:
         x0, y0, x1, y1 = moebel["schubladenschrank"]
         f += [(NUSS_DUNKEL, _rechteck(x0, y0, x1, y1 - 14)), (MOEBEL, _rechteck(x0 - 12, y0 - 10, x1 + 12, y0 + 8))]

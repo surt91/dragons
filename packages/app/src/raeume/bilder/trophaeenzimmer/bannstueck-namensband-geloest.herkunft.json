@@ -1,0 +1,16 @@
+{
+  "art": "schaustueck",
+  "schluessel": "trophaeenzimmer/bannstueck-namensband-geloest",
+  "stil": "papier-federaquarell",
+  "modell": "Qwen-Image 2.1 (qwen_image_2.1_turbo_int8_convrot.safetensors)",
+  "datum": "2026-11-29",
+  "groesse": [
+    600,
+    300
+  ],
+  "roh_groesse": [
+    1024,
+    1024
+  ],
+  "entscheidung": "Auftraggeber 2026-11-29 (Skelettdrachen-Quest Bannstück Namensband gelöst, ADR 0032)"
+}

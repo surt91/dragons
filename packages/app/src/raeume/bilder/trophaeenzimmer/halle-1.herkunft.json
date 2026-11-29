@@ -1,0 +1,87 @@
+{
+  "raum": "trophaeenzimmer",
+  "stufe": 1,
+  "abschnitt": "halle",
+  "seed": 3,
+  "stem": "s3",
+  "verfahren": "wandvorlage",
+  "wandvorlage": {
+    "datei": "werkzeuge/raeume/vorlagen/trophaeenzimmer-wand-1.webp",
+    "blob": "3e8cc540d35b180bae9a0d45d4042eaf49c3846b",
+    "x": 3800
+  },
+  "kontext": null,
+  "arbeitsgroesse": [
+    1024,
+    928
+  ],
+  "stil": "papier-federaquarell",
+  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+  "prompt": "This picture shows the bare wall of a solemn, festive trophy hall in an old manor house, already finished, with a few rough flat blocks of colour in front of it. Turn the blocks into finished furniture and lamps with exactly the layout and proportions of the blocks, drawn in exactly the same technique, colours and light as the wall. Below, a solemn row of seven slender, matching square pedestals of dark walnut with gilded top edges, standing evenly spaced on the floor in front of the wall exactly where the seven blocks show them, each with a flat, completely empty top. Centered on the upper wall above the pedestals, exactly where the arched memorial block sits, is a dignified arched wooden and gilded memorial shrine mounted flat against the wallpaper: inside its deep midnight-blue arched recess rests a delicately carved pale ivory-white relief sculpture of an ancient skeletal dragon with peacefully folded head and wide graceful skeletal wings spread across the arch, resting in serene memorial majesty, framed by carved walnut and gilded laurel mouldings and a small carved walnut sill underneath. Two symmetrical antique brass chandeliers with glowing white candles hanging on a slender brass chain well below the ceiling moulding hang from the ceiling exactly where the blocks show. no pictures, no frames, no hooks, no lighter patches. Everything is empty: no trophies, no cups, no objects, no candlesticks on the furniture, no people, no animals, no signs, no lettering. Keep the wall exactly as it is, with exactly the same colours and brightness: the wallpaper, the ceiling, the mouldings, the panelling and the floor stay unchanged; only add soft contact shadows where furniture stands. Same hand-coloured pen drawing: warm brown ink line work with fine hatching, transparent watercolour washes and cream paper left open for the lights; no opaque paint, no smooth digital shading, no white borders or white outlines around anything.",
+  "dauer": 8.1,
+  "werkzeug": "werkzeuge/raeume/abschnitte.py",
+  "ausgleich": {
+    "matrix": [
+      [
+        1.00097,
+        0.00455,
+        -3.82487
+      ],
+      [
+        -0.00078,
+        0.99973,
+        5.54042
+      ]
+    ],
+    "rest": {
+      "wiedergefunden": 0.574,
+      "versatz_median_px": 7.1,
+      "versatz_p90_px": 8.9,
+      "anteil_bis_3px": 0.019
+    },
+    "nieten": [
+      "nicht deckungsgleich (Rest Median 7.1 px, 2% ≤ 3 px)"
+    ]
+  },
+  "farbe": {
+    "faktor_mittel": [
+      1.088,
+      1.078,
+      1.1
+    ],
+    "faktor_spanne": [
+      0.862,
+      1.4
+    ]
+  },
+  "schnitt": {
+    "links": {
+      "spalten": [
+        2,
+        47
+      ],
+      "abweichung": 188.0
+    },
+    "rechts": {
+      "spalten": [
+        2,
+        47
+      ],
+      "abweichung": 188.5
+    }
+  },
+  "messung": {
+    "kanten": {},
+    "aus_raster": [],
+    "papierrand": {
+      "links": -0.1,
+      "rechts": -2.9
+    },
+    "farbflaechen": {},
+    "saettigung": 0.616,
+    "helligkeit": 150.4
+  },
+  "naehte": {},
+  "geliefert": "2026-11-29 13:22",
+  "webp_qualitaet": 82
+}

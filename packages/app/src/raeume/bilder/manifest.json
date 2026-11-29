@@ -139,6 +139,41 @@
     "hoehe": 640,
     "vorladen": "bedarf"
   },
+  "ausfluege/gruft-abstieg": {
+    "datei": "ausfluege/gruft-abstieg.webp",
+    "art": "hintergrund",
+    "breite": 960,
+    "hoehe": 640,
+    "vorladen": "bedarf"
+  },
+  "ausfluege/gruft-begegnung": {
+    "datei": "ausfluege/gruft-begegnung.webp",
+    "art": "hintergrund",
+    "breite": 960,
+    "hoehe": 640,
+    "vorladen": "bedarf"
+  },
+  "ausfluege/handschuh-fund": {
+    "datei": "ausfluege/handschuh-fund.webp",
+    "art": "hintergrund",
+    "breite": 960,
+    "hoehe": 640,
+    "vorladen": "bedarf"
+  },
+  "ausfluege/handschuh-spalte": {
+    "datei": "ausfluege/handschuh-spalte.webp",
+    "art": "hintergrund",
+    "breite": 960,
+    "hoehe": 640,
+    "vorladen": "bedarf"
+  },
+  "ausfluege/handschuh-ufer": {
+    "datei": "ausfluege/handschuh-ufer.webp",
+    "art": "hintergrund",
+    "breite": 960,
+    "hoehe": 640,
+    "vorladen": "bedarf"
+  },
   "ausfluege/horn-geschenk": {
     "datei": "ausfluege/horn-geschenk.webp",
     "art": "hintergrund",
@@ -295,6 +330,27 @@
   },
   "ausfluege/lichterfest-spirale": {
     "datei": "ausfluege/lichterfest-spirale.webp",
+    "art": "hintergrund",
+    "breite": 960,
+    "hoehe": 640,
+    "vorladen": "bedarf"
+  },
+  "ausfluege/namensband-fund": {
+    "datei": "ausfluege/namensband-fund.webp",
+    "art": "hintergrund",
+    "breite": 960,
+    "hoehe": 640,
+    "vorladen": "bedarf"
+  },
+  "ausfluege/namensband-lichtung": {
+    "datei": "ausfluege/namensband-lichtung.webp",
+    "art": "hintergrund",
+    "breite": 960,
+    "hoehe": 640,
+    "vorladen": "bedarf"
+  },
+  "ausfluege/namensband-wurzel": {
+    "datei": "ausfluege/namensband-wurzel.webp",
     "art": "hintergrund",
     "breite": 960,
     "hoehe": 640,
@@ -463,6 +519,27 @@
   },
   "ausfluege/schlitten-hang": {
     "datei": "ausfluege/schlitten-hang.webp",
+    "art": "hintergrund",
+    "breite": 960,
+    "hoehe": 640,
+    "vorladen": "bedarf"
+  },
+  "ausfluege/steinei-firn": {
+    "datei": "ausfluege/steinei-firn.webp",
+    "art": "hintergrund",
+    "breite": 960,
+    "hoehe": 640,
+    "vorladen": "bedarf"
+  },
+  "ausfluege/steinei-fund": {
+    "datei": "ausfluege/steinei-fund.webp",
+    "art": "hintergrund",
+    "breite": 960,
+    "hoehe": 640,
+    "vorladen": "bedarf"
+  },
+  "ausfluege/steinei-grat": {
+    "datei": "ausfluege/steinei-grat.webp",
     "art": "hintergrund",
     "breite": 960,
     "hoehe": 640,
@@ -5067,6 +5144,60 @@
     ],
     "quelle": "Nano Banana: trophaeenzimmer/bannstueck-glocke-geloest"
   },
+  "trophaeenzimmer/bannstueck-handschuh-gebunden": {
+    "datei": "trophaeenzimmer/bannstueck-handschuh-gebunden.webp",
+    "art": "sprite",
+    "breite": 266,
+    "hoehe": 500,
+    "fuss": [
+      0.4586,
+      1.0
+    ],
+    "stand": [
+      0.0,
+      0.9211
+    ],
+    "schwerpunkt": [
+      0.4845,
+      0.5259
+    ]
+  },
+  "trophaeenzimmer/bannstueck-handschuh-geloest": {
+    "datei": "trophaeenzimmer/bannstueck-handschuh-geloest.webp",
+    "art": "sprite",
+    "breite": 266,
+    "hoehe": 500,
+    "fuss": [
+      0.4568,
+      1.0
+    ],
+    "stand": [
+      0.0,
+      0.9211
+    ],
+    "schwerpunkt": [
+      0.4842,
+      0.5257
+    ]
+  },
+  "trophaeenzimmer/bannstueck-holzkugel-geloest": {
+    "datei": "trophaeenzimmer/bannstueck-holzkugel-geloest.webp",
+    "art": "sprite",
+    "breite": 444,
+    "hoehe": 500,
+    "fuss": [
+      0.4929,
+      1.0
+    ],
+    "stand": [
+      0.0495,
+      0.9234
+    ],
+    "schwerpunkt": [
+      0.4973,
+      0.4852
+    ]
+  },
   "trophaeenzimmer/bannstueck-laterne-gebunden": {
     "datei": "trophaeenzimmer/bannstueck-laterne-gebunden.webp",
     "art": "sprite",
@@ -5104,6 +5235,78 @@
       0.5495
     ]
   },
+  "trophaeenzimmer/bannstueck-namensband-gebunden": {
+    "datei": "trophaeenzimmer/bannstueck-namensband-gebunden.webp",
+    "art": "sprite",
+    "breite": 600,
+    "hoehe": 300,
+    "fuss": [
+      0.5779,
+      1.0
+    ],
+    "stand": [
+      0.16,
+      0.9
+    ],
+    "schwerpunkt": [
+      0.5062,
+      0.498
+    ]
+  },
+  "trophaeenzimmer/bannstueck-namensband-geloest": {
+    "datei": "trophaeenzimmer/bannstueck-namensband-geloest.webp",
+    "art": "sprite",
+    "breite": 600,
+    "hoehe": 300,
+    "fuss": [
+      0.5849,
+      1.0
+    ],
+    "stand": [
+      0.16,
+      0.9
+    ],
+    "schwerpunkt": [
+      0.5058,
+      0.497
+    ]
+  },
+  "trophaeenzimmer/bannstueck-steinei-gebunden": {
+    "datei": "trophaeenzimmer/bannstueck-steinei-gebunden.webp",
+    "art": "sprite",
+    "breite": 341,
+    "hoehe": 500,
+    "fuss": [
+      0.5059,
+      1.0
+    ],
+    "stand": [
+      0.0997,
+      0.9003
+    ],
+    "schwerpunkt": [
+      0.4999,
+      0.5353
+    ]
+  },
+  "trophaeenzimmer/bannstueck-steinei-geloest": {
+    "datei": "trophaeenzimmer/bannstueck-steinei-geloest.webp",
+    "art": "sprite",
+    "breite": 343,
+    "hoehe": 500,
+    "fuss": [
+      0.5058,
+      1.0
+    ],
+    "stand": [
+      0.0991,
+      0.9009
+    ],
+    "schwerpunkt": [
+      0.4998,
+      0.5352
+    ]
+  },
   "trophaeenzimmer/bannstueck-windharfe-gebunden": {
     "datei": "trophaeenzimmer/bannstueck-windharfe-gebunden.webp",
     "art": "sprite",
@@ -5122,6 +5325,24 @@
       0.5011
     ],
     "quelle": "Nano Banana: trophaeenzimmer/bannstueck-windharfe-gebunden"
+  },
+  "trophaeenzimmer/bannstueck-windharfe-geloest": {
+    "datei": "trophaeenzimmer/bannstueck-windharfe-geloest.webp",
+    "art": "sprite",
+    "breite": 326,
+    "hoehe": 500,
+    "fuss": [
+      0.4739,
+      1.0
+    ],
+    "stand": [
+      0.1994,
+      0.7301
+    ],
+    "schwerpunkt": [
+      0.4746,
+      0.503
+    ]
   },
   "trophaeenzimmer/ehrenhalle-1": {
     "datei": "trophaeenzimmer/ehrenhalle-1.webp",
@@ -5483,6 +5704,27 @@
     "art": "schatten",
     "breite": 642,
     "hoehe": 383
+  },
+  "trophaeenzimmer/halle-1": {
+    "datei": "trophaeenzimmer/halle-1.webp",
+    "art": "hintergrund",
+    "breite": 1000,
+    "hoehe": 900,
+    "quelle": "werkzeuge/raeume/abschnitte.py: trophaeenzimmer-1 halle s3"
+  },
+  "trophaeenzimmer/halle-2": {
+    "datei": "trophaeenzimmer/halle-2.webp",
+    "art": "hintergrund",
+    "breite": 1000,
+    "hoehe": 900,
+    "quelle": "werkzeuge/raeume/abschnitte.py: trophaeenzimmer-2 halle s3"
+  },
+  "trophaeenzimmer/halle-3": {
+    "datei": "trophaeenzimmer/halle-3.webp",
+    "art": "hintergrund",
+    "breite": 1000,
+    "hoehe": 900,
+    "quelle": "werkzeuge/raeume/abschnitte.py: trophaeenzimmer-3 halle s3"
   },
   "trophaeenzimmer/nische-1": {
     "datei": "trophaeenzimmer/nische-1.webp",

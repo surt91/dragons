@@ -233,9 +233,18 @@ def _tz_inhalt(a: str, s: int) -> str:
         "nische": ("A solemn row of seven slender, matching square pedestals of dark walnut with gilded top edges, "
                    "standing evenly spaced on the floor in front of the wall exactly where the seven blocks show them, "
                    "each with a flat, completely empty top. The wall above the pedestals stays free."),
+        "halle": ("Below, a solemn row of seven slender, matching square pedestals of dark walnut with gilded top edges, "
+                  "standing evenly spaced on the floor in front of the wall exactly where the seven blocks show them, "
+                  "each with a flat, completely empty top. Centered on the upper wall above the pedestals, exactly where "
+                  "the arched memorial block sits, is a dignified arched wooden and gilded memorial shrine mounted flat "
+                  "against the wallpaper: inside its deep midnight-blue arched recess rests a delicately carved pale "
+                  "ivory-white relief sculpture of an ancient skeletal dragon with peacefully folded head and wide "
+                  "graceful skeletal wings spread across the arch, resting in serene memorial majesty, framed by carved "
+                  "walnut and gilded laurel mouldings and a small carved walnut sill underneath."),
         "anbau-probe": "Only the bare wall.",
     }
-    return teile[a] + _tz_leuchter(a, s) + TZ_PILASTER[s] + TZ_LEER
+    leer = TZ_LEER.replace("The wall above the furniture stays bare wallpaper: ", "") if a == "halle" else TZ_LEER
+    return teile[a] + _tz_leuchter(a, s) + TZ_PILASTER[s] + leer
 
 
 def _tz_moebel(a: str, s: int) -> list:
@@ -281,7 +290,7 @@ def _tz_pruefpunkte(a: str, s: int) -> list[tuple[str, int, int, int]]:
 
 TZ_PROBE_BREITE = 600
 _TZ_AN = layout.TROPHAEENZIMMER["anschluss"]
-_TZ_ENDE = sum(b for _, b, _ in layout.TROPHAEENZIMMER["abschnitte"])
+_TZ_ENDE = sum(b for n, b, _ in layout.TROPHAEENZIMMER["abschnitte"] if n not in layout.TROPHAEENZIMMER.get("ersetzt", {}))
 
 # ---------------------------------------------------------------- Labor-Werkecke (Teil 3 der Abenteuer)
 def _labor_links(s: int) -> Image.Image:

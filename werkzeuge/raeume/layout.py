@@ -213,6 +213,32 @@ HAENDLERHOF_KOPPEL = {
                  "traenke": (1320, 535, 1680, 655), "fluegel": (1728, 348, 1975, 640)},
 }
 
+# Händlerhof v2 (Sichtprüfung 2026-11-28): realistischer Maßstab zur Drachenhändlerin Rieke (244 px vorn, ≈ 200 px an
+# der Scheune). Scheune mit sichtbarem Schiefer-Satteldach, menschlichen Maßstabsankern (Sprossenfenster, Laterne,
+# Seitentür), Drachentor ≈ 3,5 m hoch, Koppelzaun ≈ 1,5 m (statt 2,5 m), Heu ≈ 1,15 m, Tränke ≈ 0,75 m, offenes
+# Koppelgatter ohne 5-m-Balken.
+HAENDLERHOF_KOPPEL_V2 = {
+    "breite": 2600,
+    "horizont": -560, "bezug": 840,
+    "boden": 640,
+    "scheune": (40, 195, 980, 640),      # rote Holzscheune mit sichtbarem Schiefer-Satteldach bis y ≈ 20
+    "dach_spitze": (510, 18),
+    "tor": (220, 245, 680, 640),         # Drachentor: 460 × 395 px (≈ 4,0 × 3,45 m)
+    "tor_rahmen": 22,
+    "seitentuer": (765, 425, 880, 640),  # schmale Holztür für Menschen (≈ 1,0 × 1,9 m) als Maßstabsanker
+    "fenster": (775, 275, 875, 365),     # kleines Sprossenfenster im Obergeschoss
+    "zaun": (980, 470, 2600, 640),       # realistischer Koppelzaun: 170 px ≈ 1,5 m hoch
+    "riegel": (482, 540, 594),
+    "pfosten": (990, 1220, 1450, 1680, 2440, 2585),
+    "gatter": (1960, 445, 2430, 640),    # offener Koppeldurchgang (470 px breit, ohne riesigen Querbalken)
+    "gatter_pfosten": 34,
+    "fluegel": (1715, 470, 1945, 640),   # offener Holzgatter-Flügel an den Zaun geklappt
+    "heu": (1015, 515, 1190, 650),       # realistischer Stroh-/Heuhaufen (135 px ≈ 1,15 m)
+    "traenke": (1270, 560, 1515, 648),   # hüfthohe steinerne Tränke (88 × 245 px ≈ 0,75 × 2,1 m)
+    "plaetze": [(1340, 842, 1.0), (1760, 700, 0.9), (2150, 846, 1.0), (560, 700, 0.9)],
+    "haendlerin": (800, 868, 244),
+}
+
 
 def hof_px_je_meter(y: float, hh: dict = HAENDLERHOF_KOPPEL) -> float:
     """Bühnenpixel je Meter in der Tiefe der Fußlinie y (Händlerhof mit Koppel)."""

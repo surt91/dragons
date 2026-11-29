@@ -141,6 +141,7 @@ def main() -> None:
     if "--neu-bewerten" in sys.argv:
         neu_bewerten(auswaehlen(argumente), auswahl)
         return
+    basis = "--basis" in sys.argv
     for name in auswaehlen(argumente):
         b = BILDER[name]
         try:
@@ -152,18 +153,19 @@ def main() -> None:
         refs = [flach(p, f"{name}-{i}") for i, p in enumerate(ref_pfade)]
         seeds = [int(s) for s in seeds_arg.split(",")] if seeds_arg else b.seeds
         for seed in seeds:
-            ziel = PAPIER / f"{name}-s{seed}.png"
+            praefix = "b" if basis else "s"
+            ziel = PAPIER / f"{name}-{praefix}{seed}.png"
             if ziel.exists():
                 continue
             try:
-                dauer = qwen.erzeugen(b.voll(), ziel, breite=b.breite, hoehe=b.hoehe, seed=seed, turbo=True,
+                dauer = qwen.erzeugen(b.voll(), ziel, breite=b.breite, hoehe=b.hoehe, seed=seed, turbo=not basis,
                                       referenzen=refs or None)
             except Exception as fehler:  # noqa: BLE001 – weiter mit dem nächsten Bild
                 print(f"{ziel.name}: FEHLER {fehler}", flush=True)
                 continue
-            meta = {"bild": name, "stem": papier_stem(name, seed), "ziel": b.ziel, "seed": seed, "breite": b.breite,
+            meta = {"bild": name, "stem": f"papier/{name}-{praefix}{seed}", "ziel": b.ziel, "seed": seed, "breite": b.breite,
                     "hoehe": b.hoehe, "transparent": b.transparent, "referenzen": stems, "stil": GEWAEHLT,
-                    "modell": qwen.MODELL_TURBO, "prompt": b.voll(), "dauer": round(dauer, 1)}
+                    "modell": qwen.MODELL_BASIS if basis else qwen.MODELL_TURBO, "prompt": b.voll(), "dauer": round(dauer, 1)}
             if ref_pfade:
                 meta.update(nieten_pruefung(ziel, ref_pfade[0], b))
             stil_pruefung(ziel, b, meta)

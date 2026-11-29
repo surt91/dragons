@@ -381,6 +381,91 @@ def _haendlerhof_koppel(innen: bool = False) -> tuple[tuple[int, int], list, tup
     return _erzeugungsgroesse(B), f, (B, H)
 
 
+def _haendlerhof_koppel_v2() -> tuple[tuple[int, int], list, tuple[int, int]]:
+    """Händlerhof v2 (Sichtprüfung 2026-11-28): realistischer Maßstab zur Drachenhändlerin Rieke (244 px).
+    Scheune mit sichtbarem Schiefer-Satteldach, schmaler Menschentür + Fenster neben dem Drachentor, Koppelzaun ≈ 1,5 m,
+    Heuhaufen ≈ 1,15 m, hüfthohe Steintränke ≈ 0,75 m, offenes Koppelgatter ohne 5-m-Balken, lebendige Baumgruppen
+    und ferne Fachwerkgiebel hinter der Wiese."""
+    from layout import HAENDLERHOF_KOPPEL_V2 as HH  # noqa: PLC0415
+    rect = lambda x0, y0, x1, y1: [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]
+    B, H = HH["breite"], 900
+    boden = HH["boden"]
+    f: list = [(HIMMEL, [(0, 0), (B, 0), (B, H), (0, H)])]
+    # sanfte Hügel in der Ferne
+    f.append(((170, 192, 145), [(940, 415), (1280, 365), (1680, 395), (2120, 355), (B, 385), (B, 520), (940, 520)]))
+    # unregelmäßige, organische Baumgruppen hinter der Koppel (auch links hinter der Scheune)
+    f.append((BAUM, [(0, 495), (0, 210), (45, 165), (90, 220), (110, 495)]))
+    for x, b, top in ((950, 240, 275), (1240, 390, 165), (1790, 210, 290), (2020, 380, 185), (2420, 230, 245)):
+        f.append((BAUM, [(x, 510), (x + b * 0.08, top + 90), (x + b * 0.25, top + 30), (x + b * 0.48, top),
+                         (x + b * 0.72, top + 25), (x + b * 0.9, top + 80), (x + b, 510)]))
+    # zwei ferne kleine Fachwerkhäuser am Stadtrand hinter der Wiese (Mitte rechts)
+    for hx, hb, hh in ((1630, 115, 85), (1765, 95, 72)):
+        hy = 480
+        f.append((PUTZ, rect(hx, hy - hh, hx + hb, hy)))
+        f.append(((168, 92, 76), [(hx - 10, hy - hh), (hx + hb / 2, hy - hh - 48), (hx + hb + 10, hy - hh)]))
+    # Wiese hinter dem Zaun + sonniger Sandplatz der Koppel
+    f.append((WIESE, [(0, 495), (B, 495), (B, boden), (0, boden)]))
+    f.append((SAND, [(0, boden), (B, boden), (B, H), (0, H)]))
+    # Koppelzaun (≈ 1,5 m hoch, drei solide Riegel)
+    zx0, zy0, zx1, zy1 = HH["zaun"]
+    for y in HH["riegel"]:
+        f.append((HOLZ, [(zx0, y), (zx1, y), (zx1, y + 18), (zx0, y + 18)]))
+    for x in HH["pfosten"]:
+        f.append((HOLZ_DUNKEL, [(x, zy0 - 10), (x + 26, zy0 - 10), (x + 26, zy1), (x, zy1)]))
+    # Offenes Koppelgatter ohne riesigen Querbalken
+    gx0, gy0, gx1, gy1 = HH["gatter"]
+    p = HH["gatter_pfosten"]
+    f.append((WIESE, [(gx0, zy0 - 12), (gx1, zy0 - 12), (gx1, gy1), (gx0, gy1)]))
+    f.append((SAND, [(gx0 + 18, gy1 - 4), (gx1 - 18, gy1 - 4), (gx1 - 70, 500), (gx0 + 55, 500)]))
+    fx0, fy0, fx1, fy1 = HH["fluegel"]
+    f.append((HOLZ_HELL, rect(fx0, fy0, fx0 + 16, fy1)))
+    f.append((HOLZ_HELL, rect(fx1 - 16, fy0, fx1, fy1)))
+    for y in (fy0 + 10, (fy0 + fy1) // 2, fy1 - 30):
+        f.append((HOLZ_HELL, rect(fx0, y, fx1, y + 16)))
+    f.append((HOLZ_HELL, [(fx0, fy1 - 24), (fx0 + 20, fy1 - 24), (fx1, fy0 + 20), (fx1 - 20, fy0 + 20)]))
+    for x0 in (gx0 - p, gx1):
+        f.append((HOLZ_DUNKEL, rect(x0, gy0 - 18, x0 + p, gy1)))
+    # Realistischer Heuhaufen und hüfthohe Steintränke vor dem Zaun
+    hx0, hy0, hx1, hy1 = HH["heu"]
+    f.append((STROH, [(hx0, hy1), *[((hx0 + hx1) / 2 - (hx1 - hx0) / 2 * math.cos(a / 16 * math.pi),
+                                     hy1 - 0.25 * (hy1 - hy0) - 0.75 * (hy1 - hy0) * math.sin(a / 16 * math.pi))
+                                    for a in range(17)], (hx1, hy1)]))
+    tx0, ty0, tx1, ty1 = HH["traenke"]
+    f.append((TRAENKE, rect(tx0, ty0, tx1, ty1)))
+    f.append((WASSER, rect(tx0 + 10, ty0 + 5, tx1 - 10, ty0 + 17)))
+    f.append((STEIN_DUNKEL, rect(tx0, ty0 + 22, tx1, ty0 + 26)))
+    # Drachenscheune mit sichtbarem Schiefer-Satteldach, gedämpft roten Holzbrettern, Drachentor + kleiner Menschentür
+    sx0, sy0, sx1, sy1 = HH["scheune"]
+    dx, dy = HH["dach_spitze"]
+    # Giebeldreieck + Wand
+    f.append((SCHEUNE, [(sx0, sy0), (dx, dy + 22), (sx1, sy0), (sx1, sy1), (sx0, sy1)]))
+    for x in range(sx0, sx1, 40):
+        f.append((SCHEUNE_FUGE, [(x, sy0), (x + 4, sy0), (x + 4, sy1), (x, sy1)]))
+    # Steiles dunkles Schieferdach mit Überstand
+    f.append((DACH, [(sx0 - 38, sy0 + 18), (dx, dy), (sx1 + 38, sy0 + 18), (sx1 + 24, sy0 + 36), (dx, dy + 26), (sx0 - 24, sy0 + 36)]))
+    # Heubodenluke im Giebel
+    f.append((HOLZ_DUNKEL, rect(dx - 45, dy + 72, dx + 45, dy + 150)))
+    f.append((HOLZ_HELL, rect(dx - 37, dy + 80, dx + 37, dy + 142)))
+    # Großes offenes Drachentor (3,45 m hoch) mit hellem Scheuneninneren
+    tx0, ty0, tx1, ty1 = HH["tor"]
+    r = HH["tor_rahmen"]
+    f.append((HOLZ_DUNKEL, rect(tx0 - r, ty0 - r, tx1 + r, ty1)))
+    f.append((INNEN, rect(tx0, ty0, tx1, ty1)))
+    for x in range(tx0 + 28, tx1, 56):
+        f.append((INNEN_FUGE, rect(x, ty0, x + 4, ty1 - 75)))
+    f.append((INNEN_FUGE, rect(tx0, ty0 + 125, tx1, ty0 + 145)))
+    f.append((STROH, rect(tx0, ty1 - 75, tx1, ty1)))
+    f.append((STROH, [(tx0, ty1 - 12), (tx1, ty1 - 12), (tx1 + 18, ty1 + 4), (tx0 - 18, ty1 + 4)]))
+    # Menschliche Maßstabsanker rechts neben dem Drachentor: kleine Holztür (≈ 1,9 m) + kleines Fenster
+    mx0, my0, mx1, my1 = HH["seitentuer"]
+    f.append((HOLZ_DUNKEL, rect(mx0 - 10, my0 - 10, mx1 + 10, my1)))
+    f.append((HOLZ, rect(mx0, my0, mx1, my1)))
+    fx0_, fy0_, fx1_, fy1_ = HH["fenster"]
+    f.append((HOLZ_DUNKEL, rect(fx0_ - 8, fy0_ - 8, fx1_ + 8, fy1_ + 8)))
+    f.append((WASSER, rect(fx0_, fy0_, fx1_, fy1_)))
+    return _erzeugungsgroesse(B), f, (B, H)
+
+
 ZIEGEL, ZIEGEL_FUGE, STROH_HELL, DECKE, KISSEN, TEPPICH, BALL = (190, 140, 115), (160, 112, 90), (218, 196, 140), \
     (150, 160, 178), (186, 120, 104), (178, 140, 112), (184, 96, 76)
 
@@ -511,6 +596,7 @@ for _s in (1, 2, 3):
 SKIZZEN["haendlerhof-drachenmass"] = _haendlerhof_drachenmass()
 SKIZZEN["haendlerhof-koppel"] = _haendlerhof_koppel()
 SKIZZEN["haendlerhof-koppel-innen"] = _haendlerhof_koppel(innen=True)
+SKIZZEN["haendlerhof-koppel-v2"] = _haendlerhof_koppel_v2()
 
 for _s in (1, 2, 3):
     SKIZZEN[f"stall-breit-{_s}"] = _stall_breit(_s)
@@ -619,7 +705,7 @@ TZ_FELD = 200   # Raster der Täfelungsfelder und Deckenkassetten (globales x): 
 # den Rahmen der Erinnerungswand (x 70–610, y 117–440); im Eingang der Stufe 3 reicht der Pokalschrank bis unter die
 # Decke, dort hängt keiner. Gilt für alle Stufen gleich, wo nichts anderes steht.
 TZ_LEUCHTER = {
-    "eingang": {1: [300], 2: [300], 3: []},
+    "eingang": {1: [312], 2: [312], 3: []},
     "ehrenhalle": {1: [210, 790], 2: [210, 790], 3: [210, 790]},
     "vitrine": {1: [400], 2: [400], 3: [400]},
     "erinnerungen": {1: [790], 2: [790], 3: [790]},
@@ -673,18 +759,29 @@ def _trophaeenzimmer(abschnitt: str, stufe: int, breite: int = 0, nur_moebel: bo
     d, t, b, rand = an["decke"], an["taefelung"], an["fussleiste"], an["rand"]
     wand = _tz_wand(stufe, gx, B)
     f: list = []
-    if stufe >= 2:                                                             # Pilaster innerhalb der Ränder
+    # Pilaster-Blöcke weggelassen, wenn `nur_moebel` (die Wandvorlage hat keine, und bei `eingang` schnitt der linke
+    # Pilaster bei x 70–90 durch den Türgiebel und hinterließ einen goldenen Stummel über dem Türsturz)
+    if stufe >= 2 and not nur_moebel:                                          # Pilaster innerhalb der Ränder
         for px in (rand + 10, B - rand - 30):
             f.append((GOLD, _rechteck(px, d + 36, px + 20, t - 4)))
     if "tuer" in moebel:
         x0, y0, x1, y1 = moebel["tuer"]
-        f += [(NUSS_DUNKEL, _rechteck(x0 - 22, y0 - 26, x1 + 22, y1)), (MOEBEL, _rechteck(x0, y0, x1, y1)),
+        mx = (x0 + x1) / 2
+        f += [(NUSS_DUNKEL, _rechteck(x0 - 22, y0 - 26, x1 + 22, y1)),
+              # symmetrischer Türgiebel / Bekrönung im Block, damit nichts abgeschnitten wird
+              (NUSS_DUNKEL, [(x0 - 26, y0 - 26), (mx - 36, y0 - 44), (mx, y0 - 54), (mx + 36, y0 - 44), (x1 + 26, y0 - 26)]),
+              (GOLD, [(mx - 26, y0 - 28), (mx, y0 - 48), (mx + 26, y0 - 28)]),
+              (MOEBEL, _rechteck(x0, y0, x1, y1)),
               (NUSS_DUNKEL, _rechteck(x0 + 22, y0 + 24, x1 - 22, y0 + 250)), (NUSS_DUNKEL, _rechteck(x0 + 22, y0 + 290, x1 - 22, y1 - 30)),
               (GOLD, _rechteck(x1 - 40, (y0 + y1) / 2 - 8, x1 - 24, (y0 + y1) / 2 + 8))]
     if "pokalschrank" in moebel:                                               # offener Schrank, Fachböden je Zeile
         x0, y0, x1, y1 = tz_raster("pokalschrank", stufe, abschnitt)
-        f += [(MOEBEL, _rechteck(x0 - 22, y0 - 22, x1 + 22, b + 4)),
-              (NUSS_DUNKEL, _rechteck(x0 - 36, y0 - 52, x1 + 36, y0 - 22)), (GOLD, _rechteck(x0 - 30, y0 - 30, x1 + 30, y0 - 24)),
+        # In Stufe 3 (y0 = 90) bleibt das Gesims unterhalb der Kassettendecke (y >= 50), statt hineinzuwachsen
+        gesims_oben = y0 - 38 if y0 <= 100 else y0 - 52
+        gesims_unten = y0 - 18 if y0 <= 100 else y0 - 22
+        f += [(MOEBEL, _rechteck(x0 - 22, gesims_unten, x1 + 22, b + 4)),
+              (NUSS_DUNKEL, _rechteck(x0 - 34, gesims_oben, x1 + 34, gesims_unten)),
+              (GOLD, _rechteck(x0 - 28, gesims_unten - 8, x1 + 28, gesims_unten - 2)),
               (NUSS_DUNKEL, _rechteck(x0, y0, x1, y1))]
         y = y0
         for h in tz_zeilen("pokalschrank", TZ["stufen"][stufe]["pokalschrank"][1]):
@@ -735,12 +832,27 @@ def _trophaeenzimmer(abschnitt: str, stufe: int, breite: int = 0, nur_moebel: bo
               (NUSS_DUNKEL, _rechteck(x0 - 4, y0 + 48, x1 + 4, y0 + 53)),
               (GOLD, _rechteck(x0 + 20, y0 + 10, x0 + 34, y1)), (GOLD, _rechteck(x1 - 34, y0 + 10, x1 - 20, y1)),
               (GOLD, _rechteck((x0 + x1) / 2 - 14, y0 + 60, (x0 + x1) / 2 + 14, y0 + 92))]
-    # Licht: Kronleuchter innerhalb der Ränder, nie an der Grenze und nie dort, wo die App etwas an die Wand hängt
+    # Licht: Kronleuchter innerhalb der Ränder, deutlich unterhalb des Frieses (y >= 90), damit Kerzen nie abgeschnitten werden
     for lx in TZ_LEUCHTER[abschnitt][stufe]:
-        ly = 110
-        f += [(GOLD, _rechteck(lx - 4, d, lx + 4, ly)), (GOLD, [(lx - 70, ly), (lx + 70, ly), (lx + 45, ly + 26), (lx - 45, ly + 26)])]
-        for kx in (lx - 56, lx - 28, lx, lx + 28, lx + 56):
-            f.append((LICHT, _rechteck(kx - 3, ly - 30, kx + 3, ly)))
+        if stufe >= 3:
+            ly = 160
+            kristall = (225, 220, 232)
+            f += [(GOLD, _rechteck(lx - 4, 0, lx + 4, ly - 10)),
+                  (kristall, [(lx - 26, ly - 24), (lx + 26, ly - 24), (lx + 72, ly + 8), (lx + 54, ly + 56),
+                              (lx, ly + 86), (lx - 54, ly + 56), (lx - 72, ly + 8)]),
+                  (GOLD, [(lx - 70, ly), (lx + 70, ly), (lx + 58, ly + 16), (lx - 58, ly + 16)])]
+            for kx in (lx - 60, lx - 36, lx - 14, lx + 14, lx + 36, lx + 60):
+                f.append((LICHT, _rechteck(kx - 3, ly - 32, kx + 3, ly)))
+        else:
+            ly = 146 if stufe == 2 else 136
+            halb = 52 if abschnitt == "eingang" else 66
+            arm = 34 if abschnitt == "eingang" else 42
+            f += [(GOLD, _rechteck(lx - 4, 0, lx + 4, ly)),
+                  (GOLD, [(lx - halb, ly), (lx + halb, ly), (lx + arm, ly + 26), (lx - arm, ly + 26)]),
+                  (GOLD, _rechteck(lx - 8, ly + 24, lx + 8, ly + 40))]
+            kerzen = (lx - 42, lx - 18, lx + 18, lx + 42) if abschnitt == "eingang" else (lx - 54, lx - 27, lx, lx + 27, lx + 54)
+            for kx in kerzen:
+                f.append((LICHT, _rechteck(kx - 3, ly - 30, kx + 3, ly)))
     _ = tz_rahmen                                                              # Rahmenplätze bleiben unsichtbar
     return _erzeugungsgroesse(B), f if nur_moebel else wand + f, (B, H)
 

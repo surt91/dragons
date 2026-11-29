@@ -1,13 +1,12 @@
 /**
  * Händlerhof: die Koppel der Drachenhändlerin Rieke als Nahraum (Panorama 2607 px, werkzeuge/raeume: Blockout-Skizze
- * `skizze-haendlerhof-koppel-innen`, Maße in `layout.HAENDLERHOF_KOPPEL`). Die angebotenen Drachen stehen hier groß im
+ * `skizze-haendlerhof-koppel-v2`, Maße in `layout.HAENDLERHOF_KOPPEL_V2`). Die angebotenen Drachen stehen hier groß im
  * Bild – auf der Stadt-Übersicht bleibt das Gehege leer.
  *
- * Weltbild „Drachen sind größer als Menschen“, im Papierstil neu aufgebaut (2026-11-13, Maßstabs-Durchsicht): Alles
- * an der Koppel hat Drachenmaß. Rieke ≈ 244 px (`MENSCH_IN_DRACHENRAEUMEN`, 1,75 m); die Perspektive ist flach wie
- * auf einer Theaterbühne, an der Koppel (Fuß y ≈ 640) gelten ≈ 119 px/m. Gemessen: Scheunentor 535 × 577 px
- * (≈ 4,5 × 4,8 m), Gatteröffnung unter dem Torbalken 474 × 562 px (≈ 4,0 × 4,7 m), Zaun ≈ 2,5 m, Heuhaufen ≈ 2,5 m,
- * Tränke ≈ 1 m hoch und 3 m lang. Der aufrechte Wyvern (521 px vorn) passt unter Torbalken und Scheunentor.
+ * Natürlicher Maßstab (2026-11-29): Rieke ≈ 244 px (`MENSCH_IN_DRACHENRAEUMEN`, 1,75 m) steht neben einer passenden
+ * Menschentür (≈ 230 px an der Scheunenwand bei y ≈ 658) und bodennah realistischem Zaun, Heuballen, Forke, Eimer und
+ * Tränke. Die Scheune zeigt ihr Giebeldach im Bild und hat ein breites, hohes Drachentor (≈ 455 × 435 px); das offene
+ * Koppelgatter führt über einen geschwungenen Sandweg Richtung Markt.
  *
  * Anker: `platz-1` … `platz-4` (angebotene Drachen; 1 und 3 vorn, 2 hinten vor Tränke und Gatter, 4 hinten vor der
  * Scheune hinter Rieke, beide mit Tiefe 0,9; 2 und 4 schauen nach links), `haendlerin` (Figur vor der Scheune). Die
@@ -35,7 +34,7 @@ export const HAENDLERHOF: Variante = {
   },
   masken: [],
   flaechen: {
-    scheune: [[50, 0], [1005, 0], [1005, 645], [50, 645]],
+    scheune: [[35, 215], [528, 22], [1020, 220], [978, 665], [85, 665]],
     ausgang: [[0, 872], [2607, 872], [2607, 900], [0, 900]],
   },
 };

@@ -942,6 +942,36 @@ _add("haendlerhof-koppel-innen", Bild(
     "haendlerhof/haendlerhof-koppel", _SKIZZE + _HOF_KOPPEL_INNEN + _STIL_AUSSEN, breite=2688, hoehe=928,
     referenzen=["skizze-haendlerhof-koppel-innen"], seeds=[3, 4, 5, 6, 7, 8, 9, 10], diff_max=999))
 
+# Händlerhof v2 (Sichtprüfung 2026-11-28): realistischer, lebendiger Maßstab passend zur Drachenhändlerin (244 px).
+# Scheune mit sichtbarem Schiefer-Satteldach, Heubodenluke, kleiner Menschentür + Sprossenfenster + Stalllaterne neben
+# dem Drachentor; hüft- bis brusthoher Koppelzaun (≈ 1,5 m), normaler Heuhaufen mit Gabel, hüfthohe Steintränke mit
+# Holzeimer, offenes Koppelgatter ohne 5-m-Balken, malerische Bäume & ferne Fachwerkhäuser.
+_HOF_KOPPEL_V2 = (
+    "the lively, welcoming sales paddock of a dragon dealer at the edge of a medieval market town on a bright, warm "
+    "summer morning, seen frontally like a charming storybook theatre backdrop. On the left stands a weathered, "
+    "cozy red-ochre timber dragon barn with vertical faded red-brown wooden planks and a visible steep dark slate "
+    "gable roof with wooden eaves and a small wooden hayloft shutter under the gable peak. In the barn wall is a wide "
+    "open timber-framed dragon gateway with golden straw on the threshold; through the open gateway the empty inside "
+    "of the barn is visible in warm soft shade with wooden plank walls, timber beams and straw on the floor, drawn "
+    "in light brown ink hatching and soft washes, not dark. Directly to the right of the big gateway on the same barn "
+    "wall is a small, narrow human-sized wooden side door with iron hinges, a hanging wrought-iron barn lantern beside "
+    "it, and a small four-pane wooden window above the side door. Extending to the right from the barn across the back "
+    "of the yard runs a sturdy chest-high wooden paddock fence of rough timber posts and three horizontal rails, with "
+    "small tufts of grass and wildflowers along its base. In front of the fence near the barn stand a modest, "
+    "waist-high pile of golden hay and a neatly tied straw bale with a wooden pitchfork leaning against it, and next "
+    "to it a rustic waist-high carved stone water trough filled with clear pale-blue water and a small wooden bucket "
+    "beside it. Further right the fence opens into a wide open paddock gate between two stout chamfered wooden gate "
+    "posts (with no overhead beam), one wooden gate wing swung open against the fence, and a curving sandy track "
+    "leading out across a sunny green meadow. Behind the fence stretch lush meadows, varied natural leafy oak and "
+    "linden trees of irregular shapes and sizes, two small distant half-timbered town houses with red tiled roofs, "
+    "and gentle green hills under a soft pale blue sky with wispy warm clouds. The wide sandy paddock ground in the "
+    "foreground has warm ochre earth, soft sunlit texture, faint wheel ruts and a few scattered wisps of straw, and is "
+    "completely empty and flat in front: strictly no dragons, no animals, no people, no signs, no text or lettering. "
+)
+_add("haendlerhof-koppel-v2", Bild(
+    "haendlerhof/haendlerhof-koppel", _SKIZZE + _HOF_KOPPEL_V2 + _STIL_AUSSEN, breite=2688, hoehe=928,
+    referenzen=["skizze-haendlerhof-koppel-v2"], seeds=[11, 12, 13, 14, 15, 16], diff_max=999))
+
 # Trainingsplatz (ADR 0022, 2026-11-16): leeres Panorama im Freien in Menschenmaß nach der Skizze (layout.TRAININGSPLATZ);
 # die Anlagen zeichnet insitu.py auf die gelieferte Wiese (Aufträge `tp-…`). Nichts darf auf der Wiese stehen, sonst
 # stünde es unter einer Anlage. Ein Bild für alle Jahreszeiten wie Stadt und Händlerhof. Zielbreite 2800 (kante).

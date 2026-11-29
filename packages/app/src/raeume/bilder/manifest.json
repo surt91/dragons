@@ -1350,7 +1350,7 @@
     "art": "hintergrund",
     "breite": 2607,
     "hoehe": 900,
-    "quelle": "werkzeuge/raeume: papier/haendlerhof-koppel-innen-s9"
+    "quelle": "werkzeuge/raeume: papier/haendlerhof-koppel-v2-b11"
   },
   "hof/bruthaus-1": {
     "datei": "hof/bruthaus-1.webp",
@@ -3039,12 +3039,12 @@
       0.4981,
       0.6692
     ],
-    "schatten": "labor/gemuetspendel-schatten",
     "quelle": "input/pendel.jpg (Nano Banana): labor/gemuetspendel",
     "schattenVersatz": [
       -11,
       -11
-    ]
+    ],
+    "schatten": "labor/gemuetspendel-schatten"
   },
   "labor/gemuetspendel-schatten": {
     "datei": "labor/gemuetspendel-schatten.webp",

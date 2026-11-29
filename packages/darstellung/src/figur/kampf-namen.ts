@@ -2,23 +2,31 @@
  * Namen des Bänderkampfs (ADR 0028), wie sie die Darstellung braucht: Ansagen (grobe Zeichen), feine Zeichen,
  * Kommandos, die Bewegungen der Ausführung und die drei Bänder.
  *
- * Die Kennungen sind genau die des Kerns (`Zeichen`, `FeinesZeichen`, `Kommando` in
- * `kern/src/spiel/daten/minispiele.ts`, Zweig `kampf-kern`), damit die App sie ohne Übersetzung durchreicht. Solange der
- * Kampf nicht im Kern auf `main` steht, stehen sie hier noch einmal; danach werden die drei Typen aus `@drachen/kern`
- * übernommen (Vermerk in design/beobachtungen/drachen-darstellung.md).
+ * Die drei Grundtypen (`Zeichen`, `FeinesZeichen`, `Kommando`) stammen aus `@drachen/kern` (eine Wahrheit);
+ * die Listen hier sind per Typprüfung vollständig gegen sie abgesichert.
  */
+import type { FeinesZeichen, Kommando, Zeichen } from '@drachen/kern';
+
+/** Stellt zur Übersetzungszeit sicher, dass eine Liste alle Werte der Aufzählung `U` enthält. */
+type Vollstaendig<U, Liste extends readonly U[]> = Exclude<U, Liste[number]> extends never ? true : never;
 
 /** Ansage mit dem ganzen Körper (Kern: `Zeichen`). */
-export const KAMPF_ZEICHEN = ['ducken', 'zurueckweichen', 'schweifHeben', 'luftholen'] as const;
-export type KampfZeichen = (typeof KAMPF_ZEICHEN)[number];
+export const KAMPF_ZEICHEN = ['ducken', 'zurueckweichen', 'schweifHeben', 'luftholen'] as const satisfies readonly Zeichen[];
+export type KampfZeichen = Zeichen;
+const _alleZeichen: Vollstaendig<Zeichen, typeof KAMPF_ZEICHEN> = true;
 
 /** Kleines Verraten (Kern: `FeinesZeichen`). */
-export const KAMPF_FEINE_ZEICHEN = ['krallen', 'schuppen', 'schweifspitze', 'nuestern'] as const;
-export type KampfFeinZeichen = (typeof KAMPF_FEINE_ZEICHEN)[number];
+export const KAMPF_FEINE_ZEICHEN = ['krallen', 'schuppen', 'schweifspitze', 'nuestern'] as const satisfies readonly FeinesZeichen[];
+export type KampfFeinZeichen = FeinesZeichen;
+const _alleFeinenZeichen: Vollstaendig<FeinesZeichen, typeof KAMPF_FEINE_ZEICHEN> = true;
 
 /** Kommandos (Kern: `Kommando`); jedes hat eine Ausführung gleichen Namens. */
-export const KAMPF_KOMMANDOS = ['vorstoss', 'abwehr', 'ausweichen', 'odem'] as const;
-export type KampfKommando = (typeof KAMPF_KOMMANDOS)[number];
+export const KAMPF_KOMMANDOS = ['vorstoss', 'abwehr', 'ausweichen', 'odem'] as const satisfies readonly Kommando[];
+export type KampfKommando = Kommando;
+const _alleKommandos: Vollstaendig<Kommando, typeof KAMPF_KOMMANDOS> = true;
+void _alleZeichen;
+void _alleFeinenZeichen;
+void _alleKommandos;
 
 /**
  * Ausführungen: die vier Kommandos, der Schweifhieb (Konter nach gelungenem Ausweichen), Getroffen (ein Band reißt ab),

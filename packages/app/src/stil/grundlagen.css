@@ -160,13 +160,11 @@
   /* ---- Papier: generierte Texturen (papier/, Herkunft als JSON daneben) */
   --papier-blatt: url('./papier/blatt.webp');
   --papier-pergament: url('./papier/pergament.webp');
-  --papier-buch: url('./papier/buch.webp');
   --papier-marmor: url('./papier/marmor.webp');
   --papier-leinen: url('./papier/leinen.webp');
   --etikett-hell: url('./papier/etikett.webp');
   --etikett-rot: url('./papier/etikett-rot.webp');
   --etikett-gruen: url('./papier/etikett-gruen.webp');
-  --stempel-gestuet: url('./papier/stempel.webp');
   --siegel-rot: url('./papier/siegel-rot.webp');
   --siegel-gold: url('./papier/siegel-gold.webp');
   /* Papierstruktur ohne Bilddatei (für kleine Flächen) */

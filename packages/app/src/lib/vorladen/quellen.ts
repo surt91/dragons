@@ -25,11 +25,10 @@ const ZEIGER = import.meta.glob<string>(['../../stil/zeiger/*.png', '!**/*@2x.pn
 
 /**
  * Papiertexturen, die der erste Bildschirm nicht zeigt (Ladebildschirm, Einstieg, Plan der Jahreszeit, Räume, Leiste,
- * Knöpfe und Schilder): Die Siegel (rot, gold und die der Rivalen, `siegel.ts`) stehen nur auf Briefen und Urkunden,
- * Stempel und Buch nennt derzeit kein Stilblatt.
+ * Knöpfe und Schilder): Die Siegel (rot, gold und die der Rivalen, `siegel.ts`) stehen nur auf Briefen und Urkunden.
  * Sie laden zu Beginn von Stufe 2 (ADR 0020, Nachtrag 2026-11-17). Name der Datei in `stil/papier/` ohne Endung.
  */
-export const PAPIER_SPAETER: readonly string[] = ['siegel-rot', 'siegel-gold', ...RIVALEN_SIEGEL_NAMEN, 'stempel', 'buch'];
+export const PAPIER_SPAETER: readonly string[] = ['siegel-rot', 'siegel-gold', ...RIVALEN_SIEGEL_NAMEN];
 const spaeter = (pfad: string): boolean => (PAPIER_SPAETER as readonly string[]).includes(pfad.split('/').at(-1)!.replace(/\.webp$/, ''));
 
 /** Papiertexturen und Mauszeiger für Stufe 1 (die Zeiger in doppelter Auflösung nennt kein Stilblatt). */

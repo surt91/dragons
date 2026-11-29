@@ -234,7 +234,7 @@ export const KATALOG = {
   schierlampe: e('labor', 'Schierlampe', 'Leuchtet ins Ei: Geschlecht, Vitalität und Elementanlage. Mit ihr zeigen die Laborgeräte ihren Bereich schon im Ei.'),
   wissenschaftler: e('labor', 'Wissenschaftler', 'Zeigt, was ein Gerät zeigt, auch ohne das Gerät. Anfänger nennen eine Spanne, Experten den genauen Wert.'),
   codex: e('labor', 'Codex', 'Das Sammelbuch deines Labors. Es hält alle Arten, Hybride, Farbschläge, untersuchten Allele und Mutationen fest, die dein Gestüt bisher kennengelernt hat.'),
-  atelier: e('gestuet', 'Atelier der Malerin', 'Die Malerin malt gegen Gold ein neues Gestütswappen. Mit einem eigenen lokalen ComfyUI-Bildserver (Qwen-Image 2.1) öffnet sie ihr Atelier für Drachen-Porträts und das Umdekorieren aller Haupträume mit Entwurfsauswahl und Musterbuch. Wird ein umdekoriertes Gebäude später ausgebaut, malt sie die neue Stufe kostenlos im gewählten Stil nach; das Original lässt sich jederzeit wiederherstellen.'),
+  atelier: e('gestuet', 'Atelier der Malerin', 'Die Malerin malt gegen Gold dein Wappen neu. Mit einem eigenen ComfyUI-Bildserver erstellt sie zudem Drachen-Porträts und neue Raumgestaltungen. Nach einem Ausbau malt sie kostenlos nach; das Original bleibt abrufbar.'),
 
   // ------------------------------------------------------------ Gestüt und Geld
   gold: e('gestuet', 'Gold', 'Dein Geld liegt in der Truhe. Futter, Unterhalt und Personal kosten jede Woche.'),

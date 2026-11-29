@@ -87,7 +87,7 @@ import {
 
 const DEMO_NAMEN = [
   'start', 'schlupf', 'kinderstube', 'erwachsen', 'ausgebaut', 'zucht', 'jungtiere', 'lindwurm', 'zielschiessen', 'trainingsplatz', 'trophaeenzimmer',
-  'abenteuer', 'proben', 'horn', 'expedition', 'rivalen', 'kampf', 'turnier', 'himmelsdrache', 'kontor', 'auftraege',
+  'abenteuer', 'proben', 'horn', 'grauschwinge', 'expedition', 'rivalen', 'kampf', 'turnier', 'himmelsdrache', 'kontor', 'auftraege',
 ] as const;
 export type DemoName = (typeof DEMO_NAMEN)[number];
 
@@ -630,10 +630,27 @@ function trophaeenzimmerDemo(): Demo {
       ],
     },
   };
-  // alle besonderen Fundstücke des Katalogs (die Schätze der Schatzsuchen und das Horn), gefunden von Drachen des Gestüts
+  // alle besonderen Fundstücke des Katalogs (die Schätze der Schatzsuchen, das Horn und die 7 Bannstücke), gefunden von Drachen des Gestüts
   (Object.keys(BESONDERE_FUNDSTUECKE) as FundstueckId[]).forEach((id, i) => {
     s = nimmFundstueckAuf(s, id, i % 2 === 0 ? erster : zweiter).stand;
   });
+  // alle sechs Bannstück-Lösungen an der Werkbank sind abgeschlossen → Halle des Wächters mit 7 gelösten Stücken
+  const geloestEintrag = { woche: Math.max(1, s.woche - 1), drachenId: erster };
+  s = {
+    ...s,
+    werkbank: {
+      ...(s.werkbank?.inArbeit ? { inArbeit: s.werkbank.inArbeit } : {}),
+      gefertigt: {
+        ...(s.werkbank?.gefertigt ?? {}),
+        glockenKloeppel: geloestEintrag,
+        laterneEntzuenden: geloestEintrag,
+        windharfeStimmen: geloestEintrag,
+        handschuhWaermen: geloestEintrag,
+        namensbandPolieren: geloestEintrag,
+        steineiWaermen: geloestEintrag,
+      },
+    },
+  };
   // von selbst stehen große Stücke auf beiden Ehrenplätzen und oben im Schrank; selbst eingeräumt: ein kleines Stück
   // und das große vom zweiten Ehrenplatz in die Truhe (der zweite Ehrenplatz ist frei)
   const klein = ausstellbareStuecke(s).filter((x) => x.art === 'trophaee' && x.ort?.ort === 'pokalschrank' && !x.nurOben).at(-1);
@@ -1074,10 +1091,49 @@ function auftraegeDemo(): Demo {
   return { stand: s, bericht };
 }
 
+/**
+ * Vorführstand `grauschwinge` (ADR 0032): unmittelbar vor dem Finale gegen den Skelettdrachen Grauschwinge in der Gruft
+ * unter den Ruinen. Alle sechs äußeren Bannstücke 1–6 sind geborgen und an der Werkbank gelöst (in der Nische zu sehen;
+ * Sockel 7 noch leer), das Gerücht „Grauschwinges Gruft“ ist offen, drei besondere Tage sind frei. Nach dem Sieg
+ * verwandelt sich die Nische im Trophäenzimmer in die „Halle des Wächters“.
+ */
+function grauschwingeDemo(): Demo {
+  let { stand: s, bericht } = ausgebaut();
+  for (const st of s.wettbewerb.offeneStarts) s = versuche(s, (x) => werteStartAus(x, st.id, 'coach').stand);
+  const erster = eigeneDrachen(s)[0]?.id ?? 'D1';
+  for (const id of [
+    'wilddrachenhorn', 'bannstueckGlocke', 'bannstueckLaterne', 'bannstueckWindharfe',
+    'bannstueckHandschuh', 'bannstueckNamensband', 'bannstueckSteinei',
+  ] as const) {
+    s = nimmFundstueckAuf(s, id, erster).stand;
+  }
+  const geloestEintrag = { woche: Math.max(1, s.woche - 1), drachenId: erster };
+  s = {
+    ...s,
+    gebaeude: { ...s.gebaeude, labor: 2, werkbank: 1 },
+    werkbank: {
+      gefertigt: {
+        glockenKloeppel: geloestEintrag,
+        laterneEntzuenden: geloestEintrag,
+        windharfeStimmen: geloestEintrag,
+        handschuhWaermen: geloestEintrag,
+        namensbandPolieren: geloestEintrag,
+        steineiWaermen: geloestEintrag,
+      },
+    },
+    ausfluege: {
+      ...s.ausfluege,
+      geruechte: [...new Set([...s.ausfluege.geruechte, 'gruft' as GeruechtId])],
+    },
+  };
+  for (let i = 0; i < 8 && besondereTage(s).uebrig < 3; i++) ({ stand: s, bericht } = woche(s));
+  return { stand: s, bericht };
+}
+
 export const DEMOS: Readonly<Record<DemoName, () => Demo>> = {
   start, schlupf, kinderstube, erwachsen, ausgebaut, zucht, jungtiere, lindwurm, zielschiessen, trainingsplatz: trainingsplatzDemo,
-  trophaeenzimmer: trophaeenzimmerDemo, abenteuer: abenteuerDemo, proben: probenDemo, horn: hornDemo, expedition: expeditionDemo, rivalen: rivalenDemo,
-  kampf: kampfDemo, turnier: turnierDemo,
+  trophaeenzimmer: trophaeenzimmerDemo, abenteuer: abenteuerDemo, proben: probenDemo, horn: hornDemo, grauschwinge: grauschwingeDemo,
+  expedition: expeditionDemo, rivalen: rivalenDemo, kampf: kampfDemo, turnier: turnierDemo,
   himmelsdrache, kontor: kontorDemo, auftraege: auftraegeDemo,
 };
 

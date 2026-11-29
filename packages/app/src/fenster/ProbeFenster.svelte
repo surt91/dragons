@@ -74,6 +74,24 @@
     schild: null,
   };
 
+  /** Gegner-Darstellung für das Finale gegen Grauschwinge in der Gruft (ADR 0032). */
+  const GRAUSCHWINGE_GEGNER = {
+    name: 'Grauschwinge',
+    gestuet: 'Ruinen',
+    art: 'glutdrache' as const,
+    aussehen: {
+      ...REFERENZ_AUSSEHEN.glutdrache,
+      farbe: { h: 42, s: 0.14, l: 0.82 },
+      bauch: { h: 45, s: 0.10, l: 0.90 },
+      haut: { h: 210, s: 0.12, l: 0.72 },
+      horn: { h: 40, s: 0.12, l: 0.76 },
+      auge: { h: 205, s: 0.65, l: 0.78 },
+      muster: { ...REFERENZ_AUSSEHEN.glutdrache.muster, kontrast: 0 },
+      schillern: 0.25,
+    },
+    schild: null,
+  };
+
   /** Was das Minispiel aus der Aufgabe der Probe bekommt. */
   function einsatz(a: ProbeAufgabe): Einsatz {
     const onergebnis = (e: MinispielErgebnis) => fertig(alsProbe(e.ausfuehrung));
@@ -88,7 +106,10 @@
             return { spiel: 'rennen', seed: a.versuch + 1, rennklasse, strecke: a.strecke, fahrwerte: a.fahrwerte, probe, onergebnis };
           }
           case 'zielschiessen': return { spiel: 'zielschiessen', seed: a.seed, aufgabe: a.aufgabe, probe, onergebnis };
-          case 'kampf': return { spiel: 'kampf', seed: a.seed, aufgabe: a.aufgabe, gegner: STEINKREIS_GEGNER, onergebnis };
+          case 'kampf': return {
+            spiel: 'kampf', seed: a.seed, aufgabe: a.aufgabe,
+            gegner: a.kulisse === 'gruft' ? GRAUSCHWINGE_GEGNER : STEINKREIS_GEGNER, onergebnis,
+          };
           default: return a satisfies never;
         }
       }

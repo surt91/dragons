@@ -362,9 +362,12 @@ describe('Stücke im Raum', () => {
   it('jedes besondere Fundstück hat sein gemaltes Bild', () => {
     for (const [id, def] of Object.entries(BESONDERE_FUNDSTUECKE)) {
       if ('bannstueck' in def && def.bannstueck) {
-        expect(gibtBild(`trophaeenzimmer/${def.bannstueck.bildBasis}-gebunden`), `${id} gebunden`).toBe(true);
-        expect(istPlatzhalter(`trophaeenzimmer/${def.bannstueck.bildBasis}-gebunden`), `${id} gebunden`).toBe(false);
-        if ('loesungRezept' in def.bannstueck && def.bannstueck.loesungRezept) {
+        const immerGeloest = 'immerGeloest' in def.bannstueck && def.bannstueck.immerGeloest;
+        if (!immerGeloest) {
+          expect(gibtBild(`trophaeenzimmer/${def.bannstueck.bildBasis}-gebunden`), `${id} gebunden`).toBe(true);
+          expect(istPlatzhalter(`trophaeenzimmer/${def.bannstueck.bildBasis}-gebunden`), `${id} gebunden`).toBe(false);
+        }
+        if (immerGeloest || ('loesungRezept' in def.bannstueck && def.bannstueck.loesungRezept)) {
           expect(gibtBild(`trophaeenzimmer/${def.bannstueck.bildBasis}-geloest`), `${id} gelöst`).toBe(true);
           expect(istPlatzhalter(`trophaeenzimmer/${def.bannstueck.bildBasis}-geloest`), `${id} gelöst`).toBe(false);
         }
@@ -373,6 +376,19 @@ describe('Stücke im Raum', () => {
         expect(istPlatzhalter(`trophaeenzimmer/fundstueck-${id}`), id).toBe(false);
       }
     }
+  });
+
+  it('Nische der Bannstücke verwandelt sich nach dem Finale in die Halle des Wächters (ADR 0032)', () => {
+    // Vorführstand grauschwinge: 6 Bannstücke gelöst, Holzkugel noch nicht → Nische aktiv, Halle nicht
+    const vorFinale = szeneFuer('trophaeenzimmer', DEMOS.grauschwinge().stand);
+    const kachelnVor = kachelLagen(vorFinale.variante.hintergrund.standard).map((k) => k.bild);
+    expect(kachelnVor.some((b) => b.startsWith('trophaeenzimmer/nische-'))).toBe(true);
+    expect(kachelnVor.some((b) => b.startsWith('trophaeenzimmer/halle-'))).toBe(false);
+    // Vorführstand trophaeenzimmer: alle 7 Bannstücke inkl. Holzkugel → Halle des Wächters ersetzt Nische
+    const nachFinale = szeneFuer('trophaeenzimmer', demo);
+    const kachelnNach = kachelLagen(nachFinale.variante.hintergrund.standard).map((k) => k.bild);
+    expect(kachelnNach.some((b) => b.startsWith('trophaeenzimmer/halle-'))).toBe(true);
+    expect(kachelnNach.some((b) => b.startsWith('trophaeenzimmer/nische-'))).toBe(false);
   });
 
   it('jede Trophäe hat ihr Bild im Trophäenzimmer; die Urkunde ist flach und hat keines; keine kleine Fassung im Kontor (ADR 0030)', () => {

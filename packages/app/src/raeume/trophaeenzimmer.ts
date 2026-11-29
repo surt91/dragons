@@ -12,7 +12,7 @@
  * Ansicht, die Tür das Kontor.
  */
 import {
-  BESONDERE_FUNDSTUECKE, type AusstellstueckInfo, type ErinnerungInfo, type FundstueckDef, type Spielstand, gebaeudeStufe, trophaeenzimmer, TROPHAEENZIMMER_STUFEN,
+  BESONDERE_FUNDSTUECKE, type AusstellstueckInfo, type ErinnerungInfo, type FundstueckDef, type Spielstand, gebaeudeStufe, grauschwingeZurRuhe, trophaeenzimmer, TROPHAEENZIMMER_STUFEN,
 } from '@drachen/kern';
 import { fenster, zumRaum } from '../lib/fenster.ts';
 import { RASTER, RASTER_NAME } from '../lib/trophaeenzimmer.ts';
@@ -67,10 +67,15 @@ export function stueckFuss(v: Variante, z: ReturnType<typeof trophaeenzimmer>, s
   }
 }
 
-/** Ein Stück als Bühnenobjekt in seiner Darstellungsgröße (`stueckMass`) mit dem Fuß auf (x, y). */
-export function stueckObjekt(s: AusstellstueckInfo, id: string, ankerId: string, x: number, y: number, hotspot?: Hotspot, anWand = false): Objekt[] {
+/** Ein Stück als Bühnenobjekt in seiner Darstellungsgröße (`stueckMass`, optional auf eine maximale Box begrenzt) mit dem Fuß auf (x, y). */
+export function stueckObjekt(
+  s: AusstellstueckInfo, id: string, ankerId: string, x: number, y: number, hotspot?: Hotspot, anWand = false,
+  grenze?: { readonly maxB: number; readonly maxH: number },
+): Objekt[] {
   const a = stueckAnsicht(s);
-  const m = stueckMass(s);
+  const roh = stueckMass(s);
+  const faktor = grenze ? Math.min(1, grenze.maxB / roh.b, grenze.maxH / roh.h) : 1;
+  const m = { b: roh.b * faktor, h: roh.h * faktor };
   const hs = hotspot ? { hotspot } : {};
   switch (a.art) {
     case 'bild': {
@@ -213,20 +218,26 @@ export function aufbauenTrophaeenzimmer(k: RaumKontext, v: Variante): Szene {
     });
   }
 
-  // Nische der Bannstücke (ADR 0032): sieben Sockel, sobald das erste Bannstück gefunden wurde.
+  // Nische der Bannstücke bzw. Halle des Wächters (ADR 0032): sieben Sockel ab dem ersten Bannstück; nach dem Finale als Halle des Wächters.
   if (v.anker['sockel-1']) {
+    const ortName = grauschwingeZurRuhe(s) ? 'Halle des Wächters' : 'Nische';
     const bannInTruhe = z.truhe.filter((st) => st.art === 'fundstueck' && (BESONDERE_FUNDSTUECKE[st.fundstueck.id] as FundstueckDef).bannstueck !== undefined);
     for (let nr = 1; nr <= 7; nr++) {
       const id = `sockel-${nr}`;
       const st = bannInTruhe.find((x) => x.art === 'fundstueck' && (BESONDERE_FUNDSTUECKE[x.fundstueck.id] as FundstueckDef).bannstueck?.nr === nr);
       if (st) {
         const a: Anker = anker(v, id);
-        objekte.push(...stueckObjekt(st, `stueck-${st.schluessel}`, id, a.x, a.y, { text: `Nische: ${stueckText(st)} – ansehen`, aktion: fenster({ art: 'stueck', schluessel: st.schluessel }), zeiger: 'ansehen' }));
+        objekte.push(...stueckObjekt(
+          st, `stueck-${st.schluessel}`, id, a.x, a.y,
+          { text: `${ortName}: ${stueckText(st)} – ansehen`, aktion: fenster({ art: 'stueck', schluessel: st.schluessel }), zeiger: 'ansehen' },
+          false,
+          { maxB: 98, maxH: 132 },
+        ));
       }
       flaechen.push({
         id, punkte: flaeche(v, id),
         hotspot: st
-          ? { text: `Nische: ${stueckText(st)} – ansehen`, aktion: fenster({ art: 'stueck', schluessel: st.schluessel }), zeiger: 'ansehen' }
+          ? { text: `${ortName}: ${stueckText(st)} – ansehen`, aktion: fenster({ art: 'stueck', schluessel: st.schluessel }), zeiger: 'ansehen' }
           : { text: `Sockel ${nr} der Bannstücke – noch leer`, aktion: truheAuf, zeiger: 'ansehen' },
       });
     }

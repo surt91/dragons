@@ -22,7 +22,7 @@
  * Rahmens, `h` = Rahmenhöhe), `wandstueck-<id>`. Flächen: `pokalschrank`, `vitrine`, `ehrenplatz-1…n` (Podest),
  * `schubladenschrank`, `truhe`, `tuer`. Keine Masken.
  */
-import { BESONDERE_FUNDSTUECKE, type FundstueckDef, type Rasterlage, type Rastermass, type Spielstand, TROPHAEENZIMMER_STUFEN, type WandstueckId } from '@drachen/kern';
+import { BESONDERE_FUNDSTUECKE, type FundstueckDef, type Rasterlage, type Rastermass, type Spielstand, TROPHAEENZIMMER_STUFEN, type WandstueckId, grauschwingeZurRuhe } from '@drachen/kern';
 import { gibtBild, istPlatzhalter } from '../bilder.ts';
 import type { Anker, Kachel, Polygon, Variante } from '../typen.ts';
 import type { Raster } from '../../lib/trophaeenzimmer.ts';
@@ -93,7 +93,7 @@ export type Moebel =
   | { readonly art: 'sockel'; readonly mitten: readonly number[]; readonly boden: number };
 
 /** Wann es einen Abschnitt gibt; jede Bedingung folgt aus dem Spielstand. */
-export type AbschnittBedingung = { readonly art: 'immer' } | { readonly art: 'bannstueck' };
+export type AbschnittBedingung = { readonly art: 'immer' } | { readonly art: 'nische' } | { readonly art: 'halle' };
 
 export interface Abschnitt {
   readonly id: string;
@@ -141,7 +141,13 @@ export const ABSCHNITTE: readonly Abschnitt[] = [
     ],
   },
   {
-    id: 'nische', breite: 1000, bild: 'trophaeenzimmer/nische', bedingung: { art: 'bannstueck' },
+    id: 'nische', breite: 1000, bild: 'trophaeenzimmer/nische', bedingung: { art: 'nische' },
+    moebel: [
+      { art: 'sockel', mitten: [152, 268, 384, 500, 616, 732, 848], boden: 810 },
+    ],
+  },
+  {
+    id: 'halle', breite: 1000, bild: 'trophaeenzimmer/halle', bedingung: { art: 'halle' },
     moebel: [
       { art: 'sockel', mitten: [152, 268, 384, 500, 616, 732, 848], boden: 810 },
     ],
@@ -151,7 +157,9 @@ export const ABSCHNITTE: readonly Abschnitt[] = [
 export function gibtAbschnitt(stand: Spielstand, a: Abschnitt): boolean {
   switch (a.bedingung.art) {
     case 'immer': return true;
-    case 'bannstueck': return (stand.trophaeenzimmer?.fundstuecke ?? []).some((f) => (BESONDERE_FUNDSTUECKE[f.id] as FundstueckDef).bannstueck !== undefined);
+    case 'nische': return !grauschwingeZurRuhe(stand)
+      && (stand.trophaeenzimmer?.fundstuecke ?? []).some((f) => (BESONDERE_FUNDSTUECKE[f.id] as FundstueckDef).bannstueck !== undefined);
+    case 'halle': return grauschwingeZurRuhe(stand);
     default: return a.bedingung satisfies never;
   }
 }

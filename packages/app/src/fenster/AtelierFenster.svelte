@@ -298,7 +298,7 @@
             {#if dekoAusbauHinweis}<p class="klein"><strong>{dekoAusbauHinweis}</strong></p>{/if}
             {#if atelierDeko.urlFuer(aktivesZiel.bildId)}
               <button class="knopf leise klein" type="button" onclick={() => atelierDeko.waehleFassung(aktivesZiel.bildId, null)}>
-                Original wiederherstellen
+                Original nutzen
               </button>
             {/if}
           </div>

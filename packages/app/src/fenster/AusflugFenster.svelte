@@ -16,7 +16,7 @@
 <script lang="ts">
   import {
     type AusflugWahl, DISZIPLIN_NAMEN, type Lebensphase, type ProbeAufgabe, type ProbenAusfuehrung, type ProbenEinschaetzung, ausflugsProbe, ausflugsziele, beginneAusflug,
-    besondereTage, geheGeruechtNach, type GeruechtId, type GeruechtSpur, geruechtSpuren, laufenderAusflug, lebensphase, pruefeAusflugswahl, type WahlIndex,
+    besondereTage, geheGeruechtNach, geloesteBannstuecke, type GeruechtId, type GeruechtSpur, geruechtSpuren, laufenderAusflug, lebensphase, pruefeAusflugswahl, type WahlIndex,
     waehleImAusflug,
   } from '@drachen/kern';
   import Fenster from './Fenster.svelte';
@@ -89,7 +89,9 @@
   }
   /** Beschriftung nach der Stelle in der gezeigten Liste: A, B, C, D. */
   const buchstabe = (stelle: number): string => String.fromCharCode(65 + stelle);
-  const allein = $derived(szene ? szene.wahl.map((w) => einschaetzungVon(w.probe ? ausflugsProbe(s, w.index) : null)) : []);
+  const probenAufgaben = $derived(szene ? szene.wahl.map((w) => (w.probe ? ausflugsProbe(s, w.index) : null)) : []);
+  const allein = $derived(probenAufgaben.map(einschaetzungVon));
+  const bannGeloest = $derived(geloesteBannstuecke(s));
   /** Szenenbild (ADR 0032): 3:2-Kulisse mit dem eigenen Drachen davor; `null`, solange die Szene noch keines hat. */
   const szenenbild = $derived(szene ? ausflugSzeneBild(szene.szeneId, szene.ziel.id) : null);
   /** Relative Größe der Papierfigur vor der Szenenkulisse je Lebensphase – vollständig. */
@@ -125,12 +127,14 @@
                 {@const grund = pruefeAusflugswahl(s, w.index)}
                 {@const art = probenArtText(w.probe)}
                 {@const einschaetzung = allein[stelle] ?? null}
+                {@const aufgabe = probenAufgaben[stelle] ?? null}
                 <div class="wahl-probe" data-wahl-probe={w.index} data-probe-art={w.probe.art}>
                   <p class="wahl-text"><strong>{buchstabe(stelle)}</strong> {w.text}</p>
                   {#if w.geoeffnet}<p class="klein" data-geoeffnet>{w.geoeffnet}</p>{/if}
                   <p class="klein">
                     Probe: {w.probe.name}<Info von={PROBEN_ART[w.probe.art].info} />{art ? ` · ${art}` : ''}{#if einschaetzung}
-                      {' · '}<span data-einschaetzung={einschaetzung}>allein {EINSCHAETZUNG[einschaetzung]}</span><Info von="probenEinschaetzung" />{/if}
+                      {' · '}<span data-einschaetzung={einschaetzung}>allein {EINSCHAETZUNG[einschaetzung]}</span><Info von="probenEinschaetzung" />{/if}{#if aufgabe?.art === 'disziplin' && aufgabe.kulisse === 'gruft'}
+                      {' · '}<span data-bannstuecke={bannGeloest}>{bannGeloest}/6 Bannstücke gelöst</span>{/if}
                   </p>
                   <div class="reihe">
                     <Aktionsknopf {grund} onclick={() => spielen(w.index)}>{PROBEN_ART[w.probe.art].selbst}</Aktionsknopf>

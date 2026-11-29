@@ -2,86 +2,84 @@
   "raum": "trophaeenzimmer",
   "stufe": 2,
   "abschnitt": "eingang",
-  "seed": 4,
-  "stem": "s4",
+  "seed": 22,
+  "stem": "b22",
   "verfahren": "wandvorlage",
   "wandvorlage": {
     "datei": "werkzeuge/raeume/vorlagen/trophaeenzimmer-wand-2.webp",
     "blob": "1f9560df87465dce21c423b247cec744859d68da",
     "x": 0
   },
-  "wandvorlage_beim_malen": "e14d795f869c0a576f1cb9113050006ea11e24d1",
   "kontext": null,
   "arbeitsgroesse": [
     1024,
     928
   ],
   "stil": "papier-federaquarell",
-  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
-  "prompt": "This picture shows the bare wall of a grand, festive trophy hall in a noble manor house, already finished, with a few rough flat blocks of colour in front of it. Turn the blocks into finished furniture and lamps with exactly the layout and proportions of the blocks, drawn in exactly the same technique, colours and light as the wall. On the far left a tall panelled door in a heavy moulded frame crowned by a carved pediment. On the right a tall open display cabinet of walnut without doors standing against the wall, its back wall dark, with three open compartments: a tall upper compartment and below it two lower ones, each half as tall, above a closed plinth; its plain shelf boards run across the whole width exactly where the blocks show them; a moulded cornice on top with a small carved and gilded crest in its middle; completely empty. A large brass chandelier with many candles hangs from the ceiling exactly where the blocks show. Near the left and the right end two slender gilded pilasters stand against the wall. The wall above the furniture stays bare wallpaper: no pictures, no frames, no hooks, no lighter patches. Everything is empty: no trophies, no cups, no objects, no candlesticks on the furniture, no people, no animals, no signs, no lettering. Keep the wall exactly as it is, with exactly the same colours and brightness: the wallpaper, the ceiling, the mouldings, the panelling and the floor stay unchanged; only add soft contact shadows where furniture stands. Same hand-coloured pen drawing: warm brown ink line work with fine hatching, transparent watercolour washes and cream paper left open for the lights; no opaque paint, no smooth digital shading, no white borders or white outlines around anything.",
-  "dauer": 20.3,
+  "modell": "qwen_image_2.1_int8_convrot.safetensors",
+  "prompt": "This picture shows the bare wall of a grand, festive trophy hall in a noble manor house, already finished, with a few rough flat blocks of colour in front of it. Turn the blocks into finished furniture and lamps with exactly the layout and proportions of the blocks, drawn in exactly the same technique, colours and light as the wall. On the far left a tall panelled walnut door in a heavy moulded frame crowned by a complete, symmetrical carved wooden pediment with a small gilded central finial, well below the ceiling and chandelier. On the right a straight, perfectly upright tall open display cabinet of walnut without doors standing flat and level against the wall, its back wall dark, with three open compartments: a tall upper compartment and below it two lower ones, each half as tall, above a closed plinth; its plain horizontal shelf boards run straight and level across the whole width exactly where the blocks show them; a straight horizontal moulded cornice on top with a small carved and gilded crest in its middle, fitting cleanly below the ceiling; completely empty. A grand symmetrical ornate brass chandelier with many glowing white candles hanging on a slender brass chain well below the gilded frieze hangs from the ceiling exactly where the blocks show. The wall above the furniture stays bare wallpaper: no pictures, no frames, no hooks, no lighter patches. Everything is empty: no trophies, no cups, no objects, no candlesticks on the furniture, no people, no animals, no signs, no lettering. Keep the wall exactly as it is, with exactly the same colours and brightness: the wallpaper, the ceiling, the mouldings, the panelling and the floor stay unchanged; only add soft contact shadows where furniture stands. Same hand-coloured pen drawing: warm brown ink line work with fine hatching, transparent watercolour washes and cream paper left open for the lights; no opaque paint, no smooth digital shading, no white borders or white outlines around anything.",
+  "dauer": 12.3,
   "werkzeug": "werkzeuge/raeume/abschnitte.py",
   "ausgleich": {
     "matrix": [
       [
-        1.00032,
-        -0.00444,
-        -0.86569
+        0.99638,
+        0.00161,
+        0.13957
       ],
       [
-        -0.00197,
-        0.96835,
-        15.35977
+        0.00025,
+        0.97951,
+        2.56886
       ]
     ],
     "rest": {
-      "wiedergefunden": 0.796,
-      "versatz_median_px": 2.2,
-      "versatz_p90_px": 15.0,
-      "anteil_bis_3px": 0.444
+      "wiedergefunden": 0.833,
+      "versatz_median_px": 1.0,
+      "versatz_p90_px": 12.4,
+      "anteil_bis_3px": 0.593
     },
     "nieten": [
-      "dunkel 26%, außerhalb der dunklen Flächen der Vorlage 8% (Original mit Flecken)",
-      "verzogen (Maßstab 1.000 × 0.968)",
-      "nicht deckungsgleich (Rest Median 2.2 px, 44% ≤ 3 px)"
+      "dunkel 24%, außerhalb der dunklen Flächen der Vorlage 6% (Original mit Flecken)",
+      "nicht deckungsgleich (Rest Median 1.0 px, 59% ≤ 3 px)"
     ]
   },
   "farbe": {
     "faktor_mittel": [
-      1.07,
-      0.921,
-      0.874
+      1.044,
+      0.886,
+      0.801
     ],
     "faktor_spanne": [
       0.7,
-      1.252
+      1.093
     ]
   },
   "schnitt": {
     "rechts": {
       "spalten": [
-        2,
+        10,
         47
       ],
-      "abweichung": 234.2
+      "abweichung": 29.0
     }
   },
   "messung": {
     "kanten": {
       "Fachboden 1": {
         "soll": 472,
-        "ist": 475,
-        "abweichung": 3
+        "ist": 473,
+        "abweichung": 1
       },
       "Fachboden 2": {
         "soll": 602,
-        "ist": 600,
-        "abweichung": -2
+        "ist": 602,
+        "abweichung": 0
       },
       "Fachboden 3": {
         "soll": 732,
-        "ist": 736,
-        "abweichung": 4
+        "ist": 733,
+        "abweichung": 1
       }
     },
     "aus_raster": [],
@@ -90,17 +88,10 @@
       "rechts": 0.2
     },
     "farbflaechen": {},
-    "saettigung": 0.677,
-    "helligkeit": 134.8
+    "saettigung": 0.681,
+    "helligkeit": 136.0
   },
-  "naehte": {
-    "eingang|ehrenhalle": {
-      "kante": 7.1,
-      "koernung": 9.09,
-      "hell": 1.55,
-      "ok": true
-    }
-  },
-  "geliefert": "2026-11-16 13:25",
+  "naehte": {},
+  "geliefert": "2026-11-29 11:24",
   "webp_qualitaet": 82
 }

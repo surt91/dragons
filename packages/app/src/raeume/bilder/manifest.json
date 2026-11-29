@@ -5175,21 +5175,21 @@
     "art": "hintergrund",
     "breite": 1000,
     "hoehe": 900,
-    "quelle": "werkzeuge/raeume/abschnitte.py: trophaeenzimmer-1 eingang s4"
+    "quelle": "werkzeuge/raeume/abschnitte.py: trophaeenzimmer-1 eingang s24"
   },
   "trophaeenzimmer/eingang-2": {
     "datei": "trophaeenzimmer/eingang-2.webp",
     "art": "hintergrund",
     "breite": 1000,
     "hoehe": 900,
-    "quelle": "werkzeuge/raeume/abschnitte.py: trophaeenzimmer-2 eingang s4"
+    "quelle": "werkzeuge/raeume/abschnitte.py: trophaeenzimmer-2 eingang b22"
   },
   "trophaeenzimmer/eingang-3": {
     "datei": "trophaeenzimmer/eingang-3.webp",
     "art": "hintergrund",
     "breite": 1000,
     "hoehe": 900,
-    "quelle": "werkzeuge/raeume/abschnitte.py: trophaeenzimmer-3 eingang s3"
+    "quelle": "werkzeuge/raeume/abschnitte.py: trophaeenzimmer-3 eingang s21"
   },
   "trophaeenzimmer/erinnerung-brief": {
     "datei": "trophaeenzimmer/erinnerung-brief.webp",
@@ -5238,7 +5238,7 @@
     "art": "hintergrund",
     "breite": 1000,
     "hoehe": 900,
-    "quelle": "werkzeuge/raeume/abschnitte.py: trophaeenzimmer-3 erinnerungen s5"
+    "quelle": "werkzeuge/raeume/abschnitte.py: trophaeenzimmer-3 erinnerungen s23"
   },
   "trophaeenzimmer/fundstueck-dankesschild": {
     "datei": "trophaeenzimmer/fundstueck-dankesschild.webp",
@@ -6297,7 +6297,7 @@
     "art": "hintergrund",
     "breite": 800,
     "hoehe": 900,
-    "quelle": "werkzeuge/raeume/abschnitte.py: trophaeenzimmer-2 vitrine s10"
+    "quelle": "werkzeuge/raeume/abschnitte.py: trophaeenzimmer-2 vitrine s21"
   },
   "trophaeenzimmer/vitrine-3": {
     "datei": "trophaeenzimmer/vitrine-3.webp",

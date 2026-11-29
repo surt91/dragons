@@ -74,7 +74,7 @@ LEUCHTER_ABSTAND = 18     # im Kasten eines Leuchters bleibt, was in der Zeichnu
 # jetzt `moebel_saum`)
 WAND_ABSTAND = 8
 BODEN_SCHATTEN = 16       # so weit läuft der gemalte Kontaktschatten unter einem Möbel auf den Dielen aus
-AUFSATZ_FARBE = 35.0       # Aufsatz über einem Möbel: geglättet so viel (mittlerer RGB-Abstand) anders als die Wand
+AUFSATZ_FARBE = 20.0       # Aufsatz über einem Möbel: geglättet so viel (mittlerer RGB-Abstand) anders als die Wand
 SAUM = 28                  # so weit um die Blöcke der Möbel sucht `moebel_saum` überstehende gemalte Teile
 SAUM_FARBE = 22.0          # … die sich um mehr als so viel (mittlerer RGB-Abstand, geglättet) von der Wand abheben
 NAHT = 40                  # weiche Überblendung (px) zwischen eingesetzter Wand bzw. Nachbar und Neuem
@@ -178,8 +178,11 @@ TZ_FARBEN = {
     3: ("the wallpaper in transparent washes of deep crimson-purple with golden lines, wood in warm honey and walnut "
         "browns, brass and gilding in warm ochre-gold"),
 }
-TZ_LEUCHTER = {1: "a brass chandelier with candles", 2: "a large brass chandelier with many candles",
-               3: "a large crystal chandelier with many candles"}
+TZ_LEUCHTER = {
+    1: "a symmetrical antique brass chandelier with glowing white candles hanging on a slender brass chain well below the ceiling moulding",
+    2: "a grand symmetrical ornate brass chandelier with many glowing white candles hanging on a slender brass chain well below the gilded frieze",
+    3: "a grand symmetrical multi-tiered crystal chandelier with sparkling hanging crystal drops, gilded arms and many glowing white candles hanging on a slender gilded chain well below the frieze",
+}
 TZ_FAECHER = {1: "only two open compartments: a tall upper compartment and below it a lower one half as tall",
               2: "three open compartments: a tall upper compartment and below it two lower ones, each half as tall",
               3: "four open compartments: a tall upper compartment and below it three lower ones, each half as tall"}
@@ -188,8 +191,8 @@ TZ_PODESTE = {1: "a single tall square pedestal of dark walnut with a gilded top
               3: "four tall square pedestals of dark polished walnut with gilded mouldings and a gilded top edge, each "
                  "standing on a low plinth of grey-white marble"}
 # (Stufe 3 v1 „pedestals of dark walnut on bases of pale veined marble“: ganz aus rosa Marmor, Oberkante daneben)
-TZ_PILASTER = {1: "", 2: " Near the left and the right end two slender gilded pilasters stand against the wall.",
-               3: " Near the left and the right end two gilded pilasters with carved capitals stand against the wall."}
+# Wandvorlage enthält keine Pilaster; sie im Prompt zu fordern erzeugte nur goldene Stummel an Tür- und Bildrändern
+TZ_PILASTER = {1: "", 2: "", 3: ""}
 TZ_LEER = (" The wall above the furniture stays bare wallpaper: no pictures, no frames, no hooks, no lighter patches. "
            "Everything is empty: no trophies, no cups, no objects, no candlesticks on the furniture, no people, no "
            "animals, no signs, no lettering.")
@@ -206,11 +209,12 @@ def _tz_leuchter(a: str, s: int) -> str:
 
 def _tz_inhalt(a: str, s: int) -> str:
     teile = {
-        "eingang": (f"On the far left a tall panelled door in a heavy moulded frame crowned by a carved pediment. On "
-                    f"the right a tall open display cabinet of walnut without doors standing against the wall, its "
-                    f"back wall dark, with {TZ_FAECHER[s]}, above a closed plinth; its plain shelf boards run across "
-                    f"the whole width exactly where the blocks show them; a moulded cornice on top with a small "
-                    f"carved and gilded crest in its middle; completely empty."),
+        "eingang": (f"On the far left a tall panelled walnut door in a heavy moulded frame crowned by a complete, "
+                    f"symmetrical carved wooden pediment with a small gilded central finial, well below the ceiling and chandelier. On "
+                    f"the right a straight, perfectly upright tall open display cabinet of walnut without doors standing flat and level against the wall, its "
+                    f"back wall dark, with {TZ_FAECHER[s]}, above a closed plinth; its plain horizontal shelf boards run straight and level across "
+                    f"the whole width exactly where the blocks show them; a straight horizontal moulded cornice on top with a small "
+                    f"carved and gilded crest in its middle, fitting cleanly below the ceiling; completely empty."),
         "ehrenhalle": (f"{TZ_PODESTE[s][0].upper()}{TZ_PODESTE[s][1:]}, standing on the floor in front of the wall "
                        f"exactly where the blocks show them, each with a flat, empty top. The wall in the middle above "
                        f"stays free."),
@@ -243,12 +247,11 @@ def _tz_moebel(a: str, s: int) -> list:
 def _tz_leuchter_flaechen(a: str, s: int) -> list:
     """Kasten um jeden Kronleuchter (Mitte x, von der Decke bis unter die Kerzen), in dem das Gemalte bleibt."""
     import skizzen  # noqa: PLC0415
-    # Stufe 3: große Kristallleuchter, höher als der Block (Kasten 200 schnitt ihre Unterkante ab)
-    h = 270 if s >= 3 else 200
-    # ±105 px: breit genug für die Arme, ohne die Pilaster bei 70–90 bzw. B − 90 … B − 70 zu streifen; über dem Fries
-    # (y < 90) nur die Aufhängung (±14 px), sonst blieben Flecken der gemalten Decke stehen (Vitrine 2)
-    return [(None, [(x - 14, 0), (x + 14, 0), (x + 14, 90), (x + 105, 90), (x + 105, h), (x - 105, h), (x - 105, 90),
-                    (x - 14, 90)]) for x in skizzen.TZ_LEUCHTER[a][s]]
+    # Stufe 3: große Kristallleuchter, deutlich tiefer als der Block; Stufe 1–2 hängen jetzt ebenfalls unter dem Fries
+    h = 285 if s >= 3 else 240
+    # ±120 px: breit genug für alle Arme und Kerzen; über dem Fries (y < 84) nur die schlanke Kette (±9 px)
+    return [(None, [(x - 9, 0), (x + 9, 0), (x + 9, 84), (x + 120, 84), (x + 120, h), (x - 120, h), (x - 120, 84),
+                    (x - 9, 84)]) for x in skizzen.TZ_LEUCHTER[a][s]]
 
 
 def _tz_pruefpunkte(a: str, s: int) -> list[tuple[str, int, int, int]]:
@@ -342,10 +345,10 @@ def abschnitt_bild(raum: str, stufe: int, abschnitt: str, stem: str | None = Non
     return Image.open(ordner(raum, stufe, abschnitt) / f"{stem}.png").convert("RGB")
 
 
-def _qwen(text: str, ziel: Path, groesse: tuple[int, int], seed: int, ref: Path) -> float:
+def _qwen(text: str, ziel: Path, groesse: tuple[int, int], seed: int, ref: Path, basis: bool = False) -> float:
     for versuch in range(4):
         try:
-            return qwen.erzeugen(text, ziel, breite=groesse[0], hoehe=groesse[1], seed=seed, turbo=True,
+            return qwen.erzeugen(text, ziel, breite=groesse[0], hoehe=groesse[1], seed=seed, turbo=not basis,
                                  referenzen=[ref])
         except Exception as fehler:  # noqa: BLE001 – GPU geteilt: Zeitüberschreitungen wiederholen
             print(f"  Versuch {versuch + 1}: {fehler}", flush=True)
@@ -790,7 +793,7 @@ def naht_sprung(links: Image.Image, rechts: Image.Image, rand: int = 60, band: i
 
 # ================================================================ Befehle
 
-def erzeugen(raum: str, stufe: int, abschnitt: str, seeds: list[int], neu: bool = False) -> None:
+def erzeugen(raum: str, stufe: int, abschnitt: str, seeds: list[int], neu: bool = False, basis: bool = False) -> None:
     r = RAEUME[raum]
     o = ordner(raum, stufe, abschnitt)
     gx, B = r.lage[abschnitt]
@@ -816,14 +819,14 @@ def erzeugen(raum: str, stufe: int, abschnitt: str, seeds: list[int], neu: bool 
     ref = o / "ref.png"
     leinwand.resize(groesse, Image.LANCZOS).save(ref)
     for seed in seeds:
-        stem = f"s{seed}"
+        stem = f"b{seed}" if basis else f"s{seed}"
         roh = o / f"{stem}-roh.png"
         alt = json.loads((o / f"{stem}.json").read_text()) if (o / f"{stem}.json").exists() else {}
         if roh.exists() and not neu and alt.get("prompt") == text:
             dauer = alt.get("dauer", 0)          # Rohbild vorhanden: nur neu auswerten
             beim_malen = alt.get("wandvorlage_beim_malen") or (alt.get("wandvorlage") or {}).get("blob")
         else:
-            dauer = _qwen(text, roh, groesse, seed, ref)
+            dauer = _qwen(text, roh, groesse, seed, ref, basis=basis)
             beim_malen = None
         bild = np.asarray(Image.open(roh).convert("RGB").resize((k + B, HOEHE), Image.LANCZOS), np.float32)
         info: dict = {}
@@ -853,20 +856,24 @@ def erzeugen(raum: str, stufe: int, abschnitt: str, seeds: list[int], neu: bool 
             # ohne die Streifen der Pilaster (schmale hohe Blöcke): Das Modell malt dort Stümpfe, die Vorlage hat keine
             pilaster = [f for f in r.moebel(abschnitt, stufe) if max(q[0] for q in f[1]) - min(q[0] for q in f[1]) <= 24
                         and max(q[1] for q in f[1]) - min(q[1] for q in f[1]) > 300]
-            oben = ((moebel_maske(aufsaetze(r.moebel(abschnitt, stufe)), (B, HOEHE), 0, 0) > 0.5)
+            oben = ((moebel_maske(aufsaetze(r.moebel(abschnitt, stufe), hoehe=75), (B, HOEHE), 0, 0) > 0.5)
                     & ~(moebel_maske(pilaster, (B, HOEHE), 6, 0) > 0.5))
             d = (fertig - wandstueck).mean(axis=2)
             d = d - ndimage.gaussian_filter(d, 12)            # nur Zeichnung, kein weicher Lichtschein
             unterschied = ndimage.binary_dilation(ndimage.gaussian_filter(np.abs(d), 1.5) > LEUCHTER_ABSTAND,
                                                   iterations=4)
+            # Im oberen Ketten-Bereich (y < 84) nur echte scharfe Kontraste behalten, keinen hellen Nebel auf der Decke
+            kette_oben = np.zeros_like(unterschied)
+            kette_oben[:84, :] = ndimage.binary_dilation(ndimage.gaussian_filter(np.abs(d[:84, :]), 1.0) > 26, iterations=2)
+            unterschied[:84, :] = kette_oben[:84, :]
             # Aufsätze nur, wenn sie am Möbel hängen (sonst blieben Flecken gemalter Tapete über der Tür stehen)
-            # (nur Holz vor Tapete, d. h. ein deutlicher Farbunterschied der geglätteten Bilder, nicht versetztes Muster)
-            farbe = np.abs(ndimage.gaussian_filter(fertig, (4, 4, 0)) - ndimage.gaussian_filter(wandstueck, (4, 4, 0)))
+            # (nur Holz/Gold vor Tapete, d. h. ein deutlicher Farbunterschied der geglätteten Bilder, nicht versetztes Muster)
+            farbe = np.abs(ndimage.gaussian_filter(fertig, (3, 3, 0)) - ndimage.gaussian_filter(wandstueck, (3, 3, 0)))
             holz = ndimage.binary_dilation(farbe.mean(axis=2) > AUFSATZ_FARBE, iterations=3)
             lab, _ = ndimage.label((unterschied & holz & oben) | (weit > 0.5))
             am_moebel = np.isin(lab, np.unique(lab[weit > 0.5])) & (lab > 0) & oben
-            # nur breite Teile (Giebel, Zier), keine schmalen Reste wie eine einzelne Kerze über der Tür
-            am_moebel = ndimage.binary_opening(am_moebel, iterations=10)
+            # sanftes Opening (2 statt 10), damit feine geschnitzte Giebel und Voluten über der Tür nicht abrasiert werden
+            am_moebel = ndimage.binary_opening(am_moebel, iterations=2)
             leuchter = (unterschied & kasten) | am_moebel
             weit = np.maximum(weit, ndimage.gaussian_filter(leuchter.astype(np.float32), 2))[..., None]
             fertig = wandstueck * (1 - weit) + fertig * weit
@@ -889,7 +896,7 @@ def erzeugen(raum: str, stufe: int, abschnitt: str, seeds: list[int], neu: bool 
                 **({"wandvorlage_beim_malen": beim_malen} if beim_malen and r.wand is not None and beim_malen !=
                    blob_sha1(VORLAGEN / f"{raum}-wand-{stufe}.webp") else {}),
                 "kontext": None if kontext is None else {"px": k},
-                "arbeitsgroesse": list(groesse), "stil": GEWAEHLT, "modell": qwen.MODELL_TURBO,
+                "arbeitsgroesse": list(groesse), "stil": GEWAEHLT, "modell": qwen.MODELL_BASIS if basis else qwen.MODELL_TURBO,
                 "prompt": text, "dauer": round(dauer, 1), "werkzeug": WERKZEUG, **info,
                 "messung": messen(r, abschnitt, stufe, ergebnis)}
         if kontext is not None:
@@ -1020,7 +1027,7 @@ if __name__ == "__main__":
     elif befehl == "wand-waehlen":
         wand_waehlen(rest[0], int(rest[1]), rest[2])
     elif befehl == "erzeugen":
-        erzeugen(rest[0], int(rest[1]), rest[2], seeds_, "--neu" in sys.argv)
+        erzeugen(rest[0], int(rest[1]), rest[2], seeds_, "--neu" in sys.argv, "--basis" in sys.argv)
     elif befehl == "bogen":
         bogen(rest[0], int(rest[1]), rest[2])
     elif befehl == "waehlen":

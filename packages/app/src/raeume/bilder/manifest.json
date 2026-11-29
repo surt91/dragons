@@ -29,56 +29,56 @@
   },
   "ausfluege/bruch-geruecht": {
     "datei": "ausfluege/bruch-geruecht.webp",
-    "art": "szene",
+    "art": "hintergrund",
     "breite": 960,
     "hoehe": 640,
     "vorladen": "bedarf"
   },
   "ausfluege/bruch-karren": {
     "datei": "ausfluege/bruch-karren.webp",
-    "art": "szene",
+    "art": "hintergrund",
     "breite": 960,
     "hoehe": 640,
     "vorladen": "bedarf"
   },
   "ausfluege/bruch-mitte": {
     "datei": "ausfluege/bruch-mitte.webp",
-    "art": "szene",
+    "art": "hintergrund",
     "breite": 960,
     "hoehe": 640,
     "vorladen": "bedarf"
   },
   "ausfluege/bruch-rand": {
     "datei": "ausfluege/bruch-rand.webp",
-    "art": "szene",
+    "art": "hintergrund",
     "breite": 960,
     "hoehe": 640,
     "vorladen": "bedarf"
   },
   "ausfluege/brunnen-geruecht": {
     "datei": "ausfluege/brunnen-geruecht.webp",
-    "art": "szene",
+    "art": "hintergrund",
     "breite": 960,
     "hoehe": 640,
     "vorladen": "bedarf"
   },
   "ausfluege/brunnen-magnet": {
     "datei": "ausfluege/brunnen-magnet.webp",
-    "art": "szene",
+    "art": "hintergrund",
     "breite": 960,
     "hoehe": 640,
     "vorladen": "bedarf"
   },
   "ausfluege/brunnen-schreihals": {
     "datei": "ausfluege/brunnen-schreihals.webp",
-    "art": "szene",
+    "art": "hintergrund",
     "breite": 960,
     "hoehe": 640,
     "vorladen": "bedarf"
   },
   "ausfluege/brunnen-stimmen": {
     "datei": "ausfluege/brunnen-stimmen.webp",
-    "art": "szene",
+    "art": "hintergrund",
     "breite": 960,
     "hoehe": 640,
     "vorladen": "bedarf"
@@ -92,28 +92,28 @@
   },
   "ausfluege/geroell-geruecht": {
     "datei": "ausfluege/geroell-geruecht.webp",
-    "art": "szene",
+    "art": "hintergrund",
     "breite": 960,
     "hoehe": 640,
     "vorladen": "bedarf"
   },
   "ausfluege/geroell-hoehle": {
     "datei": "ausfluege/geroell-hoehle.webp",
-    "art": "szene",
+    "art": "hintergrund",
     "breite": 960,
     "hoehe": 640,
     "vorladen": "bedarf"
   },
   "ausfluege/geroell-rutsch": {
     "datei": "ausfluege/geroell-rutsch.webp",
-    "art": "szene",
+    "art": "hintergrund",
     "breite": 960,
     "hoehe": 640,
     "vorladen": "bedarf"
   },
   "ausfluege/geroell-spuren": {
     "datei": "ausfluege/geroell-spuren.webp",
-    "art": "szene",
+    "art": "hintergrund",
     "breite": 960,
     "hoehe": 640,
     "vorladen": "bedarf"
@@ -253,49 +253,49 @@
   },
   "ausfluege/leuchten-feuer": {
     "datei": "ausfluege/leuchten-feuer.webp",
-    "art": "szene",
+    "art": "hintergrund",
     "breite": 960,
     "hoehe": 640,
     "vorladen": "bedarf"
   },
   "ausfluege/leuchten-geruecht": {
     "datei": "ausfluege/leuchten-geruecht.webp",
-    "art": "szene",
+    "art": "hintergrund",
     "breite": 960,
     "hoehe": 640,
     "vorladen": "bedarf"
   },
   "ausfluege/leuchten-schildkroeten": {
     "datei": "ausfluege/leuchten-schildkroeten.webp",
-    "art": "szene",
+    "art": "hintergrund",
     "breite": 960,
     "hoehe": 640,
     "vorladen": "bedarf"
   },
   "ausfluege/lichterfest-eis": {
     "datei": "ausfluege/lichterfest-eis.webp",
-    "art": "szene",
+    "art": "hintergrund",
     "breite": 960,
     "hoehe": 640,
     "vorladen": "bedarf"
   },
   "ausfluege/lichterfest-geruecht": {
     "datei": "ausfluege/lichterfest-geruecht.webp",
-    "art": "szene",
+    "art": "hintergrund",
     "breite": 960,
     "hoehe": 640,
     "vorladen": "bedarf"
   },
   "ausfluege/lichterfest-nacht": {
     "datei": "ausfluege/lichterfest-nacht.webp",
-    "art": "szene",
+    "art": "hintergrund",
     "breite": 960,
     "hoehe": 640,
     "vorladen": "bedarf"
   },
   "ausfluege/lichterfest-spirale": {
     "datei": "ausfluege/lichterfest-spirale.webp",
-    "art": "szene",
+    "art": "hintergrund",
     "breite": 960,
     "hoehe": 640,
     "vorladen": "bedarf"
@@ -323,28 +323,28 @@
   },
   "ausfluege/netzdieb-brandung": {
     "datei": "ausfluege/netzdieb-brandung.webp",
-    "art": "szene",
+    "art": "hintergrund",
     "breite": 960,
     "hoehe": 640,
     "vorladen": "bedarf"
   },
   "ausfluege/netzdieb-geruecht": {
     "datei": "ausfluege/netzdieb-geruecht.webp",
-    "art": "szene",
+    "art": "hintergrund",
     "breite": 960,
     "hoehe": 640,
     "vorladen": "bedarf"
   },
   "ausfluege/netzdieb-grotte": {
     "datei": "ausfluege/netzdieb-grotte.webp",
-    "art": "szene",
+    "art": "hintergrund",
     "breite": 960,
     "hoehe": 640,
     "vorladen": "bedarf"
   },
   "ausfluege/netzdieb-steg": {
     "datei": "ausfluege/netzdieb-steg.webp",
-    "art": "szene",
+    "art": "hintergrund",
     "breite": 960,
     "hoehe": 640,
     "vorladen": "bedarf"
@@ -365,28 +365,28 @@
   },
   "ausfluege/post-forsthaus": {
     "datei": "ausfluege/post-forsthaus.webp",
-    "art": "szene",
+    "art": "hintergrund",
     "breite": 960,
     "hoehe": 640,
     "vorladen": "bedarf"
   },
   "ausfluege/post-hafen": {
     "datei": "ausfluege/post-hafen.webp",
-    "art": "szene",
+    "art": "hintergrund",
     "breite": 960,
     "hoehe": 640,
     "vorladen": "bedarf"
   },
   "ausfluege/post-hohlweg": {
     "datei": "ausfluege/post-hohlweg.webp",
-    "art": "szene",
+    "art": "hintergrund",
     "breite": 960,
     "hoehe": 640,
     "vorladen": "bedarf"
   },
   "ausfluege/post-sennhuette": {
     "datei": "ausfluege/post-sennhuette.webp",
-    "art": "szene",
+    "art": "hintergrund",
     "breite": 960,
     "hoehe": 640,
     "vorladen": "bedarf"
@@ -449,21 +449,21 @@
   },
   "ausfluege/schlitten-drache": {
     "datei": "ausfluege/schlitten-drache.webp",
-    "art": "szene",
+    "art": "hintergrund",
     "breite": 960,
     "hoehe": 640,
     "vorladen": "bedarf"
   },
   "ausfluege/schlitten-geruecht": {
     "datei": "ausfluege/schlitten-geruecht.webp",
-    "art": "szene",
+    "art": "hintergrund",
     "breite": 960,
     "hoehe": 640,
     "vorladen": "bedarf"
   },
   "ausfluege/schlitten-hang": {
     "datei": "ausfluege/schlitten-hang.webp",
-    "art": "szene",
+    "art": "hintergrund",
     "breite": 960,
     "hoehe": 640,
     "vorladen": "bedarf"
@@ -491,28 +491,28 @@
   },
   "ausfluege/stern-geruecht": {
     "datei": "ausfluege/stern-geruecht.webp",
-    "art": "szene",
+    "art": "hintergrund",
     "breite": 960,
     "hoehe": 640,
     "vorladen": "bedarf"
   },
   "ausfluege/stern-krater": {
     "datei": "ausfluege/stern-krater.webp",
-    "art": "szene",
+    "art": "hintergrund",
     "breite": 960,
     "hoehe": 640,
     "vorladen": "bedarf"
   },
   "ausfluege/stern-nacht": {
     "datei": "ausfluege/stern-nacht.webp",
-    "art": "szene",
+    "art": "hintergrund",
     "breite": 960,
     "hoehe": 640,
     "vorladen": "bedarf"
   },
   "ausfluege/stern-schneise": {
     "datei": "ausfluege/stern-schneise.webp",
-    "art": "szene",
+    "art": "hintergrund",
     "breite": 960,
     "hoehe": 640,
     "vorladen": "bedarf"
@@ -1077,19 +1077,19 @@
     "breite": 295,
     "hoehe": 700,
     "fuss": [
-      0.4559,
+      0.6661,
       0.9986
     ],
     "stand": [
       0.1458,
-      0.7661
+      0.7695
     ],
     "schwerpunkt": [
-      0.526,
+      0.5262,
       0.5033
     ],
-    "schatten": "figuren/haendlerin-schatten",
-    "quelle": "nano-banana: sichtpruefung-2026-11-28"
+    "quelle": "nano-banana: sichtpruefung-2026-11-28",
+    "schatten": "figuren/haendlerin-schatten"
   },
   "figuren/haendlerin-schatten": {
     "datei": "figuren/haendlerin-schatten.webp",
@@ -2124,12 +2124,16 @@
     "breite": 360,
     "hoehe": 315,
     "fuss": [
-      0.5,
-      0.92
+      0.604,
+      1.0
     ],
     "stand": [
-      0.08,
-      0.92
+      0.2167,
+      0.7111
+    ],
+    "schwerpunkt": [
+      0.5296,
+      0.5274
     ]
   },
   "hof/sonnenwiese-unterstand-winter": {
@@ -2138,12 +2142,16 @@
     "breite": 360,
     "hoehe": 315,
     "fuss": [
-      0.5,
-      0.92
+      0.604,
+      1.0
     ],
     "stand": [
-      0.08,
-      0.92
+      0.2167,
+      0.7111
+    ],
+    "schwerpunkt": [
+      0.5296,
+      0.5274
     ]
   },
   "hof/stall-1": {
@@ -2494,19 +2502,19 @@
     "breite": 368,
     "hoehe": 560,
     "fuss": [
-      0.5299,
+      0.3383,
       0.9982
     ],
     "stand": [
-      0.2826,
-      0.7772
+      0.212,
+      0.8152
     ],
     "schwerpunkt": [
-      0.5255,
-      0.3651
+      0.5259,
+      0.3636
     ],
-    "schatten": "kontor/abenteuerbuch-schatten",
-    "quelle": "nano-banana: sichtpruefung-2026-11-28"
+    "quelle": "nano-banana: sichtpruefung-2026-11-28",
+    "schatten": "kontor/abenteuerbuch-schatten"
   },
   "kontor/abenteuerbuch-schatten": {
     "datei": "kontor/abenteuerbuch-schatten.webp",
@@ -2971,16 +2979,16 @@
     "breite": 155,
     "hoehe": 240,
     "fuss": [
-      0.4871,
+      0.4504,
       1.0
     ],
     "stand": [
       0.0,
-      0.9742
+      0.9806
     ],
     "schwerpunkt": [
-      0.5152,
-      0.5547
+      0.5139,
+      0.5603
     ],
     "quelle": "image-generator (Nano Banana): labor/elementarResonator",
     "schattenVersatz": [
@@ -3013,6 +3021,36 @@
       0.5123
     ],
     "quelle": "Spike raumansicht, Verfahren B: assets/labor/neu-farbkundler.webp (Stand 2026-11-07)"
+  },
+  "labor/gemuetspendel": {
+    "datei": "labor/gemuetspendel.webp",
+    "art": "sprite",
+    "breite": 163,
+    "hoehe": 240,
+    "fuss": [
+      0.4785,
+      1.0
+    ],
+    "stand": [
+      0.0061,
+      0.9939
+    ],
+    "schwerpunkt": [
+      0.4981,
+      0.6692
+    ],
+    "schatten": "labor/gemuetspendel-schatten",
+    "quelle": "input/pendel.jpg (Nano Banana): labor/gemuetspendel",
+    "schattenVersatz": [
+      -11,
+      -11
+    ]
+  },
+  "labor/gemuetspendel-schatten": {
+    "datei": "labor/gemuetspendel-schatten.webp",
+    "art": "schatten",
+    "breite": 187,
+    "hoehe": 264
   },
   "labor/knochenleuchte": {
     "datei": "labor/knochenleuchte.webp",
@@ -3331,40 +3369,40 @@
     "art": "hintergrund",
     "breite": 1280,
     "hoehe": 720,
-    "vorladen": "bedarf",
-    "quelle": "nano-banana: phase-6-feinschliff"
+    "quelle": "nano-banana: phase-6-feinschliff",
+    "vorladen": "bedarf"
   },
   "minispiele/kulisse-kampf": {
     "datei": "minispiele/kulisse-kampf.webp",
     "art": "hintergrund",
     "breite": 1280,
     "hoehe": 720,
-    "vorladen": "bedarf",
-    "quelle": "nano-banana: phase-6-feinschliff"
+    "quelle": "nano-banana: phase-6-feinschliff",
+    "vorladen": "bedarf"
   },
   "minispiele/kulisse-probe-ranken": {
     "datei": "minispiele/kulisse-probe-ranken.webp",
     "art": "hintergrund",
     "breite": 1280,
     "hoehe": 720,
-    "vorladen": "bedarf",
-    "quelle": "nano-banana: phase-6-feinschliff"
+    "quelle": "nano-banana: phase-6-feinschliff",
+    "vorladen": "bedarf"
   },
   "minispiele/kulisse-probe-schlucht": {
     "datei": "minispiele/kulisse-probe-schlucht.webp",
     "art": "hintergrund",
     "breite": 1280,
     "hoehe": 720,
-    "vorladen": "bedarf",
-    "quelle": "nano-banana: phase-6-feinschliff"
+    "quelle": "nano-banana: phase-6-feinschliff",
+    "vorladen": "bedarf"
   },
   "minispiele/kulisse-schau": {
     "datei": "minispiele/kulisse-schau.webp",
     "art": "hintergrund",
     "breite": 1280,
     "hoehe": 720,
-    "vorladen": "bedarf",
-    "quelle": "nano-banana: phase-6-feinschliff"
+    "quelle": "nano-banana: phase-6-feinschliff",
+    "vorladen": "bedarf"
   },
   "portraets/anatomin": {
     "datei": "portraets/anatomin.webp",
@@ -3387,21 +3425,9 @@
   },
   "portraets/arenameister-bruno": {
     "datei": "portraets/arenameister-bruno.webp",
-    "art": "sprite",
+    "art": "hintergrund",
     "breite": 600,
     "hoehe": 600,
-    "fuss": [
-      0.5,
-      1.0
-    ],
-    "stand": [
-      0.1,
-      0.9
-    ],
-    "schwerpunkt": [
-      0.5,
-      0.5
-    ],
     "quelle": "nano-banana: phase-6-feinschliff"
   },
   "portraets/farbkundler": {
@@ -3596,21 +3622,9 @@
   },
   "portraets/schiessmeister-konrad": {
     "datei": "portraets/schiessmeister-konrad.webp",
-    "art": "sprite",
+    "art": "hintergrund",
     "breite": 600,
     "hoehe": 600,
-    "fuss": [
-      0.5,
-      1.0
-    ],
-    "stand": [
-      0.1,
-      0.9
-    ],
-    "schwerpunkt": [
-      0.5,
-      0.5
-    ],
     "quelle": "nano-banana: phase-6-feinschliff"
   },
   "portraets/stallbursche": {
@@ -3691,21 +3705,9 @@
   },
   "portraets/verband": {
     "datei": "portraets/verband.webp",
-    "art": "sprite",
+    "art": "hintergrund",
     "breite": 600,
     "hoehe": 600,
-    "fuss": [
-      0.5,
-      1.0
-    ],
-    "stand": [
-      0.1,
-      0.9
-    ],
-    "schwerpunkt": [
-      0.5,
-      0.5
-    ],
     "quelle": "nano-banana: phase-6-feinschliff"
   },
   "portraets/vermittlerin": {
@@ -3767,40 +3769,16 @@
   },
   "portraets/zuechter-kaltfurt": {
     "datei": "portraets/zuechter-kaltfurt.webp",
-    "art": "sprite",
+    "art": "hintergrund",
     "breite": 600,
     "hoehe": 600,
-    "fuss": [
-      0.5,
-      1.0
-    ],
-    "stand": [
-      0.1,
-      0.9
-    ],
-    "schwerpunkt": [
-      0.5,
-      0.5
-    ],
     "quelle": "nano-banana: phase-6-feinschliff"
   },
   "portraets/zuechter-silberquell": {
     "datei": "portraets/zuechter-silberquell.webp",
-    "art": "sprite",
+    "art": "hintergrund",
     "breite": 600,
     "hoehe": 600,
-    "fuss": [
-      0.5,
-      1.0
-    ],
-    "stand": [
-      0.1,
-      0.9
-    ],
-    "schwerpunkt": [
-      0.5,
-      0.5
-    ],
     "quelle": "nano-banana: phase-6-feinschliff"
   },
   "portraets/zuechter-wolkenweid": {
@@ -4764,23 +4742,23 @@
     "breite": 600,
     "hoehe": 337,
     "fuss": [
-      0.635,
-      0.997
+      0.5325,
+      0.9941
     ],
     "stand": [
-      0.5083,
-      0.7617
+      0.0483,
+      0.7767
     ],
     "schwerpunkt": [
-      0.3664,
-      0.4862
+      0.3554,
+      0.4863
     ],
-    "schatten": "stall/verband-schatten",
     "quelle": "nano-banana: phase-6-feinschliff",
     "schattenVersatz": [
       -11,
       -11
-    ]
+    ],
+    "schatten": "stall/verband-schatten"
   },
   "stall/verband-schatten": {
     "datei": "stall/verband-schatten.webp",
@@ -5420,9 +5398,21 @@
   },
   "trophaeenzimmer/fundstueck-posttasche": {
     "datei": "trophaeenzimmer/fundstueck-posttasche.webp",
-    "art": "schaustueck",
+    "art": "sprite",
     "breite": 512,
-    "hoehe": 481
+    "hoehe": 481,
+    "fuss": [
+      0.4092,
+      1.0
+    ],
+    "stand": [
+      0.1094,
+      0.8477
+    ],
+    "schwerpunkt": [
+      0.5118,
+      0.4824
+    ]
   },
   "trophaeenzimmer/fundstueck-reiterhelm": {
     "datei": "trophaeenzimmer/fundstueck-reiterhelm.webp",
@@ -5474,9 +5464,21 @@
   },
   "trophaeenzimmer/fundstueck-sternenstein": {
     "datei": "trophaeenzimmer/fundstueck-sternenstein.webp",
-    "art": "schaustueck",
+    "art": "sprite",
     "breite": 512,
-    "hoehe": 469
+    "hoehe": 469,
+    "fuss": [
+      0.376,
+      1.0
+    ],
+    "stand": [
+      0.1641,
+      0.7812
+    ],
+    "schwerpunkt": [
+      0.4812,
+      0.5046
+    ]
   },
   "trophaeenzimmer/fundstueck-wilddrachenhorn": {
     "datei": "trophaeenzimmer/fundstueck-wilddrachenhorn.webp",
@@ -5611,19 +5613,19 @@
     "breite": 371,
     "hoehe": 600,
     "fuss": [
-      0.4987,
-      0.9983
+      0.5013,
+      0.9967
     ],
     "stand": [
       0.2803,
-      0.717
+      0.7197
     ],
     "schwerpunkt": [
-      0.4987,
-      0.4131
+      0.4988,
+      0.4161
     ],
-    "schatten": "trophaeenzimmer/trophaee-kampf-gold-schatten",
-    "quelle": "nano-banana: phase-6-feinschliff"
+    "quelle": "nano-banana: phase-6-feinschliff",
+    "schatten": "trophaeenzimmer/trophaee-kampf-gold-schatten"
   },
   "trophaeenzimmer/trophaee-kampf-gold-schatten": {
     "datei": "trophaeenzimmer/trophaee-kampf-gold-schatten.webp",
@@ -5637,19 +5639,19 @@
     "breite": 401,
     "hoehe": 600,
     "fuss": [
-      0.4988,
-      0.9983
+      0.5,
+      0.9967
     ],
     "stand": [
-      0.2843,
+      0.2868,
       0.7132
     ],
     "schwerpunkt": [
       0.4989,
-      0.3603
+      0.3665
     ],
-    "schatten": "trophaeenzimmer/trophaee-kampf-messing-schatten",
-    "quelle": "nano-banana: phase-6-feinschliff"
+    "quelle": "nano-banana: phase-6-feinschliff",
+    "schatten": "trophaeenzimmer/trophaee-kampf-messing-schatten"
   },
   "trophaeenzimmer/trophaee-kampf-messing-schatten": {
     "datei": "trophaeenzimmer/trophaee-kampf-messing-schatten.webp",
@@ -5664,18 +5666,18 @@
     "hoehe": 562,
     "fuss": [
       0.4988,
-      0.9982
+      0.9964
     ],
     "stand": [
-      0.3024,
+      0.3048,
       0.6952
     ],
     "schwerpunkt": [
-      0.4993,
-      0.3485
+      0.4994,
+      0.3543
     ],
-    "schatten": "trophaeenzimmer/trophaee-kampf-zinn-schatten",
-    "quelle": "nano-banana: phase-6-feinschliff"
+    "quelle": "nano-banana: phase-6-feinschliff",
+    "schatten": "trophaeenzimmer/trophaee-kampf-zinn-schatten"
   },
   "trophaeenzimmer/trophaee-kampf-zinn-schatten": {
     "datei": "trophaeenzimmer/trophaee-kampf-zinn-schatten.webp",
@@ -6058,7 +6060,7 @@
     ],
     "schwerpunkt": [
       0.5051,
-      0.4736
+      0.4741
     ],
     "quelle": "werkzeuge/raeume/schaustuecke.py: schau-messing s9-s3",
     "schattenVersatz": [
@@ -6087,8 +6089,8 @@
       0.8267
     ],
     "schwerpunkt": [
-      0.5026,
-      0.4715
+      0.5023,
+      0.4723
     ],
     "quelle": "werkzeuge/raeume/schaustuecke.py: schau-zinn s9-s4",
     "schattenVersatz": [

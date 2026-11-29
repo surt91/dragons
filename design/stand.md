@@ -6,15 +6,14 @@ Stand: 2026-11-28, **alle Kern-1.0-Blöcke vollständig auf `main` umgesetzt:** 
 
 ## Gerade in Arbeit
 
-- *(keine offenen Blöcke; Sichtprüfungs-Block 1 abgeschlossen)*
+- **Sichtprüfungs-Nacharbeiten Block 2 (Bilder/Räume):** Trophäenzimmer-Abschnitte (Tür-Ornamente & Kronleuchter), Händlerhof-Hintergrundbild, Abenteuerbuch/Lesepult-Optionen im Kontor (`packages/app/src/raeume/bilder/`, `werkzeuge/raeume/`).
 
 ## Hier weitermachen
 
 1. **Sichtprüfungs-Nacharbeiten Block 2 (Bilder/Räume, vor 1.0-Push)** – alle offenen Punkte mit Dateipfaden dokumentiert in [Räume und Bilder](beobachtungen/raeume-und-bilder.md):
    - **Trophäenzimmer-Abschnitte (hohe Prio):** abgeschnittene Tür-Ornamente & Kronleuchter beheben.
    - **Händlerhof-Hintergrundbild:** im passenden Maßstab zur neuen Drachenhändlerin (Scheune, Strohhaufen, Trog).
-   - **Abenteuerbuch/Lesepult im Kontor:** neu positionieren bzw. größer/passender Winkel (oder wieder sauber auf dem Schreibtisch; dabei auch `umrisse.py` & `kontor-bildteile.test.ts` nachziehen).
-   - **`labor/gemuetspendel.webp`:** nachliefern (Nano-Banana-Kontingent erschöpft bis 2026-11-29 14:11 UTC oder per ComfyUI/Rechenserver).
+   - **Abenteuerbuch/Lesepult im Kontor:** mehrere Optionen mit Bildern zur Auswahl; nach Wahl `umrisse.py` & `kontor-bildteile.test.ts` nachziehen.
    - Danach die lokalen Commits (`12b1402`, `7b4274b`, Block 1 + Block 2) nach Abschlussprüfung gesammelt auf `origin/main` pushen.
 
 ## Was im Spiel steht

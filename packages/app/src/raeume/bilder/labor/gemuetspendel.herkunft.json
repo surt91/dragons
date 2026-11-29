@@ -1,0 +1,13 @@
+{
+  "quelle": "input/pendel.jpg (Nano Banana, Prompt aus nano-banana-prompts.md)",
+  "freistellung": "Weiß-Segmentierung inkl. Innenlöcher (Schnörkel & Öse) + Anti-Alias-Farbdekontamination",
+  "groesse": [
+    163,
+    240
+  ],
+  "schattenVersatz": [
+    -11,
+    -11
+  ],
+  "geliefert": "2026-11-29 11:09"
+}

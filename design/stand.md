@@ -10,7 +10,8 @@ Stand: 2026-12-01, **alle Kern-1.0-Blöcke, Phase-6-Blöcke, vor-1.0-Aufräumarb
 
 ## Hier weitermachen
 
-1. **Spieltest & Abnahme vor 1.0:** Abhakbare Checkliste steht in [Spieltest-Checkliste vor 1.0](spieltest-1-0-checkliste.md); neue Titelvorschläge in [Titelideen](titelideen.md). Danach Nacharbeiten aus dem Spieltest umsetzen und abschließenden **Firefox-Prüflauf** (`abschluss.sh --firefox`) fahren.
+1. **K.-o.-Kampfmodus mit Lebenspunkten & variablem Schaden (vor 1.0, geplant):** Umsetzungsplan steht in [ADR 0036](entscheidungen/0036-ko-kampf-lebenspunkte.md) – stellt Kampfturnier (Woche 11) sowie beide Abenteuer-Kampfproben (Grauschwinge & Steinkreis) auf HP-Leiste ohne Bänder um; Kampfliga bleibt Bänderkampf. Offene Detailfragen in ADR 0036 vor dem Start kurz abnehmen.
+2. **Spieltest & Abnahme vor 1.0:** Abhakbare Checkliste steht in [Spieltest-Checkliste vor 1.0](spieltest-1-0-checkliste.md); neue Titelvorschläge in [Titelideen](titelideen.md). Danach Nacharbeiten aus dem Spieltest umsetzen und abschließenden **Firefox-Prüflauf** (`abschluss.sh --firefox`) fahren.
 
 ## Was im Spiel steht
 

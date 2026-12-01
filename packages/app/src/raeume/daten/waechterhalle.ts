@@ -90,7 +90,7 @@ export const WAECHTERHALLE_SKELETT: Variante = {
   masken: [],
   flaechen: {
     ...SOCKEL_FLAECHEN,
-    skelett: [[445, 70], [1190, 120], [1160, 625], [460, 625]],
+    skelett: [[440, 180], [1360, 100], [1220, 625], [460, 625]],
   },
 };
 

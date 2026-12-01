@@ -21,6 +21,9 @@ import {
   rasterRechteck, zimmerVariante,
 } from '../src/raeume/daten/trophaeenzimmer.ts';
 import { KONTOR_VARIANTEN } from '../src/raeume/daten/kontor.ts';
+import {
+  SOCKEL_BILD_LAGE, type SockelSchluessel, WAECHTERHALLE_VARIANTEN,
+} from '../src/raeume/daten/waechterhalle.ts';
 import { szeneFuer, zurueckAus } from '../src/raeume/index.ts';
 import { TUER_BILD } from '../src/raeume/kontor.ts';
 import { aufbauenTrophaeenzimmer, rahmenGroesse, rahmenInnen, stueckFuss } from '../src/raeume/trophaeenzimmer.ts';
@@ -224,12 +227,11 @@ describe('Raum aus Abschnitten', () => {
       const zeile = tz.slice(tz.indexOf(`("${ab.id}", ${ab.breite}, {`)).split('\n    (')[0]!.replace(/\s+/g, ' ');
       for (const m of ab.moebel) {
         switch (m.art) {
-          case 'tuer': case 'schubladenschrank': case 'truhe': expect(zeile, `${ab.id} ${m.art}`).toContain(`"${m.art}": ${tupel(m.rechteck)}`); break;
+          case 'tuer': case 'schubladenschrank': case 'truhe': case 'waechtertuer': expect(zeile, `${ab.id} ${m.art}`).toContain(`"${m.art}": ${tupel(m.rechteck)}`); break;
           case 'pokalschrank': case 'vitrine': case 'erinnerungswand': expect(zeile, `${ab.id} ${m.art}`).toContain(`"${m.art}": (${m.mitte}, ${m.unten})`); break;
           case 'podeste': expect(zeile, ab.id).toContain(`"podeste": ([${m.jeStufe.map((l) => `[${l.join(', ')}]`).join(', ')}], ${m.boden})`); break;
           case 'wandstueck': expect(zeile, ab.id).toContain(`"${m.id}": (${m.x}, ${m.y}, ${m.h})`); break;
           case 'wandplatz': expect(zeile, ab.id).toContain(`(${m.platz}, ${m.abStufe}, ${m.x}, ${m.y})`); break;
-          case 'sockel': expect(zeile, ab.id).toContain(`"sockel": ([${m.mitten.join(', ')}], ${m.boden})`); break;
           default: m satisfies never;
         }
       }
@@ -378,17 +380,45 @@ describe('Stücke im Raum', () => {
     }
   });
 
-  it('Nische der Bannstücke verwandelt sich nach dem Finale in die Halle des Wächters (ADR 0032)', () => {
-    // Vorführstand grauschwinge: 6 Bannstücke gelöst, Holzkugel noch nicht → Nische aktiv, Halle nicht
-    const vorFinale = szeneFuer('trophaeenzimmer', DEMOS.grauschwinge().stand);
-    const kachelnVor = kachelLagen(vorFinale.variante.hintergrund.standard).map((k) => k.bild);
-    expect(kachelnVor.some((b) => b.startsWith('trophaeenzimmer/nische-'))).toBe(true);
-    expect(kachelnVor.some((b) => b.startsWith('trophaeenzimmer/halle-'))).toBe(false);
-    // Vorführstand trophaeenzimmer: alle 7 Bannstücke inkl. Holzkugel → Halle des Wächters ersetzt Nische
-    const nachFinale = szeneFuer('trophaeenzimmer', demo);
-    const kachelnNach = kachelLagen(nachFinale.variante.hintergrund.standard).map((k) => k.bild);
-    expect(kachelnNach.some((b) => b.startsWith('trophaeenzimmer/halle-'))).toBe(true);
-    expect(kachelnNach.some((b) => b.startsWith('trophaeenzimmer/nische-'))).toBe(false);
+  it('Tor zur Halle des Wächters führt in den eigenen Raum mit 7 in-situ Sockeln und dem freistehenden Skelett (ADR 0032)', () => {
+    // Neues Spiel ohne Bannstücke: kein Wächtertor im Trophäenzimmer
+    const leerZimmer = szeneFuer('trophaeenzimmer', stand0);
+    expect(kachelLagen(leerZimmer.variante.hintergrund.standard).some((k) => k.bild.startsWith('trophaeenzimmer/waechtertuer-'))).toBe(false);
+    expect(flaeche(leerZimmer, 'waechtertuer')).toBeUndefined();
+
+    // Vorführstand grauschwinge: 6 Bannstücke gelöst → Wächtertor im Trophäenzimmer, leere Halle mit 6 in-situ Bannstücken
+    const vorStand = DEMOS.grauschwinge().stand;
+    const zimmerVor = szeneFuer('trophaeenzimmer', vorStand);
+    expect(kachelLagen(zimmerVor.variante.hintergrund.standard).some((k) => k.bild.startsWith('trophaeenzimmer/waechtertuer-'))).toBe(true);
+    expect(flaeche(zimmerVor, 'waechtertuer')?.hotspot.aktion).toEqual({ art: 'raum', raum: 'waechterhalle' });
+
+    const halleVor = szeneFuer('waechterhalle', vorStand);
+    expect(halleVor.variante.hintergrund.standard).toBe('waechterhalle/halle-leer');
+    expect(halleVor.objekte.filter((o) => o.art === 'bild' && o.bild.startsWith('waechterhalle/sockel-'))).toHaveLength(6);
+    expect(flaeche(halleVor, 'skelett')).toBeUndefined();
+    expect(flaeche(halleVor, 'ausgang')?.hotspot.aktion).toEqual({ art: 'raum', raum: 'trophaeenzimmer' });
+    expect(zurueckAus('waechterhalle', vorStand)).toBe('trophaeenzimmer');
+
+    // Vorführstand trophaeenzimmer: alle 7 Bannstücke inkl. Holzkugel → Halle mit freistehendem Skelett & allen 7 gelösten Sockel-Bildern
+    const zimmerNach = szeneFuer('trophaeenzimmer', demo);
+    expect(kachelLagen(zimmerNach.variante.hintergrund.standard).some((k) => k.bild.startsWith('trophaeenzimmer/waechtertuer-'))).toBe(true);
+    const halleNach = szeneFuer('waechterhalle', demo);
+    expect(halleNach.variante.hintergrund.standard).toBe('waechterhalle/halle-skelett');
+    expect(halleNach.objekte.filter((o) => o.art === 'bild' && o.bild.startsWith('waechterhalle/sockel-'))).toHaveLength(7);
+    expect(flaeche(halleNach, 'skelett')?.hotspot.aktion).toEqual({ art: 'fenster', fenster: { art: 'abenteuerbuch', ziel: 'ruinen' } });
+
+    // Alle 13 in-situ Sockelbilder und beide Hallenhintergründe liegen im Manifest und passen zu ihrer Herkunft
+    for (const v of WAECHTERHALLE_VARIANTEN) {
+      const hg = v.hintergrund.standard as string;
+      expect(gibtBild(hg), hg).toBe(true);
+      expect(istPlatzhalter(hg), hg).toBe(false);
+    }
+    for (const [k, lage] of Object.entries(SOCKEL_BILD_LAGE) as [SockelSchluessel, { x: number; y: number; h: number }][]) {
+      const id = `waechterhalle/sockel-${k}`;
+      expect(gibtBild(id), id).toBe(true);
+      expect(istPlatzhalter(id), id).toBe(false);
+      pruefeBildteil(id, lage, 0);
+    }
   });
 
   it('jede Trophäe hat ihr Bild im Trophäenzimmer; die Urkunde ist flach und hat keines; keine kleine Fassung im Kontor (ADR 0030)', () => {

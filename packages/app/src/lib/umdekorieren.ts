@@ -71,8 +71,7 @@ const ABSCHNITT_NAME: Readonly<Record<string, string>> = {
   ehrenhalle: 'Ehrenhalle & Podeste',
   vitrine: 'Vitrine',
   erinnerungen: 'Erinnerungswand & Truhe',
-  nische: 'Nische der Bannstücke',
-  halle: 'Halle des Wächters',
+  waechtertuer: 'Tor zur Halle des Wächters',
 };
 
 /** Alle umdekorierbaren Bild-Ziele für einen Raum in seiner aktuellen Ausbaustufe. */

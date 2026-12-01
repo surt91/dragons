@@ -13,7 +13,7 @@ import { istAnlage, uebungszielAusText } from './trainingsplatz.ts';
 import { type Raster, istRaster, istWandstueck } from './trophaeenzimmer.ts';
 
 /** Alle Räume. Ein neuer Raum beginnt hier; die Registrierung `RAEUME` (raeume/index.ts) verlangt dann seine Definition. */
-export const RAUM_IDS = ['hof', 'stall', 'box', 'bruthaus', 'labor', 'kontor', 'stadt', 'haendlerhof', 'trainingsplatz', 'trophaeenzimmer'] as const;
+export const RAUM_IDS = ['hof', 'stall', 'box', 'bruthaus', 'labor', 'kontor', 'stadt', 'haendlerhof', 'trainingsplatz', 'trophaeenzimmer', 'waechterhalle'] as const;
 
 export type RaumId = (typeof RAUM_IDS)[number];
 

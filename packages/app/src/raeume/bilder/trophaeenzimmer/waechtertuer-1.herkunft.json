@@ -1,0 +1,13 @@
+{
+  "raum": "trophaeenzimmer",
+  "stufe": 1,
+  "abschnitt": "waechtertuer",
+  "seed": 11,
+  "verfahren": "qwen-edit-aus-nische",
+  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+  "groesse": [
+    1000,
+    900
+  ],
+  "geliefert": "2026-12-01"
+}

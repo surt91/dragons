@@ -21,5 +21,5 @@ export interface EinlageProps {
 
 export const EINLAGEN = {
   hof: null, stall: null, box: null, bruthaus: null, labor: null, kontor: null, stadt: null, haendlerhof: null,
-  trainingsplatz: null, trophaeenzimmer: TrophaeenzimmerEinlage,
+  trainingsplatz: null, trophaeenzimmer: TrophaeenzimmerEinlage, waechterhalle: null,
 } as const satisfies Readonly<Record<RaumId, Component<EinlageProps> | null>>;

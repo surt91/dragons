@@ -5973,45 +5973,6 @@
     "breite": 642,
     "hoehe": 383
   },
-  "trophaeenzimmer/halle-1": {
-    "datei": "trophaeenzimmer/halle-1.webp",
-    "art": "hintergrund",
-    "breite": 1000,
-    "hoehe": 900,
-    "quelle": "werkzeuge/raeume/abschnitte.py: trophaeenzimmer-1 halle s3"
-  },
-  "trophaeenzimmer/halle-2": {
-    "datei": "trophaeenzimmer/halle-2.webp",
-    "art": "hintergrund",
-    "breite": 1000,
-    "hoehe": 900,
-    "quelle": "werkzeuge/raeume/abschnitte.py: trophaeenzimmer-2 halle s3"
-  },
-  "trophaeenzimmer/halle-3": {
-    "datei": "trophaeenzimmer/halle-3.webp",
-    "art": "hintergrund",
-    "breite": 1000,
-    "hoehe": 900,
-    "quelle": "werkzeuge/raeume/abschnitte.py: trophaeenzimmer-3 halle s3"
-  },
-  "trophaeenzimmer/nische-1": {
-    "datei": "trophaeenzimmer/nische-1.webp",
-    "art": "hintergrund",
-    "breite": 1000,
-    "hoehe": 900
-  },
-  "trophaeenzimmer/nische-2": {
-    "datei": "trophaeenzimmer/nische-2.webp",
-    "art": "hintergrund",
-    "breite": 1000,
-    "hoehe": 900
-  },
-  "trophaeenzimmer/nische-3": {
-    "datei": "trophaeenzimmer/nische-3.webp",
-    "art": "hintergrund",
-    "breite": 1000,
-    "hoehe": 900
-  },
   "trophaeenzimmer/plakette": {
     "datei": "trophaeenzimmer/plakette.webp",
     "art": "sprite",
@@ -6809,6 +6770,33 @@
     "hoehe": 900,
     "quelle": "werkzeuge/raeume/abschnitte.py: trophaeenzimmer-3 vitrine s9"
   },
+  "trophaeenzimmer/waechtertuer-1": {
+    "datei": "trophaeenzimmer/waechtertuer-1.webp",
+    "art": "hintergrund",
+    "breite": 1000,
+    "hoehe": 900,
+    "platzhalter": false,
+    "vorladen": "bedarf",
+    "quelle": "Qwen-Image 2.1: trophaeenzimmer/waechtertuer-1"
+  },
+  "trophaeenzimmer/waechtertuer-2": {
+    "datei": "trophaeenzimmer/waechtertuer-2.webp",
+    "art": "hintergrund",
+    "breite": 1000,
+    "hoehe": 900,
+    "platzhalter": false,
+    "vorladen": "bedarf",
+    "quelle": "Qwen-Image 2.1: trophaeenzimmer/waechtertuer-2"
+  },
+  "trophaeenzimmer/waechtertuer-3": {
+    "datei": "trophaeenzimmer/waechtertuer-3.webp",
+    "art": "hintergrund",
+    "breite": 1000,
+    "hoehe": 900,
+    "platzhalter": false,
+    "vorladen": "bedarf",
+    "quelle": "Qwen-Image 2.1: trophaeenzimmer/waechtertuer-3"
+  },
   "trophaeenzimmer/wandstueck-gruendungsurkunde": {
     "datei": "trophaeenzimmer/wandstueck-gruendungsurkunde.webp",
     "art": "sprite",
@@ -6857,5 +6845,192 @@
     "art": "schatten",
     "breite": 391,
     "hoehe": 538
+  },
+  "waechterhalle/halle-leer": {
+    "datei": "waechterhalle/halle-leer.webp",
+    "art": "hintergrund",
+    "breite": 1600,
+    "hoehe": 900,
+    "platzhalter": false,
+    "vorladen": "bedarf",
+    "quelle": "Qwen-Image 2.1: waechterhalle/halle-leer"
+  },
+  "waechterhalle/halle-skelett": {
+    "datei": "waechterhalle/halle-skelett.webp",
+    "art": "hintergrund",
+    "breite": 1600,
+    "hoehe": 900,
+    "platzhalter": false,
+    "vorladen": "bedarf",
+    "quelle": "Qwen-Image 2.1: waechterhalle/halle-skelett"
+  },
+  "waechterhalle/sockel-1-gebunden": {
+    "datei": "waechterhalle/sockel-1-gebunden.webp",
+    "art": "gegenstand",
+    "breite": 255,
+    "hoehe": 279,
+    "fuss": [
+      0.5,
+      1
+    ],
+    "platzhalter": false,
+    "vorladen": "bedarf",
+    "quelle": "Qwen-Image 2.1 in-situ: waechterhalle/sockel-1-gebunden"
+  },
+  "waechterhalle/sockel-1-geloest": {
+    "datei": "waechterhalle/sockel-1-geloest.webp",
+    "art": "gegenstand",
+    "breite": 235,
+    "hoehe": 236,
+    "fuss": [
+      0.5,
+      1
+    ],
+    "platzhalter": false,
+    "vorladen": "bedarf",
+    "quelle": "Qwen-Image 2.1 in-situ: waechterhalle/sockel-1-geloest"
+  },
+  "waechterhalle/sockel-2-gebunden": {
+    "datei": "waechterhalle/sockel-2-gebunden.webp",
+    "art": "gegenstand",
+    "breite": 188,
+    "hoehe": 279,
+    "fuss": [
+      0.5,
+      1
+    ],
+    "platzhalter": false,
+    "vorladen": "bedarf",
+    "quelle": "Qwen-Image 2.1 in-situ: waechterhalle/sockel-2-gebunden"
+  },
+  "waechterhalle/sockel-2-geloest": {
+    "datei": "waechterhalle/sockel-2-geloest.webp",
+    "art": "gegenstand",
+    "breite": 188,
+    "hoehe": 266,
+    "fuss": [
+      0.5,
+      1
+    ],
+    "platzhalter": false,
+    "vorladen": "bedarf",
+    "quelle": "Qwen-Image 2.1 in-situ: waechterhalle/sockel-2-geloest"
+  },
+  "waechterhalle/sockel-3-gebunden": {
+    "datei": "waechterhalle/sockel-3-gebunden.webp",
+    "art": "gegenstand",
+    "breite": 280,
+    "hoehe": 250,
+    "fuss": [
+      0.5,
+      1
+    ],
+    "platzhalter": false,
+    "vorladen": "bedarf",
+    "quelle": "Qwen-Image 2.1 in-situ: waechterhalle/sockel-3-gebunden"
+  },
+  "waechterhalle/sockel-3-geloest": {
+    "datei": "waechterhalle/sockel-3-geloest.webp",
+    "art": "gegenstand",
+    "breite": 280,
+    "hoehe": 279,
+    "fuss": [
+      0.5,
+      1
+    ],
+    "platzhalter": false,
+    "vorladen": "bedarf",
+    "quelle": "Qwen-Image 2.1 in-situ: waechterhalle/sockel-3-geloest"
+  },
+  "waechterhalle/sockel-4-gebunden": {
+    "datei": "waechterhalle/sockel-4-gebunden.webp",
+    "art": "gegenstand",
+    "breite": 194,
+    "hoehe": 214,
+    "fuss": [
+      0.5,
+      1
+    ],
+    "platzhalter": false,
+    "vorladen": "bedarf",
+    "quelle": "Qwen-Image 2.1 in-situ: waechterhalle/sockel-4-gebunden"
+  },
+  "waechterhalle/sockel-4-geloest": {
+    "datei": "waechterhalle/sockel-4-geloest.webp",
+    "art": "gegenstand",
+    "breite": 171,
+    "hoehe": 238,
+    "fuss": [
+      0.5,
+      1
+    ],
+    "platzhalter": false,
+    "vorladen": "bedarf",
+    "quelle": "Qwen-Image 2.1 in-situ: waechterhalle/sockel-4-geloest"
+  },
+  "waechterhalle/sockel-5-gebunden": {
+    "datei": "waechterhalle/sockel-5-gebunden.webp",
+    "art": "gegenstand",
+    "breite": 170,
+    "hoehe": 98,
+    "fuss": [
+      0.5,
+      1
+    ],
+    "platzhalter": false,
+    "vorladen": "bedarf",
+    "quelle": "Qwen-Image 2.1 in-situ: waechterhalle/sockel-5-gebunden"
+  },
+  "waechterhalle/sockel-5-geloest": {
+    "datei": "waechterhalle/sockel-5-geloest.webp",
+    "art": "gegenstand",
+    "breite": 178,
+    "hoehe": 98,
+    "fuss": [
+      0.5,
+      1
+    ],
+    "platzhalter": false,
+    "vorladen": "bedarf",
+    "quelle": "Qwen-Image 2.1 in-situ: waechterhalle/sockel-5-geloest"
+  },
+  "waechterhalle/sockel-6-gebunden": {
+    "datei": "waechterhalle/sockel-6-gebunden.webp",
+    "art": "gegenstand",
+    "breite": 174,
+    "hoehe": 219,
+    "fuss": [
+      0.5,
+      1
+    ],
+    "platzhalter": false,
+    "vorladen": "bedarf",
+    "quelle": "Qwen-Image 2.1 in-situ: waechterhalle/sockel-6-gebunden"
+  },
+  "waechterhalle/sockel-6-geloest": {
+    "datei": "waechterhalle/sockel-6-geloest.webp",
+    "art": "gegenstand",
+    "breite": 204,
+    "hoehe": 191,
+    "fuss": [
+      0.5,
+      1
+    ],
+    "platzhalter": false,
+    "vorladen": "bedarf",
+    "quelle": "Qwen-Image 2.1 in-situ: waechterhalle/sockel-6-geloest"
+  },
+  "waechterhalle/sockel-7-geloest": {
+    "datei": "waechterhalle/sockel-7-geloest.webp",
+    "art": "gegenstand",
+    "breite": 182,
+    "hoehe": 154,
+    "fuss": [
+      0.5,
+      1
+    ],
+    "platzhalter": false,
+    "vorladen": "bedarf",
+    "quelle": "Qwen-Image 2.1 in-situ: waechterhalle/sockel-7-geloest"
   }
 }

@@ -1,0 +1,17 @@
+{
+  "raum": "waechterhalle",
+  "teil": "sockel-2-gebunden",
+  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+  "verfahren": "in-situ-diff",
+  "bbox_buehne": [
+    276.5,
+    525.5,
+    401.5,
+    711.5
+  ],
+  "groesse": [
+    188,
+    279
+  ],
+  "geliefert": "2026-12-01"
+}

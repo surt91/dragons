@@ -32,6 +32,7 @@ export const RAUMKLANG = {
   labor: { filter: 'bandpass', frequenz: 290, guete: 1.2, pegel: 0.015, modulation: 0.05, winterFaktor: 1.0 },
   kontor: { filter: 'lowpass', frequenz: 190, guete: 0.5, pegel: 0.012, modulation: 0.0, winterFaktor: 1.0 },
   trophaeenzimmer: { filter: 'lowpass', frequenz: 175, guete: 0.6, pegel: 0.011, modulation: 0.0, winterFaktor: 1.0 },
+  waechterhalle: { filter: 'lowpass', frequenz: 155, guete: 0.8, pegel: 0.013, modulation: 0.04, winterFaktor: 1.0 },
   stadt: { filter: 'bandpass', frequenz: 520, guete: 0.6, pegel: 0.024, modulation: 0.18, winterFaktor: 0.78 },
   haendlerhof: { filter: 'bandpass', frequenz: 480, guete: 0.65, pegel: 0.022, modulation: 0.16, winterFaktor: 0.8 },
   trainingsplatz: { filter: 'bandpass', frequenz: 450, guete: 0.65, pegel: 0.023, modulation: 0.16, winterFaktor: 0.74 },

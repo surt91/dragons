@@ -1,0 +1,12 @@
+{
+  "raum": "waechterhalle",
+  "variante": "skelett",
+  "seed": 41,
+  "verfahren": "qwen-edit-aus-halle-leer",
+  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+  "groesse": [
+    1600,
+    900
+  ],
+  "geliefert": "2026-12-01"
+}

@@ -382,11 +382,9 @@ TROPHAEENZIMMER = {
         ("erinnerungen", 1000, {"erinnerungswand": (340, 440), "schubladenschrank": (80, 600, 580, 800),
                                 "truhe": (660, 690, 880, 810),
                                 "wandplaetze": [(2, 2, 795, 440)]}),
-        ("nische", 1000, {"sockel": ([152, 268, 384, 500, 616, 732, 848], 810)}),
-        ("halle", 1000, {"sockel": ([152, 268, 384, 500, 616, 732, 848], 810), "schrein": (230, 125, 770, 500)}),
+        ("waechtertuer", 1000, {"waechtertuer": (290, 240, 710, 810)}),
     ],
-    # Abschnitte, die einander am selben Platz ersetzen (gleiches globales x für nahtlosen Anschluss an `erinnerungen`)
-    "ersetzt": {"halle": "nische"},
+    "ersetzt": {},
 }
 
 

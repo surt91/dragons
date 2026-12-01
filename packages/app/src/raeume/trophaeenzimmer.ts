@@ -12,7 +12,7 @@
  * Ansicht, die Tür das Kontor.
  */
 import {
-  BESONDERE_FUNDSTUECKE, type AusstellstueckInfo, type ErinnerungInfo, type FundstueckDef, type Spielstand, gebaeudeStufe, grauschwingeZurRuhe, trophaeenzimmer, TROPHAEENZIMMER_STUFEN,
+  type AusstellstueckInfo, type ErinnerungInfo, type Spielstand, gebaeudeStufe, grauschwingeZurRuhe, trophaeenzimmer, TROPHAEENZIMMER_STUFEN,
 } from '@drachen/kern';
 import { fenster, zumRaum } from '../lib/fenster.ts';
 import { RASTER, RASTER_NAME } from '../lib/trophaeenzimmer.ts';
@@ -226,29 +226,19 @@ export function aufbauenTrophaeenzimmer(k: RaumKontext, v: Variante): Szene {
     });
   }
 
-  // Nische der Bannstücke bzw. Halle des Wächters (ADR 0032): sieben Sockel ab dem ersten Bannstück; nach dem Finale als Halle des Wächters.
-  if (v.anker['sockel-1']) {
-    const ortName = grauschwingeZurRuhe(s) ? 'Halle des Wächters' : 'Nische';
-    const bannInTruhe = z.truhe.filter((st) => st.art === 'fundstueck' && (BESONDERE_FUNDSTUECKE[st.fundstueck.id] as FundstueckDef).bannstueck !== undefined);
-    for (let nr = 1; nr <= 7; nr++) {
-      const id = `sockel-${nr}`;
-      const st = bannInTruhe.find((x) => x.art === 'fundstueck' && (BESONDERE_FUNDSTUECKE[x.fundstueck.id] as FundstueckDef).bannstueck?.nr === nr);
-      if (st) {
-        const a: Anker = anker(v, id);
-        objekte.push(...stueckObjekt(
-          st, `stueck-${st.schluessel}`, id, a.x, a.y,
-          { text: `${ortName}: ${stueckText(st)} – ansehen`, aktion: fenster({ art: 'stueck', schluessel: st.schluessel }), zeiger: 'ansehen' },
-          false,
-          { maxB: 98, maxH: 132 },
-        ));
-      }
-      flaechen.push({
-        id, punkte: flaeche(v, id),
-        hotspot: st
-          ? { text: `${ortName}: ${stueckText(st)} – ansehen`, aktion: fenster({ art: 'stueck', schluessel: st.schluessel }), zeiger: 'ansehen' }
-          : { text: `Sockel ${nr} der Bannstücke – noch leer`, aktion: truheAuf, zeiger: 'ansehen' },
-      });
-    }
+  // Tor zur Halle des Wächters (ADR 0032): ab dem ersten Bannstück bzw. nach dem Finale führt das Portal in den eigenen Raum.
+  if (v.flaechen['waechtertuer']) {
+    flaechen.push({
+      id: 'waechtertuer',
+      punkte: flaeche(v, 'waechtertuer'),
+      hotspot: {
+        text: grauschwingeZurRuhe(s)
+          ? 'Tor zur Halle des Wächters – Grauschwinges Halle betreten'
+          : 'Tor zur Halle des Wächters – Sockel der Bannstücke ansehen',
+        aktion: zumRaum('waechterhalle'),
+        zeiger: 'gehen',
+      },
+    });
   }
 
   const truhe = z.truhe.length;

@@ -1,0 +1,17 @@
+{
+  "raum": "waechterhalle",
+  "teil": "sockel-6-geloest",
+  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+  "verfahren": "in-situ-diff",
+  "bbox_buehne": [
+    1164.5,
+    584.0,
+    1300.5,
+    711.5
+  ],
+  "groesse": [
+    204,
+    191
+  ],
+  "geliefert": "2026-12-01"
+}

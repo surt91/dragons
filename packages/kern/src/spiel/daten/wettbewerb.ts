@@ -55,7 +55,7 @@ export interface WettbewerbsmodusDef {
   readonly inJahreswertung: boolean;
   /** Erzeugt ein Sieg eines Rivalen-Aushängeschilds einen Tagessieg-Zeitungsausschnitt? */
   readonly tagessiegAusschnitt: boolean;
-  /** Entscheidet dieser Modus Kämpfe nach K.-o.-Regel (mit Verlängerungsgang)? */
+  /** Entscheidet dieser Modus Kämpfe im K.-o.-Kampfmodus mit Lebenspunkten (ADR 0036)? */
   readonly ko: boolean;
 }
 

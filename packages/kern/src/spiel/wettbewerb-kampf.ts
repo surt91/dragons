@@ -12,7 +12,7 @@
  * und Gestüt, nicht aus seinem Genom. So werden Rivalen nicht über die Generationen stärker.
  */
 import { type Phaenotyp } from '../genetik/phaenotyp.ts';
-import { type Handhabung, KAMPF, KOMMANDO, KOMMANDOS, type Kommando, ANSAGE } from './daten/minispiele.ts';
+import { type Handhabung, KAMPF, KAMPF_KO, KOMMANDO, KOMMANDOS, type Kommando, ANSAGE } from './daten/minispiele.ts';
 import { type Kampfattribute, type Ligaausgang, NPC_ARTWERTE, NPC_FELD, type RivaleId } from './daten/wettbewerb.ts';
 import type { SpielArt } from './daten/arten.ts';
 import { erfahrungsFaktor } from './drachenleben.ts';
@@ -22,7 +22,7 @@ import { auspraegung, festerZufall, phaenotypVon } from './grundlagen.ts';
 import {
   type Kaempfer, type Kampfaufgabe, type Kampfwerte, type Neigung, erzeugePilot, koSieger, simuliereKampf,
 } from './minispiele/kampf.ts';
-import type { Drache, Liga, Ringregel } from './typen.ts';
+import type { Drache, Kampfart, Liga, Ringregel } from './typen.ts';
 import { aufgabenSeed } from './wettbewerb-leistung.ts';
 import { rundeErgebnis } from './wettbewerb-einheit.ts';
 
@@ -59,7 +59,9 @@ export function kampfwerte(attr: Kampfattribute, faktor = 1): Kampfwerte {
   const gespreizt = (k: Kommando) => runde1(mittel <= 0 ? 0 : mittel * (Math.max(0, roh[k]) / mittel) ** KAMPF.spreizung);
   return {
     vorstoss: gespreizt('vorstoss'), abwehr: gespreizt('abwehr'), ausweichen: gespreizt('ausweichen'),
-    odem: gespreizt('odem'), kraft: runde1(KAMPF.kraft.grund + KAMPF.kraft.jeAusdauer * attr.ausdauer),
+    odem: gespreizt('odem'),
+    lp: Math.round(KAMPF_KO.lp.grund + KAMPF_KO.lp.jeKonstitution * attr.konstitution + KAMPF_KO.lp.jePanzerung * attr.panzerung),
+    kraft: runde1(KAMPF.kraft.grund + KAMPF.kraft.jeAusdauer * attr.ausdauer),
     erholung: Math.round((KAMPF.erholung.grund + KAMPF.erholung.jeKonstitution * attr.konstitution) * 100) / 100, mut: attr.mut,
   };
 }
@@ -156,30 +158,36 @@ export function gastkaempfer(seed: number, liga: Liga, schluessel: string, mitte
   return { art: gewaehlt, niveau: mittel, erfahrung: Math.round((e0 + e1) / 2), bindungO: 0, p, tagesform: 0, schluessel: `gast:${schluessel}` };
 }
 
-/** Ergebnis eines Kampfs zwischen zwei Gegnern: der erste antwortet, der zweite sagt an; dazu die Bänder am Ende. */
+/** Ergebnis eines Kampfs zwischen zwei Gegnern: der erste antwortet, der zweite sagt an; dazu Bänder bzw. LP am Ende. */
 export function npcKampf(
-  seed: number, ringregel: Ringregel, schluessel: string, antwortet: KampfNpc, sagtAn: KampfNpc, fuehrungHoechstens: number, mitTagesform: boolean,
+  seed: number, ringregel: Ringregel | null, schluessel: string, antwortet: KampfNpc, sagtAn: KampfNpc, fuehrungHoechstens: number, mitTagesform: boolean,
   ko?: { readonly antwortetHoeherGesetzt: boolean },
 ): {
   readonly antwortet: number;
   readonly sagtAn: number;
   readonly baender: { readonly antwortet: number; readonly sagtAn: number };
+  readonly lp?: { readonly antwortet: number; readonly sagtAn: number };
+  readonly lpMax?: { readonly antwortet: number; readonly sagtAn: number };
+  readonly gaenge: number;
   readonly sieger?: 'antwortet' | 'sagtAn';
-  readonly verlaengerung?: true;
 } {
   const a: Kampfaufgabe = {
     ringregel, seed: aufgabenSeed(seed, `kampf:${schluessel}`),
     eigen: kaempfer(npcKampfwerte(antwortet, mitTagesform), OHNE_TECHNIK),
     gegner: npcAnsager(seed, sagtAn, fuehrungHoechstens, mitTagesform),
-    ...(ko ? { ko: true as const } : {}),
+    ...(ko ? { art: 'ko' as const } : {}),
   };
   const z = simuliereKampf(a, erzeugePilot(Math.min(fuehrungHoechstens, antwortet.p), aufgabenSeed(seed, `pilot:${antwortet.schluessel}`)));
   const e = z.ergebnis!;
   return {
     antwortet: rundeErgebnis('kampf', e.wertung.eigen), sagtAn: rundeErgebnis('kampf', e.wertung.gegner),
     baender: { antwortet: z.eigen.baender, sagtAn: z.gegner.baender },
-    ...(ko ? { sieger: koSieger(z, ko.antwortetHoeherGesetzt) === 'eigen' ? 'antwortet' as const : 'sagtAn' as const } : {}),
-    ...(z.gaenge.length > KAMPF.gaenge ? { verlaengerung: true as const } : {}),
+    ...(ko ? {
+      lp: { antwortet: z.eigen.lp, sagtAn: z.gegner.lp },
+      lpMax: { antwortet: a.eigen.werte.lp, sagtAn: a.gegner.werte.lp },
+      sieger: koSieger(z, ko.antwortetHoeherGesetzt) === 'eigen' ? 'antwortet' as const : 'sagtAn' as const,
+    } : {}),
+    gaenge: z.gaenge.length,
   };
 }
 
@@ -222,9 +230,10 @@ export function ligaFeld(
 
 /** Kampfaufgabe des eigenen Drachen gegen einen Gegner (seine Kampfwerte, seine Handhabung). */
 export function eigeneKampfaufgabe(
-  seed: number, schluessel: string, ringregel: Ringregel, werte: Kampfwerte, handhabung: Handhabung, gegner: Kampfaufgabe['gegner'],
+  seed: number, schluessel: string, ringregel: Ringregel | null, werte: Kampfwerte, handhabung: Handhabung, gegner: Kampfaufgabe['gegner'],
+  art?: Kampfart,
 ): Kampfaufgabe {
-  return { ringregel, seed: aufgabenSeed(seed, `kampf:${schluessel}`), eigen: kaempfer(werte, handhabung), gegner };
+  return { ringregel, seed: aufgabenSeed(seed, `kampf:${schluessel}`), eigen: kaempfer(werte, handhabung), gegner, ...(art ? { art } : {}) };
 }
 
 /**
@@ -244,9 +253,9 @@ export function eigenerAnsager(
  * fintet (sonst aus dem Seed gezogen), damit sich Finten gezielt ausprobieren lassen.
  */
 export function probeKampfaufgabe(o: {
-  readonly seed: number; readonly ringregel: Ringregel; readonly eigen: Kampfattribute;
+  readonly seed: number; readonly ringregel: Ringregel | null; readonly eigen: Kampfattribute;
   readonly handhabung?: Pick<Handhabung, 'vorstossKosten' | 'odemKosten' | 'ausweichenKosten' | 'ruhigesAuge'>;
-  readonly gegnerart: SpielArt; readonly fuehrung?: number; readonly finte?: number;
+  readonly gegnerart: SpielArt; readonly fuehrung?: number; readonly finte?: number; readonly art?: Kampfart;
 }): Kampfaufgabe {
   const npc: KampfNpc = { art: o.gegnerart, niveau: 1, erfahrung: 0, bindungO: 0, p: o.fuehrung ?? 0.5, tagesform: 0, schluessel: `probe:${o.gegnerart}` };
   const gegner = npcAnsager(o.seed, npc, 1, false);
@@ -254,6 +263,7 @@ export function probeKampfaufgabe(o: {
   return {
     ringregel: o.ringregel, seed: o.seed, eigen: kaempfer(kampfwerte(o.eigen), o.handhabung ?? OHNE_TECHNIK),
     gegner: { ...gegner, neigung: { ...gegner.neigung, finte } },
+    ...(o.art ? { art: o.art } : {}),
   };
 }
 

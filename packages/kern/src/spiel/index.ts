@@ -21,7 +21,7 @@ export {
   KRUG_BAUCH, FUEHRUNG, KEINE_HANDHABUNG, type Handhabung, type ZielForm, type BahnRegel, type RennstreckeDef,
   PROBEN_KULISSEN, GRAUSCHWINGE_KAMPF, PROBE, KARTE_LESEN, KARTE_LESEN_GRUENDE, GELAENDE, LANDMARKEN, HIMMELSRICHTUNGEN, type ProbenKulisse,
   type ProbenAufgabeDef, type ProbenDisziplin, type GelaendeId, type LandmarkeId, type Himmelsrichtung, type HinweisArt, type KartenDef,
-  KOMMANDOS, KOMMANDO, ZEICHEN, FEINE_ZEICHEN, AUFLOESUNG, RINGREGELN, KAMPF_STUFEN, KAMPF_LAGE, KAMPF_AUSSICHT, type KampfStufe, RINGREGEL_REIHENFOLGE, KAMPF, KAMPF_PUNKTE, ANSAGE, KAMPF_TECHNIK,
+  KOMMANDOS, KOMMANDO, ZEICHEN, FEINE_ZEICHEN, AUFLOESUNG, RINGREGELN, KAMPF_STUFEN, KAMPF_LAGE, KAMPF_AUSSICHT, type KampfStufe, RINGREGEL_REIHENFOLGE, KAMPF, KAMPF_KO, KAMPFART_NAMEN, KAMPFART_REGEL, type KampfartRegelDef, KAMPF_PUNKTE, ANSAGE, KAMPF_TECHNIK,
   type Kommando, type KommandoDef, type Zeichen, type FeinesZeichen, type PaarungDef, type RingregelDef, type KampfAttribut,
 } from './daten/minispiele.ts';
 /** Minispiele, deren Ergebnis die Wertung ist (ADR 0021): die Logik von Rennen und Zielschießen ohne DOM. */
@@ -29,10 +29,10 @@ export * as rennlauf from './minispiele/rennlauf.ts';
 export * as schiessstand from './minispiele/schiessstand.ts';
 /** „Karte lesen“, das Minispiel der Schatzsuchen: Karte, Hinweise, Zeiger, Grabung (ohne DOM). */
 export * as kartelesen from './minispiele/kartelesen.ts';
-/** Bänderkampf (wettbewerbe.md, Kampf): Gang für Gang, Ansage und Finte, Piloten und Bezug (ohne DOM). */
+/** Bänderkampf und K.-o.-Kampf (wettbewerbe.md, ADR 0028, ADR 0036): Gang für Gang, Ansage und Finte, Piloten und Bezug (ohne DOM). */
 export * as kampf from './minispiele/kampf.ts';
 export {
-  kampfVerlauf, blickMitAuge, kampfLage, koSieger, type Lage as KampfLage, KAMPF_HOECHSTWERTUNG, type Kampfaufgabe, type Kampfzustand, type KampfZug, type Ansage, type Gang,
+  kampfVerlauf, blickMitAuge, kampfLage, kampfartVon, maxGaengeVon, koSieger, koSiegerAus, type Lage as KampfLage, KAMPF_HOECHSTWERTUNG, type Kampfaufgabe, type Kampfzustand, type KampfZug, type Ansage, type Gang,
   type Gangausgang, type Kampfwerte, type Kaempfer, type Kampfbezug, type Kampfergebnis, type Seite,
 } from './minispiele/kampf.ts';
 export {

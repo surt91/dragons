@@ -1,6 +1,6 @@
 /**
- * K.-o.-Kampfturnier in Woche 11 zur Meisterschaft (ADR 0034): acht Starter aus der Halbjahres-Ligatabelle, Baum über
- * Viertelfinale, Halbfinale und Finale, volle Kraft und drei Bänder je Runde sowie Sudden-Death-Verlängerungsgang.
+ * K.-o.-Kampfturnier in Woche 11 zur Meisterschaft (ADR 0034, ADR 0036): acht Starter aus der Halbjahres-Ligatabelle,
+ * Baum über Viertelfinale, Halbfinale und Finale, neutral im K.-o.-Kampfmodus mit voller Kraft und vollen LP je Runde.
  *
  * Reine Rechnungen auf Turnierständen; Nennung, Start-Lebenszyklus und Auswertung bleiben in `wettbewerb.ts` (streng
  * abwärts gerichtet ohne Rückimport auf `wettbewerb.ts`).
@@ -113,7 +113,7 @@ export function turnierViertelfinalGegner(
   return { setzplatz: teilnehmer[eigenIdx]!.setzplatz, gegner: teilnehmer[gegnerIdx]!, teilnehmer };
 }
 
-/** Kampfaufgabe und Basiswert für die laufende Turnierrunde des eigenen Drachen (volle Kraft, 3 Bänder, K.-o.-Verlängerung). */
+/** Kampfaufgabe und Basiswert für die laufende Turnierrunde des eigenen Drachen (volle Kraft und LP, K.-o.-Modus ohne Ringregel). */
 export function turnierKampfaufgabe(
   stand: Spielstand, v: Veranstaltung, d: Drache, w: Stellwerte, turnier: TurnierStand,
   einfluesse: readonly KorridorEinfluss[],
@@ -149,7 +149,7 @@ function npcFuerTeilnehmer(seed: number, v: Veranstaltung, w: Stellwerte, t: Tur
   return gastkaempfer(seed, v.liga, `${v.id}:gast`, gegnerStaerke(w, v.liga, 'kampf').mittel, erwartungP((s0 + s1) / 2));
 }
 
-/** Simuliert ein einzelnes NPC-gegen-NPC-Turniermatch mit Sudden-Death-Verlängerung und Setz-Tie-Break. */
+/** Simuliert ein einzelnes NPC-gegen-NPC-Turniermatch im K.-o.-Kampfmodus (LP-Leiste, Setz-Tie-Break). */
 export function simuliereNpcTurnierMatch(
   seed: number, v: Veranstaltung, w: Stellwerte, teilnehmer: readonly TurnierTeilnehmer[],
   runde: Turnierrunde, paarung: number, idxA: number, idxB: number,
@@ -167,8 +167,9 @@ export function simuliereNpcTurnierMatch(
     paarung,
     teilnehmer: [idxA, idxB],
     sieger: res.sieger === 'antwortet' ? 0 : 1,
-    baender: [res.baender.antwortet, res.baender.sagtAn],
-    ...(res.verlaengerung ? { verlaengerung: true as const } : {}),
+    ...(res.lp ? { lp: [res.lp.antwortet, res.lp.sagtAn] as const } : {}),
+    ...(res.lpMax ? { lpMax: [res.lpMax.antwortet, res.lpMax.sagtAn] as const } : {}),
+    gaenge: res.gaenge,
   };
 }
 
@@ -220,7 +221,12 @@ export function turnierRangliste(
       } else {
         erreichteRunde.set(idx, Math.max(erreichteRunde.get(idx) ?? 0, nr));
       }
-      if (m.baender) rundenWert.set(idx, (rundenWert.get(idx) ?? 0) + m.baender[side]);
+      if (m.lp) {
+        const max = m.lpMax?.[side] ?? 100;
+        rundenWert.set(idx, (rundenWert.get(idx) ?? 0) + m.lp[side] / Math.max(1, max));
+      } else if (m.baender) {
+        rundenWert.set(idx, (rundenWert.get(idx) ?? 0) + m.baender[side]);
+      }
     }
   }
   const sortiert = teilnehmer.map((t, idx) => ({ t, idx, tiefe: erreichteRunde.get(idx) ?? 0, b: rundenWert.get(idx) ?? 0 }))
@@ -240,11 +246,17 @@ export function turnierRangliste(
 export interface RundenAusgang {
   readonly eigenBaender: number;
   readonly gegnerBaender: number;
+  readonly lp?: {
+    readonly eigen: number;
+    readonly gegner: number;
+    readonly eigenMax: number;
+    readonly gegnerMax: number;
+  };
+  readonly gaenge?: number;
   readonly sieger: 'eigen' | 'gegner';
   readonly p: number;
   readonly wertung: number;
   readonly gegnerWertung: number;
-  readonly verlaengerung?: true;
 }
 
 export type TurnierFortschritt =
@@ -271,10 +283,22 @@ export function schliesseTurnierRunde(
       const siegerSide: 0 | 1 = ausgang.sieger === 'eigen'
         ? aktiv.eigenSide
         : (aktiv.eigenSide === 0 ? 1 : 0);
-      const baender: readonly [number, number] = aktiv.eigenSide === 0
-        ? [ausgang.eigenBaender, ausgang.gegnerBaender]
-        : [ausgang.gegnerBaender, ausgang.eigenBaender];
-      return { ...m, sieger: siegerSide, baender, ...(ausgang.verlaengerung ? { verlaengerung: true as const } : {}) };
+      const lp: readonly [number, number] | undefined = ausgang.lp
+        ? (aktiv.eigenSide === 0 ? [ausgang.lp.eigen, ausgang.lp.gegner] : [ausgang.lp.gegner, ausgang.lp.eigen])
+        : undefined;
+      const lpMax: readonly [number, number] | undefined = ausgang.lp
+        ? (aktiv.eigenSide === 0 ? [ausgang.lp.eigenMax, ausgang.lp.gegnerMax] : [ausgang.lp.gegnerMax, ausgang.lp.eigenMax])
+        : undefined;
+      const baender: readonly [number, number] | undefined = !ausgang.lp
+        ? (aktiv.eigenSide === 0 ? [ausgang.eigenBaender, ausgang.gegnerBaender] : [ausgang.gegnerBaender, ausgang.eigenBaender])
+        : undefined;
+      return {
+        ...m, sieger: siegerSide,
+        ...(lp ? { lp } : {}),
+        ...(lpMax ? { lpMax } : {}),
+        ...(baender ? { baender } : {}),
+        ...(ausgang.gaenge !== undefined ? { gaenge: ausgang.gaenge } : {}),
+      };
     }
     if (m.runde === turnier.runde && m.sieger === undefined) {
       return simuliereNpcTurnierMatch(seed, v, w, turnier.teilnehmer, m.runde, m.paarung, m.teilnehmer[0], m.teilnehmer[1]);
@@ -289,10 +313,11 @@ export function schliesseTurnierRunde(
       gegner: aktiv.gegnerIdx,
       eigenBaender: ausgang.eigenBaender,
       gegnerBaender: ausgang.gegnerBaender,
+      ...(ausgang.lp ? { lp: ausgang.lp } : {}),
+      ...(ausgang.gaenge !== undefined ? { gaenge: ausgang.gaenge } : {}),
       p: ausgang.p,
       wertung: ausgang.wertung,
       gegnerWertung: ausgang.gegnerWertung,
-      ...(ausgang.verlaengerung ? { verlaengerung: true as const } : {}),
     },
   ];
 

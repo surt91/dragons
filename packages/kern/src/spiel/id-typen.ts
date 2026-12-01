@@ -27,6 +27,9 @@ export type Zielbahn = 'scheiben' | 'weite' | 'kruege';
  * (Stärke, Masse), Flammengang (Odem-Kraft), Bänderjagd (Wendigkeit); Stellwerte in `RINGREGELN` (`daten/minispiele.ts`).
  */
 export type Ringregel = 'draengen' | 'flammengang' | 'baenderjagd';
+/** Kampfart (ADR 0036): sportlicher Bänderkampf (Kampfliga) oder K.-o.-Kampf mit Lebenspunkten (Turnier & Abenteuer). */
+export const KAMPFARTEN = ['baender', 'ko'] as const;
+export type Kampfart = (typeof KAMPFARTEN)[number];
 /** Rennklasse nach Bauplan (ADR 0017): Flugrennen für Drachen, die fliegen, Bodenrennen für die übrigen. */
 export type Rennklasse = 'flug' | 'boden';
 

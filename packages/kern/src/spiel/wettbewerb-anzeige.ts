@@ -216,7 +216,7 @@ export function kampfSiegquote(a: Extract<Minispielaufgabe, { disziplin: 'kampf'
   let siege = 0;
   for (let i = 0; i < k.versuche; i++) {
     const p = k.p[i % k.p.length]!;
-    if (ligaausgangAus(kampfBeiP(a, p, erzeugePilot(p, aufgabenSeed(a.aufgabe.seed, `aussicht:${i}`))).baender) === 'sieg') siege++;
+    if (kampfBeiP(a, p, erzeugePilot(p, aufgabenSeed(a.aufgabe.seed, `aussicht:${i}`))).sieger === 'eigen') siege++;
   }
   return siege / k.versuche;
 }
@@ -234,7 +234,7 @@ export type KampfAushang =
   }
   | {
     readonly modus: 'turnier';
-    readonly ringregel: RingregelDef;
+    readonly ringregel: RingregelDef | null;
     readonly setzplatz: number;
     readonly erstgegner: GegnerAnzeige;
     readonly teilnehmer: readonly TurnierTeilnehmer[];
@@ -292,9 +292,10 @@ export function kampfAushang(stand: Spielstand, v: Veranstaltung): KampfAushang 
       const los = kampfgegnerIndex(stand.zufall.seed, v);
       if (los === null) return null;
       const anzeigen = gegnerAnzeigen(stand, v, gegnerfeld(stand.zufall.seed, v, stellwerte(stand)));
+      const r = ringregelVon(v);
       return {
         modus: 'liga',
-        ringregel: RINGREGELN[ringregelVon(v)],
+        ringregel: RINGREGELN[r!],
         gegner: anzeigen[los] ?? null,
         spieltag: spieltagIndex(kalender(v.woche).wocheImJahr) ?? 0,
         spieltage: SPIELTAG_WOCHEN.length,
@@ -310,9 +311,10 @@ export function kampfAushang(stand: Spielstand, v: Veranstaltung): KampfAushang 
       const anzeigen = gegnerAnzeigen(stand, v, gegnerfeld(stand.zufall.seed, v, w));
       const erstgegner = anzeigen.find((x) => x.gestuet === qf.gegner.gestuet)
         ?? { name: qf.gegner.name, gestuet: qf.gegner.gestuet, art: qf.gegner.art, bekannt: null, bekanntText: null, aushaengeschild: null };
+      const r = ringregelVon(v);
       return {
         modus: 'turnier',
-        ringregel: RINGREGELN[ringregelVon(v)],
+        ringregel: r ? RINGREGELN[r] : null,
         setzplatz: qf.setzplatz,
         erstgegner,
         teilnehmer: qf.teilnehmer,

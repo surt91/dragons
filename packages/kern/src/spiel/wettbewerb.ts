@@ -42,7 +42,7 @@ import {
   type KorridorEinfluss, type Minispielaufgabe, coachP, ergebnisImKorridor, erwartungP, gegnerImFeld, gegnerfeld, imKorridor, kampfBeiP,
   kampfAusZuegen, kampfgegnerIndex, korridorEinfluesse, direktesErgebnis, runde, startbedingungen,
 } from './wettbewerb-wertung.ts';
-import type { KampfZug } from './minispiele/kampf.ts';
+import { type KampfZug, koSiegerAus } from './minispiele/kampf.ts';
 import {
   type AushaengeschildImFeld, aushaengeschildFuer, aushaengeschilderImFeld, istAushaengeschild, merkeRivalenBegegnungen, mitAushaengeschildern,
   rivaleMitGesicht,
@@ -570,16 +570,13 @@ export function werteTurnierRundeAus(
   const bed = bedingungenDesStarts(s, { ...start, turnier });
   const aus = startErgebnis(v, start, bed, pWert, pWert === null ? ausfuehrung : null, zufall);
   const b = aus.gegner!.baender;
-  const sieger: 'eigen' | 'gegner' = b.eigen !== b.gegner
-    ? (b.eigen > b.gegner ? 'eigen' : 'gegner')
-    : aus.ergebnis !== aus.gegner!.ergebnis
-      ? (aus.ergebnis > aus.gegner!.ergebnis ? 'eigen' : 'gegner')
-      : akt.eigenHoeherGesetzt ? 'eigen' : 'gegner';
+  const sieger = koSiegerAus(aus.gegner!.sieger, { eigen: aus.ergebnis, gegner: aus.gegner!.ergebnis }, akt.eigenHoeherGesetzt);
 
   const fortschritt = schliesseTurnierRunde(s, v, w, turnier, {
     eigenBaender: b.eigen, gegnerBaender: b.gegner, sieger,
+    ...(aus.gegner!.lp ? { lp: aus.gegner!.lp } : {}),
+    gaenge: aus.gegner!.gaenge,
     p: aus.p, wertung: aus.ergebnis, gegnerWertung: aus.gegner!.ergebnis,
-    ...(aus.gegner?.verlaengerung ? { verlaengerung: true as const } : {}),
   }, d.id);
 
   if (fortschritt.weiter) {
@@ -598,10 +595,10 @@ export function werteTurnierRundeAus(
     ? Math.round((verlauf.reduce((sum, x) => sum + x.p, 0) / verlauf.length) * 1000) / 1000
     : aus.p;
   const wertung = turnierWertung(s, v, fortschritt.platz, fortschritt.ergebnis, fortschritt.rangliste);
-  // Blessur nur beim Ausscheiden ab 2 Bändern Rückstand (Auftraggeber 2026-11-24).
+  // Blessur nur beim Ausscheiden nach deutlicher Niederlage (ADR 0034 A1, ADR 0036).
   const aerztin = anwesendeTieraerztin(s);
   const blessurBis = fortschritt.platz > 1
-    ? ziehBlessur(s.zufall.seed, startId, d, b.gegner - b.eigen, s.woche, aerztin !== null)
+    ? ziehBlessur(s.zufall.seed, startId, d, aus.gegner!.rueckstand, s.woche, aerztin !== null)
     : null;
   const abschluss = schliesseStartAb(s, zufall, start, v, d, aus.ergebnis, avgP, quelleP, fuehrung, gefuehrtVon, bed.korridor, wertung, blessurBis, aerztin?.name ?? null);
   return { weiter: false, ...abschluss };
@@ -938,10 +935,12 @@ function startErgebnis(
   zufall: Zufall,
 ): {
   readonly ergebnis: number; readonly p: number; readonly mittel: number;
-  /** Nur im Kampf: Ergebnis des Losgegners (aus diesem Kampf und bei mittlerer Führung) und der Rückstand in Bändern. */
+  /** Nur im Kampf: Ergebnis des Losgegners (aus diesem Kampf und bei mittlerer Führung), Sieger, Rückstand, Bänder bzw. LP. */
   readonly gegner?: {
-    readonly ergebnis: number; readonly mittel: number; readonly rueckstand: number;
-    readonly baender: { readonly eigen: number; readonly gegner: number }; readonly verlaengerung?: true;
+    readonly ergebnis: number; readonly mittel: number; readonly sieger: 'eigen' | 'gegner' | 'keiner'; readonly rueckstand: number;
+    readonly baender: { readonly eigen: number; readonly gegner: number };
+    readonly lp?: { readonly eigen: number; readonly gegner: number; readonly eigenMax: number; readonly gegnerMax: number };
+    readonly gaenge: number;
   };
 } {
   const a = bed.aufgabe;
@@ -972,13 +971,19 @@ function startErgebnis(
         const k = kampfBeiP(a, p);
         return {
           ergebnis: k.eigen, p, mittel: mittel.eigen,
-          gegner: { ergebnis: k.gegner, mittel: mittel.gegner, rueckstand: k.rueckstand, baender: k.baender, ...(k.verlaengerung ? { verlaengerung: true as const } : {}) },
+          gegner: {
+            ergebnis: k.gegner, mittel: mittel.gegner, sieger: k.sieger, rueckstand: k.rueckstand,
+            baender: k.baender, ...(k.lp ? { lp: k.lp } : {}), gaenge: k.gaenge,
+          },
         };
       }
       const r = kampfAusZuegen(a, ausfuehrung);
       return {
         ergebnis: r.ergebnis, p: r.p, mittel: mittel.eigen,
-        gegner: { ergebnis: r.gegner, mittel: mittel.gegner, rueckstand: r.rueckstand, baender: r.baender, ...(r.verlaengerung ? { verlaengerung: true as const } : {}) },
+        gegner: {
+          ergebnis: r.gegner, mittel: mittel.gegner, sieger: r.sieger, rueckstand: r.rueckstand,
+          baender: r.baender, ...(r.lp ? { lp: r.lp } : {}), gaenge: r.gaenge,
+        },
       };
     }
     default: return a satisfies never;

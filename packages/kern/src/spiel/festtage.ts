@@ -24,7 +24,7 @@ import {
 import { RINGREGELN, RINGREGEL_REIHENFOLGE } from './daten/minispiele.ts';
 import { WOCHEN_JE_JAHR, absoluteWoche, kalender } from './grundlagen.ts';
 import {
-  type Disziplin, DISZIPLINEN, type Jahreszeit, type Liga, type Rennklasse, type Ringregel, type SchauKlasse, type Spielstand,
+  type Disziplin, DISZIPLINEN, type Jahreszeit, type Kampfart, type Liga, type Rennklasse, type Ringregel, type SchauKlasse, type Spielstand,
   Spielfehler, type Streckenprofil, type Zielbahn,
 } from './typen.ts';
 
@@ -43,8 +43,10 @@ export interface Veranstaltung {
   readonly strecke?: Streckenprofil;
   /** Zielschießen: die Zielbahn des Festtags (`ZIELBAHNEN`). */
   readonly zielbahn?: Zielbahn;
-  /** Kampf: die Ringregel des Festtags (`RINGREGELN`). */
+  /** Kampf: die Ringregel des Festtags (`RINGREGELN`; fehlt bei neutralem K.-o.-Kampf). */
   readonly ringregel?: Ringregel;
+  /** Optionale Kampfart (z. B. Übungskampf am Kampfring; sonst aus `WETTBEWERBSMODUS[modus]`). */
+  readonly kampfart?: Kampfart;
   readonly startgebuehr: number;
   /** Preisgeld für Platz 1, 2, 3 … */
   readonly preisgeld: readonly number[];
@@ -71,8 +73,10 @@ export interface Festtag {
   readonly strecke: Streckenprofil;
   /** Zielbahn des Zielschießens an diesem Festtag. */
   readonly zielbahn: Zielbahn;
-  /** Ringregel des Kampfs an diesem Festtag. */
-  readonly ringregel: Ringregel;
+  /** Kampf-Art dieses Festtags (`spieltag` = Kampfliga mit Ringregel, `turnier` = neutrales K.-o.-Turnier, `frei` = kein Kampf). */
+  readonly kampf: FesttagDef['kampf'];
+  /** Ringregel des Kampfs an diesem Festtag (`null` bei neutralem K.-o.-Turnier oder kampffreiem Festtag). */
+  readonly ringregel: Ringregel | null;
   /**
    * Je Liga (Dorf, Regional, Königlich) die Schau – offene Klasse oder je Artklasse eine –, je Rennklasse ein Rennen und
    * ein Zielschießen.
@@ -142,8 +146,8 @@ function baueFesttag(jahr: number, def: FesttagDef): Festtag {
               break;
             case 'turnier':
               veranstaltungen.push({
-                ...gemeinsam, id: `${id}-${liga}-kampf`, disziplin, modus: 'turnier', ringregel,
-                name: `${def.name}: ${l.kampfturnier} (${RINGREGELN[ringregel].name})`,
+                ...gemeinsam, id: `${id}-${liga}-kampf`, disziplin, modus: 'turnier',
+                name: `${def.name}: ${l.kampfturnier}`,
               });
               break;
             case 'frei': break;
@@ -156,7 +160,8 @@ function baueFesttag(jahr: number, def: FesttagDef): Festtag {
   }
   return {
     id, woche, jahr, wocheImJahr: def.wocheImJahr, jahreszeit: kalender(woche).jahreszeit, name: def.name, meisterschaft,
-    klasse: def.schau, artklassen: def.schau === 'art' ? ARTKLASSEN : [], strecke, zielbahn, ringregel, veranstaltungen,
+    klasse: def.schau, artklassen: def.schau === 'art' ? ARTKLASSEN : [], strecke, zielbahn,
+    kampf: def.kampf, ringregel: def.kampf === 'spieltag' ? ringregel : null, veranstaltungen,
   };
 }
 
@@ -277,10 +282,10 @@ export function zielbahnVon(v: Pick<Veranstaltung, 'id' | 'zielbahn'>): Zielbahn
   return v.zielbahn;
 }
 
-/** Ringregel eines Kampfs (wirft bei anderen Disziplinen). */
-export function ringregelVon(v: Pick<Veranstaltung, 'id' | 'ringregel'>): Ringregel {
-  if (!v.ringregel) throw new Spielfehler('keinKampf', `${v.id} ist kein Kampf.`);
-  return v.ringregel;
+/** Ringregel eines Kampfs (`null` bei neutralem K.-o.-Kampf wie dem Kampfturnier; wirft bei anderen Disziplinen). */
+export function ringregelVon(v: Pick<Veranstaltung, 'id' | 'disziplin' | 'ringregel'>): Ringregel | null {
+  if (v.disziplin !== 'kampf') throw new Spielfehler('keinKampf', `${v.id} ist kein Kampf.`);
+  return v.ringregel ?? null;
 }
 
 /** Strecke und Rennklasse eines Rennens (wirft bei einer Schau). */

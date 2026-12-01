@@ -25,20 +25,22 @@
  */
 import { erzeugeZufall, type Zufall } from '../../zufall.ts';
 import {
-  ANSAGE, AUFLOESUNG, type FeinesZeichen, KAMPF, KAMPF_LAGE, KAMPF_PUNKTE, KAMPF_STUFEN, type KampfStufe, KOMMANDO, KOMMANDOS, type Kommando,
+  ANSAGE, AUFLOESUNG, type FeinesZeichen, KAMPF, KAMPF_KO, KAMPF_LAGE, KAMPF_PUNKTE, KAMPF_STUFEN, type KampfStufe, KOMMANDO, KOMMANDOS, type Kommando,
   type PaarungDef, RINGREGELN, type Zeichen,
 } from '../daten/minispiele.ts';
-import { type Ringregel, Spielfehler } from '../typen.ts';
+import { type Kampfart, type Ringregel, Spielfehler } from '../typen.ts';
 import { P_SAUBER } from './fuehrung.ts';
 
 // ---------------------------------------------------------------- Aufgabe
 
-/** Kampfwerte eines Drachen: Wucht je Kommando, Kraftvorrat, Erholung je Gang und Mut (0–100). */
+/** Kampfwerte eines Drachen: Wucht je Kommando, Lebenspunkte (K.-o.-Kampf), Kraftvorrat, Erholung je Gang und Mut (0–100). */
 export interface Kampfwerte {
   readonly vorstoss: number;
   readonly abwehr: number;
   readonly ausweichen: number;
   readonly odem: number;
+  /** Maximale Lebenspunkte im K.-o.-Kampf (ADR 0036; aus Konstitution und Panzerung). */
+  readonly lp: number;
   readonly kraft: number;
   readonly erholung: number;
   readonly mut: number;
@@ -58,16 +60,31 @@ export interface Neigung {
   readonly verrat: number;
 }
 
-/** Was ein Kampf braucht: Ringregel, Seed, der eigene Drache (antwortet) und der Gegner (sagt an). */
+/** Was ein Kampf braucht: Ringregel (oder `null` im neutralen K.-o.-Kampf), Seed, der eigene Drache (antwortet) und der Gegner (sagt an). */
 export interface Kampfaufgabe {
-  readonly ringregel: Ringregel;
+  readonly ringregel: Ringregel | null;
   readonly seed: number;
   readonly eigen: Kaempfer;
   readonly gegner: Kaempfer & { readonly neigung: Neigung; readonly fuehrung: number };
-  /** K.-o.-Kampf im Kampfturnier (Auftraggeber 2026-11-24): bei Bändergleichstand nach `gaenge` folgt der Verlängerungsgang. */
-  readonly ko?: true;
+  /** Kampfart (ADR 0036): `'baender'` (Standard, Kampfliga) oder `'ko'` (LP-Leiste, Turnier & Abenteuer). */
+  readonly art?: Kampfart;
   /** Zweispieler-Übungskampf (Entscheidung 2026-11-25): Beide Drachen werden selbst geführt; keine KI-Ansage, kein Ruhiges Auge. */
   readonly zweispieler?: true;
+}
+
+/** Effektive Kampfart einer Aufgabe (Standard `'baender'`). */
+export function kampfartVon(a: Pick<Kampfaufgabe, 'art'>): Kampfart {
+  return a.art ?? 'baender';
+}
+
+/** Höchste Gangzahl einer Kampfaufgabe. */
+export function maxGaengeVon(a: Pick<Kampfaufgabe, 'art'>): number {
+  const art = kampfartVon(a);
+  switch (art) {
+    case 'baender': return KAMPF.gaenge;
+    case 'ko': return KAMPF_KO.maxGaenge;
+    default: return art satisfies never;
+  }
 }
 
 /** Ein Kommando des Spielers für einen Gang; `auge`: Er hat in diesem Gang das Ruhige Auge eingesetzt. */
@@ -88,6 +105,7 @@ export interface Ansage {
 
 export interface Seite {
   readonly baender: number;
+  readonly lp: number;
   readonly kraft: number;
   readonly punkte: number;
 }
@@ -115,6 +133,8 @@ export interface Gang {
   readonly matt: { readonly eigen: boolean; readonly gegner: boolean };
   /** 1 knapp, 2 klar, 3 überlegen; 0, wenn niemand den Gang gewann. */
   readonly deutlichkeit: 0 | 1 | 2 | 3;
+  /** Verlorene Lebenspunkte in diesem Gang (K.-o.-Kampf, inkl. Streifschaden; im Bänderkampf immer 0). */
+  readonly schaden: { readonly eigen: number; readonly gegner: number };
   readonly nachher: { readonly eigen: Seite; readonly gegner: Seite };
 }
 
@@ -179,13 +199,26 @@ function stufeVon(anteil: number): KampfStufe {
   return KAMPF_STUFEN[i < 0 ? KAMPF_STUFEN.length - 1 : i]!;
 }
 
+function ringFaktor(ringregel: Ringregel | null, kommando: Kommando): number {
+  if (!ringregel) return 1;
+  const regel = RINGREGELN[ringregel];
+  return regel.kommando === kommando ? regel.faktor : 1;
+}
+
+function paarungSatz(p: PaarungDef, art: Kampfart): string {
+  switch (art) {
+    case 'baender': return p.satz;
+    case 'ko': return p.satzKo ?? p.satz;
+    default: return art satisfies never;
+  }
+}
+
 /**
  * Die Lage eines Kampfs je Kommando (für die App, vor dem Kampf und bei der Wahl): Stufen beider Drachen aus ihrer Wucht
  * mit der Ringregel, gemessen am Mittel beider. Kraft und Mut im Rückstand zeigt die App eigens.
  */
 export function kampfLage(a: Kampfaufgabe): Readonly<Record<Kommando, Lage>> {
-  const regel = RINGREGELN[a.ringregel];
-  const wert = (k: Kaempfer, c: Kommando) => k.werte[c] * (regel.kommando === c ? regel.faktor : 1);
+  const wert = (k: Kaempfer, c: Kommando) => k.werte[c] * ringFaktor(a.ringregel, c);
   const mittel = KOMMANDOS.reduce((x, c) => x + wert(a.eigen, c) + wert(a.gegner, c), 0) / (2 * KOMMANDOS.length);
   const lage = {} as Record<Kommando, Lage>;
   for (const c of KOMMANDOS) {
@@ -209,11 +242,23 @@ export function fehltKraft(k: Kaempfer, seite: Seite, kommando: Kommando): boole
 }
 
 /** Wirksamer Wert eines Kommandos: Wucht, Ringregel, Kraft und Mut im Rückstand (ohne Vorteil). */
-function wirksam(a: Kampfaufgabe, k: Kaempfer, kommando: Kommando, seite: Seite, andere: Seite): { readonly wert: number; readonly matt: boolean } {
-  const regel = RINGREGELN[a.ringregel];
-  const ring = regel.kommando === kommando ? regel.faktor : 1;
+function wirksam(
+  a: Kampfaufgabe, k: Kaempfer, andererK: Kaempfer, kommando: Kommando, seite: Seite, andere: Seite,
+): { readonly wert: number; readonly matt: boolean } {
+  const ring = ringFaktor(a.ringregel, kommando);
   const matt = fehltKraft(k, seite, kommando);
-  const rueckstand = Math.max(0, andere.baender - seite.baender);
+  const art = kampfartVon(a);
+  let rueckstand: number;
+  switch (art) {
+    case 'baender':
+      rueckstand = Math.max(0, andere.baender - seite.baender);
+      break;
+    case 'ko':
+      rueckstand = Math.max(0, andere.lp / Math.max(1, andererK.werte.lp) - seite.lp / Math.max(1, k.werte.lp)) * KAMPF.baender;
+      break;
+    default:
+      rueckstand = art satisfies never;
+  }
   const gehorsam = 1 - KAMPF.gehorsam * rueckstand * (1 - Math.min(100, Math.max(0, k.werte.mut)) / 100);
   return { wert: Math.max(0.1, k.werte[kommando] * ring * (matt ? KAMPF.matt : 1) * gehorsam), matt };
 }
@@ -224,34 +269,74 @@ function deutlichkeit(verhaeltnis: number): 0 | 1 | 2 | 3 {
   return verhaeltnis >= KAMPF.deutlich[0] ? 2 : 1;
 }
 
+/** Variabler Trefferschaden im K.-o.-Kampf nach Überlegenheit und siegreichem Kommando. */
+function trefferSchaden(verhaeltnis: number, siegerKommando: Kommando): number {
+  const roh = KAMPF_KO.schaden.basis + (verhaeltnis - KAMPF.patt) * KAMPF_KO.schaden.steigung;
+  const geklemmt = Math.min(KAMPF_KO.schaden.max, Math.max(KAMPF_KO.schaden.min, roh));
+  return Math.round(geklemmt * KAMPF_KO.kommandoFaktor[siegerKommando]);
+}
+
+/** Skalierter Streifschaden bei `standgehalten`: wirksame Angriffsstärke gegen passenden Verteidigungswert des Ziels. */
+function streifSchaden(angriffWert: number, angriffKommando: Kommando, ziel: Kaempfer): number {
+  const faktor = KAMPF_KO.streifschaden.kommandoFaktor[angriffKommando];
+  if (faktor <= 0) return 0;
+  const abwehrKey = KAMPF_KO.streifschaden.abwehrWert[angriffKommando];
+  const abwehr = Math.max(10, ziel.werte[abwehrKey]);
+  const roh = KAMPF_KO.streifschaden.basis * (angriffWert / abwehr) * faktor;
+  return Math.round(Math.min(KAMPF_KO.streifschaden.max, Math.max(KAMPF_KO.streifschaden.min, roh)));
+}
+
 interface Gangrechnung {
   readonly ausgang: Gangausgang;
   readonly vorteil: Gang['vorteil'];
   readonly wert: Gang['wert'];
   readonly matt: Gang['matt'];
   readonly deutlichkeit: Gang['deutlichkeit'];
+  readonly schaden: Gang['schaden'];
   readonly satz: string;
 }
 
-/** Löst einen Gang auf (ohne Kraft und Bänder fortzuschreiben). */
+/** Löst einen Gang auf (ohne Kraft, Bänder und LP fortzuschreiben). */
 export function loeseGang(
   a: Kampfaufgabe, eigen: Seite, gegner: Seite, mein: Kommando, sein: Kommando,
 ): Gangrechnung {
+  const art = kampfartVon(a);
   const p = paarung(mein, sein);
-  const ich = wirksam(a, a.eigen, mein, eigen, gegner);
-  const er = wirksam(a, a.gegner, sein, gegner, eigen);
+  const satz = paarungSatz(p, art);
+  const ich = wirksam(a, a.eigen, a.gegner, mein, eigen, gegner);
+  const er = wirksam(a, a.gegner, a.eigen, sein, gegner, eigen);
   const matt = { eigen: ich.matt, gegner: er.matt };
+  const nullSchaden = { eigen: 0, gegner: 0 };
   switch (p.art) {
     case 'ruhe':
-      return { ausgang: 'abgewartet', vorteil: null, wert: { eigen: ich.wert, gegner: er.wert }, matt, deutlichkeit: 0, satz: p.satz };
+      return { ausgang: 'abgewartet', vorteil: null, wert: { eigen: ich.wert, gegner: er.wert }, matt, deutlichkeit: 0, schaden: nullSchaden, satz };
     case 'vergleich': {
       const wert = {
         eigen: ich.wert * (p.vorteil === 'ich' ? KAMPF.vorteil : 1),
         gegner: er.wert * (p.vorteil === 'er' ? KAMPF.vorteil : 1),
       };
-      const d = deutlichkeit(Math.max(wert.eigen, wert.gegner) / Math.min(wert.eigen, wert.gegner));
+      const verhaeltnis = Math.max(wert.eigen, wert.gegner) / Math.min(wert.eigen, wert.gegner);
+      const d = deutlichkeit(verhaeltnis);
       const ausgang: Gangausgang = d === 0 ? 'standgehalten' : wert.eigen > wert.gegner ? 'gewonnen' : 'verloren';
-      return { ausgang, vorteil: p.vorteil, wert, matt, deutlichkeit: d, satz: p.satz };
+      let schaden: Gang['schaden'];
+      switch (art) {
+        case 'baender':
+          schaden = nullSchaden;
+          break;
+        case 'ko':
+          switch (ausgang) {
+            case 'gewonnen': schaden = { eigen: 0, gegner: trefferSchaden(verhaeltnis, mein) }; break;
+            case 'verloren': schaden = { eigen: trefferSchaden(verhaeltnis, sein), gegner: 0 }; break;
+            case 'standgehalten':
+              schaden = { eigen: streifSchaden(wert.gegner, sein, a.eigen), gegner: streifSchaden(wert.eigen, mein, a.gegner) };
+              break;
+            default: schaden = ausgang satisfies never;
+          }
+          break;
+        default:
+          schaden = art satisfies never;
+      }
+      return { ausgang, vorteil: p.vorteil, wert, matt, deutlichkeit: d, schaden, satz };
     }
     default: return p satisfies never;
   }
@@ -261,10 +346,19 @@ function punkteFuer(d: 1 | 2 | 3): number {
   return KAMPF_PUNKTE.band + KAMPF_PUNKTE.gang[d - 1]!;
 }
 
-function nachGang(k: Kaempfer, s: Seite, kommando: Kommando, ruhe: boolean, verliert: boolean, gewinnt: number): Seite {
+function nachGang(
+  art: Kampfart, k: Kaempfer, s: Seite, kommando: Kommando, ruhe: boolean, verliertBand: boolean, lpSchaden: number, gewinnt: number,
+): Seite {
   const kraft = Math.max(0, s.kraft - k.kosten[kommando]);
   const erholt = Math.min(k.werte.kraft, kraft + k.werte.erholung + (ruhe ? KAMPF.ruheErholung : 0));
-  return { baender: s.baender - (verliert ? 1 : 0), kraft: Math.round(erholt * 100) / 100, punkte: s.punkte + gewinnt };
+  switch (art) {
+    case 'baender':
+      return { baender: s.baender - (verliertBand ? 1 : 0), lp: s.lp, kraft: Math.round(erholt * 100) / 100, punkte: s.punkte + gewinnt };
+    case 'ko':
+      return { baender: s.baender, lp: Math.max(0, s.lp - lpSchaden), kraft: Math.round(erholt * 100) / 100, punkte: s.punkte + gewinnt };
+    default:
+      return art satisfies never;
+  }
 }
 
 // ---------------------------------------------------------------- Der Gegner
@@ -360,21 +454,27 @@ export interface Pilotsicht {
 export type Pilot = (sicht: Pilotsicht) => Kommando | null;
 
 function startSeite(k: Kaempfer): Seite {
-  return { baender: KAMPF.baender, kraft: k.werte.kraft, punkte: 0 };
+  return { baender: KAMPF.baender, lp: k.werte.lp, kraft: k.werte.kraft, punkte: 0 };
 }
 
 function fuehreKampf(
   a: Kampfaufgabe,
   waehle: (sicht: Pilotsicht) => { readonly kommando: Kommando; readonly gegner?: Kommando } | null,
 ): Kampfzustand {
+  const art = kampfartVon(a);
   const z = erzeugeZufall((a.seed ^ 0x6b616d70) >>> 0);
   let eigen = startSeite(a.eigen);
   let gegner = startSeite(a.gegner);
   let augeUebrig = a.zweispieler ? 0 : a.eigen.auge;
   const gaenge: Gang[] = [];
-  const maxGaenge = a.ko ? KAMPF.gaenge + KAMPF.verlaengerungMax : KAMPF.gaenge;
-  const vorbei = () => eigen.baender <= 0 || gegner.baender <= 0 || gaenge.length >= maxGaenge
-    || (!!a.ko && gaenge.length >= KAMPF.gaenge && eigen.baender !== gegner.baender);
+  const maxGaenge = maxGaengeVon(a);
+  const vorbei = (): boolean => {
+    switch (art) {
+      case 'baender': return eigen.baender <= 0 || gegner.baender <= 0 || gaenge.length >= maxGaenge;
+      case 'ko': return eigen.lp <= 0 || gegner.lp <= 0 || gaenge.length >= maxGaenge;
+      default: return art satisfies never;
+    }
+  };
   while (!vorbei()) {
     const u = Array.from({ length: ZUEGE_JE_GANG }, () => z.zahl());
     const v = vorhaben(a, gegner, gaenge, u);
@@ -397,18 +497,18 @@ function fuehreKampf(
     const r = loeseGang(a, eigen, gegner, wahl.kommando, gegnerKommando);
     const ruhe = r.ausgang === 'abgewartet';
     const gewinn = r.deutlichkeit === 0 ? 0 : punkteFuer(r.deutlichkeit);
-    eigen = nachGang(a.eigen, eigen, wahl.kommando, ruhe, r.ausgang === 'verloren', r.ausgang === 'gewonnen' ? gewinn : 0);
-    gegner = nachGang(a.gegner, gegner, gegnerKommando, ruhe, r.ausgang === 'gewonnen', r.ausgang === 'verloren' ? gewinn : 0);
+    eigen = nachGang(art, a.eigen, eigen, wahl.kommando, ruhe, r.ausgang === 'verloren', r.schaden.eigen, r.ausgang === 'gewonnen' ? gewinn : 0);
+    gegner = nachGang(art, a.gegner, gegner, gegnerKommando, ruhe, r.ausgang === 'gewonnen', r.schaden.gegner, r.ausgang === 'verloren' ? gewinn : 0);
     const gangAnsage: Ansage = a.zweispieler
       ? { grob: KOMMANDO[gegnerKommando].zeichen, fein: null, sicher: true }
       : auge ? v.wahr : v.ansage;
     gaenge.push({
       nr: gaenge.length, ansage: gangAnsage, kommando: wahl.kommando, auge, gegnerKommando, finte: a.zweispieler ? false : v.finte,
-      ausgang: r.ausgang, satz: r.satz, vorteil: r.vorteil, wert: r.wert, matt: r.matt, deutlichkeit: r.deutlichkeit,
+      ausgang: r.ausgang, satz: r.satz, vorteil: r.vorteil, wert: r.wert, matt: r.matt, deutlichkeit: r.deutlichkeit, schaden: r.schaden,
       nachher: { eigen, gegner },
     });
   }
-  return { gaenge, eigen, gegner, augeUebrig, vorbei: true, ansage: null, ergebnis: ergebnisAus(eigen, gegner) };
+  return { gaenge, eigen, gegner, augeUebrig, vorbei: true, ansage: null, ergebnis: ergebnisAus(a, eigen, gegner) };
 }
 
 /** Spielt den Kampf, bis er vorbei ist oder der Pilot `null` liefert. */
@@ -419,26 +519,56 @@ export function spieleKampf(a: Kampfaufgabe, pilot: Pilot): Kampfzustand {
   });
 }
 
-function ergebnisAus(eigen: Seite, gegner: Seite): Kampfergebnis {
-  const pe = eigen.punkte + KAMPF_PUNKTE.jeEigenesBand * eigen.baender;
-  const pg = gegner.punkte + KAMPF_PUNKTE.jeEigenesBand * gegner.baender;
-  const sieger = eigen.baender !== gegner.baender ? (eigen.baender > gegner.baender ? 'eigen' : 'gegner')
-    : pe !== pg ? (pe > pg ? 'eigen' : 'gegner') : 'keiner';
-  return {
-    sieger,
-    wertung: { eigen: pe + (sieger === 'eigen' ? KAMPF_PUNKTE.sieg : 0), gegner: pg + (sieger === 'gegner' ? KAMPF_PUNKTE.sieg : 0) },
-  };
+function ergebnisAus(a: Kampfaufgabe, eigen: Seite, gegner: Seite): Kampfergebnis {
+  const art = kampfartVon(a);
+  switch (art) {
+    case 'baender': {
+      const pe = eigen.punkte + KAMPF_PUNKTE.jeEigenesBand * eigen.baender;
+      const pg = gegner.punkte + KAMPF_PUNKTE.jeEigenesBand * gegner.baender;
+      const sieger = eigen.baender !== gegner.baender ? (eigen.baender > gegner.baender ? 'eigen' : 'gegner')
+        : pe !== pg ? (pe > pg ? 'eigen' : 'gegner') : 'keiner';
+      return {
+        sieger,
+        wertung: { eigen: pe + (sieger === 'eigen' ? KAMPF_PUNKTE.sieg : 0), gegner: pg + (sieger === 'gegner' ? KAMPF_PUNKTE.sieg : 0) },
+      };
+    }
+    case 'ko': {
+      const anteilE = eigen.lp / Math.max(1, a.eigen.werte.lp);
+      const anteilG = gegner.lp / Math.max(1, a.gegner.werte.lp);
+      const pe = Math.round((1 - anteilG) * KAMPF_KO.wertung.schadenAnteil + anteilE * KAMPF_KO.wertung.restLpAnteil);
+      const pg = Math.round((1 - anteilE) * KAMPF_KO.wertung.schadenAnteil + anteilG * KAMPF_KO.wertung.restLpAnteil);
+      let sieger: 'eigen' | 'gegner' | 'keiner';
+      if (eigen.lp > 0 && gegner.lp <= 0) sieger = 'eigen';
+      else if (gegner.lp > 0 && eigen.lp <= 0) sieger = 'gegner';
+      else if (Math.abs(anteilE - anteilG) > 1e-9) sieger = anteilE > anteilG ? 'eigen' : 'gegner';
+      else if (pe !== pg) sieger = pe > pg ? 'eigen' : 'gegner';
+      else if (eigen.punkte !== gegner.punkte) sieger = eigen.punkte > gegner.punkte ? 'eigen' : 'gegner';
+      else sieger = 'keiner';
+      return {
+        sieger,
+        wertung: { eigen: pe + (sieger === 'eigen' ? KAMPF_PUNKTE.sieg : 0), gegner: pg + (sieger === 'gegner' ? KAMPF_PUNKTE.sieg : 0) },
+      };
+    }
+    default: return art satisfies never;
+  }
+}
+
+/** Gemeinsame K.-o.-Tie-Break-Regel: `sieger`, sonst höhere Wertung, sonst höherer Setzplatz. */
+export function koSiegerAus(
+  sieger: Kampfergebnis['sieger'], wertung: { readonly eigen: number; readonly gegner: number }, eigenHoeherGesetzt: boolean,
+): 'eigen' | 'gegner' {
+  if (sieger !== 'keiner') return sieger;
+  if (wertung.eigen !== wertung.gegner) return wertung.eigen > wertung.gegner ? 'eigen' : 'gegner';
+  return eigenHoeherGesetzt ? 'eigen' : 'gegner';
 }
 
 /**
- * Sieger eines K.-o.-Kampfs (Auftraggeber 2026-11-24): mehr übrige Bänder, sonst mehr Punkte (`wertung`), bei völligem
- * Gleichstand nach `KAMPF.verlaengerungMax` entscheidet der höhere Setzplatz.
+ * Sieger eines K.-o.-Kampfs (ADR 0034, ADR 0036): `ergebnis.sieger` (Rest-LP bzw. Rest-LP-Anteil / Bänder, dann Wertung),
+ * bei völligem Gleichstand entscheidet der höhere Setzplatz.
  */
 export function koSieger(z: Kampfzustand, eigenHoeherGesetzt: boolean): 'eigen' | 'gegner' {
-  if (z.eigen.baender !== z.gegner.baender) return z.eigen.baender > z.gegner.baender ? 'eigen' : 'gegner';
   const e = z.ergebnis!;
-  if (e.wertung.eigen !== e.wertung.gegner) return e.wertung.eigen > e.wertung.gegner ? 'eigen' : 'gegner';
-  return eigenHoeherGesetzt ? 'eigen' : 'gegner';
+  return koSiegerAus(e.sieger, e.wertung, eigenHoeherGesetzt);
 }
 
 /** Höchste Wertung eines Kampfs: Sieg, jeder Gang überlegen gewonnen, kein Band verloren. */
@@ -447,7 +577,7 @@ export const KAMPF_HOECHSTWERTUNG = KAMPF_PUNKTE.sieg + KAMPF.baender * (punkteF
 /** Prüft eine Liste von Zügen (Form, Ruhiges Auge und im Zweispieler-Kampf auch das Gegner-Kommando); Grund oder `null`. */
 export function pruefeZuege(a: Kampfaufgabe, zuege: unknown): string | null {
   if (!Array.isArray(zuege)) return 'Die Kommandos fehlen.';
-  const maxGaenge = a.ko ? KAMPF.gaenge + KAMPF.verlaengerungMax : KAMPF.gaenge;
+  const maxGaenge = maxGaengeVon(a);
   if (zuege.length > maxGaenge) return `Ein Kampf hat höchstens ${maxGaenge} Gänge.`;
   let augen = 0;
   for (const z of zuege) {
@@ -528,19 +658,38 @@ export function kampfZuEnde(a: Kampfaufgabe, zuege: readonly KampfZug[], pilot: 
 
 // ---------------------------------------------------------------- Piloten
 
-/** Bewertet ein Kommando gegen eine angenommene Absicht: +1 gewonnen, −1 verloren, dazu die Deutlichkeit. */
+/** Bewertet ein Kommando gegen eine angenommene Absicht (im Bänderkampf nach Bändern, im K.-o.-Kampf nach LP-Schaden). */
 function gangwert(s: Pilotsicht, mein: Kommando, sein: Kommando): number {
   const r = loeseGang(s.aufgabe, s.eigen, s.gegner, mein, sein);
-  const rest = Math.max(0, KAMPF.gaenge - s.gang - 1);
-  // Wer vorn liegt, verliert ungern ein Band; im letzten Gang kostet Kraft nichts mehr.
-  const vorn = s.eigen.baender > s.gegner.baender ? 1.5 : 1;
-  const kraft = rest > 0 ? 0.12 * s.aufgabe.eigen.kosten[mein] : 0;
-  switch (r.ausgang) {
-    case 'gewonnen': return 1 + 0.1 * r.deutlichkeit - kraft;
-    case 'verloren': return -vorn * (1 + 0.1 * r.deutlichkeit) - kraft;
-    case 'standgehalten': return -kraft;
-    case 'abgewartet': return 0.05 - kraft;
-    default: return r.ausgang satisfies never;
+  const art = kampfartVon(s.aufgabe);
+  switch (art) {
+    case 'baender': {
+      const rest = Math.max(0, KAMPF.gaenge - s.gang - 1);
+      // Wer vorn liegt, verliert ungern ein Band; im letzten Gang kostet Kraft nichts mehr.
+      const vorn = s.eigen.baender > s.gegner.baender ? 1.5 : 1;
+      const kraft = rest > 0 ? 0.12 * s.aufgabe.eigen.kosten[mein] : 0;
+      switch (r.ausgang) {
+        case 'gewonnen': return 1 + 0.1 * r.deutlichkeit - kraft;
+        case 'verloren': return -vorn * (1 + 0.1 * r.deutlichkeit) - kraft;
+        case 'standgehalten': return -kraft;
+        case 'abgewartet': return 0.05 - kraft;
+        default: return r.ausgang satisfies never;
+      }
+    }
+    case 'ko': {
+      const eigenMax = Math.max(1, s.aufgabe.eigen.werte.lp);
+      const gegnerMax = Math.max(1, s.aufgabe.gegner.werte.lp);
+      const gegnerKo = s.gegner.lp - r.schaden.gegner <= 0;
+      const eigenKo = s.eigen.lp - r.schaden.eigen <= 0;
+      const rest = Math.max(0, KAMPF_KO.maxGaenge - s.gang - 1);
+      const kraft = rest > 0 && !gegnerKo ? 0.04 * s.aufgabe.eigen.kosten[mein] : 0;
+      const bilanz = r.schaden.gegner / gegnerMax - r.schaden.eigen / eigenMax;
+      if (gegnerKo && !eigenKo) return 2 + bilanz;
+      if (eigenKo && !gegnerKo) return -2 + bilanz - kraft;
+      if (r.ausgang === 'abgewartet') return 0.02 - kraft;
+      return bilanz - kraft;
+    }
+    default: return art satisfies never;
   }
 }
 

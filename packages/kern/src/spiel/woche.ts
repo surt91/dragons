@@ -126,7 +126,13 @@ function hoehepunkt(fest: Festtag, d: Disziplin): string {
     case 'schau': return h.schau[fest.klasse];
     case 'rennen': return h.rennen[fest.strecke];
     case 'zielschiessen': return h.zielschiessen[fest.zielbahn];
-    case 'kampf': return h.kampf.replace('{regel}', RINGREGELN[fest.ringregel].name);
+    case 'kampf':
+      switch (fest.kampf) {
+        case 'spieltag': return h.kampf.replace('{regel}', RINGREGELN[fest.ringregel!].name);
+        case 'turnier': return h.kampfturnier;
+        case 'frei': return '';
+        default: return fest.kampf satisfies never;
+      }
     default: return d satisfies never;
   }
 }

@@ -4,7 +4,7 @@
  * Regeln (simulierte Läufe in `minispiele/rennlauf.ts` und `minispiele/schiessstand.ts`). Deshalb stehen die Stellwerte
  * im Kern und nicht in der App.
  */
-import type { Ringregel, Streckenprofil, Zielbahn } from '../typen.ts';
+import type { Kampfart, Ringregel, Streckenprofil, Zielbahn } from '../id-typen.ts';
 
 // ---------------------------------------------------------------- Rennen
 
@@ -245,8 +245,8 @@ export const FEINE_ZEICHEN = {
  * `satz` erklärt die Paarung einem Menschen in einem Satz; beide Richtungen tragen denselben Satz.
  */
 export type PaarungDef =
-  | { readonly art: 'ruhe'; readonly satz: string }
-  | { readonly art: 'vergleich'; readonly vorteil: 'ich' | 'er' | 'keiner'; readonly satz: string };
+  | { readonly art: 'ruhe'; readonly satz: string; readonly satzKo?: string }
+  | { readonly art: 'vergleich'; readonly vorteil: 'ich' | 'er' | 'keiner'; readonly satz: string; readonly satzKo?: string };
 
 const SATZ = {
   vorstossVorstoss: 'Zwei Vorstöße prallen aufeinander: Die größere Wucht gewinnt.',
@@ -261,6 +261,12 @@ const SATZ = {
   odemOdem: 'Zwei Flammen treffen sich: Die stärkere Glut gewinnt.',
 } as const;
 
+const SATZ_KO = {
+  vorstossAusweichen: 'Wer ausweicht, lässt den Vorstoß ins Leere laufen und setzt im Vorbeigehen nach: Wendigkeit gegen Wucht, das Ausweichen im Vorteil.',
+  abwehrAbwehr: 'Beide decken sich und warten ab: Kein Treffer fällt, beide schöpfen Kraft.',
+  ausweichenAusweichen: 'Beide umkreisen sich und suchen eine Lücke: Der Flinkere gewinnt.',
+} as const;
+
 /**
  * Tafel der Auflösung (vorläufig, abzunehmen): ein Kreis. Ausweichen schlägt Vorstoß, Vorstoß schlägt Abwehr, Abwehr
  * schlägt Odem, Odem schlägt Ausweichen; die Gegenüber im Kreis (Vorstoß und Odem, Abwehr und Ausweichen) und gleiche
@@ -272,19 +278,19 @@ export const AUFLOESUNG = {
   vorstoss: {
     vorstoss: { art: 'vergleich', vorteil: 'keiner', satz: SATZ.vorstossVorstoss },
     abwehr: { art: 'vergleich', vorteil: 'ich', satz: SATZ.vorstossAbwehr },
-    ausweichen: { art: 'vergleich', vorteil: 'er', satz: SATZ.vorstossAusweichen },
+    ausweichen: { art: 'vergleich', vorteil: 'er', satz: SATZ.vorstossAusweichen, satzKo: SATZ_KO.vorstossAusweichen },
     odem: { art: 'vergleich', vorteil: 'keiner', satz: SATZ.vorstossOdem },
   },
   abwehr: {
     vorstoss: { art: 'vergleich', vorteil: 'er', satz: SATZ.vorstossAbwehr },
-    abwehr: { art: 'ruhe', satz: SATZ.abwehrAbwehr },
+    abwehr: { art: 'ruhe', satz: SATZ.abwehrAbwehr, satzKo: SATZ_KO.abwehrAbwehr },
     ausweichen: { art: 'vergleich', vorteil: 'keiner', satz: SATZ.abwehrAusweichen },
     odem: { art: 'vergleich', vorteil: 'ich', satz: SATZ.abwehrOdem },
   },
   ausweichen: {
-    vorstoss: { art: 'vergleich', vorteil: 'ich', satz: SATZ.vorstossAusweichen },
+    vorstoss: { art: 'vergleich', vorteil: 'ich', satz: SATZ.vorstossAusweichen, satzKo: SATZ_KO.vorstossAusweichen },
     abwehr: { art: 'vergleich', vorteil: 'keiner', satz: SATZ.abwehrAusweichen },
-    ausweichen: { art: 'vergleich', vorteil: 'keiner', satz: SATZ.ausweichenAusweichen },
+    ausweichen: { art: 'vergleich', vorteil: 'keiner', satz: SATZ.ausweichenAusweichen, satzKo: SATZ_KO.ausweichenAusweichen },
     odem: { art: 'vergleich', vorteil: 'er', satz: SATZ.ausweichenOdem },
   },
   odem: {
@@ -320,8 +326,6 @@ export const RINGREGEL_REIHENFOLGE = Object.keys(RINGREGELN) as readonly Ringreg
 /**
  * Stellwerte des Bänderkampfs (vorläufig, abzunehmen):
  * - `gaenge`: höchstens so viele Gänge; vorher endet der Kampf, wenn ein Drache alle `baender` verloren hat.
- * - `verlaengerungMax`: im K.-o.-Kampf (Kampfturnier) höchstens so viele Verlängerungsgänge, falls es nach `gaenge`
- *   nach Bändern unentschieden steht; reißt ein Band, endet der Kampf sofort (Auftraggeber 2026-11-24).
  * - `vorteil`: Faktor auf den Wert dessen, der in der Paarung im Vorteil ist. Aus dem Nachteil gewinnt ein Drache den
  *   Gang nur, wenn sein Wert mehr als `vorteil · patt` mal so groß ist: So viel Wertvorsprung schlägt gute Führung.
  * - `patt`: Ist der größere Wert weniger als so viel mal größer, halten beide stand (kein Band).
@@ -338,7 +342,6 @@ export const RINGREGEL_REIHENFOLGE = Object.keys(RINGREGELN) as readonly Ringreg
  */
 export const KAMPF = {
   gaenge: 7,
-  verlaengerungMax: 5,
   baender: 3,
   vorteil: 1.3,
   patt: 1.17,
@@ -350,6 +353,61 @@ export const KAMPF = {
   gehorsam: 0.12,
   aggression: 0.36,
   spreizung: 0.5,
+} as const;
+
+/** Anzeigenamen der Kampfarten (ADR 0036). */
+export const KAMPFART_NAMEN = {
+  baender: 'Bänderkampf',
+  ko: 'K.-o.-Kampf',
+} as const satisfies Readonly<Record<Kampfart, string>>;
+
+/** Eigenschaften und Kurztext je Kampfart (eine Wahrheit für Kern und Oberfläche, ADR 0036). */
+export interface KampfartRegelDef {
+  readonly name: string;
+  readonly kurz: string;
+  readonly mitRingregel: boolean;
+  readonly mitBaendern: boolean;
+}
+
+export const KAMPFART_REGEL = {
+  baender: {
+    name: KAMPFART_NAMEN.baender,
+    kurz: 'Drei Bänder je Drache, höchstens sieben Gänge.',
+    mitRingregel: true,
+    mitBaendern: true,
+  },
+  ko: {
+    name: KAMPFART_NAMEN.ko,
+    kurz: 'Ohne Bänder und ohne Ringregel-Bonus – gekämpft wird bis 0 LP.',
+    mitRingregel: false,
+    mitBaendern: false,
+  },
+} as const satisfies Readonly<Record<Kampfart, KampfartRegelDef>>;
+
+/**
+ * Stellwerte des K.-o.-Kampfs mit Lebenspunkten (ADR 0036, Entscheidungen des Auftraggebers 2026-12-01):
+ * - `lp`: maximale Lebenspunkte = `grund + Konstitution · jeKonstitution + Panzerung · jePanzerung` (~100–130 LP).
+ * - `schaden`: Treffer bei gewonnenem Gang = `clamp(basis + (v − KAMPF.patt) · steigung, min, max) · kommandoFaktor[k]`.
+ * - `streifschaden`: bei `standgehalten` skaliert der Streifschaden mit der wirksamen Angriffsstärke geteilt durch den
+ *   passenden Verteidigungswert des Ziels (`abwehrWert`); reine `abwehr` ist Deckung (Faktor 0).
+ * - `maxGaenge`: Sicherheits-Obergrenze; danach entscheidet der höhere verbleibende LP-Anteil.
+ * - `wertung`: Nicht-Sieg-Punkte in `[0, KAMPF_PUNKTE.sieg − 1]`, damit `kampfwertung` (`>= 100` = Sieg) bruchfrei bleibt.
+ */
+export const KAMPF_KO = {
+  lp: { grund: 80, jeKonstitution: 0.4, jePanzerung: 0.2 },
+  schaden: { basis: 22, steigung: 32, min: 16, max: 52 },
+  kommandoFaktor: { vorstoss: 1.08, abwehr: 0.88, ausweichen: 0.96, odem: 1.08 } as const satisfies Readonly<Record<Kommando, number>>,
+  streifschaden: {
+    basis: 6,
+    min: 2,
+    max: 12,
+    abwehrWert: { vorstoss: 'abwehr', abwehr: 'abwehr', ausweichen: 'ausweichen', odem: 'abwehr' } as const satisfies Readonly<Record<Kommando, Kommando>>,
+    kommandoFaktor: { vorstoss: 1.0, abwehr: 0, ausweichen: 0.75, odem: 1.0 } as const satisfies Readonly<Record<Kommando, number>>,
+  },
+  maxGaenge: 15,
+  wertung: { schadenAnteil: 60, restLpAnteil: 35 },
+  blessurAbGegnerLpAnteil: 0.5,
+  blessurStarkAbGegnerLpAnteil: 0.75,
 } as const;
 
 /** Stufen der Lage im Kampf (App: „Vorstoß: du stark · er mittel“), schwächste zuerst. */
@@ -439,11 +497,11 @@ export const FUEHRUNG = {
  */
 export type ProbenKulisse = 'schlucht' | 'ranken' | 'steinkreis' | 'brandung' | 'firn' | 'gruft';
 
-/** Welches Minispiel eine Probe kürzt und wie: ein Rennen auf den ersten Sekunden, ein Zielschießen mit wenigen Zielen oder ein Bänderkampf. */
+/** Welches Minispiel eine Probe kürzt und wie: ein Rennen auf den ersten Sekunden, ein Zielschießen mit wenigen Zielen oder ein Kampf. */
 export type ProbenAufgabeDef =
   | { readonly disziplin: 'rennen'; readonly strecke: Streckenprofil; readonly dauer: number }
   | { readonly disziplin: 'zielschiessen'; readonly zielbahn: Zielbahn; readonly ziele: number }
-  | { readonly disziplin: 'kampf'; readonly ringregel: Ringregel };
+  | { readonly disziplin: 'kampf'; readonly ringregel: Ringregel | null; readonly art: Kampfart };
 
 /** Disziplinen, in denen es eine kurze Probe gibt (abgeleitet aus `ProbenAufgabeDef`). */
 export type ProbenDisziplin = ProbenAufgabeDef['disziplin'];
@@ -451,15 +509,15 @@ export type ProbenDisziplin = ProbenAufgabeDef['disziplin'];
 /**
  * Kulissen der Proben (vorläufig, abzunehmen): eine Schlucht durchfliegen (Rennen auf den engen Toren des Bergpasses,
  * rund die Hälfte des Sprints), Dornenranken hoch am Torbogen wegbrennen (drei Weitziele) und am Steinkreis gegen
- * einen wilden Wyvern bestehen (Kampfprobe, ADR 0032).
+ * einen wilden Wyvern bzw. in der Gruft gegen Grauschwinge bestehen (K.-o.-Kampfprobe, ADR 0032, ADR 0036).
  */
 export const PROBEN_KULISSEN = {
   schlucht: { name: 'Durch die Schlucht', aufgabe: { disziplin: 'rennen', strecke: 'bergpass', dauer: 14 } },
   ranken: { name: 'Ranken wegbrennen', aufgabe: { disziplin: 'zielschiessen', zielbahn: 'weite', ziele: 3 } },
-  steinkreis: { name: 'Am Steinkreis bestehen', aufgabe: { disziplin: 'kampf', ringregel: 'baenderjagd' } },
+  steinkreis: { name: 'Am Steinkreis bestehen', aufgabe: { disziplin: 'kampf', ringregel: null, art: 'ko' } },
   brandung: { name: 'Über die Brandung', aufgabe: { disziplin: 'rennen', strecke: 'sprint', dauer: 12 } },
   firn: { name: 'Den Firn schmelzen', aufgabe: { disziplin: 'zielschiessen', zielbahn: 'kruege', ziele: 3 } },
-  gruft: { name: 'Vor Grauschwinge bestehen', aufgabe: { disziplin: 'kampf', ringregel: 'baenderjagd' } },
+  gruft: { name: 'Vor Grauschwinge bestehen', aufgabe: { disziplin: 'kampf', ringregel: null, art: 'ko' } },
 } as const satisfies Readonly<Record<ProbenKulisse, { readonly name: string; readonly aufgabe: ProbenAufgabeDef }>>;
 
 /**

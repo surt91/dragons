@@ -265,7 +265,7 @@ export function spielplan(stand: Spielstand, liga: Liga, jahr: number = kalender
     const zustand: SpielplanEintrag['zustand'] = e ? 'gespielt' : v.woche < stand.woche ? 'ohneUns' : v.woche === stand.woche ? 'offen' : 'kommt';
     return {
       spieltag: runde, festtagId: f.id, festtag: f.name, woche: f.woche, wocheImJahr: f.wocheImJahr, veranstaltungId: v.id,
-      ringregel: f.ringregel, gegner: ligaGegner(stand.zufall.seed, v), zustand,
+      ringregel: f.ringregel!, gegner: ligaGegner(stand.zufall.seed, v), zustand,
       ergebnis: e ? { ausgang: eigenerLigaausgang(e), baender: e.zweikampf?.baender ?? null, drachenId: e.drachenId, startId: e.startId } : null,
     };
   });

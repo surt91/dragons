@@ -16,13 +16,13 @@ import type { ErbkrankheitId } from '../daten/erbkrankheiten.ts';
 import type { AllelId, Genom, Geschlecht, LocusId } from '../genetik/typen.ts';
 import type { Artanteile } from '../kreuzbarkeit.ts';
 import {
-  DISZIPLINEN, LEISTUNGSATTRIBUTE, type Bindungsstufe, type Disziplin, type EigenheitId, type Jahreszeit,
-  type Leistungsattribut, type Liga, type Rennklasse, type Ringregel, type Streckenprofil, type Zielbahn,
+  DISZIPLINEN, KAMPFARTEN, LEISTUNGSATTRIBUTE, type Bindungsstufe, type Disziplin, type EigenheitId, type Jahreszeit,
+  type Kampfart, type Leistungsattribut, type Liga, type Rennklasse, type Ringregel, type Streckenprofil, type Zielbahn,
 } from './id-typen.ts';
 
 export {
-  DISZIPLINEN, LEISTUNGSATTRIBUTE, type Bindungsstufe, type Disziplin, type EigenheitId, type Jahreszeit,
-  type Leistungsattribut, type Liga, type Rennklasse, type Ringregel, type Streckenprofil, type Zielbahn,
+  DISZIPLINEN, KAMPFARTEN, LEISTUNGSATTRIBUTE, type Bindungsstufe, type Disziplin, type EigenheitId, type Jahreszeit,
+  type Kampfart, type Leistungsattribut, type Liga, type Rennklasse, type Ringregel, type Streckenprofil, type Zielbahn,
 };
 
 /**
@@ -507,6 +507,12 @@ export interface TurnierMatch {
   readonly teilnehmer: readonly [number, number];
   readonly sieger?: 0 | 1;
   readonly baender?: readonly [number, number];
+  /** Verbleibende Lebenspunkte beider Seiten am Ende im K.-o.-Kampf (ADR 0036; fehlt in älteren Bänder-Turnieren). */
+  readonly lp?: readonly [number, number];
+  /** Maximale Lebenspunkte beider Seiten im K.-o.-Kampf (ADR 0036). */
+  readonly lpMax?: readonly [number, number];
+  /** Anzahl der Gänge im K.-o.-Kampf (ADR 0036). */
+  readonly gaenge?: number;
   readonly verlaengerung?: true;
 }
 
@@ -517,6 +523,14 @@ export interface TurnierVerlaufEintrag {
   readonly gegner: number;
   readonly eigenBaender: number;
   readonly gegnerBaender: number;
+  /** Lebenspunkte am Ende im K.-o.-Kampf (ADR 0036; fehlt in älteren Spielständen). */
+  readonly lp?: {
+    readonly eigen: number;
+    readonly gegner: number;
+    readonly eigenMax: number;
+    readonly gegnerMax: number;
+  };
+  readonly gaenge?: number;
   readonly p: number;
   readonly wertung: number;
   readonly gegnerWertung: number;

@@ -175,7 +175,7 @@ function probenVeranstaltung(stand: Spielstand, d: Drache, kennung: string, def:
     case 'rennen':
       return { ...basis, id: `${kennung}-rennen`, disziplin: 'rennen', strecke: def.strecke, rennklasse: rennklasseVon(phaenotypVon(d)) };
     case 'zielschiessen': return { ...basis, id: `${kennung}-zielschiessen`, disziplin: 'zielschiessen', zielbahn: def.zielbahn };
-    case 'kampf': return { ...basis, id: `${kennung}-kampf`, disziplin: 'kampf', ringregel: def.ringregel };
+    case 'kampf': return { ...basis, id: `${kennung}-kampf`, disziplin: 'kampf', ...(def.ringregel ? { ringregel: def.ringregel } : {}) };
     default: return def satisfies never;
   }
 }
@@ -255,6 +255,7 @@ function disziplinProbe(stand: Spielstand, lage: ProbenLage, kulisse: ProbenKuli
         : 0.45;
       const aufgabe: Kampfaufgabe = {
         ringregel: def.ringregel,
+        art: def.art,
         seed: kampfSeed,
         eigen,
         gegner: {

@@ -5,7 +5,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import {
-  AUFLOESUNG, CHAMPION_SIEGE, KAMPF, KAMPFLIGA, KOMMANDO, KOMMANDOS, type Kampfaufgabe, type Kommando, LIGEN, NENNUNGSLIMIT,
+  AUFLOESUNG, CHAMPION_SIEGE, KAMPF, KAMPF_KO, KAMPFLIGA, KOMMANDO, KOMMANDOS, type Kampfaufgabe, type Kommando, LIGEN, NENNUNGSLIMIT,
   RIVALEN_MIT_GESICHT, SELBST_GEFUEHRT_JE_FESTTAG, SPIELTAG_WOCHEN, TURNIER_PAARUNGEN, TURNIERRUNDE, TURNIERRUNDEN,
   type Spielstand, type TurnierErgebnis, WETTBEWERBSMODUS, anschlagbrett, belegtNennung, bereiteStartVor, deserialisiere,
   ehrentitel, einerJeGestuet, festtageImJahr, kampf, kampfVerlauf, koSieger, ligatabelle, ligatabelleBisWoche, nennungen,
@@ -49,9 +49,9 @@ function mitKaempfern(seed = 10, anzahl = 5): { s: Spielstand; ids: string[] } {
   return { s, ids };
 }
 
-function kaempfer(w: number): kampf.Kaempfer {
+function kaempfer(w: number, lp = 110): kampf.Kaempfer {
   return {
-    werte: { vorstoss: w, abwehr: w, ausweichen: w, odem: w, kraft: 100, erholung: 10, mut: 50 },
+    werte: { vorstoss: w, abwehr: w, ausweichen: w, odem: w, lp, kraft: 100, erholung: 10, mut: 50 },
     kosten: { vorstoss: KOMMANDO.vorstoss.kosten, abwehr: KOMMANDO.abwehr.kosten, ausweichen: KOMMANDO.ausweichen.kosten, odem: KOMMANDO.odem.kosten },
     auge: 0,
   };
@@ -59,9 +59,9 @@ function kaempfer(w: number): kampf.Kaempfer {
 
 function koAufgabe(seed: number, eigen: kampf.Kaempfer, gegner: kampf.Kaempfer, gewichte?: Partial<Record<Kommando, number>>): Kampfaufgabe {
   return {
-    ringregel: 'draengen',
+    ringregel: null,
+    art: 'ko',
     seed,
-    ko: true,
     eigen,
     gegner: {
       ...gegner,
@@ -160,40 +160,31 @@ describe('Setzliste und Paarungen', () => {
   });
 });
 
-describe('Verlängerungsgang und K.-o.-Tiebreak', () => {
-  it('nach 7 unentschiedenen Gängen folgt im K.-o.-Modus ein Verlängerungsgang bis zum nächsten Band; bei Cap entscheidet Wertung, dann Setzplatz', () => {
-    // 7x Unentschieden (abwehr vs abwehr bei exakt gleichen Werten), danach Cap nach 5 Verlängerungsgängen
+describe('K.-o.-Modus mit Lebenspunkten und Tiebreak', () => {
+  it('endet bei LP <= 0 oder nach KAMPF_KO.maxGaenge; bei Cap entscheiden Rest-LP-Anteil, Wertung, dann Setzplatz', () => {
+    // 15x Abwarten (abwehr vs abwehr bei exakt gleichen Werten) → Cap nach maxGaenge, volle LP auf beiden Seiten
     const aCap = koAufgabe(1, kaempfer(60), kaempfer(60), { abwehr: 1 });
-    const zCap = kampfVerlauf(aCap, Array.from({ length: KAMPF.gaenge + KAMPF.verlaengerungMax }, () => ({ kommando: 'abwehr' as const })));
+    const zCap = kampfVerlauf(aCap, Array.from({ length: KAMPF_KO.maxGaenge }, () => ({ kommando: 'abwehr' as const })));
     expect(zCap.vorbei).toBe(true);
-    expect(zCap.gaenge).toHaveLength(KAMPF.gaenge + KAMPF.verlaengerungMax);
-    expect(zCap.eigen.baender).toBe(KAMPF.baender);
-    expect(zCap.gegner.baender).toBe(KAMPF.baender);
+    expect(zCap.gaenge).toHaveLength(KAMPF_KO.maxGaenge);
+    expect(zCap.eigen.lp).toBe(110);
+    expect(zCap.gegner.lp).toBe(110);
     expect(koSieger(zCap, true)).toBe('eigen');
     expect(koSieger(zCap, false)).toBe('gegner');
 
-    // Reißt in Verlängerungsgang 1 ein Band ab (Sieger-Kommando gegen Abwehr), endet der Kampf sofort
+    // Wiederholte Treffer (Sieger-Kommando gegen Abwehr) bringen den Gegner auf 0 LP und beenden den Kampf vor maxGaenge
     const siegGegenAbwehr = KOMMANDOS.find((k) => {
       const p = AUFLOESUNG[k].abwehr;
       return p.art === 'vergleich' && p.vorteil === 'ich';
     })!;
-    const zSudden = kampfVerlauf(
-      aCap,
-      [
-        ...Array.from({ length: KAMPF.gaenge }, () => ({ kommando: 'abwehr' as const })),
-        { kommando: siegGegenAbwehr },
-      ],
-    );
-    expect(zSudden.vorbei).toBe(true);
-    expect(zSudden.gaenge).toHaveLength(KAMPF.gaenge + 1);
-    expect(zSudden.eigen.baender).toBe(KAMPF.baender);
-    expect(zSudden.gegner.baender).toBe(KAMPF.baender - 1);
-    expect(koSieger(zSudden, false)).toBe('eigen');
+    const zKo = spieleKampf(aCap, () => siegGegenAbwehr);
+    expect(zKo.vorbei).toBe(true);
+    expect(zKo.gegner.lp).toBe(0);
+    expect(zKo.eigen.lp).toBe(110);
+    expect(zKo.gaenge.length).toBeLessThan(KAMPF_KO.maxGaenge);
+    expect(koSieger(zKo, false)).toBe('eigen');
 
-    // Bei Bandgleichstand zählt vor dem Setzplatz die höhere Wertung
-    const sim = spieleKampf(koAufgabe(3, kaempfer(60), kaempfer(60), { abwehr: 1 }), () => 'abwehr');
-    expect(sim.vorbei).toBe(true);
-    expect(sim.gaenge.length).toBeLessThanOrEqual(KAMPF.gaenge + KAMPF.verlaengerungMax);
+    // Bei LP-Gleichstand zählt vor dem Setzplatz die höhere Wertung
     const zEigenWertung = { ...zCap, ergebnis: { ...zCap.ergebnis!, wertung: { eigen: 50, gegner: 40 } } };
     expect(koSieger(zEigenWertung, false)).toBe('eigen');
   });
@@ -230,8 +221,9 @@ describe('Rundenfortschritt, Zwischenspeichern und Ergebnis', () => {
       const vb = startvorbereitung(s, startId);
       expect(vb.aufgabe.disziplin).toBe('kampf');
       if (vb.aufgabe.disziplin !== 'kampf') throw new Error('kein Kampf');
-      // Jede Runde startet mit voller Ausgangs-Kraft und Bändern, Turnier-K.O.-Flag ist gesetzt
-      expect(vb.aufgabe.aufgabe.ko).toBe(true);
+      // Jede Runde startet mit voller Ausgangs-Kraft und LP, neutral im K.-o.-Modus (ADR 0036)
+      expect(vb.aufgabe.aufgabe.art).toBe('ko');
+      expect(vb.aufgabe.aufgabe.ringregel).toBeNull();
       expect(vb.start.turnier?.runde).toBe(erwarteteRunde);
       const kampfSim = spieleKampf(vb.aufgabe.aufgabe, erzeugePilot('ideal', 77));
       expect(koSieger(kampfSim, true)).toBe('eigen');
@@ -250,6 +242,11 @@ describe('Rundenfortschritt, Zwischenspeichern und Ergebnis', () => {
         expect(erg.ergebnis.platz).toBe(1);
         expect(erg.ergebnis.turnier?.ausgeschiedenIn).toBeUndefined();
         expect(erg.ergebnis.turnier?.spiele).toHaveLength(7);
+        for (const m of erg.ergebnis.turnier!.spiele) {
+          expect(m.lp).toBeDefined();
+          expect(m.lpMax).toBeDefined();
+          expect(m.gaenge).toBeGreaterThan(0);
+        }
         expect(schonungsGrund(s, id)).toBeNull();
       }
     }
@@ -301,13 +298,12 @@ describe('Rundenfortschritt, Zwischenspeichern und Ergebnis', () => {
     expect(gefundenerAusschnitt).toBe(true);
   });
 
-  it('Ausscheiden im Viertelfinale beendet das Turnier (Platz 5), simuliert Restbaum und schont nur bei Rückstand >= 2 Bändern', () => {
-    // Mehrere Seeds, sodass schwache Kämpfer mit >=2 bzw. <=1 Band Rückstand ausscheiden
+  it('Ausscheiden im Viertelfinale beendet das Turnier (Platz 5), simuliert Restbaum und schont nur bei deutlicher K.-o.-Niederlage', () => {
     let klarVerlorenBlessuren = 0;
     let knappVerlorenBlessuren = 0;
     let ersterAus: TurnierErgebnis | null = null;
     const tag = turnierTag(1);
-    for (let seed = 30; seed < 70; seed++) {
+    for (let seed = 30; seed < 80; seed++) {
       const { stand: schwach, id } = fuegeTierHinzu(
         { ...reich(leeresGestuet(seed)), woche: tag.woche },
         { art: 'funkendrache', geschlecht: 'weiblich', alter: 20, entwicklung: 1 },
@@ -322,10 +318,10 @@ describe('Rundenfortschritt, Zwischenspeichern und Ergebnis', () => {
       const aus = werteTurnierRundeAus(vor.stand, vor.vorbereitung.start.id, { zuege });
       if (aus.weiter) continue;
       ersterAus ??= aus.ergebnis.turnier ?? null;
-      const diff = simSchwach.gegner.baender - simSchwach.eigen.baender;
+      const gegnerAnteil = simSchwach.gegner.lp / Math.max(1, a.gegner.werte.lp);
       const geschont = schonungsGrund(aus.stand, id) !== null;
-      if (diff >= 2 && geschont) klarVerlorenBlessuren++;
-      if (diff <= 1 && geschont) knappVerlorenBlessuren++;
+      if (gegnerAnteil >= KAMPF_KO.blessurAbGegnerLpAnteil && geschont) klarVerlorenBlessuren++;
+      if (gegnerAnteil < KAMPF_KO.blessurAbGegnerLpAnteil && geschont) knappVerlorenBlessuren++;
       if (aus.ergebnis.turnier?.ausgeschiedenIn === 'viertelfinale') {
         expect(aus.ergebnis.platz).toBe(5);
         expect(aus.ergebnis.turnier.spiele).toHaveLength(7);

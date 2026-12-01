@@ -67,6 +67,7 @@ export const EINLADUNG = {
       kruege: 'Am Schießstand warten diesmal Tonkrüge, und das Scheppern hört man bis ins Dorf.',
     },
     kampf: 'Im Kampfring wird diesmal nach der Regel „{regel}“ gekämpft. Die Bänder sind schon genäht.',
+    kampfturnier: 'Im Kampfring steht diesmal das große K.-o.-Turnier an – ganz ohne Bänder, bis zum letzten Gang.',
   },
   schluss: [
     'Wir freuen uns auf dich und deine Drachen.',
@@ -81,6 +82,7 @@ export const EINLADUNG = {
     readonly rennen: Readonly<Record<Streckenprofil, string>>;
     readonly zielschiessen: Readonly<Record<Zielbahn, string>>;
     readonly kampf: string;
+    readonly kampfturnier: string;
   };
   readonly schluss: readonly [string, ...string[]];
   readonly gruss: string;

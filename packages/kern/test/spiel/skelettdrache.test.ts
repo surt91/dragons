@@ -70,6 +70,8 @@ describe('Skelettdrachen-Quest (Grauschwinge, ADR 0032)', () => {
     expect(probe0?.art).toBe('disziplin');
     if (probe0?.art !== 'disziplin' || probe0.disziplin !== 'kampf') throw new Error('Kampfprobe erwartet');
     expect(probe0.schwierigkeit).toBe(GRAUSCHWINGE_KAMPF.basisSchwierigkeit);
+    expect(probe0.aufgabe.art).toBe('ko');
+    expect(probe0.aufgabe.ringregel).toBeNull();
     expect(probe0.aufgabe.gegner.fuehrung).toBeCloseTo(GRAUSCHWINGE_KAMPF.basisFuehrung, 5);
 
     // Alle sechs Bannstücke 1–6 an der Werkbank lösen, danach Abstieg in die Gruft
@@ -95,9 +97,11 @@ describe('Skelettdrachen-Quest (Grauschwinge, ADR 0032)', () => {
     const probe = ausflugsProbe(s, 0);
     if (probe?.art !== 'disziplin' || probe.disziplin !== 'kampf') throw new Error('Kampfprobe erwartet');
 
-    // Bestmöglicher Pilot spielt gegen geschwächten Grauschwinge
+    // Bestmöglicher Pilot spielt gegen geschwächten Grauschwinge im K.-o.-Modus
     const verlauf = kampf.spieleKampf(probe.aufgabe, kampf.erzeugePilot('ideal', probe.seed));
     expect(verlauf.ergebnis?.wertung.eigen ?? 0).toBeGreaterThanOrEqual(KAMPF_PUNKTE.sieg);
+    expect(verlauf.gegner.lp).toBe(0);
+    expect(verlauf.eigen.lp).toBeGreaterThan(0);
     const zuege = verlauf.gaenge.map((g) => ({ kommando: g.kommando, ...(g.auge ? { auge: true as const } : {}) }));
 
     const ende = waehleImAusflug(s, 0, { zuege });

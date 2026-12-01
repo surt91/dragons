@@ -31,7 +31,7 @@ import {
   type KorridorEinfluss, type Minispielaufgabe, direktesErgebnis, kampfAusZuegen, korridorEinfluesse, schauErgebnis, startbedingungen,
 } from './wettbewerb-wertung.ts';
 import {
-  ANLAGEN, type AnlageId, DISZIPLINEN, type Disziplin, type Drache, type Ereignis, type Korridor, type Personal, type Rennklasse,
+  ANLAGEN, type AnlageId, DISZIPLINEN, type Disziplin, type Drache, type Ereignis, type Kampfart, type Korridor, type Personal, type Rennklasse,
   type Ringregel, type Spielstand, Spielfehler, type Streckenprofil, type Zielbahn,
 } from './typen.ts';
 import { einsatzGrund } from './unterwegs.ts';
@@ -122,7 +122,13 @@ export type Uebungsziel =
   | { readonly disziplin: 'schau' }
   | { readonly disziplin: 'rennen'; readonly strecke: Streckenprofil }
   | { readonly disziplin: 'zielschiessen'; readonly zielbahn: Zielbahn }
-  | { readonly disziplin: 'kampf'; readonly ringregel: Ringregel; readonly gegnerId: string | null; readonly fuehrung?: GegnerFuehrung };
+  | {
+    readonly disziplin: 'kampf';
+    readonly art?: Kampfart;
+    readonly ringregel: Ringregel | null;
+    readonly gegnerId: string | null;
+    readonly fuehrung?: GegnerFuehrung;
+  };
 
 /** Was man in einer Disziplin üben kann: die Schau, jede Strecke, jede Zielbahn bzw. jede Ringregel (Gegner noch offen). */
 export function uebungsziele(d: Disziplin): Uebungsziel[] {
@@ -130,7 +136,7 @@ export function uebungsziele(d: Disziplin): Uebungsziel[] {
     case 'schau': return [{ disziplin: 'schau' }];
     case 'rennen': return (Object.keys(STRECKENPROFILE) as Streckenprofil[]).map((strecke) => ({ disziplin: 'rennen', strecke }));
     case 'zielschiessen': return ZIELBAHN_REIHENFOLGE.map((zielbahn) => ({ disziplin: 'zielschiessen', zielbahn }));
-    case 'kampf': return RINGREGEL_REIHENFOLGE.map((ringregel) => ({ disziplin: 'kampf', ringregel, gegnerId: null, fuehrung: 'ki' }));
+    case 'kampf': return RINGREGEL_REIHENFOLGE.map((ringregel) => ({ disziplin: 'kampf', art: 'baender', ringregel, gegnerId: null, fuehrung: 'ki' }));
     default: return d satisfies never;
   }
 }
@@ -212,7 +218,18 @@ function uebungsVeranstaltung(stand: Spielstand, d: Drache, ziel: Uebungsziel, l
       return { ...basis, id: `${kennung}-rennen-${ziel.strecke}`, disziplin: 'rennen', strecke: ziel.strecke, rennklasse };
     }
     case 'zielschiessen': return { ...basis, id: `${kennung}-zielschiessen-${ziel.zielbahn}`, disziplin: 'zielschiessen', zielbahn: ziel.zielbahn };
-    case 'kampf': return { ...basis, id: `${kennung}-kampf-${ziel.ringregel}`, disziplin: 'kampf', ringregel: ziel.ringregel };
+    case 'kampf': {
+      const art: Kampfart = ziel.art ?? 'baender';
+      switch (art) {
+        case 'baender': {
+          const r = ziel.ringregel ?? 'draengen';
+          return { ...basis, id: `${kennung}-kampf-${r}`, disziplin: 'kampf', kampfart: 'baender', ringregel: r };
+        }
+        case 'ko':
+          return { ...basis, id: `${kennung}-kampf-ko`, disziplin: 'kampf', kampfart: 'ko' };
+        default: return art satisfies never;
+      }
+    }
     default: return ziel satisfies never;
   }
 }

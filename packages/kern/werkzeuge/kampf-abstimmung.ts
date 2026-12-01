@@ -23,6 +23,7 @@ const SEEDS = zahl('--seeds', 60);
 const FUEHRUNG = zahl('--fuehrung', 0.6);
 const KREUZ = process.argv.includes('--kreuz');
 const LIGA = process.argv.includes('--liga');
+const KO = process.argv.includes('--ko');
 const PILOTEN = ['zufall', 'sauber', 'aufmerksam', 'ideal'] as const;
 type Pilotname = (typeof PILOTEN)[number];
 
@@ -45,9 +46,14 @@ const leer = (): Messung => ({ siege: 0, n: 0, gaenge: 0, stand: 0, finten: 0, l
 
 function messe(eigen: SpielArt, gegner: SpielArt, faktor = 1): Record<Pilotname, Messung> {
   const m = Object.fromEntries(PILOTEN.map((p) => [p, leer()])) as Record<Pilotname, Messung>;
-  for (const ringregel of RINGREGEL_REIHENFOLGE) {
-    for (let seed = 1; seed <= SEEDS; seed++) {
-      const a = probeKampfaufgabe({ seed, ringregel, eigen: schwaecher(NPC_ARTWERTE[eigen], faktor), gegnerart: gegner, fuehrung: FUEHRUNG });
+  const regeln = KO ? [null] as const : RINGREGEL_REIHENFOLGE;
+  const anzahl = KO ? SEEDS * RINGREGEL_REIHENFOLGE.length : SEEDS;
+  for (const ringregel of regeln) {
+    for (let seed = 1; seed <= anzahl; seed++) {
+      const a = probeKampfaufgabe({
+        seed, ringregel, eigen: schwaecher(NPC_ARTWERTE[eigen], faktor), gegnerart: gegner, fuehrung: FUEHRUNG,
+        ...(KO ? { art: 'ko' as const } : {}),
+      });
       for (const p of PILOTEN) {
         const z = kampf.simuliereKampf(a, pilot(p, seed * 7 + 1));
         const x = m[p];

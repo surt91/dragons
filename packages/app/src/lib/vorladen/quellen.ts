@@ -62,7 +62,7 @@ export function standTeile(stand: Spielstand, szene: Szene | null): string[] {
     ...objekte.flatMap((o) => (o.art === 'drache' ? [o.aussehen] : [])),
   ];
   const eier = [...Object.values(stand.eier).map(eiAussehen), ...objekte.flatMap((o) => (o.art === 'ei' ? [o.ei] : []))];
-  return [...new Set([...drachen.flatMap(teilDateienFuer), ...eier.flatMap(teilDateienFuerEi)])];
+  return [...new Set([...drachen.flatMap((a) => teilDateienFuer(a)), ...eier.flatMap((e) => teilDateienFuerEi(e))])];
 }
 
 /** Erste Woche der nächsten Jahreszeit. */

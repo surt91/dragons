@@ -36,6 +36,8 @@ export interface BildOptionen {
   rand?: number;
   /** Pixeldichte; Standard: Gerätedichte, höchstens 2. */
   dichte?: number;
+  /** Skelett-Teilesatz statt lebender Drachentexturen nutzen (Grauschwinge). */
+  skelett?: boolean;
 }
 
 export type Groesse = 'mini' | 'klein' | 'mittel' | 'gross' | 'buehne';
@@ -57,6 +59,7 @@ function aufgeloest(o: BildOptionen): Required<BildOptionen> {
     bodenschatten: o.bodenschatten ?? true,
     rand: o.rand ?? Math.round(Math.min(o.breite, o.hoehe) * 0.06),
     dichte,
+    skelett: o.skelett ?? false,
   };
 }
 
@@ -67,11 +70,11 @@ const TEILBEDARF_GRENZE = 200;
 const teilBedarf = new Map<string, readonly string[]>();
 
 /** Lädt die Teile, die ein Bild dieses Drachen braucht; schon geladene kosten nichts. */
-function teileBereit(a: Aussehen): Promise<void> {
-  const s = stabilerSchluessel(a);
+function teileBereit(a: Aussehen, skelett = false): Promise<void> {
+  const s = `${skelett ? 'S|' : ''}${stabilerSchluessel(a)}`;
   let dateien = teilBedarf.get(s);
   if (!dateien) {
-    dateien = teilDateienFuer(a);
+    dateien = teilDateienFuer(a, { skelett });
     teilBedarf.set(s, dateien);
     if (teilBedarf.size > TEILBEDARF_GRENZE) teilBedarf.delete(teilBedarf.keys().next().value!);
   }
@@ -85,8 +88,8 @@ function eiVorbereitet(ei: EiAussehen): Promise<void> {
 }
 
 /** Vor dem Zeichnen eines Drachen: Muster im Worker und Teile im Renderer. */
-function drachenVorbereitet(a: Aussehen, vorrang: Vorrang): Promise<void> {
-  return Promise.all([musterVorab(a, vorrang), teileBereit(a)]).then(() => undefined);
+function drachenVorbereitet(a: Aussehen, vorrang: Vorrang, skelett = false): Promise<void> {
+  return Promise.all([musterVorab(a, vorrang), teileBereit(a, skelett)]).then(() => undefined);
 }
 
 // ------------------------------------------------------------------ Warteschlange
@@ -98,13 +101,13 @@ const planer = new Zeitplaner<DrachenRenderer>({ kontext: standardRenderer, sche
  * Auftrag für einen Drachen: Sein Muster wird vorher im Worker gerechnet (der Auftrag bleibt kurz), seine Teile geladen.
  * Geht der Kontext unterwegs verloren, beginnt alles nach seiner Rückkehr von vorn.
  */
-function schritteFuerDrachen<T>(vorrang: Vorrang, aussehen: Aussehen, schritte: Schritte<DrachenRenderer, T>): Promise<T> {
-  return mitGrafik(() => drachenVorbereitet(aussehen, vorrang).then(() => planer.einreihen(vorrang, schritte)));
+function schritteFuerDrachen<T>(vorrang: Vorrang, aussehen: Aussehen, schritte: Schritte<DrachenRenderer, T>, skelett = false): Promise<T> {
+  return mitGrafik(() => drachenVorbereitet(aussehen, vorrang, skelett).then(() => planer.einreihen(vorrang, schritte)));
 }
 
 /** Ein Renderaufruf für einen Drachen, in einem Schritt. */
-function einreihenFuerDrachen<T>(vorrang: Vorrang, aussehen: Aussehen, auftrag: (r: DrachenRenderer) => T): Promise<T> {
-  return schritteFuerDrachen(vorrang, aussehen, (r) => einSchritt(() => auftrag(r)));
+function einreihenFuerDrachen<T>(vorrang: Vorrang, aussehen: Aussehen, auftrag: (r: DrachenRenderer) => T, skelett = false): Promise<T> {
+  return schritteFuerDrachen(vorrang, aussehen, (r) => einSchritt(() => auftrag(r)), skelett);
 }
 
 /** Ein Renderaufruf für ein Ei, in einem Schritt; seine Teile vorher geladen, wie beim Drachen. */
@@ -118,6 +121,7 @@ function zeichne(r: DrachenRenderer, aussehen: Aussehen, o: Required<BildOptione
     hoehe: o.hoehe * o.dichte,
     rand: o.rand * o.dichte,
     bodenschatten: o.bodenschatten,
+    skelett: o.skelett,
   });
 }
 
@@ -127,7 +131,7 @@ const bilder = new BildCache<string>(120, (url) => URL.revokeObjectURL(url));
 const sprites = new BildCache<HTMLCanvasElement>(24);
 
 function schluessel(aussehen: Aussehen, o: Required<BildOptionen>): string {
-  return `${o.breite}x${o.hoehe}@${o.dichte}|${o.rand}|${o.bodenschatten ? 1 : 0}|${stabilerSchluessel(aussehen)}`;
+  return `${o.breite}x${o.hoehe}@${o.dichte}|${o.rand}|${o.bodenschatten ? 1 : 0}|${o.skelett ? 'S' : 'N'}|${stabilerSchluessel(aussehen)}`;
 }
 
 /**
@@ -137,7 +141,7 @@ function schluessel(aussehen: Aussehen, o: Required<BildOptionen>): string {
 export function drachenBildUrl(aussehen: Aussehen, optionen: BildOptionen): Promise<string> {
   const o = aufgeloest(optionen);
   const kopie = datenKopie(aussehen);
-  return bilder.holen(schluessel(kopie, o), async () => alsBlobUrl(await einreihenFuerDrachen('vorn', kopie, (r) => zeichne(r, kopie, o))));
+  return bilder.holen(schluessel(kopie, o), async () => alsBlobUrl(await einreihenFuerDrachen('vorn', kopie, (r) => zeichne(r, kopie, o), o.skelett)));
 }
 
 /** Bereits fertiges Bild ohne Warten (verhindert Flackern beim erneuten Anzeigen). */
@@ -152,7 +156,7 @@ export function drachenBildSofort(aussehen: Aussehen, optionen: BildOptionen): s
 export function drachenSprite(aussehen: Aussehen, optionen: BildOptionen): Promise<HTMLCanvasElement> {
   const o = aufgeloest({ bodenschatten: false, rand: 4, ...optionen });
   const kopie = datenKopie(aussehen);
-  return sprites.holen(schluessel(kopie, o), () => einreihenFuerDrachen('vorn', kopie, (r) => zeichne(r, kopie, o)));
+  return sprites.holen(schluessel(kopie, o), () => einreihenFuerDrachen('vorn', kopie, (r) => zeichne(r, kopie, o), o.skelett));
 }
 
 // ------------------------------------------------------------------ Papierfiguren & Minispiele
@@ -163,10 +167,10 @@ const figuren = new BildCache<Papierfigur>(48);
  * Papierfigur eines Drachen: Teile in einer Haltung (Stand- oder Flugfigur) einmal gezeichnet, mit `aufloesung` Pixeln je
  * Welt-Einheit (Maßstab · Pixeldichte). Wird geteilt und darf nicht verändert werden.
  */
-function figurHolen(kopie: Aussehen, haltung: Figurhaltung, aufloesung: number, vorrang: Vorrang): Promise<Papierfigur> {
+function figurHolen(kopie: Aussehen, haltung: Figurhaltung, aufloesung: number, vorrang: Vorrang, skelett = false): Promise<Papierfigur> {
   const a = Math.max(0.05, Math.round(aufloesung * 100) / 100);
-  return figuren.holen(`${haltung}|${a}|${stabilerSchluessel(kopie)}`, () =>
-    schritteFuerDrachen(vorrang, kopie, (r) => papierfigurSchritte(r, kopie, { haltung, aufloesung: a })));
+  return figuren.holen(`${haltung}|${a}|${skelett ? 'S' : 'N'}|${stabilerSchluessel(kopie)}`, () =>
+    schritteFuerDrachen(vorrang, kopie, (r) => papierfigurSchritte(r, kopie, { haltung, aufloesung: a, skelett }), skelett));
 }
 
 /** Gerätepixel je Einheit des Kontexts (aus seiner Transformation), für den Schatten der Teile. */
@@ -184,6 +188,8 @@ export interface SpielFigurOptionen {
   passend: { breite: number; hoehe: number };
   /** Pixeldichte; Standard: Gerätedichte, höchstens 2. */
   dichte?: number;
+  /** Skelett-Teilesatz statt lebender Drachentexturen nutzen (Grauschwinge). */
+  skelett?: boolean;
 }
 
 /** Drache als Papierfigur für Minispiele: ein fester Rahmen für alle Bewegungen, darin Standbild und Bild für Bild. */
@@ -213,16 +219,17 @@ const spielFiguren = new BildCache<SpielFigur>(8);
 /** Papierfigur für ein Minispiel (Flugrennen: Flugfigur, Ringvorführung: Standfigur). Wird je Drache einmal gebaut. */
 export function drachenSpielFigur(aussehen: Aussehen, o: SpielFigurOptionen): Promise<SpielFigur> {
   const dichte = o.dichte ?? Math.min(2, Math.max(1, globalThis.devicePixelRatio || 1));
+  const skelett = Boolean(o.skelett);
   const kopie = datenKopie(aussehen);
   const haltung: Figurhaltung = o.bewegungen.some((b) => b === 'fliegen' || b === 'gleiten') ? 'fliegend' : 'stehend';
-  const s = `${haltung}|${o.bewegungen.join(',')}|${o.stand.bewegung}@${o.stand.t}|${o.passend.breite}x${o.passend.hoehe}@${dichte}|${stabilerSchluessel(kopie)}`;
+  const s = `${haltung}|${o.bewegungen.join(',')}|${o.stand.bewegung}@${o.stand.t}|${o.passend.breite}x${o.passend.hoehe}@${dichte}|${skelett ? 'S' : 'N'}|${stabilerSchluessel(kopie)}`;
   return spielFiguren.holen(s, async () => {
     // Auflösung der Teile vorab aus dem Umriss der Figur geschätzt; der Rahmen der Bewegung ist etwas größer, die
     // Teile werden also höchstens leicht verkleinert gezeichnet
     const rand = 8;
-    const bb = zeichenplan(kopie, { pose: haltung }).bbox;
+    const bb = zeichenplan(kopie, { pose: haltung, skelett }).bbox;
     const grob = Math.min((o.passend.breite - 2 * rand) / Math.max(1, bb.maxX - bb.minX), (o.passend.hoehe - 2 * rand) / Math.max(1, bb.maxY - bb.minY));
-    const figur = await figurHolen(kopie, haltung, grob * dichte, 'vorn');
+    const figur = await figurHolen(kopie, haltung, grob * dichte, 'vorn', skelett);
     const f = figur.glieder;
     const standbild = loese(f, stellung(f, o.stand.bewegung, o.stand.t));
     const g = o.bewegungen.map((b) => bewegungsGrenzen(figur, b, [standbild])).reduce((a, b) => ({

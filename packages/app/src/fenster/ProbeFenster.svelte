@@ -74,20 +74,33 @@
     schild: null,
   };
 
-  /** Gegner-Darstellung für das Finale gegen Grauschwinge in der Gruft (ADR 0032). */
+  /** Gegner-Darstellung für das Finale gegen Grauschwinge in der Gruft (ADR 0032, Skelett-Teilesatz). */
   const GRAUSCHWINGE_GEGNER = {
     name: 'Grauschwinge',
     gestuet: 'Ruinen',
     art: 'glutdrache' as const,
+    skelett: true,
     aussehen: {
       ...REFERENZ_AUSSEHEN.glutdrache,
-      farbe: { h: 42, s: 0.14, l: 0.82 },
-      bauch: { h: 45, s: 0.10, l: 0.90 },
-      haut: { h: 210, s: 0.12, l: 0.72 },
-      horn: { h: 40, s: 0.12, l: 0.76 },
+      kopfTyp: 'schlank' as const,
+      kopfLaenge: 78,
+      kopfHoehe: 36,
+      schnauze: 1.05,
+      beinDicke: 0.78,
+      hornLaenge: 0,
+      kamm: 0,
+      wangenStacheln: 0,
+      rueckenTyp: 'keine' as const,
+      rueckenGroesse: 0,
+      schwanzSpitze: 'keine' as const,
+      spitzenGroesse: 0,
+      farbe: { h: 40, s: 0.18, l: 0.80 },
+      bauch: { h: 42, s: 0.14, l: 0.85 },
+      haut: { h: 40, s: 0.16, l: 0.80 },
+      horn: { h: 38, s: 0.16, l: 0.74 },
       auge: { h: 205, s: 0.65, l: 0.78 },
       muster: { ...REFERENZ_AUSSEHEN.glutdrache.muster, kontrast: 0 },
-      schillern: 0.25,
+      schillern: 0,
     },
     schild: null,
   };

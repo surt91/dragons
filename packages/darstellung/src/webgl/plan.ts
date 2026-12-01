@@ -84,6 +84,8 @@ export interface PlanOptionen extends BauOptionen {
   kieferWinkel?: number;
   /** Nur 'boxtuer': Bild der Kaubewegung (Index in `BOXTUER_MAUL[variante]`, Standard 0 = das Standbild). */
   kauStufe?: number;
+  /** Skelett-Teilesatz (`SKELETT_TEILE`) statt lebender Drachentexturen nutzen (Grauschwinge). */
+  skelett?: boolean;
 }
 
 const klemme = (x: number, lo: number, hi: number): number => Math.max(lo, Math.min(hi, Number.isFinite(x) ? x : lo));
@@ -120,16 +122,17 @@ const istGeometrie = (x: PlanOptionen | Geometrie): x is Geometrie => 'koerper' 
 export function zeichenplan(a: Aussehen, optionen: PlanOptionen | Geometrie = {}): Zeichenplan {
   const o: PlanOptionen = istGeometrie(optionen) ? { geometrie: optionen } : optionen;
   const kiefer = o.kieferWinkel ?? boxtuerKiefer(a, o);
-  if (o.geometrie) return planAus(a, o.geometrie, kiefer);
+  const skelett = Boolean(o.skelett);
+  if (o.geometrie) return planAus(a, o.geometrie, kiefer, skelett);
   let geo = bauen(a, o);
-  let plan = planAus(a, geo, kiefer);
+  let plan = planAus(a, geo, kiefer, skelett);
   let korrektur = o.kopfKorrektur ?? 0;
   for (let k = 0; k < 3 && geo.kopfZiel !== null && plan.kopfTief !== null; k++) {
     const abweichung = geo.kopfZiel - plan.kopfTief;
     if (Math.abs(abweichung) < 0.3 * geo.statur) break;
     korrektur += abweichung;
     geo = bauen(a, { ...o, kopfKorrektur: korrektur });
-    plan = planAus(a, geo, kiefer);
+    plan = planAus(a, geo, kiefer, skelett);
   }
   // Boxtür (dösen, fressen): das Auge bleibt über der Türkante – ein großer, gedrungener Kopf tauchte sonst ganz ab
   // Jungtiere (Türhöhe der Erwachsenen vorgegeben) schauen gerade so über die Tür: Auge und Stirn bleiben sichtbar.
@@ -141,7 +144,7 @@ export function zeichenplan(a: Aussehen, optionen: PlanOptionen | Geometrie = {}
     for (let k = 0; k < 3 && geo.kopfZiel !== null && plan.auge && plan.auge[1] < frei; k++) {
       korrektur += frei - plan.auge[1];
       geo = bauen(a, { ...o, kopfKorrektur: korrektur });
-      plan = planAus(a, geo, kiefer);
+      plan = planAus(a, geo, kiefer, skelett);
     }
     const fehlt = (): number => Math.max(
       plan.auge ? frei - plan.auge[1] : 0,
@@ -151,7 +154,7 @@ export function zeichenplan(a: Aussehen, optionen: PlanOptionen | Geometrie = {}
     for (let k = 0; k < 4 && fehlt() > 0; k++) {
       senkung += fehlt() + (k === 0 ? 0 : 0.5 * geo.statur);
       geo = bauen(a, { ...o, kopfKorrektur: k0, tuerSenkung: (o.tuerSenkung ?? 0) + senkung });
-      plan = planAus(a, geo, kiefer);
+      plan = planAus(a, geo, kiefer, skelett);
     }
   }
   return plan;
@@ -225,7 +228,7 @@ function koerperRadien(
   return { koerperRO, koerperRU, koerperBogen, koerperLaenge, lamHinten };
 }
 
-function planAus(a: Aussehen, geo: Geometrie, kieferWinkel?: number): Zeichenplan {
+function planAus(a: Aussehen, geo: Geometrie, kieferWinkel?: number, skelett = false): Zeichenplan {
   const st = geo.statur;
   const befehle: Befehl[] = [];
   // Boxtür: alles unter der Türkante (y = 0) wird scharf abgeschnitten
@@ -239,7 +242,7 @@ function planAus(a: Aussehen, geo: Geometrie, kieferWinkel?: number): Zeichenpla
   const farben = farbRampen(a);
 
   // --- Körperstreifen & Gliedmaßen-Schuppen
-  const koerperTeil: TeilName = a.bauplan === 'wurm' ? 'koerper-gepanzert' : 'koerper';
+  const koerperTeil: TeilName = !skelett && a.bauplan === 'wurm' ? 'koerper-gepanzert' : 'koerper';
   const kInfo = TEILE[koerperTeil];
   const kMeta = kInfo.meta;
   const kAspekt = kInfo.breite / kInfo.hoehe;
@@ -265,7 +268,7 @@ function planAus(a: Aussehen, geo: Geometrie, kieferWinkel?: number): Zeichenpla
   const kachelGlied = (gAspekt / Pg) * zeileGlied;
 
   const kontext: PlanTeileKontext = {
-    a, geo, st, tuer, farben, schuppenG, zeileGlied, kachelGlied, koerperRO, koerperRU, koerperBogen, neu,
+    a, geo, st, tuer, skelett, farben, schuppenG, zeileGlied, kachelGlied, koerperRO, koerperRU, koerperBogen, neu,
   };
 
   // --- 0. Bodenschatten
@@ -295,7 +298,8 @@ function planAus(a: Aussehen, geo: Geometrie, kieferWinkel?: number): Zeichenpla
   }
   const koerperMaterial: Material = {
     textur: koerperTeil, modus: 'schuppen', schuppen: schuppenK, haut: farben.haut, bauch: farben.bauchR, bauchAb: kMeta.bauchAb,
-    ...farben.muster, rundung: 1, schillern: farben.schillern,
+    ...farben.muster, rundung: skelett ? 0.65 : 1, schillern: farben.schillern,
+    ...(skelett ? { skelett: true } : {}),
     fadeS: geo.spitze ? undefined : [0, Math.min(0.1, (3 * st) / koerperLaenge)],
     fadeEnde: geo.kopf.ansatz === 'hinten'
       ? [1 - (lamHinten * 0.2) / koerperLaenge, 1]
@@ -329,7 +333,10 @@ function planAus(a: Aussehen, geo: Geometrie, kieferWinkel?: number): Zeichenpla
   const kopfMaterial: Material = {
     textur: kopf.teil, haut: farben.haut, bauch: farben.bauchR, bauchAb: 0.7, ...farben.muster, muster: farben.musterStaerke * 0.5,
     schillern: farben.schillern,
-    auge: { mitte: kopf.meta.auge.mitte, radius: kopf.meta.auge.radius, rampe: rampe(a.auge, 0.55), zu: geo.augenZu },
+    ...(skelett ? { skelett: true } : {}),
+    auge: skelett
+      ? undefined
+      : { mitte: kopf.meta.auge.mitte, radius: kopf.meta.auge.radius, rampe: rampe(a.auge, 0.55), zu: geo.augenZu },
     zahnMaske: !a.zaehne ? kopf.meta.zaehne : undefined,
   };
   for (const k of kopfBefehle(a, kopf, kopfMaterial, kieferWinkel)) neu(k.name, k.netz, k.material);

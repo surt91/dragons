@@ -4,3 +4,4 @@ export {
   type SpitzeMeta, type MembranMeta, type EiMeta, type BasisMeta, type StraehneMeta, type KralleMeta, type SchuppenScheibe,
   type UV, type Wiederholung, type Ausschnitt,
 } from './manifest.ts';
+export { SKELETT_TEILE, SKELETT_DATEIEN, istSkelettTeil, type SkelettTeil, type SkelettTeilName } from './skelett.ts';

@@ -134,7 +134,10 @@ function keilNetz(k: KopfBild, lage: KieferLage, w: number, zurueck: number): Ne
 function stueckMaterial(kopf: Material, stueck: KopfStueck, zaehne: boolean): Material {
   if (!('bild' in STUECKE[stueck].quelle)) return { ...kopf, stueck };
   // Maulinneres: eigene Lasur, ohne Muster und Schillern; Tiere ohne Zähne bekommen die zahnlose Fassung
-  return { textur: kopf.textur, stueck, haut: SCHLEIMHAUT, kontrast: 0.9, fadeEbene: kopf.fadeEbene, zahnlos: !zaehne };
+  return {
+    textur: kopf.textur, stueck, haut: SCHLEIMHAUT, kontrast: 0.9, fadeEbene: kopf.fadeEbene, zahnlos: !zaehne,
+    ...(kopf.skelett ? { skelett: true } : {}),
+  };
 }
 
 export interface StueckBefehl {

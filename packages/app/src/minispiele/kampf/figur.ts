@@ -108,17 +108,17 @@ function alsKampffigur(sf: SpielFigur, m: number, weite: number): Kampffigur {
   };
 }
 
-function ladeFigur(aussehen: Aussehen): Promise<SpielFigur> {
+function ladeFigur(aussehen: Aussehen, skelett = false): Promise<SpielFigur> {
   // Der Rahmen umfasst Grundstellung und Ansagen; Vorstoß und Odem dürfen über ihn hinaus (gezeichnet wird ohne Zuschnitt).
   return drachenSpielFigur(aussehen, {
     bewegungen: ['kampfstand', ...KAMPF_ZEICHEN],
-    stand: { bewegung: 'kampfstand', t: 0 }, passend: KAMPFFIGUR_GROESSE, dichte: 2,
+    stand: { bewegung: 'kampfstand', t: 0 }, passend: KAMPFFIGUR_GROESSE, dichte: 2, skelett,
   });
 }
 
 /** Lädt beide Kampffiguren und stellt sie im selben Maßstab auf (`kampfPaar`). */
-export async function ladeKampfpaar(eigen: Aussehen, gegner: Aussehen): Promise<Kampfpaar> {
-  const [a, b] = await Promise.all([ladeFigur(eigen), ladeFigur(gegner)]);
+export async function ladeKampfpaar(eigen: Aussehen, gegner: Aussehen, optionen?: { readonly gegnerSkelett?: boolean }): Promise<Kampfpaar> {
+  const [a, b] = await Promise.all([ladeFigur(eigen), ladeFigur(gegner, Boolean(optionen?.gegnerSkelett))]);
   const m = Math.min(a.bild.massstab, b.bild.massstab);
   const paar = kampfPaar(a.figur.glieder, b.figur.glieder);
   return { eigen: alsKampffigur(a, m, paar.weite[0]), gegner: alsKampffigur(b, m, paar.weite[1]), abstand: paar.abstand * m };

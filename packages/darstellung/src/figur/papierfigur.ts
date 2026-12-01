@@ -251,7 +251,7 @@ export function* papierfigurSchritte(
 /** Papierfigur mit dem gemeinsamen Renderer; lädt vorher die Teile des Drachen. */
 export async function renderePapierfigur(aussehen: Aussehen | Gliederfigur, optionen: PapierfigurOptionen = {}): Promise<Papierfigur> {
   const r = await standardRenderer();
-  await r.laden(teilDateienFuer('teile' in aussehen ? aussehen.aussehen : aussehen));
+  await r.laden(teilDateienFuer('teile' in aussehen ? aussehen.aussehen : aussehen, { skelett: optionen.skelett }));
   return papierfigur(r, aussehen, optionen);
 }
 

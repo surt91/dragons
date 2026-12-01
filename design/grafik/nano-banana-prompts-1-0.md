@@ -24,7 +24,7 @@ Was bis v1.0 noch offen ist, gliedert sich in **vier Blöcke**:
 | **Block 2 – Spieltest-Korrekturen (Perspektive & Rieke)** | Porträt Drachenhändlerin Rieke, 3 Figuren auf strikter Augenhöhe (Hella, Rudi, Jost) + 3 passende Porträts | 7 | **Muss vor 1.0** |
 | **Block 3 – Zielschießen-Kulissen** | 3 gemalte 16:9-Kulissen für Scheiben-, Weit- und Krugschießen | 3 | Empfohlen (optional) |
 | **Block 4 – Porträt-Vereinheitlichung** | Die 9 übrigen älteren Qwen-Porträts auf einheitliches Nano-Banana-Niveau heben | 9 | Optional (Phase 6 Prio 2) |
-| **Block 5 – Animierter Skelettdrache Grauschwinge** | 4 Graustufen-Drachenteile (`kopf`, `koerper`, `glied`, `membran`) als Skelett-Teilesatz für den Finale-Kampf | 4 | **Vor 1.0** |
+| **Block 5 – Animierter Skelettdrache Grauschwinge** | 4 Graustufen-Drachenteile (`kopf`, `koerper`, `glied`, `membran`) als Skelett-Teilesatz für den Finale-Kampf | 4 | **Erledigt (2026-12-01)** |
 | **Block 6 – Testbild-Vergleich: Halle des Wächters** | Hybrid-Gewölbe (`waechterhalle-gewoelbe-v2-3`) statt gotischer Kirche | 2 | **Erledigt (2026-12-01)** |
 
 ---
@@ -393,9 +393,15 @@ A hand-coloured pen-and-watercolour head-and-shoulders character portrait in a c
 
 *Ziel:* Grauschwinge soll im Finale-Kampf (`ProbeFenster.svelte`, Kulisse `gruft`) nicht mehr nur als blass eingefärbter Glutdrache auftreten, sondern als **echtes animiertes Drachenskelett** – konsistent mit `ausfluege/gruft-begegnung.webp` und `waechterhalle/halle-skelett.webp`.
 
-*Technik:* `packages/darstellung` rendert Drachen aus modularen **Graustufen-Federzeichnungs-Texturen** (`packages/darstellung/assets/teile/*.png`) und unterstützt über `DrachenRenderer.erzeugen(quellen)` bereits gezielte Textur-Übersteuerungen (`TeileQuellen`). Es genügen **4 bearbeitete Einzelteile** (reines Schwarzweiß/Graustufen auf reinweißem Hintergrund `#FFFFFF`, ohne Farbe – der WebGL-Shader tönt das Elfenbein selbst ein). Beim späteren Einbau werden die Rohbilder auf die exakten Zielmaße eingepasst, die Alpha-Maske / Kachelung aufbereitet und der Schädel über `werkzeuge/teile/kiefer.py` fürs Maul-Öffnen geteilt.
+*Technik:* `packages/darstellung` rendert Drachen aus modularen **Graustufen-Federzeichnungs-Texturen** (`packages/darstellung/assets/teile/*.png`) und unterstützt über `DrachenRenderer.erzeugen(quellen)` bereits gezielte Textur-Übersteuerungen (`TeileQuellen`). Es genügen **4 Einzelteile** (reines Schwarzweiß/Graustufen auf reinweißem Hintergrund `#FFFFFF`, ohne Farbe – der WebGL-Shader tönt das Elfenbein selbst ein). Beim Einbau werden die Rohbilder auf die Zielmaße eingepasst, Alpha-Maske / Kachelung aufbereitet, der Schädel über `werkzeuge/teile/kiefer_teilen.py` fürs Maul-Öffnen geteilt, sowie im Skelett-Modus die Flügel-Hinterkante ausgeblendet und `skelett-glied` vollflächig über die volle Höhe (`v = 0..1`) statt als schmale Schuppenscheibe gerendert.
 
-#### 31. `skelett-kopf` — Drachenschädel (aus `kopf-schlank.png`)
+*Prüfstand 2026-12-01 (`input/`):* **Alle 4 Teile abgenommen und einbaubereit!**
+- ✅ **31. `skelett-kopf`** (`input/skelett-kopf.jpg`) – abgenommen, nahezu pixel-deckungsgleich mit `kopf-schlank.png` (winziger schwarzer Streifen am rechten Rand wird beim Zuschneiden entfernt).
+- ✅ **32. `skelett-koerper`** (`input/skelett-koerper-2.jpg`) – abgenommen; der leichte Verwisch-Schleier ganz rechts fällt weg, indem die gestochen scharfe linke Periode (`x ≈ 38…1656`) 2× nahtlos auf `1303 × 625` gekachelt wird.
+- ✅ **33. `skelett-glied`** (`input/skelett-glied-2.jpg`) – abgenommen; schnurgerader, nahtlos kachelbarer Knochenschaft (nur die ~6 % weißer Außenrand oben/unten werden abgeschnitten).
+- ✅ **34. `skelett-membran`** (`input/skellet-membran.jpg`) – abgenommen, Knoten und alle 5 Flügelfinger-Knochen liegen exakt auf `membran.png`; Weiß wird beim Einbau auf Transparenz freigestellt.
+
+#### 31. `skelett-kopf` — Drachenschädel (aus `kopf-schlank.png`) ✅ abgenommen (`input/skelett-kopf.jpg`)
 - **Rohdateiname:** `skelett-kopf.png`
 - **Zielmaß:** 677 × 411 (Seitenverhältnis ca. 16:10, Profil exakt nach rechts!)
 - **Referenzbilder:** `packages/darstellung/assets/teile/kopf-schlank.png` *(Silhouetten- und Gelenkvorlage – exakt beibehalten!)*, `packages/app/src/raeume/bilder/ausfluege/gruft-begegnung.webp` *(Schädel-Design von Grauschwinge)*
@@ -406,29 +412,31 @@ Black-and-white fine-ink scientific pen drawing on a pure solid white background
 
 ---
 
-#### 32. `skelett-koerper` — Wirbelsäule & Rippenkorb (aus `koerper.png`)
+#### 32. `skelett-koerper` — Wirbelsäule, Rippenkorb & geschlossene Bauchplatten (v2)
 - **Rohdateiname:** `skelett-koerper.png`
-- **Zielmaß:** 1303 × 625 (Seitenverhältnis ca. 2:1, horizontal nahtlos wiederholbar)
-- **Referenzbild:** `packages/darstellung/assets/teile/koerper.png` *(Exaktes Layout oben Rücken / unten Bauch beibehalten!)*
+- **Zielmaß:** 1303 × 625 (Seitenverhältnis ca. 2:1, horizontal wiederholbar)
+- **Referenzbild:** `input/skellet-koerper.jpg` *(Oberen 63 % mit Wirbelsäule & Rippen exakt behalten; NUR das untere Bauchdrittel korrigieren!)*
+- **Hinweis zur Aufbereitung:** Beim Einbau wird exakt von Wirbel-Anfang zu Wirbel-Ende zugeschnitten, damit die horizontale Kachelung nahtlos ohne Doppelrippen sitzt.
 
 ```text
-Black-and-white fine-ink scientific pen drawing, strictly grayscale ink lines and delicate parallel cross-hatching with zero colour, filling the frame horizontally as a seamless repeating strip matching the exact horizontal layout and shading density of the attached reference texture. Replace the dragon scales in the upper 60% with a continuous articulated row of dorsal dragon spine vertebrae running along the very top edge and a neat rhythmic series of curved ivory bone ribs sweeping down and slightly back across the flank, with dark cross-hatched hollow ribcage shadow between the ribs. Replace the wide belly plates in the lower 40% with articulated ventral sternum / gastralia belly bone ribs curving neatly along the bottom edge. Must match the exact top-and-bottom edge alignment of the reference strip and repeat smoothly from left edge to right edge with uniform lighting and no central seam. Pure grayscale pen-and-ink linework on pure white #FFFFFF highlights, no colour, no paper tint, no text.
+Edit the attached black-and-white scientific pen-and-ink dragon skeleton strip, keeping the EXACT pen style, line weight, crisp parallel cross-hatching, pure black/grey ink on pure solid white (#FFFFFF), and zero colour. Keep the ENTIRE upper 63% of the image — the continuous top row of dorsal spine vertebrae, the curved sweeping ivory ribs, and the dark cross-hatched hollow ribcage shadow behind them — UNCHANGED in exact position, rhythm and shading. Replace ONLY the lower 37% (everything below the horizontal rib-end sternum seam): completely remove the dangling downward-pointing hooked leg-like bones and all empty white gaps between them. Instead, fill the entire lower 37% edge-to-edge all the way down to a clean, continuous horizontal bottom edge with a solid, tightly fitted, interlocking row of broad, smooth curved ventral sternum and gastralia belly bone plates hugging the underside of the ribcage (structured like compact overlapping bony belly scutes curving smoothly around the underside, with fine parallel hatching along the shaded lower curve and crisp seams between plates — strictly NO downward-hanging spikes, NO dangling ribs, NO open white gaps in the belly band). Keep uniform rhythmic spacing from the far left edge to the far right edge so the strip repeats horizontally without visual breaks. Pure grayscale ink on pure white #FFFFFF, no colour, no paper tint, no text.
 ```
 
 ---
 
-#### 33. `skelett-glied` — Knochen der Beine & Flügelarme (aus `glied.png`)
+#### 33. `skelett-glied` — Gerader Knochenschaft für Beine & Flügelarme (v2)
 - **Rohdateiname:** `skelett-glied.png`
-- **Zielmaß:** 867 × 496 (Seitenverhältnis ca. 16:9, horizontal wiederholbar)
-- **Referenzbild:** `packages/darstellung/assets/teile/glied.png`
+- **Zielmaß:** 867 × 496 (Seitenverhältnis ca. 16:9, randfüllend, horizontal nahtlos wiederholbar)
+- **Referenzbild:** `input/skelett-kopf.jpg` *(**NUR** für Strichstärke, Federzeichnungs-Stil und Knochen-Schraffur! **Nicht** `glied.png` anhängen, damit keine kugelförmigen Knorpel-/Schuppen-Knubbel entstehen.)*
+- **Einbau-Hinweis:** Im Skelett-Modus rendert `packages/darstellung` diese Textur über die volle Höhe (`v = 0..1`) entlang jedes Beins und Flügelarms (statt der schmalen Schuppenscheibe `v = 0.27..0.41`).
 
 ```text
-Black-and-white fine-ink scientific pen drawing, strictly grayscale ink lines and fine cross-hatching with zero colour, filling the entire frame edge to edge as a seamless repeating texture strip. Replace the rounded pebble scales of the attached reference with smooth, fluted anatomical dragon limb bone texture: pale elongated bone shaft running horizontally with subtle longitudinal bone grain, faint weathered cracks, carved cartilage ridge lines and fine parallel sepia-style pen hatching along the top and bottom cylindrical shading edges. Uniform light, seamless left-to-right horizontal repetition, pure grayscale ink on white highlights, no colour, no background border, no text.
+Black-and-white fine-ink scientific anatomical pen drawing, 16:9 horizontal texture strip, matching ONLY the crisp ink line weight, fine parallel cross-hatching and clean bleached-bone rendering style of the attached dragon skull reference (do NOT draw a skull or head). Subject: A completely STRAIGHT, uniform, cylindrical dragon limb BONE SHAFT running horizontally from the far left edge all the way to the far right edge and filling 100% of the canvas height from the very top edge to the very bottom edge — strictly NO bone joints, NO knobby condyles, NO knuckle ends at the left or right borders, NO pinched waist, and NO white margin or empty space along the top or bottom edges. Structure from top to bottom across the full height: along the top 22% and bottom 22% edges, continuous straight horizontal cylindrical shading built from crisp, neat fine parallel pen hatching and light cross-hatching running strictly parallel to the top and bottom borders; across the middle 56%, a smooth, bright pale ivory bone shaft surface with subtle horizontal bone grain lines, faint longitudinal fluted ridges, delicate weathered hairline cracks and tiny scattered bone pores. Completely straight, even diameter and completely uniform lighting from left edge to right edge so the strip tiles seamlessly horizontally without any visible seam. Pure crisp black/grey ink linework on pure white (#FFFFFF) highlights, zero colour, no beige paper, no border, no text.
 ```
 
 ---
 
-#### 34. `skelett-membran` — Durchbrochene Skelettflügel (aus `membran.png`)
+#### 34. `skelett-membran` — Durchbrochene Skelettflügel (aus `membran.png`) ✅ abgenommen (`input/skellet-membran.jpg`)
 - **Rohdateiname:** `skelett-membran.png`
 - **Zielmaß:** 1019 × 1020 (Seitenverhältnis 1:1)
 - **Referenzbild:** `packages/darstellung/assets/teile/membran.png` *(Exakte Lage des zentralen Knotens und der 5 ausstrahlenden Flügelfinger-Knochen beibehalten!)*

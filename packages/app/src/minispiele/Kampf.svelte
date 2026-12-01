@@ -54,7 +54,7 @@
   $effect(() => {
     if (assistenz) return;
     let aktuell = true;
-    ladeKampfpaar(aussehen, gegner.aussehen).then(
+    ladeKampfpaar(aussehen, gegner.aussehen, { gegnerSkelett: gegner.skelett }).then(
       (p) => { if (aktuell) paar = p; },
       (fehler: unknown) => console.error('Kampffiguren nicht geladen', fehler),
     ).finally(() => { if (aktuell) geladen.figuren = true; });
@@ -118,7 +118,7 @@
     <div class="kampf-vorschau">
       <DrachenBild {aussehen} alt="Dein Drache {drache}" groesse="klein" />
       <span class="kampf-gegen" aria-hidden="true">gegen</span>
-      <DrachenBild aussehen={gegner.aussehen} alt="{gegner.name}, {ARTEN[gegner.art].name}" groesse="klein" class="kampf-gespiegelt" />
+      <DrachenBild aussehen={gegner.aussehen} skelett={gegner.skelett} alt="{gegner.name}, {ARTEN[gegner.art].name}" groesse="klein" class="kampf-gespiegelt" />
     </div>
   {/snippet}
   {#snippet anleitung()}

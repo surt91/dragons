@@ -159,6 +159,8 @@ export interface GliederOptionen {
    * reicht bis unter den Hinterkopf, der Kopf deckt das Halsende (wie beim „Ansatz von hinten“).
    */
   halsstumpf?: boolean;
+  /** Skelett-Teilesatz (`SKELETT_TEILE`) statt lebender Drachentexturen nutzen (Grauschwinge). */
+  skelett?: boolean;
 }
 
 const vieleck = (punkte: readonly Punkt[], aufblasen = 0): Form => ({ art: 'vieleck', punkte, aufblasen });
@@ -229,8 +231,8 @@ export function gliederfigur(a: Aussehen, optionen: GliederOptionen = {}): Glied
   // Der gemalte Kopf bringt einen Halsstumpf mit, der im Stand weich in den Hals übergeht. Als Papierteil dreht sich
   // der Kopf aber am Halsende; der Stumpf stünde dann als weich abgeschnittener Rest hinter dem Kopf (Fresspose).
   const kopfGeo = optionen.halsstumpf ? geo.kopf : { ...geo.kopf, ansatz: 'hinten' as const };
-  const plan = zeichenplan(a, { geometrie: { ...geo, kopf: kopfGeo } });
-  const planZu = zeichenplan(a, { geometrie: { ...geo, augenZu: true, kopf: kopfGeo } });
+  const plan = zeichenplan(a, { geometrie: { ...geo, kopf: kopfGeo }, skelett: optionen.skelett });
+  const planZu = zeichenplan(a, { geometrie: { ...geo, augenZu: true, kopf: kopfGeo }, skelett: optionen.skelett });
   const st = geo.statur;
   const bb = plan.bbox;
   const rahmen: Rechteck = { minX: bb.minX - RAND, minY: bb.minY - RAND, maxX: bb.maxX + RAND, maxY: bb.maxY + RAND };

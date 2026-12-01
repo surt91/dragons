@@ -27,6 +27,8 @@
     grund?: 'aquarell' | 'keiner';
     /** Größe relativ zum ausgewachsenen Tier (0–1); Jungtiere erscheinen kleiner. */
     skala?: number;
+    /** Skelett-Teilesatz statt lebender Drachentexturen nutzen (Grauschwinge). */
+    skelett?: boolean;
     /** Zusätzliche CSS-Klasse. */
     class?: string;
   }
@@ -40,6 +42,7 @@
     bodenschatten = true,
     grund = 'aquarell',
     skala = 1,
+    skelett = false,
     class: klasse = '',
   }: Props = $props();
 
@@ -49,7 +52,7 @@
   });
 
   const auftrag = bildAuftrag(() => {
-    const optionen = { breite: masse.breite, hoehe: masse.hoehe, bodenschatten };
+    const optionen = { breite: masse.breite, hoehe: masse.hoehe, bodenschatten, skelett };
     return {
       // Liest das Aussehen vollständig (auch verschachtelt) – Änderungen lösen neues Rendern aus.
       sofort: () => drachenBildSofort(aussehen, optionen),

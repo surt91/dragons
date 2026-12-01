@@ -2,7 +2,7 @@
 
 Zuerst lesen, wenn eine Sitzung neu einsteigt. Kurz halten: nur, was gerade läuft, was als Nächstes kommt und was beim Auftraggeber liegt. Alles andere steht in [Roadmap](roadmap.md), [Beobachtungen](beobachtungen/README.md) und den ADRs. Nach jedem abgeschlossenen Abschnitt aktualisieren; Erledigtes löschen, nicht sammeln.
 
-Stand: 2026-12-01, **alle Kern-1.0-Blöcke, Phase-6-Blöcke, vor-1.0-Aufräumarbeiten, die beiden zusätzlichen 1.0-Wünsche (Umdekorieren im Atelier & vollständige Skelettdrachen-Quest) sowie Punkt 2 der Spieltest-10-Nacharbeiten (Qwen-Image-2.1-Bilder & Raumkorrekturen) sind vollständig auf `main` umgesetzt:** Trainingsplatz-Winterpanorama, reparierte Kronleuchter in `ehrenhalle-2`, Kontor-Bautisch & Labor-Werkbank/-Esse in situ mit schraffierten Schatten, 4 nahtlos kachelbare Flugrennen-Parallax-Ebenen, sowie die **Halle des Wächters** (`waechterhalle`) als eigener Raum hinter dem neuen Portal (`waechtertuer-1..3`) im Trophäenzimmer mit freistehendem Museums-Drachenskelett (`halle-skelett`) und allen 7 in situ auf Steinsockel gemalten Bannstücken (`sockel-1..7-*`).
+Stand: 2026-12-01, **alle Kern-1.0-Blöcke, Phase-6-Blöcke, vor-1.0-Aufräumarbeiten, die beiden zusätzlichen 1.0-Wünsche (Umdekorieren im Atelier & vollständige Skelettdrachen-Quest), Punkt 2 der Spieltest-10-Nacharbeiten (Qwen-Image-2.1-Bilder & Raumkorrekturen) sowie der animierte Skelettdrache „Grauschwinge“ im Finale-Kampf sind auf `main` umgesetzt:** Trainingsplatz-Winterpanorama, reparierte Kronleuchter in `ehrenhalle-2`, Kontor-Bautisch & Labor-Werkbank/-Esse in situ mit schraffierten Schatten, 4 nahtlos kachelbare Flugrennen-Parallax-Ebenen, die **Halle des Wächters** (`waechterhalle`) mit freistehendem Museums-Drachenskelett (`halle-skelett`) und allen 7 in situ auf Steinsockel gemalten Bannstücken (`sockel-1..7-*`), sowie Grauschwinges 4-teiliger Skelett-Teilesatz (`packages/darstellung/assets/teile-skelett/`, im Gruft-Kampf animiert).
 
 ## Gerade in Arbeit
 
@@ -10,8 +10,7 @@ Stand: 2026-12-01, **alle Kern-1.0-Blöcke, Phase-6-Blöcke, vor-1.0-Aufräumarb
 
 ## Hier weitermachen
 
-1. **Animierter Skelettdrache „Grauschwinge“ im Finale-Kampf (vor 1.0, Nano Banana):** 4-teiliger Skelett-Teilesatz (`skelett-kopf`, `skelett-koerper`, `skelett-glied`, `skelett-membran`) aus den bestehenden Teilen in `packages/darstellung/assets/teile/` (Testprompts in [nano-banana-prompts-1-0.md](grafik/nano-banana-prompts-1-0.md#block-5--animierter-skelettdrache-grauschwinge-4-teile)) und Anbindung in `packages/darstellung` / `ProbeFenster.svelte`.
-2. **Spieltest & Abnahme vor 1.0:** Abhakbare Checkliste steht in [Spieltest-Checkliste vor 1.0](spieltest-1-0-checkliste.md); neue Titelvorschläge in [Titelideen](titelideen.md). Danach Nacharbeiten aus dem Spieltest umsetzen und abschließenden **Firefox-Prüflauf** (`abschluss.sh --firefox`) fahren.
+1. **Spieltest & Abnahme vor 1.0:** Abhakbare Checkliste steht in [Spieltest-Checkliste vor 1.0](spieltest-1-0-checkliste.md); neue Titelvorschläge in [Titelideen](titelideen.md). Danach Nacharbeiten aus dem Spieltest umsetzen und abschließenden **Firefox-Prüflauf** (`abschluss.sh --firefox`) fahren.
 
 ## Was im Spiel steht
 

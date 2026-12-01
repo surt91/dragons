@@ -104,6 +104,7 @@ export interface PlanTeileKontext {
   geo: Geometrie;
   st: number;
   tuer: boolean;
+  skelett: boolean;
   farben: FarbRampen;
   schuppenG: ReturnType<typeof schuppenFuer>;
   zeileGlied: number;
@@ -114,10 +115,13 @@ export interface PlanTeileKontext {
   neu: (name: string, netz: Netz, material: Material, schatten?: boolean) => void;
 }
 
-/** Röhre aus Kontrollpunkten als geschuppter Streifen (Beine, Flügelarm). */
+/** Röhre aus Kontrollpunkten als geschuppter Streifen bzw. Knochenschaft (Beine, Flügelarm). */
 function gliedNetz(k: PlanTeileKontext, ctrl: Kontrollpunkt[], proSeg = 9, faktor = 1.12): Netz {
   const roe = roehre(ctrl, proSeg);
   const r = roe.s.map((x) => x[2] * faktor);
+  if (k.skelett) {
+    return seil(roe.mitte, roe.norm, r, r, { kachel: { aspekt: TEILE.glied.breite / TEILE.glied.hoehe }, quer: 4 });
+  }
   return seil(roe.mitte, roe.norm, r, r, { welt: { kachel: k.kachelGlied, zeile: k.zeileGlied }, quer: 4 });
 }
 
@@ -224,11 +228,15 @@ export function beinZeichnen(k: PlanTeileKontext, b: Bein, helligkeit: number, n
   }
   // Ansatz weich in den Körper überblenden: Halbebene entlang der Körperachse
   const ebeneD = skalar(b.anker, n);
-  neu(name, gliedNetz(k, ctrl), {
-    textur: 'glied', modus: 'glied', schuppen: schuppenG, haut: farben.haut, ...farben.muster, hell: helligkeit, rundung: 0.8,
-    schillern: farben.schillern,
-    fadeEbene: [n[0], n[1], ebeneD - d * 0.9, ebeneD + d * 0.35],
-  });
+  neu(name, gliedNetz(k, ctrl), k.skelett
+    ? {
+        textur: 'glied', modus: 'normal', skelett: true, haut: farben.haut, hell: helligkeit, rundung: 0.4,
+        schillern: farben.schillern, fadeEbene: [n[0], n[1], ebeneD - d * 0.9, ebeneD + d * 0.35],
+      }
+    : {
+        textur: 'glied', modus: 'glied', schuppen: schuppenG, haut: farben.haut, ...farben.muster, hell: helligkeit, rundung: 0.8,
+        schillern: farben.schillern, fadeEbene: [n[0], n[1], ebeneD - d * 0.9, ebeneD + d * 0.35],
+      });
   b.krallen.forEach((kr, j) => {
     const basis = lerp(kr[0]!, kr[3] ?? kr[0]!, 0.5);
     kralleZeichnen(k, basis, kr[2] ?? basis, helligkeit, `${name}-kralle${j}`);
@@ -243,13 +251,23 @@ export function fluegelZeichnen(k: PlanTeileKontext, f: Fluegel, helligkeit: num
   const sk = S / 200;
   // 1. Flughaut je Feld, radial vom Handgelenk W. Jedes Feld bekommt einen Sektor der gemalten Haut
   //    zwischen zwei dicken Adern; benachbarte Felder teilen sich die Ader, die unter dem Finger liegt.
+  //    Beim Skelett bleiben die Sektoren strikt zwischen den gemalten Knochen (nur die zerrissenen Fetzen am Gelenk),
+  //    während die eigentlichen Fingerknochen in Schritt 3 mit dem geraden Knochenschaft gezeichnet werden.
   const mm = TEILE.membran.meta;
+  const skelettSektoren = [
+    [58, 83, 0.55],
+    [95, 114, 0.55],
+    [125, 142, 0.50],
+  ] as const;
+  const skelettInnen = [6, 36, 0.45] as const;
   const ruecken = minus(f.R, f.B);
   const rueckenN = normiert(senkrecht(ruecken));
   const ansatz = Math.max(3 * st, a.rumpfDicke * 0.22);
   const zurHand = skalar(minus(f.W, f.B), rueckenN) >= 0 ? 1 : -1;
   f.felder.forEach((fe, j) => {
-    const [w0, w1, rAussen] = (fe.innen ? mm.innen : mm.sektoren[j % mm.sektoren.length]) ?? [50, 90, 0.6];
+    const [w0, w1, rAussen] = k.skelett
+      ? (fe.innen ? skelettInnen : skelettSektoren[j % skelettSektoren.length]!)
+      : ((fe.innen ? mm.innen : mm.sektoren[j % mm.sektoren.length]) ?? [50, 90, 0.66]);
     // im Innenfeld blendet die Haut zum Rücken hin (Linie B → R) weich in den Körper
     const alpha = (_q: number, s: number, i: number): number => {
       if (!fe.innen || f.fern) return 1;
@@ -267,21 +285,22 @@ export function fluegelZeichnen(k: PlanTeileKontext, f: Fluegel, helligkeit: num
       return [mm.knoten[0] + Math.cos(w) * r, mm.knoten[1] + Math.sin(w) * r];
     };
     neu(`${name}-haut${j}`, feld(f.W, fe.rand, 12, uvVon, alpha), {
-      textur: 'membran', modus: 'feld', feld: 0.7, haut: farben.membranR, hell: helligkeit, deckung: 0.97, kontrast: 0.85,
-      schillern: farben.schillern * 0.6,
+      textur: 'membran', modus: 'feld', feld: k.skelett ? 0.15 : 0.7, haut: k.skelett ? farben.haut : farben.membranR,
+      hell: helligkeit, deckung: 0.97, kontrast: k.skelett ? 1.0 : 0.85,
+      schillern: farben.schillern * 0.6, ...(k.skelett ? { skelett: true } : {}),
     });
   });
-  // 2. Hinterkante als feine dunkle Linie
+  // 2. Hinterkante als feine dunkle Linie (Skelettflügel sind offen und haben keine durchgehende Hautkante)
   const iF0 = f.hautUmriss.indexOf(f.F[0]!);
   const kante = f.hautUmriss.slice(iF0 + 1, f.hautUmriss.length - 1);
-  if (kante.length > 2) {
+  if (!k.skelett && kante.length > 2) {
     const l = linie(kante);
     const r = kante.map(() => 0.8 * st);
     neu(`${name}-kante`, seil(l.mitte, l.norm, r, r, { quer: 2 }), {
       textur: null, haut: flach(hell(a.haut, a.haut.l * 0.32)), hell: helligkeit, deckung: 0.5, kante: 0.5,
     });
   }
-  // 3. Finger: Knochen mit Horn-Malerei, leicht gebogen
+  // 3. Finger: Knochen mit Horn-Malerei (bzw. geradem Knochenschaft beim Skelett), leicht gebogen
   f.knochen.slice(2).forEach((kn, j) => {
     const d0 = minus(kn.bis, kn.von);
     const quer = normiert([d0[1], -d0[0]]);
@@ -291,10 +310,18 @@ export function fluegelZeichnen(k: PlanTeileKontext, f: Fluegel, helligkeit: num
       pts.push(plus(lerp(kn.von, kn.bis, u), mal(quer, Math.sin(u * Math.PI) * laenge(d0) * 0.045)));
     }
     const l = linie(pts);
-    const r = pts.map(() => kn.rVon * 1.7);
-    neu(`${name}-finger${j}`, seil(l.mitte, l.norm, r, r, { u: [0.03, 1], flip: (l.norm[0]?.[1] ?? 0) < 0, quer: 2 }), {
-      textur: 'horn', haut: farben.knochenR, hell: helligkeit, kontrast: 0.9,
-    });
+    const r = k.skelett
+      ? pts.map((_, i) => kn.rVon * (2.1 - 1.7 * (i / 12)))
+      : pts.map(() => kn.rVon * 1.7);
+    neu(
+      `${name}-finger${j}`,
+      k.skelett
+        ? seil(l.mitte, l.norm, r, r, { kachel: { aspekt: TEILE.glied.breite / TEILE.glied.hoehe }, quer: 2 })
+        : seil(l.mitte, l.norm, r, r, { u: [0.03, 1], flip: (l.norm[0]?.[1] ?? 0) < 0, quer: 2 }),
+      k.skelett
+        ? { textur: 'glied', modus: 'normal', skelett: true, haut: farben.haut, hell: helligkeit, kontrast: 1.0, rundung: 0.3 }
+        : { textur: 'horn', haut: farben.knochenR, hell: helligkeit, kontrast: 0.9 },
+    );
   });
   // 4. Flügelarm: verjüngt, mit Muskelansatz an der Schulter und rundem Ellbogen
   const { R, E, W } = f;
@@ -307,11 +334,15 @@ export function fluegelZeichnen(k: PlanTeileKontext, f: Fluegel, helligkeit: num
     [...lerp(E, W, 0.5), 4.3 * sk, 1, 1],
     [...W, 4 * sk, 1, 1],
   ];
-  neu(`${name}-arm`, gliedNetz(k, armCtrl, 8, 1.0), {
-    textur: 'glied', modus: 'glied', schuppen: schuppenG, haut: farben.haut, ...farben.muster, hell: helligkeit, rundung: 0.9,
-    schillern: farben.schillern,
-    fadeKreis: [R[0], R[1], 3 * sk, 11 * sk],
-  });
+  neu(`${name}-arm`, gliedNetz(k, armCtrl, 8, 1.0), k.skelett
+    ? {
+        textur: 'glied', modus: 'normal', skelett: true, haut: farben.haut, hell: helligkeit, rundung: 0.4,
+        schillern: farben.schillern, fadeKreis: [R[0], R[1], 3 * sk, 11 * sk],
+      }
+    : {
+        textur: 'glied', modus: 'glied', schuppen: schuppenG, haut: farben.haut, ...farben.muster, hell: helligkeit, rundung: 0.9,
+        schillern: farben.schillern, fadeKreis: [R[0], R[1], 3 * sk, 11 * sk],
+      });
   // 5. Daumenkralle am Handgelenk
   kralleZeichnen(k, W, f.daumen[1], helligkeit, `${name}-daumen`, 1.15);
 }

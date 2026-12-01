@@ -1,9 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { TEIL_DATEIEN } from '../src/index.ts';
+import { REFERENZ_AUSSEHEN } from '@drachen/kern';
+import { SKELETT_DATEIEN, TEIL_DATEIEN, teilDateienFuer, zeichenplan } from '../src/index.ts';
 import WEBP_QUELLEN from '../assets/teile/webp-quellen.generiert.json';
+import SKELETT_QUELLEN from '../assets/teile-skelett/webp-quellen.generiert.json';
 
 const DATEIEN = import.meta.glob<string>('../assets/teile/*.webp', { eager: true, query: '?url', import: 'default' });
 const QUELLEN = Object.keys(import.meta.glob('../assets/teile/*.png'));
+const SKELETT_WEBP = import.meta.glob<string>('../assets/teile-skelett/*.webp', { eager: true, query: '?url', import: 'default' });
+const SKELETT_PNG = Object.keys(import.meta.glob('../assets/teile-skelett/*.png'));
 const stamm = (pfad: string): string => pfad.split('/').pop()!.replace(/\.(png|webp)$/, '');
 
 type Node = { getBuiltinModule(n: 'node:fs'): { readFileSync(p: URL): Uint8Array }; getBuiltinModule(n: 'node:crypto'): { createHash(a: string): { update(d: Uint8Array): { digest(f: 'hex'): string } } } };
@@ -23,5 +27,23 @@ describe('Dateien der Teile', () => {
       const hash = krypto.createHash('sha256').update(fs.readFileSync(new URL(png, import.meta.url))).digest('hex');
       expect(quellen[`${stamm(png)}.webp`], `${stamm(png)}.webp veraltet`).toBe(hash);
     }
+  });
+
+  it('Skelett-Teilesatz ist vollständig, bitgleich zur PNG und nur auf Bedarf im Zeichenplan', () => {
+    expect(new Set(SKELETT_DATEIEN).size).toBe(SKELETT_DATEIEN.length);
+    expect([...SKELETT_DATEIEN].sort()).toEqual(Object.values(SKELETT_WEBP).sort());
+    expect(Object.keys(SKELETT_WEBP).map(stamm).sort()).toEqual(SKELETT_PNG.map(stamm).sort());
+    const fs = node.getBuiltinModule('node:fs'), krypto = node.getBuiltinModule('node:crypto');
+    const quellen: Record<string, string> = SKELETT_QUELLEN.quellen;
+    for (const png of SKELETT_PNG) {
+      const hash = krypto.createHash('sha256').update(fs.readFileSync(new URL(png, import.meta.url))).digest('hex');
+      expect(quellen[`${stamm(png)}.webp`], `${stamm(png)}.webp veraltet`).toBe(hash);
+    }
+    const grauschwinge = { ...REFERENZ_AUSSEHEN.glutdrache, kopfTyp: 'schlank' as const };
+    const dateien = teilDateienFuer(grauschwinge, { skelett: true });
+    for (const url of SKELETT_DATEIEN) expect(dateien).toContain(url);
+    const plan = zeichenplan(grauschwinge, { pose: 'stehend', skelett: true });
+    expect(plan.befehle.some((b) => b.name.endsWith('-kante'))).toBe(false);
+    expect(plan.befehle.filter((b) => b.material.textur === 'glied').every((b) => b.material.modus === 'normal' && b.material.skelett)).toBe(true);
   });
 });

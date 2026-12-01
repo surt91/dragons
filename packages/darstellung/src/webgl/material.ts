@@ -83,6 +83,8 @@ export interface Material {
   stueck?: KopfStueck;
   /** Maulinneres ohne Zähne (Tiere ohne Zähne). */
   zahnlos?: boolean;
+  /** Skelett-Teilesatz (`SKELETT_TEILE`) statt der regulären Textur nutzen. */
+  skelett?: boolean;
 }
 
 /** Schuppen-Parameter für Körper bzw. Gliedmaßen aus den Teile-Metadaten. */

@@ -10,6 +10,7 @@
 import type { Aussehen, EiAussehen } from '@drachen/kern';
 import { eiPlan } from '../ei/plan.ts';
 import { KIEFER_BILDER, type KieferBilder, KOPF_ZU, TEILE, TEIL_GRUPPEN, type TeilName, istKopf } from '../teile/manifest.ts';
+import { SKELETT_TEILE, istSkelettTeil } from '../teile/skelett.ts';
 import { STUECKE } from './kiefer.ts';
 import type { Material } from './material.ts';
 import { type Befehl, zeichenplan } from './plan.ts';
@@ -36,6 +37,8 @@ export interface Texturwahl {
 export function texturWahl(m: Material, eigene: TeileQuellen = {}): Texturwahl | null {
   const kopf = istKopf(m.textur) ? m.textur : null;
   const quelle = kopf && m.stueck ? STUECKE[m.stueck].quelle : undefined;
+  const skelettUrl = m.skelett && istSkelettTeil(m.textur) ? SKELETT_TEILE[m.textur].url : undefined;
+  if (m.skelett && quelle && 'bild' in quelle) return null;
   const bilder: KieferBilder | undefined = kopf && !eigene[kopf] ? KIEFER_BILDER[kopf] : undefined;
   if (quelle && 'bild' in quelle) {
     const schluessel: keyof KieferBilder = m.zahnlos ? `${quelle.bild}-zahnlos` : quelle.bild;
@@ -43,10 +46,10 @@ export function texturWahl(m: Material, eigene: TeileQuellen = {}): Texturwahl |
     return teil ? { teil, zu: false, maske: null, kanal: KEIN_KANAL } : null;
   }
   // Retuschiertes Bild des Stücks (Unterkiefer ohne Barthaar), wo der Kopf eines hat; es enthält kein Auge
-  const retusche = quelle && 'retusche' in quelle && quelle.retusche ? bilder?.[quelle.retusche] : undefined;
-  // Schlaf: eigener Kopf mit geschlossenem Auge statt des Lids als Auflage
-  const zu = !retusche && kopf && bilder && m.auge?.zu ? KOPF_ZU[kopf] : undefined;
-  const teil = retusche ?? zu ?? (m.textur ? (eigene[m.textur] ?? TEILE[m.textur].url) : null);
+  const retusche = !skelettUrl && quelle && 'retusche' in quelle && quelle.retusche ? bilder?.[quelle.retusche] : undefined;
+  // Schlaf: eigener Kopf mit geschlossenem Auge statt des Lids als Auflage (Skelett hat kein Lid)
+  const zu = !skelettUrl && !retusche && kopf && bilder && m.auge?.zu ? KOPF_ZU[kopf] : undefined;
+  const teil = retusche ?? zu ?? (m.textur ? (eigene[m.textur] ?? skelettUrl ?? TEILE[m.textur].url) : null);
   const kanal = quelle && 'kanal' in quelle ? quelle.kanal : undefined;
   const maske = kanal ? bilder?.teilung : undefined;
   if (kanal && !maske) return m.stueck === 'oberkopf' ? { teil, zu: !!zu, maske: null, kanal: KEIN_KANAL } : null;
@@ -69,7 +72,13 @@ export function befehlsDateien(befehle: readonly Befehl[], eigene: TeileQuellen 
  * Jede Pose zeigt dieselben Teile (andere Posen biegen sie nur, die Boxtür zeigt weniger); Maul und Auge stecken in der
  * Gruppe des Kopfes. Das prüft ein Test über alle Posen, Bewegungen und die Papierfigur. Gleiches Aussehen, gleiche Liste.
  */
-export function teilDateienFuer(a: Aussehen): readonly string[] {
+export function teilDateienFuer(a: Aussehen, optionen?: { readonly skelett?: boolean }): readonly string[] {
+  if (optionen?.skelett) {
+    const plan = zeichenplan(a, { pose: 'stehend', skelett: true });
+    const dateien = befehlsDateien(plan.befehle);
+    if (plan.kiefer) dateien.add(KIEFER_BILDER[plan.kiefer.kopf].teilung);
+    return [...dateien];
+  }
   const namen = new Set<TeilName>();
   for (const b of zeichenplan(a, { pose: 'stehend' }).befehle) if (b.material.textur) namen.add(b.material.textur);
   return [...new Set([...namen].flatMap((n) => TEIL_GRUPPEN[n]))];

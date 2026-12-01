@@ -11,6 +11,8 @@ export interface KampfGegner {
   readonly art: ArtId;
   readonly aussehen: Aussehen;
   readonly schild: AushaengeschildImFeld | null;
+  /** Skelett-Teilesatz statt lebender Drachentexturen nutzen (Grauschwinge). */
+  readonly skelett?: boolean;
 }
 
 /**

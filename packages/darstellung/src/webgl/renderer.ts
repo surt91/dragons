@@ -18,6 +18,7 @@ import { eiMuster } from '../ei/muster.ts';
 import { eiPlan } from '../ei/plan.ts';
 import { musterBytes, turing } from '../muster/turing.ts';
 import { TEILE, TEIL_GRUPPEN, TEIL_NAMEN, type Wiederholung } from '../teile/manifest.ts';
+import { SKELETT_TEILE } from '../teile/skelett.ts';
 import type { Rampe } from '../farbe.ts';
 import type { BoxtuerVariante } from '../geometrie/haltung.ts';
 import type { Punkt } from '../geometrie/vektor.ts';
@@ -59,6 +60,8 @@ export interface RenderOptionen {
   kieferWinkel?: number;
   /** Nur 'boxtuer': Bild der Kaubewegung, siehe `PlanOptionen.kauStufe`. */
   kauStufe?: number;
+  /** Skelett-Teilesatz (`SKELETT_TEILE`) statt lebender Drachentexturen nutzen (Grauschwinge). */
+  skelett?: boolean;
 }
 
 export type { TeileQuellen } from './bedarf.ts';
@@ -92,7 +95,7 @@ async function bildLaden(url: string, leise: boolean): Promise<ImageBitmap> {
 
 /** Optionen des Zeichenplans aus den Bild- bzw. Renderoptionen. */
 const planOptionen = (o: RenderOptionen | BildOptionen): PlanOptionen => ({
-  pose: o.pose, phase: o.phase, gleiten: o.gleiten, variante: o.variante, tuerHoehe: o.tuerHoehe, kieferWinkel: o.kieferWinkel, kauStufe: o.kauStufe,
+  pose: o.pose, phase: o.phase, gleiten: o.gleiten, variante: o.variante, tuerHoehe: o.tuerHoehe, kieferWinkel: o.kieferWinkel, kauStufe: o.kauStufe, skelett: o.skelett,
 });
 
 const rampeArray = (r: Rampe): Float32Array => new Float32Array([...r[0], ...r[1], ...r[2]]);
@@ -190,7 +193,10 @@ export class DrachenRenderer {
     this.canvas = canvas;
     this.gl = gl;
     this.eigene = eigene;
-    this.wiederholung = new Map(TEIL_NAMEN.map((n) => [eigene[n] ?? TEILE[n].url, TEILE[n].wiederholung]));
+    this.wiederholung = new Map<string, Wiederholung>([
+      ...TEIL_NAMEN.map((n): [string, Wiederholung] => [eigene[n] ?? TEILE[n].url, TEILE[n].wiederholung]),
+      ...Object.values(SKELETT_TEILE).map((t): [string, Wiederholung] => [t.url, t.wiederholung]),
+    ]);
     this.res = ressourcenAnlegen(gl);
     this.verlustProbe = gl.getExtension('WEBGL_lose_context');
     canvas.addEventListener('webglcontextlost', (e) => {

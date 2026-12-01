@@ -1,0 +1,9 @@
+{
+  "erzeugt": "werkzeuge/teile/skelett_aufbereiten.py – nicht von Hand bearbeiten; SHA-256 der PNG je WebP",
+  "quellen": {
+    "skelett-kopf.webp": "3c9a9d61aa5187e4903db7b6fccb2ce6939e37734dd530ce546012958373e5c2",
+    "skelett-koerper.webp": "8e676eafd06651822309947c8548bd1195e464e7436af4a7dab4ad7091aced63",
+    "skelett-glied.webp": "33f6e39bb161ec63fba12eaf9cb98c7495f79c5929f679838ae4e6becad0cc0b",
+    "skelett-membran.webp": "e44a326a7b25565137fb7ad4ad1b14d6aa5d33412d39c2a594fc8029efe66526"
+  }
+}

@@ -48,6 +48,8 @@ export interface BildOptionen {
   rand?: number;
   /** Bodenschatten mitzeichnen (Standard nein – Räume legen eigene Kontaktschatten an). */
   bodenschatten?: boolean;
+  /** Skelett-Teilesatz (`SKELETT_TEILE`) statt lebender Drachentexturen nutzen (Grauschwinge). */
+  skelett?: boolean;
 }
 
 /** Ergebnis des Layouts: gezeigter Weltausschnitt und Bildgröße. */

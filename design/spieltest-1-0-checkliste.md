@@ -99,7 +99,7 @@ Danach [http://localhost:5180](http://localhost:5180) öffnen (alle Links unten 
   - **Werkbank & Expeditionen:** Kundschafterin Merle einstellen, Glücksbringer, Güte (knapp/gelungen/glänzend), Bannstücke-Lösung an der Werkbank.
 - [ ] **Skelettdrachen-Finale & Halle des Wächters** → [Nische vor Finale](http://localhost:5180/?demo=grauschwinge#/trophaeenzimmer) · [Ausflug in die Gruft starten](http://localhost:5180/?demo=grauschwinge#/box/D1) · [Begegnung mit Grauschwinge direkt](http://localhost:5180/?demo=grauschwinge&ausflug=D1:ruinen:gruft-begegnung#/hof?fenster=ausflug:D1):
   - Im Trophäenzimmer zuerst die **Nische** mit 6 gelösten Bannstücken (7. Sockel noch leer) ansehen.
-  - Dann in der Box „Ausflug → Ruinen → Gerücht nachgehen (Grauschwinges Gruft)“ starten, Abstieg + Begegnung mit **Grauschwinge** (`6/6 Bannstücke gelöst`) und Bänderkampf gegen ihn bestehen → Holzkugel (Nr. 7), Beiname *Wächterfreund*, Odilas Brief und Verwandlung zur **Halle des Wächters** prüfen!
+  - Dann in der Box „Ausflug → Ruinen → Gerücht nachgehen (Grauschwinges Gruft)“ starten, Abstieg + Begegnung mit **Grauschwinge** (`6/6 Bannstücke gelöst`) und K.-o.-Kampf (LP-Leiste, ohne Bänder) gegen ihn bestehen → Holzkugel (Nr. 7), Beiname *Wächterfreund*, Odilas Brief und Verwandlung zur **Halle des Wächters** prüfen!
 - [ ] **Vorbereiteter Stand „Jahr 8, Frühling“** → [Vorbereitete Spielstände öffnen](http://localhost:5180/#/hof?fenster=spielstaende):
   - Regionalliga, Sonnenwiese, Rückdeckung, Trainingsplatz Stufe 2 & **Meistertechniken** (Lohnen sich Preis & 1 Jahreszeit Lehrauftrag? Ist der Effekt spürbar?).
   - Abgelaufene Meistertitel im Steckbrief als „früher: …“.

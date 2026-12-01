@@ -1,6 +1,6 @@
 # 0036 – K.-o.-Kampfmodus mit Lebenspunkten und variablem Schaden (Turnier & Abenteuer)
 
-- Status: geplant (Entwurf, Leitentscheidungen vom Auftraggeber am 2026-12-01 festgelegt; Zahlen und Einzelheiten vorläufig)
+- Status: umgesetzt (alle Entscheidungen vom Auftraggeber am 2026-12-01 abgenommen und auf `main` implementiert)
 - Datum: 2026-12-01
 - Ergänzt: [ADR 0028](0028-kampf-baenderkampf.md), [ADR 0032](0032-abenteuer-fuer-1-0-horn-bannstuecke-szenenbilder.md), [ADR 0034](0034-kampfturnier.md)
 - Betrifft: [Wettbewerbe](../systeme/wettbewerbe.md#kampf-arena), [Abenteuer](../systeme/abenteuer.md), [Roadmap](../roadmap.md#vor-10)
@@ -78,14 +78,14 @@ Weitere Kampf-Veranstaltungen gibt es im Spiel nicht.
    - Unit-Tests für `kampf.ts` im K.-o.-Modus (variabler Schaden steigt mit Überlegenheit, Kampf endet bei `lp <= 0`, `maxGaenge`-Rückfall, Determinismus, Piloten-Qualität `ideal > aufmerksam > sauber > zufall`, Turnierbaum mit LP, Grauschwinge- & Steinkreis-Proben).
    - Oberflächen-/Durchspielprüfung für `?demo=turnier` und `?demo=grauschwinge` am Bildschirmfoto abnehmen.
 
-## Vorläufig, abzunehmen (vor Umsetzungsstart klären)
+## Entscheidungen des Auftraggebers (2026-12-01)
 
-| Frage | Vorschlag | Alternative |
-|---|---|---|
-| Lebenspunkte-Formel | `80 + 0,4·Konstitution + 0,2·Panzerung` (~100–130 LP) | Einheitlich 100 LP für alle Drachen |
-| Streifschaden bei `standgehalten` | `0` LP (sauber wie im Bänderkampf; `maxGaenge = 15` fängt Patts ab) | Kleiner Streifschaden (z. B. 4 LP) gegen lange Zähkämpfe |
-| Ringregel im K.-o.-Turnier | `draengen` & `flammengang` behalten, dritte Regel im K.-o.-Kontext ohne Bänder-Text (z. B. „Flinker Gang“ für Ausweichen) | Neutrale Turnierkämpfe ohne Ringregel-Bonus |
-| Übungskampf am Kampfring | Umschalter „Bänderkampf / K.-o.-Kampf“ anbieten | Nur Bänderkampf am Trainingsplatz |
+| Frage | Entschieden (2026-12-01) |
+|---|---|
+| Lebenspunkte-Formel | **Attributabhängig (~100–130 LP):** `80 + 0,4·Konstitution + 0,2·Panzerung` |
+| Streifschaden bei `standgehalten` | **Skalierter Streifschaden:** richtet sich nach der wirksamen Stärke des Angriffs und dem passenden Verteidigungswert des Ziels (`abwehr` gegen Vorstoß/Odem, `ausweichen` gegen Ausweichen; reine `abwehr` verursacht keinen eigenen Streifschaden) |
+| Ringregel im K.-o.-Turnier | **Neutrale Turnierkämpfe ohne Ringregel-Bonus** (`ringregel: null`, genau wie die beiden Abenteuer-Kampfproben) |
+| Übungskampf am Kampfring | **Umschalter „Bänderkampf / K.-o.-Kampf“** anbieten (Standard: Bänderkampf; im K.-o.-Modus neutral ohne Ringregel-Bonus) |
 
 ## Konsequenzen
 

@@ -2,7 +2,7 @@
 
 Zuerst lesen, wenn eine Sitzung neu einsteigt. Kurz halten: nur, was gerade läuft, was als Nächstes kommt und was beim Auftraggeber liegt. Alles andere steht in [Roadmap](roadmap.md), [Beobachtungen](beobachtungen/README.md) und den ADRs. Nach jedem abgeschlossenen Abschnitt aktualisieren; Erledigtes löschen, nicht sammeln.
 
-Stand: 2026-12-01, **alle Kern-1.0-Blöcke, Phase-6-Blöcke, vor-1.0-Aufräumarbeiten, die beiden zusätzlichen 1.0-Wünsche (Umdekorieren im Atelier & vollständige Skelettdrachen-Quest), Punkt 2 der Spieltest-10-Nacharbeiten (Qwen-Image-2.1-Bilder & Raumkorrekturen) sowie der animierte Skelettdrache „Grauschwinge“ im Finale-Kampf sind auf `main` umgesetzt:** Trainingsplatz-Winterpanorama, reparierte Kronleuchter in `ehrenhalle-2`, Kontor-Bautisch & Labor-Werkbank/-Esse in situ mit schraffierten Schatten, 4 nahtlos kachelbare Flugrennen-Parallax-Ebenen, die **Halle des Wächters** (`waechterhalle`) mit freistehendem Museums-Drachenskelett (`halle-skelett`) und allen 7 in situ auf Steinsockel gemalten Bannstücken (`sockel-1..7-*`), sowie Grauschwinges 4-teiliger Skelett-Teilesatz (`packages/darstellung/assets/teile-skelett/`, im Gruft-Kampf animiert).
+Stand: 2026-12-01, **alle Kern-1.0-Blöcke, Phase-6-Blöcke, vor-1.0-Aufräumarbeiten, die beiden zusätzlichen 1.0-Wünsche (Umdekorieren im Atelier & vollständige Skelettdrachen-Quest), Punkt 2 der Spieltest-10-Nacharbeiten (Qwen-Image-2.1-Bilder & Raumkorrekturen), der animierte Skelettdrache „Grauschwinge“ sowie der K.-o.-Kampfmodus mit Lebenspunkten (ADR 0036) sind auf `main` umgesetzt:** Trainingsplatz-Winterpanorama, reparierte Kronleuchter in `ehrenhalle-2`, Kontor-Bautisch & Labor-Werkbank/-Esse in situ mit schraffierten Schatten, 4 nahtlos kachelbare Flugrennen-Parallax-Ebenen, die **Halle des Wächters** (`waechterhalle`) mit freistehendem Museums-Drachenskelett (`halle-skelett`) und allen 7 in situ auf Steinsockel gemalten Bannstücken (`sockel-1..7-*`), Grauschwinges 4-teiliger Skelett-Teilesatz (`packages/darstellung/assets/teile-skelett/`), sowie der neutrale **K.-o.-Kampfmodus** mit attributabhängigen LP, variablem Schaden, skaliertem Streifschaden, `niedergesunken`-Endhaltung und Übungskampf-Umschalter (Kampfturnier Woche 11, Grauschwinge & Steinkreis; Kampfliga bleibt Bänderkampf).
 
 ## Gerade in Arbeit
 
@@ -10,7 +10,7 @@ Stand: 2026-12-01, **alle Kern-1.0-Blöcke, Phase-6-Blöcke, vor-1.0-Aufräumarb
 
 ## Hier weitermachen
 
-1. **K.-o.-Kampfmodus mit Lebenspunkten & variablem Schaden (vor 1.0, geplant):** Umsetzungsplan steht in [ADR 0036](entscheidungen/0036-ko-kampf-lebenspunkte.md) – stellt Kampfturnier (Woche 11) sowie beide Abenteuer-Kampfproben (Grauschwinge & Steinkreis) auf HP-Leiste ohne Bänder um; Kampfliga bleibt Bänderkampf. Offene Detailfragen in ADR 0036 vor dem Start kurz abnehmen.
+1. **Verbleibende Vor-1.0-Blöcke aus der [Roadmap](roadmap.md#phase-6--feinschliff-und-veröffentlichung):** Spielstand-Export/-Import abrunden, Text- & Figurenstimmen-Audit, Rest-Platzhalter-Vollprüfung.
 2. **Spieltest & Abnahme vor 1.0:** Abhakbare Checkliste steht in [Spieltest-Checkliste vor 1.0](spieltest-1-0-checkliste.md); neue Titelvorschläge in [Titelideen](titelideen.md). Danach Nacharbeiten aus dem Spieltest umsetzen und abschließenden **Firefox-Prüflauf** (`abschluss.sh --firefox`) fahren.
 
 ## Was im Spiel steht

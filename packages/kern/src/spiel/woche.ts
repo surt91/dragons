@@ -122,7 +122,7 @@ function anzahlText(n: number, eins: string, mehr: string): string {
 function hoehepunkt(fest: Festtag, d: Disziplin): string {
   const h = EINLADUNG.hoehepunkt;
   switch (d) {
-    case 'schau': return h.schau[fest.klasse];
+    case 'schau': return h.schau;
     case 'rennen': return h.rennen[fest.strecke];
     case 'zielschiessen': return h.zielschiessen[fest.zielbahn];
     case 'kampf':

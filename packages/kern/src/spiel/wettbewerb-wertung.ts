@@ -14,17 +14,17 @@
 import { type ArtId } from '../daten/referenz-aussehen.ts';
 import { type Phaenotyp } from '../genetik/phaenotyp.ts';
 import { type Zufall } from '../zufall.ts';
-import { BINDUNG, BINDUNGSSTUFEN, BLESSUR, EIGENHEITEN, EIGENHEIT_WIRKUNG } from './daten/drachenleben.ts';
+import { BINDUNG, BINDUNGSSTUFEN, EIGENHEITEN, EIGENHEIT_WIRKUNG } from './daten/drachenleben.ts';
 import { COACH } from './daten/wirtschaft.ts';
 import {
-  DISZIPLIN, type DisziplinDef, ERGEBNIS_RAUSCHEN, GAST_GESTUETE, type RivaleId, KORRIDOR, NPC_ARTWERTE, NPC_FELD, NPC_OFFENE_KLASSE,
+  DISZIPLIN, type DisziplinDef, ERGEBNIS_RAUSCHEN, GAST_GESTUETE, type RivaleId, KORRIDOR, NPC_ARTWERTE, NPC_FELD,
   NPC_SCHAU_HALTUNG, NPC_TAGESFORM, RENNEN, RENNKLASSEN, RIVALEN, RIVALE_SCHWERPUNKT, type RivaleDef, type Rennwerte, type Renngewichte,
   ZIELBAHNEN, type Zielgewichte, type Zielwerte,
   ASSISTENZ_P, SCHAU, TAGESFORM_JE_ERSCHOEPFUNG, TEILNEHMER, WETTBEWERBSMODUS,
 } from './daten/wettbewerb.ts';
 import { bindungsstufe, bindungsstufeDef, erfahrungsFaktor, saisonSchluessel, stimmungDef } from './drachenleben.ts';
 import { type Veranstaltung, rennart, zielbahnVon } from './festtage.ts';
-import { type Handhabung, KAMPF, KAMPF_KO } from './daten/minispiele.ts';
+import { type Handhabung, KAMPF } from './daten/minispiele.ts';
 import { STELLGROESSEN, type Stellwerte } from './daten/schwierigkeit.ts';
 import { gegnerFuehrungHoechstens, gegnerStaerke, stellwerte } from './stellwerte.ts';
 import { type Leistungsbezug, pAusLeistung } from './minispiele/fuehrung.ts';
@@ -43,7 +43,7 @@ import {
 } from './wettbewerb-leistung.ts';
 import type { Zielschiessaufgabe } from './zielschiessen.ts';
 import {
-  altersfaktor, aussehenVon, auspraegung, festerZufall, glanzAuspraegung, kalender, phaenotypVon, symmetrieAuspraegung, zufallsname,
+  altersfaktor, aussehenVon, auspraegung, festerZufall, glanzAuspraegung, hauptart, kalender, phaenotypVon, symmetrieAuspraegung, zufallsname,
 } from './grundlagen.ts';
 import { technikWirkung } from './besondere-tage.ts';
 import { idealPhaenotyp, standardtreue } from './standard.ts';
@@ -134,9 +134,11 @@ function rennBasiswert(d: Drache, v: Veranstaltung, woche: number, phaenotyp: Ph
   };
 }
 
-function schauBasiswert(d: Drache, v: Veranstaltung, woche: number, phaenotyp: Phaenotyp, f: Faktoren): Basiswert {
+function schauBasiswert(d: Drache, _v: Veranstaltung, woche: number, phaenotyp: Phaenotyp, f: Faktoren): Basiswert {
+  // Reinrassige gegen ihren eigenen Artstandard, Mischlinge gegen den bestpassenden Artstandard (ADR 0037).
+  const ziel = hauptart(d.artanteile) ?? 'offen';
   const werte = {
-    standardtreue: standardtreue(aussehenVon(d, woche, phaenotyp), v.klasse ?? 'offen'),
+    standardtreue: standardtreue(aussehenVon(d, woche, phaenotyp), ziel),
     glanz: glanzAuspraegung(d, phaenotyp),
     symmetrie: symmetrieAuspraegung(d, phaenotyp),
     seltenheit: phaenotyp.potenzial.seltenheit,
@@ -334,7 +336,6 @@ function gewichtet<T extends string>(zufall: Zufall, gewichte: Readonly<Partial<
 function npcArt(v: Veranstaltung, rivale: RivaleDef, zufall: Zufall): SpielArt {
   switch (v.disziplin) {
     case 'schau':
-      if (v.klasse && v.klasse !== 'offen') return v.klasse;
       return zufall.chance(RIVALE_SCHWERPUNKT) ? rivale.schwerpunkt : zufall.auswahl(VERBREITETE_ARTEN);
     case 'rennen': {
       const { rennklasse } = rennart(v);
@@ -363,10 +364,10 @@ function npcGrundwert(art: SpielArt, v: Veranstaltung): number {
   }
 }
 
-/** Arten, die in einer Veranstaltung antreten können (Artklasse: ihre Art; sonst alle mit Gewicht im NPC-Feld). */
+/** Arten, die in einer Veranstaltung antreten können. */
 function artenDerKlasse(v: Veranstaltung): readonly SpielArt[] {
   switch (v.disziplin) {
-    case 'schau': return v.klasse && v.klasse !== 'offen' ? [v.klasse] : VERBREITETE_ARTEN;
+    case 'schau': return VERBREITETE_ARTEN;
     case 'rennen': {
       const { rennklasse } = rennart(v);
       return SPIEL_ARTEN.filter((a) => NPC_FELD[v.liga].rennArten[rennklasse][a] > 0);
@@ -526,12 +527,11 @@ function ligaZuege(seed: number, v: Veranstaltung): NpcZug[] {
 function npcDatenAusZug(v: Veranstaltung, w: Stellwerte, z: NpcZug): Npc {
   const feld = NPC_FELD[v.liga];
   const [erfahrungMin, erfahrungMax] = feld.erfahrung;
-  const offen = v.klasse === 'offen';
   const staerke = gegnerStaerke(w, v.liga, v.disziplin);
   const grenzen = staerke.grenzen;
   const { rivale, art, bindung, p, name, rauschen } = z;
   const niveau = Math.min(grenzen[1], Math.max(grenzen[0], staerke.mittel + staerke.streuung * z.niveauZug))
-    * (1 + rivale.staerke) * (offen ? 1 + NPC_OFFENE_KLASSE : 1);
+    * (1 + rivale.staerke);
   const erfahrung = Math.round(erfahrungMin + (erfahrungMax - erfahrungMin) * z.erfahrungZug);
   const b = runde(Math.max(5, npcGrundwert(art, v) * niveau * erfahrungsFaktor(erfahrung)));
   // Für den Korridor bzw. das Tempo zählt nur die Bindungsstufe; ihre Untergrenze steht für die Stufe.
@@ -941,13 +941,9 @@ function kampfausgang(a: Kampfaufgabe, z: Kampfzustand): Kampfausgang {
     case 'ko': {
       const eigenMax = a.eigen.werte.lp;
       const gegnerMax = a.gegner.werte.lp;
-      const gegnerAnteil = z.gegner.lp / Math.max(1, gegnerMax);
-      const rueckstand = e.sieger !== 'gegner' ? 0
-        : gegnerAnteil >= KAMPF_KO.blessurStarkAbGegnerLpAnteil ? BLESSUR.abRueckstand + 1
-          : gegnerAnteil >= KAMPF_KO.blessurAbGegnerLpAnteil ? BLESSUR.abRueckstand : 0;
       return {
         eigen: rundeErgebnis('kampf', e.wertung.eigen), gegner: rundeErgebnis('kampf', e.wertung.gegner), sieger: e.sieger,
-        rueckstand,
+        rueckstand: 0,
         baender: { eigen: z.eigen.baender, gegner: z.gegner.baender },
         lp: { eigen: z.eigen.lp, gegner: z.gegner.lp, eigenMax, gegnerMax },
         gaenge: z.gaenge.length,

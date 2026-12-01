@@ -33,12 +33,12 @@
   const tage = $derived(besondereTage(s));
   const freierPlatz = $derived(plan.plaetze.find((p) => !p.schwerpunkt)?.platz);
   const GRUPPE: Partial<Record<Taetigkeit, readonly Taetigkeit[]>> = {
-    pflegen: ['pflegen'], spielen: ['spielen', 'ausflug'], trainieren: ['trainieren', 'technik'],
+    pflegen: ['pflegen'], spielen: ['spielen', 'ausflug'],
     ausflug: ['ausflug'], technik: ['technik'],
   };
   const hervor = (t: Taetigkeit): boolean => !!taetigkeit && (GRUPPE[taetigkeit] ?? [taetigkeit]).includes(t);
   const SYMBOL: Readonly<Record<Taetigkeit, string>> = {
-    trainieren: 'wind', pflegen: 'stern', spielen: 'herz', technik: 'blitz', ausflug: 'fluegel',
+    pflegen: 'stern', spielen: 'herz', technik: 'blitz', ausflug: 'fluegel',
   };
 
   function plus(m: MoeglicherSchwerpunkt): void {
@@ -47,7 +47,7 @@
   }
   function minus(m: MoeglicherSchwerpunkt): void {
     const sp = m.schwerpunkt;
-    const p = [...plan.plaetze].reverse().find((x) => x.schwerpunkt && x.schwerpunkt.ziel === sp.ziel && x.schwerpunkt.taetigkeit === sp.taetigkeit && x.schwerpunkt.disziplin === sp.disziplin);
+    const p = [...plan.plaetze].reverse().find((x) => x.schwerpunkt && x.schwerpunkt.ziel === sp.ziel && x.schwerpunkt.taetigkeit === sp.taetigkeit);
     if (p) spiel.tue((st) => setzeSchwerpunkt(st, p.platz, null));
   }
   const plusGrund = (m: MoeglicherSchwerpunkt): string | null => m.grund ?? (freierPlatz === undefined ? 'Alle fünf Schwerpunkte sind vergeben.' : null);
@@ -64,7 +64,7 @@
         art satisfies never;
     }
   }
-  const SCHWERPUNKT_INFO: Partial<Record<Taetigkeit, InfoSchluessel>> = { trainieren: 'trainieren', pflegen: 'pflegen', spielen: 'spielen' };
+  const SCHWERPUNKT_INFO: Partial<Record<Taetigkeit, InfoSchluessel>> = { pflegen: 'pflegen', spielen: 'spielen' };
   const TAG_INFO: Readonly<Record<BesondererTagArt, InfoSchluessel>> = {
     ausflug: 'ausflug', technik: 'technikUeben',
   };

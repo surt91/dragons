@@ -49,13 +49,14 @@ import {
   type Verborgenes, beinameVon, deckeZufaelligAuf, erfahrungsZuwachs, hatEigenheit, mitBeiname, mitLebensbuch, verborgenes,
   wesenZuege,
 } from './drachenleben.ts';
-import { auspraegung, festerZufall, fuelleText, hauptart, istEigen, lebensphase, mitDrache, zufallsstrom } from './grundlagen.ts';
+import { auspraegung, festerZufall, fuelleText, hauptart, istEigen, kalender, lebensphase, mitDrache, mitZeitraumEreignis, zufallsstrom } from './grundlagen.ts';
 import { BESONDERE_FUNDSTUECKE, type FundstueckDef } from './daten/trophaeenzimmer.ts';
 import { nimmFundstueckAuf } from './fundstuecke.ts';
 import { nimmGluecksbringerAuf } from './gluecksbringer.ts';
+import { anwesendeTieraerztin, blessurText, mitBlessur, ziehKoBlessur } from './blessur.ts';
 import { type Ausflugsstand, type Drache, type Spielstand, Spielfehler } from './typen.ts';
 
-import { abwesenheitsGrund } from './unterwegs.ts';
+import { abwesenheitsGrund, schonungsGrund } from './unterwegs.ts';
 
 export interface AusflugszielInfo {
   readonly id: AusflugszielId;
@@ -212,14 +213,16 @@ export function wahlOffen(stand: Spielstand, d: Drache, w: AusflugWahlDef): { re
 function szeneAnzeige(stand: Spielstand, d: Drache, def: AusflugSzeneDef): AusflugSzene {
   const ziel = AUSFLUGSZIELE[def.ziel];
   const a = stand.ausfluege;
+  const geschont = schonungsGrund(stand, d.id) !== null;
   return {
     drachenId: d.id, name: d.rufname, ziel: { id: ziel.id, name: ziel.name, reiten: ziel.reiten }, szeneId: def.id,
     titel: fuelleText(def.titel, d), text: fuelleText(def.text, d),
     wahl: def.wahl.flatMap((w: AusflugWahlDef, i): AusflugWahl[] => {
       const offen = wahlOffen(stand, d, w);
+      const koerperProbe = w.probe?.art === 'disziplin';
       return offen.offen
         ? [{
-          index: i as WahlIndex, text: fuelleText(w.text, d), moeglich: alleErfuellt(w.voraussetzungen, a),
+          index: i as WahlIndex, text: fuelleText(w.text, d), moeglich: alleErfuellt(w.voraussetzungen, a) && !(geschont && koerperProbe),
           fehlt: fehlendeGegenstaende(w.voraussetzungen, a), probe: probeAnzeige(w), geoeffnet: offen.vermerk,
         }]
         : [];
@@ -275,6 +278,11 @@ export function pruefeAusflugswahl(stand: Spielstand, wahl: number, ausfuehrung?
   if (!szene) return 'Gerade ist kein Ausflug unterwegs.';
   const w = szene.wahl.find((x) => x.index === wahl);
   if (!w) return 'Bitte eine der Möglichkeiten wählen.';
+  // Körperliche Ausflugs-Proben (Rennen, Kampf, Zielschießen) sind während einer Schonung gesperrt (ADR 0037).
+  if (w.probe && w.probe.art !== 'karte') {
+    const schonung = schonungsGrund(stand, szene.drachenId);
+    if (schonung) return schonung;
+  }
   if (!w.moeglich) return fehltText(w.fehlt);
   // „Allein“ heißt: ohne Minispiel; das geht bei jeder Wahl. Ein gespieltes Ergebnis nur bei einer Probe.
   if (ausfuehrung !== undefined && ausfuehrung !== 'allein' && !w.probe) return ABENTEUER_TEXTE.probeFehlt;
@@ -447,7 +455,21 @@ export function waehleImAusflug(
 
   const stimmung = 1 + (e.stimmung ?? 0);
   d = froher(d);
+  // K.-o.-Kampfproben (Grauschwinge, Steinkreis) prüfen Blessuren nach eigenem Rest-LP-Anteil (ADR 0037).
+  let blessurEreignis: string | null = null;
+  if (probe?.art === 'disziplin' && probe.disziplin === 'kampf' && probe.eigenLp) {
+    const aerztin = anwesendeTieraerztin(s);
+    const restAnteil = probe.eigenLp.eigen / Math.max(1, probe.eigenLp.max);
+    const bis = ziehKoBlessur(s.zufall.seed, `ausflug:${def.id}:${s.woche}:${d.id}`, d, restAnteil, s.woche, aerztin !== null);
+    if (bis !== null) {
+      const anlass = 'auf dem Ausflug';
+      d = mitBlessur(d, s.woche, bis, anlass, aerztin !== null);
+      blessurEreignis = blessurText(d, anlass, bis, aerztin?.name ?? null);
+      wirkungen.push(`Blessur: geschont bis Woche ${kalender(bis).wocheImJahr}`);
+    }
+  }
   s = mitTagesStimmung(mitDrache(glueck?.stand ?? besonderes?.stand ?? s, d), d.id, stimmung);
+  if (blessurEreignis) s = mitZeitraumEreignis(s, { art: 'blessur', text: blessurEreignis, drachenId: d.id });
   const ausfluege = vermerkeSzene(aufgenommen.ausfluege, def, index, d.id, a.woche, e.schliesstAb === true);
   // Folgeszene am selben Tag: Sie ersetzt die laufende Szene (`folge: true`, keine zweite Grundbindung).
   const folgeDef = e.folge === undefined ? undefined : AUSFLUG_SZENEN.find((x) => x.id === e.folge);

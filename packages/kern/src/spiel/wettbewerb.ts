@@ -60,7 +60,7 @@ import {
 } from './kampfturnier.ts';
 import type { Zielschiessaufgabe } from './zielschiessen.ts';
 import { einsatzGrund } from './unterwegs.ts';
-import { anwesendeTieraerztin, blessurText, mitBlessur, ziehBlessur } from './blessur.ts';
+import { anwesendeTieraerztin, blessurText, mitBlessur, ziehBlessur, ziehKoBlessur } from './blessur.ts';
 
 export {
   CHAMPION_SIEGE, EINER_JE_GESTUET_TEXT, RUF_JE_FESTTAG_TEXT, belegtNennung, championName, einerJeGestuet, einerJeGestuetText, gestundeteGebuehr,
@@ -595,11 +595,11 @@ export function werteTurnierRundeAus(
     ? Math.round((verlauf.reduce((sum, x) => sum + x.p, 0) / verlauf.length) * 1000) / 1000
     : aus.p;
   const wertung = turnierWertung(s, v, fortschritt.platz, fortschritt.ergebnis, fortschritt.rangliste);
-  // Blessur nur beim Ausscheiden nach deutlicher Niederlage (ADR 0034 A1, ADR 0036).
+  // K.-o.-Blessur nach dem niedrigsten eigenen Rest-LP-Anteil aller eigenen Turnierrunden (ADR 0037); greift nach Turnierende.
   const aerztin = anwesendeTieraerztin(s);
-  const blessurBis = fortschritt.platz > 1
-    ? ziehBlessur(s.zufall.seed, startId, d, aus.gegner!.rueckstand, s.woche, aerztin !== null)
-    : null;
+  const lpAnteile = verlauf.flatMap((x) => (x.lp ? [x.lp.eigen / Math.max(1, x.lp.eigenMax)] : []));
+  const minRestLpAnteil = lpAnteile.length > 0 ? Math.min(...lpAnteile) : 1;
+  const blessurBis = ziehKoBlessur(s.zufall.seed, startId, d, minRestLpAnteil, s.woche, aerztin !== null);
   const abschluss = schliesseStartAb(s, zufall, start, v, d, aus.ergebnis, avgP, quelleP, fuehrung, gefuehrtVon, bed.korridor, wertung, blessurBis, aerztin?.name ?? null);
   return { weiter: false, ...abschluss };
 }

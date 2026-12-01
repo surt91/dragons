@@ -222,7 +222,7 @@ describe('Expeditionen', () => {
     for (const v of festtagInWoche(woche)!.veranstaltungen) expect(pruefeStart(fest, v.id, a)).toBe(grund);
     expect(pruefeVerpaarung(weg, a, b)).toBe(grund);
     expect(pruefeAusflug(weg, a, 'wald')).toBe(grund);
-    expect(pruefeSchwerpunktZiel(weg, { taetigkeit: 'trainieren', ziel: a, disziplin: 'rennen' })).toBe(grund);
+    expect(pruefeSchwerpunktZiel(weg, { taetigkeit: 'spielen', ziel: a })).toBe(grund);
     expect(pruefeTechnik(weg, a, 'rammstoss')).toBe(grund);
     expect(pruefeUebungslauf(baueAus(weg, 'flugparcours'), a, { disziplin: 'rennen', strecke: 'sprint' })).toBe(grund);
     expect(pruefeVermittlung(weg, a)).toBe(grund);

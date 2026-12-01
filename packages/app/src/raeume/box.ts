@@ -88,7 +88,7 @@ export function aufbauenBox(k: RaumKontext, v: Variante): Szene {
   });
 
   const info = sichtbareInfo(s, d.id);
-  const zuwendung = (taetigkeit: 'pflegen' | 'spielen' | 'trainieren', text: string) => ({
+  const zuwendung = (taetigkeit: 'pflegen' | 'spielen' | 'technik', text: string) => ({
     text,
     aktion: fenster({ art: 'zuwendung', zielId: d.id, taetigkeit }), zeiger: 'benutzen' as const,
   });
@@ -104,7 +104,7 @@ export function aufbauenBox(k: RaumKontext, v: Variante): Szene {
   if (eigen) {
     gegenstand('buerste', zuwendung('pflegen', 'Bürste: Pflegen'));
     gegenstand('ball', zuwendung('spielen', 'Ball: Spielen, Ausflug'));
-    gegenstand('sattel', zuwendung('trainieren', 'Sattel: Trainieren, Technik üben'));
+    gegenstand('sattel', zuwendung('technik', 'Sattel: Kampftechnik üben'));
   }
 
   // Hort: sichtbare Andenken in drei Größen (ohne Regeln, Entscheidung 2026-11-17)

@@ -31,6 +31,7 @@ import { GRUENDUNGSWEG_NAME, WAPPEN_FARBEN, WAPPEN_SYMBOLE } from './daten/gruen
 import { DISZIPLIN_NAMEN, LIGA_REIHENFOLGE, LIGEN } from './daten/wettbewerb.ts';
 import { DISZIPLINEN, type Drache, type GebaeudeId, SPIELSTAND_VERSION, type Spielstand, Spielfehler } from './typen.ts';
 import { meistertitel } from './wettbewerb-ruf.ts';
+import { normalisiereVeranstaltungId } from './festtage.ts';
 import { starteZeit } from './zeit.ts';
 import { normalisiereBruttemperatur } from './zucht.ts';
 
@@ -412,8 +413,45 @@ export function ergaenzeAufzaehlungen(stand: Spielstand): Spielstand {
     : { ...stand.gebaeude, ...Object.fromEntries(fehlend.map((g) => [g, GEBAEUDE[g].start])) } as Record<GebaeudeId, number>;
   const bruthausTemp = normalisiereBruttemperatur(stand.bruthaus.temperatur);
   const bruthaus = bruthausTemp === stand.bruthaus.temperatur ? stand.bruthaus : { ...stand.bruthaus, temperatur: bruthausTemp };
-  if (!geaendert && mitGebaeuden === stand.gebaeude && bruthaus === stand.bruthaus) return stand;
-  return { ...stand, drachen, markt: { ...stand.markt, angebot }, ahnengalerie, gebaeude: mitGebaeuden, bruthaus };
+  // ADR 0037: alte Schau-Artklassen-IDs auf die einheitliche Schau-ID normalisieren und alte „trainieren“-Schwerpunkte freigeben.
+  let wettGeaendert = false;
+  const ergebnisse = stand.wettbewerb.ergebnisse.map((e) => {
+    const id = normalisiereVeranstaltungId(e.veranstaltungId);
+    if (id === e.veranstaltungId) return e;
+    wettGeaendert = true;
+    return { ...e, veranstaltungId: id };
+  });
+  const offeneStarts = stand.wettbewerb.offeneStarts.map((o) => {
+    const id = normalisiereVeranstaltungId(o.veranstaltungId);
+    if (id === o.veranstaltungId) return o;
+    wettGeaendert = true;
+    return { ...o, veranstaltungId: id };
+  });
+  const begegnungen = stand.wettbewerb.begegnungen
+    ? Object.fromEntries(Object.entries(stand.wettbewerb.begegnungen).map(([k, b]) => {
+      const id = normalisiereVeranstaltungId(b.veranstaltungId);
+      if (id === b.veranstaltungId) return [k, b];
+      wettGeaendert = true;
+      return [k, { ...b, veranstaltungId: id }];
+    }))
+    : undefined;
+  const wettbewerb = wettGeaendert
+    ? { ...stand.wettbewerb, ergebnisse, offeneStarts, ...(begegnungen ? { begegnungen } : {}) }
+    : stand.wettbewerb;
+  let zuwGeaendert = false;
+  const schwerpunkte = stand.zuwendung.schwerpunkte.map((sp) => {
+    if (!sp || (sp.taetigkeit as string) !== 'trainieren') return sp;
+    zuwGeaendert = true;
+    return null;
+  });
+  const frei = stand.zuwendung.frei.filter((f) => {
+    if ((f.vorher.taetigkeit as string) !== 'trainieren') return true;
+    zuwGeaendert = true;
+    return false;
+  });
+  const zuwendung = zuwGeaendert ? { ...stand.zuwendung, schwerpunkte, frei } : stand.zuwendung;
+  if (!geaendert && mitGebaeuden === stand.gebaeude && bruthaus === stand.bruthaus && !wettGeaendert && !zuwGeaendert) return stand;
+  return { ...stand, drachen, markt: { ...stand.markt, angebot }, ahnengalerie, gebaeude: mitGebaeuden, bruthaus, wettbewerb, zuwendung };
 }
 
 /** Ohne Genschema darf kein Genom kompakt stehen. */

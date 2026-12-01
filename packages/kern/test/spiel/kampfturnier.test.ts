@@ -316,10 +316,10 @@ describe('Rundenfortschritt, Zwischenspeichern und Ergebnis', () => {
       const aus = werteTurnierRundeAus(vor.stand, vor.vorbereitung.start.id, { zuege });
       if (aus.weiter) continue;
       ersterAus ??= aus.ergebnis.turnier ?? null;
-      const gegnerAnteil = simSchwach.gegner.lp / Math.max(1, a.gegner.werte.lp);
+      const eigenAnteil = simSchwach.eigen.lp / Math.max(1, a.eigen.werte.lp);
       const geschont = schonungsGrund(aus.stand, id) !== null;
-      if (gegnerAnteil >= KAMPF_KO.blessurAbGegnerLpAnteil && geschont) klarVerlorenBlessuren++;
-      if (gegnerAnteil < KAMPF_KO.blessurAbGegnerLpAnteil && geschont) knappVerlorenBlessuren++;
+      if (eigenAnteil <= 0.25 && geschont) klarVerlorenBlessuren++;
+      if (eigenAnteil > 0.25 && geschont) knappVerlorenBlessuren++;
       if (aus.ergebnis.turnier?.ausgeschiedenIn === 'viertelfinale') {
         expect(aus.ergebnis.platz).toBe(5);
         expect(aus.ergebnis.turnier.spiele).toHaveLength(7);

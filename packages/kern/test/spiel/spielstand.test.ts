@@ -95,7 +95,7 @@ describe('Neues Spiel', () => {
     expect(() => setzeSchwerpunkt(s, 4, { taetigkeit: 'pflegen', ziel: 'D1' })).not.toThrow();
     const spaeter = tiefFrieren(wochen(neuesSpiel(3), 12));
     expect(() => verpaareDrachen(spaeter, 'D1', 'D2')).not.toThrow();
-    const schau = veranstaltungenInWoche(1).find((x) => x.disziplin === 'schau' && x.klasse === 'funkendrache');
+    const schau = veranstaltungenInWoche(1).find((x) => x.disziplin === 'schau');
     const s1 = tiefFrieren(beendeWoche(s).stand);
     if (schau) expect(() => bereiteStartVor(s1, schau.id, 'D1')).not.toThrow();
   });
@@ -109,17 +109,17 @@ describe('Neues Spiel', () => {
 });
 
 describe('Speichern und Laden', () => {
-  it('alte Artklassen-IDs (eine Schau je Liga, Art wechselte) bekommen beim Laden die ID der damaligen Artklasse', () => {
+  it('alte Artklassen-IDs werden beim Laden auf die einheitliche Schau-ID normalisiert (ADR 0037)', () => {
     const s = neuesSpiel(15);
     const alt = alsVersion4(s);
     const e = (veranstaltungId: string) => ({ startId: `S-${veranstaltungId}`, veranstaltungId, festtag: veranstaltungId.slice(0, 5), platz: 2 });
-    alt.stand.wettbewerb.ergebnisse = [e('J1-W2-dorf-schau'), e('J1-W8-dorf-schau'), e('J2-W2-regional-schau'), e('J1-W5-dorf-schau'), e('J1-W2-dorf-rennen')];
-    alt.stand.wettbewerb.begegnungen = { 'dorf|schau|Haus Ammerland': { veranstaltungId: 'J1-W20-dorf-schau' } };
+    alt.stand.wettbewerb.ergebnisse = [e('J1-W2-dorf-schau-funkendrache'), e('J1-W8-dorf-schau-glutdrache'), e('J2-W2-regional-schau-wyvern'), e('J1-W5-dorf-schau'), e('J1-W2-dorf-rennen')];
+    alt.stand.wettbewerb.begegnungen = { 'dorf|schau|Haus Ammerland': { veranstaltungId: 'J1-W20-dorf-schau-funkendrache' } };
     const geladen = deserialisiere(JSON.stringify(alt));
     expect(geladen.wettbewerb.ergebnisse.map((x) => x.veranstaltungId)).toEqual([
-      'J1-W2-dorf-schau-funkendrache', 'J1-W8-dorf-schau-glutdrache', 'J2-W2-regional-schau-glutdrache', 'J1-W5-dorf-schau', 'J1-W2-dorf-rennen',
+      'J1-W2-dorf-schau', 'J1-W8-dorf-schau', 'J2-W2-regional-schau', 'J1-W5-dorf-schau', 'J1-W2-dorf-rennen',
     ]);
-    expect(geladen.wettbewerb.begegnungen['dorf|schau|Haus Ammerland']!.veranstaltungId).toBe('J1-W20-dorf-schau-funkendrache');
+    expect(geladen.wettbewerb.begegnungen['dorf|schau|Haus Ammerland']!.veranstaltungId).toBe('J1-W20-dorf-schau');
   });
 
   it('Stände der Version 4 ohne Zucht-Bereich (Block Wettbewerbe) bekommen ihn beim Laden', () => {
@@ -131,7 +131,7 @@ describe('Speichern und Laden', () => {
     expect(() => wochen(geladen, 4)).not.toThrow();
   });
 
-  it('Stände der Version 4 ohne Zuwendung und Zeit (Blöcke Wettbewerbe, Zucht): Tagewerke werden zu Schwerpunkten', () => {
+  it('Stände der Version 4 ohne Zuwendung und Zeit: Tagewerke werden zu Schwerpunkten, altes „trainieren“ wird freigegeben (ADR 0037)', () => {
     const s = wochen(neuesSpiel(16), 3);
     const alt = alsVersion4(s);
     delete alt.stand.zuwendung;
@@ -145,7 +145,7 @@ describe('Speichern und Laden', () => {
     const geladen = deserialisiere(JSON.stringify(alt));
     expect('tagewerke' in geladen).toBe(false);
     expect(geladen.zuwendung.schwerpunkte).toEqual([
-      { taetigkeit: 'trainieren', ziel: 'D1', disziplin: 'rennen' }, { taetigkeit: 'spielen', ziel: 'D2' }, null, null, null,
+      null, { taetigkeit: 'spielen', ziel: 'D2' }, null, null, null,
     ]);
     expect(geladen.zuwendung.tage).toEqual({ saison: '1-fruehling', genutzt: [] });
     expect(geladen.zeit.zeitraum).toMatchObject({ von: 3, wochen: 0 });

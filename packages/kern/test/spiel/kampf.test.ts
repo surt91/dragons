@@ -5,7 +5,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   AUFLOESUNG, BLESSUR, KAMPF, KAMPF_HOECHSTWERTUNG, KAMPF_KO, KAMPF_PUNKTE, KAMPF_TECHNIK, KOMMANDO, KOMMANDOS, type Kampfaufgabe, type Kommando, NPC_FELD,
-  type Spielstand, Spielfehler, TECHNIKEN, TECHNIK, anschlagbrett, baueAus, beendeWoche, bereiteStartVor, blessurChance, blickMitAuge,
+  type Spielstand, Spielfehler, TECHNIKEN, TECHNIK, anschlagbrett, baueAus, beendeWoche, bereiteStartVor, blessurChance, koBlessurChance, mitBlessur, pruefeAusflugswahl, blickMitAuge,
   einsatzGrund, festtageImJahr, gegnerfeld, kampf, kampfVerlauf, kampfwertung, kampfgegnerIndex, pruefeSchwerpunktZiel,
   pruefeStart, pruefeTechnik, pruefeUebungslauf, uebungsgegner, schonungsGrund, startaussicht, startvorbereitung, technikWirkung, uebungsErgebnis,
   uebungslauf, werteStartAus, festtag, veranstaltung, EINER_JE_GESTUET_TEXT, probeKampfaufgabe, NPC_ARTWERTE, ergebnisZahl, ergebnisText,
@@ -381,7 +381,7 @@ describe('Blessur', () => {
       let x = beendeWoche(r.stand).stand;
       expect(schonungsGrund(x, d.id)).toMatch(/geschont/);
       expect(einsatzGrund(x, d.id)).toMatch(/geschont/);
-      expect(pruefeSchwerpunktZiel(x, { taetigkeit: 'trainieren', ziel: d.id, disziplin: 'kampf' })).toMatch(/geschont/);
+      expect(pruefeTechnik(x, d.id, 'rammstoss')).toMatch(/geschont/);
       expect(pruefeSchwerpunktZiel(x, { taetigkeit: 'pflegen', ziel: d.id })).toBeNull();
       while (x.woche < r.ergebnis.blessurBis!) x = beendeWoche(x).stand;
       expect(x.drachen[d.id]!.blessur).toBeUndefined();
@@ -389,6 +389,28 @@ describe('Blessur', () => {
     }
     expect(gesehen).toBeGreaterThan(0);
     expect(gesehen / starts).toBeLessThan(0.5);
+  });
+
+  it('K.-o.-Blessuren richten sich nach eigenem Rest-LP-Anteil; Schonung sperrt körperliche Ausflugs-Proben (ADR 0037)', () => {
+    // 0 LP → sichere Blessur, nur bei hoher Konstitution / zäh leicht gemildert (>= 75 %).
+    expect(koBlessurChance(0, 50, false)).toBe(1);
+    expect(koBlessurChance(0, 100, true)).toBeGreaterThanOrEqual(0.75);
+    expect(koBlessurChance(0, 100, true)).toBeLessThan(1);
+    // 1–25 % Rest-LP → spürbare Chance (~40 % bei Konstitution 50, mit zäh halbiert).
+    expect(koBlessurChance(0.2, 50, false)).toBeCloseTo(0.4, 2);
+    expect(koBlessurChance(0.2, 50, true)).toBeCloseTo(0.2, 2);
+    // > 25 % Rest-LP → keine Blessur.
+    expect(koBlessurChance(0.26, 20, false)).toBe(0);
+
+    // Schonung sperrt körperliche Ausflugs-Proben (Rennen/Kampf/Zielschießen), lässt ruhige Wahlen aber zu.
+    const { s, ids } = kampfstall(11);
+    const geschont = aendereDrache(s, ids[0]!, mitBlessur(s.drachen[ids[0]!]!, s.woche, s.woche + 4, 'im Turnier'));
+    const mitSzene: Spielstand = {
+      ...geschont,
+      zuwendung: { ...geschont.zuwendung, ausflug: { drachenId: ids[0]!, ziel: 'nebelinseln', szene: 'steinkreis-waechter', woche: s.woche } },
+    };
+    expect(pruefeAusflugswahl(mitSzene, 0)).toMatch(/geschont/);
+    expect(pruefeAusflugswahl(mitSzene, 1)).toBeNull();
   });
 });
 

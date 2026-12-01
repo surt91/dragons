@@ -15,7 +15,7 @@ describe('startvorbereitung', () => {
   it('liefert dieselbe Vorbereitung wie die Nennung – auch nach Speichern und Laden', () => {
     const woche = schauWoche();
     const s: Spielstand = { ...neuesSpiel(5), woche };
-    const v = veranstaltungenInWoche(woche).find((x) => x.disziplin === 'schau' && (x.klasse === 'offen' || x.klasse === 'funkendrache'))!;
+    const v = veranstaltungenInWoche(woche).find((x) => x.disziplin === 'schau')!;
     const r = bereiteStartVor(s, v.id, 'D1');
     expect(startvorbereitung(r.stand, r.vorbereitung.start.id)).toEqual(r.vorbereitung);
     const geladen = deserialisiere(serialisiere(r.stand));
@@ -25,7 +25,7 @@ describe('startvorbereitung', () => {
   it('übernimmt den aktuellen Assistenzmodus und kennt nur offene Starts', () => {
     const woche = schauWoche();
     const s: Spielstand = { ...neuesSpiel(5), woche };
-    const v = veranstaltungenInWoche(woche).find((x) => x.disziplin === 'schau' && (x.klasse === 'offen' || x.klasse === 'funkendrache'))!;
+    const v = veranstaltungenInWoche(woche).find((x) => x.disziplin === 'schau')!;
     const r = bereiteStartVor(s, v.id, 'D1');
     expect(startvorbereitung(setzeAssistenzmodus(r.stand, true), r.vorbereitung.start.id).assistenzmodus).toBe(true);
     expect(() => startvorbereitung(r.stand, 'S999')).toThrow(/nicht offen/);

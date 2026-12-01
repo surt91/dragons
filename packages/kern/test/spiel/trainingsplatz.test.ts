@@ -30,7 +30,7 @@ function baue(s: Spielstand, g: GebaeudeId, stufe: number): Spielstand {
 
 function probe(woche: number, teil: Partial<Veranstaltung>): Veranstaltung {
   return {
-    id: 'probe', woche, name: 'Probe', disziplin: 'rennen', modus: 'feld', liga: 'regional', klasse: 'offen', rennklasse: 'flug', strecke: 'langstrecke',
+    id: 'probe', woche, name: 'Probe', disziplin: 'rennen', modus: 'feld', liga: 'regional', rennklasse: 'flug', strecke: 'langstrecke',
     startgebuehr: 0, preisgeld: [], rufMindestens: 0, festtag: 'probe', meisterschaft: false, ...teil,
   };
 }
@@ -267,7 +267,7 @@ describe('Meistertechniken: Wirkung im Minispiel', () => {
     }
     expect(summe.mit).toBeGreaterThan(summe.ohne);
     // Schau: Die Obergrenze des Korridors steigt, die Erscheinung (Untergrenze) bleibt.
-    const schau = fall(flieger, 'grosserAuftritt', probe(s.woche, { disziplin: 'schau', klasse: 'offen', rennklasse: undefined, strecke: undefined }));
+    const schau = fall(flieger, 'grosserAuftritt', probe(s.woche, { disziplin: 'schau', rennklasse: undefined, strecke: undefined }));
     expect(schau.mit.korridor!.min).toBe(schau.ohne.korridor!.min);
     expect(schau.mit.korridor!.max).toBeGreaterThan(schau.ohne.korridor!.max);
     expect(korridorEinfluesse(mitTechnik(s, flieger, 'grosserAuftritt'), s.drachen[flieger]!, probe(s.woche, { disziplin: 'schau' })))

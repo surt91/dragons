@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  ARTKLASSEN, GAST_GESTUETE, TEILNEHMER, NPC_ARTWERTE, NPC_FELD, RIVALEN, aushaengeschild, aushaengeschilderImFeld, RENNKLASSE_REIHENFOLGE, SELTENE_ARTEN, SPIEL_ART, SPIEL_ARTEN, type Spielstand, VERBREITETE_ARTEN,
+  GAST_GESTUETE, TEILNEHMER, NPC_ARTWERTE, NPC_FELD, RIVALEN, aushaengeschild, aushaengeschilderImFeld, RENNKLASSE_REIHENFOLGE, SELTENE_ARTEN, SPIEL_ART, SPIEL_ARTEN, type Spielstand, VERBREITETE_ARTEN,
   ausdruecken, bereiteStartVor, deckkatalog, deckruedenDerSaison, erzeugeZufall, festtageImJahr, gegnerfeld, gelegeSpanne, genotyp,
   hauptart, istFlugfaehig, kreuzbarkeit, neuesSpiel, pruefeLehrauftrag, pruefeStart, pruefeVerpaarung, rassestandard, rennwert, standardtreue,
   standardvergleich, stellePersonalEin, veranstaltungFuer, werteStartAus, zielwert,
@@ -21,9 +21,8 @@ function tier(s: Spielstand, art: (typeof SPIEL_ARTEN)[number], geschlecht: 'wei
 }
 
 describe('Himmelsdrache: spielbar und selten (ADR 0029)', () => {
-  it('ist spielbar, selten, kommt nach dem Lindwurm ins Spiel und hat eine eigene Artklasse', () => {
+  it('ist spielbar, selten und kommt nach dem Lindwurm ins Spiel', () => {
     expect(SPIEL_ARTEN).toContain('himmelsdrache');
-    expect(ARTKLASSEN).toContain('himmelsdrache');
     expect(VERBREITETE_ARTEN).not.toContain('himmelsdrache');
     expect(SELTENE_ARTEN.map((x) => x.art)).toEqual(['lindwurm', 'himmelsdrache']);
     expect(HIMMEL_RUF).toBeGreaterThan(abRuf('lindwurm'));
@@ -64,35 +63,19 @@ describe('Himmelsdrache: spielbar und selten (ADR 0029)', () => {
     }
   });
 
-  it('jede seltene Art hat genug Gastgestüte für ein volles Feld', () => {
-    for (const { art } of SELTENE_ARTEN) expect(GAST_GESTUETE.filter((g) => g.schwerpunkt === art).length, art).toBeGreaterThanOrEqual(TEILNEHMER - 1);
-  });
-
-  it('Artklasse Himmelsdrache: ein Feld aus Himmelsdrachen der Gastgestüte von der Wolkenterrasse', () => {
-    const fest = festtageImJahr(1).find((f) => f.klasse === 'art')!;
-    const heimat = GAST_GESTUETE.filter((g) => g.schwerpunkt === 'himmelsdrache').map((g) => g.name);
-    expect(heimat.length).toBeGreaterThanOrEqual(7);
-    for (const liga of ['dorf', 'regional', 'koeniglich'] as const) {
-      const klasse = fest.veranstaltungen.find((v) => v.liga === liga && v.klasse === 'himmelsdrache')!;
-      for (let seed = 1; seed <= 4; seed++) {
-        const feld = gegnerfeld(seed, klasse, OHNE_GRAD);
-        expect(feld).toHaveLength(7);
-        for (const g of feld) expect(g).toMatchObject({ art: 'himmelsdrache', gast: true });
-        for (const g of feld) expect(heimat).toContain(g.gestuet);
-      }
-    }
-    // Ein eigener Himmelsdrache startet dort, in anderen Artklassen nicht; die Rangliste nennt die Gäste als Feld.
+  it('Lindwurm hat genug Gastgestüte für das Bodenrennen; Himmelsdrache hat Heimat-Gastgestüte für Deckrüden und startet in der Schau gegen Rivalen', () => {
+    expect(GAST_GESTUETE.filter((g) => g.schwerpunkt === 'lindwurm').length).toBeGreaterThanOrEqual(TEILNEHMER - 1);
+    expect(GAST_GESTUETE.filter((g) => g.schwerpunkt === 'himmelsdrache').length).toBeGreaterThanOrEqual(1);
+    const fest = festtageImJahr(1)[0]!;
     let s: Spielstand = { ...leeresGestuet(2), woche: fest.woche };
     const hd = tier(s, 'himmelsdrache', 'weiblich');
     s = hd.stand;
-    const klasse = fest.veranstaltungen.find((v) => v.liga === 'dorf' && v.klasse === 'himmelsdrache')!;
-    const funken = fest.veranstaltungen.find((v) => v.liga === 'dorf' && v.klasse === 'funkendrache')!;
-    expect(pruefeStart(s, klasse.id, hd.id)).toBeNull();
-    expect(pruefeStart(s, funken.id, hd.id)).toMatch(/Artklasse/);
+    const schau = fest.veranstaltungen.find((v) => v.liga === 'dorf' && v.disziplin === 'schau')!;
+    expect(pruefeStart(s, schau.id, hd.id)).toBeNull();
     expect(standardvergleich(s, hd.id)).toMatchObject({ art: 'himmelsdrache', naechsterStandard: false, zuchtziele: 7 });
-    const n = bereiteStartVor(s, klasse.id, hd.id);
+    const n = bereiteStartVor(s, schau.id, hd.id);
     const r = werteStartAus(n.stand, n.vorbereitung.start.id, 0.5);
-    expect(r.ergebnis.rangliste.filter((x) => !x.eigen).every((x) => x.gast === true)).toBe(true);
+    expect(r.ergebnis.rangliste.filter((x) => !x.eigen)).toHaveLength(TEILNEHMER - 1);
   });
 });
 

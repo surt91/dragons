@@ -114,7 +114,7 @@ function staerke(s: Spielstand, id: string, v: Veranstaltung): number {
 
 function bessereDisziplin(s: Spielstand, id: string): 'schau' | 'rennen' {
   const probe = (d: 'schau' | 'rennen'): Veranstaltung => ({
-    id: 'probe', woche: s.woche, name: 'Probe', disziplin: d, modus: 'feld', liga: 'dorf', klasse: 'offen', strecke: 'sprint',
+    id: 'probe', woche: s.woche, name: 'Probe', disziplin: d, modus: 'feld', liga: 'dorf', strecke: 'sprint',
     startgebuehr: 0, preisgeld: [], rufMindestens: 0, festtag: 'probe', meisterschaft: false,
   });
   // Rennwerte liegen absolut niedriger als Schauwerte; verglichen wird gegen typische NPC-Werte.
@@ -133,7 +133,7 @@ function planeZuwendung(s: Spielstand): Spielstand {
   for (let runde = 0; runde < 3 && plan.length < 5; runde++) {
     for (const d of erwachsene) {
       dazu(runde === 1 ? { taetigkeit: 'spielen', ziel: d.id } : bessereDisziplin(s, d.id) === 'schau'
-        ? { taetigkeit: 'pflegen', ziel: d.id } : { taetigkeit: 'trainieren', ziel: d.id, disziplin: 'rennen' });
+        ? { taetigkeit: 'pflegen', ziel: d.id } : { taetigkeit: 'spielen', ziel: d.id });
     }
   }
   return setzeZuwendung(s, plan);

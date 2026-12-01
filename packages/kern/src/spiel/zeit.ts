@@ -16,7 +16,7 @@ import { saisonSchluessel } from './drachenleben.ts';
 import { offeneEntscheidungen } from './entscheidungen.ts';
 import { festtagInWoche } from './festtage.ts';
 import {
-  JAHRESZEIT_NAMEN, WOCHEN_JE_JAHR, fuelleText, idNummer, istZuchtreif, kalender, lebensphase,
+  JAHRESZEIT_NAMEN, WOCHEN_JE_JAHR, fuelleText, idNummer, kalender, lebensphase,
   unterbringung,
 } from './grundlagen.ts';
 import { ABSENDER, schreibeBrief } from './post.ts';
@@ -127,19 +127,8 @@ function ereignisHalte(vorher: Spielstand, nachher: Spielstand, bericht: Wochenb
       liste.push(halt('abschied', `abschied:${id}`, text, 'post', { drachenId: id, ...(brief ? { briefId: brief.id } : {}) }));
       continue;
     }
-    if (n.status !== 'stall' && n.status !== 'ruhestand') continue;
-    const pv = lebensphase(v, vorher.woche);
-    const pn = lebensphase(n, nachher.woche);
-    if (pv !== pn) {
-      const ort = n.kinderstube ? 'kinderstube' : 'box';
-      if (pn === 'adult') liste.push(halt('erwachsen', `phase:${id}:adult`, fuelleText(HALT_TEXTE.erwachsen, n), ort, { drachenId: id }));
-      else if (pn === 'jungdrache' || pn === 'halbstarker' || pn === 'alt') {
-        liste.push(halt('phasenwechsel', `phase:${id}:${pn}`, fuelleText(HALT_TEXTE.phasen[pn], n), ort, { drachenId: id }));
-      }
-    }
-    if (!istZuchtreif(v, vorher.woche) && istZuchtreif(n, nachher.woche)) {
-      liste.push(halt('zuchtreif', `zuchtreif:${id}`, fuelleText(HALT_TEXTE.zuchtreif, n), 'box', { drachenId: id }));
-    }
+    // Reine Routine-Phasenwechsel (Jungdrache, Halbstarker, Erwachsen, Alt, Zuchtreif) stoppen „Weiter“ nicht mehr,
+    // sondern erscheinen im Wochenbericht (ADR 0037).
   }
   for (const e of bericht.ereignisse) {
     if (e.art === 'schlupf' && e.drachenId) liste.push(halt('schlupf', `schlupf:${e.drachenId}`, e.text, 'bruthaus', { drachenId: e.drachenId }));

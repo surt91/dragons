@@ -389,8 +389,8 @@ export interface NpcFeldDef extends Readonly<Record<Disziplin, NpcStaerke>> {
 }
 
 /**
- * Stärke der NPC-Felder je Liga (ADR 0011, balancing.md). Schau: In einer Artklasse treten nur Vertreter dieser
- * Art an, in der offenen Klasse Schau-Spezialisten aller Arten (Aufschlag `NPC_OFFENE_KLASSE`). Startwerte:
+ * Stärke der NPC-Felder je Liga (ADR 0011, balancing.md, ADR 0037). Schau: alle Arten und Mischlinge treten in einer
+ * Veranstaltung je Liga an. Startwerte:
  * - Dorf: etwa auf dem Niveau guter Wildtiere – die Gründer sind dort von Anfang an Podestkandidaten.
  * - Regional: ein bis zwei Generationen gezielter Zucht voraus; trainierte Gründer kommen nicht sofort aufs Podest.
  * - Königlich: eine fast durchgezüchtete Linie, gut 25 % über der Dorfliga.
@@ -442,8 +442,6 @@ export const NPC_NIVEAU_GRENZEN = {
   zielschiessen: [0.7, 1.3],
   kampf: [0.7, 1.3],
 } as const satisfies Readonly<Record<Disziplin, readonly [number, number]>>;
-/** Offene Schauklasse: Aufschlag auf das Niveau der NPCs (Schau-Spezialisten). */
-export const NPC_OFFENE_KLASSE = 0.02;
 
 /**
  * Verborgene Tagesform der Gegner (ADR 0014): je Gegner und Veranstaltung fest, normalverteilt, begrenzt auf
@@ -516,11 +514,6 @@ export interface FesttagDef {
   /** Woche im Jahr (1–24). */
   readonly wocheImJahr: number;
   readonly name: string;
-  /**
-   * Schau dieses Festtags: Artklassen (je Art von `ARTKLASSEN` eine eigene Schau, jeder reinrassige Drache startet in
-   * der Klasse seiner Art) oder die offene Klasse (alle Arten, auch Mischlinge).
-   */
-  readonly schau: 'art' | 'offen';
   readonly meisterschaft?: boolean;
   /**
    * Kampf an diesem Festtag (ADR 0033, ADR 0034): `spieltag` – ein Spieltag der Kampfliga je Liga (`KAMPFLIGA.gestuete` − 1);
@@ -532,35 +525,28 @@ export interface FesttagDef {
 }
 
 /**
- * Saisonkalender (ADR 0013): acht Festtage je Jahr, an jedem Festtag je Liga jede Disziplin (`DISZIPLINEN`).
- * Die Schau wechselt zwischen Artklassen (je Art eine Schau) und offener Klasse, das Rennen zwischen den
- * Streckenprofilen, das Zielschießen zwischen den Zielbahnen. Der Festtag in Woche 11 ist die Meisterschaft aller Ligen
- * mit dem K.-o.-Kampfturnier; an den übrigen sieben ist je Liga ein Spieltag der Kampfliga (`kampf`).
+ * Saisonkalender (ADR 0013, ADR 0037): acht Festtage je Jahr, an jedem Festtag je Liga eine Schau (alle Arten und
+ * Mischlinge), Flug- und Bodenrennen auf dem Streckenprofil des Festtags, ein Zielschießen auf der Zielbahn des Festtags
+ * sowie der Kampf (7 Spieltage der Kampfliga + K.-o.-Kampfturnier zur Meisterschaft in Woche 11).
  */
 export const FESTTAGE: readonly FesttagDef[] = [
-  { wocheImJahr: 2, name: 'Frühlingsfest', schau: 'art', kampf: 'spieltag',
+  { wocheImJahr: 2, name: 'Frühlingsfest', kampf: 'spieltag',
     einladung: 'Der Winter ist vorbei, und auf der Festwiese blühen die ersten Krokusse. Zum Frühlingsfest laden wir dich und deine Drachen herzlich ein.' },
-  { wocheImJahr: 5, name: 'Blütenfest', schau: 'offen', kampf: 'spieltag',
+  { wocheImJahr: 5, name: 'Blütenfest', kampf: 'spieltag',
     einladung: 'Die Obstbäume stehen in voller Blüte, und das Dorf schmückt sich mit Girlanden. Komm zum Blütenfest und bring deine Drachen mit.' },
-  { wocheImJahr: 8, name: 'Mittsommerfest', schau: 'art', kampf: 'spieltag',
+  { wocheImJahr: 8, name: 'Mittsommerfest', kampf: 'spieltag',
     einladung: 'In der kürzesten Nacht des Jahres brennen die Feuer bis zum Morgen. Wir laden dich herzlich zum Mittsommerfest ein.' },
-  { wocheImJahr: 11, name: 'Meisterschaft', schau: 'offen', meisterschaft: true, kampf: 'turnier',
+  { wocheImJahr: 11, name: 'Meisterschaft', meisterschaft: true, kampf: 'turnier',
     einladung: 'Zur Meisterschaft kommen die besten Gestüte des Landes. Wer hier gewinnt, darf sich bis zur nächsten Meisterschaft Meister nennen.' },
-  { wocheImJahr: 14, name: 'Erntefest', schau: 'art', kampf: 'spieltag',
+  { wocheImJahr: 14, name: 'Erntefest', kampf: 'spieltag',
     einladung: 'Die Scheunen sind voll, und auf dem Festplatz duftet es nach frischem Brot. Sei unser Gast beim Erntefest.' },
-  { wocheImJahr: 17, name: 'Herbstmarkt', schau: 'offen', kampf: 'spieltag',
+  { wocheImJahr: 17, name: 'Herbstmarkt', kampf: 'spieltag',
     einladung: 'Händler aus dem ganzen Tal bauen ihre Stände auf, und zwischen den Buden ist Platz für die Drachen. Wir laden dich zum Herbstmarkt ein.' },
-  { wocheImJahr: 20, name: 'Lichterfest', schau: 'art', kampf: 'spieltag',
+  { wocheImJahr: 20, name: 'Lichterfest', kampf: 'spieltag',
     einladung: 'Wenn die Tage kurz werden, hängen wir Laternen in alle Bäume. Komm zum Lichterfest, es wird ein heller Abend.' },
-  { wocheImJahr: 23, name: 'Wintersonnwende', schau: 'offen', kampf: 'spieltag',
+  { wocheImJahr: 23, name: 'Wintersonnwende', kampf: 'spieltag',
     einladung: 'Zur Wintersonnwende feiern wir die Wiederkehr des Lichts, mit heißem Würzwein und warmen Ställen für die Drachen. Wir freuen uns auf deinen Besuch.' },
 ];
-
-/**
- * Artklassen an einem Artklassen-Festtag: je spielbarer Art eine Schau mit einem Feld dieser Art. So hat jeder
- * reinrassige Drache an jedem Festtag eine Schau (Mischlinge starten in der offenen Klasse).
- */
-export const ARTKLASSEN: readonly SpielArt[] = SPIEL_ARTEN;
 
 /** Meisterschaft: höheres Preisgeld, der Sieger trägt den Meistertitel seiner Liga und Disziplin. */
 export const MEISTERSCHAFT = {
@@ -696,12 +682,10 @@ export const RIVALEN: readonly RivalenGestuetDef[] = [
 export const RIVALEN_GESTUETE: readonly string[] = RIVALEN.map((r) => r.name);
 
 /**
- * Gastgestüte (ADR 0017): Kaum ein Gestüt des Landes züchtet seltene Arten. Klassen, in denen nur seltene Arten
- * antreten (die Artklassen Lindwurm und Himmelsdrache, das Bodenrennen), bestreiten deshalb Gäste aus deren Heimat
- * statt der Rivalen: je Klasse die Gastgestüte, deren Lieblingsart dort antritt (Felsengrund bzw. Wolkenterrasse,
- * ADR 0029). Sie zählen nicht in der Jahreswertung; so bläht eine weitere Klasse die Punkte der Rivalen nicht auf.
- * Aus ihnen kommen auch die Deckrüden seltener Arten. Je seltener Art stehen hier mindestens `TEILNEHMER - 1` Gestüte;
- * die Reihenfolge je Art gehört zu den Gegnerfeldern (sie wird gemischt).
+ * Gastgestüte (ADR 0017, ADR 0037): Kaum ein Gestüt des Landes züchtet seltene Arten. Das Bodenrennen bestreiten
+ * deshalb Lindwurm-Gastgestüte aus dem Felsengrund statt der Rivalen (sie zählen nicht in der Jahreswertung);
+ * aus den Gastgestüten stammen auch die Deckrüden seltener Arten (Felsengrund für Lindwürmer, Wolkenterrasse für
+ * Himmelsdrachen). Für das Bodenrennen stehen mindestens `TEILNEHMER - 1` Lindwurm-Gestüte bereit.
  */
 export const GAST_GESTUETE: readonly RivaleDef[] = [
   { name: 'Hof Felsengrund', schwerpunkt: 'lindwurm', staerke: 0.02 },
@@ -714,12 +698,6 @@ export const GAST_GESTUETE: readonly RivaleDef[] = [
   { name: 'Hof Tiefengrund', schwerpunkt: 'lindwurm', staerke: 0.02 },
   { name: 'Gestüt Wolkenterrasse', schwerpunkt: 'himmelsdrache', staerke: 0.02 },
   { name: 'Hof Himmelsstiege', schwerpunkt: 'himmelsdrache', staerke: 0 },
-  { name: 'Zucht am Nebelkamm', schwerpunkt: 'himmelsdrache', staerke: 0.01 },
-  { name: 'Haus Windspiel', schwerpunkt: 'himmelsdrache', staerke: -0.01 },
-  { name: 'Hof Hohenluft', schwerpunkt: 'himmelsdrache', staerke: 0.01 },
-  { name: 'Gestüt Morgenrot', schwerpunkt: 'himmelsdrache', staerke: 0 },
-  { name: 'Haus Sternenweg', schwerpunkt: 'himmelsdrache', staerke: -0.02 },
-  { name: 'Hof Abendwolke', schwerpunkt: 'himmelsdrache', staerke: 0.02 },
 ];
-/** Anteil der Starts, in denen ein Rivale seine Lieblingsart schickt (offene Klasse, Rennen). */
+/** Anteil der Starts, in denen ein Rivale seine Lieblingsart schickt (Schau, Rennen). */
 export const RIVALE_SCHWERPUNKT = 0.5;

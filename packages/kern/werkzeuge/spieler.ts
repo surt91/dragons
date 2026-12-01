@@ -585,15 +585,9 @@ export function erzeugeSpieler(profil: Spielerprofil, seed: number): Spieler {
       .sort((a, b) => b.geschluepft - a.geschluepft);
     const erwachsene = imStall.filter((d) => ['adult', 'alt'].includes(lebensphase(d, s.woche)));
     const stamm = stammstarter(s);
-    // Schautiere pflegen (Glanz), alle anderen trainieren in ihrer Disziplin.
-    const pflege = (d: Drache): Schwerpunkt => {
-      const dz = disziplin.get(d.id) ?? 'schau';
-      switch (dz) {
-        case 'schau': return { taetigkeit: 'pflegen', ziel: d.id };
-        case 'rennen': case 'zielschiessen': case 'kampf': return { taetigkeit: 'trainieren', ziel: d.id, disziplin: dz };
-        default: return dz satisfies never;
-      }
-    };
+    // Schautiere pflegen (Glanz), alle anderen spielen für Bindung.
+    const pflege = (d: Drache): Schwerpunkt => ((disziplin.get(d.id) ?? 'schau') === 'schau'
+      ? { taetigkeit: 'pflegen', ziel: d.id } : { taetigkeit: 'spielen', ziel: d.id });
     if (zucht) {
       const starter = erwachsene.filter((d) => stamm.has(d.id))
         .sort((a, b) => standardvergleich(s, b.id).standardtreue - standardvergleich(s, a.id).standardtreue);

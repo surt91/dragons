@@ -79,8 +79,8 @@ export const MEISTERTECHNIK = {
   sprintKosten: 0.8,
   /** Zielschießen: Die volle Ladung hält so viel länger, die Hand wird dabei langsamer unruhig. */
   haltezeit: 1.6,
-  /** Schau: Die Korridor-Obergrenze steigt um so viele Prozentpunkte (eine gute Vorführung bringt mehr). */
-  korridorO: 0.025,
+  /** Schau („Großer Auftritt“, ADR 0037): Die Korridor-Obergrenze steigt spürbar (+6 Prozentpunkte). */
+  korridorO: 0.06,
   /** Anlagenstufe, ab der ein Coach die Meistertechnik lehrt. */
   anlagenstufe: 2,
 } as const;

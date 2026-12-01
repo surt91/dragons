@@ -210,7 +210,7 @@ function uebungsVeranstaltung(stand: Spielstand, d: Drache, ziel: Uebungsziel, l
     festtag: kennung, meisterschaft: false,
   };
   switch (ziel.disziplin) {
-    case 'schau': return { ...basis, id: `${kennung}-schau`, disziplin: 'schau', klasse: 'offen' };
+    case 'schau': return { ...basis, id: `${kennung}-schau`, disziplin: 'schau' };
     case 'rennen': {
       const rennklasse = rennklasseVon(phaenotypVon(d));
       return { ...basis, id: `${kennung}-rennen-${ziel.strecke}`, disziplin: 'rennen', strecke: ziel.strecke, rennklasse };

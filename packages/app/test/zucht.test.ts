@@ -169,7 +169,7 @@ describe('Räume der Zucht', () => {
     expect(kriech.length).toBeGreaterThan(0);
     expect(kriech.every((d) => genotyp(d.genom, 'WING').slice().sort().join('') === 'Ww')).toBe(true);
     expect(Object.values(s.eier).some((e) => art(e.artanteile) === 'lindwurm')).toBe(true);
-    expect(festtagInWoche(s.woche)?.klasse).toBe('art');
+    expect(festtagInWoche(s.woche)).not.toBeNull();
     // Bodenrennen: am letzten Festtag gegen Gastgestüte gelaufen, heute selbst geführt genannt (Minispiel wartet)
     const lw = stallDrachen(s).find((d) => art(d.artanteile) === 'lindwurm')!;
     const gelaufen = s.wettbewerb.ergebnisse.filter((e) => e.drachenId === lw.id);

@@ -5,7 +5,7 @@
  * kann, sagen `klassenGrund` bzw. `pruefeStart` des Kerns.
  */
 import {
-  ARTEN, type AnschlagEintrag, type Anschlagbrett, DISZIPLINEN, type Disziplin, LIGA_REIHENFOLGE, type Liga, type Nennung, RENNKLASSEN,
+  type AnschlagEintrag, type Anschlagbrett, DISZIPLINEN, type Disziplin, LIGA_REIHENFOLGE, type Liga, type Nennung, RENNKLASSEN,
   type Spielstand, type Veranstaltung, pruefeStart, veranstaltungFuer,
 } from '@drachen/kern';
 
@@ -51,24 +51,23 @@ export function plakatGrund(stand: Spielstand, brett: Anschlagbrett, p: Plakat, 
   return pruefeStart(stand, v.id, drachenId);
 }
 
-/** Name der Klasse einer Veranstaltung: Art der Artklasse, „offene Klasse“, „Flugrennen“ bzw. „Bodenrennen“. */
-export function klassenName(v: Pick<Veranstaltung, 'disziplin' | 'klasse' | 'rennklasse'> | undefined): string {
+/** Name der Klasse einer Veranstaltung: „Flugrennen“ bzw. „Bodenrennen“; Schau, Zielschießen und Kampf haben keine Klassen. */
+export function klassenName(v: Pick<Veranstaltung, 'disziplin' | 'rennklasse'> | undefined): string {
   if (!v) return '';
   switch (v.disziplin) {
-    case 'schau': return v.klasse === undefined || v.klasse === 'offen' ? 'offene Klasse' : ARTEN[v.klasse].name;
+    case 'schau': return '';
     case 'rennen': return v.rennklasse ? RENNKLASSEN[v.rennklasse].name : '';
     // Das Zielschießen hat keine Klassen (ADR 0018).
     case 'zielschiessen': return '';
-    // Der Kampf hat keine Klassen; die Ringregel zeigt das Plakat (`AnschlagEintrag.kampf`).
     case 'kampf': return '';
     default: return keineDisziplin(v.disziplin);
   }
 }
 
-/** Wo der Drache startet, in einem Satz: „Startet in der Artklasse Lindwurm.“ bzw. „Startet im Bodenrennen.“ */
-export function startText(v: Pick<Veranstaltung, 'disziplin' | 'klasse' | 'rennklasse'>): string {
+/** Wo der Drache startet, in einem Satz: „Startet in der Schau.“ bzw. „Startet im Bodenrennen.“ */
+export function startText(v: Pick<Veranstaltung, 'disziplin' | 'rennklasse'>): string {
   switch (v.disziplin) {
-    case 'schau': return `Startet in der ${v.klasse && v.klasse !== 'offen' ? 'Artklasse ' : ''}${klassenName(v)}.`;
+    case 'schau': return 'Startet in der Schau.';
     case 'rennen': return `Startet im ${klassenName(v)}.`;
     case 'zielschiessen': return 'Startet im Zielschießen.';
     case 'kampf': return 'Kämpft gegen den Gegner laut Spielplan.';
@@ -76,11 +75,11 @@ export function startText(v: Pick<Veranstaltung, 'disziplin' | 'klasse' | 'rennk
   }
 }
 
-/** Klassen des Plakats in Worten: „Artklassen: Glutdrache, …“, „offene Klasse – …“ bzw. „Flugrennen und Bodenrennen“. */
+/** Klassen des Plakats in Worten: „Flugrennen und Bodenrennen“ beim Rennen; sonst leer. */
 export function klassenText(p: Plakat): string {
   const namen = p.eintraege.map((e) => klassenName(e.veranstaltung));
   switch (p.disziplin) {
-    case 'schau': return p.klassen ? `Artklassen: ${namen.join(', ')}` : 'offene Klasse – alle Arten, auch Mischlinge';
+    case 'schau': return '';
     case 'rennen': return namen.length > 1 ? `${namen.slice(0, -1).join(', ')} und ${namen.at(-1)}` : (namen[0] ?? '');
     case 'zielschiessen': return '';
     case 'kampf': return '';

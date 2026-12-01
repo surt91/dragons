@@ -77,7 +77,7 @@ describe('Weiter bis zum nächsten Halt', () => {
     expect(haltInfo(s).halt).toBeNull();
   });
 
-  it('Schlupf, Name, Phasenwechsel und Erwachsenwerden halten; ein gegebener Name erledigt den Halt', () => {
+  it('Schlupf, Name und Kinderstube halten; reine Phasenwechsel erscheinen nur im Bericht (ADR 0037)', () => {
     const r = weiter(neuesSpiel(3));
     expect(r.stand.woche).toBe(1);
     expect(r.halte.map((h) => h.art)).toEqual(['schlupf', 'namenGeben', 'festtag']);
@@ -87,8 +87,8 @@ describe('Weiter bis zum nächsten Halt', () => {
     expect(haltInfo(s).halte.find((h) => h.art === 'namenGeben')!.erledigt).toBe(true);
     const lauf = bis(s, 14);
     const arten = lauf.halte.flatMap((h) => h.arten);
-    expect(arten).toContain('phasenwechsel');
-    expect(arten).toContain('erwachsen');
+    expect(arten).not.toContain('phasenwechsel');
+    expect(arten).not.toContain('erwachsen');
     expect(arten).toContain('kinderstube');
     // Die Kinderstube hält nur einmal, auch über die Bedenkzeit.
     expect(arten.filter((x) => x === 'kinderstube')).toHaveLength(1);

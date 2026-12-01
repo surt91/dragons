@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import {
   SCHWERPUNKTE_JE_JAHRESZEIT, beendeWoche, bestaetigeZuwendung, moeglicheZuwendung, neuesSpiel, pruefeSchwerpunkt,
-  pruefeZuwendung, schickeInRuhestand, setzeSchwerpunkt, setzeZuwendung, sichtbareInfo, stellePersonalEin, verkaufeDrache,
-  vermittleDrache, weisePlanZu, zuwendungsplan, WOCHEN_JE_JAHR, lebensendeAlter,
+  pruefeZuwendung, schickeInRuhestand, setzeSchwerpunkt, setzeZuwendung, sichtbareInfo, verkaufeDrache,
+  vermittleDrache, zuwendungsplan, WOCHEN_JE_JAHR, lebensendeAlter,
 } from '../../src/index.ts';
-import { aendereDrache, eineWoche, fuegeTierHinzu, leeresGestuet, reich, wochen } from './hilfen.ts';
+import { aendereDrache, eineWoche, fuegeTierHinzu, leeresGestuet, wochen } from './hilfen.ts';
 
 function gestuet(seed = 1) {
   let s = leeresGestuet(seed);
@@ -21,24 +21,21 @@ describe('Schwerpunkte planen', () => {
     expect(SCHWERPUNKTE_JE_JAHRESZEIT).toBe(5);
     expect(zuwendungsplan(s).frei).toBe(5);
     expect(pruefeSchwerpunkt(s, 5, { taetigkeit: 'spielen', ziel: a })).toMatch(/Platz 1 bis 5/);
-    expect(pruefeSchwerpunkt(s, 0, { taetigkeit: 'trainieren', ziel: a })).toMatch(/Disziplin/);
-    expect(pruefeSchwerpunkt(s, 0, { taetigkeit: 'trainieren', ziel: klein, disziplin: 'rennen' })).toMatch(/zu jung/);
     expect(pruefeSchwerpunkt(s, 0, { taetigkeit: 'spielen', ziel: 'D999' })).toMatch(/gehört nicht/);
     expect(pruefeSchwerpunkt(s, 0, { taetigkeit: 'ausflug' as 'spielen', ziel: a })).toMatch(/kein Schwerpunkt/);
     expect(pruefeSchwerpunkt(s, 0, { taetigkeit: 'spielen', ziel: klein })).toBeNull();
     expect(pruefeSchwerpunkt(s, 0, null)).toBeNull();
-    expect(() => setzeSchwerpunkt(s, 0, { taetigkeit: 'trainieren', ziel: a })).toThrow(/Disziplin/);
 
-    s = setzeSchwerpunkt(s, 0, { taetigkeit: 'trainieren', ziel: a, disziplin: 'rennen' });
+    s = setzeSchwerpunkt(s, 0, { taetigkeit: 'pflegen', ziel: a });
     s = setzeSchwerpunkt(s, 3, { taetigkeit: 'spielen', ziel: b });
     const plan = zuwendungsplan(s);
     expect(plan.frei).toBe(3);
-    expect(plan.plaetze[0]).toMatchObject({ text: 'Asche: Training Rennen', grund: null });
+    expect(plan.plaetze[0]).toMatchObject({ text: 'Asche: Pflegen', grund: null });
     expect(plan.plaetze[3]!.text).toBe('Glut: Spielen');
     expect(plan.jeDrache).toEqual([
-      { drachenId: a, name: 'Asche', schwerpunkte: ['Training Rennen'] }, { drachenId: b, name: 'Glut', schwerpunkte: ['Spielen'] },
+      { drachenId: a, name: 'Asche', schwerpunkte: ['Pflegen'] }, { drachenId: b, name: 'Glut', schwerpunkte: ['Spielen'] },
     ]);
-    expect(sichtbareInfo(s, a).schwerpunkte).toEqual(['Training Rennen']);
+    expect(sichtbareInfo(s, a).schwerpunkte).toEqual(['Pflegen']);
     s = setzeSchwerpunkt(s, 0, null);
     expect(zuwendungsplan(s).frei).toBe(4);
 
@@ -74,10 +71,10 @@ describe('Schwerpunkte planen', () => {
     for (const id of ['D1', 'D2']) expect(willkommen.text).toContain(s.drachen[id]!.rufname);
   });
 
-  it('Boxansicht: Schwerpunkte und besondere Tage mit Grund (Ausflug & Technik, ADR 0037)', () => {
+  it('Boxansicht: Schwerpunkte (Pflegen, Spielen) und besondere Tage (Ausflug, Technik) mit Grund (ADR 0037)', () => {
     const { s, a, klein } = gestuet(2);
     const m = moeglicheZuwendung(s, a);
-    expect(m.schwerpunkte.map((x) => x.name)).toEqual(['Training Rennen', 'Training Schau', 'Training Zielschießen', 'Training Kampf', 'Pflegen', 'Spielen']);
+    expect(m.schwerpunkte.map((x) => x.name)).toEqual(['Pflegen', 'Spielen']);
     expect(m.schwerpunkte.every((x) => x.grund === null)).toBe(true);
     expect(m.besondereTage.map((x) => [x.art, x.grund === null])).toEqual([['ausflug', true], ['technik', true]]);
     const k = moeglicheZuwendung(s, klein);
@@ -88,22 +85,7 @@ describe('Schwerpunkte planen', () => {
   });
 });
 
-describe('Schwerpunkte wirken wie früher Tagewerke', () => {
-  it('selbst trainieren: Fortschritt etwas unter einer Coach-Woche, dafür Bindung', () => {
-    const { s, a, b } = gestuet(5);
-    const ohneTraining = beendeWoche(s).stand.drachen[a]!;
-    const selbst = eineWoche(s, [{ taetigkeit: 'trainieren', ziel: a, disziplin: 'rennen' }]).stand.drachen[a]!;
-    const mitCoach = beendeWoche(weisePlanZu(reich(stellePersonalEin(reich(s), 'flugjockey-wendel')), 'plan-rennen', [b])).stand.drachen[b]!;
-    const fortschritt = (x: typeof selbst, y: typeof selbst) => x.entwicklung.geschwindigkeit - y.entwicklung.geschwindigkeit;
-    const selbstFortschritt = fortschritt(selbst, ohneTraining);
-    const coachFortschritt = fortschritt(mitCoach, beendeWoche(s).stand.drachen[b]!);
-    expect(selbstFortschritt).toBeGreaterThan(0);
-    expect(selbstFortschritt).toBeLessThan(coachFortschritt);
-    expect(selbst.bindung).toBeGreaterThan(ohneTraining.bindung);
-    expect(mitCoach.bindung).toBeLessThanOrEqual(30);
-    expect(selbst.erfahrung.rennen).toBeGreaterThan(ohneTraining.erfahrung.rennen);
-  });
-
+describe('Schwerpunkte wirken jede Woche', () => {
   it('pflegen hebt Glanz und Stimmung; Eitle profitieren doppelt', () => {
     const { s, a } = gestuet(6);
     const ohne = beendeWoche(s).stand.drachen[a]!;
@@ -122,20 +104,13 @@ describe('Schwerpunkte wirken wie früher Tagewerke', () => {
     expect(r.bericht.ereignisse[0]).toMatchObject({ art: 'tagewerk' });
     expect(r.bericht.ereignisse[0]!.text).toMatch(/^Zuwendung: .*gespielt/);
   });
-
-  it('ein Schwerpunkt, der gerade nicht passt, wirkt nicht (Training mit dem Schlüpfling)', () => {
-    const { s, klein } = gestuet(8);
-    const roh = { ...s, zuwendung: { ...s.zuwendung, schwerpunkte: [{ taetigkeit: 'trainieren' as const, ziel: klein, disziplin: 'rennen' as const }, null, null, null, null] } };
-    expect(zuwendungsplan(roh).plaetze[0]!.grund).toMatch(/zu jung/);
-    expect(beendeWoche(roh).stand.drachen[klein]!.bindung).toBe(beendeWoche({ ...roh, zuwendung: s.zuwendung }).stand.drachen[klein]!.bindung);
-  });
 });
 
 describe('Frei werdende Schwerpunkte', () => {
-  it('Verkauf, Vermittlung und Abschied geben alle Schwerpunkte frei, der Ruhestand nur das Training; das Spiel weist darauf hin', () => {
+  it('Verkauf, Vermittlung und Abschied geben alle Schwerpunkte frei; im Ruhestand bleiben Pflegen und Spielen bestehen', () => {
     const { s: s0, a, b } = gestuet(9);
     let s = setzeZuwendung(s0, [
-      { taetigkeit: 'spielen', ziel: a }, { taetigkeit: 'pflegen', ziel: b }, { taetigkeit: 'trainieren', ziel: b, disziplin: 'schau' },
+      { taetigkeit: 'spielen', ziel: a }, { taetigkeit: 'pflegen', ziel: b }, { taetigkeit: 'spielen', ziel: b },
     ]);
     const verkauft = verkaufeDrache(s, a).stand;
     expect(verkauft.zuwendung.schwerpunkte[0]).toBeNull();
@@ -146,11 +121,10 @@ describe('Frei werdende Schwerpunkte', () => {
     expect(vermittelt.zuwendung.schwerpunkte.slice(1, 3)).toEqual([null, null]);
     expect(zuwendungsplan(vermittelt).hinweise.map((h) => h.grund)).toEqual([expect.stringMatching(/lebt jetzt bei/), expect.stringMatching(/lebt jetzt bei/)]);
 
-    // Ruhestand: nur das Training entfällt.
+    // Ruhestand: Pflegen und Spielen bleiben erhalten.
     s = aendereDrache(s, b, { geschluepft: s.woche - 17 * WOCHEN_JE_JAHR });
     const ruhe = schickeInRuhestand(s, b);
-    expect(ruhe.zuwendung.schwerpunkte.slice(1, 3)).toEqual([{ taetigkeit: 'pflegen', ziel: b }, null]);
-    expect(zuwendungsplan(ruhe).hinweise).toEqual([expect.objectContaining({ platz: 2, grund: expect.stringMatching(/Ruhestand/) })]);
+    expect(ruhe.zuwendung.schwerpunkte.slice(1, 3)).toEqual([{ taetigkeit: 'pflegen', ziel: b }, { taetigkeit: 'spielen', ziel: b }]);
 
     // Abschied am Lebensende.
     const greis = aendereDrache(s, a, { geschluepft: s.woche - lebensendeAlter(s.drachen[a]!) + 1 });

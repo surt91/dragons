@@ -517,12 +517,12 @@ export function gleicheEntwicklung(wert: number): Record<Leistungsattribut, numb
  * frei. Das Spiel merkt sich einen Hinweis (`stand.zuwendung.frei`), bis der Spieler den Platz neu vergibt.
  * Auch ein laufender Ausflug mit diesem Drachen entfällt (der besondere Tag bleibt verbraucht).
  */
-export function gibZuwendungFrei(stand: Spielstand, drachenId: string, grund: string, nurTraining = false): Spielstand {
+export function gibZuwendungFrei(stand: Spielstand, drachenId: string, grund: string): Spielstand {
   const z = stand.zuwendung;
   const d = stand.drachen[drachenId];
   const frei = [...z.frei];
   const schwerpunkte = z.schwerpunkte.map((sp, platz) => {
-    if (!sp || sp.ziel !== drachenId || (nurTraining && sp.taetigkeit !== 'trainieren')) return sp;
+    if (!sp || sp.ziel !== drachenId) return sp;
     frei.push({ platz, vorher: sp, name: d?.rufname ?? drachenId, grund, woche: stand.woche });
     return null;
   });

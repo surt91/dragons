@@ -1,51 +1,38 @@
 /**
- * Zuwendung je Jahreszeit (ADR 0013, drachenleben.md): fünf Schwerpunkte (trainieren mit Disziplin, pflegen,
- * spielen), die jede Woche so wirken wie früher fünf Tagewerke, bis der Spieler sie umstellt. Zu Beginn jeder
- * Jahreszeit hält „Weiter“ und zeigt den Plan zur Bestätigung. Fällt ein Ziel weg (verkauft, vermittelt, Ruhestand,
- * Abschied), wird der Schwerpunkt frei, und `zuwendungsplan(...).hinweise` nennt ihn.
+ * Zuwendung je Jahreszeit (ADR 0013, ADR 0037, drachenleben.md): fünf Schwerpunkte (Pflegen, Spielen), die jede Woche
+ * wirken, bis der Spieler sie umstellt. Training läuft über Trainingspläne und Coaches. Zu Beginn jeder Jahreszeit hält
+ * „Weiter“ und zeigt den Plan zur Bestätigung. Fällt ein Ziel weg (verkauft, vermittelt, Abschied), wird der
+ * Schwerpunkt frei, und `zuwendungsplan(...).hinweise` nennt ihn.
  *
  * Die besonderen Tage stehen in `besondere-tage.ts` und `ausflug.ts`; `moeglicheZuwendung` fasst für die Boxansicht
- * alles zusammen, was man einem Drachen bzw. Ei geben kann.
+ * alles zusammen, was man einem Drachen geben kann.
  */
 import type { Phaenotyp } from '../genetik/phaenotyp.ts';
 import type { Zufall } from '../zufall.ts';
-import { TRAINING } from './daten/aufzucht.ts';
-import { EIGENHEIT_WIRKUNG, ERFAHRUNG, SCHWERPUNKTE_JE_JAHRESZEIT, TAETIGKEITEN, ZUWENDUNG } from './daten/drachenleben.ts';
-import { DISZIPLIN_NAMEN } from './daten/wettbewerb.ts';
+import { EIGENHEIT_WIRKUNG, SCHWERPUNKTE_JE_JAHRESZEIT, TAETIGKEITEN, ZUWENDUNG } from './daten/drachenleben.ts';
 import { TECHNIKEN } from './daten/zuwendung.ts';
-import { trainiereSelbst, trainingsFaktor } from './aufzucht.ts';
 import { ausflugsziele } from './ausflug.ts';
 import {
   type BesondereTage, besondereTage, pruefeTechnik,
 } from './besondere-tage.ts';
-import { bindungsZuwachs, deckeZufaelligAuf, erfahrungsZuwachs, hatEigenheit, mitBindung, saisonSchluessel } from './drachenleben.ts';
+import { bindungsZuwachs, deckeZufaelligAuf, hatEigenheit, mitBindung, saisonSchluessel } from './drachenleben.ts';
 import { EIGENHEITEN_AB_WOCHE } from './erzeugung.ts';
 import { alterInWochen, idNummer, istEigen, kalender, lebensphase, mitDrache, phaenotypVon } from './grundlagen.ts';
 import {
-  type BesondererTagArt, type Disziplin, type Drache, type Ereignis, type FreierSchwerpunkt, type Jahreszeit, type Schwerpunkt,
+  type BesondererTagArt, type Drache, type Ereignis, type FreierSchwerpunkt, type Jahreszeit, type Schwerpunkt,
   type SchwerpunktArt, type Spielstand, Spielfehler,
 } from './typen.ts';
-import { abwesenheitsGrund, schonungsGrund } from './unterwegs.ts';
+import { abwesenheitsGrund } from './unterwegs.ts';
 
 // ---------------------------------------------------------------- Schwerpunkte setzen
 
-/** Prüft, ob ein Schwerpunkt gerade wirken kann (Ziel, Tätigkeit, Disziplin, Alter); Grund oder `null`. */
+/** Prüft, ob ein Schwerpunkt gerade wirken kann (Ziel, Tätigkeit); Grund oder `null`. */
 export function pruefeSchwerpunktZiel(stand: Spielstand, sp: Schwerpunkt): string | null {
   const def = TAETIGKEITEN[sp.taetigkeit];
   if (!def || def.art !== 'schwerpunkt') return 'Diese Tätigkeit ist kein Schwerpunkt.';
   const d = stand.drachen[sp.ziel];
   if (!d || !istEigen(d)) return 'Der Drache gehört nicht zum Gestüt.';
-  const weg = abwesenheitsGrund(stand, sp.ziel);
-  if (weg) return weg;
-  if (sp.taetigkeit === 'trainieren') {
-    // Geschont wird nur nicht trainiert; pflegen und spielen gehen weiter, der Schwerpunkt bleibt stehen.
-    const schonung = schonungsGrund(stand, sp.ziel);
-    if (schonung) return schonung;
-    if (!sp.disziplin || !(sp.disziplin in TRAINING)) return 'Bitte eine Disziplin zum Trainieren wählen.';
-    if (d.status === 'ruhestand') return `${d.rufname} trainiert im Ruhestand nicht mehr.`;
-    if (trainingsFaktor(lebensphase(d, stand.woche)) <= 0) return `${d.rufname} ist noch zu jung zum Trainieren.`;
-  }
-  return null;
+  return abwesenheitsGrund(stand, sp.ziel);
 }
 
 /** Prüft, ob Platz `platz` (0–4) auf `sp` gesetzt werden kann (`null` = Platz freigeben); Grund oder `null`. */
@@ -57,7 +44,7 @@ export function pruefeSchwerpunkt(stand: Spielstand, platz: number, sp: Schwerpu
 }
 
 function bereinigt(sp: Schwerpunkt): Schwerpunkt {
-  return sp.taetigkeit === 'trainieren' ? { taetigkeit: sp.taetigkeit, ziel: sp.ziel, disziplin: sp.disziplin } : { taetigkeit: sp.taetigkeit, ziel: sp.ziel };
+  return { taetigkeit: sp.taetigkeit, ziel: sp.ziel };
 }
 
 function plaetze(stand: Spielstand): (Schwerpunkt | null)[] {
@@ -98,11 +85,11 @@ export function bestaetigeZuwendung(stand: Spielstand): Spielstand {
 
 // ---------------------------------------------------------------- Plan anzeigen
 
-const NAMEN: Readonly<Record<SchwerpunktArt, string>> = { trainieren: 'trainiert', pflegen: 'gepflegt', spielen: 'gespielt' };
+const NAMEN: Readonly<Record<SchwerpunktArt, string>> = { pflegen: 'gepflegt', spielen: 'gespielt' };
 
-/** Kurzer Text eines Schwerpunkts, z. B. „Training Rennen“, „Pflegen“, „Spielen“. */
+/** Kurzer Text eines Schwerpunkts („Pflegen“, „Spielen“; defensiv für alte Spielstand-Hinweise). */
 export function schwerpunktText(sp: Schwerpunkt): string {
-  return sp.taetigkeit === 'trainieren' ? `Training ${sp.disziplin ? DISZIPLIN_NAMEN[sp.disziplin] : ''}`.trim() : TAETIGKEITEN[sp.taetigkeit].name;
+  return TAETIGKEITEN[sp.taetigkeit]?.name ?? String(sp.taetigkeit);
 }
 
 export interface ZuwendungsPlatz {
@@ -182,13 +169,12 @@ export function moeglicheZuwendung(stand: Spielstand, zielId: string): Moegliche
   });
   if (stand.eier[zielId]) return { schwerpunkte: [], besondereTage: [] };
   const kandidaten: Schwerpunkt[] = [
-    ...(Object.keys(TRAINING) as Disziplin[]).map((disziplin) => ({ taetigkeit: 'trainieren' as const, ziel: zielId, disziplin })),
     { taetigkeit: 'pflegen', ziel: zielId }, { taetigkeit: 'spielen', ziel: zielId },
   ];
   const plan = plaetze(stand);
   const schwerpunkte = kandidaten.map((sp) => ({
     schwerpunkt: sp, name: schwerpunktText(sp), beschreibung: TAETIGKEITEN[sp.taetigkeit].beschreibung,
-    imPlan: plan.filter((x) => x && x.ziel === sp.ziel && x.taetigkeit === sp.taetigkeit && x.disziplin === sp.disziplin).length,
+    imPlan: plan.filter((x) => x && x.ziel === sp.ziel && x.taetigkeit === sp.taetigkeit).length,
     grund: pruefeSchwerpunktZiel(stand, sp),
   }));
   const erster = (gruende: (string | null)[]) => (gruende.some((g) => g === null) ? null : (gruende[0] ?? 'Nicht möglich.'));
@@ -240,11 +226,7 @@ export function werteZuwendungAus(stand: Spielstand, zufall: Zufall): { stand: S
     const phase = lebensphase(d, s.woche, p);
     let grundwert = def.bindung;
     let stimmung = 0;
-    if (sp.taetigkeit === 'trainieren' && sp.disziplin) {
-      const anteil = ZUWENDUNG.selbstTraining * eigenheitTrainingsFaktor(d);
-      d = trainiereSelbst(d, sp.disziplin, phase, p, anteil, ZUWENDUNG.selbstErschoepfung, erfahrungsZuwachs(d.erfahrung[sp.disziplin], ERFAHRUNG.jeSelbstTraining));
-      stimmung = 0.5;
-    } else if (sp.taetigkeit === 'pflegen') {
+    if (sp.taetigkeit === 'pflegen') {
       const f = hatEigenheit(d, 'eitel') ? 2 : 1;
       d = {
         ...d,
@@ -266,7 +248,7 @@ export function werteZuwendungAus(stand: Spielstand, zufall: Zufall): { stand: S
     s = mitDrache(s, d);
     const z = zuwendung.get(d.id) ?? { anzahl: 0, stimmung: 0 };
     zuwendung.set(d.id, { anzahl: z.anzahl + 1, stimmung: z.stimmung + stimmung });
-    const text = sp.taetigkeit === 'trainieren' ? `${TRAINING[sp.disziplin!].name}` : NAMEN[sp.taetigkeit];
+    const text = NAMEN[sp.taetigkeit];
     zusammenfassung.set(d.id, [...(zusammenfassung.get(d.id) ?? []), text]);
   }
   // Besondere Tage dieser Woche zählen als Zuwendung (Stimmung, kein Bindungsverfall).

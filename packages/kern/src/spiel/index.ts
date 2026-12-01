@@ -8,8 +8,8 @@ export {
 } from './daten/wirtschaft.ts';
 export {
   KORRIDOR, ERGEBNIS_RAUSCHEN, ERGEBNIS_ARCHIV, NENNUNGSLIMIT, SELBST_GEFUEHRT_JE_FESTTAG, TEILNEHMER, ASSISTENZ_P, STRECKENPROFILE, SCHAU,
-  RENNEN, LIGEN, LIGA_REIHENFOLGE, FESTTAGE, ARTKLASSEN, MEISTERSCHAFT, TROPHAEEN, JAHRESWERTUNG, NPC_ARTWERTE, NPC_FELD,
-  NPC_OFFENE_KLASSE, NPC_SCHAU_HALTUNG, NPC_TAGESFORM, AUSSICHT_STUFEN, RIVALEN, RIVALEN_GESTUETE, RIVALE_SCHWERPUNKT, GAST_GESTUETE,
+  RENNEN, LIGEN, LIGA_REIHENFOLGE, FESTTAGE, MEISTERSCHAFT, TROPHAEEN, JAHRESWERTUNG, NPC_ARTWERTE, NPC_FELD,
+  NPC_SCHAU_HALTUNG, NPC_TAGESFORM, AUSSICHT_STUFEN, RIVALEN, RIVALEN_GESTUETE, RIVALE_SCHWERPUNKT, GAST_GESTUETE,
   RENNKLASSEN, RENNKLASSE_REIHENFOLGE, NPC_NIVEAU_GRENZEN, DISZIPLIN, DISZIPLIN_NAMEN, ARTIKEL, ZIELBAHNEN, ZIELBAHN_REIHENFOLGE,
   ZIELSCHIESSEN, WERTUNG, FUEHRUNG_WORTE, DRACHE_IM_FELD, type Einheit, type WertungDef, type Zielwerte, type Zielgewichte, type ZielbahnDef, type DisziplinDef, type Genus, type NpcStaerke, type NpcArtwerte, type NpcFeldDef, type Rennwerte, type Renngewichte, type RennklasseDef, type LigaDef, type FesttagDef, type RivaleDef,
   RIVALEN_IDS, type RivaleId, type RivalenGestuetDef, type Kampfattribute,
@@ -57,7 +57,7 @@ export {
   EIGENHEITEN, EIGENHEIT_WIRKUNG, BESCHAEFTIGUNGEN, ERFAHRUNG, LEBEN, VORLIEBEN_ERBGANG, VORLIEBEN_PRAEGUNG,
   type BindungsstufeDef, type StimmungDef, type TaetigkeitDef, type EigenheitDef, BLESSUR, BLESSUR_TEXTE, LEBENSBUCH_ARCHIV,
 } from './daten/drachenleben.ts';
-export { anwesendeTieraerztin, blessurChance, blessurWochen, ziehBlessur, mitBlessur } from './blessur.ts';
+export { anwesendeTieraerztin, blessurChance, koBlessurChance, blessurWochen, ziehBlessur, ziehKoBlessur, mitBlessur } from './blessur.ts';
 export { EI_SCHALE, EI_MUSTER, EI_FORM, EI_ZEICHNUNG } from './daten/eier.ts';
 export {
   BESONDERE_TAGE, TECHNIKEN, TECHNIK, MEISTERTECHNIK, LEHRAUFTRAG, TAG_TEXTE, type TechnikDef,
@@ -229,8 +229,8 @@ export {
   type Versorgung, type PlanEingabe,
 } from './aufzucht.ts';
 export {
-  veranstaltungenInWoche, kalenderVorschau, veranstaltung, festtag, festtagInWoche, festtageImJahr, naechsterFesttag,
-  festtagVorschau, artklasse, rennart, zielbahnVon, imWettbewerb, wettbewerbImAkkusativ, type Veranstaltung, type Festtag,
+  veranstaltungenInWoche, kalenderVorschau, veranstaltung, normalisiereVeranstaltungId, festtag, festtagInWoche, festtageImJahr, naechsterFesttag,
+  festtagVorschau, rennart, zielbahnVon, imWettbewerb, wettbewerbImAkkusativ, type Veranstaltung, type Festtag,
 } from './festtage.ts';
 export {
   rassestandard, standardtreue, standardvergleich, vergleicheAussehen, idealPhaenotyp, idealstandardVon, standardArtVon,

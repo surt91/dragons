@@ -26,7 +26,7 @@ import {
   STANDARD_REIHENFOLGE, type StandardMerkmal,
 } from './daten/standard.ts';
 import { aussehenVon, eigenerDrache, hauptart } from './grundlagen.ts';
-import type { SchauKlasse, Spielstand } from './typen.ts';
+import type { Spielstand } from './typen.ts';
 
 /** Idealstandard einer Art oder `null`, wenn die Art nicht im Spiel ist (dann gilt der Durchschnitt der Art). */
 export function idealstandardVon(art: ArtId): IdealstandardDef | null {
@@ -242,7 +242,7 @@ function wertText(m: StandardMerkmal, a: Aussehen, ideal: Aussehen, art: ArtId, 
  * Standardtreue 0–100: gewichtete Übereinstimmung des Aussehens mit dem Idealstandard der Art. In der
  * offenen Klasse zählt der best passende Standard der spielbaren Arten.
  */
-export function standardtreue(aussehen: Aussehen, klasse: SchauKlasse | ArtId): number {
+export function standardtreue(aussehen: Aussehen, klasse: ArtId | 'offen'): number {
   if (klasse === 'offen') return Math.max(...SPIEL_ARTEN.map((art) => standardtreue(aussehen, art)));
   const d = standarddaten(klasse);
   let summe = 0;

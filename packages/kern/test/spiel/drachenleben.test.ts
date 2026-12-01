@@ -202,12 +202,12 @@ describe('Eigenheiten wirken im Slice', () => {
     const d = s.drachen[a]!;
     s = ohne(b, ohne(a, s, { vorlieben: { ...d.vorlieben, lieblingsfutter: 'fisch', abneigung: 'kohle' } }));
     const stimmung = (t: Spielstand) => beendeWoche(t).stand.drachen[a]!.stimmung;
-    // Lieblingsfutter (+1) und selbst trainiert (+0,5): zufrieden; die Eigenheit gibt jeweils +1 → übermütig.
-    const trainiert = (t: Spielstand) => setzeZuwendung(t, [{ taetigkeit: 'trainieren', ziel: a, disziplin: 'rennen' }]);
-    expect(stimmung(trainiert(s))).toBe('zufrieden');
-    expect(stimmung(trainiert(aendereDrache(s, a, { eigenheiten: mit('naschkatze') })))).toBe('uebermuetig');
-    expect(stimmung(trainiert(aendereDrache({ ...s, woche: 8 }, a, { eigenheiten: mit('sonnenanbeter') })))).toBe('uebermuetig');
-    expect(stimmung(trainiert(aendereDrache({ ...s, woche: 20 }, a, { eigenheiten: mit('sonnenanbeter') })))).toBe('ruhig');
+    // Lieblingsfutter (+1): zufrieden; die Eigenheit gibt jeweils +1 → übermütig (mit Spielen +1 wird Naschkatze/Sonnenanbeter übermütig).
+    const gespielt = (t: Spielstand) => setzeZuwendung(t, [{ taetigkeit: 'spielen', ziel: a }]);
+    expect(stimmung(s)).toBe('zufrieden');
+    expect(stimmung(gespielt(aendereDrache(s, a, { eigenheiten: mit('naschkatze') })))).toBe('uebermuetig');
+    expect(stimmung(gespielt(aendereDrache({ ...s, woche: 8 }, a, { eigenheiten: mit('sonnenanbeter') })))).toBe('uebermuetig');
+    expect(stimmung(aendereDrache({ ...s, woche: 20 }, a, { eigenheiten: mit('sonnenanbeter') }))).toBe('ruhig');
     // Allein (−1, Gesellige −2), ohne Lieblingsfutter im Plan.
     const allein: Spielstand = { ...s, drachen: { [a]: { ...s.drachen[a]!, vorlieben: { ...d.vorlieben, lieblingsfutter: 'beeren', abneigung: 'kohle' } } } };
     expect(stimmung(allein)).toBe('ruhig');
@@ -307,8 +307,8 @@ describe('Lebensdauer, Ruhestand, Abschied', () => {
     expect(s.drachen[alt.id]!.lebensbuch.at(-1)).toMatchObject({ art: 'ruhestand' });
     expect(pruefeRuhestand(s, alt.id)).toMatch(/schon im Ruhestand/);
     expect(wochen(s, 1).drachen[klein.id]!.bindung).toBeGreaterThan(vorher);
-    // Kein Training, keine Wettbewerbe im Ruhestand.
-    expect(() => setzeSchwerpunkt(s, 0, { taetigkeit: 'trainieren', ziel: alt.id, disziplin: 'schau' })).toThrow(/Ruhestand/);
+    // Zuwendung (Pflegen, Spielen) bleibt im Ruhestand möglich.
+    expect(() => setzeSchwerpunkt(s, 0, { taetigkeit: 'pflegen', ziel: alt.id })).not.toThrow();
     expect(() => setzeSchwerpunkt(s, 0, { taetigkeit: 'spielen', ziel: alt.id })).not.toThrow();
   });
 
@@ -485,9 +485,9 @@ describe('Eigenheiten-Katalog (24 Einträge)', () => {
 });
 
 describe('Tierärztin und Blessur-Schonung', () => {
-  it('verkürzt die Schonung um eine Woche (auf mindestens eine Woche) bei direkter Entstehung und nachträglich im Wochenlauf', () => {
-    expect(blessurWochen(50, false)).toBe(2);
-    expect(blessurWochen(50, true)).toBe(1);
+  it('verkürzt die Schonung um eine Woche (3 Wochen normal, 2 mit Tierärztin) bei direkter Entstehung und nachträglich im Wochenlauf', () => {
+    expect(blessurWochen(50, false)).toBe(3);
+    expect(blessurWochen(50, true)).toBe(2);
     expect(blessurWochen(30, false)).toBe(3);
     expect(blessurWochen(30, true)).toBe(2);
 

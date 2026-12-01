@@ -48,10 +48,10 @@ export function trainingText(d: Disziplin): string {
   return [...(t.praesentation > 0 ? [attributName('praesentation')] : []), ...attribute].join(', ');
 }
 
-/** Was an einem Festtag in einer Disziplin läuft: „Artklassen“, „Rennen Sprint“, „Schießen auf Tonkrüge“, „Kampfliga“ bzw. „Kampfturnier (K. o.)“. */
-export function festtagArt(f: Pick<Festtag, 'klasse' | 'strecke' | 'zielbahn' | 'kampf'>, d: Disziplin): string {
+/** Was an einem Festtag in einer Disziplin läuft: „Schau“, „Rennen Sprint“, „Schießen auf Tonkrüge“, „Kampfliga“ bzw. „Kampfturnier (K. o.)“. */
+export function festtagArt(f: Pick<Festtag, 'strecke' | 'zielbahn' | 'kampf'>, d: Disziplin): string {
   switch (d) {
-    case 'schau': return f.klasse === 'offen' ? 'offene Klasse' : 'Artklassen';
+    case 'schau': return 'Schau';
     case 'rennen': return `Rennen ${STRECKENPROFILE[f.strecke].name}`;
     case 'zielschiessen': return `Schießen auf ${ZIELBAHNEN[f.zielbahn].name}`;
     case 'kampf':
@@ -65,8 +65,8 @@ export function festtagArt(f: Pick<Festtag, 'klasse' | 'strecke' | 'zielbahn' | 
   }
 }
 
-/** Alle Disziplinen eines Festtags in einer Zeile: „Artklassen, Rennen Sprint, Schießen auf Tonkrüge, Kampfliga“. */
-export function festtagText(f: Pick<Festtag, 'klasse' | 'strecke' | 'zielbahn' | 'kampf'>): string {
+/** Alle Disziplinen eines Festtags in einer Zeile: „Schau, Rennen Sprint, Schießen auf Tonkrüge, Kampfliga“. */
+export function festtagText(f: Pick<Festtag, 'strecke' | 'zielbahn' | 'kampf'>): string {
   return DISZIPLINEN.map((d) => festtagArt(f, d)).join(', ');
 }
 

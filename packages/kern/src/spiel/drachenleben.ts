@@ -356,11 +356,10 @@ export function schickeInRuhestand(stand: Spielstand, drachenId: string): Spiels
   const grund = pruefeRuhestand(stand, drachenId);
   if (grund) throw new Spielfehler('ruhestandNichtMoeglich', grund);
   const d = stand.drachen[drachenId]!;
-  const s = mitDrache(stand, mitLebensbuch(
+  return mitDrache(stand, mitLebensbuch(
     { ...d, status: 'ruhestand', planId: null },
     { woche: stand.woche, art: 'ruhestand', text: 'Zieht auf die Sonnenwiese und wird Mentor der Jungtiere.' },
   ));
-  return gibZuwendungFrei(s, drachenId, `${d.rufname} ist im Ruhestand und trainiert nicht mehr.`, true);
 }
 
 /**

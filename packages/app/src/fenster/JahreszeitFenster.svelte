@@ -27,15 +27,14 @@
   const eierImNest = $derived(Object.values(s.eier).filter((e) => e.zustand === 'nest'));
   const freierPlatz = $derived(plan.plaetze.find((p) => !p.schwerpunkt)?.platz);
   const restWochen = $derived(tage.letzteWoche - s.woche + 1);
-  /** Erklärung je Tätigkeit, an der ersten Spalte dieser Tätigkeit (Training je Disziplin hat eine gemeinsame). */
-  const TAETIGKEIT_INFO: Readonly<Record<SchwerpunktArt, InfoSchluessel>> = { trainieren: 'trainieren', pflegen: 'pflegen', spielen: 'spielen' };
-  /** Spalten in der Reihenfolge des Kerns (`moeglicheZuwendung`: Training je Disziplin, Pflegen, Spielen). */
-  const SPALTEN = $derived((drachen[0]?.moeglich ?? []).map((m, i, alle): { name: string; info?: InfoSchluessel } => {
-    const erste = alle.findIndex((x) => x.schwerpunkt.taetigkeit === m.schwerpunkt.taetigkeit) === i;
-    return erste ? { name: m.name, info: TAETIGKEIT_INFO[m.schwerpunkt.taetigkeit] } : { name: m.name };
-  }));
+  /** Erklärung je Tätigkeit (Pflegen, Spielen). */
+  const TAETIGKEIT_INFO: Readonly<Record<SchwerpunktArt, InfoSchluessel>> = { pflegen: 'pflegen', spielen: 'spielen' };
+  /** Spalten in der Reihenfolge des Kerns (`moeglicheZuwendung`: Pflegen, Spielen). */
+  const SPALTEN = $derived((drachen[0]?.moeglich ?? []).map((m): { name: string; info: InfoSchluessel } => ({
+    name: m.name, info: TAETIGKEIT_INFO[m.schwerpunkt.taetigkeit],
+  })));
 
-  const gleich = (a: Schwerpunkt, b: Schwerpunkt) => a.ziel === b.ziel && a.taetigkeit === b.taetigkeit && (a.disziplin ?? null) === (b.disziplin ?? null);
+  const gleich = (a: Schwerpunkt, b: Schwerpunkt) => a.ziel === b.ziel && a.taetigkeit === b.taetigkeit;
 
   function plus(m: MoeglicherSchwerpunkt, name: string): void {
     if (freierPlatz === undefined) return;
@@ -106,7 +105,7 @@
                     type="button"
                     disabled={plusGrund(m) !== null}
                     title={plusGrund(m) ?? `${m.name} für ${kurzname(d)} einplanen`}
-                    data-plan-mehr={m.schwerpunkt.disziplin ?? m.schwerpunkt.taetigkeit}
+                    data-plan-mehr={m.schwerpunkt.taetigkeit}
                     aria-label="{m.name} für {kurzname(d)}: einen mehr{plusGrund(m) ? ` (geht nicht: ${plusGrund(m)})` : ''}"
                     onclick={() => plus(m, kurzname(d))}
                   >+</button>

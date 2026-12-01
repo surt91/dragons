@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  DISZIPLINEN, RENNKLASSE_REIHENFOLGE, SPIEL_ARTEN, type Spielstand, anschlagbrett, bestaetigeZuwendung, erzeugeGruender, erzeugeZufall, festtageImJahr,
+  DISZIPLINEN, RENNKLASSE_REIHENFOLGE, type Spielstand, anschlagbrett, bestaetigeZuwendung, erzeugeGruender, erzeugeZufall, festtageImJahr,
   neuesSpiel, pruefeStart, rennGewichte, weiter,
 } from '@drachen/kern';
 import { klassenName, klassenText, plakatGrund, plakatVeranstaltung, plakate, startText } from '../src/lib/anschlag.ts';
@@ -19,42 +19,31 @@ function mitMischling(s: Spielstand, id: string): Spielstand {
 }
 
 describe('Anschlagbrett: Plakate je Liga', () => {
-  it('an Artklassen-Festtagen fasst ein Plakat die Artklassen zusammen (eine je spielbarer Art); der Drache bestimmt seine Klasse', () => {
+  it('an jedem Festtag eine einheitliche Schau je Liga für alle Arten und Mischlinge (ADR 0037)', () => {
     const s = weiter(bestaetigeZuwendung(neuesSpiel(21))).stand;
     const brett = anschlagbrett(s);
     expect(brett.heute).toBe(true);
-    expect(brett.festtag.klasse).toBe('art');
     const dorf = plakate(brett, 'dorf');
-    expect(dorf.map((p) => [p.disziplin, p.klassen, p.eintraege.length])).toEqual([['schau', true, SPIEL_ARTEN.length], ['rennen', true, RENNKLASSE_REIHENFOLGE.length], ['zielschiessen', false, 1], ['kampf', false, 1]]);
-    expect(dorf[0]!.eintraege.map((e) => e.veranstaltung.klasse)).toEqual([...SPIEL_ARTEN]);
+    expect(dorf.map((p) => [p.disziplin, p.klassen, p.eintraege.length])).toEqual([['schau', false, 1], ['rennen', true, RENNKLASSE_REIHENFOLGE.length], ['zielschiessen', false, 1], ['kampf', false, 1]]);
     expect(plakate(brett)).toHaveLength(12);
-    expect(klassenText(dorf[0]!)).toMatch(/^Artklassen: /);
+    expect(klassenText(dorf[0]!)).toBe('');
+    expect(startText(dorf[0]!.eintraege[0]!.veranstaltung)).toBe('Startet in der Schau.');
     const gruender = Object.values(s.drachen).filter((d) => d.herkunft === 'start');
     for (const d of gruender) {
       const v = plakatVeranstaltung(s, brett, dorf[0]!, d.id)!;
-      expect(v.klasse).toBe('funkendrache');
+      expect(v.id).toBe(`${brett.festtag.id}-dorf-schau`);
       expect(plakatGrund(s, brett, dorf[0]!, d.id)).toBeNull();
       expect(pruefeStart(s, v.id, d.id)).toBeNull();
     }
-    // Ein Mischling hat an diesem Festtag keine Schau; der Grund sagt es.
+    // Auch Mischlinge starten an jedem Festtag in der Schau.
     const m = mitMischling(s, gruender[0]!.id);
     const bm = anschlagbrett(m);
-    expect(plakatVeranstaltung(m, bm, plakate(bm, 'dorf')[0]!, gruender[0]!.id)).toBeNull();
-    expect(plakatGrund(m, bm, plakate(bm, 'dorf')[0]!, gruender[0]!.id)).toMatch(/Mischling/);
+    expect(plakatGrund(m, bm, plakate(bm, 'dorf')[0]!, gruender[0]!.id)).toBeNull();
     expect(plakatGrund(m, bm, plakate(bm, 'dorf')[1]!, gruender[0]!.id)).toBeNull();
-  });
-
-  it('an Festtagen der offenen Klasse eine Schau je Liga, auch für Mischlinge', () => {
-    const f = festtageImJahr(1).find((x) => x.klasse === 'offen')!;
-    const s0 = bestaetigeZuwendung(neuesSpiel(22));
-    const s: Spielstand = { ...s0, woche: f.woche };
-    const brett = anschlagbrett(s);
-    const dorf = plakate(brett, 'dorf');
-    expect(dorf.map((p) => [p.disziplin, p.klassen, p.eintraege.length])).toEqual([['schau', false, 1], ['rennen', true, RENNKLASSE_REIHENFOLGE.length], ['zielschiessen', false, 1], ['kampf', false, 1]]);
-    expect(klassenText(dorf[0]!)).toMatch(/offene Klasse/);
-    const id = Object.keys(s.drachen)[0]!;
-    const m = mitMischling(s, id);
-    expect(plakatGrund(m, anschlagbrett(m), dorf[0]!, id)).toBeNull();
+    const f2 = festtageImJahr(1)[1]!;
+    const s2: Spielstand = { ...bestaetigeZuwendung(neuesSpiel(22)), woche: f2.woche };
+    const b2 = anschlagbrett(s2);
+    expect(plakate(b2, 'dorf')[0]!.eintraege).toHaveLength(1);
   });
 });
 
@@ -95,7 +84,7 @@ describe('Disziplinen: Texte je Disziplin (ADR 0018)', () => {
     expect(ziel.eintraege[0]!.veranstaltung.zielbahn).toBe(brett.festtag.zielbahn);
     expect(klassenText(ziel)).toBe('');
     expect(startText(ziel.eintraege[0]!.veranstaltung)).toBe('Startet im Zielschießen.');
-    expect(festtagText(brett.festtag)).toMatch(/^(Artklassen|offene Klasse), Rennen \S+, Schießen auf \S+, Kampf(liga|turnier)$/);
+    expect(festtagText(brett.festtag)).toMatch(/^Schau, Rennen \S+, Schießen auf \S+, Kampf(liga|turnier)$/);
     expect(erfahrungText({ schau: 1, rennen: 2, zielschiessen: 3, kampf: 4 })).toBe('Schau 1, Rennen 2, Zielschießen 3, Kampf 4');
     expect(imDisziplin('schau')).toBe('in der Schau');
     expect(imDisziplin('zielschiessen')).toBe('im Zielschießen');

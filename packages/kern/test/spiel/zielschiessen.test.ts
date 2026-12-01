@@ -34,7 +34,7 @@ describe('Zielschießen: Kalender und Klassen (ADR 0018)', () => {
         const alle = f.veranstaltungen.filter((v) => v.liga === liga && v.disziplin === 'zielschiessen');
         expect(alle).toHaveLength(1);
         expect(alle[0]!.zielbahn).toBe(f.zielbahn);
-        expect(alle[0]!.klasse ?? alle[0]!.rennklasse ?? null).toBeNull();
+        expect(alle[0]!.rennklasse ?? null).toBeNull();
         expect(alle[0]!.name).toContain(ZIELBAHNEN[f.zielbahn].name);
       }
     }

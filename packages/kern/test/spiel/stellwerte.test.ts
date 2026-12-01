@@ -41,7 +41,7 @@ const veranstaltungen = (filter: (v: Veranstaltung) => boolean): Veranstaltung[]
  */
 function plaetze(grad: boolean, seed: number): number {
   let summe = 0;
-  const starts = veranstaltungen((x) => x.liga !== 'koeniglich' && (x.klasse === 'offen' || x.klasse === 'funkendrache' || x.disziplin !== 'schau'));
+  const starts = veranstaltungen((x) => x.liga !== 'koeniglich');
   for (const v of starts.filter((_, i) => i % 4 === 0)) {
     const basis: Spielstand = { ...leeresGestuet(seed), woche: v.woche, geraete: ['messstand'] };
     const r = fuegeTierHinzu(basis, { art: 'funkendrache', geschlecht: 'weiblich', alter: 60 });

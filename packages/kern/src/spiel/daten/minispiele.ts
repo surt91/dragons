@@ -381,8 +381,6 @@ export const KAMPF_KO = {
   },
   maxGaenge: 15,
   wertung: { schadenAnteil: 60, restLpAnteil: 35 },
-  blessurAbGegnerLpAnteil: 0.5,
-  blessurStarkAbGegnerLpAnteil: 0.75,
 } as const;
 
 /** Stufen der Lage im Kampf (App: „Vorstoß: du stark · er mittel“), schwächste zuerst. */

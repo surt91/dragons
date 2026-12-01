@@ -94,11 +94,10 @@ export function aufbauenStadt(k: RaumKontext, v: Variante): Szene {
   // erst der nächste Festtag; die Plätze des Bretts (Anker `plakat-*`, vier) füllt meist schon er, den Rest der übernächste
   const brett = fenster({ art: 'anschlagbrett' });
   const [naechster, danach] = festtagVorschau(s, 2);
-  // Je Liga und Disziplin ein Aushang (an Artklassen-Festtagen steht die Schau für alle Artklassen).
+  // Je Liga und Disziplin ein Aushang.
   const termine = [naechster!, danach!].flatMap((f) => f.veranstaltungen
     .filter((x) => x.liga === 'dorf' || s.gestuet.ruf >= x.rufMindestens)
     .filter((x, i, alle) => alle.findIndex((y) => y.liga === x.liga && y.disziplin === x.disziplin) === i)
-    .map((x) => (x.disziplin === 'schau' && f.klasse === 'art' ? { ...x, name: `${f.name}: ${LIGEN[x.liga].schau} (Artklassen)` } : x))
     .slice(0, DISZIPLINEN.length));
   ankerReihe(v, 'plakat').forEach((a, i) => {
     const t = termine[i];

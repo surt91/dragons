@@ -52,10 +52,7 @@ export const BRIEF_TON: Readonly<Record<BriefArt, { readonly ton: BriefTon; read
  */
 export const EINLADUNG = {
   hoehepunkt: {
-    schau: {
-      art: 'In der Schau hat diesmal jede Art ihre eigene Klasse. Die Richter freuen sich auf deine schönsten Tiere.',
-      offen: 'In der Schau treten diesmal alle Arten gemeinsam an. Man munkelt, die Richter seien besonders streng.',
-    },
+    schau: 'In der Schau treten diesmal wieder alle Arten und Mischlinge an. Die Richter freuen sich auf deine schönsten Tiere.',
     rennen: {
       sprint: 'Das Rennen ist diesmal ein kurzer Sprint über die Festwiese, da geht es um jeden Flügelschlag.',
       langstrecke: 'Das Rennen führt diesmal über die Langstrecke, einmal um den Mühlteich und zurück.',
@@ -78,7 +75,7 @@ export const EINLADUNG = {
   gruss: 'Herzliche Grüße',
 } as const satisfies {
   readonly hoehepunkt: {
-    readonly schau: Readonly<Record<'art' | 'offen', string>>;
+    readonly schau: string;
     readonly rennen: Readonly<Record<Streckenprofil, string>>;
     readonly zielschiessen: Readonly<Record<Zielbahn, string>>;
     readonly kampf: string;

@@ -89,24 +89,6 @@ export function trainingsSchritt(
   return { entwicklung: neu, praesentation: Math.min(1, praesentation + 0.08 * lern * t.praesentation * (1 - praesentation)) };
 }
 
-/**
- * Selbst trainieren (Schwerpunkt der Zuwendung): eine zusätzliche Trainingseinheit mit verringerter Wirkung
- * (`anteil`, etwa 0,7 einer Woche mit Coach), etwas Erschöpfung und Erfahrung.
- */
-export function trainiereSelbst(d: Drache, disziplin: Disziplin, phase: Lebensphase, ph: Phaenotyp, anteil: number, erschoepfung: number, erfahrung: number): Drache {
-  const lern = lernrate(ph, phase, d.erschoepfung >= AUFZUCHT.uebertraining, 1) * anteil;
-  if (lern <= 0) return d;
-  const r = trainingsSchritt(d.entwicklung, d.praesentation, disziplin, lern);
-  const runde = (x: number) => Math.round(x * 10000) / 10000;
-  return {
-    ...d,
-    entwicklung: Object.fromEntries(LEISTUNGSATTRIBUTE.map((a) => [a, runde(r.entwicklung[a])])) as Record<Leistungsattribut, number>,
-    praesentation: runde(r.praesentation),
-    erschoepfung: runde(Math.min(1, d.erschoepfung + erschoepfung)),
-    erfahrung: { ...d.erfahrung, [disziplin]: Math.min(100, d.erfahrung[disziplin] + erfahrung) },
-  };
-}
-
 /** Eine Woche Fütterung, Wachstum und Training nach Plan für einen Drachen. */
 export function entwickleDrache(
   d: Drache, plan: Plan, phase: Lebensphase, woche: number, ph: Phaenotyp, w: Stellwerte, optionen: EntwicklungsOptionen = {},

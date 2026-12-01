@@ -530,8 +530,8 @@ test('Erstes Spieljahr', async ({ page }, info) => {
   await test.step('Einstieg und Plan des Frühlings', async () => {
     await j.neuesSpiel(async () => {
       pruefe((await s.zaehle('[data-fensterschicht] [data-schwerpunktplatz]')) === 5, 'fünf Schwerpunkte');
-      // einen Schwerpunkt umstellen: im freien Platz Training Rennen für den ersten Drachen
-      pruefe(await s.klickeSelektor('[data-fensterschicht] tr[data-plan-drache]:first-child [data-plan-mehr="rennen"]'), 'Plan: Training Rennen einplanen');
+      // einen Schwerpunkt umstellen: im freien Platz Pflegen für den ersten Drachen
+      pruefe(await s.klickeSelektor('[data-fensterschicht] tr[data-plan-drache]:first-child [data-plan-mehr="pflegen"]'), 'Plan: Pflegen einplanen');
       pruefe((await s.zaehle('[data-fensterschicht] [data-schwerpunktplatz="frei"]')) === 0, 'Plan: alle fünf Schwerpunkte vergeben');
       await s.foto('30-plan-der-jahreszeit');
     });

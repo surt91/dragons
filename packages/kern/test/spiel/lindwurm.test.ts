@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  ARTKLASSEN, NPC_FELD, RUF, SPIEL_ARTEN, SPIEL_ART, type Spielstand, VERBREITETE_ARTEN, ausdruecken, deckkatalog, deckruedenDerSaison,
+  NPC_FELD, RUF, SPIEL_ARTEN, SPIEL_ART, type Spielstand, VERBREITETE_ARTEN, ausdruecken, deckkatalog, deckruedenDerSaison,
   type Zufall, erzeugeZufall, festtageImJahr, gegnerfeld, gelegeChance, gelegeSpanne, genotyp, hauptart, istFlugfaehig, kreuzbarkeit, neuesSpiel,
   auspraegungImTier, phaenotypLabel, pruefeLehrauftrag, pruefePartner, pruefeStart, pruefeVerpaarung, rassestandard, standardvergleich, verdecktIm,
   RENNKLASSE_REIHENFOLGE, type Rennwerte, basiswert, rennwert, stellePersonalEin, veranstaltungFuer, HYBRIDE, artBezeichnung, artMischung,
@@ -127,29 +127,23 @@ describe('Lindwurm: Erbgut und verdeckte Flügel (ADR 0017)', () => {
   });
 });
 
-describe('Lindwurm im Spiel: Standard, Artklasse, Händler, Deckkatalog (ADR 0017)', () => {
-  it('ist eine spielbare, aber seltene Art: eigene Artklasse, keine Lieblingsart der Rivalen, nicht in Flugrennen der NPCs', () => {
+describe('Lindwurm im Spiel: Standard, Schau, Händler, Deckkatalog (ADR 0017, ADR 0037)', () => {
+  it('ist eine spielbare, aber seltene Art: keine Lieblingsart der Rivalen, nicht in Flugrennen der NPCs', () => {
     expect(SPIEL_ARTEN).toContain('lindwurm');
-    expect(ARTKLASSEN).toContain('lindwurm');
     expect(VERBREITETE_ARTEN).not.toContain('lindwurm');
     for (const liga of ['dorf', 'regional', 'koeniglich'] as const) expect(NPC_FELD[liga].rennArten.flug.lindwurm).toBe(0);
     expect(rassestandard('lindwurm')).toMatchObject({ idealstandard: true, name: 'Standard Lindwurm' });
   });
 
-  it('startet in der Artklasse Lindwurm gegen ein Feld aus Lindwürmern; Gründer und Wildtiere anderer Arten nicht', () => {
+  it('startet in der einheitlichen Schau gegen Rivalen und wird gegen den Lindwurm-Standard gemessen', () => {
     const { s, m } = paar('lindwurm', 'lindwurm');
-    const fest = festtageImJahr(1).find((f) => f.klasse === 'art')!;
+    const fest = festtageImJahr(1)[0]!;
     const t = { ...s, woche: fest.woche };
-    const klasse = fest.veranstaltungen.find((v) => v.liga === 'dorf' && v.klasse === 'lindwurm')!;
-    expect(pruefeStart(t, klasse.id, m)).toBeNull();
-    const funken = fest.veranstaltungen.find((v) => v.liga === 'dorf' && v.klasse === 'funkendrache')!;
-    expect(pruefeStart(t, funken.id, m)).toMatch(/Artklasse/);
-    for (let seed = 1; seed <= 5; seed++) expect(gegnerfeld(seed, klasse, OHNE_GRAD).every((g) => g.art === 'lindwurm')).toBe(true);
+    const schau = fest.veranstaltungen.find((v) => v.liga === 'dorf' && v.disziplin === 'schau')!;
+    expect(pruefeStart(t, schau.id, m)).toBeNull();
     expect(standardvergleich(t, m)).toMatchObject({ art: 'lindwurm', naechsterStandard: false });
-    // Die Rangliste nennt die Gastgestüte als Feld, nicht über ihren Namen.
-    const n = bereiteStartVor(t, klasse.id, m);
+    const n = bereiteStartVor(t, schau.id, m);
     const r = werteStartAus(n.stand, n.vorbereitung.start.id, 0.5);
-    expect(r.ergebnis.rangliste.filter((x) => !x.eigen).every((x) => x.gast === true)).toBe(true);
     expect(r.ergebnis.rangliste.filter((x) => x.eigen).every((x) => !x.gast)).toBe(true);
   });
 

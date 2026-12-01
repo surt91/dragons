@@ -17,12 +17,32 @@ export function anwesendeTieraerztin(stand: Pick<Spielstand, 'personal' | 'woche
   return stand.personal.find((p) => p.rolle === 'wissenschaftler' && p.fach === 'tieraerztin' && !personalAbwesend(stand, p)) ?? null;
 }
 
-/** Wahrscheinlichkeit einer Blessur bei so vielen Bändern Rückstand und dieser Konstitution (0 unter `abRueckstand`). */
+/** Wahrscheinlichkeit einer Blessur im Bänderkampf bei so vielen Bändern Rückstand und dieser Konstitution (0 unter `abRueckstand`). */
 export function blessurChance(rueckstand: number, konstitution: number): number {
   if (rueckstand < BLESSUR.abRueckstand) return 0;
   const p = BLESSUR.chance * BLESSUR.jeWeiteresBand ** (rueckstand - BLESSUR.abRueckstand)
     * (1 + BLESSUR.konstitution * (50 - konstitution) / 100);
   return Math.min(BLESSUR.hoechstens, Math.max(0, p));
+}
+
+/**
+ * Wahrscheinlichkeit einer Blessur im K.-o.-Kampf nach eigenem Rest-LP-Anteil (0..1, ADR 0037):
+ * - 0 LP (K. o.): sichere Blessur, nur bei hoher Konstitution (> 50) und Eigenheit `zäh` leicht gemildert (min. 75 %).
+ * - 1–25 % Rest-LP: spürbare Chance (~40 %, nach Konstitution und `zäh`).
+ * - über 25 % Rest-LP: 0.
+ */
+export function koBlessurChance(restLpAnteil: number, konstitution: number, zaeh = false): number {
+  const k = BLESSUR.ko;
+  if (restLpAnteil > k.abRestLpAnteil) return 0;
+  if (restLpAnteil <= 0) {
+    const konstFaktor = 1 - (Math.max(0, konstitution - 50) / 50) * k.koKonstitutionAbzug;
+    const p = k.beiKoChance * konstFaktor * (zaeh ? k.koZaehFaktor : 1);
+    return Math.max(k.koMindestChance, Math.min(1, p));
+  }
+  const p = k.beiNiedrigChance
+    * (1 + (k.niedrigKonstitution * (50 - konstitution)) / 100)
+    * (zaeh ? EIGENHEIT_WIRKUNG.zaehBlessur : 1);
+  return Math.min(k.niedrigHoechstens, Math.max(0, p));
 }
 
 /** Dauer einer Blessur in Wochen nach der Konstitution; eine anwesende Tierärztin verkürzt sie auf mindestens eine Woche. */
@@ -32,7 +52,7 @@ export function blessurWochen(konstitution: number, mitTieraerztin = false): num
 }
 
 /**
- * Zieht nach einem Anlass (`schluessel`, z. B. die Start-ID) mit eigenem Zufallsstrom, ob sich der Drache eine Blessur
+ * Zieht nach einem Bänderkampf (`schluessel`, z. B. die Start-ID) mit eigenem Zufallsstrom, ob sich der Drache eine Blessur
  * holt. Liefert die Woche (absolut), ab der er wieder gesund ist, oder `null`.
  */
 export function ziehBlessur(
@@ -41,7 +61,19 @@ export function ziehBlessur(
   const konstitution = auspraegung(d, woche, phaenotypVon(d)).konstitution;
   const chance = blessurChance(rueckstand, konstitution) * (hatEigenheit(d, 'zaeh') ? EIGENHEIT_WIRKUNG.zaehBlessur : 1);
   if (chance <= 0 || !festerZufall(seed, `blessur:${schluessel}`).chance(chance)) return null;
-  // Geschont in den Wochen nach dem Kampf: Bei zwei Wochen ist der Drache zum nächsten Festtag wieder da, bei drei nicht.
+  return woche + 1 + blessurWochen(konstitution, mitTieraerztin);
+}
+
+/**
+ * Zieht nach einem K.-o.-Kampf (Turnier oder Abenteuer-Kampfprobe) nach dem niedrigsten eigenen Rest-LP-Anteil (0..1),
+ * ob sich der Drache eine Blessur holt. Liefert die Woche (absolut), ab der er wieder gesund ist, oder `null`.
+ */
+export function ziehKoBlessur(
+  seed: number, schluessel: string, d: Drache, restLpAnteil: number, woche: number, mitTieraerztin = false,
+): number | null {
+  const konstitution = auspraegung(d, woche, phaenotypVon(d)).konstitution;
+  const chance = koBlessurChance(restLpAnteil, konstitution, hatEigenheit(d, 'zaeh'));
+  if (chance <= 0 || !festerZufall(seed, `blessur:${schluessel}`).chance(chance)) return null;
   return woche + 1 + blessurWochen(konstitution, mitTieraerztin);
 }
 

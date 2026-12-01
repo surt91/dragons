@@ -120,13 +120,13 @@
       default: return v.disziplin satisfies never;
     }
   }
-  /** Überschrift eines Plakats: die Schau mit ihrer Klasse (Artklassen oder offene Klasse), sonst der Name der Veranstaltung. */
-  function plakatTitel(p: Plakat, v: Veranstaltung): { titel: string; klasse: { text: string; info: InfoSchluessel } | null } {
+  /** Überschrift eines Plakats: Name der Veranstaltung. */
+  function plakatTitel(p: Plakat, v: Veranstaltung): string {
     switch (p.disziplin) {
-      case 'schau': return { titel: LIGEN[p.liga].schau, klasse: p.klassen ? { text: 'Artklassen', info: 'artklasse' } : { text: 'offene Klasse', info: 'offeneKlasse' } };
+      case 'schau': return LIGEN[p.liga].schau;
       case 'rennen':
       case 'zielschiessen':
-      case 'kampf': return { titel: kurz(v.name), klasse: null };
+      case 'kampf': return kurz(v.name);
       default: return p.disziplin satisfies never;
     }
   }
@@ -179,7 +179,7 @@
           <article class="plakat" data-plakat={p.schluessel} data-disziplin={p.disziplin} data-schnittspalte>
             <h4>
               <Piktogramm name={anzeige.piktogramm} />
-              <span>{kopf.titel}<Info von={anzeige.info} />{#if kopf.klasse} – {kopf.klasse.text}<Info von={kopf.klasse.info} />{/if}</span>
+              <span>{kopf}<Info von={anzeige.info} /></span>
             </h4>
             {#if p.eintraege[0]!.kampf}
               {@const k = p.eintraege[0]!.kampf}

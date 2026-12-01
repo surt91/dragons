@@ -105,7 +105,11 @@ export type ProbenErgebnis = {
   readonly allein: boolean;
   readonly gelungen: boolean;
 } & (
-  | { readonly art: 'disziplin'; readonly disziplin: ProbenDisziplin; readonly ergebnis: number; readonly schwelle: number }
+  | {
+    readonly art: 'disziplin'; readonly disziplin: ProbenDisziplin; readonly ergebnis: number; readonly schwelle: number;
+    /** Eigene Lebenspunkte am Ende einer K.-o.-Kampfprobe (für Blessurprüfung, ADR 0037). */
+    readonly eigenLp?: { readonly eigen: number; readonly max: number };
+  }
   | { readonly art: 'karte'; readonly gegraben: Lage }
 );
 
@@ -281,6 +285,7 @@ function werteDisziplinAus(p: DisziplinProbe, ausfuehrung: ProbenAusfuehrung): P
   const allein = ausfuehrung === 'allein';
   if (typeof ausfuehrung === 'object' && 'grabung' in ausfuehrung) throw new Spielfehler('falscheProbe', ABENTEUER_TEXTE.keineKarte);
   let ergebnis: number;
+  let eigenLp: { readonly eigen: number; readonly max: number } | undefined;
   switch (p.disziplin) {
     case 'rennen':
       ergebnis = allein ? ergebnisBeiP('rennen', alsLeistung('rennen', p.bezug), ASSISTENZ_P)
@@ -290,20 +295,24 @@ function werteDisziplinAus(p: DisziplinProbe, ausfuehrung: ProbenAusfuehrung): P
       ergebnis = allein ? ergebnisBeiP('zielschiessen', alsLeistung('zielschiessen', p.bezug), ASSISTENZ_P)
         : direktesErgebnis({ disziplin: 'zielschiessen', aufgabe: p.aufgabe, bezug: p.bezug, seed: p.seed }, ausfuehrung).ergebnis;
       break;
-    case 'kampf':
+    case 'kampf': {
+      let zustand;
       if (allein) {
-        ergebnis = spieleKampf(p.aufgabe, erzeugePilot(ASSISTENZ_P, p.seed ^ 0x51)).ergebnis?.wertung.eigen ?? 0;
+        zustand = spieleKampf(p.aufgabe, erzeugePilot(ASSISTENZ_P, p.seed ^ 0x51));
       } else if (typeof ausfuehrung === 'object' && 'zuege' in ausfuehrung) {
-        ergebnis = kampfVerlauf(p.aufgabe, ausfuehrung.zuege).ergebnis?.wertung.eigen ?? 0;
+        zustand = kampfVerlauf(p.aufgabe, ausfuehrung.zuege);
       } else {
         throw new Spielfehler('falscheProbe', 'Für die Kampfprobe fehlen die Züge.');
       }
+      ergebnis = zustand.ergebnis?.wertung.eigen ?? 0;
+      if (p.aufgabe.art === 'ko') eigenLp = { eigen: zustand.eigen.lp, max: p.aufgabe.eigen.werte.lp };
       break;
+    }
     default: return p satisfies never;
   }
   return {
     art: 'disziplin', name: p.name, allein, gelungen: !besserAls(p.disziplin, p.schwelle, ergebnis), disziplin: p.disziplin, ergebnis,
-    schwelle: p.schwelle,
+    schwelle: p.schwelle, ...(eigenLp ? { eigenLp } : {}),
   };
 }
 

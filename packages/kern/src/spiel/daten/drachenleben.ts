@@ -127,10 +127,6 @@ export interface TaetigkeitDef {
 }
 
 export const TAETIGKEITEN: Readonly<Record<Taetigkeit, TaetigkeitDef>> = {
-  trainieren: {
-    id: 'trainieren', name: 'Selbst trainieren', art: 'schwerpunkt', bindung: 2,
-    beschreibung: 'Du trainierst jede Woche selbst in einer Disziplin und gewinnst dabei Bindung.',
-  },
   pflegen: {
     id: 'pflegen', name: 'Pflegen', art: 'schwerpunkt', bindung: 2,
     beschreibung: 'Jede Woche Schuppen polieren und Krallen pflegen: mehr Glanz, Stimmung und Bindung.',
@@ -150,16 +146,13 @@ export const TAETIGKEITEN: Readonly<Record<Taetigkeit, TaetigkeitDef>> = {
 };
 
 export const ZUWENDUNG = {
-  /** Selbst trainieren: Anteil einer Trainingswoche nach Plan (Coach bzw. Personal = 1). */
-  selbstTraining: 0.7,
-  selbstErschoepfung: 0.06,
   pflegeGlanz: 0.05,
   pflegePraesentation: 0.01,
   /** Spielen: Chance, eine Eigenheit oder Vorliebe aufzudecken. */
   spielenAufdecken: 0.35,
   /** Spielen mit bekannter Lieblingsbeschäftigung bringt mehr Bindung. */
   lieblingsbeschaeftigung: 1.5,
-  /** Brutpflege am Ei: Schlupfchance je Einheit; Startwert der Entwicklung je Einheit (ein Brutpflege-Tag: `BRUTPFLEGE_TAG.einheiten`). */
+  /** Brutpflege am Ei: Schlupfchance je Einheit; Startwert der Entwicklung je Einheit. */
   brutpflegeSchlupf: 0.03,
   brutpflegeEntwicklung: 0.01,
   /** Zeit im Gestüt: Chance je Woche, dass dem Personal etwas auffällt. */
@@ -372,7 +365,6 @@ export const ERFAHRUNG = {
   /** Zusätzlich für einen Platz in der oberen Hälfte (ab Platz 4). */
   obereHaelfte: 1,
   jeTrainingswoche: 0.4,
-  jeSelbstTraining: 0.6,
 } as const;
 
 // ---------------------------------------------------------------- Lebensdauer und Leistungskurve
@@ -407,15 +399,15 @@ export const LEBEN = {
 // ---------------------------------------------------------------- Blessur
 
 /**
- * Leichte Blessur nach einer klaren Niederlage im Kampf (vorläufig, abzunehmen; wettbewerbe.md, drachenleben.md). Nichts
- * Bleibendes: Der Drache wird ein paar Wochen geschont – er startet nicht, trainiert nicht und geht nicht auf
- * Expedition (Abfrage `einsatzGrund`; Training fragt `schonungsGrund`). Gepflegt, gespielt, verpaart und vermittelt werden
- * kann er; Ausflüge (auch mit Probe) und ein laufender oder neuer Lehrauftrag des Coaches gehen weiter (vorläufig).
- * - Klar verloren ist ein Kampf mit mindestens `abRueckstand` Bändern Rückstand am Ende.
- * - Wahrscheinlichkeit: `chance` · `jeWeiteresBand` je Band Rückstand über `abRueckstand` · (1 + `konstitution` ·
- *   (50 − Konstitution)/100), höchstens `hoechstens`.
- * - Dauer: `wochen[0]` Wochen, bei Konstitution unter `langsamUnter` `wochen[1]`.
- * Später dürfen riskante Wahlen in Abenteuern dasselbe System nutzen (`ziehBlessur`).
+ * Leichte Blessur nach einem harten Kampf (wettbewerbe.md, drachenleben.md, ADR 0037). Nichts Bleibendes: Der Drache
+ * wird drei Wochen geschont (zwei Wochen mit anwesender Tierärztin Hella) – er startet nicht, trainiert nicht, geht
+ * nicht auf Expedition und bestreitet keine körperlichen Ausflugs-Proben (Abfrage `einsatzGrund` / `schonungsGrund`).
+ * Gepflegt, gespielt, verpaart und vermittelt werden kann er; ruhige Ausflugswahlen, Karte lesen und ein Lehrauftrag
+ * des Coaches gehen weiter.
+ * - Sportlicher Bänderkampf (Kampfliga): selten bei klarer Niederlage ab `abRueckstand` Bändern Rückstand.
+ * - K.-o.-Kampf (Turnier & Abenteuer-Kämpfe Grauschwinge/Steinkreis): richtet sich nach dem eigenen Rest-LP-Anteil
+ *   (`ko`): 0 LP → sichere Blessur (nur bei hoher Konstitution / Eigenheit `zäh` bis ~75 % gemildert), 1–25 % Rest-LP
+ *   → spürbare Chance (~40 %, nach Konstitution/`zäh`), über 25 % → keine Blessur.
  */
 export const BLESSUR = {
   abRueckstand: 2,
@@ -423,18 +415,29 @@ export const BLESSUR = {
   jeWeiteresBand: 1.5,
   konstitution: 1,
   hoechstens: 0.35,
-  wochen: [2, 3] as const,
+  wochen: [3, 3] as const,
   langsamUnter: 40,
   /** Eine anwesende Tierärztin verkürzt die Schonung um so viele Wochen (Mindestdauer 1 Woche). */
   tieraerztinKuerzung: 1,
+  /** K.-o.-Blessur nach eigenem Rest-LP-Anteil (ADR 0037). */
+  ko: {
+    abRestLpAnteil: 0.25,
+    beiKoChance: 1.0,
+    koMindestChance: 0.75,
+    koKonstitutionAbzug: 0.15,
+    koZaehFaktor: 0.85,
+    beiNiedrigChance: 0.4,
+    niedrigKonstitution: 0.5,
+    niedrigHoechstens: 0.6,
+  },
 } as const;
 
 /** Texte zur Blessur (Platzhalter wie bei den Ausflügen, dazu `{woche}`, `{anlass}`, `{tieraerztin}`). */
 export const BLESSUR_TEXTE = {
   schonung: '{name} hat eine Blessur und wird geschont; ab Woche {woche} ist {er} wieder einsatzbereit.',
   lebensbuch: 'Blessur {anlass}: {er} wird ein paar Wochen geschont.',
-  ereignis: '{name} hat sich {anlass} eine Blessur geholt; ab Woche {woche} ist {er} wieder einsatzbereit.',
-  ereignisVersorgt: '{name} hat sich {anlass} eine Blessur geholt; {tieraerztin} versorgt {ihn}, sodass {er} schon ab Woche {woche} wieder einsatzbereit ist.',
+  ereignis: '{name} hat {anlass} eine Blessur erlitten; einsatzbereit ab Woche {woche}.',
+  ereignisVersorgt: '{name} hat {anlass} eine Blessur; {tieraerztin} versorgt {ihn} bis Woche {woche}.',
   versorgt: '{tieraerztin} versorgt die Blessur von {name}; ab Woche {woche} ist {er} wieder einsatzbereit.',
   geheilt: '{name} ist wieder ganz gesund.',
 } as const;

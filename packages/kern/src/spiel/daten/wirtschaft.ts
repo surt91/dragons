@@ -83,8 +83,8 @@ export interface GebaeudeDef {
 export const TRAININGSANLAGE = {
   /** Baupreis der Stufen 1 und 2 (je Anlage). */
   preise: [600, 1500] as readonly [number, number],
-  /** Faktor auf das Plantraining der Disziplin je Stufe (0, 1, 2). */
-  trainingsFaktor: [1, 1.1, 1.1] as readonly [number, number, number],
+  /** Faktor auf das Plantraining der Disziplin je Stufe (0, 1, 2; ADR 0037: Stufe 2 spürbar stärker). */
+  trainingsFaktor: [1, 1.1, 1.25] as readonly [number, number, number],
 } as const;
 
 /**
@@ -160,11 +160,11 @@ export const GEBAEUDE: Readonly<Record<GebaeudeId, GebaeudeDef>> = {
   },
   praesentationsring: anlage('praesentationsring', 'Präsentationsring', [
     { name: 'Präsentationsring', beschreibung: 'Ein Sandring mit Holzbande, in dem das Schautraining schneller vorangeht.' },
-    { name: 'Schauring mit Tribüne', beschreibung: 'Mit Tribüne und Richterpult; hier lehrt ein Schau-Coach die Meistertechnik.' },
+    { name: 'Schauring mit Tribüne', beschreibung: 'Mit Tribüne und Richterpult: deutlich schnelleres Schautraining, und der Schau-Coach lehrt die Meistertechnik.' },
   ]),
   flugparcours: anlage('flugparcours', 'Flugparcours', [
     { name: 'Flugparcours', beschreibung: 'Wimpelmasten als Tore und ein Geröllpfad, auf denen das Renntraining schneller vorangeht.' },
-    { name: 'Großer Flugparcours', beschreibung: 'Hohe Masten und ein langer Geröllhang; hier lehrt der Flugjockey die Meistertechniken.' },
+    { name: 'Großer Flugparcours', beschreibung: 'Hohe Masten und ein langer Geröllhang: deutlich schnelleres Renntraining, und der Flugjockey lehrt Meistertechniken.' },
   ]),
   werkbank: {
     id: 'werkbank', name: 'Werkbank', einheit: '', start: 0, braucht: { gebaeude: 'labor', stufe: 2 },
@@ -174,12 +174,12 @@ export const GEBAEUDE: Readonly<Record<GebaeudeId, GebaeudeDef>> = {
   },
   schiessstand: anlage('schiessstand', 'Schießstand', [
     { name: 'Schießstand', beschreibung: 'Strohscheiben und Tonkrüge, an denen das Schießtraining schneller vorangeht.' },
-    { name: 'Großer Schießstand', beschreibung: 'Eine lange Bahn mit Windfahnen; hier lehrt der Schießmeister die Meistertechnik.' },
+    { name: 'Großer Schießstand', beschreibung: 'Eine lange Bahn mit Windfahnen: deutlich schnelleres Schießtraining, und der Schießmeister lehrt die Meistertechnik.' },
   ]),
   // Namen und Texte vorläufig, abzunehmen (Kampf, wettbewerbe.md).
   kampfring: anlage('kampfring', 'Kampfring', [
     { name: 'Kampfring', beschreibung: 'Ein Sandkreis mit Pfosten und Bändern, in dem das Kampftraining schneller vorangeht.' },
-    { name: 'Arena mit Richterbank', beschreibung: 'Ein Ring mit Feuerschalen und Richterbank; hier lehrt der Arenameister die Meistertechnik.' },
+    { name: 'Arena mit Richterbank', beschreibung: 'Ein Ring mit Feuerschalen und Richterbank: deutlich schnelleres Kampftraining, und der Arenameister lehrt die Meistertechnik.' },
   ]),
 };
 

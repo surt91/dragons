@@ -4,7 +4,6 @@
  * Wird über `wettbewerb.ts` vollständig weitergereicht, sodass alle Aufrufer weiterhin `wettbewerb.ts` bzw. den
  * Paket-Index nutzen können.
  */
-import { ARTEN } from '../daten/arten.ts';
 import { type Phaenotyp } from '../genetik/phaenotyp.ts';
 import { RUF } from './daten/wirtschaft.ts';
 import {
@@ -12,8 +11,8 @@ import {
   WETTBEWERBSMODUS, type Wettbewerbsmodus, type WettbewerbsmodusDef,
 } from './daten/wettbewerb.ts';
 import { mitLebensbuch } from './drachenleben.ts';
-import { type Festtag, type Veranstaltung, artklasse, festtag, ligaImDativ } from './festtage.ts';
-import { hauptart, phaenotypVon, rennklasseVon } from './grundlagen.ts';
+import { type Festtag, type Veranstaltung, festtag, ligaImDativ } from './festtage.ts';
+import { phaenotypVon, rennklasseVon } from './grundlagen.ts';
 import { type Disziplin, type Drache, type Liga, type Spielstand } from './typen.ts';
 import { ehrenplatz } from './wettbewerb-einheit.ts';
 
@@ -51,20 +50,10 @@ export function selbstGruppe(modus: Wettbewerbsmodus): WettbewerbsmodusDef['selb
 }
 
 /**
- * Passt der Drache in die Klasse der Veranstaltung? Artklasse der Schau: seine Art; Rennklasse (ADR 0017): ob er
- * fliegt, aus seinem Aussehen. Liefert den Grund oder `null` (offene Klasse: immer `null`).
+ * Passt der Drache in die Klasse der Veranstaltung? Rennklasse (ADR 0017): ob er fliegt, aus seinem Aussehen.
+ * Die Schau ist immer für alle Arten und Mischlinge offen (ADR 0037). Liefert den Grund oder `null`.
  */
 export function klassenGrund(d: Drache, v: Veranstaltung, ph: Phaenotyp = phaenotypVon(d)): string | null {
-  if (v.klasse && v.klasse !== 'offen') {
-    const art = hauptart(d.artanteile);
-    if (!art) return 'Heute gibt es keine offene Klasse für Mischlinge.';
-    if (art !== v.klasse) {
-      const eigene = artklasse(festtag(v.festtag), v.liga, art);
-      return eigene
-        ? `${d.rufname} startet in der Artklasse ${ARTEN[art].name}.`
-        : `Diese Klasse ist nur für die Art ${ARTEN[v.klasse].name}.`;
-    }
-  }
   if (v.rennklasse) {
     const eigene = rennklasseVon(ph);
     if (eigene !== v.rennklasse) return `${d.rufname} startet im ${RENNKLASSEN[eigene].name}.`;

@@ -121,7 +121,7 @@ describe('Zwischenstände ergeben den Endwert', () => {
       let s: Spielstand = { ...leeresGestuet(seed), woche };
       const r = fuegeTierHinzu(s, { art: 'funkendrache', geschlecht: 'weiblich' });
       s = r.stand;
-      const v = veranstaltungenInWoche(woche).find((x) => x.disziplin === 'schau' && x.liga === 'dorf' && (x.klasse === 'funkendrache' || x.klasse === 'offen'))!;
+      const v = veranstaltungenInWoche(woche).find((x) => x.disziplin === 'schau' && x.liga === 'dorf')!;
       const n = bereiteStartVor(s, v.id, r.id);
       const vb = startvorbereitung(n.stand, n.vorbereitung.start.id);
       fc.assert(fc.property(fc.array(fc.double({ min: 0, max: 1, noNaN: true }), { minLength: 4, maxLength: 4 }), (roh) => {

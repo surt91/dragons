@@ -1,42 +1,32 @@
 /**
- * Saisonkalender (ADR 0013): acht Festtage je Jahr, an jedem Festtag je Liga Schau, Rennen und Zielschießen (ADR 0018,
- * eine Veranstaltung auf der Zielbahn des Festtags, `ZIELBAHNEN`). An Artklassen-Festtagen
- * hat jede Art (`ARTKLASSEN`) ihre eigene Schau: Jeder reinrassige Drache startet in der Klasse seiner Art, gegen ein
- * Feld dieser Art; Mischlinge starten nur in der offenen Klasse. Das Rennen gibt es je Rennklasse (`RENNKLASSEN`,
- * ADR 0017): Flugrennen für Drachen, die fliegen, Bodenrennen für die übrigen, auf derselben Strecke.
- * Der Kampf (wettbewerbe.md) hat an jedem Spieltag der Kampfliga (`FesttagDef.kampf`, ADR 0033) je Liga eine
- * Veranstaltung mit der Ringregel des Festtags (`RINGREGELN`); in Woche 11 keinen.
+ * Saisonkalender (ADR 0013, ADR 0037): acht Festtage je Jahr, an jedem Festtag je Liga eine Schau (alle Arten und
+ * Mischlinge), Flug- und Bodenrennen (ADR 0017) auf derselben Strecke, ein Zielschießen (ADR 0018) auf der Zielbahn
+ * des Festtags sowie der Kampf (7 Spieltage der Kampfliga, Woche 11 K.-o.-Kampfturnier).
  * Alles ist eine reine Funktion der Woche – der Kalender steht im Spielstand nicht.
  *
  * Für das Anschlagbrett und die Vorschau:
- * - `festtagInWoche(woche)` bzw. `festtag(id)` – ein Festtag mit seinen Veranstaltungen (oder `null`): je Liga ein
- *   Rennen und eine Schau in der offenen Klasse bzw. eine Schau je Artklasse
- * - `artklasse(festtag, liga, art)` – die Schau der Artklasse einer Art (oder `null`)
+ * - `festtagInWoche(woche)` bzw. `festtag(id)` – ein Festtag mit seinen Veranstaltungen (oder `null`)
  * - `naechsterFesttag(woche)`, `festtagVorschau(stand, anzahl)`, `festtageImJahr(jahr)`
  * - `veranstaltungenInWoche(woche)`, `kalenderVorschau(stand, wochen)`, `veranstaltung(id)`
  */
-import { ARTEN } from '../daten/arten.ts';
-import type { ArtId } from '../daten/referenz-aussehen.ts';
 import {
-  ARTIKEL, ARTKLASSEN, DISZIPLIN, FESTTAGE, type FesttagDef, type Genus, LIGA_REIHENFOLGE, LIGEN, MEISTERSCHAFT,
+  ARTIKEL, DISZIPLIN, FESTTAGE, type FesttagDef, type Genus, LIGA_REIHENFOLGE, LIGEN, MEISTERSCHAFT,
   RENNKLASSE_REIHENFOLGE, RENNKLASSEN, STRECKENPROFILE, type Wettbewerbsmodus, ZIELBAHN_REIHENFOLGE, ZIELBAHNEN,
 } from './daten/wettbewerb.ts';
 import { WOCHEN_JE_JAHR, absoluteWoche, kalender } from './grundlagen.ts';
 import {
-  type Disziplin, DISZIPLINEN, type Jahreszeit, type Kampfart, type Liga, type Rennklasse, type SchauKlasse, type Spielstand,
+  type Disziplin, DISZIPLINEN, type Jahreszeit, type Kampfart, type Liga, type Rennklasse, type Spielstand,
   Spielfehler, type Streckenprofil, type Zielbahn,
 } from './typen.ts';
 
 export interface Veranstaltung {
-  /** z. B. „J1-W5-dorf-schau“ (offene Klasse), „J1-W2-dorf-schau-glutdrache“ (Artklasse), „J1-W2-dorf-rennen“ */
+  /** z. B. „J1-W2-dorf-schau“, „J1-W2-dorf-rennen“, „J1-W2-dorf-kampf“ */
   readonly id: string;
   readonly woche: number;
   readonly name: string;
   readonly disziplin: Disziplin;
   readonly modus: Wettbewerbsmodus;
   readonly liga: Liga;
-  /** Schau: offene Klasse oder die Art der Artklasse. */
-  readonly klasse?: SchauKlasse;
   /** Rennen: Flugrennen oder Bodenrennen (ADR 0017); beide auf derselben Strecke. */
   readonly rennklasse?: Rennklasse;
   readonly strecke?: Streckenprofil;
@@ -63,19 +53,12 @@ export interface Festtag {
   readonly jahreszeit: Jahreszeit;
   readonly name: string;
   readonly meisterschaft: boolean;
-  /** Schau aller Ligen an diesem Festtag: Artklassen (je Art eine Schau) oder die offene Klasse. */
-  readonly klasse: 'art' | 'offen';
-  /** Arten mit eigener Schau an diesem Festtag (leer bei der offenen Klasse). */
-  readonly artklassen: readonly ArtId[];
   readonly strecke: Streckenprofil;
   /** Zielbahn des Zielschießens an diesem Festtag. */
   readonly zielbahn: Zielbahn;
   /** Kampf-Art dieses Festtags (`spieltag` = Kampfliga, `turnier` = K.-o.-Turnier, `frei` = kein Kampf). */
   readonly kampf: FesttagDef['kampf'];
-  /**
-   * Je Liga (Dorf, Regional, Königlich) die Schau – offene Klasse oder je Artklasse eine –, je Rennklasse ein Rennen und
-   * ein Zielschießen.
-   */
+  /** Je Liga (Dorf, Regional, Königlich) eine Schau, je Rennklasse ein Rennen, ein Zielschießen und ein Kampf. */
   readonly veranstaltungen: readonly Veranstaltung[];
 }
 
@@ -83,15 +66,15 @@ function festtagId(jahr: number, wocheImJahr: number): string {
   return `J${jahr}-W${wocheImJahr}`;
 }
 
-function klassenName(klasse: SchauKlasse): string {
-  return klasse === 'offen' ? 'offene Klasse' : ARTEN[klasse as ArtId].name;
+/** Normalisiert alte Artklassen-Schau-IDs („J1-W2-dorf-schau-glutdrache“) aus Ständen vor ADR 0037 auf „J1-W2-dorf-schau“. */
+export function normalisiereVeranstaltungId(id: string): string {
+  return id.replace(/^(J\d+-W\d+-(?:dorf|regional|koeniglich)-schau)-[a-z]+$/, '$1');
 }
 
 function baueFesttag(jahr: number, def: FesttagDef): Festtag {
   const woche = absoluteWoche(jahr, def.wocheImJahr);
   const id = festtagId(jahr, def.wocheImJahr);
   const meisterschaft = def.meisterschaft === true;
-  const klassen: readonly SchauKlasse[] = def.schau === 'art' ? ARTKLASSEN : ['offen'];
   const profile = Object.keys(STRECKENPROFILE) as Streckenprofil[];
   const strecke = profile[(jahr - 1 + FESTTAGE.indexOf(def)) % profile.length]!;
   const zielbahn = ZIELBAHN_REIHENFOLGE[(jahr - 1 + FESTTAGE.indexOf(def)) % ZIELBAHN_REIHENFOLGE.length]!;
@@ -107,12 +90,9 @@ function baueFesttag(jahr: number, def: FesttagDef): Festtag {
     for (const disziplin of DISZIPLINEN) {
       switch (disziplin) {
         case 'schau':
-          for (const klasse of klassen) {
-            veranstaltungen.push({
-              ...gemeinsam, id: klasse === 'offen' ? `${id}-${liga}-schau` : `${id}-${liga}-schau-${klasse}`, disziplin,
-              modus: 'feld', klasse, name: `${def.name}: ${l.schau} (${klassenName(klasse)})`,
-            });
-          }
+          veranstaltungen.push({
+            ...gemeinsam, id: `${id}-${liga}-schau`, disziplin, modus: 'feld', name: `${def.name}: ${l.schau}`,
+          });
           break;
         case 'rennen':
           for (const rennklasse of RENNKLASSE_REIHENFOLGE) {
@@ -153,8 +133,7 @@ function baueFesttag(jahr: number, def: FesttagDef): Festtag {
   }
   return {
     id, woche, jahr, wocheImJahr: def.wocheImJahr, jahreszeit: kalender(woche).jahreszeit, name: def.name, meisterschaft,
-    klasse: def.schau, artklassen: def.schau === 'art' ? ARTKLASSEN : [], strecke, zielbahn,
-    kampf: def.kampf, veranstaltungen,
+    strecke, zielbahn, kampf: def.kampf, veranstaltungen,
   };
 }
 
@@ -235,15 +214,6 @@ export function festtagVorschau(stand: Spielstand, anzahl = 3): Festtag[] {
   return ergebnis;
 }
 
-/**
- * Schau der Artklasse einer Art an einem Festtag in einer Liga – `null` an Festtagen mit offener Klasse, für
- * Mischlinge (`art` = `null`) und für Arten ohne eigene Klasse.
- */
-export function artklasse(f: Festtag, liga: Liga, art: ArtId | null): Veranstaltung | null {
-  if (!art) return null;
-  return f.veranstaltungen.find((v) => v.liga === liga && v.disziplin === 'schau' && v.klasse === art) ?? null;
-}
-
 /** Veranstaltungen einer Woche (die des Festtags, sonst keine). */
 export function veranstaltungenInWoche(woche: number): Veranstaltung[] {
   return [...(festtagInWoche(woche)?.veranstaltungen ?? [])];
@@ -256,11 +226,12 @@ export function kalenderVorschau(stand: Spielstand, wochen = 6): Veranstaltung[]
 
 /** Veranstaltung nach ID; der Festtag steht vorn in der ID, die Veranstaltung selbst wird gesucht, nicht zerlegt. */
 export function veranstaltung(id: string): Veranstaltung {
-  const m = /^(J\d+-W\d+)-/.exec(id);
+  const norm = normalisiereVeranstaltungId(id);
+  const m = /^(J\d+-W\d+)-/.exec(norm);
   let v: Veranstaltung | undefined;
   if (m) {
     try {
-      v = festtag(m[1]!).veranstaltungen.find((x) => x.id === id);
+      v = festtag(m[1]!).veranstaltungen.find((x) => x.id === norm);
     } catch {
       v = undefined;
     }

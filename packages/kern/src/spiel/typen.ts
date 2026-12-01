@@ -91,8 +91,6 @@ export interface Wappen {
   readonly figur: WappenFarbe;
   readonly symbol: WappenSymbol;
 }
-/** Schau-Klasse: Rassestandard einer Art oder offene Klasse (bester passender Standard). */
-export type SchauKlasse = SpielArt | 'offen';
 /**
  * Anlagen des Trainingsplatzes (ADR 0022): je Disziplin eine, in zwei Stufen ab Stufe 0 (nicht gebaut). Welche Anlage zu
  * welcher Disziplin gehört, steht in `ANLAGE_DER_DISZIPLIN` (`daten/wirtschaft.ts`); kommt eine Disziplin hinzu, verlangt
@@ -673,13 +671,13 @@ export interface StartErgebnis {
 }
 
 /**
- * Persönliche Zuwendung (drachenleben.md, ADR 0013): Schwerpunkte (trainieren, pflegen, spielen) wirken jede Woche,
- * besondere Tage (Ausflug, Technik üben, Schauvorbereitung, Brutpflege) setzt der Spieler einzeln ein.
+ * Persönliche Zuwendung (drachenleben.md, ADR 0013, ADR 0037): Schwerpunkte (Pflegen, Spielen) wirken jede Woche,
+ * besondere Tage (Ausflug, Kampftechnik üben) setzt der Spieler einzeln ein.
  */
-export type Taetigkeit = 'trainieren' | 'pflegen' | 'spielen' | 'technik' | 'ausflug';
+export type Taetigkeit = 'pflegen' | 'spielen' | 'technik' | 'ausflug';
 
 /** Tätigkeiten, die als Schwerpunkt jede Woche wirken. */
-export type SchwerpunktArt = 'trainieren' | 'pflegen' | 'spielen';
+export type SchwerpunktArt = 'pflegen' | 'spielen';
 
 /** Besondere Tage (drei je Jahreszeit, verfallen am Ende der Jahreszeit). */
 export type BesondererTagArt = 'ausflug' | 'technik';
@@ -689,8 +687,6 @@ export interface Schwerpunkt {
   readonly taetigkeit: SchwerpunktArt;
   /** Drachen-ID. */
   readonly ziel: string;
-  /** Nur „trainieren“. */
-  readonly disziplin?: Disziplin;
 }
 
 /** Ein genutzter besonderer Tag dieser Jahreszeit. */

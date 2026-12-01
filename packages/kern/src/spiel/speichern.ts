@@ -25,7 +25,8 @@
 import { pruefeGenom } from '../genetik/genom.ts';
 import { genschema, leseGenschema, mitAusfuehrlichenGenomen, mitKompaktenGenomen } from './speicherform.ts';
 import { jeDisziplin } from './grundlagen.ts';
-import { GEBAEUDE } from './daten/wirtschaft.ts';
+import { GEBAEUDE, KUNDSCHAFTERIN_ID } from './daten/wirtschaft.ts';
+import { nimmFundstueckAuf } from './fundstuecke.ts';
 import { SCHWIERIGKEITEN } from './daten/schwierigkeit.ts';
 import { GRUENDUNGSWEG_NAME, WAPPEN_FARBEN, WAPPEN_SYMBOLE } from './daten/gruendung.ts';
 import { DISZIPLIN_NAMEN, LIGA_REIHENFOLGE, LIGEN } from './daten/wettbewerb.ts';
@@ -450,8 +451,17 @@ export function ergaenzeAufzaehlungen(stand: Spielstand): Spielstand {
     return false;
   });
   const zuwendung = zuwGeaendert ? { ...stand.zuwendung, schwerpunkte, frei } : stand.zuwendung;
-  if (!geaendert && mitGebaeuden === stand.gebaeude && bruthaus === stand.bruthaus && !wettGeaendert && !zuwGeaendert) return stand;
-  return { ...stand, drachen, markt: { ...stand.markt, angebot }, ahnengalerie, gebaeude: mitGebaeuden, bruthaus, wettbewerb, zuwendung };
+  // ADR 0037 Paket E: Kundschafterin Merle ist keine Dauerangestellte mehr; bereits gefertigter Granatring kommt in die Vitrine.
+  const personal = stand.personal.filter((p) => (p.rolle as string) !== 'kundschafter' && p.id !== KUNDSCHAFTERIN_ID);
+  const personalGeaendert = personal.length !== stand.personal.length;
+  let ergebnis: Spielstand = (!geaendert && mitGebaeuden === stand.gebaeude && bruthaus === stand.bruthaus && !wettGeaendert && !zuwGeaendert && !personalGeaendert)
+    ? stand
+    : { ...stand, drachen, markt: { ...stand.markt, angebot }, ahnengalerie, gebaeude: mitGebaeuden, bruthaus, wettbewerb, zuwendung, personal };
+  const ringGefertigt = ergebnis.werkbank?.gefertigt.ring;
+  if (ringGefertigt && !(ergebnis.trophaeenzimmer?.fundstuecke ?? []).some((f) => f.id === 'granatring')) {
+    ergebnis = nimmFundstueckAuf(ergebnis, 'granatring', ringGefertigt.drachenId ?? '').stand;
+  }
+  return ergebnis;
 }
 
 /** Ohne Genschema darf kein Genom kompakt stehen. */

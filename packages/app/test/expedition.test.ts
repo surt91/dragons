@@ -36,12 +36,11 @@ describe('Vorführstand „expedition“', () => {
     expect(kartenAnsicht(karte(s).wolkenkamm)).not.toBe('verborgen');
     // Nächste Woche ist Festtag (der Abwesende steht am Anschlagbrett), und mit dem Fernrohr kann ein anderer zum Gletscher.
     expect(festtagInWoche(s.woche + 1)).not.toBeNull();
-    // Das Kleeblatt: ein Drache trägt es; in der Planung des Gletschers zählt es bei ihm und nur bei ihm
+    // Das Kleeblatt: ein Drache trägt es als Hort-Andenken (keine Expeditions-Bonusformel, ADR 0037).
     const mitKlee = eigeneDrachen(s).filter((d) => d.gluecksbringer?.includes('kleeblatt'));
     expect(mitKlee).toHaveLength(1);
-    const plan = expeditionsPlanung(s, 'himmelsgletscher', 3).kandidaten;
-    expect(plan.find((k) => k.drachenId === mitKlee[0]!.id)!.einfluesse.some((e) => e.art === 'gluecksbringer')).toBe(true);
-    expect(plan.filter((k) => k.drachenId !== mitKlee[0]!.id).every((k) => !k.einfluesse.some((e) => e.art === 'gluecksbringer'))).toBe(true);
+    const plan = expeditionsPlanung(s, 'himmelsgletscher', 3);
+    expect(plan.begleitung).toBe('Kundschafterin Merle');
     const mitFernrohr = { ...s, ausfluege: { ...s.ausfluege, gegenstaende: [...s.ausfluege.gegenstaende, 'fernrohr' as const] } };
     expect(eigeneDrachen(s).some((d) => pruefeExpedition(mitFernrohr, 'himmelsgletscher', d.id, 3) === null)).toBe(true);
     // Der Vorführstand ist so gewählt, dass die Kristallhöhlen gelingen (der Durchspieltest fertigt danach das Fernrohr).

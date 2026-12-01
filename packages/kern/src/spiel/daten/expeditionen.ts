@@ -15,7 +15,7 @@ import type { AusflugVoraussetzung, AusflugszielId, WesenZug } from './ausfluege
 import type { SpielArt } from './arten.ts';
 import type { GlueckId } from './gluecksbringer.ts';
 import type { FundstueckId } from './trophaeenzimmer.ts';
-import { KUNDSCHAFTERIN_DEF } from './wirtschaft.ts';
+import { KUNDSCHAFTERIN_NAME } from './wirtschaft.ts';
 
 /** Was eine gelungene Expedition bringt (außer Bindung und dem Eintrag im Lebensbuch, die jede bringt). */
 export interface ExpeditionErfolgDef {
@@ -75,29 +75,18 @@ export interface ExpeditionDef {
 }
 
 /**
- * Wie eine Expedition gelingt (vorläufig, abzunehmen). Punkte = Mittel der Ausprägungen der zählenden Werte, dazu:
+ * Wie eine Expedition gelingt (verschlankt nach ADR 0037). Punkte = Mittel der Ausprägungen der zählenden Werte, dazu:
  * - je passendem Wesenszug `jeWesen`;
- * - Erfahrung des Drachen: je früherer Expedition `jeExpedition` (höchstens `expeditionenHoechstens` zählen), je
- *   `ausfluegeJePunkt` Ausflüge im Lebensbuch `jeAusflugsstufe` (höchstens `ausflugsstufenHoechstens`);
- * - die Kundschafterin: angestelltes Personal (`KUNDSCHAFTERIN_ID`, Stufe 1–3 durch Expeditionen und Fortbildung), je Stufe `jeKundschafterstufe`;
- * - Glücksbringer (`GLUECKSBRINGER`, begrenzt durch `GLUECK_GRENZEN`);
  * - je Woche über der kürzesten Dauer `jeWocheMehr` und je früherem Versuch dieser Expedition `jeVersuch`.
  * Die Chance ist `0,5 + (Punkte − Schwierigkeit) / spanne`, begrenzt auf `chance`. Einschätzung: „leicht“ ab
  * `leichtAb`, „machbar“ ab `machbarAb`, sonst „schwer“.
  *
- * Güte (aus derselben Zufallszahl z, gelungen heißt z < Chance c): glänzend, wenn z < c · (`glaenzendAnteil` +
- * Glücksbringer), knapp, wenn z ≥ c · (1 − `knappAnteil`), sonst gelungen. Knapp kostet `knappErschoepfung` mehr und
+ * Güte (aus derselben Zufallszahl z, gelungen heißt z < Chance c): glänzend, wenn z < c · `glaenzendAnteil`,
+ * knapp, wenn z ≥ c · (1 − `knappAnteil`), sonst gelungen. Knapp kostet `knappErschoepfung` mehr und
  * bringt die halbe Bindung; glänzend bringt `glaenzendBindung` mehr und die Zugabe der Expedition.
  */
 export const EXPEDITION = {
   jeWesen: 8,
-  jeExpedition: 4,
-  expeditionenHoechstens: 3,
-  ausfluegeJePunkt: 6,
-  jeAusflugsstufe: 2,
-  ausflugsstufenHoechstens: 2,
-  jeKundschafterstufe: 3,
-  kundschafterHoechsteStufe: KUNDSCHAFTERIN_DEF.maxStufe,
   glaenzendAnteil: 0.35,
   knappAnteil: 0.2,
   knappErschoepfung: 0.1,
@@ -117,8 +106,8 @@ export const EXPEDITION = {
   bindungMisserfolg: 1,
   /** Ab diesen Lebensphasen kann ein Drache mit. */
   abPhasen: ['adult', 'alt'] as readonly Lebensphase[],
-  /** Absender der Briefe, falls keine eingestellte Kundschafterin vorliegt (Fallback). */
-  absender: KUNDSCHAFTERIN_DEF.name,
+  /** Feste Expeditions-Begleiterin (Honorar in den Expeditionskosten enthalten, ADR 0037). */
+  absender: KUNDSCHAFTERIN_NAME,
   gruss: 'Herzlich, von unterwegs',
 } as const;
 
@@ -129,7 +118,7 @@ export const EXPEDITIONEN = {
     beschreibung: 'Steile Klippen nördlich der Bucht, wo die Seevögel nisten und man am Seil klettert.',
     bekannt: [{ art: 'abgeschlossen', szene: 'wrack-ebbe' }],
     braucht: ['seil', 'proviant'], reiten: false, wochen: [2, 3], kosten: 40,
-    probe: { werte: ['ausdauer', 'wendigkeit'], wesen: ['mutig', 'neugierig'], schwierigkeit: 38 },
+    probe: { werte: ['ausdauer', 'wendigkeit'], wesen: ['mutig', 'neugierig'], schwierigkeit: 36 },
     unterwegs: 'Wir sind an den Nordklippen. {name} klettert sicherer als ich und hält mir das Seil. Die Seevögel kreischen uns an, aber wir finden schon einen Weg nach oben.',
     erfolg: {
       text: 'Oben in einem verlassenen Nest lag ein zerbrochener Schlüssel und daneben ein roter Stein. {name} hat beides entdeckt. Ein Fischer erzählte uns von Kristallhöhlen hinter dem Bergsee.',
@@ -143,7 +132,7 @@ export const EXPEDITIONEN = {
     beschreibung: 'Höhlen hinter dem Bergsee, in denen Kristalle wachsen und ohne Licht niemand weit kommt.',
     bekannt: [{ art: 'geruecht', geruecht: 'kristallhoehlen' }],
     braucht: ['laterne', 'proviant'], reiten: false, wochen: [2, 3], kosten: 50,
-    probe: { werte: ['ausdauer', 'konstitution'], wesen: ['mutig', 'gelassen'], schwierigkeit: 40 },
+    probe: { werte: ['ausdauer', 'konstitution'], wesen: ['mutig', 'gelassen'], schwierigkeit: 38 },
     unterwegs: 'Hinter dem Bergsee führt ein Gang tief in den Fels. Die Laterne macht die Wände funkeln. {name} geht voran und brummt leise, wenn es eng wird.',
     erfolg: {
       text: 'Im letzten Gewölbe lag ein Bergkristall, rund und klar wie eine Linse. {name} hat ihn aus dem Wasser gefischt. Ein Hirte am See erzählte von wilden Wyvern auf den Nebelinseln.',
@@ -157,7 +146,7 @@ export const EXPEDITIONEN = {
     beschreibung: 'Ein Gletscher hinter dem Wolkenkamm, nur im Flug und mit einem guten Glas zu finden.',
     bekannt: [{ art: 'geruecht', geruecht: 'gletscher' }],
     braucht: ['fernrohr', 'proviant', 'seil'], reiten: true, wochen: [3, 4], kosten: 60,
-    probe: { werte: ['ausdauer', 'geschwindigkeit', 'konstitution'], wesen: ['mutig', 'ehrgeizig'], schwierigkeit: 44 },
+    probe: { werte: ['ausdauer', 'geschwindigkeit', 'konstitution'], wesen: ['mutig', 'ehrgeizig'], schwierigkeit: 42 },
     unterwegs: 'Mit dem Fernrohr sehen wir den Weg über den Gletscher. {name} fliegt ruhig durch die kalte Luft, ich sitze warm zwischen den Flügeln.',
     erfolg: {
       text: 'Ganz oben, wo das Eis blau wird, wuchs eine Blüte aus Eis. {name} hat sie vorsichtig gelöst. Sie schmilzt nicht.',
@@ -173,7 +162,7 @@ export const EXPEDITIONEN = {
     beschreibung: 'Grasige Inseln hinter dem Nebel, auf denen wilde Wyvern ihre Jungen großziehen.',
     bekannt: [{ art: 'geruecht', geruecht: 'wildweiden' }],
     braucht: ['seil', 'proviant'], reiten: true, wochen: [3, 4], kosten: 120,
-    probe: { werte: ['geschwindigkeit', 'staerke', 'ausdauer'], wesen: ['mutig', 'gelassen'], schwierigkeit: 42 },
+    probe: { werte: ['geschwindigkeit', 'staerke', 'ausdauer'], wesen: ['mutig', 'gelassen'], schwierigkeit: 40 },
     unterwegs: 'Auf den Weiden grasen wilde Wyvern. {name} legt sich ruhig ins Gras, und ein Junges kommt neugierig näher. Ich glaube, es folgt uns bald.',
     erfolg: {
       text: 'Das junge Wyvern ist uns bis zum Boot gefolgt und kam mit. Es ist noch scheu, aber an {name} hält es sich.',
@@ -191,8 +180,6 @@ export const EXPEDITION_TEXTE = {
   unbekannt: 'Diese Expedition kennt ihr noch nicht.',
   gelungen: 'Diese Expedition ist schon gelungen.',
   schonUnterwegs: 'Dorthin ist schon jemand unterwegs.',
-  keineKundschafterin: `Stelle zuerst ${KUNDSCHAFTERIN_DEF.name} in der Gesindebörse ein.`,
-  kundschafterinFortbildung: '{name} ist gerade auf Fortbildung.',
   falscheDauer: 'Diese Dauer passt nicht zur Expedition.',
   nichtEigen: 'Der Drache gehört nicht zum Gestüt.',
   keinDrache: 'Kein Drache im Stall.',
@@ -216,17 +203,16 @@ export const EXPEDITION_TEXTE = {
   gefehlt: 'Es fehlte an: {liste}',
   ausgang: 'Ausgang: {guete}',
   neuImStall: 'Neu im Stall: {name}, ein Wildfang',
-  gluecksbringer: 'Glücksbringer für {wem}: {name}',
+  gluecksbringer: 'Andenken für {wem}: {name}',
   hort: 'Für den Hort: {fundstueck}',
   neuerVersuch: 'Ein neuer Versuch geht später.',
 } as const;
 
-/** Woraus die Aussicht einer Expedition besteht (Aufschlüsselung in der Planung, Brief der Rückkehr). */
-export type EinflussArt = 'werte' | 'wesen' | 'erfahrung' | 'kundschafterin' | 'gluecksbringer' | 'dauer' | 'versuche';
+/** Woraus die Aussicht einer Expedition besteht (Aufschlüsselung in der Planung, Brief der Rückkehr; gestrafft nach ADR 0037). */
+export type EinflussArt = 'werte' | 'wesen' | 'dauer' | 'versuche';
 
 export const EINFLUSS_NAMEN = {
-  werte: 'Werte', wesen: 'Wesen', erfahrung: 'Erfahrung', kundschafterin: 'Kundschafterin', gluecksbringer: 'Glücksbringer',
-  dauer: 'mehr Zeit', versuche: 'frühere Versuche',
+  werte: 'Werte', wesen: 'Wesen', dauer: 'mehr Zeit', versuche: 'frühere Versuche',
 } as const satisfies Readonly<Record<EinflussArt, string>>;
 
 /**
@@ -234,7 +220,7 @@ export const EINFLUSS_NAMEN = {
  * oder als Punkte. Ein neuer Einfluss muss das hier entscheiden.
  */
 export const EINFLUSS_ANZEIGE = {
-  werte: 'wort', wesen: 'punkte', erfahrung: 'punkte', kundschafterin: 'punkte', gluecksbringer: 'punkte', dauer: 'punkte', versuche: 'punkte',
+  werte: 'wort', wesen: 'punkte', dauer: 'punkte', versuche: 'punkte',
 } as const satisfies Readonly<Record<EinflussArt, 'wort' | 'punkte'>>;
 
 /** Güte einer gelungenen Expedition in Worten. */

@@ -17,6 +17,7 @@ import { GEGENSTAENDE, type GegenstandId } from './daten/abenteuer.ts';
 import { BESONDERE_FUNDSTUECKE, type FundstueckDef } from './daten/trophaeenzimmer.ts';
 import { REZEPTE, REZEPT_IDS, type RezeptDef, type RezeptErgebnis, type RezeptId, WERKBANK_TEXTE } from './daten/werkbank.ts';
 import { mitLebensbuch } from './drachenleben.ts';
+import { nimmFundstueckAuf } from './fundstuecke.ts';
 import { auspraegung, eigeneDrachen, fuelleText, gebaeudeStufe, istEigen, mitDrache, mitZeitraumEreignis } from './grundlagen.ts';
 import { preisNachGrad, stellwerte } from './stellwerte.ts';
 import { abwesenheitsGrund } from './unterwegs.ts';
@@ -54,7 +55,7 @@ function woher(g: GegenstandId): string {
 function ergebnisName(e: RezeptErgebnis): string {
   switch (e.art) {
     case 'gegenstand': return GEGENSTAENDE[e.gegenstand].name;
-    case 'andenken': return e.name;
+    case 'fundstueck': return BESONDERE_FUNDSTUECKE[e.fundstueck].name;
     case 'bannstueck': {
       const def: FundstueckDef = BESONDERE_FUNDSTUECKE[e.fundstueck];
       return def.bannstueck?.geloestName ?? def.name;
@@ -76,8 +77,6 @@ export interface EsseDrache {
   readonly drachenId: string;
   readonly name: string;
   readonly grund: string | null;
-  /** Sein Odem reicht nicht für sofort: Mit ihm ist das Stück erst nächste Woche fertig. */
-  readonly langsam: boolean;
 }
 
 export type RezeptZustand = 'offen' | 'inArbeit' | 'gefertigt';
@@ -90,10 +89,8 @@ export interface RezeptInfo {
   readonly zutaten: readonly ZutatInfo[];
   /** Gold für Zugekauftes, 0 ohne. */
   readonly gold: number;
-  /** 0: sofort; 1: fertig nächste Woche. */
-  readonly wochen: 0 | 1;
-  /** Die Esse muss ein Drache heizen (ab dieser Odem-Kraft sofort, darunter bis nächste Woche), sonst `null`. */
-  readonly esse: { readonly odemKraftAb: number } | null;
+  /** Braucht das Rezept einen Drachen mit Odem an der Esse? */
+  readonly esse: boolean;
   /** Eigene, anwesende Drachen mit Grund (leer ohne Esse). */
   readonly esseDrachen: readonly EsseDrache[];
   readonly ergebnis: { readonly art: RezeptErgebnis['art']; readonly name: string };
@@ -125,16 +122,6 @@ function esseGrund(stand: Spielstand, def: RezeptDef, drachenId: string): string
   return null;
 }
 
-/**
- * Wie lange das Rezept mit diesem Drachen an der Esse dauert: Reicht sein Odem nicht für sofort (`odemKraftAb`), heizt
- * er die Esse langsamer, und das Stück ist erst mit der nächsten Woche fertig. Die Schwelle ist eine Dauer, keine Sperre.
- */
-function dauerMit(stand: Spielstand, def: RezeptDef, drachenId: string | undefined): 0 | 1 {
-  if (def.wochen === 1) return 1;
-  const d = drachenId ? stand.drachen[drachenId] : undefined;
-  return def.esse && d && auspraegung(d, stand.woche).odemKraft < def.esse.odemKraftAb ? 1 : 0;
-}
-
 /** Was vor der Wahl des Drachen fehlt (Werkbank, schon gefertigt, in Arbeit, Zutaten, Gold). */
 function grundOhneDrache(stand: Spielstand, id: RezeptId): string | null {
   const def: RezeptDef = REZEPTE[id];
@@ -159,7 +146,7 @@ export function pruefeFertigen(stand: Spielstand, rezeptId: string, drachenId?: 
   return esseGrund(stand, def, drachenId);
 }
 
-/** Legt das Ergebnis eines Rezepts in den Stand (Gegenstand fürs Gestüt bzw. Andenken im Hort) und vermerkt es. */
+/** Legt das Ergebnis eines Rezepts in den Stand (Gegenstand, Vitrinenschmuck oder gelöstes Bannstück) und vermerkt es. */
 function stelleFertig(stand: Spielstand, id: RezeptId, drachenId: string | undefined): { stand: Spielstand; ereignis: Ereignis } {
   const def: RezeptDef = REZEPTE[id];
   const e: RezeptErgebnis = def.ergebnis;
@@ -168,9 +155,11 @@ function stelleFertig(stand: Spielstand, id: RezeptId, drachenId: string | undef
     case 'gegenstand':
       if (!s.ausfluege.gegenstaende.includes(e.gegenstand)) s = { ...s, ausfluege: { ...s.ausfluege, gegenstaende: [...s.ausfluege.gegenstaende, e.gegenstand] } };
       break;
-    case 'andenken': {
+    case 'fundstueck': {
+      const r = nimmFundstueckAuf(s, e.fundstueck, drachenId ?? '');
+      s = r.stand;
       const d = drachenId ? s.drachen[drachenId] : undefined;
-      if (d) s = mitDrache(s, mitLebensbuch(d, { woche: s.woche, art: 'fundstueck', text: `Bekam an der Werkbank: ${e.name}.`, bezug: `rezept:${id}` }));
+      if (d) s = mitDrache(s, mitLebensbuch(d, { woche: s.woche, art: 'fundstueck', text: `An der Werkbank gefasst: ${ergebnisName(e)}.`, bezug: `rezept:${id}` }));
       break;
     }
     case 'bannstueck': {
@@ -187,8 +176,7 @@ function stelleFertig(stand: Spielstand, id: RezeptId, drachenId: string | undef
 }
 
 /**
- * Fertigt ein Rezept: Zutaten und Gold gehen weg; sofort fertig oder bis zum nächsten Wochenwechsel in Arbeit. Liefert
- * die Erzählung (`fertigText`) bzw. den Zustand „in Arbeit“ und die Zeilen für den Bericht.
+ * Fertigt ein Rezept direkt (ADR 0037: ohne leere Wartezeit): Zutaten und Gold gehen weg, das Stück ist sofort fertig.
  */
 export function fertige(stand: Spielstand, rezeptId: string, drachenId?: string): { stand: Spielstand; text: string; zeilen: string[] } {
   const grund = pruefeFertigen(stand, rezeptId, drachenId);
@@ -204,11 +192,6 @@ export function fertige(stand: Spielstand, rezeptId: string, drachenId?: string)
   const d = drachenId ? s.drachen[drachenId] : undefined;
   if (d) s = mitDrache(s, mitLebensbuch(d, { woche: s.woche, art: 'werkbank', text: `Heizte die Esse: ${def.name}.`, bezug: `rezept:${id}` }));
   const zeilen = [...def.zutaten.map((g) => `Umgearbeitet: ${GEGENSTAENDE[g].name}`), ...(def.gold ? [`−${goldVon(stand, def)} Gold`] : [])];
-  if (dauerMit(stand, def, drachenId) === 1) {
-    s = { ...s, werkbank: { ...werkbankVon(s), inArbeit: { rezept: id, fertig: s.woche + 1, ...(drachenId ? { drachenId } : {}) } } };
-    const zeile = fuelleText(WERKBANK_TEXTE.inArbeitZeile, null, { stueck: ergebnisName(def.ergebnis) });
-    return { stand: s, text: def.text, zeilen: [...zeilen, zeile] };
-  }
   const r = stelleFertig(s, id, drachenId);
   return { stand: mitZeitraumEreignis(r.stand, r.ereignis), text: fuelleText(def.fertigText, d ?? null), zeilen: [...zeilen, r.ereignis.text] };
 }
@@ -235,9 +218,9 @@ export function werkbank(stand: Spielstand): WerkbankInfo {
     return {
       id, name: def.name, text: def.text, zustand,
       zutaten: def.zutaten.map((g) => ({ id: g, name: GEGENSTAENDE[g].name, vorhanden: zustand !== 'offen' || stand.ausfluege.gegenstaende.includes(g), woher: woher(g) })),
-      gold: goldVon(stand, def), wochen: def.wochen, esse: def.esse ?? null,
+      gold: goldVon(stand, def), esse: Boolean(def.esse),
       esseDrachen: def.esse && zustand === 'offen'
-        ? kandidaten.map((d) => ({ drachenId: d.id, name: d.rufname, grund: esseGrund(stand, def, d.id), langsam: dauerMit(stand, def, d.id) === 1 }))
+        ? kandidaten.map((d) => ({ drachenId: d.id, name: d.rufname, grund: esseGrund(stand, def, d.id) }))
         : [],
       ergebnis: { art: def.ergebnis.art, name: ergebnisName(def.ergebnis) },
       grund: zustand === 'offen' ? grundOhneDrache(stand, id) : null,
@@ -251,11 +234,11 @@ export function werkbank(stand: Spielstand): WerkbankInfo {
   };
 }
 
-/** Der Gegenstand, den ein Rezept ergibt, oder `null` (Andenken). */
+/** Der Gegenstand, den ein Rezept ergibt, oder `null` (Vitrinenschmuck / Bannstück). */
 export function gefertigterGegenstand(e: RezeptErgebnis): GegenstandId | null {
   switch (e.art) {
     case 'gegenstand': return e.gegenstand;
-    case 'andenken':
+    case 'fundstueck':
     case 'bannstueck': return null;
     default: return e satisfies never;
   }

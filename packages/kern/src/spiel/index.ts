@@ -79,22 +79,21 @@ export {
   ABENTEUER, ABENTEUER_IDS, abenteuerDef, abenteuerSzenen, type AbenteuerDef, type AbenteuerId, type AbenteuerStation,
 } from './daten/abenteuerketten.ts';
 export {
-  REZEPTE, REZEPT_IDS, WERKBANK_TEXTE, WERKBANK_SZENEN, type RezeptDef, type RezeptId, type RezeptErgebnis, type EsseDef,
+  REZEPTE, REZEPT_IDS, WERKBANK_TEXTE, WERKBANK_SZENEN, type RezeptDef, type RezeptId, type RezeptErgebnis,
 } from './daten/werkbank.ts';
 export {
   EXPEDITIONEN, EXPEDITION_IDS, EXPEDITION, EXPEDITION_TEXTE, EINFLUSS_NAMEN, GUETE_NAMEN, WERTE_STUFEN, type ExpeditionDef,
   type ExpeditionId, type ExpeditionErfolgDef, type ExpeditionZugabeDef, type EinflussArt,
 } from './daten/expeditionen.ts';
 export {
-  GLUECKSBRINGER, GLUECK_IDS, GLUECK_GRENZEN, GLUECK_WIRKUNG_WORT, type GluecksbringerDef, type GlueckWirkung,
+  GLUECKSBRINGER, GLUECK_IDS, type GluecksbringerDef,
 } from './daten/gluecksbringer.ts';
-export { wirkendeGluecksbringer, glueckswirkung, type WirkenderGluecksbringer } from './gluecksbringer.ts';
 export {
   werkbank, pruefeFertigen, fertige, werkbankGebaut, rezeptFuer, gefertigterGegenstand, LEERE_WERKBANK,
   type WerkbankInfo, type RezeptInfo, type RezeptZustand, type ZutatInfo, type EsseDrache,
 } from './werkbank.ts';
 export {
-  expeditionen, expeditionsPlanung, pruefeExpedition, brecheAuf, kundschafterStufe,
+  expeditionen, expeditionsPlanung, pruefeExpedition, brecheAuf,
   type EinflussPosten, type ExpeditionInfo, type ExpeditionZustand, type ExpeditionsPlanung, type ExpeditionsKandidat, type AusruestungsZeile,
 } from './expedition.ts';
 export {

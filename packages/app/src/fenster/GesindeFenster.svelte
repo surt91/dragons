@@ -19,7 +19,6 @@
   const ROLLE_INFO = {
     coach: 'coach',
     wissenschaftler: 'wissenschaftler',
-    kundschafter: 'kundschafterin',
   } as const satisfies Record<Personal['rolle'], InfoSchluessel>;
 </script>
 

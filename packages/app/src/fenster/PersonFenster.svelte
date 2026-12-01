@@ -1,7 +1,7 @@
 <!-- Gespräch mit einer angestellten Person: Rolle, Stufe, Erfahrung, Fortbildung, Gehalt, Wirkung; entlassen (außer dem Stallburschen). -->
 <script lang="ts">
   import {
-    KUNDSCHAFTERIN_ID, type Personal, STALLBURSCHE, entlassePersonal, kalender, personalStatus, pruefeEntlassen, schickeAufFortbildung,
+    type Personal, STALLBURSCHE, entlassePersonal, kalender, personalStatus, pruefeEntlassen, schickeAufFortbildung,
   } from '@drachen/kern';
   import Fenster from './Fenster.svelte';
   import Portraet from './Portraet.svelte';
@@ -24,7 +24,6 @@
     'tieraerztin-hella': '„Erbkrankheiten verraten sich mir meist schon am Blut – und nach einer Blessur bringe ich Eure Tiere schneller wieder auf die Beine.“',
     'farbkundler-lorenz': '„Jeder Schimmer und jedes Muster hinterlässt eine Spur im Gefieder – ich lese Euch Farbe und Zeichnung direkt ab.“',
     'anatomin-verena': '„Knochenbau, verborgene Flügelanlagen und das Potenzial eines Tiers zeigen sich mir schon am Wuchs.“',
-    [KUNDSCHAFTERIN_ID]: '„Ich kenne die Pässe und Inseln – sagt Bescheid, wenn ein Drache ausziehen soll.“',
   };
 
   /** Standard-Gruß und Darstellung je Rolle – vollständig, damit eine neue Personalrolle hier einen Typfehler meldet. */
@@ -37,11 +36,6 @@
     wissenschaftler: {
       gruss: '„Ich sage Euch, was ich in Euren Tieren sehe.“',
       info: 'wissenschaftler',
-      koennen: (person: Personal, maxStufe: number) => `${stufeText(person)}${maxStufe > person.stufe ? `, höchstens ${maxStufe}` : ', höchstes Können'}`,
-    },
-    kundschafter: {
-      gruss: '„Sagt Bescheid, wenn ein Drache ausziehen soll.“',
-      info: 'kundschafterin',
       koennen: (person: Personal, maxStufe: number) => `${stufeText(person)}${maxStufe > person.stufe ? `, höchstens ${maxStufe}` : ', höchstes Können'}`,
     },
   } as const satisfies Readonly<Record<Personal['rolle'], { readonly gruss: string; readonly info: InfoSchluessel; readonly koennen: (person: Personal, maxStufe: number) => string }>>;

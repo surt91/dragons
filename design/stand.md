@@ -6,13 +6,12 @@ Stand: 2026-12-01, **alle Kern-1.0-Blöcke, Phase-6-Blöcke, vor-1.0-Aufräumarb
 
 ## Gerade in Arbeit
 
-- ADR 0037 Paket E (Glücksbringer-Formel streichen, Kundschafterin Merle als feste Expeditions-Begleiterin gegen Honorar statt Dauergehalt/Fortbildung, Expeditionsformel & Werkbank-Esse verschlanken, `Granatring` in Vitrine): `packages/kern/src/spiel/`, `packages/app/src/`.
+- ADR 0037 Abschlussprüfung (`kampf-abstimmung.ts`, `langzeit-probe.ts`, `werkzeuge/abschluss.sh`) nach Abschluss aller fünf Pakete A–E.
 
 ## Hier weitermachen
 
-1. **Mechanik-Entschlackung vor 1.0 ([ADR 0037](entscheidungen/0037-mechanik-entschlackung-vor-1-0.md), entschieden 2026-12-01):** Pakete A, B, C und D umgesetzt; noch offen: E (Glücksbringer-Formel weg, Merle/Werkbank-Esse glätten, `Granatring` in Vitrine) sowie Balancing- & Abschlussprüfung.
-2. **Verbleibende Vor-1.0-Blöcke aus der [Roadmap](roadmap.md#phase-6--feinschliff-und-veröffentlichung):** Spielstand-Export/-Import abrunden, Text- & Figurenstimmen-Audit, Rest-Platzhalter-Vollprüfung.
-3. **Spieltest & Abnahme vor 1.0:** Abhakbare Checkliste steht in [Spieltest-Checkliste vor 1.0](spieltest-1-0-checkliste.md); neue Titelvorschläge in [Titelideen](titelideen.md). Danach Nacharbeiten aus dem Spieltest umsetzen und abschließenden **Firefox-Prüflauf** (`abschluss.sh --firefox`) fahren.
+1. **Verbleibende Vor-1.0-Blöcke aus der [Roadmap](roadmap.md#phase-6--feinschliff-und-veröffentlichung):** Spielstand-Export/-Import abrunden, Text- & Figurenstimmen-Audit, Rest-Platzhalter-Vollprüfung.
+2. **Spieltest & Abnahme vor 1.0:** Abhakbare Checkliste steht in [Spieltest-Checkliste vor 1.0](spieltest-1-0-checkliste.md); neue Titelvorschläge in [Titelideen](titelideen.md). Danach Nacharbeiten aus dem Spieltest umsetzen und abschließenden **Firefox-Prüflauf** (`abschluss.sh --firefox`) fahren.
 
 ## Was im Spiel steht
 

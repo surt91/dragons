@@ -291,7 +291,7 @@ export const SPANNE_JE_STUFE: Readonly<Record<number, { readonly attribut: numbe
 export interface PersonalKandidat {
   readonly id: string;
   readonly name: string;
-  readonly rolle: 'coach' | 'wissenschaftler' | 'kundschafter';
+  readonly rolle: 'coach' | 'wissenschaftler';
   readonly disziplin?: Disziplin | 'alle';
   readonly fach?: WissenschaftlerFach;
   readonly stufe: number;
@@ -302,12 +302,9 @@ export interface PersonalKandidat {
   readonly handgeld: number;
 }
 
-/** Kennung und Standardeintrag der Kundschafterin für Expeditionen (Entscheidung 2026-11-25: einstellbares Personal). */
+/** Kennung und Name der festen Expeditions-Begleiterin (ADR 0037: gegen Expeditions-Honorar statt Dauergehalt). */
 export const KUNDSCHAFTERIN_ID = 'kundschafterin-merle';
-
-export const KUNDSCHAFTERIN_DEF: PersonalKandidat = {
-  id: KUNDSCHAFTERIN_ID, name: 'Kundschafterin Merle', rolle: 'kundschafter', stufe: 1, maxStufe: 3, gehalt: 14, handgeld: 80,
-};
+export const KUNDSCHAFTERIN_NAME = 'Kundschafterin Merle';
 
 export const STALLBURSCHE: PersonalKandidat = {
   id: 'stallbursche', name: 'Stallbursche Jost', rolle: 'coach', disziplin: 'alle', stufe: 0, maxStufe: 2, gehalt: 5, handgeld: 0,
@@ -335,8 +332,6 @@ export const PERSONAL_KANDIDATEN: readonly PersonalKandidat[] = [
   // 1.0-Fachleute (Namen und Werte vorläufig, abzunehmen).
   { id: 'farbkundler-lorenz', name: 'Farbkundler Lorenz', rolle: 'wissenschaftler', fach: 'farbkundler', stufe: 2, maxStufe: 3, gehalt: 11, handgeld: 80 },
   { id: 'anatomin-verena', name: 'Anatomin Verena', rolle: 'wissenschaftler', fach: 'anatomin', stufe: 2, maxStufe: 3, gehalt: 12, handgeld: 90 },
-  // Werte vorläufig, abzunehmen (Entscheidung 2026-11-25).
-  KUNDSCHAFTERIN_DEF,
 ];
 
 /**
@@ -345,8 +340,6 @@ export const PERSONAL_KANDIDATEN: readonly PersonalKandidat[] = [
  *   `coachJeStufe` Punkte steigt ihr Können um 1 (bis `maxStufe`).
  * - Wissenschaftler sammeln `jeWoche` je anwesender Woche im Gestüt; alle `wissenschaftlerJeStufe` Punkte steigt ihre
  *   Stufe um 1 (bis `maxStufe`).
- * - Die Kundschafterin sammelt `jeExpedition` je abgeschlossener Expedition; alle `kundschafterJeStufe` Punkte steigt
- *   ihre Stufe um 1 (bis `maxStufe`).
  */
 export const PERSONAL_ENTWICKLUNG = {
   jeStart: 1,
@@ -354,8 +347,6 @@ export const PERSONAL_ENTWICKLUNG = {
   coachJeStufe: 12,
   jeWoche: 1,
   wissenschaftlerJeStufe: 36,
-  jeExpedition: 1,
-  kundschafterJeStufe: 2,
 } as const;
 
 /**
@@ -366,7 +357,6 @@ export const PERSONAL_ENTWICKLUNG = {
 export const FORTBILDUNG = {
   coach: { preisBasis: 160, preisJeStufe: 40, wochen: 4 },
   wissenschaftler: { preisBasis: 100, preisJeStufe: 50, wochen: 4 },
-  kundschafter: { preisBasis: 140, preisJeStufe: 70, wochen: 4 },
 } as const satisfies Readonly<Record<PersonalKandidat['rolle'], { readonly preisBasis: number; readonly preisJeStufe: number; readonly wochen: number }>>;
 
 /**

@@ -37,6 +37,7 @@
     abenteuer: 'Aus einem Abenteuer',
     schatzsuche: 'Aus einer Schatzsuche',
     expedition: 'Von einer Expedition',
+    werkbank: 'An der Werkbank gefertigt',
     brief: 'Mit der Post gekommen',
   } as const satisfies Record<FundstueckHerkunft, string>;
 

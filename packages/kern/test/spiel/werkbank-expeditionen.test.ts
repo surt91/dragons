@@ -11,9 +11,7 @@ import {
   expeditionsPlanung, fertige, festtagInWoche, gefertigterGegenstand, haltInfo, istUnterwegs, karte, naechsteWoche, pruefeAusbau,
   pruefeAusflug, pruefeExpedition, pruefeFertigen, pruefeRuhestand, pruefeSchwerpunktZiel, pruefeStart, pruefeTechnik,
   pruefeUebungslauf, pruefeVerpaarung, pruefeVermittlung, serialisiere, startaussicht, szeneMoeglich, unterwegs, verkaufeDrache,
-  waehleImAusflug, werkbank, weiter, alleErfuellt, GLUECK_IDS, GLUECKSBRINGER, KUNDSCHAFTERIN_ID, PERSONAL_ENTWICKLUNG,
-  entlassePersonal, kundschafterStufe, pruefeEntlassen, pruefeFortbildung, pruefeVerkauf,
-  schickeAufFortbildung, stellePersonalEin, neuesSpiel,
+  waehleImAusflug, werkbank, weiter, alleErfuellt, GLUECK_IDS, GLUECKSBRINGER, pruefeVerkauf, neuesSpiel,
 } from '../../src/index.ts';
 import type { AusflugErgebnisDef, AusflugSzeneDef } from '../../src/spiel/daten/ausfluege.ts';
 import { vermerkeSzene } from '../../src/spiel/ausflug.ts';
@@ -24,7 +22,6 @@ import { aendereDrache, fuegeTierHinzu, leeresGestuet, reich, mitLabor } from '.
 function werkstatt(seed = 1, entwicklung = 1): { s: Spielstand; a: string; b: string } {
   let s = mitLabor(reich(leeresGestuet(seed)));
   s = baueAus(baueAus(s, 'labor'), 'werkbank');
-  s = stellePersonalEin(s, KUNDSCHAFTERIN_ID);
   const a = fuegeTierHinzu(s, { art: 'glutdrache', geschlecht: 'weiblich', entwicklung, aenderung: { bindung: 60, rufname: 'Glut' } });
   const b = fuegeTierHinzu(a.stand, { art: 'funkendrache', geschlecht: 'maennlich', entwicklung, aenderung: { bindung: 60, rufname: 'Funke' } });
   return { s: b.stand, a: a.id, b: b.id };
@@ -71,23 +68,25 @@ describe('Werkbank', () => {
     expect(pruefeFertigen(mitLinse, 'fernrohr')).toMatch(/Messingrohr/);
   });
 
-  it('Rezept mit Zeit: Zutaten weg, eine Woche in Arbeit, dann ist das Werkzeug da; jedes Rezept nur einmal', () => {
+  it('Rezept ohne Esse: Zutaten weg, direkt gefertigt; jedes Rezept nur einmal; alte inArbeit-Stände laufen weiter', () => {
     const { s } = werkstatt();
     const x = mitGegenstaenden(s, 'glaslinse', 'messingrohr');
     expect(pruefeFertigen(x, 'fernrohr', 'T1')).toMatch(/Esse nicht/);
     const r = fertige(x, 'fernrohr');
     expect(r.stand.ausfluege.gegenstaende).not.toContain('glaslinse');
-    expect(r.stand.ausfluege.gegenstaende).not.toContain('fernrohr');
-    expect(werkbank(r.stand).inArbeit).toMatchObject({ rezept: 'fernrohr', fertig: s.woche + 1 });
-    expect(pruefeFertigen(mitGegenstaenden(r.stand, 'bruchschluessel'), 'schluessel', 'T1')).toMatch(/in Arbeit/);
-    const danach = naechsteWoche(r.stand).stand;
+    expect(r.stand.ausfluege.gegenstaende).toContain('fernrohr');
+    expect(werkbank(r.stand).inArbeit).toBeNull();
+    expect(werkbank(r.stand).rezepte[0]).toMatchObject({ id: 'fernrohr', zustand: 'gefertigt', gefertigt: { woche: r.stand.woche } });
+    expect(pruefeFertigen(mitGegenstaenden(r.stand, 'glaslinse', 'messingrohr'), 'fernrohr')).toMatch(/schon gefertigt/);
+    expect(ausruestung(r.stand).find((g) => g.id === 'fernrohr')).toMatchObject({ herkunft: 'werkbank', preis: null });
+    // Alte Spielstände mit inArbeit werden im nächsten Wochenwechsel noch sauber abgeschlossen.
+    const altInArbeit: Spielstand = { ...s, werkbank: { gefertigt: {}, inArbeit: { rezept: 'fernrohr', fertig: s.woche + 1 } } };
+    expect(pruefeFertigen(mitGegenstaenden(altInArbeit, 'bruchschluessel'), 'schluessel', 'T1')).toMatch(/in Arbeit/);
+    const danach = naechsteWoche(altInArbeit).stand;
     expect(danach.ausfluege.gegenstaende).toContain('fernrohr');
-    expect(werkbank(danach).rezepte[0]).toMatchObject({ id: 'fernrohr', zustand: 'gefertigt', gefertigt: { woche: danach.woche } });
-    expect(pruefeFertigen(mitGegenstaenden(danach, 'glaslinse', 'messingrohr'), 'fernrohr')).toMatch(/schon gefertigt/);
-    expect(ausruestung(danach).find((g) => g.id === 'fernrohr')).toMatchObject({ herkunft: 'werkbank', preis: null });
   });
 
-  it('die Esse heizt ein Drache mit genug Odem; das Andenken liegt in seinem Hort, das Gold ist bezahlt', () => {
+  it('die Esse heizt jeder Drache mit Odem sofort; der Granatring kommt in die Vitrine, das Gold ist bezahlt', () => {
     const { s, a } = werkstatt(1, 1);
     const schwach = fuegeTierHinzu(s, { art: 'funkendrache', geschlecht: 'weiblich', entwicklung: 0, aenderung: { rufname: 'Matt' } });
     const x = mitGegenstaenden(schwach.stand, 'rohgranat');
@@ -99,25 +98,26 @@ describe('Werkbank', () => {
     const r = fertige(x, 'ring', a);
     expect(r.stand.gestuet.geld).toBe(x.gestuet.geld - 30);
     expect(r.stand.ausfluege.gegenstaende).not.toContain('rohgranat');
+    expect(r.stand.trophaeenzimmer?.fundstuecke.map((f) => f.id)).toContain('granatring');
     expect(r.stand.drachen[a]!.lebensbuch.filter((e) => e.art === 'fundstueck').at(-1)!.text).toMatch(/Granatring/);
     expect(r.stand.drachen[a]!.lebensbuch.some((e) => e.art === 'werkbank')).toBe(true);
     expect(werkbank(r.stand).rezepte[0]).toMatchObject({ zustand: 'gefertigt', gefertigt: { drachenId: a, drache: 'Glut' } });
   });
 
-  it('mit schwachem Odem dauert es bis zur nächsten Woche, statt zu sperren; Gründer heizen die Esse also immer', () => {
-    const { s } = werkstatt();
+  it('auch schwacher Odem fertigt direkt ohne Wartezeit; Gründer heizen die Esse immer; alte Stände mit gefertigtem Ring erhalten Granatring in der Vitrine', () => {
+    const { s, a } = werkstatt();
     const m = fuegeTierHinzu(s, { art: 'funkendrache', geschlecht: 'weiblich', entwicklung: 0.3, aenderung: { rufname: 'Matt' } });
     const x = mitGegenstaenden(m.stand, 'rohgranat', 'bruchschluessel');
-    expect(werkbank(x).rezepte.find((r) => r.id === 'schluessel')!.esseDrachen.find((d) => d.drachenId === m.id)).toMatchObject({ grund: null, langsam: true });
+    expect(werkbank(x).rezepte.find((r) => r.id === 'schluessel')!.esseDrachen.find((d) => d.drachenId === m.id)).toMatchObject({ grund: null });
     const r = fertige(x, 'schluessel', m.id);
-    expect(werkbank(r.stand).inArbeit).toMatchObject({ rezept: 'schluessel' });
-    expect(r.stand.ausfluege.gegenstaende).not.toContain('ruinenschluessel');
-    const danach = naechsteWoche(r.stand).stand;
-    expect(danach.ausfluege.gegenstaende).toContain('ruinenschluessel');
-    // Andenken kommen auch bei langsamer Esse in den Hort dieses Drachen
-    const ring = naechsteWoche(fertige(danach, 'ring', m.id).stand).stand;
-    expect(ring.drachen[m.id]!.lebensbuch.some((e) => e.text.includes('Granatring'))).toBe(true);
-    // Mit den Gründern jedes Seeds lässt sich jedes Rezept mit Esse fertigen (höchstens langsam).
+    expect(werkbank(r.stand).inArbeit).toBeNull();
+    expect(r.stand.ausfluege.gegenstaende).toContain('ruinenschluessel');
+    const ring = fertige(r.stand, 'ring', m.id).stand;
+    expect(ring.trophaeenzimmer?.fundstuecke.map((f) => f.id)).toContain('granatring');
+    // Alte Stände, in denen der Ring früher ohne Fundstück gefertigt wurde, bekommen ihn beim Laden nachgetragen.
+    const altRing: Spielstand = { ...s, werkbank: { gefertigt: { ring: { woche: 1, drachenId: a } } } };
+    expect(deserialisiere(serialisiere(altRing)).trophaeenzimmer?.fundstuecke.map((f) => f.id)).toContain('granatring');
+    // Mit den Gründern jedes Seeds lässt sich jedes Rezept mit Esse sofort fertigen.
     for (let seed = 1; seed <= 12; seed++) {
       let g = baueAus(baueAus(mitLabor(reich(neuesSpiel(seed))), 'labor'), 'werkbank');
       g = mitGegenstaenden(g, 'rohgranat', 'bruchschluessel');
@@ -261,39 +261,13 @@ describe('Expeditionen', () => {
     }
   });
 
-  it('Kundschafterin Merle: ohne Anstellung oder auf Fortbildung kein Aufbruch; unterwegs kein Entlassen/Fortbildung; Erfahrung je Expedition', () => {
+  it('Kundschafterin Merle begleitet Expeditionen fest gegen das Expeditions-Honorar, ohne Anstellung', () => {
     const { s, a } = vorNordklippen(2);
-    // Ohne Merle: Aufbruch gesperrt, Stufe 0
-    const ohne = entlassePersonal(s, KUNDSCHAFTERIN_ID);
-    expect(kundschafterStufe(ohne)).toBe(0);
-    expect(pruefeExpedition(ohne, 'nordklippen', a, 2)).toMatch(/Gesindebörse/);
-    expect(expeditionen(ohne)[0]!.grund).toMatch(/Gesindebörse/);
-    expect(expeditionsPlanung(ohne, 'nordklippen').kundschafterin.angestellt).toBe(false);
-
-    // Während Fortbildung: Aufbruch gesperrt, Stufe 0
-    const fortbildung = schickeAufFortbildung(s, KUNDSCHAFTERIN_ID);
-    expect(kundschafterStufe(fortbildung)).toBe(0);
-    expect(pruefeExpedition(fortbildung, 'nordklippen', a, 2)).toMatch(/Fortbildung/);
-
-    // Während Expedition: Fortbildung und Entlassen gesperrt
+    expect(pruefeExpedition(s, 'nordklippen', a, 2)).toBeNull();
+    expect(expeditionsPlanung(s, 'nordklippen').begleitung).toBe(EXPEDITION.absender);
     const weg = brecheAuf(s, 'nordklippen', a, 2);
-    expect(pruefeEntlassen(weg, KUNDSCHAFTERIN_ID)).toMatch(/Expedition/);
-    expect(() => entlassePersonal(weg, KUNDSCHAFTERIN_ID)).toThrow(/Expedition/);
-    expect(pruefeFortbildung(weg, KUNDSCHAFTERIN_ID)).toMatch(/Expedition/);
-
-    // Abgeschlossene Expeditionen geben je PERSONAL_ENTWICKLUNG.jeExpedition; nach kundschafterJeStufe steigt Merle auf Stufe 2.
-    let nach = bis(weg, weg.woche + 2);
-    if (nach.expeditionen!.erlebt.nordklippen?.gelungen !== undefined) {
-      // Zweite Expedition vorbereiten (Himmelsgletscher bekannt & ausgerüstet)
-      nach = mitGegenstaenden({ ...nach, ausfluege: { ...nach.ausfluege, geruechte: ['gletscher'] } }, 'fernrohr');
-      expect(PERSONAL_ENTWICKLUNG.kundschafterJeStufe).toBe(2);
-      const weg2 = brecheAuf(nach, 'himmelsgletscher', a, 3);
-      nach = bis(weg2, weg2.woche + 3);
-    } else {
-      const weg2 = brecheAuf(nach, 'nordklippen', a, 2);
-      nach = bis(weg2, weg2.woche + 2);
-    }
-    expect(nach.personal.find((p) => p.id === KUNDSCHAFTERIN_ID)!.stufe).toBe(2);
+    const nach = bis(weg, weg.woche + 2);
+    expect(nach.post.find((b) => b.art === 'rueckkehr')!.absender).toBe(EXPEDITION.absender);
   });
 
   it('Erfolg folgt den Werten: starke Drachen schaffen es öfter; Scheitern ist nie endgültig', () => {
@@ -471,27 +445,21 @@ const kandidat = (s: Spielstand, id: ExpeditionId, d: string, w?: number) => exp
 const summe = (s: Spielstand, id: ExpeditionId, d: string, w?: number) => aussichtsPunkte(s, id, d, w).summe;
 
 describe('Expeditionen: Einflüsse, Güte, Glücksbringer, Wildfang', () => {
-  it('jeder Einfluss wirkt in die richtige Richtung: Erfahrung, Kundschafterin, Glücksbringer, Dauer, Versuche', () => {
+  it('jeder Einfluss der gestrafften Formel wirkt in die richtige Richtung: Werte, Wesen, Dauer, Versuche; Glücksbringer sind reine Andenken', () => {
     const { s, a } = vorNordklippen(1, 0.5);
     const basis = summe(s, 'nordklippen', a);
-    // Erfahrung: frühere Expeditionen im Lebensbuch (höchstens drei zählen)
-    const erfahren = aendereDrache(s, a, { lebensbuch: [...s.drachen[a]!.lebensbuch, ...[1, 2, 3, 4, 5].map((w) => ({ woche: w, art: 'expedition' as const, text: 'x' }))] });
-    expect(summe(erfahren, 'nordklippen', a) - basis).toBe(EXPEDITION.jeExpedition * EXPEDITION.expeditionenHoechstens);
-    // Kundschafterin: aus den angestellten Personaldaten (Stufe 1 → 3)
-    expect(kundschafterStufe(s)).toBe(1);
-    const gestiegen: Spielstand = {
-      ...s,
-      personal: s.personal.map((p) => (p.id === KUNDSCHAFTERIN_ID ? { ...p, stufe: EXPEDITION.kundschafterHoechsteStufe } : p)),
-    };
-    expect(kundschafterStufe(gestiegen)).toBe(EXPEDITION.kundschafterHoechsteStufe);
-    expect(summe(gestiegen, 'nordklippen', a)).toBeGreaterThan(basis);
-    // Glücksbringer: im Hort nur für diesen Drachen; begrenzt
+    // Glücksbringer verändern die Aussicht nicht mehr (ADR 0037: reine Hort-/Gestüts-Andenken).
     const klee = aendereDrache(s, a, { gluecksbringer: ['kleeblatt'] });
-    expect(summe(klee, 'nordklippen', a) - basis).toBe(GLUECKSBRINGER.kleeblatt.wirkung.punkte);
-    expect(kandidat(klee, 'nordklippen', a).gluecksbringer.map((g) => g.id)).toEqual(['kleeblatt']);
-    // Dauer
-    expect(summe(s, 'nordklippen', a, 3)).toBeGreaterThan(basis);
+    expect(summe(klee, 'nordklippen', a)).toBe(basis);
+    // Mehr Zeit hebt die Aussicht.
+    expect(summe(s, 'nordklippen', a, 3) - basis).toBe(EXPEDITION.jeWocheMehr);
     expect(RANG[kandidat(s, 'nordklippen', a, 3).einschaetzung!]).toBeGreaterThanOrEqual(RANG[kandidat(s, 'nordklippen', a).einschaetzung!]);
+    // Frühere Versuche heben die Aussicht.
+    const versucht: Spielstand = {
+      ...s,
+      expeditionen: { unterwegs: [], erlebt: { nordklippen: { versuche: 1, ersteWoche: 0, ersterDrache: a } } },
+    };
+    expect(summe(versucht, 'nordklippen', a) - basis).toBe(EXPEDITION.jeVersuch);
   });
 
   it('das Kleeblatt findet ein Drache bei den Pilzen im Wald; es liegt in seinem Hort', () => {

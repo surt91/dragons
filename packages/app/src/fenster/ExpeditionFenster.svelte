@@ -11,6 +11,7 @@
     EINFLUSS_NAMEN, EXPEDITION_TEXTE, brecheAuf, expeditionsPlanung, pruefeExpedition, type ProbenEinschaetzung, unterwegs,
   } from '@drachen/kern';
   import Fenster from './Fenster.svelte';
+  import Portraet from './Portraet.svelte';
   import Aktionsknopf from '../lib/komponenten/Aktionsknopf.svelte';
   import Info from '../lib/komponenten/Info.svelte';
   import Piktogramm from '../lib/komponenten/Piktogramm.svelte';
@@ -56,6 +57,7 @@
 {#if planung}
   {@const x = planung.expedition}
   <Fenster titel="Expedition" untertitel={x.name} breite="breit" onschliessen={schliessen}>
+    {#snippet portraet()}<Portraet bild="portraets/kundschafterin-merle" name={planung.begleitung} rolle="Begleitung" />{/snippet}
     <p class="beschreibung">{x.beschreibung}<Info von="expedition" /></p>
     {#if weg}
       <p class="unterwegs" data-unterwegs={weg.drachenId}>
@@ -82,19 +84,9 @@
             </li>
           {/each}
         </ul>
-        <p>Kosten: <strong>{formatGold(x.kosten)}</strong></p>
+        <p>Honorar und Vorräte: <strong>{formatGold(x.kosten)}</strong></p>
         <h3>Begleitung<Info von="kundschafterin" /></h3>
-        {#if !planung.kundschafterin.angestellt}
-          <p class="klein" data-kundschafterin="0">{EXPEDITION_TEXTE.keineKundschafterin}</p>
-          <div class="reihe"><button class="knopf leise klein" type="button" onclick={() => oberflaeche.oeffne({ art: 'gesinde' })}>Gesindebörse</button></div>
-        {:else}
-          <p data-kundschafterin={planung.kundschafterin.stufe}>
-            {planung.kundschafterin.name}, {#if planung.kundschafterin.abwesend}auf Fortbildung{:else}Stufe {planung.kundschafterin.stufe} von {planung.kundschafterin.hoechsteStufe}{/if}
-          </p>
-          {#if planung.kundschafterin.personalId}
-            <div class="reihe"><button class="knopf leise klein" type="button" onclick={() => oberflaeche.oeffne({ art: 'person', personalId: planung.kundschafterin.personalId! })}>Gespräch</button></div>
-          {/if}
-        {/if}
+        <p data-kundschafterin>{planung.begleitung} begleitet die Reise gegen das Expeditions-Honorar.</p>
         {#if planung.wildfang}<p class="klein" data-wildfang>Bringt einen Wildfang mit; dafür braucht es eine freie Box.</p>{/if}
       </section>
       <section>
@@ -107,8 +99,7 @@
                 <strong>{k.name}</strong>
                 {#if k.einschaetzung}<span class="abzeichen {TON[k.einschaetzung]}" data-einschaetzung={k.einschaetzung}>{EINSCHAETZUNG[k.einschaetzung]}</span>{/if}
               </label>
-              {#if k.grund}<span class="klein leise">{k.grund}</span>
-              {:else if k.gluecksbringer.length > 0}<span class="klein" data-gluecksbringer>{k.gluecksbringer.map((g) => g.name).join(', ')}</span>{/if}
+              {#if k.grund}<span class="klein leise">{k.grund}</span>{/if}
             </li>
           {/each}
         </ul>

@@ -1,5 +1,5 @@
 /** Kleine Hilfen für Fenster-Inhalte (rein). */
-import { DISZIPLINEN, EXPEDITION, FACHGEBIETE, GERAET_LOCI, type Personal, type PersonalKandidat, type RivaleId } from '@drachen/kern';
+import { DISZIPLINEN, FACHGEBIETE, GERAET_LOCI, type Personal, type PersonalKandidat, type RivaleId } from '@drachen/kern';
 import { disziplinListe, imDisziplin } from '../lib/disziplinen.ts';
 import { gibtBild } from '../raeume/bilder.ts';
 import { WISSENSCHAFTLER_BILD } from '../raeume/labor.ts';
@@ -26,7 +26,6 @@ export function rolleText(p: PersonArt): string {
   switch (p.rolle) {
     case 'coach': return !p.disziplin || p.disziplin === 'alle' ? 'Stallbursche und Coach für alles' : `Coach ${imDisziplin(p.disziplin)}`;
     case 'wissenschaftler': return p.fach ? FACHGEBIETE[p.fach].name : 'Wissenschaft';
-    case 'kundschafter': return 'Kundschafterin';
     default: return p.rolle satisfies never;
   }
 }
@@ -45,7 +44,6 @@ export function wirkungText(p: PersonArt): string {
       const verb = fach.deckt.length > 1 ? 'zeigen' : 'zeigt';
       return `Zeigt, was ${fach.geraetText} ${verb}, ${genau}. ${fach.dauerBonusText}`;
     }
-    case 'kundschafter': return 'Begleitet Drachen auf Expeditionen und hebt die Erfolgsaussicht.';
     default: return p.rolle satisfies never;
   }
 }
@@ -55,7 +53,6 @@ export function stufeText(p: Pick<PersonalKandidat, 'rolle' | 'stufe'>): string 
   switch (p.rolle) {
     case 'coach': return `Können ${p.stufe} von 10`;
     case 'wissenschaftler': return `${rang}, Stufe ${p.stufe} von 3`;
-    case 'kundschafter': return `${rang}, Stufe ${p.stufe} von ${EXPEDITION.kundschafterHoechsteStufe}`;
     default: return p.rolle satisfies never;
   }
 }

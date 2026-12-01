@@ -26,15 +26,13 @@ import {
   EINFLUSS_ANZEIGE, EINFLUSS_NAMEN, EXPEDITION, EXPEDITIONEN, EXPEDITION_IDS, EXPEDITION_TEXTE, GUETE_NAMEN, WERTE_STUFEN, type EinflussArt,
   type ExpeditionDef, type ExpeditionErfolgDef, type ExpeditionId, type ExpeditionZugabeDef,
 } from './daten/expeditionen.ts';
-import { PERSONAL_ENTWICKLUNG } from './daten/wirtschaft.ts';
 import { BESONDERE_FUNDSTUECKE } from './daten/trophaeenzimmer.ts';
 import type { ProbenEinschaetzung } from './abenteuer-probe.ts';
 import { lehrauftragFuer, tagesBindung, zahlText } from './besondere-tage.ts';
 import { reitGrund } from './bindungsmomente.ts';
 import { mitLebensbuch, wesenZuege } from './drachenleben.ts';
 import { erzeugeWildDrache } from './erzeugung.ts';
-import { mitPersonalErfahrung, personalAbwesend, personalMaxStufe } from './gestuet.ts';
-import { type WirkenderGluecksbringer, glueckWorte, glueckswirkung, nimmGluecksbringerAuf, wirkendeGluecksbringer } from './gluecksbringer.ts';
+import { nimmGluecksbringerAuf } from './gluecksbringer.ts';
 import { preisNachGrad, stellwerte } from './stellwerte.ts';
 import { nimmFundstueckAuf } from './fundstuecke.ts';
 import {
@@ -47,7 +45,7 @@ import { alleErfuellt } from './voraussetzungen.ts';
 import { rezeptFuer } from './werkbank.ts';
 import {
   type Drache, type Ereignis, type ErlebteExpedition, type ExpeditionsGuete, type ExpeditionsStand, type LaufendeExpedition,
-  type Personal, type Spielstand, Spielfehler,
+  type Spielstand, Spielfehler,
 } from './typen.ts';
 
 function istExpedition(id: string): id is ExpeditionId {
@@ -96,21 +94,13 @@ export interface ExpeditionInfo {
   readonly grund: string | null;
 }
 
-/** Die angestellte Kundschafterin oder `undefined`. */
-function kundschafterin(stand: Spielstand): Personal | undefined {
-  return stand.personal.find((p) => p.rolle === 'kundschafter');
-}
-
-/** Grund ohne Drachen: unbekannt, gelungen, schon jemand unterwegs, Kundschafterin, Ausrüstung, Geld, Dauer. */
+/** Grund ohne Drachen: unbekannt, gelungen, schon jemand unterwegs, Ausrüstung, Geld, Box, Dauer. */
 function allgemeinerGrund(stand: Spielstand, id: string, wochen?: number): string | null {
   if (!istExpedition(id) || !bekannt(stand, id)) return EXPEDITION_TEXTE.unbekannt;
   const def: ExpeditionDef = EXPEDITIONEN[id];
   const e = expeditionenVon(stand);
   if (e.erlebt[id]?.gelungen !== undefined) return EXPEDITION_TEXTE.gelungen;
   if (e.unterwegs.some((u) => u.expedition === id)) return EXPEDITION_TEXTE.schonUnterwegs;
-  const k = kundschafterin(stand);
-  if (!k) return EXPEDITION_TEXTE.keineKundschafterin;
-  if (personalAbwesend(stand, k)) return fuelleText(EXPEDITION_TEXTE.kundschafterinFortbildung, null, { name: k.name });
   const fehlt = def.braucht.filter((g) => !stand.ausfluege.gegenstaende.includes(g)).map((g) => GEGENSTAENDE[g].name);
   if (fehlt.length > 0) return fuelleText(EXPEDITION_TEXTE.fehlt, null, { fehlt: fehlt.join(', ') });
   if (stand.gestuet.geld < kostenVon(stand, def)) return EXPEDITION_TEXTE.zuWenigGeld;
@@ -148,11 +138,11 @@ export function pruefeExpedition(stand: Spielstand, expeditionId: string, drache
 /** Ein Posten der Aussicht: woher Punkte kommen (Aufschlüsselung in der Planung, „woran es lag“ im Brief). */
 export interface EinflussPosten {
   readonly art: EinflussArt;
-  /** Was genau: „Ausdauer, Wendigkeit“, „mutig“, „Stufe 2“, „Vierblättriges Kleeblatt“, „3 Wochen“. */
+  /** Was genau: „Ausdauer, Wendigkeit“, „mutig“, „3 Wochen“, „ein Versuch“. */
   readonly was: string;
   /**
    * Wie stark, fertig zum Anzeigen: bei den Werten ein Wort (`WERTE_STUFEN`, damit verborgene Ausprägungen verborgen
-   * bleiben), bei Glücksbringern Punkte und ihre übrigen Wirkungen in Worten, sonst „+N“.
+   * bleiben), sonst „+N“.
    */
   readonly wirkung: string;
   /** Hilft der Posten (für die Anzeige: grün oder rot)? */
@@ -164,27 +154,18 @@ interface Posten {
   readonly art: EinflussArt;
   readonly was: string;
   readonly punkte: number;
-  /** Wirkungen ohne Punkte (Glücksbringer: öfter glänzend, weniger Erschöpfung), in Worten. */
-  readonly ohnePunkte?: readonly string[];
 }
 
-/** Anzeige eines Postens: die Werte als Wort, sonst Punkte und Wirkungen ohne Punkte. */
+/** Anzeige eines Postens: die Werte als Wort, sonst Punkte. */
 function oeffentlich(p: Posten): EinflussPosten {
   const anzeige = EINFLUSS_ANZEIGE[p.art];
   let wirkung: string;
   switch (anzeige) {
     case 'wort': wirkung = werteWort(p.punkte); break;
-    case 'punkte': wirkung = [...(p.punkte > 0 ? [`+${Math.round(p.punkte)}`] : []), ...(p.ohnePunkte ?? [])].join(', '); break;
+    case 'punkte': wirkung = p.punkte > 0 ? `+${Math.round(p.punkte)}` : ''; break;
     default: wirkung = anzeige satisfies never;
   }
   return { art: p.art, was: p.was, wirkung, hilft: p.punkte >= 0 };
-}
-
-/** Stufe der Kundschafterin: aus den angestellten Personaldaten (0, wenn nicht angestellt oder auf Fortbildung). */
-export function kundschafterStufe(stand: Spielstand): number {
-  const k = kundschafterin(stand);
-  if (!k || personalAbwesend(stand, k)) return 0;
-  return k.stufe;
 }
 
 /** Wort für die zählenden Werte gegenüber der Schwierigkeit. */
@@ -195,53 +176,29 @@ export function werteWort(punkte: number): string {
 interface Aussicht {
   readonly chance: number;
   readonly posten: readonly Posten[];
-  /** Anteil „glänzend“ und Faktor auf Erschöpfung aus den Glücksbringern. */
-  readonly anteil: number;
-  readonly schutz: number;
 }
 
-/** Punkte, Chance und Aufschlüsselung einer Expedition für einen Drachen (vorläufige Formel in `EXPEDITION`). */
+/** Punkte, Chance und Aufschlüsselung einer Expedition für einen Drachen (verschlankt nach ADR 0037). */
 function aussicht(stand: Spielstand, def: ExpeditionDef, d: Drache, wochen: number, versuche: number): Aussicht {
   const a = auspraegung(d, stand.woche);
   const wert = def.probe.werte.reduce((s, w) => s + a[w], 0) / def.probe.werte.length;
   const zuege = wesenZuege(d).filter((z) => def.probe.wesen.includes(z));
-  const lebensbuch = d.lebensbuch;
-  const fruehere = Math.min(EXPEDITION.expeditionenHoechstens, lebensbuch.filter((e) => e.art === 'expedition').length);
-  const ausfluege = Math.min(EXPEDITION.ausflugsstufenHoechstens, Math.floor(lebensbuch.filter((e) => e.art === 'ausflug').length / EXPEDITION.ausfluegeJePunkt));
-  const stufe = kundschafterStufe(stand);
-  const glueck = wirkendeGluecksbringer(stand, d.id);
-  const g = glueckswirkung(glueck);
   const mehr = Math.max(0, wochen - def.wochen[0]);
   const posten: Posten[] = [
     { art: 'werte', was: def.probe.werte.map((x) => ATTRIBUTE.find((y) => y.id === x)?.name ?? x).join(', '), punkte: wert - def.probe.schwierigkeit },
     ...zuege.map((z): Posten => ({ art: 'wesen', was: WESEN_ZUG_NAMEN[z], punkte: EXPEDITION.jeWesen })),
-    ...(fruehere + ausfluege > 0
-      ? [{ art: 'erfahrung' as const, was: erfahrungText(fruehere, ausfluege), punkte: EXPEDITION.jeExpedition * fruehere + EXPEDITION.jeAusflugsstufe * ausfluege }]
-      : []),
-    ...(stufe > 0 ? [{ art: 'kundschafterin' as const, was: `Stufe ${stufe}`, punkte: EXPEDITION.jeKundschafterstufe * stufe }] : []),
-    ...(glueck.length > 0
-      ? [{ art: 'gluecksbringer' as const, was: glueck.map((x) => x.name).join(', '), punkte: g.punkte, ohnePunkte: glueckWorte(glueck) }]
-      : []),
     ...(mehr > 0 ? [{ art: 'dauer' as const, was: `${wochen} Wochen`, punkte: EXPEDITION.jeWocheMehr * mehr }] : []),
     ...(versuche > 0 ? [{ art: 'versuche' as const, was: versuche === 1 ? 'ein Versuch' : `${versuche} Versuche`, punkte: EXPEDITION.jeVersuch * versuche }] : []),
   ];
   const ueber = posten.reduce((n, x) => n + x.punkte, 0);
   const [min, max] = EXPEDITION.chance;
-  return { chance: Math.min(max, Math.max(min, 0.5 + ueber / EXPEDITION.spanne)), posten, anteil: g.anteil, schutz: g.faktor };
-}
-
-function erfahrungText(expeditionen: number, ausflugsstufen: number): string {
-  const teile = [
-    ...(expeditionen > 0 ? [expeditionen === 1 ? 'eine Expedition' : `${expeditionen} Expeditionen`] : []),
-    ...(ausflugsstufen > 0 ? ['viele Ausflüge'] : []),
-  ];
-  return teile.join(', ');
+  return { chance: Math.min(max, Math.max(min, 0.5 + ueber / EXPEDITION.spanne)), posten };
 }
 
 /** Güte aus der Zufallszahl z bei Chance c: gelungen bei z < c; glänzend im unteren, knapp im oberen Teil. */
-function gueteVon(z: number, c: number, anteil: number): ExpeditionsGuete | null {
+function gueteVon(z: number, c: number): ExpeditionsGuete | null {
   if (z >= c) return null;
-  if (z < c * (EXPEDITION.glaenzendAnteil + anteil)) return 'glaenzend';
+  if (z < c * EXPEDITION.glaenzendAnteil) return 'glaenzend';
   if (z >= c * (1 - EXPEDITION.knappAnteil)) return 'knapp';
   return 'gelungen';
 }
@@ -275,10 +232,8 @@ export interface ExpeditionsKandidat {
   readonly grund: string | null;
   /** Wie es ausgeht, wenn er geht (nur ohne Grund). */
   readonly einschaetzung: ProbenEinschaetzung | null;
-  /** Aufschlüsselung der Aussicht (nur ohne Grund): Werte, Wesen, Erfahrung, Kundschafterin, Glücksbringer, Dauer, Versuche. */
+  /** Aufschlüsselung der Aussicht (nur ohne Grund): Werte, Wesen, Dauer, Versuche. */
   readonly einfluesse: readonly EinflussPosten[];
-  /** Glücksbringer, die mit ihm wirken (seine aus dem Hort und die des Gestüts). */
-  readonly gluecksbringer: readonly WirkenderGluecksbringer[];
 }
 
 export interface ExpeditionsPlanung {
@@ -288,15 +243,8 @@ export interface ExpeditionsPlanung {
   readonly werte: readonly string[];
   /** Welche Wesenszüge helfen, in Worten. */
   readonly wesen: readonly string[];
-  /** Die Begleitung und ihre Stufe (einstellbares Personal). */
-  readonly kundschafterin: {
-    readonly name: string;
-    readonly stufe: number;
-    readonly hoechsteStufe: number;
-    readonly angestellt: boolean;
-    readonly abwesend: boolean;
-    readonly personalId: string | null;
-  };
+  /** Feste Begleitung gegen das Expeditions-Honorar (ADR 0037). */
+  readonly begleitung: string;
   /** Bringt die Expedition einen Wildfang mit? */
   readonly wildfang: boolean;
   readonly kandidaten: readonly ExpeditionsKandidat[];
@@ -332,22 +280,13 @@ export function expeditionsPlanung(stand: Spielstand, expeditionId: string, woch
     const a = grund ? null : aussicht(stand, def, d, w, versuche);
     return {
       drachenId: d.id, name: d.rufname, grund, einschaetzung: a ? einschaetzung(a.chance) : null, einfluesse: (a?.posten ?? []).map(oeffentlich),
-      gluecksbringer: wirkendeGluecksbringer(stand, d.id),
     };
   });
-  const k = kundschafterin(stand);
   return {
     expedition: info(stand, expeditionId), wochen: w,
     werte: def.probe.werte.map((x) => ATTRIBUTE.find((a) => a.id === x)?.name ?? x),
     wesen: def.probe.wesen.map((z) => WESEN_ZUG_NAMEN[z]),
-    kundschafterin: {
-      name: k?.name ?? EXPEDITION.absender,
-      stufe: kundschafterStufe(stand),
-      hoechsteStufe: k ? personalMaxStufe(k) : EXPEDITION.kundschafterHoechsteStufe,
-      angestellt: Boolean(k),
-      abwesend: Boolean(k && personalAbwesend(stand, k)),
-      personalId: k?.id ?? null,
-    },
+    begleitung: EXPEDITION.absender,
     wildfang: (def.erfolg as ExpeditionErfolgDef).wildfang !== undefined,
     kandidaten,
   };
@@ -404,7 +343,7 @@ function eineExpeditionImWochenwechsel(stand: Spielstand, u: LaufendeExpedition)
   const def: ExpeditionDef = EXPEDITIONEN[u.expedition];
   const zurueck = u.aufbruch + u.wochen;
   if (stand.woche === halbzeitWoche(u) && stand.woche < zurueck) {
-    const absender = kundschafterin(stand)?.name ?? EXPEDITION.absender;
+    const absender = EXPEDITION.absender;
     const s = schreibeBrief(stand, {
       art: 'unterwegs', absender, betreff: `Von unterwegs: ${def.name}`, text: brief(def.unterwegs, d, absender),
       drachenId: d.id, folgen: [zurueckText(zurueck)],
@@ -457,7 +396,7 @@ function kehreZurueck(stand: Spielstand, u: LaufendeExpedition, d0: Drache): { s
   const alt = e.erlebt[id];
   const versuche = alt?.versuche ?? 0;
   const a0 = aussicht(stand, def, d0, u.wochen, versuche);
-  const guete = gueteVon(festerZufall(stand.zufall.seed, `expedition:${id}:${versuche}`).zahl(), a0.chance, a0.anteil);
+  const guete = gueteVon(festerZufall(stand.zufall.seed, `expedition:${id}:${versuche}`).zahl(), a0.chance);
   let s = stand;
   let d = d0;
   const folgen: string[] = [];
@@ -465,7 +404,7 @@ function kehreZurueck(stand: Spielstand, u: LaufendeExpedition, d0: Drache): { s
   d = bindung.drache;
   if (guete !== null) folgen.push(fuelleText(EXPEDITION_TEXTE.ausgang, null, { guete: GUETE_NAMEN[guete] }));
   folgen.push(`Bindung +${zahlText(bindung.zuwachs)}`);
-  const muede = (guete === null ? EXPEDITION.erschoepfungMisserfolg : ERSCHOEPFUNG_JE_GUETE[guete]) * a0.schutz;
+  const muede = guete === null ? EXPEDITION.erschoepfungMisserfolg : ERSCHOEPFUNG_JE_GUETE[guete];
   d = { ...d, erschoepfung: Math.min(1, Math.round((d.erschoepfung + muede) * 10000) / 10000) };
   d = mitLebensbuch(d, {
     woche: s.woche, art: 'expedition', bezug: `expedition:${id}`,
@@ -523,18 +462,12 @@ function kehreZurueck(stand: Spielstand, u: LaufendeExpedition, d0: Drache): { s
   };
   const jetzt = expeditionenVon(s);
   s = mitExpeditionen(s, { ...ohne(jetzt, u), erlebt: { ...jetzt.erlebt, [id]: erlebt } });
-  const k = kundschafterin(s);
-  const absender = k?.name ?? EXPEDITION.absender;
+  const absender = EXPEDITION.absender;
   const text = guete !== null ? `${def.erfolg.text}${zugabe ? ` ${zugabe}` : ''}` : def.misserfolg;
   s = schreibeBrief(s, {
     art: 'rueckkehr', absender, betreff: `Zurück: ${def.name}`, text: brief(text, d, absender), drachenId: d.id, folgen,
   });
   const zeile = fuelleText(guete !== null ? EXPEDITION_TEXTE.gelungenZeile : EXPEDITION_TEXTE.misslungenZeile, d, { expedition: def.name });
   const ereignisse: Ereignis[] = [{ art: 'expedition', text: zeile, drachenId: d.id }];
-  if (k) {
-    const xp = mitPersonalErfahrung(s, k.id, PERSONAL_ENTWICKLUNG.jeExpedition);
-    s = xp.stand;
-    if (xp.ereignis) ereignisse.push(xp.ereignis);
-  }
   return { stand: s, ereignisse };
 }

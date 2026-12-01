@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import {
   FORTBILDUNG, KUNDSCHAFTERIN_ID, LEHRAUFTRAG, PERSONAL_ENTWICKLUNG, PERSONAL_KANDIDATEN, STALLBURSCHE, WISSENSCHAFTLER_BONUS,
-  baueAus, beendeWoche, beginneLehrauftrag, bereiteStartVor, besterCoach, deserialisiere, entlassePersonal, festtagInWoche,
-  fortbildungPreis, kundschafterStufe, legePlanAn, neuesSpiel, personalAbwesend, personalMaxStufe, personalStatus, pinnwand,
-  pruefeEntlassen, pruefeFortbildung, pruefeLehrauftrag, schickeAufFortbildung, serialisiere, startzahlenSichtbar,
+  baueAus, beendeWoche, beginneLehrauftrag, bereiteStartVor, besterCoach, deserialisiere, festtagInWoche,
+  fortbildungPreis, legePlanAn, neuesSpiel, personalAbwesend, personalMaxStufe, personalStatus, pinnwand,
+  pruefeFortbildung, pruefeLehrauftrag, schickeAufFortbildung, serialisiere, startzahlenSichtbar,
   stellePersonalEin, trainingsplatz, verpaareDrachen, weisePlanZu, werteStartAus, wissenschaftlerStufe,
 } from '../../src/index.ts';
 import { aendereDrache, fuegeTierHinzu, reich, wochen } from './hilfen.ts';
@@ -158,31 +158,15 @@ describe('Angestellte werden besser (Spieltest 2, Nr. 32)', () => {
     expect(wissenschaftlerStufe(s, 'tieraerztin')).toBe(3);
   });
 
-  it('Kundschafterin Merle: Handgeld, Wochengehalt, Fortbildung auf Stufe 2 und Entlassen', () => {
+  it('Kundschafterin Merle ist keine Dauerangestellte mehr; alte Spielstände mit Merle laden sauber ohne Wochengehalt (ADR 0037)', () => {
+    expect(PERSONAL_KANDIDATEN.some((k) => k.id === KUNDSCHAFTERIN_ID)).toBe(false);
     const basis = reich(neuesSpiel(51));
-    const kandidat = PERSONAL_KANDIDATEN.find((k) => k.id === KUNDSCHAFTERIN_ID)!;
-    const geldVorher = basis.gestuet.geld;
-    let s = stellePersonalEin(basis, KUNDSCHAFTERIN_ID);
-    expect(s.gestuet.geld).toBe(geldVorher - kandidat.handgeld);
-    expect(kundschafterStufe(s)).toBe(1);
-
-    // Gehalt läuft je Woche weiter
-    const rWoche = beendeWoche(s);
-    expect(rWoche.bericht.finanzen.personal).toBe(STALLBURSCHE.gehalt + kandidat.gehalt);
-
-    // Fortbildung hebt Merle auf Stufe 2 (Gehalt bleibt unverändert)
-    s = schickeAufFortbildung(rWoche.stand, KUNDSCHAFTERIN_ID);
-    expect(kundschafterStufe(s)).toBe(0);
-    s = wochen(s, FORTBILDUNG.kundschafter.wochen);
-    const merle = s.personal.find((p) => p.id === KUNDSCHAFTERIN_ID)!;
-    expect(merle.stufe).toBe(2);
-    expect(merle.gehalt).toBe(kandidat.gehalt);
-    expect(kundschafterStufe(s)).toBe(2);
-
-    // Ohne laufende Expedition darf Merle entlassen werden
-    expect(pruefeEntlassen(s, KUNDSCHAFTERIN_ID)).toBeNull();
-    s = entlassePersonal(s, KUNDSCHAFTERIN_ID);
-    expect(kundschafterStufe(s)).toBe(0);
+    const roh = JSON.parse(serialisiere(basis)) as { stand: { personal: unknown[] } };
+    roh.stand.personal.push({ id: KUNDSCHAFTERIN_ID, name: 'Kundschafterin Merle', rolle: 'kundschafter', stufe: 2, gehalt: 14 });
+    const geladen = deserialisiere(JSON.stringify(roh));
+    expect(geladen.personal.some((p) => p.id === KUNDSCHAFTERIN_ID)).toBe(false);
+    const rWoche = beendeWoche(geladen);
+    expect(rWoche.bericht.finanzen.personal).toBe(STALLBURSCHE.gehalt);
   });
 
   it('Wissenschaftler-Dauerboni (ADR 0037): Talentspäher, Tierärztin, Farbkundler und Anatomin wirken spürbar', () => {

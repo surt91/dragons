@@ -160,11 +160,11 @@ export const KATALOG = {
   spuernase: e('abenteuer', 'Spürnase', 'Ein kluger Drache wittert, wo nichts liegt. Solche Stellen sind auf der Karte gestrichen. Mit jedem neuen Versuch kommt eine dazu.', ['karteLesen']),
   wandkarte: e('abenteuer', 'Wandkarte', 'Die Karte im Kontor zeigt die Ziele, an denen du warst. Ein Kreuz steht, wo ein Schatz gehoben ist. Ein Klick auf ein Ziel schlägt seine Seite im Abenteuerbuch auf.', ['abenteuerbuch']),
   werkbank: e('abenteuer', 'Werkbank', 'An der Werkbank im Labor machst du aus Gefundenem ein Einzelstück, etwa einen Schlüssel. Jedes Rezept gibt es nur einmal. Die Zutaten werden dabei umgearbeitet.', ['esse', 'ausruestung']),
-  esse: e('abenteuer', 'Esse', 'Manche Rezepte brauchen Feuer. Die Esse heizt ein Drache mit kräftigem Odem.', ['werkbank']),
-  expedition: e('abenteuer', 'Expedition', 'Ein Drache zieht mit der Kundschafterin für einige Wochen los. So lange ist er nicht im Gestüt. Zur Halbzeit kommt ein Brief, danach kehrt er zurück.', ['expeditionEinschaetzung', 'ausruestung']),
-  expeditionEinschaetzung: e('abenteuer', 'Aussicht der Expedition', 'Es zählen die Werte und das Wesen deines Drachen, seine Erfahrung, die Kundschafterin, Glücksbringer, mehr Zeit und frühere Versuche. Leicht, machbar oder schwer fasst das zusammen.', ['expedition', 'kundschafterin', 'gluecksbringer', 'guete']),
-  kundschafterin: e('abenteuer', 'Kundschafterin', 'Kundschafterin Merle stellst du in der Gesindebörse gegen Handgeld und Wochengehalt an. Sie begleitet jeden Drachen auf Expedition und lernt durch Expeditionen und Fortbildung bis Stufe 3.', ['expedition', 'fortbildung']),
-  gluecksbringer: e('abenteuer', 'Glücksbringer', 'Ein Fund wie das vierblättrige Kleeblatt. Er hilft nur auf Expeditionen: der aus dem Hort, wenn dieser Drache geht, der des Gestüts immer.', ['expedition']),
+  esse: e('abenteuer', 'Esse', 'Manche Rezepte brauchen Feuer. Die Esse heizt ein anwesender Drache mit Odem, dann ist das Stück sofort fertig.', ['werkbank']),
+  expedition: e('abenteuer', 'Expedition', 'Ein Drache zieht mit Kundschafterin Merle für einige Wochen los. So lange ist er nicht im Gestüt. Zur Halbzeit kommt ein Brief, danach kehrt er zurück.', ['expeditionEinschaetzung', 'ausruestung']),
+  expeditionEinschaetzung: e('abenteuer', 'Aussicht der Expedition', 'Es zählen die Werte und das Wesen deines Drachen, mehr Zeit und frühere Versuche. Leicht, machbar oder schwer fasst das zusammen.', ['expedition', 'kundschafterin', 'guete']),
+  kundschafterin: e('abenteuer', 'Kundschafterin', 'Kundschafterin Merle begleitet jeden Drachen fest auf Expedition. Ihr Honorar ist in den Expeditionskosten enthalten, ein Wochengehalt fällt nicht an.', ['expedition']),
+  gluecksbringer: e('abenteuer', 'Glücksbringer', 'Ein besonderes Andenken wie das vierblättrige Kleeblatt oder das Sturmglas. Es ruht als Erinnerung im Hort des Drachen oder am Gestüt.', ['expedition']),
   guete: e('abenteuer', 'Knapp, gelungen, glänzend', 'Wie gut eine Expedition gelingt. Glänzend bringt eine Zugabe und mehr Bindung, knapp kostet mehr Kraft. Was die Expedition sicher bringt, gibt es immer.', ['expedition']),
 
   // ------------------------------------------------------------ Zucht und Linie
@@ -253,7 +253,7 @@ export const KATALOG = {
   arenameister: e('gestuet', 'Arenameister', 'Der Coach für den Kampf. Er führt deine Kämpfe, trainiert nach Plan und lehrt am Kampfring das Ruhige Auge.', ['coach', 'kampf', 'ruhigesAuge']),
   uebungskampf: e('gestuet', 'Übungskampf', 'Am Kampfring treten zwei deiner Drachen gegeneinander an, so oft du willst. Der Gegner kämpft wahlweise wie unter einem mittleren Coach oder selbst geführt zu zweit am selben Rechner. Es gibt keinen Lohn und keine Blessur.', ['uebungslauf', 'kampf']),
   coach: e('gestuet', 'Coach', 'Führt Starts für dich und trainiert nach Plan. Durch Starts, Lehraufträge und Fortbildung steigt sein Können bis zu seiner Grenze.'),
-  fortbildung: e('gestuet', 'Fortbildung', 'Schickt eine angestellte Person gegen Gold zur Fortbildung. Sie fehlt einige Wochen und kehrt eine Stufe besser zurück.', ['coach', 'wissenschaftler', 'kundschafterin']),
+  fortbildung: e('gestuet', 'Fortbildung', 'Schickt eine angestellte Person gegen Gold zur Fortbildung. Sie fehlt einige Wochen und kehrt eine Stufe besser zurück.', ['coach', 'wissenschaftler']),
   verkaufen: e('gestuet', 'Verkaufen', 'Die Händlerin zahlt den vollen Preis. Das Tier verlässt deine Linie.'),
 
   // ------------------------------------------------------------ Gründung (ADR 0031)

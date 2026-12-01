@@ -82,7 +82,7 @@ export const SELTENHEIT = {
 } as const satisfies Readonly<Record<Seltenheit, { readonly name: string; readonly groesse: Groesse }>>;
 
 /** Woher ein besonderes Fundstück kommt (design/systeme/abenteuer.md, „Herkunft der Gegenstände“). */
-export type FundstueckHerkunft = 'abenteuer' | 'schatzsuche' | 'expedition' | 'brief';
+export type FundstueckHerkunft = 'abenteuer' | 'schatzsuche' | 'expedition' | 'werkbank' | 'brief';
 
 export interface BannstueckDef {
   /** Nummer 1–7 der Bannstücke des Fahlen (ADR 0032). */
@@ -152,6 +152,13 @@ export const BESONDERE_FUNDSTUECKE = {
     seltenheit: 'selten',
     beschreibung: 'Ein Kristall wie eine Blüte aus Eis. Er schmilzt nicht, auch nicht neben dem Ofen.',
     herkunft: 'expedition',
+  },
+  // Werkbank (ADR 0037 Paket E): der gefasste Granatring als Vitrinenschmuck.
+  granatring: {
+    name: 'Granatring',
+    seltenheit: 'ungewoehnlich',
+    beschreibung: 'Ein handgeschmiedeter Silberreif mit geschliffenem rotem Granat, an der eigenen Werkbank gefasst.',
+    herkunft: 'werkbank',
   },
   // Lieferaufträge (ADR 0035, vorläufig, abzunehmen): kleine Andenken dankbarer Kunden für die Vitrine bzw. Wand.
   porzellandrache: {

@@ -5751,6 +5751,24 @@
     "breite": 655,
     "hoehe": 478
   },
+  "trophaeenzimmer/fundstueck-granatring": {
+    "datei": "trophaeenzimmer/fundstueck-granatring.webp",
+    "art": "sprite",
+    "breite": 363,
+    "hoehe": 480,
+    "fuss": [
+      0.4477,
+      0.9958
+    ],
+    "stand": [
+      0.1129,
+      0.7824
+    ],
+    "schwerpunkt": [
+      0.491,
+      0.4993
+    ]
+  },
   "trophaeenzimmer/fundstueck-holzdrache": {
     "datei": "trophaeenzimmer/fundstueck-holzdrache.webp",
     "art": "sprite",

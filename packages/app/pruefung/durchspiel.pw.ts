@@ -1668,8 +1668,7 @@ test('Werkbank und Expedition: Rezept fertigen, planen, aufbrechen, Brief von un
   await test.step('Fernrohr fertigen, Himmelsgletscher planen und aufbrechen, Wochen weiter bis zur Rückkehr', async () => {
     await werkbank();
     await fertigen('fernrohr');
-    pruefe(await s.warteAuf(`!!document.querySelector('[data-fensterschicht] [data-in-arbeit="fernrohr"]')`, 4000), 'Fernrohr in Arbeit');
-    await einWoche();
+    pruefe(await s.warteAuf(`!!document.querySelector('[data-fensterschicht] [data-rezept-gefertigt="fernrohr"]')`, 4000), 'Fernrohr direkt gefertigt');
     await buchseite('wolkenkamm');
     pruefe(await s.klickeSelektor('[data-fensterschicht] [data-expedition-planen="himmelsgletscher"]'), 'Planen');
     pruefe((await s.warteAufFenster((t) => t === 'Expedition', 4000)) === 'Expedition', 'Planungsfenster');

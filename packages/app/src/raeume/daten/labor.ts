@@ -31,17 +31,17 @@ const RESERVE = 344;
 
 const AUSGANG = { ausgang: [[0, 872], [LABOR_BREITE, 872], [LABOR_BREITE, 900], [0, 900]] } as const;
 
-/** Lage der Werkbank je Stufe (Fuß in der Werkecke, dieselben Werte in werkzeuge/raeume/layout.py `LABOR_WERKECKE`). */
+/** Lage der in situ unter dem Schornstein gemalten Werkbank mit Esse je Laborstufe (Fuß unten Mitte, Breite). */
 const WERKBANK: Readonly<Record<1 | 2 | 3, Anker>> = {
-  1: { x: 1950, y: 800, b: 440 },
-  2: { x: 1950, y: 805, b: 440 },
-  3: { x: 1950, y: 850, b: 360 },
+  1: { x: 1988, y: 742, b: 624, h: 392 },
+  2: { x: 1988, y: 742, b: 624, h: 392 },
+  3: { x: 1976, y: 806, b: 560, h: 350 },
 };
 
-/** Fläche der Werkbank: ihr Bild samt etwas Rand (Höhe aus dem Seitenverhältnis 560 × 420). */
+/** Fläche der Werkbank: ihr In-situ-Bereich unter dem Schornstein (für ungebauten Staubumriss und Tests). */
 function werkbankFlaeche(a: Anker): Polygon {
-  const b = a.b ?? 440, h = (b * 420) / 560;
-  return [[a.x - b / 2 - 10, a.y - h - 10], [a.x + b / 2 + 10, a.y - h - 10], [a.x + b / 2 + 10, a.y + 10], [a.x - b / 2 - 10, a.y + 10]];
+  const b = a.b ?? 560, h = a.h ?? (b * 392) / 624;
+  return [[a.x - b / 2, a.y - h], [a.x + b / 2, a.y - h], [a.x + b / 2, a.y], [a.x - b / 2, a.y]];
 }
 
 /** Macht aus einer Laborstufe das Panorama mit Werkecke. */

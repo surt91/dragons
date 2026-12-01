@@ -1,0 +1,22 @@
+{
+  "art": "insitu-ausschnitt",
+  "schluessel": "labor/werkbank-2",
+  "vorlage": [
+    "labor/werkecke-2",
+    "labor/werkbank"
+  ],
+  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+  "werkzeug": "werkzeuge/comfyui/qwen.py",
+  "seed": 4,
+  "datum": "2026-12-01",
+  "bbox_werkecke": [
+    76,
+    350,
+    700,
+    742
+  ],
+  "groesse": [
+    936,
+    588
+  ]
+}

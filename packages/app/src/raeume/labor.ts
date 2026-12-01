@@ -140,17 +140,21 @@ export function aufbauenLabor(k: RaumKontext, v: Variante): Szene {
     hotspot: { text: `${GERAETE_ORT[v.id] ?? 'Laborplan'}: ${anzahl(geraete, 'Gerät', 'Geräte')} – Labortafel`, aktion: fenster({ art: 'geraete' }), zeiger: 'ansehen' },
   });
 
-  // Werkecke rechts (Panorama): die Werkbank mit Esse, sobald gebaut; sonst ihr Platz mit dem Weg zum Bau.
+  // Werkecke rechts (Panorama): die in situ unter dem Schornstein gemalte Werkbank mit Esse, sobald gebaut; sonst ihr Platz.
   const wb = gebaeudeInfo(s, 'werkbank');
   const wa = anker(v, 'werkbank');
   if (wb.stufe >= 1) {
     const w = werkbank(s);
     const bereit = w.rezepte.filter((r) => r.zustand === 'offen' && r.grund === null).length;
     const zustand = w.inArbeit ? `${w.inArbeit.name} in Arbeit` : bereit > 0 ? `${anzahl(bereit, 'Rezept', 'Rezepte')} bereit` : 'nichts bereit';
+    const laborStufe = Math.min(3, Math.max(1, gebaeudeStufe(s, 'labor')));
+    const wbBild = gibtBild(`labor/werkbank-${laborStufe}`) ? `labor/werkbank-${laborStufe}` : 'labor/werkbank';
+    const istInSitu = wbBild !== 'labor/werkbank';
     objekte.push({
-      art: 'bild', id: 'werkbank', anker: 'werkbank', bild: 'labor/werkbank', x: wa.x, y: wa.y, b: wa.b ?? 440,
-      ...(istPlatzhalter('labor/werkbank') ? { platzhalter: true } : {}),
-      schatten: { breite: 0.95, hoehe: 0.12, deckung: 0.5 },
+      art: 'bild', id: 'werkbank', anker: 'werkbank', bild: wbBild, x: wa.x, y: wa.y, b: wa.b ?? 560,
+      ...(istPlatzhalter(wbBild) ? { platzhalter: true } : {}),
+      schatten: istInSitu ? false : { breite: 0.95, hoehe: 0.12, deckung: 0.5 },
+      ...(istInSitu ? { schattenEbene: false as const } : {}),
       hotspot: { text: `Werkbank mit Esse: ${zustand} – fertigen`, aktion: fenster({ art: 'werkbank' }), zeiger: 'benutzen' },
     });
   } else {

@@ -3407,6 +3407,63 @@
     ],
     "schatten": "labor/werkbank-schatten"
   },
+  "labor/werkbank-1": {
+    "datei": "labor/werkbank-1.webp",
+    "art": "sprite",
+    "breite": 936,
+    "hoehe": 588,
+    "fuss": [
+      0.5,
+      1.0
+    ],
+    "stand": [
+      0.1,
+      0.9
+    ],
+    "schwerpunkt": [
+      0.5,
+      0.5
+    ],
+    "quelle": "werkzeuge/comfyui/qwen.py: labor-werkbank-1 s4 (in situ unter Schornstein)"
+  },
+  "labor/werkbank-2": {
+    "datei": "labor/werkbank-2.webp",
+    "art": "sprite",
+    "breite": 936,
+    "hoehe": 588,
+    "fuss": [
+      0.5,
+      1.0
+    ],
+    "stand": [
+      0.1,
+      0.9
+    ],
+    "schwerpunkt": [
+      0.5,
+      0.5
+    ],
+    "quelle": "werkzeuge/comfyui/qwen.py: labor-werkbank-2 s4 (in situ unter Schornstein)"
+  },
+  "labor/werkbank-3": {
+    "datei": "labor/werkbank-3.webp",
+    "art": "sprite",
+    "breite": 840,
+    "hoehe": 525,
+    "fuss": [
+      0.5,
+      1.0
+    ],
+    "stand": [
+      0.1,
+      0.9
+    ],
+    "schwerpunkt": [
+      0.5,
+      0.5
+    ],
+    "quelle": "werkzeuge/comfyui/qwen.py: labor-werkbank-3 s4 (in situ unter Schornstein)"
+  },
   "labor/werkbank-schatten": {
     "datei": "labor/werkbank-schatten.webp",
     "art": "schatten",

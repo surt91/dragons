@@ -2634,62 +2634,40 @@
   "kontor/bautisch": {
     "datei": "kontor/bautisch.webp",
     "art": "sprite",
-    "breite": 730,
-    "hoehe": 546,
+    "breite": 684,
+    "hoehe": 534,
     "fuss": [
-      0.4924,
-      0.9835
+      0.5,
+      1.0
     ],
     "stand": [
-      0.011,
-      0.9288
+      0.15,
+      0.85
     ],
     "schwerpunkt": [
-      0.4764,
-      0.3789
+      0.5,
+      0.5
     ],
-    "quelle": "werkzeuge/raeume/insitu.py: kontor-bautisch s3-gemeinsam",
-    "schattenVersatz": [
-      -6,
-      -4
-    ],
-    "schatten": "kontor/bautisch-schatten"
+    "quelle": "werkzeuge/comfyui/qwen.py: kontor-bautisch s3 (in situ mit Schraffurschatten)"
   },
   "kontor/bautisch-plan": {
     "datei": "kontor/bautisch-plan.webp",
     "art": "sprite",
-    "breite": 730,
-    "hoehe": 546,
+    "breite": 684,
+    "hoehe": 534,
     "fuss": [
-      0.4924,
-      0.9835
+      0.5,
+      1.0
     ],
     "stand": [
-      0.011,
-      0.9288
+      0.15,
+      0.85
     ],
     "schwerpunkt": [
-      0.4783,
-      0.3804
+      0.5,
+      0.5
     ],
-    "quelle": "werkzeuge/raeume/insitu.py: kontor-bautisch-plan s5-gemeinsam",
-    "schattenVersatz": [
-      -6,
-      -4
-    ],
-    "schatten": "kontor/bautisch-plan-schatten"
-  },
-  "kontor/bautisch-plan-schatten": {
-    "datei": "kontor/bautisch-plan-schatten.webp",
-    "art": "schatten",
-    "breite": 745,
-    "hoehe": 553
-  },
-  "kontor/bautisch-schatten": {
-    "datei": "kontor/bautisch-schatten.webp",
-    "art": "schatten",
-    "breite": 740,
-    "hoehe": 553
+    "quelle": "werkzeuge/comfyui/qwen.py: kontor-bautisch-plan s3 (in situ mit Schraffurschatten)"
   },
   "kontor/handbuch": {
     "datei": "kontor/handbuch.webp",
@@ -5292,6 +5270,13 @@
     "art": "hintergrund",
     "breite": 2800,
     "hoehe": 900
+  },
+  "trainingsplatz/trainingsplatz-winter": {
+    "datei": "trainingsplatz/trainingsplatz-winter.webp",
+    "art": "hintergrund",
+    "breite": 2800,
+    "hoehe": 900,
+    "quelle": "werkzeuge/comfyui/qwen.py: trainingsplatz-winter s11"
   },
   "trophaeenzimmer/bannstueck-glocke-gebunden": {
     "datei": "trophaeenzimmer/bannstueck-glocke-gebunden.webp",

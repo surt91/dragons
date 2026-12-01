@@ -97,9 +97,9 @@ function kontor(stufe: number, l: Lage): Variante {
       handbuch: { x: l.handbuch[0], y: l.handbuch[1], h: 76 },
       ausblick: { x: Math.round((fx0 + fx1) / 2), y: fy1, b: fx1 - fx0, h: fy1 - fy0 },
       ...zettelPlaetze(l.schrank),
-      // Zeichentisch im Bauwinkel (in situ gezeichnet, kontor-bautisch; beide Zustände auf einer Leinwand, Höhe des
-      // Bilds 546 px bei 1,5-facher Vergrößerung)
-      bautisch: { x: 1841, y: 792, h: 364 },
+      // Zeichentisch im Bauwinkel (in situ mit schraffiertem Bodenschatten gemalt, beide Zustände deckungsgleich;
+      // 456 × 356 Bühnenpixel an welt_x 1640..2096, bild_y 496..852)
+      bautisch: { x: 1868, y: 852, h: 356 },
       // Tür ins Trophäenzimmer an der Seitenwand rechts, in situ gemalt (insitu.py `kontor-tuer-trophaeenzimmer`):
       // Fußpunkt (die rechte untere Ecke, der Boden fällt nach rechts) und Höhe aus der Herkunft (test/trophaeenzimmer.test.ts)
       tuer: { x: 2390, y: 835, h: 675 },

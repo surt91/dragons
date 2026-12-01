@@ -1,0 +1,19 @@
+{
+  "art": "jahreszeit",
+  "schluessel": "trainingsplatz/trainingsplatz-winter",
+  "vorlage": "trainingsplatz/trainingsplatz",
+  "referenzen": [
+    "trainingsplatz/trainingsplatz",
+    "hof/hof-winter"
+  ],
+  "stil": "papier-federaquarell",
+  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+  "werkzeug": "werkzeuge/comfyui/qwen.py",
+  "seed": 11,
+  "prompt": "Edit this wide dragon training ground panorama into deep winter: replace all green grass, meadow, hills and summer foliage completely with a bright, crisp blanket of fresh cream-white snow with soft pale blue-grey hatched snow shadows; strictly NO green grass or green leaves anywhere. The big tree on the left and all deciduous trees behind the fence are bare winter trees with delicate frost-dusted branches and small caps of white snow resting on the twigs; a soft ridge of white snow rests along the top rails and posts of the wooden pasture fence; the distant rolling hills are completely snow-covered under a clear pale cream-and-ice-blue winter sky; the sandy path along the bottom foreground is dusted with crisp white snow and light footprints. Keep the exact layout, perspective, wooden fence posts, tree trunks and empty flat training ground in the exact same positions and proportions; add no new buildings, equipment, people or animals.",
+  "datum": "2026-12-01",
+  "groesse": [
+    2800,
+    900
+  ]
+}

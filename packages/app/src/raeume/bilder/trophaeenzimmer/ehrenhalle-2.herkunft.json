@@ -108,5 +108,15 @@
     }
   },
   "geliefert": "2026-11-16 13:25",
-  "webp_qualitaet": 82
+  "webp_qualitaet": 82,
+  "nachbearbeitung": {
+    "datum": "2026-12-01",
+    "werkzeug": "werkzeuge/comfyui/qwen.py",
+    "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+    "seeds": [
+      7,
+      8
+    ],
+    "zweck": "Beide unten abgeschnittenen Kronleuchter vervollständigt (weich eingeblendet, Ränder und Möbel unverändert)"
+  }
 }

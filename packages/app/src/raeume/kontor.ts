@@ -140,12 +140,12 @@ export function aufbauenKontor(k: RaumKontext, v: Variante): Szene {
   });
 
   // Bautisch: Baupläne aller Gebäude; ist ein Ausbau bezahlbar, liegt ein aufgerollter Plan mit Band darauf.
-  // `schattenEbene: false` nutzt den weichen Boden-Kontaktschatten statt der schwachen In-situ-Kontur.
+  // Beide Zustände sind in situ samt schraffiertem Bodenschatten gemalt (`schatten: false`).
   const bt = anker(v, 'bautisch');
   const bereit = bezahlbareAusbauten(s).length;
   objekte.push({
     ...requisite({
-      id: 'bautisch', anker: 'bautisch', x: bt.x, y: bt.y, schatten: { breite: 0.96, hoehe: 0.13, deckung: 0.55, dy: -0.01 },
+      id: 'bautisch', anker: 'bautisch', x: bt.x, y: bt.y, schatten: false,
       hotspot: {
         text: bereit > 0 ? `Bautisch: ${anzahl(bereit, 'Ausbau', 'Ausbauten')} bezahlbar – Baupläne` : 'Bautisch – Baupläne ansehen',
         aktion: fenster({ art: 'bauplaene' }), zeiger: 'benutzen',

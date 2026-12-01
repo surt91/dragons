@@ -12,7 +12,8 @@ import { DEMOS } from '../src/lib/demo.ts';
 import { istPlatzhalter } from '../src/raeume/bilder.ts';
 import { szeneFuer } from '../src/raeume/index.ts';
 import type { Objekt } from '../src/raeume/typen.ts';
-import { BAND_REIHENFOLGE, ansageText, ausgangText, fallendesBand, finteText, haengendeBaender, tafelZeile, werteText } from '../src/minispiele/kampf/texte.ts';
+import { BAND_REIHENFOLGE, ansageText, ausgangText, fallendesBand, finteText, haengendeBaender, siegerDesKampfs, tafelZeile, werteText } from '../src/minispiele/kampf/texte.ts';
+import { uebungszielAusText, uebungszielName, uebungszielText } from '../src/lib/trainingsplatz.ts';
 
 function aufgabe(seed: number, auge = false, finte?: number): Kampfaufgabe {
   return probeKampfaufgabe({
@@ -163,14 +164,30 @@ describe('Texte des Kampfs', () => {
     }
   });
 
-  it('K.-o.-Kampf (Vorführstand „turnier“): Verlängerungsgang und Vorrunde mit Turnierstand', { timeout: 60_000 }, () => {
-    const koAufgabe: Kampfaufgabe = { ...aufgabe(5), ko: true };
+  it('K.-o.-Kampf (Vorführstand „turnier“): LP-Verlauf, bänderfreie Texte, Übungskampf-Kurztext und Vorrunde', { timeout: 60_000 }, () => {
+    const koAufgabe: Kampfaufgabe = { ...aufgabe(5), art: 'ko', ringregel: null };
     expect(kampfVerlauf(koAufgabe, []).gaenge).toEqual([]);
+    const zuege = testZuege(koAufgabe, 'gut', 5);
+    const fertig = kampfVerlauf(koAufgabe, zuege);
+    expect(fertig.vorbei).toBe(true);
+    expect(siegerDesKampfs(koAufgabe, fertig)).toBe(fertig.ergebnis!.sieger);
+    for (const g of fertig.gaenge) {
+      const t = ausgangText(g, 'Brocken', { eigen: 3, gegner: 3 }, undefined, 'ko');
+      expect(t).not.toMatch(/Band/i);
+      if (g.ausgang === 'gewonnen' || g.ausgang === 'verloren') expect(t).toMatch(/\d+ LP/);
+      expect(g.satz).not.toMatch(/Band/i);
+    }
+    const koZiel = uebungszielAusText('kampf-ko~D2~selbst')!;
+    expect(koZiel).toEqual({ disziplin: 'kampf', art: 'ko', ringregel: null, gegnerId: 'D2', fuehrung: 'selbst' });
+    expect(uebungszielName(koZiel)).toBe('K.-o.-Kampf');
+    expect(uebungszielText(koZiel)).toBe('kampf-ko~D2~selbst');
+
     const t = DEMOS.turnier().stand;
     const offen = t.wettbewerb.offeneStarts.find((x) => x.turnier)!;
     const vb = startvorbereitung(t, offen.id);
     expect(vb.aufgabe.disziplin === 'kampf' && vb.start.turnier?.runde === 'viertelfinale').toBe(true);
-    expect(vb.aufgabe.disziplin === 'kampf' && vb.aufgabe.aufgabe.ko).toBe(true);
+    expect(vb.aufgabe.disziplin === 'kampf' && vb.aufgabe.aufgabe.art === 'ko').toBe(true);
+    expect(vb.aufgabe.disziplin === 'kampf' && vb.aufgabe.aufgabe.ringregel === null).toBe(true);
   });
 });
 

@@ -12,7 +12,7 @@
 -->
 <script lang="ts">
   import {
-    ARTEN, KAMPF, KAMPFLIGA, KOMMANDO, KOMMANDOS, LIGAAUSGANG_NAMEN, type Ligaausgang, PROBEN_KULISSEN, kampfLage, type Kampfaufgabe, RINGREGELN, baenderStand, ligaausgangAus,
+    ARTEN, KAMPF, KAMPFART_REGEL, KAMPFLIGA, KOMMANDO, KOMMANDOS, LIGAAUSGANG_NAMEN, type Ligaausgang, PROBEN_KULISSEN, kampfLage, kampfartVon, type Kampfaufgabe, RINGREGELN, baenderStand, ligaausgangAus,
   } from '@drachen/kern';
   import Minispielrahmen from './Minispielrahmen.svelte';
   import { punkteText } from '../lib/texte.ts';
@@ -43,8 +43,18 @@
   let { aussehen, seed, assistenz = false, onergebnis, testmodus, haltBei, wiederholbar = false, aufgabe, gegner, richterKennung, feld = [], drache = 'Dein Drache', gestuet, probe }: Props = $props();
 
   const richter = $derived(richterDerVeranstaltung(richterKennung ?? seed));
-  const regel = $derived(RINGREGELN[aufgabe.ringregel]);
+  const kampfart = $derived(kampfartVon(aufgabe));
+  const artRegel = $derived(KAMPFART_REGEL[kampfart]);
+  const regel = $derived(aufgabe.ringregel ? RINGREGELN[aufgabe.ringregel] : null);
   const lage = $derived(kampfLage(aufgabe));
+  const infoThema = $derived.by(() => {
+    if (wiederholbar) return 'uebungskampf' as const;
+    switch (kampfart) {
+      case 'baender': return 'kampfliga' as const;
+      case 'ko': return 'kampfturnier' as const;
+      default: return kampfart satisfies never;
+    }
+  });
 
   let paar = $state<Kampfpaar | null>(null);
   let richterBild = $state<RichterBild | null>(null);
@@ -78,9 +88,16 @@
   /** Im Assistenzmodus führt der Kern den Kampf: eine leere Liste von Kommandos. */
   const assistenzErgebnis: MinispielErgebnis = { ausfuehrung: { zuege: [] }, ergebnis: null, assistenz: true, teilwerte: {}, dauer: 0 };
 
-  /** Ausgang nach Bändern am Ende (Kampfliga, ADR 0033); die feinen Punkte zeigt nichts. */
+  /** Ausgang nach Bändern am Ende (Bänderkampf) bzw. Sieg/Niederlage (K.-o.-Kampf). */
   function ausgangVon(e: MinispielErgebnis): Ligaausgang {
-    return ligaausgangAus({ eigen: e.teilwerte['baenderEigen'] ?? 0, gegner: e.teilwerte['baenderGegner'] ?? 0 });
+    switch (kampfart) {
+      case 'baender': return ligaausgangAus({ eigen: e.teilwerte['baenderEigen'] ?? 0, gegner: e.teilwerte['baenderGegner'] ?? 0 });
+      case 'ko': {
+        const s = e.teilwerte['sieg'] ?? 0;
+        return s > 0 ? 'sieg' : s < 0 ? 'niederlage' : 'unentschieden';
+      }
+      default: return kampfart satisfies never;
+    }
   }
 
   const zweispieler = $derived(!!aufgabe.zweispieler);
@@ -94,22 +111,43 @@
     }
   }
 
-  /** „gegen Rotwind · Bänder 2 : 0 · 2 Punkte“ (Bänder abgerissen : verloren; Punkte nur im Ligakampf, nicht beim Üben oder K.-o.-Turnier). */
+  /** Ergebniszeile: Bänder + Ligapunkte (Bänderkampf) bzw. Rest-LP und Gänge (K.-o.-Kampf). */
   function ausgang(e: MinispielErgebnis): string {
-    const b = baenderStand({ eigen: e.teilwerte['baenderEigen'] ?? 0, gegner: e.teilwerte['baenderGegner'] ?? 0 });
-    if (zweispieler) return `${drache} gegen ${gegner.name} · Bänder ${b.gewonnen} : ${b.verloren}`;
-    const punkte = KAMPFLIGA.punkte[ausgangVon(e)];
-    return `gegen ${gegner.name} · Bänder ${b.gewonnen} : ${b.verloren}${wiederholbar || aufgabe.ko ? '' : ` · ${punkteText(punkte)}`}`;
+    switch (kampfart) {
+      case 'baender': {
+        const b = baenderStand({ eigen: e.teilwerte['baenderEigen'] ?? 0, gegner: e.teilwerte['baenderGegner'] ?? 0 });
+        if (zweispieler) return `${drache} gegen ${gegner.name} · Bänder ${b.gewonnen} : ${b.verloren}`;
+        const punkte = KAMPFLIGA.punkte[ausgangVon(e)];
+        return `gegen ${gegner.name} · Bänder ${b.gewonnen} : ${b.verloren}${wiederholbar ? '' : ` · ${punkteText(punkte)}`}`;
+      }
+      case 'ko': {
+        const lpE = e.teilwerte['lpEigen'] ?? 0;
+        const lpG = e.teilwerte['lpGegner'] ?? 0;
+        const g = e.teilwerte['gaenge'] ?? 0;
+        const wer = zweispieler ? `${drache} gegen ${gegner.name}` : `gegen ${gegner.name}`;
+        return `${wer} · ${lpE} : ${lpG} LP · ${g} ${g === 1 ? 'Gang' : 'Gänge'}`;
+      }
+      default: return kampfart satisfies never;
+    }
   }
 </script>
 
 <Minispielrahmen
-  titel={probe ? PROBEN_KULISSEN[probe.kulisse].name : `Kampf: ${regel.name}`} disziplin="kampf" {feld} {drache} {gestuet} info={probe ? 'probe' : 'kampf'} startText="Kampf beginnen"
+  titel={probe ? PROBEN_KULISSEN[probe.kulisse].name : regel ? `Kampf: ${regel.name}` : 'K.-o.-Kampf'} disziplin="kampf" {feld} {drache} {gestuet} info={probe ? 'probe' : 'kampf'} startText="Kampf beginnen"
   ergebnisWort={(e) => {
     const a = ausgangVon(e);
     if (zweispieler) return zweispielerWort(a);
-    if (aufgabe.ko && a === 'unentschieden') return 'Wertung entscheidet';
-    return LIGAAUSGANG_NAMEN[a];
+    switch (kampfart) {
+      case 'baender': return LIGAAUSGANG_NAMEN[a];
+      case 'ko':
+        switch (a) {
+          case 'sieg': return 'K.-o.-Sieg';
+          case 'niederlage': return 'Besiegt';
+          case 'unentschieden': return 'Wertung entscheidet';
+          default: return a satisfies never;
+        }
+      default: return kampfart satisfies never;
+    }
   }}
   assistenz={assistenz ? assistenzErgebnis : null} automatisch={testmodus !== undefined}
   bereit={geladen.figuren && geladen.richter} {wiederholbar} {onergebnis}
@@ -126,7 +164,11 @@
       Gegen {#if gegner.schild}<AushaengeschildMarke rivale={gegner.schild.rivale} imJahr={gegner.schild.imJahr} kopf={28} />{:else}<strong>{gegner.name}</strong>{/if}
       <span class="leise">{ARTEN[gegner.art].name} · {gegner.gestuet}</span>
     </p>
-    <p class="klein" data-ringregel={aufgabe.ringregel}><strong>{regel.name}</strong><Info von="ringregel" />: {regel.bevorzugt}</p>
+    {#if regel}
+      <p class="klein" data-ringregel={aufgabe.ringregel}><strong>{regel.name}</strong><Info von="ringregel" />: {regel.bevorzugt}</p>
+    {:else}
+      <p class="klein" data-kampfart={kampfart}><strong>{artRegel.name}</strong>{#if !probe}<Info von={infoThema} />{/if}: {artRegel.kurz}</p>
+    {/if}
     <ul class="klein">
       {#if zweispieler}
         <li>Zweispieler-Übungskampf: Erst wählt <strong>{drache}</strong> verdeckt, danach <strong>{gegner.name}</strong> (mit <kbd>1</kbd>–<kbd>4</kbd>, Pfeilen + Eingabe oder Klick).</li>
@@ -135,14 +177,18 @@
       {/if}
       <li>Auch <kbd>←</kbd> <kbd>→</kbd> und <kbd>Eingabe</kbd> wählen; <kbd>Leertaste</kbd> überspringt die Bewegungen.</li>
       {#if !zweispieler && aufgabe.eigen.auge > 0}<li><kbd>5</kbd>: Ruhiges Auge<Info von="ruhigesAuge" />, einmal im Kampf.</li>{/if}
-      <li>{KAMPF.baender} Bänder je Drache, höchstens {KAMPF.gaenge} Gänge{aufgabe.ko ? ` (+ bis zu ${KAMPF.verlaengerungMax} Verlängerungsgänge im K.-o.)` : ''}{probe ? '' : ` · Richter: ${richter.name}`}</li>
+      {#if artRegel.mitBaendern}
+        <li>{KAMPF.baender} Bänder je Drache, höchstens {KAMPF.gaenge} Gänge{probe ? '' : ` · Richter: ${richter.name}`}</li>
+      {:else}
+        <li>{drache}: {aufgabe.eigen.werte.lp} LP · {gegner.name}: {aufgabe.gegner.werte.lp} LP{probe ? '' : ` · Richter: ${richter.name}`}</li>
+      {/if}
     </ul>
     <table class="klein kampf-lagetafel" data-lagetafel>
       <caption>Lage<Info von="kampfLage" />: {zweispieler ? drache : 'du'} gegen {gegner.name}</caption>
       <tbody>
         {#each KOMMANDOS as k (k)}
           <tr data-lage={lage[k].ueberlegen}>
-            <th scope="row">{KOMMANDO[k].name}{#if RINGREGELN[aufgabe.ringregel].kommando === k}<span class="leise"> ({regel.name})</span>{/if}</th>
+            <th scope="row">{KOMMANDO[k].name}{#if regel && regel.kommando === k}<span class="leise"> ({regel.name})</span>{/if}</th>
             <td class="kampf-lage-{lage[k].ueberlegen}">{lageText(lage[k], gegner.name)} <span class="leise">({zweispieler ? drache : 'du'} {lage[k].eigen}, {gegner.name} {lage[k].gegner})</span></td>
           </tr>
         {/each}
@@ -155,7 +201,7 @@
       onfertig={beenden} />
   {/snippet}
   {#snippet zusatz(e)}
-    <p class="kampf-ausgang" data-kampfausgang><strong>{ausgang(e)}</strong>{#if !zweispieler}<Info von="kampfliga" />{/if}</p>
+    <p class="kampf-ausgang" data-kampfausgang><strong>{ausgang(e)}</strong>{#if !zweispieler && !probe}<Info von={infoThema} />{/if}</p>
   {/snippet}
   {#snippet details(e)}
     <dl class="steckbrief">

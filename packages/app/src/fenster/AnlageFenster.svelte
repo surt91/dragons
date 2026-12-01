@@ -6,8 +6,8 @@
 -->
 <script lang="ts">
   import {
-    type AnlageId, GEGNER_FUEHRUNGEN, GEGNER_FUEHRUNG_NAMEN, type GegnerFuehrung, gebaeudeInfo, lehrauftraege, pruefeUebenden, pruefeUebungslauf,
-    stallDrachen, trainingsplatz, uebungsgegner, uebungsziele,
+    type AnlageId, GEGNER_FUEHRUNGEN, GEGNER_FUEHRUNG_NAMEN, type GegnerFuehrung, KAMPFARTEN, KAMPFART_NAMEN, KAMPFART_REGEL, type Kampfart, gebaeudeInfo,
+    lehrauftraege, pruefeUebenden, pruefeUebungslauf, stallDrachen, trainingsplatz, uebungsgegner, uebungsziele,
   } from '@drachen/kern';
   import Fenster from './Fenster.svelte';
   import Aktionsknopf from '../lib/komponenten/Aktionsknopf.svelte';
@@ -16,7 +16,7 @@
   import { spiel } from '../lib/spiel.svelte.ts';
   import { oberflaeche } from '../lib/oberflaeche.svelte.ts';
   import { disziplinListe } from '../lib/disziplinen.ts';
-  import { mitUebungsfuehrung, mitUebungsgegner, uebtGegenGegner, uebungszielArt, uebungszielName, uebungszielText } from '../lib/trainingsplatz.ts';
+  import { mitUebungsfuehrung, mitUebungsgegner, mitUebungskampfart, uebtGegenGegner, uebungszielArt, uebungszielName, uebungszielText } from '../lib/trainingsplatz.ts';
   import { kurzname } from '../raeume/hilfen.ts';
 
   interface Props {
@@ -42,7 +42,13 @@
   let gegnerWahl = $state<string | null>(null);
   const gegnerId = $derived(gegner.find((g) => g.id === gegnerWahl)?.id ?? gegner[0]?.id ?? null);
   let fuehrungWahl = $state<GegnerFuehrung>('ki');
-  const ziel = $derived(zielArt ? mitUebungsfuehrung(mitUebungsgegner(zielArt, gegnerId), fuehrungWahl) : undefined);
+  let kampfartWahl = $state<Kampfart>('baender');
+  const istKampf = $derived(zielArt?.disziplin === 'kampf');
+  const ziel = $derived(
+    zielArt
+      ? mitUebungskampfart(mitUebungsfuehrung(mitUebungsgegner(zielArt, gegnerId), fuehrungWahl), kampfartWahl)
+      : undefined,
+  );
   /** Warum gerade niemand üben kann: der Grund des Kerns für den gewählten bzw. den ersten Drachen im Stall. */
   const grund = $derived.by(() => {
     if (!ziel) return 'Hier gibt es nichts zu üben.';
@@ -80,7 +86,14 @@
             </select>
           </label>
         {/if}
-        {#if zielArt && ziele.length > 1}
+        {#if istKampf}
+          <label class="feld"><span>Kampfart</span>
+            <select bind:value={kampfartWahl} data-wahl="kampfart">
+              {#each KAMPFARTEN as art (art)}<option value={art}>{KAMPFART_NAMEN[art]}</option>{/each}
+            </select>
+          </label>
+        {/if}
+        {#if zielArt && ziele.length > 1 && (!istKampf || KAMPFART_REGEL[kampfartWahl].mitRingregel)}
           <label class="feld"><span>{uebungszielArt(zielArt.disziplin)}</span>
             <select value={uebungszielText(zielArt)} onchange={(e) => (zielWahl = e.currentTarget.value)} data-wahl="ziel">
               {#each ziele as z (uebungszielText(z))}<option value={uebungszielText(z)}>{uebungszielName(z)}</option>{/each}

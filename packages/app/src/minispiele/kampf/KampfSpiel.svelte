@@ -11,7 +11,7 @@
 <script lang="ts">
   import { untrack } from 'svelte';
   import {
-    ARTEN, DISZIPLIN_NAMEN, KAMPF, KOMMANDO, KOMMANDOS, type Kampfaufgabe, type Kommando, RINGREGELN, type Seite, kampfLage, rundeErgebnis, kampf,
+    ARTEN, DISZIPLIN_NAMEN, KAMPF, KAMPFART_REGEL, KOMMANDO, KOMMANDOS, type Kampfart, type Kampfaufgabe, type Kommando, RINGREGELN, type Seite, kampfLage, kampfartVon, rundeErgebnis, kampf,
   } from '@drachen/kern';
   import Piktogramm from '../../lib/komponenten/Piktogramm.svelte';
   import DrachenKopf from '../../lib/komponenten/DrachenKopf.svelte';
@@ -27,7 +27,9 @@
   } from './ablauf.ts';
   import type { Abriss, Bewegungswunsch, Kampfpaar } from './figur.ts';
   import type { KampfGegner } from './gegner.ts';
-  import { KAMPFAUSGANG, type Sieger, siegerNachBaendern, ansageText, ausgangText, fallendesBand, finteText, haengendeBaender, lageFuer, lageText, mattText, werteText } from './texte.ts';
+  import {
+    KAMPFAUSGANG, type Sieger, siegerDesKampfs, ansageText, ausgangText, fallendesBand, finteText, haengendeBaender, lageFuer, lageText, mattText, werteText,
+  } from './texte.ts';
   import { KAMPF_BREITE, KAMPF_HOEHE, type KampfSeite, OHNE_FIGUR_ABSTAND, type RichterBild, zeichneKampf } from './zeichnen.ts';
   import type { BildId } from '../../raeume/typen.ts';
 
@@ -58,6 +60,8 @@
   let ansage = $state('');
   let spickzettel = $derived(einstellungen.kampfSpickzettel);
   const zweispieler = untrack(() => !!aufgabe.zweispieler);
+  const kampfart = untrack(() => kampfartVon(aufgabe));
+  const artRegel = KAMPFART_REGEL[kampfart];
   const eigenName = $derived(zweispieler ? drache : undefined);
   const testListe = untrack(() => (testmodus ? testZuege(aufgabe, testmodus, seed) : null));
   const schleife = new Spielschleife(bild, { haltBei: untrack(() => haltBei) });
@@ -89,18 +93,33 @@
         break;
       }
       case 'treffer':
-        if (g) ansage = `${ausgangText(g, gegner.name, { eigen: a.vorher.eigen.baender, gegner: a.vorher.gegner.baender }, eigenName)} ${finteText(g, gegner.name) ?? ''}`;
+        if (g) ansage = `${ausgangText(g, gegner.name, { eigen: a.vorher.eigen.baender, gegner: a.vorher.gegner.baender }, eigenName, kampfart)} ${finteText(g, gegner.name) ?? ''}`;
         break;
       case 'ende': {
-        if (zweispieler) {
-          const sieger = siegerNachBaendern(a.zustand);
-          switch (sieger) {
-            case 'eigen': ansage = `${drache} gewinnt! Beide verbeugen sich.`; break;
-            case 'gegner': ansage = `${gegner.name} gewinnt! Beide verbeugen sich.`; break;
-            case 'keiner': ansage = KAMPFAUSGANG.keiner.ende; break;
-            default: sieger satisfies never;
-          }
-        } else ansage = KAMPFAUSGANG[siegerNachBaendern(a.zustand)].ende;
+        const sieger = siegerDesKampfs(aufgabe, a.zustand);
+        switch (kampfart) {
+          case 'baender':
+            if (zweispieler) {
+              switch (sieger) {
+                case 'eigen': ansage = `${drache} gewinnt! Beide verbeugen sich.`; break;
+                case 'gegner': ansage = `${gegner.name} gewinnt! Beide verbeugen sich.`; break;
+                case 'keiner': ansage = KAMPFAUSGANG.baender.keiner.ende; break;
+                default: sieger satisfies never;
+              }
+            } else ansage = KAMPFAUSGANG.baender[sieger].ende;
+            break;
+          case 'ko':
+            if (zweispieler) {
+              switch (sieger) {
+                case 'eigen': ansage = `${drache} gewinnt durch K. o.! ${gegner.name} sinkt erschöpft zu Boden.`; break;
+                case 'gegner': ansage = `${gegner.name} gewinnt durch K. o.! ${drache} sinkt erschöpft zu Boden.`; break;
+                case 'keiner': ansage = KAMPFAUSGANG.ko.keiner.ende; break;
+                default: sieger satisfies never;
+              }
+            } else ansage = KAMPFAUSGANG.ko[sieger].ende;
+            break;
+          default: kampfart satisfies never;
+        }
         break;
       }
       case 'wahl':
@@ -135,6 +154,8 @@
       ausfuehrung: { zuege: ab.zuege }, ergebnis: rundeErgebnis('kampf', e.wertung.eigen), assistenz: false, dauer: spielzeit,
       teilwerte: {
         gegner: rundeErgebnis('kampf', e.wertung.gegner), baenderEigen: z.eigen.baender, baenderGegner: z.gegner.baender,
+        lpEigen: z.eigen.lp, lpGegner: z.gegner.lp, lpEigenMax: aufgabe.eigen.werte.lp, lpGegnerMax: aufgabe.gegner.werte.lp,
+        sieg: e.sieger === 'eigen' ? 1 : e.sieger === 'gegner' ? -1 : 0,
         gaenge: g.length, gewonnen: g.filter((x) => x.ausgang === 'gewonnen').length, verloren: g.filter((x) => x.ausgang === 'verloren').length,
         finten: g.filter((x) => x.finte).length, fintenDurchschaut: g.filter((x) => x.finte && x.ausgang !== 'verloren').length,
       },
@@ -176,6 +197,8 @@
     let tG = seit;
     let punkt: { fuer: KampfSeite | 'keiner'; t: number } | null = null;
     let abrissE: Abriss | null = null, abrissG: Abriss | null = null;
+    let schadenE: { readonly wert: number; readonly streif: boolean; readonly t: number } | null = null;
+    let schadenG: { readonly wert: number; readonly streif: boolean; readonly t: number } | null = null;
     switch (a.phase) {
       case 'ansage':
       case 'wahl': {
@@ -194,7 +217,7 @@
       case 'treffer':
         if (g) {
           // Der Treffer fällt auf den Höhepunkt der Ausführung: Wer nicht getroffen ist, führt sie zu Ende (nach
-          // gelungenem Ausweichen folgt der Schweifhieb, der das Band holt); der andere zuckt getroffen zurück.
+          // gelungenem Ausweichen folgt der Schweifhieb); der andere zuckt getroffen zurück.
           const weiter = (k: typeof g.kommando, gewonnen: boolean): [Bewegungswunsch, number] =>
             gewonnen && k === 'ausweichen' ? [{ art: 'konter' }, seit] : [{ art: 'ausfuehrung', kommando: k }, KAMPF_TEMPO.ausfuehrung + seit];
           [eigen, tE] = weiter(g.kommando, g.ausgang === 'gewonnen');
@@ -202,19 +225,24 @@
           if (g.ausgang === 'gewonnen') {
             gegnerW = { art: 'getroffen' };
             tG = seit;
-            abrissG = { band: fallendesBand(a.vorher.gegner.baender), seit };
+            if (artRegel.mitBaendern) abrissG = { band: fallendesBand(a.vorher.gegner.baender), seit };
           } else if (g.ausgang === 'verloren') {
             eigen = { art: 'getroffen' };
             tE = seit;
-            abrissE = { band: fallendesBand(a.vorher.eigen.baender), seit };
+            if (artRegel.mitBaendern) abrissE = { band: fallendesBand(a.vorher.eigen.baender), seit };
+          }
+          if (!artRegel.mitBaendern) {
+            const streif = g.ausgang === 'standgehalten';
+            if (g.schaden.eigen > 0) schadenE = { wert: g.schaden.eigen, streif, t: seit };
+            if (g.schaden.gegner > 0) schadenG = { wert: g.schaden.gegner, streif, t: seit };
           }
           punkt = { fuer: g.ausgang === 'gewonnen' ? 'eigen' : g.ausgang === 'verloren' ? 'gegner' : 'keiner', t: seit };
         }
         break;
       case 'ende': {
-        const sieger = siegerNachBaendern(a.zustand);
-        eigen = ENDE[sieger].eigen;
-        gegnerW = ENDE[sieger].gegner;
+        const sieger = siegerDesKampfs(aufgabe, a.zustand);
+        eigen = ENDE[kampfart][sieger].eigen;
+        gegnerW = ENDE[kampfart][sieger].gegner;
         punkt = { fuer: sieger, t: seit };
         break;
       }
@@ -224,8 +252,14 @@
     return {
       ringregel: aufgabe.ringregel, zeit: t, bewegung: !bewegungReduziert(), richter: richter?.bild ?? null, ohneRichter: richter === null, kulisseBild, punkt,
       abstand: paar?.abstand ?? OHNE_FIGUR_ABSTAND,
-      eigen: { figur: paar?.eigen ?? null, wunsch: eigen, t: tE, baender: haengendeBaender(s.eigen.baender), verloren: verloren.eigen, abriss: abrissE, keucht: keucht(aufgabe.eigen, s.eigen) },
-      gegner: { figur: paar?.gegner ?? null, wunsch: gegnerW, t: tG, baender: haengendeBaender(s.gegner.baender), verloren: verloren.gegner, abriss: abrissG, keucht: keucht(aufgabe.gegner, s.gegner) },
+      eigen: {
+        figur: paar?.eigen ?? null, wunsch: eigen, t: tE, baender: haengendeBaender(s.eigen.baender), verloren: verloren.eigen,
+        abriss: abrissE, ohneBaender: !artRegel.mitBaendern, schaden: schadenE, keucht: keucht(aufgabe.eigen, s.eigen),
+      },
+      gegner: {
+        figur: paar?.gegner ?? null, wunsch: gegnerW, t: tG, baender: haengendeBaender(s.gegner.baender), verloren: verloren.gegner,
+        abriss: abrissG, ohneBaender: !artRegel.mitBaendern, schaden: schadenG, keucht: keucht(aufgabe.gegner, s.gegner),
+      },
     };
   }
 
@@ -268,22 +302,44 @@
     e.preventDefault();
   }
 
-  /** Am Ende jubelt der Sieger, der andere verbeugt sich (bei Gleichstand beide). */
+  /** Endhaltungen je Kampfart und Sieger (ADR 0028, ADR 0036). */
   const ENDE = {
-    eigen: { eigen: { art: 'jubel' }, gegner: { art: 'verbeugen' } },
-    gegner: { eigen: { art: 'verbeugen' }, gegner: { art: 'jubel' } },
-    keiner: { eigen: { art: 'verbeugen' }, gegner: { art: 'verbeugen' } },
-  } as const satisfies Readonly<Record<Sieger, Readonly<Record<KampfSeite, Bewegungswunsch>>>>;
+    baender: {
+      eigen: { eigen: { art: 'jubel' }, gegner: { art: 'verbeugen' } },
+      gegner: { eigen: { art: 'verbeugen' }, gegner: { art: 'jubel' } },
+      keiner: { eigen: { art: 'verbeugen' }, gegner: { art: 'verbeugen' } },
+    },
+    ko: {
+      eigen: { eigen: { art: 'jubel' }, gegner: { art: 'niedergesunken' } },
+      gegner: { eigen: { art: 'niedergesunken' }, gegner: { art: 'jubel' } },
+      keiner: { eigen: { art: 'verbeugen' }, gegner: { art: 'verbeugen' } },
+    },
+  } as const satisfies Readonly<Record<Kampfart, Readonly<Record<Sieger, Readonly<Record<KampfSeite, Bewegungswunsch>>>>>>;
+
+  function gangAnzeige(nr: number): string {
+    switch (kampfart) {
+      case 'baender': return `Gang ${nr} von höchstens ${KAMPF.gaenge}`;
+      case 'ko': return `Gang ${nr}`;
+      default: return kampfart satisfies never;
+    }
+  }
 
   /** Kraft in ganzen Punkten (die Kosten sind ganz; was fehlt, zählt nicht). */
   const kraftPunkte = (x: number): number => Math.floor(x + 1e-9);
   const schild = $derived(gegner.schild);
-  const verlaengerung = $derived(!!aufgabe.ko && gangNummer(ab) > KAMPF.gaenge);
 </script>
 
 {#snippet baender(n: number, seite: KampfSeite)}
   <span class="kampf-baender {seite}" role="img" aria-label="{n} von {KAMPF.baender} Bändern">
     {#each { length: KAMPF.baender } as _, i (i)}<span class="kampf-band" class:weg={i >= n}></span>{/each}
+  </span>
+{/snippet}
+
+{#snippet lpLeiste(lp: number, max: number, wer: string)}
+  {@const anteil = Math.max(0, Math.min(1, lp / Math.max(1, max)))}
+  <span class="kampf-lp" title="Lebenspunkte" role="progressbar" aria-label="{wer}: {lp} von {max} Lebenspunkten" aria-valuenow={lp} aria-valuemin={0} aria-valuemax={max}>
+    <span class="kampf-lpleiste"><span class:niedrig={anteil <= 0.3} style:width="{anteil * 100}%"></span></span>
+    <span class="ziffern klein">{lp} / {max} LP</span>
   </span>
 {/snippet}
 
@@ -302,29 +358,40 @@
     ? `Zweispieler-${DISZIPLIN_NAMEN.kampf}: ${drache} gegen ${gegner.name}. Erst wählt ${drache} verdeckt, dann ${gegner.name} (Tasten 1 bis 4, Pfeile und Eingabe oder Klick). Leertaste überspringt, Escape pausiert.`
     : `${DISZIPLIN_NAMEN.kampf} gegen ${gegner.name}. Tasten 1 bis 4 wählen ein Kommando${auge ? ', 5 das Ruhige Auge' : ''}, Pfeile und Eingabe ebenso; Leertaste überspringt, H öffnet den Spickzettel, Escape pausiert.`}
   bild={richter
-    ? `Kampfring (${RINGREGELN[aufgabe.ringregel].name}): links dein Drache ${drache}, rechts ${gegner.name}; hinten der Richter am Pult.`
+    ? `Kampfring${aufgabe.ringregel ? ` (${RINGREGELN[aufgabe.ringregel].name})` : ''}: links dein Drache ${drache}, rechts ${gegner.name}; hinten der Richter am Pult.`
     : `Kampfplatz: links dein Drache ${drache}, rechts ${gegner.name}.`}
   {ansage}
   bind:leinwand={canvas}
   mauszeiger="var(--zeiger-pfeil)"
   format={{ breite: KAMPF_BREITE, hoehe: KAMPF_HOEHE }}
   ontaste={taste}
+  data-kampfart={kampfart}
   data-phase={ab.phase}
   data-gang={gangNummer(ab)}
   data-baender-eigen={seiten.eigen.baender}
   data-baender-gegner={seiten.gegner.baender}
+  data-lp-eigen={!artRegel.mitBaendern ? seiten.eigen.lp : undefined}
+  data-lp-gegner={!artRegel.mitBaendern ? seiten.gegner.lp : undefined}
 >
   {#snippet oben(pause)}
     <div class="kampf-kopf">
       <div class="kampf-partei" class:dran={zweispieler && ab.phase === 'wahl' && aktiverSeite === 'eigen'} data-partei="eigen">
         <strong class="kampf-name">{drache}</strong>
-        {@render baender(seiten.eigen.baender, 'eigen')}
+        {#if artRegel.mitBaendern}
+          {@render baender(seiten.eigen.baender, 'eigen')}
+        {:else}
+          {@render lpLeiste(seiten.eigen.lp, aufgabe.eigen.werte.lp, drache)}
+        {/if}
         {@render kraft(seiten.eigen.kraft, aufgabe.eigen.werte.kraft, drache)}
       </div>
-      <span class="abzeichen kampf-gang" data-gangzahl>{verlaengerung ? `Verlängerung · Gang ${gangNummer(ab) - KAMPF.gaenge} von ${KAMPF.verlaengerungMax}` : `Gang ${gangNummer(ab)} von höchstens ${KAMPF.gaenge}`}</span>
+      <span class="abzeichen kampf-gang" data-gangzahl>{gangAnzeige(gangNummer(ab))}</span>
       <div class="kampf-partei rechts" class:dran={zweispieler && ab.phase === 'wahl' && aktiverSeite === 'gegner'} data-partei="gegner">
         {@render kraft(seiten.gegner.kraft, aufgabe.gegner.werte.kraft, gegner.name)}
-        {@render baender(seiten.gegner.baender, 'gegner')}
+        {#if artRegel.mitBaendern}
+          {@render baender(seiten.gegner.baender, 'gegner')}
+        {:else}
+          {@render lpLeiste(seiten.gegner.lp, aufgabe.gegner.werte.lp, gegner.name)}
+        {/if}
         {#if schild}<DrachenKopf aussehen={gegner.aussehen} groesse={26} />{/if}
         <strong class="kampf-name" title="{ARTEN[gegner.art].name} · {gegner.gestuet}">{gegner.name}</strong>
       </div>
@@ -340,9 +407,6 @@
   {/snippet}
 
   {#snippet ueberlagerung()}
-    {#if aufgabe.ko && gangNummer(ab) > KAMPF.gaenge && ab.phase !== 'ende'}
-      <p class="kampf-verlaengerung" data-verlaengerung>Verlängerungsgang: Das nächste abgerissene Band entscheidet!</p>
-    {/if}
     {#if gezeigt?.sicher}
       <p class="kampf-auge-marke" data-sicher><Piktogramm name="auge" /> Ruhiges Auge: Diese Ansage ist sicher.</p>
     {/if}
@@ -399,9 +463,9 @@
       <div class="kampf-bericht" data-gangbericht={bericht?.nr ?? 'keiner'} aria-live="off">
         {#if bericht && berichtVorher}
           {@const finte = finteText(bericht, gegner.name)}
-          <p><strong>Gang {bericht.nr + 1}: {ausgangText(bericht, gegner.name, berichtVorher, eigenName)}</strong></p>
+          <p><strong>Gang {bericht.nr + 1}: {ausgangText(bericht, gegner.name, berichtVorher, eigenName, kampfart)}</strong></p>
           <p class="klein">{zweispieler ? drache : 'Du'}: {KOMMANDO[bericht.kommando].name} · {gegner.name}: {KOMMANDO[bericht.gegnerKommando].name}. {bericht.satz}</p>
-          <p class="klein leise">{werteText(bericht, gegner.name, eigenName)}</p>
+          <p class="klein leise">{werteText(bericht, gegner.name, eigenName, kampfart)}</p>
           {#if finte}<p class="klein kampf-finte" data-finte={bericht.finte ? 'finte' : 'unruhe'}>{finte}</p>{/if}
         {:else if zweispieler}
           <p class="klein leise">Zweispieler-Kampf: Zuerst wählt {drache} verdeckt, danach {gegner.name}.</p>
@@ -463,6 +527,29 @@
   .kampf-band.weg {
     background: transparent;
     opacity: 0.4;
+  }
+  .kampf-lp {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+  }
+  .kampf-lpleiste {
+    display: inline-block;
+    width: 6.2rem;
+    height: 0.65rem;
+    border-radius: 999px;
+    border: 1px solid var(--tinte);
+    background: rgb(90 62 30 / 0.16);
+    overflow: hidden;
+  }
+  .kampf-lpleiste span {
+    display: block;
+    height: 100%;
+    background: var(--rote-tinte);
+    transition: width 0.35s ease-out;
+  }
+  .kampf-lpleiste span.niedrig {
+    background: var(--fehler);
   }
   .kampf-kraft {
     display: inline-flex;
@@ -601,18 +688,6 @@
     border-radius: var(--rund);
     background: var(--pergament);
     border: var(--rand);
-  }
-  .kampf-verlaengerung {
-    position: absolute;
-    top: var(--a2);
-    right: var(--a2);
-    margin: 0;
-    padding: var(--a1) var(--a3);
-    border-radius: var(--rund);
-    border: 2px solid var(--rote-tinte);
-    background: var(--pergament);
-    color: var(--rote-tinte);
-    font-weight: 600;
   }
   .kampf-partei.dran .kampf-name {
     text-decoration: underline 2px var(--glut-tief);

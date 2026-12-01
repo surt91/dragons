@@ -116,6 +116,7 @@ describe('Anschlagbrett: Kampfturnier in Woche 11', () => {
     expect(kampf.eintraege).toHaveLength(1);
     expect(kampf.eintraege[0]!.veranstaltung.modus).toBe('turnier');
     expect(kampf.eintraege[0]!.kampf?.modus).toBe('turnier');
+    expect(festtagText(f11)).toContain('Kampfturnier (K. o.)');
     if (kampf.eintraege[0]!.kampf?.modus === 'turnier') {
       expect(kampf.eintraege[0]!.kampf.teilnehmer).toHaveLength(8);
       expect(kampf.eintraege[0]!.kampf.erstgegner.gestuet).toBeTruthy();

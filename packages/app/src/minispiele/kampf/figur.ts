@@ -22,7 +22,9 @@ export type Bewegungswunsch =
   | { readonly art: 'konter' }
   | { readonly art: 'getroffen' }
   | { readonly art: 'jubel' }
-  | { readonly art: 'verbeugen' };
+  | { readonly art: 'verbeugen' }
+  /** K.-o.-Endhaltung (ADR 0036): erschöpft zu Boden gesunken. */
+  | { readonly art: 'niedergesunken' };
 
 /** Ein Band, das gerade abreißt: welches und seit wie vielen Sekunden. */
 export interface Abriss {
@@ -43,7 +45,7 @@ export interface Kampffigur {
    * gespiegelt). `t`: Sekunden seit Beginn des Wunschs, `baender`: die noch hängen, `seite`: Farbe der Bänder,
    * `abriss`: ein Band, das gerade fällt.
    */
-  zeichne(ctx: CanvasRenderingContext2D, wunsch: Bewegungswunsch, t: number, baender: readonly Band[], seite: BandSeite, abriss: Abriss | null): void;
+  zeichne(ctx: CanvasRenderingContext2D, wunsch: Bewegungswunsch, t: number, baender: readonly Band[], seite: BandSeite | null, abriss: Abriss | null): void;
 }
 
 export interface Kampfpaar {
@@ -69,6 +71,7 @@ function bewegungFuer(w: Bewegungswunsch): KampfBewegung {
     case 'getroffen': return 'getroffen';
     case 'jubel': return 'jubel';
     case 'verbeugen': return 'aufgeben';
+    case 'niedergesunken': return 'niedergesunken';
     default: return w satisfies never;
   }
 }
@@ -102,7 +105,7 @@ function alsKampffigur(sf: SpielFigur, m: number, weite: number): Kampffigur {
       ctx.save();
       ctx.scale(s, s);
       ctx.translate(-ox, -oy);
-      sf.zeichne(ctx, p, seite);
+      sf.zeichne(ctx, p, seite ?? undefined);
       ctx.restore();
     },
   };

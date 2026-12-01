@@ -47,12 +47,16 @@ export interface KampfSeiteBild {
   readonly verloren: number;
   /** Ein Band, das gerade abreißt (die Figur zeigt, wie es fällt). */
   readonly abriss: Abriss | null;
+  /** Im K.-o.-Kampf (ADR 0036): keine Turnierbänder an der Figur und keine Bänder im Sand. */
+  readonly ohneBaender?: boolean;
+  /** Schwebende Schadensanzeige über dem getroffenen Drachen (K.-o.-Kampf). */
+  readonly schaden?: { readonly wert: number; readonly streif: boolean; readonly t: number } | null;
   /** Die Kraft reicht für kein starkes Kommando: Er keucht (Dampfwölkchen am Maul). */
   readonly keucht: boolean;
 }
 
 export interface KampfBild {
-  readonly ringregel: Ringregel;
+  readonly ringregel: Ringregel | null;
   readonly zeit: number;
   readonly bewegung: boolean;
   readonly eigen: KampfSeiteBild;
@@ -250,27 +254,29 @@ function ring(ctx: CanvasRenderingContext2D, b: KampfBild): void {
     ctx.lineTo(RING.x + halb, y);
     ctx.stroke();
   }
-  switch (b.ringregel) {
-    case 'draengen': {
-      // Kreidekreis: Wer hinausgedrängt wird, verliert ein Band.
-      ctx.save();
-      ctx.strokeStyle = 'rgba(255, 252, 240, 0.85)';
-      ctx.lineWidth = 4;
-      ctx.setLineDash([16, 9]);
-      ctx.beginPath();
-      ctx.ellipse(RING.x, RING.y + 6, RING.rx * 0.78, RING.ry * 0.72, 0, 0, Math.PI * 2);
-      ctx.stroke();
-      ctx.restore();
-      break;
+  if (b.ringregel !== null) {
+    switch (b.ringregel) {
+      case 'draengen': {
+        // Kreidekreis: Wer hinausgedrängt wird, verliert ein Band.
+        ctx.save();
+        ctx.strokeStyle = 'rgba(255, 252, 240, 0.85)';
+        ctx.lineWidth = 4;
+        ctx.setLineDash([16, 9]);
+        ctx.beginPath();
+        ctx.ellipse(RING.x, RING.y + 6, RING.rx * 0.78, RING.ry * 0.72, 0, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+        break;
+      }
+      case 'flammengang':
+        for (const [x, y] of [[90, 340], [870, 340], [40, 470], [920, 470]] as const) feuerschale(ctx, x, y, b);
+        break;
+      case 'baenderjagd':
+        for (const [x, y, i] of [[70, 330, 0], [890, 330, 1], [30, 480, 2], [930, 480, 3]] as const) pfosten(ctx, x, y, i, b);
+        break;
+      default:
+        b.ringregel satisfies never;
     }
-    case 'flammengang':
-      for (const [x, y] of [[90, 340], [870, 340], [40, 470], [920, 470]] as const) feuerschale(ctx, x, y, b);
-      break;
-    case 'baenderjagd':
-      for (const [x, y, i] of [[70, 330, 0], [890, 330, 1], [30, 480, 2], [930, 480, 3]] as const) pfosten(ctx, x, y, i, b);
-      break;
-    default:
-      b.ringregel satisfies never;
   }
 }
 
@@ -362,7 +368,32 @@ function drache(ctx: CanvasRenderingContext2D, b: KampfBild, seite: KampfSeite, 
   ctx.save();
   ctx.translate(st.x, st.y);
   if (seite === 'gegner') ctx.scale(-1, 1);
-  f.zeichne(ctx, s.wunsch, s.t, s.baender, seite, s.abriss);
+  f.zeichne(ctx, s.wunsch, s.t, s.ohneBaender ? [] : s.baender, s.ohneBaender ? null : seite, s.ohneBaender ? null : s.abriss);
+  ctx.restore();
+}
+
+/** Schwebende Schadensanzeige (K.-o.-Kampf) über dem getroffenen Drachen in der Trefferphase. */
+function schadensAnzeige(ctx: CanvasRenderingContext2D, b: KampfBild, seite: KampfSeite, s: KampfSeiteBild): void {
+  const sch = s.schaden;
+  if (!sch || sch.wert <= 0) return;
+  const u = glatt(sch.t / 1.1);
+  const deckkraft = sch.t < 0.9 ? 1 : Math.max(0, 1 - (sch.t - 0.9) / 0.45);
+  if (deckkraft <= 0.01) return;
+  const x = standX(b.abstand)[seite];
+  const y = BODEN_Y - 210 - (b.bewegung ? 34 * u : 16);
+  const text = `−${sch.wert}`;
+  ctx.save();
+  ctx.globalAlpha = deckkraft;
+  ctx.font = sch.streif ? '700 22px Georgia, serif' : '700 30px Georgia, serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  const breite = Math.max(sch.streif ? 54 : 68, ctx.measureText(text).width + 22);
+  const hoehe = sch.streif ? 30 : 38;
+  const schild = new Path2D();
+  schild.roundRect(x - breite / 2, y - hoehe / 2, breite, hoehe, 8);
+  papier(ctx, schild, sch.streif ? '#f2e0b4' : '#f7e9cf', 1.6);
+  ctx.fillStyle = sch.streif ? '#7a4d16' : '#9c2419';
+  ctx.fillText(text, x, y + 1);
   ctx.restore();
 }
 
@@ -400,9 +431,10 @@ export function zeichneKampf(ctx: CanvasRenderingContext2D, massstab: number, b:
     bande(ctx);
     ring(ctx, b);
   }
-  // Bänder, die schon im Sand liegen (das fallende erst, wenn es an der Figur zu Ende gefallen ist)
+  // Bänder, die schon im Sand liegen (nur im Bänderkampf; das fallende erst, wenn es an der Figur zu Ende gefallen ist)
   for (const seite of ['eigen', 'gegner'] as const) {
     const s = seite === 'eigen' ? b.eigen : b.gegner;
+    if (s.ohneBaender) continue;
     const liegen = s.abriss && s.abriss.seit < BAND_FAELLT ? s.verloren - 1 : s.verloren;
     for (let i = 0; i < liegen; i++) {
       const [x, y, d] = sandOrt(b, seite, i);
@@ -413,4 +445,6 @@ export function zeichneKampf(ctx: CanvasRenderingContext2D, massstab: number, b:
   drache(ctx, b, 'gegner', b.gegner);
   keuchen(ctx, b, 'eigen', b.eigen);
   keuchen(ctx, b, 'gegner', b.gegner);
+  schadensAnzeige(ctx, b, 'eigen', b.eigen);
+  schadensAnzeige(ctx, b, 'gegner', b.gegner);
 }

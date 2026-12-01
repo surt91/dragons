@@ -870,7 +870,7 @@ test('Zielschießen am Anschlagbrett', { tag: '@rauch' }, async ({ page }) => {
 async function kaempfe(s: Spieler, auge: boolean): Promise<number> {
   const buehne = '[data-minispiel="kampf"]';
   let gaenge = 0;
-  for (let g = 0; g < 14; g++) {
+  for (let g = 0; g < 16; g++) {
     await s.warteAuf(`document.querySelector('${buehne}')?.dataset.phase === 'wahl' || !document.querySelector('${buehne}')`, 20000);
     if ((await s.zaehle(buehne)) === 0) break;
     if (auge && g === 0) {
@@ -973,6 +973,14 @@ test('Kampfturnier: Anschlagbrett Woche 11, K.-o.-Baum über die Runden, Ergebni
     pruefe(await s.warteAuf(`!!document.querySelector('[data-lagetafel]')`, 30000), `Runde ${runden}: Einführung zeigt die Lage`);
     pruefe(await s.klickeKnopf('Kampf beginnen', 'button', 30000), `Runde ${runden}: Kampf beginnen`);
     pruefe(await s.warteAuf(`document.querySelector('[data-minispiel="kampf"]') !== null`, 10000), `Runde ${runden}: Kampf läuft`);
+    pruefe(
+      await s.auswerten<boolean>(`(() => { const el = document.querySelector('[data-minispiel="kampf"]'); return el?.dataset.kampfart === 'ko' && el?.dataset.lpEigen !== undefined && el?.dataset.lpGegner !== undefined; })()`),
+      `Runde ${runden}: K.-o.-Kampf zeigt LP-Leisten`,
+    );
+    if (runden === 1) {
+      await s.warteAuf(`document.querySelector('[data-minispiel="kampf"]')?.dataset.phase === 'wahl'`, 15000);
+      await s.foto('97-turnier-kampf');
+    }
     await kaempfe(s, true);
     await s.warteAuf(
       `!!document.querySelector('[data-fensterschicht] [data-turnier-ansicht]')`
@@ -998,6 +1006,29 @@ test('Kampfturnier: Anschlagbrett Woche 11, K.-o.-Baum über die Runden, Ergebni
   pruefe((await s.warteAufFenster((t) => t === 'Anschlagbrett', 5000)) === 'Anschlagbrett', 'zurück am Anschlagbrett');
   const turnierZeile = await s.auswerten<string>(`document.querySelector('[data-fensterschicht] [data-spielplan] [data-turniertag]')?.textContent ?? ''`);
   pruefe(turnierZeile.includes('Sieger:'), `Spielplan nennt Turniersieger (${turnierZeile.replace(/\s+/g, ' ').trim()})`);
+  await s.schliesseAlles();
+});
+
+test('Grauschwinge (K.-o.-Abenteuerprobe): Skelettdrache, LP-Leiste ohne Bänder und ohne Ringregel', async ({ page }) => {
+  const s = await neuerSpieler(page);
+  await s.gehe('/?demo=grauschwinge&ausflug=D1:ruinen:gruft-begegnung#/hof?fenster=ausflug:D1');
+  pruefe(await s.klickeKnopf('Selbst kämpfen', 'button', 10000), 'Begegnung mit Grauschwinge: Selbst kämpfen');
+  pruefe(await s.warteAuf(`!!document.querySelector('[data-lagetafel]')`, 30000), 'Vorstellung der K.-o.-Kampfprobe gegen Grauschwinge');
+  pruefe((await s.zaehle('[data-fensterschicht] [data-ringregel]')) === 0, 'Abenteuer-Kampfprobe zeigt keine Turnier-Ringregel');
+  pruefe(await s.klickeKnopf('Kampf beginnen', 'button', 30000), 'Kampf gegen Grauschwinge beginnen');
+  pruefe(await s.warteAuf(`document.querySelector('[data-minispiel="kampf"]')?.dataset.phase === 'wahl'`, 20000), 'K.-o.-Kampf gegen Grauschwinge wartet auf Kommando');
+  pruefe(
+    await s.auswerten<boolean>(`(() => { const el = document.querySelector('[data-minispiel="kampf"]'); return el?.dataset.kampfart === 'ko' && Number(el?.dataset.lpEigen) > 0 && Number(el?.dataset.lpGegner) > 0; })()`),
+    'Grauschwinge-Kampf nutzt K.-o.-Modus mit LP-Leisten',
+  );
+  // Einen Gang ausführen und während der Trefferphase ein Bild aufnehmen (schwebender Schaden)
+  await s.taste('1');
+  await s.warteAuf(`document.querySelector('[data-minispiel="kampf"]')?.dataset.phase === 'treffer'`, 10000);
+  await s.foto('98-grauschwinge-treffer');
+  await s.taste(' ');
+  await kaempfe(s, false);
+  await s.warteAuf(`!!document.querySelector('[data-fensterschicht] [data-ausflug-ergebnis]') || !!document.querySelector('[data-fensterschicht] button')`, 30000);
+  await s.foto('98-grauschwinge-nachher');
   await s.schliesseAlles();
 });
 

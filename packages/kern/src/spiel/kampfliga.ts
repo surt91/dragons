@@ -22,7 +22,7 @@ import { type AushaengeschildImFeld, aushaengeschilderImFeld, istAushaengeschild
 import { stellwerte } from './stellwerte.ts';
 import { STELLGROESSEN } from './daten/schwierigkeit.ts';
 import type { ArtId } from '../daten/referenz-aussehen.ts';
-import type { Liga, Ringregel, Spielstand, StartErgebnis } from './typen.ts';
+import type { Liga, Spielstand, StartErgebnis } from './typen.ts';
 import { kampfwertung, veranstaltungGewertet } from './wettbewerb-einheit.ts';
 import { ligaausgangAus } from './wettbewerb-kampf.ts';
 import { feldBesetzung, gegnerfeld } from './wettbewerb-wertung.ts';
@@ -230,7 +230,6 @@ export interface SpielplanEintrag {
   readonly woche: number;
   readonly wocheImJahr: number;
   readonly veranstaltungId: string;
-  readonly ringregel: Ringregel;
   readonly gegner: LigaGegner;
   /**
    * `gespielt`: eigener Kampf gewertet (`ergebnis`); `offen`: heute, noch nicht ausgetragen; `ohneUns`: vorbei, ohne
@@ -258,14 +257,14 @@ export function ligaGegner(seed: number, v: Veranstaltung): LigaGegner {
   return { rivale: p.sagtAn, gestuet: g.name, name: schild ? schild.imJahr.schild.name : starter.name, art: starter.art, aushaengeschild: schild };
 }
 
-/** Der eigene Spielplan einer Liga im Jahr: je Spieltag Gegner, Ringregel und (wenn gespielt) das Ergebnis. */
+/** Der eigene Spielplan einer Liga im Jahr: je Spieltag Gegner und (wenn gespielt) das Ergebnis. */
 export function spielplan(stand: Spielstand, liga: Liga, jahr: number = kalender(stand.woche).jahr): SpielplanEintrag[] {
   return spieltageIm(jahr, liga).map(({ festtag: f, v, runde }) => {
     const e = eigenesErgebnis(stand, v);
     const zustand: SpielplanEintrag['zustand'] = e ? 'gespielt' : v.woche < stand.woche ? 'ohneUns' : v.woche === stand.woche ? 'offen' : 'kommt';
     return {
       spieltag: runde, festtagId: f.id, festtag: f.name, woche: f.woche, wocheImJahr: f.wocheImJahr, veranstaltungId: v.id,
-      ringregel: f.ringregel!, gegner: ligaGegner(stand.zufall.seed, v), zustand,
+      gegner: ligaGegner(stand.zufall.seed, v), zustand,
       ergebnis: e ? { ausgang: eigenerLigaausgang(e), baender: e.zweikampf?.baender ?? null, drachenId: e.drachenId, startId: e.startId } : null,
     };
   });

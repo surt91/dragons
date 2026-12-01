@@ -1,12 +1,17 @@
 /**
  * Zeichnet den Kampf (Canvas 2D, logische Größe 960 × 540) als Papiertheater: hinten die Zuschauer auf der Tribüne, die
- * Bande mit dem Richterpult, davor der Sandring, je Ringregel etwas anders (Kreidekreis beim Drängen, Feuerschalen beim
- * Flammengang, Pfosten mit Bändern bei der Bänderjagd). Der eigene Drache steht links, der Gegner rechts (gespiegelt).
- * Der Richter hebt nach jedem Gang die Fahne in der Farbe dessen, der den Punkt bekommt; abgerissene Bänder fallen an
- * der Figur (Darstellung) und bleiben danach vor dem Drachen im Sand liegen. Die Figuren zeichnet `figur.ts`.
+ * Bande mit dem Richterpult, davor der Sandring mit rein dekorativ wechselnden Requisiten (Kreidekreis, Feuerschalen
+ * oder Pfosten mit Bändern – im K.-o.-Kampf ohne Bänder-Pfosten, ADR 0037). Der eigene Drache steht links, der Gegner
+ * rechts (gespiegelt). Der Richter hebt nach jedem Gang die Fahne in der Farbe dessen, der den Punkt bekommt;
+ * abgerissene Bänder fallen an der Figur (Darstellung) und bleiben danach vor dem Drachen im Sand liegen. Die Figuren
+ * zeichnet `figur.ts`.
  */
-import type { Ringregel } from '@drachen/kern';
 import type { Band } from './texte.ts';
+
+/** Rein dekorative Requisiten am Kampfring (wechseln nach Spieltag/Seed; ohne Regelwirkung, ADR 0037). */
+export type RingDeko = 'kreidekreis' | 'feuerschalen' | 'pfosten';
+export const RING_DEKO_BAENDER: readonly RingDeko[] = ['kreidekreis', 'feuerschalen', 'pfosten'];
+export const RING_DEKO_KO: readonly RingDeko[] = ['kreidekreis', 'feuerschalen'];
 import { type Abriss, BAND_FAELLT, type Bewegungswunsch, type Kampffigur } from './figur.ts';
 import { kulissenBild } from '../kulissenbild.ts';
 import type { BildId } from '../../raeume/typen.ts';
@@ -56,7 +61,7 @@ export interface KampfSeiteBild {
 }
 
 export interface KampfBild {
-  readonly ringregel: Ringregel | null;
+  readonly ringDeko: RingDeko | null;
   readonly zeit: number;
   readonly bewegung: boolean;
   readonly eigen: KampfSeiteBild;
@@ -254,10 +259,10 @@ function ring(ctx: CanvasRenderingContext2D, b: KampfBild): void {
     ctx.lineTo(RING.x + halb, y);
     ctx.stroke();
   }
-  if (b.ringregel !== null) {
-    switch (b.ringregel) {
-      case 'draengen': {
-        // Kreidekreis: Wer hinausgedrängt wird, verliert ein Band.
+  if (b.ringDeko !== null) {
+    switch (b.ringDeko) {
+      case 'kreidekreis': {
+        // Dekorativer Kreidekreis im Sandring
         ctx.save();
         ctx.strokeStyle = 'rgba(255, 252, 240, 0.85)';
         ctx.lineWidth = 4;
@@ -268,14 +273,14 @@ function ring(ctx: CanvasRenderingContext2D, b: KampfBild): void {
         ctx.restore();
         break;
       }
-      case 'flammengang':
+      case 'feuerschalen':
         for (const [x, y] of [[90, 340], [870, 340], [40, 470], [920, 470]] as const) feuerschale(ctx, x, y, b);
         break;
-      case 'baenderjagd':
+      case 'pfosten':
         for (const [x, y, i] of [[70, 330, 0], [890, 330, 1], [30, 480, 2], [930, 480, 3]] as const) pfosten(ctx, x, y, i, b);
         break;
       default:
-        b.ringregel satisfies never;
+        b.ringDeko satisfies never;
     }
   }
 }

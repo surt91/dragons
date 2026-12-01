@@ -5,7 +5,7 @@
 -->
 <script lang="ts">
   import {
-    FESTTAGE, LIGAAUSGANG_NAMEN, LIGEN, type Liga, RINGREGELN, baenderStand, kalender, ligatabelle, spielplan,
+    FESTTAGE, LIGAAUSGANG_NAMEN, LIGEN, type Liga, baenderStand, kalender, ligatabelle, spielplan,
     type SpielplanEintrag, turnierStatusImJahr,
   } from '@drachen/kern';
   import AushaengeschildMarke from '../lib/komponenten/AushaengeschildMarke.svelte';
@@ -71,7 +71,7 @@
             <span class="kampfliga-wann">W{x.wocheImJahr}</span>
             <span class="kampfliga-wer">
               {#if x.gegner.aushaengeschild}<AushaengeschildMarke rivale={x.gegner.aushaengeschild.rivale} imJahr={x.gegner.aushaengeschild.imJahr} kopf={22} />{:else}<strong>{x.gegner.name}</strong>{/if}
-              <span class="leise">{x.gegner.gestuet} · {RINGREGELN[x.ringregel].name}</span>
+              <span class="leise">{x.gegner.gestuet}</span>
             </span>
             <span class="kampfliga-ausgang" data-ausgang={x.ergebnis?.ausgang ?? ''}>{ausgang(x)}</span>
           </li>

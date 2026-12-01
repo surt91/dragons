@@ -19,7 +19,7 @@
   import {
     type ArtId, type Aussehen, type AttributId, ARTEN, type Disziplin, type Rennklasse, REFERENZ_AUSSEHEN, SCHATZSUCHEN, type SchatzsucheId, type Zielbahn,
     type Zielschiessaufgabe, auspraegung, aussehenVon, ergebnisText, kartelesen, phaenotypVon, quellenName, rennlauf, rennwert, schatzkarte,
-    sichereHinweise, stallDrachen, zielfuehrung, zielscheiben, zielwind, type Kampfart, type Ringregel, RINGREGELN, SPIEL_ARTEN, type SpielArt, probeKampfaufgabe,
+    sichereHinweise, stallDrachen, zielfuehrung, zielscheiben, zielwind, type Kampfart, SPIEL_ARTEN, type SpielArt, probeKampfaufgabe,
   } from '@drachen/kern';
   import Seitenkopf from '../lib/komponenten/Seitenkopf.svelte';
   import Piktogramm from '../lib/komponenten/Piktogramm.svelte';
@@ -45,13 +45,12 @@
   type JeSpiel<T extends Record<SpielId, object>> = T;
   type SpielartZusatz = JeSpiel<{
     schau: object; rennen: { readonly rennklasse: Rennklasse }; zielschiessen: { readonly bahn: Zielbahn };
-    kampf: { readonly ringregel: Ringregel | null; readonly kampfart: Kampfart };
+    kampf: { readonly kampfart: Kampfart };
     kartelesen: { readonly schatzsuche: SchatzsucheId };
   }>;
   type Spielart = { [S in SpielId]: { readonly spiel: S } & SpielartZusatz[S] }[SpielId];
   const ZIEL_REGLER: readonly AttributId[] = ['praezision', 'gelassenheit', 'odemKraft', 'odemReichweite', 'wendigkeit', 'ausdauer'];
   const KAMPF_REGLER: readonly AttributId[] = ['staerke', 'masse', 'panzerung', 'wendigkeit', 'odemKraft', 'ausdauer', 'konstitution', 'mut', 'aggression'];
-  const KAMPF_SPIEL = (ringregel: Ringregel) => ({ name: `Kampf: ${RINGREGELN[ringregel].name}`, art: { spiel: 'kampf', ringregel, kampfart: 'baender' }, regler: KAMPF_REGLER }) as const;
   const KARTE = (schatzsuche: SchatzsucheId) => ({ name: `Karte lesen: ${SCHATZSUCHEN[schatzsuche].name}`, art: { spiel: 'kartelesen', schatzsuche }, regler: [] }) as const;
   const SPIELE = {
     schau: { name: 'Ringvorführung (Schau)', art: { spiel: 'schau' }, regler: ['gelassenheit', 'mut'] },
@@ -60,10 +59,8 @@
     scheiben: { name: 'Zielschießen: Scheiben', art: { spiel: 'zielschiessen', bahn: 'scheiben' }, regler: ZIEL_REGLER },
     weite: { name: 'Zielschießen: Weitziele', art: { spiel: 'zielschiessen', bahn: 'weite' }, regler: ZIEL_REGLER },
     kruege: { name: 'Zielschießen: Tonkrüge', art: { spiel: 'zielschiessen', bahn: 'kruege' }, regler: ZIEL_REGLER },
-    'kampf-draengen': KAMPF_SPIEL('draengen'),
-    'kampf-flammengang': KAMPF_SPIEL('flammengang'),
-    'kampf-baenderjagd': KAMPF_SPIEL('baenderjagd'),
-    'kampf-ko': { name: 'K.-o.-Kampf (LP)', art: { spiel: 'kampf', ringregel: null, kampfart: 'ko' }, regler: KAMPF_REGLER },
+    kampf: { name: 'Bänderkampf', art: { spiel: 'kampf', kampfart: 'baender' }, regler: KAMPF_REGLER },
+    'kampf-ko': { name: 'K.-o.-Kampf (LP)', art: { spiel: 'kampf', kampfart: 'ko' }, regler: KAMPF_REGLER },
     'karte-koehlerin': KARTE('koehlerin'),
     'karte-wrack': KARTE('wrack'),
     'karte-drachenreiter': KARTE('drachenreiter'),
@@ -80,7 +77,7 @@
       case 'rennen': return { spiel: art.spiel, seed: s, rennklasse: art.rennklasse, ...probeRennen(art.rennklasse, s, w), onergebnis: (e) => ergebnis('rennen', e) };
       case 'zielschiessen': return { spiel: art.spiel, seed: s, aufgabe: probeAufgabe(art.bahn, s, w), onergebnis: (e) => ergebnis('zielschiessen', e) };
       case 'kampf': return {
-        spiel: art.spiel, seed: s, aufgabe: probeKampf(art.ringregel, art.kampfart, s, w),
+        spiel: art.spiel, seed: s, aufgabe: probeKampf(art.kampfart, s, w),
         gegner: kampfGegner({ name: 'Probegegner', gestuet: 'Entwicklerseite', art: gegnerart }), onergebnis: (e) => ergebnis('kampf', e),
       };
       case 'kartelesen': {
@@ -106,10 +103,10 @@
   }
 
   /** Kampf ohne Start: der eigene Drache mit den Werten der Regler gegen einen Gegner der gewählten Art (Kern). */
-  function probeKampf(ringregel: Ringregel | null, kampfart: Kampfart, s: number, w: Partial<Record<AttributId, number>>) {
+  function probeKampf(kampfart: Kampfart, s: number, w: Partial<Record<AttributId, number>>) {
     const x = (id: AttributId) => w[id] ?? 50;
     return probeKampfaufgabe({
-      seed: s, ringregel, art: kampfart, gegnerart, finte: finte ?? undefined,
+      seed: s, art: kampfart, gegnerart, finte: finte ?? undefined,
       eigen: {
         staerke: x('staerke'), masse: x('masse'), panzerung: x('panzerung'), wendigkeit: x('wendigkeit'), geschwindigkeit: x('geschwindigkeit'),
         odemKraft: x('odemKraft'), odemReichweite: x('odemReichweite'), ausdauer: x('ausdauer'), konstitution: x('konstitution'), mut: x('mut'),

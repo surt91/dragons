@@ -400,8 +400,6 @@ export interface SichtbareInfo {
   readonly plan: { readonly id: string; readonly name: string; readonly standard: boolean } | null;
   /** Techniken (ADR 0013): gelernte und begonnene, mit Fortschritt (Tage von `TECHNIK.tage`) und Anwendungsfall. */
   readonly techniken: readonly { readonly id: string; readonly name: string; readonly anwendungText: string; readonly fortschritt: number; readonly gelernt: boolean }[];
-  /** Schauvorbereitung für einen Festtag (Festtag-ID, Tage) oder `null`. */
-  readonly schauvorbereitung: { readonly festtag: string; readonly tage: number } | null;
   /** Schwerpunkte der Zuwendung für diesen Drachen (z. B. „Spielen“, „Training Rennen“). */
   readonly schwerpunkte: readonly string[];
   /** Ab „Verbunden“, erwachsen und flugfähig: Der Züchter kann ihn reiten (weitere Ausflugsziele). */
@@ -539,7 +537,6 @@ export function sichtbareInfo(
     techniken: Object.entries(d.techniken ?? {}).filter(([id, t]) => t > 0 && TECHNIKEN[id]).map(([id, t]) => ({
       id, name: TECHNIKEN[id]!.name, anwendungText: TECHNIKEN[id]!.anwendungText, fortschritt: Math.min(TECHNIK.tage, t), gelernt: t >= TECHNIK.tage,
     })),
-    schauvorbereitung: d.schauvorbereitung ?? null,
     schwerpunkte: eigen ? stand.zuwendung.schwerpunkte.filter((x) => x && x.ziel === d.id).map((x) => schwerpunktText(x!)) : [],
     reitbar: eigen && reitGrund(d, stand.woche) === null,
     begleiter: eigen && stufe.stufe === 'seelenband',

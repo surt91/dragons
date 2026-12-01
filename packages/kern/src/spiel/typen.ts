@@ -17,12 +17,12 @@ import type { AllelId, Genom, Geschlecht, LocusId } from '../genetik/typen.ts';
 import type { Artanteile } from '../kreuzbarkeit.ts';
 import {
   DISZIPLINEN, KAMPFARTEN, LEISTUNGSATTRIBUTE, type Bindungsstufe, type Disziplin, type EigenheitId, type Jahreszeit,
-  type Kampfart, type Leistungsattribut, type Liga, type Rennklasse, type Ringregel, type Streckenprofil, type Zielbahn,
+  type Kampfart, type Leistungsattribut, type Liga, type Rennklasse, type Streckenprofil, type Zielbahn,
 } from './id-typen.ts';
 
 export {
   DISZIPLINEN, KAMPFARTEN, LEISTUNGSATTRIBUTE, type Bindungsstufe, type Disziplin, type EigenheitId, type Jahreszeit,
-  type Kampfart, type Leistungsattribut, type Liga, type Rennklasse, type Ringregel, type Streckenprofil, type Zielbahn,
+  type Kampfart, type Leistungsattribut, type Liga, type Rennklasse, type Streckenprofil, type Zielbahn,
 };
 
 /**
@@ -274,8 +274,6 @@ export interface Drache {
   readonly herkunftGestuet?: string;
   /** Techniken (ADR 0013): Fortschritt in geübten Tagen je Technik (`TECHNIKEN`); ab `TECHNIK.tage` gelernt. */
   readonly techniken?: Readonly<Record<string, number>>;
-  /** Schauvorbereitung für einen Festtag (besondere Tage): Glanz und Präsentation, wirkt nur dort. */
-  readonly schauvorbereitung?: { readonly festtag: string; readonly tage: number };
   /** Erreichte Bindungsmomente (Verbunden, Seelenband); `briefId: null`, solange die Szene noch nicht geschrieben ist. */
   readonly bindungsmomente?: readonly BindungsmomentEintrag[];
   /** Glücksbringer im Hort (`GLUECKSBRINGER`, wirken nur auf Expeditionen dieses Drachen); fehlt = keine. */
@@ -678,13 +676,13 @@ export interface StartErgebnis {
  * Persönliche Zuwendung (drachenleben.md, ADR 0013): Schwerpunkte (trainieren, pflegen, spielen) wirken jede Woche,
  * besondere Tage (Ausflug, Technik üben, Schauvorbereitung, Brutpflege) setzt der Spieler einzeln ein.
  */
-export type Taetigkeit = 'trainieren' | 'pflegen' | 'spielen' | 'brutpflege' | 'technik' | 'ausflug' | 'schauvorbereitung';
+export type Taetigkeit = 'trainieren' | 'pflegen' | 'spielen' | 'technik' | 'ausflug';
 
 /** Tätigkeiten, die als Schwerpunkt jede Woche wirken. */
 export type SchwerpunktArt = 'trainieren' | 'pflegen' | 'spielen';
 
 /** Besondere Tage (drei je Jahreszeit, verfallen am Ende der Jahreszeit). */
-export type BesondererTagArt = 'ausflug' | 'technik' | 'schauvorbereitung' | 'brutpflege';
+export type BesondererTagArt = 'ausflug' | 'technik';
 
 /** Ein Schwerpunkt der Zuwendung: wirkt jede Woche wie früher ein Tagewerk, bis der Spieler ihn umstellt. */
 export interface Schwerpunkt {

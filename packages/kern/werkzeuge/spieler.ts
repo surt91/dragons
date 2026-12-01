@@ -46,12 +46,12 @@ import {
   type ArtId, type Aussehen, DISZIPLINEN, type Disziplin, type Drache, type Ei, type Festtag, type GeraetId, type Halt, type Liga, type Schwerpunkt,
   type GebaeudeId, type Spielstand, type Startaussicht, ANLAGE_DER_DISZIPLIN, GERAETE, KUNDSCHAFTERIN_ID, beginneLehrauftrag, pruefeEntlassen, pruefeLehrauftrag, idealstandardVon, LIGEN, personalKandidaten, geraetPreis, STANDARD_MERKMALE, TECHNIKEN,
   alterInWochen, angebotsInfo, laborSperre, artBezeichnung, ausbauPreis, ausflugsziele, aussehenVon, baueAus, behalteJungtier,
-  beginneAusflug, bekannteGenotypen, benenneDrache, bereiteSchauVor, bereiteStartVor, besondereTage, bestaetigeZuwendung,
+  beginneAusflug, bekannteGenotypen, benenneDrache, bereiteStartVor, besondereTage, bestaetigeZuwendung,
   bruteAus, deckkatalog, eiAussehen, eiInfo, eigeneDrachen, entlassePersonal, erzeugeZufall, farbschlagFortschritt,
   festtagInWoche, freieBoxen, freieKinderstubenPlaetze, freieNester, freieZuchtbuchPlaetze, gebaeudeStufe, gibEiAb, hauptart,
   istZuchtreif, kalender, kapazitaet, kaufeDrache, kaufeGeraet, kinderstubenTiere, lebensphase, meldeFarbschlagAn,
-  nennungen, pflegeBrut, pruefeAusbau, pruefeAusflug, pruefeBehalten, pruefeBrutpflege, pruefeEintragung, pruefeFarbschlag,
-  pruefeKauf, pruefeName, pruefeRuhestand, pruefeSchauvorbereitung, pruefeSchwerpunktZiel, pruefeStart,
+  nennungen, pruefeAusbau, pruefeAusflug, pruefeBehalten, pruefeEintragung, pruefeFarbschlag,
+  pruefeKauf, pruefeName, pruefeRuhestand, pruefeSchwerpunktZiel, pruefeStart,
   pruefeTechnik, pruefeVerpaarung, pruefeVermittlung, ruhestaendler, schickeInRuhestand, stallDrachen, standardvergleich,
   startaussicht, stellePersonalEin, trageAusZuchtbuch, trageInZuchtbuchEin, uebeTechnik, vergleicheAussehen,
   verkaufeDrache, vermittleDrache, verpaareDrachen, verpaarungsvorschau, waehleImAusflug, weisePlanZu, weiter, werteStartAus,
@@ -672,20 +672,6 @@ export function erzeugeSpieler(profil: Spielerprofil, seed: number): Spieler {
     const waehleSelbst = (l: readonly Startaussicht[]) => [...l].sort((a, b) => selbstRang(b) - selbstRang(a))[0]!;
     let selbst = waehleSelbst(liste);
     // Schauvorbereitung für den selbst geführten Schaustart: ein Tag, zwei bei Meisterschaft oder höherer Liga.
-    if (selbst.veranstaltung.disziplin === 'schau') {
-      const wichtig = f.meisterschaft || selbst.veranstaltung.liga !== 'dorf';
-      const eierImNest = Object.values(s.eier).filter((e) => e.zustand === 'nest' && !s.zuwendung.tage.genutzt.some((t) => t.ziel === e.id)).length;
-      const zweiter = [5, 11, 17, 23].includes(f.wocheImJahr);
-      const tage = Math.min(wichtig ? 2 : 1, besondereTage(s).uebrig - eierImNest - (zweiter ? 0 : 1));
-      const id = selbst.drachenId;
-      for (let i = 0; i < tage; i++) {
-        if (pruefeSchauvorbereitung(s, id) !== null) break;
-        s = bereiteSchauVor(s, id).stand;
-        tue('tag', { tag: 'schauvorbereitung', drachenId: id });
-      }
-      liste = kandidaten(s);
-      selbst = liste.find((a) => a.drachenId === id) ?? waehleSelbst(liste);
-    }
     for (const a of [selbst, ...liste.filter((x) => x !== selbst)]) {
       const aussicht = startaussicht(s, a.veranstaltung.id, a.drachenId);
       if (aussicht.grund !== null || aussicht.einschaetzung === 'chancenlos') continue;
@@ -752,13 +738,6 @@ export function erzeugeSpieler(profil: Spielerprofil, seed: number): Spieler {
 
   function besondereTageNutzen(s0: Spielstand, tue: Tue): Spielstand {
     let s = s0;
-    // Brutpflege: jedes Ei im Nest einmal.
-    for (const e of Object.values(s.eier).filter((x) => x.zustand === 'nest')) {
-      if (s.zuwendung.tage.genutzt.some((t) => t.ziel === e.id)) continue;
-      if (pruefeBrutpflege(s, e.id) !== null) break;
-      s = pflegeBrut(s, e.id).stand;
-      tue('tag', { tag: 'brutpflege' });
-    }
     // Gegen Ende der Jahreszeit (ab ihrer fünften Woche) die übrigen Tage: Technik oder Ausflug.
     const wocheInSaison = (kalender(s.woche).wocheImJahr - 1) % 6;
     if (wocheInSaison < 4) return s;
@@ -811,15 +790,14 @@ export function erzeugeSpieler(profil: Spielerprofil, seed: number): Spieler {
     return s;
   }
 
-  /** Technik: begonnene zuerst, sonst die nützlichste der Disziplin (Artklasse und offene Klasse vor der Halle). */
+  /** Technik: begonnene zuerst, sonst eine der 3 dauerhaften Kampftechniken für erfahrene Kämpfer. */
   function waehleTechnik(s: Spielstand, drachen: readonly Drache[]): { drachenId: string; technikId: string } | null {
     const optionen: { drachenId: string; technikId: string; wert: number }[] = [];
     for (const d of drachen) {
-      const diszi = disziplin.get(d.id) ?? 'schau';
       for (const t of Object.values(TECHNIKEN)) {
-        if (t.anwendung.disziplin !== diszi || pruefeTechnik(s, d.id, t.id) !== null) continue;
+        if (pruefeTechnik(s, d.id, t.id) !== null) continue;
         const fortschritt = d.techniken?.[t.id] ?? 0;
-        optionen.push({ drachenId: d.id, technikId: t.id, wert: 2 * fortschritt + (t.anwendung.jahreszeit ? 0.5 : 1) + d.erfahrung[diszi] / 100 });
+        optionen.push({ drachenId: d.id, technikId: t.id, wert: 2 * fortschritt + 1 + d.erfahrung[t.anwendung.disziplin] / 100 });
       }
     }
     return optionen.sort((a, b) => b.wert - a.wert)[0] ?? null;

@@ -242,12 +242,12 @@ export const FENSTER: Eintrag[] = [
   ...([[1, 'ansage'], [1.7, 'wahl'], [2.6, 'ruhiges-auge'], [4, 'ausfuehrung'], [5, 'treffer']] as const).flatMap(([t, phase]): Eintrag[] => ([[1280, 720], [1920, 1080]] as [number, number][]).map(([b, h]) => [
     `68b-kampf-${phase}-${b}x${h}`, `?demo=kampf#/stadt?fenster=minispiel:erster&test=gut&halt=${t}`, [b, h], { minispiel: true },
   ])),
-  ['68c-kampf-finte', '?demo=start#/minispiele?spiel=kampf-flammengang&drache=ref:glutdrache&gegner=wyvern&seed=2&finte=0.45&test=mittel&halt=3.6', [1600, 900], { minispiel: true }],
+  ['68c-kampf-finte', '?demo=start#/minispiele?spiel=kampf&drache=ref:glutdrache&gegner=wyvern&seed=2&finte=0.45&test=mittel&halt=3.6', [1600, 900], { minispiel: true }],
   ['68d-kampf-ergebnis', '?demo=kampf#/kontor?fenster=ergebnis:letzter', [1600, 900], { aufklappen: 'details' }],
   ['68e-kampf-stall-schonung', '?demo=kampf#/stall'],
   ['68f-kampf-steckbrief-schonung', '?demo=kampf#/box/D1?fenster=steckbrief:D1'],
   ['68g-kampf-kampfring', '?demo=kampf#/trainingsplatz?fenster=anlage:kampfring'],
-  ['68h-kampf-uebungskampf', '?demo=kampf#/trainingsplatz?fenster=uebungslauf:D5:kampf-draengen~D4&test=gut&halt=2', [1600, 900], { minispiel: true }],
+  ['68h-kampf-uebungskampf', '?demo=kampf#/trainingsplatz?fenster=uebungslauf:D5:kampf-baender~D4&test=gut&halt=2', [1600, 900], { minispiel: true }],
   ['68i-kampf-technik', '?demo=kampf#/box/D5?fenster=technik:D5', [1600, 900], { zeige: '[data-techniken="kampf"]' }],
   // Arbeitswand im Kontor (ADR 0030, Vorführstand `kontor`): Übersicht der Pinnwand leer (nur der Festtag) und gefüllt,
   // Aktenschrank mit einem Rivalen ohne Akte, Dossier

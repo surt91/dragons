@@ -12,7 +12,7 @@ import {
   pruefeAusflug, pruefeExpedition, pruefeFertigen, pruefeRuhestand, pruefeSchwerpunktZiel, pruefeStart, pruefeTechnik,
   pruefeUebungslauf, pruefeVerpaarung, pruefeVermittlung, serialisiere, startaussicht, szeneMoeglich, unterwegs, verkaufeDrache,
   waehleImAusflug, werkbank, weiter, alleErfuellt, GLUECK_IDS, GLUECKSBRINGER, KUNDSCHAFTERIN_ID, PERSONAL_ENTWICKLUNG,
-  entlassePersonal, kundschafterStufe, pruefeEntlassen, pruefeFortbildung, pruefeVerkauf, pruefeSchauvorbereitung,
+  entlassePersonal, kundschafterStufe, pruefeEntlassen, pruefeFortbildung, pruefeVerkauf,
   schickeAufFortbildung, stellePersonalEin, neuesSpiel,
 } from '../../src/index.ts';
 import type { AusflugErgebnisDef, AusflugSzeneDef } from '../../src/spiel/daten/ausfluege.ts';
@@ -223,11 +223,10 @@ describe('Expeditionen', () => {
     expect(pruefeVerpaarung(weg, a, b)).toBe(grund);
     expect(pruefeAusflug(weg, a, 'wald')).toBe(grund);
     expect(pruefeSchwerpunktZiel(weg, { taetigkeit: 'trainieren', ziel: a, disziplin: 'rennen' })).toBe(grund);
-    expect(pruefeTechnik(weg, a, 'standhaltung')).toBe(grund);
+    expect(pruefeTechnik(weg, a, 'rammstoss')).toBe(grund);
     expect(pruefeUebungslauf(baueAus(weg, 'flugparcours'), a, { disziplin: 'rennen', strecke: 'sprint' })).toBe(grund);
     expect(pruefeVermittlung(weg, a)).toBe(grund);
     expect(pruefeRuhestand(weg, a)).toBe(grund);
-    expect(pruefeSchauvorbereitung(weg, a)).toBe(grund);
     expect(pruefeFertigen(mitGegenstaenden(weg, 'rohgranat'), 'ring', a)).toBe(grund);
     expect(() => verkaufeDrache(weg, a)).toThrow(grund);
     // Ein zweiter Drache kann nicht zugleich aufbrechen.

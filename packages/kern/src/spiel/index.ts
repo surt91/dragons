@@ -21,8 +21,8 @@ export {
   KRUG_BAUCH, FUEHRUNG, KEINE_HANDHABUNG, type Handhabung, type ZielForm, type BahnRegel, type RennstreckeDef,
   PROBEN_KULISSEN, GRAUSCHWINGE_KAMPF, PROBE, KARTE_LESEN, KARTE_LESEN_GRUENDE, GELAENDE, LANDMARKEN, HIMMELSRICHTUNGEN, type ProbenKulisse,
   type ProbenAufgabeDef, type ProbenDisziplin, type GelaendeId, type LandmarkeId, type Himmelsrichtung, type HinweisArt, type KartenDef,
-  KOMMANDOS, KOMMANDO, ZEICHEN, FEINE_ZEICHEN, AUFLOESUNG, RINGREGELN, KAMPF_STUFEN, KAMPF_LAGE, KAMPF_AUSSICHT, type KampfStufe, RINGREGEL_REIHENFOLGE, KAMPF, KAMPF_KO, KAMPFART_NAMEN, KAMPFART_REGEL, type KampfartRegelDef, KAMPF_PUNKTE, ANSAGE, KAMPF_TECHNIK,
-  type Kommando, type KommandoDef, type Zeichen, type FeinesZeichen, type PaarungDef, type RingregelDef, type KampfAttribut,
+  KOMMANDOS, KOMMANDO, ZEICHEN, FEINE_ZEICHEN, AUFLOESUNG, KAMPF_STUFEN, KAMPF_LAGE, KAMPF_AUSSICHT, type KampfStufe, KAMPF, KAMPF_KO, KAMPFART_NAMEN, KAMPFART_REGEL, type KampfartRegelDef, KAMPF_PUNKTE, ANSAGE, KAMPF_TECHNIK,
+  type Kommando, type KommandoDef, type Zeichen, type FeinesZeichen, type PaarungDef, type KampfAttribut,
 } from './daten/minispiele.ts';
 /** Minispiele, deren Ergebnis die Wertung ist (ADR 0021): die Logik von Rennen und Zielschießen ohne DOM. */
 export * as rennlauf from './minispiele/rennlauf.ts';
@@ -60,7 +60,7 @@ export {
 export { anwesendeTieraerztin, blessurChance, blessurWochen, ziehBlessur, mitBlessur } from './blessur.ts';
 export { EI_SCHALE, EI_MUSTER, EI_FORM, EI_ZEICHNUNG } from './daten/eier.ts';
 export {
-  BESONDERE_TAGE, TECHNIKEN, TECHNIK, MEISTERTECHNIK, LEHRAUFTRAG, SCHAUVORBEREITUNG, BRUTPFLEGE_TAG, TAG_TEXTE, type TechnikDef,
+  BESONDERE_TAGE, TECHNIKEN, TECHNIK, MEISTERTECHNIK, LEHRAUFTRAG, TAG_TEXTE, type TechnikDef,
   type TechnikAnwendung, type TechnikLernweg, type TechnikWirkungDef,
 } from './daten/zuwendung.ts';
 export {
@@ -153,9 +153,9 @@ export {
   type Zuwendungsplan, type ZuwendungsPlatz, type MoeglicheZuwendung, type MoeglicherSchwerpunkt, type MoeglicherTag,
 } from './zuwendung.ts';
 export {
-  besondereTage, pruefeBesondererTag, pruefeBrutpflege, pflegeBrut, pruefeSchauvorbereitung, bereiteSchauVor,
+  besondereTage, pruefeBesondererTag,
   pruefeTechnik, uebeTechnik, technikInfo, pruefeVergessen, vergesseTechnik, gelernteTechniken, technikWirkung,
-  technikWirkt, vorbereitungsFaktor, technikMentor, technikTage, lehrauftragFuer, belegteTechnikPlaetze,
+  technikWirkt, technikMentor, technikTage, lehrauftragFuer, belegteTechnikPlaetze,
   type BesondereTage, type TagErgebnis, type TechnikInfo, type TechnikLernart,
 } from './besondere-tage.ts';
 export {
@@ -230,7 +230,7 @@ export {
 } from './aufzucht.ts';
 export {
   veranstaltungenInWoche, kalenderVorschau, veranstaltung, festtag, festtagInWoche, festtageImJahr, naechsterFesttag,
-  festtagVorschau, artklasse, rennart, zielbahnVon, ringregelVon, imWettbewerb, wettbewerbImAkkusativ, type Veranstaltung, type Festtag,
+  festtagVorschau, artklasse, rennart, zielbahnVon, imWettbewerb, wettbewerbImAkkusativ, type Veranstaltung, type Festtag,
 } from './festtage.ts';
 export {
   rassestandard, standardtreue, standardvergleich, vergleicheAussehen, idealPhaenotyp, idealstandardVon, standardArtVon,

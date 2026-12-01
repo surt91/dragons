@@ -481,11 +481,11 @@ export function waehleImAusflug(
   // Entdeckung des alten Gewölbes hinter der Trophäenzimmer-Vertäfelung beim allerersten Bannstück (ADR 0032).
   if (erstesBannstueckGefunden) {
     s = schreibeBrief(s, {
-      art: 'verband',
+      art: 'mitteilung',
       absender: 'Notiz aus dem Trophäenzimmer',
       betreff: 'Hinter der Vertäfelung: das alte Gewölbe',
       text: fuelleText(
-        'Als du das kalte Bannstück ins Trophäenzimmer bringst, wird {name} an der hinteren Holztäfelung unruhig und spürt einen kühlen Luftzug. Hinter einem losen Wandpaneel kommt eine vergessene, eisenbeschlagene Pforte zum Vorschein.\n\nSie führt hinab in ein altes Bruchsteingewölbe unter dem Herrenhaus, das nach hinten in eine hohe Sandsteinkaverne im Hang übergeht. Hoch oben dringt durch eine schmale, überwachsene Felsspalte ein schräger Lichtstrahl auf ein breites Steinpodest – davor warten sieben leere Steinsockel. Links versperrt ein schweres Eisengitter einen abgestützten Höhlenstollen, rechts eine alte Eichentür eine verschlossene Nebenkammer.\n\nDas erste Bannstück hat auf seinem Sockel Platz gefunden.',
+        'Als du das erste Bannstück ins Trophäenzimmer bringst, wird {name} an der Holztäfelung unruhig. Hinter einem losen Paneel kommt eine alte Pforte zum Vorschein.\n\nSie führt hinab in ein Bruchsteingewölbe mit Sandsteinkaverne unter dem Herrenhaus: vor dem Podest warten sieben Sockel, flankiert von Eisengitter und Eichentür. Das Bannstück hat seinen Platz gefunden.',
         d,
       ),
     });

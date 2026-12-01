@@ -2,11 +2,11 @@ import { describe, expect, it } from 'vitest';
 import {
   ARTKLASSEN, GAST_GESTUETE, TEILNEHMER, NPC_ARTWERTE, NPC_FELD, RIVALEN, aushaengeschild, aushaengeschilderImFeld, RENNKLASSE_REIHENFOLGE, SELTENE_ARTEN, SPIEL_ART, SPIEL_ARTEN, type Spielstand, VERBREITETE_ARTEN,
   ausdruecken, bereiteStartVor, deckkatalog, deckruedenDerSaison, erzeugeZufall, festtageImJahr, gegnerfeld, gelegeSpanne, genotyp,
-  hauptart, istFlugfaehig, kreuzbarkeit, neuesSpiel, pruefeStart, pruefeTechnik, pruefeVerpaarung, rassestandard, rennwert, standardtreue,
-  standardvergleich, veranstaltungFuer, werteStartAus, zielwert,
+  hauptart, istFlugfaehig, kreuzbarkeit, neuesSpiel, pruefeLehrauftrag, pruefeStart, pruefeVerpaarung, rassestandard, rennwert, standardtreue,
+  standardvergleich, stellePersonalEin, veranstaltungFuer, werteStartAus, zielwert,
 } from '../../src/index.ts';
 import { frischesAngebot } from '../../src/spiel/markt.ts';
-import { OHNE_GRAD, fuegeTierHinzu, leeresGestuet } from './hilfen.ts';
+import { OHNE_GRAD, fuegeTierHinzu, leeresGestuet, reich } from './hilfen.ts';
 
 /** Ruf, ab dem eine seltene Art bei Händler und Deckkatalog erscheint. */
 function abRuf(art: 'lindwurm' | 'himmelsdrache'): number {
@@ -111,8 +111,9 @@ describe('Himmelsdrache: fliegt ohne Flügel (ADR 0029)', () => {
     expect(veranstaltungFuer(s, fest.id, 'dorf', 'rennen', hd.id)!.rennklasse).toBe('flug');
     const boden = fest.veranstaltungen.find((v) => v.liga === 'dorf' && v.rennklasse === 'boden')!;
     expect(pruefeStart(s, boden.id, hd.id)).toMatch(/startet im Flugrennen/);
-    expect(pruefeTechnik(s, hd.id, 'thermikflug')).toBeNull();
-    expect(pruefeTechnik(s, hd.id, 'geroellgang')).toMatch(/nur im Bodenrennen/);
+    const mitCoach = stellePersonalEin({ ...reich(s), gebaeude: { ...s.gebaeude, flugparcours: 2 } }, 'flugjockey-wendel');
+    expect(pruefeLehrauftrag(mitCoach, 'flugjockey-wendel', hd.id, 'sogflug')).toBeNull();
+    expect(pruefeLehrauftrag(mitCoach, 'flugjockey-wendel', hd.id, 'langerAtem')).toMatch(/nur im Bodenrennen/);
   });
 
   it('weder nutzlos noch übermächtig: im Flugrennen zwischen Funkendrache und Wyvern, auf der Langstrecke stark; Weitziele liegen ihm', () => {

@@ -79,7 +79,7 @@ import {
   DISZIPLINEN, type Disziplin, GERAETE, type GeraetId, type PartnerArt, SPIEL_ART, type SpielArt, type Spielstand, type StartErgebnis, type Zeitraumbericht, baueAus, behalteJungtier, benenneDrache,
   RIVALEN, RIVALEN_MIT_GESICHT, type RivaleId, aushaengeschilderImFeld, deckruedAusKatalog, feldBesetzung, merkeRivalenBegegnungen, rivaleBegegnet, veranstaltung, bereiteStartVor, bestaetigeZuwendung, kalender, bruteAus, bruthausInfo, deckkatalog, eigeneDrachen, festtagInWoche, freieBoxen,
   freieZuchtbuchPlaetze, gibEiAb, kaufeDrache, kaufeGeraet, istZuchtreif, kinderstubeInfo, lebensphase, markiereGelesen, naechsteWoche,
-  neuesSpiel, pflegeBrut, pruefeAusbrueten, pruefeEintragung, pruefeKauf, pruefeStart, pruefeVerpaarung, setzeSchwerpunkt, stallDrachen,
+  neuesSpiel, pruefeAusbrueten, pruefeEintragung, pruefeKauf, pruefeStart, pruefeVerpaarung, setzeSchwerpunkt, stallDrachen,
   standardArtVon, stellePersonalEin, KUNDSCHAFTERIN_ID, type AusflugszielId, type GeruechtId, type ProbenAusfuehrung, ausflugsProbe, beginneAusflug, besondereTage,
   kaufeGegenstand, pruefeAusflug, schatzkarte, waehleImAusflug, brecheAuf, fertige, gebaeudeStufe, istUnterwegs, pruefeExpedition, werkbank, LEHRAUFTRAG, ausstellbareStuecke, BESONDERE_FUNDSTUECKE, erinnerungen, type FundstueckId, haengeAuf, legeInsLager, nimmFundstueckAuf, stelleAuf, widmeGedenktafel, TECHNIKEN, beginneLehrauftrag, lehrauftraege, pruefeLehrauftrag, veranstaltungFuer, trageInZuchtbuchEin, verpaareDrachen, vermittleDrache, werteStartAus, zuchtbuch, zuwendungsplan, mitBlessur, pruefeTechnik, uebeTechnik, ligaGegner, type Liga, type Veranstaltung, nennungen, belegtNennung, DISZIPLIN,
   auftraegeVon, type Deckanfrage, type Lieferauftrag,
@@ -126,9 +126,7 @@ function start(): Demo {
 }
 
 function schlupf(seed: number = DEMO_SEED): Demo {
-  let s = bestaetigeZuwendung(neuesSpiel(seed));
-  const ei = Object.keys(s.eier)[0];
-  if (ei) s = versuche(s, (x) => pflegeBrut(x, ei).stand);
+  const s = bestaetigeZuwendung(neuesSpiel(seed));
   let r = woche(s);
   r = woche(r.stand);
   return { stand: r.stand, bericht: r.bericht };

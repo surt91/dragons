@@ -4,7 +4,7 @@
  */
 import { SPIEL_ARTEN, type SpielArt } from './arten.ts';
 import type {
-  Bindungsstufe, Disziplin, EigenheitId, Jahreszeit, Leistungsattribut, Liga, Rennklasse, Ringregel, Streckenprofil, Zielbahn,
+  Bindungsstufe, Disziplin, EigenheitId, Jahreszeit, Leistungsattribut, Liga, Rennklasse, Streckenprofil, Zielbahn,
 } from '../id-typen.ts';
 
 /** Grammatisches Geschlecht des Disziplinnamens: „die Schau“, „das Rennen“, „der Kampf“. */
@@ -27,8 +27,6 @@ export interface DisziplinDef {
    * Lampenfieber und Eigensinn wirken in jeder Disziplin (`EIGENHEIT_WIRKUNG`, `BINDUNG`).
    */
   readonly eigenheit: { readonly id: EigenheitId; readonly o: number } | null;
-  /** Wirkt die Schauvorbereitung (`SCHAUVORBEREITUNG`) auf den Basiswert? */
-  readonly schauvorbereitung: boolean;
   /**
    * Wie die Disziplin in der Jahreswertung wertet (`feld`: eine Rangliste; `liga`: Tabellenführung der Kampfliga).
    * Für einzelne Veranstaltungen (z. B. das Kampfturnier in Woche 11) gilt `Veranstaltung.modus` / `WETTBEWERBSMODUS`.
@@ -71,10 +69,10 @@ export const WETTBEWERBSMODUS = {
  * es der Compiler. `coach` ist die Berufsbezeichnung für die Anzeige (die App liest sie noch nicht).
  */
 export const DISZIPLIN = {
-  schau: { genus: 'f', coach: 'Schau-Handler', eigenheit: { id: 'angeber', o: 0.02 }, schauvorbereitung: true, modus: 'feld' },
-  rennen: { genus: 'n', coach: 'Flugjockey', eigenheit: { id: 'draufgaenger', o: 0.02 }, schauvorbereitung: false, modus: 'feld' },
-  zielschiessen: { genus: 'n', coach: 'Schießmeister', eigenheit: { id: 'scharfschuetze', o: 0.02 }, schauvorbereitung: false, modus: 'feld' },
-  kampf: { genus: 'm', coach: 'Arenameister', eigenheit: { id: 'kaempferherz', o: 0.02 }, schauvorbereitung: false, modus: 'liga' },
+  schau: { genus: 'f', coach: 'Schau-Handler', eigenheit: { id: 'angeber', o: 0.02 }, modus: 'feld' },
+  rennen: { genus: 'n', coach: 'Flugjockey', eigenheit: { id: 'draufgaenger', o: 0.02 }, modus: 'feld' },
+  zielschiessen: { genus: 'n', coach: 'Schießmeister', eigenheit: { id: 'scharfschuetze', o: 0.02 }, modus: 'feld' },
+  kampf: { genus: 'm', coach: 'Arenameister', eigenheit: { id: 'kaempferherz', o: 0.02 }, modus: 'liga' },
 } as const satisfies Readonly<Record<Disziplin, DisziplinDef>>;
 
 /**

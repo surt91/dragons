@@ -13,7 +13,7 @@
 declare const process: { readonly argv: readonly string[] };
 declare const console: { log(...werte: unknown[]): void };
 
-import { NPC_ARTWERTE, RINGREGEL_REIHENFOLGE, SPIEL_ARTEN, type Kampfattribute, type SpielArt, kampf, ligaausgangAus, probeKampfaufgabe } from '../src/index.ts';
+import { NPC_ARTWERTE, SPIEL_ARTEN, type Kampfattribute, type SpielArt, kampf, ligaausgangAus, probeKampfaufgabe } from '../src/index.ts';
 
 const zahl = (name: string, vorgabe: number): number => {
   const i = process.argv.indexOf(name);
@@ -46,26 +46,23 @@ const leer = (): Messung => ({ siege: 0, n: 0, gaenge: 0, stand: 0, finten: 0, l
 
 function messe(eigen: SpielArt, gegner: SpielArt, faktor = 1): Record<Pilotname, Messung> {
   const m = Object.fromEntries(PILOTEN.map((p) => [p, leer()])) as Record<Pilotname, Messung>;
-  const regeln = KO ? [null] as const : RINGREGEL_REIHENFOLGE;
-  const anzahl = KO ? SEEDS * RINGREGEL_REIHENFOLGE.length : SEEDS;
-  for (const ringregel of regeln) {
-    for (let seed = 1; seed <= anzahl; seed++) {
-      const a = probeKampfaufgabe({
-        seed, ringregel, eigen: schwaecher(NPC_ARTWERTE[eigen], faktor), gegnerart: gegner, fuehrung: FUEHRUNG,
-        ...(KO ? { art: 'ko' as const } : {}),
-      });
-      for (const p of PILOTEN) {
-        const z = kampf.simuliereKampf(a, pilot(p, seed * 7 + 1));
-        const x = m[p];
-        x.n++;
-        if (z.ergebnis!.sieger === 'eigen') x.siege++;
-        const ausgang = ligaausgangAus({ eigen: z.eigen.baender, gegner: z.gegner.baender });
-        if (ausgang === 'sieg') x.ligaSiege++;
-        if (ausgang === 'unentschieden') x.unentschieden++;
-        x.gaenge += z.gaenge.length;
-        x.stand += z.gaenge.filter((g) => g.ausgang === 'standgehalten' || g.ausgang === 'abgewartet').length;
-        x.finten += z.gaenge.filter((g) => g.finte).length;
-      }
+  const anzahl = SEEDS * 3;
+  for (let seed = 1; seed <= anzahl; seed++) {
+    const a = probeKampfaufgabe({
+      seed, eigen: schwaecher(NPC_ARTWERTE[eigen], faktor), gegnerart: gegner, fuehrung: FUEHRUNG,
+      ...(KO ? { art: 'ko' as const } : {}),
+    });
+    for (const p of PILOTEN) {
+      const z = kampf.simuliereKampf(a, pilot(p, seed * 7 + 1));
+      const x = m[p];
+      x.n++;
+      if (z.ergebnis!.sieger === 'eigen') x.siege++;
+      const ausgang = ligaausgangAus({ eigen: z.eigen.baender, gegner: z.gegner.baender });
+      if (ausgang === 'sieg') x.ligaSiege++;
+      if (ausgang === 'unentschieden') x.unentschieden++;
+      x.gaenge += z.gaenge.length;
+      x.stand += z.gaenge.filter((g) => g.ausgang === 'standgehalten' || g.ausgang === 'abgewartet').length;
+      x.finten += z.gaenge.filter((g) => g.finte).length;
     }
   }
   return m;
@@ -83,8 +80,8 @@ const zeile = (titel: string, m: Record<Pilotname, Messung>): string => (LIGA
   : `| ${titel.padEnd(28)} | ${PILOTEN.map((p) => pz(m[p])).join(' | ')} | ${(m.aufmerksam.gaenge / m.aufmerksam.n).toFixed(1)} | ${(m.aufmerksam.stand / m.aufmerksam.n).toFixed(1)} |`);
 
 console.log(LIGA
-  ? `Seeds ${SEEDS} je Ringregel, Gegner führt mit ${FUEHRUNG}. Sieg / Unentschieden / Niederlage in % nach Bändern (Zufall | sauber | aufmerksam | bestmöglich), Gänge und Gänge ohne Band (aufmerksam)\n`
-  : `Seeds ${SEEDS} je Ringregel, Gegner führt mit ${FUEHRUNG}. Siege in % (Zufall | sauber | aufmerksam | bestmöglich), Gänge und Gänge ohne Band (aufmerksam)\n`);
+  ? `Seeds ${SEEDS * 3}, Gegner führt mit ${FUEHRUNG}. Sieg / Unentschieden / Niederlage in % nach Bändern (Zufall | sauber | aufmerksam | bestmöglich), Gänge und Gänge ohne Band (aufmerksam)\n`
+  : `Seeds ${SEEDS * 3}, Gegner führt mit ${FUEHRUNG}. Siege in % (Zufall | sauber | aufmerksam | bestmöglich), Gänge und Gänge ohne Band (aufmerksam)\n`);
 console.log('| Paarung | Zufall | sauber | aufmerksam | ideal | Gänge | ohne Band |');
 console.log('|---|---|---|---|---|---|---|');
 const alleKaempfe = leer();

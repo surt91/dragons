@@ -23,7 +23,7 @@ import {
   ASSISTENZ_P, SCHAU, TAGESFORM_JE_ERSCHOEPFUNG, TEILNEHMER, WETTBEWERBSMODUS,
 } from './daten/wettbewerb.ts';
 import { bindungsstufe, bindungsstufeDef, erfahrungsFaktor, saisonSchluessel, stimmungDef } from './drachenleben.ts';
-import { type Veranstaltung, rennart, ringregelVon, zielbahnVon } from './festtage.ts';
+import { type Veranstaltung, rennart, zielbahnVon } from './festtage.ts';
 import { type Handhabung, KAMPF, KAMPF_KO } from './daten/minispiele.ts';
 import { STELLGROESSEN, type Stellwerte } from './daten/schwierigkeit.ts';
 import { gegnerFuehrungHoechstens, gegnerStaerke, stellwerte } from './stellwerte.ts';
@@ -45,8 +45,7 @@ import type { Zielschiessaufgabe } from './zielschiessen.ts';
 import {
   altersfaktor, aussehenVon, auspraegung, festerZufall, glanzAuspraegung, kalender, phaenotypVon, symmetrieAuspraegung, zufallsname,
 } from './grundlagen.ts';
-import { technikWirkung, vorbereitungsFaktor } from './besondere-tage.ts';
-import { TECHNIK } from './daten/zuwendung.ts';
+import { technikWirkung } from './besondere-tage.ts';
 import { idealPhaenotyp, standardtreue } from './standard.ts';
 import { SPIEL_ART, SPIEL_ARTEN, type SpielArt, VERBREITETE_ARTEN } from './daten/arten.ts';
 import {
@@ -66,15 +65,11 @@ export interface Basiswert {
   readonly erfahrung: number;
   /** Altersfaktor (1 bis zum 14. Lebensjahr, dann sinkend) – wirkt in jeder Disziplin. */
   readonly alter: number;
-  /** Faktor aus gelernten Übungstechniken, die hier wirken (+2 % je Technik, ADR 0013). */
-  readonly technik: number;
   /**
-   * Handhabung im Minispiel aus gelernten Meistertechniken, die hier wirken (ADR 0022). Ihr `korridorO` läuft hier nur mit;
-   * in der Schau wirkt er über den Einfluss der Technik (`korridorEinfluesse`).
+   * Handhabung im Minispiel aus gelernten Meister- und Kampftechniken, die hier wirken (ADR 0022, ADR 0037). Ihr
+   * `korridorO` läuft hier nur mit; in der Schau wirkt er über den Einfluss der Technik (`korridorEinfluesse`).
    */
   readonly handhabung: Handhabung;
-  /** Faktor aus der Schauvorbereitung für diesen Festtag (+2 % je Tag). */
-  readonly vorbereitung: number;
 }
 
 /** Schauwert aus den Teilwerten (ohne Tagesform, Erfahrung und Alter): gewichtete Summe · Präsentationsbonus. */
@@ -108,8 +103,7 @@ export function basiswert(d: Drache, v: Veranstaltung, woche: number, phaenotyp:
   const tagesform = Math.round((1 - TAGESFORM_JE_ERSCHOEPFUNG * d.erschoepfung) * stimmungDef(d.stimmung).tagesform * 10000) / 10000;
   const technik = technikWirkung(d, v);
   const faktoren = {
-    tagesform, erfahrung: erfahrungsFaktor(d.erfahrung[v.disziplin]), technik: technik.faktor, handhabung: technik.handhabung,
-    vorbereitung: vorbereitungsFaktor(d, v),
+    tagesform, erfahrung: erfahrungsFaktor(d.erfahrung[v.disziplin]), handhabung: technik.handhabung,
   };
   switch (v.disziplin) {
     case 'rennen': return rennBasiswert(d, v, woche, phaenotyp, faktoren);
@@ -120,7 +114,7 @@ export function basiswert(d: Drache, v: Veranstaltung, woche: number, phaenotyp:
   }
 }
 
-type Faktoren = Pick<Basiswert, 'tagesform' | 'erfahrung' | 'technik' | 'handhabung' | 'vorbereitung'>;
+type Faktoren = Pick<Basiswert, 'tagesform' | 'erfahrung' | 'handhabung'>;
 
 function rennBasiswert(d: Drache, v: Veranstaltung, woche: number, phaenotyp: Phaenotyp, f: Faktoren): Basiswert {
   // Der Altersfaktor steckt hier schon in der Ausprägung der Rennattribute.
@@ -136,7 +130,7 @@ function rennBasiswert(d: Drache, v: Veranstaltung, woche: number, phaenotyp: Ph
   const { strecke, rennklasse } = rennart(v);
   const b = rennwert(werte, strecke, rennklasse);
   return {
-    basiswert: runde(Math.max(1, b * f.tagesform * f.erfahrung * f.technik)), werte, alter: altersfaktor(d, woche, phaenotyp), ...f,
+    basiswert: runde(Math.max(1, b * f.tagesform * f.erfahrung)), werte, alter: altersfaktor(d, woche, phaenotyp), ...f,
   };
 }
 
@@ -152,7 +146,7 @@ function schauBasiswert(d: Drache, v: Veranstaltung, woche: number, phaenotyp: P
   // Die Schau altert (ADR 0011): Glanz und Kondition lassen nach wie die Rennleistung.
   const alter = altersfaktor(d, woche, phaenotyp);
   return {
-    basiswert: runde(Math.max(1, schauwert(werte, d.praesentation) * f.tagesform * f.erfahrung * alter * f.technik * f.vorbereitung)),
+    basiswert: runde(Math.max(1, schauwert(werte, d.praesentation) * f.tagesform * f.erfahrung * alter)),
     werte, alter, ...f,
   };
 }
@@ -173,7 +167,7 @@ function zielBasiswert(d: Drache, v: Veranstaltung, woche: number, phaenotyp: Ph
   const werte = zielwerteVon(d, woche, phaenotyp);
   const b = zielwert(werte, zielbahnVon(v));
   return {
-    basiswert: runde(Math.max(1, b * f.tagesform * f.erfahrung * f.technik)), werte, alter: altersfaktor(d, woche, phaenotyp), ...f,
+    basiswert: runde(Math.max(1, b * f.tagesform * f.erfahrung)), werte, alter: altersfaktor(d, woche, phaenotyp), ...f,
   };
 }
 
@@ -182,7 +176,7 @@ function kampfBasis(d: Drache, woche: number, phaenotyp: Phaenotyp, f: Faktoren)
   const werte = kampfattributeVon(d, woche, phaenotyp);
   const b = kampfBasiswert(kampfwerte(werte));
   return {
-    basiswert: runde(Math.max(1, b * f.tagesform * f.erfahrung * f.technik)), werte, alter: altersfaktor(d, woche, phaenotyp), ...f,
+    basiswert: runde(Math.max(1, b * f.tagesform * f.erfahrung)), werte, alter: altersfaktor(d, woche, phaenotyp), ...f,
   };
 }
 
@@ -231,16 +225,14 @@ function korridorMitO(b: number, verschiebung: number): Korridor {
  * Meistertechniken ändern die Handhabung im Minispiel (`handhabung`); die der Schau verschiebt dazu die Obergrenze.
  */
 export interface KorridorEinfluss {
-  readonly quelle: 'bindung' | 'eigenheit' | 'technik' | 'vorbereitung';
+  readonly quelle: 'bindung' | 'eigenheit' | 'technik';
   /** Bei unbekannten Eigenheiten „unbekannte Eigenheit“. */
   readonly text: string;
   /** Verschiebung von o (0,02 = +2 Prozentpunkte). */
   readonly o: number;
-  /** Anteil auf den Basiswert (0,02 = +2 %) – nur Techniken und Schauvorbereitung (schon im Basiswert enthalten). */
-  readonly basis?: number;
   /** Beteiligte Eigenheit (auch wenn sie noch unbekannt ist – nicht anzeigen). */
   readonly eigenheit?: EigenheitId;
-  /** Meistertechnik: was sie im Minispiel ändert, in Worten (z. B. „Ein Schnellstoß kostet weniger Kraft.“). */
+  /** Technik: was sie im Minispiel ändert, in Worten (z. B. „Ein Schnellstoß kostet weniger Kraft.“). */
   readonly handhabung?: string;
 }
 
@@ -266,20 +258,8 @@ export function korridorEinfluesse(stand: Spielstand, d: Drache, v: Veranstaltun
   if (bindungsstufe(d.bindung) === 'verbunden' || bindungsstufe(d.bindung) === 'seelenband') eigen('eigensinnig', BINDUNG.eigensinnigKorridorO);
   for (const t of technikWirkung(d, v).techniken) {
     const w = t.wirkung;
-    switch (w.art) {
-      case 'basiswert':
-        einfluesse.push({ quelle: 'technik', text: `Technik „${t.name}“`, o: 0, basis: TECHNIK.bonus });
-        break;
-      case 'handhabung':
-        einfluesse.push({ quelle: 'technik', text: `Meistertechnik „${t.name}“`, o: w.handhabung.korridorO ?? 0, handhabung: w.text });
-        break;
-      default:
-        w satisfies never;
-    }
-  }
-  const vorbereitung = vorbereitungsFaktor(d, v) - 1;
-  if (vorbereitung > 0) {
-    einfluesse.push({ quelle: 'vorbereitung', text: `Schauvorbereitung, ${d.schauvorbereitung!.tage} ${d.schauvorbereitung!.tage === 1 ? 'Tag' : 'Tage'}`, o: 0, basis: Math.round(vorbereitung * 1000) / 1000 });
+    const prefix = t.lernweg.weg === 'lehrauftrag' ? 'Meistertechnik' : 'Technik';
+    einfluesse.push({ quelle: 'technik', text: `${prefix} „${t.name}“`, o: w.handhabung.korridorO ?? 0, handhabung: w.text });
   }
   return einfluesse;
 }
@@ -781,7 +761,7 @@ export function startbedingungen(
       const werte = startKampfwerte(basis, d, woche, o, ph);
       const g = kampfwahl(seed, v, woche, w, kampf);
       const art = v.kampfart ?? (WETTBEWERBSMODUS[v.modus].ko ? 'ko' : 'baender');
-      const aufgabe = eigeneKampfaufgabe(seed, schuetze, ringregelVon(v), werte, basis.handhabung, g.ansager, art);
+      const aufgabe = eigeneKampfaufgabe(seed, schuetze, werte, basis.handhabung, g.ansager, art);
       return { basis, korridor: null, aufgabe: { disziplin: 'kampf', aufgabe, bezug: kampfbezug(aufgabe), gegner: g.gegner } };
     }
     default: return v.disziplin satisfies never;
@@ -838,9 +818,9 @@ function kampfwahl(
   }
 }
 
-/** Kampfwerte eines eigenen Drachen: Wucht mit Tagesform, Erfahrung, Techniken und Verschiebung o (Bindung, Eigenheiten). */
+/** Kampfwerte eines eigenen Drachen: Wucht mit Tagesform, Erfahrung und Verschiebung o (Bindung, Eigenheiten). */
 export function startKampfwerte(basis: Basiswert, d: Drache, woche: number, o: number, ph: Phaenotyp = phaenotypVon(d)) {
-  return kampfwerte(kampfattributeVon(d, woche, ph), basis.tagesform * basis.erfahrung * basis.technik * (1 + o));
+  return kampfwerte(kampfattributeVon(d, woche, ph), basis.tagesform * basis.erfahrung * (1 + o));
 }
 
 /** Fahrwerte eines eigenen Drachen im Rennen: Tempo aus Basiswert und Verschiebung o (Bindung, Eigenheiten), Handhabung. */
@@ -848,9 +828,9 @@ export function startFahrwerte(basis: Basiswert, v: Pick<Veranstaltung, 'id' | '
   return fahrwerte(basis.werte, basis.basiswert * (1 + o), rennart(v).rennklasse, basis.handhabung);
 }
 
-/** Zielwerte eines eigenen Drachen im Zielschießen: mit Tagesform, Erfahrung, Techniken und Verschiebung o, höchstens 100. */
+/** Zielwerte eines eigenen Drachen im Zielschießen: mit Tagesform, Erfahrung und Verschiebung o, höchstens 100. */
 export function startZielwerte(basis: Basiswert, d: Drache, woche: number, o: number, ph: Phaenotyp = phaenotypVon(d)): Zielwerte {
-  const f = basis.tagesform * basis.erfahrung * basis.technik * (1 + o);
+  const f = basis.tagesform * basis.erfahrung * (1 + o);
   const w = (x: number) => Math.max(0, Math.min(100, Math.round(x * f * 10) / 10));
   const z = zielwerteVon(d, woche, ph);
   return {

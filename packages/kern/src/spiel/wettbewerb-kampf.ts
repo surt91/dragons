@@ -16,13 +16,13 @@ import { type Handhabung, KAMPF, KAMPF_KO, KOMMANDO, KOMMANDOS, type Kommando, A
 import { type Kampfattribute, type Ligaausgang, NPC_ARTWERTE, NPC_FELD, type RivaleId } from './daten/wettbewerb.ts';
 import type { SpielArt } from './daten/arten.ts';
 import { erfahrungsFaktor } from './drachenleben.ts';
-import { type Veranstaltung, ringregelVon } from './festtage.ts';
+import { type Veranstaltung } from './festtage.ts';
 import type { Ligapaarung, Ligateam } from './kampfliga-plan.ts';
 import { auspraegung, festerZufall, phaenotypVon } from './grundlagen.ts';
 import {
   type Kaempfer, type Kampfaufgabe, type Kampfwerte, type Neigung, erzeugePilot, koSieger, simuliereKampf,
 } from './minispiele/kampf.ts';
-import type { Drache, Kampfart, Liga, Ringregel } from './typen.ts';
+import type { Drache, Kampfart, Liga } from './typen.ts';
 import { aufgabenSeed } from './wettbewerb-leistung.ts';
 import { rundeErgebnis } from './wettbewerb-einheit.ts';
 
@@ -160,7 +160,7 @@ export function gastkaempfer(seed: number, liga: Liga, schluessel: string, mitte
 
 /** Ergebnis eines Kampfs zwischen zwei Gegnern: der erste antwortet, der zweite sagt an; dazu Bänder bzw. LP am Ende. */
 export function npcKampf(
-  seed: number, ringregel: Ringregel | null, schluessel: string, antwortet: KampfNpc, sagtAn: KampfNpc, fuehrungHoechstens: number, mitTagesform: boolean,
+  seed: number, schluessel: string, antwortet: KampfNpc, sagtAn: KampfNpc, fuehrungHoechstens: number, mitTagesform: boolean,
   ko?: { readonly antwortetHoeherGesetzt: boolean },
 ): {
   readonly antwortet: number;
@@ -172,7 +172,7 @@ export function npcKampf(
   readonly sieger?: 'antwortet' | 'sagtAn';
 } {
   const a: Kampfaufgabe = {
-    ringregel, seed: aufgabenSeed(seed, `kampf:${schluessel}`),
+    seed: aufgabenSeed(seed, `kampf:${schluessel}`),
     eigen: kaempfer(npcKampfwerte(antwortet, mitTagesform), OHNE_TECHNIK),
     gegner: npcAnsager(seed, sagtAn, fuehrungHoechstens, mitTagesform),
     ...(ko ? { art: 'ko' as const } : {}),
@@ -206,7 +206,6 @@ export function ligaFeld(
   seed: number, v: Veranstaltung, mitglieder: readonly RivaleId[], paarungen: readonly Ligapaarung[], npcs: readonly KampfNpc[], gast: KampfNpc,
   fuehrungHoechstens: number,
 ): LigaNpcErgebnis[] {
-  const ringregel = ringregelVon(v);
   const index = (t: RivaleId) => mitglieder.indexOf(t);
   const neu: (LigaNpcErgebnis | undefined)[] = npcs.map(() => undefined);
   const teamIndex = (t: Ligateam): number | null => {
@@ -220,8 +219,8 @@ export function ligaFeld(
     const j = index(p.sagtAn);
     const schluessel = `${v.id}:${i ?? 'gast'}:${j}`;
     const a = i === null ? gast : npcs[i]!;
-    const ohne = npcKampf(seed, ringregel, schluessel, a, npcs[j]!, fuehrungHoechstens, false);
-    const mit = npcKampf(seed, ringregel, schluessel, a, npcs[j]!, fuehrungHoechstens, true);
+    const ohne = npcKampf(seed, schluessel, a, npcs[j]!, fuehrungHoechstens, false);
+    const mit = npcKampf(seed, schluessel, a, npcs[j]!, fuehrungHoechstens, true);
     neu[j] = { erwartet: ohne.sagtAn, ergebnis: mit.sagtAn, ligakampf: { baender: { eigen: mit.baender.sagtAn, gegner: mit.baender.antwortet } } };
     if (i !== null) neu[i] = { erwartet: ohne.antwortet, ergebnis: mit.antwortet, ligakampf: { baender: { eigen: mit.baender.antwortet, gegner: mit.baender.sagtAn } } };
   }
@@ -230,10 +229,10 @@ export function ligaFeld(
 
 /** Kampfaufgabe des eigenen Drachen gegen einen Gegner (seine Kampfwerte, seine Handhabung). */
 export function eigeneKampfaufgabe(
-  seed: number, schluessel: string, ringregel: Ringregel | null, werte: Kampfwerte, handhabung: Handhabung, gegner: Kampfaufgabe['gegner'],
+  seed: number, schluessel: string, werte: Kampfwerte, handhabung: Handhabung, gegner: Kampfaufgabe['gegner'],
   art?: Kampfart,
 ): Kampfaufgabe {
-  return { ringregel, seed: aufgabenSeed(seed, `kampf:${schluessel}`), eigen: kaempfer(werte, handhabung), gegner, ...(art ? { art } : {}) };
+  return { seed: aufgabenSeed(seed, `kampf:${schluessel}`), eigen: kaempfer(werte, handhabung), gegner, ...(art ? { art } : {}) };
 }
 
 /**
@@ -253,7 +252,7 @@ export function eigenerAnsager(
  * fintet (sonst aus dem Seed gezogen), damit sich Finten gezielt ausprobieren lassen.
  */
 export function probeKampfaufgabe(o: {
-  readonly seed: number; readonly ringregel: Ringregel | null; readonly eigen: Kampfattribute;
+  readonly seed: number; readonly eigen: Kampfattribute;
   readonly handhabung?: Pick<Handhabung, 'vorstossKosten' | 'odemKosten' | 'ausweichenKosten' | 'ruhigesAuge'>;
   readonly gegnerart: SpielArt; readonly fuehrung?: number; readonly finte?: number; readonly art?: Kampfart;
 }): Kampfaufgabe {
@@ -261,7 +260,7 @@ export function probeKampfaufgabe(o: {
   const gegner = npcAnsager(o.seed, npc, 1, false);
   const finte = o.finte === undefined ? gegner.neigung.finte : Math.min(ANSAGE.finteHoechstens, Math.max(0, o.finte));
   return {
-    ringregel: o.ringregel, seed: o.seed, eigen: kaempfer(kampfwerte(o.eigen), o.handhabung ?? OHNE_TECHNIK),
+    seed: o.seed, eigen: kaempfer(kampfwerte(o.eigen), o.handhabung ?? OHNE_TECHNIK),
     gegner: { ...gegner, neigung: { ...gegner.neigung, finte } },
     ...(o.art ? { art: o.art } : {}),
   };

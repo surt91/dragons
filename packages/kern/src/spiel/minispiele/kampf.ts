@@ -26,9 +26,9 @@
 import { erzeugeZufall, type Zufall } from '../../zufall.ts';
 import {
   ANSAGE, AUFLOESUNG, type FeinesZeichen, KAMPF, KAMPF_KO, KAMPF_LAGE, KAMPF_PUNKTE, KAMPF_STUFEN, type KampfStufe, KOMMANDO, KOMMANDOS, type Kommando,
-  type PaarungDef, RINGREGELN, type Zeichen,
+  type PaarungDef, type Zeichen,
 } from '../daten/minispiele.ts';
-import { type Kampfart, type Ringregel, Spielfehler } from '../typen.ts';
+import { type Kampfart, Spielfehler } from '../typen.ts';
 import { P_SAUBER } from './fuehrung.ts';
 
 // ---------------------------------------------------------------- Aufgabe
@@ -60,9 +60,8 @@ export interface Neigung {
   readonly verrat: number;
 }
 
-/** Was ein Kampf braucht: Ringregel (oder `null` im neutralen K.-o.-Kampf), Seed, der eigene Drache (antwortet) und der Gegner (sagt an). */
+/** Was ein Kampf braucht: Seed, der eigene Drache (antwortet) und der Gegner (sagt an). */
 export interface Kampfaufgabe {
-  readonly ringregel: Ringregel | null;
   readonly seed: number;
   readonly eigen: Kaempfer;
   readonly gegner: Kaempfer & { readonly neigung: Neigung; readonly fuehrung: number };
@@ -199,12 +198,6 @@ function stufeVon(anteil: number): KampfStufe {
   return KAMPF_STUFEN[i < 0 ? KAMPF_STUFEN.length - 1 : i]!;
 }
 
-function ringFaktor(ringregel: Ringregel | null, kommando: Kommando): number {
-  if (!ringregel) return 1;
-  const regel = RINGREGELN[ringregel];
-  return regel.kommando === kommando ? regel.faktor : 1;
-}
-
 function paarungSatz(p: PaarungDef, art: Kampfart): string {
   switch (art) {
     case 'baender': return p.satz;
@@ -214,15 +207,14 @@ function paarungSatz(p: PaarungDef, art: Kampfart): string {
 }
 
 /**
- * Die Lage eines Kampfs je Kommando (für die App, vor dem Kampf und bei der Wahl): Stufen beider Drachen aus ihrer Wucht
- * mit der Ringregel, gemessen am Mittel beider. Kraft und Mut im Rückstand zeigt die App eigens.
+ * Die Lage eines Kampfs je Kommando (für die App, vor dem Kampf und bei der Wahl): Stufen beider Drachen aus ihrer
+ * Wucht, gemessen am Mittel beider. Kraft und Mut im Rückstand zeigt die App eigens.
  */
 export function kampfLage(a: Kampfaufgabe): Readonly<Record<Kommando, Lage>> {
-  const wert = (k: Kaempfer, c: Kommando) => k.werte[c] * ringFaktor(a.ringregel, c);
-  const mittel = KOMMANDOS.reduce((x, c) => x + wert(a.eigen, c) + wert(a.gegner, c), 0) / (2 * KOMMANDOS.length);
+  const mittel = KOMMANDOS.reduce((x, c) => x + a.eigen.werte[c] + a.gegner.werte[c], 0) / (2 * KOMMANDOS.length);
   const lage = {} as Record<Kommando, Lage>;
   for (const c of KOMMANDOS) {
-    const e = wert(a.eigen, c), g = wert(a.gegner, c);
+    const e = a.eigen.werte[c], g = a.gegner.werte[c];
     lage[c] = {
       eigen: stufeVon(e / Math.max(1e-9, mittel)), gegner: stufeVon(g / Math.max(1e-9, mittel)),
       ueberlegen: e >= g * KAMPF.patt ? 'ich' : g >= e * KAMPF.patt ? 'er' : 'gleich',
@@ -241,11 +233,10 @@ export function fehltKraft(k: Kaempfer, seite: Seite, kommando: Kommando): boole
   return seite.kraft + 1e-9 < k.kosten[kommando];
 }
 
-/** Wirksamer Wert eines Kommandos: Wucht, Ringregel, Kraft und Mut im Rückstand (ohne Vorteil). */
+/** Wirksamer Wert eines Kommandos: Wucht, Kraft und Mut im Rückstand (ohne Vorteil). */
 function wirksam(
   a: Kampfaufgabe, k: Kaempfer, andererK: Kaempfer, kommando: Kommando, seite: Seite, andere: Seite,
 ): { readonly wert: number; readonly matt: boolean } {
-  const ring = ringFaktor(a.ringregel, kommando);
   const matt = fehltKraft(k, seite, kommando);
   const art = kampfartVon(a);
   let rueckstand: number;
@@ -260,7 +251,7 @@ function wirksam(
       rueckstand = art satisfies never;
   }
   const gehorsam = 1 - KAMPF.gehorsam * rueckstand * (1 - Math.min(100, Math.max(0, k.werte.mut)) / 100);
-  return { wert: Math.max(0.1, k.werte[kommando] * ring * (matt ? KAMPF.matt : 1) * gehorsam), matt };
+  return { wert: Math.max(0.1, k.werte[kommando] * (matt ? KAMPF.matt : 1) * gehorsam), matt };
 }
 
 function deutlichkeit(verhaeltnis: number): 0 | 1 | 2 | 3 {

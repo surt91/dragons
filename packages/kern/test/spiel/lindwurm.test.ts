@@ -2,15 +2,15 @@ import { describe, expect, it } from 'vitest';
 import {
   ARTKLASSEN, NPC_FELD, RUF, SPIEL_ARTEN, SPIEL_ART, type Spielstand, VERBREITETE_ARTEN, ausdruecken, deckkatalog, deckruedenDerSaison,
   type Zufall, erzeugeZufall, festtageImJahr, gegnerfeld, gelegeChance, gelegeSpanne, genotyp, hauptart, istFlugfaehig, kreuzbarkeit, neuesSpiel,
-  auspraegungImTier, phaenotypLabel, pruefePartner, pruefeStart, pruefeVerpaarung, rassestandard, standardvergleich, verdecktIm,
-  RENNKLASSE_REIHENFOLGE, type Rennwerte, basiswert, pruefeTechnik, rennwert, veranstaltungFuer, HYBRIDE, artBezeichnung, artMischung,
+  auspraegungImTier, phaenotypLabel, pruefeLehrauftrag, pruefePartner, pruefeStart, pruefeVerpaarung, rassestandard, standardvergleich, verdecktIm,
+  RENNKLASSE_REIHENFOLGE, type Rennwerte, basiswert, rennwert, stellePersonalEin, veranstaltungFuer, HYBRIDE, artBezeichnung, artMischung,
   kaufeGeraet, nachwuchsVorschau, prognose, sichtbareInfo,
   bereiteStartVor, werteStartAus,
 } from '../../src/index.ts';
 import { frischesAngebot } from '../../src/spiel/markt.ts';
 import { legeEier } from '../../src/spiel/zucht.ts';
 import { schluepfling } from '../../src/spiel/erzeugung.ts';
-import { OHNE_GRAD, fuegeTierHinzu, leeresGestuet } from './hilfen.ts';
+import { OHNE_GRAD, fuegeTierHinzu, leeresGestuet, reich } from './hilfen.ts';
 
 const LINDWURM_RUF = (() => {
   const v = SPIEL_ART.lindwurm.verbreitung;
@@ -228,7 +228,7 @@ describe('Bodenrennen: Rennklasse nach Bauplan (ADR 0017)', () => {
     // Kein Flugabzug am Boden: Der Basiswert folgt den Gewichten des Bodenrennens.
     const d = s.drachen[lw.id]!;
     const b = basiswert(d, boden, s.woche);
-    expect(b.basiswert).toBeCloseTo(rennwert(b.werte as Rennwerte, boden.strecke!, 'boden') * b.tagesform * b.erfahrung * b.technik, 0);
+    expect(b.basiswert).toBeCloseTo(rennwert(b.werte as Rennwerte, boden.strecke!, 'boden') * b.tagesform * b.erfahrung, 0);
     expect(basiswert(d, flug, s.woche).basiswert).toBeLessThan(b.basiswert);
   });
 
@@ -253,14 +253,15 @@ describe('Bodenrennen: Rennklasse nach Bauplan (ADR 0017)', () => {
   });
 
   it('Techniken: Flugtechniken nur für Flieger, Bodentechniken nur für Bodenläufer', () => {
-    let s: Spielstand = { ...leeresGestuet(2), woche: 3 };
+    let s: Spielstand = { ...reich(leeresGestuet(2)), woche: 3, gebaeude: { ...leeresGestuet(2).gebaeude, flugparcours: 2 } };
+    s = stellePersonalEin(s, 'flugjockey-wendel');
     const lw = fuegeTierHinzu(s, { art: 'lindwurm', geschlecht: 'weiblich', alter: 60 });
     s = lw.stand;
     const fu = fuegeTierHinzu(s, { art: 'funkendrache', geschlecht: 'weiblich', alter: 60 });
     s = fu.stand;
-    expect(pruefeTechnik(s, lw.id, 'thermikflug')).toMatch(/nur im Flugrennen/);
-    expect(pruefeTechnik(s, lw.id, 'geroellgang')).toBeNull();
-    expect(pruefeTechnik(s, fu.id, 'geroellgang')).toMatch(/nur im Bodenrennen/);
+    expect(pruefeLehrauftrag(s, 'flugjockey-wendel', lw.id, 'sogflug')).toMatch(/nur im Flugrennen/);
+    expect(pruefeLehrauftrag(s, 'flugjockey-wendel', lw.id, 'langerAtem')).toBeNull();
+    expect(pruefeLehrauftrag(s, 'flugjockey-wendel', fu.id, 'langerAtem')).toMatch(/nur im Bodenrennen/);
   });
 });
 

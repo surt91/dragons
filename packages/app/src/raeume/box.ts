@@ -102,7 +102,7 @@ export function aufbauenBox(k: RaumKontext, v: Variante): Szene {
   gegenstand('pergament', { text: `Steckbrief von ${name}`, aktion: fenster({ art: 'steckbrief', drachenId: d.id }), zeiger: 'ansehen' });
   gegenstand('lebensbuch', { text: `Lebensbuch von ${name}`, aktion: fenster({ art: 'steckbrief', drachenId: d.id, reiter: 'lebensbuch' }), zeiger: 'ansehen' });
   if (eigen) {
-    gegenstand('buerste', zuwendung('pflegen', 'Bürste: Pflegen, Schauvorbereitung'));
+    gegenstand('buerste', zuwendung('pflegen', 'Bürste: Pflegen'));
     gegenstand('ball', zuwendung('spielen', 'Ball: Spielen, Ausflug'));
     gegenstand('sattel', zuwendung('trainieren', 'Sattel: Trainieren, Technik üben'));
   }

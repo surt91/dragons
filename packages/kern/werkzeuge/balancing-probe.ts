@@ -44,10 +44,10 @@
 import {
   type HaltArt, type Schwerpunkt, type Spielstand, type Startaussicht, type Veranstaltung, type Wochenbericht, HALTE, TECHNIKEN,
   anlagen, artBezeichnung, ausbauPreis, ausflugsziele, baueAus, basiswert, beginneAusflug, behalteJungtier, belegteBoxen,
-  benenneDrache, bereiteSchauVor, bereiteStartVor, besondereTage, bindungsstufe, bruteAus, deckkatalog, eiInfo, eigeneDrachen,
+  benenneDrache, bereiteStartVor, besondereTage, bindungsstufe, bruteAus, deckkatalog, eiInfo, eigeneDrachen,
   erwarteteInzucht, erzeugeZufall, festtagInWoche, freieBoxen, freieKinderstubenPlaetze, freieNester, freieZuchtbuchPlaetze,
   gegnerfeld, stellwerte, gibEiAb, istZuchtreif, kalender, kapazitaet, kaufeGeraet, kinderstubenTiere, lebensphase, mitPartner, neuesSpiel,
-  pflegeBrut, pruefeAusflug, pruefeBrutpflege, pruefeEintragung, pruefeSchauvorbereitung, pruefeSchwerpunktZiel, pruefeStart,
+  pruefeAusflug, pruefeEintragung, pruefeSchwerpunktZiel, pruefeStart,
   pruefeTechnik, pruefeVerpaarung, pruefeVermittlung, qualitaet, setzeZuwendung, stallDrachen, startaussicht, stellePersonalEin,
   trageInZuchtbuchEin, uebeTechnik, veranstaltungenInWoche, verkaufeDrache, wertetAlsLiga, vermittleDrache, verpaareDrachen, waehleImAusflug,
   weisePlanZu, weiter, werteStartAus, zuwendungsplan,
@@ -143,33 +143,13 @@ function planeZuwendung(s: Spielstand): Spielstand {
 function besondereTageNutzen(s0: Spielstand, z: Zaehler, zufall: ReturnType<typeof erzeugeZufall>): Spielstand {
   let s = s0;
   const zaehle = (art: string) => (z.tage[art] = (z.tage[art] ?? 0) + 1);
-  const ziele = [
-    ...Object.values(s.eier).filter((e) => e.zustand === 'nest').map((e) => e.id),
-    ...stallDrachen(s).filter((d) => lebensphase(d, s.woche) === 'schluepfling').map((d) => d.id),
-  ];
-  for (const id of ziele) {
-    if (pruefeBrutpflege(s, id) === null) {
-      s = pflegeBrut(s, id).stand;
-      zaehle('brutpflege');
-    }
-  }
-  const fest = festtagInWoche(s.woche);
-  if (fest) {
-    const schau = stallDrachen(s).filter((d) => lebensphase(d, s.woche) === 'adult' && bessereDisziplin(s, d.id) === 'schau')
-      .sort((a, b) => b.erfahrung.schau - a.erfahrung.schau)[0];
-    if (schau && pruefeSchauvorbereitung(s, schau.id) === null) {
-      s = bereiteSchauVor(s, schau.id).stand;
-      zaehle('schauvorbereitung');
-    }
-  }
   // Gegen Ende der Jahreszeit (die nächsten Halte reichen nicht mehr) die übrigen Tage nutzen.
   const tage = besondereTage(s);
   let runde = 0;
   while (besondereTage(s).uebrig > 0 && tage.letzteWoche - s.woche < 3 && runde++ < 5) {
     const erwachsene = stallDrachen(s).filter((d) => lebensphase(d, s.woche) === 'adult');
     const technik = runde % 2 === 1
-      ? erwachsene.flatMap((d) => Object.keys(TECHNIKEN).filter((t) => TECHNIKEN[t]!.anwendung.disziplin === bessereDisziplin(s, d.id))
-        .map((t) => ({ d: d.id, t }))).find((x) => pruefeTechnik(s, x.d, x.t) === null)
+      ? erwachsene.flatMap((d) => Object.keys(TECHNIKEN).map((t) => ({ d: d.id, t }))).find((x) => pruefeTechnik(s, x.d, x.t) === null)
       : undefined;
     if (technik) {
       s = uebeTechnik(s, technik.d, technik.t).stand;

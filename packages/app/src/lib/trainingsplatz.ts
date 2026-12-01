@@ -5,7 +5,7 @@
  */
 import {
   ANLAGEN, type AnlageId, DISZIPLINEN, type Disziplin, type GebaeudeId, GEGNER_FUEHRUNGEN, type GegnerFuehrung, KAMPFART_NAMEN, type Kampfart,
-  RINGREGELN, STRECKENPROFILE, type Uebungsziel, ZIELBAHNEN, uebungsziele,
+  STRECKENPROFILE, type Uebungsziel, ZIELBAHNEN, uebungsziele,
 } from '@drachen/kern';
 
 export function istAnlage(x: string): x is AnlageId {
@@ -18,12 +18,12 @@ export function uebungszielArt(d: Disziplin): string {
     case 'schau': return 'Vorführung';
     case 'rennen': return 'Strecke';
     case 'zielschiessen': return 'Zielbahn';
-    case 'kampf': return 'Ringregel';
+    case 'kampf': return 'Kampfart';
     default: return d satisfies never;
   }
 }
 
-/** Name zur Auswahl: „Ringvorführung“, „Sprint“, „Tonkrüge“, „Drängen“ bzw. „K.-o.-Kampf“. */
+/** Name zur Auswahl: „Ringvorführung“, „Sprint“, „Tonkrüge“, „Bänderkampf“ bzw. „K.-o.-Kampf“. */
 export function uebungszielName(z: Uebungsziel): string {
   switch (z.disziplin) {
     case 'schau': return 'Ringvorführung';
@@ -31,19 +31,15 @@ export function uebungszielName(z: Uebungsziel): string {
     case 'zielschiessen': return ZIELBAHNEN[z.zielbahn].name;
     case 'kampf': {
       const art: Kampfart = z.art ?? 'baender';
-      switch (art) {
-        case 'baender': return RINGREGELN[z.ringregel ?? 'draengen'].name;
-        case 'ko': return KAMPFART_NAMEN.ko;
-        default: return art satisfies never;
-      }
+      return KAMPFART_NAMEN[art];
     }
     default: return z satisfies never;
   }
 }
 
 /**
- * Kurztext eines Übungsziels (Adresse, Auswahlfeld): `schau`, `rennen-sprint`, `zielschiessen-kruege`, `kampf-draengen`,
- * `kampf-ko`; im Übungskampf mit gewähltem Gegner dahinter `~<Drache>` (`kampf-draengen~D4`) und bei Zweispieler-Führung `~selbst`.
+ * Kurztext eines Übungsziels (Adresse, Auswahlfeld): `schau`, `rennen-sprint`, `zielschiessen-kruege`, `kampf-baender`,
+ * `kampf-ko`; im Übungskampf mit gewähltem Gegner dahinter `~<Drache>` (`kampf-baender~D4`) und bei Zweispieler-Führung `~selbst`.
  */
 export function uebungszielText(z: Uebungsziel): string {
   switch (z.disziplin) {
@@ -54,7 +50,7 @@ export function uebungszielText(z: Uebungsziel): string {
       const art: Kampfart = z.art ?? 'baender';
       let basis: string;
       switch (art) {
-        case 'baender': basis = `kampf-${z.ringregel ?? 'draengen'}`; break;
+        case 'baender': basis = 'kampf-baender'; break;
         case 'ko': basis = 'kampf-ko'; break;
         default: basis = art satisfies never;
       }
@@ -76,7 +72,7 @@ export function uebungszielAusText(text: string): Uebungsziel | null {
   const [art = '', gegnerTeil, fuehrungTeil, ...rest] = teile;
   if (rest.length > 0) return null;
   const z: Uebungsziel | undefined = art === 'kampf-ko'
-    ? { disziplin: 'kampf', art: 'ko', ringregel: null, gegnerId: null, fuehrung: 'ki' }
+    ? { disziplin: 'kampf', art: 'ko', gegnerId: null, fuehrung: 'ki' }
     : DISZIPLINEN.flatMap(uebungsziele).find((x) => uebungszielText(x) === art);
   if (!z) return null;
   if (teile.length === 1) return z;
@@ -135,13 +131,13 @@ export function mitUebungsfuehrung(z: Uebungsziel, fuehrung: GegnerFuehrung): Ue
   }
 }
 
-/** Das Übungsziel mit dieser Kampfart (nur im Übungskampf; K.-o. ohne Ringregel). */
+/** Das Übungsziel mit dieser Kampfart (nur im Übungskampf). */
 export function mitUebungskampfart(z: Uebungsziel, art: Kampfart): Uebungsziel {
   switch (z.disziplin) {
     case 'kampf':
       switch (art) {
-        case 'baender': return { ...z, art: 'baender', ringregel: z.ringregel ?? 'draengen' };
-        case 'ko': return { ...z, art: 'ko', ringregel: null };
+        case 'baender': return { ...z, art: 'baender' };
+        case 'ko': return { ...z, art: 'ko' };
         default: return art satisfies never;
       }
     case 'schau': case 'rennen': case 'zielschiessen': return z;

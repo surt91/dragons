@@ -10,7 +10,7 @@ import type { Stellwerte } from './daten/schwierigkeit.ts';
 import {
   NPC_FELD, TURNIERRUNDEN, TURNIER_PAARUNGEN, type RivaleId, type Turnierrunde,
 } from './daten/wettbewerb.ts';
-import { type Veranstaltung, festtageImJahr, ringregelVon } from './festtage.ts';
+import { type Veranstaltung, festtageImJahr } from './festtage.ts';
 import { hauptart, kalender } from './grundlagen.ts';
 import { standardArtVon } from './standard.ts';
 import { ligatabelleBisWoche } from './kampfliga.ts';
@@ -159,7 +159,7 @@ export function simuliereNpcTurnierMatch(
   const npcA = npcFuerTeilnehmer(seed, v, w, tA);
   const npcB = npcFuerTeilnehmer(seed, v, w, tB);
   const res = npcKampf(
-    seed, ringregelVon(v), `${v.id}:turnier:${runde}:${paarung}`, npcA, npcB,
+    seed, `${v.id}:turnier:${runde}:${paarung}`, npcA, npcB,
     gegnerFuehrungHoechstens(w), true, { antwortetHoeherGesetzt: idxA < idxB },
   );
   return {

@@ -2,10 +2,10 @@ import { describe, expect, it } from 'vitest';
 import {
   ABENTEUER, ABENTEUER_TEXTE, AMTLICHER_GRUSS, AUSFLUG_SZENEN, GEGENSTAENDE, GERUECHTE, KARTE_LESEN_GRUENDE, PROBEN_KULISSEN, SCHATZSUCHEN, AUSFLUGSZIELE, BEMERKENSWERTE_MUTATIONEN, BINDUNGSMOMENT_MOEGLICHKEIT, BINDUNGSMOMENTE,
   BRIEF_ANREDE, BRIEF_TON, type Brief, type BriefArt, EIGENHEITEN, GEBAEUDE, GERAETE, HALT_TEXTE, HALTER, type Spielstand,
-  type StartErgebnis, TAETIGKEITEN, TAG_TEXTE, TECHNIKEN, beendeWoche, briefAnrede, briefTon, deserialisiere, eigeneDrachen,
+  type StartErgebnis, TAETIGKEITEN, TECHNIKEN, beendeWoche, briefAnrede, briefTon, deserialisiere, eigeneDrachen,
   festtageImJahr, festtagInWoche, lebensendeAlter, meldeFarbschlagAn, neuesSpiel, pruefeAusbau, pruefeAusbrueten, pruefeAusflug,
-  pruefeBehalten, pruefeBesondererTag, pruefeBrutpflege, pruefeEintragung, pruefeGeraetekauf, pruefeKauf, pruefeName,
-  pruefeRuhestand, pruefeSchauvorbereitung, pruefeStart, pruefeTechnik, pruefeVermittlung, pruefeVerpaarung, pruefeWeiter,
+  pruefeBehalten, pruefeBesondererTag, pruefeEintragung, pruefeGeraetekauf, pruefeKauf, pruefeName,
+  pruefeRuhestand, pruefeStart, pruefeTechnik, pruefeVermittlung, pruefeVerpaarung, pruefeWeiter,
   serialisiere, setzeGenotyp, startaussicht, trageInZuchtbuchEin, EXPEDITIONEN, EXPEDITION_IDS, EXPEDITION_TEXTE, WERKBANK_TEXTE, REZEPTE,
   brecheAuf, einladungsDisziplin, FESTTAGE, KUNDSCHAFTERIN_ID, stellePersonalEin,
 } from '../../src/index.ts';
@@ -65,8 +65,6 @@ function sammle(): { briefe: Map<string, Brief>; halte: Set<string>; gruende: Se
       grund(pruefeRuhestand(s, d.id));
       grund(pruefeVermittlung(s, d.id));
       grund(pruefeBehalten(s, d.id));
-      grund(pruefeSchauvorbereitung(s, d.id));
-      grund(pruefeBrutpflege(s, d.id));
       grund(pruefeName(s, d.id, 'X'));
       grund(pruefeName(s, d.id, 'Funk3l'));
       for (const t of Object.keys(TECHNIKEN)) grund(pruefeTechnik(s, d.id, t));
@@ -242,7 +240,6 @@ describe('Textregeln (ADR 0016)', () => {
     // Gerüchte erzählen kurz wie ein Ergebnis.
     for (const g of Object.values(GERUECHTE)) expect(woerter(g.text), g.text).toBeLessThanOrEqual(ERGEBNIS_WOERTER);
     const tage = [
-      TAG_TEXTE.brutpflegeEi.text, TAG_TEXTE.brutpflegeJungtier.text, ...TAG_TEXTE.schauvorbereitung.text,
       ...Object.values(TECHNIKEN).flatMap((t) => (t.lernweg.weg === 'uebung' ? t.lernweg.uebung : [t.lernweg.gelernt])),
     ];
     for (const t of tage) expect(woerter(t), t).toBeLessThanOrEqual(ERGEBNIS_WOERTER);

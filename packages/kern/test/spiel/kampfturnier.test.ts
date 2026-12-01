@@ -59,7 +59,6 @@ function kaempfer(w: number, lp = 110): kampf.Kaempfer {
 
 function koAufgabe(seed: number, eigen: kampf.Kaempfer, gegner: kampf.Kaempfer, gewichte?: Partial<Record<Kommando, number>>): Kampfaufgabe {
   return {
-    ringregel: null,
     art: 'ko',
     seed,
     eigen,
@@ -221,9 +220,8 @@ describe('Rundenfortschritt, Zwischenspeichern und Ergebnis', () => {
       const vb = startvorbereitung(s, startId);
       expect(vb.aufgabe.disziplin).toBe('kampf');
       if (vb.aufgabe.disziplin !== 'kampf') throw new Error('kein Kampf');
-      // Jede Runde startet mit voller Ausgangs-Kraft und LP, neutral im K.-o.-Modus (ADR 0036)
+      // Jede Runde startet mit voller Ausgangs-Kraft und LP, im K.-o.-Modus (ADR 0036)
       expect(vb.aufgabe.aufgabe.art).toBe('ko');
-      expect(vb.aufgabe.aufgabe.ringregel).toBeNull();
       expect(vb.start.turnier?.runde).toBe(erwarteteRunde);
       const kampfSim = spieleKampf(vb.aufgabe.aufgabe, erzeugePilot('ideal', 77));
       expect(koSieger(kampfSim, true)).toBe('eigen');

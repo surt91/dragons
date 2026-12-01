@@ -16,7 +16,7 @@ import { TECHNIKEN } from './daten/zuwendung.ts';
 import { trainiereSelbst, trainingsFaktor } from './aufzucht.ts';
 import { ausflugsziele } from './ausflug.ts';
 import {
-  type BesondereTage, besondereTage, pruefeBrutpflege, pruefeSchauvorbereitung, pruefeTechnik,
+  type BesondereTage, besondereTage, pruefeTechnik,
 } from './besondere-tage.ts';
 import { bindungsZuwachs, deckeZufaelligAuf, erfahrungsZuwachs, hatEigenheit, mitBindung, saisonSchluessel } from './drachenleben.ts';
 import { EIGENHEITEN_AB_WOCHE } from './erzeugung.ts';
@@ -173,15 +173,14 @@ export interface MoeglicheZuwendung {
 }
 
 /**
- * Was man einem Drachen bzw. Ei geben kann – für die Boxansicht und das Ei-Fenster: Schwerpunkte (Training je
- * Disziplin, Pflegen, Spielen) und besondere Tage (Ausflug, Technik üben, Schauvorbereitung, Brutpflege) mit Grund.
- * Die Auswahl im Einzelnen liefern `ausflugsziele` und `technikInfo`.
+ * Was man einem Drachen geben kann – für die Boxansicht: Schwerpunkte (Training je Disziplin, Pflegen, Spielen) und
+ * besondere Tage (Ausflug, Technik üben) mit Grund. Die Auswahl im Einzelnen liefern `ausflugsziele` und `technikInfo`.
  */
 export function moeglicheZuwendung(stand: Spielstand, zielId: string): MoeglicheZuwendung {
   const tag = (art: BesondererTagArt, grund: string | null): MoeglicherTag => ({
     art, name: TAETIGKEITEN[art].name, beschreibung: TAETIGKEITEN[art].beschreibung, grund,
   });
-  if (stand.eier[zielId]) return { schwerpunkte: [], besondereTage: [tag('brutpflege', pruefeBrutpflege(stand, zielId))] };
+  if (stand.eier[zielId]) return { schwerpunkte: [], besondereTage: [] };
   const kandidaten: Schwerpunkt[] = [
     ...(Object.keys(TRAINING) as Disziplin[]).map((disziplin) => ({ taetigkeit: 'trainieren' as const, ziel: zielId, disziplin })),
     { taetigkeit: 'pflegen', ziel: zielId }, { taetigkeit: 'spielen', ziel: zielId },
@@ -193,13 +192,12 @@ export function moeglicheZuwendung(stand: Spielstand, zielId: string): Moegliche
     grund: pruefeSchwerpunktZiel(stand, sp),
   }));
   const erster = (gruende: (string | null)[]) => (gruende.some((g) => g === null) ? null : (gruende[0] ?? 'Nicht möglich.'));
+  const uebungsTechniken = Object.values(TECHNIKEN).filter((t) => t.lernweg.weg === 'uebung');
   return {
     schwerpunkte,
     besondereTage: [
       tag('ausflug', erster(ausflugsziele(stand, zielId).map((z) => z.grund))),
-      tag('technik', erster(Object.keys(TECHNIKEN).map((t) => pruefeTechnik(stand, zielId, t)))),
-      tag('schauvorbereitung', pruefeSchauvorbereitung(stand, zielId)),
-      tag('brutpflege', pruefeBrutpflege(stand, zielId)),
+      tag('technik', erster(uebungsTechniken.map((t) => pruefeTechnik(stand, zielId, t.id)))),
     ],
   };
 }

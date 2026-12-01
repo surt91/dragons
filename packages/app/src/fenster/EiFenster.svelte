@@ -8,8 +8,8 @@
 -->
 <script lang="ts">
   import {
-    BRUT, BRUTPFLEGE_TAG, ERBKRANKHEITEN, type EiInfo, GERAET_LOCI, GERAETE, type GeraetId, LEISTUNGSATTRIBUTE, besondereTage, brutModus, bruteAus, eiInfo,
-    eiPreis, gibEiAb, type LocusId, pflegeBrut, pruefeAusbrueten, pruefeBrutpflege, pruefeEiAbgabe,
+    BRUT, ERBKRANKHEITEN, type EiInfo, GERAET_LOCI, GERAETE, type GeraetId, LEISTUNGSATTRIBUTE, brutModus, bruteAus, eiInfo,
+    eiPreis, gibEiAb, type LocusId, pruefeAusbrueten, pruefeEiAbgabe,
   } from '@drachen/kern';
   import { untrack } from 'svelte';
   import Fenster from './Fenster.svelte';
@@ -36,7 +36,6 @@
   let abgegeben = $state<Record<string, string>>({});
   const spalten = $derived(anfang.map((alt) => ({ id: alt.id, info: s.eier[alt.id] ? eiInfo(s, alt.id) : alt, da: s.eier[alt.id] !== undefined })));
   const erstes = $derived(spalten.find((x) => x.da)?.info ?? anfang[0]);
-  const tage = $derived(besondereTage(s));
   const mehrere = anfang.length > 1;
   let nurUnterschiede = $state(anfang.length > 1);
 
@@ -111,10 +110,6 @@
         { name: 'Zustand', info: 'eierkiste', werte: spalten.map((x) => zustand(x.info, x.da)) },
         { name: 'Schale', info: 'schale', werte: eier.map((e) => schaleText(e.aussehen)) },
         { name: 'Art', ...(eier.some((e) => e.mischung) ? { info: 'hybrid' as const } : {}), werte: eier.map((e) => (e.mischung ? `${e.art} · ${e.mischung}` : e.art)) },
-        ...(eier.some((e) => e.brutpflege > 0) ? [{ name: 'Brutpflege', info: 'brutpflege' as const, werte: eier.map((e) => {
-          const n = Math.round(e.brutpflege / BRUTPFLEGE_TAG.einheiten);
-          return e.brutpflege > 0 ? anzahl(n, 'Tag', 'Tage') : '–';
-        }) }] : []),
       ],
     });
     liste.push({
@@ -189,10 +184,6 @@
   const gleich = (z: Zeile): boolean => z.werte.every((w) => w === z.werte[0]);
   const sichtbar = (a: Abschnitt): readonly Zeile[] => (nurUnterschiede && mehrere && a.filtern ? a.zeilen.filter((z) => !gleich(z)) : a.zeilen);
 
-  function brutpflege(id: string): void {
-    const r = spiel.tueMit((st) => pflegeBrut(st, id));
-    if (r) oberflaeche.oeffne({ art: 'tag', ergebnis: r.ergebnis });
-  }
   function abgeben(id: string): void {
     const r = spiel.tueMit((st) => gibEiAb(st, id), (r) => `Das Ei ging an ${r.halter.name} in ${r.halter.ort}, Erlös ${formatGold(r.erloes)}.`);
     if (r) abgegeben = { ...abgegeben, [id]: `an ${r.halter.name} in ${r.halter.ort} abgegeben` };
@@ -248,8 +239,7 @@
                   <Aktionsknopf art="leise klein" grund={pruefeEiAbgabe(s, x.id)} onclick={() => abgeben(x.id)}><Piktogramm name="person" /> An einen Halter</Aktionsknopf>
                   <span class="klein leise">Erlös {formatGold(eiPreis(s, x.id))}</span>
                 {:else}
-                  <Aktionsknopf art="klein" grund={pruefeBrutpflege(s, x.id)} onclick={() => brutpflege(x.id)}><Piktogramm name="herz" /> Brutpflege</Aktionsknopf>
-                  <span class="klein leise">Noch {anzahl(tage.uebrig, 'besonderer Tag', 'besondere Tage')}</span>
+                  <span class="klein leise">Brütet im Nest</span>
                 {/if}
               </td>
             {/each}

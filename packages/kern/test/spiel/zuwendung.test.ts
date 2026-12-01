@@ -74,18 +74,17 @@ describe('Schwerpunkte planen', () => {
     for (const id of ['D1', 'D2']) expect(willkommen.text).toContain(s.drachen[id]!.rufname);
   });
 
-  it('Boxansicht: Schwerpunkte und besondere Tage mit Grund; am Ei nur Brutpflege', () => {
+  it('Boxansicht: Schwerpunkte und besondere Tage mit Grund (Ausflug & Technik, ADR 0037)', () => {
     const { s, a, klein } = gestuet(2);
     const m = moeglicheZuwendung(s, a);
     expect(m.schwerpunkte.map((x) => x.name)).toEqual(['Training Rennen', 'Training Schau', 'Training Zielschießen', 'Training Kampf', 'Pflegen', 'Spielen']);
     expect(m.schwerpunkte.every((x) => x.grund === null)).toBe(true);
-    expect(m.besondereTage.map((x) => [x.art, x.grund === null])).toEqual([['ausflug', true], ['technik', true], ['schauvorbereitung', true], ['brutpflege', false]]);
+    expect(m.besondereTage.map((x) => [x.art, x.grund === null])).toEqual([['ausflug', true], ['technik', true]]);
     const k = moeglicheZuwendung(s, klein);
     expect(k.schwerpunkte.filter((x) => x.grund === null).map((x) => x.name)).toEqual(['Pflegen', 'Spielen']);
-    expect(k.besondereTage.find((x) => x.art === 'brutpflege')!.grund).toBeNull();
     expect(k.besondereTage.find((x) => x.art === 'ausflug')!.grund).toMatch(/zu klein/);
     const start = neuesSpiel(3);
-    expect(moeglicheZuwendung(start, 'D3')).toEqual({ schwerpunkte: [], besondereTage: [expect.objectContaining({ art: 'brutpflege', grund: null })] });
+    expect(moeglicheZuwendung(start, 'D3')).toEqual({ schwerpunkte: [], besondereTage: [] });
   });
 });
 

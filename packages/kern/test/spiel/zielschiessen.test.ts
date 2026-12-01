@@ -64,7 +64,7 @@ describe('Zielschießen: Wertung', () => {
         const d = s.drachen[id]!;
         const b = basiswert(d, v, f.woche);
         expect(Object.keys(b.werte).sort()).toEqual(['ausdauer', 'gelassenheit', 'odemKraft', 'odemReichweite', 'praezision', 'wendigkeit']);
-        expect(b.basiswert).toBeCloseTo(zielwert(b.werte as Zielwerte, f.zielbahn) * b.tagesform * b.erfahrung * b.technik, 0);
+        expect(b.basiswert).toBeCloseTo(zielwert(b.werte as Zielwerte, f.zielbahn) * b.tagesform * b.erfahrung, 0);
       }
       const g = zielGewichte(v);
       expect(Object.values(g).reduce((a, x) => a + x, 0)).toBeCloseTo(1, 6);
@@ -178,21 +178,11 @@ describe('Zielschießen: Personal, Techniken, Training', () => {
     expect(besterCoach(t, 'rennen')?.id).not.toBe('schiessmeister-konrad');
   });
 
-  it('je Zielbahn eine Technik; sie wirkt nur auf ihrer Bahn', () => {
+  it('im Zielschießen gibt es nur noch die Meistertechnik Lange Glut (ADR 0037)', () => {
     const { s, ids } = stall(4);
     const id = ids[1]!;
-    const techniken = technikInfo(s, id).filter((t) => t.disziplin === 'zielschiessen' && t.lernart === 'uebung');
-    expect(techniken).toHaveLength(ZIELBAHN_REIHENFOLGE.length);
-    for (const t of techniken) {
-      expect(t.rennklasse).toBeNull();
-      const gelernt = aendereDrache(s, id, { techniken: { [t.id]: TECHNIK.tage } });
-      for (const f of jahr.slice(0, 3)) {
-        const v = ziel('dorf', f);
-        const ohne = basiswert(s.drachen[id]!, v, f.woche).technik;
-        const mit = basiswert(gelernt.drachen[id]!, v, f.woche).technik;
-        expect(mit).toBe(f.zielbahn === TECHNIKEN[t.id]!.anwendung.zielbahn ? ohne + TECHNIK.bonus : ohne);
-      }
-    }
+    const techniken = technikInfo(s, id).filter((t) => t.disziplin === 'zielschiessen');
+    expect(techniken.map((t) => [t.id, t.lernart])).toEqual([['langeGlut', 'lehrauftrag']]);
   });
 
   it('jede Disziplin hat einen Trainingsplan und einen Coach unter den Kandidaten', async () => {

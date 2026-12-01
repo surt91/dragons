@@ -185,7 +185,6 @@
               {@const k = p.eintraege[0]!.kampf}
               {#if k.modus === 'liga'}
                 <p class="klein leise" data-siegpraemie>Spieltag {k.spieltag + 1} von {k.spieltage} · Siegprämie {formatGold(k.siegpraemie)}<Info von="kampfliga" /></p>
-                <p class="klein" data-ringregel><strong>{k.ringregel.name}</strong><Info von="ringregel" />: {k.ringregel.bevorzugt}</p>
                 {#if k.gegner}
                   <p class="klein am-start" data-ligagegner>
                     <span>Gegner laut Spielplan<Info von="spielplan" />:</span>
@@ -196,11 +195,7 @@
                 {/if}
               {:else if k.modus === 'turnier'}
                 <p class="klein leise" data-turnierpraemie>K.-o.-Turnier · Preisgeld {k.preisgeld.join(' / ')} Gold<Info von="kampfturnier" /></p>
-                {#if k.ringregel}
-                  <p class="klein" data-ringregel><strong>{k.ringregel.name}</strong><Info von="ringregel" />: {k.ringregel.bevorzugt}</p>
-                {:else}
-                  <p class="klein" data-kampfart="ko"><strong>{KAMPFART_REGEL.ko.name}</strong>: {KAMPFART_REGEL.ko.kurz}</p>
-                {/if}
+                <p class="klein" data-kampfart="ko"><strong>{KAMPFART_REGEL.ko.name}</strong>: {KAMPFART_REGEL.ko.kurz}</p>
                 <p class="klein am-start" data-turniergegner>
                   <span data-setzplatz={k.setzplatz}>Setzplatz {k.setzplatz} · Viertelfinale gegen</span>
                   {#if k.erstgegner.aushaengeschild}<AushaengeschildMarke rivale={k.erstgegner.aushaengeschild.rivale} imJahr={k.erstgegner.aushaengeschild.imJahr} kopf={28} zuechter />{:else}<strong>{k.erstgegner.name}</strong>{/if}

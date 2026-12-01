@@ -12,9 +12,8 @@ import {
 } from './wettbewerb-wertung.ts';
 import { SPIELTAG_WOCHEN, spieltagIndex } from './kampfliga-plan.ts';
 import { turnierViertelfinalGegner } from './kampfturnier.ts';
-import { KAMPF_AUSSICHT, RINGREGELN, type RingregelDef } from './daten/minispiele.ts';
+import { KAMPF_AUSSICHT } from './daten/minispiele.ts';
 import { erzeugePilot } from './minispiele/kampf.ts';
-import { ringregelVon } from './festtage.ts';
 import { stellwerte } from './stellwerte.ts';
 import { ehrenplatz, inHeutigerEinheit, ordnung, ordnungFuer, platzUnter } from './wettbewerb-einheit.ts';
 import { aufgabenSeed, ergebnisBeiP } from './wettbewerb-leistung.ts';
@@ -226,7 +225,6 @@ export function kampfSiegquote(a: Extract<Minispielaufgabe, { disziplin: 'kampf'
 export type KampfAushang =
   | {
     readonly modus: 'liga';
-    readonly ringregel: RingregelDef;
     readonly gegner: GegnerAnzeige | null;
     readonly spieltag: number;
     readonly spieltage: number;
@@ -234,7 +232,6 @@ export type KampfAushang =
   }
   | {
     readonly modus: 'turnier';
-    readonly ringregel: RingregelDef | null;
     readonly setzplatz: number;
     readonly erstgegner: GegnerAnzeige;
     readonly teilnehmer: readonly TurnierTeilnehmer[];
@@ -284,7 +281,7 @@ export function anschlagbrett(stand: Spielstand): Anschlagbrett {
   };
 }
 
-/** Ringregel und Gegner laut Spielplan (Ligakampf) bzw. Setzliste (Kampfturnier), sonst `null`. */
+/** Gegner laut Spielplan (Ligakampf) bzw. Setzliste (Kampfturnier), sonst `null`. */
 export function kampfAushang(stand: Spielstand, v: Veranstaltung): KampfAushang | null {
   switch (v.modus) {
     case 'feld': return null;
@@ -292,10 +289,8 @@ export function kampfAushang(stand: Spielstand, v: Veranstaltung): KampfAushang 
       const los = kampfgegnerIndex(stand.zufall.seed, v);
       if (los === null) return null;
       const anzeigen = gegnerAnzeigen(stand, v, gegnerfeld(stand.zufall.seed, v, stellwerte(stand)));
-      const r = ringregelVon(v);
       return {
         modus: 'liga',
-        ringregel: RINGREGELN[r!],
         gegner: anzeigen[los] ?? null,
         spieltag: spieltagIndex(kalender(v.woche).wocheImJahr) ?? 0,
         spieltage: SPIELTAG_WOCHEN.length,
@@ -311,10 +306,8 @@ export function kampfAushang(stand: Spielstand, v: Veranstaltung): KampfAushang 
       const anzeigen = gegnerAnzeigen(stand, v, gegnerfeld(stand.zufall.seed, v, w));
       const erstgegner = anzeigen.find((x) => x.gestuet === qf.gegner.gestuet)
         ?? { name: qf.gegner.name, gestuet: qf.gegner.gestuet, art: qf.gegner.art, bekannt: null, bekanntText: null, aushaengeschild: null };
-      const r = ringregelVon(v);
       return {
         modus: 'turnier',
-        ringregel: r ? RINGREGELN[r] : null,
         setzplatz: qf.setzplatz,
         erstgegner,
         teilnehmer: qf.teilnehmer,

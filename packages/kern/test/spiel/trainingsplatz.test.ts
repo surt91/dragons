@@ -55,7 +55,6 @@ describe('Anlagen des Trainingsplatzes', () => {
     for (const t of MEISTER) {
       expect(t.lernweg).toMatchObject({ weg: 'lehrauftrag', anlagenstufe: MEISTERTECHNIK.anlagenstufe });
       expect(t.wirkung.art).toBe('handhabung');
-      expect(t.anwendung.strecke ?? t.anwendung.zielbahn ?? t.anwendung.klasse ?? null).toBeNull();
     }
   });
 
@@ -163,12 +162,12 @@ describe('Meistertechniken: Lehrauftrag', () => {
     s = baue(s, 'flugparcours', 1);
     expect(pruefeLehrauftrag(s, 'flugjockey-wendel', flieger, 'sogflug')).toMatch(/Großer Flugparcours/);
     s = baue(s, 'flugparcours', 2);
-    expect(pruefeLehrauftrag(s, 'flugjockey-wendel', flieger, 'blitzstart')).toMatch(/besonderen Tagen/);
+    expect(pruefeLehrauftrag(s, 'flugjockey-wendel', flieger, 'rammstoss')).toMatch(/besonderen Tagen/);
     expect(pruefeLehrauftrag(s, 'flugjockey-wendel', flieger, 'langeGlut')).toMatch(/nur Techniken für Rennen/);
     expect(pruefeLehrauftrag(s, 'flugjockey-wendel', flieger, 'langerAtem')).toMatch(/nur im Bodenrennen/);
     expect(pruefeLehrauftrag(s, 'flugjockey-wendel', laeufer, 'sogflug')).toMatch(/nur im Flugrennen/);
     expect(pruefeLehrauftrag(s, 'niemand', flieger, 'sogflug')).toMatch(/nicht angestellt/);
-    const voll = aendereDrache(s, flieger, { techniken: { blitzstart: 3, thermikflug: 3, steilkurve: 3, standhaltung: 1 } });
+    const voll = aendereDrache(s, flieger, { techniken: { rammstoss: 3, kurzerAtem: 3, schweiffinte: 3, grosserAuftritt: 3 } });
     expect(pruefeLehrauftrag(voll, 'flugjockey-wendel', flieger, 'sogflug')).toMatch(/Erst eine vergessen/);
     expect(pruefeLehrauftrag(mitTechnik(s, flieger, 'sogflug'), 'flugjockey-wendel', flieger, 'sogflug')).toMatch(/beherrscht/);
     expect(pruefeLehrauftrag(s, 'flugjockey-wendel', flieger, 'sogflug')).toBeNull();
@@ -181,11 +180,11 @@ describe('Meistertechniken: Lehrauftrag', () => {
   it('nach einer Jahreszeit gelernt, ohne besondere Tage; der Auftrag belegt einen Technikplatz', () => {
     let { s, laeufer } = gestuet(7);
     s = baue(stellePersonalEin(s, 'flugjockey-wendel'), 'flugparcours', 2);
-    s = aendereDrache(s, laeufer, { techniken: { schnellstoss: 3, gleichschritt: 3, geroellgang: 1 } });
+    s = aendereDrache(s, laeufer, { techniken: { rammstoss: 3, kurzerAtem: 3, grosserAuftritt: 3 } });
     s = beginneLehrauftrag(s, 'flugjockey-wendel', laeufer, 'langerAtem');
     const tage = s.zuwendung.tage;
-    // Vier Plätze: drei Übungstechniken und der Lehrauftrag.
-    expect(pruefeTechnik(s, laeufer, 'atemruhe')).toMatch(/lehrt Wurm gerade Langer Atem/);
+    // Vier Plätze: drei Techniken und der Lehrauftrag.
+    expect(pruefeTechnik(s, laeufer, 'schweiffinte')).toMatch(/lehrt Wurm gerade Langer Atem/);
     expect(lehrauftraege(s)).toMatchObject([{ drache: 'Wurm', technik: 'Langer Atem', wochen: 0, gesamt: LEHRAUFTRAG.wochen }]);
     s = wochen(s, LEHRAUFTRAG.wochen - 1);
     expect(s.drachen[laeufer]!.techniken?.langerAtem).toBeUndefined();
@@ -277,9 +276,7 @@ describe('Meistertechniken: Wirkung im Minispiel', () => {
 
   it('wirkt auf jeder Strecke und Bahn ihrer Disziplin', () => {
     for (const t of MEISTER) {
-      expect(t.anwendung.strecke).toBeUndefined();
-      expect(t.anwendung.zielbahn).toBeUndefined();
-      expect(t.anwendung.jahreszeit).toBeUndefined();
+      expect(t.anwendung.disziplin).toBeDefined();
     }
   });
 });
@@ -287,22 +284,22 @@ describe('Meistertechniken: Wirkung im Minispiel', () => {
 describe('Mentor', () => {
   it('ein älterer Ruheständler, der die Technik beherrscht, verkürzt das Üben auf zwei Tage; gelernt bleibt gelernt', () => {
     let s = reich(leeresGestuet(10));
-    const m = fuegeTierHinzu(s, { art: 'funkendrache', geschlecht: 'weiblich', alter: 200, aenderung: { rufname: 'Oma', status: 'ruhestand', techniken: { standhaltung: 3 } } });
+    const m = fuegeTierHinzu(s, { art: 'funkendrache', geschlecht: 'weiblich', alter: 200, aenderung: { rufname: 'Oma', status: 'ruhestand', techniken: { rammstoss: 3 } } });
     const j = fuegeTierHinzu(m.stand, { art: 'funkendrache', geschlecht: 'maennlich', alter: 60, aenderung: { rufname: 'Enkel', eigenheiten: [] } });
     s = j.stand;
-    expect(technikTage(s, s.drachen[j.id]!, 'standhaltung')).toBe(TECHNIK.tageMitMentor);
-    expect(technikTage(s, s.drachen[j.id]!, 'fluegelfaecher')).toBe(TECHNIK.tage);
-    expect(technikInfo(s, j.id).find((t) => t.id === 'standhaltung')).toMatchObject({ tage: TECHNIK.tageMitMentor, mentor: 'Oma' });
-    const r1 = uebeTechnik(s, j.id, 'standhaltung');
+    expect(technikTage(s, s.drachen[j.id]!, 'rammstoss')).toBe(TECHNIK.tageMitMentor);
+    expect(technikTage(s, s.drachen[j.id]!, 'kurzerAtem')).toBe(TECHNIK.tage);
+    expect(technikInfo(s, j.id).find((t) => t.id === 'rammstoss')).toMatchObject({ tage: TECHNIK.tageMitMentor, mentor: 'Oma' });
+    const r1 = uebeTechnik(s, j.id, 'rammstoss');
     expect(r1.ergebnis.wirkungen).toContain('Oma hilft als Mentor');
-    const r2 = uebeTechnik(r1.stand, j.id, 'standhaltung');
-    expect(r2.stand.drachen[j.id]!.techniken?.standhaltung).toBe(TECHNIK.tage);
+    const r2 = uebeTechnik(r1.stand, j.id, 'rammstoss');
+    expect(r2.stand.drachen[j.id]!.techniken?.rammstoss).toBe(TECHNIK.tage);
     expect(r2.ergebnis.wirkungen[0]).toMatch(/gelernt/);
     // Geht die Mentorin, bleibt die Technik gelernt.
     const ohneMentor = { ...r2.stand, drachen: Object.fromEntries(Object.entries(r2.stand.drachen).filter(([id]) => id !== m.id)) };
-    expect(technikInfo(ohneMentor, j.id).find((t) => t.id === 'standhaltung')!.gelernt).toBe(true);
+    expect(technikInfo(ohneMentor, j.id).find((t) => t.id === 'rammstoss')!.gelernt).toBe(true);
     // Ein jüngerer Ruheständler ist kein Mentor.
     const jung = aendereDrache(s, m.id, { geschluepft: s.drachen[j.id]!.geschluepft + 1 });
-    expect(technikTage(jung, jung.drachen[j.id]!, 'standhaltung')).toBe(TECHNIK.tage);
+    expect(technikTage(jung, jung.drachen[j.id]!, 'rammstoss')).toBe(TECHNIK.tage);
   });
 });

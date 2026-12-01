@@ -1,7 +1,7 @@
 /** Kampf in der App: Ablauf der Phasen und Texte – die App rechnet nichts nach, sie zeigt, was der Kern liefert. */
 import { describe, expect, it } from 'vitest';
 import {
-  KAMPF, KOMMANDO, KOMMANDOS, type Kampfaufgabe, NPC_ARTWERTE, RINGREGEL_REIHENFOLGE, SPIEL_ARTEN, gebaeudeStufe, kampfVerlauf, probeKampfaufgabe,
+  KAMPF, KOMMANDO, KOMMANDOS, type Kampfaufgabe, NPC_ARTWERTE, SPIEL_ARTEN, gebaeudeStufe, kampfVerlauf, probeKampfaufgabe,
   FEINE_ZEICHEN, ZEICHEN, schonungsGrund, standardArtVon, startvorbereitung, veranstaltung,
 } from '@drachen/kern';
 import {
@@ -17,7 +17,7 @@ import { uebungszielAusText, uebungszielName, uebungszielText } from '../src/lib
 
 function aufgabe(seed: number, auge = false, finte?: number): Kampfaufgabe {
   return probeKampfaufgabe({
-    seed, ringregel: RINGREGEL_REIHENFOLGE[seed % 3]!, eigen: NPC_ARTWERTE.glutdrache, gegnerart: SPIEL_ARTEN[seed % 3]!, finte,
+    seed, eigen: NPC_ARTWERTE.glutdrache, gegnerart: SPIEL_ARTEN[seed % 3]!, finte,
     handhabung: { vorstossKosten: 0, odemKosten: 0, ausweichenKosten: 0, ruhigesAuge: auge ? 1 : 0 },
   });
 }
@@ -165,7 +165,7 @@ describe('Texte des Kampfs', () => {
   });
 
   it('K.-o.-Kampf (Vorführstand „turnier“): LP-Verlauf, bänderfreie Texte, Übungskampf-Kurztext und Vorrunde', { timeout: 60_000 }, () => {
-    const koAufgabe: Kampfaufgabe = { ...aufgabe(5), art: 'ko', ringregel: null };
+    const koAufgabe: Kampfaufgabe = { ...aufgabe(5), art: 'ko' };
     expect(kampfVerlauf(koAufgabe, []).gaenge).toEqual([]);
     const zuege = testZuege(koAufgabe, 'gut', 5);
     const fertig = kampfVerlauf(koAufgabe, zuege);
@@ -178,7 +178,7 @@ describe('Texte des Kampfs', () => {
       expect(g.satz).not.toMatch(/Band/i);
     }
     const koZiel = uebungszielAusText('kampf-ko~D2~selbst')!;
-    expect(koZiel).toEqual({ disziplin: 'kampf', art: 'ko', ringregel: null, gegnerId: 'D2', fuehrung: 'selbst' });
+    expect(koZiel).toEqual({ disziplin: 'kampf', art: 'ko', gegnerId: 'D2', fuehrung: 'selbst' });
     expect(uebungszielName(koZiel)).toBe('K.-o.-Kampf');
     expect(uebungszielText(koZiel)).toBe('kampf-ko~D2~selbst');
 
@@ -187,7 +187,6 @@ describe('Texte des Kampfs', () => {
     const vb = startvorbereitung(t, offen.id);
     expect(vb.aufgabe.disziplin === 'kampf' && vb.start.turnier?.runde === 'viertelfinale').toBe(true);
     expect(vb.aufgabe.disziplin === 'kampf' && vb.aufgabe.aufgabe.art === 'ko').toBe(true);
-    expect(vb.aufgabe.disziplin === 'kampf' && vb.aufgabe.aufgabe.ringregel === null).toBe(true);
   });
 });
 

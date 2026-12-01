@@ -28,9 +28,8 @@ import { ABSENDER, AMTLICHER_GRUSS, briefschluss, raeumeEinladungenAuf, schreibe
 import { type Zuwendung, eigenheitTrainingsFaktor, werteZuwendungAus } from './zuwendung.ts';
 import { schreibeBindungsmomente } from './bindungsmomente.ts';
 import { saisonSchluessel } from './drachenleben.ts';
-import { type Festtag, festtag, festtagInWoche, imWettbewerb } from './festtage.ts';
+import { type Festtag, festtagInWoche, imWettbewerb } from './festtage.ts';
 import { FESTTAGE, type FesttagDef, JAHRESWERTUNG } from './daten/wettbewerb.ts';
-import { RINGREGELN } from './daten/minispiele.ts';
 import { EINLADUNG } from './daten/post.ts';
 import type { BriefEntwurf } from './post.ts';
 import { ehreGestuete } from './jahreswertung.ts';
@@ -128,7 +127,7 @@ function hoehepunkt(fest: Festtag, d: Disziplin): string {
     case 'zielschiessen': return h.zielschiessen[fest.zielbahn];
     case 'kampf':
       switch (fest.kampf) {
-        case 'spieltag': return h.kampf.replace('{regel}', RINGREGELN[fest.ringregel!].name);
+        case 'spieltag': return h.kampf;
         case 'turnier': return h.kampfturnier;
         case 'frei': return '';
         default: return fest.kampf satisfies never;
@@ -451,21 +450,8 @@ export function beendeWoche(stand: Spielstand): { stand: Spielstand; bericht: Wo
   // Briefe der Rivalen nach dem Festtag der beendeten Woche bzw. zum Jahreswechsel (eigener Zufallsstrom, ADR 0027).
   s = rivalenPost(s, stand.woche);
 
-  // 9. Zuwendung: neue Jahreszeit – neue besondere Tage; vergangene Schauvorbereitungen entfallen.
+  // 9. Zuwendung: neue Jahreszeit – neue besondere Tage.
   if (neu.jahreszeit !== datum.jahreszeit) s = { ...s, zuwendung: { ...s.zuwendung, tage: { saison: saisonSchluessel(s.woche), genutzt: [] } } };
-  for (const d of eigeneDrachen(s)) {
-    if (!d.schauvorbereitung) continue;
-    let vorbei = true;
-    try {
-      vorbei = festtag(d.schauvorbereitung.festtag).woche < s.woche;
-    } catch {
-      vorbei = true;
-    }
-    if (vorbei) {
-      const { schauvorbereitung: _, ...ohne } = d;
-      s = mitDrache(s, ohne);
-    }
-  }
 
   // 10. Archiv (Speicherplatz): Ranglisten älter als ein Spieljahr kürzen, Einladungen zu lange vergangenen Festtagen entfernen, lange Lebensbücher und unreferenzierte verabschiedete Tiere bereinigen.
   s = archiviereDrachen(raeumeEinladungenAuf(archiviereWettbewerb(s)));

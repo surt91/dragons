@@ -5,7 +5,7 @@
  * Was nur einen Raum betrifft (Aushang in der Stadt, gemalte Pokale im Kontor), steht im Raum.
  */
 import {
-  ARTIKEL, DISZIPLIN, DISZIPLINEN, DISZIPLIN_NAMEN, type Disziplin, type Festtag, RINGREGELN, STRECKENPROFILE, TRAINING, ZIELBAHNEN,
+  ARTIKEL, DISZIPLIN, DISZIPLINEN, DISZIPLIN_NAMEN, type Disziplin, type Festtag, STRECKENPROFILE, TRAINING, ZIELBAHNEN,
 } from '@drachen/kern';
 import type { InfoSchluessel } from './katalog.ts';
 import { attributName } from './texte.ts';
@@ -48,15 +48,15 @@ export function trainingText(d: Disziplin): string {
   return [...(t.praesentation > 0 ? [attributName('praesentation')] : []), ...attribute].join(', ');
 }
 
-/** Was an einem Festtag in einer Disziplin läuft: „Artklassen“, „Rennen Sprint“, „Schießen auf Tonkrüge“, „Kampf: Drängen“ bzw. „Kampfturnier (K. o.)“. */
-export function festtagArt(f: Pick<Festtag, 'klasse' | 'strecke' | 'zielbahn' | 'kampf' | 'ringregel'>, d: Disziplin): string {
+/** Was an einem Festtag in einer Disziplin läuft: „Artklassen“, „Rennen Sprint“, „Schießen auf Tonkrüge“, „Kampfliga“ bzw. „Kampfturnier (K. o.)“. */
+export function festtagArt(f: Pick<Festtag, 'klasse' | 'strecke' | 'zielbahn' | 'kampf'>, d: Disziplin): string {
   switch (d) {
     case 'schau': return f.klasse === 'offen' ? 'offene Klasse' : 'Artklassen';
     case 'rennen': return `Rennen ${STRECKENPROFILE[f.strecke].name}`;
     case 'zielschiessen': return `Schießen auf ${ZIELBAHNEN[f.zielbahn].name}`;
     case 'kampf':
       switch (f.kampf) {
-        case 'spieltag': return `Kampf: ${RINGREGELN[f.ringregel!].name}`;
+        case 'spieltag': return 'Kampfliga';
         case 'turnier': return 'Kampfturnier (K. o.)';
         case 'frei': return 'kein Kampf';
         default: return f.kampf satisfies never;
@@ -65,8 +65,8 @@ export function festtagArt(f: Pick<Festtag, 'klasse' | 'strecke' | 'zielbahn' | 
   }
 }
 
-/** Alle Disziplinen eines Festtags in einer Zeile: „Artklassen, Rennen Sprint, Schießen auf Tonkrüge, Kampf: Drängen“. */
-export function festtagText(f: Pick<Festtag, 'klasse' | 'strecke' | 'zielbahn' | 'kampf' | 'ringregel'>): string {
+/** Alle Disziplinen eines Festtags in einer Zeile: „Artklassen, Rennen Sprint, Schießen auf Tonkrüge, Kampfliga“. */
+export function festtagText(f: Pick<Festtag, 'klasse' | 'strecke' | 'zielbahn' | 'kampf'>): string {
   return DISZIPLINEN.map((d) => festtagArt(f, d)).join(', ');
 }
 

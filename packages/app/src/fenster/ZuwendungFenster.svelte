@@ -1,13 +1,13 @@
 <!--
   Zuwendung für einen Drachen (Boxansicht: Drache, Bürste, Ball, Sattel; Kinderstube; Plan der Jahreszeit): seine
-  Schwerpunkte der Jahreszeit (einplanen, herausnehmen) und die besonderen Tage – Ausflug (Reisekarte), Technik üben,
-  Schauvorbereitung und Brutpflege – mit Hinderungsgrund. Der Gegenstand, über den man kam, hebt seine Tätigkeiten hervor
-  (Bürste: Pflegen und Schauvorbereitung, Ball: Spielen und Ausflug, Sattel: Training und Technik).
+  Schwerpunkte der Jahreszeit (einplanen, herausnehmen) und die besonderen Tage – Ausflug (Reisekarte) und Technik
+  üben – mit Hinderungsgrund. Der Gegenstand, über den man kam, hebt seine Tätigkeiten hervor (Bürste: Pflegen,
+  Ball: Spielen und Ausflug, Sattel: Training und Technik).
 -->
 <script lang="ts">
   import {
-    type BesondererTagArt, type MoeglicherSchwerpunkt, type Taetigkeit, bereiteSchauVor, besondereTage, festtag, kalender,
-    moeglicheZuwendung, pflegeBrut, setzeSchwerpunkt, sichtbareInfo, zuwendungsplan,
+    type BesondererTagArt, type MoeglicherSchwerpunkt, type Taetigkeit, besondereTage, kalender,
+    moeglicheZuwendung, setzeSchwerpunkt, zuwendungsplan,
   } from '@drachen/kern';
   import Fenster from './Fenster.svelte';
   import Info from '../lib/komponenten/Info.svelte';
@@ -16,7 +16,7 @@
   import { spiel } from '../lib/spiel.svelte.ts';
   import { oberflaeche } from '../lib/oberflaeche.svelte.ts';
   import { kurzname } from '../raeume/hilfen.ts';
-  import { anzahl, jahreszeitName } from '../lib/texte.ts';
+  import { jahreszeitName } from '../lib/texte.ts';
 
   interface Props {
     zielId: string;
@@ -31,15 +31,14 @@
   const moeglich = $derived(moeglicheZuwendung(s, zielId));
   const plan = $derived(zuwendungsplan(s));
   const tage = $derived(besondereTage(s));
-  const info = $derived(d ? sichtbareInfo(s, zielId) : null);
   const freierPlatz = $derived(plan.plaetze.find((p) => !p.schwerpunkt)?.platz);
   const GRUPPE: Partial<Record<Taetigkeit, readonly Taetigkeit[]>> = {
-    pflegen: ['pflegen', 'schauvorbereitung'], spielen: ['spielen', 'ausflug'], trainieren: ['trainieren', 'technik'],
-    brutpflege: ['brutpflege'], ausflug: ['ausflug'], technik: ['technik'], schauvorbereitung: ['schauvorbereitung'],
+    pflegen: ['pflegen'], spielen: ['spielen', 'ausflug'], trainieren: ['trainieren', 'technik'],
+    ausflug: ['ausflug'], technik: ['technik'],
   };
   const hervor = (t: Taetigkeit): boolean => !!taetigkeit && (GRUPPE[taetigkeit] ?? [taetigkeit]).includes(t);
   const SYMBOL: Readonly<Record<Taetigkeit, string>> = {
-    trainieren: 'wind', pflegen: 'stern', spielen: 'herz', brutpflege: 'ei', technik: 'blitz', ausflug: 'fluegel', schauvorbereitung: 'pokal',
+    trainieren: 'wind', pflegen: 'stern', spielen: 'herz', technik: 'blitz', ausflug: 'fluegel',
   };
 
   function plus(m: MoeglicherSchwerpunkt): void {
@@ -54,29 +53,24 @@
   const plusGrund = (m: MoeglicherSchwerpunkt): string | null => m.grund ?? (freierPlatz === undefined ? 'Alle fünf Schwerpunkte sind vergeben.' : null);
 
   function tag(art: BesondererTagArt): void {
-    if (art === 'ausflug') oberflaeche.oeffne({ art: 'ausflug', drachenId: zielId });
-    else if (art === 'technik') oberflaeche.oeffne({ art: 'technik', drachenId: zielId });
-    else {
-      const r = spiel.tueMit((st) => (art === 'schauvorbereitung' ? bereiteSchauVor(st, zielId) : pflegeBrut(st, zielId)));
-      if (r) oberflaeche.oeffne({ art: 'tag', ergebnis: r.ergebnis });
+    switch (art) {
+      case 'ausflug':
+        oberflaeche.oeffne({ art: 'ausflug', drachenId: zielId });
+        break;
+      case 'technik':
+        oberflaeche.oeffne({ art: 'technik', drachenId: zielId });
+        break;
+      default:
+        art satisfies never;
     }
   }
   const SCHWERPUNKT_INFO: Partial<Record<Taetigkeit, InfoSchluessel>> = { trainieren: 'trainieren', pflegen: 'pflegen', spielen: 'spielen' };
   const TAG_INFO: Readonly<Record<BesondererTagArt, InfoSchluessel>> = {
-    ausflug: 'ausflug', technik: 'technikUeben', schauvorbereitung: 'schauvorbereitung', brutpflege: 'brutpflege',
+    ausflug: 'ausflug', technik: 'technikUeben',
   };
   const tagKnopf: Readonly<Record<BesondererTagArt, string>> = {
-    ausflug: 'Ziel wählen', technik: 'Techniken', schauvorbereitung: 'Vorbereiten', brutpflege: 'Pflegen',
+    ausflug: 'Ziel wählen', technik: 'Techniken',
   };
-  const vorbereitung = $derived.by(() => {
-    const v = info?.schauvorbereitung;
-    if (!v) return null;
-    try {
-      return `${festtag(v.festtag).name}: ${anzahl(v.tage, 'Tag', 'Tage')} vorbereitet`;
-    } catch {
-      return null;
-    }
-  });
 </script>
 
 <Fenster titel="Zuwendung für {name}" untertitel="{plan.frei} von 5 Schwerpunkten frei · {tage.uebrig} besondere Tage übrig" onschliessen={schliessen}>
@@ -107,7 +101,6 @@
         <span class="symbol"><Piktogramm name={SYMBOL[t.art]} groesse="1.6rem" /></span>
         <span>
           <strong>{t.name}</strong><Info von={TAG_INFO[t.art]} />
-          {#if t.art === 'schauvorbereitung' && vorbereitung}<br /><span class="klein"><Piktogramm name="haken" /> {vorbereitung}</span>{/if}
           {#if t.grund}<br /><span class="klein grund" id="tag-grund-{t.art}">⚠ {t.grund}</span>{/if}
         </span>
         <button class="knopf klein" type="button" disabled={t.grund !== null} aria-describedby={t.grund ? `tag-grund-${t.art}` : undefined} onclick={() => tag(t.art)}>{tagKnopf[t.art]}</button>

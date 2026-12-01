@@ -4,7 +4,7 @@
  * Regeln (simulierte Läufe in `minispiele/rennlauf.ts` und `minispiele/schiessstand.ts`). Deshalb stehen die Stellwerte
  * im Kern und nicht in der App.
  */
-import type { Kampfart, Ringregel, Streckenprofil, Zielbahn } from '../id-typen.ts';
+import type { Kampfart, Streckenprofil, Zielbahn } from '../id-typen.ts';
 
 // ---------------------------------------------------------------- Rennen
 
@@ -167,8 +167,8 @@ export interface Handhabung {
    */
   readonly korridorO: number;
   /**
-   * Kampf: Verschiebung der Kraftkosten je Kommando (−1 = ein Kraftpunkt weniger), aus den Übungstechniken der
-   * Ringregeln (`KAMPF_TECHNIK`). Nie unter 0.
+   * Kampf: Verschiebung der Kraftkosten je Kommando (−0,5 = ein halber Kraftpunkt weniger), aus den drei dauerhaften
+   * Kampftechniken (`KAMPF_TECHNIK`, ADR 0037). Nie unter 0.
    */
   readonly vorstossKosten: number;
   readonly odemKosten: number;
@@ -301,28 +301,6 @@ export const AUFLOESUNG = {
   },
 } as const satisfies Readonly<Record<Kommando, Readonly<Record<Kommando, PaarungDef>>>>;
 
-export interface RingregelDef {
-  /** z. B. „Drängen“ (im Namen der Veranstaltung: „Dorfkampf (Drängen)“). */
-  readonly name: string;
-  /** Welches Kommando die Regel stärkt und um welchen Faktor. */
-  readonly kommando: Kommando;
-  readonly faktor: number;
-  /** Was die Regel bevorzugt, in einem Satz (Anschlagbrett). */
-  readonly bevorzugt: string;
-}
-
-/**
- * Ringregeln (vorläufig, abzunehmen): wechseln von Festtag zu Festtag wie Strecken und Zielbahnen. Jede stärkt ein
- * Kommando und damit die Arten, die es gut können.
- */
-export const RINGREGELN = {
-  draengen: { name: 'Drängen', kommando: 'vorstoss', faktor: 1.1, bevorzugt: 'Wer aus dem Kreis gedrängt wird, verliert ein Band: Stärke und Masse zählen mehr.' },
-  flammengang: { name: 'Flammengang', kommando: 'odem', faktor: 1.1, bevorzugt: 'Zwischen Feuerschalen zählt der Odem mehr: Odem-Kraft ist gefragt.' },
-  baenderjagd: { name: 'Bänderjagd', kommando: 'ausweichen', faktor: 1.1, bevorzugt: 'Die Bänder sitzen locker, wer flink ist, schnappt sie: Wendigkeit zählt mehr.' },
-} as const satisfies Readonly<Record<Ringregel, RingregelDef>>;
-/** Reihenfolge der Ringregeln im Kalender (die von `RINGREGELN`, damit keine fehlt). */
-export const RINGREGEL_REIHENFOLGE = Object.keys(RINGREGELN) as readonly Ringregel[];
-
 /**
  * Stellwerte des Bänderkampfs (vorläufig, abzunehmen):
  * - `gaenge`: höchstens so viele Gänge; vorher endet der Kampf, wenn ein Drache alle `baender` verloren hat.
@@ -365,7 +343,6 @@ export const KAMPFART_NAMEN = {
 export interface KampfartRegelDef {
   readonly name: string;
   readonly kurz: string;
-  readonly mitRingregel: boolean;
   readonly mitBaendern: boolean;
 }
 
@@ -373,13 +350,11 @@ export const KAMPFART_REGEL = {
   baender: {
     name: KAMPFART_NAMEN.baender,
     kurz: 'Drei Bänder je Drache, höchstens sieben Gänge.',
-    mitRingregel: true,
     mitBaendern: true,
   },
   ko: {
     name: KAMPFART_NAMEN.ko,
-    kurz: 'Ohne Bänder und ohne Ringregel-Bonus – gekämpft wird bis 0 LP.',
-    mitRingregel: false,
+    kurz: 'Ohne Bänder – gekämpft wird bis 0 LP.',
     mitBaendern: false,
   },
 } as const satisfies Readonly<Record<Kampfart, KampfartRegelDef>>;
@@ -470,11 +445,11 @@ export const ANSAGE = {
 } as const;
 
 /**
- * Übungstechniken je Ringregel und die Meistertechnik des Kampfs (vorläufig, abzunehmen; ADR 0022: Handhabung statt
- * pauschaler Prozente). Rammstoß, Kurzer Atem und Schweiffinte senken die Kosten von Vorstoß, Odem bzw. Ausweichen um
- * einen Kraftpunkt; das Ruhige Auge zeigt einmal je Kampf die wahre Absicht des Gegners.
+ * Dauerhafte Kampftechniken (besondere Tage) und die Meistertechnik des Kampfs (ADR 0022, ADR 0037):
+ * Rammstoß, Kurzer Atem und Schweiffinte senken die Kraftkosten von Vorstoß, Odem bzw. Ausweichen in jedem Kampf
+ * (Liga & K. o.) um einen halben Kraftpunkt; das Ruhige Auge zeigt einmal je Kampf die wahre Absicht des Gegners.
  */
-export const KAMPF_TECHNIK = { vorstossKosten: -1, odemKosten: -1, ausweichenKosten: -1, ruhigesAuge: 1 } as const;
+export const KAMPF_TECHNIK = { vorstossKosten: -0.5, odemKosten: -0.5, ausweichenKosten: -0.5, ruhigesAuge: 1 } as const;
 
 // ---------------------------------------------------------------- Gegner und Personal
 
@@ -501,7 +476,7 @@ export type ProbenKulisse = 'schlucht' | 'ranken' | 'steinkreis' | 'brandung' | 
 export type ProbenAufgabeDef =
   | { readonly disziplin: 'rennen'; readonly strecke: Streckenprofil; readonly dauer: number }
   | { readonly disziplin: 'zielschiessen'; readonly zielbahn: Zielbahn; readonly ziele: number }
-  | { readonly disziplin: 'kampf'; readonly ringregel: Ringregel | null; readonly art: Kampfart };
+  | { readonly disziplin: 'kampf'; readonly art: Kampfart };
 
 /** Disziplinen, in denen es eine kurze Probe gibt (abgeleitet aus `ProbenAufgabeDef`). */
 export type ProbenDisziplin = ProbenAufgabeDef['disziplin'];
@@ -514,10 +489,10 @@ export type ProbenDisziplin = ProbenAufgabeDef['disziplin'];
 export const PROBEN_KULISSEN = {
   schlucht: { name: 'Durch die Schlucht', aufgabe: { disziplin: 'rennen', strecke: 'bergpass', dauer: 14 } },
   ranken: { name: 'Ranken wegbrennen', aufgabe: { disziplin: 'zielschiessen', zielbahn: 'weite', ziele: 3 } },
-  steinkreis: { name: 'Am Steinkreis bestehen', aufgabe: { disziplin: 'kampf', ringregel: null, art: 'ko' } },
+  steinkreis: { name: 'Am Steinkreis bestehen', aufgabe: { disziplin: 'kampf', art: 'ko' } },
   brandung: { name: 'Über die Brandung', aufgabe: { disziplin: 'rennen', strecke: 'sprint', dauer: 12 } },
   firn: { name: 'Den Firn schmelzen', aufgabe: { disziplin: 'zielschiessen', zielbahn: 'kruege', ziele: 3 } },
-  gruft: { name: 'Vor Grauschwinge bestehen', aufgabe: { disziplin: 'kampf', ringregel: null, art: 'ko' } },
+  gruft: { name: 'Vor Grauschwinge bestehen', aufgabe: { disziplin: 'kampf', art: 'ko' } },
 } as const satisfies Readonly<Record<ProbenKulisse, { readonly name: string; readonly aufgabe: ProbenAufgabeDef }>>;
 
 /**

@@ -139,21 +139,13 @@ export const TAETIGKEITEN: Readonly<Record<Taetigkeit, TaetigkeitDef>> = {
     id: 'spielen', name: 'Spielen', art: 'schwerpunkt', bindung: 3.5,
     beschreibung: 'Jede Woche gemeinsame Zeit: viel Bindung, gute Stimmung und oft eine neue Entdeckung.',
   },
-  brutpflege: {
-    id: 'brutpflege', name: 'Brutpflege', art: 'besondererTag', bindung: 4,
-    beschreibung: 'Ein Tag am Nest: Das Ei schlüpft eher, das Jungtier wächst besser heran.',
-  },
   technik: {
     id: 'technik', name: 'Technik üben', art: 'besondererTag', bindung: 1,
-    beschreibung: 'Ein Tag Üben für eine neue Technik.',
+    beschreibung: 'Ein Tag Üben für eine Kampftechnik.',
   },
   ausflug: {
     id: 'ausflug', name: 'Ausflug', art: 'besondererTag', bindung: 2,
     beschreibung: 'Ein Tag unterwegs mit einem Drachen, zu Fuß oder im Flug.',
-  },
-  schauvorbereitung: {
-    id: 'schauvorbereitung', name: 'Schauvorbereitung', art: 'besondererTag', bindung: 1,
-    beschreibung: 'Ein Tag Waschen, Polieren und Üben im Ring für die nächste Schau.',
   },
 };
 

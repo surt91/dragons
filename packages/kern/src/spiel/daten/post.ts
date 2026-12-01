@@ -48,7 +48,7 @@ export const BRIEF_TON: Readonly<Record<BriefArt, { readonly ton: BriefTon; read
  * Einladung zum Festtag (Spieltest 2, Nr. 23): Anfang je Fest (`FesttagDef.einladung`), dann ein Höhepunkt – je
  * Einladung eine andere Disziplin, der Reihe nach über Festtage und Jahre, mit dem, was an diesem Festtag gilt –, ein
  * Schluss und der Gruß des Festkomitees. Keine Regeln und keine Zahlen: Startgebühr, Ruf und Ligen stehen am
- * Anschlagbrett. Platzhalter: `{regel}` (Ringregel). Vorläufig, abzunehmen.
+ * Anschlagbrett. Vorläufig, abzunehmen.
  */
 export const EINLADUNG = {
   hoehepunkt: {
@@ -66,7 +66,7 @@ export const EINLADUNG = {
       weite: 'Am Schießstand stehen die Ziele diesmal am anderen Ende der Wiese.',
       kruege: 'Am Schießstand warten diesmal Tonkrüge, und das Scheppern hört man bis ins Dorf.',
     },
-    kampf: 'Im Kampfring wird diesmal nach der Regel „{regel}“ gekämpft. Die Bänder sind schon genäht.',
+    kampf: 'Im Kampfring steht wieder ein Spieltag der Kampfliga an. Die Bänder sind schon genäht.',
     kampfturnier: 'Im Kampfring steht diesmal das große K.-o.-Turnier an – ganz ohne Bänder, bis zum letzten Gang.',
   },
   schluss: [

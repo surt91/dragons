@@ -11,7 +11,7 @@
 <script lang="ts">
   import { untrack } from 'svelte';
   import {
-    ARTEN, DISZIPLIN_NAMEN, KAMPF, KAMPFART_REGEL, KOMMANDO, KOMMANDOS, type Kampfart, type Kampfaufgabe, type Kommando, RINGREGELN, type Seite, kampfLage, kampfartVon, rundeErgebnis, kampf,
+    ARTEN, DISZIPLIN_NAMEN, KAMPF, KAMPFART_REGEL, KOMMANDO, KOMMANDOS, type Kampfart, type Kampfaufgabe, type Kommando, type Seite, kampfLage, kampfartVon, rundeErgebnis, kampf,
   } from '@drachen/kern';
   import Piktogramm from '../../lib/komponenten/Piktogramm.svelte';
   import DrachenKopf from '../../lib/komponenten/DrachenKopf.svelte';
@@ -30,7 +30,7 @@
   import {
     KAMPFAUSGANG, type Sieger, siegerDesKampfs, ansageText, ausgangText, fallendesBand, finteText, haengendeBaender, lageFuer, lageText, mattText, werteText,
   } from './texte.ts';
-  import { KAMPF_BREITE, KAMPF_HOEHE, type KampfSeite, OHNE_FIGUR_ABSTAND, type RichterBild, zeichneKampf } from './zeichnen.ts';
+  import { KAMPF_BREITE, KAMPF_HOEHE, type KampfSeite, OHNE_FIGUR_ABSTAND, RING_DEKO_BAENDER, RING_DEKO_KO, type RingDeko, type RichterBild, zeichneKampf } from './zeichnen.ts';
   import type { BildId } from '../../raeume/typen.ts';
 
   interface Props {
@@ -73,6 +73,11 @@
   const aktiverName = $derived(aktiverSeite === 'gegner' ? gegner.name : drache);
   const andererName = $derived(aktiverSeite === 'gegner' ? drache : gegner.name);
   /** Lage je Kommando (Kern): wie stark beide sind, mit der Ringregel – was der Ausgang mitbestimmt, ohne die Absicht. */
+  const ringDeko = $derived.by((): RingDeko | null => {
+    if (kulisseBild) return null;
+    const pool = kampfart === 'ko' ? RING_DEKO_KO : RING_DEKO_BAENDER;
+    return pool[Math.abs(aufgabe.seed) % pool.length]!;
+  });
   const lage = $derived(kampfLage(aufgabe));
   const gezeigt = $derived(sichtbareAnsage(ab));
   const bericht = $derived(berichtGang(ab));
@@ -250,7 +255,7 @@
         a.phase satisfies never;
     }
     return {
-      ringregel: aufgabe.ringregel, zeit: t, bewegung: !bewegungReduziert(), richter: richter?.bild ?? null, ohneRichter: richter === null, kulisseBild, punkt,
+      ringDeko, zeit: t, bewegung: !bewegungReduziert(), richter: richter?.bild ?? null, ohneRichter: richter === null, kulisseBild, punkt,
       abstand: paar?.abstand ?? OHNE_FIGUR_ABSTAND,
       eigen: {
         figur: paar?.eigen ?? null, wunsch: eigen, t: tE, baender: haengendeBaender(s.eigen.baender), verloren: verloren.eigen,
@@ -358,7 +363,7 @@
     ? `Zweispieler-${DISZIPLIN_NAMEN.kampf}: ${drache} gegen ${gegner.name}. Erst wählt ${drache} verdeckt, dann ${gegner.name} (Tasten 1 bis 4, Pfeile und Eingabe oder Klick). Leertaste überspringt, Escape pausiert.`
     : `${DISZIPLIN_NAMEN.kampf} gegen ${gegner.name}. Tasten 1 bis 4 wählen ein Kommando${auge ? ', 5 das Ruhige Auge' : ''}, Pfeile und Eingabe ebenso; Leertaste überspringt, H öffnet den Spickzettel, Escape pausiert.`}
   bild={richter
-    ? `Kampfring${aufgabe.ringregel ? ` (${RINGREGELN[aufgabe.ringregel].name})` : ''}: links dein Drache ${drache}, rechts ${gegner.name}; hinten der Richter am Pult.`
+    ? `Kampfring: links dein Drache ${drache}, rechts ${gegner.name}; hinten der Richter am Pult.`
     : `Kampfplatz: links dein Drache ${drache}, rechts ${gegner.name}.`}
   {ansage}
   bind:leinwand={canvas}
@@ -443,7 +448,7 @@
             onclick={() => { markiert = i; befehl(k); }}
           >
             <span class="kampf-kommando-kopf"><span class="kampf-taste" aria-hidden="true">{i + 1}</span> <strong>{KOMMANDO[k].name}</strong></span>
-            <span class="klein">{kosten} Kraft</span>
+            <span class="klein">{String(kosten).replace('.', ',')} Kraft</span>
             <span class="klein kampf-lage {kLage.ueberlegen}" data-lage={kLage.ueberlegen} title="{zweispieler ? aktiverName : 'Dein Drache'} {kLage.eigen}, {andererName} {kLage.gegner}">{lageText(kLage, andererName)}</span>
             {#if matt}<span class="klein kampf-matt">zu wenig Kraft: {mattText()}</span>{/if}
           </button>

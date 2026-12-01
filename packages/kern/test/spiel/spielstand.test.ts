@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   AELTESTE_LADBARE_VERSION, MIGRATIONEN, SPIELSTAND_VERSION, Spielfehler, beendeWoche, belegteBoxen, bereiteStartVor,
   bruthausInfo, deserialisiere, genotyp, gestuetKuerzel, hauptart, istZuchtreif, kapazitaet, kaufeDrache, lebensphase,
-  deckkatalog, gibEiAb, haltInfo, migriere, weiter, neuesSpiel, phaenotypVon, pflegeBrut, setzeSchwerpunkt, pokale, serialisiere, stallDrachen, unterbringung, veranstaltungenInWoche,
+  deckkatalog, gibEiAb, haltInfo, migriere, weiter, neuesSpiel, phaenotypVon, setzeSchwerpunkt, pokale, serialisiere, stallDrachen, unterbringung, veranstaltungenInWoche,
   verpaareDrachen, zufallsstrom,
 } from '../../src/index.ts';
 import { tiefFrieren, wochen } from './hilfen.ts';
@@ -81,7 +81,6 @@ describe('Neues Spiel', () => {
     const lauf = (seed: number) => {
       let s = neuesSpiel(seed);
       s = setzeSchwerpunkt(s, 4, { taetigkeit: 'spielen', ziel: 'D1' });
-      s = pflegeBrut(s, 'D3').stand;
       return wochen(s, 6);
     };
     expect(lauf(7)).toEqual(lauf(7));
@@ -94,7 +93,6 @@ describe('Neues Spiel', () => {
     expect(() => beendeWoche(s)).not.toThrow();
     expect(() => kaufeDrache(s, angebot.id)).not.toThrow();
     expect(() => setzeSchwerpunkt(s, 4, { taetigkeit: 'pflegen', ziel: 'D1' })).not.toThrow();
-    expect(() => pflegeBrut(s, 'D3')).not.toThrow();
     const spaeter = tiefFrieren(wochen(neuesSpiel(3), 12));
     expect(() => verpaareDrachen(spaeter, 'D1', 'D2')).not.toThrow();
     const schau = veranstaltungenInWoche(1).find((x) => x.disziplin === 'schau' && x.klasse === 'funkendrache');

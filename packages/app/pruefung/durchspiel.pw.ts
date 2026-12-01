@@ -72,10 +72,10 @@ const ergebnisTitel = (t: string | null): boolean => !!t && (t.startsWith('Siege
 const moment = (t: string | null): boolean => !!t && / und du: (Verbunden|Seelenband)$/.test(t);
 
 /** Zähler des Spieljahrs für die Abnahme am Ende. */
-type Zaehler = Record<'festtage' | 'selbst' | 'personal' | 'minispiel' | 'namen' | 'ausflug' | 'technik' | 'schau' | 'brutpflege' | 'plan' | 'momente' | 'halte' | 'rueckfragen', number>;
+type Zaehler = Record<'festtage' | 'selbst' | 'personal' | 'minispiel' | 'namen' | 'ausflug' | 'technik' | 'plan' | 'momente' | 'halte' | 'rueckfragen', number>;
 
 class Jahr {
-  readonly z: Zaehler = { festtage: 0, selbst: 0, personal: 0, minispiel: 0, namen: 0, ausflug: 0, technik: 0, schau: 0, brutpflege: 0, plan: 0, momente: 0, halte: 0, rueckfragen: 0 };
+  readonly z: Zaehler = { festtage: 0, selbst: 0, personal: 0, minispiel: 0, namen: 0, ausflug: 0, technik: 0, plan: 0, momente: 0, halte: 0, rueckfragen: 0 };
   readonly s: Spieler;
   constructor(s: Spieler) {
     this.s = s;
@@ -151,16 +151,6 @@ class Jahr {
     pruefe(await s.klickeKnopf('Üben (1 Tag)'), 'Technik: einen Tag üben');
     pruefe(await s.warteAufText('1 von 3', 3000), 'Fortschritt 1 von 3');
     this.z.technik++;
-    await s.schliesseAlles();
-  }
-
-  async schauvorbereitung(): Promise<void> {
-    const s = this.s;
-    if (!(await this.gegenstandInDerBox('buerste', 'Schauvorbereitung'))) return pruefe(false, 'Bürste öffnet die Zuwendung');
-    pruefe(await s.klickeKnopf('Vorbereiten'), 'Schauvorbereitung');
-    pruefe(await s.warteAufText('Was der Tag gebracht hat', 3000), 'Ergebnis der Schauvorbereitung');
-    await s.foto('39-schauvorbereitung');
-    this.z.schau++;
     await s.schliesseAlles();
   }
 
@@ -564,7 +554,7 @@ test('Erstes Spieljahr', async ({ page }, info) => {
     await s.taste('Escape');
   });
 
-  await test.step('Besondere Tage des Frühlings: Brutpflege, Ausflug, Technik', async () => {
+  await test.step('Bruthaus und besondere Tage des Frühlings: Ei ansehen, Ausflug, Technik', async () => {
     const tageAmAnfang = await s.tageUebrig();
     await s.taste('3');
     await s.warteAuf(`location.hash.startsWith('#/bruthaus')`, 5000);
@@ -574,14 +564,11 @@ test('Erstes Spieljahr', async ({ page }, info) => {
     pruefe(eiMitte !== null, 'das erste Ei liegt im Nest');
     if (eiMitte) await s.klickeBuehne(eiMitte[0], eiMitte[1]);
     pruefe((await s.warteAufFenster((t) => !!t?.startsWith('Ei von'), 3000))?.startsWith('Ei von'), 'Klick auf das Ei öffnet das Ei-Fenster');
-    pruefe(await s.klickeKnopf('Brutpflege'), 'Brutpflege (besonderer Tag)');
-    pruefe(await s.warteAufText('Was der Tag gebracht hat', 3000), 'Szene der Brutpflege mit Wirkungen');
-    await s.foto('44-brutpflege');
-    j.z.brutpflege++;
     await s.schliesseAlles();
-    pruefe((await s.tageUebrig()) === tageAmAnfang - 1, 'Leiste: ein besonderer Tag verbraucht');
     await j.ausflug();
+    pruefe((await s.tageUebrig()) === tageAmAnfang - 1, 'Leiste: ein besonderer Tag verbraucht');
     await j.technik();
+    await j.ausflug();
     pruefe((await s.tageUebrig()) === 0, 'Leiste: alle Tage des Frühlings verbraucht');
   });
 
@@ -608,7 +595,7 @@ test('Erstes Spieljahr', async ({ page }, info) => {
       await j.behandleHalt(nr);
       const w = await s.wocheImJahr();
       // Sommer: Schauvorbereitung für den nächsten Festtag
-      if (w >= 7 && w < 8 && j.z.schau === 0) await j.schauvorbereitung();
+      if (w >= 7 && w < 8 && j.z.ausflug < 2) await j.ausflug();
       if (w >= 13 && !s.hatFoto('46-kalender') && process.env['AUFNAHMEN'] === '1') {
         await j.raum('5', '#/kontor');
         await s.hotspot('Wandkalender');
@@ -662,7 +649,7 @@ test('Erstes Spieljahr', async ({ page }, info) => {
   pruefe(z.selbst >= 2 && z.personal >= 2, `selbst geführte (${z.selbst}) und vom Personal geführte Starts (${z.personal})`);
   pruefe(z.minispiel >= 1, 'ein echtes Minispiel (Testmodus)');
   pruefe(z.namen >= 1, `Schlupf mit Namensgebung (${z.namen})`);
-  pruefe(z.ausflug >= 1 && z.technik >= 1 && z.schau >= 1 && z.brutpflege >= 1, 'jeder besondere Tag einmal');
+  pruefe(z.ausflug >= 1 && z.technik >= 1, 'besondere Tage: Ausflug und Technik einmal');
   pruefe(z.plan >= 4, `Plan der Jahreszeit bestätigt (${z.plan}×)`);
 });
 
@@ -906,7 +893,7 @@ test('Kampf: Plakat, Kampf mit der Tastatur und dem Ruhigen Auge, Ergebnis, Übu
   await s.gehe('/?demo=kampf#/stadt?fenster=anschlagbrett');
   pruefe((await s.warteAufFenster((t) => t === 'Anschlagbrett', 5000)) === 'Anschlagbrett', 'Anschlagbrett im Vorführstand „kampf“');
   const plakat = '[data-fensterschicht] [data-plakat$="-kampf"]';
-  pruefe((await s.zaehle(`${plakat} [data-ringregel]`)) === 1, 'das Plakat nennt die Ringregel');
+  pruefe((await s.zaehle(`${plakat} [data-ringregel]`)) === 0, 'das Plakat zeigt keine Ringregel mehr (ADR 0037)');
   pruefe((await s.zaehle(`${plakat} [data-ligagegner] [data-zuechter], ${plakat} [data-ligagegner] [data-aushaengeschild]`)) >= 1, 'das Plakat nennt den Gegner laut Spielplan, einen Rivalen mit Züchter');
   pruefe((await s.zaehle('[data-fensterschicht] [data-ligatabelle] [data-ligazeile]')) === 8, 'die Tabelle der Kampfliga hat acht Gestüte');
   const gespielt = await s.zaehle('[data-fensterschicht] [data-spielplan] [data-zustand="gespielt"]');

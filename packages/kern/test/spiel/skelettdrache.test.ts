@@ -71,7 +71,6 @@ describe('Skelettdrachen-Quest (Grauschwinge, ADR 0032)', () => {
     if (probe0?.art !== 'disziplin' || probe0.disziplin !== 'kampf') throw new Error('Kampfprobe erwartet');
     expect(probe0.schwierigkeit).toBe(GRAUSCHWINGE_KAMPF.basisSchwierigkeit);
     expect(probe0.aufgabe.art).toBe('ko');
-    expect(probe0.aufgabe.ringregel).toBeNull();
     expect(probe0.aufgabe.gegner.fuehrung).toBeCloseTo(GRAUSCHWINGE_KAMPF.basisFuehrung, 5);
 
     // Alle sechs Bannstücke 1–6 an der Werkbank lösen, danach Abstieg in die Gruft

@@ -157,7 +157,7 @@ describe('Übungsziele und Bautisch', () => {
       expect(uebungszielAusText(uebungszielText(z))).toEqual(z);
       expect(fensterAusText(`uebungslauf:D3:${uebungszielText(z)}`, stand0)).toEqual({ art: 'uebungslauf', drachenId: 'D3', ziel: z });
     }
-    expect(uebungszielAusText('kampf-draengen~D4~quatsch')).toBeNull();
+    expect(uebungszielAusText('kampf-baender~D4~quatsch')).toBeNull();
     expect(fensterAusText('uebungslauf:D3:quatsch', stand0)).toBeNull();
     expect(fensterAusText('anlage:flugparcours', stand0)).toEqual({ art: 'anlage', anlage: 'flugparcours' });
     expect(fensterAusText('anlage:stall', stand0)).toBeNull();

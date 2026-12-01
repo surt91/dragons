@@ -93,7 +93,7 @@
             </select>
           </label>
         {/if}
-        {#if zielArt && ziele.length > 1 && (!istKampf || KAMPFART_REGEL[kampfartWahl].mitRingregel)}
+        {#if zielArt && ziele.length > 1 && !istKampf}
           <label class="feld"><span>{uebungszielArt(zielArt.disziplin)}</span>
             <select value={uebungszielText(zielArt)} onchange={(e) => (zielWahl = e.currentTarget.value)} data-wahl="ziel">
               {#each ziele as z (uebungszielText(z))}<option value={uebungszielText(z)}>{uebungszielName(z)}</option>{/each}

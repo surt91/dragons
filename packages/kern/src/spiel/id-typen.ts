@@ -22,11 +22,6 @@ export type Liga = 'dorf' | 'regional' | 'koeniglich';
 export type Streckenprofil = 'sprint' | 'langstrecke' | 'bergpass';
 /** Zielbahn des Zielschießens (wettbewerbe.md): Scheiben (Präzision), Weitziele (Reichweite), Tonkrüge (Odem-Kraft). */
 export type Zielbahn = 'scheiben' | 'weite' | 'kruege';
-/**
- * Ringregel des Kampfs (wettbewerbe.md, Kampf): wechselt von Festtag zu Festtag wie Strecke und Zielbahn. Drängen
- * (Stärke, Masse), Flammengang (Odem-Kraft), Bänderjagd (Wendigkeit); Stellwerte in `RINGREGELN` (`daten/minispiele.ts`).
- */
-export type Ringregel = 'draengen' | 'flammengang' | 'baenderjagd';
 /** Kampfart (ADR 0036): sportlicher Bänderkampf (Kampfliga) oder K.-o.-Kampf mit Lebenspunkten (Turnier & Abenteuer). */
 export const KAMPFARTEN = ['baender', 'ko'] as const;
 export type Kampfart = (typeof KAMPFARTEN)[number];

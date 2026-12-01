@@ -1,15 +1,15 @@
 /**
- * Kampf (wettbewerbe.md, Kampf): Tafel der Auflösung, Ansage und Finte, Nachspielen, Bezugspiloten, Werte, Ringregeln,
+ * Kampf (wettbewerbe.md, Kampf): Tafel der Auflösung, Ansage und Finte, Nachspielen, Bezugspiloten, Werte,
  * Paarung und Rangliste, Blessur, Techniken und Übungskampf.
  */
 import { describe, expect, it } from 'vitest';
 import {
-  AUFLOESUNG, BLESSUR, KAMPF, KAMPF_HOECHSTWERTUNG, KAMPF_KO, KAMPF_PUNKTE, KOMMANDO, KOMMANDOS, type Kampfaufgabe, type Kommando, NPC_FELD, RINGREGELN,
+  AUFLOESUNG, BLESSUR, KAMPF, KAMPF_HOECHSTWERTUNG, KAMPF_KO, KAMPF_PUNKTE, KAMPF_TECHNIK, KOMMANDO, KOMMANDOS, type Kampfaufgabe, type Kommando, NPC_FELD,
   type Spielstand, Spielfehler, TECHNIKEN, TECHNIK, anschlagbrett, baueAus, beendeWoche, bereiteStartVor, blessurChance, blickMitAuge,
   einsatzGrund, festtageImJahr, gegnerfeld, kampf, kampfVerlauf, kampfwertung, kampfgegnerIndex, pruefeSchwerpunktZiel,
   pruefeStart, pruefeTechnik, pruefeUebungslauf, uebungsgegner, schonungsGrund, startaussicht, startvorbereitung, technikWirkung, uebungsErgebnis,
   uebungslauf, werteStartAus, festtag, veranstaltung, EINER_JE_GESTUET_TEXT, probeKampfaufgabe, NPC_ARTWERTE, ergebnisZahl, ergebnisText,
-  SPIEL_ARTEN, RINGREGEL_REIHENFOLGE, type Kampfattribute, type SpielArt, kampfLage, KAMPF_AUSSICHT, kampfSiegquote,
+  SPIEL_ARTEN, type Kampfattribute, type SpielArt, kampfLage, KAMPF_AUSSICHT, kampfSiegquote,
   KAMPFLIGA, eigeneZeile, gegnerImFeld, ligatabelle,
 } from '../../src/index.ts';
 import { OHNE_GRAD, aendereDrache, fuegeTierHinzu, leeresGestuet, reich } from './hilfen.ts';
@@ -26,11 +26,10 @@ function kaempfer(w: number, anders: Partial<Record<Kommando | 'lp' | 'kraft' | 
 }
 
 function aufgabe(
-  seed: number, eigen: kampf.Kaempfer, gegner: kampf.Kaempfer, ringregel: Kampfaufgabe['ringregel'] = 'draengen', fuehrung = 0.5,
-  art?: Kampfaufgabe['art'],
+  seed: number, eigen: kampf.Kaempfer, gegner: kampf.Kaempfer, fuehrung = 0.5, art?: Kampfaufgabe['art'],
 ): Kampfaufgabe {
   const gewichte = { vorstoss: 1, abwehr: 1, ausweichen: 1, odem: 1 };
-  return { ringregel, seed, eigen, gegner: { ...gegner, neigung: { gewichte, finte: 0.2, verrat: 0.6 }, fuehrung }, ...(art ? { art } : {}) };
+  return { seed, eigen, gegner: { ...gegner, neigung: { gewichte, finte: 0.2, verrat: 0.6 }, fuehrung }, ...(art ? { art } : {}) };
 }
 
 function siegquote(n: number, a: (i: number) => Kampfaufgabe, pilot: kampf.Pilotart | number): number {
@@ -203,17 +202,7 @@ describe('Bezugspiloten und Werte', () => {
     const bang = loeseGang(aufgabe(1, kaempfer(30, { mut: 10 }), kaempfer(30)), hinten, vorn, 'vorstoss', 'vorstoss');
     expect(bang.wert.eigen).toBeLessThan(mutig.wert.eigen);
     const gleichauf = loeseGang(aufgabe(1, kaempfer(30, { mut: 10 }), kaempfer(30)), vorn, vorn, 'vorstoss', 'vorstoss');
-    expect(gleichauf.wert.eigen).toBe(30 * RINGREGELN.draengen.faktor);
-  });
-
-  it('jede Ringregel stärkt ihr Kommando', () => {
-    for (const r of Object.keys(RINGREGELN) as (keyof typeof RINGREGELN)[]) {
-      const k = RINGREGELN[r].kommando;
-      const s = { baender: 3, lp: 110, kraft: 8, punkte: 0 };
-      const andere: Kampfaufgabe['ringregel'] = r === 'draengen' ? 'baenderjagd' : 'draengen';
-      expect(loeseGang(aufgabe(1, kaempfer(30), kaempfer(30), r), s, s, k, k).wert.eigen)
-        .toBeGreaterThan(loeseGang(aufgabe(1, kaempfer(30), kaempfer(30), andere), s, s, k, k).wert.eigen);
-    }
+    expect(gleichauf.wert.eigen).toBe(30);
   });
 
   it('der Aufschlag für den Sieg ist größer als alle Punkte eines Kampfs (gespeicherte Form)', () => {
@@ -249,25 +238,13 @@ function kampfstall(seed = 1, art: 'glutdrache' | 'funkendrache' = 'glutdrache')
 }
 
 describe('Kampf im Wettbewerb', () => {
-  it('jeder Spieltag hat je Liga einen Ligakampf mit Ringregel, Woche 11 ein neutrales K.-o.-Kampfturnier; die Ringregel wechselt', () => {
-    const regeln = new Set<string>();
+  it('jeder Spieltag hat je Liga einen Ligakampf, Woche 11 ein K.-o.-Kampfturnier', () => {
     for (const f of festtageImJahr(1)) {
       const k = f.veranstaltungen.filter((v) => v.disziplin === 'kampf');
       expect(k).toHaveLength(3);
-      for (const v of k) {
-        expect(v.ringregel).toBe(f.wocheImJahr === 11 ? undefined : f.ringregel);
-        expect(v.modus).toBe(f.wocheImJahr === 11 ? 'turnier' : 'liga');
-      }
-      if (f.wocheImJahr === 11) {
-        expect(f.kampf).toBe('turnier');
-        expect(f.ringregel).toBeNull();
-      } else {
-        expect(f.kampf).toBe('spieltag');
-        expect(f.ringregel).not.toBeNull();
-        regeln.add(f.ringregel!);
-      }
+      for (const v of k) expect(v.modus).toBe(f.wocheImJahr === 11 ? 'turnier' : 'liga');
+      expect(f.kampf).toBe(f.wocheImJahr === 11 ? 'turnier' : 'spieltag');
     }
-    expect(regeln.size).toBe(Object.keys(RINGREGELN).length);
   });
 
   it('je Gestüt kämpft ein Drache je Spieltag; so kämpft nie ein eigener gegen einen eigenen', () => {
@@ -338,7 +315,6 @@ describe('Kampf im Wettbewerb', () => {
     expect(a.kampfgegner).not.toBeNull();
     expect(a.teilnehmer).toBe(8);
     const brett = anschlagbrett(s).eintraege.find((x) => x.veranstaltung.id === v.id)!;
-    expect(brett.kampf?.ringregel?.name).toBe(RINGREGELN[v.ringregel!].name);
     if (brett.kampf?.modus === 'liga') expect(brett.kampf.gegner?.gestuet).toBe(a.kampfgegner?.gestuet);
     const r0 = bereiteStartVor(s, v.id, ids[0]!, { fuehrung: 'personal' });
     const r = werteStartAus(r0.stand, r0.vorbereitung.start.id, 'coach');
@@ -417,13 +393,13 @@ describe('Blessur', () => {
 });
 
 describe('Techniken, Kampfring und Übungskampf', () => {
-  it('die Übungstechniken senken Kosten nur unter ihrer Ringregel; das Ruhige Auge gilt in jedem Kampf', () => {
+  it('die Übungstechniken senken Kosten in jedem Kampf; das Ruhige Auge gilt in jedem Kampf', () => {
     const gelernt = { techniken: { rammstoss: TECHNIK.tage, ruhigesAuge: TECHNIK.tage } };
     for (const f of festtageImJahr(1)) {
       const v = f.veranstaltungen.find((x) => x.disziplin === 'kampf');
       if (!v) continue;
       const h = technikWirkung(gelernt, v).handhabung;
-      expect(h.vorstossKosten).toBe(v.ringregel === 'draengen' ? -1 : 0);
+      expect(h.vorstossKosten).toBe(KAMPF_TECHNIK.vorstossKosten);
       expect(h.ruhigesAuge).toBe(1);
     }
     expect(TECHNIKEN.ruhigesAuge!.lernweg.weg).toBe('lehrauftrag');
@@ -432,7 +408,7 @@ describe('Techniken, Kampfring und Übungskampf', () => {
 
   it('der Übungskampf am Kampfring ändert nichts am Stand und wertet die Kommandos', () => {
     const { s, ids } = kampfstall(2);
-    const ziel = { disziplin: 'kampf' as const, ringregel: 'flammengang' as const, gegnerId: ids[1]! };
+    const ziel = { disziplin: 'kampf' as const, gegnerId: ids[1]! };
     expect(pruefeUebungslauf(s, ids[0]!, ziel)).toMatch(/Kampfring/);
     const gebaut = baueAus(s, 'kampfring');
     const lauf = uebungslauf(gebaut, ids[0]!, ziel);
@@ -448,7 +424,7 @@ describe('Techniken, Kampfring und Übungskampf', () => {
     const { s, ids } = kampfstall(3);
     const gebaut = baueAus(s, 'kampfring');
     const [a, b] = [ids[0]!, ids[1]!];
-    const ziel = (gegnerId: string | null) => ({ disziplin: 'kampf' as const, ringregel: 'draengen' as const, gegnerId });
+    const ziel = (gegnerId: string | null) => ({ disziplin: 'kampf' as const, gegnerId });
     expect(pruefeUebungslauf(gebaut, a, ziel(null))).toMatch(/Wähle einen Gegner/);
     expect(pruefeUebungslauf(gebaut, a, ziel(a))).toMatch(/gegen sich selbst/);
     expect(uebungsgegner(gebaut, a).map((g) => [g.id, g.grund])).toEqual([[b, null]]);
@@ -471,7 +447,7 @@ describe('Techniken, Kampfring und Übungskampf', () => {
   it('Zweispieler-Übungskampf: beide Kommandos selbst gewählt, ohne Ansage/Auge, normale Kämpfe lehnen gegnerKommando ab', () => {
     const { s, ids } = kampfstall(2);
     const gebaut = baueAus(s, 'kampfring');
-    const lauf = uebungslauf(gebaut, ids[0]!, { disziplin: 'kampf', ringregel: 'draengen', gegnerId: ids[1]!, fuehrung: 'selbst' });
+    const lauf = uebungslauf(gebaut, ids[0]!, { disziplin: 'kampf', gegnerId: ids[1]!, fuehrung: 'selbst' });
     if (lauf.aufgabe.disziplin !== 'kampf') throw new Error('kein Kampf');
     const a = lauf.aufgabe.aufgabe;
     expect(a.zweispieler).toBe(true);
@@ -480,7 +456,7 @@ describe('Techniken, Kampfring und Übungskampf', () => {
     expect(kampf.pruefeZuege(a, [{ kommando: 'vorstoss' }])).toMatch(/Gegners/);
     expect(kampf.pruefeZuege(a, [{ kommando: 'vorstoss', gegnerKommando: 'abwehr', auge: true }])).toMatch(/Ruhiges Auge/);
 
-    const normal = probeKampfaufgabe({ seed: 3, ringregel: 'draengen', eigen: NPC_ARTWERTE.glutdrache, gegnerart: 'wyvern' });
+    const normal = probeKampfaufgabe({ seed: 3, eigen: NPC_ARTWERTE.glutdrache, gegnerart: 'wyvern' });
     expect(kampf.pruefeZuege(normal, [{ kommando: 'vorstoss', gegnerKommando: 'abwehr' }])).not.toBeNull();
 
     const z1 = kampf.kampfVerlauf(a, [{ kommando: 'vorstoss', gegnerKommando: 'abwehr' }]);
@@ -493,21 +469,19 @@ describe('Techniken, Kampfring und Übungskampf', () => {
     expect(erg.p).toBeGreaterThanOrEqual(0);
   });
 
-  it('eine Veranstaltung des Kampfs ist über ihre ID zu finden; der Festtag nennt die Ringregel', () => {
+  it('eine Veranstaltung des Kampfs ist über ihre ID zu finden', () => {
     const f = festtageImJahr(1)[1]!;
     const v = f.veranstaltungen.find((x) => x.disziplin === 'kampf')!;
     expect(veranstaltung(v.id)).toEqual(v);
-    expect(festtag(f.id).ringregel).toBe(v.ringregel);
-    expect(v.name).toContain(RINGREGELN[v.ringregel!].name);
+    expect(festtag(f.id).kampf).toBe('spieltag');
   });
 
-  it('ein Probekampf (Entwicklerseite) nimmt Ringregel, Gegnerart und Finten-Neigung und ist spielbar', () => {
+  it('ein Probekampf (Entwicklerseite) nimmt Gegnerart und Finten-Neigung und ist spielbar', () => {
     const eigen = NPC_ARTWERTE.glutdrache;
-    const a = probeKampfaufgabe({ seed: 3, ringregel: 'baenderjagd', eigen, gegnerart: 'wyvern', finte: 0.4, handhabung: { vorstossKosten: 0, odemKosten: 0, ausweichenKosten: 0, ruhigesAuge: 1 } });
-    expect(a.ringregel).toBe('baenderjagd');
+    const a = probeKampfaufgabe({ seed: 3, eigen, gegnerart: 'wyvern', finte: 0.4, handhabung: { vorstossKosten: 0, odemKosten: 0, ausweichenKosten: 0, ruhigesAuge: 1 } });
     expect(a.gegner.neigung.finte).toBe(0.4);
     expect(a.eigen.auge).toBe(1);
-    const b = probeKampfaufgabe({ seed: 3, ringregel: 'baenderjagd', eigen, gegnerart: 'wyvern', finte: 0.9 });
+    const b = probeKampfaufgabe({ seed: 3, eigen, gegnerart: 'wyvern', finte: 0.9 });
     expect(b.gegner.neigung.finte).toBeLessThanOrEqual(0.45);
     expect(b.eigen.auge).toBe(0);
     const z = kampfVerlauf(a, [{ kommando: 'abwehr', auge: true }, { kommando: 'odem' }]);
@@ -516,7 +490,7 @@ describe('Techniken, Kampfring und Übungskampf', () => {
   });
 
   it('fehltKraft sagt vor der Wahl, ob ein Kommando nur halb wirkt – wie die Auflösung', () => {
-    const a = probeKampfaufgabe({ seed: 8, ringregel: 'draengen', eigen: NPC_ARTWERTE.wyvern, gegnerart: 'glutdrache' });
+    const a = probeKampfaufgabe({ seed: 8, eigen: NPC_ARTWERTE.wyvern, gegnerart: 'glutdrache' });
     let zuege: { kommando: Kommando }[] = [];
     for (let i = 0; i < KAMPF.gaenge; i++) {
       const z = kampfVerlauf(a, zuege);
@@ -540,17 +514,15 @@ describe('Techniken, Kampfring und Übungskampf', () => {
       ...a, staerke: a.staerke / f, masse: a.masse / f, panzerung: a.panzerung / f, wendigkeit: a.wendigkeit / f, geschwindigkeit: a.geschwindigkeit / f,
       odemKraft: a.odemKraft / f, odemReichweite: a.odemReichweite / f, ausdauer: a.ausdauer / f, konstitution: a.konstitution / f,
     });
-    /** Siege (Anteil) und mittlere Gänge eines Piloten gegen einen Gegner derselben Art über Seeds und Ringregeln. */
-    function messe(art: SpielArt, pilot: (seed: number) => kampf.Pilot, faktor = 1, seeds = 20): { siege: number; gaenge: number } {
+    /** Siege (Anteil) und mittlere Gänge eines Piloten gegen einen Gegner derselben Art über mehrere Seeds. */
+    function messe(art: SpielArt, pilot: (seed: number) => kampf.Pilot, faktor = 1, seeds = 60): { siege: number; gaenge: number } {
       let siege = 0, gaenge = 0, n = 0;
-      for (const ringregel of RINGREGEL_REIHENFOLGE) {
-        for (let seed = 1; seed <= seeds; seed++) {
-          const a = probeKampfaufgabe({ seed, ringregel, eigen: schwaecher(NPC_ARTWERTE[art], faktor), gegnerart: art, fuehrung: 0.6 });
-          const z = simuliereKampf(a, pilot(seed));
-          n++;
-          gaenge += z.gaenge.length;
-          if (z.ergebnis!.sieger === 'eigen') siege++;
-        }
+      for (let seed = 1; seed <= seeds; seed++) {
+        const a = probeKampfaufgabe({ seed, eigen: schwaecher(NPC_ARTWERTE[art], faktor), gegnerart: art, fuehrung: 0.6 });
+        const z = simuliereKampf(a, pilot(seed));
+        n++;
+        gaenge += z.gaenge.length;
+        if (z.ergebnis!.sieger === 'eigen') siege++;
       }
       return { siege: siege / n, gaenge: gaenge / n };
     }
@@ -586,48 +558,45 @@ describe('Techniken, Kampfring und Übungskampf', () => {
       expect(mittel).toBeLessThanOrEqual(6.5);
     });
 
-    it('die Lage zeigt Stufen beider Seiten und wer überlegen ist; die Ringregel wirkt mit', () => {
-      const a = probeKampfaufgabe({ seed: 1, ringregel: 'draengen', eigen: NPC_ARTWERTE.lindwurm, gegnerart: 'wyvern' });
+    it('die Lage zeigt Stufen beider Seiten und wer überlegen ist', () => {
+      const a = probeKampfaufgabe({ seed: 1, eigen: NPC_ARTWERTE.lindwurm, gegnerart: 'wyvern' });
       const l = kampfLage(a);
       expect(Object.keys(l)).toHaveLength(KOMMANDOS.length);
       // Der Lindwurm stößt stärker vor als der Wyvern, der Wyvern weicht besser aus
       expect(l.vorstoss.ueberlegen).toBe('ich');
       expect(l.ausweichen.ueberlegen).toBe('er');
-      const ohne = kampfLage({ ...a, ringregel: 'flammengang' });
-      expect(['schwach', 'mittel', 'gut', 'stark'].indexOf(l.vorstoss.eigen)).toBeGreaterThanOrEqual(['schwach', 'mittel', 'gut', 'stark'].indexOf(ohne.vorstoss.eigen));
     });
   });
 
   describe('K.-o.-Kampfmodus mit Lebenspunkten (ADR 0036)', () => {
-    it('LP-Formel skaliert mit Konstitution und Panzerung; neutraler Kampf hat keinen Ringregel-Bonus', () => {
+    it('LP-Formel skaliert mit Konstitution und Panzerung', () => {
       const zaeh = probeKampfaufgabe({
-        seed: 1, ringregel: null, art: 'ko', gegnerart: 'wyvern',
+        seed: 1, art: 'ko', gegnerart: 'wyvern',
         eigen: { ...NPC_ARTWERTE.glutdrache, konstitution: 90, panzerung: 90 },
       });
       const zart = probeKampfaufgabe({
-        seed: 1, ringregel: null, art: 'ko', gegnerart: 'wyvern',
+        seed: 1, art: 'ko', gegnerart: 'wyvern',
         eigen: { ...NPC_ARTWERTE.glutdrache, konstitution: 20, panzerung: 20 },
       });
       expect(zaeh.eigen.werte.lp).toBe(Math.round(KAMPF_KO.lp.grund + KAMPF_KO.lp.jeKonstitution * 90 + KAMPF_KO.lp.jePanzerung * 90));
       expect(zaeh.eigen.werte.lp).toBeGreaterThan(zart.eigen.werte.lp);
-      // Ohne Ringregel wirkt jedes Kommando ohne +10 %-Bonus
       const s = { baender: 3, lp: 110, kraft: 8, punkte: 0 };
-      const g = loeseGang(aufgabe(1, kaempfer(40), kaempfer(40), null, 0.5, 'ko'), s, s, 'vorstoss', 'vorstoss');
+      const g = loeseGang(aufgabe(1, kaempfer(40), kaempfer(40), 0.5, 'ko'), s, s, 'vorstoss', 'vorstoss');
       expect(g.wert.eigen).toBe(40);
       expect(g.wert.gegner).toBe(40);
     });
 
     it('variabler Schaden steigt mit Überlegenheit und Offensive; Bänder bleiben im K.-o.-Kampf unberührt', () => {
       const s = { baender: 3, lp: 120, kraft: 8, punkte: 0 };
-      const knapp = loeseGang(aufgabe(1, kaempfer(38), kaempfer(30), null, 0.5, 'ko'), s, s, 'vorstoss', 'vorstoss');
-      const ueberlegen = loeseGang(aufgabe(1, kaempfer(60), kaempfer(30), null, 0.5, 'ko'), s, s, 'vorstoss', 'vorstoss');
-      const abwehrKonter = loeseGang(aufgabe(1, kaempfer(60), kaempfer(30), null, 0.5, 'ko'), s, s, 'abwehr', 'odem');
+      const knapp = loeseGang(aufgabe(1, kaempfer(38), kaempfer(30), 0.5, 'ko'), s, s, 'vorstoss', 'vorstoss');
+      const ueberlegen = loeseGang(aufgabe(1, kaempfer(60), kaempfer(30), 0.5, 'ko'), s, s, 'vorstoss', 'vorstoss');
+      const abwehrKonter = loeseGang(aufgabe(1, kaempfer(60), kaempfer(30), 0.5, 'ko'), s, s, 'abwehr', 'odem');
       expect(knapp.ausgang).toBe('gewonnen');
       expect(ueberlegen.ausgang).toBe('gewonnen');
       expect(ueberlegen.schaden.gegner).toBeGreaterThan(knapp.schaden.gegner);
       expect(ueberlegen.schaden.eigen).toBe(0);
       expect(ueberlegen.schaden.gegner).toBeGreaterThan(abwehrKonter.schaden.gegner);
-      const z = simuliereKampf(aufgabe(4, kaempfer(45), kaempfer(35), null, 0.5, 'ko'), erzeugePilot('sauber', 4));
+      const z = simuliereKampf(aufgabe(4, kaempfer(45), kaempfer(35), 0.5, 'ko'), erzeugePilot('sauber', 4));
       expect(z.eigen.baender).toBe(KAMPF.baender);
       expect(z.gegner.baender).toBe(KAMPF.baender);
       expect(Math.min(z.eigen.lp, z.gegner.lp)).toBe(0);
@@ -635,19 +604,19 @@ describe('Techniken, Kampfring und Übungskampf', () => {
 
     it('Streifschaden bei standgehalten skaliert mit Angriffsstärke und Verteidigungswert; Abwehr verursacht keinen Streifschaden', () => {
       const s = { baender: 3, lp: 120, kraft: 8, punkte: 0 };
-      const gegenLeicht = loeseGang(aufgabe(1, kaempfer(50), kaempfer(50, { abwehr: 30 }), null, 0.5, 'ko'), s, s, 'vorstoss', 'vorstoss');
-      const gegenSchwer = loeseGang(aufgabe(1, kaempfer(50), kaempfer(50, { abwehr: 85 }), null, 0.5, 'ko'), s, s, 'vorstoss', 'vorstoss');
+      const gegenLeicht = loeseGang(aufgabe(1, kaempfer(50), kaempfer(50, { abwehr: 30 }), 0.5, 'ko'), s, s, 'vorstoss', 'vorstoss');
+      const gegenSchwer = loeseGang(aufgabe(1, kaempfer(50), kaempfer(50, { abwehr: 85 }), 0.5, 'ko'), s, s, 'vorstoss', 'vorstoss');
       expect(gegenLeicht.ausgang).toBe('standgehalten');
       expect(gegenSchwer.ausgang).toBe('standgehalten');
       expect(gegenLeicht.schaden.gegner).toBeGreaterThan(gegenSchwer.schaden.gegner);
       expect(gegenSchwer.schaden.gegner).toBeGreaterThanOrEqual(KAMPF_KO.streifschaden.min);
       // Abwehr vs Vorstoß im Patt: Angreifer streift Verteidiger, Abwehr selbst verursacht keinen Streifschaden
-      const abwehrPatt = loeseGang(aufgabe(1, kaempfer(50), kaempfer(60), null, 0.5, 'ko'), s, s, 'vorstoss', 'abwehr');
+      const abwehrPatt = loeseGang(aufgabe(1, kaempfer(50), kaempfer(60), 0.5, 'ko'), s, s, 'vorstoss', 'abwehr');
       expect(abwehrPatt.ausgang).toBe('standgehalten');
       expect(abwehrPatt.schaden.gegner).toBeGreaterThan(0);
       expect(abwehrPatt.schaden.eigen).toBe(0);
       // Zwei Abwehren warten ab → 0 Schaden, Satz ohne „Band“
-      const ruhe = loeseGang(aufgabe(1, kaempfer(50), kaempfer(50), null, 0.5, 'ko'), s, s, 'abwehr', 'abwehr');
+      const ruhe = loeseGang(aufgabe(1, kaempfer(50), kaempfer(50), 0.5, 'ko'), s, s, 'abwehr', 'abwehr');
       expect(ruhe.ausgang).toBe('abgewartet');
       expect(ruhe.schaden).toEqual({ eigen: 0, gegner: 0 });
       expect(ruhe.satz).not.toMatch(/Band/i);
@@ -655,7 +624,7 @@ describe('Techniken, Kampfring und Übungskampf', () => {
 
     it('Wertung im K.-o.-Kampf bleibt konsistent mit kampfwertung (< 100 ohne Sieg, >= 100 mit Sieg)', () => {
       for (let i = 1; i <= 40; i++) {
-        const a = probeKampfaufgabe({ seed: i, ringregel: null, art: 'ko', eigen: NPC_ARTWERTE.glutdrache, gegnerart: SPIEL_ARTEN[i % SPIEL_ARTEN.length]! });
+        const a = probeKampfaufgabe({ seed: i, art: 'ko', eigen: NPC_ARTWERTE.glutdrache, gegnerart: SPIEL_ARTEN[i % SPIEL_ARTEN.length]! });
         const z = simuliereKampf(a, erzeugePilot(0.6, i));
         const e = z.ergebnis!;
         expect(kampfwertung(e.wertung.eigen).sieg).toBe(e.sieger === 'eigen');
@@ -673,7 +642,7 @@ describe('Techniken, Kampfring und Übungskampf', () => {
       const siege = { zufall: 0, sauber: 0, aufmerksam: 0, ideal: 0 };
       for (const art of SPIEL_ARTEN) {
         for (let seed = 1; seed <= 30; seed++) {
-          const a = probeKampfaufgabe({ seed, ringregel: null, art: 'ko', eigen: NPC_ARTWERTE[art], gegnerart: art, fuehrung: 0.6 });
+          const a = probeKampfaufgabe({ seed, art: 'ko', eigen: NPC_ARTWERTE[art], gegnerart: art, fuehrung: 0.6 });
           for (const p of ['zufall', 'sauber', 'aufmerksam', 'ideal'] as const) {
             const z = simuliereKampf(a, p === 'aufmerksam' ? aufmerksamerZug : erzeugePilot(p, seed * 7 + 1));
             if (z.ergebnis!.sieger === 'eigen') siege[p]++;
@@ -689,14 +658,13 @@ describe('Techniken, Kampfring und Übungskampf', () => {
       expect(schnitt).toBeLessThanOrEqual(7.5);
     });
 
-    it('Übungskampf am Kampfring unterstützt K.-o.-Modus neutral ohne Ringregel', () => {
+    it('Übungskampf am Kampfring unterstützt K.-o.-Modus', () => {
       const { s, ids } = kampfstall(3);
       const mitRing = baueAus(s, 'kampfring');
-      const lauf = uebungslauf(mitRing, ids[0]!, { disziplin: 'kampf', art: 'ko', ringregel: null, gegnerId: ids[1]!, fuehrung: 'ki' });
+      const lauf = uebungslauf(mitRing, ids[0]!, { disziplin: 'kampf', art: 'ko', gegnerId: ids[1]!, fuehrung: 'ki' });
       expect(lauf.aufgabe.disziplin).toBe('kampf');
       if (lauf.aufgabe.disziplin !== 'kampf') throw new Error('kein Kampf');
       expect(lauf.aufgabe.aufgabe.art).toBe('ko');
-      expect(lauf.aufgabe.aufgabe.ringregel).toBeNull();
       const sim = simuliereKampf(lauf.aufgabe.aufgabe, erzeugePilot('sauber', 1));
       const erg = uebungsErgebnis(lauf, { zuege: sim.gaenge.map((g) => ({ kommando: g.kommando })) });
       expect(erg.p).toBeGreaterThanOrEqual(0);

@@ -95,7 +95,7 @@ describe('Disziplinen: Texte je Disziplin (ADR 0018)', () => {
     expect(ziel.eintraege[0]!.veranstaltung.zielbahn).toBe(brett.festtag.zielbahn);
     expect(klassenText(ziel)).toBe('');
     expect(startText(ziel.eintraege[0]!.veranstaltung)).toBe('Startet im Zielschießen.');
-    expect(festtagText(brett.festtag)).toMatch(/^(Artklassen|offene Klasse), Rennen \S+, Schießen auf \S+, Kampf: \S+$/);
+    expect(festtagText(brett.festtag)).toMatch(/^(Artklassen|offene Klasse), Rennen \S+, Schießen auf \S+, Kampf(liga|turnier)$/);
     expect(erfahrungText({ schau: 1, rennen: 2, zielschiessen: 3, kampf: 4 })).toBe('Schau 1, Rennen 2, Zielschießen 3, Kampf 4');
     expect(imDisziplin('schau')).toBe('in der Schau');
     expect(imDisziplin('zielschiessen')).toBe('im Zielschießen');

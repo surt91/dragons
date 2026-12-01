@@ -12,7 +12,7 @@
 -->
 <script lang="ts">
   import {
-    ARTEN, KAMPF, KAMPFART_REGEL, KAMPFLIGA, KOMMANDO, KOMMANDOS, LIGAAUSGANG_NAMEN, type Ligaausgang, PROBEN_KULISSEN, kampfLage, kampfartVon, type Kampfaufgabe, RINGREGELN, baenderStand, ligaausgangAus,
+    ARTEN, KAMPF, KAMPFART_REGEL, KAMPFLIGA, KOMMANDO, KOMMANDOS, LIGAAUSGANG_NAMEN, type Ligaausgang, PROBEN_KULISSEN, kampfLage, kampfartVon, type Kampfaufgabe, baenderStand, ligaausgangAus,
   } from '@drachen/kern';
   import Minispielrahmen from './Minispielrahmen.svelte';
   import { punkteText } from '../lib/texte.ts';
@@ -45,7 +45,6 @@
   const richter = $derived(richterDerVeranstaltung(richterKennung ?? seed));
   const kampfart = $derived(kampfartVon(aufgabe));
   const artRegel = $derived(KAMPFART_REGEL[kampfart]);
-  const regel = $derived(aufgabe.ringregel ? RINGREGELN[aufgabe.ringregel] : null);
   const lage = $derived(kampfLage(aufgabe));
   const infoThema = $derived.by(() => {
     if (wiederholbar) return 'uebungskampf' as const;
@@ -133,7 +132,7 @@
 </script>
 
 <Minispielrahmen
-  titel={probe ? PROBEN_KULISSEN[probe.kulisse].name : regel ? `Kampf: ${regel.name}` : 'K.-o.-Kampf'} disziplin="kampf" {feld} {drache} {gestuet} info={probe ? 'probe' : 'kampf'} startText="Kampf beginnen"
+  titel={probe ? PROBEN_KULISSEN[probe.kulisse].name : artRegel.name} disziplin="kampf" {feld} {drache} {gestuet} info={probe ? 'probe' : 'kampf'} startText="Kampf beginnen"
   ergebnisWort={(e) => {
     const a = ausgangVon(e);
     if (zweispieler) return zweispielerWort(a);
@@ -164,11 +163,7 @@
       Gegen {#if gegner.schild}<AushaengeschildMarke rivale={gegner.schild.rivale} imJahr={gegner.schild.imJahr} kopf={28} />{:else}<strong>{gegner.name}</strong>{/if}
       <span class="leise">{ARTEN[gegner.art].name} · {gegner.gestuet}</span>
     </p>
-    {#if regel}
-      <p class="klein" data-ringregel={aufgabe.ringregel}><strong>{regel.name}</strong><Info von="ringregel" />: {regel.bevorzugt}</p>
-    {:else}
-      <p class="klein" data-kampfart={kampfart}><strong>{artRegel.name}</strong>{#if !probe}<Info von={infoThema} />{/if}: {artRegel.kurz}</p>
-    {/if}
+    <p class="klein" data-kampfart={kampfart}><strong>{artRegel.name}</strong>{#if !probe}<Info von={infoThema} />{/if}: {artRegel.kurz}</p>
     <ul class="klein">
       {#if zweispieler}
         <li>Zweispieler-Übungskampf: Erst wählt <strong>{drache}</strong> verdeckt, danach <strong>{gegner.name}</strong> (mit <kbd>1</kbd>–<kbd>4</kbd>, Pfeilen + Eingabe oder Klick).</li>
@@ -188,7 +183,7 @@
       <tbody>
         {#each KOMMANDOS as k (k)}
           <tr data-lage={lage[k].ueberlegen}>
-            <th scope="row">{KOMMANDO[k].name}{#if regel && regel.kommando === k}<span class="leise"> ({regel.name})</span>{/if}</th>
+            <th scope="row">{KOMMANDO[k].name}</th>
             <td class="kampf-lage-{lage[k].ueberlegen}">{lageText(lage[k], gegner.name)} <span class="leise">({zweispieler ? drache : 'du'} {lage[k].eigen}, {gegner.name} {lage[k].gegner})</span></td>
           </tr>
         {/each}

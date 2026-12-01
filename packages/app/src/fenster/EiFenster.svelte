@@ -8,7 +8,7 @@
 -->
 <script lang="ts">
   import {
-    BRUTPFLEGE_TAG, ERBKRANKHEITEN, type EiInfo, GERAET_LOCI, GERAETE, type GeraetId, LEISTUNGSATTRIBUTE, besondereTage, bruteAus, eiInfo,
+    BRUT, BRUTPFLEGE_TAG, ERBKRANKHEITEN, type EiInfo, GERAET_LOCI, GERAETE, type GeraetId, LEISTUNGSATTRIBUTE, besondereTage, brutModus, bruteAus, eiInfo,
     eiPreis, gibEiAb, type LocusId, pflegeBrut, pruefeAusbrueten, pruefeBrutpflege, pruefeEiAbgabe,
   } from '@drachen/kern';
   import { untrack } from 'svelte';
@@ -258,7 +258,7 @@
       </table>
     </div>
     {#snippet fuss()}
-      <button class="knopf leise" type="button" onclick={() => oberflaeche.oeffne({ art: 'temperatur' })}><Piktogramm name="temperatur" /> Temperatur: {s.bruthaus.temperatur} °C</button>
+      <button class="knopf leise" type="button" onclick={() => oberflaeche.oeffne({ art: 'temperatur' })}><Piktogramm name="temperatur" /> Brut: {BRUT.modi[brutModus(s.bruthaus.temperatur)].kurz}</button>
       <button class="knopf leise" type="button" onclick={schliessen}>Schließen</button>
     {/snippet}
   </Fenster>

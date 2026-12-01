@@ -338,7 +338,7 @@ function zucht(): Demo {
     s = versorgeEier(s);
     // Kinderstube: Töchter behalten (sie legen im zweiten Jahr), Söhne an Halter vermitteln (Rückdecker im Zuchtbuch)
     for (const t of kinderstubeInfo(s).tiere.filter((x) => x.entscheidungFaellig)) {
-      const behalten = s.drachen[t.drachenId]?.geschlecht === 'weiblich' && freieBoxen(s) > 0;
+      const behalten = s.drachen[t.drachenId]?.geschlecht === 'weiblich' && freieBoxen(s) > 1;
       s = behalten ? versuche(s, (x) => behalteJungtier(x, t.drachenId)) : versuche(s, (x) => vermittleDrache(x, t.drachenId).stand);
     }
     s = schlupfbriefeEintragen(s, ZIEL - 3);
@@ -423,7 +423,11 @@ function lindwurm(): Demo {
   // Kriechwyvern: eine eigene Wyvern-Stute mit dem Lindwurm-Rüden des Katalogs
   const wyvernStute = stuten(s).find((id) => standardArtVon(s.drachen[id]!.artanteile) === 'wyvern');
   const rued = ruedenDerArt(s, 'lindwurm')[0];
-  if (wyvernStute && rued) s = gelegeMit(s, wyvernStute, rued.id, 2).stand;
+  if (wyvernStute && rued) {
+    const k = gelegeMit(s, wyvernStute, rued.id, 2);
+    s = k.stand;
+    if (k.eier[0]) s = { ...s, eier: { ...s.eier, [k.eier[0]]: { ...s.eier[k.eier[0]]!, schlupfSicher: true } } };
+  }
   s = versorgeEier(s);
   // Bis zum nächsten Festtag mit Artklassen: Der Kriechwyvern schlüpft, die Händlerin frischt ihr Angebot auf.
   for (let i = 0; i < 12; i++) {

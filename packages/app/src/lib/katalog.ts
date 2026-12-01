@@ -212,9 +212,9 @@ export const KATALOG = {
   // ------------------------------------------------------------ Eier und Brut
   gelege: e('brut', 'Gelege', 'Die Eier einer Verpaarung. Jedes Ei ist anders; vergleiche sie, bevor du wählst.', ['eierkiste']),
   eierkiste: e('brut', 'Eierkiste', 'Hier liegen Eier, die noch nicht brüten. Ein Ei ohne Nest geht nach zwei Wochen von selbst an einen Halter.', ['halter']),
-  nest: e('brut', 'Nest', 'Im Nest brütet ein Ei. Wie lange es dauert, hängt von der Bruttemperatur ab.', ['bruttemperatur']),
-  bruttemperatur: e('brut', 'Bruttemperatur', 'Wärmer schlüpft schneller, aber außerhalb von 28 bis 34 Grad sinkt die Schlupfchance. Die Wärme beeinflusst auch das Geschlecht.'),
-  schlupfchance: e('brut', 'Schlupfchance', 'Wie wahrscheinlich ein Ei schlüpft. Sie hängt von der Vitalität des Eis und der Bruttemperatur ab.'),
+  nest: e('brut', 'Nest', 'Im Nest brütet ein Ei eine Woche lang bis zum Schlupf.', ['bruttemperatur']),
+  bruttemperatur: e('brut', 'Bruttemperatur', 'Normal bei 32 °C hält das vererbte Geschlecht. Warm bei 34 °C verwandelt etwa die Hälfte der männlichen Embryonen in Weibchen.'),
+  schlupfchance: e('brut', 'Schlupfchance', 'Wie wahrscheinlich ein Ei schlüpft. Sie hängt von der Vitalität des Eis ab.'),
   schale: e('brut', 'Schale', 'Farbe und Muster der Schale verraten etwas über das Junge. Du siehst sie ohne Gerät.'),
   elementanlage: e('brut', 'Elementanlage', 'Das Element, das ein Drache in sich trägt. Die Schierlampe zeigt es schon im Ei.'),
 

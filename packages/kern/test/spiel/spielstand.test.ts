@@ -49,7 +49,7 @@ describe('Neues Spiel', () => {
     // Das erste Ei liegt im Nest, schlüpft sicher, die Mutter hat Legepause.
     const eier = bruthausInfo(s).eier;
     expect(eier).toHaveLength(1);
-    expect(eier[0]).toMatchObject({ zustand: 'nest', schlupfWoche: 2, bruttemperatur: 30 });
+    expect(eier[0]).toMatchObject({ zustand: 'nest', schlupfWoche: 1, bruttemperatur: 32 });
     const mutter = tiere.find((d) => d.geschlecht === 'weiblich')!;
     expect(eier[0]!.mutter.id).toBe(mutter.id);
     expect(mutter.letztesGelege).toBe(0);
@@ -60,8 +60,8 @@ describe('Neues Spiel', () => {
     expect(s.markt.angebot).toHaveLength(4);
   });
 
-  it('das erste Ei schlüpft nach zwei Wochen als unbenannter Schlüpfling', () => {
-    const s = wochen(neuesSpiel(2), 2);
+  it('das erste Ei schlüpft nach einer Woche als unbenannter Schlüpfling', () => {
+    const s = wochen(neuesSpiel(2), 1);
     const kind = stallDrachen(s).find((d) => d.herkunft === 'zucht')!;
     expect(kind).toBeDefined();
     expect(kind.benannt).toBe(false);
@@ -310,5 +310,19 @@ describe('Speichern und Laden', () => {
     const geladen = deserialisiere(serialisiere(alt));
     expect(geladen.drachen[id]!.titel).toEqual(['Dorfmeister in der Schau', 'Regionalmeister im Rennen', 'Champion Schau']);
     expect(geladen.ahnengalerie[0]!.titel).toEqual(['Königlicher Meister im Kampf', 'Dorfmeister im Zielschießen']);
+  });
+
+  it('ordnet alte Bruttemperaturen beim Laden sauber den zwei Modi (32 °C / 34 °C) zu (ADR 0037)', () => {
+    const s = neuesSpiel(20);
+    const mitTemp = (t: number) => {
+      const roh = JSON.parse(serialisiere(s));
+      roh.stand.bruthaus.temperatur = t;
+      return deserialisiere(JSON.stringify(roh)).bruthaus.temperatur;
+    };
+    expect(mitTemp(26)).toBe(32);
+    expect(mitTemp(30)).toBe(32);
+    expect(mitTemp(32)).toBe(32);
+    expect(mitTemp(33)).toBe(34);
+    expect(mitTemp(36)).toBe(34);
   });
 });

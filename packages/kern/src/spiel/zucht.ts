@@ -21,7 +21,7 @@ import { verpaare, bestimmeGeschlecht } from '../genetik/vererbung.ts';
 import { ausdruecken } from '../genetik/phaenotyp.ts';
 import { type Artanteile, type Kreuzbarkeit, artanteileNachwuchs, kreuzbarkeit } from '../kreuzbarkeit.ts';
 import type { Zufall } from '../zufall.ts';
-import { BRUT } from './daten/aufzucht.ts';
+import { BRUT, BRUT_MODI, type BrutModus } from './daten/aufzucht.ts';
 import { EIGENHEIT_WIRKUNG } from './daten/drachenleben.ts';
 import { KONTOR_VERKAUFSBONUS, MARKT, RUF } from './daten/wirtschaft.ts';
 import { BEMERKENSWERTE_MUTATIONEN, type BemerkenswerteMutationDef, SELTENE_EREIGNISSE } from './daten/zucht.ts';
@@ -38,10 +38,27 @@ export function brutdauer(temperatur: number): number {
   return BRUT.brutdauerHeiss;
 }
 
-/** Stellt das Feuerbecken des Bruthauses ein. Gilt für Eier, die ab jetzt ins Nest kommen. */
+/** Ordnet eine (auch ältere) Bruttemperatur einem der beiden Modi zu (ADR 0037). */
+export function brutModus(temperatur: number): BrutModus {
+  return temperatur >= BRUT.warmAb ? 'warm' : 'normal';
+}
+
+/** Bildet jede (auch ältere) Bruttemperatur auf die Temperatur des passenden Brutmodus ab (32 oder 34 °C). */
+export function normalisiereBruttemperatur(temperatur: number): number {
+  return BRUT.modi[brutModus(temperatur)].temperatur;
+}
+
+/** Stellt das Feuerbecken des Bruthauses auf Normal (32 °C) oder Warm (34 °C). Gilt für Eier, die ab jetzt ins Nest kommen. */
+export function setzeBrutmodus(stand: Spielstand, modus: BrutModus): Spielstand {
+  return { ...stand, bruthaus: { temperatur: BRUT.modi[modus].temperatur } };
+}
+
+/** Stellt das Feuerbecken des Bruthauses ein (erlaubt sind nur die Temperaturen der Brutmodi: 32 °C oder 34 °C). */
 export function setzeBruttemperatur(stand: Spielstand, temperatur: number): Spielstand {
-  if (!(temperatur >= BRUT.temperaturMin && temperatur <= BRUT.temperaturMax)) {
-    throw new Spielfehler('ungueltigeTemperatur', `Das Bruthaus regelt nur ${BRUT.temperaturMin} bis ${BRUT.temperaturMax} °C.`);
+  const gueltig = BRUT_MODI.some((m) => BRUT.modi[m].temperatur === temperatur);
+  if (!gueltig) {
+    const werte = BRUT_MODI.map((m) => `${BRUT.modi[m].temperatur} °C`).join(' oder ');
+    throw new Spielfehler('ungueltigeTemperatur', `Das Bruthaus kennt nur ${werte}.`);
   }
   return { ...stand, bruthaus: { temperatur } };
 }

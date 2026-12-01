@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import {
-  AUFTRAG_REGELN, DECKANFRAGE_REGELN, auftraegeVon, auftragInfo, auftragLohnText, auftragWuenscheText,
+  AUFTRAG_REGELN, DECKANFRAGE_REGELN, MARKT, auftraegeVon, auftragInfo, auftragLohnText, auftragWuenscheText,
   aktiveDeckanfragen, aktiveLieferauftraege, angenommeneLieferauftraege, ausflugsziele, abwesenheitsGrund,
-  beendeWoche, besitztFundstueck, deckanfrageInfo, deckkatalog, deckrechteVon, erfuelltAuftrag,
-  gebeAuftragAuf, istUnterwegs, lehneAuftragAb, lehneDeckanfrageAb, liefereAuftrag, nehmeAuftragAn,
+  beendeWoche, berechneDeckgebuehr, besitztFundstueck, deckanfrageInfo, deckkatalog, deckrechteVon, erfuelltAuftrag,
+  gebeAuftragAuf, istUnterwegs, lehneAuftragAb, lehneDeckanfrageAb, liefereAuftrag, moeglicheAuftragWuensche, nehmeAuftragAn,
   nehmeDeckanfrageAn, neuesSpiel, partnerGebuehr, pinnwand, pruefeAuftragAnnehmen, pruefeAuftragLiefern,
   pruefeDeckanfrageAnnehmen, pruefeVerpaarung, stallDrachen, unterwegs, verpaareDrachen,
   type AuftragDreingabe, type Lieferauftrag, type Spielstand,
@@ -198,5 +198,48 @@ describe('Lieferaufträge und Deckanfragen per Brief (ADR 0035)', () => {
     expect(auftragLohnText(a.lohn)).toContain('150 Gold');
     expect(auftragLohnText(a.lohn)).toContain('+3 Ruf');
     expect(auftragLohnText(a.lohn)).toContain('Deckrecht');
+  });
+
+  it('Deckgebühr rechnet den Gütebonus ohne doppeltes /100 ein (ADR 0037)', () => {
+    const s = neuesSpiel(55);
+    const ruede = stallDrachen(s).find((d) => d.geschlecht === 'maennlich')!;
+    const gebuehr = berechneDeckgebuehr(ruede, s.woche);
+    expect(gebuehr).toBeGreaterThan(DECKANFRAGE_REGELN.gebuehrBasis);
+    expect(gebuehr).toBeLessThanOrEqual(DECKANFRAGE_REGELN.gebuehrBasis + DECKANFRAGE_REGELN.gebuehrGueteMax);
+  });
+
+  it('Lieferaufträge filtern Merkmalswünsche gegen artFrequenzen und zahlen fair über Grundwert (ADR 0037)', () => {
+    // Keine unmöglichen Kombinationen je Art
+    expect(moeglicheAuftragWuensche('glutdrache', 80).hoerner).not.toContain('geweih');
+    expect(moeglicheAuftragWuensche('glutdrache', 80).ruecken).not.toContain('maehne');
+    expect(moeglicheAuftragWuensche('funkendrache', 80).ruecken).not.toContain('platten');
+    expect(moeglicheAuftragWuensche('funkendrache', 80).schwaenze).not.toContain('keule');
+    expect(moeglicheAuftragWuensche('lindwurm', 80).schillern).toBe(false);
+
+    // Über mehrere Seeds entstehen ausschließlich erfüllbare Aufträge mit fairem Goldlohn
+    let geprueft = 0;
+    for (const seed of [11, 22, 33, 44, 55]) {
+      let s: Spielstand = { ...neuesSpiel(seed), gestuet: { ...neuesSpiel(seed).gestuet, ruf: 60 } };
+      for (let i = 0; i < 45; i++) {
+        s = beendeWoche(s).stand;
+      }
+      for (const a of auftraegeVon(s).lieferauftraege) {
+        geprueft++;
+        const grund = a.drachenArt !== null ? MARKT.grundwert[a.drachenArt] : AUFTRAG_REGELN.goldBasis;
+        expect(a.lohn.gold).toBeGreaterThan(grund);
+        if (a.drachenArt !== null) {
+          const m = moeglicheAuftragWuensche(a.drachenArt, 100);
+          for (const w of a.wuensche) {
+            if (w.art === 'farbe') expect(m.farben).toContain(w.wert);
+            if (w.art === 'muster') expect(m.muster).toContain(w.wert);
+            if (w.art === 'horn') expect(m.hoerner).toContain(w.wert);
+            if (w.art === 'ruecken') expect(m.ruecken).toContain(w.wert);
+            if (w.art === 'schwanz') expect(m.schwaenze).toContain(w.wert);
+            if (w.art === 'schillern') expect(m.schillern).toBe(true);
+          }
+        }
+      }
+    }
+    expect(geprueft).toBeGreaterThan(10);
   });
 });

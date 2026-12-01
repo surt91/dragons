@@ -9,7 +9,7 @@
  * Einzelbilder, die weich flackern; bei „wenig Bewegung“ ruhig), das Thermometer mit gemaltem Gehäuse und einer
  * gemalten Säule, die bis zur Temperatur sichtbar ist. Schlüpflinge folgen der Raumklasse `brut` (drachenmassstab.ts).
  */
-import { BRUT, eiAussehen, gebaeudeInfo, gebaeudeStufe, kinderstubeInfo, unterbringung } from '@drachen/kern';
+import { BRUT, brutModus, eiAussehen, gebaeudeInfo, gebaeudeStufe, kinderstubeInfo, unterbringung } from '@drachen/kern';
 import { fenster, zumRaum } from '../lib/fenster.ts';
 import { gibtBild } from './bilder.ts';
 import { BRUTHAUS_VARIANTEN } from './daten/bruthaus.ts';
@@ -141,9 +141,10 @@ export function aufbauenBruthaus(k: RaumKontext, v: Variante): Szene {
 
   // Feuer und Thermometer folgen der eingestellten Temperatur
   const t = s.bruthaus.temperatur;
+  const modus = BRUT.modi[brutModus(t)];
   const staerke = (t - BRUT.temperaturMin) / (BRUT.temperaturMax - BRUT.temperaturMin);
-  const temperaturHotspot = { text: `Thermometer: ${t} °C – Bruttemperatur einstellen`, aktion: fenster({ art: 'temperatur' }), zeiger: 'benutzen' as const };
-  const feuerHotspot = { ...temperaturHotspot, text: `Feuerbecken bei ${t} °C – Bruttemperatur einstellen` };
+  const temperaturHotspot = { text: `Thermometer: ${modus.kurz} – Bruttemperatur einstellen`, aktion: fenster({ art: 'temperatur' }), zeiger: 'benutzen' as const };
+  const feuerHotspot = { ...temperaturHotspot, text: `Feuerbecken: ${modus.kurz} – Bruttemperatur einstellen` };
   const feuer = anker(v, 'feuer');
   const stufe = feuerStufe(t);
   const [flammen, ...flackern] = feuerBilder(stufe);

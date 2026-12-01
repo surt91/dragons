@@ -337,15 +337,14 @@ export const ERINNERUNGSART = {
 } as const satisfies Readonly<Record<ErinnerungsArt, { readonly name: string; readonly malbar: boolean }>>;
 
 /**
- * Welche Briefe sich aufhängen lassen: Dankschreiben eines Halters oder Gönners (entschieden 2026-11-15). Heute schreibt
- * nur der Halter über den Erfolg seines Drachen; einen Gönnerbrief gibt es noch nicht (vorläufig, abzunehmen).
+ * Welche Briefe sich aufbewahren und an der Erinnerungswand aufhängen lassen (ADR 0037): Halterbriefe, Urkunden,
+ * Jahresehrungen, Abschiedsbriefe und Rivalenbriefe.
  */
 export const ERINNERUNGSWUERDIGER_BRIEF = {
   halterbrief: true,
-  schlupfbrief: false, urkunde: false, ehrung: false, verband: false, einladung: false, abschied: false, zeitraum: false,
+  schlupfbrief: false, urkunde: true, ehrung: true, verband: false, einladung: false, abschied: true, zeitraum: false,
   wochenbrief: false, mitteilung: false, bindungsmoment: false, unterwegs: false, rueckkehr: false,
-  // Briefe der Rivalen: aufhängen ließe sich etwa ein Glückwunsch; vorläufig nicht (die Wahl liegt beim Auftraggeber)
-  rivale: false,
+  rivale: true,
   auftrag: false,
   deckanfrage: false,
 } as const satisfies Readonly<Record<BriefArt, boolean>>;

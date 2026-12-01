@@ -127,11 +127,12 @@ describe('Seltene Ereignisse (ADR 0012, Vorschlag 6)', () => {
     expect(eiInfo(s, a).besonderheit).toEqual(besonderheit);
     s = bruteAus(s, a);
     s = gibEiAb(s, b).stand;
-    s = wochen(s, 1);
-    const r = beendeWoche(s);
-    expect(r.bericht.ereignisse.filter((e) => e.art === 'mutation').map((e) => e.drachenId).sort()).toEqual([a, b].sort());
-    expect(r.stand.drachen[a]!.besonderheit).toEqual(besonderheit);
-    expect(r.stand.post.find((x) => x.art === 'schlupfbrief' && x.drachenId === b)!.text).toContain('Kristall');
-    expect(r.stand.post.find((x) => x.art === 'verband' && x.drachenId === a)!.text).toContain('Kristall');
+    const r1 = beendeWoche(s);
+    const r2 = beendeWoche(r1.stand);
+    const mutationen = [...r1.bericht.ereignisse, ...r2.bericht.ereignisse].filter((e) => e.art === 'mutation').map((e) => e.drachenId).sort();
+    expect(mutationen).toEqual([a, b].sort());
+    expect(r2.stand.drachen[a]!.besonderheit).toEqual(besonderheit);
+    expect(r2.stand.post.find((x) => x.art === 'schlupfbrief' && x.drachenId === b)!.text).toContain('Kristall');
+    expect(r2.stand.post.find((x) => x.art === 'verband' && x.drachenId === a)!.text).toContain('Kristall');
   });
 });

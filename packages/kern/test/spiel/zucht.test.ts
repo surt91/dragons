@@ -175,10 +175,12 @@ describe('Eier im Bruthaus', () => {
   it('ausbrüten braucht ein freies Nest; Schlupf genau nach der Brutdauer, Schlüpfling bleibt im Nest', () => {
     expect(brutdauer(27)).toBe(3);
     expect(brutdauer(30)).toBe(2);
-    expect(brutdauer(33)).toBe(1);
+    expect(brutdauer(32)).toBe(1);
+    expect(brutdauer(34)).toBe(1);
     expect(() => setzeBruttemperatur(paar().s, 40)).toThrow();
+    expect(() => setzeBruttemperatur(paar().s, 30)).toThrow();
     let { s, w, m } = paar(3);
-    s = setzeBruttemperatur(s, 30);
+    s = setzeBruttemperatur(s, 32);
     for (let i = 0; i < 5 && Object.keys(s.eier).length < 3; i++) s = sicheresGelege(s, w, m);
     const ids = Object.keys(s.eier);
     expect(ids.length).toBeGreaterThanOrEqual(3);
@@ -188,10 +190,8 @@ describe('Eier im Bruthaus', () => {
     expect(pruefeAusbrueten(s, ids[2]!)).toMatch(/Kein freies Nest/);
     expect(pruefeAusbrueten(s, ids[0]!)).toMatch(/schon im Nest/);
     expect(() => bruteAus(s, ids[2]!)).toThrow(/Kein freies Nest/);
-    expect(s.eier[ids[0]!]).toMatchObject({ zustand: 'nest', brutBeginn: s.woche, schlupfWoche: s.woche + 2, bruttemperatur: 30 });
-    const nachEiner = wochen(s, 1);
-    expect(nachEiner.eier[ids[0]!]).toBeDefined();
-    const { stand, bericht } = beendeWoche(nachEiner);
+    expect(s.eier[ids[0]!]).toMatchObject({ zustand: 'nest', brutBeginn: s.woche, schlupfWoche: s.woche + 1, bruttemperatur: 32 });
+    const { stand, bericht } = beendeWoche(s);
     expect(stand.eier[ids[0]!]).toBeUndefined();
     const geschluepft = bericht.ereignisse.filter((e) => e.art === 'schlupf');
     expect(geschluepft.length + bericht.ereignisse.filter((e) => e.art === 'taubesEi').length).toBe(2);
@@ -223,16 +223,18 @@ describe('Eier im Bruthaus', () => {
     expect(() => gibEiAb(r.stand, id)).toThrow(/gibt es nicht/);
   });
 
-  it('hohe Bruttemperatur kehrt genetische Männchen zu Weibchen um', () => {
+  it('warme Bruttemperatur (34 °C) kehrt etwa die Hälfte der genetischen Männchen zu Weibchen um', () => {
     let { s, w, m } = paar(4);
-    s = setzeBruttemperatur(s, 36);
-    for (let i = 0; i < 8; i++) s = sicheresGelege(s, w, m);
+    s = setzeBruttemperatur(s, 34);
+    for (let i = 0; i < 14; i++) s = sicheresGelege(s, w, m);
     s = wochen(brueteAlle(s), 1);
     const kinder = Object.values(s.drachen).filter((d) => d.mutter === w);
-    expect(kinder.length).toBeGreaterThan(5);
+    expect(kinder.length).toBeGreaterThan(10);
     for (const k of kinder) {
-      expect(k.geschlecht).toBe('weiblich');
-      expect(k.umgekehrt).toBe(genetischesGeschlecht(k.genom) === 'ZZ');
+      if (k.umgekehrt) {
+        expect(k.geschlecht).toBe('weiblich');
+        expect(genetischesGeschlecht(k.genom)).toBe('ZZ');
+      }
     }
     expect(kinder.some((k) => k.umgekehrt)).toBe(true);
   });
@@ -267,9 +269,9 @@ describe('Eier im Bruthaus', () => {
     expect(mittel(misch)).toBeLessThan(mittel(rein));
 
     // Geschwister aus eigener Zucht verpaaren
-    let t = setzeBruttemperatur(s, 30);
+    let t = setzeBruttemperatur(s, 32);
     for (let i = 0; i < 6; i++) t = sicheresGelege(t, glutW.id, glutM.id);
-    t = wochen(brueteAlle(t), 2);
+    t = wochen(brueteAlle(t), 1);
     const kinder = Object.values(t.drachen).filter((d) => d.mutter === glutW.id);
     const tochter = kinder.find((k) => k.geschlecht === 'weiblich');
     const sohn = kinder.find((k) => k.geschlecht === 'maennlich');
@@ -277,8 +279,8 @@ describe('Eier im Bruthaus', () => {
     t = aendereDrache(t, tochter!.id, { geschluepft: t.woche - 30 });
     t = aendereDrache(t, sohn!.id, { geschluepft: t.woche - 30 });
     expect(verpaarungsvorschau(t, tochter!.id, sohn!.id).inzucht).toBe(0.25);
-    t = setzeBruttemperatur(sicheresGelege(t, tochter!.id, sohn!.id), 33);
-    t = wochen(brueteAlle(t), 2);
+    t = setzeBruttemperatur(sicheresGelege(t, tochter!.id, sohn!.id), 34);
+    t = wochen(brueteAlle(t), 1);
     const enkel = Object.values(t.drachen).find((d) => d.mutter === tochter!.id);
     if (enkel) expect(inzuchtkoeffizient(t.stammbaum, enkel.id)).toBe(0.25);
   });

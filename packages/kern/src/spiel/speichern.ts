@@ -32,6 +32,7 @@ import { DISZIPLIN_NAMEN, LIGA_REIHENFOLGE, LIGEN } from './daten/wettbewerb.ts'
 import { DISZIPLINEN, type Drache, type GebaeudeId, SPIELSTAND_VERSION, type Spielstand, Spielfehler } from './typen.ts';
 import { meistertitel } from './wettbewerb-ruf.ts';
 import { starteZeit } from './zeit.ts';
+import { normalisiereBruttemperatur } from './zucht.ts';
 
 const FORMAT = 'drachengestuet-spielstand';
 
@@ -409,8 +410,10 @@ export function ergaenzeAufzaehlungen(stand: Spielstand): Spielstand {
   const fehlend = (Object.keys(GEBAEUDE) as GebaeudeId[]).filter((g) => typeof gebaeude[g] !== 'number');
   const mitGebaeuden = fehlend.length === 0 ? stand.gebaeude
     : { ...stand.gebaeude, ...Object.fromEntries(fehlend.map((g) => [g, GEBAEUDE[g].start])) } as Record<GebaeudeId, number>;
-  if (!geaendert && mitGebaeuden === stand.gebaeude) return stand;
-  return { ...stand, drachen, markt: { ...stand.markt, angebot }, ahnengalerie, gebaeude: mitGebaeuden };
+  const bruthausTemp = normalisiereBruttemperatur(stand.bruthaus.temperatur);
+  const bruthaus = bruthausTemp === stand.bruthaus.temperatur ? stand.bruthaus : { ...stand.bruthaus, temperatur: bruthausTemp };
+  if (!geaendert && mitGebaeuden === stand.gebaeude && bruthaus === stand.bruthaus) return stand;
+  return { ...stand, drachen, markt: { ...stand.markt, angebot }, ahnengalerie, gebaeude: mitGebaeuden, bruthaus };
 }
 
 /** Ohne Genschema darf kein Genom kompakt stehen. */

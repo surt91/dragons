@@ -111,7 +111,7 @@ describe('Ei-Info und Schierlampe', () => {
     }
     // Im Nest gilt die Bruttemperatur des Nests, nicht die spätere Einstellung.
     const id = Object.keys(s.eier)[0]!;
-    s = setzeBruttemperatur(bruteAus(s, id), 30);
+    s = setzeBruttemperatur(bruteAus(s, id), 32);
     expect(eiInfo(s, id).schierlampe!.temperatur).toBe(34);
   });
 
@@ -122,8 +122,8 @@ describe('Ei-Info und Schierlampe', () => {
     const vorher = eiInfo(s, id).schierlampe!.schlupfchance;
     const gepflegt = { ...s, eier: { ...s.eier, [id]: { ...s.eier[id]!, brutpflege: 2, schlupfSicher: true } } };
     expect(eiInfo({ ...s, eier: { ...s.eier, [id]: { ...s.eier[id]!, brutpflege: 2 } } }, id).schierlampe!.schlupfchance).toBeGreaterThan(vorher);
-    const ohne = beendeWoche(beendeWoche({ ...s, eier: { ...s.eier, [id]: { ...s.eier[id]!, schlupfSicher: true } } }).stand).stand;
-    const mit = beendeWoche(beendeWoche(gepflegt).stand).stand;
+    const ohne = beendeWoche({ ...s, eier: { ...s.eier, [id]: { ...s.eier[id]!, schlupfSicher: true } } }).stand;
+    const mit = beendeWoche(gepflegt).stand;
     expect(mit.drachen[id]!.bindung).toBeGreaterThan(ohne.drachen[id]!.bindung);
     expect(mit.drachen[id]!.entwicklung.staerke).toBeGreaterThan(ohne.drachen[id]!.entwicklung.staerke);
   });

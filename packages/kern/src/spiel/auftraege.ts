@@ -10,9 +10,12 @@
  *   bringt sofort die Deckgebühr (höher mit Qualität und Titeln), das Männchen ist eine Woche abwesend (`unterwegs.ts`),
  *   kehrt danach mit +1 Ruf und Lebensbuch-Eintrag zurück.
  */
-import type { Aussehen } from '../aussehen.ts';
+import type { Aussehen, HornTyp, MusterTyp, RueckenTyp, SchwanzSpitze } from '../aussehen.ts';
 import { trageEin } from '../abstammung.ts';
 import { ARTEN } from '../daten/arten.ts';
+import { HORN_TYP_JE_ALLEL } from '../daten/loci.ts';
+import { artFrequenzen } from '../genetik/gruender.ts';
+import { GEN_KATALOG } from '../genetik/katalog.ts';
 import { ausdruecken } from '../genetik/phaenotyp.ts';
 import { verpaare } from '../genetik/vererbung.ts';
 import type { Zufall } from '../zufall.ts';
@@ -21,9 +24,10 @@ import { SELTENE_ARTEN, SPIEL_ART, type SpielArt, VERBREITETE_ARTEN } from './da
 import {
   AUFTRAGGEBER, AUFTRAG_ANDENKEN, AUFTRAG_REGELN, AUFTRAG_TEXTE, DECKANFRAGE_REGELN, DECK_ANFRAGER,
   FARBFAMILIEN, FARBFAMILIE_TEXT, GESCHLECHT_WUNSCH_TEXT, HORN_WUNSCH_TEXT, MUSTER_WUENSCHE, MUSTER_WUNSCH_TEXT,
-  RUECKEN_WUNSCH_TEXT, SCHWANZ_WUNSCH_TEXT, type Farbfamilie,
+  RUECKEN_WUNSCH_TEXT, SCHWANZ_WUNSCH_TEXT, type Farbfamilie, type MusterWunsch,
 } from './daten/auftraege.ts';
 import { BESONDERE_FUNDSTUECKE, type FundstueckId } from './daten/trophaeenzimmer.ts';
+import { MARKT } from './daten/wirtschaft.ts';
 import { mitLebensbuch } from './drachenleben.ts';
 import { erzeugeWildDrache, idealAllele } from './erzeugung.ts';
 import { besitztFundstueck, nimmFundstueckAuf } from './fundstuecke.ts';
@@ -513,6 +517,77 @@ function waehleDreingabe(stand: Spielstand, arten: readonly SpielArt[], z: Zufal
   return z.auswahl(optionen);
 }
 
+/** Alle Allele einer Art an einem Locus mit Frequenz über der Schwelle (`artFrequenzen`). */
+function artAllele(art: SpielArt, locusId: string, minFreq = 0): string[] {
+  const locus = GEN_KATALOG.nachId[locusId]!;
+  return Object.entries(artFrequenzen(art, locus))
+    .filter(([, p]) => p > minFreq)
+    .map(([id]) => id);
+}
+
+/** Sichtbare Farbfamilien, die in einer Art regulär (ohne seltene Albino-Reinerbigkeit) entstehen können. */
+function moeglicheFarbfamilien(art: SpielArt): Farbfamilie[] {
+  const hues = artAllele(art, 'HUE', 0);
+  const sats = artAllele(art, 'SAT', 0.04);
+  const mels = artAllele(art, 'MEL', 0.04);
+  const gefunden = new Set<Farbfamilie>();
+  const klemme = (x: number) => Math.min(1, Math.max(0, x));
+  for (const hId of hues) {
+    const hw = GEN_KATALOG.allele.HUE?.[hId]?.werte;
+    if (!hw) continue;
+    for (const sId of sats) {
+      const ds = GEN_KATALOG.allele.SAT?.[sId]?.werte?.saettigung ?? 0;
+      for (const mId of mels) {
+        const mw = GEN_KATALOG.allele.MEL?.[mId]?.werte;
+        const farbe = {
+          h: hw['farbe.h'] ?? 0,
+          s: klemme((hw['farbe.s'] ?? 0.5) + ds + (mw?.saettigung ?? 0)),
+          l: klemme((hw['farbe.l'] ?? 0.5) + (mw?.helligkeit ?? 0)),
+        };
+        for (const fam of FARBFAMILIEN) {
+          if (trifftFarbfamilie({ farbe } as Aussehen, fam)) gefunden.add(fam);
+        }
+      }
+    }
+  }
+  return FARBFAMILIEN.filter((f) => gefunden.has(f));
+}
+
+/** Prüft, ob ein Merkmalswunsch bei einer festgelegten Art genetisch aus `artFrequenzen` erreichbar ist (ADR 0037). */
+export function moeglicheAuftragWuensche(art: SpielArt | null, ruf: number): {
+  readonly farben: readonly Farbfamilie[];
+  readonly muster: readonly MusterWunsch[];
+  readonly hoerner: readonly HornTyp[];
+  readonly ruecken: readonly RueckenTyp[];
+  readonly schwaenze: readonly SchwanzSpitze[];
+  readonly schillern: boolean;
+} {
+  if (art === null) {
+    return {
+      farben: FARBFAMILIEN,
+      muster: MUSTER_WUENSCHE.filter((m) => m !== 'glatt'),
+      hoerner: ['gebogen', 'gerade', 'geweih', 'stummel'],
+      ruecken: ['stacheln', 'platten', 'maehne', 'keine'],
+      schwaenze: ['spaten', 'stachel', 'keule', 'quaste', 'keine'],
+      schillern: ruf >= 20,
+    };
+  }
+  const farben = moeglicheFarbfamilien(art);
+  const muster = artAllele(art, 'PAT', 0) as MusterTyp[];
+  const hoerner = [...new Set(artAllele(art, 'HORN', 0).map((a) => HORN_TYP_JE_ALLEL[a]).filter((x): x is HornTyp => x !== undefined))];
+  const ruecken = artAllele(art, 'DORS', 0) as RueckenTyp[];
+  const schwaenze = artAllele(art, 'TAIL', 0) as SchwanzSpitze[];
+  const kannSchillern = artAllele(art, 'IRI', 0).some((a) => (GEN_KATALOG.allele.IRI?.[a]?.werte?.schillern ?? 0) >= 0.2);
+  return {
+    farben,
+    muster,
+    hoerner,
+    ruecken,
+    schwaenze,
+    schillern: kannSchillern && (ruf >= 20 || art === 'himmelsdrache'),
+  };
+}
+
 function erzeugeNeuenAuftrag(stand: Spielstand, z: Zufall): Spielstand {
   const st = auftraegeVon(stand);
   const arten = zugaenglicheArten(stand);
@@ -521,19 +596,18 @@ function erzeugeNeuenAuftrag(stand: Spielstand, z: Zufall): Spielstand {
   const drachenArt: SpielArt | null = z.chance(0.7) ? z.auswahl(arten) : null;
   const istSelten = drachenArt !== null && SPIEL_ART[drachenArt].verbreitung.art === 'selten';
 
-  // 1 bis 2 sichtbare Merkmalswünsche
+  // 1 bis 2 sichtbare Merkmalswünsche, bei festgelegter Art gegen `artFrequenzen` gefiltert (ADR 0037)
   const anzahlWuensche = drachenArt === null ? 2 : z.chance(0.45) ? 2 : 1;
+  const moeglich = moeglicheAuftragWuensche(drachenArt, stand.gestuet.ruf);
   const pool: (() => AuftragWunsch)[] = [
-    () => ({ art: 'farbe', wert: z.auswahl(FARBFAMILIEN) }),
-    () => ({ art: 'muster', wert: z.auswahl(MUSTER_WUENSCHE) }),
-    () => ({ art: 'horn', wert: z.auswahl(['gebogen', 'gerade', 'geweih', 'stummel'] as const) }),
-    () => ({ art: 'ruecken', wert: z.auswahl(['stacheln', 'platten', 'maehne', 'keine'] as const) }),
-    () => ({ art: 'schwanz', wert: z.auswahl(['spaten', 'stachel', 'keule', 'quaste'] as const) }),
     () => ({ art: 'geschlecht', wert: z.chance(0.5) ? 'weiblich' : 'maennlich' }),
   ];
-  if (stand.gestuet.ruf >= 20 || drachenArt === 'himmelsdrache') {
-    pool.push(() => ({ art: 'schillern' }));
-  }
+  if (moeglich.farben.length > 0) pool.push(() => ({ art: 'farbe', wert: z.auswahl(moeglich.farben) }));
+  if (moeglich.muster.length > 0) pool.push(() => ({ art: 'muster', wert: z.auswahl(moeglich.muster) }));
+  if (moeglich.hoerner.length > 0) pool.push(() => ({ art: 'horn', wert: z.auswahl(moeglich.hoerner) }));
+  if (moeglich.ruecken.length > 0) pool.push(() => ({ art: 'ruecken', wert: z.auswahl(moeglich.ruecken) }));
+  if (moeglich.schwaenze.length > 0) pool.push(() => ({ art: 'schwanz', wert: z.auswahl(moeglich.schwaenze) }));
+  if (moeglich.schillern) pool.push(() => ({ art: 'schillern' }));
 
   const wuensche: AuftragWunsch[] = [];
   const rest = [...pool];
@@ -544,7 +618,8 @@ function erzeugeNeuenAuftrag(stand: Spielstand, z: Zufall): Spielstand {
 
   const dauer = z.ganzzahl(AUFTRAG_REGELN.lieferFristMin, AUFTRAG_REGELN.lieferFristMax);
   const fristWoche = stand.woche + dauer;
-  const basisGold = AUFTRAG_REGELN.goldBasis + wuensche.length * AUFTRAG_REGELN.goldJeMerkmal + (istSelten ? AUFTRAG_REGELN.goldSelteneArt : 0);
+  const artGrund = drachenArt !== null ? MARKT.grundwert[drachenArt] : AUFTRAG_REGELN.goldBasis;
+  const basisGold = artGrund + wuensche.length * AUFTRAG_REGELN.goldJeMerkmal + (istSelten ? AUFTRAG_REGELN.goldSelteneArt : 0);
   const gold = Math.round(preisNachGrad(stellwerte(stand), basisGold) / 10) * 10;
   const ruf = AUFTRAG_REGELN.rufBasis + (wuensche.length >= 2 || istSelten ? AUFTRAG_REGELN.rufBonus : 0);
   const dreingabe = waehleDreingabe(stand, arten, z);
@@ -591,8 +666,8 @@ function erzeugeNeuenAuftrag(stand: Spielstand, z: Zufall): Spielstand {
   });
 }
 
-function berechneDeckgebuehr(d: Drache, woche: number): number {
-  const q = Math.min(1, Math.max(0, qualitaet(d, woche) / 100));
+export function berechneDeckgebuehr(d: Drache, woche: number): number {
+  const q = Math.min(1, Math.max(0, qualitaet(d, woche)));
   const titel = d.titel.length;
   const roh = DECKANFRAGE_REGELN.gebuehrBasis
     + Math.round(q * DECKANFRAGE_REGELN.gebuehrGueteMax)

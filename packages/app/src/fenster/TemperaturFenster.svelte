@@ -1,6 +1,6 @@
-<!-- Thermometer im Bruthaus: Bruttemperatur für Eier, die ab jetzt ins Nest kommen, mit Wirkung. -->
+<!-- Thermometer im Bruthaus: zwei klare Brutmodi (Normal 32 °C / Warm 34 °C, ADR 0037) für Eier, die ab jetzt ins Nest kommen. -->
 <script lang="ts">
-  import { BRUT, brutdauer, setzeBruttemperatur, umkehrWahrscheinlichkeit } from '@drachen/kern';
+  import { BRUT, BRUT_MODI, type BrutModus, brutModus, brutdauer, setzeBrutmodus, umkehrWahrscheinlichkeit } from '@drachen/kern';
   import Fenster from './Fenster.svelte';
   import Requisite from '../buehne/Requisite.svelte';
   import Info from '../lib/komponenten/Info.svelte';
@@ -9,14 +9,12 @@
   import { anzahl, formatAnteil } from '../lib/texte.ts';
 
   let { schliessen }: { schliessen: () => void } = $props();
-  let temperatur = $state<number | null>(null);
-  const t = $derived(temperatur ?? spiel.stand.bruthaus.temperatur);
-  const optimal = $derived(t >= BRUT.optimalMin && t <= BRUT.optimalMax);
+  const aktiv = $derived(brutModus(spiel.stand.bruthaus.temperatur));
+  const t = $derived(BRUT.modi[aktiv].temperatur);
 
-  function setzen(): void {
-    if (temperatur === null) return;
-    const wert = temperatur;
-    if (spiel.tue((s) => setzeBruttemperatur(s, wert), `Bruthaus auf ${wert} °C gestellt.`)) temperatur = null;
+  function waehle(modus: BrutModus): void {
+    const def = BRUT.modi[modus];
+    spiel.tue((s) => setzeBrutmodus(s, modus), `Bruthaus auf ${def.kurz} gestellt.`);
   }
 </script>
 
@@ -24,13 +22,29 @@
   <div class="aufbau">
     <Requisite requisit={{ typ: 'thermometer', temperatur: t, min: BRUT.temperaturMin, max: BRUT.temperaturMax }} b={60} h={220} />
     <div class="stapel">
-      <label class="feld">
-        <span class="kopf">Temperatur <output>{t} °C</output></span>
-        <input type="range" min={BRUT.temperaturMin} max={BRUT.temperaturMax} step="1" value={t} oninput={(e) => (temperatur = Number(e.currentTarget.value))} onchange={setzen} aria-describedby="brut-wirkung" />
-      </label>
+      <div class="brut-modi" role="radiogroup" aria-label="Brutmodus">
+        {#each BRUT_MODI as modus (modus)}
+          {@const def = BRUT.modi[modus]}
+          {@const gewaehlt = aktiv === modus}
+          <button
+            type="button"
+            class="brut-modus"
+            class:gewaehlt
+            role="radio"
+            aria-checked={gewaehlt}
+            data-brutmodus={modus}
+            onclick={() => waehle(modus)}
+          >
+            <span class="brut-modus-kopf">
+              <strong>{def.name}</strong>
+              <span class="brut-modus-grad">{def.temperatur} °C</span>
+            </span>
+            <span class="klein leise">{def.beschreibung}</span>
+          </button>
+        {/each}
+      </div>
       <ul id="brut-wirkung" class="liste-schlicht klein">
         <li><Piktogramm name="uhr" /> Brutdauer: {anzahl(brutdauer(t), 'Woche', 'Wochen')}</li>
-        <li><Piktogramm name={optimal ? 'haken' : 'warnung'} /> Schlupfchance {optimal ? 'normal' : 'vermindert'} · am besten {BRUT.optimalMin}–{BRUT.optimalMax} °C</li>
         <li><Piktogramm name="ei" /> {umkehrWahrscheinlichkeit(t) > 0 ? `Etwa ${formatAnteil(umkehrWahrscheinlichkeit(t))} der männlichen Embryonen werden zu Weibchen` : 'Geschlecht wie vererbt'}</li>
       </ul>
       <p class="klein leise">Gilt für Eier, die ab jetzt ins Nest kommen.<Info von="bruttemperatur" /></p>
@@ -46,9 +60,38 @@
     gap: 1.4rem;
     align-items: center;
   }
-  .kopf {
+  .brut-modi {
+    display: grid;
+    gap: 0.55rem;
+  }
+  .brut-modus {
+    display: grid;
+    gap: 0.2rem;
+    text-align: left;
+    padding: 0.65rem 0.8rem;
+    border: 1.5px solid var(--tinte-hauch);
+    border-radius: 6px;
+    background: var(--papier-hell);
+    color: var(--tinte);
+    cursor: var(--zeiger-benutzen);
+    font: inherit;
+  }
+  .brut-modus:hover {
+    border-color: var(--rote-tinte);
+  }
+  .brut-modus.gewaehlt {
+    border-color: var(--rote-tinte);
+    background: var(--glut-hauch);
+  }
+  .brut-modus-kopf {
     display: flex;
     justify-content: space-between;
+    align-items: baseline;
+    gap: 0.6rem;
+  }
+  .brut-modus-grad {
+    font-weight: 600;
+    color: var(--rote-tinte);
   }
   li {
     display: flex;

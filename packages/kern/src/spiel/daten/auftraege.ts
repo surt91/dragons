@@ -21,10 +21,10 @@ export const AUFTRAG_REGELN = {
   /** Frist ab Ausstellung für die Lieferung (genug Zeit zum Nachzüchten: Verpaarung + Brut + Jungdrache). */
   lieferFristMin: 18,
   lieferFristMax: 24,
-  /** Grundlohn Gold und Zuschlag je zusätzlichem Merkmal bzw. seltener Art. */
-  goldBasis: 120,
-  goldJeMerkmal: 45,
-  goldSelteneArt: 55,
+  /** Grundlohn Gold (bei artenoffenen Aufträgen; bei bestimmter Art gilt `MARKT.grundwert[art]`) und Zuschläge. */
+  goldBasis: 260,
+  goldJeMerkmal: 60,
+  goldSelteneArt: 80,
   /** Ruf-Belohnung für einen erfüllten Lieferauftrag (Basis + Zuschlag bei zwei Merkmalen oder seltener Art). */
   rufBasis: 2,
   rufBonus: 1,

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  type Ausstellstueck, BESONDERE_FUNDSTUECKE, type Brief, type Disziplin, ERINNERUNGSWAND, GEBAEUDE, type Liga, POST_MAX, RASTER_ORTE, SELTENHEIT,
+  type Ausstellstueck, BESONDERE_FUNDSTUECKE, type Brief, type Disziplin, ERINNERUNGSWAND, ERINNERUNGSWUERDIGER_BRIEF, GEBAEUDE, type Liga, POST_MAX, RASTER_ORTE, SELTENHEIT,
   SELTENHEITEN, type Spielstand, type StartErgebnis, TROPHAEEN, TROPHAEENZIMMER_GRUENDE as GRUND, TROPHAEENZIMMER_STUFEN,
   TROPHAEEN_FORM, TROPHAEEN_GROESSE, ausstellbareStuecke, beendeWoche, darfAnOrt, deserialisiere, erinnerungen, freieLagen, gibBriefFrei, groessteErfolge, gueltigeBelegung,
   haengeAuf, legeInsLager, lebensendeAlter, moeglicheLagen, moeglicheWandplaetze, nimmAb, nimmFundstueckAuf, pruefeAbnehmen, pruefeAufhaengen,
@@ -592,5 +592,17 @@ describe('Karte im Kontor', () => {
     expect(karte(t)).toMatchObject({
       bergsee: { zustand: 'besucht', gehoben: [] }, wald: { zustand: 'abgeschlossen', gehoben: ['koehlerin'] }, kueste: { zustand: 'unbekannt' },
     });
+  });
+});
+
+describe('Brief-Schubladenschrank (ADR 0037)', () => {
+  it('erlaubt neben Halterbriefen auch Urkunden, Jahresehrungen, Abschiedsbriefe und Rivalenbriefe', () => {
+    expect(ERINNERUNGSWUERDIGER_BRIEF.halterbrief).toBe(true);
+    expect(ERINNERUNGSWUERDIGER_BRIEF.urkunde).toBe(true);
+    expect(ERINNERUNGSWUERDIGER_BRIEF.ehrung).toBe(true);
+    expect(ERINNERUNGSWUERDIGER_BRIEF.abschied).toBe(true);
+    expect(ERINNERUNGSWUERDIGER_BRIEF.rivale).toBe(true);
+    expect(ERINNERUNGSWUERDIGER_BRIEF.wochenbrief).toBe(false);
+    expect(ERINNERUNGSWUERDIGER_BRIEF.einladung).toBe(false);
   });
 });

@@ -213,8 +213,8 @@ export const EIGENHEITEN: Readonly<Record<EigenheitId, EigenheitDef>> = {
   lampenfieber: E({
     id: 'lampenfieber', name: 'Lampenfieber', satz: 'hat Lampenfieber', bereich: 'wettbewerb', neigung: { mut: -1.2, gelassenheit: -0.6 },
     ausschluss: ['angeber', 'draufgaenger', 'scharfschuetze', 'kaempferherz'],
-    beschreibung: 'Wird vor den ersten Auftritten einer Jahreszeit unruhig.',
-    wirkung: 'Zeigt in den ersten zwei Starts jeder Jahreszeit etwas weniger.',
+    beschreibung: 'Wird vor dem ersten Auftritt einer Jahreszeit unruhig.',
+    wirkung: 'Zeigt beim ersten Start jeder Jahreszeit etwas weniger.',
   }),
   draufgaenger: E({
     id: 'draufgaenger', name: 'Draufgänger', satz: 'ist ein Draufgänger', bereich: 'rennen', neigung: { mut: 1.2, aggression: 0.5 }, ausschluss: ['lampenfieber'],
@@ -330,8 +330,8 @@ export const EIGENHEITEN_ZUWEISUNG = {
 
 export const EIGENHEIT_WIRKUNG = {
   lampenfieberO: -0.03,
-  /** Lampenfieber: so viele Starts je Jahreszeit sind betroffen. */
-  lampenfieberStarts: 2,
+  /** Lampenfieber: so viele Starts je Jahreszeit sind betroffen (ADR 0037: nur der 1. Start, 2. Festtag ist frei). */
+  lampenfieberStarts: 1,
   lernbegierig: 1.2,
   faulpelz: 0.85,
   faulpelzErschoepfung: 0.7,

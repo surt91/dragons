@@ -525,7 +525,7 @@ describe('Starts und Nennungen je Festtag', () => {
     expect(() => werteStartAus(r.stand, r.vorbereitung.start.id, { zeit: 30 })).toThrow(/Vorführung/);
   });
 
-  it('Eigenheiten im Wettbewerb: Draufgänger im Rennen, Lampenfieber nur bei den ersten zwei Starts der Saison', () => {
+  it('Eigenheiten im Wettbewerb: Draufgänger im Rennen, Lampenfieber nur beim ersten Start der Saison (ADR 0037)', () => {
     const { s, ids, v } = rennstall(9);
     const id = ids[0]!;
     const mit = (eigen: Drache['eigenheiten']) => aendereDrache(s, id, { bindung: 30, eigenheiten: eigen });
@@ -539,10 +539,10 @@ describe('Starts und Nennungen je Festtag', () => {
     expect(bekannt.einfluesse).toContainEqual(expect.objectContaining({ text: 'Draufgänger' }));
     // Angeber wirkt nur in der Schau.
     expect(tempo(bereiteStartVor(mit([{ id: 'angeber', aufgedeckt: null }]), v.id, id).vorbereitung)).toBe(ohne);
-    // Lampenfieber: zwei frühere Starts in dieser Saison → keine Wirkung mehr.
+    // Lampenfieber: wirkt beim 1. Start der Saison, nach 1 früherem Start in dieser Saison nicht mehr.
     const lampe = mit([{ id: 'lampenfieber', aufgedeckt: null }]);
     expect(korridorEinfluesse(lampe, lampe.drachen[id]!, v)).toContainEqual(expect.objectContaining({ o: -0.03 }));
-    const frueher = { ...lampe, wettbewerb: { ...lampe.wettbewerb, ergebnisse: [0, 1].map(() => ({ ...werteStartAus(bereiteStartVor(lampe, v.id, id).stand, `S${lampe.naechsteNummer}`, 0.5).ergebnis })) } };
+    const frueher = { ...lampe, wettbewerb: { ...lampe.wettbewerb, ergebnisse: [{ ...werteStartAus(bereiteStartVor(lampe, v.id, id).stand, `S${lampe.naechsteNummer}`, 0.5).ergebnis }] } };
     expect(korridorEinfluesse(frueher, frueher.drachen[id]!, v).some((e) => e.o === -0.03)).toBe(false);
   });
 

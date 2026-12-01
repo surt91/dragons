@@ -37,7 +37,7 @@ describe('Weiter bis zum nächsten Halt', () => {
   });
 
   it('hält am Festtag, schreibt den Brief über den Zeitraum und nennt den Ort für die App', () => {
-    const s = neuesSpiel(2);
+    const s = { ...neuesSpiel(2), eier: {} };
     const r = weiter(s);
     expect(r.stand.woche).toBe(1);
     expect(r.halt).toMatchObject({ art: 'festtag', ort: 'anschlagbrett', festtagId: 'J1-W2', entscheidung: true });
@@ -78,13 +78,12 @@ describe('Weiter bis zum nächsten Halt', () => {
   });
 
   it('Schlupf, Name, Phasenwechsel und Erwachsenwerden halten; ein gegebener Name erledigt den Halt', () => {
-    let s = weiter(neuesSpiel(3)).stand;
-    const r = weiter(s);
-    expect(r.stand.woche).toBe(2);
-    expect(r.halte.map((h) => h.art)).toEqual(['schlupf', 'namenGeben']);
+    const r = weiter(neuesSpiel(3));
+    expect(r.stand.woche).toBe(1);
+    expect(r.halte.map((h) => h.art)).toEqual(['schlupf', 'namenGeben', 'festtag']);
     const kind = r.halte[0]!.drachenId!;
     expect(r.halte[0]).toMatchObject({ ort: 'bruthaus' });
-    s = benenneDrache(r.stand, kind, 'Flämmchen');
+    const s = benenneDrache(r.stand, kind, 'Flämmchen');
     expect(haltInfo(s).halte.find((h) => h.art === 'namenGeben')!.erledigt).toBe(true);
     const lauf = bis(s, 14);
     const arten = lauf.halte.flatMap((h) => h.arten);

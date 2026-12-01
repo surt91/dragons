@@ -269,12 +269,14 @@ function willkommen(stand: Spielstand, weg: Gruenderwahl['weg'], ids: readonly s
   const namen = ids.map((id) => stand.drachen[id]!.rufname);
   const aufzaehlung = namen.length > 1 ? `${namen.slice(0, -1).join(', ')} und ${namen[namen.length - 1]}` : (namen[0] ?? '');
   const jostSchluss = briefschluss(JOST_BRIEF.gruss, JOST_BRIEF.name);
-  const ei = mitEi ? `Im Bruthaus liegt ihr erstes Ei, in etwa ${brutdauer(stand.bruthaus.temperatur)} Wochen schlüpft es.\n\n` : '';
+  const wochen = brutdauer(stand.bruthaus.temperatur);
+  const dauerText = wochen === 1 ? 'einer Woche' : `etwa ${wochen} Wochen`;
+  const ei = mitEi ? `Im Bruthaus liegt ihr erstes Ei, in ${dauerText} schlüpft es.\n\n` : '';
   switch (weg) {
     case 'klassisch': {
       const [m, v] = namen;
       return `Willkommen auf dem ${name}! ${m} und ${v}, unsere beiden Funkendrachen, stehen schon im Stall. `
-        + `Im Bruthaus liegt ihr erstes Ei, in etwa ${brutdauer(stand.bruthaus.temperatur)} Wochen schlüpft es.\n\n`
+        + `Im Bruthaus liegt ihr erstes Ei, in ${dauerText} schlüpft es.\n\n`
         + 'Die beiden sind golden, ihre Eltern waren es nicht. Welche Farbe die Jungen wohl bekommen? '
         + 'Der Händler meint, in der Linie gab es einmal einen weißen Drachen.\n\n'
         + jostSchluss;

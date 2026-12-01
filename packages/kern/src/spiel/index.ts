@@ -1,6 +1,6 @@
 /** Öffentliche API des Spielzustands (Langzeit-Slice). Übersicht: README.md in diesem Ordner. */
 export * from './typen.ts';
-export { FUTTER, BEDARF, AUFNAHME, TRAINING, LEBENSPHASEN, AUFZUCHT, BRUT, type FutterDef } from './daten/aufzucht.ts';
+export { FUTTER, BEDARF, AUFNAHME, TRAINING, LEBENSPHASEN, AUFZUCHT, BRUT, BRUT_MODI, type BrutModus, type BrutModusDef, type FutterDef } from './daten/aufzucht.ts';
 export {
   START, KOSTEN, RUF, GEBAEUDE, KONTOR_VERKAUFSBONUS, GERAETE, PIGMENT_LOCI, MUSTER_LOCI, SKELETT_LOCI, ELEMENT_LOCI, WESEN_LOCI, GERAET_LOCI,
   FACHGEBIETE, SPANNE_JE_STUFE, STALLBURSCHE, KUNDSCHAFTERIN_ID,
@@ -106,6 +106,7 @@ export {
   passendeDrachenFuerAuftrag, auftragInfo, deckanfrageInfo,
   pruefeAuftragAnnehmen, nehmeAuftragAn, lehneAuftragAb, gebeAuftragAuf, pruefeAuftragLiefern, liefereAuftrag,
   pruefeDeckanfrageAnnehmen, nehmeDeckanfrageAn, lehneDeckanfrageAb, verbraucheDeckrecht, auftraegeImWochenwechsel,
+  berechneDeckgebuehr, moeglicheAuftragWuensche,
   type LieferauftragKandidat, type LieferauftragInfo, type DeckanfrageInfo,
 } from './auftraege.ts';
 export {
@@ -186,7 +187,7 @@ export {
   bindungsmomentInfo, bindungsmomentSzene, hofbegleiter, reitGrund, istFlugfaehig, schreibeBindungsmomente, type BindungsmomentInfo,
 } from './bindungsmomente.ts';
 export {
-  gelegeSpanne, gelegeChance, elternFruchtbarkeit, setzeBruttemperatur, brutdauer, schlupfchance, bruteAus, pruefeAusbrueten, pruefeEiAbgabe,
+  gelegeSpanne, gelegeChance, elternFruchtbarkeit, setzeBruttemperatur, setzeBrutmodus, brutModus, normalisiereBruttemperatur, brutdauer, schlupfchance, bruteAus, pruefeAusbrueten, pruefeEiAbgabe,
   eiPreis, kennzeichenFuer, rufFaktor, bemerkenswerteMutation,
 } from './zucht.ts';
 export {

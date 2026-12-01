@@ -119,8 +119,7 @@ export interface LaufbahnDef {
   readonly name: string;
   /** Ligen unter der Heimatliga (höchstens bis zur Dorfliga): Ein junges Aushängeschild beginnt eine Liga tiefer. */
   readonly ligenTiefer: number;
-  /** Nur Aussehen: Farbtiefe (`Drache.pigmentierung`) und ein Faktor auf die Sättigung (ergrauen im letzten Jahr). */
-  readonly pigmentierung: number;
+  /** Nur Aussehen: Faktor auf die Sättigung (ergrauen im letzten Jahr). */
   readonly saettigung: number;
 }
 
@@ -129,9 +128,9 @@ export interface LaufbahnDef {
  * Starters folgt wie bei jedem Gegner aus Liga, Disziplin und Gestüt (`gegnerfeld`).
  */
 export const LAUFBAHN = {
-  jung: { name: 'im ersten Jahr', ligenTiefer: 1, pigmentierung: 0.2, saettigung: 1 },
-  hoehe: { name: 'auf der Höhe', ligenTiefer: 0, pigmentierung: 1, saettigung: 1 },
-  abschied: { name: 'im letzten Jahr', ligenTiefer: 0, pigmentierung: 0.4, saettigung: 0.82 },
+  jung: { name: 'im ersten Jahr', ligenTiefer: 1, saettigung: 1 },
+  hoehe: { name: 'auf der Höhe', ligenTiefer: 0, saettigung: 1 },
+  abschied: { name: 'im letzten Jahr', ligenTiefer: 0, saettigung: 0.82 },
 } as const satisfies Readonly<Record<Laufbahnphase, LaufbahnDef>>;
 
 /**

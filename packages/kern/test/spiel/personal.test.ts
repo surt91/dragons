@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import {
-  FORTBILDUNG, KUNDSCHAFTERIN_ID, LEHRAUFTRAG, PERSONAL_ENTWICKLUNG, PERSONAL_KANDIDATEN, STALLBURSCHE,
+  FORTBILDUNG, KUNDSCHAFTERIN_ID, LEHRAUFTRAG, PERSONAL_ENTWICKLUNG, PERSONAL_KANDIDATEN, STALLBURSCHE, WISSENSCHAFTLER_BONUS,
   baueAus, beendeWoche, beginneLehrauftrag, bereiteStartVor, besterCoach, deserialisiere, entlassePersonal, festtagInWoche,
-  fortbildungPreis, kundschafterStufe, neuesSpiel, personalAbwesend, personalMaxStufe, personalStatus, pinnwand,
+  fortbildungPreis, kundschafterStufe, legePlanAn, neuesSpiel, personalAbwesend, personalMaxStufe, personalStatus, pinnwand,
   pruefeEntlassen, pruefeFortbildung, pruefeLehrauftrag, schickeAufFortbildung, serialisiere, startzahlenSichtbar,
-  stellePersonalEin, trainingsplatz, werteStartAus, wissenschaftlerStufe,
+  stellePersonalEin, trainingsplatz, verpaareDrachen, weisePlanZu, werteStartAus, wissenschaftlerStufe,
 } from '../../src/index.ts';
 import { aendereDrache, fuegeTierHinzu, reich, wochen } from './hilfen.ts';
 
@@ -183,5 +183,54 @@ describe('Angestellte werden besser (Spieltest 2, Nr. 32)', () => {
     expect(pruefeEntlassen(s, KUNDSCHAFTERIN_ID)).toBeNull();
     s = entlassePersonal(s, KUNDSCHAFTERIN_ID);
     expect(kundschafterStufe(s)).toBe(0);
+  });
+
+  it('Wissenschaftler-Dauerboni (ADR 0037): Talentspäher, Tierärztin, Farbkundler und Anatomin wirken spürbar', () => {
+    const basis = reich(neuesSpiel(61));
+    const dId = Object.keys(basis.drachen)[0]!;
+
+    // 1. Talentspäher beschleunigt das Plantraining (+10 %)
+    const mitRennplan = weisePlanZu(basis, 'plan-rennen', [dId]);
+    const ohneSpaeher = beendeWoche(mitRennplan).stand.drachen[dId]!.entwicklung.geschwindigkeit;
+    const mitSpaeher = beendeWoche(stellePersonalEin(mitRennplan, 'talentspaeher-rudi')).stand.drachen[dId]!.entwicklung.geschwindigkeit;
+    expect(mitSpaeher).toBeGreaterThan(ohneSpaeher);
+
+    // 2. Tierärztin beschleunigt die Erholung in Ruhewochen (+25 %)
+    const muede = aendereDrache(basis, dId, { erschoepfung: 0.5 });
+    const ohneAerztin = beendeWoche(muede).stand.drachen[dId]!.erschoepfung;
+    const mitAerztin = beendeWoche(stellePersonalEin(muede, 'tieraerztin-hella')).stand.drachen[dId]!.erschoepfung;
+    expect(mitAerztin).toBeLessThan(ohneAerztin);
+
+    // 3. Farbkundler hebt wöchentlich Glanz und Präsentation
+    const schlicht = aendereDrache(basis, dId, { glanz: 0.4, praesentation: 0.2 });
+    const ohneFarbe = beendeWoche(schlicht).stand.drachen[dId]!;
+    const mitFarbe = beendeWoche(stellePersonalEin(schlicht, 'farbkundler-lorenz')).stand.drachen[dId]!;
+    expect(mitFarbe.glanz).toBeGreaterThan(ohneFarbe.glanz);
+    expect(mitFarbe.praesentation).toBeGreaterThan(ohneFarbe.praesentation);
+
+    // 4. Anatomin hebt Ei-Vitalität und halbiert jugendliche Mangelverluste
+    const pHunger = legePlanAn(basis, { name: 'Karg', futter: { hammel: 0, fisch: 0, kohle: 0, erz: 0, beeren: 0 }, training: null });
+    const jung = fuegeTierHinzu(pHunger.stand, { art: 'funkendrache', geschlecht: 'weiblich', alter: 1 });
+    const hungrig = weisePlanZu(jung.stand, pHunger.planId, [jung.id]);
+    const verlustOhne = 1 - beendeWoche(hungrig).stand.drachen[jung.id]!.endgroesse;
+    const verlustMit = 1 - beendeWoche(stellePersonalEin(hungrig, 'anatomin-verena')).stand.drachen[jung.id]!.endgroesse;
+    expect(verlustOhne).toBeGreaterThan(0);
+    expect(verlustMit).toBeCloseTo(verlustOhne * WISSENSCHAFTLER_BONUS.anatominMangelFaktor, 3);
+
+    let paar = fuegeTierHinzu(basis, { art: 'funkendrache', geschlecht: 'weiblich', alter: 40 });
+    const vater = fuegeTierHinzu(paar.stand, { art: 'funkendrache', geschlecht: 'maennlich', alter: 40 });
+    const zuchtBasis = { ...vater.stand, zufall: { seed: 77, zaehler: 0 } };
+    const eiVitalitaet = (t: typeof zuchtBasis) => {
+      let s = t;
+      for (let i = 0; i < 30; i++) {
+        const r = verpaareDrachen(aendereDrache(s, paar.id, { letzteVerpaarung: null, letztesGelege: null }), paar.id, vater.id);
+        if (r.ergebnis.erfolg) return r.ergebnis.eier[0]!.vitalitaet;
+        s = r.stand;
+      }
+      throw new Error('kein Gelege');
+    };
+    const vitOhne = eiVitalitaet(zuchtBasis);
+    const vitMit = eiVitalitaet(stellePersonalEin(zuchtBasis, 'anatomin-verena'));
+    expect(vitMit).toBeCloseTo(Math.min(0.99, vitOhne + WISSENSCHAFTLER_BONUS.anatominEiVitalitaet), 3);
   });
 });

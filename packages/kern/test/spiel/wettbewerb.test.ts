@@ -314,7 +314,7 @@ describe('Basiswert und Korridor', () => {
     expect(KORRIDOR.schau).toEqual({ u: 0.12, o: 0.12 });
   });
 
-  it('Erfahrung hebt den Basiswert um bis zu 8 %, Stimmung wirkt klein auf die Tagesform', () => {
+  it('Erfahrung hebt den Basiswert um bis zu 8 %, Stimmung wirkt spürbar auf die Tagesform', () => {
     const { s, ids, v } = rennstall();
     const d = s.drachen[ids[0]!]!;
     const b0 = basiswert({ ...d, erfahrung: { schau: 0, rennen: 0, zielschiessen: 0, kampf: 0 } }, v, s.woche);
@@ -326,7 +326,8 @@ describe('Basiswert und Korridor', () => {
     const ruhig = basiswert({ ...d, stimmung: 'ruhig' }, v, s.woche).basiswert;
     expect(missmutig).toBeLessThan(ruhig);
     expect(uebermuetig).toBeGreaterThan(ruhig);
-    expect(uebermuetig / missmutig).toBeLessThan(1.06);
+    expect(uebermuetig / missmutig).toBeGreaterThan(1.08);
+    expect(uebermuetig / missmutig).toBeLessThan(1.15);
   });
 
   it('Rennen: bessere Leistungsgene → höherer Basiswert; Erschöpfung drückt die Tagesform', () => {

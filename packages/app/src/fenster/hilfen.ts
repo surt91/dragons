@@ -43,8 +43,7 @@ export function wirkungText(p: PersonArt): string {
       if (!fach) return '';
       const genau = p.stufe >= 3 ? 'genau' : fach.deckt.some((g) => Boolean(GERAET_LOCI[g])) ? 'als Einschätzung' : 'als Spanne';
       const verb = fach.deckt.length > 1 ? 'zeigen' : 'zeigt';
-      const zusatz = p.fach === 'tieraerztin' ? ' Verkürzt zudem die Schonung nach einer Blessur.' : '';
-      return `Zeigt, was ${fach.geraetText} ${verb}, ${genau}.${zusatz}`;
+      return `Zeigt, was ${fach.geraetText} ${verb}, ${genau}. ${fach.dauerBonusText}`;
     }
     case 'kundschafter': return 'Begleitet Drachen auf Expeditionen und hebt die Erfolgsaussicht.';
     default: return p.rolle satisfies never;

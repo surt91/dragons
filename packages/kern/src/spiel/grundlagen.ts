@@ -254,15 +254,13 @@ export function glanzAuspraegung(drache: Drache, phaenotyp: Phaenotyp = phaenoty
 }
 
 /**
- * Aussehen mit Aufzucht-Einflüssen: Jungtiere sind kleiner, Mangel im Wachstumsfenster
- * verringert die Endgröße, Futter-Pigmente heben die Farbintensität leicht.
+ * Aussehen mit Aufzucht-Einflüssen: Jungtiere sind kleiner, Mangel im Wachstumsfenster verringert die Endgröße.
  */
 export function aussehenVon(drache: Drache, woche: number, phaenotyp: Phaenotyp = phaenotypVon(drache)): Aussehen {
   const a = phaenotyp.aussehen;
   const reife = Math.min(1, Math.max(0, alterInWochen(drache, woche)) / AUFZUCHT.reifeWochen);
   const s = (0.35 + 0.65 * reife) * drache.endgroesse;
   const laenge = (x: number) => Math.round(x * s * 10) / 10;
-  const satt = (c: Aussehen['farbe']) => ({ ...c, s: Math.min(1, Math.round((c.s + 0.08 * drache.pigmentierung) * 1000) / 1000) });
   return {
     ...a,
     rumpfLaenge: laenge(a.rumpfLaenge), rumpfDicke: laenge(a.rumpfDicke), beinHoehe: laenge(a.beinHoehe),
@@ -270,8 +268,6 @@ export function aussehenVon(drache: Drache, woche: number, phaenotyp: Phaenotyp 
     kopfHoehe: laenge(a.kopfHoehe), schwanzLaenge: laenge(a.schwanzLaenge), schwanzDicke: laenge(a.schwanzDicke),
     hornLaenge: laenge(a.hornLaenge * reife), hornBreite: laenge(a.hornBreite), rueckenGroesse: laenge(a.rueckenGroesse),
     spitzenGroesse: laenge(a.spitzenGroesse),
-    farbe: satt(a.farbe), haut: satt(a.haut),
-    muster: { ...a.muster, farbe: satt(a.muster.farbe) },
   };
 }
 

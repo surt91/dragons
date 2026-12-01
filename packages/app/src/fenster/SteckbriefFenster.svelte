@@ -61,7 +61,7 @@
 
   const WESEN = ['gelassenheit', 'mut', 'aggression', 'ehrgeiz', 'intelligenz'] as const;
   const ZUCHT = ['fruchtbarkeit', 'gelegegroesse', 'lebensdauer', 'brutpflege'] as const;
-  const ATTR = [...LEISTUNGSATTRIBUTE, 'glanz', 'symmetrie'] as const;
+  const ATTR = [...LEISTUNGSATTRIBUTE, 'glanz', 'symmetrie', 'praesentation'] as const;
   const REITER: { id: SteckbriefReiter; name: string; symbol: string }[] = [
     { id: 'steckbrief', name: 'Steckbrief', symbol: 'steckbrief' },
     { id: 'lebensbuch', name: 'Lebensbuch', symbol: 'buch' },
@@ -124,7 +124,7 @@
             <h3>{fruehereTitel.length ? 'Frühere Titel und Zustand' : 'Zustand'}</h3>
             <ul class="liste-schlicht klein">
               {#each fruehereTitel as t (t)}<li class="leise"><Piktogramm name="pokal" /> früher: {t}</li>{/each}
-              {#if info.zustand.erschoepft}<li><Piktogramm name="warnung" /> erschöpft<Info von="erschoepfung" /></li>{/if}
+              {#if info.zustand.erschoepft}<li><Piktogramm name="warnung" /> {info.zustand.erschoepfungStufe === 'erschoepft' ? 'erschöpft' : 'etwas müde'}<Info von="erschoepfung" /></li>{/if}
               {#if info.zustand.uebergewicht}<li><Piktogramm name="warnung" /> übergewichtig<Info von="uebergewicht" /></li>{/if}
               {#if info.zustand.endgroesseGemindert}<li><Piktogramm name="warnung" /> Endgröße durch Mangel gemindert<Info von="versorgung" /></li>{/if}
               {#each info.erkrankungen as k (k)}<li><Piktogramm name="warnung" /> erkrankt: {krankheitName(k)}<Info von="erbkrankheit" /></li>{/each}

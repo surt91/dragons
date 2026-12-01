@@ -27,7 +27,7 @@ describe('Labor-Erweiterung: Geräte und Fachleute', () => {
       const def = FACHGEBIETE[fach];
       const verb = def.deckt.length > 1 ? 'zeigen' : 'zeigt';
       const unscharf = def.deckt.some((g) => Boolean(GERAET_LOCI[g])) ? 'als Einschätzung' : 'als Spanne';
-      const zusatz = fach === 'tieraerztin' ? ' Verkürzt zudem die Schonung nach einer Blessur.' : '';
+      const zusatz = ` ${def.dauerBonusText}`;
       expect(wirkungText({ rolle: 'wissenschaftler', fach, stufe: 1 })).toBe(`Zeigt, was ${def.geraetText} ${verb}, ${unscharf}.${zusatz}`);
       expect(wirkungText({ rolle: 'wissenschaftler', fach, stufe: 3 })).toBe(`Zeigt, was ${def.geraetText} ${verb}, genau.${zusatz}`);
     }

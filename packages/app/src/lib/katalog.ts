@@ -62,7 +62,7 @@ export const KATALOG = {
   bindungsstufe: e('drachen', 'Bindungsstufen', 'Scheu, Vertraut, Verbunden und Seelenband. Ab Verbunden kannst du reiten, im Seelenband zeigt ein Drache am meisten. Ohne deine Zuwendung sinkt die Bindung bis Vertraut.', ['bindung']),
   reiten: e('drachen', 'Reiten', 'Ab der Bindung Verbunden lässt sich ein erwachsener, flugfähiger Drache reiten. Manche Ausflugsziele erreichst du nur reitend.', ['bindungsstufe']),
   bindungsmoment: e('drachen', 'Bindungsmoment', 'Ein besonderer Augenblick mit einem Drachen. Er steht im Lebensbuch und in der Post.'),
-  stimmung: e('drachen', 'Stimmung', 'Wie es deinem Drachen gerade geht. Gute Stimmung hilft ein wenig im Wettbewerb.'),
+  stimmung: e('drachen', 'Stimmung', 'Wie es deinem Drachen gerade geht. Sie hängt von Futter, Zuwendung, Erholung und Gesellschaft ab und wirkt spürbar auf die Tagesform im Wettbewerb.'),
   hort: e('drachen', 'Hort', 'Die kleinen Andenken, die ein Drache auf Ausflügen, Expeditionen oder an der Werkbank sammelt. Sie liegen sichtbar in seiner Box und wachsen in drei Stufen.'),
   eigenheit: e('drachen', 'Eigenheit', 'Ein Zug im Wesen deines Drachen. Eigenheiten zeigen sich, wenn ein Jungtier halbstark wird.'),
   vorlieben: e('drachen', 'Vorlieben', 'Lieblingsfutter hebt die Stimmung, die Abneigung drückt sie. Du entdeckst beides mit der Zeit.'),
@@ -85,7 +85,7 @@ export const KATALOG = {
   ohneAbschied: e('drachen', 'Ohne Abschied', 'Drachen altern weiter und ziehen wie gewohnt auf die Sonnenwiese, bleiben dort aber dauerhaft im Ruhestand und nehmen keinen Abschied. Das lässt sich jederzeit im Menü unter Einstellungen umstellen.', ['ahnengalerie']),
   lebensbuch: e('drachen', 'Lebensbuch', 'Alles, was dein Drache erlebt hat, mit Datum.'),
   ruhestand: e('drachen', 'Ruhestand', 'Ab acht Jahren darf ein Drache auf die Sonnenwiese. Dort braucht er keine Box und kostet wenig. Als Mentor gibt er Bindung und Trainingseifer an die Jungen weiter.'),
-  erschoepfung: e('drachen', 'Erschöpfung', 'Zu viel Training erschöpft einen Drachen. Dann wirkt Training schwächer und die Stimmung sinkt.'),
+  erschoepfung: e('drachen', 'Erschöpfung', 'Viel Training ermüdet einen Drachen. Schon leichte Müdigkeit kostet Tagesform, bei hoher Erschöpfung pausiert das Personal das Training.'),
   uebergewicht: e('drachen', 'Übergewicht', 'Frisst ein Drache mehr, als er braucht, setzt er Fett an. Im Wettbewerb ist er dann langsamer, aber schwerer. Weniger Protein und Fett im Futterplan bauen es langsam ab.', ['futterplan', 'versorgung']),
   notunterbringung: e('drachen', 'Notunterbringung', 'Drachen ohne Box schlafen im Gang. Das kostet Gold je Tier und Woche und drückt die Stimmung.', ['ausbau']),
 
@@ -226,7 +226,7 @@ export const KATALOG = {
   gemuetspendel: e('labor', 'Gemütspendel', 'Zeigt die Wesens-Gene: Mut, Gelassenheit, Aggression, Ehrgeiz und Intelligenz.', ['wesen']),
   erbfolgeAbakus: e('labor', 'Erbfolge-Abakus', 'Sagt für eine Verpaarung voraus, wie die Kinder aussehen können. Er rechnet nur mit bekannten Genen.'),
   schierlampe: e('labor', 'Schierlampe', 'Leuchtet ins Ei: Geschlecht, Vitalität und Elementanlage. Mit ihr zeigen die Laborgeräte ihren Bereich schon im Ei.'),
-  wissenschaftler: e('labor', 'Wissenschaftler', 'Zeigt, was ein Gerät zeigt, auch ohne das Gerät. Anfänger nennen eine Spanne, Experten den genauen Wert.'),
+  wissenschaftler: e('labor', 'Wissenschaftler', 'Ersetzen Laborgeräte und bringen dauerhafte Gestüts-Vorteile: Talentspäher beim Training, Tierärztin bei Erholung und Schonung, Farbkundler bei Glanz und Präsentation, Anatomin bei Brut und Wachstum.'),
   codex: e('labor', 'Codex', 'Das Sammelbuch deines Labors. Es hält alle Arten, Hybride, Farbschläge, untersuchten Allele und Mutationen fest, die dein Gestüt bisher kennengelernt hat.'),
   atelier: e('gestuet', 'Atelier der Malerin', 'Die Malerin malt gegen Gold dein Wappen neu. Mit einem eigenen ComfyUI-Bildserver erstellt sie zudem Drachen-Porträts und neue Raumgestaltungen. Nach einem Ausbau malt sie kostenlos nach; das Original bleibt abrufbar.'),
 

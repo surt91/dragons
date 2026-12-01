@@ -175,7 +175,7 @@ function imJahr(schild: Aushaengeschild, jahr: number, seed: number): Aushaenges
     const laufbahnJahr = jahr - schild.vonJahr + 1;
     const phase = phaseIm(laufbahnJahr);
     const l = LAUFBAHN[phase];
-    const roh = aussehenVon({ ...schild.drache, pigmentierung: l.pigmentierung }, absoluteWoche(jahr, 1));
+    const roh = aussehenVon(schild.drache, absoluteWoche(jahr, 1));
     const blass = <T extends { readonly s: number }>(c: T): T => ({ ...c, s: Math.round(c.s * l.saettigung * 1000) / 1000 });
     const aussehen: Aussehen = l.saettigung === 1 ? roh : {
       ...roh, farbe: blass(roh.farbe), haut: blass(roh.haut), muster: { ...roh.muster, farbe: blass(roh.muster.farbe) },

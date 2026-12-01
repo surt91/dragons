@@ -23,10 +23,11 @@ import { type Artanteile, type Kreuzbarkeit, artanteileNachwuchs, kreuzbarkeit }
 import type { Zufall } from '../zufall.ts';
 import { BRUT, BRUT_MODI, type BrutModus } from './daten/aufzucht.ts';
 import { EIGENHEIT_WIRKUNG } from './daten/drachenleben.ts';
-import { KONTOR_VERKAUFSBONUS, MARKT, RUF } from './daten/wirtschaft.ts';
+import { KONTOR_VERKAUFSBONUS, MARKT, RUF, WISSENSCHAFTLER_BONUS } from './daten/wirtschaft.ts';
 import { BEMERKENSWERTE_MUTATIONEN, type BemerkenswerteMutationDef, SELTENE_EREIGNISSE } from './daten/zucht.ts';
 import { hatEigenheit, mitLebensbuch } from './drachenleben.ts';
 import { schluepfling } from './erzeugung.ts';
+import { personalAbwesend } from './gestuet.ts';
 import {
   freieNester, gebaeudeStufe, geraeteAmEi, hauptart, idNummer, kalender, mitDrache, phaenotypVon,
 } from './grundlagen.ts';
@@ -132,11 +133,11 @@ export function gelegeChance(stand: Spielstand, m: Drache, v: Drache, k: Kreuzba
   return Math.min(0.98, Math.max(0, p));
 }
 
-/** Vitalität eines Eis: Kreuzbarkeit · eigenes Genom · Brutpflege-Instinkt der Mutter, Fürsorgliche Eltern helfen. */
-function vitalitaet(m: Drache, v: Drache, k: Kreuzbarkeit, embryoSchlupf: number): number {
+/** Vitalität eines Eis: Kreuzbarkeit · eigenes Genom · Brutpflege-Instinkt der Mutter, Fürsorgliche Eltern und Anatomin helfen. */
+function vitalitaet(m: Drache, v: Drache, k: Kreuzbarkeit, embryoSchlupf: number, bonus = 0): number {
   const brutpflege = BRUT.brutpflegeBasis + (BRUT.brutpflegeAnteil * phaenotypVon(m).potenzial.brutpflege) / 100;
   const fuersorge = (hatEigenheit(m, 'fuersorglich') ? EIGENHEIT_WIRKUNG.fuersorglichMutter : 0)
-    + (hatEigenheit(v, 'fuersorglich') ? EIGENHEIT_WIRKUNG.fuersorglichVater : 0);
+    + (hatEigenheit(v, 'fuersorglich') ? EIGENHEIT_WIRKUNG.fuersorglichVater : 0) + bonus;
   return Math.min(BRUT.vitalitaetMax, Math.round((k.schlupfrate * embryoSchlupf * brutpflege + fuersorge) * 10000) / 10000);
 }
 
@@ -206,6 +207,8 @@ export function legeEier(stand: Spielstand, mutterId: string, vaterId: string, a
   const v = s.drachen[vaterId]!;
   const k = kreuzbarkeit(m.artanteile, v.artanteile);
   const artanteile = artanteileNachwuchs(m.artanteile, v.artanteile);
+  const anatominBonus = s.personal.some((p) => p.rolle === 'wissenschaftler' && p.fach === 'anatomin' && !personalAbwesend(s, p))
+    ? WISSENSCHAFTLER_BONUS.anatominEiVitalitaet : 0;
   const eier: Ei[] = [];
   for (let i = 0; i < anzahl; i++) {
     const id = `D${s.naechsteNummer}`;
@@ -225,7 +228,7 @@ export function legeEier(stand: Spielstand, mutterId: string, vaterId: string, a
     eier.push({
       id, genom, musterSeed: Math.floor(z.zahl() * 2 ** 31), mutter: m.id, vater: v.id, artanteile,
       gelegt: s.woche, zustand: 'gelagert', brutBeginn: null, schlupfWoche: null, bruttemperatur: null,
-      vitalitaet: vitalitaet(m, v, k, embryo.zucht.schlupfchance), brutpflege: 0,
+      vitalitaet: vitalitaet(m, v, k, embryo.zucht.schlupfchance, anatominBonus), brutpflege: 0,
       fruchtbarkeitsFaktor: k.nachwuchsFruchtbarkeit,
       ...(k.ritualNoetig ? { ausRitual: true } : {}),
       ...(besonderheit ? { besonderheit } : {}),

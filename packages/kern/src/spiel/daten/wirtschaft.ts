@@ -243,14 +243,42 @@ export interface FachgebietDef {
   readonly deckt: readonly GeraetId[];
   /** Grammatikalisch fertiger Gerätetext (z. B. „der Messstand“, „Pigmentprisma und Musterlinse“). */
   readonly geraetText: string;
+  /** Dauerhafter Gestüts-Vorteil neben den Laborgeräten (ADR 0037). */
+  readonly dauerBonusText: string;
 }
 
-/** Was ein Wissenschaftler abdeckt (entspricht einem oder mehreren Geräten). */
+/** Dauerhafte Vorteile anwesender Wissenschaftler neben den Laborgeräten (ADR 0037; eine Wahrheit). */
+export const WISSENSCHAFTLER_BONUS = {
+  /** Talentspäher: beschleunigt das Plantraining aller Drachen (+10 %). */
+  talentspaeherTraining: 1.1,
+  /** Tierärztin: beschleunigt die wöchentliche Erholung (+25 %); Schonungskürzung steht in `BLESSUR.tieraerztinKuerzung`. */
+  tieraerztinErholung: 1.25,
+  /** Farbkundler: hebt jede Woche Glanz und Präsentation aller Stalldrachen. */
+  farbkundlerGlanz: 0.04,
+  farbkundlerPraesentation: 0.02,
+  /** Anatomin: stärkt die Vitalität neuer Gelege (+6 %) und halbiert Endgrößen-Verluste bei leichtem Mangel. */
+  anatominEiVitalitaet: 0.06,
+  anatominMangelFaktor: 0.5,
+} as const;
+
+/** Was ein Wissenschaftler abdeckt (entspricht einem oder mehreren Geräten) und sein dauerhafter Gestüts-Vorteil. */
 export const FACHGEBIETE = {
-  talentspaeher: { name: 'Talentspäher', deckt: ['messstand'], geraetText: 'der Messstand' },
-  tieraerztin: { name: 'Tierärztin', deckt: ['blutprobenkasten'], geraetText: 'der Blutprobenkasten' },
-  farbkundler: { name: 'Farbkundler', deckt: ['pigmentprisma', 'musterlinse'], geraetText: 'das Pigmentprisma und die Musterlinse' },
-  anatomin: { name: 'Anatomin', deckt: ['skelettspiegel', 'knochenleuchte'], geraetText: 'der Skelettspiegel und die Knochenleuchte' },
+  talentspaeher: {
+    name: 'Talentspäher', deckt: ['messstand'], geraetText: 'der Messstand',
+    dauerBonusText: 'Beschleunigt das Plantraining um 10 %.',
+  },
+  tieraerztin: {
+    name: 'Tierärztin', deckt: ['blutprobenkasten'], geraetText: 'der Blutprobenkasten',
+    dauerBonusText: 'Verkürzt Schonung nach Blessuren auf 2 Wochen und beschleunigt die Erholung.',
+  },
+  farbkundler: {
+    name: 'Farbkundler', deckt: ['pigmentprisma', 'musterlinse'], geraetText: 'das Pigmentprisma und die Musterlinse',
+    dauerBonusText: 'Hebt jede Woche Glanz und Präsentation aller Stalldrachen.',
+  },
+  anatomin: {
+    name: 'Anatomin', deckt: ['skelettspiegel', 'knochenleuchte'], geraetText: 'der Skelettspiegel und die Knochenleuchte',
+    dauerBonusText: 'Stärkt die Vitalität neuer Gelege und schützt Jungtiere im Wachstum.',
+  },
 } as const satisfies Readonly<Record<WissenschaftlerFach, FachgebietDef>>;
 
 /** Breite der Spannen bzw. Sicherheit (Genotyp) je Wissenschaftler-Stufe (Stufe 3 = exakt). */
@@ -301,12 +329,12 @@ export const PERSONAL_KANDIDATEN: readonly PersonalKandidat[] = [
   { id: 'schiessmeister-konrad', name: 'Schießmeister Konrad', rolle: 'coach', disziplin: 'zielschiessen', stufe: 3, maxStufe: 6, gehalt: 15, handgeld: 100 },
   // Name vorläufig, abzunehmen.
   { id: 'arenameister-bruno', name: 'Arenameister Bruno', rolle: 'coach', disziplin: 'kampf', stufe: 3, maxStufe: 6, gehalt: 15, handgeld: 100 },
-  { id: 'talentspaeher-rudi', name: 'Talentspäher Rudi', rolle: 'wissenschaftler', fach: 'talentspaeher', stufe: 1, maxStufe: 2, gehalt: 12, handgeld: 50 },
-  { id: 'talentspaeherin-marga', name: 'Talentspäherin Marga', rolle: 'wissenschaftler', fach: 'talentspaeher', stufe: 3, maxStufe: 3, gehalt: 35, handgeld: 250 },
-  { id: 'tieraerztin-hella', name: 'Tierärztin Hella', rolle: 'wissenschaftler', fach: 'tieraerztin', stufe: 2, maxStufe: 3, gehalt: 22, handgeld: 120 },
+  { id: 'talentspaeher-rudi', name: 'Talentspäher Rudi', rolle: 'wissenschaftler', fach: 'talentspaeher', stufe: 1, maxStufe: 2, gehalt: 6, handgeld: 30 },
+  { id: 'talentspaeherin-marga', name: 'Talentspäherin Marga', rolle: 'wissenschaftler', fach: 'talentspaeher', stufe: 3, maxStufe: 3, gehalt: 16, handgeld: 140 },
+  { id: 'tieraerztin-hella', name: 'Tierärztin Hella', rolle: 'wissenschaftler', fach: 'tieraerztin', stufe: 2, maxStufe: 3, gehalt: 10, handgeld: 70 },
   // 1.0-Fachleute (Namen und Werte vorläufig, abzunehmen).
-  { id: 'farbkundler-lorenz', name: 'Farbkundler Lorenz', rolle: 'wissenschaftler', fach: 'farbkundler', stufe: 2, maxStufe: 3, gehalt: 24, handgeld: 140 },
-  { id: 'anatomin-verena', name: 'Anatomin Verena', rolle: 'wissenschaftler', fach: 'anatomin', stufe: 2, maxStufe: 3, gehalt: 26, handgeld: 160 },
+  { id: 'farbkundler-lorenz', name: 'Farbkundler Lorenz', rolle: 'wissenschaftler', fach: 'farbkundler', stufe: 2, maxStufe: 3, gehalt: 11, handgeld: 80 },
+  { id: 'anatomin-verena', name: 'Anatomin Verena', rolle: 'wissenschaftler', fach: 'anatomin', stufe: 2, maxStufe: 3, gehalt: 12, handgeld: 90 },
   // Werte vorläufig, abzunehmen (Entscheidung 2026-11-25).
   KUNDSCHAFTERIN_DEF,
 ];
@@ -337,7 +365,7 @@ export const PERSONAL_ENTWICKLUNG = {
  */
 export const FORTBILDUNG = {
   coach: { preisBasis: 160, preisJeStufe: 40, wochen: 4 },
-  wissenschaftler: { preisBasis: 180, preisJeStufe: 90, wochen: 6 },
+  wissenschaftler: { preisBasis: 100, preisJeStufe: 50, wochen: 4 },
   kundschafter: { preisBasis: 140, preisJeStufe: 70, wochen: 4 },
 } as const satisfies Readonly<Record<PersonalKandidat['rolle'], { readonly preisBasis: number; readonly preisJeStufe: number; readonly wochen: number }>>;
 

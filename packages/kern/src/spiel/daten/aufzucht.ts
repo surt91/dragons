@@ -107,6 +107,10 @@ export const AUFZUCHT = {
   trainingsAbbau: 0.004,
   erschoepfungJeTraining: 0.12,
   erholungJeWoche: 0.2,
+  /** Ab dieser Erschöpfung zeigt der Steckbrief „etwas müde“ (ab hier kostet sie spürbar Tagesform, ADR 0037). */
+  erschoepfungSichtbar: 0.25,
+  /** Ab dieser Erschöpfung zeigt der Steckbrief „erschöpft“. */
+  erschoepfungHoch: 0.55,
   /** Das Personal lässt das Plantraining ruhen, wenn die Woche den Drachen auf diese Erschöpfung brächte. */
   planPauseAb: 0.6,
   /** Ab dieser Erschöpfung gilt Übertraining. */

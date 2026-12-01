@@ -74,20 +74,21 @@ export interface StimmungDef {
 }
 
 export const STIMMUNGEN: readonly StimmungDef[] = [
-  { stufe: 'missmutig', name: 'missmutig', ab: -Infinity, tagesform: 0.97 },
+  { stufe: 'missmutig', name: 'missmutig', ab: -Infinity, tagesform: 0.94 },
   { stufe: 'ruhig', name: 'ruhig', ab: -1, tagesform: 1 },
-  { stufe: 'zufrieden', name: 'zufrieden', ab: 1, tagesform: 1.01 },
-  { stufe: 'uebermuetig', name: 'übermütig', ab: 2.5, tagesform: 1.02 },
+  { stufe: 'zufrieden', name: 'zufrieden', ab: 1, tagesform: 1.02 },
+  { stufe: 'uebermuetig', name: 'übermütig', ab: 2.5, tagesform: 1.05 },
 ];
 
-/** Beiträge zum wöchentlichen Stimmungswert. */
+/** Beiträge zum wöchentlichen Stimmungswert (gestrafft auf klare, sichtbare Faktoren, ADR 0037). */
 export const STIMMUNG = {
   lieblingsfutter: 1,
   abneigung: -1,
-  /** Je Schwerpunkt pflegen oder spielen in der Woche (höchstens `zuwendungMax`). */
+  /** Je Punkt Zuwendung in der Woche (höchstens `zuwendungMax`). */
   zuwendung: 1,
-  selbstTraining: 0.5,
   zuwendungMax: 2,
+  /** Ab dieser Erschöpfung drückt Müdigkeit die Stimmung. */
+  erschoepftAb: 0.35,
   erschoepft: -1,
   uebertrainiert: -2,
   krank: -1,
@@ -100,8 +101,6 @@ export const STIMMUNG = {
   /** Einzelgänger: bei mindestens `geselligAb` anderen Drachen im Stall unruhig. */
   einzelgaengerVoll: -1,
   ueberbelegt: -1,
-  /** Stallausbau hebt die Stimmung leicht (je Stufe 1–3). */
-  stallStufe: [0, 0, 0.5, 1] as readonly number[],
   sonnenanbeterSommer: 1,
   sonnenanbeterWinter: -1,
   winterkindWinter: 1,

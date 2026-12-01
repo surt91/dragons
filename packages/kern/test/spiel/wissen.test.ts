@@ -1,10 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import {
-  FACHGEBIETE, GERAET_LOCI, GERAETE, PROGNOSE_LOCI, SPANNE_JE_STUFE, type Spielstand, auspraegung, baueAus, belegteStellplaetze, pruefeGeraetekauf, entlassePersonal, fuenfStufen, glanzAuspraegung, kaufeGeraet, personalKandidaten,
-  prognose, sichtbareInfo, stellePersonalEin, symmetrieAuspraegung, zuchtnotizbuch,
+  AUFZUCHT, FACHGEBIETE, GERAET_LOCI, GERAETE, PROGNOSE_LOCI, SPANNE_JE_STUFE, type Spielstand, auspraegung, baueAus,
+  belegteStellplaetze, deserialisiere, pruefeGeraetekauf, entlassePersonal, fuenfStufen, glanzAuspraegung, kaufeGeraet,
+  personalKandidaten, prognose, serialisiere, sichtbareInfo, stellePersonalEin, symmetrieAuspraegung, zuchtnotizbuch,
 } from '../../src/index.ts';
 import { direktBekannt, genauigkeit } from '../../src/spiel/wissen.ts';
-import { fuegeTierHinzu, leeresGestuet, reich, mitLabor } from './hilfen.ts';
+import { aendereDrache, fuegeTierHinzu, leeresGestuet, reich, mitLabor } from './hilfen.ts';
 
 function gestuetMitTraeger(seed = 1) {
   let s = mitLabor(reich(leeresGestuet(seed)));
@@ -231,5 +232,33 @@ describe('Prognose (Erbfolge-Abakus)', () => {
     expect(iri.genotypen.some((g) => g.genotyp.endsWith('♀'))).toBe(true);
     expect(voll.inzucht).toBe(0);
     expect(voll.kreuzbarkeit.stufe).toBe('gleich');
+  });
+});
+
+describe('Steckbrief-Zustandswerte (ADR 0037 Paket D)', () => {
+  it('zeigt Präsentation im Steckbrief und meldet Erschöpfung zweistufig ab 0,25 / 0,55', () => {
+    const { s, w } = gestuetMitTraeger(9);
+    const mitPraes = aendereDrache(s, w, { praesentation: 0.72, erschoepfung: 0 });
+    const frisch = sichtbareInfo(kaufeGeraet(mitPraes, 'messstand'), w);
+    expect(frisch.attribute.praesentation).toEqual({ art: 'exakt', wert: 72 });
+    expect(frisch.zustand.erschoepft).toBe(false);
+    expect(frisch.zustand.erschoepfungStufe).toBe('frisch');
+
+    const muede = sichtbareInfo(aendereDrache(s, w, { erschoepfung: AUFZUCHT.erschoepfungSichtbar }), w);
+    expect(muede.zustand.erschoepft).toBe(true);
+    expect(muede.zustand.erschoepfungStufe).toBe('muede');
+
+    const hoch = sichtbareInfo(aendereDrache(s, w, { erschoepfung: AUFZUCHT.erschoepfungHoch }), w);
+    expect(hoch.zustand.erschoepft).toBe(true);
+    expect(hoch.zustand.erschoepfungStufe).toBe('erschoepft');
+  });
+
+  it('lädt alte Spielstände mit entferntem pigmentierung-Feld fehlerfrei', () => {
+    const { s, w } = gestuetMitTraeger(10);
+    const roh = JSON.parse(serialisiere(s)) as { stand: { drachen: Record<string, Record<string, unknown>> } };
+    roh.stand.drachen[w]!.pigmentierung = 0.77;
+    const geladen = deserialisiere(JSON.stringify(roh));
+    expect(geladen.drachen[w]).toBeDefined();
+    expect(sichtbareInfo(geladen, w).attribute.glanz).toBeDefined();
   });
 });

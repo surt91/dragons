@@ -218,8 +218,6 @@ export interface Drache {
   readonly entwicklung: Readonly<Record<Leistungsattribut, number>>;
   /** Anteil der genetischen Glanz-Obergrenze (0–1), folgt Fett- und Pigmentversorgung und Pflege. */
   readonly glanz: number;
-  /** Futter-Pigmente (0–1): verschieben die Farbintensität leicht. */
-  readonly pigmentierung: number;
   /** Endgrößenfaktor (0,75–1); sinkt bei Mangel im kritischen Wachstumsfenster dauerhaft. */
   readonly endgroesse: number;
   /** Bindung 0–100, Stufen siehe `bindungsstufe`. */

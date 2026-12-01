@@ -78,15 +78,16 @@ describe('Wachstum', () => {
     expect(adult.endgroesse).toBe(1);
   });
 
-  it('Überschuss macht dick, Pigmente heben die Farbintensität', () => {
+  it('Überschuss macht dick, Pigmente heben den Glanz', () => {
     const d = tier(40, 4);
     const dick = entwickle(d, MAST, 0, 6);
     expect(dick.drache.uebergewicht).toBeGreaterThan(0.3);
     expect(dick.ereignisse).toContain('warnung');
-    const bunt: Plan = { id: 'bunt', name: 'bunt', futter: { hammel: 2, fisch: 1, erz: 1, beeren: 3 }, training: null };
-    const vorher = aussehenVon(d, 40).farbe.s;
-    const nachher = aussehenVon(entwickle(d, bunt, 0, 10).drache, 40).farbe.s;
-    expect(nachher).toBeGreaterThan(vorher);
+    const ohnePigmente: Plan = { id: 'o', name: 'o', futter: { hammel: 2, kohle: 1 }, training: null };
+    const mitPigmenten: Plan = { id: 'bunt', name: 'bunt', futter: { hammel: 2, kohle: 1, beeren: 2 }, training: null };
+    const ohne = entwickle(d, ohnePigmente, 0, 10).drache.glanz;
+    const mit = entwickle(d, mitPigmenten, 0, 10).drache.glanz;
+    expect(mit).toBeGreaterThan(ohne);
   });
 });
 
@@ -137,7 +138,7 @@ describe('Training', () => {
           expect(drache.entwicklung[k]).toBeGreaterThanOrEqual(0);
           expect(drache.entwicklung[k]).toBeLessThanOrEqual(1);
         }
-        for (const x of [drache.glanz, drache.pigmentierung, drache.erschoepfung, drache.uebergewicht, drache.praesentation]) {
+        for (const x of [drache.glanz, drache.erschoepfung, drache.uebergewicht, drache.praesentation]) {
           expect(x).toBeGreaterThanOrEqual(0);
           expect(x).toBeLessThanOrEqual(1);
         }

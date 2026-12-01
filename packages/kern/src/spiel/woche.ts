@@ -10,7 +10,7 @@
  * halten an, sammeln den Zeitraum und schreiben beim Halt den Brief über den Zeitraum.
  */
 import { BINDUNG, COACH_TRAINING_JE_SKILL, EIGENHEIT_WIRKUNG, LEBEN, STIMMUNG, ZUWENDUNG } from './daten/drachenleben.ts';
-import { KOSTEN } from './daten/wirtschaft.ts';
+import { KOSTEN, WISSENSCHAFTLER_BONUS } from './daten/wirtschaft.ts';
 import { entwickleDrache } from './aufzucht.ts';
 import {
   bindungsZuwachs, deckeAuf, deckeZufaelligAuf, hatEigenheit, istGepraegt, mitBindung, mitLebensbuch, praegeLieblingsfutter,
@@ -22,7 +22,7 @@ import {
   lebensendeAlter, lebensphase, mitDrache, phaenotypVon, planVon, stallDrachen, unterbringung, zufallsstrom,
 } from './grundlagen.ts';
 import { marktWoche } from './markt.ts';
-import { personalImWochenwechsel } from './gestuet.ts';
+import { personalAbwesend, personalImWochenwechsel } from './gestuet.ts';
 import { stellwerte } from './stellwerte.ts';
 import { ABSENDER, AMTLICHER_GRUSS, briefschluss, raeumeEinladungenAuf, schreibeBrief } from './post.ts';
 import { type Zuwendung, eigenheitTrainingsFaktor, werteZuwendungAus } from './zuwendung.ts';
@@ -74,12 +74,11 @@ interface Umfeld {
   readonly notunterbringung: ReadonlySet<string>;
   readonly mentoren: readonly Drache[];
   readonly beschuetzerImStall: readonly string[];
-  readonly stallStufe: number;
 }
 
-/** Stimmungswert der Woche (siehe STIMMUNG) – daraus die Stimmungsstufe. */
+/** Stimmungswert der Woche (gestrafft auf klare, sichtbare Faktoren, ADR 0037) – daraus die Stimmungsstufe. */
 function stimmungsWert(
-  d: Drache, phase: Lebensphase, planFutter: Plan['futter'], zustand: { uebertrainiert: boolean; verdauung: boolean },
+  d: Drache, planFutter: Plan['futter'], zustand: { uebertrainiert: boolean; verdauung: boolean },
   krank: boolean, z: Zuwendung | undefined, u: Umfeld, woche: number,
 ): number {
   let w = 0;
@@ -88,7 +87,7 @@ function stimmungsWert(
   if (imPlan(d.vorlieben.abneigung) && !hatEigenheit(d, 'genuegsam')) w += STIMMUNG.abneigung;
   if (z) w += Math.min(STIMMUNG.zuwendungMax, z.stimmung * STIMMUNG.zuwendung);
   if (zustand.uebertrainiert) w += STIMMUNG.uebertrainiert;
-  else if (d.erschoepfung >= 0.6) w += STIMMUNG.erschoepft;
+  else if (d.erschoepfung >= STIMMUNG.erschoepftAb) w += STIMMUNG.erschoepft;
   if (krank) w += STIMMUNG.krank;
   if (zustand.verdauung) w += STIMMUNG.verdauung;
   const andere = d.status === 'ruhestand' ? u.mentoren.length - 1 + u.stallTiere : u.stallTiere - 1;
@@ -99,8 +98,6 @@ function stimmungsWert(
     if (hatEigenheit(d, 'einzelgaenger')) w += STIMMUNG.einzelgaengerVoll;
   }
   if (u.notunterbringung.has(d.id)) w += STIMMUNG.ueberbelegt;
-  if (d.status === 'stall' && phase !== 'schluepfling') w += STIMMUNG.stallStufe[u.stallStufe] ?? 0;
-  if (d.status === 'ruhestand') w += 0.5;
   const jz = kalender(woche).jahreszeit;
   if (hatEigenheit(d, 'sonnenanbeter')) {
     if (jz === 'sommer') w += STIMMUNG.sonnenanbeterSommer;
@@ -248,8 +245,13 @@ export function beendeWoche(stand: Spielstand): { stand: Spielstand; bericht: Wo
     notunterbringung: new Set(vorher.notunterbringung),
     mentoren,
     beschuetzerImStall: drachen.filter((d) => d.status === 'stall' && !istUnterwegs(s, d.id) && hatEigenheit(d, 'beschuetzer')).map((d) => d.id),
-    stallStufe: gebaeudeStufe(s, 'stall'),
   };
+  const hatFach = (fach: 'talentspaeher' | 'tieraerztin' | 'farbkundler' | 'anatomin') =>
+    s.personal.some((p) => p.rolle === 'wissenschaftler' && p.fach === fach && !personalAbwesend(s, p));
+  const spaeherFaktor = hatFach('talentspaeher') ? WISSENSCHAFTLER_BONUS.talentspaeherTraining : 1;
+  const erholungsFaktor = hatFach('tieraerztin') ? WISSENSCHAFTLER_BONUS.tieraerztinErholung : 1;
+  const mitFarbkundler = hatFach('farbkundler');
+  const mangelFaktor = hatFach('anatomin') ? WISSENSCHAFTLER_BONUS.anatominMangelFaktor : 1;
   const mentorFaktor = 1 + LEBEN.mentorTraining * Math.min(LEBEN.mentorMax, mentoren.length);
   let futter = 0;
   for (const alt of drachen) {
@@ -258,10 +260,14 @@ export function beendeWoche(stand: Spielstand): { stand: Spielstand; bericht: Wo
     const phase = lebensphase(d0, s.woche, ph);
     const plan = planVon(s, d0, phase);
     const coach = plan.training ? besterCoach(s, plan.training) : null;
+    const imStall = d0.status === 'stall' && !istUnterwegs(s, d0.id);
     const r = entwickleDrache(d0, plan, phase, s.woche, ph, stellwerte(s), {
       trainingsFaktor: (1 + COACH_TRAINING_JE_SKILL * (coach?.stufe ?? 0)) * eigenheitTrainingsFaktor(d0) * (JUNG.has(phase) ? mentorFaktor : 1)
-        * (plan.training ? anlagenTrainingsFaktor(s, plan.training) : 1),
+        * (plan.training ? anlagenTrainingsFaktor(s, plan.training) : 1) * spaeherFaktor,
       erschoepfungsFaktor: hatEigenheit(d0, 'faulpelz') ? EIGENHEIT_WIRKUNG.faulpelzErschoepfung : 1,
+      erholungsFaktor,
+      mangelFaktor,
+      ...(mitFarbkundler && imStall ? { glanzBonus: WISSENSCHAFTLER_BONUS.farbkundlerGlanz, praesentationBonus: WISSENSCHAFTLER_BONUS.farbkundlerPraesentation } : {}),
       // Ruheständler und Drachen auf Expedition trainieren nicht.
       ohneTraining: d0.status === 'ruhestand' || einsatzGrund(s, d0.id) !== null,
     });
@@ -288,7 +294,7 @@ export function beendeWoche(stand: Spielstand): { stand: Spielstand; bericht: Wo
     if (gebunden.ereignis) ereignisse.push(gebunden.ereignis);
 
     // Stimmung der Woche.
-    d = { ...d, stimmung: stimmungAusWert(stimmungsWert(d, phase, plan.futter, r.zustand, ph.erkrankungen.length > 0, z, umfeld, s.woche)) };
+    d = { ...d, stimmung: stimmungAusWert(stimmungsWert(d, plan.futter, r.zustand, ph.erkrankungen.length > 0, z, umfeld, s.woche)) };
 
     // Prägung in der Jugend (Abwechslung, Futter), Phasenwechsel, Zuchtreife, Eigenheiten und Lieblingsfutter ab dem Halbstarken.
     const alterNeu = alterInWochen(d, s.woche + 1);

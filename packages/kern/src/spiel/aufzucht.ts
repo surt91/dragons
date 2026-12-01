@@ -64,10 +64,18 @@ export interface Wochenentwicklung {
 }
 
 export interface EntwicklungsOptionen {
-  /** Faktor auf den Trainingsfortschritt (Coach, Eigenheiten, Mentoren); Standard 1. */
+  /** Faktor auf den Trainingsfortschritt (Coach, Eigenheiten, Mentoren, Talentspäher); Standard 1. */
   readonly trainingsFaktor?: number;
   /** Faktor auf die Erschöpfung durch Training (z. B. Faulpelz); Standard 1. */
   readonly erschoepfungsFaktor?: number;
+  /** Faktor auf die wöchentliche Erholung in Ruhewochen (z. B. Tierärztin); Standard 1. */
+  readonly erholungsFaktor?: number;
+  /** Faktor auf Endgrößen-Mangelverluste in der Jugend (z. B. Anatomin); Standard 1. */
+  readonly mangelFaktor?: number;
+  /** Wöchentlicher Glanz-Bonus (z. B. Farbkundler); Standard 0. */
+  readonly glanzBonus?: number;
+  /** Wöchentlicher Präsentations-Bonus (z. B. Farbkundler); Standard 0. */
+  readonly praesentationBonus?: number;
   /** Kein Training nach Plan (z. B. Ruhestand). */
   readonly ohneTraining?: boolean;
 }
@@ -132,7 +140,7 @@ export function entwickleDrache(
     erschoepfung = Math.min(1, erschoepfung + zuwachs);
     erfahrung = { ...erfahrung, [training]: Math.min(100, erfahrung[training] + erfahrungsZuwachs(erfahrung[training], ERFAHRUNG.jeTrainingswoche)) };
   } else {
-    erschoepfung = Math.max(0, erschoepfung - AUFZUCHT.erholungJeWoche);
+    erschoepfung = Math.max(0, erschoepfung - AUFZUCHT.erholungJeWoche * (optionen.erholungsFaktor ?? 1));
     praesentation = Math.max(0, praesentation - 0.01);
     for (const a of LEISTUNGSATTRIBUTE) {
       if (entwicklung[a] > AUFZUCHT.reifeOhneTraining && alter >= AUFZUCHT.reifeWochen) {
@@ -141,11 +149,12 @@ export function entwickleDrache(
     }
   }
 
-  // Kritisches Wachstumsfenster: Mangel kostet dauerhaft Endgröße.
+  // Kritisches Wachstumsfenster: Mangel kostet dauerhaft Endgröße (Anatomin mindert den Verlust).
   let endgroesse = d.endgroesse;
   const mangel = Math.min(c.protein, v.gesamt);
   if ((phase === 'schluepfling' || phase === 'jungdrache') && mangel < AUFZUCHT.mangelSchwelle) {
-    endgroesse = Math.max(AUFZUCHT.endgroesseMin, endgroesse - (AUFZUCHT.endgroesseVerlust * (AUFZUCHT.mangelSchwelle - mangel)) / AUFZUCHT.mangelSchwelle);
+    const verlust = ((AUFZUCHT.endgroesseVerlust * (AUFZUCHT.mangelSchwelle - mangel)) / AUFZUCHT.mangelSchwelle) * (optionen.mangelFaktor ?? 1);
+    endgroesse = Math.max(AUFZUCHT.endgroesseMin, endgroesse - verlust);
     ereignisse.push({ art: 'mangel', text: `${d.benannt ? d.rufname : d.name} ist unterversorgt und bleibt kleiner.`, drachenId: d.id });
   }
 
@@ -164,9 +173,10 @@ export function entwickleDrache(
     ereignisse.push({ art: 'warnung', text: `${d.benannt ? d.rufname : d.name} hat Bauchweh von zu viel Elementfutter.`, drachenId: d.id });
   }
 
-  // Glanz aus Fett und Pigmenten, Farbintensität aus Pigmenten.
+  // Glanz aus Fett und Pigmenten (+ optionaler Farbkundler-Bonus), Präsentation (+ optionaler Farbkundler-Bonus).
   const glanzZiel = 0.4 + 0.3 * Math.min(1, c.fett) + 0.3 * Math.min(1, c.pigmente);
-  const pigmentZiel = Math.min(1, Math.max(0, (c.pigmente - 1) / 2));
+  const glanz = Math.min(1, d.glanz + (glanzZiel - d.glanz) * 0.3 + (optionen.glanzBonus ?? 0));
+  praesentation = Math.min(1, praesentation + (optionen.praesentationBonus ?? 0));
   const r = (x: number) => Math.round(x * 10000) / 10000;
   const sorten = Object.values(plan.futter).filter((x) => (x ?? 0) > 0).length;
 
@@ -174,8 +184,7 @@ export function entwickleDrache(
     drache: {
       ...d,
       entwicklung: Object.fromEntries(LEISTUNGSATTRIBUTE.map((a) => [a, r(entwicklung[a])])) as Record<Leistungsattribut, number>,
-      glanz: r(d.glanz + (glanzZiel - d.glanz) * 0.3),
-      pigmentierung: r(d.pigmentierung + (pigmentZiel - d.pigmentierung) * 0.25),
+      glanz: r(glanz),
       endgroesse: r(endgroesse),
       erschoepfung: r(erschoepfung),
       uebergewicht: r(uebergewicht),

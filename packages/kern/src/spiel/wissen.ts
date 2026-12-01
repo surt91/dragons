@@ -16,7 +16,7 @@ import { genotyp } from '../genetik/genom.ts';
 import { GEN_KATALOG, locusDef } from '../genetik/katalog.ts';
 import type { AllelId, Genom, LocusId } from '../genetik/typen.ts';
 import { type Kreuzbarkeit, type Artanteile, kreuzbarkeit } from '../kreuzbarkeit.ts';
-import { BRUT } from './daten/aufzucht.ts';
+import { AUFZUCHT, BRUT } from './daten/aufzucht.ts';
 import { BINDUNGSSTUFEN, EIGENHEITEN } from './daten/drachenleben.ts';
 import { GLUECKSBRINGER } from './daten/gluecksbringer.ts';
 import { FACHGEBIETE, type FachgebietDef, GERAET_LOCI, GERAETE, SPANNE_JE_STUFE } from './daten/wirtschaft.ts';
@@ -365,7 +365,7 @@ export interface SichtbareInfo {
   readonly grosseltern: readonly (Verweis | null)[];
   readonly inzucht: number;
   readonly aussehen: Aussehen;
-  readonly attribute: Readonly<Record<Leistungsattribut | 'glanz' | 'symmetrie', WertAnzeige>>;
+  readonly attribute: Readonly<Record<Leistungsattribut | 'glanz' | 'symmetrie' | 'praesentation', WertAnzeige>>;
   /** Genetisches Potenzial der Leistungsattribute (0–100) – nur mit Knochenleuchte (bzw. früherem Befund). */
   readonly potenzial: Readonly<Record<Leistungsattribut, number>> | null;
   readonly wesen: Readonly<Record<'mut' | 'aggression' | 'gelassenheit' | 'ehrgeiz' | 'intelligenz', WertAnzeige>>;
@@ -386,7 +386,12 @@ export interface SichtbareInfo {
   readonly lebensbuch: readonly LebensbuchEintrag[];
   /** Hort: gesammelte Andenken für die Box in drei sichtbaren Größen, ohne Spielregeln. */
   readonly hort: HortInfo;
-  readonly zustand: { readonly erschoepft: boolean; readonly uebergewicht: boolean; readonly endgroesseGemindert: boolean };
+  readonly zustand: {
+    readonly erschoepft: boolean;
+    readonly erschoepfungStufe: 'frisch' | 'muede' | 'erschoepft';
+    readonly uebergewicht: boolean;
+    readonly endgroesseGemindert: boolean;
+  };
   /** Ausgeprägte Erbkrankheiten sind sichtbar (Symptome). */
   readonly erkrankungen: readonly ErbkrankheitId[];
   readonly traeger: Readonly<Record<ErbkrankheitId, TraegerAnzeige>>;
@@ -428,14 +433,14 @@ export function sichtbareInfo(
   // Attribute: Messstand bzw. Talentspäher; sonst fünf Stufen.
   const messung = eigen ? genauigkeit(stand, 'messstand') : null;
   const a = auspraegung(d, stand.woche, ph);
-  const roh: Record<Leistungsattribut | 'glanz' | 'symmetrie', number> = {
-    ...a, glanz: glanzAuspraegung(d, ph), symmetrie: symmetrieAuspraegung(d, ph),
+  const roh: Record<Leistungsattribut | 'glanz' | 'symmetrie' | 'praesentation', number> = {
+    ...a, glanz: glanzAuspraegung(d, ph), symmetrie: symmetrieAuspraegung(d, ph), praesentation: Math.round(100 * d.praesentation),
   };
   const attribute = Object.fromEntries(Object.entries(roh).map(([k, wert]) => {
     if (!messung) return [k, fuenfStufen(wert)];
     if (messung.art === 'exakt') return [k, { art: 'exakt', wert }];
     return [k, spanne(stand, `${d.id}:${k}:${messung.stufe}`, wert, SPANNE_JE_STUFE[messung.stufe]!.attribut)];
-  })) as Record<Leistungsattribut | 'glanz' | 'symmetrie', WertAnzeige>;
+  })) as Record<Leistungsattribut | 'glanz' | 'symmetrie' | 'praesentation', WertAnzeige>;
 
   // Erbkrankheiten: Trägerstatus über Blutprobenkasten bzw. Tierärztin, sonst nur Zertifikate.
   const blut = genauigkeit(stand, 'blutprobenkasten', d);
@@ -525,7 +530,12 @@ export function sichtbareInfo(
     },
     lebensbuch: d.lebensbuch,
     hort: hortInfo(d),
-    zustand: { erschoepft: d.erschoepfung >= 0.6, uebergewicht: d.uebergewicht >= 0.3, endgroesseGemindert: d.endgroesse < 0.97 },
+    zustand: {
+      erschoepft: d.erschoepfung >= AUFZUCHT.erschoepfungSichtbar,
+      erschoepfungStufe: d.erschoepfung >= AUFZUCHT.erschoepfungHoch ? 'erschoepft' : d.erschoepfung >= AUFZUCHT.erschoepfungSichtbar ? 'muede' : 'frisch',
+      uebergewicht: d.uebergewicht >= 0.3,
+      endgroesseGemindert: d.endgroesse < 0.97,
+    },
     erkrankungen: ph.erkrankungen.map((e) => e.id),
     traeger,
     genotyp: bekannteGenotypen(stand, d.id, notizbuch),

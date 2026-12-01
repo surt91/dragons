@@ -505,6 +505,45 @@ function aufgeben(f: Gliederfigur, t: number, m: Morphs): Stellung {
   return p;
 }
 
+/** Rumpf sinkt erschöpft zu Boden, Flügel falten sich an, Schwanz ruht (K.-o.-Endhaltung, ADR 0036). */
+function niedersinkenRumpf(f: Gliederfigur, p: Stellung, e: number): void {
+  const h = hb(f), pr = profil(f);
+  senken(f, p, 0.42 * e);
+  neigen(f, p, -10 * e);
+  vorderleib(f, p, -pr.vorderleib * 1.1 * e);
+  p.fluegelInnen += grad(22) * e;
+  p.fluegelHand += grad(52) * e;
+  schwanz(f, p, 5 * e, 7 * e);
+  f.beine.forEach((r, i) => (p.fuss[i]!.dx += (r.bein.vorne ? 0.14 : -0.06) * h * e));
+}
+
+const NIEDERSINKEN_KOPF = 0.6;
+const NIEDERSINKEN = new WeakMap<Gliederfigur, number>();
+function niedersinkenWinkel(f: Gliederfigur): number {
+  let w = NIEDERSINKEN.get(f);
+  if (w === undefined) {
+    const basis = kampfstand(f, 0, OHNE_MORPHS);
+    niedersinkenRumpf(f, basis, 1);
+    w = halsSenkung(f, basis, f.aussehen.kopfHoehe * 0.2, NIEDERSINKEN_KOPF);
+    NIEDERSINKEN.set(f, w);
+  }
+  return w;
+}
+
+/** K.-o.-Endhaltung: Der besiegte Drache sinkt erschöpft zu Boden und legt den Kopf ab (schließt sanft die Augen). */
+function niedergesunken(f: Gliederfigur, t: number, m: Morphs): Stellung {
+  const p = kampfstand(f, t, m);
+  const e = weich(t / 1.5);
+  const q = ruheStellung(f), w = niedersinkenWinkel(f) * e;
+  halsBeugen(f, q, w);
+  p.vorn = p.vorn.map((x, j) => x * (1 - e) + (q.vorn[j] ?? 0));
+  p.kopf = p.kopf * (1 - e) + w * NIEDERSINKEN_KOPF;
+  niedersinkenRumpf(f, p, e);
+  p.atem *= 1 - 0.5 * e;
+  p.augenZu = Math.max(p.augenZu, weich((t - 0.7) / 0.6));
+  return p;
+}
+
 function jubel(f: Gliederfigur, t: number, m: Morphs): Stellung {
   const p = kampfstand(f, t, m), h = hb(f), pr = profil(f);
   const e = weich(t / 0.5);
@@ -556,6 +595,7 @@ export const KAMPF_BEWEGUNG = {
   schweifhieb: { name: 'Schweifhieb (Konter)', art: 'ausfuehrung', dauer: 1.4, hoehepunkt: 0.72, bleibt: false, schleife: 1.8, konterAb: null, stellung: (f, t, m) => schweifhieb(f, t, m) },
   getroffen: { name: 'Getroffen', art: 'ausfuehrung', dauer: 1.2, hoehepunkt: 0.12, bleibt: false, schleife: 1.6, konterAb: null, stellung: (f, t, m) => getroffen(f, t, m) },
   aufgeben: { name: 'Aufgeben (Verbeugen)', art: 'ausfuehrung', dauer: 1.6, hoehepunkt: 1.3, bleibt: true, schleife: 2.8, konterAb: null, stellung: (f, t, m) => aufgeben(f, t, m) },
+  niedergesunken: { name: 'Niedergesunken (K. o.)', art: 'ausfuehrung', dauer: 1.8, hoehepunkt: 1.5, bleibt: true, schleife: 3.0, konterAb: null, stellung: (f, t, m) => niedergesunken(f, t, m) },
   jubel: { name: 'Jubel des Siegers', art: 'ausfuehrung', dauer: 1.6, hoehepunkt: 0.4, bleibt: true, schleife: 2.8, konterAb: null, stellung: (f, t, m) => jubel(f, t, m) },
 } as const satisfies Record<KampfBewegung, KampfBewegungDef>;
 

@@ -29,10 +29,10 @@ void _alleFeinenZeichen;
 void _alleKommandos;
 
 /**
- * Ausführungen: die vier Kommandos, der Schweifhieb (Konter nach gelungenem Ausweichen), Getroffen (ein Band reißt ab),
- * Aufgeben (Verbeugen am Ende) und Jubel des Siegers.
+ * Ausführungen: die vier Kommandos, der Schweifhieb (Konter nach gelungenem Ausweichen), Getroffen (Treffer/Bandabriss),
+ * Aufgeben (Verbeugen am Ende des Bänderkampfs), Niedergesunken (K.-o.-Endhaltung) und Jubel des Siegers.
  */
-export const KAMPF_AUSFUEHRUNGEN = [...KAMPF_KOMMANDOS, 'schweifhieb', 'getroffen', 'aufgeben', 'jubel'] as const;
+export const KAMPF_AUSFUEHRUNGEN = [...KAMPF_KOMMANDOS, 'schweifhieb', 'getroffen', 'aufgeben', 'niedergesunken', 'jubel'] as const;
 export type KampfAusfuehrung = (typeof KAMPF_AUSFUEHRUNGEN)[number];
 
 /** Alle Bewegungen des Kampfs: die Grundstellung im Ring, die vier Ansagen und die Ausführungen. */

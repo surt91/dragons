@@ -12,7 +12,7 @@
 -->
 <script lang="ts">
   import {
-    ARTEN, KAMPF, KAMPFLIGA, KOMMANDO, KOMMANDOS, LIGAAUSGANG_NAMEN, type Ligaausgang, kampfLage, type Kampfaufgabe, RINGREGELN, baenderStand, ligaausgangAus,
+    ARTEN, KAMPF, KAMPFLIGA, KOMMANDO, KOMMANDOS, LIGAAUSGANG_NAMEN, type Ligaausgang, PROBEN_KULISSEN, kampfLage, type Kampfaufgabe, RINGREGELN, baenderStand, ligaausgangAus,
   } from '@drachen/kern';
   import Minispielrahmen from './Minispielrahmen.svelte';
   import { punkteText } from '../lib/texte.ts';
@@ -20,7 +20,8 @@
   import AushaengeschildMarke from '../lib/komponenten/AushaengeschildMarke.svelte';
   import Info from '../lib/komponenten/Info.svelte';
   import { bildUrl } from '../raeume/bildquellen.ts';
-  import type { MinispielErgebnis, MinispielProps } from './typen.ts';
+  import type { MinispielErgebnis, MinispielProps, ProbenZiel } from './typen.ts';
+  import { PROBEN_ANSICHT } from './proben.ts';
   import { richterDerVeranstaltung } from './schau/logik.ts';
   import KampfSpiel from './kampf/KampfSpiel.svelte';
   import Spickzettel from './kampf/Spickzettel.svelte';
@@ -35,9 +36,11 @@
     gegner: KampfGegner;
     /** Kennung der Veranstaltung (Hash von Festtag und Veranstaltung): bestimmt, wer richtet; ohne Angabe der Seed. */
     richterKennung?: number;
+    /** Probe im Abenteuer: eigene Kulisse ohne Turnierrichter. */
+    probe?: ProbenZiel;
   }
 
-  let { aussehen, seed, assistenz = false, onergebnis, testmodus, haltBei, wiederholbar = false, aufgabe, gegner, richterKennung, feld = [], drache = 'Dein Drache', gestuet }: Props = $props();
+  let { aussehen, seed, assistenz = false, onergebnis, testmodus, haltBei, wiederholbar = false, aufgabe, gegner, richterKennung, feld = [], drache = 'Dein Drache', gestuet, probe }: Props = $props();
 
   const richter = $derived(richterDerVeranstaltung(richterKennung ?? seed));
   const regel = $derived(RINGREGELN[aufgabe.ringregel]);
@@ -58,7 +61,10 @@
     return () => { aktuell = false; };
   });
   $effect(() => {
-    if (assistenz) return;
+    if (assistenz || probe) {
+      geladen.richter = true;
+      return;
+    }
     let aktuell = true;
     const img = new Image();
     img.src = bildUrl(`figuren/${richter.figur}`);
@@ -98,7 +104,7 @@
 </script>
 
 <Minispielrahmen
-  titel="Kampf: {regel.name}" disziplin="kampf" {feld} {drache} {gestuet} info="kampf" startText="Kampf beginnen"
+  titel={probe ? PROBEN_KULISSEN[probe.kulisse].name : `Kampf: ${regel.name}`} disziplin="kampf" {feld} {drache} {gestuet} info={probe ? 'probe' : 'kampf'} startText="Kampf beginnen"
   ergebnisWort={(e) => {
     const a = ausgangVon(e);
     if (zweispieler) return zweispielerWort(a);
@@ -129,7 +135,7 @@
       {/if}
       <li>Auch <kbd>←</kbd> <kbd>→</kbd> und <kbd>Eingabe</kbd> wählen; <kbd>Leertaste</kbd> überspringt die Bewegungen.</li>
       {#if !zweispieler && aufgabe.eigen.auge > 0}<li><kbd>5</kbd>: Ruhiges Auge<Info von="ruhigesAuge" />, einmal im Kampf.</li>{/if}
-      <li>{KAMPF.baender} Bänder je Drache, höchstens {KAMPF.gaenge} Gänge{aufgabe.ko ? ` (+ bis zu ${KAMPF.verlaengerungMax} Verlängerungsgänge im K.-o.)` : ''} · Richter: {richter.name}</li>
+      <li>{KAMPF.baender} Bänder je Drache, höchstens {KAMPF.gaenge} Gänge{aufgabe.ko ? ` (+ bis zu ${KAMPF.verlaengerungMax} Verlängerungsgänge im K.-o.)` : ''}{probe ? '' : ` · Richter: ${richter.name}`}</li>
     </ul>
     <table class="klein kampf-lagetafel" data-lagetafel>
       <caption>Lage<Info von="kampfLage" />: {zweispieler ? drache : 'du'} gegen {gegner.name}</caption>
@@ -145,7 +151,7 @@
     {#if !zweispieler}<Spickzettel figur={paar?.gegner ?? null} />{/if}
   {/snippet}
   {#snippet spiel(beenden)}
-    <KampfSpiel {aufgabe} {drache} {gegner} {paar} richter={{ name: richter.name, bild: richterBild }} {seed} {testmodus} {haltBei}
+    <KampfSpiel {aufgabe} {drache} {gegner} {paar} richter={probe ? null : { name: richter.name, bild: richterBild }} kulisseBild={probe ? PROBEN_ANSICHT[probe.kulisse].bild : null} {seed} {testmodus} {haltBei}
       onfertig={beenden} />
   {/snippet}
   {#snippet zusatz(e)}

@@ -108,7 +108,7 @@
           case 'zielschiessen': return { spiel: 'zielschiessen', seed: a.seed, aufgabe: a.aufgabe, probe, onergebnis };
           case 'kampf': return {
             spiel: 'kampf', seed: a.seed, aufgabe: a.aufgabe,
-            gegner: a.kulisse === 'gruft' ? GRAUSCHWINGE_GEGNER : STEINKREIS_GEGNER, onergebnis,
+            gegner: a.kulisse === 'gruft' ? GRAUSCHWINGE_GEGNER : STEINKREIS_GEGNER, probe, onergebnis,
           };
           default: return a satisfies never;
         }

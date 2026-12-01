@@ -69,7 +69,9 @@
   <span class="erinnerung-innen" style:left="{Math.ceil(breite * u0)}px" style:top="{Math.ceil(hoehe * v0)}px" style:width="{innenB}px" style:height="{innenH}px">
     {#if ansicht.art === 'bildnis'}
       {#if url}<img src={url} alt="" draggable="false" class:gedaempft={ansicht.gedenktafel} />{/if}
-      {#if ansicht.requisit}
+      {#if ansicht.gedenktafel && gibtBild('trophaeenzimmer/trauerflor')}
+        <img class="trauerflor" src={bildUrl('trophaeenzimmer/trauerflor')} alt="" draggable="false" />
+      {:else if ansicht.requisit}
         <span class="erinnerung-form"><Requisite requisit={ansicht.requisit} b={innenB} h={innenH} /></span>
       {/if}
     {:else if ansicht.art === 'bild'}
@@ -108,5 +110,13 @@
   }
   .erinnerung-innen img.gedaempft {
     filter: grayscale(0.6) sepia(0.3);
+  }
+  .erinnerung-innen img.trauerflor {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 48%;
+    height: auto;
+    pointer-events: none;
   }
 </style>

@@ -486,13 +486,14 @@ describe('Stücke im Raum', () => {
       if (e?.art === 'bild') {
         const g = bild(e.bild);
         const eb = (e.h! * g.breite) / g.hoehe;
-        expect(e.x - eb / 2).toBeGreaterThanOrEqual(innen.x0 - 0.01);
-        expect(e.x + eb / 2).toBeLessThanOrEqual(innen.x1 + 0.01);
-        expect(e.y - e.h!).toBeGreaterThanOrEqual(innen.y0 - 0.01);
-        expect(e.y).toBeLessThanOrEqual(innen.y1 + 0.01);
+        const [fu, fv] = g.fuss ?? [0.5, 1];
+        expect(e.x - eb * fu).toBeGreaterThanOrEqual(innen.x0 - 0.01);
+        expect(e.x + eb * (1 - fu)).toBeLessThanOrEqual(innen.x1 + 0.01);
+        expect(e.y - e.h! * fv).toBeGreaterThanOrEqual(innen.y0 - 0.01);
+        expect(e.y + e.h! * (1 - fv)).toBeLessThanOrEqual(innen.y1 + 0.01);
       }
     });
-    for (const art of ['schleife', 'zuchterfolg', 'brief', 'jahresbild'] as const) expect(erinnerungBild(art), art).not.toBeNull();
+    for (const art of ['moment', 'schleife', 'zuchterfolg', 'brief', 'jahresbild'] as const) expect(erinnerungBild(art), art).not.toBeNull();
     expect(RASTER).toBe(RASTER_ORTE);
     expect(erinnerungAnsicht({ erinnerung: { art: 'bildnis', drachenId: 'D1' }, gedenktafel: false })).toEqual({
       art: 'bildnis', drachenId: 'D1', gedenktafel: false, requisit: null, platzhalter: false,
@@ -504,7 +505,7 @@ describe('Stücke im Raum', () => {
       art: 'bild', bild: 'trophaeenzimmer/erinnerung-schleife', platzhalter: false,
     });
     expect(erinnerungAnsicht({ erinnerung: { art: 'moment', herkunft: 'bindung', drachenId: 'D1', stufe: 'verbunden' }, gedenktafel: false })).toEqual({
-      art: 'requisit', requisit: { typ: 'erinnerung', art: 'moment', gedenktafel: false }, platzhalter: true,
+      art: 'bild', bild: 'trophaeenzimmer/erinnerung-moment', platzhalter: false,
     });
   });
 });

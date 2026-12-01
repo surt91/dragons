@@ -29,6 +29,7 @@
   import type { KampfGegner } from './gegner.ts';
   import { KAMPFAUSGANG, type Sieger, siegerNachBaendern, ansageText, ausgangText, fallendesBand, finteText, haengendeBaender, lageFuer, lageText, mattText, werteText } from './texte.ts';
   import { KAMPF_BREITE, KAMPF_HOEHE, type KampfSeite, OHNE_FIGUR_ABSTAND, type RichterBild, zeichneKampf } from './zeichnen.ts';
+  import type { BildId } from '../../raeume/typen.ts';
 
   interface Props {
     aufgabe: Kampfaufgabe;
@@ -37,14 +38,17 @@
     gegner: KampfGegner;
     /** Beide Figuren im selben Maßstab (`null` ohne Grafik: schlichte Umrisse). */
     paar: Kampfpaar | null;
-    richter: { readonly name: string; readonly bild: RichterBild | null };
+    /** Richter im Turnier/Ligakampf (`null` bei einer Abenteuer-Probe ohne Turnierrichter). */
+    richter: { readonly name: string; readonly bild: RichterBild | null } | null;
+    /** Optionale gemalte 16:9-Kulisse (z. B. Steinkreis oder Gruft bei Abenteuer-Proben). */
+    kulisseBild?: BildId | null;
     seed: number;
     testmodus?: Testmodus;
     haltBei?: number;
     onfertig: (ergebnis: MinispielErgebnis) => void;
   }
 
-  let { aufgabe, drache, gegner, paar, richter, seed, testmodus, haltBei, onfertig }: Props = $props();
+  let { aufgabe, drache, gegner, paar, richter, kulisseBild = null, seed, testmodus, haltBei, onfertig }: Props = $props();
 
   let canvas = $state<HTMLCanvasElement | null>(null);
   let ab = $state.raw<Ablauf>(untrack(() => beginne(aufgabe, 0)));
@@ -218,7 +222,7 @@
         a.phase satisfies never;
     }
     return {
-      ringregel: aufgabe.ringregel, zeit: t, bewegung: !bewegungReduziert(), richter: richter.bild, punkt,
+      ringregel: aufgabe.ringregel, zeit: t, bewegung: !bewegungReduziert(), richter: richter?.bild ?? null, ohneRichter: richter === null, kulisseBild, punkt,
       abstand: paar?.abstand ?? OHNE_FIGUR_ABSTAND,
       eigen: { figur: paar?.eigen ?? null, wunsch: eigen, t: tE, baender: haengendeBaender(s.eigen.baender), verloren: verloren.eigen, abriss: abrissE, keucht: keucht(aufgabe.eigen, s.eigen) },
       gegner: { figur: paar?.gegner ?? null, wunsch: gegnerW, t: tG, baender: haengendeBaender(s.gegner.baender), verloren: verloren.gegner, abriss: abrissG, keucht: keucht(aufgabe.gegner, s.gegner) },
@@ -297,7 +301,9 @@
   beschreibung={zweispieler
     ? `Zweispieler-${DISZIPLIN_NAMEN.kampf}: ${drache} gegen ${gegner.name}. Erst wählt ${drache} verdeckt, dann ${gegner.name} (Tasten 1 bis 4, Pfeile und Eingabe oder Klick). Leertaste überspringt, Escape pausiert.`
     : `${DISZIPLIN_NAMEN.kampf} gegen ${gegner.name}. Tasten 1 bis 4 wählen ein Kommando${auge ? ', 5 das Ruhige Auge' : ''}, Pfeile und Eingabe ebenso; Leertaste überspringt, H öffnet den Spickzettel, Escape pausiert.`}
-  bild="Kampfring ({RINGREGELN[aufgabe.ringregel].name}): links dein Drache {drache}, rechts {gegner.name}; hinten der Richter am Pult."
+  bild={richter
+    ? `Kampfring (${RINGREGELN[aufgabe.ringregel].name}): links dein Drache ${drache}, rechts ${gegner.name}; hinten der Richter am Pult.`
+    : `Kampfplatz: links dein Drache ${drache}, rechts ${gegner.name}.`}
   {ansage}
   bind:leinwand={canvas}
   mauszeiger="var(--zeiger-pfeil)"

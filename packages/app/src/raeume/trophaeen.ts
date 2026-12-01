@@ -126,7 +126,7 @@ export type ErinnerungForm = (typeof ERINNERUNG_FORM)[ErinnerungsArt];
  * zeichnet die App aus dem Drachen (Renderer); dort und wo ein Bild fehlt, steht die gezeichnete Form.
  */
 const ERINNERUNG_BILD = {
-  bildnis: null, moment: null, schleife: 'trophaeenzimmer/erinnerung-schleife', zuchterfolg: 'trophaeenzimmer/erinnerung-zuchterfolg',
+  bildnis: null, moment: 'trophaeenzimmer/erinnerung-moment', schleife: 'trophaeenzimmer/erinnerung-schleife', zuchterfolg: 'trophaeenzimmer/erinnerung-zuchterfolg',
   brief: 'trophaeenzimmer/erinnerung-brief', jahresbild: 'trophaeenzimmer/erinnerung-jahresbild',
 } as const satisfies Readonly<Record<ErinnerungsArt, BildId | null>>;
 

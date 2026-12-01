@@ -9,6 +9,7 @@ import type { Ringregel } from '@drachen/kern';
 import type { Band } from './texte.ts';
 import { type Abriss, BAND_FAELLT, type Bewegungswunsch, type Kampffigur } from './figur.ts';
 import { kulissenBild } from '../kulissenbild.ts';
+import type { BildId } from '../../raeume/typen.ts';
 
 export const KAMPF_BREITE = 960;
 export const KAMPF_HOEHE = 540;
@@ -57,6 +58,10 @@ export interface KampfBild {
   readonly eigen: KampfSeiteBild;
   readonly gegner: KampfSeiteBild;
   readonly richter: RichterBild | null;
+  /** Ohne Richterpult und Turnierrichter (z. B. Abenteuer-Proben am Steinkreis oder in der Gruft). */
+  readonly ohneRichter?: boolean;
+  /** Optionale gemalte 16:9-Kulisse (`null`/fehlend: regulärer Kampfring). */
+  readonly kulisseBild?: BildId | null;
   /** Wem der Richter gerade den Punkt zeigt (`keiner`: beide halten stand), mit Sekunden seit dem Zeigen. */
   readonly punkt: { readonly fuer: KampfSeite | 'keiner'; readonly t: number } | null;
   /** Abstand der Bodenpunkte beider Drachen (logische Pixel, aus `kampfPaar`); das Paar steht mittig im Ring. */
@@ -385,13 +390,13 @@ function keuchen(ctx: CanvasRenderingContext2D, b: KampfBild, seite: KampfSeite,
 export function zeichneKampf(ctx: CanvasRenderingContext2D, massstab: number, b: KampfBild): void {
   ctx.setTransform(massstab, 0, 0, massstab, 0, 0);
   ctx.clearRect(0, 0, KAMPF_BREITE, KAMPF_HOEHE);
-  const gemalt = kulissenBild('minispiele/kulisse-kampf');
+  const gemalt = kulissenBild(b.kulisseBild ?? 'minispiele/kulisse-kampf');
   if (gemalt) {
     ctx.drawImage(gemalt, 0, 0, KAMPF_BREITE, KAMPF_HOEHE);
-    richterpult(ctx, b);
+    if (!b.ohneRichter) richterpult(ctx, b);
   } else {
     hintergrund(ctx, b);
-    richterpult(ctx, b);
+    if (!b.ohneRichter) richterpult(ctx, b);
     bande(ctx);
     ring(ctx, b);
   }

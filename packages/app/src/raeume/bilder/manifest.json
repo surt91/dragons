@@ -1305,61 +1305,61 @@
   "figuren/stallbursche": {
     "datei": "figuren/stallbursche.webp",
     "art": "sprite",
-    "breite": 321,
+    "breite": 334,
     "hoehe": 700,
     "fuss": [
-      0.7103,
+      0.8743,
       0.9986
     ],
     "stand": [
-      0.1776,
-      0.8411
+      0.2335,
+      0.9461
     ],
     "schwerpunkt": [
-      0.5436,
-      0.4774
+      0.5926,
+      0.4863
     ],
-    "quelle": "werkzeuge/raeume/figuren_freistellen.py: figuren/stallbursche objekt-s3",
+    "quelle": "Nano Banana: v1.0-augenhoehe",
     "schattenVersatz": [
-      -7,
-      -4
+      -6,
+      -5
     ],
     "schatten": "figuren/stallbursche-schatten"
   },
   "figuren/stallbursche-schatten": {
     "datei": "figuren/stallbursche-schatten.webp",
     "art": "schatten",
-    "breite": 340,
-    "hoehe": 718
+    "breite": 352,
+    "hoehe": 720
   },
   "figuren/talentspaeher-rudi": {
     "datei": "figuren/talentspaeher-rudi.webp",
     "art": "sprite",
-    "breite": 249,
+    "breite": 247,
     "hoehe": 700,
     "fuss": [
-      0.749,
+      0.6964,
       0.9986
     ],
     "stand": [
-      0.0964,
-      0.8313
+      0.0729,
+      0.8016
     ],
     "schwerpunkt": [
-      0.5025,
-      0.4664
+      0.494,
+      0.4836
     ],
-    "quelle": "werkzeuge/raeume/figuren_freistellen.py: figuren/talentspaeher-rudi objekt-s3",
+    "quelle": "Nano Banana: v1.0-augenhoehe",
     "schattenVersatz": [
       -5,
-      -5
+      -4
     ],
     "schatten": "figuren/talentspaeher-rudi-schatten"
   },
   "figuren/talentspaeher-rudi-schatten": {
     "datei": "figuren/talentspaeher-rudi-schatten.webp",
     "art": "schatten",
-    "breite": 266,
+    "breite": 263,
     "hoehe": 719
   },
   "figuren/talentspaeherin-marga": {
@@ -1395,32 +1395,32 @@
   "figuren/tieraerztin-hella": {
     "datei": "figuren/tieraerztin-hella.webp",
     "art": "sprite",
-    "breite": 227,
+    "breite": 266,
     "hoehe": 700,
     "fuss": [
-      0.2753,
-      1.0
+      0.5414,
+      0.9971
     ],
     "stand": [
-      0.207,
-      0.7445
+      0.1504,
+      0.718
     ],
     "schwerpunkt": [
-      0.4736,
-      0.505
+      0.442,
+      0.5289
     ],
-    "quelle": "werkzeuge/raeume/figuren_freistellen.py: figuren/tieraerztin-hella objekt-s3",
+    "quelle": "Nano Banana: v1.0-augenhoehe",
     "schattenVersatz": [
-      -6,
-      -4
+      -5,
+      -3
     ],
     "schatten": "figuren/tieraerztin-hella-schatten"
   },
   "figuren/tieraerztin-hella-schatten": {
     "datei": "figuren/tieraerztin-hella-schatten.webp",
     "art": "schatten",
-    "breite": 246,
-    "hoehe": 719
+    "breite": 283,
+    "hoehe": 717
   },
   "haendlerhof/haendlerhof": {
     "datei": "haendlerhof/haendlerhof.webp",
@@ -2994,6 +2994,36 @@
     "breite": 240,
     "hoehe": 239
   },
+  "labor/anatomin": {
+    "datei": "labor/anatomin.webp",
+    "art": "sprite",
+    "breite": 230,
+    "hoehe": 700,
+    "fuss": [
+      0.5935,
+      1.0
+    ],
+    "stand": [
+      0.2087,
+      0.713
+    ],
+    "schwerpunkt": [
+      0.5314,
+      0.519
+    ],
+    "schatten": "labor/anatomin-schatten",
+    "quelle": "Nano Banana: v1.0-augenhoehe",
+    "schattenVersatz": [
+      -4,
+      -5
+    ]
+  },
+  "labor/anatomin-schatten": {
+    "datei": "labor/anatomin-schatten.webp",
+    "art": "schatten",
+    "breite": 243,
+    "hoehe": 718
+  },
   "labor/blutprobenkasten": {
     "datei": "labor/blutprobenkasten.webp",
     "art": "sprite",
@@ -3057,21 +3087,32 @@
   "labor/farbkundler": {
     "datei": "labor/farbkundler.webp",
     "art": "sprite",
-    "breite": 279,
-    "hoehe": 640,
+    "breite": 243,
+    "hoehe": 700,
     "fuss": [
-      0.6344,
-      0.9984
+      0.6975,
+      1.0
     ],
     "stand": [
-      0.1613,
-      0.8315
+      0.0782,
+      0.8025
     ],
     "schwerpunkt": [
-      0.5085,
-      0.5123
+      0.4898,
+      0.4921
     ],
-    "quelle": "Spike raumansicht, Verfahren B: assets/labor/neu-farbkundler.webp (Stand 2026-11-07)"
+    "quelle": "Nano Banana: v1.0-augenhoehe",
+    "schatten": "labor/farbkundler-schatten",
+    "schattenVersatz": [
+      -5,
+      -4
+    ]
+  },
+  "labor/farbkundler-schatten": {
+    "datei": "labor/farbkundler-schatten.webp",
+    "art": "schatten",
+    "breite": 257,
+    "hoehe": 717
   },
   "labor/gemuetspendel": {
     "datei": "labor/gemuetspendel.webp",
@@ -3307,62 +3348,62 @@
   "labor/talentspaeher": {
     "datei": "labor/talentspaeher.webp",
     "art": "sprite",
-    "breite": 249,
+    "breite": 247,
     "hoehe": 700,
     "fuss": [
-      0.749,
+      0.6964,
       0.9986
     ],
     "stand": [
-      0.0964,
-      0.8313
+      0.0729,
+      0.8016
     ],
     "schwerpunkt": [
-      0.5025,
-      0.4664
+      0.494,
+      0.4836
     ],
-    "quelle": "werkzeuge/raeume/figuren_freistellen.py: labor/talentspaeher objekt-s3",
+    "quelle": "Nano Banana: v1.0-augenhoehe",
     "schattenVersatz": [
       -5,
-      -5
+      -3
     ],
     "schatten": "labor/talentspaeher-schatten"
   },
   "labor/talentspaeher-schatten": {
     "datei": "labor/talentspaeher-schatten.webp",
     "art": "schatten",
-    "breite": 266,
-    "hoehe": 719
+    "breite": 261,
+    "hoehe": 715
   },
   "labor/tieraerztin": {
     "datei": "labor/tieraerztin.webp",
     "art": "sprite",
-    "breite": 227,
+    "breite": 266,
     "hoehe": 700,
     "fuss": [
-      0.2753,
-      1.0
+      0.5414,
+      0.9971
     ],
     "stand": [
-      0.207,
-      0.7445
+      0.1504,
+      0.718
     ],
     "schwerpunkt": [
-      0.4736,
-      0.505
+      0.442,
+      0.5289
     ],
-    "quelle": "werkzeuge/raeume/figuren_freistellen.py: labor/tieraerztin objekt-s3",
+    "quelle": "Nano Banana: v1.0-augenhoehe",
     "schattenVersatz": [
-      -6,
-      -4
+      -4,
+      -2
     ],
     "schatten": "labor/tieraerztin-schatten"
   },
   "labor/tieraerztin-schatten": {
     "datei": "labor/tieraerztin-schatten.webp",
     "art": "schatten",
-    "breite": 246,
-    "hoehe": 719
+    "breite": 279,
+    "hoehe": 713
   },
   "labor/werkbank": {
     "datei": "labor/werkbank.webp",
@@ -3431,6 +3472,30 @@
     "quelle": "nano-banana: phase-6-feinschliff",
     "vorladen": "bedarf"
   },
+  "minispiele/kulisse-probe-brandung": {
+    "datei": "minispiele/kulisse-probe-brandung.webp",
+    "art": "hintergrund",
+    "breite": 1280,
+    "hoehe": 720,
+    "quelle": "Nano Banana: v1.0-abrundung",
+    "vorladen": "bedarf"
+  },
+  "minispiele/kulisse-probe-firn": {
+    "datei": "minispiele/kulisse-probe-firn.webp",
+    "art": "hintergrund",
+    "breite": 1280,
+    "hoehe": 720,
+    "quelle": "Nano Banana: v1.0-abrundung",
+    "vorladen": "bedarf"
+  },
+  "minispiele/kulisse-probe-gruft": {
+    "datei": "minispiele/kulisse-probe-gruft.webp",
+    "art": "hintergrund",
+    "breite": 1280,
+    "hoehe": 720,
+    "quelle": "Nano Banana: v1.0-abrundung",
+    "vorladen": "bedarf"
+  },
   "minispiele/kulisse-probe-ranken": {
     "datei": "minispiele/kulisse-probe-ranken.webp",
     "art": "hintergrund",
@@ -3447,12 +3512,44 @@
     "quelle": "nano-banana: phase-6-feinschliff",
     "vorladen": "bedarf"
   },
+  "minispiele/kulisse-probe-steinkreis": {
+    "datei": "minispiele/kulisse-probe-steinkreis.webp",
+    "art": "hintergrund",
+    "breite": 1280,
+    "hoehe": 720,
+    "quelle": "Nano Banana: v1.0-abrundung",
+    "vorladen": "bedarf"
+  },
   "minispiele/kulisse-schau": {
     "datei": "minispiele/kulisse-schau.webp",
     "art": "hintergrund",
     "breite": 1280,
     "hoehe": 720,
     "quelle": "nano-banana: phase-6-feinschliff",
+    "vorladen": "bedarf"
+  },
+  "minispiele/kulisse-zielschiessen-kruege": {
+    "datei": "minispiele/kulisse-zielschiessen-kruege.webp",
+    "art": "hintergrund",
+    "breite": 1280,
+    "hoehe": 720,
+    "quelle": "Nano Banana: v1.0-abrundung",
+    "vorladen": "bedarf"
+  },
+  "minispiele/kulisse-zielschiessen-scheiben": {
+    "datei": "minispiele/kulisse-zielschiessen-scheiben.webp",
+    "art": "hintergrund",
+    "breite": 1280,
+    "hoehe": 720,
+    "quelle": "Nano Banana: v1.0-abrundung",
+    "vorladen": "bedarf"
+  },
+  "minispiele/kulisse-zielschiessen-weite": {
+    "datei": "minispiele/kulisse-zielschiessen-weite.webp",
+    "art": "hintergrund",
+    "breite": 1280,
+    "hoehe": 720,
+    "quelle": "Nano Banana: v1.0-abrundung",
     "vorladen": "bedarf"
   },
   "portraets/anatomin": {
@@ -3503,78 +3600,78 @@
   "portraets/feinmechaniker": {
     "datei": "portraets/feinmechaniker.webp",
     "art": "sprite",
-    "breite": 622,
+    "breite": 500,
     "hoehe": 600,
     "fuss": [
-      0.496,
-      0.9983
+      0.587,
+      0.9967
     ],
     "stand": [
-      0.0,
-      1.0
+      0.09,
+      0.924
     ],
     "schwerpunkt": [
-      0.4951,
-      0.6261
+      0.5007,
+      0.5739
     ],
-    "quelle": "werkzeuge/raeume/figuren_freistellen.py: portraets/feinmechaniker objekt-s4"
+    "quelle": "Nano Banana: v1.0-portraet"
   },
   "portraets/flugjockey-ilka": {
     "datei": "portraets/flugjockey-ilka.webp",
     "art": "sprite",
-    "breite": 453,
+    "breite": 433,
     "hoehe": 600,
     "fuss": [
-      0.4781,
-      0.9983
+      0.3169,
+      0.9967
     ],
     "stand": [
-      0.0,
-      1.0
+      0.0069,
+      0.8845
     ],
     "schwerpunkt": [
-      0.4783,
-      0.599
+      0.4608,
+      0.5664
     ],
-    "quelle": "werkzeuge/raeume/figuren_freistellen.py: portraets/flugjockey-ilka objekt-s5"
+    "quelle": "Nano Banana: v1.0-portraet"
   },
   "portraets/flugjockey-wendel": {
     "datei": "portraets/flugjockey-wendel.webp",
     "art": "sprite",
-    "breite": 539,
+    "breite": 460,
     "hoehe": 600,
     "fuss": [
-      0.497,
-      0.9983
+      0.5446,
+      0.9967
     ],
     "stand": [
-      0.0019,
-      1.0
+      0.0957,
+      0.8413
     ],
     "schwerpunkt": [
-      0.4874,
-      0.6172
+      0.4862,
+      0.565
     ],
-    "quelle": "werkzeuge/raeume/figuren_freistellen.py: portraets/flugjockey-wendel objekt-s5"
+    "quelle": "Nano Banana: v1.0-portraet"
   },
   "portraets/haendlerin": {
     "datei": "portraets/haendlerin.webp",
     "art": "sprite",
-    "breite": 587,
+    "breite": 448,
     "hoehe": 600,
     "fuss": [
-      0.4991,
+      0.5186,
       1.0
     ],
     "stand": [
-      0.0017,
-      1.0
+      0.0179,
+      0.9643
     ],
     "schwerpunkt": [
-      0.4938,
-      0.5989
+      0.5253,
+      0.5617
     ],
-    "quelle": "werkzeuge/raeume/figuren_freistellen.py: portraets/haendlerin objekt-s4"
+    "quelle": "Nano Banana: v1.0-portraet"
   },
   "portraets/handlerin-ammerland": {
     "datei": "portraets/handlerin-ammerland.webp",
@@ -3681,40 +3778,40 @@
   "portraets/stallbursche": {
     "datei": "portraets/stallbursche.webp",
     "art": "sprite",
-    "breite": 538,
+    "breite": 429,
     "hoehe": 600,
     "fuss": [
-      0.5022,
+      0.5117,
       0.9983
     ],
     "stand": [
-      0.0,
-      1.0
+      0.0769,
+      0.8601
     ],
     "schwerpunkt": [
-      0.4771,
-      0.6071
+      0.4726,
+      0.5605
     ],
-    "quelle": "werkzeuge/raeume/figuren_freistellen.py: portraets/stallbursche objekt-s4"
+    "quelle": "Nano Banana: v1.0-portraet"
   },
   "portraets/talentspaeher-rudi": {
     "datei": "portraets/talentspaeher-rudi.webp",
     "art": "sprite",
-    "breite": 580,
+    "breite": 443,
     "hoehe": 600,
     "fuss": [
-      0.4983,
-      1.0
-    ],
-    "stand": [
-      0.0,
+      0.509,
       0.9983
     ],
-    "schwerpunkt": [
-      0.4829,
-      0.6099
+    "stand": [
+      0.0519,
+      0.8849
     ],
-    "quelle": "werkzeuge/raeume/figuren_freistellen.py: portraets/talentspaeher-rudi objekt-s5"
+    "schwerpunkt": [
+      0.488,
+      0.5732
+    ],
+    "quelle": "Nano Banana: v1.0-portraet"
   },
   "portraets/talentspaeherin-marga": {
     "datei": "portraets/talentspaeherin-marga.webp",
@@ -3738,21 +3835,21 @@
   "portraets/tieraerztin-hella": {
     "datei": "portraets/tieraerztin-hella.webp",
     "art": "sprite",
-    "breite": 497,
+    "breite": 434,
     "hoehe": 600,
     "fuss": [
-      0.5002,
-      0.9983
+      0.5703,
+      0.9967
     ],
     "stand": [
-      0.0,
-      0.998
+      0.0599,
+      0.9055
     ],
     "schwerpunkt": [
-      0.4819,
-      0.6131
+      0.4987,
+      0.5698
     ],
-    "quelle": "werkzeuge/raeume/figuren_freistellen.py: portraets/tieraerztin-hella objekt-s4"
+    "quelle": "Nano Banana: v1.0-portraet"
   },
   "portraets/verband": {
     "datei": "portraets/verband.webp",
@@ -3764,21 +3861,21 @@
   "portraets/vermittlerin": {
     "datei": "portraets/vermittlerin.webp",
     "art": "sprite",
-    "breite": 436,
+    "breite": 406,
     "hoehe": 600,
     "fuss": [
-      0.4985,
-      1.0
+      0.5269,
+      0.9967
     ],
     "stand": [
-      0.0023,
-      0.9977
+      0.0246,
+      0.9212
     ],
     "schwerpunkt": [
-      0.4936,
-      0.6113
+      0.4651,
+      0.5769
     ],
-    "quelle": "werkzeuge/raeume/figuren_freistellen.py: portraets/vermittlerin objekt-s4"
+    "quelle": "Nano Banana: v1.0-portraet"
   },
   "portraets/zuechter-ammerland": {
     "datei": "portraets/zuechter-ammerland.webp",
@@ -3940,6 +4037,96 @@
     "art": "schatten",
     "breite": 255,
     "hoehe": 181
+  },
+  "requisiten/hort-1": {
+    "datei": "requisiten/hort-1.webp",
+    "art": "sprite",
+    "breite": 300,
+    "hoehe": 240,
+    "fuss": [
+      0.17,
+      0.9958
+    ],
+    "stand": [
+      0.02,
+      0.8733
+    ],
+    "schwerpunkt": [
+      0.472,
+      0.5706
+    ],
+    "schatten": "requisiten/hort-1-schatten",
+    "quelle": "Nano Banana: v1.0-hort",
+    "schattenVersatz": [
+      -10,
+      -6
+    ]
+  },
+  "requisiten/hort-1-schatten": {
+    "datei": "requisiten/hort-1-schatten.webp",
+    "art": "schatten",
+    "breite": 323,
+    "hoehe": 266
+  },
+  "requisiten/hort-2": {
+    "datei": "requisiten/hort-2.webp",
+    "art": "sprite",
+    "breite": 300,
+    "hoehe": 237,
+    "fuss": [
+      0.5707,
+      0.9958
+    ],
+    "stand": [
+      0.0467,
+      0.9933
+    ],
+    "schwerpunkt": [
+      0.4887,
+      0.5757
+    ],
+    "schatten": "requisiten/hort-2-schatten",
+    "quelle": "Nano Banana: v1.0-hort",
+    "schattenVersatz": [
+      -10,
+      -6
+    ]
+  },
+  "requisiten/hort-2-schatten": {
+    "datei": "requisiten/hort-2-schatten.webp",
+    "art": "schatten",
+    "breite": 327,
+    "hoehe": 262
+  },
+  "requisiten/hort-3": {
+    "datei": "requisiten/hort-3.webp",
+    "art": "sprite",
+    "breite": 300,
+    "hoehe": 254,
+    "fuss": [
+      0.555,
+      0.9961
+    ],
+    "stand": [
+      0.0867,
+      0.9133
+    ],
+    "schwerpunkt": [
+      0.5284,
+      0.5553
+    ],
+    "schatten": "requisiten/hort-3-schatten",
+    "quelle": "Nano Banana: v1.0-hort",
+    "schattenVersatz": [
+      -10,
+      -7
+    ]
+  },
+  "requisiten/hort-3-schatten": {
+    "datei": "requisiten/hort-3-schatten.webp",
+    "art": "schatten",
+    "breite": 328,
+    "hoehe": 283
   },
   "requisiten/lebensbuch": {
     "datei": "requisiten/lebensbuch.webp",
@@ -5400,6 +5587,13 @@
     "hoehe": 356,
     "quelle": "werkzeuge/raeume: papier/erinnerung-jahresbild-v2-s4"
   },
+  "trophaeenzimmer/erinnerung-moment": {
+    "datei": "trophaeenzimmer/erinnerung-moment.webp",
+    "art": "hintergrund",
+    "breite": 360,
+    "hoehe": 458,
+    "quelle": "Nano Banana: v1.0-erinnerung"
+  },
   "trophaeenzimmer/erinnerung-schleife": {
     "datei": "trophaeenzimmer/erinnerung-schleife.webp",
     "art": "hintergrund",
@@ -5762,6 +5956,25 @@
       0.5215
     ],
     "quelle": "werkzeuge/raeume/schaustuecke.py: plakette s8"
+  },
+  "trophaeenzimmer/trauerflor": {
+    "datei": "trophaeenzimmer/trauerflor.webp",
+    "art": "sprite",
+    "breite": 227,
+    "hoehe": 240,
+    "fuss": [
+      0.9427,
+      0.9958
+    ],
+    "stand": [
+      0.9427,
+      0.9912
+    ],
+    "schwerpunkt": [
+      0.6441,
+      0.3477
+    ],
+    "quelle": "Nano Banana: v1.0-erinnerung"
   },
   "trophaeenzimmer/trophaee-championpokal": {
     "datei": "trophaeenzimmer/trophaee-championpokal.webp",

@@ -124,7 +124,15 @@ export function rahmenObjekte(s: Spielstand, e: ErinnerungInfo, i: number, ax: n
         art: 'drache', id: `bildnis-${i}`, anker: `rahmen-${i + 1}`, drachenId: ansicht.drachenId, aussehen: drachenAussehen(s, ansicht.drachenId),
         pose: 'stehend', x: mx, y: innen.y1, z: ay + 1, massstab: 1, portraet: { breite: ib, hoehe: ih }, schatten: false, ...hs,
       });
-      if (ansicht.requisit) {
+      if (ansicht.gedenktafel && gibtBild('trophaeenzimmer/trauerflor')) {
+        const tf = bild('trophaeenzimmer/trauerflor');
+        const tb = ib * 0.48, th = (tb * tf.hoehe) / tf.breite;
+        const [fu, fv] = tf.fuss ?? [0.5, 1];
+        objekte.push({
+          art: 'bild', id: `erinnerung-${i}`, anker: `rahmen-${i + 1}`, bild: 'trophaeenzimmer/trauerflor',
+          x: innen.x1 - tb * (1 - fu), y: innen.y0 + th * fv, z: ay + 2, h: th, schatten: false, schattenEbene: false, ...hs,
+        });
+      } else if (ansicht.requisit) {
         objekte.push({
           art: 'requisit', id: `erinnerung-${i}`, anker: `rahmen-${i + 1}`, x: mx, y: innen.y1, z: ay + 2, b: ib, h: ih,
           requisit: ansicht.requisit, platzhalter: false, schatten: false, ...hs,

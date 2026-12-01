@@ -144,7 +144,7 @@ class Jahr {
 
   async technik(): Promise<void> {
     const s = this.s;
-    if (!(await this.gegenstandInDerBox('sattel', 'Technik'))) return pruefe(false, 'Sattel öffnet die Zuwendung');
+    if (!(await this.gegenstandInDerBox('sattel', 'Kampftechnik'))) return pruefe(false, 'Sattel öffnet die Zuwendung');
     pruefe(await s.klickeKnopf('Techniken'), 'Technik üben öffnen');
     pruefe((await s.warteAufFenster((t) => !!t?.startsWith('Technik üben'), 3000))?.startsWith('Technik üben'), `Fenster „${await s.fensterTitel()}“`);
     await s.foto('38-technik-ueben');

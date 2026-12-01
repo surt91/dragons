@@ -10,8 +10,9 @@ Stand: 2026-12-01, **alle Kern-1.0-Blöcke, Phase-6-Blöcke, vor-1.0-Aufräumarb
 
 ## Hier weitermachen
 
-1. **Verbleibende Vor-1.0-Blöcke aus der [Roadmap](roadmap.md#phase-6--feinschliff-und-veröffentlichung):** Ringregeln im Kampf entfernen (entschieden 2026-12-01: Techniken moderat in jedem Kampf, Arena-Requisiten dekorativ behalten), Spielstand-Export/-Import abrunden, Text- & Figurenstimmen-Audit, Rest-Platzhalter-Vollprüfung.
-2. **Spieltest & Abnahme vor 1.0:** Abhakbare Checkliste steht in [Spieltest-Checkliste vor 1.0](spieltest-1-0-checkliste.md); neue Titelvorschläge in [Titelideen](titelideen.md). Danach Nacharbeiten aus dem Spieltest umsetzen und abschließenden **Firefox-Prüflauf** (`abschluss.sh --firefox`) fahren.
+1. **Mechanik-Entschlackung vor 1.0 ([ADR 0037](entscheidungen/0037-mechanik-entschlackung-vor-1-0.md), entschieden 2026-12-01):** Umsetzung in 5 Paketen (A: 3 Bugs, 2-Modi-Bruttemperatur, Brief-Schubladenschrank · B: Ringregeln, 12 Basiswert-Übungstechniken, Schauvorbereitung & Brutpflege · C: eine Schau je Liga, Training/Anlagen Stufe 2, Schonung & Routine-Halte · D: ehrliche Zustandswerte/Stimmung & günstigere Wissenschaftler mit Dauer-Boni · E: Glücksbringer-Formel weg, Merle/Werkbank-Esse glätten).
+2. **Verbleibende Vor-1.0-Blöcke aus der [Roadmap](roadmap.md#phase-6--feinschliff-und-veröffentlichung):** Spielstand-Export/-Import abrunden, Text- & Figurenstimmen-Audit, Rest-Platzhalter-Vollprüfung.
+3. **Spieltest & Abnahme vor 1.0:** Abhakbare Checkliste steht in [Spieltest-Checkliste vor 1.0](spieltest-1-0-checkliste.md); neue Titelvorschläge in [Titelideen](titelideen.md). Danach Nacharbeiten aus dem Spieltest umsetzen und abschließenden **Firefox-Prüflauf** (`abschluss.sh --firefox`) fahren.
 
 ## Was im Spiel steht
 

@@ -1,0 +1,18 @@
+{
+  "art": "minispiel-parallax",
+  "schluessel": "minispiele/flug-wiese-nah",
+  "stil": "papier-federaquarell",
+  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+  "werkzeug": "werkzeuge/comfyui/qwen.py",
+  "seeds": [
+    24,
+    34
+  ],
+  "verfahren": "t2i -> 50% np.roll -> Qwen-Edit Mittelnaht-Heilung -> weiche Überblendung -> Freistellen",
+  "beschreibung": "Naher Wiesen- und Heckenstreifen für Flugrennen-Parallax (transparent, nahtlos kachelbar)",
+  "datum": "2026-12-01",
+  "groesse": [
+    1920,
+    160
+  ]
+}

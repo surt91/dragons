@@ -1,0 +1,18 @@
+{
+  "art": "minispiel-parallax",
+  "schluessel": "minispiele/flug-himmel",
+  "stil": "papier-federaquarell",
+  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+  "werkzeug": "werkzeuge/comfyui/qwen.py",
+  "seeds": [
+    21,
+    31
+  ],
+  "verfahren": "t2i -> 50% np.roll -> Qwen-Edit Mittelnaht-Heilung -> weiche Überblendung -> Freistellen",
+  "beschreibung": "Morgenhimmel-Basis für das Flugrennen (horizontal nahtlos kachelbar)",
+  "datum": "2026-12-01",
+  "groesse": [
+    1280,
+    720
+  ]
+}

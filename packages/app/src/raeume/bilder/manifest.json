@@ -3491,6 +3491,38 @@
     "hoehe": 900,
     "quelle": "werkzeuge/raeume/abschnitte.py: labor-werkecke-3 werkecke s4"
   },
+  "minispiele/flug-berge-fern": {
+    "datei": "minispiele/flug-berge-fern.webp",
+    "art": "hintergrund",
+    "breite": 1920,
+    "hoehe": 320,
+    "vorladen": "bedarf",
+    "quelle": "werkzeuge/comfyui/qwen.py: flug-berge-fern s22/s32 (nahtlos kachelbar)"
+  },
+  "minispiele/flug-himmel": {
+    "datei": "minispiele/flug-himmel.webp",
+    "art": "hintergrund",
+    "breite": 1280,
+    "hoehe": 720,
+    "vorladen": "bedarf",
+    "quelle": "werkzeuge/comfyui/qwen.py: flug-himmel s21/s31 (nahtlos kachelbar)"
+  },
+  "minispiele/flug-huegel-mittel": {
+    "datei": "minispiele/flug-huegel-mittel.webp",
+    "art": "hintergrund",
+    "breite": 1920,
+    "hoehe": 260,
+    "vorladen": "bedarf",
+    "quelle": "werkzeuge/comfyui/qwen.py: flug-huegel-mittel s23/s33 (nahtlos kachelbar)"
+  },
+  "minispiele/flug-wiese-nah": {
+    "datei": "minispiele/flug-wiese-nah.webp",
+    "art": "hintergrund",
+    "breite": 1920,
+    "hoehe": 160,
+    "vorladen": "bedarf",
+    "quelle": "werkzeuge/comfyui/qwen.py: flug-wiese-nah s24/s34 (nahtlos kachelbar)"
+  },
   "minispiele/kulisse-bodenrennen": {
     "datei": "minispiele/kulisse-bodenrennen.webp",
     "art": "hintergrund",

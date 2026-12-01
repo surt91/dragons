@@ -1,0 +1,18 @@
+{
+  "art": "minispiel-parallax",
+  "schluessel": "minispiele/flug-berge-fern",
+  "stil": "papier-federaquarell",
+  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+  "werkzeug": "werkzeuge/comfyui/qwen.py",
+  "seeds": [
+    22,
+    32
+  ],
+  "verfahren": "t2i -> 50% np.roll -> Qwen-Edit Mittelnaht-Heilung -> weiche Überblendung -> Freistellen",
+  "beschreibung": "Ferne Alpenkette für Flugrennen-Parallax (transparent, nahtlos kachelbar)",
+  "datum": "2026-12-01",
+  "groesse": [
+    1920,
+    320
+  ]
+}

@@ -68,3 +68,9 @@ Lose Ideen, die noch keinen festen Platz im Design haben. Was übernommen wird, 
 ## Vom Auftraggeber (2026-11-25)
 
 - **Dinge beim Krämer verkaufen:** Beim Krämer Kaspar in der Stadt künftig nicht nur Abenteuerausrüstung kaufen, sondern auch bestimmte Funde, Andenken oder überschüssige Gegenstände verkaufen können (gibt dem Krämerladen auch nach dem Kauf der vier Grundausrüstungen dauerhaft einen Zweck).
+
+## Vom Auftraggeber (2026-12-01)
+
+- **Unterirdisches Gewölbe- und Höhlensystem unter dem Gestüt (Ausbau nach 1.0 / „DLC“-Idee):** Vom alten Fundamentgewölbe hinter dem Trophäenzimmer (Halle des Wächters) zweigen verschlossene Bögen und Durchgänge ab. Bei späteren Erkundungen und epischen Abenteuern entdeckt man, dass natürliche, teils erschlossene Höhlen direkt anschließen – jede freigeschaltete Nebenkammer kann als eigener Raum die große Monumental-Trophäe ihres jeweiligen Abenteuers aufnehmen.
+- **Verborgenes altes Büro / Studierkammer mit Tagebuch:** In einer Nebenkammer des Gewölbes bzw. der anschließenden Höhlen lässt sich ein kleines, verlassenes Büro früherer Drachenhüter entdecken – mit einem Tagebuch, das nach und nach Hintergrund-Lore über die Geschichte des Gestüts, Grauschwinge und die alte Drachenwelt enthüllt.
+- **Magie als spätere Erweiterung („DLC“):** Das unterirdische Gewölbe, die natürlichen Höhlen und das gefundene Tagebuch bilden einen stimmigen erzählerischen Übergang, um nach 1.0 optional Magie als eigene Erweiterung einzuführen, ohne den bodenständigen Naturforscher-Ton von 1.0 zu brechen.

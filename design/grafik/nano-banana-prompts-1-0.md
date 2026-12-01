@@ -25,6 +25,7 @@ Was bis v1.0 noch offen ist, gliedert sich in **vier Blöcke**:
 | **Block 3 – Zielschießen-Kulissen** | 3 gemalte 16:9-Kulissen für Scheiben-, Weit- und Krugschießen | 3 | Empfohlen (optional) |
 | **Block 4 – Porträt-Vereinheitlichung** | Die 9 übrigen älteren Qwen-Porträts auf einheitliches Nano-Banana-Niveau heben | 9 | Optional (Phase 6 Prio 2) |
 | **Block 5 – Animierter Skelettdrache Grauschwinge** | 4 Graustufen-Drachenteile (`kopf`, `koerper`, `glied`, `membran`) als Skelett-Teilesatz für den Finale-Kampf | 4 | **Vor 1.0** |
+| **Block 6 – Testbild-Vergleich: Halle des Wächters** | 2 Vergleichs-Entwürfe (Option 1 Fundamentgewölbe vs. Option 3 Gewölbe in den Fels) statt gotischer Kirche | 2 | **Vor 1.0** |
 
 ---
 
@@ -434,6 +435,34 @@ Black-and-white fine-ink scientific pen drawing, strictly grayscale ink lines an
 
 ```text
 Black-and-white fine-ink scientific pen drawing on a pure solid white background (#FFFFFF), strictly grayscale ink lines and fine parallel pen cross-hatching with zero colour. Keep the EXACT central bone joint node and the EXACT five radiating elongated wing-finger bones from the attached reference image in their exact pixel positions and angles, redrawing them as crisp, articulated ivory skeletal wing-finger bones with subtle knuckle joints and fine anatomical ink hatching. Remove almost all leathery wing skin between the five bone fingers so the spaces between the bones are clean pure solid white (#FFFFFF) with at most a few delicate wispy ragged remnants clinging right next to the bone joints (so the spaces can be keyed cleanly to transparency for bare skeletal wings). Strictly grayscale ink on pure white #FFFFFF, no colour, no text.
+```
+
+---
+
+## Block 6 – Testbild-Vergleich: Halle des Wächters (2 Testbilder)
+
+*Ziel:* Entscheidungshilfe vor 1.0, um die gotische Kirchen-Optik in `waechterhalle/halle-leer.webp` und `halle-skelett.webp` durch einen architektonisch stimmigen Keller-/Gewölberaum direkt unter dem Herrenhaus zu ersetzen – mit sichtbaren verschlossenen Nebendurchgängen für spätere epische Abenteuer, anschließende Naturhöhlen und ein mögliches verborgenes Büro.
+
+*Format:* **16:9**, randfüllend, im Federaquarell-Stil der übrigen Räume (helles, warmes, luftiges Tages- und Laternenlicht, keine düstere Horror-Stimmung). Nach Wahl eines Favoriten entstehen die finale leere Halle, die Halle mit Grauschwinges drachenförmigem Skelett und die passenden 7 Sockel-Overlays.
+
+#### 35. `waechterhalle-test-1-gewoelbe` — Option 1: Altes Fundamentgewölbe (Favorit)
+- **Rohdateiname:** `waechterhalle-test-1-gewoelbe.png`
+- **Format:** 16:9 · randfüllend
+- **Referenzbilder:** `packages/app/src/raeume/bilder/waechterhalle/halle-skelett.webp` *(für Skelett-Pose, Größe & 7 Sockel im Vordergrund)*
+
+```text
+Hand-coloured pen-and-watercolour European storybook architectural illustration, 16:9 widescreen frontal symmetrical view, fine dark sepia ink outlines, delicate parallel pen cross-hatching, warm transparent watercolour washes, bright cream paper highlights. Replace the gothic church interior with a grand, ancient, spacious medieval MANOR HOUSE CELLAR VAULT built beneath an old country estate (strictly NO gothic cathedral windows, NO church tracery): wide sturdy Romanesque stone groin vaults and warm honey-ochre rough-hewn fieldstone and sandstone walls, heavy timber-and-stone wall arches. High near the top of the far back wall, three deep-set barred stone cellar light-wells / high clerestory openings let warm slanted golden daylight shafts pour down into the hall, supplemented by warm glowing wrought-iron wall lanterns along the stone piers. In the left and right side stone walls, show two quiet closed future passageways hinting at more underground chambers beyond: on the left a sturdy arched iron-barred gate leading into a dark rough-hewn natural rock passage, on the right an old heavy oak-and-iron cellar door set into a carved stone arch. On the wide rectangular carved limestone central dais stands the EXACT same colossal, four-legged, noble horned winged dragon skeleton from the reference image (slender horned dragon skull, four strong clawed legs, bare ivory wing-finger bones with no wing skin, subtle iron museum support rods). Across the lower foreground flagstone floor stand EXACTLY SEVEN empty, evenly spaced carved stone pedestals casting hatched shadows. Warm, dignified, inviting historical estate atmosphere — not dark or spooky. No people, no text.
+```
+
+---
+
+#### 36. `waechterhalle-test-3-fels` — Option 3 (Hybrid): Gewölbe in den Fels
+- **Rohdateiname:** `waechterhalle-test-3-fels.png`
+- **Format:** 16:9 · randfüllend
+- **Referenzbilder:** `packages/app/src/raeume/bilder/waechterhalle/halle-skelett.webp` *(für Skelett-Pose, Größe & 7 Sockel im Vordergrund)*
+
+```text
+Hand-coloured pen-and-watercolour European storybook architectural illustration, 16:9 widescreen frontal symmetrical view, fine dark sepia ink outlines, delicate parallel pen cross-hatching, warm transparent watercolour washes, bright cream paper highlights. Replace the gothic church interior with a breathtaking hybrid UNDERGROUND ESTATE VAULT OPENING INTO A NATURAL SANDSTONE CAVERN beneath an old manor house (strictly NO gothic church windows): the foreground and left/right entry arches are crafted from warm rough-hewn honey fieldstone masonry with sturdy rounded cellar arches and warm wrought-iron wall lanterns; beyond the masonry arches, the chamber opens naturally into a lofty, sunlit vaulted sandstone cave with layered warm limestone rock walls and a wide natural skylight opening high in the cavern ceiling, with trailing green ivy at the upper rim, pouring a broad warm shaft of golden daylight straight down onto the central stone display dais. In the side walls, hint at two closed future passages: a carved old oak cellar doorway in the masonry on the right and a partly shored-up timber-and-stone natural cave tunnel mouth with a closed iron gate on the left. Standing proudly on the central carved limestone dais in the sunlight is the EXACT same colossal, four-legged, noble horned winged dragon skeleton from the reference image (slender horned dragon skull, four strong clawed legs, bare ivory wing-finger bones with no wing skin, subtle iron museum support rods). Across the lower foreground stone floor stand EXACTLY SEVEN empty, evenly spaced carved stone pedestals casting hatched shadows. Bright, wondrous, warm natural-history storybook mood — not gloomy or horror. No people, no text.
 ```
 
 ---

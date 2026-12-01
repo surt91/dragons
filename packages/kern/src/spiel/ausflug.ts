@@ -50,7 +50,7 @@ import {
   wesenZuege,
 } from './drachenleben.ts';
 import { auspraegung, festerZufall, fuelleText, hauptart, istEigen, lebensphase, mitDrache, zufallsstrom } from './grundlagen.ts';
-import { BESONDERE_FUNDSTUECKE } from './daten/trophaeenzimmer.ts';
+import { BESONDERE_FUNDSTUECKE, type FundstueckDef } from './daten/trophaeenzimmer.ts';
 import { nimmFundstueckAuf } from './fundstuecke.ts';
 import { nimmGluecksbringerAuf } from './gluecksbringer.ts';
 import { type Ausflugsstand, type Drache, type Spielstand, Spielfehler } from './typen.ts';
@@ -420,10 +420,19 @@ export function waehleImAusflug(
     d = mitLebensbuch(d, { woche: s.woche, art: 'beiname', text: `Bekam den Beinamen „${name}“.`, bezug: def.id });
     wirkungen.push(`Beiname: ${name}`);
   }
+  const hatteBannstueck = (s.trophaeenzimmer?.fundstuecke ?? []).some(
+    (f) => (BESONDERE_FUNDSTUECKE[f.id] as FundstueckDef).bannstueck !== undefined,
+  );
   let besonderes: ReturnType<typeof nimmFundstueckAuf> | null = null;
+  let erstesBannstueckGefunden = false;
   if (e.besonderesFundstueck) {
     besonderes = nimmFundstueckAuf(s, e.besonderesFundstueck, d.id);
-    if (besonderes.neu) d = mitLebensbuch(d, { woche: s.woche, art: 'fundstueck', text: `Fand ${BESONDERE_FUNDSTUECKE[e.besonderesFundstueck].name}.`, bezug: def.id });
+    if (besonderes.neu) {
+      d = mitLebensbuch(d, { woche: s.woche, art: 'fundstueck', text: `Fand ${BESONDERE_FUNDSTUECKE[e.besonderesFundstueck].name}.`, bezug: def.id });
+      if (!hatteBannstueck && (BESONDERE_FUNDSTUECKE[e.besonderesFundstueck] as FundstueckDef).bannstueck !== undefined) {
+        erstesBannstueckGefunden = true;
+      }
+    }
     wirkungen.push(besonderes.zeile);
   }
 
@@ -468,6 +477,19 @@ export function waehleImAusflug(
       text: fuelleText(e.brief.text, d),
     });
     wirkungen.push(`Neuer Brief: ${e.brief.betreff}`);
+  }
+  // Entdeckung des alten Gewölbes hinter der Trophäenzimmer-Vertäfelung beim allerersten Bannstück (ADR 0032).
+  if (erstesBannstueckGefunden) {
+    s = schreibeBrief(s, {
+      art: 'verband',
+      absender: 'Notiz aus dem Trophäenzimmer',
+      betreff: 'Hinter der Vertäfelung: das alte Gewölbe',
+      text: fuelleText(
+        'Als du das kalte Bannstück ins Trophäenzimmer bringst, wird {name} an der hinteren Holztäfelung unruhig und spürt einen kühlen Luftzug. Hinter einem losen Wandpaneel kommt eine vergessene, eisenbeschlagene Pforte zum Vorschein.\n\nSie führt hinab in ein altes Bruchsteingewölbe unter dem Herrenhaus, das nach hinten in eine hohe Sandsteinkaverne im Hang übergeht. Hoch oben dringt durch eine schmale, überwachsene Felsspalte ein schräger Lichtstrahl auf ein breites Steinpodest – davor warten sieben leere Steinsockel. Links versperrt ein schweres Eisengitter einen abgestützten Höhlenstollen, rechts eine alte Eichentür eine verschlossene Nebenkammer.\n\nDas erste Bannstück hat auf seinem Sockel Platz gefunden.',
+        d,
+      ),
+    });
+    wirkungen.push('Entdeckung im Trophäenzimmer: Pforte zum alten Gewölbe');
   }
   const fertig = abschliessen(s);
   return {

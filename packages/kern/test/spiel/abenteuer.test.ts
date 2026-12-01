@@ -895,4 +895,20 @@ describe('Das Horn-Abenteuer (ADR 0032)', () => {
     expect(sichtbareInfo(rUnbeirrt.stand, zaehM).beiname).toBe(BEINAMEN.unbeirrt.maennlich);
     expect(deserialisiere(serialisiere(rUnbeirrt.stand)).drachen[zaehM]!.beiname).toBe('unbeirrt');
   });
+
+  it('Entdeckung des alten Gewölbes: genau einmal beim allerersten Bannstück als Brief und Wirkung', () => {
+    const { s, a } = gestuet(12);
+    const r1 = waehleImAusflug(inSzene(s, a, 'glocke-schlucht'), 1);
+    expect(besitztFundstueck(r1.stand, 'bannstueckGlocke')).toBe(true);
+    expect(r1.ergebnis.wirkungen).toContain('Entdeckung im Trophäenzimmer: Pforte zum alten Gewölbe');
+    const briefe1 = r1.stand.post.filter((b) => b.betreff === 'Hinter der Vertäfelung: das alte Gewölbe');
+    expect(briefe1).toHaveLength(1);
+    expect(briefe1[0]!.text).toContain('Bruchsteingewölbe');
+
+    // Beim zweiten Bannstück erscheint der Entdeckungsbrief kein zweites Mal.
+    const r2 = waehleImAusflug(inSzene(r1.stand, a, 'laterne-licht'), 0);
+    expect(besitztFundstueck(r2.stand, 'bannstueckLaterne')).toBe(true);
+    expect(r2.ergebnis.wirkungen).not.toContain('Entdeckung im Trophäenzimmer: Pforte zum alten Gewölbe');
+    expect(r2.stand.post.filter((b) => b.betreff === 'Hinter der Vertäfelung: das alte Gewölbe')).toHaveLength(1);
+  });
 });

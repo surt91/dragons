@@ -1,8 +1,8 @@
 {
   "raum": "waechterhalle",
   "variante": "leer",
-  "seed": 21,
-  "verfahren": "qwen-t2i",
+  "seed": 71,
+  "verfahren": "qwen-edit-aus-halle-skelett",
   "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
   "groesse": [
     1600,

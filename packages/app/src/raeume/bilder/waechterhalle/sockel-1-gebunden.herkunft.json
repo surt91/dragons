@@ -4,14 +4,14 @@
   "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
   "verfahren": "in-situ-diff",
   "bbox_buehne": [
-    47.5,
-    525.5,
-    217.5,
-    711.5
+    48.2,
+    528.2,
+    201.5,
+    712.8
   ],
   "groesse": [
-    255,
-    279
+    230,
+    277
   ],
   "geliefert": "2026-12-01"
 }

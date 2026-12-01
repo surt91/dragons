@@ -1,9 +1,14 @@
 /**
  * Halle des Wächters (ADR 0032, Spieltest 10): eigener Raum hinter dem Tor im Trophäenzimmer (1600 × 900).
  *
- * Vor dem Finale (`halle-leer`): hohe gotische Steinhalle mit leerem Mittelpodest und sieben geschnitzten Steinsockeln
- * im Vordergrund für die Bannstücke. Nach dem Finale (`halle-skelett`): auf dem Mittelpodest steht Grauschwinges
- * gewaltiges, freistehendes Drachenskelett; alle sieben gelösten Bannstücke ruhen auf ihren Sockeln.
+ * Ein altes Bruchsteingewölbe unter dem Herrenhaus, das nach hinten in eine geschlossene, hohe Sandsteinkaverne im Hang
+ * übergeht – erhellt durch eine schmale, überwachsene Felsspalte oben rechts und zwei Wandlaternen; seitlich deuten
+ * ein abgestützter Höhlenstollen mit Vorhängeschloss (links) und eine schwere alte Eichentür (rechts) weitere Kammern
+ * für künftige Abenteuer an.
+ *
+ * Vor dem Finale (`halle-leer`): leeres Mittelpodest und sieben geschnitzte Steinsockel im Vordergrund für die
+ * Bannstücke. Nach dem Finale (`halle-skelett`): auf dem Mittelpodest steht Grauschwinges gewaltiges, freistehendes
+ * Drachenskelett; alle sieben gelösten Bannstücke ruhen auf ihren Sockeln.
  *
  * Alle 13 Bannstück-Zustände (1–6 gebunden/gelöst, 7 gelöst) sind in situ auf die Steinsockel gemalt (`waechterhalle/sockel-<nr>-<zustand>`),
  * mit Kontaktschatten auf der Deckplatte und ohne schwebende Freisteller.
@@ -28,19 +33,19 @@ export interface SockelBildLage {
 
 /** Exakte Bühnenlage (Fußpunkt-Mitte unten und Höhe) der in situ gemalten Bannstücke (vgl. `.herkunft.json`). */
 export const SOCKEL_BILD_LAGE = {
-  '1-gebunden': { x: 132.5, y: 711.5, h: 186.0 },
-  '1-geloest': { x: 122.8, y: 711.5, h: 157.0 },
-  '2-gebunden': { x: 339.0, y: 711.5, h: 186.0 },
-  '2-geloest': { x: 346.5, y: 711.5, h: 177.5 },
-  '3-gebunden': { x: 560.0, y: 711.0, h: 167.0 },
-  '3-geloest': { x: 560.0, y: 711.5, h: 186.0 },
-  '4-gebunden': { x: 822.8, y: 711.5, h: 142.5 },
-  '4-geloest': { x: 796.0, y: 711.5, h: 158.5 },
-  '5-gebunden': { x: 1021.8, y: 711.0, h: 65.0 },
-  '5-geloest': { x: 1023.8, y: 711.5, h: 65.0 },
-  '6-gebunden': { x: 1237.0, y: 711.5, h: 146.0 },
-  '6-geloest': { x: 1232.5, y: 711.5, h: 127.5 },
-  '7-geloest': { x: 1463.5, y: 711.5, h: 103.0 },
+  '1-gebunden': { x: 124.8, y: 712.8, h: 184.6 },
+  '1-geloest': { x: 122.8, y: 713.5, h: 157.0 },
+  '2-gebunden': { x: 339.0, y: 713.5, h: 186.0 },
+  '2-geloest': { x: 346.5, y: 713.5, h: 177.5 },
+  '3-gebunden': { x: 560.0, y: 713.0, h: 167.0 },
+  '3-geloest': { x: 579.7, y: 712.8, h: 184.6 },
+  '4-gebunden': { x: 822.8, y: 713.5, h: 142.5 },
+  '4-geloest': { x: 796.0, y: 713.5, h: 158.5 },
+  '5-gebunden': { x: 1021.8, y: 713.0, h: 65.0 },
+  '5-geloest': { x: 1023.8, y: 713.5, h: 65.0 },
+  '6-gebunden': { x: 1237.0, y: 713.5, h: 146.0 },
+  '6-geloest': { x: 1232.5, y: 713.5, h: 127.5 },
+  '7-geloest': { x: 1463.5, y: 713.5, h: 103.0 },
 } as const satisfies Readonly<Record<SockelSchluessel, SockelBildLage>>;
 
 const rechteck = (x0: number, y0: number, x1: number, y1: number): Polygon => [[x0, y0], [x1, y0], [x1, y1], [x0, y1]];

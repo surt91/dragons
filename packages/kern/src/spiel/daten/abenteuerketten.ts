@@ -444,7 +444,7 @@ export const ABENTEUER = {
           {
             text: 'Nach dem Fahlen fragen',
             ergebnis: {
-              text: '»Er ist kein Feind«, sagt Odila leise, »er kann nur nicht Abschied nehmen. Jedes Bannstück, das seinen Zweck wiederfindet, bringt ihn zur Ruhe. Auf den Nebelinseln liegt noch eine Windharfe.«',
+              text: '»Er ist kein Feind«, sagt Odila, »nur ein Wächter im alten Gewölbe der Drachenwarte. Jedes gelöste Bannstück bringt ihn zur Ruhe – auf den Nebelinseln liegt noch eine Windharfe.«',
               bindung: 2, stimmung: 1, fundstueck: 'eine Abschrift aus Odilas Chronik', geruecht: 'windharfe', schliesstAb: true,
             },
           },
@@ -1758,7 +1758,7 @@ export const ABENTEUER = {
               brief: {
                 absender: 'Odila vom Bergsee',
                 betreff: 'Über den Ruinen singen wieder die Vögel',
-                text: 'Heute Morgen saß meine Dohle auf dem alten Glockenstuhl der Burg – und zum ersten Mal seit Menschengedenken sangen dort wieder Amseln.\n\nDu und dein Drache habt getan, was keine Waffe je vermocht hätte: Ihr habt Grauschwinge den Frieden wiedergegeben. In deinem Trophäenzimmer wird seine Nische nun zur Halle des Wächters.\n\nIn tiefer Dankbarkeit\nOdila vom Bergsee',
+                text: 'Heute Morgen saß meine Dohle auf dem alten Glockenstuhl der Burg – und zum ersten Mal seit Menschengedenken sangen dort wieder Amseln.\n\nDu und dein Drache habt getan, was keine Waffe je vermocht hätte: Ihr habt Grauschwinge den Frieden wiedergegeben. Im alten Gewölbe hinter deinem Trophäenzimmer hat sein Gebein nun seinen würdigen Platz gefunden – die Halle des Wächters.\n\nIn tiefer Dankbarkeit\nOdila vom Bergsee',
               },
               schliesstAb: true,
             },

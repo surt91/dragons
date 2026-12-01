@@ -1,13 +1,8 @@
 {
   "raum": "waechterhalle",
   "variante": "skelett",
-  "seed": 61,
-  "verfahren": "qwen-edit-aus-halle-leer-und-gruft-begegnung",
-  "referenzen": [
-    "waechterhalle/halle-leer",
-    "ausfluege/gruft-begegnung"
-  ],
-  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+  "verfahren": "nano-banana-hybrid-gewoelbe",
+  "quelle": "input/waechterhalle-gewoelbe-v2-3.jpg",
   "groesse": [
     1600,
     900

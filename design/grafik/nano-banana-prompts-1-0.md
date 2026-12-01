@@ -25,7 +25,7 @@ Was bis v1.0 noch offen ist, gliedert sich in **vier Blöcke**:
 | **Block 3 – Zielschießen-Kulissen** | 3 gemalte 16:9-Kulissen für Scheiben-, Weit- und Krugschießen | 3 | Empfohlen (optional) |
 | **Block 4 – Porträt-Vereinheitlichung** | Die 9 übrigen älteren Qwen-Porträts auf einheitliches Nano-Banana-Niveau heben | 9 | Optional (Phase 6 Prio 2) |
 | **Block 5 – Animierter Skelettdrache Grauschwinge** | 4 Graustufen-Drachenteile (`kopf`, `koerper`, `glied`, `membran`) als Skelett-Teilesatz für den Finale-Kampf | 4 | **Vor 1.0** |
-| **Block 6 – Testbild-Vergleich: Halle des Wächters** | 2 Vergleichs-Entwürfe (Option 1 Fundamentgewölbe vs. Option 3 Gewölbe in den Fels) statt gotischer Kirche | 2 | **Vor 1.0** |
+| **Block 6 – Testbild-Vergleich: Halle des Wächters** | Hybrid-Gewölbe (`waechterhalle-gewoelbe-v2-3`) statt gotischer Kirche | 2 | **Erledigt (2026-12-01)** |
 
 ---
 

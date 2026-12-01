@@ -6867,8 +6867,8 @@
   "waechterhalle/sockel-1-gebunden": {
     "datei": "waechterhalle/sockel-1-gebunden.webp",
     "art": "gegenstand",
-    "breite": 255,
-    "hoehe": 279,
+    "breite": 230,
+    "hoehe": 277,
     "fuss": [
       0.5,
       1
@@ -6932,8 +6932,8 @@
   "waechterhalle/sockel-3-geloest": {
     "datei": "waechterhalle/sockel-3-geloest.webp",
     "art": "gegenstand",
-    "breite": 280,
-    "hoehe": 279,
+    "breite": 219,
+    "hoehe": 277,
     "fuss": [
       0.5,
       1

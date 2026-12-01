@@ -10,9 +10,8 @@ Stand: 2026-12-01, **alle Kern-1.0-Blöcke, Phase-6-Blöcke, vor-1.0-Aufräumarb
 
 ## Hier weitermachen
 
-1. **Halle des Wächters als Gewölbe/Höhle + Entdeckungsschritt (vor 1.0, wartet auf Nano Banana):** 2 Vergleichs-Testbilder (Option 1 *Fundamentgewölbe* vs. Option 3 *Gewölbe in den Fels*, Prompts in [nano-banana-prompts-1-0.md](grafik/nano-banana-prompts-1-0.md#block-6--testbild-vergleich-halle-des-wächters-2-testbilder)) erzeugen; nach Wahl des Auftraggebers `waechterhalle`-Raumbilder umstellen und kurzen Entdeckungsschritt in der Grauschwinge-Quest ergänzen.
-2. **Animierter Skelettdrache „Grauschwinge“ im Finale-Kampf (vor 1.0, Nano Banana):** 4-teiliger Skelett-Teilesatz (`skelett-kopf`, `skelett-koerper`, `skelett-glied`, `skelett-membran`) aus den bestehenden Teilen in `packages/darstellung/assets/teile/` (Testprompts in [nano-banana-prompts-1-0.md](grafik/nano-banana-prompts-1-0.md#block-5--animierter-skelettdrache-grauschwinge-4-teile)) und Anbindung in `packages/darstellung` / `ProbeFenster.svelte`.
-3. **Spieltest & Abnahme vor 1.0:** Abhakbare Checkliste steht in [Spieltest-Checkliste vor 1.0](spieltest-1-0-checkliste.md); neue Titelvorschläge in [Titelideen](titelideen.md). Danach Nacharbeiten aus dem Spieltest umsetzen und abschließenden **Firefox-Prüflauf** (`abschluss.sh --firefox`) fahren.
+1. **Animierter Skelettdrache „Grauschwinge“ im Finale-Kampf (vor 1.0, Nano Banana):** 4-teiliger Skelett-Teilesatz (`skelett-kopf`, `skelett-koerper`, `skelett-glied`, `skelett-membran`) aus den bestehenden Teilen in `packages/darstellung/assets/teile/` (Testprompts in [nano-banana-prompts-1-0.md](grafik/nano-banana-prompts-1-0.md#block-5--animierter-skelettdrache-grauschwinge-4-teile)) und Anbindung in `packages/darstellung` / `ProbeFenster.svelte`.
+2. **Spieltest & Abnahme vor 1.0:** Abhakbare Checkliste steht in [Spieltest-Checkliste vor 1.0](spieltest-1-0-checkliste.md); neue Titelvorschläge in [Titelideen](titelideen.md). Danach Nacharbeiten aus dem Spieltest umsetzen und abschließenden **Firefox-Prüflauf** (`abschluss.sh --firefox`) fahren.
 
 ## Was im Spiel steht
 

@@ -24,6 +24,7 @@ Was bis v1.0 noch offen ist, gliedert sich in **vier Blöcke**:
 | **Block 2 – Spieltest-Korrekturen (Perspektive & Rieke)** | Porträt Drachenhändlerin Rieke, 3 Figuren auf strikter Augenhöhe (Hella, Rudi, Jost) + 3 passende Porträts | 7 | **Muss vor 1.0** |
 | **Block 3 – Zielschießen-Kulissen** | 3 gemalte 16:9-Kulissen für Scheiben-, Weit- und Krugschießen | 3 | Empfohlen (optional) |
 | **Block 4 – Porträt-Vereinheitlichung** | Die 9 übrigen älteren Qwen-Porträts auf einheitliches Nano-Banana-Niveau heben | 9 | Optional (Phase 6 Prio 2) |
+| **Block 5 – Animierter Skelettdrache Grauschwinge** | 4 Graustufen-Drachenteile (`kopf`, `koerper`, `glied`, `membran`) als Skelett-Teilesatz für den Finale-Kampf | 4 | **Vor 1.0** |
 
 ---
 
@@ -387,13 +388,63 @@ A hand-coloured pen-and-watercolour head-and-shoulders character portrait in a c
 
 ---
 
+## Block 5 – Animierter Skelettdrache Grauschwinge (4 Teile)
+
+*Ziel:* Grauschwinge soll im Finale-Kampf (`ProbeFenster.svelte`, Kulisse `gruft`) nicht mehr nur als blass eingefärbter Glutdrache auftreten, sondern als **echtes animiertes Drachenskelett** – konsistent mit `ausfluege/gruft-begegnung.webp` und `waechterhalle/halle-skelett.webp`.
+
+*Technik:* `packages/darstellung` rendert Drachen aus modularen **Graustufen-Federzeichnungs-Texturen** (`packages/darstellung/assets/teile/*.png`) und unterstützt über `DrachenRenderer.erzeugen(quellen)` bereits gezielte Textur-Übersteuerungen (`TeileQuellen`). Es genügen **4 bearbeitete Einzelteile** (reines Schwarzweiß/Graustufen auf reinweißem Hintergrund `#FFFFFF`, ohne Farbe – der WebGL-Shader tönt das Elfenbein selbst ein). Beim späteren Einbau werden die Rohbilder auf die exakten Zielmaße eingepasst, die Alpha-Maske / Kachelung aufbereitet und der Schädel über `werkzeuge/teile/kiefer.py` fürs Maul-Öffnen geteilt.
+
+#### 31. `skelett-kopf` — Drachenschädel (aus `kopf-schlank.png`)
+- **Rohdateiname:** `skelett-kopf.png`
+- **Zielmaß:** 677 × 411 (Seitenverhältnis ca. 16:10, Profil exakt nach rechts!)
+- **Referenzbilder:** `packages/darstellung/assets/teile/kopf-schlank.png` *(Silhouetten- und Gelenkvorlage – exakt beibehalten!)*, `packages/app/src/raeume/bilder/ausfluege/gruft-begegnung.webp` *(Schädel-Design von Grauschwinge)*
+
+```text
+Black-and-white fine-ink scientific pen drawing on a pure solid white background (#FFFFFF), strictly grayscale ink lines and fine parallel pen cross-hatching with zero colour, matching the exact pen-drawing technique of the first reference image. Transform the living dragon head in the FIRST reference image into a clean, articulated anatomical dragon SKULL matching the sleek horned dragon skull design in the SECOND reference image — keeping the EXACT same facing direction (strict side profile facing RIGHT), exact head proportions, exact snout length, exact jaw hinge line, exact eye position (now a dark hollow bone eye socket with a crisp brow ridge), exact swept-back twin horns and exact neck attachment at the bottom left (now articulated cervical vertebrae stacked cleanly inside the exact same neck outline). Keep every outer boundary, silhouette alignment and jaw line pixel-faithful to the first reference image so it remains a drop-in replacement part: bare bleached bone plates, slender nasal cavity, crisp visible interlocking dragon teeth along the closed mouth seam, articulated jawbone and neck vertebrae. Pure crisp black/grey ink linework and delicate hatching on pure white #FFFFFF, no colour, no beige paper, no background shadow, no text.
+```
+
+---
+
+#### 32. `skelett-koerper` — Wirbelsäule & Rippenkorb (aus `koerper.png`)
+- **Rohdateiname:** `skelett-koerper.png`
+- **Zielmaß:** 1303 × 625 (Seitenverhältnis ca. 2:1, horizontal nahtlos wiederholbar)
+- **Referenzbild:** `packages/darstellung/assets/teile/koerper.png` *(Exaktes Layout oben Rücken / unten Bauch beibehalten!)*
+
+```text
+Black-and-white fine-ink scientific pen drawing, strictly grayscale ink lines and delicate parallel cross-hatching with zero colour, filling the frame horizontally as a seamless repeating strip matching the exact horizontal layout and shading density of the attached reference texture. Replace the dragon scales in the upper 60% with a continuous articulated row of dorsal dragon spine vertebrae running along the very top edge and a neat rhythmic series of curved ivory bone ribs sweeping down and slightly back across the flank, with dark cross-hatched hollow ribcage shadow between the ribs. Replace the wide belly plates in the lower 40% with articulated ventral sternum / gastralia belly bone ribs curving neatly along the bottom edge. Must match the exact top-and-bottom edge alignment of the reference strip and repeat smoothly from left edge to right edge with uniform lighting and no central seam. Pure grayscale pen-and-ink linework on pure white #FFFFFF highlights, no colour, no paper tint, no text.
+```
+
+---
+
+#### 33. `skelett-glied` — Knochen der Beine & Flügelarme (aus `glied.png`)
+- **Rohdateiname:** `skelett-glied.png`
+- **Zielmaß:** 867 × 496 (Seitenverhältnis ca. 16:9, horizontal wiederholbar)
+- **Referenzbild:** `packages/darstellung/assets/teile/glied.png`
+
+```text
+Black-and-white fine-ink scientific pen drawing, strictly grayscale ink lines and fine cross-hatching with zero colour, filling the entire frame edge to edge as a seamless repeating texture strip. Replace the rounded pebble scales of the attached reference with smooth, fluted anatomical dragon limb bone texture: pale elongated bone shaft running horizontally with subtle longitudinal bone grain, faint weathered cracks, carved cartilage ridge lines and fine parallel sepia-style pen hatching along the top and bottom cylindrical shading edges. Uniform light, seamless left-to-right horizontal repetition, pure grayscale ink on white highlights, no colour, no background border, no text.
+```
+
+---
+
+#### 34. `skelett-membran` — Durchbrochene Skelettflügel (aus `membran.png`)
+- **Rohdateiname:** `skelett-membran.png`
+- **Zielmaß:** 1019 × 1020 (Seitenverhältnis 1:1)
+- **Referenzbild:** `packages/darstellung/assets/teile/membran.png` *(Exakte Lage des zentralen Knotens und der 5 ausstrahlenden Flügelfinger-Knochen beibehalten!)*
+
+```text
+Black-and-white fine-ink scientific pen drawing on a pure solid white background (#FFFFFF), strictly grayscale ink lines and fine parallel pen cross-hatching with zero colour. Keep the EXACT central bone joint node and the EXACT five radiating elongated wing-finger bones from the attached reference image in their exact pixel positions and angles, redrawing them as crisp, articulated ivory skeletal wing-finger bones with subtle knuckle joints and fine anatomical ink hatching. Remove almost all leathery wing skin between the five bone fingers so the spaces between the bones are clean pure solid white (#FFFFFF) with at most a few delicate wispy ragged remnants clinging right next to the bone joints (so the spaces can be keyed cleanly to transparency for bare skeletal wings). Strictly grayscale ink on pure white #FFFFFF, no colour, no text.
+```
+
+---
+
 ## Bewusst NICHT mit Nano Banana (bleibt lokal über Qwen-Image 2.1 / ComfyUI)
 
 Gemäß der Bildmodell-Regel ([AGENTS.md](../../AGENTS.md), [ADR 0032](../entscheidungen/0032-abenteuer-fuer-1-0-horn-bannstuecke-szenenbilder.md), [Roadmap](../roadmap.md)) entstehen Panoramen, Kachel-Abschnitte, In-situ-Umbauten und Laufzeit-Grafiken **nicht** in Nano Banana, sondern lokal über ComfyUI / Qwen-Image 2.1:
 
-- **Trainingsplatz im Winter** (`trainingsplatz/trainingsplatz-winter`, 2800 × 900 Panorama)
-- **Kontor-Bautisch & Labor-Esse** (In-situ-Inpainting direkt in die bestehenden Raumbilder für stimmigen schraffierten Schatten und Schornstein-Lage, vgl. `spieltest10_notes.md`)
-- **Halle des Wächters / Skelettdrache als eigener Raum** (großes freistehendes Skelett + eingemalte Bannstücke auf Podesten per ComfyUI-Inpainting, vgl. `spieltest10_notes.md`)
+- **Trainingsplatz im Winter** (`trainingsplatz/trainingsplatz-winter`, 2800 × 900 Panorama) *(erledigt 2026-12-01)*
+- **Kontor-Bautisch & Labor-Esse** (In-situ-Inpainting direkt in die bestehenden Raumbilder für stimmigen schraffierten Schatten und Schornstein-Lage, vgl. `spieltest10_notes.md`) *(erledigt 2026-12-01)*
+- **Halle des Wächters / Skelettdrache als eigener Raum** (großes freistehendes Skelett + eingemalte Bannstücke auf Podesten per ComfyUI-Inpainting, vgl. `spieltest10_notes.md`) *(erledigt 2026-12-01)*
 - **Atelier-Gebäude auf der Übersicht** (falls es als eigenes Gebäude-Sprite in alle 4 Jahreszeiten der Übersicht integriert wird)
 - **Atelier zur Laufzeit** (Umdekorieren, Drachen-Porträts, generiertes Wappen/Siegel über den lokalen ComfyUI-Server, [ADR 0010](../entscheidungen/0010-kuenstler-bilder-zur-laufzeit.md))
-- **Drachen-Einzelteile** (`packages/darstellung/src/teile/`)
+- **Reguläre Drachen-Einzelteile** (`packages/darstellung/src/teile/`, Ausnahme: der 4-teilige Skelett-Satz in Block 5 oben)

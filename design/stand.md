@@ -10,7 +10,8 @@ Stand: 2026-12-01, **alle Kern-1.0-Blöcke, Phase-6-Blöcke, vor-1.0-Aufräumarb
 
 ## Hier weitermachen
 
-1. **Spieltest & Abnahme vor 1.0:** Abhakbare Checkliste steht in [Spieltest-Checkliste vor 1.0](spieltest-1-0-checkliste.md); neue Titelvorschläge in [Titelideen](titelideen.md). Danach Nacharbeiten aus dem Spieltest umsetzen und abschließenden **Firefox-Prüflauf** (`abschluss.sh --firefox`) fahren.
+1. **Animierter Skelettdrache „Grauschwinge“ im Finale-Kampf (vor 1.0):** 4-teiliger Skelett-Teilesatz (`skelett-kopf`, `skelett-koerper`, `skelett-glied`, `skelett-membran`) per Nano Banana aus den bestehenden Teilen in `packages/darstellung/assets/teile/` (Testprompts in [nano-banana-prompts-1-0.md](grafik/nano-banana-prompts-1-0.md#block-5--animierter-skelettdrache-grauschwinge-4-teile)) und Anbindung in `packages/darstellung` / `ProbeFenster.svelte`.
+2. **Spieltest & Abnahme vor 1.0:** Abhakbare Checkliste steht in [Spieltest-Checkliste vor 1.0](spieltest-1-0-checkliste.md); neue Titelvorschläge in [Titelideen](titelideen.md). Danach Nacharbeiten aus dem Spieltest umsetzen und abschließenden **Firefox-Prüflauf** (`abschluss.sh --firefox`) fahren.
 
 ## Was im Spiel steht
 

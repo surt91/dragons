@@ -1,39 +1,16 @@
 {
-  "art": "umgezeichnet",
+  "art": "portraet",
   "schluessel": "portraets/talentspaeherin-marga",
-  "fassung": "objekt",
-  "seed": 4,
-  "vorlage": "packages/app/src/raeume/bilder/portraets/talentspaeherin-marga.webp",
-  "vorlage_blob": "fcf006c0f4b0e7b5b3a6da7cd386fd1469d8c6de",
-  "vorlage_aufgehellt": false,
-  "vorlage_groesse": [
-    442,
-    560
-  ],
-  "arbeitsgroesse": [
-    1024,
-    1024
-  ],
-  "unterlage": [
-    150,
-    150,
-    150
-  ],
   "stil": "papier-federaquarell",
-  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
-  "werkzeug": "werkzeuge/raeume/figuren_freistellen.py",
-  "prompt": "Redraw this picture in a completely different technique. A flat paper cut-out for a 19th-century paper toy theatre, drawn as a hand-coloured pen drawing like a naturalist's study: firm, lively line work in warm brown ink with fine parallel hatching in the shadows, washed over with transparent watercolour in natural colours so that the ink lines show through everywhere, on cream paper that is left open for the lights; rooms and scenery are tinted in pale, restrained washes, no opaque paint and no smooth digital shading. It is cut cleanly along its drawn outline, without any white border, white outline or sticker edge. Completely flat, no three-dimensional modelling. Keep exactly the same object, outline, silhouette, viewpoint, details and proportions as in the picture, at exactly the same place and size, on the same plain background; only the technique changes.",
-  "dauer": 14.2,
-  "umgezeichnet": {
-    "stem": "objekt-s4",
-    "urteil_silhouette": "niete: Silhouette verändert (IoU 0.940, Kanten 0.74) (heller Saum? (Unterlage im Randband 29%))"
-  },
-  "freistellen": {
-    "prompt": "Keep the portrait of the person exactly as it is, with all its parts, colours and lines. Paint everything else in the picture – the background, the paper, the ground and any shadow on the ground – in one flat, uniform pure green colour (#00FF00) without any texture, lines or shading. Nothing else changes.",
-    "seed": 3,
-    "werkzeug": "werkzeuge/raeume/figuren_freistellen.py"
-  },
-  "urteil": "ok (freigestellt)",
-  "stem": "portraets/talentspaeherin-marga:objekt-s4",
-  "geliefert": "2026-11-13 23:33"
+  "modell": "Nano Banana (Gemini)",
+  "datum": "2026-12-02",
+  "groesse": [
+    429,
+    600
+  ],
+  "roh_groesse": [
+    896,
+    1200
+  ],
+  "entscheidung": "Auftraggeber 2026-12-02 (Block 4 Porträt-Vereinheitlichung)"
 }

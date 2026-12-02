@@ -3743,21 +3743,21 @@
   "portraets/handlerin-ammerland": {
     "datei": "portraets/handlerin-ammerland.webp",
     "art": "sprite",
-    "breite": 490,
+    "breite": 451,
     "hoehe": 600,
     "fuss": [
-      0.499,
-      1.0
+      0.4643,
+      0.9967
     ],
     "stand": [
-      0.0041,
-      0.9959
+      0.2749,
+      0.6142
     ],
     "schwerpunkt": [
-      0.4829,
-      0.6134
+      0.4805,
+      0.5572
     ],
-    "quelle": "werkzeuge/raeume/figuren_freistellen.py: portraets/handlerin-ammerland objekt-s3"
+    "quelle": "Nano Banana: v1.0-portraet"
   },
   "portraets/kraemer": {
     "datei": "portraets/kraemer.webp",
@@ -3883,21 +3883,21 @@
   "portraets/talentspaeherin-marga": {
     "datei": "portraets/talentspaeherin-marga.webp",
     "art": "sprite",
-    "breite": 481,
+    "breite": 429,
     "hoehe": 600,
     "fuss": [
-      0.5,
-      0.9983
+      0.4275,
+      0.9967
     ],
     "stand": [
-      0.0021,
-      1.0
+      0.2214,
+      0.6061
     ],
     "schwerpunkt": [
-      0.4817,
-      0.6242
+      0.458,
+      0.5823
     ],
-    "quelle": "werkzeuge/raeume/figuren_freistellen.py: portraets/talentspaeherin-marga objekt-s4"
+    "quelle": "Nano Banana: v1.0-portraet"
   },
   "portraets/tieraerztin-hella": {
     "datei": "portraets/tieraerztin-hella.webp",
@@ -3947,40 +3947,40 @@
   "portraets/zuechter-ammerland": {
     "datei": "portraets/zuechter-ammerland.webp",
     "art": "sprite",
-    "breite": 474,
+    "breite": 453,
     "hoehe": 600,
     "fuss": [
-      0.504,
-      1.0
+      0.5164,
+      0.9967
     ],
     "stand": [
-      0.0021,
-      0.9979
+      0.2892,
+      0.7461
     ],
     "schwerpunkt": [
-      0.4832,
-      0.6046
+      0.4866,
+      0.5608
     ],
-    "quelle": "werkzeuge/raeume/figuren_freistellen.py: portraets/zuechter-ammerland zuechter-ammerland-s3"
+    "quelle": "Nano Banana: v1.0-portraet"
   },
   "portraets/zuechter-glutgrund": {
     "datei": "portraets/zuechter-glutgrund.webp",
     "art": "sprite",
-    "breite": 559,
+    "breite": 498,
     "hoehe": 600,
     "fuss": [
-      0.4991,
-      1.0
+      0.5284,
+      0.9967
     ],
     "stand": [
-      0.0,
-      1.0
+      0.1988,
+      0.7349
     ],
     "schwerpunkt": [
-      0.488,
-      0.6269
+      0.4981,
+      0.5785
     ],
-    "quelle": "werkzeuge/raeume/figuren_freistellen.py: portraets/zuechter-glutgrund zuechter-glutgrund-s7"
+    "quelle": "Nano Banana: v1.0-portraet"
   },
   "portraets/zuechter-kaltfurt": {
     "datei": "portraets/zuechter-kaltfurt.webp",
@@ -3999,21 +3999,21 @@
   "portraets/zuechter-wolkenweid": {
     "datei": "portraets/zuechter-wolkenweid.webp",
     "art": "sprite",
-    "breite": 557,
+    "breite": 491,
     "hoehe": 600,
     "fuss": [
-      0.5,
-      1.0
+      0.4676,
+      0.9967
     ],
     "stand": [
-      0.0018,
-      1.0
+      0.2342,
+      0.6232
     ],
     "schwerpunkt": [
-      0.5105,
-      0.5903
+      0.4807,
+      0.5366
     ],
-    "quelle": "werkzeuge/raeume/figuren_freistellen.py: portraets/zuechter-wolkenweid zuechter-wolkenweid-s3"
+    "quelle": "Nano Banana: v1.0-portraet"
   },
   "requisiten/ball": {
     "datei": "requisiten/ball.webp",

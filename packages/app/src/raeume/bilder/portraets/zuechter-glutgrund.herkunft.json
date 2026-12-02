@@ -1,28 +1,16 @@
 {
-  "bild": "zuechter-glutgrund",
-  "stem": "portraets/zuechter-glutgrund:zuechter-glutgrund-s7",
-  "ziel": "portraets/zuechter-glutgrund",
-  "seed": 7,
-  "breite": 928,
-  "hoehe": 1024,
-  "transparent": false,
-  "referenzen": [
-    "app:portraets/feinmechaniker"
-  ],
+  "art": "portraet",
+  "schluessel": "portraets/zuechter-glutgrund",
   "stil": "papier-federaquarell",
-  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
-  "prompt": "Draw a completely different person as a new head-and-shoulders portrait, in exactly the same drawing technique as this portrait: the same warm brown ink lines, fine hatching and transparent watercolour washes, the same soft, rounded and warm way of drawing the face, the same framing from the middle of the chest upwards, the same size of the head in the picture, the same soft light from the upper left, on the same plain light background. Not the same person, not the same clothes: An old master dragon breeder of about seventy who has tended the hatching fires for fifty years, built like an old arena master: very broad, heavy shoulders and a thick neck, a weathered, ruddy face with deep lines and clean, unmarked skin, bushy white eyebrows, a bald crown with short white hair at the sides and a short, thick white beard, a stern, steady, unsmiling gaze. A heavy soot-darkened leather apron over a rust-red wool shirt with an open collar. Facing the viewer and turned very slightly to the right, eyes looking at the viewer. Only this person, isolated, nothing else. Nothing in the picture carries letters, numbers or writing. Same hand-coloured pen drawing: warm brown ink line work with fine hatching, transparent watercolour washes and cream paper left open for the lights; no opaque paint, no smooth digital shading, no white borders or white outlines around anything.",
-  "dauer": 26.3,
-  "differenz": 48.27,
-  "geaendert": 0.3663,
-  "dunkel_anteil": 0.122,
-  "rohbild": "papier/zuechter-glutgrund-s7",
-  "freistellen": {
-    "prompt": "Keep the portrait of the person exactly as it is, with all its parts, colours and lines. Paint everything else in the picture – the background, the paper, the ground and any shadow on the ground – in one flat, uniform pure green colour (#00FF00) without any texture, lines or shading. Nothing else changes.",
-    "seed": 3,
-    "werkzeug": "werkzeuge/raeume/figuren_freistellen.py"
-  },
-  "urteil": "ok (freigestellt)",
-  "werkzeug": "werkzeuge/raeume/figuren_freistellen.py",
-  "geliefert": "2026-11-16 12:01"
+  "modell": "Nano Banana (Gemini)",
+  "datum": "2026-12-02",
+  "groesse": [
+    498,
+    600
+  ],
+  "roh_groesse": [
+    896,
+    1200
+  ],
+  "entscheidung": "Auftraggeber 2026-12-02 (Block 4 Porträt-Vereinheitlichung)"
 }

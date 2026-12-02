@@ -1,6 +1,6 @@
 # Nano-Banana-Prompts bis v1.0
 
-Stand: 2026-12-01 · **Block 1 (11/11), Block 2 (7/7), Block 3 (3/3) sowie 4 Porträts aus Block 4 (`feinmechaniker`, `flugjockey-ilka`, `flugjockey-wendel`, `vermittlerin`) sind vollständig geprüft, aufbereitet und ins Spiel eingebaut.** Offen bleiben nur noch **5 optionale Porträts aus Block 4** (`handlerin-ammerland`, `talentspaeherin-marga`, `zuechter-ammerland`, `zuechter-glutgrund`, `zuechter-wolkenweid`), die bereits im Bestand gut aussehen und bei Bedarf später vereinheitlicht werden können.
+Stand: 2026-12-02 · **Alle Blöcke 1–6 (inkl. aller 9 Porträts aus Block 4) sind vollständig geprüft, aufbereitet und ins Spiel eingebaut.** Alle 24 Charakter-Porträts im Spiel liegen nun im einheitlichen Nano-Banana-Federaquarell-Stil vor.
 
 > **Wichtige Lehre aus Block 4 (2026-12-01):** Für Porträt-Nachbearbeitungen **immer NUR das eigene bisherige Porträt** als Referenz anhängen – **niemals** eine zweite fremde Person (wie `farbkundler.webp` oder `anatomin.webp`), da Nano Banana sonst Gesichtszüge der zweiten Person übernimmt! Der Stil wird stattdessen rein textlich beschrieben.
 

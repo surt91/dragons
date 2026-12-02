@@ -1,28 +1,16 @@
 {
-  "bild": "zuechter-ammerland",
-  "stem": "portraets/zuechter-ammerland:zuechter-ammerland-s3",
-  "ziel": "portraets/zuechter-ammerland",
-  "seed": 3,
-  "breite": 928,
-  "hoehe": 1024,
-  "transparent": false,
-  "referenzen": [
-    "app:portraets/haendlerin"
-  ],
+  "art": "portraet",
+  "schluessel": "portraets/zuechter-ammerland",
   "stil": "papier-federaquarell",
-  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
-  "prompt": "Draw a completely different person as a new head-and-shoulders portrait, in exactly the same drawing technique as this portrait: the same warm brown ink lines, fine hatching and transparent watercolour washes, the same soft, rounded and warm way of drawing the face, the same framing from the middle of the chest upwards, the same size of the head in the picture, the same soft light from the upper left, on the same plain light background. Not the same person, not the same clothes: A proud, aristocratic countess of about fifty, heiress of the oldest dragon stud in the land. A slim, long, fine-boned face with high cheekbones and a straight nose, an upright, composed bearing with the chin slightly raised so that she looks at the viewer a little from above, cool grey eyes under calm, slightly raised eyebrows, thin lips closed in a faint, polite, reserved smile that does not reach the eyes. Dark hair with silver streaks pinned up high in an elegant chignon, small pearl earrings, a high-collared riding habit of muted dark plum wool with fine silver braid, a white lace jabot and a small silver brooch in the shape of a tiny dragon at the throat. Facing the viewer and turned very slightly to the right, eyes looking at the viewer. Only this person, isolated, nothing else. Nothing in the picture carries letters, numbers or writing. Same hand-coloured pen drawing: warm brown ink line work with fine hatching, transparent watercolour washes and cream paper left open for the lights; no opaque paint, no smooth digital shading, no white borders or white outlines around anything.",
-  "dauer": 8.1,
-  "differenz": 55.61,
-  "geaendert": 0.4443,
-  "dunkel_anteil": 0.14,
-  "rohbild": "papier/zuechter-ammerland-s3",
-  "freistellen": {
-    "prompt": "Keep the portrait of the person exactly as it is, with all its parts, colours and lines. Paint everything else in the picture – the background, the paper, the ground and any shadow on the ground – in one flat, uniform pure green colour (#00FF00) without any texture, lines or shading. Nothing else changes.",
-    "seed": 3,
-    "werkzeug": "werkzeuge/raeume/figuren_freistellen.py"
-  },
-  "urteil": "ok (freigestellt)",
-  "werkzeug": "werkzeuge/raeume/figuren_freistellen.py",
-  "geliefert": "2026-11-16 12:01"
+  "modell": "Nano Banana (Gemini)",
+  "datum": "2026-12-02",
+  "groesse": [
+    453,
+    600
+  ],
+  "roh_groesse": [
+    896,
+    1200
+  ],
+  "entscheidung": "Auftraggeber 2026-12-02 (Block 4 Porträt-Vereinheitlichung)"
 }

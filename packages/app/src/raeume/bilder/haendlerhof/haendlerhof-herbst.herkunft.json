@@ -1,0 +1,19 @@
+{
+  "art": "jahreszeit",
+  "schluessel": "haendlerhof/haendlerhof-herbst",
+  "vorlage": "haendlerhof/haendlerhof",
+  "referenzen": [
+    "haendlerhof/haendlerhof",
+    "hof/hof-herbst"
+  ],
+  "stil": "papier-federaquarell",
+  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+  "werkzeug": "werkzeuge/comfyui/qwen.py",
+  "seed": 12,
+  "prompt": "Edit the first image (wide dragon dealer paddock and red barn panorama) into crisp golden autumn: all big trees in the pasture and behind the barn carry warm golden-ochre, amber and soft rust-orange autumn foliage; the green meadow and distant rolling hills shift to warm late-autumn olive-ochre grass; scattered fallen golden leaves rest along the wooden fence posts, the stone trough and the sandy track under a pale warm autumn sky. Keep the exact layout, perspective, red wooden barn on the left with open barn doorway, straw inside, door, lantern, hay bales, pitchfork, bucket, stone water trough, wooden fence, open gate, winding sandy path and the two distant farmhouses in the EXACT same pixel positions and proportions; add strictly no people, no dragons and no animals. Match the exact hand-coloured pen-and-watercolour paper-theatre style and seasonal colour palette of the second reference image: firm, lively line work in warm brown ink with fine parallel hatching in the shadows, transparent watercolour washes, bright cream paper left open for the lights; bright and airy, no dark heavy areas, no opaque paint, no smooth digital shading, no white borders, no frame and no text.",
+  "datum": "2026-12-02",
+  "groesse": [
+    2607,
+    900
+  ]
+}

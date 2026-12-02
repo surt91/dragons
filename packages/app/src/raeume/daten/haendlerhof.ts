@@ -15,11 +15,16 @@
  * Glutdrache) einzeln zu sehen und anzuklicken sind. Flächen: `scheune` (Drachenscheune der Händlerin), `ausgang`
  * (zurück auf den Markt).
  */
+import { gibtBild } from '../bilder.ts';
 import type { Variante } from '../typen.ts';
 
 export const HAENDLERHOF: Variante = {
   id: 'haendlerhof',
-  hintergrund: { standard: 'haendlerhof/haendlerhof' },
+  hintergrund: {
+    standard: 'haendlerhof/haendlerhof',
+    ...(gibtBild('haendlerhof/haendlerhof-herbst') ? { herbst: 'haendlerhof/haendlerhof-herbst' } : {}),
+    ...(gibtBild('haendlerhof/haendlerhof-winter') ? { winter: 'haendlerhof/haendlerhof-winter' } : {}),
+  },
   breite: 2607,
   // Menschen und Architektur: Mensch 1,8 m = 180 E (Weltbild 1 E ≈ 1 cm) ≈ 244 px an der Wandlinie
   weltmassstab: 1.36,

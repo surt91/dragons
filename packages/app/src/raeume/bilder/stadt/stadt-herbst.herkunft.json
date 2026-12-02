@@ -1,0 +1,19 @@
+{
+  "art": "jahreszeit",
+  "schluessel": "stadt/stadt-herbst",
+  "vorlage": "stadt/stadt",
+  "referenzen": [
+    "stadt/stadt",
+    "hof/hof-herbst"
+  ],
+  "stil": "papier-federaquarell",
+  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+  "werkzeug": "werkzeuge/comfyui/qwen.py",
+  "seed": 12,
+  "prompt": "Edit the first image (wide medieval market square panorama) into crisp golden autumn: all leafy trees behind the buildings turn warm golden-ochre, amber and soft rust-orange autumn foliage; the small bushes and grass tufts along the foundations and fence become drier olive-ochre autumn tones; a few scattered fallen golden autumn leaves lie on the pale cobblestone square and along the wooden fence; the sky is a pale, warm bright autumn sky. Keep the exact layout, perspective, all buildings (red dragon barn on the left, shop window, hiring hall porch and bench, empty wooden notice board, stone association hall with columns and dragon crest and flag, small shop on the right), fence and cobblestones in the EXACT same pixel positions and proportions; add strictly no people, no dragons, no posters on the notice board and no text. Match the exact hand-coloured pen-and-watercolour paper-theatre style and seasonal colour palette of the second reference image: firm, lively line work in warm brown ink with fine parallel hatching in the shadows, transparent watercolour washes, bright cream paper left open for the lights; bright and airy, no dark heavy areas, no opaque paint, no smooth digital shading, no white borders, no frame and no text.",
+  "datum": "2026-12-02",
+  "groesse": [
+    2607,
+    900
+  ]
+}

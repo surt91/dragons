@@ -1,0 +1,19 @@
+{
+  "art": "jahreszeit",
+  "schluessel": "stadt/stadt-winter",
+  "vorlage": "stadt/stadt",
+  "referenzen": [
+    "stadt/stadt",
+    "hof/hof-winter"
+  ],
+  "stil": "papier-federaquarell",
+  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+  "werkzeug": "werkzeuge/comfyui/qwen.py",
+  "seed": 12,
+  "prompt": "Edit the first image (wide medieval market square panorama) into bright, crisp deep winter: strictly NO green leaves and NO green grass anywhere in the entire picture. All deciduous trees behind the buildings are bare winter trees with delicate frost-dusted branches and light caps of snow; fresh cream-white snow with pale blue-grey hatched shadows covers every roof, the porch roof of the middle building, the top beam of the empty wooden notice board, the top rails of the wooden paddock fence on the left, and forms soft white snow drifts along the walls and fence bases; the cobblestone square is dusted with bright white snow and light footprints under a clear pale cream-and-ice-blue winter sky. Keep the exact layout, perspective, all buildings, shop window, empty notice board, bench, fence and stone facade in the EXACT same pixel positions and proportions; add strictly no people, no dragons, no posters on the notice board and no text. Match the exact hand-coloured pen-and-watercolour paper-theatre style and seasonal colour palette of the second reference image: firm, lively line work in warm brown ink with fine parallel hatching in the shadows, transparent watercolour washes, bright cream paper left open for the lights; bright and airy, no dark heavy areas, no opaque paint, no smooth digital shading, no white borders, no frame and no text.",
+  "datum": "2026-12-02",
+  "groesse": [
+    2607,
+    900
+  ]
+}

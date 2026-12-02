@@ -678,6 +678,20 @@
     "hoehe": 900,
     "quelle": "werkzeuge/raeume/umzeichnen.py: box/box-wiese farbig-wiese-s5"
   },
+  "box/box-wiese-herbst": {
+    "datei": "box/box-wiese-herbst.webp",
+    "art": "hintergrund",
+    "breite": 2288,
+    "hoehe": 900,
+    "quelle": "werkzeuge/comfyui/qwen.py: box-wiese-herbst s11"
+  },
+  "box/box-wiese-winter": {
+    "datei": "box/box-wiese-winter.webp",
+    "art": "hintergrund",
+    "breite": 2288,
+    "hoehe": 900,
+    "quelle": "werkzeuge/comfyui/qwen.py: box-wiese-winter s12"
+  },
   "bruthaus/bruthaus-1": {
     "datei": "bruthaus/bruthaus-1.webp",
     "art": "hintergrund",
@@ -1428,6 +1442,20 @@
     "breite": 2607,
     "hoehe": 900,
     "quelle": "werkzeuge/raeume: papier/haendlerhof-koppel-v2-b11"
+  },
+  "haendlerhof/haendlerhof-herbst": {
+    "datei": "haendlerhof/haendlerhof-herbst.webp",
+    "art": "hintergrund",
+    "breite": 2607,
+    "hoehe": 900,
+    "quelle": "werkzeuge/comfyui/qwen.py: haendlerhof-herbst s12"
+  },
+  "haendlerhof/haendlerhof-winter": {
+    "datei": "haendlerhof/haendlerhof-winter.webp",
+    "art": "hintergrund",
+    "breite": 2607,
+    "hoehe": 900,
+    "quelle": "werkzeuge/comfyui/qwen.py: haendlerhof-winter s11"
   },
   "hof/bruthaus-1": {
     "datei": "hof/bruthaus-1.webp",
@@ -4580,6 +4608,20 @@
     "breite": 2607,
     "hoehe": 900,
     "quelle": "werkzeuge/raeume/umzeichnen.py: stadt/stadt c-s3-haendler-s3"
+  },
+  "stadt/stadt-herbst": {
+    "datei": "stadt/stadt-herbst.webp",
+    "art": "hintergrund",
+    "breite": 2607,
+    "hoehe": 900,
+    "quelle": "werkzeuge/comfyui/qwen.py: stadt-herbst s12"
+  },
+  "stadt/stadt-winter": {
+    "datei": "stadt/stadt-winter.webp",
+    "art": "hintergrund",
+    "breite": 2607,
+    "hoehe": 900,
+    "quelle": "werkzeuge/comfyui/qwen.py: stadt-winter s12"
   },
   "stall/namensschild": {
     "datei": "stall/namensschild.webp",

@@ -1,0 +1,19 @@
+{
+  "art": "jahreszeit",
+  "schluessel": "box/box-wiese-winter",
+  "vorlage": "box/box-wiese",
+  "referenzen": [
+    "box/box-wiese",
+    "hof/hof-winter"
+  ],
+  "stil": "papier-federaquarell",
+  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+  "werkzeug": "werkzeuge/comfyui/qwen.py",
+  "seed": 12,
+  "prompt": "Edit the first image (wide open wooden pasture shelter in a meadow) into bright, crisp deep winter: strictly NO green grass, NO summer flowers and NO green leaves anywhere in the entire picture. Replace the entire meadow outside and in the foreground with a bright blanket of cream-white snow with fine pale blue-grey hatched snow shadows; place a clean white layer of snow resting on top of the flat wooden shelter roof; make all distant trees along the horizon bare winter silhouettes dusted with frost under a clear pale cream-and-ice-blue winter sky; inside the sheltered wooden interior keep pale dry winter straw/dry grass with a light dusting of snow blown along the front edge and the top of the grey stone. Keep the exact wooden shelter structure, roof, left wall with shelf, back wall with window and hay rack, grey stone and wooden posts in the EXACT same pixel positions and proportions; add strictly no dragons, no animals, no people and no new props. Match the exact hand-coloured pen-and-watercolour paper-theatre style and seasonal colour palette of the second reference image: firm, lively line work in warm brown ink with fine parallel hatching in the shadows, transparent watercolour washes, bright cream paper left open for the lights; bright and airy, no dark heavy areas, no opaque paint, no smooth digital shading, no white borders, no frame and no text.",
+  "datum": "2026-12-02",
+  "groesse": [
+    2288,
+    900
+  ]
+}

@@ -15,11 +15,16 @@
  * Weltmaßstab 0,33 statt 0,42 der Platzhalter-Skizze: Gemessen an der Bank der Gesindebörse (1,8 m = 170 px) und am
  * Anschlagbrett zeigt das Panorama den ganzen Platz aus größerer Entfernung; Menschen stehen ≈ 165 px hoch.
  */
+import { gibtBild } from '../bilder.ts';
 import type { Variante } from '../typen.ts';
 
 export const STADT: Variante = {
   id: 'stadt',
-  hintergrund: { standard: 'stadt/stadt' },
+  hintergrund: {
+    standard: 'stadt/stadt',
+    ...(gibtBild('stadt/stadt-herbst') ? { herbst: 'stadt/stadt-herbst' } : {}),
+    ...(gibtBild('stadt/stadt-winter') ? { winter: 'stadt/stadt-winter' } : {}),
+  },
   breite: 2607,
   weltmassstab: 0.33,
   licht: { art: 'tag', x: 0.05, y: 0 },

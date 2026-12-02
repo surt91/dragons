@@ -96,7 +96,11 @@ const GEGENSTAENDE_WIESE = {
 export const BOX_WIESE: Variante = {
   id: 'box-wiese',
   hintergrund: gibtBild('box/box-wiese')
-    ? { standard: 'box/box-wiese' }
+    ? {
+      standard: 'box/box-wiese',
+      ...(gibtBild('box/box-wiese-herbst') ? { herbst: 'box/box-wiese-herbst' } : {}),
+      ...(gibtBild('box/box-wiese-winter') ? { winter: 'box/box-wiese-winter' } : {}),
+    }
     : {
       standard: [{ bild: 'hof/hof-sommer', ausschnitt: [1384, 610, 1784, 835], filter: 'blur(2.2px) brightness(.9)' }],
       herbst: [{ bild: 'hof/hof-herbst', ausschnitt: [1384, 610, 1784, 835], filter: 'blur(2.2px) brightness(.9)' }],

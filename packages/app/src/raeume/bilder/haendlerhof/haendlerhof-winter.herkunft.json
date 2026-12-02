@@ -1,0 +1,19 @@
+{
+  "art": "jahreszeit",
+  "schluessel": "haendlerhof/haendlerhof-winter",
+  "vorlage": "haendlerhof/haendlerhof",
+  "referenzen": [
+    "haendlerhof/haendlerhof",
+    "hof/hof-winter"
+  ],
+  "stil": "papier-federaquarell",
+  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+  "werkzeug": "werkzeuge/comfyui/qwen.py",
+  "seed": 11,
+  "prompt": "Edit the first image (wide dragon dealer paddock and red barn panorama) into bright, crisp deep winter: strictly NO green grass and NO green leaves anywhere in the entire picture. Replace all green pasture, meadow and distant rolling hills completely with a bright blanket of cream-white snow with soft pale blue-grey hatched shadows; all trees are bare winter trees with frost-dusted branches and light snow caps; fresh white snow covers the roof of the red barn, the roofs of the two distant houses, the top rails and posts of the wooden fence and the rim of the stone water trough (icy pale-blue water inside); the foreground yard and winding track are dusted with crisp snow and faint tracks, while the straw inside the sheltered barn doorway stays warm dry golden straw under a clear pale cream-and-ice-blue winter sky. Keep the exact layout, perspective, red barn, doorway, door, lantern, hay bales, pitchfork, bucket, stone trough, fence, gate and distant houses in the EXACT same pixel positions and proportions; add strictly no people, no dragons and no animals. Match the exact hand-coloured pen-and-watercolour paper-theatre style and seasonal colour palette of the second reference image: firm, lively line work in warm brown ink with fine parallel hatching in the shadows, transparent watercolour washes, bright cream paper left open for the lights; bright and airy, no dark heavy areas, no opaque paint, no smooth digital shading, no white borders, no frame and no text.",
+  "datum": "2026-12-02",
+  "groesse": [
+    2607,
+    900
+  ]
+}

@@ -818,4 +818,27 @@ describe('Platzhalter-Vollprüfung (Vor-1.0-Absicherung)', () => {
     }
     expect(gebaeudeBild('sonnenwiese', 2)).toBe('hof/sonnenwiese-unterstand');
   });
+
+  it('Stadt, Händlerhof und Sonnenwiesen-Box wechseln im Herbst und Winter auf ihre Jahreszeiten-Panoramen', () => {
+    const wocheFuer = (jz: 'herbst' | 'winter') => {
+      let s = neuesSpiel(4711);
+      while (kalender(s.woche).jahreszeit !== jz) s = { ...s, woche: s.woche + 1 };
+      return s;
+    };
+    const [a] = stallDrachen(neuesSpiel(4711));
+    const mitRuhestand = (s: Spielstand): Spielstand => ({
+      ...s,
+      drachen: { ...s.drachen, [a!.id]: { ...a!, status: 'ruhestand' } },
+    });
+
+    for (const jz of ['herbst', 'winter'] as const) {
+      const s = mitRuhestand(wocheFuer(jz));
+      expect(szeneFuer('stadt', s).hintergrund).toBe(`stadt/stadt-${jz}`);
+      expect(szeneFuer('haendlerhof', s).hintergrund).toBe(`haendlerhof/haendlerhof-${jz}`);
+      expect(szeneFuer('box', s, a!.id).hintergrund).toBe(`box/box-wiese-${jz}`);
+      expect(szeneFuer('stadt', s).winter).toBe(jz === 'winter');
+      expect(szeneFuer('haendlerhof', s).winter).toBe(jz === 'winter');
+      expect(szeneFuer('box', s, a!.id).winter).toBe(jz === 'winter');
+    }
+  });
 });

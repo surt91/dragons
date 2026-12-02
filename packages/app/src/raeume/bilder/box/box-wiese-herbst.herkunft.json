@@ -1,0 +1,19 @@
+{
+  "art": "jahreszeit",
+  "schluessel": "box/box-wiese-herbst",
+  "vorlage": "box/box-wiese",
+  "referenzen": [
+    "box/box-wiese",
+    "hof/hof-herbst"
+  ],
+  "stil": "papier-federaquarell",
+  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+  "werkzeug": "werkzeuge/comfyui/qwen.py",
+  "seed": 11,
+  "prompt": "Edit the first image (wide open wooden pasture shelter in a meadow) into crisp golden autumn: replace the lush green summer grass and white daisies with drier warm olive-ochre and golden-tan autumn meadow grass (no summer flowers); turn all distant woodland trees along the horizon into warm golden-ochre, amber and rust-orange autumn foliage; scatter a few fallen golden leaves on the ground around the wooden posts under a pale warm autumn sky. Keep the exact wooden shelter structure, flat timber roof, left wall with small shelf, back plank wall with square window and hay rack, smooth grey stone inside on the right, and right open post in the EXACT same pixel positions and proportions; add strictly no dragons, no animals, no people and no new props. Match the exact hand-coloured pen-and-watercolour paper-theatre style and seasonal colour palette of the second reference image: firm, lively line work in warm brown ink with fine parallel hatching in the shadows, transparent watercolour washes, bright cream paper left open for the lights; bright and airy, no dark heavy areas, no opaque paint, no smooth digital shading, no white borders, no frame and no text.",
+  "datum": "2026-12-02",
+  "groesse": [
+    2288,
+    900
+  ]
+}

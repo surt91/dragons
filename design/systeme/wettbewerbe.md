@@ -131,7 +131,7 @@ Entschieden in der [Ergänzung zu ADR 0002](../entscheidungen/0002-minispiele-le
   - *Ringlauf*: Rhythmus halten, damit der Drache gleichmäßig läuft. Unruhige Drachen (wenig Gelassenheit) machen das schwerer.
   - *Präsentation*: In Schlüsselmomenten wählt der Spieler, welche Stärke er dem Richter zeigt (Hörner, Flügel, Muster …). Wer die Vorlieben des Richters kennt, ist im Vorteil.
 - Korridor: eng, seit ADR 0021 etwas breiter als zuvor (`KORRIDOR`).
-- **Richterpunkte (ADR 0021):** Vor der ersten Runde steht die Erscheinung fest, das Ergebnis bei der schwächsten Vorführung. Nach jeder Runde (Laufabschnitt mit Präsentation) hält der Richter eine Papptafel mit den Punkten dieser Runde hoch. Erscheinung und Runden ergeben genau das Ergebnis in der Rangliste (`schauErgebnis` im Kern, `pNachRunde` im Minispiel).
+- **Richterpunkte (ADR 0021):** Vor der ersten Runde steht die Erscheinung fest, das Ergebnis bei der schwächsten Vorführung. Der Richter bewertet sie im Ring Teil für Teil (Standard, Glanz, Symmetrie, Seltenheit, Gelassenheit, Auftreten): Er sagt, worauf er schaut, hält je Teil ein Schild mit dessen Anteil hoch und steckt es dann vor dem Pult in den Boden; zuletzt zeigt er die Summe (`schauTeilpunkte` im Kern, Anteile wie im Schauwert). Nach jeder Runde (Laufabschnitt mit Präsentation) hält der Richter ein Schild mit den Punkten dieser Runde hoch. Erscheinung und Runden ergeben genau das Ergebnis in der Rangliste (`schauErgebnis` im Kern, `pNachRunde` im Minispiel).
 
 ### Idealstandard und Standardtafel
 

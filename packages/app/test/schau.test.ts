@@ -23,6 +23,7 @@ import {
   werteRhythmusAus,
   werteSchauAus,
   wertungspause,
+  erscheinungsphase,
 } from '../src/minispiele/schau/logik.ts';
 import { gibtBild } from '../src/raeume/bilder.ts';
 
@@ -308,5 +309,37 @@ describe('Ringvorführung – Gang der Papierfigur', () => {
     const jeSchritt = gangZyklen(32, 30) / 32;
     expect(jeSchritt).toBeGreaterThan(0.5);
     expect(jeSchritt).toBeLessThan(2.5);
+  });
+});
+
+describe('Ringvorführung: Erscheinung in Teilen', () => {
+  const mit = (teile: number) => erzeugeProgramm({ aussehen: REFERENZ_AUSSEHEN.glutdrache, werte: { gelassenheit: 50 }, seed: 3, erscheinungTeile: teile });
+
+  it('ohne Teile keine Erscheinungsphase, der erste Takt kommt nach dem Vorlauf', () => {
+    const p = mit(0);
+    expect(p.erscheinung.teile).toBe(0);
+    expect(p.schlaege[0]).toBe(SCHAU.vorlauf);
+    expect(erscheinungsphase(p, 0.5)).toBeNull();
+  });
+
+  it('jeder Teil bekommt seine Zeit, dann die Summe; der Lauf beginnt erst danach', () => {
+    const p = mit(5);
+    const e = p.erscheinung;
+    expect(e.ende - e.beginn).toBeCloseTo(5 * SCHAU.erscheinungJeTeil + SCHAU.erscheinungSumme);
+    expect(p.schlaege[0]).toBeCloseTo(e.ende + SCHAU.vorlauf);
+    expect(erscheinungsphase(p, e.beginn - 0.01)).toBeNull();
+    for (let i = 0; i < 5; i++) {
+      expect(erscheinungsphase(p, e.beginn + (i + 0.5) * SCHAU.erscheinungJeTeil)?.schritt).toEqual({ art: 'teil', teil: i });
+    }
+    expect(erscheinungsphase(p, e.ende - 0.1)?.schritt).toEqual({ art: 'summe' });
+    expect(erscheinungsphase(p, e.ende)).toBeNull();
+  });
+
+  it('die Erscheinung ändert Rhythmus und Präsentation nicht, nur ihre Lage in der Zeit', () => {
+    const a = mit(0);
+    const b = mit(6);
+    const versatz = b.erscheinung.ende;
+    expect(b.schlaege.map((x) => x - versatz)).toEqual(a.schlaege.map((x) => expect.closeTo(x, 9)));
+    expect(b.momente.map((m) => m.blick)).toEqual(a.momente.map((m) => m.blick));
   });
 });

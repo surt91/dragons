@@ -2,7 +2,8 @@
  * Zeichnet die Ringvorführung (Canvas 2D, logische Größe 960 × 540).
  * Bühne wie ein Bilderbuch: Zeltwand mit Wimpeln, Richterpult, Sandring, Taktleiste.
  */
-import { MERKMAL_INFO, type Programm, SCHAU, type SchauMerkmal, type Treffer, wertungspause } from './logik.ts';
+import type { SchauTeil } from '@drachen/kern';
+import { MERKMAL_INFO, type Programm, SCHAU, type SchauMerkmal, type Treffer, erscheinungsphase, wertungspause } from './logik.ts';
 import { kulissenBild } from '../kulissenbild.ts';
 
 export const BREITE = 960;
@@ -55,6 +56,32 @@ export interface SchauBild {
   bewegung: boolean;
   /** Gemalte Figur des Richters (`figuren/richter` bzw. `figuren/richterin`); bis sie geladen ist, nur das Pult. */
   richterBild: RichterBild | null;
+  /** Erscheinung in Teilen (`schauTeilpunkte`, Reihenfolge des Programms) und ihre Summe. */
+  erscheinung: { readonly teile: readonly { readonly teil: SchauTeil; readonly punkte: number }[]; readonly summe: number };
+  /** Richterpunkte jeder fertigen Runde (Zuwachs), für das Schild in der Wertungspause. */
+  rundenPunkte: readonly number[];
+}
+
+/**
+ * Was der Richter bei jedem Teil der Erscheinung sagt, wie das Schild heißt und wie sich der Drache dabei zeigt:
+ * Funkeln an diesen Stellen, einmal umdrehen (von beiden Seiten zeigen) bzw. sich strecken.
+ */
+export const ERSCHEINUNG_TEIL = {
+  standardtreue: { name: 'Standard', satz: 'Wie nah am Standard der Art?', funkeln: [], drehen: true, strecken: false },
+  glanz: { name: 'Glanz', satz: 'Wie glänzen die Schuppen?', funkeln: ['farbe', 'fluegel', 'schwanz'], drehen: false, strecken: false },
+  symmetrie: { name: 'Symmetrie', satz: 'Ist alles ebenmäßig gewachsen?', funkeln: ['hoerner', 'fluegel'], drehen: false, strecken: true },
+  seltenheit: { name: 'Seltenheit', satz: 'Etwas Seltenes dabei?', funkeln: ['muster'], drehen: false, strecken: false },
+  gelassenheit: { name: 'Gelassenheit', satz: 'Bleibt der Drache ruhig?', funkeln: [], drehen: false, strecken: false },
+  praesentation: { name: 'Auftreten', satz: 'Und wie tritt der Drache auf?', funkeln: ['haltung'], drehen: false, strecken: true },
+} as const satisfies Readonly<Record<SchauTeil, {
+  readonly name: string; readonly satz: string; readonly funkeln: readonly SchauMerkmal[]; readonly drehen: boolean; readonly strecken: boolean;
+}>>;
+
+/** Punkte mit Komma und einer Nachkommastelle, auf Wunsch mit Vorzeichen: „12,4“, „+4,1“, „−0,3“. */
+export function punkteText(x: number, vorzeichen = false): string {
+  const z = Math.abs(x).toFixed(1).replace('.', ',');
+  if (!vorzeichen) return z;
+  return `${x < -0.05 ? '−' : '+'}${z}`;
 }
 
 export interface RichterBild {
@@ -183,6 +210,9 @@ function zeichneRichter(ctx: CanvasRenderingContext2D, b: SchauBild): void {
     ctx.restore();
   }
 
+  // Schilder in der Hand des Richters (die Stäbe enden hinter dem Pult)
+  zeichneRichterSchilder(ctx, b);
+
   // Pult mit Namensschild
   ctx.fillStyle = '#6b4a2b';
   abgerundet(ctx, x - 92, boden - 52, 184, 56, 8);
@@ -197,6 +227,139 @@ function zeichneRichter(ctx: CanvasRenderingContext2D, b: SchauBild): void {
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.fillText(programm.richter.name, x, boden - 19, 150);
+}
+
+// ------------------------------------------------------------------ Schilder des Richters
+
+/** Das gerade gezeigte Schild hält der Richter links neben sich hoch; der Stab endet hinter dem Pult. */
+const HALTEN = { x: 398, mitteY: 70, breite: 104, hoehe: 74, hand: 168 };
+const SUMME = { breite: 132, hoehe: 90 };
+/** Bewertete Teile steckt er links vor dem Pult in einer Reihe in den Boden. */
+const REIHE = { von: 72, abstand: 60, unten: 196, breite: 56, hoehe: 40, pflock: 16 };
+const HEBEN = 0.35;
+
+interface Schild {
+  readonly x: number;
+  readonly mitteY: number;
+  readonly breite: number;
+  readonly hoehe: number;
+  /** Unteres Ende des Stabs. */
+  readonly stabBis: number;
+  readonly titel: string;
+  readonly wert: string;
+  readonly deckkraft: number;
+  readonly hervor: boolean;
+}
+
+function papptafel(ctx: CanvasRenderingContext2D, s: Schild, bewegung: boolean, zeit: number): void {
+  if (s.deckkraft <= 0) return;
+  const kipp = bewegung && s.hervor ? Math.sin(zeit * 2.2) * 0.02 : 0;
+  ctx.save();
+  ctx.globalAlpha = Math.min(1, s.deckkraft);
+  // Stab
+  ctx.strokeStyle = '#6b4a2b';
+  ctx.lineWidth = Math.max(3, s.breite * 0.06);
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(s.x, s.mitteY + s.hoehe / 2 - 4);
+  ctx.lineTo(s.x, s.stabBis);
+  ctx.stroke();
+  // Karton, leicht schief geschnitten
+  ctx.translate(s.x, s.mitteY);
+  ctx.rotate(kipp);
+  const b = s.breite, h = s.hoehe;
+  ctx.shadowColor = 'rgba(45, 32, 16, 0.3)';
+  ctx.shadowBlur = 6;
+  ctx.shadowOffsetY = 3;
+  ctx.fillStyle = s.hervor ? '#fdebd8' : '#fbf6ea';
+  ctx.beginPath();
+  ctx.moveTo(-b / 2 + 2, -h / 2);
+  ctx.lineTo(b / 2, -h / 2 + 2);
+  ctx.lineTo(b / 2 - 1, h / 2);
+  ctx.lineTo(-b / 2, h / 2 - 2);
+  ctx.closePath();
+  ctx.fill();
+  ctx.shadowColor = 'transparent';
+  ctx.strokeStyle = s.hervor ? '#a1261b' : '#4a321c';
+  ctx.lineWidth = s.hervor ? 3 : 2;
+  ctx.stroke();
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillStyle = '#55432f';
+  ctx.font = `600 ${Math.round(h * 0.21)}px "Atkinson Hyperlegible Next Variable", sans-serif`;
+  ctx.fillText(s.titel, 0, -h * 0.27, b - 8);
+  ctx.fillStyle = s.hervor ? '#a1261b' : '#2a1f16';
+  ctx.font = `700 ${Math.round(h * 0.44)}px "Fraunces Variable", Georgia, serif`;
+  ctx.fillText(s.wert, 0, h * 0.15, b - 8);
+  ctx.restore();
+}
+
+/** Anteil 0–1 eines Übergangs, der zur Zeit `ab` beginnt (ohne Bewegung sofort). */
+function uebergang(zeit: number, ab: number, bewegung: boolean): number {
+  if (zeit < ab) return 0;
+  return bewegung ? glatt((zeit - ab) / HEBEN) : 1;
+}
+
+/** Ein hochgehaltenes Schild: hebt sich ab `ab` aus dem Pult, senkt sich ab `senken` wieder. */
+function hochgehalten(zeit: number, ab: number, senken: number, bewegung: boolean, groesse: { breite: number; hoehe: number }, titel: string, wert: string): Schild {
+  const hoch = Math.min(uebergang(zeit, ab, bewegung), 1 - uebergang(zeit, senken, bewegung));
+  return {
+    x: HALTEN.x, mitteY: HALTEN.mitteY + (1 - hoch) * 60, ...groesse, stabBis: HALTEN.hand,
+    titel, wert, deckkraft: hoch * 1.6, hervor: true,
+  };
+}
+
+function zeichneRichterSchilder(ctx: CanvasRenderingContext2D, b: SchauBild): void {
+  const { programm, zeit, bewegung, erscheinung } = b;
+  const e = programm.erscheinung;
+  const n = Math.min(e.teile, erscheinung.teile.length);
+  const gehalten: Schild[] = [];
+  const gesteckt: Schild[] = [];
+
+  // Erscheinung: je Teil ein Schild hochhalten, dann in die Reihe stecken; zuletzt die Summe hochhalten
+  if (n > 0 && zeit >= e.beginn && zeit < e.ende + HEBEN) {
+    const summeAb = e.beginn + n * SCHAU.erscheinungJeTeil;
+    const weg = uebergang(zeit, e.ende, bewegung);
+    for (let i = 0; i < n; i++) {
+      const t = erscheinung.teile[i]!;
+      const ab = e.beginn + i * SCHAU.erscheinungJeTeil;
+      const fertig = ab + SCHAU.erscheinungJeTeil - HEBEN;
+      const titel = ERSCHEINUNG_TEIL[t.teil].name;
+      const wert = punkteText(t.punkte);
+      if (zeit < ab) continue;
+      if (zeit < fertig) {
+        gehalten.push(hochgehalten(zeit, ab, Infinity, bewegung, HALTEN, titel, wert));
+        continue;
+      }
+      // Vom Halten in die Reihe: Lage und Größe gleiten hinüber
+      const u = uebergang(zeit, fertig, bewegung);
+      const zielX = REIHE.von + i * REIHE.abstand;
+      const zielY = REIHE.unten - REIHE.pflock - REIHE.hoehe / 2;
+      const mix = (a: number, z: number) => a + (z - a) * u;
+      gesteckt.push({
+        x: mix(HALTEN.x, zielX), mitteY: mix(HALTEN.mitteY, zielY), breite: mix(HALTEN.breite, REIHE.breite), hoehe: mix(HALTEN.hoehe, REIHE.hoehe),
+        stabBis: mix(HALTEN.hand, REIHE.unten), titel, wert, deckkraft: 1 - weg, hervor: false,
+      });
+    }
+    if (zeit >= summeAb) gehalten.push(hochgehalten(zeit, summeAb + 0.15, e.ende - HEBEN, bewegung, SUMME, 'Erscheinung', punkteText(erscheinung.summe)));
+  }
+
+  // Wertungspause: das Schild mit den Punkten der Runde
+  const pause = wertungspause(programm, zeit);
+  if (pause && b.rundenPunkte[pause.runde] !== undefined) {
+    const von = rundenBeginnDerPause(programm, pause.runde);
+    const bis = programm.abschnitte[pause.runde + 1]?.beginn ?? Infinity;
+    gehalten.push(hochgehalten(zeit, von, bis - HEBEN - 0.2, bewegung, SUMME, `Runde ${pause.runde + 1}`, punkteText(b.rundenPunkte[pause.runde]!, true)));
+  }
+
+  for (const s of gesteckt) papptafel(ctx, s, bewegung, zeit);
+  for (const s of gehalten) papptafel(ctx, s, bewegung, zeit);
+}
+
+/** Beginn der Wertungspause nach Runde r (Ende der Runde). */
+function rundenBeginnDerPause(programm: Programm, r: number): number {
+  const m = programm.momente[r]!;
+  return m.beginn + m.dauer + SCHAU.momentPause;
 }
 
 function zeichneRing(ctx: CanvasRenderingContext2D): void {
@@ -269,10 +432,19 @@ function zeichneDrache(ctx: CanvasRenderingContext2D, b: SchauBild): void {
     const raus = glatt((m.beginn + m.dauer + SCHAU.momentPause - zeit) / 0.6);
     mitteAnteil = Math.min(rein, raus);
   }
+  // In der Erscheinung steht der Drache in der Ringmitte und zeigt, was der Richter gerade bewertet
+  const e = programm.erscheinung;
+  const ersch = erscheinungsphase(programm, zeit);
+  const teil = ersch?.schritt.art === 'teil' ? b.erscheinung.teile[ersch.schritt.teil]?.teil : undefined;
+  const zeigt = teil ? ERSCHEINUNG_TEIL[teil] : null;
+  const zeigtSeit = ersch?.seit ?? 0;
+  if (e.teile > 0 && zeit < e.ende + 0.8) mitteAnteil = Math.max(mitteAnteil, glatt((e.ende + 0.8 - zeit) / 0.8));
   const ziel = { x: RING.x, y: RING.y + 60 };
   const x = ring.x + (ziel.x - ring.x) * mitteAnteil;
   const y = ring.y + (ziel.y - ring.y) * mitteAnteil;
-  const nachRechts = mitteAnteil > 0.5 || Math.sin(ring.winkel) > 0;
+  // Standard: einmal umdrehen, um sich von beiden Seiten zu zeigen
+  const umgedreht = b.bewegung && zeigt?.drehen === true && zeigtSeit > 0.35 && zeigtSeit < 1.15;
+  const nachRechts = (mitteAnteil > 0.5 || Math.sin(ring.winkel) > 0) !== umgedreht;
   const tiefe = tiefeBei(ring.winkel);
   const massstab = tiefe + (1.05 - tiefe) * mitteAnteil;
 
@@ -280,7 +452,7 @@ function zeichneDrache(ctx: CanvasRenderingContext2D, b: SchauBild): void {
   const wippen = b.bewegung && !sprite.figur ? -Math.abs(Math.sin(Math.PI * phase)) * 5 * (1 - mitteAnteil) : 0;
   const seitStolpern = zeit - b.stolpernSeit;
   const stolpern = seitStolpern >= 0 && seitStolpern < 0.5 ? (1 - seitStolpern / 0.5) : 0;
-  const unruhe = b.bewegung ? programm.unruhe * Math.sin(zeit * 7.3) * Math.sin(zeit * 2.1) * 0.05 : 0;
+  const unruhe = b.bewegung && !ersch ? programm.unruhe * Math.sin(zeit * 7.3) * Math.sin(zeit * 2.1) * 0.05 : 0;
   const drehung = (b.bewegung ? Math.sin(seitStolpern * 30) * 0.12 * stolpern : 0) + unruhe;
 
   const bb = sprite.breite * DRACHE_GROESSE * massstab;
@@ -306,7 +478,8 @@ function zeichneDrache(ctx: CanvasRenderingContext2D, b: SchauBild): void {
   ctx.rotate(drehung);
   if (!nachRechts) ctx.scale(-1, 1);
   const posiert = b.wahl && mitteAnteil > 0.5 ? glatt((zeit - b.wahl.zeit) / 0.4) : 0;
-  const haltung = b.wahl?.merkmal === 'haltung' ? 1 + 0.06 * posiert : 1;
+  const strecken = zeigt?.strecken && b.bewegung ? 0.05 * Math.sin(Math.PI * Math.min(1, zeigtSeit / SCHAU.erscheinungJeTeil)) : 0;
+  const haltung = (b.wahl?.merkmal === 'haltung' ? 1 + 0.06 * posiert : 1) + strecken;
   ctx.scale(haltung, haltung);
   // Bezugspunkt des Bildes auf (x, y): bei der Papierfigur ihr Bodenpunkt, sonst unten in der Mitte
   const ursprung = sprite.figur?.boden ?? [0.5, 0.92];
@@ -318,6 +491,18 @@ function zeichneDrache(ctx: CanvasRenderingContext2D, b: SchauBild): void {
     ctx.drawImage(sprite.bild, 0, 0, bb, bh);
   }
   ctx.restore();
+
+  // Erscheinung: Funkeln an den Stellen, die der Richter gerade ansieht (nacheinander)
+  if (zeigt) {
+    zeigt.funkeln.forEach((stelle, i) => {
+      const seit = zeigtSeit - 0.2 - i * 0.35;
+      if (seit < 0 || seit > 1) return;
+      const [sx0, sy0] = STELLEN[stelle];
+      const sx = x + (nachRechts ? sx0 - ursprung[0] : ursprung[0] - sx0) * bb;
+      const sy = y + (sy0 - ursprung[1]) * bh;
+      funkeln(ctx, sx, sy, 18 + 22 * Math.sin(Math.PI * seit), zeit, b.bewegung);
+    });
+  }
 
   // Präsentation: Funkeln an der gezeigten Stelle
   if (b.wahl && posiert > 0) {
@@ -511,16 +696,21 @@ export function zeichneSchau(ctx: CanvasRenderingContext2D, massstab: number, b:
   zeichneLeiste(ctx, b);
 
   const { zeit, programm } = b;
-  // Sprechblase des Richters
+  // Sprechblase des Richters: in der Erscheinung, was er gerade bewertet; in Momenten, worauf er achtet
   const m = programm.momente[b.moment];
-  if (m) {
+  const ersch = erscheinungsphase(programm, zeit);
+  if (ersch) {
+    const teil = ersch.schritt.art === 'teil' ? b.erscheinung.teile[ersch.schritt.teil] : undefined;
+    sprechblase(ctx, 530, 78, teil ? ERSCHEINUNG_TEIL[teil.teil].satz : `Erscheinung: ${punkteText(b.erscheinung.summe)} Punkte.`);
+  } else if (m) {
     const text = b.wahl ? richterSatz(b.wahl.qualitaet) : `Ich achte auf: ${MERKMAL_INFO[m.blick].name}`;
     sprechblase(ctx, 530, 78, text);
   }
 
-  // Countdown: im Vorlauf und in der Wertungspause bis zum nächsten Takt
+  // Countdown: im Vorlauf (nach der Erscheinung) und in der Wertungspause bis zum nächsten Takt
   const pause = wertungspause(programm, zeit);
-  const bisTakt = zeit < SCHAU.vorlauf ? SCHAU.vorlauf - zeit : pause?.naechsterTakt ? pause.rest : null;
+  const ersterTakt = programm.abschnitte[0]?.beginn ?? programm.ende;
+  const bisTakt = zeit >= programm.erscheinung.ende && zeit < ersterTakt ? ersterTakt - zeit : pause?.naechsterTakt ? pause.rest : null;
   if (bisTakt !== null) {
     const rest = Math.ceil(bisTakt - 1e-6);
     ctx.font = '700 84px "Fraunces Variable", Georgia, serif';

@@ -1,7 +1,8 @@
 /**
  * Ringvorführung (Schau-Minispiel) – reine Logik ohne DOM.
  *
- * Ablauf: Vorlauf, dann vier Laufabschnitte im Wechsel mit vier Präsentationsmomenten. Nach jedem Moment hält der
+ * Ablauf: Erscheinung (der Richter hält je Teil der Erscheinung ein Schild hoch, dann die Summe; `erscheinungsphase`),
+ * Vorlauf, dann vier Laufabschnitte im Wechsel mit vier Präsentationsmomenten. Nach jedem Moment hält der
  * Richter das Schild mit den Punkten der Runde hoch (`wertungspause`); ein Countdown zählt bis zum nächsten Takt.
  * - Ringlauf: Der Spieler hält den Takt des Drachen. Wenig Gelassenheit → unruhiger,
  *   ungleichmäßiger Takt (schwerer zu treffen).
@@ -70,6 +71,8 @@ export interface Programm {
   momente: readonly Moment[];
   /** Spielende in s. */
   ende: number;
+  /** Bewertung der Erscheinung vor dem ersten Takt: `teile` Schilder nacheinander, dann die Summe (bei 0 Teilen leer). */
+  erscheinung: { readonly beginn: number; readonly ende: number; readonly teile: number };
   richter: Richter;
   /** Unruhe des Drachen, 0 (gelassen) bis 1 (sehr unruhig). */
   unruhe: number;
@@ -78,6 +81,12 @@ export interface Programm {
 
 /** Stellschrauben (Balancing). */
 export const SCHAU = {
+  /** Kurzer Halt, bevor der Richter das erste Schild hebt (s). */
+  erscheinungVorlauf: 0.6,
+  /** So lange spricht der Richter über einen Teil der Erscheinung und hält sein Schild hoch (s). */
+  erscheinungJeTeil: 1.6,
+  /** So lange zeigt er danach die Summe (s). */
+  erscheinungSumme: 2.4,
   vorlauf: 3,
   abschnitte: 4,
   schlaegeJeAbschnitt: 8,
@@ -204,6 +213,8 @@ export interface ProgrammOptionen {
   /** Kennung der Veranstaltung: bestimmt, wer richtet (`richterDerVeranstaltung`); ohne Angabe der Seed. */
   richterKennung?: number;
   staerken?: Staerken;
+  /** Zahl der Teile der Erscheinung, die der Richter einzeln zeigt (`schauTeilpunkte` des Kerns); ohne Angabe keine. */
+  erscheinungTeile?: number;
 }
 
 /** Erzeugt den vollständigen, deterministischen Ablauf einer Vorführung. */
@@ -219,7 +230,11 @@ export function erzeugeProgramm(o: ProgrammOptionen): Programm {
   const schlaege: number[] = [];
   const abschnitte: Abschnitt[] = [];
   const momente: Moment[] = [];
-  let t = SCHAU.vorlauf;
+  const teile = o.erscheinungTeile ?? 0;
+  const erscheinung = teile > 0
+    ? { beginn: SCHAU.erscheinungVorlauf, ende: SCHAU.erscheinungVorlauf + teile * SCHAU.erscheinungJeTeil + SCHAU.erscheinungSumme, teile }
+    : { beginn: 0, ende: 0, teile: 0 };
+  let t = erscheinung.ende + SCHAU.vorlauf;
   let faktor = 1;
 
   for (let a = 0; a < SCHAU.abschnitte; a++) {
@@ -243,7 +258,7 @@ export function erzeugeProgramm(o: ProgrammOptionen): Programm {
     t += SCHAU.momentDauer + SCHAU.momentPause + SCHAU.wertungPause;
   }
 
-  return { schlaege, abschnitte, momente, ende: t, richter, unruhe, staerken };
+  return { schlaege, abschnitte, momente, ende: t, erscheinung, richter, unruhe, staerken };
 }
 
 // ------------------------------------------------------------------ Rhythmus
@@ -363,6 +378,18 @@ export function werteSchauAus(programm: Programm, druecke: readonly number[], wa
 }
 
 // ------------------------------------------------------------------ Runden und Richterpunkte (ADR 0021)
+
+/**
+ * Wo die Bewertung der Erscheinung zur Zeit t steht: beim Teil `teil` (0-basiert) bzw. bei der Summe, mit der Zeit
+ * `seit` dem Beginn dieses Schritts. Davor und danach `null`.
+ */
+export function erscheinungsphase(programm: Programm, t: number): { readonly schritt: { readonly art: 'teil'; readonly teil: number } | { readonly art: 'summe' }; readonly seit: number } | null {
+  const e = programm.erscheinung;
+  if (e.teile === 0 || t < e.beginn || t >= e.ende) return null;
+  const i = Math.floor((t - e.beginn) / SCHAU.erscheinungJeTeil);
+  if (i < e.teile) return { schritt: { art: 'teil', teil: i }, seit: t - e.beginn - i * SCHAU.erscheinungJeTeil };
+  return { schritt: { art: 'summe' }, seit: t - e.beginn - e.teile * SCHAU.erscheinungJeTeil };
+}
 
 /** Zahl der Runden: je ein Laufabschnitt mit seiner Präsentation. */
 export function rundenZahl(programm: Programm): number {

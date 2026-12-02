@@ -70,7 +70,7 @@
     const onergebnis = fertig;
     const rundenSuffix = v.start.turnier ? `|${v.start.turnier.runde}` : '';
     switch (a.disziplin) {
-      case 'schau': return { spiel: a.disziplin, seed: seedFuer(startId), richterKennung: seedFuer(`${v.start.festtag}|${v.start.veranstaltungId}`), wertung: v.korridor ? { korridor: v.korridor, basiswert: v.basiswert, rauschen: v.rauschen } : undefined, onergebnis };
+      case 'schau': return { spiel: a.disziplin, seed: seedFuer(startId), richterKennung: seedFuer(`${v.start.festtag}|${v.start.veranstaltungId}`), wertung: v.korridor ? { korridor: v.korridor, basiswert: v.basiswert, rauschen: v.rauschen, werte: v.werte } : undefined, onergebnis };
       case 'rennen': return { spiel: a.disziplin, seed: seedFuer(startId), rennklasse: rennart(v.veranstaltung).rennklasse, strecke: a.strecke, fahrwerte: a.fahrwerte, onergebnis };
       case 'zielschiessen': return { spiel: a.disziplin, seed: a.seed, aufgabe: a.aufgabe, onergebnis };
       case 'kampf': return { spiel: a.disziplin, seed: a.aufgabe.seed, aufgabe: a.aufgabe, gegner: kampfGegner(a.gegner, v.kampfgegner), richterKennung: seedFuer(`${v.start.festtag}|${v.start.veranstaltungId}${rundenSuffix}`), onergebnis };

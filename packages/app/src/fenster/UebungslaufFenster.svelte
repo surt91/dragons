@@ -62,7 +62,7 @@
     const a = l.aufgabe;
     const onergebnis = (x: MinispielErgebnis) => gespielt(l, x);
     switch (a.disziplin) {
-      case 'schau': return l.korridor ? { spiel: a.disziplin, seed, wertung: { korridor: l.korridor, basiswert: l.basiswert, rauschen: 0 }, onergebnis } : null;
+      case 'schau': return l.korridor ? { spiel: a.disziplin, seed, wertung: { korridor: l.korridor, basiswert: l.basiswert, rauschen: 0, werte: l.werte }, onergebnis } : null;
       case 'rennen': return l.rennklasse ? { spiel: a.disziplin, seed, rennklasse: l.rennklasse, strecke: a.strecke, fahrwerte: a.fahrwerte, onergebnis } : null;
       case 'zielschiessen': return { spiel: a.disziplin, seed: a.seed, aufgabe: a.aufgabe, onergebnis };
       case 'kampf': return { spiel: a.disziplin, seed: a.aufgabe.seed, aufgabe: a.aufgabe, gegner: { ...kampfGegner(a.gegner), aussehen: gegnerAussehen ?? kampfGegner(a.gegner).aussehen }, onergebnis };

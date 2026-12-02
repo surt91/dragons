@@ -10,7 +10,7 @@
   genau das Ergebnis in der Rangliste (ADR 0021, `schauErgebnis` des Kerns).
 -->
 <script lang="ts">
-  import { type Korridor, ergebnisText, korridor, schauErgebnis } from '@drachen/kern';
+  import { type Korridor, ergebnisText, korridor, schauErgebnis, schauTeilpunkte } from '@drachen/kern';
   import Minispielrahmen from './Minispielrahmen.svelte';
   import Tafel from './Tafel.svelte';
   import Info from '../lib/komponenten/Info.svelte';
@@ -31,8 +31,11 @@
     richterKennung?: number;
     /** Stärken des Drachen (0–1); ohne Angabe vorläufig aus dem Aussehen geschätzt. */
     staerken?: Staerken;
-    /** Korridor, Basiswert und Rauschen des Starts (Startvorbereitung); ohne Angabe (Entwicklerseite) ein Beispiel. */
-    wertung?: { readonly korridor: Korridor; readonly basiswert: number; readonly rauschen: number };
+    /**
+     * Korridor, Basiswert, Rauschen und Teilwerte des Starts (Startvorbereitung); ohne Angabe (Entwicklerseite) ein
+     * Beispiel. Aus den Teilwerten zeigt der Richter die Erscheinung in Teilen (`schauTeilpunkte`).
+     */
+    wertung?: { readonly korridor: Korridor; readonly basiswert: number; readonly rauschen: number; readonly werte: Readonly<Record<string, number>> };
   }
 
   let {
@@ -40,12 +43,17 @@
   }: Props = $props();
 
   /** Beispiel für die Entwicklerseite: ein Drache mit Basiswert 70. */
-  const BEISPIEL = { korridor: korridor(70, 50), basiswert: 70, rauschen: 0 };
+  const BEISPIEL = {
+    korridor: korridor(70, 50), basiswert: 70, rauschen: 0,
+    werte: { standardtreue: 75, glanz: 80, symmetrie: 85, seltenheit: 20, gelassenheit: 50, praesentation: 40 },
+  };
   const w = $derived(wertung ?? BEISPIEL);
   /** Richterpunkte bei einer Leistung p – genau so rechnet der Kern das Ergebnis. */
   const punkteBei = $derived((p: number) => schauErgebnis(w.korridor, w.basiswert, w.rauschen, p));
 
-  const programm = $derived(erzeugeProgramm({ aussehen, werte, seed, richter, richterKennung, staerken }));
+  /** Erscheinung in Teilen, wie der Richter sie vor der ersten Runde zeigt; zusammen genau `punkteBei(0)`. */
+  const erscheinungTeile = $derived(schauTeilpunkte(w.werte, punkteBei(0)));
+  const programm = $derived(erzeugeProgramm({ aussehen, werte, seed, richter, richterKennung, staerken, erscheinungTeile: erscheinungTeile.length }));
   const unruheText = $derived(
     programm.unruhe < 0.2 ? 'gelassen' : programm.unruhe < 0.5 ? 'etwas unruhig' : programm.unruhe < 0.8 ? 'unruhig' : 'sehr unruhig',
   );
@@ -149,7 +157,7 @@
     </div>
   {/snippet}
   {#snippet spiel(beenden)}
-    <SchauSpiel {programm} {sprite} {richterBild} {seed} {punkteBei} {testmodus} {haltBei} onfertig={beenden} />
+    <SchauSpiel {programm} {sprite} {richterBild} {seed} {punkteBei} {erscheinungTeile} {testmodus} {haltBei} onfertig={beenden} />
   {/snippet}
   {#snippet details(e)}
     <dl class="steckbrief">

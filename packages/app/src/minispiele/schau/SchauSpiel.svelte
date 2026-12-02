@@ -26,11 +26,12 @@
     simuliereEingaben,
     werteRhythmusAus,
     werteSchauAus,
+    erscheinungsphase,
     wertungspause,
   } from './logik.ts';
-  import { ergebnisText } from '@drachen/kern';
+  import { type SchauTeil, ergebnisText } from '@drachen/kern';
   import Tafel from '../Tafel.svelte';
-  import { BREITE, HOEHE, type RichterBild, type Sprite, richterSatz, zeichneSchau } from './zeichnen.ts';
+  import { BREITE, ERSCHEINUNG_TEIL, HOEHE, type RichterBild, type Sprite, punkteText, richterSatz, zeichneSchau } from './zeichnen.ts';
 
   interface Props {
     programm: Programm;
@@ -40,12 +41,14 @@
     seed: number;
     /** Richterpunkte bei einer Leistung p (`schauErgebnis` des Kerns). */
     punkteBei: (p: number) => number;
+    /** Erscheinung in Teilen (`schauTeilpunkte`); der Richter zeigt sie vor der ersten Runde einzeln. */
+    erscheinungTeile?: readonly { readonly teil: SchauTeil; readonly punkte: number }[];
     testmodus?: Testmodus;
     haltBei?: number;
     onfertig: (ergebnis: MinispielErgebnis) => void;
   }
 
-  let { programm, sprite, richterBild, seed, punkteBei, testmodus, haltBei, onfertig }: Props = $props();
+  let { programm, sprite, richterBild, seed, punkteBei, erscheinungTeile = [], testmodus, haltBei, onfertig }: Props = $props();
 
   let canvas = $state<HTMLCanvasElement | null>(null);
 
@@ -63,8 +66,12 @@
   const erscheinung = untrack(() => punkteBei(0));
   let stande = $state<number[]>([]);
   const gesamt = $derived(stande.at(-1) ?? erscheinung);
-  const letzteRunde = $derived(stande.length > 0 ? stande.at(-1)! - (stande.at(-2) ?? erscheinung) : null);
-  const zehntel = (x: number): string => `${x < -0.05 ? '−' : '+'}${Math.abs(x).toFixed(1).replace('.', ',')}`;
+  /** Zuwachs je fertiger Runde – das Schild, das der Richter in der Wertungspause hochhält. */
+  const rundenPunkte = $derived(stande.map((x, r) => x - (stande[r - 1] ?? erscheinung)));
+  /** Die Gesamttafel erscheint erst, wenn der Richter die Erscheinung verkündet und sein Schild gesenkt hat. */
+  const erscheinungVerkuendet = $derived(zeit >= programm.erscheinung.ende);
+  /** Zuletzt angesagter Schritt der Erscheinung (Teil-Index, `-1` für die Summe), damit jede Ansage einmal kommt. */
+  let erscheinungAngesagt: number | null = null;
 
   // Nicht reaktiv: Daten für die Bildschleife
   const druecke: number[] = [];
@@ -168,6 +175,18 @@
       }
     }
 
+    // Erscheinung: Der Richter sagt, was er bewertet, und hebt das Schild
+    const ersch = erscheinungsphase(programm, t);
+    const schritt = ersch ? (ersch.schritt.art === 'teil' ? ersch.schritt.teil : -1) : null;
+    if (schritt !== null && schritt !== erscheinungAngesagt) {
+      erscheinungAngesagt = schritt;
+      const teil = schritt >= 0 ? erscheinungTeile[schritt] : undefined;
+      ansage = teil
+        ? `${programm.richter.name}: ${ERSCHEINUNG_TEIL[teil.teil].name} – ${punkteText(teil.punkte)} Punkte.`
+        : `${programm.richter.name}: Erscheinung ${punkteText(erscheinung)} Punkte. Gleich geht es los.`;
+      taktgeber.klick(0, 'moment');
+    }
+
     // Momente
     const neuerMoment = programm.momente.findIndex((m) => t >= m.beginn && t < m.beginn + m.dauer + SCHAU.momentPause);
     if (neuerMoment !== momentIndex) {
@@ -220,6 +239,8 @@
           wahl: wahlInfo,
           bewegung: !bewegungReduziert(),
           richterBild,
+          erscheinung: { teile: erscheinungTeile, summe: erscheinung },
+          rundenPunkte,
         });
       }
     }
@@ -229,7 +250,7 @@
       const r = stande.length;
       stande = [...stande, punkteBei(pNachRunde(programm, druecke, wahlen.map((x) => x ?? null), r))];
       const weiter = r + 1 < rundenZahl(programm) ? ` Weiter in ${Math.round(SCHAU.wertungPause)} Sekunden.` : '';
-      ansage = `${programm.richter.name}: Runde ${r + 1} bringt ${zehntel(stande[r]! - (stande[r - 1] ?? erscheinung))} Punkte.${weiter}`;
+      ansage = `${programm.richter.name}: Runde ${r + 1} bringt ${punkteText(stande[r]! - (stande[r - 1] ?? erscheinung), true)} Punkte.${weiter}`;
     }
     if (t >= programm.ende && !schleife.beendet) {
       schleife.beenden();
@@ -303,13 +324,10 @@
   {/snippet}
 
   {#snippet ueberlagerung()}
-    <div class="richtertafeln" class:hochgehalten={pause !== null} data-richterpunkte={gesamt}>
-      {#if letzteRunde !== null}
-        {#key stande.length}
-          <Tafel titel="Runde {stande.length}" wert={zehntel(letzteRunde)} ton="rot" stab hoch={pause !== null} haken="runde" />
-        {/key}
+    <div class="richtertafeln" data-richterpunkte={gesamt} data-runde-punkte={rundenPunkte.at(-1) ?? null}>
+      {#if erscheinungVerkuendet}
+        <Tafel titel={stande.length === 0 ? 'Erscheinung' : 'Gesamt'} wert={ergebnisText('schau', gesamt)} haken="gesamt" />
       {/if}
-      <Tafel titel={stande.length === 0 ? 'Erscheinung' : 'Gesamt'} wert={ergebnisText('schau', gesamt)} haken="gesamt" />
     </div>
   {/snippet}
 
@@ -408,11 +426,6 @@
     gap: var(--a2);
     align-items: flex-start;
     pointer-events: none;
-  }
-  /* In der Wertungspause hält der Richter das Schild groß über den Ring */
-  .richtertafeln.hochgehalten {
-    transform: scale(1.35);
-    transform-origin: top right;
   }
   .schau-pause {
     display: flex;

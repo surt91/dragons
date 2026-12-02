@@ -13,7 +13,7 @@ import { fensterAusText } from '../src/lib/fenster.ts';
 import { GESTUET_LAGE, KARTE_BILD, STADT_LAGE, ZIEL_LAGE, kartenAnsicht } from '../src/lib/karte.ts';
 import { feldBeschreibung, feldName, felder, gelaendeDerKarte, spaltenNamen } from '../src/minispiele/kartelesen/ansicht.ts';
 import { bild, istBedarfsbild, istPlatzhalter } from '../src/raeume/bilder.ts';
-import { AUSFLUG_SZENEN_DRACHE, AUSFLUG_SZENEN_GROESSE, ausflugSzeneBild, ausflugSzeneDrache, ausflugSzeneGroesse } from '../src/raeume/ausfluege.ts';
+import { AUSFLUG_SZENEN_DRACHE, AUSFLUG_SZENEN_FIGUR, SZENEN_FIGUR_GRUND, ausflugSzeneBild, ausflugSzeneDrache, ausflugSzeneFigur } from '../src/raeume/ausfluege.ts';
 import { erinnerungAnsicht } from '../src/raeume/trophaeen.ts';
 import { szeneFuer } from '../src/raeume/index.ts';
 
@@ -251,13 +251,19 @@ describe('Szenenbilder (ADR 0032)', () => {
     expect(ausflugSzeneDrache('ruinen-turm')).toBe('ganz');
   });
 
-  it('Größenfaktoren gelten nur für bestehende Szenen mit ganzer Figur und bleiben in vernünftigen Grenzen', () => {
-    for (const [id, faktor] of Object.entries(AUSFLUG_SZENEN_GROESSE)) {
+  it('Größe und Lage der Figur gelten nur für bestehende Szenen mit ganzer Figur und bleiben in vernünftigen Grenzen', () => {
+    for (const [id, f] of Object.entries(AUSFLUG_SZENEN_FIGUR)) {
       expect(AUSFLUG_SZENEN_DRACHE[id], id).toBe('ganz');
-      expect(faktor, id).toBeGreaterThan(0.5);
-      expect(faktor, id).toBeLessThanOrEqual(1.6);
+      const { groesse, links } = ausflugSzeneFigur(id);
+      expect(groesse, id).toBeGreaterThan(0.5);
+      expect(groesse, id).toBeLessThanOrEqual(1.6);
+      expect(links, id).toBeGreaterThanOrEqual(-10);
+      expect(links, id).toBeLessThanOrEqual(40);
+      expect(Object.keys(f).length, id).toBeGreaterThan(0);
     }
-    expect(ausflugSzeneGroesse('post-forsthaus')).toBeGreaterThan(1);
-    expect(ausflugSzeneGroesse('ruinen-turm')).toBe(1);
+    expect(ausflugSzeneFigur('post-forsthaus').groesse).toBeGreaterThan(1);
+    expect(ausflugSzeneFigur('post-forsthaus').links).toBeLessThan(SZENEN_FIGUR_GRUND.links);
+    expect(ausflugSzeneFigur('ruinen-turm')).toEqual(SZENEN_FIGUR_GRUND);
   });
+
 });

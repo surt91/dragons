@@ -125,17 +125,29 @@ export const AUSFLUG_SZENEN_DRACHE: Readonly<Record<string, SzenenDrache>> = {
   'stern-schneise': 'ganz',
 };
 
+/** Abweichende Größe und Lage der ganzen Figur (`'ganz'`) in einer Szene. */
+export interface SzenenFigur {
+  /** Größe gegenüber der Grundgröße (1). */
+  readonly groesse: number;
+  /** Linker Rand der Figur in Prozent der Bildbreite (Grundlage 6). */
+  readonly links: number;
+}
+
+/** Grundgröße und -lage der ganzen Figur, für alle Szenen ohne eigenen Eintrag. */
+export const SZENEN_FIGUR_GRUND: SzenenFigur = { groesse: 1, links: 6 };
+
 /**
- * Größe der ganzen Figur (`'ganz'`) gegenüber der Grundgröße, wo die Kulisse näher herangeht als üblich und der
- * Drache sonst neben Zaun, Tür oder Tier zu klein wirkt. Nicht genannte Szenen behalten die Grundgröße.
+ * Szenen, deren Kulisse näher herangeht als üblich oder deren Bildaufbau eine andere Lage verlangt
+ * (der Drache wirkt sonst neben Zaun, Tür oder Tier zu klein oder steht ungünstig im Bild).
  */
-export const AUSFLUG_SZENEN_GROESSE: Readonly<Record<string, number>> = {
-  'post-forsthaus': 1.25, // Lattenzaun und Hund stehen nah am Betrachter; der Drache soll den Zaun überragen
+export const AUSFLUG_SZENEN_FIGUR: Readonly<Record<string, Partial<SzenenFigur>>> = {
+  // Lattenzaun und Hund stehen nah am Betrachter: Drache überragt den Zaun, steht links und lässt Raum zum Hund
+  'post-forsthaus': { groesse: 1.25, links: -4 },
 };
 
-/** Größenfaktor der ganzen Figur in dieser Ausflugsszene (Grundgröße 1). */
-export function ausflugSzeneGroesse(szeneId: string): number {
-  return AUSFLUG_SZENEN_GROESSE[szeneId] ?? 1;
+/** Größe und Lage der ganzen Figur in dieser Ausflugsszene. */
+export function ausflugSzeneFigur(szeneId: string): SzenenFigur {
+  return { ...SZENEN_FIGUR_GRUND, ...AUSFLUG_SZENEN_FIGUR[szeneId] };
 }
 
 /** Wie der eigene Drache in dieser Ausflugsszene dargestellt wird. */

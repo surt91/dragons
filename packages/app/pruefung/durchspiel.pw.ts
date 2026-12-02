@@ -50,6 +50,7 @@
  * weitergespielt) fährt die CI (`--grep @rauch`, Job `browser` in `.github/workflows/ci.yml`). Die Abschlussprüfung
  * fährt alle Tests.
  */
+import { readFileSync } from 'node:fs';
 import type { Page } from '@playwright/test';
 import { expect, test } from './fixtures.ts';
 import { RAUM_DER_ADRESSE, Spieler } from './spieler.ts';
@@ -1839,4 +1840,117 @@ test('Lehrjahr-Tutorial: beim Gründen wählen, Ziel auf der Bühne, Fortschritt
   await page.locator('[data-einstellung="tutorial"] input').uncheck();
   await s.schliesseAlles();
   pruefe((await s.zaehle('[data-tutorial]')) === 0, 'Tutorial im Menü abgeschaltet');
+});
+
+test('Spielstand-Export und -Import als Vollpaket mit Vorschau und Sicherheitsabfrage', async ({ page }) => {
+  const s = await neuerSpieler(page);
+  await s.gehe(`/?seed=${SEED}#/hof`);
+  pruefe((await s.warteAufFenster((t) => !!t?.startsWith('Willkommen'), 5000))?.startsWith('Willkommen'), 'Einstieg erscheint');
+  pruefe((await s.zaehle('[data-einstieg-laden]')) === 1, 'Einstieg bietet „Spielstand laden …“');
+  await s.foto('spielstand-einstieg');
+  await s.schliesseAlles();
+
+  // Ein Atelier-Porträt (localStorage) und eine Raum-Dekoration (IndexedDB) anlegen
+  const bildDataUrl = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
+  await page.evaluate(async (url) => {
+    localStorage.setItem('drachen:atelier-portraets-v1', JSON.stringify({ D1: url }));
+    const req = indexedDB.open('drachen-atelier-v1', 1);
+    req.onupgradeneeded = () => {
+      if (!req.result.objectStoreNames.contains('deko')) req.result.createObjectStore('deko', { keyPath: 'bildId' });
+    };
+    const db = await new Promise<IDBDatabase>((resolve, reject) => {
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error);
+    });
+    const bytes = Uint8Array.from(atob(url.split(',')[1]!), (c) => c.charCodeAt(0));
+    const tx = db.transaction('deko', 'readwrite');
+    tx.objectStore('deko').put({
+      bildId: 'kontor/kontor-1',
+      aktivId: 'deko-test-1',
+      fassungen: [{ id: 'deko-test-1', bildId: 'kontor/kontor-1', raum: 'kontor', beschreibung: 'Kupfer und Glas', seed: 11, erstelltAm: 1733000000000, blob: new Blob([bytes], { type: 'image/png' }) }],
+    });
+    await new Promise<void>((resolve, reject) => {
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error);
+    });
+    db.close();
+  }, bildDataUrl);
+
+  // Menü → Spielstand: als Vollpaket exportieren
+  await s.taste('m');
+  pruefe((await s.warteAufFenster((t) => t === 'Menü', 3000)) === 'Menü', 'Menü offen');
+  await page.getByRole('tab', { name: 'Spielstand' }).click();
+  const [download] = await Promise.all([
+    page.waitForEvent('download'),
+    page.locator('[data-export-datei]').click(),
+  ]);
+  const pfad = await download.path();
+  pruefe(!!pfad, 'Export-Datei heruntergeladen');
+  const exportInhalt = readFileSync(pfad!, 'utf8');
+  const exportObj = JSON.parse(exportInhalt) as { format: string; atelier: { portraets: Record<string, string>; dekos: unknown[] } };
+  pruefe(exportObj.format === 'drachengestuet-paket', 'Export nutzt das Vollpaket-Format');
+  pruefe(Object.keys(exportObj.atelier.portraets).length === 1, 'Atelier-Porträt im Vollpaket enthalten');
+  pruefe(exportObj.atelier.dekos.length === 1, 'Atelier-Raumdeko im Vollpaket enthalten');
+
+  // Lokale Atelier-Daten leeren und ein anderes Gestüt gründen
+  await page.evaluate(async () => {
+    localStorage.removeItem('drachen:atelier-portraets-v1');
+    const req = indexedDB.open('drachen-atelier-v1', 1);
+    const db = await new Promise<IDBDatabase>((resolve, reject) => {
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error);
+    });
+    const tx = db.transaction('deko', 'readwrite');
+    tx.objectStore('deko').clear();
+    await new Promise<void>((resolve, reject) => { tx.oncomplete = () => resolve(); tx.onerror = () => reject(tx.error); });
+    db.close();
+  });
+
+  await s.gehe(`/?seed=${SEED + 1}&gruenden=1#/hof`);
+  pruefe((await s.warteAufFenster((t) => t === 'Gestüt gründen', 5000)) === 'Gestüt gründen', 'Gründungsfenster offen');
+  pruefe((await s.zaehle('[data-gruenden-laden]')) === 1, 'Gründungsfenster bietet „Spielstand laden …“');
+  await page.locator('[data-feld="name"]').fill('Anderes Gestüt');
+  await page.locator('[data-gruenden-weiter] button').click();
+  pruefe(await s.warteAuf(`document.querySelector('[data-gruenden]')?.dataset.gruenden === 'start'`, 3000), 'Startweg offen');
+  await page.locator('[data-siegeln] button').click();
+  pruefe((await s.warteAufFenster((t) => !!t?.includes('Anderes Gestüt'), 5000))?.includes('Anderes Gestüt'), 'Anderes Gestüt gegründet');
+  await s.schliesseAlles();
+
+  // Menü → Spielstand: Vollpaket wählen → Vorschau & Sicherheitsabfrage prüfen, erst abbrechen, dann übernehmen
+  await s.taste('m');
+  await page.getByRole('tab', { name: 'Spielstand' }).click();
+  await page.locator('[data-fensterschicht] input[type="file"]').setInputFiles(pfad!);
+  pruefe(await s.warteAuf(`!!document.querySelector('[data-import-vorschau]')`, 4000), 'Vorschau & Sicherheitsabfrage erscheint vor dem Überschreiben');
+  pruefe((await s.auswerten<string>(`document.querySelector('[data-import-atelier]')?.textContent ?? ''`)).includes('Drachen-Porträt'), 'Vorschau nennt enthaltene Atelier-Bilder');
+  pruefe((await s.zaehle('[data-import-sichern]')) === 1, 'Sicherheitsabfrage bietet „Erst sichern“');
+  await s.foto('spielstand-import-vorschau');
+
+  // Abbrechen lässt „Anderes Gestüt“ unangetastet
+  await page.locator('[data-import-abbrechen]').click();
+  pruefe((await s.zaehle('[data-import-vorschau]')) === 0, 'Vorschau geschlossen nach Abbrechen');
+  pruefe((await s.fensterText()).includes('Anderes Gestüt'), 'Nach Abbrechen bleibt der laufende Stand erhalten');
+
+  // Erneut wählen und bestätigen → alter Stand + Atelier-Bilder wieder da
+  await page.locator('[data-fensterschicht] input[type="file"]').setInputFiles(pfad!);
+  pruefe(await s.warteAuf(`!!document.querySelector('[data-import-bestaetigen]')`, 4000), 'Bestätigen-Knopf sichtbar');
+  await page.locator('[data-import-bestaetigen]').click();
+  pruefe((await s.warteAufMeldung('geladen', 5000)).includes('Atelier-Bildern geladen'), 'Import-Meldung bestätigt Atelier-Bilder');
+
+  const wieder = await page.evaluate(async () => {
+    const portraets = JSON.parse(localStorage.getItem('drachen:atelier-portraets-v1') ?? '{}') as Record<string, string>;
+    const req = indexedDB.open('drachen-atelier-v1', 1);
+    const db = await new Promise<IDBDatabase>((resolve, reject) => {
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error);
+    });
+    const tx = db.transaction('deko', 'readonly');
+    const alle = await new Promise<unknown[]>((resolve, reject) => {
+      const r = tx.objectStore('deko').getAll();
+      r.onsuccess = () => resolve(r.result);
+      r.onerror = () => reject(r.error);
+    });
+    db.close();
+    return { portraets: Object.keys(portraets).length, dekos: alle.length };
+  });
+  pruefe(wieder.portraets === 1 && wieder.dekos === 1, `Atelier-Bilder wiederhergestellt (${JSON.stringify(wieder)})`);
 });

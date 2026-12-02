@@ -1,9 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { Spielfehler, beendeWoche, neuesSpiel, setzeAssistenzmodus } from '@drachen/kern';
+import { Spielfehler, beendeWoche, neuesSpiel, serialisiere, setzeAssistenzmodus } from '@drachen/kern';
 import {
   SPEICHER_GRENZE, SPEICHER_SCHLUESSEL, SPEICHER_WARNSCHWELLE, type Speicher, dateiname, fehlerText, ladeSpielstand,
   speicherAuslastung, speichereSpielstand, spielstandAusDatei,
 } from '../src/lib/speicher.ts';
+import {
+  PAKET_FORMAT, PAKET_VERSION, blobZuDataUrl, dataUrlZuBlob, erzeugeSpielstandPaket, leseSpielstandPaket, paketVorschau,
+} from '../src/lib/spielstand-paket.ts';
+import type { BildDekoDatensatz } from '../src/lib/atelier-speicher.ts';
 
 /** Speicher im Arbeitsspeicher; optional mit Kapazitätsgrenze wie ein voller localStorage. */
 function speicher(grenze = Infinity): Speicher & { daten: Map<string, string> } {
@@ -123,5 +127,138 @@ describe('Speicher-Füllstandswarnung (speicherAuslastung)', () => {
     expect(a.bytes).toBe(18);
     expect(a.anteil).toBeCloseTo(0.9, 6);
     expect(a.warnung).toBe(true);
+  });
+});
+
+describe('Spielstand-Vollpaket (Export, Import, Rückwärtskompatibilität, Vorschau)', () => {
+  it('exportiert Spielstand samt Wappen, Atelier-Porträts und Raum-Dekos und liest alles verlustfrei wieder ein', async () => {
+    const stand = neuesSpiel(42, {
+      gestuetName: 'Falkenhorst',
+      zuechter: 'Elena',
+      wappen: { feld: 'nachtblau', figur: 'gold', symbol: 'stern' },
+    });
+    const bildBytes = new Uint8Array([0x52, 0x49, 0x46, 0x46, 0x10, 0x20, 0x30, 0x40, 0xff, 0x00, 0xab]);
+    const blob = new Blob([bildBytes], { type: 'image/webp' });
+    const portraetUrl = await blobZuDataUrl(new Blob([new Uint8Array([1, 2, 3, 4])], { type: 'image/png' }));
+    const dekos: BildDekoDatensatz[] = [
+      {
+        bildId: 'kontor/kontor-2',
+        aktivId: 'd1',
+        fassungen: [
+          {
+            id: 'd1',
+            bildId: 'kontor/kontor-2',
+            raum: 'kontor',
+            beschreibung: 'Kupfer und buntes Glas',
+            seed: 77,
+            erstelltAm: 1733000000000,
+            blob,
+          },
+          {
+            id: 'd2',
+            bildId: 'kontor/kontor-2',
+            raum: 'kontor',
+            beschreibung: 'Dunkles Holz',
+            seed: 88,
+            erstelltAm: 1733000010000,
+            blob: new Blob([new Uint8Array([9, 8, 7])], { type: 'image/webp' }),
+          },
+        ],
+      },
+    ];
+
+    const exportZeit = new Date('2026-12-02T11:30:00.000Z');
+    const json = await erzeugeSpielstandPaket(stand, { portraets: { D1: portraetUrl }, dekos }, exportZeit);
+    const roh = JSON.parse(json) as { format: string; paketVersion: number };
+    expect(roh.format).toBe(PAKET_FORMAT);
+    expect(roh.paketVersion).toBe(PAKET_VERSION);
+
+    const gelesen = leseSpielstandPaket(json);
+    expect(gelesen.format).toBe('paket');
+    expect(gelesen.stand).toEqual(stand);
+    expect(gelesen.exportiertAm).toBe('2026-12-02T11:30:00.000Z');
+    if (gelesen.format !== 'paket') throw new Error('Paket erwartet');
+    expect(gelesen.atelier.portraets).toEqual({ D1: portraetUrl });
+    expect(gelesen.atelier.dekos).toHaveLength(1);
+    expect(gelesen.atelier.dekos[0]!.aktivId).toBe('d1');
+    expect(gelesen.atelier.dekos[0]!.fassungen).toHaveLength(2);
+    const wiederBytes = new Uint8Array(await gelesen.atelier.dekos[0]!.fassungen[0]!.blob.arrayBuffer());
+    expect(Array.from(wiederBytes)).toEqual(Array.from(bildBytes));
+    expect(gelesen.atelier.dekos[0]!.fassungen[0]!.blob.type).toBe('image/webp');
+
+    // Auch spielstandAusDatei liest das Vollpaket transparent ein.
+    expect(spielstandAusDatei(json)).toEqual(stand);
+
+    // Vorschau fasst Gestüt, Wappen, Bestand und Atelier-Umfang zusammen.
+    const vorschau = paketVorschau(gelesen);
+    expect(vorschau).toMatchObject({
+      format: 'paket',
+      gestuetName: 'Falkenhorst',
+      zuechter: 'Elena',
+      wappen: { feld: 'nachtblau', figur: 'gold', symbol: 'stern' },
+      portraets: 1,
+      dekoRaeume: 1,
+      dekoFassungen: 2,
+      exportiertAm: '2026-12-02T11:30:00.000Z',
+    });
+  });
+
+  it('bleibt rückwärtskompatibel zu älteren reinen Spielstand-JSONs ohne Atelier-Paket', () => {
+    const stand = neuesSpiel(19, { gestuetName: 'Altgestüt' });
+    const altJson = serialisiere(stand);
+    const gelesen = leseSpielstandPaket(altJson);
+    expect(gelesen.format).toBe('spielstand');
+    expect(gelesen.atelier).toBeNull();
+    expect(gelesen.exportiertAm).toBeNull();
+    expect(gelesen.stand).toEqual(stand);
+
+    const vorschau = paketVorschau(gelesen);
+    expect(vorschau.format).toBe('spielstand');
+    expect(vorschau.gestuetName).toBe('Altgestüt');
+    expect(vorschau.portraets).toBe(0);
+    expect(vorschau.dekoRaeume).toBe(0);
+  });
+
+  it('weist ungültige Dateien, neuere Paket-Versionen und ungültige Data-URLs sauber ab bzw. filtert sie', () => {
+    expect(() => leseSpielstandPaket('kein json')).toThrow(Spielfehler);
+    expect(() => leseSpielstandPaket('[]')).toThrow(Spielfehler);
+    expect(() => leseSpielstandPaket(JSON.stringify({
+      format: PAKET_FORMAT, paketVersion: PAKET_VERSION + 1, spielstand: {},
+    }))).toThrow(/neuer/);
+    expect(() => leseSpielstandPaket(JSON.stringify({
+      format: PAKET_FORMAT, paketVersion: PAKET_VERSION,
+    }))).toThrow(Spielfehler);
+
+    expect(dataUrlZuBlob('data:text/html;base64,PGgxPg==')).toBeNull();
+    expect(dataUrlZuBlob('kein-bild')).toBeNull();
+
+    // Ungültige Atelier-Einträge (fremder Raum, falsches Protokoll) werden still verworfen statt zu crashen.
+    const stand = neuesSpiel(5);
+    const halbKaputt = JSON.stringify({
+      format: PAKET_FORMAT,
+      paketVersion: PAKET_VERSION,
+      exportiertAm: '2026-12-02T10:00:00.000Z',
+      spielstand: JSON.parse(serialisiere(stand)),
+      atelier: {
+        portraets: { D1: 'https://boese.example/x.png', D2: 'data:image/png;base64,AQID' },
+        dekos: [
+          {
+            bildId: 'kontor/kontor-2',
+            aktivId: 'unbekannt',
+            fassungen: [
+              { id: 'gut', bildId: 'kontor/kontor-2', raum: 'kontor', beschreibung: 'ok', seed: 1, erstelltAm: 1, dataUrl: 'data:image/webp;base64,AQID' },
+              { id: 'falsch', bildId: 'kontor/kontor-2', raum: 'mond', beschreibung: 'nein', seed: 2, erstelltAm: 2, dataUrl: 'data:image/webp;base64,AQID' },
+            ],
+          },
+        ],
+      },
+    });
+    const gelesen = leseSpielstandPaket(halbKaputt);
+    expect(gelesen.format).toBe('paket');
+    if (gelesen.format !== 'paket') throw new Error('Paket erwartet');
+    expect(gelesen.atelier.portraets).toEqual({ D2: 'data:image/png;base64,AQID' });
+    expect(gelesen.atelier.dekos).toHaveLength(1);
+    expect(gelesen.atelier.dekos[0]!.aktivId).toBeNull();
+    expect(gelesen.atelier.dekos[0]!.fassungen.map((f) => f.id)).toEqual(['gut']);
   });
 });

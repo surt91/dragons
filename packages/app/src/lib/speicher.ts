@@ -3,6 +3,7 @@
  * Das Format selbst (Version, Migrationen, Prüfung) liefert der Kern: `serialisiere`/`deserialisiere`.
  */
 import { type Spielstand, Spielfehler, deserialisiere, kalender, serialisiere } from '@drachen/kern';
+import { leseSpielstandPaket } from './spielstand-paket.ts';
 
 export const SPEICHER_SCHLUESSEL = 'drachengestuet.spielstand.v1';
 /** Angenommene Obergrenze des Browserspeichers (5 MB). */
@@ -104,9 +105,9 @@ export function speichereSpielstand(speicher: Speicher, stand: Spielstand): stri
   }
 }
 
-/** Liest einen Spielstand aus einer Datei (Text). Wirft `Spielfehler` mit lesbarer Meldung. */
+/** Liest einen Spielstand aus einer Datei (reiner Spielstand oder Vollpaket). Wirft `Spielfehler` mit lesbarer Meldung. */
 export function spielstandAusDatei(text: string): Spielstand {
-  return deserialisiere(text);
+  return leseSpielstandPaket(text).stand;
 }
 
 /** Dateiname für den Export, z. B. „drachengestuet-aschenhorst-j1-w03.json“. */

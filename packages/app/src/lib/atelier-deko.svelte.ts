@@ -5,7 +5,8 @@
  * Raum-Dekorationen; räumt alte Object-URLs sauber frei.
  */
 import {
-  type BildDekoDatensatz, type MusterbuchFassung, ladeAlleDekos, loescheFassung, setzeAktiveFassung, speichereFassung,
+  type BildDekoDatensatz, type MusterbuchFassung, ersetzeAlleDekos, ladeAlleDekos, loescheFassung, setzeAktiveFassung,
+  speichereFassung,
 } from './atelier-speicher.ts';
 
 class AtelierDekoZustand {
@@ -69,6 +70,28 @@ class AtelierDekoZustand {
   async entferneFassung(bildId: string, fassungId: string): Promise<void> {
     const satz = await loescheFassung(bildId, fassungId);
     this.aktualisiere(bildId, satz);
+  }
+
+  /** Ersetzt alle gespeicherten Raum-Dekorationen (z. B. nach dem Import eines Vollpakets) und aktualisiert alle Object-URLs live. */
+  async ersetzeAlle(saetze: readonly BildDekoDatensatz[]): Promise<boolean> {
+    const ok = await ersetzeAlleDekos(saetze);
+    for (const url of Object.values(this.aktiveUrls)) URL.revokeObjectURL(url);
+    const urls: Record<string, string> = {};
+    const neuSaetze: Record<string, BildDekoDatensatz> = {};
+    if (ok) {
+      for (const d of saetze) {
+        if (d.fassungen.length === 0) continue;
+        const aktivId = d.aktivId !== null && d.fassungen.some((f) => f.id === d.aktivId) ? d.aktivId : null;
+        const sauber: BildDekoDatensatz = { bildId: d.bildId, aktivId, fassungen: d.fassungen };
+        neuSaetze[d.bildId] = sauber;
+        const aktiv = aktivId ? sauber.fassungen.find((f) => f.id === aktivId) : null;
+        if (aktiv) urls[d.bildId] = URL.createObjectURL(aktiv.blob);
+      }
+    }
+    this.geladen = true;
+    this.datensaetze = neuSaetze;
+    this.aktiveUrls = urls;
+    return ok;
   }
 }
 

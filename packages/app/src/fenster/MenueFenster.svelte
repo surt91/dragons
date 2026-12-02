@@ -7,16 +7,20 @@
   import { SCHWIERIGKEIT_NAME, setzeAssistenzmodus, setzeOhneAbschied, urkundeVon } from '@drachen/kern';
   import Gruendungsurkunde from '../lib/komponenten/Gruendungsurkunde.svelte';
   import Fenster from './Fenster.svelte';
+  import SpielstandImportTeil from './SpielstandImportTeil.svelte';
   import Piktogramm from '../lib/komponenten/Piktogramm.svelte';
   import Info from '../lib/komponenten/Info.svelte';
+  import { atelierDeko } from '../lib/atelier-deko.svelte.ts';
+  import { ladePortraets } from '../lib/bildserver.ts';
   import { einstellungen } from '../lib/einstellungen.svelte.ts';
   import { spiel } from '../lib/spiel.svelte.ts';
   import { tutorial } from '../lib/tutorial.svelte.ts';
   import { oberflaeche } from '../lib/oberflaeche.svelte.ts';
   import type { FensterAuftrag, RaumId } from '../lib/fenster.ts';
-  import { datumText } from '../lib/texte.ts';
+  import { anzahl, datumText } from '../lib/texte.ts';
   import { raumSichtbar } from '../raeume/index.ts';
-  import { speichereAlsDatei } from '../lib/datei.ts';
+  import { pruefeImportDatei, speichereAlsDatei } from '../lib/datei.ts';
+  import type { GelesenesPaket } from '../lib/spielstand-paket.ts';
 
   let { schliessen }: { schliessen: () => void } = $props();
   const s = $derived(spiel.stand);
@@ -24,7 +28,11 @@
   let neuFragen = $state(false);
   const urkunde = $derived(urkundeVon(s));
   let dateiFeld = $state<HTMLInputElement | null>(null);
+  let exportiert = $state(false);
+  let importVorschau = $state.raw<{ paket: GelesenesPaket; dateiname: string } | null>(null);
   const zeit = new Intl.DateTimeFormat('de-DE', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+  const atelierPortraets = $derived(reiter === 'spielstand' ? Object.keys(ladePortraets()).length : 0);
+  const atelierDekos = $derived(Object.keys(atelierDeko.datensaetze).length);
 
   const FUNKTIONEN: { raum: RaumId; ort: string; eintraege: { name: string; fenster: FensterAuftrag }[] }[] = [
     { raum: 'hof', ort: 'Übersicht', eintraege: [
@@ -85,13 +93,20 @@
     oberflaeche.oeffne(f);
   }
 
-  const exportieren = speichereAlsDatei;
+  async function exportieren(): Promise<void> {
+    exportiert = true;
+    try {
+      await speichereAlsDatei();
+    } finally {
+      exportiert = false;
+    }
+  }
 
   async function importieren(e: Event & { currentTarget: HTMLInputElement }): Promise<void> {
     const datei = e.currentTarget.files?.[0];
     e.currentTarget.value = '';
     if (!datei) return;
-    if (spiel.ladeAusText(await datei.text())) oberflaeche.betrete('hof');
+    importVorschau = await pruefeImportDatei(datei);
   }
 
   /** Neues Spiel: „Gestüt gründen“ öffnen; der laufende Stand bleibt, bis die neue Urkunde gesiegelt ist. */
@@ -166,12 +181,24 @@
     </div>
   {:else if reiter === 'spielstand'}
     {#if spiel.demo}<p><strong>Vorführstand: wird nicht gespeichert.</strong></p>
-    {:else}<p>Automatisch gespeichert{#if spiel.gesichert} um {zeit.format(spiel.gesichert)} Uhr{/if}.</p>{/if}
+    {:else}<p>Automatisch gespeichert{spiel.gesichert ? ` um ${zeit.format(spiel.gesichert)} Uhr` : ''}.</p>{/if}
+    <h3>Sicherung als Datei<Info von="spielstandSicherung" /></h3>
+    {#if atelierPortraets > 0 || atelierDekos > 0}
+      <p class="klein leise">Im Paket enthalten: Spielstand, Wappen{#if atelierPortraets > 0}, {anzahl(atelierPortraets, 'Atelier-Porträt', 'Atelier-Porträts')}{/if}{#if atelierDekos > 0}, {anzahl(atelierDekos, 'umdekorierter Raum', 'umdekorierte Räume')}{/if}.</p>
+    {/if}
     <div class="reihe">
-      <button class="knopf" type="button" onclick={exportieren}><Piktogramm name="herunterladen" /> Als Datei speichern</button>
-      <button class="knopf leise" type="button" onclick={() => dateiFeld?.click()}><Piktogramm name="laden" /> Aus Datei laden …</button>
+      <button class="knopf" type="button" disabled={exportiert} onclick={exportieren} data-export-datei><Piktogramm name="herunterladen" /> {exportiert ? 'Wird gesichert …' : 'Als Datei speichern'}</button>
+      <button class="knopf leise" type="button" onclick={() => dateiFeld?.click()} data-import-datei><Piktogramm name="laden" /> Aus Datei laden …</button>
       <input bind:this={dateiFeld} class="unsichtbar" type="file" accept=".json,application/json" tabindex="-1" aria-hidden="true" onchange={importieren} />
     </div>
+    {#if importVorschau}
+      <SpielstandImportTeil
+        paket={importVorschau.paket}
+        dateiname={importVorschau.dateiname}
+        onabbrechen={() => (importVorschau = null)}
+        ongeladen={() => { importVorschau = null; oberflaeche.betrete('hof'); }}
+      />
+    {/if}
     <h3>Gründungsurkunde<Info von="gruendungsurkunde" /></h3>
     <Gruendungsurkunde {...urkunde} />
     <h3>Vorbereitete Spielstände</h3>

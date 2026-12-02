@@ -14,12 +14,16 @@
   } from '@drachen/kern';
   import Fenster from './Fenster.svelte';
   import GruendungsmarktTeil from './GruendungsmarktTeil.svelte';
+  import SpielstandImportTeil from './SpielstandImportTeil.svelte';
   import WappenWahlTeil from './WappenWahlTeil.svelte';
   import WerkstattTeil from './WerkstattTeil.svelte';
   import Aktionsknopf from '../lib/komponenten/Aktionsknopf.svelte';
   import Gruendungsurkunde from '../lib/komponenten/Gruendungsurkunde.svelte';
   import Info from '../lib/komponenten/Info.svelte';
+  import Piktogramm from '../lib/komponenten/Piktogramm.svelte';
+  import { pruefeImportDatei } from '../lib/datei.ts';
   import type { GruendenSchritt } from '../lib/fenster.ts';
+  import type { GelesenesPaket } from '../lib/spielstand-paket.ts';
   import { GRUENDUNGSWEG_INFO, GRUENDUNGSWEG_SATZ, gradSatz, gradSpielSatz } from '../lib/gruendung.ts';
   import { oberflaeche } from '../lib/oberflaeche.svelte.ts';
   import { zufallsSeed } from '../lib/speicher.ts';
@@ -42,6 +46,8 @@
   let wappen = $state<Wappen>(WAPPEN_VORGABE);
   let ohneAbschied = $state(false);
   let mitTutorial = $state(false);
+  let dateiFeld = $state<HTMLInputElement | null>(null);
+  let importVorschau = $state.raw<{ paket: GelesenesPaket; dateiname: string } | null>(null);
   let gewaehlt = $state<string[]>([]);
   let paar = $state.raw<GruenderPaar>([wildtypEntwurf('funkendrache', 'weiblich', seed % 2 ** 31), wildtypEntwurf('funkendrache', 'maennlich', (seed * 31 + 7) % 2 ** 31)]);
 
@@ -129,15 +135,30 @@
     if (erster) oberflaeche.oeffne({ art: 'einstieg' });
   }
 
+  async function dateiGewaehlt(e: Event & { currentTarget: HTMLInputElement }): Promise<void> {
+    const datei = e.currentTarget.files?.[0];
+    e.currentTarget.value = '';
+    if (!datei) return;
+    importVorschau = await pruefeImportDatei(datei);
+  }
+
   /** Startwege mit eigenem Schritt; der klassische Start wird gleich gesiegelt. */
   const GRUENDUNGSWEG_EIGENER_SCHRITT = { klassisch: null, markt: 'markt', werkstatt: 'werkstatt' } as const satisfies Record<Gruendungsweg, GruendenSchritt | null>;
   /** Für das erste Spiel empfohlen. */
   const EMPFOHLEN = { klassisch: true, markt: false, werkstatt: false } as const satisfies Record<Gruendungsweg, boolean>;
 </script>
 
-<Fenster art="blatt" schnitt="spalten" titel={TITEL[schritt]} breite={BREITE[schritt]} untertitel={schritt === 'urkunde' ? undefined : `${name.trim() || '…'} · ${SCHWIERIGKEIT_NAME[grad]}`} onschliessen={abbrechen}>
+<Fenster art="blatt" schnitt={importVorschau ? undefined : 'spalten'} titel={TITEL[schritt]} breite={BREITE[schritt]} untertitel={schritt === 'urkunde' ? undefined : `${name.trim() || '…'} · ${SCHWIERIGKEIT_NAME[grad]}`} onschliessen={abbrechen}>
   <div data-gruenden={schritt} data-voreinstellung={grad} data-startweg={weg}>
-    {#if schritt === 'urkunde'}
+    {#if importVorschau}
+      <SpielstandImportTeil
+        paket={importVorschau.paket}
+        dateiname={importVorschau.dateiname}
+        ohneAktuellenStand={spiel.gruendungAnbieten}
+        onabbrechen={() => (importVorschau = null)}
+        ongeladen={() => { importVorschau = null; oberflaeche.betrete('hof'); }}
+      />
+    {:else if schritt === 'urkunde'}
       <div class="gruenden-urkunde">
         <div class="gruenden-formular" data-schnittspalte>
           <label class="feld"><span>Name des Gestüts<Info von="zwingername" /></span>
@@ -194,12 +215,18 @@
       <WerkstattTeil {grad} {seed} bind:paar />
     {/if}
   </div>
+  <input bind:this={dateiFeld} class="unsichtbar" type="file" accept=".json,application/json" tabindex="-1" aria-hidden="true" onchange={dateiGewaehlt} />
   {#snippet fuss()}
-    <button type="button" class="knopf leise" onclick={zurueck}>{schritt === 'urkunde' ? 'Abbrechen' : 'Zurück'}</button>
-    {#if knopf === 'weiter'}
-      <span data-gruenden-weiter><Aktionsknopf grund={weiterGrund} onclick={weiter}>Weiter</Aktionsknopf></span>
-    {:else}
-      <span data-siegeln><Aktionsknopf {grund} onclick={siegeln}>Gestüt gründen</Aktionsknopf></span>
+    {#if !importVorschau}
+      {#if schritt === 'urkunde'}
+        <button type="button" class="knopf leise" onclick={() => dateiFeld?.click()} data-gruenden-laden><Piktogramm name="laden" /> Spielstand laden …</button>
+      {/if}
+      <button type="button" class="knopf leise" onclick={zurueck}>{schritt === 'urkunde' ? 'Abbrechen' : 'Zurück'}</button>
+      {#if knopf === 'weiter'}
+        <span data-gruenden-weiter><Aktionsknopf grund={weiterGrund} onclick={weiter}>Weiter</Aktionsknopf></span>
+      {:else}
+        <span data-siegeln><Aktionsknopf {grund} onclick={siegeln}>Gestüt gründen</Aktionsknopf></span>
+      {/if}
     {/if}
   {/snippet}
 </Fenster>

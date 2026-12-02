@@ -134,3 +134,38 @@ export async function loescheFassung(bildId: string, fassungId: string): Promise
   }
   return fassungen.length === 0 ? null : neu;
 }
+
+/** Ersetzt alle gespeicherten Deko-Datensätze atomar (für den Import eines Spielstand-Pakets). */
+export async function ersetzeAlleDekos(saetze: readonly BildDekoDatensatz[]): Promise<boolean> {
+  const db = await oeffneDb();
+  if (!db) return saetze.length === 0;
+  try {
+    await new Promise<void>((resolve, reject) => {
+      const tx = db.transaction(STORE_DEKO, 'readwrite');
+      const store = tx.objectStore(STORE_DEKO);
+      store.clear();
+      for (const satz of saetze) {
+        const fassungen: MusterbuchFassung[] = satz.fassungen.slice(0, MAX_FASSUNGEN_JE_BILD).map((f) => ({
+          id: f.id,
+          bildId: f.bildId,
+          raum: f.raum,
+          beschreibung: f.beschreibung,
+          seed: f.seed,
+          erstelltAm: f.erstelltAm,
+          blob: f.blob,
+        }));
+        if (fassungen.length === 0) continue;
+        const aktivId = satz.aktivId !== null && fassungen.some((f) => f.id === satz.aktivId) ? satz.aktivId : null;
+        store.put({ bildId: satz.bildId, aktivId, fassungen } satisfies BildDekoDatensatz);
+      }
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error ?? new Error('IndexedDB-Fehler'));
+      tx.onabort = () => reject(tx.error ?? new Error('IndexedDB-Abbruch'));
+    });
+    return true;
+  } catch {
+    return false;
+  } finally {
+    db.close();
+  }
+}

@@ -97,6 +97,23 @@ export function entfernePortraet(drachenId: string): void {
   s.setItem(PORTRAET_SCHLUESSEL, JSON.stringify(alle));
 }
 
+/** Ersetzt alle lokal gespeicherten Drachen-Porträts (z. B. beim Import eines Spielstand-Pakets). Liefert `false`, wenn der Speicher voll ist. */
+export function ersetzePortraets(portraets: Readonly<Record<string, string>>): boolean {
+  const s = speicher();
+  if (!s) return true;
+  const sauber: Record<string, string> = {};
+  for (const [k, v] of Object.entries(portraets)) {
+    if (typeof v === 'string' && v.startsWith('data:image/')) sauber[k] = v;
+  }
+  try {
+    if (Object.keys(sauber).length === 0) s.removeItem(PORTRAET_SCHLUESSEL);
+    else s.setItem(PORTRAET_SCHLUESSEL, JSON.stringify(sauber));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 /** Prüft die Erreichbarkeit eines ComfyUI-Servers (`GET /system_stats`) und die Qwen-Image-2.1-Fähigkeit. */
 export async function pruefeBildserver(konfig: BildserverKonfig): Promise<PruefErgebnis> {
   const url = serverBasisUrl(konfig.adresse);

@@ -204,13 +204,19 @@ class Spiel {
     return true;
   }
 
+  /** Übernimmt einen geprüften Spielstand (Import oder vorbereiteter Stand) und schließt den Erststart ab. */
+  uebernehmeStand(stand: Spielstand, meldung: string): void {
+    this.stand = stand;
+    this.bericht = null;
+    this.gruendungAnbieten = false;
+    this.einstiegSchliessen();
+    this.melde(meldung, 'erfolg');
+  }
+
   /** Lädt einen Spielstand aus Dateitext (`titel`: Name eines vorbereiteten Stands); bei Fehlern bleibt alles, wie es war. */
   ladeAusText(text: string, titel?: string): boolean {
     try {
-      this.stand = spielstandAusDatei(text);
-      this.bericht = null;
-      this.einstiegSchliessen();
-      this.melde(titel ? `Spielstand „${titel}“ geladen.` : 'Spielstand geladen.', 'erfolg');
+      this.uebernehmeStand(spielstandAusDatei(text), titel ? `Spielstand „${titel}“ geladen.` : 'Spielstand geladen.');
       return true;
     } catch (e) {
       this.melde(`Laden fehlgeschlagen: ${fehlerText(e)}`, 'fehler');

@@ -280,6 +280,7 @@ export const KATALOG = {
   hotspots: e('bedienung', 'Hotspots', 'Alles, was du im Raum anklicken kannst. Taste H hebt alle hervor.'),
   handbuch: e('bedienung', 'Handbuch', 'Alle Erklärungen nach Themen. Du findest es im Regal im Kontor, im Menü und mit Taste B.'),
   drachenbilder: e('bedienung', 'Drachenbilder', 'Drachen und Eier malt dein Browser mit der Grafikkarte. Ist sie gerade nicht erreichbar, fehlen nur die Bilder; das Spiel läuft weiter. „Erneut versuchen“ malt sie neu.'),
+  spielstandSicherung: e('bedienung', 'Spielstand sichern', '„Als Datei speichern“ legt dein Gestüt samt Wappen, gemalten Drachen-Porträts und Raum-Umdekorationen in einer Datei ab. Beim Laden siehst du zuerst eine Vorschau und kannst deinen laufenden Stand vorher sichern.'),
 } as const satisfies Record<string, Eintrag>;
 
 export type InfoSchluessel = keyof typeof KATALOG;

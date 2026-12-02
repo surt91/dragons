@@ -72,14 +72,59 @@ export interface Basiswert {
   readonly handhabung: Handhabung;
 }
 
+/** Teile, aus denen sich der Schauwert und damit die Erscheinung zusammensetzt (ADR 0021). */
+export const SCHAU_TEILE = ['standardtreue', 'glanz', 'symmetrie', 'seltenheit', 'gelassenheit', 'praesentation'] as const;
+export type SchauTeil = (typeof SCHAU_TEILE)[number];
+
+type SchauTeilwerte = { readonly standardtreue: number; readonly glanz: number; readonly symmetrie: number; readonly seltenheit: number; readonly gelassenheit: number };
+
+/**
+ * Beitrag jedes Teils zum Schauwert: die fünf gewichteten Teilwerte und der Präsentationsbonus auf ihre Summe.
+ * Ihre Summe ist der Schauwert.
+ */
+export function schauBeitraege(werte: SchauTeilwerte, praesentation: number): Record<SchauTeil, number> {
+  const roh = {
+    standardtreue: SCHAU.standardtreue * werte.standardtreue,
+    glanz: SCHAU.glanz * werte.glanz,
+    symmetrie: SCHAU.symmetrie * werte.symmetrie,
+    seltenheit: SCHAU.seltenheit * werte.seltenheit,
+    gelassenheit: SCHAU.gelassenheit * werte.gelassenheit,
+  };
+  const summe = roh.standardtreue + roh.glanz + roh.symmetrie + roh.seltenheit + roh.gelassenheit;
+  return { ...roh, praesentation: summe * SCHAU.praesentationBonus * praesentation };
+}
+
 /** Schauwert aus den Teilwerten (ohne Tagesform, Erfahrung und Alter): gewichtete Summe · Präsentationsbonus. */
-export function schauwert(
-  werte: { readonly standardtreue: number; readonly glanz: number; readonly symmetrie: number; readonly seltenheit: number; readonly gelassenheit: number },
-  praesentation: number,
-): number {
-  const b = SCHAU.standardtreue * werte.standardtreue + SCHAU.glanz * werte.glanz + SCHAU.symmetrie * werte.symmetrie
-    + SCHAU.seltenheit * werte.seltenheit + SCHAU.gelassenheit * werte.gelassenheit;
-  return b * (1 + SCHAU.praesentationBonus * praesentation);
+export function schauwert(werte: SchauTeilwerte, praesentation: number): number {
+  const b = schauBeitraege(werte, praesentation);
+  return SCHAU_TEILE.reduce((x, t) => x + b[t], 0);
+}
+
+/**
+ * Die Erscheinung einer Schau (Richterpunkte vor der ersten Runde) aufgeteilt auf ihre Teile: im Verhältnis ihrer
+ * Beiträge zum Schauwert, auf Zehntel so gerundet, dass die Summe genau die Erscheinung ist (Tagesform, Erfahrung,
+ * Alter und Rauschen wirken auf alle Teile gleich). Liest die Werte der Startvorbereitung (`Basiswert.werte`, die
+ * Präsentation 0–100). Teile ohne Beitrag fehlen.
+ */
+export function schauTeilpunkte(werte: Readonly<Record<string, number>>, erscheinung: number): { readonly teil: SchauTeil; readonly punkte: number }[] {
+  const w = (k: string): number => werte[k] ?? 0;
+  const b = schauBeitraege({
+    standardtreue: w('standardtreue'), glanz: w('glanz'), symmetrie: w('symmetrie'), seltenheit: w('seltenheit'), gelassenheit: w('gelassenheit'),
+  }, w('praesentation') / 100);
+  const teile = SCHAU_TEILE.filter((t) => b[t] > 0);
+  const summe = teile.reduce((x, t) => x + b[t], 0);
+  const zehntel = Math.round(erscheinung * 10);
+  if (summe <= 0) return [{ teil: 'standardtreue', punkte: zehntel / 10 }];
+  // Größter Rest: erst abrunden, die fehlenden Zehntel an die Teile mit dem größten Rest
+  const genau = teile.map((t) => (zehntel * b[t]) / summe);
+  const ganz = genau.map(Math.floor);
+  const reihenfolge = genau.map((g, i) => [g - ganz[i]!, i] as const).sort((x, y) => y[0] - x[0] || x[1] - y[1]);
+  const fehlend = zehntel - ganz.reduce((x, y) => x + y, 0);
+  for (let k = 0; k < fehlend; k++) {
+    const i = reihenfolge[k % reihenfolge.length]![1];
+    ganz[i] = ganz[i]! + 1;
+  }
+  return teile.map((teil, i) => ({ teil, punkte: ganz[i]! / 10 }));
 }
 
 const IDEALWERTE = new Map<ArtId, number>();

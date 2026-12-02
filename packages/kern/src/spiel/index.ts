@@ -238,7 +238,7 @@ export {
 } from './standard.ts';
 export {
   basiswert, schauwert, schauIdealwert, korridor, korridorFuer, korridorEinfluesse, gegnerfeld, feldBesetzung, coachP, erwartungP, rennwert, startFahrwerte, startZielwerte, verschiebung,
-  rennGewichte, zielwert, zielwerteVon, zielGewichte, startbedingungen, leistungsbezug, imKorridor, schauErgebnis, type Basiswert, type KorridorEinfluss,
+  rennGewichte, zielwert, zielwerteVon, zielGewichte, startbedingungen, leistungsbezug, imKorridor, schauErgebnis, schauTeilpunkte, schauBeitraege, SCHAU_TEILE, type SchauTeil, type Basiswert, type KorridorEinfluss,
   type Minispielaufgabe, type FeldStarter, gegnerImFeld, kampfgegner, kampfgegnerIndex, kampfBeiP, kampfMitZuegen, startKampfwerte,
   type Kampfgegner, type Kampfgegnerwahl, type Kampfausgang,
 } from './wettbewerb-wertung.ts';

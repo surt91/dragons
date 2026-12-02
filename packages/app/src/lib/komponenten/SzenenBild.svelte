@@ -20,11 +20,13 @@
     alt: string;
     /** Größe relativ zum erwachsenen Tier (0–1); Jungtiere stehen kleiner vor der Kulisse. */
     skala?: number;
+    /** Größenfaktor der ganzen Figur je Szene (`AUSFLUG_SZENEN_GROESSE`), unabhängig vom Alter. */
+    groesse?: number;
     /** Darstellung des Drachen in dieser Szene (`ganz` | `nah` | `ohne`). */
     darstellung?: SzenenDrache;
   }
 
-  let { bildId, aussehen, alt, skala = 1, darstellung = 'ganz' }: Props = $props();
+  let { bildId, aussehen, alt, skala = 1, groesse = 1, darstellung = 'ganz' }: Props = $props();
 
   const dichte = Math.min(2, Math.max(1, globalThis.devicePixelRatio || 1));
   const NAH_MASSE = { breite: 260, hoehe: 280 } as const;
@@ -50,8 +52,8 @@
 <figure class="szenenbild" data-szenenbild={bildId} data-szenen-drache={darstellung}>
   <img class="kulisse" src={bildUrl(bildId)} alt={KULISSE_ALT_ZEIGEN[darstellung] ? alt : ''} draggable="false" />
   {#if darstellung === 'ganz'}
-    <div class="figur" style:--skala={skalaBegrenzt}>
-      <DrachenBild {aussehen} {alt} breite={320} hoehe={240} grund="keiner" bodenschatten={true} />
+    <div class="figur" style:--skala={skalaBegrenzt} style:--groesse={groesse}>
+      <DrachenBild {aussehen} {alt} breite={480} hoehe={360} grund="keiner" bodenschatten={true} />
     </div>
   {:else if darstellung === 'nah'}
     <div class="figur-nah" style:--skala={skalaBegrenzt} data-bild={nahAuftrag.stand}>
@@ -92,9 +94,13 @@
     position: absolute;
     left: 6%;
     bottom: 2%;
-    width: calc(44% * var(--skala, 1));
+    width: calc(44% * var(--skala, 1) * var(--groesse, 1));
     pointer-events: none;
     filter: drop-shadow(0 3px 4px rgb(45 32 16 / 0.3));
+  }
+  /* Die Figur füllt ihre Spalte, auch über die Malgröße hinaus (große Bildschirme, vergrößerte Szenen). */
+  .figur :global(.drachenbild) {
+    width: 100%;
   }
   .figur-nah {
     position: absolute;

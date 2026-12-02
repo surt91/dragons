@@ -29,7 +29,7 @@
   import { spiel } from '../lib/spiel.svelte.ts';
   import { oberflaeche } from '../lib/oberflaeche.svelte.ts';
   import { anzahl } from '../lib/texte.ts';
-  import { ausflugSzeneBild, ausflugSzeneDrache } from '../raeume/ausfluege.ts';
+  import { ausflugSzeneBild, ausflugSzeneDrache, ausflugSzeneGroesse } from '../raeume/ausfluege.ts';
   import { drachenAussehen, kurzname } from '../raeume/hilfen.ts';
   import { briefAbsaetze } from './hilfen.ts';
   import { PROBEN_ART } from '../minispiele/proben.ts';
@@ -125,6 +125,7 @@
             aussehen={drachenAussehen(s, d.id)}
             alt={szenenDrache === 'ohne' && szene ? szene.titel : d.rufname}
             skala={figurSkala}
+            groesse={szene ? ausflugSzeneGroesse(szene.szeneId) : 1}
             darstellung={szenenDrache}
           />
           {#if begegnung}

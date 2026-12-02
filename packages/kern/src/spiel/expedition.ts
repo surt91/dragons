@@ -184,11 +184,12 @@ function aussicht(stand: Spielstand, def: ExpeditionDef, d: Drache, wochen: numb
   const wert = def.probe.werte.reduce((s, w) => s + a[w], 0) / def.probe.werte.length;
   const zuege = wesenZuege(d).filter((z) => def.probe.wesen.includes(z));
   const mehr = Math.max(0, wochen - def.wochen[0]);
+  const versuchsBonus = Math.min(EXPEDITION.maxVersuchsBonus, EXPEDITION.jeVersuch * Math.max(0, versuche));
   const posten: Posten[] = [
     { art: 'werte', was: def.probe.werte.map((x) => ATTRIBUTE.find((y) => y.id === x)?.name ?? x).join(', '), punkte: wert - def.probe.schwierigkeit },
     ...zuege.map((z): Posten => ({ art: 'wesen', was: WESEN_ZUG_NAMEN[z], punkte: EXPEDITION.jeWesen })),
     ...(mehr > 0 ? [{ art: 'dauer' as const, was: `${wochen} Wochen`, punkte: EXPEDITION.jeWocheMehr * mehr }] : []),
-    ...(versuche > 0 ? [{ art: 'versuche' as const, was: versuche === 1 ? 'ein Versuch' : `${versuche} Versuche`, punkte: EXPEDITION.jeVersuch * versuche }] : []),
+    ...(versuchsBonus > 0 ? [{ art: 'versuche' as const, was: versuche === 1 ? 'ein Versuch' : `${versuche} Versuche`, punkte: versuchsBonus }] : []),
   ];
   const ueber = posten.reduce((n, x) => n + x.punkte, 0);
   const [min, max] = EXPEDITION.chance;

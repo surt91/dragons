@@ -77,7 +77,7 @@ export interface ExpeditionDef {
 /**
  * Wie eine Expedition gelingt (verschlankt nach ADR 0037). Punkte = Mittel der Ausprägungen der zählenden Werte, dazu:
  * - je passendem Wesenszug `jeWesen`;
- * - je Woche über der kürzesten Dauer `jeWocheMehr` und je früherem Versuch dieser Expedition `jeVersuch`.
+ * - je Woche über der kürzesten Dauer `jeWocheMehr` und für frühere Versuche `jeVersuch`, gedeckelt bei `maxVersuchsBonus`.
  * Die Chance ist `0,5 + (Punkte − Schwierigkeit) / spanne`, begrenzt auf `chance`. Einschätzung: „leicht“ ab
  * `leichtAb`, „machbar“ ab `machbarAb`, sonst „schwer“.
  *
@@ -92,7 +92,8 @@ export const EXPEDITION = {
   knappErschoepfung: 0.1,
   glaenzendBindung: 2,
   jeWocheMehr: 8,
-  jeVersuch: 10,
+  jeVersuch: 4,
+  maxVersuchsBonus: 4,
   spanne: 40,
   chance: [0.15, 0.95] as readonly [number, number],
   leichtAb: 0.75,

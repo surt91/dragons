@@ -9,7 +9,7 @@ import {
   EXPEDITIONEN, EXPEDITION_IDS, REZEPTE, REZEPT_IDS, WERKBANK_SZENEN, gefertigterGegenstand, type ExpeditionErfolgDef,
   type Spielstand, abenteuerbuch, abenteuerbuchSeite, ausflugsProbe, ausruestung, beginneAusflug, besitztFundstueck, deserialisiere,
   gegenstandsAngebot, geheGeruechtNach, kartelesen, karte, kaufeGegenstand, laufenderAusflug, liesAbenteuerbuchSeite, pruefeAbenteuerbuchSeite,
-  pruefeAusflugswahl, pruefeGegenstandkauf, pruefeGeruechtNachgehen, quelleAlsVoraussetzung, schatzkarte, serialisiere, sichereHinweise, sichtbareInfo, szeneMoeglich,
+  pruefeAusflugswahl, pruefeGegenstandkauf, pruefeGeruechtNachgehen, probenSchwierigkeit, quelleAlsVoraussetzung, schatzkarte, serialisiere, sichereHinweise, sichtbareInfo, szeneMoeglich,
   trophaeenzimmer, waehleImAusflug, wahlAn, wesenZuege, ABENTEUER_IDS, type AbenteuerDef, abenteuerDef, geruechtBezuege, kettenSzenen,
 } from '../../src/index.ts';
 import type { AusflugErgebnisDef, AusflugSzeneDef } from '../../src/spiel/daten/ausfluege.ts';
@@ -521,17 +521,20 @@ describe('Proben in Szenen', () => {
     expect(r.stand.ausfluege.gegenstaende).toEqual([]);
   });
 
-  it('Scheitern ist nie endgültig: mit jedem Versuch wird es leichter, bis es auch ein schwacher Drache allein schafft', () => {
+  it('Fehlversuchs-Erleichterung ist gedeckelt (maxErleichterung) und greift nicht im Grauschwinge-Finale', () => {
     for (const szene of ['reiter-keller', 'krone-klamm']) {
-      for (let seed = 1; seed <= 6; seed++) {
-        const { s, a } = gestuet(seed, 0.25);
-        let versuch = 0;
-        while (versuch < 20 && !waehleImAusflug(probe(s, a, szene, versuch).stand, 0, 'allein').ergebnis.probe!.gelungen) versuch++;
-        expect(versuch, `${szene} ${seed}`).toBeLessThan(8);
-      }
       const { s, a } = gestuet(1, 0.25);
-      expect(probe(s, a, szene, 100).aufgabe).toMatchObject({ schwierigkeit: PROBE.mindestSchwierigkeit });
+      const v0 = probe(s, a, szene, 0).aufgabe;
+      const v1 = probe(s, a, szene, 1).aufgabe;
+      const v100 = probe(s, a, szene, 100).aufgabe;
+      if (v0.art !== 'disziplin' || v1.art !== 'disziplin' || v100.art !== 'disziplin') throw new Error('Disziplinprobe erwartet');
+      expect(v0.schwierigkeit - v1.schwierigkeit).toBe(PROBE.erleichterungJeVersuch);
+      expect(v0.schwierigkeit - v100.schwierigkeit).toBe(PROBE.maxErleichterung);
+      expect(v100.schwierigkeit).toBeGreaterThan(PROBE.mindestSchwierigkeit);
     }
+    // Bodenwert bleibt für sehr leichte Proben gewahrt; mit erlaubt=false gibt es keinen Nachlass.
+    expect(probenSchwierigkeit(12, 1)).toBe(PROBE.mindestSchwierigkeit);
+    expect(probenSchwierigkeit(40, 10, false)).toBe(40);
   });
 
   it('gespielt: das Ergebnis des Minispiels zählt und wird geprüft; ein bester Lauf gelingt auch dem schwachen Drachen beim ersten Mal nicht immer', () => {
@@ -628,9 +631,9 @@ describe('Eine Schatzsuche Schritt für Schritt (Wrack in der Bucht)', () => {
     expect(beginneAusflug(naechsteSaison(s), a, 'kueste').szene.szeneId).not.toMatch(/^wrack/);
   });
 
-  it('ohne Spiel: der Drache sucht allein und findet den Schatz nach wenigen Versuchen', () => {
+  it('ohne Spiel: ein trainierter Drache sucht allein und findet den Schatz nach wenigen Versuchen', () => {
     for (const id of SCHATZSUCHE_IDS) {
-      let { s, a } = gestuet(6);
+      let { s, a } = gestuet(6, 0.8);
       const def: SchatzsucheDef = SCHATZSUCHEN[id];
       const gegenstaende = [...new Set(def.schritte.flatMap((x) => x.braucht ?? []))] as GegenstandId[];
       for (const g of gegenstaende) s = kaufeGegenstand(s, g);
@@ -655,7 +658,7 @@ describe('Ein neugieriger Spieler', () => {
   it('findet mit drei Ausflügen je Jahreszeit alle vier Schätze in wenigen Jahren, nur mit dem, was das Buch zeigt', () => {
     const jahreszeiten: number[] = [];
     for (let seed = 1; seed <= 6; seed++) {
-      let { s, a } = gestuet(seed);
+      let { s, a } = gestuet(seed, 0.8);
       const zufall = erzeugeZufall(seed);
       let n = 0;
       while (SCHATZSUCHE_IDS.some((id) => !besitztFundstueck(s, SCHATZSUCHEN[id].fund)) && n < 60) {

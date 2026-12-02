@@ -283,13 +283,13 @@ describe('Expeditionen', () => {
     const stark = quote(1);
     const schwach = quote(0.2);
     expect(stark).toBeGreaterThan(schwach);
-    // Ein schwacher Drache schafft es nach einigen Versuchen (jeder macht es leichter), auch allein mit der kürzesten Dauer.
+    // Ein passender, trainierter Drache (Funkendrache für Ausdauer/Wendigkeit) schafft es mit genug Zeit in wenigen Versuchen.
     for (let seed = 1; seed <= 8; seed++) {
-      let { s, a } = vorNordklippen(seed, 0.1);
+      let { s, b } = vorNordklippen(seed, 0.75);
       let versuche = 0;
       while (s.expeditionen?.erlebt.nordklippen?.gelungen === undefined && versuche < 12) {
-        s = aendereDrache(s, a, { erschoepfung: 0 });
-        s = bis(brecheAuf(s, 'nordklippen', a, 2), s.woche + 2);
+        s = aendereDrache(s, b, { erschoepfung: 0 });
+        s = bis(brecheAuf(s, 'nordklippen', b, 3), s.woche + 3);
         versuche++;
       }
       expect(versuche, `Seed ${seed}`).toBeLessThan(12);
@@ -454,12 +454,17 @@ describe('Expeditionen: Einflüsse, Güte, Glücksbringer, Wildfang', () => {
     // Mehr Zeit hebt die Aussicht.
     expect(summe(s, 'nordklippen', a, 3) - basis).toBe(EXPEDITION.jeWocheMehr);
     expect(RANG[kandidat(s, 'nordklippen', a, 3).einschaetzung!]).toBeGreaterThanOrEqual(RANG[kandidat(s, 'nordklippen', a).einschaetzung!]);
-    // Frühere Versuche heben die Aussicht.
-    const versucht: Spielstand = {
+    // Frühere Versuche heben die Aussicht einmalig gedeckelt (kein unbegrenztes Stapeln).
+    const versucht1: Spielstand = {
       ...s,
       expeditionen: { unterwegs: [], erlebt: { nordklippen: { versuche: 1, ersteWoche: 0, ersterDrache: a } } },
     };
-    expect(summe(versucht, 'nordklippen', a) - basis).toBe(EXPEDITION.jeVersuch);
+    const versucht5: Spielstand = {
+      ...s,
+      expeditionen: { unterwegs: [], erlebt: { nordklippen: { versuche: 5, ersteWoche: 0, ersterDrache: a } } },
+    };
+    expect(summe(versucht1, 'nordklippen', a) - basis).toBe(EXPEDITION.jeVersuch);
+    expect(summe(versucht5, 'nordklippen', a) - basis).toBe(EXPEDITION.maxVersuchsBonus);
   });
 
   it('das Kleeblatt findet ein Drache bei den Pilzen im Wald; es liegt in seinem Hort', () => {

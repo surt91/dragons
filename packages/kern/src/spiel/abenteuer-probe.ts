@@ -14,9 +14,9 @@
  * - **„Karte lesen“** an der Grabungsstelle einer Schatzsuche (`minispiele/kartelesen.ts`): Die Karte ist fest je Spiel
  *   und Schatzsuche; welche Hinweise der Spieler hat, folgt aus Gegenständen und Gerüchten; die Spürnase des Drachen
  *   (Intelligenz) und frühere Versuche schließen falsche Stellen aus.
- * - **Scheitern ist nie endgültig:** Jeder frühere Versuch an der Szene macht die Probe leichter (`PROBE`,
- *   `KARTE_LESEN.ausschlussJeVersuch`). Gespeichert wird dafür nichts: Der Versuch ist die Zahl der Male, die die Szene
- *   schon erlebt wurde (`stand.ausfluege.erlebt`).
+ * - **Scheitern ist nie endgültig:** Frühere Versuche geben einen kleinen, gedeckelten Erfahrungsbonus (`PROBE`, kein
+ *   Nachlass im Grauschwinge-Finale) bzw. schließen beim „Karte lesen“ falsche Stellen aus (`KARTE_LESEN.ausschlussJeVersuch`).
+ *   Gespeichert wird dafür nichts: Der Versuch ist die Zahl der Male, die die Szene schon erlebt wurde (`stand.ausfluege.erlebt`).
  */
 import { ABENTEUER_TEXTE, GEGENSTAENDE } from './daten/abenteuer.ts';
 import { type AusflugProbeDef, type AusflugSzeneDef, wahlAn } from './daten/ausfluege.ts';
@@ -164,9 +164,10 @@ export function werteProbeAus(stand: Spielstand, wahl: number, ausfuehrung: Prob
 
 // ---------------------------------------------------------------- Proben in Disziplinen
 
-/** Schwierigkeit nach früheren Versuchen: jedes Mal etwas leichter, nie unter `PROBE.mindestSchwierigkeit`. */
-export function probenSchwierigkeit(schwierigkeit: number, versuch: number): number {
-  return Math.max(PROBE.mindestSchwierigkeit, schwierigkeit - PROBE.erleichterungJeVersuch * versuch);
+/** Schwierigkeit nach früheren Versuchen: gedeckelt leichter bis `PROBE.maxErleichterung`, nie unter `PROBE.mindestSchwierigkeit` (bei `erlaubt = false` ohne Nachlass). */
+export function probenSchwierigkeit(schwierigkeit: number, versuch: number, erlaubt = true): number {
+  const nachlass = erlaubt ? Math.min(PROBE.maxErleichterung, PROBE.erleichterungJeVersuch * Math.max(0, versuch)) : 0;
+  return Math.max(PROBE.mindestSchwierigkeit, schwierigkeit - nachlass);
 }
 
 /** Veranstaltung ohne Wettbewerb, auf der die Probe rechnet (für Basiswert, Wind und Ziele). */
@@ -201,7 +202,8 @@ function einschaetzung(disziplin: ProbenDisziplin, allein: number, schwelle: num
 
 function disziplinProbe(stand: Spielstand, lage: ProbenLage, kulisse: ProbenKulisse, grundSchwierigkeit: number): DisziplinProbe {
   const { drache: d, szene, versuch } = lage;
-  const def: ProbenAufgabeDef = PROBEN_KULISSEN[kulisse].aufgabe;
+  const kulisseDef = PROBEN_KULISSEN[kulisse];
+  const def: ProbenAufgabeDef = kulisseDef.aufgabe;
   const kennung = `probe-${szene.id}-${versuch}`;
   const seed = aufgabenSeed(stand.zufall.seed, kennung);
   const v = probenVeranstaltung(stand, d, kennung, def);
@@ -211,8 +213,8 @@ function disziplinProbe(stand: Spielstand, lage: ProbenLage, kulisse: ProbenKuli
   const effektiveGrundSchwierigkeit = kulisse === 'gruft'
     ? Math.max(PROBE.mindestSchwierigkeit, grundSchwierigkeit - geloest * GRAUSCHWINGE_KAMPF.erleichterungJeBannstueck)
     : grundSchwierigkeit;
-  const schwierigkeit = probenSchwierigkeit(effektiveGrundSchwierigkeit, versuch);
-  const gemeinsam = { art: 'disziplin' as const, name: PROBEN_KULISSEN[kulisse].name, versuch, kulisse, schwierigkeit };
+  const schwierigkeit = probenSchwierigkeit(effektiveGrundSchwierigkeit, versuch, kulisseDef.versuchsErleichterung);
+  const gemeinsam = { art: 'disziplin' as const, name: kulisseDef.name, versuch, kulisse, schwierigkeit };
   switch (def.disziplin) {
     case 'rennen': {
       const strecke = kurzeStrecke(seed, def);

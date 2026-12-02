@@ -485,13 +485,13 @@ export type ProbenDisziplin = ProbenAufgabeDef['disziplin'];
  * einen wilden Wyvern bzw. in der Gruft gegen Grauschwinge bestehen (K.-o.-Kampfprobe, ADR 0032, ADR 0036).
  */
 export const PROBEN_KULISSEN = {
-  schlucht: { name: 'Durch die Schlucht', aufgabe: { disziplin: 'rennen', strecke: 'bergpass', dauer: 14 } },
-  ranken: { name: 'Ranken wegbrennen', aufgabe: { disziplin: 'zielschiessen', zielbahn: 'weite', ziele: 3 } },
-  steinkreis: { name: 'Am Steinkreis bestehen', aufgabe: { disziplin: 'kampf', art: 'ko' } },
-  brandung: { name: 'Über die Brandung', aufgabe: { disziplin: 'rennen', strecke: 'sprint', dauer: 12 } },
-  firn: { name: 'Den Firn schmelzen', aufgabe: { disziplin: 'zielschiessen', zielbahn: 'kruege', ziele: 3 } },
-  gruft: { name: 'Vor Grauschwinge bestehen', aufgabe: { disziplin: 'kampf', art: 'ko' } },
-} as const satisfies Readonly<Record<ProbenKulisse, { readonly name: string; readonly aufgabe: ProbenAufgabeDef }>>;
+  schlucht: { name: 'Durch die Schlucht', aufgabe: { disziplin: 'rennen', strecke: 'bergpass', dauer: 14 }, versuchsErleichterung: true },
+  ranken: { name: 'Ranken wegbrennen', aufgabe: { disziplin: 'zielschiessen', zielbahn: 'weite', ziele: 3 }, versuchsErleichterung: true },
+  steinkreis: { name: 'Am Steinkreis bestehen', aufgabe: { disziplin: 'kampf', art: 'ko' }, versuchsErleichterung: true },
+  brandung: { name: 'Über die Brandung', aufgabe: { disziplin: 'rennen', strecke: 'sprint', dauer: 12 }, versuchsErleichterung: true },
+  firn: { name: 'Den Firn schmelzen', aufgabe: { disziplin: 'zielschiessen', zielbahn: 'kruege', ziele: 3 }, versuchsErleichterung: true },
+  gruft: { name: 'Vor Grauschwinge bestehen', aufgabe: { disziplin: 'kampf', art: 'ko' }, versuchsErleichterung: false },
+} as const satisfies Readonly<Record<ProbenKulisse, { readonly name: string; readonly aufgabe: ProbenAufgabeDef; readonly versuchsErleichterung: boolean }>>;
 
 /**
  * Skalierung von Grauschwinge im Finale (ADR 0032, Entscheidung 2026-11-29):
@@ -511,12 +511,14 @@ export const GRAUSCHWINGE_KAMPF = {
  * gleich der Schwierigkeit der Probe sind, bei einem sauberen Lauf (`P_SAUBER`) auf derselben Aufgabe. Ein stärkerer
  * Drache schafft sie also leichter, ein schwächerer braucht gute Führung. Abgewählt („Der Drache schafft es allein“)
  * läuft der Drache mit der Führungsgüte des Assistenzmodus (`ASSISTENZ_P`).
- * - `erleichterungJeVersuch`: Jeder frühere Versuch an dieser Szene senkt die Schwierigkeit („ihr kennt den Weg jetzt“),
- *   bis `mindestSchwierigkeit`. So ist Scheitern nie endgültig.
+ * - `erleichterungJeVersuch` / `maxErleichterung`: Ein früherer Versuch an dieser Szene senkt die Schwierigkeit
+ *   („ihr kennt den Weg jetzt“) gedeckelt bis `maxErleichterung` und nie unter `mindestSchwierigkeit`; bei Kulissen mit
+ *   `versuchsErleichterung: false` (Grauschwinge-Finale) gibt es keinen Fehlversuchs-Nachlass.
  * - `leichtAb`: Schafft der Drache allein die Schwelle mit diesem Abstand (Anteil), heißt die Einschätzung „leicht“.
  */
 export const PROBE = {
-  erleichterungJeVersuch: 6,
+  erleichterungJeVersuch: 4,
+  maxErleichterung: 4,
   mindestSchwierigkeit: 10,
   leichtAb: 0.08,
 } as const;

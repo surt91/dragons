@@ -84,6 +84,18 @@ describe('Skelettdrachen-Quest (Grauschwinge, ADR 0032)', () => {
     expect(probe6.schwierigkeit).toBe(GRAUSCHWINGE_KAMPF.basisSchwierigkeit - 6 * GRAUSCHWINGE_KAMPF.erleichterungJeBannstueck);
     expect(probe6.aufgabe.gegner.fuehrung).toBeCloseTo(GRAUSCHWINGE_KAMPF.minFuehrung, 5);
     expect(probe6.schwierigkeit).toBeLessThan(probe0.schwierigkeit);
+
+    // Auch nach mehreren Fehlversuchen in der Gruft gibt es keinen Fehlversuchs-Nachlass: nur gelöste Bannstücke schwächen Grauschwinge.
+    const mitFehlversuchen0 = {
+      ...s0,
+      ausfluege: {
+        ...s0.ausfluege,
+        erlebt: { ...s0.ausfluege.erlebt, 'gruft-begegnung': { anzahl: 5, ersteWoche: 1, ersterDrache: dracheId, gewaehlt: [0] } },
+      },
+    };
+    const probe0Nach5 = ausflugsProbe(mitFehlversuchen0, 0);
+    if (probe0Nach5?.art !== 'disziplin' || probe0Nach5.disziplin !== 'kampf') throw new Error('Kampfprobe erwartet');
+    expect(probe0Nach5.schwierigkeit).toBe(GRAUSCHWINGE_KAMPF.basisSchwierigkeit);
   });
 
   it('vergibt bei bestandenem Finale Holzkugel (gelöst), Beiname, Odilas Brief und aktiviert grauschwingeZurRuhe', () => {

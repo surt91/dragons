@@ -194,9 +194,17 @@
   color-scheme: light;
 }
 
+/* Grundgröße wächst oberhalb von 1920×1080 (CSS-Pixel) mit dem Bildschirm mit, damit Fenster, Leiste und
+   Bilder auf großen Monitoren (etwa 4k ohne Systemskalierung) denselben Anteil einnehmen wie bei Full HD.
+   Darunter bleibt die Browser-Grundgröße (`1rem` meint hier den Ausgangswert des Browsers). */
+:root {
+  --schrift-faktor: 1;
+  font-size: calc(clamp(1rem, min(100vw / 120, 100vh / 67.5), 2.5rem) * var(--schrift-faktor));
+}
+
 /* Einstellung „große Schrift“ */
 :root[data-schrift='gross'] {
-  font-size: 118.75%;
+  --schrift-faktor: 1.1875;
 }
 
 /* Einstellung „wenig Bewegung“ bzw. Systemvorgabe */

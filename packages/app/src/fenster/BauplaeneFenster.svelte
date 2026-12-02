@@ -29,7 +29,7 @@
   } as const satisfies Readonly<Record<BauGruppe, { titel: string; info: InfoSchluessel }>>;
   const gruppen = $derived((Object.keys(GRUPPEN) as BauGruppe[]).map((id) => ({ id, ...GRUPPEN[id], gebaeude: gebaeude.filter((g) => BAU_GRUPPE[g.id] === id) })));
 
-  /** Bild der nächsten Stufe, sonst das der jetzigen (die Sonnenwiese hat kein eigenes Bild). */
+  /** Bild der nächsten Stufe, sonst das der jetzigen (die Sonnenwiese zeigt ab Stufe 2 ihren Unterstand). */
   function bild(g: (typeof gebaeude)[number]): string | null {
     const kandidaten = [gebaeudeBild(g.id, g.stufe + 1), gebaeudeBild(g.id, g.stufe)];
     return (g.naechsteStufe ? kandidaten : kandidaten.slice(1)).find((b) => gibtBild(b)) ?? null;

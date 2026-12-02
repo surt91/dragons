@@ -113,7 +113,7 @@
     {#if probe && PROBEN_ANSICHT[probe.kulisse].platzhalter}<p class="klein leise" data-platzhalter-kulisse>{PROBEN_ANSICHT[probe.kulisse].platzhalter}</p>{/if}
   {/snippet}
   {#snippet spiel(beenden)}
-    <ZielSpiel {stand} {feld} {figur} {seed} kulisseBild={probe ? PROBEN_ANSICHT[probe.kulisse].bild : `minispiele/kulisse-zielschiessen-${aufgabe.bahn}`} {testmodus} {haltBei} onfertig={beenden} />
+    <ZielSpiel {stand} {feld} {figur} {seed} kulisseBild={probe ? PROBEN_ANSICHT[probe.kulisse].bild : `minispiele/kulisse-zielschiessen-${aufgabe.bahn}`} ohneWimpel={probe !== undefined} {testmodus} {haltBei} onfertig={beenden} />
   {/snippet}
   {#snippet details(e)}
     <dl class="steckbrief">

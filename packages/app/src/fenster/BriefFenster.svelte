@@ -26,6 +26,7 @@
   import { rivalenSiegel } from '../lib/komponenten/siegel.ts';
   import { kapKlasse } from '../lib/komponenten/kapitaelchen.ts';
   import Fenster from './Fenster.svelte';
+  import Portraet from './Portraet.svelte';
   import Aktionsknopf from '../lib/komponenten/Aktionsknopf.svelte';
   import Piktogramm from '../lib/komponenten/Piktogramm.svelte';
   import Info from '../lib/komponenten/Info.svelte';
@@ -126,6 +127,11 @@
   const schild = $derived(brief ? aushaengeschildImBrief(s.zufall.seed, brief) : null);
   /** Brief eines Rivalen: das Siegel seines Gestüts statt des roten am Fuß der Alltagspost. */
   const absenderSiegel = $derived(brief?.rivale ? rivalenSiegel(brief.rivale.id) : null);
+  /** Wiederkehrende Briefabsender mit eigenem Porträt (Daten statt Fallunterscheidung). */
+  const ABSENDER_PORTRAET: Readonly<Record<string, { readonly bild: string; readonly name: string; readonly rolle: string }>> = {
+    'Odila vom Bergsee': { bild: 'portraets/odila', name: 'Odila vom Bergsee', rolle: 'Chronistin' },
+  };
+  const absenderPortraet = $derived(brief ? (ABSENDER_PORTRAET[brief.absender] ?? null) : null);
   /** Urkunden und Ehrungen stehen als Urkundenblatt mit Rahmen, Überschrift und Siegel im Brief. */
   const urkunde = $derived(art?.urkunde ?? null);
   /** Amtliche Post außer Urkunden: förmliches Briefpapier mit Kopf. */
@@ -166,8 +172,14 @@
   }
 </script>
 
+{#snippet briefPortraet()}
+  {#if absenderPortraet}
+    <Portraet bild={absenderPortraet.bild} name={absenderPortraet.name} rolle={absenderPortraet.rolle} />
+  {/if}
+{/snippet}
+
 {#if brief}
-  <Fenster art="pergament" klasse={amtlich ? 'amtlich' : urkunde ? 'urkundenblatt' : absenderSiegel ? 'alltag eigenes-siegel' : 'alltag'} titel={brief.betreff} untertitel={amtlich ? datumText(brief.woche) : undefined} onschliessen={schliessen}>
+  <Fenster art="pergament" klasse={amtlich ? 'amtlich' : urkunde ? 'urkundenblatt' : absenderSiegel ? 'alltag eigenes-siegel' : 'alltag'} titel={brief.betreff} untertitel={amtlich ? datumText(brief.woche) : undefined} portraet={absenderPortraet ? briefPortraet : undefined} onschliessen={schliessen}>
     {#snippet briefkopf()}
       {#if amtlich}
         <Siegel groesse="3.2rem" baender={false} />

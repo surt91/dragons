@@ -14,8 +14,6 @@
 
   let { schliessen }: { schliessen: () => void } = $props();
   const s = $derived(spiel.stand);
-  /** Geräte, die erst seit dem Block Zucht im Angebot sind (Platzhalterbild im Labor). */
-  const neu = new Set(['knochenleuchte', 'musterlinse', 'skelettspiegel']);
   const laborText = $derived(gebaeudeStufe(s, 'labor') > 0 ? `Labor: ${belegteStellplaetze(s)} von ${kapazitaet(s, 'labor')} Stellplätzen belegt` : 'Noch kein Labor gebaut');
 </script>
 
@@ -26,7 +24,7 @@
     {#each Object.values(GERAETE) as g (g.id)}
       {@const da = s.geraete.includes(g.id)}
       <li class="zeile">
-        <span><strong>{g.name}</strong><Info von={g.id} /><br /><span class="klein leise">{g.ort === 'labor' ? `${anzahl(g.stellplaetze, 'Stellplatz', 'Stellplätze')} im Labor` : 'steht im Bruthaus'}{g.amEi && g.id !== 'schierlampe' ? ' · auch am Ei' : ''}{neu.has(g.id) ? ' · neu' : ''}</span></span>
+        <span><strong>{g.name}</strong><Info von={g.id} /><br /><span class="klein leise">{g.ort === 'labor' ? `${anzahl(g.stellplaetze, 'Stellplatz', 'Stellplätze')} im Labor` : 'steht im Bruthaus'}{g.amEi && g.id !== 'schierlampe' ? ' · auch am Ei' : ''}</span></span>
         {#if da}
           <span class="abzeichen moos"><Piktogramm name="haken" /> vorhanden</span>
         {:else}

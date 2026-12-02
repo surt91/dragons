@@ -26,12 +26,14 @@
     seed: number;
     /** Optionale gemalte 16:9-Kulisse (z. B. Abenteuer-Probe). */
     kulisseBild?: BildId | null;
+    /** Ohne Festtags-Wimpelkette über dem oberen Rand (Abenteuer-Proben). */
+    ohneWimpel?: boolean;
     testmodus?: Testmodus;
     haltBei?: number;
     onfertig: (ergebnis: MinispielErgebnis) => void;
   }
 
-  let { stand, feld, figur, seed, kulisseBild = null, testmodus, haltBei, onfertig }: Props = $props();
+  let { stand, feld, figur, seed, kulisseBild = null, ohneWimpel = false, testmodus, haltBei, onfertig }: Props = $props();
   const k = $derived(ZIEL_KULISSE[stand.aufgabe.bahn]);
 
   const COUNTDOWN = 1.5;
@@ -101,7 +103,7 @@
       const ctx = canvas.getContext('2d');
       if (ctx) {
         zeichneZielschiessen(ctx, canvasAnpassen(canvas, SCHIESSSTAND_BREITE), {
-          stand, zustand: z, zeit, figur, bewegung: !bewegungReduziert(), meldung: zeit < 0 ? MELDUNG.bereit : (banner?.meldung ?? null), kulisseBild,
+          stand, zustand: z, zeit, figur, bewegung: !bewegungReduziert(), meldung: zeit < 0 ? MELDUNG.bereit : (banner?.meldung ?? null), kulisseBild, ohneWimpel,
         });
       }
     }

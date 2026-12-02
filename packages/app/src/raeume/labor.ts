@@ -14,7 +14,7 @@ import { type GeraetId, type WissenschaftlerFach, GERAETE, belegteStellplaetze, 
 import { fenster, zumRaum } from '../lib/fenster.ts';
 import { gibtBild, istPlatzhalter } from './bilder.ts';
 import { LABOR_VARIANTEN } from './daten/labor.ts';
-import { anker, ankerRechteck, anzahl, flaeche, grundSzene } from './hilfen.ts';
+import { anker, ankerRechteck, anzahl, flaeche, grundSzene, personalFigur } from './hilfen.ts';
 import type { Flaeche, Objekt, RaumDef, RaumKontext, Schild, Szene, Variante } from './typen.ts';
 
 export type LaborGeraet = Exclude<GeraetId, 'schierlampe'>;
@@ -32,7 +32,6 @@ export const LABOR_GERAETE = {
   pigmentprisma: { bild: 'labor/pigmentprisma', aktion: 'Farbgene ansehen', standort: 'tisch' },
   blutprobenkasten: { bild: 'labor/blutprobenkasten', aktion: 'Erbkrankheiten prüfen', standort: 'tisch' },
   erbfolgeAbakus: { bild: 'labor/abakus', aktion: 'Nachwuchs vorhersagen', standort: 'tisch' },
-  // noch ohne Bild: die Bühne zeichnet einen Platzhalter, bis `labor/<gerät>` im Manifest liegt
   knochenleuchte: { bild: 'labor/knochenleuchte', aktion: 'Potenzial ansehen', standort: 'tisch' },
   musterlinse: { bild: 'labor/musterlinse', aktion: 'Mustergene ansehen', standort: 'tisch' },
   skelettspiegel: { bild: 'labor/skelettspiegel', aktion: 'Körperbau ansehen', standort: 'tisch' },
@@ -40,16 +39,12 @@ export const LABOR_GERAETE = {
   gemuetspendel: { bild: 'labor/gemuetspendel', aktion: 'Wesensgene ansehen', standort: 'tisch' },
 } as const satisfies Readonly<Record<LaborGeraet, LaborGeraetDef>>;
 
-/** Bild je Fachgebiet; solange Raum-Sprites fehlen, steht eine verwandte Figur als Platzhalter da. */
+/** Rückfall-Bild je Fachgebiet, falls eine Person kein eigenes Figurenbild unter `figuren/<id>` trägt. */
 export const WISSENSCHAFTLER_BILD: Readonly<Record<WissenschaftlerFach, { readonly bild: string; readonly stellvertreter: boolean }>> = {
   tieraerztin: { bild: 'labor/tieraerztin', stellvertreter: false },
   farbkundler: { bild: 'labor/farbkundler', stellvertreter: false },
-  get talentspaeher() {
-    return gibtBild('labor/talentspaeher') ? { bild: 'labor/talentspaeher', stellvertreter: false } : { bild: 'labor/farbkundler', stellvertreter: true };
-  },
-  get anatomin() {
-    return gibtBild('labor/anatomin') ? { bild: 'labor/anatomin', stellvertreter: false } : { bild: 'labor/tieraerztin', stellvertreter: true };
-  },
+  talentspaeher: { bild: 'labor/talentspaeher', stellvertreter: false },
+  anatomin: { bild: 'labor/anatomin', stellvertreter: false },
 };
 
 /** Gemalter Gegenstand, der die Geräteübersicht öffnet (Fläche `geraete` je Variante). */
@@ -124,9 +119,10 @@ export function aufbauenLabor(k: RaumKontext, v: Variante): Szene {
     if (!a) continue;
     const def = WISSENSCHAFTLER_BILD[fach];
     const ins = insitu(v, fach);
+    const figurBild = personalFigur(p);
     const ai = ins ? anker(v, ins.anker) : a;
     objekte.push({
-      art: 'bild', id: `person-${p.id}`, anker: ins?.anker ?? fach, bild: ins?.bild ?? def.bild, x: ai.x, y: ai.y, h: ai.h ?? 500, ...(def.stellvertreter && !ins ? { platzhalter: true } : {}),
+      art: 'bild', id: `person-${p.id}`, anker: ins?.anker ?? fach, bild: ins?.bild ?? figurBild ?? def.bild, x: ai.x, y: ai.y, h: ai.h ?? 500, ...(def.stellvertreter && !ins && !figurBild ? { platzhalter: true } : {}),
       schatten: { breite: 1.2, hoehe: 0.16, deckung: 0.5, schlag: { stauchung: 0.22, scher: 58, weich: 3.5, deckung: 0.5 } },
       hotspot: { text: `${p.name} – Gespräch`, aktion: fenster({ art: 'person', personalId: p.id }), zeiger: 'sprechen' },
     });

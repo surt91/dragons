@@ -20,6 +20,7 @@
     waehleImAusflug,
   } from '@drachen/kern';
   import Fenster from './Fenster.svelte';
+  import Portraet from './Portraet.svelte';
   import Aktionsknopf from '../lib/komponenten/Aktionsknopf.svelte';
   import DrachenBild from '../lib/komponenten/DrachenBild.svelte';
   import Info from '../lib/komponenten/Info.svelte';
@@ -94,6 +95,12 @@
   const bannGeloest = $derived(geloesteBannstuecke(s));
   /** Szenenbild (ADR 0032): 3:2-Kulisse mit dem eigenen Drachen davor; `null`, solange die Szene noch keines hat. */
   const szenenbild = $derived(szene ? ausflugSzeneBild(szene.szeneId, szene.ziel.id) : null);
+  /** Wiederkehrende Gesprächspersonen in Ausflugsszenen, die ihr eigenes Porträt tragen (Daten statt Fallunterscheidung). */
+  const SZENEN_PORTRAET: Readonly<Record<string, { readonly bild: string; readonly name: string; readonly rolle: string }>> = {
+    'odila-pfad': { bild: 'portraets/odila', name: 'Odila vom Bergsee', rolle: 'Chronistin' },
+    'odila-stube': { bild: 'portraets/odila', name: 'Odila vom Bergsee', rolle: 'Chronistin' },
+  };
+  const begegnung = $derived(szene ? (SZENEN_PORTRAET[szene.szeneId] ?? null) : null);
   /** Relative Größe der Papierfigur vor der Szenenkulisse je Lebensphase – vollständig. */
   const FIGUR_SKALA = {
     schluepfling: 0.65, jungdrache: 0.72, halbstarker: 0.86, adult: 1, alt: 1,
@@ -111,7 +118,14 @@
   >
     <div class="aufbau" class:mit-szene={szenenbild !== null}>
       {#if szenenbild}
-        <SzenenBild bildId={szenenbild} aussehen={drachenAussehen(s, d.id)} alt={d.rufname} skala={figurSkala} />
+        <div class="szenen-spalte">
+          <SzenenBild bildId={szenenbild} aussehen={drachenAussehen(s, d.id)} alt={d.rufname} skala={figurSkala} />
+          {#if begegnung}
+            <div class="begegnung-portraet" data-begegnung-portraet={begegnung.bild}>
+              <Portraet bild={begegnung.bild} name={begegnung.name} rolle={begegnung.rolle} />
+            </div>
+          {/if}
+        </div>
       {:else}
         <DrachenBild aussehen={drachenAussehen(s, d.id)} alt={d.rufname} groesse="klein" />
       {/if}
@@ -204,6 +218,21 @@
   }
   .aufbau.mit-szene {
     grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  }
+  .szenen-spalte {
+    display: grid;
+    gap: 0.9rem;
+    justify-items: center;
+  }
+  .begegnung-portraet :global(.portraet) {
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    text-align: left;
+    gap: 0.9rem;
+  }
+  .begegnung-portraet :global(.portraet-rahmen) {
+    width: 5.8rem;
+    height: 7rem;
   }
   @media (max-width: 48rem) {
     .aufbau.mit-szene {

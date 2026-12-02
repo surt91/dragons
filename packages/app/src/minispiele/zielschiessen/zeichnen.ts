@@ -45,6 +45,8 @@ export interface ZielBild {
   meldung: Meldung | null;
   /** Optionale gemalte 16:9-Kulisse (z. B. Ranken-Probe). */
   kulisseBild?: BildId | null;
+  /** Ohne Festtags-Wimpelkette über dem oberen Rand (Abenteuer-Proben in freier Natur). */
+  ohneWimpel?: boolean;
 }
 
 /** Wo der Rahmen des Drachen steht (logische Pixel): vorn links auf dem Stand. Die Figur füllt seine Höhe (`figurLage`). */
@@ -703,7 +705,7 @@ export function zeichneZielschiessen(ctx: CanvasRenderingContext2D, skala: numbe
   vorschau(ctx, b, start);
   odem(ctx, b, start);
   einschlagWolke(ctx, b);
-  wimpelkette(ctx);
+  if (!b.ohneWimpel) wimpelkette(ctx);
   kreuz(ctx, b);
   auftakt(ctx, b);
   if (b.meldung) banner(ctx, b.meldung);

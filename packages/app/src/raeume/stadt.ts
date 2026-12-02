@@ -8,7 +8,7 @@ import { DISZIPLINEN, DISZIPLIN_NAMEN, type Disziplin, type GeraetId, type Veran
 import { fenster, zumRaum } from '../lib/fenster.ts';
 import { gibtBild } from './bilder.ts';
 import { STADT } from './daten/stadt.ts';
-import { FIGUR_FARBEN, anker, ankerReihe, anzahl, flaeche, grundSzene, requisite } from './hilfen.ts';
+import { FIGUR_FARBEN, anker, ankerReihe, anzahl, flaeche, grundSzene, personalFigur, requisite } from './hilfen.ts';
 import { LABOR_GERAETE } from './labor.ts';
 import type { Beschriftung, Flaeche, Objekt, RaumDef, RaumKontext, Schild, Szene, Variante } from './typen.ts';
 
@@ -86,7 +86,7 @@ export function aufbauenStadt(k: RaumKontext, v: Variante): Szene {
     objekte.push(requisite({
       id: `bewerber-${p.id}`, anker: `bewerber-${i + 1}`, x: a.x, y: a.y, schatten: { breite: 0.9, hoehe: 0.12, deckung: 0.4 },
       hotspot: { text: `${p.name} sucht Arbeit – Gesindebörse`, aktion: gesinde, zeiger: 'sprechen' },
-    }, { typ: 'figur', name: '', farbe: FIGUR_FARBEN[(i + 2) % FIGUR_FARBEN.length]! }, (a.h ?? 210) * 0.42, a.h ?? 210, `figuren/${p.id}`));
+    }, { typ: 'figur', name: '', farbe: FIGUR_FARBEN[(i + 2) % FIGUR_FARBEN.length]! }, (a.h ?? 210) * 0.42, a.h ?? 210, personalFigur(p)));
   });
   flaechen.push({ id: 'gesindeboerse', punkte: flaeche(v, 'gesindeboerse'), hotspot: { text: `Gesindebörse: ${anzahl(kandidaten.length, 'Bewerbung', 'Bewerbungen')} – ansehen`, aktion: gesinde, zeiger: 'sprechen' } });
 

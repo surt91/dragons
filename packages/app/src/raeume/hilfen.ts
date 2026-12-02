@@ -1,7 +1,7 @@
 /** Gemeinsame Hilfen für den Aufbau der Szenen (rein). */
 import {
-  type Aussehen, type Drache, type FutterId, FUTTER, type Jahreszeit, type Spielstand, STIMMUNGEN, artBezeichnung, aussehenVon,
-  kalender, lebensphase, planVon, schonungsGrund,
+  type Aussehen, type Drache, type FutterId, FUTTER, type Jahreszeit, type Spielstand, STIMMUNGEN, type WissenschaftlerFach,
+  artBezeichnung, aussehenVon, kalender, lebensphase, planVon, schonungsGrund,
 } from '@drachen/kern';
 import type { RaumId } from '../lib/fenster.ts';
 import { bild, gibtBild } from './bilder.ts';
@@ -9,8 +9,15 @@ import { drachenMassstab } from './drachenmassstab.ts';
 import { rechteck } from './geometrie.ts';
 import type { Anker, BildObjekt, HintergrundBild, Objekt, Polygon, Requisit, RequisitObjekt, Szene, Variante } from './typen.ts';
 
-/** Farben der Platzhalter-Figuren (bis Personal gemalt ist). */
+/** Farben der Platzhalter-Figuren (Rückfall, falls ein Figurenbild fehlt). */
 export const FIGUR_FARBEN = ['#5a6e3a', '#7a3a2a', '#3a4e6e', '#6e5a2a', '#5a3a6e'] as const;
+
+/** Raumfigur einer Person: eigenes Figurenbild (`figuren/<id>`), sonst Labor-Figur des Fachs (`labor/<fach>`). */
+export function personalFigur(p: { readonly id: string; readonly fach?: WissenschaftlerFach }): string | undefined {
+  if (gibtBild(`figuren/${p.id}`)) return `figuren/${p.id}`;
+  if (p.fach && gibtBild(`labor/${p.fach}`)) return `labor/${p.fach}`;
+  return undefined;
+}
 
 export function jahreszeitVon(stand: Spielstand): Jahreszeit {
   return kalender(stand.woche).jahreszeit;

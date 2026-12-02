@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  DISZIPLINEN, type GeraetId, type Spielstand, baueAus, beendeWoche, kalender, kapazitaet, kaufeGeraet, kinderstubenPlaetze, neuesSpiel, stallDrachen,
+  DISZIPLINEN, GEBAEUDE, type GebaeudeId, type GeraetId, PERSONAL_KANDIDATEN, type Spielstand, baueAus, beendeWoche, kalender, kapazitaet, kaufeGeraet, kinderstubenPlaetze, neuesSpiel, stallDrachen,
   stellePersonalEin, PINNWAND, pinnwand, sehePinnwandAn, ungelesenePost,
 } from '@drachen/kern';
 import { BILDER, bild, erstesBild, gibtBild, istPlatzhalter, hintergrundBilder, kachelLagen, spriteGroesse } from '../src/raeume/bilder.ts';
@@ -14,7 +14,8 @@ import { HOF } from '../src/raeume/daten/hof.ts';
 import { LABOR_GERAETE } from '../src/raeume/labor.ts';
 import { ueberlappungen } from '../src/raeume/ebenen.ts';
 import { type Rechteck, objektRahmen, polygonRahmen } from '../src/raeume/geometrie.ts';
-import { ankerReihe } from '../src/raeume/hilfen.ts';
+import { ankerReihe, personalFigur } from '../src/raeume/hilfen.ts';
+import { gebaeudeBild } from '../src/lib/trainingsplatz.ts';
 import { boxtuerZustand, jungtierTuerHoehe } from '../src/raeume/stall.ts';
 import { tuerHoehe } from '@drachen/darstellung';
 import { NADEL_NEU, postHoehe } from '../src/raeume/kontor.ts';
@@ -770,5 +771,51 @@ describe('Rücknavigation aus der Raumdefinition', () => {
       expect(r, `${raum}: Zurück im Kreis`).toBeNull();
       expect(besucht.has('hof'), raum).toBe(true);
     }
+  });
+});
+
+describe('Platzhalter-Vollprüfung (Vor-1.0-Absicherung)', () => {
+  it('Manifest enthält keinen Platzhalter-Eintrag mehr', () => {
+    const ph = Object.keys(BILDER).filter((k) => istPlatzhalter(k));
+    expect(ph).toEqual([]);
+  });
+
+  it('jeder Bewerber hat eine gemalte Raumfigur (auch Lorenz & Verena vor der Gesindebörse, Marga im Labor)', () => {
+    for (const p of PERSONAL_KANDIDATEN) {
+      const fig = personalFigur(p);
+      expect(fig && gibtBild(fig), `${p.id} (${p.name})`).toBe(true);
+    }
+    // Marga im Labor steht als eigene Figur (nicht als Rudi)
+    let s = baueAus(reich(neuesSpiel(4711)), 'labor');
+    s = { ...s, gestuet: { ...s.gestuet, ruf: 100 } };
+    s = stellePersonalEin(s, 'talentspaeherin-marga');
+    const laborObj = objekteArt(szeneFuer('labor', s), 'bild').find((o) => o.id === 'person-talentspaeherin-marga');
+    expect(laborObj?.bild).toBe('figuren/talentspaeherin-marga');
+    expect(laborObj?.platzhalter).toBeUndefined();
+
+    // Lorenz & Verena vor der Gesindebörse in der Stadt: gemalte Bilder statt SVG-Platzhalter
+    const ohneLorenzVerena = PERSONAL_KANDIDATEN.filter((k) => k.id !== 'farbkundler-lorenz' && k.id !== 'anatomin-verena');
+    const sStadt: Spielstand = {
+      ...s,
+      gebaeude: { ...s.gebaeude, labor: 3 },
+      personal: [...s.personal, ...ohneLorenzVerena.map((k) => ({ ...k, wocheEingestellt: 1, erfahrung: 0 }))],
+    };
+    const stadtSz = szeneFuer('stadt', sStadt);
+    for (const id of ['bewerber-farbkundler-lorenz', 'bewerber-anatomin-verena']) {
+      const obj = stadtSz.objekte.find((o) => o.id === id);
+      expect(obj?.art, id).toBe('bild');
+      expect(obj?.platzhalter, id).toBeUndefined();
+    }
+  });
+
+  it('jedes Gebäude hat ab seiner ausbaubaren Stufe ein gemaltes Bild im Manifest (inkl. Sonnenwiese Stufe 2)', () => {
+    for (const [id, def] of Object.entries(GEBAEUDE) as [GebaeudeId, (typeof GEBAEUDE)[GebaeudeId]][]) {
+      for (let stufe = 1; stufe <= def.stufen.length; stufe++) {
+        if (id === 'sonnenwiese' && stufe === 1) continue;
+        const b = gebaeudeBild(id, stufe);
+        expect(gibtBild(b), `${id} Stufe ${stufe} → ${b}`).toBe(true);
+      }
+    }
+    expect(gebaeudeBild('sonnenwiese', 2)).toBe('hof/sonnenwiese-unterstand');
   });
 });

@@ -155,11 +155,12 @@ export const BAU_GRUPPE = {
 } as const satisfies Readonly<Record<GebaeudeId, BauGruppe>>;
 
 /**
- * Bild eines Gebäudes in einer Stufe: Gebäude des Gestüts wie auf der Übersicht (`hof/<id>-<stufe>`), die Werkbank als
- * ihr Möbel im Labor (`labor/werkbank`), Anlagen als ihr eingesetzter Bildteil auf dem Trainingsplatz
- * (`trainingsplatz/<id>-<stufe>`).
+ * Bild eines Gebäudes in einer Stufe: Gebäude des Gestüts wie auf der Übersicht (`hof/<id>-<stufe>`, bei der
+ * Sonnenwiese ab Stufe 2 der Unterstand `hof/sonnenwiese-unterstand`), die Werkbank als ihr Möbel im Labor
+ * (`labor/werkbank`), Anlagen als ihr eingesetzter Bildteil auf dem Trainingsplatz (`trainingsplatz/<id>-<stufe>`).
  */
 export function gebaeudeBild(g: GebaeudeId, stufe: number): string {
+  if (g === 'sonnenwiese') return stufe >= 2 ? 'hof/sonnenwiese-unterstand' : '';
   const gruppe: BauGruppe = BAU_GRUPPE[g];
   switch (gruppe) {
     case 'gestuet': return `hof/${g}-${stufe}`;

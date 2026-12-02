@@ -7,10 +7,16 @@
   import Piktogramm from '../lib/komponenten/Piktogramm.svelte';
   import { spiel } from '../lib/spiel.svelte.ts';
   import { anzahl, formatAnteil } from '../lib/texte.ts';
+  import { gibtBild } from '../raeume/bilder.ts';
+  import { bildUrl } from '../raeume/bildquellen.ts';
+  import { THERMOMETER_SAEULE } from '../raeume/bruthaus.ts';
 
   let { schliessen }: { schliessen: () => void } = $props();
   const aktiv = $derived(brutModus(spiel.stand.bruthaus.temperatur));
   const t = $derived(BRUT.modi[aktiv].temperatur);
+  const gemalt = gibtBild('bruthaus/thermometer-leer') && gibtBild('bruthaus/thermometer-voll');
+  const fuellung = $derived(Math.max(0, Math.min(1, (t - BRUT.temperaturMin + 2) / (BRUT.temperaturMax - BRUT.temperaturMin + 4))));
+  const clipOben = $derived((THERMOMETER_SAEULE.v1 - (THERMOMETER_SAEULE.v1 - THERMOMETER_SAEULE.v0) * fuellung) * 100);
 
   function waehle(modus: BrutModus): void {
     const def = BRUT.modi[modus];
@@ -20,7 +26,23 @@
 
 <Fenster breite="schmal" titel="Bruttemperatur" onschliessen={schliessen}>
   <div class="aufbau">
-    <Requisite requisit={{ typ: 'thermometer', temperatur: t, min: BRUT.temperaturMin, max: BRUT.temperaturMax }} b={60} h={220} />
+    {#if gemalt}
+      <figure class="thermometer-figur" aria-hidden="true">
+        <div class="thermometer-bild">
+          <img src={bildUrl('bruthaus/thermometer-leer')} alt="" draggable="false" />
+          <img
+            class="thermometer-voll"
+            src={bildUrl('bruthaus/thermometer-voll')}
+            alt=""
+            draggable="false"
+            style:clip-path="inset({clipOben}% 0 0 0)"
+          />
+        </div>
+        <figcaption class="ziffern">{t} °C</figcaption>
+      </figure>
+    {:else}
+      <Requisite requisit={{ typ: 'thermometer', temperatur: t, min: BRUT.temperaturMin, max: BRUT.temperaturMax }} b={60} h={220} />
+    {/if}
     <div class="stapel">
       <div class="brut-modi" role="radiogroup" aria-label="Brutmodus">
         {#each BRUT_MODI as modus (modus)}
@@ -59,6 +81,34 @@
     grid-template-columns: auto 1fr;
     gap: 1.4rem;
     align-items: center;
+  }
+  .thermometer-figur {
+    margin: 0;
+    display: grid;
+    justify-items: center;
+    gap: 0.35rem;
+  }
+  .thermometer-bild {
+    position: relative;
+    width: 38px;
+    aspect-ratio: 93 / 589;
+    filter: drop-shadow(1px 3px 3px rgb(60 30 0 / 0.35));
+  }
+  .thermometer-bild img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    user-select: none;
+  }
+  .thermometer-voll {
+    position: absolute;
+    inset: 0;
+    transition: clip-path 0.35s ease;
+  }
+  .thermometer-figur figcaption {
+    font-weight: 700;
+    font-size: var(--groesse-klein);
+    color: var(--rote-tinte);
   }
   .brut-modi {
     display: grid;

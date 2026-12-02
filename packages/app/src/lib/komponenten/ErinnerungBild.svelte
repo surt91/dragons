@@ -1,8 +1,8 @@
 <!--
   ErinnerungBild: eine Erinnerung im gemalten Bilderrahmen (Erinnerungswand, ADR 0023) für Fenster. Das Bildnis zeigt
-  den Drachen aus dem Renderer (Kopf und Hals), die übrigen Arten ihr gemaltes Bild bzw. eine gezeichnete Form
-  (Platzhalter, Haken `data-platzhalter`: der Moment); die Gedenktafel trägt einen Trauerflor. Das Bild bleibt in der
-  lichten Weite des Rahmens (`RAHMEN.innen`, wie auf der Bühne).
+  den Drachen aus dem Renderer (Kopf und Hals), die übrigen Arten ihr gemaltes Bild (`erinnerung-*` bzw. das
+  Ausflugs-Szenenbild; nur falls ein Bild fehlt, greift die gezeichnete Form mit Haken `data-platzhalter`). Die
+  Gedenktafel trägt den gemalten Trauerflor. Das Bild bleibt in der lichten Weite des Rahmens (`RAHMEN.innen`, wie auf der Bühne).
 -->
 <script lang="ts">
   import type { ErinnerungInfo } from '@drachen/kern';

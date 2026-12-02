@@ -111,7 +111,7 @@ export const REZEPTE = {
   steineiWaermen: {
     name: 'Das steinerne Ei durchwärmen',
     text: 'In alter Herdasche gebettet nimmt der Stein die Wärme tief bis in den Kern auf und gibt die letzte Kälte frei.',
-    fertigText: '{name} legt seinen kräftigsten Odem in die Asche. Der kalte Reif verdampft, und das Steinei strahlt milde Nestwärme aus.',
+    fertigText: '{name} legt den kräftigsten Odem in die Asche. Der kalte Reif verdampft, und das Steinei strahlt milde Nestwärme aus.',
     zutaten: ['glutasche'], esse: true,
     ergebnis: { art: 'bannstueck', fundstueck: 'bannstueckSteinei' },
   },

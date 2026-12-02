@@ -444,7 +444,7 @@ export const ABENTEUER = {
           {
             text: 'Nach dem Fahlen fragen',
             ergebnis: {
-              text: '»Er ist kein Feind«, sagt Odila, »nur ein Wächter im alten Gewölbe der Drachenwarte. Jedes gelöste Bannstück bringt ihn zur Ruhe – auf den Nebelinseln liegt noch eine Windharfe.«',
+              text: '„Er ist kein Feind“, sagt Odila, „nur ein Wächter im alten Gewölbe der Drachenwarte. Jedes gelöste Bannstück bringt ihn zur Ruhe – auf den Nebelinseln liegt noch eine Windharfe.“',
               bindung: 2, stimmung: 1, fundstueck: 'eine Abschrift aus Odilas Chronik', geruecht: 'windharfe', schliesstAb: true,
             },
           },
@@ -538,14 +538,14 @@ export const ABENTEUER = {
           {
             text: 'Die Windharfe behutsam bergen',
             ergebnis: {
-              text: 'Ich hebe das dritte Bannstück vorsichtig aus dem Kreis. Im Kästchen am Fuß liegen noch unversehrte Messing-Harfensaiten – und ein eingeritzter Verweis auf einen Reiterhandschuh in einer Eisspalte am Bergsee.',
+              text: 'Du hebst das dritte Bannstück vorsichtig aus dem Kreis. Im Kästchen am Fuß liegen noch unversehrte Messing-Harfensaiten – und ein eingeritzter Verweis auf einen Reiterhandschuh in einer Eisspalte am Bergsee.',
               bindung: 2.5, stimmung: 1, besonderesFundstueck: 'bannstueckWindharfe', gegenstand: 'harfensaiten', geruecht: 'handschuh', schliesstAb: true,
             },
           },
           {
             text: 'Den letzten Ton abwarten',
             ergebnis: {
-              text: 'Ein stiller Windstoß lässt die Saiten noch einmal klar aufklingen. Dann nehme ich die Windharfe samt dem Bündel Messingsaiten mit – am Rahmen nennt eine Kerbe den Bergsee und den Handschuh des letzten Reiters.',
+              text: 'Ein stiller Windstoß lässt die Saiten noch einmal klar aufklingen. Dann nimmst du die Windharfe samt dem Bündel Messingsaiten mit – am Rahmen nennt eine Kerbe den Bergsee und den Handschuh des letzten Reiters.',
               bindung: 3, stimmung: 2, besonderesFundstueck: 'bannstueckWindharfe', gegenstand: 'harfensaiten', geruecht: 'handschuh', schliesstAb: true,
             },
           },
@@ -817,7 +817,7 @@ export const ABENTEUER = {
               bindung: 2, stimmung: 1, besonderesFundstueck: 'posttasche', geruecht: 'netzdieb',
               brief: {
                 absender: 'Postmeister Fritz, Wegscheid', betreff: 'Die erste Drachenpost',
-                text: 'Der Brief ist angekommen, und die Antwort auch. Sie hat Ja gesagt – zum Tanz jedenfalls. Dreißig Jahre lang habe ich gesagt, ein Drache trägt die Post besser als jedes Maultier. Die Tasche gehört deinem Drachen.',
+                text: 'Der Brief ist angekommen, und die Antwort auch. Sie hat Ja gesagt – zum Tanz jedenfalls. Dreißig Jahre lang habe ich gesagt, ein Drache trägt die Post besser als jedes Maultier. Die Tasche gehört deinem Drachen.\n\nEilige Grüße aus Wegscheid\nPostmeister Fritz',
               },
               schliesstAb: true,
             },
@@ -831,7 +831,7 @@ export const ABENTEUER = {
               besonderesFundstueck: 'posttasche', beiname: 'eilbote', geruecht: 'netzdieb',
               brief: {
                 absender: 'Postmeister Fritz, Wegscheid', betreff: 'Die erste Drachenpost',
-                text: 'Der Brief ist angekommen, und die Antwort auch. Sie hat Ja gesagt – zum Tanz jedenfalls. Dreißig Jahre lang habe ich gesagt, ein Drache trägt die Post besser als jedes Maultier. Die Tasche gehört deinem Drachen.',
+                text: 'Der Brief ist angekommen, und die Antwort auch. Sie hat Ja gesagt – zum Tanz jedenfalls. Dreißig Jahre lang habe ich gesagt, ein Drache trägt die Post besser als jedes Maultier. Die Tasche gehört deinem Drachen.\n\nEilige Grüße aus Wegscheid\nPostmeister Fritz',
               },
               schliesstAb: true,
             },
@@ -848,7 +848,7 @@ export const ABENTEUER = {
               bindung: 3, stimmung: 2, besonderesFundstueck: 'posttasche', beiname: 'eilbote', geruecht: 'netzdieb',
               brief: {
                 absender: 'Postmeister Fritz, Wegscheid', betreff: 'Die erste Drachenpost',
-                text: 'Der Brief ist angekommen, und die Antwort auch. Sie hat Ja gesagt – zum Tanz jedenfalls. Dreißig Jahre lang habe ich gesagt, ein Drache trägt die Post besser als jedes Maultier. Die Tasche gehört deinem Drachen.',
+                text: 'Der Brief ist angekommen, und die Antwort auch. Sie hat Ja gesagt – zum Tanz jedenfalls. Dreißig Jahre lang habe ich gesagt, ein Drache trägt die Post besser als jedes Maultier. Die Tasche gehört deinem Drachen.\n\nEilige Grüße aus Wegscheid\nPostmeister Fritz',
               },
               schliesstAb: true,
             },

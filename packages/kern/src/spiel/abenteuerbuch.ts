@@ -252,13 +252,23 @@ const BESCHAEFTIGUNG_WORTE = {
   sonnenbaden: { wer: 'ein sonnenhungriger Drache', weil: 'gern in der Sonne liegt' },
 } as const;
 
+/** Formt den Satzteil einer Eigenheit („ist ein Sternengucker“, „hat Lampenfieber“) für die Buchautor-Notiz in Vergangenheit. */
+function eigenheitWeil(satz: string): string {
+  if (satz.startsWith('ist ')) return `${satz.slice(4)} war`;
+  if (satz.startsWith('hat ')) return `${satz.slice(4)} hatte`;
+  return satz;
+}
+
 /** Wer oder was einen Weg öffnet, in den Worten des Buchautors (`OEFFNER_ANMERKUNG`). */
 function oeffnerWorte(o: WahlOeffner): { readonly wer: string; readonly weil: string } {
   switch (o.art) {
     case 'wesen': return OEFFNER_ANMERKUNG.wesen[o.zug];
     case 'wert': return OEFFNER_ANMERKUNG.wert[o.attribut];
     case 'art': return { wer: `ein ${ARTEN[o.spielArt].name}`, weil: `ein ${ARTEN[o.spielArt].name} war` };
-    case 'eigenheit': return { wer: `ein Drache (${EIGENHEITEN[o.eigenheit].name})`, weil: `${EIGENHEITEN[o.eigenheit].name} war` };
+    case 'eigenheit': {
+      const def = EIGENHEITEN[o.eigenheit];
+      return { wer: `ein Drache mit der Eigenheit ${def.name}`, weil: eigenheitWeil(def.satz) };
+    }
     case 'beschaeftigung': return BESCHAEFTIGUNG_WORTE[o.beschaeftigung];
     default: return o satisfies never;
   }

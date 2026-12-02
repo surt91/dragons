@@ -126,7 +126,7 @@ export const EXPEDITIONEN = {
       bindung: 3, gegenstaende: ['bruchschluessel', 'rohgranat'], geruecht: 'kristallhoehlen',
     },
     glanz: { text: 'Auf dem Rückweg fanden wir in einer Fischerhütte ein Sturmglas, und der Fischer schenkte es uns.', gluecksbringer: 'sturmglas' },
-    misserfolg: 'Der Sturm hat uns von den Klippen getrieben. {name} ist müde, aber heil. Wir versuchen es ein andermal.',
+    misserfolg: 'Der Seesturm hat uns die Klippen verwehrt, die Seile waren glatt wie Eis. {name} ist erschöpft, aber heil – beim nächsten Mal warten wir ruhigeres Wetter ab.',
   },
   kristallhoehlen: {
     name: 'Die Kristallhöhlen', region: 'bergsee',
@@ -140,7 +140,7 @@ export const EXPEDITIONEN = {
       bindung: 3, gegenstaende: ['glaslinse'], geruecht: 'wildweiden',
     },
     glanz: { text: 'Ein Splitter vom Höhlenkristall glomm noch lange in der Tasche. {name} will ihn nicht mehr hergeben.', gluecksbringer: 'kristallsplitter' },
-    misserfolg: 'Ein Gang ist eingestürzt, wir mussten umkehren. {name} ist erschöpft, aber heil. Wir versuchen es ein andermal.',
+    misserfolg: 'Ein Gang lag unter losem Geröll, da drehe ich lieber um, als ein Tier zu riskieren. {name} braucht Ruhe, doch ich habe den Nebenstollen schon markiert.',
   },
   himmelsgletscher: {
     name: 'Der Himmelsgletscher', region: 'wolkenkamm',
@@ -154,7 +154,7 @@ export const EXPEDITIONEN = {
       bindung: 4, besonderesFundstueck: 'gletscherkristall',
     },
     glanz: { text: 'Am Rand des Gletschers lag eine Schuppe aus blauem Eis. {name} hat sie für den Hort mitgenommen.', fundstueck: 'eine Schuppe aus blauem Eis vom Himmelsgletscher' },
-    misserfolg: 'Nebel lag über dem Gletscher, wir fanden den Weg nicht. {name} ist erschöpft, aber heil. Wir versuchen es ein andermal.',
+    misserfolg: 'Dichter Nebel lag über dem blauen Eis, ohne Sicht fliegt niemand über Spalten. {name} trägt mich sicher heim – mit klarer Luft holen wir das nach.',
   },
   // Muster eines Wildfangs (Wunsch des Auftraggebers vom 2026-11-17: „Wildfänge zu fangen kann auch einen Drachen
   // benötigen“): einmalig; ein junger wilder Wyvern kommt mit, scheu wie die Wildfänge des Händlers.
@@ -166,11 +166,11 @@ export const EXPEDITIONEN = {
     probe: { werte: ['geschwindigkeit', 'staerke', 'ausdauer'], wesen: ['mutig', 'gelassen'], schwierigkeit: 40 },
     unterwegs: 'Auf den Weiden grasen wilde Wyvern. {name} legt sich ruhig ins Gras, und ein Junges kommt neugierig näher. Ich glaube, es folgt uns bald.',
     erfolg: {
-      text: 'Das junge Wyvern ist uns bis zum Boot gefolgt und kam mit. Es ist noch scheu, aber an {name} hält es sich.',
+      text: 'Der junge Wyvern ist uns bis zum Boot gefolgt und kam mit. Noch ist er scheu, aber an {name} hält er sich.',
       bindung: 3, wildfang: { art: 'wyvern', alterWochen: 18 },
     },
     glanz: { text: 'Am Abend tanzten die Wyvern im Wind. {name} hat eine Feder ihres Kamms gefunden.', fundstueck: 'eine Kammfeder eines wilden Wyvern' },
-    misserfolg: 'Die wilden Wyvern sind vor uns aufs Meer geflohen. {name} ist erschöpft, aber heil. Wir versuchen es ein andermal.',
+    misserfolg: 'Die Herde hat uns früh gewittert und wich aufs offene Meer aus. {name} ist müde vom weiten Flug, doch die Inseln laufen uns nicht davon.',
   },
 } as const satisfies Readonly<Record<string, ExpeditionDef>>;
 export type ExpeditionId = keyof typeof EXPEDITIONEN;
@@ -196,7 +196,7 @@ export const EXPEDITION_TEXTE = {
   unterwegs: '{name} ist auf Expedition.',
   zurueck: 'Zurück in Woche {woche}.',
   aufbruch: '{name} bricht zur Expedition „{expedition}“ auf.',
-  brief: 'Ein Brief von unterwegs: {name} an der Expedition „{expedition}“.',
+  brief: 'Ein Brief von unterwegs: {name} auf der Expedition „{expedition}“.',
   gelungenZeile: '{name} ist zurück: Die Expedition „{expedition}“ ist gelungen.',
   misslungenZeile: '{name} ist zurück und musste umkehren, ein neuer Versuch geht später.',
   nurImFlug: 'Nur im Flug: {grund}',

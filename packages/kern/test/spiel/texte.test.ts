@@ -7,7 +7,7 @@ import {
   pruefeBehalten, pruefeBesondererTag, pruefeEintragung, pruefeGeraetekauf, pruefeKauf, pruefeName,
   pruefeRuhestand, pruefeStart, pruefeTechnik, pruefeVermittlung, pruefeVerpaarung, pruefeWeiter,
   serialisiere, setzeGenotyp, startaussicht, trageInZuchtbuchEin, EXPEDITIONEN, EXPEDITION_IDS, EXPEDITION_TEXTE, WERKBANK_TEXTE, REZEPTE,
-  brecheAuf, einladungsDisziplin, FESTTAGE,
+  brecheAuf, einladungsDisziplin, FESTTAGE, RIVALEN_BRIEFE, RIVALEN_VORSTELLUNG, AUFTRAGGEBER, DECK_ANFRAGER, beiGestuet, ART_GENITIV,
 } from '../../src/index.ts';
 import type { GebaeudeId, GeraetId } from '../../src/index.ts';
 import { spiele } from '../../werkzeuge/spieler.ts';
@@ -487,5 +487,57 @@ describe('Ton der Briefe', () => {
     const wocheMit = wochen(mit, 2);
     const einladung = wocheMit.post.find((b) => b.art === 'einladung');
     expect(einladung?.text.startsWith('Guten Tag, Clara Berg,\n\n')).toBe(true);
+  });
+
+  it('Audit-Schutz: statische Vorlagen von Rivalen, Haltern, Aufträgen und Abenteuern sind sauber und individuell', () => {
+    // Alle Rivalen-Vorlagen (Briefe & Vorstellungen): keine Umgangssprache, keine Sie-Anrede, keine Klammern.
+    for (const zug of Object.values(RIVALEN_BRIEFE)) {
+      for (const fassungen of Object.values(zug)) {
+        for (const v of fassungen) {
+          const text = `${v.betreff}\n${v.text}`;
+          expect(umgangssprache(text), text).toBeNull();
+          expect(SIE_MITTEN_RE.exec(text)?.[0], text).toBeUndefined();
+          expect(text, text).not.toMatch(/[()»«]/);
+        }
+      }
+    }
+    for (const zug of Object.values(RIVALEN_VORSTELLUNG)) {
+      for (const v of Object.values(zug)) {
+        const text = `${v.titel}\n${v.text}`;
+        expect(umgangssprache(text), text).toBeNull();
+        expect(text, text).not.toMatch(/[()»«]/);
+      }
+    }
+    // Alle neun Halter haben eigene Schlupf-/Erfolgs-Akzente und Grüße ohne Umgangssprache.
+    expect(new Set(HALTER.map((h) => h.schlupfSatz)).size).toBe(HALTER.length);
+    expect(new Set(HALTER.map((h) => h.erfolgSatz)).size).toBe(HALTER.length);
+    expect(new Set(HALTER.map((h) => h.gruss)).size).toBe(HALTER.length);
+    for (const h of HALTER) {
+      for (const t of [h.schlupfSatz, h.erfolgSatz, h.gruss]) {
+        expect(umgangssprache(t), t).toBeNull();
+        expect(SIE_MITTEN_RE.exec(t)?.[0], t).toBeUndefined();
+      }
+    }
+    // Keine Guillemets in Ausflugsszenen und Abenteuer-Briefen; Abenteuer-Briefe tragen Gruß & Unterschrift.
+    for (const sz of AUSFLUG_SZENEN) {
+      expect(sz.text, sz.id).not.toMatch(/[»«]/);
+      for (const w of sz.wahl) {
+        expect(w.ergebnis.text, sz.id).not.toMatch(/[»«]/);
+        if (w.ergebnis.brief) {
+          expect(umgangssprache(w.ergebnis.brief.text), sz.id).toBeNull();
+          expect(w.ergebnis.brief.text, sz.id).toMatch(/\n\n.+\n.+/);
+        }
+      }
+    }
+    // Farbschlag-Urkunde nutzt den korrekten Genitiv („des Funkendrachen“, nicht „des Funkendraches“).
+    expect(ART_GENITIV.funkendrache).toBe('Funkendrachen');
+    const farbschlagUrkunde = selten.briefe.find((b) => b.art === 'urkunde' && /Farbschlag/.test(b.betreff));
+    expect(farbschlagUrkunde?.text).toContain('des Funkendrachen');
+    // Ortspräposition für Deckanfragen und saubere Auftraggeber.
+    expect(beiGestuet('Zwinger Tannenhang')).toBe('im Zwinger Tannenhang');
+    expect(beiGestuet('Gestüt Birkengrund')).toBe('auf Gestüt Birkengrund');
+    expect(beiGestuet('Weiherhof')).toBe('auf dem Weiherhof');
+    expect(DECK_ANFRAGER.every((d) => beiGestuet(d.gestuet).length > d.gestuet.length)).toBe(true);
+    expect(AUFTRAGGEBER.some((a) => /Ratshaus/.test(a.anlass))).toBe(false);
   });
 });

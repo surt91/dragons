@@ -39,6 +39,15 @@ export const SPIEL_ART: Readonly<Record<SpielArt, SpielArtDef>> = {
   himmelsdrache: { verbreitung: { art: 'selten', abRuf: 40 } },
 };
 
+/** Artname im Genitiv („des Funkendrachen“, „des Lindwurms“) – vollständig über alle Arten. */
+export const ART_GENITIV: Readonly<Record<ArtId, string>> = {
+  glutdrache: 'Glutdrachen',
+  wyvern: 'Wyvern',
+  funkendrache: 'Funkendrachen',
+  lindwurm: 'Lindwurms',
+  himmelsdrache: 'Himmelsdrachen',
+};
+
 /** Ist die Art im Spiel? (Grenze zwischen Genetik-Katalog und Spielregeln.) */
 export function istSpielArt(art: string | null | undefined): art is SpielArt {
   return art != null && (SPIEL_ARTEN as readonly string[]).includes(art);

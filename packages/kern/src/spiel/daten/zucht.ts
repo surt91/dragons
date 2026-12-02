@@ -17,6 +17,12 @@ export interface HalterDef {
   readonly profil: string;
   /** Wofür der Halter seine Drachen vorführt (Text der Erfolgsbriefe); `null` = Familientier. */
   readonly vorliebe: Disziplin | null;
+  /** Eigener kurzer Satz im Schlupfbrief (`{er}`/`{ihn}`/`{ihm}`/`{name}`). */
+  readonly schlupfSatz: string;
+  /** Eigener kurzer Satz im Erfolgsbrief (`{er}`/`{ihn}`/`{ihm}`/`{name}`). */
+  readonly erfolgSatz: string;
+  /** Eigener Briefgruß über der Unterschrift. */
+  readonly gruss: string;
 }
 
 /**
@@ -24,15 +30,69 @@ export interface HalterDef {
  * vermittelt. Ein Halter gibt dem Schlüpfling den Rufnamen, der Zwingername bleibt.
  */
 export const HALTER: readonly HalterDef[] = [
-  { id: 'hollerbusch', name: 'Hanne Hollerbusch', ort: 'Kaltfurt', vorliebe: null, profil: 'Hat einen großen Kräutergarten, ihre Drachen schlafen zwischen den Beeten.' },
-  { id: 'imker-bode', name: 'Imker Bode', ort: 'Lindenau', vorliebe: 'schau', profil: 'Hält Bienen und Drachen und führt beide gern auf dem Markt vor.' },
-  { id: 'schmiedin-gerda', name: 'Schmiedin Gerda', ort: 'Eisenbach', vorliebe: 'rennen', profil: 'Braucht Drachen fürs Schmiedefeuer und fürs Herbstrennen.' },
-  { id: 'pfarrer-anselm', name: 'Pfarrer Anselm', ort: 'Heiligenbronn', vorliebe: null, profil: 'Lässt die Drachen im Pfarrgarten weiden und liest ihnen abends vor.' },
-  { id: 'familie-moosgrund', name: 'Familie Moosgrund', ort: 'Moosgrund', vorliebe: 'zielschiessen', profil: 'Fünf Kinder, ein großer Hof, und hinter der Scheune stehen Tonkrüge zum Zielen.' },
-  { id: 'kapitaenin-wiebke', name: 'Kapitänin Wiebke Strand', ort: 'Salzhafen', vorliebe: 'rennen', profil: 'Fuhr früher zur See, ihre Drachen fliegen jeden Morgen die Küste ab.' },
-  { id: 'gaertner-ole', name: 'Hofgärtner Ole', ort: 'Schloss Rosenhag', vorliebe: 'schau', profil: 'Pflegt die Schlossdrachen so sorgfältig wie die Rosen.' },
-  { id: 'lehrerin-mathilde', name: 'Dorflehrerin Mathilde', ort: 'Birkenried', vorliebe: 'schau', profil: 'Ihre Schulklasse hilft beim Striegeln und kommt zu jeder Schau mit.' },
-  { id: 'postmeister-fritz', name: 'Postmeister Fritz', ort: 'Wegscheid', vorliebe: 'rennen', profil: 'Träumt von der Drachenpost und trainiert dafür jeden Tag.' },
+  {
+    id: 'hollerbusch', name: 'Hanne Hollerbusch', ort: 'Kaltfurt', vorliebe: null,
+    profil: 'Hat einen großen Kräutergarten, ihre Drachen schlafen zwischen den Beeten.',
+    schlupfSatz: 'Schon jetzt schläft {er} am liebsten zwischen dem Lavendel.',
+    erfolgSatz: 'Zur Belohnung gab es frische Minze und Sonne im Kräutergarten.',
+    gruss: 'Herzliche Grüße aus dem Kräutergarten',
+  },
+  {
+    id: 'imker-bode', name: 'Imker Bode', ort: 'Lindenau', vorliebe: 'schau',
+    profil: 'Hält Bienen und Drachen und führt beide gern auf dem Markt vor.',
+    schlupfSatz: 'Selbst meine Bienen blieben ganz ruhig am Korb.',
+    erfolgSatz: 'Auf dem Markt fragten alle gleich nach deiner Zucht.',
+    gruss: 'Beste Grüße aus Lindenau',
+  },
+  {
+    id: 'schmiedin-gerda', name: 'Schmiedin Gerda', ort: 'Eisenbach', vorliebe: 'rennen',
+    profil: 'Braucht Drachen fürs Schmiedefeuer und fürs Herbstrennen.',
+    schlupfSatz: 'Vor der warmen Esse fühlt {er} sich schon wie zu Hause.',
+    erfolgSatz: 'Kräftige Flügel und ein gutes Feuer – genau nach meinem Geschmack.',
+    gruss: 'Kräftige Grüße aus Eisenbach',
+  },
+  {
+    id: 'pfarrer-anselm', name: 'Pfarrer Anselm', ort: 'Heiligenbronn', vorliebe: null,
+    profil: 'Lässt die Drachen im Pfarrgarten weiden und liest ihnen abends vor.',
+    schlupfSatz: 'Abends im Pfarrgarten lauscht {er} schon still meiner Stimme.',
+    erfolgSatz: 'Die ganze Gemeinde hat gejubelt und nach deiner Zucht gefragt.',
+    gruss: 'Mit Segenswünschen aus Heiligenbronn',
+  },
+  {
+    id: 'familie-moosgrund', name: 'Familie Moosgrund', ort: 'Moosgrund', vorliebe: 'zielschiessen',
+    profil: 'Fünf Kinder, ein großer Hof, und hinter der Scheune stehen Tonkrüge zum Zielen.',
+    schlupfSatz: 'Alle fünf Kinder stehen seit heute Morgen begeistert am Nest.',
+    erfolgSatz: 'Unsere Kinder sind mächtig stolz auf das tägliche Üben hinter der Scheune.',
+    gruss: 'Herzliche Grüße vom ganzen Hof Moosgrund',
+  },
+  {
+    id: 'kapitaenin-wiebke', name: 'Kapitänin Wiebke Strand', ort: 'Salzhafen', vorliebe: 'rennen',
+    profil: 'Fuhr früher zur See, ihre Drachen fliegen jeden Morgen die Küste ab.',
+    schlupfSatz: 'Die erste steife Brise von See hat {ihn} gar nicht geschreckt.',
+    erfolgSatz: 'Gegen den Wind, genau wie ich es auf See mag.',
+    gruss: 'Immer eine Handbreit Luft unter den Schwingen',
+  },
+  {
+    id: 'gaertner-ole', name: 'Hofgärtner Ole', ort: 'Schloss Rosenhag', vorliebe: 'schau',
+    profil: 'Pflegt die Schlossdrachen so sorgfältig wie die Rosen.',
+    schlupfSatz: 'Ein stattliches Tier, würdig der Rosenbeete von Schloss Rosenhag.',
+    erfolgSatz: 'Haltung und Glanz wurden allseits gelobt – deine Linie macht sich bezahlt.',
+    gruss: 'Mit höflichem Gruß aus Schloss Rosenhag',
+  },
+  {
+    id: 'lehrerin-mathilde', name: 'Dorflehrerin Mathilde', ort: 'Birkenried', vorliebe: 'schau',
+    profil: 'Ihre Schulklasse hilft beim Striegeln und kommt zu jeder Schau mit.',
+    schlupfSatz: 'Meine ganze Schulklasse hat schon ein Begrüßungsbild gemalt.',
+    erfolgSatz: 'Die ganze Schulklasse hat vom Zaun aus mitgefiebert.',
+    gruss: 'Freundliche Grüße aus der Schule in Birkenried',
+  },
+  {
+    id: 'postmeister-fritz', name: 'Postmeister Fritz', ort: 'Wegscheid', vorliebe: 'rennen',
+    profil: 'Träumt von der Drachenpost und trainiert dafür jeden Tag.',
+    schlupfSatz: 'Wenn {er} so wächst, trägt {er} mir bald die Eilpost über den Pass.',
+    erfolgSatz: 'So schnell kommt keine Kutsche über den Pass – ein Gewinn für die Post.',
+    gruss: 'Eilige Grüße aus Wegscheid',
+  },
 ];
 
 /** Brut bei Haltern: zwei Wochen bei der Standardtemperatur des Bruthauses (normale Schlupfchance). */

@@ -288,7 +288,7 @@ export const RIVALEN_VORSTELLUNG = {
     podest: {
       titel: 'Oben auf dem Treppchen',
       text: 'Jakob Wolkenweid strahlt übers ganze Gesicht, als {drache} und {unser} {imWettbewerb} auf dem Podest stehen.\n\n'
-        + '„Na sowas, Hof Wolkenweid und {gestuet} Seite an Seite! Ich bin der Jakob – beim nächsten Fest trinken wir einen Most darauf.“',
+        + '„Schau einer an, Hof Wolkenweid und {gestuet} Seite an Seite! Ich bin der Jakob – beim nächsten Fest trinken wir einen Most darauf.“',
     },
     deckdienst: {
       titel: 'Gute Nachbarschaft',
@@ -385,8 +385,8 @@ export const RIVALEN_BRIEFE = {
       },
       {
         betreff: 'Ein Glückwunsch vom Brutfeuer',
-        text: 'Glückwunsch zum Sieg {imWettbewerb}. In meinen Jahren habe ich viele Drachen gewinnen sehen. Deiner wusste, was er tat.\n\n'
-          + 'Halte ihn so, wie er jetzt ist. Das ist schwerer, als es klingt.',
+        text: 'Glückwunsch zum Sieg {imWettbewerb}. In meinen Jahren habe ich viele Drachen gewinnen sehen. Dein {unser} wusste genau, was zu tun war.\n\n'
+          + 'Halte dein Tier so, wie es jetzt ist. Das ist schwerer, als es klingt.',
       },
       {
         betreff: 'Gesehen',
@@ -591,7 +591,7 @@ export const RIVALEN_BRIEFE = {
     stichelei: [
       {
         betreff: 'Ausnahmsweise wir',
-        text: 'Stell dir vor: {name} hat {dieVeranstaltung} gewonnen. Ich kann es selbst kaum glauben. Dein {unser} wird es '
+        text: 'Kaum zu glauben: {name} hat {dieVeranstaltung} gewonnen. Ich kann es selbst kaum fassen. Dein {unser} wird es '
           + 'verschmerzen, hoffe ich.\n\nDen Becher Most bezahlst diesmal du. So ist es Sitte auf dem Land.',
       },
       {
@@ -603,12 +603,12 @@ export const RIVALEN_BRIEFE = {
     ligasieg: [
       {
         betreff: 'Da staunt der ganze Hof',
-        text: 'Dein {unser} hat {beimFest} unseren {gegner} umgeschubst. Der hat danach erst einmal eine Rübe gebraucht.\n\n'
-          + 'Gönn deinem Drachen etwas Gutes, er hat es sich verdient.',
+        text: 'Dein {unser} hat {beimFest} unseren {gegner} sauber aus dem Ring gedrängt. Danach war erst einmal eine Portion frischer Beeren fällig.\n\n'
+          + 'Gönn deinem Drachen etwas Gutes, es ist wohlverdient.',
       },
       {
         betreff: 'Beim nächsten Mal',
-        text: 'Dein {unser} hat unseren {gegner} {beimFest} geschlagen. {gegner} hat es mit Fassung getragen und gleich eine Extraportion Hafer verlangt.\n\n'
+        text: 'Dein {unser} hat unseren {gegner} {beimFest} geschlagen. {gegner} hat es mit Fassung getragen und gleich eine Extraportion Fisch verlangt.\n\n'
           + 'Glückwunsch vom ganzen Hof.',
       },
     ],
@@ -621,7 +621,7 @@ export const RIVALEN_BRIEFE = {
       {
         betreff: 'Nichts für ungut',
         text: 'Unser {name} hat deinen {unser} {beimFest} geschlagen. Ich hoffe, dein Drache ist nicht gekränkt.\n\n'
-          + 'Bring deinen Drachen beim nächsten Fest vorbei. Bei uns gibt es Äpfel für alle.',
+          + 'Bring deinen Drachen beim nächsten Fest vorbei. Bei uns gibt es Waldbeeren für alle.',
       },
     ],
     abschied: [{

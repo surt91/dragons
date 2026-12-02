@@ -132,9 +132,9 @@ export const AUFTRAGGEBER: readonly AuftraggeberDef[] = [
   },
   {
     id: 'baumeister',
-    name: 'Baumeister Konrad',
+    name: 'Baumeister Ruprecht',
     ort: 'Steinbach',
-    anlass: 'Unsere Zunft möchte dem neuen Ratshaus einen stattlichen Drachen als Wappentier schenken.',
+    anlass: 'Unsere Zunft möchte dem neuen Rathaus einen stattlichen Drachen als Wappentier schenken.',
     gruss: 'Beste Grüße aus der Bauhütte',
   },
   {
@@ -197,6 +197,13 @@ export const DECK_ANFRAGER: readonly DeckAnfragerDef[] = [
   { id: 'rosental', name: 'Züchterin Mathilde', gestuet: 'Drachenhof Rosental', ort: 'Rosental', gruss: 'Herzliche Grüße aus dem Rosental' },
 ] as const;
 
+/** Ortsangabe mit passender Präposition („auf Gestüt Birkengrund“, „im Zwinger Tannenhang“, „auf dem Weiherhof“). */
+export function beiGestuet(gestuet: string): string {
+  if (/^Zwinger\b/i.test(gestuet)) return `im ${gestuet}`;
+  if (/^(Gestüt|Haus)\b/i.test(gestuet)) return `auf ${gestuet}`;
+  return `auf dem ${gestuet}`;
+}
+
 /** Andenken für das Trophäenzimmer, die ein Lieferauftrag mitbringen kann (`BESONDERE_FUNDSTUECKE`). */
 export const AUFTRAG_ANDENKEN = ['porzellandrache', 'silberglocke', 'dankesschild'] as const;
 
@@ -220,15 +227,15 @@ export const AUFTRAG_TEXTE = {
   geliefertEreignis: 'Lieferauftrag für {kunde} erfüllt: {name} übergeben ({lohn}).',
   abgelaufenEreignis: 'Die Frist für den Lieferauftrag von {kunde} ist abgelaufen.',
   deckBetreff: 'Deckanfrage für {name}',
-  deckText: 'Dein {name} hat sich in der Gegend einen Namen gemacht. Dürften wir ihn für eine Woche auf dem {gestuet} zum Decken ausleihen? Wir sorgen bestens für ihn und schicken ihn nach einer Woche wohlbehalten zurück.',
+  deckText: 'Dein {name} hat sich in der Gegend einen Namen gemacht. Dürften wir ihn für eine Woche {ort} zum Decken ausleihen? Wir sorgen bestens für ihn und schicken ihn nach einer Woche wohlbehalten zurück.',
   deckNichtGefunden: 'Diese Deckanfrage gibt es nicht.',
   deckNichtOffen: 'Diese Deckanfrage ist nicht mehr offen.',
   deckDracheWeg: '{name} steht nicht mehr im Stall.',
   deckRuhestand: '{name} ist im Ruhestand.',
   deckNichtZuchtreif: '{name} ist nicht zuchtreif.',
   deckGenannt: '{name} ist diese Woche bereits für einen Wettbewerb gemeldet.',
-  deckUnterwegs: '{name} ist zum Decken auf dem {gestuet}.',
+  deckUnterwegs: '{name} ist zum Decken {ort}.',
   deckUnterwegsKurz: '{name} ist zum Decken auswärts.',
-  deckZurueckEreignis: '{name} ist vom Deckdienst auf dem {gestuet} zurück (+{ruf} Ruf).',
-  deckLebensbuch: 'Deckdienst auf dem {gestuet} ({gebuehr} Gold).',
+  deckZurueckEreignis: '{name} ist vom Deckdienst {ort} zurück (+{ruf} Ruf).',
+  deckLebensbuch: 'Deckdienst {ort} ({gebuehr} Gold).',
 } as const;

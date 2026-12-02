@@ -39,7 +39,7 @@ export const BINDUNGSMOMENTE: Readonly<Record<'verbunden' | 'seelenband', Bindun
       mutig: 'In der Nacht weckt dich ein Geräusch. {name} hat die Stalltür aufgeschoben und schläft unter deinem Fenster. '
         + 'Am Morgen folgt {er} dir zum Brunnen, zum Kontor und zurück. Wo du bist, will {name} jetzt auch sein.',
       vorsichtig: 'Ein kalter Wind fegt über den Hof. Da legt {name} einen Flügel um dich. '
-        + 'Früher hat sich {er} hinter der Boxwand versteckt. Heute beschützt {er} dich.',
+        + 'Früher hat {er} sich hinter der Boxwand versteckt. Heute beschützt {er} dich.',
       gelassen: '{name} hat sich einen Platz neben der Bank vor dem Haus gesucht. '
         + 'Dort liegt {er} jeden Abend, wenn du den Tag beschließt. Worte braucht ihr keine mehr.',
       ungestuem: 'Heute trägt dich {name} über den ganzen Hof, ohne dass du darum bittest. Vor der Haustür setzt {er} dich ab. '

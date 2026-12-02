@@ -25,7 +25,7 @@ import { FARBSCHLAG } from './daten/zucht.ts';
 import { hauptart, idNummer, istEigen } from './grundlagen.ts';
 import { ABSENDER, AMTLICHER_GRUSS, briefschluss, schreibeBrief } from './post.ts';
 import { idealstandardVon } from './standard.ts';
-import { SPIEL_ARTEN } from './daten/arten.ts';
+import { ART_GENITIV, SPIEL_ARTEN } from './daten/arten.ts';
 import { type AnerkannterFarbschlag, type Drache, type Spielstand, Spielfehler } from './typen.ts';
 import type { Verweis } from './wissen.ts';
 import { bekannteGenotypen, zuchtnotizbuch } from './wissen.ts';
@@ -200,7 +200,7 @@ export function meldeFarbschlagAn(stand: Spielstand, a: FarbschlagAnmeldung): Fa
   };
   s = schreibeBrief(s, {
     art: 'urkunde', absender: ABSENDER.verband, betreff: `Urkunde über den Farbschlag „${name}“`,
-    text: `Hiermit erkennt der Verband der Drachenzüchter den Farbschlag „${name}“ des ${ARTEN[a.art].name}s an. `
+    text: `Hiermit erkennt der Verband der Drachenzüchter den Farbschlag „${name}“ des ${ART_GENITIV[a.art]} an. `
       + `Gezüchtet wurde er vom Gestüt ${stand.gestuet.name}, begründet mit ${aufzaehlung(tiere.map((d) => d.rufname))}.\n\n`
       + 'Der Farbschlag wird fortan auf der Standardtafel geführt. Der Verband beglückwünscht Sie herzlich.',
     ...(ruf.ruf > 0 || ruf.gedeckelt ? { folgen: [...(ruf.ruf > 0 ? [`Ruf +${ruf.ruf}`] : []), ...(ruf.gedeckelt ? ['Kein Ruf mehr aus der Zucht'] : [])] } : {}),

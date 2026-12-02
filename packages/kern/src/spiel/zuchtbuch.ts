@@ -16,7 +16,7 @@ import { HALTER, ZUCHTBUCH } from './daten/zucht.ts';
 import { mitLebensbuch } from './drachenleben.ts';
 import { festtageImJahr, imWettbewerb, mitFesttag } from './festtage.ts';
 import {
-  WOCHEN_JE_JAHR, alterInWochen, artBezeichnung, artMischung, aussehenVon, festerZufall, hauptart, idNummer, istZuchtreif, kalender,
+  WOCHEN_JE_JAHR, alterInWochen, artBezeichnung, artMischung, aussehenVon, festerZufall, fuelleText, hauptart, idNummer, istZuchtreif, kalender,
   lebensphase, lebtInDerLinie, mitDrache, phaenotypVon, unterbringung,
 } from './grundlagen.ts';
 import { briefschluss, schreibeBrief } from './post.ts';
@@ -145,11 +145,11 @@ export function halterBriefe(stand: Spielstand): { stand: Spielstand; ereignisse
     const ruf = zuchtRuf(s, ZUCHTBUCH.erfolgRuf).ruf;
     s = { ...s, gestuet: { ...s.gestuet, ruf: Math.min(100, s.gestuet.ruf + ruf) } };
     s = mitDrache(s, mitLebensbuch(d, { woche: s.woche, art: 'erfolg', text: `${erfolg}, bei ${halter?.name ?? 'seinem Halter'}.` }));
+    const akzent = halter ? fuelleText(halter.erfolgSatz, d) : `Alle wollten wissen, aus welcher Zucht ${d.geschlecht === 'weiblich' ? 'sie' : 'er'} stammt.`;
     s = schreibeBrief(s, {
       art: 'halterbrief', absender: halter?.name ?? 'Ein Halter', betreff: `${d.rufname} auf Platz ${platz}`, drachenId: id, halterId: halter?.id,
-      text: `Ich habe gute Nachrichten: ${d.rufname} holt ${erfolg}. `
-        + `Alle wollten wissen, aus welcher Zucht ${d.geschlecht === 'weiblich' ? 'sie' : 'er'} stammt.\n\n`
-        + (halter ? briefschluss(`Herzliche Grüße aus ${halter.ort}`, halter.name) : 'Herzliche Grüße'),
+      text: `Gute Nachrichten: ${d.rufname} holt ${erfolg}. ${akzent}\n\n`
+        + (halter ? briefschluss(halter.gruss, halter.name) : 'Herzliche Grüße'),
       ...(ruf > 0 ? { folgen: [`Ruf +${ruf}`] } : {}),
     });
     ereignisse.push({ art: 'zuchtbuch', text: `${erfolg} für ${d.rufname} bei ${halter?.name ?? 'einem Halter'}.`, drachenId: id });

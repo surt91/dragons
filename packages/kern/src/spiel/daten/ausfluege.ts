@@ -402,7 +402,7 @@ export const ALLTAGSSZENEN: readonly AusflugSzeneDef[] = [
       },
       {
         text: 'Nach dem Leuchtturm fragen',
-        ergebnis: { text: '»Dort drüben brennt manchmal ein Licht«, murmelt sie, »aber das Öl wärmt niemanden.« {name} schaut lange übers Wasser.', bindung: 1, stimmung: 1, aufdecken: 0.3, geruecht: 'laterne' },
+        ergebnis: { text: '„Dort drüben brennt manchmal ein Licht“, murmelt sie, „aber das Öl wärmt niemanden.“ {name} schaut lange übers Wasser.', bindung: 1, stimmung: 1, aufdecken: 0.3, geruecht: 'laterne' },
       },
     ],
   }),
@@ -674,14 +674,14 @@ export const ALLTAGSSZENEN: readonly AusflugSzeneDef[] = [
       {
         text: 'Die Hirtin ansprechen',
         ergebnis: {
-          text: '»Im Brunnen jammert es, sobald es dunkel wird«, sagt sie. »Meine Großmutter hat es schon gehört. Die Ziegen wissen, warum sie nicht hineinwollen.«',
+          text: '„Im Brunnen jammert es, sobald es dunkel wird“, sagt sie. „Meine Großmutter hat es schon gehört. Die Ziegen wissen, warum sie nicht hineinwollen.“',
           bindung: 1, stimmung: 1, geruecht: 'burgbrunnen',
         },
       },
       {
         text: 'Den Ziegen Platz machen',
         ergebnis: {
-          text: 'Im Vorbeigehen nickt die Hirtin dir dankbar zu und deutet zum Burghof. »Wenn es dämmert, jammert es aus dem alten Brunnen – bleibt lieber weg!«',
+          text: 'Im Vorbeigehen nickt die Hirtin dir dankbar zu und deutet zum Burghof. „Wenn es dämmert, jammert es aus dem alten Brunnen – bleibt lieber weg!“',
           bindung: 1.5, geruecht: 'burgbrunnen',
         },
       },
@@ -695,14 +695,14 @@ export const ALLTAGSSZENEN: readonly AusflugSzeneDef[] = [
       {
         text: 'Nach dem Moor fragen',
         ergebnis: {
-          text: '»Abends tanzen dort Lichter über dem Wasser«, sagt sie leise. »Mein Großvater ist ihnen nachgegangen. Er kam zurück, sein Karren nicht.«',
+          text: '„Abends tanzen dort Lichter über dem Wasser“, sagt sie leise. „Mein Großvater ist ihnen nachgegangen. Er kam zurück, sein Karren nicht.“',
           bindung: 1, stimmung: 1, geruecht: 'erlenbruch',
         },
       },
       {
         text: 'Pilze am Rand suchen',
         ergebnis: {
-          text: 'Sie zeigt euch die besten Stellen und warnt vor dem Erlenbruch: »Bei Dämmerung tanzen dort Lichter. Großvaters Karren liegt noch heute im Torf.«',
+          text: 'Sie zeigt euch die besten Stellen und warnt vor dem Erlenbruch: „Bei Dämmerung tanzen dort Lichter. Großvaters Karren liegt noch heute im Torf.“',
           bindung: 1.5, geruecht: 'erlenbruch',
         },
       },
@@ -716,14 +716,14 @@ export const ALLTAGSSZENEN: readonly AusflugSzeneDef[] = [
       {
         text: '{name} ziehen lassen',
         ergebnis: {
-          text: 'Ein Ruck, und der Karren steht wieder fest. »So einen bräuchten wir«, lacht der Bote. »Forsthaus, Sennhütte, Salzhafen – Postmeister Fritz sagt seit Jahren, drei Briefe seien Arbeit für einen Drachen.«',
+          text: 'Ein Ruck, und der Karren steht wieder fest. „So einen bräuchten wir“, lacht der Bote. „Forsthaus, Sennhütte, Salzhafen – Postmeister Fritz sagt seit Jahren, drei Briefe seien Arbeit für einen Drachen.“',
           bindung: 1.5, stimmung: 1, geruecht: 'drachenpost',
         },
       },
       {
         text: 'Die Säcke umladen helfen',
         ergebnis: {
-          text: 'Ihr tragt die Postsäcke ans Trockene. Drei Briefe legt der Bote obenauf: »Forsthaus, Sennhütte, Salzhafen. Postmeister Fritz meint, nur ein Drache käme überall hin.«',
+          text: 'Ihr tragt die Postsäcke ans Trockene. Drei Briefe legt der Bote obenauf: „Forsthaus, Sennhütte, Salzhafen. Postmeister Fritz meint, nur ein Drache käme überall hin.“',
           bindung: 1, stimmung: 1, geruecht: 'drachenpost',
         },
       },
@@ -737,14 +737,14 @@ export const ALLTAGSSZENEN: readonly AusflugSzeneDef[] = [
       {
         text: 'Die Fischerin fragen',
         ergebnis: {
-          text: '»Wieder eins weg«, schimpft sie. »Jede Nacht ein Netz vom Steg in Salzhafen, samt Glaskugeln. Und keine einzige Fußspur im Sand!«',
+          text: '„Wieder eins weg“, schimpft sie. „Jede Nacht ein Netz vom Steg in Salzhafen, samt Glaskugeln. Und keine einzige Fußspur im Sand!“',
           bindung: 1, stimmung: 1, geruecht: 'netzdieb',
         },
       },
       {
         text: 'Den Strand absuchen',
         ergebnis: {
-          text: 'Im glatten Sand liegt nur eine grüne Glaskugel, sonst keine Spur. Die Fischerin ruft herüber: »Jede Nacht fehlt ein Netz am Steg in Salzhafen!«',
+          text: 'Im glatten Sand liegt nur eine grüne Glaskugel, sonst keine Spur. Die Fischerin ruft herüber: „Jede Nacht fehlt ein Netz am Steg in Salzhafen!“',
           bindung: 1.5, geruecht: 'netzdieb',
         },
       },
@@ -759,14 +759,14 @@ export const ALLTAGSSZENEN: readonly AusflugSzeneDef[] = [
       {
         text: 'Durchs Fernrohr schauen',
         ergebnis: {
-          text: '»Nach der Ernte fallen die Sterne«, erklärt ein Mädchen stolz. »Manche kommen bis herunter – vom Wolkenkamm aus sieht man genau, wo!«',
+          text: '„Nach der Ernte fallen die Sterne“, erklärt ein Mädchen stolz. „Manche kommen bis herunter – vom Wolkenkamm aus sieht man genau, wo!“',
           bindung: 1, stimmung: 1, geruecht: 'gefallenerStern',
         },
       },
       {
         text: 'Den Kindern zuhören',
         ergebnis: {
-          text: 'Mathilde zeigt über die fernen Gipfel: »Wenn nach der Ernte die Sterne fallen, sieht man vom Wolkenkamm aus, wo ein Sternenstein einschlägt.«',
+          text: 'Mathilde zeigt über die fernen Gipfel: „Wenn nach der Ernte die Sterne fallen, sieht man vom Wolkenkamm aus, wo ein Sternenstein einschlägt.“',
           bindung: 1.5, geruecht: 'gefallenerStern',
         },
       },
@@ -780,14 +780,14 @@ export const ALLTAGSSZENEN: readonly AusflugSzeneDef[] = [
       {
         text: 'Mit dem Fischer plaudern',
         ergebnis: {
-          text: '»In warmen Nächten leuchtet das Meer vor den Nebelinseln blau wie Feuer«, sagt er. »Jeder Ruderschlag brennt. Ich fahre dann nicht hinaus – zu schön zum Arbeiten.«',
+          text: '„In warmen Nächten leuchtet das Meer vor den Nebelinseln blau wie Feuer“, sagt er. „Jeder Ruderschlag brennt. Ich fahre dann nicht hinaus – zu schön zum Arbeiten.“',
           bindung: 1, stimmung: 1, geruecht: 'meeresleuchten',
         },
       },
       {
         text: 'Beim Boot helfen',
         ergebnis: {
-          text: 'Zusammen zieht ihr den Kahn trocken. Zum Dank verrät er: »Fliegt an einem warmen Abend zu den Nebelinseln – dort brennt das Meer in blauem Licht!«',
+          text: 'Zusammen zieht ihr den Kahn trocken. Zum Dank verrät er: „Fliegt an einem warmen Abend zu den Nebelinseln – dort brennt das Meer in blauem Licht!“',
           bindung: 1.5, geruecht: 'meeresleuchten',
         },
       },
@@ -801,14 +801,14 @@ export const ALLTAGSSZENEN: readonly AusflugSzeneDef[] = [
       {
         text: 'Die Hirtin fragen',
         ergebnis: {
-          text: '»Seit der Schneeschmelze scharrt dort oben jede Nacht etwas im Geröll«, sagt sie leise. »Es klingt wie ein Tier, das etwas sucht – und wird jede Nacht leiser.«',
+          text: '„Seit der Schneeschmelze scharrt dort oben jede Nacht etwas im Geröll“, sagt sie leise. „Es klingt wie ein Tier, das etwas sucht – und wird jede Nacht leiser.“',
           bindung: 1, stimmung: 1, geruecht: 'geroellEi',
         },
       },
       {
         text: 'Zum Hang hinaufspähen',
         ergebnis: {
-          text: 'Zwischen frischen Felsbrocken rieselt Staub. Die Hirtin nickt hinauf: »Jede Nacht gräbt dort oben etwas im Geröll, seit der Schnee taut.«',
+          text: 'Zwischen frischen Felsbrocken rieselt Staub. Die Hirtin nickt hinauf: „Jede Nacht gräbt dort oben etwas im Geröll, seit der Schnee taut.“',
           bindung: 1.5, geruecht: 'geroellEi',
         },
       },
@@ -822,14 +822,14 @@ export const ALLTAGSSZENEN: readonly AusflugSzeneDef[] = [
       {
         text: 'Steine hüpfen lassen',
         ergebnis: {
-          text: '»Im Winter geht das nicht«, sagt das Mädchen. »In der längsten Nacht stellen wir hundert Eislaternen aufs Eis. Wer beim Eisschneiden hilft, feiert mit!«',
+          text: '„Im Winter geht das nicht“, sagt das Mädchen. „In der längsten Nacht stellen wir hundert Eislaternen aufs Eis. Wer beim Eisschneiden hilft, feiert mit!“',
           bindung: 1, stimmung: 1, geruecht: 'lichterfest',
         },
       },
       {
         text: 'Am Ufer ausruhen',
         ergebnis: {
-          text: 'Das Mädchen erzählt vom Winter am Bergsee: »In der längsten Nacht brennen hundert Lichter auf dem Eis – eins für jeden, der fehlt.«',
+          text: 'Das Mädchen erzählt vom Winter am Bergsee: „In der längsten Nacht brennen hundert Lichter auf dem Eis – eins für jeden, der fehlt.“',
           bindung: 1.5, geruecht: 'lichterfest',
         },
       },
@@ -843,14 +843,14 @@ export const ALLTAGSSZENEN: readonly AusflugSzeneDef[] = [
       {
         text: 'Die Kinder begrüßen',
         ergebnis: {
-          text: '»So einen brauchen wir!«, ruft das eine. »Sobald Schnee liegt, bauen wir am Waldhang die längste Schlittenbahn der Welt – uns fehlt nur wer zum Hochziehen!«',
+          text: '„So einen brauchen wir!“, ruft das eine. „Sobald Schnee liegt, bauen wir am Waldhang die längste Schlittenbahn der Welt – uns fehlt nur wer zum Hochziehen!“',
           bindung: 1, stimmung: 1, geruecht: 'schlittenbahn',
         },
       },
       {
         text: 'Den Hang betrachten',
         ergebnis: {
-          text: 'Der Hang fällt lang und frei hinab. »Im Winter bauen wir hier die längste Schlittenbahn der Welt«, rufen die Kinder. »Kommt unbedingt vorbei!«',
+          text: 'Der Hang fällt lang und frei hinab. „Im Winter bauen wir hier die längste Schlittenbahn der Welt“, rufen die Kinder. „Kommt unbedingt vorbei!“',
           bindung: 1.5, geruecht: 'schlittenbahn',
         },
       },

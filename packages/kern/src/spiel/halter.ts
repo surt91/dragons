@@ -17,7 +17,7 @@ import { HALTER, HALTER_BRUT, type HalterDef, VERMITTLUNG } from './daten/zucht.
 import { mitLebensbuch, vollerName } from './drachenleben.ts';
 import { schluepfling } from './erzeugung.ts';
 import {
-  WOCHEN_JE_JAHR, alterInWochen, aussehenVon, eigenerDrache, festerWert, festerZufall, geraeteAmEi, idNummer, istEigen, lebensendeAlter,
+  WOCHEN_JE_JAHR, alterInWochen, aussehenVon, eigenerDrache, festerWert, festerZufall, fuelleText, geraeteAmEi, idNummer, istEigen, lebensendeAlter,
   gibZuwendungFrei, lebtInDerLinie, mitDrache, zufallsname,
 } from './grundlagen.ts';
 import { verkaufspreis } from './markt.ts';
@@ -99,14 +99,15 @@ function rufnameVomHalter(stand: Spielstand, eiId: string): string {
 function schlupfText(stand: Spielstand, h: HalterEi, halter: HalterDef, kind: Drache | null, besonderheit: EiBesonderheit | undefined): string {
   const name = (id: string) => stand.drachen[id]?.rufname ?? id;
   const eltern = `${name(h.ei.mutter)} und ${name(h.ei.vater)}`;
-  const gruss = briefschluss(`Herzliche Grüße aus ${halter.ort}`, halter.name);
+  const gruss = briefschluss(halter.gruss, halter.name);
   if (!kind) {
     return `Leider ist das Ei von ${eltern} nicht geschlüpft. Ich habe es zwei Wochen gewärmt und gewendet. `
       + `Es sollte wohl nicht sein.\n\n${gruss}`;
   }
   const w = kind.geschlecht === 'weiblich';
+  const akzent = fuelleText(halter.schlupfSatz, kind);
   return `Aus dem Ei von ${eltern} ist ${w ? 'ein Weibchen' : 'ein Männchen'} geschlüpft! `
-    + `Ich nenne ${w ? 'sie' : 'ihn'} ${kind.rufname}, mit deinem Zwingernamen also ${kind.name}.`
+    + `Ich nenne ${w ? 'sie' : 'ihn'} ${kind.rufname}, also ${kind.name}. ${akzent}`
     + (besonderheit ? ` Und das Schönste: ${besonderheit.text}` : '')
     + ` Ein Bild liegt bei.\n\n${gruss}`;
 }

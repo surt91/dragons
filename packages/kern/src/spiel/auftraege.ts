@@ -24,7 +24,7 @@ import { SELTENE_ARTEN, SPIEL_ART, type SpielArt, VERBREITETE_ARTEN } from './da
 import {
   AUFTRAGGEBER, AUFTRAG_ANDENKEN, AUFTRAG_REGELN, AUFTRAG_TEXTE, DECKANFRAGE_REGELN, DECK_ANFRAGER,
   FARBFAMILIEN, FARBFAMILIE_TEXT, GESCHLECHT_WUNSCH_TEXT, HORN_WUNSCH_TEXT, MUSTER_WUENSCHE, MUSTER_WUNSCH_TEXT,
-  RUECKEN_WUNSCH_TEXT, SCHWANZ_WUNSCH_TEXT, type Farbfamilie, type MusterWunsch,
+  RUECKEN_WUNSCH_TEXT, SCHWANZ_WUNSCH_TEXT, beiGestuet, type Farbfamilie, type MusterWunsch,
 } from './daten/auftraege.ts';
 import { BESONDERE_FUNDSTUECKE, type FundstueckId } from './daten/trophaeenzimmer.ts';
 import { MARKT } from './daten/wirtschaft.ts';
@@ -700,7 +700,7 @@ function erzeugeNeueDeckanfrage(stand: Spielstand, z: Zufall): Spielstand {
   const id = `DK${st.naechsteId}`;
 
   const text = [
-    fuelleText(AUFTRAG_TEXTE.deckText, drache, { gestuet: anfrager.gestuet }),
+    fuelleText(AUFTRAG_TEXTE.deckText, drache, { ort: beiGestuet(anfrager.gestuet) }),
     `Als Deckgebühr bieten wir ${gebuehr} Gold.`,
     briefschluss(anfrager.gruss, `${anfrager.name}, ${anfrager.gestuet}`),
   ].join('\n\n');
@@ -755,13 +755,14 @@ export function auftraegeImWochenwechsel(stand: Spielstand): { stand: Spielstand
       neueDeckanfragen.push({ ...q, status: 'erfuellt' });
       const d = s.drachen[q.drachenId];
       if (d) {
-        const eintrag = fuelleText(AUFTRAG_TEXTE.deckLebensbuch, d, { gestuet: q.gestuet, gebuehr: String(q.gebuehr) });
+        const ort = beiGestuet(q.gestuet);
+        const eintrag = fuelleText(AUFTRAG_TEXTE.deckLebensbuch, d, { ort, gebuehr: String(q.gebuehr) });
         s = mitDrache(s, mitLebensbuch(d, { woche: s.woche, art: 'nachkommen', text: eintrag }));
         s = { ...s, gestuet: { ...s.gestuet, ruf: Math.min(100, s.gestuet.ruf + DECKANFRAGE_REGELN.ruf) } };
         ereignisse.push({
           art: 'deckdienst',
           drachenId: d.id,
-          text: fuelleText(AUFTRAG_TEXTE.deckZurueckEreignis, d, { gestuet: q.gestuet, ruf: String(DECKANFRAGE_REGELN.ruf) }),
+          text: fuelleText(AUFTRAG_TEXTE.deckZurueckEreignis, d, { ort, ruf: String(DECKANFRAGE_REGELN.ruf) }),
         });
       }
     } else if (q.status === 'offen' && s.woche > q.angebotBisWoche) {

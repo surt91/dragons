@@ -87,7 +87,7 @@ export const LEBENSPHASEN: readonly { readonly phase: Lebensphase; readonly name
   { phase: 'schluepfling', name: 'Schlüpfling', abWoche: 0 },
   { phase: 'jungdrache', name: 'Jungdrache', abWoche: 2 },
   { phase: 'halbstarker', name: 'Halbstarker', abWoche: 6 },
-  { phase: 'adult', name: 'Adult', abWoche: 12 },
+  { phase: 'adult', name: 'Erwachsen', abWoche: 12 },
   // „Alt“ hängt von der Lebensdauer ab (20–32 Jahre), siehe LEBEN und altAbWochen
 ];
 

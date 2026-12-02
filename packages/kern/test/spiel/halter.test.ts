@@ -75,9 +75,9 @@ describe('Halter und Schlupfbriefe (ADR 0012)', () => {
       const brief = stand.post.find((b) => b.art === 'schlupfbrief' && b.drachenId === id)!;
       expect(brief.absender).toBe(HALTER.find((h) => h.id === kind.beiHalter!.id)!.name);
       expect(brief.text).toContain(kind.rufname);
-      // Briefschluss: Grußformel mit Ort und der Name auf eigener Zeile, als letzter Absatz.
+      // Briefschluss: eigene Grußformel des Halters und Name auf eigener Zeile, als letzter Absatz.
       const halter = HALTER.find((h) => h.id === kind.beiHalter!.id)!;
-      expect(brief.text.endsWith(`\n\nHerzliche Grüße aus ${halter.ort}\n${halter.name}`)).toBe(true);
+      expect(brief.text.endsWith(`\n\n${halter.gruss}\n${halter.name}`)).toBe(true);
       const info = schlupfbriefInfo(stand, brief.id);
       expect(info.geschluepft).toBe(true);
       expect(info.drache!.aussehenBeimSchlupf.rumpfLaenge).toBeLessThan(info.drache!.aussehen.rumpfLaenge + 0.001);

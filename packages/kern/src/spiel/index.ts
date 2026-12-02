@@ -50,7 +50,7 @@ export {
   type StandardMerkmal, type StandardMerkmalDef, type IdealstandardDef,
 } from './daten/standard.ts';
 export {
-  SPIEL_ARTEN, SPIEL_ART, VERBREITETE_ARTEN, SELTENE_ARTEN, istSpielArt, type SpielArt, type SpielArtDef, type Verbreitung,
+  SPIEL_ARTEN, SPIEL_ART, ART_GENITIV, VERBREITETE_ARTEN, SELTENE_ARTEN, istSpielArt, type SpielArt, type SpielArtDef, type Verbreitung,
 } from './daten/arten.ts';
 export {
   BINDUNG, BINDUNGSSTUFEN, STIMMUNG, STIMMUNGEN, SCHWERPUNKTE_JE_JAHRESZEIT, TAETIGKEITEN, ZUWENDUNG, COACH_TRAINING_JE_SKILL,
@@ -111,7 +111,7 @@ export {
 export {
   AUFTRAG_REGELN, DECKANFRAGE_REGELN, FARBFAMILIEN, FARBFAMILIE_TEXT, MUSTER_WUENSCHE, MUSTER_WUNSCH_TEXT,
   HORN_WUNSCH_TEXT, RUECKEN_WUNSCH_TEXT, SCHWANZ_WUNSCH_TEXT, GESCHLECHT_WUNSCH_TEXT,
-  AUFTRAGGEBER, DECK_ANFRAGER, AUFTRAG_ANDENKEN, AUFTRAG_TEXTE,
+  AUFTRAGGEBER, DECK_ANFRAGER, AUFTRAG_ANDENKEN, AUFTRAG_TEXTE, beiGestuet,
   type Farbfamilie, type MusterWunsch, type AuftraggeberDef, type DeckAnfragerDef,
 } from './daten/auftraege.ts';
 export { BINDUNGSMOMENTE, BINDUNGSMOMENT_MOEGLICHKEIT, BINDUNGSMOMENT_ABSENDER, type MomentWesen } from './daten/bindungsmomente.ts';

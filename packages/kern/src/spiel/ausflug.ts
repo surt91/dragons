@@ -490,10 +490,10 @@ export function waehleImAusflug(
     s = erzeugeBelohnungsEi(s, e.wildesEi, zEi).stand;
     wirkungen.push(`Wildes ${ARTEN[e.wildesEi].name}-Ei im Bruthaus`);
   }
-  // E4: Persönlicher Brief als Folge des Abenteuers
+  // E4: Persönlicher Brief als Folge des Abenteuers (Alltagston, schlichtes Pergament).
   if (e.brief) {
     s = schreibeBrief(s, {
-      art: 'verband',
+      art: 'mitteilung',
       absender: e.brief.absender,
       betreff: fuelleText(e.brief.betreff, d),
       text: fuelleText(e.brief.text, d),

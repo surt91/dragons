@@ -351,14 +351,14 @@ export const ABENTEUER = {
           {
             text: 'Die Laterne hinauftragen',
             ergebnis: {
-              text: 'Der Griff ist kalt wie Wintereisen. {name} trägt die Laterne behutsam die letzten Stufen hinauf in die helle Laternenkammer.',
+              text: 'Der Griff ist kalt wie Wintereisen. Du trägst die Laterne behutsam die schmale Wendeltreppe hinauf in die helle Laternenkammer, während {name} außen am Turm hinauffliegt.',
               bindung: 1.5, gegenstand: 'laternenkappe', schliesstAb: true,
             },
           },
           {
             text: 'Die Laterne vorsichtig anhauchen',
             ergebnis: {
-              text: 'Ein kleiner warmer Hauch von {name} lässt ein paar Tropfen vom Glas perlen. Oben in der Galerie lässt sich das Eis lösen.',
+              text: 'Du hältst die Laterne ans offene Bogenfenster, und ein kleiner warmer Hauch von {name} lässt erste Tropfen vom Glas perlen. Oben in der Galerie lässt sich das Eis lösen.',
               bindung: 2, stimmung: 1, gegenstand: 'laternenkappe', schliesstAb: true,
             },
           },
@@ -375,7 +375,7 @@ export const ABENTEUER = {
           {
             text: 'Die Laterne mitnehmen',
             ergebnis: {
-              text: 'Ihr packt die Laterne sorgsam ein und steigt hinab. An der Werkbank kann {name} sie in Ruhe mit warmem Odem entzünden.',
+              text: 'Du packst die Laterne sorgsam ein und steigst den Turm hinab zu {name}. An der Werkbank kann {er} sie in Ruhe mit warmem Odem entzünden.',
               bindung: 2, besonderesFundstueck: 'bannstueckLaterne', schliesstAb: true,
             },
           },
@@ -383,7 +383,7 @@ export const ABENTEUER = {
             text: 'Mit einem Funken wärmen',
             probe: { art: 'disziplin', kulisse: 'ranken', schwierigkeit: 36 },
             ergebnis: {
-              text: '{name} setzt einen feinen Funken an den Docht. Ein erster warmer Schimmer flackert auf – an der Werkbank vollendet ihr das Werk.',
+              text: 'Durch die offene Galerietür setzt {name} einen feinen Funken an den Docht. Ein erster warmer Schimmer flackert auf – an der Werkbank vollendet ihr das Werk.',
               bindung: 3, erfahrung: { disziplin: 'zielschiessen', wert: 1 }, besonderesFundstueck: 'bannstueckLaterne', schliesstAb: true,
             },
             misslungen: {
@@ -395,7 +395,7 @@ export const ABENTEUER = {
             text: 'Den Frost mit Odem tauen',
             oeffnetDurch: { art: 'wert', attribut: 'odemKraft', ab: 35 },
             ergebnis: {
-              text: 'Ein ruhiger, warmer Atemzug von {name} lässt den Frost perlen. An der Werkbank gebt ihr der Laterne endgültig ihr warmes Licht zurück.',
+              text: 'Von der offenen Brüstung draußen lässt ein ruhiger, warmer Atemzug von {name} den Frost perlen. An der Werkbank gebt ihr der Laterne endgültig ihr warmes Licht zurück.',
               bindung: 3, stimmung: 1, erfahrung: { disziplin: 'zielschiessen', wert: 1 }, besonderesFundstueck: 'bannstueckLaterne', schliesstAb: true,
             },
           },
@@ -452,7 +452,7 @@ export const ABENTEUER = {
             text: 'Die Glockenguss-Skizzen studieren',
             oeffnetDurch: { art: 'wesen', zug: 'neugierig' },
             ergebnis: {
-              text: '{name} stupst neugierig an die Zeichnungen. Odila nickt anerkennend und gibt euch eine Skizze mit – und den Hinweis auf eine Windharfe im Steinkreis der Nebelinseln.',
+              text: 'Durch das offene Fenster streckt {name} neugierig die Schnauze zu den Zeichnungen auf dem Tisch. Odila schmunzelt, nickt anerkennend und gibt dir eine Skizze mit – und den Hinweis auf eine Windharfe im Steinkreis der Nebelinseln.',
               bindung: 2.5, stimmung: 2, fundstueck: 'Odilas Zeichnung der sieben Bannstücke', geruecht: 'windharfe', schliesstAb: true,
             },
           },

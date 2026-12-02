@@ -1,11 +1,15 @@
 <!--
-  SzenenBild (ADR 0032): 3:2-Ausflugskulisse mit dem eigenen Drachen als Papierfigur davor.
+  SzenenBild (ADR 0032): 3:2-Ausflugskulisse mit dem eigenen Drachen davor – je nach Szene als ganze Papierfigur
+  (`ganz`), als großer Vordergrund-Anschnitt von Kopf und Hals (`nah`) oder reine Kulisse (`ohne`).
   Die Kulisse ist ein Bedarfsbild (`vorladen: 'bedarf'`) und wird beim Öffnen gezielt nachgeladen.
-  Haken: `data-szenenbild` (Manifest-Schlüssel der Kulisse).
+  Haken: `data-szenenbild` (Manifest-Schlüssel der Kulisse), `data-szenen-drache` (`ganz` | `nah` | `ohne`).
 -->
 <script lang="ts">
   import type { Aussehen } from '@drachen/kern';
+  import { bildAuftrag } from '../bild-auftrag.svelte.ts';
+  import { drachenRaumBild, drachenRaumBildSofort } from '../drachenbilder.ts';
   import { ladeBedarfsbilder } from '../vorladen/laden.ts';
+  import type { SzenenDrache } from '../../raeume/ausfluege.ts';
   import { bildUrl } from '../../raeume/bildquellen.ts';
   import type { BildId } from '../../raeume/typen.ts';
   import DrachenBild from './DrachenBild.svelte';
@@ -16,20 +20,53 @@
     alt: string;
     /** Größe relativ zum erwachsenen Tier (0–1); Jungtiere stehen kleiner vor der Kulisse. */
     skala?: number;
+    /** Darstellung des Drachen in dieser Szene (`ganz` | `nah` | `ohne`). */
+    darstellung?: SzenenDrache;
   }
 
-  let { bildId, aussehen, alt, skala = 1 }: Props = $props();
+  let { bildId, aussehen, alt, skala = 1, darstellung = 'ganz' }: Props = $props();
+
+  const dichte = Math.min(2, Math.max(1, globalThis.devicePixelRatio || 1));
+  const NAH_MASSE = { breite: 260, hoehe: 280 } as const;
+  const skalaBegrenzt = $derived(Math.max(0.65, Math.min(1, skala)));
+
+  /** Vollständigkeitsprüfung über alle Darstellungsarten (App-Regel 12). */
+  const KULISSE_ALT_ZEIGEN = { ganz: false, nah: false, ohne: true } as const satisfies Readonly<Record<SzenenDrache, boolean>>;
+
+  const nahAuftrag = bildAuftrag(() => {
+    if (darstellung !== 'nah') return { sofort: () => '', laden: async () => '' };
+    const o = { massstab: 1, dichte, portraet: NAH_MASSE };
+    return {
+      sofort: () => drachenRaumBildSofort(aussehen, o)?.url ?? null,
+      laden: () => drachenRaumBild(aussehen, o).then((b) => b.url),
+    };
+  });
 
   $effect(() => {
     void ladeBedarfsbilder([bildId]);
   });
 </script>
 
-<figure class="szenenbild" data-szenenbild={bildId}>
-  <img class="kulisse" src={bildUrl(bildId)} alt="" draggable="false" />
-  <div class="figur" style:--skala={Math.max(0.65, Math.min(1, skala))}>
-    <DrachenBild {aussehen} {alt} breite={320} hoehe={240} grund="keiner" bodenschatten={true} />
-  </div>
+<figure class="szenenbild" data-szenenbild={bildId} data-szenen-drache={darstellung}>
+  <img class="kulisse" src={bildUrl(bildId)} alt={KULISSE_ALT_ZEIGEN[darstellung] ? alt : ''} draggable="false" />
+  {#if darstellung === 'ganz'}
+    <div class="figur" style:--skala={skalaBegrenzt}>
+      <DrachenBild {aussehen} {alt} breite={320} hoehe={240} grund="keiner" bodenschatten={true} />
+    </div>
+  {:else if darstellung === 'nah'}
+    <div class="figur-nah" style:--skala={skalaBegrenzt} data-bild={nahAuftrag.stand}>
+      {#if nahAuftrag.stand === 'fertig' && nahAuftrag.wert}
+        <img
+          class="nah-bild"
+          src={nahAuftrag.wert}
+          {alt}
+          width={NAH_MASSE.breite}
+          height={NAH_MASSE.hoehe}
+          draggable="false"
+        />
+      {/if}
+    </div>
+  {/if}
 </figure>
 
 <style>
@@ -58,5 +95,22 @@
     width: calc(44% * var(--skala, 1));
     pointer-events: none;
     filter: drop-shadow(0 3px 4px rgb(45 32 16 / 0.3));
+  }
+  .figur-nah {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: calc(36% * var(--skala, 1));
+    aspect-ratio: 260 / 280;
+    pointer-events: none;
+    filter: drop-shadow(2px 3px 5px rgb(45 32 16 / 0.34));
+  }
+  .nah-bild {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    object-position: left bottom;
+    user-select: none;
   }
 </style>

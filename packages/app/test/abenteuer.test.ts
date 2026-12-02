@@ -13,7 +13,7 @@ import { fensterAusText } from '../src/lib/fenster.ts';
 import { GESTUET_LAGE, KARTE_BILD, STADT_LAGE, ZIEL_LAGE, kartenAnsicht } from '../src/lib/karte.ts';
 import { feldBeschreibung, feldName, felder, gelaendeDerKarte, spaltenNamen } from '../src/minispiele/kartelesen/ansicht.ts';
 import { bild, istBedarfsbild, istPlatzhalter } from '../src/raeume/bilder.ts';
-import { ausflugSzeneBild } from '../src/raeume/ausfluege.ts';
+import { AUSFLUG_SZENEN_DRACHE, ausflugSzeneBild, ausflugSzeneDrache } from '../src/raeume/ausfluege.ts';
 import { erinnerungAnsicht } from '../src/raeume/trophaeen.ts';
 import { szeneFuer } from '../src/raeume/index.ts';
 
@@ -231,5 +231,23 @@ describe('Szenenbilder (ADR 0032)', () => {
       }), szene.id).toEqual({ art: 'bild', bild: id, platzhalter: false });
     }
     expect(ausflugSzeneBild('unbekannte-szene', 'wald')).toBeNull();
+  });
+
+  it('jede Ausflugsszene hat eine bewusste Drachen-Darstellung (ganz, nah oder ohne) – keine vergessene oder verwaiste Szene', () => {
+    expect(Object.keys(AUSFLUG_SZENEN_DRACHE).sort()).toEqual(AUSFLUG_SZENEN.map((s) => s.id).sort());
+    for (const [id, art] of Object.entries(AUSFLUG_SZENEN_DRACHE)) {
+      expect(['ganz', 'nah', 'ohne'], id).toContain(art);
+      expect(ausflugSzeneDrache(id), id).toBe(art);
+    }
+    expect(ausflugSzeneDrache('odila-stube')).toBe('ohne');
+    expect(ausflugSzeneDrache('laterne-turm')).toBe('ohne');
+    expect(ausflugSzeneDrache('laterne-licht')).toBe('ohne');
+    expect(ausflugSzeneDrache('bruch-geruecht')).toBe('ohne');
+    expect(ausflugSzeneDrache('handschuh-fund')).toBe('nah');
+    expect(ausflugSzeneDrache('steinei-firn')).toBe('nah');
+    expect(ausflugSzeneDrache('steinei-fund')).toBe('nah');
+    expect(ausflugSzeneDrache('stern-krater')).toBe('nah');
+    expect(ausflugSzeneDrache('namensband-fund')).toBe('nah');
+    expect(ausflugSzeneDrache('ruinen-turm')).toBe('ganz');
   });
 });

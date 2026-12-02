@@ -29,7 +29,7 @@
   import { spiel } from '../lib/spiel.svelte.ts';
   import { oberflaeche } from '../lib/oberflaeche.svelte.ts';
   import { anzahl } from '../lib/texte.ts';
-  import { ausflugSzeneBild } from '../raeume/ausfluege.ts';
+  import { ausflugSzeneBild, ausflugSzeneDrache } from '../raeume/ausfluege.ts';
   import { drachenAussehen, kurzname } from '../raeume/hilfen.ts';
   import { briefAbsaetze } from './hilfen.ts';
   import { PROBEN_ART } from '../minispiele/proben.ts';
@@ -93,8 +93,9 @@
   const probenAufgaben = $derived(szene ? szene.wahl.map((w) => (w.probe ? ausflugsProbe(s, w.index) : null)) : []);
   const allein = $derived(probenAufgaben.map(einschaetzungVon));
   const bannGeloest = $derived(geloesteBannstuecke(s));
-  /** Szenenbild (ADR 0032): 3:2-Kulisse mit dem eigenen Drachen davor; `null`, solange die Szene noch keines hat. */
+  /** Szenenbild (ADR 0032): 3:2-Kulisse mit passender Drachendarstellung (`ganz` | `nah` | `ohne`); `null`, solange die Szene noch keines hat. */
   const szenenbild = $derived(szene ? ausflugSzeneBild(szene.szeneId, szene.ziel.id) : null);
+  const szenenDrache = $derived(szene ? ausflugSzeneDrache(szene.szeneId) : 'ganz');
   /** Wiederkehrende Gesprächspersonen in Ausflugsszenen, die ihr eigenes Porträt tragen (Daten statt Fallunterscheidung). */
   const SZENEN_PORTRAET: Readonly<Record<string, { readonly bild: string; readonly name: string; readonly rolle: string }>> = {
     'odila-pfad': { bild: 'portraets/odila', name: 'Odila vom Bergsee', rolle: 'Chronistin' },
@@ -119,7 +120,13 @@
     <div class="aufbau" class:mit-szene={szenenbild !== null}>
       {#if szenenbild}
         <div class="szenen-spalte">
-          <SzenenBild bildId={szenenbild} aussehen={drachenAussehen(s, d.id)} alt={d.rufname} skala={figurSkala} />
+          <SzenenBild
+            bildId={szenenbild}
+            aussehen={drachenAussehen(s, d.id)}
+            alt={szenenDrache === 'ohne' && szene ? szene.titel : d.rufname}
+            skala={figurSkala}
+            darstellung={szenenDrache}
+          />
           {#if begegnung}
             <div class="begegnung-portraet" data-begegnung-portraet={begegnung.bild}>
               <Portraet bild={begegnung.bild} name={begegnung.name} rolle={begegnung.rolle} />

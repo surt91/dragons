@@ -154,6 +154,8 @@ export const FENSTER: Eintrag[] = [
   ['59i-ausflug-karte-lesen', '?demo=abenteuer&ausflug=D1:ruinen#/box/D1?fenster=ausflug:D1'],
   ['59i2-ausflug-szenenbild-wachturm', '?demo=abenteuer&ausflug=D1:ruinen:ruinen-turm#/box/D1?fenster=ausflug:D1'],
   ['59i3-ausflug-szenenbild-wachturm-1280', '?demo=abenteuer&ausflug=D1:ruinen:ruinen-turm#/box/D1?fenster=ausflug:D1', [1280, 720]],
+  ['59i4-ausflug-szenenbild-odila-stube', '?demo=abenteuer&ausflug=D1:bergsee:odila-stube#/box/D1?fenster=ausflug:D1'],
+  ['59i5-ausflug-szenenbild-handschuh-fund', '?demo=abenteuer&ausflug=D1:bergsee:handschuh-fund#/box/D1?fenster=ausflug:D1'],
   ['59j-ausflug-probe-ranken', '?demo=proben&ausflug=D1:ruinen#/box/D1?fenster=ausflug:D1'],
   ['59k-ausflug-probe-schlucht', '?demo=proben&ausflug=D3:wolkenkamm#/box/D3?fenster=ausflug:D3'],
   ['59l-probe-ranken', '?demo=proben&ausflug=D1:ruinen#/box/D1?fenster=probe:0'],

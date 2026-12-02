@@ -16,6 +16,10 @@ import { genotyp } from '../genetik/genom.ts';
 import { GEN_KATALOG, locusDef } from '../genetik/katalog.ts';
 import type { AllelId, Genom, LocusId } from '../genetik/typen.ts';
 import { type Kreuzbarkeit, type Artanteile, kreuzbarkeit } from '../kreuzbarkeit.ts';
+import { ARTEN } from '../daten/arten.ts';
+import type { ArtId } from '../daten/referenz-aussehen.ts';
+import { erzeugeReferenztier } from '../genetik/gruender.ts';
+import { berechnePotenzial } from '../genetik/potenzial.ts';
 import { AUFZUCHT, BRUT } from './daten/aufzucht.ts';
 import { BINDUNGSSTUFEN, EIGENHEITEN } from './daten/drachenleben.ts';
 import { GLUECKSBRINGER } from './daten/gluecksbringer.ts';
@@ -297,6 +301,27 @@ export type TraegerAnzeige =
 
 const STUFEN_TEXT = ['sehr schwach', 'schwach', 'mittel', 'stark', 'sehr stark'] as const;
 
+const REFERENZ_POTENZIAL = new Map<ArtId, ReturnType<typeof berechnePotenzial>>();
+function referenzPotenzial(art: ArtId): ReturnType<typeof berechnePotenzial> {
+  let p = REFERENZ_POTENZIAL.get(art);
+  if (!p) REFERENZ_POTENZIAL.set(art, (p = berechnePotenzial(erzeugeReferenztier(art).genom)));
+  return p;
+}
+
+/**
+ * Artmaß der Leistungsattribute: Potenzial des typischen Vertreters (`erzeugeReferenztier`) je Art, nach Artanteilen gewichtet und gerundet.
+ * Anteile von Arten ohne Gen-Cluster zählen nicht; ohne jede bekannte Art `null`.
+ */
+export function artmass(anteile: Artanteile): Record<Leistungsattribut, number> | null {
+  const teile = (Object.entries(anteile) as [string, number | undefined][])
+    .filter((e): e is [ArtId, number] => e[0] in ARTEN && (e[1] ?? 0) > 0);
+  const summe = teile.reduce((x, [, a]) => x + a, 0);
+  if (summe <= 0) return null;
+  return Object.fromEntries(LEISTUNGSATTRIBUTE.map((k) => [
+    k, Math.round(teile.reduce((x, [art, a]) => x + referenzPotenzial(art)[k] * a, 0) / summe),
+  ])) as Record<Leistungsattribut, number>;
+}
+
 export function fuenfStufen(wert: number): WertAnzeige {
   const stufe = Math.min(5, Math.max(1, Math.floor(wert / 20) + 1)) as 1 | 2 | 3 | 4 | 5;
   return { art: 'stufe', stufe, text: STUFEN_TEXT[stufe - 1]! };
@@ -368,6 +393,11 @@ export interface SichtbareInfo {
   readonly attribute: Readonly<Record<Leistungsattribut | 'glanz' | 'symmetrie' | 'praesentation', WertAnzeige>>;
   /** Genetisches Potenzial der Leistungsattribute (0–100) – nur mit Knochenleuchte (bzw. früherem Befund). */
   readonly potenzial: Readonly<Record<Leistungsattribut, number>> | null;
+  /**
+   * Artmaß (`artmass`): was ein typischer, voll ausgebildeter Vertreter der Art erreicht, bei Mischlingen nach
+   * Artanteilen gemittelt, für die Leistungsattribute. Allgemeines Wissen, darum immer sichtbar.
+   */
+  readonly artmass: Readonly<Record<Leistungsattribut, number>> | null;
   readonly wesen: Readonly<Record<'mut' | 'aggression' | 'gelassenheit' | 'ehrgeiz' | 'intelligenz', WertAnzeige>>;
   readonly zucht: Readonly<Record<'fruchtbarkeit' | 'gelegegroesse' | 'lebensdauer' | 'brutpflege', WertAnzeige>>;
   readonly bindung: BindungsAnzeige;
@@ -503,6 +533,7 @@ export function sichtbareInfo(
     aussehen: aussehenVon(d, stand.woche, ph),
     attribute,
     potenzial: potenzialBekannt ? Object.fromEntries(LEISTUNGSATTRIBUTE.map((x) => [x, p[x]])) as Record<Leistungsattribut, number> : null,
+    artmass: artmass(d.artanteile),
     wesen: {
       mut: fuenfStufen(p.mut), aggression: fuenfStufen(p.aggression), gelassenheit: fuenfStufen(p.gelassenheit),
       ehrgeiz: fuenfStufen(p.ehrgeiz), intelligenz: fuenfStufen(p.intelligenz),

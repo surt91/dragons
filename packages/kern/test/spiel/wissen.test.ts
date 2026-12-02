@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  AUFZUCHT, FACHGEBIETE, GERAET_LOCI, GERAETE, PROGNOSE_LOCI, SPANNE_JE_STUFE, type Spielstand, auspraegung, baueAus,
+  AUFZUCHT, LEISTUNGSATTRIBUTE, artmass, berechnePotenzial, erzeugeReferenztier, FACHGEBIETE, GERAET_LOCI, GERAETE, PROGNOSE_LOCI, SPANNE_JE_STUFE, type Spielstand, auspraegung, baueAus,
   belegteStellplaetze, deserialisiere, pruefeGeraetekauf, entlassePersonal, fuenfStufen, glanzAuspraegung, kaufeGeraet,
   personalKandidaten, prognose, serialisiere, sichtbareInfo, stellePersonalEin, symmetrieAuspraegung, zuchtnotizbuch,
 } from '../../src/index.ts';
@@ -262,3 +262,36 @@ describe('Steckbrief-Zustandswerte (ADR 0037 Paket D)', () => {
     expect(sichtbareInfo(geladen, w).attribute.glanz).toBeDefined();
   });
 });
+
+describe('Artmaß (Vergleich mit der Art)', () => {
+  it('reine Arten: Potenzial des typischen Vertreters, Arten unterscheiden sich, Werte 0–100', () => {
+    const funke = artmass({ funkendrache: 1 })!;
+    const glut = artmass({ glutdrache: 1 })!;
+    expect(funke).toEqual(berechnePotenzialVon('funkendrache'));
+    expect(Object.keys(funke).sort()).toEqual([...LEISTUNGSATTRIBUTE].sort());
+    for (const w of Object.values(funke)) expect(w).toBeGreaterThanOrEqual(0);
+    expect(funke).not.toEqual(glut);
+    expect(glut.staerke).toBeGreaterThan(funke.staerke);
+  });
+
+  it('Mischlinge liegen zwischen den Elternarten; ohne bekannte Art gibt es kein Artmaß', () => {
+    const a = artmass({ funkendrache: 1 })!;
+    const b = artmass({ glutdrache: 1 })!;
+    const mix = artmass({ funkendrache: 0.5, glutdrache: 0.5 })!;
+    for (const k of LEISTUNGSATTRIBUTE) {
+      expect(mix[k]).toBeGreaterThanOrEqual(Math.min(a[k], b[k]) - 1);
+      expect(mix[k]).toBeLessThanOrEqual(Math.max(a[k], b[k]) + 1);
+    }
+    expect(artmass({})).toBeNull();
+  });
+
+  it('steht im Steckbrief jedes Drachen, auch ohne Werkzeuge', () => {
+    const { s, w } = gestuetMitTraeger();
+    expect(sichtbareInfo(s, w).artmass).toEqual(artmass(s.drachen[w]!.artanteile));
+  });
+});
+
+function berechnePotenzialVon(art: 'funkendrache'): Record<string, number> {
+  const p = berechnePotenzial(erzeugeReferenztier(art).genom);
+  return Object.fromEntries(LEISTUNGSATTRIBUTE.map((k) => [k, Math.round(p[k as keyof typeof p])]));
+}

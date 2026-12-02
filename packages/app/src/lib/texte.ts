@@ -5,7 +5,7 @@
 import {
   ART_GENITIV, ATTRIBUTE, AUFZUCHT, type AttributId, type BekannterGenotyp, type Drache, ERBKRANKHEITEN, FUTTER, GERAETE,
   JAHRESZEIT_NAMEN, type Jahreszeit, LEBENSPHASEN, type Lebensphase, type LocusId, type Naehrstoff,
-  type RivalenBilanz, type TraegerAnzeige, type Wirkung, type WirkungsZiel, type WertAnzeige, type Zertifikat, allelDef, kalender, locusDef,
+  type RivalenBilanz, type TraegerAnzeige, type Wirkung, type WirkungsZiel, type WertAnzeige, type Zertifikat, allelDef, fuenfStufen, kalender, locusDef,
 } from '@drachen/kern';
 
 export { ART_GENITIV };
@@ -90,6 +90,31 @@ export function wertText(w: WertAnzeige): string {
   if (w.art === 'stufe') return w.text;
   if (w.art === 'spanne') return `${w.von}–${w.bis}`;
   return String(w.wert);
+}
+
+/** Womit der Steckbrief die Werte vergleicht: gar nicht, mit dem Artmaß oder mit dem eigenen Potenzial. */
+export type WerteVergleich = 'art' | 'potenzial';
+
+/**
+ * Kurztext eines Werts im Vergleich, im Rahmen dessen, was über den Wert bekannt ist:
+ * Art „+8“, „−3 bis +7“, „über Art“; Potenzial „57 / 80“, „52–62 / 80“, „stark / 80“.
+ */
+export function vergleichText(w: WertAnzeige, bezug: number, vergleich: WerteVergleich): string {
+  switch (vergleich) {
+    case 'potenzial':
+      return `${wertText(w)} / ${bezug}`;
+    case 'art': {
+      if (w.art === 'exakt') return mitVorzeichen(w.wert - bezug);
+      if (w.art === 'spanne') return `${mitVorzeichen(w.von - bezug)} bis ${mitVorzeichen(w.bis - bezug)}`;
+      const a = fuenfStufen(bezug);
+      const art = a.art === 'stufe' ? a.stufe : w.stufe;
+      return w.stufe > art ? 'über Art' : w.stufe < art ? 'unter Art' : 'wie Art';
+    }
+    default: {
+      const nie: never = vergleich;
+      return nie;
+    }
+  }
 }
 
 /** Mitte einer Wertanzeige (0–100) für Balken. */

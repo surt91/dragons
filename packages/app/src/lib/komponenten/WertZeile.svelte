@@ -1,20 +1,26 @@
 <!--
   Eine Wertanzeige aus dem Kern: fünf Stufen, Spanne (Wissenschaftler) oder exakt (Gerät).
   Die Information steckt im Text; der Balken veranschaulicht nur.
+  Mit `vergleich` trägt der Balken eine Marke: das Artmaß als Strich, das Potenzial als Grenze, hinter der
+  der Balken ausgegraut ist. Der Text zeigt dann den Vergleich (`vergleichText`).
 -->
 <script lang="ts">
   import type { WertAnzeige } from '@drachen/kern';
-  import { wertText } from '../texte.ts';
+  import { type WerteVergleich, vergleichText, wertText } from '../texte.ts';
 
   interface Props {
     name: string;
     wert: WertAnzeige;
+    /** Vergleichswert (0–100) und seine Art; ohne bleibt die Zeile wie gewohnt. */
+    vergleich?: { readonly art: WerteVergleich; readonly bezug: number } | null;
   }
 
-  let { name, wert }: Props = $props();
+  let { name, wert, vergleich = null }: Props = $props();
+  const VERGLEICH_NAME = { art: 'Artmaß', potenzial: 'Potenzial' } as const satisfies Readonly<Record<WerteVergleich, string>>;
+  const bezug = $derived(vergleich ? Math.max(0, Math.min(100, vergleich.bezug)) : 0);
 </script>
 
-<div class="zeile">
+<div class="zeile" data-vergleich={vergleich?.art}>
   <span class="name">{name}</span>
   <span class="balken" aria-hidden="true">
     {#if wert.art === 'stufe'}
@@ -24,10 +30,15 @@
     {:else}
       <span class="fuellung" style:width="{Math.max(0, Math.min(100, wert.wert))}%"></span>
     {/if}
+    {#if vergleich?.art === 'potenzial'}
+      <span class="jenseits" style:left="{bezug}%"></span>
+    {/if}
+    {#if vergleich}<span class="marke marke-{vergleich.art}" style:left="{bezug}%"></span>{/if}
   </span>
   <span class="text ziffern">
-    {wertText(wert)}
+    {vergleich ? vergleichText(wert, vergleich.bezug, vergleich.art) : wertText(wert)}
     {#if wert.art === 'spanne'}<span class="unsichtbar">(geschätzte Spanne)</span>{/if}
+    {#if vergleich}<span class="unsichtbar">({VERGLEICH_NAME[vergleich.art]} {vergleich.bezug})</span>{/if}
   </span>
 </div>
 
@@ -81,6 +92,26 @@
     background:
       repeating-linear-gradient(-58deg, rgb(52 30 12 / 0.85) 0 1.1px, transparent 1.1px 3.1px),
       rgb(170 92 40 / 0.34);
+  }
+  /* Vergleich: Strich für das Artmaß, für das Potenzial eine Grenze mit ausgegrautem Rest dahinter */
+  .marke {
+    position: absolute;
+    top: -0.2rem;
+    bottom: -0.2rem;
+    width: 2px;
+    margin-left: -1px;
+    background: var(--tinte);
+  }
+  .marke-potenzial {
+    width: 3px;
+    margin-left: -1.5px;
+  }
+  .jenseits {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    right: 0;
+    background: color-mix(in srgb, var(--tinte) 28%, transparent);
   }
   .text {
     font-weight: 700;

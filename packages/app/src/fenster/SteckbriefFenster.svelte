@@ -3,6 +3,12 @@
   Vorlieben, Zustand, Verkauf, Vermittlung an einen Halter, Ruhestand), Lebensbuch, Gene und Abstammung (mit Weg ins
   Zuchtbuch). Zeigt nur, was der Spieler sehen kann (`sichtbareInfo`).
 -->
+<script module lang="ts">
+  import type { WerteVergleich } from '../lib/texte.ts';
+  /** Gewählte Sicht auf die Werte; bleibt beim Wechsel zwischen Drachen erhalten. */
+  let werteSicht = $state<'werte' | WerteVergleich>('werte');
+</script>
+
 <script lang="ts">
   import {
     ehrentitel, startAusgangText,
@@ -68,6 +74,24 @@
     { id: 'gene', name: 'Gene', symbol: 'gene' },
     { id: 'abstammung', name: 'Abstammung', symbol: 'stammbaum' },
   ];
+  type WerteSicht = 'werte' | WerteVergleich;
+  const WERTE_SICHTEN = {
+    werte: { name: 'Werte' },
+    art: { name: 'Art' },
+    potenzial: { name: 'Potenzial' },
+  } as const satisfies Readonly<Record<WerteSicht, { name: string }>>;
+  /** Potenzial nur, wenn der Kern es zeigt (Knochenleuchte); sonst fällt die Sicht auf die Werte zurück. */
+  const sicht = $derived<WerteSicht>(werteSicht === 'potenzial' && !info?.potenzial ? 'werte' : werteSicht);
+  const istLeistung = (a: string): a is (typeof LEISTUNGSATTRIBUTE)[number] => (LEISTUNGSATTRIBUTE as readonly string[]).includes(a);
+  function vergleichFuer(a: (typeof ATTR)[number]): { art: WerteVergleich; bezug: number } | null {
+    if (!info || !istLeistung(a)) return null;
+    switch (sicht) {
+      case 'werte': return null;
+      case 'art': return info.artmass ? { art: 'art', bezug: info.artmass[a] } : null;
+      case 'potenzial': return info.potenzial ? { art: 'potenzial', bezug: info.potenzial[a] } : null;
+      default: { const nie: never = sicht; return nie; }
+    }
+  }
   /** Woher die Werte stammen – ein Zustand in einem Satz. */
   const WERTQUELLE: Record<string, string> = { messung: 'Genau gemessen.', schaetzung: 'Geschätzt vom Talentspäher.', stufen: 'Grobe Stufen, ohne Messstand.' };
   const beschaeftigung = (b: string | null): string => (b ? (BESCHAEFTIGUNGEN as Record<string, { name: string } | undefined>)[b]?.name ?? b : '?');
@@ -133,7 +157,23 @@
         </section>
         <section>
           <h3>Werte<Info von="werte" /></h3>
-          <div class="werte">{#each ATTR as a (a)}<WertZeile name={attributName(a)} wert={info.attribute[a]} />{/each}</div>
+          <div class="reihe sb-werte-sicht" role="group" aria-label="Werte vergleichen" data-werte-sicht={sicht}>
+            {#each Object.entries(WERTE_SICHTEN) as [id, x] (id)}
+              {@const gesperrt = id === 'potenzial' && !info.potenzial}
+              <button
+                type="button"
+                class="knopf klein"
+                class:leise={sicht !== id}
+                aria-pressed={sicht === id}
+                disabled={gesperrt}
+                title={gesperrt ? 'Erst mit der Knochenleuchte' : undefined}
+                onclick={() => (werteSicht = id as WerteSicht)}
+                data-werte-sicht-wahl={id}
+              >{x.name}</button>
+            {/each}
+            {#if sicht !== 'werte'}<Info von={sicht === 'art' ? 'artmass' : 'potenzial'} />{/if}
+          </div>
+          <div class="werte">{#each ATTR as a (a)}<WertZeile name={attributName(a)} wert={info.attribute[a]} vergleich={vergleichFuer(a)} />{/each}</div>
           <p class="klein leise">{WERTQUELLE[info.quellen.attribute] ?? WERTQUELLE['stufen']}</p>
           <h3>Wesen und Zucht<Info von="wesen" /></h3>
           <div class="werte">
@@ -253,6 +293,11 @@
     font-family: var(--schrift-titel);
     font-size: 1.15em;
     color: var(--tinte);
+  }
+  .sb-werte-sicht {
+    gap: var(--a2);
+    align-items: center;
+    margin-bottom: var(--a2);
   }
   .werte {
     display: grid;

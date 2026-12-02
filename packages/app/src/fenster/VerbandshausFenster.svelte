@@ -34,7 +34,7 @@
 
 <Fenster breite="breit" titel="Verbandshaus" onschliessen={schliessen}>
   {#snippet portraet()}<Portraet bild="portraets/verband" name="Frau Siegelmann" rolle="Schreiberin des Verbands" farbe="#3a5a3a" />{/snippet}
-  <p class="rede">„Willkommen im Verbandshaus<Info von="verbandshaus" />, was kann ich für dich tun?“</p>
+  <p class="rede">„Willkommen im Verbandshaus<Info von="verbandshaus" />, womit kann ich dir heute helfen?“</p>
   <ul class="liste-schlicht wege">
     {#each WEGE as w (w.titel)}
       <li>

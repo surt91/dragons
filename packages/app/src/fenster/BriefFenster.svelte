@@ -15,7 +15,7 @@
 -->
 <script lang="ts">
   import {
-    type BriefArt, type LocusId, type SchlupfbriefInfo, auftragInfo, aushaengeschildImBrief, briefTon, deckanfrageInfo,
+    type BriefArt, type LocusId, type SchlupfbriefInfo, auftragInfo, aushaengeschildImBrief, beiGestuet, briefTon, deckanfrageInfo,
     gebeAuftragAuf, lehneAuftragAb, lehneDeckanfrageAb, liefereAuftrag, markiereGelesen, nehmeAuftragAn, nehmeDeckanfrageAn,
     schlupfbriefInfo, sichtbareInfo, stallDrachen, kalender, preiseAmFesttag, preiseDerEhrung, ungelesenePost, urkundeVon, veranstaltung,
   } from '@drachen/kern';
@@ -307,7 +307,7 @@
         <dl class="steckbrief klein">
           <dt>Drache</dt><dd><strong>{deckanfrage.drachenName}</strong></dd>
           <dt>Deckgebühr</dt><dd>{formatGold(q.gebuehr)} (+1 Ruf bei Rückkehr)</dd>
-          <dt>Dauer</dt><dd>1 Woche auf dem {q.gestuet}</dd>
+          <dt>Dauer</dt><dd>1 Woche {beiGestuet(q.gestuet)}</dd>
         </dl>
         {#if q.status === 'offen'}
           <div class="auftrag-aktionen">
@@ -315,7 +315,7 @@
             <button class="knopf leise" type="button" onclick={() => spiel.tue((st) => lehneDeckanfrageAb(st, q.id))}>Ablehnen</button>
           </div>
         {:else if q.status === 'unterwegs'}
-          <p class="klein"><span class="abzeichen moos">{deckanfrage.drachenName} ist derzeit auf dem {q.gestuet}.</span></p>
+          <p class="klein"><span class="abzeichen moos">{deckanfrage.drachenName} ist derzeit {beiGestuet(q.gestuet)}.</span></p>
         {:else if q.status === 'erfuellt'}
           <p class="klein"><span class="abzeichen moos"><Piktogramm name="haken" /> Abgeschlossen</span></p>
         {:else if q.status === 'abgelehnt'}

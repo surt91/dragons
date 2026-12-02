@@ -18,23 +18,30 @@
     schliessen: () => void;
   }
 
-  /** Persönlicher Gruß nach Kennung (optional, überschreibt den Gruß der Rolle). */
+  /** Persönlicher Gruß je angestellter Person (alle im „du“-Ton, klar unterscheidbare Stimmen). */
   const GRUSS_NACH_ID: Readonly<Partial<Record<string, string>>> = {
-    [STALLBURSCHE.id]: '„Die Tröge sind voll, und Eure Starts führe ich gern.“',
-    'tieraerztin-hella': '„Erbkrankheiten verraten sich mir meist schon am Blut – und nach einer Blessur bringe ich Eure Tiere schneller wieder auf die Beine.“',
-    'farbkundler-lorenz': '„Jeder Schimmer und jedes Muster hinterlässt eine Spur im Gefieder – ich lese Euch Farbe und Zeichnung direkt ab.“',
-    'anatomin-verena': '„Knochenbau, verborgene Flügelanlagen und das Potenzial eines Tiers zeigen sich mir schon am Wuchs.“',
+    [STALLBURSCHE.id]: '„Die Tröge sind voll, und deine Starts übernehme ich jederzeit gern.“',
+    'flugjockey-wendel': '„Mit gutem Wind holen wir aus jedem deiner Flieger noch ein Stück heraus.“',
+    'flugjockey-ilka': '„Ich fliege nur auf Bestzeit – gib mir deine schnellsten Tiere.“',
+    'handlerin-ammerland': '„Haltung, Gang und Glanz entscheiden im Ring – ich mache deine Drachen vorzeigbar.“',
+    'schiessmeister-konrad': '„Ruhig atmen, sauber anlegen – am Schießstand zählt jeder Funke.“',
+    'arenameister-bruno': '„Im Ring schaut man dem Gegner in die Augen, nicht auf die Bänder.“',
+    'talentspaeher-rudi': '„Ich schaue mir deine Drachen genau an – ein paar Stufen erkenne ich immer.“',
+    'talentspaeherin-marga': '„Keine groben Schätzungen bei mir: Ich nenne dir jeden Wert auf den Punkt.“',
+    'tieraerztin-hella': '„Ich prüfe das Blut auf Erbkrankheiten und pflege Blessuren rasch wieder gesund.“',
+    'farbkundler-lorenz': '„Jeder Schimmer verrät sich in den Schuppen – ich lese Farbe und Muster ab.“',
+    'anatomin-verena': '„Knochenbau, verdeckte Flügelanlagen und das Potenzial zeigen sich mir schon am Wuchs.“',
   };
 
   /** Standard-Gruß und Darstellung je Rolle – vollständig, damit eine neue Personalrolle hier einen Typfehler meldet. */
   const ROLLE_ANZEIGE = {
     coach: {
-      gruss: '„Schickt mich zu den Starts, wenn Ihr selbst nicht wollt.“',
+      gruss: '„Schick mich zu den Starts, wenn du selbst nicht führen willst.“',
       info: 'coach',
       koennen: (person: Personal, maxStufe: number) => `${person.stufe} von 10${maxStufe > person.stufe ? `, höchstens ${maxStufe}` : ', höchstes Können'}`,
     },
     wissenschaftler: {
-      gruss: '„Ich sage Euch, was ich in Euren Tieren sehe.“',
+      gruss: '„Ich sage dir, was ich in deinen Tieren sehe.“',
       info: 'wissenschaftler',
       koennen: (person: Personal, maxStufe: number) => `${stufeText(person)}${maxStufe > person.stufe ? `, höchstens ${maxStufe}` : ', höchstes Können'}`,
     },

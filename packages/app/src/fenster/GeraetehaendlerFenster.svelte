@@ -19,7 +19,7 @@
 
 <Fenster breite="breit" titel="Feinmechaniker Zahnrad & Sohn" untertitel={laborText} onschliessen={schliessen}>
   {#snippet portraet()}<Portraet bild="portraets/feinmechaniker" name="Meister Zahnrad" rolle="Feinmechaniker" farbe="#3a4e6e" />{/snippet}
-  <p class="rede">„Jedes Gerät zeigt Euch, was in Euren Drachen steckt.“</p>
+  <p class="rede">„Jedes meiner Geräte zeigt dir, was tief in deinen Drachen steckt.“</p>
   <ul class="liste-schlicht">
     {#each Object.values(GERAETE) as g (g.id)}
       {@const da = s.geraete.includes(g.id)}

@@ -248,7 +248,7 @@
     </p>
   {:else}
     <p class="klein" data-atelier-zustand="offen">
-      „Räume umdekorieren, Drachen-Porträts oder ein neues Wappen.“ <Info von="atelier" />
+      „Sag mir, was ich dir malen darf: Räume, Porträts oder ein neues Wappen.“ <Info von="atelier" />
     </p>
   {/if}
 

@@ -24,7 +24,7 @@
 
 <Fenster breite="breit" titel="Gesindebörse" onschliessen={schliessen}>
   {#snippet portraet()}<Portraet bild="portraets/vermittlerin" name="Vermittlerin Agathe" rolle="Gesindebörse" farbe="#5a3a6e" />{/snippet}
-  <p class="rede">„Coaches führen Eure Starts, Gelehrte sehen, was Euch verborgen bleibt.“</p>
+  <p class="rede">„Coaches führen deine Starts, Gelehrte sehen, was dir sonst verborgen bleibt.“</p>
   <h3>Bewerbungen</h3>
   {#if kandidaten.length === 0}
     <p class="leise">Gerade sucht niemand eine Stelle.</p>

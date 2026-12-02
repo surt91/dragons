@@ -73,6 +73,18 @@ Beispiel Alltag:
 > Herzliche Grüße aus Eisenbach\
 > Schmiedin Gerda
 
+## Figurenstimmen
+
+Alle wiederkehrenden Figuren sprechen in einer klaren, wiedererkennbaren Stimme – in der Oberfläche und in Alltagsbriefen im „du“-Ton (ohne „Ihrzen“), nur der Verband und amtliche Urkunden siezen gehoben:
+
+- **Stallbursche Jost:** bodenständig, warm, hilfsbereit („Die Tröge sind voll …“, „Herzliche Grüße aus dem Stall“).
+- **Verband der Drachenzüchter & Festkomitee:** amtliche Schreiben gehoben im „Sie“-Ton (`AMTLICHER_GRUSS`); Festtags-Einladungen herzlich im „du“-Ton ohne Regeln oder Zahlen.
+- **Die fünf Rivalen (`daten/rivalen.ts`):** Gräfin Adelheid (vornehm, kühl-höflich), Meister Bertram Glutgrund (wortkarg, ehrlich, gibt Ratschläge), Ricarda Kaltfurt (knapp, ehrgeizig, führt Buch), Dr. Ottilie Silberquell (neugierig-gelehrt, fragt nach Linien und Gründen), Jakob Wolkenweid (herzlich, bodenständig, gutmütig).
+- **Die neun Halter (`daten/zucht.ts`):** jeder mit eigenem Schlupf-Akzent, Erfolgs-Akzent und Briefgruß passend zu Beruf und Ort (Kräutergarten, Imkerei, Schmiede, Pfarrgarten, Hof Moosgrund, Salzhafen, Schloss Rosenhag, Schule Birkenried, Post Wegscheid).
+- **Kundschafterin Merle (`daten/expeditionen.ts`):** trocken-praktisch, scharfblickend, besonnen gegenüber Wetter und Gefahren.
+- **Odila vom Bergsee & Autor des Abenteuerbuchs:** Odila ruhig, chronistisch, mit Blick für alte Geschichten; der Buchautor schreibt knappe Vermutungen in der Ich-Form, keine Spielhinweise.
+- **Personal & Stadtfiguren (`PersonFenster`, Stadt-Fenster, Atelier):** jedes Mitglied des Personals (alle elf Angestellten), Drachenhändlerin Rieke, Krämer Kaspar, Meister Zahnrad, Vermittlerin Agathe, Frau Siegelmann und die Malerin sprechen in einem eigenen, kurzen Satz im „du“-Ton.
+
 ## Erklärungen bei Bedarf: das Info-Zeichen
 
 - **Ein Zeichen überall:** ein kleines „i“ im Kreis, direkt hinter dem Begriff oder der Überschrift, die es erklärt.
@@ -92,13 +104,13 @@ Ein Wort je Sache. Die Spalte „Erklärung“ ist zugleich der Ausgangstext fü
 | Begriff | Erklärung |
 |---|---|
 | Halt | Die Zeit hält an, wenn etwas deine Entscheidung braucht. Danach geht es mit „Weiter“ weiter. |
-| Schwerpunkt | Zuwendung, die jede Woche wirkt: trainieren, pflegen oder spielen. Du hast fünf und kannst sie jederzeit umstellen. |
-| Besonderer Tag | Ein einzelner Tag für etwas Besonderes, zum Beispiel einen Ausflug. Du hast drei je Jahreszeit; ungenutzte verfallen. |
-| Festtag | Achtmal im Jahr gibt es Schau und Rennen. Du meldest bis zu drei Drachen an, jeden für einen Start. |
+| Schwerpunkt | Zuwendung, die jede Woche wirkt: Pflegen oder Spielen. Du hast fünf und kannst sie jederzeit umstellen. |
+| Besonderer Tag | Ein einzelner Tag für einen Ausflug oder eine Kampftechnik. Du hast drei je Jahreszeit; ungenutzte verfallen. |
+| Festtag | Achtmal im Jahr gibt es Schau, Rennen und Zielschießen, an sieben davon auch die Kampfliga. Du meldest bis zu drei Drachen an; der Ligakampf kommt dazu. |
 | Anmelden | Du meldest einen Drachen für einen Start an. Die Startgebühr zahlst du dabei. Nicht „nennen“ (Spieltest 2, Nr. 17). |
-| Selbst führen | Einen Start je Festtag führst du selbst im Minispiel. Nur er stärkt die Bindung. Die anderen führt dein Personal. |
+| Selbst führen | Einen Start je Festtag führst du selbst im Minispiel, den Ligakampf zusätzlich. Nur so stärkst du die Bindung. Die anderen führt dein Personal. |
 | Einschätzung | Sagt, was dein Drache erwarten kann: Favorit, Podestkandidat, Außenseiter oder chancenlos. Zahlen dazu zeigt der Messstand. |
-| Artklasse | Schau unter Drachen derselben Art. Mischlinge starten in der offenen Klasse. |
+| Schau | Alle Arten und Mischlinge treten gemeinsam an. Reinrassige werden an ihrem Artstandard gemessen, Mischlinge am passendsten Standard. |
 | Liga | Dorf, Regional und Königlich. Höhere Ligen brauchen mehr Ruf und stärkere Drachen. |
 | Ruf | Dein Ansehen als Züchter. Jede Liga macht nur bis zu einer Grenze bekannt: Dorf bis 25, Regional bis 60. |
 | Standard | Das Ideal einer Art. Je näher dein Drache ihm kommt, desto besser steht er in der Schau. |

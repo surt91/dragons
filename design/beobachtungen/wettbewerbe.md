@@ -16,7 +16,7 @@ Disziplinen, Klassen, Lindwurm und Bodenrennen (ADR 0017), Zielschießen (ADR 00
 | **Annahme zur Bestätigung:** Der Idealstandard des Lindwurms hat nur ein rezessives Zuchtziel (glatter Rücken), die Keule zählt halb | ADR 0017 | beobachten | ein zweites rezessives Ziel ginge nur mit anderem Wildtyp (Schwanz, Muster) |
 | Lindwurm-Gestüt gewinnt in den ersten zwei Jahren öfter als das Funkendrachen-Gestüt (43–58 % statt 30–40 %); Grund sind die zufälligen Gründer der Probe, das Bodenrennen der Dorfliga ist so leicht wie das Flugrennen für Funkendrachen | Langzeit-Probe 2026-11-15 ([balancing.md](../balancing.md#lindwurm-als-vierte-art-und-bodenrennen-2026-11-15)) | beobachten | mit der Startdrachen-Wahl ein Lindwurm-Lehrpaar wie beim Funkendrachen |
 | Flugtechniken (Blitzstart, Thermikflug, Steilkurve) und Bodentechniken (Schnellstoß, Gleichschritt, Geröllgang) sind neue Texte ohne Spieltest | ADR 0017 (Nachtrag) | beobachten | im Spieltest lesen |
-| Minispiel am Boden: Kulisse gezeichnet wie das Flugrennen (prozedural, kein Bild); Geröllhang statt Himmel, Felstore, Sonnensteine; der Schrittmacher ist immer ein Lindwurm und sieht dem eigenen Lindwurm sehr ähnlich | Bodenrennen in der App | beobachten | im Spieltest: Lesbarkeit, ob der Hang „hangauf/hangab“ verständlich ist; Schrittmacher farbig absetzen |
+| Minispiel am Boden: Kulisse seit 2026-11-28 gemalt (`minispiele/kulisse-bodenrennen`); der Schrittmacher ist immer ein Lindwurm und sieht dem eigenen Lindwurm sehr ähnlich | Bodenrennen in der App | beobachten | im Spieltest: Lesbarkeit, ob der Hang „hangauf/hangab“ verständlich ist; Schrittmacher farbig absetzen |
 
 ## Himmelsdrache (ADR 0029)
 

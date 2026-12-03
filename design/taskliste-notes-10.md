@@ -123,6 +123,23 @@ abschließbar und wird einzeln committet.
   Abschlussprüfung (einer in der Ranken-Probe) ggf. anpassen. 🖥️ **Bildserver (optional):** Rankenbüschel als
   freigestellte Einzelteile, falls gezeichnete Ranken nicht reichen.
 
+- [ ] **C7 · Alle Abenteuertexte auf Nachvollziehbarkeit und Logik prüfen (Nachtrag Auftraggeber 2026-12-03).**
+  Ergänzt C5 (dort: Gerüchtquellen und Text-Bild-Widersprüche) um die erzählerische Logik: Wird jedes Ding, jede Figur
+  und jede Handlung eingeführt, bevor sie gebraucht wird? Weiß der Spieler, woher etwas kommt und warum er es tut? Folgt
+  jede Station aus der vorigen? Gilt für alle Abenteuerketten, Schatzsuchen, Expeditionen und mehrteiligen
+  Ausflugsszenen, jeweils über alle Wahlen hinweg gelesen (auch die per Wesen/Wert geöffneten).
+  **Bekannter Fall – Netzdieb** (`abenteuerketten.ts` `netzdieb`, Gerücht in `abenteuer.ts`): Die grünen Glaskugeln
+  wirken unmotiviert. Gemeint sind wohl die gläsernen Schwimmer, die die Fischernetze oben halten und die der junge
+  Seedrache sammelt – das sagt aber nirgends jemand. Außerdem bietet „Eine Glaskugel auslegen“ eine Kugel an, die der
+  Spieler nie bekommen hat. Mindestens: ein klärender Satz früh in der Kette (z. B. der Fischer bzw. Kapitänin Wiebke:
+  an jedem Netz hängen grüne Glasschwimmer, und genau die verschwinden mit) und eine Herkunft der ausgelegten Kugel
+  (vom Fischer geliehen). Wenn das nicht reicht: die Kette großflächig umschreiben (Ablauf Steg → Brandung → Grotte,
+  Motiv des Seedrachen, Belohnung). Zusammen mit C2 (Brandung ohne Schrittmacher) und C3 (Schlussstation) planen.
+  Vorgehen wie C5: Funde mit Vorschlag in `design/beobachtungen/drachenleben-und-abenteuer.md` sammeln, dem
+  Auftraggeber vorlegen, nach Freigabe umschreiben; C5 und C7 können als ein Durchgang laufen.
+  🍌 **Nano Banana:** neue oder geänderte Szenenbilder, wo ein Umschreiben das Bild betrifft (z. B. sichtbare Glasschwimmer
+  an den Netzen am Steg).
+
 ## D · Bilder und Räume
 
 - [ ] **D1 · Hort-Seite im Lebensbuch mit Bildern (Punkt 6, Teil 2).** Klick auf den Hort in der Box öffnet eine neue
@@ -169,6 +186,7 @@ abschließbar und wird einzeln committet.
 | C4 Glocke später holen | – | ja (Rückkehr-Station) |
 | C5 Plausibilität | – | nur falls Bilder statt Texte geändert werden |
 | C6 Ranken-Probe | optional (Rankenteile) | – |
+| C7 Logik aller Abenteuertexte | – | wo das Umschreiben Bilder betrifft (z. B. Netzdieb) |
 | D1 Hort-Seite | ja (Serie ~30 Stücke) | nur zum Nachbessern einzelner Stücke |
 | D2 Hort in der Box | ja (Inpainting, 3 Stufen × Box-Varianten) | – |
 | D3 Erinnerungswand | nur falls neuer 9-Slice-Rahmen nötig | – |

@@ -1,0 +1,176 @@
+# Taskliste aus den Spieltest-Notizen 10 (2026-12-03)
+
+Quelle: Notizen des Auftraggebers vom 2026-12-03 (20 Punkte). Entscheidungen des Auftraggebers stehen mit Datum dabei,
+eigene Vorschläge als „abzunehmen“. Erledigte Tasks hier abhaken (`[x]`), Offenes, das bleibt, nach
+`design/beobachtungen/` übertragen; wenn alle Tasks erledigt sind, die Datei löschen.
+
+**Kennzeichen:** 🖥️ **Bildserver** (lokales ComfyUI / Qwen-Image 2.1, Skill `rechenserver`; ist der Server aus,
+Bescheid geben statt auszuweichen) · 🍌 **Nano Banana** (`image-generator` in Antigravity) · ohne Kennzeichen: nur Code
+und Texte.
+
+**Reihenfolge-Vorschlag:** erst die kleinen Fehler (Block A), dann Texte und Erklärungen (B), dann die Umbauten im
+Kern (C), zuletzt die Bild-Aufgaben (D), damit die Bildserver-Läufe gebündelt werden können. Jeder Task ist für sich
+abschließbar und wird einzeln committet.
+
+---
+
+## A · Fehler und kleine Korrekturen
+
+- [ ] **A1 · Lebensbuch wechselt zu „Tabs“ (Punkt 14).** Die Griffmulden hängen in `packages/app/src/stil/spiel.css`
+  (ab Z. ~976/1144) an `.fenster-inhalt > .reiter:first-child`. Vermutung: Sobald vor dem Register ein anderes Element
+  steht (Hinweis, Erinnerungsleiste, Meldung …), greift `:first-child` nicht mehr und das Fenster fällt auf die
+  normalen Reiter zurück. Ursache im Lebensbuch (`SteckbriefFenster.svelte`) nachstellen, die Bindung der Griffmulden
+  robust machen (eigene Klasse/Eigenschaft am Register statt Positionsselektor) und alle Buch-Fenster prüfen.
+  Bildschirmfoto: Lebensbuch vor und nach dem auslösenden Ereignis.
+- [ ] **A2 · Reiter springen beim Klick (Punkt 20).** In allen Fenstern mit Reitern (`Register.svelte` und die Fenster,
+  die `.reiter` nutzen: Menü, Händler, Kinderstube, Anschlagbrett, Pläne, Standardtafel, Jahreswertung, Farbschlag,
+  Werkstatt) stehen die Reiter an fester Stelle: Fenster behalten ihre Oberkante (keine vertikale Zentrierung nach
+  Inhaltshöhe), die Reiterleiste scrollt nicht mit, nur der Inhalt darunter. Gemeinsam mit A1 lösen (selbe CSS-Stelle).
+  Bildschirmfotos: zwei Reiter desselben Fensters, Reiterleiste deckungsgleich.
+- [ ] **A3 · Steckbrief-Balken ausrichten (Punkt 5).** Alle Wertbalken im Steckbrief (`SteckbriefFenster.svelte`,
+  Vergleich mit Art/Potenzial aus Commit 93a0e0b) beginnen und enden auf derselben Linie: Bezeichnungen in einer Spalte
+  fester Breite (CSS-Grid über alle Zeilen statt je Zeile), Zahlen rechts in eigener Spalte. Bildschirmfoto.
+- [ ] **A4 · Schau: Fokus von Leertaste und Zahlentasten (Punkt 9, Teil 2).** `minispiele/schau/SchauSpiel.svelte`:
+  Tasten wirken manchmal nicht. Prüfen, wo die Tastatur gehört wird (Element mit `tabindex="-1"` vs. `window`), was nach
+  Klick auf Knöpfe/Info den Fokus stiehlt, und auf einen Fensterweiten Tastenhörer umstellen, der nur bei offenem Spiel
+  und ohne fokussiertes Eingabefeld greift. Leertaste darf keinen fokussierten Knopf doppelt auslösen. Test im Browser
+  mit Maus-Klick zwischendurch.
+- [ ] **A5 · Verband und Kräuter bei geschonten Drachen entfernen (Punkt 8).** Anhänger `stall/verband` an der Stalltür
+  und in der Box (`raeume/hilfen.ts` `verband()`, Aufrufe in `raeume/stall.ts` und `raeume/box.ts`) entfernen; Bild aus
+  Manifest/Pipeline nehmen, wenn nichts mehr darauf verweist. Die Schonung bleibt erkennbar über Hotspot-Text,
+  Steckbrief und Pinnwand (prüfen, dass sie dort steht). Bildschirmfotos Stall und Box.
+- [ ] **A6 · Box: Porträt überlappt den Bilderrahmen links (Punkt 3, Teil 1).** Lichte Weite des Rahmens für das
+  Drachenporträt in der Box nachmessen (wie `RAHMEN.innen` im Trophäenzimmer) und das Porträt in die lichte Weite
+  setzen; Test wie im Trophäenzimmer („Bild bleibt in der lichten Weite“). Bildschirmfoto bei allen drei Box-Stufen.
+- [ ] **A7 · Doppelte Gerüchte (Punkt 18).** Der Kern vergibt ein Gerücht nur einmal (`ausflug.ts` Z. ~342/523), aber
+  einige Szenentexte erzählen ein Gerücht, auch wenn es schon bekannt ist (z. B. `glocke` aus der Ruinen-Szene
+  `ausfluege.ts` ~551 *und* aus `horn-geschenk`), oder das Gerücht gehört zu einem bereits abgeschlossenen Abenteuer.
+  Aufgaben: (1) alle Quellen je Gerücht auflisten (Szenen, Expeditionen, Briefe); (2) Ursache der Meldung „neues
+  Gerücht“ ohne nachgehbares Ziel finden (bekannt, abgeschlossen oder gesperrt durch fehlende Gegenstände?);
+  (3) Szenen mit bereits bekanntem/erledigtem Gerücht nicht mehr ziehen bzw. eine Textvariante ohne Gerücht nutzen;
+  (4) die Meldung nur zeigen, wenn wirklich ein neues Gerücht dazukam *und* „Gerücht nachgehen“ dafür möglich ist,
+  sonst den Grund nennen (z. B. „dafür fehlt noch ein Seil“). Test über mehrere Seeds: keine Meldung ohne Neuzugang.
+
+## B · Texte und Erklärungen
+
+- [ ] **B1 · Kinderstube: „bleibt in deiner Linie“ und „Schwerpunkte werden frei“ (Punkt 4).**
+  `KinderstubeFenster.svelte` Z. ~154–164. Ausformulieren, was es für den Spieler bedeutet: Linie = zählt weiter zu
+  deiner Zucht (Stammbaum, eintragbar ins Zuchtbuch → Farbschläge, Rückdeckung); „Schwerpunkte werden frei“ = die
+  Wochen-Zuwendung, die auf dieses Jungtier verteilt war, kann neu verteilt werden (nur zeigen, wenn es tatsächlich
+  Schwerpunkte hatte). Info-Verweise `linie`, `zuchtbuch`, `schwerpunkt` anhängen. Texte nach
+  `design/oberflaeche/texte-und-hilfen.md`.
+- [ ] **B2 · Training verständlich machen (Punkt 7).** Erst klären und aufschreiben, wie Training heute wirkt (Wochenlauf
+  im Kern: Wer trainiert – Personal, Plan der Jahreszeit, Selbst trainieren? Braucht es den Trainingsplatz/eine Anlage?
+  Was ändert ein Coach, was der Lehrauftrag?). Dann in der Oberfläche sichtbar machen: am Trainingsplatz und im Kontor
+  eine Zeile je Drache „trainiert gerade: … (durch …)“, fehlende Voraussetzung als Grund („kein Personal für
+  Flugtraining“), Katalogeintrag „Training“ mit dem Ablauf. Vorschlag zur Darstellung vorher dem Auftraggeber zeigen
+  (Bildschirmfoto), da es eine Oberflächenentscheidung ist.
+- [ ] **B3 · Wofür der Championpokal? (Punkt 13).** Beim Anklicken eines Pokals (und im Hotspot-Text) Anlass, Jahr,
+  Drache und Veranstaltung nennen („Championpokal · Königliche Schau 3. Jahr · gewonnen von …“). Prüfen, ob der Kern den
+  Anlass am Stück speichert (`kern/spiel/trophaeen.ts`); falls nicht, ableiten oder als optionales Feld ergänzen
+  (Spielstand-Regel 5). Gilt für alle Trophäen-Arten, nicht nur den Championpokal.
+- [ ] **B4 · Klauen statt Pfoten in der Schau (Punkt 9, Teil 1).** Pfoten-Symbole in `minispiele/schau/SchauSpiel.svelte`
+  / `schau/zeichnen.ts` und Katalogtext durch Krallen ersetzen (gezeichnetes SVG-Symbol, kein Bild nötig).
+
+## C · Umbauten an Abenteuern und Minispielen (Kern)
+
+- [ ] **C1 · Drachenpost: drei Briefe gleichzeitig (Punkt 1).** *Entscheidung Auftraggeber 2026-12-03: alle drei Ziele
+  gleichzeitig verfügbar.* Kern: `AbenteuerStation` bekommt eine Möglichkeit für ungeordnete Stationen (z. B. eine
+  Gruppe, deren Stationen alle nur das Gerücht bzw. die Station vor der Gruppe verlangen; die Station nach der Gruppe
+  verlangt alle der Gruppe). Daten in `abenteuerketten.ts` (`drachenpost`, Z. ~739): Forsthaus, Sennhütte, Salzhafen
+  parallel; Abschlussbrief, Posttasche, Beiname und Gerücht `netzdieb` erst nach dem dritten zugestellten Brief
+  (Abschluss-Text bzw. eigene kurze Schlussstation passend zu C3). Texte anpassen („der zweite Brief“ usw. entfernen).
+  Abenteuerbuch zeigt die drei offenen Ziele nebeneinander; simulierter Spieler (Kern-Regel 13) und Tests über Seeds.
+  Gespeicherte Form: `erlebt` ist nach Stations-ID geschlüsselt – prüfen, dass alte Stände mit teilweise erledigter
+  Post weiterlaufen.
+- [ ] **C2 · Kein Schrittmacher in Renn-Proben (Punkt 2).** *Entscheidung Auftraggeber 2026-12-03: in allen
+  Renn-Proben (Schlucht, Brandung) weg; in Wettbewerben bleibt er.* App: `minispiele/Rennen.svelte` /
+  `rennen/zeichnen.ts` ohne Schrittmacher und Windschatten, wenn eine Probe läuft. **Kern:** Die Schwelle einer Probe
+  wird aus simulierten Bezugsläufen berechnet (`PROBE`, `minispiele.ts` ~Z. 495) – die Simulation muss dann ebenfalls
+  ohne Windschatten laufen (`minispiele/rennlauf.ts`), sonst stimmt die Schwierigkeit nicht. Sogflug-Meistertechnik
+  wirkt in Proben folgerichtig nicht (im Tooltip/Katalog vermerken). Beobachtung `wettbewerbe.md` nachziehen.
+  Schwierigkeit der Proben mit der Langzeit-Probe gegenprüfen.
+- [ ] **C3 · Nach jeder Probe eine Schlussstation (Punkt 15).** *Entscheidung Auftraggeber 2026-12-03: eigene
+  Schlussstation.* Alle Ketten in `abenteuerketten.ts` (und Schatzsuchen/Expeditionen prüfen), deren letzte Station
+  eine Probe ist, bekommen eine kurze Schlussstation `amSelbenTag` mit Text, ein bis zwei Wahlen und eigenem
+  Szenenbild; Fundstück, Beiname, Brief und Gerücht wandern aus dem Probenergebnis dorthin. Erst Liste der betroffenen
+  Ketten erstellen (bekannt: u. a. `stummeGlocke` – entfällt ggf. durch C4, `netzdieb`, `drachenpost` je nach C1).
+  🍌 **Nano Banana:** ein Szenenbild je neuer Schlussstation (3:2-Standardformat, Darstellung `ganz|nah|ohne` nach
+  ADR 0032), Einbau ins Manifest.
+- [ ] **C4 · Glocke: erst sehen, später holen (Punkt 17).** *Entscheidung Auftraggeber 2026-12-03.* Kette
+  `stummeGlocke` (`abenteuerketten.ts` ~Z. 220) und L4-Reihenfolge umbauen: Beim ersten Besuch sieht man die bereifte
+  Glocke und den Fahlen, flieht aber **ohne** Glocke (kein Bannstück, kein neuer Raum). Odila (`odila`-Kette) erklärt
+  Grauschwinge und was Bannstücke sind; erst danach (Voraussetzung: Odila-Station erlebt bzw. eigenes Gerücht) kommt
+  die Rückkehr-Station, in der man die Glocke als **erstes Bannstück** birgt; erst dann Brief/Raum (Halle des Wächters).
+  Woher man von Odila erfährt, muss aus der Glocken-Episode plausibel folgen (z. B. die Inschrift der Drachenreiter →
+  Hinweis auf die Chronistin). Abhängigkeiten zu den übrigen Bannstück-Ketten, Abenteuerbuch-Texten, dem Brief zur Tür
+  und den Demo-Ständen (`lib/demo.ts`) nachziehen; Migration/Ladeprüfung für Stände, die die Glocke schon haben.
+  🍌 **Nano Banana:** Szenenbild(er) für die neue Rückkehr-Station (und ggf. die geänderte erste Station).
+- [ ] **C5 · Plausibilität aller Abenteuer (Punkt 16).** *Entscheidung Auftraggeber 2026-12-03: alle prüfen, Liste
+  vorlegen, dann umschreiben.* Bekannte Fälle: (a) `horn-geschenk` (Proviant-Wahl): Das Gerücht `glocke` entsteht aus
+  einem Blick des Alten – stattdessen nachvollziehbar machen (z. B. legt der Alte etwas aus seinem Hort hin – ein
+  bereifter Bronzesplitter/ein Stück Glockenspeise – und blickt zu den Ruinen); (b) `horn-pruefung` „Dem Gipfelsturm
+  standhalten“ / „Dem Eissturm trotzen“: das Szenenbild zeigt gutes Wetter – Text ans Bild anpassen oder Bild neu.
+  Vorgehen: alle Ketten-, Schatzsuchen- und Ausflugsszenen gegen ihr Szenenbild und auf die Frage „Wie erfährt man das
+  Gerücht?“ lesen; Liste der Funde mit Vorschlag in `design/beobachtungen/drachenleben-und-abenteuer.md` → dem
+  Auftraggeber vorlegen → nach Freigabe umschreiben. 🍌 **Nano Banana** nur, falls ein Bild statt des Textes geändert
+  wird.
+- [ ] **C6 · Ranken-Probe mit statischen Ranken und Brenn-Animation (Punkt 11).** Probe `ranken`
+  (`PROBEN_KULISSEN`, Zielschießen-Bahn `weite`, 3 Ziele): statt neu erscheinender Zielscheiben stehen die Ranken von
+  Anfang an fest im Bild (als Ziele über der Kulisse `minispiele/kulisse-probe-ranken`); ein Treffer lässt die
+  getroffene Ranke sichtbar verbrennen (kurze Animation: Glut, Schwärzen, Zerfallen). Kern prüfen: Zeit je Ziel/
+  Reihenfolge der Ziele bei statischen Zielen; Schwelle neu messen. Die erwarteten „Zeiger-Befunde“ der
+  Abschlussprüfung (einer in der Ranken-Probe) ggf. anpassen. 🖥️ **Bildserver (optional):** Rankenbüschel als
+  freigestellte Einzelteile, falls gezeichnete Ranken nicht reichen.
+
+## D · Bilder und Räume
+
+- [ ] **D1 · Hort-Seite im Lebensbuch mit Bildern (Punkt 6, Teil 2).** Klick auf den Hort in der Box öffnet eine neue
+  Seite „Hort“ (auch als eigene Griffmulde im Lebensbuch), die die Stücke mit Bild zeigt. **Kern:** Hort-Stücke sind
+  heute Freitexte aus dem Lebensbuch (`wissen.ts` `hortInfo`, Textzerlegung – verstößt gegen Kern-Regel 8): Fundstücke
+  bekommen feste IDs in einem Katalog (`daten/`), Lebensbuch-Einträge speichern die ID; Migration der bestehenden
+  Einträge (Text → ID) mit eingefrorener Zuordnung. *Entscheidung Auftraggeber 2026-12-03:* 🖥️ **Bildserver:** die
+  rund 30 Stücke vorerst als Qwen-Image-Serie erzeugen; Teil des Tasks ist die Beurteilung, ob sie gut aussehen (gern
+  mit Rückfrage und Kontaktbogen an den Auftraggeber); im Zweifel einzelne mit 🍌 **Nano Banana** nachgenerieren.
+- [ ] **D2 · Hort größer, hinten links in der Box (Punkt 19).** Der Hort wächst mit der Stufe deutlich (heute in allen
+  Stufen ~132×82 px, `raeume/daten/box.ts` Anker `hort`): neue Anker in der hinteren linken Ecke je Box-Variante, Größe
+  je Stufe (Stufe 3 nimmt einen angemessen großen Teil der Ecke ein). 🖥️ **Bildserver:** die drei Hort-Stufen in situ
+  in die Ecke inpainten (Schatten, Perspektive), wie bei Kontor-Bautisch/Labor-Esse; Varianten für alle Box-Bilder und
+  Jahreszeiten, in denen die Ecke sichtbar ist. Zusammen mit D1 planen (gleiche Fundstücke).
+- [ ] **D3 · Erinnerungswand als Salonhängung im Raster (Punkt 3, Teil 2).** *Entscheidung Auftraggeber 2026-12-03:
+  Querformat, Salonhängung im Raster.* Wand der Erinnerungen (`raeume/daten/trophaeenzimmer.ts` `RAHMEN`,
+  `rahmenLagen`) in ein festes Zellraster teilen; jedes Bild belegt je nach Format (quer 3:2, hoch) und Rang mehrere
+  Zellen (z. B. 3×2, 2×3, 2×2, wie Android-Widgets); ein kleiner, deterministischer Packalgorithmus füllt die Wand
+  lückenarm (größere/jüngere zuerst, Rest füllt Lücken). Rahmen als **9-Slice** (Ecken fest, Leisten gedehnt) aus
+  einem gemalten Rahmen-Asset, damit beliebige Größen ohne viele Assets gehen. Tests: kein Überlappen, Bild in lichter
+  Weite, Wand bleibt im Abschnitt. 🖥️ **Bildserver:** falls der vorhandene `requisiten/bilderrahmen` nicht 9-Slice-fähig
+  ist (ungleichmäßige Leisten, Verzierung in der Leistenmitte), einen Rahmen mit dehnbaren Leisten neu malen.
+- [ ] **D4 · Meisterurkunde mit Großansicht (Punkt 12).** Klick auf die Meisterurkunde im Trophäenzimmer
+  (`WandstueckFenster.svelte`) zeigt die Urkunde groß wie die Gründungsurkunde (`Gruendungsurkunde.svelte` /
+  `Urkunde.svelte`): Name, Drache, Titel, Jahr, Siegel. Wenn möglich ohne neues Bild (Komponente wiederverwenden).
+- [ ] **D5 · Hintergrundbilder auf 4K schärfer (Punkt 6, Teil 1).** Erst messen: Auflösung der ausgelieferten
+  Hintergründe (z. B. `kontor`) gegen die Bühnengröße bei 3840×2160 und Gerätepixelverhältnis; prüfen, ob die App eine
+  zu kleine Stufe lädt (ADR 0020, Vorladen in zwei Stufen) oder die Quelle selbst zu klein ist. Danach
+  🖥️ **Bildserver:** Hochskalierung bzw. Neurendern der Panoramen in höherer Auflösung über die Pipeline
+  (`werkzeuge/`), dazu eine dritte Auflösungsstufe für große Bildschirme; Dateigrößen prüfen (CLAUDE.md Regel 7).
+- [ ] **D6 · Grabungskarte mit generierten Bildern (Punkt 10).** *Entscheidung Auftraggeber 2026-12-03: erst ein
+  Vorschlag.* Zwei bis drei Probebilder zur Auswahl vorlegen, z. B. (a) kachelbare Geländefelder (6 Geländearten aus
+  `GELAENDE`) plus 12 Landmarken (`LANDMARKEN`) als Einzelteile, (b) eine gemalte Karte je Ausflugsziel mit Raster
+  darüber. 🖥️ **Bildserver** (Kachel-Abschnitte und Serien sind Qwen-Image-Arbeit). Nach der Wahl des Auftraggebers
+  einbauen.
+
+---
+
+## Bild-Bedarf auf einen Blick
+
+| Task | 🖥️ Bildserver | 🍌 Nano Banana |
+|---|---|---|
+| C3 Schlussstationen | – | ja (Szenenbild je neue Station) |
+| C4 Glocke später holen | – | ja (Rückkehr-Station) |
+| C5 Plausibilität | – | nur falls Bilder statt Texte geändert werden |
+| C6 Ranken-Probe | optional (Rankenteile) | – |
+| D1 Hort-Seite | ja (Serie ~30 Stücke) | nur zum Nachbessern einzelner Stücke |
+| D2 Hort in der Box | ja (Inpainting, 3 Stufen × Box-Varianten) | – |
+| D3 Erinnerungswand | nur falls neuer 9-Slice-Rahmen nötig | – |
+| D5 4K-Hintergründe | ja (Hochskalieren/Neurendern) | – |
+| D6 Grabungskarte | ja (Probebilder, dann Serie) | – |

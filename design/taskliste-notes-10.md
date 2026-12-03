@@ -140,6 +140,37 @@ abschließbar und wird einzeln committet.
   🍌 **Nano Banana:** neue oder geänderte Szenenbilder, wo ein Umschreiben das Bild betrifft (z. B. sichtbare Glasschwimmer
   an den Netzen am Steg).
 
+- [ ] **C8 · Echtes Rennen mit sichtbarem Feld als besonderes Ereignis (Nachtrag Auftraggeber 2026-12-03).**
+  Vorbild ist der K.-o.-Kampf (ADR 0034/0036): Der Alltag bleibt beim Zeitrennen, ein besonderer Termin bekommt eine
+  eigene Rennart. *Entscheidungen des Auftraggebers vom 2026-12-03:*
+  - **Termin:** das Rennen der **Meisterschaft in Woche 11**, je Liga, parallel zum Kampfturnier. Alle anderen Festtage
+    bleiben Zeitrennen mit Schrittmacher und Marken auf der Streckenleiste.
+  - **Format:** **ein Lauf mit dem ganzen Feld**; der Platz ist der Zieleinlauf.
+  - **Beide Rennklassen:** Flug- und Bodenrennen (Felspfad) am Termin als echtes Rennen, gleiche Mechanik, andere
+    Kulisse wie heute.
+  - **Kein Schrittmacher.** Die Gegner nutzen keinen Windschatten und beeinflussen sich nicht gegenseitig. Da die
+    Drachen in unterschiedlichen Tiefen gezeichnet werden, nutzt auch der eigene Drache keinen Windschatten (Sogflug
+    wirkt hier nicht, im Katalog/Tooltip vermerken).
+  - **Trophäe:** eigener **Rennpokal je Liga** (Dorf, Regional, Königlich), sichtbar unterschieden von Rennpokal,
+    Meisterpokal und Turnierpokal.
+
+  Umsetzung, zuerst als **ADR** (Rennart neben dem Zeitrennen, analog `Kampfart`/`Wettbewerbsmodus`, ADR 0034/0036)
+  zur Abnahme vorlegen:
+  - **Kern:** Aufzählung der Rennart (z. B. `zeit` | `feld`) mit Vollständigkeitsprüfung; Festtag Woche 11 setzt sie
+    für Flug- und Bodenrennen. Für jeden Gegner ein **ganzer simulierter Flug** (Spur über die Zeit: Position, Höhe,
+    Sprint/Thermik, Torfehler) aus seinen Fahrwerten und seiner Führungsgüte (`FUEHRUNG`, ADR 0021), deterministisch
+    über einen eigenen Zufallsstrom (Kern-Regel 7) – der Gegner fliegt im Bild genau die Zeit, die gewertet wird
+    („Was man sieht, wird gewertet“). Simulation und Wertung (`rennlauf.ts`) ohne Windschatten für alle; Personal und
+    Assistenzmodus laufen wie bisher über die Bezugsläufe. Jahreswertung, Preisgeld (Meisterschaft) und Ruf wie beim
+    bisherigen Meisterschaftsrennen; simulierter Spieler (Kern-Regel 13) und Langzeit-Probe nachziehen.
+  - **App/Darstellung:** Alle Starter fliegen gleichzeitig als animierte Papierfiguren (Rivalen mit ihrem Aussehen,
+    Gastgestüte im Bodenrennen), gestaffelt in mehreren Tiefenebenen hinter/vor der Bahn des eigenen Drachen, mit
+    Siegel oder Namensfähnchen; Zwischenstand-Leiste mit Positionen statt Podest-Marken; Zieleinlauf mit Reihenfolge.
+    Leistung prüfen (6–8 Figuren gleichzeitig, auch bei 1280×720 und in Firefox).
+  - **Trophäen:** neue Trophäen-Art im Kern (`TROPHAEEN_ARTEN`) samt Ausstellungsregeln im Trophäenzimmer.
+    🍌 **Nano Banana:** drei Rennpokale (Dorf, Regional, Königlich) im Stil der Turnierpokale.
+  - Bezug zu C2 (keine Schrittmacher in Proben): Die Darstellung „ohne Schrittmacher“ gemeinsam bauen.
+
 ## D · Bilder und Räume
 
 - [ ] **D1 · Hort-Seite im Lebensbuch mit Bildern (Punkt 6, Teil 2).** Klick auf den Hort in der Box öffnet eine neue
@@ -187,6 +218,7 @@ abschließbar und wird einzeln committet.
 | C5 Plausibilität | – | nur falls Bilder statt Texte geändert werden |
 | C6 Ranken-Probe | optional (Rankenteile) | – |
 | C7 Logik aller Abenteuertexte | – | wo das Umschreiben Bilder betrifft (z. B. Netzdieb) |
+| C8 Echtes Rennen Woche 11 | – | ja (drei Rennpokale) |
 | D1 Hort-Seite | ja (Serie ~30 Stücke) | nur zum Nachbessern einzelner Stücke |
 | D2 Hort in der Box | ja (Inpainting, 3 Stufen × Box-Varianten) | – |
 | D3 Erinnerungswand | nur falls neuer 9-Slice-Rahmen nötig | – |

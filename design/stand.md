@@ -10,7 +10,7 @@ Stand: 2026-12-02, **alle Kern-1.0-Blöcke, alle Phase-6-Blöcke (inkl. Text- & 
 
 ## Hier weitermachen
 
-0. **Nächster offener Punkt – Taskliste aus den Spieltest-Notizen 10 abarbeiten:** [Taskliste Notizen 10](taskliste-notes-10.md) Punkt für Punkt (Blöcke A → D, je Task ein Commit, abhaken). Entscheidungen des Auftraggebers vom 2026-12-03 stehen in den Tasks. Bildbedarf ist je Task markiert (🖥️ Bildserver / 🍌 Nano Banana); Bildserver-Tasks (D1, D2, D5, D6) möglichst gebündelt, wenn der Rechenserver an ist.
+0. **Nächster offener Punkt – Taskliste aus den Spieltest-Notizen 10 abarbeiten:** [Taskliste Notizen 10](taskliste-notes-10.md) Punkt für Punkt (zuerst E1 Kompatibilitäts-Schnitt, dann Blöcke A → D, je Task ein Commit, abhaken). Entscheidungen des Auftraggebers vom 2026-12-03 stehen in den Tasks. Bildbedarf ist je Task markiert (🖥️ Bildserver / 🍌 Nano Banana); Bildserver-Tasks (D1, D2, D5, D6) möglichst gebündelt, wenn der Rechenserver an ist.
 1. **Spieltest, Sichtprüfung & Abnahme vor 1.0:** Aktuelle abhakbare Checkliste (Stand 2026-12-02) steht in [Spieltest-Checkliste vor 1.0](spieltest-1-0-checkliste.md); Titelvorschläge in [Titelideen](titelideen.md).
 2. **Nacharbeiten & Abschluss:** Befunde aus dem Spieltest umsetzen, endgültigen Spieltitel & Veröffentlichung klären und danach den abschließenden **Firefox-Prüflauf** (`./werkzeuge/abschluss.sh --firefox`) fahren.
 

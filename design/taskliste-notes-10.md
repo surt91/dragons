@@ -8,11 +8,45 @@ eigene Vorschläge als „abzunehmen“. Erledigte Tasks hier abhaken (`[x]`), O
 Bescheid geben statt auszuweichen) · 🍌 **Nano Banana** (`image-generator` in Antigravity) · ohne Kennzeichen: nur Code
 und Texte.
 
-**Reihenfolge-Vorschlag:** erst die kleinen Fehler (Block A), dann Texte und Erklärungen (B), dann die Umbauten im
+**Reihenfolge-Vorschlag:** zuerst E1 (Kompatibilitäts-Schnitt), dann die kleinen Fehler (Block A), dann Texte und Erklärungen (B), dann die Umbauten im
 Kern (C), zuletzt die Bild-Aufgaben (D), damit die Bildserver-Läufe gebündelt werden können. Jeder Task ist für sich
 abschließbar und wird einzeln committet.
 
 ---
+
+## E · Vorab: Kompatibilitäts-Schnitt vor 1.0
+
+- [ ] **E1 · Spielstände bis 1.0 ohne Kompatibilität, sauberer Anker zu 1.0 (Auftraggeber 2026-12-03).** *Entscheidung:
+  Vor 1.0 dürfen Spielstände kaputtgehen.* **Als erstes erledigen**, vor allen Tasks, die die gespeicherte Form ändern
+  (C1, C4, C8, C9, D1) – die brauchen dann keine Migration.
+  1. **ADR:** Bis zur Veröffentlichung von 1.0 gilt Kern-Regel 5 nur eingeschränkt: Änderungen an der gespeicherten
+     Form brauchen keine Migration und keinen eingefrorenen Stand; die Version bleibt bis 1.0 bei 7, ältere Stände
+     laden mit dem vorhandenen Hinweis „Bitte beginne ein neues Spiel“. Mit 1.0 wird der Stand als Anker eingefroren,
+     danach gilt Regel 5 wieder voll. Ausnahme in `packages/kern/AGENTS.md`/`CLAUDE.md` vermerken.
+  2. **Schnitt:** `SPIELSTAND_VERSION` → 7, `AELTESTE_LADBARE_VERSION` → 7. In `speichern.ts` die Migrationen 2→6
+     samt Hilfsfunktionen (`v4…`, `vonVersion2…5`, `mitArtklassenIds`, `leereZucht` …), `pruefeOhneSchema`, das
+     Nachholen von `starteZeit` und die Altlasten in `ergaenzeAufzaehlungen` (Titel-Umschreibung, Artklassen-IDs,
+     `trainieren`-Schwerpunkte, Kundschafterin, Granatring, Bruttemperatur-Normalisierung) entfernen. Den Mechanismus
+     selbst (`migriere`, `MIGRATIONEN`, Hülle mit Genschema, Auffüllen wachsender Aufzählungen) behalten. Teststände
+     `version-2…6*.json` löschen, einen frischen `version-7.json` anlegen.
+  3. **Sonderfälle für alte Stände entfernen:** rund 60 Stellen in Kern und App („ältere Stände“, „fehlt bei älteren …“,
+     z. B. `Ergebnis.direkt`/alte Leistungszahl in `wettbewerb-einheit.ts`, Rivalen-Rückfall in `rivalen.ts`, Brief-Ton,
+     Gründung/Wappen-Vorgaben, Abenteuerbuch-Güte). Optionale Felder im `Spielstand` (rund 100 in `typen.ts`) einzeln
+     prüfen: nur-wegen-Altständen-optional → Pflichtfeld; Felder, deren Fehlen eine Bedeutung hat (z. B. keine Blessur
+     = gesund), bleiben.
+  4. **Bedeutung statt Text speichern:** Meistertitel (heute Texte, daher `bereinigeTitel`) und Lebensbuch-Einträge
+     (Texte, die `hortInfo` zerlegt – Kern-Regel 8) als Kennung mit Angaben speichern, Text beim Anzeigen ableiten.
+     Die Fundstück-IDs dafür gemeinsam mit D1 festlegen (D1 baut dann nur noch die Hort-Seite und Bilder). Weitere
+     gespeicherte Texte suchen (Briefe, Ergebnisse, Erinnerungen) und je entscheiden: Kennung oder bewusst
+     eingefrorener Text (Briefe dürfen als „geschrieben“ bleiben).
+  5. **Vorsorge für nach 1.0:** (a) Test, dass jede gespeicherte ID im Anker-Stand (Szenen, Stationen, Gegenstände,
+     Gebäude, Gerüchte, Trophäen …) im heutigen Katalog existiert – Umbenennen fällt so sofort auf; (b) festgelegte
+     Regel für Unbekanntes beim Laden (Fehler bei Genen/Wappen/Schwierigkeit, stilles Weglassen etwa bei gestrichenen
+     Szenen im Abenteuerbuch) und an einer Stelle umgesetzt; (c) vor einer Migration legt die App eine Sicherung des
+     alten Stands an (Speicherplatz bzw. Export). Teil (c) darf bis kurz vor 1.0 warten.
+  6. **Prüfen:** `npm test`, `npm run typecheck`, Spielstand-Export/-Import als Vollpaket, alle Demo-Stände
+     (`?demo=…`) laden, simulierter Spieler und Langzeit-Probe laufen. Im Stand vermerken: eigene Spielstände des
+     Auftraggebers laden danach nicht mehr.
 
 ## A · Fehler und kleine Korrekturen
 
@@ -67,8 +101,8 @@ abschließbar und wird einzeln committet.
   (Bildschirmfoto), da es eine Oberflächenentscheidung ist.
 - [ ] **B3 · Wofür der Championpokal? (Punkt 13).** Beim Anklicken eines Pokals (und im Hotspot-Text) Anlass, Jahr,
   Drache und Veranstaltung nennen („Championpokal · Königliche Schau 3. Jahr · gewonnen von …“). Prüfen, ob der Kern den
-  Anlass am Stück speichert (`kern/spiel/trophaeen.ts`); falls nicht, ableiten oder als optionales Feld ergänzen
-  (Spielstand-Regel 5). Gilt für alle Trophäen-Arten, nicht nur den Championpokal.
+  Anlass am Stück speichert (`kern/spiel/trophaeen.ts`); falls nicht, ableiten oder als Feld ergänzen
+  (nach E1 ohne Migration). Gilt für alle Trophäen-Arten, nicht nur den Championpokal.
 - [ ] **B4 · Klauen statt Pfoten in der Schau (Punkt 9, Teil 1).** Pfoten-Symbole in `minispiele/schau/SchauSpiel.svelte`
   / `schau/zeichnen.ts` und Katalogtext durch Krallen ersetzen (gezeichnetes SVG-Symbol, kein Bild nötig).
 
@@ -81,8 +115,7 @@ abschließbar und wird einzeln committet.
   parallel; Abschlussbrief, Posttasche, Beiname und Gerücht `netzdieb` erst nach dem dritten zugestellten Brief
   (Abschluss-Text bzw. eigene kurze Schlussstation passend zu C3). Texte anpassen („der zweite Brief“ usw. entfernen).
   Abenteuerbuch zeigt die drei offenen Ziele nebeneinander; simulierter Spieler (Kern-Regel 13) und Tests über Seeds.
-  Gespeicherte Form: `erlebt` ist nach Stations-ID geschlüsselt – prüfen, dass alte Stände mit teilweise erledigter
-  Post weiterlaufen.
+  Gespeicherte Form: nach E1 ist keine Migration nötig.
 - [ ] **C2 · Kein Schrittmacher in Renn-Proben (Punkt 2).** *Entscheidung Auftraggeber 2026-12-03: in allen
   Renn-Proben (Schlucht, Brandung) weg; in Wettbewerben bleibt er.* App: `minispiele/Rennen.svelte` /
   `rennen/zeichnen.ts` ohne Schrittmacher und Windschatten, wenn eine Probe läuft. **Kern:** Die Schwelle einer Probe
@@ -104,7 +137,7 @@ abschließbar und wird einzeln committet.
   die Rückkehr-Station, in der man die Glocke als **erstes Bannstück** birgt; erst dann Brief/Raum (Halle des Wächters).
   Woher man von Odila erfährt, muss aus der Glocken-Episode plausibel folgen (z. B. die Inschrift der Drachenreiter →
   Hinweis auf die Chronistin). Abhängigkeiten zu den übrigen Bannstück-Ketten, Abenteuerbuch-Texten, dem Brief zur Tür
-  und den Demo-Ständen (`lib/demo.ts`) nachziehen; Migration/Ladeprüfung für Stände, die die Glocke schon haben.
+  und den Demo-Ständen (`lib/demo.ts`) nachziehen; nach E1 keine Migration nötig.
   🍌 **Nano Banana:** Szenenbild(er) für die neue Rückkehr-Station (und ggf. die geänderte erste Station).
 - [ ] **C5 · Plausibilität aller Abenteuer (Punkt 16).** *Entscheidung Auftraggeber 2026-12-03: alle prüfen, Liste
   vorlegen, dann umschreiben.* Bekannte Fälle: (a) `horn-geschenk` (Proviant-Wahl): Das Gerücht `glocke` entsteht aus
@@ -183,8 +216,6 @@ abschließbar und wird einzeln committet.
     Alle Nutzer von `meisterschaft` anpassen (rund 13 Dateien: `festtage.ts`, `wettbewerb*.ts`, `trophaeen*.ts`,
     `zeit.ts`, `halte.ts`, `trainingsplatz.ts`, `abenteuer-probe.ts`, `speichern.ts` …): Preisgeld-Faktor, Meistertitel
     „bis zur nächsten Meisterschaft“ je Disziplin, Meisterpokal, Halte, Einladungstexte der vier Festtage.
-  - **Spielstand:** Meistertitel und Ergebnisse alter Stände (Meisterschaft aller Disziplinen in W11) müssen gültig
-    bleiben; ggf. Migration (Kern-Regel 5).
   - **Balancing:** Langzeit-Probe; Titelverlauf, Preisgeld je Jahr und Turnier-Setzliste vergleichen.
   - **Doku:** neues ADR (ändert ADR 0013, 0034 und den Termin aus C8), `systeme/wettbewerbe.md`, Katalogtexte.
 - [ ] **C10 · Besonderes Format für Schau- und Zielschieß-Meisterschaft (Nachtrag Auftraggeber 2026-12-03).**
@@ -216,8 +247,8 @@ abschließbar und wird einzeln committet.
 - [ ] **D1 · Hort-Seite im Lebensbuch mit Bildern (Punkt 6, Teil 2).** Klick auf den Hort in der Box öffnet eine neue
   Seite „Hort“ (auch als eigene Griffmulde im Lebensbuch), die die Stücke mit Bild zeigt. **Kern:** Hort-Stücke sind
   heute Freitexte aus dem Lebensbuch (`wissen.ts` `hortInfo`, Textzerlegung – verstößt gegen Kern-Regel 8): Fundstücke
-  bekommen feste IDs in einem Katalog (`daten/`), Lebensbuch-Einträge speichern die ID; Migration der bestehenden
-  Einträge (Text → ID) mit eingefrorener Zuordnung. *Entscheidung Auftraggeber 2026-12-03:* 🖥️ **Bildserver:** die
+  bekommen feste IDs in einem Katalog (`daten/`), Lebensbuch-Einträge speichern die ID – das erledigt E1 Schritt 4
+  (ohne Migration); D1 baut darauf auf. *Entscheidung Auftraggeber 2026-12-03:* 🖥️ **Bildserver:** die
   rund 30 Stücke vorerst als Qwen-Image-Serie erzeugen; Teil des Tasks ist die Beurteilung, ob sie gut aussehen (gern
   mit Rückfrage und Kontaktbogen an den Auftraggeber); im Zweifel einzelne mit 🍌 **Nano Banana** nachgenerieren.
 - [ ] **D2 · Hort größer, hinten links in der Box (Punkt 19).** Der Hort wächst mit der Stufe deutlich (heute in allen

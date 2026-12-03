@@ -143,8 +143,9 @@ abschließbar und wird einzeln committet.
 - [ ] **C8 · Echtes Rennen mit sichtbarem Feld als besonderes Ereignis (Nachtrag Auftraggeber 2026-12-03).**
   Vorbild ist der K.-o.-Kampf (ADR 0034/0036): Der Alltag bleibt beim Zeitrennen, ein besonderer Termin bekommt eine
   eigene Rennart. *Entscheidungen des Auftraggebers vom 2026-12-03:*
-  - **Termin:** das Rennen der **Meisterschaft in Woche 11**, je Liga, parallel zum Kampfturnier. Alle anderen Festtage
-    bleiben Zeitrennen mit Schrittmacher und Marken auf der Streckenleiste.
+  - **Termin:** das Rennen der **Meisterschaft**, je Liga. Nach C9 ist das die Rennmeisterschaft im Sommer (Woche 11);
+    das Kampfturnier zieht dann in den Winter. Alle anderen Festtage bleiben Zeitrennen mit Schrittmacher und Marken
+    auf der Streckenleiste.
   - **Format:** **ein Lauf mit dem ganzen Feld**; der Platz ist der Zieleinlauf.
   - **Beide Rennklassen:** Flug- und Bodenrennen (Felspfad) am Termin als echtes Rennen, gleiche Mechanik, andere
     Kulisse wie heute.
@@ -170,6 +171,45 @@ abschließbar und wird einzeln committet.
   - **Trophäen:** neue Trophäen-Art im Kern (`TROPHAEEN_ARTEN`) samt Ausstellungsregeln im Trophäenzimmer.
     🍌 **Nano Banana:** drei Rennpokale (Dorf, Regional, Königlich) im Stil der Turnierpokale.
   - Bezug zu C2 (keine Schrittmacher in Proben): Die Darstellung „ohne Schrittmacher“ gemeinsam bauen.
+- [ ] **C9 · Meisterschaften über das Jahr verteilen (Nachtrag Auftraggeber 2026-12-03).** *Entscheidung: je Disziplin
+  eine Meisterschaft in einer anderen Jahreszeit, jeweils am zweiten Festtag der Jahreszeit:* **Schau im Frühling
+  (W5, Blütenfest), Rennen im Sommer (W11), Zielschießen im Herbst (W17, Herbstmarkt), Kampf im Winter (W23,
+  Wintersonnwende).** An diesen Tagen laufen die übrigen Disziplinen als normaler Festtag.
+  - **Kern:** `FesttagDef.meisterschaft: boolean` wird zur Disziplin der Meisterschaft (z. B. `meisterschaft?:
+    Disziplin`), mit Vollständigkeitsprüfung „jede Disziplin genau eine Meisterschaft im Jahr“ (Test).
+    `FESTTAGE` (`daten/wettbewerb.ts` ~Z. 532) umstellen: W11 wird ein gewöhnlicher Kampfliga-Spieltag, W23 das
+    Kampfturnier. Damit spielt die Kampfliga ihre 7 Spieltage vor dem Turnier, die Setzliste ist die ganze Tabelle
+    (`ligatabelleBisWoche`); prüfen, ob die Kampfliga-Ehrung und die Jahresehrung in W24 dann noch passen.
+    Alle Nutzer von `meisterschaft` anpassen (rund 13 Dateien: `festtage.ts`, `wettbewerb*.ts`, `trophaeen*.ts`,
+    `zeit.ts`, `halte.ts`, `trainingsplatz.ts`, `abenteuer-probe.ts`, `speichern.ts` …): Preisgeld-Faktor, Meistertitel
+    „bis zur nächsten Meisterschaft“ je Disziplin, Meisterpokal, Halte, Einladungstexte der vier Festtage.
+  - **Spielstand:** Meistertitel und Ergebnisse alter Stände (Meisterschaft aller Disziplinen in W11) müssen gültig
+    bleiben; ggf. Migration (Kern-Regel 5).
+  - **Balancing:** Langzeit-Probe; Titelverlauf, Preisgeld je Jahr und Turnier-Setzliste vergleichen.
+  - **Doku:** neues ADR (ändert ADR 0013, 0034 und den Termin aus C8), `systeme/wettbewerbe.md`, Katalogtexte.
+- [ ] **C10 · Besonderes Format für Schau- und Zielschieß-Meisterschaft (Nachtrag Auftraggeber 2026-12-03).**
+  *Entscheidung: ja, Vorschlag im Task.* Wie Kampfturnier (K.-o., Lebenspunkte) und echtes Rennen (C8) sollen auch die
+  Schau im Frühling und das Zielschießen im Herbst ein eigenes Meisterschafts-Format bekommen. Zuerst je zwei bis drei
+  Vorschläge mit Aufwand ausarbeiten und dem Auftraggeber zur Wahl vorlegen (Auswahldialog), z. B. Schau: Finalrunde der
+  besten Drachen nebeneinander im Ring, mehrere Richter, Vergleich Drache gegen Drache; Zielschießen: direktes Duell
+  bzw. K.-o.-Baum Schuss um Schuss, ein Stechen bei Gleichstand, wechselnde Bahn je Runde. Erst nach der Wahl ein ADR
+  und der Bau. Eigene Trophäen je Format wie in C8 (🍌 **Nano Banana**, falls neue Pokale gewählt werden).
+- [ ] **C11 · Anschlagbrett neu gestalten, Meisterschaft hervorheben (Nachtrag Auftraggeber 2026-12-03).**
+  *Entscheidung: Disziplinen über Reiter/Griffmulden wechselbar statt vier Plakate nebeneinander.*
+  `AnschlagbrettFenster.svelte` (528 Zeilen; heute Liga-Reiter oben, Plakate je Disziplin nebeneinander, darunter
+  `KampfligaTeil`, rechts Nennungen):
+  - Je Liga ein Plakat zur Zeit, Disziplinen über feste Reiter (setzt A1/A2 voraus: Reiter springen nicht). Liga und
+    Disziplin als zwei Ebenen klar trennen (z. B. Liga oben, Disziplinen als Griffmulden seitlich). Das Plakat bekommt
+    dadurch Platz: Aussicht, Gegner und Einflüsse wieder ohne Aufklappen.
+  - Feste rechte Spalte, immer sichtbar: Nennungen mit „Starts austragen“, **Jahreswertung kompakt** (eigener Platz je
+    Disziplin in der gewählten Liga), nächste Festtage samt kommender Meisterschaft.
+  - **Meisterschaft deutlich abheben:** eigenes Plakat mit Banner/Wappen, anderer Papierton, Hinweis „Meisterschaft der
+    Schau“ schon auf dem Reiter; Vorankündigung an den Festtagen davor („in 3 Wochen: Rennmeisterschaft – echtes
+    Rennen gegen das Feld“). Bei Kampfturnier/echtem Rennen das Format kurz erklären.
+  - Kampfliga-Tabelle und Spielplan in den Kampf-Reiter verlegen.
+  - Vor dem Umbau einen Entwurf als Bildschirmfoto zur Abnahme zeigen; danach Bildschirmfotos bei 1280×720 und
+    großer Schrift (die Schnittspalten-Logik `schnittkante.ts` prüfen). Texte nach `texte-und-hilfen.md`.
+  - Reihenfolge: nach C9 (Kalender) bauen, damit das Brett gleich die neuen Meisterschaften zeigt.
 
 ## D · Bilder und Räume
 
@@ -219,6 +259,7 @@ abschließbar und wird einzeln committet.
 | C6 Ranken-Probe | optional (Rankenteile) | – |
 | C7 Logik aller Abenteuertexte | – | wo das Umschreiben Bilder betrifft (z. B. Netzdieb) |
 | C8 Echtes Rennen Woche 11 | – | ja (drei Rennpokale) |
+| C10 Formate Schau/Zielschießen | – | falls neue Pokale gewählt werden |
 | D1 Hort-Seite | ja (Serie ~30 Stücke) | nur zum Nachbessern einzelner Stücke |
 | D2 Hort in der Box | ja (Inpainting, 3 Stufen × Box-Varianten) | – |
 | D3 Erinnerungswand | nur falls neuer 9-Slice-Rahmen nötig | – |

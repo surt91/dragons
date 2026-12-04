@@ -68,6 +68,7 @@
       { name: 'Ahnengalerie', fenster: { art: 'notizbuch', reiter: 'ahnen' } },
       { name: 'Aktenschrank', fenster: { art: 'aktenschrank' } },
       { name: 'Pinnwand', fenster: { art: 'pinnwand' } },
+      { name: 'Training', fenster: { art: 'training' } },
       { name: 'Handbuch', fenster: { art: 'handbuch' } },
     ] },
     { raum: 'trophaeenzimmer', ort: 'Trophäenzimmer', eintraege: [

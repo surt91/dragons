@@ -258,6 +258,8 @@ export const FENSTER: Eintrag[] = [
   ...([[1280, 720], [1920, 1080]] as [number, number][]).map(([b, h]): Eintrag => [`69c-pinnwand-${b}x${h}`, '?demo=kontor#/kontor?fenster=pinnwand', [b, h]]),
   ['69d-aktenschrank', '?demo=kontor#/kontor?fenster=aktenschrank'],
   ['69e-aktenschrank-1280', '?demo=kontor#/kontor?fenster=aktenschrank', [1280, 720]],
+  ['69t-training', '?demo=trainingsplatz#/kontor?fenster=training'],
+  ['69u-training-anlage', '?demo=trainingsplatz#/trainingsplatz?fenster=anlage:flugparcours', [1280, 720]],
   ['69f-dossier', '?demo=kontor#/kontor?fenster=rivale:kaltfurt'],
   // wenige Zettel: im neuen Spiel hängt nur der nächste Festtag
   ['69g-kontor-pinnwand-wenig', '?demo=start#/kontor'],

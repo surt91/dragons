@@ -7,12 +7,13 @@
 <script lang="ts">
   import {
     type AnlageId, GEGNER_FUEHRUNGEN, GEGNER_FUEHRUNG_NAMEN, type GegnerFuehrung, KAMPFARTEN, KAMPFART_NAMEN, KAMPFART_REGEL, type Kampfart, gebaeudeInfo,
-    lehrauftraege, pruefeUebenden, pruefeUebungslauf, stallDrachen, trainingsplatz, uebungsgegner, uebungsziele,
+    lehrauftraege, pruefeUebenden, pruefeUebungslauf, stallDrachen, trainingsplatz, trainingsstand, uebungsgegner, uebungsziele,
   } from '@drachen/kern';
   import Fenster from './Fenster.svelte';
   import Aktionsknopf from '../lib/komponenten/Aktionsknopf.svelte';
   import Info from '../lib/komponenten/Info.svelte';
   import Piktogramm from '../lib/komponenten/Piktogramm.svelte';
+  import TrainingsListe from '../lib/komponenten/TrainingsListe.svelte';
   import { spiel } from '../lib/spiel.svelte.ts';
   import { oberflaeche } from '../lib/oberflaeche.svelte.ts';
   import { disziplinListe } from '../lib/disziplinen.ts';
@@ -29,6 +30,8 @@
   const info = $derived(trainingsplatz(s).anlagen.find((a) => a.anlage === anlage));
   const bau = $derived(gebaeudeInfo(s, anlage));
   const auftraege = $derived(lehrauftraege(s));
+  /** Drachen, deren Plan eine Disziplin dieser Anlage trainiert. */
+  const trainieren = $derived(info ? trainingsstand(s).filter((z) => z.disziplin !== null && info.disziplinen.includes(z.disziplin)) : []);
 
   const ziele = $derived(info ? info.disziplinen.flatMap(uebungsziele) : []);
   let zielWahl = $state<string | null>(null);
@@ -132,7 +135,16 @@
         {/if}
       </section>
     </div>
+    <section data-trainiert-hier>
+      <h3>Trainiert hier nach Plan<Info von="training" /></h3>
+      {#if trainieren.length === 0}
+        <p class="klein">Kein Drache trainiert {disziplinListe(info.disziplinen)} nach Plan.</p>
+      {:else}
+        <TrainingsListe zeilen={trainieren} />
+      {/if}
+    </section>
     {#snippet fuss()}
+      <button class="knopf leise" type="button" onclick={() => oberflaeche.oeffne({ art: 'training' })}>Alle Drachen</button>
       {#if bau.naechsteStufe}<button class="knopf leise" type="button" onclick={() => oberflaeche.oeffne({ art: 'ausbau', gebaeude: anlage })}>Ausbau ansehen</button>{/if}
       <button class="knopf" type="button" onclick={schliessen}>Fertig</button>
     {/snippet}

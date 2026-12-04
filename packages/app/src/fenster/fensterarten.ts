@@ -9,6 +9,7 @@ import { spiel } from '../lib/spiel.svelte.ts';
 import AbschiedFenster from './AbschiedFenster.svelte';
 import AbenteuerbuchFenster from './AbenteuerbuchFenster.svelte';
 import AktenschrankFenster from './AktenschrankFenster.svelte';
+import TrainingFenster from './TrainingFenster.svelte';
 import AnlageFenster from './AnlageFenster.svelte';
 import AnschlagbrettFenster from './AnschlagbrettFenster.svelte';
 import AtelierFenster from './AtelierFenster.svelte';
@@ -174,6 +175,7 @@ const FENSTER: { readonly [A in FensterArt]: Eintrag<A> } = {
   rivalenVorstellung: (f, schliessen) => zeige(RivalenVorstellungFenster, { rivaleId: f.rivaleId, schliessen }),
   pinnwand: (_, schliessen) => zeige(PinnwandFenster, { schliessen }),
   aktenschrank: (_, schliessen) => zeige(AktenschrankFenster, { schliessen }),
+  training: (_, schliessen) => zeige(TrainingFenster, { schliessen }),
   sonnenwiese: (_, schliessen) => zeige(SonnenwieseFenster, { schliessen }),
   menue: (_, schliessen) => zeige(MenueFenster, { schliessen }),
   einstieg: (_, schliessen) => zeige(EinstiegFenster, { schliessen }),

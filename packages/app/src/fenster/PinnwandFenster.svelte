@@ -54,7 +54,10 @@
       </section>
     {/each}
   </div>
-  {#snippet fuss()}<button class="knopf" type="button" onclick={schliessen}>Schließen</button>{/snippet}
+  {#snippet fuss()}
+    <button class="knopf leise" type="button" onclick={() => oberflaeche.oeffne({ art: 'training' })}>Training</button>
+    <button class="knopf" type="button" onclick={schliessen}>Schließen</button>
+  {/snippet}
 </Fenster>
 
 <style>

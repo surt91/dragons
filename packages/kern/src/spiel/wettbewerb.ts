@@ -22,7 +22,7 @@ import {
   NENNUNGSLIMIT, SELBST_GEFUEHRT_JE_FESTTAG, type Wettbewerbsmodus,
 } from './daten/wettbewerb.ts';
 import { type Zufall } from '../zufall.ts';
-import { bindungsZuwachs, bindungsstufe, deckeZufaelligAuf, erfahrungsZuwachs, mitBindung, mitLebensbuch } from './drachenleben.ts';
+import { bindungsZuwachs, bindungsstufe, deckeZufaelligAuf, erfahrungsZuwachs, mitBindung, mitErfahrung, mitLebensbuch } from './drachenleben.ts';
 import { mitPersonalErfahrung, personalAbwesend } from './gestuet.ts';
 import {
   type Festtag, type Veranstaltung, festtag, imWettbewerb, mitFesttag, veranstaltung, wettbewerbImAkkusativ, veranstaltungsArt,
@@ -662,7 +662,7 @@ function schliesseStartAb(
     ...(blessurBis !== null ? { blessurBis } : {}),
   };
   const jahr = kalender(v.woche).jahr;
-  let x: Drache = { ...d, erfahrung: { ...d.erfahrung, [v.disziplin]: Math.min(ERFAHRUNG.max, vorher + erfahrung) } };
+  let x: Drache = mitErfahrung(d, v.disziplin, erfahrung, start.woche);
   const bisher = s.wettbewerb.ergebnisse.filter((e) => e.drachenId === d.id);
   if (bisher.length === 0) x = mitLebensbuch(x, { woche: s.woche, art: 'ersterStart', text: `Erster Start: ${v.name}, ${w.kurz}.`, bezug: v.id });
   const platz = w.felder.platz ?? null;

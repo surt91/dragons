@@ -11,7 +11,7 @@
 
 <script lang="ts">
   import {
-    ehrentitel, startAusgangText,
+    ehrentitel, laufbahn, startAusgangText, DISZIPLIN_NAMEN,
     BESCHAEFTIGUNGEN, ERBKRANKHEITEN, FUTTER, LEISTUNGSATTRIBUTE, type LocusId, pruefeRuhestand,
     pruefeVermittlung, pruefeVerkauf, schickeInRuhestand, schonungsGrund, unterwegs, sichtbareInfo, technikInfo, veranstaltung, verkaufeDrache, verkaufspreis, vermittleDrache, vermittlungspreis,
     zuchtnotizbuch,
@@ -30,7 +30,7 @@
   import type { SteckbriefReiter } from '../lib/fenster.ts';
   import { genZusatz } from '../lib/katalog.ts';
   import {
-    alterText, attributName, datumText, formatAnteil, formatGold, genotypText, geschlechtText, geschlechtZeichen, krankheitName,
+    alterText, attributName, datumText, formatAnteil, formatEins, formatGold, genotypText, geschlechtText, geschlechtZeichen, krankheitName,
     locusName, phaseName, quelleText, traegerText, zertifikatText,
   } from '../lib/texte.ts';
 
@@ -224,6 +224,24 @@
         {/if}
       </div>
     {:else if reiter === 'lebensbuch'}
+      {@const lauf = laufbahn(s, drachenId)}
+      <section data-laufbahn>
+        <h3>Laufbahn<Info von="erfahrung" /></h3>
+        <table class="tabelle laufbahn-tabelle">
+          <thead><tr><th scope="col">Disziplin</th><th scope="col">Stufe</th><th scope="col">Wirkung</th><th scope="col">Starts</th><th scope="col">Siege</th></tr></thead>
+          <tbody>
+            {#each lauf.disziplinen as x (x.disziplin)}
+              <tr data-laufbahn-disziplin={x.disziplin} title={x.stufe.naechsteAb !== null ? `Erfahrung ${x.erfahrung}, nächste Stufe ab ${x.stufe.naechsteAb}` : `Erfahrung ${x.erfahrung}`}>
+                <th scope="row">{DISZIPLIN_NAMEN[x.disziplin]}</th>
+                <td>{x.stufe.name}</td>
+                <td>+{formatEins(x.stufe.bonusProzent)} %</td>
+                <td>{x.starts}</td>
+                <td>{x.siege}</td>
+              </tr>
+            {/each}
+          </tbody>
+        </table>
+      </section>
       {#if info.hort.anzahl > 0}
         <p class="klein" data-hort-groesse={info.hort.groesse}>
           <strong>Hort<Info von="hort" />:</strong> {info.hort.stuecke.join(' · ')}

@@ -5,7 +5,7 @@ import {
   freieWiesenplaetze, lebensabschnitt, lebensendeAlter, lebensphase, legePlanAn, mitBlessur, neuesSpiel, phaenotypVon, pruefeName,
   pruefeRuhestand, ruhestaendler, schickeAufFortbildung, schickeInRuhestand, setzeGenotyp, setzeOhneAbschied, setzeSchwerpunkt, setzeZuwendung,
   type Schwerpunkt, sichtbareInfo, stellePersonalEin, unterbringung, verborgenes, verpaareDrachen, waehleImAusflug, weisePlanZu, waehleTraining,
-  VORLIEBEN_PRAEGUNG, erzeugeZufall,
+  VORLIEBEN_PRAEGUNG, erzeugeZufall, DISZIPLINEN, ERFAHRUNG, ERFAHRUNGS_STUFEN, erfahrungsStufe, mitErfahrung, laufbahn,
 } from '../../src/index.ts';
 import { praegeLieblingsfutter } from '../../src/spiel/drachenleben.ts';
 import { ziehBlessur } from '../../src/spiel/blessur.ts';
@@ -245,6 +245,39 @@ describe('Erfahrung durch Training', () => {
     s = wochen(s, 10);
     expect(s.drachen[a]!.erfahrung.rennen).toBeGreaterThan(vorher.rennen + 2);
     expect(s.drachen[a]!.erfahrung.schau).toBe(vorher.schau);
+  });
+});
+
+describe('Erfahrungsstufen und Laufbahn (B6)', () => {
+  it('Stufen steigen mit der Erfahrung, die Wirkung bleibt stetig bis zum Höchstwert', () => {
+    expect(erfahrungsStufe(0)).toMatchObject({ stufe: 0, name: ERFAHRUNGS_STUFEN[0].name, bonusProzent: 0, naechsteAb: ERFAHRUNGS_STUFEN[1].ab });
+    const oben = erfahrungsStufe(ERFAHRUNG.max);
+    expect(oben.stufe).toBe(ERFAHRUNGS_STUFEN.length - 1);
+    expect(oben.naechsteAb).toBeNull();
+    expect(oben.bonusProzent).toBeCloseTo(ERFAHRUNG.bonus * 100, 6);
+    for (let e = 1; e <= ERFAHRUNG.max; e++) {
+      expect(erfahrungsStufe(e).stufe).toBeGreaterThanOrEqual(erfahrungsStufe(e - 1).stufe);
+      expect(erfahrungsStufe(e).bonusProzent).toBeGreaterThanOrEqual(erfahrungsStufe(e - 1).bonusProzent);
+    }
+  });
+
+  it('beim Aufstieg genau ein Eintrag im Lebensbuch; ohne Aufstieg keiner; gedeckelt beim Höchstwert', () => {
+    const { s, a } = zweiTiere(11);
+    const d0: Drache = { ...s.drachen[a]!, erfahrung: { ...s.drachen[a]!.erfahrung, rennen: ERFAHRUNGS_STUFEN[2].ab - 1 } };
+    const n0 = d0.lebensbuch.length;
+    const auf = mitErfahrung(d0, 'rennen', 2, 5);
+    expect(auf.lebensbuch).toHaveLength(n0 + 1);
+    expect(auf.lebensbuch.at(-1)).toMatchObject({ art: 'laufbahn', bezug: 'rennen' });
+    expect(auf.lebensbuch.at(-1)!.text).toMatch(/im Rennen/);
+    expect(mitErfahrung(auf, 'rennen', 0.5, 6).lebensbuch).toHaveLength(n0 + 1);
+    expect(mitErfahrung(d0, 'rennen', 500, 6).erfahrung.rennen).toBe(ERFAHRUNG.max);
+  });
+
+  it('Laufbahn: je Disziplin Stufe, Starts und Siege aus den Ergebnissen', () => {
+    const { s, a } = zweiTiere(12);
+    const l = laufbahn(s, a);
+    expect(l.disziplinen.map((x) => x.disziplin)).toEqual([...DISZIPLINEN]);
+    for (const x of l.disziplinen) expect(x.siege).toBeLessThanOrEqual(x.starts);
   });
 });
 

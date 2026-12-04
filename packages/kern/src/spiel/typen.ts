@@ -151,7 +151,7 @@ export type LebensbuchArt =
   | 'schlupf' | 'ankunft' | 'namensgebung' | 'phasenwechsel' | 'zuchtreif' | 'eigenheit' | 'vorliebe' | 'bindung'
   | 'ersterStart' | 'sieg' | 'titel' | 'nachkommen' | 'abgabe' | 'ruhestand' | 'abschied'
   | 'kinderstube' | 'zuchtbuch' | 'erfolg' | 'ausflug' | 'fundstueck' | 'technik' | 'expedition' | 'werkbank' | 'blessur'
-  | 'beiname';
+  | 'beiname' | 'laufbahn';
 
 /**
  * Was ein Fund im Hort eines Drachen ist (ADR 0038): ein Andenken (`HORTSTUECKE`), ein besonderes Fundstück des

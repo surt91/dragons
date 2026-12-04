@@ -6,6 +6,11 @@ import { ARTIKEL, DISZIPLIN, DISZIPLIN_NAMEN, LIGEN } from './daten/wettbewerb.t
 import { grundname } from './festtage.ts';
 import type { Disziplin, Drache, DrachenTitel, Liga } from './typen.ts';
 
+/** „im Rennen“, „in der Schau“: die Disziplin im Dativ mit Artikel. */
+export function inDerDisziplin(disziplin: Disziplin): string {
+  return `${ARTIKEL[DISZIPLIN[disziplin].genus].imDativ} ${DISZIPLIN_NAMEN[disziplin]}`;
+}
+
 /** Championtitel einer Disziplin, z. B. „Champion Schau“. */
 export function championName(disziplin: Disziplin): string {
   return `Champion ${DISZIPLIN_NAMEN[disziplin]}`;
@@ -13,7 +18,7 @@ export function championName(disziplin: Disziplin): string {
 
 /** Meistertitel einer Liga und Disziplin, z. B. „Dorfmeister im Rennen“, „Regionalmeister in der Schau“. */
 export function meistertitel(liga: Liga, disziplin: Disziplin): string {
-  return `${LIGEN[liga].meister} ${ARTIKEL[DISZIPLIN[disziplin].genus].imDativ} ${DISZIPLIN_NAMEN[disziplin]}`;
+  return `${LIGEN[liga].meister} ${inDerDisziplin(disziplin)}`;
 }
 
 /** Text eines Titels, z. B. „Sieger Erntefest: Dorfschau“, „Dorfmeister im Rennen“, „Champion Schau“. */

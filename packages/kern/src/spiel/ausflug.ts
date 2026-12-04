@@ -48,7 +48,7 @@ import {
   type TagErgebnis, abschliessen, mitTagesStimmung, nutzeTag, pruefeBesondererTag, tagesBindung, zahlText,
 } from './besondere-tage.ts';
 import {
-  type Verborgenes, beinameVon, deckeZufaelligAuf, erfahrungsZuwachs, hatEigenheit, mitBeiname, mitLebensbuch, verborgenes,
+  type Verborgenes, beinameVon, deckeZufaelligAuf, erfahrungsZuwachs, hatEigenheit, mitErfahrung, mitBeiname, mitLebensbuch, verborgenes,
   wesenZuege,
 } from './drachenleben.ts';
 import { auspraegung, festerZufall, fuelleText, hauptart, istEigen, kalender, lebensphase, mitDrache, mitZeitraumEreignis, zufallsstrom } from './grundlagen.ts';
@@ -387,7 +387,7 @@ export function waehleImAusflug(
   wirkungen.push(`Bindung +${zahlText(b.zuwachs)}`);
   if (e.erfahrung) {
     const x = erfahrungsZuwachs(d.erfahrung[e.erfahrung.disziplin], e.erfahrung.wert * wasserFaktor);
-    d = { ...d, erfahrung: { ...d.erfahrung, [e.erfahrung.disziplin]: Math.min(100, d.erfahrung[e.erfahrung.disziplin] + x) } };
+    d = mitErfahrung(d, e.erfahrung.disziplin, x, s.woche);
     if (x > 0) wirkungen.push(`Erfahrung ${DISZIPLIN_NAMEN[e.erfahrung.disziplin]} +${zahlText(x)}`);
   }
   if (e.erschoepfung) d = { ...d, erschoepfung: Math.min(1, Math.round((d.erschoepfung + e.erschoepfung) * 10000) / 10000) };

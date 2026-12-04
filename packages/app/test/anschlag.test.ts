@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   DISZIPLINEN, RENNKLASSE_REIHENFOLGE, type Spielstand, anschlagbrett, bestaetigeZuwendung, erzeugeGruender, erzeugeZufall, festtageImJahr,
-  neuesSpiel, pruefeStart, rennGewichte, weiter,
+  erfahrungsStufe, neuesSpiel, pruefeStart, rennGewichte, weiter,
 } from '@drachen/kern';
 import { klassenName, klassenText, plakatGrund, plakatVeranstaltung, plakate, startText } from '../src/lib/anschlag.ts';
 import { briefAbsaetze, rolleText, wirkungText } from '../src/fenster/hilfen.ts';
@@ -85,7 +85,10 @@ describe('Disziplinen: Texte je Disziplin (ADR 0018)', () => {
     expect(klassenText(ziel)).toBe('');
     expect(startText(ziel.eintraege[0]!.veranstaltung)).toBe('Startet im Zielschießen.');
     expect(festtagText(brett.festtag)).toMatch(/^Schau, Rennen \S+, Schießen auf \S+, Kampf(liga|turnier)$/);
-    expect(erfahrungText({ schau: 1, rennen: 2, zielschiessen: 3, kampf: 4 })).toBe('Schau 1, Rennen 2, Zielschießen 3, Kampf 4');
+    // Stufen statt Zahlen (B6): stärkste zuerst, Neulinge fallen weg
+    const st = (e: number) => erfahrungsStufe(e).name.toLowerCase();
+    expect(erfahrungText({ schau: 0, rennen: 12, zielschiessen: 30, kampf: 80 })).toBe(`Kampf ${st(80)}, Zielschießen ${st(30)}, Rennen ${st(12)}`);
+    expect(erfahrungText({ schau: 0, rennen: 0, zielschiessen: 0, kampf: 0 })).toBe(`überall ${erfahrungsStufe(0).name}`);
     expect(imDisziplin('schau')).toBe('in der Schau');
     expect(imDisziplin('zielschiessen')).toBe('im Zielschießen');
     expect(disziplinListe(DISZIPLINEN)).toBe('Schau, Rennen, Zielschießen und Kampf');

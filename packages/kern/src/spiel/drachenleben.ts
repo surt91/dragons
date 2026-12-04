@@ -10,7 +10,7 @@ import { FUTTER } from './daten/aufzucht.ts';
 import { WESEN_ZUEGE, type WesenZug } from './daten/ausfluege.ts';
 import { type BeinameId, beinameDef } from './daten/abenteuer.ts';
 import {
-  BESCHAEFTIGUNGEN, BINDUNG, BINDUNGSSTUFEN, type BindungsstufeDef, EIGENHEITEN, EIGENHEITEN_ZUWEISUNG, ERFAHRUNG,
+  BESCHAEFTIGUNGEN, BINDUNG, BINDUNGSSTUFEN, type BindungsstufeDef, EIGENHEITEN, EIGENHEITEN_ZUWEISUNG, ERFAHRUNG, ERFAHRUNGS_STUFEN,
   LEBEN, type Neigung, STIMMUNGEN, type StimmungDef, VORLIEBEN_ERBGANG, VORLIEBEN_PRAEGUNG,
 } from './daten/drachenleben.ts';
 import {
@@ -19,13 +19,13 @@ import {
 import { ABSENDER, briefschluss, schreibeBrief } from './post.ts';
 import { JOST_BRIEF } from './daten/post.ts';
 import {
-  type AhnenEintrag, type Aufdeckquelle, type Beschaeftigung, type Bindungsstufe, type Drache, type Eigenheit,
+  type AhnenEintrag, type Aufdeckquelle, type Beschaeftigung, type Bindungsstufe, type Disziplin, type Drache, type Eigenheit,
   type EigenheitId, type Ereignis, type FutterId, type Lebensphase, type LebensbuchEintrag, type Praegung, type Spielstand,
   Spielfehler, type Stimmung, type VorliebeArt, type Vorlieben,
 } from './typen.ts';
 import { abwesenheitsGrund } from './unterwegs.ts';
 import { ehrenplatz } from './wettbewerb-einheit.ts';
-import { goldenerTitel, titelName } from './titel.ts';
+import { goldenerTitel, inDerDisziplin, titelName } from './titel.ts';
 
 // ---------------------------------------------------------------- Bindung
 
@@ -290,6 +290,43 @@ export function erfahrungsZuwachs(erfahrung: number, roh: number): number {
 
 export function erfahrungsFaktor(erfahrung: number): number {
   return 1 + (ERFAHRUNG.bonus * Math.min(ERFAHRUNG.max, Math.max(0, erfahrung))) / 100;
+}
+
+/** Erfahrungsstufe zu einem Erfahrungswert (B6): Nummer und Name, Wirkung in Prozent, Schwelle der nächsten Stufe. */
+export interface ErfahrungsStufe {
+  readonly stufe: number;
+  readonly name: string;
+  /** Aufschlag auf den Basiswert in Prozent, eine Nachkommastelle (`erfahrungsFaktor`). */
+  readonly bonusProzent: number;
+  /** Erfahrung, ab der die nächste Stufe gilt; `null` auf der höchsten. */
+  readonly naechsteAb: number | null;
+}
+
+export function erfahrungsStufe(erfahrung: number): ErfahrungsStufe {
+  let stufe = 0;
+  ERFAHRUNGS_STUFEN.forEach((s, i) => {
+    if (erfahrung >= s.ab) stufe = i;
+  });
+  return {
+    stufe, name: ERFAHRUNGS_STUFEN[stufe]!.name,
+    bonusProzent: Math.round((erfahrungsFaktor(erfahrung) - 1) * 1000) / 10,
+    naechsteAb: ERFAHRUNGS_STUFEN[stufe + 1]?.ab ?? null,
+  };
+}
+
+/**
+ * Gibt einem Drachen Erfahrung in einer Disziplin (gedeckelt bei `ERFAHRUNG.max`). Erreicht er dabei eine neue Stufe,
+ * schreibt das Lebensbuch es auf („Gilt jetzt als routiniert im Rennen.“). Alle Quellen der Erfahrung laufen hierüber.
+ */
+export function mitErfahrung(d: Drache, disziplin: Disziplin, zuwachs: number, woche: number): Drache {
+  const vorher = d.erfahrung[disziplin];
+  const nachher = Math.min(ERFAHRUNG.max, vorher + zuwachs);
+  let x: Drache = { ...d, erfahrung: { ...d.erfahrung, [disziplin]: nachher } };
+  const neu = erfahrungsStufe(nachher);
+  if (neu.stufe > erfahrungsStufe(vorher).stufe) {
+    x = mitLebensbuch(x, { woche, art: 'laufbahn', text: `Gilt jetzt als ${neu.name.toLowerCase()} ${inDerDisziplin(disziplin)}.`, bezug: disziplin });
+  }
+  return x;
 }
 
 // ---------------------------------------------------------------- Namensgebung

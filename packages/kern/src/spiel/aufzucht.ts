@@ -12,7 +12,7 @@ import { AUFNAHME, AUFZUCHT, BEDARF, FUTTER, NAEHRSTOFF_JE_ATTRIBUT, TRAINING } 
 import type { Stellwerte } from './daten/schwierigkeit.ts';
 import { futterpreis } from './stellwerte.ts';
 import { EIGENHEITEN_ZUWEISUNG, ERFAHRUNG } from './daten/drachenleben.ts';
-import { erfahrungsZuwachs } from './drachenleben.ts';
+import { erfahrungsZuwachs, mitErfahrung } from './drachenleben.ts';
 import { eigenerDrache, istEigen, kalender, mitDrache, neueId, reifeZiel } from './grundlagen.ts';
 import {
   DISZIPLINEN, type Disziplin, type Drache, type Ereignis, type FutterId, type Jahreszeit, LEISTUNGSATTRIBUTE, type Lebensphase,
@@ -162,7 +162,7 @@ export function entwickleDrache(
   // Training über die Reife hinaus.
   let erschoepfung = d.erschoepfung;
   let praesentation = d.praesentation;
-  let erfahrung = d.erfahrung;
+  let erfahrungAusTraining = 0;
   // Das Personal trainiert die gewählte Disziplin und legt von selbst eine Ruhewoche ein, bevor der Drache erschöpft wäre.
   // Überanstrengung entsteht deshalb nur durch eigenes Training, Technik-Tage, Ausflüge oder Bauchweh.
   const zuwachs = AUFZUCHT.erschoepfungJeTraining * (optionen.erschoepfungsFaktor ?? 1);
@@ -179,7 +179,7 @@ export function entwickleDrache(
     entwicklung = r.entwicklung;
     praesentation = r.praesentation;
     erschoepfung = Math.min(1, erschoepfung + zuwachs);
-    erfahrung = { ...erfahrung, [training]: Math.min(100, erfahrung[training] + erfahrungsZuwachs(erfahrung[training], ERFAHRUNG.jeTrainingswoche)) };
+    erfahrungAusTraining = erfahrungsZuwachs(d.erfahrung[training], ERFAHRUNG.jeTrainingswoche);
   } else {
     erschoepfung = Math.max(0, erschoepfung - AUFZUCHT.erholungJeWoche * (optionen.erholungsFaktor ?? 1));
     praesentation = Math.max(0, praesentation - 0.01);
@@ -221,17 +221,17 @@ export function entwickleDrache(
   const r = (x: number) => Math.round(x * 10000) / 10000;
   const sorten = Object.values(plan.futter).filter((x) => (x ?? 0) > 0).length;
 
+  const nachWoche: Drache = {
+    ...d,
+    entwicklung: Object.fromEntries(LEISTUNGSATTRIBUTE.map((a) => [a, r(entwicklung[a])])) as Record<Leistungsattribut, number>,
+    glanz: r(glanz),
+    endgroesse: r(endgroesse),
+    erschoepfung: r(erschoepfung),
+    uebergewicht: r(uebergewicht),
+    praesentation: r(praesentation),
+  };
   return {
-    drache: {
-      ...d,
-      entwicklung: Object.fromEntries(LEISTUNGSATTRIBUTE.map((a) => [a, r(entwicklung[a])])) as Record<Leistungsattribut, number>,
-      glanz: r(glanz),
-      endgroesse: r(endgroesse),
-      erschoepfung: r(erschoepfung),
-      uebergewicht: r(uebergewicht),
-      praesentation: r(praesentation),
-      erfahrung,
-    },
+    drache: training && erfahrungAusTraining > 0 ? mitErfahrung(nachWoche, training, erfahrungAusTraining, woche) : nachWoche,
     kosten: v.kosten,
     ereignisse,
     zustand: { uebertrainiert, verdauung, abwechslung: sorten >= EIGENHEITEN_ZUWEISUNG.abwechslungSorten, trainiert: tf > 0 && training !== null },

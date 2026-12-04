@@ -148,6 +148,7 @@ abschließbar und wird einzeln committet.
   4. **Steckbrief** zeigt Stufen statt roher Zahlen; Ergebnisfenster meldet einen Stufenaufstieg. Katalog `erfahrung`
      mit Stufen und Wirkung; `systeme/drachenleben.md` (Laufbahn und Erfahrung) nachziehen.
   Reihenfolge: nach B5, weil beide den Wochenlauf und das Lebensbuch berühren.
+  *Stand 2026-12-04: Punkte 1, 3 und 4 umgesetzt (ADR 0040: Stufen Neuling bis Gestanden, `mitErfahrung` mit Lebensbuch-Eintrag, Laufbahn im Lebensbuch, Stufen im Steckbrief). Offen: Höchstwert nach Langzeit-Probe (Punkt 2) und die eigene Meldung des Aufstiegs im Ergebnisfenster.*
 
 ## C · Umbauten an Abenteuern und Minispielen (Kern)
 

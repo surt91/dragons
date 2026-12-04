@@ -3,7 +3,7 @@
  * (Kern-Regel 8). Titel stehen ohne Jahr (Spieltest 2, Nr. 20): Wann einer errungen wurde, steht im Lebensbuch.
  */
 import { ARTIKEL, DISZIPLIN, DISZIPLIN_NAMEN, LIGEN } from './daten/wettbewerb.ts';
-import { veranstaltung } from './festtage.ts';
+import { grundname } from './festtage.ts';
 import type { Disziplin, Drache, DrachenTitel, Liga } from './typen.ts';
 
 /** Championtitel einer Disziplin, z. B. „Champion Schau“. */
@@ -16,10 +16,10 @@ export function meistertitel(liga: Liga, disziplin: Disziplin): string {
   return `${LIGEN[liga].meister} ${ARTIKEL[DISZIPLIN[disziplin].genus].imDativ} ${DISZIPLIN_NAMEN[disziplin]}`;
 }
 
-/** Text eines Titels, z. B. „Sieger Dorfschau (Jahr 1, Frühling)“, „Dorfmeister im Rennen“, „Champion Schau“. */
+/** Text eines Titels, z. B. „Sieger Erntefest: Dorfschau“, „Dorfmeister im Rennen“, „Champion Schau“. */
 export function titelName(t: DrachenTitel): string {
   switch (t.art) {
-    case 'sieger': return `Sieger ${veranstaltung(t.veranstaltungId).name}`;
+    case 'sieger': return `Sieger ${grundname(t)}`;
     case 'meister': return meistertitel(t.liga, t.disziplin);
     case 'champion': return championName(t.disziplin);
     default: return t satisfies never;
@@ -39,7 +39,7 @@ export function goldenerTitel(t: DrachenTitel): boolean {
 /** Ob zwei Titel derselbe sind. */
 export function gleicherTitel(a: DrachenTitel, b: DrachenTitel): boolean {
   switch (a.art) {
-    case 'sieger': return b.art === 'sieger' && a.veranstaltungId === b.veranstaltungId;
+    case 'sieger': return b.art === 'sieger' && a.festtag === b.festtag && a.liga === b.liga && a.disziplin === b.disziplin && a.rennklasse === b.rennklasse;
     case 'meister': return b.art === 'meister' && a.liga === b.liga && a.disziplin === b.disziplin;
     case 'champion': return b.art === 'champion' && a.disziplin === b.disziplin;
     default: return a satisfies never;

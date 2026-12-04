@@ -212,7 +212,7 @@ describe('Eier im Bruthaus', () => {
     const preis = eiPreis(s, id);
     expect(preis).toBeGreaterThan(20);
     expect(preis).toBeLessThan(80);
-    const mitTitel = aendereDrache(s, w, { titel: [{ art: 'sieger' as const, veranstaltungId: 'J1-W2-dorf-schau' }, { art: 'sieger' as const, veranstaltungId: 'J1-W2-dorf-rennen' }] });
+    const mitTitel = aendereDrache(s, w, { titel: [{ art: 'sieger' as const, festtag: 14, liga: 'dorf' as const, disziplin: 'schau' as const, rennklasse: null }, { art: 'sieger' as const, festtag: 14, liga: 'dorf' as const, disziplin: 'rennen' as const, rennklasse: 'flug' as const }] });
     expect(eiPreis(mitTitel, id)).toBeGreaterThan(preis);
     const r = gibEiAb(s, id);
     expect(r.erloes).toBe(preis);

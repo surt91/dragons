@@ -66,6 +66,51 @@ function festtagId(jahr: number, wocheImJahr: number): string {
   return `J${jahr}-W${wocheImJahr}`;
 }
 
+/**
+ * Was eine Veranstaltung im Jahreskalender ist, ohne Jahr (ADR 0038, für Siegertitel): Festtag (Woche im Jahr), Liga,
+ * Disziplin und beim Rennen die Rennklasse (sonst `null`).
+ */
+export interface VeranstaltungsArt {
+  readonly festtag: number;
+  readonly liga: Liga;
+  readonly disziplin: Disziplin;
+  readonly rennklasse: Rennklasse | null;
+}
+
+/** Die Art einer Veranstaltung (ohne Jahr). */
+export function veranstaltungsArt(v: Pick<Veranstaltung, 'woche' | 'liga' | 'disziplin' | 'rennklasse'>): VeranstaltungsArt {
+  return { festtag: kalender(v.woche).wocheImJahr, liga: v.liga, disziplin: v.disziplin, rennklasse: v.rennklasse ?? null };
+}
+
+/**
+ * Name einer Veranstaltungsart ohne den jährlich wechselnden Zusatz (Strecke, Zielbahn), z. B. „Erntefest: Dorfschau“,
+ * „Wintersonnwende: Dorfrennen am Boden“. Wirft bei einem unbekannten Festtag oder einer Art, die es dort nicht gibt.
+ */
+export function grundname(a: VeranstaltungsArt): string {
+  const def = FESTTAGE.find((f) => f.wocheImJahr === a.festtag);
+  if (!def) throw new Spielfehler('unbekannteVeranstaltung', `Keinen Festtag in Woche ${a.festtag}.`);
+  return grundnameVon(def, a.liga, a.disziplin, a.rennklasse);
+}
+
+function grundnameVon(def: FesttagDef, liga: Liga, disziplin: Disziplin, rennklasse: Rennklasse | null): string {
+  const l = LIGEN[liga];
+  switch (disziplin) {
+    case 'schau': return `${def.name}: ${l.schau}`;
+    case 'rennen':
+      if (rennklasse === null) throw new Spielfehler('unbekannteVeranstaltung', 'Rennen ohne Rennklasse.');
+      return `${def.name}: ${l.rennen}${RENNKLASSEN[rennklasse].namenszusatz}`;
+    case 'zielschiessen': return `${def.name}: ${l.zielschiessen}`;
+    case 'kampf':
+      switch (def.kampf) {
+        case 'spieltag': return `${def.name}: ${l.kampf}`;
+        case 'turnier': return `${def.name}: ${l.kampfturnier}`;
+        case 'frei': throw new Spielfehler('unbekannteVeranstaltung', `Am ${def.name} wird nicht gekämpft.`);
+        default: return def.kampf satisfies never;
+      }
+    default: return disziplin satisfies never;
+  }
+}
+
 function baueFesttag(jahr: number, def: FesttagDef): Festtag {
   const woche = absoluteWoche(jahr, def.wocheImJahr);
   const id = festtagId(jahr, def.wocheImJahr);
@@ -86,7 +131,7 @@ function baueFesttag(jahr: number, def: FesttagDef): Festtag {
       switch (disziplin) {
         case 'schau':
           veranstaltungen.push({
-            ...gemeinsam, id: `${id}-${liga}-schau`, disziplin, modus: 'feld', name: `${def.name}: ${l.schau}`,
+            ...gemeinsam, id: `${id}-${liga}-schau`, disziplin, modus: 'feld', name: grundnameVon(def, liga, disziplin, null),
           });
           break;
         case 'rennen':
@@ -94,14 +139,14 @@ function baueFesttag(jahr: number, def: FesttagDef): Festtag {
             const k = RENNKLASSEN[rennklasse];
             veranstaltungen.push({
               ...gemeinsam, id: `${id}-${liga}-rennen${k.idZusatz}`, disziplin, modus: 'feld', rennklasse, strecke,
-              name: `${def.name}: ${l.rennen}${k.namenszusatz} (${STRECKENPROFILE[strecke].name})`,
+              name: `${grundnameVon(def, liga, disziplin, rennklasse)} (${STRECKENPROFILE[strecke].name})`,
             });
           }
           break;
         case 'zielschiessen':
           veranstaltungen.push({
             ...gemeinsam, id: `${id}-${liga}-zielschiessen`, disziplin, modus: 'feld', zielbahn,
-            name: `${def.name}: ${l.zielschiessen} (${ZIELBAHNEN[zielbahn].name})`,
+            name: `${grundnameVon(def, liga, disziplin, null)} (${ZIELBAHNEN[zielbahn].name})`,
           });
           break;
         case 'kampf':
@@ -109,13 +154,13 @@ function baueFesttag(jahr: number, def: FesttagDef): Festtag {
             case 'spieltag':
               veranstaltungen.push({
                 ...gemeinsam, id: `${id}-${liga}-kampf`, disziplin, modus: 'liga',
-                name: `${def.name}: ${l.kampf}`,
+                name: grundnameVon(def, liga, disziplin, null),
               });
               break;
             case 'turnier':
               veranstaltungen.push({
                 ...gemeinsam, id: `${id}-${liga}-kampf`, disziplin, modus: 'turnier',
-                name: `${def.name}: ${l.kampfturnier}`,
+                name: grundnameVon(def, liga, disziplin, null),
               });
               break;
             case 'frei': break;

@@ -318,7 +318,7 @@ describe('Lebensdauer, Ruhestand, Abschied', () => {
     s = greis.stand;
     const d = s.drachen[greis.id]!;
     const ende = lebensendeAlter(d);
-    s = aendereDrache(s, greis.id, { geschluepft: s.woche - ende + 1, titel: [{ art: 'sieger' as const, veranstaltungId: 'J1-W2-dorf-schau' }] });
+    s = aendereDrache(s, greis.id, { geschluepft: s.woche - ende + 1, titel: [{ art: 'sieger' as const, festtag: 14, liga: 'dorf' as const, disziplin: 'schau' as const, rennklasse: null }] });
     expect(lebensphase(s.drachen[greis.id]!, s.woche)).toBe('alt');
     const r = beendeWoche(s);
     const nach = r.stand.drachen[greis.id]!;
@@ -326,7 +326,7 @@ describe('Lebensdauer, Ruhestand, Abschied', () => {
     expect(nach.lebensbuch.at(-1)).toMatchObject({ art: 'abschied' });
     expect(r.bericht.ereignisse.some((e) => e.art === 'abschied' && e.drachenId === greis.id)).toBe(true);
     expect(r.stand.post.some((b) => b.art === 'abschied' && b.drachenId === greis.id)).toBe(true);
-    expect(ahnengalerie(r.stand)).toEqual([expect.objectContaining({ drachenId: greis.id, rahmen: 'silber', titel: [{ art: 'sieger' as const, veranstaltungId: 'J1-W2-dorf-schau' }] })]);
+    expect(ahnengalerie(r.stand)).toEqual([expect.objectContaining({ drachenId: greis.id, rahmen: 'silber', titel: [{ art: 'sieger' as const, festtag: 14, liga: 'dorf' as const, disziplin: 'schau' as const, rennklasse: null }] })]);
     expect(eigeneDrachen(r.stand)).toHaveLength(0);
     expect(sichtbareInfo(r.stand, greis.id).status).toBe('verabschiedet');
     expect(LEBEN.altMinJahre).toBe(20);

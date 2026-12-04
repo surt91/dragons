@@ -25,7 +25,7 @@ import { type Zufall } from '../zufall.ts';
 import { bindungsZuwachs, bindungsstufe, deckeZufaelligAuf, erfahrungsZuwachs, mitBindung, mitLebensbuch } from './drachenleben.ts';
 import { mitPersonalErfahrung, personalAbwesend } from './gestuet.ts';
 import {
-  type Festtag, type Veranstaltung, festtag, imWettbewerb, mitFesttag, veranstaltung, wettbewerbImAkkusativ,
+  type Festtag, type Veranstaltung, festtag, imWettbewerb, mitFesttag, veranstaltung, wettbewerbImAkkusativ, veranstaltungsArt,
 } from './festtage.ts';
 import {
   JAHRESZEIT_NAMEN, aussehenVon, mitZeitraumEreignis, eigenerDrache, hauptart, kalender, lebensphase, mitDrache, neueId, phaenotypVon,
@@ -668,7 +668,7 @@ function schliesseStartAb(
   const platz = w.felder.platz ?? null;
   const meister = istMeistersieg({ meisterschaft: v.meisterschaft, ...(platz !== null ? { platz } : {}) }) ? meistertitel(v.liga, v.disziplin) : null;
   if (platz === 1) {
-    x = mitLebensbuch(mitTitel(x, { art: 'sieger', veranstaltungId: v.id }), { woche: s.woche, art: 'sieg', text: `Sieg: ${v.name}.`, bezug: v.id });
+    x = mitLebensbuch(mitTitel(x, { art: 'sieger', ...veranstaltungsArt(v) }), { woche: s.woche, art: 'sieg', text: `Sieg: ${v.name}.`, bezug: v.id });
     if (meister) x = mitLebensbuch(mitTitel(x, { art: 'meister', liga: v.liga, disziplin: v.disziplin }), { woche: s.woche, art: 'titel', text: `Titel: ${meister}.`, bezug: v.id });
     const siege = bisher.filter((e) => ehrenplatz(e) === 1 && e.disziplin === v.disziplin).length + 1;
     x = mitChampiontitel(x, v.disziplin, siege, s.woche);

@@ -229,7 +229,7 @@ export {
   type Versorgung, type PlanEingabe,
 } from './aufzucht.ts';
 export {
-  veranstaltungenInWoche, kalenderVorschau, veranstaltung, festtag, festtagInWoche, festtageImJahr, naechsterFesttag,
+  veranstaltungenInWoche, kalenderVorschau, veranstaltung, veranstaltungsArt, grundname, type VeranstaltungsArt, festtag, festtagInWoche, festtageImJahr, naechsterFesttag,
   festtagVorschau, rennart, zielbahnVon, imWettbewerb, wettbewerbImAkkusativ, type Veranstaltung, type Festtag,
 } from './festtage.ts';
 export {

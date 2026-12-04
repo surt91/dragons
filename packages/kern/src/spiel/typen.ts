@@ -859,11 +859,11 @@ export interface AuftragsStand {
 }
 
 /**
- * Titel eines Drachen (ADR 0038): Sieger einer Veranstaltung, Meister einer Liga und Disziplin oder Champion einer
- * Disziplin. Gespeichert wird die Bedeutung, der Text entsteht beim Anzeigen (`titelName`).
+ * Titel eines Drachen (ADR 0038): Sieger einer Veranstaltung (ohne Jahr: Festtag, Liga, Disziplin, Rennklasse wie
+ * `VeranstaltungsArt`), Meister einer Liga und Disziplin oder Champion einer Disziplin. Gespeichert wird die Bedeutung, der Text entsteht beim Anzeigen (`titelName`).
  */
 export type DrachenTitel =
-  | { readonly art: 'sieger'; readonly veranstaltungId: string }
+  | { readonly art: 'sieger'; readonly festtag: number; readonly liga: Liga; readonly disziplin: Disziplin; readonly rennklasse: Rennklasse | null }
   | { readonly art: 'meister'; readonly liga: Liga; readonly disziplin: Disziplin }
   | { readonly art: 'champion'; readonly disziplin: Disziplin };
 

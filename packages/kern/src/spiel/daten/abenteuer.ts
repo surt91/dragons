@@ -259,6 +259,8 @@ export const ABENTEUER_TEXTE = {
   keineKarte: 'Diese Probe ist kein Karte lesen.',
   karteLesen: 'Karte lesen',
   neuesGeruecht: 'Neues Gerücht im Abenteuerbuch',
+  /** Neues Gerücht, dem man gleich nachgehen kann (sonst folgt auf `neuesGeruecht` der Grund, Spieltest 10, Nr. 18). */
+  neuesGeruechtSpur: 'Neues Gerücht im Abenteuerbuch – ihr könnt ihm nachgehen',
   seiteLeer: 'Diese Seite ist noch leer.',
   /** Anmerkung des Buchautors auf einer Seite, auf der noch etwas offen ist (Spieltest 2, Nr. 16). */
   mehrZuEntdecken: 'Ich denke, hier gibt es noch mehr zu entdecken.',
@@ -271,6 +273,7 @@ export const ABENTEUER_TEXTE = {
   zielUnbekannt: 'Dieses Ausflugsziel gibt es nicht.',
   geruechtUnbekannt: 'Davon hat das Gestüt noch nichts gehört.',
   geruechtErledigt: 'Diesem Gerücht seid ihr schon bis zum Ende nachgegangen.',
+  geruechtNochNicht: 'Diese Spur führt erst später weiter.',
   geruechtExpedition: 'Diesem Gerücht geht man auf einer Expedition nach.',
   geruechtHinweis: 'Dieses Gerücht hilft erst beim Karte lesen.',
   fehltEuch: 'Dafür fehlt euch:',

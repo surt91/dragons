@@ -767,9 +767,10 @@ describe('Alltägliche Szenen bleiben, wie sie waren', () => {
   it('Szenen mit Gerücht wirken wie vorher und geben das Gerücht nur einmal', () => {
     const { s, a } = gestuet(11);
     const einmal = waehleImAusflug(inSzene(s, a, 'kueste-fischer'), 1);
-    expect(einmal.ergebnis.wirkungen).toContain('Neues Gerücht im Abenteuerbuch');
+    const geruechtZeile = (z: string) => z.startsWith('Neues Gerücht im Abenteuerbuch');
+    expect(einmal.ergebnis.wirkungen.filter(geruechtZeile)).toHaveLength(1);
     const zweimal = waehleImAusflug(inSzene(naechsteSaison(einmal.stand), a, 'kueste-fischer'), 1);
-    expect(zweimal.ergebnis.wirkungen).not.toContain('Neues Gerücht im Abenteuerbuch');
+    expect(zweimal.ergebnis.wirkungen.filter(geruechtZeile)).toHaveLength(0);
     expect(zweimal.stand.ausfluege.geruechte).toEqual(['wrack']);
     expect(ALLTAGSSZENEN.every((x) => x.voraussetzungen === undefined)).toBe(true);
     expect(laufenderAusflug(zweimal.stand)).toBeNull();

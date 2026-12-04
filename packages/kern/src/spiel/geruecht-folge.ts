@@ -1,0 +1,90 @@
+/**
+ * Wohin ein Gerücht führt (Spieltest 10, Nr. 18): wozu es gehört (Schatzsuche, Expedition, Abenteuer), welche Szene
+ * seiner Kette als nächste dran ist und warum man ihm gerade nicht nachgehen kann. Eigenes Modul über Daten und
+ * Voraussetzungen, damit Ausflug, Expedition, Abenteuerbuch und „Gerücht nachgehen“ dieselbe Antwort geben, ohne
+ * einander zu kennen.
+ *
+ * - **Meldung beim Hören** (`neuesGeruechtZeile`): Kam ein Gerücht neu dazu, sagt die Zeile, ob man ihm nachgehen
+ *   kann, sonst warum nicht (Hinweis für die Karte, Expedition, fehlende Ausrüstung, Kette noch nicht so weit).
+ * - **Freie Szenen** (ohne Vorrang) erzählen ein Gerücht nur, solange es neu ist (`erzaehltBekanntesGeruecht`); danach
+ *   zieht der Ausflug sie nicht mehr.
+ */
+import { ABENTEUER_TEXTE, type GeruechtId } from './daten/abenteuer.ts';
+import type { AusflugSzeneDef } from './daten/ausfluege.ts';
+import { ABENTEUER_IDS, type AbenteuerId, abenteuerDef } from './daten/abenteuerketten.ts';
+import { EXPEDITIONEN, EXPEDITION_IDS, type ExpeditionId } from './daten/expeditionen.ts';
+import { type KettenInfo, SCHATZSUCHEN, SCHATZSUCHE_IDS, type SchatzsucheDef, type SchatzsucheId, SZENEN_KETTEN } from './daten/schatzsuchen.ts';
+import { ketteErfuellt, szeneFehlt } from './voraussetzungen.ts';
+import type { Ausflugsstand } from './typen.ts';
+
+/** Wozu ein Gerücht gehört: zu einer Schatzsuche, einer Expedition oder einem Abenteuer. */
+export type GeruechtBezug =
+  | { readonly art: 'schatzsuche'; readonly id: SchatzsucheId }
+  | { readonly art: 'expedition'; readonly id: ExpeditionId }
+  | { readonly art: 'abenteuer'; readonly id: AbenteuerId };
+
+/** Zu welcher Schatzsuche ein Gerücht gehört (Ankündigung oder Hinweis der Karte). */
+export const SCHATZSUCHE_DES_GERUECHTS: ReadonlyMap<GeruechtId, SchatzsucheId> = new Map(SCHATZSUCHE_IDS.flatMap((id) => {
+  const def: SchatzsucheDef = SCHATZSUCHEN[id];
+  const hinweise = def.karte.hinweise.flatMap((h) => (h.quelle.art === 'geruecht' ? [h.quelle.geruecht] : []));
+  return [def.geruecht, ...hinweise].map((g) => [g, id] as const);
+}));
+
+/**
+ * Wozu ein Gerücht gehört, abgeleitet aus den Tabellen, die es nennen (eine Wahrheit: Die Schatzsuche, die Expedition
+ * oder das Abenteuer trägt ihr Gerücht, nicht umgekehrt). Ein Test verlangt genau einen Bezug je Gerücht.
+ */
+export function geruechtBezuege(g: GeruechtId): GeruechtBezug[] {
+  return [
+    ...SCHATZSUCHE_IDS.filter((id) => SCHATZSUCHE_DES_GERUECHTS.get(g) === id).map((id): GeruechtBezug => ({ art: 'schatzsuche', id })),
+    ...EXPEDITION_IDS.filter((id) => EXPEDITIONEN[id].bekannt.some((v) => v.art === 'geruecht' && v.geruecht === g))
+      .map((id): GeruechtBezug => ({ art: 'expedition', id })),
+    ...ABENTEUER_IDS.filter((id) => abenteuerDef(id).geruecht === g).map((id): GeruechtBezug => ({ art: 'abenteuer', id })),
+  ];
+}
+
+/** Je ankündigendem Gerücht seine Kette (eine Wahrheit aus `SZENEN_KETTEN`). */
+export const KETTE_DES_GERUECHTS: ReadonlyMap<GeruechtId, KettenInfo> = new Map(SZENEN_KETTEN.map((k) => [k.geruecht, k]));
+
+/**
+ * Wo die Kette eines Gerüchts weitergeht: die nächste Szene, sonst der Grund, warum es dort nichts gibt (unbekannt,
+ * Hinweis für die Karte, Expedition, schon zu Ende oder noch nicht so weit).
+ */
+export function naechsteSzeneDesGeruechts(a: Ausflugsstand, g: GeruechtId): AusflugSzeneDef | string {
+  const kette = KETTE_DES_GERUECHTS.get(g);
+  if (!kette) {
+    const bezug = geruechtBezuege(g)[0];
+    if (!bezug) return ABENTEUER_TEXTE.geruechtUnbekannt;
+    switch (bezug.art) {
+      case 'schatzsuche': return ABENTEUER_TEXTE.geruechtHinweis;
+      case 'expedition': return ABENTEUER_TEXTE.geruechtExpedition;
+      // Ein Abenteuer hat nur sein ankündigendes Gerücht, und das steht in der Tabelle der Ketten.
+      case 'abenteuer': return ABENTEUER_TEXTE.geruechtUnbekannt;
+      default: return bezug satisfies never;
+    }
+  }
+  if (!a.geruechte.includes(g)) return ABENTEUER_TEXTE.geruechtUnbekannt;
+  const naechste = kette.szenen.find((x) => a.erlebt[x.id]?.abgeschlossen === undefined);
+  if (!naechste) return ABENTEUER_TEXTE.geruechtErledigt;
+  return ketteErfuellt(naechste.voraussetzungen, a) ? naechste : ABENTEUER_TEXTE.geruechtNochNicht;
+}
+
+/**
+ * Warum das Gestüt einem Gerücht gerade nicht nachgehen kann, unabhängig von Drache und Tag (die prüft
+ * `pruefeGeruechtNachgehen` dazu); `null`, wenn die nächste Szene seiner Kette offensteht.
+ */
+export function geruechtSperre(a: Ausflugsstand, woche: number, g: GeruechtId): string | null {
+  const def = naechsteSzeneDesGeruechts(a, g);
+  return typeof def === 'string' ? def : szeneFehlt(def, a, woche);
+}
+
+/** Zeile für die Wirkungen, wenn ein Gerücht neu dazukommt: nachgehen möglich, sonst der Grund (im Stand danach). */
+export function neuesGeruechtZeile(a: Ausflugsstand, woche: number, g: GeruechtId): string {
+  const grund = geruechtSperre(a, woche, g);
+  return grund ? `${ABENTEUER_TEXTE.neuesGeruecht}. ${grund}` : ABENTEUER_TEXTE.neuesGeruechtSpur;
+}
+
+/** Erzählt eine Wahl dieser Szene ein Gerücht, das das Gestüt schon kennt? (Freie Szenen kommen dann nicht mehr.) */
+export function erzaehltBekanntesGeruecht(def: AusflugSzeneDef, a: Ausflugsstand): boolean {
+  return def.wahl.some((w) => [w.ergebnis.geruecht, w.misslungen?.geruecht].some((g) => g !== undefined && a.geruechte.includes(g)));
+}

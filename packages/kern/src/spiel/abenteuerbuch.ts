@@ -24,7 +24,7 @@ import { ABENTEUER_TEXTE, GEGENSTAENDE, type GegenstandId, GERUECHTE, type Gerue
 import { ARTEN } from '../daten/arten.ts';
 import { EIGENHEITEN } from './daten/drachenleben.ts';
 import { AUSFLUGSZIELE, ALLTAGSSZENEN, type AusflugSzeneDef, type AusflugszielId, OEFFNER_ANMERKUNG, type WahlOeffner } from './daten/ausfluege.ts';
-import { EXPEDITIONEN, EXPEDITION_IDS, type ExpeditionId } from './daten/expeditionen.ts';
+import type { ExpeditionId } from './daten/expeditionen.ts';
 import { ABENTEUER_IDS, type AbenteuerDef, type AbenteuerId, abenteuerDef } from './daten/abenteuerketten.ts';
 import { WERKBANK_SZENEN } from './daten/werkbank.ts';
 import { type ExpeditionInfo, type ExpeditionZustand, expeditionen } from './expedition.ts';
@@ -34,6 +34,7 @@ import {
 import { BESONDERE_FUNDSTUECKE, type FundstueckId, type Seltenheit } from './daten/trophaeenzimmer.ts';
 import { zimmerVon } from './fundstuecke.ts';
 import { fuelleText } from './grundlagen.ts';
+import { SCHATZSUCHE_DES_GERUECHTS } from './geruecht-folge.ts';
 import { fehlendeGegenstandIds, naechsteSzeneDerKette, szeneMoeglich } from './voraussetzungen.ts';
 import { type Ausflugsstand, type ErlebteSzene, type ExpeditionsGuete, type Spielstand, Spielfehler } from './typen.ts';
 
@@ -198,31 +199,6 @@ export interface Abenteuerbuch {
 
 const ZIELE = Object.keys(AUSFLUGSZIELE) as AusflugszielId[];
 
-/** Wozu ein Gerücht gehört: zu einer Schatzsuche, einer Expedition oder einem Abenteuer. */
-export type GeruechtBezug =
-  | { readonly art: 'schatzsuche'; readonly id: SchatzsucheId }
-  | { readonly art: 'expedition'; readonly id: ExpeditionId }
-  | { readonly art: 'abenteuer'; readonly id: AbenteuerId };
-
-/**
- * Wozu ein Gerücht gehört, abgeleitet aus den Tabellen, die es nennen (eine Wahrheit: Die Schatzsuche, die Expedition
- * oder das Abenteuer trägt ihr Gerücht, nicht umgekehrt). Ein Test verlangt genau einen Bezug je Gerücht.
- */
-export function geruechtBezuege(g: GeruechtId): GeruechtBezug[] {
-  return [
-    ...SCHATZSUCHE_IDS.filter((id) => SCHATZSUCHE_DES_GERUECHTS.get(g) === id).map((id): GeruechtBezug => ({ art: 'schatzsuche', id })),
-    ...EXPEDITION_IDS.filter((id) => EXPEDITIONEN[id].bekannt.some((v) => v.art === 'geruecht' && v.geruecht === g))
-      .map((id): GeruechtBezug => ({ art: 'expedition', id })),
-    ...ABENTEUER_IDS.filter((id) => abenteuerDef(id).geruecht === g).map((id): GeruechtBezug => ({ art: 'abenteuer', id })),
-  ];
-}
-
-/** Zu welcher Schatzsuche ein Gerücht gehört (Ankündigung oder Hinweis der Karte). */
-const SCHATZSUCHE_DES_GERUECHTS: ReadonlyMap<GeruechtId, SchatzsucheId> = new Map(SCHATZSUCHE_IDS.flatMap((id) => {
-  const def: SchatzsucheDef = SCHATZSUCHEN[id];
-  const hinweise = def.karte.hinweise.flatMap((h) => (h.quelle.art === 'geruecht' ? [h.quelle.geruecht] : []));
-  return [def.geruecht, ...hinweise].map((g) => [g, id] as const);
-}));
 
 /** Gerüchte einer Schatzsuche, die Ankündigung zuerst. */
 function geruechteDer(id: SchatzsucheId): GeruechtId[] {

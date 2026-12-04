@@ -33,7 +33,8 @@ import {
   AUSFLUG, AUSFLUGSZIELE, type AusflugErgebnisDef, type AusflugSzeneDef, type AusflugVoraussetzung, type AusflugWahlDef,
   type AusflugszielDef, type AusflugszielId, WERT_OEFFNET_TEXTE, WESEN_ZUG_NAMEN, type WahlIndex, wahlAn,
 } from './daten/ausfluege.ts';
-import { ABENTEUER_TEXTE, GEGENSTAENDE, GERUECHTE } from './daten/abenteuer.ts';
+import { ABENTEUER_TEXTE, GEGENSTAENDE, GERUECHTE, type GeruechtId } from './daten/abenteuer.ts';
+import { erzaehltBekanntesGeruecht, neuesGeruechtZeile } from './geruecht-folge.ts';
 import { PROBEN_KULISSEN, type ProbenDisziplin } from './daten/minispiele.ts';
 import { AUSFLUG_SZENEN } from './daten/schatzsuchen.ts';
 import { type ProbenAusfuehrung, type ProbenErgebnis, werteProbeAus } from './abenteuer-probe.ts';
@@ -121,7 +122,10 @@ export { fehlendeGegenstaende, szeneMoeglich, voraussetzungErfuellt };
 export function waehleSzene(
   stand: Spielstand, d: Drache, ziel: AusflugszielId, zufall: Zufall, szenen: readonly AusflugSzeneDef[] = AUSFLUG_SZENEN,
 ): AusflugSzeneDef {
-  const alle = szenen.filter((x) => x.ziel === ziel && !x.nurUeberSpur && szeneMoeglich(x, stand.ausfluege, stand.woche));
+  const moeglich = szenen.filter((x) => x.ziel === ziel && !x.nurUeberSpur && szeneMoeglich(x, stand.ausfluege, stand.woche));
+  // Freie Szenen erzählen ein Gerücht nur, solange es neu ist (Spieltest 10, Nr. 18), außer am Ziel bliebe sonst nichts
+  const ohneBekanntes = moeglich.filter((x) => x.vorrang || !erzaehltBekanntesGeruecht(x, stand.ausfluege));
+  const alle = ohneBekanntes.length > 0 ? ohneBekanntes : moeglich;
   if (alle.length === 0) throw new Error(`Am Ausflugsziel ${ziel} ist keine Szene möglich.`);
   const schritte = alle.filter((x) => x.vorrang);
   const verlauf = stand.zuwendung.szenen;
@@ -337,18 +341,19 @@ function froher(d: Drache): Drache {
 }
 
 /** Nimmt ein Gerücht und einen Gegenstand aus einem Ergebnis in den Stand der Ausflüge auf; Zeilen für die Wirkungen. */
-function nimmAuf(a: Ausflugsstand, e: AusflugErgebnisDef): { ausfluege: Ausflugsstand; zeilen: string[] } {
+function nimmAuf(a: Ausflugsstand, e: AusflugErgebnisDef): { ausfluege: Ausflugsstand; zeilen: string[]; geruecht: GeruechtId | null } {
   let ausfluege = a;
   const zeilen: string[] = [];
+  let geruecht: GeruechtId | null = null;
   if (e.geruecht && !ausfluege.geruechte.includes(e.geruecht)) {
     ausfluege = { ...ausfluege, geruechte: [...ausfluege.geruechte, e.geruecht] };
-    zeilen.push(ABENTEUER_TEXTE.neuesGeruecht);
+    geruecht = e.geruecht;
   }
   if (e.gegenstand && !ausfluege.gegenstaende.includes(e.gegenstand)) {
     ausfluege = { ...ausfluege, gegenstaende: [...ausfluege.gegenstaende, e.gegenstand] };
     zeilen.push(`Gefunden: ${GEGENSTAENDE[e.gegenstand].name}`);
   }
-  return { ausfluege, zeilen };
+  return { ausfluege, zeilen, geruecht };
 }
 
 /**
@@ -473,6 +478,8 @@ export function waehleImAusflug(
   s = mitTagesStimmung(mitDrache(glueck?.stand ?? besonderes?.stand ?? s, d), d.id, stimmung);
   if (blessurEreignis) s = mitZeitraumEreignis(s, { art: 'blessur', text: blessurEreignis, drachenId: d.id });
   const ausfluege = vermerkeSzene(aufgenommen.ausfluege, def, index, d.id, a.woche, e.schliesstAb === true);
+  // Ein neues Gerücht: ob man ihm nachgehen kann, sonst warum nicht (im Stand nach dieser Szene)
+  if (aufgenommen.geruecht) wirkungen.push(neuesGeruechtZeile(ausfluege, s.woche, aufgenommen.geruecht));
   // Folgeszene am selben Tag: Sie ersetzt die laufende Szene (`folge: true`, keine zweite Grundbindung).
   const folgeDef = e.folge === undefined ? undefined : AUSFLUG_SZENEN.find((x) => x.id === e.folge);
   const folge = folgeDef && szeneMoeglich(folgeDef, ausfluege, s.woche) ? folgeDef : null;

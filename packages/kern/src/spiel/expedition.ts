@@ -17,10 +17,11 @@
  *   Drachen, seinen passenden Wesenszügen, der gewählten Dauer und den früheren Versuchen (`EXPEDITION`).
  * - **Scheitern ist nie endgültig:** Der Drache kommt erschöpft zurück, und der nächste Versuch ist leichter.
  */
+import { neuesGeruechtZeile } from './geruecht-folge.ts';
 import { HORTSTUECKE } from './daten/hortstuecke.ts';
 import { ATTRIBUTE } from '../daten/attribute.ts';
 import { trageEin } from '../abstammung.ts';
-import { ABENTEUER_TEXTE, GEGENSTAENDE, type GegenstandId } from './daten/abenteuer.ts';
+import { GEGENSTAENDE, type GegenstandId } from './daten/abenteuer.ts';
 import type { SpielArt } from './daten/arten.ts';
 import { WESEN_ZUG_NAMEN } from './daten/ausfluege.ts';
 import {
@@ -423,7 +424,7 @@ function kehreZurueck(stand: Spielstand, u: LaufendeExpedition, d0: Drache): { s
     }
     if (f.geruecht && !a.geruechte.includes(f.geruecht)) {
       a = { ...a, geruechte: [...a.geruechte, f.geruecht] };
-      folgen.push(ABENTEUER_TEXTE.neuesGeruecht);
+      folgen.push(neuesGeruechtZeile(a, s.woche, f.geruecht));
     }
     s = { ...s, ausfluege: a };
     if (f.besonderesFundstueck) {

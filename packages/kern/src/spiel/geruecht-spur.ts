@@ -12,14 +12,10 @@
  */
 import { ABENTEUER_TEXTE, GERUECHTE, type GeruechtId } from './daten/abenteuer.ts';
 import type { AusflugSzeneDef, AusflugszielId } from './daten/ausfluege.ts';
-import { type KettenInfo, SZENEN_KETTEN } from './daten/schatzsuchen.ts';
-import { geruechtBezuege } from './abenteuerbuch.ts';
+import { KETTE_DES_GERUECHTS, naechsteSzeneDesGeruechts } from './geruecht-folge.ts';
 import { type AusflugSzene, brichAuf, pruefeAusflug } from './ausflug.ts';
-import { naechsteSzeneDerKette, szeneFehlt } from './voraussetzungen.ts';
+import { szeneFehlt } from './voraussetzungen.ts';
 import { type Spielstand, Spielfehler } from './typen.ts';
-
-/** Je ankündigendem Gerücht seine Kette (eine Wahrheit aus `SZENEN_KETTEN`). */
-const KETTE_DES_GERUECHTS: ReadonlyMap<GeruechtId, KettenInfo> = new Map(SZENEN_KETTEN.map((k) => [k.geruecht, k]));
 
 /** Ein Gerücht, dem man nachgehen kann, mit dem Ziel seiner nächsten Szene. */
 export interface GeruechtSpur {
@@ -34,22 +30,9 @@ export interface GeruechtSpur {
   readonly grund: string | null;
 }
 
-/** Wo die Kette eines Gerüchts weitergeht: die nächste Szene, sonst der Grund, warum es dort nichts gibt. */
+/** Wo die Kette eines Gerüchts weitergeht: die nächste Szene, sonst der Grund (`geruecht-folge.ts`). */
 function naechsteSzene(stand: Spielstand, g: GeruechtId): AusflugSzeneDef | string {
-  const kette = KETTE_DES_GERUECHTS.get(g);
-  if (!kette) {
-    const bezug = geruechtBezuege(g)[0];
-    if (!bezug) return ABENTEUER_TEXTE.geruechtUnbekannt;
-    switch (bezug.art) {
-      case 'schatzsuche': return ABENTEUER_TEXTE.geruechtHinweis;
-      case 'expedition': return ABENTEUER_TEXTE.geruechtExpedition;
-      // Ein Abenteuer hat nur sein ankündigendes Gerücht, und das steht in der Tabelle der Ketten.
-      case 'abenteuer': return ABENTEUER_TEXTE.geruechtUnbekannt;
-      default: return bezug satisfies never;
-    }
-  }
-  if (!stand.ausfluege.geruechte.includes(g)) return ABENTEUER_TEXTE.geruechtUnbekannt;
-  return naechsteSzeneDerKette(kette.szenen, stand.ausfluege) ?? ABENTEUER_TEXTE.geruechtErledigt;
+  return naechsteSzeneDesGeruechts(stand.ausfluege, g);
 }
 
 /**

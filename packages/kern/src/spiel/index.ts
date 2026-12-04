@@ -168,6 +168,7 @@ export {
   type AusflugszielInfo, type AusflugSzene, type AusflugWahl, type AusflugErgebnis,
 } from './ausflug.ts';
 export { geruechtSpuren, pruefeGeruechtNachgehen, geheGeruechtNach, type GeruechtSpur } from './geruecht-spur.ts';
+export { geruechtBezuege, geruechtSperre, type GeruechtBezug } from './geruecht-folge.ts';
 export {
   voraussetzungErfuellt, alleErfuellt, fehlendeGegenstandIds, szeneFehlt, szeneMoeglich, ketteErfuellt, VORAUSSETZUNG_ROLLE,
 } from './voraussetzungen.ts';
@@ -177,9 +178,9 @@ export {
 } from './abenteuer-probe.ts';
 export {
   abenteuerbuch, abenteuerbuchSeite, pruefeAbenteuerbuchSeite, liesAbenteuerbuchSeite, karte, schatzsucheAbgeschlossen, andererWeg, geoeffneterWeg,
-  abenteuerAbgeschlossen, geruechtBezuege,
+  abenteuerAbgeschlossen,
   type Abenteuerbuch, type AbenteuerbuchSeite, type AbenteuerbuchEintrag, type SzenenEintrag, type SchatzsucheEintrag, type SchrittEintrag,
-  type NaechsterSchritt, type ExpeditionEintrag, type AbenteuerEintrag, type GeruechtBezug,
+  type NaechsterSchritt, type ExpeditionEintrag, type AbenteuerEintrag,
   type EintragZustand, type ErstesMal, type KartenZustand, type KartenOrt,
 } from './abenteuerbuch.ts';
 export { ausruestung, gegenstandsAngebot, pruefeGegenstandkauf, kaufeGegenstand, type GegenstandInfo } from './ausruestung.ts';

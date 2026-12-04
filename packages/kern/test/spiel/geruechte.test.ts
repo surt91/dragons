@@ -6,8 +6,10 @@ import { describe, expect, it } from 'vitest';
 import {
   AUSFLUG_SZENEN, GERUECHTE, GERUECHT_IDS, type GeruechtId, type Spielstand, SCHATZSUCHEN, SCHATZSUCHE_IDS, SZENEN_KETTEN, Spielfehler,
   geheGeruechtNach, geruechtBezuege, geruechtSpuren, kettenSzenen, laufenderAusflug, pruefeGeruechtNachgehen, szeneFehlt, szeneMoeglich,
-  waehleImAusflug,
+  waehleImAusflug, ABENTEUER_TEXTE, geruechtSperre,
 } from '../../src/index.ts';
+import { waehleSzene } from '../../src/spiel/ausflug.ts';
+import { erzeugeZufall } from '../../src/zufall.ts';
 import type { AusflugSzeneDef, AusflugVoraussetzung } from '../../src/spiel/daten/ausfluege.ts';
 import { fuegeTierHinzu, leeresGestuet, reich } from './hilfen.ts';
 
@@ -160,3 +162,66 @@ describe('Nr. 31: einem Gerücht nachgehen', () => {
     expect(SZENEN_KETTEN.filter((k) => k.art === 'schatzsuche')).toHaveLength(SCHATZSUCHE_IDS.length);
   });
 });
+
+describe('Spieltest 10, Nr. 18: Gerüchte nur einmal und mit Grund', () => {
+  const mitGeruecht = AUSFLUG_SZENEN.flatMap((def) => def.wahl.flatMap((w, i) => (w.ergebnis.geruecht && !w.probe && !w.oeffnetDurch ? [{ def, i, g: w.ergebnis.geruecht }] : [])));
+  const istGeruechtZeile = (z: string) => z.startsWith(ABENTEUER_TEXTE.neuesGeruecht);
+
+  it('die Meldung kommt nur mit einem neuen Gerücht: „nachgehen“, wenn die Spur offen ist, sonst mit dem Grund', () => {
+    const { s: s0, a } = gestuet();
+    const arten = new Set<string>();
+    for (const { def, i, g } of mitGeruecht) {
+      let s = mitErfuellt(s0, def.voraussetzungen, a);
+      s = mitErfuellt(s, def.wahl[i]!.voraussetzungen, a);
+      s = inSzene(s, a, def);
+      const r = waehleImAusflug(s, i);
+      const zeilen = r.ergebnis.wirkungen.filter(istGeruechtZeile);
+      expect(zeilen, `${def.id}, Wahl ${i}`).toHaveLength(1);
+      const grund = geruechtSperre(r.stand.ausfluege, r.stand.woche, g);
+      expect(zeilen[0]).toBe(grund === null ? ABENTEUER_TEXTE.neuesGeruechtSpur : `${ABENTEUER_TEXTE.neuesGeruecht}. ${grund}`);
+      // „schon zu Ende“ ist nie der Grund für ein eben gehörtes Gerücht
+      expect(grund).not.toBe(ABENTEUER_TEXTE.geruechtErledigt);
+      arten.add(grund === null ? 'spur' : grund);
+      const bekannt = waehleImAusflug({ ...s, ausfluege: { ...s.ausfluege, geruechte: [...s.ausfluege.geruechte, g] } }, i);
+      expect(bekannt.ergebnis.wirkungen.filter(istGeruechtZeile)).toHaveLength(0);
+    }
+    // Spuren, Hinweise der Karte und Expeditionen kommen vor
+    expect(arten).toContain('spur');
+    expect(arten).toContain(ABENTEUER_TEXTE.geruechtHinweis);
+    expect(arten).toContain(ABENTEUER_TEXTE.geruechtExpedition);
+  });
+
+  it('freie Szenen mit einem schon bekannten Gerücht kommen nicht mehr (über viele Seeds), solange es andere gibt', () => {
+    const { s: s0, a } = gestuet();
+    const frei = AUSFLUG_SZENEN.filter((x) => !x.vorrang && !x.nurUeberSpur && x.wahl.some((w) => w.ergebnis.geruecht || w.misslungen?.geruecht));
+    expect(frei.length).toBeGreaterThanOrEqual(10);
+    const alleGeruechte = [...new Set(frei.flatMap((x) => x.wahl.flatMap((w) => [w.ergebnis.geruecht, w.misslungen?.geruecht].filter((g) => g !== undefined))))];
+    const s: Spielstand = { ...s0, ausfluege: { ...s0.ausfluege, geruechte: alleGeruechte } };
+    const d = s.drachen[a]!;
+    let mitAuswahl = 0;
+    for (const ziel of new Set(frei.map((x) => x.ziel))) {
+      // Gibt es am Ziel eine freie Szene ohne Gerücht, kommen die mit bekanntem nicht mehr; sonst greift der Rückfall
+      const andere = AUSFLUG_SZENEN.some((x) => x.ziel === ziel && !x.vorrang && !x.nurUeberSpur && !frei.includes(x) && alleErfuelltFuer(s, x));
+      if (andere) mitAuswahl++;
+      for (let seed = 1; seed <= 60; seed++) {
+        const gezogen = waehleSzene(s, d, ziel, erzeugeZufall(seed));
+        if (andere) expect(frei.map((x) => x.id), `${ziel}, Seed ${seed}`).not.toContain(gezogen.id);
+      }
+    }
+    expect(mitAuswahl).toBeGreaterThanOrEqual(3);
+    // Solange das Gerücht neu ist, sind sie möglich
+    expect(frei.filter((x) => alleErfuelltFuer(s0, x)).length).toBeGreaterThan(0);
+  });
+
+  it('keine Station kündigt ihre eigene Kette an (das Gerücht kommt immer von außen)', () => {
+    for (const k of SZENEN_KETTEN) {
+      for (const sz of k.szenen) {
+        for (const w of sz.wahl) expect(w.ergebnis.geruecht, `${sz.id} kündigt die eigene Kette an`).not.toBe(k.geruecht);
+      }
+    }
+  });
+});
+
+function alleErfuelltFuer(s: Spielstand, def: AusflugSzeneDef): boolean {
+  return szeneMoeglich(def, s.ausfluege, s.woche);
+}

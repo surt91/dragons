@@ -6,7 +6,7 @@ import {
   ANLAGEN, ANLAGE_DER_DISZIPLIN, DISZIPLINEN, STRECKENPROFILE, GEBAEUDE, type GebaeudeId, LEHRAUFTRAG, MEISTERTECHNIK, type Spielstand, type Uebungsziel, TECHNIK, TECHNIKEN,
   TRAININGSANLAGE, type Veranstaltung, ZIELBAHNEN, baueAus, basiswert, beendeWoche, beginneLehrauftrag, brecheLehrauftragAb, entlassePersonal,
   gebaeudeInfo, korridorEinfluesse, lehrauftraege, neuesSpiel, pruefeLehrauftrag, pruefeTechnik, pruefeUebungslauf,
-  rennklasseVon, phaenotypVon, startbedingungen, stellePersonalEin, technikInfo, technikTage, trainingsplatz, uebeTechnik, uebungsErgebnis,
+  rennklasseVon, phaenotypVon, startbedingungen, stellePersonalEin, technikInfo, technikTage, trainingsplatz, trainingsstand, uebeTechnik, uebungsErgebnis,
   stellwerte, uebungslauf, uebungsziele, verkaufeDrache, weisePlanZu, START_PLAENE, SPIELSTAND_VERSION, deserialisiere, serialisiere,
 } from '../../src/index.ts';
 import { aendereDrache, fuegeTierHinzu, leeresGestuet, reich, tiefFrieren, wochen } from './hilfen.ts';
@@ -301,5 +301,28 @@ describe('Mentor', () => {
     // Ein jüngerer Ruheständler ist kein Mentor.
     const jung = aendereDrache(s, m.id, { geschluepft: s.drachen[j.id]!.geschluepft + 1 });
     expect(technikTage(jung, jung.drachen[j.id]!, 'rammstoss')).toBe(TECHNIK.tage);
+  });
+});
+
+describe('Training nach Plan: wer trainiert was (Spieltest 10, Punkt 7)', () => {
+  it('nennt Disziplin, Coach und Anlage; ohne Coach und Anlage trainiert der Drache trotzdem', () => {
+    const { s: s0, flieger } = gestuet();
+    const plan = START_PLAENE.find((p) => p.training === 'rennen')!.id;
+    let s = aendereDrache(weisePlanZu(s0, plan, [flieger]), flieger, { erschoepfung: 0 });
+    const ohne = trainingsstand(s).find((z) => z.drachenId === flieger)!;
+    expect(ohne).toMatchObject({ disziplin: 'rennen', anlage: null, grund: null, langsam: false });
+    s = baue(stellePersonalEin(s, 'flugjockey-wendel'), 'flugparcours', 1);
+    const mit = trainingsstand(s).find((z) => z.drachenId === flieger)!;
+    expect(mit.coach).toMatch(/Wendel/);
+    expect(mit.anlage).toBeTruthy();
+  });
+
+  it('nennt den Grund, wenn der Drache diese Woche nicht trainiert: Plan ohne Training, Ruhewoche', () => {
+    const { s: s0, flieger } = gestuet();
+    const ohneTraining = START_PLAENE.find((p) => p.training === null)!.id;
+    expect(trainingsstand(weisePlanZu(s0, ohneTraining, [flieger])).find((z) => z.drachenId === flieger)!.grund).toMatch(/kein Training/);
+    const rennen = START_PLAENE.find((p) => p.training === 'rennen')!.id;
+    const muede = aendereDrache(weisePlanZu(s0, rennen, [flieger]), flieger, { erschoepfung: 0.59 });
+    expect(trainingsstand(muede).find((z) => z.drachenId === flieger)!.grund).toMatch(/Ruhewoche/);
   });
 });

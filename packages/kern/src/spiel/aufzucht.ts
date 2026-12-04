@@ -80,6 +80,14 @@ export interface EntwicklungsOptionen {
   readonly ohneTraining?: boolean;
 }
 
+/**
+ * Legt das Personal diese Woche eine Ruhewoche ein? Es pausiert das Training nach Plan, bevor eine weitere
+ * Trainingswoche den Drachen erschöpfen würde (`AUFZUCHT.planPauseAb`).
+ */
+export function istRuhewoche(erschoepfung: number, erschoepfungsFaktor: number): boolean {
+  return erschoepfung + AUFZUCHT.erschoepfungJeTraining * erschoepfungsFaktor >= AUFZUCHT.planPauseAb;
+}
+
 /** Lernrate aus Intelligenz, Phase, Übertraining und Versorgung. */
 function lernrate(ph: Phaenotyp, phase: Lebensphase, uebertrainiert: boolean, versorgung: number): number {
   return (0.6 + (0.8 * ph.potenzial.intelligenz) / 100) * trainingsFaktor(phase) * (uebertrainiert ? 0.3 : 1) * Math.max(0.5, versorgung);
@@ -125,7 +133,7 @@ export function entwickleDrache(
   // Das Personal trainiert nach Plan und legt von selbst eine Ruhewoche ein, bevor der Drache erschöpft wäre.
   // Überanstrengung entsteht deshalb nur durch eigenes Training, Technik-Tage, Ausflüge oder Bauchweh.
   const zuwachs = AUFZUCHT.erschoepfungJeTraining * (optionen.erschoepfungsFaktor ?? 1);
-  const ruhewoche = erschoepfung + zuwachs >= AUFZUCHT.planPauseAb;
+  const ruhewoche = istRuhewoche(erschoepfung, optionen.erschoepfungsFaktor ?? 1);
   const training = optionen.ohneTraining || ruhewoche ? null : plan.training;
   const tf = training ? trainingsFaktor(phase) : 0;
   const uebertrainiert = erschoepfung >= AUFZUCHT.uebertraining;

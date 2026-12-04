@@ -202,6 +202,11 @@ export function eigenheitTrainingsFaktor(d: Drache): number {
   return hatEigenheit(d, 'lernbegierig') ? EIGENHEIT_WIRKUNG.lernbegierig : hatEigenheit(d, 'faulpelz') ? EIGENHEIT_WIRKUNG.faulpelz : 1;
 }
 
+/** Faktor auf die Erschöpfung durch Training aus Eigenheiten (Faulpelz ermüdet langsamer). */
+export function eigenheitErschoepfungsFaktor(d: Drache): number {
+  return hatEigenheit(d, 'faulpelz') ? EIGENHEIT_WIRKUNG.faulpelzErschoepfung : 1;
+}
+
 /**
  * Wertet die Schwerpunkte einer Woche aus (am Wochenende, vor Fütterung und Training nach Plan): jeder wie früher
  * ein Tagewerk. Schwerpunkte, deren Ziel gerade nicht passt (z. B. noch zu jung), wirken nicht. Stimmungspunkte aus

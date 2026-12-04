@@ -9,7 +9,7 @@
  * `beendeWoche` ist der Rechenschritt einer Woche. Die App nutzt `weiter` bzw. `naechsteWoche` (`zeit.ts`): Sie
  * halten an, sammeln den Zeitraum und schreiben beim Halt den Brief über den Zeitraum.
  */
-import { BINDUNG, COACH_TRAINING_JE_SKILL, EIGENHEIT_WIRKUNG, LEBEN, STIMMUNG, ZUWENDUNG } from './daten/drachenleben.ts';
+import { BINDUNG, COACH_TRAINING_JE_SKILL, LEBEN, STIMMUNG, ZUWENDUNG } from './daten/drachenleben.ts';
 import { KOSTEN, WISSENSCHAFTLER_BONUS } from './daten/wirtschaft.ts';
 import { entwickleDrache } from './aufzucht.ts';
 import {
@@ -25,7 +25,7 @@ import { marktWoche } from './markt.ts';
 import { personalAbwesend, personalImWochenwechsel } from './gestuet.ts';
 import { stellwerte } from './stellwerte.ts';
 import { ABSENDER, AMTLICHER_GRUSS, briefschluss, raeumeEinladungenAuf, schreibeBrief } from './post.ts';
-import { type Zuwendung, eigenheitTrainingsFaktor, werteZuwendungAus } from './zuwendung.ts';
+import { type Zuwendung, eigenheitErschoepfungsFaktor, eigenheitTrainingsFaktor, werteZuwendungAus } from './zuwendung.ts';
 import { schreibeBindungsmomente } from './bindungsmomente.ts';
 import { saisonSchluessel } from './drachenleben.ts';
 import { type Festtag, festtagInWoche, imWettbewerb } from './festtage.ts';
@@ -264,7 +264,7 @@ export function beendeWoche(stand: Spielstand): { stand: Spielstand; bericht: Wo
     const r = entwickleDrache(d0, plan, phase, s.woche, ph, stellwerte(s), {
       trainingsFaktor: (1 + COACH_TRAINING_JE_SKILL * (coach?.stufe ?? 0)) * eigenheitTrainingsFaktor(d0) * (JUNG.has(phase) ? mentorFaktor : 1)
         * (plan.training ? anlagenTrainingsFaktor(s, plan.training) : 1) * spaeherFaktor,
-      erschoepfungsFaktor: hatEigenheit(d0, 'faulpelz') ? EIGENHEIT_WIRKUNG.faulpelzErschoepfung : 1,
+      erschoepfungsFaktor: eigenheitErschoepfungsFaktor(d0),
       erholungsFaktor,
       mangelFaktor,
       ...(mitFarbkundler && imStall ? { glanzBonus: WISSENSCHAFTLER_BONUS.farbkundlerGlanz, praesentationBonus: WISSENSCHAFTLER_BONUS.farbkundlerPraesentation } : {}),

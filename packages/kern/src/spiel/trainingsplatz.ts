@@ -24,7 +24,7 @@ import { mitLebensbuch } from './drachenleben.ts';
 import { mitPersonalErfahrung, personalAbwesend } from './gestuet.ts';
 import type { Veranstaltung } from './festtage.ts';
 import {
-  anlagenStufe, anlagenTrainingsFaktor, fuelleText, gebaeudeStufe, istEigen, lebensphase, mitDrache, phaenotypVon, rennklasseVon, stallDrachen,
+  anlagenStufe, anlagenTrainingsFaktor, fuelleText, gebaeudeStufe, idNummer, istEigen, lebensphase, mitDrache, phaenotypVon, planVon, rennklasseVon, stallDrachen,
 } from './grundlagen.ts';
 import {
   type KorridorEinfluss, type Minispielaufgabe, direktesErgebnis, kampfAusZuegen, korridorEinfluesse, schauErgebnis, startbedingungen,
@@ -34,6 +34,9 @@ import {
   type Spielstand, Spielfehler, type Streckenprofil, type Zielbahn,
 } from './typen.ts';
 import { einsatzGrund } from './unterwegs.ts';
+import { istRuhewoche, trainingsFaktor } from './aufzucht.ts';
+import { besterCoach } from './wettbewerb.ts';
+import { eigenheitErschoepfungsFaktor } from './zuwendung.ts';
 
 // ---------------------------------------------------------------- Anlagen
 
@@ -99,6 +102,55 @@ function meisterStufe(def: TechnikDef): number {
 /** Name der Anlage in einer Stufe, z. B. „Großer Flugparcours“. */
 function anlagenName(anlage: AnlageId, stufe: number): string {
   return GEBAEUDE[anlage].stufen[Math.max(1, stufe) - 1]?.name ?? GEBAEUDE[anlage].name;
+}
+
+// ---------------------------------------------------------------- Training nach Plan
+
+/**
+ * Wie ein Drache diese Woche trainiert (Spieltest 10, Punkt 7). Das Training nach Plan läuft im Wochenlauf
+ * (`entwickleDrache`): Die Disziplin steht im Futterplan des Drachen, das Personal trainiert ihn jede Woche darin.
+ * Ein Coach der Disziplin, eine Anlage, Eigenheiten, Mentoren und die Talentspäherin beschleunigen es; nötig ist keines.
+ */
+export interface TrainingsZeile {
+  readonly drachenId: string;
+  /** Disziplin laut Plan; `null`, wenn der Plan kein Training vorsieht. */
+  readonly disziplin: Disziplin | null;
+  readonly planName: string;
+  /** Wer trainiert: der beste Coach der Disziplin (auch der Stallbursche); `null` ohne Coach. */
+  readonly coach: string | null;
+  /** Gebaute Anlage der Disziplin mit ihrem Namen in der Stufe; `null` ohne Anlage. */
+  readonly anlage: string | null;
+  /** Jungdrachen und alte Drachen lernen halb so schnell (`trainingsFaktor`). */
+  readonly langsam: boolean;
+  /** Warum der Drache diese Woche nicht trainiert; `null`, wenn er trainiert. */
+  readonly grund: string | null;
+}
+
+/** Training nach Plan je Drache im Stall (ohne Ruheständler), in der Reihenfolge des Stalls. */
+export function trainingsstand(stand: Spielstand): TrainingsZeile[] {
+  return stallDrachen(stand).sort((a, b) => idNummer(a.id) - idNummer(b.id)).map((d): TrainingsZeile => {
+    const phase = lebensphase(d, stand.woche);
+    const plan = planVon(stand, d, phase);
+    const disziplin = plan.training;
+    const stufe = disziplin ? anlagenStufe(stand, disziplin) : 0;
+    return {
+      drachenId: d.id, disziplin, planName: plan.name,
+      coach: disziplin ? besterCoach(stand, disziplin)?.name ?? null : null,
+      anlage: disziplin && stufe > 0 ? anlagenName(ANLAGE_DER_DISZIPLIN[disziplin], stufe) : null,
+      langsam: trainingsFaktor(phase) > 0 && trainingsFaktor(phase) < 1,
+      grund: trainingsGrund(stand, d, phase, disziplin),
+    };
+  });
+}
+
+/** Warum ein Drache diese Woche nicht nach Plan trainiert (in der Reihenfolge des Wochenlaufs); sonst `null`. */
+function trainingsGrund(stand: Spielstand, d: Drache, phase: ReturnType<typeof lebensphase>, disziplin: Disziplin | null): string | null {
+  if (disziplin === null) return 'Der Plan sieht kein Training vor.';
+  const einsatz = einsatzGrund(stand, d.id);
+  if (einsatz) return einsatz;
+  if (trainingsFaktor(phase) === 0) return 'Noch zu jung für Training.';
+  if (istRuhewoche(d.erschoepfung, eigenheitErschoepfungsFaktor(d))) return 'Ruhewoche zur Erholung.';
+  return null;
 }
 
 // ---------------------------------------------------------------- Übungslauf

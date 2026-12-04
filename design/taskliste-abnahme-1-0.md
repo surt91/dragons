@@ -61,8 +61,8 @@ Gleiche Regeln wie in der [Taskliste Notizen 10](taskliste-notes-10.md): Entsche
 - [ ] **H4 · Atelier: „Auf Reisen“ als Bild, Atelier als Gebäude in der Stadt.**
   - *Auftraggeber 2026-12-04, Frage:* Bild der Eingangstür mit Holzschild „Auf Reisen“ statt des reinen Hinweises. 🍌 ein Bild der Ateliertür mit Schild.
   - Heute ist das Atelier kein Gebäude; es öffnet nur über das Menü („Atelier der Malerin“, `MenueFenster.svelte`).
-  - *Vorschlag, abzunehmen:* Das Atelier wird ein Haus in der Stadt, mit Hotspot zum Atelier-Fenster. 🖥️ in situ ins Stadt-Panorama, alle drei Jahreszeiten. Der Menüeintrag bleibt als Abkürzung.
-  - Vor der Umsetzung Ort und Form mit dem Auftraggeber klären (z. B. Haus mit Staffelei im Fenster neben dem Krämer).
+  - *Entscheidung Auftraggeber 2026-12-04:* Das Atelier wird ein Haus in der Stadt **neben dem Krämer**, mit Hotspot zum Atelier-Fenster. 🖥️ in situ ins Stadt-Panorama (Sommer, Herbst, Winter; Abschnitt und Anker in `packages/app/src/raeume/daten/stadt.ts`). Der Menüeintrag bleibt als Abkürzung.
+  - Die Tür mit Schild „Auf Reisen“ passt zum Haus in der Stadt: Ist kein Bildserver eingerichtet, zeigen Haus und Fenster das Schild.
 
 ## I · Minispiele (Abschnitt 10)
 

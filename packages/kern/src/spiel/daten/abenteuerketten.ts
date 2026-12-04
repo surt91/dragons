@@ -445,7 +445,7 @@ export const ABENTEUER = {
             text: 'Nach dem Fahlen fragen',
             ergebnis: {
               text: '„Er ist kein Feind“, sagt Odila, „nur ein Wächter im alten Gewölbe der Drachenwarte. Jedes gelöste Bannstück bringt ihn zur Ruhe – auf den Nebelinseln liegt noch eine Windharfe.“',
-              bindung: 2, stimmung: 1, fundstueck: 'eine Abschrift aus Odilas Chronik', geruecht: 'windharfe', schliesstAb: true,
+              bindung: 2, stimmung: 1, fundstueck: 'chronikAbschrift', geruecht: 'windharfe', schliesstAb: true,
             },
           },
           {
@@ -453,7 +453,7 @@ export const ABENTEUER = {
             oeffnetDurch: { art: 'wesen', zug: 'neugierig' },
             ergebnis: {
               text: 'Durch das offene Fenster streckt {name} neugierig die Schnauze zu den Zeichnungen auf dem Tisch. Odila schmunzelt, nickt anerkennend und gibt dir eine Skizze mit – und den Hinweis auf eine Windharfe im Steinkreis der Nebelinseln.',
-              bindung: 2.5, stimmung: 2, fundstueck: 'Odilas Zeichnung der sieben Bannstücke', geruecht: 'windharfe', schliesstAb: true,
+              bindung: 2.5, stimmung: 2, fundstueck: 'bannstueckZeichnung', geruecht: 'windharfe', schliesstAb: true,
             },
           },
         ],
@@ -610,7 +610,7 @@ export const ABENTEUER = {
             text: 'Den Brunneneimer hinablassen',
             ergebnis: {
               text: 'Ihr kurbelt den Eimer hinab und lockt das Junge hinein. Oben flattert es ins Nestloch zurück. Die Ziegenhirtin glaubt kein Wort, schenkt aber Ziegenkäse.',
-              bindung: 2, stimmung: 2, fundstueck: 'eine Uhufeder aus dem Burgbrunnen', schliesstAb: true,
+              bindung: 2, stimmung: 2, fundstueck: 'uhufeder', schliesstAb: true,
             },
           },
           {
@@ -618,7 +618,7 @@ export const ABENTEUER = {
             voraussetzungen: [{ art: 'gegenstand', gegenstand: 'seil' }],
             ergebnis: {
               text: 'Am Seil steigst du kurz auf den Sims und setzt das Küken behutsam ins Nestloch zurück. Der Uhu schnappt leise mit dem Schnabel.',
-              bindung: 2.5, stimmung: 1, fundstueck: 'eine Uhufeder aus dem Burgbrunnen', schliesstAb: true,
+              bindung: 2.5, stimmung: 1, fundstueck: 'uhufeder', schliesstAb: true,
             },
           },
           {
@@ -626,7 +626,7 @@ export const ABENTEUER = {
             oeffnetDurch: { art: 'wert', attribut: 'wendigkeit', ab: 55 },
             ergebnis: {
               text: '{name} klettert geschmeidig an den Steinen hinab, hebt das Küken sacht am Nacken ins Nest zurück und springt federnd wieder heraus.',
-              bindung: 3, stimmung: 2, fundstueck: 'eine Uhufeder aus dem Burgbrunnen', beiname: 'geisterschreck', schliesstAb: true,
+              bindung: 3, stimmung: 2, fundstueck: 'uhufeder', beiname: 'geisterschreck', schliesstAb: true,
             },
           },
         ],
@@ -714,7 +714,7 @@ export const ABENTEUER = {
             text: 'Den Karren herausziehen',
             ergebnis: {
               text: 'Gemeinsam zieht ihr den Karren frei. Keine einzige Scheibe ist gesprungen; die Pilzsammlerin schenkt euch ein funkelndes Prisma.',
-              bindung: 2, stimmung: 2, fundstueck: 'ein Glasprisma aus Großvaters Karren', erschoepfung: 0.04, schliesstAb: true,
+              bindung: 2, stimmung: 2, fundstueck: 'glasprisma', erschoepfung: 0.04, schliesstAb: true,
             },
           },
           {
@@ -729,7 +729,7 @@ export const ABENTEUER = {
             oeffnetDurch: { art: 'wert', attribut: 'masse', ab: 55 },
             ergebnis: {
               text: '{name} stemmt sich ins Seil und hebt den ganzen Karren mit einem ruhigen Ruck aus dem Torf. Till staunt mit offenem Mund.',
-              bindung: 2.5, stimmung: 2, fundstueck: 'ein Glasprisma aus Großvaters Karren', schliesstAb: true,
+              bindung: 2.5, stimmung: 2, fundstueck: 'glasprisma', schliesstAb: true,
             },
           },
         ],
@@ -948,7 +948,7 @@ export const ABENTEUER = {
             text: 'Einen Tausch anbieten',
             ergebnis: {
               text: 'Für deine blanke Gürtelschnalle schiebt der Kleine drei Netze herüber. Von nun an hängen die Fischer ihm jede Woche eine alte Kugel an den Steg.',
-              bindung: 2.5, stimmung: 2, fundstueck: 'eine grüne Glaskugel aus der Gezeitengrotte', schliesstAb: true,
+              bindung: 2.5, stimmung: 2, fundstueck: 'glaskugel', schliesstAb: true,
             },
           },
           {
@@ -956,7 +956,7 @@ export const ABENTEUER = {
             oeffnetDurch: { art: 'wesen', zug: 'neugierig' },
             ergebnis: {
               text: '{name} stupst eine Kugel ins Becken, der Kleine stupst zurück. Zum Abschied schenkt er {name} eine grüne Kugel; am Morgen hängen alle Netze ordentlich am Steg.',
-              bindung: 3, stimmung: 2, fundstueck: 'eine grüne Glaskugel aus der Gezeitengrotte', beiname: 'gezeitenfreund', schliesstAb: true,
+              bindung: 3, stimmung: 2, fundstueck: 'glaskugel', beiname: 'gezeitenfreund', schliesstAb: true,
             },
           },
         ],
@@ -1119,14 +1119,14 @@ export const ABENTEUER = {
             text: 'Still sitzen und warten',
             ergebnis: {
               text: 'Ihr rührt euch nicht, bis eure Spuren verlöschen. Eine nach der anderen dreht um und erreicht sicher das blaue Wasser.',
-              bindung: 2.5, stimmung: 2, fundstueck: 'eine Leuchtmuschel von den Nebelinseln', schliesstAb: true,
+              bindung: 2.5, stimmung: 2, fundstueck: 'leuchtmuschel', schliesstAb: true,
             },
           },
           {
             text: 'Eine Rinne ziehen',
             ergebnis: {
               text: 'Du ziehst eine Rinne im Sand, {name} eine breitere mit dem Schwanz. Die Kleinen purzeln fröhlich dem Meer entgegen.',
-              bindung: 2.5, stimmung: 2, fundstueck: 'eine Leuchtmuschel von den Nebelinseln', schliesstAb: true,
+              bindung: 2.5, stimmung: 2, fundstueck: 'leuchtmuschel', schliesstAb: true,
             },
           },
           {
@@ -1134,7 +1134,7 @@ export const ABENTEUER = {
             oeffnetDurch: { art: 'wesen', zug: 'vorsichtig' },
             ergebnis: {
               text: '{name} setzt jede Pranke behutsam zwischen die Kleinen und breitet die Flügel schützend aus. Keine Möwe wagt sich herab.',
-              bindung: 3.5, stimmung: 2, fundstueck: 'eine Leuchtmuschel von den Nebelinseln', schliesstAb: true,
+              bindung: 3.5, stimmung: 2, fundstueck: 'leuchtmuschel', schliesstAb: true,
             },
           },
         ],
@@ -1236,21 +1236,21 @@ export const ABENTEUER = {
             text: 'Die Eischale mitnehmen',
             ergebnis: {
               text: 'Du hebst eine sauber gesprenkelte Schalenhälfte für den Hort auf. Auf dem Grat oben raschelt es kurz, dann ist es still.',
-              bindung: 2, stimmung: 2, fundstueck: 'eine grau gesprenkelte Eischale vom Geröllhang', schliesstAb: true,
+              bindung: 2, stimmung: 2, fundstueck: 'eischale', schliesstAb: true,
             },
           },
           {
             text: 'Den Spuren folgen',
             ergebnis: {
               text: 'Auf dem sonnigen Grat erspäht ihr beide noch einmal kurz zwischen den Latschen. {name} schnaubt leise zum Abschied.',
-              bindung: 3, stimmung: 2, erschoepfung: 0.03, fundstueck: 'eine grau gesprenkelte Eischale vom Geröllhang', schliesstAb: true,
+              bindung: 3, stimmung: 2, erschoepfung: 0.03, fundstueck: 'eischale', schliesstAb: true,
             },
           },
           {
             text: 'Das zweite Ei bergen',
             ergebnis: {
               text: 'Die Mutter ist mit dem Erstgeschlüpften weitergezogen. Behutsam bettest du das verwaiste wilde Lindwurm-Ei warm für euer Bruthaus!',
-              bindung: 3, stimmung: 2, fundstueck: 'eine grau gesprenkelte Eischale vom Geröllhang', wildesEi: 'lindwurm', schliesstAb: true,
+              bindung: 3, stimmung: 2, fundstueck: 'eischale', wildesEi: 'lindwurm', schliesstAb: true,
             },
           },
         ],
@@ -1330,21 +1330,21 @@ export const ABENTEUER = {
             text: 'Für die vor uns',
             ergebnis: {
               text: 'Du stellst das Licht an den Rand, wo der See zu den Bergen schaut. Ihr bleibt, bis die Kerze still heruntergebrannt ist.',
-              bindung: 3.5, stimmung: 2, fundstueck: 'einen Kerzenstumpf vom Lichterfest', schliesstAb: true,
+              bindung: 3.5, stimmung: 2, fundstueck: 'kerzenstumpf', schliesstAb: true,
             },
           },
           {
             text: 'Für die noch kommen',
             ergebnis: {
               text: 'Du stellst das Licht zwischen die der Kinder. {name} stupst die Laterne mit der Schnauze zurecht, bis sie gerade steht.',
-              bindung: 3.5, stimmung: 2, fundstueck: 'einen Kerzenstumpf vom Lichterfest', schliesstAb: true,
+              bindung: 3.5, stimmung: 2, fundstueck: 'kerzenstumpf', schliesstAb: true,
             },
           },
           {
             text: 'Für {name}',
             ergebnis: {
               text: 'Du stellst das Licht zwischen die Vorderpranken von {name}. {Er} rührt sich nicht; die Kinder gehen im Bogen um euch herum und flüstern.',
-              bindung: 4, stimmung: 2, fundstueck: 'einen Kerzenstumpf vom Lichterfest', schliesstAb: true,
+              bindung: 4, stimmung: 2, fundstueck: 'kerzenstumpf', schliesstAb: true,
             },
           },
           {
@@ -1352,7 +1352,7 @@ export const ABENTEUER = {
             oeffnetDurch: { art: 'wesen', zug: 'neugierig' },
             ergebnis: {
               text: '{name} sucht lange und haucht ganz am Ende der Spirale eine einsame Laterne an. Für wen sie brennt, behält {er} für sich. Korbinian zieht den Hut.',
-              bindung: 4, stimmung: 2, fundstueck: 'einen Kerzenstumpf vom Lichterfest', beiname: 'lichtbringer', schliesstAb: true,
+              bindung: 4, stimmung: 2, fundstueck: 'kerzenstumpf', beiname: 'lichtbringer', schliesstAb: true,
             },
           },
         ],
@@ -1408,14 +1408,14 @@ export const ABENTEUER = {
             text: '{name} Modell stehen lassen',
             ergebnis: {
               text: 'Stolz hält {name} den Kopf hoch, während die Kinder auf umgedrehten Schlitten die Flügel formen. Zum Abschied bekommst du eine bunte Kinderzeichnung.',
-              bindung: 2, stimmung: 2, aufdecken: 0.4, fundstueck: 'eine Kinderzeichnung vom Schneedrachen', schliesstAb: true,
+              bindung: 2, stimmung: 2, aufdecken: 0.4, fundstueck: 'kinderzeichnung', schliesstAb: true,
             },
           },
           {
             text: 'Mitbauen',
             ergebnis: {
               text: 'Mit nassen Handschuhen formt ihr zusammen Schwanz und Rücken. Am Ende trinken alle heißen Tee um das stolze Schneemonument.',
-              bindung: 2, stimmung: 3, fundstueck: 'eine Kinderzeichnung vom Schneedrachen', schliesstAb: true,
+              bindung: 2, stimmung: 3, fundstueck: 'kinderzeichnung', schliesstAb: true,
             },
           },
           {
@@ -1423,7 +1423,7 @@ export const ABENTEUER = {
             oeffnetDurch: { art: 'wert', attribut: 'praezision', ab: 55 },
             ergebnis: {
               text: '{name} haucht den Schnee hauchdünn an, bis er in der Winterluft wie klares Glas glänzt – der Schneedrache wird bis zum Frühling stehen!',
-              bindung: 2.5, stimmung: 3, fundstueck: 'eine Kinderzeichnung vom Schneedrachen', schliesstAb: true,
+              bindung: 2.5, stimmung: 3, fundstueck: 'kinderzeichnung', schliesstAb: true,
             },
           },
         ],

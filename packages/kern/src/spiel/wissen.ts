@@ -23,6 +23,8 @@ import { berechnePotenzial } from '../genetik/potenzial.ts';
 import { AUFZUCHT, BRUT } from './daten/aufzucht.ts';
 import { BINDUNGSSTUFEN, EIGENHEITEN } from './daten/drachenleben.ts';
 import { GLUECKSBRINGER } from './daten/gluecksbringer.ts';
+import { HORTSTUECKE } from './daten/hortstuecke.ts';
+import { BESONDERE_FUNDSTUECKE } from './daten/trophaeenzimmer.ts';
 import { FACHGEBIETE, type FachgebietDef, GERAET_LOCI, GERAETE, SPANNE_JE_STUFE } from './daten/wirtschaft.ts';
 import { HALTER } from './daten/zucht.ts';
 import { mitPartner } from './deckdienst.ts';
@@ -33,7 +35,7 @@ import {
   istEigen, istZuchtreif, jeDisziplin, lebensabschnitt, lebensphase, phaenotypVon, planVon, symmetrieAuspraegung, unterbringung,
 } from './grundlagen.ts';
 import {
-  type Beschaeftigung, type Bindungsstufe, type Disziplin, type Drache, type EiBesonderheit, type EigenheitId, type FutterId, type GeraetId,
+  type Beschaeftigung, type Bindungsstufe, type Disziplin, type Drache, type EiBesonderheit, type EigenheitId, type FutterId, type GeraetId, type HortQuelle,
   LEISTUNGSATTRIBUTE,
   type Lebensabschnitt, type LebensbuchEintrag, type Lebensphase, type Leistungsattribut, type Spielstand,
   Spielfehler, type StartErgebnis, type Stimmung, type WissenschaftlerFach, type Zertifikat,
@@ -42,6 +44,7 @@ import { type Pokal, pokale } from './wettbewerb-anzeige.ts';
 import { TECHNIK, TECHNIKEN } from './daten/zuwendung.ts';
 import { reitGrund } from './bindungsmomente.ts';
 import { schwerpunktText } from './zuwendung.ts';
+import { titelName } from './titel.ts';
 
 /** Mendel-Loci mit sichtbarem Merkmal, die das Zuchtnotizbuch auswertet. */
 export const NOTIZBUCH_LOCI: readonly LocusId[] = ['ALB', 'HORN', 'PAT', 'DORS', 'TAIL'];
@@ -58,20 +61,27 @@ export interface HortInfo {
  * Hort eines Drachen (Entscheidung 2026-11-17: sichtbare Andenken in der Box in drei Größen, ohne Regeln).
  * Rein abgeleitet aus Fundstück-Einträgen im Lebensbuch und persönlichen Glücksbringern.
  */
+/** Anzeigename eines Hort-Stücks. */
+export function hortName(q: HortQuelle): string {
+  switch (q.art) {
+    case 'andenken': return HORTSTUECKE[q.id].text;
+    case 'fundstueck': return BESONDERE_FUNDSTUECKE[q.id].name;
+    case 'gluecksbringer': return GLUECKSBRINGER[q.id].name;
+    default: return q satisfies never;
+  }
+}
+
 export function hortInfo(d: Pick<Drache, 'lebensbuch' | 'gluecksbringer'>): HortInfo {
   const stuecke: string[] = [];
   for (const e of d.lebensbuch) {
-    if (e.art !== 'fundstueck') continue;
-    const kurz = e.text
-      .replace(/^Fand\s+/i, '')
-      .replace(/^Bekam an der Werkbank:\s*/i, '')
-      .replace(/\.$/, '')
-      .trim();
-    if (kurz) stuecke.push(kurz);
+    if (e.hort) {
+      const name = hortName(e.hort);
+      if (!stuecke.includes(name)) stuecke.push(name);
+    }
   }
   for (const g of d.gluecksbringer ?? []) {
-    const def = GLUECKSBRINGER[g];
-    if (def && !stuecke.includes(def.name)) stuecke.push(def.name);
+    const name = GLUECKSBRINGER[g].name;
+    if (!stuecke.includes(name)) stuecke.push(name);
   }
   const n = stuecke.length;
   const groesse: HortGroesse = n === 0 ? 0 : n <= 2 ? 1 : n <= 5 ? 2 : 3;
@@ -571,7 +581,7 @@ export function sichtbareInfo(
     traeger,
     genotyp: bekannteGenotypen(stand, d.id, notizbuch),
     zertifikate: d.zertifikate,
-    titel: d.titel,
+    titel: d.titel.map(titelName),
     ergebnisse: stand.wettbewerb.ergebnisse.filter((e) => e.drachenId === d.id),
     pokale: pokale(stand, d.id),
     plan: plan ? { id: plan.id, name: plan.name, standard: d.planId === null } : null,

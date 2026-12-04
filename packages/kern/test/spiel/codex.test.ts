@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   ELEMENT_LOCI, FACHGEBIETE, GERAETE, WESEN_LOCI, aendereWappen, baueAus, belegteStellplaetze, codex, hortInfo, kapazitaet, kaufeGeraet, neuesSpiel,
-  pruefeWappenAenderung, sichtbareInfo, stellePersonalEin, wappenAendernPreis,
+  BESONDERE_FUNDSTUECKE, GLUECKSBRINGER, HORTSTUECKE, HORTSTUECK_IDS, pruefeWappenAenderung, sichtbareInfo, stellePersonalEin, wappenAendernPreis,
 } from '../../src/index.ts';
 
 function mitTurmlabor(seed: number) {
@@ -85,22 +85,26 @@ describe('Hort (sichtbare Andenken in drei Größen)', () => {
     const leer = hortInfo({ lebensbuch: [] });
     expect(leer).toEqual({ anzahl: 0, groesse: 0, stuecke: [] });
 
-    const klein = hortInfo({ lebensbuch: [{ woche: 2, art: 'fundstueck', text: 'Fand einen glatten Kiesel.' }] });
+    // Der Text des Eintrags zählt nicht, nur die Kennung (Kern-Regel 8).
+    const klein = hortInfo({ lebensbuch: [{ woche: 2, art: 'fundstueck', text: 'beliebig', hort: { art: 'andenken', id: 'bergkristall' } }] });
     expect(klein.groesse).toBe(1);
-    expect(klein.stuecke).toEqual(['einen glatten Kiesel']);
+    expect(klein.stuecke).toEqual([HORTSTUECKE.bergkristall.text]);
 
     const mittel = hortInfo({
       lebensbuch: [
-        { woche: 2, art: 'fundstueck', text: 'Fand Bernstein.' },
-        { woche: 4, art: 'fundstueck', text: 'Fand eine Feder.' },
-        { woche: 6, art: 'fundstueck', text: 'Bekam an der Werkbank: Granatring.' },
+        { woche: 2, art: 'fundstueck', text: '…', hort: { art: 'andenken', id: 'uhufeder' } },
+        { woche: 3, art: 'ausflug', text: 'Fand nichts.' },
+        { woche: 4, art: 'fundstueck', text: '…', hort: { art: 'andenken', id: 'uhufeder' } },
+        { woche: 5, art: 'fundstueck', text: '…', hort: { art: 'gluecksbringer', id: 'kleeblatt' } },
+        { woche: 6, art: 'fundstueck', text: '…', hort: { art: 'fundstueck', id: 'granatring' } },
       ],
+      gluecksbringer: ['kleeblatt'],
     });
     expect(mittel.groesse).toBe(2);
-    expect(mittel.stuecke).toEqual(['Bernstein', 'eine Feder', 'Granatring']);
+    expect(mittel.stuecke).toEqual([HORTSTUECKE.uhufeder.text, GLUECKSBRINGER.kleeblatt.name, BESONDERE_FUNDSTUECKE.granatring.name]);
 
     const gross = hortInfo({
-      lebensbuch: Array.from({ length: 6 }, (_, i) => ({ woche: i + 1, art: 'fundstueck' as const, text: `Fand Stück ${i + 1}.` })),
+      lebensbuch: HORTSTUECK_IDS.slice(0, 6).map((id, i) => ({ woche: i + 1, art: 'fundstueck' as const, text: '…', hort: { art: 'andenken' as const, id } })),
     });
     expect(gross.groesse).toBe(3);
     expect(gross.anzahl).toBe(6);

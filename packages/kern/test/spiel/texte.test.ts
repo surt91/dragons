@@ -338,7 +338,7 @@ function seltene(): { briefe: Brief[]; namen: Set<string> } {
     const alt = fuegeTierHinzu(greis.stand, { art: 'funkendrache', geschlecht: 'maennlich' });
     s = aendereDrache(alt.stand, alt.id, { status: 'halter', beiHalter: { id: 'pfarrer-anselm', seit: 0, weg: 'ei' } });
     s = trageInZuchtbuchEin(s, alt.id);
-    for (const id of [greis.id, alt.id]) s = aendereDrache(s, id, { geschluepft: s.woche - lebensendeAlter(s.drachen[id]!) + 1, titel: ['Sieger Dorfschau, Jahr 1'] });
+    for (const id of [greis.id, alt.id]) s = aendereDrache(s, id, { geschluepft: s.woche - lebensendeAlter(s.drachen[id]!) + 1, titel: [{ art: 'sieger' as const, veranstaltungId: 'J1-W2-dorf-schau' }] });
     merke(beendeWoche(s).stand);
   }
   // Erfolgsbriefe der Halter: zwölf eingetragene Tiere, ein Jahr (wie im Halter-Test).

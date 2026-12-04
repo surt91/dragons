@@ -19,7 +19,7 @@ export function nimmGluecksbringerAuf(stand: Spielstand, id: GlueckId, drachenId
   switch (besitz) {
     case 'hort': {
       if (!d || (d.gluecksbringer ?? []).includes(id)) return { stand, zeile: null };
-      const neu = mitLebensbuch({ ...d, gluecksbringer: [...(d.gluecksbringer ?? []), id] }, { woche: stand.woche, art: 'fundstueck', text: `Fand ${def.name}.`, bezug: `glueck:${id}` });
+      const neu = mitLebensbuch({ ...d, gluecksbringer: [...(d.gluecksbringer ?? []), id] }, { woche: stand.woche, art: 'fundstueck', text: `Fand ${def.name}.`, bezug: `glueck:${id}`, hort: { art: 'gluecksbringer', id } });
       return { stand: mitDrache(stand, neu), zeile: fuelleText(EXPEDITION_TEXTE.gluecksbringer, null, { wem: d.rufname, name: def.name }) };
     }
     case 'gestuet': {

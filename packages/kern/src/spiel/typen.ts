@@ -12,6 +12,7 @@ import type { Ligaausgang, RivaleId, Turnierrunde } from './daten/wettbewerb.ts'
 import type { FundstueckId } from './daten/trophaeenzimmer.ts';
 import type { BeinameId, GegenstandId, GeruechtId } from './daten/abenteuer.ts';
 import type { GlueckId } from './daten/gluecksbringer.ts';
+import type { HortstueckId } from './daten/hortstuecke.ts';
 import type { ErbkrankheitId } from '../daten/erbkrankheiten.ts';
 import type { AllelId, Genom, Geschlecht, LocusId } from '../genetik/typen.ts';
 import type { Artanteile } from '../kreuzbarkeit.ts';
@@ -152,12 +153,24 @@ export type LebensbuchArt =
   | 'kinderstube' | 'zuchtbuch' | 'erfolg' | 'ausflug' | 'fundstueck' | 'technik' | 'expedition' | 'werkbank' | 'blessur'
   | 'beiname';
 
+/**
+ * Was ein Fund im Hort eines Drachen ist (ADR 0038): ein Andenken (`HORTSTUECKE`), ein besonderes Fundstück des
+ * Gestüts (`BESONDERE_FUNDSTUECKE`, der Drache hat es gefunden) oder ein Glücksbringer (`GLUECKSBRINGER`).
+ */
+export type HortQuelle =
+  | { readonly art: 'andenken'; readonly id: HortstueckId }
+  | { readonly art: 'fundstueck'; readonly id: FundstueckId }
+  | { readonly art: 'gluecksbringer'; readonly id: GlueckId };
+
 export interface LebensbuchEintrag {
   readonly woche: number;
   readonly art: LebensbuchArt;
+  /** Der Eintrag, wie er geschrieben wurde (nur zum Anzeigen, nie ausgewertet). */
   readonly text: string;
   /** Bezug, z. B. Veranstaltungs-, Ei- oder Drachen-ID. */
   readonly bezug?: string;
+  /** Nur bei `art` `fundstueck`: was in den Hort kam. */
+  readonly hort?: HortQuelle;
 }
 
 /**
@@ -250,7 +263,8 @@ export interface Drache {
   readonly beiname?: BeinameId;
   readonly letzteVerpaarung: number | null;
   readonly letztesGelege: number | null;
-  readonly titel: readonly string[];
+  /** Errungene Titel als Kennung (Text: `titelName`), je Titel höchstens einmal. */
+  readonly titel: readonly DrachenTitel[];
   /** Nachzucht bei einem Halter (Status `halter`; bleibt nach dem Abschied als Herkunft erhalten). */
   readonly beiHalter?: HalterPlatz;
   /** Jungtier in der Kinderstube (vom Verlassen des Nests bis zur Entscheidung als Erwachsener, ADR 0012). */
@@ -844,13 +858,22 @@ export interface AuftragsStand {
   readonly letzteDeckanfrageWoche: number;
 }
 
+/**
+ * Titel eines Drachen (ADR 0038): Sieger einer Veranstaltung, Meister einer Liga und Disziplin oder Champion einer
+ * Disziplin. Gespeichert wird die Bedeutung, der Text entsteht beim Anzeigen (`titelName`).
+ */
+export type DrachenTitel =
+  | { readonly art: 'sieger'; readonly veranstaltungId: string }
+  | { readonly art: 'meister'; readonly liga: Liga; readonly disziplin: Disziplin }
+  | { readonly art: 'champion'; readonly disziplin: Disziplin };
+
 export interface AhnenEintrag {
   readonly drachenId: string;
   readonly name: string;
   readonly geschluepft: number;
   /** Woche des Abschieds. */
   readonly verabschiedet: number;
-  readonly titel: readonly string[];
+  readonly titel: readonly DrachenTitel[];
   readonly siege: number;
   /** Rahmen des Porträts nach Titeln. */
   readonly rahmen: 'holz' | 'silber' | 'gold';

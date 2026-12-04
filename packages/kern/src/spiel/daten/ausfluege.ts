@@ -7,6 +7,7 @@
  * Platzhalter in allen Texten (`AUSFLUG_PLATZHALTER`): `{name}` Rufname, `{er}`/`{Er}` (er/sie), `{ihn}` (ihn/sie),
  * `{ihm}` (ihm/ihr) nach dem Geschlecht des Drachen. Szenen mit `passtZu` kommen bei passenden Drachen öfter vor.
  */
+import type { HortstueckId } from './hortstuecke.ts';
 import type { ArtId } from '../../daten/referenz-aussehen.ts';
 import type { Beschaeftigung, Disziplin, EigenheitId, Jahreszeit, Lebensphase, Leistungsattribut } from '../typen.ts';
 import type { SpielArt } from './arten.ts';
@@ -84,8 +85,8 @@ export interface AusflugErgebnisDef {
   readonly gold?: number;
   /** Futter für so viel Gold (gespart, als Gold gutgeschrieben). */
   readonly futter?: number;
-  /** Fundstück fürs Lebensbuch („einen Bergkristall vom Geröllhang“). */
-  readonly fundstueck?: string;
+  /** Andenken für den Hort des Drachen (`HORTSTUECKE`, Lebensbuch). */
+  readonly fundstueck?: HortstueckId;
   /**
    * Besonderes Fundstück für die Vitrine (`BESONDERE_FUNDSTUECKE`): Es gehört dem Gestüt, nicht dem Drachen, und liegt danach
    * in der Truhe des Trophäenzimmers. Jedes gibt es nur einmal. Die Schatzsuchen vergeben es mit ihrer Grabung.
@@ -316,7 +317,7 @@ export const ALLTAGSSZENEN: readonly AusflugSzeneDef[] = [
         text: 'Einen anderen Weg suchen',
         ergebnis: {
           text: 'Der Umweg führt an einer verlassenen Köhlerhütte und einem Bach vorbei. Im Kies glitzert grünes Glas, und {name} trägt es stolz nach Hause.',
-          fundstueck: 'ein Stück grünes Bachglas aus dem Wald', bindung: 1, geruecht: 'koehlerin',
+          fundstueck: 'bachglas', bindung: 1, geruecht: 'koehlerin',
         },
       },
     ],
@@ -348,7 +349,7 @@ export const ALLTAGSSZENEN: readonly AusflugSzeneDef[] = [
       },
       {
         text: 'Muscheln suchen',
-        ergebnis: { text: 'Zwischen den Steinen findet ihr eine Muschel, die wie Perlmutt schimmert. {name} betrachtet sie lange.', fundstueck: 'eine schimmernde Muschel von der Küste', aufdecken: 0.3, bindung: 1 },
+        ergebnis: { text: 'Zwischen den Steinen findet ihr eine Muschel, die wie Perlmutt schimmert. {name} betrachtet sie lange.', fundstueck: 'kuestenmuschel', aufdecken: 0.3, bindung: 1 },
       },
     ],
   }),
@@ -447,7 +448,7 @@ export const ALLTAGSSZENEN: readonly AusflugSzeneDef[] = [
     wahl: [
       {
         text: 'Graben lassen und behalten',
-        ergebnis: { text: '{name} gräbt einen faustgroßen Bergkristall aus. Er bekommt einen Ehrenplatz in der Box.', fundstueck: 'einen Bergkristall vom Geröllhang', bindung: 1, stimmung: 1 },
+        ergebnis: { text: '{name} gräbt einen faustgroßen Bergkristall aus. Er bekommt einen Ehrenplatz in der Box.', fundstueck: 'bergkristall', bindung: 1, stimmung: 1 },
       },
       {
         text: 'Den Kristall dem Händler bringen',
@@ -462,7 +463,7 @@ export const ALLTAGSSZENEN: readonly AusflugSzeneDef[] = [
     wahl: [
       {
         text: 'Leise näher herangehen',
-        ergebnis: { text: 'Hinter den Kiefern schlägt kurz eine hölzerne Tür, dann bleibt es still. Die Dohle wirft {name} eine blanke Nadel aus Messing vor die Krallen.', fundstueck: 'eine kleine Messingnadel von der Einsiedelei', bindung: 1.5, aufdecken: 0.3 },
+        ergebnis: { text: 'Hinter den Kiefern schlägt kurz eine hölzerne Tür, dann bleibt es still. Die Dohle wirft {name} eine blanke Nadel aus Messing vor die Krallen.', fundstueck: 'messingnadel', bindung: 1.5, aufdecken: 0.3 },
       },
       {
         text: 'Vom Ufer aus grüßen',
@@ -482,7 +483,7 @@ export const ALLTAGSSZENEN: readonly AusflugSzeneDef[] = [
       },
       {
         text: 'Im Schutt stöbern',
-        ergebnis: { text: 'Unter dem Schutt liegt eine alte Münze mit einem Drachenkopf. {name} hat sie mit der Schnauze freigeschoben.', gold: 8, fundstueck: 'eine alte Münze mit Drachenkopf aus den Ruinen' },
+        ergebnis: { text: 'Unter dem Schutt liegt eine alte Münze mit einem Drachenkopf. {name} hat sie mit der Schnauze freigeschoben.', gold: 8, fundstueck: 'drachenmuenze' },
       },
     ],
   }),
@@ -502,7 +503,7 @@ export const ALLTAGSSZENEN: readonly AusflugSzeneDef[] = [
         text: 'Abzeichnen und weiterziehen',
         ergebnis: {
           text: 'Du zeichnest Bild und Inschrift ab. Zu Hause liest du sie in Ruhe: Sie erzählt vom Helm des letzten Drachenreiters, der unter der Burg liegen soll. {name} schaut das Blatt oft an.',
-          fundstueck: 'eine Zeichnung des Drachenmosaiks aus der Burg', bindung: 1, geruecht: 'drachenreiter',
+          fundstueck: 'mosaikzeichnung', bindung: 1, geruecht: 'drachenreiter',
         },
       },
     ],
@@ -548,7 +549,7 @@ export const ALLTAGSSZENEN: readonly AusflugSzeneDef[] = [
       },
       {
         text: 'In die Kapelle blicken',
-        ergebnis: { text: 'Der Wind streicht durch die leeren Bögen, doch die Glocke rührt sich nicht, und feiner Reif liegt auf den Steinen. {name} findet ein glattes Stück Kupfer.', fundstueck: 'ein Stück grünes Kupfer aus der Burgkapelle', bindung: 1, geruecht: 'glocke' },
+        ergebnis: { text: 'Der Wind streicht durch die leeren Bögen, doch die Glocke rührt sich nicht, und feiner Reif liegt auf den Steinen. {name} findet ein glattes Stück Kupfer.', fundstueck: 'gruenesKupfer', bindung: 1, geruecht: 'glocke' },
       },
     ],
   }),
@@ -580,7 +581,7 @@ export const ALLTAGSSZENEN: readonly AusflugSzeneDef[] = [
         text: 'Landen und nachsehen',
         ergebnis: {
           text: 'Im Horst liegt eine riesige Schuppe, älter als jeder Stein. Hier oben muss noch ein uralter Wilddrache leben. {name} schnuppert lange daran.',
-          fundstueck: 'eine riesige alte Drachenschuppe vom Wolkenkamm', aufdecken: 0.3, bindung: 1, geruecht: 'wilddrache',
+          fundstueck: 'alteDrachenschuppe', aufdecken: 0.3, bindung: 1, geruecht: 'wilddrache',
         },
       },
       {
@@ -645,7 +646,7 @@ export const ALLTAGSSZENEN: readonly AusflugSzeneDef[] = [
         text: 'Am Strand nach Treibgut suchen',
         ergebnis: {
           text: 'Am Strand liegt eine alte Flaschenpost. Vom Zettel ist nur ein Satz über die Sandbank an der Küste zu lesen. Die grüne Flasche ist wunderschön.',
-          fundstueck: 'eine Flaschenpost von den Nebelinseln', gold: 5, stimmung: 1, geruecht: 'flaschenpost',
+          fundstueck: 'flaschenpost', gold: 5, stimmung: 1, geruecht: 'flaschenpost',
         },
       },
     ],

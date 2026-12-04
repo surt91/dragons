@@ -23,9 +23,14 @@ import { pruefeGenom } from '../genetik/genom.ts';
 import { genschema, leseGenschema, mitAusfuehrlichenGenomen, mitKompaktenGenomen } from './speicherform.ts';
 import { jeDisziplin } from './grundlagen.ts';
 import { GEBAEUDE } from './daten/wirtschaft.ts';
+import { GEGENSTAENDE, GERUECHTE } from './daten/abenteuer.ts';
+import { GLUECKSBRINGER } from './daten/gluecksbringer.ts';
+import { HORTSTUECKE } from './daten/hortstuecke.ts';
+import { AUSFLUG_SZENEN } from './daten/schatzsuchen.ts';
+import { BESONDERE_FUNDSTUECKE } from './daten/trophaeenzimmer.ts';
 import { SCHWIERIGKEITEN } from './daten/schwierigkeit.ts';
 import { GRUENDUNGSWEG_NAME, WAPPEN_FARBEN, WAPPEN_SYMBOLE } from './daten/gruendung.ts';
-import { DISZIPLINEN, type Drache, type GebaeudeId, SPIELSTAND_VERSION, type Spielstand, Spielfehler } from './typen.ts';
+import { DISZIPLINEN, type Drache, type GebaeudeId, type HortQuelle, SPIELSTAND_VERSION, type Spielstand, Spielfehler } from './typen.ts';
 
 const FORMAT = 'drachengestuet-spielstand';
 
@@ -91,7 +96,7 @@ export function deserialisiere(text: string, migrationen: Readonly<Record<number
   if (huelle.genschema === undefined) throw new Spielfehler('ungueltigerSpielstand', 'Dem Spielstand fehlt das Genschema.');
   const ausfuehrlich = mitAusfuehrlichenGenomen(huelle.stand, leseGenschema(huelle.genschema)) as Roh;
   let stand = migriere(ausfuehrlich, migrationen) as unknown as Spielstand;
-  stand = ergaenzeAufzaehlungen(stand);
+  stand = ohneUnbekannteIds(ergaenzeAufzaehlungen(stand));
   // Ein unbekannter Grad (etwa aus einer neueren Fassung) lädt nicht.
   if (!Object.hasOwn(SCHWIERIGKEITEN, stand.schwierigkeit)) {
     throw new Spielfehler('ungueltigerSpielstand', `Unbekannter Schwierigkeitsgrad „${String(stand.schwierigkeit)}“.`);
@@ -145,4 +150,63 @@ export function ergaenzeAufzaehlungen(stand: Spielstand): Spielstand {
   const mitGebaeuden = fehlend.length === 0 ? stand.gebaeude
     : { ...stand.gebaeude, ...Object.fromEntries(fehlend.map((g) => [g, GEBAEUDE[g].start])) } as Record<GebaeudeId, number>;
   return { ...stand, drachen, markt: { ...stand.markt, angebot }, gebaeude: mitGebaeuden };
+}
+
+/**
+ * Regel für Unbekanntes beim Laden (ADR 0038), Teil „still weglassen“: IDs, die nur Erinnerung oder Besitz ohne
+ * eigene Folgen sind, fallen weg, wenn ihr Katalog sie nicht mehr kennt (etwa eine gestrichene Szene oder ein
+ * umbenanntes Andenken). Betroffen: erlebte Szenen, Gerüchte und Gegenstände (`stand.ausfluege`), besondere
+ * Fundstücke des Gestüts, Glücksbringer und die Hort-Kennung im Lebensbuch (der Text des Eintrags bleibt). Was den
+ * Stand unspielbar machte (Genome, Wappen, Grad, Startweg), ist dagegen ein Fehler (`deserialisiere`). Liefert
+ * denselben Stand, wenn nichts unbekannt ist.
+ */
+export function ohneUnbekannteIds(stand: Spielstand): Spielstand {
+  const szenen = bekannteSzenen();
+  const a = stand.ausfluege;
+  const erlebtUnbekannt = Object.keys(a.erlebt).filter((id) => !szenen.has(id));
+  const geruechte = a.geruechte.filter((g) => Object.hasOwn(GERUECHTE, g));
+  const gegenstaende = a.gegenstaende.filter((g) => Object.hasOwn(GEGENSTAENDE, g));
+  const ausfluege = erlebtUnbekannt.length === 0 && geruechte.length === a.geruechte.length && gegenstaende.length === a.gegenstaende.length ? a : {
+    ...a, geruechte, gegenstaende,
+    erlebt: Object.fromEntries(Object.entries(a.erlebt).filter(([id]) => szenen.has(id))),
+  };
+  const z = stand.trophaeenzimmer;
+  const fundstuecke = z.fundstuecke.filter((f) => Object.hasOwn(BESONDERE_FUNDSTUECKE, f.id));
+  const vitrine = z.vitrine.filter((v) => Object.hasOwn(BESONDERE_FUNDSTUECKE, v.stueck));
+  const zimmer = fundstuecke.length === z.fundstuecke.length && vitrine.length === z.vitrine.length ? z : { ...z, fundstuecke, vitrine };
+  const ex = stand.expeditionen;
+  const exGlueck = ex.gluecksbringer?.filter((g) => Object.hasOwn(GLUECKSBRINGER, g));
+  const expeditionen = exGlueck === undefined || exGlueck.length === ex.gluecksbringer?.length ? ex : { ...ex, gluecksbringer: exGlueck };
+  let drachenGeaendert = false;
+  const drachen = Object.fromEntries(Object.entries(stand.drachen).map(([id, d]) => {
+    const glueck = d.gluecksbringer?.filter((g) => Object.hasOwn(GLUECKSBRINGER, g));
+    const lebensbuch = d.lebensbuch.some((e) => e.hort && !hortBekannt(e.hort))
+      ? d.lebensbuch.map((e) => {
+        if (!e.hort || hortBekannt(e.hort)) return e;
+        const { hort: _weg, ...rest } = e;
+        return rest;
+      })
+      : d.lebensbuch;
+    if (lebensbuch === d.lebensbuch && (glueck === undefined || glueck.length === d.gluecksbringer?.length)) return [id, d];
+    drachenGeaendert = true;
+    return [id, { ...d, lebensbuch, ...(glueck ? { gluecksbringer: glueck } : {}) }];
+  }));
+  if (ausfluege === a && zimmer === z && expeditionen === ex && !drachenGeaendert) return stand;
+  return { ...stand, ausfluege, trophaeenzimmer: zimmer, expeditionen, drachen };
+}
+
+let SZENEN_IDS: ReadonlySet<string> | null = null;
+
+function bekannteSzenen(): ReadonlySet<string> {
+  SZENEN_IDS ??= new Set(AUSFLUG_SZENEN.map((x) => x.id));
+  return SZENEN_IDS;
+}
+
+function hortBekannt(q: HortQuelle): boolean {
+  switch (q.art) {
+    case 'andenken': return Object.hasOwn(HORTSTUECKE, q.id);
+    case 'fundstueck': return Object.hasOwn(BESONDERE_FUNDSTUECKE, q.id);
+    case 'gluecksbringer': return Object.hasOwn(GLUECKSBRINGER, q.id);
+    default: return q satisfies never;
+  }
 }

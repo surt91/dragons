@@ -25,6 +25,7 @@ import {
 } from './typen.ts';
 import { abwesenheitsGrund } from './unterwegs.ts';
 import { ehrenplatz } from './wettbewerb-einheit.ts';
+import { goldenerTitel, titelName } from './titel.ts';
 
 // ---------------------------------------------------------------- Bindung
 
@@ -363,11 +364,11 @@ export function schickeInRuhestand(stand: Spielstand, drachenId: string): Spiels
 }
 
 /**
- * Rahmen des Porträts: Gold für Champions, Meister und Sieger in der Regional- oder Königlichen Liga
- * (aus Version 3: Sieger eines Sommerturniers), Silber für Sieger, sonst Holz.
+ * Rahmen des Porträts: Gold für Champions, Meister und Sieger in der Regional- oder Königlichen Liga, Silber für
+ * Sieger, sonst Holz.
  */
 function rahmen(d: Drache, siege: number, hoheSiege: number): AhnenEintrag['rahmen'] {
-  if (hoheSiege > 0 || d.titel.some((t) => t.startsWith('Champion') || t.includes('meister') || t.includes('Meister') || t.startsWith('Sieger Sommer'))) return 'gold';
+  if (hoheSiege > 0 || d.titel.some(goldenerTitel)) return 'gold';
   return siege > 0 || d.titel.length > 0 ? 'silber' : 'holz';
 }
 
@@ -453,7 +454,7 @@ export function abschiedInfo(stand: Spielstand, briefId: string): AbschiedInfo {
     geschluepft: d.geschluepft,
     verabschiedet,
     siege,
-    drachenTitel: eintrag?.titel ?? d.titel,
+    drachenTitel: (eintrag?.titel ?? d.titel).map(titelName),
     nachkommen,
     rahmen: eintrag?.rahmen ?? null,
     istEigener: brief.halterId === undefined,

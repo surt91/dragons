@@ -13,7 +13,7 @@ import {
 } from '../../src/index.ts';
 import { erzeugeWildDrache } from '../../src/spiel/erzeugung.ts';
 import { standardErbgang } from '../../src/spiel/standard.ts';
-import { GEN_KATALOG, erbweise } from '../../src/index.ts';
+import { GEN_KATALOG, erbweise, titelName } from '../../src/index.ts';
 import { OHNE_GRAD, aendereDrache, fuegeTierHinzu, leeresGestuet, tiefFrieren } from './hilfen.ts';
 
 /** Erste Woche ab `ab` mit einer Veranstaltung der Disziplin. */
@@ -572,16 +572,16 @@ describe('Starts und Nennungen je Festtag', () => {
       if (e.ergebnis.platz === 1) siege++;
       if (r.meisterschaft) {
         expect(e.ergebnis).toMatchObject({ platz: 1, meisterschaft: true, preisgeld: Math.round(190 * 1.5) });
-        expect(t.drachen[stark.id]!.titel).toContain('Dorfmeister im Rennen');
+        expect(t.drachen[stark.id]!.titel.map(titelName)).toContain('Dorfmeister im Rennen');
         expect(t.post.at(-1)!.text).toMatch(/Dorfmeister im Rennen/);
         expect(pokale(t).at(-1)).toMatchObject({ meisterschaft: true });
       }
     }
     expect(siege).toBe(4);
-    expect(t.drachen[stark.id]!.titel).toContain('Champion Rennen');
-    expect(t.drachen[stark.id]!.titel).toContain('Dorfmeister im Rennen');
+    const titel = t.drachen[stark.id]!.titel.map(titelName);
+    expect(titel).toContain('Champion Rennen');
+    expect(titel).toContain('Dorfmeister im Rennen');
     // Titel ohne Jahr, jeder höchstens einmal (Spieltest 2, Nr. 20)
-    const titel = t.drachen[stark.id]!.titel;
     expect(titel.filter((x) => /Jahr/.test(x))).toEqual([]);
     expect(new Set(titel).size).toBe(titel.length);
   });

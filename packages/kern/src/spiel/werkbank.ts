@@ -159,7 +159,7 @@ function stelleFertig(stand: Spielstand, id: RezeptId, drachenId: string | undef
       const r = nimmFundstueckAuf(s, e.fundstueck, drachenId ?? '');
       s = r.stand;
       const d = drachenId ? s.drachen[drachenId] : undefined;
-      if (d) s = mitDrache(s, mitLebensbuch(d, { woche: s.woche, art: 'fundstueck', text: `An der Werkbank gefasst: ${ergebnisName(e)}.`, bezug: `rezept:${id}` }));
+      if (d) s = mitDrache(s, mitLebensbuch(d, { woche: s.woche, art: 'fundstueck', text: `An der Werkbank gefasst: ${ergebnisName(e)}.`, bezug: `rezept:${id}`, hort: { art: 'fundstueck', id: e.fundstueck } }));
       break;
     }
     case 'bannstueck': {

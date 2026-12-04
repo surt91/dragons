@@ -5,7 +5,9 @@
  */
 import { describe, expect, it } from 'vitest';
 import {
-  AELTESTE_LADBARE_VERSION, ANLAGEN, DISZIPLINEN, GEBAEUDE, SPIELSTAND_VERSION, type Spielstand, Spielfehler, urkundeVon, deserialisiere, haltInfo, pruefeWeiter, serialisiere, weiter,
+  AELTESTE_LADBARE_VERSION, ANLAGEN, AUSFLUG_SZENEN, BEINAMEN, BESONDERE_FUNDSTUECKE, DISZIPLINEN, EXPEDITIONEN, GEBAEUDE, GEGENSTAENDE,
+  GERUECHTE, GLUECKSBRINGER, HORTSTUECKE, REZEPTE, SPIELSTAND_VERSION, type Spielstand, Spielfehler, TECHNIKEN, urkundeVon, deserialisiere,
+  haltInfo, pruefeWeiter, serialisiere, titelName, veranstaltung, weiter,
 } from '../../src/index.ts';
 
 // Der Kern kennt keine Node-Typen; die zwei Dateifunktionen reichen hier.
@@ -105,4 +107,65 @@ describe('Eingefrorene Spielstände', () => {
     for (const g of Object.keys(GEBAEUDE) as (keyof typeof GEBAEUDE)[]) expect(Number.isInteger(s.gebaeude[g])).toBe(true);
     for (const a of ANLAGEN) expect(s.gebaeude[a]).toBe(GEBAEUDE[a].start);
   });
+
+  it.each(VERSIONEN)('Version %i: jede gespeicherte ID kennt der heutige Katalog (Umbenennen fällt hier auf, ADR 0038)', (version) => {
+    const roh = JSON.parse(lies(version)).stand as Spielstand;
+    const fehlt: string[] = [];
+    const pruefe = (wo: string, ids: Iterable<string>, katalog: object | ReadonlySet<string>): void => {
+      for (const id of ids) {
+        const da = katalog instanceof Set ? katalog.has(id) : Object.hasOwn(katalog, id);
+        if (!da) fehlt.push(`${wo}: ${id}`);
+      }
+    };
+    pruefe('Szene', Object.keys(roh.ausfluege.erlebt), new Set(AUSFLUG_SZENEN.map((x) => x.id)));
+    pruefe('Gerücht', roh.ausfluege.geruechte, GERUECHTE);
+    pruefe('Gegenstand', roh.ausfluege.gegenstaende, GEGENSTAENDE);
+    pruefe('Gebäude', Object.keys(roh.gebaeude), GEBAEUDE);
+    pruefe('Fundstück', roh.trophaeenzimmer.fundstuecke.map((f) => f.id), BESONDERE_FUNDSTUECKE);
+    pruefe('Expedition', Object.keys(roh.expeditionen.erlebt), EXPEDITIONEN);
+    pruefe('Rezept', Object.keys(roh.werkbank.gefertigt), REZEPTE);
+    for (const d of Object.values(roh.drachen)) {
+      pruefe('Technik', Object.keys(d.techniken ?? {}), TECHNIKEN);
+      pruefe('Glücksbringer', d.gluecksbringer ?? [], GLUECKSBRINGER);
+      if (d.beiname) pruefe('Beiname', [d.beiname], BEINAMEN);
+      for (const e of d.lebensbuch) {
+        if (!e.hort) continue;
+        const katalog = { andenken: HORTSTUECKE, fundstueck: BESONDERE_FUNDSTUECKE, gluecksbringer: GLUECKSBRINGER }[e.hort.art];
+        pruefe(`Hort (${e.hort.art})`, [e.hort.id], katalog);
+      }
+      for (const t of d.titel) {
+        try {
+          titelName(t);
+        } catch {
+          fehlt.push(`Titel: ${JSON.stringify(t)}`);
+        }
+      }
+    }
+    for (const e of roh.wettbewerb.ergebnisse) {
+      try {
+        veranstaltung(e.veranstaltungId);
+      } catch {
+        fehlt.push(`Veranstaltung: ${e.veranstaltungId}`);
+      }
+    }
+    expect(fehlt).toEqual([]);
+  });
+
+  it.each(VERSIONEN)('Version %i: Unbekanntes, das nur Erinnerung ist, fällt beim Laden still weg (ADR 0038)', (version) => {
+    const sauber = deserialisiere(lies(version));
+    const huelle = JSON.parse(lies(version));
+    const st = huelle.stand;
+    st.ausfluege.erlebt['gestrichene-szene'] = { anzahl: 1, ersteWoche: 0, ersterDrache: 'D1', gewaehlt: [] };
+    st.ausfluege.geruechte.push('gestrichenesGeruecht');
+    st.ausfluege.gegenstaende.push('gestrichenerGegenstand');
+    st.trophaeenzimmer.fundstuecke.push({ id: 'gestrichenesFundstueck', woche: 0, drachenId: 'D1' });
+    const id = Object.keys(st.drachen)[0]!;
+    st.drachen[id].lebensbuch.push({ woche: 0, art: 'fundstueck', text: 'Fand etwas.', hort: { art: 'andenken', id: 'gestrichen' } });
+    const geladen = deserialisiere(JSON.stringify(huelle));
+    expect(geladen.ausfluege).toEqual(sauber.ausfluege);
+    expect(geladen.trophaeenzimmer).toEqual(sauber.trophaeenzimmer);
+    expect(geladen.drachen[id]!.lebensbuch.at(-1)).toEqual({ woche: 0, art: 'fundstueck', text: 'Fand etwas.' });
+    expect(deserialisiere(serialisiere(geladen))).toEqual(geladen);
+  });
+
 });

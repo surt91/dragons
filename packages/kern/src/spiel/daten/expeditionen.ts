@@ -9,6 +9,7 @@
  * `EXPEDITION` und dem Eintrag (`probe`). Inhalte, Namen, Texte, Kosten und Schwellen sind vorläufig und vom
  * Auftraggeber abzunehmen.
  */
+import type { HortstueckId } from './hortstuecke.ts';
 import type { ExpeditionsGuete, Lebensphase, Leistungsattribut } from '../typen.ts';
 import type { GegenstandId, GeruechtId } from './abenteuer.ts';
 import type { AusflugVoraussetzung, AusflugszielId, WesenZug } from './ausfluege.ts';
@@ -39,8 +40,8 @@ export interface ExpeditionErfolgDef {
 export interface ExpeditionZugabeDef {
   /** Satz, der im Brief der Rückkehr dazukommt. */
   readonly text: string;
-  /** Andenken für den Hort des Drachen (Lebensbuch). */
-  readonly fundstueck?: string;
+  /** Andenken für den Hort des Drachen (`HORTSTUECKE`, Lebensbuch). */
+  readonly fundstueck?: HortstueckId;
   readonly gluecksbringer?: GlueckId;
 }
 
@@ -153,7 +154,7 @@ export const EXPEDITIONEN = {
       text: 'Ganz oben, wo das Eis blau wird, wuchs eine Blüte aus Eis. {name} hat sie vorsichtig gelöst. Sie schmilzt nicht.',
       bindung: 4, besonderesFundstueck: 'gletscherkristall',
     },
-    glanz: { text: 'Am Rand des Gletschers lag eine Schuppe aus blauem Eis. {name} hat sie für den Hort mitgenommen.', fundstueck: 'eine Schuppe aus blauem Eis vom Himmelsgletscher' },
+    glanz: { text: 'Am Rand des Gletschers lag eine Schuppe aus blauem Eis. {name} hat sie für den Hort mitgenommen.', fundstueck: 'eisschuppe' },
     misserfolg: 'Dichter Nebel lag über dem blauen Eis, ohne Sicht fliegt niemand über Spalten. {name} trägt mich sicher heim – mit klarer Luft holen wir das nach.',
   },
   // Muster eines Wildfangs (Wunsch des Auftraggebers vom 2026-11-17: „Wildfänge zu fangen kann auch einen Drachen
@@ -169,7 +170,7 @@ export const EXPEDITIONEN = {
       text: 'Der junge Wyvern ist uns bis zum Boot gefolgt und kam mit. Noch ist er scheu, aber an {name} hält er sich.',
       bindung: 3, wildfang: { art: 'wyvern', alterWochen: 18 },
     },
-    glanz: { text: 'Am Abend tanzten die Wyvern im Wind. {name} hat eine Feder ihres Kamms gefunden.', fundstueck: 'eine Kammfeder eines wilden Wyvern' },
+    glanz: { text: 'Am Abend tanzten die Wyvern im Wind. {name} hat eine Feder ihres Kamms gefunden.', fundstueck: 'wyvernfeder' },
     misserfolg: 'Die Herde hat uns früh gewittert und wich aufs offene Meer aus. {name} ist müde vom weiten Flug, doch die Inseln laufen uns nicht davon.',
   },
 } as const satisfies Readonly<Record<string, ExpeditionDef>>;

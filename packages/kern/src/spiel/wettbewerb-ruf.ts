@@ -13,7 +13,8 @@ import {
 import { mitLebensbuch } from './drachenleben.ts';
 import { type Festtag, type Veranstaltung, festtag, ligaImDativ } from './festtage.ts';
 import { phaenotypVon, rennklasseVon } from './grundlagen.ts';
-import { type Disziplin, type Drache, type Liga, type Spielstand } from './typen.ts';
+import { type Disziplin, type Drache, type DrachenTitel, type Liga, type Spielstand } from './typen.ts';
+import { championName, hatTitel } from './titel.ts';
 import { ehrenplatz } from './wettbewerb-einheit.ts';
 
 // ---------------------------------------------------------------- Liga-Modus, Klassen & Gebühren
@@ -186,30 +187,14 @@ export function istMeistersieg(e: { readonly meisterschaft: boolean; readonly pl
   return e.meisterschaft && ehrenplatz(e) === 1;
 }
 
-/** Championtitel einer Disziplin, z. B. „Champion Schau“. */
-export function championName(disziplin: Disziplin): string {
-  return `Champion ${DISZIPLIN_NAMEN[disziplin]}`;
-}
-
-/**
- * Meistertitel einer Liga und Disziplin, z. B. „Dorfmeister im Rennen“, „Regionalmeister in der Schau“. Ohne Jahr
- * (Spieltest 2, Nr. 20): Wann er errungen wurde, steht im Lebensbuch und in der Laufbahn.
- */
-export function meistertitel(liga: Liga, disziplin: Disziplin): string {
-  return `${LIGEN[liga].meister} ${ARTIKEL[DISZIPLIN[disziplin].genus].imDativ} ${DISZIPLIN_NAMEN[disziplin]}`;
-}
-
-/** Trägt einen Titel ein, den der Drache noch nicht trägt (Titel stehen ohne Jahr, ein zweiter Sieg ändert nichts). */
-export function mitTitel(d: Drache, titel: string): Drache {
-  return d.titel.includes(titel) ? d : { ...d, titel: [...d.titel, titel] };
-}
+export { championName, meistertitel, mitTitel } from './titel.ts';
 
 /**
  * Trägt den Championtitel einer Disziplin ein, wenn der Drache mit `siege` Siegen die Schwelle erreicht (`istChampion`)
  * und ihn noch nicht trägt. Für Siege im Feld und für den Ligapokal (`ehreGestuete`, ADR 0033).
  */
 export function mitChampiontitel(d: Drache, disziplin: Disziplin, siege: number, woche: number): Drache {
-  const champion = championName(disziplin);
-  if (!istChampion(siege) || d.titel.includes(champion)) return d;
-  return mitLebensbuch({ ...d, titel: [...d.titel, champion] }, { woche, art: 'titel', text: `Titel: ${champion} nach ${siege} Siegen.` });
+  const champion: DrachenTitel = { art: 'champion', disziplin };
+  if (!istChampion(siege) || hatTitel(d, champion)) return d;
+  return mitLebensbuch({ ...d, titel: [...d.titel, champion] }, { woche, art: 'titel', text: `Titel: ${championName(disziplin)} nach ${siege} Siegen.` });
 }

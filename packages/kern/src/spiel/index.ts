@@ -1,5 +1,6 @@
 /** Öffentliche API des Spielzustands (Langzeit-Slice). Übersicht: README.md in diesem Ordner. */
 export * from './typen.ts';
+export { HORTSTUECKE, HORTSTUECK_IDS, type HortstueckId, type HortstueckDef } from './daten/hortstuecke.ts';
 export { FUTTER, BEDARF, AUFNAHME, TRAINING, LEBENSPHASEN, AUFZUCHT, BRUT, BRUT_MODI, type BrutModus, type BrutModusDef, type FutterDef } from './daten/aufzucht.ts';
 export {
   START, KOSTEN, RUF, GEBAEUDE, KONTOR_VERKAUFSBONUS, GERAETE, PIGMENT_LOCI, MUSTER_LOCI, SKELETT_LOCI, ELEMENT_LOCI, WESEN_LOCI, GERAET_LOCI,
@@ -259,6 +260,7 @@ export {
   zielfuehrung, zielwind, zielscheiben, type Zielschiessaufgabe, type Zielfuehrung, type Zielwind, type Zielscheibe,
 } from './zielschiessen.ts';
 export { archiviereDrachen, verdichteLebensbuch } from './archiv.ts';
+export { titelName, hatTitel, gleicherTitel, goldenerTitel } from './titel.ts';
 export {
   besterCoach, pruefeStart, bereiteStartVor, startvorbereitung, werteStartAus, werteTurnierRundeAus, gestundeteGebuehr, nennungen, pruefeSelbstFuehren,
   pruefeFuehrung, setzeFuehrung, startzahlenSichtbar, festtagNennbar, offenerSelbstStart, offeneSelbstStarts, belegtNennung, einerJeGestuet,
@@ -338,7 +340,7 @@ export {
 export { stellwerte, startgeld, preisNachGrad, futterpreis, gegnerStaerke, gegnerFuehrungHoechstens, type GegnerStaerke } from './stellwerte.ts';
 export {
   sichtbareInfo, artmass, zuchtnotizbuch, bekannteGenotypen, prognose, fuenfStufen, NOTIZBUCH_LOCI, PROGNOSE_LOCI, hatGeraet,
-  wissenschaftlerStufe, bekannteGeraete, genGeraete, phaenotypLabel, verdecktIm, auspraegungImTier, hortInfo, type AuspraegungArt,
+  wissenschaftlerStufe, bekannteGeraete, genGeraete, phaenotypLabel, verdecktIm, auspraegungImTier, hortInfo, hortName, type AuspraegungArt,
   type HortGroesse, type HortInfo,
   type SichtbareInfo, type WertAnzeige, type TraegerAnzeige, type BekannterGenotyp, type Prognose, type LocusPrognose,
   type Verweis, type BindungsAnzeige, type EigenheitAnzeige,

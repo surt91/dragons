@@ -17,6 +17,7 @@
  *   Drachen, seinen passenden Wesenszügen, der gewählten Dauer und den früheren Versuchen (`EXPEDITION`).
  * - **Scheitern ist nie endgültig:** Der Drache kommt erschöpft zurück, und der nächste Versuch ist leichter.
  */
+import { HORTSTUECKE } from './daten/hortstuecke.ts';
 import { ATTRIBUTE } from '../daten/attribute.ts';
 import { trageEin } from '../abstammung.ts';
 import { ABENTEUER_TEXTE, GEGENSTAENDE, type GegenstandId } from './daten/abenteuer.ts';
@@ -428,15 +429,16 @@ function kehreZurueck(stand: Spielstand, u: LaufendeExpedition, d0: Drache): { s
     if (f.besonderesFundstueck) {
       const r = nimmFundstueckAuf(s, f.besonderesFundstueck, d.id);
       s = r.stand;
-      if (r.neu) d = mitLebensbuch(d, { woche: s.woche, art: 'fundstueck', text: `Fand ${BESONDERE_FUNDSTUECKE[f.besonderesFundstueck].name}.`, bezug: `expedition:${id}` });
+      if (r.neu) d = mitLebensbuch(d, { woche: s.woche, art: 'fundstueck', text: `Fand ${BESONDERE_FUNDSTUECKE[f.besonderesFundstueck].name}.`, bezug: `expedition:${id}`, hort: { art: 'fundstueck', id: f.besonderesFundstueck } });
       folgen.push(r.zeile);
     }
     if (guete === 'glaenzend') {
       const z: ExpeditionZugabeDef = def.glanz;
       zugabe = z.text;
       if (z.fundstueck) {
-        d = mitLebensbuch(d, { woche: s.woche, art: 'fundstueck', text: `Fand ${z.fundstueck}.`, bezug: `expedition:${id}` });
-        folgen.push(fuelleText(EXPEDITION_TEXTE.hort, null, { fundstueck: z.fundstueck }));
+        const andenken = HORTSTUECKE[z.fundstueck].text;
+        d = mitLebensbuch(d, { woche: s.woche, art: 'fundstueck', text: `Fand ${andenken}.`, bezug: `expedition:${id}`, hort: { art: 'andenken', id: z.fundstueck } });
+        folgen.push(fuelleText(EXPEDITION_TEXTE.hort, null, { fundstueck: andenken }));
       }
       if (z.gluecksbringer) {
         const r = nimmGluecksbringerAuf(mitDrache(s, d), z.gluecksbringer, d.id);

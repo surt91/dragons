@@ -318,7 +318,7 @@ describe('Lebensdauer, Ruhestand, Abschied', () => {
     s = greis.stand;
     const d = s.drachen[greis.id]!;
     const ende = lebensendeAlter(d);
-    s = aendereDrache(s, greis.id, { geschluepft: s.woche - ende + 1, titel: ['Sieger Dorfschau, Jahr 1'] });
+    s = aendereDrache(s, greis.id, { geschluepft: s.woche - ende + 1, titel: [{ art: 'sieger' as const, veranstaltungId: 'J1-W2-dorf-schau' }] });
     expect(lebensphase(s.drachen[greis.id]!, s.woche)).toBe('alt');
     const r = beendeWoche(s);
     const nach = r.stand.drachen[greis.id]!;
@@ -326,7 +326,7 @@ describe('Lebensdauer, Ruhestand, Abschied', () => {
     expect(nach.lebensbuch.at(-1)).toMatchObject({ art: 'abschied' });
     expect(r.bericht.ereignisse.some((e) => e.art === 'abschied' && e.drachenId === greis.id)).toBe(true);
     expect(r.stand.post.some((b) => b.art === 'abschied' && b.drachenId === greis.id)).toBe(true);
-    expect(ahnengalerie(r.stand)).toEqual([expect.objectContaining({ drachenId: greis.id, rahmen: 'silber', titel: ['Sieger Dorfschau, Jahr 1'] })]);
+    expect(ahnengalerie(r.stand)).toEqual([expect.objectContaining({ drachenId: greis.id, rahmen: 'silber', titel: [{ art: 'sieger' as const, veranstaltungId: 'J1-W2-dorf-schau' }] })]);
     expect(eigeneDrachen(r.stand)).toHaveLength(0);
     expect(sichtbareInfo(r.stand, greis.id).status).toBe('verabschiedet');
     expect(LEBEN.altMinJahre).toBe(20);
@@ -530,7 +530,7 @@ describe('Abschiedsszene und Option „Ohne Abschied“', () => {
     s = greis.stand;
     const d = s.drachen[greis.id]!;
     const ende = lebensendeAlter(d);
-    s = aendereDrache(s, greis.id, { geschluepft: s.woche - ende + 1, titel: ['Dorfmeister Schau'] });
+    s = aendereDrache(s, greis.id, { geschluepft: s.woche - ende + 1, titel: [{ art: 'meister' as const, liga: 'dorf' as const, disziplin: 'schau' as const }] });
     const nach = beendeWoche(s).stand;
     const brief = nach.post.find((b) => b.art === 'abschied' && b.drachenId === greis.id)!;
     expect(brief).toBeDefined();
@@ -538,7 +538,7 @@ describe('Abschiedsszene und Option „Ohne Abschied“', () => {
     expect(info.drachenId).toBe(greis.id);
     expect(info.istEigener).toBe(true);
     expect(info.rahmen).toBe('gold');
-    expect(info.drachenTitel).toEqual(['Dorfmeister Schau']);
+    expect(info.drachenTitel).toEqual(['Dorfmeister in der Schau']);
     expect(info.alterJahre).toBeGreaterThanOrEqual(25);
     expect(info.aussehen).toBeDefined();
   });

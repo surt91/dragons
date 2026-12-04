@@ -3,7 +3,7 @@
   Drachen (Rahmen nach Titeln, Lebensbuch zum Nachlesen). Die Rivalen stehen seit ADR 0030 im Aktenschrank.
 -->
 <script lang="ts">
-  import { type LocusId, ahnengalerie, zuchtnotizbuch } from '@drachen/kern';
+  import { type LocusId, ahnengalerie, titelName, zuchtnotizbuch } from '@drachen/kern';
   import type { NotizbuchReiter } from '../lib/fenster.ts';
   import Fenster from './Fenster.svelte';
   import Info from '../lib/komponenten/Info.svelte';
@@ -78,7 +78,7 @@
         <li class="ahne {a.rahmen}">
           <strong>{a.name}</strong>
           <span class="klein">{datumText(a.geschluepft).split(' · ')[0]} – {datumText(a.verabschiedet).split(' · ')[0]}</span>
-          <span class="klein">{a.siege} Siege{a.titel.length ? ` · ${a.titel.join(', ')}` : ''}</span>
+          <span class="klein">{a.siege} Siege{a.titel.length ? ` · ${a.titel.map(titelName).join(', ')}` : ''}</span>
           <button class="knopf leise klein" type="button" onclick={() => oberflaeche.oeffne({ art: 'steckbrief', drachenId: a.drachenId, reiter: 'lebensbuch' })}>Lebensbuch</button>
         </li>
       {/each}

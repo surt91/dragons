@@ -9,6 +9,7 @@ import {
   festtageImJahr, gegnerfeld, kalender, pruefeStart, sichtbareInfo, stellePersonalEin, technikInfo,
   veranstaltungFuer, werteStartAus, zielwerteVon, zielGewichte, zielfuehrung, zielschiessAufgabe, zielwert, zielwind,
 } from '../../src/index.ts';
+import { titelName } from '../../src/index.ts';
 import { OHNE_GRAD, aendereDrache, fuegeTierHinzu, leeresGestuet, reich } from './hilfen.ts';
 
 const jahr = [1, 2].flatMap((j) => festtageImJahr(j));
@@ -164,7 +165,7 @@ describe('Zielschießen: Wertung', () => {
         }
       }
       expect(siege).toBeGreaterThanOrEqual(3);
-      expect(s.drachen[id]!.titel).toContain('Champion Zielschießen');
+      expect(s.drachen[id]!.titel.map(titelName)).toContain('Champion Zielschießen');
       expect(sichtbareInfo(s, id).erfahrung.zielschiessen).toBe(100);
     }
   });

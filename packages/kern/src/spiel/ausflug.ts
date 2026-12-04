@@ -26,6 +26,7 @@
  * welche Wahlen schon getroffen wurden und ob eine Wahl sie abgeschlossen hat. Gerüchte und gefundene Gegenstände kommen
  * in `stand.ausfluege.geruechte` bzw. `.gegenstaende`.
  */
+import { HORTSTUECKE } from './daten/hortstuecke.ts';
 import { ARTEN } from '../daten/arten.ts';
 import type { Zufall } from '../zufall.ts';
 import {
@@ -417,8 +418,9 @@ export function waehleImAusflug(
   if (e.gold) wirkungen.push(`+${e.gold} Gold`);
   if (e.futter) wirkungen.push(`Futter im Wert von ${e.futter} Gold`);
   if (e.fundstueck) {
-    d = mitLebensbuch(d, { woche: s.woche, art: 'fundstueck', text: `Fand ${e.fundstueck}.`, bezug: def.id });
-    wirkungen.push(`Fundstück fürs Lebensbuch: ${e.fundstueck}`);
+    const andenken = HORTSTUECKE[e.fundstueck].text;
+    d = mitLebensbuch(d, { woche: s.woche, art: 'fundstueck', text: `Fand ${andenken}.`, bezug: def.id, hort: { art: 'andenken', id: e.fundstueck } });
+    wirkungen.push(`Fundstück fürs Lebensbuch: ${andenken}`);
   }
   d = mitLebensbuch(d, { woche: s.woche, art: 'ausflug', text: `Ausflug ${ziel.richtung}: ${fuelleText(def.titel, d)}.`, bezug: def.id });
   // Beiname: nur der erste bleibt.
@@ -436,7 +438,7 @@ export function waehleImAusflug(
   if (e.besonderesFundstueck) {
     besonderes = nimmFundstueckAuf(s, e.besonderesFundstueck, d.id);
     if (besonderes.neu) {
-      d = mitLebensbuch(d, { woche: s.woche, art: 'fundstueck', text: `Fand ${BESONDERE_FUNDSTUECKE[e.besonderesFundstueck].name}.`, bezug: def.id });
+      d = mitLebensbuch(d, { woche: s.woche, art: 'fundstueck', text: `Fand ${BESONDERE_FUNDSTUECKE[e.besonderesFundstueck].name}.`, bezug: def.id, hort: { art: 'fundstueck', id: e.besonderesFundstueck } });
       if (!hatteBannstueck && (BESONDERE_FUNDSTUECKE[e.besonderesFundstueck] as FundstueckDef).bannstueck !== undefined) {
         erstesBannstueckGefunden = true;
       }
@@ -518,7 +520,7 @@ export function waehleImAusflug(
     stand: fertig.stand,
     ergebnis: {
       art: 'ausflug', zielId: d.id, titel: fuelleText(def.titel, d), text: fuelleText(e.text, d), wirkungen,
-      bindungsmomente: fertig.bindungsmomente, wahl: fuelleText(w.text, d), entdeckung, fundstueck: e.fundstueck ?? null, probe,
+      bindungsmomente: fertig.bindungsmomente, wahl: fuelleText(w.text, d), entdeckung, fundstueck: e.fundstueck ? HORTSTUECKE[e.fundstueck].text : null, probe,
       folge: folge ? szeneAnzeige(fertig.stand, fertig.stand.drachen[d.id]!, folge) : null,
       geruecht: e.geruecht && !stand.ausfluege.geruechte.includes(e.geruecht) ? GERUECHTE[e.geruecht].text : null,
     },

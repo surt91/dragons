@@ -1,7 +1,7 @@
 <!--
-  Training (Spieltest 10, Punkt 7): für jeden Drachen im Stall, was er diese Woche nach Plan trainiert, mit welchem
-  Coach und an welcher Anlage – oder warum nicht. Erreichbar über die Pinnwand im Kontor, die Anlagen des
-  Trainingsplatzes und das Menü. Alles kommt aus `trainingsstand` im Kern. Haken: `data-trainingsuebersicht`.
+  Training (Spieltest 10, Punkt 7; ADR 0039): für jeden Drachen im Stall, was er diese Woche trainiert, mit welchem
+  Coach und an welcher Anlage – oder warum nicht –, und die Wahl seiner Disziplin. Erreichbar über die Trainingstafel
+  am Trainingsplatz, die Pinnwand im Kontor, die Anlagen und das Menü. Alles kommt aus `trainingsstand` im Kern. Haken: `data-trainingsuebersicht`.
 -->
 <script lang="ts">
   import { trainingsstand } from '@drachen/kern';
@@ -18,7 +18,7 @@
 
 <Fenster titel="Training" untertitel="{anzahl(aktiv, 'Drache trainiert', 'Drachen trainieren')} diese Woche" breite="mittel" onschliessen={schliessen}>
   <div data-trainingsuebersicht>
-    <h3>Training nach Plan<Info von="training" /></h3>
+    <h3>Training je Drache<Info von="training" /></h3>
     {#if zeilen.length === 0}
       <p>Im Stall steht kein Drache.</p>
     {:else}

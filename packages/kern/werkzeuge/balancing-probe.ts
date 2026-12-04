@@ -50,7 +50,7 @@ import {
   pruefeAusflug, pruefeEintragung, pruefeSchwerpunktZiel, pruefeStart,
   pruefeTechnik, pruefeVerpaarung, pruefeVermittlung, qualitaet, setzeZuwendung, stallDrachen, startaussicht, stellePersonalEin,
   trageInZuchtbuchEin, uebeTechnik, veranstaltungenInWoche, verkaufeDrache, wertetAlsLiga, vermittleDrache, verpaareDrachen, waehleImAusflug,
-  weisePlanZu, weiter, werteStartAus, zuwendungsplan,
+  waehleTraining, weisePlanZu, weiter, werteStartAus, zuwendungsplan,
 } from '../src/index.ts';
 
 declare const process: { readonly argv: readonly string[] };
@@ -178,8 +178,11 @@ function zug(s0: Spielstand, z: Zaehler, st: Statistik, zufall: ReturnType<typeo
   for (const d of stallDrachen(s)) {
     const phase = lebensphase(d, s.woche);
     if (phase === 'adult' || phase === 'halbstarker') {
-      const plan = d.erschoepfung >= 0.5 ? null : bessereDisziplin(s, d.id) === 'schau' ? 'plan-schau' : 'plan-rennen';
+      const x = bessereDisziplin(s, d.id);
+      const wahl = d.erschoepfung >= 0.5 ? 'keins' : x;
+      const plan = d.erschoepfung >= 0.5 ? null : x === 'schau' ? 'plan-glanz' : 'plan-kraft';
       if (d.planId !== plan) s = weisePlanZu(s, plan, [d.id]);
+      if (d.training !== wahl) s = waehleTraining(s, d.id, wahl);
     }
   }
 

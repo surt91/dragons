@@ -54,7 +54,7 @@ export const KATALOG = {
   besondererTag: e('zeit', 'Besonderer Tag', 'Ein einzelner Tag für einen Ausflug oder eine Kampftechnik. Du setzt ihn in der Box eines Drachen ein. Du hast drei je Jahreszeit; ungenutzte verfallen.', ['ausflug', 'technikUeben']),
   ausflug: e('zeit', 'Ausflug', 'Ein Tag unterwegs mit einem Drachen. Unterwegs triffst du eine Wahl, und am Ende gibt es Bindung und manchmal eine Entdeckung.'),
   technikUeben: e('zeit', 'Technik üben', 'Ein Tag Üben bringt ein Drittel einer Kampftechnik. Nach drei Tagen beherrscht dein Drache sie dauerhaft.', ['technik', 'mentor']),
-  personal: e('zeit', 'Personal', 'Dein Personal füttert und trainiert nach Plan und führt Starts, die du nicht selbst führst. Mehr Personal findest du in der Gesindebörse.'),
+  personal: e('zeit', 'Personal', 'Dein Personal füttert und trainiert deine Drachen und führt Starts, die du nicht selbst führst. Mehr Personal findest du in der Gesindebörse.'),
   tutorial: e('zeit', 'Lehrjahr-Tutorial', 'Zwölf kurze Aufgaben führen durch das erste Spieljahr und zeigen, wo alles liegt. Du kannst das Tutorial im Menü jederzeit beenden oder neu starten.', ['weiter', 'planDerJahreszeit']),
 
   // ------------------------------------------------------------ Deine Drachen
@@ -233,7 +233,7 @@ export const KATALOG = {
 
   // ------------------------------------------------------------ Gestüt und Geld
   gold: e('gestuet', 'Gold', 'Dein Geld liegt in der Truhe. Futter, Unterhalt und Personal kosten jede Woche.'),
-  futterplan: e('gestuet', 'Futterplan', 'Legt fest, was ein Drache frisst und wie er trainiert. Jede Lebensphase hat einen Standardplan.', ['versorgung']),
+  futterplan: e('gestuet', 'Futterplan', 'Legt fest, was ein Drache frisst. Jede Lebensphase hat einen Standardplan. Wer trainiert, braucht mehr Eiweiß und Fett.', ['versorgung']),
   versorgung: e('gestuet', 'Versorgung', 'Wie gut das Futter den Bedarf deckt. Mangel im Wachstum kostet dauerhaft Größe.'),
   ausbau: e('gestuet', 'Ausbau', 'Größere Gebäude haben mehr Platz: mehr Boxen, Nester oder Stellplätze. Jede Stufe kostet Gold.'),
   trophaeenzimmer: e('gestuet', 'Trophäenzimmer', 'Hier steht alles, was dein Gestüt gewonnen und gefunden hat. Ein Klick auf ein Stück erzählt seine Geschichte; mit „Umräumen“ ziehst du es an einen freien Platz. Mit jeder Stufe des Kontors wird es größer und prächtiger.', ['pokalschrank', 'vitrine', 'ehrenplatz', 'wandplatz', 'erinnerungswand']),
@@ -246,15 +246,15 @@ export const KATALOG = {
   gedenktafel: e('gestuet', 'Gedenktafel', 'Sie erinnert an einen verstorbenen Drachen. Meister und Champions bekommen sie von selbst, jedem anderen kannst du eine widmen.'),
   aufbewahrterBrief: e('gestuet', 'Aufbewahrter Brief', 'Ein Brief an der Wand bleibt aufbewahrt und fällt nicht aus der Post. Gibst du ihn frei, liegt er wieder nur im Poststapel.'),
   trainingsplatz: e('gestuet', 'Trainingsplatz', 'Hier stehen die Anlagen für Schau, Rennen, Zielschießen und Kampf. Du baust sie am Bautisch im Kontor. Der Platz erscheint mit der ersten Anlage.', ['anlage']),
-  anlage: e('gestuet', 'Anlage', 'Stufe 1 lässt das Training nach Plan schneller vorangehen, und du kannst dort üben. Ab Stufe 2 lehrt ein Coach die Meistertechnik. Über die Grenze der Gene hebt sie keinen Drachen.', ['uebungslauf', 'lehrauftrag', 'trainingsplatz']),
+  anlage: e('gestuet', 'Anlage', 'Stufe 1 lässt das Training schneller vorangehen, und du kannst dort üben. Ab Stufe 2 lehrt ein Coach die Meistertechnik. Über die Grenze der Gene hebt sie keinen Drachen.', ['uebungslauf', 'lehrauftrag', 'trainingsplatz']),
   uebungslauf: e('gestuet', 'Übungslauf', 'Spiele das Minispiel mit deinem Drachen, so oft du willst. Ein Übungslauf zählt nicht: kein Platz, keine Erfahrung, kein Tag.', ['anlage']),
   jahresbeitrag: e('gestuet', 'Jahresbeitrag', 'Zu Jahresbeginn zahlst du dem Verband 15 Gold je Zuchttier und je Tier im Zuchtbuch. Ruheständler zahlen nichts.'),
   goenner: e('gestuet', 'Gönner', 'Ist die Truhe leer und du hast Schulden, springt ein Gönner ein. Er übernimmt die Schulden, aber dein Ruf sinkt.'),
-  schiessmeister: e('gestuet', 'Schießmeister', 'Der Coach für das Zielschießen. Er führt deine Starts am Schießstand und trainiert nach Plan.', ['coach', 'zielschiessen']),
-  arenameister: e('gestuet', 'Arenameister', 'Der Coach für den Kampf. Er führt deine Kämpfe, trainiert nach Plan und lehrt am Kampfring das Ruhige Auge.', ['coach', 'kampf', 'ruhigesAuge']),
+  schiessmeister: e('gestuet', 'Schießmeister', 'Der Coach für das Zielschießen. Er führt deine Starts am Schießstand und trainiert deine Drachen.', ['coach', 'zielschiessen']),
+  arenameister: e('gestuet', 'Arenameister', 'Der Coach für den Kampf. Er führt deine Kämpfe, trainiert deine Drachen und lehrt am Kampfring das Ruhige Auge.', ['coach', 'kampf', 'ruhigesAuge']),
   uebungskampf: e('gestuet', 'Übungskampf', 'Am Kampfring treten zwei deiner Drachen gegeneinander an, so oft du willst. Der Gegner kämpft wahlweise wie unter einem mittleren Coach oder selbst geführt zu zweit am selben Rechner. Es gibt keinen Lohn und keine Blessur.', ['uebungslauf', 'kampf']),
-  training: e('drachen', 'Training', 'Jede Woche trainiert dein Personal jeden Drachen in der Disziplin aus seinem Futterplan. Ein Coach dieser Disziplin und eine Anlage machen es schneller. Vor zu großer Erschöpfung legt es eine Ruhewoche ein.', ['futterplan', 'coach', 'anlage', 'erschoepfung']),
-  coach: e('gestuet', 'Coach', 'Führt Starts für dich und trainiert nach Plan. Durch Starts, Lehraufträge und Fortbildung steigt sein Können bis zu seiner Grenze.'),
+  training: e('drachen', 'Training', 'Jede Woche trainiert dein Personal jeden Drachen in einer Disziplin, ab Werk in der mit seinem größten Potenzial. Du wählst sie am Trainingsplatz. Coach und Anlage machen es schneller, vor großer Erschöpfung ruht er eine Woche.', ['futterplan', 'coach', 'anlage', 'erschoepfung']),
+  coach: e('gestuet', 'Coach', 'Führt Starts für dich und trainiert deine Drachen. Durch Starts, Lehraufträge und Fortbildung steigt sein Können bis zu seiner Grenze.'),
   fortbildung: e('gestuet', 'Fortbildung', 'Schickt eine angestellte Person gegen Gold zur Fortbildung. Sie fehlt einige Wochen und kehrt eine Stufe besser zurück.', ['coach', 'wissenschaftler']),
   verkaufen: e('gestuet', 'Verkaufen', 'Die Händlerin zahlt den vollen Preis. Das Tier verlässt deine Linie.'),
 

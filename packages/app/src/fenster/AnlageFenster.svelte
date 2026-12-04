@@ -30,7 +30,7 @@
   const info = $derived(trainingsplatz(s).anlagen.find((a) => a.anlage === anlage));
   const bau = $derived(gebaeudeInfo(s, anlage));
   const auftraege = $derived(lehrauftraege(s));
-  /** Drachen, deren Plan eine Disziplin dieser Anlage trainiert. */
+  /** Drachen, die eine Disziplin dieser Anlage trainieren (ADR 0039). */
   const trainieren = $derived(info ? trainingsstand(s).filter((z) => z.disziplin !== null && info.disziplinen.includes(z.disziplin)) : []);
 
   const ziele = $derived(info ? info.disziplinen.flatMap(uebungsziele) : []);
@@ -136,9 +136,9 @@
       </section>
     </div>
     <section data-trainiert-hier>
-      <h3>Trainiert hier nach Plan<Info von="training" /></h3>
+      <h3>Trainiert hier<Info von="training" /></h3>
       {#if trainieren.length === 0}
-        <p class="klein">Kein Drache trainiert {disziplinListe(info.disziplinen)} nach Plan.</p>
+        <p class="klein">Kein Drache trainiert {disziplinListe(info.disziplinen)}.</p>
       {:else}
         <TrainingsListe zeilen={trainieren} />
       {/if}

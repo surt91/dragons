@@ -2,7 +2,7 @@
  * Trainingsplatz (ADR 0022): die gebauten Anlagen als eingesetzte Bildteile je Stufe an ihrem Stellplatz, davor die
  * Coaches ihrer Disziplin. Ungebaute Anlagen erscheinen nicht (dort ist Wiese, kein Hotspot). Klick auf eine Anlage
  * öffnet sie (Übungslauf, Coaches), Klick auf einen Coach seinen Lehrauftrag, Klick auf die Trainingstafel am Weg das
- * Fenster „Training“ (Training nach Plan je Drache).
+ * Fenster „Training“ (Training je Drache, ADR 0039).
  *
  * Die Coaches stehen hier, sobald die Anlage ihrer Disziplin gebaut ist (`coachesAmPlatz`); der Stall zeigt dann nur
  * die übrigen. Welche Coaches zu einer Anlage gehören, sagt der Kern (`trainingsplatz(stand).anlagen[].coaches`).
@@ -70,7 +70,7 @@ export function aufbauenTrainingsplatz(k: RaumKontext, v: Variante): Szene {
     });
   }
 
-  // Trainingstafel am Weg: wie viele Drachen nach Plan trainieren, Klick öffnet das Fenster „Training“
+  // Trainingstafel am Weg: wie viele Drachen trainieren, Klick öffnet das Fenster „Training“
   const zeilen = trainingsstand(s);
   const aktiv = zeilen.filter((z) => z.grund === null).length;
   const tafelHotspot = {

@@ -4,7 +4,7 @@ import {
   baueAus, beendeWoche, beginneLehrauftrag, bereiteStartVor, besterCoach, deserialisiere, festtagInWoche,
   fortbildungPreis, legePlanAn, neuesSpiel, personalAbwesend, personalMaxStufe, personalStatus, pinnwand,
   pruefeFortbildung, pruefeLehrauftrag, schickeAufFortbildung, serialisiere, startzahlenSichtbar,
-  stellePersonalEin, trainingsplatz, verpaareDrachen, weisePlanZu, werteStartAus, wissenschaftlerStufe,
+  stellePersonalEin, trainingsplatz, verpaareDrachen, weisePlanZu, waehleTraining, werteStartAus, wissenschaftlerStufe,
 } from '../../src/index.ts';
 import { aendereDrache, fuegeTierHinzu, reich, wochen } from './hilfen.ts';
 
@@ -169,7 +169,7 @@ describe('Angestellte werden besser (Spieltest 2, Nr. 32)', () => {
     const dId = Object.keys(basis.drachen)[0]!;
 
     // 1. Talentspäher beschleunigt das Plantraining (+10 %)
-    const mitRennplan = weisePlanZu(basis, 'plan-rennen', [dId]);
+    const mitRennplan = waehleTraining(basis, dId, 'rennen');
     const ohneSpaeher = beendeWoche(mitRennplan).stand.drachen[dId]!.entwicklung.geschwindigkeit;
     const mitSpaeher = beendeWoche(stellePersonalEin(mitRennplan, 'talentspaeher-rudi')).stand.drachen[dId]!.entwicklung.geschwindigkeit;
     expect(mitSpaeher).toBeGreaterThan(ohneSpaeher);
@@ -188,7 +188,7 @@ describe('Angestellte werden besser (Spieltest 2, Nr. 32)', () => {
     expect(mitFarbe.praesentation).toBeGreaterThan(ohneFarbe.praesentation);
 
     // 4. Anatomin hebt Ei-Vitalität und halbiert jugendliche Mangelverluste
-    const pHunger = legePlanAn(basis, { name: 'Karg', futter: { hammel: 0, fisch: 0, kohle: 0, erz: 0, beeren: 0 }, training: null });
+    const pHunger = legePlanAn(basis, { name: 'Karg', futter: { hammel: 0, fisch: 0, kohle: 0, erz: 0, beeren: 0 } });
     const jung = fuegeTierHinzu(pHunger.stand, { art: 'funkendrache', geschlecht: 'weiblich', alter: 1 });
     const hungrig = weisePlanZu(jung.stand, pHunger.planId, [jung.id]);
     const verlustOhne = 1 - beendeWoche(hungrig).stand.drachen[jung.id]!.endgroesse;

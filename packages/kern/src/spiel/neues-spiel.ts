@@ -65,16 +65,19 @@ export interface NeuesSpielOptionen {
   readonly ohneAbschied?: boolean;
 }
 
-/** Vorgefertigte Pläne: Aufzucht für Jungtiere, Erhaltung für Erwachsene, dazu je ein Trainingsplan. */
+/**
+ * Vorgefertigte Futterpläne (ADR 0039: ohne Training): Aufzucht für Jungtiere, Erhaltung für Erwachsene, dazu Kost für
+ * Drachen im Training – mehr Eiweiß, für die Schau Beeren für den Glanz, für den Odem Kohle.
+ */
 export const START_PLAENE: readonly Plan[] = [
-  { id: 'plan-aufzucht', name: 'Aufzucht', futter: { hammel: 2, fisch: 1, erz: 1, beeren: 1 }, training: null },
-  { id: 'plan-erhaltung', name: 'Erhaltung', futter: { hammel: 2, fisch: 1, erz: 1 }, training: null },
-  { id: 'plan-rennen', name: 'Renntraining', futter: { hammel: 3, fisch: 1, erz: 1 }, training: 'rennen' },
-  { id: 'plan-schau', name: 'Schautraining', futter: { hammel: 3, fisch: 1, erz: 1, beeren: 2 }, training: 'schau' },
+  { id: 'plan-aufzucht', name: 'Aufzucht', futter: { hammel: 2, fisch: 1, erz: 1, beeren: 1 } },
+  { id: 'plan-erhaltung', name: 'Erhaltung', futter: { hammel: 2, fisch: 1, erz: 1 } },
+  { id: 'plan-kraft', name: 'Kraftfutter', futter: { hammel: 3, fisch: 1, erz: 1 } },
+  { id: 'plan-glanz', name: 'Glanzfutter', futter: { hammel: 3, fisch: 1, erz: 1, beeren: 2 } },
   // Kohle für den Odem: Odem-Kraft und -Reichweite wachsen nur mit Elementarstoff.
-  { id: 'plan-zielschiessen', name: 'Schießtraining', futter: { hammel: 3, fisch: 1, erz: 1, kohle: 1 }, training: 'zielschiessen' },
+  { id: 'plan-feuer', name: 'Feuerfutter', futter: { hammel: 3, fisch: 1, erz: 1, kohle: 1 } },
   // Viel Eiweiß für Stärke, Fett für die Ausdauer (vorläufig, abzunehmen).
-  { id: 'plan-kampf', name: 'Kampftraining', futter: { hammel: 4, fisch: 1, erz: 1 }, training: 'kampf' },
+  { id: 'plan-schwer', name: 'Schwerkost', futter: { hammel: 4, fisch: 1, erz: 1 } },
 ];
 
 const STANDARDPLAENE: Readonly<Record<Lebensphase, string>> = {

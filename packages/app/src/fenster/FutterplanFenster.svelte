@@ -1,9 +1,10 @@
 <!--
   Futterplan (am Trog): welcher Plan für diesen Drachen gilt, was im Trog liegt, wie gut er versorgt ist –
-  Plan wechseln, bearbeiten oder neu anlegen.
+  Plan wechseln, bearbeiten oder neu anlegen. Das Training steht nicht im Plan (ADR 0039): Hier steht nur, was er
+  trainiert, weil Training mehr Eiweiß und Fett braucht; gewählt wird es im Fenster „Training“.
 -->
 <script lang="ts">
-  import { kalender, lebensphase, planVon, stellwerte, versorgung, weisePlanZu } from '@drachen/kern';
+  import { DISZIPLIN_NAMEN, kalender, lebensphase, phaenotypVon, planVon, stellwerte, trainingsDisziplin, versorgung, weisePlanZu } from '@drachen/kern';
   import Fenster from './Fenster.svelte';
   import PlanEditor from './PlanEditor.svelte';
   import Versorgung from '../lib/komponenten/Versorgung.svelte';
@@ -27,6 +28,7 @@
   const plan = $derived(d ? planVon(s, d, phase) : undefined);
   const jahreszeit = $derived(kalender(s.woche).jahreszeit);
   const futter = $derived(d ? trogFutter(s, d) : []);
+  const training = $derived(d ? trainingsDisziplin(d, phaenotypVon(d)) : null);
   let bearbeiten = $state<'aktuell' | 'neu' | null>(null);
 
   function waehlen(wert: string): void {
@@ -44,7 +46,7 @@
 {#if d && plan}
   <Fenster breite="breit" titel="Futterplan von {kurzname(d)}" untertitel="{phaseName(phase)} · {jahreszeitName(jahreszeit)}" onschliessen={schliessen}>
     {#if bearbeiten}
-      <PlanEditor plan={bearbeiten === 'aktuell' ? plan : null} {phase} onfertig={fertig} />
+      <PlanEditor plan={bearbeiten === 'aktuell' ? plan : null} {phase} trainiert={training !== null} onfertig={fertig} />
     {:else}
       <div class="kopf">
         <img src={bildUrl(`stall/trog-${futter[0] ?? 'leer'}`)} alt="" />
@@ -57,16 +59,18 @@
               {#each Object.values(s.plaene) as p (p.id)}<option value={p.id}>{p.name}</option>{/each}
             </select>
           </div>
+          <p class="klein">Training<Info von="training" />: <strong>{training ? DISZIPLIN_NAMEN[training] : 'keins'}</strong></p>
         </div>
       </div>
       <h3>Versorgung mit „{plan.name}“</h3>
-      <Versorgung versorgung={versorgung(plan, phase, jahreszeit, stellwerte(s))} info />
+      <Versorgung versorgung={versorgung(plan, phase, jahreszeit, stellwerte(s), training !== null)} info />
     {/if}
     {#snippet fuss()}
       {#if !bearbeiten}
         <button class="knopf leise" type="button" onclick={() => (bearbeiten = 'aktuell')}><Piktogramm name="stift" /> Plan bearbeiten</button>
         <button class="knopf leise" type="button" onclick={() => (bearbeiten = 'neu')}><Piktogramm name="plus" /> Neuer Plan</button>
         <button class="knopf leise" type="button" onclick={() => oberflaeche.oeffne({ art: 'plaene' })}>Alle Pläne</button>
+        <button class="knopf leise" type="button" onclick={() => oberflaeche.oeffne({ art: 'training' })}>Training</button>
         <button class="knopf" type="button" onclick={schliessen}>Fertig</button>
       {/if}
     {/snippet}

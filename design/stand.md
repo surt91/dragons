@@ -6,7 +6,7 @@ Stand: 2026-12-04 (Block B der Notizen 10: Kinderstube-Texte, Trainingsübersich
 
 ## Gerade in Arbeit
 
-*(nichts – alle 1.0-Entwicklungsblöcke abgeschlossen, bereit für Spieltest & Nacharbeiten)*
+- **B5 Futter und Training trennen (2026-12-04):** Kern, App, ADR 0039, Doku und Spielstände umgesetzt und committet; Tests und Typprüfung grün. Offen: Ergebnis der Langzeit-Probe vorher/nachher auswerten (Ausgaben `/tmp/b5-vorher.txt`, `/tmp/b5-nachher.txt`; Arbeitsbaum `/tmp/drachen-vorher` danach mit `git worktree remove` entfernen), Fenster „Training“ im Devserver ansehen (der fremde Devserver auf 5180 lieferte noch alte Kernmodule), Haken in der Taskliste setzen.
 
 ## Hier weitermachen
 

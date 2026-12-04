@@ -4,7 +4,7 @@ import {
   anwesendeTieraerztin, auspraegung, beendeWoche, beginneAusflug, benenneDrache, bindungsstufe, blessurWochen, eigeneDrachen,
   freieWiesenplaetze, lebensabschnitt, lebensendeAlter, lebensphase, legePlanAn, mitBlessur, neuesSpiel, phaenotypVon, pruefeName,
   pruefeRuhestand, ruhestaendler, schickeAufFortbildung, schickeInRuhestand, setzeGenotyp, setzeOhneAbschied, setzeSchwerpunkt, setzeZuwendung,
-  type Schwerpunkt, sichtbareInfo, stellePersonalEin, unterbringung, verborgenes, verpaareDrachen, waehleImAusflug, weisePlanZu,
+  type Schwerpunkt, sichtbareInfo, stellePersonalEin, unterbringung, verborgenes, verpaareDrachen, waehleImAusflug, weisePlanZu, waehleTraining,
   VORLIEBEN_PRAEGUNG, erzeugeZufall,
 } from '../../src/index.ts';
 import { praegeLieblingsfutter } from '../../src/spiel/drachenleben.ts';
@@ -82,7 +82,7 @@ describe('Stimmung', () => {
     s = aendereDrache(s, a, { vorlieben: { ...d.vorlieben, lieblingsfutter: 'fisch', abneigung: 'kohle' }, eigenheiten: [] });
     s = aendereDrache(s, b, { eigenheiten: [] });
     const plan = (futter: Record<string, number>) => {
-      const p = legePlanAn(s, { name: 'x', futter, training: null });
+      const p = legePlanAn(s, { name: 'x', futter });
       return weisePlanZu(p.stand, p.planId, [a]);
     };
     const stimmung = (t: Spielstand, tagewerke: Schwerpunkt[] = []) => mitTagewerken(t, tagewerke).drachen[a]!.stimmung;
@@ -154,7 +154,7 @@ describe('Eigenheiten und Vorlieben', () => {
   it('Lieblingsfutter im Plan fällt dem Personal bald auf', () => {
     let { s, a } = zweiTiere(8);
     const d = s.drachen[a]!;
-    const p = legePlanAn(s, { name: 'Lieblingsessen', futter: { hammel: 2, [d.vorlieben.lieblingsfutter]: 2 }, training: null });
+    const p = legePlanAn(s, { name: 'Lieblingsessen', futter: { hammel: 2, [d.vorlieben.lieblingsfutter]: 2 } });
     s = weisePlanZu(p.stand, p.planId, [a]);
     s = wochen(s, 20);
     expect(sichtbareInfo(s, a).vorlieben.lieblingsfutter).toBe(d.vorlieben.lieblingsfutter);
@@ -180,7 +180,7 @@ describe('Eigenheiten wirken im Slice', () => {
 
   it('Training: Lernbegierig mehr, Faulpelz weniger Fortschritt; Brut: Fürsorgliche Eltern legen vitalere Eier', () => {
     let { s, a, b } = zweiTiere(21);
-    s = weisePlanZu(ohne(b, ohne(a, s)), 'plan-rennen', [a]);
+    s = waehleTraining(ohne(b, ohne(a, s)), a, 'rennen');
     const tempo = (t: Spielstand) => wochen(t, 3).drachen[a]!.entwicklung.geschwindigkeit;
     const normal = tempo(s);
     expect(tempo(aendereDrache(s, a, { eigenheiten: mit('lernbegierig') }))).toBeGreaterThan(normal);
@@ -240,7 +240,7 @@ describe('Namensgebung und Lebensbuch', () => {
 describe('Erfahrung durch Training', () => {
   it('Training nach Plan bringt etwas Erfahrung in der Disziplin', () => {
     let { s, a } = zweiTiere(10);
-    s = weisePlanZu(s, 'plan-rennen', [a]);
+    s = waehleTraining(s, a, 'rennen');
     const vorher = s.drachen[a]!.erfahrung;
     s = wochen(s, 10);
     expect(s.drachen[a]!.erfahrung.rennen).toBeGreaterThan(vorher.rennen + 2);
@@ -288,7 +288,7 @@ describe('Lebensdauer, Ruhestand, Abschied', () => {
 
   it('Ruhestand ab Veteran: Sonnenwiese statt Box, Mentor-Bonus für Jungtiere', () => {
     let s = leeresGestuet(13);
-    const alt = fuegeTierHinzu(s, { geschlecht: 'weiblich', alter: 17 * WOCHEN_JE_JAHR, aenderung: { eigenheiten: [], planId: 'plan-schau' } });
+    const alt = fuegeTierHinzu(s, { geschlecht: 'weiblich', alter: 17 * WOCHEN_JE_JAHR, aenderung: { eigenheiten: [], planId: 'plan-glanz' } });
     const jung = fuegeTierHinzu(alt.stand, { geschlecht: 'maennlich', alter: 40 });
     const klein = fuegeTierHinzu(jung.stand, { geschlecht: 'maennlich', alter: 3, aenderung: { bindung: 30, eigenheiten: [] } });
     s = klein.stand;
@@ -337,7 +337,7 @@ describe('Prägung des Lieblingsfutters in der Aufzucht', () => {
   it('das Futter der Jugend wird aufsummiert; bis zum Halbstarken lässt sich das Lieblingsfutter nicht aufdecken', () => {
     let s = leeresGestuet(31);
     const jung = fuegeTierHinzu(s, { geschlecht: 'weiblich', alter: 1 });
-    const plan = legePlanAn(jung.stand, { name: 'Fischkost', futter: { fisch: 4, hammel: 1, erz: 1 }, training: null });
+    const plan = legePlanAn(jung.stand, { name: 'Fischkost', futter: { fisch: 4, hammel: 1, erz: 1 } });
     s = weisePlanZu(plan.stand, plan.planId, [jung.id]);
     const vorher = s.drachen[jung.id]!;
     expect(vorher.praegung.futter).toEqual({});
@@ -436,7 +436,7 @@ describe('Eigenheiten-Katalog (24 Einträge)', () => {
 
     // Genügsam: Abneigungsfutter drückt die Stimmung nicht (mit 1× Spielen: zufrieden statt ruhig)
     const zwei = fuegeTierHinzu(s, { geschlecht: 'maennlich', alter: 40 });
-    const p = legePlanAn(zwei.stand, { name: 'Beerenkost', futter: { beeren: 4, fisch: 2 }, training: null });
+    const p = legePlanAn(zwei.stand, { name: 'Beerenkost', futter: { beeren: 4, fisch: 2 } });
     const mitPlan = weisePlanZu(p.stand, p.planId, [eins.id]);
     const abneigungOhne = mitTagewerken(aendereDrache(mitPlan, eins.id, {
       eigenheiten: [],

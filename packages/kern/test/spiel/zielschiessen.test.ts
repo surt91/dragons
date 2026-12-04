@@ -186,10 +186,10 @@ describe('Zielschießen: Personal, Techniken, Training', () => {
     expect(techniken.map((t) => [t.id, t.lernart])).toEqual([['langeGlut', 'lehrauftrag']]);
   });
 
-  it('jede Disziplin hat einen Trainingsplan und einen Coach unter den Kandidaten', async () => {
-    const { START_PLAENE, PERSONAL_KANDIDATEN } = await import('../../src/index.ts');
+  it('jede Disziplin hat ein Training und einen Coach unter den Kandidaten', async () => {
+    const { TRAINING, PERSONAL_KANDIDATEN } = await import('../../src/index.ts');
     for (const d of DISZIPLINEN) {
-      expect(START_PLAENE.some((p) => p.training === d)).toBe(true);
+      expect(TRAINING[d]).toBeDefined();
       expect(PERSONAL_KANDIDATEN.some((k) => k.rolle === 'coach' && k.disziplin === d)).toBe(true);
     }
   });

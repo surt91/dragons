@@ -1,14 +1,15 @@
 <!--
-  Training nach Plan, eine Zeile je Drache (Spieltest 10, Punkt 7): was er trainiert, mit wem und wo – oder warum er
-  diese Woche nicht trainiert. Alles kommt aus `trainingsstand` im Kern. Der Knopf führt in den Futterplan, wo die
-  Disziplin steht. Genutzt im Fenster „Training“ und in den Anlagen des Trainingsplatzes.
-  Haken: `data-training` (Drachen-ID), `data-training-grund` an Zeilen ohne Training.
+  Training je Drache (Spieltest 10, Punkt 7; ADR 0039): was er trainiert, mit wem und wo – oder warum er diese Woche
+  nicht trainiert – und die Wahl seiner Disziplin. Ab Werk gilt die Vorgabe, die Disziplin mit seinem größten Potenzial.
+  Alles kommt aus `trainingsstand` im Kern, gewählt wird über `waehleTraining`. Genutzt im Fenster „Training“
+  (Trainingstafel, Pinnwand, Menü) und in den Anlagen des Trainingsplatzes.
+  Haken: `data-training` (Drachen-ID), `data-training-grund` an Zeilen ohne Training, `data-training-wahl` am Auswahlfeld.
 -->
 <script lang="ts">
-  import { DISZIPLIN_NAMEN, type TrainingsZeile } from '@drachen/kern';
+  import { DISZIPLINEN, DISZIPLIN_NAMEN, type TrainingsWahl, type TrainingsZeile, waehleTraining } from '@drachen/kern';
   import DrachenKopf from './DrachenKopf.svelte';
   import { spiel } from '../spiel.svelte.ts';
-  import { oberflaeche } from '../oberflaeche.svelte.ts';
+  import { trainingText } from '../disziplinen.ts';
   import { drachenAussehen, kurzname } from '../../raeume/hilfen.ts';
 
   interface Props {
@@ -23,6 +24,11 @@
     if (z.anlage) teile.push(z.anlage);
     if (z.langsam) teile.push('lernt noch langsamer');
     return teile.join(' · ');
+  }
+
+  function waehlen(id: string, name: string, wert: string): void {
+    const wahl = wert as TrainingsWahl;
+    spiel.tue((st) => waehleTraining(st, id, wahl), wahl === 'keins' ? `${name} trainiert nicht mehr.` : `Training von ${name} geändert.`);
   }
 </script>
 
@@ -40,7 +46,11 @@
             {#if z.disziplin}<span class="leise">· {DISZIPLIN_NAMEN[z.disziplin]}</span>{/if}<br /><span class="klein trainingsliste-grund">{z.grund}</span>
           {/if}
         </span>
-        <button class="knopf leise klein" type="button" onclick={() => oberflaeche.oeffne({ art: 'futterplan', drachenId: d.id })}>Plan ändern</button>
+        <select data-training-wahl aria-label="Training von {kurzname(d)}" value={z.wahl} onchange={(e) => waehlen(d.id, kurzname(d), e.currentTarget.value)}>
+          <option value="vorgabe">Vorgabe: {DISZIPLIN_NAMEN[z.vorgabe]}</option>
+          {#each DISZIPLINEN as x (x)}<option value={x} title={trainingText(x)}>{DISZIPLIN_NAMEN[x]}</option>{/each}
+          <option value="keins">Kein Training</option>
+        </select>
       </li>
     {/if}
   {/each}

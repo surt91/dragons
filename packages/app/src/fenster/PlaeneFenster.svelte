@@ -1,11 +1,12 @@
 <!--
-  Futter- und Trainingspläne (Plan der Jahreszeit, Trog, Menü): alle Pläne mit Versorgung, Standardpläne je
-  Lebensphase und Zuweisung der Drachen. Die Zuwendung des Züchters steht im Plan der Jahreszeit.
+  Futterpläne (Plan der Jahreszeit, Trog, Menü): alle Pläne mit Versorgung, Standardpläne je Lebensphase und Zuweisung
+  der Drachen. Die Versorgung gilt für einen Drachen im Training (ab Werk trainiert jeder, ADR 0039). Das Training
+  selbst steht im Fenster „Training“, die Zuwendung des Züchters im Plan der Jahreszeit.
 -->
 <script lang="ts">
   import {
-    type Disziplin, type Lebensphase, type Plan, TRAINING, entfernePlan, kalender, lebensphase, setzeStandardplan, stallDrachen,
-    stellwerte, versorgung, weisePlanZu,
+    type Lebensphase, type Plan, entfernePlan, kalender, lebensphase, setzeStandardplan, stallDrachen, stellwerte, trainingsFaktor,
+    versorgung, weisePlanZu,
   } from '@drachen/kern';
   import Fenster from './Fenster.svelte';
   import PlanEditor from './PlanEditor.svelte';
@@ -28,18 +29,19 @@
 
   const nutzer = (planId: string): number => drachen.filter(({ d, phase: p }) => (d.planId ?? s.standardPlaene[p]) === planId).length;
   const standardFuer = (planId: string): Lebensphase[] => LEBENSPHASEN_ALLE.filter((p) => s.standardPlaene[p] === planId);
-  const trainingName = (t: Disziplin | null): string => (t ? TRAINING[t].name : 'kein Training');
+  /** Die Vorschau rechnet mit Training, sobald die Lebensphase trainiert (Mehrbedarf an Eiweiß und Fett). */
+  const trainiert = $derived(trainingsFaktor(phase) > 0);
 </script>
 
-<Fenster breite="breit" titel="Futter- und Trainingspläne" untertitel="Versorgung im {jahreszeitName(jahreszeit)}" onschliessen={schliessen}>
-  <div class="reiter" role="tablist" aria-label="Futter- und Trainingspläne">
+<Fenster breite="breit" titel="Futterpläne" untertitel="Versorgung im {jahreszeitName(jahreszeit)}" onschliessen={schliessen}>
+  <div class="reiter" role="tablist" aria-label="Futterpläne">
     <button type="button" role="tab" aria-selected={reiter === 'plaene'} onclick={() => (reiter = 'plaene')}>Pläne</button>
     <button type="button" role="tab" aria-selected={reiter === 'zuweisung'} onclick={() => (reiter = 'zuweisung')}>Zuweisung</button>
   </div>
 
   {#if reiter === 'plaene'}
     {#if bearbeiten}
-      <PlanEditor plan={bearbeiten === 'neu' ? null : bearbeiten} {phase} onfertig={() => (bearbeiten = null)} />
+      <PlanEditor plan={bearbeiten === 'neu' ? null : bearbeiten} {phase} {trainiert} onfertig={() => (bearbeiten = null)} />
     {:else}
       <div class="reihe kopfzeile">
         <label class="feld inline"><span>Versorgung für</span>
@@ -53,12 +55,11 @@
           <article class="plan">
             <h3>{p.name}{#if i === 0}<Info von="futterplan" />{/if}</h3>
             <p class="reihe klein">
-              <span class="abzeichen">{trainingName(p.training)}</span>
               <span class="abzeichen see">{anzahl(nutzer(p.id), 'Drache', 'Drachen')}</span>
               {#each standard as ph (ph)}<span class="abzeichen moos">Standard: {phaseName(ph)}</span>{/each}
             </p>
             <p class="klein">{FUTTER_LISTE.filter((f) => (p.futter[f.id] ?? 0) > 0).map((f) => `${p.futter[f.id]} × ${f.name}`).join(', ') || 'kein Futter'}</p>
-            <Versorgung versorgung={versorgung(p, phase, jahreszeit, stellwerte(s))} info={i === 0} />
+            <Versorgung versorgung={versorgung(p, phase, jahreszeit, stellwerte(s), trainiert)} info={i === 0} />
             <div class="reihe">
               <button class="knopf leise klein" type="button" onclick={() => (bearbeiten = p)}><Piktogramm name="stift" /> Bearbeiten</button>
               <Aktionsknopf art="leise klein" grund={standard.length > 0 ? 'Ist Standardplan einer Lebensphase.' : null} onclick={() => spiel.tue((st) => entfernePlan(st, p.id), `Plan „${p.name}“ gelöscht.`)}>

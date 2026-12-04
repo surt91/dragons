@@ -1,38 +1,36 @@
 <!--
-  Plan-Editor (Futterplan und Training): Portionen je Futtersorte, Training, Vorschau der Versorgung für eine
-  Lebensphase in der aktuellen Jahreszeit.
+  Plan-Editor (Futterplan): Portionen je Futtersorte und Vorschau der Versorgung für eine Lebensphase in der aktuellen
+  Jahreszeit, mit oder ohne Training (das Training steht am Drachen, ADR 0039).
 -->
 <script lang="ts">
   import {
-    DISZIPLINEN, type Disziplin, type FutterId, type Lebensphase, type Plan, type PlanEingabe, TRAINING, aenderePlan, futterpreis, kalender, legePlanAn, stellwerte,
-    versorgung,
+    type FutterId, type Lebensphase, type Plan, type PlanEingabe, aenderePlan, futterpreis, kalender, legePlanAn, stellwerte, versorgung,
   } from '@drachen/kern';
   import Versorgung from '../lib/komponenten/Versorgung.svelte';
   import Piktogramm from '../lib/komponenten/Piktogramm.svelte';
   import { spiel } from '../lib/spiel.svelte.ts';
-  import { trainingText } from '../lib/disziplinen.ts';
   import { FUTTER_LISTE, formatEins, jahreszeitName, phaseName } from '../lib/texte.ts';
 
   interface Props {
     plan: Plan | null;
     phase: Lebensphase;
+    /** Vorschau mit dem Mehrbedarf eines trainierenden Drachen. */
+    trainiert: boolean;
     /** Nach dem Speichern: ID des gespeicherten Plans. */
     onfertig: (planId: string | null) => void;
   }
 
-  let { plan, phase, onfertig }: Props = $props();
+  let { plan, phase, trainiert, onfertig }: Props = $props();
   const jahreszeit = $derived(kalender(spiel.stand.woche).jahreszeit);
   const w = $derived(stellwerte(spiel.stand));
 
   interface Entwurf {
     name: string;
     futter: Record<FutterId, number>;
-    training: Disziplin | 'keins';
   }
   const anfang = (p: Plan | null): Entwurf => ({
     name: p?.name ?? 'Neuer Plan',
     futter: Object.fromEntries(FUTTER_LISTE.map((f) => [f.id, p?.futter[f.id] ?? 0])) as Record<FutterId, number>,
-    training: p?.training ?? 'keins',
   });
   let entwurf = $state<Entwurf>(anfang(null));
   $effect.pre(() => {
@@ -42,7 +40,6 @@
   const eingabe = $derived<PlanEingabe>({
     name: entwurf.name.trim() || 'Plan',
     futter: Object.fromEntries(Object.entries(entwurf.futter).filter(([, n]) => n > 0)),
-    training: entwurf.training === 'keins' ? null : entwurf.training,
   });
 
   function speichern(): void {
@@ -71,21 +68,14 @@
         {/each}
       </div>
     </fieldset>
-    <label class="feld">
-      <span>Training</span>
-      <select bind:value={entwurf.training}>
-        <option value="keins">kein Training (Erholung)</option>
-        {#each DISZIPLINEN as d (d)}<option value={d}>{TRAINING[d].name} – {trainingText(d)}</option>{/each}
-      </select>
-    </label>
     <div class="reihe">
       <button class="knopf" type="submit"><Piktogramm name="haken" /> Speichern</button>
       <button class="knopf leise" type="button" onclick={() => onfertig(null)}>Abbrechen</button>
     </div>
   </div>
   <div>
-    <h3>Versorgung: {phaseName(phase)} im {jahreszeitName(jahreszeit)}</h3>
-    <Versorgung versorgung={versorgung({ id: 'vorschau', ...eingabe }, phase, jahreszeit, w)} info />
+    <h3>Versorgung: {phaseName(phase)}{trainiert ? ' im Training' : ''} im {jahreszeitName(jahreszeit)}</h3>
+    <Versorgung versorgung={versorgung({ id: 'vorschau', ...eingabe }, phase, jahreszeit, w, trainiert)} info />
   </div>
 </form>
 

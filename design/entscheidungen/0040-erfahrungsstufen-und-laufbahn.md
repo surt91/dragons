@@ -28,4 +28,4 @@ besten Disziplin etwa +5 %. Zu sehen war sie nur als Zahlenzeile im Steckbrief (
 - Erfahrung wird als Fortschritt sichtbar, ohne dass sich ihre Wirkung sprunghaft ändert; die Balance bleibt bis zur
   Probe unverändert.
 - Das Lebensbuch bekommt bis zu vier Einträge je Disziplin und Drache dazu.
-- Das Ergebnisfenster meldet einen Aufstieg noch nicht eigens; der Aufstieg steht im Lebensbuch.
+- Das Ergebnisfenster meldet einen Aufstieg durch einen Start („Jetzt routiniert im Rennen“, `StartErgebnis.neueStufe`); Aufstiege aus Training, Technik-Tagen und Ausflügen stehen nur im Lebensbuch.

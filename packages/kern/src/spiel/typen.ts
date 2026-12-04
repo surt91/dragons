@@ -652,6 +652,8 @@ export interface StartErgebnis {
   readonly rufAmFesttagVergeben?: boolean;
   /** Zuwachs an Erfahrung in der Disziplin. */
   readonly erfahrung: number;
+  /** Neue Erfahrungsstufe (Index in `ERFAHRUNGS_STUFEN`), nur wenn dieser Start sie gebracht hat (ADR 0040). */
+  readonly neueStufe?: number;
   /** Vom Preisgeld einbehaltene, angeschriebene Startgebühr (ohne Preisgeld als Schuld abgebucht). */
   readonly einbehalten?: number;
   /** Nur im Kampf: Der Drache hat sich eine Blessur geholt und ist bis zu dieser Woche (absolut) geschont. */

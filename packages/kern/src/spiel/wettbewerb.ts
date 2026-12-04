@@ -22,7 +22,7 @@ import {
   NENNUNGSLIMIT, SELBST_GEFUEHRT_JE_FESTTAG, type Wettbewerbsmodus,
 } from './daten/wettbewerb.ts';
 import { type Zufall } from '../zufall.ts';
-import { bindungsZuwachs, bindungsstufe, deckeZufaelligAuf, erfahrungsZuwachs, mitBindung, mitErfahrung, mitLebensbuch } from './drachenleben.ts';
+import { bindungsZuwachs, bindungsstufe, deckeZufaelligAuf, erfahrungsStufe, erfahrungsZuwachs, mitBindung, mitErfahrung, mitLebensbuch } from './drachenleben.ts';
 import { mitPersonalErfahrung, personalAbwesend } from './gestuet.ts';
 import {
   type Festtag, type Veranstaltung, festtag, imWettbewerb, mitFesttag, veranstaltung, wettbewerbImAkkusativ, veranstaltungsArt,
@@ -658,6 +658,7 @@ function schliesseStartAb(
     meisterschaft: v.meisterschaft, fuehrung, drachenId: d.id, woche: start.woche, p, quelleP, ergebnis: wert,
     ...(bedKorridor ? { basiswert: start.basiswert, korridor: start.korridor ?? bedKorridor } : {}),
     ...w.felder, preisgeld: w.preisgeld, erfahrung,
+    ...(erfahrungsStufe(vorher + erfahrung).stufe > erfahrungsStufe(vorher).stufe ? { neueStufe: erfahrungsStufe(vorher + erfahrung).stufe } : {}),
     ...(einbehalten > 0 ? { einbehalten } : {}),
     ...(blessurBis !== null ? { blessurBis } : {}),
   };

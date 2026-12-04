@@ -597,3 +597,21 @@ describe('Abschiedsszene und Option „Ohne Abschied“', () => {
     expect(ahnengalerie(mitAbschied)).toHaveLength(1);
   });
 });
+
+describe('Stufenaufstieg im Startergebnis (ADR 0040)', () => {
+  it('ein Start, der eine neue Stufe bringt, vermerkt sie im Ergebnis; sonst nicht', async () => {
+    const { neuesSpiel: ns, festtagInWoche, pruefeStart, bereiteStartVor, werteStartAus, eigeneDrachen: eigene } = await import('../../src/index.ts');
+    let s = ns(5);
+    while (!festtagInWoche(s.woche)) s = beendeWoche(s).stand;
+    const f = festtagInWoche(s.woche)!;
+    const d = eigene(s).find((x) => f.veranstaltungen.some((v) => pruefeStart(s, v.id, x.id) === null))!;
+    const v = f.veranstaltungen.find((x) => pruefeStart(s, x.id, d.id) === null)!;
+    const knapp = { ...d, erfahrung: { ...d.erfahrung, [v.disziplin]: ERFAHRUNGS_STUFEN[1].ab - 0.5 } };
+    s = { ...s, drachen: { ...s.drachen, [d.id]: knapp } };
+    const start = bereiteStartVor(s, v.id, d.id);
+    const r = werteStartAus(start.stand, start.stand.wettbewerb.offeneStarts.at(-1)!.id, 'coach').stand;
+    const e = r.wettbewerb.ergebnisse.at(-1)!;
+    expect(e.neueStufe).toBe(1);
+    expect(r.drachen[d.id]!.lebensbuch.some((x) => x.art === 'laufbahn')).toBe(true);
+  });
+});

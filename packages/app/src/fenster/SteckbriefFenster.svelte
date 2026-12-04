@@ -11,13 +11,14 @@
 
 <script lang="ts">
   import {
-    ehrentitel, laufbahn, startAusgangText, DISZIPLIN_NAMEN,
+    ehrentitel, laufbahn, lehrauftraege, startAusgangText, trainingsstand, DISZIPLIN_NAMEN, TRAINING,
     BESCHAEFTIGUNGEN, ERBKRANKHEITEN, FUTTER, LEISTUNGSATTRIBUTE, type LocusId, pruefeRuhestand,
     pruefeVermittlung, pruefeVerkauf, schickeInRuhestand, schonungsGrund, unterwegs, sichtbareInfo, technikInfo, veranstaltung, verkaufeDrache, verkaufspreis, vermittleDrache, vermittlungspreis,
     zuchtnotizbuch,
   } from '@drachen/kern';
   import Fenster from './Fenster.svelte';
   import WertZeile from '../lib/komponenten/WertZeile.svelte';
+  import TrainingsListe from '../lib/komponenten/TrainingsListe.svelte';
   import Piktogramm from '../lib/komponenten/Piktogramm.svelte';
   import Register from '../lib/komponenten/Register.svelte';
   import Aktionsknopf from '../lib/komponenten/Aktionsknopf.svelte';
@@ -25,7 +26,6 @@
   import { bildUrl } from '../raeume/bildquellen.ts';
   import ArtAngabe from '../lib/komponenten/ArtAngabe.svelte';
   import { spiel } from '../lib/spiel.svelte.ts';
-  import { erfahrungText } from '../lib/disziplinen.ts';
   import { oberflaeche } from '../lib/oberflaeche.svelte.ts';
   import type { SteckbriefReiter } from '../lib/fenster.ts';
   import { genZusatz } from '../lib/katalog.ts';
@@ -55,6 +55,17 @@
   /** Begonnene und gelernte Techniken mit den Übungstagen des Kerns (mit Mentor weniger). */
   const techniken = $derived(info ? technikInfo(s, drachenId).filter((t) => t.aktiv) : []);
   const imStall = $derived(info?.status === 'stall');
+  /** Training dieses Drachen (ADR 0039), nur im Stall; Lehrauftrag eines Coaches, falls einer läuft. */
+  const training = $derived(trainingsstand(s).filter((z) => z.drachenId === drachenId));
+  const lauf = $derived(laufbahn(s, drachenId));
+  const lehrauftrag = $derived(lehrauftraege(s).find((a) => a.drachenId === drachenId) ?? null);
+  /** Attribute, die das gewählte Training hebt, stärkstes Gewicht zuerst. */
+  const trainiert = $derived.by(() => {
+    const x = training[0]?.disziplin;
+    if (!x) return [];
+    const attribute = (Object.entries(TRAINING[x].attribute) as [(typeof ATTR)[number], number][]).sort((a, b) => b[1] - a[1]).map(([a]) => a);
+    return TRAINING[x].praesentation > 0 ? ['praesentation' as const, ...attribute] : attribute;
+  });
   /** Auf Expedition: wohin und bis wann (der Kern sperrt Zuwendung, Verkauf, Vermittlung, Ruhestand). */
   const fort = $derived(unterwegs(s).find((x) => x.drachenId === drachenId) ?? null);
   /** Nach einer Blessur geschont (der Kern sperrt Start, Training und Expedition). */
@@ -70,6 +81,7 @@
   const ATTR = [...LEISTUNGSATTRIBUTE, 'glanz', 'symmetrie', 'praesentation'] as const;
   const REITER: { id: SteckbriefReiter; name: string; symbol: string }[] = [
     { id: 'steckbrief', name: 'Steckbrief', symbol: 'steckbrief' },
+    { id: 'laufbahn', name: 'Laufbahn', symbol: 'pokal' },
     { id: 'lebensbuch', name: 'Lebensbuch', symbol: 'buch' },
     { id: 'gene', name: 'Gene', symbol: 'gene' },
     { id: 'abstammung', name: 'Abstammung', symbol: 'stammbaum' },
@@ -128,11 +140,7 @@
           <WertZeile name="Stufe: {info.bindung.name}" wert={{ art: 'exakt', wert: info.bindung.wert }} />
           <p class="klein">{info.bindung.naechsteStufeAb !== null ? `Nächste Stufe ab ${info.bindung.naechsteStufeAb}.` : 'Seelenband, die höchste Stufe.'}</p>
           <p class="klein">Stimmung<Info von="stimmung" />: <strong>{info.stimmung.name}</strong></p>
-          <p class="klein">Erfahrung<Info von="erfahrung" />: {erfahrungText(info.erfahrung)}</p>
           <p class="klein">Schwerpunkte<Info von="schwerpunkt" />: <strong>{info.schwerpunkte.length ? info.schwerpunkte.join(', ') : 'keiner'}</strong>{info.reitbar ? ' · lässt sich reiten' : ''}{info.begleiter ? ' · begleitet dich auf dem Hof' : ''}</p>
-          {#if techniken.length > 0}
-            <p class="klein">Techniken<Info von="technik" />: {techniken.map((t) => (t.gelernt ? t.name : `${t.name} ${t.fortschritt}/${t.tage}`)).join(', ')}</p>
-          {/if}
           <h3>Eigenheiten<Info von="eigenheit" /></h3>
           {#if !info.eigenheiten.festgelegt}
             <p class="klein leise">Noch unbekannt.</p>
@@ -144,10 +152,9 @@
           {/if}
           <h3>Vorlieben<Info von="vorlieben" /></h3>
           <p class="klein">Lieblingsfutter: <strong>{futter(info.vorlieben.lieblingsfutter)}</strong> · Abneigung: <strong>{futter(info.vorlieben.abneigung)}</strong> · Lieblingsbeschäftigung: <strong>{beschaeftigung(info.vorlieben.beschaeftigung)}</strong></p>
-          {#if fruehereTitel.length || info.zustand.erschoepft || info.zustand.uebergewicht || info.zustand.endgroesseGemindert || info.erkrankungen.length}
-            <h3>{fruehereTitel.length ? 'Frühere Titel und Zustand' : 'Zustand'}</h3>
+          {#if info.zustand.erschoepft || info.zustand.uebergewicht || info.zustand.endgroesseGemindert || info.erkrankungen.length}
+            <h3>Zustand</h3>
             <ul class="liste-schlicht klein">
-              {#each fruehereTitel as t (t)}<li class="leise"><Piktogramm name="pokal" /> früher: {t}</li>{/each}
               {#if info.zustand.erschoepft}<li><Piktogramm name="warnung" /> {info.zustand.erschoepfungStufe === 'erschoepft' ? 'erschöpft' : 'etwas müde'}<Info von="erschoepfung" /></li>{/if}
               {#if info.zustand.uebergewicht}<li><Piktogramm name="warnung" /> übergewichtig<Info von="uebergewicht" /></li>{/if}
               {#if info.zustand.endgroesseGemindert}<li><Piktogramm name="warnung" /> Endgröße durch Mangel gemindert<Info von="versorgung" /></li>{/if}
@@ -175,7 +182,7 @@
           </div>
           <!-- ein Raster über Werte, Wesen und Zucht: alle Balken beginnen und enden auf derselben Linie -->
           <div class="werte wertraster" data-wertraster>
-            {#each ATTR as a (a)}<WertZeile name={attributName(a)} wert={info.attribute[a]} vergleich={vergleichFuer(a)} />{/each}
+            {#each ATTR as a (a)}<WertZeile name={attributName(a)} wert={info.attribute[a]} vergleich={info.potenzial && istLeistung(a) ? { art: 'potenzial', bezug: info.potenzial[a] } : null} />{/each}
             <p class="klein leise">{WERTQUELLE[info.quellen.attribute] ?? WERTQUELLE['stufen']}</p>
             <h3>Wesen und Zucht<Info von="wesen" /></h3>
             {#each WESEN as w (w)}<WertZeile name={attributName(w)} wert={info.wesen[w]} />{/each}
@@ -223,10 +230,34 @@
           <button class="knopf leise" type="button" onclick={() => oberflaeche.oeffne({ art: 'zuchtbuch', drachenId })}><Piktogramm name="buch" /> Im Zuchtbuch</button>
         {/if}
       </div>
-    {:else if reiter === 'lebensbuch'}
-      {@const lauf = laufbahn(s, drachenId)}
+    {:else if reiter === 'laufbahn'}
+      <div class="zwei-spalten">
+        <section data-laufbahn-training>
+          <h3>Training<Info von="training" /></h3>
+          {#if training.length > 0}
+            <TrainingsListe zeilen={training} />
+            {#if trainiert.length > 0}
+              <p class="klein leise">Hebt bis zum Potenzial:</p>
+              <div class="werte wertraster">
+                {#each trainiert as a (a)}<WertZeile name={attributName(a)} wert={info.attribute[a]} vergleich={info.potenzial && istLeistung(a) ? { art: 'potenzial', bezug: info.potenzial[a] } : null} />{/each}
+              </div>
+            {/if}
+          {:else}
+            <p class="klein leise">Nur Drachen im Stall trainieren.</p>
+          {/if}
+          <h3>Techniken<Info von="technik" /></h3>
+          {#if techniken.length === 0 && !lehrauftrag}
+            <p class="klein leise">Noch keine Technik.</p>
+          {:else}
+            <ul class="liste-schlicht klein">
+              {#each techniken as t (t.id)}<li>{#if t.gelernt}<Piktogramm name="haken" /> <strong>{t.name}</strong>{:else}{t.name} · geübt {t.fortschritt} von {t.tage} Tagen{/if}</li>{/each}
+              {#if lehrauftrag}<li data-laufbahn-lehrauftrag>{lehrauftrag.coach} lehrt {lehrauftrag.technik} · Woche {lehrauftrag.wochen} von {lehrauftrag.gesamt}<Info von="lehrauftrag" /></li>{/if}
+            </ul>
+          {/if}
+        </section>
+        <section>
       <section data-laufbahn>
-        <h3>Laufbahn<Info von="erfahrung" /></h3>
+        <h3>Erfahrung<Info von="erfahrung" /></h3>
         <table class="tabelle laufbahn-tabelle">
           <thead><tr><th scope="col">Disziplin</th><th scope="col">Stufe</th><th scope="col">Wirkung</th><th scope="col">Starts</th><th scope="col">Siege</th></tr></thead>
           <tbody>
@@ -242,6 +273,19 @@
           </tbody>
         </table>
       </section>
+          {#if fruehereTitel.length > 0}
+            <h3>Frühere Titel</h3>
+            <ul class="liste-schlicht klein">{#each fruehereTitel as t (t)}<li class="leise"><Piktogramm name="pokal" /> {t}</li>{/each}</ul>
+          {/if}
+      {#if info.ergebnisse.length > 0}
+        <h3>Wettbewerbe</h3>
+        <ul class="liste-schlicht klein">
+          {#each info.ergebnisse as e (e.startId)}<li><Piktogramm name="pokal" /> {e.veranstaltung}: {startAusgangText(e)}{e.preisgeld > 0 ? ` · ${formatGold(e.preisgeld)}` : ''}</li>{/each}
+        </ul>
+      {/if}
+        </section>
+      </div>
+    {:else if reiter === 'lebensbuch'}
       {#if info.hort.anzahl > 0}
         <p class="klein" data-hort-groesse={info.hort.groesse}>
           <strong>Hort<Info von="hort" />:</strong> {info.hort.stuecke.join(' · ')}
@@ -253,12 +297,6 @@
         <ol class="lebensbuch">
           {#each [...info.lebensbuch].reverse() as e, i (i)}<li><span class="wann">{datumText(e.woche).split(' · ')[0]}</span> <span class="was">{e.text}</span></li>{/each}
         </ol>
-      {/if}
-      {#if info.ergebnisse.length > 0}
-        <h3>Wettbewerbe</h3>
-        <ul class="liste-schlicht klein">
-          {#each info.ergebnisse as e (e.startId)}<li><Piktogramm name="pokal" /> {e.veranstaltung}: {startAusgangText(e)}{e.preisgeld > 0 ? ` · ${formatGold(e.preisgeld)}` : ''}</li>{/each}
-        </ul>
       {/if}
     {:else if reiter === 'gene'}
       <div class="zwei-spalten">

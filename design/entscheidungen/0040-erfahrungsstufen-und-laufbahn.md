@@ -18,9 +18,12 @@ besten Disziplin etwa +5 %. Zu sehen war sie nur als Zahlenzeile im Steckbrief (
    Prozent, Schwelle der nächsten Stufe).
 2. **Eine Stelle für Erfahrung:** Starts, Training, Technik-Tage und Ausflüge geben Erfahrung über `mitErfahrung`. Erreicht
    ein Drache dabei eine neue Stufe, steht im Lebensbuch „Gilt jetzt als routiniert im Rennen.“ (Art `laufbahn`).
-3. **Lebensbuch:** Oben steht die Laufbahn (`laufbahn`): je Disziplin Stufe, Wirkung, Starts und Siege. Die rohe Zahl
-   steht nur im Hinweis der Zeile.
-4. **Steckbrief:** Die Erfahrung steht als Stufe („Schau erfahren, Rennen geübt“), Neulinge fallen weg.
+3. **Eigene Seite „Laufbahn“ im Steckbrief** (Auftraggeber 2026-12-04), zwischen Steckbrief und Lebensbuch: links das
+   Training des Drachen mit Auswahl (wie im Fenster „Training“, ADR 0039) und den Attributen, die es hebt, gegen das
+   Potenzial, darunter Techniken und Lehrauftrag; rechts die Erfahrung je Disziplin (`laufbahn`: Stufe, Wirkung, Starts,
+   Siege; die rohe Zahl nur im Hinweis der Zeile), frühere Titel und die Wettbewerbe.
+4. **Steckbrief und Lebensbuch:** Der Steckbrief zeigt, wer der Drache ist (Werte, Wesen, Bindung, Eigenheiten); die
+   Zeilen zu Erfahrung und Techniken stehen jetzt auf der Laufbahn. Das Lebensbuch ist reine Chronik.
 5. **Höchstwert:** bleibt vorerst bei 8 %. Angehoben (etwa auf 12–15 %) wird er erst nach einer Langzeit-Probe.
 
 ## Konsequenzen

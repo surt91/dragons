@@ -19,10 +19,11 @@ const FORMATE: [number, number][] = [[1280, 720], [1600, 900], [1920, 1080], [12
 export const FENSTER: Eintrag[] = [
   ['01-einstieg', '?demo=start#/hof?fenster=einstieg'],
   ['02-steckbrief', '?demo=ausgebaut#/box/D3?fenster=steckbrief:D3'],
+  ['02b-steckbrief-laufbahn', '?demo=ausgebaut#/box/D3?fenster=steckbrief:D3:laufbahn'],
   ['03-steckbrief-lebensbuch', '?demo=ausgebaut#/box/D3?fenster=steckbrief:D3:lebensbuch'],
   ['04-steckbrief-gene', '?demo=ausgebaut#/box/D3?fenster=steckbrief:D3:gene'],
   // Daumenregister mit Tastaturfokus: Zettel mit dem Namen und Statuszeile
-  ['04b-steckbrief-register-fokus', '?demo=ausgebaut#/box/D3?fenster=steckbrief:D3:gene', [1600, 900], { fokus: '[data-daumenregister] [role="tab"]:nth-child(4)' }],
+  ['04b-steckbrief-register-fokus', '?demo=ausgebaut#/box/D3?fenster=steckbrief:D3:gene', [1600, 900], { fokus: '[data-daumenregister] [role="tab"]:nth-child(5)' }],
   ['05-steckbrief-abstammung', '?demo=ausgebaut#/box/D3?fenster=steckbrief:D3:abstammung'],
   ['06-zuwendung', '?demo=ausgebaut#/box/D3?fenster=zuwendung:D3'],
   ['07-name', '?demo=ausgebaut#/box/D3?fenster=name:D3'],

@@ -265,8 +265,20 @@ abschließbar und wird einzeln committet.
   3. **Beliebige Reihenfolge:** Wird Grauschwinge besiegt, bevor alle Bannstücke gefunden sind, müssen die übrigen
      Bannstück-Abenteuer stimmig weiterlaufen (Texte wie „Nun fehlt nur noch Grauschwinges Gruft“ in `steinei-fund`,
      Odila, Halle des Wächters, Briefe). Alle Reihenfolgen per Test über die Ketten durchspielen.
-  Zusammen mit C4 (Glocke erst sehen, später holen) planen. 🍌 **Nano Banana** für Szenenbilder der neuen Wahlen/Flucht,
-  falls nötig.
+  4. **Stärkekurve nach gelösten Bannstücken (Auftraggeber 2026-12-04):** Alle Bannstücke aktiv → praktisch
+     unbesiegbar; eins fehlt → noch sehr stark. Messung 2026-12-04 (voll entwickelte, untrainierte Drachen, Führung
+     0,45–1,0): 0–4 gelöst 0 %, 5 gelöst Glutdrache 33–75 % / Lindwurm 0–25 %, 6 gelöst 98–100 %. Vorschlag: statt
+     linearem Abzug (`GRAUSCHWINGE_KAMPF`, −8 Kampfwert / −0,06 Führung je Stück) eine Tabelle je Anzahl; Ziel bei 5
+     gelösten etwa 10–20 % für einen guten, trainierten Drachen mit guter Führung, bei 6 etwa 70–90 % (Finale bleibt
+     eine Herausforderung). Als Test über Seeds und Arten festschreiben. Dabei: die 88 steht doppelt (`GRAUSCHWINGE_KAMPF`
+     und fest in `gruft-begegnung`) → eine Wahrheit; der **Himmelsdrache** gewinnt selbst bei 6 gelösten nie (0 %) –
+     Ursache klären (Kampfwerte der Art oder Fehler).
+  5. **Epilog-Ritual nach dem Kampf (Vorschlag, abzunehmen):** Kein Ritual vor dem Kampf (Auftraggeber 2026-12-04).
+     Möglich wäre eine kurze Epilog-Szene nach dem Sieg: Mit der Holzkugel als siebtem Stück werden alle Bannstücke in
+     der Halle des Wächters auf ihre Sockel gelegt, Odila spricht den Abschied, Grauschwinges Gebein kommt zur Ruhe
+     (heute geschieht das nur im Brief). Vorher dem Auftraggeber vorlegen.
+  Zusammen mit C4 (Glocke erst sehen, später holen) planen. 🍌 **Nano Banana** für Szenenbilder der neuen Wahlen/Flucht
+  und ggf. des Epilogs.
 
 ## D · Bilder und Räume
 

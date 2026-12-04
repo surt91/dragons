@@ -110,6 +110,7 @@ abschließbar und wird einzeln committet.
   eine Zeile je Drache „trainiert gerade: … (durch …)“, fehlende Voraussetzung als Grund („kein Personal für
   Flugtraining“), Katalogeintrag „Training“ mit dem Ablauf. Vorschlag zur Darstellung vorher dem Auftraggeber zeigen
   (Bildschirmfoto), da es eine Oberflächenentscheidung ist.
+  *Stand 2026-12-04: Vorschlag umgesetzt (Fenster „Training“ über Pinnwand und Menü, Abschnitt „Trainiert hier nach Plan“ je Anlage, Katalogeintrag `training`, Ablauf in `systeme/aufzucht.md`); Abnahme durch den Auftraggeber offen. Befund: Die Standardpläne trainieren nicht (Beobachtung in `spielgefuehl-und-balancing.md`).*
 - [x] **B3 · Wofür der Championpokal? (Punkt 13).** Beim Anklicken eines Pokals (und im Hotspot-Text) Anlass, Jahr,
   Drache und Veranstaltung nennen („Championpokal · Königliche Schau 3. Jahr · gewonnen von …“). Prüfen, ob der Kern den
   Anlass am Stück speichert (`kern/spiel/trophaeen.ts`); falls nicht, ableiten oder als Feld ergänzen

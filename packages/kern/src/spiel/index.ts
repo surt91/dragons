@@ -276,7 +276,7 @@ export {
 } from './wettbewerb-anzeige.ts';
 export {
   trophaeen, type Trophaee, type TrophaeenArt,
-  championtitel, trophaeenGroesse, trophaeenHerkunft, preiseAmFesttag, preiseDerEhrung, ehrentitel, type TrophaeenGewinn, type Preis,
+  championtitel, trophaeenGroesse, trophaeenHerkunft, trophaeenAnlass, preiseAmFesttag, preiseDerEhrung, ehrentitel, type TrophaeenGewinn, type Preis,
 } from './trophaeen.ts';
 export {
   trophaeenzimmer, zimmerMasse, ausstellbareStuecke, darfAnOrt, erinnerungen, groessteErfolge, wandstuecke, moeglicheLagen, moeglicheEhrenplaetze, moeglicheWandplaetze, hatEhrentitel,

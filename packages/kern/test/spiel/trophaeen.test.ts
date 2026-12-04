@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   CHAMPION_SIEGE, type Disziplin, type Liga, type Spielstand, type StartErgebnis, ehrentitel, preiseAmFesttag, preiseDerEhrung,
-  trophaeen, trophaeenHerkunft,
+  trophaeen, trophaeenAnlass, trophaeenHerkunft,
 } from '../../src/index.ts';
 import { leeresGestuet } from './hilfen.ts';
 
@@ -153,5 +153,28 @@ describe('Ehrentitel eines Drachen (Spieltest 2, Nr. 20)', () => {
 
     // Ohne neues Ergebnis läuft der Meistertitel nach Woche 34 ab; der Championtitel bleibt.
     expect(ehrentitel({ ...s, woche: 35 }, 'D1')).toEqual(['Champion Rennen']);
+  });
+});
+
+describe('Trophäen: Anlass für Statuszeile und Listen (Spieltest 10, Punkt 13)', () => {
+  it('Stapel nennt den jüngsten Gewinn mit Jahr und Drache; Meisterpokal ohne doppeltes Jahr', () => {
+    const a = ergebnis('dorf', 'schau', 1, 2, 'D1');
+    const b = ergebnis('dorf', 'schau', 1, 30, 'D2');
+    const m = ergebnis('dorf', 'rennen', 1, 10, 'D1', true);
+    const s = mitErgebnissen(a, b, m);
+    const t = trophaeen(s);
+    const stapel = t.find((x) => x.schluessel === 'stapel:dorf:schau:1')!;
+    expect(trophaeenAnlass(s, stapel)).toBe(`zuletzt ${b.veranstaltung}, Jahr 2 · D2`);
+    const meister = t.find((x) => x.art === 'meisterpokal')!;
+    expect(trophaeenAnlass(s, meister)).toBe(`${m.veranstaltung} · D1`);
+  });
+
+  it('Championpokal nennt die Veranstaltung des entscheidenden Siegs und ihr Jahr', () => {
+    const siege = Array.from({ length: CHAMPION_SIEGE }, (_, i) => ergebnis('regional', 'schau', 1, 2 + i * 3, 'D1'));
+    const s = mitErgebnissen(...siege);
+    const champion = trophaeen(s).find((x) => x.art === 'championpokal')!;
+    const letzter = siege.at(-1)!;
+    expect(trophaeenAnlass(s, champion)).toBe(`${letzter.veranstaltung}, Jahr 1`);
+    expect(trophaeenHerkunft(s, champion.schluessel)[0]!.anlass).toBe(`${letzter.veranstaltung} · ${CHAMPION_SIEGE}. Sieg`);
   });
 });

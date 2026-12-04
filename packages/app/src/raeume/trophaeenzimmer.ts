@@ -21,7 +21,7 @@ import {
   ABSCHNITTE, RAHMEN, RAND, TROPHAEENZIMMER_VARIANTEN, feldRechteck, gibtAbschnitt, zimmerVariante,
 } from './daten/trophaeenzimmer.ts';
 import { type LichteWeite, anker, anzahl, bilderrahmen, drachenAussehen, flaeche, grundSzene, requisite } from './hilfen.ts';
-import { PLAKETTE_FLAECHE, erinnerungAnsicht, stueckAnsicht, stueckMass, stueckText } from './trophaeen.ts';
+import { PLAKETTE_FLAECHE, erinnerungAnsicht, stueckAnsicht, stueckBeschreibung, stueckMass, stueckText } from './trophaeen.ts';
 import type { Anker, Flaeche, Hotspot, Objekt, RaumDef, RaumKontext, Szene, Variante } from './typen.ts';
 
 /**
@@ -168,7 +168,7 @@ export function aufbauenTrophaeenzimmer(k: RaumKontext, v: Variante): Szene {
     for (const st of z[moebel].stuecke) {
       const f = stueckFuss(v, z, st);
       if (!f) continue;
-      const hotspot: Hotspot = { text: `${stueckText(st)} – ansehen`, aktion: fenster({ art: 'stueck', schluessel: st.schluessel }), zeiger: 'ansehen' };
+      const hotspot: Hotspot = { text: `${stueckBeschreibung(s, st)} – ansehen`, aktion: fenster({ art: 'stueck', schluessel: st.schluessel }), zeiger: 'ansehen' };
       objekte.push(...stueckObjekt(st, `stueck-${st.schluessel}`, moebel, f.x, f.y, hotspot));
     }
   }
@@ -186,7 +186,7 @@ export function aufbauenTrophaeenzimmer(k: RaumKontext, v: Variante): Szene {
     const id = `ehrenplatz-${i + 1}`;
     if (st) {
       const a: Anker = anker(v, id);
-      objekte.push(...stueckObjekt(st, `stueck-${st.schluessel}`, id, a.x, a.y, { text: `Ehrenplatz: ${stueckText(st)} – ansehen`, aktion: fenster({ art: 'stueck', schluessel: st.schluessel }), zeiger: 'ansehen' }));
+      objekte.push(...stueckObjekt(st, `stueck-${st.schluessel}`, id, a.x, a.y, { text: `Ehrenplatz: ${stueckBeschreibung(s, st)} – ansehen`, aktion: fenster({ art: 'stueck', schluessel: st.schluessel }), zeiger: 'ansehen' }));
     }
     flaechen.push({ id, punkte: flaeche(v, id), hotspot: { text: st ? `Ehrenplatz: ${stueckText(st)}` : 'Ehrenplatz – frei', aktion: truheAuf, zeiger: 'benutzen' } });
   });
@@ -196,7 +196,7 @@ export function aufbauenTrophaeenzimmer(k: RaumKontext, v: Variante): Szene {
     const id = `wandplatz-${i + 1}`;
     if (st) {
       const a: Anker = anker(v, id);
-      objekte.push(...stueckObjekt(st, `stueck-${st.schluessel}`, id, a.x, a.y, { text: `Wandplatz: ${stueckText(st)} – ansehen`, aktion: fenster({ art: 'stueck', schluessel: st.schluessel }), zeiger: 'ansehen' }, true));
+      objekte.push(...stueckObjekt(st, `stueck-${st.schluessel}`, id, a.x, a.y, { text: `Wandplatz: ${stueckBeschreibung(s, st)} – ansehen`, aktion: fenster({ art: 'stueck', schluessel: st.schluessel }), zeiger: 'ansehen' }, true));
     }
     flaechen.push({ id, punkte: flaeche(v, id), hotspot: { text: st ? `Wandplatz: ${stueckText(st)}` : 'Wandplatz – frei', aktion: truheAuf, zeiger: 'benutzen' } });
   });

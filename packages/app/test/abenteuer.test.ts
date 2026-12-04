@@ -12,8 +12,8 @@ import { DEMOS } from '../src/lib/demo.ts';
 import { fensterAusText } from '../src/lib/fenster.ts';
 import { GESTUET_LAGE, KARTE_BILD, STADT_LAGE, ZIEL_LAGE, kartenAnsicht } from '../src/lib/karte.ts';
 import { feldBeschreibung, feldName, felder, gelaendeDerKarte, spaltenNamen } from '../src/minispiele/kartelesen/ansicht.ts';
-import { bild, istBedarfsbild, istPlatzhalter } from '../src/raeume/bilder.ts';
-import { AUSFLUG_SZENEN_DRACHE, AUSFLUG_SZENEN_FIGUR, SZENEN_FIGUR_GRUND, ausflugSzeneBild, ausflugSzeneDrache, ausflugSzeneFigur } from '../src/raeume/ausfluege.ts';
+import { bild, gibtBild, istBedarfsbild, istPlatzhalter } from '../src/raeume/bilder.ts';
+import { AUSFLUG_SZENEN_DRACHE, AUSFLUG_SZENEN_ERSATZBILD, AUSFLUG_SZENEN_FIGUR, SZENEN_FIGUR_GRUND, ausflugSzeneBild, ausflugSzeneDrache, ausflugSzeneFigur } from '../src/raeume/ausfluege.ts';
 import { erinnerungAnsicht } from '../src/raeume/trophaeen.ts';
 import { szeneFuer } from '../src/raeume/index.ts';
 
@@ -33,7 +33,7 @@ describe('Vorführstand abenteuer', () => {
     expect(reiter?.art === 'schatzsuche' && reiter.funde).toContain('Plan der Burg');
     const wrack = schatzsuche('kueste');
     expect(wrack?.zustand).toBe('geruecht');
-    expect(wrack?.art === 'schatzsuche' && wrack.naechster?.fehlt).toEqual(['Seil']);
+    expect(wrack?.art === 'schatzsuche' && wrack.naechste[0]?.fehlt).toEqual(['Seil']);
   });
 
   it('ein Ziel nur besucht, Ausrüstung teils gekauft, zwei besondere Tage übrig, alles ungelesen', () => {
@@ -178,7 +178,7 @@ describe('Vorführstand horn', () => {
     }));
 
     // Tag 1: Wolkenwand -> Windscharte am selben Tag, 1. Probenversuch misslingt
-    const t1 = geheGeruechtNach(s0, 'D3', 'wilddrache');
+    const t1 = geheGeruechtNach(s0, 'D3', 'wilddrache', 'wolkenkamm');
     expect(t1.szene.szeneId).toBe('horn-wolkenwand');
     const r1 = waehleImAusflug(t1.stand, 0);
     expect(r1.ergebnis.folge?.szeneId).toBe('horn-windscharte');
@@ -187,14 +187,14 @@ describe('Vorführstand horn', () => {
     expect(r2a.ergebnis.probe?.gelungen).toBe(false);
 
     // Tag 2: direkter Einstieg an der Windscharte mit geringerer Schwelle, 2. Versuch gelingt
-    const t2 = geheGeruechtNach(r2a.stand, 'D3', 'wilddrache');
+    const t2 = geheGeruechtNach(r2a.stand, 'D3', 'wilddrache', 'wolkenkamm');
     expect(t2.szene.szeneId).toBe('horn-windscharte');
     expect(ausflugsProbe(t2.stand, 0)).toMatchObject({ art: 'disziplin', einschaetzung: 'machbar' });
     const r2b = waehleImAusflug(t2.stand, 0, 'allein');
     expect(r2b.ergebnis.probe?.gelungen).toBe(true);
 
     // Tag 3: Kessel -> Prüfung -> Geschenk am selben Tag über geöffnete Wesenswahlen
-    const t3 = geheGeruechtNach(r2b.stand, 'D3', 'wilddrache');
+    const t3 = geheGeruechtNach(r2b.stand, 'D3', 'wilddrache', 'wolkenkamm');
     expect(t3.szene.szeneId).toBe('horn-kessel');
     expect(laufenderAusflug(t3.stand)?.wahl.find((w) => w.index === 2)?.geoeffnet).toBe('Weil Funkel gelassen ist.');
     const r3 = waehleImAusflug(t3.stand, 2);
@@ -222,7 +222,8 @@ describe('Szenenbilder (ADR 0032)', () => {
     expect(AUSFLUG_SZENEN.length).toBeGreaterThanOrEqual(37);
     for (const szene of AUSFLUG_SZENEN) {
       const id = ausflugSzeneBild(szene.id, szene.ziel);
-      expect(id, szene.id).toBe(`ausfluege/${szene.id}`);
+      // Neue Stationen (C1/C3) zeigen bis zu ihrem eigenen Bild ein vorläufiges Ersatzbild.
+      expect(id, szene.id).toBe(`ausfluege/${AUSFLUG_SZENEN_ERSATZBILD[szene.id] ?? szene.id}`);
       expect(istBedarfsbild(id!), szene.id).toBe(true);
       expect(bild(id!).breite / bild(id!).hoehe, szene.id).toBeCloseTo(3 / 2);
       expect(erinnerungAnsicht({
@@ -231,6 +232,15 @@ describe('Szenenbilder (ADR 0032)', () => {
       }), szene.id).toEqual({ art: 'bild', bild: id, platzhalter: false });
     }
     expect(ausflugSzeneBild('unbekannte-szene', 'wald')).toBeNull();
+  });
+
+  it('Ersatzbilder nur für bestehende Szenen ohne eigenes Bild, mit vorhandenem Bild einer anderen Szene', () => {
+    const ids = new Set(AUSFLUG_SZENEN.map((x) => x.id));
+    for (const [szene, ersatz] of Object.entries(AUSFLUG_SZENEN_ERSATZBILD)) {
+      expect(ids.has(szene), szene).toBe(true);
+      expect(gibtBild(`ausfluege/${szene}`), `${szene} hat ein eigenes Bild: Ersatz löschen`).toBe(false);
+      expect(gibtBild(`ausfluege/${ersatz}`), szene).toBe(true);
+    }
   });
 
   it('jede Ausflugsszene hat eine bewusste Drachen-Darstellung (ganz, nah oder ohne) – keine vergessene oder verwaiste Szene', () => {

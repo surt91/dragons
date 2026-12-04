@@ -115,6 +115,7 @@ export const AUSFLUG_SZENEN_DRACHE: Readonly<Record<string, SzenenDrache>> = {
   'post-forsthaus': 'ganz',
   'post-hafen': 'ganz',
   'post-hohlweg': 'ganz',
+  'post-poststube': 'ganz', // vorläufig Bild von post-hohlweg (Postkarren im Hohlweg)
   'post-sennhuette': 'ganz',
   'schlitten-drache': 'ganz',
   'schlitten-geruecht': 'ganz',
@@ -155,10 +156,24 @@ export function ausflugSzeneDrache(szeneId: string): SzenenDrache {
   return AUSFLUG_SZENEN_DRACHE[szeneId] ?? 'ganz';
 }
 
-/** Manifest-Schlüssel des Szenenbilds für eine Ausflugsszene, sonst Bild des Ziels, sonst `null`. */
+/**
+ * Vorläufige Ersatzbilder (C1/C3, 2026-12-04): Neue Stationen ohne eigenes Bild zeigen bis dahin das Bild einer
+ * anderen Szene derselben Kette bzw. desselben Orts (Szene → Szene). Ein Eintrag wird gelöscht, sobald
+ * `ausfluege/<szene-id>` im Manifest steht (geprüft in `test/abenteuer.test.ts`).
+ */
+export const AUSFLUG_SZENEN_ERSATZBILD: Readonly<Record<string, string>> = {
+  'post-poststube': 'post-hohlweg',
+};
+
+/**
+ * Manifest-Schlüssel des Szenenbilds für eine Ausflugsszene, sonst ihr vorläufiges Ersatzbild, sonst Bild des Ziels,
+ * sonst `null`.
+ */
 export function ausflugSzeneBild(szeneId: string, zielId?: AusflugszielId): BildId | null {
   const eigen = `ausfluege/${szeneId}`;
   if (gibtBild(eigen)) return eigen;
+  const ersatz = AUSFLUG_SZENEN_ERSATZBILD[szeneId];
+  if (ersatz && gibtBild(`ausfluege/${ersatz}`)) return `ausfluege/${ersatz}`;
   if (zielId) {
     const ziel = `ausfluege/ziel-${zielId}`;
     if (gibtBild(ziel)) return ziel;

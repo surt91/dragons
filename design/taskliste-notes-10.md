@@ -119,7 +119,7 @@ abschließbar und wird einzeln committet.
 
 ## C · Umbauten an Abenteuern und Minispielen (Kern)
 
-- [ ] **C1 · Drachenpost: drei Briefe gleichzeitig (Punkt 1).** *Entscheidung Auftraggeber 2026-12-03: alle drei Ziele
+- [x] **C1 · Drachenpost: drei Briefe gleichzeitig (Punkt 1).** *Entscheidung Auftraggeber 2026-12-03: alle drei Ziele
   gleichzeitig verfügbar.* Kern: `AbenteuerStation` bekommt eine Möglichkeit für ungeordnete Stationen (z. B. eine
   Gruppe, deren Stationen alle nur das Gerücht bzw. die Station vor der Gruppe verlangen; die Station nach der Gruppe
   verlangt alle der Gruppe). Daten in `abenteuerketten.ts` (`drachenpost`, Z. ~739): Forsthaus, Sennhütte, Salzhafen
@@ -127,6 +127,10 @@ abschließbar und wird einzeln committet.
   (Abschluss-Text bzw. eigene kurze Schlussstation passend zu C3). Texte anpassen („der zweite Brief“ usw. entfernen).
   Abenteuerbuch zeigt die drei offenen Ziele nebeneinander; simulierter Spieler (Kern-Regel 13) und Tests über Seeds.
   Gespeicherte Form: nach E1 ist keine Migration nötig.
+  *Stand 2026-12-04:* Stationen mit `nebenDerVorigen` bilden eine ungeordnete Gruppe (`abenteuerAbschnitte`); Spuren,
+  „Gerücht nachgehen“ (jetzt mit Ziel) und Buch (`naechste`, nebeneinander) zeigen alle offenen Ziele. Schlussstation
+  `post-poststube` (am selben Tag, am Ziel des Ausflugs) bringt Tasche, Brief, `netzdieb` und – geöffnet über
+  Geschwindigkeit – `eilbote`; Szenenbild vorläufig `post-hohlweg`. Test über alle sechs Reihenfolgen.
 - [ ] **C2 · Kein Schrittmacher in Renn-Proben (Punkt 2).** *Entscheidung Auftraggeber 2026-12-03: in allen
   Renn-Proben (Schlucht, Brandung) weg; in Wettbewerben bleibt er.* App: `minispiele/Rennen.svelte` /
   `rennen/zeichnen.ts` ohne Schrittmacher und Windschatten, wenn eine Probe läuft. **Kern:** Die Schwelle einer Probe

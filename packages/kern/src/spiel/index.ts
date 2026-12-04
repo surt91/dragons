@@ -77,7 +77,7 @@ export {
   type SchatzsucheDef, type SchatzsucheId, type SchatzsucheSchritt, type HinweisQuelle, type SzenenKette, type KettenInfo,
 } from './daten/schatzsuchen.ts';
 export {
-  ABENTEUER, ABENTEUER_IDS, abenteuerDef, abenteuerSzenen, type AbenteuerDef, type AbenteuerId, type AbenteuerStation,
+  ABENTEUER, ABENTEUER_IDS, abenteuerAbschnitte, abenteuerDef, abenteuerSzenen, type AbenteuerDef, type AbenteuerId, type AbenteuerStation,
 } from './daten/abenteuerketten.ts';
 export {
   REZEPTE, REZEPT_IDS, WERKBANK_TEXTE, WERKBANK_SZENEN, type RezeptDef, type RezeptId, type RezeptErgebnis,

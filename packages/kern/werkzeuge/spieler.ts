@@ -753,7 +753,7 @@ export function erzeugeSpieler(profil: Spielerprofil, seed: number): Spieler {
       const ausflug = waehleAusflug(s);
       if (ausflug) {
         const b = ausflug.geruecht
-          ? geheGeruechtNach(s, ausflug.drachenId, ausflug.geruecht)
+          ? geheGeruechtNach(s, ausflug.drachenId, ausflug.geruecht, ausflug.ziel)
           : beginneAusflug(s, ausflug.drachenId, ausflug.ziel);
         const geldVorher = b.stand.gestuet.geld;
         const fundeVorher = b.stand.trophaeenzimmer.fundstuecke.length;
@@ -815,7 +815,7 @@ export function erzeugeSpieler(profil: Spielerprofil, seed: number): Spieler {
       switch (e.art) {
         case 'schatzsuche':
         case 'abenteuer':
-          return e.naechster && e.naechster.fehltIds.length === 0 ? [e.naechster.ziel] : [];
+          return e.naechste.flatMap((n) => (n.fehltIds.length === 0 ? [n.ziel] : []));
         case 'szene':
           return e.zustand === 'geruecht' ? [p.ziel] : [];
         case 'expedition':
@@ -833,7 +833,7 @@ export function erzeugeSpieler(profil: Spielerprofil, seed: number): Spieler {
       switch (e.art) {
         case 'schatzsuche':
         case 'abenteuer':
-          return e.naechster ? e.naechster.fehltIds : [];
+          return e.naechste.flatMap((n) => n.fehltIds);
         case 'szene':
         case 'expedition':
           return [];

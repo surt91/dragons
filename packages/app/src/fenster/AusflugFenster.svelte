@@ -58,8 +58,8 @@
   function los(zielId: string): void {
     spiel.tueMit((st) => beginneAusflug(st, id, zielId));
   }
-  function nachgehen(geruecht: GeruechtId): void {
-    spiel.tueMit((st) => geheGeruechtNach(st, id, geruecht));
+  function nachgehen(geruecht: GeruechtId, zielId: string): void {
+    spiel.tueMit((st) => geheGeruechtNach(st, id, geruecht, zielId));
   }
   function waehle(wahl: number, ausfuehrung?: ProbenAusfuehrung): void {
     const r = spiel.tueMit((st) => waehleImAusflug(st, wahl, ausfuehrung));
@@ -195,7 +195,7 @@
                       <span class="klein">Gerücht<Info von="geruecht" />: {spur.gewaehlt.name}</span>
                     {/if}
                     <span class="klein ziel-geruecht-text">„{spur.gewaehlt.text}“</span>
-                    <Aktionsknopf art="klein" grund={spur.gewaehlt.grund} onclick={() => nachgehen(g)}>Gerücht nachgehen</Aktionsknopf>
+                    <Aktionsknopf art="klein" grund={spur.gewaehlt.grund} onclick={() => nachgehen(g, z.id)}>Gerücht nachgehen</Aktionsknopf>
                   </div>
                 {/if}
               </li>

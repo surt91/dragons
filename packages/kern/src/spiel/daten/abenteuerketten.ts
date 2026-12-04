@@ -9,6 +9,13 @@
  * - Eine Station mit `amSelbenTag` folgt ohne neuen Ausflugstag: Jede abschließende Wahl der Station davor nennt sie
  *   als Folgeszene. Eine Station ohne die Angabe beginnt einen neuen Ausflugstag (so trägt ein Abenteuer über mehrere
  *   Tage). Misslingt eine Probe, endet der Tag; beim nächsten Ausflug dorthin kommt dieselbe Station wieder.
+ * - **Ungeordnete Stationen (C1):** Eine Station mit `nebenDerVorigen` bildet mit der vorigen eine Gruppe
+ *   (`abenteuerAbschnitte`). Alle Stationen einer Gruppe verlangen dasselbe wie die erste (das Gerücht bzw. alle
+ *   Stationen des Abschnitts davor) und stehen gleichzeitig offen; die Station nach der Gruppe verlangt alle der Gruppe.
+ *   Folgt sie am selben Tag, nennt jede abschließende Wahl jeder Station der Gruppe sie als Folgeszene; sie kommt dann
+ *   erst nach der letzten offenen Station der Gruppe (vorher ist sie nicht möglich, und der Tag endet wie sonst).
+ * - **Nach einer Probe eine Schlussstation (C3):** Endet ein Abenteuer mit einer Probe, folgt eine kurze Station
+ *   `amSelbenTag` ohne Probe; Fundstück, Beiname, Brief und Gerücht des Abschlusses vergibt sie, nicht die Probe.
  * - Wahlen können der Drache öffnen (`oeffnetDurch`), einen Beinamen vergeben (`beiname`) und ein besonderes Fundstück
  *   bringen, alles über die Felder der Ausflugsszenen.
  */
@@ -19,7 +26,23 @@ import {
 } from './ausfluege.ts';
 
 /** Eine Station eines Abenteuers; ihre `id` ist die ID der Szene (gespeichert in `stand.ausfluege.erlebt`). */
-export interface AbenteuerStation {
+export type AbenteuerStation = AbenteuerStationBasis & (
+  | {
+    /** Folgt am selben Tag auf die vorige Station; fehlt = beginnt einen neuen Ausflugstag. */
+    readonly amSelbenTag?: true;
+    readonly nebenDerVorigen?: undefined;
+  }
+  | {
+    /**
+     * Steht neben der vorigen Station (ungeordnete Gruppe, C1): verlangt dasselbe wie sie und beginnt immer einen
+     * neuen Ausflugstag.
+     */
+    readonly nebenDerVorigen: true;
+    readonly amSelbenTag?: undefined;
+  }
+);
+
+interface AbenteuerStationBasis {
   readonly id: string;
   readonly ziel: AusflugszielId;
   readonly titel: string;
@@ -29,8 +52,6 @@ export interface AbenteuerStation {
   /** Jahreszeit, in der die Station nur stattfindet (E1, z. B. Winter für Feste auf Schnee und Eis). */
   readonly jahreszeit?: Jahreszeit;
   readonly passtZu?: AusflugSzeneDef['passtZu'];
-  /** Folgt am selben Tag auf die vorige Station; fehlt = beginnt einen neuen Ausflugstag. */
-  readonly amSelbenTag?: true;
   readonly wahl: AusflugWahlen;
 }
 
@@ -42,6 +63,12 @@ export interface AbenteuerDef {
   readonly geruecht: GeruechtId;
   readonly stationen: readonly AbenteuerStation[];
 }
+
+/** Brief des Postmeisters nach der Drachenpost (beide Wahlen der Schlussstation). */
+const BRIEF_DRACHENPOST = {
+  absender: 'Postmeister Fritz, Wegscheid', betreff: 'Die erste Drachenpost',
+  text: 'Alle drei Briefe sind angekommen, und die Antwort aus Salzhafen auch. Sie hat Ja gesagt – zum Tanz jedenfalls. Dreißig Jahre lang habe ich gesagt, ein Drache trägt die Post besser als jedes Maultier. Die Tasche gehört deinem Drachen.\n\nEilige Grüße aus Wegscheid\nPostmeister Fritz',
+} as const;
 
 /** Die Abenteuer (ADR 0032, vorläufig, abzunehmen). */
 export const ABENTEUER = {
@@ -777,6 +804,7 @@ export const ABENTEUER = {
         ziel: 'bergsee',
         titel: 'Der Steig zur Sennhütte',
         text: 'Hoch über dem Bergsee klebt die Sennhütte am grünen Hang. Der Steig windet sich in engen Kehren bergauf, während Kühe gemütlich den Weg kreuzen.',
+        nebenDerVorigen: true,
         passtZu: { wesen: ['ehrgeizig', 'gelassen'] },
         wahl: [
           {
@@ -789,7 +817,7 @@ export const ABENTEUER = {
           {
             text: 'Am See rasten',
             ergebnis: {
-              text: 'Heute ist der Hang zu steil. Ihr rastet am kühlen Wasser und hebt euch den zweiten Brief für das nächste Mal auf.',
+              text: 'Heute ist der Hang zu steil. Ihr rastet am kühlen Wasser und hebt euch den Brief der Sennerin für das nächste Mal auf.',
               bindung: 0.5, stimmung: 1,
             },
           },
@@ -807,33 +835,23 @@ export const ABENTEUER = {
         id: 'post-hafen',
         ziel: 'kueste',
         titel: 'Die Kapitänin legt ab',
-        text: 'Im Hafen von Salzhafen löst Kapitänin Wiebke Strand eben die Leinen ihres Kutters. Der dritte Brief – von Postmeister Fritz selbst – liegt noch in der Tasche.',
+        text: 'Im Hafen von Salzhafen löst Kapitänin Wiebke Strand eben die Leinen ihres Kutters. Ihr Brief ist von Postmeister Fritz selbst und liegt noch in der Tasche.',
+        nebenDerVorigen: true,
         passtZu: { wesen: ['ehrgeizig', 'mutig'], beschaeftigung: ['fliegen'] },
         wahl: [
           {
             text: 'Vom Steg aus rufen',
             ergebnis: {
-              text: 'Die Kapitänin wendet noch einmal an den Steg, liest den Brief und schimpft nebenbei über den Netzdieb. Postmeister Fritz schenkt euch die Tasche.',
-              bindung: 2, stimmung: 1, besonderesFundstueck: 'posttasche', geruecht: 'netzdieb',
-              brief: {
-                absender: 'Postmeister Fritz, Wegscheid', betreff: 'Die erste Drachenpost',
-                text: 'Der Brief ist angekommen, und die Antwort auch. Sie hat Ja gesagt – zum Tanz jedenfalls. Dreißig Jahre lang habe ich gesagt, ein Drache trägt die Post besser als jedes Maultier. Die Tasche gehört deinem Drachen.\n\nEilige Grüße aus Wegscheid\nPostmeister Fritz',
-              },
-              schliesstAb: true,
+              text: 'Die Kapitänin wendet noch einmal an den Steg, liest den Brief und kritzelt gleich eine Antwort für Fritz auf die Rückseite.',
+              bindung: 2, stimmung: 1, schliesstAb: true,
             },
           },
           {
             text: 'Dem Kutter nachfliegen',
             probe: { art: 'disziplin', kulisse: 'brandung', schwierigkeit: 40 },
             ergebnis: {
-              text: '{name} schießt über die Brandung und landet punktgenau auf dem Vorschiff! Wiebke lacht, schimpft über den Netzdieb und winkt zum Steg.',
-              bindung: 2.5, stimmung: 2, erfahrung: { disziplin: 'rennen', wert: 1 },
-              besonderesFundstueck: 'posttasche', beiname: 'eilbote', geruecht: 'netzdieb',
-              brief: {
-                absender: 'Postmeister Fritz, Wegscheid', betreff: 'Die erste Drachenpost',
-                text: 'Der Brief ist angekommen, und die Antwort auch. Sie hat Ja gesagt – zum Tanz jedenfalls. Dreißig Jahre lang habe ich gesagt, ein Drache trägt die Post besser als jedes Maultier. Die Tasche gehört deinem Drachen.\n\nEilige Grüße aus Wegscheid\nPostmeister Fritz',
-              },
-              schliesstAb: true,
+              text: '{name} schießt über die Brandung und landet punktgenau auf dem Vorschiff! Wiebke lacht, liest den Brief und steckt {name} eine Antwort für Fritz zu.',
+              bindung: 2.5, stimmung: 2, erfahrung: { disziplin: 'rennen', wert: 1 }, schliesstAb: true,
             },
             misslungen: {
               text: 'Eine steife Böe drückt {name} zurück ans Ufer. Der Kutter läuft aus – doch beim nächsten Mal passt ihr ihn ab.',
@@ -844,12 +862,34 @@ export const ABENTEUER = {
             text: 'Im Sturmflug einholen',
             oeffnetDurch: { art: 'wert', attribut: 'geschwindigkeit', ab: 55 },
             ergebnis: {
-              text: 'Mühelos überholt {name} die Möwen und senkt sich sanft vor das Ruder der Kapitänin. Zwischen Lachen und Schimpfen über den Netzdieb nimmt sie den Brief.',
-              bindung: 3, stimmung: 2, besonderesFundstueck: 'posttasche', beiname: 'eilbote', geruecht: 'netzdieb',
-              brief: {
-                absender: 'Postmeister Fritz, Wegscheid', betreff: 'Die erste Drachenpost',
-                text: 'Der Brief ist angekommen, und die Antwort auch. Sie hat Ja gesagt – zum Tanz jedenfalls. Dreißig Jahre lang habe ich gesagt, ein Drache trägt die Post besser als jedes Maultier. Die Tasche gehört deinem Drachen.\n\nEilige Grüße aus Wegscheid\nPostmeister Fritz',
-              },
+              text: 'Mühelos überholt {name} die Möwen und senkt sich sanft vor das Ruder der Kapitänin. Lachend nimmt sie den Brief und gibt eine Antwort für Fritz mit.',
+              bindung: 3, stimmung: 2, schliesstAb: true,
+            },
+          },
+        ],
+      },
+      {
+        id: 'post-poststube',
+        ziel: 'wald',
+        titel: 'Die leere Posttasche',
+        text: 'Am Abend ist die Posttasche leer bis auf Wiebkes Antwort. In Wegscheid wartet Postmeister Fritz und will alles hören: vom Hund, vom Steig und von der Kapitänin.',
+        amSelbenTag: true,
+        passtZu: { wesen: ['gelassen', 'ehrgeizig'] },
+        wahl: [
+          {
+            text: 'Fritz alles erzählen',
+            ergebnis: {
+              text: 'Fritz liest Wiebkes Antwort zweimal und wird rot bis unter die Mütze. Nebenbei erzählt er vom Netzdieb in Salzhafen: jede Nacht ein Netz weg. Die leere Tasche hängt er {name} um.',
+              bindung: 2, stimmung: 2, besonderesFundstueck: 'posttasche', geruecht: 'netzdieb', brief: BRIEF_DRACHENPOST,
+              schliesstAb: true,
+            },
+          },
+          {
+            text: 'Mit der Antwort vorausfliegen',
+            oeffnetDurch: { art: 'wert', attribut: 'geschwindigkeit', ab: 55 },
+            ergebnis: {
+              text: '{name} landet mit Wiebkes Antwort vor der Poststube, ehe Fritz die Tür aufhat. „Ein Eilbote!“, ruft er. Dann schimpft er über den Netzdieb in Salzhafen: jede Nacht ein Netz weg.',
+              bindung: 2.5, stimmung: 2, besonderesFundstueck: 'posttasche', beiname: 'eilbote', geruecht: 'netzdieb', brief: BRIEF_DRACHENPOST,
               schliesstAb: true,
             },
           },
@@ -1791,16 +1831,31 @@ export function abenteuerDef(id: AbenteuerId): AbenteuerDef {
 }
 
 /**
- * Die Szenen eines Abenteuers: je Station eine Ausflugsszene mit den Voraussetzungen der Kette (Gerücht bzw. vorige
- * Station abgeschlossen, dazu `braucht`) und Vorrang am Ziel. Folgt die nächste Station am selben Tag, nennt jede
- * abschließende Wahl sie als Folgeszene.
+ * Die Abschnitte eines Abenteuers in ihrer Reihenfolge: je Abschnitt eine Station oder eine ungeordnete Gruppe
+ * (`nebenDerVorigen`, C1).
+ */
+export function abenteuerAbschnitte(def: AbenteuerDef): readonly (readonly AbenteuerStation[])[] {
+  const abschnitte: AbenteuerStation[][] = [];
+  for (const station of def.stationen) {
+    const letzter = abschnitte.at(-1);
+    if (station.nebenDerVorigen && letzter) letzter.push(station);
+    else abschnitte.push([station]);
+  }
+  return abschnitte;
+}
+
+/**
+ * Die Szenen eines Abenteuers: je Station eine Ausflugsszene mit den Voraussetzungen der Kette (Gerücht bzw. alle
+ * Stationen des Abschnitts davor abgeschlossen, dazu `braucht`) und Vorrang am Ziel. Folgt der nächste Abschnitt am
+ * selben Tag, nennt jede abschließende Wahl ihn als Folgeszene.
  */
 export function abenteuerSzenen(def: AbenteuerDef): AusflugSzeneDef[] {
-  return def.stationen.map((station, i): AusflugSzeneDef => {
-    const kette: AusflugVoraussetzung = i === 0
-      ? { art: 'geruecht', geruecht: def.geruecht }
-      : { art: 'abgeschlossen', szene: def.stationen[i - 1]!.id };
-    const naechste = def.stationen[i + 1];
+  const abschnitte = abenteuerAbschnitte(def);
+  return abschnitte.flatMap((abschnitt, k) => abschnitt.map((station): AusflugSzeneDef => {
+    const kette: AusflugVoraussetzung[] = k === 0
+      ? [{ art: 'geruecht', geruecht: def.geruecht }]
+      : abschnitte[k - 1]!.map((vorige): AusflugVoraussetzung => ({ art: 'abgeschlossen', szene: vorige.id }));
+    const naechste = abschnitte[k + 1]?.[0];
     const mitFolge = (w: AusflugWahlDef): AusflugWahlDef => (naechste?.amSelbenTag && w.ergebnis.schliesstAb
       ? { ...w, ergebnis: { ...w.ergebnis, folge: naechste.id } }
       : w);
@@ -1808,11 +1863,11 @@ export function abenteuerSzenen(def: AbenteuerDef): AusflugSzeneDef[] {
       id: station.id, ziel: station.ziel, titel: station.titel, text: station.text, nurUeberSpur: true,
       ...(station.passtZu ? { passtZu: station.passtZu } : {}),
       voraussetzungen: [
-        kette,
+        ...kette,
         ...(station.braucht ?? []).map((gegenstand): AusflugVoraussetzung => ({ art: 'gegenstand', gegenstand })),
         ...(station.jahreszeit ? [{ art: 'jahreszeit' as const, jahreszeit: station.jahreszeit }] : []),
       ],
       wahl: bildeWahlenAb(station.wahl, mitFolge),
     };
-  });
+  }));
 }

@@ -9,7 +9,7 @@
  *
  * Anker: `stellplatz-1…4` (Mitte der Vorderkante eines Stellplatzes, Breite `b`; Schild), `anlage-<anlage>-<stufe>`
  * (Lage des gemalten Bildteils, `ANLAGEN_LAGE`), `coach-<i>-1`, `coach-<i>-2` (Fußpunkte der Coaches vor Stellplatz i).
- * Fläche: `ausgang` (Weg vorn). Keine Masken.
+ * `trainingstafel` (Fußpunkt der Tafel am Weg). Fläche: `ausgang` (Weg vorn). Keine Masken.
  */
 import type { AnlageId } from '@drachen/kern';
 import { gibtBild } from '../bilder.ts';
@@ -55,6 +55,14 @@ export const ANLAGEN_LAGE = {
   'kampfring-2': { x: 2396, y: 736, b: 731 },
 } as const satisfies Readonly<Record<AnlageBild, Anker>>;
 
+/**
+ * Trainingstafel vorn am Weg zwischen Flugparcours und Schießstand (Spieltest 10, B2): Fußpunkt und Breite wie in situ
+ * gemalt (werkzeuge/raeume/insitu.py, Auftrag `tp-trainingstafel`; abgeglichen in test/trainingsplatz.test.ts).
+ */
+export const TRAININGSTAFEL_LAGE = { x: 1430, y: 859, b: 115 } as const satisfies Anker;
+/** Schieferfläche der Tafel (Bildanteile links, oben, rechts, unten) für die Kreideschrift. */
+export const TRAININGSTAFEL_FLAECHE = [0.17, 0.1, 0.84, 0.62] as const;
+
 function stellplatzAnker(): Record<string, Anker> {
   const a: Record<string, Anker> = {};
   MITTEN.forEach((x, i) => {
@@ -63,6 +71,7 @@ function stellplatzAnker(): Record<string, Anker> {
     a[`coach-${i + 1}-2`] = { x: x - 200, y: 850, h: PERSON_HOEHE };
   });
   for (const [k, lage] of Object.entries(ANLAGEN_LAGE)) a[`anlage-${k}`] = lage;
+  a.trainingstafel = TRAININGSTAFEL_LAGE;
   return a;
 }
 

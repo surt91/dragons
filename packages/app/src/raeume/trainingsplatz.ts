@@ -1,16 +1,17 @@
 /**
  * Trainingsplatz (ADR 0022): die gebauten Anlagen als eingesetzte Bildteile je Stufe an ihrem Stellplatz, davor die
  * Coaches ihrer Disziplin. Ungebaute Anlagen erscheinen nicht (dort ist Wiese, kein Hotspot). Klick auf eine Anlage
- * öffnet sie (Übungslauf, Coaches), Klick auf einen Coach seinen Lehrauftrag.
+ * öffnet sie (Übungslauf, Coaches), Klick auf einen Coach seinen Lehrauftrag, Klick auf die Trainingstafel am Weg das
+ * Fenster „Training“ (Training nach Plan je Drache).
  *
  * Die Coaches stehen hier, sobald die Anlage ihrer Disziplin gebaut ist (`coachesAmPlatz`); der Stall zeigt dann nur
  * die übrigen. Welche Coaches zu einer Anlage gehören, sagt der Kern (`trainingsplatz(stand).anlagen[].coaches`).
  */
-import { type AnlageId, type Spielstand, gebaeudeInfo, lehrauftraege, trainingsplatz } from '@drachen/kern';
+import { type AnlageId, type Spielstand, gebaeudeInfo, lehrauftraege, trainingsplatz, trainingsstand } from '@drachen/kern';
 import { fenster, zumRaum } from '../lib/fenster.ts';
 import { gebaeudeBild } from '../lib/trainingsplatz.ts';
-import { erstesBild } from './bilder.ts';
-import { PERSON_HOEHE, STELLPLATZ_DER_ANLAGE, TRAININGSPLATZ } from './daten/trainingsplatz.ts';
+import { erstesBild, gibtBild } from './bilder.ts';
+import { PERSON_HOEHE, STELLPLATZ_DER_ANLAGE, TRAININGSPLATZ, TRAININGSTAFEL_FLAECHE } from './daten/trainingsplatz.ts';
 import { FIGUR_FARBEN, anker, ankerReihe, anzahl, flaeche, grundSzene, requisite } from './hilfen.ts';
 import type { Flaeche, Objekt, RaumDef, RaumKontext, Schild, Szene, Variante } from './typen.ts';
 
@@ -69,10 +70,31 @@ export function aufbauenTrainingsplatz(k: RaumKontext, v: Variante): Szene {
     });
   }
 
+  // Trainingstafel am Weg: wie viele Drachen nach Plan trainieren, Klick öffnet das Fenster „Training“
+  const zeilen = trainingsstand(s);
+  const aktiv = zeilen.filter((z) => z.grund === null).length;
+  const tafelHotspot = {
+    text: `Trainingstafel: ${anzahl(aktiv, 'Drache trainiert', 'Drachen trainieren')} – ansehen`,
+    aktion: fenster({ art: 'training' }), zeiger: 'ansehen' as const,
+  };
+  const ta = anker(v, 'trainingstafel');
+  const kreide = [{ text: 'Training' }, { text: `${aktiv}/${zeilen.length}`, gross: true, groesse: 1.8 }];
+  if (gibtBild('trainingsplatz/trainingstafel')) {
+    objekte.push({
+      art: 'bild', id: 'trainingstafel', anker: 'trainingstafel', bild: 'trainingsplatz/trainingstafel', x: ta.x, y: ta.y, b: ta.b ?? 115,
+      beschriftung: { flaeche: TRAININGSTAFEL_FLAECHE, zeilen: kreide, schrift: 'kreide' }, schatten: false, hotspot: tafelHotspot,
+    });
+  } else {
+    objekte.push({
+      art: 'requisit', id: 'trainingstafel', anker: 'trainingstafel', x: ta.x, y: ta.y, b: ta.b ?? 115, h: 150, schatten: false, platzhalter: true,
+      requisit: { typ: 'tafel', titel: kreide[0]!.text, zeilen: [kreide[1]!.text] }, hotspot: tafelHotspot,
+    });
+  }
+
   flaechen.push({ id: 'ausgang', punkte: flaeche(v, 'ausgang'), hotspot: { text: 'Hinaus zur Übersicht', aktion: zumRaum('hof'), zeiger: 'gehen' } });
 
   const titel = gebaut ? `Trainingsplatz · ${anzahl(gebaut, 'Anlage', 'Anlagen')}` : 'Trainingsplatz';
-  const gruss = gebaut ? 'Klicke auf eine Anlage oder einen Coach.' : 'Noch keine Anlage gebaut. Die Baupläne liegen im Kontor.';
+  const gruss = gebaut ? 'Klicke auf eine Anlage, einen Coach oder die Tafel.' : 'Noch keine Anlage gebaut. Die Baupläne liegen im Kontor.';
   return { ...grundSzene('trainingsplatz', v, s, titel, gruss), objekte, flaechen, schilder };
 }
 

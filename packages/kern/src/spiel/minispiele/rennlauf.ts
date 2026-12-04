@@ -20,10 +20,13 @@
  * Gegner, Personal und Assistenzmodus fliegen nicht Bild für Bild: Ihre Zeit liegt nach ihrer Führungsgüte zwischen
  * zwei simulierten Bezugsläufen ihres Drachen auf derselben Strecke (`bezugszeiten`): sauber ohne Taktik und
  * bestmöglich.
+ *
+ * **Ohne Schrittmacher** (`Strecke.schrittmacher`, Renn-Proben in Abenteuern) gibt es keinen Windschatten: Der Drache
+ * teilt seine Ausdauer allein ein, und auch die Bezugsläufe fliegen so.
  */
 import { erzeugeZufall, type Zufall } from '../../zufall.ts';
 import type { AttributId } from '../../genetik/typen.ts';
-import { type Handhabung, KEINE_HANDHABUNG, RENNLAUF, RENNSTRECKEN, RENN_WELT_HOEHE } from '../daten/minispiele.ts';
+import { type Handhabung, KEINE_HANDHABUNG, RENNLAUF, RENNSTRECKEN, RENN_WELT_HOEHE, SCHRITTMACHER, type Schrittmacher } from '../daten/minispiele.ts';
 import type { Rennklasse, Streckenprofil } from '../typen.ts';
 import { type Leistungswerte, type Spielstaerke, auf01, wert } from './fuehrung.ts';
 
@@ -113,10 +116,12 @@ export interface Strecke {
   readonly tore: readonly Tor[];
   readonly thermiken: readonly Thermik[];
   readonly startY: number;
+  /** Fliegt ein Schrittmacher mit, dessen Windschatten zieht (Wettbewerb), oder fliegt der Drache allein (Probe)? */
+  readonly schrittmacher: Schrittmacher;
 }
 
 /** Erzeugt die Strecke einer Veranstaltung: für alle Starter gleich, Länge und Tore nach dem Profil. */
-export function erzeugeStrecke(seed: number, profil: Streckenprofil): Strecke {
+export function erzeugeStrecke(seed: number, profil: Streckenprofil, schrittmacher: Schrittmacher): Strecke {
   const z = erzeugeZufall(seed ^ 0x2e11);
   const def = RENNSTRECKEN[profil];
   const v = RENNLAUF.bezugsTempo;
@@ -133,7 +138,7 @@ export function erzeugeStrecke(seed: number, profil: Streckenprofil): Strecke {
     tore.push({ x, mitte: y, luecke: RENNLAUF.torLuecke });
     x += v * zwischen(z, def.torAbstand[0], def.torAbstand[1]);
   }
-  const vorlaeufig: Strecke = { profil, laenge, tore, thermiken: [], startY };
+  const vorlaeufig: Strecke = { profil, laenge, tore, thermiken: [], startY, schrittmacher };
   const thermiken: Thermik[] = [];
   for (let i = 0; i < def.thermiken; i++) {
     // gleichmäßig verteilt, mit etwas Zufall; mal auf der Ideallinie, mal abseits
@@ -144,7 +149,7 @@ export function erzeugeStrecke(seed: number, profil: Streckenprofil): Strecke {
     const mitte = Math.max(130, Math.min(RENN_WELT_HOEHE - 130, linie + (z.zahl() * 2 - 1) * 170));
     thermiken.push({ x0: mitteX - breite / 2, x1: mitteX + breite / 2, mitte, hoehe: RENNLAUF.thermikHoehe });
   }
-  return { profil, laenge, tore, thermiken, startY };
+  return { profil, laenge, tore, thermiken, startY, schrittmacher };
 }
 
 function zwischen(z: Zufall, a: number, b: number): number {
@@ -239,8 +244,9 @@ export function windschattenBereich(fw: Fahrwerte): readonly [number, number] {
   return [von * fw.reise, bis * fw.reise];
 }
 
-/** Liegt der Drache im Windschatten-Bereich hinter dem Schrittmacher? */
+/** Liegt der Drache im Windschatten-Bereich hinter dem Schrittmacher? Ohne Schrittmacher nie. */
 export function imWindschatten(s: Strecke, z: RennZustand, fw: Fahrwerte): boolean {
+  if (!SCHRITTMACHER[s.schrittmacher].windschatten) return false;
   const dx = z.rivaleX - z.x;
   const [von, bis] = windschattenBereich(fw);
   return dx >= von && dx <= bis && Math.abs(rivaleY(s, z) - z.y) <= RENNLAUF.windschattenDy;
@@ -326,8 +332,8 @@ export type PilotArt = 'ideal' | 'sauber' | Spielstaerke | 'dauersprint';
 
 /**
  * Erzeugt einen simulierten Piloten.
- * - `ideal`: bestmöglicher Lauf – holt den Schrittmacher ein, bleibt im Windschatten, nimmt Thermik bei Bedarf,
- *   vermeidet Erschöpfung und spurtet am Ende.
+ * - `ideal`: bestmöglicher Lauf – holt den Schrittmacher ein, bleibt im Windschatten (ohne Schrittmacher: sprintet,
+ *   solange genug Energie bleibt), nimmt Thermik bei Bedarf, vermeidet Erschöpfung und spurtet am Ende.
  * - `sauber`: alle Tore, nie Sprint.
  * - `gut` / `mittel` / `schwach`: Testmodus mit Ungenauigkeit und schlechterer Taktik.
  * - `dauersprint`: sprintet immer (läuft in die Erschöpfung).
@@ -362,9 +368,10 @@ export function erzeugePilot(art: PilotArt, s: Strecke, fw: Fahrwerte, seed = 1)
     const anteil = zustand.energie / fw.energieMax;
     let sprint: boolean;
     if (profil.taktik) {
-      // Schrittmacher einholen, im Windschatten bleiben, Erschöpfung vermeiden
-      const dx = zustand.rivaleX - zustand.x;
-      sprint = !zustand.erschoepft && dx > windschattenBereich(fw)[1] - 20 && anteil > 0.12;
+      // Schrittmacher einholen, im Windschatten bleiben, Erschöpfung vermeiden; allein: die Ausdauer stetig in
+      // Sprints umsetzen, ohne je erschöpft zu sein (volle Energie erholt sich nicht weiter)
+      const aufholen = SCHRITTMACHER[s.schrittmacher].windschatten ? zustand.rivaleX - zustand.x > windschattenBereich(fw)[1] - 20 : true;
+      sprint = !zustand.erschoepft && aufholen && anteil > 0.12;
     } else {
       // einfache Hysterese
       if (anteil >= profil.sprintAb) sprintModus = true;

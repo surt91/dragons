@@ -10,7 +10,7 @@
   import Spielbuehne from '../Spielbuehne.svelte';
   import { Spielschleife, canvasAnpassen } from '../spielschleife.svelte.ts';
   import type { MinispielErgebnis, Testmodus } from '../typen.ts';
-  import { type Platzierung, RENNLAUF, type Rennklasse, ergebnisText, platzUnter, rennlauf } from '@drachen/kern';
+  import { type Platzierung, RENNLAUF, type Rennklasse, SCHRITTMACHER, ergebnisText, platzUnter, rennlauf } from '@drachen/kern';
   import { BREITE, HOEHE, type Sprite, WELT_MASSSTAB, zeichneRennen } from './zeichnen.ts';
   import { RENN_KULISSE } from './kulisse.ts';
   import { FLUG_START, type FlugAnimation, flugSchritt, schlagTakt } from './flug.ts';
@@ -35,6 +35,8 @@
 
   let { strecke, fahrwerte, feld, sprite, rivale, seed, rennklasse, kulisseBild = null, testmodus, haltBei, onfertig }: Props = $props();
   const k = $derived(RENN_KULISSE[rennklasse]);
+  /** Ohne Schrittmacher (Renn-Proben) gibt es keinen Windschatten, also auch keine Anzeige dafür. */
+  const mitSchrittmacher = $derived(SCHRITTMACHER[strecke.schrittmacher].windschatten);
 
   const COUNTDOWN = 3;
 
@@ -199,7 +201,7 @@
   {schleife}
   minispiel="rennen"
   beschreibung="Rennen. Pfeiltasten hoch und runter steuern, Leertaste sprintet, Escape pausiert."
-  bild={k.bild}
+  bild={k.bild[strecke.schrittmacher]}
   {ansage}
   bind:leinwand={canvas}
   mauszeiger="var(--zeiger-hoehe)"
@@ -242,7 +244,7 @@
 
     <div class="zustaende" aria-hidden="true">
       <span class="zustand" class:an={anzeige.sprint}><Piktogramm name="blitz" /> {k.sprint}</span>
-      <span class="zustand" class:an={anzeige.windschatten}><Piktogramm name="wind" /> {k.windschatten}</span>
+      {#if mitSchrittmacher}<span class="zustand" class:an={anzeige.windschatten}><Piktogramm name="wind" /> {k.windschatten}</span>{/if}
       <span class="zustand" class:an={anzeige.thermik}><Piktogramm name="thermik" /> {k.thermik}</span>
       <span class="zustand warnung" class:an={anzeige.erschoepft}><Piktogramm name="kreuz" /> Erschöpft</span>
       <span class="fortschritt" title="Strecke">

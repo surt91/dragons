@@ -72,6 +72,18 @@ export const RENNSTRECKEN = {
   bergpass: { dauer: 36, torAbstand: [1.5, 2.1], torSprung: 320, thermiken: 5 },
 } as const satisfies Readonly<Record<Streckenprofil, RennstreckeDef>>;
 
+/**
+ * Ob ein Schrittmacher mitfliegt (C2, Entscheidung Auftraggeber 2026-12-03): Im Wettbewerb fliegt er voraus, sein
+ * Windschatten (am Boden seine Spur) zieht den Drachen; in Renn-Proben fliegt der Drache allein, ohne Windschatten
+ * (auch die Meistertechnik Sogflug wirkt dort nicht). Gilt für Spiel, Zeichnung und die simulierten Bezugsläufe.
+ */
+export type Schrittmacher = 'mit' | 'ohne';
+
+export const SCHRITTMACHER = {
+  mit: { windschatten: true },
+  ohne: { windschatten: false },
+} as const satisfies Readonly<Record<Schrittmacher, { readonly windschatten: boolean }>>;
+
 // ---------------------------------------------------------------- Zielschießen
 
 /** Bühne des Zielschießens in logischen Pixeln. */
@@ -515,12 +527,14 @@ export const GRAUSCHWINGE_KAMPF = {
  *   („ihr kennt den Weg jetzt“) gedeckelt bis `maxErleichterung` und nie unter `mindestSchwierigkeit`; bei Kulissen mit
  *   `versuchsErleichterung: false` (Grauschwinge-Finale) gibt es keinen Fehlversuchs-Nachlass.
  * - `leichtAb`: Schafft der Drache allein die Schwelle mit diesem Abstand (Anteil), heißt die Einschätzung „leicht“.
+ * - `schrittmacher`: Renn-Proben fliegt der Drache allein, ohne Windschatten (C2, Entscheidung Auftraggeber 2026-12-03).
  */
 export const PROBE = {
   erleichterungJeVersuch: 4,
   maxErleichterung: 4,
   mindestSchwierigkeit: 10,
   leichtAb: 0.08,
+  schrittmacher: 'ohne',
 } as const;
 
 // ---------------------------------------------------------------- Karte lesen

@@ -185,9 +185,12 @@ function probenVeranstaltung(stand: Spielstand, d: Drache, kennung: string, def:
   }
 }
 
-/** Die ersten Sekunden einer Strecke: wie `erzeugeStrecke`, das letzte Tor anderthalb Sekunden vor dem Ziel. */
+/**
+ * Die ersten Sekunden einer Strecke: wie `erzeugeStrecke`, das letzte Tor anderthalb Sekunden vor dem Ziel; ohne
+ * Schrittmacher (`PROBE.schrittmacher`), auch für die Bezugsläufe und damit für die Schwelle.
+ */
 function kurzeStrecke(seed: number, def: Extract<ProbenAufgabeDef, { disziplin: 'rennen' }>): Strecke {
-  const voll = erzeugeStrecke(seed, def.strecke);
+  const voll = erzeugeStrecke(seed, def.strecke, PROBE.schrittmacher);
   const v = RENNLAUF.bezugsTempo;
   const laenge = Math.min(voll.laenge, v * def.dauer);
   return { ...voll, laenge, tore: voll.tore.filter((t) => t.x < laenge - v * 1.5), thermiken: voll.thermiken.filter((t) => t.x1 < laenge) };

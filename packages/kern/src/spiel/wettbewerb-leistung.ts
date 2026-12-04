@@ -52,7 +52,7 @@ export function aufgabenSeed(seed: number, schluessel: string): number {
 export function rennstrecke(seed: number, v: Pick<Veranstaltung, 'id' | 'strecke' | 'rennklasse' | 'festtag' | 'liga'>): Strecke {
   const { strecke } = rennart(v);
   const schluessel = `strecke:${v.festtag}:${v.liga}:${strecke}`;
-  return STRECKEN(`${seed}|${schluessel}`, () => erzeugeStrecke(aufgabenSeed(seed, schluessel), strecke));
+  return STRECKEN(`${seed}|${schluessel}`, () => erzeugeStrecke(aufgabenSeed(seed, schluessel), strecke, 'mit'));
 }
 
 /**

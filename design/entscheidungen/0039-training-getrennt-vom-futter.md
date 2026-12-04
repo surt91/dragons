@@ -32,6 +32,9 @@ Training getrennt: Das Futter wird im Stall festgelegt, das Training am Training
    trainiert.
 5. **Beschleunigt** wird das Training durch Coach, Ausbaustufe der Anlage, Eigenheiten, Mentoren und Talentspäherin; ein Coach ist nicht nötig.
    Ruhewochen vor zu großer Erschöpfung legt das Personal von selbst ein (`istRuhewoche`).
+6. **Kein eigener Trainingsplatz-Bau** (Auftraggeber 2026-12-04): Der Platz erscheint weiter erst mit der ersten Anlage
+   und hat allein keinen Nutzen; Vorschläge wie Auslauf, Grundtraining oder ein Probelauf auf dem leeren Platz sind
+   verworfen. Die Zugänge zum Training (Menü, Pinnwand, Futterplan) erscheinen mit ihm.
 
 ## Konsequenzen
 

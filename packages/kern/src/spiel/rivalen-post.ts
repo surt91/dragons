@@ -34,7 +34,7 @@ function darfSchreiben(stand: Spielstand, id: RivaleId, jahr: number, jetzt: num
  */
 function naechsteFassung(stand: Spielstand, id: RivaleId, anlass: RivalenAnlass, fassungen: BriefFassungen): number {
   const letzter = stand.post.findLast((b) => b.rivale?.id === id && b.rivale.anlass === anlass);
-  return letzter ? ((letzter.rivale!.fassung ?? 0) + 1) % fassungen.length : 0;
+  return letzter ? (letzter.rivale!.fassung + 1) % fassungen.length : 0;
 }
 
 /** Brief nach dem direkten Ligakampf je Ausgang (aus Sicht des eigenen Gestüts); ein Unentschieden bleibt ohne Brief. */

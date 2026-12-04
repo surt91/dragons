@@ -158,14 +158,9 @@ describe('Angestellte werden besser (Spieltest 2, Nr. 32)', () => {
     expect(wissenschaftlerStufe(s, 'tieraerztin')).toBe(3);
   });
 
-  it('Kundschafterin Merle ist keine Dauerangestellte mehr; alte Spielstände mit Merle laden sauber ohne Wochengehalt (ADR 0037)', () => {
+  it('Kundschafterin Merle ist keine Dauerangestellte mehr: kein Wochengehalt (ADR 0037)', () => {
     expect(PERSONAL_KANDIDATEN.some((k) => k.id === KUNDSCHAFTERIN_ID)).toBe(false);
-    const basis = reich(neuesSpiel(51));
-    const roh = JSON.parse(serialisiere(basis)) as { stand: { personal: unknown[] } };
-    roh.stand.personal.push({ id: KUNDSCHAFTERIN_ID, name: 'Kundschafterin Merle', rolle: 'kundschafter', stufe: 2, gehalt: 14 });
-    const geladen = deserialisiere(JSON.stringify(roh));
-    expect(geladen.personal.some((p) => p.id === KUNDSCHAFTERIN_ID)).toBe(false);
-    const rWoche = beendeWoche(geladen);
+    const rWoche = beendeWoche(reich(neuesSpiel(51)));
     expect(rWoche.bericht.finanzen.personal).toBe(STALLBURSCHE.gehalt);
   });
 

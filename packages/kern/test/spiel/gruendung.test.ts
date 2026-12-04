@@ -232,13 +232,12 @@ describe('Spielstart über die Werkstatt', () => {
     expect(() => neuesSpiel(1, { ...optionen, schwierigkeit: 'sandbox' })).not.toThrow();
   });
 
-  it('klassisch ausdrücklich gewählt ist derselbe Start wie ohne Angabe, nur mit dem Weg im Stand', () => {
+  it('klassisch ausdrücklich gewählt ist derselbe Start wie ohne Angabe', () => {
     for (const seed of SEEDS) {
       const ohne = neuesSpiel(seed);
       const mitWeg = neuesSpiel(seed, { gruender: { weg: 'klassisch' } });
       expect(mitWeg.gruendung).toEqual({ weg: 'klassisch' });
-      const { gruendung: _, ...rest } = mitWeg;
-      expect(rest).toEqual(ohne);
+      expect(mitWeg).toEqual(ohne);
     }
   });
 });
@@ -323,9 +322,9 @@ describe('Gründungsurkunde', () => {
     expect(wandstuecke(geladen).find((w) => w.id === 'gruendungsurkunde')?.seit).toBe(0);
   });
 
-  it('ältere Stände ohne Angaben zeigen die festgelegten Vorgaben', () => {
+  it('ein Spiel ohne Angaben hat die festgelegten Vorgaben', () => {
     const alt = neuesSpiel(5);
-    expect('zuechter' in alt.gestuet || 'wappen' in alt.gestuet || 'gruendung' in alt || 'schwierigkeit' in alt).toBe(false);
+    expect('zuechter' in alt.gestuet).toBe(false);
     expect(urkundeVon(alt)).toEqual({ name: alt.gestuet.name, zuechter: '', kuerzel: alt.gestuet.kuerzel, wappen: WAPPEN_VORGABE, grad: 'ausgewogen', weg: 'klassisch' });
   });
 });

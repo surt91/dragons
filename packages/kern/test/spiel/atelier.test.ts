@@ -30,7 +30,7 @@ describe('Atelier: Räume umdekorieren (ADR 0010)', () => {
     expect(r1.bezahlt).toBe(KOSTEN.umdekorieren);
     expect(r1.vorher).toBeNull();
     expect(r1.stand.gestuet.geld).toBe(s0.gestuet.geld - KOSTEN.umdekorieren);
-    expect(r1.stand.atelier?.deko.stall).toEqual({ stufe: 1, beschreibung: 'Bergbauernhütte mit Blumenkästen' });
+    expect(r1.stand.atelier.deko.stall).toEqual({ stufe: 1, beschreibung: 'Bergbauernhütte mit Blumenkästen' });
 
     // Erneutes Umdekorieren derselben Stufe kostet wieder Gold
     expect(istUmdekorierenKostenlosNachAusbau(r1.stand, 'stall')).toBe(false);
@@ -45,17 +45,17 @@ describe('Atelier: Räume umdekorieren (ADR 0010)', () => {
     const r2 = beauftrageUmdekorieren(ausgebaut, 'stall', 'Bergbauernhütte mit Blumenkästen');
     expect(r2.bezahlt).toBe(0);
     expect(r2.stand.gestuet.geld).toBe(ausgebaut.gestuet.geld);
-    expect(r2.stand.atelier?.deko.stall?.stufe).toBe(2);
+    expect(r2.stand.atelier.deko.stall?.stufe).toBe(2);
     expect(istUmdekorierenKostenlosNachAusbau(r2.stand, 'stall')).toBe(false);
 
     // Erstattung bei Fehlschlag stellt Gold und Vorzustand wieder her
     const erstattet = erstatteUmdekorieren(r1.stand, 'stall', r1.bezahlt, r1.vorher);
     expect(erstattet.gestuet.geld).toBe(s0.gestuet.geld);
-    expect(erstattet.atelier?.deko.stall).toBeUndefined();
+    expect(erstattet.atelier.deko.stall).toBeUndefined();
 
     // Speichern und Laden bewahrt den Atelier-Stand ohne Versionssprung
     const geladen = deserialisiere(serialisiere(r2.stand));
-    expect(geladen.atelier?.deko.stall).toEqual({ stufe: 2, beschreibung: 'Bergbauernhütte mit Blumenkästen' });
+    expect(geladen.atelier.deko.stall).toEqual({ stufe: 2, beschreibung: 'Bergbauernhütte mit Blumenkästen' });
   });
 
   it('kennt alle sieben begehbaren Haupträume', () => {

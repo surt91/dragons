@@ -5,18 +5,13 @@
 import { describe, expect, it } from 'vitest';
 import {
   type Ehrung, KAMPF, KAMPFLIGA, LIGA_REIHENFOLGE, LIGEN, NENNUNGSLIMIT, RIVALEN, RIVALEN_IDS, SPIELTAG_WOCHEN, type Spielstand, type StartErgebnis,
-  ZUECHTER, aushaengeschild, bereiteStartVor, championtitel, deserialisiere, ehreGestuete, eigeneZeile, festtageImJahr, hatEhrentitel,
+  ZUECHTER, aushaengeschild, bereiteStartVor, championtitel, ehreGestuete, eigeneZeile, festtageImJahr, hatEhrentitel,
   jahreswertung, ligaMitglieder, ligaPaarungen, ligaausgangAus, ligatabelle, nennungen, offeneSelbstStarts, pokale, pruefeSelbstFuehren,
   pruefeStart, rivalenBilanz, spielplan, stammkaempfer, startaussicht, trophaeen, trophaeenGroesse, werteStartAus, zuchtRufDeckel,
-  type Veranstaltung, absoluteWoche, beendeWoche, kalender,
+  type Veranstaltung, absoluteWoche,
 } from '../../src/index.ts';
 import { fuegeTierHinzu, leeresGestuet, reich } from './hilfen.ts';
 
-declare const process: {
-  getBuiltinModule(id: 'node:fs'): { readFileSync(pfad: string, kodierung: 'utf8'): string };
-  getBuiltinModule(id: 'node:url'): { fileURLToPath(url: string): string };
-};
-const ORDNER = process.getBuiltinModule('node:url').fileURLToPath(import.meta.url).replace(/[^/\\]+$/, 'staende/');
 
 /** Ligakampf-Veranstaltung einer Liga am n-ten Spieltag eines Jahres. */
 function spieltag(jahr: number, liga: Veranstaltung['liga'], n: number): Veranstaltung {
@@ -30,7 +25,7 @@ function ligaErgebnis(v: Veranstaltung, baender: { eigen: number; gegner: number
   return {
     startId: `S-${v.id}`, veranstaltungId: v.id, veranstaltung: v.name, liga: v.liga, disziplin: v.disziplin, festtag: v.festtag,
     meisterschaft: v.meisterschaft, fuehrung: 'selbst', drachenId, woche: v.woche, p: 0.5, quelleP: 'spieler',
-    ergebnis: ausgang === 'sieg' ? 115 : 10, direkt: true, teilnehmer: 2, rangliste: [], preisgeld: 90, rufAenderung: 0, erfahrung: 3,
+    ergebnis: ausgang === 'sieg' ? 115 : 10, teilnehmer: 2, rangliste: [], preisgeld: 90, rufAenderung: 0, erfahrung: 3,
     zweikampf: { gegnerErgebnis: ausgang === 'sieg' ? 8 : 112, baender }, ligakampf: { gegner: { name: 'Rotwind', gestuet: RIVALEN[0]!.name, art: 'glutdrache' }, ausgang },
   };
 }
@@ -216,23 +211,3 @@ describe('Kein Leser von platz vergibt für Ligakämpfe etwas', () => {
   });
 });
 
-describe('Alte Kampf-Ergebnisse aus der Zeit der Rangliste (ADR 0028)', () => {
-  it('ein eingefrorener Stand lädt; alte Pokale bleiben, alte Kämpfe zählen in der Tabelle als Sieg oder Niederlage', () => {
-    const s = deserialisiere(process.getBuiltinModule('node:fs').readFileSync(`${ORDNER}version-6-kampfrangliste.json`, 'utf8'));
-    const alt = s.wettbewerb.ergebnisse.filter((e) => e.disziplin === 'kampf');
-    expect(alt.length).toBeGreaterThan(3);
-    expect(alt.every((e) => e.platz !== undefined && e.ligakampf === undefined)).toBe(true);
-    // Die alten Pokale und Rosetten bleiben, auch die der Meisterschaft (Woche 11).
-    expect(pokale(s).filter((p) => p.disziplin === 'kampf')).toHaveLength(alt.filter((e) => e.platz! <= 3).length);
-    const jahr = 2;
-    const imJahr = alt.filter((e) => kalender(e.woche).jahr === jahr && SPIELTAG_WOCHEN.includes(kalender(e.woche).wocheImJahr));
-    const z = eigeneZeile(ligatabelle(s, 'dorf', jahr));
-    expect(z.kaempfe).toBe(imJahr.length);
-    expect(z.siege + z.niederlagen).toBe(imJahr.length);
-    expect(z.unentschieden).toBe(0);
-    // Weiterspielen bis zur Ehrung geht.
-    let x = s;
-    while (x.woche <= absoluteWoche(jahr, 24)) x = beendeWoche(x).stand;
-    expect(eigeneZeile(ligatabelle(x, 'dorf', jahr)).kaempfe).toBe(imJahr.length);
-  });
-});

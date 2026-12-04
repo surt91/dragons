@@ -39,7 +39,7 @@ export {
   P_SAUBER, SPIELSTAERKEN, auf01, pAusLeistung, leistungBeiP, wert, type Spielstaerke, type Leistungsbezug, type Leistungswerte,
 } from './minispiele/fuehrung.ts';
 export {
-  rundeErgebnis, besserAls, ordnung, platzUnter, ergebnisText, ergebnisZahl, wertungsName, abstandText, inHeutigerEinheit, ordnungFuer,
+  rundeErgebnis, besserAls, ordnung, platzUnter, ergebnisText, ergebnisZahl, wertungsName, abstandText, ordnungFuer,
   gespeichertesErgebnisText, kampfwertung, ehrenplatz,
 } from './wettbewerb-einheit.ts';
 export {
@@ -186,7 +186,7 @@ export {
   bindungsmomentInfo, bindungsmomentSzene, hofbegleiter, reitGrund, istFlugfaehig, schreibeBindungsmomente, type BindungsmomentInfo,
 } from './bindungsmomente.ts';
 export {
-  gelegeSpanne, gelegeChance, elternFruchtbarkeit, setzeBruttemperatur, setzeBrutmodus, brutModus, normalisiereBruttemperatur, brutdauer, schlupfchance, bruteAus, pruefeAusbrueten, pruefeEiAbgabe,
+  gelegeSpanne, gelegeChance, elternFruchtbarkeit, setzeBruttemperatur, setzeBrutmodus, brutModus, brutdauer, schlupfchance, bruteAus, pruefeAusbrueten, pruefeEiAbgabe,
   eiPreis, kennzeichenFuer, rufFaktor, bemerkenswerteMutation,
 } from './zucht.ts';
 export {
@@ -228,7 +228,7 @@ export {
   type Versorgung, type PlanEingabe,
 } from './aufzucht.ts';
 export {
-  veranstaltungenInWoche, kalenderVorschau, veranstaltung, normalisiereVeranstaltungId, festtag, festtagInWoche, festtageImJahr, naechsterFesttag,
+  veranstaltungenInWoche, kalenderVorschau, veranstaltung, festtag, festtagInWoche, festtageImJahr, naechsterFesttag,
   festtagVorschau, rennart, zielbahnVon, imWettbewerb, wettbewerbImAkkusativ, type Veranstaltung, type Festtag,
 } from './festtage.ts';
 export {

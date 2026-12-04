@@ -16,11 +16,6 @@ import {
 } from '../../src/index.ts';
 import { fuegeTierHinzu, leeresGestuet, reich } from './hilfen.ts';
 
-declare const process: {
-  getBuiltinModule(id: 'node:fs'): { readFileSync(pfad: string, kodierung: 'utf8'): string };
-  getBuiltinModule(id: 'node:url'): { fileURLToPath(url: string): string };
-};
-const ORDNER = process.getBuiltinModule('node:url').fileURLToPath(import.meta.url).replace(/[^/\\]+$/, 'staende/');
 
 const { erzeugePilot, spieleKampf } = kampf;
 
@@ -144,7 +139,7 @@ describe('Setzliste und Paarungen', () => {
         ergebnisse: [{
           startId: 'SP1', veranstaltungId: spaeter.id, veranstaltung: spaeter.name, liga: 'dorf', disziplin: 'kampf',
           festtag: spaeter.festtag, meisterschaft: false, fuehrung: 'selbst', drachenId: 'D-X', woche: spaeter.woche,
-          p: 0.9, quelleP: 'spieler', ergebnis: 120, direkt: true, teilnehmer: 2, rangliste: [], preisgeld: 0, rufAenderung: 0, erfahrung: 0,
+          p: 0.9, quelleP: 'spieler', ergebnis: 120, teilnehmer: 2, rangliste: [], preisgeld: 0, rufAenderung: 0, erfahrung: 0,
           zweikampf: { gegnerErgebnis: 10, baender: { eigen: 3, gegner: 0 } },
           ligakampf: { gegner: { name: 'G', gestuet: 'R', art: 'glutdrache' }, ausgang: 'sieg' },
         }],
@@ -330,17 +325,11 @@ describe('Rundenfortschritt, Zwischenspeichern und Ergebnis', () => {
     expect(klarVerlorenBlessuren).toBeGreaterThan(0);
   });
 
-  it('Trophäengröße, Rosette für Platz 2/3, Legacy-Stand (version-6-kampfrangliste.json) und ohne-uns-Simulation in Woche > 11', () => {
+  it('Trophäengröße, Rosette für Platz 2/3 und ohne-uns-Simulation in Woche > 11', () => {
     expect(trophaeenGroesse({ art: 'turnierpokal', liga: 'dorf' }).nurOben).toBe(false);
     expect(trophaeenGroesse({ art: 'turnierpokal', liga: 'regional' }).nurOben).toBe(true);
     expect(trophaeenGroesse({ art: 'turnierpokal', liga: 'koeniglich' }).nurOben).toBe(true);
     expect(TURNIERRUNDE.finale.name).toBe('Finale');
-
-    const alt = deserialisiere(process.getBuiltinModule('node:fs').readFileSync(`${ORDNER}version-6-kampfrangliste.json`, 'utf8'));
-    const altMeister = trophaeen(alt).filter((t) => t.art === 'meisterpokal');
-    expect(altMeister.length).toBeGreaterThanOrEqual(0);
-    // Alter Stand hat turnier=undefined → niemals turnierpokal
-    expect(trophaeen(alt).some((t) => t.art === 'turnierpokal')).toBe(false);
 
     // Ohne eigenen Turnierstart simuliert turnierStatusImJahr ab Woche > 11 deterministisch
     const { s } = mitKaempfern(5, 1);

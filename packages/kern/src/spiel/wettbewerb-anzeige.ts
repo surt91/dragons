@@ -15,7 +15,7 @@ import { turnierViertelfinalGegner } from './kampfturnier.ts';
 import { KAMPF_AUSSICHT } from './daten/minispiele.ts';
 import { erzeugePilot } from './minispiele/kampf.ts';
 import { stellwerte } from './stellwerte.ts';
-import { ehrenplatz, inHeutigerEinheit, ordnung, ordnungFuer, platzUnter } from './wettbewerb-einheit.ts';
+import { ehrenplatz, ordnung, ordnungFuer, platzUnter } from './wettbewerb-einheit.ts';
 import { aufgabenSeed, ergebnisBeiP } from './wettbewerb-leistung.ts';
 import { ligaausgangAus } from './wettbewerb-kampf.ts';
 import {
@@ -128,7 +128,7 @@ export function startaussicht(stand: Spielstand, veranstaltungId: string, drache
   const bed = startbedingungen(stand.zufall.seed, d, v, stand.woche, korridorEinfluesse(stand, d, v), `${v.id}:${drachenId}`, w, kampfwahl);
   const bezug = leistungsbezug(bed.aufgabe);
   const k = bed.korridor;
-  const eigene = stand.wettbewerb.ergebnisse.filter((e) => e.veranstaltungId === v.id && inHeutigerEinheit(e)).map((e) => e.ergebnis);
+  const eigene = stand.wettbewerb.ergebnisse.filter((e) => e.veranstaltungId === v.id).map((e) => e.ergebnis);
   const andere = [...gegner.map((g) => g.erwartet), ...eigene];
   const ohneLos = [...gegner.filter((_, i) => i !== los).map((g) => g.erwartet), ...eigene];
   /** Eigenes Ergebnis bei einer Führungsgüte und die Ergebnisse der anderen dabei (im Kampf mit dem des Losgegners). */
@@ -366,7 +366,7 @@ export interface RanglistenZeile {
  * Rangliste eines Ergebnisses zum Anzeigen: je Eintrag der Platz (Gleichstand teilt sich den Platz); bei archivierten Ranglisten Lücken davor bzw.
  * dahinter (`lueckeDanach`, wenn die letzten Plätze fehlen). `gekuerzt`, wenn nicht alle Teilnehmer dabei sind.
  */
-export function ranglistenZeilen(e: Pick<StartErgebnis, 'rangliste' | 'teilnehmer' | 'disziplin' | 'direkt'>): {
+export function ranglistenZeilen(e: Pick<StartErgebnis, 'rangliste' | 'teilnehmer' | 'disziplin'>): {
   readonly zeilen: readonly RanglistenZeile[]; readonly gekuerzt: boolean; readonly lueckeDanach: boolean;
 } {
   // Gleichstand teilt sich den Platz: Was gleich aussieht, steht gleich (`ordnungFuer`).
@@ -386,7 +386,7 @@ export function ranglistenZeilen(e: Pick<StartErgebnis, 'rangliste' | 'teilnehme
 
 /** Was den Ausschlag gab, in Worten (ADR 0021): der Drache im Feld und die Führung. */
 export interface ErgebnisWorte {
-  /** „stark“, „ebenbürtig“, „unterlegen“; `null` bei Ergebnissen von vor ADR 0021. */
+  /** „stark“, „ebenbürtig“, „unterlegen“; `null` ohne Feld (Kampf). */
   readonly drache: string | null;
   /** „hervorragend“, „gut“, „ordentlich“, „schwach“; `null` im Assistenzmodus. */
   readonly fuehrung: string | null;

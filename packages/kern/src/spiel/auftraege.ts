@@ -56,7 +56,7 @@ export const KEINE_AUFTRAEGE: AuftragsStand = {
 };
 
 export function auftraegeVon(stand: Spielstand): AuftragsStand {
-  return stand.auftraege ?? KEINE_AUFTRAEGE;
+  return stand.auftraege;
 }
 
 function mitAuftraegen(stand: Spielstand, a: AuftragsStand): Spielstand {

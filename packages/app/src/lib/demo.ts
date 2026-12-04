@@ -641,9 +641,9 @@ function trophaeenzimmerDemo(): Demo {
   s = {
     ...s,
     werkbank: {
-      ...(s.werkbank?.inArbeit ? { inArbeit: s.werkbank.inArbeit } : {}),
+      ...(s.werkbank.inArbeit ? { inArbeit: s.werkbank.inArbeit } : {}),
       gefertigt: {
-        ...(s.werkbank?.gefertigt ?? {}),
+        ...s.werkbank.gefertigt,
         glockenKloeppel: geloestEintrag,
         laterneEntzuenden: geloestEintrag,
         windharfeStimmen: geloestEintrag,
@@ -760,7 +760,7 @@ function expeditionDemo(): Demo {
   if (!a) return { stand: s, bericht };
   ({ stand: s, bericht } = ausflugMit(s, a.id, 'kueste'));
   // Nordklippen, bis sie gelingen (jeder Versuch macht es leichter); dazwischen erholt sich A
-  for (let versuch = 0; versuch < 5 && s.expeditionen?.erlebt.nordklippen?.gelungen === undefined; versuch++) {
+  for (let versuch = 0; versuch < 5 && s.expeditionen.erlebt.nordklippen?.gelungen === undefined; versuch++) {
     ({ stand: s, bericht } = bisDahin({ stand: s, bericht }, (x) => pruefeExpedition(x, 'nordklippen', a.id, 2) === null));
     const vorher = s;
     s = versuche(s, (x) => brecheAuf(x, 'nordklippen', a.id, 2));
@@ -782,7 +782,7 @@ function expeditionDemo(): Demo {
   // B bricht zu den Kristallhöhlen auf (drei Wochen); der Stand wählt einen Drachen, mit dem es gelingt. Gelingt es
   // keinem, kehrt erst einer erschöpft um (jeder Versuch macht es leichter), dann wird neu gewählt.
   const gelingt = (x: Spielstand, id: string) => bisDahin({ stand: brecheAuf(x, 'kristallhoehlen', id, 3), bericht: null }, (y) => !istUnterwegs(y, id), 4)
-    .stand.expeditionen?.erlebt.kristallhoehlen?.gelungen !== undefined;
+    .stand.expeditionen.erlebt.kristallhoehlen?.gelungen !== undefined;
   let b: (typeof erwachsene)[number] | undefined;
   for (let versuch = 0; versuch < 4 && !b; versuch++) {
     const kandidaten = eigeneDrachen(s).filter((d) => d.id !== a.id && pruefeExpedition(s, 'kristallhoehlen', d.id, 3) === null);
@@ -893,7 +893,7 @@ function kontorDemo(): Demo {
   const ohne = (id: RivaleId): Spielstand => {
     const def = RIVALEN.find((r) => r.id === id)!;
     const mitIhm = (vId: string) => feldBesetzung(s.zufall.seed, veranstaltung(vId)).some((x) => x.rivale === def);
-    const { [id]: _weg, ...restBegegnet } = s.rivalen?.begegnet ?? {};
+    const { [id]: _weg, ...restBegegnet } = s.rivalen.begegnet;
     return {
       ...s,
       wettbewerb: {
@@ -1065,17 +1065,17 @@ function auftraegeDemo(): Demo {
     post: [
       ...s.post,
       {
-        id: briefAng, woche: angenommen.gestelltWoche, absender: `${angenommen.kunde} (${angenommen.ort})`,
+        id: briefAng, woche: angenommen.gestelltWoche, ton: 'alltag', absender: `${angenommen.kunde} (${angenommen.ort})`,
         betreff: `Lieferauftrag von ${angenommen.kunde}`, art: 'auftrag', gelesen: true, auftragId: angenommen.id,
         text: 'Für die kommende Herbstjagd auf unserem Gut suche ich einen wohlgeratenen Drachen.\n\nMit freundlichem Gruß aus Falkenried\nGräfin Hildegard von Falkenried',
       },
       {
-        id: briefOff, woche: s.woche, absender: `${offen.kunde} (${offen.ort})`,
+        id: briefOff, woche: s.woche, ton: 'alltag', absender: `${offen.kunde} (${offen.ort})`,
         betreff: `Lieferauftrag von ${offen.kunde}`, art: 'auftrag', gelesen: false, auftragId: offen.id,
         text: 'Unsere Zunft möchte dem neuen Ratshaus einen stattlichen Drachen als Wappentier schenken.\n\nBeste Grüße aus der Bauhütte\nBaumeister Konrad',
       },
       {
-        id: briefDeck, woche: s.woche, absender: `${deck.anfrager} (${deck.gestuet})`,
+        id: briefDeck, woche: s.woche, ton: 'alltag', absender: `${deck.anfrager} (${deck.gestuet})`,
         betreff: `Deckanfrage für ${maennchen.rufname}`, art: 'deckanfrage', gelesen: false, drachenId: maennchen.id, deckanfrageId: deck.id,
         text: `Dein ${maennchen.rufname} hat sich in der Gegend einen Namen gemacht. Dürften wir ihn für eine Woche auf dem ${deck.gestuet} zum Decken ausleihen?\n\nAls Deckgebühr bieten wir ${deck.gebuehr} Gold.\n\nMit Züchtergruß\nZüchterin Alma, Gestüt Birkengrund`,
       },

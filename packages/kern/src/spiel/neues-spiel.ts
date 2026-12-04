@@ -36,6 +36,10 @@ import { brutdauer, legeEier } from './zucht.ts';
 import { leererZeitraum, starteZeit } from './zeit.ts';
 import { SCHWIERIGKEIT_OHNE_WAHL } from './daten/schwierigkeit.ts';
 import { WAPPEN_VORGABE } from './daten/gruendung.ts';
+import { LEERES_TROPHAEENZIMMER } from './fundstuecke.ts';
+import { LEERE_WERKBANK } from './werkbank.ts';
+import { KEINE_EXPEDITIONEN } from './unterwegs.ts';
+import { KEINE_AUFTRAEGE } from './auftraege.ts';
 
 /** Wie das Gestüt zu seinen Gründern kommt (`weg` wie `Gruendungsweg`). */
 export type Gruenderwahl =
@@ -123,17 +127,15 @@ export function neuesSpiel(seed: number, optionen: NeuesSpielOptionen = {}): Spi
   const fehler = pruefeNeuesSpiel(seed, optionen);
   if (fehler) throw new Spielfehler('gruendung', fehler);
   const name = optionen.gestuetName ?? START.gestuetName;
-  const grad = optionen.schwierigkeit === undefined ? {} : { schwierigkeit: optionen.schwierigkeit };
-  const w = stellwerte(grad);
+  const schwierigkeit = optionen.schwierigkeit ?? SCHWIERIGKEIT_OHNE_WAHL;
+  const w = stellwerte({ schwierigkeit });
   const geld = startgeld(w);
   const zuechter = optionen.zuechter?.trim() ? { zuechter: optionen.zuechter.trim() } : {};
-  const wappen = optionen.wappen ? { wappen: optionen.wappen } : {};
-  const gruendung = optionen.gruender ? { gruendung: { weg: optionen.gruender.weg } } : {};
   let stand: Spielstand = {
     version: SPIELSTAND_VERSION,
     zufall: { seed: seed >>> 0, zaehler: 0 },
     woche: 0,
-    gestuet: { name, kuerzel: optionen.kuerzel ?? gestuetKuerzel(name), geld, ruf: START.ruf, goennerHilfen: 0, ...zuechter, ...wappen },
+    gestuet: { name, kuerzel: optionen.kuerzel ?? gestuetKuerzel(name), geld, ruf: START.ruf, goennerHilfen: 0, ...zuechter, wappen: optionen.wappen ?? WAPPEN_VORGABE },
     gebaeude: Object.fromEntries((Object.keys(GEBAEUDE) as GebaeudeId[]).map((g) => [g, GEBAEUDE[g].start])) as Record<GebaeudeId, number>,
     drachen: {},
     eier: {},
@@ -151,12 +153,19 @@ export function neuesSpiel(seed: number, optionen: NeuesSpielOptionen = {}): Spi
     },
     zeit: { gesehen: {}, halte: [], zeitraum: leererZeitraum(0, geld) },
     ausfluege: { erlebt: {}, geruechte: [], gegenstaende: [] },
+    trophaeenzimmer: LEERES_TROPHAEENZIMMER,
+    pinnwand: { gesehen: {} },
+    werkbank: LEERE_WERKBANK,
+    expeditionen: KEINE_EXPEDITIONEN,
+    rivalen: { begegnet: {} },
+    auftraege: KEINE_AUFTRAEGE,
+    atelier: { deko: {} },
     post: [],
     ahnengalerie: [],
     zucht: { halterEier: [], zuchtbuch: [], deckakte: [], farbschlaege: [] },
     einstellungen: { assistenzmodus: false, ...(optionen.ohneAbschied ? { ohneAbschied: true } : {}) },
-    ...grad,
-    ...gruendung,
+    schwierigkeit,
+    gruendung: { weg: optionen.gruender?.weg ?? 'klassisch' },
     naechsteNummer: 1,
   };
 
@@ -191,7 +200,7 @@ export function neuesSpiel(seed: number, optionen: NeuesSpielOptionen = {}): Spi
       break;
     }
     case 'markt': {
-      const angebote = gruendungsmarkt(seed, optionen.schwierigkeit ?? SCHWIERIGKEIT_OHNE_WAHL);
+      const angebote = gruendungsmarkt(seed, schwierigkeit);
       const vorlagen = wahl.angebote.map((id): GruenderVorlage => {
         const a = angebote.find((x) => x.id === id)!;
         return { entwurf: a.entwurf, rufname: a.name, alter: a.alterWochen, zertifikate: a.zertifikate, ankunft: `Gründer des Gestüts, vom Gründungsmarkt. ${a.herkunft}` };

@@ -161,7 +161,7 @@ export function partnerGebuehr(stand: Spielstand, vaterId: string): number {
   const art = partnerArt(stand, vaterId);
   if (art === 'rueckdeckung') return RUECKDECKUNG.gebuehr;
   if (art === 'deckrued') {
-    if ((stand.auftraege?.deckrechte ?? 0) > 0) return 0;
+    if (stand.auftraege.deckrechte > 0) return 0;
     return deckgebuehr(deckruedAusKatalog(stand.zufall.seed, vaterId)!, stand.woche);
   }
   return 0;

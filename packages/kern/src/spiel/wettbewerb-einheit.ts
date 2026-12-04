@@ -103,16 +103,7 @@ const ABSTAND: Readonly<Record<Einheit, (betrag: string, x: number, besser: numb
   kampf: (_d, x, besser) => (kampfwertung(x).sieg === kampfwertung(besser).sieg ? 'knapp dahinter' : 'ohne Sieg'),
 };
 
-/**
- * Ob ein gespeichertes Ergebnis in der heutigen Einheit steht. Rennen und Zielschießen werten erst seit ADR 0021 direkt;
- * ältere Ergebnisse (ohne `direkt`) tragen dort eine abstrakte Leistungszahl (größer war besser). Die Schau ist
- * unverändert in Punkten.
- */
-export function inHeutigerEinheit(e: { readonly disziplin: Disziplin; readonly direkt?: boolean }): boolean {
-  return !wertetDirekt(e.disziplin) || e.direkt === true;
-}
-
-/** Ob eine Disziplin direkt aus dem Minispiel wertet (dann tragen neue Ergebnisse `direkt: true`). */
+/** Ob eine Disziplin direkt aus dem Minispiel wertet (sonst über den Korridor, ADR 0021). */
 export function wertetDirekt(disziplin: Disziplin): boolean {
   const art = WERTUNG[disziplin].art;
   switch (art) {
@@ -122,19 +113,14 @@ export function wertetDirekt(disziplin: Disziplin): boolean {
   }
 }
 
-/** Kennzeichen eines neuen Ergebnisses bzw. einer Begegnung: `{ direkt: true }` in direkt gewerteten Disziplinen. */
-export function direktKennzeichen(disziplin: Disziplin): { readonly direkt?: true } {
-  return wertetDirekt(disziplin) ? { direkt: true } : {};
+/** Sortierung „Bester zuerst“ für ein gespeichertes Ergebnis. */
+export function ordnungFuer(e: { readonly disziplin: Disziplin }): (a: { readonly ergebnis: number }, b: { readonly ergebnis: number }) => number {
+  return ordnung(e.disziplin);
 }
 
-/** Sortierung „Bester zuerst“ für ein gespeichertes Ergebnis (alte Leistungszahlen: größer ist besser). */
-export function ordnungFuer(e: { readonly disziplin: Disziplin; readonly direkt?: boolean }): (a: { readonly ergebnis: number }, b: { readonly ergebnis: number }) => number {
-  return inHeutigerEinheit(e) ? ordnung(e.disziplin) : (a, b) => b.ergebnis - a.ergebnis;
-}
-
-/** Text eines gespeicherten Ergebnisses: in der Einheit der Disziplin, alte Leistungszahlen als „Wertung 39,7“. */
-export function gespeichertesErgebnisText(e: { readonly disziplin: Disziplin; readonly direkt?: boolean }, x: number): string {
-  return inHeutigerEinheit(e) ? ergebnisText(e.disziplin, x) : `Wertung ${zahl(x, 1)}`;
+/** Text eines gespeicherten Ergebnisses in der Einheit der Disziplin. */
+export function gespeichertesErgebnisText(e: { readonly disziplin: Disziplin }, x: number): string {
+  return ergebnisText(e.disziplin, x);
 }
 
 /**

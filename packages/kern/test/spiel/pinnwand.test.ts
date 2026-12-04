@@ -79,9 +79,6 @@ describe('Pinnwand', () => {
       expect(p.eintraege.every((e) => !e.neu)).toBe(true);
       expect(sehePinnwandAn(gesehen)).toBe(gesehen);
       expect(Object.keys(gesehen.pinnwand!.gesehen)).toHaveLength(p.eintraege.length);
-      // ohne Merkliste (ältere Stände) ist alles neu
-      const { pinnwand: _weg, ...ohne } = s;
-      expect(pinnwand(ohne as Spielstand).neu).toBe(pinnwand(ohne as Spielstand).eintraege.length);
     }
   });
 

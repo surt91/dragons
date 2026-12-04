@@ -116,7 +116,7 @@ function fundstueckInfo(stand: Spielstand, f: TrophaeenzimmerStand['fundstuecke'
   const def: FundstueckDef = BESONDERE_FUNDSTUECKE[f.id];
   const bann = def.bannstueck;
   const geloest = bann
-    ? Boolean(bann.immerGeloest || (bann.loesungRezept && stand.werkbank?.gefertigt?.[bann.loesungRezept]))
+    ? Boolean(bann.immerGeloest || (bann.loesungRezept && stand.werkbank.gefertigt[bann.loesungRezept]))
     : undefined;
   return {
     id: f.id,
@@ -134,7 +134,7 @@ function fundstueckInfo(stand: Spielstand, f: TrophaeenzimmerStand['fundstuecke'
 
 /** Zählt alle über die Werkbank gelösten Bannstücke des Fahlen (Nr. 1–6; steuert Grauschwinges Stärke im Finale). */
 export function geloesteBannstuecke(stand: Spielstand): number {
-  const gefertigt = stand.werkbank?.gefertigt;
+  const gefertigt = stand.werkbank.gefertigt;
   if (!gefertigt) return 0;
   let anzahl = 0;
   for (const def of Object.values(BESONDERE_FUNDSTUECKE) as FundstueckDef[]) {
@@ -198,12 +198,7 @@ export function darfAnOrt(stueck: Pick<Besitzstueck, 'art' | 'wand'>, ort: Ausst
 function automatischeBelegung(
   stand: Spielstand, kandidaten: readonly Besitzstueck[], mass: Rastermass, freiePodeste: readonly number[],
 ): { pokalschrank: Belegung[]; podeste: Map<number, string> } {
-  const wahl = stand.wettbewerb.ausgestellt;
-  // Wer das Regal im Kontor schon selbst bestückt hat, findet seine Wahl im Pokalschrank wieder.
-  const gewaehlt = Array.isArray(wahl) ? new Set(wahl) : null;
-  const trophaeen = kandidaten.filter(
-    (k) => k.art === 'trophaee' && darfAnOrt(k, 'pokalschrank') && (gewaehlt === null || gewaehlt.has(k.trophaee.schluessel)),
-  );
+  const trophaeen = kandidaten.filter((k) => k.art === 'trophaee' && darfAnOrt(k, 'pokalschrank'));
   const podeste = new Map<number, string>();
   const grosse = trophaeen.filter((t) => t.nurOben);
   freiePodeste.forEach((p, i) => {
@@ -234,11 +229,6 @@ interface Einrichtung {
   readonly automatisch: boolean;
 }
 
-/** Die gespeicherten Ehrenplätze; ein Stand vor ADR 0026 hat nur den einen Ehrenplatz (Platz 0). */
-function gespeicherteEhrenplaetze(z: TrophaeenzimmerStand): readonly { readonly platz: number; readonly stueck: Ausstellstueck }[] {
-  return z.ehrenplaetze ?? (z.ehrenplatz ? [{ platz: 0, stueck: z.ehrenplatz }] : []);
-}
-
 function einrichtung(stand: Spielstand): Einrichtung {
   const z = zimmerVon(stand);
   const masse = zimmerMasse(stand);
@@ -247,7 +237,7 @@ function einrichtung(stand: Spielstand): Einrichtung {
   const belegt = new Set<string>();
   // Wandplätze zuerst (einzelne Wandstücke/Stücke an der Wand): gültiger Platz, wandtauglich, höchstens einmal
   const wandplaetze: (string | null)[] = Array.from({ length: masse.wandplaetze }, () => null);
-  for (const w of z.wandplaetze ?? []) {
+  for (const w of z.wandplaetze) {
     const k = stueckSchluessel(w.stueck);
     const s = nach.get(k);
     if (!Number.isInteger(w.platz) || w.platz < 0 || w.platz >= masse.wandplaetze || wandplaetze[w.platz] !== null || !s || !darfAnOrt(s, 'wandplatz') || belegt.has(k)) continue;
@@ -256,7 +246,7 @@ function einrichtung(stand: Spielstand): Einrichtung {
   }
   // Ehrenplätze: gültiger Platz, vorhandenes Stück, darf aufs Podest, je Platz und je Stück höchstens einmal
   const ehrenplaetze: (string | null)[] = Array.from({ length: masse.ehrenplaetze }, () => null);
-  for (const e of gespeicherteEhrenplaetze(z)) {
+  for (const e of z.ehrenplaetze) {
     const k = stueckSchluessel(e.stueck);
     const s = nach.get(k);
     if (!Number.isInteger(e.platz) || e.platz < 0 || e.platz >= masse.ehrenplaetze || ehrenplaetze[e.platz] !== null || !s || !darfAnOrt(s, 'ehrenplatz') || belegt.has(k)) continue;
@@ -599,7 +589,7 @@ export function trophaeenzimmer(stand: Spielstand): TrophaeenzimmerInfo {
   return {
     stufe: gebaeudeStufe(stand, 'kontor'),
     // eine Wahl aus dem früheren Regal ist auch eine eigene: „von selbst“ heißt nur, dass die wertvollsten Stücke stehen
-    pokalschrank: { mass: masse.pokalschrank, stuecke: am('pokalschrank'), automatisch: e.automatisch && !Array.isArray(stand.wettbewerb.ausgestellt) },
+    pokalschrank: { mass: masse.pokalschrank, stuecke: am('pokalschrank'), automatisch: e.automatisch },
     vitrine: { mass: masse.vitrine, stuecke: am('vitrine') },
     ehrenplaetze: e.ehrenplaetze.map((k) => (k === null ? null : nach.get(k)!)),
     wandplaetze: e.wandplaetze.map((k) => (k === null ? null : nach.get(k)!)),
@@ -682,7 +672,6 @@ function speichere(stand: Spielstand, e: Einrichtung, ohne: string, automatisch:
     ...z,
     pokalschrank: automatisch ? null : zurueck(e.pokalschrank, (s) => (s.art === 'trophaee' ? s.trophaee.schluessel : null)),
     vitrine: zurueck(e.vitrine, (s) => (s.art === 'fundstueck' ? s.fundstueck.id : null)),
-    ehrenplatz: null,
     ehrenplaetze,
     wandplaetze,
   };
@@ -738,15 +727,12 @@ export function legeInsLager(stand: Spielstand, stueck: Ausstellstueck): Spielst
 /**
  * Wieder automatisch: Auf den freien Ehrenplätzen stehen die wertvollsten großen Trophäen, im Pokalschrank die übrigen
  * wertvollsten, große oben. Die eigene Anordnung der Trophäen entfällt (auch auf den Ehrenplätzen; Fundstücke dort
- * bleiben stehen), ebenso eine Wahl aus dem früheren Regal im Kontor (`wettbewerb.ausgestellt`; das optionale Feld fällt
- * weg).
+ * bleiben stehen).
  */
 export function raeumePokalschrankAutomatisch(stand: Spielstand): Spielstand {
   const z = zimmerVon(stand);
-  const { ausgestellt, ...wettbewerb } = stand.wettbewerb;
-  const ohneRegal = ausgestellt === undefined ? stand : { ...stand, wettbewerb };
-  const ehrenplaetze = gespeicherteEhrenplaetze(z).filter((e) => e.stueck.art !== 'trophaee');
-  return mitZimmer(ohneRegal, { ...z, pokalschrank: null, ehrenplatz: null, ehrenplaetze });
+  const ehrenplaetze = z.ehrenplaetze.filter((e) => e.stueck.art !== 'trophaee');
+  return mitZimmer(stand, { ...z, pokalschrank: null, ehrenplaetze });
 }
 
 /**

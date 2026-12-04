@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import {
-  ALLTAGSSZENEN, AUSFLUGSZIELE, AUSFLUG_SZENEN, BINDUNGSMOMENTE, type Ausflugsstand, type Drache, MIGRATIONEN, ausflugsziele, beendeWoche, beginneAusflug, bindungsmomentInfo,
+  ALLTAGSSZENEN, AUSFLUGSZIELE, AUSFLUG_SZENEN, BINDUNGSMOMENTE, type Ausflugsstand, type Drache, ausflugsziele, beendeWoche, beginneAusflug, bindungsmomentInfo,
   hofbegleiter, laufenderAusflug, naechsteWoche, pruefeAusflug, pruefeAusflugswahl, pruefeWeiter, reitGrund, setzeZuwendung,
-  migriere, sichtbareInfo, waehleImAusflug,
+  sichtbareInfo, waehleImAusflug,
 } from '../../src/index.ts';
 import { szeneMoeglich, vermerkeSzene, voraussetzungErfuellt, waehleSzene } from '../../src/spiel/ausflug.ts';
 import type { AusflugSzeneDef } from '../../src/spiel/daten/ausfluege.ts';
@@ -249,26 +249,6 @@ describe('Erlebte Szenen und Voraussetzungen (Vorbereitung Abenteuerbuch)', () =
     const zwei = vermerkeSzene(vermerkeSzene(s1.ausfluege, def, 0, 'D9', s.woche + 20), def, 0, 'D9', s.woche + 30);
     expect(zwei.erlebt[id]).toEqual({ anzahl: 3, ersteWoche: s.woche, ersterDrache: a, gewaehlt: [0, 1] });
     expect(zwei.erlebt[id]!.abgeschlossen).toBeUndefined();
-  });
-
-  it('Version 5 → 6: erlebte Szenen aus den Lebensbüchern, ohne bekannte Wahl; Gerüchte und Gegenstände leer', () => {
-    const roh = {
-      version: 5,
-      drachen: {
-        D1: { lebensbuch: [{ woche: 9, art: 'ausflug', text: '…', bezug: 'wald-pilze' }, { woche: 9, art: 'fundstueck', text: '…', bezug: 'wald-pilze' }] },
-        D2: { lebensbuch: [{ woche: 4, art: 'ausflug', text: '…', bezug: 'wald-pilze' }, { woche: 5, art: 'ausflug', text: '…', bezug: 'kueste-ebbe' }, { woche: 6, art: 'ausflug', text: 'ohne Bezug' }] },
-      },
-    };
-    expect(migriere(roh, MIGRATIONEN, 6)).toMatchObject({
-      version: 6,
-      ausfluege: {
-        erlebt: {
-          'wald-pilze': { anzahl: 2, ersteWoche: 4, ersterDrache: 'D2', gewaehlt: [] },
-          'kueste-ebbe': { anzahl: 1, ersteWoche: 5, ersterDrache: 'D2', gewaehlt: [] },
-        },
-        geruechte: [], gegenstaende: [],
-      },
-    });
   });
 
   it('einige Szenen geben Erfahrung im Zielschießen', () => {

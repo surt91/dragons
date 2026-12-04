@@ -66,11 +66,6 @@ function festtagId(jahr: number, wocheImJahr: number): string {
   return `J${jahr}-W${wocheImJahr}`;
 }
 
-/** Normalisiert alte Artklassen-Schau-IDs („J1-W2-dorf-schau-glutdrache“) aus Ständen vor ADR 0037 auf „J1-W2-dorf-schau“. */
-export function normalisiereVeranstaltungId(id: string): string {
-  return id.replace(/^(J\d+-W\d+-(?:dorf|regional|koeniglich)-schau)-[a-z]+$/, '$1');
-}
-
 function baueFesttag(jahr: number, def: FesttagDef): Festtag {
   const woche = absoluteWoche(jahr, def.wocheImJahr);
   const id = festtagId(jahr, def.wocheImJahr);
@@ -226,12 +221,11 @@ export function kalenderVorschau(stand: Spielstand, wochen = 6): Veranstaltung[]
 
 /** Veranstaltung nach ID; der Festtag steht vorn in der ID, die Veranstaltung selbst wird gesucht, nicht zerlegt. */
 export function veranstaltung(id: string): Veranstaltung {
-  const norm = normalisiereVeranstaltungId(id);
-  const m = /^(J\d+-W\d+)-/.exec(norm);
+  const m = /^(J\d+-W\d+)-/.exec(id);
   let v: Veranstaltung | undefined;
   if (m) {
     try {
-      v = festtag(m[1]!).veranstaltungen.find((x) => x.id === norm);
+      v = festtag(m[1]!).veranstaltungen.find((x) => x.id === id);
     } catch {
       v = undefined;
     }

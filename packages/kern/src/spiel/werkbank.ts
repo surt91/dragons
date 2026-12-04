@@ -23,11 +23,11 @@ import { preisNachGrad, stellwerte } from './stellwerte.ts';
 import { abwesenheitsGrund } from './unterwegs.ts';
 import { type Ereignis, type Spielstand, Spielfehler, type WerkbankStand } from './typen.ts';
 
-/** Bedeutung des fehlenden Felds `Spielstand.werkbank`: nichts gefertigt, nichts in Arbeit. */
+/** Werkbank eines neuen Spiels: nichts gefertigt, nichts in Arbeit. */
 export const LEERE_WERKBANK: WerkbankStand = { gefertigt: {} };
 
 export function werkbankVon(stand: Spielstand): WerkbankStand {
-  return stand.werkbank ?? LEERE_WERKBANK;
+  return stand.werkbank;
 }
 
 /** Gold für Zugekauftes nach dem Grad (Kern-Regel 11). */

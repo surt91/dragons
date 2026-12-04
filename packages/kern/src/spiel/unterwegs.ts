@@ -10,12 +10,12 @@ import { EXPEDITIONEN, EXPEDITION_TEXTE, type ExpeditionId } from './daten/exped
 import { fuelleText, kalender } from './grundlagen.ts';
 import type { Deckanfrage, ExpeditionsStand, LaufendeExpedition, Spielstand } from './typen.ts';
 
-/** Bedeutung des fehlenden Felds `Spielstand.expeditionen`: niemand unterwegs, nichts versucht. */
+/** Expeditionen eines neuen Spiels: niemand unterwegs, nichts versucht. */
 export const KEINE_EXPEDITIONEN: ExpeditionsStand = { unterwegs: [], erlebt: {} };
 
-/** Der gespeicherte Stand der Expeditionen; fehlt er, ist niemand unterwegs. */
+/** Der gespeicherte Stand der Expeditionen. */
 export function expeditionenVon(stand: Spielstand): ExpeditionsStand {
-  return stand.expeditionen ?? KEINE_EXPEDITIONEN;
+  return stand.expeditionen;
 }
 
 /** Die laufende Expedition dieses Drachen oder `null`. */
@@ -25,7 +25,7 @@ export function expeditionDes(stand: Spielstand, drachenId: string): LaufendeExp
 
 /** Der laufende Auswärts-Deckdienst dieses Drachen oder `null`. */
 export function deckdienstDes(stand: Spielstand, drachenId: string): Deckanfrage | null {
-  return stand.auftraege?.deckanfragen.find((d) => d.status === 'unterwegs' && d.drachenId === drachenId) ?? null;
+  return stand.auftraege.deckanfragen.find((d) => d.status === 'unterwegs' && d.drachenId === drachenId) ?? null;
 }
 
 /** Ist der Drache gerade unterwegs (auf Expedition oder zum Decken auswärts)? */
@@ -93,7 +93,7 @@ export function unterwegs(stand: Spielstand): Unterwegs[] {
     const zurueck = u.aufbruch + u.wochen;
     return [{ art: 'expedition', drachenId: u.drachenId, expedition: id, name: EXPEDITIONEN[id].name, zurueck, zurueckText: zurueckText(zurueck), halbzeit: stand.woche >= halbzeitWoche(u) }];
   });
-  const deck = (stand.auftraege?.deckanfragen ?? [])
+  const deck = stand.auftraege.deckanfragen
     .filter((d) => d.status === 'unterwegs' && d.zurueckWoche !== undefined)
     .map((d): Unterwegs => ({
       art: 'deckdienst', drachenId: d.drachenId, expedition: null, name: `Deckdienst (${d.gestuet})`,

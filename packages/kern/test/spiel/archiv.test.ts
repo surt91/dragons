@@ -85,10 +85,10 @@ describe('Spielstand-Archiv (Lebensbuch und verabschiedete Drachen)', () => {
       },
       post: [
         ...basis.post,
-        { id: 'B_TEST', woche: 1, absender: 'Halter', betreff: 'Gruß', text: 'Hallo.', art: 'halterbrief', gelesen: true, drachenId: 'D_POST' },
+        { id: 'B_TEST', woche: 1, ton: 'alltag', absender: 'Halter', betreff: 'Gruß', text: 'Hallo.', art: 'halterbrief', gelesen: true, drachenId: 'D_POST' },
       ],
       trophaeenzimmer: {
-        fundstuecke: [], pokalschrank: null, vitrine: [], ehrenplatz: null,
+        fundstuecke: [], pokalschrank: null, vitrine: [], ehrenplaetze: [], wandplaetze: [],
         rahmen: [], gedenktafeln: ['D_GEDENK'], briefe: [], gemalt: [],
       },
     };

@@ -42,7 +42,7 @@
 
   let { schliessen }: Props = $props();
   const s = $derived(spiel.stand);
-  const aktuellesWappen = $derived<Wappen>(s.gestuet.wappen ?? WAPPEN_VORGABE);
+  const aktuellesWappen = $derived<Wappen>(s.gestuet.wappen);
 
   const startKonfig = ladeBildserver();
   let konfig = $state(startKonfig);
@@ -99,7 +99,7 @@
 
   $effect(() => {
     // Vorbelegung nach Ausbau, falls noch nichts eingetippt ist
-    const gemerkt = s.atelier?.deko[dekoRaum]?.beschreibung;
+    const gemerkt = s.atelier.deko[dekoRaum]?.beschreibung;
     if (!dekoBeschreibung.trim() && gemerkt) dekoBeschreibung = gemerkt;
   });
 

@@ -150,10 +150,10 @@ const WIRKUNG = {
 } satisfies Record<Stellgroesse, () => void>;
 
 describe('Stellwerte der Schwierigkeitsgrade (F13)', () => {
-  it('„Ausgewogen“ sind die Werte der Tabellen; ohne gewählten Grad gilt „Ausgewogen“, und das Feld bleibt leer', () => {
+  it('„Ausgewogen“ sind die Werte der Tabellen; ohne gewählten Grad gilt „Ausgewogen“', () => {
     expect(STELLGROESSEN.every((x) => SCHWIERIGKEITEN.ausgewogen[x] === 1)).toBe(true);
     expect(stellwerte({})).toBe(SCHWIERIGKEITEN.ausgewogen);
-    expect('schwierigkeit' in ohne()).toBe(false);
+    expect(ohne().schwierigkeit).toBe('ausgewogen');
     expect(STELLGROESSEN.every((x) => PROBE[x] !== 1)).toBe(true);
   });
 

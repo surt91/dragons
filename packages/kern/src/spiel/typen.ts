@@ -44,7 +44,7 @@ export {
  * Ausflugsgegenstände (`stand.ausfluege`, Grundlage des späteren Abenteuerbuchs); Version-5-Stände werden migriert,
  * die erlebten Szenen aus den Lebensbüchern.
  */
-export const SPIELSTAND_VERSION = 6;
+export const SPIELSTAND_VERSION = 7;
 
 export type Lebensphase = 'schluepfling' | 'jungdrache' | 'halbstarker' | 'adult' | 'alt';
 /** Lebensabschnitt (drachenleben.md): Jugend bis erwachsen, Blüte bis etwa 14 Jahre, Veteran ab 16, Alt nach `LIFE`. */
@@ -70,15 +70,14 @@ export type Gruendungsweg = 'klassisch' | 'markt' | 'werkstatt';
 
 /**
  * Farben des Wappens (Werte in der App als `--wappen-<kennung>`). Die sieben ersten sind die Tinkturen der ersten
- * Fassung; sie stehen in älteren Ständen und bleiben gültig.
+ * Fassung.
  */
 export type WappenFarbe =
   | 'gold' | 'silber' | 'rot' | 'blau' | 'gruen' | 'schwarz' | 'purpur'
   | 'sand' | 'strohgelb' | 'kupfer' | 'rosenrot' | 'lavendel' | 'himmelblau' | 'petrol' | 'maigruen' | 'zinngrau'
   | 'braun' | 'weinrot' | 'nachtblau' | 'tannengruen';
 /**
- * Gemeine Figuren des Wappens (vom Programm gezeichnet). Die sechs ersten sind die der ersten Fassung; sie stehen in
- * älteren Ständen und bleiben gültig.
+ * Gemeine Figuren des Wappens (vom Programm gezeichnet). Die sechs ersten sind die der ersten Fassung.
  */
 export type WappenSymbol =
   | 'stern' | 'krone' | 'ei' | 'flamme' | 'schwinge' | 'mond'
@@ -241,8 +240,7 @@ export interface Drache {
   readonly fruchtbarkeitsFaktor: number;
   /**
    * Stammt aus einer Kreuzung, die ein Ritual braucht (F1 ferner Arten). Mit Ritual zählt sein niedriger
-   * Fruchtbarkeitsfaktor nicht (`RITUAL`, `elternFruchtbarkeit`). Fehlt bei allen anderen Tieren – auch in älteren
-   * Spielständen, denn ohne Ritual gab es nie eine solche Kreuzung.
+   * Fruchtbarkeitsfaktor nicht (`RITUAL`, `elternFruchtbarkeit`). Fehlt bei allen anderen Tieren.
    */
   readonly ausRitual?: boolean;
   /**
@@ -277,7 +275,7 @@ export interface Drache {
   /**
    * Leichte Blessur (Kampf, `BLESSUR`): seit welcher Woche und ab welcher Woche (absolut) der Drache wieder gesund ist.
    * Bis dahin wird er geschont (`schonungsGrund`). `versorgt` zeigt an, ob eine Tierärztin die Schonung bereits verkürzt
-   * hat. Fehlt das Feld (alle Drachen ohne Blessur, ältere Stände), ist er gesund.
+   * hat. Fehlt das Feld (alle Drachen ohne Blessur), ist er gesund.
    */
   readonly blessur?: { readonly seit: number; readonly bis: number; readonly versorgt?: boolean };
 }
@@ -376,7 +374,7 @@ export interface Personal {
   readonly gehalt: number;
   /**
    * Lehrauftrag eines Coaches (ADR 0022): Er lehrt einem Drachen nebenher eine Meistertechnik. Fehlt das Feld, lehrt er
-   * nichts (auch in älteren Spielständen).
+   * nichts.
    */
   readonly lehrauftrag?: Lehrauftrag;
   /** Gesammelte Erfahrung bis zur nächsten Stufe (optional, fehlt = 0; Spieltest 2, Nr. 32). */
@@ -456,8 +454,6 @@ export interface Begegnung {
   readonly platz: number;
   readonly teilnehmer: number;
   readonly ergebnis: number;
-  /** Ergebnis in der Einheit der Disziplin (ADR 0021); fehlt bei älteren Rennen und Schießen (alte Leistungszahl). */
-  readonly direkt?: true;
   /** Platz des besten eigenen Drachen bei dieser Veranstaltung. */
   readonly unserPlatz: number;
 }
@@ -501,7 +497,7 @@ export interface TurnierMatch {
   readonly teilnehmer: readonly [number, number];
   readonly sieger?: 0 | 1;
   readonly baender?: readonly [number, number];
-  /** Verbleibende Lebenspunkte beider Seiten am Ende im K.-o.-Kampf (ADR 0036; fehlt in älteren Bänder-Turnieren). */
+  /** Verbleibende Lebenspunkte beider Seiten am Ende im K.-o.-Kampf (ADR 0036; fehlt im Bänderkampf). */
   readonly lp?: readonly [number, number];
   /** Maximale Lebenspunkte beider Seiten im K.-o.-Kampf (ADR 0036). */
   readonly lpMax?: readonly [number, number];
@@ -517,7 +513,7 @@ export interface TurnierVerlaufEintrag {
   readonly gegner: number;
   readonly eigenBaender: number;
   readonly gegnerBaender: number;
-  /** Lebenspunkte am Ende im K.-o.-Kampf (ADR 0036; fehlt in älteren Spielständen). */
+  /** Lebenspunkte am Ende im K.-o.-Kampf (ADR 0036; fehlt im Bänderkampf). */
   readonly lp?: {
     readonly eigen: number;
     readonly gegner: number;
@@ -572,11 +568,10 @@ export interface Platzierung {
   readonly ergebnis: number;
   readonly eigen: boolean;
   /**
-   * Starter eines Gastgestüts (`GAST_GESTUETE`, ADR 0017); fehlt bei Rivalen, eigenen Drachen und in Ergebnissen von vor
-   * den Gastgestüten.
+   * Starter eines Gastgestüts (`GAST_GESTUETE`, ADR 0017); fehlt bei Rivalen und eigenen Drachen.
    */
   readonly gast?: boolean;
-  /** Art des Drachen (fehlt bei Ergebnissen aus Version 3). */
+  /** Art des Drachen, sofern bekannt. */
   readonly art?: ArtId;
   /** Nur eigene Drachen. */
   readonly drachenId?: string;
@@ -605,17 +600,12 @@ export interface StartErgebnis {
    */
   readonly p: number;
   readonly quelleP: 'spieler' | 'assistenz' | 'coach';
-  /** In der Einheit der Disziplin (`WERTUNG`); ohne `direkt` bei Rennen und Schießen die alte Leistungszahl. */
+  /** In der Einheit der Disziplin (`WERTUNG`, ADR 0021). */
   readonly ergebnis: number;
-  /**
-   * Gewertet in der Einheit der Disziplin (ADR 0021). Fehlt bei älteren Ergebnissen: Dort steht bei Rennen und
-   * Zielschießen eine abstrakte Leistungszahl (größer war besser); die Schau ist unverändert.
-   */
-  readonly direkt?: true;
-  /** Basiswert und Korridor des Starts (nur Schau, für die Aufschlüsselung); fehlen bei älteren Ergebnissen. */
+  /** Basiswert und Korridor des Starts (nur Schau, für die Aufschlüsselung). */
   readonly basiswert?: number;
   readonly korridor?: Korridor;
-  /** Platz bei mittlerer Führung (p = 0,5) im selben Feld: wie stark der Drache im Feld stand; fehlt bei älteren Ergebnissen. */
+  /** Platz bei mittlerer Führung (p = 0,5) im selben Feld: wie stark der Drache im Feld stand; fehlt ohne Feld (Kampf). */
   readonly platzMittel?: number;
   /**
    * Platz in der Rangliste der Veranstaltung. Fehlt beim Ligakampf (ADR 0033, `ligakampf`): Er hat keinen Platz, und
@@ -719,7 +709,7 @@ export interface LaufenderAusflug {
   readonly woche: number;
   /**
    * Folgeszene am selben Tag (ADR 0032): Der Ausflug hat seine Grundbindung schon in der Szene davor gebracht.
-   * Fehlt das Feld (Erststation eines Ausflugs, ältere Stände), zählt die volle Bindung des Ausflugs.
+   * Fehlt das Feld (Erststation eines Ausflugs), zählt die volle Bindung des Ausflugs.
    */
   readonly folge?: true;
 }
@@ -744,11 +734,8 @@ export interface Brief {
   readonly woche: number;
   readonly absender: string;
   readonly betreff: string;
-  /**
-   * Ton des Briefs, gesetzt von `schreibeBrief` nach `BRIEF_TON`. Fehlt nur in älteren Spielständen; dann gilt
-   * `alltag` (`briefTon`).
-   */
-  readonly ton?: BriefTon;
+  /** Ton des Briefs, gesetzt von `schreibeBrief` nach `BRIEF_TON`. */
+  readonly ton: BriefTon;
   /**
    * Erzählung (ADR 0016): kurze Absätze durch Leerzeilen, keine Regeln und keine Zahlenkolonnen. Der Bericht über
    * den Zeitraum besteht aus kurzen Zeilen, je eine mit „– “.
@@ -756,7 +743,7 @@ export interface Brief {
   readonly text: string;
   /**
    * Folgen für das Spiel als eigene kurze Zeilen unter dem Brief, z. B. „Preisgeld 190 Gold“, „Ruf +1“,
-   * „Kein Ruf mehr aus der Dorfliga“. Fehlt bei Briefen ohne Folgen (und in älteren Spielständen).
+   * „Kein Ruf mehr aus der Dorfliga“. Fehlt bei Briefen ohne Folgen.
    */
   readonly folgen?: readonly string[];
   readonly art: BriefArt;
@@ -773,11 +760,8 @@ export interface Brief {
   readonly rivale?: {
     readonly id: RivaleId;
     readonly anlass: RivalenAnlass;
-    /**
-     * Welche Fassung des Anlasses (`RIVALEN_BRIEFE`, Index). Fehlt in Briefen aus älteren Spielständen und gilt dann
-     * als die erste (Kern-Regel 5: optional mit festgelegter Bedeutung).
-     */
-    readonly fassung?: number;
+    /** Welche Fassung des Anlasses (`RIVALEN_BRIEFE`, Index). */
+    readonly fassung: number;
   };
   /** Lieferauftrag (`art` = `auftrag`, ADR 0035): ID des Auftrags in `stand.auftraege`. */
   readonly auftragId?: string;
@@ -885,10 +869,10 @@ export interface Spielstand {
     readonly geld: number;
     readonly ruf: number;
     readonly goennerHilfen: number;
-    /** Name des Züchters bzw. der Züchterin (Gründungsurkunde). Fehlt das Feld (ältere Stände, leer gelassen), steht dort keiner. */
+    /** Name des Züchters bzw. der Züchterin (Gründungsurkunde). Fehlt das Feld (leer gelassen), steht dort keiner. */
     readonly zuechter?: string;
-    /** Wappen des Gestüts (Gründungsurkunde). Fehlt das Feld (ältere Stände), gilt `WAPPEN_VORGABE`. */
-    readonly wappen?: Wappen;
+    /** Wappen des Gestüts (Gründungsurkunde); ohne Wahl `WAPPEN_VORGABE`. */
+    readonly wappen: Wappen;
   };
   /** Ausbaustufe je Gebäude (1 = Grundstufe; 0 = noch nicht gebaut, so beginnen die Anlagen des Trainingsplatzes). */
   readonly gebaeude: Readonly<Record<GebaeudeId, number>>;
@@ -913,11 +897,6 @@ export interface Spielstand {
     readonly begegnungen: Readonly<Record<string, Begegnung>>;
     /** Ehrungen des eigenen Gestüts in der Jahreswertung. */
     readonly ehrungen: readonly Ehrung[];
-    /**
-     * Wahl aus dem früheren Regal im Kontor (Schlüssel aus `trophaeen`, höchstens `TROPHAEEN.regalPlaetze`). Nur noch
-     * gelesen: Der automatische Pokalschrank des Trophäenzimmers zeigt diese Stücke (ADR 0023). Kein Weg schreibt es mehr.
-     */
-    readonly ausgestellt?: readonly string[];
   };
   /** Zuwendung (ADR 0013): Schwerpunkte und besondere Tage der Jahreszeit. */
   readonly zuwendung: Zuwendungsstand;
@@ -926,40 +905,39 @@ export interface Spielstand {
   /** Was das Gestüt auf Ausflügen erlebt hat und mitbringt (design/systeme/abenteuer.md). */
   readonly ausfluege: Ausflugsstand;
   /**
-   * Trophäenzimmer (ADR 0023). Fehlt das Feld (neues Spiel, ältere Stände), ist es leer: Pokalschrank automatisch,
-   * Vitrine und Rahmen leer, keine besonderen Fundstücke. Alles Errungene liegt dann im Lager.
+   * Trophäenzimmer (ADR 0023). Im neuen Spiel leer (`LEERES_TROPHAEENZIMMER`): Pokalschrank automatisch, Vitrine und
+   * Rahmen leer, keine besonderen Fundstücke. Alles Errungene liegt dann im Lager.
    */
-  readonly trophaeenzimmer?: TrophaeenzimmerStand;
+  readonly trophaeenzimmer: TrophaeenzimmerStand;
   /**
    * Pinnwand im Kontor (ADR 0030): welche Einträge die Übersicht zuletzt gezeigt hat (Schlüssel → Signatur), für die
-   * Markierung „neu“. Fehlt das Feld (neues Spiel, ältere Stände), ist alles neu. Wird beim Ansehen ganz ersetzt und ist
+   * Markierung „neu“. Im neuen Spiel leer: alles ist neu. Wird beim Ansehen ganz ersetzt und ist
    * nie länger als die Pinnwand selbst. Sonst steht nichts von der Pinnwand im Stand; sie ist abgeleitet. Die Schlüssel
    * sind eine Merkliste mit festem Rückfall, keine gespeicherten IDs im Sinn von Kern-Regel 5: Ändert sich ihr Aufbau,
    * ist ein Eintrag einmal wieder neu, ohne Migration.
    */
-  readonly pinnwand?: { readonly gesehen: Readonly<Record<string, string>> };
+  readonly pinnwand: { readonly gesehen: Readonly<Record<string, string>> };
   /**
-   * Werkbank mit Esse (design/systeme/abenteuer.md, „Werkbank“). Fehlt das Feld (neues Spiel, ältere Stände), ist noch
-   * nichts gefertigt und nichts in Arbeit.
+   * Werkbank mit Esse (design/systeme/abenteuer.md, „Werkbank“). Im neuen Spiel ist noch nichts gefertigt und nichts
+   * in Arbeit (`LEERE_WERKBANK`).
    */
-  readonly werkbank?: WerkbankStand;
+  readonly werkbank: WerkbankStand;
   /**
-   * Expeditionen (design/systeme/abenteuer.md). Fehlt das Feld (neues Spiel, ältere Stände), ist kein Drache unterwegs
-   * und noch keine Expedition versucht.
+   * Expeditionen (design/systeme/abenteuer.md). Im neuen Spiel ist kein Drache unterwegs und noch keine Expedition
+   * versucht (`KEINE_EXPEDITIONEN`).
    */
-  readonly expeditionen?: ExpeditionsStand;
+  readonly expeditionen: ExpeditionsStand;
   /**
-   * Erste persönliche Begegnungen mit Rivalen-Gestüten (Zweikampf, gemeinsames Podest, Deckdienst). Fehlt bei älteren
-   * Ständen – dort werden frühere Begegnungen aus den Ergebnissen und Deckakten abgeleitet.
+   * Erste persönliche Begegnungen mit Rivalen-Gestüten (Zweikampf, gemeinsames Podest, Deckdienst).
    */
-  readonly rivalen?: RivalenStand;
+  readonly rivalen: RivalenStand;
   /**
-   * Lieferaufträge und Deckanfragen per Brief (ADR 0035). Fehlt das Feld (neues Spiel, ältere Stände), gibt es noch
-   * keine Aufträge, keine Deckanfragen und keine freien Deckrechte.
+   * Lieferaufträge und Deckanfragen per Brief (ADR 0035). Im neuen Spiel gibt es noch keine Aufträge, keine
+   * Deckanfragen und keine freien Deckrechte (`KEINE_AUFTRAEGE`).
    */
-  readonly auftraege?: AuftragsStand;
+  readonly auftraege: AuftragsStand;
   /** Atelier der Malerin (ADR 0010, Entscheidung 2026-11-29): gemerkte Raum-Umdekorationen für kostenlose Ausbau-Anpassung. */
-  readonly atelier?: AtelierStand;
+  readonly atelier: AtelierStand;
   /** Briefe, neueste zuletzt. */
   readonly post: readonly Brief[];
   readonly ahnengalerie: readonly AhnenEintrag[];
@@ -979,15 +957,13 @@ export interface Spielstand {
     readonly ohneAbschied?: boolean;
   };
   /**
-   * Schwierigkeitsgrad, beim Spielstart gewählt. Fehlt das Feld (ältere Stände und jedes Spiel ohne Wahl, etwa `?seed=`),
-   * gilt „Normal“ (`ausgewogen`, `stellwerte`).
+   * Schwierigkeitsgrad, beim Spielstart gewählt; ohne Wahl (etwa `?seed=`) `SCHWIERIGKEIT_OHNE_WAHL`.
    */
-  readonly schwierigkeit?: Schwierigkeit;
+  readonly schwierigkeit: Schwierigkeit;
   /**
-   * Gründung (Gründungsurkunde): wie das Gestüt zu seinen ersten Drachen kam. Fehlt das Feld (ältere Stände, `?seed=`
-   * ohne Gründung), war es der klassische Start.
+   * Gründung (Gründungsurkunde): wie das Gestüt zu seinen ersten Drachen kam; ohne Wahl (`?seed=`) der klassische Start.
    */
-  readonly gruendung?: { readonly weg: Gruendungsweg };
+  readonly gruendung: { readonly weg: Gruendungsweg };
   /** Laufende Nummer für IDs. */
   readonly naechsteNummer: number;
 }
@@ -1026,8 +1002,8 @@ export interface Ausflugsstand {
   readonly gegenstaende: readonly GegenstandId[];
   /**
    * Was der Spieler im Abenteuerbuch zuletzt gesehen hat: je Eintrag (`AbenteuerbuchEintrag.schluessel`) dessen Stand
-   * (`signatur`). Ein Eintrag, dessen Stand hier fehlt oder anders ist, gilt als neu. Fehlt das Feld (neues Spiel, ältere
-   * Stände), ist nichts gelesen. Wächst nur mit den Katalogen (Szenen, Schatzsuchen).
+   * (`signatur`). Ein Eintrag, dessen Stand hier fehlt oder anders ist, gilt als neu. Fehlt das Feld (neues Spiel), ist
+   * nichts gelesen. Wächst nur mit den Katalogen (Szenen, Schatzsuchen).
    */
   readonly gelesen?: Readonly<Record<string, string>>;
 }
@@ -1059,7 +1035,7 @@ export interface ErlebteExpedition {
   readonly ersterDrache: string;
   /** Woche der gelungenen Rückkehr; fehlt = noch nicht gelungen. */
   readonly gelungen?: number;
-  /** Güte des Gelingens; fehlt bei nicht gelungenen und bei Ständen vor der Güte (dann gilt „gelungen“). */
+  /** Güte des Gelingens; fehlt bei nicht gelungenen. */
   readonly guete?: ExpeditionsGuete;
 }
 
@@ -1083,7 +1059,7 @@ export interface ErlebteSzene {
   /** Woche des ersten Males und der Drache, der dabei war (ID). */
   readonly ersteWoche: number;
   readonly ersterDrache: string;
-  /** Schon getroffene Wahlen (Indizes, aufsteigend; leer bei Szenen, die vor Version 6 erlebt wurden). */
+  /** Schon getroffene Wahlen (Indizes, aufsteigend). */
   readonly gewaehlt: readonly number[];
   /** Woche, in der eine Wahl die Szene abgeschlossen hat (z. B. Schatz gefunden); fehlt = nicht abgeschlossen. */
   readonly abgeschlossen?: number;
@@ -1147,18 +1123,10 @@ export interface TrophaeenzimmerStand {
   /** Trophäen im Pokalschrank (Schlüssel aus `trophaeen`); `null`: automatisch die wertvollsten, große oben. */
   readonly pokalschrank: readonly Aufstellung<string>[] | null;
   readonly vitrine: readonly Aufstellung<FundstueckId>[];
-  /**
-   * Früher der einzige Ehrenplatz (auf dem Schubladenschrank). Gelesen nur, wenn `ehrenplaetze` fehlt: Dann steht das
-   * Stück auf Ehrenplatz 0. Geschrieben wird `null`.
-   */
-  readonly ehrenplatz: Ausstellstueck | null;
-  /**
-   * Stücke auf den Ehrenplätzen (Podeste, Platz 0 …; ADR 0026), höchstens eines je Platz und je Stück. Fehlt das Feld
-   * (Stand vor ADR 0026), gilt `ehrenplatz` als Platz 0.
-   */
-  readonly ehrenplaetze?: readonly { readonly platz: number; readonly stueck: Ausstellstueck }[];
+  /** Stücke auf den Ehrenplätzen (Podeste, Platz 0 …; ADR 0026), höchstens eines je Platz und je Stück. */
+  readonly ehrenplaetze: readonly { readonly platz: number; readonly stueck: Ausstellstueck }[];
   /** Stücke an den Wandplätzen (Platz 0 …; Entscheidung 2026-11-25), höchstens eines je Platz und je Stück. */
-  readonly wandplaetze?: readonly { readonly platz: number; readonly stueck: Ausstellstueck }[];
+  readonly wandplaetze: readonly { readonly platz: number; readonly stueck: Ausstellstueck }[];
   /** Aufgehängte Erinnerungen je Rahmen (Platz 0 …); höchstens eine je Rahmen. */
   readonly rahmen: readonly { readonly platz: number; readonly erinnerung: Erinnerung }[];
   /**

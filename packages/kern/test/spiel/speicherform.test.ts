@@ -22,7 +22,7 @@ describe('Kompakte Speicherform der Genome (Version 5)', () => {
     const s = gemischterStand();
     const text = serialisiere(s);
     const huelle = JSON.parse(text);
-    expect(huelle).toMatchObject({ format: FORMAT, version: 6, genschema: genschema() });
+    expect(huelle).toMatchObject({ format: FORMAT, version: 7, genschema: genschema() });
     for (const d of Object.values(huelle.stand.drachen) as { genom: unknown }[]) expect(typeof d.genom).toBe('string');
     for (const a of huelle.stand.markt.angebot as { drache: { genom: unknown } }[]) expect(typeof a.drache.genom).toBe('string');
     expect(deserialisiere(text)).toEqual(s);
@@ -60,12 +60,6 @@ describe('Kompakte Speicherform der Genome (Version 5)', () => {
     const mitTrenner = setzeGenotyp(g, 'ELEM', ['feuer', 'feuer'], 'Zucht|alt');
     expect(kompaktesGenom(mitTrenner, schema)).toBeNull();
     expect(leseKompaktesGenom(kompaktesGenom(g, schema)!, schema)).toEqual(g);
-  });
-
-  it('lädt Spielstände der Version 4 mit ausführlichen Genomen', () => {
-    const s = gemischterStand();
-    const alt = JSON.stringify({ format: FORMAT, version: 4, stand: { ...s, version: 4 } });
-    expect(deserialisiere(alt)).toEqual(s);
   });
 
   it('meldet beschädigte kompakte Genome als ungültigen Spielstand', () => {
@@ -145,16 +139,6 @@ describe('Archiv der Ergebnisse und alter Einladungen', () => {
     expect(wochen(spaeter, 1).wettbewerb.ergebnisse).toEqual(nachher);
     expect(archivierteRangliste(nachher[0]!.rangliste)).toBe(nachher[0]!.rangliste);
     expect(deserialisiere(serialisiere(spaeter))).toEqual(spaeter);
-  });
-
-  it('archiviert beim Laden eines Version-4-Stands und entfernt alte Einladungen', () => {
-    const { stand } = festtagMitZweiStarts(5);
-    const spaeter = wochen(stand, ERGEBNIS_ARCHIV.nachWochen + 2);
-    // So hätte der Stand in Version 4 ausgesehen: vollständige Ranglisten, alte Einladung noch im Stapel.
-    const alteEinladung = { id: 'B1-1', woche: 1, gelesen: false, art: 'einladung' as const, absender: 'Festkomitee', betreff: 'Einladung', text: '…' };
-    const v4 = { ...spaeter, version: 4, post: [alteEinladung, ...spaeter.post], wettbewerb: { ...spaeter.wettbewerb, ergebnisse: stand.wettbewerb.ergebnisse } };
-    const geladen = deserialisiere(JSON.stringify({ format: FORMAT, version: 4, stand: v4 }));
-    expect(geladen).toEqual(spaeter);
   });
 
   it('entfernt Einladungen, die ein Spieljahr alt sind, im Wochenablauf; andere Briefe bleiben', () => {

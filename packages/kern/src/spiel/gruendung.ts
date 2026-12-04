@@ -20,7 +20,7 @@ import type { AllelDef, AllelId, Gengruppe, Genom, Geschlecht, Individuum, Locus
 import type { Zufall } from '../zufall.ts';
 import { SPIEL_ART, SPIEL_ARTEN, type SpielArt } from './daten/arten.ts';
 import {
-  GRUENDUNG_GRUENDE as GRUND, GRUENDUNG_JE_GRAD, GRUENDUNGSMARKT, MARKT_HERKUNFT, type MarktQuelle, URKUNDE, WAPPEN_VORGABE, WERKSTATT_KOSTEN, WERKSTATT_ZUFALL,
+  GRUENDUNG_GRUENDE as GRUND, GRUENDUNG_JE_GRAD, GRUENDUNGSMARKT, MARKT_HERKUNFT, type MarktQuelle, URKUNDE, WERKSTATT_KOSTEN, WERKSTATT_ZUFALL,
 } from './daten/gruendung.ts';
 import { IDEALSTANDARD } from './daten/standard.ts';
 import { GRUENDER_START } from './daten/zucht.ts';
@@ -28,7 +28,6 @@ import { erzeugeWildDrache, idealAllele } from './erzeugung.ts';
 import { festerZufall, zufallsname } from './grundlagen.ts';
 import { moeglicheZertifikate } from './markt.ts';
 import type { Gruendungsweg, Schwierigkeit, Spielstand, Wappen, Zertifikat } from './typen.ts';
-import { SCHWIERIGKEIT_OHNE_WAHL } from './daten/schwierigkeit.ts';
 
 // ---------------------------------------------------------------- Entwurf
 
@@ -470,12 +469,12 @@ export interface GruendungsUrkunde {
   readonly wappen: Wappen;
 }
 
-/** Die Urkunde eines Spiels mit Voreinstellung und Startweg; was fehlt (ältere Stände), mit den festgelegten Vorgaben. */
+/** Die Urkunde eines Spiels mit Voreinstellung und Startweg. */
 export function urkundeVon(stand: Spielstand): GruendungsUrkunde & { readonly grad: Schwierigkeit; readonly weg: Gruendungsweg } {
   const g = stand.gestuet;
   return {
-    name: g.name, zuechter: g.zuechter ?? '', kuerzel: g.kuerzel, wappen: g.wappen ?? WAPPEN_VORGABE,
-    grad: stand.schwierigkeit ?? SCHWIERIGKEIT_OHNE_WAHL, weg: stand.gruendung?.weg ?? 'klassisch',
+    name: g.name, zuechter: g.zuechter ?? '', kuerzel: g.kuerzel, wappen: g.wappen,
+    grad: stand.schwierigkeit, weg: stand.gruendung.weg,
   };
 }
 

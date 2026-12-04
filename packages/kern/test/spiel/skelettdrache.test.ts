@@ -10,7 +10,7 @@ function loeseAlleSechs(stand: Spielstand, dracheId: string): Spielstand {
   let s = stand;
   for (const rezept of ['glockenKloeppel', 'laterneEntzuenden', 'windharfeStimmen', 'handschuhWaermen', 'namensbandPolieren', 'steineiWaermen'] as const) {
     s = fertige(s, rezept, dracheId).stand;
-    if (s.werkbank?.inArbeit) s = beendeWoche(s).stand;
+    if (s.werkbank.inArbeit) s = beendeWoche(s).stand;
   }
   return s;
 }
@@ -38,7 +38,7 @@ function mitAllenBannstueckenUndWerkbank(seed = 21): { stand: Spielstand; drache
           { id: 'bannstueckNamensband', woche: 1, drachenId: dracheId },
           { id: 'bannstueckSteinei', woche: 1, drachenId: dracheId },
         ],
-        pokalschrank: null, vitrine: [], ehrenplatz: null, rahmen: [], gedenktafeln: [], briefe: [], gemalt: [],
+        pokalschrank: null, vitrine: [], ehrenplaetze: [], wandplaetze: [], rahmen: [], gedenktafeln: [], briefe: [], gemalt: [],
       },
     },
   };

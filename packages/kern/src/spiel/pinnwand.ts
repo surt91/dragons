@@ -401,7 +401,7 @@ const GEMERKT = new WeakMap<Spielstand, Pinnwand>();
 export function pinnwand(stand: Spielstand): Pinnwand {
   const da = GEMERKT.get(stand);
   if (da) return da;
-  const gesehen = stand.pinnwand?.gesehen ?? {};
+  const gesehen = stand.pinnwand.gesehen;
   const eintraege = (Object.keys(QUELLEN) as PinnwandArt[]).flatMap((art) => QUELLEN[art](stand).map((r): PinnwandEintrag => {
     const { zuschlag = 0, ...rest } = r;
     const d = PINNWAND_ART[r.art];
@@ -426,7 +426,7 @@ export function pinnwand(stand: Spielstand): Pinnwand {
  */
 export function sehePinnwandAn(stand: Spielstand): Spielstand {
   const p = pinnwand(stand);
-  const alt = stand.pinnwand?.gesehen ?? {};
+  const alt = stand.pinnwand.gesehen;
   const gesehen = Object.fromEntries(p.eintraege.map((e) => [e.schluessel, e.signatur]));
   const gleich = Object.keys(alt).length === p.eintraege.length && p.eintraege.every((e) => alt[e.schluessel] === e.signatur);
   return gleich ? stand : { ...stand, pinnwand: { gesehen } };

@@ -2,11 +2,11 @@ import { describe, expect, it } from 'vitest';
 import {
   ABENTEUER, ABENTEUER_TEXTE, AMTLICHER_GRUSS, AUSFLUG_SZENEN, GEGENSTAENDE, GERUECHTE, KARTE_LESEN_GRUENDE, PROBEN_KULISSEN, SCHATZSUCHEN, AUSFLUGSZIELE, BEMERKENSWERTE_MUTATIONEN, BINDUNGSMOMENT_MOEGLICHKEIT, BINDUNGSMOMENTE,
   BRIEF_ANREDE, BRIEF_TON, type Brief, type BriefArt, EIGENHEITEN, GEBAEUDE, GERAETE, HALT_TEXTE, HALTER, type Spielstand,
-  type StartErgebnis, TAETIGKEITEN, TECHNIKEN, beendeWoche, briefAnrede, briefTon, deserialisiere, eigeneDrachen,
+  type StartErgebnis, TAETIGKEITEN, TECHNIKEN, beendeWoche, briefAnrede, briefTon, eigeneDrachen,
   festtageImJahr, festtagInWoche, lebensendeAlter, meldeFarbschlagAn, neuesSpiel, pruefeAusbau, pruefeAusbrueten, pruefeAusflug,
   pruefeBehalten, pruefeBesondererTag, pruefeEintragung, pruefeGeraetekauf, pruefeKauf, pruefeName,
   pruefeRuhestand, pruefeStart, pruefeTechnik, pruefeVermittlung, pruefeVerpaarung, pruefeWeiter,
-  serialisiere, setzeGenotyp, startaussicht, trageInZuchtbuchEin, EXPEDITIONEN, EXPEDITION_IDS, EXPEDITION_TEXTE, WERKBANK_TEXTE, REZEPTE,
+  setzeGenotyp, startaussicht, trageInZuchtbuchEin, EXPEDITIONEN, EXPEDITION_IDS, EXPEDITION_TEXTE, WERKBANK_TEXTE, REZEPTE,
   brecheAuf, einladungsDisziplin, FESTTAGE, RIVALEN_BRIEFE, RIVALEN_VORSTELLUNG, AUFTRAGGEBER, DECK_ANFRAGER, beiGestuet, ART_GENITIV,
 } from '../../src/index.ts';
 import type { GebaeudeId, GeraetId } from '../../src/index.ts';
@@ -453,16 +453,6 @@ describe('Ton der Briefe', () => {
     expect(DU_RE.exec('Der Verband dankt Ihnen. Dudelsack und Direktor.')).toBeNull();
     expect(SIE_MITTEN_RE.exec('Sie fliegt nach Westen.')).toBeNull();
     expect(SIE_MITTEN_RE.exec('Wir danken Ihnen.')?.[0]).toBe('Ihnen');
-  });
-
-  it('alte Briefe ohne Ton gelten als Alltag und laden ohne neue Spielstand-Version', () => {
-    const s = leeresGestuet(3);
-    const brief = selten.briefe.find((b) => b.art === 'urkunde')!;
-    const { ton: _ton, ...alt } = brief;
-    const geladen = deserialisiere(serialisiere({ ...s, post: [alt, brief] }));
-    expect(geladen.post[0]!.ton).toBeUndefined();
-    expect(briefTon(geladen.post[0]!)).toBe('alltag');
-    expect(briefTon(geladen.post[1]!)).toBe('amtlich');
   });
 
   it('Briefanreden nutzen den Züchternamen aus der Urkunde oder den Gestütsnamen (Spieltest 2, Nr. 15)', () => {

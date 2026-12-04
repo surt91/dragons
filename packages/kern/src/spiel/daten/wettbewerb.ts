@@ -555,8 +555,7 @@ export const MEISTERSCHAFT = {
 
 /**
  * Das frühere Regal im Kontor (Spieltest 2026-11-13, abgelöst vom Pokalschrank des Trophäenzimmers) hatte
- * `regalPlaetze` Plätze: So viele Stücke hat eine gespeicherte Wahl (`wettbewerb.ausgestellt`) höchstens, und so viele
- * fasst der Pokalschrank schon auf der ersten Stufe.
+ * `regalPlaetze` Plätze; so viele fasst der Pokalschrank schon auf der ersten Stufe.
  */
 export const TROPHAEEN = { regalPlaetze: 8 } as const;
 

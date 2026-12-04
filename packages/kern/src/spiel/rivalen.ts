@@ -24,14 +24,13 @@ import {
   AUSHAENGESCHILD, BEGEGNUNG_LABEL, LAUFBAHN, type Laufbahnphase, RIVALEN_VORSTELLUNG, ZUECHTER, type ZuechterDef,
 } from './daten/rivalen.ts';
 import { ERGEBNIS_ARCHIV, type Ligaausgang, RIVALEN, RIVALEN_IDS, type RivaleId, type RivalenGestuetDef } from './daten/wettbewerb.ts';
-import { deckruedAusKatalog } from './deckdienst.ts';
 import { erzeugeWildDrache, idealAllele } from './erzeugung.ts';
 import { generationImJahr, ligaIn, phaseIm, vonJahrDerGeneration } from './rivalen-laufbahn.ts';
 import { type Veranstaltung, imWettbewerb, veranstaltung } from './festtage.ts';
 import { absoluteWoche, aussehenVon, begrenzteMap, festerZufall, fuelleText, kalender, zufallsname } from './grundlagen.ts';
 import { stellwerte } from './stellwerte.ts';
 import type { Brief, Disziplin, Drache, Liga, Platzierung, RivalenErstbegegnung, Spielstand, StartErgebnis } from './typen.ts';
-import { ehrenplatz, inHeutigerEinheit, ordnungFuer, platzUnter } from './wettbewerb-einheit.ts';
+import { ehrenplatz, ordnungFuer, platzUnter } from './wettbewerb-einheit.ts';
 import { feldBesetzung, gegnerfeld } from './wettbewerb-wertung.ts';
 
 // ---------------------------------------------------------------- Züchter
@@ -424,7 +423,7 @@ function begegnungenAus(stand: Spielstand): Map<RivaleId, RivalenBegegnung[]> {
       if (!g) continue;
       const eintrag = letzte.rangliste.find((x) => !x.eigen && x.gestuet === g.name);
       let sein: number | null = eintrag ? platzIn(letzte, eintrag) : null;
-      if (sein === null && inHeutigerEinheit(letzte)) {
+      if (sein === null) {
         // Archiviert und nicht auf dem Podest: aus dem Gegnerfeld und den eigenen Ergebnissen nachrechnen.
         const feld = gegnerfeld(seed, v, stellwerte(stand));
         const er = feld.find((x) => x.gestuet === g.name);
@@ -467,69 +466,15 @@ export function rivalenBilanz(stand: Spielstand, id: RivaleId): RivalenBilanz {
 const ERSTBEGEGNUNGEN = new WeakMap<Spielstand, ReadonlyMap<RivaleId, RivalenErstbegegnung>>();
 
 /**
- * Alle ersten persönlichen Begegnungen mit Rivalen-Gestüten:
- * 1. explizit gespeicherte (`stand.rivalen.begegnet`, beim Zweikampf, gemeinsamen Podest oder Deckdienst gemerkt),
- * 2. rückwärtskompatibel abgeleitet aus Ergebnissen (`ligakampf` oder gemeinsames Podest Platz 1–3) und Deckakten
- *    (`art === 'deckrued'` über `Drache.herkunftGestuet` bzw. Deckkatalog) für ältere Spielstände ohne `stand.rivalen`.
- * Je Spielstand einmal gerechnet.
+ * Alle ersten persönlichen Begegnungen mit Rivalen-Gestüten (mit Züchter), wie sie beim Zweikampf, gemeinsamen Podest
+ * oder Deckdienst gemerkt wurden (`stand.rivalen.begegnet`, `merkeRivalenBegegnungen`). Je Spielstand einmal gerechnet.
  */
 function alleErstbegegnungen(stand: Spielstand): ReadonlyMap<RivaleId, RivalenErstbegegnung> {
   const da = ERSTBEGEGNUNGEN.get(stand);
   if (da) return da;
   const karte = new Map<RivaleId, RivalenErstbegegnung>();
-  const merke = (e: RivalenErstbegegnung) => {
-    if (!ZUECHTER[e.rivale]) return;
-    const alt = karte.get(e.rivale);
-    if (!alt || e.woche < alt.woche) karte.set(e.rivale, e);
-  };
-  for (const [id, eintrag] of Object.entries(stand.rivalen?.begegnet ?? {}) as [RivaleId, RivalenErstbegegnung | undefined][]) {
+  for (const [id, eintrag] of Object.entries(stand.rivalen.begegnet) as [RivaleId, RivalenErstbegegnung | undefined][]) {
     if (eintrag && ZUECHTER[id]) karte.set(id, eintrag);
-  }
-  const seed = stand.zufall.seed;
-  for (const e of stand.wettbewerb.ergebnisse) {
-    const unser = stand.drachen[e.drachenId]?.rufname;
-    if (e.turnier) {
-      const eigenIdx = e.turnier.teilnehmer.findIndex((t) => t.eigen);
-      for (const m of e.turnier.spiele) {
-        if (m.sieger === undefined || (m.teilnehmer[0] !== eigenIdx && m.teilnehmer[1] !== eigenIdx)) continue;
-        const t = e.turnier.teilnehmer[m.teilnehmer[0] === eigenIdx ? m.teilnehmer[1] : m.teilnehmer[0]]!;
-        const g = t.rivale && rivaleMitGesicht(t.gestuet);
-        if (g && !karte.has(g)) {
-          merke({ rivale: g, anlass: 'zweikampf', woche: e.woche, veranstaltungId: e.veranstaltungId, drache: t.name, ...(unser ? { unser } : {}) });
-        }
-      }
-      continue;
-    }
-    if (e.ligakampf) {
-      const g = rivaleMitGesicht(e.ligakampf.gegner.gestuet);
-      if (g && !karte.has(g)) {
-        merke({ rivale: g, anlass: 'zweikampf', woche: e.woche, veranstaltungId: e.veranstaltungId, drache: e.ligakampf.gegner.name, ...(unser ? { unser } : {}) });
-      }
-      continue;
-    }
-    const platz = ehrenplatz(e);
-    if (platz === null || platz > ERGEBNIS_ARCHIV.podest) continue;
-    for (const x of e.rangliste) {
-      if (x.eigen || platzIn(e, x) > ERGEBNIS_ARCHIV.podest) continue;
-      const g = rivaleMitGesicht(x.gestuet);
-      if (!g || karte.has(g)) continue;
-      const schild = aushaengeschildFuer(seed, e.veranstaltungId, x);
-      merke({
-        rivale: g, anlass: 'podest', woche: e.woche, veranstaltungId: e.veranstaltungId,
-        drache: schild ? schild.imJahr.schild.name : x.name, ...(unser ? { unser } : {}),
-      });
-    }
-  }
-  for (const akt of stand.zucht.deckakte) {
-    if (akt.art !== 'deckrued') continue;
-    const gespeichert = stand.drachen[akt.vater];
-    const katalog = gespeichert?.herkunftGestuet ? null : deckruedAusKatalog(seed, akt.vater);
-    const gestuet = gespeichert?.herkunftGestuet ?? katalog?.herkunftGestuet;
-    const g = gestuet ? rivaleMitGesicht(gestuet) : null;
-    if (!g || karte.has(g)) continue;
-    const drache = gespeichert?.rufname ?? katalog?.rufname;
-    const unser = stand.drachen[akt.mutter]?.rufname;
-    merke({ rivale: g, anlass: 'deckdienst', woche: akt.woche, ...(drache ? { drache } : {}), ...(unser ? { unser } : {}) });
   }
   ERSTBEGEGNUNGEN.set(stand, karte);
   return karte;
@@ -564,7 +509,7 @@ export function merkeRivalenBegegnungen(
   if (kandidaten.length === 0) return { stand, neu: [] };
   const bekannt = alleErstbegegnungen(stand);
   const neu: RivalenErstbegegnung[] = [];
-  const gespeichert: Partial<Record<RivaleId, RivalenErstbegegnung>> = { ...stand.rivalen?.begegnet };
+  const gespeichert: Partial<Record<RivaleId, RivalenErstbegegnung>> = { ...stand.rivalen.begegnet };
   for (const k of kandidaten) {
     if (!ZUECHTER[k.rivale] || bekannt.has(k.rivale) || gespeichert[k.rivale]) continue;
     gespeichert[k.rivale] = k;

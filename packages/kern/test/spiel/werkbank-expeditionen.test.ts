@@ -98,14 +98,14 @@ describe('Werkbank', () => {
     const r = fertige(x, 'ring', a);
     expect(r.stand.gestuet.geld).toBe(x.gestuet.geld - 30);
     expect(r.stand.ausfluege.gegenstaende).not.toContain('rohgranat');
-    expect(r.stand.trophaeenzimmer?.fundstuecke.map((f) => f.id)).toContain('granatring');
+    expect(r.stand.trophaeenzimmer.fundstuecke.map((f) => f.id)).toContain('granatring');
     expect(r.stand.drachen[a]!.lebensbuch.filter((e) => e.art === 'fundstueck').at(-1)!.text).toMatch(/Granatring/);
     expect(r.stand.drachen[a]!.lebensbuch.some((e) => e.art === 'werkbank')).toBe(true);
     expect(werkbank(r.stand).rezepte[0]).toMatchObject({ zustand: 'gefertigt', gefertigt: { drachenId: a, drache: 'Glut' } });
   });
 
-  it('auch schwacher Odem fertigt direkt ohne Wartezeit; Gründer heizen die Esse immer; alte Stände mit gefertigtem Ring erhalten Granatring in der Vitrine', () => {
-    const { s, a } = werkstatt();
+  it('auch schwacher Odem fertigt direkt ohne Wartezeit; Gründer heizen die Esse immer; der Ring kommt als Granatring in die Vitrine', () => {
+    const { s } = werkstatt();
     const m = fuegeTierHinzu(s, { art: 'funkendrache', geschlecht: 'weiblich', entwicklung: 0.3, aenderung: { rufname: 'Matt' } });
     const x = mitGegenstaenden(m.stand, 'rohgranat', 'bruchschluessel');
     expect(werkbank(x).rezepte.find((r) => r.id === 'schluessel')!.esseDrachen.find((d) => d.drachenId === m.id)).toMatchObject({ grund: null });
@@ -113,10 +113,7 @@ describe('Werkbank', () => {
     expect(werkbank(r.stand).inArbeit).toBeNull();
     expect(r.stand.ausfluege.gegenstaende).toContain('ruinenschluessel');
     const ring = fertige(r.stand, 'ring', m.id).stand;
-    expect(ring.trophaeenzimmer?.fundstuecke.map((f) => f.id)).toContain('granatring');
-    // Alte Stände, in denen der Ring früher ohne Fundstück gefertigt wurde, bekommen ihn beim Laden nachgetragen.
-    const altRing: Spielstand = { ...s, werkbank: { gefertigt: { ring: { woche: 1, drachenId: a } } } };
-    expect(deserialisiere(serialisiere(altRing)).trophaeenzimmer?.fundstuecke.map((f) => f.id)).toContain('granatring');
+    expect(ring.trophaeenzimmer.fundstuecke.map((f) => f.id)).toContain('granatring');
     // Mit den Gründern jedes Seeds lässt sich jedes Rezept mit Esse sofort fertigen.
     for (let seed = 1; seed <= 12; seed++) {
       let g = baueAus(baueAus(mitLabor(reich(neuesSpiel(seed))), 'labor'), 'werkbank');
@@ -287,7 +284,7 @@ describe('Expeditionen', () => {
     for (let seed = 1; seed <= 8; seed++) {
       let { s, b } = vorNordklippen(seed, 0.75);
       let versuche = 0;
-      while (s.expeditionen?.erlebt.nordklippen?.gelungen === undefined && versuche < 12) {
+      while (s.expeditionen.erlebt.nordklippen?.gelungen === undefined && versuche < 12) {
         s = aendereDrache(s, b, { erschoepfung: 0 });
         s = bis(brecheAuf(s, 'nordklippen', b, 3), s.woche + 3);
         versuche++;
@@ -323,12 +320,12 @@ describe('Expeditionen', () => {
     let x = mitGegenstaenden({ ...s, ausfluege: { ...s.ausfluege, geruechte: ['gletscher'] } }, 'fernrohr', 'proviant', 'seil');
     expect(pruefeExpedition(aendereDrache(x, a, { bindung: 20 }), 'himmelsgletscher', a, 3)).toMatch(/Nur im Flug/);
     let n = 0;
-    while (x.expeditionen?.erlebt.himmelsgletscher?.gelungen === undefined && n < 10) {
+    while (x.expeditionen.erlebt.himmelsgletscher?.gelungen === undefined && n < 10) {
       x = aendereDrache(x, a, { erschoepfung: 0 });
       x = bis(brecheAuf(x, 'himmelsgletscher', a, 4), x.woche + 4);
       n++;
     }
-    expect(x.trophaeenzimmer?.fundstuecke.map((f) => f.id)).toContain('gletscherkristall');
+    expect(x.trophaeenzimmer.fundstuecke.map((f) => f.id)).toContain('gletscherkristall');
     expect(abenteuerbuch(x).seiten.find((p) => p.ziel === 'wolkenkamm')!.eintraege[0]).toMatchObject({ art: 'expedition', zustand: 'abgeschlossen' });
   });
 
@@ -506,7 +503,7 @@ describe('Expeditionen: Einflüsse, Güte, Glücksbringer, Wildfang', () => {
     expect(pruefeExpedition(fueller.stand, 'wildweiden', a, 3)).toMatch(/freie Box/);
     const vorher = eigeneDrachen(s).length;
     let n = 0;
-    while (s.expeditionen?.erlebt.wildweiden?.gelungen === undefined && n < 10) {
+    while (s.expeditionen.erlebt.wildweiden?.gelungen === undefined && n < 10) {
       s = aendereDrache(s, a, { erschoepfung: 0 });
       s = bis(brecheAuf(s, 'wildweiden', a, 4), s.woche + 4);
       n++;
@@ -520,7 +517,7 @@ describe('Expeditionen: Einflüsse, Güte, Glücksbringer, Wildfang', () => {
     expect(deserialisiere(serialisiere(s))).toEqual(s);
   });
 
-  it('alte Stände ohne Güte und Glücksbringer laden und rechnen weiter', () => {
+  it('Stände ohne Güte und Glücksbringer laden und rechnen weiter', () => {
     const { s, a } = vorNordklippen(2);
     const alt = { ...s, ausfluege: { ...s.ausfluege, geruechte: [...s.ausfluege.geruechte, 'kristallhoehlen' as const], gegenstaende: [...s.ausfluege.gegenstaende, 'laterne' as const] }, expeditionen: { unterwegs: [], erlebt: { nordklippen: { versuche: 1, ersteWoche: 0, ersterDrache: a, gelungen: 3 } } } };
     const geladen = deserialisiere(serialisiere(alt));

@@ -1,10 +1,11 @@
 /**
- * Eingefrorene Spielstände (`staende/`, Herkunft in `staende/README.md`): je ladbarer Version eine echte Datei dieser
- * Version. Sie werden nie neu erzeugt; so fällt auf, wenn eine Änderung am heutigen Code alte Stände unlesbar macht.
+ * Spielstände zum Laden (`staende/`, Herkunft in `staende/README.md`): je ladbarer Version eine echte Datei dieser
+ * Version. Ab 1.0 werden sie nie neu erzeugt; so fällt auf, wenn eine Änderung am heutigen Code alte Stände unlesbar
+ * macht. Bis 1.0 gibt es nur Version 7, neu erzeugt nach jeder Formänderung (ADR 0038).
  */
 import { describe, expect, it } from 'vitest';
 import {
-  AELTESTE_LADBARE_VERSION, ANLAGEN, RIVALEN_MIT_GESICHT, rivalenBilanz, rivalenUebersicht, DISZIPLINEN, GEBAEUDE, SPIELSTAND_VERSION, lehrauftraege, trainingsplatz, type Spielstand, Spielfehler, WAPPEN_VORGABE, urkundeVon, deserialisiere, haltInfo, pokale, pruefeWeiter, serialisiere, weiter,
+  AELTESTE_LADBARE_VERSION, ANLAGEN, DISZIPLINEN, GEBAEUDE, SPIELSTAND_VERSION, type Spielstand, Spielfehler, urkundeVon, deserialisiere, haltInfo, pruefeWeiter, serialisiere, weiter,
 } from '../../src/index.ts';
 
 // Der Kern kennt keine Node-Typen; die zwei Dateifunktionen reichen hier.
@@ -51,6 +52,7 @@ describe('Eingefrorene Spielstände', () => {
   it('zu jeder ladbaren Version liegt ein eingefrorener Stand (beim Erhöhen der Version die neue Datei einfrieren)', () => {
     const vorhanden = fs.readdirSync(ORDNER);
     expect(VERSIONEN.filter((v) => !vorhanden.includes(datei(v))).map(datei)).toEqual([]);
+    expect(vorhanden.filter((d) => d.endsWith('.json')).sort()).toEqual(VERSIONEN.map(datei));
   });
 
   it.each(VERSIONEN)('Version %i: Datei hat die Form dieser Version', (version) => {
@@ -83,70 +85,24 @@ describe('Eingefrorene Spielstände', () => {
     expect(Object.values(s.drachen).every((d) => d.erfahrung[fehlt] === 0)).toBe(true);
   });
 
-  it.each(VERSIONEN)('Version %i: Wappen – fehlt es, gilt die Vorgabe; alte und neue Kennungen laden, unbekannte nicht (ADR 0031)', (version) => {
-    expect(urkundeVon(deserialisiere(lies(version))).wappen).toEqual(WAPPEN_VORGABE);
+  it.each(VERSIONEN)('Version %i: Wappen – bekannte Kennungen laden, unbekannte nicht (ADR 0031)', (version) => {
     const mitWappen = (wappen: unknown): string => {
       const huelle = JSON.parse(lies(version));
       huelle.stand.gestuet.wappen = wappen;
       return JSON.stringify(huelle);
     };
-    // erste Fassung: sieben Tinkturen, sechs Symbole
-    const alt = { feld: 'purpur', figur: 'silber', symbol: 'mond' };
-    expect(urkundeVon(deserialisiere(mitWappen(alt))).wappen).toEqual(alt);
-    // Raster der Farben und Figuren (Nachtrag 2026-11-17)
     const neu = { feld: 'nachtblau', figur: 'strohgelb', symbol: 'drachenkopf' };
     expect(urkundeVon(deserialisiere(mitWappen(neu))).wappen).toEqual(neu);
-    for (const falsch of [{ ...alt, feld: 'neonpink' }, { ...alt, figur: 'toString' }, { ...alt, symbol: 'einhorn' }]) {
+    for (const falsch of [{ ...neu, feld: 'neonpink' }, { ...neu, figur: 'toString' }, { ...neu, symbol: 'einhorn' }]) {
       expect(() => deserialisiere(mitWappen(falsch))).toThrow(Spielfehler);
     }
   });
 
-  it.each(VERSIONEN)('Version %i: Anlagen des Trainingsplatzes fehlen und sind nach dem Laden nicht gebaut; Coaches lehren nichts (ADR 0022)', (version) => {
+  it.each(VERSIONEN)('Version %i: fehlt ein Gebäude (etwa ein neues), bekommt es seine Startstufe', (version) => {
     const huelle = JSON.parse(lies(version));
-    for (const a of ANLAGEN) expect(huelle.stand.gebaeude[a]).toBeUndefined();
-    const s = deserialisiere(lies(version));
+    for (const a of ANLAGEN) delete huelle.stand.gebaeude[a];
+    const s = deserialisiere(JSON.stringify(huelle));
     for (const g of Object.keys(GEBAEUDE) as (keyof typeof GEBAEUDE)[]) expect(Number.isInteger(s.gebaeude[g])).toBe(true);
-    for (const a of ANLAGEN) expect(s.gebaeude[a]).toBe(0);
-    expect(s.personal.every((p) => p.lehrauftrag === undefined)).toBe(true);
-    expect(lehrauftraege(s)).toEqual([]);
-    expect(trainingsplatz(s).sichtbar).toBe(false);
-  });
-
-  it('Version 3: offener Start des alten Kalenders wird erstattet, Ergebnisse werden zu Pokalen', () => {
-    const roh = JSON.parse(lies(3)).stand;
-    const s = deserialisiere(lies(3));
-    expect(roh.wettbewerb.offeneStarts).toHaveLength(1);
-    expect(s.wettbewerb.offeneStarts).toEqual([]);
-    expect(s.gestuet.geld).toBeGreaterThan(roh.gestuet.geld);
-    expect(s.wettbewerb.ergebnisse).toHaveLength(roh.wettbewerb.ergebnisse.length);
-    for (const e of s.wettbewerb.ergebnisse) expect(e).toMatchObject({ liga: 'dorf', meisterschaft: false, festtag: expect.stringMatching(/^J\d+-W\d+$/) });
-    expect(pokale(s).length).toBe(s.wettbewerb.ergebnisse.filter((e) => e.platz! <= 3).length);
-    // Tagewerke werden zu Schwerpunkten.
-    expect('tagewerke' in s).toBe(false);
-    expect(s.zuwendung.schwerpunkte.filter((x) => x !== null).length).toBeGreaterThan(0);
-  });
-
-  it('Version 4: alte Ranglisten werden archiviert, alte Einladungen fallen weg', () => {
-    const roh = JSON.parse(lies(4)).stand;
-    const s = deserialisiere(lies(4));
-    const alt = (w: number) => roh.woche - w >= 24;
-    expect(roh.post.some((b: { art: string; woche: number }) => b.art === 'einladung' && alt(b.woche))).toBe(true);
-    expect(s.post.some((b) => b.art === 'einladung' && alt(b.woche))).toBe(false);
-    const archiviert = s.wettbewerb.ergebnisse.filter((e) => alt(e.woche));
-    expect(archiviert.length).toBeGreaterThan(0);
-    for (const e of archiviert) expect(e.rangliste.every((x, i) => i < 3 || x.eigen)).toBe(true);
-  });
-
-  it('Ranglisten mit den Wyvern von Zwinger Kaltfurt (vor ADR 0029) laden; Bilanz und Rivalen-Übersicht rechnen weiter', () => {
-    for (const version of [5, 6]) {
-      const s = deserialisiere(lies(version));
-      const alt = s.wettbewerb.ergebnisse.flatMap((e) => e.rangliste).filter((x) => x.gestuet === 'Zwinger Kaltfurt');
-      expect(alt.some((x) => x.art === 'wyvern')).toBe(true);
-      for (const id of RIVALEN_MIT_GESICHT) {
-        const b = rivalenBilanz(s, id);
-        expect(b.liste).toHaveLength(b.begegnungen);
-      }
-      expect(rivalenUebersicht(s).find((k) => k.id === 'kaltfurt')!.aktuell.schild.art).toBe('himmelsdrache');
-    }
+    for (const a of ANLAGEN) expect(s.gebaeude[a]).toBe(GEBAEUDE[a].start);
   });
 });

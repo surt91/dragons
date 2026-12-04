@@ -128,7 +128,7 @@ export const WAPPEN_SYMBOLE = {
   krone: 'Krone', herz: 'Herz',
 } as const satisfies Readonly<Record<WappenSymbol, string>>;
 
-/** Wappen eines Gestüts, das keines gewählt hat (ältere Stände, `?seed=`). */
+/** Wappen eines Gestüts, das keines gewählt hat (`?seed=`). */
 export const WAPPEN_VORGABE: Wappen = { feld: 'rot', figur: 'gold', symbol: 'ei' };
 
 /** Längen auf der Urkunde (Zeichen). Das Kennzeichen-Kürzel hat genau zwei Großbuchstaben. */

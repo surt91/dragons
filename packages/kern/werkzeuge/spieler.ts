@@ -44,7 +44,7 @@
  */
 import {
   type ArtId, type Aussehen, DISZIPLINEN, type Disziplin, type Drache, type Ei, type Festtag, type GeraetId, type Halt, type Liga, type Schwerpunkt,
-  type GebaeudeId, type Spielstand, type Startaussicht, ANLAGE_DER_DISZIPLIN, GERAETE, KUNDSCHAFTERIN_ID, beginneLehrauftrag, pruefeEntlassen, pruefeLehrauftrag, idealstandardVon, LIGEN, personalKandidaten, geraetPreis, STANDARD_MERKMALE, TECHNIKEN,
+  type GebaeudeId, type Spielstand, type Startaussicht, ANLAGE_DER_DISZIPLIN, GERAETE, beginneLehrauftrag, pruefeEntlassen, pruefeLehrauftrag, idealstandardVon, LIGEN, personalKandidaten, geraetPreis, STANDARD_MERKMALE, TECHNIKEN,
   alterInWochen, angebotsInfo, laborSperre, artBezeichnung, ausbauPreis, ausflugsziele, aussehenVon, baueAus, behalteJungtier,
   beginneAusflug, bekannteGenotypen, benenneDrache, bereiteStartVor, besondereTage, bestaetigeZuwendung,
   bruteAus, deckkatalog, eiAussehen, eiInfo, eigeneDrachen, entlassePersonal, erzeugeZufall, farbschlagFortschritt,
@@ -756,7 +756,7 @@ export function erzeugeSpieler(profil: Spielerprofil, seed: number): Spieler {
           ? geheGeruechtNach(s, ausflug.drachenId, ausflug.geruecht)
           : beginneAusflug(s, ausflug.drachenId, ausflug.ziel);
         const geldVorher = b.stand.gestuet.geld;
-        const fundeVorher = b.stand.trophaeenzimmer?.fundstuecke.length ?? 0;
+        const fundeVorher = b.stand.trophaeenzimmer.fundstuecke.length;
         let aktuell: AusflugSzene | null = b.szene;
         let standAusflug = b.stand;
         let probe: Handlung['probe'];
@@ -772,7 +772,7 @@ export function erzeugeSpieler(profil: Spielerprofil, seed: number): Spieler {
         tue('tag', {
           tag: 'ausflug', drachenId: ausflug.drachenId, gold: Math.round((s.gestuet.geld - geldVorher) * 10) / 10,
           ...(probe ? { probe } : {}),
-          ...((s.trophaeenzimmer?.fundstuecke.length ?? 0) > fundeVorher ? { schatz: true } : {}),
+          ...((s.trophaeenzimmer.fundstuecke.length) > fundeVorher ? { schatz: true } : {}),
         });
         continue;
       }
@@ -1036,14 +1036,6 @@ export function erzeugeSpieler(profil: Spielerprofil, seed: number): Spieler {
       if (pruefeFertigen(s, r.id, esse) !== null) continue;
       s = fertige(s, r.id, esse).stand;
       tue('werkbank', { gold: -r.gold, text: r.id, ...(esse ? { drachenId: esse } : {}) });
-    }
-    // Kundschafterin Merle einstellen, sobald Expeditionen bekannt und bezahlbar sind.
-    if (expeditionen(s).length > 0 && !s.personal.some((p) => p.id === KUNDSCHAFTERIN_ID)) {
-      const merle = personalKandidaten(s).find((x) => x.id === KUNDSCHAFTERIN_ID);
-      if (merle && s.gestuet.geld >= merle.handgeld + reserve(s)) {
-        s = stellePersonalEin(s, KUNDSCHAFTERIN_ID);
-        tue('personal', { gold: -merle.handgeld, text: merle.name });
-      }
     }
     // Eine Expedition, wenn niemand unterwegs ist.
     const stamm = stammstarter(s);

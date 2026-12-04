@@ -132,7 +132,7 @@
     const wert = ergebnis?.ergebnis;
     if (wert === null || wert === undefined || feld.length === 0 || disziplin === null) return null;
     const alle = [...feld, { name: drache, gestuet, ergebnis: wert, eigen: true }].sort(ordnung(disziplin));
-    return { platz: platzUnter(disziplin, wert, feld.map((x) => x.ergebnis)), zeilen: ranglistenZeilen({ rangliste: alle, teilnehmer: alle.length, disziplin, direkt: true }).zeilen };
+    return { platz: platzUnter(disziplin, wert, feld.map((x) => x.ergebnis)), zeilen: ranglistenZeilen({ rangliste: alle, teilnehmer: alle.length, disziplin }).zeilen };
   });
 </script>
 
@@ -177,7 +177,7 @@
         {@render zusatz?.(ergebnis)}
         {#if rangliste}
           <p class="platz"><strong>Platz {rangliste.platz} von {feld.length + 1}</strong></p>
-          <Wertungsliste wertung={{ disziplin, direkt: true }} zeilen={rangliste.zeilen} />
+          <Wertungsliste wertung={{ disziplin }} zeilen={rangliste.zeilen} />
         {/if}
         {#if details}
           <details class="klein">

@@ -153,7 +153,7 @@ export interface EntwurfsErgebnis {
 
 export function ausbauHinweisFuerRaum(stand: Spielstand, raum: DekoRaumId): string | null {
   if (!istUmdekorierenKostenlosNachAusbau(stand, raum)) return null;
-  const alt = stand.atelier?.deko[raum];
+  const alt = stand.atelier.deko[raum];
   return alt ? `Nach Ausbau kostenlos neu malbar (zuletzt: „${alt.beschreibung}“).` : 'Nach Ausbau kostenlos neu malbar.';
 }
 

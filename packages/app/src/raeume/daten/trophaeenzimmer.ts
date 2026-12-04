@@ -149,7 +149,7 @@ export function gibtAbschnitt(stand: Spielstand, a: Abschnitt): boolean {
   switch (a.bedingung.art) {
     case 'immer': return true;
     case 'waechtertuer': return grauschwingeZurRuhe(stand)
-      || (stand.trophaeenzimmer?.fundstuecke ?? []).some((f) => (BESONDERE_FUNDSTUECKE[f.id] as FundstueckDef).bannstueck !== undefined);
+      || stand.trophaeenzimmer.fundstuecke.some((f) => (BESONDERE_FUNDSTUECKE[f.id] as FundstueckDef).bannstueck !== undefined);
     default: return a.bedingung satisfies never;
   }
 }

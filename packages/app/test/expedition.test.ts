@@ -46,7 +46,7 @@ describe('Vorführstand „expedition“', () => {
     // Der Vorführstand ist so gewählt, dass die Kristallhöhlen gelingen (der Durchspieltest fertigt danach das Fernrohr).
     let x = s;
     for (let i = 0; i < 2; i++) x = naechsteWoche(x).stand;
-    expect(x.expeditionen?.erlebt.kristallhoehlen?.gelungen).toBeDefined();
+    expect(x.expeditionen.erlebt.kristallhoehlen?.gelungen).toBeDefined();
   });
 });
 

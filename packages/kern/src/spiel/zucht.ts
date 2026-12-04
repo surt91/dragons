@@ -44,11 +44,6 @@ export function brutModus(temperatur: number): BrutModus {
   return temperatur >= BRUT.warmAb ? 'warm' : 'normal';
 }
 
-/** Bildet jede (auch ältere) Bruttemperatur auf die Temperatur des passenden Brutmodus ab (32 oder 34 °C). */
-export function normalisiereBruttemperatur(temperatur: number): number {
-  return BRUT.modi[brutModus(temperatur)].temperatur;
-}
-
 /** Stellt das Feuerbecken des Bruthauses auf Normal (32 °C) oder Warm (34 °C). Gilt für Eier, die ab jetzt ins Nest kommen. */
 export function setzeBrutmodus(stand: Spielstand, modus: BrutModus): Spielstand {
   return { ...stand, bruthaus: { temperatur: BRUT.modi[modus].temperatur } };

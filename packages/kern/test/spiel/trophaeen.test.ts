@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  CHAMPION_SIEGE, type Disziplin, type Liga, type Spielstand, type StartErgebnis, deserialisiere, ehrentitel, preiseAmFesttag, preiseDerEhrung, serialisiere,
+  CHAMPION_SIEGE, type Disziplin, type Liga, type Spielstand, type StartErgebnis, ehrentitel, preiseAmFesttag, preiseDerEhrung,
   trophaeen, trophaeenHerkunft,
 } from '../../src/index.ts';
 import { leeresGestuet } from './hilfen.ts';
@@ -68,12 +68,6 @@ describe('Trophäen: Stapel und Auswahl', () => {
     expect(t.slice(4, 8).map((x) => x.platz)).toEqual([1, 1, 2, 2]);
   });
 
-  it('die Wahl aus dem früheren Regal im Kontor lädt weiter (sie wird nur noch gelesen, vom automatischen Pokalschrank)', () => {
-    const s = mitErgebnissen(ergebnis('dorf', 'schau', 1, 1), ergebnis('dorf', 'schau', 3, 1));
-    const alt: Spielstand = { ...s, wettbewerb: { ...s.wettbewerb, ausgestellt: ['stapel:dorf:schau:3'] } };
-    expect(deserialisiere(serialisiere(alt)).wettbewerb.ausgestellt).toEqual(['stapel:dorf:schau:3']);
-    expect(deserialisiere(serialisiere(s)).wettbewerb.ausgestellt).toBeUndefined();
-  });
 });
 
 describe('Herkunft und Preisverleihung (Spieltest 2, Nr. 24 und 25)', () => {

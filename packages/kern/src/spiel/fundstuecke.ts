@@ -5,14 +5,14 @@
 import { BESONDERE_FUNDSTUECKE, type FundstueckId } from './daten/trophaeenzimmer.ts';
 import type { Spielstand, TrophaeenzimmerStand } from './typen.ts';
 
-/** Das leere Trophäenzimmer: Bedeutung des fehlenden Felds `Spielstand.trophaeenzimmer`. */
+/** Das leere Trophäenzimmer eines neuen Spiels. */
 export const LEERES_TROPHAEENZIMMER: TrophaeenzimmerStand = {
-  fundstuecke: [], pokalschrank: null, vitrine: [], ehrenplatz: null, rahmen: [], gedenktafeln: [], briefe: [], gemalt: [],
+  fundstuecke: [], pokalschrank: null, vitrine: [], ehrenplaetze: [], wandplaetze: [], rahmen: [], gedenktafeln: [], briefe: [], gemalt: [],
 };
 
-/** Der gespeicherte Teil des Trophäenzimmers; fehlt er, ist es leer. */
+/** Der gespeicherte Teil des Trophäenzimmers. */
 export function zimmerVon(stand: Spielstand): TrophaeenzimmerStand {
-  return stand.trophaeenzimmer ?? LEERES_TROPHAEENZIMMER;
+  return stand.trophaeenzimmer;
 }
 
 export function mitZimmer(stand: Spielstand, zimmer: TrophaeenzimmerStand): Spielstand {

@@ -378,7 +378,7 @@ export const WANDSTUECKE = {
     beschreibung: 'Gerahmt über dem Pokalschrank: der erste Meistertitel des Gestüts.',
     bedingung: { art: 'ersterMeistertitel' },
   },
-  // Die Gründungsurkunde (ADR 0031) hängt von Anfang an; ältere Stände zeigen sie mit den Vorgaben (Wappen, klassisch).
+  // Die Gründungsurkunde (ADR 0031) hängt von Anfang an.
   gruendungsurkunde: {
     name: 'Gründungsurkunde',
     beschreibung: 'Gerahmt neben der Tür: die Urkunde, mit der das Gestüt gegründet wurde.',

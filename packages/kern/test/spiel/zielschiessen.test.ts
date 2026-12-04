@@ -127,7 +127,7 @@ describe('Zielschießen: Wertung', () => {
     expect(a.bezug.sauber).toBeLessThan(a.bezug.ideal);
     const id = n.vorbereitung.start.id;
     const r = werteStartAus(n.stand, id, { punkte: 17 });
-    expect(r.ergebnis).toMatchObject({ ergebnis: 17, direkt: true, quelleP: 'spieler' });
+    expect(r.ergebnis).toMatchObject({ ergebnis: 17, quelleP: 'spieler' });
     expect(r.ergebnis.p).toBeCloseTo(pAusErgebnis('zielschiessen', alsLeistung('zielschiessen', a.bezug), 17), 9);
     // Mehr ist besser: Die Rangliste fällt, der Platz zählt die besseren.
     const e = r.ergebnis;

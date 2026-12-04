@@ -477,11 +477,11 @@ function lauf(seed: number, profil: Spielerprofil): Lauf {
       if (sb) bindung.zuchtSeelenband.push(sb.woche - d.geschluepft);
     }
   }
-  const ex = ende.expeditionen?.erlebt ?? {};
+  const ex = ende.expeditionen.erlebt;
   const teil3: Lauf['teil3'] = {
     werkbank: werkbankWoche, aufbrueche, versuche: Object.values(ex).reduce((a, e) => a + e.versuche, 0),
     gelungen: Object.values(ex).filter((e) => e.gelungen !== undefined).length,
-    rezepte: Object.keys(ende.werkbank?.gefertigt ?? {}).length, eisblume: (ende.trophaeenzimmer?.fundstuecke ?? []).some((f) => f.id === 'gletscherkristall'),
+    rezepte: Object.keys(ende.werkbank.gefertigt).length, eisblume: ende.trophaeenzimmer.fundstuecke.some((f) => f.id === 'gletscherkristall'),
     letzteExpedition: Object.values(ex).reduce<number | null>((a, e) => (e.gelungen !== undefined ? Math.max(a ?? 0, e.gelungen) : a), null),
     werkbankGold: werkbankGold, expeditionGold,
   };

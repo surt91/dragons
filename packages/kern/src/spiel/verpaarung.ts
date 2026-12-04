@@ -139,7 +139,7 @@ export function verpaareDrachen(
   if (art === 'deckrued' && !s.drachen[v.id]) {
     s = mitDrache({ ...s, stammbaum: trageEin(s.stammbaum, v.id) }, v);
   }
-  const nutztDeckrecht = art === 'deckrued' && (s.auftraege?.deckrechte ?? 0) > 0;
+  const nutztDeckrecht = art === 'deckrued' && s.auftraege.deckrechte > 0;
   if (art !== 'eigen') {
     s = {
       ...s,

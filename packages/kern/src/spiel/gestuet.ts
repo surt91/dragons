@@ -418,7 +418,7 @@ export function dekoRaumStufe(stand: Spielstand, raum: DekoRaumId): number {
 
 /** Wurde der Raum auf einer niedrigeren Stufe umdekoriert, sodass das Neumalen der neuen Ausbaustufe kostenlos ist? */
 export function istUmdekorierenKostenlosNachAusbau(stand: Spielstand, raum: DekoRaumId): boolean {
-  const eintrag = stand.atelier?.deko[raum];
+  const eintrag = stand.atelier.deko[raum];
   if (!eintrag) return false;
   return dekoRaumStufe(stand, raum) > eintrag.stufe;
 }
@@ -452,13 +452,13 @@ export function beauftrageUmdekorieren(
   const grund = pruefeUmdekorieren(stand, raum, beschreibung);
   if (grund) throw new Spielfehler('umdekorierenNichtMoeglich', grund);
   const preis = umdekorierPreis(stand, raum);
-  const vorher = stand.atelier?.deko[raum] ?? null;
+  const vorher = stand.atelier.deko[raum] ?? null;
   const bezahltStand = preis > 0 ? zahle(stand, preis, 'das Umdekorieren') : stand;
   const eintrag: AtelierDekoEintrag = { stufe: dekoRaumStufe(stand, raum), beschreibung: beschreibung.trim() };
   return {
     stand: {
       ...bezahltStand,
-      atelier: { deko: { ...(bezahltStand.atelier?.deko ?? {}), [raum]: eintrag } },
+      atelier: { deko: { ...bezahltStand.atelier.deko, [raum]: eintrag } },
     },
     bezahlt: preis,
     vorher,
@@ -469,7 +469,7 @@ export function beauftrageUmdekorieren(
 export function erstatteUmdekorieren(
   stand: Spielstand, raum: DekoRaumId, bezahlt: number, vorher: AtelierDekoEintrag | null,
 ): Spielstand {
-  const deko = { ...(stand.atelier?.deko ?? {}) };
+  const deko = { ...stand.atelier.deko };
   if (vorher) deko[raum] = vorher;
   else delete deko[raum];
   return {

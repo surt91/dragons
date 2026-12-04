@@ -34,7 +34,7 @@ describe('Einheiten und Ranglisten', () => {
       fc.assert(fc.property(fc.array(fc.double({ min: 1, max: 200, noNaN: true }), { minLength: 2, maxLength: 9 }), (roh) => {
         const rangliste: Platzierung[] = roh.map((x, i) => ({ name: `D${i}`, gestuet: 'G', ergebnis: rundeErgebnis(disziplin, x), eigen: false }))
           .sort(ordnung(disziplin));
-        const zeilen = ranglistenZeilen({ rangliste, teilnehmer: rangliste.length, disziplin, direkt: true }).zeilen;
+        const zeilen = ranglistenZeilen({ rangliste, teilnehmer: rangliste.length, disziplin }).zeilen;
         for (const a of zeilen) {
           for (const b of zeilen) {
             const ta = ergebnisText(disziplin, a.eintrag.ergebnis), tb = ergebnisText(disziplin, b.eintrag.ergebnis);
@@ -49,11 +49,6 @@ describe('Einheiten und Ranglisten', () => {
     }
   });
 
-  it('alte Ranglisten (vor ADR 0021) bleiben lesbar: größer war besser, ohne Einheit', () => {
-    const rangliste: Platzierung[] = [{ name: 'A', gestuet: 'G', ergebnis: 39.7, eigen: false }, { name: 'B', gestuet: 'G', ergebnis: 36.7, eigen: true }];
-    const z = ranglistenZeilen({ rangliste, teilnehmer: 2, disziplin: 'rennen' }).zeilen;
-    expect(z.map((x) => x.platz)).toEqual([1, 2]);
-  });
 });
 
 describe('Modelle für Gegner und Personal passen zum Minispiel', () => {

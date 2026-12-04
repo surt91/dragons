@@ -20,9 +20,9 @@ export const ABSENDER = {
 /** Was der Schreiber eines Briefs angibt; Ton, ID, Woche und `gelesen` setzt `schreibeBrief`. */
 export type BriefEntwurf = Omit<Brief, 'id' | 'woche' | 'gelesen' | 'ton'>;
 
-/** Ton eines Briefs; Briefe aus älteren Spielständen ohne Ton gelten als `alltag`. */
+/** Ton eines Briefs. */
 export function briefTon(brief: Pick<Brief, 'ton'>): BriefTon {
-  return brief.ton ?? 'alltag';
+  return brief.ton;
 }
 
 /**
@@ -74,10 +74,10 @@ export function schreibeBrief(stand: Spielstand, entwurf: BriefEntwurf): Spielst
   // Briefe, die der Schubladenschrank des Trophäenzimmers aufbewahrt oder die zu offenen Aufträgen/Deckanfragen
   // gehören, fallen nicht heraus.
   const geschuetzt = new Set(aufbewahrteBriefe(stand));
-  for (const a of stand.auftraege?.lieferauftraege ?? []) {
+  for (const a of stand.auftraege.lieferauftraege) {
     if (a.status === 'offen' || a.status === 'angenommen') geschuetzt.add(a.briefId);
   }
-  for (const d of stand.auftraege?.deckanfragen ?? []) {
+  for (const d of stand.auftraege.deckanfragen) {
     if (d.status === 'offen' || d.status === 'unterwegs') geschuetzt.add(d.briefId);
   }
   return { ...stand, post: gekappt(post, imStapel, POSTSTAPEL[stapel].hoechstens, geschuetzt) };

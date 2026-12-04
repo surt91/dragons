@@ -48,7 +48,7 @@ import {
   rivaleMitGesicht,
 } from './rivalen.ts';
 import { stellwerte } from './stellwerte.ts';
-import { direktKennzeichen, ehrenplatz, ergebnisText, gespeichertesErgebnisText, inHeutigerEinheit, ordnung, ordnungFuer, platzUnter } from './wettbewerb-einheit.ts';
+import { ehrenplatz, ergebnisText, gespeichertesErgebnisText, ordnung, ordnungFuer, platzUnter } from './wettbewerb-einheit.ts';
 import { ligaausgangAus } from './wettbewerb-kampf.ts';
 import { alsLeistung, ergebnisBeiP } from './wettbewerb-leistung.ts';
 import {
@@ -478,7 +478,7 @@ export function feldVor(stand: Spielstand, v: Veranstaltung): Platzierung[] {
   const art = (x: Drache) => hauptart(x.artanteile) ?? undefined;
   return [
     ...gegnerImFeld(stand, v),
-    ...stand.wettbewerb.ergebnisse.filter((e) => e.veranstaltungId === v.id && inHeutigerEinheit(e)).map((e) => {
+    ...stand.wettbewerb.ergebnisse.filter((e) => e.veranstaltungId === v.id).map((e) => {
       const x = stand.drachen[e.drachenId];
       return { name: x?.name ?? e.drachenId, gestuet: stand.gestuet.name, ergebnis: e.ergebnis, eigen: true, drachenId: e.drachenId, ...(x && art(x) ? { art: art(x) } : {}) };
     }),
@@ -656,7 +656,6 @@ function schliesseStartAb(
   const ergebnis: StartErgebnis = {
     startId, veranstaltungId: v.id, veranstaltung: v.name, liga: v.liga, disziplin: v.disziplin, festtag: v.festtag,
     meisterschaft: v.meisterschaft, fuehrung, drachenId: d.id, woche: start.woche, p, quelleP, ergebnis: wert,
-    ...direktKennzeichen(v.disziplin),
     ...(bedKorridor ? { basiswert: start.basiswert, korridor: start.korridor ?? bedKorridor } : {}),
     ...w.felder, preisgeld: w.preisgeld, erfahrung,
     ...(einbehalten > 0 ? { einbehalten } : {}),
@@ -734,7 +733,7 @@ function schliesseStartAb(
 }
 
 /** Rivalen-Kandidaten einer Veranstaltung: im Zweikampf (Ligakampf oder Turnier) die Gegner, sonst Podestplätze (Platz 1–3). */
-function rivalenKandidaten(
+export function rivalenKandidaten(
   seed: number, v: Veranstaltung, drache: Drache, woche: number, ergebnis: StartErgebnis,
 ): RivalenErstbegegnung[] {
   if (ergebnis.turnier) {
@@ -874,12 +873,11 @@ function merkeBegegnungen(
   const neu: Record<string, Begegnung> = { ...vorher };
   const platzVon = (x: Platzierung) => platzUnter(v.disziplin, x.ergebnis, feld.filter((y) => y !== x).map((y) => y.ergebnis));
   const unserPlatz = Math.min(...feld.filter((x) => x.eigen).map(platzVon));
-  const direkt = direktKennzeichen(v.disziplin);
   for (const x of feld) {
     if (x.eigen || !x.art) continue;
     neu[begegnungsSchluessel(x.gestuet, v.liga, v.disziplin)] = {
       gestuet: x.gestuet, liga: v.liga, disziplin: v.disziplin, woche, veranstaltungId: v.id, veranstaltung: v.name,
-      drache: x.name, art: x.art, platz: platzVon(x), teilnehmer: feld.length, ergebnis: x.ergebnis, ...direkt, unserPlatz,
+      drache: x.name, art: x.art, platz: platzVon(x), teilnehmer: feld.length, ergebnis: x.ergebnis, unserPlatz,
     };
   }
   return neu;
@@ -889,10 +887,10 @@ function merkeBegegnungen(
 
 /**
  * Gekürzte Rangliste: Podest und eigene Drachen mit ihrem Platz; unverändert, wenn nichts wegfiele. `wertung` sagt,
- * wie sortiert ist (Einheit der Disziplin); ohne Angabe gilt „größer ist besser“ (alte Leistungszahl).
+ * wie sortiert ist (Einheit der Disziplin).
  */
 export function archivierteRangliste(
-  rangliste: readonly Platzierung[], wertung: { readonly disziplin: Disziplin; readonly direkt?: boolean } = { disziplin: 'schau' },
+  rangliste: readonly Platzierung[], wertung: { readonly disziplin: Disziplin } = { disziplin: 'schau' },
 ): readonly Platzierung[] {
   // Der Platz in der vollständigen Liste; Gleichstand teilt sich den Platz wie in `ranglistenZeilen`.
   const vor = ordnungFuer(wertung);

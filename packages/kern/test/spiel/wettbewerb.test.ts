@@ -427,7 +427,6 @@ describe('Starts und Nennungen je Festtag', () => {
     const r = werteStartAus(a.stand, id, { zeit });
     const e = r.ergebnis;
     expect(e.ergebnis).toBe(Math.round(zeit * 100) / 100);
-    expect(e.direkt).toBe(true);
     expect(e.p).toBeGreaterThan(P_SAUBER);
     expect(e.p).toBeLessThan(1);
     expect(e.rangliste).toHaveLength(8);
@@ -503,7 +502,6 @@ describe('Starts und Nennungen je Festtag', () => {
         expect(e.ergebnis).toBeGreaterThanOrEqual(k.min);
         expect(e.ergebnis).toBeLessThanOrEqual(k.max);
         expect(e.korridor).toEqual(k);
-        expect(e.direkt).toBeUndefined();
       },
     ), { numRuns: 60 });
     // Zeit und Punkte gibt es in der Schau nicht.
@@ -907,7 +905,7 @@ describe('Startaussicht vor der Nennung (ADR 0001, 0014)', () => {
     const npc = rangliste.find((x) => !x.eigen)!;
     const b = letzteBegegnung(r.stand, npc.gestuet, 'dorf', 'rennen')!;
     expect(b).toMatchObject({
-      gestuet: npc.gestuet, drache: npc.name, art: npc.art, ergebnis: npc.ergebnis, direkt: true,
+      gestuet: npc.gestuet, drache: npc.name, art: npc.art, ergebnis: npc.ergebnis,
       platz: 1 + rangliste.filter((x) => x.ergebnis < npc.ergebnis).length,
       teilnehmer: 8, unserPlatz: r.ergebnis.platz, veranstaltungId: v.id, woche: v.woche,
     });

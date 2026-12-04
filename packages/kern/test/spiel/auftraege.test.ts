@@ -33,7 +33,7 @@ function spielMitAuftrag(dreingabe?: AuftragDreingabe): { stand: Spielstand; auf
     post: [
       ...s.post,
       {
-        id: briefId, woche: s.woche, absender: auftrag.kunde, betreff: `Lieferauftrag von ${auftrag.kunde}`,
+        id: briefId, woche: s.woche, ton: 'alltag', absender: auftrag.kunde, betreff: `Lieferauftrag von ${auftrag.kunde}`,
         text: 'Testauftrag.', art: 'auftrag', gelesen: false, auftragId: id,
       },
     ],
@@ -152,7 +152,7 @@ describe('Lieferaufträge und Deckanfragen per Brief (ADR 0035)', () => {
       post: [
         ...s.post,
         {
-          id: briefId, woche: s.woche, absender: 'Züchterin Alma (Gestüt Birkengrund)',
+          id: briefId, woche: s.woche, ton: 'alltag', absender: 'Züchterin Alma (Gestüt Birkengrund)',
           betreff: `Deckanfrage für ${maennchen.rufname}`, text: 'Dürften wir ihn ausleihen?',
           art: 'deckanfrage', gelesen: false, drachenId: maennchen.id, deckanfrageId: id,
         },

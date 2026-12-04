@@ -5,7 +5,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   AUSHAENGESCHILD, BEGEGNUNGS_ANLAESSE, LAUFBAHN, LIGA_REIHENFOLGE, POST_MAX, RIVALEN, RIVALEN_ANLASS, RIVALEN_BRIEFE, RIVALEN_IDS,
-  RIVALEN_MIT_GESICHT, RIVALEN_POST, RIVALEN_VORSTELLUNG, type Brief, type Spielstand, ZUECHTER, aushaengeschild, aushaengeschildFuer,
+  RIVALEN_MIT_GESICHT, RIVALEN_POST, RIVALEN_VORSTELLUNG, type Brief, type Spielstand, type StartErgebnis, ZUECHTER, aushaengeschild, aushaengeschildFuer,
   aushaengeschildGeneration, aushaengeschilderImFeld, bereiteStartVor, bestaetigeZuwendung, deckkatalog, eigeneDrachen, ersteBegegnung,
   feldBesetzung, festtagInWoche, festtageImJahr, fruehereAushaengeschilder, gegnerfeld, kalender, merkeRivalenBegegnungen,
   mitAushaengeschildern, naechsteWoche, neuesSpiel, pruefeStart, pruefeVerpaarung, rivaleBegegnet, rivaleMitGesicht, rivalenBilanz,
@@ -13,6 +13,7 @@ import {
 } from '../../src/index.ts';
 import { fuelleText } from '../../src/spiel/grundlagen.ts';
 import { schreibeBrief } from '../../src/spiel/post.ts';
+import { rivalenKandidaten } from '../../src/spiel/wettbewerb.ts';
 import { spiele } from '../../werkzeuge/spieler.ts';
 import { OHNE_GRAD } from './hilfen.ts';
 
@@ -296,7 +297,7 @@ describe('Bilanz und Briefe im Spiel', () => {
 
   it('Briefe der Rivalen verdrängen keine andere Post und haben eine eigene Grenze', () => {
     let s = neuesSpiel(1);
-    const rivale = { id: 'ammerland', anlass: 'glueckwunsch' } as const;
+    const rivale = { id: 'ammerland', anlass: 'glueckwunsch', fassung: 0 } as const;
     for (let i = 0; i < POST_MAX + 5; i++) s = schreibeBrief({ ...s, woche: i }, { art: 'mitteilung', absender: 'A', betreff: 'B', text: 'C' });
     const vorher = s.post.filter((b) => b.art !== 'rivale').map((b) => b.id);
     for (let i = 0; i < RIVALEN_POST.aufbewahren + 4; i++) s = schreibeBrief(s, { art: 'rivale', absender: 'R', betreff: 'B', text: 'T', rivale });
@@ -359,11 +360,8 @@ describe('Persönliche Begegnung (Zweikampf, Podest, Deckdienst)', () => {
     const gegner = feldBesetzung(s0.zufall.seed, schau).filter((g) => rivaleMitGesicht(g.rivale.name) !== null);
     expect(gegner.length).toBeGreaterThan(0);
     const feldMit = gegner.slice(0, 7);
-    const mitPlatz4Ergebnis: Spielstand = {
-      ...s0,
-      wettbewerb: {
-        ...s0.wettbewerb,
-        ergebnisse: [{
+    const kandidaten = (e: StartErgebnis) => rivalenKandidaten(s0.zufall.seed, schau, s0.drachen.D1!, s0.woche, e);
+    const mitPlatz4Ergebnis: StartErgebnis = {
           startId: 'S99', veranstaltungId: schau.id, veranstaltung: schau.name, liga: schau.liga, disziplin: 'schau',
           festtag: f.id, meisterschaft: false, fuehrung: 'personal', drachenId: 'D1', woche: s0.woche, p: 0.5, quelleP: 'coach',
           ergebnis: 50, platz: 4, teilnehmer: 8, preisgeld: 0, rufAenderung: 0, erfahrung: 0,
@@ -371,10 +369,8 @@ describe('Persönliche Begegnung (Zweikampf, Podest, Deckdienst)', () => {
             ...feldMit.slice(0, 3).map((g, i) => ({ name: g.name, gestuet: g.rivale.name, ergebnis: 90 - i, eigen: false, art: g.art })),
             { name: s0.drachen.D1!.name, gestuet: s0.gestuet.name, ergebnis: 50, eigen: true, drachenId: 'D1' },
           ],
-        }],
-      },
     };
-    for (const r of RIVALEN_MIT_GESICHT) expect(rivaleBegegnet(mitPlatz4Ergebnis, r)).toBe(false);
+    expect(kandidaten(mitPlatz4Ergebnis)).toEqual([]);
 
     // Bei eigenem Podestplatz zählt nur ein Rivale, der ebenfalls auf Platz 1–3 steht (nicht Platz 4)
     const oben = rivaleMitGesicht(feldMit[0]!.rivale.name)!;
@@ -384,11 +380,7 @@ describe('Persönliche Begegnung (Zweikampf, Podest, Deckdienst)', () => {
     });
     expect(unten).toBeDefined();
     const untenId = rivaleMitGesicht(unten!.rivale.name)!;
-    const mitPodest: Spielstand = {
-      ...s0,
-      wettbewerb: {
-        ...s0.wettbewerb,
-        ergebnisse: [{
+    const mitPodest: StartErgebnis = {
           startId: 'S100', veranstaltungId: schau.id, veranstaltung: schau.name, liga: schau.liga, disziplin: 'schau',
           festtag: f.id, meisterschaft: false, fuehrung: 'personal', drachenId: 'D1', woche: s0.woche, p: 0.9, quelleP: 'coach',
           ergebnis: 95, platz: 1, teilnehmer: 8, preisgeld: 100, rufAenderung: 2, erfahrung: 5,
@@ -398,15 +390,13 @@ describe('Persönliche Begegnung (Zweikampf, Podest, Deckdienst)', () => {
             { name: 'Gast', gestuet: 'Nebelmoor', ergebnis: 85, eigen: false },
             { name: unten!.name, gestuet: unten!.rivale.name, ergebnis: 80, eigen: false, art: unten!.art },
           ],
-        }],
-      },
     };
-    expect(rivaleBegegnet(mitPodest, oben)).toBe(true);
-    expect(ersteBegegnung(mitPodest, oben)?.anlass).toBe('podest');
-    expect(rivaleBegegnet(mitPodest, untenId)).toBe(false);
+    const k = kandidaten(mitPodest);
+    expect(k.find((x) => x.rivale === oben)?.anlass).toBe('podest');
+    expect(k.some((x) => x.rivale === untenId)).toBe(false);
   });
 
-  it('Deckdienst: Verpaarung mit Deckrüden eines Rivalen löst bei Gelege „deckdienst“ aus, Altstände behalten Rückfall', () => {
+  it('Deckdienst: Verpaarung mit Deckrüden eines Rivalen löst bei Gelege „deckdienst“ aus', () => {
     let s = bestaetigeZuwendung(neuesSpiel(1));
     let fund: { s: Spielstand; weibchenId: string; ruedeId: string; ruedeName: string } | null = null;
     for (let i = 0; i < 20 && !fund; i++) {
@@ -437,16 +427,6 @@ describe('Persönliche Begegnung (Zweikampf, Podest, Deckdienst)', () => {
     expect(rivaleBegegnet(r.stand, rivale)).toBe(true);
     expect(rivalenVorstellung(r.stand, rivale)?.anlassLabel).toBe('Über den Deckdienst');
 
-    // Rückwärtskompatibilität: Altstand ohne `stand.rivalen` und ohne `Drache.herkunftGestuet`
-    const dracheOhneHerkunft = { ...r.stand.drachen[ruedeId]! };
-    delete (dracheOhneHerkunft as { herkunftGestuet?: string }).herkunftGestuet;
-    const altstand: Spielstand = {
-      ...r.stand,
-      drachen: { ...r.stand.drachen, [ruedeId]: dracheOhneHerkunft },
-    };
-    delete (altstand as { rivalen?: Spielstand['rivalen'] }).rivalen;
-    expect(rivaleBegegnet(altstand, rivale)).toBe(true);
-    expect(ersteBegegnung(altstand, rivale)?.anlass).toBe('deckdienst');
   });
 
   it('Briefe der Rivalen kommen erst nach persönlicher Begegnung und Personal-Starts lösen den Halt aus', () => {

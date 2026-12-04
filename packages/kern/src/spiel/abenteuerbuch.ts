@@ -146,7 +146,7 @@ export interface ExpeditionEintrag extends EintragBasis {
   readonly erstesMal: ErstesMal | null;
   /** Woche des Gelingens, sonst `null`. */
   readonly gelungen: number | null;
-  /** Güte des Gelingens (ältere Stände ohne Angabe: „gelungen“), sonst `null`. */
+  /** Güte des Gelingens, sonst `null`. */
   readonly guete: ExpeditionsGuete | null;
 }
 

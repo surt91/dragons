@@ -428,7 +428,7 @@ export function waehleImAusflug(
     d = mitLebensbuch(d, { woche: s.woche, art: 'beiname', text: `Bekam den Beinamen „${name}“.`, bezug: def.id });
     wirkungen.push(`Beiname: ${name}`);
   }
-  const hatteBannstueck = (s.trophaeenzimmer?.fundstuecke ?? []).some(
+  const hatteBannstueck = s.trophaeenzimmer.fundstuecke.some(
     (f) => (BESONDERE_FUNDSTUECKE[f.id] as FundstueckDef).bannstueck !== undefined,
   );
   let besonderes: ReturnType<typeof nimmFundstueckAuf> | null = null;

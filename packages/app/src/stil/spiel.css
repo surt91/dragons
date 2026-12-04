@@ -973,7 +973,7 @@ body.spiel-aktiv {
   padding: 0.55rem var(--register) 0.2rem var(--rand-aussen);
   box-shadow: inset 0 0 0 1px rgb(60 40 20 / 0.5), inset 0 0 26px rgb(150 110 50 / 0.22);
 }
-.fenster.buch:has(.fenster-inhalt > .reiter:first-child) {
+.fenster.buch:has(.daumenregister) {
   --register: 3.7rem;
 }
 /* Ein Buch hat eine Mindesthöhe, auch ohne Inhalt (leeres Notizbuch, leere Ahnengalerie; Spieltest 2, Nr. 14), die
@@ -985,7 +985,7 @@ body.spiel-aktiv {
 .fenster.buch .fenster-koerper {
   flex-grow: 1;
 }
-.fenster.buch:not(:has(.fenster-inhalt > .reiter:first-child)) {
+.fenster.buch:not(:has(.daumenregister)) {
   padding-right: var(--rand-aussen);
 }
 /* Falz: Schatten zur Mitte und eine Naht aus Stichen */
@@ -1147,7 +1147,7 @@ body.spiel-aktiv {
    gestaffelt, spätere greifen tiefer in den Block. Der gewählte Abschnitt liegt aufgeschlagen obenauf: unversehrter
    Rand, das Symbol in roter Tinte. Der Name steht als aria-label, als Zettel beim Zeigen oder Fokussieren und in der
    Statuszeile (Register.svelte); sichtbar als Überschrift im Kopf des Fensters. */
-.fenster.buch .fenster-inhalt > .reiter:first-child {
+.fenster.buch .daumenregister {
   position: absolute;
   right: 0;
   top: 4.2rem;
@@ -1161,7 +1161,7 @@ body.spiel-aktiv {
   border: 0;
   break-inside: auto;
 }
-.fenster.buch .fenster-inhalt > .reiter:first-child button {
+.fenster.buch .daumenregister button {
   --tiefe: 2.35rem;
   position: relative;
   display: flex;
@@ -1183,10 +1183,10 @@ body.spiel-aktiv {
   filter: none;
 }
 /* gestaffelte Tiefe: jede weitere Mulde greift tiefer in den Seitenblock */
-.fenster.buch .fenster-inhalt > .reiter:first-child button:nth-child(2) { --tiefe: 2.6rem; }
-.fenster.buch .fenster-inhalt > .reiter:first-child button:nth-child(3) { --tiefe: 2.85rem; }
-.fenster.buch .fenster-inhalt > .reiter:first-child button:nth-child(n + 4) { --tiefe: 3.1rem; }
-.fenster.buch .fenster-inhalt > .reiter:first-child .register-name {
+.fenster.buch .daumenregister button:nth-child(2) { --tiefe: 2.6rem; }
+.fenster.buch .daumenregister button:nth-child(3) { --tiefe: 2.85rem; }
+.fenster.buch .daumenregister button:nth-child(n + 4) { --tiefe: 3.1rem; }
+.fenster.buch .daumenregister .register-name {
   position: absolute;
   width: 1px;
   height: 1px;
@@ -1194,26 +1194,26 @@ body.spiel-aktiv {
   clip-path: inset(50%);
   white-space: nowrap;
 }
-.fenster.buch .fenster-inhalt > .reiter:first-child button:hover {
+.fenster.buch .daumenregister button:hover {
   color: var(--rote-tinte);
   background-color: #eedfbd;
 }
-.fenster.buch .fenster-inhalt > .reiter:first-child button:active {
+.fenster.buch .daumenregister button:active {
   box-shadow: inset 8px 5px 8px -4px rgb(60 38 15 / 0.7);
 }
 /* der aufgeschlagene Abschnitt: keine Mulde, unversehrtes Papier der obersten Seite */
-.fenster.buch .fenster-inhalt > .reiter:first-child button[aria-selected='true'] {
+.fenster.buch .daumenregister button[aria-selected='true'] {
   border-color: transparent;
   background: none;
   box-shadow: none;
   color: var(--rote-tinte);
 }
-.fenster.buch .fenster-inhalt > .reiter:first-child button:focus-visible {
+.fenster.buch .daumenregister button:focus-visible {
   outline: 3px solid var(--fokus);
   outline-offset: -3px;
 }
 /* Zettel mit dem Namen beim Zeigen und Fokussieren, links neben der Mulde */
-.fenster.buch .fenster-inhalt > .reiter:first-child button::after {
+.fenster.buch .daumenregister button::after {
   content: attr(data-name);
   position: absolute;
   right: calc(100% + 0.35rem);
@@ -1230,7 +1230,7 @@ body.spiel-aktiv {
   pointer-events: none;
   visibility: hidden;
 }
-.fenster.buch .fenster-inhalt > .reiter:first-child button:is(:hover, :focus-visible)::after {
+.fenster.buch .daumenregister button:is(:hover, :focus-visible)::after {
   visibility: visible;
 }
 
@@ -1263,6 +1263,20 @@ body.spiel-aktiv {
   gap: 0.25rem;
   margin: 0 0 0.9rem;
   border-bottom: 2px solid rgb(110 80 40 / 0.4);
+}
+/* Reiter stehen fest (Spieltest 10, Nr. 20): Ein Fenster mit Reitern hängt oben an der Fensterschicht statt nach
+   seiner Inhaltshöhe mittig zu stehen, so springt die Leiste beim Wechsel nicht. Liegt die Leiste direkt im Inhalt,
+   bleibt sie beim Scrollen oben stehen und nur der Inhalt darunter läuft (über den Innenabstand des Körpers hinweg). */
+.fenster:has(.fenster-inhalt .reiter[role='tablist']) {
+  align-self: flex-start;
+}
+.fenster:not(.buch) .fenster-inhalt > .reiter[role='tablist'] {
+  position: sticky;
+  top: -0.75rem;
+  z-index: 3;
+  margin-top: -0.75rem;
+  padding-top: 0.75rem;
+  background: var(--papier);
 }
 :where(.fenster) .reiter button {
   min-height: 2.15rem;

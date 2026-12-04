@@ -24,7 +24,7 @@
   };
 </script>
 
-<div class="reiter register" role="tablist" data-daumenregister aria-label={name}>
+<div class="reiter daumenregister" role="tablist" data-daumenregister aria-label={name}>
   {#each eintraege as e (e.id)}
     <button
       type="button"

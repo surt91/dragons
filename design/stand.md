@@ -6,7 +6,7 @@ Stand: 2026-12-04 (Block B der Notizen 10: Kinderstube-Texte, Training getrennt 
 
 ## Gerade in Arbeit
 
-*(nichts)*
+- Block C, Runde 1 (Unteragenten in eigenen Worktrees): **C1 + C3** (Drachenpost parallel, Schlussstationen; `abenteuerketten.ts`, Abenteuer-Kern, Abenteuerbuch) und **C2 + C6** (Proben ohne Schrittmacher, Ranken-Probe; `minispiele/`, `rennlauf.ts`). Danach: C4 + C12 mit Epilog, C9, dann C5 + C7 und C8, zuletzt C11; C10 zurückgestellt.
 
 
 ## Hier weitermachen

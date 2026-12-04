@@ -20,7 +20,7 @@
   const bezug = $derived(vergleich ? Math.max(0, Math.min(100, vergleich.bezug)) : 0);
 </script>
 
-<div class="zeile" data-vergleich={vergleich?.art}>
+<div class="zeile" data-wertzeile data-vergleich={vergleich?.art}>
   <span class="name">{name}</span>
   <span class="balken" aria-hidden="true">
     {#if wert.art === 'stufe'}
@@ -49,6 +49,14 @@
     grid-template-columns: minmax(8rem, auto) minmax(5rem, 1fr) minmax(6.5rem, auto);
     gap: var(--a3);
     align-items: center;
+  }
+  /* In einem Wertraster (Steckbrief) teilen sich alle Zeilen die Spalten, damit die Balken bündig stehen */
+  :global(.wertraster) > .zeile {
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+  }
+  :global(.wertraster) > .zeile .text {
+    text-align: right;
   }
   .name {
     color: var(--tinte-leise);

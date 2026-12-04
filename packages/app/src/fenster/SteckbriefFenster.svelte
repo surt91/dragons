@@ -173,10 +173,11 @@
             {/each}
             {#if sicht !== 'werte'}<Info von={sicht === 'art' ? 'artmass' : 'potenzial'} />{/if}
           </div>
-          <div class="werte">{#each ATTR as a (a)}<WertZeile name={attributName(a)} wert={info.attribute[a]} vergleich={vergleichFuer(a)} />{/each}</div>
-          <p class="klein leise">{WERTQUELLE[info.quellen.attribute] ?? WERTQUELLE['stufen']}</p>
-          <h3>Wesen und Zucht<Info von="wesen" /></h3>
-          <div class="werte">
+          <!-- ein Raster über Werte, Wesen und Zucht: alle Balken beginnen und enden auf derselben Linie -->
+          <div class="werte wertraster" data-wertraster>
+            {#each ATTR as a (a)}<WertZeile name={attributName(a)} wert={info.attribute[a]} vergleich={vergleichFuer(a)} />{/each}
+            <p class="klein leise">{WERTQUELLE[info.quellen.attribute] ?? WERTQUELLE['stufen']}</p>
+            <h3>Wesen und Zucht<Info von="wesen" /></h3>
             {#each WESEN as w (w)}<WertZeile name={attributName(w)} wert={info.wesen[w]} />{/each}
             {#each ZUCHT as z (z)}<WertZeile name={attributName(z)} wert={info.zucht[z]} />{/each}
           </div>
@@ -302,6 +303,14 @@
   .werte {
     display: grid;
     gap: 0.35rem;
+  }
+  /* Spalten für Name, Balken und Zahl über alle Zeilen (WertZeile ordnet sich als subgrid ein) */
+  .wertraster {
+    grid-template-columns: max-content minmax(5rem, 1fr) max-content;
+    column-gap: var(--a3);
+  }
+  .wertraster > :global(:not([data-wertzeile])) {
+    grid-column: 1 / -1;
   }
   .unterwegs {
     font-weight: 600;

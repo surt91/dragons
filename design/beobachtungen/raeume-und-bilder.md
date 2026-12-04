@@ -6,6 +6,8 @@ Raumbilder im Spiel: Maßstab, Requisiten in situ, Jahreszeiten, Platzhalter. Wi
 
 | Punkt | Quelle | Status | Idee |
 |---|---|---|---|
+| Porträts uneinheitlich freigestellt: `arenameister-bruno`, `schiessmeister-konrad`, `verband`, `zuechter-kaltfurt`, `zuechter-silberquell` tragen einen beigen Kasten als Hintergrund, die übrigen 19 sind freigestellt (`packages/app/src/raeume/bilder/portraets/`) | Abnahme-Aufnahmen 2026-12-04 | zur Abnahme | Kontaktbogen in `packages/app/screenshots/abnahme-1-0/`; wenn angleichen: Hintergrund freistellen |
+| Gründerwerkstatt: Die Großansicht eines Gründers ist auf dem Prüfbild `70q-werkstatt-grossansicht` leer (heller Rahmen ohne Drachen); unklar, ob Aufnahme zu früh oder Fehler | Abnahme-Aufnahmen 2026-12-04 | offen | im Devserver prüfen (`design/abnahme-1-0-devserver.md`, Punkt „Urschwinge & Keule“); bei Fehler beheben, sonst in der Oberflächenprüfung auf das gezeichnete Bild warten |
 | Sonnenwiese und Tor liegen als Sprites vor, die App hat dafür keine Logik; Box je Stall-Stufe nur im Export | Pipeline-Bericht | offen | – |
 | Wo Winterbilder fehlen, gleicht nur ein CSS-Filter an | App-Bericht | offen | fehlende Winterfassungen erzeugen |
 | Schnee- und Regenpartikel, Postbote als Figur fehlen | App-Bericht | offen | Phase 6 |

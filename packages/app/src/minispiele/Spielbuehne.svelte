@@ -67,13 +67,35 @@
     if (!schleife.pausiert) wurzel?.focus({ preventScroll: true });
   });
 
+  /** Leertaste, deren Druck das Spiel genommen hat: Ihr Loslassen darf keinen fokussierten Knopf mehr auslösen. */
+  let leertasteGenommen = false;
+
+  /**
+   * Tasten hört das Spiel fensterweit (Spieltest 10, Nr. 9): Ein Klick neben die Spielfläche (Info, Knopf, Rand)
+   * nimmt ihr sonst den Fokus. Nicht gemeint sind Eingabefelder und ein anderes Fenster über dem Spiel.
+   */
+  function gehoertDemSpiel(e: KeyboardEvent): boolean {
+    if (!wurzel || e.altKey || e.ctrlKey || e.metaKey) return false;
+    const ziel = e.target instanceof Element ? e.target : null;
+    if (ziel?.closest('input, textarea, select, [contenteditable="true"]')) return false;
+    if (!ziel || ziel === document.body || wurzel.contains(ziel)) return true;
+    const fenster = wurzel.closest('[role="dialog"]');
+    return !fenster || fenster.contains(ziel);
+  }
+
   function taste(e: KeyboardEvent, gedrueckt: boolean): void {
+    if (!gehoertDemSpiel(e)) return;
+    if (!gedrueckt && e.key === ' ' && leertasteGenommen) {
+      leertasteGenommen = false;
+      e.preventDefault();
+    }
     if (gedrueckt && (e.key === 'Escape' || e.key === 'p' || e.key === 'P')) {
       e.preventDefault();
       if (!e.repeat) schleife.umschalten();
       return;
     }
     ontaste?.(e, gedrueckt);
+    if (gedrueckt && e.key === ' ' && e.defaultPrevented) leertasteGenommen = true;
   }
 
   onMount(() => {
@@ -83,9 +105,16 @@
       if (document.hidden) schleife.pausieren();
     };
     const loesen = (): void => onloesen?.();
+    // In der Einfangphase, damit das Spiel vor den Tasten der App (Räume, Fenster) dran ist
+    const runter = (e: KeyboardEvent): void => taste(e, true);
+    const hoch = (e: KeyboardEvent): void => taste(e, false);
     document.addEventListener('visibilitychange', sichtbarkeit);
     window.addEventListener('blur', loesen);
+    window.addEventListener('keydown', runter, true);
+    window.addEventListener('keyup', hoch, true);
     return () => {
+      window.removeEventListener('keydown', runter, true);
+      window.removeEventListener('keyup', hoch, true);
       schleife.stoppen();
       if (aus) aus.laeuft = false;
       document.removeEventListener('visibilitychange', sichtbarkeit);
@@ -104,7 +133,7 @@
   </span>
 {/snippet}
 
-<!-- Spielfläche: nimmt Tastatureingaben entgegen (role=application). -->
+<!-- Spielfläche (role=application); die Tasten hört das Spiel fensterweit, siehe gehoertDemSpiel. -->
 <!-- svelte-ignore a11y_no_noninteractive_tabindex, a11y_no_noninteractive_element_interactions -->
 <div
   {...rest}
@@ -121,8 +150,6 @@
   aria-label={beschreibung}
   data-minispiel={minispiel}
   data-angehalten={schleife.angehalten ? 'ja' : undefined}
-  onkeydown={(e) => taste(e, true)}
-  onkeyup={(e) => taste(e, false)}
   onfocusout={(e) => {
     if (!wurzel?.contains(e.relatedTarget as Node | null)) onloesen?.();
   }}

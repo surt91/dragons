@@ -98,7 +98,7 @@ abschließbar und wird einzeln committet.
 
 ## B · Texte und Erklärungen
 
-- [ ] **B1 · Kinderstube: „bleibt in deiner Linie“ und „Schwerpunkte werden frei“ (Punkt 4).**
+- [x] **B1 · Kinderstube: „bleibt in deiner Linie“ und „Schwerpunkte werden frei“ (Punkt 4).**
   `KinderstubeFenster.svelte` Z. ~154–164. Ausformulieren, was es für den Spieler bedeutet: Linie = zählt weiter zu
   deiner Zucht (Stammbaum, eintragbar ins Zuchtbuch → Farbschläge, Rückdeckung); „Schwerpunkte werden frei“ = die
   Wochen-Zuwendung, die auf dieses Jungtier verteilt war, kann neu verteilt werden (nur zeigen, wenn es tatsächlich
@@ -114,7 +114,7 @@ abschließbar und wird einzeln committet.
   Drache und Veranstaltung nennen („Championpokal · Königliche Schau 3. Jahr · gewonnen von …“). Prüfen, ob der Kern den
   Anlass am Stück speichert (`kern/spiel/trophaeen.ts`); falls nicht, ableiten oder als Feld ergänzen
   (nach E1 ohne Migration). Gilt für alle Trophäen-Arten, nicht nur den Championpokal.
-- [ ] **B4 · Klauen statt Pfoten in der Schau (Punkt 9, Teil 1).** Pfoten-Symbole in `minispiele/schau/SchauSpiel.svelte`
+- [x] **B4 · Klauen statt Pfoten in der Schau (Punkt 9, Teil 1).** Pfoten-Symbole in `minispiele/schau/SchauSpiel.svelte`
   / `schau/zeichnen.ts` und Katalogtext durch Krallen ersetzen (gezeichnetes SVG-Symbol, kein Bild nötig).
 
 ## C · Umbauten an Abenteuern und Minispielen (Kern)

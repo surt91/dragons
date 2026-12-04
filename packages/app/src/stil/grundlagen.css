@@ -133,6 +133,7 @@
   --groesse-h2: 1.6rem;
   --groesse-h1: clamp(1.9rem, 1.4rem + 1.6vw, 2.6rem);
   --buch-mindesthoehe: 22rem; /* ein Buch ohne Inhalt bleibt ein Buch (Fenster der Art „buch“) */
+  --reiter-fensterhoehe: 42rem; /* feste Höhe eines Fensters mit Reitern (Auftraggeber 2026-12-04), höchstens die Bühne */
 
   /* ---- Abstände */
   --a1: 0.25rem;

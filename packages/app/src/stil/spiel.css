@@ -1264,11 +1264,15 @@ body.spiel-aktiv {
   margin: 0 0 0.9rem;
   border-bottom: 2px solid rgb(110 80 40 / 0.4);
 }
-/* Reiter stehen fest (Spieltest 10, Nr. 20): Ein Fenster mit Reitern hängt oben an der Fensterschicht statt nach
-   seiner Inhaltshöhe mittig zu stehen, so springt die Leiste beim Wechsel nicht. Liegt die Leiste direkt im Inhalt,
-   bleibt sie beim Scrollen oben stehen und nur der Inhalt darunter läuft (über den Innenabstand des Körpers hinweg). */
-.fenster:has(.fenster-inhalt .reiter[role='tablist']) {
-  align-self: flex-start;
+/* Reiter stehen fest (Spieltest 10, Nr. 20): Ein Fenster mit Reitern hat eine feste Höhe und bleibt mittig
+   (Auftraggeber 2026-12-04), so springt die Leiste beim Wechsel nicht; ein längerer Reiter scrollt im Körper, ein
+   kürzerer lässt unten Platz. Liegt die Leiste direkt im Inhalt, bleibt sie beim Scrollen oben stehen und nur der
+   Inhalt darunter läuft (über den Innenabstand des Körpers hinweg). */
+.fenster:not(.voll):has(.fenster-inhalt .reiter[role='tablist']) {
+  height: min(var(--reiter-fensterhoehe), 100%);
+}
+.fenster:not(.voll):has(.fenster-inhalt .reiter[role='tablist']) .fenster-koerper {
+  flex-grow: 1;
 }
 .fenster:not(.buch) .fenster-inhalt > .reiter[role='tablist'] {
   position: sticky;

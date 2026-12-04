@@ -6,11 +6,12 @@ Stand: 2026-12-04 (Block B der Notizen 10: Kinderstube-Texte, Training getrennt 
 
 ## Gerade in Arbeit
 
-- **B6 Erfahrung (2026-12-04):** Stufen, Laufbahn-Seite im Steckbrief, Lebensbuch-Eintrag und Meldung im Ergebnisfenster sind umgesetzt und committet (ADR 0040). Offen: Höchstwert der Erfahrung (`ERFAHRUNG.bonus`, heute 8 %, Vorschlag 12–15 %) per Langzeit-Probe festlegen, danach B6 abhaken.
+*(nichts)*
+
 
 ## Hier weitermachen
 
-0. **Nächster offener Punkt – Taskliste aus den Spieltest-Notizen 10 abarbeiten:** [Taskliste Notizen 10](taskliste-notes-10.md) Punkt für Punkt (E1, Block A und B1–B5 sind erledigt, B6 bis auf den Höchstwert der Erfahrung; dann Block C → D, je Task ein Commit, abhaken; Block B ist noch nicht gepusht). **Seit E1 laden Spielstände von vor dem 2026-12-04 nicht mehr (auch die eigenen des Auftraggebers); bis 1.0 können Formänderungen Stände erneut ungültig machen.** Entscheidungen des Auftraggebers vom 2026-12-03 stehen in den Tasks. Bildbedarf ist je Task markiert (🖥️ Bildserver / 🍌 Nano Banana); Bildserver-Tasks (D1, D2, D5, D6) möglichst gebündelt, wenn der Rechenserver an ist.
+0. **Nächster offener Punkt – Taskliste aus den Spieltest-Notizen 10 abarbeiten:** [Taskliste Notizen 10](taskliste-notes-10.md) Punkt für Punkt (E1, Block A und Block B mit B5 und B6 sind erledigt, Block B ist noch nicht gepusht; weiter mit Block C → D, je Task ein Commit, abhaken; Block B ist noch nicht gepusht). **Seit E1 laden Spielstände von vor dem 2026-12-04 nicht mehr (auch die eigenen des Auftraggebers); bis 1.0 können Formänderungen Stände erneut ungültig machen.** Entscheidungen des Auftraggebers vom 2026-12-03 stehen in den Tasks. Bildbedarf ist je Task markiert (🖥️ Bildserver / 🍌 Nano Banana); Bildserver-Tasks (D1, D2, D5, D6) möglichst gebündelt, wenn der Rechenserver an ist.
 0b. **Taskliste aus der optischen Abnahme (2026-12-04):** [Taskliste Abnahme 1.0](taskliste-abnahme-1-0.md) (Blöcke F–I) neben bzw. nach den Notizen 10; die Bildliste ist bis auf diese Tasks und Abschnitt 9 (Kampf, später) abgenommen.
 1. **Spieltest, Sichtprüfung & Abnahme vor 1.0:** zwei Listen (Stand 2026-12-04): im Spiel zu prüfen mit Direktlinks in [Abnahme im Devserver](abnahme-1-0-devserver.md); optisch mit eingebetteten Aufnahmen in `packages/app/screenshots/abnahme-1-0/README.md` (nur lokal; am 2026-12-04 durchgesehen, Befunde in der Taskliste Abnahme 1.0). Offen ist noch die Devserver-Liste. Titelvorschläge in [Titelideen](titelideen.md).
 2. **Nacharbeiten & Abschluss:** Befunde aus dem Spieltest umsetzen, endgültigen Spieltitel & Veröffentlichung klären und danach den abschließenden **Firefox-Prüflauf** (`./werkzeuge/abschluss.sh --firefox`) fahren.

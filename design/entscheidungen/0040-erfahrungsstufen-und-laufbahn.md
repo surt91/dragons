@@ -24,11 +24,13 @@ besten Disziplin etwa +5 %. Zu sehen war sie nur als Zahlenzeile im Steckbrief (
    Siege; die rohe Zahl nur im Hinweis der Zeile), frühere Titel und die Wettbewerbe.
 4. **Steckbrief und Lebensbuch:** Der Steckbrief zeigt, wer der Drache ist (Werte, Wesen, Bindung, Eigenheiten); die
    Zeilen zu Erfahrung und Techniken stehen jetzt auf der Laufbahn. Das Lebensbuch ist reine Chronik.
-5. **Höchstwert:** bleibt vorerst bei 8 %. Angehoben (etwa auf 12–15 %) wird er erst nach einer Langzeit-Probe.
+5. **Höchstwert 15 %** (Auftraggeber 2026-12-04, ohne eigene Probe): `ERFAHRUNG.bonus` steigt von 0,08 auf 0,15. Er gilt für
+   eigene Drachen wie für Gegner (derselbe `erfahrungsFaktor`).
 
 ## Konsequenzen
 
-- Erfahrung wird als Fortschritt sichtbar, ohne dass sich ihre Wirkung sprunghaft ändert; die Balance bleibt bis zur
-  Probe unverändert.
+- Erfahrung wird als Fortschritt sichtbar, ohne dass sich ihre Wirkung sprunghaft ändert. Ein erfahrener Drache gewinnt
+  gegen einen gleich begabten Neuling deutlicher; weil die Gegner denselben Faktor tragen, verschiebt sich die Leiter
+  der Ligen nur wenig. Die nächste Balancing-Runde misst es mit.
 - Das Lebensbuch bekommt bis zu vier Einträge je Disziplin und Drache dazu.
 - Das Ergebnisfenster meldet einen Aufstieg durch einen Start („Jetzt routiniert im Rennen“, `StartErgebnis.neueStufe`); Aufstiege aus Training, Technik-Tagen und Ausflügen stehen nur im Lebensbuch.

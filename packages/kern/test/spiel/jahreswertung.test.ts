@@ -43,7 +43,8 @@ describe('Jahreswertung der Gestüte (ADR 0013)', () => {
         expect(gesamt).toBeGreaterThanOrEqual(8 * summe);
         expect(gesamt).toBeLessThanOrEqual(8 * (summe + 3));
       } else {
-        expect(gesamt).toBeGreaterThan(8 * summe);
+        // mindestens 8 Veranstaltungen; die zusätzlichen Artklassen punkten nur, wenn kein Gastgestüt sie gewinnt
+        expect(gesamt).toBeGreaterThanOrEqual(8 * summe);
         expect(gesamt).toBeLessThanOrEqual(4 * summe + 4 * 3 * summe);
       }
       // Höchstens ein Platz je Festtag und Gestüt.

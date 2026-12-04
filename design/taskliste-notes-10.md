@@ -135,7 +135,7 @@ abschließbar und wird einzeln committet.
   5. **Texte und Doku:** Katalog `futterplan` und `training`, `systeme/aufzucht.md`, ADR (Training getrennt vom Futter).
   6. **Prüfen:** Langzeit-Probe auf dem Rechenserver, weil mit der Vorgabe künftig fast jeder Drache trainiert (Ligen,
      Siegquoten, Futterkosten); Durchspieltest und Oberflächenprüfung der betroffenen Fenster.
-- [ ] **B6 · Erfahrung spürbar machen und im Lebensbuch zeigen (Nachtrag Auftraggeber 2026-12-04).** *Entscheidung:
+- [x] **B6 · Erfahrung spürbar machen und im Lebensbuch zeigen (Nachtrag Auftraggeber 2026-12-04).** *Entscheidung:
   vor 1.0 umsetzen.* Heute hebt Erfahrung (0–100 je Disziplin) den Basiswert um höchstens 8 % (`ERFAHRUNG.bonus`,
   `daten/drachenleben.ts`); gemessen sind nach zwei bis drei Jahren etwa +5 %. Zu sehen ist sie nur als Zahlenzeile im
   Steckbrief und als „Erfahrung +x“ im Ergebnisfenster. Vorschlag (abzunehmen):
@@ -148,7 +148,7 @@ abschließbar und wird einzeln committet.
   4. **Steckbrief** zeigt Stufen statt roher Zahlen; Ergebnisfenster meldet einen Stufenaufstieg. Katalog `erfahrung`
      mit Stufen und Wirkung; `systeme/drachenleben.md` (Laufbahn und Erfahrung) nachziehen.
   Reihenfolge: nach B5, weil beide den Wochenlauf und das Lebensbuch berühren.
-  *Stand 2026-12-04: Punkte 1, 3 und 4 umgesetzt (ADR 0040: Stufen Neuling bis Gestanden, `mitErfahrung` mit Lebensbuch-Eintrag, Laufbahn im Lebensbuch, Stufen im Steckbrief). Das Ergebnisfenster meldet einen Aufstieg durch einen Start. Auf Wunsch des Auftraggebers stehen Training, Techniken, Erfahrung und Wettbewerbe auf einer eigenen Seite „Laufbahn“ im Steckbrief. Offen: Höchstwert nach Langzeit-Probe (Punkt 2).*
+  *Stand 2026-12-04: Punkte 1, 3 und 4 umgesetzt (ADR 0040: Stufen Neuling bis Gestanden, `mitErfahrung` mit Lebensbuch-Eintrag, Laufbahn im Lebensbuch, Stufen im Steckbrief). Das Ergebnisfenster meldet einen Aufstieg durch einen Start. Auf Wunsch des Auftraggebers stehen Training, Techniken, Erfahrung und Wettbewerbe auf einer eigenen Seite „Laufbahn“ im Steckbrief. Höchstwert auf Wunsch des Auftraggebers direkt 15 % (2026-12-04).*
 
 ## C · Umbauten an Abenteuern und Minispielen (Kern)
 

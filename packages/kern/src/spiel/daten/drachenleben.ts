@@ -356,7 +356,7 @@ export const VORLIEBEN_PRAEGUNG = {
 export const ERFAHRUNG = {
   max: 100,
   /** Basiswert · (1 + bonus · Erfahrung/100). */
-  bonus: 0.08,
+  bonus: 0.15,
   /** Zuwachs je Start; abnehmend mit (1 − Erfahrung/100). */
   jeStart: 3,
   /** Zusätzlich nach Platz 1, 2, 3. */

@@ -39,7 +39,7 @@ Stand 2026-11-07, Zahlen in `packages/kern/src/spiel/daten/wettbewerb.ts`, Probe
 - **Schau:** In einer Artklasse treten nur starke Vertreter dieser Art an. Die offene Klasse zieht Schau-Spezialisten aller Arten an und ist etwas stärker.
 - **Rennen:** Dorfrennen haben ein gemischtes Feld; Regionalrennen locken Rennspezialisten an, vor allem Wyvern.
 - **Die Liga bestimmt die Stärke:** wie gut die Rivalen ihre Tiere halten, wie erfahren diese sind und wie gut ihre Coaches sind. In der Dorfliga gewinnt ein guter Drache oft, aber nicht immer; die Regionalliga ist stärker und ausgeglichener, die Königliche Liga noch einmal stärker.
-- **NPCs haben wie eigene Drachen Erfahrung** (bis +8 % Basiswert) und eine Bindungsstufe. Bindungsboni sind bei ihnen aber nur gelegentlich (im Dorf etwa jeder vierte NPC, regional mehr als die Hälfte).
+- **NPCs haben wie eigene Drachen Erfahrung** (bis +15 % Basiswert, `ERFAHRUNG.bonus`) und eine Bindungsstufe. Bindungsboni sind bei ihnen aber nur gelegentlich (im Dorf etwa jeder vierte NPC, regional mehr als die Hälfte).
 - Die Garantie gilt auch gegen NPCs: Ihre Bindung verschiebt ebenfalls nur die Obergrenze des Korridors.
 - **Tagesform der Gegner:** verborgen, etwa ± 3 % ([ADR 0014](../entscheidungen/0014-ein-selbst-gefuehrter-start-je-veranstaltung.md)). Die Startaussicht rechnet ohne sie.
 - Die Rivalen-Simulation bleibt einfach: Die Werte stehen in einer Tabelle je Art, statt dass die Rivalen wirklich züchten ([Wirtschaft](wirtschaft-und-progression.md#rivalen)).
@@ -78,7 +78,7 @@ So zahlt niemand blind Startgebühren für aussichtslose Starts. Die Einschätzu
 
 ### Erfahrung und Bindung
 
-- **Erfahrung** in der Disziplin hebt den Basiswert um bis zu +8 %. Ein erfahrener Veteran schlägt einen gleich begabten Neuling, aber keinen deutlich besser veranlagten ([Laufbahn](drachenleben.md#laufbahn-und-erfahrung)).
+- **Erfahrung** in der Disziplin hebt den Basiswert um bis zu +15 % (`ERFAHRUNG.bonus`, ADR 0040). Ein erfahrener Veteran schlägt einen gleich begabten Neuling, aber keinen deutlich besser veranlagten ([Laufbahn](drachenleben.md#laufbahn-und-erfahrung)).
 - **Techniken** der besonderen Tage heben den Basiswert in ihrem Anwendungsfall (`TECHNIK.bonus`, [ADR 0013](../entscheidungen/0013-zeit-im-fluss-saisonkalender-und-halte.md)). **Meistertechniken** ändern stattdessen einen sichtbaren Stellwert der Handhabung im Minispiel, auf jeder Strecke und Bahn ihrer Disziplin; Bezugsläufe, Personal und Assistenz rechnen mit denselben Werten ([ADR 0022](../entscheidungen/0022-trainingsplatz-und-meistertechniken.md)). Gegner haben keine Techniken.
 - **Bindung erweitert den Korridor nach oben:** Ein Drache, der seinem Züchter vertraut, setzt Kommandos besser um. Ab der Stufe „Verbunden“ steigt `o` um 2 Prozentpunkte, bei „Seelenband“ um 4. Scheue Drachen setzen Kommandos unzuverlässig um ([Bindung](drachenleben.md#bindung)). Im Wettbewerb wächst die Bindung nur durch den selbst geführten Start.
 - **Eigenheiten** verschieben einzelne Starts leicht (z. B. „Angeber“, „Lampenfieber“).

@@ -240,7 +240,7 @@ export interface Drache {
   readonly uebergewicht: number;
   /** Präsentationsschliff aus dem Schautraining (0–1). */
   readonly praesentation: number;
-  /** Erfahrung je Disziplin (0–100): Basiswert · (1 + 0,08 · Erfahrung/100). */
+  /** Erfahrung je Disziplin (0–100): Basiswert · (1 + `ERFAHRUNG.bonus` · Erfahrung/100). */
   readonly erfahrung: Readonly<Record<Disziplin, number>>;
   /** 2–3 Eigenheiten, festgelegt beim Übergang zum Halbstarken (vorher leer). */
   readonly eigenheiten: readonly Eigenheit[];

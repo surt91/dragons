@@ -13,7 +13,7 @@ import {
 } from '../../src/index.ts';
 import { erzeugeWildDrache } from '../../src/spiel/erzeugung.ts';
 import { standardErbgang } from '../../src/spiel/standard.ts';
-import { GEN_KATALOG, erbweise, titelName } from '../../src/index.ts';
+import { ERFAHRUNG, GEN_KATALOG, erbweise, titelName } from '../../src/index.ts';
 import { OHNE_GRAD, aendereDrache, fuegeTierHinzu, leeresGestuet, tiefFrieren } from './hilfen.ts';
 
 /** Erste Woche ab `ab` mit einer Veranstaltung der Disziplin. */
@@ -314,13 +314,13 @@ describe('Basiswert und Korridor', () => {
     expect(KORRIDOR.schau).toEqual({ u: 0.12, o: 0.12 });
   });
 
-  it('Erfahrung hebt den Basiswert um bis zu 8 %, Stimmung wirkt spürbar auf die Tagesform', () => {
+  it('Erfahrung hebt den Basiswert um bis zu ERFAHRUNG.bonus, Stimmung wirkt spürbar auf die Tagesform', () => {
     const { s, ids, v } = rennstall();
     const d = s.drachen[ids[0]!]!;
     const b0 = basiswert({ ...d, erfahrung: { schau: 0, rennen: 0, zielschiessen: 0, kampf: 0 } }, v, s.woche);
     const b100 = basiswert({ ...d, erfahrung: { schau: 0, rennen: 100, zielschiessen: 100, kampf: 100 } }, v, s.woche);
-    expect(b100.erfahrung).toBeCloseTo(1.08, 9);
-    expect(b100.basiswert / b0.basiswert).toBeCloseTo(1.08, 2);
+    expect(b100.erfahrung).toBeCloseTo(1 + ERFAHRUNG.bonus, 9);
+    expect(b100.basiswert / b0.basiswert).toBeCloseTo(1 + ERFAHRUNG.bonus, 2);
     const missmutig = basiswert({ ...d, stimmung: 'missmutig' }, v, s.woche).basiswert;
     const uebermuetig = basiswert({ ...d, stimmung: 'uebermuetig' }, v, s.woche).basiswert;
     const ruhig = basiswert({ ...d, stimmung: 'ruhig' }, v, s.woche).basiswert;
@@ -749,7 +749,8 @@ describe('NPC-Felder (Rivalen-Gestüte, aus dem Standard abgeleitet)', () => {
     // Schau: aus dem Idealwert der Art abgeleitet (Anteil je Liga · Erfahrung).
     const schau = kennzahlen('koeniglich', 'schau').mittel;
     expect(schau / (schauIdealwert('funkendrache') * NPC_FELD.koeniglich.schau.mittel)).toBeGreaterThan(1.02);
-    expect(schau / (schauIdealwert('funkendrache') * NPC_FELD.koeniglich.schau.mittel)).toBeLessThan(1.09);
+    // Obergrenze: die Erfahrung der Gegner (bis `ERFAHRUNG.bonus`, ADR 0040)
+    expect(schau / (schauIdealwert('funkendrache') * NPC_FELD.koeniglich.schau.mittel)).toBeLessThan(1 + ERFAHRUNG.bonus);
     // Gut gehaltene Wild-Funkendrachen (Glanz 0,9, Präsentation 0,5, ohne Erfahrung).
     const z = erzeugeZufall(31);
     const wild = Array.from({ length: 80 }, (_, i) => ({

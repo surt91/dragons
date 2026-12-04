@@ -704,11 +704,12 @@ describe('Szenen aus dem Spielstand', () => {
     const hintergruende = new Set<string>();
     for (const s of [start, ruhe, nest]) {
       const sz = szeneFuer('box', s, a!.id);
-      hintergruende.add(sz.hintergrund.replace(/-(fruehling|sommer|herbst|winter)$/, ''));
-      const rahmen = sz.objekte.find((o) => o.id === 'rahmen')!;
+      hintergruende.add(JSON.stringify(sz.hintergrund).replace(/-(fruehling|sommer|herbst|winter)/g, ''));
+      const rahmen = sz.objekte.find((o) => o.id === 'rahmen');
+      if (rahmen?.art !== 'bild' || rahmen.h === undefined) throw new Error('Rahmen fehlt');
       const portraet = sz.objekte.find((o) => o.id === 'portraet');
       if (portraet?.art !== 'drache' || !portraet.portraet) throw new Error('Porträt fehlt');
-      const { innen } = bilderrahmen(rahmen.x, rahmen.y, rahmen.h!);
+      const { innen } = bilderrahmen(rahmen.x, rahmen.y, rahmen.h);
       const p = portraet.portraet;
       expect(portraet.x - p.breite / 2).toBeGreaterThanOrEqual(innen.x0 - 0.01);
       expect(portraet.x + p.breite / 2).toBeLessThanOrEqual(innen.x1 + 0.01);
@@ -716,7 +717,7 @@ describe('Szenen aus dem Spielstand', () => {
       expect(portraet.y).toBeLessThanOrEqual(innen.y1 + 0.01);
       // die lichte Weite liegt im gezeichneten Rahmen (das Bild wird nur über die Höhe gesetzt)
       const g = bild('requisiten/bilderrahmen');
-      const rb = (rahmen.h! * g.breite) / g.hoehe;
+      const rb = (rahmen.h * g.breite) / g.hoehe;
       expect(innen.x0).toBeGreaterThan(rahmen.x - rb / 2);
       expect(innen.x1).toBeLessThan(rahmen.x + rb / 2);
     }

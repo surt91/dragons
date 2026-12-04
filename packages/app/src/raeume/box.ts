@@ -8,7 +8,7 @@ import { type Drache, ehrentitel, lebensphase, pokale, schonungsGrund, sichtbare
 import { fenster, zumRaum, type RaumId } from '../lib/fenster.ts';
 import { BOX_NEST, BOX_STALL, BOX_VARIANTEN, BOX_WIESE } from './daten/box.ts';
 import {
-  anker, boxGrenzen, drachenAussehen, flaeche, futterName, grundSzene, kurzname, massstabFuer, requisite, stimmungName,
+  anker, bilderrahmen, boxGrenzen, drachenAussehen, flaeche, futterName, grundSzene, kurzname, massstabFuer, requisite, stimmungName,
   trogFutter,
 } from './hilfen.ts';
 import { bild, gibtBild } from './bilder.ts';
@@ -75,12 +75,14 @@ export function aufbauenBox(k: RaumKontext, v: Variante): Szene {
   });
 
   // Porträt im Rahmen
+  // Porträt im Rahmen, in dessen lichter Weite (Spieltest 10, Nr. 3)
   const pa = anker(v, 'portraet');
-  const pb = pa.b ?? 230, ph = pa.h ?? 270;
-  objekte.push(requisite({ id: 'rahmen', anker: 'portraet', x: pa.x, y: pa.y, z: 5, schatten: false }, { typ: 'rahmen' }, pb, ph, 'requisiten/bilderrahmen'));
+  const rahmen = bilderrahmen(pa.x, pa.y, pa.h ?? 270);
+  const { innen } = rahmen;
+  objekte.push(requisite({ id: 'rahmen', anker: 'portraet', x: pa.x, y: pa.y, z: 5, schatten: false }, { typ: 'rahmen' }, rahmen.b, rahmen.h, 'requisiten/bilderrahmen'));
   objekte.push({
-    art: 'drache', id: 'portraet', anker: 'portraet', drachenId: d.id, aussehen: drachenAussehen(s, d.id), pose: 'stehend', x: pa.x, y: pa.y - ph * 0.1, z: 6,
-    massstab: 1, portraet: { breite: pb * 0.76, hoehe: ph * 0.76 }, schatten: false,
+    art: 'drache', id: 'portraet', anker: 'portraet', drachenId: d.id, aussehen: drachenAussehen(s, d.id), pose: 'stehend',
+    x: (innen.x0 + innen.x1) / 2, y: innen.y1, z: 6, massstab: 1, portraet: { breite: innen.x1 - innen.x0, hoehe: innen.y1 - innen.y0 }, schatten: false,
     hotspot: { text: `Porträt von ${name} – Steckbrief`, aktion: fenster({ art: 'steckbrief', drachenId: d.id }), zeiger: 'ansehen' },
   });
 

@@ -15,7 +15,7 @@ import type { HintergrundBild, Variante } from '../typen.ts';
 
 const GEGENSTAENDE = {
   schild: { x: 518, y: 70 },
-  portraet: { x: 1370, y: 450, b: 230, h: 270 },
+  portraet: { x: 1370, y: 450, h: 270 },
   pergament: { x: 1026, y: 380, b: 118, h: 150 },
   sattel: { x: 1026, y: 590, b: 170, h: 130 },
   buerste: { x: 1250, y: 872, b: 150, h: 66 },
@@ -41,7 +41,7 @@ const GEGENSTAENDE_STALL = {
   schild: { x: 800, y: 118 },
   // in situ gezeichnet (werkzeuge/raeume/insitu.py, box-*), in der Größe ihres Platzes: An der Rückwand (0,58-fach,
   // Mensch dort ≈ 133 px) misst das Bild ≈ 1,5 m, der Sattel auf dem Bock ≈ 1,2 m, vorn der Ball ≈ 0,6 m
-  portraet: { x: 472, y: 439, b: 95, h: 116 },
+  portraet: { x: 472, y: 439, h: 116 },
   pergament: { x: 1453, y: 494, b: 52, h: 95 },
   sattel: { x: 1256, y: 620, b: 116, h: 119 },
   buerste: { x: 119, y: 409, b: 76, h: 50 },
@@ -84,7 +84,7 @@ export const BOX_NEST: Variante = {
 /** Unterstand auf der Sonnenwiese (Bearbeitung der Stall-Box): Porträt und Steckbrief an der Rückwand, Bürste auf dem Brett. */
 const GEGENSTAENDE_WIESE = {
   schild: { x: 815, y: 118 },
-  portraet: { x: 520, y: 450, b: 95, h: 116 },
+  portraet: { x: 520, y: 450, h: 116 },
   pergament: { x: 1062, y: 492, b: 52, h: 95 },
   sattel: { x: 1322, y: 662, b: 116, h: 119 },
   buerste: { x: 290, y: 377, b: 76, h: 50 },

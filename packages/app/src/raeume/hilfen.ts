@@ -5,6 +5,7 @@ import {
 } from '@drachen/kern';
 import type { RaumId } from '../lib/fenster.ts';
 import { bild, gibtBild } from './bilder.ts';
+import { RAHMEN } from './daten/trophaeenzimmer.ts';
 import { drachenMassstab } from './drachenmassstab.ts';
 import { rechteck } from './geometrie.ts';
 import type { Anker, HintergrundBild, Objekt, Polygon, Requisit, RequisitObjekt, Szene, Variante } from './typen.ts';
@@ -91,6 +92,26 @@ export function requisite(
 ): Objekt {
   if (bild && gibtBild(bild)) return { ...basis, art: 'bild', bild, h };
   return { ...basis, art: 'requisit', requisit, b, h, platzhalter: true };
+}
+
+/** Lichte Weite eines Rahmens auf der Bühne (Rechteck, in dem das Bild darin bleibt). */
+export interface LichteWeite {
+  readonly x0: number;
+  readonly y0: number;
+  readonly x1: number;
+  readonly y1: number;
+}
+
+/**
+ * Gemalter Bilderrahmen (`requisiten/bilderrahmen`) mit Fußpunkt (ax, ay) und Höhe h: Breite nach dem Bild (es wird
+ * nur über die Höhe gesetzt) und lichte Weite nach `RAHMEN.innen`. Gilt für die Erinnerungswand wie für das Porträt
+ * in der Box.
+ */
+export function bilderrahmen(ax: number, ay: number, h: number): { b: number; h: number; innen: LichteWeite } {
+  const e = gibtBild('requisiten/bilderrahmen') ? bild('requisiten/bilderrahmen') : null;
+  const b = e ? (h * e.breite) / e.hoehe : (h * RAHMEN.b) / RAHMEN.h;
+  const [u0, v0, u1, v1] = RAHMEN.innen;
+  return { b, h, innen: { x0: ax - b / 2 + u0 * b, x1: ax - b / 2 + u1 * b, y0: ay - h + v0 * h, y1: ay - h + v1 * h } };
 }
 
 // ------------------------------------------------------------------ Texte

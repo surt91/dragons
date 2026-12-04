@@ -20,7 +20,7 @@ import { bild, erstesBild, gibtBild } from './bilder.ts';
 import {
   ABSCHNITTE, RAHMEN, RAND, TROPHAEENZIMMER_VARIANTEN, feldRechteck, gibtAbschnitt, zimmerVariante,
 } from './daten/trophaeenzimmer.ts';
-import { anker, anzahl, drachenAussehen, flaeche, grundSzene, requisite } from './hilfen.ts';
+import { type LichteWeite, anker, anzahl, bilderrahmen, drachenAussehen, flaeche, grundSzene, requisite } from './hilfen.ts';
 import { PLAKETTE_FLAECHE, erinnerungAnsicht, stueckAnsicht, stueckMass, stueckText } from './trophaeen.ts';
 import type { Anker, Flaeche, Hotspot, Objekt, RaumDef, RaumKontext, Szene, Variante } from './typen.ts';
 
@@ -97,15 +97,13 @@ export function stueckObjekt(
 
 /** Größe eines Rahmens auf der Bühne (Breite aus dem gemalten Bild bei der Höhe `RAHMEN.h`). */
 export function rahmenGroesse(): { b: number; h: number } {
-  const e = gibtBild('requisiten/bilderrahmen') ? bild('requisiten/bilderrahmen') : null;
-  return { b: e ? (RAHMEN.h * e.breite) / e.hoehe : RAHMEN.b, h: RAHMEN.h };
+  const { b, h } = bilderrahmen(0, 0, RAHMEN.h);
+  return { b, h };
 }
 
 /** Lichte Weite eines Rahmens mit der Unterkante-Mitte (ax, ay): x0, y0, x1, y1 in Bühnenpixeln. */
-export function rahmenInnen(ax: number, ay: number): { x0: number; y0: number; x1: number; y1: number } {
-  const { b, h } = rahmenGroesse();
-  const [u0, v0, u1, v1] = RAHMEN.innen;
-  return { x0: ax - b / 2 + u0 * b, x1: ax - b / 2 + u1 * b, y0: ay - h + v0 * h, y1: ay - h + v1 * h };
+export function rahmenInnen(ax: number, ay: number): LichteWeite {
+  return bilderrahmen(ax, ay, RAHMEN.h).innen;
 }
 
 /** Ein Rahmen mit seiner Erinnerung: gemalter Bilderrahmen, darin – in der lichten Weite – das Bildnis bzw. das Bild der Art. */

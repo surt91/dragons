@@ -14,7 +14,7 @@ import { HOF } from '../src/raeume/daten/hof.ts';
 import { LABOR_GERAETE } from '../src/raeume/labor.ts';
 import { ueberlappungen } from '../src/raeume/ebenen.ts';
 import { type Rechteck, objektRahmen, polygonRahmen } from '../src/raeume/geometrie.ts';
-import { ankerReihe, personalFigur } from '../src/raeume/hilfen.ts';
+import { ankerReihe, bilderrahmen, personalFigur } from '../src/raeume/hilfen.ts';
 import { gebaeudeBild } from '../src/lib/trainingsplatz.ts';
 import { boxtuerZustand, jungtierTuerHoehe } from '../src/raeume/stall.ts';
 import { tuerHoehe } from '@drachen/darstellung';
@@ -695,6 +695,32 @@ describe('Szenen aus dem Spielstand', () => {
     expect(objekteArt(sz, 'drache').map((o) => o.id)).toEqual([`drache-${d.id}`, 'portraet']);
     for (const g of ['pergament', 'buerste', 'ball', 'sattel', 'lebensbuch', 'trog']) expect(ids(sz)).toContain(g);
     expect(objekteArt(szeneFuer('box', start, 'D999'), 'drache')).toHaveLength(0);
+  });
+
+  it('Box: das Porträt bleibt in allen drei Varianten in der lichten Weite des Rahmens', () => {
+    const [a] = stallDrachen(start);
+    const ruhe: Spielstand = { ...start, drachen: { ...start.drachen, [a!.id]: { ...a!, status: 'ruhestand' } } };
+    const nest: Spielstand = { ...start, drachen: { ...start.drachen, [a!.id]: { ...a!, kinderstube: true } } };
+    const hintergruende = new Set<string>();
+    for (const s of [start, ruhe, nest]) {
+      const sz = szeneFuer('box', s, a!.id);
+      hintergruende.add(sz.hintergrund.replace(/-(fruehling|sommer|herbst|winter)$/, ''));
+      const rahmen = sz.objekte.find((o) => o.id === 'rahmen')!;
+      const portraet = sz.objekte.find((o) => o.id === 'portraet');
+      if (portraet?.art !== 'drache' || !portraet.portraet) throw new Error('Porträt fehlt');
+      const { innen } = bilderrahmen(rahmen.x, rahmen.y, rahmen.h!);
+      const p = portraet.portraet;
+      expect(portraet.x - p.breite / 2).toBeGreaterThanOrEqual(innen.x0 - 0.01);
+      expect(portraet.x + p.breite / 2).toBeLessThanOrEqual(innen.x1 + 0.01);
+      expect(portraet.y - p.hoehe).toBeGreaterThanOrEqual(innen.y0 - 0.01);
+      expect(portraet.y).toBeLessThanOrEqual(innen.y1 + 0.01);
+      // die lichte Weite liegt im gezeichneten Rahmen (das Bild wird nur über die Höhe gesetzt)
+      const g = bild('requisiten/bilderrahmen');
+      const rb = (rahmen.h! * g.breite) / g.hoehe;
+      expect(innen.x0).toBeGreaterThan(rahmen.x - rb / 2);
+      expect(innen.x1).toBeLessThan(rahmen.x + rb / 2);
+    }
+    expect(hintergruende.size).toBe(3);
   });
 
   it('Szenen sind deterministisch (keine flackernden Posen)', () => {

@@ -45,6 +45,8 @@
       return null;
     }
   });
+  /** Schwerpunkte, die beim Abgeben dieses Jungtiers für andere Drachen frei werden. */
+  const schwerpunkteFrei = $derived(sicht ? `${anzahl(sicht.schwerpunkte.length, 'Schwerpunkt wird', 'Schwerpunkte werden')} für andere frei` : '');
   let verkaufFragen = $state(false);
   const STUFE = { erfuellt: { zeichen: '✓', text: 'erfüllt' }, nah: { zeichen: '≈', text: 'nah' }, abweichend: { zeichen: '✗', text: 'weicht ab' } } as const;
 
@@ -151,8 +153,9 @@
         <ul class="klein">
           <li>Erlös <strong>{formatGold(tier.vermittlungspreis)}</strong></li>
           {#if zuchtRuf(s, VERMITTLUNG.ruf).ruf > 0}<li><strong>Ruf +{zuchtRuf(s, VERMITTLUNG.ruf).ruf}</strong></li>{:else}<li>kein Ruf<Info von="rufZucht" />: {zuchtRufText(s)}</li>{/if}
-          <li><strong>bleibt in deiner Linie</strong>, Zuchtbuch für {ZUCHTBUCH.gebuehrJeJahr} Gold im Jahr</li>
-          <li>seine Schwerpunkte werden frei</li>
+          <li><strong>zählt weiter zu deiner Zucht</strong><Info von="linie" /></li>
+          <li>eintragbar ins Zuchtbuch<Info von="zuchtbuch" />: {ZUCHTBUCH.gebuehrJeJahr} Gold im Jahr</li>
+          {#if sicht.schwerpunkte.length > 0}<li>{schwerpunkteFrei}<Info von="schwerpunkt" /></li>{/if}
         </ul>
         <Aktionsknopf art="leise" grund={tier.vermittlungGrund} onclick={() => vermitteln(d.id, kurzname(d))}><Piktogramm name="person" /> Vermitteln</Aktionsknopf>
       </article>
@@ -160,8 +163,8 @@
         <h4><Piktogramm name="waage" /> Beim Händler verkaufen<Info von="verkaufen" /></h4>
         <ul class="klein">
           <li>Erlös <strong>{formatGold(tier.verkaufspreis)}</strong></li>
-          <li><strong>verlässt deine Linie</strong></li>
-          <li>seine Schwerpunkte werden frei</li>
+          <li><strong>zählt nicht mehr zu deiner Zucht</strong><Info von="linie" /></li>
+          {#if sicht.schwerpunkte.length > 0}<li>{schwerpunkteFrei}<Info von="schwerpunkt" /></li>{/if}
         </ul>
         {#if verkaufFragen}
           <span class="reihe" role="group" aria-label="Verkauf bestätigen">

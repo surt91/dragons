@@ -125,8 +125,8 @@ abschließbar und wird einzeln committet.
   1. **Kern:** Training als eigene Angabe am Drachen (`training: Disziplin | null`), `Plan` nur noch Futter; nach E1
      ohne Migration. Wochenlauf (`entwickleDrache`), `trainingsstand`, Versorgung (Mehrbedarf `trainingsBedarf` aus der
      Angabe am Drachen) und Rivalen/Vorführstände nachziehen. Neue Aktion zum Setzen samt `pruefe…`.
-  2. **Vorgabe:** Ein Drache, der erwachsen wird, trainiert von selbst die Disziplin mit seinem größten Potenzial, bis
-     der Spieler etwas anderes wählt (abzunehmen). Schlüpflinge trainieren nicht, Jungdrachen halb wie heute.
+  2. **Freischalten:** *Auftraggeber 2026-12-04: kein Vorgabe-Training, ab Werk „Kein Training“; eine Disziplin ist
+     erst mit ihrer Anlage wählbar.* Schlüpflinge trainieren nicht, Jungdrachen halb wie heute.
   3. **Futterpläne** ohne Training umbenennen (etwa „Kraftfutter“, „Glanzfutter“, „Feuerfutter“ statt „Renntraining“
      usw., `START_PLAENE` in `neues-spiel.ts`); Futterplan-Fenster und Plan-Editor ohne Trainingsfeld.
   4. **Oberfläche:** Im Fenster „Training“ (Trainingstafel am Trainingsplatz, Pinnwand, Menü) je Drache die Disziplin

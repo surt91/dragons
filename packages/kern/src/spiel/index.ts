@@ -228,7 +228,7 @@ export { markiereGelesen, markiereAlleGelesen, ungelesenePost, raeumeEinladungen
 export { POST_MAX, ZEITRAUM_BRIEFE_MAX, EINLADUNG_AUFBEWAHREN_WOCHEN, BRIEF_ANREDE, BRIEF_TON, AMTLICHER_GRUSS, type BriefAnredeArt } from './daten/post.ts';
 export {
   versorgung, legePlanAn, aenderePlan, weisePlanZu, setzeStandardplan, entfernePlan, trainingsFaktor,
-  vorgabeDisziplin, trainingsDisziplin, pruefeTrainingswahl, waehleTraining,
+  trainingsDisziplin, anlagenGrund, pruefeTrainingswahl, waehleTraining,
   type Versorgung, type PlanEingabe,
 } from './aufzucht.ts';
 export {

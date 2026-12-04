@@ -34,7 +34,7 @@ import {
   type Spielstand, Spielfehler, type Streckenprofil, type TrainingsWahl, type Zielbahn,
 } from './typen.ts';
 import { einsatzGrund } from './unterwegs.ts';
-import { istRuhewoche, trainingsDisziplin, trainingsFaktor, vorgabeDisziplin } from './aufzucht.ts';
+import { anlagenGrund, istRuhewoche, trainingsDisziplin, trainingsFaktor } from './aufzucht.ts';
 import { besterCoach } from './wettbewerb.ts';
 import { eigenheitErschoepfungsFaktor } from './zuwendung.ts';
 
@@ -113,12 +113,10 @@ function anlagenName(anlage: AnlageId, stufe: number): string {
  */
 export interface TrainingsZeile {
   readonly drachenId: string;
-  /** Disziplin, die er trainiert (bei der Vorgabe die mit dem größten Potenzial); `null` ohne Training. */
+  /** Disziplin, die er trainieren soll; `null` ohne Training. */
   readonly disziplin: Disziplin | null;
   /** Die Wahl des Spielers (ADR 0039). */
   readonly wahl: TrainingsWahl;
-  /** Disziplin der Vorgabe: die mit dem größten Potenzial (`vorgabeDisziplin`). */
-  readonly vorgabe: Disziplin;
   /** Wer trainiert: der beste Coach der Disziplin (auch der Stallbursche); `null` ohne Coach. */
   readonly coach: string | null;
   /** Gebaute Anlage der Disziplin mit ihrem Namen in der Stufe; `null` ohne Anlage. */
@@ -132,12 +130,11 @@ export interface TrainingsZeile {
 /** Training nach Plan je Drache im Stall (ohne Ruheständler), in der Reihenfolge des Stalls. */
 export function trainingsstand(stand: Spielstand): TrainingsZeile[] {
   return stallDrachen(stand).sort((a, b) => idNummer(a.id) - idNummer(b.id)).map((d): TrainingsZeile => {
-    const ph = phaenotypVon(d);
-    const phase = lebensphase(d, stand.woche, ph);
-    const disziplin = trainingsDisziplin(d, ph);
+    const phase = lebensphase(d, stand.woche);
+    const disziplin = trainingsDisziplin(d);
     const stufe = disziplin ? anlagenStufe(stand, disziplin) : 0;
     return {
-      drachenId: d.id, disziplin, wahl: d.training, vorgabe: vorgabeDisziplin(ph),
+      drachenId: d.id, disziplin, wahl: d.training,
       coach: disziplin ? besterCoach(stand, disziplin)?.name ?? null : null,
       anlage: disziplin && stufe > 0 ? anlagenName(ANLAGE_DER_DISZIPLIN[disziplin], stufe) : null,
       langsam: trainingsFaktor(phase) > 0 && trainingsFaktor(phase) < 1,
@@ -149,6 +146,8 @@ export function trainingsstand(stand: Spielstand): TrainingsZeile[] {
 /** Warum ein Drache diese Woche nicht nach Plan trainiert (in der Reihenfolge des Wochenlaufs); sonst `null`. */
 function trainingsGrund(stand: Spielstand, d: Drache, phase: ReturnType<typeof lebensphase>, disziplin: Disziplin | null): string | null {
   if (disziplin === null) return 'Kein Training gewählt.';
+  const anlage = anlagenGrund(stand, disziplin);
+  if (anlage) return anlage;
   const einsatz = einsatzGrund(stand, d.id);
   if (einsatz) return einsatz;
   if (trainingsFaktor(phase) === 0) return 'Noch zu jung für Training.';

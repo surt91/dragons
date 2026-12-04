@@ -1,12 +1,13 @@
 <!--
   Training je Drache (Spieltest 10, Punkt 7; ADR 0039): was er trainiert, mit wem und wo – oder warum er diese Woche
-  nicht trainiert – und die Wahl seiner Disziplin. Ab Werk gilt die Vorgabe, die Disziplin mit seinem größten Potenzial.
+  nicht trainiert – und die Wahl seiner Disziplin. Ab Werk trainiert er nicht; eine Disziplin ist erst wählbar, wenn
+  ihre Anlage steht (der Kern nennt den Grund, `pruefeTrainingswahl`).
   Alles kommt aus `trainingsstand` im Kern, gewählt wird über `waehleTraining`. Genutzt im Fenster „Training“
   (Trainingstafel, Pinnwand, Menü) und in den Anlagen des Trainingsplatzes.
   Haken: `data-training` (Drachen-ID), `data-training-grund` an Zeilen ohne Training, `data-training-wahl` am Auswahlfeld.
 -->
 <script lang="ts">
-  import { DISZIPLINEN, DISZIPLIN_NAMEN, type TrainingsWahl, type TrainingsZeile, waehleTraining } from '@drachen/kern';
+  import { DISZIPLINEN, DISZIPLIN_NAMEN, type TrainingsWahl, type TrainingsZeile, pruefeTrainingswahl, waehleTraining } from '@drachen/kern';
   import DrachenKopf from './DrachenKopf.svelte';
   import { spiel } from '../spiel.svelte.ts';
   import { trainingText } from '../disziplinen.ts';
@@ -47,9 +48,11 @@
           {/if}
         </span>
         <select data-training-wahl aria-label="Training von {kurzname(d)}" value={z.wahl} onchange={(e) => waehlen(d.id, kurzname(d), e.currentTarget.value)}>
-          <option value="vorgabe">Vorgabe: {DISZIPLIN_NAMEN[z.vorgabe]}</option>
-          {#each DISZIPLINEN as x (x)}<option value={x} title={trainingText(x)}>{DISZIPLIN_NAMEN[x]}</option>{/each}
           <option value="keins">Kein Training</option>
+          {#each DISZIPLINEN as x (x)}
+            {@const grund = pruefeTrainingswahl(s, d.id, x)}
+            <option value={x} disabled={grund !== null} title={grund ?? trainingText(x)}>{DISZIPLIN_NAMEN[x]}{grund ? ` – ${grund}` : ''}</option>
+          {/each}
         </select>
       </li>
     {/if}

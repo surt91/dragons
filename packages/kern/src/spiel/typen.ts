@@ -250,8 +250,8 @@ export interface Drache {
   /** Eigener Futterplan; `null` = Standardplan der Lebensphase. */
   readonly planId: string | null;
   /**
-   * Training nach Plan, getrennt vom Futter (ADR 0039): eine Disziplin, `keins` oder `vorgabe` (die Disziplin mit dem
-   * größten Potenzial, `vorgabeDisziplin`). Gewählt am Trainingsplatz (`waehleTraining`).
+   * Training, getrennt vom Futter (ADR 0039): eine Disziplin oder `keins` (ab Werk). Eine Disziplin ist erst wählbar,
+   * wenn ihre Anlage auf dem Trainingsplatz steht (`pruefeTrainingswahl`). Gewählt im Fenster „Training“ (`waehleTraining`).
    */
   readonly training: TrainingsWahl;
   /** Fruchtbarkeit als Hybrid (1 = voll, ~0,1 = meist steril). */
@@ -380,8 +380,8 @@ export interface Plan {
   readonly futter: Readonly<Partial<Record<FutterId, number>>>;
 }
 
-/** Trainingswahl eines Drachen: eine Disziplin, kein Training oder die Vorgabe (größtes Potenzial). */
-export type TrainingsWahl = Disziplin | 'keins' | 'vorgabe';
+/** Trainingswahl eines Drachen: eine Disziplin oder kein Training. */
+export type TrainingsWahl = Disziplin | 'keins';
 
 export interface Personal {
   readonly id: string;

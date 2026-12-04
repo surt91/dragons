@@ -54,7 +54,7 @@ import {
   pruefeKauf, pruefeName, pruefeRuhestand, pruefeSchwerpunktZiel, pruefeStart,
   pruefeTechnik, pruefeVerpaarung, pruefeVermittlung, ruhestaendler, schickeInRuhestand, stallDrachen, standardvergleich,
   startaussicht, stellePersonalEin, trageAusZuchtbuch, trageInZuchtbuchEin, uebeTechnik, vergleicheAussehen,
-  verkaufeDrache, vermittleDrache, verpaareDrachen, verpaarungsvorschau, waehleImAusflug, waehleTraining, weisePlanZu, weiter, werteStartAus,
+  verkaufeDrache, vermittleDrache, verpaareDrachen, verpaarungsvorschau, waehleImAusflug, waehleTraining, pruefeTrainingswahl, weisePlanZu, weiter, werteStartAus,
   zuchtbuch, zuchtnotizbuch, haltInfo, neuesSpiel, type NeuesSpielOptionen, type WeiterErgebnis, type SpielArt, erzeugeGruender, rassestandard,
   AUSFLUG_SZENEN, type AusflugSzene, type GeruechtId, type WahlIndex, wahlAn, abenteuerbuch, abenteuerbuchSeite, alsLeistung, ausflugsProbe, ergebnisBeiP, gegenstandsAngebot, geheGeruechtNach, geruechtSpuren, kaufeGegenstand,
   type ProbenAusfuehrung, type ProbenEinschaetzung, werkbank, pruefeFertigen, fertige, expeditionen, expeditionsPlanung, brecheAuf,
@@ -264,7 +264,8 @@ export function erzeugeSpieler(profil: Spielerprofil, seed: number): Spieler {
       const phase = lebensphase(d, s.woche);
       if (phase !== 'adult' && phase !== 'halbstarker' && phase !== 'alt') continue;
       const x = disziplin.get(d.id) ?? 'schau';
-      const wahl = d.erschoepfung >= 0.6 ? 'keins' : x;
+      // Training erst mit der Anlage der Disziplin (ADR 0039)
+      const wahl = d.erschoepfung >= 0.6 || pruefeTrainingswahl(s, d.id, x) !== null ? 'keins' : x;
       const plan = d.erschoepfung >= 0.6 ? null : KOST[x];
       if (d.planId !== plan) s = weisePlanZu(s, plan, [d.id]);
       if (d.training !== wahl) {

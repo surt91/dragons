@@ -600,6 +600,10 @@ function trainingsplatzDemo(): Demo {
     s = benenne(r.stand);
     bericht = r.bericht;
   }
+  // Training (ADR 0039): abwechselnd Schau und Rennen an den gebauten Anlagen, der letzte Drache trainiert nicht
+  stallDrachen(s).slice(0, -1).forEach((d, i) => {
+    s = versuche(s, (x) => waehleTraining(x, d.id, i % 2 === 0 ? 'schau' : 'rennen'));
+  });
   for (const b of s.post.slice(0, -3)) if (!b.gelesen) s = markiereGelesen(s, b.id);
   return { stand: s, bericht };
 }
@@ -821,10 +825,6 @@ function hornDemo(): Demo {
   s = { ...s, ausfluege: { ...s.ausfluege, geruechte: [...new Set([...s.ausfluege.geruechte, 'wilddrache' as const])] } };
   s = reich(s, 400);
   s = versuche(s, (x) => kaufeGegenstand(x, 'proviant'));
-  // Funkel ruht vor dem Abenteuer: Training macht müde, und Müdigkeit erschwert die Proben (ADR 0039)
-  s = versuche(s, (x) => waehleTraining(x, 'D3', 'keins'));
-  for (const st of s.wettbewerb.offeneStarts) s = versuche(s, (x) => werteStartAus(x, st.id, 'coach').stand);
-  ({ stand: s, bericht } = woche(s));
   // drei besondere Tage übrig für das zweitägige Horn-Abenteuer; offene Starts unterwegs mitnehmen
   for (let i = 0; i < 8 && besondereTage(s).uebrig < 3; i++) {
     for (const st of s.wettbewerb.offeneStarts) s = versuche(s, (x) => werteStartAus(x, st.id, 'coach').stand);

@@ -13,7 +13,8 @@ import type { Stellwerte } from './daten/schwierigkeit.ts';
 import { futterpreis } from './stellwerte.ts';
 import { EIGENHEITEN_ZUWEISUNG, ERFAHRUNG } from './daten/drachenleben.ts';
 import { erfahrungsZuwachs, mitErfahrung } from './drachenleben.ts';
-import { eigenerDrache, istEigen, kalender, mitDrache, neueId, reifeZiel } from './grundlagen.ts';
+import { anlagenStufe, eigenerDrache, istEigen, kalender, mitDrache, neueId, reifeZiel } from './grundlagen.ts';
+import { ANLAGE_DER_DISZIPLIN, GEBAEUDE } from './daten/wirtschaft.ts';
 import {
   DISZIPLINEN, type Disziplin, type Drache, type Ereignis, type FutterId, type Jahreszeit, LEISTUNGSATTRIBUTE, type Lebensphase,
   type Leistungsattribut, type Naehrstoff, type Plan, type Spielstand, Spielfehler, type TrainingsWahl,
@@ -108,33 +109,9 @@ export function trainingsSchritt(
   return { entwicklung: neu, praesentation: Math.min(1, praesentation + 0.08 * lern * t.praesentation * (1 - praesentation)) };
 }
 
-/**
- * Disziplin der Vorgabe (ADR 0039): die mit dem größten Potenzial in den Attributen, die ihr Training hebt (gewichtetes
- * Mittel nach `TRAINING`); bei Gleichstand die erste in `DISZIPLINEN`.
- */
-export function vorgabeDisziplin(ph: Phaenotyp): Disziplin {
-  let beste: Disziplin = DISZIPLINEN[0];
-  let wert = -Infinity;
-  for (const x of DISZIPLINEN) {
-    const gewichte = Object.entries(TRAINING[x].attribute) as [Leistungsattribut, number][];
-    const summe = gewichte.reduce((t, [, g]) => t + g, 0);
-    const w = summe > 0 ? gewichte.reduce((t, [a, g]) => t + g * ph.potenzial[a], 0) / summe : 0;
-    if (w > wert) {
-      wert = w;
-      beste = x;
-    }
-  }
-  return beste;
-}
-
-/** Disziplin, die ein Drache nach seiner Wahl trainiert (`null` ohne Training); die Vorgabe nach `vorgabeDisziplin`. */
-export function trainingsDisziplin(d: Pick<Drache, 'training'>, ph: Phaenotyp): Disziplin | null {
-  const w = d.training;
-  switch (w) {
-    case 'keins': return null;
-    case 'vorgabe': return vorgabeDisziplin(ph);
-    default: return w;
-  }
+/** Disziplin, die ein Drache nach seiner Wahl trainiert (`null` ohne Training). */
+export function trainingsDisziplin(d: Pick<Drache, 'training'>): Disziplin | null {
+  return d.training === 'keins' ? null : d.training;
 }
 
 /** Eine Woche Fütterung, Wachstum und Training (Wahl am Drachen, ADR 0039) für einen Drachen. */
@@ -142,7 +119,7 @@ export function entwickleDrache(
   d: Drache, plan: Plan, phase: Lebensphase, woche: number, ph: Phaenotyp, w: Stellwerte, optionen: EntwicklungsOptionen = {},
 ): Wochenentwicklung {
   const { jahreszeit } = kalender(woche);
-  const disziplin = trainingsDisziplin(d, ph);
+  const disziplin = trainingsDisziplin(d);
   const v = versorgung(plan, phase, jahreszeit, w, disziplin !== null && !optionen.ohneTraining);
   const c = v.deckung;
   const ereignisse: Ereignis[] = [];
@@ -290,15 +267,21 @@ export function entfernePlan(stand: Spielstand, planId: string): Spielstand {
 
 // ---------------------------------------------------------------- Training (ADR 0039)
 
+/** Warum eine Disziplin nicht trainiert werden kann: Ihre Anlage steht noch nicht (ADR 0039); sonst `null`. */
+export function anlagenGrund(stand: Spielstand, disziplin: Disziplin): string | null {
+  return anlagenStufe(stand, disziplin) > 0 ? null : `Erst mit ${GEBAEUDE[ANLAGE_DER_DISZIPLIN[disziplin]].name}.`;
+}
+
 /** Darf der Spieler für diesen Drachen das Training wählen? Nur eigene Drachen im Stall; sonst der Grund. */
 export function pruefeTrainingswahl(stand: Spielstand, drachenId: string, wahl: TrainingsWahl): string | null {
   const d = stand.drachen[drachenId];
   if (!d || !istEigen(d) || d.status !== 'stall') return 'Nur Drachen im Stall trainieren.';
-  if (wahl !== 'keins' && wahl !== 'vorgabe' && !DISZIPLINEN.includes(wahl)) return 'Dieses Training gibt es nicht.';
-  return null;
+  if (wahl === 'keins') return null;
+  if (!DISZIPLINEN.includes(wahl)) return 'Dieses Training gibt es nicht.';
+  return anlagenGrund(stand, wahl);
 }
 
-/** Wählt das Training eines Drachen: eine Disziplin, kein Training oder die Vorgabe. */
+/** Wählt das Training eines Drachen: eine Disziplin (ihre Anlage muss stehen) oder kein Training. */
 export function waehleTraining(stand: Spielstand, drachenId: string, wahl: TrainingsWahl): Spielstand {
   const grund = pruefeTrainingswahl(stand, drachenId, wahl);
   if (grund) throw new Spielfehler('trainingNichtMoeglich', grund);

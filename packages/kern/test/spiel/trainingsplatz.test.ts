@@ -6,7 +6,7 @@ import {
   ANLAGEN, ANLAGE_DER_DISZIPLIN, DISZIPLINEN, STRECKENPROFILE, GEBAEUDE, type GebaeudeId, LEHRAUFTRAG, MEISTERTECHNIK, type Spielstand, type Uebungsziel, TECHNIK, TECHNIKEN,
   TRAININGSANLAGE, type Veranstaltung, ZIELBAHNEN, baueAus, basiswert, beendeWoche, beginneLehrauftrag, brecheLehrauftragAb, entlassePersonal,
   gebaeudeInfo, korridorEinfluesse, lehrauftraege, neuesSpiel, pruefeLehrauftrag, pruefeTechnik, pruefeUebungslauf,
-  rennklasseVon, phaenotypVon, startbedingungen, stellePersonalEin, technikInfo, technikTage, trainingsplatz, trainingsstand, uebeTechnik, waehleTraining, vorgabeDisziplin, pruefeTrainingswahl, uebungsErgebnis,
+  rennklasseVon, phaenotypVon, startbedingungen, stellePersonalEin, technikInfo, technikTage, trainingsplatz, trainingsstand, uebeTechnik, waehleTraining, pruefeTrainingswahl, uebungsErgebnis,
   stellwerte, uebungslauf, uebungsziele, verkaufeDrache, weisePlanZu, START_PLAENE, SPIELSTAND_VERSION, deserialisiere, serialisiere,
 } from '../../src/index.ts';
 import { aendereDrache, fuegeTierHinzu, leeresGestuet, reich, tiefFrieren, wochen } from './hilfen.ts';
@@ -72,17 +72,18 @@ describe('Anlagen des Trainingsplatzes', () => {
     expect(platz.anlagen.find((a) => a.anlage === 'schiessstand')).toMatchObject({ stufe: 1, disziplinen: ['zielschiessen'], trainingsFaktor: TRAININGSANLAGE.trainingsFaktor[1] });
   });
 
-  it('Stufe 1 beschleunigt das Plantraining ihrer Disziplin, nicht das anderer; die Obergrenze bleibt', () => {
+  it('ohne Anlage kein Training; Stufe 2 beschleunigt mehr als Stufe 1, eine fremde Anlage nicht; die Obergrenze bleibt', () => {
     const { s: s0, flieger } = gestuet(3);
-    const start = aendereDrache(waehleTraining(s0, flieger, 'rennen'), flieger, {
-      entwicklung: Object.fromEntries(Object.keys(s0.drachen[flieger]!.entwicklung).map((k) => [k, 0.7])) as never,
-    });
+    const reif = { entwicklung: Object.fromEntries(Object.keys(s0.drachen[flieger]!.entwicklung).map((k) => [k, 0.7])) as never };
     const nach = (s: Spielstand) => wochen(s, 4).drachen[flieger]!.entwicklung.geschwindigkeit;
-    const ohne = nach(start);
-    const mit = nach(baue(start, 'flugparcours', 1));
-    const fremd = nach(baue(start, 'schiessstand', 1));
-    expect(mit).toBeGreaterThan(ohne);
-    expect(fremd).toBe(ohne);
+    // Wahl ohne Anlage (am Kern vorbei gesetzt): Der Wochenlauf trainiert trotzdem nicht
+    expect(nach(aendereDrache(s0, flieger, { ...reif, training: 'rennen' }))).toBeLessThanOrEqual(0.7);
+    const start = aendereDrache(waehleTraining(baue(s0, 'flugparcours', 1), flieger, 'rennen'), flieger, reif);
+    const stufe1 = nach(start);
+    expect(stufe1).toBeGreaterThan(0.7);
+    expect(nach(baue(start, 'flugparcours', 2))).toBeGreaterThan(stufe1);
+    expect(nach(baue(start, 'schiessstand', 1))).toBe(stufe1);
+
     expect(wochen(baue(start, 'flugparcours', 2), 60).drachen[flieger]!.entwicklung.geschwindigkeit).toBeLessThanOrEqual(1);
   });
 });
@@ -304,12 +305,13 @@ describe('Mentor', () => {
 });
 
 describe('Training nach Plan: wer trainiert was (Spieltest 10, Punkt 7)', () => {
-  it('nennt Disziplin, Coach und Anlage; ohne Coach und Anlage trainiert der Drache trotzdem', () => {
+  it('nennt Disziplin, Coach und Anlage; ohne Anlage den Grund, ohne Coach trainiert er trotzdem', () => {
     const { s: s0, flieger } = gestuet();
-    let s = aendereDrache(waehleTraining(s0, flieger, 'rennen'), flieger, { erschoepfung: 0 });
-    const ohne = trainingsstand(s).find((z) => z.drachenId === flieger)!;
-    expect(ohne).toMatchObject({ disziplin: 'rennen', anlage: null, grund: null, langsam: false });
-    s = baue(stellePersonalEin(s, 'flugjockey-wendel'), 'flugparcours', 1);
+    const ohneAnlage = aendereDrache(s0, flieger, { erschoepfung: 0, training: 'rennen' });
+    expect(trainingsstand(ohneAnlage).find((z) => z.drachenId === flieger)!.grund).toMatch(/Erst mit/);
+    let s = aendereDrache(waehleTraining(baue(s0, 'flugparcours', 1), flieger, 'rennen'), flieger, { erschoepfung: 0 });
+    expect(trainingsstand(s).find((z) => z.drachenId === flieger)!).toMatchObject({ disziplin: 'rennen', grund: null, langsam: false });
+    s = stellePersonalEin(s, 'flugjockey-wendel');
     const mit = trainingsstand(s).find((z) => z.drachenId === flieger)!;
     expect(mit.coach).toMatch(/Wendel/);
     expect(mit.anlage).toBeTruthy();
@@ -318,17 +320,18 @@ describe('Training nach Plan: wer trainiert was (Spieltest 10, Punkt 7)', () => 
   it('nennt den Grund, wenn der Drache diese Woche nicht trainiert: kein Training gewählt, Ruhewoche', () => {
     const { s: s0, flieger } = gestuet();
     expect(trainingsstand(waehleTraining(s0, flieger, 'keins')).find((z) => z.drachenId === flieger)!.grund).toMatch(/Kein Training/);
-    const muede = aendereDrache(waehleTraining(s0, flieger, 'rennen'), flieger, { erschoepfung: 0.59 });
+    const muede = aendereDrache(waehleTraining(baue(s0, 'flugparcours', 1), flieger, 'rennen'), flieger, { erschoepfung: 0.59 });
     expect(trainingsstand(muede).find((z) => z.drachenId === flieger)!.grund).toMatch(/Ruhewoche/);
   });
 
-  it('die Vorgabe trainiert die Disziplin mit dem größten Potenzial; nur Drachen im Stall wählen ein Training', () => {
+  it('ab Werk kein Training; eine Disziplin ist erst mit ihrer Anlage wählbar; nur Drachen im Stall', () => {
     const { s, flieger } = gestuet();
-    expect(s.drachen[flieger]!.training).toBe('vorgabe');
-    const z = trainingsstand(s).find((x) => x.drachenId === flieger)!;
-    expect(z.wahl).toBe('vorgabe');
-    expect(z.disziplin).toBe(vorgabeDisziplin(phaenotypVon(s.drachen[flieger]!)));
-    expect(pruefeTrainingswahl(s, 'gibt-es-nicht', 'rennen')).not.toBeNull();
-    expect(() => waehleTraining(s, flieger, 'fliegen' as never)).toThrow();
+    expect(s.drachen[flieger]!.training).toBe('keins');
+    expect(trainingsstand(s).find((x) => x.drachenId === flieger)!.disziplin).toBeNull();
+    expect(pruefeTrainingswahl(s, flieger, 'rennen')).toMatch(/Erst mit/);
+    expect(() => waehleTraining(s, flieger, 'rennen')).toThrow();
+    expect(pruefeTrainingswahl(baue(s, 'flugparcours', 1), flieger, 'rennen')).toBeNull();
+    expect(pruefeTrainingswahl(s, flieger, 'keins')).toBeNull();
+    expect(pruefeTrainingswahl(s, 'gibt-es-nicht', 'keins')).not.toBeNull();
   });
 });

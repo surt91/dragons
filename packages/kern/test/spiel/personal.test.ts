@@ -6,7 +6,7 @@ import {
   pruefeFortbildung, pruefeLehrauftrag, schickeAufFortbildung, serialisiere, startzahlenSichtbar,
   stellePersonalEin, trainingsplatz, verpaareDrachen, weisePlanZu, waehleTraining, werteStartAus, wissenschaftlerStufe,
 } from '../../src/index.ts';
-import { aendereDrache, fuegeTierHinzu, reich, wochen } from './hilfen.ts';
+import { aendereDrache, fuegeTierHinzu, reich, wochen, mitAnlage } from './hilfen.ts';
 
 describe('Angestellte werden besser (Spieltest 2, Nr. 32)', () => {
   it('jede Person hat eine Obergrenze; bessere Kandidaten bleiben darüber', () => {
@@ -169,7 +169,7 @@ describe('Angestellte werden besser (Spieltest 2, Nr. 32)', () => {
     const dId = Object.keys(basis.drachen)[0]!;
 
     // 1. Talentspäher beschleunigt das Plantraining (+10 %)
-    const mitRennplan = waehleTraining(basis, dId, 'rennen');
+    const mitRennplan = waehleTraining(mitAnlage(basis, 'flugparcours'), dId, 'rennen');
     const ohneSpaeher = beendeWoche(mitRennplan).stand.drachen[dId]!.entwicklung.geschwindigkeit;
     const mitSpaeher = beendeWoche(stellePersonalEin(mitRennplan, 'talentspaeher-rudi')).stand.drachen[dId]!.entwicklung.geschwindigkeit;
     expect(mitSpaeher).toBeGreaterThan(ohneSpaeher);

@@ -10,7 +10,7 @@ import {
 import { praegeLieblingsfutter } from '../../src/spiel/drachenleben.ts';
 import { ziehBlessur } from '../../src/spiel/blessur.ts';
 import { korridorEinfluesse } from '../../src/spiel/wettbewerb-wertung.ts';
-import { aendereDrache, eineWoche, fuegeTierHinzu, leeresGestuet, wochen } from './hilfen.ts';
+import { aendereDrache, eineWoche, fuegeTierHinzu, leeresGestuet, wochen, mitAnlage } from './hilfen.ts';
 
 /** Eine Woche mit den angegebenen Schwerpunkten (früher Tagewerke). */
 function mitTagewerken(s: Spielstand, schwerpunkte: Schwerpunkt[]): Spielstand {
@@ -180,7 +180,7 @@ describe('Eigenheiten wirken im Slice', () => {
 
   it('Training: Lernbegierig mehr, Faulpelz weniger Fortschritt; Brut: Fürsorgliche Eltern legen vitalere Eier', () => {
     let { s, a, b } = zweiTiere(21);
-    s = waehleTraining(ohne(b, ohne(a, s)), a, 'rennen');
+    s = waehleTraining(mitAnlage(ohne(b, ohne(a, s)), 'flugparcours'), a, 'rennen');
     const tempo = (t: Spielstand) => wochen(t, 3).drachen[a]!.entwicklung.geschwindigkeit;
     const normal = tempo(s);
     expect(tempo(aendereDrache(s, a, { eigenheiten: mit('lernbegierig') }))).toBeGreaterThan(normal);
@@ -240,7 +240,7 @@ describe('Namensgebung und Lebensbuch', () => {
 describe('Erfahrung durch Training', () => {
   it('Training nach Plan bringt etwas Erfahrung in der Disziplin', () => {
     let { s, a } = zweiTiere(10);
-    s = waehleTraining(s, a, 'rennen');
+    s = waehleTraining(mitAnlage(s, 'flugparcours'), a, 'rennen');
     const vorher = s.drachen[a]!.erfahrung;
     s = wochen(s, 10);
     expect(s.drachen[a]!.erfahrung.rennen).toBeGreaterThan(vorher.rennen + 2);

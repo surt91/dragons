@@ -4,7 +4,7 @@
   trainiert, weil Training mehr Eiweiß und Fett braucht; gewählt wird es im Fenster „Training“.
 -->
 <script lang="ts">
-  import { DISZIPLIN_NAMEN, kalender, lebensphase, phaenotypVon, planVon, stellwerte, trainingsDisziplin, versorgung, weisePlanZu } from '@drachen/kern';
+  import { DISZIPLIN_NAMEN, kalender, lebensphase, planVon, stellwerte, trainingsDisziplin, versorgung, weisePlanZu } from '@drachen/kern';
   import Fenster from './Fenster.svelte';
   import PlanEditor from './PlanEditor.svelte';
   import Versorgung from '../lib/komponenten/Versorgung.svelte';
@@ -28,7 +28,7 @@
   const plan = $derived(d ? planVon(s, d, phase) : undefined);
   const jahreszeit = $derived(kalender(s.woche).jahreszeit);
   const futter = $derived(d ? trogFutter(s, d) : []);
-  const training = $derived(d ? trainingsDisziplin(d, phaenotypVon(d)) : null);
+  const training = $derived(d ? trainingsDisziplin(d) : null);
   let bearbeiten = $state<'aktuell' | 'neu' | null>(null);
 
   function waehlen(wert: string): void {

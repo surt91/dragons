@@ -9,7 +9,6 @@ import {
 } from '../src/minispiele/kampf/ablauf.ts';
 import { BAND_ORTE, KAMPF_FEINE_ZEICHEN, KAMPF_KOMMANDOS, KAMPF_ZEICHEN } from '@drachen/darstellung';
 import { DEMOS } from '../src/lib/demo.ts';
-import { istPlatzhalter } from '../src/raeume/bilder.ts';
 import { szeneFuer } from '../src/raeume/index.ts';
 import type { Objekt } from '../src/raeume/typen.ts';
 import { BAND_REIHENFOLGE, ansageText, ausgangText, fallendesBand, finteText, haengendeBaender, siegerDesKampfs, tafelZeile, werteText } from '../src/minispiele/kampf/texte.ts';
@@ -208,20 +207,20 @@ describe('Vorführstand kampf', () => {
     expect(Object.values(s.drachen).some((d) => schonungsGrund(s, d.id) !== null)).toBe(true);
   });
 
-  it('der geschonte Drache trägt den gemalten Verband an der Boxtür und in der Box, mit „geschont“ beschriftet', { timeout: 60_000 }, () => {
+  it('ein geschonter Drache trägt keinen Verband mehr (Spieltest 10, Nr. 8): „geschont“ steht am Namensschild und in der Statuszeile der Box', { timeout: 60_000 }, () => {
     const s = DEMOS.kampf().stand;
     const geschont = Object.values(s.drachen).find((d) => schonungsGrund(s, d.id) !== null)!;
-    const verbaende = (o: readonly Objekt[]) => o.filter((x) => x.id.startsWith('verband'));
-    const imStall = verbaende(szeneFuer('stall', s).objekte);
-    expect(imStall).toHaveLength(Object.values(s.drachen).filter((d) => d.status === 'stall' && schonungsGrund(s, d.id) !== null).length);
-    const inBox = verbaende(szeneFuer('box', s, geschont.id).objekte);
-    expect(inBox).toHaveLength(1);
-    for (const o of [...imStall, ...inBox]) {
-      expect(o.art === 'bild' && o.bild).toBe('stall/verband');
-      expect(o.art === 'bild' && o.beschriftung?.zeilen[0]?.text).toBe('geschont');
-      expect(o.art === 'bild' && istPlatzhalter(o.bild)).toBe(false);
-    }
-    expect(szeneFuer('stall', s).schilder.some((x) => x.id.startsWith('verband'))).toBe(false);
+    const verbaende = (o: readonly Objekt[]) => o.filter((x) => x.id.startsWith('verband') || (x.art === 'bild' && x.bild === 'stall/verband'));
+    const stall = szeneFuer('stall', s);
+    expect(verbaende(stall.objekte)).toHaveLength(0);
+    const box = szeneFuer('box', s, geschont.id);
+    expect(verbaende(box.objekte)).toHaveLength(0);
+    const schildTexte = [
+      ...stall.objekte.flatMap((o) => (o.art === 'bild' ? (o.beschriftung?.zeilen ?? []).map((z) => z.text) : [])),
+      ...stall.schilder.map((x) => x.klein ?? ''),
+    ];
+    expect(schildTexte.some((t) => t.startsWith('geschont'))).toBe(true);
+    expect(box.gruss).toBe(schonungsGrund(s, geschont.id));
   });
 });
 

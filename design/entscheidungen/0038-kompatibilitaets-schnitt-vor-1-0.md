@@ -25,8 +25,9 @@ Hort-Stücke im Lebensbuch), was spätere Umbenennungen erschwert (Kern-Regel 8)
    waren, werden Pflichtfelder; optional bleiben Felder, deren Fehlen eine festgelegte Bedeutung hat.
    Der **Mechanismus** bleibt: `migriere`, `MIGRATIONEN` (vorerst leer), Hülle mit Genschema, Auffüllen wachsender
    Aufzählungen (`ergaenzeAufzaehlungen`).
-3. **Bedeutung statt Text:** Titel eines Drachen werden als Kennung gespeichert (`DrachenTitel`: Meister einer Liga
-   und Disziplin, Champion einer Disziplin), der Text wird beim Anzeigen abgeleitet. Hort-Stücke stehen in einem
+3. **Bedeutung statt Text:** Titel eines Drachen werden als Kennung gespeichert (`DrachenTitel`: Sieger einer
+   Veranstaltungsart ohne Jahr – Festtag, Liga, Disziplin, Rennklasse –, Meister einer Liga und Disziplin, Champion einer
+   Disziplin), der Text wird beim Anzeigen abgeleitet (`titelName`). Hort-Stücke stehen in einem
    Katalog mit fester ID (`HORTSTUECKE` für die einfachen Andenken aus Ausflügen, Abenteuern und Expeditionen); der
    Lebensbuch-Eintrag eines Fundes trägt die Quelle als Feld (`LebensbuchEintrag.hort`). Übrige Lebensbuch-Texte,
    Briefe und Erinnerungen bleiben bewusst eingefrorener, „geschriebener“ Text: Sie werden nur angezeigt, nie

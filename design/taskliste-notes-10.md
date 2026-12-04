@@ -16,7 +16,7 @@ abschließbar und wird einzeln committet.
 
 ## E · Vorab: Kompatibilitäts-Schnitt vor 1.0
 
-- [ ] **E1 · Spielstände bis 1.0 ohne Kompatibilität, sauberer Anker zu 1.0 (Auftraggeber 2026-12-03).** *Entscheidung:
+- [x] **E1 · Spielstände bis 1.0 ohne Kompatibilität, sauberer Anker zu 1.0 (Auftraggeber 2026-12-03).** *Entscheidung:
   Vor 1.0 dürfen Spielstände kaputtgehen.* **Als erstes erledigen**, vor allen Tasks, die die gespeicherte Form ändern
   (C1, C4, C8, C9, D1) – die brauchen dann keine Migration.
   1. **ADR:** Bis zur Veröffentlichung von 1.0 gilt Kern-Regel 5 nur eingeschränkt: Änderungen an der gespeicherten
@@ -47,6 +47,10 @@ abschließbar und wird einzeln committet.
   6. **Prüfen:** `npm test`, `npm run typecheck`, Spielstand-Export/-Import als Vollpaket, alle Demo-Stände
      (`?demo=…`) laden, simulierter Spieler und Langzeit-Probe laufen. Im Stand vermerken: eigene Spielstände des
      Auftraggebers laden danach nicht mehr.
+  *Erledigt 2026-12-04* (ADR 0038, Commits `0b30741`, `4c2221e`, `cac2090`, `d8fe290`): Version 7 ohne Migrationen, Bereiche
+  als Pflichtfelder, Titel als `DrachenTitel` (Siegertitel ohne Jahr), Andenken-Katalog `HORTSTUECKE` (20 IDs, für D1)
+  und `LebensbuchEintrag.hort`, `ohneUnbekannteIds`, ID-Test gegen die Kataloge. Langzeit-Probe identisch mit dem
+  Stand davor. Teil 5c (Sicherung vor Migration) wartet bis kurz vor 1.0 (`beobachtungen/technik-und-pflege.md`).
 
 ## A · Fehler und kleine Korrekturen
 

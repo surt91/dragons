@@ -104,7 +104,7 @@ abschließbar und wird einzeln committet.
   Wochen-Zuwendung, die auf dieses Jungtier verteilt war, kann neu verteilt werden (nur zeigen, wenn es tatsächlich
   Schwerpunkte hatte). Info-Verweise `linie`, `zuchtbuch`, `schwerpunkt` anhängen. Texte nach
   `design/oberflaeche/texte-und-hilfen.md`.
-- [ ] **B2 · Training verständlich machen (Punkt 7).** Erst klären und aufschreiben, wie Training heute wirkt (Wochenlauf
+- [x] **B2 · Training verständlich machen (Punkt 7).** Erst klären und aufschreiben, wie Training heute wirkt (Wochenlauf
   im Kern: Wer trainiert – Personal, Plan der Jahreszeit, Selbst trainieren? Braucht es den Trainingsplatz/eine Anlage?
   Was ändert ein Coach, was der Lehrauftrag?). Dann in der Oberfläche sichtbar machen: am Trainingsplatz und im Kontor
   eine Zeile je Drache „trainiert gerade: … (durch …)“, fehlende Voraussetzung als Grund („kein Personal für
@@ -117,7 +117,7 @@ abschließbar und wird einzeln committet.
   (nach E1 ohne Migration). Gilt für alle Trophäen-Arten, nicht nur den Championpokal.
 - [x] **B4 · Klauen statt Pfoten in der Schau (Punkt 9, Teil 1).** Pfoten-Symbole in `minispiele/schau/SchauSpiel.svelte`
   / `schau/zeichnen.ts` und Katalogtext durch Krallen ersetzen (gezeichnetes SVG-Symbol, kein Bild nötig).
-- [ ] **B5 · Futter und Training trennen (Nachtrag Auftraggeber 2026-12-04).** *Entscheidung: vor 1.0 umsetzen; das
+- [x] **B5 · Futter und Training trennen (Nachtrag Auftraggeber 2026-12-04).** *Entscheidung: vor 1.0 umsetzen; das
   Training soll nicht mehr „Futterplan“ heißen, Futter wird im Stall festgelegt, Training am Trainingsplatz.* Heute
   steckt die Disziplin im Plan (`Plan.training`, `kern/spiel/typen.ts`), und die Standardpläne „Aufzucht“ und
   „Erhaltung“ trainieren nicht – wer am Trog nichts umstellt, trainiert keinen Drachen. Vorschlag (abzunehmen mit dem

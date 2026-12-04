@@ -478,3 +478,15 @@ Gesamt-Spreizung (höchste / niedrigste Art): **1,83× → 1,29×**.
 **3. Kampf-Spiegelkämpfe** (`kampf-abstimmung.ts`, 60 Seeds/Ringregel, Gegner `fuehrung = 0.6`):
 - Himmelsdrache: `aufmerksam` **92 % → 83 %** (`sauber` 57 → 46 %, Gänge 4,7 → 5,1, ohne Band 1,4 → 2,0). Alle fünf Arten liegen im Zielband 35–85 %; die Sonder-Ausnahme `ENG` in `kampf.test.ts` wurde entfernt.
 - Alle Spiegelkämpfe: Zufall 21 % | sauber 34 % | aufmerksam 67 % | ideal 98 % (ohne Kenntnis versteckter Gegner-Zufallszahlen).
+
+## Training getrennt vom Futter (ADR 0039, 2026-12-04)
+
+Langzeit-Probe auf dem Rechenserver, je Profil 24 Seeds über 15 Jahre: Stand vor B5 (Training im Futterplan) gegen
+den neuen Stand (Training am Drachen, ab Werk aus, jede Disziplin erst mit ihrer Anlage).
+
+- Kein messbarer Ausschlag: Siegquoten je Phase weichen um höchstens 2–3 Punkte ab, in beide Richtungen; Ruf 25/60/100,
+  erste Podeste je Liga, Preisgeld und Geld liegen im Rauschen der Seeds.
+- Grund: Der simulierte Spieler baut seine erste Anlage in beiden Ständen im ersten Jahr (Median Jahr 1) und
+  trainierte schon vorher gezielt. Die Änderung trifft vor allem menschliche Spieler, die bisher am Trog nie einen
+  Trainingsplan wählten.
+- Offen: Ob ein Spieler, der die Anlage später baut, im ersten Jahr spürbar zurückfällt, zeigt erst der Spieltest.

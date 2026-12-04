@@ -21,8 +21,8 @@ export const PINNWAND_GRUPPE = {
 } as const satisfies Readonly<Record<PinnwandGruppe, { readonly name: string }>>;
 
 /**
- * Arten von Einträgen. Jede Art hat genau eine Quelle in `pinnwand.ts` (vollständige Tabelle); eine neue Art – etwa
- * die Schonung eines Drachen nach einer Blessur – ist ein Eintrag hier und eine Quelle dort.
+ * Arten von Einträgen. Jede Art hat genau eine Quelle in `pinnwand.ts` (vollständige Tabelle); eine neue Art ist ein
+ * Eintrag hier und eine Quelle dort.
  *
  * - `auftrag`: angenommener Auftrag mit Frist. Anschlussstelle für den Block „Markt und Aufträge“; heute ohne Quelle.
  * - `geruecht`: eine Schatzsuche, von der das Gestüt nur ein Gerücht kennt.
@@ -32,11 +32,12 @@ export const PINNWAND_GRUPPE = {
  * - `festtag`: der nächste Festtag mit den eigenen Nennungen.
  * - `lehrauftrag`: ein laufender Lehrauftrag.
  * - `schlupf`: ein Ei kurz vor dem Schlupf.
+ * - `schonung`: ein Drache, der nach einer Blessur geschont wird (ersetzt den Verband an der Box, Spieltest 10, Nr. 8).
  * - `brief`: ein ungelesener Brief, der etwas verlangt (`PINNWAND_BRIEF`).
  * - `ausschnitt`: Zeitungsausschnitt über einen Rivalen (`AUSSCHNITT_ANLAESSE`).
  */
 export const PINNWAND_ARTEN = [
-  'auftrag', 'geruecht', 'schatzsuche', 'expedition', 'unterwegs', 'festtag', 'lehrauftrag', 'fortbildung', 'schlupf', 'brief', 'ausschnitt',
+  'auftrag', 'geruecht', 'schatzsuche', 'expedition', 'unterwegs', 'festtag', 'lehrauftrag', 'fortbildung', 'schlupf', 'schonung', 'brief', 'ausschnitt',
 ] as const;
 export type PinnwandArt = (typeof PINNWAND_ARTEN)[number];
 
@@ -58,6 +59,7 @@ export const PINNWAND_ART = {
   lehrauftrag: { gruppe: 'laufendes', form: 'zettel', dringlichkeit: 25 },
   fortbildung: { gruppe: 'laufendes', form: 'zettel', dringlichkeit: 25 },
   schlupf: { gruppe: 'laufendes', form: 'zettel', dringlichkeit: 45 },
+  schonung: { gruppe: 'laufendes', form: 'zettel', dringlichkeit: 30 },
   brief: { gruppe: 'laufendes', form: 'brief', dringlichkeit: 35 },
   ausschnitt: { gruppe: 'zeitung', form: 'ausschnitt', dringlichkeit: 10 },
 } as const satisfies Readonly<Record<PinnwandArt, { readonly gruppe: PinnwandGruppe; readonly form: Zettelform; readonly dringlichkeit: number }>>;
@@ -139,5 +141,7 @@ export const PINNWAND_TEXTE = {
   schlupfTitel: 'Ei von {mutter}',
   schlupfJetzt: 'Schlüpft diese Woche.',
   schlupfIn: 'Schlüpft in {wochen}.',
+  schonungTitel: '{name} wird geschont',
+  schonung: 'Einsatzbereit ab Woche {woche}.',
   briefVon: 'Von {absender}.',
 } as const;

@@ -12,7 +12,7 @@
  */
 import {
   AUFZUCHT, type Drache, JAHRESZEIT_NAMEN, SCHWERPUNKTE_JE_JAHRESZEIT, besondereTage, gebaeudeInfo, gebaeudeStufe,
-  aussehenVon, ehrentitel, lebensphase, personalAbwesend, pokale, schonungsGrund, unterbringung, unterwegs, zuwendungsplan,
+  aussehenVon, ehrentitel, lebensphase, personalAbwesend, pokale, unterbringung, unterwegs, zuwendungsplan,
 } from '@drachen/kern';
 import { tuerHoehe } from '@drachen/darstellung';
 import { fenster, zumRaum } from '../lib/fenster.ts';
@@ -20,7 +20,7 @@ import { gibtBild } from './bilder.ts';
 import { STALL_MASSE, STALL_VARIANTEN } from './daten/stall.ts';
 import {
   FIGUR_FARBEN, anker, ankerReihe, anzahl, artVon, drachenAussehen, flaeche, futterName, grundSzene, kurzname, massstabFuer,
-  requisite, schonungKurz, stimmungName, trogFutter, verband,
+  requisite, schonungKurz, stimmungName, trogFutter,
 } from './hilfen.ts';
 import { stabilerWert } from './geometrie.ts';
 import { waehlePose } from './posen.ts';
@@ -114,7 +114,6 @@ export function aufbauenStall(k: RaumKontext, v: Variante): Szene {
       }
       return;
     }
-    const schonung = schonungsGrund(s, d.id);
     const futter = trogFutter(s, d);
     const zustand = boxtuerZustand(d, s.woche, futter.length > 0);
     const zurBox = zumRaum('box', d.id);
@@ -149,16 +148,6 @@ export function aufbauenStall(k: RaumKontext, v: Variante): Szene {
       });
     } else {
       schilder.push({ id: `schild-${n}`, x: sa.x, y: sa.y - 28, text: d.benannt ? name : 'Namen geben', klein: d.benannt ? (schonungKurz(s, d) ?? ehrentitel(s, d.id)[0] ?? artVon(d)) : d.kennzeichen, art: d.benannt ? 'messing' : 'leer', hotspot: schildHotspot });
-    }
-
-    // Verband an der Tür eines geschonten Drachen
-    if (schonung) {
-      const va = anker(v, `verband-${n}`);
-      const vb = verband(s, d, {
-        id: `verband-${n}`, anker: `verband-${n}`, mitteX: va.x, unten: va.y, b: va.b ?? STALL_MASSE.verband,
-        hotspot: { text: `${schonung} – Steckbrief`, aktion: fenster({ art: 'steckbrief', drachenId: d.id }), zeiger: 'ansehen' },
-      });
-      if (vb) objekte.push(vb);
     }
 
     // Rosetten der Titel auf der Tür (Gold vor Silber vor Bronze)

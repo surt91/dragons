@@ -9,7 +9,7 @@ import { fenster, zumRaum, type RaumId } from '../lib/fenster.ts';
 import { BOX_NEST, BOX_STALL, BOX_VARIANTEN, BOX_WIESE } from './daten/box.ts';
 import {
   anker, boxGrenzen, drachenAussehen, flaeche, futterName, grundSzene, kurzname, massstabFuer, requisite, stimmungName,
-  trogFutter, verband,
+  trogFutter,
 } from './hilfen.ts';
 import { bild, gibtBild } from './bilder.ts';
 import { NAMENSSCHILD_FLAECHE, drachenPose } from './stall.ts';
@@ -17,9 +17,6 @@ import type { Flaeche, Objekt, RaumDef, RaumKontext, Schild, Szene, Variante } f
 
 /** Breite des gemalten Namensschilds über der Box (Bühnenpixel). */
 export const BOX_SCHILD_BREITE = 250;
-/** Verband eines geschonten Drachen neben dem Namensschild: Breite und Unterkante unter dem Anker `schild`. */
-const BOX_VERBAND_BREITE = 120;
-const BOX_VERBAND_UNTEN = 110;
 
 /** Wo der Drache wohnt → Variante und Raum hinter der Tür. */
 function ortVon(k: RaumKontext): { variante: Variante; zurueck: RaumId } {
@@ -157,15 +154,8 @@ export function aufbauenBox(k: RaumKontext, v: Variante): Szene {
     });
   }
 
-  // Verband eines geschonten Drachen: derselbe gemalte Anhänger wie an der Boxtür, rechts neben dem Namensschild
+  // Eine Schonung steht in der Statuszeile, auf dem Namensschild im Stall und im Steckbrief (kein Verband mehr, Spieltest 10, Nr. 8)
   const schonung = schonungsGrund(s, d.id);
-  if (schonung) {
-    const vb = verband(s, d, {
-      id: 'verband', anker: 'schild', mitteX: sa.x + BOX_SCHILD_BREITE / 2 + BOX_VERBAND_BREITE / 2 + 30, unten: sa.y + BOX_VERBAND_UNTEN,
-      b: BOX_VERBAND_BREITE, hotspot: { text: `${schonung} – Steckbrief`, aktion: fenster({ art: 'steckbrief', drachenId: d.id }), zeiger: 'ansehen' },
-    });
-    if (vb) objekte.push({ ...vb, z: 4 });
-  }
 
   // Der Titel, den der Drache trägt, steht beim Namen (Spieltest 2, Nr. 20)
   const ehre = ehrentitel(s, d.id)[0];

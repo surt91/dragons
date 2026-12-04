@@ -6,7 +6,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   AUSSCHNITT_TEXTE, PINNWAND, PINNWAND_ART, PINNWAND_ARTEN, PINNWAND_GRUPPEN, type Pinnwand, type Spielstand, deserialisiere,
-  RIVALEN_MIT_GESICHT, festtagInWoche, naechsterFesttag, pinnwand, rivaleBegegnet, rivalenAkten, sehePinnwandAn, serialisiere, zeitungsausschnitte,
+  RIVALEN_MIT_GESICHT, eigeneDrachen, festtagInWoche, mitBlessur, naechsterFesttag, pinnwand, rivaleBegegnet, rivalenAkten, sehePinnwandAn, serialisiere, zeitungsausschnitte,
 } from '../../src/index.ts';
 import { fuelleText } from '../../src/spiel/grundlagen.ts';
 import { spiele } from '../../werkzeuge/spieler.ts';
@@ -69,6 +69,18 @@ describe('Pinnwand', () => {
     const arten = new Set(STAENDE.flatMap((s) => pinnwand(s).eintraege.map((e) => e.art)));
     for (const a of ['festtag', 'ausschnitt', 'schlupf'] as const) expect(arten, a).toContain(a);
     expect(arten.has('unterwegs') || arten.has('expedition') || arten.has('schatzsuche') || arten.has('geruecht')).toBe(true);
+  });
+
+  it('ein geschonter Drache hängt bis zum Ende der Schonung an der Pinnwand und führt zum Steckbrief', () => {
+    const s = STAENDE.find((x) => eigeneDrachen(x).length > 0 && eigeneDrachen(x).every((d) => !d.blessur || x.woche >= d.blessur.bis))!;
+    const d = eigeneDrachen(s)[0]!;
+    const geschont: Spielstand = { ...s, drachen: { ...s.drachen, [d.id]: mitBlessur(d, s.woche, s.woche + 3, 'im Turnier') } };
+    const eintrag = pinnwand(geschont).eintraege.find((e) => e.art === 'schonung');
+    expect(eintrag?.ziel).toEqual({ art: 'steckbrief', drachenId: d.id });
+    expect(eintrag?.titel).toContain(d.rufname);
+    pruefeOrdnung(pinnwand(geschont));
+    expect(pinnwand({ ...geschont, woche: s.woche + 3 }).eintraege.some((e) => e.art === 'schonung')).toBe(false);
+    expect(pinnwand(s).eintraege.some((e) => e.art === 'schonung')).toBe(false);
   });
 
   it('„neu“ verschwindet mit dem Ansehen; ein zweites Ansehen ändert nichts; die Merkliste bleibt so lang wie die Pinnwand', () => {

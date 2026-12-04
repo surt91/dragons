@@ -25,7 +25,7 @@ import { turnierStatusImJahr } from './kampfturnier.ts';
 import { angenommeneLieferauftraege, auftragWuenscheText, passendeDrachenFuerAuftrag } from './auftraege.ts';
 import { type EintragZustand, abenteuerbuch } from './abenteuerbuch.ts';
 import { type Veranstaltung, festtageImJahr, imWettbewerb, mitFesttag, naechsterFesttag, wettbewerbImAkkusativ } from './festtage.ts';
-import { absoluteWoche, fuelleText, kalender } from './grundlagen.ts';
+import { absoluteWoche, eigeneDrachen, fuelleText, kalender } from './grundlagen.ts';
 import {
   type AushaengeschildImFeld, type AushaengeschildImJahr, RIVALEN_MIT_GESICHT, aushaengeschild, aushaengeschilderImFeld, istAushaengeschild, rivaleBegegnet,
   rivalenGestuet, siegerDerRangliste, trittAb, vorgestellterNachfolger,
@@ -277,6 +277,17 @@ function schlupfQuelle(stand: Spielstand): Roh[] {
     });
 }
 
+function schonungQuelle(stand: Spielstand): Roh[] {
+  return eigeneDrachen(stand)
+    .filter((d) => d.blessur && stand.woche < d.blessur.bis)
+    .map((d) => ({
+      art: 'schonung', schluessel: `schonung:${d.id}:${d.blessur!.bis}`, signatur: '', frist: d.blessur!.bis,
+      titel: text(PINNWAND_TEXTE.schonungTitel, { name: d.rufname }),
+      zeilen: [text(PINNWAND_TEXTE.schonung, { woche: String(kalender(d.blessur!.bis).wocheImJahr) })],
+      ziel: { art: 'steckbrief', drachenId: d.id },
+    }));
+}
+
 function briefQuelle(stand: Spielstand): Roh[] {
   return stand.post.filter((b) => !b.gelesen && PINNWAND_BRIEF[b.art]).map((b) => ({
     art: 'brief', schluessel: `brief:${b.id}`, signatur: '', frist: null, titel: b.betreff,
@@ -389,6 +400,7 @@ const QUELLEN = {
   lehrauftrag: lehrauftragQuelle,
   fortbildung: fortbildungQuelle,
   schlupf: schlupfQuelle,
+  schonung: schonungQuelle,
   brief: briefQuelle,
   ausschnitt: ausschnittQuelle,
 } as const satisfies Readonly<Record<PinnwandArt, (stand: Spielstand) => readonly Roh[]>>;

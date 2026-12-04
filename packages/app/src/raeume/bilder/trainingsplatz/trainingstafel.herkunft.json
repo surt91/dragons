@@ -1,0 +1,103 @@
+{
+  "art": "insitu",
+  "auftrag": "tp-trainingstafel",
+  "seed": 6,
+  "prompt": "Image 1 shows a wide summer meadow of a training ground with a low wooden fence, trees and a small shed at the back and a sandy path in front with a red rectangular frame drawn on it. Draw a slate board on a wooden stand exactly inside the red frame, filling it: a freestanding blank slate board for a training plan, standing on the sandy path: a dark grey slate in a plain light wooden frame, mounted upright between two sturdy wooden legs set into the ground, about as high as a man's chest, seen straight from the front. The slate is completely empty; no chalk, no letters, no numbers, no symbols. It carries no letters, numbers, symbols or writing of any kind. Draw it from the same viewpoint as the room, in the same light, at the size of the frame and with the same line width as the room around it. It casts no shadow, and no shadow is painted anywhere. Then remove the red frame completely and keep everything else in image 1 exactly unchanged. Same hand-coloured pen drawing: warm brown ink line work with fine hatching, transparent watercolour washes and cream paper left open for the lights; no opaque paint, no smooth digital shading, no white borders or white outlines around anything.",
+  "referenzen": [
+    "app:trainingsplatz/trainingsplatz (Ausschnitt ab 897,300, 1.5-fach, roter Zielrahmen (1365, 700, 1495, 875))"
+  ],
+  "hintergrund": "trainingsplatz/trainingsplatz",
+  "hintergrund_blob": "fbaa4fff2f861e368a5a94f288eed8fa912e0217",
+  "rahmen": [
+    1365,
+    700,
+    1495,
+    875
+  ],
+  "fenster": [
+    897,
+    300,
+    1.5
+  ],
+  "stil": "papier-federaquarell",
+  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+  "werkzeug": "werkzeuge/raeume/insitu.py",
+  "dauer": 6.1,
+  "freistellen": {
+    "prompt": "Keep the slate board exactly as it is, with all its parts and colours. Paint everything else in the picture – the background, the walls, the floor and everything around it – in one flat, uniform pure green colour (#00FF00) without any texture, lines or shading. Nothing else changes.",
+    "seed": 3,
+    "ausschnitt": [
+      403,
+      454,
+      1196,
+      900
+    ]
+  },
+  "registrierung": {
+    "massstab": 1.01,
+    "dx": 4,
+    "dy": -2,
+    "korrelation": 0.7312
+  },
+  "urteil": "ok",
+  "bbox_buehne": [
+    1373.7,
+    706.7,
+    1488.3,
+    858.7
+  ],
+  "zoom": 1.5,
+  "guete": 8.77,
+  "stem": "tp-trainingstafel:s6",
+  "messung": {
+    "rechteck": [
+      585,
+      501,
+      1094,
+      900
+    ],
+    "drift_ring": 8.61,
+    "drift_global": 22.13,
+    "registrierung": {
+      "massstab": 1.0,
+      "dx": 0,
+      "dy": 0,
+      "korrelation": 0.7068
+    },
+    "flaeche_geraet": 27391,
+    "soll_flaeche": 28153,
+    "flaeche_objekt": 38324,
+    "flaeche_umfeld": 57017,
+    "randberuehrung": 0.0,
+    "hintergrund_anteil": 0.015,
+    "unten": 837,
+    "oben": 611,
+    "mitte_x": 797,
+    "hoehe": 221,
+    "breite": 229,
+    "fuss_abstand": -32,
+    "mitte_abstand": -3,
+    "ok": true,
+    "schatten_bbox": [
+      662,
+      600,
+      968,
+      900
+    ],
+    "glanz_bbox": [
+      674,
+      600,
+      921,
+      840
+    ],
+    "freistellen": {
+      "iou_differenzmaske": 0.729,
+      "versatz": [
+        0,
+        -2
+      ]
+    },
+    "massstab_ist": 0.96
+  },
+  "geliefert": "2026-12-04 19:42"
+}

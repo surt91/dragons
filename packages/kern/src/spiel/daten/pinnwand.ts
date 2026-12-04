@@ -141,6 +141,7 @@ export const PINNWAND_TEXTE = {
   schlupfTitel: 'Ei von {mutter}',
   schlupfJetzt: 'Schlüpft diese Woche.',
   schlupfIn: 'Schlüpft in {wochen}.',
+  /** Schonung (A5): Wortlaut vom Auftraggeber abgenommen, 2026-12-04. */
   schonungTitel: '{name} wird geschont',
   schonung: 'Einsatzbereit ab Woche {woche}.',
   briefVon: 'Von {absender}.',

@@ -253,6 +253,21 @@ abschließbar und wird einzeln committet.
     großer Schrift (die Schnittspalten-Logik `schnittkante.ts` prüfen). Texte nach `texte-und-hilfen.md`.
   - Reihenfolge: nach C9 (Kalender) bauen, damit das Brett gleich die neuen Meisterschaften zeigt.
 
+- [ ] **C12 · Grauschwinge vor den Bannstücken: Warnung, Flucht, beliebige Reihenfolge (Auftraggeber 2026-12-04).**
+  *Entscheidung:* Der Spieler darf Grauschwinge schon vor allen Bannstücken stellen („Gerücht nachgehen“ zur Gruft
+  bleibt nach Odila möglich). Dazu:
+  1. **Warnung in der Rolle:** Geht man vor dem sechsten Bannstück zur Gruft, warnt die Szene erzählerisch (Odilas
+     Worte, Kälte, Stille), nicht als Spielmeldung.
+  2. **Anderer Ablauf:** Vor den Bannstücken läuft das Ereignis spürbar anders. Man merkt, dass der Fahle sehr stark
+     ist, und es gibt eine Wahl zur Flucht. Kern: Stationen `gruft-abstieg`/`gruft-begegnung` (`abenteuerketten.ts`,
+     Kette `ruheDesFahlen`) mit Wahlen/Texten je nach Zahl der gelösten Bannstücke (über Voraussetzungen, keine
+     Textlogik); Schwierigkeit der Probe nach gelösten Bannstücken prüfen.
+  3. **Beliebige Reihenfolge:** Wird Grauschwinge besiegt, bevor alle Bannstücke gefunden sind, müssen die übrigen
+     Bannstück-Abenteuer stimmig weiterlaufen (Texte wie „Nun fehlt nur noch Grauschwinges Gruft“ in `steinei-fund`,
+     Odila, Halle des Wächters, Briefe). Alle Reihenfolgen per Test über die Ketten durchspielen.
+  Zusammen mit C4 (Glocke erst sehen, später holen) planen. 🍌 **Nano Banana** für Szenenbilder der neuen Wahlen/Flucht,
+  falls nötig.
+
 ## D · Bilder und Räume
 
 - [ ] **D1 · Hort-Seite im Lebensbuch mit Bildern (Punkt 6, Teil 2).** Klick auf den Hort in der Box öffnet eine neue
@@ -289,6 +304,14 @@ abschließbar und wird einzeln committet.
   darüber. 🖥️ **Bildserver** (Kachel-Abschnitte und Serien sind Qwen-Image-Arbeit). Nach der Wahl des Auftraggebers
   einbauen.
 
+- [ ] **D7 · Alltagsszenen ohne Gerücht für Wolkenkamm, Nebelinseln und Küste (Auftraggeber 2026-12-04).**
+  Seit A7 kommen freie Szenen mit schon bekanntem Gerücht nicht mehr; am Wolkenkamm und auf den Nebelinseln trägt
+  aber jede freie Szene ein Gerücht (je 3), an der Küste 5 von 6. *Entscheidung:* je Ziel zwei bis drei neue
+  Alltagsszenen ohne Gerücht (`ALLTAGSSZENEN`, Texte nach `texte-und-hilfen.md`, Wahlen per Wesen/Wert wie die
+  übrigen). 🍌 **Nano Banana:** ein Szenenbild je neuer Szene (3:2, Darstellung `ganz|nah|ohne` nach ADR 0032). Danach
+  den Rückfall in `waehleSzene` prüfen (sollte dann nicht mehr greifen) und den Test in `geruechte.test.ts` auf alle
+  Ziele ausweiten.
+
 ---
 
 ## Bild-Bedarf auf einen Blick
@@ -301,9 +324,11 @@ abschließbar und wird einzeln committet.
 | C6 Ranken-Probe | optional (Rankenteile) | – |
 | C7 Logik aller Abenteuertexte | – | wo das Umschreiben Bilder betrifft (z. B. Netzdieb) |
 | C8 Echtes Rennen Woche 11 | – | ja (drei Rennpokale) |
+| C12 Grauschwinge vor den Bannstücken | – | falls neue Wahlen ein Bild brauchen |
 | C10 Formate Schau/Zielschießen | – | falls neue Pokale gewählt werden |
 | D1 Hort-Seite | ja (Serie ~30 Stücke) | nur zum Nachbessern einzelner Stücke |
 | D2 Hort in der Box | ja (Inpainting, 3 Stufen × Box-Varianten) | – |
 | D3 Erinnerungswand | nur falls neuer 9-Slice-Rahmen nötig | – |
 | D5 4K-Hintergründe | ja (Hochskalieren/Neurendern) | – |
 | D6 Grabungskarte | ja (Probebilder, dann Serie) | – |
+| D7 Alltagsszenen ohne Gerücht | – | ja (Szenenbild je neue Szene, 6–9) |

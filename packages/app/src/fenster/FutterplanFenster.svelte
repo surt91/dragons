@@ -4,7 +4,7 @@
   trainiert, weil Training mehr Eiweiß und Fett braucht; gewählt wird es im Fenster „Training“.
 -->
 <script lang="ts">
-  import { DISZIPLIN_NAMEN, kalender, lebensphase, planVon, stellwerte, trainingsDisziplin, versorgung, weisePlanZu } from '@drachen/kern';
+  import { DISZIPLIN_NAMEN, kalender, lebensphase, planVon, trainingsplatz, stellwerte, trainingsDisziplin, versorgung, weisePlanZu } from '@drachen/kern';
   import Fenster from './Fenster.svelte';
   import PlanEditor from './PlanEditor.svelte';
   import Versorgung from '../lib/komponenten/Versorgung.svelte';
@@ -59,7 +59,7 @@
               {#each Object.values(s.plaene) as p (p.id)}<option value={p.id}>{p.name}</option>{/each}
             </select>
           </div>
-          <p class="klein">Training<Info von="training" />: <strong>{training ? DISZIPLIN_NAMEN[training] : 'keins'}</strong></p>
+          {#if trainingsplatz(s).sichtbar}<p class="klein">Training<Info von="training" />: <strong>{training ? DISZIPLIN_NAMEN[training] : 'keins'}</strong></p>{/if}
         </div>
       </div>
       <h3>Versorgung mit „{plan.name}“</h3>
@@ -70,7 +70,7 @@
         <button class="knopf leise" type="button" onclick={() => (bearbeiten = 'aktuell')}><Piktogramm name="stift" /> Plan bearbeiten</button>
         <button class="knopf leise" type="button" onclick={() => (bearbeiten = 'neu')}><Piktogramm name="plus" /> Neuer Plan</button>
         <button class="knopf leise" type="button" onclick={() => oberflaeche.oeffne({ art: 'plaene' })}>Alle Pläne</button>
-        <button class="knopf leise" type="button" onclick={() => oberflaeche.oeffne({ art: 'training' })}>Training</button>
+        {#if trainingsplatz(s).sichtbar}<button class="knopf leise" type="button" onclick={() => oberflaeche.oeffne({ art: 'training' })}>Training</button>{/if}
         <button class="knopf" type="button" onclick={schliessen}>Fertig</button>
       {/if}
     {/snippet}

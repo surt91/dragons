@@ -11,7 +11,7 @@
 
 <script lang="ts">
   import {
-    ehrentitel, laufbahn, lehrauftraege, startAusgangText, trainingsstand, DISZIPLIN_NAMEN, TRAINING,
+    ehrentitel, laufbahn, lehrauftraege, startAusgangText, trainingsplatz, trainingsstand, DISZIPLIN_NAMEN, TRAINING,
     BESCHAEFTIGUNGEN, ERBKRANKHEITEN, FUTTER, LEISTUNGSATTRIBUTE, type LocusId, pruefeRuhestand,
     pruefeVermittlung, pruefeVerkauf, schickeInRuhestand, schonungsGrund, unterwegs, sichtbareInfo, technikInfo, veranstaltung, verkaufeDrache, verkaufspreis, vermittleDrache, vermittlungspreis,
     zuchtnotizbuch,
@@ -234,7 +234,10 @@
       <div class="zwei-spalten">
         <section data-laufbahn-training>
           <h3>Training<Info von="training" /></h3>
-          {#if training.length > 0}
+          {#if !trainingsplatz(s).sichtbar}
+            <p class="klein" data-laufbahn-ohne-anlage>Training gibt es ab der ersten Anlage am Trainingsplatz.</p>
+            <div class="reihe"><button class="knopf leise klein" type="button" onclick={() => oberflaeche.oeffne({ art: 'bauplaene' })}>Baupläne</button></div>
+          {:else if training.length > 0}
             <TrainingsListe zeilen={training} />
             {#if trainiert.length > 0}
               <p class="klein leise">Hebt bis zum Potenzial:</p>

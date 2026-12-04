@@ -14,7 +14,7 @@ besten Disziplin etwa +5 %. Zu sehen war sie nur als Zahlenzeile im Steckbrief (
 ## Entscheidung
 
 1. **Stufen mit Namen** je Disziplin als Tabelle im Kern (`ERFAHRUNGS_STUFEN`): Neuling, Geübt, Erfahren, Routiniert,
-   Gestanden. Die Wirkung bleibt stetig (`erfahrungsFaktor`); die Stufe benennt sie (`erfahrungsStufe`: Name, Wirkung in
+   Souverän (Auftraggeber 2026-12-04, vorher „Gestanden“). Die Wirkung bleibt stetig (`erfahrungsFaktor`); die Stufe benennt sie (`erfahrungsStufe`: Name, Wirkung in
    Prozent, Schwelle der nächsten Stufe).
 2. **Eine Stelle für Erfahrung:** Starts, Training, Technik-Tage und Ausflüge geben Erfahrung über `mitErfahrung`. Erreicht
    ein Drache dabei eine neue Stufe, steht im Lebensbuch „Gilt jetzt als routiniert im Rennen.“ (Art `laufbahn`).

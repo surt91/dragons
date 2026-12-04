@@ -99,7 +99,7 @@ const WIRKUNG = {
     expect(beauftrageUmdekorieren(b, 'kontor', 'Warme Holztäfelung').bezahlt).toBe(p(KOSTEN.umdekorieren));
     // Futter: je Portion und je Woche.
     expect(futterpreis(stellwerte(b), 'hammel', 'winter')).toBeCloseTo(futterpreis(stellwerte(a), 'hammel', 'winter') * PROBE.preise, 10);
-    const plan = START_PLAENE.find((x) => x.id === 'plan-erhaltung')!;
+    const plan = START_PLAENE.find((x) => x.id === 'plan-ausgewogen')!;
     const kosten = (s: Spielstand) => versorgung(plan, 'adult', 'winter', stellwerte(s), false).kosten;
     expect(kosten(b)).toBeCloseTo(kosten(a) * PROBE.preise, 0);
     // Eine Woche: Futter und Gehalt kosten mehr; der Wochenlauf zieht dieselben Zufallszahlen.

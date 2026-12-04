@@ -26,8 +26,10 @@ Training getrennt: Das Futter wird im Stall festgelegt, das Training am Training
    die Anlagen, das Menü und die Seite „Laufbahn“ im Steckbrief erreichbar. Dort steht je Drache eine Auswahl: „Kein
    Training“ oder eine Disziplin; Disziplinen ohne Anlage sind gesperrt und nennen den Grund (`waehleTraining`,
    `pruefeTrainingswahl`: nur eigene Drachen im Stall, Anlage der Disziplin gebaut).
-4. **Futterpläne ohne Training:** Aus den Trainingsplänen werden reine Kostpläne: „Kraftfutter“, „Glanzfutter“,
-   „Feuerfutter“, „Schwerkost“. Die Versorgung rechnet den Mehrbedarf eines trainierenden Drachen
+4. **Futterpläne ohne Training:** Aus den Trainingsplänen werden reine Kostpläne: „Kraftfutter“ und „Feuerfutter“
+   (Auftraggeber 2026-12-04; „Glanzfutter“ und „Schwerkost“ entfallen, weil ein Nährstoff nur bis zur vollen Deckung
+   wirkt und sie nur dick machten bzw. keinen Glanz brachten; der Standardplan heißt „Ausgewogen“). Die Kostpläne
+   decken den Mehrbedarf im Training und bleiben unter Überschuss- und Elementgrenze. Die Versorgung rechnet den Mehrbedarf eines trainierenden Drachen
    (`AUFZUCHT.trainingsBedarf`) aus seiner Wahl. Die Übersicht der Pläne rechnet mit Training, sobald die Lebensphase
    trainiert.
 5. **Beschleunigt** wird das Training durch Coach, Ausbaustufe der Anlage, Eigenheiten, Mentoren und Talentspäherin; ein Coach ist nicht nötig.
@@ -42,5 +44,5 @@ Training getrennt: Das Futter wird im Stall festgelegt, das Training am Training
   Potenzials. Wie früh der simulierte Spieler sie baut und wie sich das auf Siegquoten und Ligen auswirkt, prüft eine
   Langzeit-Probe.
 - Der Spieler entscheidet am Futterplan nur noch über Futter. Ein Drache im Training braucht mehr Eiweiß und Fett.
-  Der Standardplan „Erhaltung“ deckt das nicht ganz, das Fenster zeigt die Versorgung.
+  Der Standardplan „Ausgewogen“ deckt das nicht ganz, das Fenster zeigt die Versorgung.
 - Der simulierte Spieler und die Balancing-Probe wählen Training und Kost getrennt und trainieren erst mit der Anlage.

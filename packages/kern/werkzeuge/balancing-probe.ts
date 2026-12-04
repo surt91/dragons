@@ -180,7 +180,7 @@ function zug(s0: Spielstand, z: Zaehler, st: Statistik, zufall: ReturnType<typeo
     if (phase === 'adult' || phase === 'halbstarker') {
       const x = bessereDisziplin(s, d.id);
       const wahl = d.erschoepfung >= 0.5 || pruefeTrainingswahl(s, d.id, x) !== null ? 'keins' : x;
-      const plan = d.erschoepfung >= 0.5 ? null : x === 'schau' ? 'plan-glanz' : 'plan-kraft';
+      const plan = d.erschoepfung >= 0.5 ? null : 'plan-kraft';
       if (d.planId !== plan) s = weisePlanZu(s, plan, [d.id]);
       if (d.training !== wahl) s = waehleTraining(s, d.id, wahl);
     }

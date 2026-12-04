@@ -321,7 +321,7 @@ describe('Lebensdauer, Ruhestand, Abschied', () => {
 
   it('Ruhestand ab Veteran: Sonnenwiese statt Box, Mentor-Bonus für Jungtiere', () => {
     let s = leeresGestuet(13);
-    const alt = fuegeTierHinzu(s, { geschlecht: 'weiblich', alter: 17 * WOCHEN_JE_JAHR, aenderung: { eigenheiten: [], planId: 'plan-glanz' } });
+    const alt = fuegeTierHinzu(s, { geschlecht: 'weiblich', alter: 17 * WOCHEN_JE_JAHR, aenderung: { eigenheiten: [], planId: 'plan-ausgewogen' } });
     const jung = fuegeTierHinzu(alt.stand, { geschlecht: 'maennlich', alter: 40 });
     const klein = fuegeTierHinzu(jung.stand, { geschlecht: 'maennlich', alter: 3, aenderung: { bindung: 30, eigenheiten: [] } });
     s = klein.stand;

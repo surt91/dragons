@@ -134,7 +134,7 @@ type Notizbuch = ReturnType<typeof zuchtnotizbuch>;
 
 const LIGA_RANG: Readonly<Record<Liga, number>> = { dorf: 0, regional: 1, koeniglich: 2 };
 /** Futterplan je trainierter Disziplin (Startpläne, ADR 0039: das Training steht am Drachen). */
-const KOST = { rennen: 'plan-kraft', schau: 'plan-glanz', zielschiessen: 'plan-feuer', kampf: 'plan-schwer' } as const satisfies Record<Disziplin, string>;
+const KOST = { rennen: 'plan-kraft', schau: 'plan-kraft', zielschiessen: 'plan-feuer', kampf: 'plan-kraft' } as const satisfies Record<Disziplin, string>;
 const EINSCHAETZUNG_RANG: Readonly<Record<string, number>> = { favorit: 3, podium: 2, aussenseiter: 1, chancenlos: 0 };
 const EINSCHAETZUNG_RANG_EXPEDITION = { leicht: 2, machbar: 1, schwer: 0 } as const satisfies Readonly<Record<ProbenEinschaetzung, number>>;
 /** Ist das Ideal-Allel eines Zuchtziels rezessiv (nur reinerbig sichtbar)? Träger erkennt man nur im Labor oder Notizbuch. */

@@ -375,7 +375,7 @@ export const ERFAHRUNGS_STUFEN = [
   { ab: 10, name: 'Geübt' },
   { ab: 25, name: 'Erfahren' },
   { ab: 45, name: 'Routiniert' },
-  { ab: 70, name: 'Gestanden' },
+  { ab: 70, name: 'Souverän' },
 ] as const satisfies readonly { readonly ab: number; readonly name: string }[];
 
 // ---------------------------------------------------------------- Lebensdauer und Leistungskurve

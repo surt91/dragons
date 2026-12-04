@@ -1,7 +1,7 @@
 import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import {
-  type Drache, type FutterId, type Plan, type TrainingsWahl, LEISTUNGSATTRIBUTE, START_PLAENE, aussehenVon, auspraegung, entfernePlan,
+  type Drache, type FutterId, type Plan, type TrainingsWahl, AUFZUCHT, LEISTUNGSATTRIBUTE, START_PLAENE, aussehenVon, auspraegung, entfernePlan,
   legePlanAn, lebensphase, phaenotypVon, planVon, setzeStandardplan, setzeGenotyp, versorgung, weisePlanZu,
 } from '../../src/index.ts';
 import { entwickleDrache } from '../../src/spiel/aufzucht.ts';
@@ -35,12 +35,12 @@ const trainiert = (d: Drache, wahl: TrainingsWahl): Drache => ({ ...d, training:
 
 describe('Fütterung', () => {
   it('Versorgung: Deckung je Nährstoff und Kosten aus Portionen, Preis, Jahreszeit und Aufnahme', () => {
-    const v = versorgung(plan('plan-erhaltung'), 'adult', 'fruehling', OHNE_GRAD, false);
+    const v = versorgung(plan('plan-ausgewogen'), 'adult', 'fruehling', OHNE_GRAD, false);
     expect(v.deckung.protein).toBeCloseTo(7.5 / 6.5, 6);
     expect(v.deckung.fett).toBeCloseTo(4.5 / 3.5, 6);
     expect(v.gesamt).toBe(1);
     expect(v.kosten).toBe(7);
-    expect(versorgung(plan('plan-erhaltung'), 'adult', 'winter', OHNE_GRAD, false).kosten).toBeGreaterThan(v.kosten);
+    expect(versorgung(plan('plan-ausgewogen'), 'adult', 'winter', OHNE_GRAD, false).kosten).toBeGreaterThan(v.kosten);
     // Jungtiere fressen weniger von denselben Portionen.
     expect(versorgung(plan('plan-aufzucht'), 'schluepfling', 'fruehling', OHNE_GRAD, false).kosten).toBeLessThan(versorgung(plan('plan-aufzucht'), 'adult', 'fruehling', OHNE_GRAD, false).kosten);
     // Standardpläne decken den Bedarf ohne Mast.
@@ -49,6 +49,23 @@ describe('Fütterung', () => {
       expect(a.gesamt).toBe(1);
       expect((a.deckung.protein + a.deckung.fett) / 2).toBeLessThan(1.5);
     }
+  });
+
+  it('Kostpläne decken im Training den Bedarf, ohne dick zu machen oder Bauchweh zu bringen', () => {
+    const grenzen = (p: Plan, trainiert: boolean) => {
+      const v = versorgung(p, 'adult', 'sommer', OHNE_GRAD, trainiert);
+      expect((v.deckung.protein + v.deckung.fett) / 2).toBeLessThanOrEqual(AUFZUCHT.ueberschussAb);
+      expect(v.deckung.element).toBeLessThanOrEqual(AUFZUCHT.elementGrenze);
+      return v;
+    };
+    for (const p of START_PLAENE) for (const t of [true, false]) grenzen(p, t);
+    for (const id of ['plan-kraft', 'plan-feuer']) {
+      const v = grenzen(plan(id), true);
+      expect(v.gesamt).toBe(1);
+      expect(v.deckung.protein).toBeGreaterThanOrEqual(1);
+    }
+    // Das Feuerfutter deckt den Elementarstoff, den der Odem zum Auswachsen braucht.
+    expect(versorgung(plan('plan-feuer'), 'adult', 'sommer', OHNE_GRAD, true).deckung.element).toBeGreaterThanOrEqual(1);
   });
 });
 
@@ -98,7 +115,7 @@ describe('Wachstum', () => {
 describe('Training', () => {
   it('Training hebt die Ausprägung über die Reife hinaus, nie über das Potenzial', () => {
     const d = tier(40, 5);
-    const ohne = entwickle(d, plan('plan-erhaltung'), 0, 10).drache;
+    const ohne = entwickle(d, plan('plan-ausgewogen'), 0, 10).drache;
     const mit = entwickle(trainiert(d, 'rennen'), plan('plan-kraft'), 0, 10);
     expect(mit.drache.entwicklung.geschwindigkeit).toBeGreaterThan(ohne.entwicklung.geschwindigkeit + 0.05);
     expect(mit.drache.entwicklung.staerke).toBeCloseTo(ohne.entwicklung.staerke, 6);
@@ -122,7 +139,7 @@ describe('Training', () => {
 
   it('Schautraining verbessert die Präsentation; Intelligenz bestimmt die Lernrate', () => {
     const d = tier(40, 6);
-    expect(entwickle(trainiert(d, 'schau'), plan('plan-glanz'), 0, 6).drache.praesentation).toBeGreaterThan(0.1);
+    expect(entwickle(trainiert(d, 'schau'), plan('plan-ausgewogen'), 0, 6).drache.praesentation).toBeGreaterThan(0.1);
     const klug = { ...d, genom: setzeGenotyp(setzeGenotyp(d.genom, 'INT', ['h5', 'h5']), 'HIRN', ['gross', 'gross']) };
     const dumm = { ...d, genom: setzeGenotyp(setzeGenotyp(d.genom, 'INT', ['h0', 'h0']), 'HIRN', ['klein', 'klein']) };
     const g = (x: Drache) => entwickle(trainiert(x, 'rennen'), plan('plan-kraft'), 0, 5).drache.entwicklung.geschwindigkeit;
@@ -159,7 +176,7 @@ describe('Pläne', () => {
     const b = fuegeTierHinzu(a.stand, { geschlecht: 'maennlich' });
     const c = fuegeTierHinzu(b.stand, { geschlecht: 'maennlich', alter: 3 });
     s = c.stand;
-    expect(planVon(s, s.drachen[a.id]!, 'adult').id).toBe('plan-erhaltung');
+    expect(planVon(s, s.drachen[a.id]!, 'adult').id).toBe('plan-ausgewogen');
     expect(planVon(s, s.drachen[c.id]!, 'jungdrache').id).toBe('plan-aufzucht');
     const neu = legePlanAn(s, { name: 'Gruppe Rennen', futter: { hammel: 3, kohle: 1 } });
     s = weisePlanZu(neu.stand, neu.planId, [a.id, b.id]);

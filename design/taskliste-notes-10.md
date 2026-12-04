@@ -152,6 +152,11 @@ abschließbar und wird einzeln committet.
 
 ## C · Umbauten an Abenteuern und Minispielen (Kern)
 
+*Auftraggeber 2026-12-04: Block B abgenommen; Block C ohne Zwischenabnahmen durcharbeiten, danach Abschlussprüfung und
+Push. **Szenenbilder:** Der Agent schreibt die Prompts nach [Bildaufträge Block C](bildauftraege-block-c.md), der
+Auftraggeber erzeugt die Bilder selbst und legt sie bereit; bis dahin nutzen neue Stationen vorhandene Szenenbilder.
+C10 ist zurückgestellt (Formate gemeinsam erarbeiten). C12: Epilog-Szene ja.*
+
 - [ ] **C1 · Drachenpost: drei Briefe gleichzeitig (Punkt 1).** *Entscheidung Auftraggeber 2026-12-03: alle drei Ziele
   gleichzeitig verfügbar.* Kern: `AbenteuerStation` bekommt eine Möglichkeit für ungeordnete Stationen (z. B. eine
   Gruppe, deren Stationen alle nur das Gerücht bzw. die Station vor der Gruppe verlangen; die Station nach der Gruppe
@@ -262,7 +267,7 @@ abschließbar und wird einzeln committet.
     „bis zur nächsten Meisterschaft“ je Disziplin, Meisterpokal, Halte, Einladungstexte der vier Festtage.
   - **Balancing:** Langzeit-Probe; Titelverlauf, Preisgeld je Jahr und Turnier-Setzliste vergleichen.
   - **Doku:** neues ADR (ändert ADR 0013, 0034 und den Termin aus C8), `systeme/wettbewerbe.md`, Katalogtexte.
-- [ ] **C10 · Besonderes Format für Schau- und Zielschieß-Meisterschaft (Nachtrag Auftraggeber 2026-12-03).**
+- [ ] **C10 · (zurückgestellt, Auftraggeber 2026-12-04: Konzepte gemeinsam erarbeiten) Besonderes Format für Schau- und Zielschieß-Meisterschaft (Nachtrag Auftraggeber 2026-12-03).**
   *Entscheidung: ja, Vorschlag im Task.* Wie Kampfturnier (K.-o., Lebenspunkte) und echtes Rennen (C8) sollen auch die
   Schau im Frühling und das Zielschießen im Herbst ein eigenes Meisterschafts-Format bekommen. Zuerst je zwei bis drei
   Vorschläge mit Aufwand ausarbeiten und dem Auftraggeber zur Wahl vorlegen (Auswahldialog), z. B. Schau: Finalrunde der
@@ -306,7 +311,7 @@ abschließbar und wird einzeln committet.
      eine Herausforderung). Als Test über Seeds und Arten festschreiben. Dabei: die 88 steht doppelt (`GRAUSCHWINGE_KAMPF`
      und fest in `gruft-begegnung`) → eine Wahrheit; der **Himmelsdrache** gewinnt selbst bei 6 gelösten nie (0 %) –
      Ursache klären (Kampfwerte der Art oder Fehler).
-  5. **Epilog-Ritual nach dem Kampf (Vorschlag, abzunehmen):** Kein Ritual vor dem Kampf (Auftraggeber 2026-12-04).
+  5. **Epilog-Ritual nach dem Kampf (Auftraggeber 2026-12-04: ja):** Kein Ritual vor dem Kampf (Auftraggeber 2026-12-04).
      Möglich wäre eine kurze Epilog-Szene nach dem Sieg: Mit der Holzkugel als siebtem Stück werden alle Bannstücke in
      der Halle des Wächters auf ihre Sockel gelegt, Odila spricht den Abschied, Grauschwinges Gebein kommt zur Ruhe
      (heute geschieht das nur im Brief). Vorher dem Auftraggeber vorlegen.

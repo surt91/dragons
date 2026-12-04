@@ -34,7 +34,7 @@ import { stellwerte } from './stellwerte.ts';
 import { personalAbwesend } from './gestuet.ts';
 import { lehrauftraege } from './trainingsplatz.ts';
 import type { Spielstand } from './typen.ts';
-import { unterwegs } from './unterwegs.ts';
+import { schonungsGrund, unterwegs } from './unterwegs.ts';
 import { belegtNennung, festtagErledigt, festtagNennbar, nennungen, offenerSelbstStart } from './wettbewerb.ts';
 import { ordnung } from './wettbewerb-einheit.ts';
 import { gegnerfeld } from './wettbewerb-wertung.ts';
@@ -279,7 +279,7 @@ function schlupfQuelle(stand: Spielstand): Roh[] {
 
 function schonungQuelle(stand: Spielstand): Roh[] {
   return eigeneDrachen(stand)
-    .filter((d) => d.blessur && stand.woche < d.blessur.bis)
+    .filter((d) => schonungsGrund(stand, d.id) !== null && d.blessur)
     .map((d) => ({
       art: 'schonung', schluessel: `schonung:${d.id}:${d.blessur!.bis}`, signatur: '', frist: d.blessur!.bis,
       titel: text(PINNWAND_TEXTE.schonungTitel, { name: d.rufname }),

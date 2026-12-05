@@ -35,7 +35,7 @@ import {
   type Disziplin, DISZIPLINEN, DISZIPLIN_NAMEN, type Drache, type Liga, type SpielArt, FARBSCHLAG, KOSTEN, VERMITTLUNG, ZUCHTBUCH, type Spielstand, type Veranstaltung, istSpielArt, LIGA_REIHENFOLGE, bindungsstufe, eigeneDrachen,
   festtagInWoche, gegnerfeld, generation, hauptart, kalender, lebensphase, phaenotypVon, schauwert, stallDrachen, standardtreue,
   startaussicht, pruefeStart, aussehenVon, basiswert, EXPEDITION_IDS, stellwerte, SCHWIERIGKEITEN, STELLGROESSEN,
-  KAMPFLIGA, eigeneZeile, ligatabelle, wertetAlsLiga,
+  KAMPFLIGA, eigeneZeile, ligatabelle, wertetAlsLiga, istMeistersieg,
 } from '../src/index.ts';
 import { type Haltung, type Handlung, type Spielerprofil, spiele } from './spieler.ts';
 import { gruendungAusText, paarText } from './gruenderpaare.ts';
@@ -143,11 +143,14 @@ interface Jahr {
   ausflugGold: number; ausruestung: number; proben: number; probenGelungen: number; schaetze: number;
   /** Leiter: Schau-Basiswert des Dritten im NPC-Feld je Liga (Funkendrachen-Artklasse und offene Klasse, Median). */
   npcDritter: Record<Liga, number>;
+  /** Meisterschaften: eigene Meistersiege je Disziplin, Preisgeld aus Meisterschaftsstarts, eigener Setzplatz und Platz im Kampfturnier. */
+  meistersiege: Record<Disziplin, number>; meisterPreisgeld: number; turnier: { setzplatz: number; platz: number } | null;
 }
 
 const jahrLeer = (jahr: number): Jahr => ({
   jahr, weiter: 0, halteNachArt: {}, ohneHandlung: 0, nurPlanOderTraining: 0, minispiele: 0, starts: 0, ligen: ligaLeer(),
   disziplinLigen: { schau: ligaLeer(), rennen: ligaLeer(), zielschiessen: ligaLeer(), kampf: ligaLeer() },
+  meistersiege: { schau: 0, rennen: 0, zielschiessen: 0, kampf: 0 }, meisterPreisgeld: 0, turnier: null,
   disziplinPreisgeld: { schau: 0, rennen: 0, zielschiessen: 0, kampf: 0 }, disziplinRuf: { schau: 0, rennen: 0, zielschiessen: 0, kampf: 0 },
   schau: { starts: 0, siege: 0, podest: 0 }, rennen: { starts: 0, siege: 0, podest: 0 }, zielschiessen: { starts: 0, siege: 0, podest: 0 },
   kampf: { starts: 0, siege: 0, podest: 0 }, blessuren: 0, geschont: 0, festtageOhneStart: 0, festtageOhneMoeglichkeit: 0,
@@ -387,6 +390,13 @@ function lauf(seed: number, profil: Spielerprofil): Lauf {
       }
       const s = x.weiter.stand;
       j.ehrung = s.wettbewerb.ehrungen.filter((e) => e.jahr === j.jahr).reduce((a, e) => a + e.preisgeld, 0);
+      const meisterErgebnisse = s.wettbewerb.ergebnisse.filter((e) => e.meisterschaft && kalender(e.woche).jahr === j.jahr);
+      j.meistersiege = { schau: 0, rennen: 0, zielschiessen: 0, kampf: 0 };
+      for (const e of meisterErgebnisse) if (istMeistersieg(e)) j.meistersiege[e.disziplin]++;
+      j.meisterPreisgeld = meisterErgebnisse.reduce((a, e) => a + e.preisgeld, 0);
+      const turnierE = meisterErgebnisse.find((e) => e.turnier && e.platz !== undefined);
+      const eigenerTeilnehmer = turnierE?.turnier?.teilnehmer.find((t) => t.eigen);
+      j.turnier = turnierE && eigenerTeilnehmer ? { setzplatz: eigenerTeilnehmer.setzplatz, platz: turnierE.platz! } : null;
       if (!OHNE_KAMPF) {
         const kampfEhrungen = s.wettbewerb.ehrungen.filter((e) => e.jahr === j.jahr && wertetAlsLiga(e.disziplin));
         j.ehrungKampf = kampfEhrungen.reduce((a, e) => a + e.preisgeld, 0);
@@ -725,6 +735,13 @@ function auswerten(laeufe: readonly Lauf[], titel: string): Zusammenfassung {
       'Kampfliga: bester Tabellenplatz am Jahresende (Median der Jahre mit Kämpfen) / Ligapokale je Lauf': `${komma(median(laeufe.flatMap((l) => l.jahre.flatMap((x) => (x.liga.platz === null ? [] : [x.liga.platz])))))} / ${komma(median(laeufe.map((l) => l.jahre.reduce((a, x) => a + x.liga.ligapokal, 0))))}`,
       'Kampf: Ertrag je Jahr (Prämien + Ehrung; abzüglich Startgebühren)': `${komma(summe(laeufe, alleJahre, (x) => x.disziplinPreisgeld.kampf + x.ehrungKampf) / n / JAHRE, 0)} (${komma(summe(laeufe, alleJahre, (x) => x.disziplinPreisgeld.kampf + x.ehrungKampf - x.gebuehrKampf) / n / JAHRE, 0)})`,
     }),
+    [`Meistersiege je Lauf: ${PROBE_DISZIPLINEN.map((d) => DISZIPLIN_NAMEN[d]).join(' / ')} (Mittel)`]: PROBE_DISZIPLINEN
+      .map((d) => komma(summe(laeufe, alleJahre, (x) => x.meistersiege[d]) / n, 2)).join(' / '),
+    'Meisterschaften: Preisgeld je Jahr / Anteil am Preisgeld aus Starts': `${komma(summe(laeufe, alleJahre, (x) => x.meisterPreisgeld) / n / JAHRE, 0)} / ${prozent(summe(laeufe, alleJahre, (x) => x.meisterPreisgeld), summe(laeufe, alleJahre, (x) => x.preisgeld))}`,
+    'Kampfturnier: Teilnahmen je Lauf / eigener Setzplatz (Median) / Platz (Median)': (() => {
+      const t = laeufe.flatMap((l) => l.jahre.flatMap((x) => (x.turnier ? [x.turnier] : [])));
+      return `${komma(t.length / n, 2)} / ${komma(median(t.map((x) => x.setzplatz)))} / ${komma(median(t.map((x) => x.platz)))}`;
+    })(),
     [`Preisgeld aus Starts je Lauf: ${PROBE_DISZIPLINEN.map((d) => DISZIPLIN_NAMEN[d]).join(' / ')} (Median)`]: PROBE_DISZIPLINEN
       .map((d) => komma(median(laeufe.map((l) => l.jahre.reduce((a, x) => a + x.disziplinPreisgeld[d], 0))), 0)).join(' / '),
     [`Ruf aus Starts je Lauf: ${PROBE_DISZIPLINEN.map((d) => DISZIPLIN_NAMEN[d]).join(' / ')} (Median)`]: PROBE_DISZIPLINEN

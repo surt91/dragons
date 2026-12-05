@@ -6,7 +6,7 @@ Stand: 2026-12-04 (Block B der Notizen 10: Kinderstube-Texte, Training getrennt 
 
 ## Gerade in Arbeit
 
-- Block C (Unteragenten in eigenen Worktrees): **C2 + C6** (Proben ohne Schrittmacher, Ranken-Probe; `minispiele/`, `rennlauf.ts`, `zielschiessen.ts`) und **C4 + C12** (Glocke, Grauschwinge mit Epilog; `abenteuerketten.ts`, Abenteuer-Kern, `demo.ts`). C1 + C3 sind auf `main`. Danach: C9, dann C5 + C7 und C8, zuletzt C11; C10 zurückgestellt.
+- Block C (Unteragenten in eigenen Worktrees): **C4 + C12** (Glocke, Grauschwinge mit Epilog; `abenteuerketten.ts`, Abenteuer-Kern, `demo.ts`) und **C9** (Meisterschaften übers Jahr; Festtage, Wettbewerb, Trophäen, Halte). C1, C2, C3, C6 sind auf `main`. Danach: C5 + C7 und C8, zuletzt C11; C10 zurückgestellt.
 
 
 ## Hier weitermachen

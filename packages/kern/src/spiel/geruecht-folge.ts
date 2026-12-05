@@ -14,7 +14,7 @@ import type { AusflugSzeneDef } from './daten/ausfluege.ts';
 import { ABENTEUER_IDS, type AbenteuerId, abenteuerDef } from './daten/abenteuerketten.ts';
 import { EXPEDITIONEN, EXPEDITION_IDS, type ExpeditionId } from './daten/expeditionen.ts';
 import { type KettenInfo, SCHATZSUCHEN, SCHATZSUCHE_IDS, type SchatzsucheDef, type SchatzsucheId, SZENEN_KETTEN } from './daten/schatzsuchen.ts';
-import { ketteErfuellt, szeneFehlt } from './voraussetzungen.ts';
+import { offeneSzenenDerKette, szeneFehlt } from './voraussetzungen.ts';
 import type { Ausflugsstand } from './typen.ts';
 
 /** Wozu ein Gerücht gehört: zu einer Schatzsuche, einer Expedition oder einem Abenteuer. */
@@ -47,10 +47,11 @@ export function geruechtBezuege(g: GeruechtId): GeruechtBezug[] {
 export const KETTE_DES_GERUECHTS: ReadonlyMap<GeruechtId, KettenInfo> = new Map(SZENEN_KETTEN.map((k) => [k.geruecht, k]));
 
 /**
- * Wo die Kette eines Gerüchts weitergeht: die nächste Szene, sonst der Grund, warum es dort nichts gibt (unbekannt,
- * Hinweis für die Karte, Expedition, schon zu Ende oder noch nicht so weit).
+ * Wo die Kette eines Gerüchts weitergeht: die offenen Szenen (eine, bei einer ungeordneten Gruppe mehrere, C1), sonst
+ * der Grund, warum es dort nichts gibt (unbekannt, Hinweis für die Karte, Expedition, schon zu Ende oder noch nicht so
+ * weit).
  */
-export function naechsteSzeneDesGeruechts(a: Ausflugsstand, g: GeruechtId): AusflugSzeneDef | string {
+export function offeneSzenenDesGeruechts(a: Ausflugsstand, g: GeruechtId): readonly AusflugSzeneDef[] | string {
   const kette = KETTE_DES_GERUECHTS.get(g);
   if (!kette) {
     const bezug = geruechtBezuege(g)[0];
@@ -64,18 +65,20 @@ export function naechsteSzeneDesGeruechts(a: Ausflugsstand, g: GeruechtId): Ausf
     }
   }
   if (!a.geruechte.includes(g)) return ABENTEUER_TEXTE.geruechtUnbekannt;
-  const naechste = kette.szenen.find((x) => a.erlebt[x.id]?.abgeschlossen === undefined);
-  if (!naechste) return ABENTEUER_TEXTE.geruechtErledigt;
-  return ketteErfuellt(naechste.voraussetzungen, a) ? naechste : ABENTEUER_TEXTE.geruechtNochNicht;
+  if (kette.szenen.every((x) => a.erlebt[x.id]?.abgeschlossen !== undefined)) return ABENTEUER_TEXTE.geruechtErledigt;
+  const offen = offeneSzenenDerKette(kette.szenen, a);
+  return offen.length > 0 ? offen : ABENTEUER_TEXTE.geruechtNochNicht;
 }
 
 /**
  * Warum das Gestüt einem Gerücht gerade nicht nachgehen kann, unabhängig von Drache und Tag (die prüft
- * `pruefeGeruechtNachgehen` dazu); `null`, wenn die nächste Szene seiner Kette offensteht.
+ * `pruefeGeruechtNachgehen` dazu); `null`, wenn eine offene Szene seiner Kette möglich ist, sonst der Grund der ersten.
  */
 export function geruechtSperre(a: Ausflugsstand, woche: number, g: GeruechtId): string | null {
-  const def = naechsteSzeneDesGeruechts(a, g);
-  return typeof def === 'string' ? def : szeneFehlt(def, a, woche);
+  const offen = offeneSzenenDesGeruechts(a, g);
+  if (typeof offen === 'string') return offen;
+  const gruende = offen.map((x) => szeneFehlt(x, a, woche));
+  return gruende.includes(null) ? null : gruende[0] ?? null;
 }
 
 /** Zeile für die Wirkungen, wenn ein Gerücht neu dazukommt: nachgehen möglich, sonst der Grund (im Stand danach). */

@@ -157,7 +157,7 @@ Push. **Szenenbilder:** Der Agent schreibt die Prompts nach [Bildaufträge Block
 Auftraggeber erzeugt die Bilder selbst und legt sie bereit; bis dahin nutzen neue Stationen vorhandene Szenenbilder.
 C10 ist zurückgestellt (Formate gemeinsam erarbeiten). C12: Epilog-Szene ja.*
 
-- [ ] **C1 · Drachenpost: drei Briefe gleichzeitig (Punkt 1).** *Entscheidung Auftraggeber 2026-12-03: alle drei Ziele
+- [x] **C1 · Drachenpost: drei Briefe gleichzeitig (Punkt 1).** *Entscheidung Auftraggeber 2026-12-03: alle drei Ziele
   gleichzeitig verfügbar.* Kern: `AbenteuerStation` bekommt eine Möglichkeit für ungeordnete Stationen (z. B. eine
   Gruppe, deren Stationen alle nur das Gerücht bzw. die Station vor der Gruppe verlangen; die Station nach der Gruppe
   verlangt alle der Gruppe). Daten in `abenteuerketten.ts` (`drachenpost`, Z. ~739): Forsthaus, Sennhütte, Salzhafen
@@ -165,6 +165,10 @@ C10 ist zurückgestellt (Formate gemeinsam erarbeiten). C12: Epilog-Szene ja.*
   (Abschluss-Text bzw. eigene kurze Schlussstation passend zu C3). Texte anpassen („der zweite Brief“ usw. entfernen).
   Abenteuerbuch zeigt die drei offenen Ziele nebeneinander; simulierter Spieler (Kern-Regel 13) und Tests über Seeds.
   Gespeicherte Form: nach E1 ist keine Migration nötig.
+  *Stand 2026-12-04:* Stationen mit `nebenDerVorigen` bilden eine ungeordnete Gruppe (`abenteuerAbschnitte`); Spuren,
+  „Gerücht nachgehen“ (jetzt mit Ziel) und Buch (`naechste`, nebeneinander) zeigen alle offenen Ziele. Schlussstation
+  `post-poststube` (am selben Tag, am Ziel des Ausflugs) bringt Tasche, Brief, `netzdieb` und – geöffnet über
+  Geschwindigkeit – `eilbote`; Szenenbild vorläufig `post-hohlweg`. Test über alle sechs Reihenfolgen.
 - [ ] **C2 · Kein Schrittmacher in Renn-Proben (Punkt 2).** *Entscheidung Auftraggeber 2026-12-03: in allen
   Renn-Proben (Schlucht, Brandung) weg; in Wettbewerben bleibt er.* App: `minispiele/Rennen.svelte` /
   `rennen/zeichnen.ts` ohne Schrittmacher und Windschatten, wenn eine Probe läuft. **Kern:** Die Schwelle einer Probe
@@ -172,13 +176,17 @@ C10 ist zurückgestellt (Formate gemeinsam erarbeiten). C12: Epilog-Szene ja.*
   ohne Windschatten laufen (`minispiele/rennlauf.ts`), sonst stimmt die Schwierigkeit nicht. Sogflug-Meistertechnik
   wirkt in Proben folgerichtig nicht (im Tooltip/Katalog vermerken). Beobachtung `wettbewerbe.md` nachziehen.
   Schwierigkeit der Proben mit der Langzeit-Probe gegenprüfen.
-- [ ] **C3 · Nach jeder Probe eine Schlussstation (Punkt 15).** *Entscheidung Auftraggeber 2026-12-03: eigene
+- [x] **C3 · Nach jeder Probe eine Schlussstation (Punkt 15).** *Entscheidung Auftraggeber 2026-12-03: eigene
   Schlussstation.* Alle Ketten in `abenteuerketten.ts` (und Schatzsuchen/Expeditionen prüfen), deren letzte Station
   eine Probe ist, bekommen eine kurze Schlussstation `amSelbenTag` mit Text, ein bis zwei Wahlen und eigenem
   Szenenbild; Fundstück, Beiname, Brief und Gerücht wandern aus dem Probenergebnis dorthin. Erst Liste der betroffenen
   Ketten erstellen (bekannt: u. a. `stummeGlocke` – entfällt ggf. durch C4, `netzdieb`, `drachenpost` je nach C1).
   🍌 **Nano Banana:** ein Szenenbild je neuer Schlussstation (3:2-Standardformat, Darstellung `ganz|nah|ohne` nach
   ADR 0032), Einbau ins Manifest.
+  *Stand 2026-12-04:* Schlussstationen für Kaltes Licht, Gefallenen Stern, Drachenpost (C1), Netzdieb (nach der
+  Brandung) und alle vier Schatzsuchen (Schlussschritt nach der Grabung); Glocke und Gruft bleiben für C4/C12. Szenenbilder
+  noch offen: vorläufige Ersatzbilder (`AUSFLUG_SZENEN_ERSATZBILD`), Bildprompts liegen beim Auftraggeber; Proben mitten
+  in Ketten siehe [Beobachtungen](beobachtungen/drachenleben-und-abenteuer.md).
 - [ ] **C4 · Glocke: erst sehen, später holen (Punkt 17).** *Entscheidung Auftraggeber 2026-12-03.* Kette
   `stummeGlocke` (`abenteuerketten.ts` ~Z. 220) und L4-Reihenfolge umbauen: Beim ersten Besuch sieht man die bereifte
   Glocke und den Fahlen, flieht aber **ohne** Glocke (kein Bannstück, kein neuer Raum). Odila (`odila`-Kette) erklärt

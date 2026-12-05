@@ -705,7 +705,10 @@ function ausflugMit(
   return {
     stand: versuche(t.stand, (x) => {
       const nach = beginneAusflug(x, drachenId, ziel).stand;
-      return waehleImAusflug(nach, 0, ausfuehrung?.(nach)).stand;
+      // Folgeszenen am selben Tag (etwa die Schlussstation nach der Grabung, C3) mit der ersten Wahl zu Ende spielen.
+      let r = waehleImAusflug(nach, 0, ausfuehrung?.(nach));
+      while (r.ergebnis.folge) r = waehleImAusflug(r.stand, 0);
+      return r.stand;
     }),
     bericht: t.bericht,
   };

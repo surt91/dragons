@@ -77,10 +77,13 @@ describe('Nr. 31: einem Gerücht nachgehen', () => {
     const spuren = geruechtSpuren(alle, a);
     expect(new Set(spuren.map((x) => x.geruecht))).toEqual(ankuendigend);
     for (const sp of spuren) {
-      const erster = SZENEN_KETTEN.find((k) => k.geruecht === sp.geruecht)!.szenen[0]!;
-      expect(sp.ziel).toBe(erster.ziel);
+      // Die Szenen, die nur das Gerücht verlangen (eine, bei einer ungeordneten Gruppe mehrere, C1).
+      const ersteZiele = SZENEN_KETTEN.find((k) => k.geruecht === sp.geruecht)!.szenen
+        .filter((x) => x.voraussetzungen?.some((v) => v.art === 'geruecht' && v.geruecht === sp.geruecht)).map((x) => x.ziel);
+      expect(ersteZiele).toContain(sp.ziel);
       expect(sp.text).toBe(GERUECHTE[sp.geruecht].text);
     }
+    expect(spuren.filter((x) => x.geruecht === 'drachenpost').map((x) => x.ziel)).toEqual(['wald', 'bergsee', 'kueste']);
     // Die Krone der Nebelinseln geht zuerst am Wolkenkamm weiter.
     expect(spuren.find((x) => x.geruecht === 'steinkreis')?.ziel).toBe('wolkenkamm');
   });
@@ -89,7 +92,7 @@ describe('Nr. 31: einem Gerücht nachgehen', () => {
     const { s, a } = gestuet();
     const alle = { ...s, ausfluege: { ...s.ausfluege, geruechte: [...GERUECHT_IDS] } };
     for (const g of GERUECHT_IDS.filter((x) => !ankuendigend.has(x))) {
-      expect(pruefeGeruechtNachgehen(alle, a, g), g).not.toBeNull();
+      expect(pruefeGeruechtNachgehen(alle, a, g, 'wald'), g).not.toBeNull();
       expect(geruechtBezuege(g)).toHaveLength(1);
     }
   });
@@ -99,31 +102,31 @@ describe('Nr. 31: einem Gerücht nachgehen', () => {
       const { s: s0, a } = gestuet(seed);
       // In den Ruinen warten der Burgkeller (Helm) und die eiserne Truhe (Schlüssel von der Werkbank).
       const s = { ...s0, ausfluege: { ...s0.ausfluege, geruechte: ['drachenreiter' as const], gegenstaende: ['laterne' as const, 'ruinenschluessel' as const] } };
-      expect(pruefeGeruechtNachgehen(s, a, 'drachenreiter')).toBeNull();
-      const r = geheGeruechtNach(s, a, 'drachenreiter');
+      expect(pruefeGeruechtNachgehen(s, a, 'drachenreiter', 'ruinen')).toBeNull();
+      const r = geheGeruechtNach(s, a, 'drachenreiter', 'ruinen');
       expect(r.szene.szeneId).toBe('reiter-keller');
       expect(laufenderAusflug(r.stand)?.szeneId).toBe('reiter-keller');
       // Verbraucht den Tag wie ein Ausflug.
-      expect(() => geheGeruechtNach(r.stand, a, 'drachenreiter')).toThrow(Spielfehler);
+      expect(() => geheGeruechtNach(r.stand, a, 'drachenreiter', 'ruinen')).toThrow(Spielfehler);
     }
   });
 
   it('nennt fehlende Ausrüstung, und nach dem letzten Schritt ist das Gerücht erledigt', () => {
     const { s: s0, a } = gestuet();
     const s = { ...s0, ausfluege: { ...s0.ausfluege, geruechte: ['drachenreiter' as const] } };
-    expect(pruefeGeruechtNachgehen(s, a, 'drachenreiter')).toBe('Dafür fehlt euch: Laterne.');
+    expect(pruefeGeruechtNachgehen(s, a, 'drachenreiter', 'ruinen')).toBe('Dafür fehlt euch: Laterne.');
     expect(geruechtSpuren(s, a).find((x) => x.geruecht === 'drachenreiter')?.grund).toBe('Dafür fehlt euch: Laterne.');
-    expect(() => geheGeruechtNach(s, a, 'drachenreiter')).toThrow(Spielfehler);
+    expect(() => geheGeruechtNach(s, a, 'drachenreiter', 'ruinen')).toThrow(Spielfehler);
     const fertig = mitErfuellt(s, SCHATZSUCHEN.drachenreiter.schritte.map((x) => ({ art: 'abgeschlossen', szene: x.id })), a);
     expect(geruechtSpuren(fertig, a).some((x) => x.geruecht === 'drachenreiter')).toBe(false);
-    expect(pruefeGeruechtNachgehen(fertig, a, 'drachenreiter')).not.toBeNull();
+    expect(pruefeGeruechtNachgehen(fertig, a, 'drachenreiter', 'ruinen')).not.toBeNull();
   });
 
   it('ein Ziel nur im Flug: der Grund des Ausflugs', () => {
     const { s: s0, a } = gestuet();
     const jung = { ...s0, drachen: { ...s0.drachen, [a]: { ...s0.drachen[a]!, bindung: 0 } } };
     const s = { ...jung, ausfluege: { ...jung.ausfluege, geruechte: ['steinkreis' as const], gegenstaende: ['proviant' as const] } };
-    expect(pruefeGeruechtNachgehen(s, a, 'steinkreis')).toMatch(/^Nur im Flug/);
+    expect(pruefeGeruechtNachgehen(s, a, 'steinkreis', 'wolkenkamm')).toMatch(/^Nur im Flug/);
   });
 
   it('szeneFehlt ist die genaue Umkehrung von szeneMoeglich und wirft alternative Wahlen nicht zusammen', () => {

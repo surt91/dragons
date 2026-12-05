@@ -62,7 +62,7 @@ describe('Skelettdrachen-Quest (Grauschwinge, ADR 0032)', () => {
     expect(grauschwingeZurRuhe(basis)).toBe(false);
 
     // 0 gelöste Bannstücke → Abstieg in die Gruft (Station 1 → Folgeszene gruft-begegnung)
-    const ab0 = geheGeruechtNach(basis, dracheId, 'gruft');
+    const ab0 = geheGeruechtNach(basis, dracheId, 'gruft', 'ruinen');
     const s0 = waehleImAusflug(ab0.stand, 0).stand;
     expect(s0.zuwendung.ausflug?.szene).toBe('gruft-begegnung');
 
@@ -76,7 +76,7 @@ describe('Skelettdrachen-Quest (Grauschwinge, ADR 0032)', () => {
     // Alle sechs Bannstücke 1–6 an der Werkbank lösen, danach Abstieg in die Gruft
     const geloestStand = loeseAlleSechs(basis, dracheId);
     expect(geloesteBannstuecke(geloestStand)).toBe(6);
-    const ab6 = geheGeruechtNach(geloestStand, dracheId, 'gruft');
+    const ab6 = geheGeruechtNach(geloestStand, dracheId, 'gruft', 'ruinen');
     const s6 = waehleImAusflug(ab6.stand, 0).stand;
 
     const probe6 = ausflugsProbe(s6, 0);
@@ -103,7 +103,7 @@ describe('Skelettdrachen-Quest (Grauschwinge, ADR 0032)', () => {
     let s = start.stand;
     const { dracheId } = start;
     s = loeseAlleSechs(s, dracheId);
-    const ab = geheGeruechtNach(s, dracheId, 'gruft');
+    const ab = geheGeruechtNach(s, dracheId, 'gruft', 'ruinen');
     s = waehleImAusflug(ab.stand, 0).stand;
     const probe = ausflugsProbe(s, 0);
     if (probe?.art !== 'disziplin' || probe.disziplin !== 'kampf') throw new Error('Kampfprobe erwartet');

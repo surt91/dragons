@@ -9,7 +9,8 @@
  *   Autors, als Vermutung, nicht als Spielhinweis (Spieltest 2, Nr. 16).
  * - **Einträge** in drei Zuständen (`EintragZustand`): als Gerücht bekannt, erlebt, abgeschlossen. Erlebte Szenen nennen
  *   das erste Mal (Woche und Drache). Eine Schatzsuche nennt ihre Gerüchte, die erlebten Schritte, die gefundenen
- *   Kartenstücke, den nächsten Schritt mit den fehlenden Gegenständen und am Ende den Schatz mit Finder.
+ *   Kartenstücke, den nächsten Schritt (bei einer ungeordneten Gruppe, C1, alle offenen) mit den fehlenden
+ *   Gegenständen und am Ende den Schatz mit Finder.
  * - **Expeditionen** (Teil 3) stehen auf der Seite ihrer Region, sobald das Gestüt von ihnen weiß: mit fehlender Ausrüstung
  *   (und was davon an der Werkbank entsteht), Versuchen, dem Drachen, der gerade unterwegs ist, und dem Gelingen.
  * - **Abenteuer** (ADR 0032) stehen wie Schatzsuchen: Gerücht, erlebte Stationen, die nächste. Zu Wegen, die ein Drache
@@ -35,7 +36,7 @@ import { BESONDERE_FUNDSTUECKE, type FundstueckId, type Seltenheit } from './dat
 import { zimmerVon } from './fundstuecke.ts';
 import { fuelleText } from './grundlagen.ts';
 import { SCHATZSUCHE_DES_GERUECHTS } from './geruecht-folge.ts';
-import { fehlendeGegenstandIds, naechsteSzeneDerKette, szeneMoeglich } from './voraussetzungen.ts';
+import { fehlendeGegenstandIds, offeneSzenenDerKette, szeneMoeglich } from './voraussetzungen.ts';
 import { type Ausflugsstand, type ErlebteSzene, type ExpeditionsGuete, type Spielstand, Spielfehler } from './typen.ts';
 
 /** Ist der Schatz einer Schatzsuche gehoben (die Grabung, ihr letzter Schritt, abgeschlossen)? */
@@ -94,6 +95,8 @@ export interface SchrittEintrag {
 export interface NaechsterSchritt {
   readonly ziel: AusflugszielId;
   readonly titel: string | null;
+  /** Ort in Worten: Ziel, dazu der Titel, falls schon erlebt („Küste, Die Kapitänin legt ab“). */
+  readonly ort: string;
   readonly fehlt: readonly string[];
   readonly fehltIds: readonly GegenstandId[];
   /** Fertige Anmerkung des Buchautors („Ich vermute, die Spur führt weiter: …“). */
@@ -115,9 +118,11 @@ export interface SchatzsucheEintrag extends EintragBasis {
   readonly funde: readonly string[];
   /**
    * Was als Nächstes kommt, wenn das Gestüt es wissen kann (Gerücht gehört bzw. voriger Schritt abgeschlossen): Ziel,
-   * Titel, falls schon erlebt, fehlende Gegenstände und fertige Anmerkungstexte.
+   * Titel, falls schon erlebt, fehlende Gegenstände und fertige Anmerkungstexte. Leer, wenn nichts offensteht.
    */
-  readonly naechster: NaechsterSchritt | null;
+  readonly naechste: readonly NaechsterSchritt[];
+  /** Fertige Anmerkung zu `naechste` (eine Spur oder mehrere Orte zugleich), sonst `null`. */
+  readonly naechsteText: string | null;
   /** Der gehobene Schatz mit Finder, sonst `null`. */
   readonly schatz: {
     readonly id: FundstueckId; readonly name: string; readonly seltenheit: Seltenheit; readonly woche: number;
@@ -161,8 +166,12 @@ export interface AbenteuerEintrag extends EintragBasis {
   readonly geruechte: readonly string[];
   /** Erlebte Stationen in ihrer Reihenfolge. */
   readonly schritte: readonly SchrittEintrag[];
-  /** Die nächste Station, wenn die Kette sie schon erlaubt (wie bei der Schatzsuche). */
-  readonly naechster: NaechsterSchritt | null;
+  /**
+   * Die nächsten Stationen, wenn die Kette sie schon erlaubt (wie bei der Schatzsuche); bei einer ungeordneten Gruppe
+   * (C1) alle offenen nebeneinander.
+   */
+  readonly naechste: readonly NaechsterSchritt[];
+  readonly naechsteText: SchatzsucheEintrag['naechsteText'];
   /** Besonderes Fundstück aus diesem Abenteuer mit Finder, sobald abgeschlossen und erhalten, sonst `null`. */
   readonly fund: SchatzsucheEintrag['schatz'];
   /** Anmerkung, wenn das Abenteuer abgeschlossen ist und an einer Station ein geöffneter Weg ungegangen blieb, sonst `null`. */
@@ -268,19 +277,26 @@ function titelVon(stand: Spielstand, titel: string, e: ErlebteSzene): string {
   return fuelleText(titel, stand.drachen[e.ersterDrache] ?? null);
 }
 
-/** Fertigt den nächsten Schritt einer Kette (Schatzsuche oder Abenteuer) samt fertigen Buchanmerkungen. */
-function naechsterSchritt(stand: Spielstand, szene: AusflugSzeneDef | null): NaechsterSchritt | null {
-  if (!szene) return null;
+/** Fertigt einen nächsten Schritt einer Kette (Schatzsuche oder Abenteuer) samt fertigen Buchanmerkungen. */
+function naechsterSchritt(stand: Spielstand, szene: AusflugSzeneDef): NaechsterSchritt {
   const a = stand.ausfluege;
   const titel = a.erlebt[szene.id] ? titelVon(stand, szene.titel, a.erlebt[szene.id]!) : null;
   const fehltIds = fehlendeGegenstandIds(szene.voraussetzungen, a);
   const fehlt = fehltIds.map((g) => GEGENSTAENDE[g].name);
   const ort = `${AUSFLUGSZIELE[szene.ziel].name}${titel ? `, ${titel}` : ''}`;
   return {
-    ziel: szene.ziel, titel, fehlt, fehltIds,
+    ziel: szene.ziel, titel, ort, fehlt, fehltIds,
     text: ABENTEUER_TEXTE.spurFuehrt.replaceAll('{ort}', ort),
     fehltText: fehlt.length > 0 ? ABENTEUER_TEXTE.dafuerFehlt.replaceAll('{liste}', fehlt.join(', ')) : null,
   };
+}
+
+/** Anmerkung zu den nächsten Schritten: eine Spur, mehrere Orte zugleich (C1) oder nichts. */
+function naechsteText(naechste: readonly NaechsterSchritt[]): string | null {
+  if (naechste.length === 0) return null;
+  if (naechste.length === 1) return naechste[0]!.text;
+  const orte = naechste.map((n) => AUSFLUGSZIELE[n.ziel].name);
+  return ABENTEUER_TEXTE.spurenFuehren.replaceAll('{orte}', `${orte.slice(0, -1).join(', ')} und ${orte.at(-1)!}`);
 }
 
 /** Welcher gefertigte Werkbank-Schlüssel eine Szene öffnet, sonst `null`. */
@@ -315,13 +331,14 @@ function schatzsucheEintrag(stand: Spielstand, id: SchatzsucheId): Omit<Schatzsu
   const funde = [...new Set(def.schritte.flatMap((s) => s.wahl.flatMap((w) => (w.ergebnis.gegenstand ? [w.ergebnis.gegenstand] : []))))]
     .filter((g) => a.gegenstaende.includes(g)).map((g) => GEGENSTAENDE[g].name);
   // Nächster Schritt: der erste nicht abgeschlossene, wenn die Kette ihn schon erlaubt.
-  const naechster = abgeschlossen ? null : naechsterSchritt(stand, naechsteSzeneDerKette(szenen, a));
+  const naechste = abgeschlossen ? [] : offeneSzenenDerKette(szenen, a).map((x) => naechsterSchritt(stand, x));
   const schatz = abgeschlossen ? fundAnzeige(stand, def.fund) : null;
   const ersteSchritte = [...schritte].sort((x, y) => x.erstesMal.woche - y.erstesMal.woche);
   return {
     art: 'schatzsuche', schluessel: `schatzsuche:${id}`,
     signatur: [zustand, schritte.length, schritte.filter((s) => s.zustand === 'abgeschlossen').length, geruechte.length, funde.length].join('|'),
-    id, name: def.name, zustand, geruechte: geruechte.map((g) => GERUECHTE[g].text), schritte, funde, naechster, schatz,
+    id, name: def.name, zustand, geruechte: geruechte.map((g) => GERUECHTE[g].text), schritte, funde, naechste,
+    naechsteText: naechsteText(naechste), schatz,
     erstesMal: ersteSchritte[0]?.erstesMal ?? null,
   };
 }
@@ -345,7 +362,7 @@ function abenteuerEintrag(stand: Spielstand, id: AbenteuerId): Omit<AbenteuerEin
   if (!bekannt && schritte.length === 0) return null;
   const abgeschlossen = abenteuerAbgeschlossen(id, a);
   const zustand: EintragZustand = abgeschlossen ? 'abgeschlossen' : schritte.length > 0 ? 'erlebt' : 'geruecht';
-  const naechster = abgeschlossen ? null : naechsterSchritt(stand, naechsteSzeneDerKette(szenen, a));
+  const naechste = abgeschlossen ? [] : offeneSzenenDerKette(szenen, a).map((x) => naechsterSchritt(stand, x));
   const fund = abgeschlossen
     ? def.stationen.flatMap((st) => st.wahl)
       .map((w) => w.ergebnis.besonderesFundstueck)
@@ -358,7 +375,7 @@ function abenteuerEintrag(stand: Spielstand, id: AbenteuerId): Omit<AbenteuerEin
   return {
     art: 'abenteuer', schluessel: `abenteuer:${id}`,
     signatur: [zustand, schritte.length, schritte.filter((x) => x.zustand === 'abgeschlossen').length].join('|'),
-    id, name: def.name, zustand, geruechte: bekannt ? [GERUECHTE[def.geruecht].text] : [], schritte, naechster, fund, ...notizen,
+    id, name: def.name, zustand, geruechte: bekannt ? [GERUECHTE[def.geruecht].text] : [], schritte, naechste, naechsteText: naechsteText(naechste), fund, ...notizen,
     erstesMal: ersteSchritte[0]?.erstesMal ?? null,
   };
 }

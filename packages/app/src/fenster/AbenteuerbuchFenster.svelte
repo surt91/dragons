@@ -221,9 +221,21 @@
 {/snippet}
 
 {#snippet alsNaechstes(e: SchatzsucheEintrag | AbenteuerEintrag)}
-  {#if e.naechster}
-    <p class="naechster" data-naechster={e.naechster.ziel}>{e.naechster.text}</p>
-    {#if e.naechster.fehltText}<p class="fehlt" data-fehlt>{e.naechster.fehltText}</p>{/if}
+  {#if e.naechste.length === 1}
+    {@const n = e.naechste[0]!}
+    <p class="naechster" data-naechster={n.ziel}>{e.naechsteText}</p>
+    {#if n.fehltText}<p class="fehlt" data-fehlt>{n.fehltText}</p>{/if}
+  {:else if e.naechste.length > 1}
+    <!-- Ungeordnete Stationen (C1): alle offenen Ziele nebeneinander -->
+    <p class="naechster">{e.naechsteText}</p>
+    <ul class="liste-schlicht offene-ziele" data-offene-ziele={e.naechste.length}>
+      {#each e.naechste as n (n.ziel)}
+        <li data-naechster={n.ziel}>
+          <strong>{n.ort}</strong>
+          {#if n.fehltText}<span class="klein fehlt" data-fehlt>{n.fehltText}</span>{/if}
+        </li>
+      {/each}
+    </ul>
   {/if}
 {/snippet}
 
@@ -301,6 +313,19 @@
   }
   .naechster {
     font-weight: 600;
+  }
+  .offene-ziele {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+  .offene-ziele li {
+    flex: 1 1 8rem;
+    display: grid;
+    gap: 0.1rem;
+    padding: 0.3rem 0.5rem;
+    border: 1px dashed var(--tinte-leise);
+    border-radius: 2px;
   }
   .schatz {
     display: grid;

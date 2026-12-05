@@ -4,7 +4,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import {
-  ABENTEUER_IDS, type Spielstand, abenteuerAbschnitte, abenteuerDef, abenteuerbuchSeite, besitztFundstueck,
+  ABENTEUER_IDS, SCHATZSUCHEN, SCHATZSUCHE_IDS, type SchatzsucheDef, type Spielstand, abenteuerAbschnitte, abenteuerDef, abenteuerbuchSeite, besitztFundstueck,
   geheGeruechtNach, geruechtSpuren, laufenderAusflug, pruefeGeruechtNachgehen, waehleImAusflug, ABENTEUER_TEXTE,
 } from '../../src/index.ts';
 import { fuegeTierHinzu, leeresGestuet, reich } from './hilfen.ts';
@@ -21,6 +21,12 @@ function reihenfolgen<T>(liste: readonly T[]): T[][] {
   if (liste.length <= 1) return [[...liste]];
   return liste.flatMap((x, i) => reihenfolgen([...liste.slice(0, i), ...liste.slice(i + 1)]).map((r) => [x, ...r]));
 }
+
+/**
+ * Ketten, deren letzte Station eine Probe bleiben darf: Die stumme Glocke und die Ruhe des Fahlen baut eine spätere
+ * Runde um (C4, C12).
+ */
+const AUSNAHMEN_C3: ReadonlySet<string> = new Set(['stummeGlocke', 'ruheDesFahlen']);
 
 describe('C1: ungeordnete Stationen', () => {
   it('Gruppen: verschiedene Ziele, keine am selben Tag beginnende erste Station, keine Gruppe am Ende', () => {
@@ -73,6 +79,27 @@ describe('C1: ungeordnete Stationen', () => {
           expect(pruefeGeruechtNachgehen(s, a, 'drachenpost', 'wald')).toBe(ABENTEUER_TEXTE.geruechtErledigt);
         }
       });
+    }
+  });
+});
+
+describe('C3: nach jeder Probe am Ende eine Schlussstation', () => {
+  it('kein Abenteuer endet mit einer Probe; die Schlussstation folgt am selben Tag', () => {
+    for (const id of ABENTEUER_IDS.filter((x) => !AUSNAHMEN_C3.has(x))) {
+      const stationen = abenteuerDef(id).stationen;
+      const letzte = stationen.at(-1)!;
+      expect(letzte.wahl.some((w) => w.probe !== undefined), id).toBe(false);
+      if (stationen.at(-2)?.wahl.some((w) => w.probe !== undefined)) expect(letzte.amSelbenTag, id).toBe(true);
+    }
+  });
+
+  it('keine Schatzsuche endet mit der Grabung; der Schatz kommt in der Schlussstation am selben Tag', () => {
+    for (const id of SCHATZSUCHE_IDS) {
+      const schritte: SchatzsucheDef['schritte'] = SCHATZSUCHEN[id].schritte;
+      const letzter = schritte.at(-1)!;
+      expect(letzter.wahl.some((w) => w.probe !== undefined), id).toBe(false);
+      expect(letzter.amSelbenTag, id).toBe(true);
+      expect(schritte.at(-2)!.wahl.some((w) => w.probe?.art === 'karte'), id).toBe(true);
     }
   });
 });

@@ -26,7 +26,8 @@
  *   ziehen; Pokalschrank von selbst einräumen nach Rückfrage; Erinnerung aufhängen, groß ansehen, abnehmen.
  * - Abenteuer (ADR 0024) im Vorführstand `proben`: Gerücht im Abenteuerbuch (Taste E) → Burgkeller, der Drache brennt
  *   die Ranken allein weg → Spaten beim Krämer → Grabung mit „Karte lesen“ daneben (Maus), die Szene bleibt offen
- *   → beim nächsten Ausflug richtig (Tastatur; die Stelle liest der Test aus den Hinweisen, wie ein Spieler) →
+ *   → beim nächsten Ausflug richtig (Tastatur; die Stelle liest der Test aus den Hinweisen, wie ein Spieler), am selben
+ *   Tag die Schlussstation mit dem Helm →
  *   Wandkarte → der Helm aus der Truhe in die Vitrine.
  * - Kampf (ADR 0028, Kampfliga ADR 0033) im Vorführstand `kampf`: Plakat mit Spieltag, Ringregel und Gegner laut
  *   Spielplan, Tabelle und Spielplan der Liga → Starts austragen → der Kampf mit der Tastatur bis zum Ende (einmal mit dem
@@ -1527,6 +1528,11 @@ test('Abenteuer: Schatzsuche vom Gerücht bis in die Vitrine, mit „Karte lesen
     await s.foto('a5-karte-lesen-tastatur');
     await s.taste('Enter');
     pruefe(await s.warteAuf(`!!document.querySelector('[data-fensterschicht] [data-probe-ergebnis="gelungen"]')`, 6000), 'Karte lesen gelungen');
+    // Schlussstation am selben Tag (C3): Sie bringt den Helm.
+    pruefe(await s.warteAuf(`!!document.querySelector('[data-fensterschicht] [data-folgeszene]')`, 5000), 'Folgeszene nach der Grabung');
+    pruefe(await s.klickeSelektor('[data-fensterschicht] [data-folgeszene]'), 'weiter zum Helm im Graben');
+    pruefe(await s.warteAufText('Der Helm im Graben'), 'Szene „Der Helm im Graben“');
+    pruefe(await s.klickeSelektor('[data-fensterschicht] [data-ausflug-wahl] button:has-text("Den Rost abreiben")'), 'Den Rost abreiben');
     pruefe(await s.warteAufText('Helm des letzten Drachenreiters'), 'der Helm ist gehoben');
     await s.foto('a6-schatz-gehoben');
     await s.schliesseAlles();

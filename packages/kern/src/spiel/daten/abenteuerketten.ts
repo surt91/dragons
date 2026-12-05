@@ -403,7 +403,7 @@ export const ABENTEUER = {
             text: 'Die Laterne mitnehmen',
             ergebnis: {
               text: 'Du packst die Laterne sorgsam ein und steigst den Turm hinab zu {name}. An der Werkbank kann {er} sie in Ruhe mit warmem Odem entzünden.',
-              bindung: 2, besonderesFundstueck: 'bannstueckLaterne', schliesstAb: true,
+              bindung: 2, schliesstAb: true,
             },
           },
           {
@@ -411,7 +411,7 @@ export const ABENTEUER = {
             probe: { art: 'disziplin', kulisse: 'ranken', schwierigkeit: 36 },
             ergebnis: {
               text: 'Durch die offene Galerietür setzt {name} einen feinen Funken an den Docht. Ein erster warmer Schimmer flackert auf – an der Werkbank vollendet ihr das Werk.',
-              bindung: 3, erfahrung: { disziplin: 'zielschiessen', wert: 1 }, besonderesFundstueck: 'bannstueckLaterne', schliesstAb: true,
+              bindung: 3, erfahrung: { disziplin: 'zielschiessen', wert: 1 }, schliesstAb: true,
             },
             misslungen: {
               text: 'Der Funke streift nur das kalte Glas und erlischt. Ihr kehrt heim und versucht es ein andermal erneut.',
@@ -423,7 +423,31 @@ export const ABENTEUER = {
             oeffnetDurch: { art: 'wert', attribut: 'odemKraft', ab: 35 },
             ergebnis: {
               text: 'Von der offenen Brüstung draußen lässt ein ruhiger, warmer Atemzug von {name} den Frost perlen. An der Werkbank gebt ihr der Laterne endgültig ihr warmes Licht zurück.',
-              bindung: 3, stimmung: 1, erfahrung: { disziplin: 'zielschiessen', wert: 1 }, besonderesFundstueck: 'bannstueckLaterne', schliesstAb: true,
+              bindung: 3, stimmung: 1, erfahrung: { disziplin: 'zielschiessen', wert: 1 }, schliesstAb: true,
+            },
+          },
+        ],
+      },
+      {
+        id: 'laterne-heimweg',
+        ziel: 'kueste',
+        titel: 'Die Laterne im Arm',
+        text: 'Am Fuß des Turms wartet {name}. Das Eis ist von der alten Sturmlaterne gewichen, doch ihr Messing bleibt kühl wie ein Wintermorgen. Unten rauscht das Meer.',
+        amSelbenTag: true,
+        passtZu: { wesen: ['vorsichtig', 'gelassen'] },
+        wahl: [
+          {
+            text: 'Die Laterne sicher einschlagen',
+            ergebnis: {
+              text: 'Du wickelst die Laterne in deine Jacke und bindest sie fest. {name} trägt sie auf dem Heimweg so vorsichtig, als wäre sie ein Ei.',
+              bindung: 2, besonderesFundstueck: 'bannstueckLaterne', schliesstAb: true,
+            },
+          },
+          {
+            text: 'Noch aufs Meer hinausschauen',
+            ergebnis: {
+              text: 'Ihr setzt euch auf die Klippe, die Laterne zwischen euch. Draußen zieht ein Fischerboot heim, und {name} wärmt das Messing mit dem Atem.',
+              bindung: 2, stimmung: 1, besonderesFundstueck: 'bannstueckLaterne', schliesstAb: true,
             },
           },
         ],
@@ -970,6 +994,30 @@ export const ABENTEUER = {
         ],
       },
       {
+        id: 'netzdieb-klippe',
+        ziel: 'kueste',
+        titel: 'Vor der Gezeitengrotte',
+        text: 'Die Flut steigt und verschließt den Eingang der Grotte. Von drinnen pfeift es vergnügt, und eine grüne Glaskugel treibt heraus. Hinein kommt man nur bei Ebbe und mit Licht.',
+        amSelbenTag: true,
+        passtZu: { wesen: ['vorsichtig', 'neugierig'] },
+        wahl: [
+          {
+            text: 'Den Fischern Bescheid geben',
+            ergebnis: {
+              text: 'Die Fischerin hört mit offenem Mund zu. „Eine Grotte? Dann nimm eine Laterne mit. Bei Ebbe steht sie offen.“',
+              bindung: 1.5, stimmung: 1, schliesstAb: true,
+            },
+          },
+          {
+            text: 'Die Stelle markieren',
+            ergebnis: {
+              text: '{name} schichtet drei flache Steine auf den Fels über dem Eingang. Bei Ebbe findet ihr die Grotte sicher wieder.',
+              bindung: 2, schliesstAb: true,
+            },
+          },
+        ],
+      },
+      {
         id: 'netzdieb-grotte',
         ziel: 'kueste',
         titel: 'Die Gezeitengrotte',
@@ -1083,8 +1131,8 @@ export const ABENTEUER = {
           {
             text: 'Das Eis aufhacken',
             ergebnis: {
-              text: 'Bis zur Dämmerung hackt ihr den schweren Sternenstein und einen magnetischen Splitter frei. Ein Fall für die Werkbank!',
-              bindung: 1.5, erschoepfung: 0.06, besonderesFundstueck: 'sternenstein', gegenstand: 'sternsplitter', schliesstAb: true,
+              text: 'Bis zur Dämmerung hackt ihr den schweren Sternenstein und einen magnetischen Splitter aus dem Eis.',
+              bindung: 1.5, erschoepfung: 0.06, schliesstAb: true,
             },
           },
           {
@@ -1092,7 +1140,7 @@ export const ABENTEUER = {
             probe: { art: 'disziplin', kulisse: 'firn', schwierigkeit: 40 },
             ergebnis: {
               text: 'Gezielt schmilzt {name} das Eis rund um den Krater, bis der Sternenstein samt Splitter dampfend freiliegt.',
-              bindung: 2.5, erfahrung: { disziplin: 'zielschiessen', wert: 1 }, besonderesFundstueck: 'sternenstein', gegenstand: 'sternsplitter', schliesstAb: true,
+              bindung: 2.5, erfahrung: { disziplin: 'zielschiessen', wert: 1 }, schliesstAb: true,
             },
             misslungen: {
               text: 'Das Eis ist dicker als gedacht, und der Dampf hüllt euch ein. Beim nächsten Mal klappt es besser.',
@@ -1103,8 +1151,32 @@ export const ABENTEUER = {
             text: 'Das Eis weghauchen',
             oeffnetDurch: { art: 'wert', attribut: 'odemKraft', ab: 40 },
             ergebnis: {
-              text: 'Ein einziger warmer Atemstoß von {name} lässt das klare Eis wie Tau zerfließen. Mühelos bergt ihr Sternenstein und Splitter.',
-              bindung: 3, stimmung: 2, besonderesFundstueck: 'sternenstein', gegenstand: 'sternsplitter', schliesstAb: true,
+              text: 'Ein einziger warmer Atemstoß von {name} lässt das klare Eis wie Tau zerfließen. Sternenstein und Splitter liegen frei.',
+              bindung: 3, stimmung: 2, schliesstAb: true,
+            },
+          },
+        ],
+      },
+      {
+        id: 'stern-abend',
+        ziel: 'wolkenkamm',
+        titel: 'Der Stein im Abendlicht',
+        text: 'Der Sternenstein liegt frei auf dem Eis, schwer wie ein Amboss und noch warm. Daneben glitzert der kleine Splitter, der jede Klinge anzieht. Die Sonne sinkt hinter den Kamm.',
+        amSelbenTag: true,
+        passtZu: { wesen: ['gelassen', 'neugierig'] },
+        wahl: [
+          {
+            text: 'Beides gut verschnüren',
+            ergebnis: {
+              text: 'Du schnürst Stein und Splitter fest in den Rucksack. {name} trägt die schwere Last ohne Murren den Kamm hinab. Ein Fall für die Werkbank!',
+              bindung: 2, erschoepfung: 0.03, besonderesFundstueck: 'sternenstein', gegenstand: 'sternsplitter', schliesstAb: true,
+            },
+          },
+          {
+            text: 'Auf den ersten Stern warten',
+            ergebnis: {
+              text: 'Ihr wartet am Kraterrand, bis der erste Stern aufgeht. {name} schaut lange hinauf. Dann tragt ihr Stein und Splitter heim.',
+              bindung: 2.5, stimmung: 2, besonderesFundstueck: 'sternenstein', gegenstand: 'sternsplitter', schliesstAb: true,
             },
           },
         ],

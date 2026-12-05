@@ -62,7 +62,7 @@ export function rennstrecke(seed: number, v: Pick<Veranstaltung, 'id' | 'strecke
 export function schiessaufgabe(
   seed: number, v: Pick<Veranstaltung, 'id' | 'zielbahn' | 'woche'>, werte: Zielwerte, handhabung: Handhabung = KEINE_HANDHABUNG,
 ): Zielschiessaufgabe {
-  return { bahn: zielbahnVon(v), ziele: zielscheiben(seed, v), wind: zielwind(seed, v), fuehrung: zielfuehrung(werte, handhabung) };
+  return { bahn: zielbahnVon(v), aufstellung: 'nacheinander', ziele: zielscheiben(seed, v), wind: zielwind(seed, v), fuehrung: zielfuehrung(werte, handhabung) };
 }
 
 // ---------------------------------------------------------------- Bezugsläufe

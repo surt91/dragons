@@ -13,7 +13,7 @@
   import Spielbuehne from '../Spielbuehne.svelte';
   import { Spielschleife, canvasAnpassen } from '../spielschleife.svelte.ts';
   import type { MinispielErgebnis, Testmodus } from '../typen.ts';
-  import { ZIEL_KULISSE } from './kulisse.ts';
+  import { type ZielGestalt, zielBenennung } from './kulisse.ts';
   import { type Meldung, type Schuetzenfigur, zeichneZielschiessen } from './zeichnen.ts';
   import { MELDUNG, schussText, windText } from './texte.ts';
   import type { BildId } from '../../raeume/typen.ts';
@@ -28,13 +28,15 @@
     kulisseBild?: BildId | null;
     /** Ohne Festtags-Wimpelkette über dem oberen Rand (Abenteuer-Proben). */
     ohneWimpel?: boolean;
+    /** Wie die Ziele aussehen (Zielbahn oder Dornenranken der Ranken-Probe). */
+    gestalt?: ZielGestalt;
     testmodus?: Testmodus;
     haltBei?: number;
     onfertig: (ergebnis: MinispielErgebnis) => void;
   }
 
-  let { stand, feld, figur, seed, kulisseBild = null, ohneWimpel = false, testmodus, haltBei, onfertig }: Props = $props();
-  const k = $derived(ZIEL_KULISSE[stand.aufgabe.bahn]);
+  let { stand, feld, figur, seed, kulisseBild = null, ohneWimpel = false, gestalt = 'bahn', testmodus, haltBei, onfertig }: Props = $props();
+  const k = $derived(zielBenennung(stand.aufgabe.bahn, gestalt));
 
   const COUNTDOWN = 1.5;
 
@@ -103,7 +105,7 @@
       const ctx = canvas.getContext('2d');
       if (ctx) {
         zeichneZielschiessen(ctx, canvasAnpassen(canvas, SCHIESSSTAND_BREITE), {
-          stand, zustand: z, zeit, figur, bewegung: !bewegungReduziert(), meldung: zeit < 0 ? MELDUNG.bereit : (banner?.meldung ?? null), kulisseBild, ohneWimpel,
+          stand, zustand: z, zeit, figur, bewegung: !bewegungReduziert(), meldung: zeit < 0 ? MELDUNG.bereit : (banner?.meldung ?? null), kulisseBild, ohneWimpel, gestalt,
         });
       }
     }

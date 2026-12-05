@@ -12,7 +12,7 @@ import { FIGUR_HOECHSTENS_ANGESCHNITTEN, FIGUR_RAHMEN, angeschnitten, figurLage,
 const gleich = (w: number): Zielwerte => ({ praezision: w, gelassenheit: w, odemKraft: w, odemReichweite: w, wendigkeit: w, ausdauer: w });
 function aufgabe(bahn: Zielbahn, seed: number, werte: Zielwerte): Zielschiessaufgabe {
   const v = { id: `t${seed}`, zielbahn: bahn, woche: 1 + (seed % 4) * 6 };
-  return { bahn, ziele: zielscheiben(seed, v), wind: zielwind(seed, v), fuehrung: zielfuehrung(werte) };
+  return { bahn, aufstellung: 'nacheinander', ziele: zielscheiben(seed, v), wind: zielwind(seed, v), fuehrung: zielfuehrung(werte) };
 }
 
 describe('Zielschießen: Bild und Wertung', () => {

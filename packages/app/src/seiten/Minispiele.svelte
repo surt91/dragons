@@ -128,7 +128,7 @@
     const v = { id: `probe-${bahn}-${s}`, zielbahn: bahn, woche: spielstand.stand.woche };
     const x = (id: AttributId) => w[id] ?? 50;
     return {
-      bahn, ziele: zielscheiben(s, v), wind: zielwind(s, v),
+      bahn, aufstellung: 'nacheinander', ziele: zielscheiben(s, v), wind: zielwind(s, v),
       fuehrung: zielfuehrung({
         praezision: x('praezision'), gelassenheit: x('gelassenheit'), odemKraft: x('odemKraft'), odemReichweite: x('odemReichweite'),
         wendigkeit: x('wendigkeit'), ausdauer: x('ausdauer'),

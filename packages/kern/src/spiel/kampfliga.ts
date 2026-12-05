@@ -309,7 +309,7 @@ export function ligakampfText(e: Pick<StartErgebnis, 'ligakampf' | 'ergebnis' | 
   return `${name} ${s.gewonnen} : ${s.verloren}`;
 }
 
-/** Tabelle der Kampfliga vor einer bestimmten Woche (z. B. Setzliste für das Kampfturnier in Woche 11). */
+/** Tabelle der Kampfliga vor einer bestimmten Woche (z. B. Setzliste für das Kampfturnier zur Kampfmeisterschaft). */
 export function ligatabelleBisWoche(stand: Spielstand, liga: Liga, jahr: number, vorWoche: number): Ligatabelle {
   return ligatabelle(stand, liga, jahr, vorWoche);
 }

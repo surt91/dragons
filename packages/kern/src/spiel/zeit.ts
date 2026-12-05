@@ -12,6 +12,7 @@
  * `weiter` ist genau eine Folge von `naechsteWoche`-Schritten bis zum ersten Halt.
  */
 import { HALTE, HALT_TEXTE } from './daten/halte.ts';
+import { DISZIPLIN } from './daten/wettbewerb.ts';
 import { saisonSchluessel } from './drachenleben.ts';
 import { offeneEntscheidungen } from './entscheidungen.ts';
 import { festtagInWoche } from './festtage.ts';
@@ -59,7 +60,9 @@ function zustandsHalte(stand: Spielstand, ausgaben: number): Halt[] {
   if (f) {
     const genannt = nennungen(stand, f.id).starts.length > 0;
     if (genannt || festtagNennbar(stand, f.id)) {
-      const text = f.meisterschaft ? HALT_TEXTE.meisterschaft : fuelleText(HALT_TEXTE.festtag, null, { festtag: f.name });
+      const text = f.meisterschaft
+        ? fuelleText(HALT_TEXTE.meisterschaft, null, { festtag: f.name, meisterschaft: DISZIPLIN[f.meisterschaft].meisterschaft })
+        : fuelleText(HALT_TEXTE.festtag, null, { festtag: f.name });
       liste.push(halt('festtag', `festtag:${f.id}`, text, 'anschlagbrett', { festtagId: f.id, entscheidung: true, dringend: true }));
     }
   }

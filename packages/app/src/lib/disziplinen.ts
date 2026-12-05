@@ -70,6 +70,11 @@ export function festtagText(f: Pick<Festtag, 'strecke' | 'zielbahn' | 'kampf'>):
   return DISZIPLINEN.map((d) => festtagArt(f, d)).join(', ');
 }
 
+/** Name der Meisterschaft an einem Festtag, etwa „Schaumeisterschaft“, oder `null` an einem gewöhnlichen Festtag. */
+export function meisterschaftName(f: Pick<Festtag, 'meisterschaft'>): string | null {
+  return f.meisterschaft ? DISZIPLIN[f.meisterschaft].meisterschaft : null;
+}
+
 /** Erfahrung je Disziplin: „Schau 12, Rennen 30, Zielschießen 0“. */
 export function erfahrungText(erfahrung: Readonly<Record<Disziplin, number>>): string {
   return DISZIPLINEN.map((d) => `${DISZIPLIN_NAMEN[d]} ${erfahrung[d]}`).join(', ');

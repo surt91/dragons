@@ -667,7 +667,7 @@ export interface StartErgebnis {
     readonly ausgang: Ligaausgang;
   };
   /**
-   * Nur beim K.-o.-Kampfturnier in Woche 11 (ADR 0034): der komplette Turnierbaum und die Runde des Ausscheidens.
+   * Nur beim K.-o.-Kampfturnier zur Kampfmeisterschaft (ADR 0034): der komplette Turnierbaum und die Runde des Ausscheidens.
    */
   readonly turnier?: TurnierErgebnis;
 }

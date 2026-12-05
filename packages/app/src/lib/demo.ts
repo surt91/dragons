@@ -83,6 +83,7 @@ import {
   standardArtVon, stellePersonalEin, type AusflugszielId, type GeruechtId, type ProbenAusfuehrung, ausflugsProbe, beginneAusflug, besondereTage,
   kaufeGegenstand, pruefeAusflug, schatzkarte, waehleImAusflug, brecheAuf, fertige, gebaeudeStufe, istUnterwegs, pruefeExpedition, werkbank, LEHRAUFTRAG, ausstellbareStuecke, BESONDERE_FUNDSTUECKE, erinnerungen, type FundstueckId, haengeAuf, legeInsLager, nimmFundstueckAuf, stelleAuf, widmeGedenktafel, TECHNIKEN, beginneLehrauftrag, lehrauftraege, pruefeLehrauftrag, veranstaltungFuer, trageInZuchtbuchEin, verpaareDrachen, vermittleDrache, werteStartAus, zuchtbuch, zuwendungsplan, mitBlessur, pruefeTechnik, uebeTechnik, ligaGegner, type Liga, type Veranstaltung, nennungen, belegtNennung, DISZIPLIN,
   auftraegeVon, type Deckanfrage, type Lieferauftrag,
+  absoluteWoche, meisterschaftsWoche,
 } from '@drachen/kern';
 
 const DEMO_NAMEN = [
@@ -607,7 +608,7 @@ function trainingsplatzDemo(): Demo {
 /** Ein nachgetragenes Ergebnis (nur für Vorführstände): ein Sieg bzw. Platz an einem früheren Festtag. */
 function nachgetragen(s: Spielstand, n: number, drachenId: string, e: Pick<StartErgebnis, 'liga' | 'disziplin' | 'platz' | 'meisterschaft' | 'woche'>): StartErgebnis {
   return {
-    startId: `V${n}`, veranstaltungId: `vorfuehrung-${n}`, veranstaltung: e.meisterschaft ? 'Meisterschaft' : `Festtag ${n}`, festtag: `vorfuehrung-${n}`,
+    startId: `V${n}`, veranstaltungId: `vorfuehrung-${n}`, veranstaltung: e.meisterschaft ? DISZIPLIN[e.disziplin].meisterschaft : `Festtag ${n}`, festtag: `vorfuehrung-${n}`,
     fuehrung: 'selbst', drachenId, p: 0.8, quelleP: 'spieler', ergebnis: 80, teilnehmer: 8, rangliste: [], preisgeld: 0, rufAenderung: 0, erfahrung: 0,
     ...e, woche: Math.min(e.woche, s.woche - 1),
   };
@@ -625,7 +626,7 @@ function trophaeenzimmerDemo(): Demo {
       ...s.wettbewerb,
       ergebnisse: [
         ...s.wettbewerb.ergebnisse,
-        nachgetragen(s, 1, erster, { liga: 'regional', disziplin: 'schau', platz: 1, meisterschaft: true, woche: 9 }),
+        nachgetragen(s, 1, erster, { liga: 'regional', disziplin: 'schau', platz: 1, meisterschaft: true, woche: absoluteWoche(1, meisterschaftsWoche('schau')) }),
         nachgetragen(s, 2, zweiter, { liga: 'koeniglich', disziplin: 'rennen', platz: 2, meisterschaft: false, woche: 11 }),
         nachgetragen(s, 3, zweiter, { liga: 'regional', disziplin: 'rennen', platz: 1, meisterschaft: false, woche: 12 }),
         nachgetragen(s, 4, erster, { liga: 'koeniglich', disziplin: 'schau', platz: 3, meisterschaft: false, woche: 13 }),
@@ -1163,18 +1164,18 @@ export function mitVielenTrophaeen(stand: Spielstand): Spielstand {
   for (const [liga, disziplin] of meister) {
     n++;
     ergebnisse.push({
-      startId: `T${n}`, veranstaltungId: `trophaee-${n}`, veranstaltung: `Meisterschaft ${n}`, liga, disziplin, festtag: `trophaee-${n}`,
-      meisterschaft: true, fuehrung: 'personal', drachenId: drachen[n % drachen.length] ?? 'D1', woche: 10, p: 0.5, quelleP: 'coach',
+      startId: `T${n}`, veranstaltungId: `trophaee-${n}`, veranstaltung: `${DISZIPLIN[disziplin].meisterschaft} ${n}`, liga, disziplin, festtag: `trophaee-${n}`,
+      meisterschaft: true, fuehrung: 'personal', drachenId: drachen[n % drachen.length] ?? 'D1', woche: Math.min(absoluteWoche(1, meisterschaftsWoche(disziplin)), stand.woche - 1), p: 0.5, quelleP: 'coach',
       ergebnis: 50, platz: 1, teilnehmer: 8, rangliste: [], preisgeld: 0, rufAenderung: 0, erfahrung: 0,
     });
   }
-  // Turnierpokale des Kampfturniers in Woche 11 (ADR 0034): Dorf normal, Regional und Königlich groß
+  // Turnierpokale des Kampfturniers zur Kampfmeisterschaft (ADR 0034): Dorf normal, Regional und Königlich groß
   for (const liga of ['dorf', 'regional', 'koeniglich'] as const) {
     n++;
     ergebnisse.push({
-      startId: `T${n}`, veranstaltungId: `trophaee-turnier-${liga}`, veranstaltung: `Meisterschaft ${liga}`, liga, disziplin: 'kampf',
+      startId: `T${n}`, veranstaltungId: `trophaee-turnier-${liga}`, veranstaltung: `${DISZIPLIN.kampf.meisterschaft} ${liga}`, liga, disziplin: 'kampf',
       festtag: `trophaee-turnier-${liga}`, meisterschaft: true, fuehrung: 'selbst', drachenId: drachen[n % drachen.length] ?? 'D1',
-      woche: 11, p: 0.85, quelleP: 'spieler', ergebnis: 112, platz: 1, teilnehmer: 8, rangliste: [], preisgeld: 0, rufAenderung: 0, erfahrung: 0,
+      woche: Math.min(absoluteWoche(1, meisterschaftsWoche('kampf')), stand.woche - 1), p: 0.85, quelleP: 'spieler', ergebnis: 112, platz: 1, teilnehmer: 8, rangliste: [], preisgeld: 0, rufAenderung: 0, erfahrung: 0,
       turnier: { teilnehmer: [], spiele: [] },
     });
   }

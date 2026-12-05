@@ -1,7 +1,7 @@
 /**
  * Halte für „Weiter“ (ADR 0013): Reihenfolge, Schwellen und Texte. Startwerte fürs Balancing.
  * Texte nach ADR 0016: ein Satz, höchstens zwölf Wörter, sagt, was ansteht.
- * Platzhalter in den Texten: `{name}`, `{festtag}`, `{jahreszeit}`, `{jahr}`, `{geld}`, `{stufe}`.
+ * Platzhalter in den Texten: `{name}`, `{festtag}`, `{meisterschaft}`, `{jahreszeit}`, `{jahr}`, `{geld}`, `{stufe}`.
  */
 import type { HaltArt } from '../typen.ts';
 
@@ -21,7 +21,7 @@ export const HALTE = {
 
 export const HALT_TEXTE = {
   festtag: 'Festtag {festtag}: Wen meldest du an, wen führst du selbst?',
-  meisterschaft: 'Festtag Meisterschaft: Wer holt den Meistertitel?',
+  meisterschaft: '{festtag} mit {meisterschaft}: Wer holt den Meistertitel?',
   jahreszeit: 'Der {jahreszeit} beginnt: Plane deine Schwerpunkte.',
   neuesJahr: 'Jahr {jahr} beginnt: Plane deine Schwerpunkte.',
   geld: 'Die Truhe wird leer: nur noch {geld} Gold.',

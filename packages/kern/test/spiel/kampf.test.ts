@@ -238,12 +238,12 @@ function kampfstall(seed = 1, art: 'glutdrache' | 'funkendrache' = 'glutdrache')
 }
 
 describe('Kampf im Wettbewerb', () => {
-  it('jeder Spieltag hat je Liga einen Ligakampf, Woche 11 ein K.-o.-Kampfturnier', () => {
+  it('jeder Spieltag hat je Liga einen Ligakampf, die Kampfmeisterschaft ein K.-o.-Kampfturnier', () => {
     for (const f of festtageImJahr(1)) {
       const k = f.veranstaltungen.filter((v) => v.disziplin === 'kampf');
       expect(k).toHaveLength(3);
-      for (const v of k) expect(v.modus).toBe(f.wocheImJahr === 11 ? 'turnier' : 'liga');
-      expect(f.kampf).toBe(f.wocheImJahr === 11 ? 'turnier' : 'spieltag');
+      for (const v of k) expect(v.modus).toBe(f.meisterschaft === 'kampf' ? 'turnier' : 'liga');
+      expect(f.kampf).toBe(f.meisterschaft === 'kampf' ? 'turnier' : 'spieltag');
     }
   });
 

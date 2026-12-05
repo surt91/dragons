@@ -550,7 +550,7 @@ function loeseFuehrung(stand: Spielstand, startId: string, ausfuehrung: Ausfuehr
 }
 
 /**
- * Wertet eine einzelne Runde des K.-o.-Kampfturniers in Woche 11 aus (Viertelfinale → Halbfinale → Finale).
+ * Wertet eine einzelne Runde des K.-o.-Kampfturniers zur Kampfmeisterschaft aus (Viertelfinale → Halbfinale → Finale).
  * Kommt der eigene Drache weiter, bleibt der Start mit aktualisiertem `Start.turnier` offen (`weiter: true`).
  * Bei Ausscheiden oder Turniersieg wird der gesamte Start samt Preisgeld, Ruf, Urkunde und Begegnungen abgeschlossen.
  */
@@ -821,7 +821,7 @@ function feldWertung(s: Spielstand, v: Veranstaltung, d: Drache, wert: number, m
   };
 }
 
-/** Wertung des K.-o.-Kampfturniers in Woche 11: Platz 1/2/3/5, Meisterschafts-Preisgeld und Ruf für Plätze 1–3. */
+/** Wertung des K.-o.-Kampfturniers zur Kampfmeisterschaft: Platz 1/2/3/5, Meisterschafts-Preisgeld und Ruf für Plätze 1–3. */
 function turnierWertung(
   s: Spielstand, v: Veranstaltung, platz: number, turnier: TurnierErgebnis, rangliste: readonly Platzierung[],
 ): Wertung {

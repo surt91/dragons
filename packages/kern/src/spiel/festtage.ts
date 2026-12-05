@@ -1,7 +1,8 @@
 /**
  * Saisonkalender (ADR 0013, ADR 0037): acht Festtage je Jahr, an jedem Festtag je Liga eine Schau (alle Arten und
  * Mischlinge), Flug- und Bodenrennen (ADR 0017) auf derselben Strecke, ein Zielschießen (ADR 0018) auf der Zielbahn
- * des Festtags sowie der Kampf (7 Spieltage der Kampfliga, Woche 11 K.-o.-Kampfturnier).
+ * des Festtags sowie der Kampf (7 Spieltage der Kampfliga, K.-o.-Kampfturnier zur Kampfmeisterschaft). Je Disziplin
+ * ist ein Festtag im Jahr ihre Meisterschaft (`FesttagDef.meisterschaft`, ADR 0039).
  * Alles ist eine reine Funktion der Woche – der Kalender steht im Spielstand nicht.
  *
  * Für das Anschlagbrett und die Vorschau:
@@ -40,7 +41,7 @@ export interface Veranstaltung {
   readonly rufMindestens: number;
   /** Festtag, z. B. „J1-W2“. */
   readonly festtag: string;
-  /** Meisterschaft (Woche 11): höheres Preisgeld, Meistertitel für den Sieger. */
+  /** Meisterschaft dieser Disziplin (ADR 0039): höheres Preisgeld, Meistertitel für den Sieger. */
   readonly meisterschaft: boolean;
 }
 
@@ -52,7 +53,8 @@ export interface Festtag {
   readonly wocheImJahr: number;
   readonly jahreszeit: Jahreszeit;
   readonly name: string;
-  readonly meisterschaft: boolean;
+  /** Disziplin, deren Meisterschaft an diesem Festtag läuft (ADR 0039), sonst `null`. */
+  readonly meisterschaft: Disziplin | null;
   readonly strecke: Streckenprofil;
   /** Zielbahn des Zielschießens an diesem Festtag. */
   readonly zielbahn: Zielbahn;
@@ -114,20 +116,21 @@ function grundnameVon(def: FesttagDef, liga: Liga, disziplin: Disziplin, rennkla
 function baueFesttag(jahr: number, def: FesttagDef): Festtag {
   const woche = absoluteWoche(jahr, def.wocheImJahr);
   const id = festtagId(jahr, def.wocheImJahr);
-  const meisterschaft = def.meisterschaft === true;
+  const meisterschaft = def.meisterschaft ?? null;
   const profile = Object.keys(STRECKENPROFILE) as Streckenprofil[];
   const strecke = profile[(jahr - 1 + FESTTAGE.indexOf(def)) % profile.length]!;
   const zielbahn = ZIELBAHN_REIHENFOLGE[(jahr - 1 + FESTTAGE.indexOf(def)) % ZIELBAHN_REIHENFOLGE.length]!;
-  const faktor = meisterschaft ? MEISTERSCHAFT.preisgeldFaktor : 1;
   const veranstaltungen: Veranstaltung[] = [];
   for (const liga of LIGA_REIHENFOLGE) {
     const l = LIGEN[liga];
-    const gemeinsam = {
-      woche, liga, startgebuehr: l.startgebuehr, preisgeld: l.preisgeld.map((x) => Math.round(x * faktor)),
-      rufMindestens: l.rufMindestens, festtag: id, meisterschaft,
-    };
     // Die IDs werden in Ergebnissen, Starts und Begegnungen gespeichert: Ihr Aufbau ändert sich nur mit einer Migration.
     for (const disziplin of DISZIPLINEN) {
+      const istMeisterschaft = meisterschaft === disziplin;
+      const faktor = istMeisterschaft ? MEISTERSCHAFT.preisgeldFaktor : 1;
+      const gemeinsam = {
+        woche, liga, startgebuehr: l.startgebuehr, preisgeld: l.preisgeld.map((x) => Math.round(x * faktor)),
+        rufMindestens: l.rufMindestens, festtag: id, meisterschaft: istMeisterschaft,
+      };
       switch (disziplin) {
         case 'schau':
           veranstaltungen.push({
@@ -190,6 +193,23 @@ export function festtag(id: string): Festtag {
   const f = m ? festtagInWoche(absoluteWoche(Number(m[1]), Number(m[2]))) : null;
   if (!f || f.id !== id) throw new Spielfehler('unbekannterFesttag', `Einen Festtag ${id} gibt es nicht.`);
   return f;
+}
+
+/**
+ * Woche im Jahr der Meisterschaft einer Disziplin (ADR 0039). Je Disziplin gibt es genau einen solchen Festtag
+ * (Test „jede Disziplin genau eine Meisterschaft im Jahr“).
+ */
+export function meisterschaftsWoche(disziplin: Disziplin): number {
+  const def = FESTTAGE.find((f) => f.meisterschaft === disziplin);
+  if (!def) throw new Spielfehler('unbekannterFesttag', `Keine Meisterschaft für ${disziplin} im Kalender.`);
+  return def.wocheImJahr;
+}
+
+/** Absolute Woche der nächsten Meisterschaft dieser Disziplin strikt nach `woche`. */
+export function naechsteMeisterschaft(disziplin: Disziplin, woche: number): number {
+  const { jahr, wocheImJahr } = kalender(woche);
+  const w = meisterschaftsWoche(disziplin);
+  return w > wocheImJahr ? absoluteWoche(jahr, w) : absoluteWoche(jahr + 1, w);
 }
 
 /**

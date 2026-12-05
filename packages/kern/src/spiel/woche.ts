@@ -133,7 +133,7 @@ function hoehepunkt(fest: Festtag, d: Disziplin): string {
   }
 }
 
-/** Disziplinen, die an einem Fest ausgetragen werden (inkl. Kampfturnier in Woche 11, ohne Kampf nur bei `kampf: 'frei'`). */
+/** Disziplinen, die an einem Fest ausgetragen werden (inkl. Kampfturnier zur Kampfmeisterschaft, ohne Kampf nur bei `kampf: 'frei'`). */
 function disziplinenAm(def: FesttagDef): readonly Disziplin[] {
   let mitKampf: boolean;
   switch (def.kampf) {

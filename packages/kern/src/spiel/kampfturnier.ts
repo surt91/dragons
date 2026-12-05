@@ -1,5 +1,5 @@
 /**
- * K.-o.-Kampfturnier in Woche 11 zur Meisterschaft (ADR 0034, ADR 0036): acht Starter aus der Halbjahres-Ligatabelle,
+ * K.-o.-Kampfturnier zur Kampfmeisterschaft (ADR 0034, ADR 0036, ADR 0039: Wintersonnwende): acht Starter aus der Ligatabelle,
  * Baum über Viertelfinale, Halbfinale und Finale, neutral im K.-o.-Kampfmodus mit voller Kraft und vollen LP je Runde.
  *
  * Reine Rechnungen auf Turnierständen; Nennung, Start-Lebenszyklus und Auswertung bleiben in `wettbewerb.ts` (streng
@@ -31,7 +31,7 @@ export interface SetzlistenEintrag {
   readonly rang: number;
 }
 
-/** Setzliste für das Kampfturnier aus der Ligatabelle vor dieser Woche (`vorWoche`, i. d. R. Woche 11 im Jahr). */
+/** Setzliste für das Kampfturnier aus der Ligatabelle vor dieser Woche (`vorWoche`, i. d. R. die Woche der Kampfmeisterschaft). */
 export function turnierSetzliste(stand: Spielstand, liga: Liga, woche: number): readonly SetzlistenEintrag[] {
   const jahr = kalender(woche).jahr;
   const tab = ligatabelleBisWoche(stand, liga, jahr, woche);
@@ -362,7 +362,7 @@ export function schliesseTurnierRunde(
   };
 }
 
-/** Simuliert das Turnier rein mit NPCs (+ Gastkämpfer auf Setzplatz 8), wenn das eigene Gestüt in Woche 11 nicht gestartet ist. */
+/** Simuliert das Turnier rein mit NPCs (+ Gastkämpfer auf Setzplatz 8), wenn das eigene Gestüt im Turnier nicht gestartet ist. */
 export function turnierSimuliereOhneUns(
   stand: Spielstand, v: Veranstaltung, w: Stellwerte = stellwerte(stand),
 ): TurnierErgebnis {
@@ -386,7 +386,7 @@ export function turnierSimuliereOhneUns(
   return { teilnehmer, spiele };
 }
 
-/** Zustand und Ergebnis des Kampfturniers eines Jahres und einer Liga (eigener Baum falls gestartet, sonst NPC-Simulation nach Woche 11). */
+/** Zustand und Ergebnis des Kampfturniers eines Jahres und einer Liga (eigener Baum falls gestartet, sonst NPC-Simulation nach dem Turniertag). */
 export function turnierStatusImJahr(
   stand: Spielstand, liga: Liga, jahr: number,
 ): { readonly v: Veranstaltung; readonly ergebnis: TurnierErgebnis; readonly sieger: TurnierTeilnehmer; readonly eigen: boolean } | null {

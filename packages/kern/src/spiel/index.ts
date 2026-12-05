@@ -231,7 +231,8 @@ export {
 } from './aufzucht.ts';
 export {
   veranstaltungenInWoche, kalenderVorschau, veranstaltung, veranstaltungsArt, grundname, type VeranstaltungsArt, festtag, festtagInWoche, festtageImJahr, naechsterFesttag,
-  festtagVorschau, rennart, zielbahnVon, imWettbewerb, wettbewerbImAkkusativ, type Veranstaltung, type Festtag,
+  festtagVorschau, rennart, zielbahnVon, imWettbewerb, wettbewerbImAkkusativ, meisterschaftsWoche, naechsteMeisterschaft,
+  type Veranstaltung, type Festtag,
 } from './festtage.ts';
 export {
   rassestandard, standardtreue, standardvergleich, vergleicheAussehen, idealPhaenotyp, idealstandardVon, standardArtVon,

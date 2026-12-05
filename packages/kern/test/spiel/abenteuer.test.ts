@@ -826,6 +826,7 @@ describe('Das Horn-Abenteuer (ADR 0032)', () => {
     const p = ausflugsProbe(r1.stand, 0);
     expect(p).toMatchObject({ art: 'disziplin', kulisse: 'schlucht', disziplin: 'rennen' });
     if (!p || p.art !== 'disziplin' || p.disziplin !== 'rennen') throw new Error('Rennprobe erwartet');
+    expect(p.strecke.schrittmacher).toBe('ohne'); // Renn-Proben ohne Schrittmacher und Windschatten (C2)
     const gescheitert = waehleImAusflug(r1.stand, 0, { zeit: Math.max(p.schwelle, p.bezug.sauber) + 5 });
     expect(gescheitert.ergebnis.probe?.gelungen).toBe(false);
     expect(gescheitert.ergebnis.folge).toBeNull();

@@ -18,7 +18,7 @@ export {
   type WettbewerbsmodusDef, WETTBEWERBSMODUS, TURNIERRUNDEN, TURNIERRUNDE, TURNIER_PAARUNGEN, type Turnierrunde,
 } from './daten/wettbewerb.ts';
 export {
-  RENNLAUF, RENNSTRECKEN, RENN_WELT_HOEHE, SCHIESSSTAND, SCHIESSSTAND_BREITE, SCHIESSSTAND_HOEHE, SCHUSS_PUNKTE, BAHN_REGEL, KRUG_LADUNG,
+  RENNLAUF, RENNSTRECKEN, RENN_WELT_HOEHE, SCHRITTMACHER, type Schrittmacher, type ZielAufstellung, STEHENDE_ZIELE, SCHIESSSTAND, SCHIESSSTAND_BREITE, SCHIESSSTAND_HOEHE, SCHUSS_PUNKTE, BAHN_REGEL, KRUG_LADUNG,
   KRUG_BAUCH, FUEHRUNG, KEINE_HANDHABUNG, type Handhabung, type ZielForm, type BahnRegel, type RennstreckeDef,
   PROBEN_KULISSEN, GRAUSCHWINGE_KAMPF, PROBE, KARTE_LESEN, KARTE_LESEN_GRUENDE, GELAENDE, LANDMARKEN, HIMMELSRICHTUNGEN, type ProbenKulisse,
   type ProbenAufgabeDef, type ProbenDisziplin, type GelaendeId, type LandmarkeId, type Himmelsrichtung, type HinweisArt, type KartenDef,
@@ -260,7 +260,7 @@ export {
   turnierStatusImJahr, turnierRangliste,
 } from './kampfturnier.ts';
 export {
-  zielfuehrung, zielwind, zielscheiben, type Zielschiessaufgabe, type Zielfuehrung, type Zielwind, type Zielscheibe,
+  zielfuehrung, zielwind, zielscheiben, zieleAufstellen, type Zielschiessaufgabe, type Zielfuehrung, type Zielwind, type Zielscheibe,
 } from './zielschiessen.ts';
 export { archiviereDrachen, verdichteLebensbuch } from './archiv.ts';
 export { titelName, hatTitel, gleicherTitel, goldenerTitel } from './titel.ts';

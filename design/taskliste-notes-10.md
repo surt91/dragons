@@ -169,13 +169,16 @@ C10 ist zurückgestellt (Formate gemeinsam erarbeiten). C12: Epilog-Szene ja.*
   „Gerücht nachgehen“ (jetzt mit Ziel) und Buch (`naechste`, nebeneinander) zeigen alle offenen Ziele. Schlussstation
   `post-poststube` (am selben Tag, am Ziel des Ausflugs) bringt Tasche, Brief, `netzdieb` und – geöffnet über
   Geschwindigkeit – `eilbote`; Szenenbild vorläufig `post-hohlweg`. Test über alle sechs Reihenfolgen.
-- [ ] **C2 · Kein Schrittmacher in Renn-Proben (Punkt 2).** *Entscheidung Auftraggeber 2026-12-03: in allen
+- [x] **C2 · Kein Schrittmacher in Renn-Proben (Punkt 2).** *Entscheidung Auftraggeber 2026-12-03: in allen
   Renn-Proben (Schlucht, Brandung) weg; in Wettbewerben bleibt er.* App: `minispiele/Rennen.svelte` /
   `rennen/zeichnen.ts` ohne Schrittmacher und Windschatten, wenn eine Probe läuft. **Kern:** Die Schwelle einer Probe
   wird aus simulierten Bezugsläufen berechnet (`PROBE`, `minispiele.ts` ~Z. 495) – die Simulation muss dann ebenfalls
   ohne Windschatten laufen (`minispiele/rennlauf.ts`), sonst stimmt die Schwierigkeit nicht. Sogflug-Meistertechnik
   wirkt in Proben folgerichtig nicht (im Tooltip/Katalog vermerken). Beobachtung `wettbewerbe.md` nachziehen.
   Schwierigkeit der Proben mit der Langzeit-Probe gegenprüfen.
+  *Stand 2026-12-04:* erledigt – `Schrittmacher` (`mit`|`ohne`, `SCHRITTMACHER` in `daten/minispiele.ts`) an der
+  Strecke, Proben über `PROBE.schrittmacher` ohne Windschatten in Spiel, Zeichnung und Bezugsläufen; Schwelle
+  unverändert (sauberer Lauf), bester Lauf 0,1–0,35 s langsamer; Messung in `beobachtungen/wettbewerbe.md`.
 - [x] **C3 · Nach jeder Probe eine Schlussstation (Punkt 15).** *Entscheidung Auftraggeber 2026-12-03: eigene
   Schlussstation.* Alle Ketten in `abenteuerketten.ts` (und Schatzsuchen/Expeditionen prüfen), deren letzte Station
   eine Probe ist, bekommen eine kurze Schlussstation `amSelbenTag` mit Text, ein bis zwei Wahlen und eigenem
@@ -205,13 +208,16 @@ C10 ist zurückgestellt (Formate gemeinsam erarbeiten). C12: Epilog-Szene ja.*
   Gerücht?“ lesen; Liste der Funde mit Vorschlag in `design/beobachtungen/drachenleben-und-abenteuer.md` → dem
   Auftraggeber vorlegen → nach Freigabe umschreiben. 🍌 **Nano Banana** nur, falls ein Bild statt des Textes geändert
   wird.
-- [ ] **C6 · Ranken-Probe mit statischen Ranken und Brenn-Animation (Punkt 11).** Probe `ranken`
+- [x] **C6 · Ranken-Probe mit statischen Ranken und Brenn-Animation (Punkt 11).** Probe `ranken`
   (`PROBEN_KULISSEN`, Zielschießen-Bahn `weite`, 3 Ziele): statt neu erscheinender Zielscheiben stehen die Ranken von
   Anfang an fest im Bild (als Ziele über der Kulisse `minispiele/kulisse-probe-ranken`); ein Treffer lässt die
   getroffene Ranke sichtbar verbrennen (kurze Animation: Glut, Schwärzen, Zerfallen). Kern prüfen: Zeit je Ziel/
   Reihenfolge der Ziele bei statischen Zielen; Schwelle neu messen. Die erwarteten „Zeiger-Befunde“ der
   Abschlussprüfung (einer in der Ranken-Probe) ggf. anpassen. 🖥️ **Bildserver (optional):** Rankenbüschel als
   freigestellte Einzelteile, falls gezeichnete Ranken nicht reichen.
+  *Stand 2026-12-05:* erledigt – Ranken im Canvas gezeichnet (kein Bildserver), `ZielAufstellung` `stehend` im Kern
+  (alle Ziele stehen, links nach rechts, Reihenfolge und Zeit wie bisher), Brand in drei Stufen; Schwelle unverändert
+  (Median 9), Zeiger-Befund der Ranken-Probe bleibt; Einzelheiten in `beobachtungen/wettbewerbe.md`.
 
 - [ ] **C7 · Alle Abenteuertexte auf Nachvollziehbarkeit und Logik prüfen (Nachtrag Auftraggeber 2026-12-03).**
   Ergänzt C5 (dort: Gerüchtquellen und Text-Bild-Widersprüche) um die erzählerische Logik: Wird jedes Ding, jede Figur

@@ -21,7 +21,7 @@
   import { type MinispielProps, type ProbenZiel, assistenzErgebnis } from './typen.ts';
   import { PROBEN_ANSICHT } from './proben.ts';
   import { formatEins } from '../lib/texte.ts';
-  import { ZIEL_KULISSE } from './zielschiessen/kulisse.ts';
+  import { ZIEL_KULISSE, zielBenennung } from './zielschiessen/kulisse.ts';
   import { FIGUR_MALGROESSE, type Schuetzenfigur } from './zielschiessen/zeichnen.ts';
   import { fuehrungText, windText } from './zielschiessen/texte.ts';
 
@@ -35,6 +35,9 @@
   let { aussehen, seed, assistenz = false, onergebnis, testmodus, haltBei, wiederholbar = false, aufgabe, feld = [], drache, gestuet, probe }: Props = $props();
 
   const kulisse = $derived(ZIEL_KULISSE[aufgabe.bahn]);
+  /** Wie die Ziele aussehen: in der Ranken-Probe als Dornenranken, sonst wie die Zielbahn. */
+  const gestalt = $derived(probe ? PROBEN_ANSICHT[probe.kulisse].ziele : 'bahn');
+  const benennung = $derived(zielBenennung(aufgabe.bahn, gestalt));
   const stand = $derived(schiessstand.erzeugeStand(aufgabe, seed));
 
   /** Zeiten in der Bewegung `feuerspucken`: Einatmen bis 1,2 s, Flamme ab 1,4 s, voll bei etwa 1,8 s. */
@@ -101,9 +104,9 @@
       <li>Zielen mit Maus oder Pfeiltasten.</li>
       <li>Maustaste oder <kbd>Leertaste</kbd> halten lädt, loslassen schießt.</li>
     </ul>
-    <p><strong>{kulisse.hinweis}</strong></p>
+    <p><strong>{benennung.hinweis}</strong></p>
     <p class="klein leise" data-bahn={aufgabe.bahn}>
-      {aufgabe.ziele.length} {kulisse.ziele}, je {formatEins(BAHN_REGEL[aufgabe.bahn].zeitJeZiel)} Sekunden · {windText(aufgabe.wind)}
+      {aufgabe.ziele.length} {benennung.ziele}, je {formatEins(BAHN_REGEL[aufgabe.bahn].zeitJeZiel)} Sekunden · {windText(aufgabe.wind)}
     </p>
     <p class="klein" data-hoechstpunkte>Höchstens {schiessstand.hoechstpunkte(aufgabe)} Punkte<Info von="schiesspunkte" />.</p>
     <p class="klein leise">
@@ -113,7 +116,7 @@
     {#if probe && PROBEN_ANSICHT[probe.kulisse].platzhalter}<p class="klein leise" data-platzhalter-kulisse>{PROBEN_ANSICHT[probe.kulisse].platzhalter}</p>{/if}
   {/snippet}
   {#snippet spiel(beenden)}
-    <ZielSpiel {stand} {feld} {figur} {seed} kulisseBild={probe ? PROBEN_ANSICHT[probe.kulisse].bild : `minispiele/kulisse-zielschiessen-${aufgabe.bahn}`} ohneWimpel={probe !== undefined} {testmodus} {haltBei} onfertig={beenden} />
+    <ZielSpiel {stand} {feld} {figur} {seed} {gestalt} kulisseBild={probe ? PROBEN_ANSICHT[probe.kulisse].bild : `minispiele/kulisse-zielschiessen-${aufgabe.bahn}`} ohneWimpel={probe !== undefined} {testmodus} {haltBei} onfertig={beenden} />
   {/snippet}
   {#snippet details(e)}
     <dl class="steckbrief">

@@ -14,7 +14,7 @@ const gleich = (w: number): Zielwerte => ({ praezision: w, gelassenheit: w, odem
 
 function aufgabe(bahn: Zielbahn, seed: number, werte: Zielwerte, woche = 1 + (seed % 4) * 6): Zielschiessaufgabe {
   const v = { id: `t${seed}`, zielbahn: bahn, woche };
-  return { bahn, ziele: zielscheiben(seed, v), wind: zielwind(seed, v), fuehrung: zielfuehrung(werte) };
+  return { bahn, aufstellung: 'nacheinander', ziele: zielscheiben(seed, v), wind: zielwind(seed, v), fuehrung: zielfuehrung(werte) };
 }
 
 const mittel = (xs: number[]): number => xs.reduce((a, b) => a + b, 0) / xs.length;

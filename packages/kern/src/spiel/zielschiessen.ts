@@ -10,10 +10,12 @@
  * - Die **Zielbahn** des Festtags legt Zahl, Entfernung und Größe der Ziele fest (`ZIELBAHNEN`).
  * - Der **Wind** ist fest je Spiel und Veranstaltung und für alle Starter gleich (Stärke nach Jahreszeit, Richtung,
  *   Böen). Er gehört zur Aufgabe, nicht zum Basiswert.
+ * - Die **Aufstellung** sagt, ob die Ziele nacheinander hochklappen (Wettbewerb) oder alle von Anfang an stehen
+ *   (Ranken-Probe, `ZielAufstellung`); stehende Ziele reiht `zieleAufstellen` von links nach rechts auf.
  *
  * Stellwerte: `ZIELSCHIESSEN` in `daten/wettbewerb.ts`.
  */
-import { type Handhabung, KEINE_HANDHABUNG } from './daten/minispiele.ts';
+import { type Handhabung, KEINE_HANDHABUNG, STEHENDE_ZIELE, type ZielAufstellung } from './daten/minispiele.ts';
 import { ZIELBAHNEN, ZIELSCHIESSEN, type Zielwerte } from './daten/wettbewerb.ts';
 import { type Veranstaltung, zielbahnVon } from './festtage.ts';
 import { festerZufall, kalender } from './grundlagen.ts';
@@ -58,6 +60,8 @@ export interface Zielfuehrung {
 /** Alles, was das Minispiel braucht: Zielbahn, Ziele, Wind und die Führung des Drachen. */
 export interface Zielschiessaufgabe {
   readonly bahn: Zielbahn;
+  /** Nacheinander hochklappend oder von Anfang an stehend; stehende Ziele kommen aus `zieleAufstellen`. */
+  readonly aufstellung: ZielAufstellung;
   readonly ziele: readonly Zielscheibe[];
   readonly wind: Zielwind;
   readonly fuehrung: Zielfuehrung;
@@ -108,4 +112,24 @@ export function zielscheiben(seed: number, v: Pick<Veranstaltung, 'id' | 'zielba
   return Array.from({ length: bahn.ziele }, () => ({
     entfernung: r(eMin + (eMax - eMin) * zufall.zahl()), seite: r(2 * zufall.zahl() - 1), groesse: bahn.zielgroesse,
   }));
+}
+
+/**
+ * Ziele für eine Aufstellung: nacheinander wie gezogen; stehend von links nach rechts aufgereiht und gleichmäßig über
+ * die Bahn verteilt (`STEHENDE_ZIELE`), damit sich die gleichzeitig stehenden Ziele nicht überdecken. Ein wenig der
+ * gezogenen Lage bleibt, die Entfernung bleibt ganz.
+ */
+export function zieleAufstellen(ziele: readonly Zielscheibe[], aufstellung: ZielAufstellung): Zielscheibe[] {
+  switch (aufstellung) {
+    case 'nacheinander': return [...ziele];
+    case 'stehend': {
+      const [links, rechts] = STEHENDE_ZIELE.seite;
+      const n = ziele.length;
+      const r = (x: number) => Math.round(x * 1000) / 1000;
+      return [...ziele].sort((a, b) => a.seite - b.seite).map((z, i) => ({
+        ...z, seite: r(links + (rechts - links) * (n > 1 ? i / (n - 1) : 0.5) + STEHENDE_ZIELE.zufall * z.seite),
+      }));
+    }
+    default: return aufstellung satisfies never;
+  }
 }

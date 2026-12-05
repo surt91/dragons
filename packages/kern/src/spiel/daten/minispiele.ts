@@ -72,6 +72,18 @@ export const RENNSTRECKEN = {
   bergpass: { dauer: 36, torAbstand: [1.5, 2.1], torSprung: 320, thermiken: 5 },
 } as const satisfies Readonly<Record<Streckenprofil, RennstreckeDef>>;
 
+/**
+ * Ob ein Schrittmacher mitfliegt (C2, Entscheidung Auftraggeber 2026-12-03): Im Wettbewerb fliegt er voraus, sein
+ * Windschatten (am Boden seine Spur) zieht den Drachen; in Renn-Proben fliegt der Drache allein, ohne Windschatten
+ * (auch die Meistertechnik Sogflug wirkt dort nicht). Gilt für Spiel, Zeichnung und die simulierten Bezugsläufe.
+ */
+export type Schrittmacher = 'mit' | 'ohne';
+
+export const SCHRITTMACHER = {
+  mit: { windschatten: true },
+  ohne: { windschatten: false },
+} as const satisfies Readonly<Record<Schrittmacher, { readonly windschatten: boolean }>>;
+
 // ---------------------------------------------------------------- Zielschießen
 
 /** Bühne des Zielschießens in logischen Pixeln. */
@@ -142,6 +154,17 @@ export const BAHN_REGEL = {
   weite: { form: 'mast', zeitJeZiel: 10, staender: 120 },
   kruege: { form: 'krug', zeitJeZiel: 6.5, staender: 40 },
 } as const satisfies Readonly<Record<Zielbahn, BahnRegel>>;
+
+/**
+ * Wie die Ziele eines Zielschießens stehen (C6): `nacheinander` – nur das Ziel, das dran ist, klappt hoch und danach
+ * wieder weg (Wettbewerb); `stehend` – alle Ziele stehen von Anfang an im Bild (Ranken-Probe: die Ranken hängen fest am
+ * Torbogen), von links nach rechts aufgereiht, damit sie sich nicht überdecken. Reihenfolge (links zuerst), Zeit je Ziel
+ * und Wertung sind dieselben; geschossen wird wie sonst auf das Ziel, das dran ist.
+ */
+export type ZielAufstellung = 'nacheinander' | 'stehend';
+
+/** Stehende Ziele: seitliche Lage von ganz links bis ganz rechts (Anteil der Bahnbreite) und wie viel ihrer Zufallslage bleibt. */
+export const STEHENDE_ZIELE = { seite: [-0.72, 0.72] as const, zufall: 0.1 } as const;
 
 /** Ab dieser Ladung und bis zu diesem Abstand von der Mitte (Zielradien) zerspringt ein Krug, sonst bekommt er einen Sprung. */
 export const KRUG_LADUNG = 0.9;
@@ -473,7 +496,7 @@ export type ProbenKulisse = 'schlucht' | 'ranken' | 'steinkreis' | 'brandung' | 
 /** Welches Minispiel eine Probe kürzt und wie: ein Rennen auf den ersten Sekunden, ein Zielschießen mit wenigen Zielen oder ein Kampf. */
 export type ProbenAufgabeDef =
   | { readonly disziplin: 'rennen'; readonly strecke: Streckenprofil; readonly dauer: number }
-  | { readonly disziplin: 'zielschiessen'; readonly zielbahn: Zielbahn; readonly ziele: number }
+  | { readonly disziplin: 'zielschiessen'; readonly zielbahn: Zielbahn; readonly ziele: number; readonly aufstellung: ZielAufstellung }
   | { readonly disziplin: 'kampf'; readonly art: Kampfart };
 
 /** Disziplinen, in denen es eine kurze Probe gibt (abgeleitet aus `ProbenAufgabeDef`). */
@@ -486,10 +509,10 @@ export type ProbenDisziplin = ProbenAufgabeDef['disziplin'];
  */
 export const PROBEN_KULISSEN = {
   schlucht: { name: 'Durch die Schlucht', aufgabe: { disziplin: 'rennen', strecke: 'bergpass', dauer: 14 }, versuchsErleichterung: true },
-  ranken: { name: 'Ranken wegbrennen', aufgabe: { disziplin: 'zielschiessen', zielbahn: 'weite', ziele: 3 }, versuchsErleichterung: true },
+  ranken: { name: 'Ranken wegbrennen', aufgabe: { disziplin: 'zielschiessen', zielbahn: 'weite', ziele: 3, aufstellung: 'stehend' }, versuchsErleichterung: true },
   steinkreis: { name: 'Am Steinkreis bestehen', aufgabe: { disziplin: 'kampf', art: 'ko' }, versuchsErleichterung: true },
   brandung: { name: 'Über die Brandung', aufgabe: { disziplin: 'rennen', strecke: 'sprint', dauer: 12 }, versuchsErleichterung: true },
-  firn: { name: 'Den Firn schmelzen', aufgabe: { disziplin: 'zielschiessen', zielbahn: 'kruege', ziele: 3 }, versuchsErleichterung: true },
+  firn: { name: 'Den Firn schmelzen', aufgabe: { disziplin: 'zielschiessen', zielbahn: 'kruege', ziele: 3, aufstellung: 'nacheinander' }, versuchsErleichterung: true },
   gruft: { name: 'Vor Grauschwinge bestehen', aufgabe: { disziplin: 'kampf', art: 'ko' }, versuchsErleichterung: false },
 } as const satisfies Readonly<Record<ProbenKulisse, { readonly name: string; readonly aufgabe: ProbenAufgabeDef; readonly versuchsErleichterung: boolean }>>;
 
@@ -515,12 +538,14 @@ export const GRAUSCHWINGE_KAMPF = {
  *   („ihr kennt den Weg jetzt“) gedeckelt bis `maxErleichterung` und nie unter `mindestSchwierigkeit`; bei Kulissen mit
  *   `versuchsErleichterung: false` (Grauschwinge-Finale) gibt es keinen Fehlversuchs-Nachlass.
  * - `leichtAb`: Schafft der Drache allein die Schwelle mit diesem Abstand (Anteil), heißt die Einschätzung „leicht“.
+ * - `schrittmacher`: Renn-Proben fliegt der Drache allein, ohne Windschatten (C2, Entscheidung Auftraggeber 2026-12-03).
  */
 export const PROBE = {
   erleichterungJeVersuch: 4,
   maxErleichterung: 4,
   mindestSchwierigkeit: 10,
   leichtAb: 0.08,
+  schrittmacher: 'ohne',
 } as const;
 
 // ---------------------------------------------------------------- Karte lesen

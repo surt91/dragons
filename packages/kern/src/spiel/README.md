@@ -291,7 +291,7 @@ Daten: `AUSFLUGSZIELE`, `AUSFLUG_SZENEN` (je zwei Wahlmöglichkeiten; die alltä
 
 ## Abenteuer mit Stationen, geöffnete Wahlen, Folgeszenen, Beinamen (ADR 0032)
 
-Daten: `ABENTEUER` (`daten/abenteuerketten.ts`, `wilddrachenhorn` am Wolkenkamm), `BEINAMEN` (`daten/abenteuer.ts`), `WERT_OEFFNET_TEXTE` (`daten/ausfluege.ts`). Zugriff über `abenteuerDef(id)` bzw. `beinameDef(id)`.
+Daten: `ABENTEUER` (`daten/abenteuerketten.ts`, je Abenteuer eine Datei in `daten/abenteuerketten/`, z. B. `wilddrachenhorn` am Wolkenkamm), `BEINAMEN` (`daten/abenteuer.ts`), `WERT_OEFFNET_TEXTE` (`daten/ausfluege.ts`). Zugriff über `abenteuerDef(id)` bzw. `beinameDef(id)`.
 
 - **Szene mit zwei bis vier Wahlen** (`AusflugWahlen`, Stelle `WahlIndex`; `wahlAn(def, i)`). `AusflugSzene.wahl` nennt je Wahl ihren `index`; gewählt wird mit dem Index, nicht mit der Stelle in der Liste.
 - **Geöffnete Wahl:** `oeffnetDurch` (Wesenszug oder Wert ab Schwelle). `wahlOffen(stand, drache, wahl)` → `{ offen, vermerk }`; die Szene zeigt sie nur, wenn offen, mit `geoeffnet` („Weil Funkel mutig ist.“). Jede Szene hat mindestens eine Wahl ohne Öffner; nur die zählen für `szeneMoeglich`. `andererWeg(def, erlebt)`: ein geöffneter Weg blieb ungegangen (abgeleitet aus `gewaehlt`); das Buch nennt ihn nach dem Abschluss (`andererWeg` an Szenen- und Abenteuer-Eintrag, Text `andererWegText`).

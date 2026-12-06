@@ -132,17 +132,6 @@ function fundstueckInfo(stand: Spielstand, f: TrophaeenzimmerStand['fundstuecke'
   };
 }
 
-/** Zählt alle über die Werkbank gelösten Bannstücke des Fahlen (Nr. 1–6; steuert Grauschwinges Stärke im Finale). */
-export function geloesteBannstuecke(stand: Spielstand): number {
-  const gefertigt = stand.werkbank.gefertigt;
-  if (!gefertigt) return 0;
-  let anzahl = 0;
-  for (const def of Object.values(BESONDERE_FUNDSTUECKE) as FundstueckDef[]) {
-    if (def.bannstueck?.loesungRezept && gefertigt[def.bannstueck.loesungRezept]) anzahl++;
-  }
-  return anzahl;
-}
-
 /** Hat Grauschwinge seine Ruhe gefunden (Finale abgeschlossen / Holzkugel im Besitz → Halle des Wächters)? */
 export function grauschwingeZurRuhe(stand: Spielstand): boolean {
   return zimmerVon(stand).fundstuecke.some((f) => f.id === 'bannstueckHolzkugel');

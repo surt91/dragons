@@ -21,8 +21,10 @@
  */
 import type { Jahreszeit } from '../typen.ts';
 import type { GegenstandId, GeruechtId } from './abenteuer.ts';
+import { LOESBARE_BANNSTUECKE } from './trophaeenzimmer.ts';
 import {
-  type AusflugSzeneDef, type AusflugVoraussetzung, type AusflugWahlDef, type AusflugWahlen, type AusflugszielId, bildeWahlenAb,
+  type AusflugSzeneDef, type AusflugVoraussetzung, type AusflugWahlDef, type AusflugWahlen, type AusflugszielId, type SzenenTextFassung,
+  bildeWahlenAb,
 } from './ausfluege.ts';
 
 /** Eine Station eines Abenteuers; ihre `id` ist die ID der Szene (gespeichert in `stand.ausfluege.erlebt`). */
@@ -47,8 +49,15 @@ interface AbenteuerStationBasis {
   readonly ziel: AusflugszielId;
   readonly titel: string;
   readonly text: string;
+  /** Andere Fassungen des Texts je Lage (C12, `AusflugSzeneDef.textJe`). */
+  readonly textJe?: readonly SzenenTextFassung[];
   /** Gegenstände, ohne die die Station nicht vorkommt (das Abenteuerbuch nennt sie). */
   readonly braucht?: readonly GegenstandId[];
+  /**
+   * Weitere Stationen anderer Abenteuer, die abgeschlossen sein müssen (C4: Die Glocke holt man erst, nachdem Odila
+   * erzählt hat). Gehört zur Kette: Das Buch nennt den Schritt erst, wenn sie erfüllt sind.
+   */
+  readonly nachStationen?: readonly string[];
   /** Jahreszeit, in der die Station nur stattfindet (E1, z. B. Winter für Feste auf Schnee und Eis). */
   readonly jahreszeit?: Jahreszeit;
   readonly passtZu?: AusflugSzeneDef['passtZu'];
@@ -68,6 +77,22 @@ export interface AbenteuerDef {
 const BRIEF_DRACHENPOST = {
   absender: 'Postmeister Fritz, Wegscheid', betreff: 'Die erste Drachenpost',
   text: 'Alle drei Briefe sind angekommen, und die Antwort aus Salzhafen auch. Sie hat Ja gesagt – zum Tanz jedenfalls. Dreißig Jahre lang habe ich gesagt, ein Drache trägt die Post besser als jedes Maultier. Die Tasche gehört deinem Drachen.\n\nEilige Grüße aus Wegscheid\nPostmeister Fritz',
+} as const;
+
+/** Grauschwinge hat seine Ruhe gefunden (C12): der Sieg in der Gruft ist vorbei. */
+const GRAUSCHWINGE_RUHT: AusflugVoraussetzung = { art: 'abgeschlossen', szene: 'gruft-ruhe' };
+/** Grauschwinge wacht noch (C12). */
+const GRAUSCHWINGE_WACHT: AusflugVoraussetzung = { art: 'nicht', voraussetzung: GRAUSCHWINGE_RUHT };
+/** Alle lösbaren Bannstücke sind an der Werkbank gelöst (C12). */
+const ALLE_BANNSTUECKE: AusflugVoraussetzung = { art: 'bannstuecke', mindestens: LOESBARE_BANNSTUECKE };
+/** Noch nicht alle Bannstücke gelöst: Die Gruft warnt, Grauschwinge ist übermächtig (C12). */
+const NICHT_ALLE_BANNSTUECKE: AusflugVoraussetzung = { art: 'nicht', voraussetzung: ALLE_BANNSTUECKE };
+
+/** Odilas Brief am Morgen nach dem Epilog in der Halle des Wächters (alle abschließenden Wahlen, C12). */
+const BRIEF_ODILA_ABSCHIED = {
+  absender: 'Odila vom Bergsee',
+  betreff: 'Über den Ruinen singen wieder die Vögel',
+  text: 'Heute Morgen saß meine Dohle auf dem alten Glockenstuhl der Burg – und zum ersten Mal seit Menschengedenken sangen dort wieder Amseln.\n\nDu und dein Drache habt getan, was keine Waffe je vermocht hätte: Ihr habt Grauschwinge den Frieden wiedergegeben. Die Geschichte der Drachenreiter ist nun zu Ende erzählt. Hüte sie gut in deiner Halle.\n\nIn tiefer Dankbarkeit\nOdila vom Bergsee',
 } as const;
 
 /** Die Abenteuer (ADR 0032, vorläufig, abzunehmen). */
@@ -243,7 +268,9 @@ export const ABENTEUER = {
       },
     ],
   },
-  // L4 Abenteuer A (ADR 0032, vorläufig, abzunehmen): Bannstück 1, Sichtung des Fahlen und Flucht.
+  // L4 Abenteuer A (ADR 0032; C4, Auftraggeber 2026-12-03): Beim ersten Besuch die Glocke sehen, den Fahlen sichten und
+  // ohne sie fliehen; das Gießerzeichen führt zu Odila. Erst nach Odilas Rat (`odila-stube`) die Rückkehr, die die
+  // Glocke als Bannstück birgt; der Brief zum alten Gewölbe folgt dem ersten Bannstück (`ausflug.ts`).
   stummeGlocke: {
     name: 'Die stumme Glocke',
     ziel: 'ruinen',
@@ -253,22 +280,22 @@ export const ABENTEUER = {
         id: 'glocke-kapelle',
         ziel: 'ruinen',
         titel: 'Die Burgkapelle',
-        text: 'Kein Vogel singt in den alten Mauern. Unter dem hölzernen Balken hängt die grüne Bronzeglocke ohne Klöppel, und feiner Reif überzieht den Stein. {name} schnaubt leise in die Stille.',
+        text: 'Kein Vogel singt in den alten Mauern. Unter dem hölzernen Balken hängt die grüne Bronzeglocke ohne Klöppel, dick überzogen von Reif. Am Rand ist ein kleines Zeichen eingeprägt: eine Dohle über einer Welle.',
         passtZu: { wesen: ['vorsichtig', 'neugierig'] },
         wahl: [
           {
             text: 'Die Glocke vom Balken lösen',
             ergebnis: {
-              text: 'Das alte Eisen gibt mit einem dumpfen Knacken nach. Ihr hebt die schwere Glocke herunter und findet daneben ein Stück Glockenspeise. Da fällt ein bleicher Schatten in den Hof.',
-              bindung: 1.5, gegenstand: 'glockenbronze', schliesstAb: true,
+              text: 'Das Eisen sitzt fest, als wäre es mit dem Balken verwachsen. Je länger ihr zerrt, desto kälter wird es in der Kapelle, bis selbst {name} zurückweicht.',
+              bindung: 1.5, schliesstAb: true,
             },
           },
           {
             text: 'Die Inschrift am Rand prüfen',
             oeffnetDurch: { art: 'wesen', zug: 'neugierig' },
             ergebnis: {
-              text: 'Zwischen dem Frost schimmern alte Zeichen der Drachenreiter. {name} stößt einen Bronzespan frei, ehe ihr die Glocke löst – da wird es eisig still.',
-              bindung: 2, stimmung: 1, gegenstand: 'glockenbronze', schliesstAb: true,
+              text: 'Neben der Dohle schimmern alte Zeichen der Drachenreiter: „Gegossen am Bergsee, zu wecken, wer wacht.“ {name} stupst die Glocke an. Sie bleibt stumm, und es wird eisig still.',
+              bindung: 2, stimmung: 1, schliesstAb: true,
             },
           },
         ],
@@ -278,22 +305,60 @@ export const ABENTEUER = {
         ziel: 'ruinen',
         titel: 'Der Fahle auf der Mauer',
         text: 'Draußen im Burghof steht dünner Nebel über dem Kopfsteinpflaster. Oben auf der geborstenen Mauer ruht still ein bleicher Skelettdrache und sieht schweigend herab. {name} presst sich dicht an dich.',
+        textJe: [
+          {
+            wenn: [GRAUSCHWINGE_RUHT],
+            text: 'Draußen im Burghof steht dünner Nebel über dem Kopfsteinpflaster. Auf der geborstenen Mauer singen Amseln, doch um die Kapelle bleibt es kalt, als hielte die Glocke den Winter fest.',
+          },
+        ],
         amSelbenTag: true,
         passtZu: { wesen: ['mutig', 'gelassen'] },
         wahl: [
           {
-            text: 'Schnell in die Schlucht fliehen',
+            text: 'Rasch zum Torbogen hinaus',
             ergebnis: {
-              text: 'Ihr weicht rückwärts zum Torbogen zurück. Der Fahle rührt sich nicht, doch die Kälte folgt euch bis an den Rand der Schlucht.',
-              bindung: 1.5, erschoepfung: 0.03, schliesstAb: true,
+              text: 'Ihr eilt hinaus bis an den Rand der Schlucht. Erst dort fällt dir das Zeichen am Glockenrand wieder ein: eine Dohle über einer Welle. So zeichnet die alte Glockengießerin vom Bergsee ihre Arbeit.',
+              bindung: 1.5, erschoepfung: 0.03, geruecht: 'odila', schliesstAb: true,
             },
           },
           {
             text: 'Ruhig stehen bleiben',
             oeffnetDurch: { art: 'wesen', zug: 'gelassen' },
+            voraussetzungen: [GRAUSCHWINGE_WACHT],
             ergebnis: {
-              text: '{name} senkt ruhig den Kopf. Für einen Atemzug wirkt der Fahle nicht drohend, sondern bloß unendlich müde. Dann zieht ihr still hinaus.',
-              bindung: 2.5, stimmung: 1, schliesstAb: true,
+              text: '{name} senkt ruhig den Kopf. Für einen Atemzug wirkt der Fahle nicht drohend, sondern bloß unendlich müde. Auf dem Heimweg denkst du an die Dohle am Glockenrand, das Zeichen der Glockengießerin vom Bergsee.',
+              bindung: 2.5, stimmung: 1, geruecht: 'odila', schliesstAb: true,
+            },
+          },
+        ],
+      },
+      {
+        id: 'glocke-mittag',
+        ziel: 'ruinen',
+        titel: 'Die Glocke zur Mittagsstunde',
+        text: 'Zur Mittagsstunde liegt der Burghof still. Oben auf der Mauer döst der Fahle, den Schädel auf die Klauen gelegt. In der Kapelle glänzt der Reif um die Glocke, so wie Odila es beschrieben hat.',
+        textJe: [
+          {
+            wenn: [GRAUSCHWINGE_RUHT],
+            text: 'Zur Mittagsstunde singen die Amseln im Burghof. Nur in der Kapelle glänzt noch der Reif um die Glocke, so wie Odila es beschrieben hat.',
+          },
+        ],
+        nachStationen: ['odila-stube'],
+        passtZu: { wesen: ['gelassen', 'vorsichtig'] },
+        wahl: [
+          {
+            text: 'Den Reif mit warmem Atem lösen',
+            ergebnis: {
+              text: '{name} haucht das Eisen an, ruhig und gleichmäßig, wie Odila geraten hat. Tropfen für Tropfen gibt der Reif nach, und die Glocke sinkt schwer in deine Arme. Darunter liegt ein Stück Glockenspeise.',
+              bindung: 2, gegenstand: 'glockenbronze', schliesstAb: true,
+            },
+          },
+          {
+            text: 'Den Burghof im Blick behalten',
+            oeffnetDurch: { art: 'wesen', zug: 'vorsichtig' },
+            ergebnis: {
+              text: '{name} lässt die Mauer nicht aus den Augen, während du den Reif mit warmen Händen vom Eisen streichst. Die Glocke gleitet vom Balken, daneben liegt ein Stück Glockenspeise.',
+              bindung: 2.5, stimmung: 1, gegenstand: 'glockenbronze', schliesstAb: true,
             },
           },
         ],
@@ -310,27 +375,51 @@ export const ABENTEUER = {
             text: 'Mit der Glocke hindurcheilen',
             probe: { art: 'disziplin', kulisse: 'schlucht', schwierigkeit: 38 },
             ergebnis: {
-              text: '{name} trägt die schwere Glocke sicher ins Sonnenlicht. Ein erstes Bannstück ist geborgen – an der Werkbank lässt sich ein neuer Klöppel schmieden.',
-              bindung: 2.5, erfahrung: { disziplin: 'rennen', wert: 1 }, besonderesFundstueck: 'bannstueckGlocke', schliesstAb: true,
+              text: '{name} trägt die schwere Glocke sicher durch den Nebel und hinaus ins Sonnenlicht.',
+              bindung: 2.5, erfahrung: { disziplin: 'rennen', wert: 1 }, schliesstAb: true,
             },
             misslungen: {
-              text: 'Der Nebel nimmt euch die Sicht. Ihr entkommt sicher, doch die Glocke müsst ihr beim nächsten Ausflug noch einmal holen.',
+              text: 'Der Nebel nimmt euch die Sicht. Ihr entkommt sicher, doch die Glocke bleibt am Torbogen liegen, bis ihr wiederkommt.',
               bindung: 0.5, erschoepfung: 0.04,
             },
           },
           {
             text: 'Den sicheren Randpfad nehmen',
             ergebnis: {
-              text: 'Langsam, aber sicher führt {name} dich aus dem Nebel hinaus. Die stumme Glocke nehmt ihr mit – an der Werkbank braucht sie einen Klöppel.',
-              bindung: 1.5, erschoepfung: 0.04, besonderesFundstueck: 'bannstueckGlocke', schliesstAb: true,
+              text: 'Langsam, aber sicher führt {name} dich mit der Glocke aus dem Nebel hinaus.',
+              bindung: 1.5, erschoepfung: 0.04, schliesstAb: true,
             },
           },
           {
             text: 'Über die Felsbänder gleiten',
             oeffnetDurch: { art: 'wert', attribut: 'wendigkeit', ab: 50 },
             ergebnis: {
-              text: '{name} nutzt jeden Vorsprung mühelos und schwebt mit der Glocke ins Warme. An der Werkbank lässt sich nun ein Klöppel schmieden.',
-              bindung: 3, stimmung: 1, erfahrung: { disziplin: 'rennen', wert: 1 }, besonderesFundstueck: 'bannstueckGlocke', schliesstAb: true,
+              text: '{name} nutzt jeden Vorsprung mühelos und schwebt mit der Glocke ins Warme.',
+              bindung: 3, stimmung: 1, erfahrung: { disziplin: 'rennen', wert: 1 }, schliesstAb: true,
+            },
+          },
+        ],
+      },
+      {
+        id: 'glocke-heimweg',
+        ziel: 'ruinen',
+        titel: 'Die Glocke im Wiesenlicht',
+        text: 'Hinter der Schlucht liegen die Wiesen in der Sonne. Der Reif ist von der Glocke gewichen, doch ohne Klöppel bleibt sie stumm. Das erste der sieben Bannstücke, hat Odila gesagt.',
+        amSelbenTag: true,
+        passtZu: { wesen: ['gelassen', 'neugierig'] },
+        wahl: [
+          {
+            text: 'Die Glocke heimtragen',
+            ergebnis: {
+              text: '{name} trägt die Glocke behutsam heim. An der Werkbank lässt sich ein neuer Klöppel schmieden.',
+              bindung: 2, besonderesFundstueck: 'bannstueckGlocke', schliesstAb: true,
+            },
+          },
+          {
+            text: 'Die Glocke einmal anstoßen',
+            ergebnis: {
+              text: 'Du klopfst mit dem Knöchel an die Bronze. Kein Ton, nur ein feines Summen, das {name} mit einem Brummen beantwortet. Dann tragt ihr sie heim; an der Werkbank wartet ein neuer Klöppel.',
+              bindung: 2, stimmung: 1, besonderesFundstueck: 'bannstueckGlocke', schliesstAb: true,
             },
           },
         ],
@@ -488,7 +577,7 @@ export const ABENTEUER = {
         id: 'odila-stube',
         ziel: 'bergsee',
         titel: 'Odilas Steinstube',
-        text: 'In der schlichten Stube liegen alte Pergamentrollen, Glockenguss-Skizzen und ein geschliffener Bergkristall. Odila erzählt leise von Grauschwinge, dem fahlen Wächter, und seinen sieben Bannstücken.',
+        text: 'In der schlichten Stube liegen alte Pergamentrollen, Glockenguss-Skizzen und ein geschliffener Bergkristall. Odila erzählt leise von Grauschwinge, dem fahlen Wächter, und seinen sieben Bannstücken. Das erste ist die stumme Glocke der Burgkapelle. „Der Reif hält sie, solange er wacht“, sagt sie. „Geht zur Mittagsstunde, wenn er döst, und löst ihn mit warmem Atem.“',
         amSelbenTag: true,
         passtZu: { wesen: ['neugierig', 'gelassen'] },
         wahl: [
@@ -589,7 +678,7 @@ export const ABENTEUER = {
           {
             text: 'Die Windharfe behutsam bergen',
             ergebnis: {
-              text: 'Du hebst das dritte Bannstück vorsichtig aus dem Kreis. Im Kästchen am Fuß liegen noch unversehrte Messing-Harfensaiten – und ein eingeritzter Verweis auf einen Reiterhandschuh in einer Eisspalte am Bergsee.',
+              text: 'Du hebst die Windharfe vorsichtig aus dem Kreis. Im Kästchen am Fuß liegen noch unversehrte Messing-Harfensaiten – und ein eingeritzter Verweis auf einen Reiterhandschuh in einer Eisspalte am Bergsee.',
               bindung: 2.5, stimmung: 1, besonderesFundstueck: 'bannstueckWindharfe', gegenstand: 'harfensaiten', geruecht: 'handschuh', schliesstAb: true,
             },
           },
@@ -1620,7 +1709,7 @@ export const ABENTEUER = {
           {
             text: 'Handschuh und Kruke bergen',
             ergebnis: {
-              text: 'Du wickelst das vierte Bannstück ein und steckst die Kruke mit Sattelfett dazu. Der Eichenzweig auf der Stulpe weist in den alten, stillen Wald.',
+              text: 'Du wickelst den Handschuh ein und steckst die Kruke mit Sattelfett dazu. Der Eichenzweig auf der Stulpe weist in den alten, stillen Wald.',
               bindung: 2.5, stimmung: 1, besonderesFundstueck: 'bannstueckHandschuh', gegenstand: 'sattelfett', geruecht: 'namensband', schliesstAb: true,
             },
           },
@@ -1713,7 +1802,7 @@ export const ABENTEUER = {
           {
             text: 'Namensband und Kreide bergen',
             ergebnis: {
-              text: 'Du birgst das fünfte Bannstück samt Polierkreide. Auf der Rückseite des Messings ist der höchste Wachgrat am Wolkenkamm eingeritzt.',
+              text: 'Du birgst das Namensband samt Polierkreide. Auf der Rückseite des Messings ist der höchste Wachgrat am Wolkenkamm eingeritzt.',
               bindung: 2.5, stimmung: 1, besonderesFundstueck: 'bannstueckNamensband', gegenstand: 'polierkreide', geruecht: 'steinei', schliesstAb: true,
             },
           },
@@ -1805,14 +1894,14 @@ export const ABENTEUER = {
           {
             text: 'Steinei und Herdasche bergen',
             ergebnis: {
-              text: 'Du hebst das sechste Bannstück in deine Tasche und füllst die Herdasche ab. Nun fehlt nur noch Grauschwinges Gruft unter den Ruinen.',
+              text: 'Du hebst das Steinei in deine Tasche und füllst die Herdasche ab. Von hier oben sieht man weit über das Land, bis hinüber zu den Ruinen.',
               bindung: 3, stimmung: 1, besonderesFundstueck: 'bannstueckSteinei', gegenstand: 'glutasche', geruecht: 'gruft', schliesstAb: true,
             },
           },
           {
             text: 'Das Ei kurz wärmen',
             ergebnis: {
-              text: '{name} legt die Schnauze behutsam an den kalten Stein. Ihr nehmt Steinei und Herdasche mit – der Weg in die Gruft ist nun gewiss.',
+              text: '{name} legt die Schnauze behutsam an den kalten Stein. Ihr nehmt Steinei und Herdasche mit, und unten im Land glänzen schon die Ruinen.',
               bindung: 3.5, stimmung: 2, besonderesFundstueck: 'bannstueckSteinei', gegenstand: 'glutasche', geruecht: 'gruft', schliesstAb: true,
             },
           },
@@ -1820,6 +1909,9 @@ export const ABENTEUER = {
       },
     ],
   },
+  // Finale (ADR 0032; C12, Auftraggeber 2026-12-04): Grauschwinge lässt sich vor allen Bannstücken stellen. Die Szene
+  // warnt dann in der Rolle (Odilas Worte, Kälte, Stille), er ist spürbar stärker (`GRAUSCHWINGE_STAERKE`) und man kann
+  // fliehen. Nach dem Sieg kommt er zur Ruhe (Holzkugel), am Abend der Abschied in der Halle des Wächters (Epilog).
   ruheDesFahlen: {
     name: 'Die Ruhe des Fahlen',
     ziel: 'ruinen',
@@ -1829,7 +1921,13 @@ export const ABENTEUER = {
         id: 'gruft-abstieg',
         ziel: 'ruinen',
         titel: 'Die Treppe unter dem Burghof',
-        text: 'Unter dem verwitterten Gewölbe der Ruinen öffnet sich eine breite, bereifte Steintreppe. Aus der Tiefe dringt kein Grollen, sondern eine weite, schwere Stille.',
+        text: 'Unter dem verwitterten Gewölbe der Ruinen öffnet sich eine breite Steintreppe. Der Reif auf den Stufen ist dünn geworden. Aus der Tiefe dringt kein Grollen, sondern eine weite, schwere Stille.',
+        textJe: [
+          {
+            wenn: [NICHT_ALLE_BANNSTUECKE],
+            text: 'Unter dem Burghof öffnet sich die bereifte Steintreppe. Odilas Worte klingen dir im Ohr: Niemand suche den Fahlen, ehe seine Bannstücke gelöst sind. Aus der Tiefe steigt eine Kälte, die selbst den Atem von {name} gefrieren lässt, und kein Laut dringt herauf.',
+          },
+        ],
         passtZu: { wesen: ['mutig', 'gelassen'] },
         wahl: [
           {
@@ -1840,8 +1938,17 @@ export const ABENTEUER = {
             },
           },
           {
+            text: 'Umkehren und erst die Bannstücke lösen',
+            voraussetzungen: [NICHT_ALLE_BANNSTUECKE],
+            ergebnis: {
+              text: 'Du legst {name} die Hand auf den Hals, und ihr steigt zurück ins Licht. Erst wenn die Bannstücke an der Werkbank gelöst sind, weicht der Frost, hat Odila gesagt.',
+              bindung: 1,
+            },
+          },
+          {
             text: 'Ohne Furcht vorangehen',
             oeffnetDurch: { art: 'wesen', zug: 'mutig' },
+            voraussetzungen: [ALLE_BANNSTUECKE],
             ergebnis: {
               text: '{name} schreitet erhobenen Hauptes an deiner Seite hinab. Die Kälte weicht vor {ihm} zurück, als ihr die stille Gewölbehalle betretet.',
               bindung: 2.5, stimmung: 1, schliesstAb: true,
@@ -1853,38 +1960,118 @@ export const ABENTEUER = {
         id: 'gruft-begegnung',
         ziel: 'ruinen',
         titel: 'Grauschwinge, der Fahle',
-        text: 'In der weiten Steinhalle erhebt sich Grauschwinge, der uralte Skelettdrache. Seine Knochen schimmern wie Mondlicht. Er bewacht seinen Hort nicht aus Hass, sondern weil er den Abschied vergessen hat – nur ein würdiger Drache kann ihn lösen.',
+        text: 'In der weiten Steinhalle erhebt sich Grauschwinge, der uralte Skelettdrache. Seine Knochen schimmern wie Mondlicht, doch der Frost auf ihnen ist brüchig geworden. Er bewacht seinen Hort nicht aus Hass, sondern weil er den Abschied vergessen hat – nur ein würdiger Drache kann ihn lösen.',
+        textJe: [
+          {
+            wenn: [NICHT_ALLE_BANNSTUECKE, { art: 'bannstuecke', mindestens: LOESBARE_BANNSTUECKE - 1 }],
+            text: 'In der weiten Steinhalle erhebt sich Grauschwinge, der uralte Skelettdrache. Frost knistert auf seinen Knochen, und in seinen leeren Augenhöhlen glimmt ein kaltes Licht. Ein letztes Bannstück hält ihn noch wach. {name} spürt, wie gewaltig er ist, und weicht keinen Schritt von deiner Seite.',
+          },
+          {
+            wenn: [NICHT_ALLE_BANNSTUECKE],
+            text: 'Aus der Dunkelheit der Steinhalle erhebt sich Grauschwinge. Frost wächst in dicken Krusten auf seinen Knochen, die Luft klirrt, und jeder Schritt hallt wie in einer Glocke. Seine Bannstücke halten ihn wach und stark. {name} zittert: Das ist kein Kampf, den man heute gewinnt.',
+          },
+        ],
         amSelbenTag: true,
         passtZu: { wesen: ['mutig', 'gelassen', 'ehrgeizig'] },
         wahl: [
           {
             text: 'Grauschwinge im Kampf entgegentreten',
-            probe: { art: 'disziplin', kulisse: 'gruft', schwierigkeit: 88 },
+            probe: { art: 'disziplin', kulisse: 'gruft' },
             ergebnis: {
-              text: 'Nach dem letzten Gang hält Grauschwinge inne; das Eis fällt als Staub von seinen Schwingen. Friedlich legt er den Kopf ab – und vor {name} rollt eine alte Holzkugel hervor. Endlich findet er Ruhe.',
-              bindung: 5,
-              stimmung: 3,
-              erfahrung: { disziplin: 'kampf', wert: 3 },
-              besonderesFundstueck: 'bannstueckHolzkugel',
-              beiname: 'waechterfreund',
-              brief: {
-                absender: 'Odila vom Bergsee',
-                betreff: 'Über den Ruinen singen wieder die Vögel',
-                text: 'Heute Morgen saß meine Dohle auf dem alten Glockenstuhl der Burg – und zum ersten Mal seit Menschengedenken sangen dort wieder Amseln.\n\nDu und dein Drache habt getan, was keine Waffe je vermocht hätte: Ihr habt Grauschwinge den Frieden wiedergegeben. Im alten Gewölbe hinter deinem Trophäenzimmer hat sein Gebein nun seinen würdigen Platz gefunden – die Halle des Wächters.\n\nIn tiefer Dankbarkeit\nOdila vom Bergsee',
-              },
-              schliesstAb: true,
+              text: 'Nach dem letzten Gang hält Grauschwinge inne. Das Eis fällt als Staub von seinen Schwingen, und er neigt den Kopf vor {name}.',
+              bindung: 5, stimmung: 3, erfahrung: { disziplin: 'kampf', wert: 3 }, beiname: 'waechterfreund', schliesstAb: true,
             },
             misslungen: {
-              text: 'Die eisige Wucht des Fahlen ist noch zu gewaltig. Grauschwinge drängt {name} ohne Groll zur Treppe zurück. Jedes gelöste Bannstück an der Werkbank wird seinen Frost weiter schwächen.',
+              text: 'Die eisige Wucht des Fahlen ist zu gewaltig. Grauschwinge drängt {name} ohne Groll zur Treppe zurück, und ihr entkommt ins Tageslicht.',
               bindung: 1,
               erschoepfung: 0.08,
             },
           },
           {
-            text: 'Sich still verneigen',
+            text: 'Zur Treppe fliehen',
             ergebnis: {
-              text: '{name} neigt ruhig den Kopf. Grauschwinge rührt sich nicht, während ihr die Stufen hinaufsteigt – löst zuerst weitere Bannstücke an der Werkbank.',
+              text: 'Ihr weicht Stufe um Stufe zurück, bis das Tageslicht euch wieder hat. Grauschwinge folgt euch nicht, doch seine Kälte hängt {name} noch lange in den Schuppen.',
+              bindung: 1, erschoepfung: 0.03,
+            },
+          },
+          {
+            text: 'Seinem Blick standhalten',
+            oeffnetDurch: { art: 'wesen', zug: 'gelassen' },
+            voraussetzungen: [NICHT_ALLE_BANNSTUECKE],
+            ergebnis: {
+              text: 'Für einen Atemzug sieht dich der Fahle an, als erkenne er etwas. Dann senkt er den Kopf: noch nicht, scheint er zu sagen. Ihr steigt still hinauf.',
+              bindung: 2,
+            },
+          },
+          {
+            text: 'Sich still verneigen',
+            voraussetzungen: [ALLE_BANNSTUECKE],
+            ergebnis: {
+              text: '{name} neigt ruhig den Kopf. Grauschwinge erwidert den Gruß mit einem langen, müden Blick, ehe ihr die Stufen hinaufsteigt.',
               bindung: 1,
+            },
+          },
+        ],
+      },
+      {
+        id: 'gruft-ruhe',
+        ziel: 'ruinen',
+        titel: 'Der Wächter findet Ruhe',
+        text: 'Grauschwinge sinkt langsam auf den Steinboden. Zum ersten Mal ist es in der Gruft nicht kalt. Vor {name} rollt eine alte, abgegriffene Holzkugel über die Fliesen.',
+        amSelbenTag: true,
+        passtZu: { wesen: ['gelassen', 'neugierig'] },
+        wahl: [
+          {
+            text: 'Die Holzkugel aufheben',
+            ergebnis: {
+              text: 'Du hebst die Kugel auf. Sie ist warm, als hätte eben noch jemand mit ihr gespielt. Grauschwinge schließt die Augen und legt friedlich den Kopf ab.',
+              bindung: 2, besonderesFundstueck: 'bannstueckHolzkugel', schliesstAb: true,
+            },
+          },
+          {
+            text: 'Bei ihm wachen, bis er schläft',
+            ergebnis: {
+              text: 'Ihr bleibt bei dem alten Wächter, bis sein letzter Atemzug wie ein Seufzer durch die Halle geht. Dann nimmst du die Holzkugel, die er {name} hingerollt hat.',
+              bindung: 3, stimmung: 1, besonderesFundstueck: 'bannstueckHolzkugel', schliesstAb: true,
+            },
+          },
+        ],
+      },
+      {
+        id: 'gruft-epilog',
+        ziel: 'ruinen',
+        titel: 'In der Halle des Wächters',
+        text: 'Am Abend steigt ihr in das alte Gewölbe hinter dem Trophäenzimmer hinab. Odila ist mit ihrer Dohle vom Bergsee gekommen. Auf dem Podest ruht Grauschwinges bleiches Gebein, als hätte es den Weg allein gefunden, und davor warten die sieben Sockel.',
+        textJe: [
+          {
+            wenn: [NICHT_ALLE_BANNSTUECKE],
+            text: 'Am Abend steigt ihr in das alte Gewölbe hinter dem Trophäenzimmer hinab. Odila ist mit ihrer Dohle vom Bergsee gekommen. Auf dem Podest ruht Grauschwinges bleiches Gebein, als hätte es den Weg allein gefunden. Noch trägt nicht jeder der sieben Sockel ein gelöstes Stück.',
+          },
+        ],
+        amSelbenTag: true,
+        passtZu: { wesen: ['gelassen', 'neugierig'] },
+        wahl: [
+          {
+            text: 'Die Bannstücke auf ihre Sockel legen',
+            voraussetzungen: [ALLE_BANNSTUECKE],
+            ergebnis: {
+              text: 'Stück für Stück legst du die Bannstücke auf ihre Sockel, zuletzt die Holzkugel. Odila spricht leise die alten Worte der Drachenreiter zum Abschied, und ein warmer Luftzug geht durch die Halle. {name} legt sich neben das Podest, als hielte {er} Wache.',
+              bindung: 3, stimmung: 2, brief: BRIEF_ODILA_ABSCHIED, schliesstAb: true,
+            },
+          },
+          {
+            text: 'Die Holzkugel auf ihren Sockel legen',
+            voraussetzungen: [NICHT_ALLE_BANNSTUECKE],
+            ergebnis: {
+              text: 'Du legst die Holzkugel auf den letzten Sockel. „Die anderen finden ihren Platz, wenn es so weit ist“, sagt Odila und spricht die alten Worte der Drachenreiter zum Abschied. {name} legt sich neben das Podest, als hielte {er} Wache.',
+              bindung: 3, stimmung: 2, brief: BRIEF_ODILA_ABSCHIED, schliesstAb: true,
+            },
+          },
+          {
+            text: 'Odila zuhören',
+            ergebnis: {
+              text: 'Odila erzählt vom Tag, an dem Grauschwinge seinen Reiter verlor. „Nun hat er den Abschied gefunden“, sagt sie und streicht {name} über die Stirn. Dann steigt sie mit ihrer Dohle die Stufen hinauf.',
+              bindung: 3, stimmung: 1, brief: BRIEF_ODILA_ABSCHIED, schliesstAb: true,
             },
           },
         ],
@@ -1933,9 +2120,11 @@ export function abenteuerSzenen(def: AbenteuerDef): AusflugSzeneDef[] {
       : w);
     return {
       id: station.id, ziel: station.ziel, titel: station.titel, text: station.text, nurUeberSpur: true,
+      ...(station.textJe ? { textJe: station.textJe } : {}),
       ...(station.passtZu ? { passtZu: station.passtZu } : {}),
       voraussetzungen: [
         ...kette,
+        ...(station.nachStationen ?? []).map((szene): AusflugVoraussetzung => ({ art: 'abgeschlossen', szene })),
         ...(station.braucht ?? []).map((gegenstand): AusflugVoraussetzung => ({ art: 'gegenstand', gegenstand })),
         ...(station.jahreszeit ? [{ art: 'jahreszeit' as const, jahreszeit: station.jahreszeit }] : []),
       ],

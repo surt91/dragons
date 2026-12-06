@@ -38,7 +38,9 @@ import { erzaehltBekanntesGeruecht, neuesGeruechtZeile } from './geruecht-folge.
 import { PROBEN_KULISSEN, type ProbenDisziplin } from './daten/minispiele.ts';
 import { AUSFLUG_SZENEN } from './daten/schatzsuchen.ts';
 import { type ProbenAusfuehrung, type ProbenErgebnis, werteProbeAus } from './abenteuer-probe.ts';
-import { alleErfuellt, fehlendeGegenstaende, fehltText, szeneMoeglich, voraussetzungErfuellt } from './voraussetzungen.ts';
+import {
+  alleErfuellt, fehlendeGegenstaende, fehltText, lageVon, szeneMoeglich, szenenText, voraussetzungErfuellt, wahlErscheint,
+} from './voraussetzungen.ts';
 import { EIGENHEITEN, EIGENHEIT_WIRKUNG, STIMMUNGEN, TAETIGKEITEN } from './daten/drachenleben.ts';
 import { DISZIPLIN_NAMEN } from './daten/wettbewerb.ts';
 import { reitGrund } from './bindungsmomente.ts';
@@ -122,7 +124,8 @@ export { fehlendeGegenstaende, szeneMoeglich, voraussetzungErfuellt };
 export function waehleSzene(
   stand: Spielstand, d: Drache, ziel: AusflugszielId, zufall: Zufall, szenen: readonly AusflugSzeneDef[] = AUSFLUG_SZENEN,
 ): AusflugSzeneDef {
-  const moeglich = szenen.filter((x) => x.ziel === ziel && !x.nurUeberSpur && szeneMoeglich(x, stand.ausfluege, stand.woche));
+  const lage = lageVon(stand);
+  const moeglich = szenen.filter((x) => x.ziel === ziel && !x.nurUeberSpur && szeneMoeglich(x, stand.ausfluege, lage));
   // Freie Szenen erzählen ein Gerücht nur, solange es neu ist (Spieltest 10, Nr. 18), außer am Ziel bliebe sonst nichts
   const ohneBekanntes = moeglich.filter((x) => x.vorrang || !erzaehltBekanntesGeruecht(x, stand.ausfluege));
   const alle = ohneBekanntes.length > 0 ? ohneBekanntes : moeglich;
@@ -222,16 +225,17 @@ export function wahlOffen(stand: Spielstand, d: Drache, w: AusflugWahlDef): { re
 function szeneAnzeige(stand: Spielstand, d: Drache, def: AusflugSzeneDef, zielId: string): AusflugSzene {
   const ziel = AUSFLUGSZIELE[zielId as AusflugszielId] ?? AUSFLUGSZIELE[def.ziel];
   const a = stand.ausfluege;
+  const lage = lageVon(stand);
   const geschont = schonungsGrund(stand, d.id) !== null;
   return {
     drachenId: d.id, name: d.rufname, ziel: { id: ziel.id, name: ziel.name, reiten: ziel.reiten }, szeneId: def.id,
-    titel: fuelleText(def.titel, d), text: fuelleText(def.text, d),
+    titel: fuelleText(def.titel, d), text: fuelleText(szenenText(def, a, lage), d),
     wahl: def.wahl.flatMap((w: AusflugWahlDef, i): AusflugWahl[] => {
       const offen = wahlOffen(stand, d, w);
       const koerperProbe = w.probe?.art === 'disziplin';
-      return offen.offen
+      return offen.offen && wahlErscheint(w, a, lage)
         ? [{
-          index: i as WahlIndex, text: fuelleText(w.text, d), moeglich: alleErfuellt(w.voraussetzungen, a) && !(geschont && koerperProbe),
+          index: i as WahlIndex, text: fuelleText(w.text, d), moeglich: alleErfuellt(w.voraussetzungen, a, lage) && !(geschont && koerperProbe),
           fehlt: fehlendeGegenstaende(w.voraussetzungen, a), probe: probeAnzeige(w), geoeffnet: offen.vermerk,
         }]
         : [];
@@ -483,10 +487,10 @@ export function waehleImAusflug(
   if (blessurEreignis) s = mitZeitraumEreignis(s, { art: 'blessur', text: blessurEreignis, drachenId: d.id });
   const ausfluege = vermerkeSzene(aufgenommen.ausfluege, def, index, d.id, a.woche, e.schliesstAb === true);
   // Ein neues Gerücht: ob man ihm nachgehen kann, sonst warum nicht (im Stand nach dieser Szene)
-  if (aufgenommen.geruecht) wirkungen.push(neuesGeruechtZeile(ausfluege, s.woche, aufgenommen.geruecht));
+  if (aufgenommen.geruecht) wirkungen.push(neuesGeruechtZeile(ausfluege, lageVon(s), aufgenommen.geruecht));
   // Folgeszene am selben Tag: Sie ersetzt die laufende Szene (`folge: true`, keine zweite Grundbindung).
   const folgeDef = e.folge === undefined ? undefined : AUSFLUG_SZENEN.find((x) => x.id === e.folge);
-  const folge = folgeDef && szeneMoeglich(folgeDef, ausfluege, s.woche) ? folgeDef : null;
+  const folge = folgeDef && szeneMoeglich(folgeDef, ausfluege, lageVon(s)) ? folgeDef : null;
   s = {
     ...s,
     gestuet: { ...s.gestuet, geld: Math.round((s.gestuet.geld + gold) * 10) / 10 },

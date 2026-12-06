@@ -21,9 +21,10 @@
 import { ABENTEUER_TEXTE, GEGENSTAENDE } from './daten/abenteuer.ts';
 import { type AusflugProbeDef, type AusflugSzeneDef, wahlAn } from './daten/ausfluege.ts';
 import {
-  GRAUSCHWINGE_KAMPF, KAMPF_PUNKTE, KARTE_LESEN, PROBE, PROBEN_KULISSEN, RENNLAUF, type ProbenAufgabeDef, type ProbenDisziplin, type ProbenKulisse,
+  KAMPF_PUNKTE, KARTE_LESEN, PROBE, PROBEN_KULISSEN, RENNLAUF, type ProbenAufgabeDef, type ProbenDisziplin, type ProbenKulisse,
 } from './daten/minispiele.ts';
-import { geloesteBannstuecke } from './trophaeenzimmer.ts';
+import type { GrauschwingeStaerke } from './daten/grauschwinge.ts';
+import { grauschwingeStaerke } from './grauschwinge.ts';
 import { type Kampfaufgabe, type KampfZug, erzeugePilot, kampfVerlauf, spieleKampf } from './minispiele/kampf.ts';
 import { kaempfer, kampfattributeVon, kampfwerte } from './wettbewerb-kampf.ts';
 import {
@@ -142,7 +143,7 @@ export function ausflugsProbe(stand: Spielstand, wahl: number): ProbeAufgabe | n
   if (!lage) return null;
   const p = lage.probe;
   switch (p.art) {
-    case 'disziplin': return disziplinProbe(stand, lage, p.kulisse, p.schwierigkeit);
+    case 'disziplin': return disziplinProbe(stand, lage, p);
     case 'karte': return kartenProbe(stand, lage);
     default: return p satisfies never;
   }
@@ -203,8 +204,16 @@ function einschaetzung(disziplin: ProbenDisziplin, allein: number, schwelle: num
   return abstand >= PROBE.leichtAb ? 'leicht' : 'machbar';
 }
 
-function disziplinProbe(stand: Spielstand, lage: ProbenLage, kulisse: ProbenKulisse, grundSchwierigkeit: number): DisziplinProbe {
+/** Gegnerische Führungsgüte in Kampfproben außer der Gruft (Steinkreis). */
+const PROBEN_GEGNER_FUEHRUNG = 0.45;
+
+function disziplinProbe(stand: Spielstand, lage: ProbenLage, p: Extract<AusflugProbeDef, { art: 'disziplin' }>): DisziplinProbe {
   const { drache: d, szene, versuch } = lage;
+  const kulisse = p.kulisse;
+  // Grauschwinge (Gruft): Werte und Führung aus der Tabelle je gelöstem Bannstück; sonst die Schwierigkeit der Wahl.
+  const gegner: GrauschwingeStaerke = p.kulisse === 'gruft'
+    ? grauschwingeStaerke(stand, d)
+    : { schwierigkeit: p.schwierigkeit, fuehrung: PROBEN_GEGNER_FUEHRUNG };
   const kulisseDef = PROBEN_KULISSEN[kulisse];
   const def: ProbenAufgabeDef = kulisseDef.aufgabe;
   const kennung = `probe-${szene.id}-${versuch}`;
@@ -212,11 +221,7 @@ function disziplinProbe(stand: Spielstand, lage: ProbenLage, kulisse: ProbenKuli
   const v = probenVeranstaltung(stand, d, kennung, def);
   const basis = basiswert(d, v, stand.woche);
   const o = verschiebung(korridorEinfluesse(stand, d, v));
-  const geloest = kulisse === 'gruft' ? geloesteBannstuecke(stand) : 0;
-  const effektiveGrundSchwierigkeit = kulisse === 'gruft'
-    ? Math.max(PROBE.mindestSchwierigkeit, grundSchwierigkeit - geloest * GRAUSCHWINGE_KAMPF.erleichterungJeBannstueck)
-    : grundSchwierigkeit;
-  const schwierigkeit = probenSchwierigkeit(effektiveGrundSchwierigkeit, versuch, kulisseDef.versuchsErleichterung);
+  const schwierigkeit = probenSchwierigkeit(gegner.schwierigkeit, versuch, kulisseDef.versuchsErleichterung);
   const gemeinsam = { art: 'disziplin' as const, name: kulisseDef.name, versuch, kulisse, schwierigkeit };
   switch (def.disziplin) {
     case 'rennen': {
@@ -262,9 +267,6 @@ function disziplinProbe(stand: Spielstand, lage: ProbenLage, kulisse: ProbenKuli
         ausdauer: schwierigkeit, konstitution: schwierigkeit, mut: schwierigkeit, aggression: 55,
       };
       const gegnerBasis = kaempfer(kampfwerte(gegnerAttr), { vorstossKosten: 0, odemKosten: 0, ausweichenKosten: 0, ruhigesAuge: 0 });
-      const gegnerFuehrung = kulisse === 'gruft'
-        ? Math.max(GRAUSCHWINGE_KAMPF.minFuehrung, GRAUSCHWINGE_KAMPF.basisFuehrung - geloest * GRAUSCHWINGE_KAMPF.fuehrungJeBannstueck)
-        : 0.45;
       const aufgabe: Kampfaufgabe = {
         art: def.art,
         seed: kampfSeed,
@@ -274,7 +276,7 @@ function disziplinProbe(stand: Spielstand, lage: ProbenLage, kulisse: ProbenKuli
           neigung: kulisse === 'gruft'
             ? { gewichte: { vorstoss: 1.1, abwehr: 1.3, ausweichen: 0.8, odem: 1.2 }, finte: 0.28, verrat: 0.30 }
             : { gewichte: { vorstoss: 1.2, abwehr: 0.9, ausweichen: 1.3, odem: 0.8 }, finte: 0.22, verrat: 0.35 },
-          fuehrung: gegnerFuehrung,
+          fuehrung: gegner.fuehrung,
         },
       };
       const schwelle = KAMPF_PUNKTE.sieg;

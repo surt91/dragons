@@ -17,13 +17,14 @@ describe('L5-Kern-Erweiterungen (E1–E4)', () => {
         { text: 'Zuschauen', ergebnis: { text: 'Ruhig.', schliesstAb: true } },
       ],
     };
-    expect(voraussetzungErfuellt({ art: 'jahreszeit', jahreszeit: 'winter' }, s.ausfluege, 1)).toBe(false);
-    expect(voraussetzungErfuellt({ art: 'jahreszeit', jahreszeit: 'fruehling' }, s.ausfluege, 1)).toBe(true);
-    expect(szeneFehlt(szene, s.ausfluege, 1)).toBe('Erst im Winter.');
-    expect(szeneMoeglich(szene, s.ausfluege, 1)).toBe(false);
+    const woche = (w: number) => ({ woche: w, bannstueckeGeloest: 0 });
+    expect(voraussetzungErfuellt({ art: 'jahreszeit', jahreszeit: 'winter' }, s.ausfluege, woche(1))).toBe(false);
+    expect(voraussetzungErfuellt({ art: 'jahreszeit', jahreszeit: 'fruehling' }, s.ausfluege, woche(1))).toBe(true);
+    expect(szeneFehlt(szene, s.ausfluege, woche(1))).toBe('Erst im Winter.');
+    expect(szeneMoeglich(szene, s.ausfluege, woche(1))).toBe(false);
     // Woche 19 = Winter (1–6 Frühling, 7–12 Sommer, 13–18 Herbst, 19–24 Winter)
-    expect(szeneFehlt(szene, s.ausfluege, 19)).toBeNull();
-    expect(szeneMoeglich(szene, s.ausfluege, 19)).toBe(true);
+    expect(szeneFehlt(szene, s.ausfluege, woche(19))).toBeNull();
+    expect(szeneMoeglich(szene, s.ausfluege, woche(19))).toBe(true);
   });
 
   it('E2: Art, Eigenheit und Lieblingsbeschäftigung öffnen eine Wahl mit Vermerk', () => {

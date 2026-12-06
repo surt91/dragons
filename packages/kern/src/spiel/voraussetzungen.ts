@@ -3,18 +3,35 @@
  * Eigenes Modul, damit Ausflug, Proben und Abenteuerbuch sie gleich lesen, ohne einander zu kennen.
  */
 import { ABENTEUER_TEXTE, GEGENSTAENDE, type GegenstandId } from './daten/abenteuer.ts';
-import type { AusflugSzeneDef, AusflugVoraussetzung } from './daten/ausfluege.ts';
+import type { AusflugSzeneDef, AusflugVoraussetzung, AusflugWahlDef } from './daten/ausfluege.ts';
+import { geloesteBannstuecke } from './fundstuecke.ts';
 import { JAHRESZEIT_NAMEN, kalender } from './grundlagen.ts';
-import type { Ausflugsstand } from './typen.ts';
+import type { Ausflugsstand, Spielstand } from './typen.ts';
 
-/** Ist eine Voraussetzung im Stand der Ausflüge (und optional der Woche für Jahreszeiten, E1) erfüllt? */
-export function voraussetzungErfuellt(v: AusflugVoraussetzung, a: Ausflugsstand, woche?: number): boolean {
+/**
+ * Was außer dem Stand der Ausflüge in Voraussetzungen zählt: die Woche (Jahreszeit, E1) und die Zahl der an der
+ * Werkbank gelösten Bannstücke (C12). Ohne Lage gelten beide als erfüllt (Abfragen, die nur die Kette betrachten).
+ */
+export interface Lage {
+  readonly woche: number;
+  readonly bannstueckeGeloest: number;
+}
+
+/** Die Lage eines Spielstands. */
+export function lageVon(stand: Spielstand): Lage {
+  return { woche: stand.woche, bannstueckeGeloest: geloesteBannstuecke(stand) };
+}
+
+/** Ist eine Voraussetzung im Stand der Ausflüge (und optional der Lage für Jahreszeit und Bannstücke) erfüllt? */
+export function voraussetzungErfuellt(v: AusflugVoraussetzung, a: Ausflugsstand, lage?: Lage): boolean {
   switch (v.art) {
     case 'erlebt': return a.erlebt[v.szene] !== undefined;
     case 'abgeschlossen': return a.erlebt[v.szene]?.abgeschlossen !== undefined;
     case 'geruecht': return a.geruechte.includes(v.geruecht);
     case 'gegenstand': return a.gegenstaende.includes(v.gegenstand);
-    case 'jahreszeit': return woche === undefined ? true : kalender(woche).jahreszeit === v.jahreszeit;
+    case 'jahreszeit': return lage === undefined ? true : kalender(lage.woche).jahreszeit === v.jahreszeit;
+    case 'bannstuecke': return lage === undefined ? true : lage.bannstueckeGeloest >= v.mindestens;
+    case 'nicht': return !voraussetzungErfuellt(v.voraussetzung, a, lage);
     default: {
       const unbekannt: never = v;
       throw new Error(`Unbekannte Voraussetzung ${JSON.stringify(unbekannt)}`);
@@ -24,7 +41,8 @@ export function voraussetzungErfuellt(v: AusflugVoraussetzung, a: Ausflugsstand,
 
 /**
  * Was eine Art von Voraussetzung für Buch und Anzeige ist: Teil der Kette (wird erzählt, nicht verraten), Ausrüstung
- * (wird als „fehlt“ genannt) oder Jahreszeit (E1: „Erst im Winter.“). Eine neue Art meldet sich hier mit einem Typfehler.
+ * (wird als „fehlt“ genannt), Jahreszeit (E1: „Erst im Winter.“) oder Lage der Geschichte (C12: gelöste Bannstücke,
+ * Umkehrungen; wählt Text und Wahlen, wird nie genannt). Eine neue Art meldet sich hier mit einem Typfehler.
  */
 export const VORAUSSETZUNG_ROLLE = {
   erlebt: 'kette',
@@ -32,7 +50,9 @@ export const VORAUSSETZUNG_ROLLE = {
   geruecht: 'kette',
   gegenstand: 'ausruestung',
   jahreszeit: 'zeit',
-} as const satisfies Readonly<Record<AusflugVoraussetzung['art'], 'kette' | 'ausruestung' | 'zeit'>>;
+  bannstuecke: 'lage',
+  nicht: 'lage',
+} as const satisfies Readonly<Record<AusflugVoraussetzung['art'], 'kette' | 'ausruestung' | 'zeit' | 'lage'>>;
 
 /** Fehlende Ausrüstung einer Liste von Voraussetzungen als Gegenstands-IDs (`GEGENSTAENDE`). */
 export function fehlendeGegenstandIds(liste: readonly AusflugVoraussetzung[] | undefined, a: Ausflugsstand): GegenstandId[] {
@@ -40,7 +60,7 @@ export function fehlendeGegenstandIds(liste: readonly AusflugVoraussetzung[] | u
     if (VORAUSSETZUNG_ROLLE[v.art] !== 'ausruestung' || voraussetzungErfuellt(v, a)) return [];
     switch (v.art) {
       case 'gegenstand': return [v.gegenstand];
-      case 'erlebt': case 'abgeschlossen': case 'geruecht': case 'jahreszeit': return [];
+      case 'erlebt': case 'abgeschlossen': case 'geruecht': case 'jahreszeit': case 'bannstuecke': case 'nicht': return [];
       default: return v satisfies never;
     }
   });
@@ -57,8 +77,21 @@ export function ketteErfuellt(liste: readonly AusflugVoraussetzung[] | undefined
 }
 
 /** Sind alle erfüllt (fehlt die Liste: ja)? */
-export function alleErfuellt(liste: readonly AusflugVoraussetzung[] | undefined, a: Ausflugsstand, woche?: number): boolean {
-  return (liste ?? []).every((v) => voraussetzungErfuellt(v, a, woche));
+export function alleErfuellt(liste: readonly AusflugVoraussetzung[] | undefined, a: Ausflugsstand, lage?: Lage): boolean {
+  return (liste ?? []).every((v) => voraussetzungErfuellt(v, a, lage));
+}
+
+/**
+ * Erscheint die Wahl (unabhängig vom Drachen, den `wahlOffen` prüft)? Ja, wenn alles außer der Ausrüstung erfüllt ist:
+ * Fehlende Ausrüstung sperrt eine Wahl sichtbar, alles andere (Kette, Jahreszeit, Lage der Geschichte) blendet sie aus.
+ */
+export function wahlErscheint(w: AusflugWahlDef, a: Ausflugsstand, lage?: Lage): boolean {
+  return (w.voraussetzungen ?? []).every((v) => VORAUSSETZUNG_ROLLE[v.art] === 'ausruestung' || voraussetzungErfuellt(v, a, lage));
+}
+
+/** Der Szenentext in dieser Lage: die erste passende Fassung (`textJe`), sonst `text`. */
+export function szenenText(def: AusflugSzeneDef, a: Ausflugsstand, lage?: Lage): string {
+  return def.textJe?.find((f) => alleErfuellt(f.wenn, a, lage))?.text ?? def.text;
 }
 
 /**
@@ -66,15 +99,15 @@ export function alleErfuellt(liste: readonly AusflugVoraussetzung[] | undefined,
  * Nennt fehlende Ausrüstung oder Jahreszeit (E1) der Szene und – nur wenn keine freie Wahl möglich ist – die der freien
  * Wahl mit den wenigsten fehlenden Gegenständen.
  */
-export function szeneFehlt(def: AusflugSzeneDef, a: Ausflugsstand, woche?: number): string | null {
+export function szeneFehlt(def: AusflugSzeneDef, a: Ausflugsstand, lage?: Lage): string | null {
   if (a.erlebt[def.id]?.abgeschlossen !== undefined) return ABENTEUER_TEXTE.geruechtErledigt;
-  const szeneOk = alleErfuellt(def.voraussetzungen, a, woche);
-  const frei = def.wahl.filter((w) => w.oeffnetDurch === undefined);
-  const wahlOk = frei.some((w) => alleErfuellt(w.voraussetzungen, a, woche));
+  const szeneOk = alleErfuellt(def.voraussetzungen, a, lage);
+  const frei = def.wahl.filter((w) => w.oeffnetDurch === undefined && wahlErscheint(w, a, lage));
+  const wahlOk = frei.some((w) => alleErfuellt(w.voraussetzungen, a, lage));
   if (szeneOk && wahlOk) return null;
-  if (woche !== undefined) {
+  if (lage !== undefined) {
     const fehlZeit = (def.voraussetzungen ?? []).find(
-      (v): v is Extract<AusflugVoraussetzung, { art: 'jahreszeit' }> => v.art === 'jahreszeit' && !voraussetzungErfuellt(v, a, woche),
+      (v): v is Extract<AusflugVoraussetzung, { art: 'jahreszeit' }> => v.art === 'jahreszeit' && !voraussetzungErfuellt(v, a, lage),
     );
     if (fehlZeit) return `Erst im ${JAHRESZEIT_NAMEN[fehlZeit.jahreszeit]}.`;
   }
@@ -92,8 +125,8 @@ export function szeneFehlt(def: AusflugSzeneDef, a: Ausflugsstand, woche?: numbe
  * Kann die Szene vorkommen? Voraussetzungen erfüllt, nicht abgeschlossen, mindestens eine Wahl möglich, die jedem
  * Drachen offen steht (eine vom Drachen geöffnete Wahl zählt nicht, ADR 0032: sonst säße ein anderer Drache fest).
  */
-export function szeneMoeglich(def: AusflugSzeneDef, a: Ausflugsstand, woche?: number): boolean {
-  return szeneFehlt(def, a, woche) === null;
+export function szeneMoeglich(def: AusflugSzeneDef, a: Ausflugsstand, lage?: Lage): boolean {
+  return szeneFehlt(def, a, lage) === null;
 }
 
 /**

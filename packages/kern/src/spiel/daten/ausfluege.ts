@@ -120,22 +120,28 @@ export interface AusflugErgebnisDef {
 
 /**
  * Voraussetzung einer Szene oder Wahl (design/systeme/abenteuer.md), ausgewertet gegen `stand.ausfluege` (und bei
- * `jahreszeit` gegen `stand.woche`, E1). Szenen-IDs beziehen sich auf `AUSFLUG_SZENEN`.
+ * `jahreszeit` gegen die Woche, E1, bei `bannstuecke` gegen die Zahl der an der Werkbank gelösten Bannstücke, C12;
+ * beides über die `Lage` in `voraussetzungen.ts`). Szenen-IDs beziehen sich auf `AUSFLUG_SZENEN`. `nicht` kehrt eine
+ * Voraussetzung um (C12: ein Text oder eine Wahl nur, solange Grauschwinge nicht zur Ruhe gekommen ist).
  */
 export type AusflugVoraussetzung =
   | { readonly art: 'erlebt'; readonly szene: string }
   | { readonly art: 'abgeschlossen'; readonly szene: string }
   | { readonly art: 'geruecht'; readonly geruecht: GeruechtId }
   | { readonly art: 'gegenstand'; readonly gegenstand: GegenstandId }
-  | { readonly art: 'jahreszeit'; readonly jahreszeit: Jahreszeit };
+  | { readonly art: 'jahreszeit'; readonly jahreszeit: Jahreszeit }
+  | { readonly art: 'bannstuecke'; readonly mindestens: number }
+  | { readonly art: 'nicht'; readonly voraussetzung: AusflugVoraussetzung };
 
 /**
  * Probe einer Wahl (design/systeme/abenteuer.md, „Proben, sparsam“): eine kurze Fassung eines Minispiels mit Kulisse
  * (`PROBEN_KULISSEN`) und einer Schwierigkeit (Werte eines Bezugsdrachen, 0–100), oder „Karte lesen“ an der
- * Grabungsstelle einer Schatzsuche.
+ * Grabungsstelle einer Schatzsuche. In der Gruft steht keine Schwierigkeit: Grauschwinges Stärke richtet sich nach den
+ * gelösten Bannstücken (`GRAUSCHWINGE_STAERKE`, C12).
  */
 export type AusflugProbeDef =
-  | { readonly art: 'disziplin'; readonly kulisse: ProbenKulisse; readonly schwierigkeit: number }
+  | { readonly art: 'disziplin'; readonly kulisse: Exclude<ProbenKulisse, 'gruft'>; readonly schwierigkeit: number }
+  | { readonly art: 'disziplin'; readonly kulisse: 'gruft'; readonly schwierigkeit?: undefined }
   | { readonly art: 'karte' };
 
 /**
@@ -202,7 +208,11 @@ interface AusflugWahlBasis {
   readonly oeffnetDurch?: WahlOeffner;
   /** Ergebnis der Wahl; mit Probe das Ergebnis, wenn sie gelingt. */
   readonly ergebnis: AusflugErgebnisDef;
-  /** Nur möglich, wenn alle erfüllt sind (fehlt = immer möglich). */
+  /**
+   * Nur möglich, wenn alle erfüllt sind (fehlt = immer möglich). Fehlt nur Ausrüstung, steht die Wahl gesperrt da
+   * („Dafür fehlt euch …“); ist etwas anderes nicht erfüllt (Kette, Jahreszeit, Bannstücke), erscheint sie gar nicht
+   * (`wahlErscheint`, C12).
+   */
   readonly voraussetzungen?: readonly AusflugVoraussetzung[];
 }
 
@@ -240,6 +250,11 @@ export interface AusflugSzeneDef {
   readonly ziel: AusflugszielId;
   readonly titel: string;
   readonly text: string;
+  /**
+   * Andere Fassungen des Szenentexts je Lage (C12, z. B. die Gruft vor den Bannstücken): Die erste, deren
+   * Voraussetzungen erfüllt sind, ersetzt `text`; keine passt, gilt `text`. Bild und Wahlen bleiben dieselben.
+   */
+  readonly textJe?: readonly SzenenTextFassung[];
   /** Passende Drachen erleben die Szene öfter (Gewicht `AUSFLUG.passendGewicht` je Treffer). */
   readonly passtZu?: {
     readonly eigenheiten?: readonly EigenheitId[];
@@ -257,6 +272,12 @@ export interface AusflugSzeneDef {
   /** Erscheint nicht bei gewöhnlichen Ausflügen, sondern nur gezielt über „Gerücht nachgehen“ (Entscheidung 2026-11-25). */
   readonly nurUeberSpur?: true;
   readonly wahl: AusflugWahlen;
+}
+
+/** Eine andere Fassung des Szenentexts, solange ihre Voraussetzungen erfüllt sind (`AusflugSzeneDef.textJe`). */
+export interface SzenenTextFassung {
+  readonly wenn: readonly AusflugVoraussetzung[];
+  readonly text: string;
 }
 
 const S = (d: AusflugSzeneDef): AusflugSzeneDef => d;

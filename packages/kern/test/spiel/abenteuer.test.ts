@@ -916,7 +916,7 @@ describe('Das Horn-Abenteuer (ADR 0032)', () => {
 
   it('Entdeckung des alten Gewölbes: genau einmal beim allerersten Bannstück als Brief und Wirkung', () => {
     const { s, a } = gestuet(12);
-    const r1 = waehleImAusflug(inSzene(s, a, 'glocke-schlucht'), 1);
+    const r1 = waehleImAusflug(inSzene(s, a, 'glocke-heimweg'), 0);
     expect(besitztFundstueck(r1.stand, 'bannstueckGlocke')).toBe(true);
     expect(r1.ergebnis.wirkungen).toContain('Entdeckung im Trophäenzimmer: Pforte zum alten Gewölbe');
     const briefe1 = r1.stand.post.filter((b) => b.betreff === 'Hinter der Vertäfelung: das alte Gewölbe');

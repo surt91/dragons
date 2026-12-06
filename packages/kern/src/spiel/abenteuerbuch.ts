@@ -36,7 +36,7 @@ import { BESONDERE_FUNDSTUECKE, type FundstueckId, type Seltenheit } from './dat
 import { zimmerVon } from './fundstuecke.ts';
 import { fuelleText } from './grundlagen.ts';
 import { SCHATZSUCHE_DES_GERUECHTS } from './geruecht-folge.ts';
-import { fehlendeGegenstandIds, offeneSzenenDerKette, szeneMoeglich } from './voraussetzungen.ts';
+import { fehlendeGegenstandIds, lageVon, offeneSzenenDerKette, szeneMoeglich } from './voraussetzungen.ts';
 import { type Ausflugsstand, type ErlebteSzene, type ExpeditionsGuete, type Spielstand, Spielfehler } from './typen.ts';
 
 /** Ist der Schatz einer Schatzsuche gehoben (die Grabung, ihr letzter Schritt, abgeschlossen)? */
@@ -431,7 +431,7 @@ function zielLage(stand: Spielstand, ziel: AusflugszielId): ZielLage {
   const szenen = EINZELSZENEN.filter((x) => x.ziel === ziel).flatMap((x): Omit<SzenenEintrag, 'neu'>[] => {
     const e = a.erlebt[x.id];
     // Was ein gefertigter Schlüssel öffnet, ist bekannt, sobald er da ist (das Buch sagt, wo er passt).
-    if (!e && WERKBANK_SZENE_IDS.has(x.id) && szeneMoeglich(x, a)) {
+    if (!e && WERKBANK_SZENE_IDS.has(x.id) && szeneMoeglich(x, a, lageVon(stand))) {
       return [{
         art: 'szene', schluessel: `szene:${x.id}`, signatur: 'geruecht', szeneId: x.id, titel: fuelleText(x.titel, null), zustand: 'geruecht',
         anzahl: 0, erstesMal: null, schluesselId: werkbankSchluessel(x), schluesselHinweis: ABENTEUER_TEXTE.schluesselPasst, andererWeg: null, geoeffnet: null,

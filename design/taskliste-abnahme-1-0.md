@@ -30,11 +30,12 @@ Gleiche Regeln wie in der [Taskliste Notizen 10](taskliste-notes-10.md): Entsche
   - Alle Lagen in `packages/app/src/lib/karte.ts` (6 Ziele, Gestüt, Stadt) gegen das gemalte Kartenbild `kontor/karte` prüfen. Zum Gegenprüfen hilft ein Overlay mit Punkt und Name je Ort über dem Kartenbild.
   - Falsche Lagen in `karte.ts` und gleichzeitig in `werkzeuge/raeume/layout.py` `KARTE` verschieben (`test/abenteuer.test.ts` gleicht beide ab).
   - Auch die Beschriftungen auf Überlappung mit Küste und Rand prüfen.
-- [ ] **G3 · Tür ins Trophäenzimmer: größer und auf dem Boden.** Die Tür im Kontor (`kontor/tuer-trophaeenzimmer`, Anker `tuer` in `raeume/daten/kontor.ts`, „in allen Stufen gleich“) wirkt klein und schwebt über dem Boden.
+- [x] **G3 · Tür ins Trophäenzimmer: größer und auf dem Boden.** Die Tür im Kontor (`kontor/tuer-trophaeenzimmer`, Anker `tuer` in `raeume/daten/kontor.ts`, „in allen Stufen gleich“) wirkt klein und schwebt über dem Boden.
   - Fußpunkt auf die gemalte Bodenkante setzen.
   - Höhe am Maßstab von Menschen und Möbeln ausrichten: etwa 2,1 m, deutlich höher als der Aktenschrank.
   - Gegebenenfalls je Stufe eigener Anker.
   - Reicht das Bildteil in der Größe nicht oder fehlt der Schatten am Boden: 🖥️ in situ neu malen wie Bautisch und Esse.
+  *Erledigt 2026-12-06:* `kontor-tuer-trophaeenzimmer` in `insitu.py` im 2,1-m-Maßstab (Rahmen 2520,60..2790,875, Zoom 1.0, Magenta-Schlüssel, Seed 10) direkt auf die Bodenkante in situ neu gemalt und geliefert (`h: 818`, `y: 860`, Klinke knapp über der Wandtäfelung).
 - [ ] **G4 · Trophäenzimmer Stufe 3: Trophäen ragen über die Schrankränder.**
   - Raster und Fächer des Pokalschranks in Stufe 3 (`raeume/daten/trophaeenzimmer.ts`) gegen das gemalte Möbel messen.
   - Die Stücke auf die lichte Weite des Fachs begrenzen, also kleiner skalieren bzw. Fachmaße korrigieren.

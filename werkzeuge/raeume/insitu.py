@@ -710,19 +710,27 @@ AUFTRAEGE: dict[str, dict] = {
                              "weite": 2.6,
                              "zusatz": (" The whole book lies well inside the frame with free desk top around it on all "
                                         "sides; the desk top itself stays exactly as it is.")},
-    # Tür ins Trophäenzimmer an der freien rechten Seitenwand des Bauwinkels (2026-11-16; Kern-x 2190–2410, Bild = Kern
-    # + 344). Die Wand flieht steil nach hinten: Boden- und Täfelungslinie fallen nach rechts. Ein Bildteil für alle
-    # drei Stufen – der Bauwinkel ist in allen derselbe neue Teil (umzeichnen.py anbauen --von).
-    "kontor-tuer-trophaeenzimmer": {"hg": "kontor/kontor-2", "rahmen": (2534, 190, 2754, 850), "zoom": 1.25,
+    # Tür ins Trophäenzimmer an der freien rechten Seitenwand des Bauwinkels (2026-12-06, G3: größer im 2,1-m-Maßstab,
+    # Fuß direkt auf der Bodenkante bei y 724..870; zoom 1.0 damit die volle Höhe bis y 60 ins Fenster passt).
+    "kontor-tuer-trophaeenzimmer": {"hg": "kontor/kontor-2", "rahmen": (2520, 60, 2790, 875), "zoom": 1.0,
                                     "raum": _KONTOR_BAUWINKEL + ". On the right a plain side wall runs steeply towards "
                                     "the viewer",
-                                    "was": "a tall panelled door set into the right side wall", "kurz": "door and its frame",
-                                    "desc": ("a tall, closed, solid door of dark polished walnut with two raised panels, "
-                                             "a heavy moulded door frame and a brass door handle, set into the side "
-                                             "wall that runs steeply towards the viewer: the door is seen at the same "
-                                             "steep angle as that wall, its top and bottom edges slanting exactly like "
-                                             "the panelling and the floor line of the wall; its foot stands on the "
-                                             "floor. Above the door a small carved crest of gilded laurel leaves."
+                                    "was": "a tall full-height panelled door set into the right side wall",
+                                    "kurz": "dark brown wooden door and its frame",
+                                    "schluessel": "magenta",
+                                    "desc": ("a tall, grand, closed solid door of dark polished walnut with two raised "
+                                             "panels, a heavy moulded door frame and a brass door handle, set into the "
+                                             "right side wall that runs steeply towards the viewer: the door is full "
+                                             "human height (about 2.1 metres tall, clearly taller than the filing "
+                                             "cabinet, reaching high up close to the ceiling beam), filling the whole "
+                                             "height of the red frame. Its top and bottom edges slant sharply in "
+                                             "perspective exactly like the ceiling beam, panelling and floor line of "
+                                             "the side wall. The bottom of the door and its frame rest directly on the "
+                                             "wooden floorboards, cutting completely through the panelling and "
+                                             "skirting board so no skirting board shows beneath the door; the brass "
+                                             "handle sits slightly above the top edge of the wall panelling. A small "
+                                             "carved crest of gilded laurel leaves sits centred directly on the top "
+                                             "moulding of the door frame."
                                              + KEIN_TEXT)},
     "kontor-bautisch-plan": {"basis": "kontor-bautisch", "was": "drafting table", "kurz": "drafting table",
                              "wie": "a rolled-up building plan tied with a red ribbon now lies across the front of "

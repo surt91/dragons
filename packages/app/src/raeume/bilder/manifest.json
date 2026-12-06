@@ -2955,21 +2955,32 @@
   "kontor/tuer-trophaeenzimmer": {
     "datei": "kontor/tuer-trophaeenzimmer.webp",
     "art": "sprite",
-    "breite": 217,
-    "hoehe": 844,
+    "breite": 221,
+    "hoehe": 818,
     "fuss": [
-      0.9585,
+      0.9253,
       1.0
     ],
     "stand": [
-      0.0829,
-      0.9954
+      0.2036,
+      0.9683
     ],
     "schwerpunkt": [
-      0.5185,
-      0.5016
+      0.5216,
+      0.4771
     ],
-    "quelle": "werkzeuge/raeume/insitu.py: kontor-tuer-trophaeenzimmer s5"
+    "quelle": "werkzeuge/raeume/insitu.py: kontor-tuer-trophaeenzimmer s10",
+    "schatten": "kontor/tuer-trophaeenzimmer-schatten",
+    "schattenVersatz": [
+      -2,
+      -3
+    ]
+  },
+  "kontor/tuer-trophaeenzimmer-schatten": {
+    "datei": "kontor/tuer-trophaeenzimmer-schatten.webp",
+    "art": "schatten",
+    "breite": 230,
+    "hoehe": 828
   },
   "kontor/zettel-ausschnitt": {
     "datei": "kontor/zettel-ausschnitt.webp",

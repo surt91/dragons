@@ -102,7 +102,7 @@ function kontor(stufe: number, l: Lage): Variante {
       bautisch: { x: 1868, y: 852, h: 356 },
       // Tür ins Trophäenzimmer an der Seitenwand rechts, in situ gemalt (insitu.py `kontor-tuer-trophaeenzimmer`):
       // Fußpunkt (die rechte untere Ecke, der Boden fällt nach rechts) und Höhe aus der Herkunft (test/trophaeenzimmer.test.ts)
-      tuer: { x: 2390, y: 835, h: 675 },
+      tuer: { x: 2407, y: 860, h: 818 },
     },
     flaechen: {
       regal: rechteck(...l.regal),

@@ -70,6 +70,10 @@
       { name: 'Pinnwand', fenster: { art: 'pinnwand' } },
       { name: 'Handbuch', fenster: { art: 'handbuch' } },
     ] },
+    // erst mit der ersten Anlage (der Trainingsplatz erscheint mit ihr, ADR 0039)
+    { raum: 'trainingsplatz', ort: 'Trainingsplatz', eintraege: [
+      { name: 'Training', fenster: { art: 'training' } },
+    ] },
     { raum: 'trophaeenzimmer', ort: 'Trophäenzimmer', eintraege: [
       { name: 'Pokalschrank', fenster: { art: 'einraeumen', moebel: 'pokalschrank' } },
       { name: 'Vitrine', fenster: { art: 'einraeumen', moebel: 'vitrine' } },

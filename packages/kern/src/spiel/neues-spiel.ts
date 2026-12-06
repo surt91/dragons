@@ -65,20 +65,23 @@ export interface NeuesSpielOptionen {
   readonly ohneAbschied?: boolean;
 }
 
-/** Vorgefertigte Pläne: Aufzucht für Jungtiere, Erhaltung für Erwachsene, dazu je ein Trainingsplan. */
+/**
+ * Vorgefertigte Futterpläne (ADR 0039: ohne Training): Aufzucht für Jungtiere, „Ausgewogen“ für Erwachsene, dazu zwei
+ * Kostpläne für Drachen im Training. Jeder Nährstoff wirkt nur bis zur vollen Deckung; darüber machen Eiweiß und Fett dick
+ * (`AUFZUCHT.ueberschussAb`) und Elementarstoff Bauchweh (`AUFZUCHT.elementGrenze`). Die Kostpläne decken deshalb genau
+ * den Mehrbedarf im Training und bleiben unter beiden Grenzen (Befund 2026-12-04).
+ */
 export const START_PLAENE: readonly Plan[] = [
-  { id: 'plan-aufzucht', name: 'Aufzucht', futter: { hammel: 2, fisch: 1, erz: 1, beeren: 1 }, training: null },
-  { id: 'plan-erhaltung', name: 'Erhaltung', futter: { hammel: 2, fisch: 1, erz: 1 }, training: null },
-  { id: 'plan-rennen', name: 'Renntraining', futter: { hammel: 3, fisch: 1, erz: 1 }, training: 'rennen' },
-  { id: 'plan-schau', name: 'Schautraining', futter: { hammel: 3, fisch: 1, erz: 1, beeren: 2 }, training: 'schau' },
-  // Kohle für den Odem: Odem-Kraft und -Reichweite wachsen nur mit Elementarstoff.
-  { id: 'plan-zielschiessen', name: 'Schießtraining', futter: { hammel: 3, fisch: 1, erz: 1, kohle: 1 }, training: 'zielschiessen' },
-  // Viel Eiweiß für Stärke, Fett für die Ausdauer (vorläufig, abzunehmen).
-  { id: 'plan-kampf', name: 'Kampftraining', futter: { hammel: 4, fisch: 1, erz: 1 }, training: 'kampf' },
+  { id: 'plan-aufzucht', name: 'Aufzucht', futter: { hammel: 2, fisch: 1, erz: 1, beeren: 1 } },
+  { id: 'plan-ausgewogen', name: 'Ausgewogen', futter: { hammel: 2, fisch: 1, erz: 1 } },
+  // Ein halber Hammel mehr schließt die Eiweißlücke im Training.
+  { id: 'plan-kraft', name: 'Kraftfutter', futter: { hammel: 2.5, fisch: 1, erz: 1 } },
+  // Dazu eine halbe Portion Kohle: Odem-Kraft und -Reichweite wachsen nur mit Elementarstoff.
+  { id: 'plan-feuer', name: 'Feuerfutter', futter: { hammel: 2.5, fisch: 1, erz: 1, kohle: 0.5 } },
 ];
 
 const STANDARDPLAENE: Readonly<Record<Lebensphase, string>> = {
-  schluepfling: 'plan-aufzucht', jungdrache: 'plan-aufzucht', halbstarker: 'plan-aufzucht', adult: 'plan-erhaltung', alt: 'plan-erhaltung',
+  schluepfling: 'plan-aufzucht', jungdrache: 'plan-aufzucht', halbstarker: 'plan-aufzucht', adult: 'plan-ausgewogen', alt: 'plan-ausgewogen',
 };
 
 /** Kürzel für Verbandskennzeichen: Anfangsbuchstaben mehrerer Wörter oder die ersten zwei Buchstaben. */

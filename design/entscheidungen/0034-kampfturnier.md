@@ -3,7 +3,7 @@
 - Status: vorgeschlagen (Kernentscheidungen A1–A4 vom Auftraggeber am 2026-11-24 entschieden; die übrigen Wahlen unter „Vorläufig, abzunehmen“)
 - Datum: 2026-11-24
 - Ändert: [ADR 0033](0033-kampfliga.md) (Woche 11 von `frei` auf `turnier`; Skizze „Schritt 2“ umgesetzt; `Wettbewerbsmodus` von der Disziplin an die Veranstaltung verlagert)
-- Geändert durch: [ADR 0039](0039-meisterschaften-ueber-das-jahr.md) (das Kampfturnier läuft an der Kampfmeisterschaft in Woche 23 nach allen sieben Spieltagen; Woche 11 ist ein Spieltag)
+- Geändert durch: [ADR 0041](0041-meisterschaften-ueber-das-jahr.md) (das Kampfturnier läuft an der Kampfmeisterschaft in Woche 23 nach allen sieben Spieltagen; Woche 11 ist ein Spieltag)
 - Ergänzt: [ADR 0028](0028-kampf-baenderkampf.md), [ADR 0023](0023-trophaeenzimmer-im-kern.md) (`turnierpokal`), [ADR 0014](0014-ein-selbst-gefuehrter-start-je-veranstaltung.md) (`SELBST_GEFUEHRT_JE_FESTTAG`), [ADR 0027](0027-rivalen-mit-gesichtern.md)
 - Betrifft: [Wettbewerbe](../systeme/wettbewerbe.md#kampf-arena), [Beobachtungen](../beobachtungen/wettbewerbe.md#kampfliga-adr-0033)
 

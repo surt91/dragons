@@ -2,13 +2,14 @@
  * Schatzsuchen (design/systeme/abenteuer.md, „Eine Form statt drei Systeme“): Eine Schatzsuche ist ein Eintrag in
  * `SCHATZSUCHEN`. Ihre Schritte sind gewöhnliche Ausflugsszenen; die Kette entsteht hier aus den Daten:
  *
- *   Gerücht → Schritt 1 → … → Grabung (letzter Schritt, Minispiel „Karte lesen“) → besonderes Fundstück
+ *   Gerücht → Schritt 1 → … → Grabung (Minispiel „Karte lesen“) → Schlussschritt am selben Tag → besonderes Fundstück
  *
  * - Der erste Schritt verlangt das Gerücht der Schatzsuche, jeder weitere, dass der vorige abgeschlossen ist; dazu
  *   kommen die Gegenstände in `braucht`.
- * - In jedem Schritt schließt genau eine Wahl ab und bringt die Schatzsuche voran; die andere lässt alles, wie es ist.
- *   Eine Probe kann scheitern (`misslungen`), dann kommt der Schritt beim nächsten Ausflug wieder.
- * - Die Grabung ist die Wahl mit der Probe „Karte lesen“; gelingt sie, bekommt das Gestüt das Fundstück (`fund`).
+ * - In jedem Schritt vor dem Schluss schließt genau eine Wahl ab und bringt die Schatzsuche voran; die andere lässt
+ *   alles, wie es ist. Eine Probe kann scheitern (`misslungen`), dann kommt der Schritt beim nächsten Ausflug wieder.
+ * - Die Grabung ist die Wahl mit der Probe „Karte lesen“ im vorletzten Schritt. Gelingt sie, folgt am selben Tag der
+ *   Schlussschritt (`amSelbenTag`, C3): Beide Wahlen schließen ab und bringen das Fundstück (`fund`).
  * - Die Hinweise der Karte kommen aus Gegenständen (Kartenstücke, sicher, wenn sie ein Schritt bringt) und Gerüchten
  *   (Zusatz). Mit allen ist die Stelle eindeutig.
  *
@@ -32,6 +33,8 @@ export interface SchatzsucheSchritt {
   /** Gegenstände, ohne die der Schritt nicht vorkommt (das Abenteuerbuch nennt sie). */
   readonly braucht?: readonly GegenstandId[];
   readonly passtZu?: AusflugSzeneDef['passtZu'];
+  /** Folgt am selben Tag auf den vorigen Schritt (der Schlussschritt nach der Grabung, C3). */
+  readonly amSelbenTag?: true;
   readonly wahl: readonly [AusflugWahlDef, AusflugWahlDef];
 }
 
@@ -57,7 +60,7 @@ export interface SchatzsucheDef {
   };
 }
 
-/** Wahl „Karte lesen und graben“ am Ende jeder Schatzsuche (das Fundstück setzt `schatzsucheSzenen`). */
+/** Wahl „Karte lesen und graben“ vor dem Schluss jeder Schatzsuche (das Fundstück bringt der Schlussschritt). */
 const grabung = (gefunden: string, misslungen: string): AusflugWahlDef => ({
   text: 'Karte lesen und graben',
   probe: { art: 'karte' },
@@ -98,6 +101,20 @@ export const SCHATZSUCHEN = {
           { text: 'Über die Lichtung streifen', ergebnis: { text: 'Ihr lasst den Spaten liegen und streift über die Lichtung. {name} jagt einen Falter.', stimmung: 1, bindung: 1 } },
         ],
       },
+      {
+        id: 'koehlerin-kaestchen', ziel: 'wald', titel: 'Das Kästchen der Köhlerin', amSelbenTag: true,
+        text: 'Im Kästchen liegt der kleine Holzdrache auf einem Bett aus trockenem Moos. Auf dem Deckel ist ein Name eingebrannt, halb verkohlt. {name} schnuppert am Rauchgeruch.',
+        wahl: [
+          {
+            text: 'Den Holzdrachen einpacken',
+            ergebnis: { text: 'Du wickelst den kleinen Drachen in dein Halstuch. Auf dem Heimweg schaut {name} immer wieder nach, ob er noch da ist.', bindung: 2, stimmung: 1, schliesstAb: true },
+          },
+          {
+            text: 'Die Grube wieder zuschütten',
+            ergebnis: { text: 'Ihr füllt die Grube und legt ein Büschel Moos darauf, wie es die Köhlerin wohl getan hätte. Den Holzdrachen nehmt ihr mit.', bindung: 2, schliesstAb: true },
+          },
+        ],
+      },
     ],
     karte: {
       gelaende: ['wald', 'wiese', 'moos'], landmarken: ['huette', 'eiche', 'quelle', 'meiler'],
@@ -135,6 +152,20 @@ export const SCHATZSUCHEN = {
             'Das Loch füllt sich schneller mit Wasser, als ihr graben könnt, und die Flut kommt. Ein andermal.',
           ),
           { text: 'Muscheln sammeln', ergebnis: { text: 'Ihr sammelt Muscheln, bis die Flut kommt. {name} trägt die schönste im Maul nach Hause.', stimmung: 1, bindung: 1 } },
+        ],
+      },
+      {
+        id: 'wrack-kompass', ziel: 'kueste', titel: 'Der Kompass im Sand', amSelbenTag: true,
+        text: 'Der Kompass liegt kühl und schwer in deiner Hand. Die Flut läuft schon über die Sandbank, und {name} trippelt ungeduldig Richtung Ufer.',
+        wahl: [
+          {
+            text: 'Rasch an Land waten',
+            ergebnis: { text: 'Ihr watet mit nassen Füßen an Land. Am Strand zittert die Nadel noch immer und zeigt stur nach Norden.', bindung: 1.5, stimmung: 1, schliesstAb: true },
+          },
+          {
+            text: '{name} den Kompass tragen lassen',
+            ergebnis: { text: '{name} nimmt den Kompass behutsam ins Maul und trägt ihn über das Wasser. Am Strand legt {er} ihn dir stolz vor die Füße.', bindung: 2.5, schliesstAb: true },
+          },
         ],
       },
     ],
@@ -181,6 +212,20 @@ export const SCHATZSUCHEN = {
           { text: 'Den Graben entlanggehen', ergebnis: { text: 'Ihr folgt dem Graben einmal um die Burg. {name} klettert auf jede Mauer.', stimmung: 1, bindung: 1 } },
         ],
       },
+      {
+        id: 'reiter-helm', ziel: 'ruinen', titel: 'Der Helm im Graben', amSelbenTag: true,
+        text: 'Der Helm ist schwer und kalt, der Flügelkamm verbogen. Innen steht ein Name, den der Rost fast gefressen hat. Über dem Graben kreisen die Dohlen.',
+        wahl: [
+          {
+            text: 'Den Rost abreiben',
+            ergebnis: { text: 'Mit einer Handvoll Moos reibst du den Rost vom Kamm, bis das Metall wieder schimmert. {name} betrachtet sein Spiegelbild darin.', bindung: 2, stimmung: 1, schliesstAb: true },
+          },
+          {
+            text: '{name} den Helm zeigen',
+            ergebnis: { text: '{name} beschnuppert den Helm lange und stupst ihn sanft an, als wollte {er} ihn wecken. Dann tragt ihr ihn gemeinsam heim.', bindung: 2.5, schliesstAb: true },
+          },
+        ],
+      },
     ],
     karte: {
       gelaende: ['heide', 'moos', 'fels'], landmarken: ['turm', 'tor', 'brunnen', 'eiche'],
@@ -225,6 +270,20 @@ export const SCHATZSUCHEN = {
           { text: 'Dem Nebel lauschen', ergebnis: { text: 'Ihr sitzt im Kreis und lauscht. Irgendwo rufen Möwen, und {name} hält ganz still.', bindung: 1.5, stimmung: 1 } },
         ],
       },
+      {
+        id: 'krone-nebel', ziel: 'nebelinseln', titel: 'Die Krone im Nebel', amSelbenTag: true,
+        text: 'Die Krone wiegt fast nichts. Wo das Laternenlicht sie trifft, schimmert sie wie Reif auf Glas. Ringsum steht der Nebel still zwischen den Steinen.',
+        wahl: [
+          {
+            text: 'Die Krone gut verwahren',
+            ergebnis: { text: 'Du legst die Krone zurück in die flache Kiste und bindest sie fest. Auf dem Rückflug hältst du sie sicher vor dir.', bindung: 2, schliesstAb: true },
+          },
+          {
+            text: 'Sie ins Licht halten',
+            ergebnis: { text: 'Du hältst die Krone in den Schein der Laterne. Kleine Lichter tanzen über die Steine, und {name} schnappt verspielt nach ihnen.', bindung: 2, stimmung: 2, schliesstAb: true },
+          },
+        ],
+      },
     ],
     karte: {
       gelaende: ['moos', 'fels', 'sand', 'heide'], landmarken: ['menhir', 'felsnadel', 'quelle', 'kiefer'],
@@ -250,16 +309,20 @@ export function quelleAlsVoraussetzung(q: HinweisQuelle): AusflugVoraussetzung {
 
 /**
  * Die Szenen einer Schatzsuche: je Schritt eine Ausflugsszene mit den Voraussetzungen der Kette (Gerücht bzw. voriger
- * Schritt abgeschlossen, dazu `braucht`). Die Grabung bringt das Fundstück.
+ * Schritt abgeschlossen, dazu `braucht`). Folgt der nächste Schritt am selben Tag, nennt jede abschließende Wahl ihn als
+ * Folgeszene. Die abschließenden Wahlen des letzten Schritts bringen das Fundstück.
  */
 export function schatzsucheSzenen(def: SchatzsucheDef): AusflugSzeneDef[] {
   return def.schritte.map((schritt, i): AusflugSzeneDef => {
     const kette: AusflugVoraussetzung = i === 0
       ? { art: 'geruecht', geruecht: def.geruecht }
       : { art: 'abgeschlossen', szene: def.schritte[i - 1]!.id };
-    const mitFund = (w: AusflugWahlDef): AusflugWahlDef => (w.probe?.art === 'karte'
-      ? { ...w, ergebnis: { ...w.ergebnis, besonderesFundstueck: def.fund } }
-      : w);
+    const naechster = def.schritte[i + 1];
+    const mitFund = (w: AusflugWahlDef): AusflugWahlDef => {
+      if (!w.ergebnis.schliesstAb) return w;
+      if (!naechster) return { ...w, ergebnis: { ...w.ergebnis, besonderesFundstueck: def.fund } };
+      return naechster.amSelbenTag ? { ...w, ergebnis: { ...w.ergebnis, folge: naechster.id } } : w;
+    };
     return {
       id: schritt.id, ziel: schritt.ziel, titel: schritt.titel, text: schritt.text, vorrang: true,
       ...(schritt.passtZu ? { passtZu: schritt.passtZu } : {}),

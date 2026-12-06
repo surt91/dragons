@@ -580,14 +580,38 @@ export function richterSatz(qualitaet: number): string {
 
 // ------------------------------------------------------------------ Taktleiste
 
-function pfote(ctx: CanvasRenderingContext2D, x: number, y: number, s: number): void {
+/**
+ * Krallenabdruck eines Drachen: Ballen, drei gespreizte Zehen mit je einer sichelförmigen Kralle.
+ * Gezeichnet um (x, y), etwa 24·s hoch, Größe über `s`.
+ */
+function kralle(ctx: CanvasRenderingContext2D, x: number, y: number, s: number): void {
+  const by = y + 7 * s;
   ctx.beginPath();
-  ctx.ellipse(x, y + 3 * s, 6 * s, 5 * s, 0, 0, Math.PI * 2);
-  for (const [dx, dy] of [[-7, -4], [-2.5, -8], [2.5, -8], [7, -4]] as const) {
-    ctx.moveTo(x + dx * s + 2.4 * s, y + dy * s);
-    ctx.arc(x + dx * s, y + dy * s, 2.4 * s, 0, Math.PI * 2);
-  }
+  ctx.ellipse(x, by, 6 * s, 4.6 * s, 0, 0, Math.PI * 2);
   ctx.fill();
+  for (const w of [-0.5, 0, 0.5]) {
+    const dx = Math.sin(w);
+    const dy = -Math.cos(w);
+    const nx = -dy;
+    const ny = dx;
+    const z = w === 0 ? 10 : 9;
+    ctx.beginPath();
+    ctx.ellipse(x + dx * z * s, by + dy * z * s, 2.3 * s, 3.6 * s, w, 0, Math.PI * 2);
+    ctx.fill();
+    // Kralle: Sichel ab der Zehenspitze, die Spitze leicht zur Mitte gebogen
+    const a = z + 3.2;
+    const b = z + 9;
+    const ax = x + dx * a * s;
+    const ay = by + dy * a * s;
+    const tx = x + dx * b * s - nx * Math.sign(w) * 1.5 * s;
+    const ty = by + dy * b * s - ny * Math.sign(w) * 1.5 * s;
+    ctx.beginPath();
+    ctx.moveTo(ax - nx * 1.6 * s, ay - ny * 1.6 * s);
+    ctx.quadraticCurveTo(x + dx * (a + 4) * s - nx * 1.4 * s, by + dy * (a + 4) * s - ny * 1.4 * s, tx, ty);
+    ctx.quadraticCurveTo(x + dx * (a + 3) * s + nx * 0.6 * s, by + dy * (a + 3) * s + ny * 0.6 * s, ax + nx * 1.6 * s, ay + ny * 1.6 * s);
+    ctx.closePath();
+    ctx.fill();
+  }
 }
 
 function zeichneLeiste(ctx: CanvasRenderingContext2D, b: SchauBild): void {
@@ -616,7 +640,7 @@ function zeichneLeiste(ctx: CanvasRenderingContext2D, b: SchauBild): void {
   ctx.textBaseline = 'middle';
   ctx.fillText('Takt', L.ziel - 32, mitteY);
 
-  // Noten (Pfotenabdrücke)
+  // Noten (Krallenabdrücke)
   ctx.save();
   abgerundet(ctx, L.x + 2, L.y + 2, L.b - 4, L.h - 4, 12);
   ctx.clip();
@@ -652,7 +676,7 @@ function zeichneLeiste(ctx: CanvasRenderingContext2D, b: SchauBild): void {
       return;
     }
     ctx.fillStyle = '#4a321c';
-    pfote(ctx, x, mitteY, 1.25);
+    kralle(ctx, x, mitteY, 1.25);
   });
   ctx.restore();
 

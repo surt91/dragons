@@ -10,7 +10,7 @@ import { DEMOS } from '../src/lib/demo.ts';
 import { fensterAusText } from '../src/lib/fenster.ts';
 import { BAU_GRUPPE, gebaeudeBild, mitUebungsfuehrung, mitUebungsgegner, uebungszielAusText, uebungszielText } from '../src/lib/trainingsplatz.ts';
 import { BILDER, gibtBild, istPlatzhalter } from '../src/raeume/bilder.ts';
-import { ANLAGEN_LAGE, STELLPLAETZE, STELLPLATZ_DER_ANLAGE, TRAININGSPLATZ } from '../src/raeume/daten/trainingsplatz.ts';
+import { ANLAGEN_LAGE, STELLPLAETZE, TRAININGSTAFEL_LAGE, STELLPLATZ_DER_ANLAGE, TRAININGSPLATZ } from '../src/raeume/daten/trainingsplatz.ts';
 import { HOF } from '../src/raeume/daten/hof.ts';
 import { sichtbareNavigation, szeneFuer } from '../src/raeume/index.ts';
 import { anlagenBild, coachesAmPlatz } from '../src/raeume/trainingsplatz.ts';
@@ -88,6 +88,7 @@ describe('Raum Trainingsplatz', () => {
       expect(Math.abs((a.b ?? 0) - (x1 - x0)), `${schluessel} b`).toBeLessThanOrEqual(1);
     };
     for (const [k, a] of Object.entries(ANLAGEN_LAGE)) pruefe(`trainingsplatz/${k}`, a, 0);
+    pruefe('trainingsplatz/trainingstafel', TRAININGSTAFEL_LAGE, 0);
   });
 
   it('auf der Übersicht stehen Sommer- und Winterbild zueinander wie in situ gemalt (gemeinsam verschoben und skaliert)', () => {
@@ -166,5 +167,14 @@ describe('Übungsziele und Bautisch', () => {
   it('die Anlagen stehen am Bautisch in der Gruppe Trainingsplatz', () => {
     for (const a of ANLAGEN) expect(BAU_GRUPPE[a]).toBe('trainingsplatz');
     expect(BAU_GRUPPE.stall).toBe('gestuet');
+  });
+});
+
+describe('Trainingstafel', () => {
+  it('steht immer am Weg und öffnet das Fenster „Training“', () => {
+    for (const stand of [start, demo]) {
+      const tafel = szeneFuer('trainingsplatz', stand).objekte.find((o) => o.id === 'trainingstafel');
+      expect(tafel?.hotspot?.aktion).toEqual(expect.objectContaining({ art: 'fenster', fenster: { art: 'training' } }));
+    }
   });
 });

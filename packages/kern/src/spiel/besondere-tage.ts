@@ -11,7 +11,7 @@ import {
 import { type Handhabung, KEINE_HANDHABUNG } from './daten/minispiele.ts';
 import { ANLAGE_DER_DISZIPLIN, GEBAEUDE } from './daten/wirtschaft.ts';
 import { schreibeBindungsmomente } from './bindungsmomente.ts';
-import { bindungsZuwachs, erfahrungsZuwachs, mitBindung, mitLebensbuch, saisonSchluessel } from './drachenleben.ts';
+import { bindungsZuwachs, erfahrungsZuwachs, mitBindung, mitErfahrung, mitLebensbuch, saisonSchluessel } from './drachenleben.ts';
 import { type Veranstaltung } from './festtage.ts';
 import {
   JAHRESZEIT_NAMEN, WOCHEN_JE_JAHR, fuelleText, istEigen, kalender, lebensphase, mitDrache, mitZeitraumEreignis,
@@ -318,10 +318,10 @@ export function uebeTechnik(stand: Spielstand, drachenId: string, technikId: str
   const gelernt = geuebt >= tage;
   const fortschritt = gelernt ? TECHNIK.tage : geuebt;
   const erfahrung = erfahrungsZuwachs(d.erfahrung[disziplin], TECHNIK.erfahrung);
+  d = mitErfahrung(d, disziplin, erfahrung, stand.woche);
   d = {
     ...d,
     techniken: { ...(d.techniken ?? {}), [technikId]: fortschritt },
-    erfahrung: { ...d.erfahrung, [disziplin]: Math.min(100, d.erfahrung[disziplin] + erfahrung) },
     erschoepfung: Math.min(1, Math.round((d.erschoepfung + TECHNIK.erschoepfung) * 10000) / 10000),
   };
   if (gelernt) d = mitLebensbuch(d, { woche: stand.woche, art: 'technik', text: `Technik gelernt: ${def.name}.`, bezug: def.id });

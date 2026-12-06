@@ -265,7 +265,7 @@ export const WISSENSCHAFTLER_BONUS = {
 export const FACHGEBIETE = {
   talentspaeher: {
     name: 'Talentspäher', deckt: ['messstand'], geraetText: 'der Messstand',
-    dauerBonusText: 'Beschleunigt das Plantraining um 10 %.',
+    dauerBonusText: 'Beschleunigt das Training um 10 %.',
   },
   tieraerztin: {
     name: 'Tierärztin', deckt: ['blutprobenkasten'], geraetText: 'der Blutprobenkasten',

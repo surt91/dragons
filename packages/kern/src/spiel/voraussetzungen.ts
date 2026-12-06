@@ -97,12 +97,12 @@ export function szeneMoeglich(def: AusflugSzeneDef, a: Ausflugsstand, woche?: nu
 }
 
 /**
- * Die nächste Szene einer Kette (Schritte einer Schatzsuche, Stationen eines Abenteuers): die erste, die nicht
- * abgeschlossen ist, wenn die Kette sie schon erlaubt (Gerücht gehört bzw. die vorige abgeschlossen); sonst `null`.
+ * Die offenen Szenen einer Kette (Schritte einer Schatzsuche, Stationen eines Abenteuers): alle, die nicht abgeschlossen
+ * sind und die die Kette schon erlaubt (Gerücht gehört bzw. was davor kommt abgeschlossen). Bei einer geordneten Kette
+ * ist das höchstens eine, bei einer ungeordneten Gruppe (C1) alle offenen der Gruppe; in der Reihenfolge der Kette.
  */
-export function naechsteSzeneDerKette(szenen: readonly AusflugSzeneDef[], a: Ausflugsstand): AusflugSzeneDef | null {
-  const naechste = szenen.find((x) => a.erlebt[x.id]?.abgeschlossen === undefined);
-  return naechste && ketteErfuellt(naechste.voraussetzungen, a) ? naechste : null;
+export function offeneSzenenDerKette(szenen: readonly AusflugSzeneDef[], a: Ausflugsstand): AusflugSzeneDef[] {
+  return szenen.filter((x) => a.erlebt[x.id]?.abgeschlossen === undefined && ketteErfuellt(x.voraussetzungen, a));
 }
 
 /** Sperrgrund aus fehlender Ausrüstung („Dafür fehlt euch: Laterne.“), ohne Namen allgemein. */

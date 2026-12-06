@@ -1162,7 +1162,8 @@ body.spiel-aktiv {
   break-inside: auto;
 }
 .fenster.buch .daumenregister button {
-  --tiefe: 2.35rem;
+  /* alle Mulden gleich groß (Auftraggeber 2026-12-04) */
+  --tiefe: 2.6rem;
   position: relative;
   display: flex;
   align-items: center;
@@ -1182,10 +1183,6 @@ body.spiel-aktiv {
   transform: none;
   filter: none;
 }
-/* gestaffelte Tiefe: jede weitere Mulde greift tiefer in den Seitenblock */
-.fenster.buch .daumenregister button:nth-child(2) { --tiefe: 2.6rem; }
-.fenster.buch .daumenregister button:nth-child(3) { --tiefe: 2.85rem; }
-.fenster.buch .daumenregister button:nth-child(n + 4) { --tiefe: 3.1rem; }
 .fenster.buch .daumenregister .register-name {
   position: absolute;
   width: 1px;

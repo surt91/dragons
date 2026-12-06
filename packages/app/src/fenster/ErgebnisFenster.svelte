@@ -10,9 +10,10 @@
 -->
 <script lang="ts">
   import {
-    KAMPFLIGA, LIGAAUSGANG_NAMEN, LIGEN, type LigaGegner, type StartErgebnis, baenderStand, ehrenplatz, eigenerLigaausgang, eigeneZeile, ergebnisWorte, festtag,
+    ERFAHRUNGS_STUFEN, KAMPFLIGA, LIGAAUSGANG_NAMEN, LIGEN, type LigaGegner, type StartErgebnis, baenderStand, ehrenplatz, eigenerLigaausgang, eigeneZeile, ergebnisWorte, festtag,
     gespeichertesErgebnisText, kalender, ligaGegner, ligatabelle, meistertitel, ranglistenZeilen, Spielfehler, startAusgangText, startzahlenSichtbar, veranstaltung,
   } from '@drachen/kern';
+  import { imDisziplin } from '../lib/disziplinen.ts';
   import AushaengeschildMarke from '../lib/komponenten/AushaengeschildMarke.svelte';
   import TurnierBaumTeil from '../lib/komponenten/TurnierBaumTeil.svelte';
   import { ordnungszahl, punkteText } from '../lib/texte.ts';
@@ -143,6 +144,7 @@
           {#if e.einbehalten}<span class="abzeichen">Startgebühr −{formatGold(e.einbehalten)}</span>{/if}
           {#if !e.ligakampf}<span class="abzeichen see"><Piktogramm name="stern" /> Ruf {e.rufAenderung > 0 ? `+${e.rufAenderung}` : 'unverändert'}{#if i === 0}<Info von="ruf" />{/if}</span>{/if}
           <span class="abzeichen">Erfahrung +{formatEins(e.erfahrung)}{#if i === 0}<Info von="erfahrung" />{/if}</span>
+          {#if e.neueStufe !== undefined}<span class="abzeichen moos" data-neue-stufe>Jetzt {ERFAHRUNGS_STUFEN[e.neueStufe]?.name.toLowerCase()} {imDisziplin(e.disziplin)}</span>{/if}
           {#if e.fuehrung === 'selbst'}<span class="abzeichen moos"><Piktogramm name="herz" /> Bindung gestärkt<Info von="bindung" /></span>{/if}
         </p>
         {#if e.rufGedeckelt}<p class="klein leise">{e.rufAenderung > 0 ? 'Mehr Ruf bringt diese Liga nicht' : 'Diese Liga bringt dir keinen Ruf mehr'}<Info von="rufGrenze" />.</p>

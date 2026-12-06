@@ -10,7 +10,7 @@
   {
     "datei": "jahr-8-fruehling.json",
     "titel": "Jahr 8, Frühling",
-    "beschreibung": "Das Gestüt ist gewachsen. 6 Drachen im Stall, Ruf 31.",
+    "beschreibung": "Das Gestüt ist gewachsen. 5 Drachen im Stall, Ruf 34.",
     "jahr": 8,
     "jahreszeit": "Frühling",
     "woche": 1
@@ -18,9 +18,9 @@
   {
     "datei": "vor-dem-abschied.json",
     "titel": "Vor dem Abschied (Jahr 31)",
-    "beschreibung": "Kupferflug ist 33 Jahre alt und nimmt in 3 Wochen Abschied. 9 Drachen im Stall, 4 auf der Sonnenwiese, Ruf 60.",
+    "beschreibung": "Kupferflug ist 33 Jahre alt und nimmt in 2 Wochen Abschied. 10 Drachen im Stall, 4 auf der Sonnenwiese, Ruf 65.",
     "jahr": 31,
     "jahreszeit": "Sommer",
-    "woche": 9
+    "woche": 10
   }
 ]

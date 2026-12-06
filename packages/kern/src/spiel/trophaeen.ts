@@ -204,7 +204,7 @@ export function trophaeenHerkunft(stand: Spielstand, schluessel: string): Tropha
   for (const c of championtitel(stand)) {
     if (championSchluessel(c) !== schluessel) continue;
     gewinne.push({
-      woche: c.woche, anlass: `${CHAMPION_SIEGE}. Sieg in der Disziplin ${DISZIPLIN_NAMEN[c.disziplin]}`,
+      woche: c.woche, anlass: `${championAnlass(stand, c)} · ${CHAMPION_SIEGE}. Sieg`,
       drachenId: c.drachenId, drache: stand.drachen[c.drachenId]?.name ?? c.drachenId, platz: null,
     });
   }
@@ -220,6 +220,43 @@ export function trophaeenHerkunft(stand: Spielstand, schluessel: string): Tropha
     if (farbschlagSchluessel(f) === schluessel) gewinne.push({ woche: f.woche, anlass: 'Farbschlag anerkannt', drachenId: null, drache: null, platz: null });
   }
   return gewinne.sort((a, b) => b.woche - a.woche);
+}
+
+/**
+ * Wo der Championtitel errungen wurde: die Veranstaltung des entscheidenden Siegs bzw. die Jahreswertung, deren Ligapokal
+ * ihn vollendet hat (Woche der Ehrung, ADR 0033).
+ */
+function championAnlass(stand: Spielstand, c: { readonly drachenId: string; readonly disziplin: Disziplin; readonly woche: number }): string {
+  const sieg = stand.wettbewerb.ergebnisse.find((e) => e.drachenId === c.drachenId && e.disziplin === c.disziplin && e.woche === c.woche && ehrenplatz(e) === 1);
+  if (sieg) return sieg.veranstaltung;
+  const ehrung = (stand.wettbewerb.ehrungen ?? []).find((e) => e.disziplin === c.disziplin && absoluteWoche(e.jahr, JAHRESWERTUNG.ehrungWoche) === c.woche);
+  return ehrung ? `Jahreswertung ${LIGEN[ehrung.liga].bezeichnung} ${DISZIPLIN_NAMEN[c.disziplin]}` : DISZIPLIN_NAMEN[c.disziplin];
+}
+
+/**
+ * Wofür eine Trophäe steht, kurz für Statuszeile und Listen (Spieltest 10, Punkt 13): Veranstaltung, Jahr und Drache des
+ * jüngsten Gewinns – ohne zu wiederholen, was der Name schon sagt (Jahr bei Meister-, Turnierpokal und Ehrung, Drache beim
+ * Championpokal). `null`, wenn es nichts zu ergänzen gibt.
+ */
+export function trophaeenAnlass(stand: Spielstand, t: Trophaee): string | null {
+  const g = trophaeenHerkunft(stand, t.schluessel)[0];
+  if (!g) return null;
+  const jahr = `Jahr ${kalender(g.woche).jahr}`;
+  const mitDrache = (text: string): string => (g.drache ? `${text} · ${g.drache}` : text);
+  switch (t.art) {
+    case 'pokal':
+    case 'rosette': return mitDrache(`${t.anzahl > 1 ? 'zuletzt ' : ''}${g.anlass}, ${jahr}`);
+    case 'meisterpokal':
+    case 'turnierpokal': return mitDrache(g.anlass);
+    case 'championpokal': {
+      const c = championtitel(stand).find((x) => championSchluessel(x) === t.schluessel);
+      return c ? `${championAnlass(stand, c)}, ${jahr}` : null;
+    }
+    case 'ehrenteller':
+    case 'ligapokal': return g.drache;
+    case 'urkunde': return `anerkannt im ${jahr}`;
+    default: return t.art satisfies never;
+  }
 }
 
 /** Ein Preis der Preisverleihung: die Trophäe, wie sie im Trophäenzimmer steht, und der Gewinn, der sie gebracht hat. */

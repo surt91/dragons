@@ -98,28 +98,66 @@ abschließbar und wird einzeln committet.
 
 ## B · Texte und Erklärungen
 
-- [ ] **B1 · Kinderstube: „bleibt in deiner Linie“ und „Schwerpunkte werden frei“ (Punkt 4).**
+- [x] **B1 · Kinderstube: „bleibt in deiner Linie“ und „Schwerpunkte werden frei“ (Punkt 4).**
   `KinderstubeFenster.svelte` Z. ~154–164. Ausformulieren, was es für den Spieler bedeutet: Linie = zählt weiter zu
   deiner Zucht (Stammbaum, eintragbar ins Zuchtbuch → Farbschläge, Rückdeckung); „Schwerpunkte werden frei“ = die
   Wochen-Zuwendung, die auf dieses Jungtier verteilt war, kann neu verteilt werden (nur zeigen, wenn es tatsächlich
   Schwerpunkte hatte). Info-Verweise `linie`, `zuchtbuch`, `schwerpunkt` anhängen. Texte nach
   `design/oberflaeche/texte-und-hilfen.md`.
-- [ ] **B2 · Training verständlich machen (Punkt 7).** Erst klären und aufschreiben, wie Training heute wirkt (Wochenlauf
+- [x] **B2 · Training verständlich machen (Punkt 7).** Erst klären und aufschreiben, wie Training heute wirkt (Wochenlauf
   im Kern: Wer trainiert – Personal, Plan der Jahreszeit, Selbst trainieren? Braucht es den Trainingsplatz/eine Anlage?
   Was ändert ein Coach, was der Lehrauftrag?). Dann in der Oberfläche sichtbar machen: am Trainingsplatz und im Kontor
   eine Zeile je Drache „trainiert gerade: … (durch …)“, fehlende Voraussetzung als Grund („kein Personal für
   Flugtraining“), Katalogeintrag „Training“ mit dem Ablauf. Vorschlag zur Darstellung vorher dem Auftraggeber zeigen
   (Bildschirmfoto), da es eine Oberflächenentscheidung ist.
-- [ ] **B3 · Wofür der Championpokal? (Punkt 13).** Beim Anklicken eines Pokals (und im Hotspot-Text) Anlass, Jahr,
+  *Stand 2026-12-04: Vorschlag umgesetzt (Fenster „Training“ über Pinnwand und Menü, Abschnitt „Trainiert hier nach Plan“ je Anlage, Katalogeintrag `training`, Ablauf in `systeme/aufzucht.md`); Abnahme durch den Auftraggeber offen. Befund: Die Standardpläne trainieren nicht (Beobachtung in `spielgefuehl-und-balancing.md`). Auf Wunsch des Auftraggebers kam die Trainingstafel am Trainingsplatz dazu; die Trennung von Futter und Training folgt in B5.*
+- [x] **B3 · Wofür der Championpokal? (Punkt 13).** Beim Anklicken eines Pokals (und im Hotspot-Text) Anlass, Jahr,
   Drache und Veranstaltung nennen („Championpokal · Königliche Schau 3. Jahr · gewonnen von …“). Prüfen, ob der Kern den
   Anlass am Stück speichert (`kern/spiel/trophaeen.ts`); falls nicht, ableiten oder als Feld ergänzen
   (nach E1 ohne Migration). Gilt für alle Trophäen-Arten, nicht nur den Championpokal.
-- [ ] **B4 · Klauen statt Pfoten in der Schau (Punkt 9, Teil 1).** Pfoten-Symbole in `minispiele/schau/SchauSpiel.svelte`
+- [x] **B4 · Klauen statt Pfoten in der Schau (Punkt 9, Teil 1).** Pfoten-Symbole in `minispiele/schau/SchauSpiel.svelte`
   / `schau/zeichnen.ts` und Katalogtext durch Krallen ersetzen (gezeichnetes SVG-Symbol, kein Bild nötig).
+- [x] **B5 · Futter und Training trennen (Nachtrag Auftraggeber 2026-12-04).** *Entscheidung: vor 1.0 umsetzen; das
+  Training soll nicht mehr „Futterplan“ heißen, Futter wird im Stall festgelegt, Training am Trainingsplatz.* Heute
+  steckt die Disziplin im Plan (`Plan.training`, `kern/spiel/typen.ts`), und die Standardpläne „Aufzucht“ und
+  „Erhaltung“ trainieren nicht – wer am Trog nichts umstellt, trainiert keinen Drachen. Vorschlag (abzunehmen mit dem
+  ADR):
+  1. **Kern:** Training als eigene Angabe am Drachen (`training: Disziplin | null`), `Plan` nur noch Futter; nach E1
+     ohne Migration. Wochenlauf (`entwickleDrache`), `trainingsstand`, Versorgung (Mehrbedarf `trainingsBedarf` aus der
+     Angabe am Drachen) und Rivalen/Vorführstände nachziehen. Neue Aktion zum Setzen samt `pruefe…`.
+  2. **Freischalten:** *Auftraggeber 2026-12-04: kein Vorgabe-Training, ab Werk „Kein Training“; eine Disziplin ist
+     erst mit ihrer Anlage wählbar.* Schlüpflinge trainieren nicht, Jungdrachen halb wie heute.
+  3. **Futterpläne** ohne Training umbenennen (etwa „Kraftfutter“, „Glanzfutter“, „Feuerfutter“ statt „Renntraining“
+     usw., `START_PLAENE` in `neues-spiel.ts`); Futterplan-Fenster und Plan-Editor ohne Trainingsfeld.
+  4. **Oberfläche:** Im Fenster „Training“ (Trainingstafel am Trainingsplatz, Pinnwand, Menü) je Drache die Disziplin
+     wählen oder „kein Training“; der Knopf „Plan ändern“ entfällt dort. Abschnitt „Trainiert hier nach Plan“ je Anlage
+     heißt dann „Trainiert hier“. Eine Anlage bleibt keine Pflicht.
+  5. **Texte und Doku:** Katalog `futterplan` und `training`, `systeme/aufzucht.md`, ADR (Training getrennt vom Futter).
+  6. **Prüfen:** Langzeit-Probe auf dem Rechenserver, weil mit der Vorgabe künftig fast jeder Drache trainiert (Ligen,
+     Siegquoten, Futterkosten); Durchspieltest und Oberflächenprüfung der betroffenen Fenster.
+- [x] **B6 · Erfahrung spürbar machen und im Lebensbuch zeigen (Nachtrag Auftraggeber 2026-12-04).** *Entscheidung:
+  vor 1.0 umsetzen.* Heute hebt Erfahrung (0–100 je Disziplin) den Basiswert um höchstens 8 % (`ERFAHRUNG.bonus`,
+  `daten/drachenleben.ts`); gemessen sind nach zwei bis drei Jahren etwa +5 %. Zu sehen ist sie nur als Zahlenzeile im
+  Steckbrief und als „Erfahrung +x“ im Ergebnisfenster. Vorschlag (abzunehmen):
+  1. **Stufen mit Namen** je Disziplin (etwa Neuling, Geübt, Erfahren, Routinier, Veteran) als Tabelle im Kern, jede mit
+     ihrer Wirkung („+6 % im Rennen“); Schwellen und Wirkung an einer Stelle.
+  2. **Höchstwert anheben** auf etwa 12–15 %, festgelegt erst nach einer Langzeit-Probe auf dem Rechenserver. Starts
+     bleiben die Hauptquelle, Training bringt wenig.
+  3. **Lebensbuch:** oben ein Laufbahn-Kopf (je Disziplin Stufe mit Balken, Starts, Siege, Titel) und ein Eintrag in
+     der Chronik beim Erreichen einer neuen Stufe („Ist jetzt ein Routinier im Rennen.“).
+  4. **Steckbrief** zeigt Stufen statt roher Zahlen; Ergebnisfenster meldet einen Stufenaufstieg. Katalog `erfahrung`
+     mit Stufen und Wirkung; `systeme/drachenleben.md` (Laufbahn und Erfahrung) nachziehen.
+  Reihenfolge: nach B5, weil beide den Wochenlauf und das Lebensbuch berühren.
+  *Stand 2026-12-04: Punkte 1, 3 und 4 umgesetzt (ADR 0040: Stufen Neuling bis Souverän, `mitErfahrung` mit Lebensbuch-Eintrag, Laufbahn im Lebensbuch, Stufen im Steckbrief). Das Ergebnisfenster meldet einen Aufstieg durch einen Start. Auf Wunsch des Auftraggebers stehen Training, Techniken, Erfahrung und Wettbewerbe auf einer eigenen Seite „Laufbahn“ im Steckbrief. Höchstwert auf Wunsch des Auftraggebers direkt 15 % (2026-12-04).*
 
 ## C · Umbauten an Abenteuern und Minispielen (Kern)
 
-- [ ] **C1 · Drachenpost: drei Briefe gleichzeitig (Punkt 1).** *Entscheidung Auftraggeber 2026-12-03: alle drei Ziele
+*Auftraggeber 2026-12-04: Block B abgenommen; Block C ohne Zwischenabnahmen durcharbeiten, danach Abschlussprüfung und
+Push. **Szenenbilder:** Der Agent schreibt die Prompts nach [Bildaufträge Block C](bildauftraege-block-c.md), der
+Auftraggeber erzeugt die Bilder selbst und legt sie bereit; bis dahin nutzen neue Stationen vorhandene Szenenbilder.
+C10 ist zurückgestellt (Formate gemeinsam erarbeiten). C12: Epilog-Szene ja.*
+
+- [x] **C1 · Drachenpost: drei Briefe gleichzeitig (Punkt 1).** *Entscheidung Auftraggeber 2026-12-03: alle drei Ziele
   gleichzeitig verfügbar.* Kern: `AbenteuerStation` bekommt eine Möglichkeit für ungeordnete Stationen (z. B. eine
   Gruppe, deren Stationen alle nur das Gerücht bzw. die Station vor der Gruppe verlangen; die Station nach der Gruppe
   verlangt alle der Gruppe). Daten in `abenteuerketten.ts` (`drachenpost`, Z. ~739): Forsthaus, Sennhütte, Salzhafen
@@ -127,20 +165,31 @@ abschließbar und wird einzeln committet.
   (Abschluss-Text bzw. eigene kurze Schlussstation passend zu C3). Texte anpassen („der zweite Brief“ usw. entfernen).
   Abenteuerbuch zeigt die drei offenen Ziele nebeneinander; simulierter Spieler (Kern-Regel 13) und Tests über Seeds.
   Gespeicherte Form: nach E1 ist keine Migration nötig.
-- [ ] **C2 · Kein Schrittmacher in Renn-Proben (Punkt 2).** *Entscheidung Auftraggeber 2026-12-03: in allen
+  *Stand 2026-12-04:* Stationen mit `nebenDerVorigen` bilden eine ungeordnete Gruppe (`abenteuerAbschnitte`); Spuren,
+  „Gerücht nachgehen“ (jetzt mit Ziel) und Buch (`naechste`, nebeneinander) zeigen alle offenen Ziele. Schlussstation
+  `post-poststube` (am selben Tag, am Ziel des Ausflugs) bringt Tasche, Brief, `netzdieb` und – geöffnet über
+  Geschwindigkeit – `eilbote`; Szenenbild vorläufig `post-hohlweg`. Test über alle sechs Reihenfolgen.
+- [x] **C2 · Kein Schrittmacher in Renn-Proben (Punkt 2).** *Entscheidung Auftraggeber 2026-12-03: in allen
   Renn-Proben (Schlucht, Brandung) weg; in Wettbewerben bleibt er.* App: `minispiele/Rennen.svelte` /
   `rennen/zeichnen.ts` ohne Schrittmacher und Windschatten, wenn eine Probe läuft. **Kern:** Die Schwelle einer Probe
   wird aus simulierten Bezugsläufen berechnet (`PROBE`, `minispiele.ts` ~Z. 495) – die Simulation muss dann ebenfalls
   ohne Windschatten laufen (`minispiele/rennlauf.ts`), sonst stimmt die Schwierigkeit nicht. Sogflug-Meistertechnik
   wirkt in Proben folgerichtig nicht (im Tooltip/Katalog vermerken). Beobachtung `wettbewerbe.md` nachziehen.
   Schwierigkeit der Proben mit der Langzeit-Probe gegenprüfen.
-- [ ] **C3 · Nach jeder Probe eine Schlussstation (Punkt 15).** *Entscheidung Auftraggeber 2026-12-03: eigene
+  *Stand 2026-12-04:* erledigt – `Schrittmacher` (`mit`|`ohne`, `SCHRITTMACHER` in `daten/minispiele.ts`) an der
+  Strecke, Proben über `PROBE.schrittmacher` ohne Windschatten in Spiel, Zeichnung und Bezugsläufen; Schwelle
+  unverändert (sauberer Lauf), bester Lauf 0,1–0,35 s langsamer; Messung in `beobachtungen/wettbewerbe.md`.
+- [x] **C3 · Nach jeder Probe eine Schlussstation (Punkt 15).** *Entscheidung Auftraggeber 2026-12-03: eigene
   Schlussstation.* Alle Ketten in `abenteuerketten.ts` (und Schatzsuchen/Expeditionen prüfen), deren letzte Station
   eine Probe ist, bekommen eine kurze Schlussstation `amSelbenTag` mit Text, ein bis zwei Wahlen und eigenem
   Szenenbild; Fundstück, Beiname, Brief und Gerücht wandern aus dem Probenergebnis dorthin. Erst Liste der betroffenen
   Ketten erstellen (bekannt: u. a. `stummeGlocke` – entfällt ggf. durch C4, `netzdieb`, `drachenpost` je nach C1).
   🍌 **Nano Banana:** ein Szenenbild je neuer Schlussstation (3:2-Standardformat, Darstellung `ganz|nah|ohne` nach
   ADR 0032), Einbau ins Manifest.
+  *Stand 2026-12-04:* Schlussstationen für Kaltes Licht, Gefallenen Stern, Drachenpost (C1), Netzdieb (nach der
+  Brandung) und alle vier Schatzsuchen (Schlussschritt nach der Grabung); Glocke und Gruft bleiben für C4/C12. Szenenbilder
+  noch offen: vorläufige Ersatzbilder (`AUSFLUG_SZENEN_ERSATZBILD`), Bildprompts liegen beim Auftraggeber; Proben mitten
+  in Ketten siehe [Beobachtungen](beobachtungen/drachenleben-und-abenteuer.md).
 - [ ] **C4 · Glocke: erst sehen, später holen (Punkt 17).** *Entscheidung Auftraggeber 2026-12-03.* Kette
   `stummeGlocke` (`abenteuerketten.ts` ~Z. 220) und L4-Reihenfolge umbauen: Beim ersten Besuch sieht man die bereifte
   Glocke und den Fahlen, flieht aber **ohne** Glocke (kein Bannstück, kein neuer Raum). Odila (`odila`-Kette) erklärt
@@ -159,13 +208,16 @@ abschließbar und wird einzeln committet.
   Gerücht?“ lesen; Liste der Funde mit Vorschlag in `design/beobachtungen/drachenleben-und-abenteuer.md` → dem
   Auftraggeber vorlegen → nach Freigabe umschreiben. 🍌 **Nano Banana** nur, falls ein Bild statt des Textes geändert
   wird.
-- [ ] **C6 · Ranken-Probe mit statischen Ranken und Brenn-Animation (Punkt 11).** Probe `ranken`
+- [x] **C6 · Ranken-Probe mit statischen Ranken und Brenn-Animation (Punkt 11).** Probe `ranken`
   (`PROBEN_KULISSEN`, Zielschießen-Bahn `weite`, 3 Ziele): statt neu erscheinender Zielscheiben stehen die Ranken von
   Anfang an fest im Bild (als Ziele über der Kulisse `minispiele/kulisse-probe-ranken`); ein Treffer lässt die
   getroffene Ranke sichtbar verbrennen (kurze Animation: Glut, Schwärzen, Zerfallen). Kern prüfen: Zeit je Ziel/
   Reihenfolge der Ziele bei statischen Zielen; Schwelle neu messen. Die erwarteten „Zeiger-Befunde“ der
   Abschlussprüfung (einer in der Ranken-Probe) ggf. anpassen. 🖥️ **Bildserver (optional):** Rankenbüschel als
   freigestellte Einzelteile, falls gezeichnete Ranken nicht reichen.
+  *Stand 2026-12-05:* erledigt – Ranken im Canvas gezeichnet (kein Bildserver), `ZielAufstellung` `stehend` im Kern
+  (alle Ziele stehen, links nach rechts, Reihenfolge und Zeit wie bisher), Brand in drei Stufen; Schwelle unverändert
+  (Median 9), Zeiger-Befund der Ranken-Probe bleibt; Einzelheiten in `beobachtungen/wettbewerbe.md`.
 
 - [ ] **C7 · Alle Abenteuertexte auf Nachvollziehbarkeit und Logik prüfen (Nachtrag Auftraggeber 2026-12-03).**
   Ergänzt C5 (dort: Gerüchtquellen und Text-Bild-Widersprüche) um die erzählerische Logik: Wird jedes Ding, jede Figur
@@ -229,11 +281,11 @@ abschließbar und wird einzeln committet.
     „bis zur nächsten Meisterschaft“ je Disziplin, Meisterpokal, Halte, Einladungstexte der vier Festtage.
   - **Balancing:** Langzeit-Probe; Titelverlauf, Preisgeld je Jahr und Turnier-Setzliste vergleichen.
   - **Doku:** neues ADR (ändert ADR 0013, 0034 und den Termin aus C8), `systeme/wettbewerbe.md`, Katalogtexte.
-  *Erledigt 2026-12-05 ([ADR 0039](entscheidungen/0039-meisterschaften-ueber-das-jahr.md)):* `FesttagDef.meisterschaft`
+  *Erledigt 2026-12-05 ([ADR 0041](entscheidungen/0041-meisterschaften-ueber-das-jahr.md)):* `FesttagDef.meisterschaft`
   ist die Disziplin, Woche 11 heißt „Rosenfest“ und ist ein Kampfliga-Spieltag, das Kampfturnier läuft zur
   Wintersonnwende nach allen sieben Spieltagen; Meistertitel je Disziplin ein Jahr; Anschlagbrett und Kalender nennen
   die jeweilige Meisterschaft. Namen und Texte abzunehmen ([Beobachtungen](beobachtungen/wettbewerbe.md)).
-- [ ] **C10 · Besonderes Format für Schau- und Zielschieß-Meisterschaft (Nachtrag Auftraggeber 2026-12-03).**
+- [ ] **C10 · (zurückgestellt, Auftraggeber 2026-12-04: Konzepte gemeinsam erarbeiten) Besonderes Format für Schau- und Zielschieß-Meisterschaft (Nachtrag Auftraggeber 2026-12-03).**
   *Entscheidung: ja, Vorschlag im Task.* Wie Kampfturnier (K.-o., Lebenspunkte) und echtes Rennen (C8) sollen auch die
   Schau im Frühling und das Zielschießen im Herbst ein eigenes Meisterschafts-Format bekommen. Zuerst je zwei bis drei
   Vorschläge mit Aufwand ausarbeiten und dem Auftraggeber zur Wahl vorlegen (Auswahldialog), z. B. Schau: Finalrunde der
@@ -277,7 +329,7 @@ abschließbar und wird einzeln committet.
      eine Herausforderung). Als Test über Seeds und Arten festschreiben. Dabei: die 88 steht doppelt (`GRAUSCHWINGE_KAMPF`
      und fest in `gruft-begegnung`) → eine Wahrheit; der **Himmelsdrache** gewinnt selbst bei 6 gelösten nie (0 %) –
      Ursache klären (Kampfwerte der Art oder Fehler).
-  5. **Epilog-Ritual nach dem Kampf (Vorschlag, abzunehmen):** Kein Ritual vor dem Kampf (Auftraggeber 2026-12-04).
+  5. **Epilog-Ritual nach dem Kampf (Auftraggeber 2026-12-04: ja):** Kein Ritual vor dem Kampf (Auftraggeber 2026-12-04).
      Möglich wäre eine kurze Epilog-Szene nach dem Sieg: Mit der Holzkugel als siebtem Stück werden alle Bannstücke in
      der Halle des Wächters auf ihre Sockel gelegt, Odila spricht den Abschied, Grauschwinges Gebein kommt zur Ruhe
      (heute geschieht das nur im Brief). Vorher dem Auftraggeber vorlegen.

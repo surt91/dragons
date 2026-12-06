@@ -10,7 +10,7 @@ import {
   type Spielstand, abenteuerbuch, abenteuerbuchSeite, ausflugsProbe, ausruestung, beginneAusflug, besitztFundstueck, deserialisiere,
   gegenstandsAngebot, geheGeruechtNach, kartelesen, karte, kaufeGegenstand, laufenderAusflug, liesAbenteuerbuchSeite, pruefeAbenteuerbuchSeite,
   pruefeAusflugswahl, pruefeGegenstandkauf, pruefeGeruechtNachgehen, probenSchwierigkeit, quelleAlsVoraussetzung, schatzkarte, serialisiere, sichereHinweise, sichtbareInfo, szeneMoeglich,
-  trophaeenzimmer, waehleImAusflug, wahlAn, wesenZuege, ABENTEUER_IDS, type AbenteuerDef, abenteuerDef, geruechtBezuege, kettenSzenen,
+  trophaeenzimmer, waehleImAusflug, wahlAn, wesenZuege, ABENTEUER_IDS, type AbenteuerDef, abenteuerAbschnitte, abenteuerDef, geruechtBezuege, kettenSzenen,
 } from '../../src/index.ts';
 import type { AusflugErgebnisDef, AusflugSzeneDef } from '../../src/spiel/daten/ausfluege.ts';
 import { vermerkeSzene } from '../../src/spiel/ausflug.ts';
@@ -43,28 +43,33 @@ const SZENE = (id: string): AusflugSzeneDef => AUSFLUG_SZENEN.find((x) => x.id =
 // ---------------------------------------------------------------- Daten
 
 describe('Schatzsuchen als Daten', () => {
-  it('jede Schatzsuche: Schritte mit genau einer abschließenden Wahl, Grabung mit „Karte lesen“, Scheitern schließt nie ab', () => {
+  it('jede Schatzsuche: Schritte mit genau einer abschließenden Wahl, Grabung mit „Karte lesen“, Schluss bringt den Schatz, Scheitern schließt nie ab', () => {
     const funde = new Set<string>();
     for (const id of SCHATZSUCHE_IDS) {
       const def: SchatzsucheDef = SCHATZSUCHEN[id];
       expect(def.schritte.length).toBeGreaterThanOrEqual(2);
-      for (const schritt of def.schritte) {
+      for (const schritt of def.schritte.slice(0, -1)) {
         expect(schritt.wahl.filter((w) => w.ergebnis.schliesstAb)).toHaveLength(1);
+      }
+      for (const schritt of def.schritte) {
         for (const w of schritt.wahl) {
           expect(w.misslungen?.schliesstAb).toBeUndefined();
           expect(w.probe === undefined).toBe(w.misslungen === undefined);
         }
       }
-      const grabung = def.schritte.at(-1)!.wahl.find((w) => w.ergebnis.schliesstAb)!;
+      const grabung = def.schritte.at(-2)!.wahl.find((w) => w.ergebnis.schliesstAb)!;
       expect(grabung.probe).toEqual({ art: 'karte' });
+      // Der Schlussschritt folgt am selben Tag (C3): Beide Wahlen schließen ab und bringen den Schatz.
+      expect(SZENE(def.schritte.at(-2)!.id).wahl.find((w) => w.probe?.art === 'karte')!.ergebnis.folge).toBe(def.schritte.at(-1)!.id);
       // Karte lesen nur bei der Grabung; höchstens eine Probe in einer Disziplin je Schatzsuche.
       const proben = def.schritte.flatMap((s) => s.wahl.flatMap((w) => (w.probe ? [w.probe] : [])));
       expect(proben.filter((p) => p.art === 'karte')).toHaveLength(1);
       expect(proben.filter((p) => p.art === 'disziplin').length).toBeLessThanOrEqual(1);
       expect(funde.has(def.fund)).toBe(false);
       funde.add(def.fund);
-      // Die Szene der Grabung bringt das Fundstück (aus `fund`), sonst keine Szene.
-      expect(SZENE(def.schritte.at(-1)!.id).wahl.find((w) => w.probe?.art === 'karte')!.ergebnis.besonderesFundstueck).toBe(def.fund);
+      // Der Schlussschritt bringt das Fundstück (aus `fund`), sonst keine Szene.
+      expect(SZENE(def.schritte.at(-1)!.id).wahl.map((w) => w.ergebnis.besonderesFundstueck)).toEqual([def.fund, def.fund]);
+      expect(def.schritte.slice(0, -1).flatMap((x) => SZENE(x.id).wahl).some((w) => w.ergebnis.besonderesFundstueck !== undefined)).toBe(false);
     }
     // Die Vitrine kann alle Größen zeigen.
     expect(new Set([...funde].map((f) => BESONDERE_FUNDSTUECKE[f as keyof typeof BESONDERE_FUNDSTUECKE].seltenheit))).toEqual(new Set(SELTENHEITEN));
@@ -118,7 +123,9 @@ describe('Schatzsuchen als Daten', () => {
     for (let i = 0; i < def.stationen.length; i++) {
       const st = def.stationen[i]!;
       if (st.amSelbenTag) {
-        if (i > 0 && st.ziel !== def.stationen[i - 1]!.ziel) fehler.push(`${st.id}: amSelbenTag verlangt dasselbe Ziel`);
+        // Nach einer ungeordneten Gruppe (C1) folgt die Station an jedem Ziel der Gruppe, sonst am Ziel der vorigen.
+        const davor = abenteuerAbschnitte(def).find((_, k, alle) => alle[k + 1]?.[0]?.id === st.id);
+        if (davor?.length === 1 && st.ziel !== davor[0]!.ziel) fehler.push(`${st.id}: amSelbenTag verlangt dasselbe Ziel`);
         if ((st.braucht?.length ?? 0) > 0) fehler.push(`${st.id}: amSelbenTag darf keine eigene Ausrüstung verlangen`);
       }
       if (!st.wahl.some((w) => w.ergebnis.schliesstAb && w.oeffnetDurch === undefined && !w.voraussetzungen)) {
@@ -571,7 +578,7 @@ describe('Eine Schatzsuche Schritt für Schritt (Wrack in der Bucht)', () => {
     expect(s.ausfluege.geruechte).toEqual(['wrack']);
     const seite = abenteuerbuchSeite(s, 'kueste')!;
     const eintrag = seite.eintraege.find((e) => e.art === 'schatzsuche')!;
-    expect(eintrag).toMatchObject({ zustand: 'geruecht', neu: true, naechster: { ziel: 'kueste', titel: null, fehlt: ['Seil'], fehltIds: ['seil'] }, schritte: [] });
+    expect(eintrag).toMatchObject({ zustand: 'geruecht', neu: true, naechste: [{ ziel: 'kueste', titel: null, fehlt: ['Seil'], fehltIds: ['seil'] }], schritte: [] });
     // Ohne Seil kommt das Wrack nicht: am Ziel nur Alltägliches.
     expect(szeneMoeglich(SZENE('wrack-ebbe'), s.ausfluege)).toBe(false);
     // 2. Seil und Spaten beim Händler.
@@ -611,14 +618,18 @@ describe('Eine Schatzsuche Schritt für Schritt (Wrack in der Bucht)', () => {
     expect(p2.versuch).toBe(1);
     expect(p2.karte.ausgeschlossen.length).toBe(p.karte.ausgeschlossen.length + 1);
     const richtig = waehleImAusflug(g2.stand, 0, { grabung: k.schatz });
-    s = richtig.stand;
     expect(richtig.ergebnis.probe).toMatchObject({ gelungen: true });
-    expect(richtig.ergebnis.wirkungen.join(' ')).toMatch(/Messingkompass/);
+    // Am selben Tag der Schlussschritt (C3): Er bringt den Kompass.
+    expect(richtig.ergebnis.folge?.szeneId).toBe('wrack-kompass');
+    expect(besitztFundstueck(richtig.stand, 'kompass')).toBe(false);
+    const schluss = waehleImAusflug(richtig.stand, 1);
+    s = schluss.stand;
+    expect(schluss.ergebnis.wirkungen.join(' ')).toMatch(/Messingkompass/);
     expect(trophaeenzimmer(s).truhe.some((x) => x.stueck.art === 'fundstueck' && x.stueck.id === 'kompass')).toBe(true);
     // 5. Buch und Karte: abgeschlossen, mit Schatz und Finder.
     const fertig = abenteuerbuchSeite(s, 'kueste')!.eintraege.find((e) => e.art === 'schatzsuche')!;
     expect(fertig).toMatchObject({
-      zustand: 'abgeschlossen', naechster: null, funde: ['Seekarte des Kapitäns'],
+      zustand: 'abgeschlossen', naechste: [], funde: ['Seekarte des Kapitäns'],
       schatz: { id: 'kompass', seltenheit: 'selten', drachenId: a, drache: 'Asche' },
     });
     // Mit dem Wrack kennt das Gestüt die Expedition zu den Nordklippen (Teil 3); sie steht auf der Karte an der Küste.
@@ -644,7 +655,9 @@ describe('Eine Schatzsuche Schritt für Schritt (Wrack in der Bucht)', () => {
         s = naechsteSaison(s);
         const b = beginneAusflug(s, a, ziel);
         expect(def.schritte.some((x) => x.id === b.szene.szeneId)).toBe(true);
-        s = waehleImAusflug(b.stand, 0, 'allein').stand;
+        let r = waehleImAusflug(b.stand, 0, 'allein');
+        while (r.ergebnis.folge) r = waehleImAusflug(r.stand, 0, 'allein');
+        s = r.stand;
         versuche++;
       }
       expect(besitztFundstueck(s, def.fund), id).toBe(true);
@@ -668,13 +681,13 @@ describe('Ein neugieriger Spieler', () => {
           const eintraege = abenteuerbuch(s).seiten.flatMap((x) => x.eintraege);
           // Was das Buch als fehlend nennt, kauft er beim Händler.
           for (const e of eintraege) {
-            if (e.art !== 'schatzsuche' || !e.naechster) continue;
-            for (const name of e.naechster.fehlt) {
+            if (e.art !== 'schatzsuche') continue;
+            for (const name of e.naechste.flatMap((x) => x.fehlt)) {
               const g = gegenstandsAngebot(s).find((x) => x.name === name && x.grund === null);
               if (g) s = kaufeGegenstand(s, g.id);
             }
           }
-          const weiter = eintraege.flatMap((e) => (e.art === 'schatzsuche' && e.naechster && e.naechster.fehlt.length === 0 ? [e.naechster.ziel] : []));
+          const weiter = eintraege.flatMap((e) => (e.art === 'schatzsuche' ? e.naechste.filter((x) => x.fehlt.length === 0).map((x) => x.ziel) : []));
           const offen = ausflugsziele(s, a).filter((z) => z.grund === null && (abenteuerbuchSeite(s, z.id)?.mehrZuEntdecken ?? true));
           const ziel = weiter[0] ?? zufall.auswahl(offen.length > 0 ? offen : ausflugsziele(s, a).filter((z) => z.grund === null)).id;
           const b = beginneAusflug(s, a, ziel);
@@ -724,7 +737,7 @@ describe('Abenteuerbuch', () => {
     const mitGeruecht = abenteuerbuchSeite(s, 'wald')!;
     expect(mitGeruecht.eintraege[0]).toMatchObject({
       art: 'schatzsuche', id: 'koehlerin', zustand: 'geruecht', neu: true, geruechte: [GERUECHTE.koehlerin.text],
-      naechster: { ziel: 'wald', fehlt: [] },
+      naechste: [{ ziel: 'wald', fehlt: [] }],
     });
     expect(mitGeruecht.eintraege.find((e) => e.art === 'szene' && e.szeneId === 'wald-pilze')!.neu).toBe(false);
     // Ein Hinweis-Gerücht von anderswo erscheint auf der Seite der Schatzsuche.
@@ -806,13 +819,14 @@ describe('Das Horn-Abenteuer (ADR 0032)', () => {
     expect(karte(s).wolkenkamm).toMatchObject({ zustand: 'besucht', offen: true });
 
     // Tag 1: sicherer Aufbruch zu Station 1 (Wolkenwand) -> Folgeszene Station 2 (Windscharte), gescheiterte Probe.
-    const t1 = geheGeruechtNach(s, schwach.id, 'wilddrache');
+    const t1 = geheGeruechtNach(s, schwach.id, 'wilddrache', 'wolkenkamm');
     expect(t1.szene.szeneId).toBe('horn-wolkenwand');
     const r1 = waehleImAusflug(t1.stand, 0);
     expect(r1.ergebnis.folge?.szeneId).toBe('horn-windscharte');
     const p = ausflugsProbe(r1.stand, 0);
     expect(p).toMatchObject({ art: 'disziplin', kulisse: 'schlucht', disziplin: 'rennen' });
     if (!p || p.art !== 'disziplin' || p.disziplin !== 'rennen') throw new Error('Rennprobe erwartet');
+    expect(p.strecke.schrittmacher).toBe('ohne'); // Renn-Proben ohne Schrittmacher und Windschatten (C2)
     const gescheitert = waehleImAusflug(r1.stand, 0, { zeit: Math.max(p.schwelle, p.bezug.sauber) + 5 });
     expect(gescheitert.ergebnis.probe?.gelungen).toBe(false);
     expect(gescheitert.ergebnis.folge).toBeNull();
@@ -822,7 +836,7 @@ describe('Das Horn-Abenteuer (ADR 0032)', () => {
     s = naechsteSaison(gescheitert.stand);
     const wendig = fuegeTierHinzu(s, { art: 'wyvern', geschlecht: 'weiblich', entwicklung: 1, aenderung: { bindung: 60, rufname: 'Flink' } });
     s = wendig.stand;
-    const t2 = geheGeruechtNach(s, wendig.id, 'wilddrache');
+    const t2 = geheGeruechtNach(s, wendig.id, 'wilddrache', 'wolkenkamm');
     expect(t2.szene.szeneId).toBe('horn-windscharte');
     const windspalt = t2.szene.wahl.find((w) => w.index === 2);
     expect(windspalt).toMatchObject({ text: 'Durch den Windspalt gleiten', geoeffnet: 'Weil Flink wendig genug ist.' });
@@ -832,7 +846,7 @@ describe('Das Horn-Abenteuer (ADR 0032)', () => {
 
     // Tag 2: Kessel des Alten -> Prüfung -> Geschenk (Proviant noch nicht da: Wahl 1 nennt fehlende Ausrüstung).
     s = naechsteSaison(r2.stand);
-    const t3 = geheGeruechtNach(s, wendig.id, 'wilddrache');
+    const t3 = geheGeruechtNach(s, wendig.id, 'wilddrache', 'wolkenkamm');
     expect(t3.szene.szeneId).toBe('horn-kessel');
     const r3 = waehleImAusflug(t3.stand, 0);
     expect(r3.ergebnis.folge?.szeneId).toBe('horn-pruefung');
@@ -849,13 +863,13 @@ describe('Das Horn-Abenteuer (ADR 0032)', () => {
     expect(trophaeenzimmer(s).truhe.some((x) => x.stueck.art === 'fundstueck' && x.stueck.id === 'wilddrachenhorn')).toBe(true);
     const seite = abenteuerbuchSeite(s, 'wolkenkamm')!;
     expect(seite.eintraege.find((e) => e.schluessel === 'abenteuer:wilddrachenhorn')).toMatchObject({
-      art: 'abenteuer', zustand: 'abgeschlossen', naechster: null,
+      art: 'abenteuer', zustand: 'abgeschlossen', naechste: [],
       fund: { id: 'wilddrachenhorn', name: BESONDERE_FUNDSTUECKE.wilddrachenhorn.name, drache: 'Flink' },
       geoeffnet: expect.stringMatching(/wendig genug war/),
       andererWeg: expect.stringMatching(/^Ich nehme an, dass /),
     });
     expect(karte(s).wolkenkamm).toMatchObject({ zustand: 'abgeschlossen', offen: false });
-    expect(pruefeGeruechtNachgehen(s, wendig.id, 'wilddrache')).toMatch(/Ende/);
+    expect(pruefeGeruechtNachgehen(s, wendig.id, 'wilddrache', 'wolkenkamm')).toMatch(/Ende/);
   });
 
   it('Station 5 mit Proviantbeutel ist möglich und stärkt die Bindung noch mehr', () => {
@@ -910,7 +924,7 @@ describe('Das Horn-Abenteuer (ADR 0032)', () => {
     expect(briefe1[0]!.text).toContain('Bruchsteingewölbe');
 
     // Beim zweiten Bannstück erscheint der Entdeckungsbrief kein zweites Mal.
-    const r2 = waehleImAusflug(inSzene(r1.stand, a, 'laterne-licht'), 0);
+    const r2 = waehleImAusflug(inSzene(r1.stand, a, 'laterne-heimweg'), 0);
     expect(besitztFundstueck(r2.stand, 'bannstueckLaterne')).toBe(true);
     expect(r2.ergebnis.wirkungen).not.toContain('Entdeckung im Trophäenzimmer: Pforte zum alten Gewölbe');
     expect(r2.stand.post.filter((b) => b.betreff === 'Hinter der Vertäfelung: das alte Gewölbe')).toHaveLength(1);

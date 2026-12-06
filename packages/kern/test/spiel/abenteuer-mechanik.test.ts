@@ -212,11 +212,11 @@ describe('Folgeszene am selben Tag', () => {
     const { s: s0, id } = gestuet();
     let s: Spielstand = { ...s0, ausfluege: { ...s0.ausfluege, geruechte: ['gletscher'] } };
     // Station 1–2 abschließen, damit Tag 2 bei Station 3 startet.
-    const t1a = geheGeruechtNach(s, id, 'gletscher');
+    const t1a = geheGeruechtNach(s, id, 'gletscher', 'wald');
     const t1b = waehleImAusflug(t1a.stand, 0);
     s = waehleImAusflug(t1b.stand, 0).stand;
     // Tag 2: Station 3 → Folgestation 4 am selben Tag (`folge: true`); Probe scheitert → keine Grundbindung in Station 4.
-    const t2a = geheGeruechtNach({ ...s, woche: s.woche + 6 }, id, 'gletscher');
+    const t2a = geheGeruechtNach({ ...s, woche: s.woche + 6 }, id, 'gletscher', 'wald');
     expect(t2a.szene.szeneId).toBe('tp-3');
     const t2b = waehleImAusflug(t2a.stand, 0);
     expect(t2b.ergebnis.folge?.szeneId).toBe('tp-4');
@@ -227,7 +227,7 @@ describe('Folgeszene am selben Tag', () => {
     expect(gescheitert.stand.drachen[id]!.bindung).toBe(bindungVorProbe);
     expect(laufenderAusflug(gescheitert.stand)).toBeNull();
     // Neuer Tag: Station 4 beginnt als Erststation (`folge` fehlt) → volle Grundbindung des Ausflugs.
-    const t3 = geheGeruechtNach({ ...gescheitert.stand, woche: gescheitert.stand.woche + 6 }, id, 'gletscher');
+    const t3 = geheGeruechtNach({ ...gescheitert.stand, woche: gescheitert.stand.woche + 6 }, id, 'gletscher', 'wald');
     expect(t3.szene.szeneId).toBe('tp-4');
     expect(t3.stand.zuwendung.ausflug?.folge).toBeUndefined();
     const bindungNeuerTag = t3.stand.drachen[id]!.bindung;
@@ -272,10 +272,10 @@ describe('Abenteuer als Tabelle', () => {
     const { s: s0, id } = gestuet();
     let s: Spielstand = { ...s0, ausfluege: { ...s0.ausfluege, geruechte: ['gletscher'] } };
     const eintrag = (stand: Spielstand) => abenteuerbuchSeite(stand, 'wald')!.eintraege.find((e) => e.schluessel === 'abenteuer:testpass');
-    expect(eintrag(s)).toMatchObject({ art: 'abenteuer', zustand: 'geruecht', schritte: [], naechster: { ziel: 'wald', titel: null }, andererWeg: null });
+    expect(eintrag(s)).toMatchObject({ art: 'abenteuer', zustand: 'geruecht', schritte: [], naechste: [{ ziel: 'wald', titel: null }], andererWeg: null });
     expect(abenteuerbuchSeite(s, 'wald')!.eintraege[0]!.art).toBe('abenteuer');
     const tag = (stand: Spielstand, wahlen: number[]): { stand: Spielstand; szenen: string[] } => {
-      const b = geheGeruechtNach(stand, id, 'gletscher');
+      const b = geheGeruechtNach(stand, id, 'gletscher', 'wald');
       const szenen = [b.szene.szeneId];
       let x = b.stand;
       for (const wahl of wahlen) {
@@ -291,7 +291,7 @@ describe('Abenteuer als Tabelle', () => {
     // Tag 1: Stationen 1–2, die erste Station kommt mit Vorrang.
     const t1 = tag(s, [0, 0]);
     expect(t1.szenen).toEqual(['tp-1', 'tp-2']);
-    expect(eintrag(t1.stand)).toMatchObject({ zustand: 'erlebt', naechster: { ziel: 'wald', titel: null } });
+    expect(eintrag(t1.stand)).toMatchObject({ zustand: 'erlebt', naechste: [{ ziel: 'wald', titel: null }] });
     const e1 = eintrag(t1.stand);
     expect(e1?.art === 'abenteuer' && e1.schritte.map((x) => x.szeneId)).toEqual(['tp-1', 'tp-2']);
     // Tag 2: Station 3, dann Rückzieher in Station 4 – der Tag endet.
@@ -302,7 +302,7 @@ describe('Abenteuer als Tabelle', () => {
     s = { ...t2.stand, woche: t2.stand.woche + 6 };
     const t3 = tag(s, [0, 1]);
     expect(t3.szenen).toEqual(['tp-4', 'tp-5']);
-    expect(eintrag(t3.stand)).toMatchObject({ zustand: 'abgeschlossen', naechster: null, andererWeg: expect.stringMatching(/^Ich nehme an, dass ein mutiger Drache/) });
+    expect(eintrag(t3.stand)).toMatchObject({ zustand: 'abgeschlossen', naechste: [], andererWeg: expect.stringMatching(/^Ich nehme an, dass ein mutiger Drache/) });
     expect(abenteuerbuchSeite(t3.stand, 'wald')!.eintraege.find((e) => e.art === 'abenteuer')).toBeDefined();
   });
 
@@ -322,7 +322,7 @@ describe('Abenteuer als Tabelle', () => {
     // Schatzsuche (nächster Schritt + fehlende Ausrüstung) und Expedition (fehlt + Werkbank) liefern fertige Texte
     const mitGeruechten: Spielstand = { ...s0, ausfluege: { ...s0.ausfluege, geruechte: ['wrack', 'gletscher'] } };
     expect(abenteuerbuchSeite(mitGeruechten, 'kueste')!.eintraege.find((e) => e.art === 'schatzsuche')).toMatchObject({
-      naechster: { text: 'Ich vermute, die Spur führt weiter: Küste.', fehltText: 'Dafür fehlt mir noch: Seil.' },
+      naechste: [{ text: 'Ich vermute, die Spur führt weiter: Küste.', fehltText: 'Dafür fehlt mir noch: Seil.' }],
     });
     expect(abenteuerbuchSeite(mitGeruechten, 'wolkenkamm')!.eintraege.find((e) => e.art === 'expedition')).toMatchObject({
       fehltText: expect.stringMatching(/^Mir fehlt noch: .*Fernrohr/),

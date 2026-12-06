@@ -266,6 +266,8 @@ export const ABENTEUER_TEXTE = {
   mehrZuEntdecken: 'Ich denke, hier gibt es noch mehr zu entdecken.',
   /** Weitere Anmerkungen des Buchautors auf einer Seite (Platzhalter `{ort}`, `{liste}`). */
   spurFuehrt: 'Ich vermute, die Spur führt weiter: {ort}.',
+  /** Mehrere offene Ziele zugleich (ungeordnete Gruppe, C1). */
+  spurenFuehren: 'Ich vermute, die Spur führt an mehrere Orte zugleich: {orte}.',
   dafuerFehlt: 'Dafür fehlt mir noch: {liste}.',
   mirFehlt: 'Mir fehlt noch: {liste}.',
   werkbankLiesse: 'An der Werkbank ließe sich anfertigen: {liste}',
@@ -274,6 +276,8 @@ export const ABENTEUER_TEXTE = {
   geruechtUnbekannt: 'Davon hat das Gestüt noch nichts gehört.',
   geruechtErledigt: 'Diesem Gerücht seid ihr schon bis zum Ende nachgegangen.',
   geruechtNochNicht: 'Diese Spur führt erst später weiter.',
+  /** Das Gerücht führt weiter, aber nicht an dieses Ziel (C1). */
+  geruechtAnderswo: 'Diese Spur führt an einen anderen Ort.',
   geruechtExpedition: 'Diesem Gerücht geht man auf einer Expedition nach.',
   geruechtHinweis: 'Dieses Gerücht hilft erst beim Karte lesen.',
   fehltEuch: 'Dafür fehlt euch:',

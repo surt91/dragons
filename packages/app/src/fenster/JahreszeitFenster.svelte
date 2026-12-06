@@ -1,8 +1,8 @@
 <!--
   Plan der Jahreszeit (Wandkalender, Schiefertafel, Leiste, Taste J; öffnet sich beim Halt zu Beginn jeder Jahreszeit):
-  die fünf Schwerpunkte der Zuwendung – je Drache und Tätigkeit (Training je Disziplin, Pflegen, Spielen) mit
-  + und − verteilt –, Hinweise auf frei gewordene Schwerpunkte, die besonderen Tage der Jahreszeit und die Bestätigung.
-  Die Schwerpunkte wirken jede Woche, bis man sie umstellt. Futter- und Trainingspläne bleiben eigene Fenster.
+  die fünf Schwerpunkte der Zuwendung – je Drache und Tätigkeit (Pflegen, Spielen; ADR 0037) mit + und − verteilt –,
+  Hinweise auf frei gewordene Schwerpunkte, die besonderen Tage der Jahreszeit und die Bestätigung. Die Schwerpunkte
+  wirken jede Woche, bis man sie umstellt. Futterpläne und Training (ADR 0039) haben eigene Fenster.
 -->
 <script lang="ts">
   import {

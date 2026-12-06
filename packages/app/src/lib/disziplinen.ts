@@ -5,7 +5,7 @@
  * Was nur einen Raum betrifft (Aushang in der Stadt, gemalte Pokale im Kontor), steht im Raum.
  */
 import {
-  ARTIKEL, DISZIPLIN, DISZIPLINEN, DISZIPLIN_NAMEN, type Disziplin, type Festtag, STRECKENPROFILE, TRAINING, ZIELBAHNEN,
+  ARTIKEL, DISZIPLIN, DISZIPLINEN, DISZIPLIN_NAMEN, type Disziplin, type Festtag, STRECKENPROFILE, TRAINING, ZIELBAHNEN, erfahrungsStufe,
 } from '@drachen/kern';
 import type { InfoSchluessel } from './katalog.ts';
 import { attributName } from './texte.ts';
@@ -75,7 +75,11 @@ export function meisterschaftName(f: Pick<Festtag, 'meisterschaft'>): string | n
   return f.meisterschaft ? DISZIPLIN[f.meisterschaft].meisterschaft : null;
 }
 
-/** Erfahrung je Disziplin: „Schau 12, Rennen 30, Zielschießen 0“. */
+/**
+ * Erfahrung je Disziplin als Stufe (B6): „Rennen erfahren, Schau geübt“, stärkste zuerst; Disziplinen, in denen er noch
+ * Neuling ist, fallen weg. Ganz ohne Erfahrung: „überall Neuling“.
+ */
 export function erfahrungText(erfahrung: Readonly<Record<Disziplin, number>>): string {
-  return DISZIPLINEN.map((d) => `${DISZIPLIN_NAMEN[d]} ${erfahrung[d]}`).join(', ');
+  const mit = [...DISZIPLINEN].sort((a, b) => erfahrung[b] - erfahrung[a]).map((d) => ({ d, s: erfahrungsStufe(erfahrung[d]) })).filter((x) => x.s.stufe > 0);
+  return mit.length > 0 ? mit.map((x) => `${DISZIPLIN_NAMEN[x.d]} ${x.s.name.toLowerCase()}`).join(', ') : `überall ${erfahrungsStufe(0).name}`;
 }

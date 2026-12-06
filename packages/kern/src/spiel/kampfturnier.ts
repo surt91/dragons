@@ -1,5 +1,5 @@
 /**
- * K.-o.-Kampfturnier zur Kampfmeisterschaft (ADR 0034, ADR 0036, ADR 0039: Wintersonnwende): acht Starter aus der Ligatabelle,
+ * K.-o.-Kampfturnier zur Kampfmeisterschaft (ADR 0034, ADR 0036, ADR 0041: Wintersonnwende): acht Starter aus der Ligatabelle,
  * Baum über Viertelfinale, Halbfinale und Finale, neutral im K.-o.-Kampfmodus mit voller Kraft und vollen LP je Runde.
  *
  * Reine Rechnungen auf Turnierständen; Nennung, Start-Lebenszyklus und Auswertung bleiben in `wettbewerb.ts` (streng

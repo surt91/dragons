@@ -356,7 +356,7 @@ export const VORLIEBEN_PRAEGUNG = {
 export const ERFAHRUNG = {
   max: 100,
   /** Basiswert · (1 + bonus · Erfahrung/100). */
-  bonus: 0.08,
+  bonus: 0.15,
   /** Zuwachs je Start; abnehmend mit (1 − Erfahrung/100). */
   jeStart: 3,
   /** Zusätzlich nach Platz 1, 2, 3. */
@@ -365,6 +365,18 @@ export const ERFAHRUNG = {
   obereHaelfte: 1,
   jeTrainingswoche: 0.4,
 } as const;
+
+/**
+ * Erfahrungsstufen je Disziplin (B6, abzunehmen): ab welcher Erfahrung (0–100) ein Drache wie gilt. Die Wirkung bleibt
+ * stetig (`ERFAHRUNG.bonus`); die Stufe benennt sie und schreibt beim Aufstieg ins Lebensbuch.
+ */
+export const ERFAHRUNGS_STUFEN = [
+  { ab: 0, name: 'Neuling' },
+  { ab: 10, name: 'Geübt' },
+  { ab: 25, name: 'Erfahren' },
+  { ab: 45, name: 'Routiniert' },
+  { ab: 70, name: 'Souverän' },
+] as const satisfies readonly { readonly ab: number; readonly name: string }[];
 
 // ---------------------------------------------------------------- Lebensdauer und Leistungskurve
 

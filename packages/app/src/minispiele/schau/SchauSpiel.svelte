@@ -286,7 +286,7 @@
   {schleife}
   minispiel="schau"
   beschreibung="Ringvorführung. Leertaste im Takt drücken, in Präsentationen 1 bis 3 wählen, Escape pausiert."
-  bild="Schauring mit {programm.richter.name} am Pult; unten die Taktleiste mit herannahenden Pfotenabdrücken."
+  bild="Schauring mit {programm.richter.name} am Pult; unten die Taktleiste mit herannahenden Krallenabdrücken."
   {ansage}
   bind:leinwand={canvas}
   mauszeiger="var(--zeiger-benutzen)"

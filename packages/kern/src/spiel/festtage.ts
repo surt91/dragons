@@ -2,7 +2,7 @@
  * Saisonkalender (ADR 0013, ADR 0037): acht Festtage je Jahr, an jedem Festtag je Liga eine Schau (alle Arten und
  * Mischlinge), Flug- und Bodenrennen (ADR 0017) auf derselben Strecke, ein Zielschießen (ADR 0018) auf der Zielbahn
  * des Festtags sowie der Kampf (7 Spieltage der Kampfliga, K.-o.-Kampfturnier zur Kampfmeisterschaft). Je Disziplin
- * ist ein Festtag im Jahr ihre Meisterschaft (`FesttagDef.meisterschaft`, ADR 0039).
+ * ist ein Festtag im Jahr ihre Meisterschaft (`FesttagDef.meisterschaft`, ADR 0041).
  * Alles ist eine reine Funktion der Woche – der Kalender steht im Spielstand nicht.
  *
  * Für das Anschlagbrett und die Vorschau:
@@ -41,7 +41,7 @@ export interface Veranstaltung {
   readonly rufMindestens: number;
   /** Festtag, z. B. „J1-W2“. */
   readonly festtag: string;
-  /** Meisterschaft dieser Disziplin (ADR 0039): höheres Preisgeld, Meistertitel für den Sieger. */
+  /** Meisterschaft dieser Disziplin (ADR 0041): höheres Preisgeld, Meistertitel für den Sieger. */
   readonly meisterschaft: boolean;
 }
 
@@ -53,7 +53,7 @@ export interface Festtag {
   readonly wocheImJahr: number;
   readonly jahreszeit: Jahreszeit;
   readonly name: string;
-  /** Disziplin, deren Meisterschaft an diesem Festtag läuft (ADR 0039), sonst `null`. */
+  /** Disziplin, deren Meisterschaft an diesem Festtag läuft (ADR 0041), sonst `null`. */
   readonly meisterschaft: Disziplin | null;
   readonly strecke: Streckenprofil;
   /** Zielbahn des Zielschießens an diesem Festtag. */
@@ -196,7 +196,7 @@ export function festtag(id: string): Festtag {
 }
 
 /**
- * Woche im Jahr der Meisterschaft einer Disziplin (ADR 0039). Je Disziplin gibt es genau einen solchen Festtag
+ * Woche im Jahr der Meisterschaft einer Disziplin (ADR 0041). Je Disziplin gibt es genau einen solchen Festtag
  * (Test „jede Disziplin genau eine Meisterschaft im Jahr“).
  */
 export function meisterschaftsWoche(disziplin: Disziplin): number {

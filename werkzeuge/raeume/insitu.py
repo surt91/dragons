@@ -852,6 +852,16 @@ AUFTRAEGE: dict[str, dict] = {
          "long wooden judges' bench with a carved front panel. The meadow to the left and to the right stays "
          "empty."),
     )},
+    # Trainingstafel (Spieltest 10, B2, Auftraggeber 2026-12-04): freistehende Schiefertafel vorn am Weg zwischen
+    # Flugparcours und Schießstand (Anker `trainingstafel`, Fuß x 1430, y 875), zwischen den Coach-Plätzen 1310 und
+    # 1550; leer, die Kreideschrift setzt die App (wie `stall-schiefertafel`).
+    "tp-trainingstafel": {"hg": "trainingsplatz/trainingsplatz", "rahmen": (1365, 700, 1495, 875), "zoom": 1.5,
+                          "raum": _TRAININGSPLATZ, "was": "a slate board on a wooden stand", "kurz": "slate board",
+                          "desc": ("a freestanding blank slate board for a training plan, standing on the sandy path: "
+                                   "a dark grey slate in a plain light wooden frame, mounted upright between two "
+                                   "sturdy wooden legs set into the ground, about as high as a man's chest, seen "
+                                   "straight from the front. The slate is completely empty; no chalk, no letters, "
+                                   "no numbers, no symbols." + KEIN_TEXT)},
     # Trainingsplatz auf der Übersicht (hof-sommer, Bildpixel = Kern-x + 344): Anker trainingsplatz (Fuß x 320,
     # y 565, b 210) auf der freien Wiese links vom Kontor, unter dem Labor; deckt dort nur Busch und Stein
     "hof-trainingsplatz": {"hg": "hof/hof-sommer", "rahmen": (559, 450, 769, 565), "zoom": 3, "raum": _HOF,

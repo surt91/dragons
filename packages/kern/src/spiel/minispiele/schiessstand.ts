@@ -5,8 +5,8 @@
  * fliegt auf derselben Bahn dorthin (`flugpunkt`), und getroffen ist, was im gezeichneten Umriss liegt (`imZiel`).
  *
  * Der Drache steht vorn links am Stand; die Ziele stehen in der Tiefe der Bahn (perspektivisch kleiner, je weiter).
- * Es steht immer nur das Ziel, das dran ist (`aufgestellt`): Es klappt beim Schwenk hoch, das vorige vorher weg. So
- * überdecken sich Ziele nie. Je Ziel ein Schuss: Der Drache schwenkt zum Ziel, der Spieler zielt, hält zum Aufladen
+ * Im Wettbewerb steht immer nur das Ziel, das dran ist (`aufgestellt`): Es klappt beim Schwenk hoch, das vorige vorher
+ * weg. So überdecken sich Ziele nie. Stehende Ziele (Ranken-Probe) stehen alle zugleich, nebeneinander aufgereiht. Je Ziel ein Schuss: Der Drache schwenkt zum Ziel, der Spieler zielt, hält zum Aufladen
  * und lässt los. Das erste Ziel ist ein ruhiger Auftakt mit mehr Zeit.
  * - Die **Hand wackelt** um den Zielpunkt; Ausschlag und Tempo kommen aus der Führung des Drachen (Präzision,
  *   Gelassenheit). Wer im ruhigen Moment loslässt, trifft die Mitte.
@@ -383,10 +383,20 @@ export function flugzeit(s: Stand, i: number): number {
 }
 
 /**
- * Welche Ziele gerade stehen und wie weit sie aufgestellt sind (0 liegt flach, 1 steht): Beim Schwenk klappt das
- * vorige Ziel weg, danach das neue hoch. Es steht nie mehr als ein Ziel ganz oder teilweise.
+ * Welche Ziele gerade stehen und wie weit sie aufgestellt sind (0 liegt flach, 1 steht). Nacheinander: Beim Schwenk
+ * klappt das vorige Ziel weg, danach das neue hoch; es steht nie mehr als ein Ziel ganz oder teilweise. Stehend: alle
+ * Ziele stehen die ganze Zeit (`zieleAufstellen` hält sie auseinander).
  */
 export function aufgestellt(s: Stand, z: Zustand): { ziel: number; hoehe: number }[] {
+  const aufstellung = s.aufgabe.aufstellung;
+  switch (aufstellung) {
+    case 'nacheinander': return nacheinanderAufgestellt(s, z);
+    case 'stehend': return s.lagen.map((_, ziel) => ({ ziel, hoehe: 1 }));
+    default: return aufstellung satisfies never;
+  }
+}
+
+function nacheinanderAufgestellt(s: Stand, z: Zustand): { ziel: number; hoehe: number }[] {
   if (z.phase === 'fertig') return z.ziel > 0 ? [{ ziel: Math.min(z.ziel, s.lagen.length) - 1, hoehe: 1 }] : [];
   if (z.phase !== 'schwenk') return [{ ziel: z.ziel, hoehe: 1 }];
   const u = auf01((z.t - z.phaseSeit) / Math.max(0.05, s.aufgabe.fuehrung.schwenkzeit));

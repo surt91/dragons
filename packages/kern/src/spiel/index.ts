@@ -18,7 +18,7 @@ export {
   type WettbewerbsmodusDef, WETTBEWERBSMODUS, TURNIERRUNDEN, TURNIERRUNDE, TURNIER_PAARUNGEN, type Turnierrunde,
 } from './daten/wettbewerb.ts';
 export {
-  RENNLAUF, RENNSTRECKEN, RENN_WELT_HOEHE, SCHIESSSTAND, SCHIESSSTAND_BREITE, SCHIESSSTAND_HOEHE, SCHUSS_PUNKTE, BAHN_REGEL, KRUG_LADUNG,
+  RENNLAUF, RENNSTRECKEN, RENN_WELT_HOEHE, SCHRITTMACHER, type Schrittmacher, type ZielAufstellung, STEHENDE_ZIELE, SCHIESSSTAND, SCHIESSSTAND_BREITE, SCHIESSSTAND_HOEHE, SCHUSS_PUNKTE, BAHN_REGEL, KRUG_LADUNG,
   KRUG_BAUCH, FUEHRUNG, KEINE_HANDHABUNG, type Handhabung, type ZielForm, type BahnRegel, type RennstreckeDef,
   PROBEN_KULISSEN, GRAUSCHWINGE_KAMPF, PROBE, KARTE_LESEN, KARTE_LESEN_GRUENDE, GELAENDE, LANDMARKEN, HIMMELSRICHTUNGEN, type ProbenKulisse,
   type ProbenAufgabeDef, type ProbenDisziplin, type GelaendeId, type LandmarkeId, type Himmelsrichtung, type HinweisArt, type KartenDef,
@@ -55,7 +55,7 @@ export {
 } from './daten/arten.ts';
 export {
   BINDUNG, BINDUNGSSTUFEN, STIMMUNG, STIMMUNGEN, SCHWERPUNKTE_JE_JAHRESZEIT, TAETIGKEITEN, ZUWENDUNG, COACH_TRAINING_JE_SKILL,
-  EIGENHEITEN, EIGENHEIT_WIRKUNG, BESCHAEFTIGUNGEN, ERFAHRUNG, LEBEN, VORLIEBEN_ERBGANG, VORLIEBEN_PRAEGUNG,
+  EIGENHEITEN, EIGENHEIT_WIRKUNG, BESCHAEFTIGUNGEN, ERFAHRUNG, ERFAHRUNGS_STUFEN, LEBEN, VORLIEBEN_ERBGANG, VORLIEBEN_PRAEGUNG,
   type BindungsstufeDef, type StimmungDef, type TaetigkeitDef, type EigenheitDef, BLESSUR, BLESSUR_TEXTE, LEBENSBUCH_ARCHIV,
 } from './daten/drachenleben.ts';
 export { anwesendeTieraerztin, blessurChance, koBlessurChance, blessurWochen, ziehBlessur, ziehKoBlessur, mitBlessur } from './blessur.ts';
@@ -77,7 +77,7 @@ export {
   type SchatzsucheDef, type SchatzsucheId, type SchatzsucheSchritt, type HinweisQuelle, type SzenenKette, type KettenInfo,
 } from './daten/schatzsuchen.ts';
 export {
-  ABENTEUER, ABENTEUER_IDS, abenteuerDef, abenteuerSzenen, type AbenteuerDef, type AbenteuerId, type AbenteuerStation,
+  ABENTEUER, ABENTEUER_IDS, abenteuerAbschnitte, abenteuerDef, abenteuerSzenen, type AbenteuerDef, type AbenteuerId, type AbenteuerStation,
 } from './daten/abenteuerketten.ts';
 export {
   REZEPTE, REZEPT_IDS, WERKBANK_TEXTE, WERKBANK_SZENEN, type RezeptDef, type RezeptId, type RezeptErgebnis,
@@ -159,7 +159,7 @@ export {
   type BesondereTage, type TagErgebnis, type TechnikInfo, type TechnikLernart,
 } from './besondere-tage.ts';
 export {
-  GEGNER_FUEHRUNGEN, GEGNER_FUEHRUNG_NAMEN, trainingsplatz, disziplinenDerAnlage, meistertechnikenDerAnlage, uebungsziele, pruefeUebungslauf, pruefeUebenden, uebungsgegner, uebungslauf, uebungsErgebnis,
+  GEGNER_FUEHRUNGEN, GEGNER_FUEHRUNG_NAMEN, trainingsplatz, trainingsstand, type TrainingsZeile, disziplinenDerAnlage, meistertechnikenDerAnlage, uebungsziele, pruefeUebungslauf, pruefeUebenden, uebungsgegner, uebungslauf, uebungsErgebnis,
   pruefeLehrauftrag, beginneLehrauftrag, pruefeLehrauftragAbbruch, brecheLehrauftragAb, lehrauftraege,
   type Trainingsplatz, type AnlagenInfo, type GegnerFuehrung, type Uebungsziel, type Uebungslauf, type Uebungsergebnis, type LehrauftragInfo,
 } from './trainingsplatz.ts';
@@ -221,12 +221,14 @@ export {
 } from './eier.ts';
 export {
   bindungsstufe, bindungsstufeDef, stimmungDef, hatEigenheit, verborgenes, benenneDrache, pruefeName,
-  schickeInRuhestand, pruefeRuhestand, ahnengalerie, abschiedInfo, type AbschiedInfo, erfahrungsFaktor, istGepraegt, wesenZuege, beinameVon, staerksterWesenszug, type Verborgenes,
+  schickeInRuhestand, pruefeRuhestand, ahnengalerie, abschiedInfo, type AbschiedInfo, erfahrungsFaktor, erfahrungsStufe, mitErfahrung, type ErfahrungsStufe, istGepraegt, wesenZuege, beinameVon, staerksterWesenszug, type Verborgenes,
 } from './drachenleben.ts';
+export { laufbahn, type Laufbahn, type LaufbahnDisziplin } from './laufbahn.ts';
 export { markiereGelesen, markiereAlleGelesen, ungelesenePost, raeumeEinladungenAuf, briefAnrede, briefTon, ABSENDER } from './post.ts';
 export { POST_MAX, ZEITRAUM_BRIEFE_MAX, EINLADUNG_AUFBEWAHREN_WOCHEN, BRIEF_ANREDE, BRIEF_TON, AMTLICHER_GRUSS, type BriefAnredeArt } from './daten/post.ts';
 export {
   versorgung, legePlanAn, aenderePlan, weisePlanZu, setzeStandardplan, entfernePlan, trainingsFaktor,
+  trainingsDisziplin, anlagenGrund, pruefeTrainingswahl, waehleTraining,
   type Versorgung, type PlanEingabe,
 } from './aufzucht.ts';
 export {
@@ -259,7 +261,7 @@ export {
   turnierStatusImJahr, turnierRangliste,
 } from './kampfturnier.ts';
 export {
-  zielfuehrung, zielwind, zielscheiben, type Zielschiessaufgabe, type Zielfuehrung, type Zielwind, type Zielscheibe,
+  zielfuehrung, zielwind, zielscheiben, zieleAufstellen, type Zielschiessaufgabe, type Zielfuehrung, type Zielwind, type Zielscheibe,
 } from './zielschiessen.ts';
 export { archiviereDrachen, verdichteLebensbuch } from './archiv.ts';
 export { titelName, hatTitel, gleicherTitel, goldenerTitel } from './titel.ts';
@@ -277,7 +279,7 @@ export {
 } from './wettbewerb-anzeige.ts';
 export {
   trophaeen, type Trophaee, type TrophaeenArt,
-  championtitel, trophaeenGroesse, trophaeenHerkunft, preiseAmFesttag, preiseDerEhrung, ehrentitel, type TrophaeenGewinn, type Preis,
+  championtitel, trophaeenGroesse, trophaeenHerkunft, trophaeenAnlass, preiseAmFesttag, preiseDerEhrung, ehrentitel, type TrophaeenGewinn, type Preis,
 } from './trophaeen.ts';
 export {
   trophaeenzimmer, zimmerMasse, ausstellbareStuecke, darfAnOrt, erinnerungen, groessteErfolge, wandstuecke, moeglicheLagen, moeglicheEhrenplaetze, moeglicheWandplaetze, hatEhrentitel,

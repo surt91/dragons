@@ -4,7 +4,7 @@
  */
 import {
   BESONDERE_FUNDSTUECKE, type AusstellstueckInfo, type Besitzstueck, type Disziplin, type ErinnerungInfo, type ErinnerungsArt,
-  type FundstueckDef, type Liga, type Seltenheit, type Trophaee, type TrophaeenArt,
+  type FundstueckDef, type Liga, type Seltenheit, type Spielstand, type Trophaee, type TrophaeenArt, trophaeenAnlass,
 } from '@drachen/kern';
 import { ausflugSzeneBild } from './ausfluege.ts';
 import { bild, gibtBild } from './bilder.ts';
@@ -107,6 +107,18 @@ export function stueckText(s: AusstellstueckInfo): string {
   switch (s.art) {
     case 'trophaee': return s.trophaee.anzahl > 1 ? `${s.name}: ${s.trophaee.anzahl}-mal gewonnen` : s.name;
     case 'fundstueck': return s.name;
+    default: return s satisfies never;
+  }
+}
+
+/** Name eines Stücks mit seinem Anlass (Veranstaltung, Jahr, Drache) für Hotspots: wofür die Trophäe steht. */
+export function stueckBeschreibung(stand: Spielstand, s: AusstellstueckInfo): string {
+  switch (s.art) {
+    case 'trophaee': {
+      const anlass = trophaeenAnlass(stand, s.trophaee);
+      return anlass ? `${stueckText(s)} · ${anlass}` : stueckText(s);
+    }
+    case 'fundstueck': return stueckText(s);
     default: return s satisfies never;
   }
 }

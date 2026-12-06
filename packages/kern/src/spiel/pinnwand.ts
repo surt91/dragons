@@ -124,9 +124,10 @@ function ausDemBuch(stand: Spielstand, art: 'geruecht' | 'schatzsuche' | 'expedi
         case 'schatzsuche': case 'abenteuer': {
           const hier = SCHATZSUCHE_ART[e.zustand];
           if (hier === null || hier !== art) break;
-          const n = e.naechster;
-          const zeilen = n
-            ? [text(PINNWAND_TEXTE.ort[hier], { ort: ortName(n.ziel) }), ...(n.fehlt.length > 0 ? [text(PINNWAND_TEXTE.fehlt, { liste: n.fehlt.join(', ') })] : [])]
+          // Bei einer ungeordneten Gruppe (C1) alle offenen Orte in einer Zeile, die fehlende Ausrüstung zusammen.
+          const fehlt = [...new Set(e.naechste.flatMap((n) => n.fehlt))];
+          const zeilen = e.naechste.length > 0
+            ? [text(PINNWAND_TEXTE.ort[hier], { ort: e.naechste.map((n) => ortName(n.ziel)).join(', ') }), ...(fehlt.length > 0 ? [text(PINNWAND_TEXTE.fehlt, { liste: fehlt.join(', ') })] : [])]
             : [PINNWAND_TEXTE.spurOffen];
           liste.push({ art, schluessel: e.schluessel, signatur: e.signatur, frist: null, titel: e.name, zeilen, ziel });
           break;

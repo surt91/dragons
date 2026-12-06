@@ -1,5 +1,5 @@
 import {
-  type AllelId, type ArtId, type Drache, type Geschlecht, type LocusId, type Schwerpunkt, type Spielstand, beendeWoche, brutdauer,
+  type AllelId, type AnlageId, type ArtId, type Drache, type Geschlecht, type LocusId, type Schwerpunkt, type Spielstand, beendeWoche, brutdauer,
   erzeugeZufall, neuesSpiel, setzeZuwendung, stellwerte, trageEin,
 } from '../../src/index.ts';
 import { erzeugeWildDrache } from '../../src/spiel/erzeugung.ts';
@@ -95,4 +95,9 @@ export function tiefFrieren<T>(x: T): T {
     for (const v of Object.values(x)) tiefFrieren(v);
   }
   return x;
+}
+
+/** Eine Anlage des Trainingsplatzes auf mindestens dieser Stufe, ohne Kosten: Ohne sie lässt sich ihre Disziplin nicht trainieren (ADR 0039). */
+export function mitAnlage(stand: Spielstand, anlage: AnlageId, stufe = 1): Spielstand {
+  return { ...stand, gebaeude: { ...stand.gebaeude, [anlage]: Math.max(stufe, stand.gebaeude[anlage]) } };
 }

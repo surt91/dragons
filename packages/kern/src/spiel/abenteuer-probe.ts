@@ -44,7 +44,7 @@ import { aufgabenSeed, alsLeistung, ergebnisBeiP, schiessbezug } from './wettbew
 import {
   basiswert, direktesErgebnis, korridorEinfluesse, rennwert, startFahrwerte, startZielwerte, verschiebung,
 } from './wettbewerb-wertung.ts';
-import { type Zielschiessaufgabe, zielfuehrung, zielscheiben, zielwind } from './zielschiessen.ts';
+import { type Zielschiessaufgabe, zieleAufstellen, zielfuehrung, zielscheiben, zielwind } from './zielschiessen.ts';
 import { type Drache, type Spielstand, Spielfehler } from './typen.ts';
 
 // ---------------------------------------------------------------- Typen
@@ -185,9 +185,12 @@ function probenVeranstaltung(stand: Spielstand, d: Drache, kennung: string, def:
   }
 }
 
-/** Die ersten Sekunden einer Strecke: wie `erzeugeStrecke`, das letzte Tor anderthalb Sekunden vor dem Ziel. */
+/**
+ * Die ersten Sekunden einer Strecke: wie `erzeugeStrecke`, das letzte Tor anderthalb Sekunden vor dem Ziel; ohne
+ * Schrittmacher (`PROBE.schrittmacher`), auch für die Bezugsläufe und damit für die Schwelle.
+ */
 function kurzeStrecke(seed: number, def: Extract<ProbenAufgabeDef, { disziplin: 'rennen' }>): Strecke {
-  const voll = erzeugeStrecke(seed, def.strecke);
+  const voll = erzeugeStrecke(seed, def.strecke, PROBE.schrittmacher);
   const v = RENNLAUF.bezugsTempo;
   const laenge = Math.min(voll.laenge, v * def.dauer);
   return { ...voll, laenge, tore: voll.tore.filter((t) => t.x < laenge - v * 1.5), thermiken: voll.thermiken.filter((t) => t.x1 < laenge) };
@@ -231,7 +234,10 @@ function disziplinProbe(stand: Spielstand, lage: ProbenLage, kulisse: ProbenKuli
       return { ...gemeinsam, disziplin: 'rennen', strecke, fahrwerte: fw, bezug, schwelle, einschaetzung: einschaetzung('rennen', allein, schwelle) };
     }
     case 'zielschiessen': {
-      const voll = { bahn: def.zielbahn, ziele: zielscheiben(seed, v).slice(0, def.ziele), wind: zielwind(seed, v) };
+      const voll = {
+        bahn: def.zielbahn, aufstellung: def.aufstellung, ziele: zieleAufstellen(zielscheiben(seed, v).slice(0, def.ziele), def.aufstellung),
+        wind: zielwind(seed, v),
+      };
       const aufgabe: Zielschiessaufgabe = { ...voll, fuehrung: zielfuehrung(startZielwerte(basis, d, stand.woche, o), basis.handhabung) };
       const standSeed = aufgabenSeed(stand.zufall.seed, `${kennung}-schuetze`);
       const bezug = schiessbezug(aufgabe, standSeed);

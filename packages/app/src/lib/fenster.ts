@@ -21,7 +21,7 @@ export function istRaum(id: string): id is RaumId {
   return (RAUM_IDS as readonly string[]).includes(id);
 }
 
-export type SteckbriefReiter = 'steckbrief' | 'lebensbuch' | 'gene' | 'abstammung';
+export type SteckbriefReiter = 'steckbrief' | 'laufbahn' | 'lebensbuch' | 'gene' | 'abstammung';
 
 /** Reiter der Drachenhändlerin. */
 export const HAENDLER_REITER = ['kaufen', 'verkaufen'] as const;
@@ -157,6 +157,7 @@ export type FensterAuftrag =
   | { art: 'pinnwand' }
   /** Aktenschrank im Kontor (ADR 0030): die Dossiers der Rivalen, denen das Gestüt begegnet ist. */
   | { art: 'aktenschrank' }
+  | { art: 'training' }
   | { art: 'sonnenwiese' }
   | { art: 'menue' }
   | { art: 'einstieg' }
@@ -194,7 +195,7 @@ const WEGKLICKBAR: { readonly [A in FensterArt]: boolean } = {
   // der Übungslauf hat keine Folgen und lässt sich jederzeit beenden
   uebungslauf: true,
   ergebnis: true, preisverleihung: true, post: true, brief: true, kalender: true, einraeumen: true, truhe: true, schubladenschrank: true,
-  erinnerung: true, wandstueck: true, stueck: true, finanzen: true, notizbuch: true, rivale: true, rivalenVorstellung: true, pinnwand: true, aktenschrank: true, sonnenwiese: true,
+  erinnerung: true, wandstueck: true, stueck: true, finanzen: true, notizbuch: true, rivale: true, rivalenVorstellung: true, pinnwand: true, aktenschrank: true, training: true, sonnenwiese: true,
   menue: true, einstieg: true,
   // Gründen ohne Siegel: Beim ersten Start geht es klassisch weiter, sonst bleibt der laufende Stand
   gruenden: true,
@@ -345,6 +346,7 @@ const KURZTEXT: { readonly [A in FensterArt]: KurztextLeser<A> } = {
   rivalenVorstellung: (wert) => (istRivaleId(wert) ? { art: 'rivalenVorstellung', rivaleId: wert } : null),
   pinnwand: nurArt('pinnwand'),
   aktenschrank: nurArt('aktenschrank'),
+  training: nurArt('training'),
   sonnenwiese: nurArt('sonnenwiese'),
   menue: nurArt('menue'),
   einstieg: nurArt('einstieg'),

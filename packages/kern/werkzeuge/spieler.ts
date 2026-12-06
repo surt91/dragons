@@ -54,8 +54,8 @@ import {
   pruefeKauf, pruefeName, pruefeRuhestand, pruefeSchwerpunktZiel, pruefeStart,
   pruefeTechnik, pruefeVerpaarung, pruefeVermittlung, ruhestaendler, schickeInRuhestand, stallDrachen, standardvergleich,
   startaussicht, stellePersonalEin, trageAusZuchtbuch, trageInZuchtbuchEin, uebeTechnik, vergleicheAussehen,
-  verkaufeDrache, vermittleDrache, verpaareDrachen, verpaarungsvorschau, waehleImAusflug, weisePlanZu, weiter, werteStartAus,
-  zuchtbuch, zuchtnotizbuch, haltInfo, neuesSpiel, type NeuesSpielOptionen, START_PLAENE, type WeiterErgebnis, type SpielArt, erzeugeGruender, rassestandard,
+  verkaufeDrache, vermittleDrache, verpaareDrachen, verpaarungsvorschau, waehleImAusflug, waehleTraining, pruefeTrainingswahl, weisePlanZu, weiter, werteStartAus,
+  zuchtbuch, zuchtnotizbuch, haltInfo, neuesSpiel, type NeuesSpielOptionen, type WeiterErgebnis, type SpielArt, erzeugeGruender, rassestandard,
   AUSFLUG_SZENEN, type AusflugSzene, type GeruechtId, type WahlIndex, wahlAn, abenteuerbuch, abenteuerbuchSeite, alsLeistung, ausflugsProbe, ergebnisBeiP, gegenstandsAngebot, geheGeruechtNach, geruechtSpuren, kaufeGegenstand,
   type ProbenAusfuehrung, type ProbenEinschaetzung, werkbank, pruefeFertigen, fertige, expeditionen, expeditionsPlanung, brecheAuf,
   schonungsGrund, wertetAlsLiga, type Ligaausgang,
@@ -133,8 +133,8 @@ type Tue = (art: HandlungsArt, weiteres?: Omit<Handlung, 'art' | 'woche'>) => vo
 type Notizbuch = ReturnType<typeof zuchtnotizbuch>;
 
 const LIGA_RANG: Readonly<Record<Liga, number>> = { dorf: 0, regional: 1, koeniglich: 2 };
-/** Trainingsplan je Disziplin: der Startplan, der sie trainiert (`START_PLAENE`). */
-const trainingsplan = (d: Disziplin): string => START_PLAENE.find((p) => p.training === d)!.id;
+/** Futterplan je trainierter Disziplin (Startpläne, ADR 0039: das Training steht am Drachen). */
+const KOST = { rennen: 'plan-kraft', schau: 'plan-kraft', zielschiessen: 'plan-feuer', kampf: 'plan-kraft' } as const satisfies Record<Disziplin, string>;
 const EINSCHAETZUNG_RANG: Readonly<Record<string, number>> = { favorit: 3, podium: 2, aussenseiter: 1, chancenlos: 0 };
 const EINSCHAETZUNG_RANG_EXPEDITION = { leicht: 2, machbar: 1, schwer: 0 } as const satisfies Readonly<Record<ProbenEinschaetzung, number>>;
 /** Ist das Ideal-Allel eines Zuchtziels rezessiv (nur reinerbig sichtbar)? Träger erkennt man nur im Labor oder Notizbuch. */
@@ -263,9 +263,13 @@ export function erzeugeSpieler(profil: Spielerprofil, seed: number): Spieler {
     for (const d of stallDrachen(s)) {
       const phase = lebensphase(d, s.woche);
       if (phase !== 'adult' && phase !== 'halbstarker' && phase !== 'alt') continue;
-      const plan = d.erschoepfung >= 0.6 ? null : trainingsplan(disziplin.get(d.id) ?? 'schau');
-      if (d.planId !== plan) {
-        s = weisePlanZu(s, plan, [d.id]);
+      const x = disziplin.get(d.id) ?? 'schau';
+      // Training erst mit der Anlage der Disziplin (ADR 0039)
+      const wahl = d.erschoepfung >= 0.6 || pruefeTrainingswahl(s, d.id, x) !== null ? 'keins' : x;
+      const plan = d.erschoepfung >= 0.6 ? null : KOST[x];
+      if (d.planId !== plan) s = weisePlanZu(s, plan, [d.id]);
+      if (d.training !== wahl) {
+        s = waehleTraining(s, d.id, wahl);
         tue('training', { drachenId: d.id });
       }
     }
@@ -753,7 +757,7 @@ export function erzeugeSpieler(profil: Spielerprofil, seed: number): Spieler {
       const ausflug = waehleAusflug(s);
       if (ausflug) {
         const b = ausflug.geruecht
-          ? geheGeruechtNach(s, ausflug.drachenId, ausflug.geruecht)
+          ? geheGeruechtNach(s, ausflug.drachenId, ausflug.geruecht, ausflug.ziel)
           : beginneAusflug(s, ausflug.drachenId, ausflug.ziel);
         const geldVorher = b.stand.gestuet.geld;
         const fundeVorher = b.stand.trophaeenzimmer.fundstuecke.length;
@@ -815,7 +819,7 @@ export function erzeugeSpieler(profil: Spielerprofil, seed: number): Spieler {
       switch (e.art) {
         case 'schatzsuche':
         case 'abenteuer':
-          return e.naechster && e.naechster.fehltIds.length === 0 ? [e.naechster.ziel] : [];
+          return e.naechste.flatMap((n) => (n.fehltIds.length === 0 ? [n.ziel] : []));
         case 'szene':
           return e.zustand === 'geruecht' ? [p.ziel] : [];
         case 'expedition':
@@ -833,7 +837,7 @@ export function erzeugeSpieler(profil: Spielerprofil, seed: number): Spieler {
       switch (e.art) {
         case 'schatzsuche':
         case 'abenteuer':
-          return e.naechster ? e.naechster.fehltIds : [];
+          return e.naechste.flatMap((n) => n.fehltIds);
         case 'szene':
         case 'expedition':
           return [];

@@ -1,4 +1,4 @@
-# 0039 – Meisterschaften über das Jahr verteilt
+# 0041 – Meisterschaften über das Jahr verteilt
 
 - Status: angenommen (Entscheidung des Auftraggebers am 2026-12-03); Namen und Texte vorläufig, abzunehmen
 - Datum: 2026-12-05

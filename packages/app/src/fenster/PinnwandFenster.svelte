@@ -10,7 +10,7 @@
 -->
 <script lang="ts">
   import { untrack } from 'svelte';
-  import { type PinnwandEintrag, pinnwand, sehePinnwandAn } from '@drachen/kern';
+  import { type PinnwandEintrag, pinnwand, sehePinnwandAn, trainingsplatz } from '@drachen/kern';
   import Fenster from './Fenster.svelte';
   import Info from '../lib/komponenten/Info.svelte';
   import Piktogramm from '../lib/komponenten/Piktogramm.svelte';
@@ -54,7 +54,10 @@
       </section>
     {/each}
   </div>
-  {#snippet fuss()}<button class="knopf" type="button" onclick={schliessen}>Schließen</button>{/snippet}
+  {#snippet fuss()}
+    {#if trainingsplatz(spiel.stand).sichtbar}<button class="knopf leise" type="button" onclick={() => oberflaeche.oeffne({ art: 'training' })}>Training</button>{/if}
+    <button class="knopf" type="button" onclick={schliessen}>Schließen</button>
+  {/snippet}
 </Fenster>
 
 <style>

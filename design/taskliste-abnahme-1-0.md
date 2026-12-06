@@ -1,0 +1,76 @@
+# Taskliste aus der optischen Abnahme vor 1.0 (2026-12-04)
+
+Quelle: Rückmeldung des Auftraggebers vom 2026-12-04 zur Bildliste `packages/app/screenshots/abnahme-1-0/README.md` (Abschnitte 1–12). Alles, was dort nicht erwähnt wurde, ist **abgenommen** (Entscheidung Auftraggeber 2026-12-04). Abschnitt 9 (Kampf, Kampfliga, Turnier) wird später betrachtet, weil sich dort noch etwas ändert (C8–C11 der [Taskliste Notizen 10](taskliste-notes-10.md)).
+
+Gleiche Regeln wie in der [Taskliste Notizen 10](taskliste-notes-10.md): Entscheidungen des Auftraggebers mit Datum, eigene Vorschläge als „abzunehmen“. Je Task ein Commit, abhaken (`[x]`). Was offen bleibt, wandert nach `design/beobachtungen/`. Die Datei wird gelöscht, wenn alles erledigt ist. Kennzeichen: 🖥️ Bildserver · 🍌 Nano Banana · ohne Kennzeichen nur Code und Texte.
+
+**Reihenfolge-Vorschlag:** nach Block A der Notizen 10 erst die kleinen Code-Tasks (H1, G1, G2, G4, F1), dann F2, H2, H3, danach die Bild-Tasks (G3, H4, I1) gebündelt mit D1/D2/D5/D6. I2 ist ein Gespräch und kann jederzeit stattfinden.
+
+---
+
+## F · Gründerwerkstatt (Abschnitt 1)
+
+- [ ] **F1 · Gründer per Klick auf den Drachen wählen, Lupe für die Großansicht.** Die Übersicht ist abgenommen. Neu:
+  - Klick auf das Drachenbild eines Gründers wählt ihn, zusätzlich zu den Knöpfen.
+  - Die Großansicht öffnet eine Lupe unten rechts im Drachenbild statt des Klicks aufs Bild.
+  - Dabei den Befund prüfen, dass die Großansicht auf dem Prüfbild `70q-werkstatt-grossansicht` leer war (Beobachtung in [Räume und Bilder](beobachtungen/raeume-und-bilder.md)).
+  - Die Lupe als Baustein anlegen (App-Regel 7), damit andere Drachenbilder sie später nutzen können.
+  - Oberflächenprüfung 70d/70q nachziehen.
+- [ ] **F2 · Namen der Gründer in der Werkstatt festlegen.**
+  - Jeder Gründer bekommt ein Namensfeld mit Vorschlag aus dem Namenskatalog (`kern/src/spiel/daten/namen.ts`).
+  - Der Name geht über die Gründungs-Aktion des Kerns in den Stand, nicht direkt (App-Regel 2).
+  - Gleiche Prüfregeln für Namen wie beim späteren Umbenennen (`NameFenster`).
+  - Den Gründungsmarkt ebenfalls prüfen: Fehlt der Name dort auch?
+
+## G · Kontor & Trophäenzimmer (Abschnitte 2 und 4)
+
+- [ ] **G1 · Kalender auf der Holzunterlage zentrieren.** Der Abreißkalender sitzt nicht mittig auf seinem Holzbrett. Anker und Fläche `kalender` in `packages/app/src/raeume/daten/kontor.ts` (`l.kalender`) je Stufe gegen das gemalte Brett messen und nachziehen. In allen drei Stufen und bei 1280 × 720 ansehen.
+- [ ] **G2 · Wandkarte: alle Orte prüfen und richtig setzen.**
+  - Die Beschriftung der Stadt liegt auf der Nebelinsel.
+  - Alle Lagen in `packages/app/src/lib/karte.ts` (6 Ziele, Gestüt, Stadt) gegen das gemalte Kartenbild `kontor/karte` prüfen. Zum Gegenprüfen hilft ein Overlay mit Punkt und Name je Ort über dem Kartenbild.
+  - Falsche Lagen in `karte.ts` und gleichzeitig in `werkzeuge/raeume/layout.py` `KARTE` verschieben (`test/abenteuer.test.ts` gleicht beide ab).
+  - Auch die Beschriftungen auf Überlappung mit Küste und Rand prüfen.
+- [ ] **G3 · Tür ins Trophäenzimmer: größer und auf dem Boden.** Die Tür im Kontor (`kontor/tuer-trophaeenzimmer`, Anker `tuer` in `raeume/daten/kontor.ts`, „in allen Stufen gleich“) wirkt klein und schwebt über dem Boden.
+  - Fußpunkt auf die gemalte Bodenkante setzen.
+  - Höhe am Maßstab von Menschen und Möbeln ausrichten: etwa 2,1 m, deutlich höher als der Aktenschrank.
+  - Gegebenenfalls je Stufe eigener Anker.
+  - Reicht das Bildteil in der Größe nicht oder fehlt der Schatten am Boden: 🖥️ in situ neu malen wie Bautisch und Esse.
+- [ ] **G4 · Trophäenzimmer Stufe 3: Trophäen ragen über die Schrankränder.**
+  - Raster und Fächer des Pokalschranks in Stufe 3 (`raeume/daten/trophaeenzimmer.ts`) gegen das gemalte Möbel messen.
+  - Die Stücke auf die lichte Weite des Fachs begrenzen, also kleiner skalieren bzw. Fachmaße korrigieren.
+  - Test: Jedes Stück liegt in allen Stufen innerhalb seines Fachs (wie `test/kontor-bildteile.test.ts`).
+  - Dasselbe für Vitrine und Ehrenplatz in Stufe 3 prüfen.
+
+## H · Darstellung, Porträts, Szenenbilder, Atelier (Abschnitte 3, 7, 8, 11)
+
+- [ ] **H1 · Vorführadresse `?woche=` verjüngt die Drachen (Ursache von Abschnitt 3).**
+  - Das Alter ergibt sich aus Woche minus Schlupfwoche (`alterInWochen`, `kern/src/spiel/grundlagen.ts`). `mitAdresse` (`packages/app/src/lib/demo.ts`) setzt nur die Woche. Mit `woche=7/13/19` vor der echten Woche 23 des Vorführstands `himmelsdrache` werden die Händler-Drachen dadurch zu Jungtieren und wirken zu klein.
+  - Im Spiel ist das kein Fehler; die Größe in Woche 23 ist abgenommen.
+  - Lösung: `mitAdresse` verschiebt die Zeitpunkte des Stands mit, mindestens `geschluepft` aller Drachen und Eier, damit nur die Jahreszeit wechselt. Test im App-Paket.
+  - Danach Händlerhof Sommer, Herbst und Winter erneut ansehen.
+- [ ] **H2 · Porträts angleichen, Köpfe nie anschneiden.** *Auftraggeber 2026-12-04: „sollte vermutlich angeglichen werden“.*
+  - (a) Die fünf Porträts mit beigem Kasten (`arenameister-bruno`, `schiessmeister-konrad`, `verband`, `zuechter-kaltfurt`, `zuechter-silberquell`) freistellen wie die übrigen 19. Erst lokal freistellen, sonst 🍌 nachgenerieren.
+  - (b) Der Kopf ist in der Anzeige oft angeschnitten. `fenster/Portraet.svelte` zeigt das Bild ohne `ganz` mit 260 % Breite ab Oberkante, mit `ganz` als `cover` in einem Rahmen von 9,2 × 11,2 rem. Je Porträt einen Ausschnitt (Kopfmitte, Zoom) als Daten festlegen, mit Regel „Kopf samt Haaransatz und Hut ganz im Rahmen“.
+  - Alle Anzeigeorte prüfen: Person, Gesindebörse, Krämer, Gerätehändler, Rivale, Brief, Verbandshaus, Atelier, Menü.
+  - Kontaktbogen aller Porträts in allen Orten zur Abnahme vorlegen.
+- [ ] **H3 · Szenenbilder: Der Drache verdeckt nie das Hauptmotiv.** *Auftraggeber 2026-12-04: „überall sicherstellen“*; Beispiel Grauschwinge, wo der eigene Drache vor dem Skelettdrachen steht.
+  - Für alle Szenen mit Darstellung `ganz` oder `nah` (`packages/app/src/raeume/ausfluege.ts`) die freie Bildseite oder Ecke als Daten je Szene festlegen, statt einer festen Lage.
+  - Wo kein Platz ist: `nah` am Rand oder `ohne`.
+  - Kontaktbogen aller Szenen mit Drachen zur Abnahme.
+  - Gehört zur Logik von ADR 0032. Wenn sich die Regel ändert (Lage je Szene), dort einen Nachtrag schreiben.
+- [ ] **H4 · Atelier: „Auf Reisen“ als Bild, Atelier als Gebäude in der Stadt.**
+  - *Auftraggeber 2026-12-04, Frage:* Bild der Eingangstür mit Holzschild „Auf Reisen“ statt des reinen Hinweises. 🍌 ein Bild der Ateliertür mit Schild.
+  - Heute ist das Atelier kein Gebäude; es öffnet nur über das Menü („Atelier der Malerin“, `MenueFenster.svelte`).
+  - *Entscheidung Auftraggeber 2026-12-04:* Das Atelier wird ein Haus in der Stadt **neben dem Krämer**, mit Hotspot zum Atelier-Fenster. 🖥️ in situ ins Stadt-Panorama (Sommer, Herbst, Winter; Abschnitt und Anker in `packages/app/src/raeume/daten/stadt.ts`). Der Menüeintrag bleibt als Abkürzung.
+  - Die Tür mit Schild „Auf Reisen“ passt zum Haus in der Stadt: Ist kein Bildserver eingerichtet, zeigen Haus und Fenster das Schild.
+
+## I · Minispiele (Abschnitt 10)
+
+- [ ] **I1 · Bessere Tore im Flugrennen.** Die Tore sind heute im Canvas gezeichnete Wimpelstangen (`minispiele/rennen/zeichnen.ts`). Als gemalte Bildteile im Stil der Parallax-Ebenen umsetzen: Pfosten mit Wimpel, Zustand durchflogen oder verfehlt. 🍌 oder 🖥️ je nach Probe, freigestellt. Abstimmen mit C8 (echtes Rennen mit Feld).
+- [ ] **I2 · Brainstorming: Bodenrennen ohne Tore.** *Auftraggeber 2026-12-04: andere Mechanik ohne Tore, noch zu brainstormen.* Mit dem Auftraggeber besprechen, dann ein ADR. Ideen als Gesprächsgrundlage:
+  - (a) Trittsicherheit im Takt auf wechselndem Untergrund (Geröll, Matsch, Fels)
+  - (b) Linienwahl auf zwei bis drei Spuren am Hang mit Hindernissen
+  - (c) Kräfte einteilen: Sprint gegen Ausdauer, hangauf und hangab
+  - (d) Sprünge über Gräben und Felsstufen im richtigen Moment
+
+  Zusammen mit C8 denken, damit Alltagsrennen und Meisterschaftsrennen dieselbe Grundmechanik haben.

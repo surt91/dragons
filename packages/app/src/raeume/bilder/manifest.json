@@ -5409,6 +5409,36 @@
     "hoehe": 900,
     "quelle": "werkzeuge/comfyui/qwen.py: trainingsplatz-winter s11"
   },
+  "trainingsplatz/trainingstafel": {
+    "datei": "trainingsplatz/trainingstafel.webp",
+    "art": "sprite",
+    "breite": 172,
+    "hoehe": 228,
+    "fuss": [
+      0.4942,
+      1.0
+    ],
+    "stand": [
+      0.0,
+      0.9942
+    ],
+    "schwerpunkt": [
+      0.4984,
+      0.411
+    ],
+    "quelle": "werkzeuge/raeume/insitu.py: tp-trainingstafel s6",
+    "schatten": "trainingsplatz/trainingstafel-schatten",
+    "schattenVersatz": [
+      -5,
+      -3
+    ]
+  },
+  "trainingsplatz/trainingstafel-schatten": {
+    "datei": "trainingsplatz/trainingstafel-schatten.webp",
+    "art": "schatten",
+    "breite": 186,
+    "hoehe": 243
+  },
   "trophaeenzimmer/bannstueck-glocke-gebunden": {
     "datei": "trophaeenzimmer/bannstueck-glocke-gebunden.webp",
     "art": "sprite",

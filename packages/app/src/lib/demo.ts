@@ -81,7 +81,7 @@ import {
   freieZuchtbuchPlaetze, gibEiAb, kaufeDrache, kaufeGeraet, istZuchtreif, kinderstubeInfo, lebensphase, markiereGelesen, naechsteWoche,
   neuesSpiel, pruefeAusbrueten, pruefeEintragung, pruefeKauf, pruefeStart, pruefeVerpaarung, setzeSchwerpunkt, stallDrachen,
   standardArtVon, stellePersonalEin, type AusflugszielId, type GeruechtId, type ProbenAusfuehrung, ausflugsProbe, beginneAusflug, besondereTage,
-  kaufeGegenstand, pruefeAusflug, schatzkarte, waehleImAusflug, brecheAuf, fertige, gebaeudeStufe, istUnterwegs, pruefeExpedition, werkbank, LEHRAUFTRAG, ausstellbareStuecke, BESONDERE_FUNDSTUECKE, erinnerungen, type FundstueckId, haengeAuf, legeInsLager, nimmFundstueckAuf, stelleAuf, widmeGedenktafel, TECHNIKEN, beginneLehrauftrag, lehrauftraege, pruefeLehrauftrag, veranstaltungFuer, trageInZuchtbuchEin, verpaareDrachen, vermittleDrache, werteStartAus, zuchtbuch, zuwendungsplan, mitBlessur, pruefeTechnik, uebeTechnik, ligaGegner, type Liga, type Veranstaltung, nennungen, belegtNennung, DISZIPLIN,
+  kaufeGegenstand, waehleTraining, pruefeAusflug, schatzkarte, waehleImAusflug, brecheAuf, fertige, gebaeudeStufe, istUnterwegs, pruefeExpedition, werkbank, LEHRAUFTRAG, ausstellbareStuecke, BESONDERE_FUNDSTUECKE, erinnerungen, type FundstueckId, haengeAuf, legeInsLager, nimmFundstueckAuf, stelleAuf, widmeGedenktafel, TECHNIKEN, beginneLehrauftrag, lehrauftraege, pruefeLehrauftrag, veranstaltungFuer, trageInZuchtbuchEin, verpaareDrachen, vermittleDrache, werteStartAus, zuchtbuch, zuwendungsplan, mitBlessur, pruefeTechnik, uebeTechnik, ligaGegner, type Liga, type Veranstaltung, nennungen, belegtNennung, DISZIPLIN,
   auftraegeVon, type Deckanfrage, type Lieferauftrag,
   absoluteWoche, meisterschaftsWoche,
 } from '@drachen/kern';
@@ -601,6 +601,10 @@ function trainingsplatzDemo(): Demo {
     s = benenne(r.stand);
     bericht = r.bericht;
   }
+  // Training (ADR 0039): abwechselnd Schau und Rennen an den gebauten Anlagen, der letzte Drache trainiert nicht
+  stallDrachen(s).slice(0, -1).forEach((d, i) => {
+    s = versuche(s, (x) => waehleTraining(x, d.id, i % 2 === 0 ? 'schau' : 'rennen'));
+  });
   for (const b of s.post.slice(0, -3)) if (!b.gelesen) s = markiereGelesen(s, b.id);
   return { stand: s, bericht };
 }
@@ -702,7 +706,10 @@ function ausflugMit(
   return {
     stand: versuche(t.stand, (x) => {
       const nach = beginneAusflug(x, drachenId, ziel).stand;
-      return waehleImAusflug(nach, 0, ausfuehrung?.(nach)).stand;
+      // Folgeszenen am selben Tag (etwa die Schlussstation nach der Grabung, C3) mit der ersten Wahl zu Ende spielen.
+      let r = waehleImAusflug(nach, 0, ausfuehrung?.(nach));
+      while (r.ergebnis.folge) r = waehleImAusflug(r.stand, 0);
+      return r.stand;
     }),
     bericht: t.bericht,
   };

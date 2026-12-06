@@ -560,7 +560,7 @@ describe('Karte im Kontor', () => {
       ...s,
       ausfluege: {
         ...s.ausfluege,
-        erlebt: { 'bergsee-kristall': erlebt, 'koehlerin-huette': { ...erlebt, abgeschlossen: 3 }, 'koehlerin-meiler': { ...erlebt, abgeschlossen: 4 } },
+        erlebt: { 'bergsee-kristall': erlebt, 'koehlerin-huette': { ...erlebt, abgeschlossen: 3 }, 'koehlerin-meiler': { ...erlebt, abgeschlossen: 4 }, 'koehlerin-kaestchen': { ...erlebt, abgeschlossen: 4 } },
       },
     };
     expect(karte(t)).toMatchObject({

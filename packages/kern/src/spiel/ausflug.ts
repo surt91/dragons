@@ -48,7 +48,7 @@ import {
   type TagErgebnis, abschliessen, mitTagesStimmung, nutzeTag, pruefeBesondererTag, tagesBindung, zahlText,
 } from './besondere-tage.ts';
 import {
-  type Verborgenes, beinameVon, deckeZufaelligAuf, erfahrungsZuwachs, hatEigenheit, mitBeiname, mitLebensbuch, verborgenes,
+  type Verborgenes, beinameVon, deckeZufaelligAuf, erfahrungsZuwachs, hatEigenheit, mitErfahrung, mitBeiname, mitLebensbuch, verborgenes,
   wesenZuege,
 } from './drachenleben.ts';
 import { auspraegung, festerZufall, fuelleText, hauptart, istEigen, kalender, lebensphase, mitDrache, mitZeitraumEreignis, zufallsstrom } from './grundlagen.ts';
@@ -215,8 +215,12 @@ export function wahlOffen(stand: Spielstand, d: Drache, w: AusflugWahlDef): { re
   }
 }
 
-function szeneAnzeige(stand: Spielstand, d: Drache, def: AusflugSzeneDef): AusflugSzene {
-  const ziel = AUSFLUGSZIELE[def.ziel];
+/**
+ * Die Szene, wie der Spieler sie sieht. `zielId` ist das Ziel des Ausflugs: Eine Folgeszene am selben Tag spielt dort,
+ * wo der Ausflug ist (die Schlussstation nach einer ungeordneten Gruppe kann an jedes ihrer Ziele folgen, C1).
+ */
+function szeneAnzeige(stand: Spielstand, d: Drache, def: AusflugSzeneDef, zielId: string): AusflugSzene {
+  const ziel = AUSFLUGSZIELE[zielId as AusflugszielId] ?? AUSFLUGSZIELE[def.ziel];
   const a = stand.ausfluege;
   const geschont = schonungsGrund(stand, d.id) !== null;
   return {
@@ -263,7 +267,7 @@ export function brichAuf(
       szenen: [...s.zuwendung.szenen, def.id].slice(-2 * AUSFLUG.erinnerung),
     },
   };
-  return { stand: s, szene: szeneAnzeige(s, d, def) };
+  return { stand: s, szene: szeneAnzeige(s, d, def, def.ziel) };
 }
 
 /** Die Szene des begonnenen Ausflugs (Wahl steht noch aus) oder `null`. */
@@ -271,7 +275,7 @@ export function laufenderAusflug(stand: Spielstand): AusflugSzene | null {
   const a = stand.zuwendung.ausflug;
   const d = a ? stand.drachen[a.drachenId] : undefined;
   const def = a ? AUSFLUG_SZENEN.find((x) => x.id === a.szene) : undefined;
-  return d && def ? szeneAnzeige(stand, d, def) : null;
+  return a && d && def ? szeneAnzeige(stand, d, def, a.ziel) : null;
 }
 
 /**
@@ -387,7 +391,7 @@ export function waehleImAusflug(
   wirkungen.push(`Bindung +${zahlText(b.zuwachs)}`);
   if (e.erfahrung) {
     const x = erfahrungsZuwachs(d.erfahrung[e.erfahrung.disziplin], e.erfahrung.wert * wasserFaktor);
-    d = { ...d, erfahrung: { ...d.erfahrung, [e.erfahrung.disziplin]: Math.min(100, d.erfahrung[e.erfahrung.disziplin] + x) } };
+    d = mitErfahrung(d, e.erfahrung.disziplin, x, s.woche);
     if (x > 0) wirkungen.push(`Erfahrung ${DISZIPLIN_NAMEN[e.erfahrung.disziplin]} +${zahlText(x)}`);
   }
   if (e.erschoepfung) d = { ...d, erschoepfung: Math.min(1, Math.round((d.erschoepfung + e.erschoepfung) * 10000) / 10000) };
@@ -528,7 +532,7 @@ export function waehleImAusflug(
     ergebnis: {
       art: 'ausflug', zielId: d.id, titel: fuelleText(def.titel, d), text: fuelleText(e.text, d), wirkungen,
       bindungsmomente: fertig.bindungsmomente, wahl: fuelleText(w.text, d), entdeckung, fundstueck: e.fundstueck ? HORTSTUECKE[e.fundstueck].text : null, probe,
-      folge: folge ? szeneAnzeige(fertig.stand, fertig.stand.drachen[d.id]!, folge) : null,
+      folge: folge ? szeneAnzeige(fertig.stand, fertig.stand.drachen[d.id]!, folge, a.ziel) : null,
       geruecht: e.geruecht && !stand.ausfluege.geruechte.includes(e.geruecht) ? GERUECHTE[e.geruecht].text : null,
     },
   };

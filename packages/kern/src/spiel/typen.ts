@@ -151,7 +151,7 @@ export type LebensbuchArt =
   | 'schlupf' | 'ankunft' | 'namensgebung' | 'phasenwechsel' | 'zuchtreif' | 'eigenheit' | 'vorliebe' | 'bindung'
   | 'ersterStart' | 'sieg' | 'titel' | 'nachkommen' | 'abgabe' | 'ruhestand' | 'abschied'
   | 'kinderstube' | 'zuchtbuch' | 'erfolg' | 'ausflug' | 'fundstueck' | 'technik' | 'expedition' | 'werkbank' | 'blessur'
-  | 'beiname';
+  | 'beiname' | 'laufbahn';
 
 /**
  * Was ein Fund im Hort eines Drachen ist (ADR 0038): ein Andenken (`HORTSTUECKE`), ein besonderes Fundstück des
@@ -240,15 +240,20 @@ export interface Drache {
   readonly uebergewicht: number;
   /** Präsentationsschliff aus dem Schautraining (0–1). */
   readonly praesentation: number;
-  /** Erfahrung je Disziplin (0–100): Basiswert · (1 + 0,08 · Erfahrung/100). */
+  /** Erfahrung je Disziplin (0–100): Basiswert · (1 + `ERFAHRUNG.bonus` · Erfahrung/100). */
   readonly erfahrung: Readonly<Record<Disziplin, number>>;
   /** 2–3 Eigenheiten, festgelegt beim Übergang zum Halbstarken (vorher leer). */
   readonly eigenheiten: readonly Eigenheit[];
   readonly vorlieben: Vorlieben;
   readonly praegung: Praegung;
   readonly lebensbuch: readonly LebensbuchEintrag[];
-  /** Eigener Futter-/Trainingsplan; `null` = Standardplan der Lebensphase. */
+  /** Eigener Futterplan; `null` = Standardplan der Lebensphase. */
   readonly planId: string | null;
+  /**
+   * Training, getrennt vom Futter (ADR 0039): eine Disziplin oder `keins` (ab Werk). Eine Disziplin ist erst wählbar,
+   * wenn ihre Anlage auf dem Trainingsplatz steht (`pruefeTrainingswahl`). Gewählt im Fenster „Training“ (`waehleTraining`).
+   */
+  readonly training: TrainingsWahl;
   /** Fruchtbarkeit als Hybrid (1 = voll, ~0,1 = meist steril). */
   readonly fruchtbarkeitsFaktor: number;
   /**
@@ -367,13 +372,16 @@ export interface AnerkannterFarbschlag {
   readonly tiere: readonly string[];
 }
 
+/** Futterplan: was ein Drache je Woche frisst. Das Training steht am Drachen (`Drache.training`, ADR 0039). */
 export interface Plan {
   readonly id: string;
   readonly name: string;
   /** Portionen je Woche. */
   readonly futter: Readonly<Partial<Record<FutterId, number>>>;
-  readonly training: Disziplin | null;
 }
+
+/** Trainingswahl eines Drachen: eine Disziplin oder kein Training. */
+export type TrainingsWahl = Disziplin | 'keins';
 
 export interface Personal {
   readonly id: string;
@@ -644,6 +652,8 @@ export interface StartErgebnis {
   readonly rufAmFesttagVergeben?: boolean;
   /** Zuwachs an Erfahrung in der Disziplin. */
   readonly erfahrung: number;
+  /** Neue Erfahrungsstufe (Index in `ERFAHRUNGS_STUFEN`), nur wenn dieser Start sie gebracht hat (ADR 0040). */
+  readonly neueStufe?: number;
   /** Vom Preisgeld einbehaltene, angeschriebene Startgebühr (ohne Preisgeld als Schuld abgebucht). */
   readonly einbehalten?: number;
   /** Nur im Kampf: Der Drache hat sich eine Blessur geholt und ist bis zu dieser Woche (absolut) geschont. */

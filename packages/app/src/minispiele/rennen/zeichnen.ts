@@ -1,10 +1,10 @@
 /**
  * Zeichnet das Rennen (Canvas 2D, logische Größe 960 × 540) als gemalte Seitenansicht:
  * Morgenhimmel, Bergketten mit Parallaxe, Tore aus Wimpelstangen, Thermiksäulen,
- * Schrittmacher mit Windschatten und der eigene Drache. Das Bodenrennen zeichnet statt Himmel, Thermik und Wimpeln den
+ * Schrittmacher mit Windschatten (nur, wenn die Strecke einen hat; Renn-Proben fliegen allein) und der eigene Drache. Das Bodenrennen zeichnet statt Himmel, Thermik und Wimpeln den
  * Felspfad (`felspfad.ts`); was wo steht, sagt `ZEICHNER` je Rennklasse.
  */
-import { RENNLAUF, RENN_WELT_HOEHE, type Rennklasse, rennlauf } from '@drachen/kern';
+import { RENNLAUF, RENN_WELT_HOEHE, type Rennklasse, SCHRITTMACHER, rennlauf } from '@drachen/kern';
 import type { FlugAnimation } from './flug.ts';
 import { type FelsBild, felsLandschaft, felsPfosten, sonnensteine } from './felspfad.ts';
 import { RENN_KULISSE } from './kulisse.ts';
@@ -420,10 +420,11 @@ export function zeichneRennen(ctx: CanvasRenderingContext2D, massstab: number, b
   ZEICHNER[b.rennklasse].rast(ctx, b, kameraX);
   ziel(ctx, b, kameraX);
   tore(ctx, b, kameraX);
-  windschattenSpur(ctx, b, kameraX);
+  const mitSchrittmacher = SCHRITTMACHER[b.strecke.schrittmacher].windschatten;
+  if (mitSchrittmacher) windschattenSpur(ctx, b, kameraX);
 
   // Schrittmacher
-  if (b.rivale) {
+  if (mitSchrittmacher && b.rivale) {
     const rx = (z.rivaleX - kameraX) * S;
     const ry = rennlauf.linienHoehe(b.strecke, z.rivaleX) * S;
     if (rx > -150 && rx < BREITE + 150) {

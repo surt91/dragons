@@ -4,13 +4,13 @@ import {
   anwesendeTieraerztin, auspraegung, beendeWoche, beginneAusflug, benenneDrache, bindungsstufe, blessurWochen, eigeneDrachen,
   freieWiesenplaetze, lebensabschnitt, lebensendeAlter, lebensphase, legePlanAn, mitBlessur, neuesSpiel, phaenotypVon, pruefeName,
   pruefeRuhestand, ruhestaendler, schickeAufFortbildung, schickeInRuhestand, setzeGenotyp, setzeOhneAbschied, setzeSchwerpunkt, setzeZuwendung,
-  type Schwerpunkt, sichtbareInfo, stellePersonalEin, unterbringung, verborgenes, verpaareDrachen, waehleImAusflug, weisePlanZu,
-  VORLIEBEN_PRAEGUNG, erzeugeZufall,
+  type Schwerpunkt, sichtbareInfo, stellePersonalEin, unterbringung, verborgenes, verpaareDrachen, waehleImAusflug, weisePlanZu, waehleTraining,
+  VORLIEBEN_PRAEGUNG, erzeugeZufall, DISZIPLINEN, ERFAHRUNG, ERFAHRUNGS_STUFEN, erfahrungsStufe, mitErfahrung, laufbahn,
 } from '../../src/index.ts';
 import { praegeLieblingsfutter } from '../../src/spiel/drachenleben.ts';
 import { ziehBlessur } from '../../src/spiel/blessur.ts';
 import { korridorEinfluesse } from '../../src/spiel/wettbewerb-wertung.ts';
-import { aendereDrache, eineWoche, fuegeTierHinzu, leeresGestuet, wochen } from './hilfen.ts';
+import { aendereDrache, eineWoche, fuegeTierHinzu, leeresGestuet, wochen, mitAnlage } from './hilfen.ts';
 
 /** Eine Woche mit den angegebenen Schwerpunkten (früher Tagewerke). */
 function mitTagewerken(s: Spielstand, schwerpunkte: Schwerpunkt[]): Spielstand {
@@ -82,7 +82,7 @@ describe('Stimmung', () => {
     s = aendereDrache(s, a, { vorlieben: { ...d.vorlieben, lieblingsfutter: 'fisch', abneigung: 'kohle' }, eigenheiten: [] });
     s = aendereDrache(s, b, { eigenheiten: [] });
     const plan = (futter: Record<string, number>) => {
-      const p = legePlanAn(s, { name: 'x', futter, training: null });
+      const p = legePlanAn(s, { name: 'x', futter });
       return weisePlanZu(p.stand, p.planId, [a]);
     };
     const stimmung = (t: Spielstand, tagewerke: Schwerpunkt[] = []) => mitTagewerken(t, tagewerke).drachen[a]!.stimmung;
@@ -154,7 +154,7 @@ describe('Eigenheiten und Vorlieben', () => {
   it('Lieblingsfutter im Plan fällt dem Personal bald auf', () => {
     let { s, a } = zweiTiere(8);
     const d = s.drachen[a]!;
-    const p = legePlanAn(s, { name: 'Lieblingsessen', futter: { hammel: 2, [d.vorlieben.lieblingsfutter]: 2 }, training: null });
+    const p = legePlanAn(s, { name: 'Lieblingsessen', futter: { hammel: 2, [d.vorlieben.lieblingsfutter]: 2 } });
     s = weisePlanZu(p.stand, p.planId, [a]);
     s = wochen(s, 20);
     expect(sichtbareInfo(s, a).vorlieben.lieblingsfutter).toBe(d.vorlieben.lieblingsfutter);
@@ -180,7 +180,7 @@ describe('Eigenheiten wirken im Slice', () => {
 
   it('Training: Lernbegierig mehr, Faulpelz weniger Fortschritt; Brut: Fürsorgliche Eltern legen vitalere Eier', () => {
     let { s, a, b } = zweiTiere(21);
-    s = weisePlanZu(ohne(b, ohne(a, s)), 'plan-rennen', [a]);
+    s = waehleTraining(mitAnlage(ohne(b, ohne(a, s)), 'flugparcours'), a, 'rennen');
     const tempo = (t: Spielstand) => wochen(t, 3).drachen[a]!.entwicklung.geschwindigkeit;
     const normal = tempo(s);
     expect(tempo(aendereDrache(s, a, { eigenheiten: mit('lernbegierig') }))).toBeGreaterThan(normal);
@@ -240,11 +240,44 @@ describe('Namensgebung und Lebensbuch', () => {
 describe('Erfahrung durch Training', () => {
   it('Training nach Plan bringt etwas Erfahrung in der Disziplin', () => {
     let { s, a } = zweiTiere(10);
-    s = weisePlanZu(s, 'plan-rennen', [a]);
+    s = waehleTraining(mitAnlage(s, 'flugparcours'), a, 'rennen');
     const vorher = s.drachen[a]!.erfahrung;
     s = wochen(s, 10);
     expect(s.drachen[a]!.erfahrung.rennen).toBeGreaterThan(vorher.rennen + 2);
     expect(s.drachen[a]!.erfahrung.schau).toBe(vorher.schau);
+  });
+});
+
+describe('Erfahrungsstufen und Laufbahn (B6)', () => {
+  it('Stufen steigen mit der Erfahrung, die Wirkung bleibt stetig bis zum Höchstwert', () => {
+    expect(erfahrungsStufe(0)).toMatchObject({ stufe: 0, name: ERFAHRUNGS_STUFEN[0].name, bonusProzent: 0, naechsteAb: ERFAHRUNGS_STUFEN[1].ab });
+    const oben = erfahrungsStufe(ERFAHRUNG.max);
+    expect(oben.stufe).toBe(ERFAHRUNGS_STUFEN.length - 1);
+    expect(oben.naechsteAb).toBeNull();
+    expect(oben.bonusProzent).toBeCloseTo(ERFAHRUNG.bonus * 100, 6);
+    for (let e = 1; e <= ERFAHRUNG.max; e++) {
+      expect(erfahrungsStufe(e).stufe).toBeGreaterThanOrEqual(erfahrungsStufe(e - 1).stufe);
+      expect(erfahrungsStufe(e).bonusProzent).toBeGreaterThanOrEqual(erfahrungsStufe(e - 1).bonusProzent);
+    }
+  });
+
+  it('beim Aufstieg genau ein Eintrag im Lebensbuch; ohne Aufstieg keiner; gedeckelt beim Höchstwert', () => {
+    const { s, a } = zweiTiere(11);
+    const d0: Drache = { ...s.drachen[a]!, erfahrung: { ...s.drachen[a]!.erfahrung, rennen: ERFAHRUNGS_STUFEN[2].ab - 1 } };
+    const n0 = d0.lebensbuch.length;
+    const auf = mitErfahrung(d0, 'rennen', 2, 5);
+    expect(auf.lebensbuch).toHaveLength(n0 + 1);
+    expect(auf.lebensbuch.at(-1)).toMatchObject({ art: 'laufbahn', bezug: 'rennen' });
+    expect(auf.lebensbuch.at(-1)!.text).toMatch(/im Rennen/);
+    expect(mitErfahrung(auf, 'rennen', 0.5, 6).lebensbuch).toHaveLength(n0 + 1);
+    expect(mitErfahrung(d0, 'rennen', 500, 6).erfahrung.rennen).toBe(ERFAHRUNG.max);
+  });
+
+  it('Laufbahn: je Disziplin Stufe, Starts und Siege aus den Ergebnissen', () => {
+    const { s, a } = zweiTiere(12);
+    const l = laufbahn(s, a);
+    expect(l.disziplinen.map((x) => x.disziplin)).toEqual([...DISZIPLINEN]);
+    for (const x of l.disziplinen) expect(x.siege).toBeLessThanOrEqual(x.starts);
   });
 });
 
@@ -288,7 +321,7 @@ describe('Lebensdauer, Ruhestand, Abschied', () => {
 
   it('Ruhestand ab Veteran: Sonnenwiese statt Box, Mentor-Bonus für Jungtiere', () => {
     let s = leeresGestuet(13);
-    const alt = fuegeTierHinzu(s, { geschlecht: 'weiblich', alter: 17 * WOCHEN_JE_JAHR, aenderung: { eigenheiten: [], planId: 'plan-schau' } });
+    const alt = fuegeTierHinzu(s, { geschlecht: 'weiblich', alter: 17 * WOCHEN_JE_JAHR, aenderung: { eigenheiten: [], planId: 'plan-ausgewogen' } });
     const jung = fuegeTierHinzu(alt.stand, { geschlecht: 'maennlich', alter: 40 });
     const klein = fuegeTierHinzu(jung.stand, { geschlecht: 'maennlich', alter: 3, aenderung: { bindung: 30, eigenheiten: [] } });
     s = klein.stand;
@@ -337,7 +370,7 @@ describe('Prägung des Lieblingsfutters in der Aufzucht', () => {
   it('das Futter der Jugend wird aufsummiert; bis zum Halbstarken lässt sich das Lieblingsfutter nicht aufdecken', () => {
     let s = leeresGestuet(31);
     const jung = fuegeTierHinzu(s, { geschlecht: 'weiblich', alter: 1 });
-    const plan = legePlanAn(jung.stand, { name: 'Fischkost', futter: { fisch: 4, hammel: 1, erz: 1 }, training: null });
+    const plan = legePlanAn(jung.stand, { name: 'Fischkost', futter: { fisch: 4, hammel: 1, erz: 1 } });
     s = weisePlanZu(plan.stand, plan.planId, [jung.id]);
     const vorher = s.drachen[jung.id]!;
     expect(vorher.praegung.futter).toEqual({});
@@ -436,7 +469,7 @@ describe('Eigenheiten-Katalog (24 Einträge)', () => {
 
     // Genügsam: Abneigungsfutter drückt die Stimmung nicht (mit 1× Spielen: zufrieden statt ruhig)
     const zwei = fuegeTierHinzu(s, { geschlecht: 'maennlich', alter: 40 });
-    const p = legePlanAn(zwei.stand, { name: 'Beerenkost', futter: { beeren: 4, fisch: 2 }, training: null });
+    const p = legePlanAn(zwei.stand, { name: 'Beerenkost', futter: { beeren: 4, fisch: 2 } });
     const mitPlan = weisePlanZu(p.stand, p.planId, [eins.id]);
     const abneigungOhne = mitTagewerken(aendereDrache(mitPlan, eins.id, {
       eigenheiten: [],
@@ -562,5 +595,23 @@ describe('Abschiedsszene und Option „Ohne Abschied“', () => {
     const mitAbschied = beendeWoche(setzeOhneAbschied(weiterOhne, false)).stand;
     expect(mitAbschied.drachen[greis.id]!.status).toBe('verabschiedet');
     expect(ahnengalerie(mitAbschied)).toHaveLength(1);
+  });
+});
+
+describe('Stufenaufstieg im Startergebnis (ADR 0040)', () => {
+  it('ein Start, der eine neue Stufe bringt, vermerkt sie im Ergebnis; sonst nicht', async () => {
+    const { neuesSpiel: ns, festtagInWoche, pruefeStart, bereiteStartVor, werteStartAus, eigeneDrachen: eigene } = await import('../../src/index.ts');
+    let s = ns(5);
+    while (!festtagInWoche(s.woche)) s = beendeWoche(s).stand;
+    const f = festtagInWoche(s.woche)!;
+    const d = eigene(s).find((x) => f.veranstaltungen.some((v) => pruefeStart(s, v.id, x.id) === null))!;
+    const v = f.veranstaltungen.find((x) => pruefeStart(s, x.id, d.id) === null)!;
+    const knapp = { ...d, erfahrung: { ...d.erfahrung, [v.disziplin]: ERFAHRUNGS_STUFEN[1].ab - 0.5 } };
+    s = { ...s, drachen: { ...s.drachen, [d.id]: knapp } };
+    const start = bereiteStartVor(s, v.id, d.id);
+    const r = werteStartAus(start.stand, start.stand.wettbewerb.offeneStarts.at(-1)!.id, 'coach').stand;
+    const e = r.wettbewerb.ergebnisse.at(-1)!;
+    expect(e.neueStufe).toBe(1);
+    expect(r.drachen[d.id]!.lebensbuch.some((x) => x.art === 'laufbahn')).toBe(true);
   });
 });

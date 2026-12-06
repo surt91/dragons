@@ -12,11 +12,12 @@ import { AUFNAHME, AUFZUCHT, BEDARF, FUTTER, NAEHRSTOFF_JE_ATTRIBUT, TRAINING } 
 import type { Stellwerte } from './daten/schwierigkeit.ts';
 import { futterpreis } from './stellwerte.ts';
 import { EIGENHEITEN_ZUWEISUNG, ERFAHRUNG } from './daten/drachenleben.ts';
-import { erfahrungsZuwachs } from './drachenleben.ts';
-import { eigenerDrache, kalender, mitDrache, neueId, reifeZiel } from './grundlagen.ts';
+import { erfahrungsZuwachs, mitErfahrung } from './drachenleben.ts';
+import { anlagenStufe, eigenerDrache, istEigen, kalender, mitDrache, neueId, reifeZiel } from './grundlagen.ts';
+import { ANLAGE_DER_DISZIPLIN, GEBAEUDE } from './daten/wirtschaft.ts';
 import {
-  type Disziplin, type Drache, type Ereignis, type FutterId, type Jahreszeit, LEISTUNGSATTRIBUTE, type Lebensphase,
-  type Leistungsattribut, type Naehrstoff, type Plan, type Spielstand, Spielfehler,
+  DISZIPLINEN, type Disziplin, type Drache, type Ereignis, type FutterId, type Jahreszeit, LEISTUNGSATTRIBUTE, type Lebensphase,
+  type Leistungsattribut, type Naehrstoff, type Plan, type Spielstand, Spielfehler, type TrainingsWahl,
 } from './typen.ts';
 
 const NAEHRSTOFFE: readonly Naehrstoff[] = ['protein', 'fett', 'mineralien', 'pigmente', 'element'];
@@ -30,8 +31,11 @@ export interface Versorgung {
   readonly kosten: number;
 }
 
-/** Versorgung eines Tieres mit einem Plan in einer Lebensphase und Jahreszeit; `w` aus `stellwerte(stand)`. */
-export function versorgung(plan: Plan, phase: Lebensphase, jahreszeit: Jahreszeit, w: Stellwerte): Versorgung {
+/**
+ * Versorgung eines Tieres mit einem Plan in einer Lebensphase und Jahreszeit; `w` aus `stellwerte(stand)`. `trainiert`:
+ * Training erhöht den Bedarf an Protein und Fett (`AUFZUCHT.trainingsBedarf`).
+ */
+export function versorgung(plan: Plan, phase: Lebensphase, jahreszeit: Jahreszeit, w: Stellwerte, trainiert: boolean): Versorgung {
   const aufnahme = AUFNAHME[phase];
   const zufuhr = Object.fromEntries(NAEHRSTOFFE.map((n) => [n, 0])) as Record<Naehrstoff, number>;
   let kosten = 0;
@@ -40,7 +44,7 @@ export function versorgung(plan: Plan, phase: Lebensphase, jahreszeit: Jahreszei
     for (const n of NAEHRSTOFFE) zufuhr[n] += portionen * f.naehrstoffe[n] * aufnahme;
     kosten += futterpreis(w, id, jahreszeit, portionen) * aufnahme;
   }
-  const training = plan.training !== null && trainingsFaktor(phase) > 0;
+  const training = trainiert && trainingsFaktor(phase) > 0;
   const deckung = {} as Record<Naehrstoff, number>;
   for (const n of NAEHRSTOFFE) {
     const bedarf = BEDARF[phase][n] * (training && (n === 'protein' || n === 'fett') ? AUFZUCHT.trainingsBedarf : 1);
@@ -80,6 +84,14 @@ export interface EntwicklungsOptionen {
   readonly ohneTraining?: boolean;
 }
 
+/**
+ * Legt das Personal diese Woche eine Ruhewoche ein? Es pausiert das Training nach Plan, bevor eine weitere
+ * Trainingswoche den Drachen erschöpfen würde (`AUFZUCHT.planPauseAb`).
+ */
+export function istRuhewoche(erschoepfung: number, erschoepfungsFaktor: number): boolean {
+  return erschoepfung + AUFZUCHT.erschoepfungJeTraining * erschoepfungsFaktor >= AUFZUCHT.planPauseAb;
+}
+
 /** Lernrate aus Intelligenz, Phase, Übertraining und Versorgung. */
 function lernrate(ph: Phaenotyp, phase: Lebensphase, uebertrainiert: boolean, versorgung: number): number {
   return (0.6 + (0.8 * ph.potenzial.intelligenz) / 100) * trainingsFaktor(phase) * (uebertrainiert ? 0.3 : 1) * Math.max(0.5, versorgung);
@@ -97,12 +109,18 @@ export function trainingsSchritt(
   return { entwicklung: neu, praesentation: Math.min(1, praesentation + 0.08 * lern * t.praesentation * (1 - praesentation)) };
 }
 
-/** Eine Woche Fütterung, Wachstum und Training nach Plan für einen Drachen. */
+/** Disziplin, die ein Drache nach seiner Wahl trainiert (`null` ohne Training). */
+export function trainingsDisziplin(d: Pick<Drache, 'training'>): Disziplin | null {
+  return d.training === 'keins' ? null : d.training;
+}
+
+/** Eine Woche Fütterung, Wachstum und Training (Wahl am Drachen, ADR 0039) für einen Drachen. */
 export function entwickleDrache(
   d: Drache, plan: Plan, phase: Lebensphase, woche: number, ph: Phaenotyp, w: Stellwerte, optionen: EntwicklungsOptionen = {},
 ): Wochenentwicklung {
   const { jahreszeit } = kalender(woche);
-  const v = versorgung(plan, phase, jahreszeit, w);
+  const disziplin = trainingsDisziplin(d);
+  const v = versorgung(plan, phase, jahreszeit, w, disziplin !== null && !optionen.ohneTraining);
   const c = v.deckung;
   const ereignisse: Ereignis[] = [];
   const alter = woche + 1 - d.geschluepft;
@@ -121,12 +139,12 @@ export function entwickleDrache(
   // Training über die Reife hinaus.
   let erschoepfung = d.erschoepfung;
   let praesentation = d.praesentation;
-  let erfahrung = d.erfahrung;
-  // Das Personal trainiert nach Plan und legt von selbst eine Ruhewoche ein, bevor der Drache erschöpft wäre.
+  let erfahrungAusTraining = 0;
+  // Das Personal trainiert die gewählte Disziplin und legt von selbst eine Ruhewoche ein, bevor der Drache erschöpft wäre.
   // Überanstrengung entsteht deshalb nur durch eigenes Training, Technik-Tage, Ausflüge oder Bauchweh.
   const zuwachs = AUFZUCHT.erschoepfungJeTraining * (optionen.erschoepfungsFaktor ?? 1);
-  const ruhewoche = erschoepfung + zuwachs >= AUFZUCHT.planPauseAb;
-  const training = optionen.ohneTraining || ruhewoche ? null : plan.training;
+  const ruhewoche = istRuhewoche(erschoepfung, optionen.erschoepfungsFaktor ?? 1);
+  const training = optionen.ohneTraining || ruhewoche ? null : disziplin;
   const tf = training ? trainingsFaktor(phase) : 0;
   const uebertrainiert = erschoepfung >= AUFZUCHT.uebertraining;
   if (uebertrainiert) {
@@ -138,7 +156,7 @@ export function entwickleDrache(
     entwicklung = r.entwicklung;
     praesentation = r.praesentation;
     erschoepfung = Math.min(1, erschoepfung + zuwachs);
-    erfahrung = { ...erfahrung, [training]: Math.min(100, erfahrung[training] + erfahrungsZuwachs(erfahrung[training], ERFAHRUNG.jeTrainingswoche)) };
+    erfahrungAusTraining = erfahrungsZuwachs(d.erfahrung[training], ERFAHRUNG.jeTrainingswoche);
   } else {
     erschoepfung = Math.max(0, erschoepfung - AUFZUCHT.erholungJeWoche * (optionen.erholungsFaktor ?? 1));
     praesentation = Math.max(0, praesentation - 0.01);
@@ -180,17 +198,17 @@ export function entwickleDrache(
   const r = (x: number) => Math.round(x * 10000) / 10000;
   const sorten = Object.values(plan.futter).filter((x) => (x ?? 0) > 0).length;
 
+  const nachWoche: Drache = {
+    ...d,
+    entwicklung: Object.fromEntries(LEISTUNGSATTRIBUTE.map((a) => [a, r(entwicklung[a])])) as Record<Leistungsattribut, number>,
+    glanz: r(glanz),
+    endgroesse: r(endgroesse),
+    erschoepfung: r(erschoepfung),
+    uebergewicht: r(uebergewicht),
+    praesentation: r(praesentation),
+  };
   return {
-    drache: {
-      ...d,
-      entwicklung: Object.fromEntries(LEISTUNGSATTRIBUTE.map((a) => [a, r(entwicklung[a])])) as Record<Leistungsattribut, number>,
-      glanz: r(glanz),
-      endgroesse: r(endgroesse),
-      erschoepfung: r(erschoepfung),
-      uebergewicht: r(uebergewicht),
-      praesentation: r(praesentation),
-      erfahrung,
-    },
+    drache: training && erfahrungAusTraining > 0 ? mitErfahrung(nachWoche, training, erfahrungAusTraining, woche) : nachWoche,
     kosten: v.kosten,
     ereignisse,
     zustand: { uebertrainiert, verdauung, abwechslung: sorten >= EIGENHEITEN_ZUWEISUNG.abwechslungSorten, trainiert: tf > 0 && training !== null },
@@ -202,7 +220,6 @@ export function entwickleDrache(
 export interface PlanEingabe {
   readonly name: string;
   readonly futter: Readonly<Partial<Record<FutterId, number>>>;
-  readonly training: Disziplin | null;
 }
 
 function pruefePlan(p: PlanEingabe): void {
@@ -210,21 +227,20 @@ function pruefePlan(p: PlanEingabe): void {
     if (!(id in FUTTER)) throw new Spielfehler('unbekanntesFutter', `Futter ${id} gibt es nicht.`);
     if (!(typeof n === 'number' && n >= 0 && n <= 10)) throw new Spielfehler('ungueltigePortion', 'Erlaubt sind 0 bis 10 Portionen je Woche.');
   }
-  if (p.training !== null && !(p.training in TRAINING)) throw new Spielfehler('unbekanntesTraining', `Training ${p.training} gibt es nicht.`);
 }
 
-/** Legt einen neuen Futter- und Trainingsplan an. */
+/** Legt einen neuen Futterplan an. */
 export function legePlanAn(stand: Spielstand, eingabe: PlanEingabe): { stand: Spielstand; planId: string } {
   pruefePlan(eingabe);
   const neu = neueId(stand, 'P');
-  const plan: Plan = { id: neu.id, name: eingabe.name, futter: { ...eingabe.futter }, training: eingabe.training };
+  const plan: Plan = { id: neu.id, name: eingabe.name, futter: { ...eingabe.futter } };
   return { stand: { ...neu.stand, plaene: { ...neu.stand.plaene, [plan.id]: plan } }, planId: plan.id };
 }
 
 export function aenderePlan(stand: Spielstand, planId: string, eingabe: PlanEingabe): Spielstand {
   if (!stand.plaene[planId]) throw new Spielfehler('unbekannterPlan', `Plan ${planId} ist unbekannt.`);
   pruefePlan(eingabe);
-  return { ...stand, plaene: { ...stand.plaene, [planId]: { id: planId, name: eingabe.name, futter: { ...eingabe.futter }, training: eingabe.training } } };
+  return { ...stand, plaene: { ...stand.plaene, [planId]: { id: planId, name: eingabe.name, futter: { ...eingabe.futter } } } };
 }
 
 /** Weist einer Gruppe von Drachen einen Plan zu (`null` = Standardplan ihrer Lebensphase). */
@@ -247,4 +263,27 @@ export function entfernePlan(stand: Spielstand, planId: string): Spielstand {
   const { [planId]: _, ...plaene } = stand.plaene;
   const drachen = Object.fromEntries(Object.entries(stand.drachen).map(([id, d]) => [id, d.planId === planId ? { ...d, planId: null } : d]));
   return { ...stand, plaene, drachen };
+}
+
+// ---------------------------------------------------------------- Training (ADR 0039)
+
+/** Warum eine Disziplin nicht trainiert werden kann: Ihre Anlage steht noch nicht (ADR 0039); sonst `null`. */
+export function anlagenGrund(stand: Spielstand, disziplin: Disziplin): string | null {
+  return anlagenStufe(stand, disziplin) > 0 ? null : `Erst mit ${GEBAEUDE[ANLAGE_DER_DISZIPLIN[disziplin]].name}.`;
+}
+
+/** Darf der Spieler für diesen Drachen das Training wählen? Nur eigene Drachen im Stall; sonst der Grund. */
+export function pruefeTrainingswahl(stand: Spielstand, drachenId: string, wahl: TrainingsWahl): string | null {
+  const d = stand.drachen[drachenId];
+  if (!d || !istEigen(d) || d.status !== 'stall') return 'Nur Drachen im Stall trainieren.';
+  if (wahl === 'keins') return null;
+  if (!DISZIPLINEN.includes(wahl)) return 'Dieses Training gibt es nicht.';
+  return anlagenGrund(stand, wahl);
+}
+
+/** Wählt das Training eines Drachen: eine Disziplin (ihre Anlage muss stehen) oder kein Training. */
+export function waehleTraining(stand: Spielstand, drachenId: string, wahl: TrainingsWahl): Spielstand {
+  const grund = pruefeTrainingswahl(stand, drachenId, wahl);
+  if (grund) throw new Spielfehler('trainingNichtMoeglich', grund);
+  return mitDrache(stand, { ...eigenerDrache(stand, drachenId), training: wahl });
 }

@@ -9,9 +9,9 @@
  * `beendeWoche` ist der Rechenschritt einer Woche. Die App nutzt `weiter` bzw. `naechsteWoche` (`zeit.ts`): Sie
  * halten an, sammeln den Zeitraum und schreiben beim Halt den Brief über den Zeitraum.
  */
-import { BINDUNG, COACH_TRAINING_JE_SKILL, EIGENHEIT_WIRKUNG, LEBEN, STIMMUNG, ZUWENDUNG } from './daten/drachenleben.ts';
+import { BINDUNG, COACH_TRAINING_JE_SKILL, LEBEN, STIMMUNG, ZUWENDUNG } from './daten/drachenleben.ts';
 import { KOSTEN, WISSENSCHAFTLER_BONUS } from './daten/wirtschaft.ts';
-import { entwickleDrache } from './aufzucht.ts';
+import { anlagenGrund, entwickleDrache, trainingsDisziplin } from './aufzucht.ts';
 import {
   bindungsZuwachs, deckeAuf, deckeZufaelligAuf, hatEigenheit, istGepraegt, mitBindung, mitLebensbuch, praegeLieblingsfutter,
   stimmungAusWert, verabschiede, waehleEigenheiten,
@@ -25,7 +25,7 @@ import { marktWoche } from './markt.ts';
 import { personalAbwesend, personalImWochenwechsel } from './gestuet.ts';
 import { stellwerte } from './stellwerte.ts';
 import { ABSENDER, AMTLICHER_GRUSS, briefschluss, raeumeEinladungenAuf, schreibeBrief } from './post.ts';
-import { type Zuwendung, eigenheitTrainingsFaktor, werteZuwendungAus } from './zuwendung.ts';
+import { type Zuwendung, eigenheitErschoepfungsFaktor, eigenheitTrainingsFaktor, werteZuwendungAus } from './zuwendung.ts';
 import { schreibeBindungsmomente } from './bindungsmomente.ts';
 import { saisonSchluessel } from './drachenleben.ts';
 import { type Festtag, festtagInWoche, imWettbewerb } from './festtage.ts';
@@ -259,17 +259,20 @@ export function beendeWoche(stand: Spielstand): { stand: Spielstand; bericht: Wo
     const ph = phaenotypVon(d0);
     const phase = lebensphase(d0, s.woche, ph);
     const plan = planVon(s, d0, phase);
-    const coach = plan.training ? besterCoach(s, plan.training) : null;
+    // Training nur, wenn die Anlage der Disziplin steht (ADR 0039)
+    const gewaehlt = trainingsDisziplin(d0);
+    const training = gewaehlt && anlagenGrund(s, gewaehlt) === null ? gewaehlt : null;
+    const coach = training ? besterCoach(s, training) : null;
     const imStall = d0.status === 'stall' && !istUnterwegs(s, d0.id);
     const r = entwickleDrache(d0, plan, phase, s.woche, ph, stellwerte(s), {
       trainingsFaktor: (1 + COACH_TRAINING_JE_SKILL * (coach?.stufe ?? 0)) * eigenheitTrainingsFaktor(d0) * (JUNG.has(phase) ? mentorFaktor : 1)
-        * (plan.training ? anlagenTrainingsFaktor(s, plan.training) : 1) * spaeherFaktor,
-      erschoepfungsFaktor: hatEigenheit(d0, 'faulpelz') ? EIGENHEIT_WIRKUNG.faulpelzErschoepfung : 1,
+        * (training ? anlagenTrainingsFaktor(s, training) : 1) * spaeherFaktor,
+      erschoepfungsFaktor: eigenheitErschoepfungsFaktor(d0),
       erholungsFaktor,
       mangelFaktor,
       ...(mitFarbkundler && imStall ? { glanzBonus: WISSENSCHAFTLER_BONUS.farbkundlerGlanz, praesentationBonus: WISSENSCHAFTLER_BONUS.farbkundlerPraesentation } : {}),
       // Ruheständler und Drachen auf Expedition trainieren nicht.
-      ohneTraining: d0.status === 'ruhestand' || einsatzGrund(s, d0.id) !== null,
+      ohneTraining: d0.status === 'ruhestand' || einsatzGrund(s, d0.id) !== null || training === null,
     });
     futter += r.kosten;
     ereignisse.push(...r.ereignisse);

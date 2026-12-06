@@ -96,7 +96,8 @@ Dazu kommen **drei besondere Tage** je Jahreszeit, die der Spieler einzeln einse
 
 ## Laufbahn und Erfahrung
 
-- **Erfahrung je Disziplin** (0–100) wächst mit Starts und, etwas langsamer, mit Training. Sie erhöht den Basiswert B um bis zu +8 % ([Wettbewerbe](wettbewerbe.md#grundprinzip-zucht-entscheidet-können-verfeinert)). Die Gene bleiben bestimmend, aber ein erfahrener Drache schlägt einen gleich begabten Neuling.
+- **Erfahrung je Disziplin** (0–100) wächst mit Starts und, etwas langsamer, mit Training, Technik-Tagen und Ausflügen (alle über `mitErfahrung`). Sie erhöht den Basiswert B stetig bis zum Höchstwert `ERFAHRUNG.bonus` ([Wettbewerbe](wettbewerbe.md#grundprinzip-zucht-entscheidet-können-verfeinert)). Die Gene bleiben bestimmend, aber ein erfahrener Drache schlägt einen gleich begabten Neuling.
+- **Erfahrungsstufen** ([ADR 0040](../entscheidungen/0040-erfahrungsstufen-und-laufbahn.md)): Die Stufen (`ERFAHRUNGS_STUFEN`) benennen die Erfahrung je Disziplin; die Wirkung bleibt stetig. Beim Aufstieg schreibt das Lebensbuch einen Eintrag (Art `laufbahn`). Die Seite „Laufbahn“ im Steckbrief zeigt Training, Techniken, Erfahrung (`laufbahn`: Stufe, Wirkung, Starts, Siege je Disziplin) und Wettbewerbe.
 - **Techniken:** Kampfmanöver, Flugfiguren, Schaugesten und Schusstechniken.
   - Ein Drache beherrscht dauerhaft bis zu 4 aktive Techniken.
   - Er lernt sie durch Üben an besonderen Tagen oder als Meistertechnik vom Coach ([ADR 0022](../entscheidungen/0022-trainingsplatz-und-meistertechniken.md)). Ein **Mentor** (ein Ruheständler des Gestüts, der die Technik beherrscht) verkürzt das Üben für Jüngere (`TECHNIK.tageMitMentor`).

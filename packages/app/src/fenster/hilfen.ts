@@ -35,7 +35,7 @@ export function wirkungText(p: PersonArt): string {
   switch (p.rolle) {
     case 'coach': {
       const fuer = !p.disziplin || p.disziplin === 'alle' ? `in ${disziplinListe(DISZIPLINEN)}` : imDisziplin(p.disziplin);
-      return `Führt deine Starts ${fuer} und trainiert nach Plan.`;
+      return `Führt deine Starts ${fuer} und trainiert deine Drachen.`;
     }
     case 'wissenschaftler': {
       const fach = p.fach ? FACHGEBIETE[p.fach] : undefined;

@@ -9,7 +9,7 @@ Disziplinen, Klassen, Lindwurm und Bodenrennen (ADR 0017), Zielschießen (ADR 00
 | **Annahme zur Bestätigung:** Der Lindwurm ist eine seltene Art. Ab Ruf 25 bringt der Händler zusätzlich einen Lindwurm, der Deckkatalog zusätzlich einen Lindwurm-Rüden | ADR 0017 | beobachten | Schwelle in `SPIEL_ART`; früher oder als gemischtes Angebot wäre auch möglich |
 | **Annahme zur Bestätigung:** Der Idealstandard des Lindwurms hat nur ein rezessives Zuchtziel (glatter Rücken), die Keule zählt halb | ADR 0017 | beobachten | ein zweites rezessives Ziel ginge nur mit anderem Wildtyp (Schwanz, Muster) |
 | Flugtechniken (Blitzstart, Thermikflug, Steilkurve) und Bodentechniken (Schnellstoß, Gleichschritt, Geröllgang) sind neue Texte ohne Spieltest | ADR 0017 (Nachtrag) | beobachten | im Spieltest lesen |
-| Minispiel am Boden: Kulisse seit 2026-11-28 gemalt (`minispiele/kulisse-bodenrennen`); der Schrittmacher ist immer ein Lindwurm und sieht dem eigenen Lindwurm sehr ähnlich | Bodenrennen in der App | beobachten | im Spieltest: Lesbarkeit, ob der Hang „hangauf/hangab“ verständlich ist; Schrittmacher farbig absetzen |
+| Minispiel am Boden: seit 2026-12-06 Geröllhang mit gemalten Parallax-Ebenen und Gelände-Sprites ohne Tore (ADR 0044, Stellwerte `BODENLAUF`/`BODENSTRECKEN` vorläufig); der Schrittmacher ist immer ein Lindwurm und sieht dem eigenen Lindwurm sehr ähnlich | Bodenrennen in der App | beobachten | im Spieltest: Lesbarkeit, ob der Hang „hangauf/hangab“ verständlich ist, ob Brocken, Geröll und Felsplatten am Bild erkennbar sind; Schrittmacher farbig absetzen |
 
 ## Himmelsdrache (ADR 0029)
 

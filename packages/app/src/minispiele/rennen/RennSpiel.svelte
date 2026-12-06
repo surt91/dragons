@@ -12,7 +12,7 @@
   import type { MinispielErgebnis, Testmodus } from '../typen.ts';
   import { type Platzierung, RENNLAUF, type Rennklasse, SCHRITTMACHER, ergebnisText, platzUnter, rennlauf } from '@drachen/kern';
   import { BREITE, type FeldgegnerBild, HOEHE, type Sprite, WELT_MASSSTAB, zeichneRennen } from './zeichnen.ts';
-  import { RENN_KULISSE } from './kulisse.ts';
+  import { RENN_KULISSE, type RennHindernis } from './kulisse.ts';
   import { FLUG_START, type FlugAnimation, flugSchritt, schlagTakt } from './flug.ts';
   import type { BildId } from '../../raeume/typen.ts';
 
@@ -58,7 +58,7 @@
 
   // Anzeige (reaktiv, aus dem Simulationszustand abgeleitet)
   let anzeige = $state({
-    zeit: 0, uhr: 0, energie: 1, tempo: 1, fortschritt: 0, tore: 0, verpasst: 0,
+    zeit: 0, uhr: 0, energie: 1, tempo: 1, fortschritt: 0, tore: 0, verpasst: 0, gestreift: 0,
     sprint: false, windschatten: false, thermik: false, erschoepft: false,
     feldPlatz: null as number | null,
     feldPunkte: [] as { readonly name: string; readonly anteil: number; readonly platz: number }[],
@@ -97,12 +97,14 @@
     let schritte = 0;
     while (!z.fertig && z.t + RENNLAUF.dt <= rennzeit && schritte < 600) {
       const vorherTore = z.tore.length;
+      const vorherGestreift = z.gestreift.length;
       z = rennlauf.schritt(z, eingabe(), strecke, fahrwerte);
       schritte++;
       if (z.tore.length > vorherTore) {
-        const ergebnis = z.tore.at(-1);
-        ansage = ergebnis === 'durch' ? `${k.tor} ${z.tore.length} geschafft.` : `${k.tor} ${z.tore.length} verpasst – Strafzeit.`;
+        const tor = RENN_KULISSE.flug.hindernis.tor;
+        ansage = z.tore.at(-1) === 'durch' ? `${tor} ${z.tore.length} geschafft.` : `${tor} ${z.tore.length} verpasst – Strafzeit.`;
       }
+      if (z.gestreift.length > vorherGestreift) ansage = `${RENN_KULISSE.boden.hindernis.brocken} gestreift – kurz gestolpert.`;
     }
     // Im Feldrennen (C8): alle Gegner synchron in denselben festen Zeitschritten simulieren
     for (const g of gegnerLaeufe) {
@@ -163,6 +165,7 @@
       fortschritt: Math.min(1, z.x / strecke.laenge),
       tore: z.tore.length - rennlauf.verpassteTore(z),
       verpasst: rennlauf.verpassteTore(z),
+      gestreift: z.gestreift.length,
       sprint: z.sprintet,
       windschatten: z.windschatten,
       thermik: z.thermik,
@@ -194,17 +197,39 @@
     if (fertigSeit !== null && spielzeit - fertigSeit > 1.2 && !schleife.beendet) {
       schleife.beenden();
       const zeit = rennlauf.rennzeit(z);
-      const durch = z.tore.filter((t) => t === 'durch').length;
       onfertig({
         ausfuehrung: { zeit },
         ergebnis: zeit,
         assistenz: false,
         dauer: z.zielzeit ?? z.t,
-        teilwerte: {
-          tore: strecke.tore.length ? durch / strecke.tore.length : 1, strafzeit: RENNLAUF.torStrafe * rennlauf.verpassteTore(z),
-          sprint: z.zeitSprint, windschatten: z.zeitWindschatten, thermik: z.zeitThermik,
-        },
+        teilwerte: { ...hindernisWerte(k.hindernis), sprint: z.zeitSprint, windschatten: z.zeitWindschatten, thermik: z.zeitThermik },
       });
+    }
+  }
+
+  /** Teilwerte der Auswertung je Hindernisart: Tore und Strafzeit im Flug, Gelände am Boden (ADR 0044). */
+  function hindernisWerte(h: RennHindernis): Record<string, number> {
+    switch (h.art) {
+      case 'tore': {
+        const durch = z.tore.filter((t) => t === 'durch').length;
+        return { tore: strecke.tore.length ? durch / strecke.tore.length : 1, strafzeit: RENNLAUF.torStrafe * rennlauf.verpassteTore(z) };
+      }
+      case 'gelaende': return { gestreift: z.gestreift.length, platte: z.zeitPlatte, geroell: z.zeitGeroell };
+      default: return h satisfies never;
+    }
+  }
+
+  /** Abzeichen der laufenden Anzeige je Hindernisart. */
+  function hindernisAbzeichen(h: RennHindernis, a: typeof anzeige): { readonly art: 'moos' | 'glut'; readonly symbol: 'haken' | 'kreuz'; readonly text: string }[] {
+    switch (h.art) {
+      case 'tore': return [
+        { art: 'moos', symbol: 'haken', text: `${a.tore} / ${strecke.tore.length} ${h.tore}` },
+        ...(a.verpasst > 0 ? [{ art: 'glut' as const, symbol: 'kreuz' as const, text: `${a.verpasst} verpasst (+${formatSekunden(a.verpasst * RENNLAUF.torStrafe)})` }] : []),
+      ];
+      case 'gelaende': return a.gestreift === 0
+        ? [{ art: 'moos', symbol: 'haken', text: 'saubere Linie' }]
+        : [{ art: 'glut', symbol: 'kreuz', text: `${a.gestreift} ${h.brocken} gestreift` }];
+      default: return h satisfies never;
     }
   }
 
@@ -297,10 +322,9 @@
         {:else if kurs !== null}
           <span class="abzeichen see" data-kurs>auf Kurs für Platz {kurs}</span>
         {/if}
-        <span class="abzeichen moos"><Piktogramm name="haken" /> {anzeige.tore} / {strecke.tore.length} {k.tore}</span>
-        {#if anzeige.verpasst > 0}
-          <span class="abzeichen glut"><Piktogramm name="kreuz" /> {anzeige.verpasst} verpasst (+{formatSekunden(anzeige.verpasst * RENNLAUF.torStrafe)})</span>
-        {/if}
+        {#each hindernisAbzeichen(k.hindernis, anzeige) as h (h.text)}
+          <span class="abzeichen {h.art}" data-hindernis><Piktogramm name={h.symbol} /> {h.text}</span>
+        {/each}
         <span class="abzeichen">Tempo {prozent(anzeige.tempo)}</span>
       </div>
       {@render pause()}

@@ -126,7 +126,7 @@ export interface Brocken {
   r: number;
 }
 
-/** Ein rechteckiges Feld am Boden: loses Geröll oder eine feste Felsplatte. */
+/** Ein Feld am Boden (Ellipse in diesem Rechteck): loses Geröll oder eine feste Felsplatte. */
 export interface Feld {
   x0: number;
   x1: number;
@@ -164,7 +164,7 @@ export interface Strecke {
  * Erzeugt die Strecke einer Veranstaltung: für alle Starter gleich, Länge und Wegpunkte nach dem Profil. Im Flug sind
  * die Wegpunkte Tore; am Boden die Mitte der brockenfreien Gasse, um die das Gelände (`BODENSTRECKEN`) liegt.
  */
-export function erzeugeStrecke(seed: number, profil: Streckenprofil, schrittmacher: Schrittmacher, rennklasse: Rennklasse = 'flug'): Strecke {
+export function erzeugeStrecke(seed: number, profil: Streckenprofil, schrittmacher: Schrittmacher, rennklasse: Rennklasse): Strecke {
   const z = erzeugeZufall(seed ^ 0x2e11);
   const def = RENNSTRECKEN[profil];
   const v = RENNLAUF.bezugsTempo;
@@ -274,9 +274,16 @@ export function linienHoehe(strecke: Pick<Strecke, 'linie' | 'startY'>, x: numbe
   return vorY;
 }
 
-/** Liegt der Punkt in einem der Felder? */
+/**
+ * Liegt der Punkt in einem der Felder? Ein Feld ist die Ellipse in seinem Rechteck – so, wie Geröll und Felsplatte
+ * gemalt sind („was man sieht, wird gewertet“).
+ */
 export function feldAn(felder: readonly Feld[], x: number, y: number): Feld | null {
-  for (const f of felder) if (x >= f.x0 && x <= f.x1 && y >= f.y0 && y <= f.y1) return f;
+  for (const f of felder) {
+    const u = (2 * x - f.x0 - f.x1) / Math.max(1e-9, f.x1 - f.x0);
+    const v = (2 * y - f.y0 - f.y1) / Math.max(1e-9, f.y1 - f.y0);
+    if (u * u + v * v <= 1) return f;
+  }
   return null;
 }
 

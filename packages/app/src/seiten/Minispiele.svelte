@@ -120,7 +120,7 @@
   function probeRennen(klasse: Rennklasse, s: number, w: Partial<Record<AttributId, number>>) {
     const x = (id: AttributId) => w[id] ?? 50;
     const rw = rennwert({ geschwindigkeit: x('geschwindigkeit'), wendigkeit: x('wendigkeit'), ausdauer: x('ausdauer'), masse: 30, staerke: x('staerke'), panzerung: x('panzerung') }, 'sprint', klasse);
-    return { strecke: rennlauf.erzeugeStrecke(s, 'sprint', 'mit'), fahrwerte: rennlauf.fahrwerte(w, rw, klasse) };
+    return { strecke: rennlauf.erzeugeStrecke(s, 'sprint', 'mit', klasse), fahrwerte: rennlauf.fahrwerte(w, rw, klasse) };
   }
 
   /** Aufgabe des Zielschießens ohne Start: Ziele und Wind aus dem Seed, Führung aus den Reglern. */

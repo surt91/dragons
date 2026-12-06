@@ -1,10 +1,18 @@
 /**
- * Kulisse und Benennung des Rennens je Rennklasse (ADR 0017) – rein, ohne DOM. Die Spielmechanik ist dieselbe
- * (`rennlauf` im Kern); nur was der Spieler sieht und liest, wechselt: Flugrennen am Himmel, Bodenrennen über den Felspfad.
+ * Kulisse und Benennung des Rennens je Rennklasse (ADR 0017, 0044) – rein, ohne DOM. Die Steuerung ist dieselbe
+ * (`rennlauf` im Kern); Flugrennen am Himmel durch Tore, Bodenrennen am Geröllhang über Gelände ohne Tore.
  * Eine neue Rennklasse meldet hier einen Typfehler.
  */
 import type { Rennklasse, Schrittmacher } from '@drachen/kern';
 import type { InfoSchluessel } from '../../lib/katalog.ts';
+
+/**
+ * Hindernisse einer Rennklasse: im Flug Tore mit Strafzeit, am Boden Gelände ohne Tore (ADR 0044) – Felsbrocken
+ * (stolpern), loses Geröll (bremst), feste Felsplatten (tragen).
+ */
+export type RennHindernis =
+  | { readonly art: 'tore'; readonly tor: string; readonly tore: string }
+  | { readonly art: 'gelaende'; readonly brocken: string; readonly geroell: string; readonly platte: string };
 
 export interface RennKulisse {
   /** Titel des Minispiels. */
@@ -17,9 +25,8 @@ export interface RennKulisse {
   readonly sprint: string;
   readonly windschatten: string;
   readonly thermik: string;
-  /** Ein Tor, z. B. „Tor 3“ bzw. „Felstor 3“, und die Mehrzahl. */
-  readonly tor: string;
-  readonly tore: string;
+  /** Was auf der Strecke liegt: Tore im Flug, Gelände am Boden (ADR 0044). */
+  readonly hindernis: RennHindernis;
   /** Beschreibung des Bildes für Bildschirmleser, mit und ohne Schrittmacher (Renn-Probe). */
   readonly bild: Readonly<Record<Schrittmacher, string>>;
   /** Erklärung der Techniken dieser Rennklasse im Technikfenster, wo es eine eigene gibt. */
@@ -28,10 +35,10 @@ export interface RennKulisse {
   readonly figur: 'flug' | 'gang';
 }
 
-export const RENN_KULISSE: Readonly<Record<Rennklasse, RennKulisse>> = {
+export const RENN_KULISSE = {
   flug: {
     titel: 'Flugrennen', info: 'flugrennen', hoch: 'Steigen', runter: 'Sinken', sprint: 'Sprint', windschatten: 'Windschatten',
-    thermik: 'Thermik', tor: 'Tor', tore: 'Tore', figur: 'flug', technikInfo: null,
+    thermik: 'Thermik', hindernis: { art: 'tore', tor: 'Tor', tore: 'Tore' }, figur: 'flug', technikInfo: null,
     bild: {
       mit: 'Rennstrecke in Seitenansicht mit Toren aus Wimpelstangen, Thermiksäulen und dem Schrittmacher.',
       ohne: 'Rennstrecke in Seitenansicht mit Toren aus Wimpelstangen und Thermiksäulen.',
@@ -39,10 +46,11 @@ export const RENN_KULISSE: Readonly<Record<Rennklasse, RennKulisse>> = {
   },
   boden: {
     titel: 'Bodenrennen', info: 'felspfad', hoch: 'Hangauf', runter: 'Hangab', sprint: 'Schnellstoß', windschatten: 'Spur',
-    thermik: 'Sonnenstein', tor: 'Felstor', tore: 'Felstore', figur: 'gang', technikInfo: 'bodentechnik',
+    thermik: 'Sonnenstein', figur: 'gang', technikInfo: 'bodentechnik',
+    hindernis: { art: 'gelaende', brocken: 'Felsbrocken', geroell: 'Geröll', platte: 'Felsplatte' },
     bild: {
-      mit: 'Felspfad am Geröllhang in Seitenansicht mit Felstoren, warmen Sonnensteinen und dem Schrittmacher.',
-      ohne: 'Felspfad am Geröllhang in Seitenansicht mit Felstoren und warmen Sonnensteinen.',
+      mit: 'Geröllhang in Seitenansicht mit Felsbrocken, Geröllfeldern, festen Felsplatten, warmen Sonnensteinen und dem Schrittmacher.',
+      ohne: 'Geröllhang in Seitenansicht mit Felsbrocken, Geröllfeldern, festen Felsplatten und warmen Sonnensteinen.',
     },
   },
-};
+} as const satisfies Readonly<Record<Rennklasse, RennKulisse>>;

@@ -23,7 +23,8 @@
   import { attributName } from '../lib/texte.ts';
   import { FLUG_UHR_START, flugUhrStellen, flugZeit } from './rennen/flug.ts';
   import type { Sprite } from './rennen/zeichnen.ts';
-  import { RENN_KULISSE } from './rennen/kulisse.ts';
+  import { RENN_KULISSE, type RennHindernis } from './rennen/kulisse.ts';
+  import type { InfoSchluessel } from '../lib/katalog.ts';
 
   interface Props extends MinispielProps {
     /** Aussehen des Schrittmachers; Standard: ein Referenzdrache einer anderen Art. */
@@ -45,6 +46,28 @@
   }: Props = $props();
 
   const kulisse = $derived(RENN_KULISSE[rennklasse]);
+
+  const hindernisHinweis = $derived(hindernisAnleitung(kulisse.hindernis));
+
+  /** Anleitungszeile zu den Hindernissen: Tore mit Strafzeit bzw. das Gelände am Boden (ADR 0044, Erklärung im Katalog). */
+  function hindernisAnleitung(h: RennHindernis): { readonly text: string; readonly info: InfoSchluessel | null } {
+    switch (h.art) {
+      case 'tore': return { text: `${h.tore}: ${strecke.tore.length}, verpasst je ${formatSekunden(RENNLAUF.torStrafe)} Strafe`, info: null };
+      case 'gelaende': return { text: `${h.brocken}, ${h.geroell} und ${h.platte} – keine Strafzeit, nur Tempo`, info: 'felspfad' };
+      default: return h satisfies never;
+    }
+  }
+
+  /** Zeilen der Auswertung zu den Hindernissen (Name, Wert). */
+  function hindernisDetails(h: RennHindernis, t: Readonly<Record<string, number>>): [string, string][] {
+    switch (h.art) {
+      case 'tore': return [['Strafzeit', formatSekunden(t['strafzeit'] ?? 0)], [h.tore, formatProzent(t['tore'] ?? 0)]];
+      case 'gelaende': return [
+        [`${h.brocken} gestreift`, String(t['gestreift'] ?? 0)], [`Auf ${h.platte}n`, formatSekunden(t['platte'] ?? 0)], [`Im ${h.geroell}`, formatSekunden(t['geroell'] ?? 0)],
+      ];
+      default: return h satisfies never;
+    }
+  }
   /** Schrittmacher: im Flugrennen ein Flieger einer anderen Art, am Boden ein Lindwurm. */
   const SCHRITTMACHER_AUSSEHEN: Readonly<Record<Rennklasse, (a: Aussehen) => Aussehen>> = {
     flug: (a) => (a.bauplan === 'himmel' ? REFERENZ_AUSSEHEN.wyvern : REFERENZ_AUSSEHEN.himmelsdrache),
@@ -166,7 +189,7 @@
     <ul>
       <li><kbd>↑</kbd> <kbd>↓</kbd> oder ziehen: {kulisse.hoch.toLowerCase()} und {kulisse.runter.toLowerCase()}</li>
       <li><kbd>Leertaste</kbd> halten: {kulisse.sprint}</li>
-      <li>{kulisse.tore}: {strecke.tore.length}, verpasst je {formatSekunden(RENNLAUF.torStrafe)} Strafe</li>
+      <li>{hindernisHinweis.text}{#if hindernisHinweis.info}<Info von={hindernisHinweis.info} />{/if}</li>
       {#if istFeldrennen}<li>Feldrennen: Alle {gegnerFeld.length + 1} Starter laufen zugleich – kein Schrittmacher, kein Windschatten.</li>{/if}
     </ul>
     <p class="klein leise">
@@ -177,18 +200,21 @@
     {#if probe && PROBEN_ANSICHT[probe.kulisse].platzhalter}<p class="klein leise" data-platzhalter-kulisse>{PROBEN_ANSICHT[probe.kulisse].platzhalter}</p>{/if}
   {/snippet}
   {#snippet spiel(beenden)}
-    <RennSpiel {strecke} {fahrwerte} {feld} gegnerFeld={feldStarts} {sprite} {rivale} {seed} {rennklasse} kulisseBild={probe ? PROBEN_ANSICHT[probe.kulisse].bild : (rennklasse === 'boden' ? 'minispiele/kulisse-bodenrennen' : null)} {testmodus} {haltBei} onfertig={beenden} />
+    <RennSpiel {strecke} {fahrwerte} {feld} gegnerFeld={feldStarts} {sprite} {rivale} {seed} {rennklasse} kulisseBild={probe ? PROBEN_ANSICHT[probe.kulisse].bild : null} {testmodus} {haltBei} onfertig={beenden} />
   {/snippet}
   {#snippet details(e)}
     <dl class="steckbrief">
-      <dt>Strafzeit</dt>
-      <dd>{formatSekunden(e.teilwerte['strafzeit'] ?? 0)}</dd>
-      <dt>Tore</dt>
-      <dd>{formatProzent(e.teilwerte['tore'] ?? 0)}</dd>
+      {#each hindernisDetails(kulisse.hindernis, e.teilwerte) as [name, wert] (name)}
+        <dt>{name}</dt>
+        <dd>{wert}</dd>
+      {/each}
       <dt>Taktik</dt>
       <dd>
-        {kulisse.sprint} {formatSekunden(e.teilwerte['sprint'] ?? 0)} ·{#if mitSchrittmacher} {kulisse.windschatten} {formatSekunden(e.teilwerte['windschatten'] ?? 0)} ·{/if} {kulisse.thermik}
-        {formatSekunden(e.teilwerte['thermik'] ?? 0)}
+        {[
+          `${kulisse.sprint} ${formatSekunden(e.teilwerte['sprint'] ?? 0)}`,
+          ...(mitSchrittmacher ? [`${kulisse.windschatten} ${formatSekunden(e.teilwerte['windschatten'] ?? 0)}`] : []),
+          `${kulisse.thermik} ${formatSekunden(e.teilwerte['thermik'] ?? 0)}`,
+        ].join(' · ')}
       </dd>
     </dl>
   {/snippet}

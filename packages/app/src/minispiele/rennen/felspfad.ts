@@ -1,9 +1,12 @@
 /**
- * Kulisse des Bodenrennens (ADR 0017): ein Felspfad am Geröllhang in Seitenansicht, gezeichnet wie die Himmelskulisse
- * des Flugrennens (Canvas 2D, prozedural, keine Bilder). Oben im Bild ist hangauf. Ferne Grate mit Parallaxe, der Hang
- * mit Felsbändern und Geröll, Felstore aus aufgeschichteten Brocken, Sonnensteine als warme Platten.
+ * Kulisse des Bodenrennens (ADR 0017, 0044): ein Geröllhang in Seitenansicht, oben im Bild ist hangauf. Gemalte,
+ * nahtlos kachelbare Parallax-Ebenen (Himmel, ferne Grate, Hang, naher Rand) und freigestellte Gelände-Sprites
+ * (Felsbrocken, Geröll, Felsplatte, Sonnenstein), jeweils dort, wo der Kern sie wertet. Solange die Bilder nachladen,
+ * zeichnet `felsLandschaft` den Hang prozedural und das Gelände als einfache Formen.
  */
 import { RENNLAUF, rennlauf } from '@drachen/kern';
+import { kulissenBild } from '../kulissenbild.ts';
+import type { BildId } from '../../raeume/typen.ts';
 
 /** Ausschnitt, den die Kulisse braucht (logische Pixel 960 × 540, Welt → Bild mit `s`). */
 export interface FelsBild {
@@ -110,67 +113,100 @@ function stein(ctx: CanvasRenderingContext2D, x: number, y: number, r: number, f
   ctx.stroke();
 }
 
-/** Sonnensteine (statt Thermik): warme, flache Platten; Sonnenzeichen statt nur Farbe. */
-export function sonnensteine(ctx: CanvasRenderingContext2D, b: FelsBild, strecke: rennlauf.Strecke, kameraX: number, name: string): void {
+/** Gemalte Parallax-Ebenen des Bodenrennens (Qwen-Image 2.1, `werkzeuge/raeume/boden_parallax.py`), kachelbar. */
+const BODEN_EBENEN = {
+  himmel: { bild: 'minispiele/boden-himmel' as BildId, faktor: 0.03, y: 0, b: 960, h: 540 },
+  grate: { bild: 'minispiele/boden-grate-fern' as BildId, faktor: 0.15, y: -20, b: 1280, h: 173 },
+  hang: { bild: 'minispiele/boden-hang' as BildId, faktor: 1, y: 30, b: 1500, h: 500 },
+  rand: { bild: 'minispiele/boden-rand-nah' as BildId, faktor: 1.15, y: 478, b: 1100, h: 80 },
+} as const;
+
+/** Gelände-Sprites (freigestellt, `werkzeuge/raeume/schaustuecke.py`). */
+const GELAENDE_BILD = {
+  brocken: ['minispiele/boden-brocken-1' as BildId, 'minispiele/boden-brocken-2' as BildId],
+  geroell: 'minispiele/boden-geroell' as BildId,
+  platte: 'minispiele/boden-felsplatte' as BildId,
+  sonnenstein: 'minispiele/boden-sonnenstein' as BildId,
+} as const;
+
+function kachel(ctx: CanvasRenderingContext2D, img: HTMLImageElement, versatz: number, y: number, b: number, h: number, breite: number): void {
+  const x0 = -(((versatz % b) + b) % b);
+  for (let x = x0; x < breite; x += b) ctx.drawImage(img, x, y, b, h);
+}
+
+/** Hintergrund des Bodenrennens: gemalte Ebenen, solange sie noch laden die prozedurale Landschaft. */
+export function bodenLandschaft(ctx: CanvasRenderingContext2D, b: FelsBild, kameraX: number): void {
+  const e = BODEN_EBENEN;
+  const bilder = [e.himmel, e.grate, e.hang, e.rand].map((x) => kulissenBild(x.bild));
+  if (bilder.some((x) => x === null)) {
+    felsLandschaft(ctx, b, kameraX);
+    return;
+  }
+  [e.himmel, e.grate, e.hang, e.rand].forEach((x, i) => kachel(ctx, bilder[i]!, kameraX * x.faktor, x.y, x.b, x.h, b.breite));
+}
+
+/** Ein Sprite in die Ellipse eines Felds bzw. eines Kreises; ohne Bild eine einfache Form als Rückfall. */
+function sprite(ctx: CanvasRenderingContext2D, id: BildId, x: number, y: number, w: number, h: number, rueckfall: string): void {
+  const img = kulissenBild(id);
+  if (img) {
+    ctx.drawImage(img, x - w / 2, y - h / 2, w, h);
+    return;
+  }
+  ctx.fillStyle = rueckfall;
+  ctx.beginPath();
+  ctx.ellipse(x, y, w / 2, h / 2, 0, 0, Math.PI * 2);
+  ctx.fill();
+}
+
+/** Namen der Gelände-Elemente für die Beschriftung (aus der Kulisse). */
+export interface GelaendeNamen {
+  readonly brocken: string;
+  readonly geroell: string;
+  readonly platte: string;
+  readonly sonnenstein: string;
+}
+
+/**
+ * Das Gelände am Hang, an genau den Stellen, die der Kern wertet: Felsplatten und Geröll als Ellipse ihres Felds,
+ * Sonnensteine im Feld ihrer Wärme, Felsbrocken in ihrem Trefferkreis (etwas größer gemalt, der Schatten zählt nicht).
+ * Gestreifte Brocken liegen verrutscht und blasser da. Der nächste Sonnenstein trägt seinen Namen.
+ */
+export function gelaende(
+  ctx: CanvasRenderingContext2D, b: FelsBild, strecke: rennlauf.Strecke, z: rennlauf.RennZustand, kameraX: number, namen: GelaendeNamen,
+): void {
   const s = b.s;
+  const sichtbar = (x0: number, x1: number): boolean => (x1 - kameraX) * s > -60 && (x0 - kameraX) * s < b.breite + 60;
+  const mitte = (f: rennlauf.Feld) => ({ x: ((f.x0 + f.x1) / 2 - kameraX) * s, y: ((f.y0 + f.y1) / 2) * s, w: (f.x1 - f.x0) * s, h: (f.y1 - f.y0) * s });
+  for (const f of strecke.platten) {
+    if (!sichtbar(f.x0, f.x1)) continue;
+    const m = mitte(f);
+    sprite(ctx, GELAENDE_BILD.platte, m.x, m.y, m.w, m.h, 'rgba(214, 196, 160, 0.9)');
+  }
+  for (const f of strecke.geroell) {
+    if (!sichtbar(f.x0, f.x1)) continue;
+    const m = mitte(f);
+    sprite(ctx, GELAENDE_BILD.geroell, m.x, m.y, m.w, m.h, 'rgba(110, 104, 96, 0.85)');
+  }
   for (const t of strecke.thermiken) {
-    const x0 = (t.x0 - kameraX) * s;
-    const x1 = (t.x1 - kameraX) * s;
-    if (x1 < -20 || x0 > b.breite + 20) continue;
-    const oben = (t.mitte - t.hoehe / 2) * s;
-    const unten = (t.mitte + t.hoehe / 2) * s;
-    const glut = ctx.createRadialGradient((x0 + x1) / 2, (oben + unten) / 2, 10, (x0 + x1) / 2, (oben + unten) / 2, Math.max(x1 - x0, unten - oben) / 1.6);
-    glut.addColorStop(0, 'rgba(240, 186, 110, 0.55)');
-    glut.addColorStop(1, 'rgba(240, 186, 110, 0.12)');
-    ctx.fillStyle = glut;
-    ctx.beginPath();
-    ctx.roundRect(x0, oben, x1 - x0, unten - oben, 40);
-    ctx.fill();
-    ctx.strokeStyle = 'rgba(168, 64, 28, 0.4)';
-    ctx.setLineDash([6, 6]);
-    ctx.lineWidth = 1.5;
-    ctx.stroke();
-    ctx.setLineDash([]);
-    // kleine Sonnen als Zeichen, sachte pulsierend
-    const puls = b.bewegung ? 1 + Math.sin(b.zeit * 3) * 0.12 : 1;
-    ctx.strokeStyle = 'rgba(168, 64, 28, 0.6)';
-    ctx.lineWidth = 2;
-    for (let y = oben + 30; y < unten - 16; y += 56) {
-      for (let x = x0 + 30; x < x1 - 16; x += 60) {
-        ctx.beginPath();
-        ctx.arc(x, y, 6 * puls, 0, Math.PI * 2);
-        ctx.stroke();
-        for (let k = 0; k < 8; k++) {
-          const w = (k / 8) * Math.PI * 2;
-          ctx.beginPath();
-          ctx.moveTo(x + Math.cos(w) * 9 * puls, y + Math.sin(w) * 9 * puls);
-          ctx.lineTo(x + Math.cos(w) * 13 * puls, y + Math.sin(w) * 13 * puls);
-          ctx.stroke();
-        }
-      }
-    }
+    if (!sichtbar(t.x0, t.x1)) continue;
+    const x = ((t.x0 + t.x1) / 2 - kameraX) * s;
+    const y = t.mitte * s;
+    const puls = b.bewegung ? 1 + Math.sin(b.zeit * 3) * 0.04 : 1;
+    sprite(ctx, GELAENDE_BILD.sonnenstein, x, y, (t.x1 - t.x0) * s * puls, t.hoehe * s * puls, 'rgba(240, 186, 110, 0.75)');
     ctx.fillStyle = '#7d2c10';
     ctx.font = '700 14px "Atkinson Hyperlegible Next Variable", sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'bottom';
-    ctx.fillText(name, (x0 + x1) / 2, oben - 4);
+    ctx.fillText(namen.sonnenstein, x, (t.mitte - t.hoehe / 2) * s - 2);
   }
-}
-
-/** Pfosten eines Felstors: aufgeschichtete Brocken von der Kante der Lücke weg (`richtung` −1 nach oben, 1 nach unten). */
-export function felsPfosten(ctx: CanvasRenderingContext2D, x: number, y: number, richtung: -1 | 1, naechstes: boolean, i: number): void {
-  for (let k = 0; k < 4; k++) {
-    const r = 15 - k * 1.5 + wuerfel(i, k) * 4;
-    const dx = (wuerfel(i, k + 5) - 0.5) * 14;
-    stein(ctx, x + dx, y + richtung * (r * 0.6 + k * 17), r, wuerfel(i, k + 9));
-  }
-  // Markierung am obersten Brocken: rote Farbe des Streckenwarts (Zeichen, nicht nur Farbe: ein Strich)
-  ctx.strokeStyle = naechstes ? '#a8401c' : '#b98a5e';
-  ctx.lineWidth = 4;
-  ctx.lineCap = 'round';
-  ctx.beginPath();
-  ctx.moveTo(x - 9, y + richtung * 8);
-  ctx.lineTo(x + 9, y + richtung * 8);
-  ctx.stroke();
-  ctx.lineCap = 'butt';
+  strecke.brocken.forEach((br, i) => {
+    if (!sichtbar(br.x - br.r, br.x + br.r)) return;
+    const gestreift = z.gestreift.includes(i);
+    const x = (br.x - kameraX) * s + (gestreift ? 6 : 0);
+    const y = br.y * s;
+    const d = br.r * 2 * s * 1.35;
+    ctx.globalAlpha = gestreift ? 0.6 : 1;
+    sprite(ctx, GELAENDE_BILD.brocken[i % 2]!, x, y - d * 0.08, d * 1.25, d, 'rgba(80, 76, 72, 0.95)');
+    ctx.globalAlpha = 1;
+  });
 }

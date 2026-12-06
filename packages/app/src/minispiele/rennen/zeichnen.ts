@@ -1,12 +1,13 @@
 /**
  * Zeichnet das Rennen (Canvas 2D, logische Größe 960 × 540) als gemalte Seitenansicht:
  * Morgenhimmel, Bergketten mit Parallaxe, Tore aus Wimpelstangen, Thermiksäulen,
- * Schrittmacher mit Windschatten (nur, wenn die Strecke einen hat; Renn-Proben fliegen allein) und der eigene Drache. Das Bodenrennen zeichnet statt Himmel, Thermik und Wimpeln den
- * Felspfad (`felspfad.ts`); was wo steht, sagt `ZEICHNER` je Rennklasse.
+ * Schrittmacher mit Windschatten (nur, wenn die Strecke einen hat; Renn-Proben fliegen allein) und der eigene Drache.
+ * Das Bodenrennen zeichnet statt Himmel, Thermik und Toren den Geröllhang mit seinem Gelände (`felspfad.ts`, ADR 0044);
+ * was wo steht, sagt `ZEICHNER` je Rennklasse.
  */
 import { RENNLAUF, RENN_WELT_HOEHE, type Rennklasse, SCHRITTMACHER, rennlauf } from '@drachen/kern';
 import type { FlugAnimation } from './flug.ts';
-import { type FelsBild, felsLandschaft, felsPfosten, sonnensteine } from './felspfad.ts';
+import { type FelsBild, bodenLandschaft, gelaende } from './felspfad.ts';
 import { RENN_KULISSE } from './kulisse.ts';
 import { kulissenBild } from '../kulissenbild.ts';
 import type { BildId } from '../../raeume/typen.ts';
@@ -277,11 +278,10 @@ function wimpel(ctx: CanvasRenderingContext2D, b: RennBild, x: number, y0: numbe
   ctx.lineCap = 'butt';
 }
 
-/** Was je Rennklasse gezeichnet wird: Hintergrund, Rastplätze (Thermik bzw. Sonnensteine), Torpfosten. */
+/** Was je Rennklasse gezeichnet wird: Hintergrund und was auf der Strecke liegt (Tore bzw. Gelände). */
 interface Zeichner {
   hintergrund(ctx: CanvasRenderingContext2D, b: RennBild, kameraX: number): void;
-  rast(ctx: CanvasRenderingContext2D, b: RennBild, kameraX: number): void;
-  pfosten(ctx: CanvasRenderingContext2D, b: RennBild, x: number, y: number, richtung: -1 | 1, naechstes: boolean, i: number, zustand: TorZustand): void;
+  strecke(ctx: CanvasRenderingContext2D, b: RennBild, kameraX: number): void;
 }
 
 const fels = (b: RennBild): FelsBild => ({ breite: BREITE, hoehe: HOEHE, s: S, zeit: b.zeit, bewegung: b.bewegung });
@@ -293,13 +293,14 @@ const ZEICHNER: Readonly<Record<Rennklasse, Zeichner>> = {
       thermiken(ctx, b, kameraX);
       boden(ctx, kameraX * S);
     },
-    rast: () => {},
-    pfosten: wimpel,
+    strecke: tore,
   },
   boden: {
-    hintergrund: (ctx, b, kameraX) => felsLandschaft(ctx, fels(b), kameraX * S),
-    rast: (ctx, b, kameraX) => sonnensteine(ctx, fels(b), b.strecke, kameraX, RENN_KULISSE.boden.thermik),
-    pfosten: (ctx, _b, x, y, richtung, naechstes, i) => felsPfosten(ctx, x, y, richtung, naechstes, i),
+    hintergrund: (ctx, b, kameraX) => bodenLandschaft(ctx, fels(b), kameraX * S),
+    strecke: (ctx, b, kameraX) => {
+      const k = RENN_KULISSE.boden;
+      gelaende(ctx, fels(b), b.strecke, b.zustand, kameraX, { ...k.hindernis, sonnenstein: k.thermik });
+    },
   },
 };
 
@@ -327,10 +328,10 @@ function tore(ctx: CanvasRenderingContext2D, b: RennBild, kameraX: number): void
       ctx.fillRect(x - 16, oben, 32, unten - oben);
     }
 
-    // Pfosten (Wimpelstangen bzw. Felsbrocken)
+    // Wimpelstangen
     const torZustand: TorZustand = ergebnis ?? 'offen';
-    ZEICHNER[b.rennklasse].pfosten(ctx, b, x, oben, -1, naechstes, i, torZustand);
-    ZEICHNER[b.rennklasse].pfosten(ctx, b, x, unten, 1, naechstes, i, torZustand);
+    wimpel(ctx, b, x, oben, -1, naechstes, i, torZustand);
+    wimpel(ctx, b, x, unten, 1, naechstes, i, torZustand);
 
     // Nummer bzw. Ergebnis als Zeichen
     const beschriftungY = oben - 86;
@@ -345,7 +346,7 @@ function tore(ctx: CanvasRenderingContext2D, b: RennBild, kameraX: number): void
       ctx.fillText(`✗ ${i + 1}`, x, beschriftungY);
     } else {
       ctx.fillStyle = naechstes ? '#7d2c10' : '#5b4936';
-      ctx.fillText(`${RENN_KULISSE[b.rennklasse].tor} ${i + 1}`, x, beschriftungY);
+      ctx.fillText(`${RENN_KULISSE.flug.hindernis.tor} ${i + 1}`, x, beschriftungY);
     }
   });
 }
@@ -496,9 +497,8 @@ export function zeichneRennen(ctx: CanvasRenderingContext2D, massstab: number, b
   const gemalt = b.kulisseBild ? kulissenBild(b.kulisseBild) : null;
   if (gemalt) ctx.drawImage(gemalt, 0, 0, BREITE, HOEHE);
   else ZEICHNER[b.rennklasse].hintergrund(ctx, b, kameraX);
-  ZEICHNER[b.rennklasse].rast(ctx, b, kameraX);
   ziel(ctx, b, kameraX);
-  tore(ctx, b, kameraX);
+  ZEICHNER[b.rennklasse].strecke(ctx, b, kameraX);
   const mitSchrittmacher = SCHRITTMACHER[b.strecke.schrittmacher].windschatten;
   if (mitSchrittmacher) windschattenSpur(ctx, b, kameraX);
 

@@ -26,7 +26,7 @@ const DRACHEN: Record<string, Leistungswerte> = {
 
 function lauf(werte: Leistungswerte, art: rennlauf.PilotArt, seed = 1) {
   const fw = fahrwerteAus(werte, 'flug');
-  const s = rennlauf.erzeugeStrecke(seed, 'sprint', 'mit');
+  const s = rennlauf.erzeugeStrecke(seed, 'sprint', 'mit', 'flug');
   const ref = rennlauf.bezugszeiten(s, fw);
   const z = rennlauf.simuliere(s, fw, rennlauf.erzeugePilot(art, s, fw, seed));
   return { fw, s, ref, z, a: werteRennenAus(z, ref) };
@@ -45,19 +45,19 @@ describe('Rennen: Fahrwerte und Strecke', () => {
   });
 
   it('Strecke ist deterministisch und für alle Drachen gleich; der Bergpass hat größere Sprünge', () => {
-    expect(rennlauf.erzeugeStrecke(3, 'sprint', 'mit')).toEqual(rennlauf.erzeugeStrecke(3, 'sprint', 'mit'));
-    expect(rennlauf.erzeugeStrecke(3, 'sprint', 'mit').tore).not.toEqual(rennlauf.erzeugeStrecke(4, 'sprint', 'mit').tore);
-    expect(rennlauf.erzeugeStrecke(3, 'langstrecke', 'mit').laenge).toBeGreaterThan(rennlauf.erzeugeStrecke(3, 'sprint', 'mit').laenge);
-    const sprung = (p: 'sprint' | 'bergpass') => Math.max(...[1, 2, 3].flatMap((seed) => rennlauf.erzeugeStrecke(seed, p, 'mit').tore.map((t, i, a) => Math.abs(t.mitte - (a[i - 1]?.mitte ?? t.mitte)))));
+    expect(rennlauf.erzeugeStrecke(3, 'sprint', 'mit', 'flug')).toEqual(rennlauf.erzeugeStrecke(3, 'sprint', 'mit', 'flug'));
+    expect(rennlauf.erzeugeStrecke(3, 'sprint', 'mit', 'flug').tore).not.toEqual(rennlauf.erzeugeStrecke(4, 'sprint', 'mit', 'flug').tore);
+    expect(rennlauf.erzeugeStrecke(3, 'langstrecke', 'mit', 'flug').laenge).toBeGreaterThan(rennlauf.erzeugeStrecke(3, 'sprint', 'mit', 'flug').laenge);
+    const sprung = (p: 'sprint' | 'bergpass') => Math.max(...[1, 2, 3].flatMap((seed) => rennlauf.erzeugeStrecke(seed, p, 'mit', 'flug').tore.map((t, i, a) => Math.abs(t.mitte - (a[i - 1]?.mitte ?? t.mitte)))));
     expect(sprung('bergpass')).toBeGreaterThan(sprung('sprint'));
-    for (const t of rennlauf.erzeugeStrecke(3, 'bergpass', 'mit').tore) {
+    for (const t of rennlauf.erzeugeStrecke(3, 'bergpass', 'mit', 'flug').tore) {
       expect(t.mitte - t.luecke / 2).toBeGreaterThanOrEqual(RENNLAUF.decke);
       expect(t.mitte + t.luecke / 2).toBeLessThanOrEqual(RENNLAUF.boden);
     }
   });
 
   it('Ideallinie verläuft durch alle Tormitten', () => {
-    const s = rennlauf.erzeugeStrecke(2, 'sprint', 'mit');
+    const s = rennlauf.erzeugeStrecke(2, 'sprint', 'mit', 'flug');
     for (const t of s.tore) expect(rennlauf.linienHoehe(s, t.x)).toBeCloseTo(t.mitte, 6);
   });
 
@@ -75,7 +75,7 @@ describe('Rennen: Fahrwerte und Strecke', () => {
 
 describe('Rennen: Flugphysik', () => {
   const fw = fahrwerteAus({}, 'flug');
-  const s = rennlauf.erzeugeStrecke(1, 'sprint', 'mit');
+  const s = rennlauf.erzeugeStrecke(1, 'sprint', 'mit', 'flug');
 
   it('Sprint kostet Energie, leere Energie macht erschöpft', () => {
     let z = rennlauf.startZustand(s, fw);
@@ -113,7 +113,7 @@ describe('Rennen: Flugphysik', () => {
   });
 
   it('ohne Schrittmacher (Renn-Probe) gibt es keinen Windschatten, der beste Lauf sprintet trotzdem', () => {
-    const allein = rennlauf.erzeugeStrecke(1, 'sprint', 'ohne');
+    const allein = rennlauf.erzeugeStrecke(1, 'sprint', 'ohne', 'flug');
     const x = 2000;
     const z0 = { ...rennlauf.startZustand(allein, fw), x, rivaleX: x + 120, y: rennlauf.linienHoehe(allein, x + 120) };
     expect(rennlauf.imWindschatten(allein, z0, fw)).toBe(false);
@@ -192,7 +192,7 @@ describe('Rennen: Führungsgüte am Bezug des eigenen Drachen', () => {
   });
 });
 
-describe('Bodenrennen (ADR 0017): gleiche Mechanik, andere Werte und Kulisse', () => {
+describe('Bodenrennen (ADR 0017, 0044): gleiche Steuerung, Gelände statt Toren, andere Werte und Kulisse', () => {
   it('am Boden tragen Stärke das Tempo und Panzerung die Ausdauer; Sonnensteine heben nicht', () => {
     const schwach = fahrwerteAus({ staerke: 10, panzerung: 10 }, 'boden');
     const stark = fahrwerteAus({ staerke: 90, panzerung: 90 }, 'boden');
@@ -206,7 +206,7 @@ describe('Bodenrennen (ADR 0017): gleiche Mechanik, andere Werte und Kulisse', (
   it('auch am Boden: sauber ohne Taktik p ≈ 0,30, der Idealpilot p = 1, gut schlägt schwach', () => {
     for (const seed of [1, 2, 3]) {
       const fw = fahrwerteAus({ staerke: 70, ausdauer: 60, panzerung: 80, geschwindigkeit: 30, wendigkeit: 20 }, 'boden');
-      const s = rennlauf.erzeugeStrecke(seed, 'sprint', 'mit');
+      const s = rennlauf.erzeugeStrecke(seed, 'sprint', 'mit', 'boden');
       const ref = rennlauf.bezugszeiten(s, fw);
       const p = (art: rennlauf.PilotArt) => werteRennenAus(rennlauf.simuliere(s, fw, rennlauf.erzeugePilot(art, s, fw, seed)), ref).p;
       expect(p('sauber')).toBeCloseTo(P_SAUBER, 1);

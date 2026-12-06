@@ -470,6 +470,6 @@ KONTOR_ARBEITSWAND = {
 # test/karte-bild.test.ts gleicht ab. Erzeugt in 1216 × 912 (Vielfache von 16), geliefert in 1200 × 900.
 KARTE = {
     "breite": 1200, "hoehe": 900, "erzeugung": (1216, 912),
-    "lagen": {"wald": (0.33, 0.42), "kueste": (0.17, 0.7), "bergsee": (0.63, 0.27), "ruinen": (0.74, 0.56),
-              "wolkenkamm": (0.86, 0.16), "nebelinseln": (0.08, 0.2), "gestuet": (0.48, 0.6), "stadt": (0.58, 0.78)},
+    "lagen": {"wald": (0.2, 0.34), "kueste": (0.19, 0.67), "bergsee": (0.49, 0.24), "ruinen": (0.68, 0.44),
+              "wolkenkamm": (0.85, 0.17), "nebelinseln": (0.53, 0.8), "gestuet": (0.46, 0.51), "stadt": (0.76, 0.68)},
 }

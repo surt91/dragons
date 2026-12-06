@@ -26,11 +26,12 @@ Gleiche Regeln wie in der [Taskliste Notizen 10](taskliste-notes-10.md): Entsche
 
 - [x] **G1 · Kalender auf der Holzunterlage zentrieren.** Der Abreißkalender sitzt nicht mittig auf seinem Holzbrett. Anker und Fläche `kalender` in `packages/app/src/raeume/daten/kontor.ts` (`l.kalender`) je Stufe gegen das gemalte Brett messen und nachziehen. In allen drei Stufen und bei 1280 × 720 ansehen.
   *Erledigt 2026-12-06:* `KALENDERBLATT` in `kontor.ts` auf `[0.16, 0.37, 0.77, 0.87]` (Papiermitte `u ≈ 0,465`, `v ≈ 0,62`) zentriert und `l.kalender` / `abreisskalender` in `daten/kontor.ts` in allen drei Stufen mittig zwischen Fensterrahmen und Standardtafel ausgerichtet.
-- [ ] **G2 · Wandkarte: alle Orte prüfen und richtig setzen.**
+- [x] **G2 · Wandkarte: alle Orte prüfen und richtig setzen.**
   - Die Beschriftung der Stadt liegt auf der Nebelinsel.
   - Alle Lagen in `packages/app/src/lib/karte.ts` (6 Ziele, Gestüt, Stadt) gegen das gemalte Kartenbild `kontor/karte` prüfen. Zum Gegenprüfen hilft ein Overlay mit Punkt und Name je Ort über dem Kartenbild.
   - Falsche Lagen in `karte.ts` und gleichzeitig in `werkzeuge/raeume/layout.py` `KARTE` verschieben (`test/abenteuer.test.ts` gleicht beide ab).
   - Auch die Beschriftungen auf Überlappung mit Küste und Rand prüfen.
+  *Erledigt 2026-12-06:* Alle 8 Ortslagen in `karte.ts` und `werkzeuge/raeume/layout.py` gegen `kontor/karte.webp` vermessen und am Overlay geprüft (`nebelinseln` auf der Nebelinsel 0.53/0.80, `stadt` auf der Hafenhalbinsel 0.76/0.68, `wald` 0.20/0.34, `bergsee` 0.49/0.24, `ruinen` 0.68/0.44, `gestuet` 0.46/0.51, `kueste` 0.19/0.67, `wolkenkamm` 0.85/0.17).
 - [x] **G3 · Tür ins Trophäenzimmer: größer und auf dem Boden.** Die Tür im Kontor (`kontor/tuer-trophaeenzimmer`, Anker `tuer` in `raeume/daten/kontor.ts`, „in allen Stufen gleich“) wirkt klein und schwebt über dem Boden.
   - Fußpunkt auf die gemalte Bodenkante setzen.
   - Höhe am Maßstab von Menschen und Möbeln ausrichten: etwa 2,1 m, deutlich höher als der Aktenschrank.

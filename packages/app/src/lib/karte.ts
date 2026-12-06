@@ -19,19 +19,19 @@ export interface KartenLage {
   readonly v: number;
 }
 
-/** Lage der Ausflugsziele auf der Karte (Mitte des Ziels). */
+/** Lage der Ausflugsziele auf der Karte (Mitte des Ziels, G2). */
 export const ZIEL_LAGE: Readonly<Record<AusflugszielId, KartenLage>> = {
-  wald: { u: 0.33, v: 0.42 },
-  kueste: { u: 0.17, v: 0.7 },
-  bergsee: { u: 0.63, v: 0.27 },
-  ruinen: { u: 0.74, v: 0.56 },
-  wolkenkamm: { u: 0.86, v: 0.16 },
-  nebelinseln: { u: 0.08, v: 0.2 },
+  wald: { u: 0.2, v: 0.34 },
+  kueste: { u: 0.19, v: 0.67 },
+  bergsee: { u: 0.49, v: 0.24 },
+  ruinen: { u: 0.68, v: 0.44 },
+  wolkenkamm: { u: 0.85, v: 0.17 },
+  nebelinseln: { u: 0.53, v: 0.8 },
 };
 
 /** Gestüt und Stadt, von Spielbeginn an auf der Karte. */
-export const GESTUET_LAGE: KartenLage = { u: 0.48, v: 0.6 };
-export const STADT_LAGE: KartenLage = { u: 0.58, v: 0.78 };
+export const GESTUET_LAGE: KartenLage = { u: 0.46, v: 0.51 };
+export const STADT_LAGE: KartenLage = { u: 0.76, v: 0.68 };
 
 /**
  * Wie ein Ziel auf der Karte steht: gar nicht, nur gehört (eine Schatzsuche oder Expedition dort ist bekannt), besucht,

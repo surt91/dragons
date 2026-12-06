@@ -375,11 +375,12 @@ C10 ist zurückgestellt (Formate gemeinsam erarbeiten). C12: Epilog-Szene ja.*
   🖥️ **Bildserver:** Hochskalierung bzw. Neurendern der Panoramen in höherer Auflösung über die Pipeline
   (`werkzeuge/`), dazu eine dritte Auflösungsstufe für große Bildschirme; Dateigrößen prüfen (CLAUDE.md Regel 7).
   *Erledigt 2026-12-06 (Entscheidung Auftraggeber: 2×-Stufe für alle 52 Raum-Hintergründe):* Alle 52 Raum-Hintergründe (bisher 900 px) per `werkzeuge/raeume/upscale_2x.py` (nahtloses Kachel-Upscaling mit Qwen-Image 2.1 Edit + Phasenkorrelation) als `@2x.webp` (1800 px Höhe, WebP q76, gesamt 56,25 MB) erzeugt; `raumbilder.py` trägt `zweiX` im Manifest ein, `hintergrundUrl` in `bildquellen.ts`/`Hintergrund.svelte` lädt die 2×-Fassung automatisch bei effektiver Höhe > 1100 physischen Pixeln (4K & HiDPI), während 720p/1080p-1× weiter die 900-px-Bilder laden.
-- [ ] **D6 · Grabungskarte mit generierten Bildern (Punkt 10).** *Entscheidung Auftraggeber 2026-12-03: erst ein
+- [x] **D6 · Grabungskarte mit generierten Bildern (Punkt 10).** *Entscheidung Auftraggeber 2026-12-03: erst ein
   Vorschlag.* Zwei bis drei Probebilder zur Auswahl vorlegen, z. B. (a) kachelbare Geländefelder (6 Geländearten aus
   `GELAENDE`) plus 12 Landmarken (`LANDMARKEN`) als Einzelteile, (b) eine gemalte Karte je Ausflugsziel mit Raster
   darüber. 🖥️ **Bildserver** (Kachel-Abschnitte und Serien sind Qwen-Image-Arbeit). Nach der Wahl des Auftraggebers
   einbauen.
+  *Erledigt 2026-12-06 (Freigabe Auftraggeber für Konzept a2 – integrierte Kombi-Kacheln):* Alle 6 randlosen Geländekacheln (`minispiele/karte-<gelaende>`) und alle 46 real in den vier Schatzsuchen vorkommenden `(Gelände, Landmarke)`-Kombi-Kacheln (`minispiele/karte-<gelaende>-<landmarke>`, je 256×256 WebP q82, `vorladen: "bedarf"`, mit sanftem Rand-Farbabgleich an die jeweilige Geländekachel) über `werkzeuge/raeume/grabungskarte.py` erzeugt, am 52er-Kontaktbogen gesichtet, geliefert und in `KartenSpiel.svelte` (Raster + Legende) eingebunden.
 
 - [ ] **D7 · Alltagsszenen ohne Gerücht für Wolkenkamm, Nebelinseln und Küste (Auftraggeber 2026-12-04).**
   Seit A7 kommen freie Szenen mit schon bekanntem Gerücht nicht mehr; am Wolkenkamm und auf den Nebelinseln trägt

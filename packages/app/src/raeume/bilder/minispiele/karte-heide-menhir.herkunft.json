@@ -1,0 +1,11 @@
+{
+  "art": "t2i",
+  "werkzeug": "werkzeuge/raeume/grabungskarte.py",
+  "schluessel": "minispiele/karte-heide-menhir",
+  "seed": 7,
+  "breite": 256,
+  "hoehe": 256,
+  "prompt": "Hand-coloured pen drawing in warm brown ink line work with crisp fine parallel hatching and transparent watercolour washes, charming vintage fantasy cartography map tile seen from above at a slight bird-eye angle, rich hand-drawn detail, filling the ENTIRE square frame completely from edge to edge with NO margin, NO pale fade at the borders, NO vignette, NO frame, NO text, NO letters, NO numbers. Sweeping moorland heath with low purple-heather shrubs, dry russet-ochre grasses and small mossy patches drawn in fine brown ink and muted violet-ochre watercolour washes, covering all four edges evenly. Standing prominently in the centre of the tile, clearly visible and large enough to recognise at a glance, naturally embedded into the terrain with a soft hatched shadow: a tall ancient standing monolith stone (menhir) weathered with subtle lichen.",
+  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+  "stil": "papier-federaquarell"
+}

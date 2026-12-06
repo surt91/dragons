@@ -17,9 +17,11 @@
 <script lang="ts">
   import { onMount, untrack } from 'svelte';
   import { ausstieg } from '../ausstieg.svelte.ts';
-  import { GELAENDE, LANDMARKEN, kartelesen } from '@drachen/kern';
+  import { GELAENDE, LANDMARKEN, type GelaendeId, type LandmarkeId, kartelesen } from '@drachen/kern';
   import Aktionsknopf from '../../lib/komponenten/Aktionsknopf.svelte';
   import Info from '../../lib/komponenten/Info.svelte';
+  import { gibtBild } from '../../raeume/bilder.ts';
+  import { bildUrl } from '../../raeume/bildquellen.ts';
   import type { Grabungsstelle, MinispielErgebnis } from '../typen.ts';
   import { GELAENDE_ANSICHT, feldBeschreibung, feldName, felder, gelaendeDerKarte, spaltenNamen } from './ansicht.ts';
   import { LANDMARKEN_ZEICHEN } from './zeichen.ts';
@@ -43,6 +45,16 @@
   const gewaehlt = $derived(zeilen[g.zeiger.zeile]![g.zeiger.spalte]!);
   const grund = $derived(kartelesen.pruefeGrabung(aufgabe, g, g.zeiger));
   const id = `karte-${Math.random().toString(36).slice(2, 9)}`;
+
+  /** Generierte Kartenkachel (D6): Kombi-Kachel (Gelände + Landmarke) oder reine Geländekachel. */
+  function kachelFuer(gelaende: GelaendeId, landmarke: LandmarkeId | null): { url: string; integriert: boolean } | null {
+    if (landmarke) {
+      const kombi = `minispiele/karte-${gelaende}-${landmarke}`;
+      if (gibtBild(kombi)) return { url: bildUrl(kombi), integriert: true };
+    }
+    const rein = `minispiele/karte-${gelaende}`;
+    return gibtBild(rein) ? { url: bildUrl(rein), integriert: false } : null;
+  }
 
   $effect(() => {
     raster?.focus({ preventScroll: true });
@@ -119,6 +131,7 @@
         <div class="karte-zeile" role="row">
           <span class="karte-kopf" role="rowheader">{z + 1}</span>
           {#each zeile as f (f.name)}
+            {@const kachel = kachelFuer(f.gelaende, f.landmarke)}
             <!-- svelte-ignore a11y_click_events_have_key_events -->
             <div
               class="karte-feld"
@@ -143,13 +156,18 @@
                 notiere(f.lage);
               }}
             >
+              {#if kachel}
+                <img class="karte-kachel" src={kachel.url} alt="" draggable="false" />
+              {/if}
               {#if f.landmarke}
-                {@const z = LANDMARKEN_ZEICHEN[f.landmarke]}
-                <svg class="karte-zeichen" viewBox="0 0 24 24" aria-hidden="true">
-                  {#if z.fuellung}<path class="fuellung" d={z.fuellung} />{/if}
-                  <path d={z.striche} />
-                  {#if z.fuellung}<path d={z.fuellung} />{/if}
-                </svg>
+                {#if !kachel?.integriert}
+                  {@const z = LANDMARKEN_ZEICHEN[f.landmarke]}
+                  <svg class="karte-zeichen" viewBox="0 0 24 24" aria-hidden="true">
+                    {#if z.fuellung}<path class="fuellung" d={z.fuellung} />{/if}
+                    <path d={z.striche} />
+                    {#if z.fuellung}<path d={z.fuellung} />{/if}
+                  </svg>
+                {/if}
                 <span class="karte-name" aria-hidden="true">{LANDMARKEN[f.landmarke].name}</span>
               {/if}
               {#if f.ausgeschlossen}<span class="karte-spur" aria-hidden="true">nichts</span>{/if}
@@ -184,7 +202,17 @@
     </div>
     <ul class="karte-legende liste-schlicht" aria-label="Gelände">
       {#each gelaendeDerKarte(aufgabe) as l (l)}
-        <li><span class="karte-probe" data-gelaende={l} style:--feld-grund={GELAENDE_ANSICHT[l].farbe} style:--feld-muster={GELAENDE_ANSICHT[l].muster} style:--feld-mustergroesse={GELAENDE_ANSICHT[l].groesse} aria-hidden="true"></span>{GELAENDE[l].name}</li>
+        {@const probeKachel = kachelFuer(l, null)}
+        <li>
+          <span
+            class="karte-probe"
+            data-gelaende={l}
+            style:--feld-grund={GELAENDE_ANSICHT[l].farbe}
+            style:--feld-muster={probeKachel ? `url("${probeKachel.url}")` : GELAENDE_ANSICHT[l].muster}
+            style:--feld-mustergroesse={probeKachel ? 'cover' : GELAENDE_ANSICHT[l].groesse}
+            aria-hidden="true"
+          ></span>{GELAENDE[l].name}
+        </li>
       {/each}
     </ul>
     <p class="klein leise karte-tasten">
@@ -268,7 +296,18 @@
   .karte-raster:focus-visible .karte-feld[data-zeiger] {
     box-shadow: inset 0 0 0 4px var(--fokus), inset 0 0 0 6px var(--papier-hell);
   }
+  .karte-kachel {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    pointer-events: none;
+    user-select: none;
+  }
   .karte-zeichen {
+    position: relative;
+    z-index: 1;
     width: 72%;
     height: 72%;
     margin-bottom: 0.7rem;
@@ -284,6 +323,7 @@
   }
   .karte-name {
     position: absolute;
+    z-index: 1;
     bottom: 3px;
     font: italic 600 0.68rem/1 var(--schrift-titel);
     color: var(--tinte);

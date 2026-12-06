@@ -1,0 +1,11 @@
+{
+  "art": "t2i",
+  "werkzeug": "werkzeuge/raeume/grabungskarte.py",
+  "schluessel": "minispiele/karte-wiese-felsnadel",
+  "seed": 7,
+  "breite": 256,
+  "hoehe": 256,
+  "prompt": "Hand-coloured pen drawing in warm brown ink line work with crisp fine parallel hatching and transparent watercolour washes, charming vintage fantasy cartography map tile seen from above at a slight bird-eye angle, rich hand-drawn detail, filling the ENTIRE square frame completely from edge to edge with NO margin, NO pale fade at the borders, NO vignette, NO frame, NO text, NO letters, NO numbers. Lush sunlit rolling meadow with drawn green grass tufts, clover patches, tiny wildflowers and warm ochre earth hints, uniform coverage all the way to all four edges. Standing prominently in the centre of the tile, clearly visible and large enough to recognise at a glance, naturally embedded into the terrain with a soft hatched shadow: a dramatic tall slender jagged stone pinnacle spire (rock needle) rising sharply upwards.",
+  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+  "stil": "papier-federaquarell"
+}

@@ -4404,6 +4404,370 @@
     "quelle": "werkzeuge/comfyui/qwen.py: flug-wiese-nah s24/s34 (nahtlos kachelbar)",
     "vorladen": "bedarf"
   },
+  "minispiele/karte-fels": {
+    "datei": "minispiele/karte-fels.webp",
+    "art": "hintergrund",
+    "breite": 256,
+    "hoehe": 256,
+    "vorladen": "bedarf"
+  },
+  "minispiele/karte-fels-brunnen": {
+    "datei": "minispiele/karte-fels-brunnen.webp",
+    "art": "hintergrund",
+    "breite": 256,
+    "hoehe": 256,
+    "vorladen": "bedarf"
+  },
+  "minispiele/karte-fels-eiche": {
+    "datei": "minispiele/karte-fels-eiche.webp",
+    "art": "hintergrund",
+    "breite": 256,
+    "hoehe": 256,
+    "vorladen": "bedarf"
+  },
+  "minispiele/karte-fels-felsnadel": {
+    "datei": "minispiele/karte-fels-felsnadel.webp",
+    "art": "hintergrund",
+    "breite": 256,
+    "hoehe": 256,
+    "vorladen": "bedarf"
+  },
+  "minispiele/karte-fels-kiefer": {
+    "datei": "minispiele/karte-fels-kiefer.webp",
+    "art": "hintergrund",
+    "breite": 256,
+    "hoehe": 256,
+    "vorladen": "bedarf"
+  },
+  "minispiele/karte-fels-menhir": {
+    "datei": "minispiele/karte-fels-menhir.webp",
+    "art": "hintergrund",
+    "breite": 256,
+    "hoehe": 256,
+    "vorladen": "bedarf"
+  },
+  "minispiele/karte-fels-pfahl": {
+    "datei": "minispiele/karte-fels-pfahl.webp",
+    "art": "hintergrund",
+    "breite": 256,
+    "hoehe": 256,
+    "vorladen": "bedarf"
+  },
+  "minispiele/karte-fels-quelle": {
+    "datei": "minispiele/karte-fels-quelle.webp",
+    "art": "hintergrund",
+    "breite": 256,
+    "hoehe": 256,
+    "vorladen": "bedarf"
+  },
+  "minispiele/karte-fels-tor": {
+    "datei": "minispiele/karte-fels-tor.webp",
+    "art": "hintergrund",
+    "breite": 256,
+    "hoehe": 256,
+    "vorladen": "bedarf"
+  },
+  "minispiele/karte-fels-turm": {
+    "datei": "minispiele/karte-fels-turm.webp",
+    "art": "hintergrund",
+    "breite": 256,
+    "hoehe": 256,
+    "vorladen": "bedarf"
+  },
+  "minispiele/karte-fels-wrack": {
+    "datei": "minispiele/karte-fels-wrack.webp",
+    "art": "hintergrund",
+    "breite": 256,
+    "hoehe": 256,
+    "vorladen": "bedarf"
+  },
+  "minispiele/karte-heide": {
+    "datei": "minispiele/karte-heide.webp",
+    "art": "hintergrund",
+    "breite": 256,
+    "hoehe": 256,
+    "vorladen": "bedarf"
+  },
+  "minispiele/karte-heide-brunnen": {
+    "datei": "minispiele/karte-heide-brunnen.webp",
+    "art": "hintergrund",
+    "breite": 256,
+    "hoehe": 256,
+    "vorladen": "bedarf"
+  },
+  "minispiele/karte-heide-eiche": {
+    "datei": "minispiele/karte-heide-eiche.webp",
+    "art": "hintergrund",
+    "breite": 256,
+    "hoehe": 256,
+    "vorladen": "bedarf"
+  },
+  "minispiele/karte-heide-felsnadel": {
+    "datei": "minispiele/karte-heide-felsnadel.webp",
+    "art": "hintergrund",
+    "breite": 256,
+    "hoehe": 256,
+    "vorladen": "bedarf"
+  },
+  "minispiele/karte-heide-kiefer": {
+    "datei": "minispiele/karte-heide-kiefer.webp",
+    "art": "hintergrund",
+    "breite": 256,
+    "hoehe": 256,
+    "vorladen": "bedarf"
+  },
+  "minispiele/karte-heide-menhir": {
+    "datei": "minispiele/karte-heide-menhir.webp",
+    "art": "hintergrund",
+    "breite": 256,
+    "hoehe": 256,
+    "vorladen": "bedarf"
+  },
+  "minispiele/karte-heide-quelle": {
+    "datei": "minispiele/karte-heide-quelle.webp",
+    "art": "hintergrund",
+    "breite": 256,
+    "hoehe": 256,
+    "vorladen": "bedarf"
+  },
+  "minispiele/karte-heide-tor": {
+    "datei": "minispiele/karte-heide-tor.webp",
+    "art": "hintergrund",
+    "breite": 256,
+    "hoehe": 256,
+    "vorladen": "bedarf"
+  },
+  "minispiele/karte-heide-turm": {
+    "datei": "minispiele/karte-heide-turm.webp",
+    "art": "hintergrund",
+    "breite": 256,
+    "hoehe": 256,
+    "vorladen": "bedarf"
+  },
+  "minispiele/karte-moos": {
+    "datei": "minispiele/karte-moos.webp",
+    "art": "hintergrund",
+    "breite": 256,
+    "hoehe": 256,
+    "vorladen": "bedarf"
+  },
+  "minispiele/karte-moos-brunnen": {
+    "datei": "minispiele/karte-moos-brunnen.webp",
+    "art": "hintergrund",
+    "breite": 256,
+    "hoehe": 256,
+    "vorladen": "bedarf"
+  },
+  "minispiele/karte-moos-eiche": {
+    "datei": "minispiele/karte-moos-eiche.webp",
+    "art": "hintergrund",
+    "breite": 256,
+    "hoehe": 256,
+    "vorladen": "bedarf"
+  },
+  "minispiele/karte-moos-felsnadel": {
+    "datei": "minispiele/karte-moos-felsnadel.webp",
+    "art": "hintergrund",
+    "breite": 256,
+    "hoehe": 256,
+    "vorladen": "bedarf"
+  },
+  "minispiele/karte-moos-huette": {
+    "datei": "minispiele/karte-moos-huette.webp",
+    "art": "hintergrund",
+    "breite": 256,
+    "hoehe": 256,
+    "vorladen": "bedarf"
+  },
+  "minispiele/karte-moos-kiefer": {
+    "datei": "minispiele/karte-moos-kiefer.webp",
+    "art": "hintergrund",
+    "breite": 256,
+    "hoehe": 256,
+    "vorladen": "bedarf"
+  },
+  "minispiele/karte-moos-meiler": {
+    "datei": "minispiele/karte-moos-meiler.webp",
+    "art": "hintergrund",
+    "breite": 256,
+    "hoehe": 256,
+    "vorladen": "bedarf"
+  },
+  "minispiele/karte-moos-menhir": {
+    "datei": "minispiele/karte-moos-menhir.webp",
+    "art": "hintergrund",
+    "breite": 256,
+    "hoehe": 256,
+    "vorladen": "bedarf"
+  },
+  "minispiele/karte-moos-quelle": {
+    "datei": "minispiele/karte-moos-quelle.webp",
+    "art": "hintergrund",
+    "breite": 256,
+    "hoehe": 256,
+    "vorladen": "bedarf"
+  },
+  "minispiele/karte-moos-tor": {
+    "datei": "minispiele/karte-moos-tor.webp",
+    "art": "hintergrund",
+    "breite": 256,
+    "hoehe": 256,
+    "vorladen": "bedarf"
+  },
+  "minispiele/karte-moos-turm": {
+    "datei": "minispiele/karte-moos-turm.webp",
+    "art": "hintergrund",
+    "breite": 256,
+    "hoehe": 256,
+    "vorladen": "bedarf"
+  },
+  "minispiele/karte-sand": {
+    "datei": "minispiele/karte-sand.webp",
+    "art": "hintergrund",
+    "breite": 256,
+    "hoehe": 256,
+    "vorladen": "bedarf"
+  },
+  "minispiele/karte-sand-felsnadel": {
+    "datei": "minispiele/karte-sand-felsnadel.webp",
+    "art": "hintergrund",
+    "breite": 256,
+    "hoehe": 256,
+    "vorladen": "bedarf"
+  },
+  "minispiele/karte-sand-kiefer": {
+    "datei": "minispiele/karte-sand-kiefer.webp",
+    "art": "hintergrund",
+    "breite": 256,
+    "hoehe": 256,
+    "vorladen": "bedarf"
+  },
+  "minispiele/karte-sand-menhir": {
+    "datei": "minispiele/karte-sand-menhir.webp",
+    "art": "hintergrund",
+    "breite": 256,
+    "hoehe": 256,
+    "vorladen": "bedarf"
+  },
+  "minispiele/karte-sand-pfahl": {
+    "datei": "minispiele/karte-sand-pfahl.webp",
+    "art": "hintergrund",
+    "breite": 256,
+    "hoehe": 256,
+    "vorladen": "bedarf"
+  },
+  "minispiele/karte-sand-quelle": {
+    "datei": "minispiele/karte-sand-quelle.webp",
+    "art": "hintergrund",
+    "breite": 256,
+    "hoehe": 256,
+    "vorladen": "bedarf"
+  },
+  "minispiele/karte-sand-wrack": {
+    "datei": "minispiele/karte-sand-wrack.webp",
+    "art": "hintergrund",
+    "breite": 256,
+    "hoehe": 256,
+    "vorladen": "bedarf"
+  },
+  "minispiele/karte-wald": {
+    "datei": "minispiele/karte-wald.webp",
+    "art": "hintergrund",
+    "breite": 256,
+    "hoehe": 256,
+    "vorladen": "bedarf"
+  },
+  "minispiele/karte-wald-eiche": {
+    "datei": "minispiele/karte-wald-eiche.webp",
+    "art": "hintergrund",
+    "breite": 256,
+    "hoehe": 256,
+    "vorladen": "bedarf"
+  },
+  "minispiele/karte-wald-huette": {
+    "datei": "minispiele/karte-wald-huette.webp",
+    "art": "hintergrund",
+    "breite": 256,
+    "hoehe": 256,
+    "vorladen": "bedarf"
+  },
+  "minispiele/karte-wald-meiler": {
+    "datei": "minispiele/karte-wald-meiler.webp",
+    "art": "hintergrund",
+    "breite": 256,
+    "hoehe": 256,
+    "vorladen": "bedarf"
+  },
+  "minispiele/karte-wald-quelle": {
+    "datei": "minispiele/karte-wald-quelle.webp",
+    "art": "hintergrund",
+    "breite": 256,
+    "hoehe": 256,
+    "vorladen": "bedarf"
+  },
+  "minispiele/karte-wiese": {
+    "datei": "minispiele/karte-wiese.webp",
+    "art": "hintergrund",
+    "breite": 256,
+    "hoehe": 256,
+    "vorladen": "bedarf"
+  },
+  "minispiele/karte-wiese-eiche": {
+    "datei": "minispiele/karte-wiese-eiche.webp",
+    "art": "hintergrund",
+    "breite": 256,
+    "hoehe": 256,
+    "vorladen": "bedarf"
+  },
+  "minispiele/karte-wiese-felsnadel": {
+    "datei": "minispiele/karte-wiese-felsnadel.webp",
+    "art": "hintergrund",
+    "breite": 256,
+    "hoehe": 256,
+    "vorladen": "bedarf"
+  },
+  "minispiele/karte-wiese-huette": {
+    "datei": "minispiele/karte-wiese-huette.webp",
+    "art": "hintergrund",
+    "breite": 256,
+    "hoehe": 256,
+    "vorladen": "bedarf"
+  },
+  "minispiele/karte-wiese-kiefer": {
+    "datei": "minispiele/karte-wiese-kiefer.webp",
+    "art": "hintergrund",
+    "breite": 256,
+    "hoehe": 256,
+    "vorladen": "bedarf"
+  },
+  "minispiele/karte-wiese-meiler": {
+    "datei": "minispiele/karte-wiese-meiler.webp",
+    "art": "hintergrund",
+    "breite": 256,
+    "hoehe": 256,
+    "vorladen": "bedarf"
+  },
+  "minispiele/karte-wiese-pfahl": {
+    "datei": "minispiele/karte-wiese-pfahl.webp",
+    "art": "hintergrund",
+    "breite": 256,
+    "hoehe": 256,
+    "vorladen": "bedarf"
+  },
+  "minispiele/karte-wiese-quelle": {
+    "datei": "minispiele/karte-wiese-quelle.webp",
+    "art": "hintergrund",
+    "breite": 256,
+    "hoehe": 256,
+    "vorladen": "bedarf"
+  },
+  "minispiele/karte-wiese-wrack": {
+    "datei": "minispiele/karte-wiese-wrack.webp",
+    "art": "hintergrund",
+    "breite": 256,
+    "hoehe": 256,
+    "vorladen": "bedarf"
+  },
   "minispiele/kulisse-bodenrennen": {
     "datei": "minispiele/kulisse-bodenrennen.webp",
     "art": "hintergrund",

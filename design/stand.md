@@ -6,7 +6,7 @@ Stand: 2026-12-06 (Block C der Notizen 10 vollständig auf `main`, geprüft und 
 
 ## Gerade in Arbeit
 
-- **Bildserver-Runde:** G3 (`bc20f42`), D2 (`1ade137`), D1 (`fcf9041`, Fix `88da544`), H4 (`e8d506f`), I1 (`d88203e`) und D5 (alle 52 Raum-Hintergründe auf 2×) sind umgesetzt, geprüft und auf `main` committet (noch nicht gepusht). D3 braucht keinen Bildserver (`bilderrahmen.webp` ist bereits 9-Slice-fähig). Offen beim Auftraggeber: Freigabe für **D6** (Grabungskarte, Vergleich v2 unter `/tmp/d6_vorschlag_a2.jpg`).
+- *(nichts offen – Bildserver-Runde vollständig auf `main` committet: G3, D2, D1, H4, I1, D5, D6; bereit für Abschlussprüfung & Push)*
 
 
 ## Hier weitermachen

@@ -129,6 +129,10 @@ export function aufbauenStadt(k: RaumKontext, v: Variante): Szene {
     id: 'kraemer', punkte: flaeche(v, 'kraemer'),
     hotspot: { text: 'Krämerladen – Ausrüstung kaufen', aktion: kraemerFenster, zeiger: 'sprechen' },
   });
+  flaechen.push({
+    id: 'atelier', punkte: flaeche(v, 'atelier'),
+    hotspot: { text: 'Atelier der Malerin – eintreten', aktion: fenster({ art: 'atelier' }), zeiger: 'gehen' },
+  });
 
   flaechen.push({ id: 'weg', punkte: flaeche(v, 'weg'), hotspot: { text: 'Zurück zum Gestüt', aktion: zumRaum('hof'), zeiger: 'gehen' } });
 

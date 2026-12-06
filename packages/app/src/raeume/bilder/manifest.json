@@ -2869,6 +2869,462 @@
     "breite": 546,
     "hoehe": 368
   },
+  "hort/alteDrachenschuppe": {
+    "datei": "hort/alteDrachenschuppe.webp",
+    "art": "sprite",
+    "breite": 320,
+    "hoehe": 189,
+    "fuss": [
+      0.2828,
+      1.0
+    ],
+    "stand": [
+      0.0219,
+      0.7094
+    ],
+    "schwerpunkt": [
+      0.5102,
+      0.5145
+    ],
+    "quelle": "werkzeuge/raeume/schaustuecke.py: hort-alteDrachenschuppe s3"
+  },
+  "hort/bachglas": {
+    "datei": "hort/bachglas.webp",
+    "art": "sprite",
+    "breite": 320,
+    "hoehe": 198,
+    "fuss": [
+      0.4936,
+      0.9949
+    ],
+    "stand": [
+      0.1188,
+      0.8688
+    ],
+    "schwerpunkt": [
+      0.5062,
+      0.5126
+    ],
+    "quelle": "werkzeuge/raeume/schaustuecke.py: hort-bachglas s3"
+  },
+  "hort/bannstueckZeichnung": {
+    "datei": "hort/bannstueckZeichnung.webp",
+    "art": "sprite",
+    "breite": 320,
+    "hoehe": 197,
+    "fuss": [
+      0.4984,
+      1.0
+    ],
+    "stand": [
+      0.0,
+      1.0
+    ],
+    "schwerpunkt": [
+      0.4989,
+      0.5191
+    ],
+    "quelle": "werkzeuge/raeume/schaustuecke.py: hort-bannstueckZeichnung s4"
+  },
+  "hort/bergkristall": {
+    "datei": "hort/bergkristall.webp",
+    "art": "sprite",
+    "breite": 257,
+    "hoehe": 320,
+    "fuss": [
+      0.4066,
+      1.0
+    ],
+    "stand": [
+      0.0973,
+      0.8638
+    ],
+    "schwerpunkt": [
+      0.5006,
+      0.562
+    ],
+    "quelle": "werkzeuge/raeume/schaustuecke.py: hort-bergkristall s3"
+  },
+  "hort/chronikAbschrift": {
+    "datei": "hort/chronikAbschrift.webp",
+    "art": "sprite",
+    "breite": 320,
+    "hoehe": 165,
+    "fuss": [
+      0.1547,
+      1.0
+    ],
+    "stand": [
+      0.1062,
+      0.4719
+    ],
+    "schwerpunkt": [
+      0.4797,
+      0.488
+    ],
+    "quelle": "werkzeuge/raeume/schaustuecke.py: hort-chronikAbschrift s3"
+  },
+  "hort/drachenmuenze": {
+    "datei": "hort/drachenmuenze.webp",
+    "art": "sprite",
+    "breite": 320,
+    "hoehe": 270,
+    "fuss": [
+      0.4938,
+      0.9963
+    ],
+    "stand": [
+      0.1719,
+      0.8219
+    ],
+    "schwerpunkt": [
+      0.5007,
+      0.4963
+    ],
+    "quelle": "werkzeuge/raeume/schaustuecke.py: hort-drachenmuenze s4"
+  },
+  "hort/eischale": {
+    "datei": "hort/eischale.webp",
+    "art": "sprite",
+    "breite": 320,
+    "hoehe": 228,
+    "fuss": [
+      0.4688,
+      1.0
+    ],
+    "stand": [
+      0.1281,
+      0.8156
+    ],
+    "schwerpunkt": [
+      0.5306,
+      0.527
+    ],
+    "quelle": "werkzeuge/raeume/schaustuecke.py: hort-eischale s3"
+  },
+  "hort/eisschuppe": {
+    "datei": "hort/eisschuppe.webp",
+    "art": "sprite",
+    "breite": 320,
+    "hoehe": 172,
+    "fuss": [
+      0.3359,
+      1.0
+    ],
+    "stand": [
+      0.0,
+      0.7406
+    ],
+    "schwerpunkt": [
+      0.5187,
+      0.5158
+    ],
+    "quelle": "werkzeuge/raeume/schaustuecke.py: hort-eisschuppe s3"
+  },
+  "hort/flaschenpost": {
+    "datei": "hort/flaschenpost.webp",
+    "art": "sprite",
+    "breite": 128,
+    "hoehe": 320,
+    "fuss": [
+      0.4922,
+      0.9969
+    ],
+    "stand": [
+      0.0156,
+      0.9688
+    ],
+    "schwerpunkt": [
+      0.4954,
+      0.5487
+    ],
+    "quelle": "werkzeuge/raeume/schaustuecke.py: hort-flaschenpost s3"
+  },
+  "hort/glaskugel": {
+    "datei": "hort/glaskugel.webp",
+    "art": "sprite",
+    "breite": 320,
+    "hoehe": 317,
+    "fuss": [
+      0.5078,
+      0.9968
+    ],
+    "stand": [
+      0.1656,
+      0.8188
+    ],
+    "schwerpunkt": [
+      0.4984,
+      0.5132
+    ],
+    "quelle": "werkzeuge/raeume/schaustuecke.py: hort-glaskugel s3"
+  },
+  "hort/glasprisma": {
+    "datei": "hort/glasprisma.webp",
+    "art": "sprite",
+    "breite": 320,
+    "hoehe": 302,
+    "fuss": [
+      0.0828,
+      0.9967
+    ],
+    "stand": [
+      0.0,
+      0.9969
+    ],
+    "schwerpunkt": [
+      0.486,
+      0.6474
+    ],
+    "quelle": "werkzeuge/raeume/schaustuecke.py: hort-glasprisma s3"
+  },
+  "hort/glueck-hufeisen": {
+    "datei": "hort/glueck-hufeisen.webp",
+    "art": "sprite",
+    "breite": 320,
+    "hoehe": 257,
+    "fuss": [
+      0.4469,
+      1.0
+    ],
+    "stand": [
+      0.1344,
+      0.7562
+    ],
+    "schwerpunkt": [
+      0.4578,
+      0.5834
+    ],
+    "quelle": "werkzeuge/raeume/schaustuecke.py: hort-glueck-hufeisen s4"
+  },
+  "hort/glueck-kleeblatt": {
+    "datei": "hort/glueck-kleeblatt.webp",
+    "art": "sprite",
+    "breite": 307,
+    "hoehe": 320,
+    "fuss": [
+      0.6515,
+      0.9969
+    ],
+    "stand": [
+      0.1205,
+      0.7883
+    ],
+    "schwerpunkt": [
+      0.5109,
+      0.5027
+    ],
+    "quelle": "werkzeuge/raeume/schaustuecke.py: hort-glueck-kleeblatt s3"
+  },
+  "hort/glueck-kristallsplitter": {
+    "datei": "hort/glueck-kristallsplitter.webp",
+    "art": "sprite",
+    "breite": 320,
+    "hoehe": 158,
+    "fuss": [
+      0.5016,
+      0.9937
+    ],
+    "stand": [
+      0.0094,
+      0.7906
+    ],
+    "schwerpunkt": [
+      0.5421,
+      0.5327
+    ],
+    "quelle": "werkzeuge/raeume/schaustuecke.py: hort-glueck-kristallsplitter s3"
+  },
+  "hort/glueck-sturmglas": {
+    "datei": "hort/glueck-sturmglas.webp",
+    "art": "sprite",
+    "breite": 107,
+    "hoehe": 320,
+    "fuss": [
+      0.5187,
+      0.9969
+    ],
+    "stand": [
+      0.0374,
+      0.9907
+    ],
+    "schwerpunkt": [
+      0.5064,
+      0.5036
+    ],
+    "quelle": "werkzeuge/raeume/schaustuecke.py: hort-glueck-sturmglas s3"
+  },
+  "hort/gruenesKupfer": {
+    "datei": "hort/gruenesKupfer.webp",
+    "art": "sprite",
+    "breite": 320,
+    "hoehe": 184,
+    "fuss": [
+      0.5875,
+      1.0
+    ],
+    "stand": [
+      0.3812,
+      0.6969
+    ],
+    "schwerpunkt": [
+      0.5459,
+      0.5108
+    ],
+    "quelle": "werkzeuge/raeume/schaustuecke.py: hort-gruenesKupfer s3"
+  },
+  "hort/kerzenstumpf": {
+    "datei": "hort/kerzenstumpf.webp",
+    "art": "sprite",
+    "breite": 218,
+    "hoehe": 320,
+    "fuss": [
+      0.445,
+      1.0
+    ],
+    "stand": [
+      0.0321,
+      0.945
+    ],
+    "schwerpunkt": [
+      0.4947,
+      0.574
+    ],
+    "quelle": "werkzeuge/raeume/schaustuecke.py: hort-kerzenstumpf s3"
+  },
+  "hort/kinderzeichnung": {
+    "datei": "hort/kinderzeichnung.webp",
+    "art": "sprite",
+    "breite": 320,
+    "hoehe": 262,
+    "fuss": [
+      0.9391,
+      1.0
+    ],
+    "stand": [
+      0.0,
+      1.0
+    ],
+    "schwerpunkt": [
+      0.5155,
+      0.5149
+    ],
+    "quelle": "werkzeuge/raeume/schaustuecke.py: hort-kinderzeichnung s3"
+  },
+  "hort/kuestenmuschel": {
+    "datei": "hort/kuestenmuschel.webp",
+    "art": "sprite",
+    "breite": 320,
+    "hoehe": 216,
+    "fuss": [
+      0.5192,
+      0.9954
+    ],
+    "stand": [
+      0.1875,
+      0.8312
+    ],
+    "schwerpunkt": [
+      0.5089,
+      0.5234
+    ],
+    "quelle": "werkzeuge/raeume/schaustuecke.py: hort-kuestenmuschel s3"
+  },
+  "hort/leuchtmuschel": {
+    "datei": "hort/leuchtmuschel.webp",
+    "art": "sprite",
+    "breite": 320,
+    "hoehe": 248,
+    "fuss": [
+      0.6469,
+      0.996
+    ],
+    "stand": [
+      0.1094,
+      0.9031
+    ],
+    "schwerpunkt": [
+      0.4809,
+      0.5281
+    ],
+    "quelle": "werkzeuge/raeume/schaustuecke.py: hort-leuchtmuschel s3"
+  },
+  "hort/messingnadel": {
+    "datei": "hort/messingnadel.webp",
+    "art": "sprite",
+    "breite": 320,
+    "hoehe": 133,
+    "fuss": [
+      0.1406,
+      1.0
+    ],
+    "stand": [
+      0.0375,
+      0.2469
+    ],
+    "schwerpunkt": [
+      0.4021,
+      0.4864
+    ],
+    "quelle": "werkzeuge/raeume/schaustuecke.py: hort-messingnadel s3"
+  },
+  "hort/mosaikzeichnung": {
+    "datei": "hort/mosaikzeichnung.webp",
+    "art": "sprite",
+    "breite": 320,
+    "hoehe": 279,
+    "fuss": [
+      0.5969,
+      1.0
+    ],
+    "stand": [
+      0.0,
+      1.0
+    ],
+    "schwerpunkt": [
+      0.5031,
+      0.5121
+    ],
+    "quelle": "werkzeuge/raeume/schaustuecke.py: hort-mosaikzeichnung s3"
+  },
+  "hort/uhufeder": {
+    "datei": "hort/uhufeder.webp",
+    "art": "sprite",
+    "breite": 320,
+    "hoehe": 165,
+    "fuss": [
+      0.025,
+      0.9939
+    ],
+    "stand": [
+      0.0,
+      0.3781
+    ],
+    "schwerpunkt": [
+      0.5365,
+      0.4537
+    ],
+    "quelle": "werkzeuge/raeume/schaustuecke.py: hort-uhufeder s3"
+  },
+  "hort/wyvernfeder": {
+    "datei": "hort/wyvernfeder.webp",
+    "art": "sprite",
+    "breite": 320,
+    "hoehe": 227,
+    "fuss": [
+      0.0172,
+      0.9956
+    ],
+    "stand": [
+      0.0,
+      0.1875
+    ],
+    "schwerpunkt": [
+      0.4438,
+      0.4816
+    ],
+    "quelle": "werkzeuge/raeume/schaustuecke.py: hort-wyvernfeder s3"
+  },
   "kontor/abreisskalender": {
     "datei": "kontor/abreisskalender.webp",
     "art": "sprite",
@@ -4707,6 +5163,12 @@
     "breite": 487,
     "hoehe": 114
   },
+  "stadt/atelier-auf-reisen": {
+    "datei": "stadt/atelier-auf-reisen.webp",
+    "art": "hintergrund",
+    "breite": 960,
+    "hoehe": 640
+  },
   "stadt/aushang-kampf": {
     "datei": "stadt/aushang-kampf.webp",
     "art": "sprite",
@@ -4830,21 +5292,21 @@
   "stadt/stadt": {
     "datei": "stadt/stadt.webp",
     "art": "hintergrund",
-    "breite": 2607,
+    "breite": 3163,
     "hoehe": 900,
     "quelle": "werkzeuge/raeume/umzeichnen.py: stadt/stadt c-s3-haendler-s3"
   },
   "stadt/stadt-herbst": {
     "datei": "stadt/stadt-herbst.webp",
     "art": "hintergrund",
-    "breite": 2607,
+    "breite": 3163,
     "hoehe": 900,
     "quelle": "werkzeuge/comfyui/qwen.py: stadt-herbst s12"
   },
   "stadt/stadt-winter": {
     "datei": "stadt/stadt-winter.webp",
     "art": "hintergrund",
-    "breite": 2607,
+    "breite": 3163,
     "hoehe": 900,
     "quelle": "werkzeuge/comfyui/qwen.py: stadt-winter s12"
   },

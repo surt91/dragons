@@ -243,9 +243,12 @@
   {#snippet portraet()}<Portraet name="Malerin" rolle={konfig ? 'Atelier im Gestüt' : 'Auf Reisen'} bild="portraets/malerin" />{/snippet}
 
   {#if !konfig}
-    <p class="atelier-schild" data-atelier-zustand="verschlossen">
-      <strong>Schild an der Tür:</strong> „Auf Reisen.“ <Info von="atelier" />
-    </p>
+    <div class="atelier-reisen" data-atelier-zustand="verschlossen">
+      <img class="atelier-reisen-bild" src={bildUrl('stadt/atelier-auf-reisen')} alt="Eingangstür des Ateliers mit einem Holzschild „Auf Reisen“" draggable="false" />
+      <p class="atelier-schild">
+        <strong>Schild an der Tür:</strong> „Auf Reisen.“ <Info von="atelier" />
+      </p>
+    </div>
   {:else}
     <p class="klein" data-atelier-zustand="offen">
       „Sag mir, was ich dir malen darf: Räume, Porträts oder ein neues Wappen.“ <Info von="atelier" />
@@ -460,11 +463,26 @@
 </Fenster>
 
 <style>
+  .atelier-reisen {
+    display: grid;
+    grid-template-columns: 11rem minmax(0, 1fr);
+    gap: 0.85rem;
+    align-items: center;
+    margin-bottom: 0.75rem;
+  }
+  .atelier-reisen-bild {
+    width: 100%;
+    height: auto;
+    border-radius: var(--rund-klein);
+    border: 1px solid var(--linie);
+    display: block;
+  }
   .atelier-schild {
     padding: 0.55rem 0.7rem;
     background: var(--papier-hell, rgb(255 250 238 / 0.6));
     border: 1px dashed rgb(110 80 40 / 0.45);
     border-radius: 3px;
+    margin: 0;
   }
   .atelier-reiter {
     display: flex;

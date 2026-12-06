@@ -1,0 +1,11 @@
+{
+  "art": "t2i",
+  "werkzeug": "werkzeuge/comfyui/qwen.py",
+  "schluessel": "stadt/atelier-auf-reisen",
+  "seed": 3,
+  "breite": 960,
+  "hoehe": 640,
+  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+  "stil": "papier-federaquarell",
+  "hinweis": "H4 Ateliertür mit Holzschild Auf Reisen (Qwen-Image 2.1 lokal, da Nano-Banana-Kontingent erschöpft)"
+}

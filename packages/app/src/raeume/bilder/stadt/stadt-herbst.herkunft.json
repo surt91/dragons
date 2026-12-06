@@ -1,19 +1,14 @@
 {
-  "art": "jahreszeit",
+  "art": "anbau",
+  "werkzeug": "werkzeuge/raeume/stadt_atelier.py",
   "schluessel": "stadt/stadt-herbst",
-  "vorlage": "stadt/stadt",
-  "referenzen": [
-    "stadt/stadt",
-    "hof/hof-herbst"
+  "seed": 3,
+  "breite": 3163,
+  "hoehe": 900,
+  "anbau_px": 556,
+  "naht": [
+    2560,
+    2600
   ],
-  "stil": "papier-federaquarell",
-  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
-  "werkzeug": "werkzeuge/comfyui/qwen.py",
-  "seed": 12,
-  "prompt": "Edit the first image (wide medieval market square panorama) into crisp golden autumn: all leafy trees behind the buildings turn warm golden-ochre, amber and soft rust-orange autumn foliage; the small bushes and grass tufts along the foundations and fence become drier olive-ochre autumn tones; a few scattered fallen golden autumn leaves lie on the pale cobblestone square and along the wooden fence; the sky is a pale, warm bright autumn sky. Keep the exact layout, perspective, all buildings (red dragon barn on the left, shop window, hiring hall porch and bench, empty wooden notice board, stone association hall with columns and dragon crest and flag, small shop on the right), fence and cobblestones in the EXACT same pixel positions and proportions; add strictly no people, no dragons, no posters on the notice board and no text. Match the exact hand-coloured pen-and-watercolour paper-theatre style and seasonal colour palette of the second reference image: firm, lively line work in warm brown ink with fine parallel hatching in the shadows, transparent watercolour washes, bright cream paper left open for the lights; bright and airy, no dark heavy areas, no opaque paint, no smooth digital shading, no white borders, no frame and no text.",
-  "datum": "2026-12-02",
-  "groesse": [
-    2607,
-    900
-  ]
+  "prompt": "Image 1 shows the right end of a village market square in autumn (golden-orange and rust-brown autumn trees, warm autumn light, fallen leaves on the cobblestones) with a plain grey area on the right. Image 2 shows the exact same village square already extended with the finished general store and the painter's studio house beside it, but in summer. Paint the complete scene of Image 2 in the exact autumn season, colours and light of Image 1: keep every building, roof, window, door, cobblestone and position from Image 2 identical, keep the left part identical to Image 1, and turn the trees behind the painter's studio into golden-orange and ochre autumn foliage with a few fallen leaves on the cobblestones and warm autumn sunlight. No people, no animals, no text. Same hand-coloured pen drawing: warm brown ink line work with fine hatching, transparent watercolour washes and cream paper left open for the lights; no opaque paint, no smooth digital shading, no white borders or white outlines around anything."
 }

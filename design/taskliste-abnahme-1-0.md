@@ -59,11 +59,12 @@ Gleiche Regeln wie in der [Taskliste Notizen 10](taskliste-notes-10.md): Entsche
   - Wo kein Platz ist: `nah` am Rand oder `ohne`.
   - Kontaktbogen aller Szenen mit Drachen zur Abnahme.
   - Gehört zur Logik von ADR 0032. Wenn sich die Regel ändert (Lage je Szene), dort einen Nachtrag schreiben.
-- [ ] **H4 · Atelier: „Auf Reisen“ als Bild, Atelier als Gebäude in der Stadt.**
+- [x] **H4 · Atelier: „Auf Reisen“ als Bild, Atelier als Gebäude in der Stadt.**
   - *Auftraggeber 2026-12-04, Frage:* Bild der Eingangstür mit Holzschild „Auf Reisen“ statt des reinen Hinweises. 🍌 ein Bild der Ateliertür mit Schild.
   - Heute ist das Atelier kein Gebäude; es öffnet nur über das Menü („Atelier der Malerin“, `MenueFenster.svelte`).
   - *Entscheidung Auftraggeber 2026-12-04:* Das Atelier wird ein Haus in der Stadt **neben dem Krämer**, mit Hotspot zum Atelier-Fenster. 🖥️ in situ ins Stadt-Panorama (Sommer, Herbst, Winter; Abschnitt und Anker in `packages/app/src/raeume/daten/stadt.ts`). Der Menüeintrag bleibt als Abkürzung.
   - Die Tür mit Schild „Auf Reisen“ passt zum Haus in der Stadt: Ist kein Bildserver eingerichtet, zeigen Haus und Fenster das Schild.
+  *Erledigt 2026-12-06:* Alle drei Stadt-Panoramen (`stadt`, `stadt-herbst`, `stadt-winter`) per `werkzeuge/raeume/stadt_atelier.py` um 556 px auf 3163 × 900 verlängert (Krämerladen vervollständigt, Atelier mit Paletten-Schild und Schaufenster nahtlos daneben), Hotspot `atelier` in `daten/stadt.ts`/`stadt.ts` ergänzt; Türbild `stadt/atelier-auf-reisen.webp` (960 × 640, via lokalem Qwen-Image 2.1, da Nano-Banana-Kontingent erschöpft) in `AtelierFenster.svelte` eingebunden.
 
 ## I · Minispiele (Abschnitt 10)
 

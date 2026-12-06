@@ -25,7 +25,7 @@ export const STADT: Variante = {
     ...(gibtBild('stadt/stadt-herbst') ? { herbst: 'stadt/stadt-herbst' } : {}),
     ...(gibtBild('stadt/stadt-winter') ? { winter: 'stadt/stadt-winter' } : {}),
   },
-  breite: 2607,
+  breite: 3163,
   weltmassstab: 0.33,
   licht: { art: 'tag', x: 0.05, y: 0 },
   anker: {
@@ -54,7 +54,8 @@ export const STADT: Variante = {
     gesindeboerse: [[1125, 80], [1545, 80], [1545, 662], [1125, 662]],
     anschlagbrett: [[1548, 448], [1822, 448], [1822, 705], [1548, 705]],
     verbandshaus: [[1810, 100], [2400, 100], [2400, 668], [1810, 668]],
-    kraemer: [[2400, 250], [2607, 250], [2607, 668], [2400, 668]],
-    weg: [[600, 900], [700, 820], [1900, 820], [2000, 900]],
+    kraemer: [[2400, 240], [2710, 240], [2710, 668], [2400, 668]],
+    atelier: [[2715, 220], [3125, 220], [3125, 675], [2715, 675]],
+    weg: [[600, 900], [700, 820], [2500, 820], [2600, 900]],
   },
 };

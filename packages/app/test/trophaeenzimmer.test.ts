@@ -10,7 +10,7 @@ import {
   TROPHAEENZIMMER_STUFEN, TROPHAEEN_FORM, baueAus, erinnerungen, gebaeudeStufe,
   haengeAuf, legeInsLager, moeglicheLagen, neuesSpiel, stelleAuf, trophaeenzimmer, zimmerMasse,
 } from '@drachen/kern';
-import { DEMOS } from '../src/lib/demo.ts';
+import { DEMOS, mitVielenTrophaeen } from '../src/lib/demo.ts';
 import { fensterAusText } from '../src/lib/fenster.ts';
 import {
   type Ablage, type Quelle, RASTER, ablageAus, ablageText, bedeckteFelder, lageFuerFeld, legeAb, moeglicheAblagen, naechsteLage, pruefeAblage,
@@ -25,6 +25,7 @@ import {
   SOCKEL_BILD_LAGE, type SockelSchluessel, WAECHTERHALLE_VARIANTEN,
 } from '../src/raeume/daten/waechterhalle.ts';
 import { szeneFuer, zurueckAus } from '../src/raeume/index.ts';
+import { objektRahmen } from '../src/raeume/geometrie.ts';
 import { TUER_BILD } from '../src/raeume/kontor.ts';
 import { aufbauenTrophaeenzimmer, rahmenGroesse, rahmenInnen, stueckFuss } from '../src/raeume/trophaeenzimmer.ts';
 import { erinnerungAnsicht, erinnerungBild, stueckMass, trophaeenBild } from '../src/raeume/trophaeen.ts';
@@ -322,7 +323,9 @@ describe('Stücke im Raum', () => {
       const o = objekt(sz, `stueck-${st.schluessel}`)!;
       if (st.ort?.ort !== 'pokalschrank' && st.ort?.ort !== 'vitrine') throw new Error(st.schluessel);
       const r = feldRechteck(st.ort.ort, z[st.ort.ort].mass, sz.variante.anker[st.ort.ort]!, st.ort.lage, st.groesse);
-      expect([o.x, o.y]).toEqual([(r.x0 + r.x1) / 2, r.y1 - RAND]);
+      const box = objektRahmen(o)!;
+      expect((box.x0 + box.x1) / 2).toBeCloseTo((r.x0 + r.x1) / 2, 1);
+      expect(o.y).toBe(r.y1 - RAND);
       expect(o.hotspot?.aktion).toEqual({ art: 'fenster', fenster: { art: 'stueck', schluessel: st.schluessel } });
     }
     const p = z.ehrenplaetze[0]!;
@@ -646,5 +649,32 @@ describe('Fenster und Bedienung', () => {
     const sz = szeneFuer('trophaeenzimmer', mitStufe(demo, 3));
     for (let p = 1; p <= 4; p++) expect(flaeche(sz, `ehrenplatz-${p}`), `ehrenplatz-${p}`).toBeDefined();
     for (let p = 1; p <= 5; p++) expect(flaeche(sz, `wandplatz-${p}`), `wandplatz-${p}`).toBeDefined();
+  });
+
+  it('jedes Stück im Pokalschrank und in der Vitrine bleibt in allen drei Stufen innerhalb seines Fachs (G4)', () => {
+    const voll = mitVielenTrophaeen(demo);
+    for (const stufe of [1, 2, 3]) {
+      const s = mitStufe(voll, stufe);
+      const sz = szeneFuer('trophaeenzimmer', s);
+      const z = trophaeenzimmer(s);
+      for (const moebel of RASTER) {
+        const a = sz.variante.anker[moebel]!;
+        const schrank = rasterRechteck(moebel, z[moebel].mass, a);
+        for (const st of z[moebel].stuecke) {
+          if (st.ort?.ort !== moebel) continue;
+          const o = objekt(sz, `stueck-${st.schluessel}`)!;
+          const box = objektRahmen(o)!;
+          const fach = feldRechteck(moebel, z[moebel].mass, a, st.ort.lage, st.groesse);
+          expect(box.x0, `Stufe ${stufe} ${moebel} ${st.name} links`).toBeGreaterThanOrEqual(fach.x0 - 0.5);
+          expect(box.x1, `Stufe ${stufe} ${moebel} ${st.name} rechts`).toBeLessThanOrEqual(fach.x1 + 0.5);
+          expect(box.y0, `Stufe ${stufe} ${moebel} ${st.name} oben`).toBeGreaterThanOrEqual(fach.y0 - 0.5);
+          expect(box.y1, `Stufe ${stufe} ${moebel} ${st.name} unten`).toBeLessThanOrEqual(fach.y1 + 0.5);
+          expect(box.x0, `Stufe ${stufe} ${moebel} ${st.name} Schrank links`).toBeGreaterThanOrEqual(schrank.x - 0.5);
+          expect(box.x1, `Stufe ${stufe} ${moebel} ${st.name} Schrank rechts`).toBeLessThanOrEqual(schrank.x + schrank.b + 0.5);
+          expect(box.y0, `Stufe ${stufe} ${moebel} ${st.name} Schrank oben`).toBeGreaterThanOrEqual(schrank.y - 0.5);
+          expect(box.y1, `Stufe ${stufe} ${moebel} ${st.name} Schrank unten`).toBeLessThanOrEqual(schrank.y + schrank.h + 0.5);
+        }
+      }
+    }
   });
 });

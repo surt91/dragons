@@ -79,10 +79,13 @@ export function stueckObjekt(
   const hs = hotspot ? { hotspot } : {};
   switch (a.art) {
     case 'bild': {
-      const objekte: Objekt[] = [{ art: 'bild', id, anker: ankerId, bild: a.bild, x, y, h: m.h, ...(anWand ? { schatten: false } : {}), ...hs, ...(a.platzhalter ? { platzhalter: true } : {}) }];
+      // Bei außermittigem Fußpunkt (z. B. Kompass) das Bild im Fach mittig setzen, damit nichts über den Rand ragt (G4).
+      const fu = grenze ? (bild(a.bild).fuss?.[0] ?? 0.5) : 0.5;
+      const bx = x + (fu - 0.5) * m.b;
+      const objekte: Objekt[] = [{ art: 'bild', id, anker: ankerId, bild: a.bild, x: bx, y, h: m.h, ...(anWand ? { schatten: false } : {}), ...hs, ...(a.platzhalter ? { platzhalter: true } : {}) }];
       if (s.art === 'trophaee' && s.trophaee.anzahl > 1 && gibtBild(PLAKETTE)) {
         objekte.push({
-          art: 'bild', id: `${id}-plakette`, anker: ankerId, bild: PLAKETTE, x: x + 14, y: y + 1, z: y + 1,
+          art: 'bild', id: `${id}-plakette`, anker: ankerId, bild: PLAKETTE, x: bx + 14, y: y + 1, z: y + 1,
           h: PLAKETTE_HOEHE, schattenEbene: false, ...(anWand ? { schatten: false } : {}), ...hs,
           beschriftung: { flaeche: PLAKETTE_FLAECHE, schrift: 'gravur', zeilen: [{ text: `${s.trophaee.anzahl}×`, gross: true }] },
         });
@@ -167,9 +170,11 @@ export function aufbauenTrophaeenzimmer(k: RaumKontext, v: Variante): Szene {
   for (const moebel of RASTER) {
     for (const st of z[moebel].stuecke) {
       const f = stueckFuss(v, z, st);
-      if (!f) continue;
+      if (!f || st.ort?.ort !== moebel) continue;
+      const r = feldRechteck(moebel, z[moebel].mass, anker(v, moebel), st.ort.lage, st.groesse);
+      const grenze = { maxB: r.x1 - r.x0 - 2 * RAND, maxH: r.y1 - r.y0 - 2 * RAND };
       const hotspot: Hotspot = { text: `${stueckBeschreibung(s, st)} – ansehen`, aktion: fenster({ art: 'stueck', schluessel: st.schluessel }), zeiger: 'ansehen' };
-      objekte.push(...stueckObjekt(st, `stueck-${st.schluessel}`, moebel, f.x, f.y, hotspot));
+      objekte.push(...stueckObjekt(st, `stueck-${st.schluessel}`, moebel, f.x, f.y, hotspot, false, grenze));
     }
   }
   const zahl = (n: number, wo: string) => (n > 0 ? `${wo}: ${anzahl(n, 'Stück', 'Stücke')} – einräumen` : `${wo} – einräumen`);

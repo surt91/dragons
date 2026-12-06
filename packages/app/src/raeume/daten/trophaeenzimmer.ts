@@ -74,9 +74,10 @@ export type Moebel =
   | { readonly art: 'tuer'; readonly rechteck: readonly [number, number, number, number] }
   /**
    * Pokalschrank bzw. Vitrine: Mitte und Unterkante des Rasters (unterstes Fach); die Größe kommt aus dem Kern. `boden`:
-   * Unterkante des Möbels (Fläche bis dorthin).
+   * Unterkante des Möbels (Fläche bis dorthin). `lichteJeStufe`: optionale gemessene lichte Weite `[x0, y0, x1, y1]`
+   * des gemalten Schranks (z. B. Stufe 3, G4), wenn das Gemälde enger ist als `spalten × ZELLE.b` bzw. `OBERFACH`.
    */
-  | { readonly art: 'pokalschrank' | 'vitrine'; readonly mitte: number; readonly unten: number; readonly boden: number }
+  | { readonly art: 'pokalschrank' | 'vitrine'; readonly mitte: number; readonly unten: number; readonly boden: number; readonly lichteJeStufe?: readonly (readonly [number, number, number, number] | null)[] }
   /** Podeste der Ehrenplätze: je Kontor-Stufe die Mitten (Platz 0 …), Fuß auf dem Boden bei `boden`. */
   | { readonly art: 'podeste'; readonly jeStufe: readonly (readonly number[])[]; readonly boden: number }
   /** Erinnerungswand: Mitte und Unterkante der unteren Reihe; zwei Reihen, oben die größere Hälfte. */
@@ -106,7 +107,8 @@ export const ABSCHNITTE: readonly Abschnitt[] = [
   {
     id: 'eingang', breite: 1000, bild: 'trophaeenzimmer/eingang', bedingung: { art: 'immer' },
     moebel: [
-      { art: 'tuer', rechteck: [60, 230, 240, 800] }, { art: 'pokalschrank', mitte: 620, unten: 740, boden: 800 },
+      { art: 'tuer', rechteck: [60, 230, 240, 800] },
+      { art: 'pokalschrank', mitte: 620, unten: 740, boden: 800, lichteJeStufe: [null, null, [385, 116, 857, 735]] },
       // Gründungsurkunde (ADR 0031): zwischen Tür und Pokalschrank
       { art: 'wandstueck', id: 'gruendungsurkunde', x: 330, y: 420, h: 140 },
     ],
@@ -158,34 +160,36 @@ export function gibtAbschnitt(stand: Spielstand, a: Abschnitt): boolean {
 
 const rechteck = (x0: number, y0: number, x1: number, y1: number): Polygon => [[x0, y0], [x1, y0], [x1, y1], [x0, y1]];
 
-/** Höhe einer Zeile des Rasters (das oberste Fach des Pokalschranks ist höher). */
-export function zeilenHoehe(moebel: Raster, zeile: number): number {
+/** Höhe einer Zeile des Rasters (das oberste Fach des Pokalschranks ist höher; mit `gesamtH` trägt das oberste Fach den Rest). */
+export function zeilenHoehe(moebel: Raster, zeile: number, mass?: Rastermass, gesamtH?: number): number {
+  if (zeile === 0 && mass && gesamtH !== undefined) return Math.max(ZELLE[moebel].h, gesamtH - (mass.zeilen - 1) * ZELLE[moebel].h);
   return ZELLE[moebel].h * (zeile === 0 ? OBERFACH[moebel] : 1);
 }
 
 /** Oberkante einer Zeile, gemessen von der Unterkante des Rasters (`unten`) aus. */
-function zeilenOben(moebel: Raster, mass: Rastermass, unten: number, zeile: number): number {
+function zeilenOben(moebel: Raster, mass: Rastermass, unten: number, zeile: number, gesamtH?: number): number {
   let y = unten;
-  for (let z = mass.zeilen - 1; z >= zeile; z--) y -= zeilenHoehe(moebel, z);
+  for (let z = mass.zeilen - 1; z >= zeile; z--) y -= zeilenHoehe(moebel, z, mass, gesamtH);
   return y;
 }
 
 /** Linke obere Ecke und Größe eines Rasters mit der linken Unterkante am Anker. */
 export function rasterRechteck(moebel: Raster, mass: Rastermass, a: Anker): { x: number; y: number; b: number; h: number } {
-  const y = zeilenOben(moebel, mass, a.y, 0);
-  return { x: a.x, y, b: mass.spalten * ZELLE[moebel].b, h: a.y - y };
+  const y = zeilenOben(moebel, mass, a.y, 0, a.h);
+  return { x: a.x, y, b: a.b ?? mass.spalten * ZELLE[moebel].b, h: a.y - y };
 }
 
 /** Rechteck der Felder, die ein Stück der Größe `groesse` an `lage` bedeckt (x0, y0, x1, y1). */
 export function feldRechteck(
   moebel: Raster, mass: Rastermass, a: Anker, lage: Rasterlage, groesse: { breite: number; hoehe: number },
 ): { x0: number; y0: number; x1: number; y1: number } {
-  const z = ZELLE[moebel];
-  const x0 = a.x + lage.spalte * z.b;
+  const spalteB = a.b !== undefined ? a.b / mass.spalten : ZELLE[moebel].b;
+  const x0 = a.x + lage.spalte * spalteB;
   const unterste = lage.zeile + groesse.hoehe - 1;
   return {
-    x0, x1: x0 + groesse.breite * z.b,
-    y0: zeilenOben(moebel, mass, a.y, lage.zeile), y1: zeilenOben(moebel, mass, a.y, unterste) + zeilenHoehe(moebel, unterste),
+    x0, x1: x0 + groesse.breite * spalteB,
+    y0: zeilenOben(moebel, mass, a.y, lage.zeile, a.h),
+    y1: zeilenOben(moebel, mass, a.y, unterste, a.h) + zeilenHoehe(moebel, unterste, mass, a.h),
   };
 }
 
@@ -211,8 +215,11 @@ function moebelEintragen(m: Moebel, x0: number, stufe: number, anker: Record<str
     }
     case 'pokalschrank': case 'vitrine': {
       const mass = masse[m.art];
-      const b = mass.spalten * ZELLE[m.art].b;
-      const a: Anker = { x: x0 + m.mitte - b / 2, y: m.unten, b };
+      const lichte = m.lichteJeStufe?.[stufe - 1] ?? null;
+      const b = lichte ? lichte[2] - lichte[0] : mass.spalten * ZELLE[m.art].b;
+      const a: Anker = lichte
+        ? { x: x0 + lichte[0], y: lichte[3], b, h: lichte[3] - lichte[1] }
+        : { x: x0 + m.mitte - b / 2, y: m.unten, b };
       anker[m.art] = a;
       const r = rasterRechteck(m.art, mass, a);
       flaechen[m.art] = rechteck(r.x - rand, r.y - rand, r.x + r.b + rand, m.boden);

@@ -38,11 +38,12 @@ Gleiche Regeln wie in der [Taskliste Notizen 10](taskliste-notes-10.md): Entsche
   - Gegebenenfalls je Stufe eigener Anker.
   - Reicht das Bildteil in der Größe nicht oder fehlt der Schatten am Boden: 🖥️ in situ neu malen wie Bautisch und Esse.
   *Erledigt 2026-12-06:* `kontor-tuer-trophaeenzimmer` in `insitu.py` im 2,1-m-Maßstab (Rahmen 2520,60..2790,875, Zoom 1.0, Magenta-Schlüssel, Seed 10) direkt auf die Bodenkante in situ neu gemalt und geliefert (`h: 818`, `y: 860`, Klinke knapp über der Wandtäfelung).
-- [ ] **G4 · Trophäenzimmer Stufe 3: Trophäen ragen über die Schrankränder.**
+- [x] **G4 · Trophäenzimmer Stufe 3: Trophäen ragen über die Schrankränder.**
   - Raster und Fächer des Pokalschranks in Stufe 3 (`raeume/daten/trophaeenzimmer.ts`) gegen das gemalte Möbel messen.
   - Die Stücke auf die lichte Weite des Fachs begrenzen, also kleiner skalieren bzw. Fachmaße korrigieren.
   - Test: Jedes Stück liegt in allen Stufen innerhalb seines Fachs (wie `test/kontor-bildteile.test.ts`).
   - Dasselbe für Vitrine und Ehrenplatz in Stufe 3 prüfen.
+  *Erledigt 2026-12-06:* `lichteJeStufe` für den Pokalschrank Stufe 3 (`[385, 116, 857, 735]`) in `daten/trophaeenzimmer.ts` eingemessen, `stueckObjekt` in `trophaeenzimmer.ts` auf die lichte Fachweite begrenzt und außermittige Fußpunkte (z. B. Kompass in der Vitrine) im Fach zentriert; Vitrine & Ehrenplätze Stufe 3 geprüft; Test über alle 3 Stufen in `trophaeenzimmer.test.ts`.
 
 ## H · Darstellung, Porträts, Szenenbilder, Atelier (Abschnitte 3, 7, 8, 11)
 

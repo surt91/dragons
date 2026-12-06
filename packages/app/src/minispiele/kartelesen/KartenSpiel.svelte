@@ -325,10 +325,10 @@
     position: absolute;
     z-index: 1;
     bottom: 3px;
-    font: italic 600 0.68rem/1 var(--schrift-titel);
+    font: italic 600 0.68rem/1.15 var(--schrift-titel);
     color: var(--tinte);
     background: var(--papier-hell);
-    padding: 0 0.15rem;
+    padding: 0.1rem 0.32rem;
     border-radius: 2px;
   }
   /* Die Spürnase hat hier nichts gewittert: Feld ausgewaschen und gestrichelt umrandet */

@@ -6,7 +6,7 @@ Stand: 2026-12-06 (Block C der Notizen 10 vollständig auf `main`, geprüft und 
 
 ## Gerade in Arbeit
 
-- *(nichts offen – Bildserver-Runde vollständig auf `main` committet: G3, D2, D1, H4, I1, D5, D6; bereit für Abschlussprüfung & Push)*
+- *(nichts offen – Bildserver-Runde vollständig auf `main`, geprüft und gepusht: G3, D2, D1, H4, I1, D5, D6)*
 
 
 ## Hier weitermachen

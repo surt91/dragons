@@ -31,7 +31,9 @@ HIER = Path(__file__).resolve().parent
 sys.path.insert(0, str(HIER))
 sys.path.insert(0, str(HIER.parent / "comfyui"))
 from bausteine import PAPIER, WURZEL  # noqa: E402
+import abschnitte  # noqa: E402
 import qwen  # noqa: E402
+import richten  # noqa: E402
 
 APP_BILDER = WURZEL / "packages" / "app" / "src" / "raeume" / "bilder"
 MANIFEST = APP_BILDER / "manifest.json"
@@ -108,10 +110,25 @@ def _kachel_upscale(quelle: Image.Image, roh_ordner: Path, name: str) -> Image.I
     return Image.open(out).convert("RGB").resize((quelle.width * 2, quelle.height * 2), Image.LANCZOS)
 
 
-def verarbeite(schluessel: str, datei: str, guete: int) -> None:
+def _kachel_richten(ref2: Image.Image, k2: Image.Image) -> np.ndarray:
+    """Affiner Ausgleich gegen die 2×-Vorlage (wie umzeichnen.py/abschnitte.py), Rückfall auf Phasenkorrelation."""
+    try:
+        gerichtet, _ = richten.richten(ref2, k2)
+        k2_a = np.asarray(gerichtet.convert("RGB"), np.float32)
+    except Exception:  # noqa: BLE001
+        grau = lambda x: np.asarray(x.convert("L"), np.float32)  # noqa: E731
+        dy, dx = _versatz(grau(ref2), grau(k2))
+        k2_a = ndimage.shift(np.asarray(k2, np.float32), (dy, dx, 0), order=1, mode="nearest")
+    # Leichte Farb-/Helligkeitsbindung an ref2 im Mittel (verhindert Kachelsprünge)
+    ref_a = np.asarray(ref2, np.float32)
+    diff_m = ref_a.mean(axis=(0, 1)) - k2_a.mean(axis=(0, 1))
+    return np.clip(k2_a + diff_m[None, None, :], 0, 255)
+
+
+def verarbeite(schluessel: str, datei: str, guete: int, neu: bool = False) -> None:
     src_pfad = APP_BILDER / datei
     dst_pfad = src_pfad.with_name(src_pfad.stem + "@2x.webp")
-    if dst_pfad.exists():
+    if dst_pfad.exists() and not neu:
         print(f"übersprungen (existiert): {schluessel}@2x ({dst_pfad.stat().st_size // 1024} KB)", flush=True)
         return
     t0 = time.time()
@@ -123,43 +140,68 @@ def verarbeite(schluessel: str, datei: str, guete: int) -> None:
     roh_ordner = ROH / schluessel.replace("/", "__")
     roh_ordner.mkdir(parents=True, exist_ok=True)
 
-    summe = np.zeros((H2, W2, 3), np.float32)
-    gew = np.zeros((H2, W2, 1), np.float32)
-    grau = lambda x: np.asarray(x.convert("L"), np.float32)  # noqa: E731
-
+    # 1. Je Zeile alle Spalten per Schnitt minimaler Abweichung (abschnitte.schnitt, 4 px weich – kein Ghosting!)
+    zeilen_bilder: list[tuple[int, int, np.ndarray]] = []
     for ri, (y0, y1) in enumerate(zeilen):
+        zh = (y1 - y0) * 2
+        zeile_a = np.zeros((zh, W2, 3), np.float32)
         for ci, (x0, x1) in enumerate(spalten):
             crop = im.crop((x0, y0, x1, y1))
-            ref2 = crop.resize(((x1 - x0) * 2, (y1 - y0) * 2), Image.LANCZOS)
+            ref2 = crop.resize(((x1 - x0) * 2, zh), Image.LANCZOS)
             k2 = _kachel_upscale(crop, roh_ordner, f"r{ri}c{ci}")
-            dy, dx = _versatz(grau(ref2), grau(k2))
-            k2_a = ndimage.shift(np.asarray(k2, np.float32), (dy, dx, 0), order=1, mode="nearest")
-            # Leichte Farb-/Helligkeitsbindung an ref2 im Mittel (verhindert Kachelsprünge)
-            ref_a = np.asarray(ref2, np.float32)
-            diff_m = (ref_a.mean(axis=(0, 1)) - k2_a.mean(axis=(0, 1)))
-            k2_a = np.clip(k2_a + diff_m[None, None, :], 0, 255)
+            k2_a = _kachel_richten(ref2, k2)
+            if ci == 0:
+                zeile_a[:, x0 * 2:x1 * 2] = k2_a
+            else:
+                prev_x1 = spalten[ci - 1][1] * 2
+                ov0, ov1 = x0 * 2, prev_x1
+                w_rechts, _ = abschnitte.schnitt(zeile_a[:, ov0:ov1], k2_a[:, :ov1 - ov0])
+                zeile_a[:, ov0:ov1] = (
+                    zeile_a[:, ov0:ov1] * (1.0 - w_rechts[:, :, None])
+                    + k2_a[:, :ov1 - ov0] * w_rechts[:, :, None]
+                )
+                zeile_a[:, ov1:x1 * 2] = k2_a[:, ov1 - ov0:]
+        zeilen_bilder.append((y0 * 2, y1 * 2, zeile_a))
 
-            g = _gewicht(
-                k2_a.shape[0], k2_a.shape[1],
-                rand_x=240, rand_y=280,
-                links=(ci == 0), rechts=(ci == len(spalten) - 1),
-                oben=(ri == 0), unten=(ri == len(zeilen) - 1),
-            )[:, :, None]
-            summe[y0 * 2:y1 * 2, x0 * 2:x1 * 2] += k2_a * g
-            gew[y0 * 2:y1 * 2, x0 * 2:x1 * 2] += g
+    # 2. Zeilen senkrecht per Schnitt minimaler Abweichung (transponiert) zusammensetzen
+    aus = np.zeros((H2, W2, 3), np.float32)
+    for ri, (y0, y1, zb) in enumerate(zeilen_bilder):
+        if ri == 0:
+            aus[y0:y1, :] = zb
+        else:
+            prev_y1 = zeilen_bilder[ri - 1][1]
+            ov0, ov1 = y0, prev_y1
+            # Transponieren, damit abschnitte.schnitt von links nach rechts (oben/unten) schneidet
+            w_unten_t, _ = abschnitte.schnitt(
+                aus[ov0:ov1, :].transpose(1, 0, 2),
+                zb[:ov1 - ov0, :].transpose(1, 0, 2),
+            )
+            w_unten = w_unten_t.T
+            aus[ov0:ov1, :] = (
+                aus[ov0:ov1, :] * (1.0 - w_unten[:, :, None])
+                + zb[:ov1 - ov0, :] * w_unten[:, :, None]
+            )
+            aus[ov1:y1, :] = zb[ov1 - ov0:, :]
 
-    fertig = Image.fromarray(np.clip(summe / np.maximum(gew, 1e-6), 0, 255).astype(np.uint8))
+    fertig = Image.fromarray(np.clip(aus, 0, 255).astype(np.uint8))
     fertig.save(dst_pfad, quality=guete, method=6)
     kb = dst_pfad.stat().st_size // 1024
     print(f"{schluessel}@2x: {W2}x{H2}, {len(spalten) * len(zeilen)} Kacheln, {kb} KB ({time.time() - t0:.1f}s)", flush=True)
 
 
 def main() -> None:
+    from concurrent.futures import ProcessPoolExecutor
     guete = 76
+    neu = False
+    parallel = 1
     muster = []
     for a in sys.argv[1:]:
         if a.startswith("--guete="):
             guete = int(a.split("=", 1)[1])
+        elif a.startswith("--parallel="):
+            parallel = max(1, int(a.split("=", 1)[1]))
+        elif a == "--neu":
+            neu = True
         else:
             muster.append(a)
     m = json.loads(MANIFEST.read_text(encoding="utf-8"))
@@ -169,9 +211,15 @@ def main() -> None:
         if v.get("art") == "hintergrund" and v.get("hoehe") == 900
         and (not muster or any(fnmatch.fnmatch(k, p) for p in muster))
     ]
-    print(f"Starte 2x-Upscale für {len(ziele)} Hintergründe (WebP q{guete}) …", flush=True)
-    for k, d in ziele:
-        verarbeite(k, d, guete)
+    print(f"Starte 2x-Upscale für {len(ziele)} Hintergründe (WebP q{guete}, neu={neu}, parallel={parallel}) …", flush=True)
+    if parallel > 1:
+        with ProcessPoolExecutor(max_workers=parallel) as pool:
+            futs = [pool.submit(verarbeite, k, d, guete, neu) for k, d in ziele]
+            for f in futs:
+                f.result()
+    else:
+        for k, d in ziele:
+            verarbeite(k, d, guete, neu=neu)
     subprocess.run([sys.executable, "-I", str(WURZEL / "packages/app/werkzeuge/raumbilder.py")], check=True)
 
 

@@ -131,13 +131,13 @@ export {
   istEigen, stallDrachen, ruhestaendler, eigeneDrachen, planVon, phaenotypVon, symmetrieAuspraegung, glanzAuspraegung,
   zufallsstrom, gebaeudeStufe, anlagenStufe, anlagenTrainingsFaktor, kapazitaet, boxDrachen, belegteBoxen, freieBoxen, schluepflinge, belegteNester,
   freieNester, freieWiesenplaetze, unterbringung, kinderstubenPlaetze, kinderstubenTiere, freieKinderstubenPlaetze,
-  geraeteAmEi, lebtInDerLinie, kannFliegen, rennklasseVon, type Kalenderdatum, type Unterbringung, type NestBelegung,
+  geraeteAmEi, lebtInDerLinie, kannFliegen, rennklasseVon, pruefeRufname, type Kalenderdatum, type Unterbringung, type NestBelegung,
 } from './grundlagen.ts';
 export { neuesSpiel, pruefeNeuesSpiel, gestuetKuerzel, START_PLAENE, type NeuesSpielOptionen, type Gruenderwahl } from './neues-spiel.ts';
 /** Gründung (ADR 0031): Urkunde, Gründerwerkstatt mit Punktesystem, Gründungsmarkt. */
 export {
   type GruenderEntwurf, type GruenderPaar, type Kostenart, type Punktestand, type WerkstattAllel, type WerkstattGen, type GruendungsAngebot,
-  type GruendungsUrkunde, WERKSTATT_GRUPPEN, wildAllel, wildtypGenotyp, wildtypEntwurf, entwurfGenotyp, setzeEntwurfGen, entwurfIndividuum, entwurfAussehen,
+  type GruendungsUrkunde, WERKSTATT_GRUPPEN, wildAllel, wildtypGenotyp, wildtypEntwurf, gruenderNamenVorschlag, entwurfGenotyp, setzeEntwurfGen, entwurfIndividuum, entwurfAussehen,
   wildFrequenzen, allelKosten, istWaehlbar, entwurfKosten, punktestand, gruendungsPunkte, gruendungsArten, werkstattGene, pruefeGruenderpaar,
   zufallsPaar, gruendungsmarkt, marktPreis, pruefeMarktwahl, marktSumme, pruefeUrkunde, urkundeVon,
 } from './gruendung.ts';

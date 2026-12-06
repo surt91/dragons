@@ -17,11 +17,12 @@ Gleiche Regeln wie in der [Taskliste Notizen 10](taskliste-notes-10.md): Entsche
   - Die Lupe als Baustein anlegen (App-Regel 7), damit andere Drachenbilder sie später nutzen können.
   - Oberflächenprüfung 70d/70q nachziehen.
   *Erledigt 2026-12-06:* Wiederverwendbarer Baustein `LupeKnopf.svelte` (`data-lupe`), Klick auf `[data-gruender-bild]` wählt in `WerkstattTeil.svelte` den Gründer, Lupe unten rechts öffnet die Großansicht; Ursache für leere `70q`-Aufnahme behoben (`klick` in `oberflaeche.pw.ts` wartet auf `[data-bild="laedt"]`), `70q` und `durchspiel.pw.ts` nachgezogen.
-- [ ] **F2 · Namen der Gründer in der Werkstatt festlegen.**
+- [x] **F2 · Namen der Gründer in der Werkstatt festlegen.**
   - Jeder Gründer bekommt ein Namensfeld mit Vorschlag aus dem Namenskatalog (`kern/src/spiel/daten/namen.ts`).
   - Der Name geht über die Gründungs-Aktion des Kerns in den Stand, nicht direkt (App-Regel 2).
   - Gleiche Prüfregeln für Namen wie beim späteren Umbenennen (`NameFenster`).
   - Den Gründungsmarkt ebenfalls prüfen: Fehlt der Name dort auch?
+  *Erledigt 2026-12-06:* Gemeinsame Prüfung `pruefeRufname`/`bereinigeRufname` in `kern/spiel/grundlagen.ts` (geteilt mit `pruefeName`), `GruenderEntwurf.name` + `gruenderNamenVorschlag` in `gruendung.ts`, Übernahme in `neuesSpiel`; Namensfelder mit Vorschlägen in `WerkstattTeil.svelte`/`GruendenFenster.svelte`. Gründungsmarkt geprüft: dort tragen alle Angebote bereits eigene Namen (`a.name`). Test in `gruendung.test.ts`.
 
 ## G · Kontor & Trophäenzimmer (Abschnitte 2 und 4)
 

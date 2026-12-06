@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest';
 import {
   GEN_KATALOG, GRUENDUNGSMARKT, GRUENDUNG_GRUENDE, GRUENDUNG_JE_GRAD, IDEALSTANDARD, SCHWIERIGKEIT_REIHENFOLGE, SPIEL_ARTEN, WAPPEN_VORGABE,
   WERKSTATT_KOSTEN, type GruenderEntwurf, type GruenderPaar, type SpielArt, allelKosten, deserialisiere, dominanzRang, entwurfGenotyp, erzeugeZufall,
-  genotyp, gruendungsArten, gruendungsmarkt, gruendungsPunkte, istWaehlbar, neuesSpiel, pruefeGruenderpaar, pruefeMarktwahl, pruefeNeuesSpiel,
+  genotyp, gruenderNamenVorschlag, gruendungsArten, gruendungsmarkt, gruendungsPunkte, istWaehlbar, neuesSpiel, pruefeGruenderpaar, pruefeMarktwahl, pruefeNeuesSpiel,
   pruefeUrkunde, punktestand, serialisiere, setzeEntwurfGen, stallDrachen, urkundeVon, wandstuecke, werkstattGene, wildFrequenzen,
   wildtypEntwurf, zufallsPaar,
 } from '../../src/index.ts';
@@ -296,6 +296,20 @@ describe('Gründungsmarkt', () => {
       expect(Object.keys(s.eier)).toHaveLength(1);
       expect(s.gruendung).toEqual({ weg: 'markt' });
     }
+  });
+
+  it('Werkstatt: Gründernamen werden geprüft und über neuesSpiel übernommen (F2)', () => {
+    const [n1, n2] = gruenderNamenVorschlag(7);
+    expect(n1.toLocaleLowerCase('de')).not.toBe(n2.toLocaleLowerCase('de'));
+    const ok: GruenderPaar = [wildtypEntwurf('funkendrache', 'weiblich', 1, '  Flamme  '), wildtypEntwurf('funkendrache', 'maennlich', 2, 'Glutkern')];
+    expect(pruefeGruenderpaar(ok, 'ausgewogen')).toBeNull();
+    // ungültige und doppelte Namen werden abgelehnt
+    expect(pruefeGruenderpaar([wildtypEntwurf('funkendrache', 'weiblich', 1, 'A'), ok[1]], 'ausgewogen')).not.toBeNull();
+    expect(pruefeGruenderpaar([wildtypEntwurf('funkendrache', 'weiblich', 1, '123'), ok[1]], 'ausgewogen')).not.toBeNull();
+    expect(pruefeGruenderpaar([wildtypEntwurf('funkendrache', 'weiblich', 1, 'glutkern'), ok[1]], 'ausgewogen')).not.toBeNull();
+    const s = neuesSpiel(7, { gestuetName: 'Wolkenfels', gruender: { weg: 'werkstatt', paar: ok } });
+    expect(stallDrachen(s).map((d) => d.rufname)).toEqual(['Flamme', 'Glutkern']);
+    expect(stallDrachen(s).map((d) => d.name)).toEqual(['Flamme vom Wolkenfels', 'Glutkern vom Wolkenfels']);
   });
 });
 

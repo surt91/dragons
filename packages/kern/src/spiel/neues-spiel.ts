@@ -22,7 +22,7 @@ import { personalAusKandidat } from './gestuet.ts';
 import {
   type GruenderEntwurf, type GruenderPaar, entwurfIndividuum, gruendungsmarkt, pruefeGruenderpaar, pruefeMarktwahl, pruefeUrkunde,
 } from './gruendung.ts';
-import { hauptart, idNummer, mitDrache, zufallsname, zufallsstrom } from './grundlagen.ts';
+import { bereinigeRufname, hauptart, idNummer, mitDrache, zufallsname, zufallsstrom } from './grundlagen.ts';
 import { frischesAngebot } from './markt.ts';
 import { ABSENDER, briefschluss, schreibeBrief } from './post.ts';
 import { JOST_BRIEF } from './daten/post.ts';
@@ -197,7 +197,7 @@ export function neuesSpiel(seed: number, optionen: NeuesSpielOptionen = {}): Spi
     }
     case 'werkstatt': {
       const vorlagen = wahl.paar.map((entwurf): GruenderVorlage => ({
-        entwurf, rufname: null, alter: null, zertifikate: [], ankunft: 'Gründer des Gestüts, nach eigenem Entwurf gezüchtet.',
+        entwurf, rufname: entwurf.name !== undefined ? bereinigeRufname(entwurf.name) : null, alter: null, zertifikate: [], ankunft: 'Gründer des Gestüts, nach eigenem Entwurf gezüchtet.',
       }));
       ({ stand, ids } = setzeGruender(stand, vorlagen, z));
       break;

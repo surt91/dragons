@@ -25,7 +25,7 @@ import {
 import { IDEALSTANDARD } from './daten/standard.ts';
 import { GRUENDER_START } from './daten/zucht.ts';
 import { erzeugeWildDrache, idealAllele } from './erzeugung.ts';
-import { festerZufall, zufallsname } from './grundlagen.ts';
+import { bereinigeRufname, festerZufall, pruefeRufname, zufallsname } from './grundlagen.ts';
 import { moeglicheZertifikate } from './markt.ts';
 import type { Gruendungsweg, Schwierigkeit, Spielstand, Wappen, Zertifikat } from './typen.ts';
 
@@ -39,6 +39,8 @@ export interface GruenderEntwurf {
   readonly genotypen: Readonly<Record<LocusId, readonly AllelId[]>>;
   /** Lage des Musters (wie `Drache.musterSeed`); die Vorschau zeigt so dasselbe Muster wie später der Stall. */
   readonly musterSeed: number;
+  /** Optionaler Rufname aus der Gründerwerkstatt (F2); fehlt er, zieht `neuesSpiel` einen Zufallsnamen. */
+  readonly name?: string;
 }
 
 /** Das Gründerpaar der Werkstatt: Weibchen und Männchen derselben Art. */
@@ -67,8 +69,17 @@ export function wildAllel(art: SpielArt, locus: LocusId): AllelId {
 }
 
 /** Der Wildtyp einer Art als Entwurf (0 Punkte). */
-export function wildtypEntwurf(art: SpielArt, geschlecht: Geschlecht, musterSeed: number): GruenderEntwurf {
-  return { art, geschlecht, genotypen: {}, musterSeed };
+export function wildtypEntwurf(art: SpielArt, geschlecht: Geschlecht, musterSeed: number, name?: string): GruenderEntwurf {
+  return name === undefined ? { art, geschlecht, genotypen: {}, musterSeed } : { art, geschlecht, genotypen: {}, musterSeed, name };
+}
+
+/** Zwei verschiedene Namensvorschläge aus dem Namenskatalog für das Gründerpaar (F2). */
+export function gruenderNamenVorschlag(seed: number): readonly [string, string] {
+  const z = festerZufall(seed, 'gruender-namen');
+  const erster = zufallsname(z);
+  let zweiter = zufallsname(z);
+  for (let i = 0; i < 16 && zweiter.toLocaleLowerCase('de') === erster.toLocaleLowerCase('de'); i++) zweiter = zufallsname(z);
+  return [erster, zweiter];
 }
 
 /** Genotyp eines Entwurfs an einem Gen. */
@@ -301,7 +312,15 @@ export function pruefeGruenderpaar(paar: GruenderPaar, grad: Schwierigkeit): str
   const [w, m] = paar;
   if (w.geschlecht !== 'weiblich' || m.geschlecht !== 'maennlich' || w.art !== m.art) return GRUND.geschlecht;
   if (!gruendungsArten(grad).includes(w.art)) return GRUND.artGesperrt;
+  const namen: string[] = [];
   for (const e of paar) {
+    if (e.name !== undefined) {
+      const fehler = pruefeRufname(e.name);
+      if (fehler) return fehler;
+      const sauber = bereinigeRufname(e.name);
+      if (namen.includes(sauber.toLocaleLowerCase('de'))) return `Es gibt schon einen Drachen namens ${sauber}.`;
+      namen.push(sauber.toLocaleLowerCase('de'));
+    }
     for (const [locus, allele] of Object.entries(e.genotypen)) {
       const locusDef = GEN_KATALOG.nachId[locus];
       const anzahl = locusDef?.chromosom === 'Z' && e.geschlecht === 'weiblich' ? 1 : 2;

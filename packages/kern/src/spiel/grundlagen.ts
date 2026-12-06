@@ -315,6 +315,22 @@ export function zufallsname(zufall: Zufall): string {
   return zufall.auswahl(NAMEN_VORNE) + zufall.auswahl(NAMEN_HINTEN);
 }
 
+const NAME_MUSTER = /^\p{L}[\p{L} '’-]*$/u;
+
+/** Bereinigt einen eingegebenen Rufnamen (Ränder und mehrfache Leerzeichen). */
+export function bereinigeRufname(name: string): string {
+  return name.trim().replace(/\s+/g, ' ');
+}
+
+/** Prüft Form und Länge eines Rufnamens (gemeinsame Regel für Benennung und Gründerwerkstatt, F2). */
+export function pruefeRufname(name: string): string | null {
+  const n = bereinigeRufname(name);
+  if (n.length < 2) return 'Der Name braucht mindestens 2 Zeichen.';
+  if (n.length > 20) return 'Der Name darf höchstens 20 Zeichen haben.';
+  if (!NAME_MUSTER.test(n)) return 'Erlaubt sind nur Buchstaben, Leerzeichen, Bindestrich und Apostroph.';
+  return null;
+}
+
 export function drache(stand: Spielstand, id: string): Drache {
   const d = stand.drachen[id];
   if (!d) throw new Spielfehler('unbekannterDrache', `Drache ${id} ist unbekannt.`);

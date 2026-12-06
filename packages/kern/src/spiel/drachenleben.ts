@@ -14,7 +14,7 @@ import {
   LEBEN, type Neigung, STIMMUNGEN, type StimmungDef, VORLIEBEN_ERBGANG, VORLIEBEN_PRAEGUNG,
 } from './daten/drachenleben.ts';
 import {
-  WOCHEN_JE_JAHR, alterInWochen, aussehenVon, eigenerDrache, freieWiesenplaetze, gibZuwendungFrei, kalender, lebensphase, mitDrache, phaenotypVon,
+  WOCHEN_JE_JAHR, alterInWochen, aussehenVon, bereinigeRufname, eigenerDrache, freieWiesenplaetze, gibZuwendungFrei, kalender, lebensphase, mitDrache, phaenotypVon, pruefeRufname,
 } from './grundlagen.ts';
 import { ABSENDER, briefschluss, schreibeBrief } from './post.ts';
 import { JOST_BRIEF } from './daten/post.ts';
@@ -331,12 +331,6 @@ export function mitErfahrung(d: Drache, disziplin: Disziplin, zuwachs: number, w
 
 // ---------------------------------------------------------------- Namensgebung
 
-const NAME_MUSTER = /^\p{L}[\p{L} '’-]*$/u;
-
-function bereinige(name: string): string {
-  return name.trim().replace(/\s+/g, ' ');
-}
-
 /** Voller Name: Drachen aus eigener Zucht (und die Gründer) tragen den Zwingernamen. */
 export function vollerName(stand: Spielstand, d: Pick<Drache, 'herkunft'>, rufname: string): string {
   return d.herkunft === 'markt' ? rufname : `${rufname} vom ${stand.gestuet.name}`;
@@ -346,10 +340,9 @@ export function vollerName(stand: Spielstand, d: Pick<Drache, 'herkunft'>, rufna
 export function pruefeName(stand: Spielstand, drachenId: string, name: string): string | null {
   const d = stand.drachen[drachenId];
   if (!d || (d.status !== 'stall' && d.status !== 'ruhestand')) return 'Der Drache gehört nicht zum Gestüt.';
-  const n = bereinige(name);
-  if (n.length < 2) return 'Der Name braucht mindestens 2 Zeichen.';
-  if (n.length > 20) return 'Der Name darf höchstens 20 Zeichen haben.';
-  if (!NAME_MUSTER.test(n)) return 'Erlaubt sind nur Buchstaben, Leerzeichen, Bindestrich und Apostroph.';
+  const formFehler = pruefeRufname(name);
+  if (formFehler) return formFehler;
+  const n = bereinigeRufname(name);
   const vergeben = Object.values(stand.drachen).some((x) =>
     x.id !== drachenId && (x.status === 'stall' || x.status === 'ruhestand') && x.rufname.toLocaleLowerCase('de') === n.toLocaleLowerCase('de'));
   if (vergeben) return `Es gibt schon einen Drachen namens ${n}.`;
@@ -361,7 +354,7 @@ export function benenneDrache(stand: Spielstand, drachenId: string, name: string
   const grund = pruefeName(stand, drachenId, name);
   if (grund) throw new Spielfehler('ungueltigerName', grund);
   const d = eigenerDrache(stand, drachenId);
-  const rufname = bereinige(name);
+  const rufname = bereinigeRufname(name);
   const text = d.benannt ? `Heißt jetzt ${rufname}, vorher ${d.rufname}.` : `Bekommt den Namen ${rufname}.`;
   return mitDrache(stand, mitLebensbuch(
     { ...d, rufname, name: vollerName(stand, d, rufname), benannt: true },

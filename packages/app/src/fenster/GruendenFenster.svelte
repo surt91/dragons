@@ -9,7 +9,7 @@
   import { untrack } from 'svelte';
   import {
     GRUENDUNGSWEGE, GRUENDUNGSWEG_NAME, SCHWIERIGKEIT_NAME, SCHWIERIGKEIT_OHNE_WAHL, SCHWIERIGKEIT_REIHENFOLGE, START, URKUNDE,
-    WAPPEN_VORGABE, gestuetKuerzel, gruendungsmarkt, pruefeNeuesSpiel, pruefeUrkunde, wildtypEntwurf,
+    WAPPEN_VORGABE, gestuetKuerzel, gruenderNamenVorschlag, gruendungsmarkt, pruefeNeuesSpiel, pruefeUrkunde, wildtypEntwurf,
     type GruenderPaar, type Gruenderwahl, type Gruendungsweg, type NeuesSpielOptionen, type Schwierigkeit, type Wappen,
   } from '@drachen/kern';
   import Fenster from './Fenster.svelte';
@@ -49,7 +49,11 @@
   let dateiFeld = $state<HTMLInputElement | null>(null);
   let importVorschau = $state.raw<{ paket: GelesenesPaket; dateiname: string } | null>(null);
   let gewaehlt = $state<string[]>([]);
-  let paar = $state.raw<GruenderPaar>([wildtypEntwurf('funkendrache', 'weiblich', seed % 2 ** 31), wildtypEntwurf('funkendrache', 'maennlich', (seed * 31 + 7) % 2 ** 31)]);
+  const startNamen = gruenderNamenVorschlag(seed);
+  let paar = $state.raw<GruenderPaar>([
+    wildtypEntwurf('funkendrache', 'weiblich', seed % 2 ** 31, startNamen[0]),
+    wildtypEntwurf('funkendrache', 'maennlich', (seed * 31 + 7) % 2 ** 31, startNamen[1]),
+  ]);
 
   const angebote = $derived(gruendungsmarkt(seed, grad));
   // Wechselt die Voreinstellung, gilt ein anderer Markt und vielleicht eine andere Artenliste: Wahl und Paar neu
@@ -58,7 +62,10 @@
     if (grad === gradVorher) return;
     gradVorher = grad;
     gewaehlt = [];
-    paar = [wildtypEntwurf('funkendrache', 'weiblich', paar[0].musterSeed), wildtypEntwurf('funkendrache', 'maennlich', paar[1].musterSeed)];
+    paar = [
+      wildtypEntwurf('funkendrache', 'weiblich', paar[0].musterSeed, paar[0].name),
+      wildtypEntwurf('funkendrache', 'maennlich', paar[1].musterSeed, paar[1].name),
+    ];
   });
 
   const urkundenGrund = $derived(pruefeUrkunde({ name, zuechter, kuerzel, wappen }));

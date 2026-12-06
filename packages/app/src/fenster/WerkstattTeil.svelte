@@ -35,7 +35,16 @@
   let gross = $state<0 | 1 | null>(null);
 
   function neueArt(a: SpielArt): void {
-    paar = [wildtypEntwurf(a, 'weiblich', paar[0].musterSeed), wildtypEntwurf(a, 'maennlich', paar[1].musterSeed)];
+    paar = [
+      wildtypEntwurf(a, 'weiblich', paar[0].musterSeed, paar[0].name),
+      wildtypEntwurf(a, 'maennlich', paar[1].musterSeed, paar[1].name),
+    ];
+  }
+
+  function setzeName(i: 0 | 1, name: string): void {
+    const neu: [GruenderPaar[0], GruenderPaar[1]] = [paar[0], paar[1]];
+    neu[i] = { ...paar[i], name };
+    paar = neu;
   }
 
   function setze(locus: string, i: number, allel: string): void {
@@ -49,7 +58,11 @@
 
   function ueberrasche(): void {
     wurf++;
-    paar = zufallsPaar(art, grad, erzeugeZufall((seed + wurf * 7919) >>> 0));
+    const neu = zufallsPaar(art, grad, erzeugeZufall((seed + wurf * 7919) >>> 0));
+    paar = [
+      paar[0].name === undefined ? neu[0] : { ...neu[0], name: paar[0].name },
+      paar[1].name === undefined ? neu[1] : { ...neu[1], name: paar[1].name },
+    ];
   }
 
   /** Was die Kopien eines Gens beim aktiven Tier kosten. */
@@ -70,20 +83,34 @@
     </label>
     <div class="werkstatt-paar">
       {#each paar as e, i (i)}
-        {@const alt = `${ARTEN[e.art].name}, ${geschlechtText(e.geschlecht)}`}
+        {@const alt = `${e.name?.trim() || ARTEN[e.art].name}, ${geschlechtText(e.geschlecht)}`}
         <div class="werkstatt-tier" class:aktiv={aktiv === i} data-gruender={e.geschlecht}>
-          <button
-            type="button"
-            class="werkstatt-bild"
-            aria-label="Zum Bearbeiten wählen: {alt}"
-            aria-pressed={aktiv === i}
-            onclick={() => (aktiv = i as 0 | 1)}
-            data-gruender-bild
-          >
-            <DrachenBild aussehen={entwurfAussehen(e)} {alt} breite={400} hoehe={240} />
-          </button>
-          <LupeKnopf label="Groß zeigen: {alt}" onclick={() => (gross = i as 0 | 1)} />
-          <span class="werkstatt-geschlecht klein">{geschlechtText(e.geschlecht)}</span>
+          <div class="werkstatt-rahmen">
+            <button
+              type="button"
+              class="werkstatt-bild"
+              aria-label="Zum Bearbeiten wählen: {alt}"
+              aria-pressed={aktiv === i}
+              onclick={() => (aktiv = i as 0 | 1)}
+              data-gruender-bild
+            >
+              <DrachenBild aussehen={entwurfAussehen(e)} {alt} breite={400} hoehe={240} />
+            </button>
+            <LupeKnopf label="Groß zeigen: {alt}" onclick={() => (gross = i as 0 | 1)} />
+            <span class="werkstatt-geschlecht klein">{geschlechtText(e.geschlecht)}</span>
+          </div>
+          <input
+            type="text"
+            class="werkstatt-namensfeld"
+            value={e.name ?? ''}
+            maxlength="20"
+            placeholder="Rufname"
+            autocomplete="off"
+            aria-label="Rufname ({geschlechtText(e.geschlecht)})"
+            data-gruender-name={e.geschlecht}
+            onfocus={() => (aktiv = i as 0 | 1)}
+            oninput={(ev) => setzeName(i as 0 | 1, ev.currentTarget.value)}
+          />
         </div>
       {/each}
     </div>
@@ -197,12 +224,24 @@
     gap: 0.5rem;
   }
   .werkstatt-tier {
-    position: relative;
     display: grid;
-    justify-items: center;
+    justify-items: stretch;
+    gap: 0.25rem;
     padding: 0.3rem;
     border: 2px solid transparent;
     border-radius: 6px;
+  }
+  .werkstatt-rahmen {
+    position: relative;
+    display: grid;
+    justify-items: center;
+  }
+  .werkstatt-namensfeld {
+    width: 100%;
+    padding: 0.2rem 0.45rem;
+    font: inherit;
+    font-size: var(--groesse-klein);
+    text-align: center;
   }
   .werkstatt-tier.aktiv {
     border-color: var(--rote-tinte);
@@ -238,7 +277,7 @@
   }
   /* Beide Gründer passen untereinander in die Höhe des Fensters (Seitenverhältnis 5 : 3) */
   .werkstatt-bild :global(.drachenbild) {
-    width: min(100%, calc((100vh - 400px) / 2 * 5 / 3));
+    width: min(100%, calc((100vh - 460px) / 2 * 5 / 3));
     margin-inline: auto;
   }
   .werkstatt-punkte p {

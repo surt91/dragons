@@ -48,12 +48,15 @@ export function aufgabenSeed(seed: number, schluessel: string): number {
   return Math.floor(festerWert(seed, schluessel) * 4294967296) >>> 0;
 }
 
-/** Strecke eines Rennens: für alle Starter gleich, auch für Flug- und Bodenrennen desselben Festtags und derselben Liga. */
+/**
+ * Strecke eines Rennens: für alle Starter gleich. Flug- und Bodenrennen desselben Festtags und derselben Liga teilen
+ * Länge und Ideallinie; am Boden liegt statt der Tore Gelände (ADR 0044).
+ */
 export function rennstrecke(seed: number, v: Pick<Veranstaltung, 'id' | 'strecke' | 'rennklasse' | 'festtag' | 'liga' | 'rennformat'>): Strecke {
-  const { strecke } = rennart(v);
+  const { strecke, rennklasse } = rennart(v);
   const format = rennformatVon(v);
   const schluessel = `strecke:${v.festtag}:${v.liga}:${strecke}`;
-  return STRECKEN(`${seed}|${schluessel}|${format}`, () => erzeugeStrecke(aufgabenSeed(seed, schluessel), strecke, RENNFORMAT[format].schrittmacher));
+  return STRECKEN(`${seed}|${schluessel}|${format}|${rennklasse}`, () => erzeugeStrecke(aufgabenSeed(seed, schluessel), strecke, RENNFORMAT[format].schrittmacher, rennklasse));
 }
 
 /**

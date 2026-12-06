@@ -46,7 +46,7 @@ import {
   basiswert, direktesErgebnis, korridorEinfluesse, rennwert, startFahrwerte, startZielwerte, verschiebung,
 } from './wettbewerb-wertung.ts';
 import { type Zielschiessaufgabe, zieleAufstellen, zielfuehrung, zielscheiben, zielwind } from './zielschiessen.ts';
-import { type Drache, type Spielstand, Spielfehler } from './typen.ts';
+import { type Drache, type Rennklasse, type Spielstand, Spielfehler } from './typen.ts';
 
 // ---------------------------------------------------------------- Typen
 
@@ -190,11 +190,15 @@ function probenVeranstaltung(stand: Spielstand, d: Drache, kennung: string, def:
  * Die ersten Sekunden einer Strecke: wie `erzeugeStrecke`, das letzte Tor anderthalb Sekunden vor dem Ziel; ohne
  * Schrittmacher (`PROBE.schrittmacher`), auch für die Bezugsläufe und damit für die Schwelle.
  */
-function kurzeStrecke(seed: number, def: Extract<ProbenAufgabeDef, { disziplin: 'rennen' }>): Strecke {
-  const voll = erzeugeStrecke(seed, def.strecke, PROBE.schrittmacher);
+function kurzeStrecke(seed: number, def: Extract<ProbenAufgabeDef, { disziplin: 'rennen' }>, rennklasse: Rennklasse): Strecke {
+  const voll = erzeugeStrecke(seed, def.strecke, PROBE.schrittmacher, rennklasse);
   const v = RENNLAUF.bezugsTempo;
   const laenge = Math.min(voll.laenge, v * def.dauer);
-  return { ...voll, laenge, tore: voll.tore.filter((t) => t.x < laenge - v * 1.5), thermiken: voll.thermiken.filter((t) => t.x1 < laenge) };
+  const vorZiel = <T extends { x: number }>(xs: readonly T[]): T[] => xs.filter((t) => t.x < laenge - v * 1.5);
+  return {
+    ...voll, laenge, tore: vorZiel(voll.tore), linie: vorZiel(voll.linie), brocken: voll.brocken.filter((b) => b.x < laenge),
+    geroell: voll.geroell.filter((f) => f.x1 < laenge), platten: voll.platten.filter((f) => f.x1 < laenge), thermiken: voll.thermiken.filter((t) => t.x1 < laenge),
+  };
 }
 
 /** Einschätzung aus dem Lauf allein und der Schwelle (Abstand als Anteil der Schwelle). */
@@ -225,10 +229,10 @@ function disziplinProbe(stand: Spielstand, lage: ProbenLage, p: Extract<AusflugP
   const gemeinsam = { art: 'disziplin' as const, name: kulisseDef.name, versuch, kulisse, schwierigkeit };
   switch (def.disziplin) {
     case 'rennen': {
-      const strecke = kurzeStrecke(seed, def);
+      const rennklasse = v.rennklasse!;
+      const strecke = kurzeStrecke(seed, def, rennklasse);
       const fw = startFahrwerte(basis, v, o);
       const bezug = bezugszeiten(strecke, fw);
-      const rennklasse = v.rennklasse!;
       const ref: Rennwerte = {
         geschwindigkeit: schwierigkeit, wendigkeit: schwierigkeit, ausdauer: schwierigkeit, staerke: schwierigkeit, panzerung: schwierigkeit,
         masse: RENNKLASSEN[rennklasse].masseSchwelle,

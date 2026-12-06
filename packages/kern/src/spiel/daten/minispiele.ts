@@ -73,6 +73,54 @@ export const RENNSTRECKEN = {
 } as const satisfies Readonly<Record<Streckenprofil, RennstreckeDef>>;
 
 /**
+ * Bodenrennen ohne Tore (ADR 0044): Linienwahl am Geröllhang. Statt Toren gibt es eine durchgängige brockenfreie Gasse
+ * und vier Gelände-Elemente; jeder Fehler kostet unmittelbar Tempo, nie Strafzeit.
+ * - `gasse`: halbe Breite der brockenfreien Gasse um die Ideallinie (px).
+ * - `brockenRadius`: Halbmesser der Felsbrocken (px); `koerper`: Trefferhalbmesser des Drachen (px).
+ * - `stolperFaktor`: Ein Brocken drückt das Tempo auf diesen Anteil; `stolperDauer`: so lange (s) bleibt es unten,
+ *   bei Wendigkeit 0 bzw. 100 (der Drache rutscht am Brocken vorbei, je Brocken höchstens einmal).
+ * - `geroellVerlust`: Tempoverlust im losen Geröll ohne Panzerung; `panzerDaempfung`: so viel davon fängt Panzerung 100 ab.
+ * - `plattenBonus`: Tempo-Plus auf festen Felsplatten.
+ * - `sonnensteinFrei`: um einen Sonnenstein und den Weg dorthin liegen keine Brocken (px Abstand).
+ */
+export const BODENLAUF = {
+  gasse: 85,
+  brockenRadius: [24, 38] as readonly [number, number],
+  koerper: 20,
+  stolperFaktor: 0.45,
+  stolperDauer: [0.6, 0.3] as readonly [number, number],
+  geroellVerlust: 0.3,
+  panzerDaempfung: 0.6,
+  plattenBonus: 0.12,
+  sonnensteinFrei: 40,
+} as const;
+
+export interface BodenstreckeDef {
+  /** Felsbrocken je Abschnitt (zwischen zwei Wegpunkten der Gasse). */
+  readonly brocken: readonly [number, number];
+  /** Chance je Abschnitt auf ein Geröllfeld, seine Länge (s bei Bezugstempo) und Höhe (px). */
+  readonly geroell: number;
+  readonly geroellLaenge: readonly [number, number];
+  readonly geroellHoehe: readonly [number, number];
+  /** Chance, dass ein Geröllfeld auf der Ideallinie liegt (sonst daneben). */
+  readonly geroellAufLinie: number;
+  /** Chance je Abschnitt auf eine feste Felsplatte, ihre Länge (s) und die Chance, dass sie auf der Ideallinie liegt. */
+  readonly platten: number;
+  readonly plattenLaenge: readonly [number, number];
+  readonly plattenAufLinie: number;
+}
+
+/**
+ * Gelände je Profil am Boden (ADR 0044): Sprint offener mit mehr Felsplatten, Langstrecke mit breiten Geröllfeldern,
+ * Bergpass mit dichten Brocken und schnellen Geröllwechseln. Länge, Wegpunkte und Sonnensteine wie `RENNSTRECKEN`.
+ */
+export const BODENSTRECKEN = {
+  sprint: { brocken: [1, 2], geroell: 0.3, geroellLaenge: [0.6, 1.0], geroellHoehe: [110, 170], geroellAufLinie: 0.3, platten: 0.7, plattenLaenge: [0.7, 1.1], plattenAufLinie: 0.6 },
+  langstrecke: { brocken: [1, 3], geroell: 0.6, geroellLaenge: [1.0, 1.6], geroellHoehe: [160, 240], geroellAufLinie: 0.45, platten: 0.4, plattenLaenge: [0.6, 1.0], plattenAufLinie: 0.5 },
+  bergpass: { brocken: [3, 4], geroell: 0.55, geroellLaenge: [0.4, 0.7], geroellHoehe: [110, 170], geroellAufLinie: 0.4, platten: 0.35, plattenLaenge: [0.5, 0.8], plattenAufLinie: 0.5 },
+} as const satisfies Readonly<Record<Streckenprofil, BodenstreckeDef>>;
+
+/**
  * Ob ein Schrittmacher mitfliegt (C2, Entscheidung Auftraggeber 2026-12-03): Im Wettbewerb fliegt er voraus, sein
  * Windschatten (am Boden seine Spur) zieht den Drachen; in Renn-Proben fliegt der Drache allein, ohne Windschatten
  * (auch die Meistertechnik Sogflug wirkt dort nicht). Gilt für Spiel, Zeichnung und die simulierten Bezugsläufe.

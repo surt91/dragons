@@ -94,6 +94,6 @@ Quelle: Notizen des Auftraggebers vom 2026-12-05 (`notes_10_2.md`).
   - Tests: Kein Angebot ist teurer als die Punkte (alle Grade, viele Samen); gewählte Tiere überleben das Neuwürfeln.
 - [ ] **J2 · Kein automatisches Ei am Start, dafür sofort verpaaren.** *Auftraggeber 2026-12-05:* Wer seine Drachen aussucht, soll am Anfang nie automatisch ein Ei bekommen. Dafür darf man gleich zu Beginn ein Ei legen lassen.
   - Heute legt `neuesSpiel` (`kern/spiel/neues-spiel.ts`, `erstesPaar` + `legeEier`) für jedes Paar derselben Art ein sicheres Ei ins Nest. Das setzt `letztesGelege` und damit die Legepause.
-  - **Offen (Auftraggeber):** Gilt das auch für den klassischen Start? Auf dessen „erstem Ei“ bauen das Tutorial und `design/systeme/spielstart.md` auf (ADR 0007). Vorschlag (abzunehmen): Werkstatt und Markt starten ohne Ei, der klassische Start behält es.
+  - *Entscheidung Auftraggeber 2026-12-06:* Nur Gründerwerkstatt und Gründungsmarkt starten ohne Ei. Der klassische Start behält sein erstes Ei, weil Tutorial und `design/systeme/spielstart.md` darauf aufbauen (ADR 0007).
   - Prüfen, dass die Gründer in Woche 0 zuchtreif sind (`istZuchtreif`) und keine Legepause haben, damit die Verpaarung sofort geht. Willkommensbrief (`willkommen`, `mitEi`) und Vorschlag der Schwerpunkte (Platz für den Schlüpfling) anpassen; Hilfe/Tutorial-Texte nach `design/oberflaeche/texte-und-hilfen.md` prüfen.
   - `spielstart.md` nachziehen; Tests in `neues-spiel`/`gruendung`.

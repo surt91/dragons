@@ -51,12 +51,17 @@ export interface Trophaee {
 const STUFE = { 1: 'gold', 2: 'silber', 3: 'bronze' } as const;
 const LIGA_WERT: Readonly<Record<Liga, number>> = { dorf: 1, regional: 2, koeniglich: 3 };
 const ART_FOLGE: Readonly<Record<TrophaeenArt, number>> = {
-  meisterpokal: 0, turnierpokal: 1, rennpokal: 2, championpokal: 3, ligapokal: 4, ehrenteller: 5, urkunde: 6, pokal: 7, rosette: 8,
+  meisterpokal: 0, turnierpokal: 1, rennpokal: 2, ehrenrosette: 3, championpokal: 4, ligapokal: 5, ehrenteller: 6, urkunde: 7, pokal: 8, rosette: 9,
 };
 
 /** Ein Sieg im Feldrennen der Rennmeisterschaft bringt den eigenen Rennpokal (C8, ADR 0042). */
 function istRennpokal(p: Pick<Pokal, 'disziplin' | 'meisterschaft' | 'platz'>): boolean {
   return p.disziplin === 'rennen' && p.meisterschaft && p.platz === 1;
+}
+
+/** Ein Sieg in der Großen Kür der Schaumeisterschaft bringt die eigene Ehrenrosette (C10, ADR 0043). */
+function istEhrenrosette(p: Pick<Pokal, 'disziplin' | 'meisterschaft' | 'platz'>): boolean {
+  return p.disziplin === 'schau' && p.meisterschaft && p.platz === 1;
 }
 
 /** Wertvollere zuerst: Einzelstücke, dann Königlich vor Regional vor Dorf, Platz 1 vor 2 vor 3, dann das jüngere. */
@@ -84,6 +89,13 @@ export function trophaeen(stand: Spielstand): Trophaee[] {
     if (istRennpokal(p)) {
       stuecke.push({
         schluessel: pokalSchluessel(p), art: 'rennpokal', name: `${LIGEN[p.liga].rennpokal}, Jahr ${kalender(p.woche).jahr}`,
+        liga: p.liga, disziplin: p.disziplin, platz: 1, stufe: 'gold', anzahl: 1, einzelstueck: true, woche: p.woche, drachen: [p.drache],
+      });
+      continue;
+    }
+    if (istEhrenrosette(p)) {
+      stuecke.push({
+        schluessel: pokalSchluessel(p), art: 'ehrenrosette', name: `${LIGEN[p.liga].ehrenrosette}, Jahr ${kalender(p.woche).jahr}`,
         liga: p.liga, disziplin: p.disziplin, platz: 1, stufe: 'gold', anzahl: 1, einzelstueck: true, woche: p.woche, drachen: [p.drache],
       });
       continue;
@@ -261,7 +273,8 @@ export function trophaeenAnlass(stand: Spielstand, t: Trophaee): string | null {
     case 'rosette': return mitDrache(`${t.anzahl > 1 ? 'zuletzt ' : ''}${g.anlass}, ${jahr}`);
     case 'meisterpokal':
     case 'turnierpokal':
-    case 'rennpokal': return mitDrache(g.anlass);
+    case 'rennpokal':
+    case 'ehrenrosette': return mitDrache(g.anlass);
     case 'championpokal': {
       const c = championtitel(stand).find((x) => championSchluessel(x) === t.schluessel);
       return c ? `${championAnlass(stand, c)}, ${jahr}` : null;

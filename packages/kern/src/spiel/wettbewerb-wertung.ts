@@ -23,8 +23,8 @@ import {
   ASSISTENZ_P, SCHAU, TAGESFORM_JE_ERSCHOEPFUNG, TEILNEHMER, WETTBEWERBSMODUS,
 } from './daten/wettbewerb.ts';
 import { bindungsstufe, bindungsstufeDef, erfahrungsFaktor, saisonSchluessel, stimmungDef } from './drachenleben.ts';
-import { type Veranstaltung, rennart, rennformatVon, zielbahnVon } from './festtage.ts';
-import { type Handhabung, KAMPF, type Rennformat } from './daten/minispiele.ts';
+import { type Veranstaltung, rennart, rennformatVon, schauformatVon, zielbahnVon } from './festtage.ts';
+import { type Handhabung, KAMPF, type Rennformat, type Schauformat } from './daten/minispiele.ts';
 import { STELLGROESSEN, type Stellwerte } from './daten/schwierigkeit.ts';
 import { gegnerFuehrungHoechstens, gegnerStaerke, stellwerte } from './stellwerte.ts';
 import { type Leistungsbezug, pAusLeistung } from './minispiele/fuehrung.ts';
@@ -733,6 +733,31 @@ function feldgegnerDaten(seed: number, v: Veranstaltung, n: Npc, index: number, 
   };
 }
 
+/** Ein Gegner in der Schaumeisterschaft (C10, ADR 0043): Vorrundenstand für den Cut und Endpunktzahl für den Finalring. */
+export interface SchauGegner {
+  readonly name: string;
+  readonly gestuet: string;
+  readonly gast: boolean;
+  readonly art: SpielArt;
+  /** Punkte nach den zwei Vorrunden (Cut auf die Top 3). */
+  readonly vorrunde: number;
+  /** Endpunktzahl nach Vorrunde und Finalkür (exakt die gewertete Punktzahl der Rangliste). */
+  readonly ergebnis: number;
+}
+
+/** Alle Gegner einer Schaumeisterschaft für das Minispiel (C10, ADR 0043). */
+export function schauMeisterschaftsGegner(seed: number, v: Veranstaltung, w: Stellwerte): readonly SchauGegner[] {
+  const { zuege, gast } = npcZuege(seed, v);
+  const npcs = zuege.map((z) => npcDatenAusZug(v, w, z));
+  return zuege.map((z, i) => {
+    const n = npcs[i]!;
+    const e = npcErgebnis(seed, v, n, i, w);
+    const k = e.korridor!;
+    const vorrunde = rundeErgebnis('schau', k.min + (e.ergebnis - k.min) * 0.5);
+    return { name: z.name, gestuet: z.rivale.name, gast, art: z.art, vorrunde, ergebnis: e.ergebnis };
+  });
+}
+
 /** Alle Gegner eines Feldrennens für das Minispiel (C8, ADR 0042): fliegen im Bild genau ihre gewertete Zeit. */
 export function feldRenngegner(seed: number, v: Veranstaltung, w: Stellwerte): readonly FeldRenngegner[] {
   const { zuege, gast } = npcZuege(seed, v);
@@ -812,7 +837,11 @@ function npcZielwerte(n: Npc): Zielwerte {
 
 /** Was das Minispiel eines Starts braucht (ADR 0021): je Disziplin die Aufgabe und der Bezug des Drachen. */
 export type Minispielaufgabe =
-  | { readonly disziplin: 'schau' }
+  | {
+    readonly disziplin: 'schau'; readonly schauformat: Schauformat;
+    /** In der Schaumeisterschaft (C10): alle Gegner mit Vorrunden- und Endpunktzahl für Cut und Finalring. */
+    readonly gegnerFeld?: readonly SchauGegner[];
+  }
   | {
     readonly disziplin: 'rennen'; readonly strecke: Strecke; readonly fahrwerte: Fahrwerte; readonly bezug: Bezugszeiten;
     readonly rennformat: Rennformat;
@@ -844,7 +873,16 @@ export function startbedingungen(
   const basis = basiswert(d, v, woche, ph);
   const o = verschiebung(einfluesse);
   switch (v.disziplin) {
-    case 'schau': return { basis, korridor: korridorMitO(basis.basiswert, o), aufgabe: { disziplin: 'schau' } };
+    case 'schau': {
+      const schauformat = schauformatVon(v);
+      return {
+        basis, korridor: korridorMitO(basis.basiswert, o),
+        aufgabe: {
+          disziplin: 'schau', schauformat,
+          ...(schauformat === 'meisterschaft' ? { gegnerFeld: schauMeisterschaftsGegner(seed, v, w) } : {}),
+        },
+      };
+    }
     case 'rennen': {
       const fw = startFahrwerte(basis, v, o);
       const rennformat = rennformatVon(v);

@@ -10,25 +10,33 @@
   genau das Ergebnis in der Rangliste (ADR 0021, `schauErgebnis` des Kerns).
 -->
 <script lang="ts">
-  import { type Korridor, ergebnisText, korridor, schauErgebnis, schauTeilpunkte } from '@drachen/kern';
+  import { type Aussehen, type Korridor, type SchauGegner, type Schauformat, ergebnisText, korridor, schauErgebnis, schauTeilpunkte } from '@drachen/kern';
   import Minispielrahmen from './Minispielrahmen.svelte';
   import Tafel from './Tafel.svelte';
   import Info from '../lib/komponenten/Info.svelte';
-  import SchauSpiel from './schau/SchauSpiel.svelte';
+  import SchauSpiel, { type SchauSpielGegner } from './schau/SchauSpiel.svelte';
   import DrachenBild from '../lib/komponenten/DrachenBild.svelte';
   import { GANGDAUER, mische } from '@drachen/darstellung';
   import { type SpielFigur, drachenSpielFigur, drachenSprite } from '../lib/drachenbilder.ts';
   import { formatProzent } from '../lib/format.ts';
   import { type MinispielProps, assistenzErgebnis } from './typen.ts';
-  import { type Richter, type Staerken, erzeugeProgramm } from './schau/logik.ts';
+  import { type Richter, type RichterFigur, type Staerken, erzeugeProgramm } from './schau/logik.ts';
   import type { RichterBild, Sprite } from './schau/zeichnen.ts';
   import { bildUrl } from '../raeume/bildquellen.ts';
+
+  export interface RingvorfuehrungGegner extends SchauGegner {
+    readonly aussehen: Aussehen;
+  }
 
   interface Props extends MinispielProps {
     /** Richter der Veranstaltung; ohne Angabe aus dem Seed erzeugt. */
     richter?: Richter;
     /** Kennung der Veranstaltung (Hash von Festtag und Veranstaltung): bestimmt, wer richtet; ohne Angabe der Seed. */
     richterKennung?: number;
+    /** Format der Schau (`einzel` oder `meisterschaft`, C10 / ADR 0043). */
+    schauformat?: Schauformat;
+    /** Gegner der Schaumeisterschaft (C10 / ADR 0043) für Vorrunden-Cut und Finalring. */
+    schauGegner?: readonly RingvorfuehrungGegner[];
     /** Stärken des Drachen (0–1); ohne Angabe vorläufig aus dem Aussehen geschätzt. */
     staerken?: Staerken;
     /**
@@ -39,7 +47,7 @@
   }
 
   let {
-    aussehen, werte, seed, assistenz = false, onergebnis, testmodus, haltBei, wiederholbar = false, richter, richterKennung, staerken, wertung, feld = [], drache, gestuet,
+    aussehen, werte, seed, assistenz = false, onergebnis, testmodus, haltBei, wiederholbar = false, richter, richterKennung, schauformat = 'einzel', schauGegner = [], staerken, wertung, feld = [], drache, gestuet,
   }: Props = $props();
 
   /** Beispiel für die Entwicklerseite: ein Drache mit Basiswert 70. */
@@ -53,7 +61,7 @@
 
   /** Erscheinung in Teilen, wie der Richter sie vor der ersten Runde zeigt; zusammen genau `punkteBei(0)`. */
   const erscheinungTeile = $derived(schauTeilpunkte(w.werte, punkteBei(0)));
-  const programm = $derived(erzeugeProgramm({ aussehen, werte, seed, richter, richterKennung, staerken, erscheinungTeile: erscheinungTeile.length }));
+  const programm = $derived(erzeugeProgramm({ aussehen, werte, seed, richter, richterKennung, schauformat, staerken, erscheinungTeile: erscheinungTeile.length }));
   const unruheText = $derived(
     programm.unruhe < 0.2 ? 'gelassen' : programm.unruhe < 0.5 ? 'etwas unruhig' : programm.unruhe < 0.8 ? 'unruhig' : 'sehr unruhig',
   );
@@ -80,28 +88,60 @@
   }
 
   /** Drache als Standfigur; misslingt sie, ein ruhendes Bild wie bisher. */
-  function laden(): Promise<Sprite> {
-    return drachenSpielFigur(aussehen, { bewegungen: ['gehen', 'ruhe'], stand: { bewegung: 'ruhe', t: 0 }, passend: SPRITE_GROESSE, dichte: 2 })
-      .then(alsSprite, () => drachenSprite(aussehen, { ...SPRITE_GROESSE, dichte: 2 }).then((bild) => ({ bild, ...SPRITE_GROESSE })));
+  function laden(a: Aussehen = aussehen): Promise<Sprite> {
+    return drachenSpielFigur(a, { bewegungen: ['gehen', 'ruhe'], stand: { bewegung: 'ruhe', t: 0 }, passend: SPRITE_GROESSE, dichte: 2 })
+      .then(alsSprite, () => drachenSprite(a, { ...SPRITE_GROESSE, dichte: 2 }).then((bild) => ({ bild, ...SPRITE_GROESSE })));
   }
 
-  /** Gemalte Figur hinter dem Richterpult; lädt sie nicht, steht nur das Pult da (`richterFertig` gibt den Start frei). */
+  /** Gemalte Figuren hinter dem Richterpult (eine im Alltag, beide Rollen im Dreier-Gremium). */
   let richterBild = $state<RichterBild | null>(null);
+  let richterBilder = $state<Partial<Record<RichterFigur, RichterBild>>>({});
   let richterFertig = $state(false);
   $effect(() => {
     if (assistenz) return;
     let aktuell = true;
     richterBild = null;
+    richterBilder = {};
     richterFertig = false;
-    const img = new Image();
-    img.src = bildUrl(`figuren/${programm.richter.figur}`);
-    img.decode().then(
-      () => {
-        if (aktuell) richterBild = { bild: img, breite: img.naturalWidth, hoehe: img.naturalHeight };
-      },
-      (fehler: unknown) => console.error('Richterfigur nicht geladen', fehler),
-    ).finally(() => {
-      if (aktuell) richterFertig = true;
+    const rollen = [...new Set(programm.gremium.map((r) => r.figur))];
+    Promise.all(rollen.map((rolle) => {
+      const img = new Image();
+      img.src = bildUrl(`figuren/${rolle}`);
+      return img.decode().then(
+        () => [rolle, { bild: img, breite: img.naturalWidth, hoehe: img.naturalHeight }] as const,
+        (fehler: unknown) => {
+          console.error('Richterfigur nicht geladen', fehler);
+          return null;
+        },
+      );
+    })).then((liste) => {
+      if (!aktuell) return;
+      const karte: Partial<Record<RichterFigur, RichterBild>> = {};
+      for (const eintrag of liste) if (eintrag) karte[eintrag[0]] = eintrag[1];
+      richterBilder = karte;
+      richterBild = karte[programm.richter.figur] ?? null;
+      richterFertig = true;
+    });
+    return () => {
+      aktuell = false;
+    };
+  });
+
+  /** Finalring-Gegner der Schaumeisterschaft: Sprites für die stärksten Vorrunden-Kandidaten vorladen. */
+  let schauSpielGegner = $state<SchauSpielGegner[]>([]);
+  $effect(() => {
+    if (assistenz || schauGegner.length === 0) {
+      schauSpielGegner = [];
+      return;
+    }
+    let aktuell = true;
+    const topNamen = new Set([...schauGegner].sort((a, b) => b.vorrunde - a.vorrunde).slice(0, 3).map((g) => g.name));
+    schauSpielGegner = schauGegner.map((g) => ({ name: g.name, gestuet: g.gestuet, vorrunde: g.vorrunde, ergebnis: g.ergebnis, sprite: null }));
+    Promise.all(schauGegner.map(async (g) => {
+      const sp = topNamen.has(g.name) ? await laden(g.aussehen).catch(() => null) : null;
+      return { name: g.name, gestuet: g.gestuet, vorrunde: g.vorrunde, ergebnis: g.ergebnis, sprite: sp };
+    })).then((fertig) => {
+      if (aktuell) schauSpielGegner = fertig;
     });
     return () => {
       aktuell = false;
@@ -128,7 +168,7 @@
 </script>
 
 <Minispielrahmen
-  titel="Ringvorführung"
+  titel={schauformat === 'meisterschaft' ? 'Schaumeisterschaft · Große Kür' : 'Ringvorführung'}
   disziplin="schau"
   {feld}
   {drache}
@@ -148,7 +188,12 @@
       <li><kbd>Leertaste</kbd>: im Takt laufen</li>
       <li><kbd>1</kbd> bis <kbd>3</kbd>: wählen, was du zeigst</li>
       <li>Dein Drache: <strong>{unruheText}</strong></li>
-      <li>Richter: {programm.richter.name}</li>
+      {#if programm.gremium.length > 1}
+        <li>Richtergremium: {programm.gremium.map((r) => r.name).join(', ')}</li>
+        <li>Ablauf: 2 Vorrunden (Top 3 weiter) + 2 Kür-Runden im Finalring</li>
+      {:else}
+        <li>Richter: {programm.richter.name}</li>
+      {/if}
       <li>Dauer: etwa {Math.round(programm.ende)} Sekunden</li>
     </ul>
     <div data-erscheinung>
@@ -157,7 +202,7 @@
     </div>
   {/snippet}
   {#snippet spiel(beenden)}
-    <SchauSpiel {programm} {sprite} {richterBild} {seed} {punkteBei} {erscheinungTeile} {testmodus} {haltBei} onfertig={beenden} />
+    <SchauSpiel {programm} {sprite} {richterBild} {richterBilder} schauGegner={schauSpielGegner} dracheName={drache} {seed} {punkteBei} {erscheinungTeile} {testmodus} {haltBei} onfertig={beenden} />
   {/snippet}
   {#snippet details(e)}
     <dl class="steckbrief">

@@ -18,7 +18,9 @@ export {
   type WettbewerbsmodusDef, WETTBEWERBSMODUS, TURNIERRUNDEN, TURNIERRUNDE, TURNIER_PAARUNGEN, type Turnierrunde,
 } from './daten/wettbewerb.ts';
 export {
-  RENNLAUF, RENNSTRECKEN, RENN_WELT_HOEHE, SCHRITTMACHER, type Schrittmacher, RENN_FORMATE, RENNFORMAT, type Rennformat, type ZielAufstellung, STEHENDE_ZIELE, SCHIESSSTAND, SCHIESSSTAND_BREITE, SCHIESSSTAND_HOEHE, SCHUSS_PUNKTE, BAHN_REGEL, KRUG_LADUNG,
+  RENNLAUF, RENNSTRECKEN, RENN_WELT_HOEHE, SCHRITTMACHER, type Schrittmacher, RENN_FORMATE, RENNFORMAT, type Rennformat,
+  SCHAU_FORMATE, SCHAUFORMAT, type Schauformat, type SchauformatDef,
+  type ZielAufstellung, STEHENDE_ZIELE, SCHIESSSTAND, SCHIESSSTAND_BREITE, SCHIESSSTAND_HOEHE, SCHUSS_PUNKTE, BAHN_REGEL, KRUG_LADUNG,
   KRUG_BAUCH, FUEHRUNG, KEINE_HANDHABUNG, type Handhabung, type ZielForm, type BahnRegel, type RennstreckeDef,
   PROBEN_KULISSEN, PROBE, KARTE_LESEN, KARTE_LESEN_GRUENDE, GELAENDE, LANDMARKEN, HIMMELSRICHTUNGEN, type ProbenKulisse,
   type ProbenAufgabeDef, type ProbenDisziplin, type GelaendeId, type LandmarkeId, type Himmelsrichtung, type HinweisArt, type KartenDef,
@@ -236,7 +238,7 @@ export {
 } from './aufzucht.ts';
 export {
   veranstaltungenInWoche, kalenderVorschau, veranstaltung, veranstaltungsArt, grundname, type VeranstaltungsArt, festtag, festtagInWoche, festtageImJahr, naechsterFesttag,
-  festtagVorschau, rennart, rennformatVon, zielbahnVon, imWettbewerb, wettbewerbImAkkusativ, meisterschaftsWoche, naechsteMeisterschaft,
+  festtagVorschau, rennart, rennformatVon, schauformatVon, zielbahnVon, imWettbewerb, wettbewerbImAkkusativ, meisterschaftsWoche, naechsteMeisterschaft,
   type Veranstaltung, type Festtag,
 } from './festtage.ts';
 export {
@@ -247,7 +249,7 @@ export {
 export {
   basiswert, schauwert, schauIdealwert, korridor, korridorFuer, korridorEinfluesse, gegnerfeld, feldBesetzung, coachP, erwartungP, rennwert, startFahrwerte, startZielwerte, verschiebung,
   rennGewichte, zielwert, zielwerteVon, zielGewichte, startbedingungen, leistungsbezug, imKorridor, schauErgebnis, schauTeilpunkte, schauBeitraege, SCHAU_TEILE, type SchauTeil, type Basiswert, type KorridorEinfluss,
-  type Minispielaufgabe, type FeldStarter, type FeldRenngegner, gegnerImFeld, kampfgegner, kampfgegnerIndex, kampfBeiP, kampfMitZuegen, startKampfwerte,
+  type Minispielaufgabe, type FeldStarter, type FeldRenngegner, type SchauGegner, schauMeisterschaftsGegner, gegnerImFeld, kampfgegner, kampfgegnerIndex, kampfBeiP, kampfMitZuegen, startKampfwerte,
   type Kampfgegner, type Kampfgegnerwahl, type Kampfausgang,
 } from './wettbewerb-wertung.ts';
 export { kampfwerte, kampfattributeVon, kampfBasiswert, probeKampfaufgabe, ligaausgangAus, type KampfNpc } from './wettbewerb-kampf.ts';

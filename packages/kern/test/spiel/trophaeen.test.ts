@@ -171,6 +171,11 @@ describe('Trophäen: Anlass für Statuszeile und Listen (Spieltest 10, Punkt 13)
     expect(trophaeenAnlass(s, stapel)).toBe(`zuletzt ${b.veranstaltung}, Jahr 2 · D2`);
     const rennpokal = t.find((x) => x.art === 'rennpokal')!;
     expect(trophaeenAnlass(s, rennpokal)).toBe(`${m.veranstaltung} · D1`);
+    const ms = ergebnis('regional', 'schau', 1, 4, 'D1', true);
+    const s2 = mitErgebnissen(ms);
+    const rosette = trophaeen(s2).find((x) => x.art === 'ehrenrosette')!;
+    expect(rosette.liga).toBe('regional');
+    expect(trophaeenAnlass(s2, rosette)).toBe(`${ms.veranstaltung} · D1`);
   });
 
   it('Championpokal nennt die Veranstaltung des entscheidenden Siegs und ihr Jahr', () => {

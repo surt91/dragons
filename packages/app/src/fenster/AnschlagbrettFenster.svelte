@@ -12,7 +12,7 @@
     ARTEN, DISZIPLIN, DISZIPLIN_NAMEN, type Disziplin, EINSCHAETZUNG_NAMEN, type Fuehrung, KAMPFART_REGEL, LIGA_REIHENFOLGE,
     LIGEN, type Liga, NENNUNGSLIMIT, type Startaussicht, type Veranstaltung, type Wertungstabelle, anschlagbrett,
     artBezeichnung, bereiteStartVor, besterCoach, eigeneDrachen, eigeneZeile, festtagVorschau, jahreswertung, kalender,
-    ergebnisText, istUnterwegs, offeneSelbstStarts, pruefeFuehrung, rennGewichte, rennformatVon, setzeFuehrung,
+    ergebnisText, istUnterwegs, offeneSelbstStarts, pruefeFuehrung, rennGewichte, rennformatVon, schauformatVon, setzeFuehrung,
     startaussicht, zielGewichte, aushaengeschilderImFeld, schonungsGrund, rivaleMitGesicht, zuechter, zuechterName,
     belegtNennung, startAusgangText,
   } from '@drachen/kern';
@@ -228,6 +228,7 @@
         {@const zaehlt = zaehltText(refV)}
         {@const istMeister = refV.meisterschaft}
         {@const istFeldrennen = refV.disziplin === 'rennen' && rennformatVon(refV) === 'feld'}
+        {@const istSchauMeisterschaft = refV.disziplin === 'schau' && schauformatVon(refV) === 'meisterschaft'}
         {@const schilder = p.eintraege.flatMap((e) => aushaengeschilderImFeld(s.zufall.seed, e.veranstaltung))}
         <article class="plakat" class:meisterschafts-plakat={istMeister} data-plakat={p.schluessel} data-disziplin={p.disziplin} data-schnittspalte>
           {#if istMeister}
@@ -270,6 +271,8 @@
               <p class="klein leise">{zaehlt ? `${zaehlt} · ` : ''}Preisgeld {p.eintraege[0]!.veranstaltung.preisgeld.join(' / ')} Gold</p>
               {#if istFeldrennen}
                 <p class="klein format-erklaerung" data-rennformat="feld"><strong>Feldrennen:</strong> Alle acht Starter laufen zugleich ohne Schrittmacher und Windschatten; die Reihenfolge im Ziel zählt.</p>
+              {:else if istSchauMeisterschaft}
+                <p class="klein format-erklaerung" data-schauformat="meisterschaft"><strong>Große Kür mit Finalring:</strong> Drei Richter werten, die besten drei treten im Finalring an.</p>
               {/if}
             {/if}
             {#if schilder.length > 0 && !p.eintraege[0]!.kampf}

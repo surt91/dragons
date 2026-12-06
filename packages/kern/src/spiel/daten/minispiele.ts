@@ -98,6 +98,30 @@ export const RENNFORMAT = {
   feld: { name: 'Feldrennen', schrittmacher: 'ohne' as Schrittmacher },
 } as const satisfies Readonly<Record<Rennformat, { readonly name: string; readonly schrittmacher: Schrittmacher }>>;
 
+// ---------------------------------------------------------------- Schau
+
+/**
+ * Format einer Schau (C10, ADR 0043, Entscheidung Auftraggeber 2026-12-06):
+ * - `einzel`: gewöhnliche Ringvorführung vor einem Richter in vier Runden.
+ * - `meisterschaft`: Große Kür mit Dreier-Richtergremium (2 Vorrunden, Cut auf die Top 3, danach 2 Kür-Runden im
+ *   gemeinsamen Finalring; Vorrunde und Kür zählen zusammen).
+ */
+export const SCHAU_FORMATE = ['einzel', 'meisterschaft'] as const;
+export type Schauformat = (typeof SCHAU_FORMATE)[number];
+
+export interface SchauformatDef {
+  readonly name: string;
+  readonly richter: number;
+  readonly vorrunden: number;
+  readonly finalrunden: number;
+  readonly finalisten: number;
+}
+
+export const SCHAUFORMAT = {
+  einzel: { name: 'Ringvorführung', richter: 1, vorrunden: 4, finalrunden: 0, finalisten: 0 },
+  meisterschaft: { name: 'Große Kür mit Finalring', richter: 3, vorrunden: 2, finalrunden: 2, finalisten: 3 },
+} as const satisfies Readonly<Record<Schauformat, SchauformatDef>>;
+
 // ---------------------------------------------------------------- Zielschießen
 
 /** Bühne des Zielschießens in logischen Pixeln. */

@@ -3,7 +3,7 @@
  * Bühne wie ein Bilderbuch: Zeltwand mit Wimpeln, Richterpult, Sandring, Taktleiste.
  */
 import type { SchauTeil } from '@drachen/kern';
-import { MERKMAL_INFO, type Programm, SCHAU, type SchauMerkmal, type Treffer, erscheinungsphase, wertungspause } from './logik.ts';
+import { MERKMAL_INFO, type Programm, type RichterFigur, SCHAU, type SchauMerkmal, type Treffer, erscheinungsphase, wertungspause } from './logik.ts';
 import { kulissenBild } from '../kulissenbild.ts';
 
 export const BREITE = 960;
@@ -56,10 +56,18 @@ export interface SchauBild {
   bewegung: boolean;
   /** Gemalte Figur des Richters (`figuren/richter` bzw. `figuren/richterin`); bis sie geladen ist, nur das Pult. */
   richterBild: RichterBild | null;
+  /** Gemalte Figuren je Richterrolle für das Dreier-Gremium (C10, ADR 0043). */
+  richterBilder?: Partial<Record<RichterFigur, RichterBild>>;
   /** Erscheinung in Teilen (`schauTeilpunkte`, Reihenfolge des Programms) und ihre Summe. */
   erscheinung: { readonly teile: readonly { readonly teil: SchauTeil; readonly punkte: number }[]; readonly summe: number };
   /** Richterpunkte jeder fertigen Runde (Zuwachs), für das Schild in der Wertungspause. */
   rundenPunkte: readonly number[];
+  /** Einzel-Punktetafeln der drei Richter je fertiger Runde (C10, ADR 0043). */
+  gremiumRundenPunkte?: readonly (readonly number[])[];
+  /** Einzelqualitäten der drei Richter für die aktuelle Wahl (eigenes Nicken/Schütteln). */
+  wahlQualitaeten?: readonly number[];
+  /** Die beiden Finalgegner im gemeinsamen Finalring „Best in Show“ (C10, ADR 0043). */
+  finalGegner?: readonly { readonly name: string; readonly sprite: Sprite | null }[];
 }
 
 /**
@@ -187,46 +195,58 @@ function zeichneZelt(ctx: CanvasRenderingContext2D, zeit: number, bewegung: bool
   ctx.fillRect(0, 206, BREITE, HOEHE - 206);
 }
 
+/** Waagrechte Lagen der drei Richter im Meisterschafts-Gremium (C10, ADR 0043). */
+const GREMIUM_X = [310, 480, 650] as const;
+
 function zeichneRichter(ctx: CanvasRenderingContext2D, b: SchauBild): void {
-  const { programm, zeit, wahl, bewegung, richterBild } = b;
-  const x = 480;
+  const { programm, zeit, wahl, bewegung, richterBild, richterBilder, wahlQualitaeten } = b;
   const boden = 198;
   const seit = wahl ? zeit - wahl.zeit : Infinity;
-  // Nicken bei guter Wahl, Kopfschütteln bei schlechter (die ganze Figur wippt bzw. neigt sich um die Hüfte am Pult)
-  const nicken = wahl && wahl.qualitaet >= 0.5 && bewegung && seit < 1.2 ? Math.sin(seit * 14) * 3 * (1 - seit / 1.2) : 0;
-  const schuetteln = wahl && wahl.qualitaet < 0.5 && bewegung && seit < 1.2 ? Math.sin(seit * 16) * 4 * (1 - seit / 1.2) : 0;
+  const mehr = programm.gremium.length > 1;
+  const lagen = mehr ? GREMIUM_X : [480];
 
-  // Figur (hinter dem Pult)
-  if (richterBild) {
-    const h = RICHTER_FIGUR.hoehe;
-    const w = (h * richterBild.breite) / richterBild.hoehe;
+  // Figuren hinter dem Pult
+  programm.gremium.forEach((r, idx) => {
+    const x = lagen[idx] ?? 480;
+    const bild = richterBilder?.[r.figur] ?? richterBild;
+    if (!bild) return;
+    const q = wahlQualitaeten?.[idx] ?? wahl?.qualitaet ?? 0.5;
+    const nicken = wahl && q >= 0.5 && bewegung && seit < 1.2 ? Math.sin(seit * 14 + idx) * 3 * (1 - seit / 1.2) : 0;
+    const schuetteln = wahl && q < 0.5 && bewegung && seit < 1.2 ? Math.sin(seit * 16 + idx) * 4 * (1 - seit / 1.2) : 0;
+    const h = mehr ? RICHTER_FIGUR.hoehe * 0.9 : RICHTER_FIGUR.hoehe;
+    const w = (h * bild.breite) / bild.hoehe;
     ctx.save();
     ctx.beginPath();
-    ctx.rect(x - 150, 0, 300, boden - 20);
+    ctx.rect(x - 130, 0, 260, boden - 20);
     ctx.clip();
     ctx.translate(x, boden - 50);
     ctx.rotate(schuetteln * 0.012);
-    ctx.drawImage(richterBild.bild, -w / 2, RICHTER_FIGUR.oben - (boden - 50) + nicken * 0.6, w, h);
+    ctx.drawImage(bild.bild, -w / 2, RICHTER_FIGUR.oben + (mehr ? 14 : 0) - (boden - 50) + nicken * 0.6, w, h);
     ctx.restore();
-  }
+  });
 
-  // Schilder in der Hand des Richters (die Stäbe enden hinter dem Pult)
+  // Schilder in der Hand des Richters / Gremiums (die Stäbe enden hinter dem Pult)
   zeichneRichterSchilder(ctx, b);
 
-  // Pult mit Namensschild
+  // Pult mit Namensschild(ern)
+  const pultHalb = mehr ? 262 : 92;
   ctx.fillStyle = '#6b4a2b';
-  abgerundet(ctx, x - 92, boden - 52, 184, 56, 8);
+  abgerundet(ctx, 480 - pultHalb, boden - 52, pultHalb * 2, 56, 8);
   ctx.fill();
   ctx.fillStyle = '#8a6239';
-  ctx.fillRect(x - 86, boden - 46, 172, 7);
-  ctx.fillStyle = '#fbf6ea';
-  abgerundet(ctx, x - 80, boden - 32, 160, 26, 5);
-  ctx.fill();
-  ctx.fillStyle = '#2a1f16';
-  ctx.font = '700 14px "Atkinson Hyperlegible Next Variable", sans-serif';
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  ctx.fillText(programm.richter.name, x, boden - 19, 150);
+  ctx.fillRect(480 - pultHalb + 6, boden - 46, pultHalb * 2 - 12, 7);
+  programm.gremium.forEach((r, idx) => {
+    const x = lagen[idx] ?? 480;
+    const schildB = mehr ? 156 : 160;
+    ctx.fillStyle = '#fbf6ea';
+    abgerundet(ctx, x - schildB / 2, boden - 32, schildB, 26, 5);
+    ctx.fill();
+    ctx.fillStyle = '#2a1f16';
+    ctx.font = `700 ${mehr ? 12 : 14}px "Atkinson Hyperlegible Next Variable", sans-serif`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(r.name, x, boden - 19, schildB - 10);
+  });
 }
 
 // ------------------------------------------------------------------ Schilder des Richters
@@ -344,12 +364,21 @@ function zeichneRichterSchilder(ctx: CanvasRenderingContext2D, b: SchauBild): vo
     if (zeit >= summeAb) gehalten.push(hochgehalten(zeit, summeAb + 0.15, e.ende - HEBEN, bewegung, SUMME, 'Erscheinung', punkteText(erscheinung.summe)));
   }
 
-  // Wertungspause: das Schild mit den Punkten der Runde
+  // Wertungspause: das Schild (bzw. alle drei Tafeln im Gremium) mit den Punkten der Runde
   const pause = wertungspause(programm, zeit);
   if (pause && b.rundenPunkte[pause.runde] !== undefined) {
     const von = rundenBeginnDerPause(programm, pause.runde);
     const bis = programm.abschnitte[pause.runde + 1]?.beginn ?? Infinity;
-    gehalten.push(hochgehalten(zeit, von, bis - HEBEN - 0.2, bewegung, SUMME, `Runde ${pause.runde + 1}`, punkteText(b.rundenPunkte[pause.runde]!, true)));
+    const einzel = b.gremiumRundenPunkte?.[pause.runde];
+    if (programm.gremium.length > 1 && einzel && einzel.length === programm.gremium.length) {
+      einzel.forEach((pkt, idx) => {
+        const rx = GREMIUM_X[idx] ?? 480;
+        const schild = hochgehalten(zeit, von + idx * 0.08, bis - HEBEN - 0.2, bewegung, { breite: 102, hoehe: 74 }, `Runde ${pause.runde + 1}`, punkteText(pkt, true));
+        gehalten.push({ ...schild, x: rx - 46 });
+      });
+    } else {
+      gehalten.push(hochgehalten(zeit, von, bis - HEBEN - 0.2, bewegung, SUMME, `Runde ${pause.runde + 1}`, punkteText(b.rundenPunkte[pause.runde]!, true)));
+    }
   }
 
   for (const s of gesteckt) papptafel(ctx, s, bewegung, zeit);
@@ -702,6 +731,56 @@ function zeichneLeiste(ctx: CanvasRenderingContext2D, b: SchauBild): void {
   }
 }
 
+/** Zeichnet die beiden Finalgegner im gemeinsamen Finalring „Best in Show“ links und rechts im Hintergrund (C10, ADR 0043). */
+function zeichneFinalGegner(ctx: CanvasRenderingContext2D, b: SchauBild): void {
+  const gegner = b.finalGegner;
+  if (!gegner || gegner.length === 0) return;
+  const stellen = [
+    { x: RING.x - 270, y: RING.y - 34, richtung: 1 },
+    { x: RING.x + 270, y: RING.y - 34, richtung: -1 },
+  ] as const;
+  gegner.slice(0, 2).forEach((g, idx) => {
+    const p = stellen[idx]!;
+    const tiefe = 0.62;
+    ctx.save();
+    ctx.translate(p.x, p.y);
+    // Schatten auf dem Sand
+    ctx.fillStyle = 'rgba(74, 48, 20, 0.22)';
+    ctx.beginPath();
+    ctx.ellipse(0, 4, 62 * tiefe, 14 * tiefe, 0, 0, Math.PI * 2);
+    ctx.fill();
+    if (g.sprite) {
+      const sb = g.sprite.breite * DRACHE_GROESSE * tiefe;
+      const sh = g.sprite.hoehe * DRACHE_GROESSE * tiefe;
+      ctx.save();
+      ctx.scale(p.richtung, 1);
+      if (g.sprite.figur) {
+        const boden = g.sprite.figur.boden;
+        ctx.translate(-sb * boden[0], -sh * boden[1]);
+        ctx.scale(sb / g.sprite.breite, sh / g.sprite.hoehe);
+        g.sprite.figur.zeichne(ctx, 0, 1, b.zeit + idx * 1.3);
+      } else {
+        ctx.drawImage(g.sprite.bild, -sb / 2, -sh * 0.85, sb, sh);
+      }
+      ctx.restore();
+    }
+    // Kompaktes Namensfähnchen über dem Finalgegner
+    ctx.font = '700 12px "Atkinson Hyperlegible Next Variable", sans-serif';
+    const tw = Math.min(130, ctx.measureText(g.name).width + 16);
+    ctx.fillStyle = 'rgba(251, 246, 234, 0.9)';
+    ctx.strokeStyle = 'rgba(74, 50, 28, 0.6)';
+    ctx.lineWidth = 1.2;
+    abgerundet(ctx, -tw / 2, -104, tw, 22, 6);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = '#2a1f16';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(g.name, 0, -93, tw - 10);
+    ctx.restore();
+  });
+}
+
 // ------------------------------------------------------------------ Gesamtbild
 
 export function zeichneSchau(ctx: CanvasRenderingContext2D, massstab: number, b: SchauBild): void {
@@ -716,6 +795,7 @@ export function zeichneSchau(ctx: CanvasRenderingContext2D, massstab: number, b:
     zeichneRichter(ctx, b);
     zeichneRing(ctx);
   }
+  zeichneFinalGegner(ctx, b);
   zeichneDrache(ctx, b);
   zeichneLeiste(ctx, b);
 

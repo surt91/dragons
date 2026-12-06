@@ -16,11 +16,14 @@
   import {
     MERKMAL_INFO,
     type Programm,
+    type RichterFigur,
     SCHAU,
     type SchauMerkmal,
     type Treffer,
-    momentQualitaet,
+    gremiumMomentQualitaet,
     pNachRunde,
+    richterQualitaeten,
+    richterTafelPunkte,
     rundenEnde,
     rundenZahl,
     simuliereEingaben,
@@ -29,15 +32,29 @@
     erscheinungsphase,
     wertungspause,
   } from './logik.ts';
-  import { type SchauTeil, ergebnisText } from '@drachen/kern';
+  import { type SchauTeil, SCHAUFORMAT, ergebnisText } from '@drachen/kern';
   import Tafel from '../Tafel.svelte';
   import { BREITE, ERSCHEINUNG_TEIL, HOEHE, type RichterBild, type Sprite, punkteText, richterSatz, zeichneSchau } from './zeichnen.ts';
+
+  export interface SchauSpielGegner {
+    readonly name: string;
+    readonly gestuet: string;
+    readonly vorrunde: number;
+    readonly ergebnis: number;
+    readonly sprite: Sprite | null;
+  }
 
   interface Props {
     programm: Programm;
     sprite: Sprite | null;
     /** Gemalte Figur des Richters; `null`, solange sie lädt (dann steht nur das Pult da). */
     richterBild: RichterBild | null;
+    /** Gemalte Figuren je Richterrolle für das Dreier-Gremium (C10, ADR 0043). */
+    richterBilder?: Partial<Record<RichterFigur, RichterBild>>;
+    /** Gegner der Schaumeisterschaft für Vorrunden-Cut und Finalring (C10, ADR 0043). */
+    schauGegner?: readonly SchauSpielGegner[];
+    /** Name des eigenen Drachen (für Zwischenstand und Finalring-Tafel). */
+    dracheName?: string;
     seed: number;
     /** Richterpunkte bei einer Leistung p (`schauErgebnis` des Kerns). */
     punkteBei: (p: number) => number;
@@ -48,7 +65,9 @@
     onfertig: (ergebnis: MinispielErgebnis) => void;
   }
 
-  let { programm, sprite, richterBild, seed, punkteBei, erscheinungTeile = [], testmodus, haltBei, onfertig }: Props = $props();
+  let {
+    programm, sprite, richterBild, richterBilder, schauGegner = [], dracheName = 'Dein Drache', seed, punkteBei, erscheinungTeile = [], testmodus, haltBei, onfertig,
+  }: Props = $props();
 
   let canvas = $state<HTMLCanvasElement | null>(null);
 
@@ -68,6 +87,32 @@
   const gesamt = $derived(stande.at(-1) ?? erscheinung);
   /** Zuwachs je fertiger Runde – das Schild, das der Richter in der Wertungspause hochhält. */
   const rundenPunkte = $derived(stande.map((x, r) => x - (stande[r - 1] ?? erscheinung)));
+  /** Einzel-Punktetafeln der drei Richter je fertiger Runde (C10, ADR 0043). */
+  let gremiumRundenPunkte = $state<number[][]>([]);
+  /** Zwischenstand-Tafel nach der Vorrunde (C10, ADR 0043): Cut auf die Top 3. */
+  const istMeisterschaft = untrack(() => programm.schauformat === 'meisterschaft' && schauGegner.length > 0);
+  const finalistenZahl = untrack(() => SCHAUFORMAT[programm.schauformat].finalisten);
+  let cutOffen = $state(false);
+  let cutErledigt = $state(false);
+  let imFinalring = $state(false);
+  let cutZeilen = $state<{ readonly name: string; readonly gestuet: string; readonly punkte: number; readonly eigen: boolean }[]>([]);
+  let qualifiziert = $state(false);
+  let finalGegnerListe = $state<SchauSpielGegner[]>([]);
+  /** Live-Stand der Top 3 im Finalring: Gegner rücken nach Runde 3 und 4 auf ihr Endergebnis vor. */
+  const finalRingStand = $derived.by(() => {
+    if (!imFinalring) return [];
+    const schritt = Math.max(0, stande.length - programm.vorrunden);
+    const anteil = schritt >= 2 ? 1 : schritt === 1 ? 0.5 : 0;
+    const zeilen = [
+      { name: dracheName, punkte: gesamt, eigen: true },
+      ...finalGegnerListe.map((g) => ({
+        name: g.name,
+        punkte: Math.round((g.vorrunde + (g.ergebnis - g.vorrunde) * anteil) * 10) / 10,
+        eigen: false,
+      })),
+    ];
+    return zeilen.sort((a, b) => b.punkte - a.punkte);
+  });
   /** Die Gesamttafel erscheint erst, wenn der Richter die Erscheinung verkündet und sein Schild gesenkt hat. */
   const erscheinungVerkuendet = $derived(zeit >= programm.erscheinung.ende);
   /** Zuletzt angesagter Schritt der Erscheinung (Teil-Index, `-1` für die Summe), damit jede Ansage einmal kommt. */
@@ -79,13 +124,19 @@
   let rueckmeldung: { text: string; zeit: number; gut: boolean } | null = null;
   let stolpernSeit = -10;
   let wahlInfo: { merkmal: SchauMerkmal; zeit: number; qualitaet: number } | null = null;
+  let wahlQualitaeten: number[] = [];
   let geprueftBis = 0;
   let tonBis = 0;
 
-  const { richter } = untrack(() => programm);
-  const vorlieben = Object.entries(richter.vorlieben).sort((a, b) => b[1] - a[1]) as [SchauMerkmal, number][];
-  const mag = vorlieben.slice(0, 2).map(([m]) => MERKMAL_INFO[m].name);
-  const magNicht = MERKMAL_INFO[vorlieben.at(-1)![0]].name;
+  const { richter, gremium } = untrack(() => programm);
+  const vorliebenVon = (r: typeof richter) => {
+    const sortiert = Object.entries(r.vorlieben).sort((a, b) => b[1] - a[1]) as [SchauMerkmal, number][];
+    return {
+      mag: sortiert.slice(0, 2).map(([m]) => MERKMAL_INFO[m].name),
+      magNicht: MERKMAL_INFO[sortiert.at(-1)![0]].name,
+    };
+  };
+  const { mag, magNicht } = vorliebenVon(richter);
 
   const sim = untrack(() => (testmodus ? simuliereEingaben(programm, testmodus, seed) : null));
   let simDruck = 0;
@@ -135,9 +186,43 @@
     const t = spielzeit ?? schleife.spielzeit(zeitstempel);
     if (t > m.beginn + m.dauer) return;
     wahlen[momentIndex] = merkmal;
-    const qualitaet = momentQualitaet(m, merkmal, programm.richter, programm.staerken);
+    wahlQualitaeten = richterQualitaeten(m, merkmal, programm.gremium, programm.staerken);
+    const qualitaet = gremiumMomentQualitaet(m, merkmal, programm.gremium, programm.staerken);
     wahlInfo = { merkmal, zeit: t, qualitaet };
-    ansage = `${MERKMAL_INFO[merkmal].name} gezeigt. ${programm.richter.name}: ${richterSatz(qualitaet)}`;
+    const wer = programm.gremium.length > 1 ? 'Das Gremium' : programm.richter.name;
+    ansage = `${MERKMAL_INFO[merkmal].name} gezeigt. ${wer}: ${richterSatz(qualitaet)}`;
+  }
+
+  /** Nach der Vorrunde in den gemeinsamen Finalring der Top 3 wechseln (C10, ADR 0043). */
+  function inFinalring(): void {
+    cutOffen = false;
+    cutErledigt = true;
+    imFinalring = true;
+    ansage = `Finalring der besten drei! Tritt mit ${finalGegnerListe.map((g) => g.name).join(' und ')} zur Großen Kür an.`;
+    schleife.fortsetzen();
+  }
+
+  /** Nach dem Ausscheiden im Vorrunden-Cut die Schau mit dem Vorrundenstand beenden (C10, ADR 0043). */
+  function vorrundeBeenden(): void {
+    cutOffen = false;
+    cutErledigt = true;
+    schleife.beenden();
+    const r = programm.vorrunden - 1;
+    const p = pNachRunde(programm, druecke, wahlen.map((w) => w ?? null), r);
+    const a = werteSchauAus(programm, druecke, wahlen.map((w) => w ?? null));
+    onfertig({
+      ausfuehrung: p,
+      ergebnis: punkteBei(p),
+      assistenz: false,
+      dauer: rundenEnde(programm, r),
+      teilwerte: {
+        rhythmus: a.rhythmus.qualitaet,
+        praesentation: a.praesentation,
+        treffer: a.rhythmus.treffer.length,
+        schritte: programm.schlaege.length,
+        fehltritte: a.rhythmus.fehltritte,
+      },
+    });
   }
 
   function tasten(e: KeyboardEvent, gedrueckt: boolean): void {
@@ -239,18 +324,55 @@
           wahl: wahlInfo,
           bewegung: !bewegungReduziert(),
           richterBild,
+          richterBilder,
           erscheinung: { teile: erscheinungTeile, summe: erscheinung },
           rundenPunkte,
+          gremiumRundenPunkte,
+          wahlQualitaeten,
+          finalGegner: imFinalring ? finalGegnerListe.map((g) => ({ name: g.name, sprite: g.sprite })) : undefined,
         });
       }
     }
 
-    // Runde vorbei: Der Richter hält die Punkte hoch.
+    // Runde vorbei: Der Richter (bzw. das Gremium) hält die Punkte hoch.
     while (stande.length < rundenZahl(programm) && t >= rundenEnde(programm, stande.length)) {
       const r = stande.length;
-      stande = [...stande, punkteBei(pNachRunde(programm, druecke, wahlen.map((x) => x ?? null), r))];
+      const neu = punkteBei(pNachRunde(programm, druecke, wahlen.map((x) => x ?? null), r));
+      const zuwachs = neu - (stande[r - 1] ?? erscheinung);
+      stande = [...stande, neu];
+      const mRunde = programm.momente[r];
+      const qs = mRunde ? richterQualitaeten(mRunde, wahlen[r] ?? null, programm.gremium, programm.staerken) : programm.gremium.map(() => 0.5);
+      gremiumRundenPunkte = [...gremiumRundenPunkte, richterTafelPunkte(zuwachs, qs)];
       const weiter = r + 1 < rundenZahl(programm) ? ` Weiter in ${Math.round(SCHAU.wertungPause)} Sekunden.` : '';
-      ansage = `${programm.richter.name}: Runde ${r + 1} bringt ${punkteText(stande[r]! - (stande[r - 1] ?? erscheinung), true)} Punkte.${weiter}`;
+      const wer = programm.gremium.length > 1 ? 'Das Gremium' : programm.richter.name;
+      ansage = `${wer}: Runde ${r + 1} bringt ${punkteText(zuwachs, true)} Punkte.${weiter}`;
+    }
+
+    // Schaumeisterschaft (C10, ADR 0043): nach der Vorrunde (Runde 2 + Wertungspause) folgt der Cut auf die Top 3.
+    const cutZeit = programm.abschnitte[programm.vorrunden]?.beginn;
+    if (istMeisterschaft && !cutErledigt && !cutOffen && cutZeit !== undefined && t >= cutZeit - 0.05) {
+      const eigenVor = stande[programm.vorrunden - 1] ?? gesamt;
+      const alle = [
+        { name: dracheName, gestuet: 'Dein Gestüt', punkte: eigenVor, eigen: true },
+        ...schauGegner.map((g) => ({ name: g.name, gestuet: g.gestuet, punkte: g.vorrunde, eigen: false })),
+      ].sort((a, b) => b.punkte - a.punkte);
+      cutZeilen = alle;
+      const platz = alle.findIndex((z) => z.eigen) + 1;
+      qualifiziert = platz > 0 && platz <= finalistenZahl;
+      finalGegnerListe = [...schauGegner].sort((a, b) => b.vorrunde - a.vorrunde).slice(0, Math.max(0, finalistenZahl - 1));
+      cutOffen = true;
+      schleife.pausieren();
+      ansage = qualifiziert
+        ? `Vorrunde beendet: Platz ${platz}! Du ziehst in den Finalring der besten ${finalistenZahl} ein.`
+        : `Vorrunde beendet: Platz ${platz}. Leider nicht unter den besten ${finalistenZahl}.`;
+      if (testmodus && (haltBei === undefined || haltBei > cutZeit)) {
+        setTimeout(() => {
+          if (!cutOffen) return;
+          if (qualifiziert) inFinalring();
+          else vorrundeBeenden();
+        }, 60);
+      }
+      return;
     }
     if (t >= programm.ende && !schleife.beendet) {
       schleife.beenden();
@@ -304,18 +426,34 @@
   {#snippet oben(pause)}
     <div class="kopfzeile">
       <div class="richter">
-        <strong>{richter.name}</strong>
-        {#if richter.bekannt}
-          <span class="vorlieben">
-            <span><Piktogramm name="herzVoll" titel="mag" /> {mag.join(', ')}</span>
-            <span><Piktogramm name="kreuz" titel="mag nicht" /> {magNicht}</span>
+        {#if gremium.length > 1}
+          <strong>Richtergremium ({gremium.length})</strong>
+          <span class="vorlieben gremium-leiste">
+            {#each gremium as r (r.name)}
+              {@const v = vorliebenVon(r)}
+              <span><strong>{r.name.replace(/^Richter(in)? /, '')}:</strong> {v.mag[0]}</span>
+            {/each}
           </span>
         {:else}
-          <span class="leise">Vorlieben unbekannt</span>
+          <strong>{richter.name}</strong>
+          {#if richter.bekannt}
+            <span class="vorlieben">
+              <span><Piktogramm name="herzVoll" titel="mag" /> {mag.join(', ')}</span>
+              <span><Piktogramm name="kreuz" titel="mag nicht" /> {magNicht}</span>
+            </span>
+          {:else}
+            <span class="leise">Vorlieben unbekannt</span>
+          {/if}
         {/if}
       </div>
       <div class="stand ziffern" aria-live="off">
-        <span class="abzeichen">Abschnitt {Math.max(1, abschnitt)} von {SCHAU.abschnitte}</span>
+        {#if istMeisterschaft}
+          <span class="abzeichen" data-schau-phase={imFinalring ? 'finalring' : 'vorrunde'}>
+            {imFinalring ? `Finalring · Kür ${Math.max(1, abschnitt - programm.vorrunden)} von ${SCHAU.abschnitte - programm.vorrunden}` : `Vorrunde ${Math.max(1, abschnitt)} von ${programm.vorrunden}`}
+          </span>
+        {:else}
+          <span class="abzeichen">Abschnitt {Math.max(1, abschnitt)} von {SCHAU.abschnitte}</span>
+        {/if}
         <span class="abzeichen moos"><Piktogramm name="haken" /> {trefferAnzahl} / {programm.schlaege.length}</span>
         {#if fehltritte > 0}<span class="abzeichen glut"><Piktogramm name="kreuz" /> {fehltritte}</span>{/if}
       </div>
@@ -324,11 +462,47 @@
   {/snippet}
 
   {#snippet ueberlagerung()}
+    {#if imFinalring && finalRingStand.length > 0}
+      <div class="finalring-stand" data-finalring-stand>
+        <strong>Finalring · Top 3</strong>
+        <ol class="ziffern">
+          {#each finalRingStand as f, idx (f.name)}
+            <li class:eigen={f.eigen}>
+              <span>{idx + 1}. {f.name}</span>
+              <span>{ergebnisText('schau', f.punkte)}</span>
+            </li>
+          {/each}
+        </ol>
+      </div>
+    {/if}
     <div class="richtertafeln" data-richterpunkte={gesamt} data-runde-punkte={rundenPunkte.at(-1) ?? null}>
       {#if erscheinungVerkuendet}
         <Tafel titel={stande.length === 0 ? 'Erscheinung' : 'Gesamt'} wert={ergebnisText('schau', gesamt)} haken="gesamt" />
       {/if}
     </div>
+    {#if cutOffen}
+      <div class="schau-cut-schicht" data-schau-cut={qualifiziert ? 'weiter' : 'ausgeschieden'}>
+        <div class="schau-cut-karte">
+          <h3>Vorrunde beendet · Cut der besten {finalistenZahl}</h3>
+          <ol class="cut-liste ziffern">
+            {#each cutZeilen as z, idx (z.name + z.gestuet)}
+              <li class:eigen={z.eigen} class:cut-grenze={idx === finalistenZahl - 1} class:raus={idx >= finalistenZahl}>
+                <span class="cut-platz">{idx + 1}.</span>
+                <span class="cut-name">{z.name} <small class="leise">({z.gestuet})</small></span>
+                <strong>{ergebnisText('schau', z.punkte)}</strong>
+              </li>
+            {/each}
+          </ol>
+          {#if qualifiziert}
+            <p>Du stehst im <strong>Finalring</strong> gegen {finalGegnerListe.map((g) => g.name).join(' und ')}!</p>
+            <button type="button" class="knopf haupt" data-finalring-start onclick={inFinalring}>In den Finalring</button>
+          {:else}
+            <p>Die besten {finalistenZahl} ziehen in den Finalring ein – deine Vorführung endet nach der Vorrunde.</p>
+            <button type="button" class="knopf haupt" data-schau-beenden onclick={vorrundeBeenden}>Wertung abschließen</button>
+          {/if}
+        </div>
+      </div>
+    {/if}
   {/snippet}
 
   {#snippet unten()}
@@ -508,5 +682,95 @@
   .sterne {
     color: var(--gold-tief);
     letter-spacing: 0.05em;
+  }
+  .gremium-leiste {
+    gap: var(--a2);
+  }
+  .gremium-leiste span:first-child {
+    color: var(--tinte);
+  }
+  .finalring-stand {
+    position: absolute;
+    top: var(--a2);
+    left: var(--a2);
+    background: rgb(251 246 234 / 0.92);
+    border: var(--rand-kraeftig);
+    border-radius: var(--rund);
+    padding: var(--a2) var(--a3);
+    font-size: var(--groesse-klein);
+    pointer-events: none;
+    display: grid;
+    gap: 0.25rem;
+    min-width: 12rem;
+  }
+  .finalring-stand ol {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 0.15rem;
+  }
+  .finalring-stand li {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--a3);
+  }
+  .finalring-stand li.eigen {
+    font-weight: 700;
+    color: var(--glut-tief);
+  }
+  .schau-cut-schicht {
+    position: absolute;
+    inset: 0;
+    background: rgb(42 31 22 / 0.65);
+    display: grid;
+    place-items: center;
+    padding: var(--a4);
+    z-index: 4;
+  }
+  .schau-cut-karte {
+    background: var(--papier-hell);
+    border: var(--rand-kraeftig);
+    border-radius: var(--rund);
+    padding: var(--a4);
+    max-width: 28rem;
+    width: 100%;
+    display: grid;
+    gap: var(--a3);
+    box-shadow: 0 12px 30px rgb(0 0 0 / 0.35);
+  }
+  .schau-cut-karte h3 {
+    margin: 0;
+    font-family: var(--schrift-titel);
+  }
+  .schau-cut-karte p {
+    margin: 0;
+  }
+  .cut-liste {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 0.25rem;
+    font-size: var(--groesse-klein);
+  }
+  .cut-liste li {
+    display: grid;
+    grid-template-columns: 1.8rem 1fr auto;
+    gap: var(--a2);
+    padding: 0.2rem var(--a2);
+    border-radius: 4px;
+  }
+  .cut-liste li.eigen {
+    background: var(--moos-hauch);
+    font-weight: 700;
+  }
+  .cut-liste li.cut-grenze {
+    border-bottom: 2px dashed var(--glut);
+    padding-bottom: 0.4rem;
+    margin-bottom: 0.15rem;
+  }
+  .cut-liste li.raus {
+    opacity: 0.68;
   }
 </style>

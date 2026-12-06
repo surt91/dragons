@@ -15,7 +15,7 @@
  * Die Schau wertet im Leistungskorridor (ADR 0002, 0021): Die Erscheinung steht vor der ersten Runde fest, nach jeder
  * Runde zeigt der Richter, wie viele Punkte sie gebracht hat (`pNachRunde`).
  */
-import { type Aussehen, type Zufall, erzeugeZufall } from '@drachen/kern';
+import { type Aussehen, SCHAUFORMAT, type Schauformat, type Zufall, erzeugeZufall } from '@drachen/kern';
 import { type Leistungswerte, type Testmodus, auf01, wert } from '../typen.ts';
 
 // ------------------------------------------------------------------ Merkmale und Richter
@@ -73,7 +73,14 @@ export interface Programm {
   ende: number;
   /** Bewertung der Erscheinung vor dem ersten Takt: `teile` Schilder nacheinander, dann die Summe (bei 0 Teilen leer). */
   erscheinung: { readonly beginn: number; readonly ende: number; readonly teile: number };
+  /** Format der Schau (`einzel` oder `meisterschaft`, C10 / ADR 0043). */
+  schauformat: Schauformat;
+  /** Zahl der Vorrunden vor dem Cut (4 bei Einzel, 2 bei Meisterschaft). */
+  vorrunden: number;
+  /** Vorsitzender Richter (bei Einzel der einzige Richter). */
   richter: Richter;
+  /** Alle Richter am Pult (1 bei Einzel, 3 im Meisterschafts-Gremium). */
+  gremium: readonly Richter[];
   /** Unruhe des Drachen, 0 (gelassen) bis 1 (sehr unruhig). */
   unruhe: number;
   staerken: Staerken;
@@ -150,6 +157,30 @@ export function richterDerVeranstaltung(kennung: number): RichterPerson {
   return { name: `${ANREDE[figur]} ${name}`, figur };
 }
 
+/**
+ * Richtergremium einer Veranstaltung (C10, ADR 0043): zieht `anzahl` verschiedene Richter (1 bei Einzel, 3 bei
+ * Meisterschaft) deterministisch aus der Kennung. Bei `anzahl === 1` identisch zu `richterDerVeranstaltung`.
+ */
+export function gremiumDerVeranstaltung(kennung: number, anzahl: number): RichterPerson[] {
+  const erster = richterDerVeranstaltung(kennung);
+  if (anzahl <= 1) return [erster];
+  const gewaehlt: RichterPerson[] = [erster];
+  const namen = new Set<string>([erster.name.replace(/^Richter(in)? /, '')]);
+  let schritt = 1;
+  while (gewaehlt.length < anzahl && schritt < 24) {
+    const k = richterDerVeranstaltung((kennung + Math.imul(schritt++, 0x9e3779b9)) >>> 0);
+    const nachname = k.name.replace(/^Richter(in)? /, '');
+    if (namen.has(nachname)) continue;
+    namen.add(nachname);
+    // Mindestens einmal beide Figuren im Dreier-Gremium für optische Abwechslung
+    const figur: RichterFigur = gewaehlt.length === 1
+      ? (erster.figur === 'richter' ? 'richterin' : 'richter')
+      : k.figur;
+    gewaehlt.push({ name: `${ANREDE[figur]} ${nachname}`, figur });
+  }
+  return gewaehlt;
+}
+
 // ------------------------------------------------------------------ Drache → Stärken
 
 /** Unruhe aus Gelassenheit (0–100): ab 80 ganz ruhig, bei 10 und weniger maximal unruhig. */
@@ -212,6 +243,8 @@ export interface ProgrammOptionen {
   richter?: Richter;
   /** Kennung der Veranstaltung: bestimmt, wer richtet (`richterDerVeranstaltung`); ohne Angabe der Seed. */
   richterKennung?: number;
+  /** Format der Schau (`einzel` oder `meisterschaft`, C10 / ADR 0043); ohne Angabe `einzel`. */
+  schauformat?: Schauformat;
   staerken?: Staerken;
   /** Zahl der Teile der Erscheinung, die der Richter einzeln zeigt (`schauTeilpunkte` des Kerns); ohne Angabe keine. */
   erscheinungTeile?: number;
@@ -220,7 +253,14 @@ export interface ProgrammOptionen {
 /** Erzeugt den vollständigen, deterministischen Ablauf einer Vorführung. */
 export function erzeugeProgramm(o: ProgrammOptionen): Programm {
   const zufall = erzeugeZufall(o.seed ^ 0x5c4a);
-  const richter = o.richter ?? erzeugeRichter(zufall.abzweigen(), richterDerVeranstaltung(o.richterKennung ?? o.seed));
+  const schauformat: Schauformat = o.schauformat ?? 'einzel';
+  const formatDef = SCHAUFORMAT[schauformat];
+  const kennung = o.richterKennung ?? o.seed;
+  const richterZufall = zufall.abzweigen();
+  const gremium: Richter[] = o.richter
+    ? [o.richter]
+    : gremiumDerVeranstaltung(kennung, formatDef.richter).map((p) => erzeugeRichter(richterZufall, p));
+  const richter = gremium[0]!;
   const staerken = o.staerken ?? staerkenAusAussehen(o.aussehen, o.werte);
   const unruhe = unruheAusGelassenheit(wert(o.werte, 'gelassenheit'));
   const merkmale = verfuegbareMerkmale(o.aussehen);
@@ -258,7 +298,7 @@ export function erzeugeProgramm(o: ProgrammOptionen): Programm {
     t += SCHAU.momentDauer + SCHAU.momentPause + SCHAU.wertungPause;
   }
 
-  return { schlaege, abschnitte, momente, ende: t, erscheinung, richter, unruhe, staerken };
+  return { schlaege, abschnitte, momente, ende: t, erscheinung, schauformat, vorrunden: formatDef.vorrunden, richter, gremium, unruhe, staerken };
 }
 
 // ------------------------------------------------------------------ Rhythmus
@@ -350,10 +390,48 @@ export function momentQualitaet(moment: Moment, wahl: SchauMerkmal | null, richt
   return auf01((wahlWert(wahl, moment, richter, staerken) - min) / (max - min));
 }
 
+/** Beste Wahl im Moment für ein Gremium (Mittelwert der Einzelqualitäten; bei einem Richter identisch zu `besteWahl`). */
+export function besteGremiumWahl(moment: Moment, gremium: readonly Richter[], staerken: Staerken): SchauMerkmal {
+  if (gremium.length <= 1) return besteWahl(moment, gremium[0]!, staerken);
+  let beste = moment.optionen[0]!;
+  let besterWert = -1;
+  for (const m of moment.optionen) {
+    const q = gremiumMomentQualitaet(moment, m, gremium, staerken);
+    if (q > besterWert) {
+      besterWert = q;
+      beste = m;
+    }
+  }
+  return beste;
+}
+
+/** Einzelqualitäten jedes Richters im Gremium für eine Wahl (je 0–1). */
+export function richterQualitaeten(moment: Moment, wahl: SchauMerkmal | null, gremium: readonly Richter[], staerken: Staerken): number[] {
+  return gremium.map((r) => momentQualitaet(moment, wahl, r, staerken));
+}
+
+/** Qualität einer Wahl im Gremium: Mittelwert der Einzelqualitäten aller Richter (bei einem Richter = `momentQualitaet`). */
+export function gremiumMomentQualitaet(moment: Moment, wahl: SchauMerkmal | null, gremium: readonly Richter[], staerken: Staerken): number {
+  if (gremium.length === 0) return 0;
+  const qs = richterQualitaeten(moment, wahl, gremium, staerken);
+  return qs.reduce((a, b) => a + b, 0) / qs.length;
+}
+
+/**
+ * Einzel-Punktetafeln der Richter für eine Runde (C10, ADR 0043): jeder Richter weicht je nach seiner Einzelqualität
+ * leicht nach oben oder unten ab, der Mittelwert aller Tafeln entspricht genau dem Runden-Zuwachs `zuwachs`.
+ */
+export function richterTafelPunkte(zuwachs: number, qualitaeten: readonly number[]): number[] {
+  if (qualitaeten.length <= 1) return [zuwachs];
+  const mittel = qualitaeten.reduce((a, b) => a + b, 0) / qualitaeten.length;
+  const spanne = Math.max(0.4, Math.abs(zuwachs) * 0.35);
+  return qualitaeten.map((q) => Math.round((zuwachs + (q - mittel) * spanne) * 10) / 10);
+}
+
 export function praesentationsQualitaet(programm: Programm, wahlen: readonly (SchauMerkmal | null)[]): number {
-  const { momente, richter, staerken } = programm;
+  const { momente, gremium, staerken } = programm;
   if (momente.length === 0) return 0;
-  const summe = momente.reduce((s, m, i) => s + momentQualitaet(m, wahlen[i] ?? null, richter, staerken), 0);
+  const summe = momente.reduce((s, m, i) => s + gremiumMomentQualitaet(m, wahlen[i] ?? null, gremium, staerken), 0);
   return summe / momente.length;
 }
 
@@ -465,7 +543,7 @@ export function simuliereEingaben(programm: Programm, modus: Testmodus, seed: nu
   const wahlZeiten: number[] = [];
   for (const m of programm.momente) {
     const richtig = z.chance(profil.richtig);
-    wahlen.push(richtig ? besteWahl(m, programm.richter, programm.staerken) : z.auswahl(m.optionen));
+    wahlen.push(richtig ? besteGremiumWahl(m, programm.gremium, programm.staerken) : z.auswahl(m.optionen));
     wahlZeiten.push(m.beginn + 0.8 + z.zahl() * 1.5);
   }
   return { druecke, wahlen, wahlZeiten };

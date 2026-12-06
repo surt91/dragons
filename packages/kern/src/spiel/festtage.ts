@@ -10,7 +10,7 @@
  * - `naechsterFesttag(woche)`, `festtagVorschau(stand, anzahl)`, `festtageImJahr(jahr)`
  * - `veranstaltungenInWoche(woche)`, `kalenderVorschau(stand, wochen)`, `veranstaltung(id)`
  */
-import type { Rennformat } from './daten/minispiele.ts';
+import type { Rennformat, Schauformat } from './daten/minispiele.ts';
 import {
   ARTIKEL, DISZIPLIN, FESTTAGE, type FesttagDef, type Genus, LIGA_REIHENFOLGE, LIGEN, MEISTERSCHAFT,
   RENNKLASSE_REIHENFOLGE, RENNKLASSEN, STRECKENPROFILE, type Wettbewerbsmodus, ZIELBAHN_REIHENFOLGE, ZIELBAHNEN,
@@ -34,6 +34,8 @@ export interface Veranstaltung {
   readonly strecke?: Streckenprofil;
   /** Rennen: Zeitrennen mit Schrittmacher oder Feldrennen zur Rennmeisterschaft (C8, ADR 0042). */
   readonly rennformat?: Rennformat;
+  /** Schau: einzelne Ringvorführung oder Große Kür mit Dreier-Gremium und Finalring (C10, ADR 0043). */
+  readonly schauformat?: Schauformat;
   /** Zielschießen: die Zielbahn des Festtags (`ZIELBAHNEN`). */
   readonly zielbahn?: Zielbahn;
   /** Optionale Kampfart (z. B. Übungskampf am Kampfring; sonst aus `WETTBEWERBSMODUS[modus]`). */
@@ -137,7 +139,9 @@ function baueFesttag(jahr: number, def: FesttagDef): Festtag {
       switch (disziplin) {
         case 'schau':
           veranstaltungen.push({
-            ...gemeinsam, id: `${id}-${liga}-schau`, disziplin, modus: 'feld', name: grundnameVon(def, liga, disziplin, null),
+            ...gemeinsam, id: `${id}-${liga}-schau`, disziplin, modus: 'feld',
+            schauformat: istMeisterschaft ? 'meisterschaft' : 'einzel',
+            name: grundnameVon(def, liga, disziplin, null),
           });
           break;
         case 'rennen':
@@ -318,4 +322,9 @@ export function rennart(v: Pick<Veranstaltung, 'id' | 'strecke' | 'rennklasse'>)
 /** Rennformat eines Rennens (C8, ADR 0042): Feldrennen an der Rennmeisterschaft, sonst Zeitrennen. */
 export function rennformatVon(v: Pick<Veranstaltung, 'rennformat'>): Rennformat {
   return v.rennformat ?? 'zeit';
+}
+
+/** Schauformat einer Schau (C10, ADR 0043): Große Kür mit Finalring an der Schaumeisterschaft, sonst einzelne Ringvorführung. */
+export function schauformatVon(v: Pick<Veranstaltung, 'schauformat'>): Schauformat {
+  return v.schauformat ?? 'einzel';
 }

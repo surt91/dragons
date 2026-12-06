@@ -71,7 +71,24 @@
     const onergebnis = fertig;
     const rundenSuffix = v.start.turnier ? `|${v.start.turnier.runde}` : '';
     switch (a.disziplin) {
-      case 'schau': return { spiel: a.disziplin, seed: seedFuer(startId), richterKennung: seedFuer(`${v.start.festtag}|${v.start.veranstaltungId}`), wertung: v.korridor ? { korridor: v.korridor, basiswert: v.basiswert, rauschen: v.rauschen, werte: v.werte } : undefined, onergebnis };
+      case 'schau': {
+        const schilder = a.gegnerFeld ? aushaengeschilderImFeld(spiel.stand.zufall.seed, v.veranstaltung) : [];
+        const schauGegner = a.gegnerFeld?.map((g) => {
+          const schild = schilder.find((s) => s.gestuet === g.gestuet);
+          const platz = v.feld.find((f) => f.gestuet === g.gestuet);
+          return {
+            ...g,
+            name: platz?.name ?? g.name,
+            aussehen: schild?.imJahr.aussehen ?? REFERENZ_AUSSEHEN[g.art],
+          };
+        });
+        return {
+          spiel: a.disziplin, seed: seedFuer(startId), richterKennung: seedFuer(`${v.start.festtag}|${v.start.veranstaltungId}`),
+          schauformat: a.schauformat,
+          ...(schauGegner ? { schauGegner } : {}),
+          wertung: v.korridor ? { korridor: v.korridor, basiswert: v.basiswert, rauschen: v.rauschen, werte: v.werte } : undefined, onergebnis,
+        };
+      }
       case 'rennen': {
         const schilder = a.gegnerFeld ? aushaengeschilderImFeld(spiel.stand.zufall.seed, v.veranstaltung) : [];
         const gegnerFeld = a.gegnerFeld?.map((g) => {

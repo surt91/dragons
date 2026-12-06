@@ -9,7 +9,7 @@ import {
   pruefeSelbstFuehren, pruefeStart, rassestandard, rennwert, schauIdealwert, setzeAssistenzmodus, setzeFuehrung,
   setzeGenotyp, stallDrachen, standardtreue, standardvergleich, startaussicht, startvorbereitung, veranstaltung,
   veranstaltungenInWoche, vergleicheAussehen, werteStartAus, veranstaltungFuer, phaenotypVon, type Leistungsattribut,
-  type Disziplin, DISZIPLINEN, P_SAUBER, alsLeistung, ergebnisBeiP, rennlauf, rennstrecke, rennformatVon, meisterschaftsWoche, trophaeen,
+  type Disziplin, DISZIPLINEN, P_SAUBER, alsLeistung, ergebnisBeiP, rennlauf, rennstrecke, rennformatVon, schauformatVon, meisterschaftsWoche, trophaeen,
 } from '../../src/index.ts';
 import { erzeugeWildDrache } from '../../src/spiel/erzeugung.ts';
 import { standardErbgang } from '../../src/spiel/standard.ts';
@@ -1027,6 +1027,38 @@ describe('Feldrennen zur Rennmeisterschaft (C8, ADR 0042)', () => {
     const sieg = werteStartAus(nach, vorbereitung.start.id, 1);
     if (sieg.ergebnis.platz === 1) {
       expect(trophaeen(sieg.stand).some((x) => x.art === 'rennpokal' && x.liga === 'dorf')).toBe(true);
+    }
+  });
+});
+
+describe('Schaumeisterschaft mit Richtergremium und Finalring (C10, ADR 0043)', () => {
+  it('Woche 5 (Schaumeisterschaft) nutzt das Meisterschaftsformat; alle anderen Termine bleiben einzelne Ringvorführung', () => {
+    const meisterWoche = meisterschaftsWoche('schau');
+    for (const f of festtageImJahr(1)) {
+      for (const v of f.veranstaltungen.filter((x) => x.disziplin === 'schau')) {
+        expect(schauformatVon(v)).toBe(f.wocheImJahr === meisterWoche ? 'meisterschaft' : 'einzel');
+      }
+    }
+  });
+
+  it('Gegner der Schaumeisterschaft haben dieselbe Endpunktzahl wie in der Rangliste und eine Vorrundenpunktzahl darunter', () => {
+    const meisterWoche = meisterschaftsWoche('schau') - 1; // 0-basiert im 1. Jahr (Woche 4)
+    const { s, ids } = rennstall(21);
+    const t = { ...s, woche: meisterWoche };
+    const schau = veranstaltungenInWoche(meisterWoche).find((x) => x.disziplin === 'schau' && x.liga === 'dorf')!;
+    expect(schauformatVon(schau)).toBe('meisterschaft');
+
+    const { vorbereitung } = bereiteStartVor(t, schau.id, ids[0]!);
+    expect(vorbereitung.aufgabe.disziplin).toBe('schau');
+    if (vorbereitung.aufgabe.disziplin !== 'schau') throw new Error('Schau erwartet');
+    expect(vorbereitung.aufgabe.schauformat).toBe('meisterschaft');
+    const gegnerFeld = vorbereitung.aufgabe.gegnerFeld!;
+    expect(gegnerFeld).toHaveLength(7);
+
+    const feld = gegnerfeld(t.zufall.seed, schau, OHNE_GRAD);
+    for (let i = 0; i < gegnerFeld.length; i++) {
+      expect(gegnerFeld[i]!.ergebnis).toBe(feld[i]!.ergebnis);
+      expect(gegnerFeld[i]!.vorrunde).toBeLessThanOrEqual(gegnerFeld[i]!.ergebnis);
     }
   });
 });

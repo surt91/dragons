@@ -91,8 +91,8 @@ function kontor(stufe: number, l: Lage): Variante {
       // das Zuchtbuch liegt rechts flach auf dem Schreibtisch (in situ gezeichnet, kontor-zuchtbuch)
       zuchtbuch: { x: l.tisch[0] + 377, y: l.tisch[1] + 21, h: 72 },
       kalender: { x: Math.round((kx0 + kx1) / 2), y: ky1, b: kx1 - kx0, h: ky1 - ky0 },
-      // Abreißkalender (in situ gezeichnet) über dem gemalten Monatskalender, den er ganz abdeckt
-      abreisskalender: { x: Math.round((kx0 + kx1) / 2) - 2, y: ky1 + 9, b: kx1 - kx0 - 13 },
+      // Abreißkalender mittig im Wandfeld zwischen Fensterrahmen und Standardtafel (G1)
+      abreisskalender: { x: Math.round((kx0 + kx1) / 2), y: ky1 + 9, b: kx1 - kx0 - 13 },
       // Handbuch auf dem obersten Brett des Regals
       handbuch: { x: l.handbuch[0], y: l.handbuch[1], h: 76 },
       ausblick: { x: Math.round((fx0 + fx1) / 2), y: fy1, b: fx1 - fx0, h: fy1 - fy0 },
@@ -124,12 +124,12 @@ const sprossen = (x0: number, x1: number, y0: number, y1: number, senkrecht: num
 ];
 
 export const KONTOR_1: Variante = kontor(1, {
-  tisch: [600, 506], kalender: [828, 125, 1000, 330], fenster: [617, 117, 763, 383], karte: [230, 90, 540, 380],
+  tisch: [600, 506], kalender: [840, 125, 1010, 330], fenster: [617, 117, 763, 383], karte: [230, 90, 540, 380],
   truhe: [15, 570, 275, 810], regal: [0, 90, 135, 600], schrank: 0, handbuch: [70, 239],
   vor_der_scheibe: sprossen(617, 763, 117, 383, 690, [205, 301]),
 });
 export const KONTOR_2: Variante = kontor(2, {
-  tisch: [613, 514], kalender: [848, 128, 1015, 328], fenster: [617, 117, 763, 386], karte: [245, 93, 543, 380],
+  tisch: [613, 514], kalender: [856, 125, 1026, 330], fenster: [617, 117, 763, 386], karte: [245, 93, 543, 380],
   truhe: [30, 565, 285, 805], regal: [0, 95, 110, 600], schrank: -3, handbuch: [80, 239],
   vor_der_scheibe: [
     ...sprossen(617, 763, 107, 386, 694, [206, 296]),
@@ -138,7 +138,7 @@ export const KONTOR_2: Variante = kontor(2, {
   ],
 });
 export const KONTOR_3: Variante = kontor(3, {
-  tisch: [602, 517], kalender: [840, 124, 1010, 324], fenster: [617, 117, 763, 388], karte: [256, 94, 530, 380],
+  tisch: [602, 517], kalender: [849, 125, 1019, 330], fenster: [617, 117, 763, 388], karte: [256, 94, 530, 380],
   truhe: [0, 570, 270, 800], regal: [0, 10, 250, 580], schrank: 2, handbuch: [55, 228],
   vor_der_scheibe: [
     ...sprossen(617, 763, 100, 388, 684, [205, 298]),

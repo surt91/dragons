@@ -24,7 +24,8 @@ Gleiche Regeln wie in der [Taskliste Notizen 10](taskliste-notes-10.md): Entsche
 
 ## G · Kontor & Trophäenzimmer (Abschnitte 2 und 4)
 
-- [ ] **G1 · Kalender auf der Holzunterlage zentrieren.** Der Abreißkalender sitzt nicht mittig auf seinem Holzbrett. Anker und Fläche `kalender` in `packages/app/src/raeume/daten/kontor.ts` (`l.kalender`) je Stufe gegen das gemalte Brett messen und nachziehen. In allen drei Stufen und bei 1280 × 720 ansehen.
+- [x] **G1 · Kalender auf der Holzunterlage zentrieren.** Der Abreißkalender sitzt nicht mittig auf seinem Holzbrett. Anker und Fläche `kalender` in `packages/app/src/raeume/daten/kontor.ts` (`l.kalender`) je Stufe gegen das gemalte Brett messen und nachziehen. In allen drei Stufen und bei 1280 × 720 ansehen.
+  *Erledigt 2026-12-06:* `KALENDERBLATT` in `kontor.ts` auf `[0.16, 0.37, 0.77, 0.87]` (Papiermitte `u ≈ 0,465`, `v ≈ 0,62`) zentriert und `l.kalender` / `abreisskalender` in `daten/kontor.ts` in allen drei Stufen mittig zwischen Fensterrahmen und Standardtafel ausgerichtet.
 - [ ] **G2 · Wandkarte: alle Orte prüfen und richtig setzen.**
   - Die Beschriftung der Stadt liegt auf der Nebelinsel.
   - Alle Lagen in `packages/app/src/lib/karte.ts` (6 Ziele, Gestüt, Stadt) gegen das gemalte Kartenbild `kontor/karte` prüfen. Zum Gegenprüfen hilft ein Overlay mit Punkt und Name je Ort über dem Kartenbild.

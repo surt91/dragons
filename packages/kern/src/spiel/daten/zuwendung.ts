@@ -135,8 +135,8 @@ export const TECHNIKEN: Readonly<Record<string, TechnikDef>> = {
     wirkung: { art: 'handhabung', handhabung: { korridorO: MEISTERTECHNIK.korridorO }, text: 'Eine gute Vorführung bringt mehr Richterpunkte.' },
   },
   sogflug: {
-    id: 'sogflug', name: 'Sogflug', anwendung: { disziplin: 'rennen', rennklasse: 'flug' }, anwendungText: 'jedem Flugrennen',
-    beschreibung: 'Sich vom Sog des Schrittmachers bis dicht an seinen Schwanz ziehen lassen.',
+    id: 'sogflug', name: 'Sogflug', anwendung: { disziplin: 'rennen', rennklasse: 'flug' }, anwendungText: 'Zeitrennen im Flug',
+    beschreibung: 'Sich vom Sog des Schrittmachers bis dicht an seinen Schwanz ziehen lassen (wirkt nicht in Proben oder im Feldrennen).',
     lernweg: {
       weg: 'lehrauftrag', anlagenstufe: MEISTERTECHNIK.anlagenstufe,
       gelernt: '{name} hängt sich hinter den Schrittmacher und lässt sich ziehen. {coach} lacht: Der Sogflug sitzt.',

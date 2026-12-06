@@ -10,9 +10,9 @@
   und Wendigkeit. Die anderen Starter sind schon geflogen; ihre Zeiten stehen als Marken auf der Streckenleiste.
 -->
 <script lang="ts">
-  import { type Aussehen, PROBEN_KULISSEN, REFERENZ_AUSSEHEN, RENNLAUF, type Rennklasse, SCHRITTMACHER, rennlauf } from '@drachen/kern';
+  import { type Aussehen, type FeldRenngegner, PROBEN_KULISSEN, REFERENZ_AUSSEHEN, RENNLAUF, type Rennklasse, SCHRITTMACHER, rennlauf } from '@drachen/kern';
   import Minispielrahmen from './Minispielrahmen.svelte';
-  import RennSpiel from './rennen/RennSpiel.svelte';
+  import RennSpiel, { type FeldGegnerStart } from './rennen/RennSpiel.svelte';
   import DrachenBild from '../lib/komponenten/DrachenBild.svelte';
   import Info from '../lib/komponenten/Info.svelte';
   import { GANGDAUER, type Stellung, flugZyklus, mische } from '@drachen/darstellung';
@@ -33,13 +33,15 @@
     /** Aufgabe des Kerns: die Strecke der Veranstaltung und die Fahrwerte des Drachen. */
     strecke: rennlauf.Strecke;
     fahrwerte: rennlauf.Fahrwerte;
+    /** Im Feldrennen (C8): alle Gegner mit Aussehen für den gleichzeitigen Lauf im Bild. */
+    gegnerFeld?: readonly (FeldRenngegner & { readonly aussehen: Aussehen })[];
     /** Probe im Abenteuer: eigener Titel und die Schwelle statt eines Gegnerfelds. */
     probe?: ProbenZiel;
   }
 
   let {
     aussehen, werte, seed, assistenz = false, onergebnis, testmodus, haltBei, wiederholbar = false, rivaleAussehen, rennklasse,
-    strecke, fahrwerte, feld = [], drache, gestuet, probe,
+    strecke, fahrwerte, gegnerFeld = [], feld = [], drache, gestuet, probe,
   }: Props = $props();
 
   const kulisse = $derived(RENN_KULISSE[rennklasse]);
@@ -49,8 +51,9 @@
     boden: () => REFERENZ_AUSSEHEN.lindwurm,
   };
   const gegner = $derived(rivaleAussehen ?? SCHRITTMACHER_AUSSEHEN[rennklasse](aussehen));
-  /** Fliegt ein Schrittmacher mit (Wettbewerb) oder der Drache allein (Renn-Probe, ohne Windschatten)? */
+  /** Fliegt ein Schrittmacher mit (Zeitrennen) oder ohne (Renn-Probe, Feldrennen)? */
   const mitSchrittmacher = $derived(SCHRITTMACHER[strecke.schrittmacher].windschatten);
+  const istFeldrennen = $derived(gegnerFeld.length > 0);
 
   const SPRITE = { breite: 200, hoehe: 128, dichte: 2 };
   /** Flugfigur, über Flügelschlag und Gleiten auf 200 Einheiten Breite eingepasst. */
@@ -61,6 +64,7 @@
   const BLENDE = 0.3;
   let sprite = $state<Sprite | null>(null);
   let rivale = $state<Sprite | null>(null);
+  let feldStarts = $state<FeldGegnerStart[]>([]);
   let geladen = $state(false);
 
   /**
@@ -134,10 +138,15 @@
     let aktuell = true;
     geladen = false;
     const fremdLaden: Promise<Sprite | null> = mitSchrittmacher ? laden(gegner) : Promise.resolve(null);
-    Promise.allSettled([laden(aussehen), fremdLaden]).then(([eigen, fremd]) => {
+    const feldLaden = Promise.allSettled(gegnerFeld.map((g) => laden(g.aussehen)));
+    Promise.all([Promise.allSettled([laden(aussehen), fremdLaden]), feldLaden]).then(([[eigen, fremd], alleGegner]) => {
       if (!aktuell) return;
       sprite = eigen.status === 'fulfilled' ? eigen.value : null;
       rivale = fremd.status === 'fulfilled' ? fremd.value : null;
+      feldStarts = gegnerFeld.map((g, i) => ({
+        name: g.name, gestuet: g.gestuet, fahrwerte: g.fahrwerte, fuehrung: g.fuehrung, seed: g.seed,
+        sprite: alleGegner[i]?.status === 'fulfilled' ? alleGegner[i].value : null,
+      }));
       geladen = true;
     });
     return () => {
@@ -158,6 +167,7 @@
       <li><kbd>↑</kbd> <kbd>↓</kbd> oder ziehen: {kulisse.hoch.toLowerCase()} und {kulisse.runter.toLowerCase()}</li>
       <li><kbd>Leertaste</kbd> halten: {kulisse.sprint}</li>
       <li>{kulisse.tore}: {strecke.tore.length}, verpasst je {formatSekunden(RENNLAUF.torStrafe)} Strafe</li>
+      {#if istFeldrennen}<li>Feldrennen: Alle {gegnerFeld.length + 1} Starter laufen zugleich – kein Schrittmacher, kein Windschatten.</li>{/if}
     </ul>
     <p class="klein leise">
       Dein Drache:
@@ -167,7 +177,7 @@
     {#if probe && PROBEN_ANSICHT[probe.kulisse].platzhalter}<p class="klein leise" data-platzhalter-kulisse>{PROBEN_ANSICHT[probe.kulisse].platzhalter}</p>{/if}
   {/snippet}
   {#snippet spiel(beenden)}
-    <RennSpiel {strecke} {fahrwerte} {feld} {sprite} {rivale} {seed} {rennklasse} kulisseBild={probe ? PROBEN_ANSICHT[probe.kulisse].bild : (rennklasse === 'boden' ? 'minispiele/kulisse-bodenrennen' : null)} {testmodus} {haltBei} onfertig={beenden} />
+    <RennSpiel {strecke} {fahrwerte} {feld} gegnerFeld={feldStarts} {sprite} {rivale} {seed} {rennklasse} kulisseBild={probe ? PROBEN_ANSICHT[probe.kulisse].bild : (rennklasse === 'boden' ? 'minispiele/kulisse-bodenrennen' : null)} {testmodus} {haltBei} onfertig={beenden} />
   {/snippet}
   {#snippet details(e)}
     <dl class="steckbrief">

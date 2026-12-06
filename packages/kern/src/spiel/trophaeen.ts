@@ -51,8 +51,13 @@ export interface Trophaee {
 const STUFE = { 1: 'gold', 2: 'silber', 3: 'bronze' } as const;
 const LIGA_WERT: Readonly<Record<Liga, number>> = { dorf: 1, regional: 2, koeniglich: 3 };
 const ART_FOLGE: Readonly<Record<TrophaeenArt, number>> = {
-  meisterpokal: 0, turnierpokal: 1, championpokal: 2, ligapokal: 3, ehrenteller: 4, urkunde: 5, pokal: 6, rosette: 7,
+  meisterpokal: 0, turnierpokal: 1, rennpokal: 2, championpokal: 3, ligapokal: 4, ehrenteller: 5, urkunde: 6, pokal: 7, rosette: 8,
 };
+
+/** Ein Sieg im Feldrennen der Rennmeisterschaft bringt den eigenen Rennpokal (C8, ADR 0042). */
+function istRennpokal(p: Pick<Pokal, 'disziplin' | 'meisterschaft' | 'platz'>): boolean {
+  return p.disziplin === 'rennen' && p.meisterschaft && p.platz === 1;
+}
 
 /** Wertvollere zuerst: Einzelstücke, dann Königlich vor Regional vor Dorf, Platz 1 vor 2 vor 3, dann das jüngere. */
 function vergleiche(a: Trophaee, b: Trophaee): number {
@@ -72,6 +77,13 @@ export function trophaeen(stand: Spielstand): Trophaee[] {
     if (p.turnier && p.platz === 1) {
       stuecke.push({
         schluessel: pokalSchluessel(p), art: 'turnierpokal', name: `${LIGEN[p.liga].kampfturnier}, Jahr ${kalender(p.woche).jahr}`,
+        liga: p.liga, disziplin: p.disziplin, platz: 1, stufe: 'gold', anzahl: 1, einzelstueck: true, woche: p.woche, drachen: [p.drache],
+      });
+      continue;
+    }
+    if (istRennpokal(p)) {
+      stuecke.push({
+        schluessel: pokalSchluessel(p), art: 'rennpokal', name: `${LIGEN[p.liga].rennpokal}, Jahr ${kalender(p.woche).jahr}`,
         liga: p.liga, disziplin: p.disziplin, platz: 1, stufe: 'gold', anzahl: 1, einzelstueck: true, woche: p.woche, drachen: [p.drache],
       });
       continue;
@@ -160,6 +172,7 @@ export function trophaeenGroesse(t: Pick<Trophaee, 'art' | 'liga'>): { readonly 
 /** Schlüssel des Stücks, das ein Platz 1–3 bringt: der Turnierpokal bzw. Meistertitel ein eigenes Stück, sonst der Stapel. */
 function pokalSchluessel(p: Pick<Pokal, 'veranstaltungId' | 'liga' | 'disziplin' | 'platz' | 'meisterschaft' | 'turnier'>): string {
   if (p.turnier && p.platz === 1) return `turnier:${p.veranstaltungId}`;
+  if (istRennpokal(p)) return `rennpokal:${p.veranstaltungId}`;
   return istMeistersieg(p) ? `meister:${p.veranstaltungId}` : `stapel:${p.liga}:${p.disziplin}:${p.platz}`;
 }
 
@@ -247,7 +260,8 @@ export function trophaeenAnlass(stand: Spielstand, t: Trophaee): string | null {
     case 'pokal':
     case 'rosette': return mitDrache(`${t.anzahl > 1 ? 'zuletzt ' : ''}${g.anlass}, ${jahr}`);
     case 'meisterpokal':
-    case 'turnierpokal': return mitDrache(g.anlass);
+    case 'turnierpokal':
+    case 'rennpokal': return mitDrache(g.anlass);
     case 'championpokal': {
       const c = championtitel(stand).find((x) => championSchluessel(x) === t.schluessel);
       return c ? `${championAnlass(stand, c)}, ${jahr}` : null;

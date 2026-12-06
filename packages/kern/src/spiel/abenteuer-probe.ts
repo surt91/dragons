@@ -299,7 +299,7 @@ function werteDisziplinAus(p: DisziplinProbe, ausfuehrung: ProbenAusfuehrung): P
   switch (p.disziplin) {
     case 'rennen':
       ergebnis = allein ? ergebnisBeiP('rennen', alsLeistung('rennen', p.bezug), ASSISTENZ_P)
-        : direktesErgebnis({ disziplin: 'rennen', strecke: p.strecke, fahrwerte: p.fahrwerte, bezug: p.bezug }, ausfuehrung).ergebnis;
+        : direktesErgebnis({ disziplin: 'rennen', strecke: p.strecke, fahrwerte: p.fahrwerte, bezug: p.bezug, rennformat: 'zeit' }, ausfuehrung).ergebnis;
       break;
     case 'zielschiessen':
       ergebnis = allein ? ergebnisBeiP('zielschiessen', alsLeistung('zielschiessen', p.bezug), ASSISTENZ_P)

@@ -14,7 +14,7 @@ import type { BildId, Requisit } from './typen.ts';
 /** Gezeichnete Form je Trophäenart, falls ein Bild fehlt (der Championpokal hat keine eigene und nimmt die des Meisterpokals). */
 const REQUISIT_FORM = {
   pokal: 'pokal', rosette: 'rosette', meisterpokal: 'meisterpokal', turnierpokal: 'meisterpokal',
-  championpokal: 'meisterpokal', ligapokal: 'pokal', ehrenteller: 'ehrenteller', urkunde: 'urkunde',
+  rennpokal: 'meisterpokal', championpokal: 'meisterpokal', ligapokal: 'pokal', ehrenteller: 'ehrenteller', urkunde: 'urkunde',
 } as const satisfies Record<TrophaeenArt, string>;
 
 /** Material je Liga: Dorf Zinn, Regional Messing, Königlich Gold mit Krone. */
@@ -65,6 +65,11 @@ export function trophaeenBild(t: Trophaee): BildId | null {
     // ohne Liga gibt es keinen Meistertitel; dann der große silberne
     case 'meisterpokal': return `${TROPHAEEN_ORDNER}${t.liga === null ? 'meisterpokal' : MEISTERPOKAL_BILD[t.liga](t.disziplin)}`;
     case 'turnierpokal': return `${TROPHAEEN_ORDNER}turnierpokal-${t.liga ?? 'regional'}`;
+    case 'rennpokal': {
+      const eigen = `${TROPHAEEN_ORDNER}rennpokal-${t.liga ?? 'regional'}`;
+      if (gibtBild(eigen)) return eigen;
+      return `${TROPHAEEN_ORDNER}${t.liga === null ? 'meisterpokal' : MEISTERPOKAL_BILD[t.liga]('rennen')}`;
+    }
     case 'championpokal': case 'ehrenteller': return `${TROPHAEEN_ORDNER}${t.art}`;
     case 'urkunde': return null;
     default: return t.art satisfies never;

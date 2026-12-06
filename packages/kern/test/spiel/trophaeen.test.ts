@@ -48,11 +48,11 @@ describe('Trophäen: Stapel und Auswahl', () => {
       },
     };
     const t = trophaeen(s);
-    expect(t.map((x) => x.art)).toEqual(['meisterpokal', 'ehrenteller', 'urkunde', 'pokal', 'rosette']);
-    expect(t[0]).toMatchObject({ name: 'Dorfmeister im Rennen, Jahr 1', einzelstueck: true, anzahl: 1 });
+    expect(t.map((x) => x.art)).toEqual(['rennpokal', 'ehrenteller', 'urkunde', 'pokal', 'rosette']);
+    expect(t[0]).toMatchObject({ name: 'Dorf-Rennpokal, Jahr 1', einzelstueck: true, anzahl: 1 });
     expect(t[1]!.name).toMatch(/^Gestüt des Jahres/);
     expect(t[2]!.name).toBe('Farbschlag „Mondweiß“');
-    // der Meistersieg liegt nicht zusätzlich im Stapel
+    // der Meistersieg im Feldrennen liegt als Rennpokal vor und nicht zusätzlich im Stapel
     expect(t.some((x) => x.schluessel === 'stapel:dorf:rennen:1')).toBe(false);
   });
 
@@ -87,7 +87,7 @@ describe('Herkunft und Preisverleihung (Spieltest 2, Nr. 24 und 25)', () => {
     const meister = ergebnis('regional', 'rennen', 1, 5, 'D2', true);
     const s = mitErgebnissen(ergebnis('dorf', 'schau', 1, 2, 'D2'), sieg, meister, ergebnis('dorf', 'rennen', 2, 5, 'D3'));
     const p = preiseAmFesttag(s, sieg.festtag);
-    expect(p.map((x) => x.trophaee.schluessel).sort()).toEqual([`meister:${meister.veranstaltungId}`, 'stapel:dorf:schau:1']);
+    expect(p.map((x) => x.trophaee.schluessel).sort()).toEqual([`rennpokal:${meister.veranstaltungId}`, 'stapel:dorf:schau:1']);
     const alle = trophaeen(s);
     for (const x of p) expect(alle).toContainEqual(x.trophaee);
     expect(p.find((x) => x.trophaee.art === 'pokal')!.gewinn).toMatchObject({ woche: 5, drachenId: 'D1', anlass: sieg.veranstaltung, platz: 1 });
@@ -169,8 +169,8 @@ describe('Trophäen: Anlass für Statuszeile und Listen (Spieltest 10, Punkt 13)
     const t = trophaeen(s);
     const stapel = t.find((x) => x.schluessel === 'stapel:dorf:schau:1')!;
     expect(trophaeenAnlass(s, stapel)).toBe(`zuletzt ${b.veranstaltung}, Jahr 2 · D2`);
-    const meister = t.find((x) => x.art === 'meisterpokal')!;
-    expect(trophaeenAnlass(s, meister)).toBe(`${m.veranstaltung} · D1`);
+    const rennpokal = t.find((x) => x.art === 'rennpokal')!;
+    expect(trophaeenAnlass(s, rennpokal)).toBe(`${m.veranstaltung} · D1`);
   });
 
   it('Championpokal nennt die Veranstaltung des entscheidenden Siegs und ihr Jahr', () => {

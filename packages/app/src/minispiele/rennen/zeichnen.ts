@@ -38,6 +38,15 @@ export interface Sprite {
   };
 }
 
+/** Ein Gegner im Feldrennen (C8, ADR 0042): Position, Figur und Tiefenebene (-1 hinten … +1 vorn). */
+export interface FeldgegnerBild {
+  readonly name: string;
+  readonly zustand: rennlauf.RennZustand;
+  readonly sprite: Sprite | null;
+  readonly flug: FlugAnimation;
+  readonly tiefe: number;
+}
+
 export interface RennBild {
   /** Rennzeit in s (negativ: Countdown). */
   zeit: number;
@@ -51,6 +60,8 @@ export interface RennBild {
   banner: string | null;
   /** Flügelschlag des eigenen Drachen und des Schrittmachers (nur bei Papierfiguren). */
   flug?: { eigen: FlugAnimation; rivale: FlugAnimation };
+  /** Im Feldrennen (C8): alle Gegner mit aktuellem Zustand, Sprite, Flügelschlag und Tiefenebene. */
+  feldgegner?: readonly FeldgegnerBild[];
   /** Optionale gemalte 16:9-Kulisse (Bodenrennen oder Schlucht-Probe). */
   kulisseBild?: BildId | null;
   /** Flug- oder Bodenrennen: Kulisse und Beschriftung. */
@@ -410,6 +421,42 @@ function erschoepfung(ctx: CanvasRenderingContext2D, x: number, y: number, zeit:
   }
 }
 
+function zeichneFeldgegner(ctx: CanvasRenderingContext2D, g: FeldgegnerBild, kameraX: number, b: RennBild): void {
+  const gx = (g.zustand.x - kameraX) * S;
+  const gy = g.zustand.y * S + g.tiefe * 14;
+  if (gx < -160 || gx > BREITE + 160) return;
+  const skala = 0.88 + g.tiefe * 0.12;
+  const deckung = g.tiefe < 0 ? 0.88 + g.tiefe * 0.1 : 0.96;
+  const neigung = Math.atan2(g.zustand.vy, Math.max(1, g.zustand.tempo)) * 0.8;
+  ctx.save();
+  ctx.globalAlpha = deckung;
+  if (g.sprite) {
+    drache(ctx, g.sprite, gx, gy, neigung, skala, b.bewegung ? Math.sin(b.zeit * (g.zustand.sprintet ? 15 : 10) + g.tiefe * 5) : 0, g.flug, b.bewegung, b.zeit);
+  } else {
+    ctx.fillStyle = '#6c5a48';
+    ctx.beginPath();
+    ctx.ellipse(gx, gy, 34 * skala, 14 * skala, 0, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  // Kompaktes Namensfähnchen über dem Gegner
+  ctx.font = '600 11px "Atkinson Hyperlegible Next Variable", sans-serif';
+  const breite = ctx.measureText(g.name).width + 10;
+  const fx = gx - breite / 2;
+  const fy = gy - 54 * skala;
+  ctx.fillStyle = 'rgba(251, 246, 234, 0.82)';
+  ctx.strokeStyle = 'rgba(74, 50, 28, 0.35)';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.roundRect(fx, fy - 14, breite, 16, 4);
+  ctx.fill();
+  ctx.stroke();
+  ctx.fillStyle = '#4a321c';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(g.name, gx, fy - 6);
+  ctx.restore();
+}
+
 export function zeichneRennen(ctx: CanvasRenderingContext2D, massstab: number, b: RennBild): void {
   ctx.setTransform(massstab, 0, 0, massstab, 0, 0);
   const z = b.zustand;
@@ -423,7 +470,7 @@ export function zeichneRennen(ctx: CanvasRenderingContext2D, massstab: number, b
   const mitSchrittmacher = SCHRITTMACHER[b.strecke.schrittmacher].windschatten;
   if (mitSchrittmacher) windschattenSpur(ctx, b, kameraX);
 
-  // Schrittmacher
+  // Schrittmacher (Zeitrennen)
   if (mitSchrittmacher && b.rivale) {
     const rx = (z.rivaleX - kameraX) * S;
     const ry = rennlauf.linienHoehe(b.strecke, z.rivaleX) * S;
@@ -435,6 +482,12 @@ export function zeichneRennen(ctx: CanvasRenderingContext2D, massstab: number, b
       ctx.textBaseline = 'bottom';
       ctx.fillText('Schrittmacher', rx, ry - 52);
     }
+  }
+
+  // Feldrennen (C8): hintere Bahnen vor dem eigenen Drachen zeichnen
+  const feldgegner = b.feldgegner ?? [];
+  for (const g of feldgegner) {
+    if (g.tiefe < 0) zeichneFeldgegner(ctx, g, kameraX, b);
   }
 
   // Eigener Drache
@@ -450,6 +503,11 @@ export function zeichneRennen(ctx: CanvasRenderingContext2D, massstab: number, b
     ctx.beginPath();
     ctx.ellipse(px, py, 40, 16, 0, 0, Math.PI * 2);
     ctx.fill();
+  }
+
+  // Feldrennen (C8): vordere Bahnen nach dem eigenen Drachen zeichnen
+  for (const g of feldgegner) {
+    if (g.tiefe >= 0) zeichneFeldgegner(ctx, g, kameraX, b);
   }
 
   // Countdown bzw. Banner

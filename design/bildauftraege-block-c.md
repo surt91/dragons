@@ -21,3 +21,11 @@ Ersatz neben eigenem Bild).
 | `glocke-heimweg` | ganz | `glocke-schlucht` | Sunlit grassy meadows just beyond the mouth of a narrow sandstone gorge; resting on a flat rock in the right-centre middle ground lies a heavy green-patinated bronze bell without a clapper, a few melting drops of frost glistening on its rim; warm afternoon light across the grass. |
 | `gruft-ruhe` | ganz | `gruft-begegnung` | A vast quiet vaulted stone crypt beneath castle ruins, completely free of frost now; a warm shaft of daylight slants down through a crack in the ceiling onto the flagstones; in the right-centre middle ground lies a small worn wooden ball resting on the stone floor. |
 | `gruft-epilog` | ganz | `gruft-begegnung` | An ancient stone vault chamber illuminated by warm candlelight; in the right-centre stands an elderly woman with grey hair in a simple woollen cloak with a black jackdaw perched on her shoulder, before a row of seven low stone pedestals and an empty stone dais; peaceful warm atmosphere. |
+
+### Trophäen (C8, Rennpokale – Einzelstücke im Stil der Turnierpokale, freigestellt auf hellem Papier)
+
+| Zieldatei (`packages/app/src/raeume/bilder/trophaeenzimmer/`) | Ersatzbild bis dahin | Motiv |
+|---|---|---|
+| `trophaee-rennpokal-dorf.webp` | `trophaee-meisterpokal-dorf-rennen` | A small, slender pewter racing trophy cup on a wooden base, handles shaped like swept-back dragon wings, subtle wind-ribbon engraving on the bowl, hand-coloured pen and watercolour illustration on plain cream paper, centred, no frame, no text. |
+| `trophaee-rennpokal-regional.webp` | `trophaee-meisterpokal` | A tall, graceful silver racing trophy chalice with sweeping winged-dragon handles and a fine wind-swirl relief band, resting on a dark stepped plinth, hand-coloured pen and watercolour illustration on plain cream paper, centred, no frame, no text. |
+| `trophaee-rennpokal-koeniglich.webp` | `trophaee-meisterpokal-koeniglich` | A grand golden royal racing trophy cup crowned with a small heraldic crest, sculpted twin dragon-wing handles sweeping upward like flight, engraved laurel and wind motif on the goblet, hand-coloured pen and watercolour illustration on plain cream paper, centred, no frame, no text. |

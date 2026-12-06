@@ -11,9 +11,9 @@
  * Die Bezugsläufe sind kurze Simulationen; sie werden je Aufgabe und Drache zwischengespeichert (reine Funktionen,
  * der Speicher ändert kein Ergebnis).
  */
-import { type Handhabung, KEINE_HANDHABUNG } from './daten/minispiele.ts';
+import { type Handhabung, KEINE_HANDHABUNG, RENNFORMAT } from './daten/minispiele.ts';
 import { WERTUNG, type Zielwerte } from './daten/wettbewerb.ts';
-import { type Veranstaltung, rennart, zielbahnVon } from './festtage.ts';
+import { type Veranstaltung, rennart, rennformatVon, zielbahnVon } from './festtage.ts';
 import { festerWert } from './grundlagen.ts';
 import { type Leistungsbezug, leistungBeiP, pAusLeistung } from './minispiele/fuehrung.ts';
 import { type Bezugszeiten, type Fahrwerte, type Strecke, bezugszeiten, erzeugeStrecke } from './minispiele/rennlauf.ts';
@@ -49,10 +49,11 @@ export function aufgabenSeed(seed: number, schluessel: string): number {
 }
 
 /** Strecke eines Rennens: für alle Starter gleich, auch für Flug- und Bodenrennen desselben Festtags und derselben Liga. */
-export function rennstrecke(seed: number, v: Pick<Veranstaltung, 'id' | 'strecke' | 'rennklasse' | 'festtag' | 'liga'>): Strecke {
+export function rennstrecke(seed: number, v: Pick<Veranstaltung, 'id' | 'strecke' | 'rennklasse' | 'festtag' | 'liga' | 'rennformat'>): Strecke {
   const { strecke } = rennart(v);
+  const format = rennformatVon(v);
   const schluessel = `strecke:${v.festtag}:${v.liga}:${strecke}`;
-  return STRECKEN(`${seed}|${schluessel}`, () => erzeugeStrecke(aufgabenSeed(seed, schluessel), strecke, 'mit'));
+  return STRECKEN(`${seed}|${schluessel}|${format}`, () => erzeugeStrecke(aufgabenSeed(seed, schluessel), strecke, RENNFORMAT[format].schrittmacher));
 }
 
 /**

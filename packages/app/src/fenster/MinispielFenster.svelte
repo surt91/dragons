@@ -8,7 +8,8 @@
 <script lang="ts">
   import { untrack } from 'svelte';
   import {
-    ARTEN, ATTRIBUTE, type AttributId, type Startvorbereitung, TURNIERRUNDE, rennart, startvorbereitung,
+    ARTEN, ATTRIBUTE, type AttributId, REFERENZ_AUSSEHEN, type Startvorbereitung, TURNIERRUNDE,
+    aushaengeschilderImFeld, rennart, startvorbereitung,
   } from '@drachen/kern';
   import Fenster from './Fenster.svelte';
   import Info from '../lib/komponenten/Info.svelte';
@@ -71,7 +72,19 @@
     const rundenSuffix = v.start.turnier ? `|${v.start.turnier.runde}` : '';
     switch (a.disziplin) {
       case 'schau': return { spiel: a.disziplin, seed: seedFuer(startId), richterKennung: seedFuer(`${v.start.festtag}|${v.start.veranstaltungId}`), wertung: v.korridor ? { korridor: v.korridor, basiswert: v.basiswert, rauschen: v.rauschen, werte: v.werte } : undefined, onergebnis };
-      case 'rennen': return { spiel: a.disziplin, seed: seedFuer(startId), rennklasse: rennart(v.veranstaltung).rennklasse, strecke: a.strecke, fahrwerte: a.fahrwerte, onergebnis };
+      case 'rennen': {
+        const schilder = a.gegnerFeld ? aushaengeschilderImFeld(spiel.stand.zufall.seed, v.veranstaltung) : [];
+        const gegnerFeld = a.gegnerFeld?.map((g) => {
+          const schild = schilder.find((s) => s.gestuet === g.gestuet);
+          const platz = v.feld.find((f) => f.gestuet === g.gestuet);
+          return {
+            ...g,
+            name: platz?.name ?? g.name,
+            aussehen: schild?.imJahr.aussehen ?? REFERENZ_AUSSEHEN[g.art],
+          };
+        });
+        return { spiel: a.disziplin, seed: seedFuer(startId), rennklasse: rennart(v.veranstaltung).rennklasse, strecke: a.strecke, fahrwerte: a.fahrwerte, ...(gegnerFeld ? { gegnerFeld } : {}), onergebnis };
+      }
       case 'zielschiessen': return { spiel: a.disziplin, seed: a.seed, aufgabe: a.aufgabe, onergebnis };
       case 'kampf': return { spiel: a.disziplin, seed: a.aufgabe.seed, aufgabe: a.aufgabe, gegner: kampfGegner(a.gegner, v.kampfgegner), richterKennung: seedFuer(`${v.start.festtag}|${v.start.veranstaltungId}${rundenSuffix}`), onergebnis };
       default: return a satisfies never;

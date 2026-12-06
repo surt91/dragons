@@ -470,6 +470,8 @@ export interface LigaDef extends Readonly<Record<Disziplin, string>> {
   readonly bezeichnung: string;
   /** Name des K.-o.-Kampfturniers zur Kampfmeisterschaft (vorläufig, abzunehmen). */
   readonly kampfturnier: string;
+  /** Name des Rennpokals im Feldrennen zur Rennmeisterschaft (C8, ADR 0042, vorläufig). */
+  readonly rennpokal: string;
   /** Titel des Meisters, z. B. „Dorfmeister“ (dazu die Disziplin). */
   readonly meister: string;
   readonly rufMindestens: number;
@@ -499,17 +501,17 @@ export const LIGA_REIHENFOLGE: readonly Liga[] = ['dorf', 'regional', 'koeniglic
 export const LIGEN: Readonly<Record<Liga, LigaDef>> = {
   dorf: {
     name: 'Dorf', bezeichnung: 'Dorfliga', schau: 'Dorfschau', rennen: 'Dorfrennen', zielschiessen: 'Dorfschießen', kampf: 'Dorfkampf',
-    kampfturnier: 'Dorfturnier im Kampf', meister: 'Dorfmeister',
+    kampfturnier: 'Dorfturnier im Kampf', rennpokal: 'Dorf-Rennpokal', meister: 'Dorfmeister',
     rufMindestens: 0, rufBis: 25, startgebuehr: 15, preisgeld: [190, 110, 70], ruf: [1, 1, 0], nenngeldStunden: true,
   },
   regional: {
     name: 'Regional', bezeichnung: 'Regionalliga', schau: 'Regionalschau', rennen: 'Regionalrennen', zielschiessen: 'Regionalschießen',
-    kampf: 'Regionalkampf', kampfturnier: 'Regionalturnier im Kampf', meister: 'Regionalmeister',
+    kampf: 'Regionalkampf', kampfturnier: 'Regionalturnier im Kampf', rennpokal: 'Regional-Rennpokal', meister: 'Regionalmeister',
     rufMindestens: 25, rufBis: 60, startgebuehr: 40, preisgeld: [320, 190, 110], ruf: [1, 0, 0], nenngeldStunden: false,
   },
   koeniglich: {
     name: 'Königlich', bezeichnung: 'Königliche Liga', schau: 'Königliche Schau', rennen: 'Königliches Rennen',
-    zielschiessen: 'Königliches Schießen', kampf: 'Königlicher Kampf', kampfturnier: 'Königliches Kampfturnier', meister: 'Königlicher Meister',
+    zielschiessen: 'Königliches Schießen', kampf: 'Königlicher Kampf', kampfturnier: 'Königliches Kampfturnier', rennpokal: 'Königlicher Rennpokal', meister: 'Königlicher Meister',
     rufMindestens: 60, rufBis: 100, startgebuehr: 70, preisgeld: [480, 290, 170], ruf: [1, 0, 0], nenngeldStunden: false,
   },
 };

@@ -239,7 +239,7 @@ C10 ist zurückgestellt (Formate gemeinsam erarbeiten). C12: Epilog-Szene ja.*
   an den Netzen am Steg).
   *Erledigt 2026-12-06:* `netzdieb` vollständig auf Glasschwimmer, Herkunft vom Steggeländer und klares Motiv des Seedrachen umgeschrieben (alle 5 Bilder zeigten die Glasschwimmer bereits); dazu doppelte `harfensaiten` in `handschuh-ufer` entfernt, Werkbank-Zutaten (`glockenbronze`, `laternenkappe`) erst nach der Probe in die Schlussstation gelegt, `odila-stube` um `GRAUSCHWINGE_RUHT`-Text ergänzt, fehlende Einführungen/Übergänge in `bruch-mitte`, `brunnen-schreihals`, `leuchten-feuer`, `geroell-rutsch`, `lichterfest-spirale`, `wildweiden` und `reiter-keller` behoben.
 
-- [ ] **C8 · Echtes Rennen mit sichtbarem Feld als besonderes Ereignis (Nachtrag Auftraggeber 2026-12-03).**
+- [x] **C8 · Echtes Rennen mit sichtbarem Feld als besonderes Ereignis (Nachtrag Auftraggeber 2026-12-03).**
   Vorbild ist der K.-o.-Kampf (ADR 0034/0036): Der Alltag bleibt beim Zeitrennen, ein besonderer Termin bekommt eine
   eigene Rennart. *Entscheidungen des Auftraggebers vom 2026-12-03:*
   - **Termin:** das Rennen der **Meisterschaft**, je Liga. Nach C9 ist das die Rennmeisterschaft im Sommer (Woche 11);
@@ -270,6 +270,7 @@ C10 ist zurückgestellt (Formate gemeinsam erarbeiten). C12: Epilog-Szene ja.*
   - **Trophäen:** neue Trophäen-Art im Kern (`TROPHAEEN_ARTEN`) samt Ausstellungsregeln im Trophäenzimmer.
     🍌 **Nano Banana:** drei Rennpokale (Dorf, Regional, Königlich) im Stil der Turnierpokale.
   - Bezug zu C2 (keine Schrittmacher in Proben): Die Darstellung „ohne Schrittmacher“ gemeinsam bauen.
+  *Erledigt 2026-12-06 ([ADR 0042](entscheidungen/0042-echtes-rennen-im-feld.md)):* `Rennformat` (`zeit` | `feld`), Woche 11 Flug- und Bodenrennen ohne Schrittmacher/Windschatten, deterministische Gegnerläufe (`erzeugeGegnerPilot`, `feldRenngegner`) für identische Zeiten in Bild und Rangliste, Live-Feld in Tiefenebenen mit Namensfähnchen und Live-Rangliste in `Rennen.svelte`/`RennSpiel.svelte`/`zeichnen.ts`, Trophäen-Art `rennpokal` je Liga (3 Bildprompts in `bildauftraege-block-c.md`, vorläufiger Rückfall auf Renn-Meisterpokal).
 - [x] **C9 · Meisterschaften über das Jahr verteilen (Nachtrag Auftraggeber 2026-12-03).** *Entscheidung: je Disziplin
   eine Meisterschaft in einer anderen Jahreszeit, jeweils am zweiten Festtag der Jahreszeit:* **Schau im Frühling
   (W5, Blütenfest), Rennen im Sommer (W11), Zielschießen im Herbst (W17, Herbstmarkt), Kampf im Winter (W23,

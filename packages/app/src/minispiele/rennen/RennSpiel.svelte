@@ -11,16 +11,27 @@
   import { Spielschleife, canvasAnpassen } from '../spielschleife.svelte.ts';
   import type { MinispielErgebnis, Testmodus } from '../typen.ts';
   import { type Platzierung, RENNLAUF, type Rennklasse, SCHRITTMACHER, ergebnisText, platzUnter, rennlauf } from '@drachen/kern';
-  import { BREITE, HOEHE, type Sprite, WELT_MASSSTAB, zeichneRennen } from './zeichnen.ts';
+  import { BREITE, type FeldgegnerBild, HOEHE, type Sprite, WELT_MASSSTAB, zeichneRennen } from './zeichnen.ts';
   import { RENN_KULISSE } from './kulisse.ts';
   import { FLUG_START, type FlugAnimation, flugSchritt, schlagTakt } from './flug.ts';
   import type { BildId } from '../../raeume/typen.ts';
 
+  export interface FeldGegnerStart {
+    readonly name: string;
+    readonly gestuet: string;
+    readonly fahrwerte: rennlauf.Fahrwerte;
+    readonly fuehrung: number;
+    readonly seed: number;
+    readonly sprite: Sprite | null;
+  }
+
   interface Props {
     strecke: rennlauf.Strecke;
     fahrwerte: rennlauf.Fahrwerte;
-    /** Die anderen Starter mit ihrer Rennzeit: Marken auf der Streckenleiste. */
+    /** Die anderen Starter mit ihrer Rennzeit: Marken auf der Streckenleiste (im Zeitrennen). */
     feld: readonly Platzierung[];
+    /** Im Feldrennen (C8): alle Gegner mit Fahrwerten, Führung, Seed und Sprite für den Live-Flug. */
+    gegnerFeld?: readonly FeldGegnerStart[];
     sprite: Sprite | null;
     rivale: Sprite | null;
     seed: number;
@@ -33,12 +44,14 @@
     onfertig: (ergebnis: MinispielErgebnis) => void;
   }
 
-  let { strecke, fahrwerte, feld, sprite, rivale, seed, rennklasse, kulisseBild = null, testmodus, haltBei, onfertig }: Props = $props();
+  let { strecke, fahrwerte, feld, gegnerFeld = [], sprite, rivale, seed, rennklasse, kulisseBild = null, testmodus, haltBei, onfertig }: Props = $props();
   const k = $derived(RENN_KULISSE[rennklasse]);
-  /** Ohne Schrittmacher (Renn-Proben) gibt es keinen Windschatten, also auch keine Anzeige dafür. */
+  /** Ohne Schrittmacher (Renn-Proben, Feldrennen) gibt es keinen Windschatten, also auch keine Anzeige dafür. */
   const mitSchrittmacher = $derived(SCHRITTMACHER[strecke.schrittmacher].windschatten);
+  const istFeldrennen = $derived(gegnerFeld.length > 0);
 
   const COUNTDOWN = 3;
+  const TIEFEN = [-0.85, -0.58, -0.34, -0.14, 0.22, 0.48, 0.74] as const;
 
   let canvas = $state<HTMLCanvasElement | null>(null);
   let ansage = $state('');
@@ -47,10 +60,21 @@
   let anzeige = $state({
     zeit: 0, uhr: 0, energie: 1, tempo: 1, fortschritt: 0, tore: 0, verpasst: 0,
     sprint: false, windschatten: false, thermik: false, erschoepft: false,
+    feldPlatz: null as number | null,
+    feldPunkte: [] as { readonly name: string; readonly anteil: number; readonly platz: number }[],
   });
 
   // Simulation (nicht reaktiv)
   let z: rennlauf.RennZustand = untrack(() => rennlauf.startZustand(strecke, fahrwerte));
+  const gegnerLaeufe = untrack(() =>
+    gegnerFeld.map((g, i) => ({
+      ...g,
+      tiefe: TIEFEN[i % TIEFEN.length]!,
+      zustand: rennlauf.startZustand(strecke, g.fahrwerte),
+      pilot: rennlauf.erzeugeGegnerPilot(strecke, g.fahrwerte, g.fuehrung, g.seed),
+      flug: { phase: (i * 0.27) % 1, gleiten: false } as FlugAnimation,
+    })),
+  );
   const pilot: rennlauf.Pilot | null = untrack(() => (testmodus ? rennlauf.erzeugePilot(testmodus, strecke, fahrwerte, seed) : null));
   const tasten = { hoch: false, runter: false, sprint: false };
   let knopfSprint = false;
@@ -80,6 +104,14 @@
         ansage = ergebnis === 'durch' ? `${k.tor} ${z.tore.length} geschafft.` : `${k.tor} ${z.tore.length} verpasst – Strafzeit.`;
       }
     }
+    // Im Feldrennen (C8): alle Gegner synchron in denselben festen Zeitschritten simulieren
+    for (const g of gegnerLaeufe) {
+      let gSchritte = 0;
+      while (!g.zustand.fertig && g.zustand.t + RENNLAUF.dt <= rennzeit && gSchritte < 600) {
+        g.zustand = rennlauf.schritt(g.zustand, g.pilot(g.zustand), strecke, g.fahrwerte);
+        gSchritte++;
+      }
+    }
     if (z.fertig && fertigSeit === null) {
       fertigSeit = spielzeit;
       ansage = 'Im Ziel!';
@@ -97,6 +129,31 @@
     const rivaleTakt = schlagTakt({ vy: rivaleVy, sprintet: false, erschoepft: false, thermik: false, windschatten: false }, fahrwerte);
     flugRivale = flugSchritt(flugRivale, rivaleTakt, dt, rivale?.figur?.gleitet === true);
 
+    const feldgegner: FeldgegnerBild[] = gegnerLaeufe.map((g) => {
+      const gImRennen = rennzeit >= 0 && !g.zustand.fertig;
+      const takt = gImRennen
+        ? schlagTakt({ vy: g.zustand.vy, sprintet: g.zustand.sprintet, erschoepft: g.zustand.erschoepft, thermik: g.zustand.thermik, windschatten: false }, g.fahrwerte)
+        : { frequenz: 1.6, gleiten: false };
+      g.flug = flugSchritt(g.flug, takt, dt, g.sprite?.figur?.gleitet === true);
+      return { name: g.name, zustand: g.zustand, sprite: g.sprite, flug: g.flug, tiefe: g.tiefe };
+    });
+
+    // Live-Platzierung im Feldrennen (C8)
+    let feldPlatz: number | null = null;
+    let feldPunkte: { readonly name: string; readonly anteil: number; readonly platz: number }[] = [];
+    if (gegnerLaeufe.length > 0) {
+      const rangWert = (st: rennlauf.RennZustand): number => (st.fertig ? 1e9 - rennlauf.rennzeit(st) : st.x);
+      const alle = [
+        { eigen: true, name: '', anteil: Math.min(1, z.x / strecke.laenge), wert: rangWert(z) },
+        ...gegnerLaeufe.map((g) => ({ eigen: false, name: g.name, anteil: Math.min(1, g.zustand.x / strecke.laenge), wert: rangWert(g.zustand) })),
+      ].sort((a, b) => b.wert - a.wert);
+      feldPlatz = alle.findIndex((x) => x.eigen) + 1;
+      feldPunkte = alle
+        .map((x, idx) => ({ ...x, platz: idx + 1 }))
+        .filter((x) => !x.eigen)
+        .map(({ name, anteil, platz }) => ({ name, anteil, platz }));
+    }
+
     anzeige = {
       zeit: Math.max(0, z.t),
       // Die Uhr zeigt die Rennzeit: gelaufene Zeit plus Strafzeit; im Ziel genau die Zeit der Rangliste.
@@ -110,6 +167,8 @@
       windschatten: z.windschatten,
       thermik: z.thermik,
       erschoepft: z.erschoepft,
+      feldPlatz,
+      feldPunkte,
     };
 
     if (canvas) {
@@ -126,6 +185,7 @@
           bewegung: !bewegungReduziert(),
           banner: z.fertig ? `Ziel! ${ergebnisText('rennen', rennlauf.rennzeit(z))}` : null,
           flug: { eigen: flugEigen, rivale: flugRivale },
+          ...(feldgegner.length > 0 ? { feldgegner } : {}),
           rennklasse,
         });
       }
@@ -232,7 +292,11 @@
       </div>
       <div class="werte ziffern">
         <span class="abzeichen uhr" data-uhr><Piktogramm name="uhr" /> {ergebnisText('rennen', anzeige.uhr)}</span>
-        {#if kurs !== null}<span class="abzeichen see" data-kurs>auf Kurs für Platz {kurs}</span>{/if}
+        {#if istFeldrennen && anzeige.feldPlatz !== null}
+          <span class="abzeichen see" data-kurs>Platz {anzeige.feldPlatz} / {gegnerFeld.length + 1}</span>
+        {:else if kurs !== null}
+          <span class="abzeichen see" data-kurs>auf Kurs für Platz {kurs}</span>
+        {/if}
         <span class="abzeichen moos"><Piktogramm name="haken" /> {anzeige.tore} / {strecke.tore.length} {k.tore}</span>
         {#if anzeige.verpasst > 0}
           <span class="abzeichen glut"><Piktogramm name="kreuz" /> {anzeige.verpasst} verpasst (+{formatSekunden(anzeige.verpasst * RENNLAUF.torStrafe)})</span>
@@ -249,9 +313,15 @@
       <span class="zustand warnung" class:an={anzeige.erschoepft}><Piktogramm name="kreuz" /> Erschöpft</span>
       <span class="fortschritt" title="Strecke">
         <span style:width={breite(anzeige.fortschritt)}></span>
-        {#each marken as m (m.name)}
-          <span class="marke" class:vorn={m.anteil > anzeige.fortschritt} style:left={breite(m.anteil)} title="{m.platz}. {m.name}" data-marke={m.platz}>{m.platz}</span>
-        {/each}
+        {#if istFeldrennen}
+          {#each anzeige.feldPunkte as m (m.name)}
+            <span class="marke" class:vorn={m.anteil > anzeige.fortschritt} style:left={breite(m.anteil)} title="{m.platz}. {m.name}" data-marke={m.platz}>{m.platz}</span>
+          {/each}
+        {:else}
+          {#each marken as m (m.name)}
+            <span class="marke" class:vorn={m.anteil > anzeige.fortschritt} style:left={breite(m.anteil)} title="{m.platz}. {m.name}" data-marke={m.platz}>{m.platz}</span>
+          {/each}
+        {/if}
       </span>
     </div>
   {/snippet}

@@ -23,12 +23,12 @@ import {
   ASSISTENZ_P, SCHAU, TAGESFORM_JE_ERSCHOEPFUNG, TEILNEHMER, WETTBEWERBSMODUS,
 } from './daten/wettbewerb.ts';
 import { bindungsstufe, bindungsstufeDef, erfahrungsFaktor, saisonSchluessel, stimmungDef } from './drachenleben.ts';
-import { type Veranstaltung, rennart, zielbahnVon } from './festtage.ts';
-import { type Handhabung, KAMPF } from './daten/minispiele.ts';
+import { type Veranstaltung, rennart, rennformatVon, zielbahnVon } from './festtage.ts';
+import { type Handhabung, KAMPF, type Rennformat } from './daten/minispiele.ts';
 import { STELLGROESSEN, type Stellwerte } from './daten/schwierigkeit.ts';
 import { gegnerFuehrungHoechstens, gegnerStaerke, stellwerte } from './stellwerte.ts';
 import { type Leistungsbezug, pAusLeistung } from './minispiele/fuehrung.ts';
-import { type Bezugszeiten, type Fahrwerte, type Strecke, fahrwerte } from './minispiele/rennlauf.ts';
+import { type Bezugszeiten, type Fahrwerte, type Strecke, erzeugeGegnerPilot, fahrwerte, rennzeit, simuliere } from './minispiele/rennlauf.ts';
 import type { Bezugspunkte } from './minispiele/schiessstand.ts';
 import {
   type Kampfaufgabe, type Kampfbezug, type Kampfzustand, type KampfZug, type Pilot, erzeugePilot, kampfZuEnde, kampfartVon, kampfbezug, pruefeZuege, simuliereKampf,
@@ -616,7 +616,7 @@ type NpcErgebnis = { readonly erwartet: number; readonly ergebnis: number; reado
 /** Ergebnisse aller Gegner: im Feld jeder für sich, in der Kampfliga aus den Paarungen des Spieltags (`ligaFeld`). */
 function feldErgebnisse(seed: number, v: Veranstaltung, npcs: readonly Npc[], w: Stellwerte): NpcErgebnis[] {
   switch (v.modus) {
-    case 'feld': return npcs.map((n) => npcErgebnis(seed, v, n, w));
+    case 'feld': return npcs.map((n, i) => npcErgebnis(seed, v, n, i, w));
     case 'liga': {
       const plan = spieltagsplan(seed, v);
       const r = ligaFeld(seed, v, plan.mitglieder, plan.paarungen, npcs.map((n) => kampfNpc(v, n)), kampfGast(seed, v, w), gegnerFuehrungHoechstens(w));
@@ -711,8 +711,40 @@ interface Npc {
   readonly name: string;
 }
 
+/** Ein Gegner im Feldrennen (C8, ADR 0042): dieselben Fahrwerte, Führung und Seed wie in der Wertung. */
+export interface FeldRenngegner {
+  readonly name: string;
+  readonly gestuet: string;
+  readonly gast: boolean;
+  readonly art: SpielArt;
+  readonly fahrwerte: Fahrwerte;
+  readonly fuehrung: number;
+  readonly seed: number;
+}
+
+/** Deterministische Daten für den simulierten Lauf eines Gegners im Feldrennen (eine Wahrheit für Bild und Wertung). */
+function feldgegnerDaten(seed: number, v: Veranstaltung, n: Npc, index: number, w: Stellwerte): {
+  readonly fahrwerte: Fahrwerte; readonly fuehrung: number; readonly seed: number;
+} {
+  return {
+    fahrwerte: npcFahrwerte(v, n, true),
+    fuehrung: Math.min(gegnerFuehrungHoechstens(w), n.p),
+    seed: aufgabenSeed(seed, `feldrennen:${v.id}:${index}`),
+  };
+}
+
+/** Alle Gegner eines Feldrennens für das Minispiel (C8, ADR 0042): fliegen im Bild genau ihre gewertete Zeit. */
+export function feldRenngegner(seed: number, v: Veranstaltung, w: Stellwerte): readonly FeldRenngegner[] {
+  const { zuege, gast } = npcZuege(seed, v);
+  const npcs = zuege.map((z) => npcDatenAusZug(v, w, z));
+  return zuege.map((z, i) => {
+    const n = npcs[i]!;
+    return { name: z.name, gestuet: z.rivale.name, gast, art: z.art, ...feldgegnerDaten(seed, v, n, i, w) };
+  });
+}
+
 /** Ergebnis eines NPC je Disziplin im Feld: ohne (`erwartet`) und mit Tagesform (`ergebnis`). */
-function npcErgebnis(seed: number, v: Veranstaltung, n: Npc, w: Stellwerte): NpcErgebnis {
+function npcErgebnis(seed: number, v: Veranstaltung, n: Npc, index: number, w: Stellwerte): NpcErgebnis {
   switch (v.disziplin) {
     case 'schau': {
       const k = korridorMitO(n.b, n.bindungO);
@@ -722,11 +754,25 @@ function npcErgebnis(seed: number, v: Veranstaltung, n: Npc, w: Stellwerte): Npc
       };
     }
     case 'rennen': {
-      const bezug = alsLeistung('rennen', rennbezug(seed, v, npcFahrwerte(v, n)));
+      const format = rennformatVon(v);
       const p = Math.min(gegnerFuehrungHoechstens(w), n.p);
+      const bezug = alsLeistung('rennen', rennbezug(seed, v, npcFahrwerte(v, n, false)));
       const erwartet = ergebnisBeiP('rennen', bezug, p);
-      // Tagesform: so viel schneller bzw. langsamer
-      return { korridor: null, erwartet, ergebnis: rundeErgebnis('rennen', erwartet / (1 + n.tagesform)) };
+      switch (format) {
+        case 'zeit':
+          // Tagesform: so viel schneller bzw. langsamer
+          return { korridor: null, erwartet, ergebnis: rundeErgebnis('rennen', erwartet / (1 + n.tagesform)) };
+        case 'feld': {
+          // Echter simulierter Flug ohne Windschatten (C8, ADR 0042): im Bild und in der Wertung dieselbe Zeit.
+          const strecke = rennstrecke(seed, v);
+          const d = feldgegnerDaten(seed, v, n, index, w);
+          const fwOhne = npcFahrwerte(v, n, false);
+          const laufOhne = simuliere(strecke, fwOhne, erzeugeGegnerPilot(strecke, fwOhne, d.fuehrung, d.seed));
+          const laufMit = simuliere(strecke, d.fahrwerte, erzeugeGegnerPilot(strecke, d.fahrwerte, d.fuehrung, d.seed));
+          return { korridor: null, erwartet: rundeErgebnis('rennen', rennzeit(laufOhne)), ergebnis: rundeErgebnis('rennen', rennzeit(laufMit)) };
+        }
+        default: return format satisfies never;
+      }
     }
     case 'zielschiessen': {
       const aufgabe = schiessaufgabe(seed, v, npcZielwerte(n));
@@ -742,12 +788,13 @@ function npcErgebnis(seed: number, v: Veranstaltung, n: Npc, w: Stellwerte): Npc
   }
 }
 
-/** Fahrwerte eines NPC: Werte der Art mal Niveau, Tempo aus seinem Basiswert und seiner Bindung. */
-function npcFahrwerte(v: Veranstaltung, n: Npc): Fahrwerte {
+/** Fahrwerte eines NPC: Werte der Art mal Niveau, Tempo aus seinem Basiswert und seiner Bindung (optional Tagesform). */
+function npcFahrwerte(v: Veranstaltung, n: Npc, mitTagesform = false): Fahrwerte {
   const a = NPC_ARTWERTE[n.art];
   const w = (x: number) => Math.min(100, x * n.niveau);
   const werte = { wendigkeit: w(a.wendigkeit), ausdauer: w(a.ausdauer), panzerung: w(a.panzerung), staerke: w(a.staerke) };
-  return fahrwerte(werte, n.b * (1 + n.bindungO), rennart(v).rennklasse);
+  const tagesfaktor = mitTagesform ? 1 + n.tagesform : 1;
+  return fahrwerte(werte, n.b * (1 + n.bindungO) * tagesfaktor, rennart(v).rennklasse);
 }
 
 /** Zielwerte eines NPC: Werte der Art mal Niveau, Erfahrung und Bindung (höchstens 100). */
@@ -766,7 +813,12 @@ function npcZielwerte(n: Npc): Zielwerte {
 /** Was das Minispiel eines Starts braucht (ADR 0021): je Disziplin die Aufgabe und der Bezug des Drachen. */
 export type Minispielaufgabe =
   | { readonly disziplin: 'schau' }
-  | { readonly disziplin: 'rennen'; readonly strecke: Strecke; readonly fahrwerte: Fahrwerte; readonly bezug: Bezugszeiten }
+  | {
+    readonly disziplin: 'rennen'; readonly strecke: Strecke; readonly fahrwerte: Fahrwerte; readonly bezug: Bezugszeiten;
+    readonly rennformat: Rennformat;
+    /** Im Feldrennen (C8): alle Gegner mit Fahrwerten, Führung und Seed für den Live-Flug im Bild. */
+    readonly gegnerFeld?: readonly FeldRenngegner[];
+  }
   | {
     readonly disziplin: 'zielschiessen'; readonly aufgabe: Zielschiessaufgabe; readonly bezug: Bezugspunkte;
     /** Seed des Schießstands (Wackeln der Hand); das Minispiel muss ihn nehmen, damit der Bezug zu ihm passt. */
@@ -795,7 +847,14 @@ export function startbedingungen(
     case 'schau': return { basis, korridor: korridorMitO(basis.basiswert, o), aufgabe: { disziplin: 'schau' } };
     case 'rennen': {
       const fw = startFahrwerte(basis, v, o);
-      return { basis, korridor: null, aufgabe: { disziplin: 'rennen', strecke: rennstrecke(seed, v), fahrwerte: fw, bezug: rennbezug(seed, v, fw) } };
+      const rennformat = rennformatVon(v);
+      return {
+        basis, korridor: null,
+        aufgabe: {
+          disziplin: 'rennen', strecke: rennstrecke(seed, v), fahrwerte: fw, bezug: rennbezug(seed, v, fw), rennformat,
+          ...(rennformat === 'feld' ? { gegnerFeld: feldRenngegner(seed, v, w) } : {}),
+        },
+      };
     }
     case 'zielschiessen': {
       const aufgabe = schiessaufgabe(seed, v, startZielwerte(basis, d, woche, o, ph), basis.handhabung);

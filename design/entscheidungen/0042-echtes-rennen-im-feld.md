@@ -1,0 +1,45 @@
+# 0042 – Echtes Rennen mit sichtbarem Feld zur Rennmeisterschaft
+
+- Status: angenommen (Entscheidung des Auftraggebers am 2026-12-03); Pokalbilder und Texte vorläufig, abzunehmen
+- Datum: 2026-12-06
+- Ergänzt: [ADR 0017](0017-bodenrennen.md) (Bodenrennen), [ADR 0021](0021-minispiele-direkte-wertung.md) (direkte Rennzeit-Wertung), [ADR 0023](0023-trophaeenzimmer-im-kern.md) (`rennpokal`), [ADR 0041](0041-meisterschaften-ueber-das-jahr.md) (Rennmeisterschaft in Woche 11)
+- Grundlage: [Taskliste Notizen 10](../taskliste-notes-10.md), Task C8
+- Betrifft: [Wettbewerbe](../systeme/wettbewerbe.md), [Beobachtungen](../beobachtungen/wettbewerbe.md)
+
+## Kontext
+
+Im Alltag fliegen und laufen Drachen ein Zeitrennen mit einem Schrittmacher und Windschatten; die Zeiten der Gegner
+stehen als Marken auf der Streckenleiste. Wie das Kampfturnier (ADR 0034/0036) soll die Rennmeisterschaft in Woche 11
+(Rosenfest, ADR 0041) als besonderes Ereignis ein eigenes Format erhalten: ein echtes Rennen gegen das ganze sichtbare
+Feld.
+
+## Entscheidung
+
+1. **Termin und Klassen (Auftraggeber 2026-12-03):** Alle Rennen der Rennmeisterschaft (Woche 11, je Liga sowohl Flug-
+   als auch Bodenrennen) laufen als **Feldrennen** (`Rennformat`: `'zeit' | 'feld'`, `RENNFORMAT` in `daten/minispiele.ts`).
+   Alle übrigen Festtage bleiben Zeitrennen mit Schrittmacher.
+2. **Kein Schrittmacher, kein Windschatten (Auftraggeber 2026-12-03):** `RENNFORMAT.feld.schrittmacher` ist `'ohne'`.
+   Weder der eigene Drache noch die Gegner nutzen Windschatten; die Meistertechnik *Sogflug* wirkt hier nicht (im Text
+   und Katalog vermerkt). Alle Starter fliegen auf derselben Strecke, die Reihenfolge im Ziel (Rennzeit inkl. Torstrafen)
+   entscheidet den Platz.
+3. **„Was man sieht, wird gewertet“ (Kern):** Für jeden Gegner im Feldrennen simuliert der Kern einen deterministischen
+   Lauf (`erzeugeGegnerPilot`, `simuliere` in `rennlauf.ts`) über einen eigenen Seed (`feldrennen:<veranstaltung>:<index>`)
+   aus seinen Fahrwerten (inkl. Tagesform) und seiner Führungsgüte. Exakt dieselben Daten (`FeldRenngegner`) laufen im
+   Minispiel (`RennSpiel.svelte`) synchron mit – die im Bild gezeigte Zeit ist auf die Hundertstelsekunde die gewertete Zeit.
+   Personal und Assistenzmodus nutzen wie bisher die Bezugsläufe (ebenfalls ohne Windschatten).
+4. **Darstellung (App):** Alle Starter fliegen bzw. laufen gleichzeitig als animierte Papierfiguren (Rivalen-Aushängeschilder
+   mit ihrem echten Aussehen, übrige Starter im Referenzaussehen ihrer Art), gestaffelt in mehreren Tiefenebenen hinter
+   und vor dem eigenen Drachen mit kompaktem Namensfähnchen. Die Streckenleiste zeigt die Live-Positionen und den
+   aktuellen Platz statt der Podest-Marken.
+5. **Eigener Rennpokal je Liga (Auftraggeber 2026-12-03):** Neue Trophäen-Art `'rennpokal'` in `TROPHAEEN_ARTEN`
+   (`grossAb: 'regional'`, analog `turnierpokal`). Ein Sieg im Feldrennen der Rennmeisterschaft bringt den Rennpokal
+   (Dorf, Regional, Königlich) als Einzelstück; der Meistertitel des Drachen bleibt unverändert. Bis die drei gemalten
+   Rennpokale vorliegen (`bildauftraege-block-c.md`), zeigt die App vorläufig den Renn-Meisterpokal der Liga.
+
+## Konsequenzen
+
+- Die Rennmeisterschaft im Sommer hat wie das Kampfturnier im Winter ein spürbar eigenes Gesicht und eine eigene Trophäe.
+- Alle Starter einer Veranstaltung teilen dieselbe Strecke und dieselbe Physik; es gibt keine verborgene Abweichung
+  zwischen Animation und Rangliste.
+- Im Feldrennen werden bis zu acht animierte Papierfiguren gleichzeitig auf dem Canvas gezeichnet (Leistung bei
+  1280×720 und in Firefox im Prüflauf kontrollieren).

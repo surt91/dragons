@@ -24,7 +24,7 @@ export interface Rastermass {
  * Form einer Trophäe: Pokal und Rosette (Stapel), Meister- und Championpokal, Ligapokal (Erster der Kampfliga, ADR 0033),
  * Turnierpokal (Sieger des Kampfturniers zur Kampfmeisterschaft, ADR 0034), Ehrenteller, gerahmte Urkunde.
  */
-export const TROPHAEEN_ARTEN = ['pokal', 'rosette', 'meisterpokal', 'championpokal', 'ligapokal', 'turnierpokal', 'ehrenteller', 'urkunde'] as const;
+export const TROPHAEEN_ARTEN = ['pokal', 'rosette', 'meisterpokal', 'championpokal', 'ligapokal', 'turnierpokal', 'rennpokal', 'ehrenteller', 'urkunde'] as const;
 export type TrophaeenArt = (typeof TROPHAEEN_ARTEN)[number];
 
 /** Wie ein Stück an einem Wandplatz ausstellbar ist (Entscheidung 2026-11-25). */
@@ -50,6 +50,7 @@ export const TROPHAEEN_FORM = {
   // Groß nur in der Königlichen Liga, wie alles von dort (vorläufig, abzunehmen).
   ligapokal: { grossAb: 'koeniglich', flach: false, wand: 'nein' },
   turnierpokal: { grossAb: 'regional', flach: false, wand: 'nein' },
+  rennpokal: { grossAb: 'regional', flach: false, wand: 'nein' },
   ehrenteller: { grossAb: 'koeniglich', flach: false, wand: 'auch' },
   urkunde: { grossAb: 'koeniglich', flach: true, wand: 'nein' },
 } as const satisfies Readonly<Record<TrophaeenArt, { readonly grossAb: Liga | 'immer'; readonly flach: boolean; readonly wand: Wandtauglich }>>;

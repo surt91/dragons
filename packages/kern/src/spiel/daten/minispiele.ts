@@ -84,6 +84,20 @@ export const SCHRITTMACHER = {
   ohne: { windschatten: false },
 } as const satisfies Readonly<Record<Schrittmacher, { readonly windschatten: boolean }>>;
 
+/**
+ * Format eines Rennens (C8, ADR 0042, Entscheidung Auftraggeber 2026-12-03):
+ * - `zeit`: gewöhnliches Zeitrennen mit Schrittmacher, Windschatten und Zeiten-Marken auf der Leiste.
+ * - `feld`: echtes Rennen der Rennmeisterschaft (Woche 11, Flug- und Bodenrennen) mit dem ganzen Feld gleichzeitig
+ *   im Bild, ohne Schrittmacher und ohne Windschatten (auch Sogflug wirkt nicht).
+ */
+export const RENN_FORMATE = ['zeit', 'feld'] as const;
+export type Rennformat = (typeof RENN_FORMATE)[number];
+
+export const RENNFORMAT = {
+  zeit: { name: 'Zeitrennen', schrittmacher: 'mit' as Schrittmacher },
+  feld: { name: 'Feldrennen', schrittmacher: 'ohne' as Schrittmacher },
+} as const satisfies Readonly<Record<Rennformat, { readonly name: string; readonly schrittmacher: Schrittmacher }>>;
+
 // ---------------------------------------------------------------- Zielschießen
 
 /** Bühne des Zielschießens in logischen Pixeln. */

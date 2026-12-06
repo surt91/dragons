@@ -10,6 +10,7 @@
  * - `naechsterFesttag(woche)`, `festtagVorschau(stand, anzahl)`, `festtageImJahr(jahr)`
  * - `veranstaltungenInWoche(woche)`, `kalenderVorschau(stand, wochen)`, `veranstaltung(id)`
  */
+import type { Rennformat } from './daten/minispiele.ts';
 import {
   ARTIKEL, DISZIPLIN, FESTTAGE, type FesttagDef, type Genus, LIGA_REIHENFOLGE, LIGEN, MEISTERSCHAFT,
   RENNKLASSE_REIHENFOLGE, RENNKLASSEN, STRECKENPROFILE, type Wettbewerbsmodus, ZIELBAHN_REIHENFOLGE, ZIELBAHNEN,
@@ -31,6 +32,8 @@ export interface Veranstaltung {
   /** Rennen: Flugrennen oder Bodenrennen (ADR 0017); beide auf derselben Strecke. */
   readonly rennklasse?: Rennklasse;
   readonly strecke?: Streckenprofil;
+  /** Rennen: Zeitrennen mit Schrittmacher oder Feldrennen zur Rennmeisterschaft (C8, ADR 0042). */
+  readonly rennformat?: Rennformat;
   /** Zielschießen: die Zielbahn des Festtags (`ZIELBAHNEN`). */
   readonly zielbahn?: Zielbahn;
   /** Optionale Kampfart (z. B. Übungskampf am Kampfring; sonst aus `WETTBEWERBSMODUS[modus]`). */
@@ -142,6 +145,7 @@ function baueFesttag(jahr: number, def: FesttagDef): Festtag {
             const k = RENNKLASSEN[rennklasse];
             veranstaltungen.push({
               ...gemeinsam, id: `${id}-${liga}-rennen${k.idZusatz}`, disziplin, modus: 'feld', rennklasse, strecke,
+              rennformat: istMeisterschaft ? 'feld' : 'zeit',
               name: `${grundnameVon(def, liga, disziplin, rennklasse)} (${STRECKENPROFILE[strecke].name})`,
             });
           }
@@ -309,4 +313,9 @@ export function zielbahnVon(v: Pick<Veranstaltung, 'id' | 'zielbahn'>): Zielbahn
 export function rennart(v: Pick<Veranstaltung, 'id' | 'strecke' | 'rennklasse'>): { readonly strecke: Streckenprofil; readonly rennklasse: Rennklasse } {
   if (!v.strecke || !v.rennklasse) throw new Spielfehler('keinRennen', `${v.id} ist kein Rennen.`);
   return { strecke: v.strecke, rennklasse: v.rennklasse };
+}
+
+/** Rennformat eines Rennens (C8, ADR 0042): Feldrennen an der Rennmeisterschaft, sonst Zeitrennen. */
+export function rennformatVon(v: Pick<Veranstaltung, 'rennformat'>): Rennformat {
+  return v.rennformat ?? 'zeit';
 }

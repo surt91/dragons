@@ -105,7 +105,7 @@ export const KATALOG = {
   anmelden: e('festtage', 'Anmelden', 'Du meldest einen Drachen für einen Start an. Die Startgebühr zahlst du dabei.'),
   selbstFuehren: e('festtage', 'Selbst führen', 'Einen Start je Festtag führst du selbst im Minispiel, den Ligakampf darfst du zusätzlich selbst kämpfen. Nur so stärkst du die Bindung. Die anderen Starts führt dein Personal.', ['assistenzmodus']),
   schau: e('festtage', 'Schau', 'Alle Arten und Mischlinge treten gemeinsam an. Reinrassige werden an ihrem Artstandard gemessen, Mischlinge am passendsten Standard.', ['standard']),
-  rennen: e('festtage', 'Rennen', 'Ein Wettlauf über eine Strecke, in der Luft oder am Boden. Je nach Strecke zählen andere Werte.', ['rennklasse']),
+  rennen: e('festtage', 'Rennen', 'Ein Wettlauf über eine Strecke, in der Luft oder am Boden. Je nach Strecke zählen andere Werte. Zur Rennmeisterschaft im Sommer startet das ganze Feld zugleich ohne Schrittmacher.', ['rennklasse', 'meisterschaft']),
   rennklasse: e('festtage', 'Rennklasse', 'Wer fliegt, startet im Flugrennen, alle anderen im Bodenrennen. Das entscheidet das Aussehen des Drachen, nicht seine Art.', ['bodenrennen']),
   bodenrennen: e('festtage', 'Bodenrennen', 'Das Rennen für Drachen, die nicht fliegen, auf derselben Strecke wie das Flugrennen. Am Boden zählen Kraft, Ausdauer und Panzer.', ['rennklasse', 'gastgestuet', 'bodentechnik']),
   gastgestuet: e('festtage', 'Gastgestüt', 'Gestüte aus dem Felsengrund laufen mit ihren Lindwürmern im Bodenrennen und stellen Lindwurm-Deckrüden. Gestüte der Wolkenterrasse stellen Himmelsdrachen-Deckrüden. In der Jahreswertung stehen sie nicht.', ['jahreswertung', 'lindwurm', 'himmelsdrache']),
@@ -144,7 +144,7 @@ export const KATALOG = {
   fuehrungsguete: e('festtage', 'Führungsgüte', 'Wie gut ein Start geführt war, von 0 bis 1. Gemessen wird an zwei Läufen mit demselben Drachen: sauber ohne Taktik und bestmöglich.', ['ausschlag']),
   assistenzmodus: e('festtage', 'Assistenzmodus', 'Du spielst kein Minispiel. Dein selbst geführter Start zählt wie eine mittlere Leistung, und die Bindung wächst trotzdem.'),
   ringvorfuehrung: e('festtage', 'Ringvorführung', 'Drücke im Takt, wenn ein Krallenabdruck die Marke erreicht; ein unruhiger Drache läuft ungleichmäßiger. Viermal wählst du, was du zeigst. Gut ist, was dein Drache kann und worauf der Richter achtet.'),
-  flugrennen: e('festtage', 'Flugrennen', 'Fliege durch alle Tore; ein verpasstes Tor kostet Strafzeit. Sprinten kostet Ausdauer, Thermik füllt sie auf. Im Windschatten des Schrittmachers sprintest du günstiger.'),
+  flugrennen: e('festtage', 'Flugrennen', 'Fliege durch alle Tore; ein verpasstes Tor kostet Strafzeit. Sprinten kostet Ausdauer, Thermik füllt sie auf. Im Zeitrennen zieht der Windschatten des Schrittmachers (im Feldrennen der Meisterschaft und in Proben gibt es keinen).'),
   schiessstand: e('festtage', 'Schießstand', 'Das Fadenkreuz zeigt, wo der Odem einschlägt; Wind und Entfernung sind schon eingerechnet. Halte zum Aufladen und lass los, wenn die Hand ruhig wird. Zu lang gehalten verpufft die Ladung.', ['zielbahn']),
   felspfad: e('festtage', 'Felspfad', 'Krieche durch alle Felstore; ein verfehltes kostet Strafzeit. Der Schnellstoß kostet Ausdauer, Sonnensteine füllen sie auf. In der Spur des Schrittmachers stößt du günstiger vor.'),
 

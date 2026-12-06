@@ -9,7 +9,7 @@ import {
   pruefeSelbstFuehren, pruefeStart, rassestandard, rennwert, schauIdealwert, setzeAssistenzmodus, setzeFuehrung,
   setzeGenotyp, stallDrachen, standardtreue, standardvergleich, startaussicht, startvorbereitung, veranstaltung,
   veranstaltungenInWoche, vergleicheAussehen, werteStartAus, veranstaltungFuer, phaenotypVon, type Leistungsattribut,
-  type Disziplin, DISZIPLINEN, P_SAUBER, alsLeistung, ergebnisBeiP, rennlauf, rennstrecke,
+  type Disziplin, DISZIPLINEN, P_SAUBER, alsLeistung, ergebnisBeiP, rennlauf, rennstrecke, rennformatVon, meisterschaftsWoche, trophaeen,
 } from '../../src/index.ts';
 import { erzeugeWildDrache } from '../../src/spiel/erzeugung.ts';
 import { standardErbgang } from '../../src/spiel/standard.ts';
@@ -982,5 +982,51 @@ describe('Leere Truhe: angeschriebenes Nenngeld (Dorfliga)', () => {
     const pleite: Spielstand = { ...s, gestuet: { ...s.gestuet, geld: 0, ruf: 30 } };
     expect(gestundeteGebuehr(pleite, regional)).toBe(0);
     expect(pruefeStart(pleite, regional.id, ids[0]!)).toMatch(/Nicht genug Geld/);
+  });
+});
+
+describe('Feldrennen zur Rennmeisterschaft (C8, ADR 0042)', () => {
+  it('Woche 11 (Rennmeisterschaft) ist ein Feldrennen ohne Schrittmacher in Flug- und Bodenrennen; alle anderen Termine sind Zeitrennen', () => {
+    const meisterWoche = meisterschaftsWoche('rennen');
+    for (const f of festtageImJahr(1)) {
+      for (const v of f.veranstaltungen.filter((x) => x.disziplin === 'rennen')) {
+        const erwartet = f.wocheImJahr === meisterWoche ? 'feld' : 'zeit';
+        expect(rennformatVon(v)).toBe(erwartet);
+        expect(rennstrecke(42, v).schrittmacher).toBe(erwartet === 'feld' ? 'ohne' : 'mit');
+      }
+    }
+  });
+
+  it('Was man sieht, wird gewertet: jeder Gegner im Feldrennen fliegt dieselbe Zeit wie in der Rangliste', () => {
+    const meisterWoche = meisterschaftsWoche('rennen') - 1; // 0-basiert im 1. Jahr (Woche 10)
+    const { s, ids } = rennstall(17);
+    const t = { ...s, woche: meisterWoche };
+    const flug = veranstaltungenInWoche(meisterWoche).find((x) => x.disziplin === 'rennen' && x.liga === 'dorf' && x.rennklasse === 'flug')!;
+    expect(rennformatVon(flug)).toBe('feld');
+
+    const { stand: nach, vorbereitung } = bereiteStartVor(t, flug.id, ids[0]!);
+    expect(vorbereitung.aufgabe.disziplin).toBe('rennen');
+    if (vorbereitung.aufgabe.disziplin !== 'rennen') throw new Error('Rennen erwartet');
+    expect(vorbereitung.aufgabe.rennformat).toBe('feld');
+    expect(vorbereitung.aufgabe.strecke.schrittmacher).toBe('ohne');
+    const gegnerFeld = vorbereitung.aufgabe.gegnerFeld!;
+    expect(gegnerFeld).toHaveLength(7);
+
+    const feld = gegnerfeld(t.zufall.seed, flug, OHNE_GRAD);
+    for (let i = 0; i < gegnerFeld.length; i++) {
+      const g = gegnerFeld[i]!;
+      const lauf = rennlauf.simuliere(
+        vorbereitung.aufgabe.strecke,
+        g.fahrwerte,
+        rennlauf.erzeugeGegnerPilot(vorbereitung.aufgabe.strecke, g.fahrwerte, g.fuehrung, g.seed),
+      );
+      expect(rennlauf.rennzeit(lauf)).toBe(feld[i]!.ergebnis);
+    }
+
+    // Sieg im Feldrennen bringt den eigenen Rennpokal (Einzelstück)
+    const sieg = werteStartAus(nach, vorbereitung.start.id, 1);
+    if (sieg.ergebnis.platz === 1) {
+      expect(trophaeen(sieg.stand).some((x) => x.art === 'rennpokal' && x.liga === 'dorf')).toBe(true);
+    }
   });
 });

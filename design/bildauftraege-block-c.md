@@ -17,4 +17,7 @@ Ersatz neben eigenem Bild).
 
 | Station (Zieldatei `<id>.webp`) | Darstellung | Ersatzbild bis dahin | Motiv |
 |---|---|---|---|
-| *(derzeit keine offenen Aufträge – die 8 Schlussstations-Bilder aus C1/C3 wurden am 2026-12-06 eingebaut)* | | | |
+| `glocke-mittag` | ganz | `glocke-kapelle` | A ruined castle chapel in quiet bright midday light; under a weathered oak beam in the right-centre hangs a green bronze bell without a clapper, covered in glittering white frost; through an arched opening onto the sunlit courtyard, a pale skeletal dragon lies dozing atop the crumbling outer wall in the distance with its skull resting on its claws. |
+| `glocke-heimweg` | ganz | `glocke-schlucht` | Sunlit grassy meadows just beyond the mouth of a narrow sandstone gorge; resting on a flat rock in the right-centre middle ground lies a heavy green-patinated bronze bell without a clapper, a few melting drops of frost glistening on its rim; warm afternoon light across the grass. |
+| `gruft-ruhe` | ganz | `gruft-begegnung` | A vast quiet vaulted stone crypt beneath castle ruins, completely free of frost now; a warm shaft of daylight slants down through a crack in the ceiling onto the flagstones; in the right-centre middle ground lies a small worn wooden ball resting on the stone floor. |
+| `gruft-epilog` | ganz | `gruft-begegnung` | An ancient stone vault chamber illuminated by warm candlelight; in the right-centre stands an elderly woman with grey hair in a simple woollen cloak with a black jackdaw perched on her shoulder, before a row of seven low stone pedestals and an empty stone dais; peaceful warm atmosphere. |

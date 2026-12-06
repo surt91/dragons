@@ -347,7 +347,7 @@ export const ABENTEUER = {
         passtZu: { wesen: ['gelassen', 'vorsichtig'] },
         wahl: [
           {
-            text: 'Den Reif mit warmem Atem lösen',
+            text: 'Reif mit warmem Atem lösen',
             ergebnis: {
               text: '{name} haucht das Eisen an, ruhig und gleichmäßig, wie Odila geraten hat. Tropfen für Tropfen gibt der Reif nach, und die Glocke sinkt schwer in deine Arme. Darunter liegt ein Stück Glockenspeise.',
               bindung: 2, gegenstand: 'glockenbronze', schliesstAb: true,
@@ -1938,7 +1938,7 @@ export const ABENTEUER = {
             },
           },
           {
-            text: 'Umkehren und erst die Bannstücke lösen',
+            text: 'Erst die Bannstücke lösen',
             voraussetzungen: [NICHT_ALLE_BANNSTUECKE],
             ergebnis: {
               text: 'Du legst {name} die Hand auf den Hals, und ihr steigt zurück ins Licht. Erst wenn die Bannstücke an der Werkbank gelöst sind, weicht der Frost, hat Odila gesagt.',
@@ -2029,7 +2029,7 @@ export const ABENTEUER = {
             },
           },
           {
-            text: 'Bei ihm wachen, bis er schläft',
+            text: 'Wachen, bis er schläft',
             ergebnis: {
               text: 'Ihr bleibt bei dem alten Wächter, bis sein letzter Atemzug wie ein Seufzer durch die Halle geht. Dann nimmst du die Holzkugel, die er {name} hingerollt hat.',
               bindung: 3, stimmung: 1, besonderesFundstueck: 'bannstueckHolzkugel', schliesstAb: true,
@@ -2052,18 +2052,18 @@ export const ABENTEUER = {
         passtZu: { wesen: ['gelassen', 'neugierig'] },
         wahl: [
           {
-            text: 'Die Bannstücke auf ihre Sockel legen',
+            text: 'Bannstücke auf die Sockel legen',
             voraussetzungen: [ALLE_BANNSTUECKE],
             ergebnis: {
-              text: 'Stück für Stück legst du die Bannstücke auf ihre Sockel, zuletzt die Holzkugel. Odila spricht leise die alten Worte der Drachenreiter zum Abschied, und ein warmer Luftzug geht durch die Halle. {name} legt sich neben das Podest, als hielte {er} Wache.',
+              text: 'Du legst die Bannstücke auf ihre Sockel, zuletzt die Holzkugel. Odila spricht die alten Abschiedsworte der Drachenreiter; ein warmer Luftzug geht durch die Halle, und {name} legt sich ruhig neben das Podest.',
               bindung: 3, stimmung: 2, brief: BRIEF_ODILA_ABSCHIED, schliesstAb: true,
             },
           },
           {
-            text: 'Die Holzkugel auf ihren Sockel legen',
+            text: 'Holzkugel auf den Sockel legen',
             voraussetzungen: [NICHT_ALLE_BANNSTUECKE],
             ergebnis: {
-              text: 'Du legst die Holzkugel auf den letzten Sockel. „Die anderen finden ihren Platz, wenn es so weit ist“, sagt Odila und spricht die alten Worte der Drachenreiter zum Abschied. {name} legt sich neben das Podest, als hielte {er} Wache.',
+              text: 'Du legst die Holzkugel auf den letzten Sockel. „Die anderen finden ihren Platz, wenn es so weit ist“, sagt Odila und spricht die alten Abschiedsworte. {name} legt sich ruhig neben das Podest.',
               bindung: 3, stimmung: 2, brief: BRIEF_ODILA_ABSCHIED, schliesstAb: true,
             },
           },

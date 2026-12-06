@@ -190,7 +190,7 @@ C10 ist zurückgestellt (Formate gemeinsam erarbeiten). C12: Epilog-Szene ja.*
   Brandung) und alle vier Schatzsuchen (Schlussschritt nach der Grabung); Glocke und Gruft bleiben für C4/C12. Alle 8
   Szenenbilder am 2026-12-06 eingebaut (`input/` → WebP + Manifest, Ersatzbilder entfernt); Proben mitten in Ketten
   siehe [Beobachtungen](beobachtungen/drachenleben-und-abenteuer.md).
-- [ ] **C4 · Glocke: erst sehen, später holen (Punkt 17).** *Entscheidung Auftraggeber 2026-12-03.* Kette
+- [x] **C4 · Glocke: erst sehen, später holen (Punkt 17).** *Entscheidung Auftraggeber 2026-12-03.* Kette
   `stummeGlocke` (`abenteuerketten.ts` ~Z. 220) und L4-Reihenfolge umbauen: Beim ersten Besuch sieht man die bereifte
   Glocke und den Fahlen, flieht aber **ohne** Glocke (kein Bannstück, kein neuer Raum). Odila (`odila`-Kette) erklärt
   Grauschwinge und was Bannstücke sind; erst danach (Voraussetzung: Odila-Station erlebt bzw. eigenes Gerücht) kommt
@@ -199,6 +199,7 @@ C10 ist zurückgestellt (Formate gemeinsam erarbeiten). C12: Epilog-Szene ja.*
   Hinweis auf die Chronistin). Abhängigkeiten zu den übrigen Bannstück-Ketten, Abenteuerbuch-Texten, dem Brief zur Tür
   und den Demo-Ständen (`lib/demo.ts`) nachziehen; nach E1 keine Migration nötig.
   🍌 **Nano Banana:** Szenenbild(er) für die neue Rückkehr-Station (und ggf. die geänderte erste Station).
+  *Erledigt 2026-12-06:* `glocke-kapelle` (Dohlen-Gießerzeichen) → `glocke-sichtung` (Flucht ohne Glocke, Gerücht `odila`) → erst nach `odila-stube` (`nachStationen`) folgen `glocke-mittag` → `glocke-schlucht` → Schlussstation `glocke-heimweg` (`bannstueckGlocke` + Gewölbe-Brief). Bildprompts in `bildauftraege-block-c.md`, Ersatzbilder bis dahin eingetragen.
 - [ ] **C5 · Plausibilität aller Abenteuer (Punkt 16).** *Entscheidung Auftraggeber 2026-12-03: alle prüfen, Liste
   vorlegen, dann umschreiben.* Bekannte Fälle: (a) `horn-geschenk` (Proviant-Wahl): Das Gerücht `glocke` entsteht aus
   einem Blick des Alten – stattdessen nachvollziehbar machen (z. B. legt der Alte etwas aus seinem Hort hin – ein
@@ -309,7 +310,7 @@ C10 ist zurückgestellt (Formate gemeinsam erarbeiten). C12: Epilog-Szene ja.*
     großer Schrift (die Schnittspalten-Logik `schnittkante.ts` prüfen). Texte nach `texte-und-hilfen.md`.
   - Reihenfolge: nach C9 (Kalender) bauen, damit das Brett gleich die neuen Meisterschaften zeigt.
 
-- [ ] **C12 · Grauschwinge vor den Bannstücken: Warnung, Flucht, beliebige Reihenfolge (Auftraggeber 2026-12-04).**
+- [x] **C12 · Grauschwinge vor den Bannstücken: Warnung, Flucht, beliebige Reihenfolge (Auftraggeber 2026-12-04).**
   *Entscheidung:* Der Spieler darf Grauschwinge schon vor allen Bannstücken stellen („Gerücht nachgehen“ zur Gruft
   bleibt nach Odila möglich). Dazu:
   1. **Warnung in der Rolle:** Geht man vor dem sechsten Bannstück zur Gruft, warnt die Szene erzählerisch (Odilas
@@ -335,6 +336,7 @@ C10 ist zurückgestellt (Formate gemeinsam erarbeiten). C12: Epilog-Szene ja.*
      (heute geschieht das nur im Brief). Vorher dem Auftraggeber vorlegen.
   Zusammen mit C4 (Glocke erst sehen, später holen) planen. 🍌 **Nano Banana** für Szenenbilder der neuen Wahlen/Flucht
   und ggf. des Epilogs.
+  *Erledigt 2026-12-06:* `GRAUSCHWINGE_STAERKE` (Tabelle 0..6: 88→46, Führung 0,90→0,58) + `GRAUSCHWINGE_ART_MASS` (alle 5 Arten inkl. Himmelsdrache ~75–85 % bei 6, ~15–20 % bei 5, 0 % bei 0–4); `textJe` + Flucht/Warnung in `gruft-abstieg`/`gruft-begegnung`, Schlussstation `gruft-ruhe` (Holzkugel) + Epilog `gruft-epilog` (Sockel + Odilas Abschiedsbrief), stimmige Texte bei beliebiger Reihenfolge; Bildprompts in `bildauftraege-block-c.md`.
 
 ## D · Bilder und Räume
 

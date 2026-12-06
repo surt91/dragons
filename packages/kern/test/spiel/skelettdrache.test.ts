@@ -223,7 +223,7 @@ describe('Skelettdrachen-Quest (Grauschwinge, ADR 0032, C4 & C12)', () => {
     const epilog = laufenderAusflug(gewonnen!);
     expect(epilog?.text).toContain('Noch trägt nicht jeder der sieben Sockel');
     // Wahl 1 ("Die Holzkugel auf ihren Sockel legen") ist offen, Wahl 0 ("Die Bannstücke auf ihre Sockel legen") gesperrt
-    expect(epilog?.wahl.some((w) => w.text.includes('Holzkugel auf ihren Sockel') && w.moeglich)).toBe(true);
+    expect(epilog?.wahl.some((w) => w.text.includes('Holzkugel auf den Sockel') && w.moeglich)).toBe(true);
     const ende = waehleImAusflug(gewonnen!, 1).stand;
     expect(grauschwingeZurRuhe(ende)).toBe(true);
   });

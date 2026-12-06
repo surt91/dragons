@@ -289,13 +289,10 @@ C10 ist zurückgestellt (Formate gemeinsam erarbeiten). C12: Epilog-Szene ja.*
   ist die Disziplin, Woche 11 heißt „Rosenfest“ und ist ein Kampfliga-Spieltag, das Kampfturnier läuft zur
   Wintersonnwende nach allen sieben Spieltagen; Meistertitel je Disziplin ein Jahr; Anschlagbrett und Kalender nennen
   die jeweilige Meisterschaft. Namen und Texte abzunehmen ([Beobachtungen](beobachtungen/wettbewerbe.md)).
-- [ ] **C10 · (zurückgestellt, Auftraggeber 2026-12-04: Konzepte gemeinsam erarbeiten) Besonderes Format für Schau- und Zielschieß-Meisterschaft (Nachtrag Auftraggeber 2026-12-03).**
-  *Entscheidung: ja, Vorschlag im Task.* Wie Kampfturnier (K.-o., Lebenspunkte) und echtes Rennen (C8) sollen auch die
-  Schau im Frühling und das Zielschießen im Herbst ein eigenes Meisterschafts-Format bekommen. Zuerst je zwei bis drei
-  Vorschläge mit Aufwand ausarbeiten und dem Auftraggeber zur Wahl vorlegen (Auswahldialog), z. B. Schau: Finalrunde der
-  besten Drachen nebeneinander im Ring, mehrere Richter, Vergleich Drache gegen Drache; Zielschießen: direktes Duell
-  bzw. K.-o.-Baum Schuss um Schuss, ein Stechen bei Gleichstand, wechselnde Bahn je Runde. Erst nach der Wahl ein ADR
-  und der Bau. Eigene Trophäen je Format wie in C8 (🍌 **Nano Banana**, falls neue Pokale gewählt werden).
+- [ ] **C10 · Besonderes Format für Schau- und Zielschieß-Meisterschaft ([ADR 0043](entscheidungen/0043-meisterschaftsformate-schau-und-zielschiessen.md), entschieden 2026-12-06).**
+  - **Schau (W5, Blütenfest):** Richtergremium (3 Richter gleichzeitig am Pult, 3 Tafeln, Mittelwert) + Finalring „Best in Show“ der Top 3 gleichzeitig im Ring; Vorrunde (Erscheinung + 2 Runden, Cut auf Top 3) + Finalkür (1–2 Runden) zählen zusammen. Eigene Trophäe je Liga: `ehrenrosette` (🍌 **Nano Banana**, 3 Bilder).
+  - **Zielschießen (W17, Herbstmarkt):** 3-Etappen-Ausscheidungsschießen: Etappe 1 = 2 Weitziele (8 → 5), Etappe 2 = 2 Tonkrüge (5 → 2), Etappe 3 Finale = großes Scheibenduell (0:0-Neustart, eigener Drache links, Gegner-Drache sichtbar rechts, große gemeinsame Scheibe in der Mitte, je 3 Schüsse abwechselnd bei gleichem Wind, markierte Brandflecken, Stechschuss nach Mittelpunkts-Abstand bei Gleichstand). Eigene Trophäe je Liga: `schuetzenpokal` (🍌 **Nano Banana**, 3 Bilder).
+  - Anschlagbrett-Formattext, Katalog, simulierter Spieler und Tests nachziehen.
 - [x] **C11 · Anschlagbrett neu gestalten, Meisterschaft hervorheben (Nachtrag Auftraggeber 2026-12-03).**
   *Entscheidung: Disziplinen über Reiter/Griffmulden wechselbar statt vier Plakate nebeneinander.*
   `AnschlagbrettFenster.svelte` (528 Zeilen; heute Liga-Reiter oben, Plakate je Disziplin nebeneinander, darunter

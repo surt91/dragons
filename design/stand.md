@@ -22,7 +22,6 @@ Alles in `main`, je mit ADR und Vorführstand: Trainingsplatz und Meistertechnik
 
 ## Liegt beim Auftraggeber
 
-- **C10:** Meisterschafts-Formate für Schau und Zielschießen gemeinsam erarbeiten (zurückgestellt 2026-12-04).
 - **Abnahme vor 1.0:** alle offenen Punkte aus Spieltest 2, die Bild-Abnahmen und die Sichtprüfung gebündelt in [Abnahme im Devserver](abnahme-1-0-devserver.md) und der lokalen Bildliste `packages/app/screenshots/abnahme-1-0/README.md` (ersetzt die Ordner vom 2026-11-16 und die frühere Spieltest-Checkliste).
 - **Abnahme vorläufiger Wahlen:** *(am 2026-11-28 vom Auftraggeber als 1.0-Stand abgenommen: ADRs 0022–0028, 0032–0035, Personal-Entwicklung Nr. 32, Gegner-Kraftleiste im Kampf sichtbar, 3-Anlässe-Begegnung der Rivalen, Bild-Feinschliff Phase 6 inkl. Prio 3; Feinjustierung nach Spieltest bleibt offen)*
 - **Spieltest:** Wertung der Minispiele, vor allem Zielschießen; die Punkte 7–12 des Spieltests vom 2026-11-13 (umgebaut, nicht abgenommen); Schwer mit Leistungs-Gründern aus der Werkstatt (Frage in [Spielgefühl und Balancing](beobachtungen/spielgefuehl-und-balancing.md)).

@@ -415,7 +415,7 @@ describe('Erreichbarkeit: keine Sackgasse, keine unerfüllbare Voraussetzung, ke
       }
       expect([...staende.keys()].filter((k) => !fertig.has(k)), id).toEqual([]);
     }
-  });
+  }, 120_000); // durchsucht alle erreichbaren Stände (allein etwa 13 s); unter voller Testlast reichen die 30 s nicht
 });
 
 // ---------------------------------------------------------------- Karte lesen

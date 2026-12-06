@@ -103,7 +103,7 @@ Quelle: Notizen des Auftraggebers vom 2026-12-05 (`notes_10_2.md`).
 
 ## K · Vereinfachen vor 1.0 (Gespräch vom 2026-12-06)
 
-Quelle: Gespräche mit dem Auftraggeber am 2026-12-06 über die offenen Beobachtungen und die Punkte „zur Abnahme“ (Bogen `packages/app/screenshots/zur-abnahme/README.md`, lokal). Alles kommt vor 1.0. K7 und K8 kamen am 2026-12-07 dazu und laufen am Ende des Blocks, wenn der übrige Code für 1.0 steht.
+Quelle: Gespräche mit dem Auftraggeber am 2026-12-06 über die offenen Beobachtungen und die Punkte „zur Abnahme“ (Bogen `packages/app/screenshots/zur-abnahme/README.md`, lokal). Alles kommt vor 1.0. K7 und K8 kamen am 2026-12-07 dazu und laufen am Ende des Blocks, wenn der übrige Code für 1.0 steht; K9 und K10 (ebenfalls 2026-12-07) kommen davor.
 
 - [ ] **K1 · Schwierigkeitsgrad „Schwer“ streichen.** *Auftraggeber 2026-12-06: „wir streichen schwer“.* Es bleiben Normal (`ausgewogen`) und Sandbox.
   - `Schwierigkeit` in `kern/spiel/typen.ts` verliert `'schwer'`; der Compiler zeigt alle Stellen (Gründungspunkte `GRUENDUNG_JE_GRAD`, Stellwerte der Grade aus F13, Gründen-Fenster, Gründungsurkunde, Menü, Spielstand-Paket und Import).
@@ -146,3 +146,13 @@ Quelle: Gespräche mit dem Auftraggeber am 2026-12-06 über die offenen Beobacht
   - Bekannte Kandidaten aus [Technik-Hinweise, Leistung](beobachtungen/technik-hinweise.md#leistung): Hauptchunk über 500 kB (Fenster und Vorführstände nachladen), `ctx.font` je Bild im Rennen, Zuchtbuch/Paarungsbuch nach dem Vorrechnen, Kauen an der Boxtür; außerdem Vorladen der Stufe 2 auf mobilen Daten ([Technik und Pflege](beobachtungen/technik-und-pflege.md)).
   - Umsetzen nur, was die Messung als teuer zeigt und mit wenig Umbau geht; Größeres als Beobachtung mit Messwert eintragen. Je Änderung Vorher/Nachher mit demselben Lauf, Ergebnisse in `technik-hinweise.md` (Abschnitt Leistung).
   - Darstellung bleibt pixelgleich, wo nichts Sichtbares gemeint ist (`werkzeuge/leistung/pixelgleich.mjs`).
+- [ ] **K9 · Proben mitten in einer Kette: eine Station, die den Tag rund abschließt.** *Auftraggeber 2026-12-07:* „ja gerne eine Station, die es rund abschließt“.
+  - Betroffen: `horn-windscharte` (Wilddrachenhorn), `reiter-keller` (Drachenreiter, bringt den Plan der Burg), `krone-klamm` (Nebelkrone, bringt die Sternkarte). Heute endet der besondere Tag mit dem Ergebnis der Probe.
+  - Nach der Probe folgt am selben Tag eine kurze Station ohne neue Wahl von Gewicht: Rückweg, Blick auf das Gefundene, ein Satz, der zur nächsten Station zieht. Je Ausgang der Probe (gelungen / misslungen) passend. Als Daten der Kette, nach dem Muster, mit dem C3 Kettenenden und den Netzdieb umgebaut hat; keine neue Fallunterscheidung.
+  - Bilder: vorhandene Szenenbilder des Ziels nutzen, wo sie passen; fehlt eines, ein neues Szenenbild 🍌 (1500 × 1000, WebP).
+  - Durchspieltest des Horn-Abenteuers anpassen; Texte nach `design/oberflaeche/texte-und-hilfen.md`.
+- [ ] **K10 · Abenteuer: die drei offenen Logikpunkte aus C5/C7 beheben.** *Auftraggeber 2026-12-07:* „die noch offenen Punkte sollten behoben werden. Plane die Änderungen und neuen Bilder ein.“
+  - `glocke-sichtung`: Nach `GRAUSCHWINGE_RUHT` ein zweites Szenenbild ohne Skelettdrachen, die Mauer mit Amseln, wie der Text (`textJe`) es schon sagt 🍌. Bildwahl je Zustand als Daten der Szene.
+  - `laterne-licht`, Wahl 2: eigene Kulisse für die Probe statt der Ranken-Kulisse (eine Laterne, die angezündet wird, statt Dornenranken) 🍌 bzw. 🖥️ je nach Bildart (Minispiel-Kulisse 1920 × 1080, WebP). Nach K3, weil die Ranken-Kulisse dort umgebaut wird.
+  - Odila: Wer sie über `bergsee-einsiedelei` vor `ruinen-dohlen`/`horn-geschenk` besucht, bekommt das Gerücht `glocke` gleich dort, wo sie davon erzählt.
+  - Die Texte der 24 behobenen Lücken hat der Auftraggeber noch nicht geprüft (liegt bei ihm).

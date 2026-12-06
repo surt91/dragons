@@ -32,5 +32,6 @@ Für die Hauptsitzung. Unteragenten mergen, prüfen voll und pushen nie. Ausgabe
 
 1. Taskliste: Tasks abhaken; ist ein Block fertig, im Index vermerken; ist alles erledigt, die Liste löschen.
 2. Offenes nach `design/beobachtungen/` (Datei des Themas), Entscheidungen in ein ADR.
-3. `design/stand.md` nach den Regeln für Arbeitsdokumente in `AGENTS.md`: Eintrag unter „Gerade in Arbeit“ streichen, „Hier weitermachen“ aktualisieren, Erledigtes löschen statt aufzählen. Unter 4 KB bleiben (`wc -c design/stand.md`).
-4. Als `docs: …` committen und mit pushen.
+3. **Doku-Abgleich:** Was der Abschnitt (oder sein ADR) streicht, umbenennt oder ändert, in `design/systeme/`, `design/oberflaeche/`, den Paket-READMEs, den `AGENTS.md` und den Code-Kommentaren suchen (`grep -rn` nach den alten Begriffen und Bezeichnern) und nachziehen. Beobachtungen des Themas, die der Abschnitt erledigt oder überholt, ins Archiv. Veraltete Doku führt jede spätere Sitzung in die Irre (K11, 2026-12-07).
+4. `design/stand.md` nach den Regeln für Arbeitsdokumente in `AGENTS.md`: Eintrag unter „Gerade in Arbeit“ streichen, „Hier weitermachen“ aktualisieren, Erledigtes löschen statt aufzählen. Unter 4 KB bleiben (`wc -c design/stand.md`).
+5. Als `docs: …` committen und mit pushen.

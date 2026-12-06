@@ -6,7 +6,7 @@ Stand: 2026-12-06. Kern-1.0, Phase 6, die Notizen 10 (Blöcke E, A, B, C, D), Bl
 
 ## Gerade in Arbeit
 
-- *(nichts)*
+- **K11 Doku-Abgleich** (Hauptsitzung, Unteragenten nacheinander): `design/systeme/`, `design/oberflaeche/`, Paket-READMEs, `AGENTS.md`, Code-Kommentare, `design/beobachtungen/`. Kein Code-Verhalten.
 
 ## Hier weitermachen
 

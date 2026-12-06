@@ -68,7 +68,8 @@ Gleiche Regeln wie in der [Taskliste Notizen 10](taskliste-notes-10.md): Entsche
 
 ## I · Minispiele (Abschnitt 10)
 
-- [ ] **I1 · Bessere Tore im Flugrennen.** Die Tore sind heute im Canvas gezeichnete Wimpelstangen (`minispiele/rennen/zeichnen.ts`). Als gemalte Bildteile im Stil der Parallax-Ebenen umsetzen: Pfosten mit Wimpel, Zustand durchflogen oder verfehlt. 🍌 oder 🖥️ je nach Probe, freigestellt. Abstimmen mit C8 (echtes Rennen mit Feld).
+- [x] **I1 · Bessere Tore im Flugrennen.** Die Tore sind heute im Canvas gezeichnete Wimpelstangen (`minispiele/rennen/zeichnen.ts`). Als gemalte Bildteile im Stil der Parallax-Ebenen umsetzen: Pfosten mit Wimpel, Zustand durchflogen oder verfehlt. 🍌 oder 🖥️ je nach Probe, freigestellt. Abstimmen mit C8 (echtes Rennen mit Feld).
+  *Erledigt 2026-12-06:* 3 deckungsgleiche gemalte Wimpelpfosten im Papiertheater-Stil (`minispiele/flug-tor-offen`, `flug-tor-durch`, `flug-tor-verfehlt`, je 5 KB via `schaustuecke.py`) in `minispiele/rennen/zeichnen.ts` eingebunden (oberer & gespiegelter unterer Pfosten, Zustandswechsel beim Durchflug/Verfehlen, leichter Wind-Schwung).
 - [ ] **I2 · Brainstorming: Bodenrennen ohne Tore.** *Auftraggeber 2026-12-04: andere Mechanik ohne Tore, noch zu brainstormen.* Mit dem Auftraggeber besprechen, dann ein ADR. Ideen als Gesprächsgrundlage:
   - (a) Trittsicherheit im Takt auf wechselndem Untergrund (Geröll, Matsch, Fels)
   - (b) Linienwahl auf zwei bis drei Spuren am Hang mit Hindernissen

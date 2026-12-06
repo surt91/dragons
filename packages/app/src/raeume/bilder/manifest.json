@@ -4302,6 +4302,63 @@
     "quelle": "werkzeuge/comfyui/qwen.py: flug-huegel-mittel s23/s33 (nahtlos kachelbar)",
     "vorladen": "bedarf"
   },
+  "minispiele/flug-tor-durch": {
+    "datei": "minispiele/flug-tor-durch.webp",
+    "art": "sprite",
+    "breite": 149,
+    "hoehe": 260,
+    "fuss": [
+      0.0638,
+      1.0
+    ],
+    "stand": [
+      0.0,
+      0.1342
+    ],
+    "schwerpunkt": [
+      0.286,
+      0.3515
+    ],
+    "quelle": "werkzeuge/raeume/schaustuecke.py: flug-tor-durch s4-s3"
+  },
+  "minispiele/flug-tor-offen": {
+    "datei": "minispiele/flug-tor-offen.webp",
+    "art": "sprite",
+    "breite": 149,
+    "hoehe": 260,
+    "fuss": [
+      0.0638,
+      1.0
+    ],
+    "stand": [
+      0.0,
+      0.1342
+    ],
+    "schwerpunkt": [
+      0.2875,
+      0.3496
+    ],
+    "quelle": "werkzeuge/raeume/schaustuecke.py: flug-tor-offen s4"
+  },
+  "minispiele/flug-tor-verfehlt": {
+    "datei": "minispiele/flug-tor-verfehlt.webp",
+    "art": "sprite",
+    "breite": 149,
+    "hoehe": 260,
+    "fuss": [
+      0.0638,
+      1.0
+    ],
+    "stand": [
+      0.0,
+      0.1342
+    ],
+    "schwerpunkt": [
+      0.2864,
+      0.3506
+    ],
+    "quelle": "werkzeuge/raeume/schaustuecke.py: flug-tor-verfehlt s4-s3"
+  },
   "minispiele/flug-wiese-nah": {
     "datei": "minispiele/flug-wiese-nah.webp",
     "art": "sprite",

@@ -1,0 +1,34 @@
+{
+  "stueck": "flug-tor-offen",
+  "schluessel": "minispiele/flug-tor-offen",
+  "seed": 4,
+  "stem": "s4",
+  "groesse": [
+    896,
+    1456
+  ],
+  "kamera": "wandstueck",
+  "basis": null,
+  "stil": "papier-federaquarell",
+  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+  "prompt": "A single object drawn as a hand-coloured pen drawing like a naturalist's study: firm, lively line work in warm brown ink with fine parallel hatching in the shadows, washed over with transparent watercolour in natural colours so that the ink lines show through everywhere, on cream paper that is left open for the lights. Metal is described with ink hatching and a few light washes, its highlights left as bare paper; no opaque paint, no smooth digital shading, no glossy photographic reflections, no white border or white outline around it. Seen straight from the front, flat, not rotated, like a picture hanging on a wall. Lit softly from the upper left. Only this single object, isolated on plain cream paper, nothing else: no wall, no nail, no shadow. Centered, filling most of the image with a small margin. A single upright turned wooden race-gate post with a round gilded brass finial ball at the very bottom end, a straight slender dark-oak pole rising straight up, and a long triangular cloth pennant flag in warm terracotta and ochre-gold fluttering cleanly to the right from the top of the pole. Straight vertical post on the left third of the image, pennant streaming horizontally to the right. It carries no letters, numbers, symbols or writing of any kind.",
+  "dauer": 6.1,
+  "werkzeug": "werkzeuge/raeume/schaustuecke.py",
+  "freistellen": {
+    "prompt": "Keep the wooden flag post with pennant exactly as it is, with all its parts, colours and lines. Paint everything else in the picture – the background, the paper, the ground and any shadow – in one flat, uniform pure green colour (#00FF00) without any texture, lines or shading. Nothing else changes.",
+    "seed": 3,
+    "farbe": "gruen",
+    "loecher": "klein",
+    "werkzeug": "werkzeuge/raeume/freistellen.py"
+  },
+  "freigestellt": [
+    705,
+    1232
+  ],
+  "geliefert": "2026-12-06 11:29",
+  "lieferung": {
+    "kante": 260,
+    "guete": 82,
+    "alpha": 90
+  }
+}

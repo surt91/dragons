@@ -89,6 +89,13 @@ const FLUG_EBENEN = {
   wiese: { bild: 'minispiele/flug-wiese-nah' as BildId, faktor: 0.85, y: 435, b: 1280, h: 105 },
 } as const;
 
+/** Gemalte Wimpelpfosten für Flugrennen-Tore je Zustand (I1, Papiertheater-Stil). */
+const FLUG_TORE = {
+  offen: 'minispiele/flug-tor-offen' as BildId,
+  durch: 'minispiele/flug-tor-durch' as BildId,
+  verpasst: 'minispiele/flug-tor-verfehlt' as BildId,
+} as const;
+
 function kachelEbene(ctx: CanvasRenderingContext2D, img: HTMLImageElement, versatz: number, y: number, b: number, h: number): void {
   const x0 = -(((versatz % b) + b) % b);
   for (let x = x0; x < BREITE; x += b) ctx.drawImage(img, x, y, b, h);
@@ -220,8 +227,32 @@ function thermiken(ctx: CanvasRenderingContext2D, b: RennBild, kameraX: number):
   }
 }
 
+type TorZustand = 'offen' | 'durch' | 'verpasst';
+
 /** Wimpelstange eines Tors im Flugrennen (`richtung` −1 nach oben, 1 nach unten). */
-function wimpel(ctx: CanvasRenderingContext2D, b: RennBild, x: number, y0: number, richtung: -1 | 1, naechstes: boolean, i: number): void {
+function wimpel(ctx: CanvasRenderingContext2D, b: RennBild, x: number, y0: number, richtung: -1 | 1, naechstes: boolean, i: number, zustand: TorZustand): void {
+  const img = kulissenBild(FLUG_TORE[zustand]);
+  // Alle drei Zustandsbilder frühzeitig anstoßen, damit der Wechsel beim Durchflug verzögerungsfrei ist
+  if (zustand === 'offen') {
+    kulissenBild(FLUG_TORE.durch);
+    kulissenBild(FLUG_TORE.verpasst);
+  }
+  if (img) {
+    const h = naechstes ? 86 : 78;
+    const w = (h * img.naturalWidth) / img.naturalHeight;
+    const stabVersatz = w * 0.09;
+    const wehen = b.bewegung ? Math.sin(b.zeit * 5 + i) * 0.025 : 0;
+    ctx.save();
+    ctx.translate(x, y0);
+    if (richtung === 1) ctx.scale(1, -1);
+    if (wehen) ctx.rotate(wehen);
+    ctx.globalAlpha = zustand === 'verpasst' ? 0.72 : naechstes ? 1 : 0.9;
+    ctx.drawImage(img, -stabVersatz, -h + 5, w, h);
+    ctx.restore();
+    return;
+  }
+
+  // Rückfall, solange die gemalten Torpfosten noch nachladen
   const y1 = y0 + richtung * 64;
   ctx.strokeStyle = '#6b4a2b';
   ctx.lineWidth = 6;
@@ -235,7 +266,7 @@ function wimpel(ctx: CanvasRenderingContext2D, b: RennBild, x: number, y0: numbe
   ctx.arc(x, y0, 6, 0, Math.PI * 2);
   ctx.fill();
   const wehen = b.bewegung ? Math.sin(b.zeit * 6 + i) * 3 : 0;
-  ctx.fillStyle = naechstes ? '#a8401c' : '#b98a5e';
+  ctx.fillStyle = zustand === 'durch' ? '#4a7a2c' : zustand === 'verpasst' ? '#8c3b36' : naechstes ? '#a8401c' : '#b98a5e';
   ctx.beginPath();
   const fy = y1 + (richtung === -1 ? 0 : -22);
   ctx.moveTo(x + 3, fy);
@@ -250,7 +281,7 @@ function wimpel(ctx: CanvasRenderingContext2D, b: RennBild, x: number, y0: numbe
 interface Zeichner {
   hintergrund(ctx: CanvasRenderingContext2D, b: RennBild, kameraX: number): void;
   rast(ctx: CanvasRenderingContext2D, b: RennBild, kameraX: number): void;
-  pfosten(ctx: CanvasRenderingContext2D, b: RennBild, x: number, y: number, richtung: -1 | 1, naechstes: boolean, i: number): void;
+  pfosten(ctx: CanvasRenderingContext2D, b: RennBild, x: number, y: number, richtung: -1 | 1, naechstes: boolean, i: number, zustand: TorZustand): void;
 }
 
 const fels = (b: RennBild): FelsBild => ({ breite: BREITE, hoehe: HOEHE, s: S, zeit: b.zeit, bewegung: b.bewegung });
@@ -297,11 +328,12 @@ function tore(ctx: CanvasRenderingContext2D, b: RennBild, kameraX: number): void
     }
 
     // Pfosten (Wimpelstangen bzw. Felsbrocken)
-    ZEICHNER[b.rennklasse].pfosten(ctx, b, x, oben, -1, naechstes, i);
-    ZEICHNER[b.rennklasse].pfosten(ctx, b, x, unten, 1, naechstes, i);
+    const torZustand: TorZustand = ergebnis ?? 'offen';
+    ZEICHNER[b.rennklasse].pfosten(ctx, b, x, oben, -1, naechstes, i, torZustand);
+    ZEICHNER[b.rennklasse].pfosten(ctx, b, x, unten, 1, naechstes, i, torZustand);
 
     // Nummer bzw. Ergebnis als Zeichen
-    const beschriftungY = oben - 76;
+    const beschriftungY = oben - 86;
     ctx.font = '700 15px "Atkinson Hyperlegible Next Variable", sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'bottom';

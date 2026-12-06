@@ -1,0 +1,34 @@
+{
+  "stueck": "flug-tor-durch",
+  "schluessel": "minispiele/flug-tor-durch",
+  "seed": 3,
+  "stem": "s4-s3",
+  "groesse": [
+    896,
+    1456
+  ],
+  "kamera": "wandstueck",
+  "basis": "flug-tor-offen:s4",
+  "stil": "papier-federaquarell",
+  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+  "prompt": "Change only the colour of the pennant flag on the wooden post: the cloth pennant flag is now fresh bright moss-green with a golden trim and a soft warm glow around the brass ball. Keep its shape, every part, the outline, the size and position, the lines and the paper exactly the same. Same hand-coloured pen drawing: warm brown ink line work with fine hatching, transparent watercolour washes and cream paper left open for the lights; no opaque paint, no smooth digital shading, no white borders or white outlines around anything.",
+  "dauer": 8.1,
+  "werkzeug": "werkzeuge/raeume/schaustuecke.py",
+  "freistellen": {
+    "prompt": "Keep the wooden flag post with pennant exactly as it is, with all its parts, colours and lines. Paint everything else in the picture – the background, the paper, the ground and any shadow – in one flat, uniform pure magenta colour (#FF00FF) without any texture, lines or shading. Nothing else changes.",
+    "seed": 3,
+    "farbe": "magenta",
+    "loecher": "klein",
+    "werkzeug": "werkzeuge/raeume/freistellen.py"
+  },
+  "freigestellt": [
+    706,
+    1236
+  ],
+  "geliefert": "2026-12-06 11:29",
+  "lieferung": {
+    "kante": 260,
+    "guete": 82,
+    "alpha": 90
+  }
+}

@@ -4360,10 +4360,8 @@
     "art": "sprite",
     "breite": 1920,
     "hoehe": 260,
-    "quelle": "werkzeuge/raeume/boden_parallax.py: boden-grate-fern s42/s52 (nahtlos kachelbar)",
-    "vorladen": "bedarf",
     "fuss": [
-      0.5,
+      0.4997,
       1.0
     ],
     "stand": [
@@ -4371,19 +4369,19 @@
       1.0
     ],
     "schwerpunkt": [
-      0.5,
-      0.6
-    ]
+      0.4894,
+      0.6013
+    ],
+    "quelle": "werkzeuge/raeume/boden_parallax.py: boden-grate-fern s42/s52 (nahtlos kachelbar)",
+    "vorladen": "bedarf"
   },
   "minispiele/boden-hang": {
     "datei": "minispiele/boden-hang.webp",
     "art": "sprite",
     "breite": 1920,
     "hoehe": 640,
-    "quelle": "werkzeuge/raeume/boden_parallax.py: boden-hang s43/s53 (nahtlos kachelbar)",
-    "vorladen": "bedarf",
     "fuss": [
-      0.5,
+      0.4997,
       1.0
     ],
     "stand": [
@@ -4391,9 +4389,11 @@
       1.0
     ],
     "schwerpunkt": [
-      0.5,
-      0.6
-    ]
+      0.4955,
+      0.5302
+    ],
+    "quelle": "werkzeuge/raeume/boden_parallax.py: boden-hang s43/s53 (nahtlos kachelbar)",
+    "vorladen": "bedarf"
   },
   "minispiele/boden-himmel": {
     "datei": "minispiele/boden-himmel.webp",
@@ -4408,10 +4408,8 @@
     "art": "sprite",
     "breite": 1920,
     "hoehe": 140,
-    "quelle": "werkzeuge/raeume/boden_parallax.py: boden-rand-nah s44/s54 (nahtlos kachelbar)",
-    "vorladen": "bedarf",
     "fuss": [
-      0.5,
+      0.4997,
       1.0
     ],
     "stand": [
@@ -4419,9 +4417,11 @@
       1.0
     ],
     "schwerpunkt": [
-      0.5,
-      0.6
-    ]
+      0.4992,
+      0.6465
+    ],
+    "quelle": "werkzeuge/raeume/boden_parallax.py: boden-rand-nah s44/s54 (nahtlos kachelbar)",
+    "vorladen": "bedarf"
   },
   "minispiele/boden-sonnenstein": {
     "datei": "minispiele/boden-sonnenstein.webp",
@@ -7446,6 +7446,96 @@
     "breite": 371,
     "hoehe": 620
   },
+  "trophaeenzimmer/trophaee-ehrenrosette-dorf": {
+    "datei": "trophaeenzimmer/trophaee-ehrenrosette-dorf.webp",
+    "art": "sprite",
+    "breite": 335,
+    "hoehe": 600,
+    "fuss": [
+      0.503,
+      0.9967
+    ],
+    "stand": [
+      0.1612,
+      0.8448
+    ],
+    "schwerpunkt": [
+      0.4996,
+      0.4632
+    ],
+    "quelle": "image-generator (Nano Banana): ehrenrosette-dorf",
+    "schattenVersatz": [
+      43,
+      578
+    ],
+    "schatten": "trophaeenzimmer/trophaee-ehrenrosette-dorf-schatten"
+  },
+  "trophaeenzimmer/trophaee-ehrenrosette-dorf-schatten": {
+    "datei": "trophaeenzimmer/trophaee-ehrenrosette-dorf-schatten.webp",
+    "art": "schatten",
+    "breite": 408,
+    "hoehe": 134
+  },
+  "trophaeenzimmer/trophaee-ehrenrosette-koeniglich": {
+    "datei": "trophaeenzimmer/trophaee-ehrenrosette-koeniglich.webp",
+    "art": "sprite",
+    "breite": 268,
+    "hoehe": 600,
+    "fuss": [
+      0.5,
+      0.9983
+    ],
+    "stand": [
+      0.0037,
+      0.9963
+    ],
+    "schwerpunkt": [
+      0.4998,
+      0.5386
+    ],
+    "quelle": "image-generator (Nano Banana): ehrenrosette-koeniglich",
+    "schattenVersatz": [
+      -9,
+      576
+    ],
+    "schatten": "trophaeenzimmer/trophaee-ehrenrosette-koeniglich-schatten"
+  },
+  "trophaeenzimmer/trophaee-ehrenrosette-koeniglich-schatten": {
+    "datei": "trophaeenzimmer/trophaee-ehrenrosette-koeniglich-schatten.webp",
+    "art": "schatten",
+    "breite": 376,
+    "hoehe": 136
+  },
+  "trophaeenzimmer/trophaee-ehrenrosette-regional": {
+    "datei": "trophaeenzimmer/trophaee-ehrenrosette-regional.webp",
+    "art": "sprite",
+    "breite": 395,
+    "hoehe": 600,
+    "fuss": [
+      0.5,
+      0.9983
+    ],
+    "stand": [
+      0.1013,
+      0.9089
+    ],
+    "schwerpunkt": [
+      0.4947,
+      0.4454
+    ],
+    "quelle": "image-generator (Nano Banana): ehrenrosette-regional",
+    "schattenVersatz": [
+      20,
+      572
+    ],
+    "schatten": "trophaeenzimmer/trophaee-ehrenrosette-regional-schatten"
+  },
+  "trophaeenzimmer/trophaee-ehrenrosette-regional-schatten": {
+    "datei": "trophaeenzimmer/trophaee-ehrenrosette-regional-schatten.webp",
+    "art": "schatten",
+    "breite": 450,
+    "hoehe": 141
+  },
   "trophaeenzimmer/trophaee-ehrenteller": {
     "datei": "trophaeenzimmer/trophaee-ehrenteller.webp",
     "art": "sprite",
@@ -8063,6 +8153,96 @@
     "art": "schatten",
     "breite": 562,
     "hoehe": 662
+  },
+  "trophaeenzimmer/trophaee-schuetzenpokal-dorf": {
+    "datei": "trophaeenzimmer/trophaee-schuetzenpokal-dorf.webp",
+    "art": "sprite",
+    "breite": 505,
+    "hoehe": 600,
+    "fuss": [
+      0.499,
+      0.9983
+    ],
+    "stand": [
+      0.2178,
+      0.7842
+    ],
+    "schwerpunkt": [
+      0.5011,
+      0.41
+    ],
+    "quelle": "image-generator (Nano Banana): schuetzenpokal-dorf",
+    "schattenVersatz": [
+      92,
+      575
+    ],
+    "schatten": "trophaeenzimmer/trophaee-schuetzenpokal-dorf-schatten"
+  },
+  "trophaeenzimmer/trophaee-schuetzenpokal-dorf-schatten": {
+    "datei": "trophaeenzimmer/trophaee-schuetzenpokal-dorf-schatten.webp",
+    "art": "schatten",
+    "breite": 538,
+    "hoehe": 138
+  },
+  "trophaeenzimmer/trophaee-schuetzenpokal-koeniglich": {
+    "datei": "trophaeenzimmer/trophaee-schuetzenpokal-koeniglich.webp",
+    "art": "sprite",
+    "breite": 421,
+    "hoehe": 600,
+    "fuss": [
+      0.4988,
+      0.9983
+    ],
+    "stand": [
+      0.2185,
+      0.7815
+    ],
+    "schwerpunkt": [
+      0.499,
+      0.5164
+    ],
+    "quelle": "image-generator (Nano Banana): schuetzenpokal-koeniglich",
+    "schattenVersatz": [
+      82,
+      578
+    ],
+    "schatten": "trophaeenzimmer/trophaee-schuetzenpokal-koeniglich-schatten"
+  },
+  "trophaeenzimmer/trophaee-schuetzenpokal-koeniglich-schatten": {
+    "datei": "trophaeenzimmer/trophaee-schuetzenpokal-koeniglich-schatten.webp",
+    "art": "schatten",
+    "breite": 458,
+    "hoehe": 134
+  },
+  "trophaeenzimmer/trophaee-schuetzenpokal-regional": {
+    "datei": "trophaeenzimmer/trophaee-schuetzenpokal-regional.webp",
+    "art": "sprite",
+    "breite": 431,
+    "hoehe": 600,
+    "fuss": [
+      0.5023,
+      0.9983
+    ],
+    "stand": [
+      0.2645,
+      0.7401
+    ],
+    "schwerpunkt": [
+      0.4994,
+      0.4453
+    ],
+    "quelle": "image-generator (Nano Banana): schuetzenpokal-regional",
+    "schattenVersatz": [
+      94,
+      580
+    ],
+    "schatten": "trophaeenzimmer/trophaee-schuetzenpokal-regional-schatten"
+  },
+  "trophaeenzimmer/trophaee-schuetzenpokal-regional-schatten": {
+    "datei": "trophaeenzimmer/trophaee-schuetzenpokal-regional-schatten.webp",
+    "art": "schatten",
+    "breite": 458,
+    "hoehe": 131
   },
   "trophaeenzimmer/trophaee-turnierpokal-dorf": {
     "datei": "trophaeenzimmer/trophaee-turnierpokal-dorf.webp",

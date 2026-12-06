@@ -1,0 +1,21 @@
+{
+  "stueck": "schuetzenpokal-dorf",
+  "schluessel": "trophaeenzimmer/trophaee-schuetzenpokal-dorf",
+  "groesse": [
+    896,
+    1200
+  ],
+  "stil": "papier-federaquarell",
+  "modell": "nano-banana (image-generator)",
+  "werkzeug": "image-generator + freistellung/schatten",
+  "freigestellt": [
+    684,
+    812
+  ],
+  "geliefert": "2026-12-06 19:52",
+  "lieferung": {
+    "kante": 600,
+    "guete": 82,
+    "alpha": 90
+  }
+}

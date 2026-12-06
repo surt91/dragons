@@ -6,7 +6,7 @@ Stand: 2026-12-06 (Block C der Notizen 10 vollständig auf `main`, geprüft und 
 
 ## Gerade in Arbeit
 
-- *(nichts offen – C10 vollständig auf `main`, geprüft und gepusht: ADR 0043, Schau-Meisterschaft mit Richtergremium/Finalring & `ehrenrosette`, Zielschieß-Meisterschaft mit 3-Etappen-Ausscheidung/Scheibenduell & `schuetzenpokal`; 6 Nano-Banana-Trophäenbilder noch offen)*
+- *(nichts offen – C10 inkl. aller 6 Nano-Banana-Trophäenbilder sowie H1, G1, G2, G4, F1, F2 auf `main`, geprüft und gepusht)*
 
 
 ## Hier weitermachen

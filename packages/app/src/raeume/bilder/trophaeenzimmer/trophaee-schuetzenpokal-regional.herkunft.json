@@ -1,0 +1,21 @@
+{
+  "stueck": "schuetzenpokal-regional",
+  "schluessel": "trophaeenzimmer/trophaee-schuetzenpokal-regional",
+  "groesse": [
+    896,
+    1200
+  ],
+  "stil": "papier-federaquarell",
+  "modell": "nano-banana (image-generator)",
+  "werkzeug": "image-generator + freistellung/schatten",
+  "freigestellt": [
+    755,
+    1050
+  ],
+  "geliefert": "2026-12-06 19:52",
+  "lieferung": {
+    "kante": 600,
+    "guete": 82,
+    "alpha": 90
+  }
+}

@@ -66,14 +66,8 @@ export function trophaeenBild(t: Trophaee): BildId | null {
     case 'meisterpokal': return `${TROPHAEEN_ORDNER}${t.liga === null ? 'meisterpokal' : MEISTERPOKAL_BILD[t.liga](t.disziplin)}`;
     case 'turnierpokal': return `${TROPHAEEN_ORDNER}turnierpokal-${t.liga ?? 'regional'}`;
     case 'rennpokal': return `${TROPHAEEN_ORDNER}rennpokal-${t.liga ?? 'regional'}`;
-    case 'ehrenrosette': {
-      const eigen = `${TROPHAEEN_ORDNER}ehrenrosette-${t.liga ?? 'regional'}`;
-      return gibtBild(eigen) ? eigen : `${TROPHAEEN_ORDNER}${t.liga === null ? 'meisterpokal' : MEISTERPOKAL_BILD[t.liga]('schau')}`;
-    }
-    case 'schuetzenpokal': {
-      const eigen = `${TROPHAEEN_ORDNER}schuetzenpokal-${t.liga ?? 'regional'}`;
-      return gibtBild(eigen) ? eigen : `${TROPHAEEN_ORDNER}${t.liga === null ? 'meisterpokal' : MEISTERPOKAL_BILD[t.liga]('zielschiessen')}`;
-    }
+    case 'ehrenrosette': return `${TROPHAEEN_ORDNER}ehrenrosette-${t.liga ?? 'regional'}`;
+    case 'schuetzenpokal': return `${TROPHAEEN_ORDNER}schuetzenpokal-${t.liga ?? 'regional'}`;
     case 'championpokal': case 'ehrenteller': return `${TROPHAEEN_ORDNER}${t.art}`;
     case 'urkunde': return null;
     default: return t.art satisfies never;

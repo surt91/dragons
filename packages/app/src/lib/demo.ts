@@ -17,8 +17,8 @@
  *   zugleich in der Kinderstube auf (zwei Plätze ab Bruthaus-Stufe 3)
  * - `lindwurm`: der Stand `zucht` vier Wochen weiter (ADR 0017): eine Lindwurm-Stute vom Händler im Stall, ein neuer
  *   Lindwurm im Händlerangebot, Kriechwyvern aus Wyvern × Lindwurm-Deckrüde (Schlüpfling in der Kinderstube, Geschwister
- *   bei Haltern), ein Lindwurm-Ei in der Eierkiste; am letzten Festtag lief die Stute das Bodenrennen gegen
- *   Gastgestüte, heute (Festtag mit Artklassen) ist sie wieder für das Bodenrennen genannt und tritt selbst an
+ *   bei Haltern), ein Lindwurm-Ei in der Eierkiste; am letzten Festtag lief die Stute das Dorf-Bodenrennen gegen
+ *   Vierbeiner der Rivalen (Lindwurm-Gäste erst ab der Regionalliga, ADR 0044), heute (Festtag mit Artklassen) ist sie wieder für das Bodenrennen genannt und tritt selbst an
  * - `zielschiessen`: der Stand `ausgebaut` bis zum übernächsten Festtag (ADR 0018): Schießmeister Konrad ist angestellt,
  *   am nächsten Festtag schoss ein Drache selbst geführt im Dorfschießen (Pokal, Jahreswertung, Ergebnis), heute ist er
  *   wieder im Zielschießen genannt und tritt selbst an

@@ -96,7 +96,7 @@ export const FENSTER: Eintrag[] = [
   // Bodenrennen (ADR 0017): Minispiel am Boden in drei Phasen, Techniken, Ergebnis mit Gastgestüten, Kriechwyvern
   ...[4, 12, 26].map((t): Eintrag => [`55-bodenrennen-${t}s`, `?demo=lindwurm#/stadt?fenster=minispiel:erster&test=gut&halt=${t}`, [1600, 900], { gross: false, minispiel: true }]),
   ['55b-technik-lindwurm', '?demo=lindwurm#/box/D114?fenster=technik:D114'],
-  ['55c-ergebnis-bodenrennen', '?demo=lindwurm#/kontor?fenster=ergebnis:letzter', [1600, 900], { aufklappen: 'details', zeige: '[data-info="gastgestuet"]' }],
+  ['55c-ergebnis-bodenrennen', '?demo=lindwurm#/kontor?fenster=ergebnis:letzter', [1600, 900], { aufklappen: 'details', zeige: '[data-startergebnis]' }],
   ['55d-kriechwyvern-steckbrief', '?demo=lindwurm#/bruthaus?fenster=steckbrief:D122'],
   // Zielschießen (ADR 0018, Vorführstand `zielschiessen`): drei Plakate, Minispiel in drei Phasen, Techniken, Ergebnis
   ['56-zielschiessen-anschlagbrett', '?demo=zielschiessen#/stadt?fenster=anschlagbrett'],

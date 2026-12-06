@@ -1,0 +1,328 @@
+"""Nahtlos horizontal kachelbare Parallax-Ebenen für das Bodenrennen (I3, ADR 0044).
+
+Verfahren (identisch zu den 4 Flugrennen-Ebenen in `minispiele/flug-*.herkunft.json`):
+1. Rohbild per Qwen-Image 2.1 Turbo im Papiertheater-/Federaquarell-Stil (`SATZ["aussen"]`).
+2. Horizontal um 50 % verschieben (`np.roll`), sodass die alte Außennaht in die Bildmitte wandert.
+3. Mittelnaht per Qwen-Image-Edit nahtlos übermalen (ohne Motivsprung an den äußeren Rändern).
+4. Weiche Überblendung der unveränderten äußeren Ränder mit dem geheilten Mittelstreifen (garantiert
+   exakte Kachelbarkeit ohne Kante).
+5. Bei Ebenen mit transparentem Himmel oben: Freistellen per Schlüsselfarbe (`freistellen.py`, Grün),
+   anschließend Zuschnitt/Skalierung auf Zielmaß, WebP + `.herkunft.json` + Manifest-Eintrag.
+
+Aufruf (aus dem Projektwurzelverzeichnis):
+    python3 -I werkzeuge/raeume/boden_parallax.py erzeugen [ebene …]
+    python3 -I werkzeuge/raeume/boden_parallax.py liefern [ebene …]
+"""
+
+from __future__ import annotations
+
+import json
+import sys
+import time
+from dataclasses import dataclass
+from datetime import date
+from pathlib import Path
+
+import numpy as np
+from PIL import Image
+
+HIER = Path(__file__).resolve().parent
+sys.path.insert(0, str(HIER))
+sys.path.insert(0, str(HIER.parent / "comfyui"))
+from bausteine import PAPIER, SATZ, VERWEIS, WURZEL  # noqa: E402
+import freistellen as fs  # noqa: E402
+import qwen  # noqa: E402
+
+ORDNER = PAPIER / "boden-parallax"
+APP_BILDER = WURZEL / "packages" / "app" / "src" / "raeume" / "bilder"
+WERKZEUG = "werkzeuge/raeume/boden_parallax.py"
+LIEFER_GUETE = 84
+LIEFER_ALPHA = 90
+
+
+@dataclass(frozen=True)
+class Ebene:
+    id: str
+    schluessel: str
+    art: str                       # "hintergrund" | "sprite"
+    roh_groesse: tuple[int, int]   # Erzeugungsgröße (Vielfache von 16)
+    ziel_groesse: tuple[int, int]  # Liefergröße (b, h)
+    seeds: tuple[int, int]         # (t2i_seed, naht_seed)
+    transparent_oben: bool         # Himmel oben freistellen?
+    was_freistellen: str           # Objektbeschreibung für Key-Bild (leer = Weiß-Flood-Fill von oben)
+    beschreibung: str              # deutsche Kurzbeschreibung für Herkunft
+    prompt: str                    # englischer Motiv-Prompt
+    stil_aussen: bool = True       # SATZ["aussen"] voranstellen? (False bei reinem Himmel)
+
+
+HIMMEL_STIL = (
+    "Delicate hand-painted watercolour wash with very subtle vintage paper texture, soft alpine daylight palette, "
+    "illustrated storybook sky background."
+)
+
+EBENEN: dict[str, Ebene] = {
+    "boden-himmel": Ebene(
+        id="boden-himmel",
+        schluessel="minispiele/boden-himmel",
+        art="hintergrund",
+        roh_groesse=(1280, 720),
+        ziel_groesse=(1280, 720),
+        seeds=(45, 55),
+        transparent_oben=False,
+        was_freistellen="",
+        beschreibung="Hochgebirgshimmel für das Bodenrennen (horizontal nahtlos kachelbar)",
+        prompt=(
+            "Full-frame empty alpine sky from top edge to bottom edge: soft cool slate-blue and pale glacier-blue at "
+            "the top transitioning smoothly into warm sunlit cream and very pale golden-ochre mist at the bottom, "
+            "with a few faint, delicate wispy cirrus clouds drifting horizontally. Strictly sky and clouds only across "
+            "the entire frame, zero horizon, zero mountains, zero ground, zero buildings, zero trees, zero text."
+        ),
+        stil_aussen=False,
+    ),
+    "boden-grate-fern": Ebene(
+        id="boden-grate-fern",
+        schluessel="minispiele/boden-grate-fern",
+        art="sprite",
+        roh_groesse=(1920, 384),
+        ziel_groesse=(1920, 260),
+        seeds=(42, 52),
+        transparent_oben=True,
+        was_freistellen="",
+        beschreibung="Ferne gezackte Berggrate für Bodenrennen-Parallax (transparent, nahtlos kachelbar)",
+        prompt=(
+            "Wide horizontal side-view strip of distant jagged rocky alpine mountain ridges and craggy peaks stretching "
+            "all the way from the left edge to the right edge at even height, pale dusty blue-grey and cool stone "
+            "watercolour wash with delicate ink hatching on rocky slopes, resting solidly along the bottom edge, "
+            "against a completely plain flat pure white empty sky above. No clouds, no trees, no buildings, no text."
+        ),
+    ),
+    "boden-hang": Ebene(
+        id="boden-hang",
+        schluessel="minispiele/boden-hang",
+        art="sprite",
+        roh_groesse=(1920, 768),
+        ziel_groesse=(1920, 640),
+        seeds=(43, 53),
+        transparent_oben=True,
+        was_freistellen="",
+        beschreibung="Begehbarer Geröllhang für das Bodenrennen (oben gezackte Hangkante, nahtlos kachelbar)",
+        prompt=(
+            "Wide horizontal side-view of a broad, open sunlit alpine mountain scree slope filling the lower 85 percent "
+            "of the image from edge to edge, with a slightly jagged rocky ridge line along the top border against a "
+            "plain flat pure white empty sky strip in the very top 15 percent. The slope itself is a calm, even, "
+            "passable ochre-sandstone and warm dusty earth hillside with subtle slanted geological rock strata lines, "
+            "fine inked hatching, small scattered pebbles, and occasional tiny tufts of dry mountain grass. Calm, "
+            "uncluttered surface without large boulders, without paths, without trees, without animals, without text."
+        ),
+    ),
+    "boden-rand-nah": Ebene(
+        id="boden-rand-nah",
+        schluessel="minispiele/boden-rand-nah",
+        art="sprite",
+        roh_groesse=(1920, 256),
+        ziel_groesse=(1920, 140),
+        seeds=(44, 54),
+        transparent_oben=True,
+        was_freistellen="the foreground strip of dark rocky ledges, low stones and dry mountain grass along the bottom",
+        beschreibung="Naher Felskanten- und Grasstreifen für Bodenrennen-Parallax (transparent, nahtlos kachelbar)",
+        prompt=(
+            "Wide horizontal foreground border strip along the bottom edge showing low weathered dark slate rock ledges, "
+            "angled stone edges, and small tufts of dry golden-olive mountain grass stretching cleanly from left edge "
+            "to right edge, against a completely plain flat pure white empty upper background. Keep the rocks low and "
+            "hugging the bottom half so the upper half stays completely empty white. No animals, no trees, no text."
+        ),
+    ),
+}
+
+NAHT_PROMPT = (
+    "Seamlessly heal and blend the vertical seam running down the exact center of this horizontal panoramic strip "
+    "so the landscape flows naturally and continuously across the middle without any vertical line, cut, or abrupt "
+    "change. Keep the left third and right third of the image completely unchanged. " + VERWEIS
+)
+
+
+def _qwen_mit_wiederholung(prompt: str, ziel: Path, *, breite: int, hoehe: int, seed: int,
+                           refs: list[Path] | None = None) -> float:
+    for versuch in range(4):
+        try:
+            return qwen.erzeugen(prompt, ziel, breite=breite, hoehe=hoehe, seed=seed, turbo=True, referenzen=refs)
+        except Exception as fehler:  # noqa: BLE001
+            print(f"  {ziel.name}: Versuch {versuch + 1}: {fehler}", flush=True)
+            time.sleep(15)
+    raise SystemExit("Bildserver antwortet nicht – abgebrochen")
+
+
+def _naht_blenden(gerollt: Image.Image, geheilt: Image.Image) -> Image.Image:
+    """Nimmt die geheilte Mitte und blendet weich in die unveränderten Ränder von `gerollt` zurück."""
+    a = np.asarray(gerollt.convert("RGB"), np.float32)
+    b = np.asarray(geheilt.convert("RGB").resize(gerollt.size, Image.LANCZOS), np.float32)
+    breite = a.shape[1]
+    x = np.linspace(0.0, 1.0, breite, dtype=np.float32)
+    # 1 in der Mitte (0.35..0.65), weicher Übergang zu 0 an den Rändern (0..0.15 und 0.85..1.0)
+    d = np.abs(x - 0.5)
+    w = np.clip((0.35 - d) / 0.20, 0.0, 1.0)
+    w = w * w * (3.0 - 2.0 * w)
+    gemischt = a * (1.0 - w[None, :, None]) + b * w[None, :, None]
+    # Zurückrollen um 50 %, damit die geheilte Stelle an der Außennaht liegt
+    zurueck = np.roll(gemischt, breite // 2, axis=1)
+    return Image.fromarray(zurueck.clip(0, 255).astype(np.uint8))
+
+
+def _himmel_kachel(bild: Image.Image) -> Image.Image:
+    """Macht einen weichen Himmel exakt periodisch durch weiche Überblendung mit seiner 50%-Verschiebung."""
+    a = np.asarray(bild.convert("RGB"), np.float32)
+    b = np.roll(a, a.shape[1] // 2, axis=1)
+    x = np.linspace(0.0, 2.0 * np.pi, a.shape[1], endpoint=False, dtype=np.float32)
+    w = 0.5 * (1.0 - np.cos(x))  # 0 an den Rändern (nimmt b), 1 in der Mitte (nimmt a) -> 100 % nahtlos
+    gemischt = b * (1.0 - w[None, :, None]) + a * w[None, :, None]
+    return Image.fromarray(gemischt.clip(0, 255).astype(np.uint8))
+
+
+def _weiss_oben_alpha(bild: Image.Image) -> np.ndarray:
+    """Stellt rein weißen/cremeweißen Himmel oberhalb einer gezackten Kante per Flood-Fill von y=0 frei."""
+    from scipy import ndimage  # noqa: PLC0415
+    rgb = np.asarray(bild.convert("RGB"), np.float32)
+    mittel = rgb.mean(axis=2)
+    saettigung = rgb.max(axis=2) - rgb.min(axis=2)
+    hell = (mittel > 235.0) & (saettigung < 28.0)
+    # Nur zusammenhängender heller Bereich ab der obersten Bildzeile
+    saat = np.zeros_like(hell)
+    saat[0, :] = hell[0, :]
+    himmel = ndimage.binary_propagation(saat, mask=hell)
+    # Weicher 1,5-px-Übergang an der Kante ohne weißen Saum
+    abstand = ndimage.distance_transform_edt(~himmel)
+    a = np.clip(abstand / 1.5, 0.0, 1.0)
+    return a
+
+
+def _erzeuge_ebene(eb: Ebene) -> None:
+    o = ORDNER / eb.id
+    o.mkdir(parents=True, exist_ok=True)
+    roh = o / f"roh-s{eb.seeds[0]}.png"
+    gerollt_pfad = o / f"gerollt-s{eb.seeds[0]}.png"
+    geheilt_pfad = o / f"geheilt-s{eb.seeds[1]}.png"
+    kachel_pfad = o / "kachel.png"
+    key_pfad = o / "kachel-key.png"
+    frei_pfad = o / "kachel-frei.png"
+
+    b, h = eb.roh_groesse
+    if not roh.exists():
+        print(f"Erzeuge {eb.id} Rohbild ({b}×{h}, s{eb.seeds[0]}) …", flush=True)
+        vorsatz = SATZ["aussen"] if eb.stil_aussen else HIMMEL_STIL
+        voll_prompt = f"{vorsatz} {eb.prompt}"
+        t = _qwen_mit_wiederholung(voll_prompt, roh, breite=b, hoehe=h, seed=eb.seeds[0])
+        print(f"  Rohbild fertig ({t:.1f} s)", flush=True)
+
+    img_roh = Image.open(roh).convert("RGB")
+    if not eb.stil_aussen:
+        if not kachel_pfad.exists():
+            _himmel_kachel(img_roh).save(kachel_pfad)
+    else:
+        if not gerollt_pfad.exists():
+            arr = np.roll(np.asarray(img_roh), img_roh.width // 2, axis=1)
+            Image.fromarray(arr).save(gerollt_pfad)
+
+        if not geheilt_pfad.exists():
+            print(f"Heile Mittelnaht {eb.id} (s{eb.seeds[1]}) …", flush=True)
+            t = _qwen_mit_wiederholung(NAHT_PROMPT, geheilt_pfad, breite=b, hoehe=h, seed=eb.seeds[1], refs=[gerollt_pfad])
+            print(f"  Naht geheilt ({t:.1f} s)", flush=True)
+
+        if not kachel_pfad.exists():
+            kachel = _naht_blenden(Image.open(gerollt_pfad), Image.open(geheilt_pfad))
+            kachel.save(kachel_pfad)
+
+    if eb.transparent_oben and not frei_pfad.exists():
+        print(f"Stelle {eb.id} frei …", flush=True)
+        bild = Image.open(kachel_pfad).convert("RGB")
+        if eb.was_freistellen:
+            fs.key_erzeugen(kachel_pfad, key_pfad, eb.was_freistellen, farbe="gruen", seed=eb.seeds[1])
+            a = fs.alpha(bild.size, key_pfad, farbe="gruen", loecher="alle")
+        else:
+            a = _weiss_oben_alpha(bild)
+        rgba = np.dstack([np.asarray(bild, np.float32), a * 255.0]).clip(0, 255).astype(np.uint8)
+        Image.fromarray(rgba).save(frei_pfad)
+        print(f"  Freistellung fertig: {frei_pfad.name}", flush=True)
+
+
+def _liefere_ebene(eb: Ebene, manifest: dict) -> None:
+    o = ORDNER / eb.id
+    quelle = o / ("kachel-frei.png" if eb.transparent_oben else "kachel.png")
+    if not quelle.exists():
+        raise SystemExit(f"Fehlt: {quelle} – zuerst `erzeugen` ausführen")
+
+    img = Image.open(quelle)
+    if eb.transparent_oben:
+        img = img.convert("RGBA")
+        # Oben leere transparente Zeilen etwas beschneiden, aber Breite exakt beibehalten!
+        arr = np.asarray(img)
+        maske = arr[..., 3] > 12
+        zeilen = np.where(maske.any(axis=1))[0]
+        if len(zeilen):
+            y0 = max(0, int(zeilen[0]) - 6)
+            img = img.crop((0, y0, img.width, img.height))
+    else:
+        img = img.convert("RGB")
+
+    zb, zh = eb.ziel_groesse
+    img = img.resize((zb, zh), Image.LANCZOS)
+
+    ziel_webp = APP_BILDER / f"{eb.schluessel}.webp"
+    ziel_webp.parent.mkdir(parents=True, exist_ok=True)
+    img.save(ziel_webp, "WEBP", quality=LIEFER_GUETE, alpha_quality=LIEFER_ALPHA, method=6)
+
+    herkunft = {
+        "art": "minispiel-parallax",
+        "schluessel": eb.schluessel,
+        "stil": "papier-federaquarell",
+        "modell": qwen.MODELL_TURBO,
+        "werkzeug": WERKZEUG,
+        "seeds": list(eb.seeds),
+        "verfahren": "t2i -> 50% np.roll -> Qwen-Edit Mittelnaht-Heilung -> weiche Überblendung"
+                     + (" -> Freistellen" if eb.transparent_oben else ""),
+        "beschreibung": eb.beschreibung,
+        "datum": date.today().isoformat(),
+        "groesse": [zb, zh],
+    }
+    (APP_BILDER / f"{eb.schluessel}.herkunft.json").write_text(
+        json.dumps(herkunft, ensure_ascii=False, indent=2) + "\n", encoding="utf-8",
+    )
+
+    eintrag: dict = {
+        "datei": f"{eb.schluessel}.webp",
+        "art": eb.art,
+        "breite": zb,
+        "hoehe": zh,
+        "quelle": f"{WERKZEUG}: {eb.id} s{eb.seeds[0]}/s{eb.seeds[1]} (nahtlos kachelbar)",
+        "vorladen": "bedarf",
+    }
+    if eb.art == "sprite":
+        eintrag["fuss"] = [0.5, 1.0]
+        eintrag["stand"] = [0.0, 1.0]
+        eintrag["schwerpunkt"] = [0.5, 0.6]
+    manifest[eb.schluessel] = eintrag
+    kb = ziel_webp.stat().st_size / 1024
+    print(f"Geliefert: {eb.schluessel} ({zb}×{zh}, {kb:.1f} KB)", flush=True)
+
+
+def main() -> None:
+    if len(sys.argv) < 2 or sys.argv[1] not in ("erzeugen", "liefern"):
+        raise SystemExit("Aufruf: boden_parallax.py erzeugen|liefern [ebene …]")
+    aktion = sys.argv[1]
+    auswahl = sys.argv[2:] or list(EBENEN.keys())
+    for name in auswahl:
+        if name not in EBENEN:
+            raise SystemExit(f"Unbekannte Ebene: {name} (bekannt: {', '.join(EBENEN)})")
+
+    if aktion == "erzeugen":
+        for name in auswahl:
+            _erzeuge_ebene(EBENEN[name])
+    else:
+        mpfad = APP_BILDER / "manifest.json"
+        manifest = json.loads(mpfad.read_text(encoding="utf-8"))
+        for name in auswahl:
+            _liefere_ebene(EBENEN[name], manifest)
+        mpfad.write_text(json.dumps(dict(sorted(manifest.items())), ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+
+if __name__ == "__main__":
+    main()

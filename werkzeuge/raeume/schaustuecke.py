@@ -376,6 +376,45 @@ STUECKE["flug-tor-verfehlt"] = Stueck(
     schluesselfarbe="gruen", kante=260, schatten_ebene=False,
 )
 
+# Bodenrennen-Gelände-Sprites (I3, ADR 0044, 2026-12-06): vier Gelände-Elemente für den Geröllhang im
+# Papiertheater-Stil (zwei Felsbrocken-Varianten als Hindernisse, loses Geröllfeld, glatte Felsplatte, Sonnenstein).
+STUECKE["boden-brocken-1"] = Stueck(
+    "minispiele/boden-brocken-1", "fundstueck", "large angular mountain boulder", (140, 120),
+    "A single massive, angular mountain boulder of dark grey-brown granite with sharp faceted rock faces, fine ink "
+    "crosshatching, weathered cracks, and tiny tufts of dry moss along one crevice. Solid heavy obstacle rock, "
+    "compact silhouette, viewed slightly from above in three-quarter side view.",
+    schluesselfarbe="gruen", kante=240, schatten_ebene=False,
+)
+STUECKE["boden-brocken-2"] = Stueck(
+    "minispiele/boden-brocken-2", "fundstueck", "wide rugged mountain boulder", (150, 115),
+    "A single wide, craggy slate-grey and warm umber mountain boulder with slanted layered rock strata, jagged "
+    "upper ridge, and deep inked shadow facets. Heavy solid obstacle stone, compact silhouette, viewed slightly "
+    "from above in three-quarter side view.",
+    schluesselfarbe="gruen", kante=240, schatten_ebene=False,
+)
+STUECKE["boden-geroell"] = Stueck(
+    "minispiele/boden-geroell", "fundstueck", "flat patch of loose scree and gravel stones", (260, 130),
+    "A single flat, compact oval patch of loose mountain scree, tumbled grey and dusty ochre gravel stones, and "
+    "broken shale chips packed tightly together into one cohesive low ground mound. Clearly loose, rough, "
+    "unsteady scree terrain seen slightly from above, with clean outer edge and no scattered loose pebbles "
+    "detached from the patch.",
+    schluesselfarbe="gruen", kante=360, schatten_ebene=False,
+)
+STUECKE["boden-felsplatte"] = Stueck(
+    "minispiele/boden-felsplatte", "fundstueck", "wide flat smooth sandstone rock slab", (260, 120),
+    "A single wide, flat, smooth-topped pale sandstone and warm limestone rock slab embedded low to the ground, "
+    "with clean stepped edges, subtle parallel stone grain, and a crisp sunlit smooth running surface. Looks "
+    "solid, firm, and fast to run across, viewed slightly from above.",
+    schluesselfarbe="gruen", kante=360, schatten_ebene=False,
+)
+STUECKE["boden-sonnenstein"] = Stueck(
+    "minispiele/boden-sonnenstein", "fundstueck", "warm sun-heated golden flat stone slab", (240, 130),
+    "A single flat, rounded warm honey-ochre and amber-gold sun-baked stone slab glowing gently with absorbed "
+    "sunlight, with fine warm terracotta veins and a soft golden-apricot sheen across its smooth top surface. "
+    "Natural sunlit boulder slab, viewed slightly from above.",
+    schluesselfarbe="gruen", kante=340, schatten_ebene=False,
+)
+
 
 def ordner(sid: str) -> Path:
     o = ORDNER / sid

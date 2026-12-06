@@ -4279,6 +4279,169 @@
     "quelle": "werkzeuge/raeume/abschnitte.py: labor-werkecke-3 werkecke s4",
     "zweiX": "labor/werkecke-3@2x.webp"
   },
+  "minispiele/boden-brocken-1": {
+    "datei": "minispiele/boden-brocken-1.webp",
+    "art": "sprite",
+    "breite": 240,
+    "hoehe": 189,
+    "fuss": [
+      0.5188,
+      1.0
+    ],
+    "stand": [
+      0.175,
+      0.825
+    ],
+    "schwerpunkt": [
+      0.5074,
+      0.5188
+    ],
+    "quelle": "werkzeuge/raeume/schaustuecke.py: boden-brocken-1 s3"
+  },
+  "minispiele/boden-brocken-2": {
+    "datei": "minispiele/boden-brocken-2.webp",
+    "art": "sprite",
+    "breite": 240,
+    "hoehe": 147,
+    "fuss": [
+      0.3167,
+      1.0
+    ],
+    "stand": [
+      0.0375,
+      0.7792
+    ],
+    "schwerpunkt": [
+      0.5071,
+      0.5365
+    ],
+    "quelle": "werkzeuge/raeume/schaustuecke.py: boden-brocken-2 s3"
+  },
+  "minispiele/boden-felsplatte": {
+    "datei": "minispiele/boden-felsplatte.webp",
+    "art": "sprite",
+    "breite": 360,
+    "hoehe": 109,
+    "fuss": [
+      0.7931,
+      1.0
+    ],
+    "stand": [
+      0.4917,
+      0.8722
+    ],
+    "schwerpunkt": [
+      0.5121,
+      0.4729
+    ],
+    "quelle": "werkzeuge/raeume/schaustuecke.py: boden-felsplatte s4"
+  },
+  "minispiele/boden-geroell": {
+    "datei": "minispiele/boden-geroell.webp",
+    "art": "sprite",
+    "breite": 360,
+    "hoehe": 154,
+    "fuss": [
+      0.5042,
+      1.0
+    ],
+    "stand": [
+      0.1583,
+      0.8306
+    ],
+    "schwerpunkt": [
+      0.5063,
+      0.5176
+    ],
+    "quelle": "werkzeuge/raeume/schaustuecke.py: boden-geroell s3"
+  },
+  "minispiele/boden-grate-fern": {
+    "datei": "minispiele/boden-grate-fern.webp",
+    "art": "sprite",
+    "breite": 1920,
+    "hoehe": 260,
+    "quelle": "werkzeuge/raeume/boden_parallax.py: boden-grate-fern s42/s52 (nahtlos kachelbar)",
+    "vorladen": "bedarf",
+    "fuss": [
+      0.5,
+      1.0
+    ],
+    "stand": [
+      0.0,
+      1.0
+    ],
+    "schwerpunkt": [
+      0.5,
+      0.6
+    ]
+  },
+  "minispiele/boden-hang": {
+    "datei": "minispiele/boden-hang.webp",
+    "art": "sprite",
+    "breite": 1920,
+    "hoehe": 640,
+    "quelle": "werkzeuge/raeume/boden_parallax.py: boden-hang s43/s53 (nahtlos kachelbar)",
+    "vorladen": "bedarf",
+    "fuss": [
+      0.5,
+      1.0
+    ],
+    "stand": [
+      0.0,
+      1.0
+    ],
+    "schwerpunkt": [
+      0.5,
+      0.6
+    ]
+  },
+  "minispiele/boden-himmel": {
+    "datei": "minispiele/boden-himmel.webp",
+    "art": "hintergrund",
+    "breite": 1280,
+    "hoehe": 720,
+    "quelle": "werkzeuge/raeume/boden_parallax.py: boden-himmel s45/s55 (nahtlos kachelbar)",
+    "vorladen": "bedarf"
+  },
+  "minispiele/boden-rand-nah": {
+    "datei": "minispiele/boden-rand-nah.webp",
+    "art": "sprite",
+    "breite": 1920,
+    "hoehe": 140,
+    "quelle": "werkzeuge/raeume/boden_parallax.py: boden-rand-nah s44/s54 (nahtlos kachelbar)",
+    "vorladen": "bedarf",
+    "fuss": [
+      0.5,
+      1.0
+    ],
+    "stand": [
+      0.0,
+      1.0
+    ],
+    "schwerpunkt": [
+      0.5,
+      0.6
+    ]
+  },
+  "minispiele/boden-sonnenstein": {
+    "datei": "minispiele/boden-sonnenstein.webp",
+    "art": "sprite",
+    "breite": 340,
+    "hoehe": 155,
+    "fuss": [
+      0.6132,
+      1.0
+    ],
+    "stand": [
+      0.2059,
+      0.8912
+    ],
+    "schwerpunkt": [
+      0.5132,
+      0.5039
+    ],
+    "quelle": "werkzeuge/raeume/schaustuecke.py: boden-sonnenstein s4"
+  },
   "minispiele/flug-berge-fern": {
     "datei": "minispiele/flug-berge-fern.webp",
     "art": "sprite",

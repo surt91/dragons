@@ -1,33 +1,23 @@
 <!--
-  Anschlagbrett (Stadt, Halt „Festtag“): der Festtag dieser Woche bzw. der nächste mit den Ligen (Zugang nach Ruf, Hinweis
-  auf den Ruf-Deckel) und je Liga einem Plakat je Disziplin (Schau, Rennen, Zielschießen). An Artklassen-Festtagen hat jede Art ihre
-  eigene Schau – der gewählte Drache startet in der Klasse seiner Art, Mischlinge nur in der offenen Klasse (`anschlag.ts`).
-  Je Drache die Startaussicht (ohne Messstand nur in Worten und mit den Gegnern samt letzter Begegnung, mit Messstand mit
-  Zahlen), die Nennung von bis zu drei Drachen und die Wahl, welchen Start der Züchter selbst führt (die anderen führt das
-  Personal). Rechts die Nennungen mit „Starts austragen“ (Minispiel des selbst geführten Starts, danach die Ergebnisse),
-  die nächsten beiden Festtage und Knöpfe zu Jahreswertung und letzten Ergebnissen – im Normalfall ohne Scrollen. Damit
-  drei Plakate nebeneinander passen, stehen Zahlen, Einflüsse und Gegner der Aussicht aufklappbar.
-  In der Dorfliga wird die Startgebühr bei leerer Truhe angeschrieben.
-  Im Kampf nennt das Plakat den Spieltag der Kampfliga, die Ringregel (was sie bevorzugt), den Gegner laut Spielplan und
-  die Siegprämie ((ADR 0028, 0033)); der Ligakampf belegt keine Nennung und lässt sich zusätzlich selbst kämpfen. Unter den
-  Plakaten stehen Tabelle und Spielplan der Kampfliga der gewählten Liga (`KampfligaTeil`). Geschonte Drachen
-  stehen mit „geschont“ in der Wahl und mit dem Grund darunter (`pruefeStart` fragt `einsatzGrund`).
-  Steht das Aushängeschild eines Rivalen im Feld (ADR 0027), nennt das Plakat es mit Kopf und Züchter; in der Liste der
-  Gegner trägt der Starter seinen Namen. Ein Klick öffnet die Rivalen-Karte.
-  Plakate und rechte Spalte schneiden je für sich (`data-schnittspalte`, schnittkante.ts): Bei großer Schrift hatten die
-  vier Spalten keine gemeinsame freie Kante mehr.
+  Anschlagbrett (Stadt, Halt „Festtag“, C11): je Liga ein Plakat zur Zeit, die Disziplinen über eine feste zweite
+  Reiterleiste wechselbar (oben Ligen, darunter Disziplinen mit Meisterschafts-Stern). Das Einzelplakat bietet Platz für
+  Aussicht, Einflüsse und Gegner ohne Aufklappen; Kampfliga-Tabelle und Spielplan stehen im Kampf-Reiter.
+  Meisterschaften (ADR 0041) heben sich mit Banner und warmem Papierton ab; Feldrennen (ADR 0042) und Kampfturnier
+  (ADR 0034) erklären ihr Format kurz. Rechts dauerhaft sichtbar: Anmeldungen mit „Starts austragen“, Jahreswertung
+  kompakt für die gewählte Liga und die nächsten Festtage samt Vorankündigung der kommenden Meisterschaft.
 -->
 <script lang="ts">
   import { untrack } from 'svelte';
   import {
-    ARTEN, DISZIPLIN, type Disziplin, EINSCHAETZUNG_NAMEN, type Fuehrung, KAMPFART_REGEL, LIGA_REIHENFOLGE, LIGEN, type Liga, NENNUNGSLIMIT, type Startaussicht,
-    type Veranstaltung, anschlagbrett, artBezeichnung, bereiteStartVor, besterCoach, eigeneDrachen, festtagVorschau, kalender,
-    ergebnisText, istUnterwegs, offeneSelbstStarts, pruefeFuehrung, rennGewichte, setzeFuehrung, startaussicht, zielGewichte,
-    aushaengeschilderImFeld, schonungsGrund, rivaleMitGesicht, zuechter, zuechterName, belegtNennung, startAusgangText,
+    ARTEN, DISZIPLIN, DISZIPLIN_NAMEN, type Disziplin, EINSCHAETZUNG_NAMEN, type Fuehrung, KAMPFART_REGEL, LIGA_REIHENFOLGE,
+    LIGEN, type Liga, NENNUNGSLIMIT, type Startaussicht, type Veranstaltung, type Wertungstabelle, anschlagbrett,
+    artBezeichnung, bereiteStartVor, besterCoach, eigeneDrachen, eigeneZeile, festtagVorschau, jahreswertung, kalender,
+    ergebnisText, istUnterwegs, offeneSelbstStarts, pruefeFuehrung, rennGewichte, rennformatVon, setzeFuehrung,
+    startaussicht, zielGewichte, aushaengeschilderImFeld, schonungsGrund, rivaleMitGesicht, zuechter, zuechterName,
+    belegtNennung, startAusgangText,
   } from '@drachen/kern';
   import KampfligaTeil from './KampfligaTeil.svelte';
   import AushaengeschildMarke from '../lib/komponenten/AushaengeschildMarke.svelte';
-  import type { InfoSchluessel } from '../lib/katalog.ts';
   import { DISZIPLIN_ANZEIGE, festtagText, meisterschaftName } from '../lib/disziplinen.ts';
   import Fenster from './Fenster.svelte';
   import Aktionsknopf from '../lib/komponenten/Aktionsknopf.svelte';
@@ -38,24 +28,25 @@
   import { oberflaeche } from '../lib/oberflaeche.svelte.ts';
   import { type Plakat, klassenName, klassenText, plakatGrund, plakatVeranstaltung, plakate, startText } from '../lib/anschlag.ts';
   import { drachenAussehen, kurzname } from '../raeume/hilfen.ts';
-  import { anzahl, attributName, formatEins, formatGold } from '../lib/texte.ts';
+  import { anzahl, attributName, formatGold } from '../lib/texte.ts';
 
   let { schliessen }: { schliessen: () => void } = $props();
   const s = $derived(spiel.stand);
   const brett = $derived(anschlagbrett(s));
   const f = $derived(brett.festtag);
-  /** Name der Meisterschaft an diesem Festtag („Schaumeisterschaft“) oder `null` (ADR 0039). */
+  /** Name der Meisterschaft an diesem Festtag („Schaumeisterschaft“) oder `null` (ADR 0041). */
   const meister = $derived(meisterschaftName(f));
   const n = $derived(brett.nennungen);
   const drachen = $derived(eigeneDrachen(s).filter((d) => d.status === 'stall'));
-  const vorschau = $derived(festtagVorschau(s, 3).filter((x) => x.id !== f.id).slice(0, 2));
-  /** Letzter Festtag mit Ergebnissen (die Liste steht im Ergebnisfenster; hier bliebe kein Platz neben drei Plakaten). */
+  const vorschauAlle = $derived(festtagVorschau(s, 4).filter((x) => x.id !== f.id));
+  const vorschau = $derived(vorschauAlle.slice(0, 2));
+  const naechsteMeisterschaft = $derived(vorschauAlle.find((x) => x.meisterschaft !== null) ?? null);
   const letzte = $derived(s.wettbewerb.ergebnisse.findLast((e) => e.festtag !== f.id) ?? s.wettbewerb.ergebnisse.at(-1));
   const offen = $derived(s.wettbewerb.offeneStarts.filter((x) => x.festtag === f.id));
   const selbstOffen = $derived(offeneSelbstStarts(s, f.id));
-  /** Nennungen, die einen der drei Plätze belegen (Ligakampf und Kampfturnier nicht, ADR 0033, 0034). */
   const belegt = $derived(n.starts.filter((x) => belegtNennung(x.modus)).length);
   const kampfModus = $derived(brett.eintraege.find((e) => e.kampf)?.kampf?.modus ?? null);
+
   function kampfZusatz(m: typeof kampfModus): { readonly text: string; readonly info: 'kampfliga' | 'kampfturnier' } | null {
     switch (m) {
       case 'liga': return { text: 'der Ligakampf', info: 'kampfliga' };
@@ -66,18 +57,58 @@
   }
   const zusatz = $derived(kampfZusatz(kampfModus));
   const wochenBis = $derived(f.woche - s.woche);
-  /** Zu Beginn die Liga des ersten eigenen Starts an diesem Festtag (etwa des Ligakampfs), sonst die Dorfliga. */
+
+  /** Zu Beginn die Liga des ersten eigenen Starts an diesem Festtag, sonst die Dorfliga. */
   let liga = $state<Liga>(untrack(() => f.veranstaltungen.find((v) => n.starts.some((x) => x.veranstaltungId === v.id))?.liga ?? 'dorf'));
+  /** Zu Beginn die Disziplin des ersten eigenen Starts oder die Meisterschaft des Festtags, sonst die erste verfügbare. */
+  let aktiveDisziplin = $state<Disziplin>(
+    untrack(() => {
+      const startV = f.veranstaltungen.find((v) => n.starts.some((x) => x.veranstaltungId === v.id));
+      return startV?.disziplin ?? f.meisterschaft ?? 'schau';
+    }),
+  );
   let wahl = $state<Record<string, string>>({});
+
   const plakateHier = $derived(plakate(brett, liga));
+  const aktivesPlakat = $derived(plakateHier.find((p) => p.disziplin === aktiveDisziplin) ?? plakateHier[0] ?? null);
   const rufHinweis = $derived(brett.eintraege.find((e) => e.veranstaltung.liga === liga)?.rufHinweis ?? null);
 
-  /** Gewählter Drache eines Plakats: die Wahl, sonst der erste, der hier starten kann. */
+  /** Jahreswertung kompakt für die gewählte Liga (eigener Rang je Disziplin). */
+  const wertungHier = $derived.by(() => {
+    const jahr = kalender(s.woche).jahr;
+    const jw = jahreswertung(s, jahr);
+    return jw.tabellen
+      .filter((t) => t.liga === liga)
+      .map((t: Wertungstabelle) => {
+        switch (t.modus) {
+          case 'feld': {
+            const eigen = t.rangliste.find((r) => r.eigen);
+            const gestartet = (eigen?.plaetze.reduce((a, b) => a + b, 0) ?? 0) > 0 || (eigen?.punkte ?? 0) > 0;
+            return { disziplin: t.disziplin, rang: gestartet ? eigen?.rang ?? null : null, wert: eigen ? `${eigen.punkte} Pkt.` : '–' };
+          }
+          case 'liga': {
+            const z = eigeneZeile(t.tabelle);
+            return { disziplin: t.disziplin, rang: z.kaempfe > 0 ? z.rang : null, wert: z.kaempfe > 0 ? `${z.punkte} Pkt.` : '–' };
+          }
+          default: return t satisfies never;
+        }
+      });
+  });
+
+  function formatHinweis(d: Disziplin): string {
+    switch (d) {
+      case 'rennen': return ' – echtes Rennen gegen das Feld';
+      case 'kampf': return ' – K.-o.-Kampfturnier';
+      case 'schau':
+      case 'zielschiessen': return '';
+      default: return d satisfies never;
+    }
+  }
+
   const gewaehlt = (p: Plakat): string | undefined =>
     (wahl[p.schluessel] && drachen.some((d) => d.id === wahl[p.schluessel]) ? wahl[p.schluessel] : undefined)
       ?? drachen.find((d) => plakatGrund(s, brett, p, d.id) === null)?.id ?? drachen[0]?.id;
 
-  /** Aussicht vor der Nennung (ändert nichts); `null`, wenn sie sich nicht berechnen lässt. */
   function aussicht(vId: string | undefined, dId: string | undefined): Startaussicht | null {
     if (!vId || !dId || !brett.heute) return null;
     try {
@@ -88,7 +119,6 @@
   }
 
   const personalName = (v: { disziplin: Disziplin }): string => besterCoach(s, v.disziplin)?.name ?? 'das Personal';
-  /** Name ohne den Festtag („Dorfschau (Funkendrache)“). */
   const kurz = (name: string): string => name.replace(`${f.name}: `, '');
 
   function anmelden(vId: string, dId: string, fuehrung: Fuehrung): void {
@@ -108,21 +138,19 @@
   const EINSCHAETZUNG_ART = { favorit: 'moos', podium: 'see', aussenseiter: 'glut', chancenlos: '' } as const;
   const EINSCHAETZUNG_SYMBOL = { favorit: 'pokal', podium: 'stern', aussenseiter: 'wind', chancenlos: 'kreuz' } as const;
 
-  /** Die drei Werte, die am meisten zählen (die Plakate stehen zu dritt nebeneinander und bleiben kurz). */
   const gewichtText = (g: Readonly<Partial<Record<string, number>>>): string =>
     `zählt ${Object.entries(g).sort((a, b) => (b[1] ?? 0) - (a[1] ?? 0)).slice(0, 3).map(([k]) => attributName(k)).join(', ')}`;
-  /** Was zählt – im Rennen je Strecke und Rennklasse, im Zielschießen je Zielbahn (Gewichte aus dem Kern); die Schau sagt es der Standard. */
+
   function zaehltText(v: Veranstaltung): string | null {
     switch (v.disziplin) {
       case 'schau': return null;
       case 'rennen': return gewichtText(rennGewichte(v));
       case 'zielschiessen': return gewichtText(zielGewichte(v));
-      // Im Kampf zeigt das Plakat Ringregel und Losgegner eigens (`AnschlagEintrag.kampf`).
       case 'kampf': return null;
       default: return v.disziplin satisfies never;
     }
   }
-  /** Überschrift eines Plakats: Name der Veranstaltung. */
+
   function plakatTitel(p: Plakat, v: Veranstaltung): string {
     switch (p.disziplin) {
       case 'schau': return LIGEN[p.liga].schau;
@@ -132,8 +160,8 @@
       default: return p.disziplin satisfies never;
     }
   }
+
   const ligaZu = (l: Liga): boolean => s.gestuet.ruf < LIGEN[l].rufMindestens;
-  /** Name des Züchters eines Rivalen-Gestüts mit Gesicht (ADR 0027), sonst `null`. */
   function zuechterVon(gestuet: string): string | null {
     const id = rivaleMitGesicht(gestuet);
     const z = id ? zuechter(id) : null;
@@ -157,7 +185,7 @@
 
       <div class="reiter" role="tablist" aria-label="Ligen">
         {#each LIGA_REIHENFOLGE as l (l)}
-          <button type="button" role="tab" aria-selected={liga === l} onclick={() => (liga = l)}>
+          <button type="button" role="tab" aria-selected={liga === l} data-liga-reiter={l} onclick={() => (liga = l)}>
             {LIGEN[l].bezeichnung}{#if ligaZu(l)}<span class="klein">&nbsp;(ab Ruf {LIGEN[l].rufMindestens})</span>{/if}
           </button>
         {/each}
@@ -167,23 +195,55 @@
       </p>
       {#if rufHinweis}<p class="klein ruf"><Piktogramm name="stern" /> {rufHinweis}</p>{/if}
 
-      <div class="karten">
-        {#each plakateHier as p, pi (p.schluessel)}
-          {@const dId = gewaehlt(p)}
-          {@const v = plakatVeranstaltung(s, brett, p, dId)}
-          {@const zugang = p.eintraege[0]!.zugang}
-          {@const a = zugang ? null : aussicht(v?.id, dId)}
-          {@const grund = plakatGrund(s, brett, p, dId)}
+      <div class="disziplin-reiter" role="tablist" aria-label="Disziplinen">
+        {#each plakateHier as p (p.schluessel)}
+          {@const istMeister = f.meisterschaft === p.disziplin}
           {@const anzeige = DISZIPLIN_ANZEIGE[p.disziplin]}
-          {@const kopf = plakatTitel(p, v ?? p.eintraege[0]!.veranstaltung)}
-          {@const zaehlt = zaehltText(v ?? p.eintraege[0]!.veranstaltung)}
-          {@const schilder = p.eintraege.flatMap((e) => aushaengeschilderImFeld(s.zufall.seed, e.veranstaltung))}
-          <article class="plakat" data-plakat={p.schluessel} data-disziplin={p.disziplin} data-schnittspalte>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={aktivesPlakat?.disziplin === p.disziplin}
+            class:meister-tab={istMeister}
+            data-disziplin-reiter={p.disziplin}
+            onclick={() => (aktiveDisziplin = p.disziplin)}
+          >
+            <Piktogramm name={anzeige.piktogramm} />
+            <span>{DISZIPLIN_NAMEN[p.disziplin]}</span>
+            {#if istMeister}<span class="stern-marke" title={DISZIPLIN[p.disziplin].meisterschaft} aria-label="Meisterschaft">★</span>{/if}
+            {#if p.genannt.length > 0}<span class="genannt-marke" aria-label="{p.genannt.length} angemeldet"><Piktogramm name="haken" /></span>{/if}
+          </button>
+        {/each}
+      </div>
+
+      {#if aktivesPlakat}
+        {@const p = aktivesPlakat}
+        {@const dId = gewaehlt(p)}
+        {@const v = plakatVeranstaltung(s, brett, p, dId)}
+        {@const refV = v ?? p.eintraege[0]!.veranstaltung}
+        {@const zugang = p.eintraege[0]!.zugang}
+        {@const a = zugang ? null : aussicht(v?.id, dId)}
+        {@const grund = plakatGrund(s, brett, p, dId)}
+        {@const anzeige = DISZIPLIN_ANZEIGE[p.disziplin]}
+        {@const kopf = plakatTitel(p, refV)}
+        {@const zaehlt = zaehltText(refV)}
+        {@const istMeister = refV.meisterschaft}
+        {@const istFeldrennen = refV.disziplin === 'rennen' && rennformatVon(refV) === 'feld'}
+        {@const schilder = p.eintraege.flatMap((e) => aushaengeschilderImFeld(s.zufall.seed, e.veranstaltung))}
+        <article class="plakat" class:meisterschafts-plakat={istMeister} data-plakat={p.schluessel} data-disziplin={p.disziplin} data-schnittspalte>
+          {#if istMeister}
+            <div class="meister-banner" data-plakat-meisterschaft>
+              <span aria-hidden="true">★</span>
+              <strong>{DISZIPLIN[p.disziplin].meisterschaft}</strong>
+              <span class="klein">höheres Preisgeld · Meistertitel für ein Jahr</span>
+              <Info von="meisterschaft" />
+            </div>
+          {/if}
+
+          <div class="plakat-kopf">
             <h4>
               <Piktogramm name={anzeige.piktogramm} />
               <span>{kopf}<Info von={anzeige.info} /></span>
             </h4>
-            {#if (v ?? p.eintraege[0]!.veranstaltung).meisterschaft}<p class="klein" data-plakat-meisterschaft><span class="abzeichen glut"><span aria-hidden="true">★</span> {DISZIPLIN[p.disziplin].meisterschaft}<Info von="meisterschaft" /></span></p>{/if}
             {#if p.eintraege[0]!.kampf}
               {@const k = p.eintraege[0]!.kampf}
               {#if k.modus === 'liga'}
@@ -198,7 +258,7 @@
                 {/if}
               {:else if k.modus === 'turnier'}
                 <p class="klein leise" data-turnierpraemie>K.-o.-Turnier · Preisgeld {k.preisgeld.join(' / ')} Gold<Info von="kampfturnier" /></p>
-                <p class="klein" data-kampfart="ko"><strong>{KAMPFART_REGEL.ko.name}</strong>: {KAMPFART_REGEL.ko.kurz}</p>
+                <p class="klein format-erklaerung" data-kampfart="ko"><strong>{KAMPFART_REGEL.ko.name}</strong>: {KAMPFART_REGEL.ko.kurz}</p>
                 <p class="klein am-start" data-turniergegner>
                   <span data-setzplatz={k.setzplatz}>Setzplatz {k.setzplatz} · Viertelfinale gegen</span>
                   {#if k.erstgegner.aushaengeschild}<AushaengeschildMarke rivale={k.erstgegner.aushaengeschild.rivale} imJahr={k.erstgegner.aushaengeschild.imJahr} kopf={28} zuechter />{:else}<strong>{k.erstgegner.name}</strong>{/if}
@@ -208,83 +268,97 @@
               {/if}
             {:else}
               <p class="klein leise">{zaehlt ? `${zaehlt} · ` : ''}Preisgeld {p.eintraege[0]!.veranstaltung.preisgeld.join(' / ')} Gold</p>
+              {#if istFeldrennen}
+                <p class="klein format-erklaerung" data-rennformat="feld"><strong>Feldrennen:</strong> Alle acht Starter laufen zugleich ohne Schrittmacher und Windschatten; die Reihenfolge im Ziel zählt.</p>
+              {/if}
             {/if}
             {#if schilder.length > 0 && !p.eintraege[0]!.kampf}
               <p class="klein am-start" data-am-start>
                 <span>Am Start<Info von="aushaengeschild" />:</span>
-                {#each schilder as a (a.rivale)}<AushaengeschildMarke rivale={a.rivale} imJahr={a.imJahr} kopf={28} zuechter />{/each}
+                {#each schilder as sA (sA.rivale)}<AushaengeschildMarke rivale={sA.rivale} imJahr={sA.imJahr} kopf={28} zuechter />{/each}
               </p>
             {/if}
             {#if p.klassen}<p class="klein leise" data-klassen>{klassenText(p)}{#if anzeige.klassenInfo}<Info von={anzeige.klassenInfo} />{/if}</p>{/if}
             {#each p.genannt as g (g.startId)}
               <p class="klein"><Piktogramm name="haken" /> angemeldet: <strong>{dracheVon(g.drachenId) ? kurzname(dracheVon(g.drachenId)!) : g.drachenId}</strong>{p.klassen ? ` – ${klassenName(f.veranstaltungen.find((x) => x.id === g.veranstaltungId))}` : ''}</p>
             {/each}
-            {#if zugang}
-              <p class="klein"><Piktogramm name="warnung" /> {zugang}</p>
-            {:else if !brett.heute}
-              <p class="klein leise">Anmelden ab Woche {f.wocheImJahr}.</p>
-            {:else if drachen.length > 0 && !drachen.some((d) => plakatGrund(s, brett, p, d.id) === null)}
-              <p class="klein leise">{n.frei === 0 && !p.eintraege[0]!.kampf ? `Alle ${NENNUNGSLIMIT} Anmeldungen sind vergeben.` : 'Hier kann gerade kein Drache starten.'}</p>
-            {:else if drachen.length > 0}
-              <label class="feld"><span class="klein">Drache</span>
-                <select value={dId} onchange={(e) => (wahl[p.schluessel] = e.currentTarget.value)}>
-                  {#each drachen as d (d.id)}<option value={d.id}>{kurzname(d)}, {artBezeichnung(d.artanteile)}{istUnterwegs(s, d.id) ? ' – unterwegs' : schonungsGrund(s, d.id) ? ' – geschont' : plakatGrund(s, brett, p, d.id) ? ' – geht nicht' : ''}</option>{/each}
-                </select>
-              </label>
-              {#if p.klassen && v && dId}
-                <p class="klein klasse" data-startet><Piktogramm name="stern" /> {startText(v)}</p>
-              {/if}
-              {#if a}
-                <div class="aussicht">
-                  <p class="einschaetzung">
-                    <span class="abzeichen {EINSCHAETZUNG_ART[a.einschaetzung]}"><Piktogramm name={EINSCHAETZUNG_SYMBOL[a.einschaetzung]} /> {EINSCHAETZUNG_NAMEN[a.einschaetzung]}</span>{#if pi === 0}<Info von="einschaetzung" />{/if}
-                    <span>{a.text.includes(':') ? a.text.slice(a.text.indexOf(':') + 1).trim() : ''}</span>
-                  </p>
-                  {#if a.zuSchlagen && !a.kampfgegner}
-                    {@const dz = a.veranstaltung.disziplin}
-                    <p class="klein ziffern" data-zu-schlagen>Zu schlagen: <strong>{ergebnisText(dz, a.zuSchlagen.sieg)}</strong>{a.zuSchlagen.podest !== null ? ` · Podest ab ${ergebnisText(dz, a.zuSchlagen.podest)}` : ''}<Info von={DISZIPLIN_ANZEIGE[dz].wertungInfo} /></p>
-                  {/if}
-                  {#if a.gestundet > 0}<p class="klein">Leere Truhe: Die Startgebühr wird angeschrieben.</p>{/if}
-                  <!-- Zahlen, Einflüsse und Gegner aufklappbar: drei Plakate stehen nebeneinander und bleiben kurz -->
-                  {#if a.kampfgegner}
-                    <!-- Kampfliga: Die Gegner der Liga stehen in der Tabelle; hier nur, was den eigenen Drachen verschiebt -->
-                    {#if a.einfluesse.length > 0}<p class="klein">{a.einfluesse.map((x) => (x.text === 'unbekannte Eigenheit' ? 'eine noch unbekannte Eigenheit wirkt mit' : x.text)).join(' · ')}</p>{/if}
-                  {:else}
-                    <details class="gegner klein" data-aussicht>
-                      <summary>Gegner: {a.gegner.length} Gestüte</summary>
-                      {#if a.zahlen}
-                        <p class="ziffern" data-erwartet>Dein Drache: {a.zahlen.stufen.map((x) => `${x.name} ${ergebnisText(a.veranstaltung.disziplin, x.ergebnis)}`).join(' · ')}{a.zahlen.personal ? ` · mit ${a.zahlen.personal.name}: Platz ${a.zahlen.personal.platz}` : ''}</p>
-                      {/if}
-                      {#if a.einfluesse.length > 0}<p>{a.einfluesse.map((x) => (x.text === 'unbekannte Eigenheit' ? 'eine noch unbekannte Eigenheit wirkt mit' : x.text)).join(' · ')}</p>{/if}
-                      <ul>
-                        {#each a.gegner as g, i (i)}
-                          <li>{#if g.aushaengeschild}<AushaengeschildMarke rivale={g.aushaengeschild.rivale} imJahr={g.aushaengeschild.imJahr} kopf={24} />{:else}<strong>{g.name}</strong>{/if} <span class="leise">{ARTEN[g.art].name} · {g.gestuet}</span>{#if g.bekanntText}<br /><span class="bekannt">Zuletzt: {g.bekanntText}</span>{/if}</li>
-                        {/each}
-                      </ul>
-                    </details>
-                  {/if}
-                </div>
-              {:else if grund}
-                <p class="klein"><Piktogramm name="warnung" /> {grund}</p>
-              {/if}
-              {#if v && dId}
-                <div class="anmelden" data-anmelden>
-                  <span class="klein">Anmelden<Info von="anmelden" />:</span>
-                  <div class="anmelde-knoepfe">
-                    {#if a?.selbstMoeglich}
-                      <Aktionsknopf art="klein" {grund} onclick={() => anmelden(v.id, dId, 'selbst')}><span aria-hidden="true">★</span> {p.eintraege[0]!.kampf ? 'Selbst kämpfen' : 'Selbst führen'}</Aktionsknopf>
+          </div>
+
+          {#if zugang}
+            <p class="klein"><Piktogramm name="warnung" /> {zugang}</p>
+          {:else if !brett.heute}
+            <p class="klein leise">Anmelden ab Woche {f.wocheImJahr}.</p>
+          {:else if drachen.length > 0 && !drachen.some((d) => plakatGrund(s, brett, p, d.id) === null)}
+            <p class="klein leise">{n.frei === 0 && !p.eintraege[0]!.kampf ? `Alle ${NENNUNGSLIMIT} Anmeldungen sind vergeben.` : 'Hier kann gerade kein Drache starten.'}</p>
+          {:else if drachen.length > 0}
+            <div class="plakat-koerper">
+              <div class="plakat-wahl">
+                <label class="feld"><span class="klein">Drache</span>
+                  <select value={dId} onchange={(e) => (wahl[p.schluessel] = e.currentTarget.value)}>
+                    {#each drachen as d (d.id)}<option value={d.id}>{kurzname(d)}, {artBezeichnung(d.artanteile)}{istUnterwegs(s, d.id) ? ' – unterwegs' : schonungsGrund(s, d.id) ? ' – geschont' : plakatGrund(s, brett, p, d.id) ? ' – geht nicht' : ''}</option>{/each}
+                  </select>
+                </label>
+                {#if p.klassen && v && dId}
+                  <p class="klein klasse" data-startet><Piktogramm name="stern" /> {startText(v)}</p>
+                {/if}
+                {#if a}
+                  <div class="aussicht">
+                    <p class="einschaetzung">
+                      <span class="abzeichen {EINSCHAETZUNG_ART[a.einschaetzung]}"><Piktogramm name={EINSCHAETZUNG_SYMBOL[a.einschaetzung]} /> {EINSCHAETZUNG_NAMEN[a.einschaetzung]}</span><Info von="einschaetzung" />
+                      <span>{a.text.includes(':') ? a.text.slice(a.text.indexOf(':') + 1).trim() : ''}</span>
+                    </p>
+                    {#if a.zuSchlagen && !a.kampfgegner}
+                      {@const dz = a.veranstaltung.disziplin}
+                      <p class="klein ziffern" data-zu-schlagen>Zu schlagen: <strong>{ergebnisText(dz, a.zuSchlagen.sieg)}</strong>{a.zuSchlagen.podest !== null ? ` · Podest ab ${ergebnisText(dz, a.zuSchlagen.podest)}` : ''}<Info von={DISZIPLIN_ANZEIGE[dz].wertungInfo} /></p>
                     {/if}
-                    <Aktionsknopf art={a?.selbstMoeglich ? 'leise klein' : 'klein'} {grund} onclick={() => anmelden(v.id, dId, 'personal')}><Piktogramm name="person" /> {personalName(v)} führt</Aktionsknopf>
+                    {#if a.zahlen}
+                      <p class="klein ziffern" data-erwartet>Dein Drache: {a.zahlen.stufen.map((x) => `${x.name} ${ergebnisText(a.veranstaltung.disziplin, x.ergebnis)}`).join(' · ')}{a.zahlen.personal ? ` · mit ${a.zahlen.personal.name}: Platz ${a.zahlen.personal.platz}` : ''}</p>
+                    {/if}
+                    {#if a.einfluesse.length > 0}
+                      <p class="klein">{a.einfluesse.map((x) => (x.text === 'unbekannte Eigenheit' ? 'eine noch unbekannte Eigenheit wirkt mit' : x.text)).join(' · ')}</p>
+                    {/if}
+                    {#if a.gestundet > 0}<p class="klein">Leere Truhe: Die Startgebühr wird angeschrieben.</p>{/if}
                   </div>
+                {:else if grund}
+                  <p class="klein"><Piktogramm name="warnung" /> {grund}</p>
+                {/if}
+                {#if v && dId}
+                  <div class="anmelden" data-anmelden>
+                    <span class="klein">Anmelden<Info von="anmelden" />:</span>
+                    <div class="anmelde-knoepfe">
+                      {#if a?.selbstMoeglich}
+                        <Aktionsknopf art="klein" {grund} onclick={() => anmelden(v.id, dId, 'selbst')}><span aria-hidden="true">★</span> {p.eintraege[0]!.kampf ? 'Selbst kämpfen' : 'Selbst führen'}</Aktionsknopf>
+                      {/if}
+                      <Aktionsknopf art={a?.selbstMoeglich ? 'leise klein' : 'klein'} {grund} onclick={() => anmelden(v.id, dId, 'personal')}><Piktogramm name="person" /> {personalName(v)} führt</Aktionsknopf>
+                    </div>
+                  </div>
+                {/if}
+              </div>
+
+              {#if a && !a.kampfgegner && a.gegner.length > 0}
+                <div class="gegner-offen klein" data-aussicht>
+                  <h5>Gegner im Feld ({a.gegner.length} Gestüte)</h5>
+                  <ul>
+                    {#each a.gegner as g, i (i)}
+                      <li>
+                        {#if g.aushaengeschild}<AushaengeschildMarke rivale={g.aushaengeschild.rivale} imJahr={g.aushaengeschild.imJahr} kopf={24} />{:else}<strong>{g.name}</strong>{/if}
+                        <span class="leise">{ARTEN[g.art].name} · {g.gestuet}</span>
+                        {#if g.bekanntText}<br /><span class="bekannt">Zuletzt: {g.bekanntText}</span>{/if}
+                      </li>
+                    {/each}
+                  </ul>
                 </div>
               {/if}
-            {:else}
-              <p class="klein leise">Kein Drache im Stall.</p>
-            {/if}
-          </article>
-        {/each}
-      </div>
-      <KampfligaTeil {liga} />
+            </div>
+          {:else}
+            <p class="klein leise">Kein Drache im Stall.</p>
+          {/if}
+        </article>
+      {/if}
+
+      {#if aktivesPlakat?.disziplin === 'kampf'}
+        <KampfligaTeil {liga} />
+      {/if}
     </div>
 
     <aside class="seite" data-schnittspalte>
@@ -331,17 +405,36 @@
         </section>
       {/if}
 
+      <section class="kompakt-wertung" data-jahreswertung-kompakt>
+        <h3><Piktogramm name="pokal" /> Jahreswertung · {LIGEN[liga].bezeichnung}</h3>
+        <ul class="liste-schlicht klein wertung-zeilen">
+          {#each wertungHier as w (w.disziplin)}
+            <li>
+              <span><Piktogramm name={DISZIPLIN_ANZEIGE[w.disziplin].piktogramm} /> {DISZIPLIN_NAMEN[w.disziplin]}</span>
+              <span class="ziffern">{w.rang !== null ? `Platz ${w.rang} (${w.wert})` : '–'}</span>
+            </li>
+          {/each}
+        </ul>
+        <p class="reihe">
+          <button class="knopf leise klein" type="button" onclick={() => oberflaeche.oeffne({ art: 'jahreswertung' })}><Piktogramm name="pokal" /> Alle Wertungen</button>
+          {#if letzte}<button class="knopf leise klein" type="button" onclick={() => oberflaeche.oeffne({ art: 'ergebnis', festtagId: letzte.festtag })}><Piktogramm name="stern" /> Letzte Ergebnisse</button>{/if}
+        </p>
+      </section>
+
       <section>
         <h3><Piktogramm name="kalender" /> Nächste Festtage</h3>
+        {#if naechsteMeisterschaft && naechsteMeisterschaft.meisterschaft}
+          <p class="klein vorankuendigung" data-vorankuendigung>
+            <span aria-hidden="true">★</span>
+            <strong>In {anzahl(naechsteMeisterschaft.woche - s.woche, 'Woche', 'Wochen')}:</strong>
+            {meisterschaftName(naechsteMeisterschaft)}{formatHinweis(naechsteMeisterschaft.meisterschaft)}
+          </p>
+        {/if}
         <ul class="liste-schlicht klein">
           {#each vorschau as x (x.id)}
             <li><strong>Woche {x.wocheImJahr}{kalender(x.woche).jahr !== kalender(s.woche).jahr ? `, Jahr ${x.jahr}` : ''}:</strong> {x.name}{#if meisterschaftName(x)} <span class="abzeichen glut"><span aria-hidden="true">★</span> {meisterschaftName(x)}</span>{/if}<br /><span class="leise">{festtagText(x)}</span></li>
           {/each}
         </ul>
-        <p class="reihe">
-          <button class="knopf leise klein" type="button" onclick={() => oberflaeche.oeffne({ art: 'jahreswertung' })}><Piktogramm name="pokal" /> Jahreswertung</button>
-          {#if letzte}<button class="knopf leise klein" type="button" onclick={() => oberflaeche.oeffne({ art: 'ergebnis', festtagId: letzte.festtag })}><Piktogramm name="stern" /> Letzte Ergebnisse</button>{/if}
-        </p>
       </section>
     </aside>
   </div>
@@ -368,6 +461,10 @@
     }
   }
   .regel {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    align-items: center;
     margin: 0 0 0.6rem;
   }
   .meister {
@@ -386,20 +483,150 @@
   }
   h4 {
     margin: 0;
-    font-size: 1.05rem;
+    font-size: 1.1rem;
+  }
+  h5 {
+    margin: 0 0 0.3rem;
+    font-size: 0.92rem;
+    color: var(--tinte-leise);
+  }
+  .disziplin-reiter {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    margin: 0 0 0.6rem;
+  }
+  .disziplin-reiter button {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.35rem 0.7rem;
+    border: 1px solid var(--tinte-hauch);
+    border-radius: 3px;
+    background: var(--papier-hell);
+    color: var(--tinte);
+    font: inherit;
+    font-size: 0.94rem;
+    cursor: var(--zeiger-benutzen);
+  }
+  .disziplin-reiter button[aria-selected='true'] {
+    background: var(--pergament);
+    border-color: var(--holz);
+    font-weight: 700;
+    box-shadow: 0 2px 0 var(--tinte-hauch);
+  }
+  .disziplin-reiter button.meister-tab {
+    border-color: var(--rand-rot);
+  }
+  .stern-marke {
+    color: var(--glut-tief);
+    font-weight: 700;
+  }
+  .genannt-marke {
+    color: var(--moos);
+  }
+  .plakat {
+    display: grid;
+    gap: 0.5rem;
+    min-width: 0;
+    padding: 0.75rem 0.95rem;
+    border-radius: 2px;
+    background: var(--papier-hell);
+    border: 1px solid var(--tinte-hauch);
+    box-shadow: 2px 3px 0 var(--tinte-hauch);
+  }
+  .plakat.meisterschafts-plakat {
+    background: var(--pergament);
+    border-color: var(--rand-rot);
+    border-width: 2px;
+  }
+  .meister-banner {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    align-items: center;
+    padding: 0.3rem 0.6rem;
+    border-radius: 2px;
+    background: var(--glut-hauch);
+    color: var(--glut-tief);
+    border-left: 3px solid var(--glut-tief);
+  }
+  .plakat-kopf {
+    display: grid;
+    gap: 0.25rem;
+  }
+  .plakat p {
+    margin: 0;
+  }
+  .format-erklaerung {
+    padding: 0.25rem 0.5rem;
+    border-left: 3px solid var(--see);
+    background: var(--see-hauch);
+  }
+  .plakat-koerper {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(13rem, 0.85fr);
+    gap: 0.8rem 1rem;
+    align-items: start;
+  }
+  @media (max-width: 56rem) {
+    .plakat-koerper {
+      grid-template-columns: 1fr;
+    }
+  }
+  .plakat-wahl {
+    display: grid;
+    gap: 0.45rem;
+    min-width: 0;
+  }
+  .gegner-offen {
+    padding: 0.45rem 0.65rem;
+    border-radius: 2px;
+    border: 1px solid var(--tinte-hauch);
+    background: var(--papier);
+  }
+  .gegner-offen ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    gap: 0.25rem;
   }
   .seite {
     display: grid;
-    gap: 0.6rem;
+    gap: 0.65rem;
   }
   .seite section p {
     margin: 0.3rem 0 0;
   }
   .nennungen {
-    padding: 0.3rem 0.7rem 0.6rem;
+    padding: 0.35rem 0.7rem 0.6rem;
     border-radius: 2px;
-    background: rgb(236 220 185 / 0.55);
-    border: 1px solid rgb(110 80 40 / 0.3);
+    background: var(--pergament);
+    border: 1px solid var(--tinte-hauch);
+  }
+  .kompakt-wertung {
+    padding: 0.35rem 0.7rem 0.55rem;
+    border-radius: 2px;
+    background: var(--papier-hell);
+    border: 1px solid var(--tinte-hauch);
+  }
+  .wertung-zeilen {
+    display: grid;
+    gap: 0.2rem;
+    margin: 0.25rem 0 0.4rem;
+  }
+  .wertung-zeilen li {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.5rem;
+    align-items: center;
+  }
+  .vorankuendigung {
+    padding: 0.3rem 0.5rem;
+    margin: 0 0 0.4rem;
+    border-left: 3px solid var(--glut-tief);
+    background: var(--glut-hauch);
   }
   .start {
     display: grid;
@@ -408,7 +635,7 @@
     align-items: center;
     padding: 0.3rem;
     border-radius: 2px;
-    background: rgb(255 250 238 / 0.55);
+    background: var(--papier-hell);
   }
   .start .reihe {
     margin-top: 0.2rem;
@@ -424,58 +651,16 @@
   .ruf + .ruf {
     margin-top: -0.3rem;
   }
-  /* Anmelden steht unten im Plakat, die Knöpfe gleich breit untereinander (Spieltest 2, Nr. 17) */
   .anmelden {
     display: grid;
     gap: var(--a1);
-    margin-top: auto;
-    padding-top: var(--a2);
+    padding-top: var(--a1);
   }
   .anmelde-knoepfe {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: var(--a1);
-    min-width: 0;
-  }
-  .anmelde-knoepfe > :global(.aktion) {
-    display: grid;
-    justify-items: stretch;
-    min-width: 0;
-  }
-  .anmelde-knoepfe :global(.knopf) {
-    width: 100%;
-    max-width: 100%;
-    min-width: 0;
-    box-sizing: border-box;
-    white-space: normal;
-    overflow-wrap: anywhere;
-  }
-  .regel {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.5rem;
-    align-items: center;
-  }
-  /* Plakate gleich hoch, auch über Zeilen hinweg */
-  .karten {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
-    grid-auto-rows: 1fr;
-    gap: 0.7rem;
-  }
-  .plakat {
-    display: flex;
-    flex-direction: column;
+    gap: var(--a1);
     min-width: 0;
-    gap: 0.3rem;
-    padding: 0.6rem 0.8rem;
-    border-radius: 2px;
-    background: rgb(255 250 238 / 0.55);
-    border: 1px solid rgb(110 80 40 / 0.35);
-    box-shadow: 2px 3px 0 rgb(110 80 40 / 0.2);
-  }
-  .plakat p {
-    margin: 0;
   }
   .klasse {
     color: var(--glut-tief);
@@ -485,7 +670,6 @@
     gap: 0.15rem;
     min-width: 0;
   }
-  /* lange Namen (Mischling (Wyvern × Lindwurm) – geht nicht) dürfen das Plakat nicht sprengen */
   .feld select {
     width: 100%;
     min-width: 0;
@@ -494,9 +678,9 @@
   .aussicht {
     display: grid;
     gap: 0.25rem;
-    padding: 0.4rem 0.6rem;
-    border-left: 3px solid rgb(110 80 40 / 0.45);
-    background: rgb(255 252 244 / 0.5);
+    padding: 0.45rem 0.65rem;
+    border-left: 3px solid var(--holz);
+    background: var(--papier);
   }
   .einschaetzung {
     display: flex;
@@ -505,27 +689,8 @@
     align-items: center;
     font-weight: 600;
   }
-  .gegner summary {
-    cursor: var(--zeiger-benutzen);
-  }
-  .gegner ul {
-    margin: 0.3rem 0 0;
-    padding: 0;
-    list-style: none;
-    display: grid;
-    gap: 0.2rem;
-  }
   .bekannt {
     color: var(--tinte-leise);
     font-style: italic;
-  }
-  .link {
-    border: 0;
-    background: none;
-    padding: 0;
-    font: inherit;
-    color: var(--glut-tief);
-    text-decoration: underline;
-    cursor: var(--zeiger-benutzen);
   }
 </style>

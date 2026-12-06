@@ -832,8 +832,8 @@ test('Zielschießen am Anschlagbrett', { tag: '@rauch' }, async ({ page }) => {
   const j = new Jahr(s);
   await s.gehe('/?demo=zielschiessen#/stadt?fenster=anschlagbrett');
   pruefe((await s.warteAufFenster((t) => t === 'Anschlagbrett', 5000)) === 'Anschlagbrett', 'Anschlagbrett im Vorführstand „zielschiessen“');
-  const plakate = await s.auswerten<string[]>(`[...document.querySelectorAll('[data-fensterschicht] [data-plakat]')].map((x) => x.dataset.disziplin)`);
-  pruefe(JSON.stringify(plakate) === JSON.stringify(['schau', 'rennen', 'zielschiessen', 'kampf']), `vier Plakate je Liga: ${plakate.join(', ')}`);
+  const reiter = await s.auswerten<string[]>(`[...document.querySelectorAll('[data-fensterschicht] [data-disziplin-reiter]')].map((x) => x.dataset.disziplinReiter)`);
+  pruefe(JSON.stringify(reiter) === JSON.stringify(['schau', 'rennen', 'zielschiessen', 'kampf']), `vier Disziplin-Reiter je Liga (C11): ${reiter.join(', ')}`);
   await s.foto('34-anschlagbrett-zielschiessen');
   await s.setzeHash('#/stadt?test=gut');
   pruefe(await s.klickeKnopf('Starts austragen'), 'Starts austragen (Zielschießen selbst geführt)');
@@ -894,6 +894,7 @@ test('Kampf: Plakat, Kampf mit der Tastatur und dem Ruhigen Auge, Ergebnis, Übu
   const s = await neuerSpieler(page);
   await s.gehe('/?demo=kampf#/stadt?fenster=anschlagbrett');
   pruefe((await s.warteAufFenster((t) => t === 'Anschlagbrett', 5000)) === 'Anschlagbrett', 'Anschlagbrett im Vorführstand „kampf“');
+  await page.locator('[data-fensterschicht] [data-disziplin-reiter="kampf"]').click();
   const plakat = '[data-fensterschicht] [data-plakat$="-kampf"]';
   pruefe((await s.zaehle(`${plakat} [data-ringregel]`)) === 0, 'das Plakat zeigt keine Ringregel mehr (ADR 0037)');
   pruefe((await s.zaehle(`${plakat} [data-ligagegner] [data-zuechter], ${plakat} [data-ligagegner] [data-aushaengeschild]`)) >= 1, 'das Plakat nennt den Gegner laut Spielplan, einen Rivalen mit Züchter');
@@ -1133,6 +1134,7 @@ test('Himmelsdrache: kaufen, anmelden, ein Flugrennen fliegen', async ({ page })
   await s.raumBereit();
   pruefe(await s.hotspot('Anschlagbrett'), 'Anschlagbrett über die Hotspot-Liste');
   pruefe((await s.warteAufFenster((t) => t === 'Anschlagbrett', 5000)) === 'Anschlagbrett', 'Anschlagbrett');
+  await page.locator('[data-fensterschicht] [data-disziplin-reiter="rennen"]').click();
   const plakat = '[data-fensterschicht] [data-plakat="dorf-rennen"]';
   const gewaehlt = await s.auswerten<boolean>(`(() => {
     const e = document.querySelector(${JSON.stringify(`${plakat} select`)});

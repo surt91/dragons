@@ -6,7 +6,7 @@ Stand: 2026-12-04 (Block B der Notizen 10: Kinderstube-Texte, Training getrennt 
 
 ## Gerade in Arbeit
 
-- Block C: **C11** (Anschlagbrett neu gestalten, Meisterschaft hervorheben; `AnschlagbrettFenster.svelte`, `anschlag.ts`). C1, C2, C3 (samt 8 Szenenbildern), C4, C5, C6, C7, C8 (ADR 0042), C9 (ADR 0041) und C12 sind auf `main`. C10 zurückgestellt. Danach: Abschlussprüfung Block C und Push.
+- Block C vollständig auf `main` (C1–C9, C11, C12; C10 zurückgestellt): Abschlussprüfung (`./werkzeuge/abschluss.sh`) läuft vor dem Push. Danach: Block D der [Taskliste Notizen 10](taskliste-notes-10.md).
 
 
 ## Hier weitermachen

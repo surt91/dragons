@@ -296,7 +296,7 @@ C10 ist zurückgestellt (Formate gemeinsam erarbeiten). C12: Epilog-Szene ja.*
   besten Drachen nebeneinander im Ring, mehrere Richter, Vergleich Drache gegen Drache; Zielschießen: direktes Duell
   bzw. K.-o.-Baum Schuss um Schuss, ein Stechen bei Gleichstand, wechselnde Bahn je Runde. Erst nach der Wahl ein ADR
   und der Bau. Eigene Trophäen je Format wie in C8 (🍌 **Nano Banana**, falls neue Pokale gewählt werden).
-- [ ] **C11 · Anschlagbrett neu gestalten, Meisterschaft hervorheben (Nachtrag Auftraggeber 2026-12-03).**
+- [x] **C11 · Anschlagbrett neu gestalten, Meisterschaft hervorheben (Nachtrag Auftraggeber 2026-12-03).**
   *Entscheidung: Disziplinen über Reiter/Griffmulden wechselbar statt vier Plakate nebeneinander.*
   `AnschlagbrettFenster.svelte` (528 Zeilen; heute Liga-Reiter oben, Plakate je Disziplin nebeneinander, darunter
   `KampfligaTeil`, rechts Nennungen):
@@ -312,6 +312,7 @@ C10 ist zurückgestellt (Formate gemeinsam erarbeiten). C12: Epilog-Szene ja.*
   - Vor dem Umbau einen Entwurf als Bildschirmfoto zur Abnahme zeigen; danach Bildschirmfotos bei 1280×720 und
     großer Schrift (die Schnittspalten-Logik `schnittkante.ts` prüfen). Texte nach `texte-und-hilfen.md`.
   - Reihenfolge: nach C9 (Kalender) bauen, damit das Brett gleich die neuen Meisterschaften zeigt.
+  *Erledigt 2026-12-06:* Zwei getrennte Reiterebenen (Liga oben, Disziplinen darunter mit Meisterschafts-Stern & Angemeldet-Häkchen), Einzelplakat mit offen lesbarer Aussicht/Einflüssen/Gegnern, Meisterschafts-Banner + abgesetztem Papierton + Format-Erklärung für Feldrennen & Kampfturnier, `KampfligaTeil` im Kampf-Reiter, rechte Spalte mit Anmeldungen, Jahreswertung kompakt und Meisterschafts-Vorankündigung.
 
 - [x] **C12 · Grauschwinge vor den Bannstücken: Warnung, Flucht, beliebige Reihenfolge (Auftraggeber 2026-12-04).**
   *Entscheidung:* Der Spieler darf Grauschwinge schon vor allen Bannstücken stellen („Gerücht nachgehen“ zur Gruft

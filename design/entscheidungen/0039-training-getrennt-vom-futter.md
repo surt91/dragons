@@ -3,7 +3,7 @@
 - Status: angenommen (Entscheidung des Auftraggebers am 2026-12-04, Nachtrag am selben Tag: kein Vorgabe-Training, Anlage als Voraussetzung); die Namen der Futterpläne sind abzunehmen
 - Datum: 2026-12-04
 - Ändert: [ADR 0022](0022-trainingsplatz-und-meistertechniken.md) (Training nach Plan), `systeme/aufzucht.md`
-- Grundlage: [Taskliste Notizen 10](../taskliste-notes-10.md), Tasks B2 und B5
+- Grundlage: [Taskliste Notizen 10](../taskliste-notes-10/b-texte.md), Tasks B2 und B5
 
 ## Kontext
 

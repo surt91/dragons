@@ -1,8 +1,8 @@
 # Taskliste aus der optischen Abnahme vor 1.0 (2026-12-04)
 
-Quelle: Rückmeldung des Auftraggebers vom 2026-12-04 zur Bildliste `packages/app/screenshots/abnahme-1-0/README.md` (Abschnitte 1–12). Alles, was dort nicht erwähnt wurde, ist **abgenommen** (Entscheidung Auftraggeber 2026-12-04). Abschnitt 9 (Kampf, Kampfliga, Turnier) wird später betrachtet, weil sich dort noch etwas ändert (C8–C11 der [Taskliste Notizen 10](taskliste-notes-10.md)).
+Quelle: Rückmeldung des Auftraggebers vom 2026-12-04 zur Bildliste `packages/app/screenshots/abnahme-1-0/README.md` (Abschnitte 1–12). Alles, was dort nicht erwähnt wurde, ist **abgenommen** (Entscheidung Auftraggeber 2026-12-04). Abschnitt 9 (Kampf, Kampfliga, Turnier) wird später betrachtet, weil sich dort noch etwas ändert (C8–C11 der [Taskliste Notizen 10](taskliste-notes-10/README.md)).
 
-Gleiche Regeln wie in der [Taskliste Notizen 10](taskliste-notes-10.md): Entscheidungen des Auftraggebers mit Datum, eigene Vorschläge als „abzunehmen“. Je Task ein Commit, abhaken (`[x]`). Was offen bleibt, wandert nach `design/beobachtungen/`. Die Datei wird gelöscht, wenn alles erledigt ist. Kennzeichen: 🖥️ Bildserver · 🍌 Nano Banana · ohne Kennzeichen nur Code und Texte.
+Gleiche Regeln wie in der [Taskliste Notizen 10](taskliste-notes-10/README.md): Entscheidungen des Auftraggebers mit Datum, eigene Vorschläge als „abzunehmen“. Je Task ein Commit, abhaken (`[x]`). Was offen bleibt, wandert nach `design/beobachtungen/`. Die Datei wird gelöscht, wenn alles erledigt ist. Kennzeichen: 🖥️ Bildserver · 🍌 Nano Banana · ohne Kennzeichen nur Code und Texte.
 
 **Reihenfolge-Vorschlag:** nach Block A der Notizen 10 erst die kleinen Code-Tasks (H1, G1, G2, G4, F1), dann F2, H2, H3, danach die Bild-Tasks (G3, H4, I1) gebündelt mit D1/D2/D5/D6. I2 ist ein Gespräch und kann jederzeit stattfinden.
 

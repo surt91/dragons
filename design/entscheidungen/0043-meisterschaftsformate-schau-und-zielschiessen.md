@@ -3,7 +3,7 @@
 - Status: angenommen (Entscheidung des Auftraggebers am 2026-12-06); Einzelheiten der Umsetzung und Trophäenbilder abzunehmen
 - Datum: 2026-12-06
 - Ergänzt: [ADR 0018](0018-zielschiessen.md) (Zielschießen), [ADR 0021](0021-anschauliche-wertung.md) (anschauliche Wertung), [ADR 0023](0023-trophaeenzimmer-im-kern.md) (Trophäen), [ADR 0041](0041-meisterschaften-ueber-das-jahr.md) (Meisterschaften über das Jahr), [ADR 0042](0042-echtes-rennen-im-feld.md) (Rennmeisterschaft im Feld)
-- Grundlage: [Taskliste Notizen 10](../taskliste-notes-10.md), Task C10
+- Grundlage: [Taskliste Notizen 10](../taskliste-notes-10/c-umbauten.md), Task C10
 - Betrifft: [Wettbewerbe](../systeme/wettbewerbe.md), [Beobachtungen](../beobachtungen/wettbewerbe.md)
 
 ## Kontext

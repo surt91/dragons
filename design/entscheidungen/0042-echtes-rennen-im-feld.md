@@ -3,7 +3,7 @@
 - Status: angenommen (Entscheidung des Auftraggebers am 2026-12-03); Pokalbilder und Texte vorläufig, abzunehmen
 - Datum: 2026-12-06
 - Ergänzt: [ADR 0017](0017-bodenrennen.md) (Bodenrennen), [ADR 0021](0021-minispiele-direkte-wertung.md) (direkte Rennzeit-Wertung), [ADR 0023](0023-trophaeenzimmer-im-kern.md) (`rennpokal`), [ADR 0041](0041-meisterschaften-ueber-das-jahr.md) (Rennmeisterschaft in Woche 11)
-- Grundlage: [Taskliste Notizen 10](../taskliste-notes-10.md), Task C8
+- Grundlage: [Taskliste Notizen 10](../taskliste-notes-10/c-umbauten.md), Task C8
 - Betrifft: [Wettbewerbe](../systeme/wettbewerbe.md), [Beobachtungen](../beobachtungen/wettbewerbe.md)
 
 ## Kontext

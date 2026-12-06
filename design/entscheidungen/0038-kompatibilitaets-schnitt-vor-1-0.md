@@ -3,7 +3,7 @@
 - Status: angenommen (Entscheidung des Auftraggebers am 2026-12-03)
 - Datum: 2026-12-04
 - Ändert: Kern-Regel 5 (`packages/kern/AGENTS.md`) bis zur Veröffentlichung von 1.0; [ADR 0037](0037-mechanik-entschlackung-vor-1-0.md) (Abschnitt Abwärtskompatibilität)
-- Grundlage: [Taskliste Notizen 10](../taskliste-notes-10.md), Task E1
+- Grundlage: [Taskliste Notizen 10](../taskliste-notes-10/e-kompatibilitaet.md), Task E1
 
 ## Kontext
 

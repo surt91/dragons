@@ -137,6 +137,7 @@ Quelle: Gespräche mit dem Auftraggeber am 2026-12-06 über die offenen Beobacht
   - Kampfring Stufe 1 und 2 und Kampf-Pokal im heutigen Trainingsplatz bzw. Trophäenzimmer ansehen und als abgenommen melden oder als Befund eintragen.
 - [ ] **K7 · Ungenutzte Bilder und ungenutzten Code aufräumen.** *Auftraggeber 2026-12-07:* vor 1.0 aufräumen.
   - Bilder: Jeder Eintrag in `raeume/bilder/manifest.json` und jede Datei unter `packages/app/src/**/bilder/` und `public/` wird vom Code angesprochen, sonst fliegt sie heraus (Beispiel: `stall/verband`, siehe K6). Ein kleines Prüfwerkzeug, das Manifest-Schlüssel und Dateien gegen die Verweise im Code abgleicht; wo Schlüssel zusammengesetzt werden (`portraets/${id}`), gegen die Kataloge prüfen. Bleibt als Test, damit nichts Neues liegen bleibt.
+  - Doku und Kommentare, die Gestrichenes beschreiben, etwa die Artklassen der Schau (seit ADR 0037 eine Schau je Liga; Fundstellen in [Technik und Pflege](beobachtungen/technik-und-pflege.md)).
   - Code: ungenutzte Exporte, Dateien und Abhängigkeiten in allen drei Paketen (z. B. mit `knip` als Entwicklungs-Werkzeug); Stellwerte und Texte ohne Leser; Vorführstände und Prüfeinträge, die auf Gestrichenes zeigen (nach K1, K6).
   - Rohbilder: der geplante Punkt „Alte Rohbilder im Repo“ in [Bild-Pipeline](beobachtungen/bild-pipeline.md) (aus Git nehmen, im Dateisystem lassen) gehört hierher.
   - Werkzeuge in `werkzeuge/` ohne Aufrufer und ohne Rolle in der Pipeline prüfen; was nur Beleg ist, bleibt im Archiv `prototypen/`.

@@ -11,14 +11,14 @@ Stand: 2026-12-06. Kern-1.0, Phase 6, die Notizen 10 (Blöcke E, A, B, C, D), Bl
 ## Hier weitermachen
 
 1. **D7-Bilder nachholen**, sobald das Nano-Banana-Quota wieder frei ist: `wolkenkamm-gletscherbach`, `wolkenkamm-adler`, `nebelinseln-heide`, `nebelinseln-basalt`, `nebelinseln-lichtung` (bis dahin über `AUSFLUG_SZENEN_ERSATZBILD` abgedeckt). Einzelheiten: [Taskliste Notizen 10, Block D](taskliste-notes-10/d-bilder.md).
-2. **[Taskliste Abnahme 1.0](taskliste-abnahme-1-0.md)**: offen H2, H3.
+2. **[Taskliste Abnahme 1.0](taskliste-abnahme-1-0.md)**: offen H2, H3 und K1 (Schwer streichen), K2 (Halter in Spielworten erklären), beide vor 1.0.
 3. **Spieltest, Sichtprüfung & Abnahme vor 1.0:** offen ist die Liste [Abnahme im Devserver](abnahme-1-0-devserver.md); Titelvorschläge in [Titelideen](titelideen.md).
 4. **Abschluss:** Befunde umsetzen, Spieltitel & Veröffentlichung klären, danach der **Firefox-Prüflauf** (`./werkzeuge/abschluss.sh --firefox`).
 
 ## Liegt beim Auftraggeber
 
 - **Abnahme vor 1.0:** [Abnahme im Devserver](abnahme-1-0-devserver.md) und die lokale Bildliste `packages/app/screenshots/abnahme-1-0/README.md`.
-- **Spieltest:** Wertung der Minispiele (vor allem Zielschießen); Punkte 7–12 des Spieltests vom 2026-11-13; Schwer mit Leistungs-Gründern ([Spielgefühl und Balancing](beobachtungen/spielgefuehl-und-balancing.md)).
+- **Spieltest:** Wertung der Minispiele (vor allem Zielschießen); Punkte 7–12 des Spieltests vom 2026-11-13 ([Spielgefühl und Balancing](beobachtungen/spielgefuehl-und-balancing.md)).
 - Freiwillig: Repo öffentlich stellen und Pages-Quelle „GitHub Actions“; Dependabot.
 
 Offene Balancefragen (Spieltest-Feinabstimmung, Spätspiel-Gold): [Balancing](balancing.md), [Spielgefühl und Balancing](beobachtungen/spielgefuehl-und-balancing.md), [Wettbewerbe](beobachtungen/wettbewerbe.md).

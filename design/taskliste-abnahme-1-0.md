@@ -4,7 +4,7 @@ Quelle: Rückmeldung des Auftraggebers vom 2026-12-04 zur Bildliste `packages/ap
 
 Gleiche Regeln wie in der [Taskliste Notizen 10](taskliste-notes-10/README.md): Entscheidungen des Auftraggebers mit Datum, eigene Vorschläge als „abzunehmen“. Je Task ein Commit, abhaken (`[x]`). Was offen bleibt, wandert nach `design/beobachtungen/`. Die Datei wird gelöscht, wenn alles erledigt ist. Kennzeichen: 🖥️ Bildserver · 🍌 Nano Banana · ohne Kennzeichen nur Code und Texte.
 
-**Reihenfolge-Vorschlag:** nach Block A der Notizen 10 erst die kleinen Code-Tasks (H1, G1, G2, G4, F1), dann F2, H2, H3, danach die Bild-Tasks (G3, H4, I1) gebündelt mit D1/D2/D5/D6. I2 ist ein Gespräch und kann jederzeit stattfinden. Block J (Spielstart) kam am 2026-12-05 dazu und ist reine Code-Arbeit.
+**Reihenfolge-Vorschlag:** nach Block A der Notizen 10 erst die kleinen Code-Tasks (H1, G1, G2, G4, F1), dann F2, H2, H3, danach die Bild-Tasks (G3, H4, I1) gebündelt mit D1/D2/D5/D6. I2 ist ein Gespräch und kann jederzeit stattfinden. Block J (Spielstart) kam am 2026-12-05 dazu und ist reine Code-Arbeit. Block K (2026-12-06) ebenfalls; K1 zuerst, weil es Gründen-Fenster und Spielstart berührt.
 
 ---
 
@@ -100,3 +100,18 @@ Quelle: Notizen des Auftraggebers vom 2026-12-05 (`notes_10_2.md`).
   - Prüfen, dass die Gründer in Woche 0 zuchtreif sind (`istZuchtreif`) und keine Legepause haben, damit die Verpaarung sofort geht. Willkommensbrief (`willkommen`, `mitEi`) und Vorschlag der Schwerpunkte (Platz für den Schlüpfling) anpassen; Hilfe/Tutorial-Texte nach `design/oberflaeche/texte-und-hilfen.md` prüfen.
   - `spielstart.md` nachziehen; Tests in `neues-spiel`/`gruendung`.
   *Erledigt 2026-12-06:* Tabelle `GRUENDUNG_START_EI` je Startweg in `daten/gruendung.ts` (nur `klassisch`). `neuesSpiel` legt das Ei nur dort; der Vorschlag der Schwerpunkte bleibt. Der Willkommensbrief sagt bei einem Paar ohne Ei, dass es gleich verpaart werden kann. Tests: kein Ei, `pruefeVerpaarung` in Woche 0 ist frei. `spielstart.md` und die Kern-README sind nachgezogen.
+
+## K · Vereinfachen vor 1.0 (Gespräch vom 2026-12-06)
+
+Quelle: Gespräch mit dem Auftraggeber am 2026-12-06 über die offenen Beobachtungen. Beide Tasks sind reine Code- und Textarbeit und kommen vor 1.0.
+
+- [ ] **K1 · Schwierigkeitsgrad „Schwer“ streichen.** *Auftraggeber 2026-12-06: „wir streichen schwer“.* Es bleiben Normal (`ausgewogen`) und Sandbox.
+  - `Schwierigkeit` in `kern/spiel/typen.ts` verliert `'schwer'`; der Compiler zeigt alle Stellen (Gründungspunkte `GRUENDUNG_JE_GRAD`, Stellwerte der Grade aus F13, Gründen-Fenster, Gründungsurkunde, Menü, Spielstand-Paket und Import).
+  - Spielstände mit `schwer`: bis 1.0 dürfen sie brechen (ADR 0038). Vorschlag (abzunehmen): beim Laden still auf Normal setzen statt abzulehnen, wenn das nur eine Zeile kostet.
+  - ADR 0031 um einen Nachtrag ergänzen, `design/systeme/spielstart.md` und die Kern-README nachziehen. Die Beobachtungen zu Schwer schließen: die Zeilen zu den Gründungspunkten und zu den Stellwerten der Grade in [Spielgefühl und Balancing](beobachtungen/spielgefuehl-und-balancing.md) sowie der Spieltest-Punkt „Schwer mit Leistungs-Gründern“ in `stand.md`.
+  - Tests: keine Erwartung an `schwer` mehr; Langzeit-Proben, die über alle Grade laufen, auf zwei Grade umstellen.
+- [ ] **K2 · Halter in Spielworten erklären statt in Regeln.** *Auftraggeber 2026-12-06:* Weg 1 (Halter bleiben wie sie sind), aber nicht technisch erklärt, sondern etwa so: „bleibt im Dorf, der Halter wird dir Briefe über [Name] schicken“. Die Mechanik (Zuchtbuch, Rückdeckung, Farbschlag) ändert sich nicht.
+  - Dort, wo man entscheidet: Vermitteln aus der Kinderstube (gegenüber dem Verkauf an den Händler), Ei abgeben und Eierkiste („geht nach zwei Wochen an einen Halter“). Wenn der Halter schon feststeht, beim Namen nennen („Bleibt im Dorf bei Postmeister Fritz. Er schreibt dir, wie es Glimmer geht.“); sonst „bei einer Familie im Dorf“. Prüfen, ob der Kern den Halter vor der Entscheidung kennt; falls nicht, wird er vorher gezogen (gleicher Strom, kein Unterschied im Ergebnis).
+  - Händler im selben Ton als Gegenstück („zieht weiter, du hörst nichts mehr von ihm“), ohne Prozentzahlen; Erlös und Ruf stehen wie bisher als Zahl daneben.
+  - Katalogeinträge `halter`, `vermitteln`, `zuchtbuch`, `linie` (`app/src/lib/katalog.ts`) im selben Ton umschreiben; Regeln wie Zuchtbuch, Rückdeckung und Farbschlag stehen erst im Zuchtbuch, mit einem Satz, warum ein Tier im Dorf noch zählt.
+  - Texte nach `design/oberflaeche/texte-und-hilfen.md`; Sichtprüfung am Bildschirmfoto (Kinderstube, Ei-Fenster, Zuchtbuch). Danach die Beobachtung „Halter-Konzept“ in [Drachenleben und Abenteuer](beobachtungen/drachenleben-und-abenteuer.md) auf „zur Abnahme“ setzen.

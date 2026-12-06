@@ -14,7 +14,7 @@
  *   Vermittlung, Ruhestand, Abschied); das meldet der Wochenlauf.
  */
 import { ANLAGE_DER_DISZIPLIN, GEBAEUDE, PERSONAL_ENTWICKLUNG } from './daten/wirtschaft.ts';
-import { DISZIPLIN_NAMEN, STRECKENPROFILE, ZIELBAHN_REIHENFOLGE } from './daten/wettbewerb.ts';
+import { DISZIPLIN_NAMEN, RENNKLASSE_REIHENFOLGE, RENNKLASSEN, STRECKENPROFILE, ZIELBAHN_REIHENFOLGE } from './daten/wettbewerb.ts';
 import { SPIEL_ARTEN, type SpielArt } from './daten/arten.ts';
 import type { KampfZug } from './minispiele/kampf.ts';
 import { stellwerte } from './stellwerte.ts';
@@ -24,7 +24,7 @@ import { mitLebensbuch } from './drachenleben.ts';
 import { mitPersonalErfahrung, personalAbwesend } from './gestuet.ts';
 import type { Veranstaltung } from './festtage.ts';
 import {
-  anlagenStufe, anlagenTrainingsFaktor, fuelleText, gebaeudeStufe, idNummer, istEigen, lebensphase, mitDrache, phaenotypVon, rennklasseVon, stallDrachen,
+  anlagenStufe, anlagenTrainingsFaktor, darfInRennklasse, fuelleText, gebaeudeStufe, idNummer, istEigen, lebensphase, mitDrache, phaenotypVon, rennklasseVon, stallDrachen,
 } from './grundlagen.ts';
 import {
   type KorridorEinfluss, type Minispielaufgabe, direktesErgebnis, kampfAusZuegen, korridorEinfluesse, schauErgebnis, startbedingungen,
@@ -167,13 +167,14 @@ export const GEGNER_FUEHRUNG_NAMEN = {
 } as const satisfies Readonly<Record<GegnerFuehrung, string>>;
 
 /**
- * Was geübt wird: Schau (offene Klasse), ein Rennen auf einer Strecke, ein Zielschießen auf einer Bahn oder ein
+ * Was geübt wird: Schau (offene Klasse), ein Rennen auf einer Strecke (in einer Rennklasse, die der Drache laufen darf;
+ * ohne Angabe seine eigene, ADR 0044), ein Zielschießen auf einer Bahn oder ein
  * Übungskampf nach einer Ringregel gegen einen anderen eigenen Drachen (`gegnerId`, Spieltest 2, Nr. 29; `null`, solange
  * keiner gewählt ist). Ohne Lohn und ohne Blessur.
  */
 export type Uebungsziel =
   | { readonly disziplin: 'schau' }
-  | { readonly disziplin: 'rennen'; readonly strecke: Streckenprofil }
+  | { readonly disziplin: 'rennen'; readonly strecke: Streckenprofil; readonly rennklasse?: Rennklasse }
   | { readonly disziplin: 'zielschiessen'; readonly zielbahn: Zielbahn }
   | {
     readonly disziplin: 'kampf';
@@ -193,11 +194,23 @@ export function uebungsziele(d: Disziplin): Uebungsziel[] {
   }
 }
 
+/**
+ * Rennklassen, in denen der Drache üben kann (ADR 0044): seine eigene zuerst, dazu die Bodenklasse für Vierbeiner
+ * (`darfInRennklasse`, wie am Anschlagbrett). Leer, wenn es den Drachen nicht gibt.
+ */
+export function uebungsRennklassen(stand: Spielstand, drachenId: string): Rennklasse[] {
+  const d = stand.drachen[drachenId];
+  if (!d) return [];
+  const ph = phaenotypVon(d);
+  const eigene = rennklasseVon(ph);
+  return [eigene, ...RENNKLASSE_REIHENFOLGE.filter((k) => k !== eigene && darfInRennklasse(ph, k))];
+}
+
 export interface Uebungslauf {
   readonly drachenId: string;
   readonly ziel: Uebungsziel;
   readonly anlage: AnlageId;
-  /** Rennklasse des Drachen (nur Rennen). */
+  /** Rennklasse des Laufs (nur Rennen): die gewählte bzw. die eigene des Drachen. */
   readonly rennklasse: Rennklasse | null;
   /** Für das Minispiel relevante Werte (wie `Startvorbereitung.werte`). */
   readonly werte: Readonly<Record<string, number>>;
@@ -246,7 +259,11 @@ export function pruefeUebungslauf(stand: Spielstand, drachenId: string, ziel: Ue
   const grund = pruefeUebenden(stand, drachenId, ziel.disziplin);
   if (grund) return grund;
   switch (ziel.disziplin) {
-    case 'schau': case 'rennen': case 'zielschiessen': return null;
+    case 'schau': case 'zielschiessen': return null;
+    case 'rennen': {
+      if (ziel.rennklasse === undefined || uebungsRennklassen(stand, drachenId).includes(ziel.rennklasse)) return null;
+      return `${stand.drachen[drachenId]!.rufname} kann nicht im ${RENNKLASSEN[ziel.rennklasse].name} laufen.`;
+    }
     case 'kampf': {
       if (ziel.gegnerId === drachenId) return UEBUNGSKAMPF_TEXTE.selbst;
       if (ziel.gegnerId !== null) return pruefeUebenden(stand, ziel.gegnerId, 'kampf');
@@ -266,7 +283,7 @@ function uebungsVeranstaltung(stand: Spielstand, d: Drache, ziel: Uebungsziel, l
   switch (ziel.disziplin) {
     case 'schau': return { ...basis, id: `${kennung}-schau`, disziplin: 'schau' };
     case 'rennen': {
-      const rennklasse = rennklasseVon(phaenotypVon(d));
+      const rennklasse = ziel.rennklasse ?? rennklasseVon(phaenotypVon(d));
       return { ...basis, id: `${kennung}-rennen-${ziel.strecke}`, disziplin: 'rennen', strecke: ziel.strecke, rennklasse };
     }
     case 'zielschiessen': return { ...basis, id: `${kennung}-zielschiessen-${ziel.zielbahn}`, disziplin: 'zielschiessen', zielbahn: ziel.zielbahn };

@@ -162,7 +162,7 @@ export {
   type BesondereTage, type TagErgebnis, type TechnikInfo, type TechnikLernart,
 } from './besondere-tage.ts';
 export {
-  GEGNER_FUEHRUNGEN, GEGNER_FUEHRUNG_NAMEN, trainingsplatz, trainingsstand, type TrainingsZeile, disziplinenDerAnlage, meistertechnikenDerAnlage, uebungsziele, pruefeUebungslauf, pruefeUebenden, uebungsgegner, uebungslauf, uebungsErgebnis,
+  GEGNER_FUEHRUNGEN, GEGNER_FUEHRUNG_NAMEN, trainingsplatz, trainingsstand, type TrainingsZeile, disziplinenDerAnlage, meistertechnikenDerAnlage, uebungsziele, uebungsRennklassen, pruefeUebungslauf, pruefeUebenden, uebungsgegner, uebungslauf, uebungsErgebnis,
   pruefeLehrauftrag, beginneLehrauftrag, pruefeLehrauftragAbbruch, brecheLehrauftragAb, lehrauftraege,
   type Trainingsplatz, type AnlagenInfo, type GegnerFuehrung, type Uebungsziel, type Uebungslauf, type Uebungsergebnis, type LehrauftragInfo,
 } from './trainingsplatz.ts';

@@ -7,7 +7,7 @@
 <script lang="ts">
   import {
     type AnlageId, GEGNER_FUEHRUNGEN, GEGNER_FUEHRUNG_NAMEN, type GegnerFuehrung, KAMPFARTEN, KAMPFART_NAMEN, KAMPFART_REGEL, type Kampfart, gebaeudeInfo,
-    lehrauftraege, pruefeUebenden, pruefeUebungslauf, stallDrachen, trainingsplatz, trainingsstand, uebungsgegner, uebungsziele,
+    lehrauftraege, pruefeUebenden, RENNKLASSEN, type Rennklasse, uebungsRennklassen, pruefeUebungslauf, stallDrachen, trainingsplatz, trainingsstand, uebungsgegner, uebungsziele,
   } from '@drachen/kern';
   import Fenster from './Fenster.svelte';
   import Aktionsknopf from '../lib/komponenten/Aktionsknopf.svelte';
@@ -17,7 +17,7 @@
   import { spiel } from '../lib/spiel.svelte.ts';
   import { oberflaeche } from '../lib/oberflaeche.svelte.ts';
   import { disziplinListe } from '../lib/disziplinen.ts';
-  import { mitUebungsfuehrung, mitUebungsgegner, mitUebungskampfart, uebtGegenGegner, uebungszielArt, uebungszielName, uebungszielText } from '../lib/trainingsplatz.ts';
+  import { mitUebungsfuehrung, mitUebungsgegner, mitUebungskampfart, mitUebungsklasse, uebtGegenGegner, uebungszielArt, uebungszielName, uebungszielText } from '../lib/trainingsplatz.ts';
   import { kurzname } from '../raeume/hilfen.ts';
 
   interface Props {
@@ -47,9 +47,13 @@
   let fuehrungWahl = $state<GegnerFuehrung>('ki');
   let kampfartWahl = $state<Kampfart>('baender');
   const istKampf = $derived(zielArt?.disziplin === 'kampf');
+  /** Im Rennen: die Rennklassen, in denen der Drache üben kann (ein Vierbeiner auch am Boden, ADR 0044). */
+  const klassen = $derived(zielArt?.disziplin === 'rennen' && drachenId ? uebungsRennklassen(s, drachenId) : []);
+  let klassenWahl = $state<Rennklasse | null>(null);
+  const klasse = $derived(klassen.find((k) => k === klassenWahl) ?? null);
   const ziel = $derived(
     zielArt
-      ? mitUebungskampfart(mitUebungsfuehrung(mitUebungsgegner(zielArt, gegnerId), fuehrungWahl), kampfartWahl)
+      ? mitUebungsklasse(mitUebungskampfart(mitUebungsfuehrung(mitUebungsgegner(zielArt, gegnerId), fuehrungWahl), kampfartWahl), klasse)
       : undefined,
   );
   /** Warum gerade niemand üben kann: der Grund des Kerns für den gewählten bzw. den ersten Drachen im Stall. */
@@ -93,6 +97,13 @@
           <label class="feld"><span>Kampfart</span>
             <select bind:value={kampfartWahl} data-wahl="kampfart">
               {#each KAMPFARTEN as art (art)}<option value={art}>{KAMPFART_NAMEN[art]}</option>{/each}
+            </select>
+          </label>
+        {/if}
+        {#if klassen.length > 1}
+          <label class="feld"><span>Rennklasse</span>
+            <select value={klasse ?? klassen[0]} onchange={(e) => (klassenWahl = klassen.find((k) => k === e.currentTarget.value) ?? null)} data-wahl="rennklasse">
+              {#each klassen as k (k)}<option value={k}>{RENNKLASSEN[k].name}</option>{/each}
             </select>
           </label>
         {/if}

@@ -8,7 +8,7 @@ import {
 } from '@drachen/kern';
 import { DEMOS } from '../src/lib/demo.ts';
 import { fensterAusText } from '../src/lib/fenster.ts';
-import { BAU_GRUPPE, gebaeudeBild, mitUebungsfuehrung, mitUebungsgegner, uebungszielAusText, uebungszielText } from '../src/lib/trainingsplatz.ts';
+import { BAU_GRUPPE, gebaeudeBild, mitUebungsfuehrung, mitUebungsgegner, mitUebungsklasse, uebungszielAusText, uebungszielText } from '../src/lib/trainingsplatz.ts';
 import { BILDER, gibtBild, istPlatzhalter } from '../src/raeume/bilder.ts';
 import { ANLAGEN_LAGE, STELLPLAETZE, TRAININGSTAFEL_LAGE, STELLPLATZ_DER_ANLAGE, TRAININGSPLATZ } from '../src/raeume/daten/trainingsplatz.ts';
 import { HOF } from '../src/raeume/daten/hof.ts';
@@ -153,6 +153,7 @@ describe('Übungsziele und Bautisch', () => {
   it('jedes Übungsziel übersteht den Weg durch die Adresse', () => {
     const ziele = DISZIPLINEN.flatMap(uebungsziele).flatMap((x) => [
       x, mitUebungsgegner(x, 'D4'), mitUebungsfuehrung(mitUebungsgegner(x, 'D4'), 'selbst'),
+      mitUebungsklasse(x, 'flug'), mitUebungsklasse(x, 'boden'),
     ]);
     for (const z of ziele) {
       expect(uebungszielAusText(uebungszielText(z))).toEqual(z);

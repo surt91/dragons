@@ -3,6 +3,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import {
+  uebungsRennklassen,
   ANLAGEN, ANLAGE_DER_DISZIPLIN, DISZIPLINEN, STRECKENPROFILE, GEBAEUDE, type GebaeudeId, LEHRAUFTRAG, MEISTERTECHNIK, type Spielstand, type Uebungsziel, TECHNIK, TECHNIKEN,
   TRAININGSANLAGE, type Veranstaltung, ZIELBAHNEN, baueAus, basiswert, beendeWoche, beginneLehrauftrag, brecheLehrauftragAb, entlassePersonal,
   gebaeudeInfo, korridorEinfluesse, lehrauftraege, neuesSpiel, pruefeLehrauftrag, pruefeTechnik, pruefeUebungslauf,
@@ -102,6 +103,15 @@ describe('Übungslauf', () => {
     expect(r.aufgabe.strecke.profil).toBe('bergpass');
     expect(r.rennklasse).toBe(rennklasseVon(phaenotypVon(s.drachen[flieger]!)));
     expect(uebungslauf(s, laeufer, { disziplin: 'rennen', strecke: 'bergpass' }).rennklasse).toBe('boden');
+    // Ein Vierbeiner übt auch am Boden (ADR 0044), ein Lindwurm nicht in der Luft.
+    expect(uebungsRennklassen(s, flieger)).toEqual(['flug', 'boden']);
+    expect(uebungsRennklassen(s, laeufer)).toEqual(['boden']);
+    const amBoden = uebungslauf(s, flieger, { disziplin: 'rennen', strecke: 'bergpass', rennklasse: 'boden' });
+    expect(amBoden.rennklasse).toBe('boden');
+    if (amBoden.aufgabe.disziplin !== 'rennen') throw new Error('Rennen erwartet');
+    expect(amBoden.aufgabe.strecke.tore).toHaveLength(0);
+    expect(amBoden.aufgabe.strecke.brocken.length).toBeGreaterThan(0);
+    expect(pruefeUebungslauf(s, laeufer, { disziplin: 'rennen', strecke: 'bergpass', rennklasse: 'flug' })).toMatch(/Flugrennen/);
     // Ein anderer Lauf hat eine andere Strecke.
     const r2 = uebungslauf(s, flieger, { disziplin: 'rennen', strecke: 'bergpass' }, 1);
     if (r2.aufgabe.disziplin !== 'rennen') throw new Error('Rennen erwartet');

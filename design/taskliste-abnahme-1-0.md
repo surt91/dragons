@@ -83,7 +83,7 @@ Gleiche Regeln wie in der [Taskliste Notizen 10](taskliste-notes-10/README.md): 
   - **Zulassung & Felder:** `darfInRennklasse` über das Aussehen für Vierbeiner + flugunfähige Drachen (Lindwurm, Glutdrache, Funkendrache + flugunfähige Hybriden; ohne Wyvern & Himmelsdrache); Meistertechniken (`sogflug` / `langerAtem`) daran anpassen; Rivalen-Felder ab Dorfliga (Glut-/Funkendrachen) plus Lindwurm-Gastgestüte in den höheren Ligen.
   - **Optik (🖥️ Bildserver – erledigt 2026-12-06):** 4 nahtlos kachelbare Parallax-Ebenen (`minispiele/boden-himmel`, `boden-grate-fern`, `boden-hang`, `boden-rand-nah` via `werkzeuge/raeume/boden_parallax.py`) und 5 freigestellte Gelände-Sprites (`minispiele/boden-brocken-1`, `boden-brocken-2`, `boden-geroell`, `boden-felsplatte`, `boden-sonnenstein` via `werkzeuge/raeume/schaustuecke.py`) erzeugt, am Komposit gesichtet und geliefert.
   - **App & Prüfung:** Darstellung, Auswertung (gestreifte Brocken / Felsplatten statt verpasster Tore), Texte/Katalog, Tests (`npm test`, `npm run typecheck`), Sichtprüfung (Zeitrennen & Feldrennen) und Balancing-Check per Langzeit-Probe.
-  *Erledigt 2026-12-06:* Kern, Zulassung, gemischte Felder, App und Doku umgesetzt; Sichtprüfung im Devserver. Offen in [Beobachtungen Wettbewerbe](beobachtungen/wettbewerbe.md): Übungslauf nur in der eigenen Rennklasse, Dorf-Siegquote nach der lokalen Langzeit-Probe leicht höher.
+  *Erledigt 2026-12-06:* Kern, Zulassung, gemischte Felder, App und Doku umgesetzt; Übungslauf am Flugparcours mit Wahl der Rennklasse (Vierbeiner üben auch am Boden); Sichtprüfung im Devserver. Offen in [Beobachtungen Wettbewerbe](beobachtungen/wettbewerbe.md): Dorf-Siegquote nach der lokalen Langzeit-Probe leicht höher.
 
 ## J · Spielstart (Notizen vom 2026-12-05)
 

@@ -247,7 +247,7 @@ export const KATALOG = {
   aufbewahrterBrief: e('gestuet', 'Aufbewahrter Brief', 'Ein Brief an der Wand bleibt aufbewahrt und fällt nicht aus der Post. Gibst du ihn frei, liegt er wieder nur im Poststapel.'),
   trainingsplatz: e('gestuet', 'Trainingsplatz', 'Hier stehen die Anlagen für Schau, Rennen, Zielschießen und Kampf. Du baust sie am Bautisch im Kontor. Der Platz erscheint mit der ersten Anlage.', ['anlage']),
   anlage: e('gestuet', 'Anlage', 'Stufe 1 schaltet das Training ihrer Disziplin frei, und du kannst dort üben. Ab Stufe 2 lehrt ein Coach die Meistertechnik. Über die Grenze der Gene hebt sie keinen Drachen.', ['uebungslauf', 'lehrauftrag', 'trainingsplatz']),
-  uebungslauf: e('gestuet', 'Übungslauf', 'Spiele das Minispiel mit deinem Drachen, so oft du willst. Ein Übungslauf zählt nicht: kein Platz, keine Erfahrung, kein Tag.', ['anlage']),
+  uebungslauf: e('gestuet', 'Übungslauf', 'Spiele das Minispiel mit deinem Drachen, so oft du willst. Ein Vierbeiner übt auch das Bodenrennen. Ein Übungslauf zählt nicht: kein Platz, keine Erfahrung, kein Tag.', ['anlage', 'bodenrennen']),
   jahresbeitrag: e('gestuet', 'Jahresbeitrag', 'Zu Jahresbeginn zahlst du dem Verband 15 Gold je Zuchttier und je Tier im Zuchtbuch. Ruheständler zahlen nichts.'),
   goenner: e('gestuet', 'Gönner', 'Ist die Truhe leer und du hast Schulden, springt ein Gönner ein. Er übernimmt die Schulden, aber dein Ruf sinkt.'),
   schiessmeister: e('gestuet', 'Schießmeister', 'Der Coach für das Zielschießen. Er führt deine Starts am Schießstand und trainiert deine Drachen.', ['coach', 'zielschiessen']),

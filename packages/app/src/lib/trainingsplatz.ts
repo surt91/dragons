@@ -5,7 +5,7 @@
  */
 import {
   ANLAGEN, type AnlageId, DISZIPLINEN, type Disziplin, type GebaeudeId, GEGNER_FUEHRUNGEN, type GegnerFuehrung, KAMPFART_NAMEN, type Kampfart,
-  STRECKENPROFILE, type Uebungsziel, ZIELBAHNEN, uebungsziele,
+  RENNKLASSE_REIHENFOLGE, type Rennklasse, STRECKENPROFILE, type Uebungsziel, ZIELBAHNEN, uebungsziele,
 } from '@drachen/kern';
 
 export function istAnlage(x: string): x is AnlageId {
@@ -39,12 +39,12 @@ export function uebungszielName(z: Uebungsziel): string {
 
 /**
  * Kurztext eines Übungsziels (Adresse, Auswahlfeld): `schau`, `rennen-sprint`, `zielschiessen-kruege`, `kampf-baender`,
- * `kampf-ko`; im Übungskampf mit gewähltem Gegner dahinter `~<Drache>` (`kampf-baender~D4`) und bei Zweispieler-Führung `~selbst`.
+ * `kampf-ko`; ein Rennen in gewählter Rennklasse mit ihr dahinter (`rennen-sprint-boden`); im Übungskampf mit gewähltem Gegner dahinter `~<Drache>` (`kampf-baender~D4`) und bei Zweispieler-Führung `~selbst`.
  */
 export function uebungszielText(z: Uebungsziel): string {
   switch (z.disziplin) {
     case 'schau': return 'schau';
-    case 'rennen': return `rennen-${z.strecke}`;
+    case 'rennen': return z.rennklasse === undefined ? `rennen-${z.strecke}` : `rennen-${z.strecke}-${z.rennklasse}`;
     case 'zielschiessen': return `zielschiessen-${z.zielbahn}`;
     case 'kampf': {
       const art: Kampfart = z.art ?? 'baender';
@@ -73,7 +73,8 @@ export function uebungszielAusText(text: string): Uebungsziel | null {
   if (rest.length > 0) return null;
   const z: Uebungsziel | undefined = art === 'kampf-ko'
     ? { disziplin: 'kampf', art: 'ko', gegnerId: null, fuehrung: 'ki' }
-    : DISZIPLINEN.flatMap(uebungsziele).find((x) => uebungszielText(x) === art);
+    : DISZIPLINEN.flatMap(uebungsziele).flatMap((x) => [x, ...RENNKLASSE_REIHENFOLGE.map((k) => mitUebungsklasse(x, k))])
+      .find((x) => uebungszielText(x) === art);
   if (!z) return null;
   if (teile.length === 1) return z;
   if (z.disziplin !== 'kampf') return null;
@@ -109,6 +110,15 @@ export function mitUebungsgegner(z: Uebungsziel, gegnerId: string | null): Uebun
   switch (z.disziplin) {
     case 'kampf': return { ...z, gegnerId };
     case 'schau': case 'rennen': case 'zielschiessen': return z;
+    default: return z satisfies never;
+  }
+}
+
+/** Das Übungsziel in dieser Rennklasse (nur im Rennen; `null`: die eigene des Drachen). */
+export function mitUebungsklasse(z: Uebungsziel, rennklasse: Rennklasse | null): Uebungsziel {
+  switch (z.disziplin) {
+    case 'rennen': return rennklasse === null ? { disziplin: 'rennen', strecke: z.strecke } : { ...z, rennklasse };
+    case 'schau': case 'kampf': case 'zielschiessen': return z;
     default: return z satisfies never;
   }
 }

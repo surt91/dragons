@@ -1,0 +1,21 @@
+{
+  "stueck": "rennpokal-dorf",
+  "schluessel": "trophaeenzimmer/trophaee-rennpokal-dorf",
+  "groesse": [
+    896,
+    1200
+  ],
+  "stil": "papier-federaquarell",
+  "modell": "nano-banana (image-generator)",
+  "werkzeug": "image-generator + freistellung/schatten",
+  "freigestellt": [
+    701,
+    1064
+  ],
+  "geliefert": "2026-12-06 10:52",
+  "lieferung": {
+    "kante": 600,
+    "guete": 82,
+    "alpha": 90
+  }
+}

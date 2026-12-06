@@ -118,12 +118,28 @@
     "hoehe": 640,
     "vorladen": "bedarf"
   },
+  "ausfluege/glocke-heimweg": {
+    "datei": "ausfluege/glocke-heimweg.webp",
+    "art": "hintergrund",
+    "breite": 960,
+    "hoehe": 640,
+    "vorladen": "bedarf",
+    "quelle": "image-generator (Nano Banana): glocke-heimweg"
+  },
   "ausfluege/glocke-kapelle": {
     "datei": "ausfluege/glocke-kapelle.webp",
     "art": "hintergrund",
     "breite": 960,
     "hoehe": 640,
     "vorladen": "bedarf"
+  },
+  "ausfluege/glocke-mittag": {
+    "datei": "ausfluege/glocke-mittag.webp",
+    "art": "hintergrund",
+    "breite": 960,
+    "hoehe": 640,
+    "vorladen": "bedarf",
+    "quelle": "image-generator (Nano Banana): glocke-mittag"
   },
   "ausfluege/glocke-schlucht": {
     "datei": "ausfluege/glocke-schlucht.webp",
@@ -152,6 +168,22 @@
     "breite": 960,
     "hoehe": 640,
     "vorladen": "bedarf"
+  },
+  "ausfluege/gruft-epilog": {
+    "datei": "ausfluege/gruft-epilog.webp",
+    "art": "hintergrund",
+    "breite": 960,
+    "hoehe": 640,
+    "vorladen": "bedarf",
+    "quelle": "image-generator (Nano Banana): gruft-epilog"
+  },
+  "ausfluege/gruft-ruhe": {
+    "datei": "ausfluege/gruft-ruhe.webp",
+    "art": "hintergrund",
+    "breite": 960,
+    "hoehe": 640,
+    "vorladen": "bedarf",
+    "quelle": "image-generator (Nano Banana): gruft-ruhe"
   },
   "ausfluege/handschuh-fund": {
     "datei": "ausfluege/handschuh-fund.webp",
@@ -6564,6 +6596,96 @@
     "art": "schatten",
     "breite": 376,
     "hoehe": 647
+  },
+  "trophaeenzimmer/trophaee-rennpokal-dorf": {
+    "datei": "trophaeenzimmer/trophaee-rennpokal-dorf.webp",
+    "art": "sprite",
+    "breite": 395,
+    "hoehe": 600,
+    "fuss": [
+      0.4987,
+      1.0
+    ],
+    "stand": [
+      0.2278,
+      0.7722
+    ],
+    "schwerpunkt": [
+      0.4984,
+      0.4052
+    ],
+    "quelle": "image-generator (Nano Banana): rennpokal-dorf",
+    "schatten": "trophaeenzimmer/trophaee-rennpokal-dorf-schatten",
+    "schattenVersatz": [
+      -19,
+      -12
+    ]
+  },
+  "trophaeenzimmer/trophaee-rennpokal-dorf-schatten": {
+    "datei": "trophaeenzimmer/trophaee-rennpokal-dorf-schatten.webp",
+    "art": "schatten",
+    "breite": 449,
+    "hoehe": 653
+  },
+  "trophaeenzimmer/trophaee-rennpokal-koeniglich": {
+    "datei": "trophaeenzimmer/trophaee-rennpokal-koeniglich.webp",
+    "art": "sprite",
+    "breite": 382,
+    "hoehe": 600,
+    "fuss": [
+      0.4974,
+      1.0
+    ],
+    "stand": [
+      0.2199,
+      0.7775
+    ],
+    "schwerpunkt": [
+      0.4981,
+      0.4828
+    ],
+    "quelle": "image-generator (Nano Banana): rennpokal-koeniglich",
+    "schatten": "trophaeenzimmer/trophaee-rennpokal-koeniglich-schatten",
+    "schattenVersatz": [
+      -6,
+      -5
+    ]
+  },
+  "trophaeenzimmer/trophaee-rennpokal-koeniglich-schatten": {
+    "datei": "trophaeenzimmer/trophaee-rennpokal-koeniglich-schatten.webp",
+    "art": "schatten",
+    "breite": 401,
+    "hoehe": 624
+  },
+  "trophaeenzimmer/trophaee-rennpokal-regional": {
+    "datei": "trophaeenzimmer/trophaee-rennpokal-regional.webp",
+    "art": "sprite",
+    "breite": 455,
+    "hoehe": 600,
+    "fuss": [
+      0.4989,
+      1.0
+    ],
+    "stand": [
+      0.2484,
+      0.7516
+    ],
+    "schwerpunkt": [
+      0.4987,
+      0.4337
+    ],
+    "quelle": "image-generator (Nano Banana): rennpokal-regional",
+    "schatten": "trophaeenzimmer/trophaee-rennpokal-regional-schatten",
+    "schattenVersatz": [
+      -8,
+      -6
+    ]
+  },
+  "trophaeenzimmer/trophaee-rennpokal-regional-schatten": {
+    "datei": "trophaeenzimmer/trophaee-rennpokal-regional-schatten.webp",
+    "art": "schatten",
+    "breite": 478,
+    "hoehe": 625
   },
   "trophaeenzimmer/trophaee-rosette-bronze": {
     "datei": "trophaeenzimmer/trophaee-rosette-bronze.webp",

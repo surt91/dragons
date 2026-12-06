@@ -69,15 +69,15 @@ export const AUSFLUG_SZENEN_DRACHE: Readonly<Record<string, SzenenDrache>> = {
   'horn-wolkenwand': 'ganz',
 
   // Skelettdrachen-Quest (Bannstücke, Odila, Gruft)
-  'glocke-heimweg': 'ganz', // vorläufig Bild von glocke-schlucht (C4)
+  'glocke-heimweg': 'ganz',
   'glocke-kapelle': 'ganz',
-  'glocke-mittag': 'ganz', // vorläufig Bild von glocke-kapelle (C4)
+  'glocke-mittag': 'ganz',
   'glocke-schlucht': 'ganz',
   'glocke-sichtung': 'ganz',
   'gruft-abstieg': 'ganz',
   'gruft-begegnung': 'ganz',
-  'gruft-epilog': 'ganz', // vorläufig Bild von gruft-begegnung (C12)
-  'gruft-ruhe': 'ganz', // vorläufig Bild von gruft-begegnung (C12)
+  'gruft-epilog': 'ganz',
+  'gruft-ruhe': 'ganz',
   'handschuh-fund': 'nah', // Nahaufnahme von Handschuh und Zinnkruke auf dem Felsabsatz
   'handschuh-spalte': 'ganz',
   'handschuh-ufer': 'ganz',
@@ -172,12 +172,7 @@ export function ausflugSzeneDrache(szeneId: string): SzenenDrache {
  * anderen Szene derselben Kette bzw. desselben Orts (Szene → Szene). Ein Eintrag wird gelöscht, sobald
  * `ausfluege/<szene-id>` im Manifest steht (geprüft in `test/abenteuer.test.ts`).
  */
-export const AUSFLUG_SZENEN_ERSATZBILD: Readonly<Record<string, string>> = {
-  'glocke-mittag': 'glocke-kapelle',
-  'glocke-heimweg': 'glocke-schlucht',
-  'gruft-ruhe': 'gruft-begegnung',
-  'gruft-epilog': 'gruft-begegnung',
-};
+export const AUSFLUG_SZENEN_ERSATZBILD: Readonly<Record<string, string>> = {};
 
 /**
  * Manifest-Schlüssel des Szenenbilds für eine Ausflugsszene, sonst ihr vorläufiges Ersatzbild, sonst Bild des Ziels,

@@ -65,11 +65,7 @@ export function trophaeenBild(t: Trophaee): BildId | null {
     // ohne Liga gibt es keinen Meistertitel; dann der große silberne
     case 'meisterpokal': return `${TROPHAEEN_ORDNER}${t.liga === null ? 'meisterpokal' : MEISTERPOKAL_BILD[t.liga](t.disziplin)}`;
     case 'turnierpokal': return `${TROPHAEEN_ORDNER}turnierpokal-${t.liga ?? 'regional'}`;
-    case 'rennpokal': {
-      const eigen = `${TROPHAEEN_ORDNER}rennpokal-${t.liga ?? 'regional'}`;
-      if (gibtBild(eigen)) return eigen;
-      return `${TROPHAEEN_ORDNER}${t.liga === null ? 'meisterpokal' : MEISTERPOKAL_BILD[t.liga]('rennen')}`;
-    }
+    case 'rennpokal': return `${TROPHAEEN_ORDNER}rennpokal-${t.liga ?? 'regional'}`;
     case 'championpokal': case 'ehrenteller': return `${TROPHAEEN_ORDNER}${t.art}`;
     case 'urkunde': return null;
     default: return t.art satisfies never;

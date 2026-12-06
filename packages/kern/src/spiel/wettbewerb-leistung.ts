@@ -11,9 +11,9 @@
  * Die Bezugsläufe sind kurze Simulationen; sie werden je Aufgabe und Drache zwischengespeichert (reine Funktionen,
  * der Speicher ändert kein Ergebnis).
  */
-import { type Handhabung, KEINE_HANDHABUNG, RENNFORMAT } from './daten/minispiele.ts';
+import { type Handhabung, KEINE_HANDHABUNG, RENNFORMAT, SCHUSS_PUNKTE } from './daten/minispiele.ts';
 import { WERTUNG, type Zielwerte } from './daten/wettbewerb.ts';
-import { type Veranstaltung, rennart, rennformatVon, zielbahnVon } from './festtage.ts';
+import { type Veranstaltung, rennart, rennformatVon, schiessformatVon, zielbahnVon } from './festtage.ts';
 import { festerWert } from './grundlagen.ts';
 import { type Leistungsbezug, leistungBeiP, pAusLeistung } from './minispiele/fuehrung.ts';
 import { type Bezugszeiten, type Fahrwerte, type Strecke, bezugszeiten, erzeugeStrecke } from './minispiele/rennlauf.ts';
@@ -61,9 +61,13 @@ export function rennstrecke(seed: number, v: Pick<Veranstaltung, 'id' | 'strecke
  * Handhabung seiner Meistertechnik.
  */
 export function schiessaufgabe(
-  seed: number, v: Pick<Veranstaltung, 'id' | 'zielbahn' | 'woche'>, werte: Zielwerte, handhabung: Handhabung = KEINE_HANDHABUNG,
+  seed: number, v: Pick<Veranstaltung, 'id' | 'zielbahn' | 'woche' | 'schiessformat'>, werte: Zielwerte, handhabung: Handhabung = KEINE_HANDHABUNG,
 ): Zielschiessaufgabe {
-  return { bahn: zielbahnVon(v), aufstellung: 'nacheinander', ziele: zielscheiben(seed, v), wind: zielwind(seed, v), fuehrung: zielfuehrung(werte, handhabung) };
+  const format = schiessformatVon(v);
+  return {
+    bahn: zielbahnVon(v), schiessformat: format, aufstellung: 'nacheinander', ziele: zielscheiben(seed, v), wind: zielwind(seed, v),
+    fuehrung: zielfuehrung(werte, handhabung),
+  };
 }
 
 // ---------------------------------------------------------------- Bezugsläufe
@@ -108,6 +112,8 @@ export function pruefeRennzeit(zeit: number, bezug: Bezugszeiten): string | null
 /** Grund, warum Punkte aus dem Minispiel nicht stimmen können, sonst `null`. */
 export function pruefePunkte(punkte: number, aufgabe: Zielschiessaufgabe): string | null {
   if (!Number.isInteger(punkte) || punkte < 0) return 'Die Punkte müssen eine ganze Zahl ab 0 sein.';
-  if (punkte > hoechstpunkte(aufgabe)) return 'Mehr Punkte, als die Ziele hergeben.';
+  // In der Meisterschaft kann ein Stechschuss im Finalduell bis zu einen Ring-Volltreffer zusätzlich bringen.
+  const max = hoechstpunkte(aufgabe) + (aufgabe.schiessformat === 'meisterschaft' ? SCHUSS_PUNKTE.ringe : 0);
+  if (punkte > max) return 'Mehr Punkte, als die Ziele hergeben.';
   return null;
 }

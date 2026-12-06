@@ -194,6 +194,37 @@ export const BAHN_REGEL = {
 } as const satisfies Readonly<Record<Zielbahn, BahnRegel>>;
 
 /**
+ * Format eines Zielschießens (C10, ADR 0043, Entscheidung Auftraggeber 2026-12-06):
+ * - `einzelbahn`: gewöhnliches Zielschießen auf einer Zielbahn.
+ * - `meisterschaft`: 3-Etappen-Ausscheidungsschießen (2 Weitziele 8→5, 2 Tonkrüge 5→2, Finale 3 Schüsse abwechselnd auf
+ *   die große Meisterschaftsscheibe gegen den sichtbaren Finalgegner + Stechschuss bei Gleichstand).
+ */
+export const SCHIESS_FORMATE = ['einzelbahn', 'meisterschaft'] as const;
+export type Schiessformat = (typeof SCHIESS_FORMATE)[number];
+
+export interface SchiessEtappeDef {
+  readonly bahn: Zielbahn;
+  readonly ziele: number;
+  /** Wie viele Starter nach dieser Etappe weiterkommen (1 = Sieger). */
+  readonly weiter: number;
+}
+
+export const SCHIESSFORMAT = {
+  einzelbahn: { name: 'Einzelbahn', etappen: [] as readonly SchiessEtappeDef[] },
+  meisterschaft: {
+    name: 'Ausscheidung & Scheibenduell',
+    etappen: [
+      { bahn: 'weite', ziele: 2, weiter: 5 },
+      { bahn: 'kruege', ziele: 2, weiter: 2 },
+      { bahn: 'scheiben', ziele: 3, weiter: 1 },
+    ] as readonly SchiessEtappeDef[],
+  },
+} as const satisfies Readonly<Record<Schiessformat, { readonly name: string; readonly etappen: readonly SchiessEtappeDef[] }>>;
+
+/** Lage und Größe der großen Meisterschaftsscheibe im Finalduell (C10, ADR 0043). */
+export const MEISTER_SCHEIBE = { entfernung: 0.42, seite: 0, groesse: 1.35 } as const;
+
+/**
  * Wie die Ziele eines Zielschießens stehen (C6): `nacheinander` – nur das Ziel, das dran ist, klappt hoch und danach
  * wieder weg (Wettbewerb); `stehend` – alle Ziele stehen von Anfang an im Bild (Ranken-Probe: die Ranken hängen fest am
  * Torbogen), von links nach rechts aufgereiht, damit sie sich nicht überdecken. Reihenfolge (links zuerst), Zeit je Ziel

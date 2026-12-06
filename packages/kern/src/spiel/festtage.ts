@@ -10,7 +10,7 @@
  * - `naechsterFesttag(woche)`, `festtagVorschau(stand, anzahl)`, `festtageImJahr(jahr)`
  * - `veranstaltungenInWoche(woche)`, `kalenderVorschau(stand, wochen)`, `veranstaltung(id)`
  */
-import type { Rennformat, Schauformat } from './daten/minispiele.ts';
+import type { Rennformat, Schauformat, Schiessformat } from './daten/minispiele.ts';
 import {
   ARTIKEL, DISZIPLIN, FESTTAGE, type FesttagDef, type Genus, LIGA_REIHENFOLGE, LIGEN, MEISTERSCHAFT,
   RENNKLASSE_REIHENFOLGE, RENNKLASSEN, STRECKENPROFILE, type Wettbewerbsmodus, ZIELBAHN_REIHENFOLGE, ZIELBAHNEN,
@@ -38,6 +38,8 @@ export interface Veranstaltung {
   readonly schauformat?: Schauformat;
   /** Zielschießen: die Zielbahn des Festtags (`ZIELBAHNEN`). */
   readonly zielbahn?: Zielbahn;
+  /** Zielschießen: Einzelbahn oder 3-Etappen-Ausscheidung mit Scheibenduell (C10, ADR 0043). */
+  readonly schiessformat?: Schiessformat;
   /** Optionale Kampfart (z. B. Übungskampf am Kampfring; sonst aus `WETTBEWERBSMODUS[modus]`). */
   readonly kampfart?: Kampfart;
   readonly startgebuehr: number;
@@ -157,7 +159,10 @@ function baueFesttag(jahr: number, def: FesttagDef): Festtag {
         case 'zielschiessen':
           veranstaltungen.push({
             ...gemeinsam, id: `${id}-${liga}-zielschiessen`, disziplin, modus: 'feld', zielbahn,
-            name: `${grundnameVon(def, liga, disziplin, null)} (${ZIELBAHNEN[zielbahn].name})`,
+            schiessformat: istMeisterschaft ? 'meisterschaft' : 'einzelbahn',
+            name: istMeisterschaft
+              ? `${grundnameVon(def, liga, disziplin, null)} (Meisterschaft)`
+              : `${grundnameVon(def, liga, disziplin, null)} (${ZIELBAHNEN[zielbahn].name})`,
           });
           break;
         case 'kampf':
@@ -327,4 +332,9 @@ export function rennformatVon(v: Pick<Veranstaltung, 'rennformat'>): Rennformat 
 /** Schauformat einer Schau (C10, ADR 0043): Große Kür mit Finalring an der Schaumeisterschaft, sonst einzelne Ringvorführung. */
 export function schauformatVon(v: Pick<Veranstaltung, 'schauformat'>): Schauformat {
   return v.schauformat ?? 'einzel';
+}
+
+/** Schießformat eines Zielschießens (C10, ADR 0043): Ausscheidung & Scheibenduell an der Schießmeisterschaft, sonst Einzelbahn. */
+export function schiessformatVon(v: Pick<Veranstaltung, 'schiessformat'>): Schiessformat {
+  return v.schiessformat ?? 'einzelbahn';
 }

@@ -102,7 +102,22 @@
         });
         return { spiel: a.disziplin, seed: seedFuer(startId), rennklasse: rennart(v.veranstaltung).rennklasse, strecke: a.strecke, fahrwerte: a.fahrwerte, ...(gegnerFeld ? { gegnerFeld } : {}), onergebnis };
       }
-      case 'zielschiessen': return { spiel: a.disziplin, seed: a.seed, aufgabe: a.aufgabe, onergebnis };
+      case 'zielschiessen': {
+        const schilder = a.gegnerFeld ? aushaengeschilderImFeld(spiel.stand.zufall.seed, v.veranstaltung) : [];
+        const schiessGegner = a.gegnerFeld?.map((g) => {
+          const schild = schilder.find((s) => s.gestuet === g.gestuet);
+          const platz = v.feld.find((f) => f.gestuet === g.gestuet);
+          return {
+            ...g,
+            name: platz?.name ?? g.name,
+            aussehen: schild?.imJahr.aussehen ?? REFERENZ_AUSSEHEN[g.art],
+          };
+        });
+        return {
+          spiel: a.disziplin, seed: a.seed, aufgabe: a.aufgabe, schiessformat: a.schiessformat,
+          ...(schiessGegner ? { schiessGegner } : {}), onergebnis,
+        };
+      }
       case 'kampf': return { spiel: a.disziplin, seed: a.aufgabe.seed, aufgabe: a.aufgabe, gegner: kampfGegner(a.gegner, v.kampfgegner), richterKennung: seedFuer(`${v.start.festtag}|${v.start.veranstaltungId}${rundenSuffix}`), onergebnis };
       default: return a satisfies never;
     }

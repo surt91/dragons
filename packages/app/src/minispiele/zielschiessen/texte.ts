@@ -36,7 +36,7 @@ function lage(dx: number, dy: number): string {
 
 /** Rückmeldung zu einem Schuss: kurzer Ausgang fürs Banner und ein Satz, warum (`null` bei einem sauberen Treffer). */
 export function schussText(st: schiessstand.Stand, s: schiessstand.Schuss): { titel: string; grund: string | null } {
-  const wertung = schiessstand.wertungVon(st.aufgabe.bahn);
+  const wertung = schiessstand.wertungVon(st.aufgabe.ziele[s.ziel]?.bahn ?? st.aufgabe.bahn);
   const l = st.lagen[s.ziel]!;
   const dx = s.x - l.x, dy = s.y - l.y;
   let titel: string;

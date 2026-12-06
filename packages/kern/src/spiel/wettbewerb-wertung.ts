@@ -23,13 +23,13 @@ import {
   ASSISTENZ_P, SCHAU, TAGESFORM_JE_ERSCHOEPFUNG, TEILNEHMER, WETTBEWERBSMODUS,
 } from './daten/wettbewerb.ts';
 import { bindungsstufe, bindungsstufeDef, erfahrungsFaktor, saisonSchluessel, stimmungDef } from './drachenleben.ts';
-import { type Veranstaltung, rennart, rennformatVon, schauformatVon, zielbahnVon } from './festtage.ts';
-import { type Handhabung, KAMPF, type Rennformat, type Schauformat } from './daten/minispiele.ts';
+import { type Veranstaltung, rennart, rennformatVon, schauformatVon, schiessformatVon, zielbahnVon } from './festtage.ts';
+import { type Handhabung, KAMPF, MEISTER_SCHEIBE, type Rennformat, type Schauformat, type Schiessformat } from './daten/minispiele.ts';
 import { STELLGROESSEN, type Stellwerte } from './daten/schwierigkeit.ts';
 import { gegnerFuehrungHoechstens, gegnerStaerke, stellwerte } from './stellwerte.ts';
 import { type Leistungsbezug, pAusLeistung } from './minispiele/fuehrung.ts';
 import { type Bezugszeiten, type Fahrwerte, type Strecke, erzeugeGegnerPilot, fahrwerte, rennzeit, simuliere } from './minispiele/rennlauf.ts';
-import type { Bezugspunkte } from './minispiele/schiessstand.ts';
+import { type Bezugspunkte, erzeugeGegnerSchuetze, erzeugeStand, simuliere as simuliereSchiessen } from './minispiele/schiessstand.ts';
 import {
   type Kampfaufgabe, type Kampfbezug, type Kampfzustand, type KampfZug, type Pilot, erzeugePilot, kampfZuEnde, kampfartVon, kampfbezug, pruefeZuege, simuliereKampf,
 } from './minispiele/kampf.ts';
@@ -758,6 +758,72 @@ export function schauMeisterschaftsGegner(seed: number, v: Veranstaltung, w: Ste
   });
 }
 
+/** Ein einzelner simulierter Gegnerschuss im Finalduell der Zielschieß-Meisterschaft (C10, ADR 0043). */
+export interface GegnerSchuss {
+  readonly x: number;
+  readonly y: number;
+  readonly wert: number;
+  readonly abstand: number;
+  readonly art: 'treffer' | 'daneben';
+}
+
+/** Ein Gegner in der Zielschieß-Meisterschaft (C10, ADR 0043): Etappenpunkte und echte Finalschüsse. */
+export interface SchiessGegner {
+  readonly name: string;
+  readonly gestuet: string;
+  readonly art: SpielArt;
+  /** Punkte nach Etappe 1 (2 Weitziele, Cut 8 → 5). */
+  readonly etappe1: number;
+  /** Punkte nach Etappe 1 + 2 (2 Weitziele + 2 Tonkrüge, Cut 5 → 2). */
+  readonly etappe2: number;
+  /** Die 3 Finalschüsse auf die große Meisterschaftsscheibe (exakte Einschlag-Koordinaten). */
+  readonly finaleSchuesse: readonly GegnerSchuss[];
+  /** Deterministischer Stechschuss bei Gleichstand im Finalduell. */
+  readonly stechen: GegnerSchuss;
+  /** Endpunktzahl in der Rangliste. */
+  readonly ergebnis: number;
+}
+
+/** Simuliert alle 7 Gegner der Zielschieß-Meisterschaft deterministisch über alle 3 Etappen + Stechen (C10, ADR 0043). */
+export function schiessMeisterschaftsGegner(seed: number, v: Veranstaltung, w: Stellwerte): readonly SchiessGegner[] {
+  const { zuege } = npcZuege(seed, v);
+  const npcs = zuege.map((z) => npcDatenAusZug(v, w, z));
+  const roh = zuege.map((z, i) => {
+    const n = npcs[i]!;
+    const basisAufgabe = schiessaufgabe(seed, v, npcZielwerte(n));
+    // 8. Ziel als Stechschuss auf dieselbe große Meisterschaftsscheibe anhängen
+    const mitStechen: Zielschiessaufgabe = {
+      ...basisAufgabe,
+      ziele: [...basisAufgabe.ziele, { entfernung: MEISTER_SCHEIBE.entfernung, seite: MEISTER_SCHEIBE.seite, groesse: MEISTER_SCHEIBE.groesse, bahn: 'scheiben' }],
+    };
+    const gSeed = aufgabenSeed(seed, `schiessmeisterschaft:${v.id}:${i}`);
+    const stand = erzeugeStand(mitStechen, gSeed);
+    const fuehrung = Math.min(gegnerFuehrungHoechstens(w), Math.max(0.05, n.p * (1 + n.tagesform)));
+    const lauf = simuliereSchiessen(stand, erzeugeGegnerSchuetze(fuehrung, stand, gSeed));
+    const alsSchuss = (idx: number): GegnerSchuss => {
+      const s = lauf.schuesse[idx];
+      const l = stand.lagen[idx]!;
+      if (!s || s.art === 'zeit') return { x: l.x + l.r * 1.3, y: l.y, wert: 0, abstand: 1.3, art: 'daneben' };
+      return { x: s.x, y: s.y, wert: s.wert, abstand: s.abstand, art: s.art };
+    };
+    const etappe1 = (lauf.schuesse[0]?.wert ?? 0) + (lauf.schuesse[1]?.wert ?? 0);
+    const etappe2 = etappe1 + (lauf.schuesse[2]?.wert ?? 0) + (lauf.schuesse[3]?.wert ?? 0);
+    const finaleSchuesse = [alsSchuss(4), alsSchuss(5), alsSchuss(6)] as const;
+    const stechen = alsSchuss(7);
+    return { name: z.name, gestuet: z.rivale.name, art: z.art, etappe1, etappe2, finaleSchuesse, stechen };
+  });
+  // Rangfolge nach Etappe 1 (3 Schwächste scheiden aus) und Etappe 2 (Bester zieht ins Finale: 40 + Finalsumme)
+  const nachE1 = roh.map((g, i) => ({ i, p: g.etappe1 })).sort((a, b) => b.p - a.p || a.i - b.i);
+  const rausE1 = new Set(nachE1.slice(4).map((x) => x.i));
+  const weiterE2 = roh.map((g, i) => ({ i, p: g.etappe2 })).filter((x) => !rausE1.has(x.i)).sort((a, b) => b.p - a.p || a.i - b.i);
+  const finalist = weiterE2[0]?.i ?? 0;
+  return roh.map((g, i) => {
+    const finaleSumme = g.finaleSchuesse.reduce((a, s) => a + s.wert, 0);
+    const ergebnis = i === finalist ? 40 + finaleSumme : rausE1.has(i) ? g.etappe1 : g.etappe2;
+    return { ...g, ergebnis };
+  });
+}
+
 /** Alle Gegner eines Feldrennens für das Minispiel (C8, ADR 0042): fliegen im Bild genau ihre gewertete Zeit. */
 export function feldRenngegner(seed: number, v: Veranstaltung, w: Stellwerte): readonly FeldRenngegner[] {
   const { zuege, gast } = npcZuege(seed, v);
@@ -800,13 +866,22 @@ function npcErgebnis(seed: number, v: Veranstaltung, n: Npc, index: number, w: S
       }
     }
     case 'zielschiessen': {
+      const format = schiessformatVon(v);
       const aufgabe = schiessaufgabe(seed, v, npcZielwerte(n));
       const roh = schiessbezug(aufgabe, aufgabenSeed(seed, `schuetze:${v.id}:${n.name}`));
       const bezug = alsLeistung('zielschiessen', roh);
       const p = Math.min(gegnerFuehrungHoechstens(w), n.p);
       const erwartet = ergebnisBeiP('zielschiessen', bezug, p);
-      // Tagesform: ein paar Punkte mehr oder weniger, nie über den besten Schützen dieses Drachen
-      return { korridor: null, erwartet, ergebnis: rundeErgebnis('zielschiessen', Math.min(roh.ideal, erwartet * (1 + n.tagesform))) };
+      switch (format) {
+        case 'einzelbahn':
+          // Tagesform: ein paar Punkte mehr oder weniger, nie über den besten Schützen dieses Drachen
+          return { korridor: null, erwartet, ergebnis: rundeErgebnis('zielschiessen', Math.min(roh.ideal, erwartet * (1 + n.tagesform))) };
+        case 'meisterschaft': {
+          const gegner = schiessMeisterschaftsGegner(seed, v, w)[index]!;
+          return { korridor: null, erwartet, ergebnis: gegner.ergebnis };
+        }
+        default: return format satisfies never;
+      }
     }
     case 'kampf': throw new Spielfehler('falscheWertung', 'Im Kampf entsteht das Ergebnis aus der Paarung.');
     default: return v.disziplin satisfies never;
@@ -852,6 +927,9 @@ export type Minispielaufgabe =
     readonly disziplin: 'zielschiessen'; readonly aufgabe: Zielschiessaufgabe; readonly bezug: Bezugspunkte;
     /** Seed des Schießstands (Wackeln der Hand); das Minispiel muss ihn nehmen, damit der Bezug zu ihm passt. */
     readonly seed: number;
+    readonly schiessformat: Schiessformat;
+    /** In der Zielschieß-Meisterschaft (C10): alle Gegner mit Etappenpunkten und simulierten Finalschüssen. */
+    readonly gegnerFeld?: readonly SchiessGegner[];
   }
   | {
     readonly disziplin: 'kampf'; readonly aufgabe: Kampfaufgabe; readonly bezug: Kampfbezug;
@@ -897,7 +975,14 @@ export function startbedingungen(
     case 'zielschiessen': {
       const aufgabe = schiessaufgabe(seed, v, startZielwerte(basis, d, woche, o, ph), basis.handhabung);
       const standSeed = aufgabenSeed(seed, `schuetze:${schuetze}`);
-      return { basis, korridor: null, aufgabe: { disziplin: 'zielschiessen', aufgabe, bezug: schiessbezug(aufgabe, standSeed), seed: standSeed } };
+      const schiessformat = schiessformatVon(v);
+      return {
+        basis, korridor: null,
+        aufgabe: {
+          disziplin: 'zielschiessen', aufgabe, bezug: schiessbezug(aufgabe, standSeed), seed: standSeed, schiessformat,
+          ...(schiessformat === 'meisterschaft' ? { gegnerFeld: schiessMeisterschaftsGegner(seed, v, w) } : {}),
+        },
+      };
     }
     case 'kampf': {
       const werte = startKampfwerte(basis, d, woche, o, ph);

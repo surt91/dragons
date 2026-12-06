@@ -11,10 +11,10 @@
   Die Punkte sind die Wertung (ADR 0021): Jeder Schuss zählt seinen Ring, die anderen Starter stehen mit ihren Punkten fest.
 -->
 <script lang="ts">
-  import { BAHN_REGEL, PROBEN_KULISSEN, type Zielschiessaufgabe, schiessstand } from '@drachen/kern';
+  import { type Aussehen, BAHN_REGEL, PROBEN_KULISSEN, type SchiessGegner, type Schiessformat, type Zielschiessaufgabe, schiessstand } from '@drachen/kern';
   import { mische } from '@drachen/darstellung';
   import Minispielrahmen from './Minispielrahmen.svelte';
-  import ZielSpiel from './zielschiessen/ZielSpiel.svelte';
+  import ZielSpiel, { type ZielSpielGegner } from './zielschiessen/ZielSpiel.svelte';
   import DrachenBild from '../lib/komponenten/DrachenBild.svelte';
   import { type SpielFigur, drachenSpielFigur } from '../lib/drachenbilder.ts';
   import Info from '../lib/komponenten/Info.svelte';
@@ -25,14 +25,24 @@
   import { FIGUR_MALGROESSE, type Schuetzenfigur } from './zielschiessen/zeichnen.ts';
   import { fuehrungText, windText } from './zielschiessen/texte.ts';
 
+  export interface ZielschiessenGegner extends SchiessGegner {
+    readonly aussehen: Aussehen;
+  }
+
   interface Props extends MinispielProps {
     /** Aufgabe des Kerns für diesen Start (`zielschiessAufgabe`). */
     aufgabe: Zielschiessaufgabe;
+    /** Format des Zielschießens (`einzelbahn` oder `meisterschaft`, C10 / ADR 0043). */
+    schiessformat?: Schiessformat;
+    /** Gegner der Zielschieß-Meisterschaft (C10 / ADR 0043) für 3-Etappen-Cut und Scheibenduell. */
+    schiessGegner?: readonly ZielschiessenGegner[];
     /** Probe im Abenteuer: eigener Titel und die Schwelle statt eines Gegnerfelds. */
     probe?: ProbenZiel;
   }
 
-  let { aussehen, seed, assistenz = false, onergebnis, testmodus, haltBei, wiederholbar = false, aufgabe, feld = [], drache, gestuet, probe }: Props = $props();
+  let {
+    aussehen, seed, assistenz = false, onergebnis, testmodus, haltBei, wiederholbar = false, aufgabe, schiessformat = 'einzelbahn', schiessGegner = [], feld = [], drache, gestuet, probe,
+  }: Props = $props();
 
   const kulisse = $derived(ZIEL_KULISSE[aufgabe.bahn]);
   /** Wie die Ziele aussehen: in der Ranken-Probe als Dornenranken, sonst wie die Zielbahn. */
@@ -93,9 +103,31 @@
       aktuell = false;
     };
   });
+  /** Finalgegner-Figur für das Scheibenduell der Zielschieß-Meisterschaft (C10, ADR 0043) vorladen. */
+  let spielGegner = $state<ZielSpielGegner[]>([]);
+  $effect(() => {
+    if (assistenz || schiessGegner.length === 0) {
+      spielGegner = [];
+      return;
+    }
+    let aktuell = true;
+    const finalist = [...schiessGegner].sort((a, b) => b.etappe2 - a.etappe2)[0];
+    spielGegner = schiessGegner.map((g) => ({ ...g, figur: null }));
+    if (finalist) {
+      drachenSpielFigur(finalist.aussehen, { bewegungen: ['ruhe', 'feuerspucken'], stand: { bewegung: 'ruhe', t: 0 }, passend: FIGUR_MALGROESSE, dichte: 2 })
+        .then(alsFigur, () => null)
+        .then((f) => {
+          if (!aktuell) return;
+          spielGegner = schiessGegner.map((g) => ({ ...g, figur: g.name === finalist.name && g.gestuet === finalist.gestuet ? f : null }));
+        });
+    }
+    return () => {
+      aktuell = false;
+    };
+  });
 </script>
 
-<Minispielrahmen titel={probe ? PROBEN_KULISSEN[probe.kulisse].name : kulisse.titel} disziplin="zielschiessen" {feld} schwelle={probe?.schwelle} {drache} {gestuet} info={probe ? 'probe' : 'schiessstand'} startText="Schießen beginnen" assistenz={assistenz ? assistenzErgebnis() : null} automatisch={testmodus !== undefined} bereit={geladen} {wiederholbar} {onergebnis}>
+<Minispielrahmen titel={probe ? PROBEN_KULISSEN[probe.kulisse].name : schiessformat === 'meisterschaft' ? 'Schießmeisterschaft · Ausscheidung & Duell' : kulisse.titel} disziplin="zielschiessen" {feld} schwelle={probe?.schwelle} {drache} {gestuet} info={probe ? 'probe' : 'schiessstand'} startText="Schießen beginnen" assistenz={assistenz ? assistenzErgebnis() : null} automatisch={testmodus !== undefined} bereit={geladen} {wiederholbar} {onergebnis}>
   {#snippet vorschau()}
     <DrachenBild {aussehen} alt="Dein Drache am Schießstand" groesse="mittel" />
   {/snippet}
@@ -104,11 +136,16 @@
       <li>Zielen mit Maus oder Pfeiltasten.</li>
       <li>Maustaste oder <kbd>Leertaste</kbd> halten lädt, loslassen schießt.</li>
     </ul>
-    <p><strong>{benennung.hinweis}</strong></p>
-    <p class="klein leise" data-bahn={aufgabe.bahn}>
-      {aufgabe.ziele.length} {benennung.ziele}, je {formatEins(BAHN_REGEL[aufgabe.bahn].zeitJeZiel)} Sekunden · {windText(aufgabe.wind)}
-    </p>
-    <p class="klein" data-hoechstpunkte>Höchstens {schiessstand.hoechstpunkte(aufgabe)} Punkte<Info von="schiesspunkte" />.</p>
+    {#if schiessformat === 'meisterschaft'}
+      <p><strong>2 Weitziele (8→5), 2 Tonkrüge (5→2), dann Finalduell auf die große Scheibe.</strong></p>
+      <p class="klein leise" data-bahn="meisterschaft">7 Schüsse in 3 Etappen · {windText(aufgabe.wind)}</p>
+    {:else}
+      <p><strong>{benennung.hinweis}</strong></p>
+      <p class="klein leise" data-bahn={aufgabe.bahn}>
+        {aufgabe.ziele.length} {benennung.ziele}, je {formatEins(BAHN_REGEL[aufgabe.bahn].zeitJeZiel)} Sekunden · {windText(aufgabe.wind)}
+      </p>
+      <p class="klein" data-hoechstpunkte>Höchstens {schiessstand.hoechstpunkte(aufgabe)} Punkte<Info von="schiesspunkte" />.</p>
+    {/if}
     <p class="klein leise">
       Dein Drache:
       {#each fuehrungText(aufgabe.fuehrung) as e, i (e.name)}{i > 0 ? ' · ' : ''}{e.name} {e.wert}{/each}
@@ -116,7 +153,7 @@
     {#if probe && PROBEN_ANSICHT[probe.kulisse].platzhalter}<p class="klein leise" data-platzhalter-kulisse>{PROBEN_ANSICHT[probe.kulisse].platzhalter}</p>{/if}
   {/snippet}
   {#snippet spiel(beenden)}
-    <ZielSpiel {stand} {feld} {figur} {seed} {gestalt} kulisseBild={probe ? PROBEN_ANSICHT[probe.kulisse].bild : `minispiele/kulisse-zielschiessen-${aufgabe.bahn}`} ohneWimpel={probe !== undefined} {testmodus} {haltBei} onfertig={beenden} />
+    <ZielSpiel {stand} {feld} {figur} schiessGegner={spielGegner} dracheName={drache} {seed} {gestalt} kulisseBild={probe ? PROBEN_ANSICHT[probe.kulisse].bild : `minispiele/kulisse-zielschiessen-${aufgabe.bahn}`} ohneWimpel={probe !== undefined} {testmodus} {haltBei} onfertig={beenden} />
   {/snippet}
   {#snippet details(e)}
     <dl class="steckbrief">

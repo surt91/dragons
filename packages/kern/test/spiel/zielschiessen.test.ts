@@ -36,7 +36,7 @@ describe('Zielschießen: Kalender und Klassen (ADR 0018)', () => {
         expect(alle).toHaveLength(1);
         expect(alle[0]!.zielbahn).toBe(f.zielbahn);
         expect(alle[0]!.rennklasse ?? null).toBeNull();
-        expect(alle[0]!.name).toContain(ZIELBAHNEN[f.zielbahn].name);
+        expect(alle[0]!.name).toContain(alle[0]!.meisterschaft ? 'Meisterschaft' : ZIELBAHNEN[f.zielbahn].name);
       }
     }
     const eins = festtageImJahr(1);
@@ -224,7 +224,7 @@ describe('Zielschießen: Abfrage fürs Minispiel', () => {
         expect(b.ziele).toEqual(a.ziele);
         expect(b.wind).toEqual(a.wind);
         expect(a.bahn).toBe(f.zielbahn);
-        expect(a.ziele).toHaveLength(ZIELBAHNEN[f.zielbahn].ziele);
+        expect(a.ziele).toHaveLength(v.meisterschaft ? 7 : ZIELBAHNEN[f.zielbahn].ziele);
         // Die Aufgabe ist die der Startvorbereitung.
         const vb = n1.vorbereitung.aufgabe;
         expect(vb.disziplin === 'zielschiessen' ? vb.aufgabe : null).toEqual(a);
@@ -233,8 +233,10 @@ describe('Zielschießen: Abfrage fürs Minispiel', () => {
         expect(a.wind.staerke).toBeLessThanOrEqual(max);
         expect(zielwind(seed, v)).toEqual(a.wind);
         for (const z of a.ziele) {
-          expect(z.entfernung).toBeGreaterThanOrEqual(ZIELBAHNEN[f.zielbahn].entfernung[0]);
-          expect(z.entfernung).toBeLessThanOrEqual(ZIELBAHNEN[f.zielbahn].entfernung[1]);
+          const bDef = ZIELBAHNEN[z.bahn ?? f.zielbahn];
+          if (v.meisterschaft && z.bahn === 'scheiben') continue;
+          expect(z.entfernung).toBeGreaterThanOrEqual(bDef.entfernung[0]);
+          expect(z.entfernung).toBeLessThanOrEqual(bDef.entfernung[1]);
         }
       }
     }

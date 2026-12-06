@@ -474,6 +474,8 @@ export interface LigaDef extends Readonly<Record<Disziplin, string>> {
   readonly rennpokal: string;
   /** Name der Ehrenrosette zur Schaumeisterschaft (C10, ADR 0043). */
   readonly ehrenrosette: string;
+  /** Name des Schützenpokals zur Zielschieß-Meisterschaft (C10, ADR 0043). */
+  readonly schuetzenpokal: string;
   /** Titel des Meisters, z. B. „Dorfmeister“ (dazu die Disziplin). */
   readonly meister: string;
   readonly rufMindestens: number;
@@ -503,17 +505,17 @@ export const LIGA_REIHENFOLGE: readonly Liga[] = ['dorf', 'regional', 'koeniglic
 export const LIGEN: Readonly<Record<Liga, LigaDef>> = {
   dorf: {
     name: 'Dorf', bezeichnung: 'Dorfliga', schau: 'Dorfschau', rennen: 'Dorfrennen', zielschiessen: 'Dorfschießen', kampf: 'Dorfkampf',
-    kampfturnier: 'Dorfturnier im Kampf', rennpokal: 'Dorf-Rennpokal', ehrenrosette: 'Dorf-Ehrenrosette', meister: 'Dorfmeister',
+    kampfturnier: 'Dorfturnier im Kampf', rennpokal: 'Dorf-Rennpokal', ehrenrosette: 'Dorf-Ehrenrosette', schuetzenpokal: 'Dorf-Schützenpokal', meister: 'Dorfmeister',
     rufMindestens: 0, rufBis: 25, startgebuehr: 15, preisgeld: [190, 110, 70], ruf: [1, 1, 0], nenngeldStunden: true,
   },
   regional: {
     name: 'Regional', bezeichnung: 'Regionalliga', schau: 'Regionalschau', rennen: 'Regionalrennen', zielschiessen: 'Regionalschießen',
-    kampf: 'Regionalkampf', kampfturnier: 'Regionalturnier im Kampf', rennpokal: 'Regional-Rennpokal', ehrenrosette: 'Regional-Ehrenrosette', meister: 'Regionalmeister',
+    kampf: 'Regionalkampf', kampfturnier: 'Regionalturnier im Kampf', rennpokal: 'Regional-Rennpokal', ehrenrosette: 'Regional-Ehrenrosette', schuetzenpokal: 'Regional-Schützenpokal', meister: 'Regionalmeister',
     rufMindestens: 25, rufBis: 60, startgebuehr: 40, preisgeld: [320, 190, 110], ruf: [1, 0, 0], nenngeldStunden: false,
   },
   koeniglich: {
     name: 'Königlich', bezeichnung: 'Königliche Liga', schau: 'Königliche Schau', rennen: 'Königliches Rennen',
-    zielschiessen: 'Königliches Schießen', kampf: 'Königlicher Kampf', kampfturnier: 'Königliches Kampfturnier', rennpokal: 'Königlicher Rennpokal', ehrenrosette: 'Königliche Ehrenrosette', meister: 'Königlicher Meister',
+    zielschiessen: 'Königliches Schießen', kampf: 'Königlicher Kampf', kampfturnier: 'Königliches Kampfturnier', rennpokal: 'Königlicher Rennpokal', ehrenrosette: 'Königliche Ehrenrosette', schuetzenpokal: 'Königlicher Schützenpokal', meister: 'Königlicher Meister',
     rufMindestens: 60, rufBis: 100, startgebuehr: 70, preisgeld: [480, 290, 170], ruf: [1, 0, 0], nenngeldStunden: false,
   },
 };

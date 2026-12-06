@@ -15,9 +15,11 @@
  *
  * Stellwerte: `ZIELSCHIESSEN` in `daten/wettbewerb.ts`.
  */
-import { type Handhabung, KEINE_HANDHABUNG, STEHENDE_ZIELE, type ZielAufstellung } from './daten/minispiele.ts';
+import {
+  type Handhabung, KEINE_HANDHABUNG, MEISTER_SCHEIBE, SCHIESSFORMAT, type Schiessformat, STEHENDE_ZIELE, type ZielAufstellung,
+} from './daten/minispiele.ts';
 import { ZIELBAHNEN, ZIELSCHIESSEN, type Zielwerte } from './daten/wettbewerb.ts';
-import { type Veranstaltung, zielbahnVon } from './festtage.ts';
+import { type Veranstaltung, schiessformatVon, zielbahnVon } from './festtage.ts';
 import { festerZufall, kalender } from './grundlagen.ts';
 import type { Zielbahn } from './typen.ts';
 
@@ -37,6 +39,8 @@ export interface Zielscheibe {
   /** Seitliche Lage −1 (links) bis 1 (rechts). */
   readonly seite: number;
   readonly groesse: number;
+  /** Optionale eigene Zielart je Ziel (3-Etappen-Meisterschaft, C10 / ADR 0043); ohne Angabe gilt `aufgabe.bahn`. */
+  readonly bahn?: Zielbahn;
 }
 
 /** Wie der Drache sich führen lässt, aus seinen Werten (jeweils linear zwischen den Stellwerten für 0 und 100). */
@@ -57,9 +61,11 @@ export interface Zielfuehrung {
   readonly abdrift: number;
 }
 
-/** Alles, was das Minispiel braucht: Zielbahn, Ziele, Wind und die Führung des Drachen. */
+/** Alles, was das Minispiel braucht: Zielbahn, Format, Ziele, Wind und die Führung des Drachen. */
 export interface Zielschiessaufgabe {
   readonly bahn: Zielbahn;
+  /** Format des Zielschießens (`einzelbahn` oder `meisterschaft`, C10 / ADR 0043); ohne Angabe `einzelbahn`. */
+  readonly schiessformat?: Schiessformat;
   /** Nacheinander hochklappend oder von Anfang an stehend; stehende Ziele kommen aus `zieleAufstellen`. */
   readonly aufstellung: ZielAufstellung;
   readonly ziele: readonly Zielscheibe[];
@@ -101,17 +107,43 @@ export function zielwind(seed: number, v: Pick<Veranstaltung, 'id' | 'woche'>): 
 }
 
 /**
- * Ziele einer Veranstaltung: Zahl, Entfernung und Größe nach der Zielbahn, Lage fest je Spiel und Veranstaltung. Die
- * App braucht es außerhalb eines Starts nur für die Entwicklerseite der Minispiele.
+ * Ziele einer Veranstaltung: Zahl, Entfernung und Größe nach der Zielbahn bzw. den drei Etappen der Meisterschaft
+ * (C10, ADR 0043: 2 Weitziele, 2 Tonkrüge, 3 Schüsse auf die große Meisterschaftsscheibe). Lage fest je Spiel und
+ * Veranstaltung. Die App braucht es außerhalb eines Starts nur für die Entwicklerseite der Minispiele.
  */
-export function zielscheiben(seed: number, v: Pick<Veranstaltung, 'id' | 'zielbahn'>): Zielscheibe[] {
-  const bahn = ZIELBAHNEN[zielbahnVon(v)];
+export function zielscheiben(seed: number, v: Pick<Veranstaltung, 'id' | 'zielbahn' | 'schiessformat'>): Zielscheibe[] {
   const zufall = festerZufall(seed, `ziele:${v.id}`);
-  const [eMin, eMax] = bahn.entfernung;
   const r = (x: number) => Math.round(x * 1000) / 1000;
-  return Array.from({ length: bahn.ziele }, () => ({
-    entfernung: r(eMin + (eMax - eMin) * zufall.zahl()), seite: r(2 * zufall.zahl() - 1), groesse: bahn.zielgroesse,
-  }));
+  const format = schiessformatVon(v);
+  switch (format) {
+    case 'einzelbahn': {
+      const bahn = ZIELBAHNEN[zielbahnVon(v)];
+      const [eMin, eMax] = bahn.entfernung;
+      return Array.from({ length: bahn.ziele }, () => ({
+        entfernung: r(eMin + (eMax - eMin) * zufall.zahl()), seite: r(2 * zufall.zahl() - 1), groesse: bahn.zielgroesse,
+      }));
+    }
+    case 'meisterschaft': {
+      const liste: Zielscheibe[] = [];
+      for (const etappe of SCHIESSFORMAT.meisterschaft.etappen) {
+        if (etappe.bahn === 'scheiben') {
+          for (let i = 0; i < etappe.ziele; i++) {
+            liste.push({ entfernung: MEISTER_SCHEIBE.entfernung, seite: MEISTER_SCHEIBE.seite, groesse: MEISTER_SCHEIBE.groesse, bahn: 'scheiben' });
+          }
+        } else {
+          const def = ZIELBAHNEN[etappe.bahn];
+          const [eMin, eMax] = def.entfernung;
+          for (let i = 0; i < etappe.ziele; i++) {
+            liste.push({
+              entfernung: r(eMin + (eMax - eMin) * zufall.zahl()), seite: r(2 * zufall.zahl() - 1), groesse: def.zielgroesse, bahn: etappe.bahn,
+            });
+          }
+        }
+      }
+      return liste;
+    }
+    default: return format satisfies never;
+  }
 }
 
 /**

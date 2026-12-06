@@ -9,7 +9,7 @@ import {
   pruefeSelbstFuehren, pruefeStart, rassestandard, rennwert, schauIdealwert, setzeAssistenzmodus, setzeFuehrung,
   setzeGenotyp, stallDrachen, standardtreue, standardvergleich, startaussicht, startvorbereitung, veranstaltung,
   veranstaltungenInWoche, vergleicheAussehen, werteStartAus, veranstaltungFuer, phaenotypVon, type Leistungsattribut,
-  type Disziplin, DISZIPLINEN, P_SAUBER, alsLeistung, ergebnisBeiP, rennlauf, rennstrecke, rennformatVon, schauformatVon, meisterschaftsWoche, trophaeen,
+  type Disziplin, DISZIPLINEN, P_SAUBER, alsLeistung, ergebnisBeiP, rennlauf, rennstrecke, rennformatVon, schauformatVon, schiessformatVon, meisterschaftsWoche, trophaeen,
 } from '../../src/index.ts';
 import { erzeugeWildDrache } from '../../src/spiel/erzeugung.ts';
 import { standardErbgang } from '../../src/spiel/standard.ts';
@@ -1059,6 +1059,42 @@ describe('Schaumeisterschaft mit Richtergremium und Finalring (C10, ADR 0043)', 
     for (let i = 0; i < gegnerFeld.length; i++) {
       expect(gegnerFeld[i]!.ergebnis).toBe(feld[i]!.ergebnis);
       expect(gegnerFeld[i]!.vorrunde).toBeLessThanOrEqual(gegnerFeld[i]!.ergebnis);
+    }
+  });
+});
+
+describe('Zielschieß-Meisterschaft mit 3-Etappen-Ausscheidung und Scheibenduell (C10, ADR 0043)', () => {
+  it('Woche 17 (Schießmeisterschaft) nutzt das 3-Etappen-Format mit 7 gemischten Zielen; alle anderen Termine bleiben Einzelbahn', () => {
+    const meisterWoche = meisterschaftsWoche('zielschiessen');
+    for (const f of festtageImJahr(1)) {
+      for (const v of f.veranstaltungen.filter((x) => x.disziplin === 'zielschiessen')) {
+        expect(schiessformatVon(v)).toBe(f.wocheImJahr === meisterWoche ? 'meisterschaft' : 'einzelbahn');
+      }
+    }
+  });
+
+  it('Gegner der Zielschieß-Meisterschaft haben 3 Finalschüsse + Stechen und stimmen exakt mit der Rangliste überein', () => {
+    const meisterWoche = meisterschaftsWoche('zielschiessen') - 1; // 0-basiert im 1. Jahr (Woche 16)
+    const { s, ids } = rennstall(33);
+    const t = { ...s, woche: meisterWoche };
+    const schiessen = veranstaltungenInWoche(meisterWoche).find((x) => x.disziplin === 'zielschiessen' && x.liga === 'dorf')!;
+    expect(schiessformatVon(schiessen)).toBe('meisterschaft');
+
+    const { vorbereitung } = bereiteStartVor(t, schiessen.id, ids[0]!);
+    expect(vorbereitung.aufgabe.disziplin).toBe('zielschiessen');
+    if (vorbereitung.aufgabe.disziplin !== 'zielschiessen') throw new Error('Zielschießen erwartet');
+    expect(vorbereitung.aufgabe.schiessformat).toBe('meisterschaft');
+    expect(vorbereitung.aufgabe.aufgabe.ziele.map((z) => z.bahn)).toEqual([
+      'weite', 'weite', 'kruege', 'kruege', 'scheiben', 'scheiben', 'scheiben',
+    ]);
+    const gegnerFeld = vorbereitung.aufgabe.gegnerFeld!;
+    expect(gegnerFeld).toHaveLength(7);
+
+    const feld = gegnerfeld(t.zufall.seed, schiessen, OHNE_GRAD);
+    for (let i = 0; i < gegnerFeld.length; i++) {
+      expect(gegnerFeld[i]!.ergebnis).toBe(feld[i]!.ergebnis);
+      expect(gegnerFeld[i]!.finaleSchuesse).toHaveLength(3);
+      expect(gegnerFeld[i]!.etappe1).toBeLessThanOrEqual(gegnerFeld[i]!.etappe2);
     }
   });
 });

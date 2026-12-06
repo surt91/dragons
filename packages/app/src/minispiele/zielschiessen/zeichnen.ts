@@ -37,6 +37,16 @@ export interface Meldung {
   readonly grund: string | null;
 }
 
+/** Zustand des großen Finalduells auf die gemeinsame Meisterschaftsscheibe (C10, ADR 0043). */
+export interface DuellBild {
+  readonly gegnerFigur: Schuetzenfigur | null;
+  readonly gegnerName: string;
+  /** Alle bisherigen Einschläge auf der Finalscheibe (eigene & gegnerische). */
+  readonly spuren: readonly { readonly x: number; readonly y: number; readonly eigen: boolean; readonly art: 'treffer' | 'daneben'; readonly wert: number }[];
+  /** Laufender Feuerball des Gegners von rechts (`u` von 0 bis 1), sonst `null`. */
+  readonly gegnerFlug: { readonly zielX: number; readonly zielY: number; readonly u: number; readonly art: 'treffer' | 'daneben' } | null;
+}
+
 export interface ZielBild {
   stand: schiessstand.Stand;
   zustand: schiessstand.Zustand;
@@ -51,6 +61,8 @@ export interface ZielBild {
   ohneWimpel?: boolean;
   /** Wie die Ziele aussehen: wie die Zielbahn (Standard) oder als Dornenranken. */
   gestalt?: ZielGestalt;
+  /** Aktives Finalduell der Zielschieß-Meisterschaft (Gegner rechts, gemeinsame Scheibe). */
+  duell?: DuellBild | null;
 }
 
 /** Wo der Rahmen des Drachen steht (logische Pixel): vorn links auf dem Stand. Die Figur füllt seine Höhe (`figurLage`). */
@@ -436,7 +448,7 @@ function einschlagWolke(ctx: CanvasRenderingContext2D, b: ZielBild): void {
   ctx.save();
   if (s.art === 'treffer') {
     if (!s.zersprungen) {
-      ctx.clip(umriss(b.stand.aufgabe.bahn, l));
+      ctx.clip(umriss(schiessstand.bahnVonZiel(b.stand.aufgabe, s.ziel), l));
     }
     const r = (0.25 + 0.7 * u) * l.r * (s.zersprungen ? 1.5 : 1);
     ctx.fillStyle = `rgba(236, 120, 40, ${0.8 * (1 - u)})`;
@@ -512,7 +524,7 @@ function kreuz(ctx: CanvasRenderingContext2D, b: ZielBild): void {
         ctx.stroke();
       }
     }
-    const ab = schiessstand.zerspringtAb(b.stand.aufgabe.bahn);
+    const ab = schiessstand.zerspringtAb(schiessstand.bahnVonZiel(b.stand.aufgabe, z.ziel));
     if (ab !== null) {
       const a = oben + Math.PI * 2 * ab;
       ctx.strokeStyle = '#2a1c10';
@@ -694,9 +706,10 @@ export function zeichneZielschiessen(ctx: CanvasRenderingContext2D, skala: numbe
     const schuss = z.schuesse.find((x) => x.ziel === i);
     const imFlug = z.phase === 'flug' && schuss === z.schuesse.at(-1);
     const gestalt = b.gestalt ?? 'bahn';
+    const zielBahn = schiessstand.bahnVonZiel(s.aufgabe, i);
     switch (gestalt) {
       case 'bahn':
-        ziel(ctx, s.aufgabe.bahn, s.lagen[i]!, hoehe, imFlug ? undefined : schuss);
+        ziel(ctx, zielBahn, s.lagen[i]!, hoehe, imFlug ? undefined : schuss);
         break;
       case 'ranke': {
         // Der Brand beginnt mit dem Einschlag des Odems; die Spielzeit läuft auch nach dem letzten Schuss weiter.
@@ -711,8 +724,57 @@ export function zeichneZielschiessen(ctx: CanvasRenderingContext2D, skala: numbe
     }
     if (schuss && schuss.art === 'daneben' && !imFlug && hoehe >= 1) russ(ctx, schuss, s.lagen[i]!);
   }
+  // Im Finalduell: alle bisherigen Einschläge beider Drachen auf der großen Scheibe markieren
+  if (b.duell && b.duell.spuren.length > 0) {
+    for (const sp of b.duell.spuren) {
+      ctx.save();
+      ctx.fillStyle = sp.eigen ? 'rgba(210, 72, 24, 0.85)' : 'rgba(42, 92, 168, 0.88)';
+      ctx.strokeStyle = '#fbf6ea';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(sp.x, sp.y, sp.art === 'treffer' ? 7 : 5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+    }
+  }
   bruestung(ctx);
-  schussbrett(ctx, b);
+  if (b.duell) {
+    // Gespiegelte rechte Brüstung und Gegner-Drache für das Finalduell (C10, ADR 0043)
+    ctx.save();
+    ctx.translate(SCHIESSSTAND_BREITE, 0);
+    ctx.scale(-1, 1);
+    bruestung(ctx);
+    if (b.duell.gegnerFigur) {
+      const gl = figurLage(b.duell.gegnerFigur);
+      const gZustand: schiessstand.Zustand = b.duell.gegnerFlug
+        ? { ...z, phase: b.duell.gegnerFlug.u < 0.25 ? 'laden' : 'flug', ladung: Math.min(1, b.duell.gegnerFlug.u * 4), phaseSeit: z.t - 0.1 }
+        : { ...z, phase: 'zielen' };
+      ctx.save();
+      ctx.translate(gl.x, gl.y);
+      ctx.scale(gl.skala, gl.skala);
+      b.duell.gegnerFigur.zeichne(ctx, gZustand, b.zeit + 0.9);
+      ctx.restore();
+    }
+    ctx.restore();
+    // Namensschild über dem Gegner rechts
+    ctx.save();
+    ctx.font = `700 13px ${SCHRIFT}`;
+    const tw = Math.min(180, ctx.measureText(b.duell.gegnerName).width + 20);
+    ctx.fillStyle = 'rgba(251, 246, 234, 0.92)';
+    ctx.strokeStyle = '#2a5ca8';
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.roundRect(SCHIESSSTAND_BREITE - tw - 16, 496, tw, 24, 6);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = '#1f365c';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(b.duell.gegnerName, SCHIESSSTAND_BREITE - tw / 2 - 16, 508, tw - 12);
+    ctx.restore();
+  }
+  if (!b.duell) schussbrett(ctx, b);
   if (b.figur) {
     const l = figurLage(b.figur);
     ctx.save();
@@ -721,11 +783,38 @@ export function zeichneZielschiessen(ctx: CanvasRenderingContext2D, skala: numbe
     b.figur.zeichne(ctx, z, b.zeit);
     ctx.restore();
   }
-  vorschau(ctx, b, start);
-  odem(ctx, b, start);
+  if (!b.duell?.gegnerFlug) {
+    vorschau(ctx, b, start);
+    odem(ctx, b, start);
+  }
+  // Feuerball des Gegners von rechts im Finalduell
+  if (b.duell?.gegnerFlug && b.duell.gegnerFlug.u >= 0.25) {
+    const gf = b.duell.gegnerFlug;
+    const u = Math.min(1, (gf.u - 0.25) / 0.75);
+    const [lx, ly] = odemStart(b.duell.gegnerFigur);
+    const gStart: readonly [number, number] = [SCHIESSSTAND_BREITE - lx, ly];
+    const h = 85;
+    const punkt = (v: number) => schiessstand.flugpunkt(gStart, [gf.zielX, gf.zielY], [gf.zielX, gf.zielY], h, v);
+    const r = 15 - 9 * u;
+    for (let i = 4; i >= 1; i--) {
+      const [tx, ty] = punkt(Math.max(0, u - i * 0.035));
+      ctx.fillStyle = `rgba(72, 138, 224, ${0.18 * (5 - i)})`;
+      ctx.beginPath();
+      ctx.arc(tx, ty, r * (1 - i * 0.15), 0, Math.PI * 2);
+      ctx.fill();
+    }
+    const [gx, gy] = punkt(u);
+    const kugel = new Path2D();
+    kugel.arc(gx, gy, r, 0, Math.PI * 2);
+    papier(ctx, kugel, '#3a78d8', 1);
+    ctx.fillStyle = '#d6ebff';
+    ctx.beginPath();
+    ctx.arc(gx + r * 0.15, gy - r * 0.15, r * 0.5, 0, Math.PI * 2);
+    ctx.fill();
+  }
   einschlagWolke(ctx, b);
   if (!b.ohneWimpel) wimpelkette(ctx);
-  kreuz(ctx, b);
+  if (!b.duell?.gegnerFlug) kreuz(ctx, b);
   auftakt(ctx, b);
   if (b.meldung) banner(ctx, b.meldung);
 }

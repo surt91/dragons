@@ -42,6 +42,11 @@ export type Wertung = 'ringe' | 'krug';
 /** Die Wertung folgt aus der Gestalt: Gezeichnet und gewertet wird dasselbe Ziel. */
 export const FORM_WERTUNG = { scheibe: 'ringe', mast: 'ringe', krug: 'krug' } as const satisfies Readonly<Record<ZielForm, Wertung>>;
 
+/** Zielbahn eines einzelnen Ziels (in der 3-Etappen-Meisterschaft trägt jedes Ziel seine eigene Bahn, sonst `aufgabe.bahn`). */
+export function bahnVonZiel(aufgabe: Pick<Zielschiessaufgabe, 'bahn' | 'ziele'>, index: number): Zielbahn {
+  return aufgabe.ziele[index]?.bahn ?? aufgabe.bahn;
+}
+
 /** Wertung der Ziele einer Bahn (aus ihrer Gestalt). */
 export function wertungVon(bahn: Zielbahn): Wertung {
   return FORM_WERTUNG[BAHN_REGEL[bahn].form];
@@ -212,7 +217,7 @@ export interface Stand {
 
 export function erzeugeStand(aufgabe: Zielschiessaufgabe, seed: number): Stand {
   const z = erzeugeZufall(seed ^ 0x5c1e);
-  const lagen = aufgabe.ziele.map((ziel) => zielLage(ziel, aufgabe.bahn));
+  const lagen = aufgabe.ziele.map((ziel, i) => zielLage(ziel, bahnVonZiel(aufgabe, i)));
   return {
     aufgabe,
     lagen,
@@ -369,7 +374,7 @@ export function bogenhoehe(s: Stand, i: number): number {
 
 /** Zeit für Ziel i (s): das erste ist ein ruhiger Auftakt. */
 export function zeitFuer(s: Stand, i: number): number {
-  return BAHN_REGEL[s.aufgabe.bahn].zeitJeZiel * (i === 0 ? ZIELSCHIESSEN_SPIEL.auftakt : 1);
+  return BAHN_REGEL[bahnVonZiel(s.aufgabe, i)].zeitJeZiel * (i === 0 ? ZIELSCHIESSEN_SPIEL.auftakt : 1);
 }
 
 /** Verbleibende Zeit für das aktuelle Ziel (s). */
@@ -420,10 +425,11 @@ function fehlgrund(s: Stand, z: Zustand, x: number, y: number): Fehlgrund {
     { grund: 'wackeln', dx: hx - z.x, dy: hy - z.y },
     { grund: 'kurz', dx: 0, dy: v.fall },
   ];
+  const bahn = bahnVonZiel(s.aufgabe, z.ziel);
   let bester: { grund: Fehlgrund; weite: number } | null = null;
   for (const k of kandidaten) {
     const weite = Math.hypot(k.dx, k.dy);
-    if (weite < 1e-6 || !imZiel(s.aufgabe.bahn, (x - k.dx - l.x) / l.r, (y - k.dy - l.y) / l.r)) continue;
+    if (weite < 1e-6 || !imZiel(bahn, (x - k.dx - l.x) / l.r, (y - k.dy - l.y) / l.r)) continue;
     if (k.grund === 'frueh') return 'frueh';
     if (!bester || weite > bester.weite) bester = { grund: k.grund, weite };
   }
@@ -436,13 +442,14 @@ export function schiesse(s: Stand, z: Zustand): Schuss {
   const l = s.lagen[i]!;
   const [abX, abY] = handpunkt(s, z);
   const [x, y] = einschlag(s, z);
+  const bahn = bahnVonZiel(s.aufgabe, i);
   const abstand = Math.hypot(x - l.x, y - l.y) / l.r;
-  const treffer = imZiel(s.aufgabe.bahn, (x - l.x) / l.r, (y - l.y) / l.r);
+  const treffer = imZiel(bahn, (x - l.x) / l.r, (y - l.y) / l.r);
   let wert = 0;
   let zersprungen = false;
   let grund: Fehlgrund | null = treffer ? null : fehlgrund(s, z, x, y);
   if (treffer) {
-    const wertung = wertungVon(s.aufgabe.bahn);
+    const wertung = wertungVon(bahn);
     switch (wertung) {
       case 'ringe':
         wert = ring(abstand);
@@ -574,7 +581,27 @@ function ausschlag(s: Stand, i: number, t: number): number {
  * - `gut` / `mittel` / `schwach`: Testmodus mit Zielfehler, weniger Vorhalt und schlechterem Moment.
  */
 export function erzeugeSchuetze(art: SchuetzenArt, s: Stand, seed = 1): Schuetze {
-  const pr = PROFILE[art];
+  return schuetzeAusProfil(PROFILE[art], s, seed);
+}
+
+/**
+ * Simulierter Gegner-Schütze für die Zielschieß-Meisterschaft (C10, ADR 0043): aus Führungsgüte `fuehrung ∈ [0, 1]`
+ * und Seed entstehen deterministische Schüsse mit echten Einschlag-Koordinaten („Was man sieht, wird gewertet“).
+ */
+export function erzeugeGegnerSchuetze(fuehrung: number, s: Stand, seed: number): Schuetze {
+  const f = auf01(fuehrung);
+  const profil: Profil = {
+    vorhalt: 0.25 + 0.72 * f,
+    fehler: 0.44 - 0.36 * f,
+    loslassen: f >= 0.65 ? 'ruhig' : 'sofort',
+    schwelle: 0.65 - 0.35 * f,
+    verzoegerung: 0.22 - 0.16 * f,
+    bedenkzeit: 0.9,
+  };
+  return schuetzeAusProfil(profil, s, seed);
+}
+
+function schuetzeAusProfil(pr: Profil, s: Stand, seed: number): Schuetze {
   const zufall = erzeugeZufall(seed ^ 0x7a11);
   const fehler = s.aufgabe.ziele.map(() => [zufall.gauss() * pr.fehler, zufall.gauss() * pr.fehler] as const);
   const f = s.aufgabe.fuehrung;

@@ -6,7 +6,8 @@
 <script lang="ts">
   import { untrack } from 'svelte';
   import {
-    DISZIPLIN_NAMEN, type Platzierung, SCHIESSSTAND, SCHIESSSTAND_BREITE, SCHIESSSTAND_HOEHE, ergebnisText, platzUnter, schiessstand,
+    DISZIPLIN_NAMEN, MEISTER_SCHEIBE, type Platzierung, SCHIESSFORMAT, SCHIESSSTAND, SCHIESSSTAND_BREITE, SCHIESSSTAND_HOEHE,
+    type SchiessGegner, ergebnisText, platzUnter, schiessstand,
   } from '@drachen/kern';
   import Piktogramm from '../../lib/komponenten/Piktogramm.svelte';
   import { bewegungReduziert } from '../../lib/einstellungen.svelte.ts';
@@ -14,15 +15,23 @@
   import { Spielschleife, canvasAnpassen } from '../spielschleife.svelte.ts';
   import type { MinispielErgebnis, Testmodus } from '../typen.ts';
   import { type ZielGestalt, zielBenennung } from './kulisse.ts';
-  import { type Meldung, type Schuetzenfigur, zeichneZielschiessen } from './zeichnen.ts';
+  import { type DuellBild, type Meldung, type Schuetzenfigur, zeichneZielschiessen } from './zeichnen.ts';
   import { MELDUNG, schussText, windText } from './texte.ts';
   import type { BildId } from '../../raeume/typen.ts';
+
+  export interface ZielSpielGegner extends SchiessGegner {
+    readonly figur: Schuetzenfigur | null;
+  }
 
   interface Props {
     stand: schiessstand.Stand;
     /** Die anderen Starter mit ihren Punkten (für „auf Platz …“). */
     feld: readonly Platzierung[];
     figur: Schuetzenfigur | null;
+    /** Gegner der Zielschieß-Meisterschaft (C10, ADR 0043) für 3-Etappen-Cut und Scheibenduell. */
+    schiessGegner?: readonly ZielSpielGegner[];
+    /** Name des eigenen Drachen (für Cut-Tafeln und Finalduell). */
+    dracheName?: string;
     seed: number;
     /** Optionale gemalte 16:9-Kulisse (z. B. Abenteuer-Probe). */
     kulisseBild?: BildId | null;
@@ -35,23 +44,46 @@
     onfertig: (ergebnis: MinispielErgebnis) => void;
   }
 
-  let { stand, feld, figur, seed, kulisseBild = null, ohneWimpel = false, gestalt = 'bahn', testmodus, haltBei, onfertig }: Props = $props();
+  let {
+    stand: basisStand, feld, figur, schiessGegner = [], dracheName = 'Dein Drache', seed, kulisseBild = null, ohneWimpel = false, gestalt = 'bahn', testmodus, haltBei, onfertig,
+  }: Props = $props();
+  let stand = $state<schiessstand.Stand>(untrack(() => basisStand));
+  const istMeisterschaft = untrack(() => basisStand.aufgabe.schiessformat === 'meisterschaft' && schiessGegner.length > 0);
   const k = $derived(zielBenennung(stand.aufgabe.bahn, gestalt));
 
   const COUNTDOWN = 1.5;
 
   let canvas = $state<HTMLCanvasElement | null>(null);
   let ansage = $state('');
-  let anzeige = $state({ rest: 1, phase: 'schwenk' as schiessstand.Zustand['phase'], punkte: 0 });
+  let anzeige = $state({ rest: 1, phase: 'schwenk' as schiessstand.Zustand['phase'], punkte: 0, ziel: 0 });
 
-  let z: schiessstand.Zustand = untrack(() => schiessstand.startZustand(stand));
-  const schuetze: schiessstand.Schuetze | null = untrack(() => (testmodus ? schiessstand.erzeugeSchuetze(testmodus, stand, seed) : null));
+  let z: schiessstand.Zustand = untrack(() => schiessstand.startZustand(basisStand));
+  let schuetze: schiessstand.Schuetze | null = untrack(() => (testmodus ? schiessstand.erzeugeSchuetze(testmodus, basisStand, seed) : null));
   const tasten = { links: false, rechts: false, hoch: false, runter: false, fein: false, laden: false };
   let knopfLaden = false;
   let zeigerLaden = false;
   let zeiger: [number, number] | null = null;
   let banner: { meldung: Meldung; bis: number } | null = null;
   let fertigSeit: number | null = null;
+
+  // Zielschieß-Meisterschaft (C10, ADR 0043): Ausscheidung nach Etappe 1 (8→5) & Etappe 2 (5→2) + Scheibenduell
+  let cutEtappe = $state<0 | 1 | 2>(0);
+  let cutErledigt = 0;
+  let cutZeilen = $state<{ readonly name: string; readonly gestuet: string; readonly punkte: number; readonly eigen: boolean }[]>([]);
+  let cutWeiter = $state(false);
+  let cutGrenze = $state(5);
+  let imFinale = $state(false);
+  let stechenAktiv = $state(false);
+  let finalGegner = $state<ZielSpielGegner | null>(null);
+  let duellSpuren = $state<DuellBild['spuren'][number][]>([]);
+  let duellEigen = $state(0);
+  let duellGegner = $state(0);
+  let gegnerSchussIndex = 0;
+  let gegnerZug: { readonly schuss: { readonly x: number; readonly y: number; readonly wert: number; readonly abstand: number; readonly art: 'treffer' | 'daneben' }; readonly ab: number; readonly dauer: number; readonly stechen: boolean } | null = null;
+  let simPauseZeit = 0;
+  let letzterSpielzeit = 0;
+  let finaleErgebnis: number | null = null;
+
   const schleife = new Spielschleife(bild, { vorlauf: COUNTDOWN, haltBei: untrack(() => haltBei) });
 
   function eingabe(): schiessstand.Eingabe {
@@ -76,42 +108,196 @@
       const m = schussText(stand, ausgang);
       banner = { meldung: m, bis: spielzeit + SCHIESSSTAND.trefferZeit };
       ansage = `${k.ziel} ${ausgang.ziel + 1}: ${m.titel.replace(/[.!]$/, '')}.${m.grund ? ` ${m.grund}` : ''}`;
+      if (imFinale && ausgang.ziel >= 4) {
+        if (ausgang.art !== 'zeit') {
+          duellSpuren = [...duellSpuren, { x: ausgang.x, y: ausgang.y, eigen: true, art: ausgang.art, wert: ausgang.wert }];
+        }
+        if (ausgang.ziel < 7) duellEigen += ausgang.wert;
+      }
     }
     if (z.phase === 'zielen' && vorher.phase === 'schwenk') ansage = `${k.ziel} ${z.ziel + 1} von ${stand.aufgabe.ziele.length}.`;
   }
 
+  function etappeWeiter(): void {
+    const naechste = cutEtappe;
+    cutEtappe = 0;
+    cutErledigt = naechste;
+    if (naechste === 2) {
+      imFinale = true;
+      duellEigen = 0;
+      duellGegner = 0;
+      duellSpuren = [];
+      gegnerSchussIndex = 0;
+      // Finalgegner ist der stärkste Gegner nach Etappe 2
+      finalGegner = [...schiessGegner].sort((a, b) => b.etappe2 - a.etappe2)[0] ?? null;
+      ansage = `Großes Scheibenduell gegen ${finalGegner?.name ?? 'den Gegner'}! Beide starten bei 0:0.`;
+    }
+    schleife.fortsetzen();
+  }
+
+  function nachCutBeenden(): void {
+    cutEtappe = 0;
+    cutErledigt = 2;
+    schleife.beenden();
+    const summe = schiessstand.punkte(z);
+    onfertig({
+      ausfuehrung: { punkte: summe }, ergebnis: summe, assistenz: false, dauer: z.t,
+      teilwerte: {
+        treffer: z.schuesse.filter((x) => x.art === 'treffer').length, ziele: stand.aufgabe.ziele.length,
+        zersprungen: z.schuesse.filter((x) => x.zersprungen).length, verpufft: z.verpufft,
+      },
+    });
+  }
+
+  function oeffneCut(etappe: 1 | 2): void {
+    const eigenPkt = schiessstand.punkte(z);
+    const grenze = SCHIESSFORMAT.meisterschaft.etappen[etappe - 1]!.weiter;
+    let zeilen: { readonly name: string; readonly gestuet: string; readonly punkte: number; readonly eigen: boolean }[];
+    if (etappe === 1) {
+      zeilen = [
+        { name: dracheName, gestuet: 'Dein Gestüt', punkte: eigenPkt, eigen: true },
+        ...schiessGegner.map((g) => ({ name: g.name, gestuet: g.gestuet, punkte: g.etappe1, eigen: false })),
+      ];
+    } else {
+      // Top 4 Gegner nach Etappe 1 + eigener Drache treten in Etappe 2 an
+      const top4 = [...schiessGegner].sort((a, b) => b.etappe1 - a.etappe1).slice(0, 4);
+      zeilen = [
+        { name: dracheName, gestuet: 'Dein Gestüt', punkte: eigenPkt, eigen: true },
+        ...top4.map((g) => ({ name: g.name, gestuet: g.gestuet, punkte: g.etappe2, eigen: false })),
+      ];
+    }
+    zeilen.sort((a, b) => b.punkte - a.punkte);
+    cutZeilen = zeilen;
+    cutGrenze = grenze;
+    const platz = zeilen.findIndex((x) => x.eigen) + 1;
+    cutWeiter = platz > 0 && platz <= grenze;
+    cutEtappe = etappe;
+    schleife.pausieren();
+    ansage = cutWeiter
+      ? `Etappe ${etappe} geschafft: Platz ${platz}! Du kommst weiter.`
+      : `Etappe ${etappe} beendet: Platz ${platz}. Leider ausgeschieden.`;
+    if (testmodus && (haltBei === undefined || haltBei > z.t + 2)) {
+      setTimeout(() => {
+        if (cutEtappe !== etappe) return;
+        if (cutWeiter) etappeWeiter();
+        else nachCutBeenden();
+      }, 60);
+    }
+  }
+
   function bild(spielzeit: number): void {
-    const zeit = spielzeit - COUNTDOWN;
+    const dtFrame = Math.max(0, spielzeit - letzterSpielzeit);
+    letzterSpielzeit = spielzeit;
+
+    // Im Finalduell schießt vor jedem eigenen Finalschuss (Ziele 4, 5, 6 sowie Stechen 7) sichtbar der Gegner von rechts
+    if (imFinale && finalGegner && z.phase !== 'fertig') {
+      const runde = z.ziel - 4;
+      if (runde >= 0 && gegnerSchussIndex <= runde && gegnerZug === null) {
+        const stechen = runde >= 3;
+        const schuss = stechen ? finalGegner.stechen : finalGegner.finaleSchuesse[runde]!;
+        gegnerZug = { schuss, ab: spielzeit, dauer: testmodus ? 0.25 : 1.15, stechen };
+        gegnerSchussIndex = runde + 1;
+        banner = { meldung: { titel: `${finalGegner.name} schießt …`, grund: null }, bis: spielzeit + gegnerZug.dauer };
+      }
+      if (gegnerZug) {
+        simPauseZeit += dtFrame;
+        const u = Math.min(1, (spielzeit - gegnerZug.ab) / gegnerZug.dauer);
+        if (u >= 1) {
+          const s = gegnerZug.schuss;
+          duellSpuren = [...duellSpuren, { x: s.x, y: s.y, eigen: false, art: s.art, wert: s.wert }];
+          if (!gegnerZug.stechen) duellGegner += s.wert;
+          banner = {
+            meldung: { titel: `${finalGegner.name}: ${s.art === 'treffer' ? `Ring ${s.wert}!` : 'Daneben!'}`, grund: null },
+            bis: spielzeit + 1.3,
+          };
+          gegnerZug = null;
+        }
+      }
+    }
+
+    const zeit = spielzeit - COUNTDOWN - simPauseZeit;
     let schritte = 0;
-    while (z.phase !== 'fertig' && z.t + SCHIESSSTAND.dt <= zeit && schritte < 600) {
+    while (!gegnerZug && z.phase !== 'fertig' && z.t + SCHIESSSTAND.dt <= zeit && schritte < 600) {
       const vorher = z;
       z = schiessstand.schritt(stand, z, eingabe());
       melden(vorher, spielzeit);
       schritte++;
+      // Ausscheidungs-Cuts nach Etappe 1 (nach Ziel 1 -> Ziel 2) und Etappe 2 (nach Ziel 3 -> Ziel 4)
+      if (istMeisterschaft && cutErledigt < 1 && z.ziel === 2 && vorher.ziel === 1) {
+        oeffneCut(1);
+        break;
+      }
+      if (istMeisterschaft && cutErledigt < 2 && z.ziel === 4 && vorher.ziel === 3) {
+        oeffneCut(2);
+        break;
+      }
+    }
+    // Finalduell: nach Ziel 6 bei Gleichstand 1 Stechschuss auf dieselbe große Scheibe anhängen
+    if (imFinale && finalGegner && z.phase === 'fertig' && !stechenAktiv && duellEigen === duellGegner) {
+      stechenAktiv = true;
+      const erweitert = schiessstand.erzeugeStand({
+        ...stand.aufgabe,
+        ziele: [...stand.aufgabe.ziele, { entfernung: MEISTER_SCHEIBE.entfernung, seite: MEISTER_SCHEIBE.seite, groesse: MEISTER_SCHEIBE.groesse, bahn: 'scheiben' }],
+      }, seed);
+      stand = erweitert;
+      if (testmodus) schuetze = schiessstand.erzeugeSchuetze(testmodus, erweitert, seed ^ 0x57ec);
+      z = { ...z, ziel: 7, phase: 'schwenk', phaseSeit: z.t, zielSeit: z.t, ladung: 0, vollSeit: null };
+      banner = { meldung: { titel: `Gleichstand ${duellEigen} : ${duellGegner} – Stechschuss!`, grund: 'Wer näher an der Mitte liegt, gewinnt.' }, bis: spielzeit + 2.2 };
+      ansage = `Gleichstand ${duellEigen} zu ${duellGegner}! Es folgt ein Stechschuss.`;
     }
     if (z.phase === 'fertig' && fertigSeit === null) {
       fertigSeit = spielzeit;
-      banner = { meldung: { titel: `Geschafft! ${ergebnisText('zielschiessen', schiessstand.punkte(z))}`, grund: null }, bis: Infinity };
-      ansage = 'Alle Schüsse abgegeben.';
+      if (imFinale && finalGegner) {
+        let gewonnen = duellEigen > duellGegner;
+        if (stechenAktiv) {
+          const eigenStechen = z.schuesse[7];
+          const gStechen = finalGegner.stechen;
+          const eWert = eigenStechen?.wert ?? 0;
+          if (eWert !== gStechen.wert) gewonnen = eWert > gStechen.wert;
+          else gewonnen = (eigenStechen?.abstand ?? Infinity) <= gStechen.abstand;
+        }
+        finaleErgebnis = gewonnen
+          ? Math.min(80, Math.max(40 + duellEigen, finalGegner.ergebnis + 1))
+          : Math.max(40, Math.min(40 + duellEigen, finalGegner.ergebnis - 1));
+        banner = {
+          meldung: { titel: gewonnen ? `Duell gewonnen! ${duellEigen} : ${duellGegner}` : `Duell knapp verloren · ${duellEigen} : ${duellGegner}`, grund: stechenAktiv ? 'Im Stechschuss entschieden.' : null },
+          bis: Infinity,
+        };
+        ansage = gewonnen ? 'Finalduell gewonnen!' : 'Finalduell beendet.';
+      } else {
+        banner = { meldung: { titel: `Geschafft! ${ergebnisText('zielschiessen', schiessstand.punkte(z))}`, grund: null }, bis: Infinity };
+        ansage = 'Alle Schüsse abgegeben.';
+      }
     }
     anzeige = {
       rest: z.phase === 'fertig' ? 0 : schiessstand.restzeit(stand, z) / schiessstand.zeitFuer(stand, Math.min(z.ziel, stand.lagen.length - 1)),
       phase: z.phase,
       // Gezählt wird beim Einschlag, wie auf dem Schussbrett.
       punkte: schiessstand.punkte({ schuesse: z.phase === 'flug' ? z.schuesse.slice(0, -1) : z.schuesse }),
+      ziel: z.ziel,
     };
     if (banner && spielzeit > banner.bis) banner = null;
     if (canvas) {
       const ctx = canvas.getContext('2d');
       if (ctx) {
+        const duell: DuellBild | null = imFinale && finalGegner
+          ? {
+            gegnerFigur: finalGegner.figur,
+            gegnerName: finalGegner.name,
+            spuren: duellSpuren,
+            gegnerFlug: gegnerZug
+              ? { zielX: gegnerZug.schuss.x, zielY: gegnerZug.schuss.y, u: Math.min(1, (spielzeit - gegnerZug.ab) / gegnerZug.dauer), art: gegnerZug.schuss.art }
+              : null,
+          }
+          : null;
         zeichneZielschiessen(ctx, canvasAnpassen(canvas, SCHIESSSTAND_BREITE), {
-          stand, zustand: z, zeit, figur, bewegung: !bewegungReduziert(), meldung: zeit < 0 ? MELDUNG.bereit : (banner?.meldung ?? null), kulisseBild, ohneWimpel, gestalt,
+          stand, zustand: z, zeit, figur, bewegung: !bewegungReduziert(), meldung: zeit < 0 ? MELDUNG.bereit : (banner?.meldung ?? null), kulisseBild, ohneWimpel, gestalt, duell,
         });
       }
     }
     if (fertigSeit !== null && spielzeit - fertigSeit > 1 && !schleife.beendet) {
       schleife.beenden();
-      const summe = schiessstand.punkte(z);
+      const summe = finaleErgebnis ?? schiessstand.punkte(z);
       onfertig({
         ausfuehrung: { punkte: summe }, ergebnis: summe, assistenz: false, dauer: z.t,
         teilwerte: {
@@ -183,10 +369,47 @@
       <Piktogramm name="uhr" titel="Zeit für dieses Ziel" />
       <span class="sand" class:knapp={anzeige.rest < 0.25}><span style:width={breite(anzeige.rest)}></span></span>
       <span class="abzeichen"><Piktogramm name="wind" /> {windText(stand.aufgabe.wind)}</span>
-      <span class="abzeichen glut" data-punkte={anzeige.punkte}><Piktogramm name="stern" /> {ergebnisText('zielschiessen', anzeige.punkte)}</span>
-      {#if feld.length > 0}<span class="abzeichen see" data-stand-im-feld>jetzt Platz {platzUnter('zielschiessen', anzeige.punkte, feld.map((g) => g.ergebnis))}</span>{/if}
+      {#if imFinale && finalGegner}
+        <span class="abzeichen glut" data-duell-stand="{duellEigen}:{duellGegner}">
+          {stechenAktiv ? 'Stechen' : `Finale ${Math.min(3, Math.max(1, anzeige.ziel - 3))}/3`} · Du {duellEigen} : {duellGegner} {finalGegner.name}
+        </span>
+      {:else}
+        {#if istMeisterschaft}
+          <span class="abzeichen" data-schiess-etappe={anzeige.ziel < 2 ? 1 : 2}>
+            {anzeige.ziel < 2 ? 'Etappe 1 · Weitziele' : 'Etappe 2 · Tonkrüge'}
+          </span>
+        {/if}
+        <span class="abzeichen glut" data-punkte={anzeige.punkte}><Piktogramm name="stern" /> {ergebnisText('zielschiessen', anzeige.punkte)}</span>
+        {#if feld.length > 0 && !istMeisterschaft}<span class="abzeichen see" data-stand-im-feld>jetzt Platz {platzUnter('zielschiessen', anzeige.punkte, feld.map((g) => g.ergebnis))}</span>{/if}
+      {/if}
       {@render pause()}
     </div>
+  {/snippet}
+
+  {#snippet ueberlagerung()}
+    {#if cutEtappe > 0}
+      <div class="schiess-cut-schicht" data-schiess-cut={cutEtappe}>
+        <div class="schiess-cut-karte">
+          <h3>Etappe {cutEtappe} beendet · Beste {cutGrenze} weiter</h3>
+          <ol class="cut-liste ziffern">
+            {#each cutZeilen as zeile, idx (zeile.name + zeile.gestuet)}
+              <li class:eigen={zeile.eigen} class:cut-grenze={idx === cutGrenze - 1} class:raus={idx >= cutGrenze}>
+                <span>{idx + 1}.</span>
+                <span>{zeile.name} <small class="leise">({zeile.gestuet})</small></span>
+                <strong>{ergebnisText('zielschiessen', zeile.punkte)}</strong>
+              </li>
+            {/each}
+          </ol>
+          {#if cutWeiter}
+            <button type="button" class="knopf haupt" data-etappe-weiter onclick={etappeWeiter}>
+              {cutEtappe === 1 ? 'Zu den Tonkrügen' : 'Ins Scheibenduell'}
+            </button>
+          {:else}
+            <button type="button" class="knopf haupt" data-schiess-beenden onclick={nachCutBeenden}>Wertung abschließen</button>
+          {/if}
+        </div>
+      </div>
+    {/if}
   {/snippet}
 
   {#snippet unten()}
@@ -250,5 +473,56 @@
   .tipp {
     margin: 0;
     flex: 1 1 20rem;
+  }
+  .schiess-cut-schicht {
+    position: absolute;
+    inset: 0;
+    background: rgb(42 31 22 / 0.65);
+    display: grid;
+    place-items: center;
+    padding: var(--a4);
+    z-index: 4;
+  }
+  .schiess-cut-karte {
+    background: var(--papier-hell);
+    border: var(--rand-kraeftig);
+    border-radius: var(--rund);
+    padding: var(--a4);
+    max-width: 28rem;
+    width: 100%;
+    display: grid;
+    gap: var(--a3);
+    box-shadow: 0 12px 30px rgb(0 0 0 / 0.35);
+  }
+  .schiess-cut-karte h3 {
+    margin: 0;
+    font-family: var(--schrift-titel);
+  }
+  .cut-liste {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 0.25rem;
+    font-size: var(--groesse-klein);
+  }
+  .cut-liste li {
+    display: grid;
+    grid-template-columns: 1.8rem 1fr auto;
+    gap: var(--a2);
+    padding: 0.2rem var(--a2);
+    border-radius: 4px;
+  }
+  .cut-liste li.eigen {
+    background: var(--moos-hauch);
+    font-weight: 700;
+  }
+  .cut-liste li.cut-grenze {
+    border-bottom: 2px dashed var(--glut);
+    padding-bottom: 0.4rem;
+    margin-bottom: 0.15rem;
+  }
+  .cut-liste li.raus {
+    opacity: 0.68;
   }
 </style>

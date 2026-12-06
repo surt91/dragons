@@ -303,7 +303,7 @@ function werteDisziplinAus(p: DisziplinProbe, ausfuehrung: ProbenAusfuehrung): P
       break;
     case 'zielschiessen':
       ergebnis = allein ? ergebnisBeiP('zielschiessen', alsLeistung('zielschiessen', p.bezug), ASSISTENZ_P)
-        : direktesErgebnis({ disziplin: 'zielschiessen', aufgabe: p.aufgabe, bezug: p.bezug, seed: p.seed }, ausfuehrung).ergebnis;
+        : direktesErgebnis({ disziplin: 'zielschiessen', aufgabe: p.aufgabe, bezug: p.bezug, seed: p.seed, schiessformat: 'einzelbahn' }, ausfuehrung).ergebnis;
       break;
     case 'kampf': {
       let zustand;

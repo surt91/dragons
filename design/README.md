@@ -43,6 +43,28 @@ Einstiegspunkt für alle Konzept- und Designdokumente.
 | | [Spieltest-Befunde 2026-11-13](reviews/2026-11-13-spieltest-befunde.md) | Befunde des Auftraggebers aus dem ersten Spieltest: Behobenes, Abnahmekriterien für den neuen Stil, Konzepte für Bauen, Trophäen, Kinderstube und Briefkasten | Konzepte zur Entscheidung |
 | | [Konzept-Überarbeitung 2026-11-11](reviews/2026-11-11-konzept-ueberarbeitung.md) | Befunde aus Langzeit-Simulationen, Vorschläge ADR 0011–0014 | entschieden (ADR 0011–0014), eingearbeitet |
 
+## Wo steht was?
+
+Nachschlagen nach Frage statt nach Dokument. Hier stehen nur Orte, keine Zahlen. Wer etwas an einer neuen Stelle ablegt, ergänzt eine Zeile.
+
+| Frage | Ort |
+|---|---|
+| Wo steht die Arbeit, was kommt als Nächstes? | [stand.md](stand.md), [roadmap.md](roadmap.md) |
+| Was ist offen oder zu beobachten? | [beobachtungen/](beobachtungen/README.md), Tasklisten `taskliste-*` |
+| Was ist entschieden? | [entscheidungen/](entscheidungen/README.md) |
+| Formate neuer Bilder (Szenenbilder, Kulissen) und welcher Bildweg | Wurzel-`AGENTS.md`, Abschnitt *Arbeitsweise* |
+| Raumgeometrie, Anker und Bildmaße der Räume | `werkzeuge/raeume/layout.py` (Malen) und `packages/app/src/raeume/daten/` (Spiel) |
+| Maßstab der Drachen in den Räumen | `packages/app/src/raeume/drachenmassstab.ts` |
+| Welche Bilder das Spiel ausliefert (auch Platzhalter) | `packages/app/src/raeume/bilder/manifest.json` |
+| Malvorgaben einzelner Räume | [grafik/bildlisten-trophaeenzimmer-kontor.md](grafik/bildlisten-trophaeenzimmer-kontor.md) |
+| Prompts für Nano Banana | [grafik/nano-banana-prompts-1-0.md](grafik/nano-banana-prompts-1-0.md) |
+| Stil-Festlegungen (Papiertheater) | [grafik/papiertheater-umsetzung.md](grafik/papiertheater-umsetzung.md) |
+| Bilder erzeugen, Rechenserver | Skill `rechenserver` (`.agents/skills/`), [werkzeuge/README.md](../werkzeuge/README.md) |
+| Hochauflösende Originale und Rohbilder (nicht in Git) | `input/`, `werkzeuge/raeume/roh/` |
+| Zahlen und Kataloge der Spielregeln | `packages/kern/src/spiel/daten/` |
+| Regeln für Spieltexte | [oberflaeche/texte-und-hilfen.md](oberflaeche/texte-und-hilfen.md) |
+| Balancing-Befunde | [balancing.md](balancing.md) |
+
 ## Konventionen
 
 - **Status**: *Idee* (lose Sammlung) → *Entwurf* (ausgearbeitet, noch verhandelbar) → *zur Entscheidung* (Optionen liegen vor) → *entschieden* (verbindlich, mit ADR).

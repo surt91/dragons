@@ -8,7 +8,7 @@ Kurz und dauerhaft gültig. Zahlen, Stände und Listen stehen nicht hier, sonder
 - `packages/darstellung`: zeichnet Drachen und Eier. Kennt den Kern, nicht die App.
 - `packages/app`: Oberfläche. Nutzt Kern und Darstellung nur über den Paketeingang (`@drachen/…`).
 - `werkzeuge/`: erzeugt alle Bilder, die das Spiel ausliefert. `prototypen/` ist Archiv und Beleg.
-- `design/`: Konzept, Entscheidungen (ADRs), Roadmap, Beobachtungen. Wo die Arbeit gerade steht und was als Nächstes kommt: `design/stand.md` – beim Einstieg zuerst lesen, nach jedem Abschnitt aktualisieren.
+- `design/`: Konzept, Entscheidungen (ADRs), Roadmap, Beobachtungen. Was wo steht (auch Bildmaße und Formate): Tabelle „Wo steht was?“ in `design/README.md`. Wo die Arbeit gerade steht und was als Nächstes kommt: `design/stand.md` – beim Einstieg zuerst lesen, nach jedem Abschnitt aktualisieren.
 
 **Arbeitsdokumente bleiben kurz.** Was jede Sitzung liest, kostet bei jeder Sitzung:
 - `design/stand.md` höchstens 4 KB und nur diese Abschnitte: „Gerade in Arbeit“, „Hier weitermachen“ (höchstens etwa fünf Punkte), „Liegt beim Auftraggeber“, „Arbeitsweise, die nicht in den Regeln steht“. Erledigtes wird beim Commit gelöscht, nicht aufgezählt: Es steht im Git-Log, in der Roadmap und den ADRs. Bevor etwas gelöscht wird, das nur hier steht (etwa eine Entscheidung des Auftraggebers), kommt es an seinen Platz (ADR, Roadmap, Beobachtungen).

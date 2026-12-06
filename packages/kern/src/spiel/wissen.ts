@@ -51,10 +51,17 @@ export const NOTIZBUCH_LOCI: readonly LocusId[] = ['ALB', 'HORN', 'PAT', 'DORS',
 
 export type HortGroesse = 0 | 1 | 2 | 3;
 
+export interface HortEintrag {
+  readonly quelle: HortQuelle;
+  readonly name: string;
+  readonly woche?: number;
+}
+
 export interface HortInfo {
   readonly anzahl: number;
   readonly groesse: HortGroesse;
   readonly stuecke: readonly string[];
+  readonly eintraege: readonly HortEintrag[];
 }
 
 /**
@@ -73,19 +80,26 @@ export function hortName(q: HortQuelle): string {
 
 export function hortInfo(d: Pick<Drache, 'lebensbuch' | 'gluecksbringer'>): HortInfo {
   const stuecke: string[] = [];
+  const eintraege: HortEintrag[] = [];
   for (const e of d.lebensbuch) {
     if (e.hort) {
       const name = hortName(e.hort);
-      if (!stuecke.includes(name)) stuecke.push(name);
+      if (!stuecke.includes(name)) {
+        stuecke.push(name);
+        eintraege.push({ quelle: e.hort, name, woche: e.woche });
+      }
     }
   }
   for (const g of d.gluecksbringer ?? []) {
     const name = GLUECKSBRINGER[g].name;
-    if (!stuecke.includes(name)) stuecke.push(name);
+    if (!stuecke.includes(name)) {
+      stuecke.push(name);
+      eintraege.push({ quelle: { art: 'gluecksbringer', id: g }, name });
+    }
   }
   const n = stuecke.length;
   const groesse: HortGroesse = n === 0 ? 0 : n <= 2 ? 1 : n <= 5 ? 2 : 3;
-  return { anzahl: n, groesse, stuecke };
+  return { anzahl: n, groesse, stuecke, eintraege };
 }
 
 export interface BekannterGenotyp {

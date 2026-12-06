@@ -264,6 +264,118 @@ STUECKE["rosette-bronze"] = Stueck(_t("rosette-bronze"), "schaustueck", "rosette
                                        was="rosette", wie="its ribbons, its pleats and its centre button are now warm "
                                                          "bronze-brown satin instead of silver-grey."))
 
+# Hort-Andenken (D1, 2026-12-06): alle 20 Einträge aus packages/kern/src/spiel/daten/hortstuecke.ts,
+# quadratischer Kasten, 320 px Kante ohne Bodenschatten (für die Hort-Seite im Lebensbuch).
+for _hid, _hwas, _hfarbe, _hdesc in (
+    ("bachglas", "piece of green glass", "magenta",
+     "a small smooth, water-worn pebble of translucent emerald-green river glass with softly frosted edges and light "
+     "catching inside it."),
+    ("kuestenmuschel", "sea shell", "gruen",
+     "a pearlescent fluted sea shell from the coast, cream and soft rose inside with fine natural ridges and warm "
+     "brown ink hatching."),
+    ("bergkristall", "quartz crystal", "gruen",
+     "a clear pointed rock crystal cluster with three sharp hexagonal quartz points growing from a tiny piece of pale "
+     "grey mountain stone."),
+    ("messingnadel", "brass pin", "gruen",
+     "a small antique brass cloak pin with a tiny twisted spiral head and warm golden-brown patina."),
+    ("drachenmuenze", "old coin", "gruen",
+     "an old thick round hammered bronze-gold coin showing the embossed silhouette of a horned dragon (winged lizard "
+     "with snout and horns, NOT a human face) in relief, slightly worn at the rim."),
+    ("mosaikzeichnung", "parchment drawing", "gruen",
+     "a hand-drawn parchment sheet with slightly curled corners showing a neat ink-and-watercolour sketch of a "
+     "colourful tiled dragon mosaic."),
+    ("gruenesKupfer", "piece of green copper", "magenta",
+     "a weathered fragment of roof copper sheet from an old chapel, richly coated in blue-green verdigris patina "
+     "with tiny hammered rivet holes."),
+    ("alteDrachenschuppe", "large dragon scale", "gruen",
+     "a single huge, ancient overlapping dragon scale the size of a hand, warm deep bronze and amber with fine "
+     "curved growth ridges."),
+    ("flaschenpost", "glass bottle with note", "magenta",
+     "a small hand-blown pale green glass bottle sealed with a worn cork stopper, containing a tightly rolled cream "
+     "paper scroll tied with twine inside."),
+    ("eisschuppe", "blue ice scale", "gruen",
+     "a delicate shimmering dragon scale made of translucent pale glacier-blue crystal ice with fine frosty facets."),
+    ("wyvernfeder", "wyvern crest feather", "gruen",
+     "a long, striking crest feather of a wild wyvern, banded in warm russet, ochre and dark charcoal-brown with a "
+     "curved quill."),
+    ("chronikAbschrift", "parchment scroll", "gruen",
+     "a neatly folded parchment sheet tied with a narrow red ribbon, covered in tiny faint decorative lines and a "
+     "small red wax seal (no readable letters)."),
+    ("bannstueckZeichnung", "parchment drawing", "gruen",
+     "a rectangular sheet of aged cream parchment paper with slightly curled edges, bearing a neat hand-drawn brown "
+     "ink sketch of seven small relics (bell, lantern, harp, glove, egg, ribbon, wooden ball) arranged in a circle."),
+    ("uhufeder", "owl feather", "gruen",
+     "a soft, broad mottled brown and cream eagle-owl feather with fine barred markings and downy fluff at the base "
+     "of the quill."),
+    ("glasprisma", "glass prism", "gruen",
+     "a small triangular optical glass prism mounted in a tiny brass end-cap, splitting a faint delicate rainbow "
+     "glint along one edge."),
+    ("glaskugel", "green glass float", "magenta",
+     "a round hand-blown sea-green fisherman's glass float ball enclosed in a loose net of coarse knotted hemp twine."),
+    ("leuchtmuschel", "glowing sea shell", "gruen",
+     "a spiral sea shell with a soft pale golden-turquoise iridescent glow shimmering from its open pearly mouth."),
+    ("eischale", "speckled eggshell", "gruen",
+     "two neatly nested curved fragments of a thick pale-grey dragon eggshell speckled with dark slate-brown spots."),
+    ("kerzenstumpf", "candle stub", "gruen",
+     "a short melted stub of warm honey-coloured beeswax candle with solidified wax drips down the sides and a "
+     "charred wick."),
+    ("kinderzeichnung", "child's drawing", "gruen",
+     "a slightly creased square of cream paper with a charming naive child's crayon-and-ink drawing of a friendly "
+     "white snow dragon in a snowy meadow."),
+):
+    STUECKE[f"hort-{_hid}"] = Stueck(
+        f"hort/{_hid}", "fundstueck", _hwas, (160, 160), _hdesc,
+        schluesselfarbe=_hfarbe, kante=320, schatten_ebene=False,
+    )
+
+# Glücksbringer für die Hort-Seite (D1, 2026-12-06): alle 4 Einträge aus GLUECKSBRINGER.
+for _gid, _gwas, _gfarbe, _gdesc in (
+    ("kleeblatt", "pressed clover charm", "magenta",
+     "a small hand-stitched warm brown leather amulet pouch with a dried green four-leaf clover pressed visibly "
+     "under a tiny stitched frame on its front."),
+    ("kristallsplitter", "glowing crystal shard", "gruen",
+     "a slender translucent pale blue-violet crystal shard from a mountain cave, softly shimmering with inner light."),
+    ("sturmglas", "storm glass", "gruen",
+     "a small sealed cylindrical glass storm-glass phial capped in brass, filled with clear liquid and delicate "
+     "feathery white crystals inside."),
+    ("hufeisen", "iron horseshoe", "gruen",
+     "a single unbroken U-shaped hand-forged dark wrought-iron horseshoe in one solid curved piece with nail holes "
+     "and subtle weathered rust patina."),
+):
+    STUECKE[f"hort-glueck-{_gid}"] = Stueck(
+        f"hort/glueck-{_gid}", "fundstueck", _gwas, (160, 160), _gdesc,
+        schluesselfarbe=_gfarbe, kante=320, schatten_ebene=False,
+    )
+
+# Flugrennen-Torpfosten (I1, 2026-12-06): gemalte Wimpelstange im Papiertheater-Stil; `durch` und `verfehlt`
+# als Farbbearbeitung desselben Pfostens, damit Form und Größe exakt übereinstimmen.
+STUECKE["flug-tor-offen"] = Stueck(
+    "minispiele/flug-tor-offen", "wandstueck", "wooden flag post with pennant", (110, 180),
+    "A single upright turned wooden race-gate post with a round gilded brass finial ball at the very bottom end, "
+    "a straight slender dark-oak pole rising straight up, and a long triangular cloth pennant flag in warm terracotta "
+    "and ochre-gold fluttering cleanly to the right from the top of the pole. Straight vertical post on the left "
+    "third of the image, pennant streaming horizontally to the right.",
+    schluesselfarbe="gruen", kante=260, schatten_ebene=False,
+)
+STUECKE["flug-tor-durch"] = Stueck(
+    "minispiele/flug-tor-durch", "wandstueck", "wooden flag post with pennant", (110, 180),
+    basis="flug-tor-offen",
+    aenderung=FARBE.format(
+        was="pennant flag on the wooden post",
+        wie="the cloth pennant flag is now fresh bright moss-green with a golden trim and a soft warm glow around the brass ball.",
+    ),
+    schluesselfarbe="magenta", kante=260, schatten_ebene=False,
+)
+STUECKE["flug-tor-verfehlt"] = Stueck(
+    "minispiele/flug-tor-verfehlt", "wandstueck", "wooden flag post with pennant", (110, 180),
+    basis="flug-tor-offen",
+    aenderung=FARBE.format(
+        was="pennant flag on the wooden post",
+        wie="the cloth pennant flag is now muted dusty crimson-red and dark grey-brown, slightly dulled and weathered.",
+    ),
+    schluesselfarbe="gruen", kante=260, schatten_ebene=False,
+)
+
 
 def ordner(sid: str) -> Path:
     o = ORDNER / sid

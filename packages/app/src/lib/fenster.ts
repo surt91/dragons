@@ -21,7 +21,7 @@ export function istRaum(id: string): id is RaumId {
   return (RAUM_IDS as readonly string[]).includes(id);
 }
 
-export type SteckbriefReiter = 'steckbrief' | 'laufbahn' | 'lebensbuch' | 'gene' | 'abstammung';
+export type SteckbriefReiter = 'steckbrief' | 'laufbahn' | 'lebensbuch' | 'hort' | 'gene' | 'abstammung';
 
 /** Reiter der Drachenhändlerin. */
 export const HAENDLER_REITER = ['kaufen', 'verkaufen'] as const;

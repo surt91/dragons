@@ -12,7 +12,7 @@
 <script lang="ts">
   import {
     ehrentitel, laufbahn, lehrauftraege, startAusgangText, trainingsplatz, trainingsstand, DISZIPLIN_NAMEN, TRAINING,
-    BESCHAEFTIGUNGEN, ERBKRANKHEITEN, FUTTER, LEISTUNGSATTRIBUTE, type LocusId, pruefeRuhestand,
+    BESCHAEFTIGUNGEN, ERBKRANKHEITEN, FUTTER, LEISTUNGSATTRIBUTE, type HortQuelle, type LocusId, pruefeRuhestand,
     pruefeVermittlung, pruefeVerkauf, schickeInRuhestand, schonungsGrund, unterwegs, sichtbareInfo, technikInfo, veranstaltung, verkaufeDrache, verkaufspreis, vermittleDrache, vermittlungspreis,
     zuchtnotizbuch,
   } from '@drachen/kern';
@@ -23,6 +23,7 @@
   import Register from '../lib/komponenten/Register.svelte';
   import Aktionsknopf from '../lib/komponenten/Aktionsknopf.svelte';
   import Info from '../lib/komponenten/Info.svelte';
+  import { gibtBild } from '../raeume/bilder.ts';
   import { bildUrl } from '../raeume/bildquellen.ts';
   import ArtAngabe from '../lib/komponenten/ArtAngabe.svelte';
   import { spiel } from '../lib/spiel.svelte.ts';
@@ -83,9 +84,18 @@
     { id: 'steckbrief', name: 'Steckbrief', symbol: 'steckbrief' },
     { id: 'laufbahn', name: 'Laufbahn', symbol: 'pokal' },
     { id: 'lebensbuch', name: 'Lebensbuch', symbol: 'buch' },
+    { id: 'hort', name: 'Hort', symbol: 'muenze' },
     { id: 'gene', name: 'Gene', symbol: 'gene' },
     { id: 'abstammung', name: 'Abstammung', symbol: 'stammbaum' },
   ];
+  function hortBildSchluessel(q: HortQuelle): string {
+    switch (q.art) {
+      case 'andenken': return `hort/${q.id}`;
+      case 'gluecksbringer': return `hort/glueck-${q.id}`;
+      case 'fundstueck': return `trophaeenzimmer/fundstueck-${q.id}`;
+      default: return q satisfies never;
+    }
+  }
   type WerteSicht = 'werte' | WerteVergleich;
   const WERTE_SICHTEN = {
     werte: { name: 'Werte' },
@@ -292,6 +302,7 @@
       {#if info.hort.anzahl > 0}
         <p class="klein" data-hort-groesse={info.hort.groesse}>
           <strong>Hort<Info von="hort" />:</strong> {info.hort.stuecke.join(' · ')}
+          <button type="button" class="link-knopf" onclick={() => (reiter = 'hort')}>Alle Stücke ansehen</button>
         </p>
       {/if}
       {#if info.lebensbuch.length === 0}
@@ -301,6 +312,30 @@
           {#each [...info.lebensbuch].reverse() as e, i (i)}<li><span class="wann">{datumText(e.woche).split(' · ')[0]}</span> <span class="was">{e.text}</span></li>{/each}
         </ol>
       {/if}
+    {:else if reiter === 'hort'}
+      <div class="hort-seite" data-hort-groesse={info.hort.groesse}>
+        <h3>Hort<Info von="hort" /></h3>
+        {#if info.hort.eintraege.length === 0}
+          <p class="leise">Noch keine Andenken gesammelt.</p>
+        {:else}
+          <ul class="hort-gitter">
+            {#each info.hort.eintraege as e, i (i)}
+              {@const schluessel = hortBildSchluessel(e.quelle)}
+              <li class="hort-karte" data-hort-stueck={`${e.quelle.art}:${e.quelle.id}`}>
+                <div class="hort-bildrahmen">
+                  {#if gibtBild(schluessel)}
+                    <img src={bildUrl(schluessel)} alt={e.name} draggable="false" />
+                  {/if}
+                </div>
+                <span class="hort-name">{e.name}</span>
+                {#if e.woche !== undefined}
+                  <span class="wann">{datumText(e.woche).split(' · ')[0]}</span>
+                {/if}
+              </li>
+            {/each}
+          </ul>
+        {/if}
+      </div>
     {:else if reiter === 'gene'}
       <div class="zwei-spalten">
         <section>
@@ -439,5 +474,51 @@
     font-weight: 400;
     color: var(--tinte-leise);
     font-size: 0.8rem;
+  }
+  .hort-gitter {
+    list-style: none;
+    padding: 0;
+    margin: 0.5rem 0 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr));
+    gap: 0.7rem;
+  }
+  .hort-karte {
+    display: grid;
+    grid-template-rows: 6.5rem auto auto;
+    justify-items: center;
+    align-items: start;
+    gap: 0.3rem;
+    padding: 0.55rem 0.5rem;
+    border-radius: var(--rund-klein);
+    border: 1px solid var(--linie);
+    background: var(--karte);
+    text-align: center;
+    break-inside: avoid;
+  }
+  .hort-bildrahmen {
+    width: 6.5rem;
+    height: 6.5rem;
+    display: grid;
+    place-items: center;
+  }
+  .hort-bildrahmen img {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+  }
+  .hort-name {
+    font-size: var(--groesse-klein);
+    line-height: 1.25;
+  }
+  .link-knopf {
+    background: none;
+    border: none;
+    padding: 0;
+    margin-left: 0.4rem;
+    color: var(--glut);
+    text-decoration: underline;
+    cursor: pointer;
+    font: inherit;
   }
 </style>

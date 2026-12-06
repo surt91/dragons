@@ -116,8 +116,8 @@ export function aufbauenBox(k: RaumKontext, v: Variante): Szene {
       objekte.push(requisite({
         id: 'hort', anker: v.anker[hortAnker] ? hortAnker : 'hort', x: ha.x, y: ha.y, schatten: false,
         hotspot: {
-          text: `Hort von ${name} (${stueckText}) – Lebensbuch`,
-          aktion: fenster({ art: 'steckbrief', drachenId: d.id, reiter: 'lebensbuch' }),
+          text: `Hort von ${name} (${stueckText}) – Hort ansehen`,
+          aktion: fenster({ art: 'steckbrief', drachenId: d.id, reiter: 'hort' }),
           zeiger: 'ansehen',
         },
       }, { typ: 'hort', groesse: info.hort.groesse }, ha.b ?? 132, ha.h ?? 82, hortBild));

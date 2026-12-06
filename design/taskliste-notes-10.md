@@ -344,13 +344,14 @@ C10 ist zurückgestellt (Formate gemeinsam erarbeiten). C12: Epilog-Szene ja.*
 
 ## D · Bilder und Räume
 
-- [ ] **D1 · Hort-Seite im Lebensbuch mit Bildern (Punkt 6, Teil 2).** Klick auf den Hort in der Box öffnet eine neue
+- [x] **D1 · Hort-Seite im Lebensbuch mit Bildern (Punkt 6, Teil 2).** Klick auf den Hort in der Box öffnet eine neue
   Seite „Hort“ (auch als eigene Griffmulde im Lebensbuch), die die Stücke mit Bild zeigt. **Kern:** Hort-Stücke sind
   heute Freitexte aus dem Lebensbuch (`wissen.ts` `hortInfo`, Textzerlegung – verstößt gegen Kern-Regel 8): Fundstücke
   bekommen feste IDs in einem Katalog (`daten/`), Lebensbuch-Einträge speichern die ID – das erledigt E1 Schritt 4
   (ohne Migration); D1 baut darauf auf. *Entscheidung Auftraggeber 2026-12-03:* 🖥️ **Bildserver:** die
   rund 30 Stücke vorerst als Qwen-Image-Serie erzeugen; Teil des Tasks ist die Beurteilung, ob sie gut aussehen (gern
   mit Rückfrage und Kontaktbogen an den Auftraggeber); im Zweifel einzelne mit 🍌 **Nano Banana** nachgenerieren.
+  *Erledigt 2026-12-06:* Alle 20 `HORTSTUECKE` (`hort/<id>`) und 4 `GLUECKSBRINGER` (`hort/glueck-<id>`) als freigestellte Qwen-Image-Serie (`schaustuecke.py`, 320 px, 3 Ausreißer per Sichtprüfung nachgebessert) geliefert; `HortInfo.eintraege` im Kern, neue Griffmulde „Hort“ in `SteckbriefFenster.svelte` mit Kartenraster & Bildern, Klick auf den Hort in der Box öffnet direkt die Hort-Seite. Kontaktbogen zur Sichtung beim Auftraggeber: `/tmp/d1_hort_bogen.jpg` (+ Nachbesserungen).
 - [x] **D2 · Hort größer, hinten links in der Box (Punkt 19).** Der Hort wächst mit der Stufe deutlich (heute in allen
   Stufen ~132×82 px, `raeume/daten/box.ts` Anker `hort`): neue Anker in der hinteren linken Ecke je Box-Variante, Größe
   je Stufe (Stufe 3 nimmt einen angemessen großen Teil der Ecke ein). 🖥️ **Bildserver:** die drei Hort-Stufen in situ

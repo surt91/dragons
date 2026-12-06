@@ -350,7 +350,7 @@ export { stellwerte, startgeld, preisNachGrad, futterpreis, gegnerStaerke, gegne
 export {
   sichtbareInfo, artmass, zuchtnotizbuch, bekannteGenotypen, prognose, fuenfStufen, NOTIZBUCH_LOCI, PROGNOSE_LOCI, hatGeraet,
   wissenschaftlerStufe, bekannteGeraete, genGeraete, phaenotypLabel, verdecktIm, auspraegungImTier, hortInfo, hortName, type AuspraegungArt,
-  type HortGroesse, type HortInfo,
+  type HortEintrag, type HortGroesse, type HortInfo,
   type SichtbareInfo, type WertAnzeige, type TraegerAnzeige, type BekannterGenotyp, type Prognose, type LocusPrognose,
   type Verweis, type BindungsAnzeige, type EigenheitAnzeige,
 } from './wissen.ts';

@@ -288,7 +288,7 @@ export const FENSTER: Eintrag[] = [
   ['70g-werkstatt-zu-wenig-punkte', '?demo=start&seed=7#/hof?fenster=gruenden:werkstatt:schwer', [1600, 900], { waehle: ['[data-gen="HUE"] select', 'bernstein'] }],
   // Spieltest 2, Nr. 5: Last-Gene sichtbar und wählbar; Nr. 4: Großansicht eines Gründers
   ['70p-werkstatt-gesundheit', '?demo=start&seed=7#/hof?fenster=gruenden:werkstatt:normal', [1280, 720], { klick: '[data-gruppe="gesundheit"]' }],
-  ['70q-werkstatt-grossansicht', '?demo=start&seed=7#/hof?fenster=gruenden:werkstatt:normal', [1600, 900], { klick: '[data-gruender="maennlich"] [data-gruender-bild]' }],
+  ['70q-werkstatt-grossansicht', '?demo=start&seed=7#/hof?fenster=gruenden:werkstatt:normal', [1600, 900], { klick: '[data-gruender="maennlich"] [data-lupe]' }],
   ['70h-gruendungsmarkt-schwer', '?demo=start&seed=7#/hof?fenster=gruenden:markt:schwer'],
   ['70i-gruendungsurkunde-wandstueck', '?demo=start#/trophaeenzimmer?fenster=wandstueck:gruendungsurkunde'],
   ['70j-trophaeenzimmer-gruendungsurkunde', '?demo=start#/trophaeenzimmer'],

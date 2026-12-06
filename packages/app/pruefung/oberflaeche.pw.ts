@@ -104,6 +104,7 @@ async function lageHerstellen(s: Spieler, page: Page, name: string, optionen: Op
     // wählen; nur beim ersten Bild (ein zweiter Klick schlösse eine Leiste wieder)
     for (const k of typeof optionen.klick === 'string' ? [optionen.klick] : optionen.klick) {
       await page.locator(k).first().click({ force: true });
+      await s.warteAuf(`!document.querySelector('[data-bild="laedt"]')`, 90_000);
       await s.ruhe();
     }
   }

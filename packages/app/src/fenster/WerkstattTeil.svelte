@@ -14,6 +14,7 @@
   import DrachenBild from '../lib/komponenten/DrachenBild.svelte';
   import Grossansicht from '../lib/komponenten/Grossansicht.svelte';
   import Info from '../lib/komponenten/Info.svelte';
+  import LupeKnopf from '../lib/komponenten/LupeKnopf.svelte';
   import { genErklaerung } from '../lib/katalog.ts';
   import { GENGRUPPE_NAME, kostenZeichen, punkteText } from '../lib/gruendung.ts';
   import { geschlechtText } from '../lib/texte.ts';
@@ -71,9 +72,17 @@
       {#each paar as e, i (i)}
         {@const alt = `${ARTEN[e.art].name}, ${geschlechtText(e.geschlecht)}`}
         <div class="werkstatt-tier" class:aktiv={aktiv === i} data-gruender={e.geschlecht}>
-          <button type="button" class="werkstatt-bild" aria-label="Groß zeigen: {alt}" onclick={() => (gross = i as 0 | 1)} data-gruender-bild>
+          <button
+            type="button"
+            class="werkstatt-bild"
+            aria-label="Zum Bearbeiten wählen: {alt}"
+            aria-pressed={aktiv === i}
+            onclick={() => (aktiv = i as 0 | 1)}
+            data-gruender-bild
+          >
             <DrachenBild aussehen={entwurfAussehen(e)} {alt} breite={400} hoehe={240} />
           </button>
+          <LupeKnopf label="Groß zeigen: {alt}" onclick={() => (gross = i as 0 | 1)} />
           <span class="werkstatt-geschlecht klein">{geschlechtText(e.geschlecht)}</span>
         </div>
       {/each}

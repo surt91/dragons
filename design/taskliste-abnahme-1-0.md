@@ -10,12 +10,13 @@ Gleiche Regeln wie in der [Taskliste Notizen 10](taskliste-notes-10.md): Entsche
 
 ## F · Gründerwerkstatt (Abschnitt 1)
 
-- [ ] **F1 · Gründer per Klick auf den Drachen wählen, Lupe für die Großansicht.** Die Übersicht ist abgenommen. Neu:
+- [x] **F1 · Gründer per Klick auf den Drachen wählen, Lupe für die Großansicht.** Die Übersicht ist abgenommen. Neu:
   - Klick auf das Drachenbild eines Gründers wählt ihn, zusätzlich zu den Knöpfen.
   - Die Großansicht öffnet eine Lupe unten rechts im Drachenbild statt des Klicks aufs Bild.
   - Dabei den Befund prüfen, dass die Großansicht auf dem Prüfbild `70q-werkstatt-grossansicht` leer war (Beobachtung in [Räume und Bilder](beobachtungen/raeume-und-bilder.md)).
   - Die Lupe als Baustein anlegen (App-Regel 7), damit andere Drachenbilder sie später nutzen können.
   - Oberflächenprüfung 70d/70q nachziehen.
+  *Erledigt 2026-12-06:* Wiederverwendbarer Baustein `LupeKnopf.svelte` (`data-lupe`), Klick auf `[data-gruender-bild]` wählt in `WerkstattTeil.svelte` den Gründer, Lupe unten rechts öffnet die Großansicht; Ursache für leere `70q`-Aufnahme behoben (`klick` in `oberflaeche.pw.ts` wartet auf `[data-bild="laedt"]`), `70q` und `durchspiel.pw.ts` nachgezogen.
 - [ ] **F2 · Namen der Gründer in der Werkstatt festlegen.**
   - Jeder Gründer bekommt ein Namensfeld mit Vorschlag aus dem Namenskatalog (`kern/src/spiel/daten/namen.ts`).
   - Der Name geht über die Gründungs-Aktion des Kerns in den Stand, nicht direkt (App-Regel 2).

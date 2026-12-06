@@ -11,7 +11,7 @@ Stand: 2026-12-06. Kern-1.0, Phase 6 und die Notizen 10 (Blöcke E, A, B, C, D) 
 ## Hier weitermachen
 
 1. **D7-Bilder nachholen**, sobald das Nano-Banana-Quota wieder frei ist: `wolkenkamm-gletscherbach`, `wolkenkamm-adler`, `nebelinseln-heide`, `nebelinseln-basalt`, `nebelinseln-lichtung` (bis dahin über `AUSFLUG_SZENEN_ERSATZBILD` abgedeckt). Einzelheiten: [Taskliste Notizen 10, Block D](taskliste-notes-10/d-bilder.md).
-2. **[Taskliste Abnahme 1.0](taskliste-abnahme-1-0.md)** (Blöcke F–I aus der optischen Abnahme vom 2026-12-04).
+2. **[Taskliste Abnahme 1.0](taskliste-abnahme-1-0.md)**: offen H2, H3, I3 und Block J (Spielstart: Gründungsmarkt, kein Start-Ei).
 3. **Spieltest, Sichtprüfung & Abnahme vor 1.0:** offen ist die Liste [Abnahme im Devserver](abnahme-1-0-devserver.md); Titelvorschläge in [Titelideen](titelideen.md).
 4. **Abschluss:** Befunde umsetzen, Spieltitel & Veröffentlichung klären, danach der **Firefox-Prüflauf** (`./werkzeuge/abschluss.sh --firefox`).
 

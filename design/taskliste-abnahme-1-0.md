@@ -4,7 +4,7 @@ Quelle: Rückmeldung des Auftraggebers vom 2026-12-04 zur Bildliste `packages/ap
 
 Gleiche Regeln wie in der [Taskliste Notizen 10](taskliste-notes-10/README.md): Entscheidungen des Auftraggebers mit Datum, eigene Vorschläge als „abzunehmen“. Je Task ein Commit, abhaken (`[x]`). Was offen bleibt, wandert nach `design/beobachtungen/`. Die Datei wird gelöscht, wenn alles erledigt ist. Kennzeichen: 🖥️ Bildserver · 🍌 Nano Banana · ohne Kennzeichen nur Code und Texte.
 
-**Reihenfolge-Vorschlag:** nach Block A der Notizen 10 erst die kleinen Code-Tasks (H1, G1, G2, G4, F1), dann F2, H2, H3, danach die Bild-Tasks (G3, H4, I1) gebündelt mit D1/D2/D5/D6. I2 ist ein Gespräch und kann jederzeit stattfinden.
+**Reihenfolge-Vorschlag:** nach Block A der Notizen 10 erst die kleinen Code-Tasks (H1, G1, G2, G4, F1), dann F2, H2, H3, danach die Bild-Tasks (G3, H4, I1) gebündelt mit D1/D2/D5/D6. I2 ist ein Gespräch und kann jederzeit stattfinden. Block J (Spielstart) kam am 2026-12-05 dazu und ist reine Code-Arbeit.
 
 ---
 
@@ -83,3 +83,17 @@ Gleiche Regeln wie in der [Taskliste Notizen 10](taskliste-notes-10/README.md): 
   - **Zulassung & Felder:** `darfInRennklasse` über das Aussehen für Vierbeiner + flugunfähige Drachen (Lindwurm, Glutdrache, Funkendrache + flugunfähige Hybriden; ohne Wyvern & Himmelsdrache); Meistertechniken (`sogflug` / `langerAtem`) daran anpassen; Rivalen-Felder ab Dorfliga (Glut-/Funkendrachen) plus Lindwurm-Gastgestüte in den höheren Ligen.
   - **Optik (🖥️ Bildserver – erledigt 2026-12-06):** 4 nahtlos kachelbare Parallax-Ebenen (`minispiele/boden-himmel`, `boden-grate-fern`, `boden-hang`, `boden-rand-nah` via `werkzeuge/raeume/boden_parallax.py`) und 5 freigestellte Gelände-Sprites (`minispiele/boden-brocken-1`, `boden-brocken-2`, `boden-geroell`, `boden-felsplatte`, `boden-sonnenstein` via `werkzeuge/raeume/schaustuecke.py`) erzeugt, am Komposit gesichtet und geliefert.
   - **App & Prüfung:** Darstellung, Auswertung (gestreifte Brocken / Felsplatten statt verpasster Tore), Texte/Katalog, Tests (`npm test`, `npm run typecheck`), Sichtprüfung (Zeitrennen & Feldrennen) und Balancing-Check per Langzeit-Probe.
+
+## J · Spielstart (Notizen vom 2026-12-05)
+
+Quelle: Notizen des Auftraggebers vom 2026-12-05 (`notes_10_2.md`).
+
+- [ ] **J1 · Gründungsmarkt: nur bezahlbare Angebote, Knopf „Neu würfeln“.** *Auftraggeber 2026-12-05:* Angebote, die mehr kosten als die Gründungspunkte, sind sinnlos, weil kein Tier negative Kosten hat (`marktPreis` ≥ 0).
+  - `gruendungsmarkt(seed, grad)` in `kern/spiel/gruendung.ts` zieht nur Angebote mit Preis ≤ Punkte der Voreinstellung (`GRUENDUNG_JE_GRAD`, `punkte`; `null` = ohne Grenze). Verfehlte Angebote werden neu gezogen, deterministisch aus dem Weltsamen, mit einer Versuchsgrenze als Daten in `GRUENDUNGSMARKT`.
+  - Knopf „Neu würfeln“ in `GruendungsmarktTeil.svelte`: Alle nicht gewählten Angebote werden neu ausgewürfelt, die gewählten bleiben. Vorschlag (abzunehmen): Der Kern bekommt eine Würfelrunde als Eingabe (z. B. `gruendungsmarkt(seed, grad, runde)`), damit die Gründung nachvollziehbar bleibt. `pruefeMarktwahl` und `neuesSpiel` prüfen dann gegen dieselbe Runde, und gewählte Tiere werden über ihre Angebots-ID übernommen. Unbegrenzt oft würfeln (abzunehmen).
+  - Tests: Kein Angebot ist teurer als die Punkte (alle Grade, viele Samen); gewählte Tiere überleben das Neuwürfeln.
+- [ ] **J2 · Kein automatisches Ei am Start, dafür sofort verpaaren.** *Auftraggeber 2026-12-05:* Wer seine Drachen aussucht, soll am Anfang nie automatisch ein Ei bekommen. Dafür darf man gleich zu Beginn ein Ei legen lassen.
+  - Heute legt `neuesSpiel` (`kern/spiel/neues-spiel.ts`, `erstesPaar` + `legeEier`) für jedes Paar derselben Art ein sicheres Ei ins Nest. Das setzt `letztesGelege` und damit die Legepause.
+  - **Offen (Auftraggeber):** Gilt das auch für den klassischen Start? Auf dessen „erstem Ei“ bauen das Tutorial und `design/systeme/spielstart.md` auf (ADR 0007). Vorschlag (abzunehmen): Werkstatt und Markt starten ohne Ei, der klassische Start behält es.
+  - Prüfen, dass die Gründer in Woche 0 zuchtreif sind (`istZuchtreif`) und keine Legepause haben, damit die Verpaarung sofort geht. Willkommensbrief (`willkommen`, `mitEi`) und Vorschlag der Schwerpunkte (Platz für den Schlüpfling) anpassen; Hilfe/Tutorial-Texte nach `design/oberflaeche/texte-und-hilfen.md` prüfen.
+  - `spielstart.md` nachziehen; Tests in `neues-spiel`/`gruendung`.

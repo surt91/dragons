@@ -12,13 +12,14 @@ Alles, was beobachtet oder verbessert werden muss, mit Status: Befunde aus Spiel
 | [bild-pipeline.md](bild-pipeline.md) | Werkzeuge, die die Bilder erzeugen und liefern; Rohbilder, Bildmodell |
 | [drachen-darstellung.md](drachen-darstellung.md) | Renderer, Papierfigur, Kiefergelenk, Teile und Eier, Laden der Teile |
 | [technik-und-pflege.md](technik-und-pflege.md) | Code-Struktur, Spielstand, Prüfungen, CI, Dokumente, Repo |
+| [technik-hinweise.md](technik-hinweise.md) | Technische Beobachtungen mit Auslöser („wenn X kommt“) und Messwerte; nur gezielt durchsuchen |
 | [archiv/](archiv/) | Geschlossene Punkte je Monat. Niemand muss es lesen. |
 
 **Spalten:** Punkt (was auffällt, mit Datei oder Konstante) · Quelle (Spieltest, Probe, Bericht, ADR, mit Datum) · Status · Idee (nächster Schritt oder Stellschraube).
 
 **Status:**
 - **offen:** muss gemacht werden
-- **beobachten:** im Spieltest prüfen, ob es stört. Gilt bis zum nächsten Spieltest des Auftraggebers: Ist der Punkt dort nicht wieder aufgefallen, wandert er ins Archiv („im Spieltest JJJJ-MM-TT nicht aufgefallen“). Reine technische Notizen ohne Spielbezug gehören nach `technik-und-pflege.md`, nicht auf „beobachten“.
+- **beobachten:** im Spieltest prüfen, ob es stört. Gilt bis zum nächsten Spieltest des Auftraggebers: Ist der Punkt dort nicht wieder aufgefallen, wandert er ins Archiv („im Spieltest JJJJ-MM-TT nicht aufgefallen“). Reine technische Notizen ohne Spielbezug gehören nach `technik-hinweise.md` (mit Auslöser in der Spalte „Idee“), offene technische Aufgaben nach `technik-und-pflege.md`.
 - **geplant:** entschieden, hat einen Platz in Roadmap oder `stand.md`
 - **in Arbeit:** jemand ist dran
 - **zur Abnahme:** umgesetzt, wartet auf den Auftraggeber

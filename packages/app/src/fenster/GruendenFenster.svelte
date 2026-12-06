@@ -49,19 +49,22 @@
   let dateiFeld = $state<HTMLInputElement | null>(null);
   let importVorschau = $state.raw<{ paket: GelesenesPaket; dateiname: string } | null>(null);
   let gewaehlt = $state<string[]>([]);
+  /** Würfe je Platz des Gründungsmarkts (`neuGewuerfelt`); der Knopf „Neu würfeln“ zählt sie hoch. */
+  let wuerfe = $state<readonly number[]>([]);
   const startNamen = gruenderNamenVorschlag(seed);
   let paar = $state.raw<GruenderPaar>([
     wildtypEntwurf('funkendrache', 'weiblich', seed % 2 ** 31, startNamen[0]),
     wildtypEntwurf('funkendrache', 'maennlich', (seed * 31 + 7) % 2 ** 31, startNamen[1]),
   ]);
 
-  const angebote = $derived(gruendungsmarkt(seed, grad));
+  const angebote = $derived(gruendungsmarkt(seed, grad, wuerfe));
   // Wechselt die Voreinstellung, gilt ein anderer Markt und vielleicht eine andere Artenliste: Wahl und Paar neu
   let gradVorher = untrack(() => grad);
   $effect(() => {
     if (grad === gradVorher) return;
     gradVorher = grad;
     gewaehlt = [];
+    wuerfe = [];
     paar = [
       wildtypEntwurf('funkendrache', 'weiblich', paar[0].musterSeed, paar[0].name),
       wildtypEntwurf('funkendrache', 'maennlich', paar[1].musterSeed, paar[1].name),
@@ -72,7 +75,7 @@
   const wahl = $derived.by((): Gruenderwahl => {
     switch (weg) {
       case 'klassisch': return { weg: 'klassisch' };
-      case 'markt': return { weg: 'markt', angebote: gewaehlt };
+      case 'markt': return { weg: 'markt', angebote: gewaehlt, wuerfe };
       case 'werkstatt': return { weg: 'werkstatt', paar };
       default: return weg satisfies never;
     }
@@ -217,7 +220,7 @@
         {/each}
       </div>
     {:else if schritt === 'markt'}
-      <GruendungsmarktTeil {grad} {angebote} bind:gewaehlt />
+      <GruendungsmarktTeil {grad} {angebote} bind:gewaehlt bind:wuerfe />
     {:else if schritt === 'werkstatt'}
       <WerkstattTeil {grad} {seed} bind:paar />
     {/if}

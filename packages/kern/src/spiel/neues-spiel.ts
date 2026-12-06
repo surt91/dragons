@@ -9,9 +9,9 @@
  *   Trägerstatus der Eltern. Die Gründer unterscheiden sich sichtbar in Musterung, Kopfkamm und Helligkeit, und ihnen
  *   fehlen die Ideal-Allele Quaste und Streifen. Ohne weitere Angaben ist dieser Start Zug für Zug derselbe wie vor der
  *   Gründungsurkunde (Durchspieltest, Langzeit-Probe).
- * - **werkstatt**: das selbst entworfene Gründerpaar (`gruendung.ts`) und sein erstes Ei.
- * - **markt**: zwei oder drei Tiere vom Gründungsmarkt; ein erstes Ei, wenn ein Weibchen und ein Männchen derselben Art
- *   dabei sind.
+ * - **werkstatt**: das selbst entworfene Gründerpaar (`gruendung.ts`), ohne Ei (`GRUENDUNG_START_EI`), aber sofort
+ *   verpaarbar.
+ * - **markt**: zwei oder drei Tiere vom Gründungsmarkt, ebenfalls ohne Ei.
  */
 import { leererStammbaum, trageEin } from '../abstammung.ts';
 import { BRUT } from './daten/aufzucht.ts';
@@ -35,7 +35,7 @@ import type { Zufall } from '../zufall.ts';
 import { brutdauer, legeEier } from './zucht.ts';
 import { leererZeitraum, starteZeit } from './zeit.ts';
 import { SCHWIERIGKEIT_OHNE_WAHL } from './daten/schwierigkeit.ts';
-import { WAPPEN_VORGABE } from './daten/gruendung.ts';
+import { GRUENDUNG_START_EI, WAPPEN_VORGABE } from './daten/gruendung.ts';
 import { LEERES_TROPHAEENZIMMER } from './fundstuecke.ts';
 import { LEERE_WERKBANK } from './werkbank.ts';
 import { KEINE_EXPEDITIONEN } from './unterwegs.ts';
@@ -44,8 +44,11 @@ import { KEINE_AUFTRAEGE } from './auftraege.ts';
 /** Wie das Gestüt zu seinen Gründern kommt (`weg` wie `Gruendungsweg`). */
 export type Gruenderwahl =
   | { readonly weg: 'klassisch' }
-  /** IDs der gewählten Angebote des Gründungsmarkts zum Weltsamen (`gruendungsmarkt(seed, schwierigkeit)`). */
-  | { readonly weg: 'markt'; readonly angebote: readonly string[] }
+  /**
+   * IDs der gewählten Angebote des Gründungsmarkts zum Weltsamen (`gruendungsmarkt(seed, schwierigkeit, wuerfe)`);
+   * `wuerfe` wie dort, ohne Angabe ungewürfelt.
+   */
+  | { readonly weg: 'markt'; readonly angebote: readonly string[]; readonly wuerfe?: readonly number[] }
   | { readonly weg: 'werkstatt'; readonly paar: GruenderPaar };
 
 export interface NeuesSpielOptionen {
@@ -112,7 +115,7 @@ export function pruefeNeuesSpiel(seed: number, optionen: NeuesSpielOptionen): st
   switch (g.weg) {
     case 'klassisch': return null;
     case 'werkstatt': return pruefeGruenderpaar(g.paar, grad);
-    case 'markt': return pruefeMarktwahl(gruendungsmarkt(seed, grad), g.angebote, grad);
+    case 'markt': return pruefeMarktwahl(gruendungsmarkt(seed, grad, g.wuerfe), g.angebote, grad);
     default: return g satisfies never;
   }
 }
@@ -203,7 +206,7 @@ export function neuesSpiel(seed: number, optionen: NeuesSpielOptionen = {}): Spi
       break;
     }
     case 'markt': {
-      const angebote = gruendungsmarkt(seed, schwierigkeit);
+      const angebote = gruendungsmarkt(seed, schwierigkeit, wahl.wuerfe);
       const vorlagen = wahl.angebote.map((id): GruenderVorlage => {
         const a = angebote.find((x) => x.id === id)!;
         return { entwurf: a.entwurf, rufname: a.name, alter: a.alterWochen, zertifikate: a.zertifikate, ankunft: `Gründer des Gestüts, vom Gründungsmarkt. ${a.herkunft}` };
@@ -214,8 +217,10 @@ export function neuesSpiel(seed: number, optionen: NeuesSpielOptionen = {}): Spi
     default: return wahl satisfies never;
   }
 
-  // Das erste Ei liegt schon im Nest und schlüpft sicher – im klassischen Start und, wenn es ein Paar derselben Art gibt.
+  // Das erste Ei liegt schon im Nest und schlüpft sicher – nur auf Startwegen mit Start-Ei (`GRUENDUNG_START_EI`) und
+  // wenn es ein Paar derselben Art gibt. Sonst kann der Spieler das Paar gleich in der ersten Woche verpaaren.
   const paar = erstesPaar(stand, ids);
+  const mitEi = paar !== null && GRUENDUNG_START_EI[wahl.weg];
   if (paar) {
     const [mutter, vater] = paar;
     // Vorschlag für die erste Jahreszeit: beide spielen und pflegen; ein Platz bleibt für den Schlüpfling frei.
@@ -229,6 +234,9 @@ export function neuesSpiel(seed: number, optionen: NeuesSpielOptionen = {}): Spi
         ],
       },
     };
+  }
+  if (paar && mitEi) {
+    const [mutter, vater] = paar;
     const gelege = legeEier(stand, mutter, vater, 1, z);
     stand = gelege.stand;
     const ei = gelege.eier[0]!;
@@ -239,7 +247,7 @@ export function neuesSpiel(seed: number, optionen: NeuesSpielOptionen = {}): Spi
     };
   }
 
-  stand = schreibeBrief(stand, { art: 'mitteilung', absender: ABSENDER.stallbursche, betreff: 'Willkommen im Gestüt', text: willkommen(stand, wahl.weg, ids, paar !== null) });
+  stand = schreibeBrief(stand, { art: 'mitteilung', absender: ABSENDER.stallbursche, betreff: 'Willkommen im Gestüt', text: willkommen(stand, wahl.weg, ids, paar !== null, mitEi) });
 
   const marktStrom = zufallsstrom(stand);
   return starteZeit(frischesAngebot(marktStrom.stand, marktStrom.zufall));
@@ -276,14 +284,15 @@ function erstesPaar(stand: Spielstand, ids: readonly string[]): readonly [string
 }
 
 /** Willkommensbrief des Stallburschen (Erzählung). Der klassische Start erzählt vom Lehrgen. */
-function willkommen(stand: Spielstand, weg: Gruenderwahl['weg'], ids: readonly string[], mitEi: boolean): string {
+function willkommen(stand: Spielstand, weg: Gruenderwahl['weg'], ids: readonly string[], mitPaar: boolean, mitEi: boolean): string {
   const name = stand.gestuet.name;
   const namen = ids.map((id) => stand.drachen[id]!.rufname);
   const aufzaehlung = namen.length > 1 ? `${namen.slice(0, -1).join(', ')} und ${namen[namen.length - 1]}` : (namen[0] ?? '');
   const jostSchluss = briefschluss(JOST_BRIEF.gruss, JOST_BRIEF.name);
   const wochen = brutdauer(stand.bruthaus.temperatur);
   const dauerText = wochen === 1 ? 'einer Woche' : `etwa ${wochen} Wochen`;
-  const ei = mitEi ? `Im Bruthaus liegt ihr erstes Ei, in ${dauerText} schlüpft es.\n\n` : '';
+  const ei = mitEi ? `Im Bruthaus liegt ihr erstes Ei, in ${dauerText} schlüpft es.\n\n`
+    : mitPaar ? 'Das Bruthaus ist noch leer, doch die Gründer sind zuchtreif: Wenn du magst, verpaarst du gleich diese Woche ein Paar.\n\n' : '';
   switch (weg) {
     case 'klassisch': {
       const [m, v] = namen;

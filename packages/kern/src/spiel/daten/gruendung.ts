@@ -14,6 +14,17 @@ export const GRUENDUNGSWEG_NAME = {
   werkstatt: 'Gründerwerkstatt',
 } as const satisfies Readonly<Record<Gruendungsweg, string>>;
 
+/**
+ * Ob ein Startweg mit einem sicheren ersten Ei im Bruthaus beginnt (sofern ein Paar derselben Art da ist). Der klassische
+ * Start behält es, weil Tutorial und Lehrgen darauf aufbauen (ADR 0007); wer seine Gründer selbst wählt, beginnt ohne Ei
+ * und kann sie gleich verpaaren (Auftraggeber 2026-12-05/06).
+ */
+export const GRUENDUNG_START_EI = {
+  klassisch: true,
+  markt: false,
+  werkstatt: false,
+} as const satisfies Readonly<Record<Gruendungsweg, boolean>>;
+
 /** Die Startwege in der Reihenfolge der Wahl (aus `GRUENDUNGSWEG_NAME`, also vollständig). */
 export const GRUENDUNGSWEGE = Object.keys(GRUENDUNGSWEG_NAME) as readonly Gruendungsweg[];
 
@@ -74,7 +85,8 @@ export const WERKSTATT_ZUFALL = { versuche: 400, sandboxWie: 'ausgewogen' } as c
  * Deckrüden). Der Preis in Gründungspunkten folgt aus seinen Anlagen (`marktPreis`): `preisFaktor` mal ihr Wert über
  * `freibetrag` (etwa der Wert eines gewöhnlichen Wildtiers), nie unter 0.
  * - `auswahl`: so viele Tiere wählt der Spieler (mindestens ein Weibchen und ein Männchen; drei Boxen).
- * - `versucheFreiesPaar`: so oft wird ein Tier des kostenlosen Wildfang-Paars neu gezogen, bis es nichts kostet.
+ * - `versuche`: so oft wird ein zu teures Angebot als Wildfang neu gezogen, bis es in die Gründungspunkte passt (beim
+ *   kostenlosen Wildfang-Paar: bis es nichts kostet).
  */
 export const GRUENDUNGSMARKT = {
   angebote: 8,
@@ -83,7 +95,7 @@ export const GRUENDUNGSMARKT = {
   idealAllele: [1, 4] as readonly [number, number],
   reinerbigChance: 0.3,
   freibetrag: 25,
-  versucheFreiesPaar: 30,
+  versuche: 30,
   preisFaktor: 0.3,
 } as const;
 

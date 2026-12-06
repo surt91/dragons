@@ -6,8 +6,8 @@ import { describe, expect, it } from 'vitest';
 import {
   GEN_KATALOG, GRUENDUNGSMARKT, GRUENDUNG_GRUENDE, GRUENDUNG_JE_GRAD, IDEALSTANDARD, SCHWIERIGKEIT_REIHENFOLGE, SPIEL_ARTEN, WAPPEN_VORGABE,
   WERKSTATT_KOSTEN, type GruenderEntwurf, type GruenderPaar, type SpielArt, allelKosten, deserialisiere, dominanzRang, entwurfGenotyp, erzeugeZufall,
-  genotyp, gruenderNamenVorschlag, gruendungsArten, gruendungsmarkt, gruendungsPunkte, istWaehlbar, neuesSpiel, pruefeGruenderpaar, pruefeMarktwahl, pruefeNeuesSpiel,
-  pruefeUrkunde, punktestand, serialisiere, setzeEntwurfGen, stallDrachen, urkundeVon, wandstuecke, werkstattGene, wildFrequenzen,
+  genotyp, gruenderNamenVorschlag, gruendungsArten, gruendungsmarkt, gruendungsPunkte, istWaehlbar, neuGewuerfelt, neuesSpiel, pruefeGruenderpaar, pruefeMarktwahl, pruefeNeuesSpiel,
+  pruefeUrkunde, pruefeVerpaarung, punktestand, serialisiere, setzeEntwurfGen, stallDrachen, urkundeVon, wandstuecke, werkstattGene, wildFrequenzen,
   wildtypEntwurf, zufallsPaar,
 } from '../../src/index.ts';
 
@@ -205,7 +205,7 @@ describe('Grenzen je Voreinstellung', () => {
 });
 
 describe('Spielstart über die Werkstatt', () => {
-  it('die Gründer tragen genau den Entwurf; ihr erstes Ei liegt im Nest; Weg und Voreinstellung stehen im Stand', () => {
+  it('die Gründer tragen genau den Entwurf; kein Start-Ei, aber sofort verpaarbar; Weg und Voreinstellung stehen im Stand', () => {
     for (const seed of SEEDS) {
       const paar = zufallsPaar('glutdrache', 'ausgewogen', erzeugeZufall(seed));
       const s = neuesSpiel(seed, { schwierigkeit: 'ausgewogen', gruender: { weg: 'werkstatt', paar } });
@@ -217,7 +217,8 @@ describe('Spielstart über die Werkstatt', () => {
         expect(genotyp(m!.genom, locus.id), locus.id).toEqual([...entwurfGenotyp(paar[1], locus.id)]);
       }
       expect(w!.musterSeed).toBe(paar[0].musterSeed);
-      expect(Object.values(s.eier).filter((e) => e.zustand === 'nest')).toHaveLength(1);
+      expect(Object.keys(s.eier)).toHaveLength(0);
+      expect(pruefeVerpaarung(s, w!.id, m!.id)).toBeNull();
       expect(s.gruendung).toEqual({ weg: 'werkstatt' });
       expect(s.schwierigkeit).toBe('ausgewogen');
     }
@@ -268,6 +269,41 @@ describe('Gründungsmarkt', () => {
     }
   });
 
+  it('kein Angebot kostet mehr als die Gründungspunkte, auch nach dem Neuwürfeln', () => {
+    for (const g of SCHWIERIGKEIT_REIHENFOLGE) {
+      const punkte = gruendungsPunkte(g);
+      for (const seed of [...SEEDS, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20]) {
+        let wuerfe: readonly number[] = [];
+        for (let runde = 0; runde < 4; runde++) {
+          const m = gruendungsmarkt(seed, g, wuerfe);
+          if (punkte !== null) for (const a of m) expect(a.preis, `${g} ${seed} ${a.id}`).toBeLessThanOrEqual(punkte);
+          wuerfe = neuGewuerfelt(wuerfe, []);
+        }
+      }
+    }
+  });
+
+  it('Neuwürfeln: gewählte Angebote bleiben, die anderen ändern sich, und der Markt bleibt nachvollziehbar', () => {
+    for (const seed of SEEDS) {
+      const vorher = gruendungsmarkt(seed, 'ausgewogen');
+      const gewaehlt = [vorher[0]!.id, vorher[3]!.id];
+      const wuerfe = neuGewuerfelt([], gewaehlt);
+      const nachher = gruendungsmarkt(seed, 'ausgewogen', wuerfe);
+      expect(nachher).toEqual(gruendungsmarkt(seed, 'ausgewogen', wuerfe));
+      expect(nachher.map((a) => a.id)).toEqual(vorher.map((a) => a.id));
+      for (const id of gewaehlt) expect(nachher.find((a) => a.id === id)).toEqual(vorher.find((a) => a.id === id));
+      const neu = nachher.filter((a) => !gewaehlt.includes(a.id));
+      expect(neu.some((a) => a.name !== vorher.find((x) => x.id === a.id)!.name)).toBe(true);
+      // Das freie Paar bleibt kostenlos und von derselben Art.
+      const [w, mm] = nachher.slice(-2);
+      expect(w!.preis + mm!.preis).toBe(0);
+      expect(w!.entwurf.art).toBe(mm!.entwurf.art);
+      // Die Gründung findet die gewählten Tiere aus dem gewürfelten Markt.
+      const s = neuesSpiel(seed, { schwierigkeit: 'ausgewogen', gruender: { weg: 'markt', angebote: [w!.id, mm!.id], wuerfe } });
+      expect(stallDrachen(s).map((d) => d.rufname)).toEqual([w!.name, mm!.name]);
+    }
+  });
+
   it('Gründe: Zahl, Geschlechter, Punkte, unbekanntes Angebot', () => {
     const m = gruendungsmarkt(3, 'schwer');
     const weibchen = m.filter((a) => a.entwurf.geschlecht === 'weiblich');
@@ -293,7 +329,8 @@ describe('Gründungsmarkt', () => {
         expect(d.zertifikate).toEqual(wahl[i]!.zertifikate);
         for (const locus of GEN_KATALOG.loci) expect(genotyp(d.genom, locus.id)).toEqual([...entwurfGenotyp(wahl[i]!.entwurf, locus.id)]);
       });
-      expect(Object.keys(s.eier)).toHaveLength(1);
+      expect(Object.keys(s.eier)).toHaveLength(0);
+      expect(pruefeVerpaarung(s, tiere[0]!.id, tiere[1]!.id)).toBeNull();
       expect(s.gruendung).toEqual({ weg: 'markt' });
     }
   });

@@ -139,10 +139,10 @@ export {
   type GruenderEntwurf, type GruenderPaar, type Kostenart, type Punktestand, type WerkstattAllel, type WerkstattGen, type GruendungsAngebot,
   type GruendungsUrkunde, WERKSTATT_GRUPPEN, wildAllel, wildtypGenotyp, wildtypEntwurf, gruenderNamenVorschlag, entwurfGenotyp, setzeEntwurfGen, entwurfIndividuum, entwurfAussehen,
   wildFrequenzen, allelKosten, istWaehlbar, entwurfKosten, punktestand, gruendungsPunkte, gruendungsArten, werkstattGene, pruefeGruenderpaar,
-  zufallsPaar, gruendungsmarkt, marktPreis, pruefeMarktwahl, marktSumme, pruefeUrkunde, urkundeVon,
+  zufallsPaar, gruendungsmarkt, neuGewuerfelt, marktPreis, pruefeMarktwahl, marktSumme, pruefeUrkunde, urkundeVon,
 } from './gruendung.ts';
 export {
-  GRUENDUNGSWEGE, GRUENDUNGSWEG_NAME, GRUENDUNG_JE_GRAD, WERKSTATT_KOSTEN, WERKSTATT_ZUFALL, GRUENDUNGSMARKT, WAPPEN_FARBEN, WAPPEN_SYMBOLE,
+  GRUENDUNGSWEGE, GRUENDUNGSWEG_NAME, GRUENDUNG_START_EI, GRUENDUNG_JE_GRAD, WERKSTATT_KOSTEN, WERKSTATT_ZUFALL, GRUENDUNGSMARKT, WAPPEN_FARBEN, WAPPEN_SYMBOLE,
   WAPPEN_VORGABE, URKUNDE, GRUENDUNG_GRUENDE,
 } from './daten/gruendung.ts';
 export { beendeWoche, einladungsDisziplin, summeFinanzen } from './woche.ts';

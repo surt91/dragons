@@ -383,27 +383,42 @@ export interface GruendungsAngebot {
 /**
  * Der Gründungsmarkt zu einem Weltsamen: `GRUENDUNGSMARKT.angebote` junge Erwachsene aus den Arten der Voreinstellung,
  * abwechselnd Weibchen und Männchen; die letzten beiden sind ein Wildfang-Paar derselben Art, das nichts kostet. Zuchttiere tragen einige Ideal-Allele und ein bis zwei Zertifikate, Wildfänge keine.
- * Gleicher Samen und gleiche Voreinstellung ergeben denselben Markt.
+ * Kein Angebot kostet mehr als die Gründungspunkte der Voreinstellung (Auftraggeber 2026-12-05): Ein zu teures wird als
+ * Wildfang neu gezogen.
+ *
+ * `wuerfe` zählt je Platz, wie oft er neu gewürfelt wurde (`neuGewuerfelt`); jeder Platz hat seinen eigenen Zufallsstrom
+ * aus Samen, Platz und Wurf, sodass das Neuwürfeln eines Platzes die anderen nicht verändert. Die Art des freien Paars
+ * hängt nur am Samen. Gleicher Samen, gleiche Voreinstellung und gleiche Würfe ergeben denselben Markt.
  */
-export function gruendungsmarkt(seed: number, grad: Schwierigkeit): readonly GruendungsAngebot[] {
-  const z = festerZufall(seed >>> 0, 'gruendungsmarkt');
+export function gruendungsmarkt(seed: number, grad: Schwierigkeit, wuerfe: readonly number[] = []): readonly GruendungsAngebot[] {
   const arten = gruendungsArten(grad);
-  const angebote: GruendungsAngebot[] = [];
+  const punkte = gruendungsPunkte(grad);
   const n = GRUENDUNGSMARKT.angebote;
   // Die letzten beiden Angebote sind ein Wildfang-Paar derselben Art, das nichts kostet: Jede Voreinstellung hat eine Wahl.
-  const paarArt = z.auswahl(arten);
+  const paarArt = festerZufall(seed >>> 0, 'gruendungsmarkt-paar').auswahl(arten);
+  const angebote: GruendungsAngebot[] = [];
   for (let i = 0; i < n; i++) {
+    const z = festerZufall(seed >>> 0, `gruendungsmarkt-${i}-${wuerfe[i] ?? 0}`);
     const freiesPaar = i >= n - 2;
+    const grenze = freiesPaar ? 0 : punkte;
     const art = freiesPaar ? paarArt : z.auswahl(arten);
     const geschlecht: Geschlecht = i % 2 === 0 ? 'weiblich' : 'maennlich';
     const zucht = !freiesPaar && z.chance(GRUENDUNGSMARKT.zuchtAnteil);
     let a = marktAngebot(`G${i + 1}`, art, geschlecht, zucht, z);
-    for (let versuch = 0; freiesPaar && a.preis > 0 && versuch < GRUENDUNGSMARKT.versucheFreiesPaar; versuch++) {
+    for (let versuch = 0; grenze !== null && a.preis > grenze && versuch < GRUENDUNGSMARKT.versuche; versuch++) {
       a = marktAngebot(`G${i + 1}`, art, geschlecht, false, z);
     }
     angebote.push(a);
   }
   return angebote;
+}
+
+/**
+ * Knopf „Neu würfeln“ des Gründungsmarkts: Alle Plätze, die nicht gewählt sind, bekommen einen neuen Wurf; die gewählten
+ * bleiben, wie sie sind. Liefert die neuen `wuerfe` für `gruendungsmarkt`.
+ */
+export function neuGewuerfelt(wuerfe: readonly number[], gewaehlt: readonly string[]): readonly number[] {
+  return Array.from({ length: GRUENDUNGSMARKT.angebote }, (_, i) => (wuerfe[i] ?? 0) + (gewaehlt.includes(`G${i + 1}`) ? 0 : 1));
 }
 
 function marktAngebot(id: string, art: SpielArt, geschlecht: Geschlecht, zucht: boolean, z: Zufall): GruendungsAngebot {

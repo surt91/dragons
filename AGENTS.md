@@ -10,6 +10,11 @@ Kurz und dauerhaft gültig. Zahlen, Stände und Listen stehen nicht hier, sonder
 - `werkzeuge/`: erzeugt alle Bilder, die das Spiel ausliefert. `prototypen/` ist Archiv und Beleg.
 - `design/`: Konzept, Entscheidungen (ADRs), Roadmap, Beobachtungen. Wo die Arbeit gerade steht und was als Nächstes kommt: `design/stand.md` – beim Einstieg zuerst lesen, nach jedem Abschnitt aktualisieren.
 
+**Arbeitsdokumente bleiben kurz.** Was jede Sitzung liest, kostet bei jeder Sitzung:
+- `design/stand.md` höchstens 4 KB und nur diese Abschnitte: „Gerade in Arbeit“, „Hier weitermachen“ (höchstens etwa fünf Punkte), „Liegt beim Auftraggeber“, „Arbeitsweise, die nicht in den Regeln steht“. Erledigtes wird beim Commit gelöscht, nicht aufgezählt: Es steht im Git-Log, in der Roadmap und den ADRs. Bevor etwas gelöscht wird, das nur hier steht (etwa eine Entscheidung des Auftraggebers), kommt es an seinen Platz (ADR, Roadmap, Beobachtungen).
+- Tasklisten (`design/taskliste-*`) haben je Block eine Datei und einen kurzen Index; ist alles erledigt, wird die Liste gelöscht.
+- Beobachtungen: Geschlossene Punkte wandern ins Archiv (`design/beobachtungen/README.md`).
+
 Jedes Paket hat eine eigene `AGENTS.md` mit seinen Regeln. Lies sie, bevor du dort etwas änderst.
 
 ## Regeln für alles
@@ -29,7 +34,7 @@ Jedes Paket hat eine eigene `AGENTS.md` mit seinen Regeln. Lies sie, bevor du do
 - Wiederaufsetzbarkeit bei langen/parallelen Sitzungen (Quota- und Sitzungsschutz): Nach jedem abgeschlossenen, geprüften Teilblock sofort committen und `design/stand.md` knapp nachziehen, statt mehrere Blöcke anzusammeln. Blöcke laufen sequenziell (siehe unten); laufende Blöcke samt Dateibereich führt die Hauptsitzung in `design/stand.md` unter „Gerade in Arbeit“ und streicht jeden Eintrag sofort nach dem Commit – so kann jede Folgesitzung nach einer Pause nahtlos weitermachen.
 - Spieltexte folgen `design/oberflaeche/texte-und-hilfen.md`.
 - Bilder entstehen je nach Bildart über den lokalen Bildserver (ComfyUI / Qwen-Image 2.1: Panoramen, Kachel-Abschnitte, In-situ-Umbauten, Batch-Serien) oder – auf Freigabe des Auftraggebers (2026-11-22) – über Nano Banana (`image-generator` in Antigravity: Abenteuer-Szenenbilder im Standardformat, Porträts, einzelne Schaustücke/Fundstücke). Keine anderen externen Bild-APIs (z. B. OpenAI) ohne Rückfrage. Hochauflösende Originale bleiben außerhalb von Git (`input/` bzw. `werkzeuge/raeume/roh/`) erhalten und werden nicht gelöscht; neue Abenteuer-Szenenbilder werden in 1500 × 1000 px (3:2) und neue Minispiel-Kulissen in 1920 × 1080 px (16:9) als WebP ausgeliefert.
-- Für ein Urteil über Struktur und Wartbarkeit einer Änderung gibt es den Skill/Agenten `wartbarkeit` (`.agents/skills/wartbarkeit/SKILL.md`).
+- Für ein Urteil über Struktur und Wartbarkeit einer Änderung gibt es den Skill/Agenten `wartbarkeit` (`.agents/skills/wartbarkeit/SKILL.md`), für Zusammenführen, Abschlussprüfung und Push eines Abschnitts den Skill `abschnitt-abschliessen`. Skills liegen in `.agents/skills/`; `.claude/skills` ist ein Symlink darauf.
 
 ## Unteragenten und Token sparen
 

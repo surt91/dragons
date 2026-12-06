@@ -113,6 +113,7 @@
   <Fenster
     art="pergament"
     breite="breit"
+    klasse={szenenbild ? 'szene' : ''}
     titel={szene ? szene.titel : `Ausflug mit ${kurzname(d)}`}
     untertitel={szene ? `${szene.name} · ${szene.ziel.name}${szene.ziel.reiten ? ' (im Flug)' : ''}` : `Reisekarte · noch ${anzahl(tage.uebrig, 'besonderer Tag', 'besondere Tage')} übrig`}
     onschliessen={schliessen}
@@ -225,7 +226,7 @@
     align-items: start;
   }
   .aufbau.mit-szene {
-    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1.5fr) minmax(20rem, 1fr);
   }
   .szenen-spalte {
     display: grid;

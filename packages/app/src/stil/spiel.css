@@ -783,6 +783,7 @@ body.spiel-aktiv {
 }
 .fenster.schmal { --fenster-breite: 32rem; }
 .fenster.breit { --fenster-breite: 64rem; }
+.fenster.szene { --fenster-breite: 86rem; }
 .fenster.voll { --fenster-breite: 90rem; height: 100%; }
 
 .fenster-kopf {

@@ -11,7 +11,7 @@ Stand: 2026-12-06. Kern-1.0, Phase 6, die Notizen 10 (Blöcke E, A, B, C, D), Bl
 ## Hier weitermachen
 
 1. **D7-Bilder nachholen**, sobald das Nano-Banana-Quota wieder frei ist: `wolkenkamm-gletscherbach`, `wolkenkamm-adler`, `nebelinseln-heide`, `nebelinseln-basalt`, `nebelinseln-lichtung` (bis dahin über `AUSFLUG_SZENEN_ERSATZBILD` abgedeckt). Einzelheiten: [Taskliste Notizen 10, Block D](taskliste-notes-10/d-bilder.md).
-2. **[Taskliste Abnahme 1.0](taskliste-abnahme-1-0.md)**: offen H2, H3 und Block K (vor 1.0): K1 Schwer streichen, K2 Halter in Spielworten, K3 Ranken-Probe, K4 Kampf-Layout, K5 Leiste ohne Gruß, K6 Kampf-Bilder.
+2. **[Taskliste Abnahme 1.0](taskliste-abnahme-1-0.md)**: offen H2, H3 und Block K (vor 1.0): K1 Schwer streichen, K2 Halter in Spielworten, K3 Ranken-Probe, K4 Kampf-Layout, K5 Leiste ohne Gruß, K6 Kampf-Bilder, K7 Aufräumen, K8 Leistung (K7/K8 am Ende).
 3. **Spieltest, Sichtprüfung & Abnahme vor 1.0:** offen ist die Liste [Abnahme im Devserver](abnahme-1-0-devserver.md); Titelvorschläge in [Titelideen](titelideen.md).
 4. **Abschluss:** Befunde umsetzen, Spieltitel & Veröffentlichung klären, danach der **Firefox-Prüflauf** (`./werkzeuge/abschluss.sh --firefox`).
 

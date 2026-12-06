@@ -12,9 +12,6 @@ Abgeschlossene Phasen (0–5, Langzeit-Slice) und die erledigten Punkte von Phas
 
 Erledigt: siehe [Roadmap-Archiv, Phase 6](roadmap-archiv.md#phase-6--feinschliff-und-veröffentlichung-erledigte-punkte).
 
-- **Befunde aus dem Spieltest vom 2026-11-13** ([Dokument](reviews/2026-11-13-spieltest-befunde.md)), alle bis 1.0:
-  - mit dem neuen Stil: Maßstab der Räume, Futterpose und Schlaflider der Drachen, Gegenstände passend zum Raum gezeichnet
-  - nach Entscheidung des Auftraggebers: Bautisch statt Hammerschilder, Trophäen mit eigenen Formen, Stapeln und Auswahl, Kinderstube als eigener Bereich, Briefkasten statt Briefsymbol
 - **Eigener Grafikstil für 1.0:** Der jetzige Stil wirkt generisch und vermittelt den „KI-generiert“-Eindruck. Vor 1.0 einen unverwechselbaren Stil finden, Kandidaten:
   - „voll in den 90ern“ (passend zu den Fenstern im 90er-Stil)
   - Pergament-Skizzen wie aus alten Büchern, kunstvoll gezeichnet – Renaissance-Stil (Bestiarien, Studienblätter) oder mittelalterlich (Buchmalerei)

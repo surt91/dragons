@@ -29,6 +29,8 @@ export type Ladeklasse = 'stufen' | 'bedarf';
 export interface BildEintrag {
   /** Datei relativ zu src/raeume/bilder/. */
   readonly datei: string;
+  /** Optionale 2×-Fassung (1800 px Höhe) für 4K-/HiDPI-Bildschirme, relativ zu src/raeume/bilder/. */
+  readonly zweiX?: string;
   readonly art: 'hintergrund' | 'sprite' | 'ui' | 'schatten';
   readonly breite: number;
   readonly hoehe: number;

@@ -750,35 +750,40 @@
     "art": "hintergrund",
     "breite": 1600,
     "hoehe": 900,
-    "quelle": "werkzeuge/raeume/umzeichnen.py: box/box-nest farbig-nest-s4"
+    "quelle": "werkzeuge/raeume/umzeichnen.py: box/box-nest farbig-nest-s4",
+    "zweiX": "box/box-nest@2x.webp"
   },
   "box/box-stall": {
     "datei": "box/box-stall.webp",
     "art": "hintergrund",
     "breite": 1600,
     "hoehe": 900,
-    "quelle": "werkzeuge/raeume/umzeichnen.py: box/box-stall farbig-box-s4"
+    "quelle": "werkzeuge/raeume/umzeichnen.py: box/box-stall farbig-box-s4",
+    "zweiX": "box/box-stall@2x.webp"
   },
   "box/box-wiese": {
     "datei": "box/box-wiese.webp",
     "art": "hintergrund",
     "breite": 2288,
     "hoehe": 900,
-    "quelle": "werkzeuge/raeume/umzeichnen.py: box/box-wiese farbig-wiese-s5"
+    "quelle": "werkzeuge/raeume/umzeichnen.py: box/box-wiese farbig-wiese-s5",
+    "zweiX": "box/box-wiese@2x.webp"
   },
   "box/box-wiese-herbst": {
     "datei": "box/box-wiese-herbst.webp",
     "art": "hintergrund",
     "breite": 2288,
     "hoehe": 900,
-    "quelle": "werkzeuge/comfyui/qwen.py: box-wiese-herbst s11"
+    "quelle": "werkzeuge/comfyui/qwen.py: box-wiese-herbst s11",
+    "zweiX": "box/box-wiese-herbst@2x.webp"
   },
   "box/box-wiese-winter": {
     "datei": "box/box-wiese-winter.webp",
     "art": "hintergrund",
     "breite": 2288,
     "hoehe": 900,
-    "quelle": "werkzeuge/comfyui/qwen.py: box-wiese-winter s12"
+    "quelle": "werkzeuge/comfyui/qwen.py: box-wiese-winter s12",
+    "zweiX": "box/box-wiese-winter@2x.webp"
   },
   "box/hort-1": {
     "datei": "box/hort-1.webp",
@@ -965,21 +970,24 @@
     "art": "hintergrund",
     "breite": 2902,
     "hoehe": 900,
-    "quelle": "werkzeuge/raeume: papier/bruthaus-druck-1-s3"
+    "quelle": "werkzeuge/raeume: papier/bruthaus-druck-1-s3",
+    "zweiX": "bruthaus/bruthaus-1@2x.webp"
   },
   "bruthaus/bruthaus-2": {
     "datei": "bruthaus/bruthaus-2.webp",
     "art": "hintergrund",
     "breite": 2902,
     "hoehe": 900,
-    "quelle": "werkzeuge/raeume: papier/bruthaus-ton-2-s3"
+    "quelle": "werkzeuge/raeume: papier/bruthaus-ton-2-s3",
+    "zweiX": "bruthaus/bruthaus-2@2x.webp"
   },
   "bruthaus/bruthaus-3": {
     "datei": "bruthaus/bruthaus-3.webp",
     "art": "hintergrund",
     "breite": 2902,
     "hoehe": 900,
-    "quelle": "werkzeuge/raeume: papier/bruthaus-ton-3-s4"
+    "quelle": "werkzeuge/raeume: papier/bruthaus-ton-3-s4",
+    "zweiX": "bruthaus/bruthaus-3@2x.webp"
   },
   "bruthaus/flammen-mittel": {
     "datei": "bruthaus/flammen-mittel.webp",
@@ -1709,21 +1717,24 @@
     "art": "hintergrund",
     "breite": 2607,
     "hoehe": 900,
-    "quelle": "werkzeuge/raeume: papier/haendlerhof-koppel-v2-b11"
+    "quelle": "werkzeuge/raeume: papier/haendlerhof-koppel-v2-b11",
+    "zweiX": "haendlerhof/haendlerhof@2x.webp"
   },
   "haendlerhof/haendlerhof-herbst": {
     "datei": "haendlerhof/haendlerhof-herbst.webp",
     "art": "hintergrund",
     "breite": 2607,
     "hoehe": 900,
-    "quelle": "werkzeuge/comfyui/qwen.py: haendlerhof-herbst s12"
+    "quelle": "werkzeuge/comfyui/qwen.py: haendlerhof-herbst s12",
+    "zweiX": "haendlerhof/haendlerhof-herbst@2x.webp"
   },
   "haendlerhof/haendlerhof-winter": {
     "datei": "haendlerhof/haendlerhof-winter.webp",
     "art": "hintergrund",
     "breite": 2607,
     "hoehe": 900,
-    "quelle": "werkzeuge/comfyui/qwen.py: haendlerhof-winter s11"
+    "quelle": "werkzeuge/comfyui/qwen.py: haendlerhof-winter s11",
+    "zweiX": "haendlerhof/haendlerhof-winter@2x.webp"
   },
   "hof/bruthaus-1": {
     "datei": "hof/bruthaus-1.webp",
@@ -1976,28 +1987,32 @@
     "art": "hintergrund",
     "breite": 2288,
     "hoehe": 900,
-    "quelle": "werkzeuge/raeume/umzeichnen.py: hof/hof-fruehling c-fruehling-s4"
+    "quelle": "werkzeuge/raeume/umzeichnen.py: hof/hof-fruehling c-fruehling-s4",
+    "zweiX": "hof/hof-fruehling@2x.webp"
   },
   "hof/hof-herbst": {
     "datei": "hof/hof-herbst.webp",
     "art": "hintergrund",
     "breite": 2288,
     "hoehe": 900,
-    "quelle": "werkzeuge/raeume/umzeichnen.py: hof/hof-herbst c-herbst-s4"
+    "quelle": "werkzeuge/raeume/umzeichnen.py: hof/hof-herbst c-herbst-s4",
+    "zweiX": "hof/hof-herbst@2x.webp"
   },
   "hof/hof-sommer": {
     "datei": "hof/hof-sommer.webp",
     "art": "hintergrund",
     "breite": 2288,
     "hoehe": 900,
-    "quelle": "werkzeuge/raeume/umzeichnen.py: hof/hof-sommer c-s4"
+    "quelle": "werkzeuge/raeume/umzeichnen.py: hof/hof-sommer c-s4",
+    "zweiX": "hof/hof-sommer@2x.webp"
   },
   "hof/hof-winter": {
     "datei": "hof/hof-winter.webp",
     "art": "hintergrund",
     "breite": 2288,
     "hoehe": 900,
-    "quelle": "werkzeuge/raeume/umzeichnen.py: hof/hof-winter c-winter-s4"
+    "quelle": "werkzeuge/raeume/umzeichnen.py: hof/hof-winter c-winter-s4",
+    "zweiX": "hof/hof-winter@2x.webp"
   },
   "hof/kontor-1": {
     "datei": "hof/kontor-1.webp",
@@ -3456,28 +3471,32 @@
     "art": "hintergrund",
     "breite": 1200,
     "hoehe": 900,
-    "quelle": "nano-banana: phase-6-feinschliff"
+    "quelle": "nano-banana: phase-6-feinschliff",
+    "zweiX": "kontor/karte@2x.webp"
   },
   "kontor/kontor-1": {
     "datei": "kontor/kontor-1.webp",
     "art": "hintergrund",
     "breite": 2844,
     "hoehe": 900,
-    "quelle": "werkzeuge/raeume/umbau.py: kontor-kalender-1 s4"
+    "quelle": "werkzeuge/raeume/umbau.py: kontor-kalender-1 s4",
+    "zweiX": "kontor/kontor-1@2x.webp"
   },
   "kontor/kontor-2": {
     "datei": "kontor/kontor-2.webp",
     "art": "hintergrund",
     "breite": 2844,
     "hoehe": 900,
-    "quelle": "werkzeuge/raeume/umbau.py: kontor-kalender-2 s4"
+    "quelle": "werkzeuge/raeume/umbau.py: kontor-kalender-2 s4",
+    "zweiX": "kontor/kontor-2@2x.webp"
   },
   "kontor/kontor-3": {
     "datei": "kontor/kontor-3.webp",
     "art": "hintergrund",
     "breite": 2844,
     "hoehe": 900,
-    "quelle": "werkzeuge/raeume/umbau.py: kontor-kalender-3 s4"
+    "quelle": "werkzeuge/raeume/umbau.py: kontor-kalender-3 s4",
+    "zweiX": "kontor/kontor-3@2x.webp"
   },
   "kontor/nadel-neu": {
     "datei": "kontor/nadel-neu.webp",
@@ -3920,21 +3939,24 @@
     "art": "hintergrund",
     "breite": 2288,
     "hoehe": 900,
-    "quelle": "werkzeuge/raeume/umzeichnen.py: labor/labor-1 farbigp-s8"
+    "quelle": "werkzeuge/raeume/umzeichnen.py: labor/labor-1 farbigp-s8",
+    "zweiX": "labor/labor-1@2x.webp"
   },
   "labor/labor-2": {
     "datei": "labor/labor-2.webp",
     "art": "hintergrund",
     "breite": 2288,
     "hoehe": 900,
-    "quelle": "werkzeuge/raeume/umzeichnen.py: labor/labor-2 farbig-s5f"
+    "quelle": "werkzeuge/raeume/umzeichnen.py: labor/labor-2 farbig-s5f",
+    "zweiX": "labor/labor-2@2x.webp"
   },
   "labor/labor-3": {
     "datei": "labor/labor-3.webp",
     "art": "hintergrund",
     "breite": 2288,
     "hoehe": 900,
-    "quelle": "werkzeuge/raeume/umzeichnen.py: labor/labor-3 farbig-s4f"
+    "quelle": "werkzeuge/raeume/umzeichnen.py: labor/labor-3 farbig-s4f",
+    "zweiX": "labor/labor-3@2x.webp"
   },
   "labor/messstand": {
     "datei": "labor/messstand.webp",
@@ -4238,21 +4260,24 @@
     "art": "hintergrund",
     "breite": 700,
     "hoehe": 900,
-    "quelle": "werkzeuge/raeume/abschnitte.py: labor-werkecke-1 werkecke s3"
+    "quelle": "werkzeuge/raeume/abschnitte.py: labor-werkecke-1 werkecke s3",
+    "zweiX": "labor/werkecke-1@2x.webp"
   },
   "labor/werkecke-2": {
     "datei": "labor/werkecke-2.webp",
     "art": "hintergrund",
     "breite": 700,
     "hoehe": 900,
-    "quelle": "werkzeuge/raeume/abschnitte.py: labor-werkecke-2 werkecke s3"
+    "quelle": "werkzeuge/raeume/abschnitte.py: labor-werkecke-2 werkecke s3",
+    "zweiX": "labor/werkecke-2@2x.webp"
   },
   "labor/werkecke-3": {
     "datei": "labor/werkecke-3.webp",
     "art": "hintergrund",
     "breite": 700,
     "hoehe": 900,
-    "quelle": "werkzeuge/raeume/abschnitte.py: labor-werkecke-3 werkecke s4"
+    "quelle": "werkzeuge/raeume/abschnitte.py: labor-werkecke-3 werkecke s4",
+    "zweiX": "labor/werkecke-3@2x.webp"
   },
   "minispiele/flug-berge-fern": {
     "datei": "minispiele/flug-berge-fern.webp",
@@ -5351,21 +5376,24 @@
     "art": "hintergrund",
     "breite": 3163,
     "hoehe": 900,
-    "quelle": "werkzeuge/raeume/umzeichnen.py: stadt/stadt c-s3-haendler-s3"
+    "quelle": "werkzeuge/raeume/umzeichnen.py: stadt/stadt c-s3-haendler-s3",
+    "zweiX": "stadt/stadt@2x.webp"
   },
   "stadt/stadt-herbst": {
     "datei": "stadt/stadt-herbst.webp",
     "art": "hintergrund",
     "breite": 3163,
     "hoehe": 900,
-    "quelle": "werkzeuge/comfyui/qwen.py: stadt-herbst s12"
+    "quelle": "werkzeuge/comfyui/qwen.py: stadt-herbst s12",
+    "zweiX": "stadt/stadt-herbst@2x.webp"
   },
   "stadt/stadt-winter": {
     "datei": "stadt/stadt-winter.webp",
     "art": "hintergrund",
     "breite": 3163,
     "hoehe": 900,
-    "quelle": "werkzeuge/comfyui/qwen.py: stadt-winter s12"
+    "quelle": "werkzeuge/comfyui/qwen.py: stadt-winter s12",
+    "zweiX": "stadt/stadt-winter@2x.webp"
   },
   "stall/namensschild": {
     "datei": "stall/namensschild.webp",
@@ -5432,21 +5460,24 @@
     "art": "hintergrund",
     "breite": 1598,
     "hoehe": 900,
-    "quelle": "werkzeuge/raeume/umzeichnen.py: stall/stall-1 dunkel-s13"
+    "quelle": "werkzeuge/raeume/umzeichnen.py: stall/stall-1 dunkel-s13",
+    "zweiX": "stall/stall-1@2x.webp"
   },
   "stall/stall-2": {
     "datei": "stall/stall-2.webp",
     "art": "hintergrund",
     "breite": 2498,
     "hoehe": 900,
-    "quelle": "werkzeuge/raeume/umzeichnen.py: stall/stall-2 dunkel-s14"
+    "quelle": "werkzeuge/raeume/umzeichnen.py: stall/stall-2 dunkel-s14",
+    "zweiX": "stall/stall-2@2x.webp"
   },
   "stall/stall-3": {
     "datei": "stall/stall-3.webp",
     "art": "hintergrund",
     "breite": 3802,
     "hoehe": 900,
-    "quelle": "werkzeuge/raeume/umzeichnen.py: stall/stall-3 dunkel-s9"
+    "quelle": "werkzeuge/raeume/umzeichnen.py: stall/stall-3 dunkel-s9",
+    "zweiX": "stall/stall-3@2x.webp"
   },
   "stall/trog-beeren": {
     "datei": "stall/trog-beeren.webp",
@@ -6132,26 +6163,30 @@
     "art": "hintergrund",
     "breite": 2800,
     "hoehe": 900,
-    "quelle": "werkzeuge/raeume/umbau.py: trainingsplatz-schuppen s7"
+    "quelle": "werkzeuge/raeume/umbau.py: trainingsplatz-schuppen s7",
+    "zweiX": "trainingsplatz/trainingsplatz@2x.webp"
   },
   "trainingsplatz/trainingsplatz-fruehling": {
     "datei": "trainingsplatz/trainingsplatz-fruehling.webp",
     "art": "hintergrund",
     "breite": 2800,
-    "hoehe": 900
+    "hoehe": 900,
+    "zweiX": "trainingsplatz/trainingsplatz-fruehling@2x.webp"
   },
   "trainingsplatz/trainingsplatz-herbst": {
     "datei": "trainingsplatz/trainingsplatz-herbst.webp",
     "art": "hintergrund",
     "breite": 2800,
-    "hoehe": 900
+    "hoehe": 900,
+    "zweiX": "trainingsplatz/trainingsplatz-herbst@2x.webp"
   },
   "trainingsplatz/trainingsplatz-winter": {
     "datei": "trainingsplatz/trainingsplatz-winter.webp",
     "art": "hintergrund",
     "breite": 2800,
     "hoehe": 900,
-    "quelle": "werkzeuge/comfyui/qwen.py: trainingsplatz-winter s11"
+    "quelle": "werkzeuge/comfyui/qwen.py: trainingsplatz-winter s11",
+    "zweiX": "trainingsplatz/trainingsplatz-winter@2x.webp"
   },
   "trainingsplatz/trainingstafel": {
     "datei": "trainingsplatz/trainingstafel.webp",
@@ -6426,42 +6461,48 @@
     "art": "hintergrund",
     "breite": 1000,
     "hoehe": 900,
-    "quelle": "werkzeuge/raeume/abschnitte.py: trophaeenzimmer-1 ehrenhalle s3"
+    "quelle": "werkzeuge/raeume/abschnitte.py: trophaeenzimmer-1 ehrenhalle s3",
+    "zweiX": "trophaeenzimmer/ehrenhalle-1@2x.webp"
   },
   "trophaeenzimmer/ehrenhalle-2": {
     "datei": "trophaeenzimmer/ehrenhalle-2.webp",
     "art": "hintergrund",
     "breite": 1000,
     "hoehe": 900,
-    "quelle": "werkzeuge/raeume/abschnitte.py: trophaeenzimmer-2 ehrenhalle s3"
+    "quelle": "werkzeuge/raeume/abschnitte.py: trophaeenzimmer-2 ehrenhalle s3",
+    "zweiX": "trophaeenzimmer/ehrenhalle-2@2x.webp"
   },
   "trophaeenzimmer/ehrenhalle-3": {
     "datei": "trophaeenzimmer/ehrenhalle-3.webp",
     "art": "hintergrund",
     "breite": 1000,
     "hoehe": 900,
-    "quelle": "werkzeuge/raeume/abschnitte.py: trophaeenzimmer-3 ehrenhalle s5"
+    "quelle": "werkzeuge/raeume/abschnitte.py: trophaeenzimmer-3 ehrenhalle s5",
+    "zweiX": "trophaeenzimmer/ehrenhalle-3@2x.webp"
   },
   "trophaeenzimmer/eingang-1": {
     "datei": "trophaeenzimmer/eingang-1.webp",
     "art": "hintergrund",
     "breite": 1000,
     "hoehe": 900,
-    "quelle": "werkzeuge/raeume/abschnitte.py: trophaeenzimmer-1 eingang s24"
+    "quelle": "werkzeuge/raeume/abschnitte.py: trophaeenzimmer-1 eingang s24",
+    "zweiX": "trophaeenzimmer/eingang-1@2x.webp"
   },
   "trophaeenzimmer/eingang-2": {
     "datei": "trophaeenzimmer/eingang-2.webp",
     "art": "hintergrund",
     "breite": 1000,
     "hoehe": 900,
-    "quelle": "werkzeuge/raeume/abschnitte.py: trophaeenzimmer-2 eingang b22"
+    "quelle": "werkzeuge/raeume/abschnitte.py: trophaeenzimmer-2 eingang b22",
+    "zweiX": "trophaeenzimmer/eingang-2@2x.webp"
   },
   "trophaeenzimmer/eingang-3": {
     "datei": "trophaeenzimmer/eingang-3.webp",
     "art": "hintergrund",
     "breite": 1000,
     "hoehe": 900,
-    "quelle": "werkzeuge/raeume/abschnitte.py: trophaeenzimmer-3 eingang s21"
+    "quelle": "werkzeuge/raeume/abschnitte.py: trophaeenzimmer-3 eingang s21",
+    "zweiX": "trophaeenzimmer/eingang-3@2x.webp"
   },
   "trophaeenzimmer/erinnerung-brief": {
     "datei": "trophaeenzimmer/erinnerung-brief.webp",
@@ -6503,21 +6544,24 @@
     "art": "hintergrund",
     "breite": 1000,
     "hoehe": 900,
-    "quelle": "werkzeuge/raeume/abschnitte.py: trophaeenzimmer-1 erinnerungen s5"
+    "quelle": "werkzeuge/raeume/abschnitte.py: trophaeenzimmer-1 erinnerungen s5",
+    "zweiX": "trophaeenzimmer/erinnerungen-1@2x.webp"
   },
   "trophaeenzimmer/erinnerungen-2": {
     "datei": "trophaeenzimmer/erinnerungen-2.webp",
     "art": "hintergrund",
     "breite": 1000,
     "hoehe": 900,
-    "quelle": "werkzeuge/raeume/abschnitte.py: trophaeenzimmer-2 erinnerungen s5"
+    "quelle": "werkzeuge/raeume/abschnitte.py: trophaeenzimmer-2 erinnerungen s5",
+    "zweiX": "trophaeenzimmer/erinnerungen-2@2x.webp"
   },
   "trophaeenzimmer/erinnerungen-3": {
     "datei": "trophaeenzimmer/erinnerungen-3.webp",
     "art": "hintergrund",
     "breite": 1000,
     "hoehe": 900,
-    "quelle": "werkzeuge/raeume/abschnitte.py: trophaeenzimmer-3 erinnerungen s23"
+    "quelle": "werkzeuge/raeume/abschnitte.py: trophaeenzimmer-3 erinnerungen s23",
+    "zweiX": "trophaeenzimmer/erinnerungen-3@2x.webp"
   },
   "trophaeenzimmer/fundstueck-dankesschild": {
     "datei": "trophaeenzimmer/fundstueck-dankesschild.webp",
@@ -7678,21 +7722,24 @@
     "art": "hintergrund",
     "breite": 800,
     "hoehe": 900,
-    "quelle": "werkzeuge/raeume/abschnitte.py: trophaeenzimmer-1 vitrine s10"
+    "quelle": "werkzeuge/raeume/abschnitte.py: trophaeenzimmer-1 vitrine s10",
+    "zweiX": "trophaeenzimmer/vitrine-1@2x.webp"
   },
   "trophaeenzimmer/vitrine-2": {
     "datei": "trophaeenzimmer/vitrine-2.webp",
     "art": "hintergrund",
     "breite": 800,
     "hoehe": 900,
-    "quelle": "werkzeuge/raeume/abschnitte.py: trophaeenzimmer-2 vitrine s21"
+    "quelle": "werkzeuge/raeume/abschnitte.py: trophaeenzimmer-2 vitrine s21",
+    "zweiX": "trophaeenzimmer/vitrine-2@2x.webp"
   },
   "trophaeenzimmer/vitrine-3": {
     "datei": "trophaeenzimmer/vitrine-3.webp",
     "art": "hintergrund",
     "breite": 800,
     "hoehe": 900,
-    "quelle": "werkzeuge/raeume/abschnitte.py: trophaeenzimmer-3 vitrine s9"
+    "quelle": "werkzeuge/raeume/abschnitte.py: trophaeenzimmer-3 vitrine s9",
+    "zweiX": "trophaeenzimmer/vitrine-3@2x.webp"
   },
   "trophaeenzimmer/waechtertuer-1": {
     "datei": "trophaeenzimmer/waechtertuer-1.webp",
@@ -7700,7 +7747,8 @@
     "breite": 1000,
     "hoehe": 900,
     "quelle": "Qwen-Image 2.1: trophaeenzimmer/waechtertuer-1",
-    "vorladen": "bedarf"
+    "vorladen": "bedarf",
+    "zweiX": "trophaeenzimmer/waechtertuer-1@2x.webp"
   },
   "trophaeenzimmer/waechtertuer-2": {
     "datei": "trophaeenzimmer/waechtertuer-2.webp",
@@ -7708,7 +7756,8 @@
     "breite": 1000,
     "hoehe": 900,
     "quelle": "Qwen-Image 2.1: trophaeenzimmer/waechtertuer-2",
-    "vorladen": "bedarf"
+    "vorladen": "bedarf",
+    "zweiX": "trophaeenzimmer/waechtertuer-2@2x.webp"
   },
   "trophaeenzimmer/waechtertuer-3": {
     "datei": "trophaeenzimmer/waechtertuer-3.webp",
@@ -7716,7 +7765,8 @@
     "breite": 1000,
     "hoehe": 900,
     "quelle": "Qwen-Image 2.1: trophaeenzimmer/waechtertuer-3",
-    "vorladen": "bedarf"
+    "vorladen": "bedarf",
+    "zweiX": "trophaeenzimmer/waechtertuer-3@2x.webp"
   },
   "trophaeenzimmer/wandstueck-gruendungsurkunde": {
     "datei": "trophaeenzimmer/wandstueck-gruendungsurkunde.webp",
@@ -7773,7 +7823,8 @@
     "breite": 1600,
     "hoehe": 900,
     "quelle": "Qwen-Image 2.1: waechterhalle/halle-leer",
-    "vorladen": "bedarf"
+    "vorladen": "bedarf",
+    "zweiX": "waechterhalle/halle-leer@2x.webp"
   },
   "waechterhalle/halle-skelett": {
     "datei": "waechterhalle/halle-skelett.webp",
@@ -7781,7 +7832,8 @@
     "breite": 1600,
     "hoehe": 900,
     "quelle": "Qwen-Image 2.1: waechterhalle/halle-skelett",
-    "vorladen": "bedarf"
+    "vorladen": "bedarf",
+    "zweiX": "waechterhalle/halle-skelett@2x.webp"
   },
   "waechterhalle/sockel-1-gebunden": {
     "datei": "waechterhalle/sockel-1-gebunden.webp",

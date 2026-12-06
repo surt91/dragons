@@ -90,8 +90,15 @@ def main() -> None:
     alt = json.loads(MANIFEST.read_text(encoding="utf-8")) if MANIFEST.exists() else {}
     echte: dict[str, dict] = {}
     platzhalter: dict[str, dict] = {}
+    zweix: dict[str, str] = {}
     for pfad in sorted(ORDNER.rglob("*")):
         if pfad.suffix.lower() not in ENDUNGEN or not pfad.is_file():
+            continue
+        if pfad.stem.endswith("@2x"):
+            basis_stem = pfad.stem[:-3]
+            rel_ordner = pfad.relative_to(ORDNER).parent.as_posix()
+            basis_schluessel = f"{rel_ordner}/{basis_stem}" if rel_ordner != "." else basis_stem
+            zweix[basis_schluessel] = pfad.relative_to(ORDNER).as_posix()
             continue
         teile = pfad.relative_to(ORDNER).with_suffix("").parts
         if teile[0] == "platzhalter":
@@ -106,6 +113,8 @@ def main() -> None:
         for feld in BEHALTEN:
             if feld in vorher and feld not in neu:
                 neu[feld] = vorher[feld]
+        if schluessel in zweix:
+            neu["zweiX"] = zweix[schluessel]
         manifest[schluessel] = neu
     # Ebenenpaare: Objekt ↔ Schatten
     for schluessel, e in manifest.items():

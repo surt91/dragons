@@ -369,11 +369,12 @@ C10 ist zurückgestellt (Formate gemeinsam erarbeiten). C12: Epilog-Szene ja.*
 - [ ] **D4 · Meisterurkunde mit Großansicht (Punkt 12).** Klick auf die Meisterurkunde im Trophäenzimmer
   (`WandstueckFenster.svelte`) zeigt die Urkunde groß wie die Gründungsurkunde (`Gruendungsurkunde.svelte` /
   `Urkunde.svelte`): Name, Drache, Titel, Jahr, Siegel. Wenn möglich ohne neues Bild (Komponente wiederverwenden).
-- [ ] **D5 · Hintergrundbilder auf 4K schärfer (Punkt 6, Teil 1).** Erst messen: Auflösung der ausgelieferten
+- [x] **D5 · Hintergrundbilder auf 4K schärfer (Punkt 6, Teil 1).** Erst messen: Auflösung der ausgelieferten
   Hintergründe (z. B. `kontor`) gegen die Bühnengröße bei 3840×2160 und Gerätepixelverhältnis; prüfen, ob die App eine
   zu kleine Stufe lädt (ADR 0020, Vorladen in zwei Stufen) oder die Quelle selbst zu klein ist. Danach
   🖥️ **Bildserver:** Hochskalierung bzw. Neurendern der Panoramen in höherer Auflösung über die Pipeline
   (`werkzeuge/`), dazu eine dritte Auflösungsstufe für große Bildschirme; Dateigrößen prüfen (CLAUDE.md Regel 7).
+  *Erledigt 2026-12-06 (Entscheidung Auftraggeber: 2×-Stufe für alle 52 Raum-Hintergründe):* Alle 52 Raum-Hintergründe (bisher 900 px) per `werkzeuge/raeume/upscale_2x.py` (nahtloses Kachel-Upscaling mit Qwen-Image 2.1 Edit + Phasenkorrelation) als `@2x.webp` (1800 px Höhe, WebP q76, gesamt 56,25 MB) erzeugt; `raumbilder.py` trägt `zweiX` im Manifest ein, `hintergrundUrl` in `bildquellen.ts`/`Hintergrund.svelte` lädt die 2×-Fassung automatisch bei effektiver Höhe > 1100 physischen Pixeln (4K & HiDPI), während 720p/1080p-1× weiter die 900-px-Bilder laden.
 - [ ] **D6 · Grabungskarte mit generierten Bildern (Punkt 10).** *Entscheidung Auftraggeber 2026-12-03: erst ein
   Vorschlag.* Zwei bis drei Probebilder zur Auswahl vorlegen, z. B. (a) kachelbare Geländefelder (6 Geländearten aus
   `GELAENDE`) plus 12 Landmarken (`LANDMARKEN`) als Einzelteile, (b) eine gemalte Karte je Ausflugsziel mit Raster

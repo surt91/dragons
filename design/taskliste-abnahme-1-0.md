@@ -4,7 +4,7 @@ Quelle: Rückmeldung des Auftraggebers vom 2026-12-04 zur Bildliste `packages/ap
 
 Gleiche Regeln wie in der [Taskliste Notizen 10](taskliste-notes-10/README.md): Entscheidungen des Auftraggebers mit Datum, eigene Vorschläge als „abzunehmen“. Je Task ein Commit, abhaken (`[x]`). Was offen bleibt, wandert nach `design/beobachtungen/`. Die Datei wird gelöscht, wenn alles erledigt ist. Kennzeichen: 🖥️ Bildserver · 🍌 Nano Banana · ohne Kennzeichen nur Code und Texte.
 
-**Reihenfolge-Vorschlag:** nach Block A der Notizen 10 erst die kleinen Code-Tasks (H1, G1, G2, G4, F1), dann F2, H2, H3, danach die Bild-Tasks (G3, H4, I1) gebündelt mit D1/D2/D5/D6. I2 ist ein Gespräch und kann jederzeit stattfinden. Block J (Spielstart) kam am 2026-12-05 dazu und ist reine Code-Arbeit. Block K (2026-12-06) ebenfalls; K1 zuerst, weil es Gründen-Fenster und Spielstart berührt.
+**Reihenfolge-Vorschlag:** nach Block A der Notizen 10 erst die kleinen Code-Tasks (H1, G1, G2, G4, F1), dann F2, H2, H3, danach die Bild-Tasks (G3, H4, I1) gebündelt mit D1/D2/D5/D6. I2 ist ein Gespräch und kann jederzeit stattfinden. Block J (Spielstart) kam am 2026-12-05 dazu und ist reine Code-Arbeit. Block K (2026-12-06) ebenfalls bis auf K6 (ggf. Bild 🍌); K1 zuerst, weil es Gründen-Fenster und Spielstart berührt.
 
 ---
 
@@ -103,7 +103,7 @@ Quelle: Notizen des Auftraggebers vom 2026-12-05 (`notes_10_2.md`).
 
 ## K · Vereinfachen vor 1.0 (Gespräch vom 2026-12-06)
 
-Quelle: Gespräch mit dem Auftraggeber am 2026-12-06 über die offenen Beobachtungen. Beide Tasks sind reine Code- und Textarbeit und kommen vor 1.0.
+Quelle: Gespräche mit dem Auftraggeber am 2026-12-06 über die offenen Beobachtungen und die Punkte „zur Abnahme“ (Bogen `packages/app/screenshots/zur-abnahme/README.md`, lokal). Alles kommt vor 1.0.
 
 - [ ] **K1 · Schwierigkeitsgrad „Schwer“ streichen.** *Auftraggeber 2026-12-06: „wir streichen schwer“.* Es bleiben Normal (`ausgewogen`) und Sandbox.
   - `Schwierigkeit` in `kern/spiel/typen.ts` verliert `'schwer'`; der Compiler zeigt alle Stellen (Gründungspunkte `GRUENDUNG_JE_GRAD`, Stellwerte der Grade aus F13, Gründen-Fenster, Gründungsurkunde, Menü, Spielstand-Paket und Import).
@@ -115,3 +115,23 @@ Quelle: Gespräch mit dem Auftraggeber am 2026-12-06 über die offenen Beobachtu
   - Händler im selben Ton als Gegenstück („zieht weiter, du hörst nichts mehr von ihm“), ohne Prozentzahlen; Erlös und Ruf stehen wie bisher als Zahl daneben.
   - Katalogeinträge `halter`, `vermitteln`, `zuchtbuch`, `linie` (`app/src/lib/katalog.ts`) im selben Ton umschreiben; Regeln wie Zuchtbuch, Rückdeckung und Farbschlag stehen erst im Zuchtbuch, mit einem Satz, warum ein Tier im Dorf noch zählt.
   - Texte nach `design/oberflaeche/texte-und-hilfen.md`; Sichtprüfung am Bildschirmfoto (Kinderstube, Ei-Fenster, Zuchtbuch). Danach die Beobachtung „Halter-Konzept“ in [Drachenleben und Abenteuer](beobachtungen/drachenleben-und-abenteuer.md) auf „zur Abnahme“ setzen.
+- [ ] **K3 · Ranken-Probe: große Ranken, die den Durchgang versperren, freie Zielwahl.** *Auftraggeber 2026-12-06:* „können die ranken viel größer sein und den durchgang sichtbar versperren, gerne auf unterschiedlichen Höhen. Außerdem müssen die Fahnen und die Holzbühne, auf der der Drache steht, weg. Ich fände freie Zielwahl besser.“
+  - Ranken (`minispiele/zielschiessen/ranken.ts`, `ZielAufstellung` `stehend` in `zieleAufstellen`): deutlich größer, so dass sie zusammen den Torbogen sichtbar zuhängen, Knospen auf verschiedenen Höhen. Größe und Höhen als Daten der Aufstellung, nicht im Zeichnen.
+  - Wimpel weg: Wimpelkette und Windwimpel (`wimpel`, `wimpelkette` in `zeichnen.ts`) in Proben-Kulissen nicht zeichnen. Vorschlag (abzunehmen): Im Keller weht kein Wind; die Wind-Anzeige entfällt dort mit.
+  - Holzbühne (Brüstung vorn links) in der Keller-Kulisse weg; der Drache steht auf dem Boden.
+  - Freie Zielwahl: Jede noch stehende Ranke ist Ziel; gewertet wird die getroffene. Die Zeit läuft für die ganze Probe statt je Ziel (abzunehmen). Der Kern-Teil der Wertung (Punkte je Treffer, Schwelle) bleibt; die Schwelle mit den simulierten Schützen neu messen und ggf. anheben (Probe ist heute leicht).
+  - Brand: Heute läuft eine Glutfront mit Funken und Rauch über die Ranke (`RANKE_BRAND`), es gibt keine sichtbaren Flammen. Vorschlag (abzunehmen): kurze Flammenzungen an der Glutfront.
+  - Sichtprüfung am Bildschirmfoto (`59l-probe-ranken`, `59m-probe-ranken-8s`); `laterne-licht` nutzt dieselbe Kulisse und wird mitgeprüft.
+- [ ] **K4 · Kampf: größeres Bild, Kommandos rechts senkrecht, Erklärungen hinter Info-Zeichen.** *Auftraggeber 2026-12-06:* „Das Bild ist so klein. Wir müssen die Schaltflächen kleiner machen und vielleicht die Angriffe rechts vertikal anordnen. Die Anleitung kann dann hinter Info-Zeichen an passenden Stellen versteckt werden. Auch Info-Zeichen bei den Angriffsknöpfen, um zu erklären, wogegen sie stark sind, wodurch sie gekontert werden (vielleicht auch, was der Drache zur Vorbereitung macht).“
+  - `minispiele/kampf/KampfSpiel.svelte`: Die fünf Kommandos (Vorstoß, Abwehr, Ausweichen, Odem, Ruhiges Auge) stehen kompakt und senkrecht rechts neben dem Bild; die Leinwand bekommt die frei werdende Breite und Höhe. Die Lage in Worten („viel stärker als …“) bleibt auf der Karte, kurz.
+  - Die Anleitung rechts (Ansagen und „Was schlägt was“) wandert hinter Info-Zeichen: je Kommando ein Info-Zeichen mit „schlägt …“, „wird gekontert von …“ und der Ansage, an der man es beim Gegner erkennt („duckt sich – die Krallen graben sich in den Sand“). Die Texte kommen aus dem Katalog bzw. `minispiele/kampf/texte.ts` (App-Regel 6), nicht aus dem Fenster.
+  - Der Satz „Schau, wie … ansetzt“ und die Tastenhinweise bleiben kurz im Spiel (Ausnahme der App-Regel 6: was die Hände tun). Der Spickzettel bleibt.
+  - Prüfen bei 1280 × 720 und 1920 × 1080 (`68b-kampf-*`), auch Übungskampf (`68h`) und Turnier (`68o`).
+- [ ] **K5 · Leiste: Gruß streichen, Platz besser nutzen.** *Auftraggeber 2026-12-06:* „Der Gruß kann ganz gestrichen werden. Können wir den Platz sinnvoller nutzen?“ Bei 1280 × 720 wurde auch der gekürzte Gruß noch abgeschnitten.
+  - Die Raumgrüße („Klicke auf Post, Bücher, Karte oder Bautisch.“ u. a. in `raeume/*.ts`, `grundSzene`) entfallen. Die Statuszeile zeigt nur noch, was gerade etwas sagt: Hover-Text eines Hotspots, Sperrgrund („Weiter geht gerade nicht …“), Schonung, Meldungen.
+  - Vorschlag (abzunehmen): Ohne Inhalt schrumpft die Statuszeile; die Breite geht an die Beschriftungen der Schnellnavigation und an Datum und Gold, die bei 1280 px heute nur als Zeichen stehen. Alternativ zeigt die leere Zeile den nächsten Anlass („Erntefest in 2 Wochen“), der heute nur als Fähnchen erscheint.
+  - Prüfen in allen Formaten (`7-*-1280x720`, `64-uebersicht-1280`), auch mit großer Schrift.
+- [ ] **K6 · Kampf-Bilder auf den aktuellen Stand bringen.** *Auftraggeber 2026-12-06:* „Ist das noch aktuell? Der Verband wird nicht mehr genutzt und mindestens der Stallbursche hat mittlerweile ein anderes Bild.“
+  - Verband: Seit Spieltest 10 (Nr. 8) steht die Schonung nur noch an Namensschild, Statuszeile und Steckbrief; `stall/verband.webp` samt Schatten und Herkunft liegt aber noch im Repo und im Manifest. Bild, Schatten, Herkunft und Manifest-Eintrag entfernen (Werkzeug, das ihn liefert, mit anpassen).
+  - Bruno: Figur und Porträt stammen vom 2026-11-16; Stallbursche und andere Coaches haben seit dem 2026-12-01 neue Figuren (Augenhöhe-Figuren, Nano Banana). Bruno neben den heutigen Coaches im Raum und im Porträt vergleichen; passt er nicht mehr, neu malen 🍌 im Stil der neuen Figuren (Porträt im Standardformat der Porträts, vgl. H2).
+  - Kampfring Stufe 1 und 2 und Kampf-Pokal im heutigen Trainingsplatz bzw. Trophäenzimmer ansehen und als abgenommen melden oder als Befund eintragen.

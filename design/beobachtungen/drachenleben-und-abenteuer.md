@@ -18,7 +18,6 @@ Bindung, Techniken, Halter, Lebenslauf und Abschied, Ausflüge und die Vorbereit
 | Wandstücke: bislang nur die Gründungsurkunde und die Urkunde des ersten Meistertitels (`WANDSTUECKE`); Schild und Schwert (Kampf), Dankschreiben des Königs (Aufträge) und Zuchterfolg „hohe Standardtreue“ fehlen | Trophäenzimmer, Kern | geplant | **vor 1.0** (Auftraggeber 2026-12-06): Liste der künftigen Wandstücke festlegen (das Wilddrachenhorn und wandtaugliche Trophäen hängen seit der Wandplatz-Umsetzung flexibel an den Wandplätzen) |
 | Zuchterfolg „Ahnentafel der Gründertiere“ ist nicht gebaut: Wann sie verdient ist (drei Generationen? ein Enkel der Gründer?), sagt der Entwurf nicht | Trophäenzimmer, Kern | geplant | **vor 1.0** (Auftraggeber 2026-12-06): Bedingung festlegen, dann als weitere Art des Zuchterfolgs |
 | Vorführstand `trophaeenzimmer`: alle Fundstücke des Katalogs (alle vier Seltenheiten) und ein dritter Fund der Königlichen Liga sind nachgetragen (`nachgetragen`, `nimmFundstueckAuf` in `lib/demo.ts`), keine erfundenen Katalogeinträge | ADR 0026, 2026-11-17 | gewollt | neue Fundstücke im Katalog erscheinen von selbst in der Truhe |
-| Preisverleihung (Fenster `preisverleihung`): nach „Starts austragen“, aus Ehrungs- und Siegerurkunden-Briefen (`BriefFenster`) sowie im Halt-Fenster (`HaltFenster`) nach Personal-Siegen ohne „Starts austragen“. Rosetten (Platz 2 und 3) bekommen weiter keine | Spieltest 2, Nr. 24 | zur Abnahme | Rosetten mitzeigen, falls gewünscht |
 
 ## Abenteuer und Lebensbuch
 

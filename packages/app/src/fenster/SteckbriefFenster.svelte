@@ -518,7 +518,7 @@
     margin-left: 0.4rem;
     color: var(--glut);
     text-decoration: underline;
-    cursor: pointer;
+    cursor: var(--zeiger-hand);
     font: inherit;
   }
 </style>

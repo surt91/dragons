@@ -6,7 +6,7 @@ Stand: 2026-12-06 (Block C der Notizen 10 vollständig auf `main`, geprüft und 
 
 ## Gerade in Arbeit
 
-- *(nichts offen – bereit für Block D der [Taskliste Notizen 10](taskliste-notes-10.md))*
+- **Bildserver-Runde (offene Entscheidungen beim Auftraggeber):** G3 (`bc20f42`), D2 (`1ade137`), D1 (`fcf9041`), H4 (`e8d506f`) und I1 (`d88203e`) sind umgesetzt, geprüft und auf `main` committet (noch nicht gepusht). D3 braucht keinen Bildserver (`bilderrahmen.webp` ist bereits 9-Slice-fähig). Vorlagen zur Wahl liegen bereit: **D6** (`/tmp/d6_vorschlaege.jpg`) und **D5** (`/tmp/d5_4k_vergleich.jpg`, 4K-Upscale-Probe + Größenabschätzung ~40–50 MB).
 
 
 ## Hier weitermachen

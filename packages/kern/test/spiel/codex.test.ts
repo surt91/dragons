@@ -83,7 +83,7 @@ describe('Codex', () => {
 describe('Hort (sichtbare Andenken in drei Größen)', () => {
   it('leitet Größe 0–3 aus Fundstücken im Lebensbuch und persönlichen Glücksbringern ab', () => {
     const leer = hortInfo({ lebensbuch: [] });
-    expect(leer).toEqual({ anzahl: 0, groesse: 0, stuecke: [] });
+    expect(leer).toEqual({ anzahl: 0, groesse: 0, stuecke: [], eintraege: [] });
 
     // Der Text des Eintrags zählt nicht, nur die Kennung (Kern-Regel 8).
     const klein = hortInfo({ lebensbuch: [{ woche: 2, art: 'fundstueck', text: 'beliebig', hort: { art: 'andenken', id: 'bergkristall' } }] });

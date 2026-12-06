@@ -33,19 +33,19 @@ export interface SockelBildLage {
 
 /** Exakte Bühnenlage (Fußpunkt-Mitte unten und Höhe) der in situ gemalten Bannstücke (vgl. `.herkunft.json`). */
 export const SOCKEL_BILD_LAGE = {
-  '1-gebunden': { x: 124.8, y: 712.8, h: 184.6 },
-  '1-geloest': { x: 122.8, y: 713.5, h: 157.0 },
-  '2-gebunden': { x: 339.0, y: 713.5, h: 186.0 },
-  '2-geloest': { x: 346.5, y: 713.5, h: 177.5 },
-  '3-gebunden': { x: 560.0, y: 713.0, h: 167.0 },
-  '3-geloest': { x: 579.7, y: 712.8, h: 184.6 },
-  '4-gebunden': { x: 822.8, y: 713.5, h: 142.5 },
-  '4-geloest': { x: 796.0, y: 713.5, h: 158.5 },
-  '5-gebunden': { x: 1021.8, y: 713.0, h: 65.0 },
-  '5-geloest': { x: 1023.8, y: 713.5, h: 65.0 },
-  '6-gebunden': { x: 1237.0, y: 713.5, h: 146.0 },
-  '6-geloest': { x: 1232.5, y: 713.5, h: 127.5 },
-  '7-geloest': { x: 1463.5, y: 713.5, h: 103.0 },
+  '1-gebunden': { x: 123.7, y: 709.5, h: 184.6 },
+  '1-geloest': { x: 106.0, y: 708.8, h: 157.0 },
+  '2-gebunden': { x: 329.0, y: 709.5, h: 186.0 },
+  '2-geloest': { x: 339.2, y: 709.5, h: 177.5 },
+  '3-gebunden': { x: 546.0, y: 707.7, h: 167.0 },
+  '3-geloest': { x: 575.6, y: 709.5, h: 184.6 },
+  '4-gebunden': { x: 801.7, y: 708.8, h: 142.5 },
+  '4-geloest': { x: 797.0, y: 709.5, h: 158.5 },
+  '5-gebunden': { x: 1018.7, y: 705.0, h: 65.0 },
+  '5-geloest': { x: 1020.8, y: 704.2, h: 65.0 },
+  '6-gebunden': { x: 1237.7, y: 709.5, h: 146.0 },
+  '6-geloest': { x: 1240.4, y: 709.5, h: 127.5 },
+  '7-geloest': { x: 1460.7, y: 709.5, h: 103.0 },
 } as const satisfies Readonly<Record<SockelSchluessel, SockelBildLage>>;
 
 const rechteck = (x0: number, y0: number, x1: number, y1: number): Polygon => [[x0, y0], [x1, y0], [x1, y1], [x0, y1]];

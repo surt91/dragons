@@ -47,6 +47,8 @@ Code-Struktur, Spielstand und Migration, Prüfungen (Abschlussprüfung, Playwrig
 | `zeit.halte` enthält nur neue Anlässe: Ein unbestätigter Plan taucht beim nächsten Halt nicht mehr auf | App-Bericht Teil 1 (aus spielgefuehl-und-balancing.md, 2026-12-06) | beobachten | – |
 | `REFERENZ_LAENGE` und `REFERENZ_HOEHE` in `drachenmassstab.ts` folgen der Geometrie der Haltungsprofile (Test vergleicht); ändern sich die Profile, müssen sie nachgezogen werden | Stall-Bericht (aus drachen-darstellung.md, 2026-12-06) | beobachten | Werte aus `bauen(REFERENZ_AUSSEHEN[art]).bbox` übernehmen |
 | Maße der Schwanzspitzen stehen zweimal von Hand: Länge des Sprites (`SPITZEN_TEIL.laenge`, `webgl/plan.ts`) und Unterkante über dem Boden (`SPITZEN_MASS.unterkante`, `bauen.ts`) folgen beide aus der Form des gemalten Teils; wird ein Teil neu erzeugt, müssen beide nachgezogen werden | Spieltest 2, Nr. 6 (Urteil Wartbarkeit) (aus drachen-darstellung.md, 2026-12-06) | offen | vor dem nächsten Austausch einer Spitze: Unterkante aus Länge und Teildaten ableiten und beide in eine Tabelle legen |
+| `werkzeuge/siegel/siegel.py`: Was `liefern` schreibt (Rivale, Wachs einer Figur, nur Bänder des Rohlings), hängt am Namen des Auftrags (`eigen-rohling`, Präfix `eigen-`) statt an einem Feld | Wartbarkeitsprüfung Wappen 2026-11-17 (aus bild-pipeline.md, 2026-12-06) | beobachten | Feld `liefert` im Auftrag, sobald eine zweite Art Rohling dazukommt |
+| Aufnahmen: `werkzeuge/staende.mts` schreibt `stabilerWert` aus `raeume/geometrie.ts` ab (Node lädt die Datei wegen des JSON-Manifests nicht); ändert sich das Original, fressen im Stall nicht mehr alle Drachen | Arbeitspaket 7 (aus bild-pipeline.md, 2026-12-06) | beobachten | – |
 
 ## Leistung
 

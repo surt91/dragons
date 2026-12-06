@@ -2,7 +2,7 @@
 
 Zuerst lesen, wenn eine Sitzung neu einsteigt. Kurz halten nach den Regeln für Arbeitsdokumente in [AGENTS.md](../AGENTS.md#aufbau).
 
-Stand: 2026-12-06. Kern-1.0, Phase 6 und die Notizen 10 (Blöcke E, A, B, C, D) sind auf `main`, geprüft und gepusht – bis auf die D7-Bilder unten. Seit E1 (ADR 0038) laden Spielstände von vor dem 2026-12-04 nicht mehr; bis 1.0 können Formänderungen Stände erneut ungültig machen.
+Stand: 2026-12-06. Kern-1.0, Phase 6, die Notizen 10 (Blöcke E, A, B, C, D), Block J (Spielstart) und I3 (Bodenrennen ohne Tore) sind auf `main`, geprüft und gepusht – bis auf die D7-Bilder unten. Seit E1 (ADR 0038) laden Spielstände von vor dem 2026-12-04 nicht mehr; bis 1.0 können Formänderungen Stände erneut ungültig machen.
 
 ## Gerade in Arbeit
 
@@ -11,7 +11,7 @@ Stand: 2026-12-06. Kern-1.0, Phase 6 und die Notizen 10 (Blöcke E, A, B, C, D) 
 ## Hier weitermachen
 
 1. **D7-Bilder nachholen**, sobald das Nano-Banana-Quota wieder frei ist: `wolkenkamm-gletscherbach`, `wolkenkamm-adler`, `nebelinseln-heide`, `nebelinseln-basalt`, `nebelinseln-lichtung` (bis dahin über `AUSFLUG_SZENEN_ERSATZBILD` abgedeckt). Einzelheiten: [Taskliste Notizen 10, Block D](taskliste-notes-10/d-bilder.md).
-2. **[Taskliste Abnahme 1.0](taskliste-abnahme-1-0.md)**: offen H2, H3. Block J und I3 sind auf `main`, aber noch nicht gepusht (Abschlussprüfung steht aus).
+2. **[Taskliste Abnahme 1.0](taskliste-abnahme-1-0.md)**: offen H2, H3.
 3. **Spieltest, Sichtprüfung & Abnahme vor 1.0:** offen ist die Liste [Abnahme im Devserver](abnahme-1-0-devserver.md); Titelvorschläge in [Titelideen](titelideen.md).
 4. **Abschluss:** Befunde umsetzen, Spieltitel & Veröffentlichung klären, danach der **Firefox-Prüflauf** (`./werkzeuge/abschluss.sh --firefox`).
 

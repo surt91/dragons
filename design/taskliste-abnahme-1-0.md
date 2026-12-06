@@ -103,7 +103,7 @@ Quelle: Notizen des Auftraggebers vom 2026-12-05 (`notes_10_2.md`).
 
 ## K · Vereinfachen vor 1.0 (Gespräch vom 2026-12-06)
 
-Quelle: Gespräche mit dem Auftraggeber am 2026-12-06 über die offenen Beobachtungen und die Punkte „zur Abnahme“ (Bogen `packages/app/screenshots/zur-abnahme/README.md`, lokal). Alles kommt vor 1.0. K7 und K8 kamen am 2026-12-07 dazu und laufen am Ende des Blocks, wenn der übrige Code für 1.0 steht; K9 und K10 (ebenfalls 2026-12-07) kommen davor.
+Quelle: Gespräche mit dem Auftraggeber am 2026-12-06 über die offenen Beobachtungen und die Punkte „zur Abnahme“ (Bogen `packages/app/screenshots/zur-abnahme/README.md`, lokal). Alles kommt vor 1.0. K7 und K8 kamen am 2026-12-07 dazu und laufen am Ende des Blocks, wenn der übrige Code für 1.0 steht; K9 und K10 (ebenfalls 2026-12-07) kommen davor. K11 (Doku-Abgleich, 2026-12-07) kommt als Erstes.
 
 - [ ] **K1 · Schwierigkeitsgrad „Schwer“ streichen.** *Auftraggeber 2026-12-06: „wir streichen schwer“.* Es bleiben Normal (`ausgewogen`) und Sandbox.
   - `Schwierigkeit` in `kern/spiel/typen.ts` verliert `'schwer'`; der Compiler zeigt alle Stellen (Gründungspunkte `GRUENDUNG_JE_GRAD`, Stellwerte der Grade aus F13, Gründen-Fenster, Gründungsurkunde, Menü, Spielstand-Paket und Import).
@@ -157,3 +157,9 @@ Quelle: Gespräche mit dem Auftraggeber am 2026-12-06 über die offenen Beobacht
   - `laterne-licht`, Wahl 2: eigene Kulisse für die Probe statt der Ranken-Kulisse (eine Laterne, die angezündet wird, statt Dornenranken) 🍌 bzw. 🖥️ je nach Bildart (Minispiel-Kulisse 1920 × 1080, WebP). Nach K3, weil die Ranken-Kulisse dort umgebaut wird.
   - Odila: Wer sie über `bergsee-einsiedelei` vor `ruinen-dohlen`/`horn-geschenk` besucht, bekommt das Gerücht `glocke` gleich dort, wo sie davon erzählt.
   - Die Texte der 24 behobenen Lücken hat der Auftraggeber noch nicht geprüft (liegt bei ihm).
+- [ ] **K11 · Doku-Abgleich: Systemdokumente, READMEs und Kommentare auf den Stand der ADRs bringen.** *Auftraggeber 2026-12-07:* „Einige deiner Informationen waren veraltet. Liegt das daran, dass wir veraltete Doku haben? Können wir das bereinigen?“ Kommt **vor K1**, weil jede Sitzung und jeder Unteragent für Block K diese Doku liest.
+  - Anlass: In der Abnahme-Runde am 2026-12-06/07 beschrieben `design/systeme/wettbewerbe.md`, die Kern-README und Kommentare noch Artklassen der Schau (seit ADR 0037 eine Schau je Liga), und eine Beobachtung (Akten im Aktenschrank) beschrieb eine Regel, die längst geändert war.
+  - Vorgehen je ADR ab 0030 (vor allem 0037 mit 14 Einzelpunkten, 0038–0044): Was das ADR streicht oder ändert, in `design/systeme/`, `design/oberflaeche/`, den Paket-READMEs (`packages/kern/src/spiel/README.md` u. a.), den `AGENTS.md` und den Code-Kommentaren suchen und nachziehen. Stichprobe vom 2026-12-07: Begriffe wie Artklasse, Ringregel, Schauvorbereitung, Brutpflege (als besonderer Tag), Übungstechnik, „Selbst trainieren“ stehen noch in Doku und Kommentaren; je Fund prüfen, ob er Gestrichenes meint oder noch gilt.
+  - Beobachtungen: alle Zeilen mit Status „offen“, „zur Abnahme“, „geplant“ gegen Code und Git-Log prüfen; was schon erledigt oder überholt ist, ins Archiv.
+  - Code-Reste gestrichener Mechaniken (Bezeichner, Texte, Ladecode für alte Felder) nicht hier, sondern mit K7 aufräumen; hier nur notieren.
+  - Damit es nicht wieder passiert: Im Skill `abschnitt-abschliessen` einen Schritt „Doku-Abgleich“ ergänzen (vom ADR des Abschnitts aus nach Gestrichenem suchen; Beobachtungen des Themas nachziehen).

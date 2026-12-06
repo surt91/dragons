@@ -79,3 +79,4 @@ Lose Ideen, die noch keinen festen Platz im Design haben. Was übernommen wird, 
 ## Aus der Aufräumrunde der Beobachtungen (2026-12-06)
 
 - **Mehr Quellen für Gerüchte:** Heute kommen Gerüchte aus Ausflugsszenen, Expeditionen (Kristallhöhlen) und der eisernen Truhe (Himmelsgletscher); der Entwurf nennt auch Briefe, Händler und Halter. Ein Gerücht wäre dort ein Ergebnisfeld mehr.
+- **Spielstart erweitern:** Markt mit Paaren und Ei, ein bis drei Gründer, Vorlagen als Code teilen, Weltsamen als Feld, Quelle „Gründung“ im Zuchtnotizbuch (der Spieler kennt den Genotyp seiner entworfenen Gründer), Hilfen und Ausgangslage je Grad.

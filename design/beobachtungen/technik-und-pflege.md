@@ -44,6 +44,7 @@ Code-Struktur, Spielstand und Migration, Prüfungen (Abschlussprüfung, Playwrig
 | Wildfang: Bindung 10, „nicht trainiert“ und Kennzeichen WF- stehen beim Händler (`markt.ts`) und bei der Expedition (`expedition.ts`) je im Code; der Zufallsstrom `wildfang:<id>` hängt nicht am Versuch (wiederholbare Wildfänge brächten dasselbe Tier) | Wartbarkeit Ausbau 2026-11-17 (aus drachenleben-und-abenteuer.md, 2026-12-06) | offen | vor einem zweiten Wildfang: eine Konstante `WILDFANG` in `daten/`, Strom je Versuch |
 | Die Erfahrung des Drachen für Expeditionen zählt Einträge im Lebensbuch (Expeditionen, Ausflüge); eine künftige Kappung des Lebensbuchs senkte die Chance still | Wartbarkeit Ausbau 2026-11-17 (aus drachenleben-und-abenteuer.md, 2026-12-06) | beobachten | bei einer Kappung des Lebensbuchs die Zählung mitnehmen (`LEBENSBUCH_ARCHIV` lässt `ausflug`/`expedition` unberührt) |
 | Szenen hinter einem Schlüssel: Vorrang ist jetzt ein Feld `vorrang` der Szene; „bekannt“ im Buch hängt weiter an `WERKBANK_SZENEN` (eine Menge in `abenteuerbuch.ts`) | Kern Bauabschnitt 2 2026-11-17 (aus drachenleben-und-abenteuer.md, 2026-12-06) | offen | bevor eine zweite Quelle bekannter Szenen kommt: Grund am `SzenenEintrag` |
+| `zeit.halte` enthält nur neue Anlässe: Ein unbestätigter Plan taucht beim nächsten Halt nicht mehr auf | App-Bericht Teil 1 (aus spielgefuehl-und-balancing.md, 2026-12-06) | beobachten | – |
 
 ## Leistung
 
@@ -75,6 +76,7 @@ Messung und Verfahren: [`werkzeuge/leistung/`](../../werkzeuge/leistung/README.m
 | Firefox (Kontrolle, 2026-11-15): Im Ei-Fenster des Lindwurms (`54e-lindwurm-ei`) war die Zeile „Potenzial · Knochenleuchte“ halb angeschnitten – am 2026-11-22 `schnittkante.ts` um Debounce-Fallback & ganzzahlige Schritte erweitert | Firefox-Lauf der Oberflächenprüfung 2026-11-15 | zur Abnahme | beim nächsten `--firefox`-Lauf (`54e-lindwurm-ei`) gegenprüfen |
 | Fertige Bilder überstehen einen Verlust des WebGL-Kontexts, solange es 2D-Leinwände und Bild-URLs sind (Papierfiguren, Sprites, `drachenbilder.ts`). Ob Chromium beschleunigte 2D-Leinwände bei einem echten Absturz des GPU-Prozesses leert (Ereignis `contextlost` an 2D-Kontexten), ist ungeprüft: `chrome://gpucrash` lässt sich aus Playwright nicht öffnen. Dann stünden leere Papierfiguren im Cache | Kontextverlust 2026-11-16 | beobachten | bei einem echten Absturz (Rechenserver, viele Worker) Bühne ansehen; sonst `contextlost` an den Leinwänden der Figuren abfangen und den Cache-Eintrag verwerfen |
 | Test- & Architektur-Absicherung (N2-Rest): `werkzeuge/` (Python) hat noch keine automatisierten Tests (Vitest-Architekturtest und `oberflaeche.svelte.ts`-Tests sind umgesetzt) | [Architektur-Review 2026-11-22](../reviews/2026-11-22-architektur-review.md) | beobachten | bei größeren Änderungen an `werkzeuge/` gezielte Python-Tests ergänzen |
+| Zwei Testschwellen gelockert: Podestkandidaten am ersten Festtag mindestens 50 % statt über 55 % | Nachbesserung (aus spielgefuehl-und-balancing.md, 2026-12-06) | beobachten | – |
 
 ## Dokumente und Repo
 

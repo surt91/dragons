@@ -18,7 +18,7 @@ Alles, was beobachtet oder verbessert werden muss, mit Status: Befunde aus Spiel
 
 **Status:**
 - **offen:** muss gemacht werden
-- **beobachten:** im Spieltest prüfen, ob es stört
+- **beobachten:** im Spieltest prüfen, ob es stört. Gilt bis zum nächsten Spieltest des Auftraggebers: Ist der Punkt dort nicht wieder aufgefallen, wandert er ins Archiv („im Spieltest JJJJ-MM-TT nicht aufgefallen“). Reine technische Notizen ohne Spielbezug gehören nach `technik-und-pflege.md`, nicht auf „beobachten“.
 - **geplant:** entschieden, hat einen Platz in Roadmap oder `stand.md`
 - **in Arbeit:** jemand ist dran
 - **zur Abnahme:** umgesetzt, wartet auf den Auftraggeber

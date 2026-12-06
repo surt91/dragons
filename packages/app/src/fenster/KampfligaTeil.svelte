@@ -1,7 +1,7 @@
 <!--
   Kampfliga am Anschlagbrett (ADR 0033, ADR 0034): Tabelle und Spielplan des laufenden Jahres in der gewählten Liga.
   Der Spielplan nennt je Spieltag Festtag, Ringregel und Gegner (mit Aushängeschild und Züchter) und dazwischen das
-  Kampfturnier in Woche 11 zur Meisterschaft (`turnierStatusImJahr`).
+  Kampfturnier zur Kampfmeisterschaft (`turnierStatusImJahr`).
 -->
 <script lang="ts">
   import {
@@ -24,7 +24,7 @@
     | { readonly art: 'spieltag'; readonly x: SpielplanEintrag }
     | { readonly art: 'turnier'; readonly woche: number; readonly name: string }
     | { readonly art: 'ruhetag'; readonly woche: number; readonly name: string };
-  /** Festtage neben dem Spielplan: das K.-o.-Kampfturnier in Woche 11 bzw. freie Festtage. */
+  /** Festtage neben dem Spielplan: das K.-o.-Kampfturnier zur Kampfmeisterschaft bzw. freie Festtage. */
   const sondertage = FESTTAGE.flatMap((f): readonly Zeile[] => {
     switch (f.kampf) {
       case 'spieltag': return [];

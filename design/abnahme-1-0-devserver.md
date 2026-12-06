@@ -33,7 +33,7 @@ Je Punkt: abhaken = abgenommen; sonst eine Zeile darunter, was nicht passt. Befu
 - [ ] **Zielschießen** *(wichtigster offener Spieltest-Punkt)* → [Zielschießen](http://localhost:5180/?demo=zielschiessen#/hof): Kreuz am Einschlag, Atemtakt, ein Ziel zur Zeit, verborgener Mauszeiger (schwimmt die Maus?). Sind Schwierigkeit, Vorhalten und direkte Punktewertung fair?
 - [ ] **Ringvorführung** → [Schau](http://localhost:5180/?demo=ausgebaut#/hof): Funktioniert die einheitliche Schau je Liga? Ist die Pause von 3 s mit Richterschild und Countdown zu kurz, richtig oder zu lang?
 - [ ] **Flug- & Bodenrennen** → [Flugrennen](http://localhost:5180/?demo=himmelsdrache#/hof) · [Bodenrennen](http://localhost:5180/?demo=lindwurm#/hof): Läuft die Parallaxe flüssig? Ist „hangauf/hangab“ lesbar, ist der Schrittmacher unterscheidbar? Passen Rennzeit-Wertung und Laufzeit-Spanne?
-- [ ] **Bänderkampf & K.-o.-Kampf** → [Kampfliga](http://localhost:5180/?demo=kampf#/hof) · [Turnier Woche 11](http://localhost:5180/?demo=turnier#/hof) · [Übungskampf](http://localhost:5180/?demo=kampf#/trainingsplatz):
+- [ ] **Bänderkampf & K.-o.-Kampf** → [Kampfliga](http://localhost:5180/?demo=kampf#/hof) · [Turnier zur Kampfmeisterschaft](http://localhost:5180/?demo=turnier#/hof) · [Übungskampf](http://localhost:5180/?demo=kampf#/trainingsplatz):
   - Liga: Sind die Zeichen ohne Zoom lesbar, auch beim kleinen Funkendrachen und beim Lindwurm? Helfen Kraftleiste und Lage-Schilder?
   - K.-o.: Lebenspunkte-Leiste, Streifschaden, Endhaltung, Blessuren nach eigenen Rest-LP.
   - Übungskampf: Umschalter der Kampfart und Wahl zwischen KI-Coach und zweitem Spieler.

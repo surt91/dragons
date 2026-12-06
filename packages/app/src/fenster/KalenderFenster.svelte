@@ -12,7 +12,7 @@
   import { oberflaeche } from '../lib/oberflaeche.svelte.ts';
   import { haltKurz, offeneHalte } from '../lib/halte.ts';
   import { anzahl, jahreszeitName } from '../lib/texte.ts';
-  import { festtagText } from '../lib/disziplinen.ts';
+  import { festtagText, meisterschaftName } from '../lib/disziplinen.ts';
 
   let { schliessen }: { schliessen: () => void } = $props();
   const s = $derived(spiel.stand);
@@ -41,7 +41,7 @@
     {#each festtage as f (f.id)}
       <li>
         <strong>{wann(f.woche)}</strong> (Woche {f.wocheImJahr}{f.jahr !== datum.jahr ? `, Jahr ${f.jahr}` : ''}): {f.name}
-        {#if f.meisterschaft && !f.name.includes('Meisterschaft')}<span class="abzeichen glut"><span aria-hidden="true">★</span> Meisterschaft</span>{/if}
+        {#if meisterschaftName(f)}<span class="abzeichen glut" data-meisterschaft={f.meisterschaft}><span aria-hidden="true">★</span> {meisterschaftName(f)}</span>{/if}
         <span class="klein leise">· {festtagText(f)}</span>
       </li>
     {/each}

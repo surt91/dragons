@@ -70,6 +70,11 @@ export function festtagText(f: Pick<Festtag, 'strecke' | 'zielbahn' | 'kampf'>):
   return DISZIPLINEN.map((d) => festtagArt(f, d)).join(', ');
 }
 
+/** Name der Meisterschaft an einem Festtag, etwa „Schaumeisterschaft“, oder `null` an einem gewöhnlichen Festtag. */
+export function meisterschaftName(f: Pick<Festtag, 'meisterschaft'>): string | null {
+  return f.meisterschaft ? DISZIPLIN[f.meisterschaft].meisterschaft : null;
+}
+
 /**
  * Erfahrung je Disziplin als Stufe (B6): „Rennen erfahren, Schau geübt“, stärkste zuerst; Disziplinen, in denen er noch
  * Neuling ist, fallen weg. Ganz ohne Erfahrung: „überall Neuling“.

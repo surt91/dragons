@@ -98,8 +98,8 @@ describe('Disziplinen: Texte je Disziplin (ADR 0018)', () => {
   });
 });
 
-describe('Anschlagbrett: Kampfturnier in Woche 11', () => {
-  it('das Kampf-Plakat der Meisterschaft in Woche 11 kündigt das Kampfturnier und den Erstrundengegner an', () => {
+describe('Anschlagbrett: Kampfturnier zur Kampfmeisterschaft', () => {
+  it('das Kampf-Plakat der Kampfmeisterschaft kündigt das Kampfturnier und den Erstrundengegner an', () => {
     const f11 = festtageImJahr(1).find((f) => f.veranstaltungen.some((v) => v.modus === 'turnier'))!;
     const s0 = bestaetigeZuwendung(neuesSpiel(23));
     const s: Spielstand = { ...s0, woche: f11.woche };

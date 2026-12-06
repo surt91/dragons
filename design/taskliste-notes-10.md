@@ -267,7 +267,7 @@ C10 ist zurückgestellt (Formate gemeinsam erarbeiten). C12: Epilog-Szene ja.*
   - **Trophäen:** neue Trophäen-Art im Kern (`TROPHAEEN_ARTEN`) samt Ausstellungsregeln im Trophäenzimmer.
     🍌 **Nano Banana:** drei Rennpokale (Dorf, Regional, Königlich) im Stil der Turnierpokale.
   - Bezug zu C2 (keine Schrittmacher in Proben): Die Darstellung „ohne Schrittmacher“ gemeinsam bauen.
-- [ ] **C9 · Meisterschaften über das Jahr verteilen (Nachtrag Auftraggeber 2026-12-03).** *Entscheidung: je Disziplin
+- [x] **C9 · Meisterschaften über das Jahr verteilen (Nachtrag Auftraggeber 2026-12-03).** *Entscheidung: je Disziplin
   eine Meisterschaft in einer anderen Jahreszeit, jeweils am zweiten Festtag der Jahreszeit:* **Schau im Frühling
   (W5, Blütenfest), Rennen im Sommer (W11), Zielschießen im Herbst (W17, Herbstmarkt), Kampf im Winter (W23,
   Wintersonnwende).** An diesen Tagen laufen die übrigen Disziplinen als normaler Festtag.
@@ -281,6 +281,10 @@ C10 ist zurückgestellt (Formate gemeinsam erarbeiten). C12: Epilog-Szene ja.*
     „bis zur nächsten Meisterschaft“ je Disziplin, Meisterpokal, Halte, Einladungstexte der vier Festtage.
   - **Balancing:** Langzeit-Probe; Titelverlauf, Preisgeld je Jahr und Turnier-Setzliste vergleichen.
   - **Doku:** neues ADR (ändert ADR 0013, 0034 und den Termin aus C8), `systeme/wettbewerbe.md`, Katalogtexte.
+  *Erledigt 2026-12-05 ([ADR 0041](entscheidungen/0041-meisterschaften-ueber-das-jahr.md)):* `FesttagDef.meisterschaft`
+  ist die Disziplin, Woche 11 heißt „Rosenfest“ und ist ein Kampfliga-Spieltag, das Kampfturnier läuft zur
+  Wintersonnwende nach allen sieben Spieltagen; Meistertitel je Disziplin ein Jahr; Anschlagbrett und Kalender nennen
+  die jeweilige Meisterschaft. Namen und Texte abzunehmen ([Beobachtungen](beobachtungen/wettbewerbe.md)).
 - [ ] **C10 · (zurückgestellt, Auftraggeber 2026-12-04: Konzepte gemeinsam erarbeiten) Besonderes Format für Schau- und Zielschieß-Meisterschaft (Nachtrag Auftraggeber 2026-12-03).**
   *Entscheidung: ja, Vorschlag im Task.* Wie Kampfturnier (K.-o., Lebenspunkte) und echtes Rennen (C8) sollen auch die
   Schau im Frühling und das Zielschießen im Herbst ein eigenes Meisterschafts-Format bekommen. Zuerst je zwei bis drei

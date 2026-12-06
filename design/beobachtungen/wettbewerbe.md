@@ -97,6 +97,16 @@ Disziplinen, Klassen, Lindwurm und Bodenrennen (ADR 0017), Zielschießen (ADR 00
 | Akten im Aktenschrank: „begegnet“ heißt wie bei den Briefen, das Gestüt des Rivalen stand in einem Feld mit einem eigenen Start. Weil fast jedes Feld sieben der acht Gestüte enthält, sind nach dem ersten Festtag meist alle fünf Rivalen bekannt; die leere Mappe sieht man vor allem im ersten Frühling | Zweig `kontor-arbeitswand` 2026-11-17 (ADR 0030) | zur Abnahme | falls die Akte erst mit dem Aushängeschild kommen soll: eigene Regel „seinem Aushängeschild begegnet“ (aus `rivalenBilanz`, `aushaengeschild: true`), dann aber getrennt von den Briefen |
 | Zeitungsausschnitte: Sieg eines Aushängeschilds (auch in Feldern ohne eigenen Start, aus dem Gegnerfeld), Abschied nach dem letzten Festtag, Vorstellung des Nachfolgers; je vier Wochen | Zweig `kontor-arbeitswand` 2026-11-17 (ADR 0030) | beobachten | Häufigkeit und Dauer in `PINNWAND` (`daten/pinnwand.ts`) |
 
+## Meisterschaften über das Jahr (ADR 0041)
+
+| Punkt | Quelle | Status | Idee |
+|---|---|---|---|
+| **Zur Abnahme:** Name „Rosenfest“ für den Festtag in Woche 11 (früher „Meisterschaft“); Namen „Schaumeisterschaft“, „Rennmeisterschaft“, „Schießmeisterschaft“, „Kampfmeisterschaft“ (`DISZIPLIN[d].meisterschaft`); Einladungstexte der vier Festtage („Es geht um die …meisterschaft.“) und der Halt „Blütenfest mit Schaumeisterschaft: Wer holt den Meistertitel?“ | C9 2026-12-05 | zur Abnahme | – |
+| Das Kampfturnier liegt jetzt in Woche 23, eine Woche vor Ehrung, Ligapokal und Jahresbrief (Woche 24); der Zeitungsausschnitt zum Turniersieger erscheint in Woche 24 neben der Ehrung. Möglicherweise zu viel auf einmal am Jahresende | C9 2026-12-05 | beobachten | im Spieltest ansehen; notfalls den Ausschnitt eine Woche später |
+| Langzeit-Probe vor/nach C9 (16 Seeds, 15 Jahre): Preisgeld und Ehrung je Jahr 4599 → 4469, Meisterschafts-Preisgeld je Jahr 714 → 728; Turnier-Teilnahmen je Lauf 8,2 → 9,1, eigener Setzplatz (Median) 3 → 4, Turnierplatz 5 → 5 – im Rauschen. Die Probe misst jetzt Meistersiege je Disziplin, Meisterschafts-Preisgeld und den eigenen Setzplatz im Turnier | C9 2026-12-05 | beobachten | – |
+| Anschlagbrett: Die Meisterschaft steht vorerst nur als Abzeichen über den Plakaten und auf dem Plakat ihrer Disziplin; Vorankündigung an den Festtagen davor und eigenes Plakat folgen mit C11 | C9 2026-12-05 | geplant | C11 |
+| Die Vorführstände `?trophaeen=viele` tragen Meisterschafts- und Turnierpokale mit der Woche der Meisterschaft im ersten Jahr, höchstens bis zur Woche vor dem Stand (so kann ein Kampfpokal vor Woche 23 liegen) | C9 2026-12-05 | beobachten | – |
+
 ## Kampf (ADR 0028)
 
 | Punkt | Quelle | Status | Idee |

@@ -70,10 +70,10 @@ Gleiche Regeln wie in der [Taskliste Notizen 10](taskliste-notes-10.md): Entsche
 
 - [x] **I1 · Bessere Tore im Flugrennen.** Die Tore sind heute im Canvas gezeichnete Wimpelstangen (`minispiele/rennen/zeichnen.ts`). Als gemalte Bildteile im Stil der Parallax-Ebenen umsetzen: Pfosten mit Wimpel, Zustand durchflogen oder verfehlt. 🍌 oder 🖥️ je nach Probe, freigestellt. Abstimmen mit C8 (echtes Rennen mit Feld).
   *Erledigt 2026-12-06:* 3 deckungsgleiche gemalte Wimpelpfosten im Papiertheater-Stil (`minispiele/flug-tor-offen`, `flug-tor-durch`, `flug-tor-verfehlt`, je 5 KB via `schaustuecke.py`) in `minispiele/rennen/zeichnen.ts` eingebunden (oberer & gespiegelter unterer Pfosten, Zustandswechsel beim Durchflug/Verfehlen, leichter Wind-Schwung).
-- [ ] **I2 · Brainstorming: Bodenrennen ohne Tore.** *Auftraggeber 2026-12-04: andere Mechanik ohne Tore, noch zu brainstormen.* Mit dem Auftraggeber besprechen, dann ein ADR. Ideen als Gesprächsgrundlage:
-  - (a) Trittsicherheit im Takt auf wechselndem Untergrund (Geröll, Matsch, Fels)
-  - (b) Linienwahl auf zwei bis drei Spuren am Hang mit Hindernissen
-  - (c) Kräfte einteilen: Sprint gegen Ausdauer, hangauf und hangab
-  - (d) Sprünge über Gräben und Felsstufen im richtigen Moment
-
-  Zusammen mit C8 denken, damit Alltagsrennen und Meisterschaftsrennen dieselbe Grundmechanik haben.
+- [x] **I2 · Brainstorming: Bodenrennen ohne Tore.** *Auftraggeber 2026-12-04: andere Mechanik ohne Tore, noch zu brainstormen.* Mit dem Auftraggeber besprechen, dann ein ADR.
+  *Erledigt 2026-12-06:* Besprochen und als [ADR 0044](entscheidungen/0044-bodenrennen-ohne-tore.md) festgehalten (Linienwahl am Hang mit 4 Gelände-Elementen, Öffnung für Vierbeiner & Rivalen-Felder, voll gemalte Kulisse). Umsetzung siehe I3.
+- [ ] **I3 · Umsetzung: Bodenrennen ohne Tore (ADR 0044).** 🖥️
+  - **Kern (`rennlauf`, `daten/minispiele.ts`, `daten/wettbewerb.ts`):** Boden-Strecken mit durchgängiger Gasse und 4 Gelände-Elementen (Felsbrocken mit kurzem Stolperer, loses Geröll mit Panzerungs-Dämpfung, feste Felsplatten mit Tempo-Plus, Sonnensteine); keine Tor-Strafzeiten; deterministische Gegner-Piloten und Bezugsläufe für Zeitrennen, Meisterschafts-Feldrennen (ADR 0042) und Abenteuer-Proben.
+  - **Zulassung & Felder:** `darfInRennklasse` über das Aussehen für Vierbeiner + flugunfähige Drachen (Lindwurm, Glutdrache, Funkendrache + flugunfähige Hybriden; ohne Wyvern & Himmelsdrache); Meistertechniken (`sogflug` / `langerAtem`) daran anpassen; Rivalen-Felder ab Dorfliga (Glut-/Funkendrachen) plus Lindwurm-Gastgestüte in den höheren Ligen.
+  - **Optik (🖥️ Bildserver):** Neue kachelbare Parallax-Ebenen für den Geröllhang sowie freigestellte Gelände-Sprites (Felsbrocken, Geröll, Felsplatten, Sonnensteine) im Papiertheater-Stil.
+  - **App & Prüfung:** Darstellung, Auswertung (gestreifte Brocken / Felsplatten statt verpasster Tore), Texte/Katalog, Tests (`npm test`, `npm run typecheck`), Sichtprüfung (Zeitrennen & Feldrennen) und Balancing-Check per Langzeit-Probe.

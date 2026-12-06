@@ -251,8 +251,8 @@
   "ausfluege/koehlerin-kaestchen": {
     "datei": "ausfluege/koehlerin-kaestchen.webp",
     "art": "hintergrund",
-    "breite": 960,
-    "hoehe": 640,
+    "breite": 1500,
+    "hoehe": 1000,
     "vorladen": "bedarf"
   },
   "ausfluege/koehlerin-meiler": {
@@ -272,8 +272,8 @@
   "ausfluege/krone-nebel": {
     "datei": "ausfluege/krone-nebel.webp",
     "art": "hintergrund",
-    "breite": 960,
-    "hoehe": 640,
+    "breite": 1500,
+    "hoehe": 1000,
     "vorladen": "bedarf"
   },
   "ausfluege/krone-steinkreis": {
@@ -314,8 +314,8 @@
   "ausfluege/laterne-heimweg": {
     "datei": "ausfluege/laterne-heimweg.webp",
     "art": "hintergrund",
-    "breite": 960,
-    "hoehe": 640,
+    "breite": 1500,
+    "hoehe": 1000,
     "vorladen": "bedarf"
   },
   "ausfluege/laterne-klippe": {
@@ -454,8 +454,8 @@
   "ausfluege/netzdieb-klippe": {
     "datei": "ausfluege/netzdieb-klippe.webp",
     "art": "hintergrund",
-    "breite": 960,
-    "hoehe": 640,
+    "breite": 1500,
+    "hoehe": 1000,
     "vorladen": "bedarf"
   },
   "ausfluege/netzdieb-steg": {
@@ -503,8 +503,8 @@
   "ausfluege/post-poststube": {
     "datei": "ausfluege/post-poststube.webp",
     "art": "hintergrund",
-    "breite": 960,
-    "hoehe": 640,
+    "breite": 1500,
+    "hoehe": 1000,
     "vorladen": "bedarf"
   },
   "ausfluege/post-sennhuette": {
@@ -524,8 +524,8 @@
   "ausfluege/reiter-helm": {
     "datei": "ausfluege/reiter-helm.webp",
     "art": "hintergrund",
-    "breite": 960,
-    "hoehe": 640,
+    "breite": 1500,
+    "hoehe": 1000,
     "vorladen": "bedarf"
   },
   "ausfluege/reiter-keller": {
@@ -643,8 +643,8 @@
   "ausfluege/stern-abend": {
     "datei": "ausfluege/stern-abend.webp",
     "art": "hintergrund",
-    "breite": 960,
-    "hoehe": 640,
+    "breite": 1500,
+    "hoehe": 1000,
     "vorladen": "bedarf"
   },
   "ausfluege/stern-geruecht": {
@@ -734,8 +734,8 @@
   "ausfluege/wrack-kompass": {
     "datei": "ausfluege/wrack-kompass.webp",
     "art": "hintergrund",
-    "breite": 960,
-    "hoehe": 640,
+    "breite": 1500,
+    "hoehe": 1000,
     "vorladen": "bedarf"
   },
   "ausfluege/wrack-sandbank": {
@@ -4771,96 +4771,96 @@
   "minispiele/kulisse-bodenrennen": {
     "datei": "minispiele/kulisse-bodenrennen.webp",
     "art": "hintergrund",
-    "breite": 1280,
-    "hoehe": 720,
+    "breite": 1920,
+    "hoehe": 1080,
     "quelle": "nano-banana: phase-6-feinschliff",
     "vorladen": "bedarf"
   },
   "minispiele/kulisse-kampf": {
     "datei": "minispiele/kulisse-kampf.webp",
     "art": "hintergrund",
-    "breite": 1280,
-    "hoehe": 720,
+    "breite": 1920,
+    "hoehe": 1080,
     "quelle": "nano-banana: phase-6-feinschliff",
     "vorladen": "bedarf"
   },
   "minispiele/kulisse-probe-brandung": {
     "datei": "minispiele/kulisse-probe-brandung.webp",
     "art": "hintergrund",
-    "breite": 1280,
-    "hoehe": 720,
+    "breite": 1920,
+    "hoehe": 1080,
     "quelle": "Nano Banana: v1.0-abrundung",
     "vorladen": "bedarf"
   },
   "minispiele/kulisse-probe-firn": {
     "datei": "minispiele/kulisse-probe-firn.webp",
     "art": "hintergrund",
-    "breite": 1280,
-    "hoehe": 720,
+    "breite": 1920,
+    "hoehe": 1080,
     "quelle": "Nano Banana: v1.0-abrundung",
     "vorladen": "bedarf"
   },
   "minispiele/kulisse-probe-gruft": {
     "datei": "minispiele/kulisse-probe-gruft.webp",
     "art": "hintergrund",
-    "breite": 1280,
-    "hoehe": 720,
+    "breite": 1920,
+    "hoehe": 1080,
     "quelle": "Nano Banana: v1.0-abrundung",
     "vorladen": "bedarf"
   },
   "minispiele/kulisse-probe-ranken": {
     "datei": "minispiele/kulisse-probe-ranken.webp",
     "art": "hintergrund",
-    "breite": 1280,
-    "hoehe": 720,
+    "breite": 1920,
+    "hoehe": 1080,
     "quelle": "nano-banana: phase-6-feinschliff",
     "vorladen": "bedarf"
   },
   "minispiele/kulisse-probe-schlucht": {
     "datei": "minispiele/kulisse-probe-schlucht.webp",
     "art": "hintergrund",
-    "breite": 1280,
-    "hoehe": 720,
+    "breite": 1920,
+    "hoehe": 1080,
     "quelle": "nano-banana: phase-6-feinschliff",
     "vorladen": "bedarf"
   },
   "minispiele/kulisse-probe-steinkreis": {
     "datei": "minispiele/kulisse-probe-steinkreis.webp",
     "art": "hintergrund",
-    "breite": 1280,
-    "hoehe": 720,
+    "breite": 1920,
+    "hoehe": 1080,
     "quelle": "Nano Banana: v1.0-abrundung",
     "vorladen": "bedarf"
   },
   "minispiele/kulisse-schau": {
     "datei": "minispiele/kulisse-schau.webp",
     "art": "hintergrund",
-    "breite": 1280,
-    "hoehe": 720,
+    "breite": 1920,
+    "hoehe": 1080,
     "quelle": "nano-banana: phase-6-feinschliff",
     "vorladen": "bedarf"
   },
   "minispiele/kulisse-zielschiessen-kruege": {
     "datei": "minispiele/kulisse-zielschiessen-kruege.webp",
     "art": "hintergrund",
-    "breite": 1280,
-    "hoehe": 720,
+    "breite": 1920,
+    "hoehe": 1080,
     "quelle": "Nano Banana: v1.0-abrundung",
     "vorladen": "bedarf"
   },
   "minispiele/kulisse-zielschiessen-scheiben": {
     "datei": "minispiele/kulisse-zielschiessen-scheiben.webp",
     "art": "hintergrund",
-    "breite": 1280,
-    "hoehe": 720,
+    "breite": 1920,
+    "hoehe": 1080,
     "quelle": "Nano Banana: v1.0-abrundung",
     "vorladen": "bedarf"
   },
   "minispiele/kulisse-zielschiessen-weite": {
     "datei": "minispiele/kulisse-zielschiessen-weite.webp",
     "art": "hintergrund",
-    "breite": 1280,
-    "hoehe": 720,
+    "breite": 1920,
+    "hoehe": 1080,
     "quelle": "Nano Banana: v1.0-abrundung",
     "vorladen": "bedarf"
   },

@@ -47,7 +47,10 @@ const GEGENSTAENDE_STALL = {
   buerste: { x: 119, y: 409, b: 76, h: 50 },
   ball: { x: 472, y: 865, b: 82, h: 79 },
   lebensbuch: { x: 1407, y: 867, b: 64, h: 53 },
-  hort: { x: 1185, y: 856, b: 132, h: 82 },
+  // Hort in der hinteren linken Ecke (in situ, insitu.py `box-hort-1..3`, D2): wächst deutlich je Stufe
+  'hort-1': { x: 259, y: 630, b: 130, h: 88 },
+  'hort-2': { x: 360, y: 658, b: 257, h: 156 },
+  'hort-3': { x: 204, y: 676, b: 411, h: 243 },
 } as const;
 
 export const BOX_STALL: Variante = {
@@ -90,7 +93,10 @@ const GEGENSTAENDE_WIESE = {
   buerste: { x: 290, y: 377, b: 76, h: 50 },
   ball: { x: 470, y: 872, b: 82, h: 79 },
   lebensbuch: { x: 1330, y: 862, b: 64, h: 53 },
-  hort: { x: 1140, y: 858, b: 132, h: 82 },
+  // Hort in der hinteren linken Ecke des Unterstands (in situ, insitu.py `box-wiese-hort-1..3`, D2)
+  'hort-1': { x: 418, y: 593, b: 128, h: 84 },
+  'hort-2': { x: 390, y: 625, b: 250, h: 153 },
+  'hort-3': { x: 368, y: 652, b: 394, h: 230 },
 } as const;
 
 export const BOX_WIESE: Variante = {

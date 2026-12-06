@@ -783,6 +783,51 @@ AUFTRAEGE: dict[str, dict] = {
                  "was": "a round nest of straw", "kurz": "nest",
                  "desc": ("a big round, shallow nest of woven straw and twigs lying on the floor, its rim raised all "
                           "around and the hollow inside lined with soft hay; one looks a little into it from above.")},
+    # Hort in der hinteren linken Ecke der Box (D2, 2026-12-06): wächst über drei Stufen deutlich; Magenta-Schlüssel,
+    # damit grünes Glas, Glaskugeln und Gras nicht durchlöchert werden.
+    **{f"box-hort-{s}": {"hg": "box/box-stall", "rahmen": r, "zoom": z, "raum": _BOX, "schluessel": "magenta",
+                         "was": "a dragon's hoard of collected keepsakes in the back-left corner",
+                         "kurz": "pile of collected keepsakes and treasures",
+                         "desc": d + " Nestled tightly into the back-left corner against the wooden back wall and left "
+                                     "side wall, resting on the straw floor, seen from the same angle as the box."
+                                     + KEIN_TEXT}
+       for s, r, z, d in (
+        (1, (210, 530, 360, 640), 2.0,
+         "a small neat cluster of four or five dragon keepsakes gathered together: a pale clear quartz crystal, "
+         "a pearly sea shell, an old brass coin, a smooth piece of green river glass and a soft owl feather."),
+        (2, (165, 485, 435, 665), 1.6,
+         "a medium-sized low mound of a dragon's collected keepsakes neatly heaped together: several clear quartz "
+         "crystals, pearly sea shells, a green glass fishing float, old brass coins, a small corked glass bottle with "
+         "a rolled note inside, tarnished green copper pieces, feathers and a rolled parchment drawing."),
+        (3, (120, 440, 520, 695), 1.4,
+         "a large, rich, impressive dragon's hoard mound filling the back-left corner generously: a broad heaped pile "
+         "of gleaming quartz crystals, green glass floats, luminous sea shells, old dragon coins, brass pins and "
+         "trinkets, verdigris copper fragments, large iridescent dragon scales, glass bottles, feathers, candle stubs "
+         "and rolled parchment sketches stacked up against the corner walls."),
+    )},
+    **{f"box-wiese-hort-{s}": {"hg": "box/box-wiese", "rahmen": r, "zoom": z,
+                               "raum": "an open wooden pasture shelter in a green meadow with a wooden back wall and "
+                                       "left side wall, grass floor inside",
+                               "schluessel": "magenta",
+                               "was": "a dragon's hoard of collected keepsakes in the back-left corner of the shelter",
+                               "kurz": "pile of collected keepsakes and treasures",
+                               "desc": d + " Nestled tightly into the back-left corner of the wooden shelter against "
+                                           "the back wall and left side wall, resting on the ground inside the "
+                                           "shelter, seen from the same angle." + KEIN_TEXT}
+       for s, r, z, d in (
+        (1, (675, 500, 815, 595), 2.0,
+         "a small neat cluster of four or five dragon keepsakes gathered together: a pale clear quartz crystal, "
+         "a pearly sea shell, an old brass coin, a smooth piece of green river glass and a soft owl feather."),
+        (2, (635, 465, 885, 625), 1.6,
+         "a medium-sized low mound of a dragon's collected keepsakes neatly heaped together: several clear quartz "
+         "crystals, pearly sea shells, a green glass fishing float, old brass coins, a small corked glass bottle with "
+         "a rolled note inside, tarnished green copper pieces, feathers and a rolled parchment drawing."),
+        (3, (590, 425, 965, 660), 1.4,
+         "a large, rich, impressive dragon's hoard mound filling the back-left corner generously: a broad heaped pile "
+         "of gleaming quartz crystals, green glass floats, luminous sea shells, old dragon coins, brass pins and "
+         "trinkets, verdigris copper fragments, large iridescent dragon scales, glass bottles, feathers, candle stubs "
+         "and rolled parchment sketches stacked up against the corner walls."),
+    )},
     # ---- Übersicht (hof-sommer, 344 px linke Seitenreserve → Bildpixel = Kern-x + 344; Kartenmaßstab, Drachen stehen
     # 2,2-fach vergrößert, ein Glutdrache ≈ 105 px): die Ställe mit einem Tor, das höher ist als ein Drache auf der
     # Übersicht (≥ 110 px), am Anker stall-<stufe> (Kern-Fuß x 1029, y 613)

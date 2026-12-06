@@ -780,6 +780,186 @@
     "hoehe": 900,
     "quelle": "werkzeuge/comfyui/qwen.py: box-wiese-winter s12"
   },
+  "box/hort-1": {
+    "datei": "box/hort-1.webp",
+    "art": "sprite",
+    "breite": 259,
+    "hoehe": 175,
+    "fuss": [
+      0.2705,
+      1.0
+    ],
+    "stand": [
+      0.0734,
+      0.7606
+    ],
+    "schwerpunkt": [
+      0.4415,
+      0.5238
+    ],
+    "quelle": "werkzeuge/raeume/insitu.py: box-hort-1 s4",
+    "schattenVersatz": [
+      -7,
+      -4
+    ],
+    "schatten": "box/hort-1-schatten"
+  },
+  "box/hort-1-schatten": {
+    "datei": "box/hort-1-schatten.webp",
+    "art": "schatten",
+    "breite": 279,
+    "hoehe": 194
+  },
+  "box/hort-2": {
+    "datei": "box/hort-2.webp",
+    "art": "sprite",
+    "breite": 411,
+    "hoehe": 250,
+    "fuss": [
+      0.6879,
+      1.0
+    ],
+    "stand": [
+      0.017,
+      0.8564
+    ],
+    "schwerpunkt": [
+      0.4718,
+      0.5678
+    ],
+    "quelle": "werkzeuge/raeume/insitu.py: box-hort-2 s4",
+    "schattenVersatz": [
+      -6,
+      -3
+    ],
+    "schatten": "box/hort-2-schatten"
+  },
+  "box/hort-2-schatten": {
+    "datei": "box/hort-2-schatten.webp",
+    "art": "schatten",
+    "breite": 426,
+    "hoehe": 274
+  },
+  "box/hort-3": {
+    "datei": "box/hort-3.webp",
+    "art": "sprite",
+    "breite": 575,
+    "hoehe": 340,
+    "fuss": [
+      0.2489,
+      0.9971
+    ],
+    "stand": [
+      0.0,
+      0.8626
+    ],
+    "schwerpunkt": [
+      0.4929,
+      0.5911
+    ],
+    "quelle": "werkzeuge/raeume/insitu.py: box-hort-3 s5",
+    "schattenVersatz": [
+      -4,
+      -2
+    ],
+    "schatten": "box/hort-3-schatten"
+  },
+  "box/hort-3-schatten": {
+    "datei": "box/hort-3-schatten.webp",
+    "art": "schatten",
+    "breite": 588,
+    "hoehe": 372
+  },
+  "box/wiese-hort-1": {
+    "datei": "box/wiese-hort-1.webp",
+    "art": "sprite",
+    "breite": 257,
+    "hoehe": 169,
+    "fuss": [
+      0.5739,
+      0.9941
+    ],
+    "stand": [
+      0.0545,
+      0.8288
+    ],
+    "schwerpunkt": [
+      0.437,
+      0.5527
+    ],
+    "quelle": "werkzeuge/raeume/insitu.py: box-wiese-hort-1 s4",
+    "schattenVersatz": [
+      -7,
+      -4
+    ],
+    "schatten": "box/wiese-hort-1-schatten"
+  },
+  "box/wiese-hort-1-schatten": {
+    "datei": "box/wiese-hort-1-schatten.webp",
+    "art": "schatten",
+    "breite": 276,
+    "hoehe": 187
+  },
+  "box/wiese-hort-2": {
+    "datei": "box/wiese-hort-2.webp",
+    "art": "sprite",
+    "breite": 400,
+    "hoehe": 245,
+    "fuss": [
+      0.375,
+      1.0
+    ],
+    "stand": [
+      0.025,
+      0.8125
+    ],
+    "schwerpunkt": [
+      0.4637,
+      0.5874
+    ],
+    "quelle": "werkzeuge/raeume/insitu.py: box-wiese-hort-2 s5",
+    "schattenVersatz": [
+      -6,
+      -3
+    ],
+    "schatten": "box/wiese-hort-2-schatten"
+  },
+  "box/wiese-hort-2-schatten": {
+    "datei": "box/wiese-hort-2-schatten.webp",
+    "art": "schatten",
+    "breite": 416,
+    "hoehe": 268
+  },
+  "box/wiese-hort-3": {
+    "datei": "box/wiese-hort-3.webp",
+    "art": "sprite",
+    "breite": 552,
+    "hoehe": 322,
+    "fuss": [
+      0.3401,
+      1.0
+    ],
+    "stand": [
+      0.0127,
+      0.8949
+    ],
+    "schwerpunkt": [
+      0.4586,
+      0.5967
+    ],
+    "quelle": "werkzeuge/raeume/insitu.py: box-wiese-hort-3 s5",
+    "schattenVersatz": [
+      -5,
+      -2
+    ],
+    "schatten": "box/wiese-hort-3-schatten"
+  },
+  "box/wiese-hort-3-schatten": {
+    "datei": "box/wiese-hort-3-schatten.webp",
+    "art": "schatten",
+    "breite": 565,
+    "hoehe": 354
+  },
   "bruthaus/bruthaus-1": {
     "datei": "bruthaus/bruthaus-1.webp",
     "art": "hintergrund",
@@ -2754,11 +2934,11 @@
     "hoehe": 534,
     "fuss": [
       0.5,
-      1.0
+      0.9457
     ],
     "stand": [
-      0.15,
-      0.85
+      0.0439,
+      0.9576
     ],
     "schwerpunkt": [
       0.5,
@@ -2773,11 +2953,11 @@
     "hoehe": 534,
     "fuss": [
       0.5,
-      1.0
+      0.9457
     ],
     "stand": [
-      0.15,
-      0.85
+      0.0439,
+      0.9576
     ],
     "schwerpunkt": [
       0.5,
@@ -2970,11 +3150,11 @@
       0.4771
     ],
     "quelle": "werkzeuge/raeume/insitu.py: kontor-tuer-trophaeenzimmer s10",
-    "schatten": "kontor/tuer-trophaeenzimmer-schatten",
     "schattenVersatz": [
       -2,
       -3
-    ]
+    ],
+    "schatten": "kontor/tuer-trophaeenzimmer-schatten"
   },
   "kontor/tuer-trophaeenzimmer-schatten": {
     "datei": "kontor/tuer-trophaeenzimmer-schatten.webp",
@@ -3116,12 +3296,12 @@
       0.5314,
       0.519
     ],
-    "schatten": "labor/anatomin-schatten",
     "quelle": "Nano Banana: v1.0-augenhoehe",
     "schattenVersatz": [
       -4,
       -5
-    ]
+    ],
+    "schatten": "labor/anatomin-schatten"
   },
   "labor/anatomin-schatten": {
     "datei": "labor/anatomin-schatten.webp",
@@ -3207,11 +3387,11 @@
       0.4921
     ],
     "quelle": "Nano Banana: v1.0-augenhoehe",
-    "schatten": "labor/farbkundler-schatten",
     "schattenVersatz": [
       -5,
       -4
-    ]
+    ],
+    "schatten": "labor/farbkundler-schatten"
   },
   "labor/farbkundler-schatten": {
     "datei": "labor/farbkundler-schatten.webp",
@@ -3540,15 +3720,15 @@
     "breite": 936,
     "hoehe": 588,
     "fuss": [
-      0.5,
-      1.0
+      0.5272,
+      0.9507
     ],
     "stand": [
-      0.1,
-      0.9
+      0.0321,
+      1.0
     ],
     "schwerpunkt": [
-      0.5,
+      0.5159,
       0.5
     ],
     "quelle": "werkzeuge/comfyui/qwen.py: labor-werkbank-1 s4 (in situ unter Schornstein)"
@@ -3559,15 +3739,15 @@
     "breite": 936,
     "hoehe": 588,
     "fuss": [
-      0.5,
-      1.0
+      0.5272,
+      0.9507
     ],
     "stand": [
-      0.1,
-      0.9
+      0.0321,
+      1.0
     ],
     "schwerpunkt": [
-      0.5,
+      0.5159,
       0.5
     ],
     "quelle": "werkzeuge/comfyui/qwen.py: labor-werkbank-2 s4 (in situ unter Schornstein)"
@@ -3579,11 +3759,11 @@
     "hoehe": 525,
     "fuss": [
       0.5,
-      1.0
+      0.9448
     ],
     "stand": [
-      0.1,
-      0.9
+      0.0357,
+      0.9655
     ],
     "schwerpunkt": [
       0.5,
@@ -3620,35 +3800,71 @@
   },
   "minispiele/flug-berge-fern": {
     "datei": "minispiele/flug-berge-fern.webp",
-    "art": "hintergrund",
+    "art": "sprite",
     "breite": 1920,
     "hoehe": 320,
-    "vorladen": "bedarf",
-    "quelle": "werkzeuge/comfyui/qwen.py: flug-berge-fern s22/s32 (nahtlos kachelbar)"
+    "fuss": [
+      0.4997,
+      1.0
+    ],
+    "stand": [
+      0.0,
+      1.0
+    ],
+    "schwerpunkt": [
+      0.4943,
+      0.6239
+    ],
+    "quelle": "werkzeuge/comfyui/qwen.py: flug-berge-fern s22/s32 (nahtlos kachelbar)",
+    "vorladen": "bedarf"
   },
   "minispiele/flug-himmel": {
     "datei": "minispiele/flug-himmel.webp",
     "art": "hintergrund",
     "breite": 1280,
     "hoehe": 720,
-    "vorladen": "bedarf",
-    "quelle": "werkzeuge/comfyui/qwen.py: flug-himmel s21/s31 (nahtlos kachelbar)"
+    "quelle": "werkzeuge/comfyui/qwen.py: flug-himmel s21/s31 (nahtlos kachelbar)",
+    "vorladen": "bedarf"
   },
   "minispiele/flug-huegel-mittel": {
     "datei": "minispiele/flug-huegel-mittel.webp",
-    "art": "hintergrund",
+    "art": "sprite",
     "breite": 1920,
     "hoehe": 260,
-    "vorladen": "bedarf",
-    "quelle": "werkzeuge/comfyui/qwen.py: flug-huegel-mittel s23/s33 (nahtlos kachelbar)"
+    "fuss": [
+      0.4997,
+      1.0
+    ],
+    "stand": [
+      0.0,
+      1.0
+    ],
+    "schwerpunkt": [
+      0.4969,
+      0.609
+    ],
+    "quelle": "werkzeuge/comfyui/qwen.py: flug-huegel-mittel s23/s33 (nahtlos kachelbar)",
+    "vorladen": "bedarf"
   },
   "minispiele/flug-wiese-nah": {
     "datei": "minispiele/flug-wiese-nah.webp",
-    "art": "hintergrund",
+    "art": "sprite",
     "breite": 1920,
     "hoehe": 160,
-    "vorladen": "bedarf",
-    "quelle": "werkzeuge/comfyui/qwen.py: flug-wiese-nah s24/s34 (nahtlos kachelbar)"
+    "fuss": [
+      0.4997,
+      1.0
+    ],
+    "stand": [
+      0.0,
+      1.0
+    ],
+    "schwerpunkt": [
+      0.4935,
+      0.6576
+    ],
+    "quelle": "werkzeuge/comfyui/qwen.py: flug-wiese-nah s24/s34 (nahtlos kachelbar)",
+    "vorladen": "bedarf"
   },
   "minispiele/kulisse-bodenrennen": {
     "datei": "minispiele/kulisse-bodenrennen.webp",
@@ -3873,16 +4089,16 @@
     "breite": 451,
     "hoehe": 600,
     "fuss": [
-      0.4643,
+      0.5394,
       0.9967
     ],
     "stand": [
-      0.2749,
-      0.6142
+      0.133,
+      0.8603
     ],
     "schwerpunkt": [
-      0.4805,
-      0.5572
+      0.4803,
+      0.557
     ],
     "quelle": "Nano Banana: v1.0-portraet"
   },
@@ -4013,16 +4229,16 @@
     "breite": 429,
     "hoehe": 600,
     "fuss": [
-      0.4275,
-      0.9967
+      0.4457,
+      0.9933
     ],
     "stand": [
-      0.2214,
-      0.6061
+      0.0117,
+      0.8392
     ],
     "schwerpunkt": [
-      0.458,
-      0.5823
+      0.4581,
+      0.5825
     ],
     "quelle": "Nano Banana: v1.0-portraet"
   },
@@ -4077,16 +4293,16 @@
     "breite": 453,
     "hoehe": 600,
     "fuss": [
-      0.5164,
-      0.9967
+      0.5905,
+      0.995
     ],
     "stand": [
-      0.2892,
-      0.7461
+      0.0883,
+      0.9382
     ],
     "schwerpunkt": [
-      0.4866,
-      0.5608
+      0.4869,
+      0.5607
     ],
     "quelle": "Nano Banana: v1.0-portraet"
   },
@@ -4096,16 +4312,16 @@
     "breite": 498,
     "hoehe": 600,
     "fuss": [
-      0.5284,
+      0.5244,
       0.9967
     ],
     "stand": [
-      0.1988,
-      0.7349
+      0.1285,
+      0.9197
     ],
     "schwerpunkt": [
-      0.4981,
-      0.5785
+      0.498,
+      0.5787
     ],
     "quelle": "Nano Banana: v1.0-portraet"
   },
@@ -4129,16 +4345,16 @@
     "breite": 491,
     "hoehe": 600,
     "fuss": [
-      0.4676,
+      0.5447,
       0.9967
     ],
     "stand": [
-      0.2342,
-      0.6232
+      0.0631,
+      0.8635
     ],
     "schwerpunkt": [
-      0.4807,
-      0.5366
+      0.4782,
+      0.536
     ],
     "quelle": "Nano Banana: v1.0-portraet"
   },
@@ -4231,96 +4447,6 @@
     "art": "schatten",
     "breite": 255,
     "hoehe": 181
-  },
-  "requisiten/hort-1": {
-    "datei": "requisiten/hort-1.webp",
-    "art": "sprite",
-    "breite": 300,
-    "hoehe": 240,
-    "fuss": [
-      0.17,
-      0.9958
-    ],
-    "stand": [
-      0.02,
-      0.8733
-    ],
-    "schwerpunkt": [
-      0.472,
-      0.5706
-    ],
-    "schatten": "requisiten/hort-1-schatten",
-    "quelle": "Nano Banana: v1.0-hort",
-    "schattenVersatz": [
-      -10,
-      -6
-    ]
-  },
-  "requisiten/hort-1-schatten": {
-    "datei": "requisiten/hort-1-schatten.webp",
-    "art": "schatten",
-    "breite": 323,
-    "hoehe": 266
-  },
-  "requisiten/hort-2": {
-    "datei": "requisiten/hort-2.webp",
-    "art": "sprite",
-    "breite": 300,
-    "hoehe": 237,
-    "fuss": [
-      0.5707,
-      0.9958
-    ],
-    "stand": [
-      0.0467,
-      0.9933
-    ],
-    "schwerpunkt": [
-      0.4887,
-      0.5757
-    ],
-    "schatten": "requisiten/hort-2-schatten",
-    "quelle": "Nano Banana: v1.0-hort",
-    "schattenVersatz": [
-      -10,
-      -6
-    ]
-  },
-  "requisiten/hort-2-schatten": {
-    "datei": "requisiten/hort-2-schatten.webp",
-    "art": "schatten",
-    "breite": 327,
-    "hoehe": 262
-  },
-  "requisiten/hort-3": {
-    "datei": "requisiten/hort-3.webp",
-    "art": "sprite",
-    "breite": 300,
-    "hoehe": 254,
-    "fuss": [
-      0.555,
-      0.9961
-    ],
-    "stand": [
-      0.0867,
-      0.9133
-    ],
-    "schwerpunkt": [
-      0.5284,
-      0.5553
-    ],
-    "schatten": "requisiten/hort-3-schatten",
-    "quelle": "Nano Banana: v1.0-hort",
-    "schattenVersatz": [
-      -10,
-      -7
-    ]
-  },
-  "requisiten/hort-3-schatten": {
-    "datei": "requisiten/hort-3-schatten.webp",
-    "art": "schatten",
-    "breite": 328,
-    "hoehe": 283
   },
   "requisiten/lebensbuch": {
     "datei": "requisiten/lebensbuch.webp",
@@ -5526,11 +5652,11 @@
       0.411
     ],
     "quelle": "werkzeuge/raeume/insitu.py: tp-trainingstafel s6",
-    "schatten": "trainingsplatz/trainingstafel-schatten",
     "schattenVersatz": [
       -5,
       -3
-    ]
+    ],
+    "schatten": "trainingsplatz/trainingstafel-schatten"
   },
   "trainingsplatz/trainingstafel-schatten": {
     "datei": "trainingsplatz/trainingstafel-schatten.webp",
@@ -6626,11 +6752,11 @@
       0.4052
     ],
     "quelle": "image-generator (Nano Banana): rennpokal-dorf",
-    "schatten": "trophaeenzimmer/trophaee-rennpokal-dorf-schatten",
     "schattenVersatz": [
       -19,
       -12
-    ]
+    ],
+    "schatten": "trophaeenzimmer/trophaee-rennpokal-dorf-schatten"
   },
   "trophaeenzimmer/trophaee-rennpokal-dorf-schatten": {
     "datei": "trophaeenzimmer/trophaee-rennpokal-dorf-schatten.webp",
@@ -6656,11 +6782,11 @@
       0.4828
     ],
     "quelle": "image-generator (Nano Banana): rennpokal-koeniglich",
-    "schatten": "trophaeenzimmer/trophaee-rennpokal-koeniglich-schatten",
     "schattenVersatz": [
       -6,
       -5
-    ]
+    ],
+    "schatten": "trophaeenzimmer/trophaee-rennpokal-koeniglich-schatten"
   },
   "trophaeenzimmer/trophaee-rennpokal-koeniglich-schatten": {
     "datei": "trophaeenzimmer/trophaee-rennpokal-koeniglich-schatten.webp",
@@ -6686,11 +6812,11 @@
       0.4337
     ],
     "quelle": "image-generator (Nano Banana): rennpokal-regional",
-    "schatten": "trophaeenzimmer/trophaee-rennpokal-regional-schatten",
     "schattenVersatz": [
       -8,
       -6
-    ]
+    ],
+    "schatten": "trophaeenzimmer/trophaee-rennpokal-regional-schatten"
   },
   "trophaeenzimmer/trophaee-rennpokal-regional-schatten": {
     "datei": "trophaeenzimmer/trophaee-rennpokal-regional-schatten.webp",
@@ -7054,24 +7180,24 @@
     "art": "hintergrund",
     "breite": 1000,
     "hoehe": 900,
-    "vorladen": "bedarf",
-    "quelle": "Qwen-Image 2.1: trophaeenzimmer/waechtertuer-1"
+    "quelle": "Qwen-Image 2.1: trophaeenzimmer/waechtertuer-1",
+    "vorladen": "bedarf"
   },
   "trophaeenzimmer/waechtertuer-2": {
     "datei": "trophaeenzimmer/waechtertuer-2.webp",
     "art": "hintergrund",
     "breite": 1000,
     "hoehe": 900,
-    "vorladen": "bedarf",
-    "quelle": "Qwen-Image 2.1: trophaeenzimmer/waechtertuer-2"
+    "quelle": "Qwen-Image 2.1: trophaeenzimmer/waechtertuer-2",
+    "vorladen": "bedarf"
   },
   "trophaeenzimmer/waechtertuer-3": {
     "datei": "trophaeenzimmer/waechtertuer-3.webp",
     "art": "hintergrund",
     "breite": 1000,
     "hoehe": 900,
-    "vorladen": "bedarf",
-    "quelle": "Qwen-Image 2.1: trophaeenzimmer/waechtertuer-3"
+    "quelle": "Qwen-Image 2.1: trophaeenzimmer/waechtertuer-3",
+    "vorladen": "bedarf"
   },
   "trophaeenzimmer/wandstueck-gruendungsurkunde": {
     "datei": "trophaeenzimmer/wandstueck-gruendungsurkunde.webp",
@@ -7127,171 +7253,275 @@
     "art": "hintergrund",
     "breite": 1600,
     "hoehe": 900,
-    "vorladen": "bedarf",
-    "quelle": "Qwen-Image 2.1: waechterhalle/halle-leer"
+    "quelle": "Qwen-Image 2.1: waechterhalle/halle-leer",
+    "vorladen": "bedarf"
   },
   "waechterhalle/halle-skelett": {
     "datei": "waechterhalle/halle-skelett.webp",
     "art": "hintergrund",
     "breite": 1600,
     "hoehe": 900,
-    "vorladen": "bedarf",
-    "quelle": "Qwen-Image 2.1: waechterhalle/halle-skelett"
+    "quelle": "Qwen-Image 2.1: waechterhalle/halle-skelett",
+    "vorladen": "bedarf"
   },
   "waechterhalle/sockel-1-gebunden": {
     "datei": "waechterhalle/sockel-1-gebunden.webp",
-    "art": "gegenstand",
+    "art": "sprite",
     "breite": 230,
     "hoehe": 277,
     "fuss": [
-      0.5,
-      1
+      0.4927,
+      0.9819
     ],
-    "vorladen": "bedarf",
-    "quelle": "Qwen-Image 2.1 in-situ: waechterhalle/sockel-1-gebunden"
+    "stand": [
+      0.0174,
+      0.9826
+    ],
+    "schwerpunkt": [
+      0.5155,
+      0.5967
+    ],
+    "quelle": "Qwen-Image 2.1 in-situ: waechterhalle/sockel-1-gebunden",
+    "vorladen": "bedarf"
   },
   "waechterhalle/sockel-1-geloest": {
     "datei": "waechterhalle/sockel-1-geloest.webp",
-    "art": "gegenstand",
+    "art": "sprite",
     "breite": 235,
     "hoehe": 236,
     "fuss": [
-      0.5,
-      1
+      0.393,
+      0.9703
     ],
-    "vorladen": "bedarf",
-    "quelle": "Qwen-Image 2.1 in-situ: waechterhalle/sockel-1-geloest"
+    "stand": [
+      0.0255,
+      0.9447
+    ],
+    "schwerpunkt": [
+      0.5295,
+      0.5523
+    ],
+    "quelle": "Qwen-Image 2.1 in-situ: waechterhalle/sockel-1-geloest",
+    "vorladen": "bedarf"
   },
   "waechterhalle/sockel-2-gebunden": {
     "datei": "waechterhalle/sockel-2-gebunden.webp",
-    "art": "gegenstand",
+    "art": "sprite",
     "breite": 188,
     "hoehe": 279,
     "fuss": [
-      0.5,
-      1
+      0.4202,
+      0.9785
     ],
-    "vorladen": "bedarf",
-    "quelle": "Qwen-Image 2.1 in-situ: waechterhalle/sockel-2-gebunden"
+    "stand": [
+      0.0585,
+      0.9362
+    ],
+    "schwerpunkt": [
+      0.5357,
+      0.5889
+    ],
+    "quelle": "Qwen-Image 2.1 in-situ: waechterhalle/sockel-2-gebunden",
+    "vorladen": "bedarf"
   },
   "waechterhalle/sockel-2-geloest": {
     "datei": "waechterhalle/sockel-2-geloest.webp",
-    "art": "gegenstand",
+    "art": "sprite",
     "breite": 188,
     "hoehe": 266,
     "fuss": [
-      0.5,
-      1
+      0.4415,
+      0.9774
     ],
-    "vorladen": "bedarf",
-    "quelle": "Qwen-Image 2.1 in-situ: waechterhalle/sockel-2-geloest"
+    "stand": [
+      0.0479,
+      0.9415
+    ],
+    "schwerpunkt": [
+      0.4577,
+      0.5945
+    ],
+    "quelle": "Qwen-Image 2.1 in-situ: waechterhalle/sockel-2-geloest",
+    "vorladen": "bedarf"
   },
   "waechterhalle/sockel-3-gebunden": {
     "datei": "waechterhalle/sockel-3-gebunden.webp",
-    "art": "gegenstand",
+    "art": "sprite",
     "breite": 280,
     "hoehe": 250,
     "fuss": [
-      0.5,
-      1
+      0.4252,
+      0.968
     ],
-    "vorladen": "bedarf",
-    "quelle": "Qwen-Image 2.1 in-situ: waechterhalle/sockel-3-gebunden"
+    "stand": [
+      0.2714,
+      0.7321
+    ],
+    "schwerpunkt": [
+      0.4909,
+      0.4876
+    ],
+    "quelle": "Qwen-Image 2.1 in-situ: waechterhalle/sockel-3-gebunden",
+    "vorladen": "bedarf"
   },
   "waechterhalle/sockel-3-geloest": {
     "datei": "waechterhalle/sockel-3-geloest.webp",
-    "art": "gegenstand",
+    "art": "sprite",
     "breite": 219,
     "hoehe": 277,
     "fuss": [
-      0.5,
-      1
+      0.4722,
+      0.9819
     ],
-    "vorladen": "bedarf",
-    "quelle": "Qwen-Image 2.1 in-situ: waechterhalle/sockel-3-geloest"
+    "stand": [
+      0.1507,
+      0.8174
+    ],
+    "schwerpunkt": [
+      0.4312,
+      0.5076
+    ],
+    "quelle": "Qwen-Image 2.1 in-situ: waechterhalle/sockel-3-geloest",
+    "vorladen": "bedarf"
   },
   "waechterhalle/sockel-4-gebunden": {
     "datei": "waechterhalle/sockel-4-gebunden.webp",
-    "art": "gegenstand",
+    "art": "sprite",
     "breite": 194,
     "hoehe": 214,
     "fuss": [
-      0.5,
-      1
+      0.3376,
+      0.9673
     ],
-    "vorladen": "bedarf",
-    "quelle": "Qwen-Image 2.1 in-situ: waechterhalle/sockel-4-gebunden"
+    "stand": [
+      0.0515,
+      0.6649
+    ],
+    "schwerpunkt": [
+      0.3885,
+      0.5242
+    ],
+    "quelle": "Qwen-Image 2.1 in-situ: waechterhalle/sockel-4-gebunden",
+    "vorladen": "bedarf"
   },
   "waechterhalle/sockel-4-geloest": {
     "datei": "waechterhalle/sockel-4-geloest.webp",
-    "art": "gegenstand",
+    "art": "sprite",
     "breite": 171,
     "hoehe": 238,
     "fuss": [
-      0.5,
-      1
+      0.5088,
+      0.9748
     ],
-    "vorladen": "bedarf",
-    "quelle": "Qwen-Image 2.1 in-situ: waechterhalle/sockel-4-geloest"
+    "stand": [
+      0.0819,
+      0.9474
+    ],
+    "schwerpunkt": [
+      0.5278,
+      0.5296
+    ],
+    "quelle": "Qwen-Image 2.1 in-situ: waechterhalle/sockel-4-geloest",
+    "vorladen": "bedarf"
   },
   "waechterhalle/sockel-5-gebunden": {
     "datei": "waechterhalle/sockel-5-gebunden.webp",
-    "art": "gegenstand",
+    "art": "sprite",
     "breite": 170,
     "hoehe": 98,
     "fuss": [
-      0.5,
-      1
+      0.4735,
+      0.8776
     ],
-    "vorladen": "bedarf",
-    "quelle": "Qwen-Image 2.1 in-situ: waechterhalle/sockel-5-gebunden"
+    "stand": [
+      0.1118,
+      0.8824
+    ],
+    "schwerpunkt": [
+      0.5031,
+      0.5016
+    ],
+    "quelle": "Qwen-Image 2.1 in-situ: waechterhalle/sockel-5-gebunden",
+    "vorladen": "bedarf"
   },
   "waechterhalle/sockel-5-geloest": {
     "datei": "waechterhalle/sockel-5-geloest.webp",
-    "art": "gegenstand",
+    "art": "sprite",
     "breite": 178,
     "hoehe": 98,
     "fuss": [
-      0.5,
-      1
+      0.4747,
+      0.8571
     ],
-    "vorladen": "bedarf",
-    "quelle": "Qwen-Image 2.1 in-situ: waechterhalle/sockel-5-geloest"
+    "stand": [
+      0.1011,
+      0.8427
+    ],
+    "schwerpunkt": [
+      0.4997,
+      0.4835
+    ],
+    "quelle": "Qwen-Image 2.1 in-situ: waechterhalle/sockel-5-geloest",
+    "vorladen": "bedarf"
   },
   "waechterhalle/sockel-6-gebunden": {
     "datei": "waechterhalle/sockel-6-gebunden.webp",
-    "art": "gegenstand",
+    "art": "sprite",
     "breite": 174,
     "hoehe": 219,
     "fuss": [
-      0.5,
-      1
+      0.5057,
+      0.9726
     ],
-    "vorladen": "bedarf",
-    "quelle": "Qwen-Image 2.1 in-situ: waechterhalle/sockel-6-gebunden"
+    "stand": [
+      0.092,
+      0.9138
+    ],
+    "schwerpunkt": [
+      0.5383,
+      0.548
+    ],
+    "quelle": "Qwen-Image 2.1 in-situ: waechterhalle/sockel-6-gebunden",
+    "vorladen": "bedarf"
   },
   "waechterhalle/sockel-6-geloest": {
     "datei": "waechterhalle/sockel-6-geloest.webp",
-    "art": "gegenstand",
+    "art": "sprite",
     "breite": 204,
     "hoehe": 191,
     "fuss": [
-      0.5,
-      1
+      0.558,
+      0.9686
     ],
-    "vorladen": "bedarf",
-    "quelle": "Qwen-Image 2.1 in-situ: waechterhalle/sockel-6-geloest"
+    "stand": [
+      0.0245,
+      0.9608
+    ],
+    "schwerpunkt": [
+      0.5206,
+      0.5682
+    ],
+    "quelle": "Qwen-Image 2.1 in-situ: waechterhalle/sockel-6-geloest",
+    "vorladen": "bedarf"
   },
   "waechterhalle/sockel-7-geloest": {
     "datei": "waechterhalle/sockel-7-geloest.webp",
-    "art": "gegenstand",
+    "art": "sprite",
     "breite": 182,
     "hoehe": 154,
     "fuss": [
-      0.5,
-      1
+      0.4769,
+      0.961
     ],
-    "vorladen": "bedarf",
-    "quelle": "Qwen-Image 2.1 in-situ: waechterhalle/sockel-7-geloest"
+    "stand": [
+      0.0769,
+      0.7582
+    ],
+    "schwerpunkt": [
+      0.463,
+      0.509
+    ],
+    "quelle": "Qwen-Image 2.1 in-situ: waechterhalle/sockel-7-geloest",
+    "vorladen": "bedarf"
   }
 }

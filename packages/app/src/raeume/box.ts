@@ -106,18 +106,22 @@ export function aufbauenBox(k: RaumKontext, v: Variante): Szene {
     gegenstand('sattel', zuwendung('technik', 'Sattel: Kampftechnik üben'));
   }
 
-  // Hort: sichtbare Andenken in drei Größen (ohne Regeln, Entscheidung 2026-11-17)
-  if (info.hort.groesse !== 0 && v.anker['hort']) {
-    const ha = anker(v, 'hort');
-    const stueckText = info.hort.anzahl === 1 ? '1 Andenken' : `${info.hort.anzahl} Andenken`;
-    objekte.push(requisite({
-      id: 'hort', anker: 'hort', x: ha.x, y: ha.y, schatten: false,
-      hotspot: {
-        text: `Hort von ${name} (${stueckText}) – Lebensbuch`,
-        aktion: fenster({ art: 'steckbrief', drachenId: d.id, reiter: 'lebensbuch' }),
-        zeiger: 'ansehen',
-      },
-    }, { typ: 'hort', groesse: info.hort.groesse }, ha.b ?? 132, ha.h ?? 82, `requisiten/hort-${info.hort.groesse}`));
+  // Hort: sichtbare Andenken in drei Größen in der hinteren linken Ecke (in situ, D2; ohne Regeln)
+  if (info.hort.groesse !== 0) {
+    const hortAnker = `hort-${info.hort.groesse}`;
+    const ha = v.anker[hortAnker] ?? v.anker['hort'];
+    if (ha) {
+      const stueckText = info.hort.anzahl === 1 ? '1 Andenken' : `${info.hort.anzahl} Andenken`;
+      const hortBild = v.id === 'box-wiese' ? `box/wiese-hort-${info.hort.groesse}` : `box/hort-${info.hort.groesse}`;
+      objekte.push(requisite({
+        id: 'hort', anker: v.anker[hortAnker] ? hortAnker : 'hort', x: ha.x, y: ha.y, schatten: false,
+        hotspot: {
+          text: `Hort von ${name} (${stueckText}) – Lebensbuch`,
+          aktion: fenster({ art: 'steckbrief', drachenId: d.id, reiter: 'lebensbuch' }),
+          zeiger: 'ansehen',
+        },
+      }, { typ: 'hort', groesse: info.hort.groesse }, ha.b ?? 132, ha.h ?? 82, hortBild));
+    }
   }
 
   if (v.anker['trog'] && d.status === 'stall') {

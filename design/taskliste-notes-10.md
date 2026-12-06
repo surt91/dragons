@@ -351,11 +351,12 @@ C10 ist zurückgestellt (Formate gemeinsam erarbeiten). C12: Epilog-Szene ja.*
   (ohne Migration); D1 baut darauf auf. *Entscheidung Auftraggeber 2026-12-03:* 🖥️ **Bildserver:** die
   rund 30 Stücke vorerst als Qwen-Image-Serie erzeugen; Teil des Tasks ist die Beurteilung, ob sie gut aussehen (gern
   mit Rückfrage und Kontaktbogen an den Auftraggeber); im Zweifel einzelne mit 🍌 **Nano Banana** nachgenerieren.
-- [ ] **D2 · Hort größer, hinten links in der Box (Punkt 19).** Der Hort wächst mit der Stufe deutlich (heute in allen
+- [x] **D2 · Hort größer, hinten links in der Box (Punkt 19).** Der Hort wächst mit der Stufe deutlich (heute in allen
   Stufen ~132×82 px, `raeume/daten/box.ts` Anker `hort`): neue Anker in der hinteren linken Ecke je Box-Variante, Größe
   je Stufe (Stufe 3 nimmt einen angemessen großen Teil der Ecke ein). 🖥️ **Bildserver:** die drei Hort-Stufen in situ
   in die Ecke inpainten (Schatten, Perspektive), wie bei Kontor-Bautisch/Labor-Esse; Varianten für alle Box-Bilder und
   Jahreszeiten, in denen die Ecke sichtbar ist. Zusammen mit D1 planen (gleiche Fundstücke).
+  *Erledigt 2026-12-06:* 6 In-situ-Horte in der hinteren linken Ecke (`box/hort-1..3` für Stall & Nest, `box/wiese-hort-1..3` für Sonnenwiese inkl. Herbst & Winter, `insitu.py`, Magenta-Schlüssel, mit Bodenschatten), Größe wächst deutlich von 130×88 über 257×156 auf 411×243 px; alte `requisiten/hort-1..3` entfernt.
 - [ ] **D3 · Erinnerungswand als Salonhängung im Raster (Punkt 3, Teil 2).** *Entscheidung Auftraggeber 2026-12-03:
   Querformat, Salonhängung im Raster.* Wand der Erinnerungen (`raeume/daten/trophaeenzimmer.ts` `RAHMEN`,
   `rahmenLagen`) in ein festes Zellraster teilen; jedes Bild belegt je nach Format (quer 3:2, hoch) und Rang mehrere

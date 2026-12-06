@@ -1,0 +1,103 @@
+{
+  "art": "insitu",
+  "auftrag": "box-wiese-hort-2",
+  "seed": 5,
+  "prompt": "Image 1 shows an open wooden pasture shelter in a green meadow with a wooden back wall and left side wall, grass floor inside with a red rectangular frame drawn on it. Draw a dragon's hoard of collected keepsakes in the back-left corner of the shelter exactly inside the red frame, filling it: a medium-sized low mound of a dragon's collected keepsakes neatly heaped together: several clear quartz crystals, pearly sea shells, a green glass fishing float, old brass coins, a small corked glass bottle with a rolled note inside, tarnished green copper pieces, feathers and a rolled parchment drawing. Nestled tightly into the back-left corner of the wooden shelter against the back wall and left side wall, resting on the ground inside the shelter, seen from the same angle. It carries no letters, numbers, symbols or writing of any kind. Draw it from the same viewpoint as the room, in the same light, at the size of the frame and with the same line width as the room around it. It casts no shadow, and no shadow is painted anywhere. Then remove the red frame completely and keep everything else in image 1 exactly unchanged. Same hand-coloured pen drawing: warm brown ink line work with fine hatching, transparent watercolour washes and cream paper left open for the lights; no opaque paint, no smooth digital shading, no white borders or white outlines around anything.",
+  "referenzen": [
+    "app:box/box-wiese (Ausschnitt ab 260,264, 1.6-fach, roter Zielrahmen (635, 465, 885, 625))"
+  ],
+  "hintergrund": "box/box-wiese",
+  "hintergrund_blob": "09e01de482c291b300a7c3479949f8d6512bc16c",
+  "rahmen": [
+    635,
+    465,
+    885,
+    625
+  ],
+  "fenster": [
+    260,
+    264,
+    1.6
+  ],
+  "stil": "papier-federaquarell",
+  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+  "werkzeug": "werkzeuge/raeume/insitu.py",
+  "dauer": 6.2,
+  "freistellen": {
+    "prompt": "Keep the pile of collected keepsakes and treasures exactly as it is, with all its parts and colours. Paint everything else in the picture – the background, the walls, the floor and everything around it – in one flat, uniform pure magenta colour (#FF00FF) without any texture, lines or shading. Nothing else changes.",
+    "seed": 3,
+    "ausschnitt": [
+      413,
+      232,
+      1187,
+      667
+    ]
+  },
+  "registrierung": {
+    "massstab": 1.0,
+    "dx": 4,
+    "dy": -2,
+    "korrelation": 0.8205
+  },
+  "urteil": "ok",
+  "bbox_buehne": [
+    640.6,
+    471.5,
+    890.6,
+    624.6
+  ],
+  "zoom": 1.6,
+  "guete": 9.05,
+  "stem": "box-wiese-hort-2:s5",
+  "messung": {
+    "rechteck": [
+      390,
+      225,
+      1360,
+      678
+    ],
+    "drift_ring": 8.89,
+    "drift_global": 20.84,
+    "registrierung": {
+      "massstab": 1.0,
+      "dx": 0,
+      "dy": 0,
+      "korrelation": 0.8039
+    },
+    "flaeche_geraet": 43499,
+    "soll_flaeche": 56320,
+    "flaeche_objekt": 65281,
+    "flaeche_umfeld": 72330,
+    "randberuehrung": 0.0,
+    "hintergrund_anteil": 0.017,
+    "unten": 576,
+    "oben": 333,
+    "mitte_x": 795,
+    "hoehe": 345,
+    "breite": 413,
+    "fuss_abstand": 0,
+    "mitte_abstand": -5,
+    "ok": true,
+    "schatten_bbox": [
+      579,
+      330,
+      1015,
+      594
+    ],
+    "glanz_bbox": [
+      587,
+      225,
+      1019,
+      588
+    ],
+    "freistellen": {
+      "iou_differenzmaske": 0.844,
+      "versatz": [
+        -2,
+        -6
+      ]
+    },
+    "massstab_ist": 0.96
+  },
+  "geliefert": "2026-12-06 11:15"
+}

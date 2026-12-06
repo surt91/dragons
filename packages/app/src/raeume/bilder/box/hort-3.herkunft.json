@@ -1,0 +1,103 @@
+{
+  "art": "insitu",
+  "auftrag": "box-hort-3",
+  "seed": 5,
+  "prompt": "Image 1 shows the inside of a big wooden stable box for a dragon: plank walls, a small window and a hay rack on the back wall, a shelf on the left wall and deep straw on the floor with a red rectangular frame drawn on it. Draw a dragon's hoard of collected keepsakes in the back-left corner exactly inside the red frame, filling it: a large, rich, impressive dragon's hoard mound filling the back-left corner generously: a broad heaped pile of gleaming quartz crystals, green glass floats, luminous sea shells, old dragon coins, brass pins and trinkets, verdigris copper fragments, large iridescent dragon scales, glass bottles, feathers, candle stubs and rolled parchment sketches stacked up against the corner walls. Nestled tightly into the back-left corner against the wooden back wall and left side wall, resting on the straw floor, seen from the same angle as the box. It carries no letters, numbers, symbols or writing of any kind. Draw it from the same viewpoint as the room, in the same light, at the size of the frame and with the same line width as the room around it. It casts no shadow, and no shadow is painted anywhere. Then remove the red frame completely and keep everything else in image 1 exactly unchanged. Same hand-coloured pen drawing: warm brown ink line work with fine hatching, transparent watercolour washes and cream paper left open for the lights; no opaque paint, no smooth digital shading, no white borders or white outlines around anything.",
+  "referenzen": [
+    "app:box/box-stall (Ausschnitt ab 0,246, 1.4-fach, roter Zielrahmen (120, 440, 520, 695))"
+  ],
+  "hintergrund": "box/box-stall",
+  "hintergrund_blob": "813164be15b34acc4bccceca4f34576ae1a43865",
+  "rahmen": [
+    120,
+    440,
+    520,
+    695
+  ],
+  "fenster": [
+    0,
+    246,
+    1.4
+  ],
+  "stil": "papier-federaquarell",
+  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+  "werkzeug": "werkzeuge/raeume/insitu.py",
+  "dauer": 6.2,
+  "freistellen": {
+    "prompt": "Keep the pile of collected keepsakes and treasures exactly as it is, with all its parts and colours. Paint everything else in the picture – the background, the walls, the floor and everything around it – in one flat, uniform pure magenta colour (#FF00FF) without any texture, lines or shading. Nothing else changes.",
+    "seed": 3,
+    "ausschnitt": [
+      0,
+      147,
+      1079,
+      754
+    ]
+  },
+  "registrierung": {
+    "massstab": 1.0,
+    "dx": 0,
+    "dy": 0,
+    "korrelation": 0.7361
+  },
+  "urteil": "ok",
+  "bbox_buehne": [
+    101.4,
+    433.9,
+    512.1,
+    676.7
+  ],
+  "zoom": 1.4,
+  "guete": 13.85,
+  "stem": "box-hort-3:s5",
+  "messung": {
+    "rechteck": [
+      0,
+      145,
+      1216,
+      736
+    ],
+    "drift_ring": 13.77,
+    "drift_global": 25.15,
+    "registrierung": {
+      "massstab": 1.0,
+      "dx": 0,
+      "dy": 0,
+      "korrelation": 0.7622
+    },
+    "flaeche_geraet": 110592,
+    "soll_flaeche": 109955,
+    "flaeche_objekt": 168796,
+    "flaeche_umfeld": 234022,
+    "randberuehrung": 0.0,
+    "hintergrund_anteil": 0.016,
+    "unten": 601,
+    "oben": 264,
+    "mitte_x": 371,
+    "hoehe": 510,
+    "breite": 665,
+    "fuss_abstand": 29,
+    "mitte_abstand": -77,
+    "ok": true,
+    "schatten_bbox": [
+      37,
+      145,
+      777,
+      736
+    ],
+    "glanz_bbox": [
+      56,
+      145,
+      740,
+      668
+    ],
+    "freistellen": {
+      "iou_differenzmaske": 0.602,
+      "versatz": [
+        -8,
+        -8
+      ]
+    },
+    "massstab_ist": 1.02
+  },
+  "geliefert": "2026-12-06 11:15"
+}

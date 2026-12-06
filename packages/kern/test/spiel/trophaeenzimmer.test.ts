@@ -5,7 +5,7 @@ import {
   TROPHAEEN_FORM, TROPHAEEN_GROESSE, ausstellbareStuecke, beendeWoche, darfAnOrt, deserialisiere, erinnerungen, freieLagen, gibBriefFrei, groessteErfolge, gueltigeBelegung,
   haengeAuf, legeInsLager, lebensendeAlter, moeglicheLagen, moeglicheWandplaetze, nimmAb, nimmFundstueckAuf, pruefeAbnehmen, pruefeAufhaengen,
   pruefeAufstellen, pruefeBriefFreigabe, pruefeGemaelde, pruefeInsLager, pruefeLage, pruefeWidmung, raeumePokalschrankAutomatisch,
-  karte, moeglicheEhrenplaetze, schreibeBindungsmomente, serialisiere, setzeGemaelde, stelleAuf, trophaeen, trophaeenzimmer, wandstuecke,
+  karte, meisterurkundeVon, moeglicheEhrenplaetze, schreibeBindungsmomente, serialisiere, setzeGemaelde, stelleAuf, trophaeen, trophaeenzimmer, wandstuecke,
   widmeGedenktafel, LEERES_TROPHAEENZIMMER,
 } from '../../src/index.ts';
 const trophaeenzimmerLeer = () => LEERES_TROPHAEENZIMMER;
@@ -404,10 +404,17 @@ describe('Gedenktafeln', () => {
 });
 
 describe('Wandstücke', () => {
-  it('die Urkunde des ersten Meistertitels hängt ab dessen Woche', () => {
+  it('die Urkunde des ersten Meistertitels hängt ab dessen Woche und liefert Angaben für die Großansicht', () => {
     expect(wandstuecke(gestuet()).find((w) => w.id === 'meisterurkunde')?.seit).toBeNull();
+    expect(meisterurkundeVon(gestuet())).toBeNull();
     const s = mitErgebnissen(gestuet(), ergebnis('dorf', 'schau', 1, 12, 'T1', true), ergebnis('dorf', 'rennen', 1, 7, 'T2', true));
     expect(wandstuecke(s).find((w) => w.id === 'meisterurkunde')?.seit).toBe(7);
+    const u = meisterurkundeVon(s);
+    expect(u).not.toBeNull();
+    expect(u?.woche).toBe(7);
+    expect(u?.drache).toBe(s.drachen['T2']!.name);
+    expect(u?.titel).toBe('Dorfmeister im Rennen');
+    expect(u?.gestuet).toBe(s.gestuet.name);
   });
 });
 

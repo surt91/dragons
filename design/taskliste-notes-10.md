@@ -364,9 +364,10 @@ C10 ist zurückgestellt (Formate gemeinsam erarbeiten). C12: Epilog-Szene ja.*
   einem gemalten Rahmen-Asset, damit beliebige Größen ohne viele Assets gehen. Tests: kein Überlappen, Bild in lichter
   Weite, Wand bleibt im Abschnitt. 🖥️ **Bildserver:** falls der vorhandene `requisiten/bilderrahmen` nicht 9-Slice-fähig
   ist (ungleichmäßige Leisten, Verzierung in der Leistenmitte), einen Rahmen mit dehnbaren Leisten neu malen.
-- [ ] **D4 · Meisterurkunde mit Großansicht (Punkt 12).** Klick auf die Meisterurkunde im Trophäenzimmer
+- [x] **D4 · Meisterurkunde mit Großansicht (Punkt 12).** Klick auf die Meisterurkunde im Trophäenzimmer
   (`WandstueckFenster.svelte`) zeigt die Urkunde groß wie die Gründungsurkunde (`Gruendungsurkunde.svelte` /
   `Urkunde.svelte`): Name, Drache, Titel, Jahr, Siegel. Wenn möglich ohne neues Bild (Komponente wiederverwenden).
+  *Erledigt 2026-12-06:* `meisterurkundeVon` im Kern (`trophaeenzimmer.ts`), neue Komponente `Meisterurkunde.svelte` auf Basis von `Urkunde.svelte` mit Wappen, Gestüt, Züchter, Drache, Meistertitel, Veranstaltung, Datum und goldenem Verbandssiegel; angebunden in `WandstueckFenster.svelte`, am Bildschirmfoto `58g-trophaeenzimmer-wandstueck` geprüft.
 - [x] **D5 · Hintergrundbilder auf 4K schärfer (Punkt 6, Teil 1).** Erst messen: Auflösung der ausgelieferten
   Hintergründe (z. B. `kontor`) gegen die Bühnengröße bei 3840×2160 und Gerätepixelverhältnis; prüfen, ob die App eine
   zu kleine Stufe lädt (ADR 0020, Vorladen in zwei Stufen) oder die Quelle selbst zu klein ist. Danach

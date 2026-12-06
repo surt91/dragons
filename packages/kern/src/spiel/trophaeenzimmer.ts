@@ -26,12 +26,12 @@ import { mitZimmer, zimmerVon } from './fundstuecke.ts';
 import { absoluteWoche, fuelleText, gebaeudeStufe } from './grundlagen.ts';
 import { type Belegung, type RasterGrund, freieLagen, gueltigeBelegung, pruefeLage } from './raster.ts';
 import { type Trophaee, championtitel, trophaeen, trophaeenGroesse } from './trophaeen.ts';
-import { istMeistersieg } from './wettbewerb.ts';
+import { istMeistersieg, meistertitel } from './wettbewerb.ts';
 import { type Pokal, pokale } from './wettbewerb-anzeige.ts';
 import { ehrenplatz } from './wettbewerb-einheit.ts';
 import {
-  type Aufstellung, type Ausstellstueck, type Disziplin, type Drache, type Ereignis, type Erinnerung, type Rasterlage,
-  type Spielstand, Spielfehler, type StartErgebnis, type TrophaeenzimmerStand,
+  type Aufstellung, type Ausstellstueck, type Disziplin, type Drache, type Ereignis, type Erinnerung, type Liga, type Rasterlage,
+  type Spielstand, Spielfehler, type StartErgebnis, type TrophaeenzimmerStand, type Wappen,
 } from './typen.ts';
 
 // ---------------------------------------------------------------- Größe je Kontor-Stufe
@@ -519,12 +519,49 @@ export interface WandstueckInfo {
   readonly seit: number | null;
 }
 
+export interface MeisterurkundeInfo {
+  readonly gestuet: string;
+  readonly zuechter: string;
+  readonly wappen: Wappen;
+  readonly drache: string;
+  readonly titel: string;
+  readonly veranstaltung: string;
+  readonly festtag: string;
+  readonly liga: Liga;
+  readonly disziplin: Disziplin;
+  readonly woche: number;
+}
+
+function ersterMeistersieg(stand: Spielstand): StartErgebnis | null {
+  let bester: StartErgebnis | null = null;
+  for (const e of stand.wettbewerb.ergebnisse) {
+    if (!istMeistersieg(e)) continue;
+    if (!bester || e.woche < bester.woche) bester = e;
+  }
+  return bester;
+}
+
+/** Angaben für die große Ansicht der Urkunde des ersten Meistertitels, oder `null` vor dem ersten Meistersieg. */
+export function meisterurkundeVon(stand: Spielstand): MeisterurkundeInfo | null {
+  const e = ersterMeistersieg(stand);
+  if (!e) return null;
+  return {
+    gestuet: stand.gestuet.name,
+    zuechter: stand.gestuet.zuechter ?? '',
+    wappen: stand.gestuet.wappen,
+    drache: stand.drachen[e.drachenId]?.name ?? e.drachenId,
+    titel: meistertitel(e.liga, e.disziplin),
+    veranstaltung: e.veranstaltung,
+    festtag: e.festtag,
+    liga: e.liga,
+    disziplin: e.disziplin,
+    woche: e.woche,
+  };
+}
+
 function erfuellt(stand: Spielstand, b: WandstueckBedingung): number | null {
   switch (b.art) {
-    case 'ersterMeistertitel': {
-      const wochen = stand.wettbewerb.ergebnisse.filter(istMeistersieg).map((e) => e.woche);
-      return wochen.length > 0 ? Math.min(...wochen) : null;
-    }
+    case 'ersterMeistertitel': return ersterMeistersieg(stand)?.woche ?? null;
     case 'gruendung': return 0;
     default: return unbekannt(b);
   }

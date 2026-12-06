@@ -6,7 +6,7 @@ Stand: 2026-12-06 (Block C der Notizen 10 vollständig auf `main`, geprüft und 
 
 ## Gerade in Arbeit
 
-- *(nichts offen – C10 inkl. aller 6 Nano-Banana-Trophäenbilder sowie H1, G1, G2, G4, F1, F2 auf `main`, geprüft und gepusht)*
+- *(Block D bis auf 5 Nano-Banana-Bilder für D7 abgeschlossen: D1–D6 sowie D7-Code + 3 Nano-Banana-Szenenbilder auf `main`; offen für D7 nach Nano-Banana-Quota-Reset: `wolkenkamm-gletscherbach`, `wolkenkamm-adler`, `nebelinseln-heide`, `nebelinseln-basalt`, `nebelinseln-lichtung` – bis dahin über `AUSFLUG_SZENEN_ERSATZBILD` abgedeckt)*
 
 
 ## Hier weitermachen

@@ -51,6 +51,8 @@ export const AUSFLUG = {
   reitenPhasen: ['adult', 'alt'] as readonly Lebensphase[],
   /** Gewicht einer Szene je passendem Merkmal des Drachen (Eigenheit, Art, Wesen, Lieblingsbeschäftigung). */
   passendGewicht: 3,
+  /** Gewichtungsfaktor für noch nie erlebte freie Szenen, damit neue Alltagsszenen und Gerüchte rascher auftauchen. */
+  neuGewicht: 3,
   /** So viele zuletzt erlebte Szenen werden gemieden, solange es am Ziel andere gibt. */
   erinnerung: 6,
 } as const;
@@ -428,6 +430,46 @@ export const ALLTAGSSZENEN: readonly AusflugSzeneDef[] = [
       },
     ],
   }),
+  S({
+    id: 'kueste-duenen', ziel: 'kueste', titel: 'Wind über den Dünen',
+    text: 'Warmer Seewind streicht durch das hohe Strandgras. {name} schnuppert an der salzigen Luft und breitet die Flügel gegen die Böen aus.',
+    passtZu: { wesen: ['gelassen', 'neugierig'], beschaeftigung: ['fliegen'] },
+    wahl: [
+      {
+        text: 'Gegen den Wind anlaufen',
+        ergebnis: { text: '{name} stemmt sich in die Böen und jagt den Kamm der Düne entlang. Der Sand stiebt unter den Pranken.', stimmung: 2, erfahrung: { disziplin: 'rennen', wert: 0.5 }, erschoepfung: 0.02 },
+      },
+      {
+        text: 'Im Windschatten rasten',
+        ergebnis: { text: 'Hinter der höchsten Düne ist es warm und still. {name} rollt sich neben dir im Sand zusammen.', bindung: 1.5, stimmung: 1, aufdecken: 0.3 },
+      },
+      {
+        text: 'Auf dem Aufwind kreisen',
+        oeffnetDurch: { art: 'wert', attribut: 'wendigkeit', ab: 45 },
+        ergebnis: { text: '{name} hebt ohne einen Flügelschlag vom Dünenkamm ab und hält sich sicher im Aufwind. Vom Strand aus sieht es mühelos aus.', bindung: 2, erfahrung: { disziplin: 'rennen', wert: 1 }, stimmung: 1 },
+      },
+    ],
+  }),
+  S({
+    id: 'kueste-gezeitenbecken', ziel: 'kueste', titel: 'Die stillen Gezeitenbecken',
+    text: 'Zwischen dunklen Uferfelsen hat die Flut klare Becken zurückgelassen. Winzige Krebse huschen über helle Kiesel, und {name} beugt sich neugierig über den Rand.',
+    passtZu: { wesen: ['neugierig', 'vorsichtig'], beschaeftigung: ['schwimmen'] },
+    wahl: [
+      {
+        text: 'Die Krebse beobachten',
+        ergebnis: { text: '{name} verfolgt jeden Krebs mit ruhigem Blick und berührt das Wasser nur mit der Nasenspitze. Die Ruhe tut euch beiden gut.', bindung: 1.5, aufdecken: 0.4 },
+      },
+      {
+        text: 'Nach Bernstein suchen',
+        ergebnis: { text: 'Zwischen angeschwemmtem Tang glänzen ein paar kleine Stücke Bernstein. Ein Händler am Hafen zahlt dir dafür gutes Silber.', gold: 14, stimmung: 1 },
+      },
+      {
+        text: 'Einen Seestern zurücksetzen',
+        oeffnetDurch: { art: 'wesen', zug: 'vorsichtig' },
+        ergebnis: { text: '{name} hebt den gestrandeten Seestern sacht mit einer Kralle auf und legt ihn in das tiefste Becken. Danach schaut {er} stolz zu dir auf.', bindung: 2, stimmung: 2 },
+      },
+    ],
+  }),
   // ------------------------------------------------------------ Bergsee
   S({
     id: 'bergsee-spiegel', ziel: 'bergsee', titel: 'Spiegelglattes Wasser',
@@ -632,6 +674,66 @@ export const ALLTAGSSZENEN: readonly AusflugSzeneDef[] = [
       },
     ],
   }),
+  S({
+    id: 'wolkenkamm-aufwind', ziel: 'wolkenkamm', titel: 'Thermik an der Steilwand',
+    text: 'Die Mittagssonne wärmt die helle Felswand. Warme Luft steigt wie ein unsichtbarer Fluss am Grat hinauf, und {name} spürt den Sog unter den Schwingen.',
+    passtZu: { wesen: ['ehrgeizig', 'mutig'], beschaeftigung: ['fliegen'] },
+    wahl: [
+      {
+        text: 'In der Thermik kreisen',
+        ergebnis: { text: 'Ohne Hast trägt euch die warme Luft immer höher am Grat entlang. {name} legt sich elegant in jede Kurve.', bindung: 2, erfahrung: { disziplin: 'rennen', wert: 1 } },
+      },
+      {
+        text: 'Am warmen Fels rasten',
+        ergebnis: { text: 'Ihr landet auf einer sonnigen Platte hoch über dem Tal. {name} streckt die Flügel in die Sonne und döst zufrieden.', stimmung: 2, bindung: 1.5 },
+      },
+      {
+        text: 'Im Sturzflug am Grat entlang',
+        oeffnetDurch: { art: 'wert', attribut: 'geschwindigkeit', ab: 55 },
+        ergebnis: { text: '{name} legt die Schwingen an und saust am Fels vorbei, ehe {er} vor der Wolkendecke scharf hochzieht. Der Wind pfeift dir in den Ohren.', bindung: 2, stimmung: 2, erfahrung: { disziplin: 'rennen', wert: 1.5 }, erschoepfung: 0.03 },
+      },
+    ],
+  }),
+  S({
+    id: 'wolkenkamm-gletscherbach', ziel: 'wolkenkamm', titel: 'Der klare Gletscherbach',
+    text: 'Schmelzwasser rinnt über blanken Schiefer in ein flaches Becken voller Eisstücke. {name} senkt den Kopf und trinkt in langen Zügen.',
+    passtZu: { wesen: ['gelassen', 'vorsichtig'], beschaeftigung: ['schwimmen'] },
+    wahl: [
+      {
+        text: 'Am Wasser verweilen',
+        ergebnis: { text: 'Das Wasser ist eiskalt und klar. {name} schüttelt Tropfen aus den Schuppen, die in der Bergsonne glitzern.', stimmung: 2, bindung: 1.5, aufdecken: 0.3 },
+      },
+      {
+        text: 'Bergkräuter pflücken',
+        ergebnis: { text: 'Zwischen den Steinen wachsen würzige Alpenkräuter. Du packst ein Bündel ein, das im Stall noch lange duftet.', futter: 10, bindung: 1 },
+      },
+      {
+        text: 'Mit Eisschollen spielen',
+        oeffnetDurch: { art: 'wesen', zug: 'neugierig' },
+        ergebnis: { text: '{name} stupst eine Eisplatte quer über das Becken und schnappt nach dem Spritzer. Ein kleiner Fund bleibt aus, doch die Laune steigt gewaltig.', stimmung: 2, bindung: 1.5, erfahrung: { disziplin: 'zielschiessen', wert: 0.5 } },
+      },
+    ],
+  }),
+  S({
+    id: 'wolkenkamm-adler', ziel: 'wolkenkamm', titel: 'Begegnung mit dem Steinadler',
+    text: 'Ein großer Steinadler zieht weite Kreise über dem Kamm. Als {name} auf dem Grat landet, gleitet der Vogel näher und mustert euch furchtlos.',
+    passtZu: { wesen: ['mutig', 'ehrgeizig'], eigenheiten: ['angeber', 'eitel'] },
+    wahl: [
+      {
+        text: 'Die Schwingen zeigen',
+        ergebnis: { text: '{name} richtet sich auf und entfaltet die ganzen Flügel. Der Adler ruft einmal hell und dreht respektvoll ab.', stimmung: 2, erfahrung: { disziplin: 'schau', wert: 1 }, bindung: 1 },
+      },
+      {
+        text: 'Dem Adler den Himmel lassen',
+        ergebnis: { text: 'Ihr bleibt ruhig am Boden, bis der Adler über den nächsten Gipfel zieht. {name} verfolgt seinen Flug mit wachem Blick.', bindung: 1.5, aufdecken: 0.4 },
+      },
+      {
+        text: 'Funken in den Wind setzen',
+        oeffnetDurch: { art: 'wert', attribut: 'praezision', ab: 50 },
+        ergebnis: { text: '{name} schickt einen kleinen, präzisen Funkenbogen weit vor den Grat, ohne den Vogel zu erschrecken. Der Adler kreist noch einmal neugierig darüber.', bindung: 1.5, stimmung: 1, erfahrung: { disziplin: 'zielschiessen', wert: 1 } },
+      },
+    ],
+  }),
   // ------------------------------------------------------------ Nebelinseln (reitend)
   S({
     id: 'nebelinseln-landung', ziel: 'nebelinseln', titel: 'Landung im Nebel',
@@ -684,6 +786,66 @@ export const ALLTAGSSZENEN: readonly AusflugSzeneDef[] = [
       {
         text: 'Die Steine näher betrachten',
         ergebnis: { text: 'Der Wind hat die Löcher über Jahrhunderte glatt geschliffen, und zwischen den Steinen hängen feine Salzkrusten. {name} schnuppert lange am kühlen Fels.', bindung: 1.5, erfahrung: { disziplin: 'schau', wert: 1 } },
+      },
+    ],
+  }),
+  S({
+    id: 'nebelinseln-heide', ziel: 'nebelinseln', titel: 'Blühende Inselheide',
+    text: 'Hinter den Klippen öffnet sich ein sanfter Hügel voller violetter Heide. Der Nebel hängt tief über dem Meer, doch hier oben wärmt blasse Sonne das Gras.',
+    passtZu: { wesen: ['gelassen', 'vorsichtig'], eigenheiten: ['sternengucker'] },
+    wahl: [
+      {
+        text: 'Durch die Heide streifen',
+        ergebnis: { text: 'Der Boden federt unter euren Schritten, und Bienen summen in den Blüten. {name} schnauft zufrieden in den weichen Wind.', bindung: 2, stimmung: 2 },
+      },
+      {
+        text: 'Heidekraut sammeln',
+        ergebnis: { text: 'Du bindest ein duftendes Bündel Heidekraut fest. {name} trägt es stolz bis zum Abflug im Maul.', futter: 8, bindung: 1.5, aufdecken: 0.3 },
+      },
+      {
+        text: 'Dem Nebelmeer zusehen',
+        oeffnetDurch: { art: 'wesen', zug: 'gelassen' },
+        ergebnis: { text: 'Ihr sitzt lange nebeneinander auf dem Hügel, während unten der Nebel wie Watte vorbeizieht. Keine Eile, kein Lärm.', bindung: 2.5, stimmung: 1 },
+      },
+    ],
+  }),
+  S({
+    id: 'nebelinseln-basalt', ziel: 'nebelinseln', titel: 'Die Basaltstufen',
+    text: 'An der Ostseite der Insel fallen sechseckige Steinsäulen wie gewaltige Treppenstufen ins graue Meer ab. Gischt steigt zwischen den Fugen hoch, und {name} prüft vorsichtig den Halt.',
+    passtZu: { wesen: ['mutig', 'ungestuem'], beschaeftigung: ['fliegen'] },
+    wahl: [
+      {
+        text: 'Über die Stufen hinabklettern',
+        ergebnis: { text: '{name} setzt jede Pranke sicher auf den feuchten Stein. Ganz unten glänzt die Brandung wie geschliffenes Silber.', bindung: 1.5, erfahrung: { disziplin: 'kampf', wert: 1 }, erschoepfung: 0.02 },
+      },
+      {
+        text: 'An den Klippen entlangfliegen',
+        ergebnis: { text: 'Ihr hebt von der höchsten Säule ab und gleitet dicht an der steilen Wand entlang. Die Meeresluft weckt jeden Muskel.', stimmung: 2, erfahrung: { disziplin: 'rennen', wert: 1 } },
+      },
+      {
+        text: 'Der Brandung unten trotzen',
+        oeffnetDurch: { art: 'wert', attribut: 'konstitution', ab: 50 },
+        ergebnis: { text: '{name} stemmt sich auf der untersten Stufe fest gegen die spritzende Gischt und weicht keinen Schritt zurück.', bindung: 2, stimmung: 1, erfahrung: { disziplin: 'kampf', wert: 1.5 } },
+      },
+    ],
+  }),
+  S({
+    id: 'nebelinseln-lichtung', ziel: 'nebelinseln', titel: 'Sonne durch den Nebel',
+    text: 'Plötzlich reißt die Nebeldecke über einer kleinen Bucht auf. Ein breiter Strahl Sonnenlicht fällt auf das stille Wasser, und {name} bleibt wie gebannt stehen.',
+    passtZu: { eigenheiten: ['eitel', 'sternengucker'], wesen: ['neugierig'] },
+    wahl: [
+      {
+        text: 'Im Lichtstrahl verweilen',
+        ergebnis: { text: 'Die Schuppen von {name} leuchten im plötzlichen Licht wie Edelsteine. Selbst nach dem Zuziehen des Nebels hält die gute Stimmung an.', stimmung: 2, erfahrung: { disziplin: 'schau', wert: 1 }, bindung: 1.5 },
+      },
+      {
+        text: 'Fische in der Bucht fangen',
+        ergebnis: { text: 'Im hellen Wasser blitzen Schwärme kleiner Fische dicht unter der Oberfläche. {name} schnappt flink und füllt euren Proviantbeutel.', futter: 12, erfahrung: { disziplin: 'zielschiessen', wert: 0.5 } },
+      },
+      {
+        text: 'Flach über das Wasser fliegen',
+        oeffnetDurch: { art: 'wesen', zug: 'mutig' },
+        ergebnis: { text: '{name} streicht so tief über das sonnige Wasser, dass die Flügelspitzen feine Kreise ziehen. Der Nebel schließt sich erst hinter euch wieder.', bindung: 2, stimmung: 2, erfahrung: { disziplin: 'rennen', wert: 0.5 } },
       },
     ],
   }),

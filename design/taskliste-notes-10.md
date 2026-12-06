@@ -389,6 +389,7 @@ C10 ist zurückgestellt (Formate gemeinsam erarbeiten). C12: Epilog-Szene ja.*
   übrigen). 🍌 **Nano Banana:** ein Szenenbild je neuer Szene (3:2, Darstellung `ganz|nah|ohne` nach ADR 0032). Danach
   den Rückfall in `waehleSzene` prüfen (sollte dann nicht mehr greifen) und den Test in `geruechte.test.ts` auf alle
   Ziele ausweiten.
+  *Stand 2026-12-06:* Alle 8 neuen Alltagsszenen ohne Gerücht im Kern umgesetzt (`kueste-duenen`, `kueste-gezeitenbecken`, `wolkenkamm-aufwind`, `wolkenkamm-gletscherbach`, `wolkenkamm-adler`, `nebelinseln-heide`, `nebelinseln-basalt`, `nebelinseln-lichtung`, je mit geöffneter Wahl nach Wesen/Wert), `AUSFLUG.neuGewicht` für unentdeckte Szenen ergänzt, `geruechte.test.ts` auf alle Ausflugsziele ausgeweitet (Rückfall greift nirgends mehr). 3 von 8 Nano-Banana-Szenenbildern (`kueste-duenen`, `kueste-gezeitenbecken`, `wolkenkamm-aufwind`) als 1500×1000-WebP im Manifest; für die restlichen 5 (`wolkenkamm-gletscherbach`, `wolkenkamm-adler`, `nebelinseln-heide`, `nebelinseln-basalt`, `nebelinseln-lichtung`) war das Nano-Banana-Quota erschöpft (`429 RESOURCE_EXHAUSTED`, vorläufig über `AUSFLUG_SZENEN_ERSATZBILD` abgedeckt).
 
 ---
 

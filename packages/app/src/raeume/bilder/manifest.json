@@ -283,6 +283,14 @@
     "hoehe": 640,
     "vorladen": "bedarf"
   },
+  "ausfluege/kueste-duenen": {
+    "datei": "ausfluege/kueste-duenen.webp",
+    "art": "hintergrund",
+    "breite": 1500,
+    "hoehe": 1000,
+    "vorladen": "bedarf",
+    "quelle": "image-generator (Nano Banana): kueste-duenen"
+  },
   "ausfluege/kueste-ebbe": {
     "datei": "ausfluege/kueste-ebbe.webp",
     "art": "hintergrund",
@@ -296,6 +304,14 @@
     "breite": 960,
     "hoehe": 640,
     "vorladen": "bedarf"
+  },
+  "ausfluege/kueste-gezeitenbecken": {
+    "datei": "ausfluege/kueste-gezeitenbecken.webp",
+    "art": "hintergrund",
+    "breite": 1500,
+    "hoehe": 1000,
+    "vorladen": "bedarf",
+    "quelle": "image-generator (Nano Banana): kueste-gezeitenbecken"
   },
   "ausfluege/kueste-strandgut": {
     "datei": "ausfluege/kueste-strandgut.webp",
@@ -716,6 +732,14 @@
     "breite": 960,
     "hoehe": 640,
     "vorladen": "bedarf"
+  },
+  "ausfluege/wolkenkamm-aufwind": {
+    "datei": "ausfluege/wolkenkamm-aufwind.webp",
+    "art": "hintergrund",
+    "breite": 1500,
+    "hoehe": 1000,
+    "vorladen": "bedarf",
+    "quelle": "image-generator (Nano Banana): wolkenkamm-aufwind"
   },
   "ausfluege/wolkenkamm-horst": {
     "datei": "ausfluege/wolkenkamm-horst.webp",

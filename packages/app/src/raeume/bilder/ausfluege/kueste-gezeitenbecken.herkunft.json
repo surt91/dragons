@@ -1,0 +1,17 @@
+{
+  "art": "szenenbild",
+  "schluessel": "ausfluege/kueste-gezeitenbecken",
+  "szene": "kueste-gezeitenbecken",
+  "ziel": "kueste",
+  "stil": "papier-federaquarell",
+  "modell": "image-generator (Nano Banana)",
+  "datum": "2026-12-06",
+  "groesse": [
+    1500,
+    1000
+  ],
+  "roh_groesse": [
+    1264,
+    848
+  ]
+}

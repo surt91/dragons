@@ -139,7 +139,7 @@ export function waehleSzene(
     const zuletzt = (id: string) => verlauf.lastIndexOf(id);
     pool = [[...alle].sort((a, b) => zuletzt(a.id) - zuletzt(b.id))[0]!];
   }
-  const gewichte = pool.map((x) => AUSFLUG.passendGewicht ** treffer(x, d));
+  const gewichte = pool.map((x) => AUSFLUG.passendGewicht ** treffer(x, d) * (stand.ausfluege.erlebt[x.id] ? 1 : AUSFLUG.neuGewicht));
   let r = zufall.zahl() * gewichte.reduce((a, b) => a + b, 0);
   for (let i = 0; i < pool.length; i++) {
     r -= gewichte[i]!;

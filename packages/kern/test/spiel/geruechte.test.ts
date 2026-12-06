@@ -202,24 +202,23 @@ describe('Spieltest 10, Nr. 18: Gerüchte nur einmal und mit Grund', () => {
     expect(arten).toContain(ABENTEUER_TEXTE.geruechtExpedition);
   });
 
-  it('freie Szenen mit einem schon bekannten Gerücht kommen nicht mehr (über viele Seeds), solange es andere gibt', () => {
+  it('freie Szenen mit einem schon bekannten Gerücht kommen an keinem Ziel mehr (über viele Seeds, D7)', () => {
     const { s: s0, a } = gestuet();
     const frei = AUSFLUG_SZENEN.filter((x) => !x.vorrang && !x.nurUeberSpur && x.wahl.some((w) => w.ergebnis.geruecht || w.misslungen?.geruecht));
     expect(frei.length).toBeGreaterThanOrEqual(10);
     const alleGeruechte = [...new Set(frei.flatMap((x) => x.wahl.flatMap((w) => [w.ergebnis.geruecht, w.misslungen?.geruecht].filter((g) => g !== undefined))))];
     const s: Spielstand = { ...s0, ausfluege: { ...s0.ausfluege, geruechte: alleGeruechte } };
     const d = s.drachen[a]!;
-    let mitAuswahl = 0;
-    for (const ziel of new Set(frei.map((x) => x.ziel))) {
-      // Gibt es am Ziel eine freie Szene ohne Gerücht, kommen die mit bekanntem nicht mehr; sonst greift der Rückfall
-      const andere = AUSFLUG_SZENEN.some((x) => x.ziel === ziel && !x.vorrang && !x.nurUeberSpur && !frei.includes(x) && alleErfuelltFuer(s, x));
-      if (andere) mitAuswahl++;
+    const ziele = [...new Set(AUSFLUG_SZENEN.map((x) => x.ziel))];
+    for (const ziel of ziele) {
+      // Jedes Ziel hat mindestens zwei freie Alltagsszenen ohne Gerücht (D7): der Rückfall greift nicht mehr.
+      const ohneGeruecht = AUSFLUG_SZENEN.filter((x) => x.ziel === ziel && !x.vorrang && !x.nurUeberSpur && !frei.includes(x) && alleErfuelltFuer(s, x));
+      expect(ohneGeruecht.length, `${ziel}: freie Szenen ohne Gerücht`).toBeGreaterThanOrEqual(2);
       for (let seed = 1; seed <= 60; seed++) {
         const gezogen = waehleSzene(s, d, ziel, erzeugeZufall(seed));
-        if (andere) expect(frei.map((x) => x.id), `${ziel}, Seed ${seed}`).not.toContain(gezogen.id);
+        expect(frei.map((x) => x.id), `${ziel}, Seed ${seed}`).not.toContain(gezogen.id);
       }
     }
-    expect(mitAuswahl).toBeGreaterThanOrEqual(3);
     // Solange das Gerücht neu ist, sind sie möglich
     expect(frei.filter((x) => alleErfuelltFuer(s0, x)).length).toBeGreaterThan(0);
   });

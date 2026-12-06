@@ -26,11 +26,16 @@ export const AUSFLUG_SZENEN_DRACHE: Readonly<Record<string, SzenenDrache>> = {
   'bergsee-einsiedelei': 'ganz',
   'bergsee-kristall': 'ganz',
   'bergsee-spiegel': 'ganz',
+  'kueste-duenen': 'ganz',
   'kueste-ebbe': 'ganz',
   'kueste-fischer': 'ganz',
+  'kueste-gezeitenbecken': 'ganz',
   'kueste-strandgut': 'ganz',
   'kueste-wellen': 'ganz',
+  'nebelinseln-basalt': 'ganz',
+  'nebelinseln-heide': 'ganz',
   'nebelinseln-landung': 'ganz',
+  'nebelinseln-lichtung': 'ganz',
   'nebelinseln-lied': 'ganz',
   'nebelinseln-moewen': 'ganz',
   'ruinen-dohlen': 'ganz',
@@ -43,7 +48,10 @@ export const AUSFLUG_SZENEN_DRACHE: Readonly<Record<string, SzenenDrache>> = {
   'wald-pilze': 'ganz',
   'wald-vogelsang': 'ganz',
   'wolkenkamm-abdruck': 'ganz',
+  'wolkenkamm-adler': 'ganz',
   'wolkenkamm-aufstieg': 'ganz',
+  'wolkenkamm-aufwind': 'ganz',
+  'wolkenkamm-gletscherbach': 'ganz',
   'wolkenkamm-horst': 'ganz',
 
   // Schatzsuchen & eiserne Truhe
@@ -168,11 +176,17 @@ export function ausflugSzeneDrache(szeneId: string): SzenenDrache {
 }
 
 /**
- * Vorläufige Ersatzbilder (C1/C3, 2026-12-04): Neue Stationen ohne eigenes Bild zeigen bis dahin das Bild einer
- * anderen Szene derselben Kette bzw. desselben Orts (Szene → Szene). Ein Eintrag wird gelöscht, sobald
- * `ausfluege/<szene-id>` im Manifest steht (geprüft in `test/abenteuer.test.ts`).
+ * Vorläufige Ersatzbilder (D7, 2026-12-06): Neue Szenen ohne eigenes Nano-Banana-Bild (Quota-Pause) zeigen bis dahin
+ * das Bild einer anderen Szene desselben Orts (Szene → Szene). Ein Eintrag wird gelöscht, sobald `ausfluege/<szene-id>`
+ * im Manifest steht (geprüft in `test/abenteuer.test.ts`).
  */
-export const AUSFLUG_SZENEN_ERSATZBILD: Readonly<Record<string, string>> = {};
+export const AUSFLUG_SZENEN_ERSATZBILD: Readonly<Record<string, string>> = {
+  'wolkenkamm-gletscherbach': 'wolkenkamm-abdruck',
+  'wolkenkamm-adler': 'wolkenkamm-horst',
+  'nebelinseln-heide': 'nebelinseln-landung',
+  'nebelinseln-basalt': 'nebelinseln-moewen',
+  'nebelinseln-lichtung': 'nebelinseln-lied',
+};
 
 /**
  * Manifest-Schlüssel des Szenenbilds für eine Ausflugsszene, sonst ihr vorläufiges Ersatzbild, sonst Bild des Ziels,

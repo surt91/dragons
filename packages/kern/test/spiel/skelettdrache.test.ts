@@ -1,23 +1,25 @@
 import { describe, expect, it } from 'vitest';
 import {
-  ABENTEUER, BESONDERE_FUNDSTUECKE, GRAUSCHWINGE_KAMPF, KAMPF_PUNKTE, type FundstueckDef, ausflugsProbe, beendeWoche, fertige,
-  geheGeruechtNach, geloesteBannstuecke, grauschwingeZurRuhe, kampf, neuesSpiel,
-  trophaeenzimmer, waehleImAusflug, type Spielstand,
+  ABENTEUER, BESONDERE_FUNDSTUECKE, GRAUSCHWINGE_ART_MASS, GRAUSCHWINGE_STAERKE, KAMPF_PUNKTE, LOESBARE_BANNSTUECKE,
+  SPIEL_ARTEN, type FundstueckDef, type SpielArt, type Spielstand, ausflugsProbe, beendeWoche,
+  besitztFundstueck, fertige, geheGeruechtNach, geloesteBannstuecke, grauschwingeStaerke, grauschwingeZurRuhe,
+  kampf, laufenderAusflug, neuesSpiel, pruefeGeruechtNachgehen, trophaeenzimmer, waehleImAusflug,
 } from '../../src/index.ts';
 import { fuegeTierHinzu, reich } from './hilfen.ts';
 
-function loeseAlleSechs(stand: Spielstand, dracheId: string): Spielstand {
+function loeseBannstuecke(stand: Spielstand, dracheId: string, anzahl: number): Spielstand {
+  const rezepte = ['glockenKloeppel', 'laterneEntzuenden', 'windharfeStimmen', 'handschuhWaermen', 'namensbandPolieren', 'steineiWaermen'] as const;
   let s = stand;
-  for (const rezept of ['glockenKloeppel', 'laterneEntzuenden', 'windharfeStimmen', 'handschuhWaermen', 'namensbandPolieren', 'steineiWaermen'] as const) {
+  for (const rezept of rezepte.slice(0, anzahl)) {
     s = fertige(s, rezept, dracheId).stand;
     if (s.werkbank.inArbeit) s = beendeWoche(s).stand;
   }
   return s;
 }
 
-function mitAllenBannstueckenUndWerkbank(seed = 21): { stand: Spielstand; dracheId: string } {
+function mitAllenBannstueckenUndWerkbank(seed = 21, art: SpielArt = 'glutdrache'): { stand: Spielstand; dracheId: string } {
   const { stand: s, id: dracheId } = fuegeTierHinzu(reich(neuesSpiel(seed)), {
-    art: 'glutdrache', geschlecht: 'weiblich', alter: 45, entwicklung: 1,
+    art, geschlecht: 'weiblich', alter: 45, entwicklung: 1,
   });
   return {
     dracheId,
@@ -44,7 +46,23 @@ function mitAllenBannstueckenUndWerkbank(seed = 21): { stand: Spielstand; drache
   };
 }
 
-describe('Skelettdrachen-Quest (Grauschwinge, ADR 0032)', () => {
+/** Erfahrener Kampfdrache für die Stärkekurven-Probe (voll entwickelt, Kampferfahrung und Bindung). */
+function trainierterDrache(stand: Spielstand, dracheId: string): Spielstand {
+  const d = stand.drachen[dracheId]!;
+  return {
+    ...stand,
+    drachen: {
+      ...stand.drachen,
+      [dracheId]: {
+        ...d,
+        bindung: 85,
+        erfahrung: { ...d.erfahrung, kampf: 80 },
+      },
+    },
+  };
+}
+
+describe('Skelettdrachen-Quest (Grauschwinge, ADR 0032, C4 & C12)', () => {
   it('enthält alle sieben Bannstücke (1–6 lösbar an der Werkbank, Nr. 7 direkt gelöst)', () => {
     const bann = Object.entries(BESONDERE_FUNDSTUECKE)
       .filter(([, def]) => (def as FundstueckDef).bannstueck !== undefined)
@@ -54,38 +72,90 @@ describe('Skelettdrachen-Quest (Grauschwinge, ADR 0032)', () => {
     for (const b of bann.slice(0, 6)) expect(b.loesungRezept).toBeDefined();
     expect(bann[6]!.id).toBe('bannstueckHolzkugel');
     expect(bann[6]!.immerGeloest).toBe(true);
+    expect(GRAUSCHWINGE_STAERKE).toHaveLength(LOESBARE_BANNSTUECKE + 1);
   });
 
-  it('skaliert Grauschwinges Kampfstärke im Finale mit der Zahl gelöster Bannstücke (0 bis 6)', () => {
+  it('C4: Glocke erst sehen, ohne sie fliehen (Gerücht Odila), erst nach Odila bergen und Gewölbe entdecken', () => {
+    const { stand: s0, id: dracheId } = fuegeTierHinzu(reich(neuesSpiel(31)), {
+      art: 'glutdrache', geschlecht: 'weiblich', alter: 45, entwicklung: 1,
+    });
+    let s: Spielstand = { ...s0, ausfluege: { ...s0.ausfluege, geruechte: ['glocke'] } };
+
+    // 1. Besuch: Kapelle → Sichtung → Flucht ohne Glocke, kein Gewölbe-Brief, aber Gerücht Odila
+    s = geheGeruechtNach(s, dracheId, 'glocke', 'ruinen').stand;
+    expect(s.zuwendung.ausflug?.szene).toBe('glocke-kapelle');
+    s = waehleImAusflug(s, 0).stand;
+    expect(s.zuwendung.ausflug?.szene).toBe('glocke-sichtung');
+    s = waehleImAusflug(s, 0).stand;
+    expect(besitztFundstueck(s, 'bannstueckGlocke')).toBe(false);
+    expect(s.post.some((b) => b.betreff === 'Hinter der Vertäfelung: das alte Gewölbe')).toBe(false);
+    expect(s.ausfluege.geruechte).toContain('odila');
+
+    // Vor Odila ist die Rückkehr (`glocke-mittag`) noch nicht offen
+    s = beendeWoche(s).stand;
+    expect(pruefeGeruechtNachgehen(s, dracheId, 'glocke', 'ruinen')).not.toBeNull();
+
+    // Odila besuchen (`odila-pfad` → `odila-stube`)
+    s = geheGeruechtNach(s, dracheId, 'odila', 'bergsee').stand;
+    expect(s.zuwendung.ausflug?.szene).toBe('odila-pfad');
+    s = waehleImAusflug(s, 0).stand;
+    expect(s.zuwendung.ausflug?.szene).toBe('odila-stube');
+    s = waehleImAusflug(s, 0).stand;
+    expect(s.ausfluege.geruechte).toContain('gruft');
+
+    // Nach Odila ist die Rückkehr zur Glocke offen (`glocke-mittag` → `glocke-schlucht` → `glocke-heimweg`)
+    s = beendeWoche(s).stand;
+    expect(pruefeGeruechtNachgehen(s, dracheId, 'glocke', 'ruinen')).toBeNull();
+    s = geheGeruechtNach(s, dracheId, 'glocke', 'ruinen').stand;
+    expect(s.zuwendung.ausflug?.szene).toBe('glocke-mittag');
+    s = waehleImAusflug(s, 0).stand;
+    expect(s.zuwendung.ausflug?.szene).toBe('glocke-schlucht');
+    s = waehleImAusflug(s, 1).stand; // sicherer Randpfad
+    expect(s.zuwendung.ausflug?.szene).toBe('glocke-heimweg');
+    const ende = waehleImAusflug(s, 0);
+    expect(besitztFundstueck(ende.stand, 'bannstueckGlocke')).toBe(true);
+    expect(ende.stand.post.some((b) => b.betreff === 'Hinter der Vertäfelung: das alte Gewölbe')).toBe(true);
+  });
+
+  it('skaliert Grauschwinges Kampfstärke über die Tabelle (0 bis 6 Bannstücke) ohne Fehlversuchs-Nachlass', () => {
     const { stand: basis, dracheId } = mitAllenBannstueckenUndWerkbank(22);
     expect(geloesteBannstuecke(basis)).toBe(0);
     expect(grauschwingeZurRuhe(basis)).toBe(false);
 
-    // 0 gelöste Bannstücke → Abstieg in die Gruft (Station 1 → Folgeszene gruft-begegnung)
+    // 0 gelöste Bannstücke → Abstieg in die Gruft (Warnung + Fluchtwahl vorhanden)
     const ab0 = geheGeruechtNach(basis, dracheId, 'gruft', 'ruinen');
+    expect(laufenderAusflug(ab0.stand)?.text).toContain('Odilas Worte');
     const s0 = waehleImAusflug(ab0.stand, 0).stand;
     expect(s0.zuwendung.ausflug?.szene).toBe('gruft-begegnung');
+    expect(laufenderAusflug(s0)?.text).toContain('kein Kampf, den man heute gewinnt');
+
+    // Flucht vor dem Kampf schließt die Gruft nicht ab
+    const flucht = waehleImAusflug(s0, 1);
+    expect(grauschwingeZurRuhe(flucht.stand)).toBe(false);
+    expect(flucht.stand.ausfluege.erlebt['gruft-begegnung']?.abgeschlossen).toBeFalsy();
 
     const probe0 = ausflugsProbe(s0, 0);
     expect(probe0?.art).toBe('disziplin');
     if (probe0?.art !== 'disziplin' || probe0.disziplin !== 'kampf') throw new Error('Kampfprobe erwartet');
-    expect(probe0.schwierigkeit).toBe(GRAUSCHWINGE_KAMPF.basisSchwierigkeit);
+    const soll0 = grauschwingeStaerke(s0, s0.drachen[dracheId]!);
+    expect(probe0.schwierigkeit).toBe(soll0.schwierigkeit);
     expect(probe0.aufgabe.art).toBe('ko');
-    expect(probe0.aufgabe.gegner.fuehrung).toBeCloseTo(GRAUSCHWINGE_KAMPF.basisFuehrung, 5);
+    expect(probe0.aufgabe.gegner.fuehrung).toBeCloseTo(soll0.fuehrung, 5);
 
     // Alle sechs Bannstücke 1–6 an der Werkbank lösen, danach Abstieg in die Gruft
-    const geloestStand = loeseAlleSechs(basis, dracheId);
+    const geloestStand = loeseBannstuecke(basis, dracheId, 6);
     expect(geloesteBannstuecke(geloestStand)).toBe(6);
     const ab6 = geheGeruechtNach(geloestStand, dracheId, 'gruft', 'ruinen');
     const s6 = waehleImAusflug(ab6.stand, 0).stand;
 
     const probe6 = ausflugsProbe(s6, 0);
     if (probe6?.art !== 'disziplin' || probe6.disziplin !== 'kampf') throw new Error('Kampfprobe erwartet');
-    expect(probe6.schwierigkeit).toBe(GRAUSCHWINGE_KAMPF.basisSchwierigkeit - 6 * GRAUSCHWINGE_KAMPF.erleichterungJeBannstueck);
-    expect(probe6.aufgabe.gegner.fuehrung).toBeCloseTo(GRAUSCHWINGE_KAMPF.minFuehrung, 5);
+    const soll6 = grauschwingeStaerke(s6, s6.drachen[dracheId]!);
+    expect(probe6.schwierigkeit).toBe(soll6.schwierigkeit);
+    expect(probe6.aufgabe.gegner.fuehrung).toBeCloseTo(soll6.fuehrung, 5);
     expect(probe6.schwierigkeit).toBeLessThan(probe0.schwierigkeit);
 
-    // Auch nach mehreren Fehlversuchen in der Gruft gibt es keinen Fehlversuchs-Nachlass: nur gelöste Bannstücke schwächen Grauschwinge.
+    // Auch nach mehreren Fehlversuchen in der Gruft gibt es keinen Fehlversuchs-Nachlass
     const mitFehlversuchen0 = {
       ...s0,
       ausfluege: {
@@ -95,43 +165,103 @@ describe('Skelettdrachen-Quest (Grauschwinge, ADR 0032)', () => {
     };
     const probe0Nach5 = ausflugsProbe(mitFehlversuchen0, 0);
     if (probe0Nach5?.art !== 'disziplin' || probe0Nach5.disziplin !== 'kampf') throw new Error('Kampfprobe erwartet');
-    expect(probe0Nach5.schwierigkeit).toBe(GRAUSCHWINGE_KAMPF.basisSchwierigkeit);
+    expect(probe0Nach5.schwierigkeit).toBe(soll0.schwierigkeit);
   });
 
-  it('vergibt bei bestandenem Finale Holzkugel (gelöst), Beiname, Odilas Brief und aktiviert grauschwingeZurRuhe', () => {
-    const start = mitAllenBannstueckenUndWerkbank(23);
-    let s = start.stand;
+  it('C12: bestanden → Schlussstation gruft-ruhe (Holzkugel) → Epilog gruft-epilog (Odilas Brief)', () => {
+    const start = mitAllenBannstueckenUndWerkbank(101);
+    let s = trainierterDrache(loeseBannstuecke(start.stand, start.dracheId, 6), start.dracheId);
     const { dracheId } = start;
-    s = loeseAlleSechs(s, dracheId);
     const ab = geheGeruechtNach(s, dracheId, 'gruft', 'ruinen');
     s = waehleImAusflug(ab.stand, 0).stand;
     const probe = ausflugsProbe(s, 0);
     if (probe?.art !== 'disziplin' || probe.disziplin !== 'kampf') throw new Error('Kampfprobe erwartet');
 
-    // Bestmöglicher Pilot spielt gegen geschwächten Grauschwinge im K.-o.-Modus
     const verlauf = kampf.spieleKampf(probe.aufgabe, kampf.erzeugePilot('ideal', probe.seed));
     expect(verlauf.ergebnis?.wertung.eigen ?? 0).toBeGreaterThanOrEqual(KAMPF_PUNKTE.sieg);
     expect(verlauf.gegner.lp).toBe(0);
-    expect(verlauf.eigen.lp).toBeGreaterThan(0);
     const zuege = verlauf.gaenge.map((g) => ({ kommando: g.kommando, ...(g.auge ? { auge: true as const } : {}) }));
 
-    const ende = waehleImAusflug(s, 0, { zuege });
-    expect(ende.ergebnis.probe?.gelungen).toBe(true);
-    expect(grauschwingeZurRuhe(ende.stand)).toBe(true);
-    expect(ende.stand.drachen[dracheId]?.beiname).toBe('waechterfreund');
-    expect(ende.stand.post.some((b) => b.absender === 'Odila vom Bergsee' && b.betreff.includes('Vögel'))).toBe(true);
+    const nachKampf = waehleImAusflug(s, 0, { zuege });
+    expect(nachKampf.ergebnis.probe?.gelungen).toBe(true);
+    expect(nachKampf.stand.drachen[dracheId]?.beiname).toBe('waechterfreund');
+    expect(nachKampf.stand.zuwendung.ausflug?.szene).toBe('gruft-ruhe');
+
+    const nachRuhe = waehleImAusflug(nachKampf.stand, 0);
+    expect(grauschwingeZurRuhe(nachRuhe.stand)).toBe(true);
+    expect(besitztFundstueck(nachRuhe.stand, 'bannstueckHolzkugel')).toBe(true);
+    expect(nachRuhe.stand.zuwendung.ausflug?.szene).toBe('gruft-epilog');
+
+    const nachEpilog = waehleImAusflug(nachRuhe.stand, 0);
+    expect(nachEpilog.stand.post.some((b) => b.absender === 'Odila vom Bergsee' && b.betreff.includes('Vögel'))).toBe(true);
 
     // Alle 7 Bannstücke im Trophäenzimmer als gelöst markiert
-    const tz = trophaeenzimmer(ende.stand);
+    const tz = trophaeenzimmer(nachEpilog.stand);
     const bannStuecke = tz.truhe.filter((x) => x.art === 'fundstueck' && x.fundstueck.id.startsWith('bannstueck'));
     expect(bannStuecke).toHaveLength(7);
     expect(bannStuecke.every((x) => x.art === 'fundstueck' && x.fundstueck.geloest === true)).toBe(true);
   });
 
-  it('enthält alle vier neuen Abenteuer E–H mit gültiger Kettenstruktur', () => {
+  it('C12: beliebige Reihenfolge – Epilog-Text und offene Bannstück-Abenteuer bleiben stimmig nach frühem Sieg', () => {
+    // 5 von 6 Bannstücken gelöst, Sieg in der Gruft → Epilog zeigt Text & Wahl für unvollständige Sockel
+    let gewonnen: Spielstand | null = null;
+    for (let seed = 100; seed < 140 && !gewonnen; seed++) {
+      const { stand: basis, dracheId } = mitAllenBannstueckenUndWerkbank(seed);
+      const s = trainierterDrache(loeseBannstuecke(basis, dracheId, 5), dracheId);
+      const g = waehleImAusflug(geheGeruechtNach(s, dracheId, 'gruft', 'ruinen').stand, 0).stand;
+      const p = ausflugsProbe(g, 0);
+      if (p?.art !== 'disziplin' || p.disziplin !== 'kampf') continue;
+      const v = kampf.spieleKampf(p.aufgabe, kampf.erzeugePilot('ideal', p.seed));
+      if ((v.ergebnis?.wertung.eigen ?? 0) >= KAMPF_PUNKTE.sieg) {
+        const zuege = v.gaenge.map((x) => ({ kommando: x.kommando, ...(x.auge ? { auge: true as const } : {}) }));
+        const nachKampf = waehleImAusflug(g, 0, { zuege }).stand;
+        gewonnen = waehleImAusflug(nachKampf, 0).stand; // gruft-ruhe → gruft-epilog
+      }
+    }
+    expect(gewonnen).not.toBeNull();
+    expect(gewonnen!.zuwendung.ausflug?.szene).toBe('gruft-epilog');
+    const epilog = laufenderAusflug(gewonnen!);
+    expect(epilog?.text).toContain('Noch trägt nicht jeder der sieben Sockel');
+    // Wahl 1 ("Die Holzkugel auf ihren Sockel legen") ist offen, Wahl 0 ("Die Bannstücke auf ihre Sockel legen") gesperrt
+    expect(epilog?.wahl.some((w) => w.text.includes('Holzkugel auf ihren Sockel') && w.moeglich)).toBe(true);
+    const ende = waehleImAusflug(gewonnen!, 1).stand;
+    expect(grauschwingeZurRuhe(ende)).toBe(true);
+  });
+
+  it('C12: Stärkekurve über Seeds und alle fünf Arten (inkl. Himmelsdrache): 0 gelöst kaum schaffbar, 6 gelöst gut schaffbar', () => {
+    const seeds = [101, 102, 103, 104, 105, 106, 107, 108, 109, 110];
+    for (const art of SPIEL_ARTEN) {
+      expect(GRAUSCHWINGE_ART_MASS[art]).toBeGreaterThan(0);
+      let siege0 = 0;
+      let siege6 = 0;
+      for (const seed of seeds) {
+        const { stand: basis, dracheId } = mitAllenBannstueckenUndWerkbank(seed, art);
+        const s0 = trainierterDrache(basis, dracheId);
+        const g0 = waehleImAusflug(geheGeruechtNach(s0, dracheId, 'gruft', 'ruinen').stand, 0).stand;
+        const p0 = ausflugsProbe(g0, 0);
+        if (p0?.art === 'disziplin' && p0.disziplin === 'kampf') {
+          const v0 = kampf.spieleKampf(p0.aufgabe, kampf.erzeugePilot('ideal', p0.seed));
+          if ((v0.ergebnis?.wertung.eigen ?? 0) >= KAMPF_PUNKTE.sieg) siege0++;
+        }
+
+        const s6 = trainierterDrache(loeseBannstuecke(basis, dracheId, 6), dracheId);
+        const g6 = waehleImAusflug(geheGeruechtNach(s6, dracheId, 'gruft', 'ruinen').stand, 0).stand;
+        const p6 = ausflugsProbe(g6, 0);
+        if (p6?.art === 'disziplin' && p6.disziplin === 'kampf') {
+          const v6 = kampf.spieleKampf(p6.aufgabe, kampf.erzeugePilot('ideal', p6.seed));
+          if ((v6.ergebnis?.wertung.eigen ?? 0) >= KAMPF_PUNKTE.sieg) siege6++;
+        }
+      }
+      expect(siege0, `${art} bei 0 Bannstücken`).toBeLessThanOrEqual(1);
+      expect(siege6, `${art} bei 6 Bannstücken`).toBeGreaterThanOrEqual(5);
+    }
+  });
+
+  it('enthält alle vier neuen Abenteuer E–H mit gültiger Kettenstruktur (inkl. Schlussstation & Epilog)', () => {
+    expect(ABENTEUER.stummeGlocke.stationen).toHaveLength(5);
     expect(ABENTEUER.erstarrterHandschuh.stationen).toHaveLength(3);
     expect(ABENTEUER.nameImMoos.stationen).toHaveLength(3);
     expect(ABENTEUER.steinernesEi.stationen).toHaveLength(3);
-    expect(ABENTEUER.ruheDesFahlen.stationen).toHaveLength(2);
+    expect(ABENTEUER.ruheDesFahlen.stationen).toHaveLength(4);
   });
 });

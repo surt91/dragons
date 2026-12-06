@@ -494,19 +494,6 @@ export const PROBEN_KULISSEN = {
 } as const satisfies Readonly<Record<ProbenKulisse, { readonly name: string; readonly aufgabe: ProbenAufgabeDef; readonly versuchsErleichterung: boolean }>>;
 
 /**
- * Skalierung von Grauschwinge im Finale (ADR 0032, Entscheidung 2026-11-29):
- * Mit jedem gelösten Bannstück (0–6) weicht der Frost von ihm – seine Kampfwerte und seine Führungsgüte sinken spürbar.
- * Bei 0 gelösten Stücken: 88 / 0,78 (kaum bezwingbar); bei 6 gelösten Stücken: 40 / 0,42 (fair schaffbar).
- */
-export const GRAUSCHWINGE_KAMPF = {
-  basisSchwierigkeit: 88,
-  erleichterungJeBannstueck: 8,
-  basisFuehrung: 0.78,
-  fuehrungJeBannstueck: 0.06,
-  minFuehrung: 0.42,
-} as const;
-
-/**
  * Wann eine Probe gelingt (vorläufig, abzunehmen). Die Schwelle ist das Ergebnis eines Bezugsdrachen, dessen Werte alle
  * gleich der Schwierigkeit der Probe sind, bei einem sauberen Lauf (`P_SAUBER`) auf derselben Aufgabe. Ein stärkerer
  * Drache schafft sie also leichter, ein schwächerer braucht gute Führung. Abgewählt („Der Drache schafft es allein“)

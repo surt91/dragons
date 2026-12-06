@@ -15,7 +15,7 @@ import { ABENTEUER_TEXTE, GERUECHTE, type GeruechtId } from './daten/abenteuer.t
 import type { AusflugSzeneDef, AusflugszielId } from './daten/ausfluege.ts';
 import { KETTE_DES_GERUECHTS, offeneSzenenDesGeruechts } from './geruecht-folge.ts';
 import { type AusflugSzene, brichAuf, pruefeAusflug } from './ausflug.ts';
-import { szeneFehlt } from './voraussetzungen.ts';
+import { lageVon, szeneFehlt } from './voraussetzungen.ts';
 import { type Spielstand, Spielfehler } from './typen.ts';
 
 /** Ein Gerücht, dem man nachgehen kann, mit dem Ziel seiner nächsten Szene. */
@@ -52,7 +52,7 @@ export function pruefeGeruechtNachgehen(stand: Spielstand, drachenId: string, ge
   if (typeof def === 'string') return def;
   const ausflug = pruefeAusflug(stand, drachenId, def.ziel);
   if (ausflug) return ausflug;
-  return szeneFehlt(def, stand.ausfluege, stand.woche);
+  return szeneFehlt(def, stand.ausfluege, lageVon(stand));
 }
 
 /**

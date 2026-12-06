@@ -287,6 +287,13 @@ export const BESONDERE_FUNDSTUECKE = {
 } as const satisfies Readonly<Record<string, FundstueckDef>>;
 export type FundstueckId = keyof typeof BESONDERE_FUNDSTUECKE;
 
+/** Die Werkbank-Rezepte, die Bannstücke des Fahlen lösen (Nr. 1–6; das siebte fällt mit Grauschwinges Ruhe). */
+export const BANNSTUECK_REZEPTE: readonly string[] = (Object.values(BESONDERE_FUNDSTUECKE) as FundstueckDef[])
+  .flatMap((def) => (def.bannstueck?.loesungRezept ? [def.bannstueck.loesungRezept] : []));
+
+/** Wie viele Bannstücke sich an der Werkbank lösen lassen (abgeleitet aus dem Katalog). */
+export const LOESBARE_BANNSTUECKE: number = BANNSTUECK_REZEPTE.length;
+
 // ---------------------------------------------------------------- Möbel
 
 /** Möbel, auf oder in denen ein Stück ausgestellt wird; `ehrenplatz` ist ein Podest, `wandplatz` ein Platz an der Wand. */

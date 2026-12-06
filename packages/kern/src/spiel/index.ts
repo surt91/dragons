@@ -20,7 +20,7 @@ export {
 export {
   RENNLAUF, RENNSTRECKEN, RENN_WELT_HOEHE, SCHIESSSTAND, SCHIESSSTAND_BREITE, SCHIESSSTAND_HOEHE, SCHUSS_PUNKTE, BAHN_REGEL, KRUG_LADUNG,
   KRUG_BAUCH, FUEHRUNG, KEINE_HANDHABUNG, type Handhabung, type ZielForm, type BahnRegel, type RennstreckeDef,
-  PROBEN_KULISSEN, GRAUSCHWINGE_KAMPF, PROBE, KARTE_LESEN, KARTE_LESEN_GRUENDE, GELAENDE, LANDMARKEN, HIMMELSRICHTUNGEN, type ProbenKulisse,
+  PROBEN_KULISSEN, PROBE, KARTE_LESEN, KARTE_LESEN_GRUENDE, GELAENDE, LANDMARKEN, HIMMELSRICHTUNGEN, type ProbenKulisse,
   type ProbenAufgabeDef, type ProbenDisziplin, type GelaendeId, type LandmarkeId, type Himmelsrichtung, type HinweisArt, type KartenDef,
   KOMMANDOS, KOMMANDO, ZEICHEN, FEINE_ZEICHEN, AUFLOESUNG, KAMPF_STUFEN, KAMPF_LAGE, KAMPF_AUSSICHT, type KampfStufe, KAMPF, KAMPF_KO, KAMPFART_NAMEN, KAMPFART_REGEL, type KampfartRegelDef, KAMPF_PUNKTE, ANSAGE, KAMPF_TECHNIK,
   type Kommando, type KommandoDef, type Zeichen, type FeinesZeichen, type PaarungDef, type KampfAttribut,
@@ -171,11 +171,14 @@ export { geruechtSpuren, pruefeGeruechtNachgehen, geheGeruechtNach, type Geruech
 export { geruechtBezuege, geruechtSperre, type GeruechtBezug } from './geruecht-folge.ts';
 export {
   voraussetzungErfuellt, alleErfuellt, fehlendeGegenstandIds, szeneFehlt, szeneMoeglich, ketteErfuellt, VORAUSSETZUNG_ROLLE,
+  wahlErscheint, szenenText, lageVon, type Lage,
 } from './voraussetzungen.ts';
 export {
   ausflugsProbe, probenSchwierigkeit, schatzkarte, sichereHinweise, quellenName,
   type ProbenAusfuehrung, type ProbenEinschaetzung, type ProbeAufgabe, type DisziplinProbe, type KartenProbe, type ProbenErgebnis,
 } from './abenteuer-probe.ts';
+export { grauschwingeStaerke, artMassGegenGrauschwinge } from './grauschwinge.ts';
+export { GRAUSCHWINGE_STAERKE, GRAUSCHWINGE_ART_MASS, type GrauschwingeStaerke } from './daten/grauschwinge.ts';
 export {
   abenteuerbuch, abenteuerbuchSeite, pruefeAbenteuerbuchSeite, liesAbenteuerbuchSeite, karte, schatzsucheAbgeschlossen, andererWeg, geoeffneterWeg,
   abenteuerAbgeschlossen,
@@ -282,7 +285,7 @@ export {
 } from './trophaeen.ts';
 export {
   trophaeenzimmer, zimmerMasse, ausstellbareStuecke, darfAnOrt, erinnerungen, groessteErfolge, wandstuecke, moeglicheLagen, moeglicheEhrenplaetze, moeglicheWandplaetze, hatEhrentitel,
-  geloesteBannstuecke, grauschwingeZurRuhe,
+  grauschwingeZurRuhe,
   stueckSchluessel, erinnerungsSchluessel,
   pruefeAufstellen, stelleAuf, pruefeInsLager, legeInsLager, raeumePokalschrankAutomatisch,
   pruefeAufhaengen, haengeAuf, pruefeAbnehmen, nimmAb, pruefeWidmung, widmeGedenktafel, pruefeBriefFreigabe, gibBriefFrei,
@@ -290,10 +293,12 @@ export {
   type TrophaeenzimmerInfo, type RasterInfo, type AusstellstueckInfo, type Besitzstueck, type FundstueckInfo, type StueckOrt,
   type Ausstellplatz, type RasterMoebel, type ErinnerungInfo, type SchleifenAnlass, type WandstueckInfo,
 } from './trophaeenzimmer.ts';
-export { besitztFundstueck, nimmFundstueckAuf, aufbewahrteBriefe, LEERES_TROPHAEENZIMMER } from './fundstuecke.ts';
+export {
+  besitztFundstueck, nimmFundstueckAuf, aufbewahrteBriefe, LEERES_TROPHAEENZIMMER, geloesteBannstuecke,
+} from './fundstuecke.ts';
 export { pruefeLage, freieLagen, gueltigeBelegung, type Belegung, type RasterGrund } from './raster.ts';
 export {
-  TROPHAEEN_ARTEN, TROPHAEEN_FORM, TROPHAEEN_GROESSE, SELTENHEITEN, SELTENHEIT, BESONDERE_FUNDSTUECKE, AUSSTELLORTE,
+  TROPHAEEN_ARTEN, TROPHAEEN_FORM, TROPHAEEN_GROESSE, SELTENHEITEN, SELTENHEIT, BESONDERE_FUNDSTUECKE, LOESBARE_BANNSTUECKE, AUSSTELLORTE,
   RASTER_ORTE, AUSSTELLORT, TROPHAEENZIMMER_STUFEN, ERINNERUNGSARTEN, ERINNERUNGSART, ERINNERUNGSWUERDIGER_BRIEF, ERINNERUNGSWAND, WANDSTUECKE,
   TROPHAEENZIMMER_GRUENDE,
   type Groesse, type Rastermass, type Seltenheit, type FundstueckHerkunft, type FundstueckDef, type FundstueckId, type Ausstellort,

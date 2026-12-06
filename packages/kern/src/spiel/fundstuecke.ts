@@ -2,7 +2,7 @@
  * Gespeicherter Teil des Trophäenzimmers und besondere Fundstücke (ADR 0023). Liegt unter den Fachmodulen, damit
  * Ausflüge (und später Schatzsuchen, Expeditionen, Briefe) Fundstücke vergeben können, ohne das Trophäenzimmer zu kennen.
  */
-import { BESONDERE_FUNDSTUECKE, type FundstueckId } from './daten/trophaeenzimmer.ts';
+import { BANNSTUECK_REZEPTE, BESONDERE_FUNDSTUECKE, type FundstueckId } from './daten/trophaeenzimmer.ts';
 import type { Spielstand, TrophaeenzimmerStand } from './typen.ts';
 
 /** Das leere Trophäenzimmer eines neuen Spiels. */
@@ -43,4 +43,10 @@ export function nimmFundstueckAuf(stand: Spielstand, id: FundstueckId, drachenId
 /** Briefe, die der Schubladenschrank aufbewahrt: Sie fallen nicht aus dem Poststapel (`schreibeBrief`). */
 export function aufbewahrteBriefe(stand: Spielstand): ReadonlySet<string> {
   return new Set(zimmerVon(stand).briefe);
+}
+
+/** Zählt alle über die Werkbank gelösten Bannstücke des Fahlen (0 bis `LOESBARE_BANNSTUECKE`; steuert Grauschwinge, C12). */
+export function geloesteBannstuecke(stand: Spielstand): number {
+  const gefertigt = stand.werkbank.gefertigt;
+  return BANNSTUECK_REZEPTE.filter((r) => gefertigt[r] !== undefined).length;
 }

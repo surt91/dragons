@@ -43,7 +43,7 @@ import {
 } from './grundlagen.ts';
 import { briefschluss, schreibeBrief } from './post.ts';
 import { einsatzGrund, expeditionenVon, halbzeitWoche, zurueckText } from './unterwegs.ts';
-import { alleErfuellt } from './voraussetzungen.ts';
+import { alleErfuellt, lageVon } from './voraussetzungen.ts';
 import { rezeptFuer } from './werkbank.ts';
 import {
   type Drache, type Ereignis, type ErlebteExpedition, type ExpeditionsGuete, type ExpeditionsStand, type LaufendeExpedition,
@@ -424,7 +424,7 @@ function kehreZurueck(stand: Spielstand, u: LaufendeExpedition, d0: Drache): { s
     }
     if (f.geruecht && !a.geruechte.includes(f.geruecht)) {
       a = { ...a, geruechte: [...a.geruechte, f.geruecht] };
-      folgen.push(neuesGeruechtZeile(a, s.woche, f.geruecht));
+      folgen.push(neuesGeruechtZeile(a, lageVon(s), f.geruecht));
     }
     s = { ...s, ausfluege: a };
     if (f.besonderesFundstueck) {

@@ -69,11 +69,15 @@ export const AUSFLUG_SZENEN_DRACHE: Readonly<Record<string, SzenenDrache>> = {
   'horn-wolkenwand': 'ganz',
 
   // Skelettdrachen-Quest (Bannstücke, Odila, Gruft)
+  'glocke-heimweg': 'ganz', // vorläufig Bild von glocke-schlucht (C4)
   'glocke-kapelle': 'ganz',
+  'glocke-mittag': 'ganz', // vorläufig Bild von glocke-kapelle (C4)
   'glocke-schlucht': 'ganz',
   'glocke-sichtung': 'ganz',
   'gruft-abstieg': 'ganz',
   'gruft-begegnung': 'ganz',
+  'gruft-epilog': 'ganz', // vorläufig Bild von gruft-begegnung (C12)
+  'gruft-ruhe': 'ganz', // vorläufig Bild von gruft-begegnung (C12)
   'handschuh-fund': 'nah', // Nahaufnahme von Handschuh und Zinnkruke auf dem Felsabsatz
   'handschuh-spalte': 'ganz',
   'handschuh-ufer': 'ganz',
@@ -177,6 +181,10 @@ export const AUSFLUG_SZENEN_ERSATZBILD: Readonly<Record<string, string>> = {
   'wrack-kompass': 'wrack-sandbank',
   'reiter-helm': 'reiter-graben',
   'krone-nebel': 'krone-steinkreis',
+  'glocke-mittag': 'glocke-kapelle',
+  'glocke-heimweg': 'glocke-schlucht',
+  'gruft-ruhe': 'gruft-begegnung',
+  'gruft-epilog': 'gruft-begegnung',
 };
 
 /**

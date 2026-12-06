@@ -14,7 +14,7 @@ import type { AusflugSzeneDef } from './daten/ausfluege.ts';
 import { ABENTEUER_IDS, type AbenteuerId, abenteuerDef } from './daten/abenteuerketten.ts';
 import { EXPEDITIONEN, EXPEDITION_IDS, type ExpeditionId } from './daten/expeditionen.ts';
 import { type KettenInfo, SCHATZSUCHEN, SCHATZSUCHE_IDS, type SchatzsucheDef, type SchatzsucheId, SZENEN_KETTEN } from './daten/schatzsuchen.ts';
-import { offeneSzenenDerKette, szeneFehlt } from './voraussetzungen.ts';
+import { type Lage, offeneSzenenDerKette, szeneFehlt } from './voraussetzungen.ts';
 import type { Ausflugsstand } from './typen.ts';
 
 /** Wozu ein Gerücht gehört: zu einer Schatzsuche, einer Expedition oder einem Abenteuer. */
@@ -74,16 +74,16 @@ export function offeneSzenenDesGeruechts(a: Ausflugsstand, g: GeruechtId): reado
  * Warum das Gestüt einem Gerücht gerade nicht nachgehen kann, unabhängig von Drache und Tag (die prüft
  * `pruefeGeruechtNachgehen` dazu); `null`, wenn eine offene Szene seiner Kette möglich ist, sonst der Grund der ersten.
  */
-export function geruechtSperre(a: Ausflugsstand, woche: number, g: GeruechtId): string | null {
+export function geruechtSperre(a: Ausflugsstand, lage: Lage, g: GeruechtId): string | null {
   const offen = offeneSzenenDesGeruechts(a, g);
   if (typeof offen === 'string') return offen;
-  const gruende = offen.map((x) => szeneFehlt(x, a, woche));
+  const gruende = offen.map((x) => szeneFehlt(x, a, lage));
   return gruende.includes(null) ? null : gruende[0] ?? null;
 }
 
 /** Zeile für die Wirkungen, wenn ein Gerücht neu dazukommt: nachgehen möglich, sonst der Grund (im Stand danach). */
-export function neuesGeruechtZeile(a: Ausflugsstand, woche: number, g: GeruechtId): string {
-  const grund = geruechtSperre(a, woche, g);
+export function neuesGeruechtZeile(a: Ausflugsstand, lage: Lage, g: GeruechtId): string {
+  const grund = geruechtSperre(a, lage, g);
   return grund ? `${ABENTEUER_TEXTE.neuesGeruecht}. ${grund}` : ABENTEUER_TEXTE.neuesGeruechtSpur;
 }
 

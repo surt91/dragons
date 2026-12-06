@@ -6,11 +6,12 @@ import { describe, expect, it } from 'vitest';
 import {
   AUSFLUG_SZENEN, GERUECHTE, GERUECHT_IDS, type GeruechtId, type Spielstand, SCHATZSUCHEN, SCHATZSUCHE_IDS, SZENEN_KETTEN, Spielfehler,
   geheGeruechtNach, geruechtBezuege, geruechtSpuren, kettenSzenen, laufenderAusflug, pruefeGeruechtNachgehen, szeneFehlt, szeneMoeglich,
-  waehleImAusflug, ABENTEUER_TEXTE, geruechtSperre,
+  waehleImAusflug, ABENTEUER_TEXTE, geruechtSperre, lageVon,
 } from '../../src/index.ts';
 import { waehleSzene } from '../../src/spiel/ausflug.ts';
 import { erzeugeZufall } from '../../src/zufall.ts';
 import type { AusflugSzeneDef, AusflugVoraussetzung } from '../../src/spiel/daten/ausfluege.ts';
+import { BANNSTUECK_REZEPTE } from '../../src/spiel/daten/trophaeenzimmer.ts';
 import { fuegeTierHinzu, leeresGestuet, reich } from './hilfen.ts';
 
 /** Gestüt mit einem erwachsenen, reitbaren Drachen (Bindung „Verbunden“). */
@@ -20,9 +21,13 @@ function gestuet(seed = 1) {
   return { s: a.stand, a: a.id };
 }
 
-/** Erfüllt Voraussetzungen im Stand der Ausflüge (Gerücht gehört, Gegenstand da, Szene erlebt und abgeschlossen). */
+/**
+ * Erfüllt Voraussetzungen im Stand der Ausflüge (Gerücht gehört, Gegenstand da, Szene erlebt und abgeschlossen) und
+ * an der Werkbank (gelöste Bannstücke); eine Umkehrung bleibt erfüllt, solange man nichts dafür tut.
+ */
 function mitErfuellt(s: Spielstand, liste: readonly AusflugVoraussetzung[] | undefined, drachenId: string): Spielstand {
   let a = s.ausfluege;
+  let gefertigt = s.werkbank.gefertigt;
   for (const v of liste ?? []) {
     switch (v.art) {
       case 'geruecht': a = { ...a, geruechte: [...new Set([...a.geruechte, v.geruecht])] }; break;
@@ -30,11 +35,14 @@ function mitErfuellt(s: Spielstand, liste: readonly AusflugVoraussetzung[] | und
       case 'erlebt': case 'abgeschlossen':
         a = { ...a, erlebt: { ...a.erlebt, [v.szene]: { anzahl: 1, ersteWoche: s.woche, ersterDrache: drachenId, gewaehlt: [0], abgeschlossen: s.woche } } };
         break;
-      case 'jahreszeit': break;
+      case 'jahreszeit': case 'nicht': break;
+      case 'bannstuecke':
+        gefertigt = { ...gefertigt, ...Object.fromEntries(BANNSTUECK_REZEPTE.slice(0, v.mindestens).map((r) => [r, { woche: s.woche }])) };
+        break;
       default: return v satisfies never;
     }
   }
-  return { ...s, ausfluege: a };
+  return { ...s, ausfluege: a, werkbank: { ...s.werkbank, gefertigt } };
 }
 
 function inSzene(s: Spielstand, drachenId: string, def: AusflugSzeneDef): Spielstand {
@@ -180,7 +188,7 @@ describe('Spieltest 10, Nr. 18: Gerüchte nur einmal und mit Grund', () => {
       const r = waehleImAusflug(s, i);
       const zeilen = r.ergebnis.wirkungen.filter(istGeruechtZeile);
       expect(zeilen, `${def.id}, Wahl ${i}`).toHaveLength(1);
-      const grund = geruechtSperre(r.stand.ausfluege, r.stand.woche, g);
+      const grund = geruechtSperre(r.stand.ausfluege, lageVon(r.stand), g);
       expect(zeilen[0]).toBe(grund === null ? ABENTEUER_TEXTE.neuesGeruechtSpur : `${ABENTEUER_TEXTE.neuesGeruecht}. ${grund}`);
       // „schon zu Ende“ ist nie der Grund für ein eben gehörtes Gerücht
       expect(grund).not.toBe(ABENTEUER_TEXTE.geruechtErledigt);
@@ -226,5 +234,5 @@ describe('Spieltest 10, Nr. 18: Gerüchte nur einmal und mit Grund', () => {
 });
 
 function alleErfuelltFuer(s: Spielstand, def: AusflugSzeneDef): boolean {
-  return szeneMoeglich(def, s.ausfluege, s.woche);
+  return szeneMoeglich(def, s.ausfluege, lageVon(s));
 }

@@ -178,6 +178,7 @@ class Jahr {
     pruefe((await s.fensterTitel()) === 'Anschlagbrett', 'Halt „Festtag“ führt zum Anschlagbrett');
     pruefe((await s.hash()).startsWith('#/stadt'), '… in der Stadt');
     await s.foto('31-anschlagbrett-festtag');
+    await s.klickeSelektor('[data-fensterschicht] [data-disziplin-reiter="schau"]');
     const vorher = await s.zaehle('[data-fensterschicht] [data-nennung]');
     let neu = 0;
     if (await s.klickeKnopf('Selbst führen', '[data-fensterschicht] [data-plakat] button')) {
@@ -1194,6 +1195,7 @@ test('Trainingsplatz: Anlage bauen, Lehrauftrag, Technik gelernt', async ({ page
     await s.raumBereit();
     await s.hotspot('Steckbrief von');
     await s.warteAufFenster((t) => t !== null, 3000);
+    await s.klickeKnopf('Laufbahn', '[data-fensterschicht] [role="tab"]');
     const ja = /Techniken/.test(await s.fensterText()) && (await s.fensterText()).includes(technik);
     return ja;
   };

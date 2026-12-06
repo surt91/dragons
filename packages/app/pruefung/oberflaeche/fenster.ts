@@ -79,7 +79,7 @@ export const FENSTER: Eintrag[] = [
   ['54-lindwurm-haendlerin', '?demo=lindwurm#/haendlerhof?fenster=haendler'],
   ['54b-lindwurm-deckkatalog', '?demo=lindwurm#/stadt?fenster=deckkatalog:D114'],
   ['54c-lindwurm-standardtafel', '?demo=lindwurm#/kontor?fenster=standardtafel:lindwurm:D114'],
-  ['54d-lindwurm-anschlagbrett', '?demo=lindwurm#/stadt?fenster=anschlagbrett', [1600, 900], { waehle: ['[data-plakat="dorf-schau"] select', 'D114'] }],
+  ['54d-lindwurm-anschlagbrett', '?demo=lindwurm#/stadt?fenster=anschlagbrett', [1600, 900], { klick: '[data-disziplin-reiter="schau"]', waehle: ['[data-plakat="dorf-schau"] select', 'D114'] }],
   ['54e-lindwurm-ei', '?demo=lindwurm#/bruthaus?fenster=ei:gelege', [1600, 900], { zeige: '[data-info="verdeckteAnlage"]' }],
   ['54f-lindwurm-steckbrief-gene', '?demo=lindwurm#/box/D114?fenster=steckbrief:D114:gene', [1600, 900], { zeige: '[data-info="verdeckteAnlage"]' }],
   ['54g-kriechwyvern-steckbrief-gene', '?demo=lindwurm#/bruthaus?fenster=steckbrief:D122:gene', [1600, 900], { zeige: '[data-info="stummelfluegel"]' }],

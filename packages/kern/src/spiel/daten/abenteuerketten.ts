@@ -217,17 +217,17 @@ export const ABENTEUER = {
             },
           },
           {
-            text: 'Dem Gipfelsturm standhalten',
+            text: 'Dem Höhenwind standhalten',
             ergebnis: {
-              text: '{name} stemmt die Krallen in den Fels und hält dem eiskalten Wind stand, ohne einen Schritt zu weichen.',
+              text: '{name} stemmt die Krallen in den Fels und hält dem schneidenden Höhenwind stand, ohne einen Schritt zu weichen.',
               bindung: 2, erschoepfung: 0.05, schliesstAb: true,
             },
           },
           {
-            text: 'Dem Eissturm unbeirrt trotzen',
+            text: 'Den Böen unbeirrt trotzen',
             oeffnetDurch: { art: 'wert', attribut: 'konstitution', ab: 42 },
             ergebnis: {
-              text: 'Schneewind peitscht über den Grat, doch {name} steht ungerührt wie ein Felsblock. Der Alte neigt anerkennend die Hörner.',
+              text: 'Kalte Fallböen fegen über den Grat, doch {name} steht ungerührt wie ein Felsblock. Der Alte neigt anerkennend die Hörner.',
               bindung: 2.5, stimmung: 1, beiname: 'unbeirrt', schliesstAb: true,
             },
           },
@@ -260,7 +260,7 @@ export const ABENTEUER = {
             text: 'Den Proviant mit ihm teilen',
             voraussetzungen: [{ art: 'gegenstand', gegenstand: 'proviant' }],
             ergebnis: {
-              text: 'Du legst Brot und Trockenfleisch auf den Stein. Der Alte schnuppert und blickt hinüber zu den stillen fernen Burgruinen ohne Vögel, ehe ihr das Horn mitnehmt.',
+              text: 'Du legst Brot und Trockenfleisch auf den Stein. Der Alte schiebt dir einen bereiften Bronzesplitter hin, wie von einer Glocke, und blickt zu den fernen Burgruinen.',
               bindung: 5, stimmung: 2, besonderesFundstueck: 'wilddrachenhorn', geruecht: 'glocke', schliesstAb: true,
             },
           },
@@ -349,16 +349,16 @@ export const ABENTEUER = {
           {
             text: 'Reif mit warmem Atem lösen',
             ergebnis: {
-              text: '{name} haucht das Eisen an, ruhig und gleichmäßig, wie Odila geraten hat. Tropfen für Tropfen gibt der Reif nach, und die Glocke sinkt schwer in deine Arme. Darunter liegt ein Stück Glockenspeise.',
-              bindung: 2, gegenstand: 'glockenbronze', schliesstAb: true,
+              text: '{name} haucht das Eisen an, ruhig und gleichmäßig, wie Odila geraten hat. Tropfen für Tropfen gibt der Reif nach, und die Glocke sinkt schwer in deine Arme.',
+              bindung: 2, schliesstAb: true,
             },
           },
           {
             text: 'Den Burghof im Blick behalten',
             oeffnetDurch: { art: 'wesen', zug: 'vorsichtig' },
             ergebnis: {
-              text: '{name} lässt die Mauer nicht aus den Augen, während du den Reif mit warmen Händen vom Eisen streichst. Die Glocke gleitet vom Balken, daneben liegt ein Stück Glockenspeise.',
-              bindung: 2.5, stimmung: 1, gegenstand: 'glockenbronze', schliesstAb: true,
+              text: '{name} lässt die Mauer nicht aus den Augen, während du den Reif mit warmen Händen vom Eisen streichst. Schließlich gleitet die Glocke schwer vom Balken.',
+              bindung: 2.5, stimmung: 1, schliesstAb: true,
             },
           },
         ],
@@ -411,15 +411,15 @@ export const ABENTEUER = {
           {
             text: 'Die Glocke heimtragen',
             ergebnis: {
-              text: '{name} trägt die Glocke behutsam heim. An der Werkbank lässt sich ein neuer Klöppel schmieden.',
-              bindung: 2, besonderesFundstueck: 'bannstueckGlocke', schliesstAb: true,
+              text: '{name} trägt die Glocke samt einem losen Stück Glockenspeise aus dem Kronenring behutsam heim. An der Werkbank lässt sich daraus ein neuer Klöppel schmieden.',
+              bindung: 2, besonderesFundstueck: 'bannstueckGlocke', gegenstand: 'glockenbronze', schliesstAb: true,
             },
           },
           {
             text: 'Die Glocke einmal anstoßen',
             ergebnis: {
-              text: 'Du klopfst mit dem Knöchel an die Bronze. Kein Ton, nur ein feines Summen, das {name} mit einem Brummen beantwortet. Dann tragt ihr sie heim; an der Werkbank wartet ein neuer Klöppel.',
-              bindung: 2, stimmung: 1, besonderesFundstueck: 'bannstueckGlocke', schliesstAb: true,
+              text: 'Kein Ton, nur ein feines Summen, und ein Stück Glockenspeise löst sich aus dem Rand. Ihr tragt beides heim; an der Werkbank wartet ein neuer Klöppel.',
+              bindung: 2, stimmung: 1, besonderesFundstueck: 'bannstueckGlocke', gegenstand: 'glockenbronze', schliesstAb: true,
             },
           },
         ],
@@ -468,14 +468,14 @@ export const ABENTEUER = {
             text: 'Die Laterne hinauftragen',
             ergebnis: {
               text: 'Der Griff ist kalt wie Wintereisen. Du trägst die Laterne behutsam die schmale Wendeltreppe hinauf in die helle Laternenkammer, während {name} außen am Turm hinauffliegt.',
-              bindung: 1.5, gegenstand: 'laternenkappe', schliesstAb: true,
+              bindung: 1.5, schliesstAb: true,
             },
           },
           {
             text: 'Die Laterne vorsichtig anhauchen',
             ergebnis: {
               text: 'Du hältst die Laterne ans offene Bogenfenster, und ein kleiner warmer Hauch von {name} lässt erste Tropfen vom Glas perlen. Oben in der Galerie lässt sich das Eis lösen.',
-              bindung: 2, stimmung: 1, gegenstand: 'laternenkappe', schliesstAb: true,
+              bindung: 2, stimmung: 1, schliesstAb: true,
             },
           },
         ],
@@ -521,22 +521,22 @@ export const ABENTEUER = {
         id: 'laterne-heimweg',
         ziel: 'kueste',
         titel: 'Die Laterne im Arm',
-        text: 'Am Fuß des Turms wartet {name}. Das Eis ist von der alten Sturmlaterne gewichen, doch ihr Messing bleibt kühl wie ein Wintermorgen. Unten rauscht das Meer.',
+        text: 'Am Fuß des Turms wartet {name}. Der erste Frost taut in der milden Seeluft von der Sturmlaterne, doch ihre Messingkappe bleibt kühl wie ein Wintermorgen. Unten rauscht das Meer.',
         amSelbenTag: true,
         passtZu: { wesen: ['vorsichtig', 'gelassen'] },
         wahl: [
           {
             text: 'Die Laterne sicher einschlagen',
             ergebnis: {
-              text: 'Du wickelst die Laterne in deine Jacke und bindest sie fest. {name} trägt sie auf dem Heimweg so vorsichtig, als wäre sie ein Ei.',
-              bindung: 2, besonderesFundstueck: 'bannstueckLaterne', schliesstAb: true,
+              text: 'Du wickelst die Laterne samt ihrer losen Messingkappe in deine Jacke. {name} trägt sie auf dem Heimweg so vorsichtig, als wäre sie ein Ei.',
+              bindung: 2, besonderesFundstueck: 'bannstueckLaterne', gegenstand: 'laternenkappe', schliesstAb: true,
             },
           },
           {
             text: 'Noch aufs Meer hinausschauen',
             ergebnis: {
-              text: 'Ihr setzt euch auf die Klippe, die Laterne zwischen euch. Draußen zieht ein Fischerboot heim, und {name} wärmt das Messing mit dem Atem.',
-              bindung: 2, stimmung: 1, besonderesFundstueck: 'bannstueckLaterne', schliesstAb: true,
+              text: 'Ihr setzt euch auf die Klippe, die Laterne mit ihrer vereisten Messingkappe zwischen euch. Draußen zieht ein Fischerboot heim, und {name} wärmt das Messing.',
+              bindung: 2, stimmung: 1, besonderesFundstueck: 'bannstueckLaterne', gegenstand: 'laternenkappe', schliesstAb: true,
             },
           },
         ],
@@ -578,6 +578,12 @@ export const ABENTEUER = {
         ziel: 'bergsee',
         titel: 'Odilas Steinstube',
         text: 'In der schlichten Stube liegen alte Pergamentrollen, Glockenguss-Skizzen und ein geschliffener Bergkristall. Odila erzählt leise von Grauschwinge, dem fahlen Wächter, und seinen sieben Bannstücken. Das erste ist die stumme Glocke der Burgkapelle. „Der Reif hält sie, solange er wacht“, sagt sie. „Geht zur Mittagsstunde, wenn er döst, und löst ihn mit warmem Atem.“',
+        textJe: [
+          {
+            wenn: [GRAUSCHWINGE_RUHT],
+            text: 'In der schlichten Stube liegen alte Pergamentrollen, Glockenguss-Skizzen und ein geschliffener Bergkristall. Odila nickt dankbar: „Ihr habt Grauschwinge schon zur Ruhe gebracht. Doch der Reif auf der stummen Glocke der Burgkapelle weicht erst vor warmem Atem – geht zur Mittagsstunde dorthin.“',
+          },
+        ],
         amSelbenTag: true,
         passtZu: { wesen: ['neugierig', 'gelassen'] },
         wahl: [
@@ -742,7 +748,7 @@ export const ABENTEUER = {
         id: 'brunnen-schreihals',
         ziel: 'ruinen',
         titel: 'Der Schreihals',
-        text: 'Auf dem Sims im Schacht sitzt das kleine Uhuküken und sträubt seine Daunen. Der alte Uhu auf dem Brunnenrand verfolgt jede Bewegung.',
+        text: 'Tiefer im Schacht sitzt ein kleines Uhuküken auf einem Sims und sträubt seine Daunen. Oben auf dem Brunnenrand wacht ein alter Uhu.',
         amSelbenTag: true,
         passtZu: { wesen: ['mutig', 'gelassen'] },
         wahl: [
@@ -828,7 +834,7 @@ export const ABENTEUER = {
           {
             text: 'Die Laterne löschen',
             ergebnis: {
-              text: 'Im Dunkeln siehst du es klar: Die Lichter stehen wie eine Kette dort, wo der Boden trägt – geradewegs bis zu Till auf dem Buckel.',
+              text: 'Im Dunkeln siehst du es klar: Die Lichter stehen dort, wo der Boden trägt – geradewegs bis zu Till, dem Enkel der Pilzsammlerin, auf seinem Buckel.',
               bindung: 2.5, stimmung: 2, schliesstAb: true,
             },
           },
@@ -836,7 +842,7 @@ export const ABENTEUER = {
             text: '{name} still stehen lassen',
             oeffnetDurch: { art: 'wesen', zug: 'gelassen' },
             ergebnis: {
-              text: 'Ein Licht setzt sich auf das Horn von {name}, bald sind es zwanzig. Ruhig geht {er} voran, und Till fängt auf seinem Buckel an zu lachen.',
+              text: 'Ein Licht setzt sich auf das Horn von {name}, bald sind es zwanzig. Ruhig geht {er} voran, bis der Enkel der Pilzsammlerin lacht: „Ich bin Till!“',
               bindung: 3, stimmung: 2, beiname: 'moorlicht', schliesstAb: true,
             },
           },
@@ -992,7 +998,7 @@ export const ABENTEUER = {
           {
             text: 'Fritz alles erzählen',
             ergebnis: {
-              text: 'Fritz liest Wiebkes Antwort zweimal und wird rot bis unter die Mütze. Nebenbei erzählt er vom Netzdieb in Salzhafen: jede Nacht ein Netz weg. Die leere Tasche hängt er {name} um.',
+              text: 'Fritz liest Wiebkes Antwort zweimal und wird rot bis unter die Mütze. Nebenbei erzählt er vom Netzdieb in Salzhafen: jede Nacht ein Netz samt Glasschwimmern weg. Die Tasche hängt er {name} um.',
               bindung: 2, stimmung: 2, besonderesFundstueck: 'posttasche', geruecht: 'netzdieb', brief: BRIEF_DRACHENPOST,
               schliesstAb: true,
             },
@@ -1001,7 +1007,7 @@ export const ABENTEUER = {
             text: 'Mit der Antwort vorausfliegen',
             oeffnetDurch: { art: 'wert', attribut: 'geschwindigkeit', ab: 55 },
             ergebnis: {
-              text: '{name} landet mit Wiebkes Antwort vor der Poststube, ehe Fritz die Tür aufhat. „Ein Eilbote!“, ruft er. Dann schimpft er über den Netzdieb in Salzhafen: jede Nacht ein Netz weg.',
+              text: '{name} landet mit Wiebkes Antwort vor der Poststube, ehe Fritz die Tür aufhat. „Ein Eilbote!“, ruft er. Dann schimpft er über den Netzdieb: jede Nacht ein Netz samt Glasschwimmern weg.',
               bindung: 2.5, stimmung: 2, besonderesFundstueck: 'posttasche', beiname: 'eilbote', geruecht: 'netzdieb', brief: BRIEF_DRACHENPOST,
               schliesstAb: true,
             },
@@ -1019,13 +1025,13 @@ export const ABENTEUER = {
         id: 'netzdieb-steg',
         ziel: 'kueste',
         titel: 'Nachtwache am Steg',
-        text: 'Der Mond glitzert auf dem stillen Wasser am Steg von Salzhafen. Reusen und Netze hängen am Geländer. Plötzlich kräuselt sich die Oberfläche.',
+        text: 'Der Mond glitzert auf dem Wasser am Steg von Salzhafen. Reusen, Netze und ein Bündel grüner Glasschwimmer hängen am Geländer. Plötzlich kräuselt sich die Oberfläche.',
         passtZu: { wesen: ['neugierig', 'vorsichtig'], beschaeftigung: ['schwimmen'] },
         wahl: [
           {
-            text: 'Eine Glaskugel auslegen',
+            text: 'Einen Glasschwimmer auslegen',
             ergebnis: {
-              text: 'Kaum rollt die grüne Kugel am Stegrand, schießt ein schmaler Schatten durchs Wasser und zieht das nächste Netz mit sich hinaus.',
+              text: 'Du löst eine der grünen Glaskugeln vom Geländer und rollst sie an den Rand. Sofort schießt ein Schatten durchs Wasser und zieht das nächste Netz mit sich hinaus.',
               bindung: 1.5, schliesstAb: true,
             },
           },
@@ -1047,7 +1053,7 @@ export const ABENTEUER = {
             text: '{name} ins Wasser lassen',
             oeffnetDurch: { art: 'beschaeftigung', beschaeftigung: 'schwimmen' },
             ergebnis: {
-              text: '{name} gleitet lautlos ins kühle Meer und folgt dem pfeifenden Schatten bis an die Brandung der Klippen.',
+              text: '{name} gleitet lautlos ins kühle Meer und sieht gerade noch, wie der pfeifende Schatten samt Netz Richtung Klippen abtaucht.',
               bindung: 2, stimmung: 2, schliesstAb: true,
             },
           },
@@ -1110,14 +1116,14 @@ export const ABENTEUER = {
         id: 'netzdieb-grotte',
         ziel: 'kueste',
         titel: 'Die Gezeitengrotte',
-        text: 'Bei Ebbe steht die Grotte offen. Im Laternenlicht hängt die Decke voller Glaskugeln in gestohlenen Netzen. Im Becken liegt ein junger Seedrache mit Flossen und faucht Blasen.',
+        text: 'Bei Ebbe steht die Grotte offen. Im Laternenlicht hängen die gestohlenen Netze voller grüner Glasschwimmer an der Decke. Im Becken spielt ein junger Seedrache mit einer Kugel – es ging ihm nie um die Netze.',
         braucht: ['laterne'],
         passtZu: { wesen: ['neugierig', 'gelassen'] },
         wahl: [
           {
             text: 'Die Netze abnehmen',
             ergebnis: {
-              text: 'Du schneidest die Netze los und lässt ihm die Kugeln. Die Fischer zahlen Finderlohn – ganz froh macht er dich nicht.',
+              text: 'Du knotest die Netze vorsichtig von den Glasschwimmern los und lässt ihm die Kugeln. Die Fischer zahlen Finderlohn, doch der Kleine faucht euch traurig hinterher.',
               gold: 20, bindung: 1, schliesstAb: true,
             },
           },
@@ -1287,7 +1293,7 @@ export const ABENTEUER = {
           {
             text: 'Tief übers Wasser gleiten',
             ergebnis: {
-              text: 'Die Flügelspitzen von {name} streifen die Wellenkämme und ziehen zwei lange Bänder aus blauem Licht hinter sich her.',
+              text: 'Die Flügelspitzen von {name} streifen die Wellenkämme und ziehen zwei Bänder aus blauem Licht, bevor ihr am stillen Strand aufsetzt.',
               bindung: 2, stimmung: 2, schliesstAb: true,
             },
           },
@@ -1380,7 +1386,7 @@ export const ABENTEUER = {
             text: '{name} hinlegen lassen',
             oeffnetDurch: { art: 'wesen', zug: 'gelassen' },
             ergebnis: {
-              text: '{name} legt sich flach und ruhig in den Kies. Die Wilde verliert sofort ihre Scheu und lässt euch ganz nah ans Geröll.',
+              text: '{name} legt sich flach und ruhig in den Kies. Die Wilde verliert ihre Scheu, und gemeinsam räumt ihr den Eingang zur Höhle frei.',
               bindung: 2.5, stimmung: 2, schliesstAb: true,
             },
           },
@@ -1499,7 +1505,7 @@ export const ABENTEUER = {
         id: 'lichterfest-spirale',
         ziel: 'bergsee',
         titel: 'Hundert Lichter',
-        text: 'In der blauen Winterdämmerung windet sich eine weite Spirale aus Eislaternen über den See. Kinder tragen Kienspäne, und der alte Korbinian hält zwei Laternen bereit.',
+        text: 'In der blauen Winterdämmerung windet sich eine weite Spirale aus Eislaternen über den See. Kinder tragen Kienspäne, und der alte Hirte Korbinian hält zwei Laternen bereit.',
         amSelbenTag: true,
         passtZu: { wesen: ['gelassen', 'neugierig'] },
         wahl: [
@@ -1647,16 +1653,16 @@ export const ABENTEUER = {
           {
             text: 'Der Reifspur folgen',
             ergebnis: {
-              text: 'Ihr folgt den vereisten Steinen bis vor eine enge, blau schimmernde Spalte. Am Eingang liegt ein altes Bündel Messingsaiten.',
-              bindung: 1.5, gegenstand: 'harfensaiten', schliesstAb: true,
+              text: 'Ihr folgt den vereisten Steinen bis vor eine enge, blau schimmernde Felsspalte, aus der leise Kälte weht.',
+              bindung: 1.5, schliesstAb: true,
             },
           },
           {
             text: 'Den Frostzug prüfen',
             oeffnetDurch: { art: 'wesen', zug: 'vorsichtig' },
             ergebnis: {
-              text: '{name} schnuppert ruhig an den Steinen und zeigt dir die festesten Tritte bis zum Spalt – unterwegs findet ihr auch Ersatz-Harfensaiten.',
-              bindung: 2, stimmung: 1, gegenstand: 'harfensaiten', schliesstAb: true,
+              text: '{name} schnuppert ruhig an den Steinen und zeigt dir die festesten Tritte bis zum Eingang der vereisten Spalte.',
+              bindung: 2, stimmung: 1, schliesstAb: true,
             },
           },
         ],
@@ -1702,22 +1708,22 @@ export const ABENTEUER = {
         id: 'handschuh-fund',
         ziel: 'bergsee',
         titel: 'Der Reiterhandschuh',
-        text: 'Auf dem Felsabsatz liegt ein schwerer, steif gefrorener Drachenreiter-Handschuh neben einer kleinen Zinnkruke. Auf der Stulpe ist ein verwitterter Eichenzweig eingeprägt.',
+        text: 'Auf dem Felsabsatz liegt ein steif gefrorener Reiterhandschuh neben einer kleinen Zinnkruke. Im Futter steckt ein schmaler Pergamentstreifen mit einer Zeichnung: sieben Eichen und ein Namensband.',
         amSelbenTag: true,
         passtZu: { wesen: ['neugierig', 'gelassen'] },
         wahl: [
           {
             text: 'Handschuh und Kruke bergen',
             ergebnis: {
-              text: 'Du wickelst den Handschuh ein und steckst die Kruke mit Sattelfett dazu. Der Eichenzweig auf der Stulpe weist in den alten, stillen Wald.',
+              text: 'Du packst Handschuh und Sattelfett ein. Der Zettel weist zu einem alten Eichenkreis im stillen Wald, wo ein Namensband liegen soll.',
               bindung: 2.5, stimmung: 1, besonderesFundstueck: 'bannstueckHandschuh', gegenstand: 'sattelfett', geruecht: 'namensband', schliesstAb: true,
             },
           },
           {
-            text: 'Die Prägung abzeichnen',
+            text: 'Die Skizze genau prüfen',
             oeffnetDurch: { art: 'wesen', zug: 'neugierig' },
             ergebnis: {
-              text: 'Während {name} die Kruke beschnuppert, zeichnest du den Eichenzweig ab: genau so stand er tief im Wald. Dann packt ihr Handschuh und Sattelfett ein.',
+              text: 'Während {name} die Kruke beschnuppert, prägst du dir die Skizze genau ein: sieben Eichen im stillen Wald und darunter ein Namensband. Dann packt ihr Handschuh und Sattelfett ein.',
               bindung: 3, stimmung: 2, besonderesFundstueck: 'bannstueckHandschuh', gegenstand: 'sattelfett', geruecht: 'namensband', schliesstAb: true,
             },
           },
@@ -1802,14 +1808,14 @@ export const ABENTEUER = {
           {
             text: 'Namensband und Kreide bergen',
             ergebnis: {
-              text: 'Du birgst das Namensband samt Polierkreide. Auf der Rückseite des Messings ist der höchste Wachgrat am Wolkenkamm eingeritzt.',
+              text: 'Du birgst Namensband und Polierkreide. Auf der Rückseite des Messings sind der Wachgrat am Wolkenkamm, ein Horst und ein Ei eingeritzt.',
               bindung: 2.5, stimmung: 1, besonderesFundstueck: 'bannstueckNamensband', gegenstand: 'polierkreide', geruecht: 'steinei', schliesstAb: true,
             },
           },
           {
             text: 'Moos als Dank lassen',
             ergebnis: {
-              text: '{name} streift die Rinde sanft mit der Schnauze. Ihr nehmt Namensband und Polierkreide mit; die eingeritzten Gipfel weisen zum Wolkenkamm.',
+              text: '{name} streift die Rinde sanft mit der Schnauze. Ihr nehmt Namensband und Kreide mit; auf der Rückseite zeigen Ritzungen einen Horst mit Ei am Wachgrat des Wolkenkamms.',
               bindung: 3, stimmung: 2, besonderesFundstueck: 'bannstueckNamensband', gegenstand: 'polierkreide', geruecht: 'steinei', schliesstAb: true,
             },
           },
@@ -1894,14 +1900,14 @@ export const ABENTEUER = {
           {
             text: 'Steinei und Herdasche bergen',
             ergebnis: {
-              text: 'Du hebst das Steinei in deine Tasche und füllst die Herdasche ab. Von hier oben sieht man weit über das Land, bis hinüber zu den Ruinen.',
+              text: 'Du hebst das Steinei in deine Tasche und füllst die Herdasche ab. Im Rand des Horstes ist das Tor der Burgruine geritzt – dort unten liegt die Gruft des Fahlen.',
               bindung: 3, stimmung: 1, besonderesFundstueck: 'bannstueckSteinei', gegenstand: 'glutasche', geruecht: 'gruft', schliesstAb: true,
             },
           },
           {
             text: 'Das Ei kurz wärmen',
             ergebnis: {
-              text: '{name} legt die Schnauze behutsam an den kalten Stein. Ihr nehmt Steinei und Herdasche mit, und unten im Land glänzen schon die Ruinen.',
+              text: '{name} legt die Schnauze behutsam an den kalten Stein. Ihr nehmt Steinei und Herdasche mit; im Horststein weist eine Ritzung zur Gruft des Fahlen unter den Ruinen.',
               bindung: 3.5, stimmung: 2, besonderesFundstueck: 'bannstueckSteinei', gegenstand: 'glutasche', geruecht: 'gruft', schliesstAb: true,
             },
           },
@@ -1968,7 +1974,7 @@ export const ABENTEUER = {
           },
           {
             wenn: [NICHT_ALLE_BANNSTUECKE],
-            text: 'Aus der Dunkelheit der Steinhalle erhebt sich Grauschwinge. Frost wächst in dicken Krusten auf seinen Knochen, die Luft klirrt, und jeder Schritt hallt wie in einer Glocke. Seine Bannstücke halten ihn wach und stark. {name} zittert: Das ist kein Kampf, den man heute gewinnt.',
+            text: 'In der weiten Steinhalle erhebt sich Grauschwinge. Frost wächst in dicken Krusten auf seinen Knochen, die Luft klirrt, und jeder Schritt hallt wie in einer Glocke. Seine Bannstücke halten ihn wach und stark. {name} zittert: Das ist kein Kampf, den man heute gewinnt.',
           },
         ],
         amSelbenTag: true,

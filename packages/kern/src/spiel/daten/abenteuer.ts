@@ -181,7 +181,7 @@ export const GERUECHTE = {
     text: 'Drei Briefe finden ihren Empfänger nicht: Forsthaus, Sennhütte, Salzhafen. Postmeister Fritz meint, ein Drache käme überall hin.',
   },
   netzdieb: {
-    text: 'In Salzhafen verschwindet jede Nacht ein Netz samt Glaskugeln vom Steg – ohne eine einzige Fußspur im Sand.',
+    text: 'In Salzhafen verschwindet jede Nacht ein Fischernetz samt seinen grünen Glasschwimmern vom Steg – ohne eine Fußspur im Sand.',
   },
   // L5 (Katalog-Abenteuer, Pakete 2 & 3):
   gefallenerStern: {

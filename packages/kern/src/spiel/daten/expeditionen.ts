@@ -167,7 +167,7 @@ export const EXPEDITIONEN = {
     probe: { werte: ['geschwindigkeit', 'staerke', 'ausdauer'], wesen: ['mutig', 'gelassen'], schwierigkeit: 40 },
     unterwegs: 'Auf den Weiden grasen wilde Wyvern. {name} legt sich ruhig ins Gras, und ein Junges kommt neugierig näher. Ich glaube, es folgt uns bald.',
     erfolg: {
-      text: 'Der junge Wyvern ist uns bis zum Boot gefolgt und kam mit. Noch ist er scheu, aber an {name} hält er sich.',
+      text: 'Der junge Wyvern ist uns bis zur Klippe gefolgt und flog an der Seite von {name} mit uns heim. Noch ist er scheu, aber an {name} hält er sich.',
       bindung: 3, wildfang: { art: 'wyvern', alterWochen: 18 },
     },
     glanz: { text: 'Am Abend tanzten die Wyvern im Wind. {name} hat eine Feder ihres Kamms gefunden.', fundstueck: 'wyvernfeder' },

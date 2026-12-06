@@ -200,7 +200,7 @@ C10 ist zurückgestellt (Formate gemeinsam erarbeiten). C12: Epilog-Szene ja.*
   und den Demo-Ständen (`lib/demo.ts`) nachziehen; nach E1 keine Migration nötig.
   🍌 **Nano Banana:** Szenenbild(er) für die neue Rückkehr-Station (und ggf. die geänderte erste Station).
   *Erledigt 2026-12-06:* `glocke-kapelle` (Dohlen-Gießerzeichen) → `glocke-sichtung` (Flucht ohne Glocke, Gerücht `odila`) → erst nach `odila-stube` (`nachStationen`) folgen `glocke-mittag` → `glocke-schlucht` → Schlussstation `glocke-heimweg` (`bannstueckGlocke` + Gewölbe-Brief). Bildprompts in `bildauftraege-block-c.md`, Ersatzbilder bis dahin eingetragen.
-- [ ] **C5 · Plausibilität aller Abenteuer (Punkt 16).** *Entscheidung Auftraggeber 2026-12-03: alle prüfen, Liste
+- [x] **C5 · Plausibilität aller Abenteuer (Punkt 16).** *Entscheidung Auftraggeber 2026-12-03: alle prüfen, Liste
   vorlegen, dann umschreiben.* Bekannte Fälle: (a) `horn-geschenk` (Proviant-Wahl): Das Gerücht `glocke` entsteht aus
   einem Blick des Alten – stattdessen nachvollziehbar machen (z. B. legt der Alte etwas aus seinem Hort hin – ein
   bereifter Bronzesplitter/ein Stück Glockenspeise – und blickt zu den Ruinen); (b) `horn-pruefung` „Dem Gipfelsturm
@@ -209,6 +209,7 @@ C10 ist zurückgestellt (Formate gemeinsam erarbeiten). C12: Epilog-Szene ja.*
   Gerücht?“ lesen; Liste der Funde mit Vorschlag in `design/beobachtungen/drachenleben-und-abenteuer.md` → dem
   Auftraggeber vorlegen → nach Freigabe umschreiben. 🍌 **Nano Banana** nur, falls ein Bild statt des Textes geändert
   wird.
+  *Erledigt 2026-12-06 (ohne Zwischenabnahme, Auftraggeber 2026-12-04):* Alle Gerüchtquellen und Text-Bild-Stellen geprüft und umgeschrieben (`horn-geschenk`, `horn-pruefung`, `gruft-begegnung`, `wald-baumstamm`, `nebelinseln-landung`, `kueste-wellen`, `nebelinseln-lied`, `bergsee-einsiedelei`, `handschuh-fund`, `namensband-fund`, `steinei-fund`); offene Kleinpunkte in [Beobachtungen](beobachtungen/drachenleben-und-abenteuer.md).
 - [x] **C6 · Ranken-Probe mit statischen Ranken und Brenn-Animation (Punkt 11).** Probe `ranken`
   (`PROBEN_KULISSEN`, Zielschießen-Bahn `weite`, 3 Ziele): statt neu erscheinender Zielscheiben stehen die Ranken von
   Anfang an fest im Bild (als Ziele über der Kulisse `minispiele/kulisse-probe-ranken`); ein Treffer lässt die
@@ -220,7 +221,7 @@ C10 ist zurückgestellt (Formate gemeinsam erarbeiten). C12: Epilog-Szene ja.*
   (alle Ziele stehen, links nach rechts, Reihenfolge und Zeit wie bisher), Brand in drei Stufen; Schwelle unverändert
   (Median 9), Zeiger-Befund der Ranken-Probe bleibt; Einzelheiten in `beobachtungen/wettbewerbe.md`.
 
-- [ ] **C7 · Alle Abenteuertexte auf Nachvollziehbarkeit und Logik prüfen (Nachtrag Auftraggeber 2026-12-03).**
+- [x] **C7 · Alle Abenteuertexte auf Nachvollziehbarkeit und Logik prüfen (Nachtrag Auftraggeber 2026-12-03).**
   Ergänzt C5 (dort: Gerüchtquellen und Text-Bild-Widersprüche) um die erzählerische Logik: Wird jedes Ding, jede Figur
   und jede Handlung eingeführt, bevor sie gebraucht wird? Weiß der Spieler, woher etwas kommt und warum er es tut? Folgt
   jede Station aus der vorigen? Gilt für alle Abenteuerketten, Schatzsuchen, Expeditionen und mehrteiligen
@@ -236,6 +237,7 @@ C10 ist zurückgestellt (Formate gemeinsam erarbeiten). C12: Epilog-Szene ja.*
   Auftraggeber vorlegen, nach Freigabe umschreiben; C5 und C7 können als ein Durchgang laufen.
   🍌 **Nano Banana:** neue oder geänderte Szenenbilder, wo ein Umschreiben das Bild betrifft (z. B. sichtbare Glasschwimmer
   an den Netzen am Steg).
+  *Erledigt 2026-12-06:* `netzdieb` vollständig auf Glasschwimmer, Herkunft vom Steggeländer und klares Motiv des Seedrachen umgeschrieben (alle 5 Bilder zeigten die Glasschwimmer bereits); dazu doppelte `harfensaiten` in `handschuh-ufer` entfernt, Werkbank-Zutaten (`glockenbronze`, `laternenkappe`) erst nach der Probe in die Schlussstation gelegt, `odila-stube` um `GRAUSCHWINGE_RUHT`-Text ergänzt, fehlende Einführungen/Übergänge in `bruch-mitte`, `brunnen-schreihals`, `leuchten-feuer`, `geroell-rutsch`, `lichterfest-spirale`, `wildweiden` und `reiter-keller` behoben.
 
 - [ ] **C8 · Echtes Rennen mit sichtbarem Feld als besonderes Ereignis (Nachtrag Auftraggeber 2026-12-03).**
   Vorbild ist der K.-o.-Kampf (ADR 0034/0036): Der Alltag bleibt beim Zeitrennen, ein besonderer Termin bekommt eine

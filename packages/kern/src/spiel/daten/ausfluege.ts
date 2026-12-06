@@ -330,14 +330,14 @@ export const ALLTAGSSZENEN: readonly AusflugSzeneDef[] = [
       {
         text: 'Den Stamm beiseiteschieben lassen',
         ergebnis: {
-          text: 'Mit einem Ruck schiebt {name} den Stamm vom Weg. Der Förster bedankt sich mit ein paar Münzen und erzählt von der alten Köhlerin, die hier im Wald gelebt hat.',
+          text: 'Mit einem Ruck schiebt {name} den Stamm vom Weg. Der Förster bedankt sich mit Münzen und erzählt, die alte Köhlerin habe vor ihrem Wegzug etwas im Wald vergraben.',
           gold: 10, bindung: 0.5, erschoepfung: 0.03, geruecht: 'koehlerin',
         },
       },
       {
         text: 'Einen anderen Weg suchen',
         ergebnis: {
-          text: 'Der Umweg führt an einer verlassenen Köhlerhütte und einem Bach vorbei. Im Kies glitzert grünes Glas, und {name} trägt es stolz nach Hause.',
+          text: 'Der Umweg führt an einer verlassenen Köhlerhütte vorbei. Der Förster kommt des Wegs und erzählt, die alte Köhlerin habe etwas im Wald vergraben. Im Bachkies findet {name} grünes Glas.',
           fundstueck: 'bachglas', bindung: 1, geruecht: 'koehlerin',
         },
       },
@@ -386,7 +386,7 @@ export const ALLTAGSSZENEN: readonly AusflugSzeneDef[] = [
       {
         text: 'Am Ufer bleiben und zuschauen',
         ergebnis: {
-          text: 'Ihr sitzt im warmen Sand und schaut den Wellen zu. Ein Muschelsammler singt dabei ein altes Lied. Irgendwann legt {name} den Kopf auf deine Knie.',
+          text: 'Ihr sitzt im warmen Sand und schaut den Wellen zu. Ein Muschelsammler singt ein altes Lied von der Nebelkönigin und ihrer Krone. Irgendwann legt {name} den Kopf auf deine Knie.',
           bindung: 1.5, stimmung: 1, geruecht: 'nebellied',
         },
       },
@@ -415,7 +415,7 @@ export const ALLTAGSSZENEN: readonly AusflugSzeneDef[] = [
   }),
   S({
     id: 'kueste-strandgut', ziel: 'kueste', titel: 'Die Strandgutsammlerin',
-    text: 'Eine alte Frau liest grüne Glaskugeln zwischen Treibholz auf. Sie winkt {name} zu und deutet hinüber zum schmalen Leuchtturm auf der Landzunge.',
+    text: 'Eine alte Frau liest grüne Glasschwimmer zwischen Treibholz auf. Sie winkt {name} zu und deutet hinüber zum schmalen Leuchtturm auf der Landzunge.',
     passtZu: { eigenheiten: ['gesellig'], wesen: ['gelassen', 'neugierig'] },
     wahl: [
       {
@@ -488,7 +488,7 @@ export const ALLTAGSSZENEN: readonly AusflugSzeneDef[] = [
       },
       {
         text: 'Vom Ufer aus grüßen',
-        ergebnis: { text: 'Die Dohle krächzt leise vom First, und aus dem schmalen Fenster winkt eine ältere Frau – Odila, einst Chronistin der Drachenreiter. {name} schnaubt freundlich.', bindung: 1.5, stimmung: 1, geruecht: 'odila' },
+        ergebnis: { text: 'Die Dohle krächzt vom First, und eine ältere Frau winkt aus dem Fenster. Im Dorf heißt es, dort wohne Odila, einst Chronistin der Drachenreiter. {name} schnaubt freundlich.', bindung: 1.5, stimmung: 1, geruecht: 'odila' },
       },
     ],
   }),
@@ -641,14 +641,14 @@ export const ALLTAGSSZENEN: readonly AusflugSzeneDef[] = [
       {
         text: 'Vorsichtig tiefer gehen',
         ergebnis: {
-          text: '{name} findet die Insel trotz des Nebels und landet sanft im Sand, gleich neben einem Kreis aus Steinen. Du klopfst {ihm} lange den Hals.',
+          text: '{name} landet sanft neben einem alten Steinkreis. Auf dem größten Stein sind eine Krone und die Sterne über einer Klamm eingeritzt – wie am Wolkenkamm. Du klopfst {ihm} den Hals.',
           bindung: 2, erfahrung: { disziplin: 'rennen', wert: 1 }, geruecht: 'steinkreis',
         },
       },
       {
         text: 'Über den Nebel steigen',
         ergebnis: {
-          text: 'Über dem Nebel ragen die Gipfel der Inseln wie Zähne aus dem Weiß. Auf der größten steht ein Kreis aus Steinen. Ihr fliegt eine große Runde und kommt mit roten Wangen heim.',
+          text: 'Über dem Nebel ragen die Inseln aus dem Weiß. Auf der größten steht ein Steinkreis – dir fällt die Sage von der Krone der Nebelkönigin und der Sternkarte am Wolkenkamm ein.',
           stimmung: 2, bindung: 1.5, geruecht: 'steinkreis',
         },
       },
@@ -679,7 +679,7 @@ export const ALLTAGSSZENEN: readonly AusflugSzeneDef[] = [
     wahl: [
       {
         text: 'Dem Wind im Kreis lauschen',
-        ergebnis: { text: 'Zwischen dem Pfeifen der Steine klirren leise Saiten – als läge eine alte Harfe im Nebel, bewacht von wilden Schwingen. {name} summt leise mit.', bindung: 2, stimmung: 2, aufdecken: 0.3, geruecht: 'windharfe' },
+        ergebnis: { text: 'Zwischen dem Pfeifen der Steine klirren leise Saiten wie von einer alten Harfe. Hoch im Nebel gleitet kurz der Schatten eines wilden Wyvern vorbei. {name} summt leise mit.', bindung: 2, stimmung: 2, aufdecken: 0.3, geruecht: 'windharfe' },
       },
       {
         text: 'Die Steine näher betrachten',
@@ -759,14 +759,14 @@ export const ALLTAGSSZENEN: readonly AusflugSzeneDef[] = [
       {
         text: 'Die Fischerin fragen',
         ergebnis: {
-          text: '„Wieder eins weg“, schimpft sie. „Jede Nacht ein Netz vom Steg in Salzhafen, samt Glaskugeln. Und keine einzige Fußspur im Sand!“',
+          text: '„Wieder eins weg“, schimpft sie. „Jede Nacht ein Netz vom Steg, samt den grünen Glasschwimmern, die es oben halten. Und keine Spur im Sand!“',
           bindung: 1, stimmung: 1, geruecht: 'netzdieb',
         },
       },
       {
         text: 'Den Strand absuchen',
         ergebnis: {
-          text: 'Im glatten Sand liegt nur eine grüne Glaskugel, sonst keine Spur. Die Fischerin ruft herüber: „Jede Nacht fehlt ein Netz am Steg in Salzhafen!“',
+          text: 'Im glatten Sand liegt nur ein grüner Glasschwimmer von einem Fischernetz, sonst keine Spur. Die Fischerin ruft herüber: „Jede Nacht fehlt ein Netz am Steg!“',
           bindung: 1.5, geruecht: 'netzdieb',
         },
       },

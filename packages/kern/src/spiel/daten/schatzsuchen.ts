@@ -193,7 +193,7 @@ export const SCHATZSUCHEN = {
               text: '{name} brennt die Ranken Stück für Stück weg, ohne die Tür zu treffen. Im Keller liegt ein Plan der Burg auf Pergament.',
               gegenstand: 'burgplan', bindung: 1.5, erfahrung: { disziplin: 'zielschiessen', wert: 0.5 }, schliesstAb: true,
             },
-            misslungen: { text: 'Die Ranken glimmen nur und wachsen gleich wieder zu. {name} schnaubt enttäuscht. Ein andermal.', bindung: 0.5 },
+            misslungen: { text: 'Die feuchten Ranken glimmen nur und bleiben dicht vor der Tür. {name} schnaubt enttäuscht. Ein andermal.', bindung: 0.5 },
           },
           {
             text: 'Auf der Treppe rasten',

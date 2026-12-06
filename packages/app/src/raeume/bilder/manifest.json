@@ -58,15 +58,15 @@
   "ausfluege/brunnen-geruecht": {
     "datei": "ausfluege/brunnen-geruecht.webp",
     "art": "hintergrund",
-    "breite": 960,
-    "hoehe": 640,
+    "breite": 1500,
+    "hoehe": 1000,
     "vorladen": "bedarf"
   },
   "ausfluege/brunnen-magnet": {
     "datei": "ausfluege/brunnen-magnet.webp",
     "art": "hintergrund",
-    "breite": 960,
-    "hoehe": 640,
+    "breite": 1500,
+    "hoehe": 1000,
     "vorladen": "bedarf"
   },
   "ausfluege/brunnen-schreihals": {
@@ -93,29 +93,29 @@
   "ausfluege/geroell-geruecht": {
     "datei": "ausfluege/geroell-geruecht.webp",
     "art": "hintergrund",
-    "breite": 960,
-    "hoehe": 640,
+    "breite": 1500,
+    "hoehe": 1000,
     "vorladen": "bedarf"
   },
   "ausfluege/geroell-hoehle": {
     "datei": "ausfluege/geroell-hoehle.webp",
     "art": "hintergrund",
-    "breite": 960,
-    "hoehe": 640,
+    "breite": 1500,
+    "hoehe": 1000,
     "vorladen": "bedarf"
   },
   "ausfluege/geroell-rutsch": {
     "datei": "ausfluege/geroell-rutsch.webp",
     "art": "hintergrund",
-    "breite": 960,
-    "hoehe": 640,
+    "breite": 1500,
+    "hoehe": 1000,
     "vorladen": "bedarf"
   },
   "ausfluege/geroell-spuren": {
     "datei": "ausfluege/geroell-spuren.webp",
     "art": "hintergrund",
-    "breite": 960,
-    "hoehe": 640,
+    "breite": 1500,
+    "hoehe": 1000,
     "vorladen": "bedarf"
   },
   "ausfluege/glocke-heimweg": {
@@ -342,22 +342,22 @@
   "ausfluege/leuchten-feuer": {
     "datei": "ausfluege/leuchten-feuer.webp",
     "art": "hintergrund",
-    "breite": 960,
-    "hoehe": 640,
+    "breite": 1500,
+    "hoehe": 1000,
     "vorladen": "bedarf"
   },
   "ausfluege/leuchten-geruecht": {
     "datei": "ausfluege/leuchten-geruecht.webp",
     "art": "hintergrund",
-    "breite": 960,
-    "hoehe": 640,
+    "breite": 1500,
+    "hoehe": 1000,
     "vorladen": "bedarf"
   },
   "ausfluege/leuchten-schildkroeten": {
     "datei": "ausfluege/leuchten-schildkroeten.webp",
     "art": "hintergrund",
-    "breite": 960,
-    "hoehe": 640,
+    "breite": 1500,
+    "hoehe": 1000,
     "vorladen": "bedarf"
   },
   "ausfluege/lichterfest-eis": {
@@ -468,15 +468,15 @@
   "ausfluege/odila-pfad": {
     "datei": "ausfluege/odila-pfad.webp",
     "art": "hintergrund",
-    "breite": 960,
-    "hoehe": 640,
+    "breite": 1500,
+    "hoehe": 1000,
     "vorladen": "bedarf"
   },
   "ausfluege/odila-stube": {
     "datei": "ausfluege/odila-stube.webp",
     "art": "hintergrund",
-    "breite": 960,
-    "hoehe": 640,
+    "breite": 1500,
+    "hoehe": 1000,
     "vorladen": "bedarf"
   },
   "ausfluege/post-forsthaus": {
@@ -622,22 +622,22 @@
   "ausfluege/steinkreis-harfe": {
     "datei": "ausfluege/steinkreis-harfe.webp",
     "art": "hintergrund",
-    "breite": 960,
-    "hoehe": 640,
+    "breite": 1500,
+    "hoehe": 1000,
     "vorladen": "bedarf"
   },
   "ausfluege/steinkreis-nebel": {
     "datei": "ausfluege/steinkreis-nebel.webp",
     "art": "hintergrund",
-    "breite": 960,
-    "hoehe": 640,
+    "breite": 1500,
+    "hoehe": 1000,
     "vorladen": "bedarf"
   },
   "ausfluege/steinkreis-waechter": {
     "datei": "ausfluege/steinkreis-waechter.webp",
     "art": "hintergrund",
-    "breite": 960,
-    "hoehe": 640,
+    "breite": 1500,
+    "hoehe": 1000,
     "vorladen": "bedarf"
   },
   "ausfluege/stern-abend": {
@@ -650,29 +650,29 @@
   "ausfluege/stern-geruecht": {
     "datei": "ausfluege/stern-geruecht.webp",
     "art": "hintergrund",
-    "breite": 960,
-    "hoehe": 640,
+    "breite": 1500,
+    "hoehe": 1000,
     "vorladen": "bedarf"
   },
   "ausfluege/stern-krater": {
     "datei": "ausfluege/stern-krater.webp",
     "art": "hintergrund",
-    "breite": 960,
-    "hoehe": 640,
+    "breite": 1500,
+    "hoehe": 1000,
     "vorladen": "bedarf"
   },
   "ausfluege/stern-nacht": {
     "datei": "ausfluege/stern-nacht.webp",
     "art": "hintergrund",
-    "breite": 960,
-    "hoehe": 640,
+    "breite": 1500,
+    "hoehe": 1000,
     "vorladen": "bedarf"
   },
   "ausfluege/stern-schneise": {
     "datei": "ausfluege/stern-schneise.webp",
     "art": "hintergrund",
-    "breite": 960,
-    "hoehe": 640,
+    "breite": 1500,
+    "hoehe": 1000,
     "vorladen": "bedarf"
   },
   "ausfluege/wald-baumstamm": {

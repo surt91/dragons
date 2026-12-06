@@ -9,14 +9,13 @@ Status: Entwurf · Überarbeitet nach dem [Konzept-Review](../reviews/2026-11-06
 - **Partner:** eigene Tiere, ein eingetragenes Männchen aus dem Zuchtbuch (Rückdeckung) oder ein fremder Deckrüde aus dem Deckkatalog des Verbands, ab dem ersten Jahr ([ADR 0012](../entscheidungen/0012-jedes-ei-erzaehlt.md), [Abgeben und Vermitteln](drachenleben.md#abgeben-und-vermitteln)). Das Gelege liegt immer zu Hause.
 - **Auswahl am Ei** ([ADR 0012](../entscheidungen/0012-jedes-ei-erzaehlt.md)): Eier müssen nicht ausgebrütet werden. Mit der Schierlampe zeigt jedes vorhandene Gerät seinen Bereich schon im Ei ([Forschung und Wissen](forschung-und-wissen.md#geräte-am-ei)). Der Spieler wählt, welches Ei er selbst ausbrütet. Gelagert werden können Eier höchstens zwei Wochen.
 - **Kein Ei wird verworfen:** Jedes Ei, das nicht zu Hause ausgebrütet wird, geht an einen benannten Halter und schlüpft dort. Der Spieler bekommt einen **Schlupfbrief** mit dem Bild des Schlüpflings; das kostet nichts und verlangt keine Pflege. Der Erlös für das abgegebene Ei bleibt wie bisher ([Abgeben und Vermitteln](drachenleben.md#abgeben-und-vermitteln)).
-- **Bruttemperatur** (geregelt über die Brutkammer):
-  - bestimmt die Brutdauer,
-  - kann bei hohen Werten genetische Männchen zu Weibchen umkehren ([Genetik](genetik.md#geschlecht)),
+- **Bruttemperatur** (geregelt über die Brutkammer; seit [ADR 0037](../entscheidungen/0037-mechanik-entschlackung-vor-1-0.md) nur zwei Modi, `BRUT.modi`):
+  - **Normal**: Geschlecht wie vererbt; **Warm**: kehrt einen Teil der genetischen Männchen zu Weibchen um ([Genetik](genetik.md#geschlecht)),
   - verschiebt zusammen mit dem Brutort die Elementausprägung leicht.
 - **Feuchtigkeit und Nistmaterial** beeinflussen die Schlupfrate.
 - **Brutort**: Habitate (Vulkanhöhle, Eisgrotte …) prägen das Ei.
 - **Eier lesen**: Farbe und Muster der Schale sind eine feste, lernbare Funktion weniger Gene (Element, Melanin, Mustertyp). Erfahrene Spieler lesen Schalen wie echte Züchter; dieses Wissen ersetzt kein Gerät. Mit der **Schierlampe** sieht man ins Ei: Geschlecht, Vitalität und Elementanlage ([Forschung und Wissen](forschung-und-wissen.md)).
-- **Brutpflege**: Mütter mit hohem Brutpflege-Instinkt verbessern Schlupfrate und Startwerte. Der Spieler kann selbst Brutpflege leisten, als besonderen Tag für ein Ei im Nest oder ein Jungtier ([Drachenleben](drachenleben.md#zuwendung-je-jahreszeit)); das stärkt die frühe Bindung.
+- **Brutpflege**: Mütter mit hohem Brutpflege-Instinkt verbessern Schlupfrate und Startwerte. Einen eigenen besonderen Tag „Brutpflege“ für den Spieler gibt es nicht mehr ([ADR 0037](../entscheidungen/0037-mechanik-entschlackung-vor-1-0.md)).
 - **Schlupf und Namensgebung**: Jeder Schlupf ist eine kleine Szene im Bruthaus, danach benennt der Spieler den Drachen. Das Lebensbuch beginnt.
 
 ## Kinderstube
@@ -88,7 +87,7 @@ Schafweide, Fischteich, Kräutergarten, Kristallmine – als Nebenökonomie im [
 
 ## Training
 
-- Trainingsanlagen pro Disziplin auf dem Trainingsplatz ([ADR 0022](../entscheidungen/0022-trainingsplatz-und-meistertechniken.md)): Präsentationsring, Flugparcours (Flug- und Bodenrennen), Schießstand; der Kampfring kommt mit dem Kampf, das Schwimmbecken mit einer Schwimm-Disziplin. Stufe 1 beschleunigt das Plantraining der Disziplin mäßig, Stufe 2 erlaubt Lehraufträge für die Meistertechnik. Das Potenzial setzen weiter die Gene. Ohne Anlage trainiert ein Drache wie bisher. An einer gebauten Anlage gibt es Übungsläufe des Minispiels, ohne Lohn.
+- Trainingsanlagen pro Disziplin auf dem Trainingsplatz ([ADR 0022](../entscheidungen/0022-trainingsplatz-und-meistertechniken.md)): Präsentationsring, Flugparcours (Flug- und Bodenrennen), Schießstand; der Kampfring kommt mit dem Kampf, das Schwimmbecken mit einer Schwimm-Disziplin. Stufe 1 beschleunigt das Plantraining der Disziplin mäßig, Stufe 2 spürbar mehr ([ADR 0037](../entscheidungen/0037-mechanik-entschlackung-vor-1-0.md), `TRAININGSANLAGE.trainingsFaktor`) und erlaubt Lehraufträge für die Meistertechnik. Das Potenzial setzen weiter die Gene. Ohne Anlage trainiert ein Drache wie bisher. An einer gebauten Anlage gibt es Übungsläufe des Minispiels, ohne Lohn.
 - Training hebt die Ausprägung **bis zum Potenzial**; je näher am Potenzial, desto langsamer.
 - Intelligenz bestimmt die Lernrate.
 - **Übertraining** → Erschöpfung, Verletzungsrisiko, Stimmung ↓.
@@ -100,8 +99,8 @@ Schafweide, Fischteich, Kräutergarten, Kristallmine – als Nebenökonomie im [
 
 - **Futterplan und Wochenprogramm** je Drache laufen automatisch weiter: Das Personal (bzw. am Anfang der Stallbursche) führt sie aus. Im Stall sieht man den Futterplan im Trog ([Raumansichten](../oberflaeche/raumansichten.md#raumkatalog)).
 - **Persönliche Zuwendung je Jahreszeit** kommt obendrauf ([ADR 0013](../entscheidungen/0013-zeit-im-fluss-saisonkalender-und-halte.md), [Drachenleben](drachenleben.md#zuwendung-je-jahreszeit)):
-  - fünf Schwerpunkte (selbst trainieren, pflegen, spielen), die jede Woche wirken und sich jederzeit umstellen lassen
-  - drei besondere Tage: Ausflug, Technik üben, Schauvorbereitung, Brutpflege
+  - fünf Schwerpunkte (pflegen, spielen), die jede Woche wirken und sich jederzeit umstellen lassen; trainiert wird nach Plan
+  - drei besondere Tage: Ausflug, Technik üben
 - Ein **gebündelter Brief** fasst zusammen, was seit dem letzten Halt passiert ist: Schlupf, Phasenwechsel, Krankheit, Richterwechsel, Unwetter, Marktbewegungen und kleine Geschichten der Drachen.
 
 ## Pflege
@@ -109,7 +108,7 @@ Schafweide, Fischteich, Kräutergarten, Kristallmine – als Nebenökonomie im [
 - **Bindung** wächst durch Füttern, Pflege und gemeinsame Zeit. Sie ist nicht genetisch, hat Stufen und wirkt im Wettbewerb ([Drachenleben](drachenleben.md#bindung)).
 - **Stimmung**: Futter, Hort, Zuwendung, Gesellschaft, Wetter; sichtbar an Pose und Animation im Stall.
 - **Gesundheit**: Krankheiten, Parasiten, Verletzungen; die Tierärztin heilt und beugt vor. Kein Tod durch Krankheit ([Drachenleben](drachenleben.md#gesundheit)).
-- **Pflege und Schauvorbereitung**: Schuppen polieren und Krallen pflegen gehören zum Schwerpunkt „pflegen“. Vor einem Festtag gibt es zusätzlich den besonderen Tag „Schauvorbereitung“ für Glanz und Präsentation am nächsten Festtag.
+- **Pflege**: Schuppen polieren und Krallen pflegen gehören zum Schwerpunkt „pflegen“ (Glanz und Präsentation). Den besonderen Tag „Schauvorbereitung“ gibt es nicht mehr ([ADR 0037](../entscheidungen/0037-mechanik-entschlackung-vor-1-0.md)).
 
 ## Alter und Ruhestand
 

@@ -30,8 +30,8 @@ Die Woche ist die Recheneinheit, aber nicht mehr die Zugeinheit ([ADR 0013](ents
                                                    Brief mit Entscheidung)
 ```
 
-- **Halte** sind Festtage, legebereite Weibchen, Gelege, Schlupf, Erwachsenwerden und Zuchtreife, Briefe mit Entscheidung, der Beginn einer Jahreszeit und Warnungen. Ein Einzelschritt um eine Woche bleibt jederzeit möglich.
-- **Besondere Tage** setzt der Spieler einzeln ein: Ausflug, Technik üben, Schauvorbereitung, Brutpflege. Jeder ist ein Halt mit eigener Szene.
+- **Halte** sind Festtage, legebereite Weibchen, Gelege, Schlupf, Briefe mit Entscheidung, der Beginn einer Jahreszeit und Warnungen. Ein Einzelschritt um eine Woche bleibt jederzeit möglich.
+- **Besondere Tage** setzt der Spieler einzeln ein: Ausflug oder Technik üben. Jeder ist ein Halt mit eigener Szene.
 - **Festtage** geben dem Jahr einen Bogen: Dorffeste im Frühling, die Meisterschaft jeder Liga im Sommer, Markt und Zuchtplanung im Herbst, Hallenschau und Ausbau im Winter ([Kalender](systeme/wirtschaft-und-progression.md#zeit-und-kalender)).
 
 ### Zucht mit Ziel (über Generationen)

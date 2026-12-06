@@ -61,7 +61,7 @@ Die Bindung ist ein Wert von 0 bis 100. Sie wächst durch Zuwendung, gemeinsame 
 
 - Die Korridor-Wirkung erweitert nur die Obergrenze. Die Garantie aus [ADR 0002](../entscheidungen/0002-minispiele-leistungskorridor-und-coaches.md) bleibt bestehen: Bei einem Basiswert-Abstand größer als die Korridorbreite entscheidet weiter der Drache.
 - **Vernachlässigung:** Ohne persönliche Zuwendung sinkt die Bindung langsam, aber nie unter „Vertraut“. Pfleger halten diesen Sockel.
-- Coaches trainieren wirksam, bauen aber keine Bindung zum Spieler auf. Das ist ein bewusster Zielkonflikt: selbst trainieren bringt Bindung, der Coach bringt Fortschritt.
+- Coaches trainieren wirksam, bauen aber keine Bindung zum Spieler auf. Das ist ein bewusster Zielkonflikt: Trainiert wird nach Plan mit dem Coach; Bindung bringen Pflegen, Spielen und die besonderen Tage. Ein eigenes „Selbst trainieren“ gibt es nicht mehr ([ADR 0037](../entscheidungen/0037-mechanik-entschlackung-vor-1-0.md)).
 - **Bindungsmomente** ([ADR 0013](../entscheidungen/0013-zeit-im-fluss-saisonkalender-und-halte.md), Vorschlag 7 der [Konzept-Überarbeitung](../reviews/2026-11-11-konzept-ueberarbeitung.md#zu-7--drachenleben-zuerst-als-text)): Erreicht ein Drache „Verbunden“ oder „Seelenband“, gibt es eine kurze Szene und eine neue Möglichkeit – bei „Verbunden“ das Reiten mit weiteren Ausflugszielen, bei „Seelenband“ das Begleiten in der Gestütsübersicht. Eine Stufe ist damit ein Moment, nicht nur zwei Prozentpunkte Korridor.
 
 ## Zuwendung je Jahreszeit
@@ -74,7 +74,6 @@ Zu Beginn jeder Jahreszeit legt der Spieler **fünf Schwerpunkte** fest: wem er 
 
 | Schwerpunkt | Wirkung je Woche |
 |---|---|
-| Selbst trainieren | Trainingsfortschritt (etwas weniger als mit einem guten Coach) + Bindung |
 | Pflegen (Schuppen polieren, Krallen) | Glanz ↑, Stimmung ↑, Bindung ↑ |
 | Spielen / Lieblingsbeschäftigung | Bindung ↑↑, Stimmung ↑; deckt Eigenheiten und Vorlieben auf |
 
@@ -85,9 +84,9 @@ Dazu kommen **drei besondere Tage** je Jahreszeit, die der Spieler einzeln einse
 | Besonderer Tag | Wirkung |
 |---|---|
 | Ausflug | eine Text-Szene mit zwei Wahlmöglichkeiten (siehe [Ausflüge](#ausflüge)) |
-| Technik üben | ein Drittel des Wegs zu einer Technik (siehe [Laufbahn](#laufbahn-und-erfahrung)) |
-| Schauvorbereitung | Glanz und Präsentation für den nächsten Festtag |
-| Brutpflege (Ei wenden, Schlüpfling füttern) | wie bisher, für ein Ei im Nest oder ein Jungtier: Schlupfrate und Startwerte ↑; frühe Bindung ↑↑ |
+| Technik üben | ein Teil des Wegs zu einer der drei Kampftechniken (siehe [Laufbahn](#laufbahn-und-erfahrung)) |
+
+Schauvorbereitung und Brutpflege als besondere Tage sind entfallen ([ADR 0037](../entscheidungen/0037-mechanik-entschlackung-vor-1-0.md)).
 
 - Die Zuwendung wird **im Raum vergeben**: Man klickt im Stall auf den Drachen und wählt in der Boxansicht einen Schwerpunkt oder einen besonderen Tag.
 - Eine Jahreszeit mit 3–8 Drachen, fünf Schwerpunkten und drei besonderen Tagen verlangt kleine, angenehme Entscheidungen. Wem gebe ich in diesem Frühling Zeit, und wofür hebe ich die besonderen Tage auf?
@@ -102,7 +101,7 @@ Dazu kommen **drei besondere Tage** je Jahreszeit, die der Spieler einzeln einse
   - Ein Drache beherrscht dauerhaft bis zu 4 aktive Techniken.
   - Er lernt sie durch Üben an besonderen Tagen oder als Meistertechnik vom Coach ([ADR 0022](../entscheidungen/0022-trainingsplatz-und-meistertechniken.md)). Ein **Mentor** (ein Ruheständler des Gestüts, der die Technik beherrscht) verkürzt das Üben für Jüngere (`TECHNIK.tageMitMentor`).
   - Manche Techniken setzen Gene voraus (Stachel, Odem-Typ).
-  - **Übungstechniken** ([ADR 0013](../entscheidungen/0013-zeit-im-fluss-saisonkalender-und-halte.md)): je Disziplin bzw. Rennklasse drei; ein Tag „Technik üben“ bringt einen Teil des Wegs (`TECHNIK`); eine Technik hebt den Basiswert in ihrem Anwendungsfall.
+  - **Kampftechniken** (Rammstoß, Kurzer Atem, Schweiffinte; seit [ADR 0037](../entscheidungen/0037-mechanik-entschlackung-vor-1-0.md)): an besonderen Tagen geübt, ein Tag „Technik üben“ bringt einen Teil des Wegs (`TECHNIK`); sie wirken in jedem Kampf. Die früheren Übungstechniken, die den Basiswert in Schau, Rennen und Zielschießen hoben, sind entfallen.
   - **Meistertechniken** ([ADR 0022](../entscheidungen/0022-trainingsplatz-und-meistertechniken.md)): je Schau, Flugrennen, Bodenrennen und Zielschießen eine. Ein Coach lehrt sie an der ausgebauten Anlage über eine Jahreszeit. Sie ändern die Handhabung im Minispiel, auf jeder Strecke und Bahn der Disziplin.
 - **Leistungskurve über das Alter:**
   - Die körperlichen Ausprägungen steigen bis etwa zum 3. Lebensjahr und bleiben dann lange auf dem Plateau (`LEBEN.plateauBisJahre`).
@@ -140,7 +139,7 @@ Dazu kommen **drei besondere Tage** je Jahreszeit, die der Spieler einzeln einse
 - Die Tierärztin heilt und beugt vor. Ein verletzter Drache trägt im Stall einen sichtbaren Verband.
 - **Kein Tod durch Krankheit oder Verletzung.** Schwere Fälle kosten Zeit (Wochen der Schonung) und können bleibende kleine Abzüge hinterlassen, etwa eine Narbe in der Schau.
 - Inzuchtdepression wirkt weiterhin über Konstitution und Symmetrie ([Genetik](genetik.md#inzucht)).
-- **Leichte Blessur (gebaut, [ADR 0028](../entscheidungen/0028-kampf-baenderkampf.md); Zahlen vorläufig):** Nach einer klaren Niederlage im Kampf (zwei oder drei Bänder Rückstand) holt sich ein Drache selten eine Blessur – häufiger bei drei Bändern und geringer Konstitution, nie öfter als in einem von drei Fällen (`BLESSUR`). Er wird zwei Wochen geschont, bei Konstitution unter 40 drei (dann fehlt er am nächsten Festtag). Geschont heißt: kein Start, kein Training, kein Technik-Üben, kein Übungslauf, keine Expedition; pflegen, spielen, Ausflüge, Verpaarung und Vermittlung gehen weiter (`schonungsGrund`, `einsatzGrund`). Nichts Bleibendes. Lebensbuch, Bericht und Ergebnis nennen sie; in der App trägt der Drache einen Verband (folgt). Dasselbe System dürfen später riskante Wahlen in Abenteuern nutzen; die Tierärztin hat damit noch nichts zu tun.
+- **Leichte Blessur (gebaut, [ADR 0028](../entscheidungen/0028-kampf-baenderkampf.md); Zahlen vorläufig):** Nach einer klaren Niederlage im Bänderkampf der Liga holt sich ein Drache selten eine Blessur – häufiger bei größerem Rückstand und geringer Konstitution. Im K.-o.-Kampf (Turnier, Abenteuer-Kämpfe) richtet sie sich nach den eigenen Rest-LP: K. o. fast sicher, knapp davor spürbar, sonst keine ([ADR 0037](../entscheidungen/0037-mechanik-entschlackung-vor-1-0.md)). Zahlen und Schonungsdauer (kürzer mit Tierärztin) stehen in `BLESSUR`; die Schonung reicht über mindestens einen Festtag. Geschont heißt: kein Start, kein Training, kein Technik-Üben, kein Übungslauf, keine Expedition, keine körperlichen Ausflugs-Proben; pflegen, spielen, ruhige Ausflugswahlen, Verpaarung und Vermittlung gehen weiter (`schonungsGrund`, `einsatzGrund`). Nichts Bleibendes. Lebensbuch, Bericht und Ergebnis nennen sie; in der App trägt der Drache einen Verband (folgt). Dasselbe System nutzen die Kämpfe in Abenteuern; die Tierärztin Hella verkürzt die Schonung.
 
 ## Abgeben und Vermitteln
 
@@ -199,6 +198,6 @@ Entschieden in [ADR 0012](../entscheidungen/0012-jedes-ei-erzaehlt.md). Damit wi
 Für die Umsetzung in `packages/kern/src/spiel`:
 
 - je Drache: Bindung, Stimmung, Eigenheiten (mit Aufgedeckt-Status), Vorlieben, Erfahrung je Disziplin, Techniken, Hort, Lebensbuch, Verletzungen
-- je Jahreszeit: Schwerpunkte und ihre Verteilung, besondere Tage (Ausflüge, Technik üben, Schauvorbereitung, Brutpflege)
+- je Jahreszeit: Schwerpunkte und ihre Verteilung, besondere Tage (Ausflüge, Technik üben)
 - je Gestüt: Sonnenwiese, Ahnengalerie, Vermittlungen, Briefe, Kinderstube, Zuchtbuch
 - in der Welt: Halter mit ihrer Nachzucht ([ADR 0012](../entscheidungen/0012-jedes-ei-erzaehlt.md))

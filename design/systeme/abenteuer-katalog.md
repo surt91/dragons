@@ -521,5 +521,5 @@ Alle zwölf Fragen wurden am 2026-11-25 entschieden:
 8. **Vorrang:** Ja, Abenteuer-Stationen kommen künftig nur noch gezielt über „Gerücht nachgehen“; normale Ausflüge liefern weiter Alltagsszenen.
 9. **Beinamen:** Ja, alle sieben neuen Beinamen und nur über den Weg, den der Drache selbst geöffnet hat (Ausnahme Drachenpost: bestandene Probe); der erste Beiname bleibt.
 10. **Gerüchte in eigenen Szenen:** Nein zu Zusätzen an bestehenden Alltagsszenen – stattdessen entstehen **eigene kurze Gerücht-Szenen mit je eigenem Bild** (acht neue Szenen + die ohnehin neue „Der Postkarren im Hohlweg“ = neun Gerücht-Szenen).
-11. **Verknüpfung über die Werkbank:** Ja, Sternsplitter → Magnetangel → „Was im Brunnen liegt“ → Hufeisen aus dem Burgbrunnen als Gestüts-Glücksbringer für Expeditionen.
+11. **Verknüpfung über die Werkbank:** Ja, Sternsplitter → Magnetangel → „Was im Brunnen liegt“ → Hufeisen aus dem Burgbrunnen als Gestüts-Glücksbringer (seit [ADR 0037](../entscheidungen/0037-mechanik-entschlackung-vor-1-0.md) ein Andenken ohne Wirkung).
 12. **Bilder:** Ja, als eigene Lieferung **L5** nach L4 ([ADR 0032](../entscheidungen/0032-abenteuer-fuer-1-0-horn-bannstuecke-szenenbilder.md)): **34 Szenenbilder** (24 Stationen + 9 Gerücht-Szenen + „Was im Brunnen liegt“) und **2 Proben-Kulissen**.

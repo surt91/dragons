@@ -91,6 +91,8 @@ Wissenschaftler sind der **alternative Weg** zu denselben Informationen. Sie hab
 | Talentspäher | Leistung | Messstand, Kraftlabor |
 | Erbgelehrte | Vererbung | Erbfolge-Abakus, Kartentisch (Endgame) |
 
+Seit [ADR 0037](../entscheidungen/0037-mechanik-entschlackung-vor-1-0.md) sind Wissenschaftler günstiger und bringen je Fachgebiet zusätzlich einen dauerhaften Vorteil, solange sie anwesend sind (etwa schnelleres Training, Erholung, Glanz, Ei-Vitalität). Welcher Vorteil wie stark wirkt, steht nur in `WISSENSCHAFTLER_BONUS` (`packages/kern/src/spiel/daten/wirtschaft.ts`).
+
 ### Gerät oder Wissenschaftler?
 
 | | Gerät | Wissenschaftler |

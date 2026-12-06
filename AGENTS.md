@@ -13,7 +13,7 @@ Kurz und dauerhaft gültig. Zahlen, Stände und Listen stehen nicht hier, sonder
 **Arbeitsdokumente bleiben kurz.** Was jede Sitzung liest, kostet bei jeder Sitzung:
 - `design/stand.md` höchstens 4 KB und nur diese Abschnitte: „Gerade in Arbeit“, „Hier weitermachen“ (höchstens etwa fünf Punkte), „Liegt beim Auftraggeber“, „Arbeitsweise, die nicht in den Regeln steht“. Erledigtes wird beim Commit gelöscht, nicht aufgezählt: Es steht im Git-Log, in der Roadmap und den ADRs. Bevor etwas gelöscht wird, das nur hier steht (etwa eine Entscheidung des Auftraggebers), kommt es an seinen Platz (ADR, Roadmap, Beobachtungen).
 - Tasklisten (`design/taskliste-*`) haben je Block eine Datei und einen kurzen Index; ist alles erledigt, wird die Liste gelöscht.
-- Beobachtungen: Geschlossene Punkte wandern ins Archiv (`design/beobachtungen/README.md`).
+- Beobachtungen: Geschlossene Punkte wandern ins Archiv (`design/beobachtungen/README.md`). Roadmap: Erledigte Punkte und abgeschlossene Phasen wandern nach `design/roadmap-archiv.md`.
 
 Jedes Paket hat eine eigene `AGENTS.md` mit seinen Regeln. Lies sie, bevor du dort etwas änderst.
 

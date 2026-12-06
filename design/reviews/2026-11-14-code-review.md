@@ -4,7 +4,7 @@ Status: Befunde aufgenommen · J1–J6 am 2026-11-14 umgesetzt · F1 und F2 am 2
 
 Frage des Auftraggebers: Ist der Code gut strukturiert und gut auszubauen, wenn das Spiel wächst? Umbauten nur, wo sie nötig sind und Vorteile bringen.
 
-Drei Durchsichten haben Kern, App sowie Darstellung, Bild-Werkzeuge und Repo geprüft, jeweils an den Erweiterungen aus [Phase 5](../roadmap.md#phase-5--kern-10). Zahlen sind Stand vom 2026-11-14.
+Drei Durchsichten haben Kern, App sowie Darstellung, Bild-Werkzeuge und Repo geprüft, jeweils an den Erweiterungen aus [Phase 5](../roadmap-archiv.md#phase-5--kern-10). Zahlen sind Stand vom 2026-11-14.
 
 ## Urteil
 

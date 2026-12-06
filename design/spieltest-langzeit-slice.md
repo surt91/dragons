@@ -1,6 +1,6 @@
 # Spieltest zum Langzeit-Slice
 
-Status: erste Runde gespielt am 2026-11-13 ([Befunde](reviews/2026-11-13-spieltest-befunde.md)); offen sind laut [Roadmap](roadmap.md#langzeit-slice-umgesetzt-spieltest-offen) noch die Fragen zu Texten und Ruf. Die Anleitung beschreibt den Stand vom 2026-11-11; Räume und Bilder haben sich seitdem geändert (neuer Stil, [ADR 0015](entscheidungen/0015-optik-papiertheater-in-kolorierter-federzeichnung.md)) · Grundlage: [Konzept-Überarbeitung](reviews/2026-11-11-konzept-ueberarbeitung.md), [ADR 0011](entscheidungen/0011-zucht-mit-ertrag.md)–[0014](entscheidungen/0014-ein-selbst-gefuehrter-start-je-veranstaltung.md) · Messwerte der Simulation: [balancing.md](balancing.md)
+Status: erste Runde gespielt am 2026-11-13 ([Befunde](reviews/2026-11-13-spieltest-befunde.md)); offen sind laut [Roadmap](roadmap.md#offen-aus-früheren-phasen) noch die Fragen zu Texten und Ruf. Die Anleitung beschreibt den Stand vom 2026-11-11; Räume und Bilder haben sich seitdem geändert (neuer Stil, [ADR 0015](entscheidungen/0015-optik-papiertheater-in-kolorierter-federzeichnung.md)) · Grundlage: [Konzept-Überarbeitung](reviews/2026-11-11-konzept-ueberarbeitung.md), [ADR 0011](entscheidungen/0011-zucht-mit-ertrag.md)–[0014](entscheidungen/0014-ein-selbst-gefuehrter-start-je-veranstaltung.md) · Messwerte der Simulation: [balancing.md](balancing.md)
 
 Die Simulation sagt, dass Zucht jetzt Durchsatz und Ertrag hat und die Zeit fließt. Ob es sich gut anfühlt, kann nur dieser Spieltest zeigen.
 

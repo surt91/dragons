@@ -47,7 +47,7 @@
 - Lehrgen zuerst intermediär, Albino als zweite Lektion, Gründer sichtbar verschieden, Nachwuchs-Vorschau als Bild → [Forschung und Wissen](systeme/forschung-und-wissen.md#damit-das-puzzle-von-anfang-an-trägt) (Vorschlag 5 der [Konzept-Überarbeitung](reviews/2026-11-11-konzept-ueberarbeitung.md))
 - Mutation als Ereignis je Ei, höhere Hybrid-Fixierung, Fehler im Kern beheben → [Genetik](systeme/genetik.md#mutationen-und-atavismen) (Vorschlag 6)
 - Drachenleben zuerst als Text, Bindungsstufen als Momente → [Ausflüge](systeme/drachenleben.md#ausflüge), [Bindung](systeme/drachenleben.md#bindung) (Vorschlag 7)
-- Langzeit-Slice vor der Breite von Phase 5, Kampf als letzte Disziplin → [Roadmap](roadmap.md#langzeit-slice-umgesetzt-spieltest-offen)
+- Langzeit-Slice vor der Breite von Phase 5, Kampf als letzte Disziplin → [Roadmap](roadmap-archiv.md#langzeit-slice-umgesetzt-spieltest-offen)
 - Bilder: Feinschliff der Optik ruht bis zum spielbaren Langzeit-Slice; Platzhalterbilder im ersten Durchgang erfüllen „Was man besitzt, sieht man“; der Grafikstil wird vor weiteren Raumbildern entschieden (inzwischen entschieden: [ADR 0015](entscheidungen/0015-optik-papiertheater-in-kolorierter-federzeichnung.md)) → [Raumansichten](oberflaeche/raumansichten.md#bilder-bis-zur-stilentscheidung)
 - Abschied am Lebensende: ja, würdevoll und ohne Tod durch Krankheit → [Drachenleben](systeme/drachenleben.md#alter-abschied-und-vermächtnis)
 - Bühne im Format 16:9 → [Raumansichten](oberflaeche/raumansichten.md#bildschirmaufbau)

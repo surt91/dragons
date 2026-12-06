@@ -28,7 +28,8 @@ Einstiegspunkt für alle Konzept- und Designdokumente.
 | Oberfläche | [texte-und-hilfen.md](oberflaeche/texte-und-hilfen.md) | Textregeln, Erklärungen bei Bedarf über das Info-Zeichen, feste Begriffe, geplantes Tutorial | Entwurf (ADR 0016) |
 | | [raumansichten.md](oberflaeche/raumansichten.md) | Begehbares Gestüt: Übersicht, Raumkatalog, neue Fenster, Platzhalterbilder, 90er-Rahmen, Asset-Bedarf | Entwurf (ADR 0008) |
 | Technik | [technik-optionen.md](technik/technik-optionen.md) | Engines/Frameworks im Vergleich, Architekturgrundsätze | entschieden (ADR 0004, bestätigt durch ADR 0009) |
-| Planung | [roadmap.md](roadmap.md) | Phasen bis 1.0, mit dem Langzeit-Slice vor Phase 5 | Entwurf |
+| Planung | [roadmap.md](roadmap.md) | Was bis 1.0 noch offen ist und was danach kommt | Entwurf |
+| | [roadmap-archiv.md](roadmap-archiv.md) | Abgeschlossene Phasen und erledigte Punkte der Roadmap (Beleg) | |
 | | [spieltest-langzeit-slice.md](spieltest-langzeit-slice.md) | Anleitung und Fragen für den Spieltest des Langzeit-Slice | erste Runde gespielt, Rest offen |
 | | [offene-fragen.md](offene-fragen.md) | Ungeklärte Punkte und kürzlich Entschiedenes mit Verweis | laufend |
 | | [ideen-pool.md](ideen-pool.md) | Lose Ideen ohne festen Platz | laufend |

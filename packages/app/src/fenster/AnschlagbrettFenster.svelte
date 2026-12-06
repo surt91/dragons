@@ -20,7 +20,7 @@
 <script lang="ts">
   import { untrack } from 'svelte';
   import {
-    ARTEN, type Disziplin, EINSCHAETZUNG_NAMEN, type Fuehrung, KAMPFART_REGEL, LIGA_REIHENFOLGE, LIGEN, type Liga, NENNUNGSLIMIT, type Startaussicht,
+    ARTEN, DISZIPLIN, type Disziplin, EINSCHAETZUNG_NAMEN, type Fuehrung, KAMPFART_REGEL, LIGA_REIHENFOLGE, LIGEN, type Liga, NENNUNGSLIMIT, type Startaussicht,
     type Veranstaltung, anschlagbrett, artBezeichnung, bereiteStartVor, besterCoach, eigeneDrachen, festtagVorschau, kalender,
     ergebnisText, istUnterwegs, offeneSelbstStarts, pruefeFuehrung, rennGewichte, setzeFuehrung, startaussicht, zielGewichte,
     aushaengeschilderImFeld, schonungsGrund, rivaleMitGesicht, zuechter, zuechterName, belegtNennung, startAusgangText,
@@ -28,7 +28,7 @@
   import KampfligaTeil from './KampfligaTeil.svelte';
   import AushaengeschildMarke from '../lib/komponenten/AushaengeschildMarke.svelte';
   import type { InfoSchluessel } from '../lib/katalog.ts';
-  import { DISZIPLIN_ANZEIGE, festtagText } from '../lib/disziplinen.ts';
+  import { DISZIPLIN_ANZEIGE, festtagText, meisterschaftName } from '../lib/disziplinen.ts';
   import Fenster from './Fenster.svelte';
   import Aktionsknopf from '../lib/komponenten/Aktionsknopf.svelte';
   import Info from '../lib/komponenten/Info.svelte';
@@ -44,6 +44,8 @@
   const s = $derived(spiel.stand);
   const brett = $derived(anschlagbrett(s));
   const f = $derived(brett.festtag);
+  /** Name der Meisterschaft an diesem Festtag („Schaumeisterschaft“) oder `null` (ADR 0039). */
+  const meister = $derived(meisterschaftName(f));
   const n = $derived(brett.nennungen);
   const drachen = $derived(eigeneDrachen(s).filter((d) => d.status === 'stall'));
   const vorschau = $derived(festtagVorschau(s, 3).filter((x) => x.id !== f.id).slice(0, 2));
@@ -140,11 +142,11 @@
   const dracheVon = (id: string) => s.drachen[id];
 </script>
 
-<Fenster breite="voll" schnitt="spalten" titel="Anschlagbrett" untertitel="{f.name}{f.meisterschaft ? ' (Meisterschaft)' : ''} · {brett.heute ? 'diese Woche' : `in ${anzahl(wochenBis, 'Woche', 'Wochen')} (Woche ${f.wocheImJahr})`}" onschliessen={schliessen}>
+<Fenster breite="voll" schnitt="spalten" titel="Anschlagbrett" untertitel="{f.name}{meister ? ` (${meister})` : ''} · {brett.heute ? 'diese Woche' : `in ${anzahl(wochenBis, 'Woche', 'Wochen')} (Woche ${f.wocheImJahr})`}" onschliessen={schliessen}>
   <div class="brett">
     <div class="haupt">
       <div class="regel">
-        {#if f.meisterschaft}<span class="abzeichen glut meister"><span aria-hidden="true">★</span> Meisterschaft<Info von="meisterschaft" /></span>{/if}
+        {#if meister}<span class="abzeichen glut meister" data-meisterschaft={f.meisterschaft}><span aria-hidden="true">★</span> {meister}<Info von="meisterschaft" /></span>{/if}
         {#if brett.heute}
           <span>Bis zu {NENNUNGSLIMIT} Starts<Info von="festtag" />, einen davon selbst geführt<Info von="selbstFuehren" />{#if zusatz}; dazu {zusatz.text}<Info von={zusatz.info} />{/if}.</span>
         {:else}
@@ -181,6 +183,7 @@
               <Piktogramm name={anzeige.piktogramm} />
               <span>{kopf}<Info von={anzeige.info} /></span>
             </h4>
+            {#if (v ?? p.eintraege[0]!.veranstaltung).meisterschaft}<p class="klein" data-plakat-meisterschaft><span class="abzeichen glut"><span aria-hidden="true">★</span> {DISZIPLIN[p.disziplin].meisterschaft}<Info von="meisterschaft" /></span></p>{/if}
             {#if p.eintraege[0]!.kampf}
               {@const k = p.eintraege[0]!.kampf}
               {#if k.modus === 'liga'}
@@ -332,7 +335,7 @@
         <h3><Piktogramm name="kalender" /> Nächste Festtage</h3>
         <ul class="liste-schlicht klein">
           {#each vorschau as x (x.id)}
-            <li><strong>Woche {x.wocheImJahr}{kalender(x.woche).jahr !== kalender(s.woche).jahr ? `, Jahr ${x.jahr}` : ''}:</strong> {x.name}{#if x.meisterschaft && !x.name.includes('Meisterschaft')} <span class="abzeichen glut"><span aria-hidden="true">★</span> Meisterschaft</span>{/if}<br /><span class="leise">{festtagText(x)}</span></li>
+            <li><strong>Woche {x.wocheImJahr}{kalender(x.woche).jahr !== kalender(s.woche).jahr ? `, Jahr ${x.jahr}` : ''}:</strong> {x.name}{#if meisterschaftName(x)} <span class="abzeichen glut"><span aria-hidden="true">★</span> {meisterschaftName(x)}</span>{/if}<br /><span class="leise">{festtagText(x)}</span></li>
           {/each}
         </ul>
         <p class="reihe">

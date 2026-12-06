@@ -29,9 +29,11 @@ export interface DisziplinDef {
   readonly eigenheit: { readonly id: EigenheitId; readonly o: number } | null;
   /**
    * Wie die Disziplin in der Jahreswertung wertet (`feld`: eine Rangliste; `liga`: Tabellenführung der Kampfliga).
-   * Für einzelne Veranstaltungen (z. B. das Kampfturnier in Woche 11) gilt `Veranstaltung.modus` / `WETTBEWERBSMODUS`.
+   * Für einzelne Veranstaltungen (z. B. das Kampfturnier zur Kampfmeisterschaft) gilt `Veranstaltung.modus` / `WETTBEWERBSMODUS`.
    */
   readonly modus: Jahreswertungsmodus;
+  /** Name der Meisterschaft dieser Disziplin (`FesttagDef.meisterschaft`, ADR 0039), z. B. „Schaumeisterschaft“; vorläufig, abzunehmen. */
+  readonly meisterschaft: string;
 }
 
 /** Wie eine Disziplin in der Jahreswertung wertet (`DisziplinDef.modus`). */
@@ -69,10 +71,12 @@ export const WETTBEWERBSMODUS = {
  * es der Compiler. `coach` ist die Berufsbezeichnung für die Anzeige (die App liest sie noch nicht).
  */
 export const DISZIPLIN = {
-  schau: { genus: 'f', coach: 'Schau-Handler', eigenheit: { id: 'angeber', o: 0.02 }, modus: 'feld' },
-  rennen: { genus: 'n', coach: 'Flugjockey', eigenheit: { id: 'draufgaenger', o: 0.02 }, modus: 'feld' },
-  zielschiessen: { genus: 'n', coach: 'Schießmeister', eigenheit: { id: 'scharfschuetze', o: 0.02 }, modus: 'feld' },
-  kampf: { genus: 'm', coach: 'Arenameister', eigenheit: { id: 'kaempferherz', o: 0.02 }, modus: 'liga' },
+  schau: { genus: 'f', coach: 'Schau-Handler', eigenheit: { id: 'angeber', o: 0.02 }, modus: 'feld', meisterschaft: 'Schaumeisterschaft' },
+  rennen: { genus: 'n', coach: 'Flugjockey', eigenheit: { id: 'draufgaenger', o: 0.02 }, modus: 'feld', meisterschaft: 'Rennmeisterschaft' },
+  zielschiessen: {
+    genus: 'n', coach: 'Schießmeister', eigenheit: { id: 'scharfschuetze', o: 0.02 }, modus: 'feld', meisterschaft: 'Schießmeisterschaft',
+  },
+  kampf: { genus: 'm', coach: 'Arenameister', eigenheit: { id: 'kaempferherz', o: 0.02 }, modus: 'liga', meisterschaft: 'Kampfmeisterschaft' },
 } as const satisfies Readonly<Record<Disziplin, DisziplinDef>>;
 
 /**
@@ -464,7 +468,7 @@ export interface LigaDef extends Readonly<Record<Disziplin, string>> {
   readonly name: string;
   /** Bezeichnung im Satz, z. B. „Dorfliga“, „Königliche Liga“. */
   readonly bezeichnung: string;
-  /** Name des K.-o.-Kampfturniers in Woche 11 (vorläufig, abzunehmen). */
+  /** Name des K.-o.-Kampfturniers zur Kampfmeisterschaft (vorläufig, abzunehmen). */
   readonly kampfturnier: string;
   /** Titel des Meisters, z. B. „Dorfmeister“ (dazu die Disziplin). */
   readonly meister: string;
@@ -514,10 +518,15 @@ export interface FesttagDef {
   /** Woche im Jahr (1–24). */
   readonly wocheImJahr: number;
   readonly name: string;
-  readonly meisterschaft?: boolean;
   /**
-   * Kampf an diesem Festtag (ADR 0033, ADR 0034): `spieltag` – ein Spieltag der Kampfliga je Liga (`KAMPFLIGA.gestuete` − 1);
-   * `turnier` – das 8er-K.-o.-Kampfturnier zur Meisterschaft in Woche 11; `frei` – kein Kampf.
+   * Disziplin, deren Meisterschaft an diesem Festtag läuft (ADR 0039): je Disziplin genau ein Festtag im Jahr, jeweils
+   * der zweite Festtag einer Jahreszeit. Die übrigen Disziplinen laufen dort als gewöhnlicher Festtag.
+   */
+  readonly meisterschaft?: Disziplin;
+  /**
+   * Kampf an diesem Festtag (ADR 0033, ADR 0034, ADR 0039): `spieltag` – ein Spieltag der Kampfliga je Liga
+   * (`KAMPFLIGA.gestuete` − 1); `turnier` – das 8er-K.-o.-Kampfturnier, genau am Festtag der Kampfmeisterschaft;
+   * `frei` – kein Kampf.
    */
   readonly kampf: 'spieltag' | 'turnier' | 'frei';
   /** Anfang der Einladung (Erzählung, Ton Alltag): wie das Fest aussieht, eine Einladung. Den Rest setzt `EINLADUNG`. */
@@ -525,30 +534,32 @@ export interface FesttagDef {
 }
 
 /**
- * Saisonkalender (ADR 0013, ADR 0037): acht Festtage je Jahr, an jedem Festtag je Liga eine Schau (alle Arten und
- * Mischlinge), Flug- und Bodenrennen auf dem Streckenprofil des Festtags, ein Zielschießen auf der Zielbahn des Festtags
- * sowie der Kampf (7 Spieltage der Kampfliga + K.-o.-Kampfturnier zur Meisterschaft in Woche 11).
+ * Saisonkalender (ADR 0013, ADR 0037, ADR 0039): acht Festtage je Jahr, an jedem Festtag je Liga eine Schau (alle Arten
+ * und Mischlinge), Flug- und Bodenrennen auf dem Streckenprofil des Festtags, ein Zielschießen auf der Zielbahn des
+ * Festtags sowie der Kampf (7 Spieltage der Kampfliga + K.-o.-Kampfturnier zur Kampfmeisterschaft). Je Jahreszeit hat
+ * der zweite Festtag die Meisterschaft einer Disziplin (Auftraggeber 2026-12-03): Schau im Frühling, Rennen im Sommer,
+ * Zielschießen im Herbst, Kampf im Winter.
  */
 export const FESTTAGE: readonly FesttagDef[] = [
   { wocheImJahr: 2, name: 'Frühlingsfest', kampf: 'spieltag',
     einladung: 'Der Winter ist vorbei, und auf der Festwiese blühen die ersten Krokusse. Zum Frühlingsfest laden wir dich und deine Drachen herzlich ein.' },
-  { wocheImJahr: 5, name: 'Blütenfest', kampf: 'spieltag',
-    einladung: 'Die Obstbäume stehen in voller Blüte, und das Dorf schmückt sich mit Girlanden. Komm zum Blütenfest und bring deine Drachen mit.' },
+  { wocheImJahr: 5, name: 'Blütenfest', meisterschaft: 'schau', kampf: 'spieltag',
+    einladung: 'Die Obstbäume stehen in voller Blüte, und das Dorf schmückt sich mit Girlanden. Komm zum Blütenfest und bring deine Drachen mit: Es geht um die Schaumeisterschaft.' },
   { wocheImJahr: 8, name: 'Mittsommerfest', kampf: 'spieltag',
     einladung: 'In der kürzesten Nacht des Jahres brennen die Feuer bis zum Morgen. Wir laden dich herzlich zum Mittsommerfest ein.' },
-  { wocheImJahr: 11, name: 'Meisterschaft', meisterschaft: true, kampf: 'turnier',
-    einladung: 'Zur Meisterschaft kommen die besten Gestüte des Landes. Wer hier gewinnt, darf sich bis zur nächsten Meisterschaft Meister nennen.' },
+  { wocheImJahr: 11, name: 'Rosenfest', meisterschaft: 'rennen', kampf: 'spieltag',
+    einladung: 'Die Heckenrosen blühen, und über den Wiesen flirrt die Sommerluft. Wir laden dich herzlich zum Rosenfest ein: Es geht um die Rennmeisterschaft.' },
   { wocheImJahr: 14, name: 'Erntefest', kampf: 'spieltag',
     einladung: 'Die Scheunen sind voll, und auf dem Festplatz duftet es nach frischem Brot. Sei unser Gast beim Erntefest.' },
-  { wocheImJahr: 17, name: 'Herbstmarkt', kampf: 'spieltag',
-    einladung: 'Händler aus dem ganzen Tal bauen ihre Stände auf, und zwischen den Buden ist Platz für die Drachen. Wir laden dich zum Herbstmarkt ein.' },
+  { wocheImJahr: 17, name: 'Herbstmarkt', meisterschaft: 'zielschiessen', kampf: 'spieltag',
+    einladung: 'Händler aus dem ganzen Tal bauen ihre Stände auf, und zwischen den Buden ist Platz für die Drachen. Wir laden dich zum Herbstmarkt ein: Es geht um die Schießmeisterschaft.' },
   { wocheImJahr: 20, name: 'Lichterfest', kampf: 'spieltag',
     einladung: 'Wenn die Tage kurz werden, hängen wir Laternen in alle Bäume. Komm zum Lichterfest, es wird ein heller Abend.' },
-  { wocheImJahr: 23, name: 'Wintersonnwende', kampf: 'spieltag',
-    einladung: 'Zur Wintersonnwende feiern wir die Wiederkehr des Lichts, mit heißem Würzwein und warmen Ställen für die Drachen. Wir freuen uns auf deinen Besuch.' },
+  { wocheImJahr: 23, name: 'Wintersonnwende', meisterschaft: 'kampf', kampf: 'turnier',
+    einladung: 'Zur Wintersonnwende feiern wir die Wiederkehr des Lichts, mit heißem Würzwein und warmen Ställen für die Drachen. Komm vorbei: Es geht um die Kampfmeisterschaft.' },
 ];
 
-/** Meisterschaft: höheres Preisgeld, der Sieger trägt den Meistertitel seiner Liga und Disziplin. */
+/** Meisterschaft (je Disziplin ein Festtag im Jahr, ADR 0039): höheres Preisgeld, der Sieger trägt den Meistertitel seiner Liga und Disziplin. */
 export const MEISTERSCHAFT = {
   preisgeldFaktor: 1.5,
 } as const;
@@ -623,7 +634,7 @@ export const KAMPFLIGA = {
   readonly siegpraemie: Readonly<Record<Liga, number>>;
 };
 
-/** Runden des Kampfturniers in Woche 11 (8 Starter im K.-o.-System, ADR 0034). */
+/** Runden des Kampfturniers zur Kampfmeisterschaft (8 Starter im K.-o.-System, ADR 0034). */
 export const TURNIERRUNDEN = ['viertelfinale', 'halbfinale', 'finale'] as const;
 export type Turnierrunde = (typeof TURNIERRUNDEN)[number];
 

@@ -141,7 +141,7 @@ export const TECHNIKEN: Readonly<Record<string, TechnikDef>> = {
       weg: 'lehrauftrag', anlagenstufe: MEISTERTECHNIK.anlagenstufe,
       gelernt: '{name} hängt sich hinter den Schrittmacher und lässt sich ziehen. {coach} lacht: Der Sogflug sitzt.',
     },
-    wirkung: { art: 'handhabung', handhabung: { sog: MEISTERTECHNIK.sog }, text: 'Im Windschatten rückt er dicht an den Schrittmacher heran.' },
+    wirkung: { art: 'handhabung', handhabung: { sog: MEISTERTECHNIK.sog }, text: 'Im Windschatten rückt er dicht an den Schrittmacher heran; in Proben fliegt keiner mit.' },
   },
   langerAtem: {
     id: 'langerAtem', name: 'Langer Atem', anwendung: { disziplin: 'rennen', rennklasse: 'boden' }, anwendungText: 'jedem Bodenrennen',

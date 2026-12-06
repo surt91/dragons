@@ -3,6 +3,7 @@
 - Status: angenommen (vom Auftraggeber am 2026-11-11 bestätigt; Zahlen sind Startwerte für das Balancing)
 - Datum: 2026-11-11
 - Ergänzt: [ADR 0003](0003-zeitmodell.md) (Zugeinheit und Kalender), [ADR 0007](0007-wenige-drachen-tiefe-bindung.md) (Tagewerke)
+- Geändert durch: [ADR 0041](0041-meisterschaften-ueber-das-jahr.md) (je Disziplin eine Meisterschaft in einer anderen Jahreszeit statt einer Meisterschaft in Woche 11)
 - Belege: [Konzept-Überarbeitung](../reviews/2026-11-11-konzept-ueberarbeitung.md), [Langzeit-Probe](../../prototypen/experimente/2026-11-konzept/langzeit/ERGEBNISSE.md)
 
 ## Kontext

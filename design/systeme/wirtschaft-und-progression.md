@@ -117,14 +117,14 @@ Entschieden in [ADR 0003](../entscheidungen/0003-zeitmodell.md), ergänzt durch 
 - **Halte** (Startwerte im Langzeit-Slice): Festtag, legebereites Weibchen, Gelege, Schlupf, Erwachsenwerden und Zuchtreife, Brief mit Entscheidung, Beginn einer Jahreszeit, Warnung (Geld, Gesundheit, Übertraining). Auch jeder besondere Tag ist ein Halt mit eigener Szene.
 - **Ein Jahr hat 24 Wochen**: vier Jahreszeiten zu je sechs Wochen. Mit Zuchtreife nach einem Jahr ([ADR 0007](../entscheidungen/0007-wenige-drachen-tiefe-bindung.md)) dauert eine Generation etwa ein Spieljahr. Ein Drache lebt seit dem 2026-11-13 etwa doppelt so lange wie zuvor geplant ([Balancing](../balancing.md#lange-drachenleben-2026-11-13); Altersgrenzen in `LEBEN`, `packages/kern/src/spiel/daten/drachenleben.ts`).
 - **Ablauf einer Jahreszeit:** Zu Beginn hält die Zeit an, und der Spieler plant die Jahreszeit: fünf Schwerpunkte der Zuwendung, drei besondere Tage, Brut und Labor ([Drachenleben](drachenleben.md#zuwendung-je-jahreszeit)). Danach läuft die Zeit mit „Weiter“ von Halt zu Halt ([Vision](../00-vision.md#die-jahreszeit)).
-- **Keine harte Saisonbindung**: Verpaaren und Starten geht das ganze Jahr, alle Ligen haben in jeder Jahreszeit Festtage. Die Jahreszeiten geben dem Jahr einen Bogen (Festtage als Startwerte im Langzeit-Slice):
+- **Keine harte Saisonbindung**: Verpaaren und Starten geht das ganze Jahr, alle Ligen haben in jeder Jahreszeit Festtage. Die Jahreszeiten geben dem Jahr einen Bogen (Festtage als Startwerte im Langzeit-Slice; die Meisterschaften jeder Liga nach [ADR 0041](../entscheidungen/0041-meisterschaften-ueber-das-jahr.md)):
 
   | Jahreszeit | Wochen | Festtage | Schwerpunkt |
   |---|---|---|---|
-  | Frühling | 1–6 | Wochen 2 und 5 | Dorffeste und Punkte für die Jahreswertung; Fruchtbarkeitsbonus, Jungtiermärkte |
-  | Sommer | 7–12 | Wochen 8 und 11 | Meisterschaft **jeder** Liga in Woche 11 |
-  | Herbst | 13–18 | Wochen 14 und 17 | Markt, Vermittlung, Zuchtschau und Zuchtplanung; Auktionen |
-  | Winter | 19–24 | Wochen 20 und 23 | Hallenschau, Ausbau, Ruhe; Expeditionen; in Woche 24 ehrt der Verband die besten Gestüte |
+  | Frühling | 1–6 | Wochen 2 und 5 | Dorffeste und Punkte für die Jahreswertung; Meisterschaft der Schau in Woche 5; Fruchtbarkeitsbonus, Jungtiermärkte |
+  | Sommer | 7–12 | Wochen 8 und 11 | Meisterschaft im Rennen in Woche 11 |
+  | Herbst | 13–18 | Wochen 14 und 17 | Markt, Vermittlung, Zuchtschau und Zuchtplanung; Meisterschaft im Zielschießen in Woche 17; Auktionen |
+  | Winter | 19–24 | Wochen 20 und 23 | Hallenschau, Ausbau, Ruhe; Expeditionen; Meisterschaft im Kampf (Kampfturnier) in Woche 23; in Woche 24 ehrt der Verband die besten Gestüte |
 
 - Futterpreise und -verfügbarkeit schwanken saisonal.
 

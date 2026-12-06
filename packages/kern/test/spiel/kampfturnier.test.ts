@@ -1,5 +1,6 @@
 /**
- * Kampfturnier in Woche 11 (ADR 0034): Setzliste aus der Halbjahrestabelle, K.-o.-Baum (Viertelfinale → Halbfinale →
+ * Kampfturnier zur Kampfmeisterschaft (ADR 0034, ADR 0039: Wintersonnwende): Setzliste aus der Tabelle
+ * aller Spieltage, K.-o.-Baum (Viertelfinale → Halbfinale →
  * Finale), volle Kraft je Runde, Verlängerungsgang nach sieben Gängen, Blessur nur bei Ausscheiden ab 2 Bändern
  * Rückstand, eigene Nennungs-/Selbstführungsregeln, Turnierpokal (mit Altstand-Verträglichkeit), Rivalen und Ausschnitt.
  */
@@ -69,12 +70,13 @@ function koAufgabe(seed: number, eigen: kampf.Kaempfer, gegner: kampf.Kaempfer, 
   };
 }
 
-describe('Wettbewerbsmodus und Woche 11', () => {
-  it('Woche 11 trägt das Kampfturnier als Meisterschaft (1,5× Preisgeld); Spieltage lassen Woche 11 frei', () => {
+describe('Wettbewerbsmodus und Turniertag', () => {
+  it('die Kampfmeisterschaft trägt das Kampfturnier (1,5× Preisgeld) nach allen sieben Spieltagen', () => {
     const f = turnierTag(1);
-    expect(f.wocheImJahr).toBe(11);
-    expect(f.meisterschaft).toBe(true);
-    expect(SPIELTAG_WOCHEN).not.toContain(11);
+    expect(f.meisterschaft).toBe('kampf');
+    expect(SPIELTAG_WOCHEN).not.toContain(f.wocheImJahr);
+    expect(SPIELTAG_WOCHEN).toHaveLength(KAMPFLIGA.gestuete - 1);
+    for (const w of SPIELTAG_WOCHEN) expect(w).toBeLessThan(f.wocheImJahr);
     const v = turnierVeranstaltung('dorf');
     expect(v.modus).toBe('turnier');
     expect(v.meisterschaft).toBe(true);
@@ -120,16 +122,16 @@ describe('Wettbewerbsmodus und Woche 11', () => {
 });
 
 describe('Setzliste und Paarungen', () => {
-  it('Setzliste kommt aus ligatabelleBisWoche (ohne Woche 11+) und paart 1-8, 4-5, 2-7, 3-6', () => {
+  it('Setzliste kommt aus ligatabelleBisWoche (die ganze Tabelle der Spieltage) und paart 1-8, 4-5, 2-7, 3-6', () => {
     expect(TURNIER_PAARUNGEN).toEqual([[0, 7], [3, 4], [1, 6], [2, 5]]);
     const { s } = mitKaempfern(4, 2);
     const v = turnierVeranstaltung('dorf', 1);
-    const vorW11 = ligatabelleBisWoche(s, 'dorf', 1, v.woche);
+    const vorTurnier = ligatabelleBisWoche(s, 'dorf', 1, v.woche);
     const liste = turnierSetzliste(s, 'dorf', v.woche);
     expect(liste).toHaveLength(KAMPFLIGA.gestuete);
-    expect(liste.map((e) => e.team)).toEqual(vorW11.zeilen.map((z) => z.team));
+    expect(liste.map((e) => e.team)).toEqual(vorTurnier.zeilen.map((z) => z.team));
 
-    // Spätere Ligakämpfe nach Woche 11 verändern die Setzliste von Woche 11 nicht
+    // Auch der letzte Spieltag vor dem Turnier zählt für die Setzliste: Sie ist die Tabelle am Ende der Liga.
     const spaeter = spieltagVeranstaltung('dorf', 6, 1);
     const mitSpaet: Spielstand = {
       ...s,
@@ -145,10 +147,10 @@ describe('Setzliste und Paarungen', () => {
         }],
       },
     };
-    expect(turnierSetzliste(mitSpaet, 'dorf', v.woche)).toEqual(liste);
     const voll = ligatabelle(mitSpaet, 'dorf', 1);
-    expect(voll.zeilen.find((z) => z.eigen)!.siege).toBe(1);
-    expect(vorW11.zeilen.find((z) => z.eigen)!.siege).toBe(0);
+    expect(turnierSetzliste(mitSpaet, 'dorf', v.woche).map((e) => e.team)).toEqual(voll.zeilen.map((z) => z.team));
+    expect(ligatabelleBisWoche(mitSpaet, 'dorf', 1, v.woche).zeilen.find((z) => z.eigen)!.siege).toBe(1);
+    expect(vorTurnier.zeilen.find((z) => z.eigen)!.siege).toBe(0);
     const qf = turnierViertelfinalGegner(s, v);
     expect(qf.teilnehmer).toHaveLength(8);
   });
@@ -271,22 +273,23 @@ describe('Rundenfortschritt, Zwischenspeichern und Ergebnis', () => {
       .map((t) => t.rivale!);
     expect(gegnerIds.some((r) => rivaleBegegnet(sNaechste, r))).toBe(true);
 
-    // Gewinnt ein bekannter Rivale mit Gesicht das Turnier, erscheint in Woche 12 der Zeitungsausschnitt 'turnier'
+    // Gewinnt ein bekannter Rivale mit Gesicht das Turnier, erscheint in der Woche danach der Zeitungsausschnitt 'turnier'.
+    // Vor dem Turnier kämpft das Gestüt an jedem Spieltag (wenn nicht geschont), so ist der Sieger meist schon begegnet.
     let gefundenerAusschnitt = false;
     for (let seed = 1; seed <= 30 && !gefundenerAusschnitt; seed++) {
-      const fW11 = turnierVeranstaltung('dorf');
-      const basis = fuegeTierHinzu({ ...reich(leeresGestuet(seed)), woche: fW11.woche + 1 }, { art: 'glutdrache', geschlecht: 'maennlich', alter: 70 });
-      const st = turnierStatusImJahr(basis.stand, 'dorf', 1);
-      const gewinner = st?.sieger.rivale;
-      if (!gewinner || !RIVALEN_MIT_GESICHT.includes(gewinner)) continue;
-      const spieltagGegenSieger = spielplan(basis.stand, 'dorf', 1).find((x) => x.gegner.rivale === gewinner && x.woche > fW11.woche);
-      if (!spieltagGegenSieger) continue;
-      const amTag = { ...basis.stand, woche: spieltagGegenSieger.woche };
-      const vorLiga = bereiteStartVor(amTag, spieltagGegenSieger.veranstaltungId, basis.id);
-      const nachLiga = werteStartAus(vorLiga.stand, vorLiga.vorbereitung.start.id, 'coach').stand;
-      const sNachW11 = { ...nachLiga, woche: fW11.woche + 1 };
-      expect(rivaleBegegnet(sNachW11, gewinner)).toBe(true);
-      gefundenerAusschnitt = zeitungsausschnitte(sNachW11).some((a) => a.anlass === 'turnier' && a.rivale === gewinner);
+      const fTurnier = turnierVeranstaltung('dorf');
+      const basis = fuegeTierHinzu({ ...reich(leeresGestuet(seed)), woche: 0 }, { art: 'glutdrache', geschlecht: 'maennlich', alter: 70 });
+      let liga = basis.stand;
+      for (const x of spielplan(basis.stand, 'dorf', 1)) {
+        const amTag = { ...liga, woche: x.woche };
+        if (pruefeStart(amTag, x.veranstaltungId, basis.id) !== null) continue;
+        const vorLiga = bereiteStartVor(amTag, x.veranstaltungId, basis.id);
+        liga = werteStartAus(vorLiga.stand, vorLiga.vorbereitung.start.id, 'coach').stand;
+      }
+      const nachTurnier = { ...liga, woche: fTurnier.woche + 1 };
+      const gewinner = turnierStatusImJahr(nachTurnier, 'dorf', 1)?.sieger.rivale;
+      if (!gewinner || !RIVALEN_MIT_GESICHT.includes(gewinner) || !rivaleBegegnet(nachTurnier, gewinner)) continue;
+      gefundenerAusschnitt = zeitungsausschnitte(nachTurnier).some((a) => a.anlass === 'turnier' && a.rivale === gewinner);
     }
     expect(gefundenerAusschnitt).toBe(true);
   });

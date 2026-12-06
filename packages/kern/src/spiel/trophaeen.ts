@@ -10,7 +10,8 @@
  *   Jahres“, in der Kampfliga der Ligapokal, ADR 0033) und jeder anerkannte Farbschlag. Ein Ligakampf allein bringt kein Stück.
  */
 import { absoluteWoche, kalender } from './grundlagen.ts';
-import { DISZIPLIN_NAMEN, FESTTAGE, JAHRESWERTUNG, LIGA_REIHENFOLGE, LIGEN } from './daten/wettbewerb.ts';
+import { naechsteMeisterschaft } from './festtage.ts';
+import { DISZIPLIN_NAMEN, JAHRESWERTUNG, LIGA_REIHENFOLGE, LIGEN } from './daten/wettbewerb.ts';
 import { type Groesse, TROPHAEEN_FORM, TROPHAEEN_GROESSE, type TrophaeenArt } from './daten/trophaeenzimmer.ts';
 import { ehrenSiege, wertungsTitel } from './jahreswertung.ts';
 import { wertetAlsLiga } from './kampfliga-plan.ts';
@@ -314,16 +315,6 @@ export function preiseDerEhrung(stand: Spielstand, jahr: number): Preis[] {
   return preise;
 }
 
-/** Wochen im Jahr, in denen eine Meisterschaft stattfindet (aus `FESTTAGE`). */
-const MEISTERSCHAFTS_WOCHEN = FESTTAGE.filter((f) => f.meisterschaft).map((f) => f.wocheImJahr).sort((a, b) => a - b);
-
-/** Absolute Woche der nächsten Meisterschaft im Kalender strikt nach `woche`. */
-function naechsteMeisterschaftWoche(woche: number): number {
-  const { jahr, wocheImJahr } = kalender(woche);
-  const imJahr = MEISTERSCHAFTS_WOCHEN.find((w) => w > wocheImJahr);
-  return imJahr !== undefined ? absoluteWoche(jahr, imJahr) : absoluteWoche(jahr + 1, MEISTERSCHAFTS_WOCHEN[0]!);
-}
-
 /**
  * Titel, die ein Drache heute trägt (Spieltest 2, Nr. 20), der wichtigste zuerst: ein Meistertitel gilt ab dem Sieg
  * bis zur nächsten Meisterschaft derselben Disziplin und Liga (höhere Liga zuerst), dann jeder Championtitel (bleibt).
@@ -332,7 +323,7 @@ function naechsteMeisterschaftWoche(woche: number): number {
 export function ehrentitel(stand: Spielstand, drachenId: string): string[] {
   const ergebnisse = stand.wettbewerb.ergebnisse;
   const aktiv = (e: Spielstand['wettbewerb']['ergebnisse'][number]): boolean =>
-    stand.woche <= naechsteMeisterschaftWoche(e.woche) &&
+    stand.woche <= naechsteMeisterschaft(e.disziplin, e.woche) &&
     !ergebnisse.some((x) => x.meisterschaft && x.liga === e.liga && x.disziplin === e.disziplin && x.woche > e.woche && x.woche <= stand.woche);
   const meister = ergebnisse
     .filter((e) => e.drachenId === drachenId && istMeistersieg(e) && aktiv(e))

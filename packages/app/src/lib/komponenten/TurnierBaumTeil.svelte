@@ -1,5 +1,5 @@
 <!--
-  K.-o.-Turnierbaum für das Kampfturnier in Woche 11 (ADR 0034): drei Spalten (Viertelfinale → Halbfinale → Finale).
+  K.-o.-Turnierbaum für das Kampfturnier zur Kampfmeisterschaft (ADR 0034): drei Spalten (Viertelfinale → Halbfinale → Finale).
   Gemeinsamer Baustein für das Turnierfenster vor den Kämpfen (`MinispielFenster`) und das Ergebnisfenster (`ErgebnisFenster`).
   Haken: `data-turnierbaum`, `data-turnier-runde`, `data-turnier-match`, `data-turnier-aktiv`.
 -->

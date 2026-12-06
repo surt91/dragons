@@ -82,7 +82,7 @@ describe('Saisonkalender: acht Festtage, drei Ligen', () => {
       // Je Liga eine Schau, ein Rennen je Rennklasse, ein Zielschießen und ein Kampf (ADR 0037).
       const rennen = RENNKLASSE_REIHENFOLGE.length;
       const schau = 1;
-      // Kampf an jedem Festtag: 7 Spieltage in der Kampfliga, in Woche 11 das Kampfturnier (ADR 0033, 0034).
+      // Kampf an jedem Festtag: 7 Spieltage in der Kampfliga, an der Kampfmeisterschaft das Kampfturnier (ADR 0033, 0034, 0039).
       const kampf = 1;
       const anzahl = { schau, rennen, zielschiessen: 1, kampf } satisfies Record<Disziplin, number>;
       expect(f.veranstaltungen).toHaveLength(3 * (schau + rennen + 1 + kampf));
@@ -147,7 +147,7 @@ describe('Saisonkalender: acht Festtage, drei Ligen', () => {
     }
   });
 
-  it('Preisgeld wächst mit der Liga; Meisterschaft in Woche 11 mit Preisgeld mal 1,5', () => {
+  it('Preisgeld wächst mit der Liga; Meisterschaft mit Preisgeld mal 1,5 nur in ihrer Disziplin', () => {
     const fest = jahr[0]!;
     const preis = (liga: Veranstaltung['liga']) => fest.veranstaltungen.find((v) => v.liga === liga)!.preisgeld[0]!;
     expect(preis('dorf')).toBe(LIGEN.dorf.preisgeld[0]);
@@ -155,14 +155,30 @@ describe('Saisonkalender: acht Festtage, drei Ligen', () => {
     expect(preis('koeniglich')).toBe(LIGEN.koeniglich.preisgeld[0]);
     expect(preis('dorf')).toBeLessThan(preis('regional'));
     expect(preis('regional')).toBeLessThan(preis('koeniglich'));
-    const meister = jahr.find((f) => f.meisterschaft)!;
-    expect(meister.wocheImJahr).toBe(11);
-    expect(FESTTAGE.filter((f) => f.meisterschaft)).toHaveLength(1);
-    for (const v of meister.veranstaltungen) {
-      expect(v.meisterschaft).toBe(true);
-      expect(v.preisgeld).toEqual(LIGEN[v.liga].preisgeld.map((x) => Math.round(x * MEISTERSCHAFT.preisgeldFaktor)));
+    for (const f of jahr) {
+      for (const v of f.veranstaltungen) {
+        expect(v.meisterschaft).toBe(f.meisterschaft === v.disziplin);
+        const faktor = v.meisterschaft ? MEISTERSCHAFT.preisgeldFaktor : 1;
+        expect(v.preisgeld).toEqual(LIGEN[v.liga].preisgeld.map((x) => Math.round(x * faktor)));
+      }
     }
-    expect(jahr.filter((f) => !f.meisterschaft).flatMap((f) => f.veranstaltungen).every((v) => !v.meisterschaft)).toBe(true);
+  });
+
+  it('jede Disziplin hat genau eine Meisterschaft im Jahr, am zweiten Festtag ihrer Jahreszeit (ADR 0039)', () => {
+    for (const d of DISZIPLINEN) expect(FESTTAGE.filter((f) => f.meisterschaft === d), d).toHaveLength(1);
+    expect(FESTTAGE.filter((f) => f.meisterschaft !== undefined)).toHaveLength(DISZIPLINEN.length);
+    const meister = jahr.filter((f) => f.meisterschaft !== null);
+    expect(new Set(meister.map((f) => f.jahreszeit)).size).toBe(DISZIPLINEN.length);
+    for (const f of meister) {
+      const derJahreszeit = jahr.filter((x) => x.jahreszeit === f.jahreszeit);
+      expect(derJahreszeit.indexOf(f), f.name).toBe(1);
+    }
+    // Entscheidung des Auftraggebers (2026-12-03): Schau im Frühling, Rennen im Sommer, Zielschießen im Herbst, Kampf im Winter.
+    expect(meister.map((f) => [f.jahreszeit, f.meisterschaft])).toEqual([
+      ['fruehling', 'schau'], ['sommer', 'rennen'], ['herbst', 'zielschiessen'], ['winter', 'kampf'],
+    ]);
+    // Das Kampfturnier läuft genau an der Kampfmeisterschaft.
+    for (const f of FESTTAGE) expect(f.kampf === 'turnier', f.name).toBe(f.meisterschaft === 'kampf');
   });
 
   it('Vorschau: nächster Festtag, die nächsten Festtage, Veranstaltungen der nächsten Wochen', () => {

@@ -169,13 +169,16 @@ C10 ist zurückgestellt (Formate gemeinsam erarbeiten). C12: Epilog-Szene ja.*
   „Gerücht nachgehen“ (jetzt mit Ziel) und Buch (`naechste`, nebeneinander) zeigen alle offenen Ziele. Schlussstation
   `post-poststube` (am selben Tag, am Ziel des Ausflugs) bringt Tasche, Brief, `netzdieb` und – geöffnet über
   Geschwindigkeit – `eilbote`; Szenenbild vorläufig `post-hohlweg`. Test über alle sechs Reihenfolgen.
-- [ ] **C2 · Kein Schrittmacher in Renn-Proben (Punkt 2).** *Entscheidung Auftraggeber 2026-12-03: in allen
+- [x] **C2 · Kein Schrittmacher in Renn-Proben (Punkt 2).** *Entscheidung Auftraggeber 2026-12-03: in allen
   Renn-Proben (Schlucht, Brandung) weg; in Wettbewerben bleibt er.* App: `minispiele/Rennen.svelte` /
   `rennen/zeichnen.ts` ohne Schrittmacher und Windschatten, wenn eine Probe läuft. **Kern:** Die Schwelle einer Probe
   wird aus simulierten Bezugsläufen berechnet (`PROBE`, `minispiele.ts` ~Z. 495) – die Simulation muss dann ebenfalls
   ohne Windschatten laufen (`minispiele/rennlauf.ts`), sonst stimmt die Schwierigkeit nicht. Sogflug-Meistertechnik
   wirkt in Proben folgerichtig nicht (im Tooltip/Katalog vermerken). Beobachtung `wettbewerbe.md` nachziehen.
   Schwierigkeit der Proben mit der Langzeit-Probe gegenprüfen.
+  *Stand 2026-12-04:* erledigt – `Schrittmacher` (`mit`|`ohne`, `SCHRITTMACHER` in `daten/minispiele.ts`) an der
+  Strecke, Proben über `PROBE.schrittmacher` ohne Windschatten in Spiel, Zeichnung und Bezugsläufen; Schwelle
+  unverändert (sauberer Lauf), bester Lauf 0,1–0,35 s langsamer; Messung in `beobachtungen/wettbewerbe.md`.
 - [x] **C3 · Nach jeder Probe eine Schlussstation (Punkt 15).** *Entscheidung Auftraggeber 2026-12-03: eigene
   Schlussstation.* Alle Ketten in `abenteuerketten.ts` (und Schatzsuchen/Expeditionen prüfen), deren letzte Station
   eine Probe ist, bekommen eine kurze Schlussstation `amSelbenTag` mit Text, ein bis zwei Wahlen und eigenem
@@ -184,9 +187,9 @@ C10 ist zurückgestellt (Formate gemeinsam erarbeiten). C12: Epilog-Szene ja.*
   🍌 **Nano Banana:** ein Szenenbild je neuer Schlussstation (3:2-Standardformat, Darstellung `ganz|nah|ohne` nach
   ADR 0032), Einbau ins Manifest.
   *Stand 2026-12-04:* Schlussstationen für Kaltes Licht, Gefallenen Stern, Drachenpost (C1), Netzdieb (nach der
-  Brandung) und alle vier Schatzsuchen (Schlussschritt nach der Grabung); Glocke und Gruft bleiben für C4/C12. Szenenbilder
-  noch offen: vorläufige Ersatzbilder (`AUSFLUG_SZENEN_ERSATZBILD`), Bildprompts liegen beim Auftraggeber; Proben mitten
-  in Ketten siehe [Beobachtungen](beobachtungen/drachenleben-und-abenteuer.md).
+  Brandung) und alle vier Schatzsuchen (Schlussschritt nach der Grabung); Glocke und Gruft bleiben für C4/C12. Alle 8
+  Szenenbilder am 2026-12-06 eingebaut (`input/` → WebP + Manifest, Ersatzbilder entfernt); Proben mitten in Ketten
+  siehe [Beobachtungen](beobachtungen/drachenleben-und-abenteuer.md).
 - [ ] **C4 · Glocke: erst sehen, später holen (Punkt 17).** *Entscheidung Auftraggeber 2026-12-03.* Kette
   `stummeGlocke` (`abenteuerketten.ts` ~Z. 220) und L4-Reihenfolge umbauen: Beim ersten Besuch sieht man die bereifte
   Glocke und den Fahlen, flieht aber **ohne** Glocke (kein Bannstück, kein neuer Raum). Odila (`odila`-Kette) erklärt
@@ -205,13 +208,16 @@ C10 ist zurückgestellt (Formate gemeinsam erarbeiten). C12: Epilog-Szene ja.*
   Gerücht?“ lesen; Liste der Funde mit Vorschlag in `design/beobachtungen/drachenleben-und-abenteuer.md` → dem
   Auftraggeber vorlegen → nach Freigabe umschreiben. 🍌 **Nano Banana** nur, falls ein Bild statt des Textes geändert
   wird.
-- [ ] **C6 · Ranken-Probe mit statischen Ranken und Brenn-Animation (Punkt 11).** Probe `ranken`
+- [x] **C6 · Ranken-Probe mit statischen Ranken und Brenn-Animation (Punkt 11).** Probe `ranken`
   (`PROBEN_KULISSEN`, Zielschießen-Bahn `weite`, 3 Ziele): statt neu erscheinender Zielscheiben stehen die Ranken von
   Anfang an fest im Bild (als Ziele über der Kulisse `minispiele/kulisse-probe-ranken`); ein Treffer lässt die
   getroffene Ranke sichtbar verbrennen (kurze Animation: Glut, Schwärzen, Zerfallen). Kern prüfen: Zeit je Ziel/
   Reihenfolge der Ziele bei statischen Zielen; Schwelle neu messen. Die erwarteten „Zeiger-Befunde“ der
   Abschlussprüfung (einer in der Ranken-Probe) ggf. anpassen. 🖥️ **Bildserver (optional):** Rankenbüschel als
   freigestellte Einzelteile, falls gezeichnete Ranken nicht reichen.
+  *Stand 2026-12-05:* erledigt – Ranken im Canvas gezeichnet (kein Bildserver), `ZielAufstellung` `stehend` im Kern
+  (alle Ziele stehen, links nach rechts, Reihenfolge und Zeit wie bisher), Brand in drei Stufen; Schwelle unverändert
+  (Median 9), Zeiger-Befund der Ranken-Probe bleibt; Einzelheiten in `beobachtungen/wettbewerbe.md`.
 
 - [ ] **C7 · Alle Abenteuertexte auf Nachvollziehbarkeit und Logik prüfen (Nachtrag Auftraggeber 2026-12-03).**
   Ergänzt C5 (dort: Gerüchtquellen und Text-Bild-Widersprüche) um die erzählerische Logik: Wird jedes Ding, jede Figur
@@ -261,7 +267,7 @@ C10 ist zurückgestellt (Formate gemeinsam erarbeiten). C12: Epilog-Szene ja.*
   - **Trophäen:** neue Trophäen-Art im Kern (`TROPHAEEN_ARTEN`) samt Ausstellungsregeln im Trophäenzimmer.
     🍌 **Nano Banana:** drei Rennpokale (Dorf, Regional, Königlich) im Stil der Turnierpokale.
   - Bezug zu C2 (keine Schrittmacher in Proben): Die Darstellung „ohne Schrittmacher“ gemeinsam bauen.
-- [ ] **C9 · Meisterschaften über das Jahr verteilen (Nachtrag Auftraggeber 2026-12-03).** *Entscheidung: je Disziplin
+- [x] **C9 · Meisterschaften über das Jahr verteilen (Nachtrag Auftraggeber 2026-12-03).** *Entscheidung: je Disziplin
   eine Meisterschaft in einer anderen Jahreszeit, jeweils am zweiten Festtag der Jahreszeit:* **Schau im Frühling
   (W5, Blütenfest), Rennen im Sommer (W11), Zielschießen im Herbst (W17, Herbstmarkt), Kampf im Winter (W23,
   Wintersonnwende).** An diesen Tagen laufen die übrigen Disziplinen als normaler Festtag.
@@ -275,6 +281,10 @@ C10 ist zurückgestellt (Formate gemeinsam erarbeiten). C12: Epilog-Szene ja.*
     „bis zur nächsten Meisterschaft“ je Disziplin, Meisterpokal, Halte, Einladungstexte der vier Festtage.
   - **Balancing:** Langzeit-Probe; Titelverlauf, Preisgeld je Jahr und Turnier-Setzliste vergleichen.
   - **Doku:** neues ADR (ändert ADR 0013, 0034 und den Termin aus C8), `systeme/wettbewerbe.md`, Katalogtexte.
+  *Erledigt 2026-12-05 ([ADR 0041](entscheidungen/0041-meisterschaften-ueber-das-jahr.md)):* `FesttagDef.meisterschaft`
+  ist die Disziplin, Woche 11 heißt „Rosenfest“ und ist ein Kampfliga-Spieltag, das Kampfturnier läuft zur
+  Wintersonnwende nach allen sieben Spieltagen; Meistertitel je Disziplin ein Jahr; Anschlagbrett und Kalender nennen
+  die jeweilige Meisterschaft. Namen und Texte abzunehmen ([Beobachtungen](beobachtungen/wettbewerbe.md)).
 - [ ] **C10 · (zurückgestellt, Auftraggeber 2026-12-04: Konzepte gemeinsam erarbeiten) Besonderes Format für Schau- und Zielschieß-Meisterschaft (Nachtrag Auftraggeber 2026-12-03).**
   *Entscheidung: ja, Vorschlag im Task.* Wie Kampfturnier (K.-o., Lebenspunkte) und echtes Rennen (C8) sollen auch die
   Schau im Frühling und das Zielschießen im Herbst ein eigenes Meisterschafts-Format bekommen. Zuerst je zwei bis drei

@@ -216,6 +216,13 @@
     "hoehe": 640,
     "vorladen": "bedarf"
   },
+  "ausfluege/koehlerin-kaestchen": {
+    "datei": "ausfluege/koehlerin-kaestchen.webp",
+    "art": "hintergrund",
+    "breite": 960,
+    "hoehe": 640,
+    "vorladen": "bedarf"
+  },
   "ausfluege/koehlerin-meiler": {
     "datei": "ausfluege/koehlerin-meiler.webp",
     "art": "hintergrund",
@@ -225,6 +232,13 @@
   },
   "ausfluege/krone-klamm": {
     "datei": "ausfluege/krone-klamm.webp",
+    "art": "hintergrund",
+    "breite": 960,
+    "hoehe": 640,
+    "vorladen": "bedarf"
+  },
+  "ausfluege/krone-nebel": {
+    "datei": "ausfluege/krone-nebel.webp",
     "art": "hintergrund",
     "breite": 960,
     "hoehe": 640,
@@ -260,6 +274,13 @@
   },
   "ausfluege/kueste-wellen": {
     "datei": "ausfluege/kueste-wellen.webp",
+    "art": "hintergrund",
+    "breite": 960,
+    "hoehe": 640,
+    "vorladen": "bedarf"
+  },
+  "ausfluege/laterne-heimweg": {
+    "datei": "ausfluege/laterne-heimweg.webp",
     "art": "hintergrund",
     "breite": 960,
     "hoehe": 640,
@@ -398,6 +419,13 @@
     "hoehe": 640,
     "vorladen": "bedarf"
   },
+  "ausfluege/netzdieb-klippe": {
+    "datei": "ausfluege/netzdieb-klippe.webp",
+    "art": "hintergrund",
+    "breite": 960,
+    "hoehe": 640,
+    "vorladen": "bedarf"
+  },
   "ausfluege/netzdieb-steg": {
     "datei": "ausfluege/netzdieb-steg.webp",
     "art": "hintergrund",
@@ -440,6 +468,13 @@
     "hoehe": 640,
     "vorladen": "bedarf"
   },
+  "ausfluege/post-poststube": {
+    "datei": "ausfluege/post-poststube.webp",
+    "art": "hintergrund",
+    "breite": 960,
+    "hoehe": 640,
+    "vorladen": "bedarf"
+  },
   "ausfluege/post-sennhuette": {
     "datei": "ausfluege/post-sennhuette.webp",
     "art": "hintergrund",
@@ -449,6 +484,13 @@
   },
   "ausfluege/reiter-graben": {
     "datei": "ausfluege/reiter-graben.webp",
+    "art": "hintergrund",
+    "breite": 960,
+    "hoehe": 640,
+    "vorladen": "bedarf"
+  },
+  "ausfluege/reiter-helm": {
+    "datei": "ausfluege/reiter-helm.webp",
     "art": "hintergrund",
     "breite": 960,
     "hoehe": 640,
@@ -566,6 +608,13 @@
     "hoehe": 640,
     "vorladen": "bedarf"
   },
+  "ausfluege/stern-abend": {
+    "datei": "ausfluege/stern-abend.webp",
+    "art": "hintergrund",
+    "breite": 960,
+    "hoehe": 640,
+    "vorladen": "bedarf"
+  },
   "ausfluege/stern-geruecht": {
     "datei": "ausfluege/stern-geruecht.webp",
     "art": "hintergrund",
@@ -645,6 +694,13 @@
   },
   "ausfluege/wrack-ebbe": {
     "datei": "ausfluege/wrack-ebbe.webp",
+    "art": "hintergrund",
+    "breite": 960,
+    "hoehe": 640,
+    "vorladen": "bedarf"
+  },
+  "ausfluege/wrack-kompass": {
+    "datei": "ausfluege/wrack-kompass.webp",
     "art": "hintergrund",
     "breite": 960,
     "hoehe": 640,

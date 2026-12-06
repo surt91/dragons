@@ -10,7 +10,7 @@
   und Wendigkeit. Die anderen Starter sind schon geflogen; ihre Zeiten stehen als Marken auf der Streckenleiste.
 -->
 <script lang="ts">
-  import { type Aussehen, PROBEN_KULISSEN, REFERENZ_AUSSEHEN, RENNLAUF, type Rennklasse, rennlauf } from '@drachen/kern';
+  import { type Aussehen, PROBEN_KULISSEN, REFERENZ_AUSSEHEN, RENNLAUF, type Rennklasse, SCHRITTMACHER, rennlauf } from '@drachen/kern';
   import Minispielrahmen from './Minispielrahmen.svelte';
   import RennSpiel from './rennen/RennSpiel.svelte';
   import DrachenBild from '../lib/komponenten/DrachenBild.svelte';
@@ -44,11 +44,13 @@
 
   const kulisse = $derived(RENN_KULISSE[rennklasse]);
   /** Schrittmacher: im Flugrennen ein Flieger einer anderen Art, am Boden ein Lindwurm. */
-  const SCHRITTMACHER: Readonly<Record<Rennklasse, (a: Aussehen) => Aussehen>> = {
+  const SCHRITTMACHER_AUSSEHEN: Readonly<Record<Rennklasse, (a: Aussehen) => Aussehen>> = {
     flug: (a) => (a.bauplan === 'himmel' ? REFERENZ_AUSSEHEN.wyvern : REFERENZ_AUSSEHEN.himmelsdrache),
     boden: () => REFERENZ_AUSSEHEN.lindwurm,
   };
-  const gegner = $derived(rivaleAussehen ?? SCHRITTMACHER[rennklasse](aussehen));
+  const gegner = $derived(rivaleAussehen ?? SCHRITTMACHER_AUSSEHEN[rennklasse](aussehen));
+  /** Fliegt ein Schrittmacher mit (Wettbewerb) oder der Drache allein (Renn-Probe, ohne Windschatten)? */
+  const mitSchrittmacher = $derived(SCHRITTMACHER[strecke.schrittmacher].windschatten);
 
   const SPRITE = { breite: 200, hoehe: 128, dichte: 2 };
   /** Flugfigur, über Flügelschlag und Gleiten auf 200 Einheiten Breite eingepasst. */
@@ -131,7 +133,8 @@
     if (assistenz) return;
     let aktuell = true;
     geladen = false;
-    Promise.allSettled([laden(aussehen), laden(gegner)]).then(([eigen, fremd]) => {
+    const fremdLaden: Promise<Sprite | null> = mitSchrittmacher ? laden(gegner) : Promise.resolve(null);
+    Promise.allSettled([laden(aussehen), fremdLaden]).then(([eigen, fremd]) => {
       if (!aktuell) return;
       sprite = eigen.status === 'fulfilled' ? eigen.value : null;
       rivale = fremd.status === 'fulfilled' ? fremd.value : null;
@@ -174,7 +177,7 @@
       <dd>{formatProzent(e.teilwerte['tore'] ?? 0)}</dd>
       <dt>Taktik</dt>
       <dd>
-        {kulisse.sprint} {formatSekunden(e.teilwerte['sprint'] ?? 0)} · {kulisse.windschatten} {formatSekunden(e.teilwerte['windschatten'] ?? 0)} · {kulisse.thermik}
+        {kulisse.sprint} {formatSekunden(e.teilwerte['sprint'] ?? 0)} ·{#if mitSchrittmacher} {kulisse.windschatten} {formatSekunden(e.teilwerte['windschatten'] ?? 0)} ·{/if} {kulisse.thermik}
         {formatSekunden(e.teilwerte['thermik'] ?? 0)}
       </dd>
     </dl>

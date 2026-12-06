@@ -5,12 +5,14 @@
  *
  * Was man sieht, ist, was gewertet wird: Das Fadenkreuz steht am Einschlag (`schiessstand.einschlag`), die Vorschau und der
  * Feuerball folgen derselben Bahn (`schiessstand.flugpunkt`), ein Treffer brennt einen Fleck ins Ziel, ein Fehlschuss rußt daneben.
+ * In der Ranken-Probe hängen statt der Ziele der Bahn Dornenranken, alle von Anfang an; ein Treffer verbrennt sie (`ranken.ts`).
  * Den Ausgang aller Schüsse zeigt das Schussbrett unten rechts. Was je Zielbahn anders aussieht, steht in `kulisse.ts`.
  */
 import {
   BAHN_REGEL, KRUG_BAUCH, SCHIESSSTAND, SCHIESSSTAND_BREITE, SCHIESSSTAND_HOEHE, type ZielForm, type Zielbahn, schiessstand,
 } from '@drachen/kern';
-import { ZIEL_KULISSE } from './kulisse.ts';
+import { ZIEL_KULISSE, type ZielGestalt } from './kulisse.ts';
+import { zeichneRanke } from './ranken.ts';
 import { AUFTAKT, brettZeichen } from './texte.ts';
 import { kulissenBild } from '../kulissenbild.ts';
 import type { BildId } from '../../raeume/typen.ts';
@@ -47,6 +49,8 @@ export interface ZielBild {
   kulisseBild?: BildId | null;
   /** Ohne Festtags-Wimpelkette über dem oberen Rand (Abenteuer-Proben in freier Natur). */
   ohneWimpel?: boolean;
+  /** Wie die Ziele aussehen: wie die Zielbahn (Standard) oder als Dornenranken. */
+  gestalt?: ZielGestalt;
 }
 
 /** Wo der Rahmen des Drachen steht (logische Pixel): vorn links auf dem Stand. Die Figur füllt seine Höhe (`figurLage`). */
@@ -689,7 +693,22 @@ export function zeichneZielschiessen(ctx: CanvasRenderingContext2D, skala: numbe
   for (const { ziel: i, hoehe } of schiessstand.aufgestellt(s, z)) {
     const schuss = z.schuesse.find((x) => x.ziel === i);
     const imFlug = z.phase === 'flug' && schuss === z.schuesse.at(-1);
-    ziel(ctx, s.aufgabe.bahn, s.lagen[i]!, hoehe, imFlug ? undefined : schuss);
+    const gestalt = b.gestalt ?? 'bahn';
+    switch (gestalt) {
+      case 'bahn':
+        ziel(ctx, s.aufgabe.bahn, s.lagen[i]!, hoehe, imFlug ? undefined : schuss);
+        break;
+      case 'ranke': {
+        // Der Brand beginnt mit dem Einschlag des Odems; die Spielzeit läuft auch nach dem letzten Schuss weiter.
+        const brandSeit = schuss?.art === 'treffer' ? b.zeit - (schuss.t + schiessstand.flugzeit(s, i)) : null;
+        const brennt = brandSeit !== null && brandSeit >= 0;
+        const dran = i === z.ziel && z.phase !== 'fertig';
+        zeichneRanke(ctx, s.lagen[i]!, i, { dran, brandSeit: brennt ? brandSeit : null, einschlag: brennt && schuss ? [schuss.x, schuss.y] : null, bewegung: b.bewegung }, b.zeit);
+        break;
+      }
+      default:
+        gestalt satisfies never;
+    }
     if (schuss && schuss.art === 'daneben' && !imFlug && hoehe >= 1) russ(ctx, schuss, s.lagen[i]!);
   }
   bruestung(ctx);

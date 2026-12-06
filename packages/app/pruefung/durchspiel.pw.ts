@@ -900,7 +900,7 @@ test('Kampf: Plakat, Kampf mit der Tastatur und dem Ruhigen Auge, Ergebnis, Übu
   pruefe((await s.zaehle('[data-fensterschicht] [data-ligatabelle] [data-ligazeile]')) === 8, 'die Tabelle der Kampfliga hat acht Gestüte');
   const gespielt = await s.zaehle('[data-fensterschicht] [data-spielplan] [data-zustand="gespielt"]');
   pruefe(gespielt >= 3 && (await s.zaehle('[data-fensterschicht] [data-spielplan] [data-zustand="offen"]')) === 1, `Spielplan: ${gespielt} Spieltage gekämpft, heute einer offen`);
-  pruefe((await s.zaehle('[data-fensterschicht] [data-spielplan] [data-turniertag]')) === 1, 'Spielplan: Woche 11 als Kampfturnier');
+  pruefe((await s.zaehle('[data-fensterschicht] [data-spielplan] [data-turniertag]')) === 1, 'Spielplan: die Kampfmeisterschaft als Kampfturnier');
   const kaempfeVorher = Number(await s.auswerten<string>(`document.querySelector('[data-fensterschicht] [data-ligazeile="eigen"] td:nth-of-type(2)').textContent`));
   await s.foto('95-kampf-anschlagbrett');
   pruefe(await s.klickeKnopf('Starts austragen'), 'Starts austragen (Kampf selbst geführt)');
@@ -938,7 +938,7 @@ test('Kampf: Plakat, Kampf mit der Tastatur und dem Ruhigen Auge, Ergebnis, Übu
   await s.schliesseAlles();
 });
 
-test('Kampfturnier: Anschlagbrett Woche 11, K.-o.-Baum über die Runden, Ergebnis und Spielplan', async ({ page }) => {
+test('Kampfturnier: Anschlagbrett zur Kampfmeisterschaft, K.-o.-Baum über die Runden, Ergebnis und Spielplan', async ({ page }) => {
   const s = await neuerSpieler(page);
   await s.gehe('/?demo=turnier#/stadt?fenster=anschlagbrett');
   pruefe((await s.warteAufFenster((t) => t === 'Anschlagbrett', 5000)) === 'Anschlagbrett', 'Anschlagbrett im Vorführstand „turnier“');
@@ -946,7 +946,7 @@ test('Kampfturnier: Anschlagbrett Woche 11, K.-o.-Baum über die Runden, Ergebni
   pruefe((await s.zaehle(`${plakat} [data-turnierpraemie]`)) === 1, 'das Plakat nennt das K.-o.-Turnier und das Preisgeld');
   pruefe((await s.zaehle(`${plakat} [data-turniergegner]`)) === 1, 'das Plakat nennt den Viertelfinal-Gegner');
   pruefe((await s.zaehle(`${plakat} [data-setzplatz]`)) === 1, 'das Plakat nennt den Setzplatz');
-  pruefe((await s.zaehle('[data-fensterschicht] [data-spielplan] [data-turniertag]')) === 1, 'Spielplan hebt Woche 11 als Turniertag hervor');
+  pruefe((await s.zaehle('[data-fensterschicht] [data-spielplan] [data-turniertag]')) === 1, 'Spielplan hebt den Turniertag hervor');
   await s.foto('97-turnier-anschlagbrett');
 
   pruefe(await s.klickeKnopf('Starts austragen'), 'Starts austragen (Kampfturnier)');

@@ -40,3 +40,26 @@ export const ZIEL_KULISSE: Readonly<Record<Zielbahn, ZielKulisse>> = {
     himmel: ['#d6d3c4', '#f1dcb8'], wiese: ['#b4ad74', '#8d8a52'],
   },
 };
+
+/** Wie die Ziele aussehen: wie die Zielbahn sie vorgibt (Scheibe, Mast, Krug) oder als Dornenranke am Torbogen (Ranken-Probe). */
+export type ZielGestalt = 'bahn' | 'ranke';
+
+/** Was der Spieler über die Ziele liest. */
+type Benennung = Pick<ZielKulisse, 'ziel' | 'ziele' | 'hinweis' | 'bild'>;
+
+/** Benennung je Gestalt; `null`: die der Zielbahn (`ZIEL_KULISSE`). */
+export const ZIEL_GESTALT = {
+  bahn: { benennung: null },
+  ranke: {
+    benennung: {
+      ziel: 'Ranke', ziele: 'Ranken',
+      hinweis: 'Die Ranken hängen fern am Torbogen: Wind und Entfernung lenken den Odem stark ab. Je näher der roten Knospe, desto mehr Punkte.',
+      bild: 'Burgkeller mit Torbögen, an denen Dornenranken hängen, jede mit einer roten Knospe in der Mitte; vorn links dein Drache.',
+    },
+  },
+} as const satisfies Readonly<Record<ZielGestalt, { readonly benennung: Benennung | null }>>;
+
+/** Benennung der Ziele: aus der Gestalt, sonst aus der Zielbahn. */
+export function zielBenennung(bahn: Zielbahn, gestalt: ZielGestalt): Benennung {
+  return ZIEL_GESTALT[gestalt].benennung ?? ZIEL_KULISSE[bahn];
+}

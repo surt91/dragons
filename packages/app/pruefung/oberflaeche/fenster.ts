@@ -234,7 +234,7 @@ export const FENSTER: Eintrag[] = [
   ['68j-kampf-tabelle-spielplan', '?demo=kampf#/stadt?fenster=anschlagbrett', [1600, 900], { zeige: '[data-kampfliga]' }],
   ['68k-kampf-jahresende-jahreswertung', '?demo=kampf&saison=ende#/kontor?fenster=jahreswertung'],
   ['68l-kampf-jahresende-ligapokal', '?demo=kampf&saison=ende#/trophaeenzimmer?fenster=einraeumen:pokalschrank'],
-  // Kampfturnier (ADR 0034): Plakat Woche 11, Spielplan-Markierung, K.-o.-Baum vor dem Kampf, Turnierpokale je Liga
+  // Kampfturnier (ADR 0034, 0039): Plakat zur Kampfmeisterschaft, Spielplan-Markierung, K.-o.-Baum vor dem Kampf, Turnierpokale je Liga
   ['68m-turnier-anschlagbrett', '?demo=turnier#/stadt?fenster=anschlagbrett'],
   ['68n-turnier-spielplan', '?demo=turnier#/stadt?fenster=anschlagbrett', [1600, 900], { zeige: '[data-kampfliga]' }],
   ['68o-turnier-baum', '?demo=turnier#/stadt?fenster=minispiel:erster'],

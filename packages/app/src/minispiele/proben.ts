@@ -7,21 +7,24 @@
 import type { ProbenDisziplin, ProbenErgebnis, ProbenKulisse } from '@drachen/kern';
 import type { InfoSchluessel } from '../lib/katalog.ts';
 import type { BildId } from '../raeume/typen.ts';
+import type { ZielGestalt } from './zielschiessen/kulisse.ts';
 
 export interface ProbenAnsicht {
   /** Vermerk im Spiel, solange die eigene Kulisse fehlt (`null`, sobald sie gezeichnet ist). */
   readonly platzhalter: string | null;
   /** Gemalte 16:9-Kulisse im Manifest (`null`, solange das Spiel seinen eigenen Hintergrund nutzt). */
   readonly bild: BildId | null;
+  /** Wie die Ziele eines Zielschießens aussehen (für Rennen und Kampf ohne Bedeutung: `bahn`). */
+  readonly ziele: ZielGestalt;
 }
 
 export const PROBEN_ANSICHT: Readonly<Record<ProbenKulisse, ProbenAnsicht>> = {
-  schlucht: { platzhalter: null, bild: 'minispiele/kulisse-probe-schlucht' },
-  ranken: { platzhalter: null, bild: 'minispiele/kulisse-probe-ranken' },
-  steinkreis: { platzhalter: null, bild: 'minispiele/kulisse-probe-steinkreis' },
-  brandung: { platzhalter: null, bild: 'minispiele/kulisse-probe-brandung' },
-  firn: { platzhalter: null, bild: 'minispiele/kulisse-probe-firn' },
-  gruft: { platzhalter: null, bild: 'minispiele/kulisse-probe-gruft' },
+  schlucht: { platzhalter: null, bild: 'minispiele/kulisse-probe-schlucht', ziele: 'bahn' },
+  ranken: { platzhalter: null, bild: 'minispiele/kulisse-probe-ranken', ziele: 'ranke' },
+  steinkreis: { platzhalter: null, bild: 'minispiele/kulisse-probe-steinkreis', ziele: 'bahn' },
+  brandung: { platzhalter: null, bild: 'minispiele/kulisse-probe-brandung', ziele: 'bahn' },
+  firn: { platzhalter: null, bild: 'minispiele/kulisse-probe-firn', ziele: 'bahn' },
+  gruft: { platzhalter: null, bild: 'minispiele/kulisse-probe-gruft', ziele: 'bahn' },
 };
 
 /** Art einer Probe, wie die Wahl im Ausflug sie nennt: ein Wettbewerbsspiel oder „Karte lesen“. */

@@ -288,13 +288,13 @@ function umgangssprache(text: string): string | null {
   return null;
 }
 
-/** Ein erfundenes eigenes Ergebnis (wie im Test der Jahreswertung). */
+/** Ein erfundener eigener Sieg mit Bestwert (wie im Test der Jahreswertung): im Rennen die kürzeste Zeit, sonst die meisten Punkte. */
 function ergebnis(veranstaltungId: string, woche: number): StartErgebnis {
   const [, , liga, disziplin] = veranstaltungId.split('-');
   return {
     startId: `S-${veranstaltungId}`, veranstaltungId, veranstaltung: 'Probe', liga: liga as StartErgebnis['liga'], disziplin: disziplin as StartErgebnis['disziplin'],
     festtag: veranstaltungId.split('-').slice(0, 2).join('-'), meisterschaft: false, fuehrung: 'personal', drachenId: 'T1', woche, p: 0.5,
-    quelleP: 'coach', ergebnis: 999, platz: 1, teilnehmer: 8, rangliste: [], preisgeld: 0, rufAenderung: 0, erfahrung: 0,
+    quelleP: 'coach', ergebnis: disziplin === 'rennen' ? 1 : 999, platz: 1, teilnehmer: 8, rangliste: [], preisgeld: 0, rufAenderung: 0, erfahrung: 0,
   };
 }
 

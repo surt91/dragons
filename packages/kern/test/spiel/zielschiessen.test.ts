@@ -7,7 +7,7 @@ import {
   DISZIPLINEN, WERTUNG, alsLeistung, pAusErgebnis, schiessstand, zielscheiben, LIGA_REIHENFOLGE, NPC_ARTWERTE, NPC_FELD, RIVALEN_GESTUETE, SPIEL_ARTEN, TECHNIK, TECHNIKEN, ZIELBAHN_REIHENFOLGE,
   ZIELBAHNEN, ZIELSCHIESSEN, type Spielstand, type Veranstaltung, type Zielwerte, basiswert, bereiteStartVor, besterCoach,
   festtageImJahr, gegnerfeld, kalender, pruefeStart, sichtbareInfo, stellePersonalEin, technikInfo,
-  veranstaltungFuer, werteStartAus, zielwerteVon, zielGewichte, zielfuehrung, zielschiessAufgabe, zielwert, zielwind,
+  veranstaltungFuer, werteStartAus, zielwerteVon, zielGewichte, zielfuehrung, zielschiessAufgabe, zielwert, zielwind, zieleAufstellen,
 } from '../../src/index.ts';
 import { titelName } from '../../src/index.ts';
 import { OHNE_GRAD, aendereDrache, fuegeTierHinzu, leeresGestuet, reich } from './hilfen.ts';
@@ -243,5 +243,37 @@ describe('Zielschießen: Abfrage fürs Minispiel', () => {
     const n = bereiteStartVor(s0, rennen.id, ids[1]!);
     expect(() => zielschiessAufgabe(n.stand, n.vorbereitung.start.id)).toThrow();
     expect(() => zielschiessAufgabe(s0, 'S999')).toThrow();
+  });
+});
+
+describe('Zielschießen: stehende Ziele (Ranken-Probe, C6)', () => {
+  const werte: Zielwerte = { praezision: 50, gelassenheit: 50, odemKraft: 50, odemReichweite: 50, wendigkeit: 50, ausdauer: 50 };
+  it('stehend: von links nach rechts aufgereiht, alle stehen die ganze Zeit, keine zwei überdecken sich', () => {
+    for (let seed = 1; seed <= 40; seed++) {
+      const v = { id: `ranken-${seed}`, zielbahn: 'weite' as const, woche: 1 + (seed % 24) };
+      const roh = zielscheiben(seed, v).slice(0, 3);
+      const ziele = zieleAufstellen(roh, 'stehend');
+      expect(ziele.map((z) => z.entfernung).sort()).toEqual(roh.map((z) => z.entfernung).sort());
+      for (let i = 1; i < ziele.length; i++) expect(ziele[i]!.seite).toBeGreaterThan(ziele[i - 1]!.seite);
+      const stand = schiessstand.erzeugeStand({ bahn: 'weite', aufstellung: 'stehend', ziele, wind: zielwind(seed, v), fuehrung: zielfuehrung(werte) }, seed);
+      for (let i = 0; i < stand.lagen.length; i++) {
+        for (let j = i + 1; j < stand.lagen.length; j++) {
+          const a = stand.lagen[i]!, b = stand.lagen[j]!;
+          expect(Math.hypot(a.x - b.x, a.y - b.y)).toBeGreaterThan(a.r + b.r);
+        }
+      }
+      let z = schiessstand.startZustand(stand);
+      const schuetze = schiessstand.erzeugeSchuetze('gut', stand, seed);
+      while (z.phase !== 'fertig') {
+        expect(schiessstand.aufgestellt(stand, z)).toEqual(stand.lagen.map((_, ziel) => ({ ziel, hoehe: 1 })));
+        z = schiessstand.schritt(stand, z, schuetze(z));
+      }
+      // Reihenfolge und Zahl der Schüsse wie nacheinander: je Ziel einer, links zuerst
+      expect(z.schuesse.map((x) => x.ziel)).toEqual([0, 1, 2]);
+    }
+  });
+  it('nacheinander bleibt wie gezogen', () => {
+    const roh = zielscheiben(3, { id: 'x', zielbahn: 'weite' });
+    expect(zieleAufstellen(roh, 'nacheinander')).toEqual(roh);
   });
 });

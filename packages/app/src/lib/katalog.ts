@@ -144,7 +144,7 @@ export const KATALOG = {
   fuehrungsguete: e('festtage', 'Führungsgüte', 'Wie gut ein Start geführt war, von 0 bis 1. Gemessen wird an zwei Läufen mit demselben Drachen: sauber ohne Taktik und bestmöglich.', ['ausschlag']),
   assistenzmodus: e('festtage', 'Assistenzmodus', 'Du spielst kein Minispiel. Dein selbst geführter Start zählt wie eine mittlere Leistung, und die Bindung wächst trotzdem.'),
   ringvorfuehrung: e('festtage', 'Ringvorführung', 'Drücke im Takt, wenn ein Krallenabdruck die Marke erreicht; ein unruhiger Drache läuft ungleichmäßiger. Viermal wählst du, was du zeigst. Gut ist, was dein Drache kann und worauf der Richter achtet.'),
-  flugrennen: e('festtage', 'Flugrennen', 'Fliege durch alle Tore; ein verpasstes Tor kostet Strafzeit. Sprinten kostet Ausdauer, Thermik füllt sie auf. Im Zeitrennen zieht der Windschatten des Schrittmachers (im Feldrennen der Meisterschaft und in Proben gibt es keinen).'),
+  flugrennen: e('festtage', 'Flugrennen', 'Fliege durch alle Tore; ein verpasstes Tor kostet Strafzeit. Sprinten kostet Ausdauer, Thermik füllt sie auf. Im Zeitrennen zieht der Windschatten des Schrittmachers; im Feldrennen und in Proben gibt es keinen.'),
   schiessstand: e('festtage', 'Schießstand', 'Das Fadenkreuz zeigt, wo der Odem einschlägt; Wind und Entfernung sind schon eingerechnet. Halte zum Aufladen und lass los, wenn die Hand ruhig wird. Zu lang gehalten verpufft die Ladung.', ['zielbahn']),
   felspfad: e('festtage', 'Felspfad', 'Krieche durch alle Felstore; ein verfehltes kostet Strafzeit. Der Schnellstoß kostet Ausdauer, Sonnensteine füllen sie auf. In der Spur des Schrittmachers stößt du günstiger vor.'),
 

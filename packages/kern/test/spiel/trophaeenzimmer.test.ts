@@ -125,7 +125,7 @@ describe('Pokalschrank', () => {
 
   it('der Meisterpokal der Dorfliga ist klein, ab der Regionalliga groß (Spieltest 2, Nr. 26)', () => {
     const s = mitErgebnissen(gestuet(), ergebnis('dorf', 'schau', 1, 11, 'T1', true), ergebnis('regional', 'schau', 1, 11, 'T2', true),
-      ergebnis('koeniglich', 'rennen', 1, 11, 'T2', true));
+      ergebnis('koeniglich', 'zielschiessen', 1, 11, 'T2', true));
     const meister = ausstellbareStuecke(s).flatMap((x) => (x.art === 'trophaee' && x.trophaee.art === 'meisterpokal' ? [x] : []));
     expect(meister.map((x) => [x.trophaee.liga, x.nurOben, x.groesse.breite]).sort()).toEqual([
       ['dorf', false, TROPHAEEN_GROESSE.klein.breite], ['koeniglich', true, TROPHAEEN_GROESSE.gross.breite], ['regional', true, TROPHAEEN_GROESSE.gross.breite],

@@ -136,7 +136,7 @@ export const TECHNIKEN: Readonly<Record<string, TechnikDef>> = {
   },
   sogflug: {
     id: 'sogflug', name: 'Sogflug', anwendung: { disziplin: 'rennen', rennklasse: 'flug' }, anwendungText: 'Zeitrennen im Flug',
-    beschreibung: 'Sich vom Sog des Schrittmachers bis dicht an seinen Schwanz ziehen lassen (wirkt nicht in Proben oder im Feldrennen).',
+    beschreibung: 'Sich im Zeitrennen vom Sog des Schrittmachers bis dicht an seinen Schwanz ziehen lassen.',
     lernweg: {
       weg: 'lehrauftrag', anlagenstufe: MEISTERTECHNIK.anlagenstufe,
       gelernt: '{name} hängt sich hinter den Schrittmacher und lässt sich ziehen. {coach} lacht: Der Sogflug sitzt.',

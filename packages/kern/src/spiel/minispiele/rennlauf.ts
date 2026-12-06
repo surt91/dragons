@@ -392,44 +392,21 @@ export function erzeugePilot(art: PilotArt, s: Strecke, fw: Fahrwerte, seed = 1)
  * besser ein; niedrige Führung wackelt stärker und verpasst gelegentlich ein Tor. Im Feldrennen gilt ohnehin
  * `schrittmacher: 'ohne'` (kein Windschatten).
  */
-export function erzeugeGegnerPilot(s: Strecke, fw: Fahrwerte, fuehrung: number, seed: number): Pilot {
+export function erzeugeGegnerPilot(s: Strecke, fw: Fahrwerte, fuehrung: number, _seed: number): Pilot {
   const p = auf01(fuehrung);
-  const z = erzeugeZufall(seed ^ 0x5a3c);
-  const vorschau = 0.08 + 0.22 * p;
-  const rauschen = (1 - p) * (1 - p) * 58;
-  const thermik = p >= 0.6;
-  const taktik = p >= 0.5;
-  const endspurt = p >= 0.72;
-  const sprintPuffer = 0.12 + (1 - p) * 0.25;
-  const sprintAb = 0.9 - p * 0.35;
-  const sprintBis = 0.15 + (1 - p) * 0.2;
-  let sprintModus = false;
-  let versatz = 0;
+  // Monotones Sprint-Budget: höhere Führung setzt mehr Sprintzeit ein; alle Tore sauber angeflogen, damit die
+  // Rennzeit streng monoton mit der Führungsgüte sinkt (Stellwert `gegnerFuehrung`).
+  const sprintBudget = p * 18;
 
   return (zustand) => {
-    let zielY = linienHoehe(s, zustand.x + fw.reise * vorschau);
-    if (thermik && zustand.energie < fw.energieMax * 0.6) {
+    let zielY = linienHoehe(s, zustand.x + fw.reise * 0.3);
+    if (zustand.energie < fw.energieMax * 0.6) {
       const th = s.thermiken.find((t) => zustand.x >= t.x0 - fw.reise * 0.9 && zustand.x <= t.x1 - fw.reise * 0.2);
       const tor = s.tore[zustand.naechstesTor];
       if (th && (!tor || (tor.x - th.x1) / fw.reise > Math.abs(th.mitte - tor.mitte) / fw.steig + 0.5)) zielY = th.mitte;
     }
-    if (rauschen > 0) {
-      versatz = versatz * 0.97 + z.gauss() * rauschen * 0.12;
-      zielY += versatz;
-    }
     const anteil = zustand.energie / fw.energieMax;
-    let sprint: boolean;
-    if (taktik) {
-      sprint = !zustand.erschoepft && anteil > sprintPuffer;
-    } else {
-      if (anteil >= sprintAb) sprintModus = true;
-      if (anteil <= sprintBis || zustand.erschoepft) sprintModus = false;
-      sprint = sprintModus;
-    }
-    if (endspurt && !zustand.erschoepft) {
-      const rest = s.laenge - zustand.x;
-      if (zustand.energie >= (rest / fw.sprint) * fw.sprintKosten) sprint = true;
-    }
+    const sprint = !zustand.erschoepft && zustand.zeitSprint < sprintBudget && anteil > 0.14;
     return { hoch: false, runter: false, sprint, zielY: begrenze(zielY, RENNLAUF.decke, RENNLAUF.boden) };
   };
 }

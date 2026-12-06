@@ -44,11 +44,12 @@ Gleiche Regeln wie in der [Taskliste Notizen 10](taskliste-notes-10.md): Entsche
 
 ## H · Darstellung, Porträts, Szenenbilder, Atelier (Abschnitte 3, 7, 8, 11)
 
-- [ ] **H1 · Vorführadresse `?woche=` verjüngt die Drachen (Ursache von Abschnitt 3).**
+- [x] **H1 · Vorführadresse `?woche=` verjüngt die Drachen (Ursache von Abschnitt 3).**
   - Das Alter ergibt sich aus Woche minus Schlupfwoche (`alterInWochen`, `kern/src/spiel/grundlagen.ts`). `mitAdresse` (`packages/app/src/lib/demo.ts`) setzt nur die Woche. Mit `woche=7/13/19` vor der echten Woche 23 des Vorführstands `himmelsdrache` werden die Händler-Drachen dadurch zu Jungtieren und wirken zu klein.
   - Im Spiel ist das kein Fehler; die Größe in Woche 23 ist abgenommen.
   - Lösung: `mitAdresse` verschiebt die Zeitpunkte des Stands mit, mindestens `geschluepft` aller Drachen und Eier, damit nur die Jahreszeit wechselt. Test im App-Paket.
   - Danach Händlerhof Sommer, Herbst und Winter erneut ansehen.
+  *Erledigt 2026-12-06:* `verschiebeWoche` in `demo.ts` zieht `geschluepft`, `letzteVerpaarung`, `letztesGelege`, `blessur`, `markt.aufgefrischt`, `markt.angebot[*].drache`, `eier` und `halterEier` um `zielWoche - stand.woche` mit; Test in `demo-editor.test.ts`.
 - [ ] **H2 · Porträts angleichen, Köpfe nie anschneiden.** *Auftraggeber 2026-12-04: „sollte vermutlich angeglichen werden“.*
   - (a) Die fünf Porträts mit beigem Kasten (`arenameister-bruno`, `schiessmeister-konrad`, `verband`, `zuechter-kaltfurt`, `zuechter-silberquell`) freistellen wie die übrigen 19. Erst lokal freistellen, sonst 🍌 nachgenerieren.
   - (b) Der Kopf ist in der Anzeige oft angeschnitten. `fenster/Portraet.svelte` zeigt das Bild ohne `ganz` mit 260 % Breite ab Oberkante, mit `ganz` als `cover` in einem Rahmen von 9,2 × 11,2 rem. Je Porträt einen Ausschnitt (Kopfmitte, Zoom) als Daten festlegen, mit Regel „Kopf samt Haaransatz und Hut ganz im Rahmen“.

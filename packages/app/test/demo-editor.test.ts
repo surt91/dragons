@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { laufenderAusflug, pokale, ungelesenePost, unterbringung } from '@drachen/kern';
+import { alterInWochen, laufenderAusflug, lebensphase, pokale, ungelesenePost, unterbringung } from '@drachen/kern';
 import { DEMOS, istDemo, mitAdresse } from '../src/lib/demo.ts';
 import { RAUM_IDS } from '../src/lib/fenster.ts';
 import { szeneFuer } from '../src/raeume/index.ts';
@@ -66,6 +66,27 @@ describe('Vorführstände', () => {
     expect(mitAdresse(basis, new URLSearchParams('geraete=keine')).geraete).toEqual([]);
     const mitAusflug = mitAdresse(DEMOS.proben().stand, new URLSearchParams('ausflug=D1:ruinen'));
     expect(laufenderAusflug(mitAusflug)?.ziel.id).toBe('ruinen');
+  });
+
+  it('mitAdresse(?woche=) wechselt die Jahreszeit, ohne Drachen im Stall oder am Markt zu verjüngen (H1)', () => {
+    const basis = DEMOS.himmelsdrache().stand;
+    const sommer = mitAdresse(basis, new URLSearchParams('woche=7'));
+    expect(sommer.woche).toBe(7);
+    for (const [id, d] of Object.entries(basis.drachen)) {
+      const neu = sommer.drachen[id]!;
+      expect(alterInWochen(neu, sommer.woche), `Stall ${id}`).toBe(alterInWochen(d, basis.woche));
+      expect(lebensphase(neu, sommer.woche), `Phase ${id}`).toBe(lebensphase(d, basis.woche));
+    }
+    for (let i = 0; i < basis.markt.angebot.length; i++) {
+      const alt = basis.markt.angebot[i]!.drache;
+      const neu = sommer.markt.angebot[i]!.drache;
+      expect(alterInWochen(neu, sommer.woche), `Markt ${i}`).toBe(alterInWochen(alt, basis.woche));
+      expect(lebensphase(neu, sommer.woche), `Markt-Phase ${i}`).toBe(lebensphase(alt, basis.woche));
+    }
+    for (const [id, e] of Object.entries(basis.eier)) {
+      const neu = sommer.eier[id]!;
+      expect(sommer.woche - neu.gelegt, `Ei ${id}`).toBe(basis.woche - e.gelegt);
+    }
   });
 });
 

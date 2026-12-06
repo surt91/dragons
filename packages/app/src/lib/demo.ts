@@ -1233,6 +1233,49 @@ export function mitSaisonende(stand: Spielstand): Spielstand {
 }
 
 /**
+ * Verschiebt `stand.woche` auf `zielWoche` und zieht alle relativen Zeitpunkte (Schlupf, Eier, Zucht, Blessuren) um
+ * denselben Versatz mit, sodass `?woche=<n>` nur die Jahreszeit wechselt und keinen Drachen verjüngt (H1).
+ */
+function verschiebeWoche(stand: Spielstand, zielWoche: number): Spielstand {
+  const delta = zielWoche - stand.woche;
+  if (delta === 0) return stand;
+  const schiebe = (n: number | null): number | null => (n === null ? null : n + delta);
+  const schiebeDrache = <T extends Spielstand['drachen'][string]>(d: T): T => ({
+    ...d,
+    geschluepft: d.geschluepft + delta,
+    letzteVerpaarung: schiebe(d.letzteVerpaarung),
+    letztesGelege: schiebe(d.letztesGelege),
+    ...(d.blessur ? { blessur: { ...d.blessur, seit: d.blessur.seit + delta, bis: d.blessur.bis + delta } } : {}),
+  });
+  const schiebeEi = <T extends Spielstand['eier'][string]>(e: T): T => ({
+    ...e,
+    gelegt: e.gelegt + delta,
+    brutBeginn: schiebe(e.brutBeginn),
+    schlupfWoche: schiebe(e.schlupfWoche),
+  });
+  return {
+    ...stand,
+    woche: zielWoche,
+    drachen: Object.fromEntries(Object.entries(stand.drachen).map(([id, d]) => [id, schiebeDrache(d)])),
+    markt: {
+      ...stand.markt,
+      aufgefrischt: stand.markt.aufgefrischt + delta,
+      angebot: stand.markt.angebot.map((a) => ({ ...a, drache: schiebeDrache(a.drache) })),
+    },
+    eier: Object.fromEntries(Object.entries(stand.eier).map(([id, e]) => [id, schiebeEi(e)])),
+    zucht: {
+      ...stand.zucht,
+      halterEier: stand.zucht.halterEier.map((h) => ({
+        ...h,
+        abgegeben: h.abgegeben + delta,
+        schlupfWoche: h.schlupfWoche + delta,
+        ei: schiebeEi(h.ei),
+      })),
+    },
+  };
+}
+
+/**
  * Wendet die Adressschalter der Vorführstände auf einen Spielstand an (nur für Aufnahmen und Tests, App-Regel 9):
  * `?woche=<n>`, `?stufen=labor:1,stall:2`, `?gold=0`, `?ruhestand=D1`, `?geraete=keine|…`, `?trophaeen=viele`,
  * `?saison=ende`, `?ausflug=D1:ruinen`.
@@ -1242,7 +1285,7 @@ export function mitAdresse(stand0: Spielstand, params: URLSearchParams): Spielst
   // Datum verschieben (Jahreszeiten), `?woche=<n>`
   const roh = params.get('woche');
   const w = roh === null ? Number.NaN : Number(roh);
-  if (Number.isInteger(w) && w >= 0) stand = { ...stand, woche: w };
+  if (Number.isInteger(w) && w >= 0) stand = verschiebeWoche(stand, w);
   // Ausbaustufen setzen, `?stufen=labor:1,stall:2`
   for (const teil of (params.get('stufen') ?? '').split(',').filter(Boolean)) {
     const [g, n] = teil.split(':');

@@ -48,17 +48,17 @@ export const AUSFLUG_SZENEN_DRACHE: Readonly<Record<string, SzenenDrache>> = {
 
   // Schatzsuchen & eiserne Truhe
   'koehlerin-huette': 'ganz',
-  'koehlerin-kaestchen': 'ganz', // vorläufig Bild von koehlerin-meiler
+  'koehlerin-kaestchen': 'ganz',
   'koehlerin-meiler': 'ganz',
   'krone-klamm': 'ganz',
-  'krone-nebel': 'ganz', // vorläufig Bild von krone-steinkreis
+  'krone-nebel': 'ganz',
   'krone-steinkreis': 'ganz',
   'reiter-graben': 'ganz',
-  'reiter-helm': 'ganz', // vorläufig Bild von reiter-graben
+  'reiter-helm': 'ganz',
   'reiter-keller': 'ganz',
   'ruinen-truhe': 'ganz',
   'wrack-ebbe': 'ganz',
-  'wrack-kompass': 'ganz', // vorläufig Bild von wrack-sandbank
+  'wrack-kompass': 'ganz',
   'wrack-sandbank': 'ganz',
 
   // Horn des uralten Wilddrachen
@@ -77,7 +77,7 @@ export const AUSFLUG_SZENEN_DRACHE: Readonly<Record<string, SzenenDrache>> = {
   'handschuh-fund': 'nah', // Nahaufnahme von Handschuh und Zinnkruke auf dem Felsabsatz
   'handschuh-spalte': 'ganz',
   'handschuh-ufer': 'ganz',
-  'laterne-heimweg': 'ganz', // vorläufig Bild von laterne-klippe (Turm auf der Klippe)
+  'laterne-heimweg': 'ganz',
   'laterne-klippe': 'ganz',
   'laterne-licht': 'ohne', // Enge verglaste Laternen-Galerie oben im Leuchtturm
   'laterne-turm': 'ohne', // Enge runde Steinkammer im Inneren des Leuchtturms
@@ -116,18 +116,18 @@ export const AUSFLUG_SZENEN_DRACHE: Readonly<Record<string, SzenenDrache>> = {
   'netzdieb-brandung': 'ganz',
   'netzdieb-geruecht': 'ganz',
   'netzdieb-grotte': 'ganz',
-  'netzdieb-klippe': 'ganz', // vorläufig Bild von netzdieb-brandung
+  'netzdieb-klippe': 'ganz',
   'netzdieb-steg': 'ganz',
   'post-forsthaus': 'ganz',
   'post-hafen': 'ganz',
   'post-hohlweg': 'ganz',
-  'post-poststube': 'ganz', // vorläufig Bild von post-hohlweg (Postkarren im Hohlweg)
+  'post-poststube': 'ganz',
   'post-sennhuette': 'ganz',
   'schlitten-drache': 'ganz',
   'schlitten-geruecht': 'ganz',
   'schlitten-hang': 'ganz',
   'stern-geruecht': 'ganz',
-  'stern-abend': 'nah', // vorläufig Bild von stern-krater (Nahaufnahme des Steins im Eis)
+  'stern-abend': 'nah',
   'stern-krater': 'nah', // Nahaufnahme des Eiskraters mit faustgroßem Meteoriten
   'stern-nacht': 'ganz',
   'stern-schneise': 'ganz',
@@ -168,16 +168,7 @@ export function ausflugSzeneDrache(szeneId: string): SzenenDrache {
  * anderen Szene derselben Kette bzw. desselben Orts (Szene → Szene). Ein Eintrag wird gelöscht, sobald
  * `ausfluege/<szene-id>` im Manifest steht (geprüft in `test/abenteuer.test.ts`).
  */
-export const AUSFLUG_SZENEN_ERSATZBILD: Readonly<Record<string, string>> = {
-  'post-poststube': 'post-hohlweg',
-  'laterne-heimweg': 'laterne-klippe',
-  'stern-abend': 'stern-krater',
-  'netzdieb-klippe': 'netzdieb-brandung',
-  'koehlerin-kaestchen': 'koehlerin-meiler',
-  'wrack-kompass': 'wrack-sandbank',
-  'reiter-helm': 'reiter-graben',
-  'krone-nebel': 'krone-steinkreis',
-};
+export const AUSFLUG_SZENEN_ERSATZBILD: Readonly<Record<string, string>> = {};
 
 /**
  * Manifest-Schlüssel des Szenenbilds für eine Ausflugsszene, sonst ihr vorläufiges Ersatzbild, sonst Bild des Ziels,

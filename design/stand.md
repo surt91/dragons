@@ -6,7 +6,7 @@ Stand: 2026-12-04 (Block B der Notizen 10: Kinderstube-Texte, Training getrennt 
 
 ## Gerade in Arbeit
 
-- Block C: **C4 + C12** im Worktree (`agent-ae2075a131c76871d`; Glocke, Grauschwinge mit Epilog; `abenteuerketten.ts`, Abenteuer-Kern, `demo.ts`) und Einbau der 8 Szenenbilder aus `input/` (`bildauftraege-block-c.md`). C1, C2, C3, C6, C9 (ADR 0041) sind auf `main`. Danach: C5 + C7, C8, zuletzt C11; C10 zurückgestellt.
+- Block C: **C4 + C12** im Worktree (`agent-ae2075a131c76871d`; Glocke, Grauschwinge mit Epilog; `abenteuerketten.ts`, Abenteuer-Kern, `demo.ts`). C1, C2, C3 (samt allen 8 Szenenbildern), C6, C9 (ADR 0041) sind auf `main`. Danach: C5 + C7, C8, zuletzt C11; C10 zurückgestellt.
 
 
 ## Hier weitermachen

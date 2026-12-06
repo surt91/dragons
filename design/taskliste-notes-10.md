@@ -187,9 +187,9 @@ C10 ist zurückgestellt (Formate gemeinsam erarbeiten). C12: Epilog-Szene ja.*
   🍌 **Nano Banana:** ein Szenenbild je neuer Schlussstation (3:2-Standardformat, Darstellung `ganz|nah|ohne` nach
   ADR 0032), Einbau ins Manifest.
   *Stand 2026-12-04:* Schlussstationen für Kaltes Licht, Gefallenen Stern, Drachenpost (C1), Netzdieb (nach der
-  Brandung) und alle vier Schatzsuchen (Schlussschritt nach der Grabung); Glocke und Gruft bleiben für C4/C12. Szenenbilder
-  noch offen: vorläufige Ersatzbilder (`AUSFLUG_SZENEN_ERSATZBILD`), Bildprompts liegen beim Auftraggeber; Proben mitten
-  in Ketten siehe [Beobachtungen](beobachtungen/drachenleben-und-abenteuer.md).
+  Brandung) und alle vier Schatzsuchen (Schlussschritt nach der Grabung); Glocke und Gruft bleiben für C4/C12. Alle 8
+  Szenenbilder am 2026-12-06 eingebaut (`input/` → WebP + Manifest, Ersatzbilder entfernt); Proben mitten in Ketten
+  siehe [Beobachtungen](beobachtungen/drachenleben-und-abenteuer.md).
 - [ ] **C4 · Glocke: erst sehen, später holen (Punkt 17).** *Entscheidung Auftraggeber 2026-12-03.* Kette
   `stummeGlocke` (`abenteuerketten.ts` ~Z. 220) und L4-Reihenfolge umbauen: Beim ersten Besuch sieht man die bereifte
   Glocke und den Fahlen, flieht aber **ohne** Glocke (kein Bannstück, kein neuer Raum). Odila (`odila`-Kette) erklärt

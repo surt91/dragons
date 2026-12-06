@@ -78,11 +78,12 @@ Gleiche Regeln wie in der [Taskliste Notizen 10](taskliste-notes-10/README.md): 
   *Erledigt 2026-12-06:* 3 deckungsgleiche gemalte Wimpelpfosten im Papiertheater-Stil (`minispiele/flug-tor-offen`, `flug-tor-durch`, `flug-tor-verfehlt`, je 5 KB via `schaustuecke.py`) in `minispiele/rennen/zeichnen.ts` eingebunden (oberer & gespiegelter unterer Pfosten, Zustandswechsel beim Durchflug/Verfehlen, leichter Wind-Schwung).
 - [x] **I2 · Brainstorming: Bodenrennen ohne Tore.** *Auftraggeber 2026-12-04: andere Mechanik ohne Tore, noch zu brainstormen.* Mit dem Auftraggeber besprechen, dann ein ADR.
   *Erledigt 2026-12-06:* Besprochen und als [ADR 0044](entscheidungen/0044-bodenrennen-ohne-tore.md) festgehalten (Linienwahl am Hang mit 4 Gelände-Elementen, Öffnung für Vierbeiner & Rivalen-Felder, voll gemalte Kulisse). Umsetzung siehe I3.
-- [ ] **I3 · Umsetzung: Bodenrennen ohne Tore (ADR 0044).** 🖥️
+- [x] **I3 · Umsetzung: Bodenrennen ohne Tore (ADR 0044).** 🖥️
   - **Kern (`rennlauf`, `daten/minispiele.ts`, `daten/wettbewerb.ts`):** Boden-Strecken mit durchgängiger Gasse und 4 Gelände-Elementen (Felsbrocken mit kurzem Stolperer, loses Geröll mit Panzerungs-Dämpfung, feste Felsplatten mit Tempo-Plus, Sonnensteine); keine Tor-Strafzeiten; deterministische Gegner-Piloten und Bezugsläufe für Zeitrennen, Meisterschafts-Feldrennen (ADR 0042) und Abenteuer-Proben.
   - **Zulassung & Felder:** `darfInRennklasse` über das Aussehen für Vierbeiner + flugunfähige Drachen (Lindwurm, Glutdrache, Funkendrache + flugunfähige Hybriden; ohne Wyvern & Himmelsdrache); Meistertechniken (`sogflug` / `langerAtem`) daran anpassen; Rivalen-Felder ab Dorfliga (Glut-/Funkendrachen) plus Lindwurm-Gastgestüte in den höheren Ligen.
   - **Optik (🖥️ Bildserver – erledigt 2026-12-06):** 4 nahtlos kachelbare Parallax-Ebenen (`minispiele/boden-himmel`, `boden-grate-fern`, `boden-hang`, `boden-rand-nah` via `werkzeuge/raeume/boden_parallax.py`) und 5 freigestellte Gelände-Sprites (`minispiele/boden-brocken-1`, `boden-brocken-2`, `boden-geroell`, `boden-felsplatte`, `boden-sonnenstein` via `werkzeuge/raeume/schaustuecke.py`) erzeugt, am Komposit gesichtet und geliefert.
   - **App & Prüfung:** Darstellung, Auswertung (gestreifte Brocken / Felsplatten statt verpasster Tore), Texte/Katalog, Tests (`npm test`, `npm run typecheck`), Sichtprüfung (Zeitrennen & Feldrennen) und Balancing-Check per Langzeit-Probe.
+  *Erledigt 2026-12-06:* Kern, Zulassung, gemischte Felder, App und Doku umgesetzt; Sichtprüfung im Devserver. Offen in [Beobachtungen Wettbewerbe](beobachtungen/wettbewerbe.md): Übungslauf nur in der eigenen Rennklasse, Dorf-Siegquote nach der lokalen Langzeit-Probe leicht höher.
 
 ## J · Spielstart (Notizen vom 2026-12-05)
 

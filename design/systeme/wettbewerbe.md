@@ -148,7 +148,7 @@ Entschieden in [ADR 0011](../entscheidungen/0011-zucht-mit-ertrag.md). Der Rasse
 ### Rennen
 
 - Streckenprofile: Sprint, Langstrecke, Bergpass (viele Kurven), Thermikstrecke, Unwetter. Je Festtag wechselt das Profil.
-- Varianten: Flugrennen, Bodenrennen (Lindwürmer, seit ADR 0017 als eigene Rennklasse), Schwimmrennen (Gezeitendrachen, später).
+- Varianten: Flugrennen, Bodenrennen (Lindwürmer und Vierbeiner, ADR 0017 und 0044), Schwimmrennen (Gezeitendrachen, später).
 - Basiswert aus Geschwindigkeit, Wendigkeit, Ausdauer und Masse, gewichtet nach Streckenprofil.
 - **Minispiel**: Steuerung durch den Parcours, Energiemanagement (Sprinten kostet Ausdauer), Thermik und Windschatten nutzen. Die Attribute bestimmen Höchsttempo, Kurvenradius und Energievorrat. Renn-Proben in Abenteuern fliegt der Drache allein, ohne Schrittmacher und Windschatten (`PROBE.schrittmacher`, Entscheidung Auftraggeber 2026-12-03).
 - **Animation**: Der eigene Drache und der Schrittmacher fliegen sichtbar. Beim Sprinten und Steigen schlagen sie kräftig mit den Flügeln, beim Reisetempo ruhiger, in der Thermik gleiten sie. Himmelsdrachen bewegen sich mit einer Körperwelle, Lindwürmer im Bodenrennen schlängelnd.
@@ -159,12 +159,12 @@ Entschieden in [ADR 0011](../entscheidungen/0011-zucht-mit-ertrag.md). Der Rasse
   - Dorfrennen haben gemischte Felder, in denen auch Funkendrachen aufs Podest kommen, besonders auf dem Bergpass. Regionalrennen gehören den Rennzüchtern.
   - Klassen nach Bauplan entstehen später als eigene Varianten (Flugrennen, Bodenrennen für Lindwürmer, Schwimmrennen für Gezeitendrachen), sobald es Arten gibt, die nicht fliegen. Im Vertical Slice fliegen alle drei Arten.
   - Neu prüfen, wenn Spieltests zeigen, dass Züchter mit langsamen Arten das Rennen ganz meiden.
-- **Bodenrennen (entschieden 2026-11-15, [ADR 0017](../entscheidungen/0017-lindwurm-als-vierte-art.md#nachtrag-2026-11-15-das-bodenrennen)):** Je Festtag und Liga gibt es ein Flugrennen und ein Bodenrennen auf derselben Strecke, nach dem Muster der Artklassen. Wer fliegt, startet im Flugrennen; wer nicht fliegt (Lindwurm, Kriechwyvern), im Bodenrennen. Das entscheidet das Aussehen, nicht die Art.
+- **Bodenrennen (entschieden 2026-11-15, [ADR 0017](../entscheidungen/0017-lindwurm-als-vierte-art.md#nachtrag-2026-11-15-das-bodenrennen)):** Je Festtag und Liga gibt es ein Flugrennen und ein Bodenrennen auf derselben Strecke, nach dem Muster der Artklassen. Wer fliegt, startet im Flugrennen; wer nicht fliegt (Lindwurm, Kriechwyvern), im Bodenrennen. Das entscheidet das Aussehen, nicht die Art. Seit [ADR 0044](../entscheidungen/0044-bodenrennen-ohne-tore.md) dürfen auch Vierbeiner am Boden laufen, Wyvern und Himmelsdrachen nicht (`BODENLAEUFER`, `darfInRennklasse`); wer in beiden Klassen starten darf, wählt am Anschlagbrett.
   - Am Boden zählen Kraft, Ausdauer und Panzer; es gibt keinen Flugabzug. Die Gewichte stehen in `RENNKLASSEN` (`packages/kern/src/spiel/daten/wettbewerb.ts`).
-  - Die Felder bestehen aus Lindwürmern von Gastgestüten aus dem Felsengrund, denn kein Rivale züchtet Lindwürmer; das gilt auch für die Artklasse Lindwurm. Die Gäste stehen nicht in der Jahreswertung. Ihre Stärke folgt aus der Liga wie im Flugrennen.
+  - Die Felder: Rivalen schicken Vierbeiner (`NPC_FELD[liga].rennArten.boden`), ab der Regionalliga laufen Lindwürmer von Gastgestüten aus dem Felsengrund mit (`NPC_FELD[liga].rennGaeste`). Die Gäste stehen nicht in der Jahreswertung. Die Stärke folgt aus der Liga wie im Flugrennen.
   - Das Bodenrennen zählt wie das Rennen der Liga: Preisgeld, Pokale, Meistertitel, Ruf. In der Jahreswertung zählt je Festtag der bessere Platz aus beiden Rennklassen.
   - Je Rennklasse gibt es eigene Techniken, auch eine eigene Meistertechnik. Beide Rennklassen trainieren am Flugparcours.
-  - **Minispiel am Boden:** dieselbe Spielmechanik wie im Flugrennen, nur Kulisse und Benennung wechseln (`RENN_KULISSE` in `packages/app/src/minispiele/rennen/kulisse.ts`). Der Drache kriecht bzw. läuft einen Geröllhang entlang (oben ist hangauf), durch Felstore; Sonnensteine füllen die Ausdauer wie die Thermik, heben aber nicht; die Spur des Schrittmachers ersetzt den Windschatten, der Schnellstoß den Sprint. Am Boden tragen Stärke das Tempo und Panzerung die Ausdauer mit.
+  - **Minispiel am Boden (ADR 0044):** keine Tore. Der Drache läuft einen Geröllhang entlang (oben ist hangauf) und hält die brockenfreie Gasse um die Ideallinie. Felsbrocken lassen kurz stolpern (Wendigkeit verkürzt es), Geröll bremst (Panzerung dämpft es), Felsplatten beschleunigen; Sonnensteine füllen die Ausdauer wie die Thermik. Zahlen in `BODENLAUF` und `BODENSTRECKEN`, Kulisse und Benennung in `RENN_KULISSE` (`packages/app/src/minispiele/rennen/kulisse.ts`). Die Spur des Schrittmachers ersetzt den Windschatten, der Schnellstoß den Sprint.
 
 ### Zielschießen
 

@@ -99,6 +99,14 @@ async function lageHerstellen(s: Spieler, page: Page, name: string, optionen: Op
     await expect(page.locator('[data-minispiel][data-angehalten="ja"]'), `${name}: Minispiel steht beim Halt`).toBeVisible({ timeout: s.ms(60_000) });
     await s.ruhe();
   }
+  if (optionen.klick && erstesMal) {
+    // ein Klick wie ein Spieler (Mitte des Elements), z. B. Reiter wechseln, Leiste der Truhe öffnen oder ein Stück
+    // wählen; nur beim ersten Bild (ein zweiter Klick schlösse eine Leiste wieder)
+    for (const k of typeof optionen.klick === 'string' ? [optionen.klick] : optionen.klick) {
+      await page.locator(k).first().click({ force: true });
+      await s.ruhe();
+    }
+  }
   if (optionen.aufklappen) {
     // eingeklappte Abschnitte öffnen (z. B. die Rangliste eines Ergebnisses)
     await page.evaluate((sel) => document.querySelectorAll<HTMLDetailsElement>(sel).forEach((d) => (d.open = true)), optionen.aufklappen);
@@ -134,14 +142,6 @@ async function lageHerstellen(s: Spieler, page: Page, name: string, optionen: Op
     await page.mouse.move(weg![0], weg![1]);
     await page.mouse.wheel(0, weg![2]);
     await bildlaufSteht(s, optionen.zeige);
-  }
-  if (optionen.klick && erstesMal) {
-    // ein Klick wie ein Spieler (Mitte des Elements), z. B. Leiste der Truhe öffnen oder ein Stück wählen; nur beim
-    // ersten Bild (ein zweiter Klick schlösse die Leiste wieder)
-    for (const k of typeof optionen.klick === 'string' ? [optionen.klick] : optionen.klick) {
-      await page.locator(k).first().click({ force: true });
-      await s.ruhe();
-    }
   }
   if (optionen.fokus) {
     // zeigen (Maus darüber) und fokussieren: Zettel mit dem Namen und Statuszeile

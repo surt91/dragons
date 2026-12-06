@@ -67,7 +67,7 @@
 
 <Fenster titel="Preisverleihung" {untertitel} breite="mittel" onschliessen={schliessen}>
   <div class="pv-preise" data-preisverleihung={anlass.art === 'festtag' ? anlass.festtagId : `ehrung:${anlass.jahr}`}>
-    {#each preise as p (p.trophaee.schluessel)}
+    {#each preise as p, i (`${p.trophaee.schluessel}:${i}`)}
       {@const st = stueckVon(p)}
       {@const d = p.gewinn.drachenId ? s.drachen[p.gewinn.drachenId] : undefined}
       <article class="pv-preis" data-preis={p.trophaee.schluessel}>

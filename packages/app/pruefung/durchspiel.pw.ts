@@ -613,7 +613,7 @@ test('Erstes Spieljahr', async ({ page }, info) => {
     await j.raum('6', '#/stadt');
     await s.schliesseAlles();
     pruefe(await s.hotspot('Anschlagbrett'), 'Anschlagbrett über die Hotspot-Liste');
-    pruefe(await s.klickeKnopf('Jahreswertung'), 'Jahreswertung vom Anschlagbrett');
+    pruefe(await s.klickeKnopf('Alle Wertungen'), 'Jahreswertung vom Anschlagbrett');
     pruefe((await s.warteAufFenster((t) => t === 'Jahreswertung der Gestüte', 3000)) === 'Jahreswertung der Gestüte', 'Jahreswertung offen');
     pruefe((await s.fensterText()).includes('dein Gestüt'), 'das eigene Gestüt ist markiert');
     await s.foto('47-jahreswertung');

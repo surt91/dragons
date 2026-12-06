@@ -475,6 +475,8 @@ const FELDER = (() => {
  */
 interface NpcZug {
   readonly rivale: RivaleDef;
+  /** Starter eines Gastgestüts (`GAST_GESTUETE`)? */
+  readonly gast: boolean;
   readonly art: SpielArt;
   readonly niveauZug: number;
   readonly erfahrungZug: number;
@@ -498,23 +500,22 @@ export interface FeldStarter {
 }
 
 export function feldBesetzung(seed: number, v: Veranstaltung): readonly FeldStarter[] {
-  const { zuege, gast } = npcZuege(seed, v);
-  return zuege.map((z) => ({ rivale: z.rivale, gast, art: z.art, name: z.name }));
+  return npcZuege(seed, v).map((z) => ({ rivale: z.rivale, gast: z.gast, art: z.art, name: z.name }));
 }
 
-const ZUEGE = new Map<string, { readonly zuege: readonly NpcZug[]; readonly gast: boolean }>();
+const ZUEGE = new Map<string, readonly NpcZug[]>();
 
 /** Alle Zufallszüge des Gegnerfelds (fest je Spiel und Veranstaltung, zwischengespeichert); in Liga und Turnier die des Spieltags. */
-function npcZuege(seed: number, v: Veranstaltung): { readonly zuege: readonly NpcZug[]; readonly gast: boolean } {
+function npcZuege(seed: number, v: Veranstaltung): readonly NpcZug[] {
   const schluessel = `${seed}|${v.id}`;
   const da = ZUEGE.get(schluessel);
   if (da) return da;
-  let neu: { readonly zuege: readonly NpcZug[]; readonly gast: boolean };
+  let neu: readonly NpcZug[];
   switch (v.modus) {
     case 'feld': neu = feldZuege(seed, v); break;
     case 'liga':
     case 'turnier':
-      neu = { zuege: ligaZuege(seed, v), gast: false };
+      neu = ligaZuege(seed, v);
       break;
     default: return v.modus satisfies never;
   }
@@ -523,14 +524,24 @@ function npcZuege(seed: number, v: Veranstaltung): { readonly zuege: readonly Np
   return neu;
 }
 
-/** Züge eines Felds: sieben der acht Gestüte (bzw. Gastgestüte) aus dem Strom der Veranstaltung. */
-function feldZuege(seed: number, v: Veranstaltung): { readonly zuege: readonly NpcZug[]; readonly gast: boolean } {
+/**
+ * Züge eines Felds: sieben Starter aus dem Strom der Veranstaltung – sieben der acht Rivalen, in Klassen nur seltener
+ * Arten Gastgestüte, im Rennen dazu einige Gastgestüte der Gastart (`NPC_FELD[liga].rennGaeste`, ADR 0044).
+ */
+function feldZuege(seed: number, v: Veranstaltung): readonly NpcZug[] {
   const zufall = festerZufall(seed, `gegner:${v.id}`);
   const feld = NPC_FELD[v.liga];
   const [skillMin, skillMax] = feld.skill;
   const { gestuete, gast } = teilnehmendeGestuete(v);
-  const zuege = gemischt(gestuete, zufall).slice(0, TEILNEHMER - 1).map((rivale): NpcZug => {
-    const art = npcArt(v, rivale, zufall);
+  const rennGaeste = rennGastgestuete(v);
+  const gaeste = gemischt(rennGaeste, zufall).slice(0, rennGaesteAnzahl(v));
+  const starter = [
+    ...gaeste.map((rivale) => ({ rivale, gast: true })),
+    ...gemischt(gestuete, zufall).slice(0, TEILNEHMER - 1 - gaeste.length).map((rivale) => ({ rivale, gast })),
+  ];
+  // Nur Felder mit Gästen werden noch einmal gemischt; alle anderen ziehen genau wie bisher.
+  return (gaeste.length > 0 ? gemischt(starter, zufall) : starter).map(({ rivale, gast: istGast }): NpcZug => {
+    const art = istGast && rennGaeste.includes(rivale) ? rivale.schwerpunkt : npcArt(v, rivale, zufall);
     const niveauZug = zufall.gauss();
     const erfahrungZug = zufall.zahl();
     const bindung = gewichtet(zufall, feld.bindung);
@@ -538,9 +549,19 @@ function feldZuege(seed: number, v: Veranstaltung): { readonly zuege: readonly N
     const tagesformZug = zufall.gauss();
     const name = zufallsname(zufall);
     const rauschen = zufall.gauss();
-    return { rivale, art, niveauZug, erfahrungZug, bindung, p, tagesformZug, name, rauschen };
+    return { rivale, gast: istGast, art, niveauZug, erfahrungZug, bindung, p, tagesformZug, name, rauschen };
   });
-  return { zuege, gast };
+}
+
+/** Gastgestüte, die im Rennen mit ihrer Gastart mitlaufen (`RENNKLASSEN[k].gastArt`), sonst keine. */
+function rennGastgestuete(v: Veranstaltung): readonly RivaleDef[] {
+  if (v.disziplin !== 'rennen') return [];
+  const gastArt = RENNKLASSEN[rennart(v).rennklasse].gastArt;
+  return gastArt === null ? [] : GAST_GESTUETE.filter((g) => g.schwerpunkt === gastArt);
+}
+
+function rennGaesteAnzahl(v: Veranstaltung): number {
+  return v.disziplin === 'rennen' ? NPC_FELD[v.liga].rennGaeste[rennart(v).rennklasse] : 0;
 }
 
 /** Fester Saisonkämpfer eines Rivalen in dieser Liga und diesem Jahr, mit der Tagesform dieser Veranstaltung. */
@@ -557,7 +578,7 @@ function ligaNpcZug(seed: number, jahr: number, liga: Liga, id: RivaleId, verans
   const p = coachP(skillMin + (skillMax - skillMin) * zufall.zahl(), zufall);
   const name = zufallsname(zufall);
   const tagesformZug = festerZufall(seed, `kampfliga-tagesform:${veranstaltungId}:${id}`).gauss();
-  return { rivale, art, niveauZug, erfahrungZug, bindung, p, tagesformZug, name, rauschen: 0 };
+  return { rivale, gast: false, art, niveauZug, erfahrungZug, bindung, p, tagesformZug, name, rauschen: 0 };
 }
 
 /**
@@ -586,19 +607,18 @@ function npcDatenAusZug(v: Veranstaltung, w: Stellwerte, z: NpcZug): Npc {
 }
 
 function rechneGegnerfeld(seed: number, v: Veranstaltung, w: Stellwerte): Gegner[] {
-  const { zuege, gast } = npcZuege(seed, v);
+  const zuege = npcZuege(seed, v);
   const npcs = npcDaten(seed, v, w);
   const ergebnisse = feldErgebnisse(seed, v, npcs, w);
   return zuege.map((z, i) => ({
-    name: z.name, gestuet: z.rivale.name, gast, art: z.art, basiswert: npcs[i]!.b, erfahrung: npcs[i]!.erfahrung, bindungsstufe: z.bindung,
+    name: z.name, gestuet: z.rivale.name, gast: z.gast, art: z.art, basiswert: npcs[i]!.b, erfahrung: npcs[i]!.erfahrung, bindungsstufe: z.bindung,
     p: z.p, ...ergebnisse[i]!,
   }));
 }
 
 /** Die Gegner einer Veranstaltung mit Niveau, Erfahrung, Bindung, Führung und Tagesform (ohne Ergebnis). */
 function npcDaten(seed: number, v: Veranstaltung, w: Stellwerte): Npc[] {
-  const { zuege } = npcZuege(seed, v);
-  return zuege.map((z) => npcDatenAusZug(v, w, z));
+  return npcZuege(seed, v).map((z) => npcDatenAusZug(v, w, z));
 }
 
 /** Saisonkämpfer und Zugdaten eines einzelnen Rivalen für das Kampfturnier (gleicher Kämpfer wie an den Spieltagen). */
@@ -747,14 +767,14 @@ export interface SchauGegner {
 
 /** Alle Gegner einer Schaumeisterschaft für das Minispiel (C10, ADR 0043). */
 export function schauMeisterschaftsGegner(seed: number, v: Veranstaltung, w: Stellwerte): readonly SchauGegner[] {
-  const { zuege, gast } = npcZuege(seed, v);
+  const zuege = npcZuege(seed, v);
   const npcs = zuege.map((z) => npcDatenAusZug(v, w, z));
   return zuege.map((z, i) => {
     const n = npcs[i]!;
     const e = npcErgebnis(seed, v, n, i, w);
     const k = e.korridor!;
     const vorrunde = rundeErgebnis('schau', k.min + (e.ergebnis - k.min) * 0.5);
-    return { name: z.name, gestuet: z.rivale.name, gast, art: z.art, vorrunde, ergebnis: e.ergebnis };
+    return { name: z.name, gestuet: z.rivale.name, gast: z.gast, art: z.art, vorrunde, ergebnis: e.ergebnis };
   });
 }
 
@@ -786,7 +806,7 @@ export interface SchiessGegner {
 
 /** Simuliert alle 7 Gegner der Zielschieß-Meisterschaft deterministisch über alle 3 Etappen + Stechen (C10, ADR 0043). */
 export function schiessMeisterschaftsGegner(seed: number, v: Veranstaltung, w: Stellwerte): readonly SchiessGegner[] {
-  const { zuege } = npcZuege(seed, v);
+  const zuege = npcZuege(seed, v);
   const npcs = zuege.map((z) => npcDatenAusZug(v, w, z));
   const roh = zuege.map((z, i) => {
     const n = npcs[i]!;
@@ -826,11 +846,11 @@ export function schiessMeisterschaftsGegner(seed: number, v: Veranstaltung, w: S
 
 /** Alle Gegner eines Feldrennens für das Minispiel (C8, ADR 0042): fliegen im Bild genau ihre gewertete Zeit. */
 export function feldRenngegner(seed: number, v: Veranstaltung, w: Stellwerte): readonly FeldRenngegner[] {
-  const { zuege, gast } = npcZuege(seed, v);
+  const zuege = npcZuege(seed, v);
   const npcs = zuege.map((z) => npcDatenAusZug(v, w, z));
   return zuege.map((z, i) => {
     const n = npcs[i]!;
-    return { name: z.name, gestuet: z.rivale.name, gast, art: z.art, ...feldgegnerDaten(seed, v, n, i, w) };
+    return { name: z.name, gestuet: z.rivale.name, gast: z.gast, art: z.art, ...feldgegnerDaten(seed, v, n, i, w) };
   });
 }
 

@@ -12,7 +12,7 @@ import {
 } from './daten/wettbewerb.ts';
 import { mitLebensbuch } from './drachenleben.ts';
 import { type Festtag, type Veranstaltung, festtag, ligaImDativ } from './festtage.ts';
-import { phaenotypVon, rennklasseVon } from './grundlagen.ts';
+import { darfInRennklasse, phaenotypVon, rennklasseVon } from './grundlagen.ts';
 import { type Disziplin, type Drache, type DrachenTitel, type Liga, type Spielstand } from './typen.ts';
 import { championName, hatTitel } from './titel.ts';
 import { ehrenplatz } from './wettbewerb-einheit.ts';
@@ -51,14 +51,12 @@ export function selbstGruppe(modus: Wettbewerbsmodus): WettbewerbsmodusDef['selb
 }
 
 /**
- * Passt der Drache in die Klasse der Veranstaltung? Rennklasse (ADR 0017): ob er fliegt, aus seinem Aussehen.
+ * Passt der Drache in die Klasse der Veranstaltung? Rennklasse (ADR 0017, 0044): `darfInRennklasse` aus seinem Aussehen –
+ * Vierbeiner dürfen in beiden Rennklassen starten.
  * Die Schau ist immer für alle Arten und Mischlinge offen (ADR 0037). Liefert den Grund oder `null`.
  */
 export function klassenGrund(d: Drache, v: Veranstaltung, ph: Phaenotyp = phaenotypVon(d)): string | null {
-  if (v.rennklasse) {
-    const eigene = rennklasseVon(ph);
-    if (eigene !== v.rennklasse) return `${d.rufname} startet im ${RENNKLASSEN[eigene].name}.`;
-  }
+  if (v.rennklasse && !darfInRennklasse(ph, v.rennklasse)) return `${d.rufname} startet im ${RENNKLASSEN[rennklasseVon(ph)].name}.`;
   return null;
 }
 
@@ -74,16 +72,26 @@ export function gestundeteGebuehr(stand: Spielstand, v: Veranstaltung): number {
  * Drachen oder Festtage. Ob der Start erlaubt ist, sagt `pruefeStart`.
  */
 export function veranstaltungFuer(stand: Spielstand, festtagId: string, liga: Liga, disziplin: Disziplin, drachenId: string): Veranstaltung | null {
+  return veranstaltungenFuer(stand, festtagId, liga, disziplin, drachenId)[0] ?? null;
+}
+
+/**
+ * Alle Veranstaltungen einer Liga und Disziplin am Festtag, in deren Klasse der Drache starten darf – mehrere, wenn
+ * ein Vierbeiner Flug- und Bodenrennen wählen kann (ADR 0044). Die erste ist seine Hauptklasse.
+ */
+export function veranstaltungenFuer(stand: Spielstand, festtagId: string, liga: Liga, disziplin: Disziplin, drachenId: string): readonly Veranstaltung[] {
   let f: Festtag;
   try {
     f = festtag(festtagId);
   } catch {
-    return null;
+    return [];
   }
   const d = stand.drachen[drachenId];
-  if (!d) return null;
+  if (!d) return [];
   const ph = phaenotypVon(d);
-  return f.veranstaltungen.find((v) => v.liga === liga && v.disziplin === disziplin && klassenGrund(d, v, ph) === null) ?? null;
+  const passend = f.veranstaltungen.filter((v) => v.liga === liga && v.disziplin === disziplin && klassenGrund(d, v, ph) === null);
+  const haupt = rennklasseVon(ph);
+  return [...passend].sort((a, b) => Number(b.rennklasse === haupt) - Number(a.rennklasse === haupt));
 }
 
 // ---------------------------------------------------------------- Ruf aus den Ligen

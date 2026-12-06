@@ -10,7 +10,7 @@ export {
 export {
   KORRIDOR, ERGEBNIS_RAUSCHEN, ERGEBNIS_ARCHIV, NENNUNGSLIMIT, SELBST_GEFUEHRT_JE_FESTTAG, TEILNEHMER, ASSISTENZ_P, STRECKENPROFILE, SCHAU,
   RENNEN, LIGEN, LIGA_REIHENFOLGE, FESTTAGE, MEISTERSCHAFT, TROPHAEEN, JAHRESWERTUNG, NPC_ARTWERTE, NPC_FELD,
-  NPC_SCHAU_HALTUNG, NPC_TAGESFORM, AUSSICHT_STUFEN, RIVALEN, RIVALEN_GESTUETE, RIVALE_SCHWERPUNKT, GAST_GESTUETE,
+  NPC_SCHAU_HALTUNG, NPC_TAGESFORM, AUSSICHT_STUFEN, RIVALEN, RIVALEN_GESTUETE, RIVALE_SCHWERPUNKT, GAST_GESTUETE, BODENLAEUFER,
   RENNKLASSEN, RENNKLASSE_REIHENFOLGE, NPC_NIVEAU_GRENZEN, DISZIPLIN, DISZIPLIN_NAMEN, ARTIKEL, ZIELBAHNEN, ZIELBAHN_REIHENFOLGE,
   ZIELSCHIESSEN, WERTUNG, FUEHRUNG_WORTE, DRACHE_IM_FELD, type Einheit, type WertungDef, type Zielwerte, type Zielgewichte, type ZielbahnDef, type DisziplinDef, type Genus, type NpcStaerke, type NpcArtwerte, type NpcFeldDef, type Rennwerte, type Renngewichte, type RennklasseDef, type LigaDef, type FesttagDef, type RivaleDef,
   RIVALEN_IDS, type RivaleId, type RivalenGestuetDef, type Kampfattribute,
@@ -131,7 +131,7 @@ export {
   istEigen, stallDrachen, ruhestaendler, eigeneDrachen, planVon, phaenotypVon, symmetrieAuspraegung, glanzAuspraegung,
   zufallsstrom, gebaeudeStufe, anlagenStufe, anlagenTrainingsFaktor, kapazitaet, boxDrachen, belegteBoxen, freieBoxen, schluepflinge, belegteNester,
   freieNester, freieWiesenplaetze, unterbringung, kinderstubenPlaetze, kinderstubenTiere, freieKinderstubenPlaetze,
-  geraeteAmEi, lebtInDerLinie, kannFliegen, rennklasseVon, pruefeRufname, type Kalenderdatum, type Unterbringung, type NestBelegung,
+  geraeteAmEi, lebtInDerLinie, kannFliegen, rennklasseVon, darfInRennklasse, pruefeRufname, type Kalenderdatum, type Unterbringung, type NestBelegung,
 } from './grundlagen.ts';
 export { neuesSpiel, pruefeNeuesSpiel, gestuetKuerzel, START_PLAENE, type NeuesSpielOptionen, type Gruenderwahl } from './neues-spiel.ts';
 /** Gründung (ADR 0031): Urkunde, Gründerwerkstatt mit Punktesystem, Gründungsmarkt. */
@@ -275,7 +275,7 @@ export {
   besterCoach, pruefeStart, bereiteStartVor, startvorbereitung, werteStartAus, werteTurnierRundeAus, gestundeteGebuehr, nennungen, pruefeSelbstFuehren,
   pruefeFuehrung, setzeFuehrung, startzahlenSichtbar, festtagNennbar, offenerSelbstStart, offeneSelbstStarts, belegtNennung, einerJeGestuet,
   einerJeGestuetText, selbstGruppe, festtagErledigt, ligaRuf, rufDeckelText,
-  RUF_JE_FESTTAG_TEXT, veranstaltungFuer, klassenGrund, zuchtRuf, zuchtRufDeckel, zuchtRufText, letzteBegegnung, begegnungsSchluessel,
+  RUF_JE_FESTTAG_TEXT, veranstaltungFuer, veranstaltungenFuer, klassenGrund, zuchtRuf, zuchtRufDeckel, zuchtRufText, letzteBegegnung, begegnungsSchluessel,
   begegnungsText, meistertitel, zielschiessAufgabe, feldVor, type Ausfuehrung, CHAMPION_SIEGE, istChampion, istMeistersieg, archivierteRangliste, archiviereErgebnisse, archiviereWettbewerb,
   type Startvorbereitung, type GegnerAnzeige, type Nennung, type Nennungen, type NennungsOptionen, type PersonalFuehrung, type StartAusgang, type TurnierRundenAusgang, EINER_JE_GESTUET_TEXT,
 } from './wettbewerb.ts';

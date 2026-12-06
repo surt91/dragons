@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  NPC_FELD, RUF, SPIEL_ARTEN, SPIEL_ART, type Spielstand, VERBREITETE_ARTEN, ausdruecken, deckkatalog, deckruedenDerSaison,
+  NPC_FELD, veranstaltungenFuer, RUF, SPIEL_ARTEN, SPIEL_ART, type Spielstand, VERBREITETE_ARTEN, ausdruecken, deckkatalog, deckruedenDerSaison,
   type Zufall, erzeugeZufall, festtageImJahr, gegnerfeld, gelegeChance, gelegeSpanne, genotyp, hauptart, istFlugfaehig, kreuzbarkeit, neuesSpiel,
   auspraegungImTier, phaenotypLabel, pruefeLehrauftrag, pruefePartner, pruefeStart, pruefeVerpaarung, rassestandard, standardvergleich, verdecktIm,
   RENNKLASSE_REIHENFOLGE, type Rennwerte, basiswert, rennwert, stellePersonalEin, veranstaltungFuer, HYBRIDE, artBezeichnung, artMischung,
@@ -198,7 +198,7 @@ describe('Bodenrennen: Rennklasse nach Bauplan (ADR 0017)', () => {
     }
   });
 
-  it('die Klasse folgt dem Aussehen: Lindwurm und Kriechwyvern laufen am Boden, Flieger fliegen', () => {
+  it('die Klasse folgt dem Aussehen: Lindwurm und Kriechwyvern laufen am Boden, Flieger fliegen, Vierbeiner dürfen auch am Boden', () => {
     let s: Spielstand = { ...leeresGestuet(2), woche: fest.woche };
     const lw = fuegeTierHinzu(s, { art: 'lindwurm', geschlecht: 'weiblich', alter: 60 });
     s = lw.stand;
@@ -217,8 +217,17 @@ describe('Bodenrennen: Rennklasse nach Bauplan (ADR 0017)', () => {
     const flug = fest.veranstaltungen.find((v) => v.liga === 'dorf' && v.rennklasse === 'flug')!;
     const boden = fest.veranstaltungen.find((v) => v.liga === 'dorf' && v.rennklasse === 'boden')!;
     expect(pruefeStart(s, flug.id, lw.id)).toMatch(/startet im Bodenrennen/);
-    expect(pruefeStart(s, boden.id, fu.id)).toMatch(/startet im Flugrennen/);
+    // ADR 0044: Vierbeiner dürfen auch ins Bodenrennen, Wyvern nicht
+    const wy = fuegeTierHinzu(s, { art: 'wyvern', geschlecht: 'weiblich', alter: 60 });
+    s = wy.stand;
+    expect(pruefeStart(s, boden.id, fu.id)).toBeNull();
+    expect(pruefeStart(s, boden.id, wy.id)).toMatch(/startet im Flugrennen/);
     expect(pruefeStart(s, boden.id, lw.id)).toBeNull();
+    // Klassenwahl: Der Vierbeiner darf in beide, die Hauptklasse (Flug) zuerst; Lindwurm und Wyvern nur in eine
+    const klassen = (id: string) => veranstaltungenFuer(s, fest.id, 'dorf', 'rennen', id).map((v) => v.rennklasse);
+    expect(klassen(fu.id)).toEqual(['flug', 'boden']);
+    expect(klassen(lw.id)).toEqual(['boden']);
+    expect(klassen(wy.id)).toEqual(['flug']);
     // Kein Flugabzug am Boden: Der Basiswert folgt den Gewichten des Bodenrennens.
     const d = s.drachen[lw.id]!;
     const b = basiswert(d, boden, s.woche);
@@ -226,7 +235,7 @@ describe('Bodenrennen: Rennklasse nach Bauplan (ADR 0017)', () => {
     expect(basiswert(d, flug, s.woche).basiswert).toBeLessThan(b.basiswert);
   });
 
-  it('Bodenrennen-Felder bestehen aus Lindwürmern, Flugrennen-Felder aus Fliegern; die Liga-Leiter gilt auch am Boden', () => {
+  it('Bodenrennen-Felder: Glut- und Funkendrachen der Rivalen, ab der Regionalliga Lindwurm-Gäste (ADR 0044); Flugrennen ohne Lindwürmer; die Liga-Leiter gilt auch am Boden', () => {
     const mittel: number[] = [];
     for (const liga of ['dorf', 'regional', 'koeniglich'] as const) {
       const b: number[] = [];
@@ -235,7 +244,10 @@ describe('Bodenrennen: Rennklasse nach Bauplan (ADR 0017)', () => {
         const flug = f.veranstaltungen.find((v) => v.liga === liga && v.rennklasse === 'flug')!;
         for (let seed = 1; seed <= 4; seed++) {
           const feld = gegnerfeld(seed, boden, OHNE_GRAD);
-          expect(feld.every((g) => g.art === 'lindwurm')).toBe(true);
+          const gaeste = feld.filter((g) => g.gast);
+          expect(gaeste).toHaveLength(NPC_FELD[liga].rennGaeste.boden);
+          expect(gaeste.every((g) => g.art === 'lindwurm')).toBe(true);
+          expect(feld.filter((g) => !g.gast).every((g) => g.art === 'glutdrache' || g.art === 'funkendrache')).toBe(true);
           expect(gegnerfeld(seed, flug, OHNE_GRAD).some((g) => g.art === 'lindwurm')).toBe(false);
           b.push(...feld.map((g) => g.basiswert));
         }
@@ -246,7 +258,7 @@ describe('Bodenrennen: Rennklasse nach Bauplan (ADR 0017)', () => {
     expect(mittel[2]!).toBeGreaterThan(mittel[1]! * 1.05);
   });
 
-  it('Techniken: Flugtechniken nur für Flieger, Bodentechniken nur für Bodenläufer', () => {
+  it('Techniken: Flugtechniken nur für Flieger, Bodentechniken für Bodenläufer und Vierbeiner (ADR 0044)', () => {
     let s: Spielstand = { ...reich(leeresGestuet(2)), woche: 3, gebaeude: { ...leeresGestuet(2).gebaeude, flugparcours: 2 } };
     s = stellePersonalEin(s, 'flugjockey-wendel');
     const lw = fuegeTierHinzu(s, { art: 'lindwurm', geschlecht: 'weiblich', alter: 60 });
@@ -255,7 +267,10 @@ describe('Bodenrennen: Rennklasse nach Bauplan (ADR 0017)', () => {
     s = fu.stand;
     expect(pruefeLehrauftrag(s, 'flugjockey-wendel', lw.id, 'sogflug')).toMatch(/nur im Flugrennen/);
     expect(pruefeLehrauftrag(s, 'flugjockey-wendel', lw.id, 'langerAtem')).toBeNull();
-    expect(pruefeLehrauftrag(s, 'flugjockey-wendel', fu.id, 'langerAtem')).toMatch(/nur im Bodenrennen/);
+    expect(pruefeLehrauftrag(s, 'flugjockey-wendel', fu.id, 'langerAtem')).toBeNull();
+    const wy = fuegeTierHinzu(s, { art: 'wyvern', geschlecht: 'weiblich', alter: 60 });
+    s = wy.stand;
+    expect(pruefeLehrauftrag(s, 'flugjockey-wendel', wy.id, 'langerAtem')).toMatch(/nur im Bodenrennen/);
   });
 });
 

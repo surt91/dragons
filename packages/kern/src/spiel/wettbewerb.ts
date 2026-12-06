@@ -65,7 +65,7 @@ import { anwesendeTieraerztin, blessurText, mitBlessur, ziehBlessur, ziehKoBless
 export {
   CHAMPION_SIEGE, EINER_JE_GESTUET_TEXT, RUF_JE_FESTTAG_TEXT, belegtNennung, championName, einerJeGestuet, einerJeGestuetText, gestundeteGebuehr,
   istChampion, istMeistersieg, klassenGrund, ligaRuf, meistertitel, mitChampiontitel, mitTitel, rufDeckelFolge, rufDeckelText, selbstGruppe,
-  veranstaltungFuer, zuchtRuf, zuchtRufDeckel, zuchtRufText, zugangsGrund,
+  veranstaltungFuer, veranstaltungenFuer, zuchtRuf, zuchtRufDeckel, zuchtRufText, zugangsGrund,
 } from './wettbewerb-ruf.ts';
 
 // ---------------------------------------------------------------- Personal

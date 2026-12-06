@@ -1,12 +1,13 @@
 /**
  * Anschlagbrett aus Sicht der Oberfläche (rein, testbar): Je Liga ein Plakat je Disziplin (`DISZIPLINEN`: Schau, Rennen,
  * Zielschießen). Ein Plakat fasst alle Klassen seiner Disziplin zusammen: an Artklassen-Festtagen je Art eine Schau, beim
- * Rennen das Flug- und das Bodenrennen (ADR 0017); das Zielschießen hat keine Klassen (ADR 0018). Der gewählte Drache bestimmt die Klasse (`veranstaltungFuer`), warum er nicht starten
- * kann, sagen `klassenGrund` bzw. `pruefeStart` des Kerns.
+ * Rennen das Flug- und das Bodenrennen (ADR 0017); das Zielschießen hat keine Klassen (ADR 0018). Der gewählte Drache
+ * bestimmt die Klassen, in denen er starten darf (`veranstaltungenFuer`); darf er in mehreren (Vierbeiner, ADR 0044),
+ * wählt der Spieler. Warum er nicht starten kann, sagen `klassenGrund` bzw. `pruefeStart` des Kerns.
  */
 import {
   type AnschlagEintrag, type Anschlagbrett, DISZIPLINEN, type Disziplin, LIGA_REIHENFOLGE, type Liga, type Nennung, RENNKLASSEN,
-  type Spielstand, type Veranstaltung, pruefeStart, veranstaltungFuer,
+  type Spielstand, type Veranstaltung, pruefeStart, veranstaltungenFuer,
 } from '@drachen/kern';
 
 /** Ein Plakat am Anschlagbrett: eine Liga und Disziplin mit allen Klassen des Festtags. */
@@ -38,16 +39,25 @@ export function plakate(brett: Anschlagbrett, liga?: Liga): Plakat[] {
   return ergebnis;
 }
 
-/** Veranstaltung, in der der Drache auf diesem Plakat starten würde (seine Klasse), oder `null` (keine Klasse passt). */
-export function plakatVeranstaltung(stand: Spielstand, brett: Anschlagbrett, p: Plakat, drachenId: string | undefined): Veranstaltung | null {
-  if (!p.klassen) return p.eintraege[0]!.veranstaltung;
-  return drachenId ? veranstaltungFuer(stand, brett.festtag.id, p.liga, p.disziplin, drachenId) : null;
+/** Veranstaltungen (Klassen) dieses Plakats, in denen der Drache starten darf; die erste ist seine Hauptklasse. */
+export function plakatKlassen(stand: Spielstand, brett: Anschlagbrett, p: Plakat, drachenId: string | undefined): readonly Veranstaltung[] {
+  if (!p.klassen) return [p.eintraege[0]!.veranstaltung];
+  return drachenId ? veranstaltungenFuer(stand, brett.festtag.id, p.liga, p.disziplin, drachenId) : [];
+}
+
+/**
+ * Veranstaltung, in der der Drache auf diesem Plakat starten würde: die gewählte Klasse (`klasse`, Veranstaltungs-ID),
+ * wenn er dort darf, sonst seine Hauptklasse; `null`, wenn keine Klasse passt.
+ */
+export function plakatVeranstaltung(stand: Spielstand, brett: Anschlagbrett, p: Plakat, drachenId: string | undefined, klasse?: string): Veranstaltung | null {
+  const moeglich = plakatKlassen(stand, brett, p, drachenId);
+  return moeglich.find((v) => v.id === klasse) ?? moeglich[0] ?? null;
 }
 
 /** Warum der Drache auf diesem Plakat nicht starten kann (wie `pruefeStart`), sonst `null`. */
-export function plakatGrund(stand: Spielstand, brett: Anschlagbrett, p: Plakat, drachenId: string | undefined): string | null {
+export function plakatGrund(stand: Spielstand, brett: Anschlagbrett, p: Plakat, drachenId: string | undefined, klasse?: string): string | null {
   if (!drachenId) return 'Kein Drache gewählt.';
-  const v = plakatVeranstaltung(stand, brett, p, drachenId) ?? p.eintraege[0]!.veranstaltung;
+  const v = plakatVeranstaltung(stand, brett, p, drachenId, klasse) ?? p.eintraege[0]!.veranstaltung;
   return pruefeStart(stand, v.id, drachenId);
 }
 

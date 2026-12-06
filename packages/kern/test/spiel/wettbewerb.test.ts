@@ -681,11 +681,11 @@ describe('NPC-Felder (Rivalen-Gestüte, aus dem Standard abgeleitet)', () => {
       const feld = gegnerfeld(5, v, OHNE_GRAD);
       expect(feld).toHaveLength(7);
       expect(new Set(feld.map((g) => g.gestuet)).size).toBe(7);
-      const boden = v.rennklasse === 'boden';
-      for (const g of feld) {
-        expect(boden ? GAST_GESTUETE.filter((x) => x.schwerpunkt === 'lindwurm').map((x) => x.name) : RIVALEN_GESTUETE).toContain(g.gestuet);
-      }
-      for (const g of feld) expect(g.gast).toBe(boden);
+      // Bodenrennen (ADR 0044): Rivalen plus `rennGaeste` Lindwurm-Gastgestüte; sonst nur Rivalen
+      const gaeste = v.rennklasse === 'boden' ? NPC_FELD[v.liga].rennGaeste.boden : 0;
+      const lindwurmGaeste = GAST_GESTUETE.filter((x) => x.schwerpunkt === 'lindwurm').map((x) => x.name);
+      expect(feld.filter((g) => g.gast)).toHaveLength(gaeste);
+      for (const g of feld) expect(g.gast ? lindwurmGaeste : RIVALEN_GESTUETE).toContain(g.gestuet);
       const [eMin, eMax] = NPC_FELD[v.liga].erfahrung;
       for (const g of feld) {
         expect(SPIEL_ARTEN).toContain(g.art);

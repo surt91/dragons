@@ -164,7 +164,8 @@ describe('Meistertechniken: Lehrauftrag', () => {
     s = baue(s, 'flugparcours', 2);
     expect(pruefeLehrauftrag(s, 'flugjockey-wendel', flieger, 'rammstoss')).toMatch(/besonderen Tagen/);
     expect(pruefeLehrauftrag(s, 'flugjockey-wendel', flieger, 'langeGlut')).toMatch(/nur Techniken für Rennen/);
-    expect(pruefeLehrauftrag(s, 'flugjockey-wendel', flieger, 'langerAtem')).toMatch(/nur im Bodenrennen/);
+    // Vierbeiner dürfen in beiden Rennklassen starten und beide Renntechniken lernen (ADR 0044)
+    expect(pruefeLehrauftrag(s, 'flugjockey-wendel', flieger, 'langerAtem')).toBeNull();
     expect(pruefeLehrauftrag(s, 'flugjockey-wendel', laeufer, 'sogflug')).toMatch(/nur im Flugrennen/);
     expect(pruefeLehrauftrag(s, 'niemand', flieger, 'sogflug')).toMatch(/nicht angestellt/);
     const voll = aendereDrache(s, flieger, { techniken: { rammstoss: 3, kurzerAtem: 3, schweiffinte: 3, grosserAuftritt: 3 } });

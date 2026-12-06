@@ -3,6 +3,7 @@
  * (ADR 0011), Festtage und Jahreswertung (ADR 0013), ein selbst geführter Start je Festtag (ADR 0014).
  */
 import { SPIEL_ARTEN, type SpielArt } from './arten.ts';
+import type { Bauplan } from '../../aussehen.ts';
 import type {
   Bindungsstufe, Disziplin, EigenheitId, Jahreszeit, Leistungsattribut, Liga, Rennklasse, Streckenprofil, Zielbahn,
 } from '../id-typen.ts';
@@ -254,19 +255,21 @@ export interface RennklasseDef {
   readonly masseSchwelle: number;
   /** Schicken die Rivalen hier oft ihre Lieblingsart (`RIVALE_SCHWERPUNKT`)? Sonst nur die Arten aus `rennArten`. */
   readonly lieblingsart: boolean;
+  /** Art der Gastgestüte, die in dieser Klasse mitlaufen (`NPC_FELD[liga].rennGaeste`), oder keine. */
+  readonly gastArt: SpielArt | null;
 }
 
 /**
- * Rennklassen nach Bauplan (ADR 0017): An jedem Festtag gibt es je Liga ein Flugrennen für Drachen, die fliegen, und
- * ein Bodenrennen für die übrigen (Lindwurm, Kriechwyvern) – nach dem Muster der Artklassen der Schau. Beide laufen
- * dieselbe Strecke.
+ * Rennklassen nach Bauplan (ADR 0017, 0044): An jedem Festtag gibt es je Liga ein Flugrennen für Drachen, die fliegen,
+ * und ein Bodenrennen für Vierbeiner und alle, die nicht fliegen (Lindwurm, Glut- und Funkendrache, Kriechwyvern;
+ * `BODENLAEUFER`, `darfInRennklasse`). Beide laufen dieselbe Ideallinie, am Boden ohne Tore.
  * Am Boden zählen nach dem Konzept Kraft, Ausdauer und Panzer: Kraft schiebt den Leib über Stein und Gras, Ausdauer
  * trägt über die Langstrecke, der Panzer schützt im Geröll des Bergpasses. Wendigkeit zählt weniger als in der Luft,
  * und schwere Leiber bremsen erst spät, weil sie nicht abheben müssen.
  */
 export const RENNKLASSEN: Readonly<Record<Rennklasse, RennklasseDef>> = {
   flug: {
-    name: 'Flugrennen', namenszusatz: '', idZusatz: '', flugfaehig: true, masseSchwelle: 40, lieblingsart: true,
+    name: 'Flugrennen', namenszusatz: '', idZusatz: '', flugfaehig: true, masseSchwelle: 40, lieblingsart: true, gastArt: null,
     gewichte: {
       sprint: { geschwindigkeit: 0.65, wendigkeit: 0.2, ausdauer: 0.15 },
       langstrecke: { ausdauer: 0.5, geschwindigkeit: 0.35, wendigkeit: 0.15 },
@@ -274,7 +277,7 @@ export const RENNKLASSEN: Readonly<Record<Rennklasse, RennklasseDef>> = {
     },
   },
   boden: {
-    name: 'Bodenrennen', namenszusatz: ' am Boden', idZusatz: '-boden', flugfaehig: false, masseSchwelle: 60, lieblingsart: false,
+    name: 'Bodenrennen', namenszusatz: ' am Boden', idZusatz: '-boden', flugfaehig: false, masseSchwelle: 60, lieblingsart: false, gastArt: 'lindwurm',
     gewichte: {
       sprint: { geschwindigkeit: 0.45, staerke: 0.35, ausdauer: 0.2 },
       langstrecke: { ausdauer: 0.5, staerke: 0.25, geschwindigkeit: 0.25 },
@@ -282,6 +285,17 @@ export const RENNKLASSEN: Readonly<Record<Rennklasse, RennklasseDef>> = {
     },
   },
 };
+/**
+ * Welcher Bauplan im Bodenrennen laufen darf, auch wenn er fliegt (ADR 0044): Vierbeiner und Lindwürmer ja; Wyvern
+ * (Flügelarme) und Himmelsdrachen (schwebend) nicht. Wer nicht fliegt, läuft immer am Boden.
+ */
+export const BODENLAEUFER = {
+  vierbeiner: true,
+  wurm: true,
+  wyvern: false,
+  himmel: false,
+} as const satisfies Readonly<Record<Bauplan, boolean>>;
+
 /** Reihenfolge der Rennklassen am Festtag. */
 export const RENNKLASSE_REIHENFOLGE: readonly Rennklasse[] = ['flug', 'boden'];
 
@@ -376,9 +390,15 @@ export interface NpcFeldDef extends Readonly<Record<Disziplin, NpcStaerke>> {
   /**
    * Arten je Rennklasse (Gewichte): Dorfrennen sind gemischt, höhere Ligen locken Rennspezialisten an, darunter
    * Himmelsdrachen (seltene Art der höheren Ligen, ADR 0029; im Dorf nur, wenn Zwinger Kaltfurt seine Lieblingsart
-   * schickt). Im Bodenrennen laufen Lindwürmer; in ein Flugrennen schickt sie kein Rivale.
+   * schickt). Im Bodenrennen schicken die Rivalen Glut- und Funkendrachen (ADR 0044); Lindwürmer kommen dort über
+   * die Gastgestüte (`rennGaeste`), in ein Flugrennen schickt sie kein Rivale.
    */
   readonly rennArten: Readonly<Record<Rennklasse, Readonly<Record<SpielArt, number>>>>;
+  /**
+   * So viele Starter eines Rennens stellen Gastgestüte mit der Gastart der Rennklasse (`RENNKLASSEN[k].gastArt`), der
+   * Rest kommt von den Rivalen (ADR 0044: Lindwurm-Gastgestüte mischen ab der Regionalliga im Bodenrennen mit).
+   */
+  readonly rennGaeste: Readonly<Record<Rennklasse, number>>;
   /**
    * Arten im Zielschießen (Gewichte), dazu die Lieblingsart der Rivalen (`RIVALE_SCHWERPUNKT`): Höhere Ligen locken
    * Glut- und Funkendrachen an. Lindwürmer schickt kein Rivale (seltene Art), ein eigener Lindwurm startet trotzdem;
@@ -410,7 +430,8 @@ export const NPC_FELD: Readonly<Record<Liga, NpcFeldDef>> = {
     erfahrung: [0, 40],
     skill: [0, 4],
     bindung: { vertraut: 0.75, verbunden: 0.2, seelenband: 0.05 },
-    rennArten: { flug: { glutdrache: 1, wyvern: 1, funkendrache: 1, lindwurm: 0, himmelsdrache: 0 }, boden: { glutdrache: 0, wyvern: 0, funkendrache: 0, lindwurm: 1, himmelsdrache: 0 } },
+    rennArten: { flug: { glutdrache: 1, wyvern: 1, funkendrache: 1, lindwurm: 0, himmelsdrache: 0 }, boden: { glutdrache: 1, wyvern: 0, funkendrache: 1, lindwurm: 0, himmelsdrache: 0 } },
+    rennGaeste: { flug: 0, boden: 0 },
     zielArten: { glutdrache: 1, wyvern: 1, funkendrache: 1, lindwurm: 0, himmelsdrache: 0 },
     kampfArten: { glutdrache: 1, wyvern: 1, funkendrache: 1, lindwurm: 0, himmelsdrache: 0 },
   },
@@ -422,7 +443,8 @@ export const NPC_FELD: Readonly<Record<Liga, NpcFeldDef>> = {
     erfahrung: [30, 80],
     skill: [2, 7],
     bindung: { vertraut: 0.45, verbunden: 0.4, seelenband: 0.15 },
-    rennArten: { flug: { glutdrache: 0.5, wyvern: 3, funkendrache: 1, lindwurm: 0, himmelsdrache: 1 }, boden: { glutdrache: 0, wyvern: 0, funkendrache: 0, lindwurm: 1, himmelsdrache: 0 } },
+    rennArten: { flug: { glutdrache: 0.5, wyvern: 3, funkendrache: 1, lindwurm: 0, himmelsdrache: 1 }, boden: { glutdrache: 1.5, wyvern: 0, funkendrache: 1, lindwurm: 0, himmelsdrache: 0 } },
+    rennGaeste: { flug: 0, boden: 3 },
     zielArten: { glutdrache: 2, wyvern: 0.5, funkendrache: 2, lindwurm: 0, himmelsdrache: 0 },
     kampfArten: { glutdrache: 3, wyvern: 1, funkendrache: 0.5, lindwurm: 0, himmelsdrache: 0 },
   },
@@ -434,7 +456,8 @@ export const NPC_FELD: Readonly<Record<Liga, NpcFeldDef>> = {
     erfahrung: [50, 100],
     skill: [4, 9],
     bindung: { vertraut: 0.3, verbunden: 0.45, seelenband: 0.25 },
-    rennArten: { flug: { glutdrache: 0.3, wyvern: 4, funkendrache: 1, lindwurm: 0, himmelsdrache: 1.5 }, boden: { glutdrache: 0, wyvern: 0, funkendrache: 0, lindwurm: 1, himmelsdrache: 0 } },
+    rennArten: { flug: { glutdrache: 0.3, wyvern: 4, funkendrache: 1, lindwurm: 0, himmelsdrache: 1.5 }, boden: { glutdrache: 2, wyvern: 0, funkendrache: 1, lindwurm: 0, himmelsdrache: 0 } },
+    rennGaeste: { flug: 0, boden: 4 },
     zielArten: { glutdrache: 3, wyvern: 0.3, funkendrache: 3, lindwurm: 0, himmelsdrache: 0 },
     kampfArten: { glutdrache: 4, wyvern: 1, funkendrache: 0.3, lindwurm: 0, himmelsdrache: 0 },
   },

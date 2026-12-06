@@ -26,7 +26,7 @@
   import DrachenBild from '../lib/komponenten/DrachenBild.svelte';
   import { spiel } from '../lib/spiel.svelte.ts';
   import { oberflaeche } from '../lib/oberflaeche.svelte.ts';
-  import { type Plakat, klassenName, klassenText, plakatGrund, plakatVeranstaltung, plakate, startText } from '../lib/anschlag.ts';
+  import { type Plakat, klassenName, klassenText, plakatGrund, plakatKlassen, plakatVeranstaltung, plakate, startText } from '../lib/anschlag.ts';
   import { drachenAussehen, kurzname } from '../raeume/hilfen.ts';
   import { anzahl, attributName, formatGold } from '../lib/texte.ts';
 
@@ -68,6 +68,8 @@
     }),
   );
   let wahl = $state<Record<string, string>>({});
+  /** Gewählte Klasse je Plakat (Veranstaltungs-ID), wenn der Drache in mehreren starten darf (Vierbeiner, ADR 0044). */
+  let klassenWahl = $state<Record<string, string>>({});
 
   const plakateHier = $derived(plakate(brett, liga));
   const aktivesPlakat = $derived(plakateHier.find((p) => p.disziplin === aktiveDisziplin) ?? plakateHier[0] ?? null);
@@ -218,11 +220,12 @@
       {#if aktivesPlakat}
         {@const p = aktivesPlakat}
         {@const dId = gewaehlt(p)}
-        {@const v = plakatVeranstaltung(s, brett, p, dId)}
+        {@const moeglicheKlassen = plakatKlassen(s, brett, p, dId)}
+        {@const v = plakatVeranstaltung(s, brett, p, dId, klassenWahl[p.schluessel])}
         {@const refV = v ?? p.eintraege[0]!.veranstaltung}
         {@const zugang = p.eintraege[0]!.zugang}
         {@const a = zugang ? null : aussicht(v?.id, dId)}
-        {@const grund = plakatGrund(s, brett, p, dId)}
+        {@const grund = plakatGrund(s, brett, p, dId, klassenWahl[p.schluessel])}
         {@const anzeige = DISZIPLIN_ANZEIGE[p.disziplin]}
         {@const kopf = plakatTitel(p, refV)}
         {@const zaehlt = zaehltText(refV)}
@@ -304,7 +307,13 @@
                     {#each drachen as d (d.id)}<option value={d.id}>{kurzname(d)}, {artBezeichnung(d.artanteile)}{istUnterwegs(s, d.id) ? ' – unterwegs' : schonungsGrund(s, d.id) ? ' – geschont' : plakatGrund(s, brett, p, d.id) ? ' – geht nicht' : ''}</option>{/each}
                   </select>
                 </label>
-                {#if p.klassen && v && dId}
+                {#if p.klassen && v && dId && moeglicheKlassen.length > 1}
+                  <label class="feld"><span class="klein">Klasse</span>
+                    <select value={v.id} onchange={(e) => (klassenWahl[p.schluessel] = e.currentTarget.value)} data-klassenwahl>
+                      {#each moeglicheKlassen as k (k.id)}<option value={k.id}>{klassenName(k)}</option>{/each}
+                    </select>
+                  </label>
+                {:else if p.klassen && v && dId}
                   <p class="klein klasse" data-startet><Piktogramm name="stern" /> {startText(v)}</p>
                 {/if}
                 {#if a}

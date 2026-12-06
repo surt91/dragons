@@ -33,12 +33,16 @@ describe('Jahreswertung der Gestüte (ADR 0013)', () => {
       }
       expect(t.rangliste).toHaveLength(9);
       expect(t.rangliste.map((x) => x.gestuet).sort()).toEqual([s.gestuet.name, ...RIVALEN_GESTUETE].sort());
-      // Je Festtag zählt je Gestüt nur sein bester Platz. Die Klassen nur seltener Arten (Artklasse Lindwurm,
-      // Bodenrennen) bestreiten Gastgestüte, die nicht mitzählen (ADR 0017): Rennen und Zielschießen 8 Veranstaltungen,
-      // Schau aus den Artklassen der drei verbreiteten Arten.
+      // Je Festtag zählt je Gestüt nur sein bester Platz. Die Klassen nur seltener Arten (Artklasse Lindwurm)
+      // bestreiten Gastgestüte, die nicht mitzählen (ADR 0017): Zielschießen 8 Veranstaltungen, Schau aus den
+      // Artklassen der drei verbreiteten Arten. Im Bodenrennen laufen Rivalen und Lindwurm-Gäste gemischt (ADR 0044):
+      // Die Plätze der Gäste vergeben keine Punkte.
       const gesamt = t.rangliste.reduce((a, x) => a + x.punkte, 0);
       // Gleichstand teilt sich den Platz und dessen Punkte (ADR 0021); bei ganzen Schießpunkten kommt das vor.
-      if (t.disziplin === 'rennen') expect(gesamt).toBe(8 * summe);
+      if (t.disziplin === 'rennen') {
+        expect(gesamt).toBeGreaterThanOrEqual(8 * summe);
+        expect(gesamt).toBeLessThanOrEqual(16 * summe);
+      }
       else if (t.disziplin === 'zielschiessen') {
         expect(gesamt).toBeGreaterThanOrEqual(8 * summe);
         expect(gesamt).toBeLessThanOrEqual(8 * (summe + 3));

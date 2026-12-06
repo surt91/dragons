@@ -15,7 +15,7 @@ import { bindungsZuwachs, erfahrungsZuwachs, mitBindung, mitErfahrung, mitLebens
 import { type Veranstaltung } from './festtage.ts';
 import {
   JAHRESZEIT_NAMEN, WOCHEN_JE_JAHR, fuelleText, istEigen, kalender, lebensphase, mitDrache, mitZeitraumEreignis,
-  phaenotypVon, rennklasseVon,
+  darfInRennklasse, phaenotypVon,
 } from './grundlagen.ts';
 import { DISZIPLIN_NAMEN, RENNKLASSEN } from './daten/wettbewerb.ts';
 import {
@@ -251,7 +251,7 @@ export function technikLernGrund(stand: Spielstand, drachenId: string, def: Tech
   const phase = lebensphase(d, stand.woche);
   if (phase !== 'halbstarker' && phase !== 'adult' && phase !== 'alt') return `${d.rufname} ist noch zu jung für Techniken.`;
   const rennklasse = def.anwendung.rennklasse;
-  if (rennklasse && rennklasseVon(phaenotypVon(d)) !== rennklasse) return `${def.name} gibt es nur im ${RENNKLASSEN[rennklasse].name}.`;
+  if (rennklasse && !darfInRennklasse(phaenotypVon(d), rennklasse)) return `${def.name} gibt es nur im ${RENNKLASSEN[rennklasse].name}.`;
   const fortschritt = d.techniken?.[def.id] ?? 0;
   if (fortschritt >= TECHNIK.tage) return `${d.rufname} beherrscht ${def.name} schon.`;
   const gelehrt = lehrauftragFuer(stand, drachenId);

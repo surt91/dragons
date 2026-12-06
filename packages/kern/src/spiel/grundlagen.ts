@@ -15,7 +15,7 @@ import { AUFZUCHT, LEBENSPHASEN } from './daten/aufzucht.ts';
 import { LEBEN } from './daten/drachenleben.ts';
 import { NAMEN_HINTEN, NAMEN_VORNE } from './daten/namen.ts';
 import { ANLAGE_DER_DISZIPLIN, GEBAEUDE, GERAETE, TRAININGSANLAGE } from './daten/wirtschaft.ts';
-import { RENNEN, RENNKLASSE_REIHENFOLGE, RENNKLASSEN } from './daten/wettbewerb.ts';
+import { BODENLAEUFER, RENNEN, RENNKLASSE_REIHENFOLGE, RENNKLASSEN } from './daten/wettbewerb.ts';
 import { KINDERSTUBE } from './daten/zucht.ts';
 import {
   type Disziplin, DISZIPLINEN, type Drache, type Ereignis, type GebaeudeId, type GeraetId, type Jahreszeit, LEISTUNGSATTRIBUTE, type Lebensabschnitt, type Lebensphase,
@@ -145,12 +145,21 @@ export function kannFliegen(a: Pick<Aussehen, 'bauplan' | 'fluegel'>): boolean {
 }
 
 /**
- * Rennklasse eines Drachen (ADR 0017): Flugrennen, wenn er fliegt, sonst Bodenrennen – aus dem Aussehen, nicht aus der
- * Art. Ein Lindwurm-Nachkomme mit zurückgekehrten Flügeln fliegt, ein Kriechwyvern nicht.
+ * Hauptklasse eines Drachen im Rennen (ADR 0017): Flugrennen, wenn er fliegt, sonst Bodenrennen – aus dem Aussehen,
+ * nicht aus der Art. Wo er starten darf, sagt `darfInRennklasse`. Ein Lindwurm-Nachkomme mit zurückgekehrten Flügeln fliegt, ein Kriechwyvern nicht.
  */
 export function rennklasseVon(ph: Pick<Phaenotyp, 'aussehen'>): Rennklasse {
   const fliegt = kannFliegen(ph.aussehen);
   return RENNKLASSE_REIHENFOLGE.find((k) => RENNKLASSEN[k].flugfaehig === fliegt)!;
+}
+
+/**
+ * Darf ein Drache in dieser Rennklasse starten (ADR 0044)? Im Flugrennen, wer fliegt; im Bodenrennen, wer nicht
+ * fliegt, und dazu jeder Bauplan aus `BODENLAEUFER` (Vierbeiner, Lindwurm). Ein Vierbeiner darf also in beiden
+ * Klassen starten; `rennklasseVon` bleibt seine Hauptklasse (Abenteuer-Proben).
+ */
+export function darfInRennklasse(ph: Pick<Phaenotyp, 'aussehen'>, klasse: Rennklasse): boolean {
+  return rennklasseVon(ph) === klasse || (!RENNKLASSEN[klasse].flugfaehig && BODENLAEUFER[ph.aussehen.bauplan]);
 }
 
 /** Ein Wert je Disziplin, z. B. die Erfahrung eines neuen Drachen (`jeDisziplin(() => 0)`). */

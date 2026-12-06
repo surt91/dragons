@@ -8,7 +8,7 @@ import { bild, gibtBild } from './bilder.ts';
 import { RAHMEN } from './daten/trophaeenzimmer.ts';
 import { drachenMassstab } from './drachenmassstab.ts';
 import { rechteck } from './geometrie.ts';
-import type { Anker, HintergrundBild, Objekt, Polygon, Requisit, RequisitObjekt, Szene, Variante } from './typen.ts';
+import type { Anker, HintergrundBild, NeunSlice, Objekt, Polygon, Requisit, RequisitObjekt, Szene, Variante } from './typen.ts';
 
 /** Farben der Platzhalter-Figuren (Rückfall, falls ein Figurenbild fehlt). */
 export const FIGUR_FARBEN = ['#5a6e3a', '#7a3a2a', '#3a4e6e', '#6e5a2a', '#5a3a6e'] as const;
@@ -102,10 +102,33 @@ export interface LichteWeite {
   readonly y1: number;
 }
 
+/** 9-Slice-Schnitte (Prozent [oben, rechts, unten, links]) für `requisiten/bilderrahmen` (Eck-Blätter bleiben unverzerrt). */
+export const RAHMEN_SLICE = [18, 22, 18, 22] as const;
+
+/**
+ * Gemalter Bilderrahmen (`requisiten/bilderrahmen`) als 9-Slice für beliebige Seitenverhältnisse (quer, hoch, quadratisch):
+ * Ecken bleiben unverzerrt, Leisten dehnen sich; `innen` ist die exakte lichte Weite innerhalb der Holzleisten.
+ */
+export function bilderrahmen9Slice(ax: number, ay: number, b: number, h: number): { b: number; h: number; innen: LichteWeite; neunSlice: NeunSlice } {
+  const [sO, sR, sU, sL] = RAHMEN_SLICE;
+  const eckX = Math.min(22, b * 0.28);
+  const eckY = Math.min(23, h * 0.28);
+  const [u0, v0, u1, v1] = RAHMEN.innen;
+  const links = eckX * (u0 / (sL / 100));
+  const rechts = eckX * ((1 - u1) / (sR / 100));
+  const oben = eckY * (v0 / (sO / 100));
+  const unten = eckY * ((1 - v1) / (sU / 100));
+  return {
+    b,
+    h,
+    neunSlice: { schnitt: RAHMEN_SLICE, rand: [eckY, eckX, eckY, eckX] },
+    innen: { x0: ax - b / 2 + links, x1: ax + b / 2 - rechts, y0: ay - h + oben, y1: ay - unten },
+  };
+}
+
 /**
  * Gemalter Bilderrahmen (`requisiten/bilderrahmen`) mit Fußpunkt (ax, ay) und Höhe h: Breite nach dem Bild (es wird
- * nur über die Höhe gesetzt) und lichte Weite nach `RAHMEN.innen`. Gilt für die Erinnerungswand wie für das Porträt
- * in der Box.
+ * nur über die Höhe gesetzt) und lichte Weite nach `RAHMEN.innen`. Gilt für das Porträt in der Box.
  */
 export function bilderrahmen(ax: number, ay: number, h: number): { b: number; h: number; innen: LichteWeite } {
   const e = gibtBild('requisiten/bilderrahmen') ? bild('requisiten/bilderrahmen') : null;

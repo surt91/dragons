@@ -190,12 +190,22 @@ interface ObjektBasis {
   readonly spiegeln?: boolean;
 }
 
+/** 9-Slice-Rahmen (Ecken unverzerrt, Leisten gedehnt via CSS `border-image`). */
+export interface NeunSlice {
+  /** Schnitte in Prozent der Bildmaße [oben, rechts, unten, links]. */
+  readonly schnitt: readonly [number, number, number, number];
+  /** Darstellungsbreite der 9-Slice-Ränder in Bühnenpixeln [oben, rechts, unten, links]. */
+  readonly rand: readonly [number, number, number, number];
+}
+
 /** Bild aus dem Manifest, mit seinem Fußpunkt auf dem Anker. */
 export interface BildObjekt extends ObjektBasis {
   readonly art: 'bild';
   readonly bild: BildId;
   readonly b?: number;
   readonly h?: number;
+  /** 9-Slice-Darstellung (z. B. Bilderrahmen der Erinnerungswand in beliebigen Formaten). */
+  readonly neunSlice?: NeunSlice;
   /** Kein Winterbild vorhanden: per CSS-Filter angleichen. */
   readonly winterFilter?: boolean;
   /** `false`: die Schatten-Ebene des Ebenenpaars nicht zeichnen (z. B. Rosette an der Tür statt auf dem Bord). */

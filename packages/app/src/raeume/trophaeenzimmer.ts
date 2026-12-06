@@ -18,9 +18,9 @@ import { fenster, zumRaum } from '../lib/fenster.ts';
 import { RASTER, RASTER_NAME } from '../lib/trophaeenzimmer.ts';
 import { bild, erstesBild, gibtBild } from './bilder.ts';
 import {
-  ABSCHNITTE, RAHMEN, RAND, TROPHAEENZIMMER_VARIANTEN, feldRechteck, gibtAbschnitt, zimmerVariante,
+  ABSCHNITTE, RAHMEN, RAND, type SalonFormat, type SalonPlatz, TROPHAEENZIMMER_VARIANTEN, feldRechteck, gibtAbschnitt, salonHaengung, zimmerVariante,
 } from './daten/trophaeenzimmer.ts';
-import { type LichteWeite, anker, anzahl, bilderrahmen, drachenAussehen, flaeche, grundSzene, requisite } from './hilfen.ts';
+import { type LichteWeite, anker, anzahl, bilderrahmen, bilderrahmen9Slice, drachenAussehen, flaeche, grundSzene, requisite } from './hilfen.ts';
 import { PLAKETTE_FLAECHE, erinnerungAnsicht, stueckAnsicht, stueckBeschreibung, stueckMass, stueckText } from './trophaeen.ts';
 import type { Anker, Flaeche, Hotspot, Objekt, RaumDef, RaumKontext, Szene, Variante } from './typen.ts';
 
@@ -98,26 +98,57 @@ export function stueckObjekt(
   }
 }
 
-/** Größe eines Rahmens auf der Bühne (Breite aus dem gemalten Bild bei der Höhe `RAHMEN.h`). */
+/** Größe eines Rahmens auf der Bühne (Breite aus dem gemalten Bild bei der Höhe `RAHMEN.h`, z. B. für Vorschauen). */
 export function rahmenGroesse(): { b: number; h: number } {
   const { b, h } = bilderrahmen(0, 0, RAHMEN.h);
   return { b, h };
 }
 
-/** Lichte Weite eines Rahmens mit der Unterkante-Mitte (ax, ay): x0, y0, x1, y1 in Bühnenpixeln. */
-export function rahmenInnen(ax: number, ay: number): LichteWeite {
-  return bilderrahmen(ax, ay, RAHMEN.h).innen;
+/** Lichte Weite eines Rahmens mit der Unterkante-Mitte (ax, ay) und optionalem Salon-Maß (b × h). */
+export function rahmenInnen(ax: number, ay: number, mass?: { readonly b: number; readonly h: number }): LichteWeite {
+  return mass ? bilderrahmen9Slice(ax, ay, mass.b, mass.h).innen : bilderrahmen(ax, ay, RAHMEN.h).innen;
 }
 
-/** Ein Rahmen mit seiner Erinnerung: gemalter Bilderrahmen, darin – in der lichten Weite – das Bildnis bzw. das Bild der Art. */
-export function rahmenObjekte(s: Spielstand, e: ErinnerungInfo, i: number, ax: number, ay: number, hotspot?: Hotspot): Objekt[] {
-  const { b: rb, h: rh } = rahmenGroesse();
+/** Format einer Erinnerung für die Salonhängung (`quer` für 3:2/4:3-Bilder, `hoch` für Hochformat/Gedenktafel, `quadrat` für Porträts). */
+export function erinnerungFormat(e: Pick<ErinnerungInfo, 'erinnerung' | 'gedenktafel'>): SalonFormat {
+  const ansicht = erinnerungAnsicht(e);
+  switch (ansicht.art) {
+    case 'bild': {
+      const g = bild(ansicht.bild);
+      return g.breite / g.hoehe >= 1.15 ? 'quer' : 'hoch';
+    }
+    case 'bildnis': return ansicht.gedenktafel ? 'hoch' : 'quadrat';
+    case 'requisit': return 'hoch';
+    default: return ansicht satisfies never;
+  }
+}
+
+/** Salonhängung aller Rahmenplätze (belegt und frei) in der Wandfläche der Variante `v`. */
+export function salonPlaetze(v: Variante, rahmen: readonly (ErinnerungInfo | null)[]): ReadonlyMap<number, SalonPlatz> {
+  const wand = anker(v, 'erinnerungswand');
+  return salonHaengung(
+    rahmen.map((e, platz) => (e ? { platz, format: erinnerungFormat(e), rang: e.woche ?? 0 } : null)),
+    wand.x,
+    wand.y,
+  );
+}
+
+/** Ein Rahmen mit seiner Erinnerung: 9-Slice-Bilderrahmen, darin – in der lichten Weite – das Bildnis bzw. das Bild der Art. */
+export function rahmenObjekte(
+  s: Spielstand, e: ErinnerungInfo, i: number, ax: number, ay: number, hotspot?: Hotspot, mass?: { readonly b: number; readonly h: number },
+): Objekt[] {
+  const { b: rb, h: rh } = mass ?? rahmenGroesse();
   const hs = hotspot ? { hotspot } : {};
-  const innen = rahmenInnen(ax, ay);
+  const ns = mass ? bilderrahmen9Slice(ax, ay, rb, rh) : null;
+  const innen = ns ? ns.innen : rahmenInnen(ax, ay);
   const ib = innen.x1 - innen.x0, ih = innen.y1 - innen.y0, mx = (innen.x0 + innen.x1) / 2;
-  const objekte: Objekt[] = [
-    requisite({ id: `rahmen-${i}`, anker: `rahmen-${i + 1}`, x: ax, y: ay, z: ay, schatten: false, ...hs }, { typ: 'rahmen' }, rb, rh, 'requisiten/bilderrahmen'),
-  ];
+  const rahmenObjekt: Objekt = ns && gibtBild('requisiten/bilderrahmen')
+    ? {
+        art: 'bild', id: `rahmen-${i}`, anker: `rahmen-${i + 1}`, bild: 'requisiten/bilderrahmen',
+        x: ax, y: ay, z: ay, b: rb, h: rh, neunSlice: ns.neunSlice, schatten: false, schattenEbene: false, ...hs,
+      }
+    : requisite({ id: `rahmen-${i}`, anker: `rahmen-${i + 1}`, x: ax, y: ay, z: ay, schatten: false, ...hs }, { typ: 'rahmen' }, rb, rh, 'requisiten/bilderrahmen');
+  const objekte: Objekt[] = [rahmenObjekt];
   const ansicht = erinnerungAnsicht(e);
   switch (ansicht.art) {
     case 'bildnis':
@@ -206,11 +237,17 @@ export function aufbauenTrophaeenzimmer(k: RaumKontext, v: Variante): Szene {
     flaechen.push({ id, punkte: flaeche(v, id), hotspot: { text: st ? `Wandplatz: ${stueckText(st)}` : 'Wandplatz – frei', aktion: truheAuf, zeiger: 'benutzen' } });
   });
 
-  // Erinnerungswand: nur hängende Erinnerungen; freie Rahmenplätze sind Wand
+  // Erinnerungswand als Salonhängung im Raster (D3): nur hängende Erinnerungen; freie Plätze sind Wand
+  const salon = salonPlaetze(v, z.rahmen);
   z.rahmen.forEach((e, i) => {
     if (!e) return;
-    const a = anker(v, `rahmen-${i + 1}`);
-    objekte.push(...rahmenObjekte(s, e, i, a.x, a.y, { text: `${e.artName}: ${e.titel} – ansehen`, aktion: fenster({ art: 'erinnerung', platz: i }), zeiger: 'ansehen' }));
+    const p = salon.get(i);
+    if (!p) return;
+    objekte.push(...rahmenObjekte(
+      s, e, i, p.x, p.y,
+      { text: `${e.artName}: ${e.titel} – ansehen`, aktion: fenster({ art: 'erinnerung', platz: i }), zeiger: 'ansehen' },
+      { b: p.b, h: p.h },
+    ));
   });
   flaechen.push({
     id: 'schubladenschrank', punkte: flaeche(v, 'schubladenschrank'),

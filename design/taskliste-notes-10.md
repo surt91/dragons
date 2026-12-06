@@ -356,7 +356,7 @@ C10 ist zurückgestellt (Formate gemeinsam erarbeiten). C12: Epilog-Szene ja.*
   in die Ecke inpainten (Schatten, Perspektive), wie bei Kontor-Bautisch/Labor-Esse; Varianten für alle Box-Bilder und
   Jahreszeiten, in denen die Ecke sichtbar ist. Zusammen mit D1 planen (gleiche Fundstücke).
   *Erledigt 2026-12-06:* 6 In-situ-Horte in der hinteren linken Ecke (`box/hort-1..3` für Stall & Nest, `box/wiese-hort-1..3` für Sonnenwiese inkl. Herbst & Winter, `insitu.py`, Magenta-Schlüssel, mit Bodenschatten), Größe wächst deutlich von 130×88 über 257×156 auf 411×243 px; alte `requisiten/hort-1..3` entfernt.
-- [ ] **D3 · Erinnerungswand als Salonhängung im Raster (Punkt 3, Teil 2).** *Entscheidung Auftraggeber 2026-12-03:
+- [x] **D3 · Erinnerungswand als Salonhängung im Raster (Punkt 3, Teil 2).** *Entscheidung Auftraggeber 2026-12-03:
   Querformat, Salonhängung im Raster.* Wand der Erinnerungen (`raeume/daten/trophaeenzimmer.ts` `RAHMEN`,
   `rahmenLagen`) in ein festes Zellraster teilen; jedes Bild belegt je nach Format (quer 3:2, hoch) und Rang mehrere
   Zellen (z. B. 3×2, 2×3, 2×2, wie Android-Widgets); ein kleiner, deterministischer Packalgorithmus füllt die Wand
@@ -364,6 +364,7 @@ C10 ist zurückgestellt (Formate gemeinsam erarbeiten). C12: Epilog-Szene ja.*
   einem gemalten Rahmen-Asset, damit beliebige Größen ohne viele Assets gehen. Tests: kein Überlappen, Bild in lichter
   Weite, Wand bleibt im Abschnitt. 🖥️ **Bildserver:** falls der vorhandene `requisiten/bilderrahmen` nicht 9-Slice-fähig
   ist (ungleichmäßige Leisten, Verzierung in der Leistenmitte), einen Rahmen mit dehnbaren Leisten neu malen.
+  *Erledigt 2026-12-06:* `SALON` (14×9-Zellraster à 42 px über dem Schubladenschrank) und deterministische `salonHaengung` (quer/hoch/quadrat, Highlight-Stufe, lückenarmes Zentrieren, freie Umräum-Plätze in den Lücken); 9-Slice (`NeunSlice`, `bilderrahmen9Slice`, `border-image` in `Buehne.svelte` + `spiel.css`) direkt mit dem vorhandenen `requisiten/bilderrahmen` (gerade Leisten, geschnitzte Ecken unverzerrt – kein Bildserver nötig); Tests und Bildschirmfotos (`58o`, `58p`) geprüft.
 - [x] **D4 · Meisterurkunde mit Großansicht (Punkt 12).** Klick auf die Meisterurkunde im Trophäenzimmer
   (`WandstueckFenster.svelte`) zeigt die Urkunde groß wie die Gründungsurkunde (`Gruendungsurkunde.svelte` /
   `Urkunde.svelte`): Name, Drache, Titel, Jahr, Siegel. Wenn möglich ohne neues Bild (Komponente wiederverwenden).

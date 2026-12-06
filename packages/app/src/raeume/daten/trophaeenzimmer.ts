@@ -60,6 +60,153 @@ export const RAHMEN = {
 } as const;
 
 /**
+ * Zellraster der Erinnerungswand als Salonhängung (D3): feste Wandfläche über dem Schubladenschrank im Abschnitt
+ * `erinnerungen`, frei von Deckenleiste, Täfelung, Abschnittsrändern, Wandplatz 2 und Kronleuchter.
+ */
+export const SALON = {
+  spalten: 14,
+  zeilen: 9,
+  zelle: 42,
+  luecke: 8,
+  /** Linke obere Ecke der Wandfläche relativ zum linken Rand des Abschnitts `erinnerungen`. */
+  x0: 66,
+  y0: 98,
+} as const;
+
+export type SalonFormat = 'quer' | 'hoch' | 'quadrat';
+
+export interface SalonEintrag {
+  readonly platz: number;
+  readonly format: SalonFormat;
+  /** Höherer Rang (z. B. jüngere Woche) wird zuerst und prominenter platziert. */
+  readonly rang: number;
+}
+
+export interface SalonPlatz {
+  readonly platz: number;
+  readonly belegt: boolean;
+  /** Unterkante-Mitte in Bühnenpixeln (wie alle Rahmen-Anker). */
+  readonly x: number;
+  readonly y: number;
+  /** Außenmaß des 9-Slice-Rahmens in Bühnenpixeln. */
+  readonly b: number;
+  readonly h: number;
+  readonly spalte: number;
+  readonly zeile: number;
+  readonly spalten: number;
+  readonly zeilen: number;
+}
+
+const SALON_GROESSEN = {
+  quer: { gross: [5, 4], normal: [4, 3], kompakt: [3, 2] },
+  hoch: { gross: [4, 5], normal: [3, 4], kompakt: [2, 3] },
+  quadrat: { gross: [4, 4], normal: [3, 3], kompakt: [2, 2] },
+} as const satisfies Readonly<Record<SalonFormat, Readonly<Record<'gross' | 'normal' | 'kompakt', readonly [number, number]>>>>;
+
+/**
+ * Deterministische Salonhängung im Raster (`SALON`): größere und jüngere Erinnerungen zuerst, lückenarm um die
+ * Wandmitte gepackt und als Gruppe in die Wandfläche zentriert. Freie Plätze (`null`) füllen die verbleibenden Lücken
+ * für den Umräum-Modus.
+ */
+export function salonHaengung(eintraege: readonly (SalonEintrag | null)[], wandX0: number, wandY0: number): ReadonlyMap<number, SalonPlatz> {
+  const { spalten: S, zeilen: Z, zelle, luecke } = SALON;
+  const gitter: boolean[][] = Array.from({ length: Z }, () => Array.from({ length: S }, () => false));
+  const frei = (s0: number, z0: number, bw: number, bh: number): boolean => {
+    if (s0 < 0 || z0 < 0 || s0 + bw > S || z0 + bh > Z) return false;
+    for (let z = z0; z < z0 + bh; z++) for (let s = s0; s < s0 + bw; s++) if (gitter[z]![s]) return false;
+    return true;
+  };
+  const belegen = (s0: number, z0: number, bw: number, bh: number): void => {
+    for (let z = z0; z < z0 + bh; z++) for (let s = s0; s < s0 + bw; s++) gitter[z]![s] = true;
+  };
+  const nachbarn = (s0: number, z0: number, bw: number, bh: number): number => {
+    let n = 0;
+    for (let s = s0; s < s0 + bw; s++) {
+      if (z0 > 0 && gitter[z0 - 1]![s]) n++;
+      if (z0 + bh < Z && gitter[z0 + bh]![s]) n++;
+    }
+    for (let z = z0; z < z0 + bh; z++) {
+      if (s0 > 0 && gitter[z]![s0 - 1]) n++;
+      if (s0 + bw < S && gitter[z]![s0 + bw]) n++;
+    }
+    return n;
+  };
+  const findeLage = (groessen: readonly (readonly [number, number])[]): { s: number; z: number; bw: number; bh: number } | null => {
+    for (const [bw, bh] of groessen) {
+      let best: { s: number; z: number; wert: number } | null = null;
+      for (let z = 0; z <= Z - bh; z++) {
+        for (let s = 0; s <= S - bw; s++) {
+          if (!frei(s, z, bw, bh)) continue;
+          const dx = s + bw / 2 - S / 2;
+          const dy = z + bh / 2 - Z / 2;
+          const wert = dx * dx * 0.7 + dy * dy - nachbarn(s, z, bw, bh) * 0.35;
+          if (!best || wert < best.wert) best = { s, z, wert };
+        }
+      }
+      if (best) return { s: best.s, z: best.z, bw, bh };
+    }
+    return null;
+  };
+
+  interface Roh { platz: number; belegt: boolean; s: number; z: number; bw: number; bh: number }
+  const belegtListe = eintraege
+    .filter((e): e is SalonEintrag => e !== null)
+    .sort((a, b) => b.rang - a.rang || a.platz - b.platz);
+  const roh: Roh[] = [];
+  const mitHighlight = belegtListe.length <= 6;
+  belegtListe.forEach((e, idx) => {
+    const g = SALON_GROESSEN[e.format];
+    const groessen: readonly (readonly [number, number])[] = idx === 0 && mitHighlight
+      ? [g.gross, g.normal, g.kompakt, [2, 2]]
+      : [g.normal, g.kompakt, [2, 2]];
+    const lage = findeLage(groessen);
+    if (!lage) return;
+    belegen(lage.s, lage.z, lage.bw, lage.bh);
+    roh.push({ platz: e.platz, belegt: true, ...lage });
+  });
+
+  // Gruppe der belegten Bilder mittig in die Wandfläche setzen
+  let shiftX = 0;
+  let shiftY = 0;
+  if (roh.length > 0) {
+    const minS = Math.min(...roh.map((r) => r.s));
+    const maxS = Math.max(...roh.map((r) => r.s + r.bw));
+    const minZ = Math.min(...roh.map((r) => r.z));
+    const maxZ = Math.max(...roh.map((r) => r.z + r.bh));
+    shiftX = ((S - (minS + maxS)) / 2) * zelle;
+    shiftY = ((Z - (minZ + maxZ)) / 2) * zelle;
+  }
+
+  // Freie Plätze für den Umräum-Modus in die verbleibenden Zellen legen
+  const freieRoh: Roh[] = [];
+  eintraege.forEach((e, platz) => {
+    if (e !== null) return;
+    const lage = findeLage([[3, 3], [3, 2], [2, 3], [2, 2]]);
+    if (!lage) return;
+    belegen(lage.s, lage.z, lage.bw, lage.bh);
+    freieRoh.push({ platz, belegt: false, ...lage });
+  });
+
+  const ergebnis = new Map<number, SalonPlatz>();
+  const gesamtB = S * zelle;
+  const gesamtH = Z * zelle;
+  const eintragen = (r: Roh, dx: number, dy: number, klemmen: boolean) => {
+    const b = r.bw * zelle - luecke;
+    const h = r.bh * zelle - luecke;
+    let x = wandX0 + r.s * zelle + (r.bw * zelle) / 2 + dx;
+    let y = wandY0 + (r.z + r.bh) * zelle - luecke / 2 + dy;
+    if (klemmen) {
+      x = Math.max(wandX0 + b / 2, Math.min(wandX0 + gesamtB - b / 2, x));
+      y = Math.max(wandY0 + h, Math.min(wandY0 + gesamtH, y));
+    }
+    ergebnis.set(r.platz, { platz: r.platz, belegt: r.belegt, x, y, b, h, spalte: r.s, zeile: r.z, spalten: r.bw, zeilen: r.bh });
+  };
+  for (const r of roh) eintragen(r, shiftX, shiftY, false);
+  for (const r of freieRoh) eintragen(r, shiftX, shiftY, true);
+  return ergebnis;
+}
+
+/**
  * Linien, die an jeder Abschnittsgrenze auf derselben Höhe durchlaufen (Bühnen-y): Deckenleiste, Oberkante der
  * Täfelung, Fußleiste (Übergang Wand – Dielen). `rand`: so breit bleibt an jeder Abschnittsgrenze neutrale Wand ohne
  * Möbel, Lichtkegel und Wandschmuck (Bühnenpixel je Seite).
@@ -234,6 +381,7 @@ function moebelEintragen(m: Moebel, x0: number, stufe: number, anker: Record<str
       });
       return;
     case 'erinnerungswand':
+      anker['erinnerungswand'] = { x: x0 + SALON.x0, y: SALON.y0, b: SALON.spalten * SALON.zelle, h: SALON.zeilen * SALON.zelle };
       rahmenLagen(masse.rahmen, x0 + m.mitte, m.unten).forEach((a, i) => (anker[`rahmen-${i + 1}`] = a));
       return;
     case 'wandstueck':

@@ -17,8 +17,8 @@ import {
 } from '../src/lib/trophaeenzimmer.ts';
 import { BILDER, bild, gibtBild, istPlatzhalter, kachelLagen } from '../src/raeume/bilder.ts';
 import {
-  ABSCHNITTE, ANSCHLUSS, type Abschnitt, OBERFACH, PODEST, RAHMEN, RAND, TROPHAEENZIMMER_VARIANTEN, WANDPLATZ, ZELLE, abschnittBild, feldRechteck,
-  rasterRechteck, zimmerVariante,
+  ABSCHNITTE, ANSCHLUSS, type Abschnitt, OBERFACH, PODEST, RAHMEN, RAND, SALON, type SalonFormat, TROPHAEENZIMMER_VARIANTEN, WANDPLATZ, ZELLE,
+  abschnittBild, feldRechteck, rasterRechteck, salonHaengung, zimmerVariante,
 } from '../src/raeume/daten/trophaeenzimmer.ts';
 import { KONTOR_VARIANTEN } from '../src/raeume/daten/kontor.ts';
 import {
@@ -495,13 +495,17 @@ describe('Stücke im Raum', () => {
     }
   });
 
-  it('Bildnis und gemaltes Bild bleiben in der lichten Weite des Rahmens', () => {
+  it('Bildnis und gemaltes Bild bleiben in der lichten Weite des 9-Slice-Rahmens', () => {
     const sz = szeneFuer('trophaeenzimmer', demo);
-    const { b, h } = rahmenGroesse();
     trophaeenzimmer(demo).rahmen.forEach((r, i) => {
       if (!r) return;
       const rahmen = objekt(sz, `rahmen-${i}`)!;
-      const innen = rahmenInnen(rahmen.x, rahmen.y);
+      expect(rahmen.art).toBe('bild');
+      if (rahmen.art !== 'bild') return;
+      const b = rahmen.b!;
+      const h = rahmen.h!;
+      expect(rahmen.neunSlice).toBeDefined();
+      const innen = rahmenInnen(rahmen.x, rahmen.y, { b, h });
       // die lichte Weite liegt im Rahmen
       expect(innen.x0).toBeGreaterThan(rahmen.x - b / 2);
       expect(innen.x1).toBeLessThan(rahmen.x + b / 2);
@@ -540,6 +544,45 @@ describe('Stücke im Raum', () => {
     expect(erinnerungAnsicht({ erinnerung: { art: 'moment', herkunft: 'bindung', drachenId: 'D1', stufe: 'verbunden' }, gedenktafel: false })).toEqual({
       art: 'bild', bild: 'trophaeenzimmer/erinnerung-moment', platzhalter: false,
     });
+  });
+
+  it('Salonhängung im Raster (D3): kein Überlappen und vollständig innerhalb des Abschnitts erinnerungen', () => {
+    const [a0, a1] = abschnittX('erinnerungen');
+    const wandX0 = a0 + SALON.x0;
+    const wandX1 = wandX0 + SALON.spalten * SALON.zelle;
+    const wandY0 = SALON.y0;
+    const wandY1 = wandY0 + SALON.zeilen * SALON.zelle;
+    // Die ganze Wandfläche liegt im neutralen Bereich des Abschnitts erinnerungen
+    expect(wandX0).toBeGreaterThanOrEqual(a0 + ANSCHLUSS.rand);
+    expect(wandX1).toBeLessThanOrEqual(a1 - ANSCHLUSS.rand);
+    expect(wandY0).toBeGreaterThan(ANSCHLUSS.decke + 30);
+    expect(wandY1).toBeLessThan(ANSCHLUSS.taefelung);
+
+    const faelle: SalonFormat[][] = [
+      ['quer'],
+      ['hoch', 'quer', 'quadrat', 'quer'],
+      ['quer', 'quer', 'quer', 'quer', 'quer', 'quer', 'quer', 'quer'],
+      ['hoch', 'hoch', 'hoch', 'hoch', 'hoch', 'hoch', 'hoch', 'hoch'],
+      ['quer', 'hoch', 'quadrat', 'quer', 'hoch', 'quadrat', 'quer', 'hoch'],
+    ];
+    for (const formate of faelle) {
+      const plaetze = [...salonHaengung(formate.map((format, i) => ({ platz: i, format, rang: i })), wandX0, wandY0).values()];
+      expect(plaetze).toHaveLength(formate.length);
+      for (const p of plaetze) {
+        expect(p.x - p.b / 2).toBeGreaterThanOrEqual(wandX0);
+        expect(p.x + p.b / 2).toBeLessThanOrEqual(wandX1);
+        expect(p.y - p.h).toBeGreaterThanOrEqual(wandY0);
+        expect(p.y).toBeLessThanOrEqual(wandY1);
+      }
+      for (let i = 0; i < plaetze.length; i++) {
+        for (let j = i + 1; j < plaetze.length; j++) {
+          const A = plaetze[i]!, B = plaetze[j]!;
+          const ueberlappt = A.x - A.b / 2 < B.x + B.b / 2 && A.x + A.b / 2 > B.x - B.b / 2
+            && A.y - A.h < B.y && A.y > B.y - B.h;
+          expect(ueberlappt, `${formate.join(',')} (${i}/${j})`).toBe(false);
+        }
+      }
+    }
   });
 });
 

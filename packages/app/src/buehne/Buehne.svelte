@@ -193,7 +193,7 @@
 
   const ziele = $derived(
     szene.objekte.filter((o) => o.hotspot).map((o) => {
-      const maske = o.art === 'bild' ? bildMasken[bildUrl(o.bild)] ?? null : o.art === 'requisit' ? null : lagen[o.id]?.maske ?? null;
+      const maske = o.art === 'bild' ? (o.neunSlice ? null : bildMasken[bildUrl(o.bild)] ?? null) : o.art === 'requisit' ? null : lagen[o.id]?.maske ?? null;
       const gespiegelt = o.art === 'bild' ? o.spiegeln === true : lagen[o.id]?.gespiegelt === true;
       return { ziel: o, rahmen: rahmenVon(o), maske, gespiegelt, z: objektZ(o) };
     }),
@@ -365,7 +365,18 @@
             style:height="{r.y1 - r.y0}px"
             style:z-index={objektEbene(objektZ(o))}
           >
-            <img class="bild" src={bildUrl(o.bild)} alt="" draggable="false" style:transform={o.spiegeln ? 'scaleX(-1)' : undefined} />
+            {#if o.neunSlice}
+              {@const ns = o.neunSlice}
+              <div
+                class="bild neun-slice"
+                style:border-image-source="url('{bildUrl(o.bild)}')"
+                style:border-image-slice="{ns.schnitt[0]}% {ns.schnitt[1]}% {ns.schnitt[2]}% {ns.schnitt[3]}% fill"
+                style:border-image-width="{ns.rand[0]}px {ns.rand[1]}px {ns.rand[2]}px {ns.rand[3]}px"
+                style:border-image-repeat="stretch"
+              ></div>
+            {:else}
+              <img class="bild" src={bildUrl(o.bild)} alt="" draggable="false" style:transform={o.spiegeln ? 'scaleX(-1)' : undefined} />
+            {/if}
             {#if o.fuellung}
               {@const f = o.fuellung}
               <img

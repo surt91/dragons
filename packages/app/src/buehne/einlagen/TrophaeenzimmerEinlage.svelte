@@ -38,7 +38,7 @@
   import { PODEST, WANDPLATZ, feldRechteck } from '../../raeume/daten/trophaeenzimmer.ts';
   import { polygonRahmen } from '../../raeume/geometrie.ts';
   import { LEISTE_MASSSTAB, stueckMass, stueckText } from '../../raeume/trophaeen.ts';
-  import { rahmenGroesse, stueckFuss } from '../../raeume/trophaeenzimmer.ts';
+  import { rahmenGroesse, salonPlaetze, stueckFuss } from '../../raeume/trophaeenzimmer.ts';
 
   let { szene, blick, sicht, aktiv }: EinlageProps = $props();
 
@@ -137,11 +137,11 @@
         moebel: `wandplatz-${platz + 1}`, frei: st === null,
       });
     });
-    const rg = rahmenGroesse();
+    const salon = salonPlaetze(v, z.rahmen);
     z.rahmen.forEach((e, platz) => {
-      const a = v.anker[`rahmen-${platz + 1}`];
-      if (!a) return;
-      liste.push({ ablage: { art: 'rahmen', platz }, x0: a.x - rg.b / 2, x1: a.x + rg.b / 2, y0: a.y - rg.h, y1: a.y, moebel: 'schubladenschrank', frei: e === null });
+      const p = salon.get(platz);
+      if (!p) return;
+      liste.push({ ablage: { art: 'rahmen', platz }, x0: p.x - p.b / 2, x1: p.x + p.b / 2, y0: p.y - p.h, y1: p.y, moebel: 'schubladenschrank', frei: e === null });
     });
     return liste;
   });
@@ -171,11 +171,11 @@
       const b = Math.max(m.b, 44), h = Math.max(m.h, 44);
       liste.push({ quelle: { art: 'stueck', schluessel: st.schluessel }, x0: f.x - b / 2, x1: f.x + b / 2, y0: f.y - h, y1: f.y + 4, text: stueckText(st) });
     }
-    const rg = rahmenGroesse();
+    const salon = salonPlaetze(v, z.rahmen);
     z.rahmen.forEach((e, platz) => {
-      const a = v.anker[`rahmen-${platz + 1}`];
-      if (!e || !a) return;
-      liste.push({ quelle: { art: 'erinnerung', schluessel: e.schluessel }, x0: a.x - rg.b / 2, x1: a.x + rg.b / 2, y0: a.y - rg.h, y1: a.y, text: `${e.artName}: ${e.titel}` });
+      const p = salon.get(platz);
+      if (!e || !p) return;
+      liste.push({ quelle: { art: 'erinnerung', schluessel: e.schluessel }, x0: p.x - p.b / 2, x1: p.x + p.b / 2, y0: p.y - p.h, y1: p.y, text: `${e.artName}: ${e.titel}` });
     });
     return liste;
   });

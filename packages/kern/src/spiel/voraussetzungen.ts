@@ -3,7 +3,7 @@
  * Eigenes Modul, damit Ausflug, Proben und Abenteuerbuch sie gleich lesen, ohne einander zu kennen.
  */
 import { ABENTEUER_TEXTE, GEGENSTAENDE, type GegenstandId } from './daten/abenteuer.ts';
-import type { AusflugSzeneDef, AusflugVoraussetzung, AusflugWahlDef } from './daten/ausfluege.ts';
+import type { AusflugSzeneDef, AusflugVoraussetzung, AusflugWahlDef, SzenenTextFassung } from './daten/ausfluege.ts';
 import { geloesteBannstuecke } from './fundstuecke.ts';
 import { JAHRESZEIT_NAMEN, kalender } from './grundlagen.ts';
 import type { Ausflugsstand, Spielstand } from './typen.ts';
@@ -89,9 +89,19 @@ export function wahlErscheint(w: AusflugWahlDef, a: Ausflugsstand, lage?: Lage):
   return (w.voraussetzungen ?? []).every((v) => VORAUSSETZUNG_ROLLE[v.art] === 'ausruestung' || voraussetzungErfuellt(v, a, lage));
 }
 
+/** Die Fassung der Szene in dieser Lage: die erste passende aus `textJe`, sonst `null` (es gilt die Grundfassung). */
+function szenenFassung(def: AusflugSzeneDef, a: Ausflugsstand, lage?: Lage): SzenenTextFassung | null {
+  return def.textJe?.find((f) => alleErfuellt(f.wenn, a, lage)) ?? null;
+}
+
 /** Der Szenentext in dieser Lage: die erste passende Fassung (`textJe`), sonst `text`. */
 export function szenenText(def: AusflugSzeneDef, a: Ausflugsstand, lage?: Lage): string {
-  return def.textJe?.find((f) => alleErfuellt(f.wenn, a, lage))?.text ?? def.text;
+  return szenenFassung(def, a, lage)?.text ?? def.text;
+}
+
+/** Schlüssel des Szenenbilds in dieser Lage: das Bild der passenden Fassung (`SzenenTextFassung.bild`), sonst die Szene. */
+export function szenenBild(def: AusflugSzeneDef, a: Ausflugsstand, lage?: Lage): string {
+  return szenenFassung(def, a, lage)?.bild ?? def.id;
 }
 
 /**

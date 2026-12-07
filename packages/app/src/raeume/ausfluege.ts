@@ -179,19 +179,22 @@ export function ausflugSzeneDrache(szeneId: string): SzenenDrache {
 }
 
 /**
- * Vorläufige Ersatzbilder für neue Szenen, die noch kein eigenes Szenenbild haben (Szene → Szene).
- * Ein Eintrag wird gelöscht, sobald `ausfluege/<szene-id>` im Manifest steht (geprüft in `test/abenteuer.test.ts`).
+ * Vorläufige Ersatzbilder für neue Szenen oder Bildfassungen (`SzenenTextFassung.bild`), die noch kein eigenes
+ * Szenenbild haben (Bildschlüssel → vorhandenes Bild). Ein Eintrag wird gelöscht, sobald `ausfluege/<schlüssel>` im
+ * Manifest steht (geprüft in `test/abenteuer.test.ts`; Platzhalter, App-Regel 10).
  */
 export const AUSFLUG_SZENEN_ERSATZBILD: Readonly<Record<string, string>> = {
   // Ausklang nach den Proben mitten in einer Kette (K9): vorhandene Bilder des Ziels
   'horn-scharte-heimweg': 'wolkenkamm-aufstieg',
   'krone-horst': 'wolkenkamm-horst',
   'reiter-burghof': 'ruinen-warme-steine',
+  // Bildfassung nach Grauschwinges Ruhe (K10): Burghof ohne den Fahlen, bis das eigene Bild da ist
+  'glocke-sichtung-ruhe': 'ruinen-warme-steine',
 };
 
 /**
- * Manifest-Schlüssel des Szenenbilds für eine Ausflugsszene, sonst ihr vorläufiges Ersatzbild, sonst Bild des Ziels,
- * sonst `null`.
+ * Manifest-Schlüssel des Szenenbilds für eine Ausflugsszene bzw. Bildfassung (`AusflugSzene.bild`), sonst ihr
+ * vorläufiges Ersatzbild, sonst Bild des Ziels, sonst `null`.
  */
 export function ausflugSzeneBild(szeneId: string, zielId?: AusflugszielId): BildId | null {
   const eigen = `ausfluege/${szeneId}`;

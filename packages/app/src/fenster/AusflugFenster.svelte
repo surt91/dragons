@@ -94,7 +94,7 @@
   const allein = $derived(probenAufgaben.map(einschaetzungVon));
   const bannGeloest = $derived(geloesteBannstuecke(s));
   /** Szenenbild (ADR 0032): 3:2-Kulisse mit passender Drachendarstellung (`ganz` | `nah` | `ohne`); `null`, solange die Szene noch keines hat. */
-  const szenenbild = $derived(szene ? ausflugSzeneBild(szene.szeneId, szene.ziel.id) : null);
+  const szenenbild = $derived(szene ? ausflugSzeneBild(szene.bild, szene.ziel.id) : null);
   const szenenDrache = $derived(szene ? ausflugSzeneDrache(szene.szeneId) : 'ganz');
   /** Wiederkehrende Gesprächspersonen in Ausflugsszenen, die ihr eigenes Porträt tragen (Daten statt Fallunterscheidung). */
   const SZENEN_PORTRAET: Readonly<Record<string, { readonly bild: string; readonly name: string; readonly rolle: string }>> = {

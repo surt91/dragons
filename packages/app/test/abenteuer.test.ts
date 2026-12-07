@@ -241,8 +241,16 @@ describe('Szenenbilder (ADR 0032)', () => {
     expect(ausflugSzeneBild('unbekannte-szene', 'wald')).toBeNull();
   });
 
-  it('Ersatzbilder nur für bestehende Szenen ohne eigenes Bild, mit vorhandenem Bild einer anderen Szene', () => {
-    const ids = new Set(AUSFLUG_SZENEN.map((x) => x.id));
+  it('jede Bildfassung (K10) hat ein eigenes Bild oder ein Ersatzbild', () => {
+    const fassungen = AUSFLUG_SZENEN.flatMap((x) => (x.textJe ?? []).flatMap((f) => (f.bild ? [f.bild] : [])));
+    expect(fassungen).toContain('glocke-sichtung-ruhe');
+    for (const b of fassungen) {
+      expect(ausflugSzeneBild(b), b).toBe(`ausfluege/${AUSFLUG_SZENEN_ERSATZBILD[b] ?? b}`);
+    }
+  });
+
+  it('Ersatzbilder nur für bestehende Szenen oder Bildfassungen ohne eigenes Bild, mit vorhandenem Bild einer anderen Szene', () => {
+    const ids = new Set(AUSFLUG_SZENEN.flatMap((x) => [x.id, ...(x.textJe ?? []).flatMap((f) => (f.bild ? [f.bild] : []))]));
     for (const [szene, ersatz] of Object.entries(AUSFLUG_SZENEN_ERSATZBILD)) {
       expect(ids.has(szene), szene).toBe(true);
       expect(gibtBild(`ausfluege/${szene}`), `${szene} hat ein eigenes Bild: Ersatz löschen`).toBe(false);

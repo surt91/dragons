@@ -4,6 +4,7 @@ import {
   SPIEL_ARTEN, type FundstueckDef, type SpielArt, type Spielstand, ausflugsProbe, beendeWoche,
   besitztFundstueck, fertige, geheGeruechtNach, geloesteBannstuecke, grauschwingeStaerke, grauschwingeZurRuhe,
   kampf, laufenderAusflug, neuesSpiel, pruefeGeruechtNachgehen, trophaeenzimmer, waehleImAusflug,
+  AUSFLUG_SZENEN, szenenBild, szenenText,
 } from '../../src/index.ts';
 import { fuegeTierHinzu, reich } from './hilfen.ts';
 
@@ -226,6 +227,16 @@ describe('Skelettdrachen-Quest (Grauschwinge, ADR 0032, C4 & C12)', () => {
     expect(epilog?.wahl.some((w) => w.text.includes('Holzkugel auf den Sockel') && w.moeglich)).toBe(true);
     const ende = waehleImAusflug(gewonnen!, 1).stand;
     expect(grauschwingeZurRuhe(ende)).toBe(true);
+  });
+
+  it('K10: Die Sichtung zeigt nach Grauschwinges Ruhe Text und Bild ohne den Fahlen', () => {
+    const def = AUSFLUG_SZENEN.find((x) => x.id === 'glocke-sichtung')!;
+    const a = neuesSpiel(1).ausfluege;
+    expect(szenenBild(def, a)).toBe('glocke-sichtung');
+    expect(szenenText(def, a)).toContain('Skelettdrache');
+    const ruht = { ...a, erlebt: { ...a.erlebt, 'gruft-ruhe': { anzahl: 1, ersteWoche: 1, ersterDrache: 'D1', gewaehlt: [0], abgeschlossen: 1 } } };
+    expect(szenenBild(def, ruht)).toBe('glocke-sichtung-ruhe');
+    expect(szenenText(def, ruht)).toContain('Amseln');
   });
 
   it('C12: Stärkekurve über Seeds und alle fünf Arten (inkl. Himmelsdrache): 0 gelöst kaum schaffbar, 6 gelöst gut schaffbar', () => {

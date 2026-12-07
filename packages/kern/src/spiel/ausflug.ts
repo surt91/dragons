@@ -39,7 +39,7 @@ import { PROBEN_KULISSEN, type ProbenDisziplin } from './daten/minispiele.ts';
 import { AUSFLUG_SZENEN } from './daten/schatzsuchen.ts';
 import { type ProbenAusfuehrung, type ProbenErgebnis, werteProbeAus } from './abenteuer-probe.ts';
 import {
-  alleErfuellt, fehlendeGegenstaende, fehltText, lageVon, szeneMoeglich, szenenText, voraussetzungErfuellt, wahlErscheint,
+  alleErfuellt, fehlendeGegenstaende, fehltText, lageVon, szeneMoeglich, szenenBild, szenenText, voraussetzungErfuellt, wahlErscheint,
 } from './voraussetzungen.ts';
 import { EIGENHEITEN, EIGENHEIT_WIRKUNG, STIMMUNGEN, TAETIGKEITEN } from './daten/drachenleben.ts';
 import { DISZIPLIN_NAMEN } from './daten/wettbewerb.ts';
@@ -171,6 +171,8 @@ export interface AusflugSzene {
   readonly name: string;
   readonly ziel: { readonly id: AusflugszielId; readonly name: string; readonly reiten: boolean };
   readonly szeneId: string;
+  /** Schlüssel des Szenenbilds in dieser Lage (`szenenBild`): meist `szeneId`, bei einer Fassung mit eigenem Bild dieses. */
+  readonly bild: string;
   readonly titel: string;
   readonly text: string;
   /**
@@ -228,7 +230,7 @@ function szeneAnzeige(stand: Spielstand, d: Drache, def: AusflugSzeneDef, zielId
   const lage = lageVon(stand);
   const geschont = schonungsGrund(stand, d.id) !== null;
   return {
-    drachenId: d.id, name: d.rufname, ziel: { id: ziel.id, name: ziel.name, reiten: ziel.reiten }, szeneId: def.id,
+    drachenId: d.id, name: d.rufname, ziel: { id: ziel.id, name: ziel.name, reiten: ziel.reiten }, szeneId: def.id, bild: szenenBild(def, a, lage),
     titel: fuelleText(def.titel, d), text: fuelleText(szenenText(def, a, lage), d),
     wahl: def.wahl.flatMap((w: AusflugWahlDef, i): AusflugWahl[] => {
       const offen = wahlOffen(stand, d, w);

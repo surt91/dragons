@@ -42,6 +42,7 @@ export const stummeGlocke = {
         {
           wenn: [GRAUSCHWINGE_RUHT],
           text: 'Draußen im Burghof steht dünner Nebel über dem Kopfsteinpflaster. Auf der geborstenen Mauer singen Amseln, doch um die Kapelle bleibt es kalt, als hielte die Glocke den Winter fest.',
+          bild: 'glocke-sichtung-ruhe', // Burghof ohne den Fahlen, Amseln auf der Mauer (K10)
         },
       ],
       amSelbenTag: true,

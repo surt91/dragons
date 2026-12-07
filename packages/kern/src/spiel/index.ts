@@ -174,7 +174,7 @@ export { geruechtSpuren, pruefeGeruechtNachgehen, geheGeruechtNach, type Geruech
 export { geruechtBezuege, geruechtSperre, type GeruechtBezug } from './geruecht-folge.ts';
 export {
   voraussetzungErfuellt, alleErfuellt, fehlendeGegenstandIds, szeneFehlt, szeneMoeglich, ketteErfuellt, VORAUSSETZUNG_ROLLE,
-  wahlErscheint, szenenText, lageVon, type Lage,
+  wahlErscheint, szenenBild, szenenText, lageVon, type Lage,
 } from './voraussetzungen.ts';
 export {
   ausflugsProbe, probenSchwierigkeit, schatzkarte, sichereHinweise, quellenName,

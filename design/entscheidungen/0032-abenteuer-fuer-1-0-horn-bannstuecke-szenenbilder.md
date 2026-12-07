@@ -169,3 +169,7 @@ Entschieden vom Auftraggeber (2026-12-02): Der eigene Drache erscheint in `Szene
 ## Nachtrag 2026-12-07: Abschnitt der Halle
 
 Der Nachtrag oben nennt den fünften Abschnitt des Trophäenzimmers `halle` (statt `nische`). Gebaut ist stattdessen der Abschnitt `waechtertuer`, sichtbar ab dem ersten gefundenen Bannstück, und ein eigener Raum `waechterhalle`. Es gilt der Code; Konzept und Raumkatalog folgen ihm (K11b).
+
+## Nachtrag 2026-12-07: Bild je Fassung einer Szene (K10)
+
+Eine Szene hat ein Bild; passt es nach einer Wendung der Geschichte nicht mehr zum Text, darf die Textfassung (`textJe`) ein eigenes Bild nennen (`SzenenTextFassung.bild`). Der Kern gibt den Schlüssel als `AusflugSzene.bild` heraus (`szenenBild`), die App zeigt ihn wie ein Szenenbild, bis zur Lieferung mit einem Ersatzbild (`AUSFLUG_SZENEN_ERSATZBILD`). Erster Fall: `glocke-sichtung` nach Grauschwinges Ruhe (`glocke-sichtung-ruhe`, Burghof ohne den Fahlen). Die Drachen-Darstellung (`ganz` | `nah` | `ohne`) und Erinnerungen bleiben an der Szene.

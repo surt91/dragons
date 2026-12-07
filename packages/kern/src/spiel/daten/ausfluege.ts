@@ -295,7 +295,8 @@ export interface AusflugSzeneDef {
   readonly text: string;
   /**
    * Andere Fassungen des Szenentexts je Lage (C12, z. B. die Gruft vor den Bannstücken): Die erste, deren
-   * Voraussetzungen erfüllt sind, ersetzt `text`; keine passt, gilt `text`. Bild und Wahlen bleiben dieselben.
+   * Voraussetzungen erfüllt sind, ersetzt `text`; keine passt, gilt `text`. Die Wahlen bleiben dieselben; das Bild
+   * auch, außer die Fassung nennt ein eigenes (`SzenenTextFassung.bild`, K10).
    */
   readonly textJe?: readonly SzenenTextFassung[];
   /** Passende Drachen erleben die Szene öfter (Gewicht `AUSFLUG.passendGewicht` je Treffer). */
@@ -321,6 +322,11 @@ export interface AusflugSzeneDef {
 export interface SzenenTextFassung {
   readonly wenn: readonly AusflugVoraussetzung[];
   readonly text: string;
+  /**
+   * Eigenes Szenenbild dieser Fassung (Schlüssel unter `ausfluege/`), wenn das Bild der Szene nicht mehr zum Text passt
+   * (K10: der Burghof ohne den Fahlen); fehlt = Bild der Szene.
+   */
+  readonly bild?: string;
 }
 
 const S = (d: AusflugSzeneDef): AusflugSzeneDef => d;

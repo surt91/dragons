@@ -6,8 +6,9 @@
 <script lang="ts">
   import type { Snippet } from 'svelte';
   import Requisite from '../buehne/Requisite.svelte';
-  import { gibtBild } from '../raeume/bilder.ts';
+  import { bild as bildEintrag, gibtBild } from '../raeume/bilder.ts';
   import { bildUrl } from '../raeume/bildquellen.ts';
+  import { PORTRAET_RAHMEN, portraetAusschnitt } from '../raeume/portraets.ts';
 
   interface Props {
     name: string;
@@ -23,14 +24,19 @@
   const vorhanden = $derived(bild !== undefined && gibtBild(bild));
   /** Gemalte Porträts füllen den Rahmen; Figurenbilder zeigen nur Kopf und Schultern. */
   const ganz = $derived(bild?.startsWith('portraets/') === true);
+  /** Gemalte Porträts: Ausschnitt je Porträt, Kopf ganz im Rahmen (raeume/portraets.ts). */
+  const lage = $derived(vorhanden && ganz && bild ? portraetAusschnitt(bild, bildEintrag(bild)) : undefined);
+  const prozent = (x: number): string => `${(x * 100).toFixed(2)}%`;
 </script>
 
-<figure class="portraet">
+<figure class="portraet" data-portraet={bild ?? ''}>
   <div class="passepartout">
   <span class="ecke ol" aria-hidden="true"></span><span class="ecke or" aria-hidden="true"></span><span class="ecke ul" aria-hidden="true"></span><span class="ecke ur" aria-hidden="true"></span>
-  <div class="portraet-rahmen" class:platzhalter={!vorhanden}>
-    {#if vorhanden && bild}
-      <img src={bildUrl(bild)} alt="" class:ganz />
+  <div class="portraet-rahmen" data-portraet-rahmen class:platzhalter={!vorhanden} style:--rahmen-breite="{PORTRAET_RAHMEN.breite}rem" style:--rahmen-hoehe="{PORTRAET_RAHMEN.hoehe}rem">
+    {#if vorhanden && bild && lage}
+      <img src={bildUrl(bild)} alt="" class="ganz" style:width={prozent(lage.breite)} style:left={prozent(lage.links)} style:top={prozent(lage.oben)} />
+    {:else if vorhanden && bild}
+      <img src={bildUrl(bild)} alt="" />
     {:else}
       <div class="silhouette"><Requisite requisit={{ typ: 'figur', name: '', farbe }} b={120} h={250} /></div>
       <span class="ph">Porträt folgt</span>
@@ -58,8 +64,8 @@
   }
   .portraet-rahmen {
     position: relative;
-    width: 9.2rem;
-    height: 11.2rem;
+    width: var(--rahmen-breite);
+    height: var(--rahmen-hoehe);
     overflow: hidden;
     background: radial-gradient(ellipse at 50% 35%, #f3e7c8, #dcc79a 80%);
     box-shadow: inset 0 0 0 1px rgb(42 31 22 / 0.7);
@@ -84,10 +90,7 @@
     transform: translateX(-50%);
   }
   img.ganz {
-    left: 0;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
+    height: auto;
     transform: none;
   }
   .silhouette {

@@ -4,6 +4,7 @@
  */
 declare module 'node:fs' {
   export function readFileSync(pfad: string, kodierung: 'utf8'): string;
+  export function readFileSync(pfad: string, kodierung: 'base64'): string;
   export function writeFileSync(pfad: string, inhalt: string): void;
   export function mkdirSync(pfad: string, optionen?: { readonly recursive?: boolean }): void;
 }

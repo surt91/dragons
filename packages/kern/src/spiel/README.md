@@ -480,7 +480,7 @@ Festtage sind keine Entscheidung im Sinne dieser Liste (siehe `naechsterFesttag`
 `pinnwand(stand) → { eintraege, gruppen, imRaum, neu }`: reine Abfrage über alles, was gerade läuft. Je Art (`PinnwandArt`) genau eine Quelle (`QUELLEN`, vollständig); Gruppe, Zettelform und Grunddringlichkeit stehen in `PINNWAND_ART`, die Stellgrößen in `PINNWAND`, die Texte in `PINNWAND_TEXTE` und `AUSSCHNITT_TEXTE`.
 
 - **Einträge** mit Art, Gruppe, Form, Schlüssel und Signatur, Dringlichkeit (Grundwert plus `fristBonus` je Woche, die eine Frist näher rückt), Titel, Zeilen und Ziel (`PinnwandZiel`: Abenteuerbuch, Steckbrief, Anschlagbrett, Lehrauftrag, Ei, Brief, Dossier). Dringendste zuerst; `gruppen` in fester Reihenfolge, nie leer; `imRaum` sind die ersten `PINNWAND.imRaum`.
-- **Aufträge** (`auftrag`) haben noch keine Quelle: Anschlussstelle für den Block „Markt und Aufträge“.
+- **Aufträge** (`auftrag`): angenommene Lieferaufträge mit Frist und dem Vermerk, ob ein passender Drache bereitsteht (`angenommeneLieferauftraege`, `passendeDrachenFuerAuftrag`); Ziel ist der Brief.
 - **Zeitungsausschnitte** `zeitungsausschnitte(stand)`: Sieg eines Aushängeschilds in einer Veranstaltung (aus der eigenen Rangliste, sonst aus `gegnerfeld` allein), Abschied nach dem letzten Festtag, Vorstellung des Nachfolgers zu Jahresbeginn – nur von Rivalen, denen das Gestüt begegnet ist (`rivaleBegegnet`, dieselbe Regel wie für die Briefe), je `PINNWAND.ausschnittWochen` lang. Kein Zufallszug.
 - **Neu:** `stand.pinnwand.gesehen` (optional; fehlt es, ist alles neu) merkt Schlüssel → Signatur der zuletzt gezeigten Einträge. `sehePinnwandAn(stand)` ersetzt die Merkliste ganz durch die heutigen Einträge; sie ist also nie länger als die Pinnwand.
 
@@ -678,12 +678,22 @@ Sperrgründe: `TROPHAEENZIMMER_GRUENDE`; Aktionen werfen `Spielfehler` `trophaee
 | `ehrung` | Jahreswertung der Gestüte; nur die eigene Ehrung, die Ranglisten liefert `jahreswertung` | je Ehrung Preisgeld und Ruf |
 | `abschied` | Abschied eines Drachen (bei Haltern nur eingetragene, Absender der Halter) | Porträt, freier Schwerpunkt bzw. freier Platz im Zuchtbuch |
 | `mitteilung` | Willkommensbrief | – |
+| `auftrag` | Lieferauftrag eines Kunden (`auftragId`, ADR 0035); Darstellung über `auftragInfo` | Lohn bei Lieferung |
+| `deckanfrage` | Deckanfrage eines Nachbargestüts für ein eigenes Männchen (`deckanfrageId`); Darstellung über `deckanfrageInfo` | Deckgebühr, eine Woche abwesend |
 
 **Ton (`ton?: BriefTon`, `'amtlich' | 'alltag'`; [Texte und Hilfen](../../../../design/oberflaeche/texte-und-hilfen.md#ton-der-briefe)):** Sehr offizielle Briefe siezen und sind gehoben formuliert (`amtlich`, Grußformel `AMTLICHER_GRUSS`). Alltägliche Post duzt schlicht und freundlich (`alltag`). In keinem Brief steht Umgangssprache. Der Ton je Briefart steht **nur** in `BRIEF_TON` (`daten/post.ts`); jeder neue Brief bekommt ihn beim Schreiben, `BriefEntwurf` hat kein Feld dafür. Briefe ohne Feld gelten als `alltag` (`briefTon(brief)`). Die Zeilen in `folgen` sind Zustände ohne Anrede. Absender: `ABSENDER`.
 
 **Textregeln (ADR 0016, [Texte und Hilfen](../../../../design/oberflaeche/texte-und-hilfen.md)):** Der Kern liefert Zustände, Gründe, Beschriftungen und Erzählung, aber keine Regel-Erklärungen – die stehen im Erklär-Katalog der App. Briefe, Halt-Texte, Gründe, Beschreibungen und Ausflugsszenen sind kurz; die Grenzen und die Ton-Regeln hält `test/spiel/texte.test.ts` fest. Anrede „du“, in Briefen nach ihrem Ton; feste Begriffe aus „Texte und Hilfen“.
 
 `markiereGelesen(stand, briefId)`, `markiereAlleGelesen(stand)`, `ungelesenePost(stand)` (Höhe des Poststapels, Zahl am Postsymbol).
+
+## Lieferaufträge und Deckanfragen (ADR 0035, `auftraege.ts`)
+
+Regeln und Texte in `daten/auftraege.ts` (`AUFTRAG_REGELN`, `DECKANFRAGE_REGELN`, `AUFTRAGGEBER`, `DECK_ANFRAGER`, `AUFTRAG_ANDENKEN`, `AUFTRAG_TEXTE`). Stand im optionalen `Spielstand.auftraege` (fehlt es, gilt `KEINE_AUFTRAEGE`); neue Briefe und Anfragen würfelt `auftraegeImWochenwechsel` aus eigenen benannten Zufallsströmen.
+
+- **Lieferaufträge:** wünschen eine Art (optional) und sichtbare Merkmale, geprüft über das Aussehen (`erfuelltAuftrag`, `erfuelltWunsch`); keine Leistungsaufträge. `nehmeAuftragAn` / `pruefeAuftragAnnehmen`, `lehneAuftragAb`, `gebeAuftragAuf`, `liefereAuftrag` / `pruefeAuftragLiefern`. Lohn aus Gold, Ruf und oft einer Dreingabe (Andenken, seltenes Ei, Deckrecht, fehlender Gegenstand; `dreingabeText`, `auftragLohnText`).
+- **Deckanfragen:** für ein zuchtreifes eigenes Männchen (`berechneDeckgebuehr`); `nehmeDeckanfrageAn` / `pruefeDeckanfrageAnnehmen`, `lehneDeckanfrageAb`. Die Abwesenheit läuft über `unterwegs.ts`, so greifen alle Prüfungen auf „unterwegs“.
+- **Freie Deckrechte:** Solange `deckrechteVon(stand) > 0`, kostet ein Deckrüde des Verbands nichts; verbraucht wird das Recht erst beim Gelege (`verbraucheDeckrecht`).
 
 ## Markt, Labor, Personal
 

@@ -17,7 +17,7 @@ Grundsatz: **Leistung statt Masse.** Mit 3–8 Drachen verdient man sein Geld du
   | Jungtier aus der Kinderstube an einen Halter | etwa 80 % des Händlerpreises | Ruf +1; bleibt als Nachzucht sichtbar und eintragbar |
   | Jungtier beim Händler | voller Händlerpreis | verschwindet aus der Linie |
 
-- **Aufträge** von NPCs.
+- **Lieferaufträge und Deckanfragen** per Brief (siehe [Aufträge](#aufträge)).
 - **Ausflugsfunde** (Kräuter, seltenes Futter; Hortschätze nur gegen den Willen des Drachen).
 - Später: Überschüsse der Futterproduktion.
 
@@ -58,12 +58,10 @@ Ohne Grenzen und Senken explodieren Drachenzahl und Kontostand, und es gäbe kei
 
 ## Aufträge
 
-Konkrete Zuchtziele mit Belohnung, z. B.:
-- „Die Feuerwehr von Kaltfurt sucht einen Frostdrachen mit hoher Ausdauer.“
-- „Die Gräfin wünscht einen weißen Drachen zur Hochzeit.“
-- „Die Postgilde kauft drei Langstreckenflieger mit Ausdauer über 70.“
+Entschieden in [ADR 0035](../entscheidungen/0035-lieferauftraege-und-deckanfragen.md); Regeln und Texte in `packages/kern/src/spiel/daten/auftraege.ts`.
 
-**Gebrauchskreuzungen**: Viele Aufträge verlangen Leistung, nicht Rassereinheit. Hier haben F1-Kreuzungen mit ihrem Vitalitätsbonus ihren legitimen Platz, neben der Reinzucht für Schauen und Rassen.
+- **Lieferaufträge per Brief:** Ein Kunde wünscht sich bis zu einer Frist einen Drachen mit sichtbaren Merkmalen (Farbe, Muster, Hörner, Rücken, Schwanz, Schillern, Geschlecht), oft auch einer Art. Leistungsaufträge („Ausdauer über 70“) gibt es nicht. Lohn: mäßiges Gold, Ruf und oft eine Dreingabe (Andenken fürs Trophäenzimmer, seltenes Ei, freies Deckrecht im Deckkatalog). Angenommene Aufträge hängen an der Pinnwand.
+- **Deckanfragen:** Nachbargestüte fragen per Brief nach einem zuchtreifen eigenen Männchen; Annehmen bringt sofort die Deckgebühr, das Männchen ist eine Woche unterwegs.
 
 ## Rivalen
 

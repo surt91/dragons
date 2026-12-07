@@ -3,8 +3,8 @@
  * dem Abenteuerbuch, Drachen unterwegs, den nächsten Festtag, Lehraufträge, Eier kurz vor dem Schlupf, Briefe, die
  * etwas verlangen, und Zeitungsausschnitte über Rivalen – mit Art, Dringlichkeit, Text und Ziel.
  *
- * - **Quellen:** je Art genau eine (`QUELLEN`, vollständig über `PinnwandArt`). Aufträge haben noch keine Quelle (der
- *   Block „Markt und Aufträge“ füllt sie); eine Gruppe ohne Einträge zeigt die Übersicht nicht.
+ * - **Quellen:** je Art genau eine (`QUELLEN`, vollständig über `PinnwandArt`); angenommene Lieferaufträge kommen aus
+ *   `auftraege.ts` (ADR 0035). Eine Gruppe ohne Einträge zeigt die Übersicht nicht.
  * - **Dringlichkeit:** Grundwert der Art (`PINNWAND_ART`) plus ein Zuschlag, je näher eine Frist rückt. Die Zettel im
  *   Raum sind die ersten `PINNWAND.imRaum` nach Dringlichkeit (`imRaum`).
  * - **Zeitungsausschnitte:** Gewinnt das Aushängeschild eines Rivalen, dem das Gestüt schon begegnet ist, eine
@@ -387,10 +387,7 @@ function ausschnittQuelle(stand: Spielstand): Roh[] {
   }));
 }
 
-/**
- * Je Art die eine Quelle. `auftrag` ist die Anschlussstelle für angenommene Aufträge (Block „Markt und Aufträge“): Bis
- * es sie gibt, liefert sie nichts, und die Gruppe „Aufträge“ erscheint nicht.
- */
+/** Je Art die eine Quelle; `auftrag` zeigt die angenommenen Lieferaufträge (ADR 0035). */
 const QUELLEN = {
   auftrag: auftragQuelle,
   geruecht: (s) => ausDemBuch(s, 'geruecht'),

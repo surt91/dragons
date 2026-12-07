@@ -24,7 +24,7 @@ export const PINNWAND_GRUPPE = {
  * Arten von Einträgen. Jede Art hat genau eine Quelle in `pinnwand.ts` (vollständige Tabelle); eine neue Art ist ein
  * Eintrag hier und eine Quelle dort.
  *
- * - `auftrag`: angenommener Auftrag mit Frist. Anschlussstelle für den Block „Markt und Aufträge“; heute ohne Quelle.
+ * - `auftrag`: angenommener Lieferauftrag mit Frist (ADR 0035).
  * - `geruecht`: eine Schatzsuche, von der das Gestüt nur ein Gerücht kennt.
  * - `schatzsuche`: eine begonnene Schatzsuche mit ihrem nächsten Schritt.
  * - `expedition`: eine bekannte Expedition, die noch niemand versucht hat.

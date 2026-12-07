@@ -7,7 +7,7 @@
   - spiel=schau|rennen|bodenrennen|scheiben|weite|kruege|karte-<Schatzsuche>, drache=<Drachen-Id> oder ref:<ArtId>,
     seed=<Zahl> (Zielschießen: Ziele und Wind aus dem Seed, der Wind nach der Jahreszeit des Spielstands; Karte lesen:
     die Karte der Schatzsuche aus dem Seed wie im Spiel)
-  - Kampf (spiel=kampf-draengen|kampf-flammengang|kampf-baenderjagd): gegner=<Art> (Gegnerart), finte=<0–0,45> (wie oft er
+  - Kampf (spiel=kampf|kampf-ko): gegner=<Art> (Gegnerart), finte=<0–0,45> (wie oft er
     fintet; sonst aus dem Seed), auge=1 (der eigene Drache hat das Ruhige Auge)
   - Karte lesen: hinweise=sicher (nur die Hinweise, die jeder an der Grabungsstelle hat; sonst alle), spuernase=<n>
     (so viele falsche Stellen sind gestrichen). Das Protokoll sagt, ob die Grabung getroffen hätte.

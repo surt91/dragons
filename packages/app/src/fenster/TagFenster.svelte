@@ -1,5 +1,5 @@
 <!--
-  Ergebnis eines besonderen Tags (Ausflug, Technik üben, Schauvorbereitung, Brutpflege): kurze Szene mit Text und
+  Ergebnis eines besonderen Tags (Ausflug, Technik üben): kurze Szene mit Text und
   Wirkungen. Hat der Tag einen Bindungsmoment ausgelöst, führt „Weiter“ zu seiner Szene. Verlangte die Wahl eines
   Ausflugs eine Probe, steht ihr Ausgang darüber (aus dem Kern: gelungen oder nicht, Ergebnis und Schwelle bzw. die
   Grabungsstelle); eine misslungene Probe lässt sich beim nächsten Ausflug dorthin wiederholen. Geht der Ausflug am

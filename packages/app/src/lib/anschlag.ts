@@ -1,7 +1,7 @@
 /**
  * Anschlagbrett aus Sicht der Oberfläche (rein, testbar): Je Liga ein Plakat je Disziplin (`DISZIPLINEN`: Schau, Rennen,
- * Zielschießen). Ein Plakat fasst alle Klassen seiner Disziplin zusammen: an Artklassen-Festtagen je Art eine Schau, beim
- * Rennen das Flug- und das Bodenrennen (ADR 0017); das Zielschießen hat keine Klassen (ADR 0018). Der gewählte Drache
+ * Zielschießen). Ein Plakat fasst alle Klassen seiner Disziplin zusammen: beim Rennen das Flug- und das
+ * Bodenrennen (ADR 0017); Schau (eine je Liga, ADR 0037) und Zielschießen (ADR 0018) haben keine Klassen. Der gewählte Drache
  * bestimmt die Klassen, in denen er starten darf (`veranstaltungenFuer`); darf er in mehreren (Vierbeiner, ADR 0044),
  * wählt der Spieler. Warum er nicht starten kann, sagen `klassenGrund` bzw. `pruefeStart` des Kerns.
  */
@@ -15,7 +15,7 @@ export interface Plakat {
   readonly schluessel: string;
   readonly liga: Liga;
   readonly disziplin: Disziplin;
-  /** Mehr als eine Klasse (Artklassen der Schau, Flug- und Bodenrennen): Der Drache bestimmt, wo er startet. */
+  /** Mehr als eine Klasse (Flug- und Bodenrennen): Der Drache bestimmt, wo er startet. */
   readonly klassen: boolean;
   /** Die Veranstaltungen des Plakats (eine je Klasse). */
   readonly eintraege: readonly AnschlagEintrag[];

@@ -34,7 +34,7 @@
   const tage = $derived(besondereTage(s));
   const aktiv = $derived(d ? belegteTechnikPlaetze(s, d) : 0);
   const auftrag = $derived(lehrauftraege(s).find((a) => a.drachenId === drachenId));
-  /** Abzeichen je Lernart (Übungstechniken tragen keins) und Reihenfolge: Meistertechniken oben in ihrer Gruppe. */
+  /** Abzeichen je Lernart (Kampftechniken aus besonderen Tagen tragen keins) und Reihenfolge: Meistertechniken oben in ihrer Gruppe. */
   const LERNART = {
     uebung: { abzeichen: null, rang: 1 },
     lehrauftrag: { abzeichen: { text: 'Meistertechnik', info: 'meistertechnik' }, rang: 0 },

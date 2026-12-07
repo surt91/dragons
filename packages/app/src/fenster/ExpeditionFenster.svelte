@@ -1,7 +1,7 @@
 <!--
   Planung einer Expedition (design/systeme/abenteuer.md; ADR 0025): Dauer wählen, einen Drachen mit seiner Einschätzung
-  (leicht, machbar, schwer) und seinen Glücksbringern, darunter die Aufschlüsselung für den gewählten Drachen (Werte als
-  Wort, Wesen, Erfahrung, Kundschafterin, Glücksbringer, Dauer, Versuche), die Begleitung mit Stufe, die Ausrüstung des Gestüts (vorhanden oder nicht, was die Werkbank
+  (leicht, machbar, schwer), darunter die Aufschlüsselung für den gewählten Drachen (Werte als
+  Wort, Wesen, Dauer, Versuche), die feste Begleitung (ADR 0037), die Ausrüstung des Gestüts (vorhanden oder nicht, was die Werkbank
   macht), die Kosten. „Aufbrechen“ fragt einmal nach, weil der Drache dann wochenlang fort ist. Ist schon ein Drache
   unterwegs, sagt das Fenster, wohin und bis wann. Alles kommt aus dem Kern (`expeditionsPlanung`, `pruefeExpedition`,
   `brecheAuf`, `unterwegs`). Erreichbar aus dem Abenteuerbuch (Knopf „Planen“ an der Expedition).

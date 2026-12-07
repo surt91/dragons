@@ -72,7 +72,7 @@
   const aktiverKaempfer = $derived(aktiverSeite === 'gegner' ? aufgabe.gegner : aufgabe.eigen);
   const aktiverName = $derived(aktiverSeite === 'gegner' ? gegner.name : drache);
   const andererName = $derived(aktiverSeite === 'gegner' ? drache : gegner.name);
-  /** Lage je Kommando (Kern): wie stark beide sind, mit der Ringregel – was der Ausgang mitbestimmt, ohne die Absicht. */
+  /** Lage je Kommando (Kern): wie stark beide sind – was der Ausgang mitbestimmt, ohne die Absicht. */
   const ringDeko = $derived.by((): RingDeko | null => {
     if (kulisseBild) return null;
     const pool = kampfart === 'ko' ? RING_DEKO_KO : RING_DEKO_BAENDER;

@@ -18,7 +18,7 @@
  * - `lindwurm`: der Stand `zucht` vier Wochen weiter (ADR 0017): eine Lindwurm-Stute vom Händler im Stall, ein neuer
  *   Lindwurm im Händlerangebot, Kriechwyvern aus Wyvern × Lindwurm-Deckrüde (Schlüpfling in der Kinderstube, Geschwister
  *   bei Haltern), ein Lindwurm-Ei in der Eierkiste; am letzten Festtag lief die Stute das Dorf-Bodenrennen gegen
- *   Vierbeiner der Rivalen (Lindwurm-Gäste erst ab der Regionalliga, ADR 0044), heute (Festtag mit Artklassen) ist sie wieder für das Bodenrennen genannt und tritt selbst an
+ *   Vierbeiner der Rivalen (Lindwurm-Gäste erst ab der Regionalliga, ADR 0044), heute ist sie wieder für das Bodenrennen genannt und tritt selbst an
  * - `zielschiessen`: der Stand `ausgebaut` bis zum übernächsten Festtag (ADR 0018): Schießmeister Konrad ist angestellt,
  *   am nächsten Festtag schoss ein Drache selbst geführt im Dorfschießen (Pokal, Jahreswertung, Ergebnis), heute ist er
  *   wieder im Zielschießen genannt und tritt selbst an
@@ -409,7 +409,7 @@ const ruedenDerArt = (s: Spielstand, art: SpielArt) => deckkatalog(s).filter((d)
 /**
  * Der Lindwurm im Spiel (ADR 0017), aus dem Stand `zucht` (Ruf 25, ein Lindwurm im Angebot, ein Lindwurm-Rüde im
  * Deckkatalog): Kauf der Lindwurm-Stute, Wyvern-Stute × Lindwurm-Rüde (Kriechwyvern, ein Ei ins Nest, die übrigen an
- * Halter), Wochen bis zum nächsten Artklassen-Festtag mit frischem Händlerangebot, dann ein Lindwurm-Gelege mit dem
+ * Halter), Wochen bis zu einem späteren Festtag mit frischem Händlerangebot, dann ein Lindwurm-Gelege mit dem
  * Lindwurm-Rüden der neuen Jahreszeit (das Ei bleibt in der Eierkiste).
  */
 function lindwurm(): Demo {
@@ -442,7 +442,7 @@ function lindwurm(): Demo {
   const neuerRued = ruedenDerArt(s, 'lindwurm')[0];
   if (lw && neuerRued) s = gelegeMit(s, lw, neuerRued.id).stand;
   for (const b of s.post.slice(0, -3)) if (!b.gelesen) s = markiereGelesen(s, b.id);
-  // Am Artklassen-Festtag ist die Lindwurm-Stute für das Bodenrennen genannt; der Start wartet aufs Minispiel.
+  // Am Festtag ist die Lindwurm-Stute für das Bodenrennen genannt; der Start wartet aufs Minispiel.
   if (lw) s = selbstStart(s, lw, 'rennen');
   return { stand: s, bericht };
 }

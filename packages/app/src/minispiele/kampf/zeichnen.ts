@@ -235,7 +235,7 @@ function richterpult(ctx: CanvasRenderingContext2D, b: KampfBild): void {
   ctx.fillRect(PULT.x - PULT.b / 2 + 10, PULT.y - PULT.h + 8, PULT.b - 20, 5);
 }
 
-/** Der Sandring und was die Ringregel hinstellt. */
+/** Der Sandring mit seinen dekorativen Requisiten. */
 function ring(ctx: CanvasRenderingContext2D, b: KampfBild): void {
   const boden = ctx.createLinearGradient(0, BANDE_Y, 0, KAMPF_HOEHE);
   boden.addColorStop(0, '#c9ae7a');

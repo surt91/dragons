@@ -1,6 +1,6 @@
 <!--
   Kampfliga am Anschlagbrett (ADR 0033, ADR 0034): Tabelle und Spielplan des laufenden Jahres in der gewählten Liga.
-  Der Spielplan nennt je Spieltag Festtag, Ringregel und Gegner (mit Aushängeschild und Züchter) und dazwischen das
+  Der Spielplan nennt je Spieltag Festtag und Gegner (mit Aushängeschild und Züchter) und dazwischen das
   Kampfturnier zur Kampfmeisterschaft (`turnierStatusImJahr`).
 -->
 <script lang="ts">

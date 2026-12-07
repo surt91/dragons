@@ -91,7 +91,7 @@ Jedes Gebäude hat bis zu drei Ausbaustufen. Jede Stufe ist **sichtbar** – au�
 | Bruthaus | 2 → 4 → 6 Nester; Thermometer und Feuerbecken ab Stufe 1, Feuchteregler ab Stufe 2; Kinderstube mit einem Platz, ab Stufe 3 mit zwei | exakte Bruttemperatur, Geschlechtsprognose, Kontrolle über die Schlupfrate; Jungtiere wachsen ohne Box auf ([Aufzucht](aufzucht.md#kinderstube)) |
 | Labor | Kammer 6 → Werkstatt 10 → Turmlabor 14 Stellplätze | Platz für Geräte ([Forschung und Wissen](forschung-und-wissen.md)) |
 | Kontor | Stube → Arbeitszimmer → Bibliothek | Pokalschrank, Codex-Regal; Stufe 3 erlaubt mehr gleichzeitige Aufträge; im zweiten Vertical Slice vorerst: Verkäufe +5 % je Stufe |
-| Trainingsplatz | je Disziplin eine Anlage (Präsentationsring, Flugparcours, Schießstand; der Kampfring kommt mit dem Kampf), je 2 Stufen, beim Start nicht gebaut | Stufe 1: schnelleres Plantraining der Disziplin und Übungsläufe ohne Lohn; Stufe 2: Ein Coach lehrt die Meistertechnik. Keine Obergrenze steigt ([ADR 0022](../entscheidungen/0022-trainingsplatz-und-meistertechniken.md)). Preise: `TRAININGSANLAGE` |
+| Trainingsplatz | je Disziplin eine Anlage (Präsentationsring, Flugparcours, Schießstand; der Kampfring kommt mit dem Kampf), je 2 Stufen, beim Start nicht gebaut | Stufe 1: schnelleres Training der Disziplin und Übungsläufe ohne Lohn; Stufe 2: Ein Coach lehrt die Meistertechnik. Keine Obergrenze steigt ([ADR 0022](../entscheidungen/0022-trainingsplatz-und-meistertechniken.md)). Preise: `TRAININGSANLAGE` |
 | Sonnenwiese | 2 → 4 Plätze | Ruheständler und Mentoren |
 | Ahnengalerie | Kapelle → Halle | Porträts verabschiedeter Drachen, Vermächtnis-Boni |
 | Personalhaus | Kammer → Gesindehaus | mehr Personal; zurückgestellt ([ADR 0022](../entscheidungen/0022-trainingsplatz-und-meistertechniken.md)) |
@@ -102,7 +102,7 @@ Jedes Gebäude hat bis zu drei Ausbaustufen. Jede Stufe ist **sichtbar** – au�
 
 | Rolle | Aufgabe |
 |---|---|
-| Pfleger | führen Futterplan und Wochenprogramm aus; nötig ab etwa 5 Drachen (bis dahin reicht der Stallbursche); halten die Bindung auf dem Sockel „Vertraut“ |
+| Pfleger | führen Futterplan und Training aus; nötig ab etwa 5 Drachen (bis dahin reicht der Stallbursche); halten die Bindung auf dem Sockel „Vertraut“ |
 | Coaches | trainieren in ihrer Disziplin, führen alle Starts, die der Züchter nicht selbst führt, und lehren an der ausgebauten Anlage ihre Meistertechnik ([ADR 0022](../entscheidungen/0022-trainingsplatz-und-meistertechniken.md)); ein günstiger Stallbursche ist von Anfang an da. Personal lohnt sich ab dem zweiten Starter: Die Gehälter werden so eingestellt, dass sich ein Coach der Stufe 3 mit zwei regelmäßigen Startern trägt ([ADR 0014](../entscheidungen/0014-ein-selbst-gefuehrter-start-je-veranstaltung.md), [Wettbewerbe](wettbewerbe.md#selbst-führen-oder-personal)) |
 | Wissenschaftler | Informationen und Analysen ([Forschung und Wissen](forschung-und-wissen.md)) |
 | Expeditionsleiter | Wildfänge |

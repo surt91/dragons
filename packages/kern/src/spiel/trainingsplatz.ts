@@ -3,7 +3,7 @@
  * Lehraufträge der Coaches.
  *
  * - **Anlagen** sind Gebäude (`GEBAEUDE`, Stufe 0 = nicht gebaut). Welche zu welcher Disziplin gehört, steht in
- *   `ANLAGE_DER_DISZIPLIN`. Stufe 1 beschleunigt das Plantraining der Disziplin (`anlagenTrainingsFaktor`, im
+ *   `ANLAGE_DER_DISZIPLIN`. Stufe 1 beschleunigt das Training der Disziplin (`anlagenTrainingsFaktor`, im
  *   Wochenlauf), Stufe 2 beschleunigt es stärker (ADR 0037) und erlaubt Lehraufträge für ihre Meistertechnik.
  * - **Übungslauf:** reine Abfrage. Sie liefert für einen Drachen und eine Strecke, Bahn bzw. einen Übungskampf die Aufgabe des Minispiels
  *   mit seinem Bezug, ohne Gegnerfeld (im Übungskampf gegen einen zweiten eigenen Drachen), ohne Start und ohne Änderung am Stand – kein Lohn, kein verbrauchter Tag, keine
@@ -58,7 +58,7 @@ export interface AnlagenInfo {
   /** 0: nicht gebaut. */
   readonly stufe: number;
   readonly hoechsteStufe: number;
-  /** Faktor auf das Plantraining der Disziplinen (1 ohne Anlage). */
+  /** Faktor auf das Training der Disziplinen (1 ohne Anlage). */
   readonly trainingsFaktor: number;
   /** Ab dieser Stufe lehrt ein Coach hier Meistertechniken. */
   readonly meisterAbStufe: number;
@@ -104,7 +104,7 @@ function anlagenName(anlage: AnlageId, stufe: number): string {
   return GEBAEUDE[anlage].stufen[Math.max(1, stufe) - 1]?.name ?? GEBAEUDE[anlage].name;
 }
 
-// ---------------------------------------------------------------- Training nach Plan
+// ---------------------------------------------------------------- Wochentraining
 
 /**
  * Wie ein Drache diese Woche trainiert (Spieltest 10, Punkt 7). Das Training läuft im Wochenlauf (`entwickleDrache`):
@@ -127,7 +127,7 @@ export interface TrainingsZeile {
   readonly grund: string | null;
 }
 
-/** Training nach Plan je Drache im Stall (ohne Ruheständler), in der Reihenfolge des Stalls. */
+/** Wochentraining je Drache im Stall (ohne Ruheständler), in der Reihenfolge des Stalls. */
 export function trainingsstand(stand: Spielstand): TrainingsZeile[] {
   return stallDrachen(stand).sort((a, b) => idNummer(a.id) - idNummer(b.id)).map((d): TrainingsZeile => {
     const phase = lebensphase(d, stand.woche);
@@ -143,7 +143,7 @@ export function trainingsstand(stand: Spielstand): TrainingsZeile[] {
   });
 }
 
-/** Warum ein Drache diese Woche nicht nach Plan trainiert (in der Reihenfolge des Wochenlaufs); sonst `null`. */
+/** Warum ein Drache diese Woche nicht trainiert (in der Reihenfolge des Wochenlaufs); sonst `null`. */
 function trainingsGrund(stand: Spielstand, d: Drache, phase: ReturnType<typeof lebensphase>, disziplin: Disziplin | null): string | null {
   if (disziplin === null) return 'Kein Training gewählt.';
   const anlage = anlagenGrund(stand, disziplin);

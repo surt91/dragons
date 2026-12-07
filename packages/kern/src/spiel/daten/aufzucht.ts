@@ -111,7 +111,7 @@ export const AUFZUCHT = {
   erschoepfungSichtbar: 0.25,
   /** Ab dieser Erschöpfung zeigt der Steckbrief „erschöpft“. */
   erschoepfungHoch: 0.55,
-  /** Das Personal lässt das Plantraining ruhen, wenn die Woche den Drachen auf diese Erschöpfung brächte. */
+  /** Das Personal lässt das Training ruhen, wenn die Woche den Drachen auf diese Erschöpfung brächte. */
   planPauseAb: 0.6,
   /** Ab dieser Erschöpfung gilt Übertraining. */
   uebertraining: 0.8,

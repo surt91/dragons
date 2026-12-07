@@ -75,7 +75,7 @@ export interface GebaeudeDef {
 }
 
 /**
- * Trainingsplatz (ADR 0022): je Disziplin eine Anlage in zwei Stufen. Stufe 1 beschleunigt das Plantraining dieser
+ * Trainingsplatz (ADR 0022): je Disziplin eine Anlage in zwei Stufen. Stufe 1 beschleunigt das Training dieser
  * Disziplin mäßig, Stufe 2 erlaubt dazu, dass ein Coach der Disziplin ihre Meistertechnik lehrt (`TECHNIKEN`, Lernweg
  * `lehrauftrag`). Keine Anlage hebt eine Obergrenze: Das Potenzial setzen die Gene. Vorläufige Werte, an den übrigen
  * Gebäuden orientiert; die Abstimmung wartet auf den Spieltest.
@@ -83,7 +83,7 @@ export interface GebaeudeDef {
 export const TRAININGSANLAGE = {
   /** Baupreis der Stufen 1 und 2 (je Anlage). */
   preise: [600, 1500] as readonly [number, number],
-  /** Faktor auf das Plantraining der Disziplin je Stufe (0, 1, 2; ADR 0037: Stufe 2 spürbar stärker). */
+  /** Faktor auf das Training der Disziplin je Stufe (0, 1, 2; ADR 0037: Stufe 2 spürbar stärker). */
   trainingsFaktor: [1, 1.1, 1.25] as readonly [number, number, number],
 } as const;
 
@@ -249,7 +249,7 @@ export interface FachgebietDef {
 
 /** Dauerhafte Vorteile anwesender Wissenschaftler neben den Laborgeräten (ADR 0037; eine Wahrheit). */
 export const WISSENSCHAFTLER_BONUS = {
-  /** Talentspäher: beschleunigt das Plantraining aller Drachen (+10 %). */
+  /** Talentspäher: beschleunigt das Training aller Drachen (+10 %). */
   talentspaeherTraining: 1.1,
   /** Tierärztin: beschleunigt die wöchentliche Erholung (+25 %); Schonungskürzung steht in `BLESSUR.tieraerztinKuerzung`. */
   tieraerztinErholung: 1.25,

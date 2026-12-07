@@ -4,8 +4,8 @@
  *   Training darüber hinaus bis 1; je näher am Potenzial, desto langsamer. Intelligenz = Lernrate.
  * - Futterpläne liefern Nährstoffe; Mangel bremst, im kritischen Wachstumsfenster
  *   (Schlüpfling, Jungdrache) sinkt die Endgröße dauerhaft. Überschuss macht dick.
- * - Training nach Plan (Wochenprogramm durch Personal) bringt auch etwas Erfahrung. Ein eigenes „Selbst trainieren“
- *   als Schwerpunkt gibt es seit ADR 0037 nicht mehr.
+ * - Training in der gewählten Disziplin (`Drache.training`, ADR 0039; durch Personal) bringt auch etwas Erfahrung.
+ *   Ein eigenes „Selbst trainieren“ als Schwerpunkt gibt es seit ADR 0037 nicht mehr.
  */
 import type { Phaenotyp } from '../genetik/phaenotyp.ts';
 import { AUFNAHME, AUFZUCHT, BEDARF, FUTTER, NAEHRSTOFF_JE_ATTRIBUT, TRAINING } from './daten/aufzucht.ts';
@@ -80,12 +80,12 @@ export interface EntwicklungsOptionen {
   readonly glanzBonus?: number;
   /** Wöchentlicher Präsentations-Bonus (z. B. Farbkundler); Standard 0. */
   readonly praesentationBonus?: number;
-  /** Kein Training nach Plan (z. B. Ruhestand). */
+  /** Kein Wochentraining (z. B. Ruhestand). */
   readonly ohneTraining?: boolean;
 }
 
 /**
- * Legt das Personal diese Woche eine Ruhewoche ein? Es pausiert das Training nach Plan, bevor eine weitere
+ * Legt das Personal diese Woche eine Ruhewoche ein? Es pausiert das Wochentraining, bevor eine weitere
  * Trainingswoche den Drachen erschöpfen würde (`AUFZUCHT.planPauseAb`).
  */
 export function istRuhewoche(erschoepfung: number, erschoepfungsFaktor: number): boolean {

@@ -119,7 +119,7 @@ Ein neues Spiel beginnt mit der Gründungsurkunde (`neuesSpiel` mit `kuerzel`, `
 - **Probe:** `werkzeuge/gruenderpaare.ts` und `langzeit-probe.ts --gruendung werkstatt:<grad>:<profil>` bzw. `markt:<grad>`.
 ### Trainingsplatz (ADR 0022)
 
-Je Disziplin eine **Anlage** (`ANLAGEN`: Präsentationsring, Flugparcours, Schießstand) in zwei Stufen, beim Spielstart nicht gebaut; gebaut wird wie jedes Gebäude (`baueAus`, Preise in `TRAININGSANLAGE`). Welche Anlage zu welcher Disziplin gehört, steht vollständig in `ANLAGE_DER_DISZIPLIN`; Flug- und Bodenrennen teilen sich den Flugparcours. Stufe 1 beschleunigt das **Plantraining** der Disziplin (`anlagenTrainingsFaktor`, im Wochenlauf neben Coach, Eigenheiten und Mentoren), Stufe 2 beschleunigt es stärker (`TRAININGSANLAGE.trainingsFaktor`, ADR 0037) und erlaubt **Lehraufträge** für die Meistertechnik. Keine Anlage hebt eine Obergrenze. Training ohne Anlage geht wie zuvor.
+Je Disziplin eine **Anlage** (`ANLAGEN`: Präsentationsring, Flugparcours, Schießstand) in zwei Stufen, beim Spielstart nicht gebaut; gebaut wird wie jedes Gebäude (`baueAus`, Preise in `TRAININGSANLAGE`). Welche Anlage zu welcher Disziplin gehört, steht vollständig in `ANLAGE_DER_DISZIPLIN`; Flug- und Bodenrennen teilen sich den Flugparcours. Stufe 1 beschleunigt das **Training** der Disziplin (`anlagenTrainingsFaktor`, im Wochenlauf neben Coach, Eigenheiten und Mentoren), Stufe 2 beschleunigt es stärker (`TRAININGSANLAGE.trainingsFaktor`, ADR 0037) und erlaubt **Lehraufträge** für die Meistertechnik. Keine Anlage hebt eine Obergrenze. Training ohne Anlage geht wie zuvor.
 
 | Funktion | Zweck | Prüfung |
 |---|---|---|
@@ -189,7 +189,7 @@ Vier Stufen Scheu, Vertraut, Verbunden, Seelenband (`BINDUNGSSTUFEN`: Bereich, V
 
 ### Erfahrung, Lebensbuch, Namen
 
-- Erfahrung je Disziplin 0–100 aus Starts (mit Platzbonus), Training nach Plan und Technik-Tagen, jeweils abnehmend zur Obergrenze (`ERFAHRUNG`). Wirkt auf den Basiswert über `erfahrungsFaktor`.
+- Erfahrung je Disziplin 0–100 aus Starts (mit Platzbonus), Training (`Drache.training`, ADR 0039) und Technik-Tagen, jeweils abnehmend zur Obergrenze (`ERFAHRUNG`). Wirkt auf den Basiswert über `erfahrungsFaktor`.
 - Lebensbuch (`drache.lebensbuch`, in `sichtbareInfo`): Schlupf, Ankunft, Namensgebung, Phasenwechsel, Zuchtreife, Eigenheit/Vorliebe entdeckt, Bindungsstufe, erster Start, Siege, Titel, Nachkommen, Abgabe, Ruhestand, Abschied, Ausflug, Fundstück, Technik.
 - `benenneDrache(stand, id, name)` – Prüfung `pruefeName(stand, id, name)`: Länge und erlaubte Zeichen, kein zweiter gleicher Rufname im Gestüt. Eigene Zucht und Gründer bekommen den Zwingernamen („Funkel vom Aschenhorst“). Erneutes Benennen ist möglich (Lebensbuch: „Heißt jetzt …“).
 
@@ -208,7 +208,7 @@ Je Jahreszeit gibt es `SCHWERPUNKTE_JE_JAHRESZEIT` **Schwerpunkte** und `BESONDE
 
 ### Schwerpunkte
 
-`stand.zuwendung.schwerpunkte`: feste Zahl von Plätzen, je `Schwerpunkt` `{ taetigkeit: 'trainieren' | 'pflegen' | 'spielen', ziel, disziplin? }` oder `null` (frei). Jeder wirkt **jede Woche**, bis der Spieler ihn umstellt (jederzeit; wirkt ab dem Ende dieser Woche). Wirkungen: `TAETIGKEITEN`, `ZUWENDUNG`.
+`stand.zuwendung.schwerpunkte`: feste Zahl von Plätzen, je `Schwerpunkt` `{ taetigkeit: SchwerpunktArt, ziel }` (pflegen oder spielen; ein Schwerpunkt „trainieren“ entfiel mit ADR 0037) oder `null` (frei). Jeder wirkt **jede Woche**, bis der Spieler ihn umstellt (jederzeit; wirkt ab dem Ende dieser Woche). Wirkungen: `TAETIGKEITEN`, `ZUWENDUNG`.
 
 | Tätigkeit | Ziel | Wirkung je Woche |
 |---|---|---|
@@ -538,7 +538,7 @@ Stellwerte: `daten/wettbewerb.ts`, für die Minispiele `daten/minispiele.ts`. De
 - **Wertung** (`WERTUNG.kampf`, Einheit `kampf`): gespeichert bleibt eine Zahl = `KAMPF_PUNKTE.sieg` beim Sieg + Punkte (Bänder, Deutlichkeit, eigene Bänder am Ende); sie misst nur noch die Führung (`kampfFuehrung`) und wird nicht gezeigt (`ergebnisText` sagt „Sieg“). Der **Ausgang** eines Ligakampfs folgt aus den Bändern (`ligaausgangAus`: mehr = Sieg, gleich = Unentschieden) und steht am Ergebnis (`StartErgebnis.ligakampf`, mit dem Gegner); Punkte `KAMPFLIGA.punkte`, Siegprämie `KAMPFLIGA.siegpraemie`. Ein Ligakampf hat **keinen Platz** (`StartErgebnis.platz` fehlt); Ehren liest jeder nur über `ehrenplatz`.
 - **Spielplan** (`kampfliga-plan.ts`): `ligaMitglieder(seed, jahr, liga)` (sieben Rivalen, Strom `kampfliga:<jahr>:<liga>`; `istGesetztImKampf` hält ein Gestüt mit Kampf-Aushängeschild in seiner Liga), `ligaPaarungen(…, runde)` (Kreisverfahren, das eigene Gestüt antwortet immer), `spieltagIndex`. Das Gegnerfeld eines Spieltags sind die sieben Kämpfer der Saison (`kampfliga-kaempfer:<jahr>:<liga>:<id>`), ihre Ergebnisse und Bänder aus den Paarungen (`ligaFeld`, `Gegner.ligakampf`); der Gegner des eigenen Gestüts (`kampfgegnerIndex`, `kampfgegner`) kämpft ohne eigenen Start gegen einen Gastkämpfer. `gegnerImFeld(stand, v)`: Das gespeicherte `StartErgebnis.zweikampf.gegnerErgebnis` ersetzt das des Gegners; solange der eigene Start offen ist, fehlt er.
 - **Anzeige:** `Startvorbereitung.kampfgegner` und `Startaussicht.kampfgegner` (der Gegner laut Spielplan bzw. Viertelfinal-Los), `AnschlagEintrag.kampf` (`KampfAushang` für Liga oder Turnier über `kampfAushang`). Die Startaussicht rechnet ohne die verborgene Tagesform des Gegners; ihre Siegquote zählt Siege nach Bändern.
-- **Blessur** (`blessur.ts`): nach einem Kampf (oder Turnier-Ausscheiden mit Platz > 1) ab mindestens `BLESSUR.abRueckstand` Bändern Rückstand mit `blessurChance` (eigener Strom `blessur:<startId>`); `Drache.blessur = { seit, bis }`, `StartErgebnis.blessurBis`, Lebensbuch `blessur`, Ereignis `blessur`; der Wochenlauf heilt (`heileBlessuren`). Schonung: `schonungsGrund(stand, id)`; `einsatzGrund` = Abwesenheit oder Schonung für Start, Übungslauf und Expedition; Schwerpunkt „trainieren“, Plantraining und Technik üben fragen `schonungsGrund`.
+- **Blessur** (`blessur.ts`): nach einem Kampf (oder Turnier-Ausscheiden mit Platz > 1) ab mindestens `BLESSUR.abRueckstand` Bändern Rückstand mit `blessurChance` (eigener Strom `blessur:<startId>`); `Drache.blessur = { seit, bis }`, `StartErgebnis.blessurBis`, Lebensbuch `blessur`, Ereignis `blessur`; der Wochenlauf heilt (`heileBlessuren`). Schonung: `schonungsGrund(stand, id)`; `einsatzGrund` = Abwesenheit oder Schonung für Start, Übungslauf und Expedition; Wochentraining und Technik üben fragen `schonungsGrund`.
 - **Kampfring, Arenameister, Techniken:** Anlage `kampfring` (vierter Stellplatz), Training `TRAINING.kampf` (Kost `plan-kraft`, ADR 0039), Coach `arenameister-bruno`; Kampftechniken `rammstoss`, `kurzerAtem`, `schweiffinte` (in jedem Kampf, Handhabung: Kraftkosten nach `KAMPF_TECHNIK`) und Meistertechnik `ruhigesAuge` (`Handhabung.ruhigesAuge`), Übungskampf gegen einen zweiten eigenen Drachen (`Uebungsziel.gegnerId`, `uebungsgegner`, `pruefeUebenden`; als Gegner `Kampfgegnerwahl` `eigen`: seine Werte, Techniken, Tagesform, Neigung aus seinem Wesen über `neigungMitWesen`, geführt wie der Gastkämpfer der Liga).
 
 ### Nennen, selbst führen, auswerten

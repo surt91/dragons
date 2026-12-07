@@ -389,7 +389,7 @@ export function anlagenStufe(stand: Spielstand, disziplin: Disziplin): number {
   return gebaeudeStufe(stand, ANLAGE_DER_DISZIPLIN[disziplin]);
 }
 
-/** Faktor der Trainingsanlage auf das Plantraining einer Disziplin (1 ohne Anlage). */
+/** Faktor der Trainingsanlage auf das Training einer Disziplin (1 ohne Anlage). */
 export function anlagenTrainingsFaktor(stand: Spielstand, disziplin: Disziplin): number {
   const f = TRAININGSANLAGE.trainingsFaktor;
   return f[Math.min(anlagenStufe(stand, disziplin), f.length - 1)]!;

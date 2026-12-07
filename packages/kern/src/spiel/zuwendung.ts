@@ -208,7 +208,7 @@ export function eigenheitErschoepfungsFaktor(d: Drache): number {
 }
 
 /**
- * Wertet die Schwerpunkte einer Woche aus (am Wochenende, vor Fütterung und Training nach Plan): jeder wie früher
+ * Wertet die Schwerpunkte einer Woche aus (am Wochenende, vor Fütterung und Wochentraining): jeder wie früher
  * ein Tagewerk. Schwerpunkte, deren Ziel gerade nicht passt (z. B. noch zu jung), wirken nicht. Stimmungspunkte aus
  * besonderen Tagen dieser Woche zählen als Zuwendung mit. Liefert den neuen Stand, Ereignisse und die Zuwendung je Drache.
  */

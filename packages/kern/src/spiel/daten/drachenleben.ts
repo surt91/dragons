@@ -162,7 +162,7 @@ export const ZUWENDUNG = {
   wettbewerbBeobachtung: 0.5,
 } as const;
 
-/** Training nach Plan: Wirkung des Coaches der Disziplin (Stallbursche Skill 0 = 1). */
+/** Wochentraining: Wirkung des Coaches der Disziplin (Stallbursche Skill 0 = 1). */
 export const COACH_TRAINING_JE_SKILL = 0.03;
 
 // ---------------------------------------------------------------- Eigenheiten

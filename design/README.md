@@ -58,6 +58,7 @@ Nachschlagen nach Frage statt nach Dokument. Hier stehen nur Orte, keine Zahlen.
 | Welche Bilder das Spiel ausliefert (auch Platzhalter) | `packages/app/src/raeume/bilder/manifest.json` |
 | Malvorgaben einzelner Räume | [grafik/bildlisten-trophaeenzimmer-kontor.md](grafik/bildlisten-trophaeenzimmer-kontor.md) |
 | Prompts für Nano Banana | [grafik/nano-banana-prompts-1-0.md](grafik/nano-banana-prompts-1-0.md) |
+| Offene Bildaufträge für Nano Banana (Prompt, Format, Nachbearbeitung, Einbau) | [bildauftraege-nano-banana.md](bildauftraege-nano-banana.md) |
 | Stil-Festlegungen (Papiertheater) | [grafik/papiertheater-umsetzung.md](grafik/papiertheater-umsetzung.md) |
 | Bilder erzeugen, Rechenserver | Skill `rechenserver` (`.agents/skills/`), [werkzeuge/README.md](../werkzeuge/README.md) |
 | Hochauflösende Originale und Rohbilder (nicht in Git) | `input/`, `werkzeuge/raeume/roh/` |

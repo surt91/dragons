@@ -21,6 +21,7 @@ python3 -I werkzeuge/raeume/raeume.py                         # export/<raum>.js
 python3 -I werkzeuge/raeume/probebild.py [szene …]            # probebilder/<szene>.jpg
 python3 -I werkzeuge/raeume/pruefen.py                         # Pflicht: Worst Case + Überlappungsbericht
 python3 -I werkzeuge/raeume/pruefen.py --farbigkeit           # Pflicht nach jedem Raumbild: Sättigung in der gemeinsamen Spanne
+python3 -I werkzeuge/raeume/upscale_2x.py [muster …]          # 2×-Hintergründe (`<schlüssel>@2x.webp`, Manifest-Feld `zweiX`)
 python3 -I werkzeuge/raeume/app_liefern.py --nur=praefix,…    # in die App: packages/app/src/raeume/bilder/ (nur mit --nur!)
 ```
 

@@ -10,7 +10,7 @@ import { type Posten, type PlanEingabe, RENDERER, deckt, fortschritt, ladeStufe,
 import { OBERFLAECHE, OBERFLAECHE_SPAETER, PAPIER_SPAETER, bedarfsPosten, stufenBilder, vorladeEingabe } from '../src/lib/vorladen/quellen.ts';
 
 const plan = (stand: Spielstand, raum: RaumId | null, parameter?: string) =>
-  planeVorladen(vorladeEingabe(stand, raum, parameter, ['normal 400 16px "EB Garamond"'], () => undefined));
+  planeVorladen(vorladeEingabe(stand, raum, parameter, ['normal 400 16px "EB Garamond"'], () => undefined), 'voll');
 
 const schluessel = (p: readonly Posten[]): string[] => p.map((x) => x.schluessel);
 const STAENDE: [string, Spielstand][] = [
@@ -107,21 +107,27 @@ const eingabe = (teil: Partial<PlanEingabe>): PlanEingabe => ({
 
 describe('Vorladeplan (rein)', () => {
   it('ohne Doppelte und ohne Daten-URLs; Frühere Stufe gewinnt', () => {
-    const p = planeVorladen(eingabe({ ersteSzene: ['a', 'b', 'data:x'], teile: ['b', 't'], danach: [['a', 'c']], alleBilder: ['a', 'c', 'd'] }));
+    const p = planeVorladen(eingabe({ ersteSzene: ['a', 'b', 'data:x'], teile: ['b', 't'], danach: [['a', 'c']], alleBilder: ['a', 'c', 'd'] }), 'voll');
     expect(schluessel(p.stufe1)).toEqual(['a', 'b', 't', RENDERER]);
     expect(schluessel(p.stufe2)).toEqual(['c', 'd']);
     expect(p.stufe2.map((x) => x.dekodieren)).toEqual([true, false]);
   });
 
+  it('sparsame Leitung: Stufe 2 nur mit der ersten Gruppe und den Teilen', () => {
+    const e = eingabe({ ersteSzene: ['a'], weitereTeile: ['t'], danach: [['a', 'c'], ['e']], alleBilder: ['a', 'c', 'd', 'e'] });
+    expect(schluessel(planeVorladen(e, 'sparsam').stufe2)).toEqual(['c', 't']);
+    expect(schluessel(planeVorladen(e, 'voll').stufe2)).toEqual(['c', 't', 'e', 'd']);
+  });
+
   it('gewichtet nach Bytes; Unbekanntes wiegt den Median', () => {
     const groesse = (s: string): number | undefined => ({ a: 100, b: 300, c: 200 })[s];
-    const p = planeVorladen(eingabe({ ersteSzene: ['a', 'b'], alleBilder: ['c', 'x'], groesse }));
+    const p = planeVorladen(eingabe({ ersteSzene: ['a', 'b'], alleBilder: ['c', 'x'], groesse }), 'voll');
     expect(p.stufe1.map((x) => x.gewicht)).toEqual([100, 300, 200]);
     expect(p.stufe2.map((x) => x.gewicht)).toEqual([200, 200]);
   });
 
   it('der Fortschritt steigt monoton bis 1, auch mit Vorab-Bytes', async () => {
-    const p = planeVorladen(eingabe({ ersteSzene: ['a', 'b', 'c', 'd'], groesse: (s) => s.charCodeAt(0) })).stufe1;
+    const p = planeVorladen(eingabe({ ersteSzene: ['a', 'b', 'c', 'd'], groesse: (s) => s.charCodeAt(0) }), 'voll').stufe1;
     const werte: number[] = [];
     const erledigt = new Set<string>();
     werte.push(fortschritt(p, erledigt, 50));
@@ -132,7 +138,7 @@ describe('Vorladeplan (rein)', () => {
   });
 
   it('Fehler brechen nichts ab; ein neuer Versuch lädt nur, was fehlte', async () => {
-    const p = planeVorladen(eingabe({ ersteSzene: ['a', 'b', 'c'] })).stufe1;
+    const p = planeVorladen(eingabe({ ersteSzene: ['a', 'b', 'c'] }), 'voll').stufe1;
     const erledigt = new Set<string>();
     const geladen: string[] = [];
     let kaputt = true;
@@ -151,7 +157,7 @@ describe('Vorladeplan (rein)', () => {
   });
 
   it('lädt höchstens so viele Posten zugleich wie erlaubt', async () => {
-    const p = planeVorladen(eingabe({ alleBilder: Array.from({ length: 12 }, (_, i) => `b${i}`) })).stufe2;
+    const p = planeVorladen(eingabe({ alleBilder: Array.from({ length: 12 }, (_, i) => `b${i}`) }), 'voll').stufe2;
     let jetzt = 0, hoechstens = 0;
     await ladeStufe(p, async () => {
       hoechstens = Math.max(hoechstens, ++jetzt);
@@ -184,7 +190,7 @@ describe('Vorladeplan (rein)', () => {
     const urls = stufenBilder(manifest, (id) => `/${id}.webp`);
     expect(urls).toEqual(['/raum/sprite.webp', '/raum/hg.webp']);
 
-    const p = planeVorladen(eingabe({ alleBilder: urls }));
+    const p = planeVorladen(eingabe({ alleBilder: urls }), 'voll');
     expect(schluessel(p.stufe2)).toEqual(['/raum/sprite.webp', '/raum/hg.webp']);
     expect(schluessel(p.stufe2)).not.toContain('/abenteuer/szene-1.webp');
     expect(schluessel(p.stufe2)).not.toContain('/abenteuer/objekt.webp');

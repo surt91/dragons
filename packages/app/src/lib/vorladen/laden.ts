@@ -19,7 +19,7 @@ import type { BildId } from '../../raeume/typen.ts';
 import type { Route } from '../routen.ts';
 import { raumDerRoute } from '../routen.ts';
 import { beendeLadebildschirm, zeigeFehler, zeigeFortschritt } from './ladebildschirm.ts';
-import { type Ladeart, type Ladefehler, type Posten, type Vorladeplan, fortschritt, ladeStufe, planeVorladen, schriftGebraucht } from './plan.ts';
+import { type Ladeart, type Ladefehler, type Leitung, type Posten, type Vorladeplan, fortschritt, ladeStufe, planeVorladen, schriftGebraucht } from './plan.ts';
 import { bedarfsPosten, vorladeEingabe } from './quellen.ts';
 
 type Haken = 'laeuft' | 'fehler' | 'bereit' | 'fertig';
@@ -111,7 +111,22 @@ const ladePosten = (p: Posten, leise: boolean): Promise<void> => LADER[p.art](p,
 
 export function vorladeplan(stand: Spielstand, route: Route): Vorladeplan {
   const groessen = dateigroessen();
-  return planeVorladen(vorladeEingabe(stand, raumDerRoute(route), route.parameter, schriftenDesDokuments(), (s) => groessen.get(dateiname(s))));
+  return planeVorladen(vorladeEingabe(stand, raumDerRoute(route), route.parameter, schriftenDesDokuments(), (s) => groessen.get(dateiname(s))), leitung());
+}
+
+/** Network Information API (Chromium; Firefox und Safari kennen sie nicht und laden voll). */
+interface Verbindung {
+  readonly saveData?: boolean;
+  readonly effectiveType?: string;
+  readonly type?: string;
+}
+
+/** Sparsam bei „Daten sparen“, mobilen Daten (`type` kennt nur Chrome auf Android) oder einer Verbindung, die der Browser als 3G oder langsamer einschätzt. */
+function leitung(): Leitung {
+  const v = (navigator as Navigator & { connection?: Verbindung }).connection;
+  if (!v) return 'voll';
+  const langsam = ['slow-2g', '2g', '3g'].includes(v.effectiveType ?? '');
+  return v.saveData === true || v.type === 'cellular' || langsam ? 'sparsam' : 'voll';
 }
 
 /**

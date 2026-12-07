@@ -8,6 +8,8 @@
  * - Stufe 2, im Hintergrund: zuerst die Texturen, die der erste Bildschirm nicht zeigt (Siegel der Briefe), dann alle übrigen Raumbilder, die wahrscheinlichsten zuerst; nach den Räumen des jetzigen Stands
  *   die übrigen Teile (ein neuer Drache einer anderen Art erscheint dann ohne Warten).
  *
+ * Auf sparsamer Leitung (`Save-Data` oder langsame Verbindung, `Leitung`) holt Stufe 2 nur die erste Gruppe der Räume
+ * und die Teile; die übrigen Raumbilder kommen erst beim Betreten.
  * Jede URL steht in genau einer Stufe; Daten-URLs (von Vite eingebettete kleine Dateien) brauchen kein Laden.
  */
 
@@ -53,8 +55,11 @@ export interface Vorladeplan {
 
 type Roh = Omit<Posten, 'gewicht'>;
 
+/** Leitung des Geräts: `sparsam` bei `Save-Data` oder langsamer Verbindung (laden.ts, `leitung`). */
+export type Leitung = 'voll' | 'sparsam';
+
 /** Teilt alles auf die beiden Stufen auf: ohne Doppelte, ohne Daten-URLs, gewichtet nach Bytes. */
-export function planeVorladen(e: PlanEingabe): Vorladeplan {
+export function planeVorladen(e: PlanEingabe, leitung: Leitung): Vorladeplan {
   const gesehen = new Set<string>();
   const sammle = (ziel: Roh[], schluessel: readonly string[], art: Ladeart, dekodieren: boolean): void => {
     for (const s of schluessel) {
@@ -71,13 +76,14 @@ export function planeVorladen(e: PlanEingabe): Vorladeplan {
   sammle(eins, [RENDERER], 'renderer', false);
   const zwei: Roh[] = [];
   sammle(zwei, e.spaeteOberflaeche, 'oberflaeche', true);
-  for (const [i, gruppe] of e.danach.entries()) {
+  const gruppen = leitung === 'sparsam' ? e.danach.slice(0, 1) : e.danach;
+  for (const [i, gruppe] of gruppen.entries()) {
     sammle(zwei, gruppe, 'bild', i === 0);
     if (i === 0) sammle(zwei, e.weitereTeile, 'teil', false);
   }
   // ohne Gruppen in `danach` (nur in Tests) stehen die Teile hier; sonst sind sie schon gesammelt
   sammle(zwei, e.weitereTeile, 'teil', false);
-  sammle(zwei, e.alleBilder, 'bild', false);
+  if (leitung === 'voll') sammle(zwei, e.alleBilder, 'bild', false);
 
   // Unbekannte Größen (Schriften, Renderer, alles in der Entwicklung) wiegen so viel wie der Median der bekannten
   const bekannt = [...eins, ...zwei].map((p) => e.groesse(p.schluessel)).filter((g): g is number => g !== undefined && g > 0);

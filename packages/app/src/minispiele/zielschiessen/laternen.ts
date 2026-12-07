@@ -12,6 +12,12 @@ import type { schiessstand } from '@drachen/kern';
 /** Zeiten ab dem Einschlag (s): bis die Flamme steht und bis das Glas ganz aufgetaut ist. */
 const LATERNE_LICHT = { flamme: 0.5, tauen: 1.2 } as const;
 
+/**
+ * Größe der gezeichneten Laterne zum Trefferkreis (`ZielLage.r`, Kern): 1 = Gehäuse 1,25 r breit. Kleiner gezeichnet
+ * (L2, Auftraggeber 2026-12-07: „Laternen kleiner“); der Trefferkreis bleibt, die Probe wird dadurch nicht schwerer.
+ */
+const LATERNE_GROESSE = 0.65;
+
 const FARBEN = {
   tusche: 'rgba(30, 24, 12, 0.95)',
   messing: '#8a6a2e', messingHell: '#c39a4a',
@@ -32,14 +38,17 @@ function masse(l: schiessstand.ZielLage) {
   return { breite: r * 1.25, oben: l.y - r * 1.05, unten: l.y + r * 0.85, dach: r * 0.55, ring: r * 0.28 };
 }
 
+/** Kette von der Decke (oberer Rand) bis zum Ring: dunkle Glieder mit hellem Messingglanz, damit sie auch vor dunklen Balken zu sehen ist. */
 function kette(ctx: CanvasRenderingContext2D, l: schiessstand.ZielLage, bis: number): void {
-  ctx.strokeStyle = FARBEN.kette;
-  ctx.lineWidth = Math.max(1, l.r * 0.06);
   const glied = Math.max(4, l.r * 0.22);
-  for (let y = 0; y < bis; y += glied) {
-    ctx.beginPath();
-    ctx.ellipse(l.x, y + glied / 2, glied * (Math.floor(y / glied) % 2 ? 0.18 : 0.32), glied * 0.5, 0, 0, Math.PI * 2);
-    ctx.stroke();
+  for (const [farbe, breite] of [[FARBEN.kette, 0.1], [FARBEN.messingHell, 0.04]] as const) {
+    ctx.strokeStyle = farbe;
+    ctx.lineWidth = Math.max(1, l.r * breite);
+    for (let y = 0; y < bis; y += glied) {
+      ctx.beginPath();
+      ctx.ellipse(l.x, y + glied / 2, glied * (Math.floor(y / glied) % 2 ? 0.18 : 0.32), glied * 0.5, 0, 0, Math.PI * 2);
+      ctx.stroke();
+    }
   }
 }
 
@@ -145,9 +154,10 @@ function schein(ctx: CanvasRenderingContext2D, l: schiessstand.ZielLage, staerke
 }
 
 export function zeichneLaterne(
-  ctx: CanvasRenderingContext2D, l: schiessstand.ZielLage,
+  ctx: CanvasRenderingContext2D, treffer: schiessstand.ZielLage,
   zustand: { readonly dran: boolean; readonly lichtSeit: number | null; readonly bewegung: boolean }, zeit: number,
 ): void {
+  const l = { ...treffer, r: treffer.r * LATERNE_GROESSE };
   const m = masse(l);
   ctx.save();
   kette(ctx, l, m.oben - m.dach - m.ring * 1.2);
@@ -158,7 +168,7 @@ export function zeichneLaterne(
       ctx.lineWidth = 1.6;
       ctx.setLineDash([5, 4]);
       ctx.beginPath();
-      ctx.arc(l.x, l.y, l.r, 0, Math.PI * 2);
+      ctx.arc(treffer.x, treffer.y, treffer.r, 0, Math.PI * 2);
       ctx.stroke();
       ctx.setLineDash([]);
     } else {

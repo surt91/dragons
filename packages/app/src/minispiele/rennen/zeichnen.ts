@@ -8,6 +8,7 @@
 import { RENNLAUF, RENN_WELT_HOEHE, type Rennklasse, SCHRITTMACHER, rennlauf } from '@drachen/kern';
 import type { FlugAnimation } from './flug.ts';
 import { type FelsBild, bodenLandschaft, gelaende } from './felspfad.ts';
+import { type EbenenSatz, ebenenBilder, kachelEbenen } from './ebenen.ts';
 import { RENN_KULISSE } from './kulisse.ts';
 import { kulissenBild } from '../kulissenbild.ts';
 import type { BildId } from '../../raeume/typen.ts';
@@ -63,7 +64,9 @@ export interface RennBild {
   flug?: { eigen: FlugAnimation; rivale: FlugAnimation };
   /** Im Feldrennen (C8): alle Gegner mit aktuellem Zustand, Sprite, Flügelschlag und Tiefenebene. */
   feldgegner?: readonly FeldgegnerBild[];
-  /** Optionale gemalte 16:9-Kulisse (Bodenrennen oder Schlucht-Probe). */
+  /** Gemalte Parallax-Ebenen der Strecke (Festtag je Rennklasse oder Ort der Renn-Probe, `ebenen.ts`). */
+  ebenen: EbenenSatz;
+  /** Stehende 16:9-Kulisse einer Renn-Probe, deren Ort noch keinen Ebenen-Satz hat (Übergang bis P8b); sonst `null`. */
   kulisseBild?: BildId | null;
   /** Flug- oder Bodenrennen: Kulisse und Beschriftung. */
   rennklasse: Rennklasse;
@@ -82,14 +85,6 @@ function huegel(x: number, saat: number, hoehe: number): number {
   );
 }
 
-/** Gemalte, nahtlos kachelbare Parallax-Ebenen für das Flugrennen (Qwen-Image 2.1, nach Bedarf geladen). */
-const FLUG_EBENEN = {
-  himmel: { bild: 'minispiele/flug-himmel' as BildId, faktor: 0.05, y: 0, b: BREITE, h: HOEHE },
-  berge: { bild: 'minispiele/flug-berge-fern' as BildId, faktor: 0.16, y: 270, b: 1280, h: 220 },
-  huegel: { bild: 'minispiele/flug-huegel-mittel' as BildId, faktor: 0.4, y: 345, b: 1280, h: 175 },
-  wiese: { bild: 'minispiele/flug-wiese-nah' as BildId, faktor: 0.85, y: 435, b: 1280, h: 105 },
-} as const;
-
 /** Gemalte Wimpelpfosten für Flugrennen-Tore je Zustand (I1, Papiertheater-Stil). */
 const FLUG_TORE = {
   offen: 'minispiele/flug-tor-offen' as BildId,
@@ -97,26 +92,8 @@ const FLUG_TORE = {
   verpasst: 'minispiele/flug-tor-verfehlt' as BildId,
 } as const;
 
-function kachelEbene(ctx: CanvasRenderingContext2D, img: HTMLImageElement, versatz: number, y: number, b: number, h: number): void {
-  const x0 = -(((versatz % b) + b) % b);
-  for (let x = x0; x < BREITE; x += b) ctx.drawImage(img, x, y, b, h);
-}
-
+/** Rückfall, solange die gemalten Parallax-Ebenen noch nachladen: Himmel, Sonne, Wolken und Bergketten. */
 function landschaft(ctx: CanvasRenderingContext2D, kameraX: number, zeit: number): void {
-  const himmelBild = kulissenBild(FLUG_EBENEN.himmel.bild);
-  const bergeBild = kulissenBild(FLUG_EBENEN.berge.bild);
-  const huegelBild = kulissenBild(FLUG_EBENEN.huegel.bild);
-  // Vorladen der Wiese anstoßen, damit sie gleichzeitig mit dem Himmel erscheint
-  kulissenBild(FLUG_EBENEN.wiese.bild);
-
-  if (himmelBild && bergeBild && huegelBild) {
-    kachelEbene(ctx, himmelBild, kameraX * FLUG_EBENEN.himmel.faktor + zeit * 4, FLUG_EBENEN.himmel.y, FLUG_EBENEN.himmel.b, FLUG_EBENEN.himmel.h);
-    kachelEbene(ctx, bergeBild, kameraX * FLUG_EBENEN.berge.faktor, FLUG_EBENEN.berge.y, FLUG_EBENEN.berge.b, FLUG_EBENEN.berge.h);
-    kachelEbene(ctx, huegelBild, kameraX * FLUG_EBENEN.huegel.faktor, FLUG_EBENEN.huegel.y, FLUG_EBENEN.huegel.b, FLUG_EBENEN.huegel.h);
-    return;
-  }
-
-  // Rückfall, solange die gemalten Parallax-Ebenen noch nachladen: Himmel
   const himmel = ctx.createLinearGradient(0, 0, 0, HOEHE);
   himmel.addColorStop(0, '#b9d6dc');
   himmel.addColorStop(0.55, '#ecdfc4');
@@ -168,12 +145,8 @@ function landschaft(ctx: CanvasRenderingContext2D, kameraX: number, zeit: number
   }
 }
 
+/** Rückfall des nahen Bodens, solange die gemalten Ebenen noch nachladen. */
 function boden(ctx: CanvasRenderingContext2D, kameraX: number): void {
-  const wieseBild = kulissenBild(FLUG_EBENEN.wiese.bild);
-  if (wieseBild) {
-    kachelEbene(ctx, wieseBild, kameraX * FLUG_EBENEN.wiese.faktor, FLUG_EBENEN.wiese.y, FLUG_EBENEN.wiese.b, FLUG_EBENEN.wiese.h);
-    return;
-  }
   const y = RENNLAUF.boden * S + 22;
   ctx.fillStyle = '#6f8a4c';
   ctx.fillRect(0, y, BREITE, HOEHE - y);
@@ -289,14 +262,21 @@ const fels = (b: RennBild): FelsBild => ({ breite: BREITE, hoehe: HOEHE, s: S, z
 const ZEICHNER: Readonly<Record<Rennklasse, Zeichner>> = {
   flug: {
     hintergrund: (ctx, b, kameraX) => {
-      landschaft(ctx, kameraX * S, b.zeit);
+      const bilder = ebenenBilder(b.ebenen, kulissenBild);
+      if (!bilder) {
+        landschaft(ctx, kameraX * S, b.zeit);
+        thermiken(ctx, b, kameraX);
+        boden(ctx, kameraX * S);
+        return;
+      }
+      kachelEbenen(ctx, b.ebenen, bilder, kameraX * S, b.zeit, BREITE, (e) => !e.vorne);
       thermiken(ctx, b, kameraX);
-      boden(ctx, kameraX * S);
+      kachelEbenen(ctx, b.ebenen, bilder, kameraX * S, b.zeit, BREITE, (e) => e.vorne === true);
     },
     strecke: tore,
   },
   boden: {
-    hintergrund: (ctx, b, kameraX) => bodenLandschaft(ctx, fels(b), kameraX * S),
+    hintergrund: (ctx, b, kameraX) => bodenLandschaft(ctx, fels(b), b.ebenen, kameraX * S),
     strecke: (ctx, b, kameraX) => {
       const k = RENN_KULISSE.boden;
       gelaende(ctx, fels(b), b.strecke, b.zustand, kameraX, { ...k.hindernis, sonnenstein: k.thermik });

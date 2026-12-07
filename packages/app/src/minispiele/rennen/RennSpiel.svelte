@@ -15,6 +15,7 @@
   import { RENN_KULISSE, type RennHindernis } from './kulisse.ts';
   import { FLUG_START, type FlugAnimation, flugSchritt, schlagTakt } from './flug.ts';
   import type { BildId } from '../../raeume/typen.ts';
+  import type { EbenenSatz } from './ebenen.ts';
 
   export interface FeldGegnerStart {
     readonly name: string;
@@ -37,14 +38,16 @@
     seed: number;
     /** Flug- oder Bodenrennen: Kulisse und Benennung. */
     rennklasse: Rennklasse;
-    /** Optionale gemalte 16:9-Kulisse (Bodenrennen oder Abenteuer-Probe). */
+    /** Gemalte Parallax-Ebenen der Strecke (Festtag je Rennklasse oder Ort der Renn-Probe). */
+    ebenen: EbenenSatz;
+    /** Stehende 16:9-Kulisse einer Renn-Probe ohne eigenen Ebenen-Satz (Übergang bis P8b). */
     kulisseBild?: BildId | null;
     testmodus?: Testmodus;
     haltBei?: number;
     onfertig: (ergebnis: MinispielErgebnis) => void;
   }
 
-  let { strecke, fahrwerte, feld, gegnerFeld = [], sprite, rivale, seed, rennklasse, kulisseBild = null, testmodus, haltBei, onfertig }: Props = $props();
+  let { strecke, fahrwerte, feld, gegnerFeld = [], sprite, rivale, seed, rennklasse, ebenen, kulisseBild = null, testmodus, haltBei, onfertig }: Props = $props();
   const k = $derived(RENN_KULISSE[rennklasse]);
   /** Ohne Schrittmacher (Renn-Proben, Feldrennen) gibt es keinen Windschatten, also auch keine Anzeige dafür. */
   const mitSchrittmacher = $derived(SCHRITTMACHER[strecke.schrittmacher].windschatten);
@@ -182,6 +185,7 @@
           zustand: z,
           strecke,
           reise: fahrwerte.reise,
+          ebenen,
           kulisseBild,
           sprite,
           rivale,

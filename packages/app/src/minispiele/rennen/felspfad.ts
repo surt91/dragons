@@ -6,6 +6,7 @@
  */
 import { RENNLAUF, rennlauf } from '@drachen/kern';
 import { kulissenBild } from '../kulissenbild.ts';
+import { type EbenenSatz, ebenenBilder, kachelEbenen } from './ebenen.ts';
 import type { BildId } from '../../raeume/typen.ts';
 
 /** Ausschnitt, den die Kulisse braucht (logische Pixel 960 × 540, Welt → Bild mit `s`). */
@@ -113,14 +114,6 @@ function stein(ctx: CanvasRenderingContext2D, x: number, y: number, r: number, f
   ctx.stroke();
 }
 
-/** Gemalte Parallax-Ebenen des Bodenrennens (Qwen-Image 2.1, `werkzeuge/raeume/boden_parallax.py`), kachelbar. */
-const BODEN_EBENEN = {
-  himmel: { bild: 'minispiele/boden-himmel' as BildId, faktor: 0.03, y: 0, b: 960, h: 540 },
-  grate: { bild: 'minispiele/boden-grate-fern' as BildId, faktor: 0.15, y: -20, b: 1280, h: 173 },
-  hang: { bild: 'minispiele/boden-hang' as BildId, faktor: 1, y: 30, b: 1500, h: 500 },
-  rand: { bild: 'minispiele/boden-rand-nah' as BildId, faktor: 1.15, y: 478, b: 1100, h: 80 },
-} as const;
-
 /** Gelände-Sprites (freigestellt, `werkzeuge/raeume/schaustuecke.py`). */
 const GELAENDE_BILD = {
   brocken: ['minispiele/boden-brocken-1' as BildId, 'minispiele/boden-brocken-2' as BildId],
@@ -129,20 +122,14 @@ const GELAENDE_BILD = {
   sonnenstein: 'minispiele/boden-sonnenstein' as BildId,
 } as const;
 
-function kachel(ctx: CanvasRenderingContext2D, img: HTMLImageElement, versatz: number, y: number, b: number, h: number, breite: number): void {
-  const x0 = -(((versatz % b) + b) % b);
-  for (let x = x0; x < breite; x += b) ctx.drawImage(img, x, y, b, h);
-}
-
-/** Hintergrund des Bodenrennens: gemalte Ebenen, solange sie noch laden die prozedurale Landschaft. */
-export function bodenLandschaft(ctx: CanvasRenderingContext2D, b: FelsBild, kameraX: number): void {
-  const e = BODEN_EBENEN;
-  const bilder = [e.himmel, e.grate, e.hang, e.rand].map((x) => kulissenBild(x.bild));
-  if (bilder.some((x) => x === null)) {
+/** Hintergrund des Bodenrennens: die gemalten Ebenen der Strecke, solange sie noch laden die prozedurale Landschaft. */
+export function bodenLandschaft(ctx: CanvasRenderingContext2D, b: FelsBild, satz: EbenenSatz, kameraX: number): void {
+  const bilder = ebenenBilder(satz, kulissenBild);
+  if (!bilder) {
     felsLandschaft(ctx, b, kameraX);
     return;
   }
-  [e.himmel, e.grate, e.hang, e.rand].forEach((x, i) => kachel(ctx, bilder[i]!, kameraX * x.faktor, x.y, x.b, x.h, b.breite));
+  kachelEbenen(ctx, satz, bilder, kameraX, b.zeit, b.breite);
 }
 
 /** Ein Sprite in die Ellipse eines Felds bzw. eines Kreises; ohne Bild eine einfache Form als Rückfall. */

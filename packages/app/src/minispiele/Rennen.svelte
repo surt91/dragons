@@ -19,7 +19,7 @@
   import { type SpielFigur, drachenSpielFigur, drachenSprite } from '../lib/drachenbilder.ts';
   import { formatProzent, formatSekunden, stufe } from '../lib/format.ts';
   import { type MinispielProps, type ProbenZiel, assistenzErgebnis, wert } from './typen.ts';
-  import { PROBEN_ANSICHT } from './proben.ts';
+  import { PROBEN_ANSICHT, rennHintergrund } from './proben.ts';
   import { attributName } from '../lib/texte.ts';
   import { FLUG_UHR_START, flugUhrStellen, flugZeit } from './rennen/flug.ts';
   import type { Sprite } from './rennen/zeichnen.ts';
@@ -46,6 +46,7 @@
   }: Props = $props();
 
   const kulisse = $derived(RENN_KULISSE[rennklasse]);
+  const hintergrund = $derived(rennHintergrund(probe?.kulisse ?? null, rennklasse));
 
   const hindernisHinweis = $derived(hindernisAnleitung(kulisse.hindernis));
 
@@ -202,7 +203,7 @@
     {#if probe && PROBEN_ANSICHT[probe.kulisse].platzhalter}<p class="klein leise" data-platzhalter-kulisse>{PROBEN_ANSICHT[probe.kulisse].platzhalter}</p>{/if}
   {/snippet}
   {#snippet spiel(beenden)}
-    <RennSpiel {strecke} {fahrwerte} {feld} gegnerFeld={feldStarts} {sprite} {rivale} {seed} {rennklasse} kulisseBild={probe ? PROBEN_ANSICHT[probe.kulisse].bild : null} {testmodus} {haltBei} onfertig={beenden} />
+    <RennSpiel {strecke} {fahrwerte} {feld} gegnerFeld={feldStarts} {sprite} {rivale} {seed} {rennklasse} ebenen={hintergrund.ebenen} kulisseBild={hintergrund.bild} {testmodus} {haltBei} onfertig={beenden} />
   {/snippet}
   {#snippet details(e)}
     <dl class="steckbrief">

@@ -4,9 +4,10 @@
  * Kulisse ihres Spiels mit Vermerk (`platzhalter`, App-Regel 10, design/beobachtungen/raeume-und-bilder.md). Eine neue
  * Kulisse meldet hier einen Typfehler.
  */
-import type { ProbenDisziplin, ProbenErgebnis, ProbenKulisse } from '@drachen/kern';
+import type { ProbenDisziplin, ProbenErgebnis, ProbenKulisse, Rennklasse } from '@drachen/kern';
 import type { InfoSchluessel } from '../lib/katalog.ts';
 import type { BildId } from '../raeume/typen.ts';
+import { type EbenenSatz, FESTTAG_EBENEN } from './rennen/ebenen.ts';
 import { STAND_AUSSTATTUNG, type ZielAusstattung, type ZielGestalt } from './zielschiessen/kulisse.ts';
 
 export interface ProbenAnsicht {
@@ -38,6 +39,31 @@ export const PROBEN_ANSICHT: Readonly<Record<ProbenKulisse, ProbenAnsicht>> = {
   firn: { platzhalter: null, bild: 'minispiele/kulisse-probe-firn', ziele: 'eis', ausstattung: OHNE_STAND },
   gruft: { platzhalter: null, bild: 'minispiele/kulisse-probe-gruft', ziele: 'bahn', ausstattung: DRAUSSEN },
 };
+
+/**
+ * Strecke einer Renn-Probe (P8): gemalte Parallax-Ebenen je Ort, für Flieger und Läufer derselbe Satz. `null`: Der Ort
+ * hat noch keinen Satz und zeigt sein stehendes Bild aus `PROBEN_ANSICHT` (Übergang bis P8b, vermerkt in
+ * design/beobachtungen/raeume-und-bilder.md) – oder die Probe ist kein Rennen.
+ */
+export const PROBEN_STRECKE = {
+  schlucht: null,
+  kristallspalte: null,
+  windscharte: null,
+  nebelschlucht: null,
+  ranken: null,
+  laterne: null,
+  steinkreis: null,
+  brandung: null,
+  firn: null,
+  gruft: null,
+} as const satisfies Readonly<Record<ProbenKulisse, EbenenSatz | null>>;
+
+/** Was ein Rennen hinter die Strecke malt: Ebenen (Ort der Probe, sonst Festtag) und ggf. ein stehendes Bild. */
+export function rennHintergrund(kulisse: ProbenKulisse | null, rennklasse: Rennklasse): { readonly ebenen: EbenenSatz; readonly bild: BildId | null } {
+  if (kulisse === null) return { ebenen: FESTTAG_EBENEN[rennklasse], bild: null };
+  const satz: EbenenSatz | null = PROBEN_STRECKE[kulisse];
+  return satz ? { ebenen: satz, bild: null } : { ebenen: FESTTAG_EBENEN[rennklasse], bild: PROBEN_ANSICHT[kulisse].bild };
+}
 
 /** Art einer Probe, wie die Wahl im Ausflug sie nennt: ein Wettbewerbsspiel oder „Karte lesen“. */
 export type ProbenArt = ProbenDisziplin | 'karte';

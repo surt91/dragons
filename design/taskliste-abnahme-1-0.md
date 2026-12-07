@@ -55,11 +55,12 @@ Regeln: Entscheidungen des Auftraggebers mit Datum, eigene Vorschläge als „ab
   - Lösung: `mitAdresse` verschiebt die Zeitpunkte des Stands mit, mindestens `geschluepft` aller Drachen und Eier, damit nur die Jahreszeit wechselt. Test im App-Paket.
   - Danach Händlerhof Sommer, Herbst und Winter erneut ansehen.
   *Erledigt 2026-12-06:* `verschiebeWoche` in `demo.ts` zieht `geschluepft`, `letzteVerpaarung`, `letztesGelege`, `blessur`, `markt.aufgefrischt`, `markt.angebot[*].drache`, `eier` und `halterEier` um `zielWoche - stand.woche` mit; Test in `demo-editor.test.ts`.
-- [ ] **H2 · Porträts angleichen, Köpfe nie anschneiden.** *Auftraggeber 2026-12-04: „sollte vermutlich angeglichen werden“.*
+- [x] **H2 · Porträts angleichen, Köpfe nie anschneiden.** *Auftraggeber 2026-12-04: „sollte vermutlich angeglichen werden“.*
   - (a) Die fünf Porträts mit beigem Kasten (`arenameister-bruno`, `schiessmeister-konrad`, `verband`, `zuechter-kaltfurt`, `zuechter-silberquell`) freistellen wie die übrigen 19. Erst lokal freistellen, sonst 🍌 nachgenerieren.
   - (b) Der Kopf ist in der Anzeige oft angeschnitten. `fenster/Portraet.svelte` zeigt das Bild ohne `ganz` mit 260 % Breite ab Oberkante, mit `ganz` als `cover` in einem Rahmen von 9,2 × 11,2 rem. Je Porträt einen Ausschnitt (Kopfmitte, Zoom) als Daten festlegen, mit Regel „Kopf samt Haaransatz und Hut ganz im Rahmen“.
   - Alle Anzeigeorte prüfen: Person, Gesindebörse, Krämer, Gerätehändler, Rivale, Brief, Verbandshaus, Atelier, Menü.
   - Kontaktbogen aller Porträts in allen Orten zur Abnahme vorlegen.
+  *Erledigt 2026-12-07:* Alle fünf beigen Porträts lokal vom Papiergrund freigestellt (`figuren_freistellen.py papiergrund`, Originale unter `input/`), keines offen; `verband` ist Frau Siegelmann im Verbandshaus und bleibt. Kopflage je Porträt als Daten (`raeume/portraets.ts`, gegen das Manifest getestet), daraus gleiche Kopfgröße, Scheitel samt Hut im Rahmen, Büste bis zur Unterkante. Menü zeigt kein Porträt. Kontaktbogen zur Abnahme: `packages/app/screenshots/portraets/kontaktbogen.png` (alle Porträts, normal und klein) und `orte.png` (`PORTRAETS=1 npx playwright test portraets`).
 - [x] **H3 · Szenenbilder: Der Drache verdeckt nie das Hauptmotiv.** *Auftraggeber 2026-12-04: „überall sicherstellen“*; Beispiel Grauschwinge, wo der eigene Drache vor dem Skelettdrachen steht.
   - Für alle Szenen mit Darstellung `ganz` oder `nah` (`packages/app/src/raeume/ausfluege.ts`) die freie Bildseite oder Ecke als Daten je Szene festlegen, statt einer festen Lage.
   - Wo kein Platz ist: `nah` am Rand oder `ohne`.

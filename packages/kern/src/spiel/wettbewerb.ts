@@ -491,9 +491,12 @@ export function feldVor(stand: Spielstand, v: Veranstaltung): Platzierung[] {
  * Wie ein Start ausgetragen wurde: die Führungsgüte p (0–1; Schau aus dem Minispiel, sonst simulierte Spieler und
  * Werkzeuge), `'coach'` (das Personal führt) oder das Ergebnis des Minispiels in der Einheit der Disziplin (ADR 0021):
  * die Rennzeit in Sekunden bzw. die Punkte des Schießens; im Kampf die Kommandos der Gänge (der Kern spielt sie nach,
- * fehlende Gänge führt der Assistenzmodus zu Ende).
+ * fehlende Gänge führt der Assistenzmodus zu Ende). `{ gefallen }` meldet nur eine Zielschieß-Probe „alle Ziele“
+ * (ADR 0045, `waehleImAusflug`); ein Start lehnt es ab.
  */
-export type Ausfuehrung = number | 'coach' | { readonly zeit: number } | { readonly punkte: number } | { readonly zuege: readonly KampfZug[] };
+export type Ausfuehrung =
+  | number | 'coach' | { readonly zeit: number } | { readonly punkte: number } | { readonly gefallen: number }
+  | { readonly zuege: readonly KampfZug[] };
 
 export type StartAusgang = {
   readonly stand: Spielstand;

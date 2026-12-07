@@ -35,7 +35,7 @@ import {
 } from './typen.ts';
 import { einsatzGrund } from './unterwegs.ts';
 import { anlagenGrund, istRuhewoche, trainingsDisziplin, trainingsFaktor } from './aufzucht.ts';
-import { besterCoach } from './wettbewerb.ts';
+import { type Ausfuehrung, besterCoach } from './wettbewerb.ts';
 import { eigenheitErschoepfungsFaktor } from './zuwendung.ts';
 
 // ---------------------------------------------------------------- Anlagen
@@ -359,7 +359,7 @@ export interface Uebungsergebnis {
  * Zeit, Zielschießen aus den Punkten – jeweils am eigenen Bezug gemessen. Kein Platz, kein Gegnerfeld.
  */
 export function uebungsErgebnis(
-  lauf: Uebungslauf, ausfuehrung: number | { readonly zeit: number } | { readonly punkte: number } | { readonly zuege: readonly KampfZug[] },
+  lauf: Uebungslauf, ausfuehrung: Exclude<Ausfuehrung, 'coach'>,
 ): Uebungsergebnis {
   const a = lauf.aufgabe;
   switch (a.disziplin) {

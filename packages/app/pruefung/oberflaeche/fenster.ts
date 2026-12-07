@@ -248,6 +248,8 @@ export const FENSTER: Eintrag[] = [
   ...([[1, 'ansage'], [1.7, 'wahl'], [2.6, 'ruhiges-auge'], [4, 'ausfuehrung'], [5, 'treffer']] as const).flatMap(([t, phase]): Eintrag[] => ([[1280, 720], [1920, 1080]] as [number, number][]).map(([b, h]) => [
     `68b-kampf-${phase}-${b}x${h}`, `?demo=kampf#/stadt?fenster=minispiel:erster&test=gut&halt=${t}`, [b, h], { minispiel: true },
   ])),
+  // Breite Bildschirme: das Minispielfenster wächst nur bis zu einem 16:9-Streifen (L3)
+  ['68b-kampf-wahl-2560x1080', '?demo=kampf#/stadt?fenster=minispiel:erster&test=gut&halt=1.7', [2560, 1080], { minispiel: true }],
   // Erklärzettel am Kommando und aufgeklappter Spickzettel unter der Bühne (K4)
   ['68b-kampf-info-1280x720', '?demo=kampf#/stadt?fenster=minispiel:erster&test=gut&halt=1.7', [1280, 720], { minispiel: true, klick: '[data-info="kommando-ausweichen"]' }],
   ['68b-kampf-spickzettel-1280x720', '?demo=kampf#/stadt?fenster=minispiel:erster&test=gut&halt=1.7', [1280, 720], { minispiel: true, klick: '[data-spickzettel-knopf]' }],

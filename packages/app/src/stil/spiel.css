@@ -786,6 +786,8 @@ body.spiel-aktiv {
 .fenster.breit { --fenster-breite: 64rem; }
 .fenster.szene { --fenster-breite: 86rem; }
 .fenster.voll { --fenster-breite: 90rem; height: 100%; }
+/* Minispiele wachsen auf großen Bildschirmen in die Breite, damit die Leinwand mitwächst (nach `.voll`) */
+.fenster.voll.mit-minispiel { --fenster-breite: var(--minispiel-fenster-breite); }
 
 .fenster-kopf {
   position: relative;

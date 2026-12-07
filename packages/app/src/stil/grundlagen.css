@@ -134,6 +134,9 @@
   --groesse-h1: clamp(1.9rem, 1.4rem + 1.6vw, 2.6rem);
   --buch-mindesthoehe: 22rem; /* ein Buch ohne Inhalt bleibt ein Buch (Fenster der Art „buch“) */
   --reiter-fensterhoehe: 42rem; /* feste Höhe eines Fensters mit Reitern (Auftraggeber 2026-12-04), höchstens die Bühne */
+  /* Breite der Minispielfenster (Auftraggeber 2026-12-07): mindestens die eines vollen Fensters, auf großen Bildschirmen
+     bis zu einem 16:9-Streifen der Bildschirmhöhe, höchstens der Platz neben dem Rand (`.fenster` begrenzt auf 100 %) */
+  --minispiel-fenster-breite: max(90rem, 100vh * 16 / 9);
 
   /* ---- Abstände */
   --a1: 0.25rem;

@@ -178,7 +178,7 @@ describe('Kein Leser von platz vergibt für Ligakämpfe etwas', () => {
     const siege = LIGA_REIHENFOLGE.flatMap((l) => [0, 1, 2, 3].map((n) => ligaErgebnis(spieltag(1, l, n), { eigen: 3, gegner: 0 }, ids[0]!)));
     t = { ...s, woche: 30, wettbewerb: { ...s.wettbewerb, ergebnisse: siege } };
     expect(pokale(t)).toEqual([]);
-    expect(trophaeen(t).filter((x) => x.art === 'pokal' || x.art === 'rosette' || x.art === 'meisterpokal')).toEqual([]);
+    expect(trophaeen(t).filter((x) => x.art === 'pokal' || x.art === 'rosette')).toEqual([]);
     expect(championtitel(t)).toEqual([]);
     expect(hatEhrentitel(t, ids[0]!)).toBe(false);
     expect(zuchtRufDeckel(t)).toBe(LIGEN.dorf.rufBis);

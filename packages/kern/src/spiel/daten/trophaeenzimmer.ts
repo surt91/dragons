@@ -21,10 +21,11 @@ export interface Rastermass {
 // ---------------------------------------------------------------- Trophäen
 
 /**
- * Form einer Trophäe: Pokal und Rosette (Stapel), Meister- und Championpokal, Ligapokal (Erster der Kampfliga, ADR 0033),
- * Turnierpokal (Sieger des Kampfturniers zur Kampfmeisterschaft, ADR 0034), Ehrenteller, gerahmte Urkunde.
+ * Form einer Trophäe: Pokal und Rosette (Stapel), Championpokal, Ligapokal (Erster der Kampfliga, ADR 0033), die
+ * Trophäen der vier Meisterschaften (Turnierpokal ADR 0034, Rennpokal ADR 0042, Ehrenrosette und Schützenpokal ADR 0043),
+ * Ehrenteller, gerahmte Urkunde.
  */
-export const TROPHAEEN_ARTEN = ['pokal', 'rosette', 'meisterpokal', 'championpokal', 'ligapokal', 'turnierpokal', 'rennpokal', 'ehrenrosette', 'schuetzenpokal', 'ehrenteller', 'urkunde'] as const;
+export const TROPHAEEN_ARTEN = ['pokal', 'rosette', 'championpokal', 'ligapokal', 'turnierpokal', 'rennpokal', 'ehrenrosette', 'schuetzenpokal', 'ehrenteller', 'urkunde'] as const;
 export type TrophaeenArt = (typeof TROPHAEEN_ARTEN)[number];
 
 /** Wie ein Stück an einem Wandplatz ausstellbar ist (Entscheidung 2026-11-25). */
@@ -35,8 +36,7 @@ export type Wandtauglich = 'nein' | 'auch' | 'nur';
  * - `grossAb`: ab welcher Liga das Stück groß ist (`'immer'`: auch ohne Liga, etwa der Championtitel). Ein großes Stück
  *   ist größer als die anderen und passt im Pokalschrank nur ins oberste, doppelt hohe Fach (Auftraggeber, 2026-11-17),
  *   sonst auf einen Ehrenplatz. Die Größe gehört zum Stück, nicht zum Platz. Alles aus der Königlichen Liga ist groß
- *   (entschieden 2026-11-15); der Meisterpokal schon ab der Regionalliga – in der Dorfliga ist er klein und je Disziplin
- *   eigen (Auftraggeber, Spieltest 2, Nr. 26); der Turnierpokal ebenso ab der Regionalliga (hochgewachsener Turnierpokal);
+ *   (entschieden 2026-11-15); der Turnierpokal schon ab der Regionalliga (hochgewachsener Turnierpokal);
  *   der Championtitel immer (entschieden 2026-11-15).
  * - `flach`: steht nicht im Pokalschrank und nicht in der Truhe. Die einzige flache Trophäe ist die Urkunde eines
  *   anerkannten Farbschlags; im Trophäenzimmer ist sie die Erinnerung „Zuchterfolg“ (vorläufig, abzunehmen).
@@ -45,7 +45,6 @@ export type Wandtauglich = 'nein' | 'auch' | 'nur';
 export const TROPHAEEN_FORM = {
   pokal: { grossAb: 'koeniglich', flach: false, wand: 'nein' },
   rosette: { grossAb: 'koeniglich', flach: false, wand: 'auch' },
-  meisterpokal: { grossAb: 'regional', flach: false, wand: 'nein' },
   championpokal: { grossAb: 'immer', flach: false, wand: 'nein' },
   // Groß nur in der Königlichen Liga, wie alles von dort (vorläufig, abzunehmen).
   ligapokal: { grossAb: 'koeniglich', flach: false, wand: 'nein' },

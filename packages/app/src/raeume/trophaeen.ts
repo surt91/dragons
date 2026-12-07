@@ -3,7 +3,7 @@
  * und die gezeichneten Platzhalter für das, wovon es kein Bild gibt. Rein; die Bühne und die Fenster nutzen es.
  */
 import {
-  BESONDERE_FUNDSTUECKE, type AusstellstueckInfo, type Besitzstueck, type Disziplin, type ErinnerungInfo, type ErinnerungsArt,
+  BESONDERE_FUNDSTUECKE, type AusstellstueckInfo, type Besitzstueck, type ErinnerungInfo, type ErinnerungsArt,
   type FundstueckDef, type Liga, type Seltenheit, type Spielstand, type Trophaee, type TrophaeenArt, trophaeenAnlass,
 } from '@drachen/kern';
 import { ausflugSzeneBild } from './ausfluege.ts';
@@ -11,9 +11,9 @@ import { bild, gibtBild } from './bilder.ts';
 import { OBERFACH, RAND, ZELLE } from './daten/trophaeenzimmer.ts';
 import type { BildId, Requisit } from './typen.ts';
 
-/** Gezeichnete Form je Trophäenart, falls ein Bild fehlt (der Championpokal hat keine eigene und nimmt die des Meisterpokals). */
+/** Gezeichnete Form je Trophäenart, falls ein Bild fehlt (die großen Pokale teilen sich die Form `meisterpokal`). */
 const REQUISIT_FORM = {
-  pokal: 'pokal', rosette: 'rosette', meisterpokal: 'meisterpokal', turnierpokal: 'meisterpokal',
+  pokal: 'pokal', rosette: 'rosette', turnierpokal: 'meisterpokal',
   rennpokal: 'meisterpokal', ehrenrosette: 'rosette', schuetzenpokal: 'meisterpokal', championpokal: 'meisterpokal', ligapokal: 'pokal', ehrenteller: 'ehrenteller', urkunde: 'urkunde',
 } as const satisfies Record<TrophaeenArt, string>;
 
@@ -38,18 +38,7 @@ function trophaeenRequisit(t: Trophaee): Requisit {
 const TROPHAEEN_ORDNER = 'trophaeenzimmer/trophaee-';
 
 /**
- * Bild des Meisterpokals je Liga (Auftraggeber, Spieltest 2, Nr. 26): in der Dorfliga klein und je Disziplin eigen, in der
- * Regionalliga der große silberne, in der Königlichen Liga der große goldene mit Krone. Die Größe sagt der Kern
- * (`TROPHAEEN_FORM.meisterpokal.grossAb`).
- */
-const MEISTERPOKAL_BILD = {
-  dorf: (d: Disziplin | null) => (d ? `meisterpokal-dorf-${d}` : 'meisterpokal'),
-  regional: () => 'meisterpokal',
-  koeniglich: () => 'meisterpokal-koeniglich',
-} as const satisfies Record<Liga, (d: Disziplin | null) => string>;
-
-/**
- * Gemaltes Bild einer Trophäe: Pokale je Disziplin und Material (auch der Ligapokal), Rosetten in Silber und Bronze, Meisterpokal je Liga,
+ * Gemaltes Bild einer Trophäe: Pokale je Disziplin und Material (auch der Ligapokal), Rosetten in Silber und Bronze, die Trophäen der Meisterschaften je Liga,
  * Championpokal (Gold), Ehrenteller. `null`, wenn es keines gibt – auch für die Urkunde: Sie ist flach
  * (`TROPHAEEN_FORM`), steht nie im Pokalschrank und hängt im Trophäenzimmer als Erinnerung „Zuchterfolg“. Die
  * Trophäen stehen nur im Trophäenzimmer (ADR 0030); kleinere Verwendungen (Truhe, Fenster) zeigen dasselbe Bild verkleinert.
@@ -62,8 +51,6 @@ export function trophaeenBild(t: Trophaee): BildId | null {
       return t.disziplin ? `${TROPHAEEN_ORDNER}${t.disziplin}-${material}` : null;
     }
     case 'rosette': return `${TROPHAEEN_ORDNER}rosette-${t.stufe === 'bronze' ? 'bronze' : 'silber'}`;
-    // ohne Liga gibt es keinen Meistertitel; dann der große silberne
-    case 'meisterpokal': return `${TROPHAEEN_ORDNER}${t.liga === null ? 'meisterpokal' : MEISTERPOKAL_BILD[t.liga](t.disziplin)}`;
     case 'turnierpokal': return `${TROPHAEEN_ORDNER}turnierpokal-${t.liga ?? 'regional'}`;
     case 'rennpokal': return `${TROPHAEEN_ORDNER}rennpokal-${t.liga ?? 'regional'}`;
     case 'ehrenrosette': return `${TROPHAEEN_ORDNER}ehrenrosette-${t.liga ?? 'regional'}`;

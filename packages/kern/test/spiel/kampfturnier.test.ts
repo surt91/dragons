@@ -253,11 +253,10 @@ describe('Rundenfortschritt, Zwischenspeichern und Ergebnis', () => {
     expect(perPersonal.ergebnis.turnier?.spiele).toHaveLength(7);
     expect(perPersonal.ergebnis.platz).toBeOneOf([1, 2, 3, 5]);
 
-    // Trophäe: Turnierpokal (nicht alter Meisterpokal), Meistertitel, Preis am Festtag
+    // Trophäe: Turnierpokal, Meistertitel, Preis am Festtag
     const tp = trophaeen(s).find((t) => t.art === 'turnierpokal');
     expect(tp).toBeDefined();
     expect(tp!.schluessel).toBe(`turnier:${tv.id}`);
-    expect(trophaeen(s).some((t) => t.art === 'meisterpokal' && t.schluessel.includes(tv.id))).toBe(false);
     expect(ehrentitel({ ...s, woche: s.woche + 1 }, id)).toEqual(['Dorfmeister im Kampf']);
     expect(preiseAmFesttag(s, tv.festtag).some((p) => p.trophaee.art === 'turnierpokal')).toBe(true);
 

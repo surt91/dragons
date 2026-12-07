@@ -52,7 +52,7 @@ export interface Trophaee {
 const STUFE = { 1: 'gold', 2: 'silber', 3: 'bronze' } as const;
 const LIGA_WERT: Readonly<Record<Liga, number>> = { dorf: 1, regional: 2, koeniglich: 3 };
 const ART_FOLGE: Readonly<Record<TrophaeenArt, number>> = {
-  meisterpokal: 0, turnierpokal: 1, rennpokal: 2, ehrenrosette: 3, schuetzenpokal: 4, championpokal: 5, ligapokal: 6, ehrenteller: 7, urkunde: 8, pokal: 9, rosette: 10,
+  turnierpokal: 0, rennpokal: 1, ehrenrosette: 2, schuetzenpokal: 3, championpokal: 4, ligapokal: 5, ehrenteller: 6, urkunde: 7, pokal: 8, rosette: 9,
 };
 
 /** Ein Sieg im Feldrennen der Rennmeisterschaft bringt den eigenen Rennpokal (C8, ADR 0042). */
@@ -109,13 +109,6 @@ export function trophaeen(stand: Spielstand): Trophaee[] {
     if (istSchuetzenpokal(p)) {
       stuecke.push({
         schluessel: pokalSchluessel(p), art: 'schuetzenpokal', name: `${LIGEN[p.liga].schuetzenpokal}, Jahr ${kalender(p.woche).jahr}`,
-        liga: p.liga, disziplin: p.disziplin, platz: 1, stufe: 'gold', anzahl: 1, einzelstueck: true, woche: p.woche, drachen: [p.drache],
-      });
-      continue;
-    }
-    if (istMeistersieg(p)) {
-      stuecke.push({
-        schluessel: pokalSchluessel(p), art: 'meisterpokal', name: `${meistertitel(p.liga, p.disziplin)}, Jahr ${kalender(p.woche).jahr}`,
         liga: p.liga, disziplin: p.disziplin, platz: 1, stufe: 'gold', anzahl: 1, einzelstueck: true, woche: p.woche, drachen: [p.drache],
       });
       continue;
@@ -284,7 +277,6 @@ export function trophaeenAnlass(stand: Spielstand, t: Trophaee): string | null {
   switch (t.art) {
     case 'pokal':
     case 'rosette': return mitDrache(`${t.anzahl > 1 ? 'zuletzt ' : ''}${g.anlass}, ${jahr}`);
-    case 'meisterpokal':
     case 'turnierpokal':
     case 'rennpokal':
     case 'ehrenrosette':

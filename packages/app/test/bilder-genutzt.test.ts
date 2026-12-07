@@ -86,7 +86,7 @@ function sammleQuelltext(): Quelltext {
 /**
  * Ob `rest` zu den Vorlagen-Teilen passt. Jede Lücke ist eine bekannte Zeichenkette, eine Zahl oder selbst eine
  * zusammengesetzte Vorlage mit festem Anfang (`tiefe` 1, nur für Schlüssel, die flach nicht passen; etwa
- * `${ORDNER}${bildDerLiga(d)}` mit `meisterpokal-dorf-${d}`).
+ * `${ORDNER}${bildVon(d)}`, wenn `bildVon` selbst `stueck-${d}` liefert).
  */
 function passtZuVorlage(rest: string, teile: readonly string[], q: Quelltext, tiefe: 0 | 1 | 2): boolean {
   const [kopf, ...weiter] = teile;

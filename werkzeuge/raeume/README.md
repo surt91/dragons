@@ -253,9 +253,9 @@ python3 -I werkzeuge/raeume/pruefen.py --farbigkeit                             
 ### Schaustücke in hoher Auflösung (2026-11-17, `schaustuecke.py`)
 
 ```bash
-python3 -I werkzeuge/raeume/schaustuecke.py erzeugen 'schau-gold' meisterpokal kompass --seeds=3,4,5,6   # Einzelbild + Grün
-python3 -I werkzeuge/raeume/schaustuecke.py bogen meisterpokal          # probebilder/schaustueck-<id>.jpg
-python3 -I werkzeuge/raeume/schaustuecke.py waehlen meisterpokal=s6 …
+python3 -I werkzeuge/raeume/schaustuecke.py erzeugen 'schau-gold' championpokal kompass --seeds=3,4,5,6   # Einzelbild + Grün
+python3 -I werkzeuge/raeume/schaustuecke.py bogen championpokal          # probebilder/schaustueck-<id>.jpg
+python3 -I werkzeuge/raeume/schaustuecke.py waehlen championpokal=s6 …
 python3 -I werkzeuge/raeume/schaustuecke.py erzeugen '*-messing' '*-zinn' rosette-bronze --seeds=3,4   # Varianten
 python3 -I werkzeuge/raeume/schaustuecke.py reihe schau-gold            # Gold, Messing, Zinn nebeneinander
 python3 -I werkzeuge/raeume/schaustuecke.py liefern                     # alle gewählten, 600 px, mit Schatten-Ebene
@@ -264,8 +264,6 @@ python3 -I werkzeuge/raeume/schaustuecke.py liefern                     # alle g
 **Verfahren B** (Versuch in `design/beobachtungen/bild-pipeline.md`): Einzelbild auf Papiergrund mit dem Stil-Satz `schaustueck` (`stile.py`; wie `objekt`, aber ohne Papierbühne – `objekt` malte in einen Pokal ein Zimmer) und einer Kamera nach Art (`bausteine.KAMERA`: `schaustueck` wie auf einem Regalbrett knapp unter Augenhöhe, `fundstueck` auf der geneigten Samtablage ohne Sockel, `wandstueck` flach). Die Arbeitsgröße folgt dem Kasten, in den die App das Stück einpasst (`stueckMass`: Pokal 84 × 114, großer Pokal 184 × 244, Fundstück seine Felder der Vitrine – Kompass und Eisblume liegen deshalb quer). Varianten sind Bearbeitungen des gewählten Bilds mit ausdrücklich benannter Farbe (Messing „clearly darker, duller and less golden than gold, with olive-brown shadows“, Zinn „dull, matt grey pewter … not shiny like chrome or silver“; die Krone der Königlichen Liga fällt dabei weg). Freistellen mit `freistellen.py` (Pokale: nur kleine Löcher füllen; der Kompass mit Magenta wegen der grünen Patina). Liefern: lange Kante `LIEFER_KANTE` 600 px, WebP `LIEFER_GUETE` 82 / Alpha 90, Schatten-Ebene `papier-boden` für die Anzeigegröße, Herkunft daneben; Schlüssel `trophaeenzimmer/trophaee-<id>` und `trophaeenzimmer/fundstueck-<id>`.
 
 **Plakette und Zettel.** Die Plakette der Stapel (`trophaeenzimmer/plakette`, 27 px hoch, 160 px geliefert, ohne Schatten-Ebene) und die Zettel der Pinnwand im Kontor (`kontor/zettel-<form>`, `kontor/nadel-neu`) sind Einträge in `STUECKE`. Zettel haben eine feste Ausgabe (doppelte Darstellungsgröße aus `ZETTEL` der App) mit eingerechnetem leichtem Schatten gerade nach unten (die App spiegelt jeden zweiten Zettel und zeichnet keinen Schatten); die gemalte Messing-Reißzwecke wird gesucht und waagrecht in die Mitte gesetzt, ihre Höhe steht in der Herkunft (`lieferung.zettel.nadel`) und muss `ZETTEL.<form>.nadel` sein (Test). Falle: Das Format im Text („wider than tall“) hielt das Modell beim Zeitungsausschnitt und der Plakette nicht; „landscape format, half again as wide as it is tall“ bzw. „lying oval“.
-
-**Meisterpokale je Liga** (Spieltest 2, Nr. 26, 2026-11-17): Regionalliga der große silberne `meisterpokal`, Königliche Liga der große goldene `meisterpokal-koeniglich` (Drachenflügel-Henkel, Krone), Dorfliga je Disziplin ein kleiner silberner `meisterpokal-dorf-<disziplin>` mit dem Zeichen der Disziplin auf dem Deckel (Kasten eines kleinen Pokals). Alle fünf als Einzelbild, nicht als Variante: Die Rohbilder des großen Meisterpokals lagen nicht mehr vor. Zuordnung in `trophaeenBild` (`MEISTERPOKAL_BILD`), Größe im Kern (`TROPHAEEN_FORM.meisterpokal.grossAb`).
 
 **Eine Fassung der Trophäen** (ADR 0030). Die kleinen In-situ-Bilder des Kontor-Schranks (`kontor/trophaee-<id>`) sind entfallen: Die Trophäen stehen nur im Trophäenzimmer; Truhe und Fenster zeigen das Einzelbild verkleinert (`trophaeenBild(t)` in `packages/app/src/raeume/trophaeen.ts`, Test: jede Trophäe außer der flachen Urkunde hat ihr Bild).
 

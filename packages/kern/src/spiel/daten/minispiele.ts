@@ -287,7 +287,7 @@ export type ZielAufstellung = 'nacheinander' | 'stehend';
  * die Höhe der Knospe über dem Boden (bei Maßstab 1) je Platz von links, reihum.
  */
 export const STEHENDE_ZIELE = {
-  seite: [-1.05, 0.3] as const, zufall: 0.02, entfernung: 0.8, groesse: 1.7, hoehen: [270, 40, 230] as const,
+  seite: [-1.15, 0.45] as const, zufall: 0.02, entfernung: 0.8, groesse: 2.1, hoehen: [250, 10, 240] as const,
 } as const;
 
 /** Ab dieser Ladung und bis zu diesem Abstand von der Mitte (Zielradien) zerspringt ein Krug, sonst bekommt er einen Sprung. */

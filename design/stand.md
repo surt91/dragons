@@ -6,7 +6,7 @@ Stand: 2026-12-07. Kern-1.0, Phase 6, die Notizen 10 (Blöcke E, A, B, C, D komp
 
 ## Gerade in Arbeit
 
-- *(nichts)*
+- Taskliste Abnahme 1.0, offene Tasks (H2, H3, K1–K10), Hauptsitzung mit Unteragenten nacheinander; Reihenfolge K1, K2, K5, K3, K4, K9, K10, H3, H2, K6, K7, K8. Erledigte Tasks stehen abgehakt in der Taskliste.
 
 ## Hier weitermachen
 

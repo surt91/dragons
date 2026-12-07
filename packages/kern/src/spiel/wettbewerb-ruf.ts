@@ -67,9 +67,8 @@ export function gestundeteGebuehr(stand: Spielstand, v: Veranstaltung): number {
 
 /**
  * Veranstaltung, in der ein Drache an einem Festtag in Liga und Disziplin starten würde: das Rennen seiner Rennklasse
- * (Flug- oder Bodenrennen), die Schau der offenen Klasse bzw. an Artklassen-Festtagen die Schau der Artklasse seiner
- * Art. `null` für Mischlinge an Artklassen-Festtagen (sie starten nur in der offenen Klasse) und für unbekannte
- * Drachen oder Festtage. Ob der Start erlaubt ist, sagt `pruefeStart`.
+ * (Flug- oder Bodenrennen), die eine Schau der Liga (ADR 0037) bzw. das Zielschießen oder den Kampf. `null` für
+ * unbekannte Drachen oder Festtage. Ob der Start erlaubt ist, sagt `pruefeStart`.
  */
 export function veranstaltungFuer(stand: Spielstand, festtagId: string, liga: Liga, disziplin: Disziplin, drachenId: string): Veranstaltung | null {
   return veranstaltungenFuer(stand, festtagId, liga, disziplin, drachenId)[0] ?? null;

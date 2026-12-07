@@ -220,7 +220,7 @@ function bringtLigapokal(e: Pick<Ehrung, 'rang' | 'disziplin'>): boolean {
 /** Ein Gewinn, der zu einer Trophäe gehört: wann, wo (Veranstaltung bzw. Wertung), mit welchem Drachen, welcher Platz. */
 export interface TrophaeenGewinn {
   readonly woche: number;
-  /** Veranstaltung („Frühlingsfest: Dorfschau (offene Klasse)“), Wertung oder Anlass. */
+  /** Veranstaltung („Frühlingsfest: Dorfschau“), Wertung oder Anlass. */
   readonly anlass: string;
   /** Der Drache (ID und Name); `null` bei Ehrungen ohne Stammkämpfer und beim Farbschlag. */
   readonly drachenId: string | null;

@@ -28,7 +28,7 @@ import {
 /** Loci, für die Züchter „reinerbig“-Zertifikate ausstellen. */
 const ZERTIFIKAT_LOCI = ['ALB', 'HORN', 'PAT'] as const;
 
-/** Qualität 0–1: drei beste Leistungswerte und Standardtreue (offene Klasse). */
+/** Qualität 0–1: drei beste Leistungswerte und Standardtreue (bester Standard, wie für Mischlinge in der Schau). */
 export function qualitaet(d: Drache, woche: number, ph: Phaenotyp = phaenotypVon(d)): number {
   const besten = Object.values(auspraegung(d, woche, ph)).sort((a, b) => b - a).slice(0, 3);
   const leistung = besten.reduce((s, x) => s + x, 0) / besten.length;

@@ -220,7 +220,7 @@ export interface AushaengeschildImFeld {
 /**
  * Aushängeschilder in einem Gegnerfeld: je Rivale mit Züchter, der im Feld steht und dessen Aushängeschild in diesem
  * Jahr in Liga und Disziplin der Veranstaltung antritt, sofern sein Starter die Art des Aushängeschilds hat (in der
- * offenen Klasse und im Rennen schicken die Gestüte ihre Lieblingsart nur in einem Teil der Starts). Gastfelder haben
+ * Schau und im Rennen schicken die Gestüte ihre Lieblingsart nur in einem Teil der Starts). Gastfelder haben
  * keine. Ändert am Feld nichts.
  */
 export function aushaengeschilderImFeld(seed: number, v: Veranstaltung): AushaengeschildImFeld[] {

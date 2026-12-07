@@ -239,8 +239,8 @@ function wertText(m: StandardMerkmal, a: Aussehen, ideal: Aussehen, art: ArtId, 
 }
 
 /**
- * Standardtreue 0–100: gewichtete Übereinstimmung des Aussehens mit dem Idealstandard der Art. In der
- * offenen Klasse zählt der best passende Standard der spielbaren Arten.
+ * Standardtreue 0–100: gewichtete Übereinstimmung des Aussehens mit dem Idealstandard der Art. Mit `'offen'`
+ * (Mischlinge in der Schau, ADR 0037) zählt der best passende Standard der spielbaren Arten.
  */
 export function standardtreue(aussehen: Aussehen, klasse: ArtId | 'offen'): number {
   if (klasse === 'offen') return Math.max(...SPIEL_ARTEN.map((art) => standardtreue(aussehen, art)));
@@ -267,7 +267,7 @@ export interface MerkmalVergleich extends StandardEintrag {
 export interface Standardvergleich {
   readonly drachenId: string;
   readonly art: ArtId;
-  /** Standardtreue 0–100 (wie in der Schau-Artklasse). */
+  /** Standardtreue 0–100 (wie in der Schau). */
   readonly standardtreue: number;
   readonly merkmale: readonly MerkmalVergleich[];
   /** Erfüllte Zuchtziele und ihre Zahl (für „5 von 7“). */
@@ -275,14 +275,14 @@ export interface Standardvergleich {
   readonly zuchtziele: number;
   /**
    * Der Drache hat keine Art mit eigenem Standard (Mischling): `art` ist der Standard, dem er am nächsten kommt – wie
-   * in der offenen Klasse. Die App nennt ihn dann.
+   * in der Schau für Mischlinge. Die App nennt ihn dann.
    */
   readonly naechsterStandard: boolean;
 }
 
 /**
- * Vergleicht einen eigenen Drachen mit dem Ideal seiner Art (bzw. `art`, z. B. für die offene Klasse oder einen
- * Mischling: sonst der best passende Standard). Nur das Sichtbare zählt: Mischerbige Träger eines rezessiven
+ * Vergleicht einen eigenen Drachen mit dem Ideal seiner Art (bzw. `art`; für einen Mischling sonst der best
+ * passende Standard). Nur das Sichtbare zählt: Mischerbige Träger eines rezessiven
  * Ideal-Allels erscheinen als „abweichend“ – wer sie finden will, braucht das Labor.
  */
 export function standardvergleich(stand: Spielstand, drachenId: string, art?: ArtId): Standardvergleich {

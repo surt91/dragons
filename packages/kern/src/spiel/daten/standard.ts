@@ -66,7 +66,7 @@ export interface IdealstandardDef {
   readonly toleranzen?: Readonly<Partial<Record<StandardMerkmal, number>>>;
 }
 
-/** Artmerkmale: erfüllt fast jedes Wildtier der Art; sie halten die Arten in der offenen Klasse auseinander. */
+/** Artmerkmale: erfüllt fast jedes Wildtier der Art; sie halten die Arten beim Vergleich mit dem bestpassenden Standard auseinander. */
 const ARTMERKMALE = { bauplan: 2, hornTyp: 1, rumpfLaenge: 1 } as const;
 
 /**

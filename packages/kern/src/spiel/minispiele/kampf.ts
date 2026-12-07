@@ -9,8 +9,8 @@
  * 2. Der Spieler wählt ein Kommando. Einmal je Kampf kann er mit dem Ruhigen Auge (Meistertechnik) die wahre Absicht
  *    sehen (`blickMitAuge`).
  * 3. Die Tafel `AUFLOESUNG` sagt, wer in der Paarung im Vorteil ist; verglichen werden die Werte der beiden Kommandos
- *    (aus den Attributen des Drachen, `Kampfwerte`), der im Vorteil zählt `KAMPF.vorteil` mal so viel, die Ringregel
- *    stärkt ein Kommando, Kraftmangel und Angst im Rückstand schwächen. Wer deutlich mehr hat, gewinnt den Gang.
+ *    (aus den Attributen des Drachen, `Kampfwerte`), der im Vorteil zählt `KAMPF.vorteil` mal so viel,
+ *    Kraftmangel und Angst im Rückstand schwächen. Wer deutlich mehr hat, gewinnt den Gang.
  * 4. Kommandos kosten Kraft; jeder Gang bringt etwas zurück, Abwarten mehr.
  *
  * Der Kampf endet, wenn ein Drache alle Bänder verloren hat, spätestens nach `KAMPF.gaenge` Gängen. Wertung:
@@ -126,7 +126,7 @@ export interface Gang {
   readonly satz: string;
   /** Wer in der Paarung im Vorteil war (aus Sicht des Spielers); `null` beim Abwarten. */
   readonly vorteil: 'ich' | 'er' | 'keiner' | null;
-  /** Wirksame Werte beider Seiten (mit Vorteil, Ringregel, Kraft und Mut). */
+  /** Wirksame Werte beider Seiten (mit Vorteil, Kraft und Mut). */
   readonly wert: { readonly eigen: number; readonly gegner: number };
   /** Ob die Kraft für das Kommando fehlte. */
   readonly matt: { readonly eigen: boolean; readonly gegner: boolean };
@@ -185,7 +185,7 @@ export function koeder(absicht: Kommando): Kommando[] {
 
 // ---------------------------------------------------------------- Lage
 
-/** Wie stark beide je Kommando sind (mit der Ringregel) und wer dort überlegen ist. */
+/** Wie stark beide je Kommando sind und wer dort überlegen ist. */
 export interface Lage {
   readonly eigen: KampfStufe;
   readonly gegner: KampfStufe;

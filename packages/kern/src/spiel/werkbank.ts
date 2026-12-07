@@ -7,10 +7,9 @@
  * - Gebaut wird die Werkbank wie ein Gebäude (`GEBAEUDE.werkbank`, ab der Werkstatt im Labor).
  * - Ein Rezept ist sichtbar, sobald sein Ausgangsgegenstand da ist, und bleibt als „gefertigt“ stehen. Die Zutaten
  *   werden umgearbeitet und verschwinden aus der Ausrüstung; das Gold zahlt das Gestüt beim Beginnen.
- * - Braucht ein Rezept Zeit (`wochen: 1`) oder reicht der Odem des Drachen an der Esse nicht für sofort
- *   (`esse.odemKraftAb`, vorläufig), liegt es bis zum nächsten Wochenwechsel in Arbeit
- *   (`werkbankImWochenwechsel`); solange geht an der Werkbank nichts anderes.
- * - Ergebnis ist ein Gegenstand des Gestüts oder ein Andenken im Hort (Lebensbuch) des Drachen an der Esse, nie ein
+ * - Gefertigt wird sofort (ADR 0037). Nur ein Rezept, das ein alter Spielstand noch in Arbeit hatte, wird im nächsten
+ *   Wochenwechsel fertig (`werkbankImWochenwechsel`); solange geht an der Werkbank nichts anderes.
+ * - Ergebnis ist ein Gegenstand des Gestüts, ein Fundstück für die Vitrine oder ein gelöstes Bannstück, nie ein
  *   Leistungsbonus.
  */
 import { GEGENSTAENDE, type GegenstandId } from './daten/abenteuer.ts';

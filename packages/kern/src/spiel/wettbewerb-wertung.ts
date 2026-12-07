@@ -268,8 +268,8 @@ function korridorMitO(b: number, verschiebung: number): Korridor {
 
 /**
  * Ein Einfluss auf den Start (für die Anzeige vor dem Start): Bindung und Eigenheiten verschieben die
- * Korridor-Obergrenze (`o`), Übungstechniken und Schauvorbereitung heben den Basiswert (`basis`, `o` = 0).
- * Meistertechniken ändern die Handhabung im Minispiel (`handhabung`); die der Schau verschiebt dazu die Obergrenze.
+ * Korridor-Obergrenze (`o`). Meister- und Kampftechniken ändern die Handhabung im Minispiel (`handhabung`); die der
+ * Schau verschiebt dazu die Obergrenze.
  */
 export interface KorridorEinfluss {
   readonly quelle: 'bindung' | 'eigenheit' | 'technik';
@@ -374,9 +374,8 @@ function gewichtet<T extends string>(zufall: Zufall, gewichte: Readonly<Partial<
 }
 
 /**
- * Art eines NPC: in einer Artklasse die Art der Klasse; sonst schickt das Gestüt oft seine Lieblingsart, in der offenen
- * Klasse sonst eine der verbreiteten Arten, im Rennen die Arten der Rennklasse nach Liga, im Zielschießen die Arten
- * des Zielschießens nach Liga. Im Bodenrennen laufen nur die Arten der Rennklasse (`RENNKLASSEN[k].lieblingsart`).
+ * Art eines NPC: Das Gestüt schickt oft seine Lieblingsart, in der Schau sonst eine der verbreiteten Arten, im Rennen
+ * die Arten der Rennklasse nach Liga, im Zielschießen die Arten des Zielschießens nach Liga. Im Bodenrennen laufen nur die Arten der Rennklasse (`RENNKLASSEN[k].lieblingsart`).
  */
 function npcArt(v: Veranstaltung, rivale: RivaleDef, zufall: Zufall): SpielArt {
   switch (v.disziplin) {
@@ -424,8 +423,8 @@ function artenDerKlasse(v: Veranstaltung): readonly SpielArt[] {
 }
 
 /**
- * Wer das Feld stellt: die Rivalen-Gestüte, in Klassen nur seltener Arten (Artklassen Lindwurm und Himmelsdrache,
- * Bodenrennen) die Gastgestüte aus deren Heimat (`GAST_GESTUETE`, ADR 0017, 0029).
+ * Wer das Feld stellt: die Rivalen-Gestüte, in Klassen nur seltener Arten (Bodenrennen) die
+ * Gastgestüte aus deren Heimat (`GAST_GESTUETE`, ADR 0017, 0029).
  */
 function teilnehmendeGestuete(v: Veranstaltung): { readonly gestuete: readonly RivaleDef[]; readonly gast: boolean } {
   const arten = artenDerKlasse(v);

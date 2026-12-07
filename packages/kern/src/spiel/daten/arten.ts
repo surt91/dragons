@@ -1,6 +1,6 @@
 /**
  * Die spielbaren Arten (ADR 0017): genau eine Liste. Alle Tabellen je Art im Spiel (Idealstandard, NPC-Werte,
- * Artklassen, Händler, Deckkatalog …) sind vollständige `Record`s über `SpielArt`; fehlt einer Art ein Eintrag, meldet
+ * Händler, Deckkatalog …) sind vollständige `Record`s über `SpielArt`; fehlt einer Art ein Eintrag, meldet
  * das der Compiler. Seit dem Himmelsdrachen (ADR 0029) sind alle Arten des Genetik-Katalogs (`ARTEN`) im Spiel; Arten
  * des Verwandtschaftsbaums ohne Gen-Cluster (Frost-, Gezeitendrache) sind es nicht.
  */
@@ -53,7 +53,7 @@ export function istSpielArt(art: string | null | undefined): art is SpielArt {
   return art != null && (SPIEL_ARTEN as readonly string[]).includes(art);
 }
 
-/** Verbreitete Arten in der Reihenfolge von `SPIEL_ARTEN` (gemischtes Angebot, Deckkatalog, offene Klasse der NPCs). */
+/** Verbreitete Arten in der Reihenfolge von `SPIEL_ARTEN` (gemischtes Angebot, Deckkatalog, Schaufeld der NPCs). */
 export const VERBREITETE_ARTEN: readonly SpielArt[] = SPIEL_ARTEN.filter((a) => SPIEL_ART[a].verbreitung.art === 'verbreitet');
 
 /** Seltene Arten mit dem Ruf, ab dem Händler und Deckkatalog sie zusätzlich anbieten. */

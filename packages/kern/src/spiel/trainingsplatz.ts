@@ -4,8 +4,8 @@
  *
  * - **Anlagen** sind Gebäude (`GEBAEUDE`, Stufe 0 = nicht gebaut). Welche zu welcher Disziplin gehört, steht in
  *   `ANLAGE_DER_DISZIPLIN`. Stufe 1 beschleunigt das Plantraining der Disziplin (`anlagenTrainingsFaktor`, im
- *   Wochenlauf), Stufe 2 erlaubt Lehraufträge für ihre Meistertechnik.
- * - **Übungslauf:** reine Abfrage. Sie liefert für einen Drachen und eine Strecke, Bahn bzw. Ringregel die Aufgabe des Minispiels
+ *   Wochenlauf), Stufe 2 beschleunigt es stärker (ADR 0037) und erlaubt Lehraufträge für ihre Meistertechnik.
+ * - **Übungslauf:** reine Abfrage. Sie liefert für einen Drachen und eine Strecke, Bahn bzw. einen Übungskampf die Aufgabe des Minispiels
  *   mit seinem Bezug, ohne Gegnerfeld (im Übungskampf gegen einen zweiten eigenen Drachen), ohne Start und ohne Änderung am Stand – kein Lohn, kein verbrauchter Tag, keine
  *   Erfahrung, keine Bindung (das hält ADR 0014 ein: Minispiele mit Folgen bleiben die seltenen Höhepunkte).
  * - **Lehrauftrag:** Ein Coach der Disziplin lehrt einem Drachen nebenher eine Meistertechnik, einen Drachen zur Zeit,
@@ -89,7 +89,7 @@ export function trainingsplatz(stand: Spielstand): Trainingsplatz {
   return { sichtbar: anlagen.some((a) => a.stufe > 0), anlagen };
 }
 
-/** Anlagenstufe, ab der eine Technik gelehrt wird (Übungstechniken: 0). */
+/** Anlagenstufe, ab der eine Technik gelehrt wird (Kampftechniken aus besonderen Tagen: 0). */
 function meisterStufe(def: TechnikDef): number {
   const l = def.lernweg;
   switch (l.weg) {
@@ -167,9 +167,9 @@ export const GEGNER_FUEHRUNG_NAMEN = {
 } as const satisfies Readonly<Record<GegnerFuehrung, string>>;
 
 /**
- * Was geübt wird: Schau (offene Klasse), ein Rennen auf einer Strecke (in einer Rennklasse, die der Drache laufen darf;
+ * Was geübt wird: Schau (gegen den Standard der eigenen Art bzw. den bestpassenden), ein Rennen auf einer Strecke (in einer Rennklasse, die der Drache laufen darf;
  * ohne Angabe seine eigene, ADR 0044), ein Zielschießen auf einer Bahn oder ein
- * Übungskampf nach einer Ringregel gegen einen anderen eigenen Drachen (`gegnerId`, Spieltest 2, Nr. 29; `null`, solange
+ * Übungskampf gegen einen anderen eigenen Drachen (`gegnerId`, Spieltest 2, Nr. 29; `null`, solange
  * keiner gewählt ist). Ohne Lohn und ohne Blessur.
  */
 export type Uebungsziel =

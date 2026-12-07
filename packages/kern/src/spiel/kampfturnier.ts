@@ -113,7 +113,7 @@ export function turnierViertelfinalGegner(
   return { setzplatz: teilnehmer[eigenIdx]!.setzplatz, gegner: teilnehmer[gegnerIdx]!, teilnehmer };
 }
 
-/** Kampfaufgabe und Basiswert für die laufende Turnierrunde des eigenen Drachen (volle Kraft und LP, K.-o.-Modus ohne Ringregel). */
+/** Kampfaufgabe und Basiswert für die laufende Turnierrunde des eigenen Drachen (volle Kraft und LP, K.-o.-Modus). */
 export function turnierKampfaufgabe(
   stand: Spielstand, v: Veranstaltung, d: Drache, w: Stellwerte, turnier: TurnierStand,
   einfluesse: readonly KorridorEinfluss[],

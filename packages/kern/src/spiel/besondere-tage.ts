@@ -168,7 +168,7 @@ export function wirkungText(def: TechnikDef): string {
   return def.wirkung.text;
 }
 
-/** Übungstage bis zur Technik und der Mentor, der sie verkürzt (nur Übungstechniken; Meistertechniken lehrt der Coach). */
+/** Übungstage bis zur Technik und der Mentor, der sie verkürzt (nur Kampftechniken der besonderen Tage; Meistertechniken lehrt der Coach). */
 function uebungstage(stand: Spielstand, d: Pick<Drache, 'id' | 'geschluepft'>, def: TechnikDef): { tage: number; mentor: Drache | null } {
   const l = def.lernweg;
   switch (l.weg) {
@@ -189,7 +189,7 @@ export interface TechnikInfo {
   readonly rennklasse: Rennklasse | null;
   readonly anwendungText: string;
   readonly beschreibung: string;
-  /** Übungstechnik (besondere Tage) oder Meistertechnik (Lehrauftrag eines Coaches, ADR 0022). */
+  /** Kampftechnik (besondere Tage) oder Meistertechnik (Lehrauftrag eines Coaches, ADR 0022). */
   readonly lernart: TechnikLernart;
   /** Was die Technik im Minispiel ändert (z. B. „Ein Vorstoß kostet 0,5 Kraftpunkte weniger.“). */
   readonly wirkungText: string;
@@ -228,7 +228,7 @@ export function belegteTechnikPlaetze(stand: Spielstand, d: Pick<Drache, 'id' | 
 }
 
 /**
- * Mentor für eine Übungstechnik (ADR 0022, drachenleben.md): ein Ruheständler des Gestüts, der sie beherrscht und vor
+ * Mentor für eine Kampftechnik der besonderen Tage (ADR 0022, drachenleben.md): ein Ruheständler des Gestüts, der sie beherrscht und vor
  * dem übenden Drachen geschlüpft ist. Er verkürzt das Üben auf `TECHNIK.tageMitMentor` Tage.
  */
 export function technikMentor(stand: Spielstand, d: Pick<Drache, 'id' | 'geschluepft'>, technikId: string): Drache | null {

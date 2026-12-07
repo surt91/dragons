@@ -139,7 +139,7 @@ export interface Vorlieben {
 
 /** Prägung in der Aufzucht (bis zum Halbstarken): Grundlage für Eigenheiten. */
 export interface Praegung {
-  /** Wochen persönlicher Zuwendung je Schwerpunkt in der Jugend (Brutpflege-Tage zählen dreifach). */
+  /** Wochen persönlicher Zuwendung je Schwerpunkt in der Jugend. */
   readonly zuwendung: number;
   /** Wochen mit abwechslungsreichem Futter (mindestens vier Sorten) in der Jugend. */
   readonly abwechslung: number;
@@ -327,7 +327,7 @@ export interface Ei {
   readonly bruttemperatur: number | null;
   /** Vitalität: Schlupfchance ohne Temperatureinfluss (Kreuzbarkeit · eigenes Genom · Brutpflege der Eltern). */
   readonly vitalitaet: number;
-  /** Einheiten Brutpflege durch den Züchter (ein Brutpflege-Tag: `BRUTPFLEGE_TAG.einheiten`). */
+  /** Einheiten Brutpflege durch den Züchter (nur aus alten Ständen; der besondere Tag ist mit ADR 0037 entfallen, neu 0). */
   readonly brutpflege: number;
   readonly fruchtbarkeitsFaktor: number;
   /** Aus einer Ritual-Kreuzung (wird an den Schlüpfling weitergegeben, siehe `Drache.ausRitual`). */

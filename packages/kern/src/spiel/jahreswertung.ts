@@ -1,7 +1,7 @@
 /**
  * Jahreswertung der Gestüte (ADR 0013): Je Liga und Disziplin sammeln das eigene Gestüt und die acht
  * Rivalen-Gestüte bei jeder Veranstaltung Punkte für Platz 1–4 (`JAHRESWERTUNG.punkte`). Gibt es an einem Festtag
- * mehrere Klassen – Artklassen der Schau, Flug- und Bodenrennen (ADR 0017) –, zählt je Gestüt nur sein bester Platz
+ * mehrere Klassen – Flug- und Bodenrennen (ADR 0017) –, zählt je Gestüt nur sein bester Platz
  * in einer davon. So bringt ein Festtag jedem Gestüt höchstens einmal Punkte je Liga und Disziplin. In Woche 24 ehrt der Verband die drei besten Gestüte jeder
  * Wertung; ist das eigene darunter, gibt es Brief, Preisgeld und Ruf (Ruf nur unter dem Deckel der Liga).
  * In der Kampfliga (ADR 0033) ist die Wertung die Ligatabelle (`ligatabelle`); ihr Erster bekommt statt des
@@ -78,7 +78,7 @@ export function jahreswertung(stand: Spielstand, jahr: number = kalender(stand.w
     return x;
   };
   for (const f of gewertet) {
-    // Bester Platz je Gestüt, Liga und Disziplin an diesem Festtag (mehrere Artklassen zählen einmal).
+    // Bester Platz je Gestüt, Liga und Disziplin an diesem Festtag (mehrere Klassen zählen einmal).
     const beste = new Map<string, number>();
     for (const v of f.veranstaltungen) {
       if (!veranstaltungGewertet(stand, v)) continue;

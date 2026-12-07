@@ -617,8 +617,8 @@ export const SELBST_GEFUEHRT_JE_FESTTAG = { feld: 1, kampf: 1 } as const satisfi
 export const ERGEBNIS_ARCHIV = { nachWochen: 24, podest: 3 } as const;
 
 /**
- * Jahreswertung der Gestüte (ADR 0013): je Liga und Disziplin Punkte für Platz 1–4 bei jeder Veranstaltung; an
- * Artklassen-Festtagen zählt je Gestüt nur sein bester Platz in einer der Artklassen. In Woche `ehrungWoche` ehrt
+ * Jahreswertung der Gestüte (ADR 0013): je Liga und Disziplin Punkte für Platz 1–4 bei jeder Veranstaltung; bei
+ * Flug- und Bodenrennen zählt je Gestüt nur sein bester Platz in einer der beiden Klassen. In Woche `ehrungWoche` ehrt
  * der Verband die drei besten Gestüte jeder Wertung; das eigene Gestüt bekommt dann Brief, Preisgeld und Ruf (Ruf
  * nur unter dem Deckel der Liga, `LigaDef.rufBis`).
  */
@@ -683,7 +683,7 @@ export const TURNIER_PAARUNGEN: readonly (readonly [number, number])[] = [
 
 export interface RivaleDef {
   readonly name: string;
-  /** Lieblingsart: In der offenen Klasse und im Rennen schickt das Gestüt sie mit `RIVALE_SCHWERPUNKT`. */
+  /** Lieblingsart: In Schau, Rennen, Zielschießen und Kampf schickt das Gestüt sie mit `RIVALE_SCHWERPUNKT`. */
   readonly schwerpunkt: SpielArt;
   /** Zuschlag auf die Stärke seiner Tiere (0,02 = +2 %): Manche Gestüte sind beständig stärker. */
   readonly staerke: number;

@@ -246,7 +246,7 @@ export interface AnschlagEintrag {
   readonly rufHinweis: string | null;
   /** Eigene Nennungen bei dieser Veranstaltung. */
   readonly genannt: readonly Nennung[];
-  /** Im Kampf (Ligakampf oder Kampfturnier): Ringregel, Gegner und Modus-Daten; sonst `null`. */
+  /** Im Kampf (Ligakampf oder Kampfturnier): Gegner und Modus-Daten; sonst `null`. */
   readonly kampf: KampfAushang | null;
 }
 
@@ -260,9 +260,9 @@ export interface Anschlagbrett {
 
 
 /**
- * Anschlagbrett: der Festtag dieser Woche bzw. der nächste, mit allen Veranstaltungen (je Liga das Rennen und die
- * Schau der offenen Klasse bzw. je Art eine Schau der Artklasse), Zugang nach Ruf, Hinweis auf den Ruf-Deckel und den
- * eigenen Nennungen. Die Aussicht je Drache liefert `startaussicht`, die passende Artklasse `veranstaltungFuer`.
+ * Anschlagbrett: der Festtag dieser Woche bzw. der nächste, mit allen Veranstaltungen (je Liga Schau, Rennen,
+ * Zielschießen und Kampf), Zugang nach Ruf, Hinweis auf den Ruf-Deckel und den
+ * eigenen Nennungen. Die Aussicht je Drache liefert `startaussicht`, die passende Klasse `veranstaltungFuer`.
  */
 export function anschlagbrett(stand: Spielstand): Anschlagbrett {
   const heute = festtagInWoche(stand.woche);

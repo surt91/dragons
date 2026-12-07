@@ -528,7 +528,7 @@ export const KAMPF_STUFEN = ['schwach', 'mittel', 'gut', 'stark'] as const;
 export type KampfStufe = (typeof KAMPF_STUFEN)[number];
 
 /**
- * Lage im Kampf (vorläufig, abzunehmen): Die Wucht eines Kommandos mit der Ringregel, geteilt durch das Mittel aller
+ * Lage im Kampf (vorläufig, abzunehmen): Die Wucht eines Kommandos, geteilt durch das Mittel aller
  * acht Werte beider Drachen, ergibt die Stufe (`grenzen`: obere Grenzen von schwach, mittel und gut). So zeigt die App,
  * womit der bestmögliche Pilot rechnet, ohne Zahlen und ohne zu verraten, was der Gegner vorhat.
  */

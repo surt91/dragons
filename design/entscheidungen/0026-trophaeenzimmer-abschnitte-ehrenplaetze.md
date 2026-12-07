@@ -1,6 +1,6 @@
 # 0026 – Trophäenzimmer überarbeitet: Raum aus Abschnitten, Plätze nur beim Zeigen, Ziehen im Raum, Ehrenplätze, hohes oberstes Fach
 
-- Status: vorgeschlagen (umgesetzt in Kern und App mit Platzhalter-Skizzen; was der Auftraggeber am 2026-11-17 entschieden hat, steht so da, alles andere unter „Vorläufig, abzunehmen“)
+- Status: angenommen (alle Wahlen unter „Vorläufig, abzunehmen“ vom Auftraggeber am 2026-12-07 abgenommen; was spätere ADRs ändern, gilt dort. Vorher: umgesetzt in Kern und App mit Platzhalter-Skizzen; was der Auftraggeber am 2026-11-17 entschieden hat, steht so da, alles andere unter „Vorläufig, abzunehmen“)
 - Datum: 2026-11-17
 - Ergänzt und ändert: [ADR 0023](0023-trophaeenzimmer-im-kern.md) in den Punkten Ehrenplatz (jetzt mehrere), Größe großer Pokale (Darstellung), Erscheinen leerer Plätze, Raumbild und Bedienung; die Grundsätze von 0023 (Verweise statt Kopien, abgeleitetes Lager, Raster) gelten weiter
 - Betrifft: [Trophäenzimmer](../systeme/trophaeenzimmer.md), [Raumansichten](../oberflaeche/raumansichten.md), [Räume und Bilder](../beobachtungen/raeume-und-bilder.md#platzhalter-und-fehlende-bilder) (Bildliste)

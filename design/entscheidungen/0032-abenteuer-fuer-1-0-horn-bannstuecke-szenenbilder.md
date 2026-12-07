@@ -1,6 +1,6 @@
 # 0032 – Abenteuer für 1.0: Horn, Bannstücke, Szenenbilder
 
-- Status: vorgeschlagen (die Richtung hat der Auftraggeber am 2026-11-17 entschieden, siehe unten; Namen, Texte, Stationen, Zahlen und Bauabschnitte sind ein Vorschlag und warten auf seine Abnahme)
+- Status: angenommen (Namen und Aufbau vom Auftraggeber am 2026-12-07 abgenommen; die Texte warten auf seine Durchsicht. Vorher: die Richtung hat der Auftraggeber am 2026-11-17 entschieden, siehe unten; Namen, Texte, Stationen, Zahlen und Bauabschnitte sind ein Vorschlag und warten auf seine Abnahme)
 - Datum: 2026-11-17
 - Ergänzt: [ADR 0013](0013-zeit-im-fluss-saisonkalender-und-halte.md) (Ausflüge an besonderen Tagen), [ADR 0024](0024-schatzsuchen-proben-abenteuerbuch.md) (Ketten aus Daten, Proben, Abenteuerbuch), [ADR 0025](0025-werkbank-und-expeditionen.md) (Werkbank, Expeditionen), [ADR 0026](0026-trophaeenzimmer-abschnitte-ehrenplaetze.md) (Abschnitte des Trophäenzimmers), [ADR 0028](0028-kampf-baenderkampf.md) (Kampf als Minispiel)
 - Betrifft: [Abenteuer](../systeme/abenteuer.md), [Trophäenzimmer](../systeme/trophaeenzimmer.md), [Roadmap](../roadmap.md) Phase 5 „Abenteuer im vollen Umfang“
@@ -165,3 +165,7 @@ Entschieden vom Auftraggeber (2026-12-02): Der eigene Drache erscheint in `Szene
 - **`ganz`** (84 Szenen + `drachenruh`): ganze Papierfigur links auf dem Vordergrundstreifen (offene Landschaften, weite Höhlen und Gewölbe).
 - **`nah`** (5 Nahaufnahmen: `handschuh-fund`, `steinei-firn`, `steinei-fund`, `stern-krater`, `namensband-fund`): großer Vordergrund-Anschnitt (Kopf und Hals aus dem Porträt-Ausschnitt des Renderers, bündig links unten abgeschnitten), damit der Maßstab zu kleinen Fundstücken passt und nichts über Klippenkanten schwebt.
 - **`ohne`** (4 Szenen: enge Innenräume `odila-stube`, `laterne-turm`, `laterne-licht` sowie `bruch-geruecht` mit Pilzkorb links im Vordergrund): reine 3:2-Kulisse ohne Drachen; die Ergebnistexte in `odila-stube`, `laterne-turm` und `laterne-licht` wurden passend dazu formuliert (Drache schaut durchs offene Fenster bzw. wartet/fliegt außen am Turm).
+
+## Nachtrag 2026-12-07: Abschnitt der Halle
+
+Der Nachtrag oben nennt den fünften Abschnitt des Trophäenzimmers `halle` (statt `nische`). Gebaut ist stattdessen der Abschnitt `waechtertuer`, sichtbar ab dem ersten gefundenen Bannstück, und ein eigener Raum `waechterhalle`. Es gilt der Code; Konzept und Raumkatalog folgen ihm (K11b).

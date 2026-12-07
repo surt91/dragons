@@ -1,6 +1,6 @@
 # 0027 – Rivalen mit Gesichtern: fünf Züchter, abgeleitete Aushängeschilder, nichts Neues im Spielstand
 
-- Status: vorgeschlagen (Umfang vom Auftraggeber am 2026-11-17 bestätigt: „Kampf und Rivalen klingen erstmal gut so“; Namen, Charaktere, Texte und die Wahlen unter „Vorläufig, abzunehmen“ warten auf ihn)
+- Status: angenommen (alle Wahlen unter „Vorläufig, abzunehmen“ vom Auftraggeber am 2026-12-07 abgenommen; was spätere ADRs ändern, gilt dort. Vorher: Umfang vom Auftraggeber am 2026-11-17 bestätigt: „Kampf und Rivalen klingen erstmal gut so“; Namen, Charaktere, Texte und die Wahlen unter „Vorläufig, abzunehmen“ warten auf ihn)
 - Datum: 2026-11-17
 - Ergänzt: [ADR 0013](0013-zeit-im-fluss-saisonkalender-und-halte.md) (Festtage, Jahreswertung), [ADR 0014](0014-ein-selbst-gefuehrter-start-je-veranstaltung.md) (Begegnungen), [ADR 0023](0023-trophaeenzimmer-im-kern.md) und [ADR 0024](0024-schatzsuchen-proben-abenteuerbuch.md) (Muster „abgeleitet statt gespeichert“)
 - Betrifft: [Drachenleben](../systeme/drachenleben.md#rivalen-mit-gesichtern), [Wettbewerbe](../systeme/wettbewerbe.md#altersklassen-und-rivalen), [Wirtschaft](../systeme/wirtschaft-und-progression.md#rivalen), [Roadmap](../roadmap.md) Phase 5

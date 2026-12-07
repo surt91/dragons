@@ -1,6 +1,6 @@
 # 0034 – Kampfturnier in Woche 11: K.-o.-Baum, Verlängerungsgang und Turnierpokal
 
-- Status: vorgeschlagen (Kernentscheidungen A1–A4 vom Auftraggeber am 2026-11-24 entschieden; die übrigen Wahlen unter „Vorläufig, abzunehmen“)
+- Status: angenommen (alle Wahlen unter „Vorläufig, abzunehmen“ vom Auftraggeber am 2026-12-07 abgenommen; was spätere ADRs ändern, gilt dort. Vorher: Kernentscheidungen A1–A4 vom Auftraggeber am 2026-11-24 entschieden; die übrigen Wahlen unter „Vorläufig, abzunehmen“)
 - Datum: 2026-11-24
 - Ändert: [ADR 0033](0033-kampfliga.md) (Woche 11 von `frei` auf `turnier`; Skizze „Schritt 2“ umgesetzt; `Wettbewerbsmodus` von der Disziplin an die Veranstaltung verlagert)
 - Geändert durch: [ADR 0041](0041-meisterschaften-ueber-das-jahr.md) (das Kampfturnier läuft an der Kampfmeisterschaft in Woche 23 nach allen sieben Spieltagen; Woche 11 ist ein Spieltag)

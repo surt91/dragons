@@ -1,6 +1,6 @@
 # 0033 – Kampfliga: fester Spielplan, Punkte je Kampf, Tabelle je Liga, Ligapokal am Jahresende
 
-- Status: vorgeschlagen (Richtung vom Auftraggeber am 2026-11-17 entschieden; Punkte 2/1/0 mit Unentschieden, „nicht angetreten“ ohne Wertung und die Ehrung am Jahresende vom Auftraggeber am 2026-11-17 entschieden; die übrigen Wahlen unter „Vorläufig, abzunehmen“)
+- Status: angenommen (alle Wahlen unter „Vorläufig, abzunehmen“ vom Auftraggeber am 2026-12-07 abgenommen; was spätere ADRs ändern, gilt dort. Vorher: Richtung vom Auftraggeber am 2026-11-17 entschieden; Punkte 2/1/0 mit Unentschieden, „nicht angetreten“ ohne Wertung und die Ehrung am Jahresende vom Auftraggeber am 2026-11-17 entschieden; die übrigen Wahlen unter „Vorläufig, abzunehmen“)
 - Datum: 2026-11-17
 - Ändert: [ADR 0028](0028-kampf-baenderkampf.md) (Wertung als eine Zahl im Feld von acht, Los, Kampf an allen acht Festtagen), [ADR 0014](0014-ein-selbst-gefuehrter-start-je-veranstaltung.md) (Ausnahme: der Ligakampf)
 - Ergänzt: [ADR 0013](0013-zeit-im-fluss-saisonkalender-und-halte.md) (Festtage, Jahreswertung), [ADR 0021](0021-anschauliche-wertung.md), [ADR 0023](0023-trophaeenzimmer-im-kern.md) (Ligapokal), [ADR 0027](0027-rivalen-mit-gesichtern.md)

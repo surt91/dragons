@@ -1,6 +1,6 @@
 # 0029 – Der Himmelsdrache als fünfte Art
 
-- Status: vorgeschlagen (vorgezogen auf Entscheidung des Auftraggebers vom 2026-11-17; Zahlen, Namen und die Wahlen unter „Vorläufig, abzunehmen“ warten auf ihn)
+- Status: angenommen (vorläufige Wahlen vom Auftraggeber am 2026-12-07 abgenommen; im Spieltest der Regionalliga ansehen. Vorher: vorgezogen auf Entscheidung des Auftraggebers vom 2026-11-17; Zahlen, Namen und die Wahlen unter „Vorläufig, abzunehmen“ warten auf ihn)
 - Datum: 2026-11-17
 - Ergänzt: [ADR 0017](0017-lindwurm-als-vierte-art.md) (Muster: eine Liste, vollständige Tabellen, seltene Art, Gastgestüte), [ADR 0011](0011-zucht-mit-ertrag.md) (Idealstandard), [ADR 0027](0027-rivalen-mit-gesichtern.md) (Rivalen; Nachtrag dort)
 - Betrifft: [Arten und Hybride](../systeme/arten-und-hybride.md), [Wettbewerbe](../systeme/wettbewerbe.md), [Roadmap](../roadmap.md)

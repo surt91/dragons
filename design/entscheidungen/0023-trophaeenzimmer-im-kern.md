@@ -1,6 +1,6 @@
 # 0023 – Trophäenzimmer im Kern: Verweise statt Kopien, abgeleitetes Lager, Raster für Schrank und Vitrine
 
-- Status: vorgeschlagen (Kern umgesetzt; die Richtung hat der Auftraggeber am 2026-11-15 im [Entwurf](../systeme/trophaeenzimmer.md) entschieden, die Einzelheiten unter „Vorläufig, abzunehmen“ warten auf ihn)
+- Status: angenommen (alle Wahlen unter „Vorläufig, abzunehmen“ vom Auftraggeber am 2026-12-07 abgenommen; was spätere ADRs ändern, gilt dort. Vorher: Kern umgesetzt; die Richtung hat der Auftraggeber am 2026-11-15 im [Entwurf](../systeme/trophaeenzimmer.md) entschieden, die Einzelheiten unter „Vorläufig, abzunehmen“ warten auf ihn)
 - Datum: 2026-11-16
 - Ergänzt und in einzelnen Punkten geändert durch: [ADR 0026](0026-trophaeenzimmer-abschnitte-ehrenplaetze.md) (mehrere Ehrenplätze statt des einen auf dem Schubladenschrank, Plätze unsichtbar, Raum aus Abschnitten, Rahmen der Stufe 3: 8)
 - Ergänzt: [ADR 0007](0007-wenige-drachen-tiefe-bindung.md) (Bindung, Lebensbuch, Ahnengalerie), [ADR 0013](0013-zeit-im-fluss-saisonkalender-und-halte.md) (Jahreswertung, Bindungsmomente)

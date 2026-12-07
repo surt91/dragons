@@ -48,3 +48,7 @@ Bis die neuen Trophäenbilder vorliegen, darf die App vorläufig den jeweiligen 
 - Im Zielschießen braucht `schiessstand.ts` neben einheitlichen Zielbahnen eine gemischte Etappenfolge sowie eine Schuss-um-Schuss-Simulation einzelner Gegnerschüsse samt Einschlag-Koordinaten.
 - In der Schau müssen am Richterpult drei Richterfiguren samt Tafeln und im Finalring drei Drachen gleichzeitig gezeichnet werden (Leistung und Lesbarkeit bei 1280 × 720 prüfen).
 - Das Anschlagbrett (C11) erklärt die beiden neuen Formate analog zu Feldrennen und Kampfturnier auf dem Meisterschaftsplakat und in der Vorankündigung.
+
+## Nachtrag 2026-12-07: Runden der gewöhnlichen Schau
+
+Oben steht „1 Richter, 3 Runden“ für die gewöhnliche Schau. Gebaut sind vier Abschnitte (`SCHAUFORMAT.einzel.vorrunden`); es gilt der Code (K11b).

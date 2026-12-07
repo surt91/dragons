@@ -1,6 +1,6 @@
 # 0035 – Lieferaufträge und Deckanfragen per Brief
 
-- Status: vorgeschlagen (Richtung vom Auftraggeber am 2026-11-17 entschieden; Zahlen und Texte unter „Vorläufig, abzunehmen“ warten auf ihn)
+- Status: angenommen (alle Wahlen unter „Vorläufig, abzunehmen“ vom Auftraggeber am 2026-12-07 abgenommen; was spätere ADRs ändern, gilt dort. Vorher: Richtung vom Auftraggeber am 2026-11-17 entschieden; Zahlen und Texte unter „Vorläufig, abzunehmen“ warten auf ihn)
 - Datum: 2026-11-27
 - Betrifft: [Wirtschaft und Progression](../systeme/wirtschaft-und-progression.md), [ADR 0030 (Pinnwand)](0030-kontor-arbeitswand-pinnwand-aktenschrank.md), Block „Markt und Aufträge“ der [Roadmap](../roadmap.md)
 

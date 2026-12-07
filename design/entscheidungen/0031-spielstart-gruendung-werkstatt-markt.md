@@ -1,6 +1,6 @@
 # 0031 – Spielstart: Gründungsurkunde, Gründerwerkstatt mit Punktesystem, Gründungsmarkt, drei Voreinstellungen
 
-- Status: vorgeschlagen (Richtung vom Auftraggeber entschieden: Werkstatt in 1.0, Ideal-Allele erlaubt, wenn die Punkte reichen, drei Voreinstellungen Schwer, Normal, Sandbox; Punktwerte und Schwierigkeit im laufenden Spiel vom Auftraggeber am 2026-11-17 entschieden: „6. Vorschlag ist gut. 7. klingt auch gut.“ – Namen und Texte vorläufig, abzunehmen)
+- Status: angenommen (alle Wahlen unter „Vorläufig, abzunehmen“ vom Auftraggeber am 2026-12-07 abgenommen; was spätere ADRs ändern, gilt dort. Vorher: Richtung vom Auftraggeber entschieden: Werkstatt in 1.0, Ideal-Allele erlaubt, wenn die Punkte reichen, drei Voreinstellungen Schwer, Normal, Sandbox; Punktwerte und Schwierigkeit im laufenden Spiel vom Auftraggeber am 2026-11-17 entschieden: „6. Vorschlag ist gut. 7. klingt auch gut.“ – Namen und Texte vorläufig, abzunehmen)
 - Datum: 2026-11-17
 - Ergänzt: [ADR 0011](0011-zucht-mit-ertrag.md) (Nachtrag: „nie alle Ideal-Allele“ gilt für erzeugte Gründer, nicht für die Werkstatt), [ADR 0012](0012-jedes-ei-erzaehlt.md) (klassischer Start bleibt das Lehrpaar), [ADR 0017](0017-lindwurm-als-vierte-art.md) und [ADR 0029](0029-himmelsdrache-als-fuenfte-art.md) (seltene Arten bei der Gründung nur in der Sandbox), [ADR 0023](0023-trophaeenzimmer-im-kern.md) (neues Wandstück)
 - Betrifft: [Spielstart](../systeme/spielstart.md), Kern-README „Stellwerte“ und „Gründung“, [Balancing](../balancing.md)

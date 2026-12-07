@@ -60,6 +60,8 @@ class Ebene:
     frei_von: str = "oben"         # "oben" | "unten": Seite, von der der weiße Grund freigestellt wird (Decke: "unten");
                                    # "nebel": weißer Dunst auf Schwarz, Alpha aus der Helligkeit (`_nebel_rgba`)
     naht_zusatz: str = ""          # Zusatz zum Heilen der Naht (etwa: einen Pfad über die Naht hinweg verbinden)
+    kachelbar: bool = True         # False: Einzelstück (Ziel-Element eines Satzes wie der Kutter), ohne Naht-Heilen,
+                                   # Grün-Key mit `was_freistellen`, ringsum auf den Inhalt beschnitten
 
 
 HIMMEL_STIL = (
@@ -532,6 +534,187 @@ EBENEN |= {
     ),
 }
 
+# Küste (Renn-Proben `brandung` des Netzdiebs und `hafenausfahrt` der Drachenpost, P8b): warmes Küstenlicht über
+# türkisgrüner See, Sandsteinklippen, weiße Gischt. Gischt und Wellenkämme ziehen per `drift`; keine Möwen (Qwen malt
+# sie ungefragt, deshalb in jedem Auftrag ausgeschlossen).
+KUESTE_STIL = (
+    "Delicate hand-painted watercolour wash with fine ink pen lines and very subtle vintage paper texture, fresh "
+    "seaside daylight palette of warm pale sandstone, weathered grey-brown rock, soft turquoise and teal sea green and "
+    "bright white foam, illustrated storybook style."
+)
+# Hintergründe ohne Fels im Stil-Vorsatz: Mit „rock“ darin malte Qwen Felsblöcke in den Vordergrund der See
+MEER_STIL = (
+    "Delicate hand-painted watercolour wash with fine ink pen lines and very subtle vintage paper texture, fresh "
+    "seaside daylight palette of soft turquoise and teal sea green and bright white foam, illustrated storybook style."
+)
+OHNE_TIERE = "No seagulls, no birds, no fish, no creatures, no animals, no people, no boats, no text."
+
+EBENEN |= {
+    "brandung-himmel": Ebene(
+        id="brandung-himmel",
+        schluessel="minispiele/brandung-himmel",
+        art="hintergrund",
+        roh_groesse=(1280, 720),
+        ziel_groesse=(1280, 720),
+        seeds=(1561, 1571),
+        transparent_oben=False,
+        was_freistellen="",
+        beschreibung="Himmel und offene See der Brandung: helle Wolken, weiter türkiser Meereshorizont (nahtlos kachelbar)",
+        prompt=(
+            "Completely empty full-frame seascape on a fresh breezy day: a soft pale blue sky with light drifting "
+            "white clouds in the upper half, and below a flat horizon line at about sixty percent of the height the "
+            "wide open turquoise sea with gentle rolling swell lines and small white wave crests stretching evenly "
+            "from the left edge to the right edge. Evenly spread across the width, no focal point, no sun disc, no "
+            "land, no cliffs, no rocks, no stones, no beach: only open water down to the very bottom edge. " + OHNE_TIERE
+        ),
+        stil=MEER_STIL,
+    ),
+    "brandung-klippen-fern": Ebene(
+        id="brandung-klippen-fern",
+        schluessel="minispiele/brandung-klippen-fern",
+        stil=KUESTE_STIL,
+        art="sprite",
+        roh_groesse=(1920, 384),
+        ziel_groesse=(1920, 226),
+        seeds=(502, 512),
+        transparent_oben=True,
+        was_freistellen="",
+        beschreibung="Ferne Sandsteinklippen und Landzungen der Brandung (unten, transparent, nahtlos kachelbar)",
+        prompt=(
+            "Wide horizontal side-view strip of a continuous row of distant pale sandstone sea cliffs, headlands and "
+            "low rocky islets rising from the bottom edge, unbroken and filling the full width from the very left edge "
+            "to the very right edge, cut off by both side edges, at uneven but similar low height, misty and faint, "
+            "with small patches of dry green scrub on top and thin white surf at their feet, delicate ink hatching, "
+            "resting solidly along the bottom edge, against a completely plain flat pure white empty background "
+            "above. No sky colour, no clouds, no buildings. " + OHNE_TIERE
+        ),
+    ),
+    "brandung-gischt": Ebene(
+        id="brandung-gischt",
+        schluessel="minispiele/brandung-gischt",
+        stil=(
+            "Soft hand-painted watercolour sea foam study, smooth airy brush washes and fine splashes without any "
+            "outlines, monochrome white on pure black."
+        ),
+        art="sprite",
+        roh_groesse=(1920, 512),
+        ziel_groesse=(1920, 331),
+        seeds=(503, 513),
+        transparent_oben=True,
+        frei_von="nebel",
+        was_freistellen="",
+        beschreibung="Ziehende Gischt und Schaumkronen der Brandung (halbtransparent, nahtlos kachelbar)",
+        prompt=(
+            "Wide horizontal strip of white sea spray and foam: a long band of churning white surf foam and breaking "
+            "wave crests along the bottom half, with fine plumes of flying spray and droplets rising from it, evenly "
+            "spread from the left edge to the right edge, with gaps of black between the plumes, on a completely "
+            "plain flat pure black background, the upper third almost empty black. Nothing else: no rocks, no land, "
+            "no sky, no creatures, no text."
+        ),
+    ),
+    "brandung-felsen-nah": Ebene(
+        id="brandung-felsen-nah",
+        schluessel="minispiele/brandung-felsen-nah",
+        stil=KUESTE_STIL,
+        art="sprite",
+        roh_groesse=(1920, 256),
+        ziel_groesse=(1920, 135),
+        seeds=(2504, 2514),
+        transparent_oben=True,
+        was_freistellen="",
+        beschreibung="Nahe nasse Küstenfelsen mit Schaum der Brandung (unten, transparent, nahtlos kachelbar)",
+        prompt=(
+            "Wide horizontal foreground border strip along the bottom edge showing low dark wet weathered coastal "
+            "rocks and boulders with strands of seaweed, washed by turquoise water and frothy foam, stretching cleanly "
+            "from left edge to right edge, against a completely plain flat pure white empty upper background. Keep the "
+            "rocks low and hugging the bottom half so the upper half stays completely empty white. " + OHNE_TIERE
+        ),
+    ),
+    # Hafenausfahrt von Salzhafen (Drachenpost): der Drache fliegt dem auslaufenden Kutter nach; die Stadt mit dem
+    # Leuchtfeuer bleibt in der Ferne, vorn die Hafenmole. Am Ende steht der Kutter im Bild (Ziel-Element des Satzes).
+    "hafen-himmel": Ebene(
+        id="hafen-himmel",
+        schluessel="minispiele/hafen-himmel",
+        art="hintergrund",
+        roh_groesse=(1280, 720),
+        ziel_groesse=(1280, 720),
+        seeds=(2581, 2591),
+        transparent_oben=False,
+        was_freistellen="",
+        beschreibung="Himmel und ruhige See vor Salzhafen: helle Wolken, glitzernde Hafenausfahrt (nahtlos kachelbar)",
+        prompt=(
+            "Completely empty full-frame seascape on a calm bright morning: a soft pale blue sky with a few small "
+            "light white clouds in the upper half, and below a flat horizon line at about fifty-five percent of the "
+            "height the calm turquoise sea with gentle ripples and soft glittering light reflections stretching "
+            "evenly from the left edge to the right edge. Evenly spread across the width, no focal point, no sun "
+            "disc, no land, no buildings, no rocks, no stones, no beach: only open water down to the very bottom edge. "
+            + OHNE_TIERE
+        ),
+        stil=MEER_STIL,
+    ),
+    "hafen-stadt-fern": Ebene(
+        id="hafen-stadt-fern",
+        schluessel="minispiele/hafen-stadt-fern",
+        stil=KUESTE_STIL,
+        art="sprite",
+        roh_groesse=(1920, 384),
+        ziel_groesse=(1920, 312),
+        seeds=(1522, 1532),
+        transparent_oben=True,
+        was_freistellen="",
+        beschreibung="Salzhafen in der Ferne: Fachwerkgiebel, Hafenmauer und ein Leuchtturm (unten, transparent, nahtlos kachelbar)",
+        prompt=(
+            "Wide horizontal side-view strip of a small distant old harbour town seen across the water: a continuous "
+            "row of narrow gabled half-timbered houses with red and grey tiled roofs and chimneys along a low stone "
+            "harbour wall at the waterline, and one slender white and red striped stone lighthouse with a lantern "
+            "standing on a rocky point among them, filling the full width from the very left edge to the very right "
+            "edge, cut off by both side edges, misty and faint, delicate ink hatching, resting solidly along the "
+            "bottom edge, against a completely plain flat pure white empty background above. No sky colour, no "
+            "clouds, no trees. " + OHNE_TIERE
+        ),
+    ),
+    "hafen-mole-nah": Ebene(
+        id="hafen-mole-nah",
+        schluessel="minispiele/hafen-mole-nah",
+        stil=KUESTE_STIL,
+        art="sprite",
+        roh_groesse=(1920, 256),
+        ziel_groesse=(1920, 144),
+        seeds=(523, 533),
+        transparent_oben=True,
+        was_freistellen="",
+        beschreibung="Nahe Hafenmole von Salzhafen: Steinkante mit Pollern, Holzpfählen und Tauen (unten, transparent, nahtlos kachelbar)",
+        prompt=(
+            "Wide horizontal foreground border strip along the bottom edge showing the low top of an old stone harbour "
+            "mole made of large weathered grey-brown blocks, with a few short wooden mooring posts, iron bollards and "
+            "coiled ropes, small turquoise waves splashing white foam against it, stretching cleanly from left edge to "
+            "right edge, against a completely plain flat pure white empty upper background. Keep everything low and "
+            "hugging the bottom half so the upper half stays completely empty white. " + OHNE_TIERE
+        ),
+    ),
+    "hafen-kutter": Ebene(
+        id="hafen-kutter",
+        schluessel="minispiele/hafen-kutter",
+        stil=KUESTE_STIL,
+        art="sprite",
+        roh_groesse=(1024, 1024),
+        ziel_groesse=(560, 0),  # Höhe aus dem beschnittenen Seitenverhältnis
+        seeds=(2541, 2551),
+        transparent_oben=True,
+        kachelbar=False,
+        was_freistellen="the wooden sailing boat with its sails, mast, rigging and the water right under its hull",
+        beschreibung="Der Kutter der Kapitänin Wiebke Strand unter Segeln (Seitenansicht, freigestellt, Ziel der Hafenausfahrt)",
+        prompt=(
+            "A single small old wooden fishing cutter sailing to the right, seen exactly from the side: a sturdy dark "
+            "brown wooden hull with a pale stripe, one wooden mast with two weathered tan and ochre gaff sails and a "
+            "small jib, a little pennant at the masthead, ropes and rigging, a short wake of white foam on a little "
+            "patch of turquoise water at the waterline, the whole boat centred and fully visible with space around it, "
+            "on a completely plain flat pure white empty background. No other boats, no land, no sky colour, no "
+            "seagulls, no birds, no people, no text."
+        ),
+    ),
+}
+
 NAHT_PROMPT = (
     "Seamlessly heal and blend the vertical seam running down the exact center of this horizontal panoramic strip "
     "so the landscape flows naturally and continuously across the middle without any vertical line, cut, or abrupt "
@@ -626,7 +809,10 @@ def _erzeuge_ebene(eb: Ebene) -> None:
         print(f"  Rohbild fertig ({t:.1f} s)", flush=True)
 
     img_roh = Image.open(roh).convert("RGB")
-    if not eb.stil_aussen:
+    if not eb.kachelbar:
+        if not kachel_pfad.exists():
+            img_roh.save(kachel_pfad)
+    elif not eb.stil_aussen:
         if not kachel_pfad.exists():
             _himmel_kachel(img_roh).save(kachel_pfad)
     else:
@@ -653,7 +839,8 @@ def _erzeuge_ebene(eb: Ebene) -> None:
             return
         if eb.was_freistellen:
             fs.key_erzeugen(kachel_pfad, key_pfad, eb.was_freistellen, farbe="gruen", seed=eb.seeds[1])
-            a = fs.alpha(bild.size, key_pfad, farbe="gruen", loecher="alle")
+            # Einzelstück (Kutter): Lücken zwischen Segeln und Takelage bleiben offen, nur kleine Löcher füllen
+            a = fs.alpha(bild.size, key_pfad, farbe="gruen", loecher="alle" if eb.kachelbar else "klein")
         else:
             a = _weiss_oben_alpha(bild.transpose(Image.FLIP_TOP_BOTTOM))[::-1] if eb.frei_von == "unten" else _weiss_oben_alpha(bild)
         rgba = np.dstack([np.asarray(bild, np.float32), a * 255.0]).clip(0, 255).astype(np.uint8)
@@ -674,7 +861,12 @@ def _liefere_ebene(eb: Ebene, manifest: dict) -> None:
         arr = np.asarray(img)
         maske = arr[..., 3] > 12
         zeilen = np.where(maske.any(axis=1))[0]
-        if len(zeilen) and eb.frei_von == "unten":
+        spalten = np.where(maske.any(axis=0))[0]
+        if not eb.kachelbar and len(zeilen):
+            # Einzelstück: ringsum auf den Inhalt beschneiden; die Liefergröße folgt dem Seitenverhältnis
+            img = img.crop((max(0, int(spalten[0]) - 4), max(0, int(zeilen[0]) - 4),
+                            min(img.width, int(spalten[-1]) + 5), min(img.height, int(zeilen[-1]) + 5)))
+        elif len(zeilen) and eb.frei_von == "unten":
             y1 = min(img.height, int(zeilen[-1]) + 7)
             img = img.crop((0, 0, img.width, y1))
         elif len(zeilen):
@@ -684,6 +876,8 @@ def _liefere_ebene(eb: Ebene, manifest: dict) -> None:
         img = img.convert("RGB")
 
     zb, zh = eb.ziel_groesse
+    if zh == 0:
+        zh = round(zb * img.height / img.width)
     img = img.resize((zb, zh), Image.LANCZOS)
 
     ziel_webp = APP_BILDER / f"{eb.schluessel}.webp"
@@ -697,8 +891,9 @@ def _liefere_ebene(eb: Ebene, manifest: dict) -> None:
         "modell": qwen.MODELL_TURBO,
         "werkzeug": WERKZEUG,
         "seeds": list(eb.seeds),
-        "verfahren": "t2i -> 50% np.roll -> Qwen-Edit Mittelnaht-Heilung -> weiche Überblendung"
-                     + (" -> Freistellen" if eb.transparent_oben else ""),
+        "verfahren": ("t2i -> Grün-Key -> Freistellen -> beschnitten" if not eb.kachelbar else
+                      "t2i -> 50% np.roll -> Qwen-Edit Mittelnaht-Heilung -> weiche Überblendung"
+                      + (" -> Freistellen" if eb.transparent_oben else "")),
         "beschreibung": eb.beschreibung,
         "datum": date.today().isoformat(),
         "groesse": [zb, zh],
@@ -712,7 +907,7 @@ def _liefere_ebene(eb: Ebene, manifest: dict) -> None:
         "art": eb.art,
         "breite": zb,
         "hoehe": zh,
-        "quelle": f"{WERKZEUG}: {eb.id} s{eb.seeds[0]}/s{eb.seeds[1]} (nahtlos kachelbar)",
+        "quelle": f"{WERKZEUG}: {eb.id} s{eb.seeds[0]}/s{eb.seeds[1]}" + (" (nahtlos kachelbar)" if eb.kachelbar else ""),
         "vorladen": "bedarf",
     }
     if eb.art == "sprite":

@@ -195,12 +195,12 @@ Konzept in [ADR 0032](../entscheidungen/0032-abenteuer-fuer-1-0-horn-bannstuecke
 **Vorschlag, abzunehmen:**
 
 - Der Skelettdrache heißt Grauschwinge (im Dorf „der Fahle“), der Drache des letzten Drachenreiters. Seine Phylakterien sind sein verstreuter Hort, im Dorf **Bannstücke**; „zerstören“ heißt lösen, also dem Stück seinen Zweck zurückgeben. Ein gelöstes Stück bleibt Schaustück.
-- In 1.0: stumme Glocke (Ruinen) und Laterne mit kaltem Licht (Küste) werden gefunden und gelöst, die Windharfe (Nebelinseln) nur gefunden. Die Weise ist Odila vom Bergsee. 1.0 endet mit ihrem Brief und „Die Spur ruht“ im Buch.
+- Die Weise ist Odila vom Bergsee. **Seit dem Nachtrag vom 2026-11-29 ist die ganze Quest Teil von 1.0** (Entscheidung des Auftraggebers): alle sieben Bannstücke werden gefunden und an der Werkbank gelöst, jedes gelöste Stück schwächt Grauschwinge (`GRAUSCHWINGE_STAERKE` in `daten/grauschwinge.ts`); das Finale in der Gruft ist ein K.-o.-Kampf. Nach dem Sieg wird ein Abschnitt des Trophäenzimmers zur **Halle des Wächters** mit den sieben Bannstücken (`grauschwingeZurRuhe`).
 - Horn-Abenteuer am Wolkenkamm in fünf Stationen (Tag 1: Wolkenwand, Windscharte; Tag 2: Kessel des Alten, Prüfung, Geschenk), Beinamen nach dem Weg.
-- Mittellange Abenteuer A–D (Glocke, kaltes Licht, Odilas Einsiedelei, Wächter am Steinkreis) und sechs kurze Szenen, je eine an jedem Ziel.
+- Mittellange Abenteuer A–D (Glocke, kaltes Licht, Odilas Einsiedelei, Wächter am Steinkreis), E–H zur Quest (erstarrter Handschuh, Name im Moos, steinernes Ei, Ruhe des Fahlen) und sechs kurze Szenen, je eine an jedem Ziel. Abenteuer-Stationen erscheinen nur über „Gerücht nachgehen“.
 - 63 Szenenbilder in vier Lieferungen; Bauabschnitte 1–6, Inhalte mit Geschichte nur mit ihren Bildern nach `main`.
 
-**Gebaut (Bauabschnitt 2, Mechanik im Kern, ohne Geschichten):** zwei bis vier Wahlen je Szene, vom Drachen geöffnete Wahlen mit Vermerk und „anderer Weg“ im Buch, Folgeszenen am selben Tag, Abenteuer als Tabelle (`ABENTEUER`, noch leer), Beinamen (`BEINAMEN`, noch leer). Einzelheiten in [ADR 0032](../entscheidungen/0032-abenteuer-fuer-1-0-horn-bannstuecke-szenenbilder.md#umgesetzt-bauabschnitt-2-mechanik-im-kern-vorschlag-abzunehmen).
+**Gebaut (Bauabschnitt 2, Mechanik im Kern, ohne Geschichten):** zwei bis vier Wahlen je Szene, vom Drachen geöffnete Wahlen mit Vermerk und „anderer Weg“ im Buch, Folgeszenen am selben Tag, Abenteuer als Tabelle (`ABENTEUER`), Beinamen (`BEINAMEN`). Gefüllt sind beide inzwischen mit dem Horn-Abenteuer, den Abenteuern A–H, der Quest um Grauschwinge und den Ketten aus dem [Abenteuer-Katalog](abenteuer-katalog.md); die Szenen sind bebildert (der eigene Drache je Bild ganz, nah oder gar nicht, `AUSFLUG_SZENEN_DRACHE` in der App). Einzelheiten in [ADR 0032](../entscheidungen/0032-abenteuer-fuer-1-0-horn-bannstuecke-szenenbilder.md#umgesetzt-bauabschnitt-2-mechanik-im-kern-vorschlag-abzunehmen).
 
 ## Weitere Abenteuer mit mehreren Szenen (Katalog, abzunehmen)
 

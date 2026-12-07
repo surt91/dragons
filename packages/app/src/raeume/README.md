@@ -90,7 +90,7 @@ Bis neue Raumbilder entstehen, sitzen die neuen Fenster an vorhandenen gemalten 
 | Fenster | Ort |
 |---|---|
 | Plan der Jahreszeit | Schiefertafel im Stall (Kreide: Jahreszeit, vergebene Schwerpunkte, übrige besondere Tage), Wandkalender im Kontor, Leiste (Rauten der besonderen Tage), Boxansicht |
-| Zuwendung, besondere Tage | Boxansicht: Bürste (Pflegen, Schauvorbereitung), Ball (Spielen, Ausflug), Sattel (Training, Technik üben); am Ei die Brutpflege |
+| Zuwendung, besondere Tage | Boxansicht: Bürste (Pflegen), Ball (Spielen, Ausflug), Sattel (Training, Technik üben) |
 | Anschlagbrett, Startaussicht, Ergebnisse | Anschlagbrett in der Stadt (Aushänge: nächster und übernächster Festtag) |
 | Standardtafel | grüne Tafel im Kontor (Fläche `standardtafel`), Verbandshaus in der Stadt (Gespräch, siehe unten) |
 | Verbandshaus | Fläche `verbandshaus` in der Stadt → Gespräch mit der Schreiberin (gemaltes Porträt `portraets/verband`): Deckkatalog, Farbschläge, Standardtafel, Register des Zuchtbuchs |

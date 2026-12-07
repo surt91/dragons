@@ -1,9 +1,0 @@
-{
-  "teil": "glied-v3",
-  "seed": 2,
-  "breite": 1024,
-  "hoehe": 512,
-  "transparent": false,
-  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
-  "prompt": "Game art asset, hand-painted 2D in a warm storybook illustration style with soft painterly shading and crisp detail, lit from the top-left, rendered entirely in neutral grayscale (shades of grey only, no color at all). Strict side view. Close-up texture of small rounded reptile scales with subtle creases and folds, like the skin of a lizard, filling the entire frame edge to edge, evenly lit, no objects, no outline, no background."
-}

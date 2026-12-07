@@ -1,9 +1,0 @@
-{
-  "teil": "maehne",
-  "seed": 1,
-  "breite": 1024,
-  "hoehe": 1024,
-  "transparent": true,
-  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
-  "prompt": "This is an RGBA format image with transparency. Game art asset, hand-painted 2D in a warm storybook illustration style with soft painterly shading and crisp detail, lit from the top-left, rendered entirely in neutral grayscale (shades of grey only, no color at all). Strict side view. A single soft flowing tuft of mane hair, like a lock of a horse mane or a wisp of cloud: base at the bottom, flowing and curling towards the upper left. Centered. The image has an alpha channel and a transparent background."
-}

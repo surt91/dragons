@@ -1,9 +1,0 @@
-{
-  "teil": "keule-v2",
-  "seed": 2,
-  "breite": 1536,
-  "hoehe": 768,
-  "transparent": true,
-  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
-  "prompt": "This is an RGBA format image with transparency. Game art asset, hand-painted 2D in a warm storybook illustration style with soft painterly shading and crisp detail, lit from the top-left, rendered entirely in neutral grayscale (shades of grey only, no color at all). Strict side view. The end of a scaly dragon tail ending in a heavy bony tail club like an ankylosaurus tail club: a large rounded knob of fused bony armour with a few short blunt spikes, growing organically out of the tail. The scaly tail section is about half as thick as the club, points straight to the right and is cut off by a vertical line at the left edge. No handle, no weapon, no metal. Centered. The image has an alpha channel and a transparent background."
-}

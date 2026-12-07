@@ -1,9 +1,0 @@
-{
-  "teil": "glied",
-  "seed": 2,
-  "breite": 1536,
-  "hoehe": 512,
-  "transparent": true,
-  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
-  "prompt": "This is an RGBA format image with transparency. Game art asset, hand-painted 2D in a warm storybook illustration style with soft painterly shading and crisp detail, lit from the top-left, rendered entirely in neutral grayscale (shades of grey only, no color at all). Strict side view. Texture strip for a modular 2D creature: a perfectly straight horizontal band of uniform thickness running across the entire image width from the left edge to the right edge, like a section of a long body seen from the side and unrolled straight. The band fills about 45 percent of the image height and is vertically centered. No head, no legs, no ends visible. The skin of a scaly dragon limb: small rounded scales with subtle creases and folds, evenly distributed, no belly plates. The image has an alpha channel and a transparent background."
-}

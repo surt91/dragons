@@ -7,23 +7,18 @@ dist/
 # Profile und Kennzahlen der Leistungsmessung (werkzeuge/leistung/)
 werkzeuge/leistung/ergebnis/
 *.tsbuildinfo
-werkzeuge/teile/roh/verworfen/
-werkzeuge/teile/roh/*.png
+# Rohbilder der Bild-Pipeline bleiben lokal (Originale außerhalb von Git, K7)
+werkzeuge/raeume/roh/
+werkzeuge/teile/roh/
 prototypen/spikes/raumansicht/roh/verworfen/
 prototypen/spikes/raumansicht/roh/insitu/*.png
 prototypen/spikes/raumansicht/roh/insitu/*.jpg
-werkzeuge/raeume/roh/verworfen/
-werkzeuge/raeume/roh/insitu/*.png
-werkzeuge/raeume/roh/insitu/diagnose-*.jpg
-werkzeuge/raeume/roh/kontaktbogen.jpg
 werkzeuge/raeume/logs/
 werkzeuge/raeume/export/
 werkzeuge/raeume/probebilder/
 prototypen/stilproben/roh/
 prototypen/spikes/papierdrache/teile/studienblatt/
 prototypen/spikes/papierdrache/teile/feldskizze/
-werkzeuge/raeume/roh/papier/
-werkzeuge/teile/roh/papier/
 
 # Bildschirmfotos, Aufnahmen und Abnahmebilder entstehen lokal und werden nicht versioniert (AGENTS.md, Regel 7).
 # Eine kleine Auswahl für das README liegt in design/bilder/.

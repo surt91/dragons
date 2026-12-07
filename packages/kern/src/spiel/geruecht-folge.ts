@@ -87,7 +87,11 @@ export function neuesGeruechtZeile(a: Ausflugsstand, lage: Lage, g: GeruechtId):
   return grund ? `${ABENTEUER_TEXTE.neuesGeruecht}. ${grund}` : ABENTEUER_TEXTE.neuesGeruechtSpur;
 }
 
-/** Erzählt eine Wahl dieser Szene ein Gerücht, das das Gestüt schon kennt? (Freie Szenen kommen dann nicht mehr.) */
+/**
+ * Erzählt die Szene oder eine ihrer Wahlen ein Gerücht, das das Gestüt schon kennt? (Freie Szenen kommen dann nicht
+ * mehr.)
+ */
 export function erzaehltBekanntesGeruecht(def: AusflugSzeneDef, a: Ausflugsstand): boolean {
+  if (def.erzaehlt !== undefined && a.geruechte.includes(def.erzaehlt)) return true;
   return def.wahl.some((w) => [w.ergebnis.geruecht, w.misslungen?.geruecht].some((g) => g !== undefined && a.geruechte.includes(g)));
 }

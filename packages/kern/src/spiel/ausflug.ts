@@ -315,10 +315,11 @@ export interface AusflugErgebnis extends TagErgebnis {
   /** Die Folgeszene am selben Tag, wenn das Ergebnis eine nennt und sie möglich ist (ADR 0032), sonst `null`. */
   readonly folge: AusflugSzene | null;
   /**
-   * Was das Gestüt mit dieser Wahl neu gehört hat (Text des Gerüchts, `GERUECHTE`), sonst `null`: So erfährt man es in
-   * der Szene selbst, nicht erst im Abenteuerbuch (Spieltest 2, Nr. 30).
+   * Was das Gestüt in dieser Szene neu gehört hat (Texte der Gerüchte, `GERUECHTE`): das Gerücht, von dem die Szene
+   * erzählt (`AusflugSzeneDef.erzaehlt`), dann das der Wahl; schon bekannte fehlen. So erfährt man es in der Szene
+   * selbst, nicht erst im Abenteuerbuch (Spieltest 2, Nr. 30).
    */
-  readonly geruecht: string | null;
+  readonly geruechte: readonly string[];
 }
 
 /**
@@ -350,20 +351,29 @@ function froher(d: Drache): Drache {
   return { ...d, stimmung: STIMMUNGEN[Math.min(STIMMUNGEN.length - 1, i + 1)]!.stufe };
 }
 
-/** Nimmt ein Gerücht und einen Gegenstand aus einem Ergebnis in den Stand der Ausflüge auf; Zeilen für die Wirkungen. */
-function nimmAuf(a: Ausflugsstand, e: AusflugErgebnisDef): { ausfluege: Ausflugsstand; zeilen: string[]; geruecht: GeruechtId | null } {
+/** Die Gerüchte, die eine Wahl dieser Szene bringt: das, von dem die Szene erzählt, dann das des Ergebnisses. */
+function geruechteDerWahl(def: AusflugSzeneDef, e: AusflugErgebnisDef): GeruechtId[] {
+  return [def.erzaehlt, e.geruecht].filter((g): g is GeruechtId => g !== undefined);
+}
+
+/**
+ * Nimmt die Gerüchte der Wahl und einen Gegenstand aus dem Ergebnis in den Stand der Ausflüge auf; Zeilen für die
+ * Wirkungen und die neu gehörten Gerüchte.
+ */
+function nimmAuf(a: Ausflugsstand, def: AusflugSzeneDef, e: AusflugErgebnisDef): { ausfluege: Ausflugsstand; zeilen: string[]; neu: GeruechtId[] } {
   let ausfluege = a;
   const zeilen: string[] = [];
-  let geruecht: GeruechtId | null = null;
-  if (e.geruecht && !ausfluege.geruechte.includes(e.geruecht)) {
-    ausfluege = { ...ausfluege, geruechte: [...ausfluege.geruechte, e.geruecht] };
-    geruecht = e.geruecht;
+  const neu: GeruechtId[] = [];
+  for (const g of geruechteDerWahl(def, e)) {
+    if (ausfluege.geruechte.includes(g)) continue;
+    ausfluege = { ...ausfluege, geruechte: [...ausfluege.geruechte, g] };
+    neu.push(g);
   }
   if (e.gegenstand && !ausfluege.gegenstaende.includes(e.gegenstand)) {
     ausfluege = { ...ausfluege, gegenstaende: [...ausfluege.gegenstaende, e.gegenstand] };
     zeilen.push(`Gefunden: ${GEGENSTAENDE[e.gegenstand].name}`);
   }
-  return { ausfluege, zeilen, geruecht };
+  return { ausfluege, zeilen, neu };
 }
 
 /**
@@ -461,7 +471,7 @@ export function waehleImAusflug(
     wirkungen.push(besonderes.zeile);
   }
 
-  const aufgenommen = nimmAuf(s.ausfluege, e);
+  const aufgenommen = nimmAuf(s.ausfluege, def, e);
   wirkungen.push(...aufgenommen.zeilen);
   let glueck: ReturnType<typeof nimmGluecksbringerAuf> | null = null;
   if (e.gluecksbringer) {
@@ -488,8 +498,8 @@ export function waehleImAusflug(
   s = mitTagesStimmung(mitDrache(glueck?.stand ?? besonderes?.stand ?? s, d), d.id, stimmung);
   if (blessurEreignis) s = mitZeitraumEreignis(s, { art: 'blessur', text: blessurEreignis, drachenId: d.id });
   const ausfluege = vermerkeSzene(aufgenommen.ausfluege, def, index, d.id, a.woche, e.schliesstAb === true);
-  // Ein neues Gerücht: ob man ihm nachgehen kann, sonst warum nicht (im Stand nach dieser Szene)
-  if (aufgenommen.geruecht) wirkungen.push(neuesGeruechtZeile(ausfluege, lageVon(s), aufgenommen.geruecht));
+  // Je neuem Gerücht: ob man ihm nachgehen kann, sonst warum nicht (im Stand nach dieser Szene)
+  for (const g of aufgenommen.neu) wirkungen.push(neuesGeruechtZeile(ausfluege, lageVon(s), g));
   // Folgeszene am selben Tag: Sie ersetzt die laufende Szene (`folge: true`, keine zweite Grundbindung).
   const folgeDef = e.folge === undefined ? undefined : AUSFLUG_SZENEN.find((x) => x.id === e.folge);
   const folge = folgeDef && szeneMoeglich(folgeDef, ausfluege, lageVon(s)) ? folgeDef : null;
@@ -539,7 +549,7 @@ export function waehleImAusflug(
       art: 'ausflug', zielId: d.id, titel: fuelleText(def.titel, d), text: fuelleText(e.text, d), wirkungen,
       bindungsmomente: fertig.bindungsmomente, wahl: fuelleText(w.text, d), entdeckung, fundstueck: e.fundstueck ? HORTSTUECKE[e.fundstueck].text : null, probe,
       folge: folge ? szeneAnzeige(fertig.stand, fertig.stand.drachen[d.id]!, folge, a.ziel) : null,
-      geruecht: e.geruecht && !stand.ausfluege.geruechte.includes(e.geruecht) ? GERUECHTE[e.geruecht].text : null,
+      geruechte: aufgenommen.neu.map((g) => GERUECHTE[g].text),
     },
   };
 }

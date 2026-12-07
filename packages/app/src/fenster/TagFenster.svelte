@@ -4,7 +4,7 @@
   Ausflugs eine Probe, steht ihr Ausgang darüber (aus dem Kern: gelungen oder nicht, Ergebnis und Schwelle bzw. die
   Grabungsstelle); eine misslungene Probe lässt sich beim nächsten Ausflug dorthin wiederholen. Geht der Ausflug am
   selben Tag mit einer Folgeszene weiter (ADR 0032, `laufenderAusflug`), führt „Weiter“ zu ihr. Hat der Ausflug ein
-  Gerücht gebracht, steht es unter dem Text (Spieltest 2, Nr. 30; `data-geruecht`).
+  Gerücht gebracht, steht jedes neue unter dem Text (Spieltest 2, Nr. 30; `data-geruecht`).
 -->
 <script lang="ts">
   import { type AusflugErgebnis, type ProbenErgebnis, type TagErgebnis, ergebnisText, laufenderAusflug } from '@drachen/kern';
@@ -30,7 +30,7 @@
 
   let { ergebnis: e, ausflug, schliessen }: Props = $props();
   const probe = $derived(ausflug?.probe ?? null);
-  const geruecht = $derived(ausflug?.geruecht ?? null);
+  const geruechte = $derived(ausflug?.geruechte ?? []);
 
   /** Was zur Probe zu lesen ist: Ergebnis und Schwelle in der Einheit der Disziplin bzw. die Grabungsstelle. */
   function probenZeile(p: ProbenErgebnis): string {
@@ -66,9 +66,9 @@
       {#each briefAbsaetze(e.text) as a, i (i)}
         {#if a.art === 'absatz'}<p>{a.text}</p>{:else}<ul>{#each a.punkte as p, k (k)}<li>{p}</li>{/each}</ul>{/if}
       {/each}
-      {#if geruecht}
+      {#each geruechte as geruecht (geruecht)}
         <blockquote class="tag-geruecht" data-geruecht><span class="klein">Gerücht<Info von="geruecht" /></span> {geruecht}</blockquote>
-      {/if}
+      {/each}
     </div>
   </div>
   {#if probe}

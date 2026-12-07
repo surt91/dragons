@@ -42,6 +42,8 @@ export const odilasEinsiedelei = {
           text: 'In der schlichten Stube liegen alte Pergamentrollen, Glockenguss-Skizzen und ein geschliffener Bergkristall. Odila nickt dankbar: „Ihr habt Grauschwinge schon zur Ruhe gebracht. Doch der Reif auf der stummen Glocke der Burgkapelle weicht erst vor warmem Atem – geht zur Mittagsstunde dorthin.“',
         },
       ],
+      // Wer Odila vor der Kapelle besucht (über `bergsee-einsiedelei`), hört hier zuerst von der Glocke (K10).
+      erzaehlt: 'glocke',
       amSelbenTag: true,
       passtZu: { wesen: ['neugierig', 'gelassen'] },
       wahl: [

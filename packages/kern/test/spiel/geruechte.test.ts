@@ -45,6 +45,11 @@ function mitErfuellt(s: Spielstand, liste: readonly AusflugVoraussetzung[] | und
   return { ...s, ausfluege: a, werkbank: { ...s.werkbank, gefertigt } };
 }
 
+/** Das Gerücht, von dem die Szene selbst erzählt (`erzaehlt`), gilt als gehört: So zählt nur das der Wahl. */
+function mitErzaehltem(s: Spielstand, def: AusflugSzeneDef, drachenId: string): Spielstand {
+  return mitErfuellt(s, def.erzaehlt ? [{ art: 'geruecht', geruecht: def.erzaehlt }] : [], drachenId);
+}
+
 function inSzene(s: Spielstand, drachenId: string, def: AusflugSzeneDef): Spielstand {
   return { ...s, zuwendung: { ...s.zuwendung, ausflug: { drachenId, ziel: def.ziel, szene: def.id, woche: s.woche } } };
 }
@@ -58,11 +63,12 @@ describe('Nr. 30: Wer ein Gerücht hört, liest es im Ergebnis', () => {
     for (const { def, i, g } of mitGeruecht) {
       let s = mitErfuellt(s0, def.voraussetzungen, a);
       s = mitErfuellt(s, def.wahl[i]!.voraussetzungen, a);
+      s = mitErzaehltem(s, def, a);
       s = inSzene(s, a, def);
       const neu = waehleImAusflug(s, i).ergebnis;
-      expect(neu.geruecht, `${def.id}, Wahl ${i}`).toBe(GERUECHTE[g].text);
+      expect(neu.geruechte, `${def.id}, Wahl ${i}`).toEqual([GERUECHTE[g].text]);
       const bekannt = waehleImAusflug({ ...s, ausfluege: { ...s.ausfluege, geruechte: [...s.ausfluege.geruechte, g] } }, i).ergebnis;
-      expect(bekannt.geruecht).toBeNull();
+      expect(bekannt.geruechte).toEqual([]);
     }
   });
 
@@ -72,6 +78,40 @@ describe('Nr. 30: Wer ein Gerücht hört, liest es im Ergebnis', () => {
       expect(w.ergebnis.geruecht).toBe('drachenreiter');
       expect(w.ergebnis.text).toMatch(/Helm des letzten Drachenreiters/);
     }
+  });
+
+  it('K10: eine Szene, die selbst von einem Gerücht erzählt, bringt es mit jeder Wahl, vor dem Gerücht der Wahl', () => {
+    const erzaehlend = AUSFLUG_SZENEN.filter((x) => x.erzaehlt !== undefined);
+    expect(erzaehlend.map((x) => x.id)).toContain('odila-stube');
+    const { s: s0, a } = gestuet();
+    for (const def of erzaehlend) {
+      for (const i of def.wahl.keys()) {
+        const w = def.wahl[i]!;
+        if (w.probe || w.oeffnetDurch) continue;
+        const s = inSzene(mitErfuellt(mitErfuellt(s0, def.voraussetzungen, a), w.voraussetzungen, a), a, def);
+        const r = waehleImAusflug(s, i);
+        const erwartet = [def.erzaehlt!, ...(w.ergebnis.geruecht ? [w.ergebnis.geruecht] : [])];
+        expect(r.ergebnis.geruechte, `${def.id}, Wahl ${i}`).toEqual(erwartet.map((g) => GERUECHTE[g].text));
+        expect(r.ergebnis.wirkungen.filter((z) => z.startsWith(ABENTEUER_TEXTE.neuesGeruecht))).toHaveLength(erwartet.length);
+        for (const g of erwartet) expect(r.stand.ausfluege.geruechte).toContain(g);
+      }
+    }
+  });
+
+  it('K10: Wer Odila über die Einsiedelei zuerst besucht, hört dort von der Glocke und kann ihr nachgehen', () => {
+    const { s: s0, a } = gestuet();
+    const einsiedelei = AUSFLUG_SZENEN.find((x) => x.id === 'bergsee-einsiedelei')!;
+    let s = waehleImAusflug(inSzene(s0, a, einsiedelei), 1).stand;
+    expect(s.ausfluege.geruechte).toContain('odila');
+    expect(s.ausfluege.geruechte).not.toContain('glocke');
+    s = geheGeruechtNach(s, a, 'odila', 'bergsee').stand;
+    expect(s.zuwendung.ausflug?.szene).toBe('odila-pfad');
+    s = waehleImAusflug(s, 0).stand;
+    expect(s.zuwendung.ausflug?.szene).toBe('odila-stube');
+    expect(s.ausfluege.geruechte).not.toContain('glocke');
+    s = waehleImAusflug(s, 0).stand;
+    expect(s.ausfluege.geruechte).toEqual(expect.arrayContaining(['glocke', 'gruft', 'windharfe']));
+    expect(geruechtSperre(s.ausfluege, lageVon(s), 'glocke')).toBeNull();
   });
 });
 
@@ -184,6 +224,7 @@ describe('Spieltest 10, Nr. 18: Gerüchte nur einmal und mit Grund', () => {
     for (const { def, i, g } of mitGeruecht) {
       let s = mitErfuellt(s0, def.voraussetzungen, a);
       s = mitErfuellt(s, def.wahl[i]!.voraussetzungen, a);
+      s = mitErzaehltem(s, def, a);
       s = inSzene(s, a, def);
       const r = waehleImAusflug(s, i);
       const zeilen = r.ergebnis.wirkungen.filter(istGeruechtZeile);

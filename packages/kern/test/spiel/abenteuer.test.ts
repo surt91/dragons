@@ -852,7 +852,7 @@ describe('Das Horn-Abenteuer (ADR 0032)', () => {
     const schwach = fuegeTierHinzu(s0, { art: 'glutdrache', geschlecht: 'maennlich', entwicklung: 0.2, aenderung: { bindung: 60, rufname: 'Glut' } });
     // Einstieg über wolkenkamm-horst Wahl 0 bringt das Gerücht im Ergebnis und öffnet die Abenteuer-Seite.
     const horst = waehleImAusflug(inSzene(schwach.stand, a, 'wolkenkamm-horst'), 0);
-    expect(horst.ergebnis.geruecht).toBe(GERUECHTE.wilddrache.text);
+    expect(horst.ergebnis.geruechte).toEqual([GERUECHTE.wilddrache.text]);
     let s = horst.stand;
     expect(abenteuerbuchSeite(s, 'wolkenkamm')?.eintraege[0]).toMatchObject({
       art: 'abenteuer', id: 'wilddrachenhorn', zustand: 'geruecht', fund: null,

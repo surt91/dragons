@@ -299,6 +299,11 @@ export interface AusflugSzeneDef {
    * auch, außer die Fassung nennt ein eigenes (`SzenenTextFassung.bild`, K10).
    */
   readonly textJe?: readonly SzenenTextFassung[];
+  /**
+   * Gerücht, von dem der Szenentext selbst erzählt (K10: Odila von der stummen Glocke): Das Gestüt hört es mit jeder
+   * Wahl der Szene, vor dem Gerücht der Wahl (`AusflugErgebnisDef.geruecht`).
+   */
+  readonly erzaehlt?: GeruechtId;
   /** Passende Drachen erleben die Szene öfter (Gewicht `AUSFLUG.passendGewicht` je Treffer). */
   readonly passtZu?: {
     readonly eigenheiten?: readonly EigenheitId[];

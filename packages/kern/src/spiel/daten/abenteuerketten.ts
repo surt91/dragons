@@ -74,6 +74,8 @@ interface AbenteuerStationBasis {
   readonly textJe?: readonly SzenenTextFassung[];
   /** Ausklang am selben Tag nach der Probe dieser Station, gelungen oder nicht (K9, `ProbenAusklang`). */
   readonly ausklang?: ProbenAusklang;
+  /** Gerücht, von dem der Text der Station erzählt (K10, `AusflugSzeneDef.erzaehlt`). */
+  readonly erzaehlt?: GeruechtId;
   /** Gegenstände, ohne die die Station nicht vorkommt (das Abenteuerbuch nennt sie). */
   readonly braucht?: readonly GegenstandId[];
   /**
@@ -160,6 +162,7 @@ export function abenteuerSzenen(def: AbenteuerDef): AusflugSzeneDef[] {
     return [{
       id: station.id, ziel: station.ziel, titel: station.titel, text: station.text, nurUeberSpur: true,
       ...(station.textJe ? { textJe: station.textJe } : {}),
+      ...(station.erzaehlt ? { erzaehlt: station.erzaehlt } : {}),
       ...(station.passtZu ? { passtZu: station.passtZu } : {}),
       voraussetzungen: [
         ...kette,

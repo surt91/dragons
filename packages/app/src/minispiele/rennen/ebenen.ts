@@ -57,6 +57,26 @@ export const KRISTALLSPALTE: EbenenSatz = {
   ],
 };
 
+/** Windscharte (P8b): Himmel mit ziehendem Wolkenmeer (Luftstrom), ferne Gipfel, Felszacken oben und unten. */
+export const WINDSCHARTE: EbenenSatz = {
+  ebenen: [
+    { bild: 'minispiele/scharte-himmel', faktor: 0.03, y: 0, b: 960, h: 540, drift: 14 },
+    { bild: 'minispiele/scharte-gipfel-fern', faktor: 0.12, y: 358, b: 1280, h: 182 },
+    { bild: 'minispiele/scharte-decke', faktor: 0.45, y: 0, b: 1100, h: 166 },
+    { bild: 'minispiele/scharte-zacken-nah', faktor: 0.85, y: 463, b: 1280, h: 77, vorne: true },
+  ],
+};
+
+/** Klamm am Wolkenkamm (P8b): kühle Felswand mit Windnebel, ferne Felspfeiler, Felskante mit Moos, naher Grund. */
+export const KLAMM: EbenenSatz = {
+  ebenen: [
+    { bild: 'minispiele/klamm-tiefe', faktor: 0.05, y: 0, b: 960, h: 540 },
+    { bild: 'minispiele/klamm-pfeiler-fern', faktor: 0.2, y: 355, b: 1280, h: 185 },
+    { bild: 'minispiele/klamm-decke', faktor: 0.45, y: 0, b: 1100, h: 210 },
+    { bild: 'minispiele/klamm-grund-nah', faktor: 0.85, y: 455, b: 1280, h: 85, vorne: true },
+  ],
+};
+
 /** Die Bilder eines Satzes; `null`, solange eines noch lädt (dann zeichnet das Rennen seinen Rückfall). */
 export function ebenenBilder(satz: EbenenSatz, laden: (id: BildId) => HTMLImageElement | null): readonly HTMLImageElement[] | null {
   const bilder = satz.ebenen.map((e) => laden(e.bild));

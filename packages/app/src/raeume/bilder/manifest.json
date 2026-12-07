@@ -5030,6 +5030,74 @@
     "hoehe": 256,
     "vorladen": "bedarf"
   },
+  "minispiele/klamm-decke": {
+    "datei": "minispiele/klamm-decke.webp",
+    "art": "sprite",
+    "breite": 1920,
+    "hoehe": 366,
+    "quelle": "werkzeuge/raeume/boden_parallax.py: klamm-decke s343/s353 (nahtlos kachelbar)",
+    "vorladen": "bedarf",
+    "fuss": [
+      0.5,
+      1.0
+    ],
+    "stand": [
+      0.0,
+      1.0
+    ],
+    "schwerpunkt": [
+      0.5,
+      0.6
+    ]
+  },
+  "minispiele/klamm-grund-nah": {
+    "datei": "minispiele/klamm-grund-nah.webp",
+    "art": "sprite",
+    "breite": 1920,
+    "hoehe": 127,
+    "quelle": "werkzeuge/raeume/boden_parallax.py: klamm-grund-nah s344/s354 (nahtlos kachelbar)",
+    "vorladen": "bedarf",
+    "fuss": [
+      0.5,
+      1.0
+    ],
+    "stand": [
+      0.0,
+      1.0
+    ],
+    "schwerpunkt": [
+      0.5,
+      0.6
+    ]
+  },
+  "minispiele/klamm-pfeiler-fern": {
+    "datei": "minispiele/klamm-pfeiler-fern.webp",
+    "art": "sprite",
+    "breite": 1920,
+    "hoehe": 278,
+    "quelle": "werkzeuge/raeume/boden_parallax.py: klamm-pfeiler-fern s342/s352 (nahtlos kachelbar)",
+    "vorladen": "bedarf",
+    "fuss": [
+      0.5,
+      1.0
+    ],
+    "stand": [
+      0.0,
+      1.0
+    ],
+    "schwerpunkt": [
+      0.5,
+      0.6
+    ]
+  },
+  "minispiele/klamm-tiefe": {
+    "datei": "minispiele/klamm-tiefe.webp",
+    "art": "hintergrund",
+    "breite": 1280,
+    "hoehe": 720,
+    "quelle": "werkzeuge/raeume/boden_parallax.py: klamm-tiefe s331/s341 (nahtlos kachelbar)",
+    "vorladen": "bedarf"
+  },
   "minispiele/kulisse-kampf": {
     "datei": "minispiele/kulisse-kampf.webp",
     "art": "hintergrund",
@@ -5086,28 +5154,12 @@
     "quelle": "nano-banana: phase-6-feinschliff",
     "vorladen": "bedarf"
   },
-  "minispiele/kulisse-probe-schlucht": {
-    "datei": "minispiele/kulisse-probe-schlucht.webp",
-    "art": "hintergrund",
-    "breite": 1920,
-    "hoehe": 1080,
-    "quelle": "nano-banana: phase-6-feinschliff",
-    "vorladen": "bedarf"
-  },
   "minispiele/kulisse-probe-steinkreis": {
     "datei": "minispiele/kulisse-probe-steinkreis.webp",
     "art": "hintergrund",
     "breite": 1920,
     "hoehe": 1080,
     "quelle": "Nano Banana: v1.0-abrundung",
-    "vorladen": "bedarf"
-  },
-  "minispiele/kulisse-probe-windscharte": {
-    "datei": "minispiele/kulisse-probe-windscharte.webp",
-    "art": "hintergrund",
-    "breite": 1920,
-    "hoehe": 1080,
-    "quelle": "werkzeuge/raeume: papier/kulisse-probe-windscharte-v1-s4",
     "vorladen": "bedarf"
   },
   "minispiele/kulisse-schau": {
@@ -5141,6 +5193,74 @@
     "hoehe": 1080,
     "quelle": "Nano Banana: v1.0-abrundung",
     "vorladen": "bedarf"
+  },
+  "minispiele/scharte-decke": {
+    "datei": "minispiele/scharte-decke.webp",
+    "art": "sprite",
+    "breite": 1920,
+    "hoehe": 289,
+    "quelle": "werkzeuge/raeume/boden_parallax.py: scharte-decke s203/s213 (nahtlos kachelbar)",
+    "vorladen": "bedarf",
+    "fuss": [
+      0.5,
+      1.0
+    ],
+    "stand": [
+      0.0,
+      1.0
+    ],
+    "schwerpunkt": [
+      0.5,
+      0.6
+    ]
+  },
+  "minispiele/scharte-gipfel-fern": {
+    "datei": "minispiele/scharte-gipfel-fern.webp",
+    "art": "sprite",
+    "breite": 1920,
+    "hoehe": 273,
+    "quelle": "werkzeuge/raeume/boden_parallax.py: scharte-gipfel-fern s242/s252 (nahtlos kachelbar)",
+    "vorladen": "bedarf",
+    "fuss": [
+      0.5,
+      1.0
+    ],
+    "stand": [
+      0.0,
+      1.0
+    ],
+    "schwerpunkt": [
+      0.5,
+      0.6
+    ]
+  },
+  "minispiele/scharte-himmel": {
+    "datei": "minispiele/scharte-himmel.webp",
+    "art": "hintergrund",
+    "breite": 1280,
+    "hoehe": 720,
+    "quelle": "werkzeuge/raeume/boden_parallax.py: scharte-himmel s241/s251 (nahtlos kachelbar)",
+    "vorladen": "bedarf"
+  },
+  "minispiele/scharte-zacken-nah": {
+    "datei": "minispiele/scharte-zacken-nah.webp",
+    "art": "sprite",
+    "breite": 1920,
+    "hoehe": 115,
+    "quelle": "werkzeuge/raeume/boden_parallax.py: scharte-zacken-nah s234/s244 (nahtlos kachelbar)",
+    "vorladen": "bedarf",
+    "fuss": [
+      0.5,
+      1.0
+    ],
+    "stand": [
+      0.0,
+      1.0
+    ],
+    "schwerpunkt": [
+      0.5,
+      0.6
+    ]
   },
   "minispiele/spalte-decke": {
     "datei": "minispiele/spalte-decke.webp",

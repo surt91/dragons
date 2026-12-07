@@ -7,7 +7,7 @@
 import type { ProbenDisziplin, ProbenErgebnis, ProbenKulisse, Rennklasse } from '@drachen/kern';
 import type { InfoSchluessel } from '../lib/katalog.ts';
 import type { BildId } from '../raeume/typen.ts';
-import { type EbenenSatz, FESTTAG_EBENEN, KRISTALLSPALTE } from './rennen/ebenen.ts';
+import { type EbenenSatz, FESTTAG_EBENEN, KLAMM, KRISTALLSPALTE, WINDSCHARTE } from './rennen/ebenen.ts';
 import { STAND_AUSSTATTUNG, type ZielAusstattung, type ZielGestalt } from './zielschiessen/kulisse.ts';
 
 export interface ProbenAnsicht {
@@ -29,9 +29,9 @@ const DRAUSSEN: ZielAusstattung = { ...STAND_AUSSTATTUNG, wimpel: false };
 const OHNE_STAND: ZielAusstattung = { wimpel: false, wind: false, bruestung: false };
 
 export const PROBEN_ANSICHT: Readonly<Record<ProbenKulisse, ProbenAnsicht>> = {
-  schlucht: { platzhalter: null, bild: 'minispiele/kulisse-probe-schlucht', ziele: 'bahn', ausstattung: DRAUSSEN },
+  schlucht: { platzhalter: null, bild: null, ziele: 'bahn', ausstattung: DRAUSSEN },
   kristallspalte: { platzhalter: null, bild: null, ziele: 'bahn', ausstattung: DRAUSSEN },
-  windscharte: { platzhalter: null, bild: 'minispiele/kulisse-probe-windscharte', ziele: 'bahn', ausstattung: DRAUSSEN },
+  windscharte: { platzhalter: null, bild: null, ziele: 'bahn', ausstattung: DRAUSSEN },
   nebelschlucht: { platzhalter: null, bild: 'minispiele/kulisse-probe-nebelschlucht', ziele: 'bahn', ausstattung: DRAUSSEN },
   ranken: { platzhalter: null, bild: 'minispiele/kulisse-probe-ranken', ziele: 'ranke', ausstattung: OHNE_STAND },
   laterne: { platzhalter: null, bild: 'minispiele/kulisse-probe-laterne', ziele: 'laterne', ausstattung: OHNE_STAND },
@@ -47,9 +47,9 @@ export const PROBEN_ANSICHT: Readonly<Record<ProbenKulisse, ProbenAnsicht>> = {
  * design/beobachtungen/raeume-und-bilder.md) – oder die Probe ist kein Rennen.
  */
 export const PROBEN_STRECKE = {
-  schlucht: null,
+  schlucht: KLAMM,
   kristallspalte: KRISTALLSPALTE,
-  windscharte: null,
+  windscharte: WINDSCHARTE,
   nebelschlucht: null,
   ranken: null,
   laterne: null,

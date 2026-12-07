@@ -1,0 +1,18 @@
+{
+  "art": "minispiel-parallax",
+  "schluessel": "minispiele/scharte-himmel",
+  "stil": "papier-federaquarell",
+  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+  "werkzeug": "werkzeuge/raeume/boden_parallax.py",
+  "seeds": [
+    241,
+    251
+  ],
+  "verfahren": "t2i -> 50% np.roll -> Qwen-Edit Mittelnaht-Heilung -> weiche Überblendung",
+  "beschreibung": "Himmel der Windscharte: klares Licht über einem weiten Wolkenmeer mit ziehenden Fetzen (nahtlos kachelbar)",
+  "datum": "2026-12-07",
+  "groesse": [
+    1280,
+    720
+  ]
+}

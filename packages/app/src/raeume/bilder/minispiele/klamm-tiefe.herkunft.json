@@ -1,0 +1,18 @@
+{
+  "art": "minispiel-parallax",
+  "schluessel": "minispiele/klamm-tiefe",
+  "stil": "papier-federaquarell",
+  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+  "werkzeug": "werkzeuge/raeume/boden_parallax.py",
+  "seeds": [
+    331,
+    341
+  ],
+  "verfahren": "t2i -> 50% np.roll -> Qwen-Edit Mittelnaht-Heilung -> weiche Überblendung",
+  "beschreibung": "Tiefe der Klamm am Wolkenkamm: ferne kühle Felswände, heller Windnebel in der Mitte (nahtlos kachelbar)",
+  "datum": "2026-12-07",
+  "groesse": [
+    1280,
+    720
+  ]
+}

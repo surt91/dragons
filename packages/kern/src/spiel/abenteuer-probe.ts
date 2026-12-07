@@ -255,7 +255,7 @@ function disziplinProbe(stand: Spielstand, lage: ProbenLage, p: Extract<AusflugP
         gelassenheit: schwierigkeit,
       };
       const refBezug = schiessbezug({ ...voll, fuehrung: zielfuehrung(ref) }, standSeed);
-      const schwelle = ergebnisBeiP('zielschiessen', alsLeistung('zielschiessen', refBezug), P_SAUBER);
+      const schwelle = ergebnisBeiP('zielschiessen', alsLeistung('zielschiessen', refBezug), P_SAUBER + def.schwellenZuschlag);
       const allein = ergebnisBeiP('zielschiessen', alsLeistung('zielschiessen', bezug), ASSISTENZ_P);
       return {
         ...gemeinsam, disziplin: 'zielschiessen', aufgabe, bezug, seed: standSeed, schwelle,

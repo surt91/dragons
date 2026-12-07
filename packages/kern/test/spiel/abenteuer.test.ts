@@ -830,9 +830,11 @@ describe('Alltägliche Szenen bleiben, wie sie waren', () => {
     expect(laufenderAusflug(zweimal.stand)).toBeNull();
   });
 
-  it('schwache Jungtiere dürfen mit: Proben gelingen auch ihnen irgendwann', () => {
+  it('halbwüchsige Jungtiere dürfen mit: Proben gelingen auch ihnen allein irgendwann', () => {
+    // Gelockert (Auftraggeber 2026-12-07: „Schwerer, Regel lockern“): Seit dem Zuschlag auf die Schwelle der
+    // Ranken-Probe schaffen sehr junge Drachen (Entwicklung 0,1) sie allein nicht mehr, ein halbwüchsiger (0,3) schon.
     const { s: s0 } = gestuet(12);
-    const jung = fuegeTierHinzu(s0, { geschlecht: 'maennlich', alter: 8, entwicklung: 0.1, aenderung: { bindung: 30 } });
+    const jung = fuegeTierHinzu(s0, { geschlecht: 'maennlich', alter: 8, entwicklung: 0.3, aenderung: { bindung: 30 } });
     const s = aendereDrache(jung.stand, jung.id, { rufname: 'Funke' });
     let versuch = 0;
     for (; versuch < 30; versuch++) {

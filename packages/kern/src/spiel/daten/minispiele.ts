@@ -287,7 +287,7 @@ export type ZielAufstellung = 'nacheinander' | 'stehend';
  * die Höhe der Knospe über dem Boden (bei Maßstab 1) je Platz von links, reihum.
  */
 export const STEHENDE_ZIELE = {
-  seite: [-1.15, 0.45] as const, zufall: 0.02, entfernung: 0.8, groesse: 2.1, hoehen: [250, 10, 240] as const,
+  seite: [-1.2, 0.5] as const, zufall: 0.02, entfernung: 0.8, groesse: 2.1, hoehen: [255, 0, 200] as const,
 } as const;
 
 /** Ab dieser Ladung und bis zu diesem Abstand von der Mitte (Zielradien) zerspringt ein Krug, sonst bekommt er einen Sprung. */
@@ -624,6 +624,11 @@ export type ProbenAufgabeDef =
     readonly disziplin: 'zielschiessen'; readonly zielbahn: Zielbahn; readonly ziele: number; readonly aufstellung: ZielAufstellung;
     /** Windstill (drinnen, etwa im Burgkeller) statt des Winds der Jahreszeit. */
     readonly windstill: boolean;
+    /**
+     * Zuschlag auf die Führungsgüte des Bezugslaufs, der die Schwelle setzt (`P_SAUBER` + Zuschlag): macht eine Probe
+     * schwerer, ohne die Ziele zu ändern (Ranken-Probe, Auftraggeber 2026-12-07: „Schwerer, Regel lockern“).
+     */
+    readonly schwellenZuschlag: number;
   }
   | { readonly disziplin: 'kampf'; readonly art: Kampfart };
 
@@ -638,11 +643,11 @@ export type ProbenDisziplin = ProbenAufgabeDef['disziplin'];
  */
 export const PROBEN_KULISSEN = {
   schlucht: { name: 'Durch die Schlucht', aufgabe: { disziplin: 'rennen', strecke: 'bergpass', dauer: 14 }, versuchsErleichterung: true },
-  ranken: { name: 'Ranken wegbrennen', aufgabe: { disziplin: 'zielschiessen', zielbahn: 'weite', ziele: 3, aufstellung: 'stehend', windstill: true }, versuchsErleichterung: true },
-  laterne: { name: 'Die Laternen entzünden', aufgabe: { disziplin: 'zielschiessen', zielbahn: 'weite', ziele: 3, aufstellung: 'stehend', windstill: true }, versuchsErleichterung: true },
+  ranken: { name: 'Ranken wegbrennen', aufgabe: { disziplin: 'zielschiessen', zielbahn: 'weite', ziele: 3, aufstellung: 'stehend', windstill: true, schwellenZuschlag: 0.15 }, versuchsErleichterung: true },
+  laterne: { name: 'Die Laternen entzünden', aufgabe: { disziplin: 'zielschiessen', zielbahn: 'weite', ziele: 3, aufstellung: 'stehend', windstill: true, schwellenZuschlag: 0 }, versuchsErleichterung: true },
   steinkreis: { name: 'Am Steinkreis bestehen', aufgabe: { disziplin: 'kampf', art: 'ko' }, versuchsErleichterung: true },
   brandung: { name: 'Über die Brandung', aufgabe: { disziplin: 'rennen', strecke: 'sprint', dauer: 12 }, versuchsErleichterung: true },
-  firn: { name: 'Den Firn schmelzen', aufgabe: { disziplin: 'zielschiessen', zielbahn: 'kruege', ziele: 3, aufstellung: 'nacheinander', windstill: false }, versuchsErleichterung: true },
+  firn: { name: 'Den Firn schmelzen', aufgabe: { disziplin: 'zielschiessen', zielbahn: 'kruege', ziele: 3, aufstellung: 'nacheinander', windstill: false, schwellenZuschlag: 0 }, versuchsErleichterung: true },
   gruft: { name: 'Vor Grauschwinge bestehen', aufgabe: { disziplin: 'kampf', art: 'ko' }, versuchsErleichterung: false },
 } as const satisfies Readonly<Record<ProbenKulisse, { readonly name: string; readonly aufgabe: ProbenAufgabeDef; readonly versuchsErleichterung: boolean }>>;
 

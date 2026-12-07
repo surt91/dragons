@@ -71,7 +71,7 @@ export const kaltesLicht = {
         },
         {
           text: 'Mit einem Funken wärmen',
-          probe: { art: 'disziplin', kulisse: 'ranken', schwierigkeit: 36 },
+          probe: { art: 'disziplin', kulisse: 'laterne', schwierigkeit: 36 },
           ergebnis: {
             text: 'Durch die offene Galerietür setzt {name} einen feinen Funken an den Docht. Ein erster warmer Schimmer flackert auf – an der Werkbank vollendet ihr das Werk.',
             bindung: 3, erfahrung: { disziplin: 'zielschiessen', wert: 1 }, schliesstAb: true,

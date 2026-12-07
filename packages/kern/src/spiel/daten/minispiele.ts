@@ -615,7 +615,7 @@ export const FUEHRUNG = {
  * Kulisse einer Probe (design/systeme/abenteuer.md, „Proben, sparsam“): eine kurze Fassung eines vorhandenen
  * Minispiels mit eigener Kulisse. Die App zeichnet die Kulisse; der Kern liefert Aufgabe, Bezug und Schwelle.
  */
-export type ProbenKulisse = 'schlucht' | 'ranken' | 'steinkreis' | 'brandung' | 'firn' | 'gruft';
+export type ProbenKulisse = 'schlucht' | 'ranken' | 'laterne' | 'steinkreis' | 'brandung' | 'firn' | 'gruft';
 
 /** Welches Minispiel eine Probe kürzt und wie: ein Rennen auf den ersten Sekunden, ein Zielschießen mit wenigen Zielen oder ein Kampf. */
 export type ProbenAufgabeDef =
@@ -632,12 +632,14 @@ export type ProbenDisziplin = ProbenAufgabeDef['disziplin'];
 
 /**
  * Kulissen der Proben (vorläufig, abzunehmen): eine Schlucht durchfliegen (Rennen auf den engen Toren des Bergpasses,
- * rund die Hälfte des Sprints), Dornenranken hoch am Torbogen wegbrennen (drei Weitziele) und am Steinkreis gegen
+ * rund die Hälfte des Sprints), Dornenranken hoch am Torbogen wegbrennen bzw. die kalten Laternen im Leuchtturm
+ * entzünden (je drei Weitziele, dieselbe Aufgabe; K10) und am Steinkreis gegen
  * einen wilden Wyvern bzw. in der Gruft gegen Grauschwinge bestehen (K.-o.-Kampfprobe, ADR 0032, ADR 0036).
  */
 export const PROBEN_KULISSEN = {
   schlucht: { name: 'Durch die Schlucht', aufgabe: { disziplin: 'rennen', strecke: 'bergpass', dauer: 14 }, versuchsErleichterung: true },
   ranken: { name: 'Ranken wegbrennen', aufgabe: { disziplin: 'zielschiessen', zielbahn: 'weite', ziele: 3, aufstellung: 'stehend', windstill: true }, versuchsErleichterung: true },
+  laterne: { name: 'Die Laternen entzünden', aufgabe: { disziplin: 'zielschiessen', zielbahn: 'weite', ziele: 3, aufstellung: 'stehend', windstill: true }, versuchsErleichterung: true },
   steinkreis: { name: 'Am Steinkreis bestehen', aufgabe: { disziplin: 'kampf', art: 'ko' }, versuchsErleichterung: true },
   brandung: { name: 'Über die Brandung', aufgabe: { disziplin: 'rennen', strecke: 'sprint', dauer: 12 }, versuchsErleichterung: true },
   firn: { name: 'Den Firn schmelzen', aufgabe: { disziplin: 'zielschiessen', zielbahn: 'kruege', ziele: 3, aufstellung: 'nacheinander', windstill: false }, versuchsErleichterung: true },

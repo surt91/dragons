@@ -54,8 +54,11 @@ export interface ZielAusstattung {
 /** Der Schießstand eines Festtags: alles da. */
 export const STAND_AUSSTATTUNG: ZielAusstattung = { wimpel: true, wind: true, bruestung: true };
 
-/** Wie die Ziele aussehen: wie die Zielbahn sie vorgibt (Scheibe, Mast, Krug) oder als Dornenranke am Torbogen (Ranken-Probe). */
-export type ZielGestalt = 'bahn' | 'ranke';
+/**
+ * Wie die Ziele aussehen: wie die Zielbahn sie vorgibt (Scheibe, Mast, Krug), als Dornenranke am Torbogen (Ranken-Probe)
+ * oder als kalte Laterne an der Kette (Laternen-Probe, K10).
+ */
+export type ZielGestalt = 'bahn' | 'ranke' | 'laterne';
 
 /** Was der Spieler über die Ziele liest. */
 type Benennung = Pick<ZielKulisse, 'ziel' | 'ziele' | 'hinweis' | 'bild'>;
@@ -68,6 +71,13 @@ export const ZIEL_GESTALT = {
       ziel: 'Ranke', ziele: 'Ranken',
       hinweis: 'Die Ranken versperren den Torbogen: Brenn sie in beliebiger Reihenfolge weg. Je näher der roten Knospe, desto mehr Punkte.',
       bild: 'Burgkeller mit Torbögen, im vorderen hängen große Dornenranken auf verschiedenen Höhen, jede mit einer roten Knospe in der Mitte; vorn links dein Drache.',
+    },
+  },
+  laterne: {
+    benennung: {
+      ziel: 'Laterne', ziele: 'Laternen',
+      hinweis: 'Die Laternen hängen kalt an ihren Ketten: Entzünde sie in beliebiger Reihenfolge mit einem Funken. Je näher dem Docht, desto mehr Punkte.',
+      bild: 'Steinerne Kammer, von der Decke hängen an Ketten drei bereifte Laternen auf verschiedenen Höhen, jede mit einem Docht in der Mitte; vorn links dein Drache.',
     },
   },
 } as const satisfies Readonly<Record<ZielGestalt, { readonly benennung: Benennung | null }>>;

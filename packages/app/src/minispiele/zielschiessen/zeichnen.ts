@@ -6,6 +6,7 @@
  * Was man sieht, ist, was gewertet wird: Das Fadenkreuz steht am Einschlag (`schiessstand.einschlag`), die Vorschau und der
  * Feuerball folgen derselben Bahn (`schiessstand.flugpunkt`), ein Treffer brennt einen Fleck ins Ziel, ein Fehlschuss rußt daneben.
  * In der Ranken-Probe hängen statt der Ziele der Bahn Dornenranken, alle von Anfang an; ein Treffer verbrennt sie (`ranken.ts`).
+ * In der Laternen-Probe hängen ebenso kalte Laternen; ein Treffer entzündet sie (`laternen.ts`, K10).
  * Wimpel, Windwimpel und Brüstung zeichnet nur, wessen Kulisse sie hat (`ZielAusstattung`).
  * Den Ausgang aller Schüsse zeigt das Schussbrett unten rechts. Was je Zielbahn anders aussieht, steht in `kulisse.ts`.
  */
@@ -13,6 +14,7 @@ import {
   BAHN_REGEL, KRUG_BAUCH, SCHIESSSTAND, SCHIESSSTAND_BREITE, SCHIESSSTAND_HOEHE, type ZielForm, type Zielbahn, schiessstand,
 } from '@drachen/kern';
 import { STAND_AUSSTATTUNG, ZIEL_KULISSE, type ZielAusstattung, type ZielGestalt } from './kulisse.ts';
+import { zeichneLaterne } from './laternen.ts';
 import { zeichneRanke } from './ranken.ts';
 import { AUFTAKT, brettZeichen } from './texte.ts';
 import { kulissenBild } from '../kulissenbild.ts';
@@ -722,6 +724,13 @@ export function zeichneZielschiessen(ctx: CanvasRenderingContext2D, skala: numbe
         const brennt = brandSeit !== null && brandSeit >= 0;
         const dran = i === z.ziel && (z.phase === 'zielen' || z.phase === 'laden' || z.phase === 'schwenk');
         zeichneRanke(ctx, s.lagen[i]!, i, { dran, brandSeit: brennt ? brandSeit : null, einschlag: brennt && schuss ? [schuss.x, schuss.y] : null, bewegung: b.bewegung }, b.zeit);
+        break;
+      }
+      case 'laterne': {
+        // Der Docht fängt mit dem Einschlag des Odems Feuer und brennt danach weiter.
+        const lichtSeit = schuss?.art === 'treffer' ? b.zeit - (schuss.t + schiessstand.flugzeit(s, i)) : null;
+        const dran = i === z.ziel && (z.phase === 'zielen' || z.phase === 'laden' || z.phase === 'schwenk');
+        zeichneLaterne(ctx, s.lagen[i]!, { dran, lichtSeit: lichtSeit !== null && lichtSeit >= 0 ? lichtSeit : null, bewegung: b.bewegung }, b.zeit);
         break;
       }
       default:

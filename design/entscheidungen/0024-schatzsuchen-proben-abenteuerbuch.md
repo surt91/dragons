@@ -2,6 +2,7 @@
 
 - Status: angenommen (alle Wahlen unter „Vorläufig, abzunehmen“ vom Auftraggeber am 2026-12-07 abgenommen; was spätere ADRs ändern, gilt dort. Vorher: Kern umgesetzt; die Richtung hat der Auftraggeber am 2026-11-15 im [Entwurf](../systeme/abenteuer.md) entschieden, die Einzelheiten unter „Vorläufig, abzunehmen“ warten auf ihn)
 - Datum: 2026-11-16
+- Geändert durch: [ADR 0045](0045-proben-alle-ziele.md) (Ranken und Laternen: alle Ziele statt Schwelle)
 - Ergänzt: [ADR 0013](0013-zeit-im-fluss-saisonkalender-und-halte.md) (Ausflüge an besonderen Tagen), [ADR 0021](0021-anschauliche-wertung.md) (Bezugsläufe, Führungsgüte), [ADR 0023](0023-trophaeenzimmer-im-kern.md) (besondere Fundstücke)
 - Betrifft: [Abenteuer](../systeme/abenteuer.md), [Trophäenzimmer](../systeme/trophaeenzimmer.md#vitrine), [Roadmap](../roadmap.md) Phase 5 „Abenteuer im vollen Umfang“, Teil 2
 

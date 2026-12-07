@@ -1442,7 +1442,7 @@ test('Abenteuer: Schatzsuche vom Gerücht bis in die Vitrine, mit „Karte lesen
 
   // Der Vorführstand wird nicht gespeichert: Alles geht ohne neues Laden der Seite, über Raum und Hotspots
   // `geruecht`: über „Gerücht nachgehen“ (Spieltest 2, Nr. 31) statt „Aufbrechen“. Moosschwinge (D2) geht, denn für sie
-  // ist die Ranken-Probe allein „machbar“ und gelingt (seit K3 ist sie für Rauchfang „schwer“, seit L1 Schwelle 22).
+  // ist die Ranken-Probe allein „machbar“ und gelingt (für Rauchfang „schwer“; seit ADR 0045 alle Ranken ab Ring 6, vier Schüsse).
   const ausflugZuDenRuinen = async (geruecht = false): Promise<void> => {
     await s.setzeHash('#/box/D2');
     const ball = await s.treffer('ball', 'Ausflug');

@@ -227,6 +227,13 @@
     "hoehe": 640,
     "vorladen": "bedarf"
   },
+  "ausfluege/horn-scharte-heimweg": {
+    "datei": "ausfluege/horn-scharte-heimweg.webp",
+    "art": "hintergrund",
+    "breite": 1500,
+    "hoehe": 1000,
+    "vorladen": "bedarf"
+  },
   "ausfluege/horn-windscharte": {
     "datei": "ausfluege/horn-windscharte.webp",
     "art": "hintergrund",
@@ -552,6 +559,13 @@
     "art": "hintergrund",
     "breite": 960,
     "hoehe": 640,
+    "vorladen": "bedarf"
+  },
+  "ausfluege/reiter-burghof": {
+    "datei": "ausfluege/reiter-burghof.webp",
+    "art": "hintergrund",
+    "breite": 1500,
+    "hoehe": 1000,
     "vorladen": "bedarf"
   },
   "ausfluege/reiter-graben": {
@@ -1415,21 +1429,21 @@
   "figuren/arenameister-bruno": {
     "datei": "figuren/arenameister-bruno.webp",
     "art": "sprite",
-    "breite": 368,
+    "breite": 257,
     "hoehe": 700,
     "fuss": [
-      0.7158,
-      1.0
+      0.7899,
+      0.9986
     ],
     "stand": [
-      0.1005,
-      0.8641
+      0.0389,
+      0.8833
     ],
     "schwerpunkt": [
-      0.4983,
-      0.4691
+      0.4956,
+      0.4886
     ],
-    "quelle": "werkzeuge/raeume/figuren_freistellen.py: figuren/arenameister-bruno neu-arenameister-bruno-s4",
+    "quelle": "Nano Banana (Antigravity image-generator): figuren/arenameister-bruno, werkzeuge/raeume/figuren_freistellen.py papiergrund",
     "schattenVersatz": [
       -6,
       -4
@@ -1439,8 +1453,8 @@
   "figuren/arenameister-bruno-schatten": {
     "datei": "figuren/arenameister-bruno-schatten.webp",
     "art": "schatten",
-    "breite": 386,
-    "hoehe": 722
+    "breite": 274,
+    "hoehe": 719
   },
   "figuren/flugjockey-ilka": {
     "datei": "figuren/flugjockey-ilka.webp",
@@ -1629,21 +1643,21 @@
   "figuren/schiessmeister-konrad": {
     "datei": "figuren/schiessmeister-konrad.webp",
     "art": "sprite",
-    "breite": 293,
+    "breite": 268,
     "hoehe": 700,
     "fuss": [
-      0.7799,
-      1.0
+      0.7276,
+      0.9986
     ],
     "stand": [
-      0.0819,
-      0.843
+      0.0448,
+      0.8172
     ],
     "schwerpunkt": [
-      0.4902,
-      0.4884
+      0.4771,
+      0.4917
     ],
-    "quelle": "werkzeuge/raeume/figuren_freistellen.py: figuren/schiessmeister-konrad neu-schiessmeister-konrad-s3",
+    "quelle": "Nano Banana (Antigravity image-generator): figuren/schiessmeister-konrad, werkzeuge/raeume/figuren_freistellen.py papiergrund",
     "schattenVersatz": [
       -6,
       -4
@@ -1653,8 +1667,8 @@
   "figuren/schiessmeister-konrad-schatten": {
     "datei": "figuren/schiessmeister-konrad-schatten.webp",
     "art": "schatten",
-    "breite": 311,
-    "hoehe": 719
+    "breite": 286,
+    "hoehe": 718
   },
   "figuren/stallbursche": {
     "datei": "figuren/stallbursche.webp",

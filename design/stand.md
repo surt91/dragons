@@ -10,7 +10,7 @@ Stand: 2026-12-07. Kern-1.0, Phase 6, die Notizen 10, Block J und die Taskliste 
 
 ## Hier weitermachen
 
-1. **Bilder mit Nano Banana (Antigravity):** alle Aufträge in [Bildaufträge Nano Banana](bildauftraege-nano-banana.md) – Figuren Bruno und Konrad, drei Ausklang-Szenen, `glocke-sichtung-ruhe`, `glocke-mittag-ruhe`. Bis dahin zeigen die Szenen Ersatzbilder.
+1. **Restliche 3 Bilder mit Nano Banana (Antigravity):** offene Aufträge in [Bildaufträge Nano Banana](bildauftraege-nano-banana.md) – `krone-horst`, `glocke-sichtung-ruhe`, `glocke-mittag-ruhe` (Kontingent am 2026-12-07 erschöpft, danach fertigstellen). Bis dahin zeigen die drei Szenen Ersatzbilder.
 2. **Abnahme vor 1.0:** Punkte „zur Abnahme“ in den [Beobachtungen](beobachtungen/README.md) (u. a. Ranken- und Laternen-Probe, Kampf-Breite, Kontaktbögen) und die Liste [Abnahme im Devserver](abnahme-1-0-devserver.md); Titelvorschläge in [Titelideen](titelideen.md).
 3. **Abschluss:** Befunde umsetzen, Spieltitel & Veröffentlichung klären, danach der **Firefox-Prüflauf** (`./werkzeuge/abschluss.sh --firefox`).
 

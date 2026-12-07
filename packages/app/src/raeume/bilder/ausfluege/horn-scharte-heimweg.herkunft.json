@@ -1,0 +1,20 @@
+{
+  "art": "szenenbild",
+  "schluessel": "ausfluege/horn-scharte-heimweg",
+  "szene": "horn-scharte-heimweg",
+  "ziel": "wolkenkamm",
+  "stil": "papier-federaquarell",
+  "modell": "Nano Banana (Antigravity image-generator)",
+  "datum": "2026-12-07",
+  "groesse": [
+    1500,
+    1000
+  ],
+  "roh": "horn-scharte-heimweg.jpg",
+  "roh_groesse": [
+    1264,
+    848
+  ],
+  "prompt": "A hand-coloured pen drawing like a naturalist's study, filling the whole image from edge to edge, 3:2 horizontal landscape composition: firm, lively line work in warm brown ink with fine parallel hatching in the shadows, washed over with transparent watercolour in natural colours so that the ink lines show through everywhere, on cream paper that is left open for the lights. Everything is washed in clear, light watercolour colours – bright and airy with the paper showing through, no dark heavy areas, no opaque paint, no smooth digital shading, no painted light effects, no white borders, no frame and no text. Match the exact pen-and-watercolour style of the attached reference images. Subject: The rim of a high alpine rocky basin above a sea of clouds in warm late-afternoon light, the sun low on the horizon. Far below in the RIGHT half, small and indistinct on a flat stone slab at the bottom of the basin, lies a large, motionless grey shape. Behind it a narrow wind-torn mountain notch with drifting cloud wisps. A sheltering boulder stands on the rim at the right. Seen from a slightly elevated frontal view like a flat paper-theatre backdrop; keep the entire lower foreground strip and the entire left half clear and unobstructed as a stage floor of pale rock and sparse moss. Strictly no dragons in the foreground, no people.",
+  "entscheidung": "Auftraggeber 2026-12-07 (L7)"
+}

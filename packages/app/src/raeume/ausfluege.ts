@@ -73,6 +73,7 @@ export const SZENENBILD_LAGE: Readonly<Record<string, SzenenLage>> = {
   'horn-geschenk': 'ganz-links',
   'horn-kessel': 'ganz-links',
   'horn-pruefung': 'ganz-links',
+  'horn-scharte-heimweg': 'ganz-links', // Kesselrand über dem Wolkenmeer, Gestalt und Felsen rechts
   'horn-windscharte': 'ganz-links',
   'horn-wolkenwand': 'ganz-links',
   'koehlerin-huette': 'ganz-links',
@@ -119,6 +120,7 @@ export const SZENENBILD_LAGE: Readonly<Record<string, SzenenLage>> = {
   'post-hohlweg': 'ganz-links',
   'post-poststube': 'ganz-links',
   'post-sennhuette': 'ganz-links',
+  'reiter-burghof': 'ganz-links', // Pergamentplan, Stufen und Kellertür in der rechten Hälfte
   'reiter-graben': 'ganz-links',
   'reiter-helm': 'ganz-links',
   'reiter-keller': 'nah-links', // Kellertür in der Mitte
@@ -198,10 +200,8 @@ export function szenenbildFigur(bildId: BildId): SzenenFigur {
  * Manifest steht (geprüft in `test/abenteuer.test.ts`; Platzhalter, App-Regel 10).
  */
 export const AUSFLUG_SZENEN_ERSATZBILD: Readonly<Record<string, string>> = {
-  // Ausklang nach den Proben mitten in einer Kette (K9): vorhandene Bilder des Ziels
-  'horn-scharte-heimweg': 'wolkenkamm-aufstieg',
+  // Ausklang nach den Proben mitten in einer Kette (K9): vorhandenes Bild des Ziels
   'krone-horst': 'wolkenkamm-horst',
-  'reiter-burghof': 'ruinen-warme-steine',
   // Bildfassungen nach Grauschwinges Ruhe (K10, L6): Burghof ohne den Fahlen, bis das eigene Bild da ist
   'glocke-sichtung-ruhe': 'ruinen-warme-steine',
   'glocke-mittag-ruhe': 'ruinen-warme-steine',

@@ -109,24 +109,33 @@ def liefern(paare: list[str], ohne_schatten: bool = False) -> None:
     insitu._manifest_eintraege([p.partition("=")[0] for p in paare], versaetze, quellen)
 
 
-def papiergrund(paar: str, angaben: dict[str, str]) -> None:
-    """Gemaltes Porträt auf Papiergrund lokal freistellen und liefern (H2, 2026-12-07)."""
+def papiergrund(paar: str, angaben: dict[str, str], ohne_schatten: bool = False) -> None:
+    """Gemaltes Porträt oder Figur auf Papiergrund lokal freistellen und liefern."""
     import freistellen as fs  # noqa: PLC0415
     import insitu  # noqa: PLC0415
     k, _, datei = paar.partition("=")
     quelle = Path(datei)
     bild = fs.papier_freistellen(quelle)
     roh_groesse = list(Image.open(quelle).size)
-    if bild.height > 600:   # Porträtrahmen, wie `liefern`
-        bild = bild.resize((round(bild.width * 600 / bild.height), 600), Image.LANCZOS)
+    ist_portraet = k.startswith("portraets/")
+    hoechstens = 600 if ist_portraet else 700   # Porträtrahmen bzw. Figuren wie `liefern`
+    if bild.height > hoechstens:
+        bild = bild.resize((round(bild.width * hoechstens / bild.height), hoechstens), Image.LANCZOS)
     ziel = insitu.APP_BILDER / f"{k}.webp"
     bild.save(ziel, quality=88, alpha_quality=92, method=6)
-    herkunft_schreiben(ziel, {"art": "portraet", "schluessel": k, "stil": "papier-federaquarell", **angaben,
+    herkunft_schreiben(ziel, {"art": "portraet" if ist_portraet else "figur", "schluessel": k,
+                              "stil": "papier-federaquarell", **angaben,
                               "groesse": list(bild.size), "roh": quelle.name, "roh_groesse": roh_groesse,
                               "freistellen": {"verfahren": "Papiergrund lokal (freistellen.alpha_papier)",
                                               "werkzeug": WERKZEUG, "datum": time.strftime("%Y-%m-%d")}})
-    insitu.schatten_ebene(k, "-", 1)
-    insitu._manifest_eintraege([k], {}, {k: f"{angaben.get('modell', '')}: {k}, {WERKZEUG} papiergrund"})
+    versaetze: dict[str, list[int]] = {}
+    if ohne_schatten or ist_portraet:
+        insitu.schatten_ebene(k, "-", 1)
+    else:
+        v = insitu.schatten_ebene(k, "papier-boden", 2)
+        if v is not None:
+            versaetze[k] = v
+    insitu._manifest_eintraege([k], versaetze, {k: f"{angaben.get('modell', '')}: {k}, {WERKZEUG} papiergrund"})
     print(f"{k} ← {quelle}: {bild.size}")
 
 
@@ -156,8 +165,9 @@ if __name__ == "__main__":
     elif befehl == "liefern":
         liefern(paare, "--ohne-schatten" in sys.argv)
     elif befehl == "papiergrund":
-        angaben = dict(a.split("=", 1) for a in sys.argv[2:] if not a.startswith("portraets/") and "=" in a)
-        for p in (a for a in sys.argv[2:] if a.startswith("portraets/")):
-            papiergrund(p, angaben)
+        ist_ziel = lambda a: a.startswith(("portraets/", "figuren/"))
+        angaben = dict(a.split("=", 1) for a in paare if not ist_ziel(a) and "=" in a)
+        for p in (a for a in paare if ist_ziel(a)):
+            papiergrund(p, angaben, "--ohne-schatten" in sys.argv)
     else:
         raise SystemExit(__doc__)

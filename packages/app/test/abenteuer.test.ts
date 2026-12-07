@@ -274,8 +274,10 @@ describe('Szenenbilder (ADR 0032)', () => {
     expect(szenenbildLage('ausfluege/laterne-turm')).toBe('ohne');
     expect(szenenbildLage('ausfluege/glocke-sichtung')).toBe('nah-links');
     expect(szenenbildLage('ausfluege/bruch-geruecht')).toBe('ganz-rechts');
-    // Ersatzbild: die Lage folgt dem gezeigten Bild
-    expect(ausflugSzeneBild('horn-scharte-heimweg')).toBe('ausfluege/wolkenkamm-aufstieg');
+    // Ersatzbilder: die Lage folgt dem gezeigten Bild
+    for (const [id, ersatz] of Object.entries(AUSFLUG_SZENEN_ERSATZBILD)) {
+      expect(ausflugSzeneBild(id)).toBe(`ausfluege/${ersatz}`);
+    }
   });
 
   it('Größe und Lage der Figur gelten nur für Szenenbilder mit ganzer Figur und bleiben in vernünftigen Grenzen', () => {

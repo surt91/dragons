@@ -1,24 +1,23 @@
 {
-  "bild": "neu-arenameister-bruno",
-  "stem": "figuren/arenameister-bruno:neu-arenameister-bruno-s4",
-  "ziel": "figuren/arenameister-bruno",
-  "seed": 4,
-  "breite": 768,
-  "hoehe": 1152,
-  "transparent": false,
-  "referenzen": [],
+  "art": "figur",
+  "schluessel": "figuren/arenameister-bruno",
   "stil": "papier-federaquarell",
-  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
-  "prompt": "A flat paper cut-out for a 19th-century paper toy theatre, drawn as a hand-coloured pen drawing like a naturalist's study: firm, lively line work in warm brown ink with fine parallel hatching in the shadows, washed over with transparent watercolour in natural colours so that the ink lines show through everywhere, on cream paper that is left open for the lights; rooms and scenery are tinted in pale, restrained washes, no opaque paint and no smooth digital shading. It is cut cleanly along its drawn outline, without any white border, white outline or sticker edge. Completely flat, no three-dimensional modelling. Full body from head to feet, standing, facing the viewer, the camera elevated and looking down at about 20 degrees, like a tall person a few steps away, so the tops of the shoulders and the feet on the ground are seen from slightly above. Only this single person, isolated, nothing else, no floor, no shadow. Centered with margin. A cheerful, powerfully built arena master of dragon sparring bouts, a man of about forty with very broad shoulders, a thick neck and strong bare forearms, a round, ruddy, friendly face with a wide confident grin, short curly black hair and a thick black moustache, no beard. He wears a sleeveless, padded and quilted jerkin of ochre-yellow canvas laced at the front over an off-white linen shirt with the sleeves rolled up to the elbows, a broad black leather belt from which hangs a bundle of long cloth ribbons in red, blue and white, dark brown trousers and sturdy brown boots. Standing upright, arms relaxed, his thumbs hooked into his belt. Nothing in the picture carries letters, numbers or writing.",
-  "dauer": 34.8,
-  "dunkel_anteil": 0.084,
-  "rohbild": "papier/neu-arenameister-bruno-s4",
+  "modell": "Nano Banana (Antigravity image-generator)",
+  "datum": "2026-12-07",
+  "prompt": "A hand-coloured pen-and-watercolour full-body character illustration in the exact style of the attached reference images: firm, lively line work in warm brown ink with fine parallel hatching in the shadows, washed over with transparent watercolour in muted natural colours, bright and airy with cream paper highlights, no opaque paint, no glossy digital shading, no text. Full-body standing figure of the exact same man shown in the attached portrait reference (arena master Bruno): a calm, weathered man in his early fifties with short greying brown hair swept back, a short grey-flecked full beard and a steady, friendly look. He wears the exact same open-collared cream linen shirt and dark brown leather waistcoat with brass buttons and lighter leather trim, a small brass whistle on a cord around his neck, dark brown wool trousers and sturdy laced leather boots. A few coloured ribbons of the fighting ring hang from his belt, and he holds a rolled cloth ribbon loosely in his right hand. Relaxed, upright posture, arms not on the hips, a quiet authority rather than a show of strength. He stands in a natural three-quarter front pose, seen STRICTLY from a straight eye-level frontal camera perspective – strictly NOT from above, NOT a high-angle view, matching the eye-level camera height and grounded foot perspective of the attached standing stable-hand reference. Entire body from the top of his hair down to the soles of both boots completely visible with generous white margin. Isolated on a pure solid white background (#FFFFFF), strictly no floor, no ground, no cast shadow and no background.",
+  "entscheidung": "Auftraggeber 2026-12-07 (L7)",
+  "groesse": [
+    257,
+    700
+  ],
+  "roh": "figur-arenameister-bruno.jpg",
+  "roh_groesse": [
+    848,
+    1264
+  ],
   "freistellen": {
-    "prompt": "Keep the standing person exactly as they are, with all its parts, colours and lines. Paint everything else in the picture – the background, the paper, the ground and any shadow – in one flat, uniform pure green colour (#00FF00) without any texture, lines or shading. Nothing else changes.",
-    "seed": 3,
-    "werkzeug": "werkzeuge/raeume/figuren_freistellen.py"
-  },
-  "urteil": "ok (freigestellt)",
-  "werkzeug": "werkzeuge/raeume/figuren_freistellen.py",
-  "geliefert": "2026-11-16 17:15"
+    "verfahren": "Papiergrund lokal (freistellen.alpha_papier)",
+    "werkzeug": "werkzeuge/raeume/figuren_freistellen.py",
+    "datum": "2026-12-07"
+  }
 }

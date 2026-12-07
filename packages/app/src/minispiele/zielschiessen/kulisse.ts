@@ -69,18 +69,52 @@ const ZIEL_GESTALT = {
   ranke: {
     benennung: {
       ziel: 'Ranke', ziele: 'Ranken',
-      hinweis: 'Die Ranken versperren den Torbogen: Brenn sie in beliebiger Reihenfolge weg. Je näher der roten Knospe, desto mehr Punkte.',
+      hinweis: 'Die Ranken versperren den Torbogen: Brenn sie in beliebiger Reihenfolge weg. Je näher der roten Knospe, desto stärker der Treffer.',
       bild: 'Burgkeller mit Torbögen, den vorderen versperren Dornenranken, die wie ein Vorhang vom Gewölbe bis fast auf den Boden hängen, an jeder eine rote Knospe auf anderer Höhe; vorn links dein Drache.',
     },
   },
   laterne: {
     benennung: {
       ziel: 'Laterne', ziele: 'Laternen',
-      hinweis: 'Die Laternen hängen kalt an ihren Ketten: Entzünde sie in beliebiger Reihenfolge mit einem Funken. Je näher dem Docht, desto mehr Punkte.',
+      hinweis: 'Die Laternen hängen kalt an ihren Ketten: Entzünde sie in beliebiger Reihenfolge mit einem Funken. Je näher dem Docht, desto stärker der Treffer.',
       bild: 'Steinerne Kammer, von der Decke hängen an Ketten drei bereifte Laternen auf verschiedenen Höhen, jede mit einem Docht in der Mitte; vorn links dein Drache.',
     },
   },
 } as const satisfies Readonly<Record<ZielGestalt, { readonly benennung: Benennung | null }>>;
+
+/**
+ * Wie die Ziele einer Probe „alle Ziele“ fallen (ADR 0045), je Gestalt: Name, Artikel der Eins, was der Spieler tun
+ * soll, was ein starker Treffer bewirkt und wie gefallene Ziele heißen.
+ */
+export interface ZieleFallen {
+  readonly ziel: string;
+  readonly ziele: string;
+  /** Artikel der Eins („eine Ranke“). */
+  readonly ein: string;
+  /** Auftrag mit der Zahl der Ziele als Wort („Brenn alle drei Ranken weg.“). */
+  readonly auftrag: (zahl: string) => string;
+  /** Was ein Treffer ab dem Mindest-Ring tut („setzt eine Ranke in Brand“). */
+  readonly treffer: string;
+  /** Gefallene Ziele („verbrannt“). */
+  readonly gefallen: string;
+  /** Was ein offenes Ziel noch tut, in Einzahl und Mehrzahl („steht noch“, „stehen noch“). */
+  readonly offen: readonly [string, string];
+}
+
+export const ZIELE_FALLEN = {
+  bahn: {
+    ziel: 'Ziel', ziele: 'Ziele', ein: 'ein', auftrag: (zahl) => `Triff alle ${zahl} Ziele.`, treffer: 'wirft ein Ziel um', gefallen: 'getroffen',
+    offen: ['steht noch', 'stehen noch'],
+  },
+  ranke: {
+    ziel: 'Ranke', ziele: 'Ranken', ein: 'eine', auftrag: (zahl) => `Brenn alle ${zahl} Ranken weg.`, treffer: 'setzt eine Ranke in Brand', gefallen: 'verbrannt',
+    offen: ['steht noch', 'stehen noch'],
+  },
+  laterne: {
+    ziel: 'Laterne', ziele: 'Laternen', ein: 'eine', auftrag: (zahl) => `Entzünde alle ${zahl} Laternen.`, treffer: 'entzündet eine Laterne', gefallen: 'entzündet',
+    offen: ['ist noch kalt', 'sind noch kalt'],
+  },
+} as const satisfies Readonly<Record<ZielGestalt, ZieleFallen>>;
 
 /** Benennung der Ziele: aus der Gestalt, sonst aus der Zielbahn. */
 export function zielBenennung(bahn: Zielbahn, gestalt: ZielGestalt): Benennung {

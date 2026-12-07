@@ -7,7 +7,7 @@
   import { untrack } from 'svelte';
   import {
     DISZIPLIN_NAMEN, MEISTER_SCHEIBE, type Platzierung, SCHIESSFORMAT, SCHIESSSTAND, SCHIESSSTAND_BREITE, SCHIESSSTAND_HOEHE,
-    type SchiessGegner, ergebnisText, platzUnter, schiessstand,
+    type ProbenMass, type SchiessGegner, besserAls, ergebnisText, platzUnter, schiessstand,
   } from '@drachen/kern';
   import Piktogramm from '../../lib/komponenten/Piktogramm.svelte';
   import { bewegungReduziert } from '../../lib/einstellungen.svelte.ts';
@@ -16,7 +16,7 @@
   import type { MinispielErgebnis, Testmodus } from '../typen.ts';
   import { STAND_AUSSTATTUNG, type ZielAusstattung, type ZielGestalt, zielBenennung } from './kulisse.ts';
   import { type DuellBild, type Meldung, type Schuetzenfigur, zeichneZielschiessen } from './zeichnen.ts';
-  import { MELDUNG, schussText, windText } from './texte.ts';
+  import { MELDUNG, schussText, windText, zieleAusgang, zieleStehen } from './texte.ts';
   import type { BildId } from '../../raeume/typen.ts';
 
   export interface ZielSpielGegner extends SchiessGegner {
@@ -39,14 +39,21 @@
     ausstattung?: ZielAusstattung;
     /** Wie die Ziele aussehen (Zielbahn oder Dornenranken der Ranken-Probe). */
     gestalt?: ZielGestalt;
+    /**
+     * Probe im Abenteuer: woran sie sich misst (ADR 0045: `ziele` – alle Ziele müssen fallen) und bei Punkten die
+     * Schwelle. Danach richtet sich die Meldung am Ende; ohne Probe beides weg.
+     */
+    probe?: { readonly mass: ProbenMass; readonly schwelle: number };
     testmodus?: Testmodus;
     haltBei?: number;
     onfertig: (ergebnis: MinispielErgebnis) => void;
   }
 
   let {
-    stand: basisStand, feld, figur, schiessGegner = [], dracheName = 'Dein Drache', seed, kulisseBild = null, ausstattung = STAND_AUSSTATTUNG, gestalt = 'bahn', testmodus, haltBei, onfertig,
+    stand: basisStand, feld, figur, schiessGegner = [], dracheName = 'Dein Drache', seed, kulisseBild = null, ausstattung = STAND_AUSSTATTUNG, gestalt = 'bahn', probe, testmodus, haltBei, onfertig,
   }: Props = $props();
+  /** Woran gemessen wird: Punkte (Wettbewerb, Punkte-Probe) oder alle Ziele (ADR 0045). */
+  const mass: ProbenMass = untrack(() => probe?.mass ?? 'ergebnis');
   let stand = $state<schiessstand.Stand>(untrack(() => basisStand));
   const istMeisterschaft = untrack(() => basisStand.aufgabe.schiessformat === 'meisterschaft' && schiessGegner.length > 0);
   const k = $derived(zielBenennung(stand.aufgabe.bahn, gestalt));
@@ -57,7 +64,7 @@
 
   let canvas = $state<HTMLCanvasElement | null>(null);
   let ansage = $state('');
-  let anzeige = $state({ rest: 1, phase: 'schwenk' as schiessstand.Zustand['phase'], punkte: 0, ziel: 0 });
+  let anzeige = $state({ rest: 1, phase: 'schwenk' as schiessstand.Zustand['phase'], punkte: 0, ziel: 0, offen: untrack(() => basisStand.lagen.length) });
 
   let z: schiessstand.Zustand = untrack(() => schiessstand.startZustand(basisStand));
   let schuetze: schiessstand.Schuetze | null = untrack(() => (testmodus ? schiessstand.erzeugeSchuetze(testmodus, basisStand, seed) : null));
@@ -117,7 +124,7 @@
     // Ausgang erst beim Einschlag zeigen (der Feuerball fliegt noch), „Zeit um“ sofort
     const ausgang = z.phase === 'treffer' && vorher.phase === 'flug' ? z.schuesse.at(-1)! : neu?.art === 'zeit' ? neu : null;
     if (ausgang) {
-      const m = schussText(stand, ausgang);
+      const m = schussText(stand, ausgang, mass);
       banner = { meldung: m, bis: spielzeit + SCHIESSSTAND.trefferZeit };
       ansage = `${k.ziel} ${ausgang.ziel + 1}: ${m.titel.replace(/[.!]$/, '')}.${m.grund ? ` ${m.grund}` : ''}`;
       if (imFinale && ausgang.ziel >= 4) {
@@ -128,6 +135,41 @@
       }
     }
     if (z.phase === 'zielen' && vorher.phase === 'schwenk') ansage = zielAnsage();
+  }
+
+  /** Oben neben der Uhr: in einer Probe „alle Ziele“, wie viele noch stehen; sonst `null` (dann die Punkte). */
+  function stehenText(offen: number): string | null {
+    switch (mass) {
+      case 'ergebnis': return null;
+      case 'ziele': return zieleStehen(gestalt, offen);
+      default: return mass satisfies never;
+    }
+  }
+
+  /** Schüsse, die schon eingeschlagen sind (der letzte fliegt beim Flug noch). */
+  function eingeschlagen(): readonly schiessstand.Schuss[] {
+    return z.phase === 'flug' ? z.schuesse.slice(0, -1) : z.schuesse;
+  }
+
+  /**
+   * Meldung am Ende: Ohne Probe zählen die Punkte; in einer Probe sagt sie den Ausgang so, wie der Kern ihn wertet –
+   * bei Punkten an der Schwelle (`besserAls`), bei „alle Ziele“ an den gefallenen Zielen (ADR 0045).
+   */
+  function schlussMeldung(): Meldung {
+    const punkte = ergebnisText('zielschiessen', schiessstand.punkte(z));
+    if (!probe) return { titel: `Geschafft! ${punkte}`, grund: null };
+    switch (mass) {
+      case 'ergebnis':
+        return besserAls('zielschiessen', probe.schwelle, schiessstand.punkte(z))
+          ? { titel: `Nicht geschafft: ${punkte}`, grund: `Zu schlagen waren ${ergebnisText('zielschiessen', probe.schwelle)}.` }
+          : { titel: `Geschafft! ${punkte}`, grund: null };
+      case 'ziele': {
+        const offen = schiessstand.offeneZiele(stand, z).length;
+        const text = zieleAusgang(gestalt, stand.lagen.length - offen, stand.lagen.length);
+        return offen === 0 ? { titel: `Geschafft! ${text}.`, grund: null } : { titel: 'Nicht geschafft', grund: `${text}.` };
+      }
+      default: return mass satisfies never;
+    }
   }
 
   function etappeWeiter(): void {
@@ -277,16 +319,18 @@
         };
         ansage = gewonnen ? 'Finalduell gewonnen!' : 'Finalduell beendet.';
       } else {
-        banner = { meldung: { titel: `Geschafft! ${ergebnisText('zielschiessen', schiessstand.punkte(z))}`, grund: null }, bis: Infinity };
-        ansage = 'Alle Schüsse abgegeben.';
+        const m = schlussMeldung();
+        banner = { meldung: m, bis: Infinity };
+        ansage = `${m.titel}${m.grund ? ` ${m.grund}` : ''}`;
       }
     }
     anzeige = {
       rest: z.phase === 'fertig' ? 0 : schiessstand.restzeit(stand, z) / schiessstand.laufzeit(stand, z),
       phase: z.phase,
       // Gezählt wird beim Einschlag, wie auf dem Schussbrett.
-      punkte: schiessstand.punkte({ schuesse: z.phase === 'flug' ? z.schuesse.slice(0, -1) : z.schuesse }),
+      punkte: schiessstand.punkte({ schuesse: eingeschlagen() }),
       ziel: z.ziel,
+      offen: schiessstand.offeneZiele(stand, { schuesse: eingeschlagen() }).length,
     };
     if (banner && spielzeit > banner.bis) banner = null;
     if (canvas) {
@@ -310,8 +354,16 @@
     if (fertigSeit !== null && spielzeit - fertigSeit > 1 && !schleife.beendet) {
       schleife.beenden();
       const summe = finaleErgebnis ?? schiessstand.punkte(z);
+      const gefallen = schiessstand.gefalleneZiele(stand, z);
+      const wertung = ((): Pick<MinispielErgebnis, 'ausfuehrung' | 'ergebnis'> => {
+        switch (mass) {
+          case 'ergebnis': return { ausfuehrung: { punkte: summe }, ergebnis: summe };
+          case 'ziele': return { ausfuehrung: { gefallen }, ergebnis: gefallen };
+          default: return mass satisfies never;
+        }
+      })();
       onfertig({
-        ausfuehrung: { punkte: summe }, ergebnis: summe, assistenz: false, dauer: z.t,
+        ...wertung, assistenz: false, dauer: z.t,
         teilwerte: {
           treffer: z.schuesse.filter((x) => x.art === 'treffer').length, ziele: stand.aufgabe.ziele.length,
           zersprungen: z.schuesse.filter((x) => x.zersprungen).length, verpufft: z.verpufft,
@@ -391,7 +443,11 @@
             {anzeige.ziel < 2 ? 'Etappe 1 · Weitziele' : 'Etappe 2 · Tonkrüge'}
           </span>
         {/if}
-        <span class="abzeichen glut" data-punkte={anzeige.punkte}><Piktogramm name="stern" /> {ergebnisText('zielschiessen', anzeige.punkte)}</span>
+        {#if stehenText(anzeige.offen) !== null}
+          <span class="abzeichen glut" data-ziele-stehen={anzeige.offen}>{stehenText(anzeige.offen)}</span>
+        {:else}
+          <span class="abzeichen glut" data-punkte={anzeige.punkte}><Piktogramm name="stern" /> {ergebnisText('zielschiessen', anzeige.punkte)}</span>
+        {/if}
         {#if feld.length > 0 && !istMeisterschaft}<span class="abzeichen see" data-stand-im-feld>jetzt Platz {platzUnter('zielschiessen', anzeige.punkte, feld.map((g) => g.ergebnis))}</span>{/if}
       {/if}
       {@render pause()}

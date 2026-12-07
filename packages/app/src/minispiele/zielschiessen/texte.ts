@@ -1,5 +1,7 @@
 /** Texte des Zielschießens (rein): Wind und Führung des Drachen in Worten, Rückmeldung zu jedem Schuss. */
-import { ZIELSCHIESSEN, type Zielbahn, type Zielfuehrung, type Zielwind, schiessstand } from '@drachen/kern';
+import { type ProbenMass, ZIELSCHIESSEN, type Zielbahn, type Zielfuehrung, type Zielwind, schiessstand } from '@drachen/kern';
+import { anzahl, zahlwort } from '../../lib/texte.ts';
+import { ZIELE_FALLEN, type ZielGestalt } from './kulisse.ts';
 
 /** Wind in Worten: „still“, „leicht von links“ … „stürmisch von rechts“. */
 export function windText(w: Zielwind): string {
@@ -34,8 +36,11 @@ function lage(dx: number, dy: number): string {
   return dy > 0 ? 'Zu tief' : 'Zu hoch';
 }
 
-/** Rückmeldung zu einem Schuss: kurzer Ausgang fürs Banner und ein Satz, warum (`null` bei einem sauberen Treffer). */
-export function schussText(st: schiessstand.Stand, s: schiessstand.Schuss): { titel: string; grund: string | null } {
+/**
+ * Rückmeldung zu einem Schuss: kurzer Ausgang fürs Banner und ein Satz, warum (`null` bei einem sauberen Treffer). In
+ * einer Probe „alle Ziele“ (ADR 0045) zählen keine Punkte; ein Treffer unter dem Mindest-Ring ist „zu schwach“.
+ */
+export function schussText(st: schiessstand.Stand, s: schiessstand.Schuss, mass: ProbenMass = 'ergebnis'): { titel: string; grund: string | null } {
   const wertung = schiessstand.wertungVon(st.aufgabe.ziele[s.ziel]?.bahn ?? st.aufgabe.bahn);
   const l = st.lagen[s.ziel]!;
   const dx = s.x - l.x, dy = s.y - l.y;
@@ -63,8 +68,19 @@ export function schussText(st: schiessstand.Stand, s: schiessstand.Schuss): { ti
     default:
       return s.art satisfies never;
   }
-  // Was der Schuss zählt, steht im Banner wie auf dem Schussbrett (ADR 0021).
-  if (s.wert > 0) titel = `${titel} +${s.wert}`;
+  switch (mass) {
+    case 'ergebnis':
+      // Was der Schuss zählt, steht im Banner wie auf dem Schussbrett (ADR 0021).
+      if (s.wert > 0) titel = `${titel} +${s.wert}`;
+      break;
+    case 'ziele':
+      if (schiessstand.zuSchwach(st.aufgabe, s)) {
+        return { titel: `${titel} – zu schwach`, grund: `Erst ab Ring ${schiessstand.mindestRing(st.aufgabe)} reicht es – näher zur Mitte.` };
+      }
+      break;
+    default:
+      mass satisfies never;
+  }
   if (s.grund === null) return { titel, grund: null };
   const grund = s.grund;
   switch (grund) {
@@ -94,8 +110,31 @@ export function brettZeichen(s: Pick<schiessstand.Schuss, 'wert'>): string {
 export const MELDUNG = {
   bereit: { titel: 'Bereit …', grund: null },
   verpufft: { titel: 'Verpufft!', grund: 'Loslassen, neu laden – früher schießen.' },
-  geschafft: { titel: 'Geschafft!', grund: null },
 } as const;
+
+// ---------------------------------------------------------------- Proben „alle Ziele“ (ADR 0045)
+
+/** Auftrag vor dem Start: „Brenn alle drei Ranken weg. Jeder Treffer ab Ring 6 setzt eine Ranke in Brand. Du hast 4 Schüsse.“ */
+export function zieleAuftrag(gestalt: ZielGestalt, a: Pick<schiessstand.Stand['aufgabe'], 'ziele' | 'schuesse' | 'mindestRing'>): string {
+  const f = ZIELE_FALLEN[gestalt];
+  return `${f.auftrag(zahlwort(a.ziele.length))} Jeder Treffer ab Ring ${schiessstand.mindestRing(a)} ${f.treffer}. `
+    + `Du hast ${anzahl(schiessstand.schussZahl(a), 'Schuss', 'Schüsse')}.`;
+}
+
+/** Wie viele Ziele noch stehen, kurz („2 Ranken stehen noch“, „1 Laterne ist noch kalt“, „alle Ranken verbrannt“). */
+export function zieleStehen(gestalt: ZielGestalt, offen: number): string {
+  const f = ZIELE_FALLEN[gestalt];
+  return offen === 0 ? `alle ${f.ziele} ${f.gefallen}` : `${anzahl(offen, f.ziel, f.ziele)} ${f.offen[offen === 1 ? 0 : 1]}`;
+}
+
+/** Ausgang einer Probe „alle Ziele“ als Satzanfang groß („Alle drei Ranken verbrannt“, „Eine Ranke steht noch“). */
+export function zieleAusgang(gestalt: ZielGestalt, gefallen: number, ziele: number): string {
+  const f = ZIELE_FALLEN[gestalt];
+  const offen = ziele - gefallen;
+  const satz = offen <= 0 ? `alle ${zahlwort(ziele)} ${f.ziele} ${f.gefallen}`
+    : `${zahlwort(offen, f.ein)} ${offen === 1 ? f.ziel : f.ziele} ${f.offen[offen === 1 ? 0 : 1]}`;
+  return satz.charAt(0).toUpperCase() + satz.slice(1);
+}
 
 /** Hinweise beim ruhigen Auftakt (erstes Ziel): was der Spieler jetzt tun kann. */
 export const AUFTAKT = {

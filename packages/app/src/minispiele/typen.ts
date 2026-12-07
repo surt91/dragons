@@ -8,7 +8,7 @@
  *
  * Diese Datei ist frei von DOM und Svelte, damit Logik und Tests sie nutzen können.
  */
-import type { Aussehen, Ausfuehrung, Platzierung, ProbenKulisse, Spielstaerke, kartelesen } from '@drachen/kern';
+import type { Aussehen, Ausfuehrung, Platzierung, ProbenKulisse, ProbenMass, Spielstaerke, kartelesen } from '@drachen/kern';
 
 export { type Leistungswerte, P_SAUBER, auf01, wert } from '@drachen/kern';
 import type { Leistungswerte } from '@drachen/kern';
@@ -68,6 +68,14 @@ export interface MinispielProps<A = Ausfuehrung> extends MinispielEingabe {
 export interface ProbenZiel {
   readonly kulisse: ProbenKulisse;
   readonly schwelle: number;
+}
+
+/**
+ * Zielschieß-Probe: dazu, woran sie sich misst – Punkte (Schwelle) oder alle Ziele (ADR 0045: Die Schwelle ist dann die
+ * Zahl der Ziele, und das Spiel meldet `{ gefallen }`).
+ */
+export interface ZielProbe extends ProbenZiel {
+  readonly mass: ProbenMass;
 }
 
 /** Simulierte Spielstärke im Testmodus. */

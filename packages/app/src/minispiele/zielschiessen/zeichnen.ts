@@ -561,10 +561,14 @@ function auftakt(ctx: CanvasRenderingContext2D, b: ZielBild): void {
   ctx.fillText(text, px + 10, py + 15);
 }
 
-/** Schussbrett unten rechts: je Ziel (stehend: je Schuss) ein Plättchen – offen, dran, getroffen (mit Ring), Sprung, daneben. */
+/**
+ * Schussbrett unten rechts: je Schuss ein Plättchen – offen, dran, getroffen (mit Ring), Sprung bzw. zu schwach, daneben.
+ * Nacheinander ist das ein Schuss je Ziel; stehend so viele, wie die Aufgabe hat (Proben „alle Ziele“: die übrigen
+ * Versuche sind die leeren Plättchen, ADR 0045).
+ */
 function schussbrett(ctx: CanvasRenderingContext2D, b: ZielBild): void {
   const s = b.stand, z = b.zustand;
-  const n = s.aufgabe.ziele.length;
+  const n = schiessstand.schussZahl(s.aufgabe);
   const abstand = 34, r = 13;
   const breite = n * abstand + 12;
   const x0 = SCHIESSSTAND_BREITE - breite - 10, y = SCHIESSSTAND_HOEHE - 26;
@@ -589,7 +593,7 @@ function schussbrett(ctx: CanvasRenderingContext2D, b: ZielBild): void {
       continue;
     }
     if (schuss.art === 'treffer') {
-      papier(ctx, p, schuss.grund === null ? '#b0283c' : '#d08a4a', 1);
+      papier(ctx, p, schuss.grund === null && !schiessstand.zuSchwach(s.aufgabe, schuss) ? '#b0283c' : '#d08a4a', 1);
       ctx.fillStyle = '#fff8e8';
       const zeichen = brettZeichen(schuss);
       ctx.fillText(zeichen, x, y + 1);
@@ -709,9 +713,11 @@ export function zeichneZielschiessen(ctx: CanvasRenderingContext2D, skala: numbe
   const start = odemStart(b.figur);
   const imFlug = (x: schiessstand.Schuss): boolean => z.phase === 'flug' && x === z.schuesse.at(-1);
   for (const { ziel: i, hoehe } of schiessstand.aufgestellt(s, z)) {
-    // Ein Ziel kann mehrere Schüsse abbekommen (stehend: Fehlschüsse lassen es stehen); gezeichnet wird der Treffer.
+    // Ein Ziel kann mehrere Schüsse abbekommen (stehend: Fehlschüsse und zu schwache Treffer lassen es stehen);
+    // gezeichnet wird der Treffer, der es fällt.
     const aufZiel = z.schuesse.filter((x) => x.ziel === i);
-    const schuss = aufZiel.find((x) => x.art === 'treffer') ?? aufZiel.at(-1);
+    const schuss = aufZiel.find((x) => schiessstand.faellt(s.aufgabe, x)) ?? aufZiel.at(-1);
+    const faellt = schuss !== undefined && schiessstand.faellt(s.aufgabe, schuss);
     const gestalt = b.gestalt ?? 'bahn';
     const zielBahn = schiessstand.bahnVonZiel(s.aufgabe, i);
     switch (gestalt) {
@@ -720,7 +726,7 @@ export function zeichneZielschiessen(ctx: CanvasRenderingContext2D, skala: numbe
         break;
       case 'ranke': {
         // Der Brand beginnt mit dem Einschlag des Odems; die Spielzeit läuft auch nach dem letzten Schuss weiter.
-        const brandSeit = schuss?.art === 'treffer' ? b.zeit - (schuss.t + schiessstand.flugzeit(s, i)) : null;
+        const brandSeit = faellt ? b.zeit - (schuss.t + schiessstand.flugzeit(s, i)) : null;
         const brennt = brandSeit !== null && brandSeit >= 0;
         const dran = i === z.ziel && (z.phase === 'zielen' || z.phase === 'laden' || z.phase === 'schwenk');
         zeichneRanke(ctx, s.lagen[i]!, i, { dran, brandSeit: brennt ? brandSeit : null, einschlag: brennt && schuss ? [schuss.x, schuss.y] : null, bewegung: b.bewegung }, b.zeit);
@@ -728,7 +734,7 @@ export function zeichneZielschiessen(ctx: CanvasRenderingContext2D, skala: numbe
       }
       case 'laterne': {
         // Der Docht fängt mit dem Einschlag des Odems Feuer und brennt danach weiter.
-        const lichtSeit = schuss?.art === 'treffer' ? b.zeit - (schuss.t + schiessstand.flugzeit(s, i)) : null;
+        const lichtSeit = faellt ? b.zeit - (schuss.t + schiessstand.flugzeit(s, i)) : null;
         const dran = i === z.ziel && (z.phase === 'zielen' || z.phase === 'laden' || z.phase === 'schwenk');
         zeichneLaterne(ctx, s.lagen[i]!, { dran, lichtSeit: lichtSeit !== null && lichtSeit >= 0 ? lichtSeit : null, bewegung: b.bewegung }, b.zeit);
         break;
@@ -736,7 +742,14 @@ export function zeichneZielschiessen(ctx: CanvasRenderingContext2D, skala: numbe
       default:
         gestalt satisfies never;
     }
-    if (hoehe >= 1) for (const x of aufZiel) if (x.art === 'daneben' && !imFlug(x)) russ(ctx, x, s.lagen[i]!);
+    // Ruß bleibt von Fehlschüssen; ein zu schwacher Treffer sengt ein noch stehendes Ziel nur an, ohne Brand
+    if (hoehe >= 1) {
+      for (const x of aufZiel) {
+        if (imFlug(x)) continue;
+        if (x.art === 'daneben') russ(ctx, x, s.lagen[i]!);
+        else if (!faellt && schiessstand.zuSchwach(s.aufgabe, x)) brandfleck(ctx, x.x, x.y, Math.max(4, s.lagen[i]!.r * 0.18));
+      }
+    }
   }
   // Im Finalduell: alle bisherigen Einschläge beider Drachen auf der großen Scheibe markieren
   if (b.duell && b.duell.spuren.length > 0) {

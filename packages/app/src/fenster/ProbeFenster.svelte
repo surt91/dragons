@@ -60,7 +60,7 @@
     }, 900);
   }
 
-  /** Ergebnis eines Wettbewerbsspiels: Rennzeit, Punkte oder Kampf-Züge; ohne Spiel (Assistenzmodus) versucht es der Drache allein. */
+  /** Ergebnis eines Wettbewerbsspiels: Rennzeit, Punkte, gefallene Ziele oder Kampf-Züge; ohne Spiel (Assistenzmodus) versucht es der Drache allein. */
   function alsProbe(a: Ausfuehrung): ProbenAusfuehrung {
     return typeof a === 'object' ? a : 'allein';
   }
@@ -118,7 +118,7 @@
             // der Seed lenkt im Rennen nur den Testpiloten (Aufnahmen); die Strecke ist schon fest
             return { spiel: 'rennen', seed: a.versuch + 1, rennklasse, strecke: a.strecke, fahrwerte: a.fahrwerte, probe, onergebnis };
           }
-          case 'zielschiessen': return { spiel: 'zielschiessen', seed: a.seed, aufgabe: a.aufgabe, probe, onergebnis };
+          case 'zielschiessen': return { spiel: 'zielschiessen', seed: a.seed, aufgabe: a.aufgabe, probe: { ...probe, mass: a.mass }, onergebnis };
           case 'kampf': return {
             spiel: 'kampf', seed: a.seed, aufgabe: a.aufgabe,
             gegner: a.kulisse === 'gruft' ? GRAUSCHWINGE_GEGNER : STEINKREIS_GEGNER, probe, onergebnis,

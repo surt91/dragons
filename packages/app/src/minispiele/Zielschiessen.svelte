@@ -5,7 +5,8 @@
   Schnittstelle (gemeinsam für alle Minispiele, siehe typen.ts):
     Eingabe  { aussehen, werte, seed, assistenz? } und die Aufgabe des Kerns (`zielschiessAufgabe`: Zielbahn, Ziele,
              Wind, Führung des Drachen)
-    Ausgabe  onergebnis({ ausfuehrung: { punkte }, ergebnis: Punkte, assistenz, teilwerte, dauer })
+    Ausgabe  onergebnis({ ausfuehrung: { punkte }, ergebnis: Punkte, assistenz, teilwerte, dauer }); in einer Probe
+             „alle Ziele“ (ADR 0045) { ausfuehrung: { gefallen }, ergebnis: gefallene Ziele }
 
   Der Drache steht als Papierfigur am Stand und speit beim Schuss Feuer (Bewegung `feuerspucken` der Darstellung).
   Die Punkte sind die Wertung (ADR 0021): Jeder Schuss zählt seinen Ring, die anderen Starter stehen mit ihren Punkten fest.
@@ -18,12 +19,12 @@
   import DrachenBild from '../lib/komponenten/DrachenBild.svelte';
   import { type SpielFigur, drachenSpielFigur } from '../lib/drachenbilder.ts';
   import Info from '../lib/komponenten/Info.svelte';
-  import { type MinispielProps, type ProbenZiel, assistenzErgebnis } from './typen.ts';
+  import { type MinispielErgebnis, type MinispielProps, type ZielProbe, assistenzErgebnis } from './typen.ts';
   import { PROBEN_ANSICHT } from './proben.ts';
   import { formatEins } from '../lib/texte.ts';
   import { STAND_AUSSTATTUNG, ZIEL_KULISSE, zielBenennung } from './zielschiessen/kulisse.ts';
   import { FIGUR_MALGROESSE, type Schuetzenfigur } from './zielschiessen/zeichnen.ts';
-  import { fuehrungText, windText } from './zielschiessen/texte.ts';
+  import { fuehrungText, windText, zieleAuftrag, zieleAusgang } from './zielschiessen/texte.ts';
 
   export interface ZielschiessenGegner extends SchiessGegner {
     readonly aussehen: Aussehen;
@@ -36,8 +37,8 @@
     schiessformat?: Schiessformat;
     /** Gegner der Zielschieß-Meisterschaft (C10 / ADR 0043) für 3-Etappen-Cut und Scheibenduell. */
     schiessGegner?: readonly ZielschiessenGegner[];
-    /** Probe im Abenteuer: eigener Titel und die Schwelle statt eines Gegnerfelds. */
-    probe?: ProbenZiel;
+    /** Probe im Abenteuer: eigener Titel und die Schwelle bzw. (ADR 0045) alle Ziele statt eines Gegnerfelds. */
+    probe?: ZielProbe;
   }
 
   let {
@@ -59,6 +60,33 @@
     }
   });
   const stand = $derived(schiessstand.erzeugeStand(aufgabe, seed));
+  /** Was vor dem Start „zu schlagen“ ist: die Schwelle einer Punkte-Probe; bei „alle Ziele“ steht der Auftrag im Text. */
+  const zuSchlagen = $derived.by(() => {
+    if (!probe) return undefined;
+    switch (probe.mass) {
+      case 'ergebnis': return probe.schwelle;
+      case 'ziele': return undefined;
+      default: return probe.mass satisfies never;
+    }
+  });
+  /** Auftrag einer Probe „alle Ziele“ (`null` sonst). */
+  const auftrag = $derived.by(() => {
+    if (!probe) return null;
+    switch (probe.mass) {
+      case 'ergebnis': return null;
+      case 'ziele': return zieleAuftrag(gestalt, aufgabe);
+      default: return probe.mass satisfies never;
+    }
+  });
+  /** Überschrift des Ergebnisses in einer Probe „alle Ziele“: wie viele gefallen sind (sonst die Punkte, `undefined`). */
+  const ergebnisWort = $derived.by((): ((e: MinispielErgebnis) => string) | undefined => {
+    if (!probe) return undefined;
+    switch (probe.mass) {
+      case 'ergebnis': return undefined;
+      case 'ziele': return (e) => zieleAusgang(gestalt, e.ergebnis ?? 0, aufgabe.ziele.length);
+      default: return probe.mass satisfies never;
+    }
+  });
 
   /** Zeiten in der Bewegung `feuerspucken`: Einatmen bis 1,2 s, Flamme ab 1,4 s, voll bei etwa 1,8 s. */
   const EINATMEN = 1.2, SPUCKEN = 1.4, SPUCKEN_VOLL = 2.2, ZURUECK = 0.6;
@@ -137,7 +165,7 @@
   });
 </script>
 
-<Minispielrahmen titel={probe ? PROBEN_KULISSEN[probe.kulisse].name : schiessformat === 'meisterschaft' ? 'Schießmeisterschaft · Ausscheidung & Duell' : kulisse.titel} disziplin="zielschiessen" {feld} schwelle={probe?.schwelle} {drache} {gestuet} info={probe ? 'probe' : 'schiessstand'} startText="Schießen beginnen" assistenz={assistenz ? assistenzErgebnis() : null} automatisch={testmodus !== undefined} bereit={geladen} {wiederholbar} {onergebnis}>
+<Minispielrahmen titel={probe ? PROBEN_KULISSEN[probe.kulisse].name : schiessformat === 'meisterschaft' ? 'Schießmeisterschaft · Ausscheidung & Duell' : kulisse.titel} disziplin="zielschiessen" {feld} schwelle={zuSchlagen} {ergebnisWort} {drache} {gestuet} info={probe ? 'probe' : 'schiessstand'} startText="Schießen beginnen" assistenz={assistenz ? assistenzErgebnis() : null} automatisch={testmodus !== undefined} bereit={geladen} {wiederholbar} {onergebnis}>
   {#snippet vorschau()}
     <DrachenBild {aussehen} alt="Dein Drache am Schießstand" groesse="mittel" />
   {/snippet}
@@ -154,7 +182,11 @@
       <p class="klein leise" data-bahn={aufgabe.bahn}>
         {aufgabe.ziele.length} {benennung.ziele}, {zeitAngabe}{#if ausstattung.wind} · {windText(aufgabe.wind)}{/if}
       </p>
-      <p class="klein" data-hoechstpunkte>Höchstens {schiessstand.hoechstpunkte(aufgabe)} Punkte<Info von="schiesspunkte" />.</p>
+      {#if auftrag !== null}
+        <p data-probe-auftrag><strong>{auftrag}</strong><Info von="probeAlleZiele" /></p>
+      {:else}
+        <p class="klein" data-hoechstpunkte>Höchstens {schiessstand.hoechstpunkte(aufgabe)} Punkte<Info von="schiesspunkte" />.</p>
+      {/if}
     {/if}
     <p class="klein leise">
       Dein Drache:
@@ -163,7 +195,7 @@
     {#if probe && PROBEN_ANSICHT[probe.kulisse].platzhalter}<p class="klein leise" data-platzhalter-kulisse>{PROBEN_ANSICHT[probe.kulisse].platzhalter}</p>{/if}
   {/snippet}
   {#snippet spiel(beenden)}
-    <ZielSpiel {stand} {feld} {figur} schiessGegner={spielGegner} dracheName={drache} {seed} {gestalt} kulisseBild={probe ? PROBEN_ANSICHT[probe.kulisse].bild : `minispiele/kulisse-zielschiessen-${aufgabe.bahn}`} {ausstattung} {testmodus} {haltBei} onfertig={beenden} />
+    <ZielSpiel {stand} {feld} {figur} schiessGegner={spielGegner} dracheName={drache} {seed} {gestalt} {probe} kulisseBild={probe ? PROBEN_ANSICHT[probe.kulisse].bild : `minispiele/kulisse-zielschiessen-${aufgabe.bahn}`} {ausstattung} {testmodus} {haltBei} onfertig={beenden} />
   {/snippet}
   {#snippet details(e)}
     <dl class="steckbrief">

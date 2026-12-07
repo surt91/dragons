@@ -8,7 +8,7 @@ import {
 const zielP = (pkt: number, ref: Pick<schiessstand.Bezugspunkte, 'ideal' | 'sauber'>): number => pAusErgebnis('zielschiessen', alsLeistung('zielschiessen', { null: 0, ...ref }), pkt);
 const referenz = schiessstand.bezugspunkte;
 const werteAus = (_s: schiessstand.Stand, z: schiessstand.Zustand, ref: schiessstand.Bezugspunkte) => ({ p: zielP(schiessstand.punkte(z), ref) });
-import { fuehrungText, windText } from '../src/minispiele/zielschiessen/texte.ts';
+import { fuehrungText, schussText, windText, zieleAuftrag, zieleAusgang, zieleStehen } from '../src/minispiele/zielschiessen/texte.ts';
 
 const gleich = (w: number): Zielwerte => ({ praezision: w, gelassenheit: w, odemKraft: w, odemReichweite: w, wendigkeit: w, ausdauer: w });
 
@@ -146,5 +146,21 @@ describe('Zielschießen: Texte', () => {
     expect(windText({ staerke: 0.7, richtung: -1, boeen: 0.2 })).toBe('stürmischer Wind von rechts');
     expect(fuehrungText(zielfuehrung(gleich(100))).map((x) => x.wert)).toEqual(['ruhig', 'rasch', 'weit']);
     expect(fuehrungText(zielfuehrung(gleich(0))).map((x) => x.wert)).toEqual(['unruhig', 'langsam', 'kurz']);
+  });
+  it('Proben „alle Ziele“ (ADR 0045): Auftrag, Stand und Ausgang; ein zu schwacher Treffer heißt so und zählt keine Punkte', () => {
+    const a = { ...aufgabe('weite', 3, gleich(40)), aufstellung: 'stehend' as const, schuesse: 4, mindestRing: 6 };
+    const ziele = a.ziele.slice(0, 3);
+    expect(zieleAuftrag('ranke', { ...a, ziele })).toBe('Brenn alle drei Ranken weg. Jeder Treffer ab Ring 6 setzt eine Ranke in Brand. Du hast 4 Schüsse.');
+    expect(zieleStehen('ranke', 2)).toBe('2 Ranken stehen noch');
+    expect(zieleStehen('laterne', 1)).toBe('1 Laterne ist noch kalt');
+    expect(zieleStehen('ranke', 0)).toBe('alle Ranken verbrannt');
+    expect(zieleAusgang('ranke', 3, 3)).toBe('Alle drei Ranken verbrannt');
+    expect(zieleAusgang('ranke', 2, 3)).toBe('Eine Ranke steht noch');
+    expect(zieleAusgang('laterne', 1, 3)).toBe('Zwei Laternen sind noch kalt');
+    const s = schiessstand.erzeugeStand({ ...a, ziele }, 3);
+    const l = s.lagen[0]!;
+    const schuss = { ziel: 0, art: 'treffer' as const, grund: null, abX: l.x, abY: l.y, x: l.x, y: l.y, abstand: 0.75, ladung: 1, zersprungen: false, wert: 3, t: 1 };
+    expect(schussText(s, schuss, 'ziele')).toEqual({ titel: 'Ring 3 – zu schwach', grund: 'Erst ab Ring 6 reicht es – näher zur Mitte.' });
+    expect(schussText(s, schuss, 'ergebnis').titel).toBe('Ring 3 +3');
   });
 });

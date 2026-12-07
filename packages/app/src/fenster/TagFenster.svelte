@@ -14,7 +14,8 @@
   import Info from '../lib/komponenten/Info.svelte';
   import Piktogramm from '../lib/komponenten/Piktogramm.svelte';
   import { feldName } from '../minispiele/kartelesen/ansicht.ts';
-  import { PROBEN_ART, probenArt } from '../minispiele/proben.ts';
+  import { PROBEN_ANSICHT, PROBEN_ART, probenArt } from '../minispiele/proben.ts';
+  import { zieleAusgang } from '../minispiele/zielschiessen/texte.ts';
   import { spiel } from '../lib/spiel.svelte.ts';
   import { oberflaeche } from '../lib/oberflaeche.svelte.ts';
   import { drachenAussehen } from '../raeume/hilfen.ts';
@@ -36,7 +37,12 @@
   function probenZeile(p: ProbenErgebnis): string {
     const wer = p.allein ? 'Allein' : 'Selbst';
     switch (p.art) {
-      case 'disziplin': return `${wer}: ${ergebnisText(p.disziplin, p.ergebnis)} · zu schlagen: ${ergebnisText(p.disziplin, p.schwelle)}`;
+      case 'disziplin':
+        switch (p.mass) {
+          case 'ergebnis': return `${wer}: ${ergebnisText(p.disziplin, p.ergebnis)} · zu schlagen: ${ergebnisText(p.disziplin, p.schwelle)}`;
+          case 'ziele': return `${wer}: ${zieleAusgang(PROBEN_ANSICHT[p.kulisse].ziele, p.ergebnis, p.schwelle)}`;
+          default: return p.mass satisfies never;
+        }
       case 'karte': return `${wer} gegraben bei ${feldName(p.gegraben)}`;
       default: return p satisfies never;
     }

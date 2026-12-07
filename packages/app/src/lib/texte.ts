@@ -22,6 +22,14 @@ export function anzahl(n: number, einzahl: string, mehrzahl: string): string {
   return `${n.toLocaleString('de-DE')} ${n === 1 ? einzahl : mehrzahl}`;
 }
 
+const ZAHLWOERTER = ['null', 'eins', 'zwei', 'drei', 'vier', 'fünf', 'sechs', 'sieben', 'acht', 'neun', 'zehn', 'elf', 'zwölf'] as const;
+
+/** Zahl als Wort im Satz („drei Ranken“); ab 13 in Ziffern. Für die Eins gibt `ein` den Artikel („eine Ranke“). */
+export function zahlwort(n: number, ein = 'eins'): string {
+  if (n === 1) return ein;
+  return ZAHLWOERTER[n] ?? n.toLocaleString('de-DE');
+}
+
 /** Zahl mit Vorzeichen: „+12“, „−3“, „0“. */
 export function mitVorzeichen(n: number): string {
   return n > 0 ? `+${n}` : n < 0 ? `−${-n}` : '0';

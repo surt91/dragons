@@ -1,0 +1,18 @@
+{
+  "art": "minispiel-parallax",
+  "schluessel": "minispiele/brandung-himmel",
+  "stil": "papier-federaquarell",
+  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+  "werkzeug": "werkzeuge/raeume/boden_parallax.py",
+  "seeds": [
+    1561,
+    1571
+  ],
+  "verfahren": "t2i -> 50% np.roll -> Qwen-Edit Mittelnaht-Heilung -> weiche Überblendung",
+  "beschreibung": "Himmel und offene See der Brandung: helle Wolken, weiter türkiser Meereshorizont (nahtlos kachelbar)",
+  "datum": "2026-12-08",
+  "groesse": [
+    1280,
+    720
+  ]
+}

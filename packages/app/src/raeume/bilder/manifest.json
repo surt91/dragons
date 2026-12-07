@@ -4541,6 +4541,74 @@
     ],
     "quelle": "werkzeuge/raeume/schaustuecke.py: boden-sonnenstein s4"
   },
+  "minispiele/brandung-felsen-nah": {
+    "datei": "minispiele/brandung-felsen-nah.webp",
+    "art": "sprite",
+    "breite": 1920,
+    "hoehe": 135,
+    "quelle": "werkzeuge/raeume/boden_parallax.py: brandung-felsen-nah s2504/s2514 (nahtlos kachelbar)",
+    "vorladen": "bedarf",
+    "fuss": [
+      0.5,
+      1.0
+    ],
+    "stand": [
+      0.0,
+      1.0
+    ],
+    "schwerpunkt": [
+      0.5,
+      0.6
+    ]
+  },
+  "minispiele/brandung-gischt": {
+    "datei": "minispiele/brandung-gischt.webp",
+    "art": "sprite",
+    "breite": 1920,
+    "hoehe": 331,
+    "quelle": "werkzeuge/raeume/boden_parallax.py: brandung-gischt s503/s513 (nahtlos kachelbar)",
+    "vorladen": "bedarf",
+    "fuss": [
+      0.5,
+      1.0
+    ],
+    "stand": [
+      0.0,
+      1.0
+    ],
+    "schwerpunkt": [
+      0.5,
+      0.6
+    ]
+  },
+  "minispiele/brandung-himmel": {
+    "datei": "minispiele/brandung-himmel.webp",
+    "art": "hintergrund",
+    "breite": 1280,
+    "hoehe": 720,
+    "quelle": "werkzeuge/raeume/boden_parallax.py: brandung-himmel s1561/s1571 (nahtlos kachelbar)",
+    "vorladen": "bedarf"
+  },
+  "minispiele/brandung-klippen-fern": {
+    "datei": "minispiele/brandung-klippen-fern.webp",
+    "art": "sprite",
+    "breite": 1920,
+    "hoehe": 226,
+    "quelle": "werkzeuge/raeume/boden_parallax.py: brandung-klippen-fern s502/s512 (nahtlos kachelbar)",
+    "vorladen": "bedarf",
+    "fuss": [
+      0.5,
+      1.0
+    ],
+    "stand": [
+      0.0,
+      1.0
+    ],
+    "schwerpunkt": [
+      0.5,
+      0.6
+    ]
+  },
   "minispiele/flug-berge-fern": {
     "datei": "minispiele/flug-berge-fern.webp",
     "art": "sprite",
@@ -4665,6 +4733,74 @@
     ],
     "quelle": "werkzeuge/comfyui/qwen.py: flug-wiese-nah s24/s34 (nahtlos kachelbar)",
     "vorladen": "bedarf"
+  },
+  "minispiele/hafen-himmel": {
+    "datei": "minispiele/hafen-himmel.webp",
+    "art": "hintergrund",
+    "breite": 1280,
+    "hoehe": 720,
+    "quelle": "werkzeuge/raeume/boden_parallax.py: hafen-himmel s2581/s2591 (nahtlos kachelbar)",
+    "vorladen": "bedarf"
+  },
+  "minispiele/hafen-kutter": {
+    "datei": "minispiele/hafen-kutter.webp",
+    "art": "sprite",
+    "breite": 560,
+    "hoehe": 666,
+    "quelle": "werkzeuge/raeume/boden_parallax.py: hafen-kutter s2541/s2551",
+    "vorladen": "bedarf",
+    "fuss": [
+      0.5,
+      1.0
+    ],
+    "stand": [
+      0.0,
+      1.0
+    ],
+    "schwerpunkt": [
+      0.5,
+      0.6
+    ]
+  },
+  "minispiele/hafen-mole-nah": {
+    "datei": "minispiele/hafen-mole-nah.webp",
+    "art": "sprite",
+    "breite": 1920,
+    "hoehe": 144,
+    "quelle": "werkzeuge/raeume/boden_parallax.py: hafen-mole-nah s523/s533 (nahtlos kachelbar)",
+    "vorladen": "bedarf",
+    "fuss": [
+      0.5,
+      1.0
+    ],
+    "stand": [
+      0.0,
+      1.0
+    ],
+    "schwerpunkt": [
+      0.5,
+      0.6
+    ]
+  },
+  "minispiele/hafen-stadt-fern": {
+    "datei": "minispiele/hafen-stadt-fern.webp",
+    "art": "sprite",
+    "breite": 1920,
+    "hoehe": 312,
+    "quelle": "werkzeuge/raeume/boden_parallax.py: hafen-stadt-fern s1522/s1532 (nahtlos kachelbar)",
+    "vorladen": "bedarf",
+    "fuss": [
+      0.5,
+      1.0
+    ],
+    "stand": [
+      0.0,
+      1.0
+    ],
+    "schwerpunkt": [
+      0.5,
+      0.6
+    ]
   },
   "minispiele/karte-fels": {
     "datei": "minispiele/karte-fels.webp",
@@ -5104,14 +5240,6 @@
     "breite": 1920,
     "hoehe": 1080,
     "quelle": "nano-banana: phase-6-feinschliff",
-    "vorladen": "bedarf"
-  },
-  "minispiele/kulisse-probe-brandung": {
-    "datei": "minispiele/kulisse-probe-brandung.webp",
-    "art": "hintergrund",
-    "breite": 1920,
-    "hoehe": 1080,
-    "quelle": "Nano Banana: v1.0-abrundung",
     "vorladen": "bedarf"
   },
   "minispiele/kulisse-probe-firn": {

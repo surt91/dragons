@@ -20,9 +20,24 @@ export interface ParallaxEbene {
   readonly vorne?: boolean;
 }
 
+/**
+ * Ein Einzelbild, das am Ziel der Strecke steht (der Kutter der Hafenausfahrt): Es fährt mit der Strecke (Faktor 1),
+ * zieht also in den letzten Sekunden ins Bild und steht beim Zieleinlauf dort. Gezeichnet hinter den vorderen Ebenen.
+ */
+export interface ZielStueck {
+  readonly bild: BildId;
+  /** Waagrechte Mitte relativ zur Ziellinie, px (positiv: hinter der Linie). */
+  readonly versatz: number;
+  readonly y: number;
+  readonly b: number;
+  readonly h: number;
+}
+
 export interface EbenenSatz {
   /** Von hinten nach vorn. */
   readonly ebenen: readonly ParallaxEbene[];
+  /** Was am Ziel steht (optional). */
+  readonly ziel?: ZielStueck;
 }
 
 /** Festtags-Flugrennen: Himmel, ferne Berge, Hügel, Wiese (Qwen-Image 2.1). */
@@ -90,6 +105,42 @@ export const NEBELSCHLUCHT: EbenenSatz = {
     { bild: 'minispiele/nebel-rand-nah', faktor: 1.15, y: 466, b: 1100, h: 84 },
   ],
 };
+
+/** Brandung (P8b, Netzdieb): Himmel über offener See, ferne Klippen, ziehende Gischt, nahe Felsen im Schaum. */
+export const BRANDUNG: EbenenSatz = {
+  ebenen: [
+    { bild: 'minispiele/brandung-himmel', faktor: 0.03, y: 0, b: 960, h: 540, drift: 4 },
+    { bild: 'minispiele/brandung-klippen-fern', faktor: 0.12, y: 175, b: 1280, h: 151 },
+    { bild: 'minispiele/brandung-gischt', faktor: 0.6, y: 330, b: 1280, h: 221, drift: 22 },
+    { bild: 'minispiele/brandung-felsen-nah', faktor: 0.85, y: 450, b: 1280, h: 90, vorne: true },
+  ],
+};
+
+/**
+ * Hafenausfahrt von Salzhafen (P8b, Drachenpost, P5): ruhige See, Salzhafen mit Leuchtturm in der Ferne, die Hafenmole
+ * vorn; am Ziel liegt der Kutter der Kapitänin, auf dessen Vorschiff der Drache landet.
+ */
+export const HAFENAUSFAHRT: EbenenSatz = {
+  ebenen: [
+    { bild: 'minispiele/hafen-himmel', faktor: 0.03, y: 0, b: 960, h: 540, drift: 3 },
+    { bild: 'minispiele/hafen-stadt-fern', faktor: 0.1, y: 140, b: 1000, h: 163 },
+    { bild: 'minispiele/hafen-mole-nah', faktor: 0.85, y: 444, b: 1280, h: 96, vorne: true },
+  ],
+  ziel: { bild: 'minispiele/hafen-kutter', versatz: 130, y: 182, b: 240, h: 285 },
+};
+
+/** Zeichnet das Ziel-Stück eines Satzes, sobald es im Bild ist; `zielX` ist die Ziellinie auf dem Bildschirm (px). */
+export function zeichneZielStueck(
+  ctx: CanvasRenderingContext2D, satz: EbenenSatz, zielX: number, breite: number,
+  laden: (id: BildId) => HTMLImageElement | null,
+): void {
+  const z = satz.ziel;
+  if (!z) return;
+  const x = zielX + z.versatz - z.b / 2;
+  if (x > breite || x + z.b < 0) return;
+  const bild = laden(z.bild);
+  if (bild) ctx.drawImage(bild, x, z.y, z.b, z.h);
+}
 
 /** Die Bilder eines Satzes; `null`, solange eines noch lädt (dann zeichnet das Rennen seinen Rückfall). */
 export function ebenenBilder(satz: EbenenSatz, laden: (id: BildId) => HTMLImageElement | null): readonly HTMLImageElement[] | null {

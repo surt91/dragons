@@ -91,7 +91,7 @@ export const drachenpost = {
         },
         {
           text: 'Dem Kutter nachfliegen',
-          probe: { art: 'disziplin', kulisse: 'brandung', schwierigkeit: 40 },
+          probe: { art: 'disziplin', kulisse: 'hafenausfahrt', schwierigkeit: 40 },
           ergebnis: {
             text: '{name} schießt über die Brandung und landet punktgenau auf dem Vorschiff! Wiebke lacht, liest den Brief und steckt {name} eine Antwort für Fritz zu.',
             bindung: 2.5, stimmung: 2, erfahrung: { disziplin: 'rennen', wert: 1 }, schliesstAb: true,

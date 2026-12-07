@@ -7,7 +7,7 @@
 import type { ProbenDisziplin, ProbenErgebnis, ProbenKulisse, Rennklasse } from '@drachen/kern';
 import type { InfoSchluessel } from '../lib/katalog.ts';
 import type { BildId } from '../raeume/typen.ts';
-import { type EbenenSatz, FESTTAG_EBENEN, KLAMM, KRISTALLSPALTE, NEBELSCHLUCHT, WINDSCHARTE } from './rennen/ebenen.ts';
+import { BRANDUNG, type EbenenSatz, FESTTAG_EBENEN, HAFENAUSFAHRT, KLAMM, KRISTALLSPALTE, NEBELSCHLUCHT, WINDSCHARTE } from './rennen/ebenen.ts';
 import { STAND_AUSSTATTUNG, type ZielAusstattung, type ZielGestalt } from './zielschiessen/kulisse.ts';
 
 export interface ProbenAnsicht {
@@ -36,7 +36,8 @@ export const PROBEN_ANSICHT: Readonly<Record<ProbenKulisse, ProbenAnsicht>> = {
   ranken: { platzhalter: null, bild: 'minispiele/kulisse-probe-ranken', ziele: 'ranke', ausstattung: OHNE_STAND },
   laterne: { platzhalter: null, bild: 'minispiele/kulisse-probe-laterne', ziele: 'laterne', ausstattung: OHNE_STAND },
   steinkreis: { platzhalter: null, bild: 'minispiele/kulisse-probe-steinkreis', ziele: 'bahn', ausstattung: DRAUSSEN },
-  brandung: { platzhalter: null, bild: 'minispiele/kulisse-probe-brandung', ziele: 'bahn', ausstattung: DRAUSSEN },
+  brandung: { platzhalter: null, bild: null, ziele: 'bahn', ausstattung: DRAUSSEN },
+  hafenausfahrt: { platzhalter: null, bild: null, ziele: 'bahn', ausstattung: DRAUSSEN },
   firn: { platzhalter: null, bild: 'minispiele/kulisse-probe-firn', ziele: 'eis', ausstattung: OHNE_STAND },
   gruft: { platzhalter: null, bild: 'minispiele/kulisse-probe-gruft', ziele: 'bahn', ausstattung: DRAUSSEN },
 };
@@ -54,7 +55,8 @@ export const PROBEN_STRECKE = {
   ranken: null,
   laterne: null,
   steinkreis: null,
-  brandung: null,
+  brandung: BRANDUNG,
+  hafenausfahrt: HAFENAUSFAHRT,
   firn: null,
   gruft: null,
 } as const satisfies Readonly<Record<ProbenKulisse, EbenenSatz | null>>;

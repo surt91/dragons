@@ -1,0 +1,18 @@
+{
+  "art": "minispiel-parallax",
+  "schluessel": "minispiele/hafen-kutter",
+  "stil": "papier-federaquarell",
+  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+  "werkzeug": "werkzeuge/raeume/boden_parallax.py",
+  "seeds": [
+    2541,
+    2551
+  ],
+  "verfahren": "t2i -> Grün-Key -> Freistellen -> beschnitten",
+  "beschreibung": "Der Kutter der Kapitänin Wiebke Strand unter Segeln (Seitenansicht, freigestellt, Ziel der Hafenausfahrt)",
+  "datum": "2026-12-08",
+  "groesse": [
+    560,
+    666
+  ]
+}

@@ -8,7 +8,7 @@
 import { RENNLAUF, RENN_WELT_HOEHE, type Rennklasse, SCHRITTMACHER, rennlauf } from '@drachen/kern';
 import type { FlugAnimation } from './flug.ts';
 import { type FelsBild, bodenLandschaft, gelaende } from './felspfad.ts';
-import { type EbenenSatz, ebenenBilder, kachelEbenen } from './ebenen.ts';
+import { type EbenenSatz, ebenenBilder, kachelEbenen, zeichneZielStueck } from './ebenen.ts';
 import { RENN_KULISSE } from './kulisse.ts';
 import { kulissenBild } from '../kulissenbild.ts';
 import type { BildId } from '../../raeume/typen.ts';
@@ -270,13 +270,17 @@ const ZEICHNER: Readonly<Record<Rennklasse, Zeichner>> = {
         return;
       }
       kachelEbenen(ctx, b.ebenen, bilder, kameraX * S, b.zeit, BREITE, (e) => !e.vorne);
+      zeichneZielStueck(ctx, b.ebenen, (b.strecke.laenge - kameraX) * S, BREITE, kulissenBild);
       thermiken(ctx, b, kameraX);
       kachelEbenen(ctx, b.ebenen, bilder, kameraX * S, b.zeit, BREITE, (e) => e.vorne === true);
     },
     strecke: tore,
   },
   boden: {
-    hintergrund: (ctx, b, kameraX) => bodenLandschaft(ctx, fels(b), b.ebenen, kameraX * S),
+    hintergrund: (ctx, b, kameraX) => {
+      bodenLandschaft(ctx, fels(b), b.ebenen, kameraX * S);
+      zeichneZielStueck(ctx, b.ebenen, (b.strecke.laenge - kameraX) * S, BREITE, kulissenBild);
+    },
     strecke: (ctx, b, kameraX) => {
       const k = RENN_KULISSE.boden;
       gelaende(ctx, fels(b), b.strecke, b.zustand, kameraX, { ...k.hindernis, sonnenstein: k.thermik });

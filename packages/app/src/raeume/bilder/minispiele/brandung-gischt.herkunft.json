@@ -1,0 +1,18 @@
+{
+  "art": "minispiel-parallax",
+  "schluessel": "minispiele/brandung-gischt",
+  "stil": "papier-federaquarell",
+  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+  "werkzeug": "werkzeuge/raeume/boden_parallax.py",
+  "seeds": [
+    503,
+    513
+  ],
+  "verfahren": "t2i -> 50% np.roll -> Qwen-Edit Mittelnaht-Heilung -> weiche Überblendung -> Freistellen",
+  "beschreibung": "Ziehende Gischt und Schaumkronen der Brandung (halbtransparent, nahtlos kachelbar)",
+  "datum": "2026-12-08",
+  "groesse": [
+    1920,
+    331
+  ]
+}

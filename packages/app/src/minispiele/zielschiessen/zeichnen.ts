@@ -258,7 +258,7 @@ function staender(ctx: CanvasRenderingContext2D, form: ZielForm, l: schiessstand
 /** Spur eines zu schwachen Treffers je Gestalt: angesengt, beim Eis ein Schmelzfleck mit Rissen. */
 function schwacheSpur(gestalt: ZielGestalt): (ctx: CanvasRenderingContext2D, x: number, y: number, r: number) => void {
   switch (gestalt) {
-    case 'bahn': case 'ranke': case 'laterne': return brandfleck;
+    case 'bahn': case 'ranke': case 'eichenranke': case 'laterne': return brandfleck;
     case 'eis': return eisRiss;
     default: return gestalt satisfies never;
   }
@@ -735,12 +735,12 @@ export function zeichneZielschiessen(ctx: CanvasRenderingContext2D, skala: numbe
       case 'bahn':
         ziel(ctx, zielBahn, s.lagen[i]!, hoehe, schuss && imFlug(schuss) ? undefined : schuss);
         break;
-      case 'ranke': {
+      case 'ranke': case 'eichenranke': {
         // Der Brand beginnt mit dem Einschlag des Odems; die Spielzeit läuft auch nach dem letzten Schuss weiter.
         const brandSeit = faellt ? b.zeit - (schuss.t + schiessstand.flugzeit(s, i)) : null;
         const brennt = brandSeit !== null && brandSeit >= 0;
         const dran = i === z.ziel && (z.phase === 'zielen' || z.phase === 'laden' || z.phase === 'schwenk');
-        zeichneRanke(ctx, s.lagen[i]!, i, { dran, brandSeit: brennt ? brandSeit : null, einschlag: brennt && schuss ? [schuss.x, schuss.y] : null, bewegung: b.bewegung }, b.zeit);
+        zeichneRanke(ctx, gestalt, s.lagen[i]!, i, { dran, brandSeit: brennt ? brandSeit : null, einschlag: brennt && schuss ? [schuss.x, schuss.y] : null, bewegung: b.bewegung }, b.zeit);
         break;
       }
       case 'laterne': {

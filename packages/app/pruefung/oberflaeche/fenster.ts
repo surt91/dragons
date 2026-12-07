@@ -162,6 +162,10 @@ export const FENSTER: Eintrag[] = [
   ['59l-probe-ranken', '?demo=proben&ausflug=D1:ruinen#/box/D1?fenster=probe:0'],
   ['59m-probe-ranken-8s', '?demo=proben&ausflug=D1:ruinen#/box/D1?fenster=probe:0&test=gut&halt=8', [1600, 900], { gross: false, minispiel: true }],
   ['59m4-probe-ranken-brand', '?demo=proben&ausflug=D1:ruinen#/box/D1?fenster=probe:0&test=gut&halt=5.7', [1600, 900], { gross: false, minispiel: true }],
+  // P3: dieselbe Ranken-Probe vor der Stammhöhlung der alten Eiche („Der Name im Moos“)
+  ['59l2-probe-eiche', '?demo=proben&ausflug=D1:wald:namensband-wurzel#/box/D1?fenster=probe:0'],
+  ['59m8-probe-eiche-8s', '?demo=proben&ausflug=D1:wald:namensband-wurzel#/box/D1?fenster=probe:0&test=gut&halt=8', [1600, 900], { gross: false, minispiel: true }],
+  ['59m9-probe-eiche-brand', '?demo=proben&ausflug=D1:wald:namensband-wurzel#/box/D1?fenster=probe:0&test=gut&halt=5.7', [1600, 900], { gross: false, minispiel: true }],
   ['59m2-probe-laterne', '?demo=proben&ausflug=D1:kueste:laterne-licht#/box/D1?fenster=probe:1'],
   ['59m3-probe-laterne-8s', '?demo=proben&ausflug=D1:kueste:laterne-licht#/box/D1?fenster=probe:1&test=gut&halt=8', [1600, 900], { gross: false, minispiel: true }],
   ['59m5-probe-firn', '?demo=proben&ausflug=D3:wolkenkamm:stern-krater#/box/D3?fenster=probe:1'],
@@ -358,7 +362,7 @@ export const FENSTER: Eintrag[] = [
  * Befund nicht mehr auf, meldet die Prüfung einen Hinweis: dann den Eintrag löschen.
  */
 export const ERWARTET: Erwartet[] = [
-  ...['56b-zielschiessen-3s', '56b-zielschiessen-8s', '56b-zielschiessen-14s', '59m-probe-ranken-8s', '59m4-probe-ranken-brand', '59m3-probe-laterne-8s', '59m6-probe-firn-8s', '59m7-probe-firn-bruch'].map((aufnahme) => ({
+  ...['56b-zielschiessen-3s', '56b-zielschiessen-8s', '56b-zielschiessen-14s', '59m-probe-ranken-8s', '59m4-probe-ranken-brand', '59m8-probe-eiche-8s', '59m9-probe-eiche-brand', '59m3-probe-laterne-8s', '59m6-probe-firn-8s', '59m7-probe-firn-bruch'].map((aufnahme) => ({
     aufnahme, art: 'zeiger', wo: 'canvas', datum: '2026-11-15',
     grund: 'Über der Leinwand des Zielschießens ist das Fadenkreuz der Zeiger (--zeiger-verborgen); vom Auftraggeber im Spieltest bestätigt',
   })),

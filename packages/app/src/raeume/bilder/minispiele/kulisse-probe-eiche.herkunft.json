@@ -1,0 +1,22 @@
+{
+  "art": "erzeugt",
+  "schluessel": "minispiele/kulisse-probe-eiche",
+  "werkzeug": "werkzeuge/raeume/app_liefern.py",
+  "export_ziel": "minispiele/kulisse-probe-eiche",
+  "quellen": [
+    {
+      "stem": "papier/kulisse-probe-eiche-v3-s2",
+      "seed": 2,
+      "breite": 1536,
+      "hoehe": 864,
+      "transparent": false,
+      "referenzen": [],
+      "stil": "papier-federaquarell",
+      "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+      "prompt": "A storybook illustration as a hand-coloured pen drawing: firm, lively line work in warm brown ink with fine parallel hatching in the shadows, washed over with transparent watercolour so that the ink lines show through everywhere, on cream paper; restrained washes, no opaque paint, no smooth digital shading. Wide frontal view, the camera at standing height. A very close view of the foot of an enormous ancient oak in a quiet winter forest: the frost-covered, mossy trunk is so huge that it fills the whole picture from a fifth of its width to the right edge and beyond the top edge. Almost the whole visible trunk is one enormous dark cave mouth, a split in the old wood that opens like a wide low gate: the opening is about half as wide as the whole picture, with a gently rounded top in the upper fifth of the picture and its floor on the mossy ground, its left edge at one third and its right edge near the right edge of the picture. The rim of the opening is thick frosted bark with green moss. Inside, the hollow wood is warm amber brown and softly lit, not black; deep inside a faint glimmer of tarnished green brass. On the left, open empty mossy forest floor with frosted ferns and pale misty trunks behind. Cold soft winter morning light. The opening is completely empty: nothing hangs in it, no vines, no branches, no curtain. No people, no animals, no birds, no deer, no owls. Absolutely no text, no letters, no numbers.",
+      "urteil": "dunkel?"
+    }
+  ],
+  "skalierung": 1.0,
+  "flicken": []
+}

@@ -5266,6 +5266,14 @@
     "quelle": "werkzeuge/raeume: papier/kulisse-probe-laterne-v2-s2",
     "vorladen": "bedarf"
   },
+  "minispiele/kulisse-probe-eiche": {
+    "datei": "minispiele/kulisse-probe-eiche.webp",
+    "art": "hintergrund",
+    "breite": 1920,
+    "hoehe": 1080,
+    "quelle": "werkzeuge/raeume: papier/kulisse-probe-eiche-v3-s2",
+    "vorladen": "bedarf"
+  },
   "minispiele/kulisse-probe-ranken": {
     "datei": "minispiele/kulisse-probe-ranken.webp",
     "art": "hintergrund",

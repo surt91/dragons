@@ -11,11 +11,17 @@
  * gleich die Stümpfe da. Gleiche Lage, gleiche Ranke: Die Form kommt aus einem Seed.
  */
 import type { schiessstand } from '@drachen/kern';
+import type { RankenGestalt } from './kulisse.ts';
 
 /**
- * Gestalt des Vorhangs (L1, Auftraggeber 2026-12-07: „den Durchgang sichtbar versperren“). Die Trefferhöhe der Knospe
- * steht im Kern (`STEHENDE_ZIELE.hoehen`), hier nur, wie die Ranke um sie herum hängt:
- * - `oben`: Aufhängung im Gewölbe (logische Pixel; über dem oberen Bildrand, die Stränge kommen von oben herein),
+ * Gestalt des Vorhangs je Ort (L1, Auftraggeber 2026-12-07: „den Durchgang sichtbar versperren“; P3: an der Eiche vor
+ * der Stammhöhlung). Die Trefferhöhe der Knospe steht im Kern (`STEHENDE_ZIELE.hoehen`), hier nur, wie die Ranke um sie
+ * herum hängt, passend zum Bild der Kulisse:
+ * - `oben`: Aufhängung (logische Pixel) als Bogen: am `scheitel` über x = `mitte`, je `halbbreite` seitlich davon um
+ *   `senkung` tiefer (quadratisch). Am Torbogen gerade über dem oberen Bildrand (die Stränge kommen von oben herein),
+ *   an der Eiche im Rand der Höhlung,
+ * - `spitze`: über so viele Abschnitte werden die Stränge von oben dicker (0: gleich voll; an der Eiche wachsen sie so
+ *   sichtbar aus der Rinde, statt mit stumpfen Enden zu beginnen),
  * - `unten`: wie tief die längsten Stränge reichen, in Zielradien unter dem Boden des Bogens (negativ: darüber),
  * - `kuerzer`: so viel kürzer kann ein Strang höchstens sein (Anteil seiner Länge; die Enden hängen ungleich),
  * - `breite`: Breite des Vorhangs in Zielradien (nebeneinander überlappen die Ranken und schließen den Bogen),
@@ -23,9 +29,31 @@ import type { schiessstand } from '@drachen/kern';
  * - `stumpf`: Länge der verkohlten Stümpfe, die nach dem Brand oben bleiben (Anteil der Länge),
  * - `knospe`: Größe der Knospe in Zielradien.
  */
+interface Vorhang {
+  readonly oben: { readonly scheitel: number; readonly mitte: number; readonly halbbreite: number; readonly senkung: number };
+  readonly spitze: number;
+  readonly unten: number; readonly kuerzer: number; readonly breite: number; readonly straenge: number; readonly querranken: number;
+  readonly stumpf: number; readonly knospe: number;
+}
+
 const RANKEN_VORHANG = {
-  oben: -14, unten: 0.9, kuerzer: 0.25, breite: 1.95, straenge: 8, querranken: 3, stumpf: 0.14, knospe: 0.26,
-} as const;
+  ranke: {
+    oben: { scheitel: -14, mitte: 480, halbbreite: 480, senkung: 0 }, spitze: 0,
+    unten: 0.9, kuerzer: 0.25, breite: 1.95, straenge: 8, querranken: 3, stumpf: 0.14, knospe: 0.26,
+  },
+  // Kulisse `kulisse-probe-eiche`: Innenkante der Höhlung oben bei x ≈ 525, y ≈ 68, seitlich rasch tiefer (x ≈ 380:
+  // y ≈ 120); die Ranken kommen aus dem bereiften Rand darüber.
+  eichenranke: {
+    oben: { scheitel: 50, mitte: 525, halbbreite: 260, senkung: 110 }, spitze: 5,
+    unten: 0.9, kuerzer: 0.25, breite: 1.8, straenge: 8, querranken: 3, stumpf: 0.14, knospe: 0.26,
+  },
+} as const satisfies Readonly<Record<RankenGestalt, Vorhang>>;
+
+/** Wo ein Strang bei x aufgehängt ist (y). */
+function aufhaengung(v: Vorhang, x: number): number {
+  const { scheitel, mitte, halbbreite, senkung } = v.oben;
+  return scheitel + senkung * ((x - mitte) / halbbreite) ** 2;
+}
 
 /** Zeiten des Brands ab dem Einschlag (s): Feuer läuft durch die Ranke, Nachglimmen, Zerfallen. */
 const RANKE_BRAND = { glut: 1.6, glimmen: 0.9, zerfall: 1.2 } as const;
@@ -62,6 +90,10 @@ interface Form {
   readonly funken: readonly Punkt[];
   /** Bis hierher (y) bleiben nach dem Brand die Stümpfe. */
   readonly stumpfY: number;
+  /** Größe der Knospe (px). */
+  readonly knospe: number;
+  /** Über so viele Abschnitte werden die Stränge von oben dicker (`Vorhang.spitze`). */
+  readonly spitze: number;
 }
 
 /** Kleiner fester Zufall (LCG) für die Form. */
@@ -75,11 +107,11 @@ function zufall(saat: number): () => number {
 
 const FORMEN = new Map<string, Form>();
 
-function form(l: schiessstand.ZielLage, nummer: number): Form {
-  const schluessel = `${nummer}|${l.x.toFixed(1)}|${l.y.toFixed(1)}|${l.r.toFixed(1)}`;
+function form(gestalt: RankenGestalt, l: schiessstand.ZielLage, nummer: number): Form {
+  const schluessel = `${gestalt}|${nummer}|${l.x.toFixed(1)}|${l.y.toFixed(1)}|${l.r.toFixed(1)}`;
   const vorhanden = FORMEN.get(schluessel);
   if (vorhanden) return vorhanden;
-  const v = RANKEN_VORHANG;
+  const v: Vorhang = RANKEN_VORHANG[gestalt];
   const z = zufall(nummer * 9973 + Math.round(l.x * 7) + Math.round(l.y * 13));
   const r = l.r;
   const breite = v.breite * r;
@@ -94,10 +126,11 @@ function form(l: schiessstand.ZielLage, nummer: number): Form {
     const x0 = traegt
       ? l.x - Math.sin(welle.phase + l.y * welle.takt) * welle.weite
       : l.x - breite / 2 + breite * ((j + 0.5) / v.straenge) + (z() - 0.5) * r * 0.12;
-    const ende = Math.max(traegt ? l.y + r * 0.7 : -Infinity, tiefste - (tiefste - v.oben) * v.kuerzer * z());
-    const n = Math.max(8, Math.ceil((ende - v.oben) / 9));
+    const oben = aufhaengung(v, x0);
+    const ende = Math.max(traegt ? l.y + r * 0.7 : -Infinity, tiefste - (tiefste - oben) * v.kuerzer * z());
+    const n = Math.max(8, Math.ceil((ende - oben) / 9));
     const punkte = Array.from({ length: n + 1 }, (_, k): Punkt => {
-      const y = v.oben + (ende - v.oben) * (k / n);
+      const y = oben + (ende - oben) * (k / n);
       return [x0 + Math.sin(welle.phase + y * welle.takt) * welle.weite, y];
     });
     return { punkte, dicke: Math.max(2, r * (traegt ? 0.1 : 0.065 + z() * 0.03)) };
@@ -127,7 +160,9 @@ function form(l: schiessstand.ZielLage, nummer: number): Form {
     }
   }
   const funken = straenge.flatMap((s) => s.punkte.filter((_, k) => k % 2 === 0 && k > 0));
-  const f: Form = { straenge, quer, blaetter, dornen, funken, stumpfY: v.oben + (l.boden - v.oben) * v.stumpf };
+  // Die Stümpfe reichen bis unter die tiefste Aufhängung der Ranke.
+  const oben = Math.max(...straenge.map((s) => s.punkte[0]![1]));
+  const f: Form = { straenge, quer, blaetter, dornen, funken, stumpfY: oben + (l.boden - oben) * v.stumpf, knospe: Math.max(4, l.r * v.knospe), spitze: v.spitze };
   FORMEN.set(schluessel, f);
   return f;
 }
@@ -150,18 +185,34 @@ function ranke(ctx: CanvasRenderingContext2D, f: Form, l: schiessstand.ZielLage,
     ctx.lineWidth = breite;
     ctx.stroke();
   };
+  // Ein Strang, oben über `f.spitze` Abschnitte spitz zulaufend: erst der Umriss ganz, dann die Farbe darüber.
+  const strang = (s: Form['straenge'][number]) => {
+    for (const [breite, farbe] of [[2, c.tusche], [0, c.ranke]] as const) {
+      ctx.strokeStyle = farbe;
+      for (let k = 0; k < Math.min(f.spitze, s.punkte.length - 1); k++) {
+        ctx.lineWidth = s.dicke * (0.2 + 0.8 * (k + 1) / (f.spitze + 1)) + breite;
+        ctx.beginPath();
+        linie(ctx, s.punkte.slice(k, k + 2));
+        ctx.stroke();
+      }
+      ctx.lineWidth = s.dicke + breite;
+      ctx.beginPath();
+      linie(ctx, s.punkte.slice(f.spitze));
+      ctx.stroke();
+    }
+  };
   // hinten die Stränge ohne Knospe, dann die Schlingen, vorn der Knospenstrang
-  for (const s of f.straenge.slice(1)) strich(() => linie(ctx, s.punkte), s.dicke, c.ranke);
+  for (const s of f.straenge.slice(1)) strang(s);
   const dicke = Math.max(1.5, l.r * 0.06);
   for (const q of f.quer) strich(() => ctx.arc(q.m[0], q.m[1], q.r, q.von, q.von + q.bogen, q.bogen < 0), dicke, c.ranke);
   const traeger = f.straenge[0]!;
-  strich(() => linie(ctx, traeger.punkte), traeger.dicke, c.ranke);
+  strang(traeger);
   // Lichtkante links an den Strängen (Aquarell)
   ctx.strokeStyle = c.hell;
   for (const s of f.straenge) {
     ctx.lineWidth = Math.max(0.8, s.dicke * 0.3);
     ctx.beginPath();
-    linie(ctx, s.punkte.map(([x, y]) => [x - s.dicke * 0.22, y] as const));
+    linie(ctx, s.punkte.slice(f.spitze).map(([x, y]) => [x - s.dicke * 0.22, y] as const));
     ctx.stroke();
   }
   for (const bl of f.blaetter) {
@@ -180,7 +231,7 @@ function ranke(ctx: CanvasRenderingContext2D, f: Form, l: schiessstand.ZielLage,
   ctx.fillStyle = c.dorn;
   const dorn = Math.max(3, l.r * 0.13);
   for (const d2 of f.dornen) dornSpitze(ctx, d2.p, d2.winkel, dorn);
-  knospe(ctx, l, c);
+  knospe(ctx, l, f.knospe, c);
 }
 
 function dornSpitze(ctx: CanvasRenderingContext2D, p: Punkt, winkel: number, laenge: number): void {
@@ -197,8 +248,7 @@ function dornSpitze(ctx: CanvasRenderingContext2D, p: Punkt, winkel: number, lae
  * Die Knospe am Strang, dorthin zielen: ein dicker, nach unten spitzer Tropfen in Rot mit gefalteten Blütenblättern,
  * oben vom Kelch umfasst, mit Dornen an den Flanken – Teil der Ranke, kein Abzeichen.
  */
-function knospe(ctx: CanvasRenderingContext2D, l: schiessstand.ZielLage, c: Farben): void {
-  const k = Math.max(4, l.r * RANKEN_VORHANG.knospe);
+function knospe(ctx: CanvasRenderingContext2D, l: schiessstand.ZielLage, k: number, c: Farben): void {
   const { x, y } = l;
   // Dornen an den Flanken
   ctx.fillStyle = c.dorn;
@@ -394,10 +444,10 @@ function asche(ctx: CanvasRenderingContext2D, f: Form, l: schiessstand.ZielLage,
  * getroffen oder der Odem fliegt noch). `dran` hebt die Ranke hervor, auf die gerade geschossen wird.
  */
 export function zeichneRanke(
-  ctx: CanvasRenderingContext2D, l: schiessstand.ZielLage, nummer: number,
+  ctx: CanvasRenderingContext2D, gestalt: RankenGestalt, l: schiessstand.ZielLage, nummer: number,
   zustand: { readonly dran: boolean; readonly brandSeit: number | null; readonly einschlag: Punkt | null; readonly bewegung: boolean }, zeit: number,
 ): void {
-  const f = form(l, nummer);
+  const f = form(gestalt, l, nummer);
   ctx.save();
   if (zustand.brandSeit === null || zustand.einschlag === null) {
     if (!zustand.dran) ctx.globalAlpha = 0.9;

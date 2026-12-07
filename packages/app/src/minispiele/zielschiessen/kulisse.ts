@@ -55,10 +55,13 @@ export interface ZielAusstattung {
 export const STAND_AUSSTATTUNG: ZielAusstattung = { wimpel: true, wind: true, bruestung: true };
 
 /**
- * Wie die Ziele aussehen: wie die Zielbahn sie vorgibt (Scheibe, Mast, Krug), als Dornenranke am Torbogen (Ranken-Probe),
- * als kalte Laterne an der Kette (Laternen-Probe, K10) oder als Eisstück auf dem Firn (Firn-Probe, ADR 0045).
+ * Wie die Ziele aussehen: wie die Zielbahn sie vorgibt (Scheibe, Mast, Krug), als Dornenranke am Torbogen (Ranken-Probe)
+ * bzw. vor der Stammhöhlung der alten Eiche („Der Name im Moos“, P3; Vorhang je Ort `RANKEN_VORHANG`), als kalte Laterne an der Kette (Laternen-Probe, K10) oder als Eisstück auf dem Firn (Firn-Probe, ADR 0045).
  */
-export type ZielGestalt = 'bahn' | 'ranke' | 'laterne' | 'eis';
+export type ZielGestalt = 'bahn' | 'ranke' | 'eichenranke' | 'laterne' | 'eis';
+
+/** Gestalten, deren Ziele Dornenranken sind (`zielschiessen/ranken.ts`): je Ort ein eigener Vorhang. */
+export type RankenGestalt = Extract<ZielGestalt, 'ranke' | 'eichenranke'>;
 
 /** Was der Spieler über die Ziele liest. */
 type Benennung = Pick<ZielKulisse, 'ziel' | 'ziele' | 'hinweis' | 'bild'>;
@@ -71,6 +74,13 @@ const ZIEL_GESTALT = {
       ziel: 'Ranke', ziele: 'Ranken',
       hinweis: 'Die Ranken versperren den Torbogen: Brenn sie in beliebiger Reihenfolge weg. Je näher der roten Knospe, desto stärker der Treffer.',
       bild: 'Burgkeller mit Torbögen, den vorderen versperren Dornenranken, die wie ein Vorhang vom Gewölbe bis fast auf den Boden hängen, an jeder eine rote Knospe auf anderer Höhe; vorn links dein Drache.',
+    },
+  },
+  eichenranke: {
+    benennung: {
+      ziel: 'Ranke', ziele: 'Ranken',
+      hinweis: 'Die Ranken versperren die Höhlung der alten Eiche: Brenn sie in beliebiger Reihenfolge weg. Je näher der roten Knospe, desto stärker der Treffer.',
+      bild: 'Bereifte alte Eiche im Winterwald, vor ihrer großen Stammhöhlung hängen Dornenranken wie ein Vorhang bis fast auf den Boden, an jeder eine rote Knospe auf anderer Höhe; vorn links dein Drache.',
     },
   },
   laterne: {
@@ -108,15 +118,19 @@ export interface ZieleFallen {
   readonly offen: readonly [string, string];
 }
 
+/** Dornenranken fallen überall gleich, ob am Torbogen oder an der Eiche. */
+const RANKEN_FALLEN: ZieleFallen = {
+  ziel: 'Ranke', ziele: 'Ranken', ein: 'eine', auftrag: (zahl) => `Brenn alle ${zahl} Ranken weg.`, treffer: 'setzt eine Ranke in Brand', gefallen: 'verbrannt',
+  offen: ['steht noch', 'stehen noch'],
+};
+
 export const ZIELE_FALLEN = {
   bahn: {
     ziel: 'Ziel', ziele: 'Ziele', ein: 'ein', auftrag: (zahl) => `Triff alle ${zahl} Ziele.`, treffer: 'wirft ein Ziel um', gefallen: 'getroffen',
     offen: ['steht noch', 'stehen noch'],
   },
-  ranke: {
-    ziel: 'Ranke', ziele: 'Ranken', ein: 'eine', auftrag: (zahl) => `Brenn alle ${zahl} Ranken weg.`, treffer: 'setzt eine Ranke in Brand', gefallen: 'verbrannt',
-    offen: ['steht noch', 'stehen noch'],
-  },
+  ranke: RANKEN_FALLEN,
+  eichenranke: RANKEN_FALLEN,
   laterne: {
     ziel: 'Laterne', ziele: 'Laternen', ein: 'eine', auftrag: (zahl) => `Entzünde alle ${zahl} Laternen.`, treffer: 'entzündet eine Laterne', gefallen: 'entzündet',
     offen: ['ist noch kalt', 'sind noch kalt'],

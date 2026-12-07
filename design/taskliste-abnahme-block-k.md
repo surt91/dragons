@@ -11,9 +11,8 @@ Quelle: Abnahme-Bogen `packages/app/screenshots/abnahme-block-k/README.md` (loka
 
 ---
 
-- [ ] **L1 · Ranken-Probe: Ranken versperren den Durchgang, Brand sichtbar, schwerer (A1).**
-  - Auftraggeber 2026-12-07 zum Bild 59m: „Ich sehe kein Bild von den Flammenzungen. Und was sollen die Sterne in der Mitte von den Ranken?“ Heute schweben die Ranken als Knäuel mit rotem Stern (Knospe) im Bogen; der Durchgang ist nicht sichtbar zugehängt. Ziel: Ranken hängen wie ein Vorhang von oben im Torbogen und versperren ihn, Ziele ohne Sterne (Knospe als Teil der Ranke, nicht als Abzeichen), Brand mit sichtbaren Flammen; ein Prüfbild mitten im Brand.
-  - Schwelle anheben, Jungtier-Regel lockern (Auftraggeber 2026-12-07: „Schwerer, Regel lockern“): Zielbereich mittlerer Schütze etwa 55–68 %; der Test „schwache Jungtiere schaffen es allein irgendwann“ wird entsprechend angepasst. Messung mit den simulierten Schützen.
+- [x] **L1 · Ranken-Probe: Ranken versperren den Durchgang, Brand sichtbar, schwerer (A1).**
+  - *Erledigt 2026-12-07:* Ranken als Vorhang vom Gewölbe bis zum Boden (`RANKEN_VORHANG`), rote Dornenknospe statt Stern, Brand läuft an der Ranke hinauf mit hohen Flammen, Glut und Rauch (Prüfbild `59m4-probe-ranken-brand`). `schwellenZuschlag` 0,15 nur für die Ranken: Schwelle im Vorführstand 22 statt 20; „mittel“ besteht in 53–78 % (Schwierigkeit 40/25/55, Mittel 66 %), „schwach“ 5–15 %. Jungtier-Test auf Entwicklung 0,3 gelockert. Offenes: Beobachtungen/wettbewerbe.md (zur Abnahme).
 - [ ] **L2 · Laternen-Probe: Laternen kleiner, eigene Kulisse 🖥️ (A2).** Kulisse „verglaste Laternen-Galerie im Leuchtturm“, 1920 × 1080 WebP über den Bildserver; Hinweis „vorläufig“ und Platzhalter-Eintrag entfernen.
 - [ ] **L3 · Kampf: breitere Minispielfenster auf großen Bildschirmen (A3).** Auftraggeber 2026-12-07: bei 1920 × 1080 soll das Kampfbild wachsen; dafür werden die Minispielfenster breiter (betrifft alle Minispiele, alle prüfen).
 - [ ] **L4 · Porträt Odila: Dohle ganz im Rahmen (A9).** Kopf-/Ausschnittdaten in `raeume/portraets.ts`.

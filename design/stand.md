@@ -6,7 +6,7 @@ Stand: 2026-12-07. Kern-1.0, Phase 6, die Notizen 10, Block J und die Taskliste 
 
 ## Gerade in Arbeit
 
-- *(nichts)*
+- **Taskliste [Proben passend zum Ort](taskliste-proben-orte.md)** (P3–P8b offen): Unteragent P8b Windscharte + Klamm (Parallax, `werkzeuge/raeume/boden_parallax.py`, `rennen/ebenen.ts`, `minispiele/proben.ts`). Ungepusht seit `de9452ce`.
 
 ## Hier weitermachen
 

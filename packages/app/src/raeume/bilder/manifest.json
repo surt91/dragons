@@ -5062,12 +5062,28 @@
     "quelle": "Nano Banana: v1.0-abrundung",
     "vorladen": "bedarf"
   },
+  "minispiele/kulisse-probe-kristallspalte": {
+    "datei": "minispiele/kulisse-probe-kristallspalte.webp",
+    "art": "hintergrund",
+    "breite": 1920,
+    "hoehe": 1080,
+    "quelle": "werkzeuge/raeume: papier/kulisse-probe-kristallspalte-v1-s3",
+    "vorladen": "bedarf"
+  },
   "minispiele/kulisse-probe-laterne": {
     "datei": "minispiele/kulisse-probe-laterne.webp",
     "art": "hintergrund",
     "breite": 1920,
     "hoehe": 1080,
     "quelle": "werkzeuge/raeume: papier/kulisse-probe-laterne-v2-s2",
+    "vorladen": "bedarf"
+  },
+  "minispiele/kulisse-probe-nebelschlucht": {
+    "datei": "minispiele/kulisse-probe-nebelschlucht.webp",
+    "art": "hintergrund",
+    "breite": 1920,
+    "hoehe": 1080,
+    "quelle": "werkzeuge/raeume: papier/kulisse-probe-nebelschlucht-v1-s2",
     "vorladen": "bedarf"
   },
   "minispiele/kulisse-probe-ranken": {
@@ -5092,6 +5108,14 @@
     "breite": 1920,
     "hoehe": 1080,
     "quelle": "Nano Banana: v1.0-abrundung",
+    "vorladen": "bedarf"
+  },
+  "minispiele/kulisse-probe-windscharte": {
+    "datei": "minispiele/kulisse-probe-windscharte.webp",
+    "art": "hintergrund",
+    "breite": 1920,
+    "hoehe": 1080,
+    "quelle": "werkzeuge/raeume: papier/kulisse-probe-windscharte-v1-s4",
     "vorladen": "bedarf"
   },
   "minispiele/kulisse-schau": {

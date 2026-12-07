@@ -2,13 +2,13 @@
   Kinderstube (Bruthaus): die Jungtiere, die hier vom Verlassen des Nests bis zum Erwachsenwerden aufwachsen (ohne
   Box). Für das gewählte Tier: was der Spieler über es weiß – Vergleich mit dem Standard (`standardvergleich`),
   Eigenheiten, Bindung, Potenzial (mit Knochenleuchte) – und die drei Wege mit ihren Folgen: behalten (braucht eine
-  Box, sonst Notunterbringung), an einen Halter vermitteln (Erlös, Ruf, bleibt in der Linie, eintragbar) oder beim
-  Händler verkaufen (voller Preis, verlässt die Linie). Ohne Entscheidung zieht ein erwachsenes Jungtier nach der
+  Box, sonst Notunterbringung), an einen Halter vermitteln (Erlös, Ruf, Briefe vom Halter) oder beim
+  Händler verkaufen (voller Preis, man hört nichts mehr). Ohne Entscheidung zieht ein erwachsenes Jungtier nach der
   Bedenkzeit in den Stall.
 -->
 <script lang="ts">
   import {
-    ARTEN, VERMITTLUNG, ZUCHTBUCH, zuchtRuf, zuchtRufText, behalteJungtier, freieBoxen, kalender, kinderstubeInfo, pruefeBehalten, sichtbareInfo,
+    ARTEN, VERMITTLUNG, zuchtRuf, zuchtRufText, behalteJungtier, freieBoxen, kalender, kinderstubeInfo, pruefeBehalten, sichtbareInfo,
     standardvergleich, vermittleDrache, verkaufeDrache,
   } from '@drachen/kern';
   import ArtAngabe from '../lib/komponenten/ArtAngabe.svelte';
@@ -151,10 +151,10 @@
       <article class="weg">
         <h4><Piktogramm name="person" /> An einen Halter vermitteln<Info von="vermitteln" /></h4>
         <ul class="klein">
+          <li>lebt dann bei <strong>{tier.halter.name}</strong> in {tier.halter.ort}</li>
+          <li>du bekommst Briefe, wie es {kurzname(d)} geht</li>
           <li>Erlös <strong>{formatGold(tier.vermittlungspreis)}</strong></li>
           {#if zuchtRuf(s, VERMITTLUNG.ruf).ruf > 0}<li><strong>Ruf +{zuchtRuf(s, VERMITTLUNG.ruf).ruf}</strong></li>{:else}<li>kein Ruf<Info von="rufZucht" />: {zuchtRufText(s)}</li>{/if}
-          <li><strong>zählt weiter zu deiner Zucht</strong><Info von="linie" /></li>
-          <li>eintragbar ins Zuchtbuch<Info von="zuchtbuch" />: {ZUCHTBUCH.gebuehrJeJahr} Gold im Jahr</li>
           {#if sicht.schwerpunkte.length > 0}<li>{schwerpunkteFrei}<Info von="schwerpunkt" /></li>{/if}
         </ul>
         <Aktionsknopf art="leise" grund={tier.vermittlungGrund} onclick={() => vermitteln(d.id, kurzname(d))}><Piktogramm name="person" /> Vermitteln</Aktionsknopf>
@@ -162,8 +162,9 @@
       <article class="weg">
         <h4><Piktogramm name="waage" /> Beim Händler verkaufen<Info von="verkaufen" /></h4>
         <ul class="klein">
+          <li>zieht weiter in die Fremde</li>
+          <li>du hörst nichts mehr von {kurzname(d)}</li>
           <li>Erlös <strong>{formatGold(tier.verkaufspreis)}</strong></li>
-          <li><strong>zählt nicht mehr zu deiner Zucht</strong><Info von="linie" /></li>
           {#if sicht.schwerpunkte.length > 0}<li>{schwerpunkteFrei}<Info von="schwerpunkt" /></li>{/if}
         </ul>
         {#if verkaufFragen}

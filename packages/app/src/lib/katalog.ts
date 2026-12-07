@@ -184,11 +184,11 @@ export const KATALOG = {
   zertifikat: e('zucht', 'Zertifikat', 'Eine Bescheinigung des Verbands über ein Gen, zum Beispiel frei von einer Erbkrankheit. Zertifikate gelten als sicheres Wissen.'),
   mischling: e('zucht', 'Mischling', 'Ein Drache mit Eltern verschiedener Arten. In der Schau wird er am Standard gemessen, dem er am nächsten kommt.', ['standard', 'kreuzbarkeit', 'kriechwyvern']),
   inzucht: e('zucht', 'Inzucht', 'Entsteht, wenn verwandte Drachen Nachwuchs haben. Viel Inzucht schwächt die Jungen.', ['deckruede']),
-  linie: e('zucht', 'Linie', 'Alle Tiere aus deiner Zucht, auch die bei Haltern; Gründer und Zukäufe stehen am Anfang. Sie bleiben in deinem Stammbaum. Im Zuchtbuch eingetragen, zählen sie für Farbschläge und Rückdeckungen.', ['zuchtbuch']),
+  linie: e('zucht', 'Linie', 'Alle Tiere aus deiner Zucht, auch die bei Haltern im Dorf. Gründer und Zukäufe stehen am Anfang deines Stammbaums. Wer mit dem Händler fortzieht, gehört nicht mehr dazu.', ['zuchtbuch']),
   generation: e('zucht', 'Generation', 'Gründer und Zukäufe sind Generation 0. Ihre Kinder bilden Generation 1, deren Kinder Generation 2.'),
-  halter: e('zucht', 'Halter', 'Nimmt ein Ei oder einen Drachen aus deiner Zucht auf und schreibt dir.', ['schlupfbrief']),
+  halter: e('zucht', 'Halter', 'Leute aus dem Dorf und der Gegend, die ein Ei oder einen Drachen aus deiner Zucht aufnehmen. Sie schreiben dir, wie es dem Tier geht.', ['schlupfbrief']),
   schlupfbrief: e('zucht', 'Schlupfbrief', 'Nachricht eines Halters mit Bild: Aus deinem Ei ist ein Drache geschlüpft.'),
-  zuchtbuch: e('zucht', 'Zuchtbuch', 'Deine Linie in einem Buch. Zwölf Tiere bei Haltern kannst du eintragen; sie zählen für Farbschläge und stehen für Rückdeckungen bereit.', ['rueckdeckung', 'farbschlag']),
+  zuchtbuch: e('zucht', 'Zuchtbuch', 'Deine Linie in einem Buch. Auch ein Tier bei einem Halter trägt dein Erbgut weiter. Zwölf von ihnen kannst du eintragen; sie zählen für Farbschläge und kommen zur Rückdeckung.', ['rueckdeckung', 'farbschlag']),
   rueckdeckung: e('zucht', 'Rückdeckung', 'Ein eingetragenes Männchen aus deiner Zucht deckt ein Weibchen in deinem Stall. Höchstens zweimal im Jahr.', ['zuchtbuch']),
   deckruede: e('zucht', 'Deckrüde', 'Ein fremdes Männchen aus dem Katalog des Verbands. Es bringt neues Blut gegen eine Gebühr.', ['inzucht']),
   verpaarung: e('zucht', 'Verpaarung', 'Ein zuchtreifes Paar legt ein Gelege. Das Weibchen braucht danach eine Legepause.', ['legepause', 'gelege']),
@@ -198,7 +198,7 @@ export const KATALOG = {
   deckgebuehr: e('zucht', 'Deckgebühr', 'Du zahlst nur, wenn ein Gelege entsteht; sonst zählt auch die Rückdeckung nicht. Ein Deckrüde bleibt bis zum Ende der Jahreszeit im Katalog.', ['deckruede', 'rueckdeckung']),
   zuchtbuchVoll: e('zucht', 'Zuchtbuch voll', 'Sind alle zwölf Plätze belegt, muss ein Eintrag weichen. Nach einem Abschied wird ein Platz frei.', ['zuchtbuch']),
   kinderstube: e('zucht', 'Kinderstube', 'Hier wächst ein Jungtier auf, ohne eine Box zu brauchen. Ist es erwachsen, entscheidest du: behalten, vermitteln oder verkaufen. Nach zwei Wochen ohne Entscheidung zieht es in den Stall.'),
-  vermitteln: e('zucht', 'Vermitteln', 'Ein Halter nimmt das Tier auf und zahlt etwas weniger als der Händler. Es bleibt in deiner Linie und bringt Ruf.', ['halter']),
+  vermitteln: e('zucht', 'Vermitteln', 'Das Tier zieht zu einem Halter im Dorf, der dir Briefe darüber schreibt. Er zahlt etwas weniger als der Händler. Dafür bringt dir das Ruf.', ['halter']),
   farbschlag: e('zucht', 'Farbschlag', 'Eine eigene, anerkannte Farbvariante deiner Zucht. Du brauchst drei reinerbige Tiere aus eigener Zucht in zwei Generationen, jedes mit Inzucht unter 25 Prozent.', ['farbschlagPruefung', 'reinerbig', 'zuchtbuch']),
   farbschlagPruefung: e('zucht', 'Prüfung des Farbschlags', 'Der Verband prüft am echten Erbgut, nicht nur an deinem Wissen. Die Prüfgebühr fällt auch bei Ablehnung an.', ['farbschlag']),
   rufZucht: e('zucht', 'Ruf aus der Zucht', 'Halterbriefe, Vermittlungen und Farbschläge bringen Ruf. Er reicht nur bis zur Ruf-Grenze der höchsten Liga, in der du auf dem Podest standest, höchstens bis 60.', ['rufGrenze']),
@@ -206,7 +206,7 @@ export const KATALOG = {
 
   // ------------------------------------------------------------ Eier und Brut
   gelege: e('brut', 'Gelege', 'Die Eier einer Verpaarung. Jedes Ei ist anders; vergleiche sie, bevor du wählst.', ['eierkiste']),
-  eierkiste: e('brut', 'Eierkiste', 'Hier liegen Eier, die noch nicht brüten. Ein Ei ohne Nest geht nach zwei Wochen von selbst an einen Halter.', ['halter']),
+  eierkiste: e('brut', 'Eierkiste', 'Hier liegen Eier, die noch nicht brüten. Ein Ei ohne Nest geht nach zwei Wochen an einen Halter. Er schreibt dir, wenn es schlüpft.', ['halter']),
   nest: e('brut', 'Nest', 'Im Nest brütet ein Ei eine Woche lang bis zum Schlupf.', ['bruttemperatur']),
   bruttemperatur: e('brut', 'Bruttemperatur', 'Normal bei 32 °C hält das vererbte Geschlecht. Warm bei 34 °C verwandelt etwa die Hälfte der männlichen Embryonen in Weibchen.'),
   schlupfchance: e('brut', 'Schlupfchance', 'Wie wahrscheinlich ein Ei schlüpft. Sie hängt von der Vitalität des Eis ab.'),
@@ -256,7 +256,7 @@ export const KATALOG = {
   training: e('drachen', 'Training', 'Dein Personal trainiert einen Drachen jede Woche in der Disziplin, die du am Trainingsplatz wählst. Dafür muss ihre Anlage stehen. Coach und Ausbau machen es schneller, vor großer Erschöpfung ruht er eine Woche.', ['futterplan', 'coach', 'anlage', 'erschoepfung']),
   coach: e('gestuet', 'Coach', 'Führt Starts für dich und trainiert deine Drachen. Durch Starts, Lehraufträge und Fortbildung steigt sein Können bis zu seiner Grenze.'),
   fortbildung: e('gestuet', 'Fortbildung', 'Schickt eine angestellte Person gegen Gold zur Fortbildung. Sie fehlt einige Wochen und kehrt eine Stufe besser zurück.', ['coach', 'wissenschaftler']),
-  verkaufen: e('gestuet', 'Verkaufen', 'Die Händlerin zahlt den vollen Preis. Das Tier verlässt deine Linie.'),
+  verkaufen: e('gestuet', 'Verkaufen', 'Die Händlerin zahlt den vollen Preis und zieht mit dem Tier weiter. Du hörst nichts mehr von ihm.'),
 
   // ------------------------------------------------------------ Gründung (ADR 0031)
   gruendungsurkunde: e('gruendung', 'Gründungsurkunde', 'Mit ihr trägt der Verband dein Gestüt ein. Sie nennt Namen, Wappen, Kennzeichen und wie du begonnen hast. Später hängt sie im Trophäenzimmer.', ['zwingername', 'kennzeichen', 'wappen']),

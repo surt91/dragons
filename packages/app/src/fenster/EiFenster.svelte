@@ -9,7 +9,7 @@
 <script lang="ts">
   import {
     BRUT, ERBKRANKHEITEN, type EiInfo, GERAET_LOCI, GERAETE, type GeraetId, LEISTUNGSATTRIBUTE, brutModus, bruteAus, eiInfo,
-    eiPreis, gibEiAb, type LocusId, pruefeAusbrueten, pruefeEiAbgabe,
+    eiPreis, gibEiAb, halterFuerEi, type LocusId, pruefeAusbrueten, pruefeEiAbgabe,
   } from '@drachen/kern';
   import { untrack } from 'svelte';
   import Fenster from './Fenster.svelte';
@@ -95,10 +95,16 @@
   /** Genotyp-Geräte, die am Ei ihren Bereich zeigen (abgeleitet aus `GERAET_LOCI`). */
   const GEN_GERAETE = (Object.keys(GERAET_LOCI) as GeraetId[]).filter((g) => GERAETE[g].amEi && (GERAET_LOCI[g]?.length ?? 0) > 0);
 
+  /** Wohin das Ei bei der Abgabe ginge, in Spielworten. */
+  function halterBrief(eiId: string): string {
+    const h = halterFuerEi(s, eiId);
+    return `Geht an ${h.name} in ${h.ort}. Du bekommst einen Brief, wenn es schlüpft.`;
+  }
+
   function zustand(e: EiInfo, da: boolean): string {
     if (!da) return abgegeben[e.id] ?? 'nicht mehr da';
     if (e.zustand === 'nest') return `im Nest bei ${e.bruttemperatur} °C, schlüpft ${e.schlupfWoche !== null ? wochen(e.schlupfWoche - s.woche) : '–'}`;
-    return `in der Eierkiste, geht ${e.verfaelltWoche !== null ? wochen(e.verfaelltWoche - s.woche - 1) : 'bald'} an einen Halter`;
+    return `in der Eierkiste, geht ${e.verfaelltWoche !== null ? wochen(e.verfaelltWoche - s.woche - 1) : 'bald'} an ${halterFuerEi(s, e.id).name}`;
   }
 
   const abschnitte = $derived.by((): Abschnitt[] => {
@@ -237,6 +243,7 @@
                 {:else if x.info.zustand === 'gelagert'}
                   <Aktionsknopf art="klein" grund={pruefeAusbrueten(s, x.id)} onclick={() => spiel.tue((st) => bruteAus(st, x.id), 'Das Ei liegt jetzt im Nest.')}><Piktogramm name="ei" /> Selbst ausbrüten</Aktionsknopf>
                   <Aktionsknopf art="leise klein" grund={pruefeEiAbgabe(s, x.id)} onclick={() => abgeben(x.id)}><Piktogramm name="person" /> An einen Halter</Aktionsknopf>
+                  <span class="klein leise">{halterBrief(x.id)}</span>
                   <span class="klein leise">Erlös {formatGold(eiPreis(s, x.id))}</span>
                 {:else}
                   <span class="klein leise">Brütet im Nest</span>

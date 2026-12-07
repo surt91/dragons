@@ -9,7 +9,7 @@
  * Einzelbilder, die weich flackern; bei „wenig Bewegung“ ruhig), das Thermometer mit gemaltem Gehäuse und einer
  * gemalten Säule, die bis zur Temperatur sichtbar ist. Schlüpflinge folgen der Raumklasse `brut` (drachenmassstab.ts).
  */
-import { BRUT, brutModus, eiAussehen, gebaeudeInfo, gebaeudeStufe, kinderstubeInfo, unterbringung } from '@drachen/kern';
+import { BRUT, brutModus, eiAussehen, gebaeudeInfo, gebaeudeStufe, halterFuerEi, kinderstubeInfo, unterbringung } from '@drachen/kern';
 import { fenster, zumRaum } from '../lib/fenster.ts';
 import { gibtBild } from './bilder.ts';
 import { BRUTHAUS_VARIANTEN } from './daten/bruthaus.ts';
@@ -63,7 +63,7 @@ export function eiText(stand: RaumKontext['stand'], eiId: string): string {
   if (!e) return 'Ei';
   const eltern = `${stand.drachen[e.mutter]?.rufname ?? '?'} × ${stand.drachen[e.vater]?.rufname ?? '?'}`;
   if (e.zustand === 'nest') return `Ei von ${eltern} im Nest, schlüpft ${wochen((e.schlupfWoche ?? stand.woche) - stand.woche)}`;
-  return `Ungebrütetes Ei von ${eltern}, geht ${wochen(e.gelegt + BRUT.lagerWochen - stand.woche - 1)} an einen Halter`;
+  return `Ungebrütetes Ei von ${eltern}, geht ${wochen(e.gelegt + BRUT.lagerWochen - stand.woche - 1)} an ${halterFuerEi(stand, eiId).name}`;
 }
 
 export function aufbauenBruthaus(k: RaumKontext, v: Variante): Szene {

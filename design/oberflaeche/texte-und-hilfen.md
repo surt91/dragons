@@ -118,9 +118,9 @@ Ein Wort je Sache. Die Spalte „Erklärung“ ist zugleich der Ausgangstext fü
 | Zuchtziel | Ein Merkmal des Standards, das sich erzüchten lässt. |
 | Grundton | Die Grundfarbe eines Drachen. Mischerbige Tiere liegen zwischen den Farben ihrer Eltern. |
 | Träger | Ein Drache, der eine Anlage verdeckt weitergibt, ohne sie selbst zu zeigen. |
-| Halter | Nimmt ein Ei oder einen Drachen aus deiner Zucht auf und schreibt dir. |
+| Halter | Leute aus dem Dorf und der Gegend, die ein Ei oder einen Drachen aus deiner Zucht aufnehmen. Sie schreiben dir, wie es dem Tier geht. |
 | Schlupfbrief | Nachricht eines Halters mit Bild: Aus deinem Ei ist ein Drache geschlüpft. |
-| Zuchtbuch | Deine Linie in einem Buch. Zwölf Tiere bei Haltern kannst du eintragen; sie zählen für Farbschläge und stehen für Rückdeckungen bereit. |
+| Zuchtbuch | Deine Linie in einem Buch. Auch ein Tier bei einem Halter trägt dein Erbgut weiter. Zwölf von ihnen kannst du eintragen; sie zählen für Farbschläge und kommen zur Rückdeckung. |
 | Rückdeckung | Ein eingetragenes Männchen aus deiner Zucht deckt ein Weibchen in deinem Stall. Höchstens zweimal im Jahr. |
 | Deckrüde | Ein fremdes Männchen aus dem Katalog des Verbands. Es bringt neues Blut gegen eine Gebühr. |
 | Inzucht | Entsteht, wenn verwandte Drachen Nachwuchs haben. Viel Inzucht schwächt die Jungen. |

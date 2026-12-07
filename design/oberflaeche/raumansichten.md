@@ -45,7 +45,7 @@ Entschieden vom Auftraggeber am 2026-11-11 nach der [Konzept-Überarbeitung](../
   - alle Positionen sind Bühnenkoordinaten
 - **Leiste unten:**
   - Zurück und Schnellnavigation zu den Gebäuden
-  - **Statuszeile**, die beim Überfahren benennt, was ein Klick tut
+  - **Statuszeile**, die beim Überfahren benennt, was ein Klick tut. Einen Raumgruß gibt es nicht (Auftraggeber 2026-12-06); sonst zeigt sie nur, was gerade etwas sagt: Sperrgrund von „Weiter“, Meldung des Raums (Schonung, unterwegs), die offenen Entscheidungen des letzten Halts (das Fähnchen daneben ist nur noch Zeichen mit Zahl, Taste A) oder den nächsten Anlass aus dem Kern („Erntefest in 2 Wochen“). Ein Klick darauf führt dorthin.
   - Gold, Datum und Jahreszeit
   - Postsymbol mit Zahl der ungelesenen Briefe
   - Knopf „Weiter“ (dieselbe Funktion wie der Wandkalender): Die Zeit läuft bis zum nächsten Halt ([ADR 0013](../entscheidungen/0013-zeit-im-fluss-saisonkalender-und-halte.md)). Daneben bleibt der Einzelschritt um eine Woche.

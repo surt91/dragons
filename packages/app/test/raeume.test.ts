@@ -543,10 +543,6 @@ describe('Szenen aus dem Spielstand', () => {
       // Beim Betreten steht der alte Raum im Ausschnitt
       expect(v.blickStart, v.id).toBe(800);
     }
-    // kein eigener Indikator (Auftraggeber 2026-11-15): Statuszeile wie ohne Ausbau
-    const arm = szeneFuer('kontor', { ...start, gestuet: { ...start.gestuet, geld: 0 } });
-    const voll = szeneFuer('kontor', reich(start));
-    expect(voll.gruss).toBe(arm.gruss);
   });
 
   it('Kontor: Arbeitswand statt Schrank – die dringendsten Zettel an der gemalten Pinnwand, Aktenschrank; keine Trophäen (ADR 0030)', () => {
@@ -671,7 +667,7 @@ describe('Szenen aus dem Spielstand', () => {
     const drachen = objekteArt(sz, 'drache');
     expect(drachen).toHaveLength(ankerReihe(HAENDLERHOF, 'platz').length);
     expect(drachen.find((d) => d.anker === 'platz-1')?.id).toBe('angebot-A5');
-    expect(sz.gruss).toMatch(/5 Drachen im Angebot, einer wartet in der Scheune/);
+    expect(sz.meldung).toBeUndefined();
   });
 
   it('Bruthaus: gemaltes Feuer in drei Stärken mit Einzelbildern, Thermometer mit gemalter Säule', () => {

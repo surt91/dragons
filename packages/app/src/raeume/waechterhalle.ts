@@ -88,14 +88,8 @@ export function aufbauenWaechterhalle(k: RaumKontext, v: Variante): Szene {
     hotspot: { text: 'Zurück ins Trophäenzimmer', aktion: zumRaum('trophaeenzimmer'), zeiger: 'gehen' },
   });
 
-  const anzahlBann = bannInTruhe.length;
-  const gruss = ruht
-    ? 'Grauschwinge hat Ruhe gefunden. Alle sieben gelösten Bannstücke wachen vor seinem Gebein.'
-    : anzahlBann > 0
-      ? `${anzahlBann} von 7 Bannstücken auf den Sockeln. Löse sie an der Werkbank im Labor.`
-      : 'Sieben leere Steinsockel warten auf die Bannstücke des Fahlen.';
 
-  return { ...grundSzene('waechterhalle', v, s, 'Halle des Wächters', gruss), objekte, flaechen, schilder: [] };
+  return { ...grundSzene('waechterhalle', v, s, 'Halle des Wächters'), objekte, flaechen, schilder: [] };
 }
 
 export const WAECHTERHALLE_RAUM: RaumDef = {

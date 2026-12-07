@@ -226,7 +226,7 @@ export function aufbauenBruthaus(k: RaumKontext, v: Variante): Szene {
 
   const info = gebaeudeInfo(s, 'bruthaus');
   return {
-    ...grundSzene('bruthaus', v, s, `${info.stufenName} · ${t} °C`, 'Klicke auf ein Ei, Thermometer oder Paarungsbuch.'),
+    ...grundSzene('bruthaus', v, s, `${info.stufenName} · ${t} °C`),
     objekte, flaechen, schilder,
   };
 }

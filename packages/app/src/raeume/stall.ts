@@ -262,8 +262,7 @@ export function aufbauenStall(k: RaumKontext, v: Variante): Szene {
   const info = gebaeudeInfo(s, 'stall');
   const not = u.notunterbringung.length ? ` · ${u.notunterbringung.length} in Notunterbringung` : '';
   return {
-    ...grundSzene('stall', v, s, `${info.stufenName} · ${u.boxen.filter(Boolean).length} von ${info.kapazitaet} Boxen belegt${not}`,
-      'Klicke auf einen Drachen, Trog oder die Tafel.'),
+    ...grundSzene('stall', v, s, `${info.stufenName} · ${u.boxen.filter(Boolean).length} von ${info.kapazitaet} Boxen belegt${not}`),
     objekte, flaechen, schilder,
   };
 }

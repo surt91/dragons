@@ -94,8 +94,7 @@ export function aufbauenTrainingsplatz(k: RaumKontext, v: Variante): Szene {
   flaechen.push({ id: 'ausgang', punkte: flaeche(v, 'ausgang'), hotspot: { text: 'Hinaus zur Übersicht', aktion: zumRaum('hof'), zeiger: 'gehen' } });
 
   const titel = gebaut ? `Trainingsplatz · ${anzahl(gebaut, 'Anlage', 'Anlagen')}` : 'Trainingsplatz';
-  const gruss = gebaut ? 'Klicke auf eine Anlage, einen Coach oder die Tafel.' : 'Noch keine Anlage gebaut. Die Baupläne liegen im Kontor.';
-  return { ...grundSzene('trainingsplatz', v, s, titel, gruss), objekte, flaechen, schilder };
+  return { ...grundSzene('trainingsplatz', v, s, titel), objekte, flaechen, schilder };
 }
 
 export const TRAININGSPLATZ_RAUM: RaumDef = {

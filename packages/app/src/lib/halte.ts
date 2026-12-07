@@ -6,7 +6,8 @@
  * kein weiterer eigener Drache mehr genannt werden kann und kein selbst geführter Start mehr auf das Minispiel wartet
  * (`festtagErledigt`).
  */
-import { type Halt, type HaltEintrag, type Spielstand, festtag, haltInfo, nennungen, offenerSelbstStart, rivalenGestuet } from '@drachen/kern';
+import { type Halt, type HaltEintrag, type NaechsterAnlass, type Spielstand, festtag, haltInfo, naechsterAnlass, nennungen, offenerSelbstStart, rivalenGestuet } from '@drachen/kern';
+import { anzahl } from './texte.ts';
 import type { FensterAuftrag, RaumId } from './fenster.ts';
 
 /** Ziel eines Halts: Raum (mit Parameter) und bzw. oder Fenster, dazu die Beschriftung des Knopfs. */
@@ -104,6 +105,44 @@ export function rueckfragen(stand: Spielstand): Rueckfrage[] {
     }
   }
   return liste;
+}
+
+/** Der nächste Anlass, wie ihn die Statuszeile zeigt, und wohin ein Klick führt. */
+export interface LeistenAnlass {
+  readonly text: string;
+  readonly ziel: HaltZiel;
+}
+
+function anlassText(a: NaechsterAnlass): string {
+  switch (a.art) {
+    case 'festtag':
+      return a.inWochen === 0 ? `Diese Woche: ${a.name}` : a.inWochen === 1 ? `${a.name} nächste Woche` : `${a.name} in ${anzahl(a.inWochen, 'Woche', 'Wochen')}`;
+    default:
+      return a.art satisfies never;
+  }
+}
+
+function anlassZiel(a: NaechsterAnlass): HaltZiel {
+  switch (a.art) {
+    case 'festtag': return { raum: 'stadt', fenster: { art: 'anschlagbrett' }, knopf: 'Zum Anschlagbrett' };
+    default: return a.art satisfies never;
+  }
+}
+
+/** Text der offenen Entscheidungen für Statuszeile und Fähnchen der Leiste. */
+export function offenText(stand: Spielstand, offen: readonly Halt[]): string {
+  return `Noch offen: ${offen.map((h) => haltKurz(stand, h)).join(', ')}`;
+}
+
+/**
+ * Was die Statuszeile zeigt, wenn sie sonst nichts zu sagen hat (Auftraggeber 2026-12-07): die offenen Entscheidungen
+ * des letzten Halts (ein Klick öffnet sie wie das Fähnchen), sonst den nächsten Anlass aus dem Kern.
+ */
+export function leistenAnlass(stand: Spielstand): LeistenAnlass {
+  const offen = offeneHalte(stand);
+  if (offen.length > 0) return { text: offenText(stand, offen), ziel: { fenster: { art: 'halt' }, knopf: 'Offene Entscheidungen' } };
+  const a = naechsterAnlass(stand);
+  return { text: anlassText(a), ziel: anlassZiel(a) };
 }
 
 /** Kurzer Text eines Halts für die Leiste (ohne Satzende, höchstens etwa 40 Zeichen). */

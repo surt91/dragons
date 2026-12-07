@@ -184,7 +184,7 @@ export function aufbauenKontor(k: RaumKontext, v: Variante): Szene {
   // Ein bezahlbarer Ausbau zeigt sich nur still am aufgerollten Plan auf dem Bautisch (Auftraggeber 2026-11-15: kein
   // eigener Indikator)
   return {
-    ...grundSzene('kontor', v, s, `Kontor · ${info.stufenName}`, 'Klicke auf Post, Bücher, Karte oder Bautisch.'),
+    ...grundSzene('kontor', v, s, `Kontor · ${info.stufenName}`),
     objekte, flaechen, schilder,
   };
 }

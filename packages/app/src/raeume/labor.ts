@@ -165,8 +165,7 @@ export function aufbauenLabor(k: RaumKontext, v: Variante): Szene {
   flaechen.push({ id: 'ausgang', punkte: flaeche(v, 'ausgang'), hotspot: { text: 'Hinaus zur Übersicht', aktion: zumRaum('hof'), zeiger: 'gehen' } });
 
   return {
-    ...grundSzene('labor', v, s, `${info.stufenName} · ${belegt} von ${info.kapazitaet} Stellplätzen`,
-      'Klicke auf ein Gerät oder einen freien Stellplatz.'),
+    ...grundSzene('labor', v, s, `${info.stufenName} · ${belegt} von ${info.kapazitaet} Stellplätzen`),
     objekte, flaechen, schilder,
   };
 }

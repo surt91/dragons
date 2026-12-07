@@ -3,6 +3,9 @@
   Entscheidungen des letzten Halts), Gold, Datum und Jahreszeit, besondere Tage der Jahreszeit (Plan der Jahreszeit),
   Post mit Zahl der ungelesenen Briefe, „Weiter“ (bis zum nächsten Halt) und „Nur eine Woche“, Hotspots zeigen (H), Menü.
   Geht „Weiter“ gerade nicht, sagt die Statuszeile warum; ein Klick führt dann zum Grund (dem laufenden Ausflug).
+  Die Statuszeile zeigt nur, was gerade etwas sagt (Überfahrenes, Sperrgrund, Meldung des Raums); sonst die offenen
+  Entscheidungen (in Worten; das Fähnchen daneben bleibt als kurzer Knopf mit Zahl und Taste A) oder den nächsten Anlass
+  aus dem Kern („Erntefest in 2 Wochen“). Ein Klick führt dorthin.
 -->
 <script lang="ts">
   import { besondereTage, kalender } from '@drachen/kern';
@@ -10,7 +13,7 @@
   import { RAEUME, sichtbareNavigation } from '../raeume/index.ts';
   import type { Szene } from '../raeume/typen.ts';
   import type { RaumId } from '../lib/fenster.ts';
-  import { haltKurz, offeneHalte } from '../lib/halte.ts';
+  import { leistenAnlass, offenText, offeneHalte } from '../lib/halte.ts';
   import { oberflaeche } from '../lib/oberflaeche.svelte.ts';
   import { spiel } from '../lib/spiel.svelte.ts';
   import { jahreszeitName } from '../lib/texte.ts';
@@ -29,12 +32,13 @@
   const offen = $derived(offeneHalte(s));
   const ungelesen = $derived(oberflaeche.ungelesen);
   const weiterGrund = $derived(oberflaeche.weiterGrund);
-  const status = $derived(oberflaeche.status ?? (weiterGrund ? `„Weiter“ geht gerade nicht: ${weiterGrund}` : szene?.gruss ?? ''));
+  const status = $derived(oberflaeche.status ?? (weiterGrund ? `„Weiter“ geht gerade nicht: ${weiterGrund}` : szene?.meldung ?? null));
+  const anlass = $derived(status === null ? leistenAnlass(s) : null);
   const SYMBOL = { fruehling: '❀', sommer: '☀', herbst: '❦', winter: '❄' } as const;
   const gold = (n: number) => Math.round(n).toLocaleString('de-DE');
   const tageText = $derived(`Besondere Tage: noch ${tage.uebrig}, bis Woche ${kalender(tage.letzteWoche).wocheImJahr}`);
   const rauten = $derived(Array.from({ length: tage.gesamt }, (_, i) => i));
-  const haltText = $derived(offen.length ? `Noch offen: ${offen.map((h) => haltKurz(s, h)).join(', ')}` : '');
+  const haltText = $derived(offen.length ? offenText(s, offen) : '');
   const hervorgehoben = $derived(szene ? RAEUME[szene.raum].leistenEintrag : null);
   const zeige = (text: string) => () => (oberflaeche.status = text);
   const verstecke = () => (oberflaeche.status = null);
@@ -68,7 +72,13 @@
     {/each}
   </nav>
 
-  <div class="statuszeile" data-statuszeile aria-hidden="true"><span>{status}</span></div>
+  {#if anlass}
+    <button type="button" class="statuszeile anlass-knopf" class:offen={offen.length > 0} data-statuszeile data-statuszeile-anlass title="{anlass.text} – {anlass.ziel.knopf}" onclick={() => oberflaeche.gehe(anlass.ziel)}>
+      <span>{anlass.text}</span>
+    </button>
+  {:else}
+    <div class="statuszeile" data-statuszeile aria-hidden="true"><span>{status ?? ''}</span></div>
+  {/if}
 
   <div class="leiste-gruppe">
     {#if offen.length > 0}
@@ -83,7 +93,7 @@
         onblur={verstecke}
         onclick={() => oberflaeche.oeffne({ art: 'halt' })}
       >
-        <span aria-hidden="true">⚑</span><span class="halt-text">{haltKurz(s, offen[0]!)}</span>
+        <span aria-hidden="true">⚑</span>
         <span class="unsichtbar">{haltText}</span>
         {#if offen.length > 1}<span class="zahl" aria-hidden="true">{offen.length}</span>{/if}
       </button>
@@ -185,14 +195,17 @@
     min-width: 2.4rem;
     padding: 0 0.3rem;
   }
+  /* Offene Entscheidungen bzw. nächster Anlass in der Statuszeile: anklickbar wie ein Leistenknopf */
+  .anlass-knopf {
+    font-family: inherit;
+    cursor: var(--zeiger-benutzen);
+  }
+  .anlass-knopf.offen {
+    color: var(--rote-tinte);
+  }
   /* Halt-Hinweis: Fähnchen in roter Tinte auf dem Etikett */
   .halt-hinweis {
-    max-width: 15rem;
     color: var(--rote-tinte);
     font: italic 600 1rem/1 var(--schrift-text);
-  }
-  .halt-text {
-    overflow: hidden;
-    text-overflow: ellipsis;
   }
 </style>

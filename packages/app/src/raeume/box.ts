@@ -46,13 +46,13 @@ export function aufbauenBox(k: RaumKontext, v: Variante): Szene {
   const ausgangText = zurueck === 'hof' ? 'Zurück zur Übersicht' : zurueck === 'bruthaus' ? 'Zurück ins Bruthaus' : 'Zurück in den Stall';
   flaechen.push({ id: 'ausgang', punkte: flaeche(v, 'ausgang'), hotspot: { text: ausgangText, aktion: zumRaum(zurueck), zeiger: 'gehen' } });
   if (!d) {
-    return { ...grundSzene('box', v, s, 'Boxansicht', 'Dieser Drache lebt nicht mehr hier.'), objekte, flaechen, schilder };
+    return { ...grundSzene('box', v, s, 'Boxansicht'), meldung: 'Dieser Drache lebt nicht mehr hier.', objekte, flaechen, schilder };
   }
   const name = kurzname(d);
   const fort = unterwegs(s).find((x) => x.drachenId === d.id);
   if (fort) {
     // Auf Expedition: Die Box steht leer, bis er zurück ist
-    return { ...grundSzene('box', v, s, `Box von ${name}`, `${name} ist unterwegs: ${fort.name}. ${fort.zurueckText}`), objekte, flaechen, schilder };
+    return { ...grundSzene('box', v, s, `Box von ${name}`), meldung: `${name} ist unterwegs: ${fort.name}. ${fort.zurueckText}`, objekte, flaechen, schilder };
   }
   const eigen = d.status === 'stall' || d.status === 'ruhestand';
   const ort = v.id === 'box-stall' ? 'box' : v.id === 'box-nest' ? 'nest' : 'wiese';
@@ -167,7 +167,7 @@ export function aufbauenBox(k: RaumKontext, v: Variante): Szene {
   const ehre = ehrentitel(s, d.id)[0];
   const titel = d.benannt ? (ehre ? `${d.name}, ${ehre}` : d.name) : name;
   return {
-    ...grundSzene('box', v, s, titel, schonung ?? `${name}, ${stimmungName(d)} – klicke auf Bürste, Ball oder Sattel.`),
+    ...grundSzene('box', v, s, titel), ...(schonung ? { meldung: schonung } : {}),
     objekte, flaechen, schilder,
   };
 }

@@ -288,14 +288,7 @@ export function aufbauenTrophaeenzimmer(k: RaumKontext, v: Variante): Szene {
   });
   flaechen.push({ id: 'tuer', punkte: flaeche(v, 'tuer'), hotspot: { text: 'Tür – zurück ins Kontor', aktion: zumRaum('kontor'), zeiger: 'gehen' } });
 
-  const ausgestellt = z.pokalschrank.stuecke.length + z.vitrine.stuecke.length
-    + z.ehrenplaetze.filter((x) => x !== null).length
-    + z.wandplaetze.filter((x) => x !== null).length;
-  // Der Titel bleibt gleich: Ändert er sich, stellt die Bühne den Blick neu ein (Raumwechsel) – hier nach jedem Umstellen.
-  const gruss = ausgestellt > 0 || z.truhe.length > 0
-    ? `${anzahl(ausgestellt, 'Stück', 'Stücke')} ausgestellt. Klicke auf ein Stück für seine Geschichte.`
-    : 'Noch leer. Was du im Spiel gewinnst und findest, kommt hierher.';
-  return { ...grundSzene('trophaeenzimmer', v, s, 'Trophäenzimmer', gruss), objekte, flaechen, schilder: [] };
+  return { ...grundSzene('trophaeenzimmer', v, s, 'Trophäenzimmer'), objekte, flaechen, schilder: [] };
 }
 
 export const TROPHAEENZIMMER_RAUM: RaumDef = {

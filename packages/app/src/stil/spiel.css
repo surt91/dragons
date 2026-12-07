@@ -707,22 +707,16 @@ body.spiel-aktiv {
   color: var(--tinte-leise);
 }
 /* Was weicht, wenn die Leiste zu voll wird (EB Garamond und IM Fell English sind breiter als die alte Schrift):
-   1. Ortsnamen der Schnellnavigation, 2. Text des Halt-Hinweises (das Zeichen bleibt), 3. die zweite Zeile des
-   Datums; zuletzt bricht die Leiste um, die Statuszeile steht dann oben. Mit großer Schrift greift jede Stufe früher. */
+   1. Ortsnamen der Schnellnavigation, 2. die zweite Zeile des Datums; zuletzt bricht die Leiste um, die Statuszeile
+   steht dann oben. Mit großer Schrift greift jede Stufe früher. */
 @media (max-width: 1950px) {
   .spielleiste .nav-text { display: none; }
-}
-@media (max-width: 1600px) {
-  .spielleiste .halt-text { display: none; }
 }
 @media (max-width: 1180px) {
   .spielleiste .leiste-feld.zweizeilig small { display: none; }
 }
 @media (max-width: 2300px) {
   :root[data-schrift='gross'] .spielleiste .nav-text { display: none; }
-}
-@media (max-width: 1900px) {
-  :root[data-schrift='gross'] .spielleiste .halt-text { display: none; }
 }
 @media (max-width: 1400px) {
   :root:not([data-schrift='gross']) .spielleiste .statuszeile {

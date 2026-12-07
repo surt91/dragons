@@ -6,12 +6,12 @@
  * Tiere seltener Arten (Lindwurm, Himmelsdrache; `SPIEL_ART[art].verbreitung`) stehen vorn auf den ersten Plätzen. Bringt die Händlerin
  * mehr Tiere, als Plätze im Gehege sind, warten die übrigen in der Scheune; das Fenster zeigt alle.
  */
-import { type Angebot, MARKT, aussehenVon } from '@drachen/kern';
+import { type Angebot, aussehenVon } from '@drachen/kern';
 import { seltenZuerst } from '../lib/zucht.ts';
 import { MENSCH_IN_DRACHENRAEUMEN } from './drachenmassstab.ts';
 import { fenster, zumRaum } from '../lib/fenster.ts';
 import { HAENDLERHOF } from './daten/haendlerhof.ts';
-import { anker, ankerReihe, anzahl, artVon, flaeche, gold, grundSzene, massstabFuer, requisite } from './hilfen.ts';
+import { anker, ankerReihe, artVon, flaeche, gold, grundSzene, massstabFuer, requisite } from './hilfen.ts';
 import type { Flaeche, Objekt, RaumDef, RaumKontext, Schild, Szene, Variante } from './typen.ts';
 
 export function aufbauenHaendlerhof(k: RaumKontext, v: Variante): Szene {
@@ -45,12 +45,7 @@ export function aufbauenHaendlerhof(k: RaumKontext, v: Variante): Szene {
   flaechen.push({ id: 'scheune', punkte: flaeche(v, 'scheune'), hotspot: { text: 'Scheune – Drachen verkaufen', aktion: haendler, zeiger: 'sprechen' } });
   flaechen.push({ id: 'ausgang', punkte: flaeche(v, 'ausgang'), hotspot: { text: 'Zurück auf den Markt', aktion: zumRaum('stadt'), zeiger: 'gehen' } });
 
-  const neu = Math.max(1, MARKT.auffrischenAlleWochen - (s.woche - s.markt.aufgefrischt));
-  const inScheune = s.markt.angebot.length - gehege.length;
-  const gruss = !s.markt.angebot.length ? `Das Gehege ist leer, neue Drachen in ${anzahl(neu, 'Woche', 'Wochen')}.`
-    : inScheune > 0 ? `${anzahl(s.markt.angebot.length, 'Drache', 'Drachen')} im Angebot, ${inScheune === 1 ? 'einer wartet' : `${inScheune} warten`} in der Scheune – frag Rieke.`
-      : `${anzahl(s.markt.angebot.length, 'Drache', 'Drachen')} im Angebot – klicke auf einen Drachen.`;
-  return { ...grundSzene('haendlerhof', v, s, 'Händlerhof · Drachenhändlerin Rieke', gruss), objekte, flaechen, schilder };
+  return { ...grundSzene('haendlerhof', v, s, 'Händlerhof · Drachenhändlerin Rieke'), objekte, flaechen, schilder };
 }
 
 /** Angebote im Gehege: Tiere seltener Arten zuerst (vorn auf dem ersten Platz), sonst in der Reihenfolge des Angebots. */

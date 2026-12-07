@@ -220,7 +220,7 @@ describe('Vorführstand kampf', () => {
       ...stall.schilder.map((x) => x.klein ?? ''),
     ];
     expect(schildTexte.some((t) => t.startsWith('geschont'))).toBe(true);
-    expect(box.gruss).toBe(schonungsGrund(s, geschont.id));
+    expect(box.meldung).toBe(schonungsGrund(s, geschont.id));
   });
 });
 

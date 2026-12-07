@@ -17,7 +17,7 @@ import { klang } from './klang.ts';
 class Oberflaeche {
   /** Offene Fenster, oberstes zuletzt. */
   fenster = $state.raw<FensterAuftrag[]>([]);
-  /** Text der Statuszeile beim Überfahren bzw. Fokussieren; `null` = Gruß des Raums. */
+  /** Text der Statuszeile beim Überfahren bzw. Fokussieren; `null` = Meldung des Raums bzw. nächster Anlass. */
   status = $state<string | null>(null);
   /** Alle Hotspots hervorheben (Taste H). */
   hotspotsZeigen = $state(false);

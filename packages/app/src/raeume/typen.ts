@@ -381,8 +381,8 @@ export interface Schild {
 export interface Szene {
   readonly raum: RaumId;
   readonly titel: string;
-  /** Statuszeile, solange nichts überfahren wird. */
-  readonly gruss: string;
+  /** Was der Raum gerade zu melden hat (Schonung, unterwegs); steht in der Statuszeile, solange nichts überfahren wird. */
+  readonly meldung?: string;
   readonly variante: Variante;
   readonly hintergrund: HintergrundBild;
   readonly breite: number;

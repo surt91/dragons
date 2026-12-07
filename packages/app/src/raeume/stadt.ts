@@ -137,7 +137,7 @@ export function aufbauenStadt(k: RaumKontext, v: Variante): Szene {
   flaechen.push({ id: 'weg', punkte: flaeche(v, 'weg'), hotspot: { text: 'Zurück zum Gestüt', aktion: zumRaum('hof'), zeiger: 'gehen' } });
 
   return {
-    ...grundSzene('stadt', v, s, 'Stadt · Markt', 'Klicke auf einen Stand oder das Anschlagbrett.'),
+    ...grundSzene('stadt', v, s, 'Stadt · Markt'),
     objekte, flaechen, schilder,
   };
 }

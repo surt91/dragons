@@ -54,10 +54,10 @@ export function ankerRechteck(a: Anker, b: number, h: number): Polygon {
   return rechteck(a.x - b / 2, a.y - h, a.x + b / 2, a.y + 6);
 }
 
-export function grundSzene(raum: RaumId, v: Variante, stand: Spielstand, titel: string, gruss: string): Omit<Szene, 'objekte' | 'flaechen' | 'schilder'> {
+export function grundSzene(raum: RaumId, v: Variante, stand: Spielstand, titel: string): Omit<Szene, 'objekte' | 'flaechen' | 'schilder'> {
   const j = jahreszeitVon(stand);
   return {
-    raum, titel, gruss, variante: v, hintergrund: hintergrundFuer(v, j), breite: v.breite, masken: v.masken,
+    raum, titel, variante: v, hintergrund: hintergrundFuer(v, j), breite: v.breite, masken: v.masken,
     ...(v.licht ? { licht: v.licht } : {}), winter: j === 'winter', ...(v.platzhalter ? { platzhalter: v.platzhalter } : {}),
   };
 }

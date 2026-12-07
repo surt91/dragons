@@ -126,7 +126,7 @@ export function aufbauenHof(k: RaumKontext, v: Variante): Szene {
   flaechen.push({ id: 'tor', punkte: flaeche(v, 'tor'), hotspot: { text: 'Zur Stadt', aktion: zumRaum('stadt'), zeiger: 'gehen' } });
 
   return {
-    ...grundSzene('hof', v, s, `Gestüt ${s.gestuet.name}`, 'Klicke auf ein Gebäude, um hineinzugehen.'),
+    ...grundSzene('hof', v, s, `Gestüt ${s.gestuet.name}`),
     objekte, flaechen, schilder: [],
   };
 }

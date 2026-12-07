@@ -3,7 +3,7 @@ import {
   type Spielstand, bereiteStartVor, bestaetigeZuwendung, eigeneDrachen, festtagInWoche, haltInfo, kalender, neuesSpiel,
   nennungen, pruefeStart, weiter, werteStartAus,
 } from '@drachen/kern';
-import { haltKurz, haltZiel, istOffen, offeneHalte, rueckfragen } from '../src/lib/halte.ts';
+import { haltKurz, haltZiel, istOffen, leistenAnlass, offeneHalte, rueckfragen } from '../src/lib/halte.ts';
 import { RAUM_IDS, fensterAusText, wegklickbar } from '../src/lib/fenster.ts';
 import { DEMOS } from '../src/lib/demo.ts';
 
@@ -56,11 +56,18 @@ describe('Halte in der Oberfläche', () => {
       const festHalt = haltInfo(s).halte.find((h) => h.art === 'festtag');
       if (festHalt) {
         expect(istOffen(festHalt)).toBe(true);
+        // Offene Entscheidungen gehen dem nächsten Anlass vor; ein Klick öffnet sie wie das Fähnchen.
+        expect(leistenAnlass(s)).toMatchObject({ text: expect.stringMatching(/^Noch offen: .*Festtag/), ziel: { fenster: { art: 'halt' } } });
         expect(rueckfragen(s).some((r) => r.halt.art === 'festtag')).toBe(true);
         s = festtagSpielen(s);
         festtage++;
         expect(nennungen(s, festHalt.festtagId!).starts.length).toBeGreaterThan(0);
         expect(istOffen(haltInfo(s).halte.find((h) => h.art === 'festtag')!)).toBe(false);
+        if (offeneHalte(s).length === 0) expect(leistenAnlass(s).text).toBe(`Diese Woche: ${festtagInWoche(s.woche)!.name}`);
+      } else if (offeneHalte(s).length === 0) {
+        const anlass = leistenAnlass(s);
+        expect(anlass.text).toMatch(/ (nächste Woche|in \d+ Wochen)$/);
+        expect(anlass.ziel.fenster?.art).toBe('anschlagbrett');
       }
       s = bestaetigeZuwendung(s);
     }

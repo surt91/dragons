@@ -3,7 +3,7 @@
 - Status: angenommen (Entscheidung des Auftraggebers am 2026-12-06); Stellwerte und Bilder vorläufig, abzunehmen
 - Datum: 2026-12-06
 - Ändert / ergänzt: [ADR 0017](0017-lindwurm-als-vierte-art.md) (Bodenrennen), [ADR 0021](0021-anschauliche-wertung.md) (direkte Rennzeit-Wertung), [ADR 0022](0022-trainingsplatz-und-meistertechniken.md) (Meistertechniken), [ADR 0042](0042-echtes-rennen-im-feld.md) (Feldrennen zur Rennmeisterschaft)
-- Grundlage: [Taskliste Abnahme 1.0](../taskliste-abnahme-1-0.md), Task I2
+- Grundlage: Taskliste Abnahme 1.0 (erledigt und gelöscht 2026-12-07), Task I2
 - Betrifft: [Wettbewerbe](../systeme/wettbewerbe.md), [Beobachtungen](../beobachtungen/wettbewerbe.md)
 
 ## Kontext

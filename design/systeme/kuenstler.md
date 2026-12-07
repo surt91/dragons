@@ -4,13 +4,13 @@ Status: Entwurf · Grundsatzentscheidung: [ADR 0010](../entscheidungen/0010-kuen
 
 ## Idee
 
-Wer einen eigenen ComfyUI-Server betreibt und in den Einstellungen einträgt, bekommt Besuch: Eine **Malerin** zieht ins Gestüt und richtet sich ein **Atelier** ein. Es erscheint als kleines Gebäude auf der Gestütsübersicht. Bei ihr gibt man Bilder in Auftrag, die zur Laufzeit erzeugt werden:
+Wer einen eigenen ComfyUI-Server betreibt und in den Einstellungen einträgt, bekommt Besuch: Eine **Malerin** zieht ins Gestüt und richtet sich ein **Atelier** ein. Es ist ein Haus in der Stadt neben Krämer Kaspar, mit Hotspot zum Atelier-Fenster; der Menüeintrag „Atelier der Malerin“ bleibt als Abkürzung (Auftraggeber 2026-12-04). Bei ihr gibt man Bilder in Auftrag, die zur Laufzeit erzeugt werden:
 - Porträts der eigenen Drachen
 - schönere Ansichten der Drachen in den Räumen
 - Erinnerungsbilder
 - neu dekorierte Räume und Gebäude nach eigenen Wünschen
 
-Ohne Server ist das Spiel vollständig: Dann gibt es kein Atelier, und alle Bilder kommen wie gewohnt aus dem Renderer und der mitgelieferten Bibliothek.
+Ohne Server ist das Spiel vollständig: Dann ist die Malerin „Auf Reisen“, und alle Bilder kommen wie gewohnt aus dem Renderer und der mitgelieferten Bibliothek.
 
 ## Grundsätze
 
@@ -26,7 +26,7 @@ Ohne Server ist das Spiel vollständig: Dann gibt es kein Atelier, und alle Bild
 
 - Eine Figur mit Porträt und Persönlichkeit, etwa eine Wandermalerin, die von Gestüt zu Gestüt zieht.
 - Sie kommentiert Aufträge in Briefen und Gesprächen.
-- Ist der Server nicht erreichbar, hängt am Atelier ein Schild „Auf Reisen“. Offene Aufträge warten, vorhandene Bilder bleiben.
+- Ist der Server nicht erreichbar oder nicht eingerichtet, hängt am Atelier ein Schild „Auf Reisen“ (Haus und Fenster zeigen die Tür mit dem Schild). Offene Aufträge warten, vorhandene Bilder bleiben.
 - Ihr **Atelier** zeigt die fertigen Bilder an der Wand und die laufenden Aufträge auf der Staffelei. Wie jedes Gebäude hat es Ausbaustufen: Dachkammer → Atelier → Galerie. Höhere Stufen erlauben mehr gleichzeitige Aufträge.
 
 ## Aufträge

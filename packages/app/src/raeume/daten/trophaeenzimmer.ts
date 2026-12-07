@@ -2,9 +2,9 @@
  * Trophäenzimmer (ADR 0023, ADR 0026) hinter der Tür im Kontor: ein feierlicher Raum als Panorama aus **Abschnitten**
  * gleicher Höhe, die nahtlos aneinander anschließen. Ein Abschnitt ist Daten (Kennung, Breite, Bildschlüssel, seine
  * Möbel und Plätze, Bedingung, unter der es ihn gibt); der Raum reiht die Abschnitte, die es im Spielstand gibt, von
- * links nach rechts aneinander, und die Breite des Panoramas folgt daraus. Ein späterer Anbau (etwa ein Abschnitt für
- * das Skelett eines besiegten Drachen, Idee des Auftraggebers vom 2026-11-17) ist ein neuer Eintrag in `ABSCHNITTE` mit
- * eigener Bedingung; eine neue Möbelart verlangt der Compiler in `moebelEintragen`.
+ * links nach rechts aneinander, und die Breite des Panoramas folgt daraus. Ein Anbau ist ein neuer Eintrag in
+ * `ABSCHNITTE` mit eigener Bedingung (so das Tor zur Halle des Wächters, ADR 0032); eine neue Möbelart verlangt der
+ * Compiler in `moebelEintragen`.
  *
  * Grundzimmer, von links: Eingang (Tür zurück ins Kontor, Pokalschrank), Ehrenhalle (Podeste der Ehrenplätze, darüber
  * das Wandstück), Vitrine, Erinnerungen (Erinnerungswand über dem Schubladenschrank, rechts daneben die Truhe an der

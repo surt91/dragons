@@ -58,9 +58,11 @@ export const AUSFLUG_SZENEN_DRACHE: Readonly<Record<string, SzenenDrache>> = {
   'koehlerin-huette': 'ganz',
   'koehlerin-kaestchen': 'ganz',
   'koehlerin-meiler': 'ganz',
+  'krone-horst': 'ganz',
   'krone-klamm': 'ganz',
   'krone-nebel': 'ganz',
   'krone-steinkreis': 'ganz',
+  'reiter-burghof': 'ganz',
   'reiter-graben': 'ganz',
   'reiter-helm': 'ganz',
   'reiter-keller': 'ganz',
@@ -73,6 +75,7 @@ export const AUSFLUG_SZENEN_DRACHE: Readonly<Record<string, SzenenDrache>> = {
   'horn-geschenk': 'ganz',
   'horn-kessel': 'ganz',
   'horn-pruefung': 'ganz',
+  'horn-scharte-heimweg': 'ganz',
   'horn-windscharte': 'ganz',
   'horn-wolkenwand': 'ganz',
 
@@ -179,7 +182,12 @@ export function ausflugSzeneDrache(szeneId: string): SzenenDrache {
  * Vorläufige Ersatzbilder für neue Szenen, die noch kein eigenes Szenenbild haben (Szene → Szene).
  * Ein Eintrag wird gelöscht, sobald `ausfluege/<szene-id>` im Manifest steht (geprüft in `test/abenteuer.test.ts`).
  */
-export const AUSFLUG_SZENEN_ERSATZBILD: Readonly<Record<string, string>> = {};
+export const AUSFLUG_SZENEN_ERSATZBILD: Readonly<Record<string, string>> = {
+  // Ausklang nach den Proben mitten in einer Kette (K9): vorhandene Bilder des Ziels
+  'horn-scharte-heimweg': 'wolkenkamm-aufstieg',
+  'krone-horst': 'wolkenkamm-horst',
+  'reiter-burghof': 'ruinen-warme-steine',
+};
 
 /**
  * Manifest-Schlüssel des Szenenbilds für eine Ausflugsszene, sonst ihr vorläufiges Ersatzbild, sonst Bild des Ziels,

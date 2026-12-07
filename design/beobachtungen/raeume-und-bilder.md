@@ -6,6 +6,7 @@ Raumbilder im Spiel: Maßstab, Requisiten in situ, Jahreszeiten, Platzhalter. Wi
 
 | Punkt | Quelle | Status | Idee |
 |---|---|---|---|
+| Ausklänge nach den Proben (K9) zeigen vorhandene Bilder des Ziels (`AUSFLUG_SZENEN_ERSATZBILD`): `horn-scharte-heimweg` → `wolkenkamm-aufstieg`, `krone-horst` → `wolkenkamm-horst`, `reiter-burghof` → `ruinen-warme-steine`. Sie passen; eigene Bilder nur, wenn der Auftraggeber sie will | K9, 2026-12-07 | offen | je 1500 × 1000 WebP 🍌: Kesselrand im Abendlicht mit fernem grauem Umriss; alter Horst mit Bernsteintafel, Blick nach Westen übers Wolkenmeer; Burghof mit ausgebreitetem Pergamentplan auf warmen Steinen |
 | Stall: Passt der Stallbursche (244 px ≈ 1,8 m) zu den Drachen, und sollen Stalltüren je Art verschieden hoch sein? Heute folgen die Drachen dem zentralen Maßstab (`raeume/drachenmassstab.ts`: Funkendrache Kopf ≈ 2 m, Glutdrache Auge ≈ 370 px über dem Boden), die Boxenarchitektur ist je Stallstufe einheitlich | Frage Auftraggeber 2026-12-04 | gewollt | *Entscheidung Auftraggeber 2026-12-04: einheitlich lassen.* Begründung: so lassen – Maßstab ist das abgenommene Weltbild, Boxen sind wie im echten Stall einheitlich auf die größte Art gebaut; nur nachbessern, wenn ein Glutdrache oder Wyvern sichtbar nicht durch die Tür passt |
 | Sonnenwiese und Tor liegen als Sprites vor, die App hat dafür keine Logik; Box je Stall-Stufe nur im Export | Pipeline-Bericht | offen | – |
 | Wo Winterbilder fehlen, gleicht nur ein CSS-Filter an | App-Bericht | offen | fehlende Winterfassungen erzeugen |

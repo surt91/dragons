@@ -185,16 +185,23 @@ describe('Vorführstand horn', () => {
     expect(ausflugsProbe(r1.stand, 0)).toMatchObject({ art: 'disziplin', einschaetzung: 'schwer' });
     const r2a = waehleImAusflug(r1.stand, 0, 'allein');
     expect(r2a.ergebnis.probe?.gelungen).toBe(false);
+    // Ausklang am selben Tag (K9), danach endet der Tag
+    expect(r2a.ergebnis.folge?.szeneId).toBe('horn-scharte-heimweg');
+    const r2a2 = waehleImAusflug(r2a.stand, 0);
+    expect(r2a2.ergebnis.folge).toBeNull();
 
     // Tag 2: direkter Einstieg an der Windscharte mit geringerer Schwelle, 2. Versuch gelingt
-    const t2 = geheGeruechtNach(r2a.stand, 'D3', 'wilddrache', 'wolkenkamm');
+    const t2 = geheGeruechtNach(r2a2.stand, 'D3', 'wilddrache', 'wolkenkamm');
     expect(t2.szene.szeneId).toBe('horn-windscharte');
     expect(ausflugsProbe(t2.stand, 0)).toMatchObject({ art: 'disziplin', einschaetzung: 'machbar' });
     const r2b = waehleImAusflug(t2.stand, 0, 'allein');
     expect(r2b.ergebnis.probe?.gelungen).toBe(true);
+    expect(r2b.ergebnis.folge?.szeneId).toBe('horn-scharte-heimweg');
+    const r2b2 = waehleImAusflug(r2b.stand, 1);
+    expect(r2b2.ergebnis.folge).toBeNull();
 
     // Tag 3: Kessel -> Prüfung -> Geschenk am selben Tag über geöffnete Wesenswahlen
-    const t3 = geheGeruechtNach(r2b.stand, 'D3', 'wilddrache', 'wolkenkamm');
+    const t3 = geheGeruechtNach(r2b2.stand, 'D3', 'wilddrache', 'wolkenkamm');
     expect(t3.szene.szeneId).toBe('horn-kessel');
     expect(laufenderAusflug(t3.stand)?.wahl.find((w) => w.index === 2)?.geoeffnet).toBe('Weil Funkel gelassen ist.');
     const r3 = waehleImAusflug(t3.stand, 2);

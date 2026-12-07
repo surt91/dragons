@@ -1719,7 +1719,7 @@ test('Werkbank und Expedition: Rezept fertigen, planen, aufbrechen, Brief von un
 
 /**
  * Horn-Abenteuer (ADR 0032) im Vorführstand `horn`: mit Funkel (D3) vom Gerücht auf dem Wolkenkamm über die
- * Windscharten-Probe (erster Versuch allein misslingt, zweiter gelingt) und die geöffneten Wesenswahlen im Kessel
+ * Windscharten-Probe (erster Versuch allein misslingt, zweiter gelingt; je ein Ausklang am selben Tag, K9) und die geöffneten Wesenswahlen im Kessel
  * und bei der Prüfung bis zum Wilddrachenhorn in Buch, Steckbrief, Wandkarte und Truhe.
  */
 test('Horn-Abenteuer auf dem Wolkenkamm: Gerücht, Probe, geöffnete Wahlen, Beiname, Fundstück', async ({ page }, info) => {
@@ -1765,6 +1765,13 @@ test('Horn-Abenteuer auf dem Wolkenkamm: Gerücht, Probe, geöffnete Wahlen, Bei
     pruefe(await s.klickeSelektor('[data-fensterschicht] [data-wahl-probe="0"] [data-allein]'), 'Windscharte beim ersten Mal allein versuchen');
     pruefe(await s.warteAuf(`!!document.querySelector('[data-fensterschicht] [data-probe-ergebnis="misslungen"]')`, 5000), 'erste Windscharten-Probe misslingt');
     pruefe((await s.zaehle('[data-fensterschicht] [data-nochmal]')) === 1, 'Hinweis auf nächsten Versuch');
+    // Ausklang am selben Tag (K9): Text des Misslingens, danach endet der Tag
+    pruefe(await s.klickeSelektor('[data-fensterschicht] [data-folgeszene]'), 'weiter zum Ausklang');
+    pruefe(await s.warteAufText('Über den Wolken'), 'Ausklang „Über den Wolken“');
+    pruefe(await s.warteAufText('Windschatten'), 'Ausklang nach misslungener Probe');
+    await s.foto('horn-ausklang-misslungen');
+    pruefe(await s.klickeSelektor('[data-fensterschicht] [data-ausflug-wahl] button:has-text("Heimfliegen")'), 'Heimfliegen');
+    pruefe((await s.zaehle('[data-fensterschicht] [data-folgeszene]')) === 0, 'Tag endet nach dem Ausklang');
     await s.schliesseAlles();
   });
 
@@ -1773,6 +1780,10 @@ test('Horn-Abenteuer auf dem Wolkenkamm: Gerücht, Probe, geöffnete Wahlen, Bei
     pruefe(await s.warteAufText('Die Windscharte'), 'wieder an der Windscharte');
     pruefe(await s.klickeSelektor('[data-fensterschicht] [data-wahl-probe="0"] [data-allein]'), 'Windscharte beim zweiten Mal allein versuchen');
     pruefe(await s.warteAuf(`!!document.querySelector('[data-fensterschicht] [data-probe-ergebnis="gelungen"]')`, 5000), 'zweite Windscharten-Probe gelingt');
+    pruefe(await s.klickeSelektor('[data-fensterschicht] [data-folgeszene]'), 'weiter zum Ausklang');
+    pruefe(await s.warteAufText('Rand des Kessels'), 'Ausklang nach gelungener Probe');
+    await s.foto('horn-ausklang-gelungen');
+    pruefe(await s.klickeSelektor('[data-fensterschicht] [data-ausflug-wahl] button:has-text("Noch eine Weile sitzen")'), 'Noch eine Weile sitzen');
     await s.schliesseAlles();
   });
 

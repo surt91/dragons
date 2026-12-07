@@ -2,21 +2,21 @@
 
 Zuerst lesen, wenn eine Sitzung neu einsteigt. Kurz halten nach den Regeln für Arbeitsdokumente in [AGENTS.md](../AGENTS.md#aufbau).
 
-Stand: 2026-12-07. Kern-1.0, Phase 6, die Notizen 10 (Blöcke E, A, B, C, D komplett), Block J (Spielstart) und I3 (Bodenrennen ohne Tore) sind auf `main`, geprüft und gepusht. Seit E1 (ADR 0038) laden Spielstände von vor dem 2026-12-04 nicht mehr; bis 1.0 können Formänderungen Stände erneut ungültig machen.
+Stand: 2026-12-07. Kern-1.0, Phase 6, die Notizen 10, Block J und die Taskliste Abnahme 1.0 (Blöcke F–K) sind auf `main`. Seit E1 (ADR 0038) laden Spielstände von vor dem 2026-12-04 nicht mehr; bis 1.0 können Formänderungen Stände erneut ungültig machen.
 
 ## Gerade in Arbeit
 
-- Taskliste Abnahme 1.0, offene Tasks (H2, H3, K1–K10), Hauptsitzung mit Unteragenten nacheinander; Reihenfolge K1, K2, K5, K3, K4, K9, K10, H3, H2, K6, K7, K8. Erledigte Tasks stehen abgehakt in der Taskliste.
+- *(nichts)*
 
 ## Hier weitermachen
 
-1. **[Taskliste Abnahme 1.0](taskliste-abnahme-1-0.md)**: offen H2, H3 und Block K (vor 1.0): K1 Schwer streichen, K2 Halter in Spielworten, K3 Ranken-Probe, K4 Kampf-Layout, K5 Leiste ohne Gruß, K6 Kampf-Bilder, K9 Abschluss-Stationen nach Proben, K10 Abenteuer-Logik mit Bildern, K7 Aufräumen und K8 Leistung am Ende.
-2. **Spieltest, Sichtprüfung & Abnahme vor 1.0:** offen ist die Liste [Abnahme im Devserver](abnahme-1-0-devserver.md); Titelvorschläge in [Titelideen](titelideen.md).
+1. **Fehlende Bilder** (Wünsche in [Räume und Bilder](beobachtungen/raeume-und-bilder.md)): `glocke-sichtung-ruhe` 🍌, Kulisse der Laternen-Probe 🖥️/🍌 (heute vorläufig Burgkeller), Figur Arenameister Bruno 🍌; optional eigene Bilder der drei Ausklänge (K9).
+2. **Abnahme vor 1.0:** Punkte „zur Abnahme“ in den [Beobachtungen](beobachtungen/README.md) und die Liste [Abnahme im Devserver](abnahme-1-0-devserver.md); Titelvorschläge in [Titelideen](titelideen.md).
 3. **Abschluss:** Befunde umsetzen, Spieltitel & Veröffentlichung klären, danach der **Firefox-Prüflauf** (`./werkzeuge/abschluss.sh --firefox`).
 
 ## Liegt beim Auftraggeber
 
-- **Abnahme vor 1.0:** [Abnahme im Devserver](abnahme-1-0-devserver.md) und die lokale Bildliste `packages/app/screenshots/abnahme-1-0/README.md`.
+- **Abnahme vor 1.0:** [Abnahme im Devserver](abnahme-1-0-devserver.md), die lokale Bildliste `packages/app/screenshots/abnahme-1-0/README.md` (Abschnitt 9 Kampf offen) und die Kontaktbögen `packages/app/screenshots/portraets/` und `…/szenenbilder/`; Entscheidung Ranken-Probe: Schwelle anheben oder Jungtier-Regel ([Wettbewerbe](beobachtungen/wettbewerbe.md)).
 - **Spieltest:** Wertung der Minispiele (vor allem Zielschießen); Punkte 7–12 des Spieltests vom 2026-11-13; Gründungspunkte Normal (25) im Spieltest; Texte der 24 behobenen Abenteuer-Lücken (C5/C7) prüfen ([Spielgefühl und Balancing](beobachtungen/spielgefuehl-und-balancing.md)).
 - Freiwillig: Repo öffentlich stellen und Pages-Quelle „GitHub Actions“; Dependabot.
 

@@ -2,6 +2,7 @@
 
 - Status: angenommen (alle Wahlen unter „Vorläufig, abzunehmen“ vom Auftraggeber am 2026-12-07 abgenommen; was spätere ADRs ändern, gilt dort. Vorher: Umfang vom Auftraggeber am 2026-11-17 angenommen: „wie empfohlen“, nach der Beschreibung „Kampf und Rivalen klingen erstmal gut so“; Tafel, Zahlen, Festtage, Namen und Texte unter „Vorläufig, abzunehmen“ warten auf ihn)
 - Datum: 2026-11-17
+- Geändert durch: [ADR 0033](0033-kampfliga.md), [ADR 0037](0037-mechanik-entschlackung-vor-1-0.md) – was dort entschieden ist, gilt vor diesem ADR
 - Ergänzt: [ADR 0014](0014-ein-selbst-gefuehrter-start-je-veranstaltung.md) (ein selbst geführter Start), [ADR 0021](0021-anschauliche-wertung.md) (direkte Wertung), [ADR 0022](0022-trainingsplatz-und-meistertechniken.md) (Anlage, Coach, Meistertechnik), [ADR 0025](0025-werkbank-und-expeditionen.md) (Abwesenheit über eine Abfrage), [ADR 0027](0027-rivalen-mit-gesichtern.md) (Aushängeschilder)
 - Betrifft: [Wettbewerbe](../systeme/wettbewerbe.md#kampf-arena), [Drachenleben](../systeme/drachenleben.md), [Attribute](../systeme/attribute.md#bedeutung-für-wettbewerbe), [Roadmap](../roadmap.md) Phase 5
 

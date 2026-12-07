@@ -2,6 +2,7 @@
 
 - Status: angenommen (vom Auftraggeber am 2026-11-11 bestätigt; Zahlen sind Startwerte für das Balancing)
 - Datum: 2026-11-11
+- Geändert durch: [ADR 0033](0033-kampfliga.md) – was dort entschieden ist, gilt vor diesem ADR
 - Ergänzt: [ADR 0002](0002-minispiele-leistungskorridor-und-coaches.md) (Minispiel oder Coach), [ADR 0001](0001-genetik-sichtbar-durch-geraete-und-wissenschaftler.md) (Startaussicht)
 - Belege: [Konzept-Überarbeitung](../reviews/2026-11-11-konzept-ueberarbeitung.md), [Langzeit-Probe](../../prototypen/experimente/2026-11-konzept/langzeit/ERGEBNISSE.md)
 

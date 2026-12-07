@@ -2,6 +2,7 @@
 
 - Status: angenommen (Richtung vom Auftraggeber entschieden am 2026-11-15); die Einzelheiten – Modelle, Stellwerte, Korridorbreite der Schau – sind ein Vorschlag und warten auf seine Spieltests
 - Datum: 2026-11-15
+- Geändert durch: [ADR 0044](0044-bodenrennen-ohne-tore.md) – was dort entschieden ist, gilt vor diesem ADR
 - Ersetzt: [ADR 0002](0002-minispiele-leistungskorridor-und-coaches.md) für Rennen und Zielschießen (Leistungskorridor, „Minispiele liefern nur p“). Für die Schau gilt ADR 0002 weiter, mit breiterem Korridor.
 - Ergänzt: [ADR 0014](0014-ein-selbst-gefuehrter-start-je-veranstaltung.md) (Startaussicht), [ADR 0018](0018-zielschiessen.md) (Wertung des Zielschießens)
 - Betrifft: [Wettbewerbe](../systeme/wettbewerbe.md), [Texte und Hilfen](../oberflaeche/texte-und-hilfen.md), [Balancing](../balancing.md)

@@ -2,6 +2,7 @@
 
 - Status: angenommen (alle Wahlen unter „Vorläufig, abzunehmen“ vom Auftraggeber am 2026-12-07 abgenommen; was spätere ADRs ändern, gilt dort. Vorher: Kern und App umgesetzt; entschieden hat der Auftraggeber am 2026-11-15 im [Entwurf](../systeme/abenteuer.md) die Werkbank mit Esse und eigenem Bild, Rezepte als Einzelstücke, Gegenstände als Schlüssel und Expeditionen ohne Minispiel mit Planung und Brief von unterwegs. Am 2026-11-17 hat er entschieden, dass ein Drache mit auf Expedition geht, mit dem Vorbehalt „vermutlich“, also vorbehaltlich des Spieltests; dazu nannte er die Einflüsse auf Qualität und Ausgang und die Glücksbringer als Idee. Alles Weitere wartet unter „Vorläufig, abzunehmen“ auf ihn)
 - Datum: 2026-11-16, ergänzt 2026-11-17 (Qualität und Ausgang, Glücksbringer, Kundschafterin, Wildfang)
+- Geändert durch: [ADR 0037](0037-mechanik-entschlackung-vor-1-0.md) – was dort entschieden ist, gilt vor diesem ADR
 - Ergänzt: [ADR 0023](0023-trophaeenzimmer-im-kern.md) (besondere Fundstücke), [ADR 0024](0024-schatzsuchen-proben-abenteuerbuch.md) (Voraussetzungen, Abenteuerbuch, Karte)
 - Betrifft: [Abenteuer](../systeme/abenteuer.md#werkbank), [Raumansichten](../oberflaeche/raumansichten.md) (Labor), [Roadmap](../roadmap.md) Phase 5 „Abenteuer im vollen Umfang“, Teil 3
 

@@ -2,6 +2,7 @@
 
 - Status: angenommen (Rennen: Variante A vom Auftraggeber am 2026-11-15 gewählt; die markierten Annahmen hat er nicht beanstandet, sie bleiben zur Beobachtung)
 - Datum: 2026-11-15
+- Geändert durch: [ADR 0044](0044-bodenrennen-ohne-tore.md), [ADR 0037](0037-mechanik-entschlackung-vor-1-0.md) (eine Schau je Liga statt Artklassen) – was dort entschieden ist, gilt vor diesem ADR
 - Ergänzt: [ADR 0011](0011-zucht-mit-ertrag.md) (Idealstandard, Liga-Leiter), [ADR 0012](0012-jedes-ei-erzaehlt.md) (Händler, Deckkatalog, Geräte am Ei)
 - Betrifft: [Arten und Hybride](../systeme/arten-und-hybride.md), [Genetik](../systeme/genetik.md), [Wettbewerbe](../systeme/wettbewerbe.md), [Roadmap](../roadmap.md) Phase 5 „4 Arten“
 - Vorarbeit: [Code-Review](../reviews/2026-11-14-code-review.md) F4

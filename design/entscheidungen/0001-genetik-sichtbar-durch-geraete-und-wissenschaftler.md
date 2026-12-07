@@ -2,6 +2,7 @@
 
 - Status: angenommen
 - Datum: 2026-11-06
+- Geändert durch: [ADR 0037](0037-mechanik-entschlackung-vor-1-0.md) – was dort entschieden ist, gilt vor diesem ADR
 
 ## Kontext
 

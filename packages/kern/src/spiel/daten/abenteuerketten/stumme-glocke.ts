@@ -108,7 +108,7 @@ export const stummeGlocke = {
       wahl: [
         {
           text: 'Mit der Glocke hindurcheilen',
-          probe: { art: 'disziplin', kulisse: 'schlucht', schwierigkeit: 38 },
+          probe: { art: 'disziplin', kulisse: 'nebelschlucht', schwierigkeit: 38 },
           ergebnis: {
             text: '{name} trägt die schwere Glocke sicher durch den Nebel und hinaus ins Sonnenlicht.',
             bindung: 2.5, erfahrung: { disziplin: 'rennen', wert: 1 }, schliesstAb: true,

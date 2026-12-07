@@ -618,6 +618,20 @@ describe('Proben in Szenen', () => {
     expect(f.aufgabe.mindestRing).toBe(q.aufgabe.mindestRing);
     expect(waehleImAusflug(inSzene(s, a, 'stern-krater'), 1, { gefallen: 2 }).ergebnis.probe).toMatchObject({ gelungen: false, ergebnis: 2 });
   });
+
+  it('die Glocke trägt jeder Drache zu Fuß: Bodenrennen ohne Tore, auch für Flieger (P1)', () => {
+    for (const art of ['wyvern', 'himmelsdrache', 'glutdrache'] as const) {
+      const g = fuegeTierHinzu(reich(leeresGestuet(2)), { art, geschlecht: 'weiblich', entwicklung: 1, aenderung: { bindung: 60, rufname: 'Hall' } });
+      const p = ausflugsProbe(inSzene(g.stand, g.id, 'glocke-schlucht'), 0)!;
+      if (p.art !== 'disziplin' || p.disziplin !== 'rennen') throw new Error('Rennprobe erwartet');
+      expect(p).toMatchObject({ kulisse: 'nebelschlucht', strecke: { rennklasse: 'boden', tore: [], schrittmacher: 'ohne' } });
+      expect(p.strecke.brocken.length).toBeGreaterThan(0);
+    }
+    // Die Schlucht-Probe richtet sich weiter nach dem Drachen: Ein Flieger fliegt.
+    const w = fuegeTierHinzu(reich(leeresGestuet(2)), { art: 'wyvern', geschlecht: 'weiblich', entwicklung: 1 });
+    const q = ausflugsProbe(inSzene(w.stand, w.id, 'krone-klamm'), 0)!;
+    expect(q).toMatchObject({ kulisse: 'schlucht', strecke: { rennklasse: 'flug', tore: [] } });
+  });
 });
 
 // ---------------------------------------------------------------- Ablauf einer Schatzsuche
@@ -882,6 +896,7 @@ describe('Das Horn-Abenteuer (ADR 0032)', () => {
     expect(p).toMatchObject({ art: 'disziplin', kulisse: 'schlucht', disziplin: 'rennen' });
     if (!p || p.art !== 'disziplin' || p.disziplin !== 'rennen') throw new Error('Rennprobe erwartet');
     expect(p.strecke.schrittmacher).toBe('ohne'); // Renn-Proben ohne Schrittmacher und Windschatten (C2)
+    expect(p.strecke.tore).toEqual([]); // und ohne Tore (P1): Es zählt nur das Durchkommen in der Zeit
     const gescheitert = waehleImAusflug(r1.stand, 0, { zeit: Math.max(p.schwelle, p.bezug.sauber) + 5 });
     expect(gescheitert.ergebnis.probe?.gelungen).toBe(false);
     // Ausklang am selben Tag (K9): Text des Misslingens, keine Wahl schließt ab, danach endet der Tag.

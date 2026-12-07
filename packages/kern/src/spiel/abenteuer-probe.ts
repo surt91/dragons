@@ -190,16 +190,23 @@ function probenVeranstaltung(stand: Spielstand, d: Drache, kennung: string, def:
   };
   switch (def.disziplin) {
     case 'rennen':
-      return { ...basis, id: `${kennung}-rennen`, disziplin: 'rennen', strecke: def.strecke, rennklasse: rennklasseVon(phaenotypVon(d)) };
+      return { ...basis, id: `${kennung}-rennen`, disziplin: 'rennen', strecke: def.strecke, rennklasse: probenRennklasse(d, def) };
     case 'zielschiessen': return { ...basis, id: `${kennung}-zielschiessen`, disziplin: 'zielschiessen', zielbahn: def.zielbahn };
     case 'kampf': return { ...basis, id: `${kennung}-kampf`, disziplin: 'kampf' };
     default: return def satisfies never;
   }
 }
 
+/** Rennklasse einer Renn-Probe: fest aus der Aufgabe oder (`nachDrache`) nach der Flugfähigkeit des Drachen. */
+function probenRennklasse(d: Drache, def: Extract<ProbenAufgabeDef, { disziplin: 'rennen' }>): Rennklasse {
+  return def.rennklasse === 'nachDrache' ? rennklasseVon(phaenotypVon(d)) : def.rennklasse;
+}
+
 /**
- * Die ersten Sekunden einer Strecke: wie `erzeugeStrecke`, das letzte Tor anderthalb Sekunden vor dem Ziel; ohne
- * Schrittmacher (`PROBE.schrittmacher`), auch für die Bezugsläufe und damit für die Schwelle.
+ * Die ersten Sekunden einer Strecke: wie `erzeugeStrecke`, der letzte Wegpunkt anderthalb Sekunden vor dem Ziel; ohne
+ * Schrittmacher (`PROBE.schrittmacher`), auch für die Bezugsläufe und damit für die Schwelle. **Ohne Tore** (P1,
+ * Auftraggeber 2026-12-07, Muster des Bodenrennens nach ADR 0044): Auch im Flug zählt nur das Durchkommen in der Zeit;
+ * die Ideallinie (Wegpunkte) bleibt für Thermik und Bezugsläufe.
  */
 function kurzeStrecke(seed: number, def: Extract<ProbenAufgabeDef, { disziplin: 'rennen' }>, rennklasse: Rennklasse): Strecke {
   const voll = erzeugeStrecke(seed, def.strecke, PROBE.schrittmacher, rennklasse);
@@ -207,7 +214,7 @@ function kurzeStrecke(seed: number, def: Extract<ProbenAufgabeDef, { disziplin: 
   const laenge = Math.min(voll.laenge, v * def.dauer);
   const vorZiel = <T extends { x: number }>(xs: readonly T[]): T[] => xs.filter((t) => t.x < laenge - v * 1.5);
   return {
-    ...voll, laenge, tore: vorZiel(voll.tore), linie: vorZiel(voll.linie), brocken: voll.brocken.filter((b) => b.x < laenge),
+    ...voll, laenge, tore: [], linie: vorZiel(voll.linie), brocken: voll.brocken.filter((b) => b.x < laenge),
     geroell: voll.geroell.filter((f) => f.x1 < laenge), platten: voll.platten.filter((f) => f.x1 < laenge), thermiken: voll.thermiken.filter((t) => t.x1 < laenge),
   };
 }

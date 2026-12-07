@@ -4,7 +4,7 @@
  * Regeln (simulierte Läufe in `minispiele/rennlauf.ts` und `minispiele/schiessstand.ts`). Deshalb stehen die Stellwerte
  * im Kern und nicht in der App.
  */
-import type { Kampfart, Streckenprofil, Zielbahn } from '../id-typen.ts';
+import type { Kampfart, Rennklasse, Streckenprofil, Zielbahn } from '../id-typen.ts';
 
 // ---------------------------------------------------------------- Rennen
 
@@ -624,7 +624,7 @@ export const FUEHRUNG = {
  * Kulisse einer Probe (design/systeme/abenteuer.md, „Proben, sparsam“): eine kurze Fassung eines vorhandenen
  * Minispiels mit eigener Kulisse. Die App zeichnet die Kulisse; der Kern liefert Aufgabe, Bezug und Schwelle.
  */
-export type ProbenKulisse = 'schlucht' | 'ranken' | 'laterne' | 'steinkreis' | 'brandung' | 'firn' | 'gruft';
+export type ProbenKulisse = 'schlucht' | 'nebelschlucht' | 'ranken' | 'laterne' | 'steinkreis' | 'brandung' | 'firn' | 'gruft';
 
 /**
  * Woran sich eine Zielschieß-Probe misst: am Ergebnis in Punkten (Schwelle aus dem Bezugslauf) oder daran, ob alle Ziele
@@ -645,7 +645,12 @@ export type SchiessProbenWertung =
 
 /** Welches Minispiel eine Probe kürzt und wie: ein Rennen auf den ersten Sekunden, ein Zielschießen mit wenigen Zielen oder ein Kampf. */
 export type ProbenAufgabeDef =
-  | { readonly disziplin: 'rennen'; readonly strecke: Streckenprofil; readonly dauer: number }
+  | {
+    readonly disziplin: 'rennen'; readonly strecke: Streckenprofil; readonly dauer: number;
+    /** Wer wie läuft: `nachDrache` – Flieger fliegen, die anderen laufen (`rennklasseVon`); eine Rennklasse gilt für alle
+     *  Drachen (die Glocke trägt jeder zu Fuß durch die Nebelschlucht, P1). */
+    readonly rennklasse: Rennklasse | 'nachDrache';
+  }
   | {
     readonly disziplin: 'zielschiessen'; readonly zielbahn: Zielbahn; readonly ziele: number;
     /** Proben stellen ihre Ziele stehend auf (freie Zielwahl, ADR 0045): wo, sagt die Stellung. */
@@ -660,20 +665,23 @@ export type ProbenAufgabeDef =
 export type ProbenDisziplin = ProbenAufgabeDef['disziplin'];
 
 /**
- * Kulissen der Proben (vorläufig, abzunehmen): eine Schlucht durchfliegen (Rennen auf den engen Toren des Bergpasses,
- * rund die Hälfte des Sprints), Dornenranken hoch am Torbogen wegbrennen bzw. die kalten Laternen im Leuchtturm
- * entzünden (je drei Weitziele, dieselbe Aufgabe; K10), drei Eisstücke im Kraterfirn brechen (dieselbe Aufgabe auf dem
+ * Kulissen der Proben (vorläufig, abzunehmen): eine Schlucht durchfliegen (die ersten Sekunden des Bergpasses, rund die
+ * Hälfte des Sprints; wer nicht fliegt, läuft), mit der Glocke zu Fuß durch die Nebelschlucht (Bodenrennen für jeden
+ * Drachen auf der Langstrecke: Ausdauer und Stärke tragen die Glocke, P1), über die Brandung (Sprint). Renn-Proben haben
+ * keine Tore (P1, Muster ADR 0044): Es zählt, ob der Drache in der Zeit durchkommt. Dornenranken hoch am Torbogen
+ * wegbrennen bzw. die kalten Laternen im Leuchtturm entzünden (je drei Weitziele, dieselbe Aufgabe; K10), drei Eisstücke im Kraterfirn brechen (dieselbe Aufgabe auf dem
  * Boden, ADR 0045; windstill, weil der Odem nur kurz in die geschützte Kratermulde fliegt – Wind käme als zweite
  * Schwierigkeit neben dem Mindest-Ring hinzu; Ring-Zuschlag wie die Ranken, sonst bestünde „mittel“ bei Schwierigkeit 40
  * zu 85 %) und am Steinkreis gegen
  * einen wilden Wyvern bzw. in der Gruft gegen Grauschwinge bestehen (K.-o.-Kampfprobe, ADR 0032, ADR 0036).
  */
 export const PROBEN_KULISSEN = {
-  schlucht: { name: 'Durch die Schlucht', aufgabe: { disziplin: 'rennen', strecke: 'bergpass', dauer: 14 }, versuchsErleichterung: true },
+  schlucht: { name: 'Durch die Schlucht', aufgabe: { disziplin: 'rennen', strecke: 'bergpass', dauer: 14, rennklasse: 'nachDrache' }, versuchsErleichterung: true },
+  nebelschlucht: { name: 'Durch die Nebelschlucht', aufgabe: { disziplin: 'rennen', strecke: 'langstrecke', dauer: 14, rennklasse: 'boden' }, versuchsErleichterung: true },
   ranken: { name: 'Ranken wegbrennen', aufgabe: { disziplin: 'zielschiessen', zielbahn: 'weite', ziele: 3, stellung: 'haengend', windstill: true, wertung: { mass: 'ziele', schuesse: 4, ringZuschlag: 1 } }, versuchsErleichterung: true },
   laterne: { name: 'Die Laternen entzünden', aufgabe: { disziplin: 'zielschiessen', zielbahn: 'weite', ziele: 3, stellung: 'haengend', windstill: true, wertung: { mass: 'ziele', schuesse: 4, ringZuschlag: 0 } }, versuchsErleichterung: true },
   steinkreis: { name: 'Am Steinkreis bestehen', aufgabe: { disziplin: 'kampf', art: 'ko' }, versuchsErleichterung: true },
-  brandung: { name: 'Über die Brandung', aufgabe: { disziplin: 'rennen', strecke: 'sprint', dauer: 12 }, versuchsErleichterung: true },
+  brandung: { name: 'Über die Brandung', aufgabe: { disziplin: 'rennen', strecke: 'sprint', dauer: 12, rennklasse: 'nachDrache' }, versuchsErleichterung: true },
   firn: { name: 'Den Firn schmelzen', aufgabe: { disziplin: 'zielschiessen', zielbahn: 'weite', ziele: 3, stellung: 'liegend', windstill: true, wertung: { mass: 'ziele', schuesse: 4, ringZuschlag: 1 } }, versuchsErleichterung: true },
   gruft: { name: 'Vor Grauschwinge bestehen', aufgabe: { disziplin: 'kampf', art: 'ko' }, versuchsErleichterung: false },
 } as const satisfies Readonly<Record<ProbenKulisse, { readonly name: string; readonly aufgabe: ProbenAufgabeDef; readonly versuchsErleichterung: boolean }>>;

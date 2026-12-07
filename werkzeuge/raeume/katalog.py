@@ -1223,4 +1223,53 @@ _add("kulisse-probe-laterne-v2", Bild("minispiele/kulisse-probe-laterne", _STIL_
                                       _LEUCHTTURM[1:], breite=1536, hoehe=864, stil=False, seeds=[1, 2, 3, 4]))
 
 
+# Kulisse der Ranken-Probe in „Der Name im Moos“ (P3, Auftraggeber 2026-12-07): bereifte alte Eiche im Wald, 16:9, wird
+# auf 1920 × 1080 geliefert. Die Dornenranken zeichnet die App (`zielschiessen/ranken.ts`, Vorhang `eiche`) vor die
+# Stammhöhlung; deren Öffnung liegt deshalb dort, wo die Ziele stehen (Mitte bis rechts, vom oberen Viertel bis zum
+# Boden), und bleibt leer und mittelhell, damit Ranken und Flammen davor lesbar sind. Kein „vine/thorn/bramble“ im
+# Prompt außer verneint, sonst malt das Modell sie mit; ausdrücklich keine Tiere (Falle in README.md).
+ZIELE["minispiele/kulisse-probe-eiche"] = ("deckend", 1920)
+_EICHE = (
+    "the foot of an enormous ancient oak in a quiet winter forest, seen from the front: the gnarled, frost-covered "
+    "trunk fills the middle and the right part of the picture from the ground up beyond the top edge, its bark "
+    "rimed white with hoarfrost and patched with soft green moss. In the trunk a huge tall hollow opens, a dark "
+    "arched cavity that reaches from the left third of the picture almost to the right edge and from the upper "
+    "quarter of the picture down to the mossy ground; inside the hollow the old wood is warm brown and dimly lit, "
+    "deep inside a faint glimmer of tarnished green brass. Thick mossy roots spread over the frozen forest floor. The "
+    "lower left part of the picture is open, empty mossy forest floor with frosted ferns, behind it pale misty "
+    "tree trunks. Cold, soft winter morning light. The opening of the hollow is completely empty and free: nothing "
+    "hangs in it, no vines, no branches, no curtain. No people, no animals, no birds, no deer, no owls. Absolutely no "
+    "text, no letters, no numbers.")
+_add("kulisse-probe-eiche-v1", Bild("minispiele/kulisse-probe-eiche", _STIL_KULISSE + _EICHE[0].upper() + _EICHE[1:],
+                                    breite=1536, hoehe=864, stil=False, seeds=[1, 2, 3, 4, 5, 6]))
+# v2: v1 malt die Höhlung schmal in die Bildmitte; die Ziele stehen aber von 40 bis 76 % der Breite.
+_EICHE_BREIT = (
+    "the foot of an enormous ancient oak in a quiet winter forest, seen from the front and close up: the gnarled, "
+    "frost-covered trunk is gigantic, much wider than half of the picture, and stands right of the centre, filling "
+    "the picture from a quarter of its width to the right edge and from the ground up beyond the top edge; its bark "
+    "is rimed white with hoarfrost and patched with soft green moss. In the trunk gapes a gigantic wide hollow, a "
+    "broad round-arched cave mouth that is wider than it is tall: it spans from one third of the picture width to "
+    "near the right edge, from the upper fifth of the picture down to the mossy ground. Inside the hollow the old "
+    "wood is warm amber brown, softly lit, not black; deep inside a faint glimmer of tarnished green brass. Thick "
+    "mossy roots spread over the frozen forest floor. The left quarter of the picture is open, empty mossy forest "
+    "floor with frosted ferns, behind it pale misty tree trunks. Cold, soft winter morning light. The opening of the "
+    "hollow is completely empty and free: nothing hangs in it, no vines, no branches, no curtain. No people, no "
+    "animals, no birds, no deer, no owls. Absolutely no text, no letters, no numbers.")
+_add("kulisse-probe-eiche-v2", Bild("minispiele/kulisse-probe-eiche",
+                                    _STIL_KULISSE + _EICHE_BREIT[0].upper() + _EICHE_BREIT[1:],
+                                    breite=1536, hoehe=864, stil=False, seeds=[1, 2, 3, 4, 5, 6, 7, 8]))
+_add("kulisse-probe-eiche-v3", Bild("minispiele/kulisse-probe-eiche", _STIL_KULISSE + (
+    "A very close view of the foot of an enormous ancient oak in a quiet winter forest: the frost-covered, mossy trunk "
+    "is so huge that it fills the whole picture from a fifth of its width to the right edge and beyond the top edge. "
+    "Almost the whole visible trunk is one enormous dark cave mouth, a split in the old wood that opens like a wide low "
+    "gate: the opening is about half as wide as the whole picture, with a gently rounded top in the upper fifth of the "
+    "picture and its floor on the mossy ground, its left edge at one third and its right edge near the right edge of "
+    "the picture. The rim of the opening is thick frosted bark with green moss. Inside, the hollow wood is warm amber "
+    "brown and softly lit, not black; deep inside a faint glimmer of tarnished green brass. On the left, open empty "
+    "mossy forest floor with frosted ferns and pale misty trunks behind. Cold soft winter morning light. The opening is "
+    "completely empty: nothing hangs in it, no vines, no branches, no curtain. No people, no animals, no birds, no "
+    "deer, no owls. Absolutely no text, no letters, no numbers."),
+    breite=1536, hoehe=864, stil=False, seeds=[1, 2, 3, 4, 5, 6, 7, 8]))
+
+
 # Die Kulissen der Schlucht-Proben je Ort (P2) sind seit P8 Parallax-Strecken in `boden_parallax.py`.

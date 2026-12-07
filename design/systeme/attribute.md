@@ -60,7 +60,7 @@ Aus dem Wesen entstehen zusammen mit Aufzucht und Zufall die **Eigenheiten** ein
 
 | Wert | Bedeutung |
 |---|---|
-| Erfahrung je Disziplin | wächst mit Starts und Training; bis zu +8 % auf den Basiswert im Wettbewerb |
+| Erfahrung je Disziplin | wächst mit Starts und Training; hebt den Basiswert im Wettbewerb bis zum Höchstwert `ERFAHRUNG.bonus`, benannt in Stufen (`ERFAHRUNGS_STUFEN`, ADR 0040) |
 | Techniken | bis zu 4 aktive Manöver, Figuren oder Gesten; gelernt vom Coach, Mentor oder durch Üben |
 
 Details: [Laufbahn und Erfahrung](drachenleben.md#laufbahn-und-erfahrung)

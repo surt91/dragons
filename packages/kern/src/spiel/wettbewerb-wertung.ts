@@ -444,7 +444,7 @@ function gemischt<T>(liste: readonly T[], zufall: Zufall): T[] {
 
 /**
  * Gegnerfeld einer Veranstaltung: fest je Spiel (Seed) und Veranstaltung. Sieben der acht Rivalen-Gestüte
- * schicken je einen Drachen. NPCs haben wie eigene Drachen Erfahrung (bis +8 %) und gelegentlich eine Bindungsstufe.
+ * schicken je einen Drachen. NPCs haben wie eigene Drachen Erfahrung (bis `ERFAHRUNG.bonus`) und gelegentlich eine Bindungsstufe.
  * - Schau: Die Stärke ist ein Anteil am Idealwert der Art (`NPC_FELD[liga].schau`); das Ergebnis liegt im Korridor.
  * - Rennen und Zielschießen (ADR 0021): Die Werte der Art mal dem Niveau ergeben den Drachen; sein Ergebnis folgt aus
  *   den Bezugsläufen auf der Aufgabe der Veranstaltung und der Führungsgüte des NPC (`ergebnisBeiP`).

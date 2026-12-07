@@ -20,7 +20,13 @@ describe('Ausschnitt der Porträts (H2)', () => {
     expect(lage.oben + lage.hoehe).toBeGreaterThanOrEqual(1 - 1e-9);
     expect(kinn - scheitel).toBeGreaterThanOrEqual(PORTRAET_RAHMEN.kopf - 1e-9);
     expect(kinn - scheitel).toBeLessThanOrEqual(PORTRAET_RAHMEN.kopf + 0.06);
-    // Kopfmitte waagerecht mittig
-    expect(lage.links + k.x * lage.breite).toBeCloseTo(0.5, 6);
+    if (k.begleiterRechts === undefined) {
+      // Kopfmitte waagerecht mittig
+      expect(lage.links + k.x * lage.breite).toBeCloseTo(0.5, 6);
+    } else {
+      // Begleiter rechts ganz im Rahmen, Kopf bleibt nah der Mitte und links im Rahmen
+      expect(lage.links + k.begleiterRechts * lage.breite).toBeLessThanOrEqual(1 - PORTRAET_RAHMEN.rand + 1e-9);
+      expect(Math.abs(lage.links + k.x * lage.breite - 0.5)).toBeLessThanOrEqual(0.1);
+    }
   });
 });

@@ -39,10 +39,6 @@ export function flach(c: Hsl): Rampe {
   return [f, f, f];
 }
 
-export function mitHelligkeit(c: Hsl, l: number): Hsl {
-  return { h: c.h, s: c.s, l: klemme(l) };
-}
-
 export function hslCss(c: Hsl): string {
   return `hsl(${Math.round(c.h)} ${Math.round(klemme(c.s) * 100)}% ${Math.round(klemme(c.l) * 100)}%)`;
 }

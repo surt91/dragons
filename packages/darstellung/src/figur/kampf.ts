@@ -184,7 +184,7 @@ function kampfstand(f: Gliederfigur, t: number, m: Morphs): Stellung {
 // ------------------------------------------------------------------ Ansagen
 
 /** Anlauf einer Ansage (Sekunden), danach wird sie gehalten. */
-export const KAMPF_ANLAUF = 0.5;
+const KAMPF_ANLAUF = 0.5;
 
 /** Ducken (kündigt Vorstoß an): Vorderkörper tief, Kopf vor, Hinterhand gespannt, Flügel eng. */
 function duckenDazu(f: Gliederfigur, p: Stellung, s: number): void {
@@ -331,7 +331,7 @@ export interface KampfOptionen {
   morphe?: Morphs;
 }
 /** Standardweite des Vorstoßes als Anteil der Rumpflänge. */
-export const KAMPF_WEITE = 0.55;
+const KAMPF_WEITE = 0.55;
 
 /** Glocke 0 → 1 → 0 zwischen a und d (Anstieg bis b, gehalten bis c). */
 const glocke = (t: number, a: number, b: number, c: number, d: number): number => weich((t - a) / (b - a)) * (1 - weich((t - c) / (d - c)));
@@ -563,7 +563,7 @@ function jubel(f: Gliederfigur, t: number, m: Morphs): Stellung {
 
 // ------------------------------------------------------------------ Tabelle
 
-export type KampfArt = 'stand' | 'ansage' | 'ausfuehrung';
+type KampfArt = 'stand' | 'ansage' | 'ausfuehrung';
 
 export interface KampfBewegungDef {
   name: string;

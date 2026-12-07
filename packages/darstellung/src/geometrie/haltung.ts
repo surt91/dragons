@@ -117,4 +117,4 @@ export function beinVersatz(a: Pick<Aussehen, 'bauplan'>, vorne: boolean, fern: 
 
 /** Werkzeug für die Phase. */
 export const phaseVon = (o: BauOptionen): number => bruch(Number.isFinite(o.phase) ? (o.phase ?? 0) : 0);
-export { bruch, glatt };
+export { glatt };

@@ -23,7 +23,7 @@ const SAND = ['#c39a58', '#a97f43', '#d8b77a'] as const;
 
 /** Nüstern in der Ruhelage: oben auf der Schnauze, kurz hinter ihrer Spitze. */
 const NUESTERN = new WeakMap<Gliederfigur, Punkt>();
-export function nuesternRuhe(f: Gliederfigur): Punkt {
+function nuesternRuhe(f: Gliederfigur): Punkt {
   let p = NUESTERN.get(f);
   if (!p) {
     const L = f.aussehen.kopfLaenge, s = f.schnauze;

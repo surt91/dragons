@@ -24,10 +24,6 @@ export interface Netz {
 
 export const leeresNetz = (): Netz => ({ pos: [], uv: [], q: [], s: [], mu: [], al: [], idx: [] });
 
-export function eckenZahl(n: Netz): number {
-  return n.pos.length / 2;
-}
-
 function ecke(n: Netz, p: Punkt, u: number, v: number, q: number, s: number, mu: Punkt, al = 1): number {
   const i = n.pos.length / 2;
   n.pos.push(p[0], p[1]);

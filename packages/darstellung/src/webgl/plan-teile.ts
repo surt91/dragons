@@ -17,7 +17,7 @@ const glatt01 = (x: number): number => {
   return t * t * (3 - 2 * t);
 };
 /** Helligkeit einer Farbe ändern, Rest übernehmen. */
-export const hell = (c: Hsl, l: number): Hsl => ({ h: c.h, s: c.s, l: klemme(l, 0, 1) });
+const hell = (c: Hsl, l: number): Hsl => ({ h: c.h, s: c.s, l: klemme(l, 0, 1) });
 
 /** Sprite je Schwanzspitze, dazu die Länge der eigentlichen Spitze relativ zu `spitzenGroesse`. */
 const SPITZEN_TEIL = {
@@ -30,12 +30,12 @@ const SPITZEN_TEIL = {
 // ---------------------------------------------------------------- Sprites
 
 /** Achsen eines Sprites: ex = Bild-x, ey = Bild-oben (gespiegelt = andere Händigkeit). */
-export function achsen(ey: Punkt, gespiegelt = false): { ex: Punkt; ey: Punkt } {
+function achsen(ey: Punkt, gespiegelt = false): { ex: Punkt; ey: Punkt } {
   const e = normiert(ey);
   return { ex: gespiegelt ? senkrecht(e) : [e[1], -e[0]], ey: e };
 }
 
-export function sprite(
+function sprite(
   anker: Punkt,
   ax: { ex: Punkt; ey: Punkt },
   breiteW: number,
@@ -52,7 +52,7 @@ export function sprite(
  * Sprite per Ähnlichkeitsabbildung zweier Bildpunkte auf zwei Weltpunkte (Drehung + Skalierung,
  * optional gespiegelt). `skala` vergrößert das Bild um den ersten Punkt.
  */
-export function spriteZwei(teil: TeilName, uvA: UV, uvB: UV, weltA: Punkt, weltB: Punkt, gespiegelt = false, skala = 1, unterteilung = 2): Netz {
+function spriteZwei(teil: TeilName, uvA: UV, uvB: UV, weltA: Punkt, weltB: Punkt, gespiegelt = false, skala = 1, unterteilung = 2): Netz {
   const { breite: W, hoehe: H } = TEILE[teil];
   const bild = (uv: UV): Punkt => [uv[0] * W, (gespiegelt ? 1 : -1) * uv[1] * H];
   const a = bild(uvA), b = bild(uvB);

@@ -44,5 +44,5 @@ export const BAND_ORTE = ['hals', 'flanke', 'schweif'] as const;
 export type BandOrt = (typeof BAND_ORTE)[number];
 
 /** Farbe der Bänder: die eigene Seite (links) und die gegnerische (rechts). */
-export const BAND_SEITEN = ['eigen', 'gegner'] as const;
+const BAND_SEITEN = ['eigen', 'gegner'] as const;
 export type BandSeite = (typeof BAND_SEITEN)[number];

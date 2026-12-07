@@ -67,9 +67,9 @@ export interface Stellung {
 }
 
 /** Feine Zeichen alle aus. */
-export const keinFeines = (): Record<KampfFeinZeichen, number> => ({ krallen: 0, schuppen: 0, schweifspitze: 0, nuestern: 0 });
+const keinFeines = (): Record<KampfFeinZeichen, number> => ({ krallen: 0, schuppen: 0, schweifspitze: 0, nuestern: 0 });
 /** Alle Bänder fest. */
-export const festeBaender = (): Record<BandOrt, number> => ({ hals: 0, flanke: 0, schweif: 0 });
+const festeBaender = (): Record<BandOrt, number> => ({ hals: 0, flanke: 0, schweif: 0 });
 
 export function ruheStellung(f: Gliederfigur): Stellung {
   return {

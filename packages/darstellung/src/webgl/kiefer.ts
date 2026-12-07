@@ -14,7 +14,7 @@ import type { Material } from './material.ts';
 import { type Netz, leeresNetz, linie, seil } from './netz.ts';
 
 /** Schleimhaut-Lasur des Maulinneren: dunkler Rachen, rosa Zunge und Gaumen, blasse Lichter. */
-export const SCHLEIMHAUT: Rampe = [[0.22, 0.07, 0.06], [0.74, 0.38, 0.35], [0.95, 0.8, 0.74]];
+const SCHLEIMHAUT: Rampe = [[0.22, 0.07, 0.06], [0.74, 0.38, 0.35], [0.95, 0.8, 0.74]];
 
 /** Was ein Stück des Kopfes ausmacht. */
 export interface StueckArt {
@@ -42,13 +42,13 @@ export const STUECKE: Readonly<Record<KopfStueck, StueckArt>> = {
   oberkopf: { befehl: 'kopf', quelle: { kanal: [1, 0, 0] }, haengtAm: 'oberkopf', ueberUmriss: false, nurOffen: false },
 };
 /** Zeichenfolge der Stücke (hinten → vorn). */
-export const STUECK_FOLGE: readonly KopfStueck[] = ['maul-oben', 'maul-unten', 'kehle', 'unterkiefer', 'oberkopf'];
+const STUECK_FOLGE: readonly KopfStueck[] = ['maul-oben', 'maul-unten', 'kehle', 'unterkiefer', 'oberkopf'];
 /** Stück zum Namen eines Zeichenbefehls. */
 export const stueckVonBefehl = (name: string): KopfStueck | undefined => STUECK_FOLGE.find((s) => STUECKE[s].befehl === name);
 /** Name des Zeichenbefehls der Falte an der Wange (liegt im Kopf). */
 export const FALTE_BEFEHL = 'kopf-falte';
 /** Unter diesem Winkel (rad) gilt das Maul im Zeichenplan als geschlossen. */
-export const KIEFER_ZU_PLAN = 1e-4;
+const KIEFER_ZU_PLAN = 1e-4;
 
 /** Größter Öffnungswinkel des Kiefers einer Kopfform (rad), für ihn ist das Maulinnere gezeichnet. */
 export const kieferMax = (kopf: KopfName): number => (KIEFER[kopf].winkel * Math.PI) / 180;
@@ -168,7 +168,7 @@ export function kopfStuecke(k: KopfBild, lage: KieferLage, netz: Netz, material:
 }
 
 /** Tusche der Falte an der Wange (Zeichenplan) und dieselbe Farbe für die Papierfigur. */
-export const FALTE_TUSCHE: Rampe = [[0.24, 0.15, 0.08], [0.24, 0.15, 0.08], [0.3, 0.2, 0.12]];
+const FALTE_TUSCHE: Rampe = [[0.24, 0.15, 0.08], [0.24, 0.15, 0.08], [0.3, 0.2, 0.12]];
 export const falteFarbe = (deckung: number): string =>
   `rgba(${FALTE_TUSCHE[1].map((x) => Math.round(x * 255)).join(', ')}, ${deckung})`;
 /** Dicke der Falte entlang der Hinterkante (t = 0 … 1, Anteil der vollen Breite): an beiden Enden spitz. */

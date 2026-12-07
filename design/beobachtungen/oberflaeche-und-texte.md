@@ -10,7 +10,7 @@ Spieltexte (ADR 0016), Fenster, Schrift, Zeiger, Meldungen, Briefe. Regeln: [Tex
 | Beschreibungen von Tätigkeiten und Techniken aus dem Kern werden nicht mehr gezeigt (Info-Zeichen statt Text); die Technik-Beschreibungen sind eher Stimmung | App-Bericht Texte | beobachten | eine Zeile Stimmungstext je Technik zurückholen, falls er fehlt |
 | Der Spielstand „Jahr 8, Frühling“ hat 154 ungelesene Briefe; die Post zeigt dann nur noch „neu“ | Fensterproben Papiertheater 2026-11-13 | beobachten | prüfen, ob Briefe sich zu schnell stapeln (Sammelbriefe, alte Routinebriefe automatisch als gelesen) |
 | Ton der Briefe: der Titel des Ergebnisfensters („Urkunde: …“) weicht vom neuen Betreff ab | Ton-System 2026-11-13 (1c2563d) | beobachten | Briefpapier nach dem Ton ist umgesetzt (`c8ca996`) |
-| Abenteuerbuch: Die Anmerkung zu einem gegangenen geöffneten Weg sagt „unser Drache“, weil nicht gespeichert ist, welcher Drache ihn gegangen ist; mit echten Abenteuern noch nicht im Spiel zu sehen (der Katalog ist leer) | Spieltest 2, Nr. 16 | beobachten | den Drachen der Wahl in `ErlebteSzene` merken, wenn der Name fehlt |
+| Abenteuerbuch: Die Anmerkung zu einem gegangenen geöffneten Weg sagt „unser Drache“, weil nicht gespeichert ist, welcher Drache ihn gegangen ist (`ErlebteSzene.ersterDrache` merkt nur den Drachen des ersten Besuchs); seit den Abenteuern (ADR 0032) im Spiel zu sehen | Spieltest 2, Nr. 16 | beobachten | den Drachen der Wahl in `ErlebteSzene` merken, wenn der Name fehlt |
 
 ## Fenster, Schrift und Zeiger
 

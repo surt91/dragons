@@ -3,7 +3,7 @@
 - Status: angenommen (Entscheidung des Auftraggebers am 2026-12-07); Stellwerte vorläufig, abzunehmen
 - Datum: 2026-12-07
 - Ändert: [ADR 0024](0024-schatzsuchen-proben-abenteuerbuch.md) (Schwelle aus einem Bezugsdrachen – gilt nicht mehr für Ranken und Laternen), [ADR 0032](0032-abenteuer-fuer-1-0-horn-bannstuecke-szenenbilder.md) (Laterne mit kaltem Licht: Probe Zielschießen)
-- Betrifft: [Abenteuer](../systeme/abenteuer.md#proben), [Beobachtungen](../beobachtungen/wettbewerbe.md)
+- Betrifft: Ranken, Laternen und (Nachtrag) Firn; [Abenteuer](../systeme/abenteuer.md#proben), [Beobachtungen](../beobachtungen/wettbewerbe.md)
 
 ## Kontext
 
@@ -19,10 +19,19 @@ Auftraggeber am 2026-12-07: „es sollte keine punktzahl als ziel geben, sondern
 4. **Allein** schießt ein simulierter Schütze mit der Führungsgüte des Assistenzmodus auf derselben Aufgabe; Einschätzung und Ausgang kommen aus demselben Lauf: „schwer“, wenn ein Ziel stehen bleibt, „leicht“, wenn ein Schuss übrig bleibt, sonst „machbar“.
 5. **Anzeige wie im Zielschießen:** Das Schussbrett unten rechts hat so viele Plättchen wie Schüsse; leere Plättchen sind die übrigen Versuche, zu schwache Treffer sind orange. Oben steht, wie viele Ziele noch stehen. Die Einführung nennt den Auftrag statt „Zu schlagen“, die Schlussmeldung folgt dem Ausgang.
 
-Die Firn-Probe (Tonkrüge, nacheinander) bleibt bei Punkten (Wertung `ergebnis`); nacheinander hochklappende Ziele passen nicht zu freien Versuchen.
+Die Firn-Probe (Tonkrüge, nacheinander) blieb zunächst bei Punkten; siehe Nachtrag.
 
 ## Folgen
 
 - Messung 2026-12-07 (40 Seeds, Drache gleich stark wie die Schwierigkeit, Ranken mit Zuschlag): „mittel“ besteht bei Schwierigkeit 25/40/55 zu 73/60/65 %, „gut“ zu 95–98 %, „schwach“ zu 5–18 % (Test in `zielschiessen.test.ts`). Laternen (Schwierigkeit 36, Ring 5) etwa 75–80 % für „mittel“.
 - Ein halbwüchsiger Drache (Entwicklung 0,3) schafft die Ranken allein nach einigen Versuchen (`abenteuer.test.ts`).
 - Das Minispiel meldet `{ gefallen }`; ein Start lehnt diese Ausführung ab.
+
+## Nachtrag 2026-12-07: Firn-Probe
+
+Auftraggeber am 2026-12-07: „ok, dort geht es offenbar darum eis zu brechen. daher verstehe ich die krüge nicht. vermutlich sollte man besser auf die eisstücke schießen, die statisch und frei wählbar sind, ähnlich zu den anderen proben“
+
+- „Den Firn schmelzen“ (Krater des gefallenen Sterns, vereistes Nest des steinernen Eis) folgt demselben Muster: drei Eisstücke liegen von Anfang an auf dem Firn, frei wählbar, vier Schüsse, alle müssen brechen. Stehende Ziele haben dafür eine **Stellung** (`STEHENDE_ZIELE`: `haengend` für Ranken und Laternen, `liegend` für den Firn); Proben stellen ihre Ziele immer stehend auf, die Tonkrüge bleiben dem Zielschießen der Festtage.
+- **Windstill:** Der Odem fliegt nur kurz in die geschützte Kratermulde; Wind käme als zweite Schwierigkeit neben dem Mindest-Ring hinzu. Weder Wimpel noch Brüstung.
+- **Zuschlag +1 Ring wie die Ranken:** Ohne Zuschlag bestünde „mittel“ bei Schwierigkeit 40 zu 85 % (so leicht sind auch die Laternen bei 40; bei ihrer Schwierigkeit 36 etwa 80 %). Messung (80 Seeds, Drache gleich stark): „mittel“ 71/63/69 % bei Schwierigkeit 25/40/55, bei 42 (steinernes Ei) 74 %; „gut“ 94–98 %, „schwach“ 5–28 %. Die Lage der Stücke ändert die Quote nicht.
+- Bild: kantige Eisstücke mit blauem Kern füllen den Trefferkreis; ein Treffer ab dem Mindest-Ring lässt sie aufblitzen und bersten (Splitter, Dampf, Schmelzpfütze), ein zu schwacher hinterlässt einen Schmelzfleck mit Rissen (`eis.ts`, Prüfbilder `59m5`–`59m7`).

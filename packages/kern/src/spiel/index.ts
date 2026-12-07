@@ -24,7 +24,7 @@ export {
   type ZielAufstellung, STEHENDE_ZIELE, SCHIESSSTAND, SCHIESSSTAND_BREITE, SCHIESSSTAND_HOEHE, SCHUSS_PUNKTE, BAHN_REGEL, KRUG_LADUNG,
   KRUG_BAUCH, FUEHRUNG, KEINE_HANDHABUNG, type Handhabung, type ZielForm, type BahnRegel, type RennstreckeDef,
   PROBEN_KULISSEN, PROBE, KARTE_LESEN, KARTE_LESEN_GRUENDE, GELAENDE, LANDMARKEN, HIMMELSRICHTUNGEN, type ProbenKulisse,
-  type ProbenAufgabeDef, type ProbenDisziplin, type GelaendeId, type LandmarkeId, type Himmelsrichtung, type HinweisArt, type KartenDef,
+  type ProbenAufgabeDef, type ProbenDisziplin, type ProbenMass, type SchiessProbenWertung, type GelaendeId, type LandmarkeId, type Himmelsrichtung, type HinweisArt, type KartenDef,
   KOMMANDOS, KOMMANDO, ZEICHEN, FEINE_ZEICHEN, AUFLOESUNG, KAMPF_STUFEN, KAMPF_LAGE, KAMPF_AUSSICHT, type KampfStufe, KAMPF, KAMPF_KO, KAMPFART_NAMEN, KAMPFART_REGEL, type KampfartRegelDef, KAMPF_PUNKTE, ANSAGE, KAMPF_TECHNIK,
   type Kommando, type KommandoDef, type Zeichen, type FeinesZeichen, type PaarungDef, type KampfAttribut,
 } from './daten/minispiele.ts';
@@ -178,7 +178,7 @@ export {
 } from './voraussetzungen.ts';
 export {
   ausflugsProbe, probenSchwierigkeit, schatzkarte, sichereHinweise, quellenName,
-  type ProbenAusfuehrung, type ProbenEinschaetzung, type ProbeAufgabe, type DisziplinProbe, type KartenProbe, type ProbenErgebnis,
+  type ProbenAusfuehrung, type ProbenEinschaetzung, zieleBeiFuehrung, mindestRingDerProbe, type ProbeAufgabe, type DisziplinProbe, type KartenProbe, type ProbenErgebnis,
 } from './abenteuer-probe.ts';
 export { grauschwingeStaerke, artMassGegenGrauschwinge } from './grauschwinge.ts';
 export { GRAUSCHWINGE_STAERKE, GRAUSCHWINGE_ART_MASS, type GrauschwingeStaerke } from './daten/grauschwinge.ts';

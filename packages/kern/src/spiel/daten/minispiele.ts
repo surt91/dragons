@@ -617,6 +617,23 @@ export const FUEHRUNG = {
  */
 export type ProbenKulisse = 'schlucht' | 'ranken' | 'laterne' | 'steinkreis' | 'brandung' | 'firn' | 'gruft';
 
+/**
+ * Woran sich eine Zielschieß-Probe misst: am Ergebnis in Punkten (Schwelle aus dem Bezugslauf) oder daran, ob alle Ziele
+ * fallen (ADR 0045: Ranken verbrennen, Laternen brennen).
+ */
+export type ProbenMass = 'ergebnis' | 'ziele';
+
+/**
+ * Wertung einer Zielschieß-Probe:
+ * - `ergebnis`: Punkte wie im Wettbewerb; `schwellenZuschlag` auf die Führungsgüte des Bezugslaufs, der die Schwelle setzt
+ *   (`P_SAUBER` + Zuschlag), macht eine Probe schwerer, ohne die Ziele zu ändern.
+ * - `ziele` (ADR 0045, Auftraggeber 2026-12-07): Alle Ziele müssen fallen; ein Ziel fällt bei einem Treffer ab dem
+ *   Mindest-Ring (aus der Schwierigkeit, `PROBE.ring`, dazu `ringZuschlag`). Der Drache hat `schuesse` Versuche.
+ */
+export type SchiessProbenWertung =
+  | { readonly mass: 'ergebnis'; readonly schwellenZuschlag: number }
+  | { readonly mass: 'ziele'; readonly schuesse: number; readonly ringZuschlag: number };
+
 /** Welches Minispiel eine Probe kürzt und wie: ein Rennen auf den ersten Sekunden, ein Zielschießen mit wenigen Zielen oder ein Kampf. */
 export type ProbenAufgabeDef =
   | { readonly disziplin: 'rennen'; readonly strecke: Streckenprofil; readonly dauer: number }
@@ -624,11 +641,7 @@ export type ProbenAufgabeDef =
     readonly disziplin: 'zielschiessen'; readonly zielbahn: Zielbahn; readonly ziele: number; readonly aufstellung: ZielAufstellung;
     /** Windstill (drinnen, etwa im Burgkeller) statt des Winds der Jahreszeit. */
     readonly windstill: boolean;
-    /**
-     * Zuschlag auf die Führungsgüte des Bezugslaufs, der die Schwelle setzt (`P_SAUBER` + Zuschlag): macht eine Probe
-     * schwerer, ohne die Ziele zu ändern (Ranken-Probe, Auftraggeber 2026-12-07: „Schwerer, Regel lockern“).
-     */
-    readonly schwellenZuschlag: number;
+    readonly wertung: SchiessProbenWertung;
   }
   | { readonly disziplin: 'kampf'; readonly art: Kampfart };
 
@@ -643,11 +656,11 @@ export type ProbenDisziplin = ProbenAufgabeDef['disziplin'];
  */
 export const PROBEN_KULISSEN = {
   schlucht: { name: 'Durch die Schlucht', aufgabe: { disziplin: 'rennen', strecke: 'bergpass', dauer: 14 }, versuchsErleichterung: true },
-  ranken: { name: 'Ranken wegbrennen', aufgabe: { disziplin: 'zielschiessen', zielbahn: 'weite', ziele: 3, aufstellung: 'stehend', windstill: true, schwellenZuschlag: 0.15 }, versuchsErleichterung: true },
-  laterne: { name: 'Die Laternen entzünden', aufgabe: { disziplin: 'zielschiessen', zielbahn: 'weite', ziele: 3, aufstellung: 'stehend', windstill: true, schwellenZuschlag: 0 }, versuchsErleichterung: true },
+  ranken: { name: 'Ranken wegbrennen', aufgabe: { disziplin: 'zielschiessen', zielbahn: 'weite', ziele: 3, aufstellung: 'stehend', windstill: true, wertung: { mass: 'ziele', schuesse: 4, ringZuschlag: 1 } }, versuchsErleichterung: true },
+  laterne: { name: 'Die Laternen entzünden', aufgabe: { disziplin: 'zielschiessen', zielbahn: 'weite', ziele: 3, aufstellung: 'stehend', windstill: true, wertung: { mass: 'ziele', schuesse: 4, ringZuschlag: 0 } }, versuchsErleichterung: true },
   steinkreis: { name: 'Am Steinkreis bestehen', aufgabe: { disziplin: 'kampf', art: 'ko' }, versuchsErleichterung: true },
   brandung: { name: 'Über die Brandung', aufgabe: { disziplin: 'rennen', strecke: 'sprint', dauer: 12 }, versuchsErleichterung: true },
-  firn: { name: 'Den Firn schmelzen', aufgabe: { disziplin: 'zielschiessen', zielbahn: 'kruege', ziele: 3, aufstellung: 'nacheinander', windstill: false, schwellenZuschlag: 0 }, versuchsErleichterung: true },
+  firn: { name: 'Den Firn schmelzen', aufgabe: { disziplin: 'zielschiessen', zielbahn: 'kruege', ziele: 3, aufstellung: 'nacheinander', windstill: false, wertung: { mass: 'ergebnis', schwellenZuschlag: 0 } }, versuchsErleichterung: true },
   gruft: { name: 'Vor Grauschwinge bestehen', aufgabe: { disziplin: 'kampf', art: 'ko' }, versuchsErleichterung: false },
 } as const satisfies Readonly<Record<ProbenKulisse, { readonly name: string; readonly aufgabe: ProbenAufgabeDef; readonly versuchsErleichterung: boolean }>>;
 
@@ -661,6 +674,10 @@ export const PROBEN_KULISSEN = {
  *   `versuchsErleichterung: false` (Grauschwinge-Finale) gibt es keinen Fehlversuchs-Nachlass.
  * - `leichtAb`: Schafft der Drache allein die Schwelle mit diesem Abstand (Anteil), heißt die Einschätzung „leicht“.
  * - `schrittmacher`: Renn-Proben fliegt der Drache allein, ohne Windschatten (C2, Entscheidung Auftraggeber 2026-12-03).
+ * - `ring`: Mindest-Ring der Proben „alle Ziele“ (ADR 0045): `ring` bei Schwierigkeit `bei`, je `schwierigkeitJeRing`
+ *   Punkte Schwierigkeit ein Ring mehr bzw. weniger (gerundet), dazu der `ringZuschlag` der Probe, begrenzt auf `min`–`max`.
+ *   Gemessen 2026-12-07 (40 Seeds, Drache gleich stark, 4 Schüsse, Schwierigkeit 25/40/55 mit Ranken-Zuschlag):
+ *   „mittel“ besteht 73/60/65 %, „gut“ 95–98 %, „schwach“ 5–18 %.
  */
 export const PROBE = {
   erleichterungJeVersuch: 4,
@@ -668,6 +685,7 @@ export const PROBE = {
   mindestSchwierigkeit: 10,
   leichtAb: 0.08,
   schrittmacher: 'ohne',
+  ring: { bei: 40, ring: 5, schwierigkeitJeRing: 15, min: 2, max: 9 },
 } as const;
 
 // ---------------------------------------------------------------- Karte lesen

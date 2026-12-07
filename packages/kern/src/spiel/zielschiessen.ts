@@ -71,6 +71,10 @@ export interface Zielschiessaufgabe {
   /** Nacheinander hochklappend oder von Anfang an stehend; stehende Ziele kommen aus `zieleAufstellen`. */
   readonly aufstellung: ZielAufstellung;
   readonly ziele: readonly Zielscheibe[];
+  /** Zahl der Schüsse (Proben „alle Ziele“, ADR 0045); ohne Angabe einer je Ziel. */
+  readonly schuesse?: number;
+  /** Ab welchem Ring ein Treffer ein stehendes Ziel fällt (Proben, ADR 0045); ohne Angabe jeder Treffer. */
+  readonly mindestRing?: number;
   readonly wind: Zielwind;
   readonly fuehrung: Zielfuehrung;
 }

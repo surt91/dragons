@@ -9,8 +9,9 @@
  * weg. So überdecken sich Ziele nie. Je Ziel ein Schuss: Der Drache schwenkt zum Ziel, der Spieler zielt, hält zum
  * Aufladen und lässt los. Das erste Ziel ist ein ruhiger Auftakt mit mehr Zeit.
  * Stehende Ziele (Ranken-Probe) stehen alle zugleich, und der Spieler wählt frei (`ZielAufstellung`): Ziel ist das noch
- * stehende, das dem Fadenkreuz am nächsten liegt (`z.ziel`), gewertet wird das getroffene. So viele Schüsse wie Ziele;
- * die Zeit (die Summe der Zeiten je Ziel) läuft für alle zusammen.
+ * stehende, das dem Fadenkreuz am nächsten liegt (`z.ziel`), gewertet wird das getroffene. Es fällt, wenn der Treffer
+ * mindestens den Mindest-Ring erreicht (`mindestRing`, Proben: ADR 0045), sonst bleibt es stehen. Es gibt eine feste Zahl
+ * Schüsse (`schussZahl`, ohne Angabe so viele wie Ziele); die Zeit (die Summe der Zeiten je Schuss) läuft für alle zusammen.
  * - Die **Hand wackelt** um den Zielpunkt; Ausschlag und Tempo kommen aus der Führung des Drachen (Präzision,
  *   Gelassenheit). Wer im ruhigen Moment loslässt, trifft die Mitte.
  * - **Wind** versetzt den Odem zur Seite, mit der Entfernung stärker und in Böen schwankend; ein kräftiger Odem
@@ -222,10 +223,11 @@ export interface Stand {
 export function erzeugeStand(aufgabe: Zielschiessaufgabe, seed: number): Stand {
   const z = erzeugeZufall(seed ^ 0x5c1e);
   const lagen = aufgabe.ziele.map((ziel, i) => zielLage(ziel, bahnVonZiel(aufgabe, i)));
+  const schuesse = Array.from({ length: schussZahl(aufgabe) });
   return {
     aufgabe,
     lagen,
-    wackeln: aufgabe.ziele.map(() => ({ phasen: [z.zahl() * 6.28, z.zahl() * 6.28, z.zahl() * 6.28, z.zahl() * 6.28] as const })),
+    wackeln: schuesse.map(() => ({ phasen: [z.zahl() * 6.28, z.zahl() * 6.28, z.zahl() * 6.28, z.zahl() * 6.28] as const })),
     boenPhase: z.zahl() * 6.28,
     ansatz: aufgabe.ziele.map(() => {
       const w = z.zahl() * 6.28;
@@ -381,9 +383,35 @@ export function zeitFuer(s: Pick<Stand, 'aufgabe'>, i: number): number {
   return BAHN_REGEL[bahnVonZiel(s.aufgabe, i)].zeitJeZiel * (i === 0 ? ZIELSCHIESSEN_SPIEL.auftakt : 1);
 }
 
-/** Zeit für alle Ziele zusammen (s): so lange dauert eine Probe mit stehenden Zielen. */
+/** Zeit für alle Schüsse zusammen (s): so lange dauert eine Probe mit stehenden Zielen (je Schuss die Zeit eines Ziels). */
 export function gesamtzeit(s: Pick<Stand, 'aufgabe'>): number {
-  return s.aufgabe.ziele.reduce((summe, _, i) => summe + zeitFuer(s, i), 0);
+  const n = s.aufgabe.ziele.length;
+  return Array.from({ length: schussZahl(s.aufgabe) }, (_, i) => zeitFuer(s, Math.min(i, n - 1))).reduce((a, x) => a + x, 0);
+}
+
+/** Wie viele Schüsse es gibt: die der Aufgabe (Proben mit stehenden Zielen), sonst einer je Ziel. */
+export function schussZahl(a: Pick<Zielschiessaufgabe, 'ziele' | 'schuesse'>): number {
+  return a.schuesse ?? a.ziele.length;
+}
+
+/** Ab welchem Ring ein Treffer ein stehendes Ziel fällt (ohne Angabe jeder Treffer). */
+export function mindestRing(a: Pick<Zielschiessaufgabe, 'mindestRing'>): number {
+  return a.mindestRing ?? 1;
+}
+
+/** Ob der Schuss sein Ziel fällt: ein Treffer, der den Mindest-Ring erreicht. Ein schwächerer Treffer ist „zu schwach“. */
+export function faellt(a: Pick<Zielschiessaufgabe, 'mindestRing'>, x: Pick<Schuss, 'art' | 'wert'>): boolean {
+  return x.art === 'treffer' && x.wert >= mindestRing(a);
+}
+
+/** Ein Treffer, der das Ziel nicht fällt (unter dem Mindest-Ring). */
+export function zuSchwach(a: Pick<Zielschiessaufgabe, 'mindestRing'>, x: Pick<Schuss, 'art' | 'wert'>): boolean {
+  return x.art === 'treffer' && !faellt(a, x);
+}
+
+/** Schüsse, die noch bleiben (für die Anzeige der Versuche). */
+export function uebrigeSchuesse(s: Pick<Stand, 'aufgabe'>, z: Pick<Zustand, 'schuesse'>): number {
+  return Math.max(0, schussZahl(s.aufgabe) - z.schuesse.length);
 }
 
 /** Wofür die Uhr läuft: je Ziel (nacheinander) oder für alle Ziele zusammen (stehend). */
@@ -422,7 +450,7 @@ export function schussNr(s: Stand, z: Pick<Zustand, 'ziel' | 'schuesse'>): numbe
   const aufstellung = s.aufgabe.aufstellung;
   switch (aufstellung) {
     case 'nacheinander': return Math.min(z.ziel, s.lagen.length - 1);
-    case 'stehend': return Math.min(z.schuesse.length, s.lagen.length - 1);
+    case 'stehend': return Math.min(z.schuesse.length, schussZahl(s.aufgabe) - 1);
     default: return aufstellung satisfies never;
   }
 }
@@ -432,9 +460,14 @@ export function istAuftakt(s: Stand, z: Pick<Zustand, 'ziel' | 'schuesse'>): boo
   return schussNr(s, z) === 0;
 }
 
-/** Stehende Ziele, die noch nicht getroffen sind (aufsteigend). */
+/** Stehende Ziele, die noch nicht gefallen sind (aufsteigend; `faellt`). */
 export function offeneZiele(s: Stand, z: Pick<Zustand, 'schuesse'>): number[] {
-  return s.lagen.map((_, i) => i).filter((i) => !z.schuesse.some((x) => x.ziel === i && x.art === 'treffer'));
+  return s.lagen.map((_, i) => i).filter((i) => !z.schuesse.some((x) => x.ziel === i && faellt(s.aufgabe, x)));
+}
+
+/** Gefallene stehende Ziele (das Ergebnis einer Probe „alle Ziele“, ADR 0045). */
+export function gefalleneZiele(s: Stand, z: Pick<Zustand, 'schuesse'>): number {
+  return s.lagen.length - offeneZiele(s, z).length;
 }
 
 /** Das offene Ziel, das dem Punkt (x, y) am nächsten liegt (Abstand in Zielradien); ohne offenes Ziel `fallback`. */
@@ -597,21 +630,21 @@ export function schritt(s: Stand, z: Zustand, e: Eingabe, dt: number = ZIELSCHIE
       }
       case 'stehend': {
         // freie Wahl: kein Schwenk, das Fadenkreuz bleibt, wo es ist; Ziel ist das offene, das ihm am nächsten liegt
-        if (schuesse.length >= n || offeneZiele(s, { schuesse }).length === 0) return fertig(schuesse);
+        if (schuesse.length >= schussZahl(s.aufgabe) || offeneZiele(s, { schuesse }).length === 0) return fertig(schuesse);
         const ziel = naechstesOffenes(s, schuesse, z.x, z.y, z.ziel);
         return neu({ ziel, phase: 'zielen', phaseSeit: t, zielSeit: t, schuesse, ladung: 0, vollSeit: null, gesperrt: e.laden });
       }
       default: return aufstellung satisfies never;
     }
   };
-  /** Die Zeit ist um: nacheinander verfällt der Schuss auf dieses Ziel, stehend alle übrigen Schüsse (auf offene Ziele). */
+  /** Die Zeit ist um: nacheinander verfällt der Schuss auf dieses Ziel, stehend alle übrigen Schüsse (reihum auf offene Ziele). */
   const zeitUm = (x: number, y: number): Zustand => {
     const verfehlt = (ziel: number): Schuss => ({ ziel, art: 'zeit', grund: null, abX: x, abY: y, x, y, abstand: Infinity, ladung: 0, zersprungen: false, wert: 0, t });
     switch (aufstellung) {
       case 'nacheinander': return naechstes([...z.schuesse, verfehlt(z.ziel)]);
       case 'stehend': {
         const offen = offeneZiele(s, z);
-        return fertig([...z.schuesse, ...offen.slice(0, n - z.schuesse.length).map(verfehlt)]);
+        return fertig([...z.schuesse, ...Array.from({ length: uebrigeSchuesse(s, z) }, (_, k) => verfehlt(offen[k % offen.length] ?? z.ziel))]);
       }
       default: return aufstellung satisfies never;
     }
@@ -746,7 +779,7 @@ function schuetzenZiel(s: Stand, z: Zustand): number {
 
 function schuetzeAusProfil(pr: Profil, s: Stand, seed: number): Schuetze {
   const zufall = erzeugeZufall(seed ^ 0x7a11);
-  const fehler = s.aufgabe.ziele.map(() => [zufall.gauss() * pr.fehler, zufall.gauss() * pr.fehler] as const);
+  const fehler = Array.from({ length: schussZahl(s.aufgabe) }, () => [zufall.gauss() * pr.fehler, zufall.gauss() * pr.fehler] as const);
   const f = s.aufgabe.fuehrung;
   /** Beim besten Schützen: geplanter Zeitpunkt des Loslassens je Schuss. */
   const plan = new Map<number, number>();

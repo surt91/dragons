@@ -510,7 +510,8 @@ describe('Proben in Szenen', () => {
       const schwach = quote(0.25);
       const stark = quote(1);
       expect(stark, szene).toBeGreaterThan(schwach);
-      expect(stark, szene).toBeGreaterThanOrEqual(9);
+      // Ranken (ADR 0045): allein fallen alle drei nur mit genug starken Treffern; auch ein starker Drache verfehlt mal.
+      expect(stark, szene).toBeGreaterThanOrEqual(8);
     }
   });
 
@@ -603,8 +604,13 @@ describe('Proben in Szenen', () => {
     const q = ausflugsProbe(z, 0)!;
     if (q.art !== 'disziplin' || q.disziplin !== 'zielschiessen') throw new Error('Schießprobe erwartet');
     expect(q.aufgabe.ziele).toHaveLength(3);
-    expect(waehleImAusflug(z, 0, { punkte: q.schwelle }).ergebnis.probe!.gelungen).toBe(true);
-    expect(() => waehleImAusflug(z, 0, { punkte: 9999 })).toThrow(/Ziele/);
+    // Ranken (ADR 0045): Alle drei müssen fallen, 4 Schüsse, ein Mindest-Ring; keine Punktzahl als Ziel.
+    expect(q).toMatchObject({ mass: 'ziele', schwelle: 3, aufgabe: { schuesse: 4 } });
+    expect(q.aufgabe.mindestRing).toBeGreaterThanOrEqual(5);
+    expect(waehleImAusflug(z, 0, { gefallen: 3 }).ergebnis.probe).toMatchObject({ gelungen: true, mass: 'ziele', ergebnis: 3, schwelle: 3 });
+    expect(waehleImAusflug(z, 0, { gefallen: 2 }).ergebnis.probe).toMatchObject({ gelungen: false, ergebnis: 2 });
+    expect(() => waehleImAusflug(z, 0, { punkte: 30 })).toThrow(/Ziele/);
+    expect(() => waehleImAusflug(z, 0, { gefallen: 4 })).toThrow(/Ziele/);
   });
 });
 
@@ -831,8 +837,8 @@ describe('Alltägliche Szenen bleiben, wie sie waren', () => {
   });
 
   it('halbwüchsige Jungtiere dürfen mit: Proben gelingen auch ihnen allein irgendwann', () => {
-    // Gelockert (Auftraggeber 2026-12-07: „Schwerer, Regel lockern“): Seit dem Zuschlag auf die Schwelle der
-    // Ranken-Probe schaffen sehr junge Drachen (Entwicklung 0,1) sie allein nicht mehr, ein halbwüchsiger (0,3) schon.
+    // Auftraggeber 2026-12-07 (ADR 0045, alle Ziele statt Punktzahl): Ein halbwüchsiger Drache (Entwicklung 0,3) brennt
+    // die Ranken allein nach einigen Versuchen weg (4 Schüsse, Mindest-Ring aus der Schwierigkeit).
     const { s: s0 } = gestuet(12);
     const jung = fuegeTierHinzu(s0, { geschlecht: 'maennlich', alter: 8, entwicklung: 0.3, aenderung: { bindung: 30 } });
     const s = aendereDrache(jung.stand, jung.id, { rufname: 'Funke' });

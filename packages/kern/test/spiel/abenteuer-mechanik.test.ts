@@ -222,7 +222,7 @@ describe('Folgeszene am selben Tag', () => {
     expect(t2b.ergebnis.folge?.szeneId).toBe('tp-4');
     expect(t2b.stand.zuwendung.ausflug?.folge).toBe(true);
     const bindungVorProbe = t2b.stand.drachen[id]!.bindung;
-    const gescheitert = waehleImAusflug(t2b.stand, 0, { punkte: 0 });
+    const gescheitert = waehleImAusflug(t2b.stand, 0, { gefallen: 0 });
     expect(gescheitert.ergebnis.probe?.gelungen).toBe(false);
     expect(gescheitert.stand.drachen[id]!.bindung).toBe(bindungVorProbe);
     expect(laufenderAusflug(gescheitert.stand)).toBeNull();
@@ -233,7 +233,7 @@ describe('Folgeszene am selben Tag', () => {
     const bindungNeuerTag = t3.stand.drachen[id]!.bindung;
     const p = ausflugsProbe(t3.stand, 0)!;
     if (p.art !== 'disziplin' || p.disziplin !== 'zielschiessen') throw new Error('Schießprobe erwartet');
-    const gelungen = waehleImAusflug(t3.stand, 0, { punkte: p.schwelle });
+    const gelungen = waehleImAusflug(t3.stand, 0, { gefallen: p.schwelle });
     expect(gelungen.ergebnis.probe?.gelungen).toBe(true);
     expect(gelungen.stand.drachen[id]!.bindung).toBeGreaterThan(bindungNeuerTag);
     expect(gelungen.ergebnis.folge?.szeneId).toBe('tp-5');
@@ -280,7 +280,7 @@ describe('Abenteuer als Tabelle', () => {
       let x = b.stand;
       for (const wahl of wahlen) {
         const p = ausflugsProbe(x, wahl);
-        const ausfuehrung = p && p.art === 'disziplin' && p.disziplin === 'zielschiessen' ? { punkte: p.schwelle } : undefined;
+        const ausfuehrung = p && p.art === 'disziplin' && p.disziplin === 'zielschiessen' ? { gefallen: p.schwelle } : undefined;
         const r = waehleImAusflug(x, wahl, ausfuehrung);
         x = r.stand;
         if (r.ergebnis.folge) szenen.push(r.ergebnis.folge.szeneId);

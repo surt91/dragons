@@ -57,7 +57,7 @@ import {
   verkaufeDrache, vermittleDrache, verpaareDrachen, verpaarungsvorschau, waehleImAusflug, waehleTraining, pruefeTrainingswahl, weisePlanZu, weiter, werteStartAus,
   zuchtbuch, zuchtnotizbuch, haltInfo, neuesSpiel, type NeuesSpielOptionen, type WeiterErgebnis, type SpielArt, erzeugeGruender, rassestandard,
   AUSFLUG_SZENEN, type AusflugSzene, type GeruechtId, type WahlIndex, wahlAn, abenteuerbuch, abenteuerbuchSeite, alsLeistung, ausflugsProbe, ergebnisBeiP, gegenstandsAngebot, geheGeruechtNach, geruechtSpuren, kaufeGegenstand,
-  type ProbenAusfuehrung, type ProbenEinschaetzung, werkbank, pruefeFertigen, fertige, expeditionen, expeditionsPlanung, brecheAuf,
+  type ProbenAusfuehrung, type ProbenEinschaetzung, zieleBeiFuehrung, werkbank, pruefeFertigen, fertige, expeditionen, expeditionsPlanung, brecheAuf,
   schonungsGrund, wertetAlsLiga, type Ligaausgang,
 } from '../src/index.ts';
 
@@ -864,7 +864,12 @@ export function erzeugeSpieler(profil: Spielerprofil, seed: number): Spieler {
         const q = Math.min(1, Math.max(0, profil.p + 0.15 * probenZufall.gauss()));
         switch (p.disziplin) {
           case 'rennen': return { zeit: ergebnisBeiP('rennen', alsLeistung('rennen', p.bezug), q) };
-          case 'zielschiessen': return { punkte: ergebnisBeiP('zielschiessen', alsLeistung('zielschiessen', p.bezug), q) };
+          case 'zielschiessen':
+            switch (p.mass) {
+              case 'ergebnis': return { punkte: ergebnisBeiP('zielschiessen', alsLeistung('zielschiessen', p.bezug), q) };
+              case 'ziele': return { gefallen: zieleBeiFuehrung(p.aufgabe, p.seed, q).gefallen };
+              default: return p.mass satisfies never;
+            }
           case 'kampf': return 'allein';
           default: return p satisfies never;
         }

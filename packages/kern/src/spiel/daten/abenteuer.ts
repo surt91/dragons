@@ -257,6 +257,8 @@ export const ABENTEUER_TEXTE = {
   probeFehlt: 'Diese Wahl verlangt keine Probe.',
   falscheProbe: 'Beim Karte lesen zählt die Stelle, an der gegraben wird.',
   keineKarte: 'Diese Probe ist kein Karte lesen.',
+  probeZaehltPunkte: 'In dieser Probe zählen die Punkte.',
+  probeZaehltZiele: 'In dieser Probe zählt, wie viele Ziele gefallen sind.',
   karteLesen: 'Karte lesen',
   neuesGeruecht: 'Neues Gerücht im Abenteuerbuch',
   /** Neues Gerücht, dem man gleich nachgehen kann (sonst folgt auf `neuesGeruecht` der Grund, Spieltest 10, Nr. 18). */

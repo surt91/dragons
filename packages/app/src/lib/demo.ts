@@ -728,10 +728,10 @@ function abenteuerDemo(): Demo {
     // Köhlerin: Hütte (Skizze), dann die Grabung an der richtigen Stelle (der Vorführstand kennt sie aus dem Kern)
     ['wald'],
     ['wald', (x) => ({ grabung: schatzkarte(x.zufall.seed, 'koehlerin').schatz })],
-    // Drachenreiter: Burgkeller mit der Probe „Ranken wegbrennen“, gespielt genau auf die Schwelle
+    // Drachenreiter: Burgkeller mit der Probe „Ranken wegbrennen“, gespielt: alle Ranken fallen (ADR 0045)
     ['ruinen', (x) => {
       const p = ausflugsProbe(x, 0);
-      return p?.art === 'disziplin' ? { punkte: Math.ceil(p.schwelle) } : 'allein';
+      return p?.art === 'disziplin' ? { gefallen: p.schwelle } : 'allein';
     }],
     ['bergsee'],
   ];

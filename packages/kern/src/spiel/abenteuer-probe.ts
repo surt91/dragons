@@ -3,12 +3,16 @@
  * Probe verlangen. Ablauf für die App, während der Ausflug auf die Wahl wartet:
  *   1. `ausflugsProbe(stand, wahl)` – die Aufgabe des Minispiels (reine Abfrage, fest je Spiel, Szene und Versuch)
  *   2. Minispiel spielen oder abwählen („Der Drache schafft es allein“)
- *   3. `waehleImAusflug(stand, wahl, ausfuehrung)` mit `{ zeit }`, `{ punkte }`, `{ grabung }` oder `'allein'`
+ *   3. `waehleImAusflug(stand, wahl, ausfuehrung)` mit `{ zeit }`, `{ punkte }`, `{ gefallen }`, `{ grabung }` oder `'allein'`
  *
  * - **Kurze Fassungen vorhandener Minispiele** (`PROBEN_KULISSEN`): ein Rennen auf den ersten Sekunden einer Strecke, ein
  *   Zielschießen mit wenigen Zielen. Die Probe gelingt, wenn das Ergebnis mindestens so gut ist wie die Schwelle: das
  *   Ergebnis eines Bezugsdrachen mit allen Werten gleich der Schwierigkeit bei einem sauberen Lauf (`P_SAUBER`). Die
  *   Werte des Drachen zählen also, gute Führung gleicht einen schwächeren Drachen aus.
+ * - **Alle Ziele** (ADR 0045, Ranken und Laternen): Statt einer Punktzahl müssen alle stehenden Ziele fallen; ein Ziel
+ *   fällt bei einem Treffer ab dem Mindest-Ring (aus der Schwierigkeit, `mindestRingDerProbe`), und der Drache hat eine
+ *   feste Zahl Schüsse. Allein schießt ein simulierter Schütze mit der Führungsgüte des Assistenzmodus auf derselben
+ *   Aufgabe (`alleinGefallen`); Einschätzung und Ausgang allein kommen aus diesem einen Lauf.
  * - **Abgewählt** läuft der Drache mit der Führungsgüte des Assistenzmodus (`ASSISTENZ_P`, ADR 0021): ein simulierter
  *   Lauf zwischen den Bezugsläufen seines Drachen.
  * - **„Karte lesen“** an der Grabungsstelle einer Schatzsuche (`minispiele/kartelesen.ts`): Die Karte ist fest je Spiel
@@ -21,7 +25,7 @@
 import { ABENTEUER_TEXTE, GEGENSTAENDE } from './daten/abenteuer.ts';
 import { type AusflugProbeDef, type AusflugSzeneDef, wahlAn } from './daten/ausfluege.ts';
 import {
-  KAMPF_PUNKTE, KARTE_LESEN, PROBE, PROBEN_KULISSEN, RENNLAUF, type ProbenAufgabeDef, type ProbenDisziplin, type ProbenKulisse,
+  KAMPF_PUNKTE, KARTE_LESEN, PROBE, PROBEN_KULISSEN, RENNLAUF, type ProbenAufgabeDef, type ProbenDisziplin, type ProbenKulisse, type ProbenMass,
 } from './daten/minispiele.ts';
 import type { GrauschwingeStaerke } from './daten/grauschwinge.ts';
 import { grauschwingeStaerke } from './grauschwinge.ts';
@@ -38,7 +42,7 @@ import {
   type KartenAufgabe, type Lage, type Schatzkarte, erzeugeSchatzkarte, grabeAllein, kartenAufgabe, pruefeGrabung, spuernase, trifft,
 } from './minispiele/kartelesen.ts';
 import { type Bezugszeiten, type Fahrwerte, type Strecke, bezugszeiten, erzeugeStrecke, fahrwerte } from './minispiele/rennlauf.ts';
-import type { Bezugspunkte } from './minispiele/schiessstand.ts';
+import { type Bezugspunkte, erzeugeGegnerSchuetze, erzeugeStand, gefalleneZiele, simuliere, uebrigeSchuesse } from './minispiele/schiessstand.ts';
 import { voraussetzungErfuellt } from './voraussetzungen.ts';
 import { besserAls } from './wettbewerb-einheit.ts';
 import { aufgabenSeed, alsLeistung, ergebnisBeiP, schiessbezug } from './wettbewerb-leistung.ts';
@@ -55,6 +59,7 @@ export type ProbenAusfuehrung =
   | 'allein'
   | { readonly zeit: number }
   | { readonly punkte: number }
+  | { readonly gefallen: number }
   | { readonly zuege: readonly KampfZug[] }
   | { readonly grabung: Lage };
 
@@ -76,6 +81,8 @@ export type DisziplinProbe = ProbeBasis & { readonly art: 'disziplin'; readonly 
       readonly disziplin: 'zielschiessen'; readonly aufgabe: Zielschiessaufgabe; readonly bezug: Bezugspunkte;
       /** Seed des Schießstands (Wackeln der Hand); das Minispiel muss ihn nehmen, damit der Bezug passt. */
       readonly seed: number;
+      /** Woran sich die Probe misst: Punkte (Schwelle) oder alle Ziele (Schwelle = Zahl der Ziele, ADR 0045). */
+      readonly mass: ProbenMass;
     }
     | {
       readonly disziplin: 'kampf'; readonly aufgabe: Kampfaufgabe;
@@ -83,7 +90,7 @@ export type DisziplinProbe = ProbeBasis & { readonly art: 'disziplin'; readonly 
     }
   )
   & {
-    /** Höchste Rennzeit bzw. mindeste Punkte, mit denen die Probe gelingt. */
+    /** Höchste Rennzeit, mindeste Punkte bzw. (Mass `ziele`) die Zahl der Ziele, die fallen müssen. */
     readonly schwelle: number;
     readonly einschaetzung: ProbenEinschaetzung;
   };
@@ -108,6 +115,10 @@ export type ProbenErgebnis = {
 } & (
   | {
     readonly art: 'disziplin'; readonly disziplin: ProbenDisziplin; readonly ergebnis: number; readonly schwelle: number;
+    /** Woran gemessen: am Ergebnis der Disziplin oder (Zielschießen, ADR 0045) an den gefallenen Zielen; `ergebnis`
+     *  ist dann ihre Zahl und `schwelle` die Zahl der Ziele. */
+    readonly mass: ProbenMass;
+    readonly kulisse: ProbenKulisse;
     /** Eigene Lebenspunkte am Ende einer K.-o.-Kampfprobe (für Blessurprüfung, ADR 0037). */
     readonly eigenLp?: { readonly eigen: number; readonly max: number };
   }
@@ -208,6 +219,29 @@ function einschaetzung(disziplin: ProbenDisziplin, allein: number, schwelle: num
   return abstand >= PROBE.leichtAb ? 'leicht' : 'machbar';
 }
 
+/** Mindest-Ring einer Probe „alle Ziele“ bei dieser Schwierigkeit (`PROBE.ring`, ADR 0045). */
+export function mindestRingDerProbe(schwierigkeit: number, zuschlag: number): number {
+  const r = PROBE.ring;
+  return Math.min(r.max, Math.max(r.min, Math.round(r.ring + (schwierigkeit - r.bei) / r.schwierigkeitJeRing) + zuschlag));
+}
+
+/**
+ * Eine Probe „alle Ziele“ mit einem simulierten Schützen der Führungsgüte `fuehrung` auf derselben Aufgabe (fest je
+ * Seed): wie viele Ziele fallen und wie viele Schüsse übrig bleiben. Allein schießt er mit `ASSISTENZ_P`
+ * (`alleinGefallen`); der simulierte Spieler mit seiner Führungsgüte.
+ */
+export function zieleBeiFuehrung(
+  aufgabe: Zielschiessaufgabe, seed: number, fuehrung: number,
+): { readonly gefallen: number; readonly uebrig: number } {
+  const s = erzeugeStand(aufgabe, seed);
+  const z = simuliere(s, erzeugeGegnerSchuetze(fuehrung, s, seed ^ 0x51));
+  return { gefallen: gefalleneZiele(s, z), uebrig: uebrigeSchuesse(s, z) };
+}
+
+function alleinGefallen(aufgabe: Zielschiessaufgabe, seed: number): { readonly gefallen: number; readonly uebrig: number } {
+  return zieleBeiFuehrung(aufgabe, seed, ASSISTENZ_P);
+}
+
 /** Gegnerische Führungsgüte in Kampfproben außer der Gruft (Steinkreis). */
 const PROBEN_GEGNER_FUEHRUNG = 0.45;
 
@@ -243,9 +277,17 @@ function disziplinProbe(stand: Spielstand, lage: ProbenLage, p: Extract<AusflugP
       return { ...gemeinsam, disziplin: 'rennen', strecke, fahrwerte: fw, bezug, schwelle, einschaetzung: einschaetzung('rennen', allein, schwelle) };
     }
     case 'zielschiessen': {
+      const w = def.wertung;
+      const zusatz = ((): Pick<Zielschiessaufgabe, 'schuesse' | 'mindestRing'> => {
+        switch (w.mass) {
+          case 'ergebnis': return {};
+          case 'ziele': return { schuesse: w.schuesse, mindestRing: mindestRingDerProbe(schwierigkeit, w.ringZuschlag) };
+          default: return w satisfies never;
+        }
+      })();
       const voll = {
         bahn: def.zielbahn, aufstellung: def.aufstellung, ziele: zieleAufstellen(zielscheiben(seed, v).slice(0, def.ziele), def.aufstellung),
-        wind: def.windstill ? WINDSTILL : zielwind(seed, v),
+        wind: def.windstill ? WINDSTILL : zielwind(seed, v), ...zusatz,
       };
       const aufgabe: Zielschiessaufgabe = { ...voll, fuehrung: zielfuehrung(startZielwerte(basis, d, stand.woche, o), basis.handhabung) };
       const standSeed = aufgabenSeed(stand.zufall.seed, `${kennung}-schuetze`);
@@ -254,13 +296,25 @@ function disziplinProbe(stand: Spielstand, lage: ProbenLage, p: Extract<AusflugP
         praezision: schwierigkeit, odemReichweite: schwierigkeit, odemKraft: schwierigkeit, wendigkeit: schwierigkeit, ausdauer: schwierigkeit,
         gelassenheit: schwierigkeit,
       };
-      const refBezug = schiessbezug({ ...voll, fuehrung: zielfuehrung(ref) }, standSeed);
-      const schwelle = ergebnisBeiP('zielschiessen', alsLeistung('zielschiessen', refBezug), P_SAUBER + def.schwellenZuschlag);
-      const allein = ergebnisBeiP('zielschiessen', alsLeistung('zielschiessen', bezug), ASSISTENZ_P);
-      return {
-        ...gemeinsam, disziplin: 'zielschiessen', aufgabe, bezug, seed: standSeed, schwelle,
-        einschaetzung: einschaetzung('zielschiessen', allein, schwelle),
-      };
+      switch (w.mass) {
+        case 'ergebnis': {
+          const refBezug = schiessbezug({ ...voll, fuehrung: zielfuehrung(ref) }, standSeed);
+          const schwelle = ergebnisBeiP('zielschiessen', alsLeistung('zielschiessen', refBezug), P_SAUBER + w.schwellenZuschlag);
+          const allein = ergebnisBeiP('zielschiessen', alsLeistung('zielschiessen', bezug), ASSISTENZ_P);
+          return {
+            ...gemeinsam, disziplin: 'zielschiessen', mass: w.mass, aufgabe, bezug, seed: standSeed, schwelle,
+            einschaetzung: einschaetzung('zielschiessen', allein, schwelle),
+          };
+        }
+        case 'ziele': {
+          const allein = alleinGefallen(aufgabe, standSeed);
+          return {
+            ...gemeinsam, disziplin: 'zielschiessen', mass: w.mass, aufgabe, bezug, seed: standSeed, schwelle: aufgabe.ziele.length,
+            einschaetzung: allein.gefallen < aufgabe.ziele.length ? 'schwer' : allein.uebrig > 0 ? 'leicht' : 'machbar',
+          };
+        }
+        default: return w satisfies never;
+      }
     }
     case 'kampf': {
       const kampfSeed = aufgabenSeed(stand.zufall.seed, `${kennung}-kampf`);
@@ -299,17 +353,20 @@ function werteDisziplinAus(p: DisziplinProbe, ausfuehrung: ProbenAusfuehrung): P
   const allein = ausfuehrung === 'allein';
   if (typeof ausfuehrung === 'object' && 'grabung' in ausfuehrung) throw new Spielfehler('falscheProbe', ABENTEUER_TEXTE.keineKarte);
   let ergebnis: number;
+  let mass: ProbenMass;
   let eigenLp: { readonly eigen: number; readonly max: number } | undefined;
   switch (p.disziplin) {
     case 'rennen':
+      mass = 'ergebnis';
       ergebnis = allein ? ergebnisBeiP('rennen', alsLeistung('rennen', p.bezug), ASSISTENZ_P)
         : direktesErgebnis({ disziplin: 'rennen', strecke: p.strecke, fahrwerte: p.fahrwerte, bezug: p.bezug, rennformat: 'zeit' }, ausfuehrung).ergebnis;
       break;
     case 'zielschiessen':
-      ergebnis = allein ? ergebnisBeiP('zielschiessen', alsLeistung('zielschiessen', p.bezug), ASSISTENZ_P)
-        : direktesErgebnis({ disziplin: 'zielschiessen', aufgabe: p.aufgabe, bezug: p.bezug, seed: p.seed, schiessformat: 'einzelbahn' }, ausfuehrung).ergebnis;
+      mass = p.mass;
+      ergebnis = zielProbenErgebnis(p, ausfuehrung);
       break;
     case 'kampf': {
+      mass = 'ergebnis';
       let zustand;
       if (allein) {
         zustand = spieleKampf(p.aufgabe, erzeugePilot(ASSISTENZ_P, p.seed ^ 0x51));
@@ -326,8 +383,27 @@ function werteDisziplinAus(p: DisziplinProbe, ausfuehrung: ProbenAusfuehrung): P
   }
   return {
     art: 'disziplin', name: p.name, allein, gelungen: !besserAls(p.disziplin, p.schwelle, ergebnis), disziplin: p.disziplin, ergebnis,
-    schwelle: p.schwelle, ...(eigenLp ? { eigenLp } : {}),
+    schwelle: p.schwelle, mass, kulisse: p.kulisse, ...(eigenLp ? { eigenLp } : {}),
   };
+}
+
+/** Ergebnis einer Zielschieß-Probe: Punkte (Mass `ergebnis`) bzw. gefallene Ziele (Mass `ziele`); allein simuliert. */
+function zielProbenErgebnis(p: Extract<DisziplinProbe, { disziplin: 'zielschiessen' }>, ausfuehrung: ProbenAusfuehrung): number {
+  const allein = ausfuehrung === 'allein';
+  switch (p.mass) {
+    case 'ergebnis':
+      if (!allein && 'gefallen' in ausfuehrung) throw new Spielfehler('falscheProbe', ABENTEUER_TEXTE.probeZaehltPunkte);
+      return allein ? ergebnisBeiP('zielschiessen', alsLeistung('zielschiessen', p.bezug), ASSISTENZ_P)
+        : direktesErgebnis({ disziplin: 'zielschiessen', aufgabe: p.aufgabe, bezug: p.bezug, seed: p.seed, schiessformat: 'einzelbahn' }, ausfuehrung).ergebnis;
+    case 'ziele': {
+      if (allein) return alleinGefallen(p.aufgabe, p.seed).gefallen;
+      if (!('gefallen' in ausfuehrung)) throw new Spielfehler('falscheProbe', ABENTEUER_TEXTE.probeZaehltZiele);
+      const n = ausfuehrung.gefallen;
+      if (!Number.isInteger(n) || n < 0 || n > p.aufgabe.ziele.length) throw new Spielfehler('falscheProbe', ABENTEUER_TEXTE.probeZaehltZiele);
+      return n;
+    }
+    default: return p.mass satisfies never;
+  }
 }
 
 // ---------------------------------------------------------------- Karte lesen

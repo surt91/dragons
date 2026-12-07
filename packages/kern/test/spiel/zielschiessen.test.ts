@@ -9,7 +9,7 @@ import {
   festtageImJahr, gegnerfeld, kalender, pruefeStart, sichtbareInfo, stellePersonalEin, technikInfo,
   veranstaltungFuer, werteStartAus, zielwerteVon, zielGewichte, zielfuehrung, zielschiessAufgabe, zielwert, zielwind, WINDSTILL, zieleAufstellen,
 } from '../../src/index.ts';
-import { titelName } from '../../src/index.ts';
+import { PROBEN_KULISSEN, mindestRingDerProbe, titelName } from '../../src/index.ts';
 import { OHNE_GRAD, aendereDrache, fuegeTierHinzu, leeresGestuet, reich } from './hilfen.ts';
 
 const jahr = [1, 2].flatMap((j) => festtageImJahr(j));
@@ -299,6 +299,50 @@ describe('Zielschießen: stehende Ziele (Ranken-Probe, C6)', () => {
     while (leer.phase !== 'fertig') leer = schiessstand.schritt(stand, leer, schiessstand.KEINE_EINGABE);
     expect(leer.schuesse.map((x) => x.art)).toEqual(['zeit', 'zeit', 'zeit']);
     expect(leer.t).toBeCloseTo(schiessstand.gesamtzeit(stand), 1);
+  });
+  it('stehend mit Mindest-Ring und Versuchen (ADR 0045): ein zu schwacher Treffer lässt das Ziel stehen, die Schüsse sind begrenzt', () => {
+    const v = { id: 'ranken-ring', zielbahn: 'weite' as const, woche: 5 };
+    const ziele = zieleAufstellen(zielscheiben(7, v).slice(0, 3), 'stehend');
+    const stand = schiessstand.erzeugeStand({ bahn: 'weite', aufstellung: 'stehend', ziele, wind: WINDSTILL, fuehrung: zielfuehrung(werte), schuesse: 4, mindestRing: 11 }, 7);
+    expect(schiessstand.schussZahl(stand.aufgabe)).toBe(4);
+    expect(schiessstand.gesamtzeit(stand)).toBeGreaterThan(schiessstand.zeitFuer(stand, 0) + 2 * schiessstand.zeitFuer(stand, 1));
+    // Mindest-Ring 11: kein Treffer reicht, alle vier Schüsse gehen hinaus, kein Ziel fällt
+    const z = schiessstand.simuliere(stand, schiessstand.erzeugeSchuetze('ideal', stand));
+    expect(z.schuesse).toHaveLength(4);
+    expect(z.schuesse.some((x) => schiessstand.zuSchwach(stand.aufgabe, x))).toBe(true);
+    expect(schiessstand.gefalleneZiele(stand, z)).toBe(0);
+    expect(schiessstand.uebrigeSchuesse(stand, z)).toBe(0);
+    // Mindest-Ring 1: der beste Schütze braucht genau drei Schüsse, einer bleibt übrig
+    const leicht = schiessstand.erzeugeStand({ ...stand.aufgabe, mindestRing: 1 }, 7);
+    const zl = schiessstand.simuliere(leicht, schiessstand.erzeugeSchuetze('ideal', leicht));
+    expect(schiessstand.gefalleneZiele(leicht, zl)).toBe(3);
+    expect(schiessstand.uebrigeSchuesse(leicht, zl)).toBe(1);
+    // ohne Schuss verfallen alle vier mit der Zeit
+    let leer = schiessstand.startZustand(stand);
+    while (leer.phase !== 'fertig') leer = schiessstand.schritt(stand, leer, schiessstand.KEINE_EINGABE);
+    expect(leer.schuesse.map((x) => x.art)).toEqual(['zeit', 'zeit', 'zeit', 'zeit']);
+  });
+  it('Proben „alle Ziele“ (ADR 0045): „mittel“ besteht bei gleich starkem Drachen etwa 55–75 %, „gut“ deutlich öfter, „schwach“ selten', () => {
+    const quote = (art: 'gut' | 'mittel' | 'schwach', S: number) => {
+      const w = { praezision: S, odemReichweite: S, odemKraft: S, wendigkeit: S, ausdauer: S, gelassenheit: S };
+      let ok = 0;
+      for (let seed = 1; seed <= 40; seed++) {
+        const ziele = zieleAufstellen(zielscheiben(seed, { id: `m-${seed}`, zielbahn: 'weite' }).slice(0, 3), 'stehend');
+        const stand = schiessstand.erzeugeStand({
+          bahn: 'weite', aufstellung: 'stehend', ziele, wind: WINDSTILL, fuehrung: zielfuehrung(w),
+          schuesse: PROBEN_KULISSEN.ranken.aufgabe.wertung.schuesse, mindestRing: mindestRingDerProbe(S, PROBEN_KULISSEN.ranken.aufgabe.wertung.ringZuschlag),
+        }, seed);
+        if (schiessstand.gefalleneZiele(stand, schiessstand.simuliere(stand, schiessstand.erzeugeSchuetze(art, stand, seed))) === 3) ok++;
+      }
+      return ok / 40;
+    };
+    for (const S of [25, 40, 55]) {
+      const mittel = quote('mittel', S);
+      expect(mittel, `S ${S}`).toBeGreaterThanOrEqual(0.55);
+      expect(mittel, `S ${S}`).toBeLessThanOrEqual(0.75);
+      expect(quote('gut', S), `S ${S}`).toBeGreaterThanOrEqual(mittel + 0.15);
+      expect(quote('schwach', S), `S ${S}`).toBeLessThanOrEqual(0.25);
+    }
   });
   it('nacheinander bleibt wie gezogen', () => {
     const roh = zielscheiben(3, { id: 'x', zielbahn: 'weite' });

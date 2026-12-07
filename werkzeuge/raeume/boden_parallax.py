@@ -1,4 +1,7 @@
-"""Nahtlos horizontal kachelbare Parallax-Ebenen für das Bodenrennen (I3, ADR 0044).
+"""Nahtlos horizontal kachelbare Parallax-Ebenen der Rennen: Bodenrennen (I3, ADR 0044) und Renn-Proben je Ort (P8).
+
+Ein Ort einer Renn-Probe ist ein Satz von Einträgen in `EBENEN` (Präfix des Orts, etwa `spalte-…`); die App wählt den
+Satz je Probe in `PROBEN_STRECKE` (`packages/app/src/minispiele/proben.ts`).
 
 Verfahren (identisch zu den 4 Flugrennen-Ebenen in `minispiele/flug-*.herkunft.json`):
 1. Rohbild per Qwen-Image 2.1 Turbo im Papiertheater-/Federaquarell-Stil (`SATZ["aussen"]`).
@@ -53,6 +56,8 @@ class Ebene:
     beschreibung: str              # deutsche Kurzbeschreibung für Herkunft
     prompt: str                    # englischer Motiv-Prompt
     stil_aussen: bool = True       # SATZ["aussen"] voranstellen? (False bei reinem Himmel)
+    stil: str = ""                 # eigener Stil-Vorsatz statt SATZ["aussen"]/HIMMEL_STIL (Orte der Renn-Proben)
+    frei_von: str = "oben"         # "oben" | "unten": Seite, von der der weiße Grund freigestellt wird (Decke: "unten")
 
 
 HIMMEL_STIL = (
@@ -134,6 +139,95 @@ EBENEN: dict[str, Ebene] = {
     ),
 }
 
+# Kristallspalte (Renn-Probe `kristallspalte`, P8a): enge, eisglatte Felsschlucht im Dämmerlicht. Die Mitte bleibt ein
+# helles Lichtband, damit die Bahn des Drachen lesbar ist; Decke und Grund rahmen sie oben und unten.
+SPALTE_STIL = (
+    "Delicate hand-painted watercolour wash with fine ink pen lines and very subtle vintage paper texture, cool dim "
+    "dusk palette of pale ice blue, cold blue-grey granite and blue-white, strictly no warm colours, no brown, no "
+    "ochre, no sand, illustrated storybook style."
+)
+
+EBENEN |= {
+    "spalte-tiefe": Ebene(
+        id="spalte-tiefe",
+        schluessel="minispiele/spalte-tiefe",
+        art="hintergrund",
+        roh_groesse=(1280, 720),
+        ziel_groesse=(1280, 720),
+        seeds=(61, 71),
+        transparent_oben=False,
+        was_freistellen="",
+        beschreibung="Tiefe der Kristallspalte: ferne vereiste Felswände, helles Lichtband in der Mitte (nahtlos kachelbar)",
+        prompt=(
+            "Completely empty, deserted full-frame backdrop: the far back wall of a narrow icy mountain cleft at dusk, "
+            "faint misty pale blue-grey frozen granite with soft vertical ice ribs and frost, darker slate blue towards "
+            "the top and bottom edges, and a wide soft horizontal band of pale cold blue-white light running through "
+            "the middle from the left edge to the right edge. Soft, hazy, low contrast, evenly spread across the "
+            "width, no focal point, no foreground. No creatures, no animals, no deer, no people, no sky, no text."
+        ),
+        stil=SPALTE_STIL,
+    ),
+    "spalte-rippen-fern": Ebene(
+        id="spalte-rippen-fern",
+        schluessel="minispiele/spalte-rippen-fern",
+        stil=SPALTE_STIL,
+        art="sprite",
+        roh_groesse=(1920, 384),
+        ziel_groesse=(1920, 300),
+        seeds=(62, 72),
+        transparent_oben=True,
+        was_freistellen="",
+        beschreibung="Ferne vereiste Felsrippen der Kristallspalte (unten, transparent, nahtlos kachelbar)",
+        prompt=(
+            "Wide horizontal side-view strip of a continuous band of distant frozen rock ribs and jagged ice-glazed "
+            "crags rising from the bottom edge, unbroken and filling the full width from the very left edge to the "
+            "very right edge, cut off by both side edges, at uneven but similar height, "
+            "pale misty blue-grey stone washed with smooth clear ice, a few short pale blue icicles and faint frost "
+            "glitter, delicate ink hatching, resting solidly along the bottom edge, against a completely plain flat "
+            "pure white empty background above. No sky colour, no trees, no buildings, no animals, no text."
+        ),
+    ),
+    "spalte-decke": Ebene(
+        id="spalte-decke",
+        schluessel="minispiele/spalte-decke",
+        stil=SPALTE_STIL,
+        art="sprite",
+        roh_groesse=(1920, 384),
+        ziel_groesse=(1920, 240),
+        seeds=(63, 73),
+        transparent_oben=True,
+        frei_von="unten",
+        was_freistellen="",
+        beschreibung="Überhängende Felsdecke der Kristallspalte mit Eiszapfen (oben, transparent, nahtlos kachelbar)",
+        prompt=(
+            "Wide horizontal side-view strip of an overhanging dark slate-grey rock ceiling hanging down from the top "
+            "edge, stretching all the way from the left edge to the right edge, glazed with smooth clear ice, with "
+            "rows of short pale blue icicles and frozen drips hanging down from its uneven lower rim, delicate ink "
+            "hatching, the rock attached solidly along the top edge, against a completely plain flat pure white empty "
+            "background below. No sky colour, no ground, no trees, no animals, no text."
+        ),
+    ),
+    "spalte-grund-nah": Ebene(
+        id="spalte-grund-nah",
+        schluessel="minispiele/spalte-grund-nah",
+        stil=SPALTE_STIL,
+        art="sprite",
+        roh_groesse=(1920, 256),
+        ziel_groesse=(1920, 160),
+        seeds=(64, 74),
+        transparent_oben=True,
+        was_freistellen="",
+        beschreibung="Naher vereister Felsgrund der Kristallspalte (unten, transparent, nahtlos kachelbar)",
+        prompt=(
+            "Wide horizontal foreground border strip along the bottom edge showing low dark slate rock ledges glazed "
+            "with slick clear ice, frozen puddles, small frost-covered stones and short pale blue icicles, stretching "
+            "cleanly from left edge to right edge, against a completely plain flat pure white empty upper background. "
+            "Keep the rocks low and hugging the bottom half so the upper half stays completely empty white. "
+            "No animals, no trees, no text."
+        ),
+    ),
+}
+
 NAHT_PROMPT = (
     "Seamlessly heal and blend the vertical seam running down the exact center of this horizontal panoramic strip "
     "so the landscape flows naturally and continuously across the middle without any vertical line, cut, or abrupt "
@@ -208,7 +302,7 @@ def _erzeuge_ebene(eb: Ebene) -> None:
     b, h = eb.roh_groesse
     if not roh.exists():
         print(f"Erzeuge {eb.id} Rohbild ({b}×{h}, s{eb.seeds[0]}) …", flush=True)
-        vorsatz = SATZ["aussen"] if eb.stil_aussen else HIMMEL_STIL
+        vorsatz = eb.stil or (SATZ["aussen"] if eb.stil_aussen else HIMMEL_STIL)
         voll_prompt = f"{vorsatz} {eb.prompt}"
         t = _qwen_mit_wiederholung(voll_prompt, roh, breite=b, hoehe=h, seed=eb.seeds[0])
         print(f"  Rohbild fertig ({t:.1f} s)", flush=True)
@@ -224,7 +318,9 @@ def _erzeuge_ebene(eb: Ebene) -> None:
 
         if not geheilt_pfad.exists():
             print(f"Heile Mittelnaht {eb.id} (s{eb.seeds[1]}) …", flush=True)
-            t = _qwen_mit_wiederholung(NAHT_PROMPT, geheilt_pfad, breite=b, hoehe=h, seed=eb.seeds[1], refs=[gerollt_pfad])
+            # Eigener Stil-Vorsatz auch beim Heilen, sonst malt das Modell die Naht im warmen Grundstil (ocker) zu
+            naht = f"{NAHT_PROMPT} {eb.stil}" if eb.stil else NAHT_PROMPT
+            t = _qwen_mit_wiederholung(naht, geheilt_pfad, breite=b, hoehe=h, seed=eb.seeds[1], refs=[gerollt_pfad])
             print(f"  Naht geheilt ({t:.1f} s)", flush=True)
 
         if not kachel_pfad.exists():
@@ -238,7 +334,7 @@ def _erzeuge_ebene(eb: Ebene) -> None:
             fs.key_erzeugen(kachel_pfad, key_pfad, eb.was_freistellen, farbe="gruen", seed=eb.seeds[1])
             a = fs.alpha(bild.size, key_pfad, farbe="gruen", loecher="alle")
         else:
-            a = _weiss_oben_alpha(bild)
+            a = _weiss_oben_alpha(bild.transpose(Image.FLIP_TOP_BOTTOM))[::-1] if eb.frei_von == "unten" else _weiss_oben_alpha(bild)
         rgba = np.dstack([np.asarray(bild, np.float32), a * 255.0]).clip(0, 255).astype(np.uint8)
         Image.fromarray(rgba).save(frei_pfad)
         print(f"  Freistellung fertig: {frei_pfad.name}", flush=True)
@@ -257,7 +353,10 @@ def _liefere_ebene(eb: Ebene, manifest: dict) -> None:
         arr = np.asarray(img)
         maske = arr[..., 3] > 12
         zeilen = np.where(maske.any(axis=1))[0]
-        if len(zeilen):
+        if len(zeilen) and eb.frei_von == "unten":
+            y1 = min(img.height, int(zeilen[-1]) + 7)
+            img = img.crop((0, 0, img.width, y1))
+        elif len(zeilen):
             y0 = max(0, int(zeilen[0]) - 6)
             img = img.crop((0, y0, img.width, img.height))
     else:

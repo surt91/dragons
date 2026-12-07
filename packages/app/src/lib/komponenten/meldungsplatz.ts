@@ -8,7 +8,7 @@
 export type Ecke = 'unten-rechts' | 'oben-rechts' | 'oben-links' | 'unten-links';
 
 /** Reihenfolge der Vorliebe: unten rechts über der Leiste wie bisher, dann die übrigen Ecken */
-export const ECKEN: readonly Ecke[] = ['unten-rechts', 'oben-rechts', 'oben-links', 'unten-links'];
+const ECKEN: readonly Ecke[] = ['unten-rechts', 'oben-rechts', 'oben-links', 'unten-links'];
 
 /** Ecke, in der die Zettel zuerst stehen */
 export const ERSTE_ECKE: Ecke = 'unten-rechts';

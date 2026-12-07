@@ -15,7 +15,7 @@ import type { AnlageId } from '@drachen/kern';
 import { gibtBild } from '../bilder.ts';
 import type { Anker, Variante } from '../typen.ts';
 
-export const TRAININGSPLATZ_BREITE = 2800;
+const TRAININGSPLATZ_BREITE = 2800;
 
 /** Zahl der Stellplätze im Bild: einer je Anlage. */
 export const STELLPLAETZE = 4;

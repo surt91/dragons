@@ -318,12 +318,12 @@ export function genZusatz(locus: LocusId, g: { readonly auspraegung: string | nu
 
 export const istInfoSchluessel = (s: string): s is InfoSchluessel => Object.hasOwn(KATALOG, s);
 
-export function eintrag(s: InfoSchluessel): Eintrag {
+function eintrag(s: InfoSchluessel): Eintrag {
   return KATALOG[s];
 }
 
 /** Einträge eines Themas in der Reihenfolge des Katalogs. */
-export function eintraegeZu(thema: Thema): { schluessel: InfoSchluessel; eintrag: Eintrag }[] {
+function eintraegeZu(thema: Thema): { schluessel: InfoSchluessel; eintrag: Eintrag }[] {
   return (Object.entries(KATALOG) as [InfoSchluessel, Eintrag][]).filter(([, x]) => x.thema === thema).map(([schluessel, eintrag]) => ({ schluessel, eintrag }));
 }
 

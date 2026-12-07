@@ -130,7 +130,7 @@ export function fehlerText(e: unknown): string {
 }
 
 /** Ein Spielfehler ist eine erwartete Absage des Kerns; alles andere ist ein Programmfehler. */
-export function istSpielfehler(e: unknown): boolean {
+function istSpielfehler(e: unknown): boolean {
   return e instanceof Spielfehler || (e instanceof Error && e.name === 'Spielfehler');
 }
 

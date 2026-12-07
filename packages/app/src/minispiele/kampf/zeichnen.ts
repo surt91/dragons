@@ -23,7 +23,7 @@ const TUSCHE = 'rgba(62, 40, 18, 0.9)';
 const SCHATTEN = { farbe: 'rgba(50, 32, 10, 0.28)', weich: 5, dx: 1.5, dy: 2.5 } as const;
 
 /** Bänderfarben: der eigene Drache blau, der Gegner violett (wie die Bänder der Darstellung und `--band-eigen`, `--band-gegner`). */
-export const BAND_FARBE = { eigen: '#24489a', gegner: '#6b2d8f' } as const;
+const BAND_FARBE = { eigen: '#24489a', gegner: '#6b2d8f' } as const;
 
 export type KampfSeite = keyof typeof BAND_FARBE;
 
@@ -42,7 +42,7 @@ export interface RichterBild {
   readonly hoehe: number;
 }
 
-export interface KampfSeiteBild {
+interface KampfSeiteBild {
   readonly figur: Kampffigur | null;
   readonly wunsch: Bewegungswunsch;
   /** Sekunden seit Beginn des Wunschs. */
@@ -78,7 +78,7 @@ export interface KampfBild {
 }
 
 /** Waagrechte Lage der Bodenpunkte beider Drachen. */
-export function standX(abstand: number): Readonly<Record<KampfSeite, number>> {
+function standX(abstand: number): Readonly<Record<KampfSeite, number>> {
   return { eigen: KAMPF_BREITE / 2 - abstand / 2, gegner: KAMPF_BREITE / 2 + abstand / 2 };
 }
 

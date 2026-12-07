@@ -34,12 +34,12 @@ const PLAKETTE = 'trophaeenzimmer/plakette';
 const PLAKETTE_HOEHE = 27;
 
 /** Kontor-Stufe, nach der sich das Zimmer richtet (1 … Zahl der Stufen). */
-export function zimmerStufe(stand: Spielstand): number {
+function zimmerStufe(stand: Spielstand): number {
   return Math.min(TROPHAEENZIMMER_STUFEN.length, Math.max(1, gebaeudeStufe(stand, 'kontor')));
 }
 
 /** Die Variante zum Spielstand: Stufe des Kontors und die Abschnitte, die es gibt. */
-export function trophaeenzimmerVariante(stand: Spielstand): Variante {
+function trophaeenzimmerVariante(stand: Spielstand): Variante {
   return zimmerVariante(zimmerStufe(stand), ABSCHNITTE.filter((a) => gibtAbschnitt(stand, a)));
 }
 
@@ -68,7 +68,7 @@ export function stueckFuss(v: Variante, z: ReturnType<typeof trophaeenzimmer>, s
 }
 
 /** Ein Stück als Bühnenobjekt in seiner Darstellungsgröße (`stueckMass`, optional auf eine maximale Box begrenzt) mit dem Fuß auf (x, y). */
-export function stueckObjekt(
+function stueckObjekt(
   s: AusstellstueckInfo, id: string, ankerId: string, x: number, y: number, hotspot?: Hotspot, anWand = false,
   grenze?: { readonly maxB: number; readonly maxH: number },
 ): Objekt[] {
@@ -110,7 +110,7 @@ export function rahmenInnen(ax: number, ay: number, mass?: { readonly b: number;
 }
 
 /** Format einer Erinnerung für die Salonhängung (`quer` für 3:2/4:3-Bilder, `hoch` für Hochformat/Gedenktafel, `quadrat` für Porträts). */
-export function erinnerungFormat(e: Pick<ErinnerungInfo, 'erinnerung' | 'gedenktafel'>): SalonFormat {
+function erinnerungFormat(e: Pick<ErinnerungInfo, 'erinnerung' | 'gedenktafel'>): SalonFormat {
   const ansicht = erinnerungAnsicht(e);
   switch (ansicht.art) {
     case 'bild': {
@@ -134,7 +134,7 @@ export function salonPlaetze(v: Variante, rahmen: readonly (ErinnerungInfo | nul
 }
 
 /** Ein Rahmen mit seiner Erinnerung: 9-Slice-Bilderrahmen, darin – in der lichten Weite – das Bildnis bzw. das Bild der Art. */
-export function rahmenObjekte(
+function rahmenObjekte(
   s: Spielstand, e: ErinnerungInfo, i: number, ax: number, ay: number, hotspot?: Hotspot, mass?: { readonly b: number; readonly h: number },
 ): Objekt[] {
   const { b: rb, h: rh } = mass ?? rahmenGroesse();

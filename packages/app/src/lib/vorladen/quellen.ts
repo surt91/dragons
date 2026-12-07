@@ -55,7 +55,7 @@ function szeneUrls(raum: RaumId, stand: Spielstand, parameter?: string): string[
 }
 
 /** Dateien der Teile, die die Drachen und Eier des Spielstands und die Figuren der Szene brauchen. */
-export function standTeile(stand: Spielstand, szene: Szene | null): string[] {
+function standTeile(stand: Spielstand, szene: Szene | null): string[] {
   const objekte = szene?.objekte ?? [];
   const drachen = [
     ...Object.values(stand.drachen).map((d) => aussehenVon(d, stand.woche)),

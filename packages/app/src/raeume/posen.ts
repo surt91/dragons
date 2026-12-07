@@ -43,15 +43,3 @@ export function waehlePose(d: PosenEingabe, u: PosenUmfeld): Pose {
   if (w > 0.72 && d.stimmung === 'ruhig') return 'liegend';
   return 'stehend';
 }
-
-/** Kurzer Text zur Pose für die Statuszeile („döst“, „frisst“ …). */
-export function posenText(p: Pose): string {
-  switch (p) {
-    case 'schlafend': return 'schläft';
-    case 'liegend': return 'liegt im Stroh';
-    case 'fressend': return 'frisst';
-    case 'fliegend': return 'fliegt';
-    case 'laufend': return 'läuft umher';
-    default: return 'steht';
-  }
-}

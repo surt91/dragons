@@ -23,7 +23,7 @@ const GANZE = 'img, canvas, svg, select, input, textarea, button, .drachenbild, 
  * Breite, im Buch also über beide Seiten zugleich. Gesucht wird unter den Oberkanten der Einheiten, nicht schrittweise,
  * damit versetzte Zeilen zweier Spalten die Kante nicht Zeile um Zeile nach oben treiben.
  */
-export function schnittkante(koerper: HTMLElement, start: number, links = -Infinity, rechts = Infinity): number {
+function schnittkante(koerper: HTMLElement, start: number, links = -Infinity, rechts = Infinity): number {
   // sehr hohe Einheiten (größer als die halbe Sicht) dürfen angeschnitten bleiben, sonst bliebe kaum etwas stehen
   const zuHoch = koerper.clientHeight / 2;
   // was über der Sicht liegt, zählt nicht (spart beim Messen während des Scrollens den ganzen oberen Teil)
@@ -137,7 +137,7 @@ function suche(koerper: HTMLElement, einheiten: readonly Einheit[], start: numbe
 }
 
 /** Abdeckung einer Spalte (Buch, Spalten): Lage und Höhe in Pixeln, waagrecht ab der linken Kante der Abdeckung */
-export interface Deckel {
+interface Deckel {
   readonly links: number;
   readonly breite: number;
   readonly hoehe: number;

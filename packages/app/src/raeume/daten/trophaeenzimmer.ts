@@ -216,7 +216,7 @@ export const ANSCHLUSS = { decke: 46, taefelung: 520, fussleiste: 790, rand: 60 
 // ------------------------------------------------------------------ Abschnitte
 
 /** Ein Möbel bzw. Platz in einem Abschnitt; x relativ zum linken Rand des Abschnitts, y auf der Bühne. */
-export type Moebel =
+type Moebel =
   /** Tür zurück ins Kontor (Rechteck x0, y0, x1, y1). */
   | { readonly art: 'tuer'; readonly rechteck: readonly [number, number, number, number] }
   /**
@@ -238,7 +238,7 @@ export type Moebel =
   | { readonly art: 'waechtertuer'; readonly rechteck: readonly [number, number, number, number] };
 
 /** Wann es einen Abschnitt gibt; jede Bedingung folgt aus dem Spielstand. */
-export type AbschnittBedingung = { readonly art: 'immer' } | { readonly art: 'waechtertuer' };
+type AbschnittBedingung = { readonly art: 'immer' } | { readonly art: 'waechtertuer' };
 
 export interface Abschnitt {
   readonly id: string;
@@ -341,7 +341,7 @@ export function feldRechteck(
 }
 
 /** Unterkanten-Mitten der Rahmen: zwei Reihen, oben die größere Hälfte, jede Reihe mittig unter `mitte`. */
-export function rahmenLagen(zahl: number, mitte: number, unten: number): Anker[] {
+function rahmenLagen(zahl: number, mitte: number, unten: number): Anker[] {
   const oben = Math.ceil(zahl / 2);
   const reihe = (n: number, y: number) => Array.from({ length: n }, (_, i) => ({ x: mitte + (i - (n - 1) / 2) * RAHMEN.abstandX, y, h: RAHMEN.h }));
   return [...reihe(oben, unten - RAHMEN.reiheH), ...reihe(zahl - oben, unten)];

@@ -559,4 +559,4 @@ export function zeichneRennen(ctx: CanvasRenderingContext2D, massstab: number, b
   }
 }
 
-export { DRACHE_X, S as WELT_MASSSTAB };
+export { S as WELT_MASSSTAB };

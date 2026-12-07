@@ -6,7 +6,7 @@
 import type { RaumId } from './fenster.ts';
 
 export const KLANG_ARTEN = ['klick', 'blatt', 'zu', 'raum', 'weiter', 'erfolg', 'fehler'] as const;
-export type KlangArt = (typeof KLANG_ARTEN)[number];
+type KlangArt = (typeof KLANG_ARTEN)[number];
 
 export interface RaumklangProfil {
   /** Filterart für das Grundrauschen. */

@@ -58,7 +58,7 @@ function mitWerkecke(stufe: 1 | 2 | 3, v: Variante, bild: string): Variante {
   };
 }
 
-export const LABOR_1: Variante = {
+const LABOR_1: Variante = {
   id: 'labor-1',
   hintergrund: { standard: 'labor/labor-1' },
   breite: 1600,
@@ -88,7 +88,7 @@ export const LABOR_1: Variante = {
   },
 };
 
-export const LABOR_2: Variante = {
+const LABOR_2: Variante = {
   id: 'labor-2',
   hintergrund: { standard: 'labor/labor-2' },
   breite: 1600,
@@ -125,7 +125,7 @@ export const LABOR_2: Variante = {
  * Figuren vorn 340/350 px (Maßstabs-Durchsicht 2026-11-13: mit 243/254 px reichte der Kopf nur bis zur Tischhöhe;
  * mit Tisch 0,95 m und Mensch 1,75 m ergibt sich ein Horizont bei y ≈ 110).
  */
-export const LABOR_3: Variante = gibtBild('labor/labor-3')
+const LABOR_3: Variante = gibtBild('labor/labor-3')
   ? {
     id: 'labor-3',
     hintergrund: { standard: 'labor/labor-3' },

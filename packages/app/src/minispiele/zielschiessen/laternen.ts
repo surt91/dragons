@@ -10,7 +10,7 @@
 import type { schiessstand } from '@drachen/kern';
 
 /** Zeiten ab dem Einschlag (s): bis die Flamme steht und bis das Glas ganz aufgetaut ist. */
-export const LATERNE_LICHT = { flamme: 0.5, tauen: 1.2 } as const;
+const LATERNE_LICHT = { flamme: 0.5, tauen: 1.2 } as const;
 
 const FARBEN = {
   tusche: 'rgba(30, 24, 12, 0.95)',

@@ -20,7 +20,7 @@ export const DEKO_PRUEFUNG = {
   maxVersucheJeEntwurf: 3,
 } as const;
 
-export type DekoPruefGrund = 'zuAehnlich' | 'strukturVerloren';
+type DekoPruefGrund = 'zuAehnlich' | 'strukturVerloren';
 
 export interface DekoPruefErgebnis {
   readonly ok: boolean;

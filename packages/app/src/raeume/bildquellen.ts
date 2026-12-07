@@ -15,7 +15,7 @@ export function bildUrl(id: BildId): string {
 }
 
 /** 2×-Fassung eines Raum-Hintergrunds für 4K/HiDPI, falls im Manifest vorhanden. */
-export function bildUrl2x(id: BildId): string | null {
+function bildUrl2x(id: BildId): string | null {
   const datei = bild(id).zweiX;
   if (!datei) return null;
   return DATEIEN[`./bilder/${datei}`] ?? null;

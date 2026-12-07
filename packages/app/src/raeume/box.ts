@@ -16,7 +16,7 @@ import { NAMENSSCHILD_FLAECHE, drachenPose } from './stall.ts';
 import type { Flaeche, Objekt, RaumDef, RaumKontext, Schild, Szene, Variante } from './typen.ts';
 
 /** Breite des gemalten Namensschilds über der Box (Bühnenpixel). */
-export const BOX_SCHILD_BREITE = 250;
+const BOX_SCHILD_BREITE = 250;
 
 /** Wo der Drache wohnt → Variante und Raum hinter der Tür. */
 function ortVon(k: RaumKontext): { variante: Variante; zurueck: RaumId } {
@@ -36,7 +36,7 @@ export function liegtLang(d: Pick<Drache, 'artanteile'>, pose: string): boolean 
   return (pose === 'schlafend' || pose === 'liegend') && (d.artanteile.himmelsdrache ?? 0) >= 0.5;
 }
 
-export function aufbauenBox(k: RaumKontext, v: Variante): Szene {
+function aufbauenBox(k: RaumKontext, v: Variante): Szene {
   const s = k.stand;
   const d = k.parameter ? s.drachen[k.parameter] : undefined;
   const { zurueck } = ortVon(k);

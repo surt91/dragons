@@ -17,7 +17,7 @@ import type Zielschiessen from './Zielschiessen.svelte';
 import type { MinispielProps } from './typen.ts';
 
 /** Spiele der Abenteuer, die zu keiner Disziplin gehören. */
-export type AbenteuerSpiel = 'kartelesen';
+type AbenteuerSpiel = 'kartelesen';
 
 /** Alle Minispiele: die der Disziplinen und die der Abenteuer. */
 export type SpielId = Disziplin | AbenteuerSpiel;
@@ -34,7 +34,7 @@ type Spiele = JeSpiel<{
 export type Gemeinsam = Omit<MinispielProps, 'seed' | 'onergebnis'>;
 
 /** Was ein Minispiel aus seiner Aufgabe bekommt: Seed, Strecke, Zielbahn, Wertung der Schau, Karte … und `onergebnis`. */
-export type EinsatzVon<S extends SpielId> = { readonly spiel: S } & Omit<ComponentProps<Spiele[S]>, keyof Gemeinsam>;
+type EinsatzVon<S extends SpielId> = { readonly spiel: S } & Omit<ComponentProps<Spiele[S]>, keyof Gemeinsam>;
 export type Einsatz = { [S in SpielId]: EinsatzVon<S> }[SpielId];
 
 /** Ein geladenes Minispiel, an seinen Einsatz gebunden; fehlt nur noch das Gemeinsame. */

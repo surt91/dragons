@@ -12,7 +12,7 @@
 import type { schiessstand } from '@drachen/kern';
 
 /** Zeiten des Brands ab dem Einschlag (s): Glutfront, Nachglimmen, Zerfallen. */
-export const RANKE_BRAND = { glut: 0.7, glimmen: 0.6, zerfall: 1.0 } as const;
+const RANKE_BRAND = { glut: 0.7, glimmen: 0.6, zerfall: 1.0 } as const;
 
 /** Wie weit der Brand reicht, in Zielradien um den Einschlag; darüber bleibt die Ranke als Stumpf am Bogen. */
 const BRAND_WEITE = 2.4;

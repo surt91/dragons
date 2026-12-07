@@ -6,10 +6,8 @@ const sekunden1 = new Intl.NumberFormat('de-DE', { minimumFractionDigits: 1, max
 
 /** `p` mit zwei Nachkommastellen, z. B. „0,73“. */
 export const formatP = (p: number): string => zahl2.format(p);
-export const formatGanz = (x: number): string => ganz.format(x);
 export const formatSekunden = (s: number): string => `${sekunden1.format(s)} s`;
 export const formatProzent = (x: number): string => `${ganz.format(x * 100)} %`;
-export const formatTaler = (x: number): string => `${ganz.format(x)} Taler`;
 
 /**
  * Fünf grobe Stufen für Attribute (Anzeige ohne Messgeräte, siehe attribute.md).

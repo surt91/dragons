@@ -29,7 +29,7 @@ export const HOF_GEBAEUDE: readonly { id: Exclude<GebaeudeId, 'sonnenwiese' | An
   { id: 'kontor', raum: 'kontor' },
 ];
 
-export function aufbauenHof(k: RaumKontext, v: Variante): Szene {
+function aufbauenHof(k: RaumKontext, v: Variante): Szene {
   const s = k.stand;
   const jahreszeit = jahreszeitVon(s);
   const winter = jahreszeit === 'winter';

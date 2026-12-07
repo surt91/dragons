@@ -25,7 +25,7 @@ export function jahreszeitVon(stand: Spielstand): Jahreszeit {
 }
 
 /** Hintergrund der Variante für die Jahreszeit (fehlende Jahreszeiten nutzen `standard`). */
-export function hintergrundFuer(v: Variante, j: Jahreszeit): HintergrundBild {
+function hintergrundFuer(v: Variante, j: Jahreszeit): HintergrundBild {
   return v.hintergrund[j] ?? v.hintergrund.standard;
 }
 
@@ -103,7 +103,7 @@ export interface LichteWeite {
 }
 
 /** 9-Slice-Schnitte (Prozent [oben, rechts, unten, links]) für `requisiten/bilderrahmen` (Eck-Blätter bleiben unverzerrt). */
-export const RAHMEN_SLICE = [18, 22, 18, 22] as const;
+const RAHMEN_SLICE = [18, 22, 18, 22] as const;
 
 /**
  * Gemalter Bilderrahmen (`requisiten/bilderrahmen`) als 9-Slice für beliebige Seitenverhältnisse (quer, hoch, quadratisch):

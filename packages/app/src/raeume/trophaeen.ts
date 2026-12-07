@@ -27,7 +27,7 @@ const LIGA_MATERIAL = {
 const OHNE_LIGA = { material: 'gold', krone: false } as const;
 
 /** Gezeichnete Trophäe: Form aus Art und Disziplin, Material aus der Liga. */
-export function trophaeenRequisit(t: Trophaee): Requisit {
+function trophaeenRequisit(t: Trophaee): Requisit {
   return {
     typ: 'trophaee', art: REQUISIT_FORM[t.art], disziplin: t.disziplin, stufe: t.stufe, anzahl: t.anzahl,
     ...(t.liga === null ? OHNE_LIGA : LIGA_MATERIAL[t.liga]),
@@ -126,7 +126,7 @@ export function stueckBeschreibung(stand: Spielstand, s: AusstellstueckInfo): st
   }
 }
 
-export function fundstueckRequisit(seltenheit: Seltenheit): Requisit {
+function fundstueckRequisit(seltenheit: Seltenheit): Requisit {
   return { typ: 'fundstueck', seltenheit };
 }
 
@@ -134,7 +134,6 @@ export function fundstueckRequisit(seltenheit: Seltenheit): Requisit {
 export const ERINNERUNG_FORM = {
   bildnis: 'leer', moment: 'landschaft', schleife: 'schleife', zuchterfolg: 'urkunde', brief: 'brief', jahresbild: 'gestuet',
 } as const satisfies Readonly<Record<ErinnerungsArt, string>>;
-export type ErinnerungForm = (typeof ERINNERUNG_FORM)[ErinnerungsArt];
 
 /**
  * Gemaltes Bild einer Erinnerung im Rahmen der Erinnerungswand (deckend, im Innenmaß des Rahmens). Bildnis und Moment

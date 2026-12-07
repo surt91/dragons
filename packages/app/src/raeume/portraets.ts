@@ -61,7 +61,7 @@ export interface PortraetLage {
   hoehe: number;
 }
 
-export function portraetKopf(bildId: BildId): PortraetKopf {
+function portraetKopf(bildId: BildId): PortraetKopf {
   const kopf = PORTRAET_KOPF[bildId.replace(/^portraets\//, '')];
   if (!kopf) throw new Error(`Porträt „${bildId}“ fehlt in PORTRAET_KOPF (raeume/portraets.ts)`);
   return kopf;

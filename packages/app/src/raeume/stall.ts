@@ -28,14 +28,14 @@ import { coachesAmPlatz } from './trainingsplatz.ts';
 import type { BoxtuerVariante, Flaeche, Objekt, RaumDef, RaumKontext, Schild, Szene, Variante } from './typen.ts';
 
 /** Schreibfläche der gemalten Schiefertafel (Bildanteile u0, v0, u1, v1). */
-export const SCHIEFERTAFEL_FLAECHE = [0.17, 0.4, 0.83, 0.93] as const;
+const SCHIEFERTAFEL_FLAECHE = [0.17, 0.4, 0.83, 0.93] as const;
 /** Messingplatte des Namensschilds und Holzfläche des Warnschilds (Bildanteile). */
 export const NAMENSSCHILD_FLAECHE = [0.14, 0.27, 0.86, 0.83] as const;
-export const WARNSCHILD_FLAECHE = [0.12, 0.35, 0.85, 0.84] as const;
+const WARNSCHILD_FLAECHE = [0.12, 0.35, 0.85, 0.84] as const;
 /** Höchstens so viele Rosetten passen auf eine Tür (weitere nennt die Statuszeile). */
-export const ROSETTEN_JE_TUER = 3;
+const ROSETTEN_JE_TUER = 3;
 
-export function stallVariante(stufe: number): Variante {
+function stallVariante(stufe: number): Variante {
   return STALL_VARIANTEN[Math.min(STALL_VARIANTEN.length, Math.max(1, stufe)) - 1]!;
 }
 
@@ -66,11 +66,7 @@ export function jungtierTuerHoehe(d: Drache, woche: number): number | undefined 
   return tuerHoehe(aussehenVon(d, woche + AUFZUCHT.reifeWochen));
 }
 
-export function boxtuerText(v: BoxtuerVariante): string {
-  return v === 'doesen' ? 'döst über der Tür' : v === 'fressen' ? 'frisst am Trog' : 'schaut über die Tür';
-}
-
-export function aufbauenStall(k: RaumKontext, v: Variante): Szene {
+function aufbauenStall(k: RaumKontext, v: Variante): Szene {
   const s = k.stand;
   const u = unterbringung(s);
   const objekte: Objekt[] = [];

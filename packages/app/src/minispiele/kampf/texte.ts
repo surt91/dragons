@@ -15,7 +15,7 @@ export type Band = 'hals' | 'flanke' | 'schweif';
 /** In dieser Reihenfolge fallen die Bänder (das Halsband zuletzt). Reine Darstellung: Der Kern zählt nur Bänder. */
 export const BAND_REIHENFOLGE: readonly Band[] = ['schweif', 'flanke', 'hals'];
 
-export const BAND_NAME = { hals: 'Halsband', flanke: 'Flankenband', schweif: 'Schweifband' } as const satisfies Readonly<Record<Band, string>>;
+const BAND_NAME = { hals: 'Halsband', flanke: 'Flankenband', schweif: 'Schweifband' } as const satisfies Readonly<Record<Band, string>>;
 
 /** Welche Bänder noch hängen, wenn so viele übrig sind. */
 export function haengendeBaender(anzahl: number): readonly Band[] {
@@ -180,9 +180,6 @@ export function kommandoErklaerung(k: Kommando): Erklaerung {
   return { titel: def.name, zeilen, handbuch: 'kampfKommandos', haken: `kommando-${k}` };
 }
 
-/** Das Kommando, das ein grobes Zeichen ankündigt (für den Spickzettel; aus dem Kern). */
-export const kommandoDesZeichens = kampf.kommandoVon;
-
 /** „wirkt nur halb“: Anteil der Wucht, wenn die Kraft fehlt (`KAMPF.matt`). */
 export function mattText(): string {
   return KAMPF.matt === 0.5 ? 'wirkt nur halb' : `wirkt nur zu ${Math.round(KAMPF.matt * 100)} %`;
@@ -212,7 +209,7 @@ const SIEGER = { sieg: 'eigen', unentschieden: 'keiner', niederlage: 'gegner' } 
  * Wer gewonnen hat, nach den Bändern am Ende (Kampfliga, ADR 0033: gleich viele sind ein Unentschieden). Die feine
  * Wertung des Kerns entscheidet hier nicht; sie misst nur die Führung.
  */
-export function siegerNachBaendern(z: Pick<Kampfzustand, 'eigen' | 'gegner'>): Sieger {
+function siegerNachBaendern(z: Pick<Kampfzustand, 'eigen' | 'gegner'>): Sieger {
   return SIEGER[ligaausgangAus({ eigen: z.eigen.baender, gegner: z.gegner.baender })];
 }
 

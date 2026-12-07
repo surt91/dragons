@@ -14,7 +14,7 @@ import { HAENDLERHOF } from './daten/haendlerhof.ts';
 import { anker, ankerReihe, artVon, flaeche, gold, grundSzene, massstabFuer, requisite } from './hilfen.ts';
 import type { Flaeche, Objekt, RaumDef, RaumKontext, Schild, Szene, Variante } from './typen.ts';
 
-export function aufbauenHaendlerhof(k: RaumKontext, v: Variante): Szene {
+function aufbauenHaendlerhof(k: RaumKontext, v: Variante): Szene {
   const s = k.stand;
   const objekte: Objekt[] = [];
   const flaechen: Flaeche[] = [];

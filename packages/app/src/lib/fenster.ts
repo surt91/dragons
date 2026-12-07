@@ -29,17 +29,17 @@ export type HaendlerReiter = (typeof HAENDLER_REITER)[number];
 const istHaendlerReiter = (x: string): x is HaendlerReiter => (HAENDLER_REITER as readonly string[]).includes(x);
 
 /** Bücher im Regal des Kontors (die Rivalen stehen seit ADR 0030 im Aktenschrank). */
-export const NOTIZBUCH_REITER = ['notizbuch', 'ahnen'] as const;
+const NOTIZBUCH_REITER = ['notizbuch', 'ahnen'] as const;
 export type NotizbuchReiter = (typeof NOTIZBUCH_REITER)[number];
 const istNotizbuchReiter = (x: string): x is NotizbuchReiter => (NOTIZBUCH_REITER as readonly string[]).includes(x);
 
 /** Schritte beim Gründen: Urkunde, Startweg, dann Gründungsmarkt oder Gründerwerkstatt. */
-export const GRUENDEN_SCHRITTE = ['urkunde', 'start', 'markt', 'werkstatt'] as const;
+const GRUENDEN_SCHRITTE = ['urkunde', 'start', 'markt', 'werkstatt'] as const;
 export type GruendenSchritt = (typeof GRUENDEN_SCHRITTE)[number];
 const istGruendenSchritt = (x: string): x is GruendenSchritt => (GRUENDEN_SCHRITTE as readonly string[]).includes(x);
 
 /** Voreinstellung aus der Adresse: `normal` (= `ausgewogen`) oder `sandbox`. */
-export function gradAusText(x: string | undefined): Schwierigkeit | null {
+function gradAusText(x: string | undefined): Schwierigkeit | null {
   switch (x) {
     case 'normal': case 'ausgewogen': return 'ausgewogen';
     case 'sandbox': return 'sandbox';

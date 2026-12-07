@@ -70,7 +70,7 @@ export async function ladeAlleDekos(): Promise<BildDekoDatensatz[]> {
 }
 
 /** Lädt den Deko-Datensatz für eine einzelne BildId (oder `null`). */
-export async function ladeBildDeko(bildId: string): Promise<BildDekoDatensatz | null> {
+async function ladeBildDeko(bildId: string): Promise<BildDekoDatensatz | null> {
   const db = await oeffneDb();
   if (!db) return null;
   try {

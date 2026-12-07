@@ -59,7 +59,7 @@ export interface Moment {
   optionen: readonly SchauMerkmal[];
 }
 
-export interface Abschnitt {
+interface Abschnitt {
   beginn: number;
   ende: number;
 }
@@ -161,7 +161,7 @@ export function richterDerVeranstaltung(kennung: number): RichterPerson {
  * Richtergremium einer Veranstaltung (C10, ADR 0043): zieht `anzahl` verschiedene Richter (1 bei Einzel, 3 bei
  * Meisterschaft) deterministisch aus der Kennung. Bei `anzahl === 1` identisch zu `richterDerVeranstaltung`.
  */
-export function gremiumDerVeranstaltung(kennung: number, anzahl: number): RichterPerson[] {
+function gremiumDerVeranstaltung(kennung: number, anzahl: number): RichterPerson[] {
   const erster = richterDerVeranstaltung(kennung);
   if (anzahl <= 1) return [erster];
   const gewaehlt: RichterPerson[] = [erster];
@@ -214,7 +214,7 @@ export function staerkenAusAussehen(aussehen: Aussehen, werte: Leistungswerte = 
 }
 
 /** Richter mit zufälligen Vorlieben: zwei Lieblingsmerkmale, eine Abneigung. */
-export function erzeugeRichter(zufall: Zufall, person: RichterPerson, bekannt = true): Richter {
+function erzeugeRichter(zufall: Zufall, person: RichterPerson, bekannt = true): Richter {
   const reihenfolge = mischen(zufall, SCHAU_MERKMALE);
   const vorlieben = {} as Record<SchauMerkmal, number>;
   reihenfolge.forEach((m, i) => {
@@ -365,7 +365,7 @@ export function werteRhythmusAus(schlaege: readonly number[], druecke: readonly 
 // ------------------------------------------------------------------ Präsentation
 
 /** Wert einer Wahl im Moment für diesen Drachen und diesen Richter. */
-export function wahlWert(merkmal: SchauMerkmal, moment: Moment, richter: Richter, staerken: Staerken): number {
+function wahlWert(merkmal: SchauMerkmal, moment: Moment, richter: Richter, staerken: Staerken): number {
   const bonus = merkmal === moment.blick ? SCHAU.blickBonus : 0;
   return staerken[merkmal] * (SCHAU.wahlGrund + richter.vorlieben[merkmal] + bonus);
 }
@@ -391,7 +391,7 @@ export function momentQualitaet(moment: Moment, wahl: SchauMerkmal | null, richt
 }
 
 /** Beste Wahl im Moment für ein Gremium (Mittelwert der Einzelqualitäten; bei einem Richter identisch zu `besteWahl`). */
-export function besteGremiumWahl(moment: Moment, gremium: readonly Richter[], staerken: Staerken): SchauMerkmal {
+function besteGremiumWahl(moment: Moment, gremium: readonly Richter[], staerken: Staerken): SchauMerkmal {
   if (gremium.length <= 1) return besteWahl(moment, gremium[0]!, staerken);
   let beste = moment.optionen[0]!;
   let besterWert = -1;
@@ -428,7 +428,7 @@ export function richterTafelPunkte(zuwachs: number, qualitaeten: readonly number
   return qualitaeten.map((q) => Math.round((zuwachs + (q - mittel) * spanne) * 10) / 10);
 }
 
-export function praesentationsQualitaet(programm: Programm, wahlen: readonly (SchauMerkmal | null)[]): number {
+function praesentationsQualitaet(programm: Programm, wahlen: readonly (SchauMerkmal | null)[]): number {
   const { momente, gremium, staerken } = programm;
   if (momente.length === 0) return 0;
   const summe = momente.reduce((s, m, i) => s + gremiumMomentQualitaet(m, wahlen[i] ?? null, gremium, staerken), 0);
@@ -518,7 +518,7 @@ export interface SimulierteEingaben {
 }
 
 /** Profile des simulierten Spielers (Kalibrierung: „mittel“ ≈ durchschnittlicher Spieler). */
-export const SIM_PROFILE: Readonly<Record<Testmodus, { streuung: number; auslassen: number; richtig: number; extra: number }>> = {
+const SIM_PROFILE: Readonly<Record<Testmodus, { streuung: number; auslassen: number; richtig: number; extra: number }>> = {
   gut: { streuung: 0.035, auslassen: 0.02, richtig: 0.95, extra: 0 },
   mittel: { streuung: 0.08, auslassen: 0.1, richtig: 0.5, extra: 0.04 },
   schwach: { streuung: 0.13, auslassen: 0.25, richtig: 0.2, extra: 0.1 },

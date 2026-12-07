@@ -64,7 +64,7 @@ export type ZielGestalt = 'bahn' | 'ranke' | 'laterne';
 type Benennung = Pick<ZielKulisse, 'ziel' | 'ziele' | 'hinweis' | 'bild'>;
 
 /** Benennung je Gestalt; `null`: die der Zielbahn (`ZIEL_KULISSE`). */
-export const ZIEL_GESTALT = {
+const ZIEL_GESTALT = {
   bahn: { benennung: null },
   ranke: {
     benennung: {

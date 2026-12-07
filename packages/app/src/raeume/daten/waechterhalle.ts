@@ -15,7 +15,6 @@
  */
 import type { Polygon, Variante } from '../typen.ts';
 
-export type SockelZustand = 'gebunden' | 'geloest';
 export type SockelSchluessel =
   | '1-gebunden' | '1-geloest'
   | '2-gebunden' | '2-geloest'

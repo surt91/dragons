@@ -69,11 +69,11 @@ function insitu(v: Variante, name: string): { bild: string; anker: string } | un
   return gibtBild(bild) && v.anker[`${name}-insitu`] ? { bild, anker: `${name}-insitu` } : undefined;
 }
 
-export function laborVariante(stufe: number): Variante {
+function laborVariante(stufe: number): Variante {
   return LABOR_VARIANTEN[Math.min(LABOR_VARIANTEN.length, Math.max(1, stufe)) - 1]!;
 }
 
-export function aufbauenLabor(k: RaumKontext, v: Variante): Szene {
+function aufbauenLabor(k: RaumKontext, v: Variante): Szene {
   const s = k.stand;
   const objekte: Objekt[] = [];
   const flaechen: Flaeche[] = [];

@@ -73,11 +73,7 @@ export function ladePortraets(): Record<string, string> {
   }
 }
 
-export function ladePortraet(drachenId: string): string | null {
-  return ladePortraets()[drachenId] ?? null;
-}
-
-export function speicherePortraet(drachenId: string, dataUrl: string): void {
+function speicherePortraet(drachenId: string, dataUrl: string): void {
   const s = speicher();
   if (!s) return;
   const alle = ladePortraets();

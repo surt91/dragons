@@ -21,7 +21,7 @@ export interface Route {
   pfad: string;
 }
 
-export const START_RAUM: RaumId = 'hof';
+const START_RAUM: RaumId = 'hof';
 
 /** Raum, den eine Route zeigt: ohne Pfad die Übersicht, die Entwicklerseite zeigt keinen. */
 export function raumDerRoute(route: Route): RaumId | null {

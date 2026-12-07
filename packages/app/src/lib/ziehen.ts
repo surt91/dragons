@@ -12,7 +12,7 @@
  */
 
 /** Ab so vielen CSS-Pixeln Bewegung wird aus einem Druck ein Ziehen. */
-export const SCHWELLE = 6;
+const SCHWELLE = 6;
 
 export interface ZiehOptionen {
   /** Ob gerade gezogen werden darf (sonst bleibt nur das Tippen). */
@@ -23,7 +23,7 @@ export interface ZiehOptionen {
 }
 
 /** Das Ablageziel unter einem Punkt (Bildschirmkoordinaten). */
-export function ablageUnter(x: number, y: number): HTMLElement | null {
+function ablageUnter(x: number, y: number): HTMLElement | null {
   const el = document.elementFromPoint(x, y);
   return el instanceof Element ? el.closest<HTMLElement>('[data-ablage]') : null;
 }

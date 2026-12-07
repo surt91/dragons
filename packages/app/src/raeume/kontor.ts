@@ -23,7 +23,7 @@ import type { BildId, Flaeche, Objekt, Polygon, Punkt, RaumDef, RaumKontext, Sch
 export const TUER_BILD = 'kontor/tuer-trophaeenzimmer';
 
 /** Gebäude, deren nächste Stufe gerade bezahlbar und erlaubt ist (dann liegt ein Plan auf dem Bautisch). */
-export function bezahlbareAusbauten(stand: Spielstand): GebaeudeId[] {
+function bezahlbareAusbauten(stand: Spielstand): GebaeudeId[] {
   return (Object.keys(GEBAEUDE) as GebaeudeId[]).filter((g) => pruefeAusbau(stand, g) === null);
 }
 
@@ -35,10 +35,10 @@ export function postHoehe(ungelesen: number): PostHoehe | null {
 }
 
 /** Leeres Blatt des gemalten Abreißkalenders (Bildanteile u0, v0, u1, v1; Papiermitte u ≈ 0,464, v ≈ 0,621, G1). */
-export const KALENDERBLATT = [0.16, 0.37, 0.77, 0.87] as const;
+const KALENDERBLATT = [0.16, 0.37, 0.77, 0.87] as const;
 
 /** Teilt das Regal waagrecht: oberes Drittel (Handbuch) und der Rest (Zuchtnotizbuch). */
-export function regalTeilen(punkte: Polygon): [Punkt[], Punkt[]] {
+function regalTeilen(punkte: Polygon): [Punkt[], Punkt[]] {
   const xs = punkte.map((p) => p[0]);
   const ys = punkte.map((p) => p[1]);
   const [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
@@ -47,11 +47,11 @@ export function regalTeilen(punkte: Polygon): [Punkt[], Punkt[]] {
   return [rechteck(y0, mitte), rechteck(mitte, y1)];
 }
 
-export function kontorVariante(stufe: number): Variante {
+function kontorVariante(stufe: number): Variante {
   return KONTOR_VARIANTEN[Math.min(KONTOR_VARIANTEN.length, Math.max(1, stufe)) - 1]!;
 }
 
-export function aufbauenKontor(k: RaumKontext, v: Variante): Szene {
+function aufbauenKontor(k: RaumKontext, v: Variante): Szene {
   const s = k.stand;
   const objekte: Objekt[] = [];
   const flaechen: Flaeche[] = [];
@@ -204,7 +204,7 @@ export const NADEL_NEU = 'kontor/nadel-neu';
  * `pinnwand` dahinter. Die Zettel liegen vor der gemalten Pinnwand und hinter allem, was davor steht (Standlinie der
  * Zettel weit oben im Bild).
  */
-export function zettelObjekte(v: Variante, s: Spielstand): Objekt[] {
+function zettelObjekte(v: Variante, s: Spielstand): Objekt[] {
   const objekte: Objekt[] = [];
   const plaetze = ankerReihe(v, 'zettel');
   pinnwand(s).imRaum.slice(0, plaetze.length).forEach((e, i) => {

@@ -72,7 +72,7 @@ export const STALL_MASSE = {
 } as const;
 
 /** So weit (Bühnenpixel) stehen Stallbursche und Coaches vor dem Wandfuß im Gang. */
-export const PERSON_VORTRITT = 50;
+const PERSON_VORTRITT = 50;
 
 function stall(m: StallFront): Variante {
   const anker: Record<string, Anker> = {};
@@ -121,7 +121,7 @@ export const STALL_1: Variante = stall({
 });
 
 /** Fachwerkstall, 5 Boxen: Eichenpfosten mit Laternen, weiße Gefache über dem Sturz, Halbtüren mit Messing. */
-export const STALL_2: Variante = stall({
+const STALL_2: Variante = stall({
   id: 'stall-2', breite: 2498,
   tueren: [[350, 651], [747, 1047], [1146, 1446], [1540, 1843], [1937, 2237]],
   sturz: 150, kante: 508, schwelle: 715,
@@ -131,7 +131,7 @@ export const STALL_2: Variante = stall({
 });
 
 /** Steinstall, 8 Boxen unter Rundbögen mit Schlussstein, Pfeiler mit Bannern und Laternen, Steinplatten im Gang. */
-export const STALL_3: Variante = stall({
+const STALL_3: Variante = stall({
   id: 'stall-3', breite: 3802,
   tueren: [[395, 667], [800, 1069], [1203, 1471], [1603, 1881], [2009, 2285], [2413, 2685], [2815, 3086], [3220, 3492]],
   sturz: 140, kante: 519, schwelle: 712,

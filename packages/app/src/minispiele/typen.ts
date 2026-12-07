@@ -10,10 +10,10 @@
  */
 import type { Aussehen, Ausfuehrung, Platzierung, ProbenKulisse, Spielstaerke, kartelesen } from '@drachen/kern';
 
-export { type Leistungswerte, P_SAUBER, auf01, pAusLeistung, wert } from '@drachen/kern';
+export { type Leistungswerte, P_SAUBER, auf01, wert } from '@drachen/kern';
 import type { Leistungswerte } from '@drachen/kern';
 
-export interface MinispielEingabe {
+interface MinispielEingabe {
   aussehen: Aussehen;
   werte: Leistungswerte;
   /** Bestimmt Strecke, Richter, Takt usw.; gleicher Seed → gleiches Spiel. */
@@ -73,7 +73,7 @@ export interface ProbenZiel {
 /** Simulierte Spielstärke im Testmodus. */
 export type Testmodus = Spielstaerke;
 
-export const TESTMODI: readonly Testmodus[] = ['gut', 'mittel', 'schwach'];
+const TESTMODI: readonly Testmodus[] = ['gut', 'mittel', 'schwach'];
 
 export function istTestmodus(x: unknown): x is Testmodus {
   return typeof x === 'string' && (TESTMODI as readonly string[]).includes(x);

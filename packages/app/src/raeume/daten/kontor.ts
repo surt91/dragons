@@ -123,12 +123,12 @@ const sprossen = (x0: number, x1: number, y0: number, y1: number, senkrecht: num
   ...waagrecht.map((y) => rechteck(x0, y - 4, x1, y + 4)),
 ];
 
-export const KONTOR_1: Variante = kontor(1, {
+const KONTOR_1: Variante = kontor(1, {
   tisch: [600, 506], kalender: [840, 125, 1010, 330], fenster: [617, 117, 763, 383], karte: [230, 90, 540, 380],
   truhe: [15, 570, 275, 810], regal: [0, 90, 135, 600], schrank: 0, handbuch: [70, 239],
   vor_der_scheibe: sprossen(617, 763, 117, 383, 690, [205, 301]),
 });
-export const KONTOR_2: Variante = kontor(2, {
+const KONTOR_2: Variante = kontor(2, {
   tisch: [613, 514], kalender: [856, 125, 1026, 330], fenster: [617, 117, 763, 386], karte: [245, 93, 543, 380],
   truhe: [30, 565, 285, 805], regal: [0, 95, 110, 600], schrank: -3, handbuch: [80, 239],
   vor_der_scheibe: [
@@ -137,7 +137,7 @@ export const KONTOR_2: Variante = kontor(2, {
     [[718, 100], [775, 100], [775, 392], [760, 392], [762, 330], [750, 260], [735, 180]],
   ],
 });
-export const KONTOR_3: Variante = kontor(3, {
+const KONTOR_3: Variante = kontor(3, {
   tisch: [602, 517], kalender: [849, 125, 1019, 330], fenster: [617, 117, 763, 388], karte: [256, 94, 530, 380],
   truhe: [0, 570, 270, 800], regal: [0, 10, 250, 580], schrank: 2, handbuch: [55, 228],
   vor_der_scheibe: [

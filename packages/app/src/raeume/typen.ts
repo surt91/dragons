@@ -87,7 +87,7 @@ export interface Anker {
 }
 
 /** Licht-Overlay je Raum (Farbstimmung und Vignette). */
-export interface Licht {
+interface Licht {
   readonly art: 'warm' | 'tag' | 'kuehl' | 'dunkel';
   /** Lichtquelle in Bühnenanteilen (Standard oben links). */
   readonly x?: number;
@@ -233,7 +233,7 @@ export interface Beschriftung {
 }
 
 /** Füllung: `bild` deckt sich mit dem Grundbild; sichtbar ist es von unten bis `anteil` zwischen v1 (leer) und v0 (voll). */
-export interface Fuellung {
+interface Fuellung {
   readonly bild: BildId;
   /** 0 … 1 */
   readonly anteil: number;
@@ -281,7 +281,7 @@ export type BoxtuerVariante = 'wach' | 'doesen' | 'fressen';
  * Kante liegt, verdeckt die Tür: Die Bühne schneidet dort einen Streifen um den Hals weg (Halsbreite der Darstellung)
  * bzw. beim Platzhalter die ganze Türbreite.
  */
-export interface BoxtuerAngabe {
+interface BoxtuerAngabe {
   readonly variante: BoxtuerVariante;
   /** Oberkante der Halbtür (Bühnen-y). */
   readonly kante: number;

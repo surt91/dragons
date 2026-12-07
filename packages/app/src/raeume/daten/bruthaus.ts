@@ -24,7 +24,7 @@
 import { istPlatzhalter } from '../bilder.ts';
 import type { Variante } from '../typen.ts';
 
-export const BRUTHAUS_BREITE = 2902;
+const BRUTHAUS_BREITE = 2902;
 
 const GEMEINSAM = {
   breite: BRUTHAUS_BREITE,
@@ -78,7 +78,7 @@ const STUFE_1: Einrichtung = {
   thermometer: 1080, kinderstube: KINDERSTUBE_FLAECHE,
 };
 
-export const BRUTHAUS_1: Variante = {
+const BRUTHAUS_1: Variante = {
   ...GEMEINSAM,
   id: 'bruthaus-1',
   hintergrund: { standard: 'bruthaus/bruthaus-1' },
@@ -98,7 +98,7 @@ const STUFE_2: Einrichtung = {
   thermometer: 1160, kinderstube: KINDERSTUBE_FLAECHE,
 };
 
-export const BRUTHAUS_2: Variante = {
+const BRUTHAUS_2: Variante = {
   ...GEMEINSAM,
   id: 'bruthaus-2',
   hintergrund: { standard: 'bruthaus/bruthaus-2' },
@@ -120,7 +120,7 @@ const STUFE_3: Einrichtung = {
   thermometer: 1148, kinderstube: KINDERSTUBE_FLAECHE,
 };
 
-export const BRUTHAUS_3: Variante = {
+const BRUTHAUS_3: Variante = {
   ...GEMEINSAM,
   id: 'bruthaus-3',
   hintergrund: { standard: 'bruthaus/bruthaus-3' },

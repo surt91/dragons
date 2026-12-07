@@ -21,7 +21,7 @@ function sockelSchluessel(nr: number, geloest: boolean): SockelSchluessel | null
   return k in SOCKEL_BILD_LAGE ? (k as SockelSchluessel) : null;
 }
 
-export function aufbauenWaechterhalle(k: RaumKontext, v: Variante): Szene {
+function aufbauenWaechterhalle(k: RaumKontext, v: Variante): Szene {
   const s = k.stand;
   const z = trophaeenzimmer(s);
   const ruht = grauschwingeZurRuhe(s);

@@ -33,7 +33,7 @@ function grat(x: number, saat: number, hoehe: number): number {
 }
 
 /** Himmel, ferne Grate und der Hang, auf dem das Rennen läuft. */
-export function felsLandschaft(ctx: CanvasRenderingContext2D, b: FelsBild, kameraX: number): void {
+function felsLandschaft(ctx: CanvasRenderingContext2D, b: FelsBild, kameraX: number): void {
   const { breite, hoehe } = b;
   const himmel = ctx.createLinearGradient(0, 0, 0, hoehe * 0.4);
   himmel.addColorStop(0, '#c6d3d2');

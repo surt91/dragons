@@ -144,7 +144,7 @@ export function locusName(locus: LocusId): string {
   }
 }
 
-export function allelName(locus: LocusId, allel: string): string {
+function allelName(locus: LocusId, allel: string): string {
   try {
     return allelDef(locus, allel).name;
   } catch {
@@ -185,8 +185,6 @@ export function deckungText(d: number): string {
   if (d <= 1.5) return 'gut';
   return 'Überschuss';
 }
-
-export const geraetName = (id: keyof typeof GERAETE): string => GERAETE[id].name;
 
 /** Kurz: „Bernstein / Zitrin“ bzw. „Albino (reinerbig)“ – für lange Listen bekannter Gene. */
 export function genKurz(locus: LocusId, g: BekannterGenotyp): string {

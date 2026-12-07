@@ -123,15 +123,6 @@ export function mitUebungsklasse(z: Uebungsziel, rennklasse: Rennklasse | null):
   }
 }
 
-/** Wie der Gegner im Übungskampf geführt wird (`'ki'` als Standard außerhalb des Kampfs). */
-export function uebungsfuehrungVon(z: Uebungsziel): GegnerFuehrung {
-  switch (z.disziplin) {
-    case 'kampf': return z.fuehrung ?? 'ki';
-    case 'schau': case 'rennen': case 'zielschiessen': return 'ki';
-    default: return z satisfies never;
-  }
-}
-
 /** Das Übungsziel mit dieser Gegner-Führung (nur im Übungskampf; sonst bleibt es, wie es ist). */
 export function mitUebungsfuehrung(z: Uebungsziel, fuehrung: GegnerFuehrung): Uebungsziel {
   switch (z.disziplin) {

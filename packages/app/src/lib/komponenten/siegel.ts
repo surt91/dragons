@@ -6,7 +6,7 @@
 import type { RivaleId, Wappen, WappenSymbol, ZUECHTER } from '@drachen/kern';
 
 /** Rivalen-Gestüt mit Züchter (die Feldfüller haben `null` in `ZUECHTER`). */
-export type RivaleMitZuechter = { [K in RivaleId]: (typeof ZUECHTER)[K] extends null ? never : K }[RivaleId];
+type RivaleMitZuechter = { [K in RivaleId]: (typeof ZUECHTER)[K] extends null ? never : K }[RivaleId];
 
 /** Name eines Siegels: Datei in `stil/papier/` ohne Endung. */
 export type SiegelName = 'siegel-rot' | 'siegel-gold' | `siegel-${RivaleMitZuechter}`;
@@ -15,7 +15,7 @@ export type SiegelName = 'siegel-rot' | 'siegel-gold' | `siegel-${RivaleMitZuech
  * Siegel je Rivalen-Gestüt, vollständig: Ein Gestüt mit Züchter braucht ein Siegel, ein Feldfüller hat keines (er
  * schreibt keine Briefe). Bekommt ein Gestüt einen Züchter, ist das ein Typfehler, bis sein Siegel hier steht.
  */
-export const RIVALEN_SIEGEL = {
+const RIVALEN_SIEGEL = {
   ammerland: 'siegel-ammerland',
   nebelmoor: null,
   kaltfurt: 'siegel-kaltfurt',

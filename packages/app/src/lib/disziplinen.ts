@@ -49,7 +49,7 @@ export function trainingText(d: Disziplin): string {
 }
 
 /** Was an einem Festtag in einer Disziplin läuft: „Schau“, „Rennen Sprint“, „Schießen auf Tonkrüge“, „Kampfliga“ bzw. „Kampfturnier (K. o.)“. */
-export function festtagArt(f: Pick<Festtag, 'strecke' | 'zielbahn' | 'kampf'>, d: Disziplin): string {
+function festtagArt(f: Pick<Festtag, 'strecke' | 'zielbahn' | 'kampf'>, d: Disziplin): string {
   switch (d) {
     case 'schau': return 'Schau';
     case 'rennen': return `Rennen ${STRECKENPROFILE[f.strecke].name}`;

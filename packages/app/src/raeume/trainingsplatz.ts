@@ -29,7 +29,7 @@ export function anlagenBild(anlage: AnlageId, stufe: number): { bild: string; er
   return erstesBild(...Array.from({ length: stufe }, (_, i) => gebaeudeBild(anlage, stufe - i)));
 }
 
-export function aufbauenTrainingsplatz(k: RaumKontext, v: Variante): Szene {
+function aufbauenTrainingsplatz(k: RaumKontext, v: Variante): Szene {
   const s = k.stand;
   const platz = trainingsplatz(s);
   const auftraege = lehrauftraege(s);

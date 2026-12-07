@@ -48,7 +48,7 @@ function kontakt(mitteX: number, y: number, breite: number, s: Schatten, bezug: 
 }
 
 /** Schlagschatten eines Rahmens mit Fußpunkt (u, v) als Anteil; Licht von oben links → Schatten nach rechts vorn. */
-export function schlagLage(r: Rechteck, u: number, v: number, s: Schlagschatten, gespiegelt = false): SchattenLage {
+function schlagLage(r: Rechteck, u: number, v: number, s: Schlagschatten, gespiegelt = false): SchattenLage {
   const b = r.x1 - r.x0, h = r.y1 - r.y0;
   const fussY = r.y0 + v * h;
   const laenge = s.stauchung * v * h;
@@ -145,4 +145,4 @@ export function ueberlappungen(liste: readonly { id: string; umfang: Rechteck }[
   return ergebnis;
 }
 
-export { objektZ };
+;

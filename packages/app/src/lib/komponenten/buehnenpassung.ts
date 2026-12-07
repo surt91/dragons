@@ -29,7 +29,7 @@ export function weltBreite(breite: number, r: Seitenreserve | undefined): number
   return breite + links + rechts;
 }
 
-export const KERN = { breite: 1600, hoehe: 900 } as const;
+const KERN = { breite: 1600, hoehe: 900 } as const;
 
 export interface Passung {
   /** CSS-Pixel je Bühnenpixel. */

@@ -8,7 +8,7 @@
  */
 import { grafik } from './grafik.ts';
 
-export type BildStand = 'laedt' | 'fertig' | 'fehler';
+type BildStand = 'laedt' | 'fertig' | 'fehler';
 
 export interface BildQuelle<T> {
   /** Synchroner Cache-Treffer, falls vorhanden. */

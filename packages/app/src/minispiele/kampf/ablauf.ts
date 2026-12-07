@@ -38,7 +38,7 @@ export const KAMPF_TEMPO = {
   testBedenkzeit: 0.5,
 } as const;
 
-export type Phase = 'ansage' | 'wahl' | 'ausfuehrung' | 'treffer' | 'ende';
+type Phase = 'ansage' | 'wahl' | 'ausfuehrung' | 'treffer' | 'ende';
 
 export interface Ablauf {
   readonly zuege: readonly KampfZug[];

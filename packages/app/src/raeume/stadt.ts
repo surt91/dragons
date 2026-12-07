@@ -47,7 +47,7 @@ function aushangText(t: Veranstaltung, wann: string, flaeche: Beschriftung['flae
   };
 }
 
-export function aufbauenStadt(k: RaumKontext, v: Variante): Szene {
+function aufbauenStadt(k: RaumKontext, v: Variante): Szene {
   const s = k.stand;
   const objekte: Objekt[] = [];
   const flaechen: Flaeche[] = [];

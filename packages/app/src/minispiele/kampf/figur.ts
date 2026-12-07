@@ -56,7 +56,7 @@ export interface Kampfpaar {
 }
 
 /** In diese Größe wird der größere Drache gemalt (logische Pixel der Bühne); der kleinere im selben Maßstab. */
-export const KAMPFFIGUR_GROESSE = { breite: 380, hoehe: 230 } as const;
+const KAMPFFIGUR_GROESSE = { breite: 380, hoehe: 230 } as const;
 
 /** So lange fliegt und fällt ein abgerissenes Band an der Figur; danach liegt es im Sand. */
 export const BAND_FAELLT = BAND_FALL;

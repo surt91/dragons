@@ -24,7 +24,7 @@ export async function buehneBereit(page: Page): Promise<void> {
 }
 
 /** Zahl der Figuren auf der Bühne und wie viele davon sichtbar gemalt sind (deckende Pixel im Bild bzw. in der Leinwand). */
-export function figurenGemalt(page: Page): Promise<{ figuren: number; gemalt: number }> {
+function figurenGemalt(page: Page): Promise<{ figuren: number; gemalt: number }> {
   return page.evaluate(async () => {
     const elemente = [...document.querySelectorAll<HTMLElement>('[data-buehne] [data-figur]:not([data-figur-fehlt])')];
     let gemalt = 0;

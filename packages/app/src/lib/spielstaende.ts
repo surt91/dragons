@@ -20,7 +20,7 @@ export type IndexErgebnis =
   | { readonly art: 'keine'; readonly grund: string };
 
 /** Verzeichnis relativ zur Seite (Vite `base: './'`). */
-export const SPIELSTAENDE_VERZEICHNIS = 'spielstaende/';
+const SPIELSTAENDE_VERZEICHNIS = 'spielstaende/';
 
 const DATEI = /^[\w.-]+\.json$/;
 

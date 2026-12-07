@@ -19,7 +19,7 @@ import {
 import { drachenPose } from './stall.ts';
 import type { Flaeche, Objekt, RaumDef, RaumKontext, Schild, Szene, Variante } from './typen.ts';
 
-export function bruthausVariante(stufe: number): Variante {
+function bruthausVariante(stufe: number): Variante {
   return BRUTHAUS_VARIANTEN[Math.min(BRUTHAUS_VARIANTEN.length, Math.max(1, stufe)) - 1]!;
 }
 
@@ -36,14 +36,14 @@ export function feuerStufe(temperatur: number): FeuerStufe {
  * Becken gezeichnet (Arbeitspaket 5, werkzeuge/raeume/insitu_bruthaus.py); dx/dy = Fußpunkt des gemeinsamen Rahmens der
  * Einzelbilder, h = dessen Höhe (Bühnenpixel).
  */
-export const FEUER_LAGE: Readonly<Record<FeuerStufe, { readonly dx: number; readonly dy: number; readonly h: number }>> = {
+const FEUER_LAGE: Readonly<Record<FeuerStufe, { readonly dx: number; readonly dy: number; readonly h: number }>> = {
   schwach: { dx: 7, dy: 24, h: 87 },
   mittel: { dx: 3, dy: 51, h: 210 },
   stark: { dx: -4, dy: 72, h: 327 },
 };
 
 /** Einzelbilder einer Feuerstärke: `bruthaus/flammen-<stufe>`, `-2`, `-3` … (soweit gemalt). */
-export function feuerBilder(stufe: FeuerStufe): string[] {
+function feuerBilder(stufe: FeuerStufe): string[] {
   const bilder = [`bruthaus/flammen-${stufe}`];
   for (let i = 2; gibtBild(`bruthaus/flammen-${stufe}-${i}`); i++) bilder.push(`bruthaus/flammen-${stufe}-${i}`);
   return bilder;
@@ -58,7 +58,7 @@ export const THERMOMETER_SAEULE = { v0: 0.154, v1: 0.852 } as const;
 const wochen = (n: number): string => (n <= 0 ? 'am Wochenende' : `in ${anzahl(n, 'Woche', 'Wochen')}`);
 
 /** Kurzbeschreibung eines Eis für Statuszeile und Hotspot-Liste. */
-export function eiText(stand: RaumKontext['stand'], eiId: string): string {
+function eiText(stand: RaumKontext['stand'], eiId: string): string {
   const e = stand.eier[eiId];
   if (!e) return 'Ei';
   const eltern = `${stand.drachen[e.mutter]?.rufname ?? '?'} × ${stand.drachen[e.vater]?.rufname ?? '?'}`;
@@ -66,7 +66,7 @@ export function eiText(stand: RaumKontext['stand'], eiId: string): string {
   return `Ungebrütetes Ei von ${eltern}, geht ${wochen(e.gelegt + BRUT.lagerWochen - stand.woche - 1)} an ${halterFuerEi(stand, eiId).name}`;
 }
 
-export function aufbauenBruthaus(k: RaumKontext, v: Variante): Szene {
+function aufbauenBruthaus(k: RaumKontext, v: Variante): Szene {
   const s = k.stand;
   const u = unterbringung(s);
   const objekte: Objekt[] = [];

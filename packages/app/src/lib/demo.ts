@@ -92,9 +92,9 @@ const DEMO_NAMEN = [
 ] as const;
 export type DemoName = (typeof DEMO_NAMEN)[number];
 
-export const DEMO_SEED = 4711;
+const DEMO_SEED = 4711;
 /** Seed des Vorführstands `zucht` (Gründerin mit Gelegen aus zwei Eiern). */
-export const ZUCHT_SEED = 1;
+const ZUCHT_SEED = 1;
 
 export function istDemo(name: string): name is DemoName {
   return (DEMO_NAMEN as readonly string[]).includes(name);
@@ -1212,7 +1212,7 @@ export function mitVielenTrophaeen(stand: Spielstand): Spielstand {
  * kämpft an jedem übrigen Spieltag selbst und bestmöglich – und die Woche der Ehrung durch. Danach stehen die Jahreswertung
  * mit der fertigen Tabelle, der Brief des Verbands und (als Erster) der Ligapokal im Trophäenzimmer.
  */
-export function mitSaisonende(stand: Spielstand): Spielstand {
+function mitSaisonende(stand: Spielstand): Spielstand {
   let s = stand;
   const jahr = kalender(s.woche).jahr;
   for (let i = 0; i < 30 && kalender(s.woche).jahr === jahr; i++) {

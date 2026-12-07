@@ -22,7 +22,7 @@ import {
 } from './raum-bitmaps.ts';
 import { type Schritte, type Vorrang, Zeitplaner, einSchritt } from './zeitplan.ts';
 
-export { MUSTER_VORRAT, musterLeerlauf, musterVorrat, stabilerSchluessel, halsAmUnterrand, tiefsterPunkt };
+export { musterLeerlauf, musterVorrat, stabilerSchluessel, halsAmUnterrand, tiefsterPunkt };
 export type { RaumBewegung, RaumBildOptionen, RaumBitmap };
 
 export interface BildOptionen {

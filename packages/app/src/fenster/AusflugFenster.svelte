@@ -29,7 +29,7 @@
   import { spiel } from '../lib/spiel.svelte.ts';
   import { oberflaeche } from '../lib/oberflaeche.svelte.ts';
   import { anzahl } from '../lib/texte.ts';
-  import { ausflugSzeneBild, ausflugSzeneDrache, ausflugSzeneFigur } from '../raeume/ausfluege.ts';
+  import { SZENEN_LAGEN, ausflugSzeneBild, szenenbildLage } from '../raeume/ausfluege.ts';
   import { drachenAussehen, kurzname } from '../raeume/hilfen.ts';
   import { briefAbsaetze } from './hilfen.ts';
   import { PROBEN_ART } from '../minispiele/proben.ts';
@@ -95,7 +95,7 @@
   const bannGeloest = $derived(geloesteBannstuecke(s));
   /** Szenenbild (ADR 0032): 3:2-Kulisse mit passender Drachendarstellung (`ganz` | `nah` | `ohne`); `null`, solange die Szene noch keines hat. */
   const szenenbild = $derived(szene ? ausflugSzeneBild(szene.bild, szene.ziel.id) : null);
-  const szenenDrache = $derived(szene ? ausflugSzeneDrache(szene.szeneId) : 'ganz');
+  const szenenDrache = $derived(szenenbild ? SZENEN_LAGEN[szenenbildLage(szenenbild)].drache : 'ohne');
   /** Wiederkehrende Gesprächspersonen in Ausflugsszenen, die ihr eigenes Porträt tragen (Daten statt Fallunterscheidung). */
   const SZENEN_PORTRAET: Readonly<Record<string, { readonly bild: string; readonly name: string; readonly rolle: string }>> = {
     'odila-pfad': { bild: 'portraets/odila', name: 'Odila vom Bergsee', rolle: 'Chronistin' },
@@ -126,8 +126,6 @@
             aussehen={drachenAussehen(s, d.id)}
             alt={szenenDrache === 'ohne' && szene ? szene.titel : d.rufname}
             skala={figurSkala}
-            figur={szene ? ausflugSzeneFigur(szene.szeneId) : undefined}
-            darstellung={szenenDrache}
           />
           {#if begegnung}
             <div class="begegnung-portraet" data-begegnung-portraet={begegnung.bild}>

@@ -1,13 +1,17 @@
 /**
  * Szenenbilder der Ausflüge und Abenteuer (ADR 0032, Bauabschnitt 1):
  * Jede Szene bekommt ein eigenes 3:2-Bild unter `ausfluege/<szene-id>` (Bedarfsbild, `vorladen: 'bedarf'`), mit
- * Rückfall auf das Bild des Ausflugsziels `ausfluege/ziel-<ziel-id>`, bis alle Szenen gemalt sind.
+ * Rückfall auf ein Ersatzbild oder das Bild des Ausflugsziels `ausfluege/ziel-<ziel-id>`, bis alle Szenen gemalt sind.
  *
- * `AUSFLUG_SZENEN_DRACHE` legt für jede Szene vollständig fest, wie der eigene Drache im Bild erscheint:
- * - `'ganz'`: volle Papierfigur links auf dem Vordergrundstreifen (offene Landschaften, große Höhlen/Gewölbe).
- * - `'nah'`: großer Vordergrund-Anschnitt (Kopf und Hals ragen von links unten ins Bild) für Nahaufnahmen.
- * - `'ohne'`: reine Kulisse ohne Drachen (enge Innenräume oder links im Vordergrund belegte Bildausschnitte).
- * Vollständigkeit gegen `AUSFLUG_SZENEN` prüft `packages/app/test/abenteuer.test.ts`.
+ * `SZENENBILD_LAGE` legt für jedes Szenenbild vollständig fest, wie und wo der eigene Drache davor erscheint
+ * (ADR 0032, Nachtrag 2026-12-07). Die Lage gehört zum Bild, nicht zur Szene: Ersatzbilder und Bildfassungen
+ * (`SzenenTextFassung.bild`) zeigen den Drachen so, wie es das tatsächlich gezeigte Bild verlangt.
+ * - `'ganz-…'`: volle Papierfigur auf dem Vordergrundstreifen der freien Bildseite (offene Landschaften, große Gewölbe).
+ * - `'nah-…'`: großer Vordergrund-Anschnitt (Kopf und Hals ragen aus der freien unteren Ecke ins Bild) für
+ *   Nahaufnahmen und Bilder, deren Hauptmotiv bis in die untere Bildhälfte reicht.
+ * - `'ohne'`: reine Kulisse ohne Drachen (enge Innenräume, kein freier Rand).
+ * Der Drache verdeckt nie das Hauptmotiv (Auftraggeber 2026-12-04). Vollständigkeit gegen alle Bilder unter
+ * `ausfluege/` im Manifest prüft `packages/app/test/abenteuer.test.ts`.
  */
 import type { AusflugszielId } from '@drachen/kern';
 import { gibtBild } from './bilder.ts';
@@ -16,166 +20,176 @@ import type { BildId } from './typen.ts';
 /** Wie der eigene Drache im 3:2-Szenenbild gezeigt wird. */
 export type SzenenDrache = 'ganz' | 'nah' | 'ohne';
 
+/** Freie Bildseite, an der der Drache steht (bei `nah`: die untere Ecke dieser Seite). */
+export type SzenenSeite = 'links' | 'rechts';
+
+/** Darstellung und Lage des Drachen in einem Szenenbild. */
+export type SzenenLage = 'ganz-links' | 'ganz-rechts' | 'nah-links' | 'nah-rechts' | 'ohne';
+
+/** Was eine Lage bedeutet: Darstellung und Seite (`null` ohne Drachen). */
+export const SZENEN_LAGEN = {
+  'ganz-links': { drache: 'ganz', seite: 'links' },
+  'ganz-rechts': { drache: 'ganz', seite: 'rechts' },
+  'nah-links': { drache: 'nah', seite: 'links' },
+  'nah-rechts': { drache: 'nah', seite: 'rechts' },
+  ohne: { drache: 'ohne', seite: null },
+} as const satisfies Readonly<Record<SzenenLage, { readonly drache: SzenenDrache; readonly seite: SzenenSeite | null }>>;
+
 /**
- * Vollständige Zuordnung aller Ausflugsszenen (`AUSFLUG_SZENEN`): keine stille Voreinstellung bei neuen Szenen,
- * sondern eine bewusste Entscheidung je Bild (geprüft in `test/abenteuer.test.ts`).
+ * Lage des Drachen je Szenenbild (Schlüssel ohne `ausfluege/`), für jedes Bild bewusst gewählt nach seinem
+ * Hauptmotiv; keine stille Voreinstellung (geprüft in `test/abenteuer.test.ts`). Kommentare nennen das Hauptmotiv,
+ * wo es die Wahl begründet.
  */
-export const AUSFLUG_SZENEN_DRACHE: Readonly<Record<string, SzenenDrache>> = {
-  // Alltagsszenen
-  'bergsee-bad': 'ganz',
-  'bergsee-einsiedelei': 'ganz',
-  'bergsee-kristall': 'ganz',
-  'bergsee-spiegel': 'ganz',
-  'kueste-duenen': 'ganz',
-  'kueste-ebbe': 'ganz',
-  'kueste-fischer': 'ganz',
-  'kueste-gezeitenbecken': 'ganz',
-  'kueste-strandgut': 'ganz',
-  'kueste-wellen': 'ganz',
-  'nebelinseln-basalt': 'ganz',
-  'nebelinseln-heide': 'ganz',
-  'nebelinseln-landung': 'ganz',
-  'nebelinseln-lichtung': 'ganz',
-  'nebelinseln-lied': 'ganz',
-  'nebelinseln-moewen': 'ganz',
-  'ruinen-dohlen': 'ganz',
-  'ruinen-gewitter': 'ganz',
-  'ruinen-mosaik': 'ganz',
-  'ruinen-turm': 'ganz',
-  'ruinen-warme-steine': 'ganz',
-  'wald-baumstamm': 'ganz',
-  'wald-eichhoernchen': 'ganz',
-  'wald-pilze': 'ganz',
-  'wald-vogelsang': 'ganz',
-  'wolkenkamm-abdruck': 'ganz',
-  'wolkenkamm-adler': 'ganz',
-  'wolkenkamm-aufstieg': 'ganz',
-  'wolkenkamm-aufwind': 'ganz',
-  'wolkenkamm-gletscherbach': 'ganz',
-  'wolkenkamm-horst': 'ganz',
-
-  // Schatzsuchen & eiserne Truhe
-  'koehlerin-huette': 'ganz',
-  'koehlerin-kaestchen': 'ganz',
-  'koehlerin-meiler': 'ganz',
-  'krone-horst': 'ganz',
-  'krone-klamm': 'ganz',
-  'krone-nebel': 'ganz',
-  'krone-steinkreis': 'ganz',
-  'reiter-burghof': 'ganz',
-  'reiter-graben': 'ganz',
-  'reiter-helm': 'ganz',
-  'reiter-keller': 'ganz',
-  'ruinen-truhe': 'ganz',
-  'wrack-ebbe': 'ganz',
-  'wrack-kompass': 'ganz',
-  'wrack-sandbank': 'ganz',
-
-  // Horn des uralten Wilddrachen
-  'horn-geschenk': 'ganz',
-  'horn-kessel': 'ganz',
-  'horn-pruefung': 'ganz',
-  'horn-scharte-heimweg': 'ganz',
-  'horn-windscharte': 'ganz',
-  'horn-wolkenwand': 'ganz',
-
-  // Skelettdrachen-Quest (Bannstücke, Odila, Gruft)
-  'glocke-heimweg': 'ganz',
-  'glocke-kapelle': 'ganz',
-  'glocke-mittag': 'ganz',
-  'glocke-schlucht': 'ganz',
-  'glocke-sichtung': 'ganz',
-  'gruft-abstieg': 'ganz',
-  'gruft-begegnung': 'ganz',
-  'gruft-epilog': 'ganz',
-  'gruft-ruhe': 'ganz',
-  'handschuh-fund': 'nah', // Nahaufnahme von Handschuh und Zinnkruke auf dem Felsabsatz
-  'handschuh-spalte': 'ganz',
-  'handschuh-ufer': 'ganz',
-  'laterne-heimweg': 'ganz',
-  'laterne-klippe': 'ganz',
+export const SZENENBILD_LAGE: Readonly<Record<string, SzenenLage>> = {
+  'bergsee-bad': 'ganz-links',
+  'bergsee-einsiedelei': 'ganz-links',
+  'bergsee-kristall': 'ganz-links',
+  'bergsee-spiegel': 'ganz-links',
+  'bruch-geruecht': 'ganz-rechts', // Pilzkorb unten links
+  'bruch-karren': 'ganz-links',
+  'bruch-mitte': 'ganz-rechts', // Korb auf der Insel in der Mitte links
+  'bruch-rand': 'ganz-links',
+  'brunnen-geruecht': 'nah-links', // Ziegen vor dem Torbogen in der Bildmitte
+  'brunnen-magnet': 'ganz-links',
+  'brunnen-schreihals': 'ganz-links',
+  'brunnen-stimmen': 'nah-links', // Brunnen mitten im Bild bis in die untere Hälfte
+  drachenruh: 'ganz-links',
+  'geroell-geruecht': 'ganz-links',
+  'geroell-hoehle': 'ganz-links',
+  'geroell-rutsch': 'ganz-links',
+  'geroell-spuren': 'ganz-links',
+  'glocke-heimweg': 'ganz-links',
+  'glocke-kapelle': 'ganz-links',
+  'glocke-mittag': 'nah-links', // Glockenrahmen über die ganze Bildmitte
+  'glocke-schlucht': 'nah-links', // Torbogen mitten im Bild
+  'glocke-sichtung': 'nah-links', // Grauschwinge auf der Mauer rechts oben
+  'gruft-abstieg': 'ganz-links',
+  'gruft-begegnung': 'nah-links', // Skelett mit Kopf links der Mitte
+  'gruft-epilog': 'ganz-links',
+  'gruft-ruhe': 'ganz-links',
+  'handschuh-fund': 'nah-links', // Handschuh und Zinnkruke in der Mitte
+  'handschuh-spalte': 'ganz-links',
+  'handschuh-ufer': 'ganz-links',
+  'horn-geschenk': 'ganz-links',
+  'horn-kessel': 'ganz-links',
+  'horn-pruefung': 'ganz-links',
+  'horn-windscharte': 'ganz-links',
+  'horn-wolkenwand': 'ganz-links',
+  'koehlerin-huette': 'ganz-links',
+  'koehlerin-kaestchen': 'ganz-links',
+  'koehlerin-meiler': 'nah-links', // Meiler über die ganze Bildmitte
+  'krone-klamm': 'ganz-links',
+  'krone-nebel': 'ganz-links',
+  'krone-steinkreis': 'ganz-links',
+  'kueste-duenen': 'ganz-links',
+  'kueste-ebbe': 'ganz-links',
+  'kueste-fischer': 'nah-links', // Boot und Steg in der Mitte
+  'kueste-gezeitenbecken': 'ganz-links',
+  'kueste-strandgut': 'ganz-links',
+  'kueste-wellen': 'ganz-links',
+  'laterne-heimweg': 'ganz-links',
+  'laterne-klippe': 'ganz-links',
   'laterne-licht': 'ohne', // Enge verglaste Laternen-Galerie oben im Leuchtturm
   'laterne-turm': 'ohne', // Enge runde Steinkammer im Inneren des Leuchtturms
-  'namensband-fund': 'nah', // Nahansicht des Lederbands mit Messingschild und Kreidesäckchen am Stamm
-  'namensband-lichtung': 'ganz',
-  'namensband-wurzel': 'ganz',
-  'odila-pfad': 'ganz',
+  'leuchten-feuer': 'ganz-links',
+  'leuchten-geruecht': 'ganz-rechts', // Boot links oben am Ufer
+  'leuchten-schildkroeten': 'nah-links', // Schildkröten über den ganzen Strand
+  'lichterfest-eis': 'nah-links', // Schlitten und Eisloch in der Mitte
+  'lichterfest-geruecht': 'ganz-links',
+  'lichterfest-nacht': 'nah-links', // Lichterkreis über die ganze Bildbreite
+  'lichterfest-spirale': 'ohne', // Lichterspirale füllt die untere Bildhälfte
+  'namensband-fund': 'nah-links', // Lederband mit Messingschild unten rechts am Stamm
+  'namensband-lichtung': 'ganz-links',
+  'namensband-wurzel': 'nah-links', // Wurzelhöhle in der Mitte
+  'nebelinseln-basalt': 'ganz-links',
+  'nebelinseln-heide': 'ganz-links',
+  'nebelinseln-landung': 'ganz-links',
+  'nebelinseln-lichtung': 'ganz-links',
+  'nebelinseln-lied': 'nah-links', // Steinkreis über die Bildmitte
+  'nebelinseln-moewen': 'ganz-links',
+  'netzdieb-brandung': 'ganz-links',
+  'netzdieb-geruecht': 'ganz-links',
+  'netzdieb-grotte': 'ganz-links',
+  'netzdieb-klippe': 'ganz-links',
+  'netzdieb-steg': 'nah-links', // Boot links der Mitte am Steg
+  'odila-pfad': 'ganz-links',
   'odila-stube': 'ohne', // Enge Wohn- und Studierstube; Drache wartet draußen am Fenster
-  'steinei-firn': 'nah', // Nahaufnahme des vereisten Steineis an schmaler Klippenkante
-  'steinei-fund': 'nah', // Nahaufnahme des Steineis im aufgetauten Nest am Felsvorsprung
-  'steinei-grat': 'ganz',
-  'steinkreis-harfe': 'ganz',
-  'steinkreis-nebel': 'ganz',
-  'steinkreis-waechter': 'ganz',
-
-  // Abenteuer-Katalog (L5)
-  'bruch-geruecht': 'ohne', // Großer Pilzkorb steht genau im Vordergrund links
-  'bruch-karren': 'ganz',
-  'bruch-mitte': 'ganz',
-  'bruch-rand': 'ganz',
-  'brunnen-geruecht': 'ganz',
-  'brunnen-magnet': 'ganz',
-  'brunnen-schreihals': 'ganz',
-  'brunnen-stimmen': 'ganz',
-  'geroell-geruecht': 'ganz',
-  'geroell-hoehle': 'ganz',
-  'geroell-rutsch': 'ganz',
-  'geroell-spuren': 'ganz',
-  'leuchten-feuer': 'ganz',
-  'leuchten-geruecht': 'ganz',
-  'leuchten-schildkroeten': 'ganz',
-  'lichterfest-eis': 'ganz',
-  'lichterfest-geruecht': 'ganz',
-  'lichterfest-nacht': 'ganz',
-  'lichterfest-spirale': 'ganz',
-  'netzdieb-brandung': 'ganz',
-  'netzdieb-geruecht': 'ganz',
-  'netzdieb-grotte': 'ganz',
-  'netzdieb-klippe': 'ganz',
-  'netzdieb-steg': 'ganz',
-  'post-forsthaus': 'ganz',
-  'post-hafen': 'ganz',
-  'post-hohlweg': 'ganz',
-  'post-poststube': 'ganz',
-  'post-sennhuette': 'ganz',
-  'schlitten-drache': 'ganz',
-  'schlitten-geruecht': 'ganz',
-  'schlitten-hang': 'ganz',
-  'stern-geruecht': 'ganz',
-  'stern-abend': 'nah',
-  'stern-krater': 'nah', // Nahaufnahme des Eiskraters mit faustgroßem Meteoriten
-  'stern-nacht': 'ganz',
-  'stern-schneise': 'ganz',
+  'post-forsthaus': 'ganz-links',
+  'post-hafen': 'ganz-links',
+  'post-hohlweg': 'ganz-links',
+  'post-poststube': 'ganz-links',
+  'post-sennhuette': 'ganz-links',
+  'reiter-graben': 'ganz-links',
+  'reiter-helm': 'ganz-links',
+  'reiter-keller': 'nah-links', // Kellertür in der Mitte
+  'ruinen-dohlen': 'ganz-links',
+  'ruinen-gewitter': 'ganz-links',
+  'ruinen-mosaik': 'nah-links', // Mosaik am Boden in der Mitte
+  'ruinen-truhe': 'ganz-links',
+  'ruinen-turm': 'ganz-links',
+  'ruinen-warme-steine': 'ganz-links',
+  'schlitten-drache': 'nah-links', // Schneedrache in der Mitte
+  'schlitten-geruecht': 'ganz-rechts', // Schlitten am Zaun links
+  'schlitten-hang': 'ganz-links',
+  'steinei-firn': 'nah-links', // Vereistes Steinei in der Mitte
+  'steinei-fund': 'nah-links', // Steinei im Nest rechts der Mitte
+  'steinei-grat': 'ganz-links',
+  'steinkreis-harfe': 'ganz-rechts', // Harfe links der Mitte
+  'steinkreis-nebel': 'ganz-links',
+  'steinkreis-waechter': 'ganz-links',
+  'stern-abend': 'nah-links',
+  'stern-geruecht': 'nah-rechts', // Fernrohr links, Turm rechts der Mitte
+  'stern-krater': 'nah-links', // Meteorit im Eiskrater
+  'stern-nacht': 'ganz-links',
+  'stern-schneise': 'ganz-rechts', // Schneise von links unten in die Bildmitte
+  'wald-baumstamm': 'ganz-links',
+  'wald-eichhoernchen': 'ganz-links',
+  'wald-pilze': 'ganz-links',
+  'wald-vogelsang': 'ganz-links',
+  'wolkenkamm-abdruck': 'ganz-links',
+  'wolkenkamm-adler': 'ganz-links',
+  'wolkenkamm-aufstieg': 'ganz-links',
+  'wolkenkamm-aufwind': 'ganz-links',
+  'wolkenkamm-gletscherbach': 'ganz-links',
+  'wolkenkamm-horst': 'ganz-links',
+  'wrack-ebbe': 'ganz-links',
+  'wrack-kompass': 'ganz-links',
+  'wrack-sandbank': 'ganz-links',
 };
 
-/** Abweichende Größe und Lage der ganzen Figur (`'ganz'`) in einer Szene. */
+/** Abweichende Größe und Lage der ganzen Figur (`'ganz-…'`) in einem Szenenbild. */
 export interface SzenenFigur {
   /** Größe gegenüber der Grundgröße (1). */
   readonly groesse: number;
-  /** Linker Rand der Figur in Prozent der Bildbreite (Grundlage 6). */
-  readonly links: number;
+  /** Abstand der Figur vom Bildrand ihrer Seite in Prozent der Bildbreite (Grundlage 6). */
+  readonly rand: number;
 }
 
-/** Grundgröße und -lage der ganzen Figur, für alle Szenen ohne eigenen Eintrag. */
-export const SZENEN_FIGUR_GRUND: SzenenFigur = { groesse: 1, links: 6 };
+/** Grundgröße und -lage der ganzen Figur, für alle Szenenbilder ohne eigenen Eintrag. */
+export const SZENEN_FIGUR_GRUND: SzenenFigur = { groesse: 1, rand: 6 };
 
 /**
- * Szenen, deren Kulisse näher herangeht als üblich oder deren Bildaufbau eine andere Lage verlangt
+ * Szenenbilder, deren Kulisse näher herangeht als üblich oder deren Bildaufbau eine andere Lage verlangt
  * (der Drache wirkt sonst neben Zaun, Tür oder Tier zu klein oder steht ungünstig im Bild).
  */
-export const AUSFLUG_SZENEN_FIGUR: Readonly<Record<string, Partial<SzenenFigur>>> = {
+export const SZENENBILD_FIGUR: Readonly<Record<string, Partial<SzenenFigur>>> = {
   // Lattenzaun und Hund stehen nah am Betrachter: Drache überragt den Zaun, steht links und lässt Raum zum Hund
-  'post-forsthaus': { groesse: 1.25, links: -4 },
+  'post-forsthaus': { groesse: 1.25, rand: -4 },
 };
 
-/** Größe und Lage der ganzen Figur in dieser Ausflugsszene. */
-export function ausflugSzeneFigur(szeneId: string): SzenenFigur {
-  return { ...SZENEN_FIGUR_GRUND, ...AUSFLUG_SZENEN_FIGUR[szeneId] };
+/** Schlüssel eines Szenenbilds in den Tabellen (`ausfluege/<schlüssel>`). */
+const bildSchluessel = (bildId: BildId): string => bildId.replace(/^ausfluege\//, '');
+
+/** Darstellung und Lage des Drachen vor diesem Szenenbild; wirft bei Bildern ohne Eintrag (Test deckt alle ab). */
+export function szenenbildLage(bildId: BildId): SzenenLage {
+  const lage = SZENENBILD_LAGE[bildSchluessel(bildId)];
+  if (!lage) throw new Error(`Szenenbild „${bildId}“ fehlt in SZENENBILD_LAGE (raeume/ausfluege.ts)`);
+  return lage;
 }
 
-/** Wie der eigene Drache in dieser Ausflugsszene dargestellt wird. */
-export function ausflugSzeneDrache(szeneId: string): SzenenDrache {
-  return AUSFLUG_SZENEN_DRACHE[szeneId] ?? 'ganz';
+/** Größe und Lage der ganzen Figur vor diesem Szenenbild. */
+export function szenenbildFigur(bildId: BildId): SzenenFigur {
+  return { ...SZENEN_FIGUR_GRUND, ...SZENENBILD_FIGUR[bildSchluessel(bildId)] };
 }
 
 /**

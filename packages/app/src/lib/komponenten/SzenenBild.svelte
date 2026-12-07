@@ -1,15 +1,17 @@
 <!--
-  SzenenBild (ADR 0032): 3:2-Ausflugskulisse mit dem eigenen Drachen davor – je nach Szene als ganze Papierfigur
-  (`ganz`), als großer Vordergrund-Anschnitt von Kopf und Hals (`nah`) oder reine Kulisse (`ohne`).
+  SzenenBild (ADR 0032): 3:2-Ausflugskulisse mit dem eigenen Drachen davor – je nach Bild als ganze Papierfigur
+  (`ganz`), als großer Vordergrund-Anschnitt von Kopf und Hals (`nah`) oder reine Kulisse (`ohne`), an der freien
+  Bildseite, die `SZENENBILD_LAGE` für das gezeigte Bild festlegt (Nachtrag 2026-12-07: nie vor dem Hauptmotiv).
   Die Kulisse ist ein Bedarfsbild (`vorladen: 'bedarf'`) und wird beim Öffnen gezielt nachgeladen.
-  Haken: `data-szenenbild` (Manifest-Schlüssel der Kulisse), `data-szenen-drache` (`ganz` | `nah` | `ohne`).
+  Haken: `data-szenenbild` (Manifest-Schlüssel der Kulisse), `data-szenen-drache` (`ganz` | `nah` | `ohne`),
+  `data-szenen-seite` (`links` | `rechts`, ohne Drachen leer).
 -->
 <script lang="ts">
   import type { Aussehen } from '@drachen/kern';
   import { bildAuftrag } from '../bild-auftrag.svelte.ts';
   import { drachenRaumBild, drachenRaumBildSofort } from '../drachenbilder.ts';
   import { ladeBedarfsbilder } from '../vorladen/laden.ts';
-  import { SZENEN_FIGUR_GRUND, type SzenenDrache, type SzenenFigur } from '../../raeume/ausfluege.ts';
+  import { SZENEN_LAGEN, type SzenenDrache, szenenbildFigur, szenenbildLage } from '../../raeume/ausfluege.ts';
   import { bildUrl } from '../../raeume/bildquellen.ts';
   import type { BildId } from '../../raeume/typen.ts';
   import DrachenBild from './DrachenBild.svelte';
@@ -20,13 +22,15 @@
     alt: string;
     /** Größe relativ zum erwachsenen Tier (0–1); Jungtiere stehen kleiner vor der Kulisse. */
     skala?: number;
-    /** Größe und Lage der ganzen Figur je Szene (`AUSFLUG_SZENEN_FIGUR`), unabhängig vom Alter. */
-    figur?: SzenenFigur;
-    /** Darstellung des Drachen in dieser Szene (`ganz` | `nah` | `ohne`). */
-    darstellung?: SzenenDrache;
   }
 
-  let { bildId, aussehen, alt, skala = 1, figur = SZENEN_FIGUR_GRUND, darstellung = 'ganz' }: Props = $props();
+  let { bildId, aussehen, alt, skala = 1 }: Props = $props();
+
+  /** Darstellung und freie Seite gehören zum gezeigten Bild (`SZENENBILD_LAGE`), die Größe ebenso (`SZENENBILD_FIGUR`). */
+  const lage = $derived(SZENEN_LAGEN[szenenbildLage(bildId)]);
+  const darstellung: SzenenDrache = $derived(lage.drache);
+  const seite = $derived(lage.seite);
+  const figur = $derived(szenenbildFigur(bildId));
 
   const dichte = Math.min(2, Math.max(1, globalThis.devicePixelRatio || 1));
   const NAH_MASSE = { breite: 260, hoehe: 280 } as const;
@@ -49,14 +53,21 @@
   });
 </script>
 
-<figure class="szenenbild" data-szenenbild={bildId} data-szenen-drache={darstellung}>
+<figure class="szenenbild" data-szenenbild={bildId} data-szenen-drache={darstellung} data-szenen-seite={seite ?? ''}>
   <img class="kulisse" src={bildUrl(bildId)} alt={KULISSE_ALT_ZEIGEN[darstellung] ? alt : ''} draggable="false" />
   {#if darstellung === 'ganz'}
-    <div class="figur" style:--skala={skalaBegrenzt} style:--groesse={figur.groesse} style:left="{figur.links}%">
+    <div
+      class="figur"
+      class:rechts={seite === 'rechts'}
+      style:--skala={skalaBegrenzt}
+      style:--groesse={figur.groesse}
+      style:left={seite === 'rechts' ? null : `${figur.rand}%`}
+      style:right={seite === 'rechts' ? `${figur.rand}%` : null}
+    >
       <DrachenBild {aussehen} {alt} breite={480} hoehe={360} grund="keiner" bodenschatten={true} />
     </div>
   {:else if darstellung === 'nah'}
-    <div class="figur-nah" style:--skala={skalaBegrenzt} data-bild={nahAuftrag.stand}>
+    <div class="figur-nah" class:rechts={seite === 'rechts'} style:--skala={skalaBegrenzt} data-bild={nahAuftrag.stand}>
       {#if nahAuftrag.stand === 'fertig' && nahAuftrag.wert}
         <img
           class="nah-bild"
@@ -109,6 +120,15 @@
     aspect-ratio: 260 / 280;
     pointer-events: none;
     filter: drop-shadow(2px 3px 5px rgb(45 32 16 / 0.34));
+  }
+  /* Rechts stehend blickt der Drache gespiegelt ins Bild hinein. */
+  .figur.rechts,
+  .figur-nah.rechts {
+    transform: scaleX(-1);
+  }
+  .figur-nah.rechts {
+    left: auto;
+    right: 0;
   }
   .nah-bild {
     display: block;

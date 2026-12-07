@@ -12,8 +12,8 @@ import { DEMOS } from '../src/lib/demo.ts';
 import { fensterAusText } from '../src/lib/fenster.ts';
 import { GESTUET_LAGE, KARTE_BILD, STADT_LAGE, ZIEL_LAGE, kartenAnsicht } from '../src/lib/karte.ts';
 import { feldBeschreibung, feldName, felder, gelaendeDerKarte, spaltenNamen } from '../src/minispiele/kartelesen/ansicht.ts';
-import { bild, gibtBild, istBedarfsbild, istPlatzhalter } from '../src/raeume/bilder.ts';
-import { AUSFLUG_SZENEN_DRACHE, AUSFLUG_SZENEN_ERSATZBILD, AUSFLUG_SZENEN_FIGUR, SZENEN_FIGUR_GRUND, ausflugSzeneBild, ausflugSzeneDrache, ausflugSzeneFigur } from '../src/raeume/ausfluege.ts';
+import { BILDER, bild, gibtBild, istBedarfsbild, istPlatzhalter } from '../src/raeume/bilder.ts';
+import { AUSFLUG_SZENEN_ERSATZBILD, SZENENBILD_FIGUR, SZENENBILD_LAGE, SZENEN_FIGUR_GRUND, SZENEN_LAGEN, ausflugSzeneBild, szenenbildFigur, szenenbildLage } from '../src/raeume/ausfluege.ts';
 import { erinnerungAnsicht } from '../src/raeume/trophaeen.ts';
 import { szeneFuer } from '../src/raeume/index.ts';
 
@@ -258,37 +258,39 @@ describe('Szenenbilder (ADR 0032)', () => {
     }
   });
 
-  it('jede Ausflugsszene hat eine bewusste Drachen-Darstellung (ganz, nah oder ohne) – keine vergessene oder verwaiste Szene', () => {
-    expect(Object.keys(AUSFLUG_SZENEN_DRACHE).sort()).toEqual(AUSFLUG_SZENEN.map((s) => s.id).sort());
-    for (const [id, art] of Object.entries(AUSFLUG_SZENEN_DRACHE)) {
-      expect(['ganz', 'nah', 'ohne'], id).toContain(art);
-      expect(ausflugSzeneDrache(id), id).toBe(art);
+  it('jedes Szenenbild hat eine bewusste Lage des Drachen – kein vergessenes oder verwaistes Bild (H3)', () => {
+    const bilder = Object.keys(BILDER).filter((k) => k.startsWith('ausfluege/')).map((k) => k.slice('ausfluege/'.length));
+    expect(Object.keys(SZENENBILD_LAGE).sort()).toEqual(bilder.sort());
+    for (const [id, lage] of Object.entries(SZENENBILD_LAGE)) expect(Object.keys(SZENEN_LAGEN), id).toContain(lage);
+    // Jede Szene zeigt ein Bild mit Lage, auch über Ersatzbilder
+    for (const sz of AUSFLUG_SZENEN) {
+      const bild = ausflugSzeneBild(sz.id, sz.ziel);
+      expect(bild, sz.id).not.toBeNull();
+      expect(() => szenenbildLage(bild!), sz.id).not.toThrow();
     }
-    expect(ausflugSzeneDrache('odila-stube')).toBe('ohne');
-    expect(ausflugSzeneDrache('laterne-turm')).toBe('ohne');
-    expect(ausflugSzeneDrache('laterne-licht')).toBe('ohne');
-    expect(ausflugSzeneDrache('bruch-geruecht')).toBe('ohne');
-    expect(ausflugSzeneDrache('handschuh-fund')).toBe('nah');
-    expect(ausflugSzeneDrache('steinei-firn')).toBe('nah');
-    expect(ausflugSzeneDrache('steinei-fund')).toBe('nah');
-    expect(ausflugSzeneDrache('stern-krater')).toBe('nah');
-    expect(ausflugSzeneDrache('namensband-fund')).toBe('nah');
-    expect(ausflugSzeneDrache('ruinen-turm')).toBe('ganz');
+    expect(() => szenenbildLage('ausfluege/gibt-es-nicht')).toThrow();
+    // Bekannte Bildaufbauten (Kurzbeleg der Sichtung): eng → ohne; Hauptmotiv in der Mitte → nah am Rand
+    expect(szenenbildLage('ausfluege/odila-stube')).toBe('ohne');
+    expect(szenenbildLage('ausfluege/laterne-turm')).toBe('ohne');
+    expect(szenenbildLage('ausfluege/glocke-sichtung')).toBe('nah-links');
+    expect(szenenbildLage('ausfluege/bruch-geruecht')).toBe('ganz-rechts');
+    // Ersatzbild: die Lage folgt dem gezeigten Bild
+    expect(ausflugSzeneBild('horn-scharte-heimweg')).toBe('ausfluege/wolkenkamm-aufstieg');
   });
 
-  it('Größe und Lage der Figur gelten nur für bestehende Szenen mit ganzer Figur und bleiben in vernünftigen Grenzen', () => {
-    for (const [id, f] of Object.entries(AUSFLUG_SZENEN_FIGUR)) {
-      expect(AUSFLUG_SZENEN_DRACHE[id], id).toBe('ganz');
-      const { groesse, links } = ausflugSzeneFigur(id);
+  it('Größe und Lage der Figur gelten nur für Szenenbilder mit ganzer Figur und bleiben in vernünftigen Grenzen', () => {
+    for (const [id, f] of Object.entries(SZENENBILD_FIGUR)) {
+      expect(SZENEN_LAGEN[szenenbildLage(`ausfluege/${id}`)].drache, id).toBe('ganz');
+      const { groesse, rand } = szenenbildFigur(`ausfluege/${id}`);
       expect(groesse, id).toBeGreaterThan(0.5);
       expect(groesse, id).toBeLessThanOrEqual(1.6);
-      expect(links, id).toBeGreaterThanOrEqual(-10);
-      expect(links, id).toBeLessThanOrEqual(40);
+      expect(rand, id).toBeGreaterThanOrEqual(-10);
+      expect(rand, id).toBeLessThanOrEqual(40);
       expect(Object.keys(f).length, id).toBeGreaterThan(0);
     }
-    expect(ausflugSzeneFigur('post-forsthaus').groesse).toBeGreaterThan(1);
-    expect(ausflugSzeneFigur('post-forsthaus').links).toBeLessThan(SZENEN_FIGUR_GRUND.links);
-    expect(ausflugSzeneFigur('ruinen-turm')).toEqual(SZENEN_FIGUR_GRUND);
+    expect(szenenbildFigur('ausfluege/post-forsthaus').groesse).toBeGreaterThan(1);
+    expect(szenenbildFigur('ausfluege/post-forsthaus').rand).toBeLessThan(SZENEN_FIGUR_GRUND.rand);
+    expect(szenenbildFigur('ausfluege/ruinen-turm')).toEqual(SZENEN_FIGUR_GRUND);
   });
 
 });

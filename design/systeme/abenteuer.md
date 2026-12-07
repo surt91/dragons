@@ -208,7 +208,7 @@ Nach [Spieltest 2](../reviews/2026-11-17-spieltest-2-befunde.md) wünschte sich 
 
 ## Ideen für später
 
-Idee des Auftraggebers vom 2026-11-17, in seinen Worten (nicht gebaut, nicht entschieden):
+Idee des Auftraggebers vom 2026-11-17, in seinen Worten (inzwischen als Quest um Grauschwinge gebaut, siehe [Zuschnitt für 1.0](#zuschnitt-für-10-horn-bannstücke-szenenbilder-adr-0032)):
 
 > „Und als Idee: Ich könnte mir später für die Abenteuer epische Abenteuer vorstellen, bei denen man am Ende bspw. einen bösen Skelettdrachen besiegt (vermutlich in einem langen Quest, wo man erst Hinweise findet, ihn sieht aber flieht, seine Magie schwächt indem man 7 Phylakterien von ihm sammelt, untersucht und zerstört oder anderweitig von ihm trennt, die in anderen Abenteuern zu finden sind – vielleicht trifft man auf einem Abenteuer einen Weisen/Magier, der das erklären kann). Dann könnte man als Belohnung das Trophäenzimmer breiter machen und einen Abschnitt hinzufügen, in dem das Skelett ausgestellt wird.“
 

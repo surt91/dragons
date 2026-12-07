@@ -6,17 +6,17 @@ Stand: 2026-12-07. Kern-1.0, Phase 6, die Notizen 10, Block J und die Taskliste 
 
 ## Gerade in Arbeit
 
-- [Taskliste Abnahme Block K](taskliste-abnahme-block-k.md) (L1–L7), Hauptsitzung mit Unteragenten nacheinander.
+- *(nichts)*
 
 ## Hier weitermachen
 
-1. **Fehlende Bilder** (Wünsche in [Räume und Bilder](beobachtungen/raeume-und-bilder.md)): `glocke-sichtung-ruhe` 🍌, Kulisse der Laternen-Probe 🖥️/🍌 (heute vorläufig Burgkeller), Figur Arenameister Bruno 🍌; optional eigene Bilder der drei Ausklänge (K9).
-2. **Abnahme vor 1.0:** Punkte „zur Abnahme“ in den [Beobachtungen](beobachtungen/README.md) und die Liste [Abnahme im Devserver](abnahme-1-0-devserver.md); Titelvorschläge in [Titelideen](titelideen.md).
+1. **Bilder mit Nano Banana (Antigravity):** alle Aufträge in [Bildaufträge Nano Banana](bildauftraege-nano-banana.md) – Figuren Bruno und Konrad, drei Ausklang-Szenen, `glocke-sichtung-ruhe`, `glocke-mittag-ruhe`. Bis dahin zeigen die Szenen Ersatzbilder.
+2. **Abnahme vor 1.0:** Punkte „zur Abnahme“ in den [Beobachtungen](beobachtungen/README.md) (u. a. Ranken- und Laternen-Probe, Kampf-Breite, Kontaktbögen) und die Liste [Abnahme im Devserver](abnahme-1-0-devserver.md); Titelvorschläge in [Titelideen](titelideen.md).
 3. **Abschluss:** Befunde umsetzen, Spieltitel & Veröffentlichung klären, danach der **Firefox-Prüflauf** (`./werkzeuge/abschluss.sh --firefox`).
 
 ## Liegt beim Auftraggeber
 
-- **Abnahme vor 1.0:** [Abnahme im Devserver](abnahme-1-0-devserver.md), die lokale Bildliste `packages/app/screenshots/abnahme-1-0/README.md` (Abschnitt 9 Kampf offen) und die Kontaktbögen `packages/app/screenshots/portraets/` und `…/szenenbilder/`; Entscheidung Ranken-Probe: Schwelle anheben oder Jungtier-Regel ([Wettbewerbe](beobachtungen/wettbewerbe.md)).
+- **Abnahme vor 1.0:** [Abnahme im Devserver](abnahme-1-0-devserver.md), die lokale Bildliste `packages/app/screenshots/abnahme-1-0/README.md` und die Kontaktbögen `packages/app/screenshots/portraets/` und `…/szenenbilder/`.
 - **Spieltest:** Wertung der Minispiele (vor allem Zielschießen); Punkte 7–12 des Spieltests vom 2026-11-13; Gründungspunkte Normal (25) im Spieltest; Texte der 24 behobenen Abenteuer-Lücken (C5/C7) prüfen ([Spielgefühl und Balancing](beobachtungen/spielgefuehl-und-balancing.md)).
 - Freiwillig: Repo öffentlich stellen und Pages-Quelle „GitHub Actions“; Dependabot.
 

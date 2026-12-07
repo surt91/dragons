@@ -6,7 +6,6 @@ Bindung, Techniken, Halter, Lebenslauf und Abschied, Ausflüge und die Vorbereit
 
 | Punkt | Quelle | Status | Idee |
 |---|---|---|---|
-| **Halter-Konzept:** Drachen bei Haltern statt normalem Verkauf ist für den Auftraggeber noch nicht ganz verständlich (Halter-Tiere entwickeln sich nicht weiter, kein Zurückholen, nicht in der Ahnengalerie) | Auftraggeber 2026-12-06 | zur Abnahme | **Auftraggeber 2026-12-06: Weg 1**, Halter bleiben und werden in Spielworten erklärt. Umgesetzt 2026-12-07 (K2): Kinderstube, Ei-Fenster und Eierkiste nennen den Halter beim Namen (steht vorab fest, `halterFuerEi`/`halterFuerVermittlung`), der Händler als Gegenstück („zieht weiter in die Fremde“); Katalog `halter`, `vermitteln`, `linie`, `zuchtbuch`, `eierkiste`, `verkaufen` im selben Ton, Regeln nur noch beim Zuchtbuch |
 | „Höchstens vier aktive Techniken“ zählt begonnene mit; Reiten verlangt „Verbunden“, ein erwachsenes Tier und Flugfähigkeit | Kern-Bericht Block 3 | beobachten | – |
 | Gründer sind nach etwa neun Wochen „Verbunden“, weil ihre Startbindung (30–42) im Code steht | Zahlen-Abstimmung | beobachten | umgesetzt (510a425, ba9f817); Startbindung 20–22 in den Daten; „Verbunden“ nach 13–14 Wochen, das Seelenband nach etwa 65 Wochen und nur in 8 von 12 Läufen |
 

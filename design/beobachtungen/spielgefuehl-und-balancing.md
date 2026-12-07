@@ -4,7 +4,6 @@ Zucht, Wirtschaft, Ruf, Ablauf des Jahres, Ergebnisse der Langzeit-Proben und de
 
 | Punkt | Quelle | Status | Idee |
 |---|---|---|---|
-| Gründungsmarkt „Neu würfeln“: unbegrenzt oft, die gewählten Angebote bleiben; die Würfelrunde ist Eingabe des Kerns (`gruendungsmarkt(seed, grad, wuerfe)`), damit die Gründung nachvollziehbar bleibt | Taskliste Abnahme 1.0, J1, 2026-12-06 | zur Abnahme | – |
 | Gründungspunkte Normal 25, Sandbox ohne Grenze (vom Auftraggeber am 2026-11-17 entschieden, ADR 0031). Normal liegt mit gezielten Paaren um den klassischen Start (Dorf-Siegquote 38–46 % gegen 39 %); nach Geschmack gewürfelte Paare sind schwächer als klassisch | Spielstart 2026-11-17 ([ADR 0031](../entscheidungen/0031-spielstart-gruendung-werkstatt-markt.md)) | beobachten | **Auftraggeber 2026-12-07:** „klingt gut, aber noch nicht spielgetestet“. Im Spieltest: Fühlt sich Normal (25 Punkte) wie „ein guter eigener Anfang“ an? |
 | Werkstatt-Gründer sind an allen nicht gewählten Genen reinerbig Wildtyp: Die Nachkommen spalten dort nicht auf, die ersten Generationen sind eintöniger als mit Wildtieren | Spielstart 2026-11-17 | beobachten | Ausgangspunkt „Wildtier aus dem Weltsamen“ statt Wildtyp (Kosten dann gegenüber diesem Tier) |
 | Reichen 5 Tagewerke auch bei 8 Boxen, ohne zur Pflicht zu werden? | Konzept, Probe | beobachten | im Spieltest mit vollem Stall prüfen |

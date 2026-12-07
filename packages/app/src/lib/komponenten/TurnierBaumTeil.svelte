@@ -62,14 +62,12 @@
                     <span class="turnier-band ziffern">
                       {#if m.lp}
                         {m.lp[side] === 0 ? 'K. o.' : `${m.lp[side]} LP`}
-                      {:else if m.baender}
-                        {m.baender[side]}
                       {/if}
                     </span>
                   </div>
                 {/if}
               {/each}
-              {#if m.lp && m.gaenge}<p class="turnier-nv klein leise">{m.gaenge} {m.gaenge === 1 ? 'Gang' : 'Gänge'}</p>{:else if m.verlaengerung}<p class="turnier-nv klein leise">n. V.</p>{/if}
+              {#if m.gaenge}<p class="turnier-nv klein leise">{m.gaenge} {m.gaenge === 1 ? 'Gang' : 'Gänge'}</p>{/if}
             </article>
           {:else}
             <article class="turnier-match offen" data-turnier-match="{runde}:{i}">

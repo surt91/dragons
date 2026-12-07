@@ -244,7 +244,7 @@ export interface RennklasseDef {
   readonly namenszusatz: string;
   /**
    * Zusatz an der ID der Veranstaltung (eindeutig; die Bedeutung steht in `Veranstaltung.rennklasse`). Die ID wird in
-   * Ergebnissen, Starts und Begegnungen gespeichert: nicht ändern; das Flugrennen hat keinen Zusatz wegen alter Stände.
+   * Ergebnissen, Starts und Begegnungen gespeichert; das Flugrennen als Grundklasse hat keinen Zusatz.
    */
   readonly idZusatz: string;
   /** Wer startet: flugfähige oder flugunfähige Drachen – aus dem Aussehen, nicht aus der Art. */

@@ -510,20 +510,29 @@ export interface TurnierTeilnehmer {
   readonly art: ArtId;
 }
 
-/** Ein K.-o.-Kampf im Turnierbaum (Viertelfinale, Halbfinale oder Finale); Indexe verweisen auf `teilnehmer`. */
+/**
+ * Ein K.-o.-Kampf im Turnierbaum (Viertelfinale, Halbfinale oder Finale); Indexe verweisen auf `teilnehmer`. Sieger,
+ * Lebenspunkte und Gänge fehlen, solange der Kampf noch nicht ausgetragen ist.
+ */
 export interface TurnierMatch {
   readonly runde: Turnierrunde;
   readonly paarung: number;
   readonly teilnehmer: readonly [number, number];
   readonly sieger?: 0 | 1;
-  readonly baender?: readonly [number, number];
-  /** Verbleibende Lebenspunkte beider Seiten am Ende im K.-o.-Kampf (ADR 0036; fehlt im Bänderkampf). */
+  /** Verbleibende Lebenspunkte beider Seiten am Ende (ADR 0036). */
   readonly lp?: readonly [number, number];
-  /** Maximale Lebenspunkte beider Seiten im K.-o.-Kampf (ADR 0036). */
+  /** Maximale Lebenspunkte beider Seiten (ADR 0036). */
   readonly lpMax?: readonly [number, number];
-  /** Anzahl der Gänge im K.-o.-Kampf (ADR 0036). */
+  /** Anzahl der Gänge (ADR 0036). */
   readonly gaenge?: number;
-  readonly verlaengerung?: true;
+}
+
+/** Ein ausgetragener Kampf im Turnierbaum. */
+export interface GespieltesTurnierMatch extends TurnierMatch {
+  readonly sieger: 0 | 1;
+  readonly lp: readonly [number, number];
+  readonly lpMax: readonly [number, number];
+  readonly gaenge: number;
 }
 
 /** Eine bereits ausgetragene eigene Runde im laufenden Turnier (Zwischenstand in `Start.turnier`). */
@@ -533,18 +542,17 @@ export interface TurnierVerlaufEintrag {
   readonly gegner: number;
   readonly eigenBaender: number;
   readonly gegnerBaender: number;
-  /** Lebenspunkte am Ende im K.-o.-Kampf (ADR 0036; fehlt im Bänderkampf). */
-  readonly lp?: {
+  /** Lebenspunkte am Ende (ADR 0036). */
+  readonly lp: {
     readonly eigen: number;
     readonly gegner: number;
     readonly eigenMax: number;
     readonly gegnerMax: number;
   };
-  readonly gaenge?: number;
+  readonly gaenge: number;
   readonly p: number;
   readonly wertung: number;
   readonly gegnerWertung: number;
-  readonly verlaengerung?: true;
 }
 
 /** Zwischenstand eines offenen Kampfturniers (ADR 0034; fehlt bei normalen Feld- und Ligastarts). */
@@ -558,7 +566,7 @@ export interface TurnierStand {
 /** Abgespeicherter Turnierbaum im fertigen Ergebnis (ADR 0034). */
 export interface TurnierErgebnis {
   readonly teilnehmer: readonly TurnierTeilnehmer[];
-  readonly spiele: readonly TurnierMatch[];
+  readonly spiele: readonly GespieltesTurnierMatch[];
   readonly ausgeschiedenIn?: Turnierrunde;
 }
 

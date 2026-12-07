@@ -18,7 +18,7 @@ import { istGesetztImKampf } from './kampfliga-plan.ts';
 import { aushaengeschild } from './rivalen.ts';
 import { gegnerFuehrungHoechstens, gegnerStaerke, stellwerte } from './stellwerte.ts';
 import type {
-  Drache, Liga, Platzierung, Spielstand, TurnierErgebnis, TurnierMatch, TurnierStand, TurnierTeilnehmer, TurnierVerlaufEintrag,
+  Drache, GespieltesTurnierMatch, Liga, Platzierung, Spielstand, TurnierErgebnis, TurnierMatch, TurnierStand, TurnierTeilnehmer, TurnierVerlaufEintrag,
 } from './typen.ts';
 import { type KampfNpc, gastkaempfer, npcKampf } from './wettbewerb-kampf.ts';
 import {
@@ -149,11 +149,17 @@ function npcFuerTeilnehmer(seed: number, v: Veranstaltung, w: Stellwerte, t: Tur
   return gastkaempfer(seed, v.liga, `${v.id}:gast`, gegnerStaerke(w, v.liga, 'kampf').mittel, erwartungP((s0 + s1) / 2));
 }
 
+/** Ein Kampf des fertigen Turnierbaums; jeder ist ausgetragen, sonst ist der Baum kaputt. */
+function gespielt(m: TurnierMatch): GespieltesTurnierMatch {
+  if (m.sieger === undefined || !m.lp || !m.lpMax || m.gaenge === undefined) throw new Error(`Turnierkampf ${m.runde}/${m.paarung} nicht ausgetragen.`);
+  return { ...m, sieger: m.sieger, lp: m.lp, lpMax: m.lpMax, gaenge: m.gaenge };
+}
+
 /** Simuliert ein einzelnes NPC-gegen-NPC-Turniermatch im K.-o.-Kampfmodus (LP-Leiste, Setz-Tie-Break). */
 export function simuliereNpcTurnierMatch(
   seed: number, v: Veranstaltung, w: Stellwerte, teilnehmer: readonly TurnierTeilnehmer[],
   runde: Turnierrunde, paarung: number, idxA: number, idxB: number,
-): TurnierMatch {
+): GespieltesTurnierMatch {
   const tA = teilnehmer[idxA]!;
   const tB = teilnehmer[idxB]!;
   const npcA = npcFuerTeilnehmer(seed, v, w, tA);
@@ -162,13 +168,14 @@ export function simuliereNpcTurnierMatch(
     seed, `${v.id}:turnier:${runde}:${paarung}`, npcA, npcB,
     gegnerFuehrungHoechstens(w), true, { antwortetHoeherGesetzt: idxA < idxB },
   );
+  if (!res.lp || !res.lpMax) throw new Error(`Turnierkampf ${v.id} ohne Lebenspunkte.`);
   return {
     runde,
     paarung,
     teilnehmer: [idxA, idxB],
     sieger: res.sieger === 'antwortet' ? 0 : 1,
-    ...(res.lp ? { lp: [res.lp.antwortet, res.lp.sagtAn] as const } : {}),
-    ...(res.lpMax ? { lpMax: [res.lpMax.antwortet, res.lpMax.sagtAn] as const } : {}),
+    lp: [res.lp.antwortet, res.lp.sagtAn],
+    lpMax: [res.lpMax.antwortet, res.lpMax.sagtAn],
     gaenge: res.gaenge,
   };
 }
@@ -221,12 +228,7 @@ export function turnierRangliste(
       } else {
         erreichteRunde.set(idx, Math.max(erreichteRunde.get(idx) ?? 0, nr));
       }
-      if (m.lp) {
-        const max = m.lpMax?.[side] ?? 100;
-        rundenWert.set(idx, (rundenWert.get(idx) ?? 0) + m.lp[side] / Math.max(1, max));
-      } else if (m.baender) {
-        rundenWert.set(idx, (rundenWert.get(idx) ?? 0) + m.baender[side]);
-      }
+      if (m.lp && m.lpMax) rundenWert.set(idx, (rundenWert.get(idx) ?? 0) + m.lp[side] / Math.max(1, m.lpMax[side]));
     }
   }
   const sortiert = teilnehmer.map((t, idx) => ({ t, idx, tiefe: erreichteRunde.get(idx) ?? 0, b: rundenWert.get(idx) ?? 0 }))
@@ -246,13 +248,13 @@ export function turnierRangliste(
 export interface RundenAusgang {
   readonly eigenBaender: number;
   readonly gegnerBaender: number;
-  readonly lp?: {
+  readonly lp: {
     readonly eigen: number;
     readonly gegner: number;
     readonly eigenMax: number;
     readonly gegnerMax: number;
   };
-  readonly gaenge?: number;
+  readonly gaenge: number;
   readonly sieger: 'eigen' | 'gegner';
   readonly p: number;
   readonly wertung: number;
@@ -283,22 +285,10 @@ export function schliesseTurnierRunde(
       const siegerSide: 0 | 1 = ausgang.sieger === 'eigen'
         ? aktiv.eigenSide
         : (aktiv.eigenSide === 0 ? 1 : 0);
-      const lp: readonly [number, number] | undefined = ausgang.lp
-        ? (aktiv.eigenSide === 0 ? [ausgang.lp.eigen, ausgang.lp.gegner] : [ausgang.lp.gegner, ausgang.lp.eigen])
-        : undefined;
-      const lpMax: readonly [number, number] | undefined = ausgang.lp
-        ? (aktiv.eigenSide === 0 ? [ausgang.lp.eigenMax, ausgang.lp.gegnerMax] : [ausgang.lp.gegnerMax, ausgang.lp.eigenMax])
-        : undefined;
-      const baender: readonly [number, number] | undefined = !ausgang.lp
-        ? (aktiv.eigenSide === 0 ? [ausgang.eigenBaender, ausgang.gegnerBaender] : [ausgang.gegnerBaender, ausgang.eigenBaender])
-        : undefined;
-      return {
-        ...m, sieger: siegerSide,
-        ...(lp ? { lp } : {}),
-        ...(lpMax ? { lpMax } : {}),
-        ...(baender ? { baender } : {}),
-        ...(ausgang.gaenge !== undefined ? { gaenge: ausgang.gaenge } : {}),
-      };
+      const l = ausgang.lp;
+      const lp: readonly [number, number] = aktiv.eigenSide === 0 ? [l.eigen, l.gegner] : [l.gegner, l.eigen];
+      const lpMax: readonly [number, number] = aktiv.eigenSide === 0 ? [l.eigenMax, l.gegnerMax] : [l.gegnerMax, l.eigenMax];
+      return { ...m, sieger: siegerSide, lp, lpMax, gaenge: ausgang.gaenge };
     }
     if (m.runde === turnier.runde && m.sieger === undefined) {
       return simuliereNpcTurnierMatch(seed, v, w, turnier.teilnehmer, m.runde, m.paarung, m.teilnehmer[0], m.teilnehmer[1]);
@@ -313,8 +303,8 @@ export function schliesseTurnierRunde(
       gegner: aktiv.gegnerIdx,
       eigenBaender: ausgang.eigenBaender,
       gegnerBaender: ausgang.gegnerBaender,
-      ...(ausgang.lp ? { lp: ausgang.lp } : {}),
-      ...(ausgang.gaenge !== undefined ? { gaenge: ausgang.gaenge } : {}),
+      lp: ausgang.lp,
+      gaenge: ausgang.gaenge,
       p: ausgang.p,
       wertung: ausgang.wertung,
       gegnerWertung: ausgang.gegnerWertung,
@@ -350,7 +340,7 @@ export function schliesseTurnierRunde(
   const fertigerStand: TurnierStand = { teilnehmer: turnier.teilnehmer, runde: turnier.runde, spiele: alleSpiele, verlauf };
   const ergebnis: TurnierErgebnis = {
     teilnehmer: turnier.teilnehmer,
-    spiele: alleSpiele,
+    spiele: alleSpiele.map(gespielt),
     ...(ausgeschiedenIn ? { ausgeschiedenIn } : {}),
   };
   return {
@@ -373,7 +363,7 @@ export function turnierSimuliereOhneUns(
     ...ohneEigen.map((e, i) => rivaleAlsTeilnehmer(seed, v, w, i + 1, e.team as RivaleId)),
     { setzplatz: 8, name: 'Gastkämpfer', gestuet: 'Gastgestüt', art: gast.art },
   ];
-  let spiele: TurnierMatch[] = TURNIER_PAARUNGEN.map((paar, i) =>
+  let spiele: GespieltesTurnierMatch[] = TURNIER_PAARUNGEN.map((paar, i) =>
     simuliereNpcTurnierMatch(seed, v, w, teilnehmer, 'viertelfinale', i, paar[0], paar[1]),
   );
   for (const [vor, nach] of [['viertelfinale', 'halbfinale'], ['halbfinale', 'finale']] as const) {

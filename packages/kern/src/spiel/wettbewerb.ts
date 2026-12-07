@@ -570,11 +570,12 @@ export function werteTurnierRundeAus(
   const bed = bedingungenDesStarts(s, { ...start, turnier });
   const aus = startErgebnis(v, start, bed, pWert, pWert === null ? ausfuehrung : null, zufall);
   const b = aus.gegner!.baender;
+  const lp = aus.gegner!.lp;
+  if (!lp) throw new Error(`Turnierkampf ${startId} ohne Lebenspunkte.`);
   const sieger = koSiegerAus(aus.gegner!.sieger, { eigen: aus.ergebnis, gegner: aus.gegner!.ergebnis }, akt.eigenHoeherGesetzt);
 
   const fortschritt = schliesseTurnierRunde(s, v, w, turnier, {
-    eigenBaender: b.eigen, gegnerBaender: b.gegner, sieger,
-    ...(aus.gegner!.lp ? { lp: aus.gegner!.lp } : {}),
+    eigenBaender: b.eigen, gegnerBaender: b.gegner, sieger, lp,
     gaenge: aus.gegner!.gaenge,
     p: aus.p, wertung: aus.ergebnis, gegnerWertung: aus.gegner!.ergebnis,
   }, d.id);
@@ -597,7 +598,7 @@ export function werteTurnierRundeAus(
   const wertung = turnierWertung(s, v, fortschritt.platz, fortschritt.ergebnis, fortschritt.rangliste);
   // K.-o.-Blessur nach dem niedrigsten eigenen Rest-LP-Anteil aller eigenen Turnierrunden (ADR 0037); greift nach Turnierende.
   const aerztin = anwesendeTieraerztin(s);
-  const lpAnteile = verlauf.flatMap((x) => (x.lp ? [x.lp.eigen / Math.max(1, x.lp.eigenMax)] : []));
+  const lpAnteile = verlauf.map((x) => x.lp.eigen / Math.max(1, x.lp.eigenMax));
   const minRestLpAnteil = lpAnteile.length > 0 ? Math.min(...lpAnteile) : 1;
   const blessurBis = ziehKoBlessur(s.zufall.seed, startId, d, minRestLpAnteil, s.woche, aerztin !== null);
   const abschluss = schliesseStartAb(s, zufall, start, v, d, aus.ergebnis, avgP, quelleP, fuehrung, gefuehrtVon, bed.korridor, wertung, blessurBis, aerztin?.name ?? null);

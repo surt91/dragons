@@ -484,9 +484,11 @@ test('Gestüt gründen über die Werkstatt mit der Tastatur', async ({ page }) =
   pruefe((await s.auswerten(`document.querySelector('${urkunde} [data-wappen]')?.dataset.wappen`)) === 'kupfer-strohgelb-mond', 'die Urkunde zeigt das gewählte Wappen');
   pruefe((await s.auswerten(`document.querySelector('${urkunde} [data-gestuet-siegel]')?.dataset.gestuetSiegel`)) === 'kupfer-strohgelb-mond', 'das Siegel der Urkunde trägt Figur und Farben des Wappens');
   pruefe(String(await s.auswerten(`document.querySelector('${urkunde} [data-gestuet-siegel] image:last-of-type')?.getAttribute('href')`)).includes('mond'), 'das Siegel zeigt die gemalte Mondsichel');
-  await page.focus('[data-grad="schwer"]');
+  await page.focus('[data-grad="ausgewogen"]');
   await page.keyboard.press('ArrowRight');
-  pruefe((await s.auswerten(`document.querySelector('[data-gruenden]')?.dataset.voreinstellung`)) === 'ausgewogen', 'Pfeiltaste wählt „Normal“');
+  pruefe((await s.auswerten(`document.querySelector('[data-gruenden]')?.dataset.voreinstellung`)) === 'sandbox', 'Pfeiltaste wählt „Sandbox“');
+  await page.keyboard.press('ArrowLeft');
+  pruefe((await s.auswerten(`document.querySelector('[data-gruenden]')?.dataset.voreinstellung`)) === 'ausgewogen', 'Pfeiltaste wählt wieder „Normal“');
   await s.foto('gruenden-1-urkunde');
   await page.focus('[data-gruenden-weiter] button');
   await s.taste('Enter');

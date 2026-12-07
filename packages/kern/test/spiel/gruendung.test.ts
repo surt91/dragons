@@ -158,9 +158,9 @@ describe('Gene der Werkstatt', () => {
 });
 
 describe('Grenzen je Voreinstellung', () => {
-  it('der Wildtyp ist in jeder Voreinstellung gültig; Gründungspunkte: Schwer < Normal, Sandbox ohne Grenze', () => {
+  it('der Wildtyp ist in jeder Voreinstellung gültig; Gründungspunkte: Normal begrenzt, Sandbox ohne Grenze', () => {
     for (const g of SCHWIERIGKEIT_REIHENFOLGE) expect(pruefeGruenderpaar(wildPaar('funkendrache'), g), g).toBeNull();
-    expect(gruendungsPunkte('schwer')!).toBeLessThan(gruendungsPunkte('ausgewogen')!);
+    expect(gruendungsPunkte('ausgewogen')!).toBeGreaterThan(0);
     expect(gruendungsPunkte('sandbox')).toBeNull();
   });
 
@@ -174,13 +174,12 @@ describe('Grenzen je Voreinstellung', () => {
     let perfekt: GruenderPaar = wildPaar(art);
     for (const [l, a] of Object.entries(IDEALSTANDARD[art].ideal)) perfekt = [mit(perfekt[0], l, a), mit(perfekt[1], l, a)];
     expect(pruefeGruenderpaar(perfekt, 'ausgewogen')).toBe(GRUENDUNG_GRUENDE.zuTeuer);
-    expect(pruefeGruenderpaar(perfekt, 'schwer')).toBe(GRUENDUNG_GRUENDE.zuTeuer);
     expect(pruefeGruenderpaar(perfekt, 'sandbox')).toBeNull();
   });
 
   it('seltene Arten und Ur-Allele nur in der Sandbox; Geschlechter und Art müssen passen', () => {
     expect(gruendungsArten('ausgewogen')).not.toContain('lindwurm');
-    expect(gruendungsArten('schwer')).not.toContain('himmelsdrache');
+    expect(gruendungsArten('ausgewogen')).not.toContain('himmelsdrache');
     expect(gruendungsArten('sandbox')).toEqual(SPIEL_ARTEN);
     expect(pruefeGruenderpaar(wildPaar('lindwurm'), 'ausgewogen')).toBe(GRUENDUNG_GRUENDE.artGesperrt);
     expect(pruefeGruenderpaar(wildPaar('lindwurm'), 'sandbox')).toBeNull();
@@ -305,16 +304,16 @@ describe('Gründungsmarkt', () => {
   });
 
   it('Gründe: Zahl, Geschlechter, Punkte, unbekanntes Angebot', () => {
-    const m = gruendungsmarkt(3, 'schwer');
+    const m = gruendungsmarkt(3, 'ausgewogen');
     const weibchen = m.filter((a) => a.entwurf.geschlecht === 'weiblich');
-    expect(pruefeMarktwahl(m, [m[0]!.id], 'schwer')).toBe(GRUENDUNG_GRUENDE.auswahlZahl);
-    expect(pruefeMarktwahl(m, m.slice(0, 4).map((a) => a.id), 'schwer')).toBe(GRUENDUNG_GRUENDE.auswahlZahl);
-    expect(pruefeMarktwahl(m, weibchen.slice(0, 2).map((a) => a.id), 'schwer')).toBe(GRUENDUNG_GRUENDE.geschlecht);
-    expect(pruefeMarktwahl(m, ['G1', 'X9'], 'schwer')).toBe(GRUENDUNG_GRUENDE.angebotFehlt);
+    expect(pruefeMarktwahl(m, [m[0]!.id], 'ausgewogen')).toBe(GRUENDUNG_GRUENDE.auswahlZahl);
+    expect(pruefeMarktwahl(m, m.slice(0, 4).map((a) => a.id), 'ausgewogen')).toBe(GRUENDUNG_GRUENDE.auswahlZahl);
+    expect(pruefeMarktwahl(m, weibchen.slice(0, 2).map((a) => a.id), 'ausgewogen')).toBe(GRUENDUNG_GRUENDE.geschlecht);
+    expect(pruefeMarktwahl(m, ['G1', 'X9'], 'ausgewogen')).toBe(GRUENDUNG_GRUENDE.angebotFehlt);
     const teuer = [...m].sort((a, b) => b.preis - a.preis);
     const tw = teuer.find((a) => a.entwurf.geschlecht === 'weiblich')!;
     const tm = teuer.find((a) => a.entwurf.geschlecht === 'maennlich')!;
-    if (tw.preis + tm.preis > gruendungsPunkte('schwer')!) expect(pruefeMarktwahl(m, [tw.id, tm.id], 'schwer')).toBe(GRUENDUNG_GRUENDE.zuTeuer);
+    if (tw.preis + tm.preis > gruendungsPunkte('ausgewogen')!) expect(pruefeMarktwahl(m, [tw.id, tm.id], 'ausgewogen')).toBe(GRUENDUNG_GRUENDE.zuTeuer);
     expect(pruefeMarktwahl(m, [tw.id, tm.id], 'sandbox')).toBeNull();
   });
 
@@ -364,12 +363,12 @@ describe('Gründungsurkunde', () => {
 
   it('steht im Stand, übersteht Speichern und Laden und hängt als Wandstück von Anfang an', () => {
     const s = neuesSpiel(5, {
-      gestuetName: urkunde.name, zuechter: urkunde.zuechter, kuerzel: urkunde.kuerzel, wappen: urkunde.wappen, schwierigkeit: 'schwer',
+      gestuetName: urkunde.name, zuechter: urkunde.zuechter, kuerzel: urkunde.kuerzel, wappen: urkunde.wappen, schwierigkeit: 'sandbox',
       gruender: { weg: 'klassisch' },
     });
     expect(stallDrachen(s)[0]!.kennzeichen.startsWith('WF-')).toBe(true);
     const geladen = deserialisiere(serialisiere(s));
-    expect(urkundeVon(geladen)).toEqual({ ...urkunde, grad: 'schwer', weg: 'klassisch' });
+    expect(urkundeVon(geladen)).toEqual({ ...urkunde, grad: 'sandbox', weg: 'klassisch' });
     expect(wandstuecke(geladen).find((w) => w.id === 'gruendungsurkunde')?.seit).toBe(0);
   });
 

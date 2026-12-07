@@ -11,13 +11,13 @@
  * `schau` und `leistung` nehmen vorher die Rückgabe für verdeckte Last-Allele mit (mischerbig, ohne sichtbare Wirkung) –
  * so rechnet ein Spieler, der das Punktesystem ausreizt.
  *
- * Aufruf über die Langzeit-Probe: `--gruendung werkstatt:<schwer|ausgewogen|sandbox>:<profil>[:<budget>]` bzw. `--gruendung
+ * Aufruf über die Langzeit-Probe: `--gruendung werkstatt:<ausgewogen|sandbox>:<profil>[:<budget>]` bzw. `--gruendung
  * markt:<grad>` (das teuerste Paar derselben Art, das in die Punkte passt).
  */
 import {
   type GruenderEntwurf, type GruenderPaar, type NeuesSpielOptionen, type Schwierigkeit, type SpielArt, GEN_KATALOG, IDEALSTANDARD, entwurfGenotyp,
   erzeugeZufall, gruendungsPunkte, gruendungsmarkt, istWaehlbar, punktestand, setzeEntwurfGen, werkstattGene, wildtypEntwurf, wildtypGenotyp, zufallsPaar,
-  pruefeMarktwahl,
+  pruefeMarktwahl, SCHWIERIGKEIT_REIHENFOLGE,
 } from '../src/index.ts';
 
 export const PAAR_PROFILE = ['wildtyp', 'schau', 'leistung', 'zufall', 'perfekt'] as const;
@@ -91,10 +91,10 @@ export function typischesPaar(art: SpielArt, grad: Schwierigkeit, profil: PaarPr
   }
 }
 
-/** Optionen für `neuesSpiel` aus einer Angabe wie `werkstatt:ausgewogen:schau` oder `markt:schwer`. */
+/** Optionen für `neuesSpiel` aus einer Angabe wie `werkstatt:ausgewogen:schau` oder `markt:sandbox`. */
 export function gruendungAusText(text: string, seed: number): NeuesSpielOptionen {
   const [weg, gradText, profilText, budgetText] = text.split(':');
-  const grad = (['schwer', 'ausgewogen', 'sandbox'] as const).find((g) => g === gradText) ?? 'ausgewogen';
+  const grad = SCHWIERIGKEIT_REIHENFOLGE.find((g) => g === gradText) ?? 'ausgewogen';
   if (weg === 'markt') {
     // Der Spieler der Probe nimmt das teuerste Paar derselben Art, das in die Punkte passt (mehr Preis = bessere Anlagen).
     const angebote = gruendungsmarkt(seed, grad);

@@ -71,6 +71,5 @@ describe('Voreinstellung der Gründung (ADR 0031)', () => {
       const verstellt = Object.values(SCHWIERIGKEITEN[g]).some((f) => f !== 1);
       expect(satz.includes('%'), `${g}: ${satz}`).toBe(verstellt);
     }
-    expect(gradSpielSatz('schwer')).toBe('Im Spiel: Startgold −25 %, Preise +10 %, Gegner +5 %.');
   });
 });

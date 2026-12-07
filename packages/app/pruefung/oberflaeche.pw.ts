@@ -114,19 +114,21 @@ async function lageHerstellen(s: Spieler, page: Page, name: string, optionen: Op
     await s.ruhe();
   }
   if (optionen.waehle) {
-    // eine Auswahl setzen, als hätte der Spieler sie getroffen (z. B. den Drachen am Plakat)
-    const [sel, wert] = optionen.waehle;
-    const ok = await page.evaluate(([sel, wert]) => {
-      const e = document.querySelector<HTMLSelectElement>(sel);
-      if (!e || ![...e.options].some((o) => o.value === wert)) return false;
-      e.value = wert;
-      e.dispatchEvent(new Event('change', { bubbles: true }));
-      return true;
-    }, [sel, wert] as const);
-    expect(ok, `${name}: Auswahl ${sel} = ${wert} (Vorführstand geändert?)`).toBe(true);
-    // Eine neue Auswahl kann neue Drachenbilder anstoßen (Art in der Gründerwerkstatt): erst messen, wenn sie gezeichnet sind
-    await s.warteAuf(`!document.querySelector('[data-bild="laedt"]')`, 90_000);
-    await s.ruhe();
+    // eine oder mehrere Auswahlen setzen, als hätte der Spieler sie getroffen (z. B. den Drachen am Plakat)
+    const liste = typeof optionen.waehle[0] === 'string' ? [optionen.waehle as readonly [string, string]] : optionen.waehle as readonly (readonly [string, string])[];
+    for (const [sel, wert] of liste) {
+      const ok = await page.evaluate(([sel, wert]) => {
+        const e = document.querySelector<HTMLSelectElement>(sel);
+        if (!e || ![...e.options].some((o) => o.value === wert)) return false;
+        e.value = wert;
+        e.dispatchEvent(new Event('change', { bubbles: true }));
+        return true;
+      }, [sel, wert] as const);
+      expect(ok, `${name}: Auswahl ${sel} = ${wert} (Vorführstand geändert?)`).toBe(true);
+      // Eine neue Auswahl kann neue Drachenbilder anstoßen (Art in der Gründerwerkstatt): erst messen, wenn sie gezeichnet sind
+      await s.warteAuf(`!document.querySelector('[data-bild="laedt"]')`, 90_000);
+      await s.ruhe();
+    }
   }
   if (optionen.zeige) {
     // eine Stelle weiter unten im Fenster in den Blick rollen – mit dem Mausrad wie ein Spieler, damit der Bildlauf

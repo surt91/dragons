@@ -3,7 +3,8 @@
  * die Regeln. Die Grundwerte bleiben in ihren Tabellen (`START`, `GERAETE`, `NPC_FELD` …); ein Grad setzt je Stellgröße
  * nur einen Faktor darauf. Gelesen wird über `stellwerte(stand)` und die Abfragen in `stellwerte.ts`.
  *
- * Die Grade sind die drei Voreinstellungen der Gründung (Auftraggeber, 2026-11-17): „Schwer“, „Normal“, „Sandbox“. Was
+ * Die Grade sind die Voreinstellungen der Gründung: „Normal“ und „Sandbox“ („Schwer“ hat der Auftraggeber am 2026-12-06
+ * gestrichen, Nachtrag in ADR 0031). Was
  * ein Grad bei der Gründung erlaubt (Gründungspunkte, seltene Arten), steht in `GRUENDUNG_JE_GRAD` (`daten/gruendung.ts`).
  */
 import type { Schwierigkeit } from '../typen.ts';
@@ -28,12 +29,10 @@ export type Stellwerte = Readonly<Record<Stellgroesse, number>>;
 /**
  * Die Grade im laufenden Spiel. „Normal“ (`ausgewogen`) ist das Spiel mit den Werten der Tabellen.
  *
- * „Schwer“ verstellt auch das laufende Spiel: weniger Startgold, höhere Preise, etwas stärkere Gegnerdrachen (nicht
- * besser geführte). Die Sandbox ist ein Baukasten, kein leichteres Spiel: Sie bleibt bei den Grundwerten. Vom
- * Auftraggeber am 2026-11-17 entschieden („6. Vorschlag ist gut“, Variante „Schwer A“ der Vorlage in ADR 0031).
+ * Die Sandbox ist ein Baukasten, kein leichteres Spiel: Sie bleibt bei den Grundwerten. Heute verstellt kein Grad das
+ * laufende Spiel; die Stellgrößen bleiben als Ort für einen künftigen Grad (ADR 0031, Nachtrag 2026-12-07).
  */
 export const SCHWIERIGKEITEN = {
-  schwer: { startgeld: 0.75, preise: 1.1, gegnerNiveau: 1.05, gegnerFuehrung: 1 },
   ausgewogen: { startgeld: 1, preise: 1, gegnerNiveau: 1, gegnerFuehrung: 1 },
   sandbox: { startgeld: 1, preise: 1, gegnerNiveau: 1, gegnerFuehrung: 1 },
 } as const satisfies Readonly<Record<Schwierigkeit, Stellwerte>>;
@@ -41,9 +40,8 @@ export const SCHWIERIGKEITEN = {
 /** Grad eines Spiels, das keinen gewählt hat (Feld `schwierigkeit` fehlt). */
 export const SCHWIERIGKEIT_OHNE_WAHL: Schwierigkeit = 'ausgewogen';
 
-/** Namen der Grade (Entscheidung des Auftraggebers: „Schwer, normal und Sandbox“), in der Reihenfolge der Wahl. */
+/** Namen der Grade, in der Reihenfolge der Wahl. */
 export const SCHWIERIGKEIT_NAME = {
-  schwer: 'Schwer',
   ausgewogen: 'Normal',
   sandbox: 'Sandbox',
 } as const satisfies Readonly<Record<Schwierigkeit, string>>;

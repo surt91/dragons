@@ -7,7 +7,7 @@
  * Aufruf (Node 26 führt TypeScript direkt aus):
  *   node packages/kern/werkzeuge/langzeit-probe.ts [--seeds 12] [--jahre 15] [--haltung bindung|zucht] [--p 0.55]
  *     [--seed-start 1] [--alle] [--parallel 12] [--json datei.json] [--knapp] [--art lindwurm] [--gruendung …] [--faktoren …]
- *     [--grad schwer|ausgewogen|sandbox]
+ *     [--grad ausgewogen|sandbox]
  *     [--ohne-coach] [--ohne-trainingsplatz] [--ohne-expeditionen]
  *
  * - `--alle`: beide Haltungen mit p = 0,3 / 0,55 / 0,85 (sechs Profile), parallel in Kindprozessen, dazu eine
@@ -18,7 +18,7 @@
  * - `--ohne-expeditionen`: Der Spieler lässt Werkbank und Expeditionen (Vergleich: kippt die Abwesenheit die Wettbewerbe?).
  * - `--gruendung werkstatt:<grad>:<profil>[:<budget>]` bzw. `markt:<grad>`: Start über die Gründung (`gruenderpaare.ts`).
  * - `--faktoren startgeld=0.75,…`: Stellwerte eines Grads nur für diesen Lauf (Vorlage zu den Schwierigkeitsgraden).
- * - `--grad schwer`: klassischer Start mit diesem Schwierigkeitsgrad (Stellwerte aus `SCHWIERIGKEITEN`); ohne Angabe ohne
+ * - `--grad sandbox`: klassischer Start mit diesem Schwierigkeitsgrad (Stellwerte aus `SCHWIERIGKEITEN`); ohne Angabe ohne
  *   Wahl (Normal). Zusammen mit `--gruendung` gilt deren Grad.
  * - `--art`: Gestüt dieser Art (Gründerpaar und Start-Ei der Art, siehe `Spielerprofil.zielart`), z. B. „Lindwurm-Gestüt“.
  * - intern: `--roh` druckt die Rohdaten eines Profils als JSON (für `--alle`).

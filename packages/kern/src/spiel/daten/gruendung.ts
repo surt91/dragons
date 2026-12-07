@@ -32,7 +32,7 @@ export const GRUENDUNGSWEGE = Object.keys(GRUENDUNGSWEG_NAME) as readonly Gruend
 
 /**
  * Was eine Voreinstellung bei der Gründung erlaubt (Auftraggeber, 2026-11-17: „3 Presets für Start-Punktewerte: Schwer,
- * normal und Sandbox, wo alles erlaubt ist“):
+ * normal und Sandbox, wo alles erlaubt ist“; „Schwer“ am 2026-12-06 gestrichen, Nachtrag in ADR 0031):
  * - `punkte`: Gründungspunkte für das Gründerpaar der Werkstatt bzw. die Tiere des Gründungsmarkts; `null` = ohne Grenze.
  * - `seltenes`: Auch die seltenen Arten (Lindwurm, Himmelsdrache) und Ur-Allele (Atavismen) sind wählbar. Sonst gilt
  *   bei der Gründung, was der Händler zu Beginn führt: nur verbreitete Arten (Rufschwelle, ADR 0017 und 0029).
@@ -40,7 +40,6 @@ export const GRUENDUNGSWEGE = Object.keys(GRUENDUNGSWEG_NAME) as readonly Gruend
  * Begründung der Zahlen (Langzeit-Probe gegen den klassischen Start) in ADR 0031.
  */
 export const GRUENDUNG_JE_GRAD = {
-  schwer: { punkte: 0, seltenes: false },
   ausgewogen: { punkte: 25, seltenes: false },
   sandbox: { punkte: null, seltenes: true },
 } as const satisfies Readonly<Record<Schwierigkeit, { readonly punkte: number | null; readonly seltenes: boolean }>>;

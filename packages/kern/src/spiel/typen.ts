@@ -59,12 +59,12 @@ export type WissenschaftlerFach = 'talentspaeher' | 'tieraerztin' | 'farbkundler
 
 /**
  * Schwierigkeitsgrad eines Spiels (Code-Review F13, `SCHWIERIGKEITEN` in `daten/schwierigkeit.ts`), beim Spielstart als
- * Voreinstellung gewählt (design/systeme/spielstart.md; Entscheidung des Auftraggebers vom 2026-11-17: „Schwer“, „Normal“,
- * „Sandbox“). `ausgewogen` ist „Normal“: der Grad mit den Werten der Tabellen, den es schon vor der Wahl gab (gespeicherte
+ * Voreinstellung gewählt (design/systeme/spielstart.md; Entscheidung des Auftraggebers vom 2026-11-17, „Schwer“ am
+ * 2026-12-06 gestrichen: „Normal“, „Sandbox“). `ausgewogen` ist „Normal“: der Grad mit den Werten der Tabellen, den es schon vor der Wahl gab (gespeicherte
  * Werte ändern sich nicht). Heute wirkt ein Grad nur auf die Gründungspunkte (`GRUENDUNG_JE_GRAD`); ob er auch das
  * laufende Spiel verstellt, steht in seiner Zeile in `SCHWIERIGKEITEN`.
  */
-export type Schwierigkeit = 'schwer' | 'ausgewogen' | 'sandbox';
+export type Schwierigkeit = 'ausgewogen' | 'sandbox';
 
 /** Wie das Gestüt zu seinen ersten Drachen kam (design/systeme/spielstart.md, „Startvarianten“). */
 export type Gruendungsweg = 'klassisch' | 'markt' | 'werkstatt';

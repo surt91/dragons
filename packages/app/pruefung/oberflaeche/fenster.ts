@@ -3,12 +3,12 @@
  * erwarteten Befunde.
  *
  * Optionen je Eintrag: `fokus` (Element zeigen und fokussieren), `zeige` (Element in den Blick rollen), `waehle`
- * ([Auswahlfeld, Wert] setzen), `aufklappen` (<details> öffnen), `minispiel` (Minispiel mit `halt=<s>`: warten, bis es
+ * ([Auswahlfeld, Wert] oder eine Liste davon setzen), `aufklappen` (<details> öffnen), `minispiel` (Minispiel mit `halt=<s>`: warten, bis es
  * dort steht – Haken `data-angehalten`), `gross: false` (ohne Aufnahme mit großer Schrift), `klick` (ein oder mehrere
  * Elemente nacheinander anklicken, z. B. erst „Umräumen“ im Trophäenzimmer).
  */
 
-export type Optionen = { fokus?: string; zeige?: string; waehle?: [string, string]; aufklappen?: string; minispiel?: boolean; gross?: boolean; klick?: string | readonly string[] };
+export type Optionen = { fokus?: string; zeige?: string; waehle?: readonly [string, string] | readonly (readonly [string, string])[]; aufklappen?: string; minispiel?: boolean; gross?: boolean; klick?: string | readonly string[] };
 export type Eintrag = [name: string, adresse: string, groesse?: [number, number], optionen?: Optionen];
 export type Erwartet = { aufnahme: string; art: string; wo?: string; grund: string; datum: string };
 
@@ -283,13 +283,13 @@ export const FENSTER: Eintrag[] = [
   ['70l-gruenden-wappen-rand', '?demo=start&seed=7#/hof?fenster=gruenden', [1600, 900], { klick: '[data-wappen-wahl="strohgelb"]' }],
   // das Siegel des Gestüts auf der Urkunde (unten rechts, bei 1280 × 720 erst nach dem Rollen)
   ['70m-gruenden-siegel', '?demo=start&seed=7#/hof?fenster=gruenden', [1280, 720], { zeige: '[data-gruendungsurkunde] [data-gestuet-siegel]' }],
-  ['70e-werkstatt-schwer', '?demo=start&seed=7#/hof?fenster=gruenden:werkstatt:schwer'],
+  ['70e-werkstatt-normal', '?demo=start&seed=7#/hof?fenster=gruenden:werkstatt:normal'],
   ['70f-werkstatt-sandbox', '?demo=start&seed=7#/hof?fenster=gruenden:werkstatt:sandbox', [1600, 900], { waehle: ['[data-werkstatt-art]', 'lindwurm'] }],
-  ['70g-werkstatt-zu-wenig-punkte', '?demo=start&seed=7#/hof?fenster=gruenden:werkstatt:schwer', [1600, 900], { waehle: ['[data-gen="HUE"] select', 'bernstein'] }],
+  ['70g-werkstatt-zu-wenig-punkte', '?demo=start&seed=7#/hof?fenster=gruenden:werkstatt:normal', [1600, 900], { waehle: [['[data-gen="HUE"] td:nth-of-type(1) select', 'bernstein'], ['[data-gen="HUE"] td:nth-of-type(2) select', 'bernstein']] }],
   // Spieltest 2, Nr. 5: Last-Gene sichtbar und wählbar; Nr. 4: Großansicht eines Gründers
   ['70p-werkstatt-gesundheit', '?demo=start&seed=7#/hof?fenster=gruenden:werkstatt:normal', [1280, 720], { klick: '[data-gruppe="gesundheit"]' }],
   ['70q-werkstatt-grossansicht', '?demo=start&seed=7#/hof?fenster=gruenden:werkstatt:normal', [1600, 900], { klick: '[data-gruender="maennlich"] [data-lupe]' }],
-  ['70h-gruendungsmarkt-schwer', '?demo=start&seed=7#/hof?fenster=gruenden:markt:schwer'],
+  ['70h-gruendungsmarkt-normal', '?demo=start&seed=7#/hof?fenster=gruenden:markt:normal'],
   ['70i-gruendungsurkunde-wandstueck', '?demo=start#/trophaeenzimmer?fenster=wandstueck:gruendungsurkunde'],
   ['70j-trophaeenzimmer-gruendungsurkunde', '?demo=start#/trophaeenzimmer'],
   ['60-uebersicht', '?demo=ausgebaut#/hof'],

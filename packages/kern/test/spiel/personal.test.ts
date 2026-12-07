@@ -92,7 +92,6 @@ describe('Angestellte werden besser (Spieltest 2, Nr. 32)', () => {
 
   it('Fortbildung gegen Gold: Sperren, Abwesenheit im Spiel, Pinnwand, Rückkehr eine Stufe stärker', () => {
     let s = neuesSpiel(41, { schwierigkeit: 'ausgewogen' });
-    const schwer = stellePersonalEin(reich(neuesSpiel(41, { schwierigkeit: 'schwer' })), 'flugjockey-wendel');
     s = stellePersonalEin(reich(s), 'flugjockey-wendel');
     s = stellePersonalEin(s, 'tieraerztin-hella');
     s = stellePersonalEin(s, 'talentspaeherin-marga');
@@ -102,7 +101,6 @@ describe('Angestellte werden besser (Spieltest 2, Nr. 32)', () => {
     expect(pruefeFortbildung(s, STALLBURSCHE.id)).toContain('unentbehrlich');
     expect(pruefeFortbildung(s, 'talentspaeherin-marga')).toContain('höchste Können');
     expect(pruefeFortbildung({ ...s, gestuet: { ...s.gestuet, geld: 10 } }, 'flugjockey-wendel')).toContain('Gold');
-    expect(fortbildungPreis(schwer, 'flugjockey-wendel')!).toBeGreaterThan(fortbildungPreis(s, 'flugjockey-wendel')!);
 
     // Lehrauftrag blockiert Fortbildung
     const dId = Object.keys(s.drachen)[0]!;

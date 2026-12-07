@@ -97,6 +97,8 @@ export function deserialisiere(text: string, migrationen: Readonly<Record<number
   const ausfuehrlich = mitAusfuehrlichenGenomen(huelle.stand, leseGenschema(huelle.genschema)) as Roh;
   let stand = migriere(ausfuehrlich, migrationen) as unknown as Spielstand;
   stand = ohneUnbekannteIds(ergaenzeAufzaehlungen(stand));
+  // „Schwer“ ist gestrichen (ADR 0031, Nachtrag 2026-12-07): Solche Stände spielen still als Normal weiter.
+  if ((stand.schwierigkeit as string) === 'schwer') stand = { ...stand, schwierigkeit: 'ausgewogen' };
   // Ein unbekannter Grad (etwa aus einer neueren Fassung) lädt nicht.
   if (!Object.hasOwn(SCHWIERIGKEITEN, stand.schwierigkeit)) {
     throw new Spielfehler('ungueltigerSpielstand', `Unbekannter Schwierigkeitsgrad „${String(stand.schwierigkeit)}“.`);

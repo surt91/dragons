@@ -11,7 +11,7 @@
   Panorama, `?hotspots` hebt alle Hotspots hervor; im Vorführstand verschiebt `?woche=<n>` das Datum (Jahreszeiten),
   `?stufen=labor:1` setzt Ausbaustufen, `?gold=0` den Kassenstand, `?ruhestand=D1` schickt Drachen auf die Sonnenwiese und
   `?geraete=keine` (bzw. `?geraete=schierlampe,pigmentprisma`) bestimmt die Geräte, `?gruenden=1` (bzw. `?gruenden=urkunde|start|markt|werkstatt`
-  mit `&voreinstellung=schwer|normal|sandbox`, Weltsamen mit `?seed=`) öffnet „Gestüt gründen“, `?trophaeen=viele` füllt den Pokalschrank,
+  mit `&voreinstellung=normal|sandbox`, Weltsamen mit `?seed=`) öffnet „Gestüt gründen“, `?trophaeen=viele` füllt den Pokalschrank,
   `?grafikprobe` lädt `grafikprobe.verlieren()`/`zurueckgeben()` (Verlust des WebGL-Kontexts, lib/grafikprobe.ts). `?fenster=brief:schlupfbrief` öffnet den
   neuesten Schlupfbrief (ebenso `zeitraum`, `urkunde`, `ehrung`, `verband`, `einladung`), `ei:gelege` das Ei-Fenster des neuesten ungebrüteten Geleges.
 -->

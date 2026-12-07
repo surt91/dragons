@@ -38,10 +38,9 @@ export const GRUENDEN_SCHRITTE = ['urkunde', 'start', 'markt', 'werkstatt'] as c
 export type GruendenSchritt = (typeof GRUENDEN_SCHRITTE)[number];
 const istGruendenSchritt = (x: string): x is GruendenSchritt => (GRUENDEN_SCHRITTE as readonly string[]).includes(x);
 
-/** Voreinstellung aus der Adresse: `schwer`, `normal` (= `ausgewogen`) oder `sandbox`. */
+/** Voreinstellung aus der Adresse: `normal` (= `ausgewogen`) oder `sandbox`. */
 export function gradAusText(x: string | undefined): Schwierigkeit | null {
   switch (x) {
-    case 'schwer': return 'schwer';
     case 'normal': case 'ausgewogen': return 'ausgewogen';
     case 'sandbox': return 'sandbox';
     default: return null;

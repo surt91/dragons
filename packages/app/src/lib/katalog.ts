@@ -264,7 +264,7 @@ export const KATALOG = {
   kennzeichen: e('gruendung', 'Kennzeichen', 'Zwei Buchstaben und eine Nummer. Unter diesem Zeichen führt der Verband jeden deiner Drachen.'),
   wappen: e('gruendung', 'Wappen', 'Feld, Figur und Farben deines Gestüts. Es steht auf der Gründungsurkunde und im Kopf amtlicher Briefe. Dein Siegel trägt dieselbe Figur in denselben Farben.', ['wappenRand']),
   wappenRand: e('gruendung', 'Rand der Figur', 'Sind Feld und Figur ähnlich hell, bekommt die Figur einen Rand. So erkennt man sie auch klein im Briefkopf.', ['wappen']),
-  voreinstellung: e('gruendung', 'Voreinstellung', 'Schwer, Normal oder Sandbox legt deine Gründungspunkte fest. Schwer macht auch das Spiel härter: weniger Startgold, höhere Preise, stärkere Gegner. In der Sandbox ist alles erlaubt, auch seltene Arten.', ['gruendungspunkte']),
+  voreinstellung: e('gruendung', 'Voreinstellung', 'Normal oder Sandbox legt deine Gründungspunkte fest. In der Sandbox ist alles erlaubt, auch seltene Arten. Preise und Gegner sind in beiden gleich.', ['gruendungspunkte']),
   klassischerStart: e('gruendung', 'Klassischer Start', 'Zwei Funkendrachen und ihr erstes Ei. An ihnen lernst du die Zucht kennen. Für dein erstes Spiel genügt dieser Start.'),
   gruendungsmarkt: e('gruendung', 'Gründungsmarkt', 'Du wählst zwei oder drei Drachen aus einem Angebot. Jeder kostet Gründungspunkte nach seinen Anlagen. Du siehst nur, was man mit bloßem Auge erkennt, und die Zertifikate.', ['gruendungspunkte', 'zertifikat']),
   gruenderwerkstatt: e('gruendung', 'Gründerwerkstatt', 'Du stellst dein Gründerpaar selbst zusammen, Gen für Gen. Jede Abweichung vom Wildtyp kostet Gründungspunkte. Sie nützt vor allem, wenn du das Spiel schon kennst.', ['gruendungspunkte', 'wildtyp', 'idealAllel']),

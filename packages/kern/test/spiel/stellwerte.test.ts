@@ -8,7 +8,7 @@
  */
 import { describe, expect, it, vi } from 'vitest';
 import {
-  GEBAEUDE, GERAETE, KOSTEN, PERSONAL_KANDIDATEN, SCHWIERIGKEITEN, STELLGROESSEN, START, STALLBURSCHE, START_PLAENE, type GeraetId,
+  GEBAEUDE, GERAETE, KOSTEN, PERSONAL_KANDIDATEN, SCHWIERIGKEITEN, SCHWIERIGKEIT_REIHENFOLGE, STELLGROESSEN, START, STALLBURSCHE, START_PLAENE, type GeraetId,
   type Schwierigkeit, type Spielstand, type Stellgroesse, type Stellwerte, type Veranstaltung, ausbauPreis, baueAus, beauftrageUmdekorieren, beendeWoche,
   deserialisiere, festtageImJahr, futterpreis, gegnerFuehrungHoechstens, gebaeudeInfo, gegenstandsAngebot, gegnerfeld, geraetPreis, kaufeGegenstand,
   kaufeGeraet, neuesSpiel, personalKandidaten, serialisiere, startaussicht, stellePersonalEin, stellwerte, umdekorierPreis, versorgung, wappenAendernPreis,
@@ -157,15 +157,8 @@ describe('Stellwerte der Schwierigkeitsgrade (F13)', () => {
     expect(STELLGROESSEN.every((x) => PROBE[x] !== 1)).toBe(true);
   });
 
-  it('„Schwer“ ist härter als Normal, die Sandbox spielt mit den Werten der Tabellen (Auftraggeber, 2026-11-17)', () => {
-    const schwer = SCHWIERIGKEITEN.schwer;
-    expect(schwer.startgeld).toBeLessThan(1);
-    expect(schwer.preise).toBeGreaterThan(1);
-    expect(schwer.gegnerNiveau).toBeGreaterThan(1);
-    expect(schwer.gegnerFuehrung).toBeLessThanOrEqual(1);
-    expect(STELLGROESSEN.every((x) => SCHWIERIGKEITEN.sandbox[x] === 1)).toBe(true);
-    const s = neuesSpiel(5, { schwierigkeit: 'schwer' });
-    expect(s.gestuet.geld).toBe(Math.round(START.geld * schwer.startgeld));
+  it('Normal und Sandbox spielen mit den Werten der Tabellen („Schwer“ gestrichen, ADR 0031)', () => {
+    for (const g of SCHWIERIGKEIT_REIHENFOLGE) expect(STELLGROESSEN.every((x) => SCHWIERIGKEITEN[g][x] === 1), g).toBe(true);
     expect(neuesSpiel(5, { schwierigkeit: 'sandbox' }).gestuet.geld).toBe(START.geld);
   });
 
@@ -183,6 +176,9 @@ describe('Stellwerte der Schwierigkeitsgrade (F13)', () => {
     expect(deserialisiere(serialisiere(b)).schwierigkeit).toBe(ALLE);
     const fremd = serialisiere(b).replace('"schwierigkeit":"probe"', '"schwierigkeit":"unbekannt"');
     expect(() => deserialisiere(fremd)).toThrow(/Schwierigkeitsgrad/);
+    // Gestrichenes „Schwer“ lädt still als Normal (ADR 0031, Nachtrag 2026-12-07).
+    const alt = serialisiere(b).replace('"schwierigkeit":"probe"', '"schwierigkeit":"schwer"');
+    expect(deserialisiere(alt).schwierigkeit).toBe('ausgewogen');
   });
 
   for (const g of STELLGROESSEN) it(`Stellgröße „${g}“ wirkt an allen Lesestellen`, WIRKUNG[g]);

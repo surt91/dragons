@@ -68,5 +68,8 @@ export function einstellungenVerbinden(): () => void {
 
 /** Ob Bewegung reduziert werden soll (Einstellung oder Systemvorgabe). */
 export function bewegungReduziert(): boolean {
-  return einstellungen.wenigBewegung || matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // die Abfrage einmal anlegen: die Minispiele fragen in jedem Bild (Leistungsmessung K8)
+  systemReduziert ??= matchMedia('(prefers-reduced-motion: reduce)');
+  return einstellungen.wenigBewegung || systemReduziert.matches;
 }
+let systemReduziert: MediaQueryList | undefined;

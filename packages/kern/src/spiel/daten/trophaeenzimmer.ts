@@ -87,7 +87,7 @@ export const SELTENHEIT = {
 /** Woher ein besonderes Fundstück kommt (design/systeme/abenteuer.md, „Herkunft der Gegenstände“). */
 export type FundstueckHerkunft = 'abenteuer' | 'schatzsuche' | 'expedition' | 'werkbank' | 'brief';
 
-export interface BannstueckDef {
+interface BannstueckDef {
   /** Nummer 1–7 der Bannstücke des Fahlen (ADR 0032). */
   readonly nr: number;
   /** Bild-Basis unter `trophaeenzimmer/` (ohne `-gebunden`/`-geloest`). */

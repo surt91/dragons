@@ -648,7 +648,7 @@ function feldErgebnisse(seed: number, v: Veranstaltung, npcs: readonly Npc[], w:
 }
 
 /** Mitglieder und Paarungen des Spieltags einer Veranstaltung der Kampfliga. */
-export function spieltagsplan(seed: number, v: Veranstaltung): { readonly jahr: number; readonly runde: number; readonly mitglieder: readonly RivaleId[]; readonly paarungen: ReturnType<typeof ligaPaarungen> } {
+function spieltagsplan(seed: number, v: Veranstaltung): { readonly jahr: number; readonly runde: number; readonly mitglieder: readonly RivaleId[]; readonly paarungen: ReturnType<typeof ligaPaarungen> } {
   const k = kalender(v.woche);
   const runde = spieltagIndex(k.wocheImJahr);
   if (runde === null) throw new Spielfehler('keinSpieltag', `${v.id} ist kein Spieltag der Kampfliga.`);
@@ -844,7 +844,7 @@ export function schiessMeisterschaftsGegner(seed: number, v: Veranstaltung, w: S
 }
 
 /** Alle Gegner eines Feldrennens für das Minispiel (C8, ADR 0042): fliegen im Bild genau ihre gewertete Zeit. */
-export function feldRenngegner(seed: number, v: Veranstaltung, w: Stellwerte): readonly FeldRenngegner[] {
+function feldRenngegner(seed: number, v: Veranstaltung, w: Stellwerte): readonly FeldRenngegner[] {
   const zuege = npcZuege(seed, v);
   const npcs = zuege.map((z) => npcDatenAusZug(v, w, z));
   return zuege.map((z, i) => {
@@ -1140,7 +1140,7 @@ export function kampfAusZuegen(
 }
 
 /** Führungsgüte eines Kampfs: Punkte ohne Sieg, gemessen an den Punkten der Bezugspiloten im selben Kampf. */
-export function kampfFuehrung(bezug: Kampfbezug, wertung: number): number {
+function kampfFuehrung(bezug: Kampfbezug, wertung: number): number {
   const punkte = (x: number) => kampfwertung(x).punkte;
   const b = { null: punkte(bezug.null), sauber: punkte(bezug.sauber), ideal: punkte(bezug.ideal) };
   return pAusLeistung(punkte(wertung), { null: Math.min(b.null, b.sauber), sauber: b.sauber, ideal: Math.max(b.sauber, b.ideal) });

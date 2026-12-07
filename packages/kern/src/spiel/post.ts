@@ -9,7 +9,7 @@ import {
 import { aufbewahrteBriefe } from './fundstuecke.ts';
 import { type Brief, type BriefArt, type BriefTon, type Spielstand, Spielfehler } from './typen.ts';
 
-export { AMTLICHER_GRUSS, BRIEF_ANREDE, BRIEF_TON, EINLADUNG_AUFBEWAHREN_WOCHEN, POST_MAX, ZEITRAUM_BRIEFE_MAX };
+export { AMTLICHER_GRUSS };
 
 export const ABSENDER = {
   stallbursche: 'Stallbursche Jost',

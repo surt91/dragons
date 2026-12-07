@@ -264,7 +264,7 @@ export function bruteAus(stand: Spielstand, eiId: string): Spielstand {
 }
 
 /** Kontor: Aufschlag auf Verkaufserlöse. */
-export function kontorFaktor(stand: Spielstand): number {
+function kontorFaktor(stand: Spielstand): number {
   return 1 + KONTOR_VERKAUFSBONUS * Math.max(0, gebaeudeStufe(stand, 'kontor') - 1);
 }
 

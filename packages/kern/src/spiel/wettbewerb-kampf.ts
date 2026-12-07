@@ -107,7 +107,7 @@ function npcAttribute(n: KampfNpc): Kampfattribute {
 }
 
 /** Kampfwerte eines Gegners, mit oder ohne seine verborgene Tagesform. */
-export function npcKampfwerte(n: KampfNpc, mitTagesform: boolean): Kampfwerte {
+function npcKampfwerte(n: KampfNpc, mitTagesform: boolean): Kampfwerte {
   return kampfwerte(npcAttribute(n), erfahrungsFaktor(n.erfahrung) * (1 + n.bindungO) * (mitTagesform ? 1 + n.tagesform : 1));
 }
 
@@ -116,12 +116,12 @@ export function npcKampfwerte(n: KampfNpc, mitTagesform: boolean): Kampfwerte {
  * besten hoch `ANSAGE.vorliebe.schaerfe`), Aggression zieht zum Vorstoß; wie oft er fintet, ist je Gegner gezogen (`ANSAGE.finte`), wie
  * leicht er sich verrät, folgt aus seiner Gelassenheit.
  */
-export function neigung(seed: number, schluessel: string, werte: Kampfwerte, art: SpielArt): Neigung {
+function neigung(seed: number, schluessel: string, werte: Kampfwerte, art: SpielArt): Neigung {
   return neigungMitWesen(seed, schluessel, werte, NPC_ARTWERTE[art]);
 }
 
 /** Neigung aus Aggression und Gelassenheit (0–100): beim Gegner die seiner Art, beim eigenen Drachen seine eigenen. */
-export function neigungMitWesen(
+function neigungMitWesen(
   seed: number, schluessel: string, werte: Kampfwerte, wesen: { readonly aggression: number; readonly gelassenheit: number },
 ): Neigung {
   const z = festerZufall(seed, `neigung:${schluessel}`);

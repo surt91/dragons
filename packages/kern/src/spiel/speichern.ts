@@ -130,7 +130,7 @@ export function deserialisiere(text: string, migrationen: Readonly<Record<number
  * (`GEBAEUDE`): Fehlt ein Gebäude, bekommt es seine Startstufe (`GEBAEUDE[g].start`). Arbeitet auf dem fertig
  * migrierten Stand in heutiger Form, ist also keine Migration. Liefert denselben Stand, wenn nichts fehlt.
  */
-export function ergaenzeAufzaehlungen(stand: Spielstand): Spielstand {
+function ergaenzeAufzaehlungen(stand: Spielstand): Spielstand {
   const voll = (d: Drache): Drache => {
     const erfahrung: Partial<Drache['erfahrung']> = d.erfahrung;
     return DISZIPLINEN.every((x) => typeof erfahrung[x] === 'number') ? d : { ...d, erfahrung: jeDisziplin((x) => erfahrung[x] ?? 0) };
@@ -162,7 +162,7 @@ export function ergaenzeAufzaehlungen(stand: Spielstand): Spielstand {
  * Stand unspielbar machte (Genome, Wappen, Grad, Startweg), ist dagegen ein Fehler (`deserialisiere`). Liefert
  * denselben Stand, wenn nichts unbekannt ist.
  */
-export function ohneUnbekannteIds(stand: Spielstand): Spielstand {
+function ohneUnbekannteIds(stand: Spielstand): Spielstand {
   const szenen = bekannteSzenen();
   const a = stand.ausfluege;
   const erlebtUnbekannt = Object.keys(a.erlebt).filter((id) => !szenen.has(id));

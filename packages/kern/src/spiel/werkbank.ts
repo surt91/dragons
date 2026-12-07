@@ -25,7 +25,7 @@ import { type Ereignis, type Spielstand, Spielfehler, type WerkbankStand } from 
 /** Werkbank eines neuen Spiels: nichts gefertigt, nichts in Arbeit. */
 export const LEERE_WERKBANK: WerkbankStand = { gefertigt: {} };
 
-export function werkbankVon(stand: Spielstand): WerkbankStand {
+function werkbankVon(stand: Spielstand): WerkbankStand {
   return stand.werkbank;
 }
 

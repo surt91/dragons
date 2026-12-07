@@ -98,7 +98,7 @@ function lernrate(ph: Phaenotyp, phase: Lebensphase, uebertrainiert: boolean, ve
 }
 
 /** Eine Trainingseinheit: hebt die Entwicklung der Disziplin-Attribute bis zum Potenzial, Schau zusätzlich die Präsentation. */
-export function trainingsSchritt(
+function trainingsSchritt(
   entwicklung: Readonly<Record<Leistungsattribut, number>>, praesentation: number, disziplin: Disziplin, lern: number,
 ): { entwicklung: Record<Leistungsattribut, number>; praesentation: number } {
   const t = TRAINING[disziplin];

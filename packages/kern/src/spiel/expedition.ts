@@ -171,7 +171,7 @@ function oeffentlich(p: Posten): EinflussPosten {
 }
 
 /** Wort für die zählenden Werte gegenüber der Schwierigkeit. */
-export function werteWort(punkte: number): string {
+function werteWort(punkte: number): string {
   return WERTE_STUFEN.find((x) => punkte >= x.ab)!.wort;
 }
 

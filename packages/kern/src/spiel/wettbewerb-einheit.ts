@@ -103,16 +103,6 @@ const ABSTAND: Readonly<Record<Einheit, (betrag: string, x: number, besser: numb
   kampf: (_d, x, besser) => (kampfwertung(x).sieg === kampfwertung(besser).sieg ? 'knapp dahinter' : 'ohne Sieg'),
 };
 
-/** Ob eine Disziplin direkt aus dem Minispiel wertet (sonst über den Korridor, ADR 0021). */
-export function wertetDirekt(disziplin: Disziplin): boolean {
-  const art = WERTUNG[disziplin].art;
-  switch (art) {
-    case 'direkt': return true;
-    case 'korridor': return false;
-    default: return art satisfies never;
-  }
-}
-
 /** Sortierung „Bester zuerst“ für ein gespeichertes Ergebnis. */
 export function ordnungFuer(e: { readonly disziplin: Disziplin }): (a: { readonly ergebnis: number }, b: { readonly ergebnis: number }) => number {
   return ordnung(e.disziplin);

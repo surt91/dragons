@@ -9,7 +9,7 @@ import { festerZufall } from './grundlagen.ts';
 import type { Liga } from './typen.ts';
 
 /** Laufbahn beginnt je Gestüt versetzt (aus dem Weltsamen), damit nicht alle im selben Jahr abtreten. */
-export function laufbahnVersatz(seed: number, id: RivaleId): number {
+function laufbahnVersatz(seed: number, id: RivaleId): number {
   return festerZufall(seed, `aushaengeschild:${id}`).ganzzahl(0, AUSHAENGESCHILD.jahre - 1);
 }
 

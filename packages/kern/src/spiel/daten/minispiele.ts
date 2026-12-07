@@ -294,7 +294,7 @@ export type ZielStellung = 'haengend' | 'liegend';
  */
 export const STEHENDE_ZIELE = {
   haengend: { seite: [-1.2, 0.5] as const, zufall: 0.02, entfernung: 0.8, groesse: 2.1, hoehen: [255, 0, 200] as const },
-  liegend: { seite: [-1.55, 0.65] as const, zufall: 0.02, entfernung: 0.8, groesse: 2.1, hoehen: [10, 45, 0] as const },
+  liegend: { seite: [-1.62, 0.48] as const, zufall: 0.02, entfernung: 0.8, groesse: 2.1, hoehen: [10, 40, 0] as const },
 } as const satisfies Readonly<Record<ZielStellung, {
   readonly seite: readonly [number, number]; readonly zufall: number; readonly entfernung: number; readonly groesse: number; readonly hoehen: readonly number[];
 }>>;

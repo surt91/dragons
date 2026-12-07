@@ -25,8 +25,8 @@
  *   Antippen und Antippen; eine Erinnerung umhängen; im Fenster Einräumen mit der Tastatur aufstellen und mit der Maus
  *   ziehen; Pokalschrank von selbst einräumen nach Rückfrage; Erinnerung aufhängen, groß ansehen, abnehmen.
  * - Abenteuer (ADR 0024) im Vorführstand `proben`: Gerücht im Abenteuerbuch (Taste E) → Burgkeller, der Drache brennt
- *   die Ranken allein weg → Spaten beim Krämer → Grabung mit „Karte lesen“ daneben (Maus), die Szene bleibt offen
- *   → beim nächsten Ausflug richtig (Tastatur; die Stelle liest der Test aus den Hinweisen, wie ein Spieler), am selben
+ *   die Ranken allein weg, Ausklang im Burghof → Spaten beim Krämer → Grabung mit „Karte lesen“ daneben (Maus), die
+ *   Szene bleibt offen → beim nächsten Ausflug richtig (Tastatur; die Stelle liest der Test aus den Hinweisen, wie ein Spieler), am selben
  *   Tag die Schlussstation mit dem Helm →
  *   Wandkarte → der Helm aus der Truhe in die Vitrine.
  * - Kampf (ADR 0028, Kampfliga ADR 0033) im Vorführstand `kampf`: Plakat mit Spieltag, Ringregel und Gegner laut
@@ -1441,9 +1441,10 @@ test('Abenteuer: Schatzsuche vom Gerücht bis in die Vitrine, mit „Karte lesen
   pruefe(await s.raumBereit(), 'Kontor bereit');
 
   // Der Vorführstand wird nicht gespeichert: Alles geht ohne neues Laden der Seite, über Raum und Hotspots
-  // `geruecht`: über „Gerücht nachgehen“ (Spieltest 2, Nr. 31) statt „Aufbrechen“
+  // `geruecht`: über „Gerücht nachgehen“ (Spieltest 2, Nr. 31) statt „Aufbrechen“. Moosschwinge (D2) geht, denn für sie
+  // ist die Ranken-Probe allein „leicht“ (seit K3 ist sie für Rauchfang „schwer“).
   const ausflugZuDenRuinen = async (geruecht = false): Promise<void> => {
-    await s.setzeHash('#/box/D1');
+    await s.setzeHash('#/box/D2');
     const ball = await s.treffer('ball', 'Ausflug');
     pruefe(ball, 'Ball in der Box');
     if (ball) await s.klickeBuehne(ball[0], ball[1]);
@@ -1478,6 +1479,12 @@ test('Abenteuer: Schatzsuche vom Gerücht bis in die Vitrine, mit „Karte lesen
     const gelungen = await s.zaehle('[data-fensterschicht] [data-probe-ergebnis="gelungen"]');
     pruefe(gelungen === 1, 'die Probe gelingt allein (Einschätzung leicht)');
     pruefe(await s.warteAufText('Plan der Burg'), 'Plan der Burg gefunden');
+    // Ausklang am selben Tag (K9): Text des Gelingens, danach endet der Tag
+    pruefe(await s.klickeSelektor('[data-fensterschicht] [data-folgeszene]'), 'weiter zum Ausklang');
+    pruefe(await s.warteAufText('Im Burghof'), 'Ausklang „Im Burghof“');
+    pruefe(await s.warteAufText('kleines Kreuz'), 'Ausklang nach gelungener Probe');
+    pruefe(await s.klickeSelektor('[data-fensterschicht] [data-ausflug-wahl] button:has-text("Heimkehren")'), 'Heimkehren');
+    pruefe((await s.zaehle('[data-fensterschicht] [data-folgeszene]')) === 0, 'Tag endet nach dem Ausklang');
     await s.schliesseAlles();
     pruefe((await seiteRuinen()).includes('Dafür fehlt mir noch: Spaten'), 'das Buch nennt den fehlenden Spaten');
   });

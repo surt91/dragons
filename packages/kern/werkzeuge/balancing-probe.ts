@@ -385,7 +385,7 @@ function lauf(seed: number, pMittel: number): { zeilen: Zeile[]; statistik: Stat
     z.briefe += s.post.length - 1 - ab;
     z.stopps++;
     for (const h of r.halte) z.halte[h.art] = (z.halte[h.art] ?? 0) + 1;
-    neuPlanen = r.halte.some((h) => ['jahreszeit', 'schlupf', 'phasenwechsel', 'erwachsen', 'abschied'].includes(h.art));
+    neuPlanen = r.halte.some((h) => ['jahreszeit', 'schlupf', 'abschied'].includes(h.art));
     if (detail) {
       console.log(s.woche, Math.round(s.gestuet.geld), s.gestuet.ruf, eigeneDrachen(s).map((d) => `${d.rufname}:${lebensphase(d, s.woche)[0]}`).join(','),
         Object.keys(s.eier).length, '| Halt:', r.halte.map((h) => h.art).join(', '));

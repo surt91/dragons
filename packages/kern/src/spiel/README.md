@@ -83,7 +83,7 @@ Die Woche bleibt die Recheneinheit, aber nicht die Zugeinheit. **Ablauf eines Sp
 | `gelege` | ungebrütetes Ei wartet | `bruthaus` | je Ei |
 | `schlupf` | Schlupf zu Hause | `bruthaus` | je Drache |
 | `namenGeben` | unbenannter Schlüpfling | `bruthaus`/`kinderstube`/`box` | je Drache; erledigt mit `benenneDrache` |
-| `phasenwechsel`, `erwachsen`, `zuchtreif` | halten seit ADR 0037 nicht mehr (Routine, steht im Wochenbericht); die Arten stehen noch in `HaltArt` | – | – |
+| Phasenwechsel, Erwachsen, Zuchtreife | halten seit ADR 0037 nicht (Routine, steht im Wochenbericht) | – | – |
 | `kinderstube` | erwachsenes Jungtier in der Kinderstube | `kinderstube` | je Drache (einmal, auch über die Bedenkzeit) |
 | `brief` | ungelesener Schlupfbrief: ins Zuchtbuch? | `post` | je Brief |
 | `farbschlag` | Farbschlag anmeldbar | `verbandshaus` | je Ausprägung |

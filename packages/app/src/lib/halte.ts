@@ -162,7 +162,6 @@ export function haltKurz(stand: Spielstand, h: Halt): string {
     case 'bindungsmoment': return 'Bindungsmoment';
     case 'rueckkehr': return `${name(stand, h.drachenId)}: zurück`;
     case 'rivalenBegegnung': return h.rivaleId ? rivalenGestuet(h.rivaleId) : 'Begegnung';
-    case 'phasenwechsel': case 'erwachsen': case 'zuchtreif': return name(stand, h.drachenId);
     default: return h.art satisfies never;
   }
 }

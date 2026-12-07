@@ -244,7 +244,7 @@ export function erzeugeSpieler(profil: Spielerprofil, seed: number): Spieler {
     const h: Handlung[] = [];
     const tue: Tue = (art, weiteres = {}) => h.push({ art, woche: s.woche, ...weiteres });
     const neuPlanen = s.zuwendung.bestaetigt === null || s.zuwendung.frei.length > 0
-      || halte.some((x) => ['jahreszeit', 'schlupf', 'phasenwechsel', 'erwachsen', 'abschied', 'kinderstube'].includes(x.art));
+      || halte.some((x) => ['jahreszeit', 'schlupf', 'abschied', 'kinderstube'].includes(x.art));
 
     // 1. Namen geben.
     for (const d of eigeneDrachen(s).filter((x) => !x.benannt)) {

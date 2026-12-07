@@ -1208,9 +1208,8 @@ export interface AtelierStand {
 
 /** Warum „Weiter“ anhält (ADR 0013). */
 export type HaltArt =
-  | 'festtag' | 'jahreszeit' | 'verpaarung' | 'gelege' | 'schlupf' | 'namenGeben' | 'phasenwechsel' | 'erwachsen'
-  | 'zuchtreif' | 'kinderstube' | 'brief' | 'farbschlag' | 'warnung' | 'abschied' | 'bindungsmoment' | 'rueckkehr'
-  | 'rivalenBegegnung';
+  | 'festtag' | 'jahreszeit' | 'verpaarung' | 'gelege' | 'schlupf' | 'namenGeben' | 'kinderstube' | 'brief' | 'farbschlag'
+  | 'warnung' | 'abschied' | 'bindungsmoment' | 'rueckkehr' | 'rivalenBegegnung';
 
 /** Wohin die App führt, um den Halt zu behandeln. */
 export type HaltOrt =

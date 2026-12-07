@@ -179,7 +179,7 @@ describe('Textregeln (ADR 0016)', () => {
       expect(woerter(h), h).toBeLessThanOrEqual(HALT_WOERTER);
       expect(h, h).not.toMatch(/[()]/);
     }
-    for (const t of [...Object.values(HALT_TEXTE).filter((x) => typeof x === 'string'), ...Object.values(HALT_TEXTE.phasen)]) {
+    for (const t of Object.values(HALT_TEXTE)) {
       expect(woerter(t), t).toBeLessThanOrEqual(12);
     }
   });

@@ -8,8 +8,8 @@ import type { HaltArt } from '../typen.ts';
 export const HALTE = {
   /** Reihenfolge, wenn mehrere Anlässe zugleich halten (kleiner = zuerst gezeigt). */
   rang: {
-    abschied: 0, bindungsmoment: 1, warnung: 2, schlupf: 3, kinderstube: 4, erwachsen: 5, gelege: 6, namenGeben: 7, brief: 8,
-    rivalenBegegnung: 8, verpaarung: 9, phasenwechsel: 10, zuchtreif: 11, farbschlag: 12, festtag: 13, jahreszeit: 14, rueckkehr: 8,
+    abschied: 0, bindungsmoment: 1, warnung: 2, schlupf: 3, kinderstube: 4, gelege: 6, namenGeben: 7, brief: 8,
+    rivalenBegegnung: 8, verpaarung: 9, farbschlag: 12, festtag: 13, jahreszeit: 14, rueckkehr: 8,
   } satisfies Readonly<Record<HaltArt, number>>,
   /** Warnung „Geld“: wenn die Truhe weniger als so viele Wochen der laufenden Kosten deckt (einmal je Jahreszeit). */
   geldWochen: 3,
@@ -26,13 +26,6 @@ export const HALT_TEXTE = {
   neuesJahr: 'Jahr {jahr} beginnt: Plane deine Schwerpunkte.',
   geld: 'Die Truhe wird leer: nur noch {geld} Gold.',
   notunterbringung: '{name} hat keine Box und steht in der Notunterbringung.',
-  phasen: {
-    jungdrache: '{name} ist jetzt ein Jungdrache und verlässt das Nest.',
-    halbstarker: '{name} ist jetzt halbstark und darf an Festtagen starten.',
-    alt: '{name} ist alt und könnte auf die Sonnenwiese ziehen.',
-  },
-  erwachsen: '{name} ist erwachsen.',
-  zuchtreif: '{name} ist jetzt zuchtreif.',
   bindungsmoment: '{name} und du: {stufe}.',
   schwerpunktFrei: 'Ein Schwerpunkt ist frei.',
   abschied: '{name} ist zur Drachenruh geflogen.',

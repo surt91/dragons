@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  HALTER, KOSTEN, type Spielstand, VERMITTLUNG, ZUCHTBUCH, beendeWoche, eiPreis, erfolgsChance, generation, gibEiAb,
+  HALTER, KOSTEN, type Spielstand, VERMITTLUNG, ZUCHTBUCH, beendeWoche, eiPreis, erfolgsChance, generation, gibEiAb, halterFuerEi,
   istEingetragen, kaufeGeraet, lebensendeAlter, pruefeEintragung, pruefeVermittlung, schlupfbriefInfo, schlupfchance,
   sichtbareInfo, trageAusZuchtbuch, trageInZuchtbuchEin, verkaufeDrache, verkaufspreis, vermittleDrache, verpaareDrachen,
   zuchtbuch,
@@ -30,7 +30,12 @@ function paar(seed = 1) {
 /** Alle gelagerten Eier an Halter abgeben. */
 function alleAbgeben(stand: Spielstand): Spielstand {
   let s = stand;
-  for (const id of Object.keys(s.eier)) s = gibEiAb(s, id).stand;
+  for (const id of Object.keys(s.eier)) {
+    const vorher = halterFuerEi(s, id);
+    const r = gibEiAb(s, id);
+    expect(r.halter).toBe(vorher);
+    s = r.stand;
+  }
   return s;
 }
 

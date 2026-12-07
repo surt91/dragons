@@ -80,7 +80,9 @@ describe('Kinderstube (ADR 0012)', () => {
     const id = jung[0]!;
     const s = wochen(s0, 11);
     expect(kinderstubeInfo(s).frei).toBe(0);
+    const vorher = kinderstubeInfo(s).tiere.find((t) => t.drachenId === id)!.halter;
     const v = vermittleDrache(s, id);
+    expect(v.halter).toBe(vorher);
     expect(kinderstubeInfo(v.stand).frei).toBe(1);
     expect(v.stand.drachen[id]!.kinderstube).toBeUndefined();
     const k = verkaufeDrache(s, id);

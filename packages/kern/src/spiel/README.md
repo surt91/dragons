@@ -378,7 +378,7 @@ Mit der Schierlampe zeigt **jedes vorhandene Gerät, das Gene oder Anlagen liest
 
 ## Halter und Schlupfbriefe (ADR 0012)
 
-Benannte Halter (`HALTER`: `id`, `name`, `ort`, `profil`, `vorliebe`). Ein abgegebenes Ei geht an einen Halter (fest aus Weltsamen und Ei-ID, `waehleHalter`), brütet dort nach `HALTER_BRUT` mit der normalen Schlupfchance und schlüpft. Dann kommt ein **Schlupfbrief** (`BriefArt` `'schlupfbrief'`, Absender der Halter, `drachenId`, `eiId`, `halterId`) – oder die Nachricht, dass das Ei taub war (nur `eiId`). Der Halter gibt den Rufnamen, der Zwingername bleibt („Glimmer vom Aschenhorst“, `benannt: true`).
+Benannte Halter (`HALTER`: `id`, `name`, `ort`, `profil`, `vorliebe`). Ein abgegebenes Ei geht an einen Halter (fest aus Weltsamen und Ei-ID, `waehleHalter`; vor der Entscheidung abfragbar über `halterFuerEi` bzw. `halterFuerVermittlung`), brütet dort nach `HALTER_BRUT` mit der normalen Schlupfchance und schlüpft. Dann kommt ein **Schlupfbrief** (`BriefArt` `'schlupfbrief'`, Absender der Halter, `drachenId`, `eiId`, `halterId`) – oder die Nachricht, dass das Ei taub war (nur `eiId`). Der Halter gibt den Rufnamen, der Zwingername bleibt („Glimmer vom Aschenhorst“, `benannt: true`).
 
 | Funktion | Zweck | Prüfung |
 |---|---|---|

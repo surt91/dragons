@@ -43,6 +43,16 @@ export function waehleHalter(stand: Spielstand, schluessel: string): HalterDef {
   return HALTER[Math.floor(festerWert(stand.zufall.seed, `halter:${schluessel}`) * HALTER.length)]!;
 }
 
+/** Halter, an den ein Ei ginge (Abgabe oder Eierkiste): steht schon vor der Entscheidung fest. */
+export function halterFuerEi(stand: Spielstand, eiId: string): HalterDef {
+  return waehleHalter(stand, eiId);
+}
+
+/** Halter, zu dem ein Drache vermittelt würde: steht schon vor der Entscheidung fest. */
+export function halterFuerVermittlung(stand: Spielstand, drachenId: string): HalterDef {
+  return waehleHalter(stand, `vermittlung:${drachenId}`);
+}
+
 /** Drachen der eigenen Linie, die bei einem Halter leben. */
 export function nachzuchtBeiHaltern(stand: Spielstand): Drache[] {
   return Object.values(stand.drachen).filter((d) => d.status === 'halter').sort((a, b) => idNummer(a.id) - idNummer(b.id));
@@ -76,7 +86,7 @@ function uebergibEi(stand: Spielstand, e: Ei, halter: HalterDef): { stand: Spiel
 export function gibEiAb(stand: Spielstand, eiId: string): { stand: Spielstand; erloes: number; halter: HalterDef } {
   const e = stand.eier[eiId];
   if (!e) throw new Spielfehler('unbekanntesEi', `Ei ${eiId} gibt es nicht (mehr).`);
-  const halter = waehleHalter(stand, eiId);
+  const halter = halterFuerEi(stand, eiId);
   return { ...uebergibEi(stand, e, halter), halter };
 }
 
@@ -162,7 +172,7 @@ export function halterWoche(stand: Spielstand, zufall: Zufall): { stand: Spielst
   const ereignisse: Ereignis[] = [];
   let erloes = 0;
   for (const e of Object.values(s.eier).filter((x) => x.zustand === 'gelagert' && s.woche - x.gelegt >= BRUT.lagerWochen).sort((a, b) => idNummer(a.id) - idNummer(b.id))) {
-    const halter = waehleHalter(s, e.id);
+    const halter = halterFuerEi(s, e.id);
     const r = uebergibEi(s, e, halter);
     s = r.stand;
     erloes += r.erloes;
@@ -230,7 +240,7 @@ export function vermittleDrache(
   const grund = pruefeVermittlung(stand, drachenId);
   if (grund) throw new Spielfehler('vermittlungNichtMoeglich', grund);
   const d = eigenerDrache(stand, drachenId);
-  const halter = waehleHalter(stand, `vermittlung:${drachenId}`);
+  const halter = halterFuerVermittlung(stand, drachenId);
   const erloes = vermittlungspreis(stand, drachenId);
   const befund: GeraetId[] = [...new Set<GeraetId>([...(d.befund ?? []), ...genGeraete(stand)])];
   const { kinderstube: _, ...ohneKinderstube } = d;

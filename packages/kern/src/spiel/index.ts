@@ -205,7 +205,7 @@ export {
   pruefePartner, rueckdeckungenImJahr, deckruedGenutzt, deckruedZugaenglich, saisonVon, type DeckruedInfo, type PartnerArt,
 } from './deckdienst.ts';
 export {
-  gibEiAb, eierBeiHaltern, halterDef, waehleHalter, nachzuchtBeiHaltern, vermittleDrache, pruefeVermittlung,
+  gibEiAb, eierBeiHaltern, halterDef, halterFuerEi, halterFuerVermittlung, waehleHalter, nachzuchtBeiHaltern, vermittleDrache, pruefeVermittlung,
   vermittlungspreis, schlupfbriefInfo, type SchlupfbriefInfo,
 } from './halter.ts';
 export {

@@ -8,12 +8,12 @@
  * Einzug und Bedenkzeit regelt `beendeWoche` (über `kinderstubeImWochenwechsel`).
  */
 import { LEBENSPHASEN } from './daten/aufzucht.ts';
-import { KINDERSTUBE } from './daten/zucht.ts';
+import { type HalterDef, KINDERSTUBE } from './daten/zucht.ts';
 import { mitLebensbuch } from './drachenleben.ts';
 import {
   alterInWochen, freieBoxen, freieKinderstubenPlaetze, kinderstubenPlaetze, kinderstubenTiere, lebensphase, mitDrache,
 } from './grundlagen.ts';
-import { pruefeVermittlung, vermittlungspreis } from './halter.ts';
+import { halterFuerVermittlung, pruefeVermittlung, vermittlungspreis } from './halter.ts';
 import { verkaufspreis } from './markt.ts';
 import { type Drache, type Ereignis, type Lebensphase, type Spielstand, Spielfehler } from './typen.ts';
 
@@ -64,6 +64,8 @@ export interface KinderstubenPlatz {
   /** Behalten braucht eine Box: Ist eine frei? */
   readonly boxFrei: boolean;
   readonly vermittlungGrund: string | null;
+  /** Halter, zu dem es bei einer Vermittlung zöge (steht schon vor der Entscheidung fest). */
+  readonly halter: HalterDef;
 }
 
 export interface KinderstubeInfo {
@@ -84,6 +86,7 @@ export function kinderstubeInfo(stand: Spielstand): KinderstubeInfo {
         wochenBisErwachsen: Math.max(0, ERWACHSEN_AB_WOCHE - alter), entscheidungFaellig: alter >= ERWACHSEN_AB_WOCHE,
         entscheidungBis: kinderstubeEntscheidungBis(d), vermittlungspreis: vermittlungspreis(stand, d.id),
         verkaufspreis: verkaufspreis(stand, d.id), boxFrei: freieBoxen(stand) > 0, vermittlungGrund: pruefeVermittlung(stand, d.id),
+        halter: halterFuerVermittlung(stand, d.id),
       };
     }),
   };

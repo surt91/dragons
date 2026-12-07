@@ -865,6 +865,11 @@ async function kaempfe(s: Spieler, auge: boolean): Promise<number> {
   for (let g = 0; g < 16; g++) {
     await s.warteAuf(`document.querySelector('${buehne}')?.dataset.phase === 'wahl' || !document.querySelector('${buehne}')`, 20000);
     if ((await s.zaehle(buehne)) === 0) break;
+    // Der Spickzettel ist zu Beginn zu (K4); der Test klappt ihn mit H auf, wie ein Spieler, der die Zeichen nachschlägt
+    if ((await s.zaehle(`${buehne} [data-spickzettel]`)) === 0) {
+      await s.taste('h');
+      pruefe(await s.warteAuf(`!!document.querySelector('${buehne} [data-spickzettel]')`, 5000), 'H klappt den Spickzettel auf');
+    }
     if (auge && g === 0) {
       await s.taste('5');
       pruefe(await s.warteAuf(`!!document.querySelector('${buehne} [data-sicher]')`, 5000), 'Ruhiges Auge: die Ansage ist als sicher markiert');

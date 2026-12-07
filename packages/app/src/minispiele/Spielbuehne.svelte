@@ -49,7 +49,7 @@
     ueberlagerung?: Snippet;
     /** Steuerung unter der Bühne. */
     unten: Snippet;
-    /** Rechts neben der Bühne (auf schmaler Fläche darunter): Bericht, Spickzettel – nie über den Figuren. */
+    /** Rechts neben der Bühne (auf schmaler Fläche darunter): etwa Kommandos und Bericht – nie über den Figuren. */
     neben?: Snippet;
   }
 
@@ -227,6 +227,10 @@
   .spielbuehne-mitte:not(.mit-neben) {
     max-height: calc(100cqw * var(--leinwand-hoehe) / var(--leinwand-breite));
     min-height: min(15rem, calc(100cqw * var(--leinwand-hoehe) / var(--leinwand-breite)));
+  }
+  /* Seiten ohne feste Höhe (Entwicklerseite) lassen die Spalte daneben ganz stehen: `--spielbuehne-mitte-min: min-content` */
+  .spielbuehne-mitte.mit-neben {
+    min-height: var(--spielbuehne-mitte-min, 0);
   }
   /* Mit Spalte daneben darf die Bühne kleiner werden, statt in die Steuerung darunter zu ragen */
   .spielbuehne-mitte.mit-neben .spielbuehne-flaeche {

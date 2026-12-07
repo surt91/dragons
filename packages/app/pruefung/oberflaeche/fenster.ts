@@ -245,6 +245,9 @@ export const FENSTER: Eintrag[] = [
   ...([[1, 'ansage'], [1.7, 'wahl'], [2.6, 'ruhiges-auge'], [4, 'ausfuehrung'], [5, 'treffer']] as const).flatMap(([t, phase]): Eintrag[] => ([[1280, 720], [1920, 1080]] as [number, number][]).map(([b, h]) => [
     `68b-kampf-${phase}-${b}x${h}`, `?demo=kampf#/stadt?fenster=minispiel:erster&test=gut&halt=${t}`, [b, h], { minispiel: true },
   ])),
+  // Erklärzettel am Kommando und aufgeklappter Spickzettel unter der Bühne (K4)
+  ['68b-kampf-info-1280x720', '?demo=kampf#/stadt?fenster=minispiel:erster&test=gut&halt=1.7', [1280, 720], { minispiel: true, klick: '[data-info="kommando-ausweichen"]' }],
+  ['68b-kampf-spickzettel-1280x720', '?demo=kampf#/stadt?fenster=minispiel:erster&test=gut&halt=1.7', [1280, 720], { minispiel: true, klick: '[data-spickzettel-knopf]' }],
   ['68c-kampf-finte', '?demo=start#/minispiele?spiel=kampf&drache=ref:glutdrache&gegner=wyvern&seed=2&finte=0.45&test=mittel&halt=3.6', [1600, 900], { minispiel: true }],
   ['68d-kampf-ergebnis', '?demo=kampf#/kontor?fenster=ergebnis:letzter', [1600, 900], { aufklappen: 'details' }],
   ['68e-kampf-stall-schonung', '?demo=kampf#/stall'],

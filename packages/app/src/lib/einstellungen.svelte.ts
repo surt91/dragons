@@ -14,7 +14,7 @@ export interface Einstellungen {
   wenigBewegung: boolean;
   /** Kampf: die Ansage des Gegners auch als Text zeigen (die Beobachtung, nicht die Deutung). */
   kampfZeichenAnsagen: boolean;
-  /** Kampf: Spickzettel aufgeklappt (beim ersten Kampf offen; der Spieler klappt ihn zu, wenn er die Zeichen kennt). */
+  /** Kampf: Spickzettel unter der Bühne aufgeklappt (zu Beginn zu: Die Zeichen stehen hinter den Info-Zeichen der Kommandos; Taste H). */
   kampfSpickzettel: boolean;
 }
 
@@ -26,7 +26,7 @@ const STANDARD: Einstellungen = {
   grosseSchrift: false,
   wenigBewegung: false,
   kampfZeichenAnsagen: false,
-  kampfSpickzettel: true,
+  kampfSpickzettel: false,
 };
 
 function laden(): Einstellungen {
@@ -40,7 +40,7 @@ function laden(): Einstellungen {
       grosseSchrift: gelesen.grosseSchrift === true,
       wenigBewegung: gelesen.wenigBewegung === true,
       kampfZeichenAnsagen: gelesen.kampfZeichenAnsagen === true,
-      kampfSpickzettel: gelesen.kampfSpickzettel !== false,
+      kampfSpickzettel: gelesen.kampfSpickzettel === true,
     };
   } catch {
     return { ...STANDARD };

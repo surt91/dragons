@@ -2,7 +2,7 @@
   Spickzettel des Kampfs: die vier Ansagen als kleine Bilder mit Namen, was sie ankündigen, ihr feines Zeichen und die
   Antwort nach Lehrbuch, darunter die Tafel „was schlägt was“. Alles aus dem Kern (`KOMMANDO`, `ZEICHEN`,
   `FEINE_ZEICHEN`, `AUFLOESUNG`); warum Finten und feine Zeichen zählen, steht im Katalog. Im laufenden Kampf jederzeit
-  aufklappbar (Taste H, knapp in Zeilen), in der Einführung des Kampfs immer offen (als Tafel mit kleinen Bildern).
+  aufklappbar (Taste H, knapp in Zeilen unter der Bühne), in der Einführung des Kampfs immer offen (als Tafel mit kleinen Bildern).
 -->
 <script lang="ts">
   import { FEINE_ZEICHEN, KOMMANDO, KOMMANDOS, ZEICHEN } from '@drachen/kern';
@@ -91,9 +91,10 @@
     padding: 0;
     display: grid;
     gap: 0 var(--a3);
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr));
   }
   .kampf-kreis {
     margin: 0;
+    max-width: none;
   }
 </style>

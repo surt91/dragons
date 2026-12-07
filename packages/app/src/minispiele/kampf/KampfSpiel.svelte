@@ -2,8 +2,9 @@
   Laufender Kampf: Gang für Gang Ansage → Wahl → Ausführung → Treffer (ablauf.ts), gezeichnet auf der Spielbühne
   (zeichnen.ts, Figuren aus figur.ts). Der Spieler wählt ohne Zeitdruck eines der vier Kommandos – Tasten 1 bis 4, Pfeile
   und Eingabe, Maus oder Berührung –, mit 5 das Ruhige Auge, wenn sein Drache es kann. Die Leertaste überspringt die
-  Bewegungen, H klappt den Spickzettel auf, Escape pausiert. Unter der Bühne steht, was im letzten Gang geschah und warum;
-  eine Finte wird nach dem Gang aufgedeckt. Den Stand und die Ansagen liefert der Kern, die App zeigt sie nur.
+  Bewegungen, H klappt den Spickzettel unter der Bühne auf, Escape pausiert. Die Kommandos stehen senkrecht neben der
+  Bühne, je mit Info-Zeichen (was es schlägt, wovon es gekontert wird, woran man es beim Gegner erkennt); darunter, was im
+  letzten Gang geschah und warum; eine Finte wird nach dem Gang aufgedeckt. Den Stand und die Ansagen liefert der Kern, die App zeigt sie nur.
 
   Haken: `data-phase` (ansage, wahl, ausfuehrung, treffer, ende), `data-gang`, `data-baender-eigen`,
   `data-baender-gegner`, `data-kommando` an den Knöpfen, `data-gangbericht`, `data-finte`, `data-spickzettel`.
@@ -28,7 +29,7 @@
   import type { Abriss, Bewegungswunsch, Kampfpaar } from './figur.ts';
   import type { KampfGegner } from './gegner.ts';
   import {
-    KAMPFAUSGANG, type Sieger, siegerDesKampfs, ansageText, ausgangText, fallendesBand, finteText, haengendeBaender, lageFuer, lageText, mattText, werteText,
+    KAMPFAUSGANG, type Sieger, siegerDesKampfs, ansageText, ausgangText, fallendesBand, finteText, kommandoErklaerung, haengendeBaender, lageFuer, lageText, mattText, werteText,
   } from './texte.ts';
   import { KAMPF_BREITE, KAMPF_HOEHE, type KampfSeite, OHNE_FIGUR_ABSTAND, RING_DEKO_BAENDER, RING_DEKO_KO, type RingDeko, type RichterBild, zeichneKampf } from './zeichnen.ts';
   import type { BildId } from '../../raeume/typen.ts';
@@ -407,6 +408,7 @@
           </button>
         {/if}
         {@render pause()}
+        <span class="klein leise kampf-tipp"><kbd>Leertaste</kbd> überspringt{#if !zweispieler} · <kbd>H</kbd> Spickzettel{/if}</span>
       </span>
     </div>
   {/snippet}
@@ -437,34 +439,49 @@
           {/if}
         </div>
       {/if}
-      <div class="kampf-kommandos" role="group" aria-label="Kommandos">
-        {#each KOMMANDOS as k, i (k)}
-          {@const kosten = aktiverKaempfer.kosten[k]}
-          {@const matt = kampf.fehltKraft(aktiverKaempfer, seiten[aktiverSeite], k)}
-          {@const kLage = lageFuer(lage[k], aktiverSeite)}
-          <button
-            type="button" class="knopf kampf-kommando" class:markiert={markiert === i} class:matt
-            data-kommando={k} disabled={!kannWaehlen(ab) || !!testListe}
-            onclick={() => { markiert = i; befehl(k); }}
-          >
-            <span class="kampf-kommando-kopf"><span class="kampf-taste" aria-hidden="true">{i + 1}</span> <strong>{KOMMANDO[k].name}</strong></span>
-            <span class="klein">{String(kosten).replace('.', ',')} Kraft</span>
-            <span class="klein kampf-lage {kLage.ueberlegen}" data-lage={kLage.ueberlegen} title="{zweispieler ? aktiverName : 'Dein Drache'} {kLage.eigen}, {andererName} {kLage.gegner}">{lageText(kLage, andererName)}</span>
-            {#if matt}<span class="klein kampf-matt">zu wenig Kraft: {mattText()}</span>{/if}
-          </button>
-        {/each}
-        {#if auge}
-          <button type="button" class="knopf kampf-kommando kampf-auge" data-ruhiges-auge disabled={!kannSchauen(ab) || !!testListe} onclick={auge_}>
-            <span class="kampf-kommando-kopf"><span class="kampf-taste" aria-hidden="true">{KOMMANDOS.length + 1}</span> <strong>Ruhiges Auge</strong><Info von="ruhigesAuge" /></span>
-            <span class="klein">{ab.zustand.augeUebrig > 0 && !ab.blick ? 'einmal je Kampf' : 'eingesetzt'}</span>
-          </button>
-        {/if}
-      </div>
+      {#if !zweispieler && spickzettel}
+        <div class="kampf-spickzettel-feld" role="region" aria-label="Spickzettel">
+          <Spickzettel figur={paar?.gegner ?? null} knapp />
+        </div>
+      {/if}
     </div>
   {/snippet}
 
   {#snippet neben()}
     <div class="kampf-seite">
+      <div class="kampf-kommandos" role="group" aria-label="Kommandos">
+        {#each KOMMANDOS as k, i (k)}
+          {@const kosten = aktiverKaempfer.kosten[k]}
+          {@const matt = kampf.fehltKraft(aktiverKaempfer, seiten[aktiverSeite], k)}
+          {@const kLage = lageFuer(lage[k], aktiverSeite)}
+          <div class="kampf-kommando-zeile">
+            <button
+              type="button" class="knopf kampf-kommando" class:markiert={markiert === i} class:matt
+              data-kommando={k} disabled={!kannWaehlen(ab) || !!testListe}
+              onclick={() => { markiert = i; befehl(k); }}
+            >
+              <span class="kampf-kommando-kopf">
+                <span class="kampf-taste" aria-hidden="true">{i + 1}</span> <strong>{KOMMANDO[k].name}</strong>
+                <span class="klein kampf-lage {kLage.ueberlegen}" data-lage={kLage.ueberlegen} title="{lageText(kLage, andererName)}: {zweispieler ? aktiverName : 'Dein Drache'} {kLage.eigen}, {andererName} {kLage.gegner}">{lageText(kLage, null)}</span>
+                <span class="klein kampf-kosten" title="Kraft"><Piktogramm name="blitz" />{String(kosten).replace('.', ',')}<span class="unsichtbar"> Kraft</span></span>
+              </span>
+              {#if matt}<span class="klein kampf-matt">zu wenig Kraft: {mattText()}</span>{/if}
+            </button>
+            <Info erklaerung={kommandoErklaerung(k)} />
+          </div>
+        {/each}
+        {#if auge}
+          <div class="kampf-kommando-zeile">
+            <button type="button" class="knopf kampf-kommando kampf-auge" data-ruhiges-auge disabled={!kannSchauen(ab) || !!testListe} onclick={auge_}>
+              <span class="kampf-kommando-kopf">
+                <span class="kampf-taste" aria-hidden="true">{KOMMANDOS.length + 1}</span> <strong>Ruhiges Auge</strong>
+                <span class="klein kampf-kosten">{ab.zustand.augeUebrig > 0 && !ab.blick ? 'einmal je Kampf' : 'eingesetzt'}</span>
+              </span>
+            </button>
+            <Info von="ruhigesAuge" />
+          </div>
+        {/if}
+      </div>
       <div class="kampf-bericht" data-gangbericht={bericht?.nr ?? 'keiner'} aria-live="off">
         {#if bericht && berichtVorher}
           {@const finte = finteText(bericht, gegner.name)}
@@ -478,14 +495,6 @@
           <p class="klein leise">Schau, wie {gegner.name} ansetzt, und wähle dann, ohne Eile.<Info von="kampfAnsage" /></p>
         {/if}
       </div>
-      {#if !zweispieler && spickzettel}
-        <div class="kampf-spickzettel-feld" role="region" aria-label="Spickzettel">
-          <Spickzettel figur={paar?.gegner ?? null} knapp />
-        </div>
-      {/if}
-      <p class="klein leise kampf-tipp">
-        <kbd>Leertaste</kbd> überspringt{#if !zweispieler} · <kbd>H</kbd> Spickzettel{/if}
-      </p>
     </div>
   {/snippet}
 </Spielbuehne>
@@ -574,29 +583,42 @@
     height: 100%;
     background: var(--moos);
   }
-  /* Bericht, Spickzettel und Tasten stehen neben der Bühne (Spielbuehne `neben`), nie über den Figuren */
+  /* Kommandos, Bericht und Tasten stehen neben der Bühne (Spielbuehne `neben`), nie über den Figuren; der Spickzettel
+     klappt unter der Bühne auf */
   .kampf-seite {
     display: grid;
     gap: var(--a2);
-    align-content: start;
+    align-content: center;
+    min-height: 100%;
   }
   .kampf-spickzettel-feld {
-    padding-top: var(--a2);
-    border-top: 2px solid rgb(110 80 40 / 0.35);
+    padding-top: var(--a1);
   }
+  /* Kommandos senkrecht und knapp; das Info-Zeichen steht neben dem Knopf, nicht darin */
   .kampf-kommandos {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr));
-    gap: var(--a2);
+    gap: 0.2rem;
   }
-  .kampf-kommando {
+  .kampf-kommando-zeile {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    gap: var(--a1);
+  }
+  /* knappes Etikett: schmalerer Rand als der übliche Knopf */
+  .kampf-kommando.knopf {
+    width: 100%;
+    justify-content: stretch;
+    border-width: 8px;
+    border-image-width: 8px;
+    line-height: 1.05;
     white-space: normal;
     overflow-wrap: anywhere;
     display: grid;
     justify-items: start;
-    gap: 0.2rem;
+    gap: 0.1rem;
     text-align: left;
-    padding: var(--a1) var(--a3);
+    padding: 0.1rem var(--a2);
     min-height: 0;
   }
   .kampf-bericht {
@@ -607,9 +629,23 @@
     outline-offset: 1px;
   }
   .kampf-kommando-kopf {
-    display: inline-flex;
+    display: flex;
     align-items: center;
     gap: 0.35rem;
+    width: 100%;
+  }
+  .kampf-kommando-kopf .kampf-lage {
+    margin-left: auto;
+  }
+  .kampf-kosten {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.1em;
+    min-width: 2.6em;
+    justify-content: flex-end;
+  }
+  .kampf-auge .kampf-kosten {
+    margin-left: auto;
   }
   .kampf-taste {
     display: inline-grid;

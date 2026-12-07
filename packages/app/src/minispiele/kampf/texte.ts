@@ -7,6 +7,7 @@ import {
   AUFLOESUNG, type Ansage, KAMPF_STUFEN, type KampfLage, type Kampfart, type Kampfaufgabe, type Kampfergebnis, type Kampfzustand, type Ligaausgang,
   kampfartVon, ligaausgangAus, FEINE_ZEICHEN, type FeinesZeichen, type Gang, KAMPF, KOMMANDO, KOMMANDOS, type Kommando, ZEICHEN, type Zeichen, kampf,
 } from '@drachen/kern';
+import type { Erklaerung } from '../../lib/katalog.ts';
 
 /** Die drei Bänder an der Figur. */
 export type Band = 'hals' | 'flanke' | 'schweif';
@@ -140,14 +141,16 @@ export function lageFuer(l: KampfLage, seite: 'eigen' | 'gegner'): KampfLage {
 /**
  * Die Lage eines Kommandos auf seinem Knopf (Spieltest 2, Nr. 18): wer mit diesem Kommando stärker ist, in Worten aus
  * Sicht des eigenen Drachen – „stärker als Brocken“, „viel schwächer als Brocken“, „gleich stark“. „Viel“ ab zwei
- * Stufen Abstand (`KAMPF_STUFEN`). Die Stufen beider stehen im Titel des Knopfs.
+ * Stufen Abstand (`KAMPF_STUFEN`). Ohne Namen (`null`) kurz – „viel stärker“ – für die Knöpfe im Kampf; die Stufen
+ * beider und der lange Satz stehen im Titel des Knopfs.
  */
-export function lageText(l: KampfLage, gegner: string): string {
+export function lageText(l: KampfLage, gegner: string | null): string {
   const abstand = Math.abs(KAMPF_STUFEN.indexOf(l.eigen) - KAMPF_STUFEN.indexOf(l.gegner));
   const viel = abstand >= 2 ? 'viel ' : '';
+  const als = gegner === null ? '' : ` als ${gegner}`;
   switch (l.ueberlegen) {
-    case 'ich': return `${viel}stärker als ${gegner}`;
-    case 'er': return `${viel}schwächer als ${gegner}`;
+    case 'ich': return `${viel}stärker${als}`;
+    case 'er': return `${viel}schwächer${als}`;
     case 'gleich': return 'gleich stark';
     default: return l.ueberlegen satisfies never;
   }
@@ -160,6 +163,21 @@ export function tafelZeile(k: Kommando): { readonly schlaegt: readonly Kommando[
     schlaegt: KOMMANDOS.filter((x) => { const q = p(x); return q.art === 'vergleich' && q.vorteil === 'ich'; }),
     unterliegt: KOMMANDOS.filter((x) => { const q = p(x); return q.art === 'vergleich' && q.vorteil === 'er'; }),
   };
+}
+
+/**
+ * Erklärzettel zu einem Kommando (Info-Zeichen neben dem Knopf): was es schlägt, wovon es gekontert wird und woran man
+ * es beim Gegner erkennt. Alles aus den Kerndaten (`AUFLOESUNG` über `tafelZeile`, `ZEICHEN`, `FEINE_ZEICHEN`).
+ */
+export function kommandoErklaerung(k: Kommando): Erklaerung {
+  const def = KOMMANDO[k];
+  const { schlaegt, unterliegt } = tafelZeile(k);
+  const namen = (liste: readonly Kommando[]): string => liste.map((x) => KOMMANDO[x].name).join(' und ');
+  const zeilen: string[] = [];
+  if (schlaegt.length > 0) zeilen.push(`Schlägt ${namen(schlaegt)}.`);
+  if (unterliegt.length > 0) zeilen.push(`Wird gekontert von ${namen(unterliegt)}.`);
+  zeilen.push(`So kündigt der Gegner es an: Er ${ZEICHEN[def.zeichen].name} – ${FEINE_ZEICHEN[def.fein].name}.`);
+  return { titel: def.name, zeilen, handbuch: 'kampfKommandos', haken: `kommando-${k}` };
 }
 
 /** Das Kommando, das ein grobes Zeichen ankündigt (für den Spickzettel; aus dem Kern). */

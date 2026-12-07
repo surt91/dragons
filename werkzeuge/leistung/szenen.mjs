@@ -136,5 +136,10 @@ export const SZENEN = {
   rennen: { adresse: '/?demo=ausgebaut#/minispiele?spiel=rennen&test=gut', schritte: [{ name: 'laufend', dauerMs: 10_000, warteAuf: 'canvas' }] },
   schau: { adresse: '/?demo=ausgebaut#/minispiele?spiel=schau&test=gut', schritte: [{ name: 'laufend', dauerMs: 10_000, warteAuf: 'canvas' }] },
   zielschiessen: { adresse: '/?demo=ausgebaut#/minispiele?spiel=scheiben&test=gut', schritte: [{ name: 'laufend', dauerMs: 10_000, warteAuf: 'canvas' }] },
+  bodenrennen: { adresse: '/?demo=ausgebaut#/minispiele?spiel=bodenrennen&test=gut', schritte: [{ name: 'laufend', dauerMs: 10_000, warteAuf: 'canvas' }] },
+  kampf: { adresse: '/?demo=ausgebaut#/minispiele?spiel=kampf&test=gut', schritte: [{ name: 'laufend', dauerMs: 10_000, warteAuf: 'canvas' }] },
+  // volle Räume: Stall auf Stufe 3, Trophäenzimmer mit mehr Stücken, als ins Regal passen
+  'ruhe-stall-3': { adresse: '/?demo=ausgebaut&stufen=stall:3#/stall', schritte: [{ name: 'ruhe', dauerMs: 10_000 }] },
+  trophaeenzimmer: { adresse: '/?demo=trophaeenzimmer&trophaeen=viele#/kontor', schritte: [{ name: 'betreten', tun: hash('#/trophaeenzimmer') }, { name: 'ruhe', dauerMs: 5_000 }] },
   trainingsplatz: { adresse: '/?demo=trainingsplatz#/hof', schritte: [{ name: 'betreten', tun: hash('#/trainingsplatz') }] },
 };

@@ -90,7 +90,7 @@ Jedes Gebäude hat bis zu drei Ausbaustufen. Jede Stufe ist **sichtbar** – au�
 | Stall | Holzstall 3 Boxen → Fachwerkstall 5 → Steinstall 8 | wichtigste Kapazitätsgrenze; höhere Stufen heben die Stimmung leicht |
 | Bruthaus | 2 → 4 → 6 Nester; Thermometer und Feuerbecken ab Stufe 1, Feuchteregler ab Stufe 2; Kinderstube mit einem Platz, ab Stufe 3 mit zwei | exakte Bruttemperatur, Geschlechtsprognose, Kontrolle über die Schlupfrate; Jungtiere wachsen ohne Box auf ([Aufzucht](aufzucht.md#kinderstube)) |
 | Labor | Kammer 6 → Werkstatt 10 → Turmlabor 14 Stellplätze | Platz für Geräte ([Forschung und Wissen](forschung-und-wissen.md)) |
-| Kontor | Stube → Arbeitszimmer → Bibliothek | Pokalschrank, Codex-Regal; Stufe 3 erlaubt mehr gleichzeitige Aufträge; im zweiten Vertical Slice vorerst: Verkäufe +5 % je Stufe |
+| Kontor | Stube → Arbeitszimmer → Bibliothek | Arbeitswand mit Pinnwand und Aktenschrank ([ADR 0030](../entscheidungen/0030-kontor-arbeitswand-pinnwand-aktenschrank.md)), Codex-Regal, Tür zum [Trophäenzimmer](trophaeenzimmer.md), das mit dem Kontor wächst; Verkäufe +5 % je Stufe |
 | Trainingsplatz | je Disziplin eine Anlage (Präsentationsring, Flugparcours, Schießstand; der Kampfring kommt mit dem Kampf), je 2 Stufen, beim Start nicht gebaut | Stufe 1: schnelleres Training der Disziplin und Übungsläufe ohne Lohn; Stufe 2: Ein Coach lehrt die Meistertechnik. Keine Obergrenze steigt ([ADR 0022](../entscheidungen/0022-trainingsplatz-und-meistertechniken.md)). Preise: `TRAININGSANLAGE` |
 | Sonnenwiese | 2 → 4 Plätze | Ruheständler und Mentoren |
 | Ahnengalerie | Kapelle → Halle | Porträts verabschiedeter Drachen, Vermächtnis-Boni |

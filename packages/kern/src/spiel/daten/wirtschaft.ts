@@ -111,7 +111,7 @@ function anlage(id: AnlageId, name: string, stufen: readonly [Omit<GebaeudeStufe
  * - Stall: Boxen (3/5/8), höhere Stufen heben die Stimmung leicht
  * - Bruthaus: Nester (2/4/6) für Eier in Brut und Schlüpflinge; Kinderstube mit 1/1/2 Plätzen (`KINDERSTUBE`)
  * - Labor: Stellplätze (6/10/14) für Geräte
- * - Kontor: Verkaufserlöse (Drachen, Eier) +5 % je Stufe über 1; später Pokalschrank, Aufträge
+ * - Kontor: Verkaufserlöse (Drachen, Eier) +5 % je Stufe über 1; Größe des Trophäenzimmers (`TROPHAEENZIMMER_STUFEN`)
  * - Sonnenwiese: Plätze für Ruheständler (2/4)
  * - Anlagen des Trainingsplatzes (Präsentationsring, Flugparcours, Schießstand, Kampfring): siehe `TRAININGSANLAGE`
  * - Werkbank mit Esse (design/systeme/abenteuer.md, „Werkbank“): eine Stufe, im Labor ab der Werkstatt; dort entsteht

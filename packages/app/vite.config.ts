@@ -8,6 +8,10 @@
  *
  * `dateigroessen`: Bytes jeder ausgelieferten Datei als JSON in index.html – der Ladebalken (src/lib/vorladen/)
  * gewichtet damit nach Bytes, ohne dass eine Liste von Hand gepflegt wird.
+ *
+ * `assetsInlineLimit`: Raumbilder (`src/raeume/bilder/`) bettet Vite nicht als Daten-URL in den Hauptchunk ein, auch
+ * kleine nicht. Sie laden über das Vorladen nach Bedarf; eingebettet lagen sie alle beim Start im Hauptchunk
+ * (Leistungsmessung K8, 2026-12-07: 138 Bilder, 316 kB Base64).
  */
 import { fileURLToPath } from 'node:url';
 import { svelte } from '@sveltejs/vite-plugin-svelte';
@@ -43,6 +47,7 @@ export default defineConfig({
     outDir: pfad('dist'),
     emptyOutDir: true,
     target: 'es2023',
+    assetsInlineLimit: (datei) => (datei.includes('/src/raeume/bilder/') ? false : undefined),
   },
   server: { port: 5180 },
   preview: { port: 4180 },

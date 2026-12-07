@@ -59,7 +59,7 @@ export const SZENENBILD_LAGE: Readonly<Record<string, SzenenLage>> = {
   'geroell-rutsch': 'ganz-links',
   'geroell-spuren': 'ganz-links',
   'glocke-heimweg': 'ganz-links',
-  'glocke-kapelle': 'ganz-links',
+  'glocke-kapelle': 'nah-rechts', // Kapellenbogen links, Glocke in der Mitte; rechts nur ein Mauerrest
   'glocke-mittag': 'nah-links', // Glockenrahmen über die ganze Bildmitte
   'glocke-schlucht': 'nah-links', // Torbogen mitten im Bild
   'glocke-sichtung': 'nah-links', // Grauschwinge auf der Mauer rechts oben
@@ -130,7 +130,7 @@ export const SZENENBILD_LAGE: Readonly<Record<string, SzenenLage>> = {
   'ruinen-warme-steine': 'ganz-links',
   'schlitten-drache': 'nah-links', // Schneedrache in der Mitte
   'schlitten-geruecht': 'ganz-rechts', // Schlitten am Zaun links
-  'schlitten-hang': 'ganz-links',
+  'schlitten-hang': 'nah-links', // Teekanne auf dem Stumpf rechts; links nur einer der Schlitten
   'steinei-firn': 'nah-links', // Vereistes Steinei in der Mitte
   'steinei-fund': 'nah-links', // Steinei im Nest rechts der Mitte
   'steinei-grat': 'ganz-links',
@@ -144,7 +144,7 @@ export const SZENENBILD_LAGE: Readonly<Record<string, SzenenLage>> = {
   'stern-schneise': 'ganz-rechts', // Schneise von links unten in die Bildmitte
   'wald-baumstamm': 'ganz-links',
   'wald-eichhoernchen': 'ganz-links',
-  'wald-pilze': 'ganz-links',
+  'wald-pilze': 'nah-rechts', // rote Hüte links (der Text nennt sie); rechts nur gelbe Pilze
   'wald-vogelsang': 'ganz-links',
   'wolkenkamm-abdruck': 'ganz-links',
   'wolkenkamm-adler': 'ganz-links',

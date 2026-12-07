@@ -7,7 +7,7 @@ import {
   DISZIPLINEN, WERTUNG, alsLeistung, pAusErgebnis, schiessstand, zielscheiben, LIGA_REIHENFOLGE, NPC_ARTWERTE, NPC_FELD, RIVALEN_GESTUETE, SPIEL_ARTEN, TECHNIK, TECHNIKEN, ZIELBAHN_REIHENFOLGE,
   ZIELBAHNEN, ZIELSCHIESSEN, type Spielstand, type Veranstaltung, type Zielwerte, basiswert, bereiteStartVor, besterCoach,
   festtageImJahr, gegnerfeld, kalender, pruefeStart, sichtbareInfo, stellePersonalEin, technikInfo,
-  veranstaltungFuer, werteStartAus, zielwerteVon, zielGewichte, zielfuehrung, zielschiessAufgabe, zielwert, zielwind, zieleAufstellen,
+  veranstaltungFuer, werteStartAus, zielwerteVon, zielGewichte, zielfuehrung, zielschiessAufgabe, zielwert, zielwind, WINDSTILL, zieleAufstellen,
 } from '../../src/index.ts';
 import { titelName } from '../../src/index.ts';
 import { OHNE_GRAD, aendereDrache, fuegeTierHinzu, leeresGestuet, reich } from './hilfen.ts';
@@ -255,7 +255,9 @@ describe('Zielschießen: stehende Ziele (Ranken-Probe, C6)', () => {
       const v = { id: `ranken-${seed}`, zielbahn: 'weite' as const, woche: 1 + (seed % 24) };
       const roh = zielscheiben(seed, v).slice(0, 3);
       const ziele = zieleAufstellen(roh, 'stehend');
-      expect(ziele.map((z) => z.entfernung).sort()).toEqual(roh.map((z) => z.entfernung).sort());
+      // alle im selben Bogen: gleiche Entfernung und Größe, verschiedene Höhen
+      expect(new Set(ziele.map((z) => z.entfernung)).size).toBe(1);
+      expect(new Set(ziele.map((z) => z.staender)).size).toBe(ziele.length);
       for (let i = 1; i < ziele.length; i++) expect(ziele[i]!.seite).toBeGreaterThan(ziele[i - 1]!.seite);
       const stand = schiessstand.erzeugeStand({ bahn: 'weite', aufstellung: 'stehend', ziele, wind: zielwind(seed, v), fuehrung: zielfuehrung(werte) }, seed);
       for (let i = 0; i < stand.lagen.length; i++) {
@@ -270,9 +272,33 @@ describe('Zielschießen: stehende Ziele (Ranken-Probe, C6)', () => {
         expect(schiessstand.aufgestellt(stand, z)).toEqual(stand.lagen.map((_, ziel) => ({ ziel, hoehe: 1 })));
         z = schiessstand.schritt(stand, z, schuetze(z));
       }
-      // Reihenfolge und Zahl der Schüsse wie nacheinander: je Ziel einer, links zuerst
-      expect(z.schuesse.map((x) => x.ziel)).toEqual([0, 1, 2]);
+      // so viele Schüsse wie Ziele, kein Ziel zweimal getroffen, die Zeit läuft für alle zusammen
+      expect(z.schuesse).toHaveLength(3);
+      const treffer = z.schuesse.filter((x) => x.art === 'treffer').map((x) => x.ziel);
+      expect(new Set(treffer).size).toBe(treffer.length);
+      expect(z.t).toBeLessThanOrEqual(schiessstand.gesamtzeit(stand) + 1e-9);
     }
+  });
+  it('stehend: freie Wahl – gewertet wird die getroffene Ranke, sie fällt dann als Ziel weg; ohne Schuss endet alles mit der Zeit', () => {
+    const v = { id: 'ranken-frei', zielbahn: 'weite' as const, woche: 5 };
+    const ziele = zieleAufstellen(zielscheiben(7, v).slice(0, 3), 'stehend');
+    const stand = schiessstand.erzeugeStand({ bahn: 'weite', aufstellung: 'stehend', ziele, wind: WINDSTILL, fuehrung: zielfuehrung(werte) }, 7);
+    // ein Schütze, der rechts anfängt: zielt auf die letzte offene Ranke
+    const vonRechts = (z: schiessstand.Zustand): schiessstand.Eingabe => {
+      const offen = schiessstand.offeneZiele(stand, z);
+      const l = stand.lagen[offen.at(-1) ?? 0]!;
+      const bereit = z.phase === 'laden' ? z.vollSeit === null : z.phase === 'zielen' && !z.gesperrt;
+      return { zeigerX: l.x, zeigerY: l.y, dx: 0, dy: 0, fein: false, laden: bereit };
+    };
+    let z = schiessstand.startZustand(stand);
+    while (z.phase !== 'fertig') z = schiessstand.schritt(stand, z, vonRechts(z));
+    expect(z.schuesse.map((x) => x.ziel)).toEqual([2, 1, 0]);
+    expect(z.schuesse.every((x) => x.art === 'treffer')).toBe(true);
+    // ohne Schuss: am Ende der ganzen Zeit verfallen alle Schüsse
+    let leer = schiessstand.startZustand(stand);
+    while (leer.phase !== 'fertig') leer = schiessstand.schritt(stand, leer, schiessstand.KEINE_EINGABE);
+    expect(leer.schuesse.map((x) => x.art)).toEqual(['zeit', 'zeit', 'zeit']);
+    expect(leer.t).toBeCloseTo(schiessstand.gesamtzeit(stand), 1);
   });
   it('nacheinander bleibt wie gezogen', () => {
     const roh = zielscheiben(3, { id: 'x', zielbahn: 'weite' });

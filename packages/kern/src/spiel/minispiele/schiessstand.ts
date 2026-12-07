@@ -6,8 +6,11 @@
  *
  * Der Drache steht vorn links am Stand; die Ziele stehen in der Tiefe der Bahn (perspektivisch kleiner, je weiter).
  * Im Wettbewerb steht immer nur das Ziel, das dran ist (`aufgestellt`): Es klappt beim Schwenk hoch, das vorige vorher
- * weg. So überdecken sich Ziele nie. Stehende Ziele (Ranken-Probe) stehen alle zugleich, nebeneinander aufgereiht. Je Ziel ein Schuss: Der Drache schwenkt zum Ziel, der Spieler zielt, hält zum Aufladen
- * und lässt los. Das erste Ziel ist ein ruhiger Auftakt mit mehr Zeit.
+ * weg. So überdecken sich Ziele nie. Je Ziel ein Schuss: Der Drache schwenkt zum Ziel, der Spieler zielt, hält zum
+ * Aufladen und lässt los. Das erste Ziel ist ein ruhiger Auftakt mit mehr Zeit.
+ * Stehende Ziele (Ranken-Probe) stehen alle zugleich, und der Spieler wählt frei (`ZielAufstellung`): Ziel ist das noch
+ * stehende, das dem Fadenkreuz am nächsten liegt (`z.ziel`), gewertet wird das getroffene. So viele Schüsse wie Ziele;
+ * die Zeit (die Summe der Zeiten je Ziel) läuft für alle zusammen.
  * - Die **Hand wackelt** um den Zielpunkt; Ausschlag und Tempo kommen aus der Führung des Drachen (Präzision,
  *   Gelassenheit). Wer im ruhigen Moment loslässt, trifft die Mitte.
  * - **Wind** versetzt den Odem zur Seite, mit der Entfernung stärker und in Böen schwankend; ein kräftiger Odem
@@ -15,7 +18,7 @@
  * - Hinter der **Reichweite** fällt der Odem ab, eine halbe Ladung trägt weniger weit; auch das zeigt das Kreuz.
  * - Die **Ladung** füllt sich in der Aufladezeit, hält dann die Haltezeit (das Fadenkreuz wird dabei unruhiger) und
  *   verpufft danach. Tonkrüge zerspringen nur unter (fast) voller Ladung.
- * - Je Ziel bleibt eine feste Zeit (Zielbahn); der Schwenk zum Ziel zählt mit (Wendigkeit).
+ * - Je Ziel bleibt eine feste Zeit (Zielbahn); der Schwenk zum Ziel zählt mit (Wendigkeit). Stehend läuft sie für alle.
  *
  * **Die Punkte sind die Wertung** (ADR 0021): je Schuss der Ring (10 bis 1, `SCHUSS_PUNKTE`), beim Krug zersprungen oder
  * mit Sprung. Ziele und Wind sind für alle Starter einer Veranstaltung gleich; der Drache macht es leichter oder
@@ -27,7 +30,7 @@
 import { erzeugeZufall } from '../../zufall.ts';
 import {
   BAHN_REGEL, KRUG_BAUCH, KRUG_LADUNG, SCHIESSSTAND, SCHIESSSTAND_BREITE as BREITE, SCHIESSSTAND_HOEHE as HOEHE, SCHUSS_PUNKTE,
-  type ZielForm,
+  type ZielAufstellung, type ZielForm,
 } from '../daten/minispiele.ts';
 import type { Zielbahn } from '../typen.ts';
 import type { Zielfuehrung, Zielschiessaufgabe, Zielscheibe, Zielwind } from '../zielschiessen.ts';
@@ -152,7 +155,8 @@ export function zielLage(ziel: Zielscheibe, bahn: Zielbahn): ZielLage {
   const m = tiefenMassstab(ziel.entfernung);
   const r = z.zielRadius * ziel.groesse * m;
   const boden = bodenY(ziel.entfernung);
-  return { x: z.fluchtX + ziel.seite * z.seitenweite * m, y: boden - BAHN_REGEL[bahn].staender * m - r, r, boden, massstab: m };
+  const staender = ziel.staender ?? BAHN_REGEL[bahn].staender;
+  return { x: z.fluchtX + ziel.seite * z.seitenweite * m, y: boden - staender * m - r, r, boden, massstab: m };
 }
 
 // ------------------------------------------------------------------ Wackeln und Wind
@@ -264,10 +268,11 @@ export interface Schuss {
 
 export interface Zustand {
   readonly t: number;
+  /** Ziel, auf das geschossen wird: nacheinander das, das dran ist; stehend das offene, das dem Zielpunkt am nächsten liegt. */
   readonly ziel: number;
   readonly phase: Phase;
   readonly phaseSeit: number;
-  /** Beginn des aktuellen Ziels (mit Schwenk). */
+  /** Beginn des aktuellen Ziels (mit Schwenk); stehend: Ende des letzten Schusses. */
   readonly zielSeit: number;
   /** Zielpunkt des Spielers ohne Wackeln (logische Pixel). */
   readonly x: number;
@@ -323,11 +328,10 @@ export function unruhe(s: Stand, z: Zustand): number {
 
 /** Wohin die Hand gerade zielt: Zielpunkt des Spielers mit Wackeln. */
 export function handpunkt(s: Stand, z: Zustand): [number, number] {
-  const i = Math.min(z.ziel, s.lagen.length - 1);
-  const l = s.lagen[i]!;
+  const l = s.lagen[Math.min(z.ziel, s.lagen.length - 1)]!;
   const f = s.aufgabe.fuehrung;
   const amp = f.zittern * l.r * unruhe(s, z);
-  const [wx, wy] = wackeln(s.wackeln[i]!, f.zitterTempo, z.t);
+  const [wx, wy] = wackeln(s.wackeln[schussNr(s, z)]!, f.zitterTempo, z.t);
   return [z.x + wx * amp, z.y + wy * amp];
 }
 
@@ -373,13 +377,92 @@ export function bogenhoehe(s: Stand, i: number): number {
 }
 
 /** Zeit für Ziel i (s): das erste ist ein ruhiger Auftakt. */
-export function zeitFuer(s: Stand, i: number): number {
+export function zeitFuer(s: Pick<Stand, 'aufgabe'>, i: number): number {
   return BAHN_REGEL[bahnVonZiel(s.aufgabe, i)].zeitJeZiel * (i === 0 ? ZIELSCHIESSEN_SPIEL.auftakt : 1);
 }
 
-/** Verbleibende Zeit für das aktuelle Ziel (s). */
+/** Zeit für alle Ziele zusammen (s): so lange dauert eine Probe mit stehenden Zielen. */
+export function gesamtzeit(s: Pick<Stand, 'aufgabe'>): number {
+  return s.aufgabe.ziele.reduce((summe, _, i) => summe + zeitFuer(s, i), 0);
+}
+
+/** Wofür die Uhr läuft: je Ziel (nacheinander) oder für alle Ziele zusammen (stehend). */
+export type Zeitrahmen = 'jeZiel' | 'gesamt';
+
+export function zeitrahmen(aufstellung: ZielAufstellung): Zeitrahmen {
+  switch (aufstellung) {
+    case 'nacheinander': return 'jeZiel';
+    case 'stehend': return 'gesamt';
+    default: return aufstellung satisfies never;
+  }
+}
+
+/** Die ganze Zeit, die gerade abläuft (s): für das aktuelle Ziel oder für alle. */
+export function laufzeit(s: Stand, z: Pick<Zustand, 'ziel'>): number {
+  const rahmen = zeitrahmen(s.aufgabe.aufstellung);
+  switch (rahmen) {
+    case 'jeZiel': return zeitFuer(s, Math.min(z.ziel, s.lagen.length - 1));
+    case 'gesamt': return gesamtzeit(s);
+    default: return rahmen satisfies never;
+  }
+}
+
+/** Verbleibende Zeit (s): für das aktuelle Ziel bzw. stehend für alle Ziele. */
 export function restzeit(s: Stand, z: Zustand): number {
-  return Math.max(0, z.zielSeit + zeitFuer(s, z.ziel) - z.t);
+  const rahmen = zeitrahmen(s.aufgabe.aufstellung);
+  switch (rahmen) {
+    case 'jeZiel': return Math.max(0, z.zielSeit + zeitFuer(s, z.ziel) - z.t);
+    case 'gesamt': return Math.max(0, gesamtzeit(s) - z.t);
+    default: return rahmen satisfies never;
+  }
+}
+
+/** Nummer des Schusses, der gerade ansteht (für Wackeln und Schützen): nacheinander das Ziel, stehend die Zahl der Schüsse. */
+export function schussNr(s: Stand, z: Pick<Zustand, 'ziel' | 'schuesse'>): number {
+  const aufstellung = s.aufgabe.aufstellung;
+  switch (aufstellung) {
+    case 'nacheinander': return Math.min(z.ziel, s.lagen.length - 1);
+    case 'stehend': return Math.min(z.schuesse.length, s.lagen.length - 1);
+    default: return aufstellung satisfies never;
+  }
+}
+
+/** Der ruhige Auftakt: der erste Schuss (nacheinander auf das erste Ziel). */
+export function istAuftakt(s: Stand, z: Pick<Zustand, 'ziel' | 'schuesse'>): boolean {
+  return schussNr(s, z) === 0;
+}
+
+/** Stehende Ziele, die noch nicht getroffen sind (aufsteigend). */
+export function offeneZiele(s: Stand, z: Pick<Zustand, 'schuesse'>): number[] {
+  return s.lagen.map((_, i) => i).filter((i) => !z.schuesse.some((x) => x.ziel === i && x.art === 'treffer'));
+}
+
+/** Das offene Ziel, das dem Punkt (x, y) am nächsten liegt (Abstand in Zielradien); ohne offenes Ziel `fallback`. */
+function naechstesOffenes(s: Stand, schuesse: readonly Schuss[], x: number, y: number, fallback: number): number {
+  let bestes = fallback, weite = Infinity;
+  for (const i of offeneZiele(s, { schuesse })) {
+    const l = s.lagen[i]!;
+    const w = Math.hypot(x - l.x, y - l.y) / l.r;
+    if (w < weite) {
+      weite = w;
+      bestes = i;
+    }
+  }
+  return bestes;
+}
+
+/**
+ * Was auf Platz i des Schussbretts steht: nacheinander der Schuss auf Ziel i, stehend der i-te Schuss. `dran`: Dieser
+ * Platz ist als Nächstes an der Reihe.
+ */
+export function brettPlatz(s: Stand, z: Zustand, i: number): { readonly schuss: Schuss | undefined; readonly dran: boolean } {
+  const aufstellung = s.aufgabe.aufstellung;
+  const laeuft = z.phase !== 'fertig';
+  switch (aufstellung) {
+    case 'nacheinander': return { schuss: z.schuesse.find((x) => x.ziel === i), dran: laeuft && i === z.ziel };
+    case 'stehend': return { schuss: z.schuesse[i], dran: laeuft && i === z.schuesse.length };
+    default: return aufstellung satisfies never;
+  }
 }
 
 /** Flugzeit des Odems zum Ziel i. */
@@ -438,10 +521,10 @@ function fehlgrund(s: Stand, z: Zustand, x: number, y: number): Fehlgrund {
 
 /** Der Schuss beim Loslassen: Einschlag wie das Fadenkreuz; getroffen, wenn er im gezeichneten Ziel liegt. */
 export function schiesse(s: Stand, z: Zustand): Schuss {
-  const i = z.ziel;
-  const l = s.lagen[i]!;
   const [abX, abY] = handpunkt(s, z);
   const [x, y] = einschlag(s, z);
+  const i = getroffenes(s, z, x, y) ?? z.ziel;
+  const l = s.lagen[i]!;
   const bahn = bahnVonZiel(s.aufgabe, i);
   const abstand = Math.hypot(x - l.x, y - l.y) / l.r;
   const treffer = imZiel(bahn, (x - l.x) / l.r, (y - l.y) / l.r);
@@ -467,7 +550,34 @@ export function schiesse(s: Stand, z: Zustand): Schuss {
   return { ziel: i, art: treffer ? 'treffer' : 'daneben', grund, abX, abY, x, y, abstand, ladung: z.ladung, zersprungen, wert, t: z.t };
 }
 
+/** Welches Ziel der Einschlag (x, y) trifft: nacheinander nur das, das dran ist; stehend jedes offene. `null`: keins. */
+function getroffenes(s: Stand, z: Zustand, x: number, y: number): number | null {
+  const aufstellung = s.aufgabe.aufstellung;
+  const kandidaten = ((): readonly number[] => {
+    switch (aufstellung) {
+      case 'nacheinander': return [z.ziel];
+      case 'stehend': return offeneZiele(s, z);
+      default: return aufstellung satisfies never;
+    }
+  })();
+  for (const i of kandidaten) {
+    const l = s.lagen[i]!;
+    if (imZiel(bahnVonZiel(s.aufgabe, i), (x - l.x) / l.r, (y - l.y) / l.r)) return i;
+  }
+  return null;
+}
+
 const begrenze = (x: number, a: number, b: number): number => Math.max(a, Math.min(b, x));
+
+/** Ziel beim Zielpunkt (x, y): nacheinander bleibt es, stehend ist es das nächste offene. */
+function zielBeim(s: Stand, z: Zustand, x: number, y: number): number {
+  const aufstellung = s.aufgabe.aufstellung;
+  switch (aufstellung) {
+    case 'nacheinander': return z.ziel;
+    case 'stehend': return naechstesOffenes(s, z.schuesse, x, y, z.ziel);
+    default: return aufstellung satisfies never;
+  }
+}
 
 /** Ein Simulationsschritt (rein: liefert einen neuen Zustand). */
 export function schritt(s: Stand, z: Zustand, e: Eingabe, dt: number = ZIELSCHIESSEN_SPIEL.dt): Zustand {
@@ -476,10 +586,35 @@ export function schritt(s: Stand, z: Zustand, e: Eingabe, dt: number = ZIELSCHIE
   const f = s.aufgabe.fuehrung;
   const n = s.aufgabe.ziele.length;
   const neu = (teil: Partial<Zustand>): Zustand => ({ ...z, t, ...teil });
+  const fertig = (schuesse: readonly Schuss[]): Zustand => neu({ phase: 'fertig', phaseSeit: t, schuesse, ladung: 0, vollSeit: null });
+  const aufstellung = s.aufgabe.aufstellung;
   const naechstes = (schuesse: readonly Schuss[]): Zustand => {
-    const ziel = z.ziel + 1;
-    if (ziel >= n) return neu({ phase: 'fertig', phaseSeit: t, schuesse, ladung: 0, vollSeit: null });
-    return neu({ ziel, phase: 'schwenk', phaseSeit: t, zielSeit: t, schuesse, vonX: z.x, vonY: z.y, ladung: 0, vollSeit: null, gesperrt: e.laden });
+    switch (aufstellung) {
+      case 'nacheinander': {
+        const ziel = z.ziel + 1;
+        if (ziel >= n) return fertig(schuesse);
+        return neu({ ziel, phase: 'schwenk', phaseSeit: t, zielSeit: t, schuesse, vonX: z.x, vonY: z.y, ladung: 0, vollSeit: null, gesperrt: e.laden });
+      }
+      case 'stehend': {
+        // freie Wahl: kein Schwenk, das Fadenkreuz bleibt, wo es ist; Ziel ist das offene, das ihm am nächsten liegt
+        if (schuesse.length >= n || offeneZiele(s, { schuesse }).length === 0) return fertig(schuesse);
+        const ziel = naechstesOffenes(s, schuesse, z.x, z.y, z.ziel);
+        return neu({ ziel, phase: 'zielen', phaseSeit: t, zielSeit: t, schuesse, ladung: 0, vollSeit: null, gesperrt: e.laden });
+      }
+      default: return aufstellung satisfies never;
+    }
+  };
+  /** Die Zeit ist um: nacheinander verfällt der Schuss auf dieses Ziel, stehend alle übrigen Schüsse (auf offene Ziele). */
+  const zeitUm = (x: number, y: number): Zustand => {
+    const verfehlt = (ziel: number): Schuss => ({ ziel, art: 'zeit', grund: null, abX: x, abY: y, x, y, abstand: Infinity, ladung: 0, zersprungen: false, wert: 0, t });
+    switch (aufstellung) {
+      case 'nacheinander': return naechstes([...z.schuesse, verfehlt(z.ziel)]);
+      case 'stehend': {
+        const offen = offeneZiele(s, z);
+        return fertig([...z.schuesse, ...offen.slice(0, n - z.schuesse.length).map(verfehlt)]);
+      }
+      default: return aufstellung satisfies never;
+    }
   };
 
   switch (z.phase) {
@@ -504,27 +639,25 @@ export function schritt(s: Stand, z: Zustand, e: Eingabe, dt: number = ZIELSCHIE
       }
       x = begrenze(x, 0, BREITE);
       y = begrenze(y, 0, HOEHE);
-      if (restzeit(s, { ...z, t }) <= 0) {
-        const verfehlt: Schuss = { ziel: z.ziel, art: 'zeit', grund: null, abX: x, abY: y, x, y, abstand: Infinity, ladung: 0, zersprungen: false, wert: 0, t };
-        return naechstes([...z.schuesse, verfehlt]);
-      }
+      if (restzeit(s, { ...z, t }) <= 0) return zeitUm(x, y);
       const gesperrt = z.gesperrt && e.laden;
+      const ziel = zielBeim(s, z, x, y);
       if (z.phase === 'zielen') {
-        if (e.laden && !gesperrt) return neu({ x, y, gesperrt, phase: 'laden', phaseSeit: t, ladung: 0, vollSeit: null });
-        return neu({ x, y, gesperrt });
+        if (e.laden && !gesperrt) return neu({ x, y, ziel, gesperrt, phase: 'laden', phaseSeit: t, ladung: 0, vollSeit: null });
+        return neu({ x, y, ziel, gesperrt });
       }
       // Laden: loslassen schießt
       if (!e.laden) {
-        const schuss = schiesse(s, { ...z, t, x, y });
-        return neu({ x, y, phase: 'flug', phaseSeit: t, schuesse: [...z.schuesse, schuss], ladung: 0, vollSeit: null });
+        const schuss = schiesse(s, { ...z, t, x, y, ziel });
+        return neu({ x, y, ziel: schuss.ziel, phase: 'flug', phaseSeit: t, schuesse: [...z.schuesse, schuss], ladung: 0, vollSeit: null });
       }
       const ladung = Math.min(1, z.ladung + dt / Math.max(0.05, f.aufladezeit));
       const vollSeit = z.vollSeit ?? (ladung >= 1 ? t : null);
       if (vollSeit !== null && t - vollSeit > f.haltezeit) {
         // verpufft: die Ladung ist weg, erst loslassen, dann neu laden
-        return neu({ x, y, phase: 'zielen', phaseSeit: t, ladung: 0, vollSeit: null, gesperrt: true, verpufft: z.verpufft + 1 });
+        return neu({ x, y, ziel, phase: 'zielen', phaseSeit: t, ladung: 0, vollSeit: null, gesperrt: true, verpufft: z.verpufft + 1 });
       }
-      return neu({ x, y, ladung, vollSeit });
+      return neu({ x, y, ziel, ladung, vollSeit });
     }
     case 'flug':
       return t - z.phaseSeit >= flugzeit(s, z.ziel) ? neu({ phase: 'treffer', phaseSeit: t }) : neu({});
@@ -568,9 +701,9 @@ const PROFILE: Readonly<Record<SchuetzenArt, Profil>> = {
   schwach: { vorhalt: 0.25, fehler: 0.45, loslassen: 'sofort', schwelle: 1, verzoegerung: 0.3, bedenkzeit: 2 },
 };
 
-/** Ausschlag des Wackelns (Betrag) zur Zeit t für Ziel i, ohne Haltunruhe, als Anteil des größten. */
-function ausschlag(s: Stand, i: number, t: number): number {
-  const [wx, wy] = wackeln(s.wackeln[i]!, s.aufgabe.fuehrung.zitterTempo, t);
+/** Ausschlag des Wackelns (Betrag) zur Zeit t für Schuss nr, ohne Haltunruhe, als Anteil des größten. */
+function ausschlag(s: Stand, nr: number, t: number): number {
+  const [wx, wy] = wackeln(s.wackeln[nr]!, s.aufgabe.fuehrung.zitterTempo, t);
   return Math.hypot(wx, wy) / 1.45;
 }
 
@@ -601,21 +734,33 @@ export function erzeugeGegnerSchuetze(fuehrung: number, s: Stand, seed: number):
   return schuetzeAusProfil(profil, s, seed);
 }
 
+/** Worauf ein simulierter Schütze zielt: nacheinander das Ziel, das dran ist; stehend das erste offene von links. */
+function schuetzenZiel(s: Stand, z: Zustand): number {
+  const aufstellung = s.aufgabe.aufstellung;
+  switch (aufstellung) {
+    case 'nacheinander': return z.ziel;
+    case 'stehend': return offeneZiele(s, z)[0] ?? z.ziel;
+    default: return aufstellung satisfies never;
+  }
+}
+
 function schuetzeAusProfil(pr: Profil, s: Stand, seed: number): Schuetze {
   const zufall = erzeugeZufall(seed ^ 0x7a11);
   const fehler = s.aufgabe.ziele.map(() => [zufall.gauss() * pr.fehler, zufall.gauss() * pr.fehler] as const);
   const f = s.aufgabe.fuehrung;
-  /** Beim besten Schützen: geplanter Zeitpunkt des Loslassens je Ziel. */
+  /** Beim besten Schützen: geplanter Zeitpunkt des Loslassens je Schuss. */
   const plan = new Map<number, number>();
 
   return (z) => {
     if (z.phase !== 'zielen' && z.phase !== 'laden') return KEINE_EINGABE;
-    const i = z.ziel;
+    // Ziel: nacheinander das, das dran ist; stehend das erste offene von links. Fehler und Wackeln je Schuss.
+    const i = schuetzenZiel(s, z);
+    const nr = schussNr(s, z);
     const l = s.lagen[i]!;
     // Zielpunkt: Mitte, gegen den Versatz zum Einschlag vorgehalten (bei voller Ladung), dazu der eigene Fehler
-    const v = versatz(s, z, 1);
-    const zx = l.x - pr.vorhalt * v.wind + fehler[i]![0] * l.r;
-    const zy = l.y - pr.vorhalt * v.fall + fehler[i]![1] * l.r;
+    const v = versatz(s, { ...z, ziel: i }, 1);
+    const zx = l.x - pr.vorhalt * v.wind + fehler[nr]![0] * l.r;
+    const zy = l.y - pr.vorhalt * v.fall + fehler[nr]![1] * l.r;
     const zielen = { zeigerX: zx, zeigerY: zy, dx: 0, dy: 0, fein: false };
     if (z.phase === 'zielen') {
       const bereit = z.t - z.zielSeit >= f.schwenkzeit + pr.bedenkzeit && !z.gesperrt;
@@ -629,23 +774,23 @@ function schuetzeAusProfil(pr: Profil, s: Stand, seed: number): Schuetze {
       case 'sofort':
         return { ...zielen, laden: seitVoll < Math.min(pr.verzoegerung, spaetestens) };
       case 'ruhig': {
-        const ruhig = ausschlag(s, i, z.t - pr.verzoegerung) <= pr.schwelle;
+        const ruhig = ausschlag(s, nr, z.t - pr.verzoegerung) <= pr.schwelle;
         return { ...zielen, laden: !(ruhig || seitVoll >= spaetestens) };
       }
       case 'bester': {
-        if (!plan.has(i)) {
+        if (!plan.has(nr)) {
           // vorausschauend: der ruhigste Zeitpunkt in der Haltezeit (Unruhe wächst mit der Zeit)
           let bester = z.t, wert = Infinity;
           for (let u = 0; u <= spaetestens; u += ZIELSCHIESSEN_SPIEL.dt) {
-            const w = ausschlag(s, i, z.t + u) * (1 + (ZIELSCHIESSEN_SPIEL.haltUnruhe - 1) * (u / Math.max(0.05, f.haltezeit)));
+            const w = ausschlag(s, nr, z.t + u) * (1 + (ZIELSCHIESSEN_SPIEL.haltUnruhe - 1) * (u / Math.max(0.05, f.haltezeit)));
             if (w < wert) {
               wert = w;
               bester = z.t + u;
             }
           }
-          plan.set(i, bester);
+          plan.set(nr, bester);
         }
-        return { ...zielen, laden: z.t < plan.get(i)! - 1e-9 };
+        return { ...zielen, laden: z.t < plan.get(nr)! - 1e-9 };
       }
     }
   };

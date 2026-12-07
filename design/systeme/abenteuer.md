@@ -92,7 +92,7 @@ Eine Wahl kann eine Probe verlangen: eine kurze Fassung eines vorhandenen Minisp
 
 - **Schwelle:** das Ergebnis eines Bezugsdrachen, dessen Werte alle gleich der Schwierigkeit sind, bei einem sauberen Lauf auf derselben Aufgabe. Die Probe gelingt, wenn das eigene Ergebnis mindestens so gut ist. So entscheiden die Werte mit, und gute Führung gleicht einen schwächeren Drachen aus.
 - **Abwählen („Der Drache schafft es allein“):** ein simulierter Lauf mit der Führungsgüte des Assistenzmodus, wie beim Personal. Vorher sagt eine Einschätzung (leicht, machbar, schwer), wie es allein ausgeht.
-- **Kurze Fassungen (vorläufig):** „Durch die Schlucht“ (Rennen auf den ersten 14 Sekunden einer Bergpass-Strecke) und „Ranken wegbrennen“ (Zielschießen auf drei Weitziele; auf Scheiben träfe fast jeder Drache gleich gut, bei Weitzielen zählt die Reichweite).
+- **Kurze Fassungen (vorläufig):** „Durch die Schlucht“ (Rennen auf den ersten 14 Sekunden einer Bergpass-Strecke) und „Ranken wegbrennen“ (Zielschießen auf drei Weitziele; auf Scheiben träfe fast jeder Drache gleich gut, bei Weitzielen zählt die Reichweite). Seit K3 (2026-12-07) hängen drei große Ranken auf verschiedenen Höhen im Torbogen des Burgkellers (`STEHENDE_ZIELE`), windstill; der Spieler wählt frei, welche er wegbrennt (gewertet wird die getroffene, so viele Schüsse wie Ranken), und die Zeit läuft für die ganze Probe.
 
 ### „Karte lesen“ (vorläufig, abzunehmen)
 

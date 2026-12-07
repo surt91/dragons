@@ -11,7 +11,7 @@
  * - Der **Wind** ist fest je Spiel und Veranstaltung und für alle Starter gleich (Stärke nach Jahreszeit, Richtung,
  *   Böen). Er gehört zur Aufgabe, nicht zum Basiswert.
  * - Die **Aufstellung** sagt, ob die Ziele nacheinander hochklappen (Wettbewerb) oder alle von Anfang an stehen
- *   (Ranken-Probe, `ZielAufstellung`); stehende Ziele reiht `zieleAufstellen` von links nach rechts auf.
+ *   (Ranken-Probe, `ZielAufstellung`, freie Zielwahl); stehende Ziele stellt `zieleAufstellen` nach `STEHENDE_ZIELE` auf.
  *
  * Stellwerte: `ZIELSCHIESSEN` in `daten/wettbewerb.ts`.
  */
@@ -41,6 +41,8 @@ export interface Zielscheibe {
   readonly groesse: number;
   /** Optionale eigene Zielart je Ziel (3-Etappen-Meisterschaft, C10 / ADR 0043); ohne Angabe gilt `aufgabe.bahn`. */
   readonly bahn?: Zielbahn;
+  /** Höhe des Ständers bzw. der Aufhängung über dem Boden (bei Maßstab 1); ohne Angabe die der Zielbahn (`BAHN_REGEL`). */
+  readonly staender?: number;
 }
 
 /** Wie der Drache sich führen lässt, aus seinen Werten (jeweils linear zwischen den Stellwerten für 0 und 100). */
@@ -97,6 +99,9 @@ export function zielfuehrung(werte: Zielwerte, handhabung: Handhabung = KEINE_HA
   };
 }
 
+/** Kein Wind (drinnen, etwa die Ranken-Probe im Burgkeller). */
+export const WINDSTILL: Zielwind = { staerke: 0, richtung: 1, boeen: 0 };
+
 /** Wind am Schießstand einer Veranstaltung: fest je Spiel (Seed) und Veranstaltung, Stärke nach Jahreszeit. */
 export function zielwind(seed: number, v: Pick<Veranstaltung, 'id' | 'woche'>): Zielwind {
   const zufall = festerZufall(seed, `zielwind:${v.id}`);
@@ -147,19 +152,20 @@ export function zielscheiben(seed: number, v: Pick<Veranstaltung, 'id' | 'zielba
 }
 
 /**
- * Ziele für eine Aufstellung: nacheinander wie gezogen; stehend von links nach rechts aufgereiht und gleichmäßig über
- * die Bahn verteilt (`STEHENDE_ZIELE`), damit sich die gleichzeitig stehenden Ziele nicht überdecken. Ein wenig der
- * gezogenen Lage bleibt, die Entfernung bleibt ganz.
+ * Ziele für eine Aufstellung: nacheinander wie gezogen; stehend nach `STEHENDE_ZIELE`: alle in derselben Entfernung und
+ * Größe, von links nach rechts über den Bogen verteilt (ein wenig der gezogenen Lage bleibt) und auf verschiedenen
+ * Höhen, so dass sie zusammen den Durchgang versperren, ohne sich zu überdecken.
  */
 export function zieleAufstellen(ziele: readonly Zielscheibe[], aufstellung: ZielAufstellung): Zielscheibe[] {
   switch (aufstellung) {
     case 'nacheinander': return [...ziele];
     case 'stehend': {
-      const [links, rechts] = STEHENDE_ZIELE.seite;
+      const { seite: [links, rechts], zufall, entfernung, groesse, hoehen } = STEHENDE_ZIELE;
       const n = ziele.length;
       const r = (x: number) => Math.round(x * 1000) / 1000;
       return [...ziele].sort((a, b) => a.seite - b.seite).map((z, i) => ({
-        ...z, seite: r(links + (rechts - links) * (n > 1 ? i / (n - 1) : 0.5) + STEHENDE_ZIELE.zufall * z.seite),
+        ...z, entfernung, groesse, staender: hoehen[i % hoehen.length]!,
+        seite: r(links + (rechts - links) * (n > 1 ? i / (n - 1) : 0.5) + zufall * z.seite),
       }));
     }
     default: return aufstellung satisfies never;

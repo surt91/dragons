@@ -274,14 +274,21 @@ export const MEISTER_SCHEIBE = { entfernung: 0.42, seite: 0, groesse: 1.35 } as 
 
 /**
  * Wie die Ziele eines Zielschießens stehen (C6): `nacheinander` – nur das Ziel, das dran ist, klappt hoch und danach
- * wieder weg (Wettbewerb); `stehend` – alle Ziele stehen von Anfang an im Bild (Ranken-Probe: die Ranken hängen fest am
- * Torbogen), von links nach rechts aufgereiht, damit sie sich nicht überdecken. Reihenfolge (links zuerst), Zeit je Ziel
- * und Wertung sind dieselben; geschossen wird wie sonst auf das Ziel, das dran ist.
+ * wieder weg (Wettbewerb), je Ziel ein Schuss und eine eigene Zeit; `stehend` – alle Ziele stehen von Anfang an im Bild
+ * (Ranken-Probe: große Dornenranken hängen im Torbogen und versperren den Durchgang). Stehende Ziele wählt der Spieler
+ * frei (K3, Auftraggeber 2026-12-07): Jedes noch stehende Ziel ist Ziel, gewertet wird das getroffene; ein Fehlschuss
+ * lässt es stehen. Es gibt so viele Schüsse wie Ziele, und die Zeit läuft für die ganze Probe.
  */
 export type ZielAufstellung = 'nacheinander' | 'stehend';
 
-/** Stehende Ziele: seitliche Lage von ganz links bis ganz rechts (Anteil der Bahnbreite) und wie viel ihrer Zufallslage bleibt. */
-export const STEHENDE_ZIELE = { seite: [-0.72, 0.72] as const, zufall: 0.1 } as const;
+/**
+ * Stehende Ziele (Ranken im Torbogen der Keller-Kulisse, K3): seitliche Lage von links nach rechts (Anteil der
+ * Bahnbreite) und wie viel ihrer Zufallslage bleibt, gemeinsame Entfernung (sie hängen im selben Bogen) und Größe, und
+ * die Höhe der Knospe über dem Boden (bei Maßstab 1) je Platz von links, reihum.
+ */
+export const STEHENDE_ZIELE = {
+  seite: [-1.05, 0.3] as const, zufall: 0.02, entfernung: 0.8, groesse: 1.7, hoehen: [270, 40, 230] as const,
+} as const;
 
 /** Ab dieser Ladung und bis zu diesem Abstand von der Mitte (Zielradien) zerspringt ein Krug, sonst bekommt er einen Sprung. */
 export const KRUG_LADUNG = 0.9;
@@ -613,7 +620,11 @@ export type ProbenKulisse = 'schlucht' | 'ranken' | 'steinkreis' | 'brandung' | 
 /** Welches Minispiel eine Probe kürzt und wie: ein Rennen auf den ersten Sekunden, ein Zielschießen mit wenigen Zielen oder ein Kampf. */
 export type ProbenAufgabeDef =
   | { readonly disziplin: 'rennen'; readonly strecke: Streckenprofil; readonly dauer: number }
-  | { readonly disziplin: 'zielschiessen'; readonly zielbahn: Zielbahn; readonly ziele: number; readonly aufstellung: ZielAufstellung }
+  | {
+    readonly disziplin: 'zielschiessen'; readonly zielbahn: Zielbahn; readonly ziele: number; readonly aufstellung: ZielAufstellung;
+    /** Windstill (drinnen, etwa im Burgkeller) statt des Winds der Jahreszeit. */
+    readonly windstill: boolean;
+  }
   | { readonly disziplin: 'kampf'; readonly art: Kampfart };
 
 /** Disziplinen, in denen es eine kurze Probe gibt (abgeleitet aus `ProbenAufgabeDef`). */
@@ -626,10 +637,10 @@ export type ProbenDisziplin = ProbenAufgabeDef['disziplin'];
  */
 export const PROBEN_KULISSEN = {
   schlucht: { name: 'Durch die Schlucht', aufgabe: { disziplin: 'rennen', strecke: 'bergpass', dauer: 14 }, versuchsErleichterung: true },
-  ranken: { name: 'Ranken wegbrennen', aufgabe: { disziplin: 'zielschiessen', zielbahn: 'weite', ziele: 3, aufstellung: 'stehend' }, versuchsErleichterung: true },
+  ranken: { name: 'Ranken wegbrennen', aufgabe: { disziplin: 'zielschiessen', zielbahn: 'weite', ziele: 3, aufstellung: 'stehend', windstill: true }, versuchsErleichterung: true },
   steinkreis: { name: 'Am Steinkreis bestehen', aufgabe: { disziplin: 'kampf', art: 'ko' }, versuchsErleichterung: true },
   brandung: { name: 'Über die Brandung', aufgabe: { disziplin: 'rennen', strecke: 'sprint', dauer: 12 }, versuchsErleichterung: true },
-  firn: { name: 'Den Firn schmelzen', aufgabe: { disziplin: 'zielschiessen', zielbahn: 'kruege', ziele: 3, aufstellung: 'nacheinander' }, versuchsErleichterung: true },
+  firn: { name: 'Den Firn schmelzen', aufgabe: { disziplin: 'zielschiessen', zielbahn: 'kruege', ziele: 3, aufstellung: 'nacheinander', windstill: false }, versuchsErleichterung: true },
   gruft: { name: 'Vor Grauschwinge bestehen', aufgabe: { disziplin: 'kampf', art: 'ko' }, versuchsErleichterung: false },
 } as const satisfies Readonly<Record<ProbenKulisse, { readonly name: string; readonly aufgabe: ProbenAufgabeDef; readonly versuchsErleichterung: boolean }>>;
 

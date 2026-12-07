@@ -45,7 +45,7 @@ import { aufgabenSeed, alsLeistung, ergebnisBeiP, schiessbezug } from './wettbew
 import {
   basiswert, direktesErgebnis, korridorEinfluesse, rennwert, startFahrwerte, startZielwerte, verschiebung,
 } from './wettbewerb-wertung.ts';
-import { type Zielschiessaufgabe, zieleAufstellen, zielfuehrung, zielscheiben, zielwind } from './zielschiessen.ts';
+import { WINDSTILL, type Zielschiessaufgabe, zieleAufstellen, zielfuehrung, zielscheiben, zielwind } from './zielschiessen.ts';
 import { type Drache, type Rennklasse, type Spielstand, Spielfehler } from './typen.ts';
 
 // ---------------------------------------------------------------- Typen
@@ -245,7 +245,7 @@ function disziplinProbe(stand: Spielstand, lage: ProbenLage, p: Extract<AusflugP
     case 'zielschiessen': {
       const voll = {
         bahn: def.zielbahn, aufstellung: def.aufstellung, ziele: zieleAufstellen(zielscheiben(seed, v).slice(0, def.ziele), def.aufstellung),
-        wind: zielwind(seed, v),
+        wind: def.windstill ? WINDSTILL : zielwind(seed, v),
       };
       const aufgabe: Zielschiessaufgabe = { ...voll, fuehrung: zielfuehrung(startZielwerte(basis, d, stand.woche, o), basis.handhabung) };
       const standSeed = aufgabenSeed(stand.zufall.seed, `${kennung}-schuetze`);

@@ -267,7 +267,7 @@ export {
   turnierStatusImJahr, turnierRangliste,
 } from './kampfturnier.ts';
 export {
-  zielfuehrung, zielwind, zielscheiben, zieleAufstellen, type Zielschiessaufgabe, type Zielfuehrung, type Zielwind, type Zielscheibe,
+  zielfuehrung, zielwind, WINDSTILL, zielscheiben, zieleAufstellen, type Zielschiessaufgabe, type Zielfuehrung, type Zielwind, type Zielscheibe,
 } from './zielschiessen.ts';
 export { archiviereDrachen, verdichteLebensbuch } from './archiv.ts';
 export { titelName, hatTitel, gleicherTitel, goldenerTitel } from './titel.ts';

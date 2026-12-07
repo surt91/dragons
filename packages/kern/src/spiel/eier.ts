@@ -107,9 +107,9 @@ export interface SchierlampenBefund {
   readonly umkehrWahrscheinlichkeit: number;
   /** Wahrscheinlichkeit, dass ein Weibchen schlüpft. */
   readonly weibchenWahrscheinlichkeit: number;
-  /** Vitalität (Schlupfchance ohne Temperatur und Brutpflege). */
+  /** Vitalität (Schlupfchance ohne Temperatur). */
   readonly vitalitaet: number;
-  /** Schlupfchance bei dieser Temperatur, inklusive Brutpflege. */
+  /** Schlupfchance bei dieser Temperatur. */
   readonly schlupfchance: number;
   readonly element: { readonly element: ElementId | null; readonly elemente: readonly ElementId[]; readonly name: string };
 }
@@ -138,7 +138,6 @@ export interface EiInfo {
   readonly brutBeginn: number | null;
   readonly schlupfWoche: number | null;
   readonly bruttemperatur: number | null;
-  readonly brutpflege: number;
   readonly aussehen: EiAussehen;
   /** Nur mit Schierlampe (Geschlecht, Vitalität, Element). */
   readonly schierlampe: SchierlampenBefund | null;
@@ -251,7 +250,6 @@ export function eiInfo(stand: Spielstand, eiId: string): EiInfo {
     brutBeginn: e.brutBeginn,
     schlupfWoche: e.schlupfWoche,
     bruttemperatur: e.bruttemperatur,
-    brutpflege: e.brutpflege,
     aussehen: eiAussehen(e),
     schierlampe: befund,
     geraete,

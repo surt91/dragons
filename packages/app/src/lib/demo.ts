@@ -3,7 +3,7 @@
  * gebaut – mit der Schleife „Plan der Jahreszeit → Weiter → Halt“. Sie werden nie gespeichert.
  *
  * - `start`: neues Spiel (Paar und Ei, Lehrgen), Halt „Jahreszeit“ mit dem Vorschlag für den Plan
- * - `schlupf`: zwei Wochen später (ein Tag Brutpflege am Ei) – der erste Schlüpfling liegt unbenannt im Nest
+ * - `schlupf`: zwei Wochen später – der erste Schlüpfling liegt unbenannt im Nest
  * - `kinderstube`: zwei Wochen nach dem Schlupf – das benannte Jungtier wächst in der Kinderstube auf
  * - `ausgebaut`: gut ein halbes Jahr später – ausgebaute Gebäude, alle Geräte, Personal, Händlerkauf, Festtage mit
  *   Pokalen (je ein Start selbst geführt, die anderen vom Personal), ein neues Gelege (ein Ei im Nest, eines in der

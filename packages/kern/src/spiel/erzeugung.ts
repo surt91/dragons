@@ -10,7 +10,7 @@ import type { Zufall } from '../zufall.ts';
 import { AUFZUCHT, LEBENSPHASEN } from './daten/aufzucht.ts';
 import { IDEALSTANDARD } from './daten/standard.ts';
 import type { SpielArt } from './daten/arten.ts';
-import { BINDUNG, EIGENHEITEN_ZUWEISUNG, ZUWENDUNG } from './daten/drachenleben.ts';
+import { BINDUNG, EIGENHEITEN_ZUWEISUNG } from './daten/drachenleben.ts';
 import { waehleEigenheiten, waehleVorlieben } from './drachenleben.ts';
 import { gleicheEntwicklung, jeDisziplin, reifeZiel } from './grundlagen.ts';
 import {
@@ -145,10 +145,10 @@ export function drachAusIndividuum(art: ArtId, individuum: Individuum, zufall: Z
 
 /**
  * Frisch geschlüpfter Drache aus einem Ei: zunächst unbenannt (Platzhaltername mit Kennzeichen).
- * Brutpflege am Ei hebt Startbindung und Startwerte; die Vorlieben erbt er teilweise von den Eltern.
+ * Die Vorlieben erbt er teilweise von den Eltern.
  */
 export function schluepfling(
-  ei: Pick<Ei, 'id' | 'genom' | 'musterSeed' | 'mutter' | 'vater' | 'artanteile' | 'fruchtbarkeitsFaktor' | 'ausRitual' | 'brutpflege' | 'besonderheit'>,
+  ei: Pick<Ei, 'id' | 'genom' | 'musterSeed' | 'mutter' | 'vater' | 'artanteile' | 'fruchtbarkeitsFaktor' | 'ausRitual' | 'besonderheit'>,
   eltern: { readonly mutter?: Drache; readonly vater?: Drache },
   kennzeichen: string,
   geschlecht: Geschlecht,
@@ -174,10 +174,10 @@ export function schluepfling(
     status: 'stall',
     herkunft: 'zucht',
     zertifikate: [],
-    entwicklung: gleicheEntwicklung(AUFZUCHT.entwicklungBeimSchlupf + ZUWENDUNG.brutpflegeEntwicklung * ei.brutpflege),
+    entwicklung: gleicheEntwicklung(AUFZUCHT.entwicklungBeimSchlupf),
     glanz: 0.4,
     endgroesse: 1,
-    bindung: Math.min(100, BINDUNG.schlupf + BINDUNG.jeBrutpflegeAmEi * ei.brutpflege),
+    bindung: BINDUNG.schlupf,
     stimmung: 'ruhig',
     erschoepfung: 0,
     uebergewicht: 0,
@@ -185,7 +185,7 @@ export function schluepfling(
     erfahrung: jeDisziplin(() => 0),
     eigenheiten: [],
     vorlieben: waehleVorlieben(ph, zufall, eltern),
-    praegung: { zuwendung: ei.brutpflege, abwechslung: 0, futter: {} },
+    praegung: { zuwendung: 0, abwechslung: 0, futter: {} },
     lebensbuch: [{ woche, art: 'schlupf', text: `Als ${geschlecht === 'weiblich' ? 'Weibchen' : 'Männchen'} im Bruthaus geschlüpft.`, bezug: ei.id }],
     planId: null,
     training: 'keins',

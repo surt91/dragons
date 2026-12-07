@@ -3,7 +3,7 @@
   `eiInfo` zeigt: Schale (ohne Gerät lesbar), Schierlampe (Geschlecht, Schlupfchance, Element), Besonderheit,
   Zuchtziele des Standards, Gene je Gerät (Pigmentprisma, Musterlinse, Skelettspiegel), Potenzial (Knochenleuchte) und
   Erbkrankheiten (Blutprobenkasten). Fehlt ein Gerät, nennt die Zeile, welches Gerät den Bereich öffnen würde.
-  Je Ei die Entscheidung: selbst ausbrüten oder an einen Halter geben (im Nest: Brutpflege als besonderer Tag).
+  Je Ei die Entscheidung: selbst ausbrüten oder an einen Halter geben.
   Kein Ei wird verworfen – was nicht zu Hause brütet, schlüpft bei einem Halter (Schlupfbrief).
 -->
 <script lang="ts">

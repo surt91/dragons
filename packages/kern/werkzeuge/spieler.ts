@@ -118,7 +118,7 @@ export interface Handlung {
   readonly gold?: number;
   readonly text?: string;
   readonly start?: StartProtokoll;
-  readonly tag?: 'brutpflege' | 'schauvorbereitung' | 'technik' | 'ausflug';
+  readonly tag?: 'technik' | 'ausflug';
   /** Ausflug: Ausgang einer Probe und ob ein Schatz gehoben wurde. */
   readonly probe?: { readonly art: 'disziplin' | 'karte'; readonly gelungen: boolean };
   readonly schatz?: boolean;
@@ -669,7 +669,7 @@ export function erzeugeSpieler(profil: Spielerprofil, seed: number): Spieler {
       - (zucht ? 0 : (s.drachen[a.drachenId]?.bindung ?? 0) / 50);
     const waehleSelbst = (l: readonly Startaussicht[]) => [...l].sort((a, b) => selbstRang(b) - selbstRang(a))[0]!;
     let selbst = waehleSelbst(liste);
-    // Schauvorbereitung für den selbst geführten Schaustart: ein Tag, zwei bei Meisterschaft oder höherer Liga.
+    // Starten: zuerst der selbst geführte Start, dann die übrigen.
     for (const a of [selbst, ...liste.filter((x) => x !== selbst)]) {
       const aussicht = startaussicht(s, a.veranstaltung.id, a.drachenId);
       if (aussicht.grund !== null || aussicht.einschaetzung === 'chancenlos') continue;

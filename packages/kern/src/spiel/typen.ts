@@ -327,8 +327,6 @@ export interface Ei {
   readonly bruttemperatur: number | null;
   /** Vitalität: Schlupfchance ohne Temperatureinfluss (Kreuzbarkeit · eigenes Genom · Brutpflege der Eltern). */
   readonly vitalitaet: number;
-  /** Einheiten Brutpflege durch den Züchter (nur aus alten Ständen; der besondere Tag ist mit ADR 0037 entfallen, neu 0). */
-  readonly brutpflege: number;
   readonly fruchtbarkeitsFaktor: number;
   /** Aus einer Ritual-Kreuzung (wird an den Schlüpfling weitergegeben, siehe `Drache.ausRitual`). */
   readonly ausRitual?: boolean;

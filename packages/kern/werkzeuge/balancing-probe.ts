@@ -21,8 +21,7 @@
  * Typischer Spieler:
  * - Zuwendung: Zu Beginn jeder Jahreszeit (und wenn ein Platz frei wird, ein Tier schlüpft oder die Phase wechselt)
  *   verteilt er die fünf Schwerpunkte: Spielen mit den Jüngsten, dann Pflegen bzw. selbst Trainieren und Spielen der
- *   Wettbewerbsdrachen. Besondere Tage: Brutpflege für Eier im Nest und Schlüpflinge, Schauvorbereitung am Festtag
- *   für den stärksten Schaudrachen, sonst gegen Ende der Jahreszeit abwechselnd Technik üben (Wettbewerbsdrachen) und
+ *   Wettbewerbsdrachen. Besondere Tage: gegen Ende der Jahreszeit abwechselnd Technik üben (Wettbewerbsdrachen) und
  *   Ausflüge (der Drache mit der geringsten Bindung, reitend, wenn es geht).
  * - Pläne: Erwachsene trainieren ihre stärkere Disziplin, ab Erschöpfung 0,5 eine Woche Pause.
  * - Wettbewerbe (Festtage, ADR 0013/0014): Je Drache sucht er die Veranstaltung des Festtags mit der besten
@@ -139,7 +138,7 @@ function planeZuwendung(s: Spielstand): Spielstand {
   return setzeZuwendung(s, plan);
 }
 
-/** Besondere Tage: Brutpflege, Schauvorbereitung am Festtag, gegen Ende der Jahreszeit Technik und Ausflüge. */
+/** Besondere Tage: gegen Ende der Jahreszeit Technik und Ausflüge. */
 function besondereTageNutzen(s0: Spielstand, z: Zaehler, zufall: ReturnType<typeof erzeugeZufall>): Spielstand {
   let s = s0;
   const zaehle = (art: string) => (z.tage[art] = (z.tage[art] ?? 0) + 1);
@@ -467,7 +466,7 @@ for (let j = 0; j < JAHRE; j++) {
   for (const art of Object.keys(HALTE.rang) as HaltArt[]) {
     console.log(`| Anlass ${art} | ${gruppen.map((g) => jeJahr(g[1], (z) => z.halte[art] ?? 0)).join(' | ')} |`);
   }
-  for (const t of ['brutpflege', 'schauvorbereitung', 'technik', 'ausflug', 'ausflug (geritten)']) {
+  for (const t of ['technik', 'ausflug', 'ausflug (geritten)']) {
     console.log(`| besonderer Tag ${t} | ${gruppen.map((g) => jeJahr(g[1], (z) => z.tage[t] ?? 0)).join(' | ')} |`);
   }
   console.log(`| Briefe | ${gruppen.map((g) => jeJahr(g[1], (z) => z.briefe)).join(' | ')} |`);

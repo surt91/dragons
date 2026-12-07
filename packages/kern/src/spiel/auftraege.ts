@@ -335,7 +335,6 @@ export function erzeugeBelohnungsEi(stand: Spielstand, art: SpielArt, z: Zufall)
     schlupfWoche: null,
     bruttemperatur: null,
     vitalitaet: Math.max(0.75, embryo.zucht.schlupfchance),
-    brutpflege: 0,
     fruchtbarkeitsFaktor: 1,
   };
   s = {

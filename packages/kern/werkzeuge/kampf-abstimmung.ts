@@ -1,6 +1,6 @@
 /**
- * Abstimmung des Bänderkampfs (ADR 0028): Siege der Bezugspiloten unter gleich starken Drachen (Spiegelkämpfe je Art und
- * Ringregel), über Kreuz zwischen den Arten und gegen deutlich stärkere Gegner, dazu Gänge und „beide halten stand“.
+ * Abstimmung des Bänderkampfs (ADR 0028): Siege der Bezugspiloten unter gleich starken Drachen (Spiegelkämpfe je Art),
+ * über Kreuz zwischen den Arten und gegen deutlich stärkere Gegner, dazu Gänge und „beide halten stand“.
  *
  *   node packages/kern/werkzeuge/kampf-abstimmung.ts [--seeds 60] [--fuehrung 0.6] [--kreuz] [--liga]
  *

@@ -587,7 +587,7 @@ function auswerten(laeufe: readonly Lauf[], titel: string): Zusammenfassung {
     const gruppen = [[1], [2], bereich(3, 5), bereich(6, 10), bereich(11, JAHRE)];
     const gruppenWert = (g: number[], fn: (x: Jahr) => number) => (g.length === 0 ? '–' : komma(summe(laeufe, g, fn) / n / g.length));
     for (const a of arten) zeile(`| ${a} | ${gruppen.map((g) => gruppenWert(g, (x) => x.halteNachArt[a] ?? 0)).join(' | ')} |`);
-    for (const t of ['brutpflege', 'schauvorbereitung', 'technik', 'ausflug']) zeile(`| besonderer Tag: ${t} | ${gruppen.map((g) => gruppenWert(g, (x) => x.tage[t] ?? 0)).join(' | ')} |`);
+    for (const t of ['technik', 'ausflug']) zeile(`| besonderer Tag: ${t} | ${gruppen.map((g) => gruppenWert(g, (x) => x.tage[t] ?? 0)).join(' | ')} |`);
     zeile(`| Festtage ohne Start / ohne sinnvolle Möglichkeit (von 8) | ${gruppen.map((g) => `${gruppenWert(g, (x) => x.festtageOhneStart)} / ${gruppenWert(g, (x) => x.festtageOhneMoeglichkeit)}`).join(' | ')} |`);
     zeile(`| Halte nur mit Plan/Training | ${gruppen.map((g) => gruppenWert(g, (x) => x.nurPlanOderTraining)).join(' | ')} |`);
 

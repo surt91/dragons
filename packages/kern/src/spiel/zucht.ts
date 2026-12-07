@@ -59,10 +59,10 @@ export function setzeBruttemperatur(stand: Spielstand, temperatur: number): Spie
   return { ...stand, bruthaus: { temperatur } };
 }
 
-/** Schlupfchance eines Eis bei einer Bruttemperatur: Vitalität · Temperaturfaktor + Brutpflege. */
-export function schlupfchance(ei: Pick<Ei, 'vitalitaet' | 'brutpflege'>, temperatur: number): number {
+/** Schlupfchance eines Eis bei einer Bruttemperatur: Vitalität · Temperaturfaktor. */
+export function schlupfchance(ei: Pick<Ei, 'vitalitaet'>, temperatur: number): number {
   const t = temperatur < BRUT.optimalMin || temperatur > BRUT.optimalMax ? BRUT.temperaturMalus : 1;
-  return Math.min(BRUT.vitalitaetMax, Math.round((ei.vitalitaet * t + 0.03 * ei.brutpflege) * 10000) / 10000);
+  return Math.min(BRUT.vitalitaetMax, Math.round(ei.vitalitaet * t * 10000) / 10000);
 }
 
 // ---------------------------------------------------------------- Gelegegröße
@@ -223,7 +223,7 @@ export function legeEier(stand: Spielstand, mutterId: string, vaterId: string, a
     eier.push({
       id, genom, musterSeed: Math.floor(z.zahl() * 2 ** 31), mutter: m.id, vater: v.id, artanteile,
       gelegt: s.woche, zustand: 'gelagert', brutBeginn: null, schlupfWoche: null, bruttemperatur: null,
-      vitalitaet: vitalitaet(m, v, k, embryo.zucht.schlupfchance, anatominBonus), brutpflege: 0,
+      vitalitaet: vitalitaet(m, v, k, embryo.zucht.schlupfchance, anatominBonus),
       fruchtbarkeitsFaktor: k.nachwuchsFruchtbarkeit,
       ...(k.ritualNoetig ? { ausRitual: true } : {}),
       ...(besonderheit ? { besonderheit } : {}),

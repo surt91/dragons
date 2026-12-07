@@ -53,9 +53,8 @@ export const BINDUNG = {
   mentorJeWoche: 0.5,
   /** Eigenheit „Beschützer“ im Stall: Jungtiere je Woche, vor Phasenfaktor und Dämpfung. */
   beschuetzerJeWoche: 0.5,
-  /** Bindung beim Schlupf und je Einheit Brutpflege am Ei. */
+  /** Bindung beim Schlupf. */
   schlupf: 22,
-  jeBrutpflegeAmEi: 4,
   anhaenglich: 1.5,
   eigensinnig: 0.7,
   /** Eigensinnig ab „Verbunden“: zusätzliche Korridor-Obergrenze. */
@@ -151,9 +150,6 @@ export const ZUWENDUNG = {
   spielenAufdecken: 0.35,
   /** Spielen mit bekannter Lieblingsbeschäftigung bringt mehr Bindung. */
   lieblingsbeschaeftigung: 1.5,
-  /** Brutpflege am Ei: Schlupfchance je Einheit; Startwert der Entwicklung je Einheit. */
-  brutpflegeSchlupf: 0.03,
-  brutpflegeEntwicklung: 0.01,
   /** Zeit im Gestüt: Chance je Woche, dass dem Personal etwas auffällt. */
   beobachtungJeWoche: 0.05,
   /** Lieblingsfutter bzw. Abneigung im Plan fällt schnell auf (Chance je Woche). */

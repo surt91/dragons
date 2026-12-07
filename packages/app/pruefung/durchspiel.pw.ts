@@ -5,7 +5,7 @@
  * - Neues Spiel, kurz: Vorladen ganz durch, Einstieg, Plan bestätigen, zweimal „Weiter“.
  * - Gestüt gründen (ADR 0031) über die Werkstatt, nur mit der Tastatur: Urkunde, Startweg, Werkstatt, Siegel → erste Woche.
  * - Erstes Spieljahr (ein zusammenhängender Ablauf in Schritten): Plan der Jahreszeit (ändern, bestätigen) →
- *   Übersicht (Hover, Statuszeile) → Stall → Schiefertafel → Bruthaus (Brutpflege am Ei) → Ausflug, Technik →
+ *   Übersicht (Hover, Statuszeile) → Stall → Schiefertafel → Bruthaus (Ei ansehen) → Ausflug, Technik →
  *   Standardtafel → „Weiter“ über alle Halte bis ins zweite Jahr: Festtage am Anschlagbrett (je ein selbst geführter
  *   Start – einmal das echte Minispiel im Testmodus, sonst im Assistenzmodus – und einer vom Personal, Ergebnisfenster),
  *   Schlupf mit Namensgebung, Kinderstube, Plan zu jeder Jahreszeit, Rückfrage vor „Weiter“, „Nur eine Woche“,

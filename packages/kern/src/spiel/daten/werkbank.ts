@@ -124,14 +124,12 @@ export const WERKBANK_TEXTE = {
   nichtGebaut: 'Im Labor steht noch keine Werkbank.',
   unbekannt: 'Dieses Rezept gibt es nicht.',
   schonGefertigt: 'Das ist schon gefertigt.',
-  inArbeit: 'An der Werkbank liegt schon etwas in Arbeit.',
   zutatFehlt: 'Dafür fehlt: {zutaten}.',
   zuWenigGeld: 'Dafür reicht das Geld nicht.',
   esseOhneDrache: 'Wähle einen Drachen, der die Esse heizt.',
   esseNichtNoetig: 'Für dieses Rezept braucht es die Esse nicht.',
   ohneOdem: 'Ohne Odem heizt {name} die Esse nicht.',
   fertig: 'An der Werkbank fertig: {stueck}.',
-  inArbeitZeile: 'An der Werkbank in Arbeit: {stueck}, fertig nächste Woche.',
 } as const;
 
 /**

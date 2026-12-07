@@ -1,8 +1,7 @@
 <!--
   Werkbank mit Esse im Labor (design/systeme/abenteuer.md, „Werkbank“; ADR 0025): die Rezepte, deren Ausgangsgegenstand
-  da ist, mit Zutaten (vorhanden oder nicht, woher), Gold, Zeit und – wo es Feuer braucht – der Wahl des Drachen an der
-  Esse. „Fertigen“ fragt einmal nach, weil die Zutaten umgearbeitet werden. Darunter, was in Arbeit und was gefertigt
-  ist. Alles kommt aus dem Kern (`werkbank`, `pruefeFertigen`, `fertige`); ohne Werkbank führt das Fenster zum Ausbau.
+  da ist, mit Zutaten (vorhanden oder nicht, woher), Gold und – wo es Feuer braucht – der Wahl des Drachen an der
+  Esse. „Fertigen“ fragt einmal nach, weil die Zutaten umgearbeitet werden. Darunter, was gefertigt ist. Alles kommt aus dem Kern (`werkbank`, `pruefeFertigen`, `fertige`); ohne Werkbank führt das Fenster zum Ausbau.
 -->
 <script lang="ts">
   import { fertige, pruefeFertigen, werkbank, type RezeptInfo } from '@drachen/kern';
@@ -38,10 +37,7 @@
   {#if !info.gebaut}
     <p data-werkbank="ungebaut">Im Labor steht noch keine Werkbank<Info von="werkbank" />.</p>
   {:else}
-    {#if info.inArbeit}
-      <p class="in-arbeit" data-in-arbeit={info.inArbeit.rezept}><Piktogramm name="uhr" /> In Arbeit: {info.inArbeit.name}, fertig nächste Woche.</p>
-    {/if}
-    {#if offen.length === 0 && !info.inArbeit}
+    {#if offen.length === 0}
       <p class="leise" data-werkbank="leer">Gerade liegt nichts zum Fertigen bereit<Info von="werkbank" />.</p>
     {/if}
     {#each offen as r (r.id)}
@@ -138,9 +134,6 @@
     flex-wrap: wrap;
     gap: var(--a2);
     align-items: center;
-  }
-  .in-arbeit {
-    font-weight: 600;
   }
   .gefertigt {
     display: grid;

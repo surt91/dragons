@@ -948,8 +948,8 @@ export interface Spielstand {
    */
   readonly pinnwand: { readonly gesehen: Readonly<Record<string, string>> };
   /**
-   * Werkbank mit Esse (design/systeme/abenteuer.md, „Werkbank“). Im neuen Spiel ist noch nichts gefertigt und nichts
-   * in Arbeit (`LEERE_WERKBANK`).
+   * Werkbank mit Esse (design/systeme/abenteuer.md, „Werkbank“). Im neuen Spiel ist noch nichts gefertigt
+   * (`LEERE_WERKBANK`).
    */
   readonly werkbank: WerkbankStand;
   /**
@@ -1039,14 +1039,12 @@ export interface Ausflugsstand {
 }
 
 /**
- * Werkbank: Was gefertigt ist (je Rezept, `REZEPTE`; jedes nur einmal) und was gerade in Arbeit ist. Wächst nur mit dem
+ * Werkbank: Was gefertigt ist (je Rezept, `REZEPTE`; jedes nur einmal). Wächst nur mit dem
  * Katalog der Rezepte.
  */
 export interface WerkbankStand {
   /** Je gefertigtem Rezept die Woche und der Drache, der die Esse geheizt hat (fehlt, wenn keine Esse nötig war). */
   readonly gefertigt: Readonly<Record<string, { readonly woche: number; readonly drachenId?: string }>>;
-  /** Ein Rezept, das Zeit braucht: fertig mit dem Wochenwechsel in die Woche `fertig`. */
-  readonly inArbeit?: { readonly rezept: string; readonly fertig: number; readonly drachenId?: string };
 }
 
 /** Ein Drache auf Expedition: wohin, seit wann, wie lange (`EXPEDITIONEN`). */

@@ -13,7 +13,6 @@ function loeseBannstuecke(stand: Spielstand, dracheId: string, anzahl: number): 
   let s = stand;
   for (const rezept of rezepte.slice(0, anzahl)) {
     s = fertige(s, rezept, dracheId).stand;
-    if (s.werkbank.inArbeit) s = beendeWoche(s).stand;
   }
   return s;
 }

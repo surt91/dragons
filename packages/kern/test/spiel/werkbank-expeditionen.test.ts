@@ -68,22 +68,16 @@ describe('Werkbank', () => {
     expect(pruefeFertigen(mitLinse, 'fernrohr')).toMatch(/Messingrohr/);
   });
 
-  it('Rezept ohne Esse: Zutaten weg, direkt gefertigt; jedes Rezept nur einmal; alte inArbeit-Stände laufen weiter', () => {
+  it('Rezept ohne Esse: Zutaten weg, direkt gefertigt; jedes Rezept nur einmal', () => {
     const { s } = werkstatt();
     const x = mitGegenstaenden(s, 'glaslinse', 'messingrohr');
     expect(pruefeFertigen(x, 'fernrohr', 'T1')).toMatch(/Esse nicht/);
     const r = fertige(x, 'fernrohr');
     expect(r.stand.ausfluege.gegenstaende).not.toContain('glaslinse');
     expect(r.stand.ausfluege.gegenstaende).toContain('fernrohr');
-    expect(werkbank(r.stand).inArbeit).toBeNull();
     expect(werkbank(r.stand).rezepte[0]).toMatchObject({ id: 'fernrohr', zustand: 'gefertigt', gefertigt: { woche: r.stand.woche } });
     expect(pruefeFertigen(mitGegenstaenden(r.stand, 'glaslinse', 'messingrohr'), 'fernrohr')).toMatch(/schon gefertigt/);
     expect(ausruestung(r.stand).find((g) => g.id === 'fernrohr')).toMatchObject({ herkunft: 'werkbank', preis: null });
-    // Alte Spielstände mit inArbeit werden im nächsten Wochenwechsel noch sauber abgeschlossen.
-    const altInArbeit: Spielstand = { ...s, werkbank: { gefertigt: {}, inArbeit: { rezept: 'fernrohr', fertig: s.woche + 1 } } };
-    expect(pruefeFertigen(mitGegenstaenden(altInArbeit, 'bruchschluessel'), 'schluessel', 'T1')).toMatch(/in Arbeit/);
-    const danach = naechsteWoche(altInArbeit).stand;
-    expect(danach.ausfluege.gegenstaende).toContain('fernrohr');
   });
 
   it('die Esse heizt jeder Drache mit Odem sofort; der Granatring kommt in die Vitrine, das Gold ist bezahlt', () => {
@@ -110,7 +104,6 @@ describe('Werkbank', () => {
     const x = mitGegenstaenden(m.stand, 'rohgranat', 'bruchschluessel');
     expect(werkbank(x).rezepte.find((r) => r.id === 'schluessel')!.esseDrachen.find((d) => d.drachenId === m.id)).toMatchObject({ grund: null });
     const r = fertige(x, 'schluessel', m.id);
-    expect(werkbank(r.stand).inArbeit).toBeNull();
     expect(r.stand.ausfluege.gegenstaende).toContain('ruinenschluessel');
     const ring = fertige(r.stand, 'ring', m.id).stand;
     expect(ring.trophaeenzimmer.fundstuecke.map((f) => f.id)).toContain('granatring');

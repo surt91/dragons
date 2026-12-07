@@ -142,7 +142,7 @@ function aufbauenLabor(k: RaumKontext, v: Variante): Szene {
   if (wb.stufe >= 1) {
     const w = werkbank(s);
     const bereit = w.rezepte.filter((r) => r.zustand === 'offen' && r.grund === null).length;
-    const zustand = w.inArbeit ? `${w.inArbeit.name} in Arbeit` : bereit > 0 ? `${anzahl(bereit, 'Rezept', 'Rezepte')} bereit` : 'nichts bereit';
+    const zustand = bereit > 0 ? `${anzahl(bereit, 'Rezept', 'Rezepte')} bereit` : 'nichts bereit';
     const laborStufe = Math.min(3, Math.max(1, gebaeudeStufe(s, 'labor')));
     const wbBild = gibtBild(`labor/werkbank-${laborStufe}`) ? `labor/werkbank-${laborStufe}` : 'labor/werkbank';
     const istInSitu = wbBild !== 'labor/werkbank';

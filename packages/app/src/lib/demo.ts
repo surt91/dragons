@@ -646,7 +646,6 @@ function trophaeenzimmerDemo(): Demo {
   s = {
     ...s,
     werkbank: {
-      ...(s.werkbank.inArbeit ? { inArbeit: s.werkbank.inArbeit } : {}),
       gefertigt: {
         ...s.werkbank.gefertigt,
         glockenKloeppel: geloestEintrag,
@@ -779,8 +778,6 @@ function expeditionDemo(): Demo {
   const schluessel = werkbank(s).rezepte.find((r) => r.id === 'schluessel');
   const esse = schluessel?.esseDrachen.find((d) => d.grund === null)?.drachenId;
   if (esse) s = versuche(s, (x) => fertige(x, 'schluessel', esse).stand);
-  // mit schwachem Odem ist der Schlüssel erst nächste Woche fertig
-  if (werkbank(s).inArbeit) ({ stand: s, bericht } = woche(s));
   // Der Schlüssel öffnet die eiserne Truhe in den Ruinen: Messingrohr und das Gerücht vom Himmelsgletscher
   ({ stand: s, bericht } = ausflugMit(s, a.id, 'ruinen'));
   // Das vierblättrige Kleeblatt für A (nachgetragen ist nur die Szene: „Die Lichtung mit den Pilzen“ gewählt statt erwürfelt)

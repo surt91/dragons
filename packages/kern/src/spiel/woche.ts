@@ -46,7 +46,6 @@ import { heileBlessuren } from './blessur.ts';
 import { expeditionenImWochenwechsel } from './expedition.ts';
 import { auftraegeImWochenwechsel } from './auftraege.ts';
 import { einsatzGrund, istUnterwegs } from './unterwegs.ts';
-import { werkbankImWochenwechsel } from './werkbank.ts';
 import { gedenktafelBeimAbschied } from './trophaeenzimmer.ts';
 import { halterBriefe, zuchtbuchGebuehr } from './zuchtbuch.ts';
 import { DISZIPLINEN, type Disziplin, type Drache, type Ereignis, type Finanzen, type FutterId, type Lebensphase, type Plan, type Spielstand, Spielfehler, type Wochenbericht } from './typen.ts';
@@ -391,10 +390,7 @@ export function beendeWoche(stand: Spielstand): { stand: Spielstand; bericht: Wo
   s = heilung.stand;
   ereignisse.push(...heilung.ereignisse);
 
-  // Werkbank (was bis zur nächsten Woche in Arbeit lag) und Expeditionen (Brief von unterwegs, Rückkehr).
-  const werkstueck = werkbankImWochenwechsel(s);
-  s = werkstueck.stand;
-  ereignisse.push(...werkstueck.ereignisse);
+  // Expeditionen (Brief von unterwegs, Rückkehr).
   const expedition = expeditionenImWochenwechsel(s);
   s = expedition.stand;
   ereignisse.push(...expedition.ereignisse);

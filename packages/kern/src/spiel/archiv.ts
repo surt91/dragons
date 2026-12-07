@@ -112,7 +112,6 @@ function benoetigteDrachen(stand: Spielstand): Set<string> {
   }
   if (stand.werkbank) {
     for (const g of Object.values(stand.werkbank.gefertigt)) merke(g.drachenId);
-    merke(stand.werkbank.inArbeit?.drachenId);
   }
   if (stand.expeditionen) {
     for (const l of stand.expeditionen.unterwegs) merke(l.drachenId);

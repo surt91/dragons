@@ -305,7 +305,7 @@ Daten: `ABENTEUER` (`daten/abenteuerketten.ts`, je Abenteuer eine Datei in `date
 
 [Entwurf](../../../../design/systeme/abenteuer.md#gebaut-in-teil-3-werkbank-und-expeditionen). Daten: `REZEPTE`, `WERKBANK_TEXTE`, `WERKBANK_SZENEN` (`daten/werkbank.ts`), `EXPEDITIONEN`, `EXPEDITION`, `EXPEDITION_TEXTE` (`daten/expeditionen.ts`); das Gebäude `werkbank` in `GEBAEUDE` (Voraussetzung `braucht`: Labor-Stufe 2).
 
-- **Rezept = Tabelleneintrag:** Zutaten (die erste ist der Ausgangsgegenstand; alle werden umgearbeitet), Gold, `esse` (ein Drache mit Odem heizt; ohne Odem: nicht), Ergebnis Gegenstand (`herkunft: werkbank`), Fundstück für die Vitrine oder Bannstück (die beiden nur mit Esse, im Typ erzwungen). Jedes einmal; sichtbar mit dem Ausgangsgegenstand. Gefertigt wird sofort (ADR 0037); `werkbankImWochenwechsel` stellt nur noch ein Rezept fertig, das ein alter Spielstand in Arbeit hatte.
+- **Rezept = Tabelleneintrag:** Zutaten (die erste ist der Ausgangsgegenstand; alle werden umgearbeitet), Gold, `esse` (ein Drache mit Odem heizt; ohne Odem: nicht), Ergebnis Gegenstand (`herkunft: werkbank`), Fundstück für die Vitrine oder Bannstück (die beiden nur mit Esse, im Typ erzwungen). Jedes einmal; sichtbar mit dem Ausgangsgegenstand. Gefertigt wird sofort (ADR 0037).
 - **Expedition = Tabelleneintrag:** Region, Kette `bekannt` (Ausflugs-Voraussetzungen), `braucht`, `reiten`, `wochen`, `kosten`, `probe` (Werte, Wesenszüge, Schwierigkeit), Briefe, Erfolg (Gegenstände, Gerücht, besonderes Fundstück). Gelungen = abgeschlossen. Je Expedition ein Drache, mehrere zugleich.
 - **Abwesenheit** (`unterwegs.ts`): `abwesenheitsGrund(stand, id)` fragen alle Prüfungen, an denen ein Drache handelt (Start, Verpaarung, Ausflug, Schwerpunkt, Technik, Übungslauf, Lehrauftrag, Verkauf, Vermittlung, Ruhestand); der Wochenlauf trainiert ihn nicht; seine Schwerpunkte werden beim Aufbruch frei; Hofbegleiter ist er nicht. Wer eine neue solche Stelle baut, fragt hier. Daneben steht die **Schonung** nach einer Blessur (`schonungsGrund`): Körperliche Einsätze (Start, Übungslauf, Expedition, körperliche Ausflugs-Proben) fragen `einsatzGrund`, das beide bündelt; Training fragt `schonungsGrund`.
 - **Wochenlauf** (`expeditionenImWochenwechsel`): zur Halbzeit (aufgerundet) Brief `unterwegs`; nach der Dauer die Rückkehr: Ausgang und Güte aus `festerZufall(seed, 'expedition:<id>:<versuch>')` gegen die Chance (`EXPEDITION`), Bindung, Erschöpfung, Lebensbuch, Funde, bei glänzendem Ausgang die Zugabe (`glanz`), ein Wildfang (`erfolg.wildfang`), Brief `rueckkehr` mit Ausgang und „woran es lag“, Halt `rueckkehr` (`zeit.ts`). Hat der Drache das Gestüt verlassen, endet die Expedition ohne Ergebnis.
@@ -316,7 +316,7 @@ Daten: `ABENTEUER` (`daten/abenteuerketten.ts`, je Abenteuer eine Datei in `date
 
 | Funktion | Zweck | Prüfung |
 |---|---|---|
-| `werkbank(stand)` | `{ gebaut, rezepte, inArbeit }`; Rezept `RezeptInfo` mit `zustand` (offen/inArbeit/gefertigt), `zutaten` (`vorhanden`, `woher`), `gold`, `wochen`, `esse`, `esseDrachen` (je Drache `grund`), `ergebnis`, `grund`, `gefertigt` | |
+| `werkbank(stand)` | `{ gebaut, rezepte }`; Rezept `RezeptInfo` mit `zustand` (offen/gefertigt), `zutaten` (`vorhanden`, `woher`), `gold`, `esse`, `esseDrachen` (je Drache `grund`), `ergebnis`, `grund`, `gefertigt` | |
 | `fertige(stand, rezeptId, drachenId?)` | fertigt (mit dem Drachen an der Esse); `{ stand, text, zeilen }` | `pruefeFertigen` |
 | `expeditionen(stand)` | bekannte Expeditionen: `zustand` (bekannt/versucht/gelungen), `braucht` (`vorhanden`, `werkbank`), `wochen`, `kosten`, `versuche`, `erlebt`, `unterwegs`, `grund` | |
 | `expeditionsPlanung(stand, id, wochen?)` | je eigenem Drachen im Stall `grund`, `einschaetzung` (leicht/machbar/schwer), `hilft`; dazu `werte`, `wesen` in Worten | wirft bei Unbekanntem |
@@ -324,7 +324,7 @@ Daten: `ABENTEUER` (`daten/abenteuerketten.ts`, je Abenteuer eine Datei in `date
 | `unterwegs(stand)`, `istUnterwegs`, `abwesenheitsGrund`, `expeditionDes` | wer wohin bis wann (`zurueckText`, `halbzeit`) | |
 | `pruefeVerkauf(stand, id)` | Verkauf an den Händler: eigen, nicht genannt, nicht unterwegs | |
 
-**Spielstand:** kein Versionssprung; `stand.werkbank` (`gefertigt` je Rezept, `inArbeit`) und `stand.expeditionen` (`unterwegs`, `erlebt` je Expedition) wachsen nur mit den Katalogen; neue Aufzählungswerte (Gebäude `werkbank`, Gegenstände, Gerüchte, Fundstück `gletscherkristall`, Brief- `unterwegs`/`rueckkehr`, Halt- `rueckkehr`, Ereignis- `expedition`/`werkbank`, Lebensbuch-Arten `expedition`/`werkbank`).
+**Spielstand:** kein Versionssprung; `stand.werkbank` (`gefertigt` je Rezept) und `stand.expeditionen` (`unterwegs`, `erlebt` je Expedition) wachsen nur mit den Katalogen; neue Aufzählungswerte (Gebäude `werkbank`, Gegenstände, Gerüchte, Fundstück `gletscherkristall`, Brief- `unterwegs`/`rueckkehr`, Halt- `rueckkehr`, Ereignis- `expedition`/`werkbank`, Lebensbuch-Arten `expedition`/`werkbank`).
 
 ## Bindungsmomente (ADR 0013)
 

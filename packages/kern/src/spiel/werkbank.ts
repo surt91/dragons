@@ -1,14 +1,13 @@
 /**
  * Werkbank mit Esse im Labor (design/systeme/abenteuer.md, „Werkbank“; ADR 0025). Ablauf für die App:
- *   1. `werkbank(stand)` – gebaut?, die sichtbaren Rezepte mit Zutaten (vorhanden oder nicht, woher), was in Arbeit
- *      und was gefertigt ist, je Rezept die Drachen, die die Esse heizen können
+ *   1. `werkbank(stand)` – gebaut?, die sichtbaren Rezepte mit Zutaten (vorhanden oder nicht, woher), was gefertigt
+ *      ist, je Rezept die Drachen, die die Esse heizen können
  *   2. `fertige(stand, rezeptId, drachenId?)` – mit dem Drachen an der Esse, falls das Rezept sie braucht
  *
  * - Gebaut wird die Werkbank wie ein Gebäude (`GEBAEUDE.werkbank`, ab der Werkstatt im Labor).
  * - Ein Rezept ist sichtbar, sobald sein Ausgangsgegenstand da ist, und bleibt als „gefertigt“ stehen. Die Zutaten
  *   werden umgearbeitet und verschwinden aus der Ausrüstung; das Gold zahlt das Gestüt beim Beginnen.
- * - Gefertigt wird sofort (ADR 0037). Nur ein Rezept, das ein alter Spielstand noch in Arbeit hatte, wird im nächsten
- *   Wochenwechsel fertig (`werkbankImWochenwechsel`); solange geht an der Werkbank nichts anderes.
+ * - Gefertigt wird sofort (ADR 0037).
  * - Ergebnis ist ein Gegenstand des Gestüts, ein Fundstück für die Vitrine oder ein gelöstes Bannstück, nie ein
  *   Leistungsbonus.
  */
@@ -22,7 +21,7 @@ import { preisNachGrad, stellwerte } from './stellwerte.ts';
 import { abwesenheitsGrund } from './unterwegs.ts';
 import { type Ereignis, type Spielstand, Spielfehler, type WerkbankStand } from './typen.ts';
 
-/** Werkbank eines neuen Spiels: nichts gefertigt, nichts in Arbeit. */
+/** Werkbank eines neuen Spiels: nichts gefertigt. */
 export const LEERE_WERKBANK: WerkbankStand = { gefertigt: {} };
 
 function werkbankVon(stand: Spielstand): WerkbankStand {
@@ -78,7 +77,7 @@ export interface EsseDrache {
   readonly grund: string | null;
 }
 
-export type RezeptZustand = 'offen' | 'inArbeit' | 'gefertigt';
+export type RezeptZustand = 'offen' | 'gefertigt';
 
 export interface RezeptInfo {
   readonly id: RezeptId;
@@ -101,10 +100,8 @@ export interface RezeptInfo {
 
 export interface WerkbankInfo {
   readonly gebaut: boolean;
-  /** Sichtbare Rezepte: offene zuerst, dann in Arbeit, dann gefertigte. */
+  /** Sichtbare Rezepte: offene zuerst, dann gefertigte. */
   readonly rezepte: readonly RezeptInfo[];
-  /** Was gerade in Arbeit ist (fertig nächste Woche), sonst `null`. */
-  readonly inArbeit: { readonly rezept: RezeptId; readonly name: string; readonly fertig: number } | null;
 }
 
 function istRezept(id: string): id is RezeptId {
@@ -121,13 +118,12 @@ function esseGrund(stand: Spielstand, def: RezeptDef, drachenId: string): string
   return null;
 }
 
-/** Was vor der Wahl des Drachen fehlt (Werkbank, schon gefertigt, in Arbeit, Zutaten, Gold). */
+/** Was vor der Wahl des Drachen fehlt (Werkbank, schon gefertigt, Zutaten, Gold). */
 function grundOhneDrache(stand: Spielstand, id: RezeptId): string | null {
   const def: RezeptDef = REZEPTE[id];
   const w = werkbankVon(stand);
   if (!werkbankGebaut(stand)) return WERKBANK_TEXTE.nichtGebaut;
   if (w.gefertigt[id]) return WERKBANK_TEXTE.schonGefertigt;
-  if (w.inArbeit) return WERKBANK_TEXTE.inArbeit;
   const fehlt = def.zutaten.filter((g) => !stand.ausfluege.gegenstaende.includes(g)).map((g) => GEGENSTAENDE[g].name);
   if (fehlt.length > 0) return fuelleText(WERKBANK_TEXTE.zutatFehlt, null, { zutaten: fehlt.join(', ') });
   if (stand.gestuet.geld < goldVon(stand, def)) return WERKBANK_TEXTE.zuWenigGeld;
@@ -169,8 +165,7 @@ function stelleFertig(stand: Spielstand, id: RezeptId, drachenId: string | undef
     default: e satisfies never;
   }
   const w = werkbankVon(s);
-  const { inArbeit: _, ...ohne } = w;
-  s = { ...s, werkbank: { ...ohne, gefertigt: { ...w.gefertigt, [id]: { woche: s.woche, ...(drachenId ? { drachenId } : {}) } } } };
+  s = { ...s, werkbank: { ...w, gefertigt: { ...w.gefertigt, [id]: { woche: s.woche, ...(drachenId ? { drachenId } : {}) } } } };
   return { stand: s, ereignis: { art: 'werkbank', text: fuelleText(WERKBANK_TEXTE.fertig, null, { stueck: ergebnisName(e) }), ...(drachenId ? { drachenId } : {}) } };
 }
 
@@ -195,25 +190,17 @@ export function fertige(stand: Spielstand, rezeptId: string, drachenId?: string)
   return { stand: mitZeitraumEreignis(r.stand, r.ereignis), text: fuelleText(def.fertigText, d ?? null), zeilen: [...zeilen, r.ereignis.text] };
 }
 
-/** Im Wochenwechsel (neue Woche schon gezählt): Was in Arbeit lag, ist fertig. */
-export function werkbankImWochenwechsel(stand: Spielstand): { stand: Spielstand; ereignisse: Ereignis[] } {
-  const a = werkbankVon(stand).inArbeit;
-  if (!a || a.fertig > stand.woche || !istRezept(a.rezept)) return { stand, ereignisse: [] };
-  const r = stelleFertig(stand, a.rezept, a.drachenId);
-  return { stand: r.stand, ereignisse: [r.ereignis] };
-}
-
-const ZUSTAND_RANG: Readonly<Record<RezeptZustand, number>> = { offen: 0, inArbeit: 1, gefertigt: 2 };
+const ZUSTAND_RANG: Readonly<Record<RezeptZustand, number>> = { offen: 0, gefertigt: 1 };
 
 /** Die Werkbank für das Fenster: sichtbare Rezepte mit Zutaten, Esse, Gründen und Gefertigtem. */
 export function werkbank(stand: Spielstand): WerkbankInfo {
   const w = werkbankVon(stand);
-  const sichtbar = REZEPT_IDS.filter((id) => w.gefertigt[id] || w.inArbeit?.rezept === id || stand.ausfluege.gegenstaende.includes(REZEPTE[id].zutaten[0]));
+  const sichtbar = REZEPT_IDS.filter((id) => w.gefertigt[id] || stand.ausfluege.gegenstaende.includes(REZEPTE[id].zutaten[0]));
   const kandidaten = eigeneDrachen(stand).filter((d) => d.status === 'stall' || d.status === 'ruhestand');
   const rezepte = sichtbar.map((id): RezeptInfo => {
     const def: RezeptDef = REZEPTE[id];
     const fertig = w.gefertigt[id];
-    const zustand: RezeptZustand = fertig ? 'gefertigt' : w.inArbeit?.rezept === id ? 'inArbeit' : 'offen';
+    const zustand: RezeptZustand = fertig ? 'gefertigt' : 'offen';
     return {
       id, name: def.name, text: def.text, zustand,
       zutaten: def.zutaten.map((g) => ({ id: g, name: GEGENSTAENDE[g].name, vorhanden: zustand !== 'offen' || stand.ausfluege.gegenstaende.includes(g), woher: woher(g) })),
@@ -226,11 +213,7 @@ export function werkbank(stand: Spielstand): WerkbankInfo {
       gefertigt: fertig ? { woche: fertig.woche, drachenId: fertig.drachenId ?? null, drache: fertig.drachenId ? stand.drachen[fertig.drachenId]?.rufname ?? null : null } : null,
     };
   }).sort((a, b) => ZUSTAND_RANG[a.zustand] - ZUSTAND_RANG[b.zustand]);
-  const a = w.inArbeit;
-  return {
-    gebaut: werkbankGebaut(stand), rezepte,
-    inArbeit: a && istRezept(a.rezept) ? { rezept: a.rezept, name: ergebnisName(REZEPTE[a.rezept].ergebnis), fertig: a.fertig } : null,
-  };
+  return { gebaut: werkbankGebaut(stand), rezepte };
 }
 
 /** Der Gegenstand, den ein Rezept ergibt, oder `null` (Vitrinenschmuck / Bannstück). */

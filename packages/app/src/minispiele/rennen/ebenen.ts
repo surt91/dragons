@@ -47,6 +47,16 @@ const FESTTAG_BODEN: EbenenSatz = {
 
 export const FESTTAG_EBENEN = { flug: FESTTAG_FLUG, boden: FESTTAG_BODEN } as const satisfies Readonly<Record<Rennklasse, EbenenSatz>>;
 
+/** Kristallspalte (P8a): Tiefe mit hellem Lichtband, ferne Eisrippen, Felsdecke mit Zapfen, naher Eisgrund. */
+export const KRISTALLSPALTE: EbenenSatz = {
+  ebenen: [
+    { bild: 'minispiele/spalte-tiefe', faktor: 0.05, y: 0, b: 960, h: 540 },
+    { bild: 'minispiele/spalte-rippen-fern', faktor: 0.2, y: 300, b: 1280, h: 251 },
+    { bild: 'minispiele/spalte-decke', faktor: 0.45, y: 0, b: 1100, h: 154 },
+    { bild: 'minispiele/spalte-grund-nah', faktor: 0.85, y: 460, b: 1280, h: 80, vorne: true },
+  ],
+};
+
 /** Die Bilder eines Satzes; `null`, solange eines noch lädt (dann zeichnet das Rennen seinen Rückfall). */
 export function ebenenBilder(satz: EbenenSatz, laden: (id: BildId) => HTMLImageElement | null): readonly HTMLImageElement[] | null {
   const bilder = satz.ebenen.map((e) => laden(e.bild));

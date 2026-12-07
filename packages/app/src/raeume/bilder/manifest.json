@@ -5062,14 +5062,6 @@
     "quelle": "Nano Banana: v1.0-abrundung",
     "vorladen": "bedarf"
   },
-  "minispiele/kulisse-probe-kristallspalte": {
-    "datei": "minispiele/kulisse-probe-kristallspalte.webp",
-    "art": "hintergrund",
-    "breite": 1920,
-    "hoehe": 1080,
-    "quelle": "werkzeuge/raeume: papier/kulisse-probe-kristallspalte-v1-s3",
-    "vorladen": "bedarf"
-  },
   "minispiele/kulisse-probe-laterne": {
     "datei": "minispiele/kulisse-probe-laterne.webp",
     "art": "hintergrund",
@@ -5148,6 +5140,74 @@
     "breite": 1920,
     "hoehe": 1080,
     "quelle": "Nano Banana: v1.0-abrundung",
+    "vorladen": "bedarf"
+  },
+  "minispiele/spalte-decke": {
+    "datei": "minispiele/spalte-decke.webp",
+    "art": "sprite",
+    "breite": 1920,
+    "hoehe": 268,
+    "quelle": "werkzeuge/raeume/boden_parallax.py: spalte-decke s101/s111 (nahtlos kachelbar)",
+    "vorladen": "bedarf",
+    "fuss": [
+      0.5,
+      1.0
+    ],
+    "stand": [
+      0.0,
+      1.0
+    ],
+    "schwerpunkt": [
+      0.5,
+      0.6
+    ]
+  },
+  "minispiele/spalte-grund-nah": {
+    "datei": "minispiele/spalte-grund-nah.webp",
+    "art": "sprite",
+    "breite": 1920,
+    "hoehe": 120,
+    "quelle": "werkzeuge/raeume/boden_parallax.py: spalte-grund-nah s102/s112 (nahtlos kachelbar)",
+    "vorladen": "bedarf",
+    "fuss": [
+      0.5,
+      1.0
+    ],
+    "stand": [
+      0.0,
+      1.0
+    ],
+    "schwerpunkt": [
+      0.5,
+      0.6
+    ]
+  },
+  "minispiele/spalte-rippen-fern": {
+    "datei": "minispiele/spalte-rippen-fern.webp",
+    "art": "sprite",
+    "breite": 1920,
+    "hoehe": 376,
+    "quelle": "werkzeuge/raeume/boden_parallax.py: spalte-rippen-fern s103/s113 (nahtlos kachelbar)",
+    "vorladen": "bedarf",
+    "fuss": [
+      0.5,
+      1.0
+    ],
+    "stand": [
+      0.0,
+      1.0
+    ],
+    "schwerpunkt": [
+      0.5,
+      0.6
+    ]
+  },
+  "minispiele/spalte-tiefe": {
+    "datei": "minispiele/spalte-tiefe.webp",
+    "art": "hintergrund",
+    "breite": 1280,
+    "hoehe": 720,
+    "quelle": "werkzeuge/raeume/boden_parallax.py: spalte-tiefe s102/s112 (nahtlos kachelbar)",
     "vorladen": "bedarf"
   },
   "portraets/anatomin": {

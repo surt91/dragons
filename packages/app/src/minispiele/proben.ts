@@ -7,13 +7,14 @@
 import type { ProbenDisziplin, ProbenErgebnis, ProbenKulisse, Rennklasse } from '@drachen/kern';
 import type { InfoSchluessel } from '../lib/katalog.ts';
 import type { BildId } from '../raeume/typen.ts';
-import { type EbenenSatz, FESTTAG_EBENEN } from './rennen/ebenen.ts';
+import { type EbenenSatz, FESTTAG_EBENEN, KRISTALLSPALTE } from './rennen/ebenen.ts';
 import { STAND_AUSSTATTUNG, type ZielAusstattung, type ZielGestalt } from './zielschiessen/kulisse.ts';
 
 export interface ProbenAnsicht {
   /** Vermerk im Spiel, solange die eigene Kulisse fehlt (`null`, sobald sie gezeichnet ist). */
   readonly platzhalter: string | null;
-  /** Gemalte 16:9-Kulisse im Manifest (`null`, solange das Spiel seinen eigenen Hintergrund nutzt). */
+  /** Gemalte 16:9-Kulisse im Manifest (`null`, solange das Spiel seinen eigenen Hintergrund nutzt oder die Renn-Probe
+   *  eine Parallax-Strecke hat, `PROBEN_STRECKE`). */
   readonly bild: BildId | null;
   /** Wie die Ziele eines Zielschießens aussehen (für Rennen und Kampf ohne Bedeutung: `bahn`). */
   readonly ziele: ZielGestalt;
@@ -29,7 +30,7 @@ const OHNE_STAND: ZielAusstattung = { wimpel: false, wind: false, bruestung: fal
 
 export const PROBEN_ANSICHT: Readonly<Record<ProbenKulisse, ProbenAnsicht>> = {
   schlucht: { platzhalter: null, bild: 'minispiele/kulisse-probe-schlucht', ziele: 'bahn', ausstattung: DRAUSSEN },
-  kristallspalte: { platzhalter: null, bild: 'minispiele/kulisse-probe-kristallspalte', ziele: 'bahn', ausstattung: DRAUSSEN },
+  kristallspalte: { platzhalter: null, bild: null, ziele: 'bahn', ausstattung: DRAUSSEN },
   windscharte: { platzhalter: null, bild: 'minispiele/kulisse-probe-windscharte', ziele: 'bahn', ausstattung: DRAUSSEN },
   nebelschlucht: { platzhalter: null, bild: 'minispiele/kulisse-probe-nebelschlucht', ziele: 'bahn', ausstattung: DRAUSSEN },
   ranken: { platzhalter: null, bild: 'minispiele/kulisse-probe-ranken', ziele: 'ranke', ausstattung: OHNE_STAND },
@@ -47,7 +48,7 @@ export const PROBEN_ANSICHT: Readonly<Record<ProbenKulisse, ProbenAnsicht>> = {
  */
 export const PROBEN_STRECKE = {
   schlucht: null,
-  kristallspalte: null,
+  kristallspalte: KRISTALLSPALTE,
   windscharte: null,
   nebelschlucht: null,
   ranken: null,

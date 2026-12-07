@@ -170,6 +170,7 @@ export const FENSTER: Eintrag[] = [
   ['59n-probe-schlucht-6s', '?demo=proben&ausflug=D3:wolkenkamm#/box/D3?fenster=probe:0&test=gut&halt=6', [1600, 900], { gross: false, minispiel: true }],
   // Kulisse je Ort (P2): Kristallspalte (Handschuh), Windscharte (Horn); dieselbe Aufgabe wie die Klamm
   ['59n4-probe-kristallspalte-6s', '?demo=proben&ausflug=D3:bergsee:handschuh-spalte#/box/D3?fenster=probe:0&test=gut&halt=6', [1600, 900], { gross: false, minispiel: true }],
+  ['59n4b-probe-kristallspalte-11s', '?demo=proben&ausflug=D3:bergsee:handschuh-spalte#/box/D3?fenster=probe:0&test=gut&halt=11', [1600, 900], { gross: false, minispiel: true }],
   ['59n5-probe-windscharte-6s', '?demo=proben&ausflug=D3:wolkenkamm:horn-windscharte#/box/D3?fenster=probe:0&test=gut&halt=6', [1600, 900], { gross: false, minispiel: true }],
   // Glocke als Bodenrennen (P1): auch ein Flieger läuft, ohne Tore; Kulisse Nebelschlucht (P2).
   ['59n2-probe-glocke', '?demo=proben&ausflug=D3:ruinen:glocke-schlucht#/box/D3?fenster=probe:0'],

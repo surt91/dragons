@@ -611,6 +611,12 @@ describe('Proben in Szenen', () => {
     expect(waehleImAusflug(z, 0, { gefallen: 2 }).ergebnis.probe).toMatchObject({ gelungen: false, ergebnis: 2 });
     expect(() => waehleImAusflug(z, 0, { punkte: 30 })).toThrow(/Ziele/);
     expect(() => waehleImAusflug(z, 0, { gefallen: 4 })).toThrow(/Ziele/);
+    // Firn (ADR 0045, Auftraggeber 2026-12-07): drei Eisstücke auf dem Boden des Kraters, windstill, wie die Ranken.
+    const f = ausflugsProbe(inSzene(s, a, 'stern-krater'), 1)!;
+    if (f.art !== 'disziplin' || f.disziplin !== 'zielschiessen') throw new Error('Schießprobe erwartet');
+    expect(f).toMatchObject({ kulisse: 'firn', mass: 'ziele', schwelle: 3, aufgabe: { aufstellung: 'stehend', schuesse: 4, wind: { staerke: 0 } } });
+    expect(f.aufgabe.mindestRing).toBe(q.aufgabe.mindestRing);
+    expect(waehleImAusflug(inSzene(s, a, 'stern-krater'), 1, { gefallen: 2 }).ergebnis.probe).toMatchObject({ gelungen: false, ergebnis: 2 });
   });
 });
 

@@ -21,7 +21,7 @@ export {
   RENNLAUF, RENNSTRECKEN, BODENLAUF, BODENSTRECKEN, type BodenstreckeDef, RENN_WELT_HOEHE, SCHRITTMACHER, type Schrittmacher, RENN_FORMATE, RENNFORMAT, type Rennformat,
   SCHAU_FORMATE, SCHAUFORMAT, type Schauformat, type SchauformatDef,
   SCHIESS_FORMATE, SCHIESSFORMAT, type Schiessformat, type SchiessEtappeDef, MEISTER_SCHEIBE,
-  type ZielAufstellung, STEHENDE_ZIELE, SCHIESSSTAND, SCHIESSSTAND_BREITE, SCHIESSSTAND_HOEHE, SCHUSS_PUNKTE, BAHN_REGEL, KRUG_LADUNG,
+  type ZielAufstellung, type ZielStellung, STEHENDE_ZIELE, SCHIESSSTAND, SCHIESSSTAND_BREITE, SCHIESSSTAND_HOEHE, SCHUSS_PUNKTE, BAHN_REGEL, KRUG_LADUNG,
   KRUG_BAUCH, FUEHRUNG, KEINE_HANDHABUNG, type Handhabung, type ZielForm, type BahnRegel, type RennstreckeDef,
   PROBEN_KULISSEN, PROBE, KARTE_LESEN, KARTE_LESEN_GRUENDE, GELAENDE, LANDMARKEN, HIMMELSRICHTUNGEN, type ProbenKulisse,
   type ProbenAufgabeDef, type ProbenDisziplin, type ProbenMass, type SchiessProbenWertung, type GelaendeId, type LandmarkeId, type Himmelsrichtung, type HinweisArt, type KartenDef,

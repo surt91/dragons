@@ -11,12 +11,12 @@
  * - Der **Wind** ist fest je Spiel und Veranstaltung und für alle Starter gleich (Stärke nach Jahreszeit, Richtung,
  *   Böen). Er gehört zur Aufgabe, nicht zum Basiswert.
  * - Die **Aufstellung** sagt, ob die Ziele nacheinander hochklappen (Wettbewerb) oder alle von Anfang an stehen
- *   (Ranken-Probe, `ZielAufstellung`, freie Zielwahl); stehende Ziele stellt `zieleAufstellen` nach `STEHENDE_ZIELE` auf.
+ *   (Ranken-Probe, `ZielAufstellung`, freie Zielwahl); stehende Ziele stellt `zieleAufstellen` nach `STEHENDE_ZIELE` ihrer Stellung auf.
  *
  * Stellwerte: `ZIELSCHIESSEN` in `daten/wettbewerb.ts`.
  */
 import {
-  type Handhabung, KEINE_HANDHABUNG, MEISTER_SCHEIBE, SCHIESSFORMAT, type Schiessformat, STEHENDE_ZIELE, type ZielAufstellung,
+  type Handhabung, KEINE_HANDHABUNG, MEISTER_SCHEIBE, SCHIESSFORMAT, type Schiessformat, STEHENDE_ZIELE, type ZielAufstellung, type ZielStellung,
 } from './daten/minispiele.ts';
 import { ZIELBAHNEN, ZIELSCHIESSEN, type Zielwerte } from './daten/wettbewerb.ts';
 import { type Veranstaltung, schiessformatVon, zielbahnVon } from './festtage.ts';
@@ -156,22 +156,15 @@ export function zielscheiben(seed: number, v: Pick<Veranstaltung, 'id' | 'zielba
 }
 
 /**
- * Ziele für eine Aufstellung: nacheinander wie gezogen; stehend nach `STEHENDE_ZIELE`: alle in derselben Entfernung und
- * Größe, von links nach rechts über den Bogen verteilt (ein wenig der gezogenen Lage bleibt) und auf verschiedenen
- * Höhen, so dass sie zusammen den Durchgang versperren, ohne sich zu überdecken.
+ * Stehende Ziele einer Probe nach `STEHENDE_ZIELE` ihrer Stellung: alle in derselben Entfernung und Größe, von links nach
+ * rechts verteilt (ein wenig der gezogenen Lage bleibt) und auf verschiedenen Höhen, ohne sich zu überdecken.
  */
-export function zieleAufstellen(ziele: readonly Zielscheibe[], aufstellung: ZielAufstellung): Zielscheibe[] {
-  switch (aufstellung) {
-    case 'nacheinander': return [...ziele];
-    case 'stehend': {
-      const { seite: [links, rechts], zufall, entfernung, groesse, hoehen } = STEHENDE_ZIELE;
-      const n = ziele.length;
-      const r = (x: number) => Math.round(x * 1000) / 1000;
-      return [...ziele].sort((a, b) => a.seite - b.seite).map((z, i) => ({
-        ...z, entfernung, groesse, staender: hoehen[i % hoehen.length]!,
-        seite: r(links + (rechts - links) * (n > 1 ? i / (n - 1) : 0.5) + zufall * z.seite),
-      }));
-    }
-    default: return aufstellung satisfies never;
-  }
+export function zieleAufstellen(ziele: readonly Zielscheibe[], stellung: ZielStellung): Zielscheibe[] {
+  const { seite: [links, rechts], zufall, entfernung, groesse, hoehen } = STEHENDE_ZIELE[stellung];
+  const n = ziele.length;
+  const r = (x: number) => Math.round(x * 1000) / 1000;
+  return [...ziele].sort((a, b) => a.seite - b.seite).map((z, i) => ({
+    ...z, entfernung, groesse, staender: hoehen[i % hoehen.length]!,
+    seite: r(links + (rechts - links) * (n > 1 ? i / (n - 1) : 0.5) + zufall * z.seite),
+  }));
 }

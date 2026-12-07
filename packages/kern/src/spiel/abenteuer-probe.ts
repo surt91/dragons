@@ -286,7 +286,7 @@ function disziplinProbe(stand: Spielstand, lage: ProbenLage, p: Extract<AusflugP
         }
       })();
       const voll = {
-        bahn: def.zielbahn, aufstellung: def.aufstellung, ziele: zieleAufstellen(zielscheiben(seed, v).slice(0, def.ziele), def.aufstellung),
+        bahn: def.zielbahn, aufstellung: 'stehend' as const, ziele: zieleAufstellen(zielscheiben(seed, v).slice(0, def.ziele), def.stellung),
         wind: def.windstill ? WINDSTILL : zielwind(seed, v), ...zusatz,
       };
       const aufgabe: Zielschiessaufgabe = { ...voll, fuehrung: zielfuehrung(startZielwerte(basis, d, stand.woche, o), basis.handhabung) };

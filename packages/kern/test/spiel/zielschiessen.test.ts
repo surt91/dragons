@@ -251,10 +251,10 @@ describe('Zielschießen: Abfrage fürs Minispiel', () => {
 describe('Zielschießen: stehende Ziele (Ranken-Probe, C6)', () => {
   const werte: Zielwerte = { praezision: 50, gelassenheit: 50, odemKraft: 50, odemReichweite: 50, wendigkeit: 50, ausdauer: 50 };
   it('stehend: von links nach rechts aufgereiht, alle stehen die ganze Zeit, keine zwei überdecken sich', () => {
-    for (let seed = 1; seed <= 40; seed++) {
+    for (let seed = 1; seed <= 40; seed++) for (const stellung of ['haengend', 'liegend'] as const) {
       const v = { id: `ranken-${seed}`, zielbahn: 'weite' as const, woche: 1 + (seed % 24) };
       const roh = zielscheiben(seed, v).slice(0, 3);
-      const ziele = zieleAufstellen(roh, 'stehend');
+      const ziele = zieleAufstellen(roh, stellung);
       // alle im selben Bogen: gleiche Entfernung und Größe, verschiedene Höhen
       expect(new Set(ziele.map((z) => z.entfernung)).size).toBe(1);
       expect(new Set(ziele.map((z) => z.staender)).size).toBe(ziele.length);
@@ -281,7 +281,7 @@ describe('Zielschießen: stehende Ziele (Ranken-Probe, C6)', () => {
   });
   it('stehend: freie Wahl – gewertet wird die getroffene Ranke, sie fällt dann als Ziel weg; ohne Schuss endet alles mit der Zeit', () => {
     const v = { id: 'ranken-frei', zielbahn: 'weite' as const, woche: 5 };
-    const ziele = zieleAufstellen(zielscheiben(7, v).slice(0, 3), 'stehend');
+    const ziele = zieleAufstellen(zielscheiben(7, v).slice(0, 3), 'haengend');
     const stand = schiessstand.erzeugeStand({ bahn: 'weite', aufstellung: 'stehend', ziele, wind: WINDSTILL, fuehrung: zielfuehrung(werte) }, 7);
     // ein Schütze, der rechts anfängt: zielt auf die letzte offene Ranke
     const vonRechts = (z: schiessstand.Zustand): schiessstand.Eingabe => {
@@ -302,7 +302,7 @@ describe('Zielschießen: stehende Ziele (Ranken-Probe, C6)', () => {
   });
   it('stehend mit Mindest-Ring und Versuchen (ADR 0045): ein zu schwacher Treffer lässt das Ziel stehen, die Schüsse sind begrenzt', () => {
     const v = { id: 'ranken-ring', zielbahn: 'weite' as const, woche: 5 };
-    const ziele = zieleAufstellen(zielscheiben(7, v).slice(0, 3), 'stehend');
+    const ziele = zieleAufstellen(zielscheiben(7, v).slice(0, 3), 'haengend');
     const stand = schiessstand.erzeugeStand({ bahn: 'weite', aufstellung: 'stehend', ziele, wind: WINDSTILL, fuehrung: zielfuehrung(werte), schuesse: 4, mindestRing: 11 }, 7);
     expect(schiessstand.schussZahl(stand.aufgabe)).toBe(4);
     expect(schiessstand.gesamtzeit(stand)).toBeGreaterThan(schiessstand.zeitFuer(stand, 0) + 2 * schiessstand.zeitFuer(stand, 1));
@@ -322,30 +322,29 @@ describe('Zielschießen: stehende Ziele (Ranken-Probe, C6)', () => {
     while (leer.phase !== 'fertig') leer = schiessstand.schritt(stand, leer, schiessstand.KEINE_EINGABE);
     expect(leer.schuesse.map((x) => x.art)).toEqual(['zeit', 'zeit', 'zeit', 'zeit']);
   });
-  it('Proben „alle Ziele“ (ADR 0045): „mittel“ besteht bei gleich starkem Drachen etwa 55–75 %, „gut“ deutlich öfter, „schwach“ selten', () => {
-    const quote = (art: 'gut' | 'mittel' | 'schwach', S: number) => {
+  it('Proben „alle Ziele“ (ADR 0045, Ranken und Firn): „mittel“ besteht bei gleich starkem Drachen etwa 55–75 %, „gut“ deutlich öfter, „schwach“ selten', () => {
+    const quote = (k: 'ranken' | 'laterne' | 'firn', art: 'gut' | 'mittel' | 'schwach', S: number) => {
+      const { stellung, wertung } = PROBEN_KULISSEN[k].aufgabe;
       const w = { praezision: S, odemReichweite: S, odemKraft: S, wendigkeit: S, ausdauer: S, gelassenheit: S };
       let ok = 0;
       for (let seed = 1; seed <= 40; seed++) {
-        const ziele = zieleAufstellen(zielscheiben(seed, { id: `m-${seed}`, zielbahn: 'weite' }).slice(0, 3), 'stehend');
+        const ziele = zieleAufstellen(zielscheiben(seed, { id: `m-${seed}`, zielbahn: 'weite' }).slice(0, 3), stellung);
         const stand = schiessstand.erzeugeStand({
           bahn: 'weite', aufstellung: 'stehend', ziele, wind: WINDSTILL, fuehrung: zielfuehrung(w),
-          schuesse: PROBEN_KULISSEN.ranken.aufgabe.wertung.schuesse, mindestRing: mindestRingDerProbe(S, PROBEN_KULISSEN.ranken.aufgabe.wertung.ringZuschlag),
+          schuesse: wertung.schuesse, mindestRing: mindestRingDerProbe(S, wertung.ringZuschlag),
         }, seed);
         if (schiessstand.gefalleneZiele(stand, schiessstand.simuliere(stand, schiessstand.erzeugeSchuetze(art, stand, seed))) === 3) ok++;
       }
       return ok / 40;
     };
-    for (const S of [25, 40, 55]) {
-      const mittel = quote('mittel', S);
-      expect(mittel, `S ${S}`).toBeGreaterThanOrEqual(0.55);
-      expect(mittel, `S ${S}`).toBeLessThanOrEqual(0.75);
-      expect(quote('gut', S), `S ${S}`).toBeGreaterThanOrEqual(mittel + 0.15);
-      expect(quote('schwach', S), `S ${S}`).toBeLessThanOrEqual(0.25);
+    for (const k of ['ranken', 'firn'] as const) {
+      for (const S of [25, 40, 55]) {
+        const mittel = quote(k, 'mittel', S);
+        expect(mittel, `${k} S ${S}`).toBeGreaterThanOrEqual(0.55);
+        expect(mittel, `${k} S ${S}`).toBeLessThanOrEqual(0.75);
+        expect(quote(k, 'gut', S), `${k} S ${S}`).toBeGreaterThanOrEqual(mittel + 0.15);
+        expect(quote(k, 'schwach', S), `${k} S ${S}`).toBeLessThanOrEqual(0.25);
+      }
     }
-  });
-  it('nacheinander bleibt wie gezogen', () => {
-    const roh = zielscheiben(3, { id: 'x', zielbahn: 'weite' });
-    expect(zieleAufstellen(roh, 'nacheinander')).toEqual(roh);
   });
 });

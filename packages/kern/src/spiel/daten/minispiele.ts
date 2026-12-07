@@ -282,13 +282,22 @@ export const MEISTER_SCHEIBE = { entfernung: 0.42, seite: 0, groesse: 1.35 } as 
 export type ZielAufstellung = 'nacheinander' | 'stehend';
 
 /**
- * Stehende Ziele (Ranken im Torbogen der Keller-Kulisse, K3): seitliche Lage von links nach rechts (Anteil der
- * Bahnbreite) und wie viel ihrer Zufallslage bleibt, gemeinsame Entfernung (sie hängen im selben Bogen) und Größe, und
- * die Höhe der Knospe über dem Boden (bei Maßstab 1) je Platz von links, reihum.
+ * Wo stehende Ziele einer Probe stehen (ADR 0045): `haengend` – im selben Bogen auf verschiedenen Höhen (Ranken im
+ * Torbogen, Laternen an Ketten von der Decke); `liegend` – auf dem Boden (Eisstücke im Kraterfirn).
+ */
+export type ZielStellung = 'haengend' | 'liegend';
+
+/**
+ * Stehende Ziele je Stellung: seitliche Lage von links nach rechts (Anteil der Bahnbreite) und wie viel ihrer Zufallslage
+ * bleibt, gemeinsame Entfernung und Größe (gleich für alle Stellungen, damit die Proben gleich schwer bleiben), und die
+ * Höhe der Mitte über dem Boden (bei Maßstab 1) je Platz von links, reihum.
  */
 export const STEHENDE_ZIELE = {
-  seite: [-1.2, 0.5] as const, zufall: 0.02, entfernung: 0.8, groesse: 2.1, hoehen: [255, 0, 200] as const,
-} as const;
+  haengend: { seite: [-1.2, 0.5] as const, zufall: 0.02, entfernung: 0.8, groesse: 2.1, hoehen: [255, 0, 200] as const },
+  liegend: { seite: [-1.55, 0.65] as const, zufall: 0.02, entfernung: 0.8, groesse: 2.1, hoehen: [10, 45, 0] as const },
+} as const satisfies Readonly<Record<ZielStellung, {
+  readonly seite: readonly [number, number]; readonly zufall: number; readonly entfernung: number; readonly groesse: number; readonly hoehen: readonly number[];
+}>>;
 
 /** Ab dieser Ladung und bis zu diesem Abstand von der Mitte (Zielradien) zerspringt ein Krug, sonst bekommt er einen Sprung. */
 export const KRUG_LADUNG = 0.9;
@@ -638,7 +647,9 @@ export type SchiessProbenWertung =
 export type ProbenAufgabeDef =
   | { readonly disziplin: 'rennen'; readonly strecke: Streckenprofil; readonly dauer: number }
   | {
-    readonly disziplin: 'zielschiessen'; readonly zielbahn: Zielbahn; readonly ziele: number; readonly aufstellung: ZielAufstellung;
+    readonly disziplin: 'zielschiessen'; readonly zielbahn: Zielbahn; readonly ziele: number;
+    /** Proben stellen ihre Ziele stehend auf (freie Zielwahl, ADR 0045): wo, sagt die Stellung. */
+    readonly stellung: ZielStellung;
     /** Windstill (drinnen, etwa im Burgkeller) statt des Winds der Jahreszeit. */
     readonly windstill: boolean;
     readonly wertung: SchiessProbenWertung;
@@ -651,16 +662,19 @@ export type ProbenDisziplin = ProbenAufgabeDef['disziplin'];
 /**
  * Kulissen der Proben (vorläufig, abzunehmen): eine Schlucht durchfliegen (Rennen auf den engen Toren des Bergpasses,
  * rund die Hälfte des Sprints), Dornenranken hoch am Torbogen wegbrennen bzw. die kalten Laternen im Leuchtturm
- * entzünden (je drei Weitziele, dieselbe Aufgabe; K10) und am Steinkreis gegen
+ * entzünden (je drei Weitziele, dieselbe Aufgabe; K10), drei Eisstücke im Kraterfirn brechen (dieselbe Aufgabe auf dem
+ * Boden, ADR 0045; windstill, weil der Odem nur kurz in die geschützte Kratermulde fliegt – Wind käme als zweite
+ * Schwierigkeit neben dem Mindest-Ring hinzu; Ring-Zuschlag wie die Ranken, sonst bestünde „mittel“ bei Schwierigkeit 40
+ * zu 85 %) und am Steinkreis gegen
  * einen wilden Wyvern bzw. in der Gruft gegen Grauschwinge bestehen (K.-o.-Kampfprobe, ADR 0032, ADR 0036).
  */
 export const PROBEN_KULISSEN = {
   schlucht: { name: 'Durch die Schlucht', aufgabe: { disziplin: 'rennen', strecke: 'bergpass', dauer: 14 }, versuchsErleichterung: true },
-  ranken: { name: 'Ranken wegbrennen', aufgabe: { disziplin: 'zielschiessen', zielbahn: 'weite', ziele: 3, aufstellung: 'stehend', windstill: true, wertung: { mass: 'ziele', schuesse: 4, ringZuschlag: 1 } }, versuchsErleichterung: true },
-  laterne: { name: 'Die Laternen entzünden', aufgabe: { disziplin: 'zielschiessen', zielbahn: 'weite', ziele: 3, aufstellung: 'stehend', windstill: true, wertung: { mass: 'ziele', schuesse: 4, ringZuschlag: 0 } }, versuchsErleichterung: true },
+  ranken: { name: 'Ranken wegbrennen', aufgabe: { disziplin: 'zielschiessen', zielbahn: 'weite', ziele: 3, stellung: 'haengend', windstill: true, wertung: { mass: 'ziele', schuesse: 4, ringZuschlag: 1 } }, versuchsErleichterung: true },
+  laterne: { name: 'Die Laternen entzünden', aufgabe: { disziplin: 'zielschiessen', zielbahn: 'weite', ziele: 3, stellung: 'haengend', windstill: true, wertung: { mass: 'ziele', schuesse: 4, ringZuschlag: 0 } }, versuchsErleichterung: true },
   steinkreis: { name: 'Am Steinkreis bestehen', aufgabe: { disziplin: 'kampf', art: 'ko' }, versuchsErleichterung: true },
   brandung: { name: 'Über die Brandung', aufgabe: { disziplin: 'rennen', strecke: 'sprint', dauer: 12 }, versuchsErleichterung: true },
-  firn: { name: 'Den Firn schmelzen', aufgabe: { disziplin: 'zielschiessen', zielbahn: 'kruege', ziele: 3, aufstellung: 'nacheinander', windstill: false, wertung: { mass: 'ergebnis', schwellenZuschlag: 0 } }, versuchsErleichterung: true },
+  firn: { name: 'Den Firn schmelzen', aufgabe: { disziplin: 'zielschiessen', zielbahn: 'weite', ziele: 3, stellung: 'liegend', windstill: true, wertung: { mass: 'ziele', schuesse: 4, ringZuschlag: 1 } }, versuchsErleichterung: true },
   gruft: { name: 'Vor Grauschwinge bestehen', aufgabe: { disziplin: 'kampf', art: 'ko' }, versuchsErleichterung: false },
 } as const satisfies Readonly<Record<ProbenKulisse, { readonly name: string; readonly aufgabe: ProbenAufgabeDef; readonly versuchsErleichterung: boolean }>>;
 
@@ -677,7 +691,8 @@ export const PROBEN_KULISSEN = {
  * - `ring`: Mindest-Ring der Proben „alle Ziele“ (ADR 0045): `ring` bei Schwierigkeit `bei`, je `schwierigkeitJeRing`
  *   Punkte Schwierigkeit ein Ring mehr bzw. weniger (gerundet), dazu der `ringZuschlag` der Probe, begrenzt auf `min`–`max`.
  *   Gemessen 2026-12-07 (40 Seeds, Drache gleich stark, 4 Schüsse, Schwierigkeit 25/40/55 mit Ranken-Zuschlag):
- *   „mittel“ besteht 73/60/65 %, „gut“ 95–98 %, „schwach“ 5–18 %.
+ *   „mittel“ besteht 73/60/65 %, „gut“ 95–98 %, „schwach“ 5–18 %. Firn (80 Seeds, liegend, gleicher Zuschlag): „mittel“
+ *   71/63/69 % (Schwierigkeit 42: 74 %); ohne Zuschlag (wie die Laternen) wären es 79/85/93 %.
  */
 export const PROBE = {
   erleichterungJeVersuch: 4,

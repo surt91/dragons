@@ -7,7 +7,7 @@
 import type { ProbenDisziplin, ProbenErgebnis, ProbenKulisse, Rennklasse } from '@drachen/kern';
 import type { InfoSchluessel } from '../lib/katalog.ts';
 import type { BildId } from '../raeume/typen.ts';
-import { type EbenenSatz, FESTTAG_EBENEN, KLAMM, KRISTALLSPALTE, WINDSCHARTE } from './rennen/ebenen.ts';
+import { type EbenenSatz, FESTTAG_EBENEN, KLAMM, KRISTALLSPALTE, NEBELSCHLUCHT, WINDSCHARTE } from './rennen/ebenen.ts';
 import { STAND_AUSSTATTUNG, type ZielAusstattung, type ZielGestalt } from './zielschiessen/kulisse.ts';
 
 export interface ProbenAnsicht {
@@ -32,7 +32,7 @@ export const PROBEN_ANSICHT: Readonly<Record<ProbenKulisse, ProbenAnsicht>> = {
   schlucht: { platzhalter: null, bild: null, ziele: 'bahn', ausstattung: DRAUSSEN },
   kristallspalte: { platzhalter: null, bild: null, ziele: 'bahn', ausstattung: DRAUSSEN },
   windscharte: { platzhalter: null, bild: null, ziele: 'bahn', ausstattung: DRAUSSEN },
-  nebelschlucht: { platzhalter: null, bild: 'minispiele/kulisse-probe-nebelschlucht', ziele: 'bahn', ausstattung: DRAUSSEN },
+  nebelschlucht: { platzhalter: null, bild: null, ziele: 'bahn', ausstattung: DRAUSSEN },
   ranken: { platzhalter: null, bild: 'minispiele/kulisse-probe-ranken', ziele: 'ranke', ausstattung: OHNE_STAND },
   laterne: { platzhalter: null, bild: 'minispiele/kulisse-probe-laterne', ziele: 'laterne', ausstattung: OHNE_STAND },
   steinkreis: { platzhalter: null, bild: 'minispiele/kulisse-probe-steinkreis', ziele: 'bahn', ausstattung: DRAUSSEN },
@@ -50,7 +50,7 @@ export const PROBEN_STRECKE = {
   schlucht: KLAMM,
   kristallspalte: KRISTALLSPALTE,
   windscharte: WINDSCHARTE,
-  nebelschlucht: null,
+  nebelschlucht: NEBELSCHLUCHT,
   ranken: null,
   laterne: null,
   steinkreis: null,

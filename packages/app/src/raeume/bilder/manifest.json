@@ -5138,14 +5138,6 @@
     "quelle": "werkzeuge/raeume: papier/kulisse-probe-laterne-v2-s2",
     "vorladen": "bedarf"
   },
-  "minispiele/kulisse-probe-nebelschlucht": {
-    "datei": "minispiele/kulisse-probe-nebelschlucht.webp",
-    "art": "hintergrund",
-    "breite": 1920,
-    "hoehe": 1080,
-    "quelle": "werkzeuge/raeume: papier/kulisse-probe-nebelschlucht-v1-s2",
-    "vorladen": "bedarf"
-  },
   "minispiele/kulisse-probe-ranken": {
     "datei": "minispiele/kulisse-probe-ranken.webp",
     "art": "hintergrund",
@@ -5193,6 +5185,94 @@
     "hoehe": 1080,
     "quelle": "Nano Banana: v1.0-abrundung",
     "vorladen": "bedarf"
+  },
+  "minispiele/nebel-hang": {
+    "datei": "minispiele/nebel-hang.webp",
+    "art": "sprite",
+    "breite": 1920,
+    "hoehe": 631,
+    "quelle": "werkzeuge/raeume/boden_parallax.py: nebel-hang s421/s461 (nahtlos kachelbar)",
+    "vorladen": "bedarf",
+    "fuss": [
+      0.5,
+      1.0
+    ],
+    "stand": [
+      0.0,
+      1.0
+    ],
+    "schwerpunkt": [
+      0.5,
+      0.6
+    ]
+  },
+  "minispiele/nebel-rand-nah": {
+    "datei": "minispiele/nebel-rand-nah.webp",
+    "art": "sprite",
+    "breite": 1920,
+    "hoehe": 146,
+    "quelle": "werkzeuge/raeume/boden_parallax.py: nebel-rand-nah s421/s431 (nahtlos kachelbar)",
+    "vorladen": "bedarf",
+    "fuss": [
+      0.5,
+      1.0
+    ],
+    "stand": [
+      0.0,
+      1.0
+    ],
+    "schwerpunkt": [
+      0.5,
+      0.6
+    ]
+  },
+  "minispiele/nebel-schwaden": {
+    "datei": "minispiele/nebel-schwaden.webp",
+    "art": "sprite",
+    "breite": 1920,
+    "hoehe": 370,
+    "quelle": "werkzeuge/raeume/boden_parallax.py: nebel-schwaden s401/s411 (nahtlos kachelbar)",
+    "vorladen": "bedarf",
+    "fuss": [
+      0.5,
+      1.0
+    ],
+    "stand": [
+      0.0,
+      1.0
+    ],
+    "schwerpunkt": [
+      0.5,
+      0.6
+    ]
+  },
+  "minispiele/nebel-tiefe": {
+    "datei": "minispiele/nebel-tiefe.webp",
+    "art": "hintergrund",
+    "breite": 1280,
+    "hoehe": 720,
+    "quelle": "werkzeuge/raeume/boden_parallax.py: nebel-tiefe s401/s411 (nahtlos kachelbar)",
+    "vorladen": "bedarf"
+  },
+  "minispiele/nebel-waende-fern": {
+    "datei": "minispiele/nebel-waende-fern.webp",
+    "art": "sprite",
+    "breite": 1920,
+    "hoehe": 311,
+    "quelle": "werkzeuge/raeume/boden_parallax.py: nebel-waende-fern s401/s411 (nahtlos kachelbar)",
+    "vorladen": "bedarf",
+    "fuss": [
+      0.5,
+      1.0
+    ],
+    "stand": [
+      0.0,
+      1.0
+    ],
+    "schwerpunkt": [
+      0.5,
+      0.6
+    ]
   },
   "minispiele/scharte-decke": {
     "datei": "minispiele/scharte-decke.webp",

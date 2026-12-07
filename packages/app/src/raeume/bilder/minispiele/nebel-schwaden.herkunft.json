@@ -1,0 +1,18 @@
+{
+  "art": "minispiel-parallax",
+  "schluessel": "minispiele/nebel-schwaden",
+  "stil": "papier-federaquarell",
+  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+  "werkzeug": "werkzeuge/raeume/boden_parallax.py",
+  "seeds": [
+    401,
+    411
+  ],
+  "verfahren": "t2i -> 50% np.roll -> Qwen-Edit Mittelnaht-Heilung -> weiche Überblendung -> Freistellen",
+  "beschreibung": "Ziehende Nebelschwaden der Nebelschlucht (halbtransparent, nahtlos kachelbar)",
+  "datum": "2026-12-07",
+  "groesse": [
+    1920,
+    370
+  ]
+}

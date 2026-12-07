@@ -77,6 +77,20 @@ export const KLAMM: EbenenSatz = {
   ],
 };
 
+/**
+ * Nebelschlucht (P8b, Bodenrennen der Glocke): ferne bereifte Sandsteinwände im Nebel, darüber eine Wandreihe, der
+ * begehbare bereifte Grund (Hang wie im Festtags-Bodenrennen, das Gelände liegt darauf), ziehende Nebelschwaden, naher Rand.
+ */
+export const NEBELSCHLUCHT: EbenenSatz = {
+  ebenen: [
+    { bild: 'minispiele/nebel-tiefe', faktor: 0.03, y: 0, b: 960, h: 540, drift: 5 },
+    { bild: 'minispiele/nebel-waende-fern', faktor: 0.15, y: -40, b: 1280, h: 207 },
+    { bild: 'minispiele/nebel-hang', faktor: 1, y: 36, b: 1500, h: 493 },
+    { bild: 'minispiele/nebel-schwaden', faktor: 0.6, y: 10, b: 1280, h: 247, drift: 12 },
+    { bild: 'minispiele/nebel-rand-nah', faktor: 1.15, y: 466, b: 1100, h: 84 },
+  ],
+};
+
 /** Die Bilder eines Satzes; `null`, solange eines noch lädt (dann zeichnet das Rennen seinen Rückfall). */
 export function ebenenBilder(satz: EbenenSatz, laden: (id: BildId) => HTMLImageElement | null): readonly HTMLImageElement[] | null {
   const bilder = satz.ebenen.map((e) => laden(e.bild));

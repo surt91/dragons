@@ -45,7 +45,7 @@ Ereignisarten (`EreignisArt`): `besondererTag` (nur im Zeitraum), `schlupf`, `ta
 
 ### Stellwerte: was ein Schwierigkeitsgrad verstellt (Code-Review F13)
 
-Ein Grad ändert den Rahmen, nicht die Regeln ([Spielstart](../../../../design/systeme/spielstart.md#schwierigkeitsgrade)). Die Grundwerte bleiben in ihren Tabellen (`START`, `GERAETE`, `NPC_FELD` …). Ein Grad setzt je Stellgröße nur einen Faktor darauf: `SCHWIERIGKEITEN` in `daten/schwierigkeit.ts`, vollständig über `STELLGROESSEN`. Die Grade sind die drei Voreinstellungen der Gründung: `schwer`, `ausgewogen` („Normal“) und `sandbox` (`SCHWIERIGKEIT_NAME`). Die Grade wirken auf die Gründung (`GRUENDUNG_JE_GRAD`); „Schwer“ verstellt auch das laufende Spiel (Startgold, Preise, Gegnerniveau), Normal und Sandbox spielen mit den Grundwerten (vom Auftraggeber am 2026-11-17 entschieden, ADR 0031). Der Grad steht im optionalen Feld `stand.schwierigkeit`; fehlt es, gilt „Normal“. Ein unbekannter Grad lädt nicht.
+Ein Grad ändert den Rahmen, nicht die Regeln ([Spielstart](../../../../design/systeme/spielstart.md#schwierigkeitsgrade)). Die Grundwerte bleiben in ihren Tabellen (`START`, `GERAETE`, `NPC_FELD` …). Ein Grad setzt je Stellgröße nur einen Faktor darauf: `SCHWIERIGKEITEN` in `daten/schwierigkeit.ts`, vollständig über `STELLGROESSEN`. Die Grade sind die Voreinstellungen der Gründung: `ausgewogen` („Normal“) und `sandbox` (`SCHWIERIGKEIT_NAME`). Die Grade wirken auf die Gründung (`GRUENDUNG_JE_GRAD`); im laufenden Spiel spielen beide mit den Grundwerten („Schwer“ ist gestrichen, ADR 0031, Nachtrag 2026-12-07). Der Grad steht im optionalen Feld `stand.schwierigkeit`; fehlt es, gilt „Normal“. Ein gespeichertes `schwer` lädt als „Normal“, ein unbekannter Grad lädt nicht.
 
 Wer einen dieser Werte braucht, liest ihn über `stellwerte(stand)` und die Abfragen in `stellwerte.ts`, nie direkt aus der Tabelle:
 
@@ -56,7 +56,7 @@ Wer einen dieser Werte braucht, liest ihn über `stellwerte(stand)` und die Abfr
 | `gegnerNiveau` | `gegnerStaerke(w, liga, disziplin)` | `gegnerfeld` (Mittel, Streuung und Grenzen des Niveaus) |
 | `gegnerFuehrung` | `gegnerFuehrungHoechstens(w)` | `gegnerfeld` in Rennen und Zielschießen |
 
-So verstellt ein Grad einen Wert: seine Zeile in `SCHWIERIGKEITEN` ändern. Ein neuer Grad kommt als Wert von `Schwierigkeit` (`typen.ts`) dazu; dann verlangt der Compiler seine Zeile hier, in `GRUENDUNG_JE_GRAD` und `SCHWIERIGKEIT_NAME`. Beim Start `neuesSpiel(seed, { schwierigkeit: 'schwer' })`. Eine neue Stellgröße kommt in `STELLGROESSEN`; dann verlangt der Compiler ihren Faktor in jedem Grad und ihre Prüfung im Test `stellwerte.test.ts`, der mit künstlichen Graden zeigt, dass jede Stellgröße an ihren Lesestellen wirkt. Die Zufallszüge hängen nicht am Grad.
+So verstellt ein Grad einen Wert: seine Zeile in `SCHWIERIGKEITEN` ändern. Ein neuer Grad kommt als Wert von `Schwierigkeit` (`typen.ts`) dazu; dann verlangt der Compiler seine Zeile hier, in `GRUENDUNG_JE_GRAD` und `SCHWIERIGKEIT_NAME`. Beim Start `neuesSpiel(seed, { schwierigkeit: 'sandbox' })`. Eine neue Stellgröße kommt in `STELLGROESSEN`; dann verlangt der Compiler ihren Faktor in jedem Grad und ihre Prüfung im Test `stellwerte.test.ts`, der mit künstlichen Graden zeigt, dass jede Stellgröße an ihren Lesestellen wirkt. Die Zufallszüge hängen nicht am Grad.
 
 ## Zeit im Fluss: „Weiter“ bis zum nächsten Halt (ADR 0013)
 

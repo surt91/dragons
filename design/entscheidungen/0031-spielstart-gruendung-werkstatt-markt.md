@@ -1,4 +1,4 @@
-# 0031 – Spielstart: Gründungsurkunde, Gründerwerkstatt mit Punktesystem, Gründungsmarkt, drei Voreinstellungen
+# 0031 – Spielstart: Gründungsurkunde, Gründerwerkstatt mit Punktesystem, Gründungsmarkt, Voreinstellungen
 
 - Status: angenommen (alle Wahlen unter „Vorläufig, abzunehmen“ vom Auftraggeber am 2026-12-07 abgenommen; was spätere ADRs ändern, gilt dort. Vorher: Richtung vom Auftraggeber entschieden: Werkstatt in 1.0, Ideal-Allele erlaubt, wenn die Punkte reichen, drei Voreinstellungen Schwer, Normal, Sandbox; Punktwerte und Schwierigkeit im laufenden Spiel vom Auftraggeber am 2026-11-17 entschieden: „6. Vorschlag ist gut. 7. klingt auch gut.“ – Namen und Texte vorläufig, abzunehmen)
 - Datum: 2026-11-17
@@ -127,3 +127,7 @@ Entscheidung des Auftraggebers (Spieltest 2): Zu Spielbeginn stehen nur **Kontor
 | Gründungsmarkt Normal | 58 % → 56 % | 5332 → 5216 | 376 (270) → 299 (257) | Jahr 2 → Jahr 2 |
 
 Den Rückgang beim klassischen Start macht nicht der Preis: Mit einer Laborkammer für 0 bzw. 200 Gold lag das Preisgeld bei 3806 bzw. 3851. Er kommt vom anderen Ablauf (der simulierte Spieler baut erst das Labor, die Geräte kommen später, die Läufe laufen auseinander) und liegt im Rahmen dessen, was zwölf Seeds streuen. Ein Lauf brauchte im fünften Jahr eine Woche den Gönner, keiner im ersten Jahr. Der Durchspieltest nutzt das Labor nur über Vorführstände, die es bauen.
+
+## Nachtrag 2026-12-07: „Schwer“ gestrichen
+
+Der Auftraggeber hat am 2026-12-06 entschieden: „wir streichen schwer“. Es bleiben Normal (`ausgewogen`) und Sandbox; die Aufzählung `Schwierigkeit` hat nur noch diese zwei Werte. Damit entfallen die Gründungspunkte von „Schwer“ und die Variante „Schwer A“ (weniger Startgold, höhere Preise, stärkere Gegner) aus der Vorlage oben. Beide Grade spielen im laufenden Spiel mit den Grundwerten; die Stellgrößen (`SCHWIERIGKEITEN`) bleiben als Ort für einen künftigen Grad. Spielstände mit `schwer` laden still als Normal, statt abgelehnt zu werden (eine Zeile in `deserialisiere`; bis 1.0 dürften sie nach ADR 0038 auch brechen) – vorläufig, abzunehmen.

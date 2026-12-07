@@ -98,7 +98,7 @@ export type AusschnittAnlass = (typeof AUSSCHNITT_ANLAESSE)[number];
  * Schlagzeile und Unterzeile je Anlass (`fuelleText`: {schild} Name des Aushängeschilds, {gestuet} Rivalen-Gestüt,
  * {imWettbewerb} etwa „im Regionalrennen“, {beimFest} etwa „beim Sommerfest“, {vorgaenger}, {liga} etwa „Dorfliga“,
  * {turnier}, {sieger}, {jahr}). `ligapokal`: Erster der Kampfliga (ADR 0033); `turnier`: Sieger des Kampfturniers
- * zur Kampfmeisterschaft (ADR 0034, ADR 0039). Vorläufig, abzunehmen.
+ * zur Kampfmeisterschaft (ADR 0034, ADR 0041). Vorläufig, abzunehmen.
  */
 export const AUSSCHNITT_TEXTE = {
   sieg: { schlagzeile: '{schild} siegt {imWettbewerb}', unterzeile: '{gestuet} {beimFest}' },

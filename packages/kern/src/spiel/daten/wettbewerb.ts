@@ -33,7 +33,7 @@ export interface DisziplinDef {
    * Für einzelne Veranstaltungen (z. B. das Kampfturnier zur Kampfmeisterschaft) gilt `Veranstaltung.modus` / `WETTBEWERBSMODUS`.
    */
   readonly modus: Jahreswertungsmodus;
-  /** Name der Meisterschaft dieser Disziplin (`FesttagDef.meisterschaft`, ADR 0039), z. B. „Schaumeisterschaft“; vorläufig, abzunehmen. */
+  /** Name der Meisterschaft dieser Disziplin (`FesttagDef.meisterschaft`, ADR 0041), z. B. „Schaumeisterschaft“; vorläufig, abzunehmen. */
   readonly meisterschaft: string;
 }
 
@@ -548,12 +548,12 @@ export interface FesttagDef {
   readonly wocheImJahr: number;
   readonly name: string;
   /**
-   * Disziplin, deren Meisterschaft an diesem Festtag läuft (ADR 0039): je Disziplin genau ein Festtag im Jahr, jeweils
+   * Disziplin, deren Meisterschaft an diesem Festtag läuft (ADR 0041): je Disziplin genau ein Festtag im Jahr, jeweils
    * der zweite Festtag einer Jahreszeit. Die übrigen Disziplinen laufen dort als gewöhnlicher Festtag.
    */
   readonly meisterschaft?: Disziplin;
   /**
-   * Kampf an diesem Festtag (ADR 0033, ADR 0034, ADR 0039): `spieltag` – ein Spieltag der Kampfliga je Liga
+   * Kampf an diesem Festtag (ADR 0033, ADR 0034, ADR 0041): `spieltag` – ein Spieltag der Kampfliga je Liga
    * (`KAMPFLIGA.gestuete` − 1); `turnier` – das 8er-K.-o.-Kampfturnier, genau am Festtag der Kampfmeisterschaft;
    * `frei` – kein Kampf.
    */
@@ -563,7 +563,7 @@ export interface FesttagDef {
 }
 
 /**
- * Saisonkalender (ADR 0013, ADR 0037, ADR 0039): acht Festtage je Jahr, an jedem Festtag je Liga eine Schau (alle Arten
+ * Saisonkalender (ADR 0013, ADR 0037, ADR 0041): acht Festtage je Jahr, an jedem Festtag je Liga eine Schau (alle Arten
  * und Mischlinge), Flug- und Bodenrennen auf dem Streckenprofil des Festtags, ein Zielschießen auf der Zielbahn des
  * Festtags sowie der Kampf (7 Spieltage der Kampfliga + K.-o.-Kampfturnier zur Kampfmeisterschaft). Je Jahreszeit hat
  * der zweite Festtag die Meisterschaft einer Disziplin (Auftraggeber 2026-12-03): Schau im Frühling, Rennen im Sommer,
@@ -588,7 +588,7 @@ export const FESTTAGE: readonly FesttagDef[] = [
     einladung: 'Zur Wintersonnwende feiern wir die Wiederkehr des Lichts, mit heißem Würzwein und warmen Ställen für die Drachen. Komm vorbei: Es geht um die Kampfmeisterschaft.' },
 ];
 
-/** Meisterschaft (je Disziplin ein Festtag im Jahr, ADR 0039): höheres Preisgeld, der Sieger trägt den Meistertitel seiner Liga und Disziplin. */
+/** Meisterschaft (je Disziplin ein Festtag im Jahr, ADR 0041): höheres Preisgeld, der Sieger trägt den Meistertitel seiner Liga und Disziplin. */
 export const MEISTERSCHAFT = {
   preisgeldFaktor: 1.5,
 } as const;

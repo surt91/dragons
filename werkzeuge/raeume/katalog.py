@@ -1223,17 +1223,12 @@ _add("kulisse-probe-laterne-v2", Bild("minispiele/kulisse-probe-laterne", _STIL_
                                       _LEUCHTTURM[1:], breite=1536, hoehe=864, stil=False, seeds=[1, 2, 3, 4]))
 
 
-# Kulissen der Schlucht-Proben je Ort (P2, 2026-12-07): Satz und Größe wie die Laternen-Kulisse v2 (Feder und
+# Kulissen der Schlucht-Proben je Ort (P2, 2026-12-07; die Kristallspalte ist seit P8a eine Parallax-Strecke in
+# `boden_parallax.py`): Satz und Größe wie die Laternen-Kulisse v2 (Feder und
 # Aquarell ohne Papierbühne, 16:9, geliefert in 1920 × 1080). Das Rennen zeichnet Bahn und Drachen auf das feste Bild;
 # die Mitte bleibt offene Luft (Flugrennen) bzw. ein waagrechter Pfad im unteren Viertel (Bodenrennen der Glocke).
 _KEIN_WESEN = " No dragons, no birds, no people, no animals. Absolutely no text, no letters, no numbers."
 _PROBE_ORTE = {
-    "kristallspalte": (
-        "a narrow, deep rock cleft in high mountains at dusk, seen along its length: steep dark grey rock walls on the "
-        "left and right, glazed with smooth clear ice, ribbed with frozen rock ridges and short pale blue icicles; "
-        "pale cold blue-white light falls from a thin strip of sky high above; far at the back a rocky ledge blocks the "
-        "cleft. The middle of the picture between the walls is open, empty air from left to right, a dim icy floor in "
-        "the lowest part. Cool, dim colours, pale blue and grey, a little frost glitter."),
     "windscharte": (
         "a narrow rocky notch high above the clouds between two steep mountain crags, seen from the side: on the left "
         "and right weathered grey-brown rock with a few tufts of dry grass, below a wide white sea of clouds in bright "

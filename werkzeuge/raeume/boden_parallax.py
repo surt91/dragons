@@ -154,7 +154,7 @@ EBENEN |= {
         art="hintergrund",
         roh_groesse=(1280, 720),
         ziel_groesse=(1280, 720),
-        seeds=(61, 71),
+        seeds=(102, 112),
         transparent_oben=False,
         was_freistellen="",
         beschreibung="Tiefe der Kristallspalte: ferne vereiste Felswände, helles Lichtband in der Mitte (nahtlos kachelbar)",
@@ -173,8 +173,8 @@ EBENEN |= {
         stil=SPALTE_STIL,
         art="sprite",
         roh_groesse=(1920, 384),
-        ziel_groesse=(1920, 300),
-        seeds=(62, 72),
+        ziel_groesse=(1920, 376),
+        seeds=(103, 113),
         transparent_oben=True,
         was_freistellen="",
         beschreibung="Ferne vereiste Felsrippen der Kristallspalte (unten, transparent, nahtlos kachelbar)",
@@ -193,8 +193,8 @@ EBENEN |= {
         stil=SPALTE_STIL,
         art="sprite",
         roh_groesse=(1920, 384),
-        ziel_groesse=(1920, 240),
-        seeds=(63, 73),
+        ziel_groesse=(1920, 268),
+        seeds=(101, 111),
         transparent_oben=True,
         frei_von="unten",
         was_freistellen="",
@@ -213,8 +213,8 @@ EBENEN |= {
         stil=SPALTE_STIL,
         art="sprite",
         roh_groesse=(1920, 256),
-        ziel_groesse=(1920, 160),
-        seeds=(64, 74),
+        ziel_groesse=(1920, 120),
+        seeds=(102, 112),
         transparent_oben=True,
         was_freistellen="",
         beschreibung="Naher vereister Felsgrund der Kristallspalte (unten, transparent, nahtlos kachelbar)",
@@ -278,7 +278,9 @@ def _weiss_oben_alpha(bild: Image.Image) -> np.ndarray:
     rgb = np.asarray(bild.convert("RGB"), np.float32)
     mittel = rgb.mean(axis=2)
     saettigung = rgb.max(axis=2) - rgb.min(axis=2)
-    hell = (mittel > 235.0) & (saettigung < 28.0)
+    # Weiß, dazu warmes Papiercreme (das Heilen der Naht malt den Grund oft cremig); kühles Eis (B > R) bleibt stehen
+    creme = (mittel > 215.0) & (saettigung < 34.0) & (rgb[..., 0] >= rgb[..., 2])
+    hell = ((mittel > 235.0) & (saettigung < 28.0)) | creme
     # Nur zusammenhängender heller Bereich ab der obersten Bildzeile
     saat = np.zeros_like(hell)
     saat[0, :] = hell[0, :]

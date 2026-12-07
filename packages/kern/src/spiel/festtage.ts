@@ -275,6 +275,21 @@ export function naechsterFesttag(woche: number): Festtag {
   throw new Spielfehler('keinFesttag', 'Im Kalender steht kein Festtag.');
 }
 
+/** Der nächste Anlass im Kalender (für die Leiste): bisher der nächste Festtag. */
+export interface NaechsterAnlass {
+  readonly art: 'festtag';
+  readonly festtagId: string;
+  readonly name: string;
+  /** Wochen bis dahin; 0 = diese Woche. */
+  readonly inWochen: number;
+}
+
+/** Nächster Anlass ab der aktuellen Woche (einschließlich). */
+export function naechsterAnlass(stand: Spielstand): NaechsterAnlass {
+  const f = naechsterFesttag(stand.woche);
+  return { art: 'festtag', festtagId: f.id, name: f.name, inWochen: f.woche - stand.woche };
+}
+
 /** Die nächsten Festtage ab der aktuellen Woche (einschließlich) – für Vorschau und Kontor-Kalender. */
 export function festtagVorschau(stand: Spielstand, anzahl = 3): Festtag[] {
   const ergebnis: Festtag[] = [];

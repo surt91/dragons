@@ -5,7 +5,7 @@ import {
   REFERENZ_AUSSEHEN, RIVALEN_GESTUETE, SPIEL_ARTEN, type Spielstand, type Veranstaltung, WOCHEN_JE_JAHR, anschlagbrett,
   auspraegung, ausdruecken, basiswert, beendeWoche, bereiteStartVor, coachP, erzeugeGruender, erzeugeZufall, festtag,
   festtagInWoche, festtagVorschau, festtageImJahr, gegnerfeld, genotyp, gestundeteGebuehr, kalender, kalenderVorschau,
-  korridor, korridorEinfluesse, letzteBegegnung, naechsterFesttag, nennungen, neuesSpiel, pokale, pruefeFuehrung,
+  korridor, korridorEinfluesse, letzteBegegnung, naechsterAnlass, naechsterFesttag, nennungen, neuesSpiel, pokale, pruefeFuehrung,
   pruefeSelbstFuehren, pruefeStart, rassestandard, rennwert, schauIdealwert, setzeAssistenzmodus, setzeFuehrung,
   setzeGenotyp, stallDrachen, standardtreue, standardvergleich, startaussicht, startvorbereitung, veranstaltung,
   veranstaltungenInWoche, vergleicheAussehen, werteStartAus, veranstaltungFuer, phaenotypVon, type Leistungsattribut,
@@ -188,6 +188,9 @@ describe('Saisonkalender: acht Festtage, drei Ligen', () => {
     expect(naechsterFesttag(2).wocheImJahr).toBe(5);
     expect(naechsterFesttag(23)).toMatchObject({ jahr: 2, wocheImJahr: 2 });
     expect(festtagVorschau({ ...s, woche: 22 }, 3).map((f) => f.id)).toEqual(['J1-W23', 'J2-W2', 'J2-W5']);
+    // Nächster Anlass der Leiste: der nächste Festtag samt Abstand in Wochen (0 = diese Woche).
+    expect(naechsterAnlass({ ...s, woche: 21 })).toEqual({ art: 'festtag', festtagId: 'J1-W23', name: festtag('J1-W23').name, inWochen: 1 });
+    expect(naechsterAnlass({ ...s, woche: 22 }).inWochen).toBe(0);
     // Woche 1–6: Frühlingsfest und Blütenfest (je Liga eine Schau, Flug- und Bodenrennen, ein Zielschießen, ein Kampf).
     const jeLiga = 1 + RENNKLASSE_REIHENFOLGE.length + 2;
     expect(kalenderVorschau(s, 6)).toHaveLength(2 * 3 * jeLiga);

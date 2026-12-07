@@ -239,7 +239,7 @@ export {
 } from './aufzucht.ts';
 export {
   veranstaltungenInWoche, kalenderVorschau, veranstaltung, veranstaltungsArt, grundname, type VeranstaltungsArt, festtag, festtagInWoche, festtageImJahr, naechsterFesttag,
-  festtagVorschau, rennart, rennformatVon, schauformatVon, schiessformatVon, zielbahnVon, imWettbewerb, wettbewerbImAkkusativ, meisterschaftsWoche, naechsteMeisterschaft,
+  festtagVorschau, naechsterAnlass, type NaechsterAnlass, rennart, rennformatVon, schauformatVon, schiessformatVon, zielbahnVon, imWettbewerb, wettbewerbImAkkusativ, meisterschaftsWoche, naechsteMeisterschaft,
   type Veranstaltung, type Festtag,
 } from './festtage.ts';
 export {

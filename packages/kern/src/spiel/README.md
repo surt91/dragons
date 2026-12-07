@@ -11,7 +11,7 @@ Reine, deterministische Logik ohne DOM. Alles wird über `@drachen/kern` exporti
 - Unzulässige Aktionen werfen `Spielfehler` (`code` für die Logik, `message` auf Deutsch für die Anzeige). **Für jeden Knopf gibt es eine Prüffunktion**, die den Grund liefert oder `null` (siehe Tabellen, Spalte „Prüfung“).
 - Zeit: absolute Woche `stand.woche` (0 = Jahr 1, Woche 1). `kalender(woche)` → `{ jahr, wocheImJahr, jahreszeit }`, `WOCHEN_JE_JAHR` Wochen je Jahr.
 - **Der Spieler sieht nicht alles:** Für Anzeigen immer `sichtbareInfo` (Drachen), `eiInfo`/`bruthausInfo` (Eier), `zuchtbuch` (Linie), `deckkatalog` (Deckrüden), `schlupfbriefInfo`, `farbschlagFortschritt` und `nachwuchsVorschau` verwenden, nicht die Rohdaten in `stand.drachen`, `stand.eier` bzw. `stand.zucht`. Eigenheiten, Vorlieben, Gene und Geschlecht im Ei sind verborgen, bis sie aufgedeckt sind.
-- IDs: Drachen und Eier `D17` (ein Ei behält beim Schlupf seine ID, auch beim Halter), Deckrüden des Katalogs `K1F2` (Jahr, Jahreszeit F/S/H/W, Nummer), Starts `S…`, Pläne `P…`, Briefe `B<woche>-<n>`, Festtage `J1-W2` (Jahr, Woche im Jahr), Veranstaltungen `J1-W2-dorf-schau` (Festtag, Liga, Disziplin; das Bodenrennen mit `-boden`, frühere Artklassen in alten Ständen mit `-<art>`; gespeichert, die Bedeutung steht im Feld `rennklasse`), Farbschläge `F1`.
+- IDs: Drachen und Eier `D17` (ein Ei behält beim Schlupf seine ID, auch beim Halter), Deckrüden des Katalogs `K1F2` (Jahr, Jahreszeit F/S/H/W, Nummer), Starts `S…`, Pläne `P…`, Briefe `B<woche>-<n>`, Festtage `J1-W2` (Jahr, Woche im Jahr), Veranstaltungen `J1-W2-dorf-schau` (Festtag, Liga, Disziplin; das Bodenrennen mit `-boden`; gespeichert, die Bedeutung steht im Feld `rennklasse`), Farbschläge `F1`.
 
 ## Spielbare Arten (ADR 0017, 0029)
 

@@ -528,6 +528,47 @@ describe('Proben in Szenen', () => {
     expect(r.stand.ausfluege.gegenstaende).toEqual([]);
   });
 
+  it('Ausklang nach der Probe (K9): folgt gelungen wie misslungen am selben Tag, Text je Ausgang, danach endet der Tag', () => {
+    for (const [szene, ausklang] of [['reiter-keller', 'reiter-burghof'], ['krone-klamm', 'krone-horst']] as const) {
+      const texte = new Map<boolean, Set<string>>([[true, new Set()], [false, new Set()]]);
+      for (let seed = 1; seed <= 8; seed++) {
+        for (const entwicklung of [0.25, 1]) {
+          const g = gestuet(seed, entwicklung);
+          const r = waehleImAusflug(probe(g.s, g.a, szene).stand, 0, 'allein');
+          expect(r.ergebnis.folge?.szeneId, szene).toBe(ausklang);
+          texte.get(r.ergebnis.probe!.gelungen)!.add(r.ergebnis.folge!.text);
+          const weiter = waehleImAusflug(r.stand, 0);
+          expect(weiter.ergebnis.folge).toBeNull();
+          expect(laufenderAusflug(weiter.stand)).toBeNull();
+        }
+      }
+      const [gelungen, misslungen] = [[...texte.get(true)!], [...texte.get(false)!]];
+      expect(gelungen.length, szene).toBeGreaterThan(0);
+      expect(misslungen.length, szene).toBeGreaterThan(0);
+      expect(gelungen.some((t) => misslungen.includes(t)), szene).toBe(false);
+    }
+  });
+
+  it('Ausklänge (K9): Gelingen und Misslingen nennen denselben, keine seiner Wahlen schließt ab oder hat eine Probe', () => {
+    const ausklaenge = new Set<string>();
+    for (const szene of AUSFLUG_SZENEN) {
+      for (const w of szene.wahl) {
+        if (!w.misslungen?.folge) continue;
+        expect(w.ergebnis.folge, szene.id).toBe(w.misslungen.folge);
+        ausklaenge.add(w.misslungen.folge);
+      }
+    }
+    expect([...ausklaenge].sort()).toEqual(['horn-scharte-heimweg', 'krone-horst', 'reiter-burghof']);
+    for (const id of ausklaenge) {
+      const def = AUSFLUG_SZENEN.find((x) => x.id === id)!;
+      expect(def.nurUeberSpur, id).toBe(true);
+      for (const w of def.wahl) {
+        expect(w.ergebnis.schliesstAb, id).toBeUndefined();
+        expect(w.probe, id).toBeUndefined();
+      }
+    }
+  });
+
   it('Fehlversuchs-Erleichterung ist gedeckelt (maxErleichterung) und greift nicht im Grauschwinge-Finale', () => {
     for (const szene of ['reiter-keller', 'krone-klamm']) {
       const { s, a } = gestuet(1, 0.25);
@@ -829,11 +870,16 @@ describe('Das Horn-Abenteuer (ADR 0032)', () => {
     expect(p.strecke.schrittmacher).toBe('ohne'); // Renn-Proben ohne Schrittmacher und Windschatten (C2)
     const gescheitert = waehleImAusflug(r1.stand, 0, { zeit: Math.max(p.schwelle, p.bezug.sauber) + 5 });
     expect(gescheitert.ergebnis.probe?.gelungen).toBe(false);
-    expect(gescheitert.ergebnis.folge).toBeNull();
-    expect(laufenderAusflug(gescheitert.stand)).toBeNull();
+    // Ausklang am selben Tag (K9): Text des Misslingens, keine Wahl schließt ab, danach endet der Tag.
+    expect(gescheitert.ergebnis.folge).toMatchObject({ szeneId: 'horn-scharte-heimweg' });
+    expect(gescheitert.ergebnis.folge!.text).toContain('Windschatten');
+    const ausklang = waehleImAusflug(gescheitert.stand, 1);
+    expect(ausklang.ergebnis.folge).toBeNull();
+    expect(laufenderAusflug(ausklang.stand)).toBeNull();
+    expect(ausklang.stand.ausfluege.erlebt['horn-scharte-heimweg']!.abgeschlossen).toBeUndefined();
 
     // Wiederholung am nächsten Tag mit einem wendigen Drachen (>= 55): Windspalt ohne Probe schließt Station 2 ab.
-    s = naechsteSaison(gescheitert.stand);
+    s = naechsteSaison(ausklang.stand);
     const wendig = fuegeTierHinzu(s, { art: 'wyvern', geschlecht: 'weiblich', entwicklung: 1, aenderung: { bindung: 60, rufname: 'Flink' } });
     s = wendig.stand;
     const t2 = geheGeruechtNach(s, wendig.id, 'wilddrache', 'wolkenkamm');

@@ -43,6 +43,22 @@ export const wilddrachenhorn = {
       text: 'Zwischen zwei steilen Felswänden faucht der Sturm durch eine enge Scharte. Dahinter schimmert ein stiller, sonniger Kessel.',
       amSelbenTag: true,
       passtZu: { wesen: ['ehrgeizig', 'mutig'], beschaeftigung: ['fliegen'] },
+      ausklang: {
+        id: 'horn-scharte-heimweg',
+        titel: 'Über den Wolken',
+        gelungen: 'Am Rand des Kessels haltet ihr an. Unten auf einer Steinplatte liegt etwas Großes, Graues und rührt sich nicht. Die Sonne sinkt schon, und {name} schaut auf dem Rückweg über die Scharte immer wieder zurück.',
+        misslungen: 'Im Windschatten eines Felsens kommt ihr zu Atem. {name} leckt eine Schramme am Flügel und blickt zur Scharte, wo der Sturm noch immer faucht. Dahinter muss der stille Kessel liegen.',
+        wahl: [
+          {
+            text: 'Heimfliegen',
+            ergebnis: { text: 'In weiten Bögen gleitet ihr hinab ins Tal. Unter euch ziehen die Wolken, und {name} brummt leise vor sich hin.', bindung: 0.5 },
+          },
+          {
+            text: 'Noch eine Weile sitzen',
+            ergebnis: { text: 'Ihr sitzt still nebeneinander über den Wolken, bis die Sonne tief steht. Dann geht es heim.', bindung: 0.5, stimmung: 1 },
+          },
+        ],
+      },
       wahl: [
         {
           text: 'Durch die Windscharte fliegen',

@@ -247,6 +247,47 @@ export function bildeWahlenAb(w: AusflugWahlen, f: (x: AusflugWahlDef) => Ausflu
   return w.map(f) as readonly AusflugWahlDef[] as AusflugWahlen;
 }
 
+/**
+ * Ausklang nach einer Probe mitten in einer Kette (K9): eine kurze Szene am selben Tag, die den Tag rund abschließt
+ * (Rückweg, Blick auf das Gefundene, ein Satz zur nächsten Station). Sie folgt auf die Probe, ob sie gelingt oder
+ * misslingt; ihr Text richtet sich danach, ob die Station nun abgeschlossen ist. Ihre Wahlen haben kein Gewicht:
+ * Keine schließt ab (Test), der Ausklang kommt also nach jedem neuen Versuch wieder.
+ */
+export interface ProbenAusklang {
+  /** ID der Szene (gespeichert in `stand.ausfluege.erlebt`). */
+  readonly id: string;
+  readonly titel: string;
+  /** Text, wenn die Probe gelungen und die Station abgeschlossen ist. */
+  readonly gelungen: string;
+  /** Text, wenn die Probe misslungen ist. */
+  readonly misslungen: string;
+  readonly wahl: AusflugWahlen;
+}
+
+/**
+ * Szene und Verknüpfung eines Ausklangs: Die Wahlen mit Probe der Station nennen ihn als Folgeszene (gelungen und
+ * misslungen); seine Szene zeigt nach gelungener Probe den Text `gelungen` (`textJe`). Ohne Ausklang bleibt alles,
+ * wie es ist.
+ */
+export function mitAusklang(
+  station: { readonly id: string; readonly ziel: AusflugszielId; readonly ausklang?: ProbenAusklang },
+  wahl: AusflugWahlen,
+): { readonly wahl: AusflugWahlen; readonly szenen: readonly AusflugSzeneDef[] } {
+  const a = station.ausklang;
+  if (!a) return { wahl, szenen: [] };
+  const folge = (w: AusflugWahlDef): AusflugWahlDef => (w.probe
+    ? { ...w, ergebnis: { ...w.ergebnis, folge: a.id }, misslungen: { ...w.misslungen, folge: a.id } }
+    : w);
+  return {
+    wahl: bildeWahlenAb(wahl, folge),
+    szenen: [{
+      id: a.id, ziel: station.ziel, titel: a.titel, text: a.misslungen, nurUeberSpur: true,
+      textJe: [{ wenn: [{ art: 'abgeschlossen', szene: station.id }], text: a.gelungen }],
+      wahl: a.wahl,
+    }],
+  };
+}
+
 export interface AusflugSzeneDef {
   readonly id: string;
   readonly ziel: AusflugszielId;

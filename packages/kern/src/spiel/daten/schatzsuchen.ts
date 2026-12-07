@@ -10,6 +10,7 @@
  *   alles, wie es ist. Eine Probe kann scheitern (`misslungen`), dann kommt der Schritt beim nächsten Ausflug wieder.
  * - Die Grabung ist die Wahl mit der Probe „Karte lesen“ im vorletzten Schritt. Gelingt sie, folgt am selben Tag der
  *   Schlussschritt (`amSelbenTag`, C3): Beide Wahlen schließen ab und bringen das Fundstück (`fund`).
+ * - Ein Schritt mit Probe mitten in der Kette kann einen Ausklang am selben Tag haben (`ausklang`, K9).
  * - Die Hinweise der Karte kommen aus Gegenständen (Kartenstücke, sicher, wenn sie ein Schritt bringt) und Gerüchten
  *   (Zusatz). Mit allen ist die Stelle eindeutig.
  *
@@ -18,6 +19,7 @@
 import type { GegenstandId, GeruechtId } from './abenteuer.ts';
 import {
   ALLTAGSSZENEN, type AusflugSzeneDef, type AusflugVoraussetzung, type AusflugWahlDef, type AusflugszielId,
+  type ProbenAusklang, mitAusklang,
 } from './ausfluege.ts';
 import type { GelaendeId, HinweisArt, LandmarkeId } from './minispiele.ts';
 import type { FundstueckId } from './trophaeenzimmer.ts';
@@ -35,6 +37,8 @@ export interface SchatzsucheSchritt {
   readonly passtZu?: AusflugSzeneDef['passtZu'];
   /** Folgt am selben Tag auf den vorigen Schritt (der Schlussschritt nach der Grabung, C3). */
   readonly amSelbenTag?: true;
+  /** Ausklang am selben Tag nach der Probe dieses Schritts, gelungen oder nicht (K9, `ProbenAusklang`). */
+  readonly ausklang?: ProbenAusklang;
   readonly wahl: readonly [AusflugWahlDef, AusflugWahlDef];
 }
 
@@ -185,6 +189,15 @@ export const SCHATZSUCHEN = {
         id: 'reiter-keller', ziel: 'ruinen', titel: 'Der Burgkeller', braucht: ['laterne'],
         text: 'Hinter dem Burghof führt eine Treppe in den Keller. Dornenranken wachsen dicht vor der Tür, dahinter siehst du im Laternenlicht Regale.',
         passtZu: { wesen: ['ungestuem'] },
+        ausklang: {
+          id: 'reiter-burghof', titel: 'Im Burghof',
+          gelungen: 'Oben im Burghof breitest du den Plan auf den warmen Steinen aus: Mauern, Türme und ringsum der alte Graben, an einer Stelle ein kleines Kreuz. {name} legt die Schnauze genau daneben. Dort zu graben braucht es einen Spaten.',
+          misslungen: 'Ihr setzt euch auf die warmen Stufen im Burghof. Hinter euch rascheln die Ranken vor der Kellertür. {name} schnuppert an einem verkohlten Zweig und schnaubt.',
+          wahl: [
+            { text: 'Heimkehren', ergebnis: { text: 'Ihr geht durch das alte Tor hinaus und den Hügel hinab. {name} dreht sich noch zweimal nach den Türmen um.', bindung: 0.5 } },
+            { text: 'Den Dohlen zusehen', ergebnis: { text: 'Über den Mauern streiten sich die Dohlen um die besten Plätze. {name} sieht ihnen zu, bis die Sonne tief steht.', bindung: 0.5, stimmung: 1 } },
+          ],
+        },
         wahl: [
           {
             text: 'Ranken wegbrennen lassen',
@@ -243,6 +256,15 @@ export const SCHATZSUCHEN = {
         id: 'krone-klamm', ziel: 'wolkenkamm', titel: 'Die Klamm', braucht: ['proviant'],
         text: 'Hinter dem Wolkenkamm öffnet sich eine enge Klamm. Wind pfeift zwischen den Wänden. An ihrem Ende soll ein alter Horst liegen.',
         passtZu: { wesen: ['mutig', 'ehrgeizig'], beschaeftigung: ['fliegen'] },
+        ausklang: {
+          id: 'krone-horst', titel: 'Am alten Horst',
+          gelungen: 'Am Horst wischst du den Staub von der Bernsteintafel. Die Sterne darauf stehen im Kreis, wie Steine auf einer Insel. {name} blickt übers Wolkenmeer nach Westen, wo die Nebelinseln liegen.',
+          misslungen: 'Vom Kamm aus seht ihr den alten Horst am Ende der Klamm, klein wie ein Vogelnest. {name} faltet die Flügel und atmet tief durch. So scharf bläst der Wind nicht jeden Tag.',
+          wahl: [
+            { text: 'Heimfliegen', ergebnis: { text: 'Ihr fliegt mit dem Abendwind hinab ins Tal. {name} lässt sich tragen und schlägt kaum einmal mit den Flügeln.', bindung: 0.5 } },
+            { text: 'Rasten und essen', ergebnis: { text: 'Ihr teilt das Brot aus dem Proviantbeutel. {name} bekommt das größere Stück und kaut zufrieden.', bindung: 0.5, stimmung: 1 } },
+          ],
+        },
         wahl: [
           {
             text: 'Durch die Klamm fliegen',
@@ -313,7 +335,7 @@ export function quelleAlsVoraussetzung(q: HinweisQuelle): AusflugVoraussetzung {
  * Folgeszene. Die abschließenden Wahlen des letzten Schritts bringen das Fundstück.
  */
 export function schatzsucheSzenen(def: SchatzsucheDef): AusflugSzeneDef[] {
-  return def.schritte.map((schritt, i): AusflugSzeneDef => {
+  return def.schritte.flatMap((schritt, i): AusflugSzeneDef[] => {
     const kette: AusflugVoraussetzung = i === 0
       ? { art: 'geruecht', geruecht: def.geruecht }
       : { art: 'abgeschlossen', szene: def.schritte[i - 1]!.id };
@@ -323,12 +345,13 @@ export function schatzsucheSzenen(def: SchatzsucheDef): AusflugSzeneDef[] {
       if (!naechster) return { ...w, ergebnis: { ...w.ergebnis, besonderesFundstueck: def.fund } };
       return naechster.amSelbenTag ? { ...w, ergebnis: { ...w.ergebnis, folge: naechster.id } } : w;
     };
-    return {
+    const ausklang = mitAusklang(schritt, [mitFund(schritt.wahl[0]), mitFund(schritt.wahl[1])]);
+    return [{
       id: schritt.id, ziel: schritt.ziel, titel: schritt.titel, text: schritt.text, vorrang: true,
       ...(schritt.passtZu ? { passtZu: schritt.passtZu } : {}),
       voraussetzungen: [kette, ...(schritt.braucht ?? []).map((gegenstand): AusflugVoraussetzung => ({ art: 'gegenstand', gegenstand }))],
-      wahl: [mitFund(schritt.wahl[0]), mitFund(schritt.wahl[1])],
-    };
+      wahl: ausklang.wahl,
+    }, ...ausklang.szenen];
   });
 }
 

@@ -16,6 +16,8 @@
  *   erst nach der letzten offenen Station der Gruppe (vorher ist sie nicht möglich, und der Tag endet wie sonst).
  * - **Nach einer Probe eine Schlussstation (C3):** Endet ein Abenteuer mit einer Probe, folgt eine kurze Station
  *   `amSelbenTag` ohne Probe; Fundstück, Beiname, Brief und Gerücht des Abschlusses vergibt sie, nicht die Probe.
+ * - **Ausklang nach einer Probe mitten in der Kette (K9):** `ausklang` an der Station; die Probe nennt ihn als
+ *   Folgeszene, gelungen oder nicht (`mitAusklang`). Er gehört nicht zur Kette und schließt nie ab.
  * - Wahlen können der Drache öffnen (`oeffnetDurch`), einen Beinamen vergeben (`beiname`) und ein besonderes Fundstück
  *   bringen, alles über die Felder der Ausflugsszenen.
  *
@@ -24,8 +26,8 @@
 import type { Jahreszeit } from '../typen.ts';
 import type { GegenstandId, GeruechtId } from './abenteuer.ts';
 import {
-  type AusflugSzeneDef, type AusflugVoraussetzung, type AusflugWahlDef, type AusflugWahlen, type AusflugszielId, type SzenenTextFassung,
-  bildeWahlenAb,
+  type AusflugSzeneDef, type AusflugVoraussetzung, type AusflugWahlDef, type AusflugWahlen, type AusflugszielId,
+  type ProbenAusklang, type SzenenTextFassung, bildeWahlenAb, mitAusklang,
 } from './ausfluege.ts';
 import { wilddrachenhorn } from './abenteuerketten/wilddrachenhorn.ts';
 import { stummeGlocke } from './abenteuerketten/stumme-glocke.ts';
@@ -70,6 +72,8 @@ interface AbenteuerStationBasis {
   readonly text: string;
   /** Andere Fassungen des Texts je Lage (C12, `AusflugSzeneDef.textJe`). */
   readonly textJe?: readonly SzenenTextFassung[];
+  /** Ausklang am selben Tag nach der Probe dieser Station, gelungen oder nicht (K9, `ProbenAusklang`). */
+  readonly ausklang?: ProbenAusklang;
   /** Gegenstände, ohne die die Station nicht vorkommt (das Abenteuerbuch nennt sie). */
   readonly braucht?: readonly GegenstandId[];
   /**
@@ -144,7 +148,7 @@ export function abenteuerAbschnitte(def: AbenteuerDef): readonly (readonly Abent
  */
 export function abenteuerSzenen(def: AbenteuerDef): AusflugSzeneDef[] {
   const abschnitte = abenteuerAbschnitte(def);
-  return abschnitte.flatMap((abschnitt, k) => abschnitt.map((station): AusflugSzeneDef => {
+  return abschnitte.flatMap((abschnitt, k) => abschnitt.flatMap((station): AusflugSzeneDef[] => {
     const kette: AusflugVoraussetzung[] = k === 0
       ? [{ art: 'geruecht', geruecht: def.geruecht }]
       : abschnitte[k - 1]!.map((vorige): AusflugVoraussetzung => ({ art: 'abgeschlossen', szene: vorige.id }));
@@ -152,7 +156,8 @@ export function abenteuerSzenen(def: AbenteuerDef): AusflugSzeneDef[] {
     const mitFolge = (w: AusflugWahlDef): AusflugWahlDef => (naechste?.amSelbenTag && w.ergebnis.schliesstAb
       ? { ...w, ergebnis: { ...w.ergebnis, folge: naechste.id } }
       : w);
-    return {
+    const ausklang = mitAusklang(station, bildeWahlenAb(station.wahl, mitFolge));
+    return [{
       id: station.id, ziel: station.ziel, titel: station.titel, text: station.text, nurUeberSpur: true,
       ...(station.textJe ? { textJe: station.textJe } : {}),
       ...(station.passtZu ? { passtZu: station.passtZu } : {}),
@@ -162,7 +167,7 @@ export function abenteuerSzenen(def: AbenteuerDef): AusflugSzeneDef[] {
         ...(station.braucht ?? []).map((gegenstand): AusflugVoraussetzung => ({ art: 'gegenstand', gegenstand })),
         ...(station.jahreszeit ? [{ art: 'jahreszeit' as const, jahreszeit: station.jahreszeit }] : []),
       ],
-      wahl: bildeWahlenAb(station.wahl, mitFolge),
-    };
+      wahl: ausklang.wahl,
+    }, ...ausklang.szenen];
   }));
 }

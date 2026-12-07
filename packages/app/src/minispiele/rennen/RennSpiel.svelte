@@ -222,7 +222,8 @@
   /** Abzeichen der laufenden Anzeige je Hindernisart. */
   function hindernisAbzeichen(h: RennHindernis, a: typeof anzeige): { readonly art: 'moos' | 'glut'; readonly symbol: 'haken' | 'kreuz'; readonly text: string }[] {
     switch (h.art) {
-      case 'tore': return [
+      // Ohne Tore (Renn-Proben, P1) kein Abzeichen: Es zählt nur die Zeit.
+      case 'tore': return strecke.tore.length === 0 ? [] : [
         { art: 'moos', symbol: 'haken', text: `${a.tore} / ${strecke.tore.length} ${h.tore}` },
         ...(a.verpasst > 0 ? [{ art: 'glut' as const, symbol: 'kreuz' as const, text: `${a.verpasst} verpasst (+${formatSekunden(a.verpasst * RENNLAUF.torStrafe)})` }] : []),
       ];

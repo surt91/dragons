@@ -12,8 +12,8 @@
 <script lang="ts">
   import { untrack } from 'svelte';
   import {
-    type Ausfuehrung, type ProbeAufgabe, type ProbenAusfuehrung, REFERENZ_AUSSEHEN, auspraegung, ausflugsProbe, aussehenVon, laufenderAusflug, phaenotypVon,
-    rennklasseVon, type WahlIndex, waehleImAusflug,
+    type Ausfuehrung, type ProbeAufgabe, type ProbenAusfuehrung, REFERENZ_AUSSEHEN, auspraegung, ausflugsProbe, aussehenVon, laufenderAusflug,
+    type WahlIndex, waehleImAusflug,
   } from '@drachen/kern';
   import Fenster from './Fenster.svelte';
   import Minispiel from '../minispiele/Minispiel.svelte';
@@ -113,11 +113,10 @@
       case 'disziplin': {
         const probe = { kulisse: a.kulisse, schwelle: a.schwelle };
         switch (a.disziplin) {
-          case 'rennen': {
-            const rennklasse = rennklasseVon(phaenotypVon(fest!.drache));
-            // der Seed lenkt im Rennen nur den Testpiloten (Aufnahmen); die Strecke ist schon fest
-            return { spiel: 'rennen', seed: a.versuch + 1, rennklasse, strecke: a.strecke, fahrwerte: a.fahrwerte, probe, onergebnis };
-          }
+          case 'rennen':
+            // Rennklasse aus der Strecke des Kerns (die Aufgabe legt sie fest, P1); der Seed lenkt im Rennen nur den
+            // Testpiloten (Aufnahmen), die Strecke ist schon fest
+            return { spiel: 'rennen', seed: a.versuch + 1, rennklasse: a.strecke.rennklasse, strecke: a.strecke, fahrwerte: a.fahrwerte, probe, onergebnis };
           case 'zielschiessen': return { spiel: 'zielschiessen', seed: a.seed, aufgabe: a.aufgabe, probe: { ...probe, mass: a.mass }, onergebnis };
           case 'kampf': return {
             spiel: 'kampf', seed: a.seed, aufgabe: a.aufgabe,

@@ -168,6 +168,9 @@ export const FENSTER: Eintrag[] = [
   ['59m6-probe-firn-8s', '?demo=proben&ausflug=D3:wolkenkamm:stern-krater#/box/D3?fenster=probe:1&test=gut&halt=8', [1600, 900], { gross: false, minispiel: true }],
   ['59m7-probe-firn-bruch', '?demo=proben&ausflug=D3:wolkenkamm:stern-krater#/box/D3?fenster=probe:1&test=gut&halt=4.9', [1600, 900], { gross: false, minispiel: true }],
   ['59n-probe-schlucht-6s', '?demo=proben&ausflug=D3:wolkenkamm#/box/D3?fenster=probe:0&test=gut&halt=6', [1600, 900], { gross: false, minispiel: true }],
+  // Glocke als Bodenrennen (P1): auch ein Flieger läuft, ohne Tore; vorläufig in der Kulisse des Bodenrennens.
+  ['59n2-probe-glocke', '?demo=proben&ausflug=D3:ruinen:glocke-schlucht#/box/D3?fenster=probe:0'],
+  ['59n3-probe-glocke-6s', '?demo=proben&ausflug=D3:ruinen:glocke-schlucht#/box/D3?fenster=probe:0&test=gut&halt=6', [1600, 900], { gross: false, minispiel: true }],
   ['59o-karte-lesen-einfuehrung', '?demo=abenteuer&ausflug=D1:ruinen#/box/D1?fenster=probe:0'],
   ...([[1280, 720], [1920, 1080]] as [number, number][]).map(([b, h]): Eintrag => [`59p-karte-lesen-${b}x${h}`, '?demo=abenteuer&ausflug=D1:ruinen#/box/D1?fenster=probe:0&test=gut', [b, h], { fokus: '[data-minispiel="kartelesen"] [role="grid"]' }]),
   ['59q-karte-lesen-spuernase', '?demo=abenteuer#/minispiele?spiel=karte-wrack&hinweise=sicher&spuernase=2&test=gut', [1600, 900], { fokus: '[data-minispiel="kartelesen"] [role="grid"]' }],

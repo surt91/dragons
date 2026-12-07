@@ -52,7 +52,9 @@
   /** Anleitungszeile zu den Hindernissen: Tore mit Strafzeit bzw. das Gelände am Boden (ADR 0044, Erklärung im Katalog). */
   function hindernisAnleitung(h: RennHindernis): { readonly text: string; readonly info: InfoSchluessel | null } {
     switch (h.art) {
-      case 'tore': return { text: `${h.tore}: ${strecke.tore.length}, verpasst je ${formatSekunden(RENNLAUF.torStrafe)} Strafe`, info: null };
+      case 'tore': return strecke.tore.length > 0
+        ? { text: `${h.tore}: ${strecke.tore.length}, verpasst je ${formatSekunden(RENNLAUF.torStrafe)} Strafe`, info: null }
+        : { text: h.ohneTore, info: null };
       case 'gelaende': return { text: `${h.brocken}, ${h.geroell} und ${h.platte} – keine Strafzeit, nur Tempo`, info: 'felspfad' };
       default: return h satisfies never;
     }
@@ -61,7 +63,7 @@
   /** Zeilen der Auswertung zu den Hindernissen (Name, Wert). */
   function hindernisDetails(h: RennHindernis, t: Readonly<Record<string, number>>): [string, string][] {
     switch (h.art) {
-      case 'tore': return [['Strafzeit', formatSekunden(t['strafzeit'] ?? 0)], [h.tore, formatProzent(t['tore'] ?? 0)]];
+      case 'tore': return strecke.tore.length > 0 ? [['Strafzeit', formatSekunden(t['strafzeit'] ?? 0)], [h.tore, formatProzent(t['tore'] ?? 0)]] : [];
       case 'gelaende': return [
         [`${h.brocken} gestreift`, String(t['gestreift'] ?? 0)], [`Auf ${h.platte}n`, formatSekunden(t['platte'] ?? 0)], [`Im ${h.geroell}`, formatSekunden(t['geroell'] ?? 0)],
       ];
@@ -181,7 +183,7 @@
   const eigenschaften = $derived(rennlauf.RENN_EIGENSCHAFTEN[rennklasse].map((id) => ({ name: attributName(id), wert: wert(werte, id) })));
 </script>
 
-<Minispielrahmen titel={probe ? PROBEN_KULISSEN[probe.kulisse].name : kulisse.titel} disziplin="rennen" {feld} schwelle={probe?.schwelle} {drache} {gestuet} info={probe ? 'probe' : kulisse.info} startText={probe ? 'Losfliegen' : 'Rennen starten'} assistenz={assistenz ? assistenzErgebnis() : null} automatisch={testmodus !== undefined} bereit={geladen} {wiederholbar} {onergebnis}>
+<Minispielrahmen titel={probe ? PROBEN_KULISSEN[probe.kulisse].name : kulisse.titel} disziplin="rennen" {feld} schwelle={probe?.schwelle} {drache} {gestuet} info={probe ? 'probe' : kulisse.info} startText={probe ? kulisse.los : 'Rennen starten'} assistenz={assistenz ? assistenzErgebnis() : null} automatisch={testmodus !== undefined} bereit={geladen} {wiederholbar} {onergebnis}>
   {#snippet vorschau()}
     <DrachenBild {aussehen} alt="Dein Drache am Start" groesse="mittel" />
   {/snippet}

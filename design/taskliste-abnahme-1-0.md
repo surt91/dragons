@@ -60,11 +60,12 @@ Regeln: Entscheidungen des Auftraggebers mit Datum, eigene Vorschläge als „ab
   - (b) Der Kopf ist in der Anzeige oft angeschnitten. `fenster/Portraet.svelte` zeigt das Bild ohne `ganz` mit 260 % Breite ab Oberkante, mit `ganz` als `cover` in einem Rahmen von 9,2 × 11,2 rem. Je Porträt einen Ausschnitt (Kopfmitte, Zoom) als Daten festlegen, mit Regel „Kopf samt Haaransatz und Hut ganz im Rahmen“.
   - Alle Anzeigeorte prüfen: Person, Gesindebörse, Krämer, Gerätehändler, Rivale, Brief, Verbandshaus, Atelier, Menü.
   - Kontaktbogen aller Porträts in allen Orten zur Abnahme vorlegen.
-- [ ] **H3 · Szenenbilder: Der Drache verdeckt nie das Hauptmotiv.** *Auftraggeber 2026-12-04: „überall sicherstellen“*; Beispiel Grauschwinge, wo der eigene Drache vor dem Skelettdrachen steht.
+- [x] **H3 · Szenenbilder: Der Drache verdeckt nie das Hauptmotiv.** *Auftraggeber 2026-12-04: „überall sicherstellen“*; Beispiel Grauschwinge, wo der eigene Drache vor dem Skelettdrachen steht.
   - Für alle Szenen mit Darstellung `ganz` oder `nah` (`packages/app/src/raeume/ausfluege.ts`) die freie Bildseite oder Ecke als Daten je Szene festlegen, statt einer festen Lage.
   - Wo kein Platz ist: `nah` am Rand oder `ohne`.
   - Kontaktbogen aller Szenen mit Drachen zur Abnahme.
   - Gehört zur Logik von ADR 0032. Wenn sich die Regel ändert (Lage je Szene), dort einen Nachtrag schreiben.
+  *Erledigt 2026-12-07:* Lage je Szenenbild statt je Szene (`SZENENBILD_LAGE`, Aufzählung `ganz-links|ganz-rechts|nah-links|nah-rechts|ohne`, vollständig gegen das Manifest getestet; rechts gespiegelt), alle Bilder gesichtet, Grauschwinge (`glocke-sichtung`) und weitere Motive in der Bildmitte jetzt `nah` am Rand oder rechts. Kontaktbogen zur Abnahme: `packages/app/screenshots/szenenbilder/kontaktbogen.png` (`SZENENBILDER=1 npx playwright test szenenbilder`); ADR 0032, Nachtrag 2026-12-07.
 - [x] **H4 · Atelier: „Auf Reisen“ als Bild, Atelier als Gebäude in der Stadt.**
   - *Auftraggeber 2026-12-04, Frage:* Bild der Eingangstür mit Holzschild „Auf Reisen“ statt des reinen Hinweises. 🍌 ein Bild der Ateliertür mit Schild.
   - Heute ist das Atelier kein Gebäude; es öffnet nur über das Menü („Atelier der Malerin“, `MenueFenster.svelte`).

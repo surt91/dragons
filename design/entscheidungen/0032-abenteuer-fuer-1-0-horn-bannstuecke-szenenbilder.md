@@ -170,6 +170,15 @@ Entschieden vom Auftraggeber (2026-12-02): Der eigene Drache erscheint in `Szene
 
 Der Nachtrag oben nennt den fünften Abschnitt des Trophäenzimmers `halle` (statt `nische`). Gebaut ist stattdessen der Abschnitt `waechtertuer`, sichtbar ab dem ersten gefundenen Bannstück, und ein eigener Raum `waechterhalle`. Es gilt der Code; Konzept und Raumkatalog folgen ihm (K11b).
 
+## Nachtrag 2026-12-07: Lage des Drachen je Szenenbild, nie vor dem Hauptmotiv (H3)
+
+Auftraggeber 2026-12-04: Der eigene Drache darf das Hauptmotiv eines Szenenbilds nie verdecken, „überall sicherstellen“ (Anlass: Grauschwinge auf der Mauer in `glocke-sichtung`). Damit ändert sich die Regel des Nachtrags vom 2026-12-02:
+
+- **Die Lage gehört zum Bild, nicht zur Szene.** `SZENENBILD_LAGE` (`packages/app/src/raeume/ausfluege.ts`) legt für jedes Bild unter `ausfluege/` im Manifest fest, wie und wo der Drache steht; `SzenenBild` liest sie selbst aus dem gezeigten Bild. So passen Ersatzbilder (`AUSFLUG_SZENEN_ERSATZBILD`) und Bildfassungen (`SzenenTextFassung.bild`) von selbst, und ein neu geliefertes Bild ohne Eintrag lässt den Test rot werden (`test/abenteuer.test.ts`), statt still eine Voreinstellung zu bekommen.
+- **Lage als Aufzählung** `SzenenLage`: `ganz-links`, `ganz-rechts`, `nah-links`, `nah-rechts`, `ohne` (Bedeutung in `SZENEN_LAGEN`, vollständig per `satisfies`). Auf der rechten Seite steht die Figur gespiegelt und blickt ins Bild hinein; `nah` ragt aus der freien unteren Ecke.
+- **Wahl nach dem Hauptmotiv:** Freie Seite für die ganze Figur; reicht das Motiv bis in die untere Bildhälfte, `nah` am Rand; ohne freien Rand `ohne`. Größe und Abstand vom Rand einzelner Bilder stehen in `SZENENBILD_FIGUR` (Feld `rand` statt `links`).
+- **Abnahme am Kontaktbogen:** `SZENENBILDER=1 npx playwright test szenenbilder` (in `packages/app`) nimmt jedes gezeigte Bild mit Drachen in voller Größe auf und legt den Bogen unter `screenshots/szenenbilder/kontaktbogen.png` ab (nicht im Repo).
+
 ## Nachtrag 2026-12-07: Bild je Fassung einer Szene (K10)
 
-Eine Szene hat ein Bild; passt es nach einer Wendung der Geschichte nicht mehr zum Text, darf die Textfassung (`textJe`) ein eigenes Bild nennen (`SzenenTextFassung.bild`). Der Kern gibt den Schlüssel als `AusflugSzene.bild` heraus (`szenenBild`), die App zeigt ihn wie ein Szenenbild, bis zur Lieferung mit einem Ersatzbild (`AUSFLUG_SZENEN_ERSATZBILD`). Erster Fall: `glocke-sichtung` nach Grauschwinges Ruhe (`glocke-sichtung-ruhe`, Burghof ohne den Fahlen). Die Drachen-Darstellung (`ganz` | `nah` | `ohne`) und Erinnerungen bleiben an der Szene.
+Eine Szene hat ein Bild; passt es nach einer Wendung der Geschichte nicht mehr zum Text, darf die Textfassung (`textJe`) ein eigenes Bild nennen (`SzenenTextFassung.bild`). Der Kern gibt den Schlüssel als `AusflugSzene.bild` heraus (`szenenBild`), die App zeigt ihn wie ein Szenenbild, bis zur Lieferung mit einem Ersatzbild (`AUSFLUG_SZENEN_ERSATZBILD`). Erster Fall: `glocke-sichtung` nach Grauschwinges Ruhe (`glocke-sichtung-ruhe`, Burghof ohne den Fahlen). Erinnerungen bleiben an der Szene; die Drachen-Darstellung folgt seit dem Nachtrag unten dem gezeigten Bild.

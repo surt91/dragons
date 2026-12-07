@@ -70,7 +70,7 @@ const ZIEL_GESTALT = {
     benennung: {
       ziel: 'Ranke', ziele: 'Ranken',
       hinweis: 'Die Ranken versperren den Torbogen: Brenn sie in beliebiger Reihenfolge weg. Je näher der roten Knospe, desto mehr Punkte.',
-      bild: 'Burgkeller mit Torbögen, im vorderen hängen große Dornenranken auf verschiedenen Höhen, jede mit einer roten Knospe in der Mitte; vorn links dein Drache.',
+      bild: 'Burgkeller mit Torbögen, den vorderen versperren Dornenranken, die wie ein Vorhang vom Gewölbe bis fast auf den Boden hängen, an jeder eine rote Knospe auf anderer Höhe; vorn links dein Drache.',
     },
   },
   laterne: {

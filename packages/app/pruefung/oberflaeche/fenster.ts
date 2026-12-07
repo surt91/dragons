@@ -161,6 +161,7 @@ export const FENSTER: Eintrag[] = [
   ['59k-ausflug-probe-schlucht', '?demo=proben&ausflug=D3:wolkenkamm#/box/D3?fenster=ausflug:D3'],
   ['59l-probe-ranken', '?demo=proben&ausflug=D1:ruinen#/box/D1?fenster=probe:0'],
   ['59m-probe-ranken-8s', '?demo=proben&ausflug=D1:ruinen#/box/D1?fenster=probe:0&test=gut&halt=8', [1600, 900], { gross: false, minispiel: true }],
+  ['59m4-probe-ranken-brand', '?demo=proben&ausflug=D1:ruinen#/box/D1?fenster=probe:0&test=gut&halt=5.7', [1600, 900], { gross: false, minispiel: true }],
   ['59m2-probe-laterne', '?demo=proben&ausflug=D1:kueste:laterne-licht#/box/D1?fenster=probe:1'],
   ['59m3-probe-laterne-8s', '?demo=proben&ausflug=D1:kueste:laterne-licht#/box/D1?fenster=probe:1&test=gut&halt=8', [1600, 900], { gross: false, minispiel: true }],
   ['59n-probe-schlucht-6s', '?demo=proben&ausflug=D3:wolkenkamm#/box/D3?fenster=probe:0&test=gut&halt=6', [1600, 900], { gross: false, minispiel: true }],
@@ -338,7 +339,7 @@ export const FENSTER: Eintrag[] = [
  * Befund nicht mehr auf, meldet die Prüfung einen Hinweis: dann den Eintrag löschen.
  */
 export const ERWARTET: Erwartet[] = [
-  ...['56b-zielschiessen-3s', '56b-zielschiessen-8s', '56b-zielschiessen-14s', '59m-probe-ranken-8s', '59m3-probe-laterne-8s'].map((aufnahme) => ({
+  ...['56b-zielschiessen-3s', '56b-zielschiessen-8s', '56b-zielschiessen-14s', '59m-probe-ranken-8s', '59m4-probe-ranken-brand', '59m3-probe-laterne-8s'].map((aufnahme) => ({
     aufnahme, art: 'zeiger', wo: 'canvas', datum: '2026-11-15',
     grund: 'Über der Leinwand des Zielschießens ist das Fadenkreuz der Zeiger (--zeiger-verborgen); vom Auftraggeber im Spieltest bestätigt',
   })),

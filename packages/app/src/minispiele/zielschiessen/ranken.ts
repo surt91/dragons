@@ -1,24 +1,46 @@
 /**
- * Dornenranken der Ranken-Probe (C6): Die Ziele hängen von Anfang an am Torbogen über der gemalten Kulisse, jede als
- * Ranke von oben herab mit einem Büschel aus Dornenschlingen und einer roten Knospe in der Mitte. Getroffen wird, was im
- * Umkreis des Ziels liegt (`schiessstand.imZiel`), je näher der Knospe, desto mehr Punkte – wie bei der Scheibe.
+ * Dornenranken der Ranken-Probe (C6, L1): Jede Ranke hängt wie ein Vorhang aus dichten Dornensträngen vom Gewölbe
+ * bis fast auf den Boden; nebeneinander schließen die Ranken den Torbogen zu einer Wand. Die Zielmitte ist eine dicke
+ * rote Dornenknospe an einem der Stränge, je Ranke auf anderer Höhe (`STEHENDE_ZIELE` im Kern). Getroffen wird, was im
+ * Umkreis der Knospe liegt (`schiessstand.imZiel`), je näher der Knospe, desto mehr Punkte – wie bei der Scheibe.
  *
- * Ein Treffer verbrennt die Ranke sichtbar, ab dem Einschlag des Odems (`RANKE_BRAND`): Erst läuft eine Glutfront mit
- * kurzen Flammenzungen vom Einschlag durch das Büschel (K3, abzunehmen), dahinter schwärzt es; dann glimmt es nach,
- * zerfällt und fällt als Asche herab. Oben am
- * Bogen bleibt ein verkohlter Stumpf. Ein Fehlschuss lässt die Ranke stehen (der Ruß daneben kommt aus `zeichnen.ts`).
- * Ohne Bewegung (Einstellung) steht gleich der Stumpf da. Gleiche Lage, gleiche Ranke: Die Form kommt aus einem Seed.
+ * Ein Treffer setzt die ganze Ranke in Brand, ab dem Einschlag des Odems (`RANKE_BRAND`): Vom Einschlag läuft das Feuer
+ * mit hohen Flammen durch die Stränge hinauf und hinab, dahinter schwärzt die Ranke und raucht; dann glimmt sie nach,
+ * zerfällt und fällt als Asche herab. Oben im Gewölbe bleiben verkohlte Stümpfe, der Durchgang ist frei. Ein
+ * Fehlschuss lässt die Ranke stehen (der Ruß daneben kommt aus `zeichnen.ts`). Ohne Bewegung (Einstellung) stehen
+ * gleich die Stümpfe da. Gleiche Lage, gleiche Ranke: Die Form kommt aus einem Seed.
  */
 import type { schiessstand } from '@drachen/kern';
 
-/** Zeiten des Brands ab dem Einschlag (s): Glutfront, Nachglimmen, Zerfallen. */
-const RANKE_BRAND = { glut: 0.7, glimmen: 0.6, zerfall: 1.0 } as const;
+/**
+ * Gestalt des Vorhangs (L1, Auftraggeber 2026-12-07: „den Durchgang sichtbar versperren“). Die Trefferhöhe der Knospe
+ * steht im Kern (`STEHENDE_ZIELE.hoehen`), hier nur, wie die Ranke um sie herum hängt:
+ * - `oben`: Aufhängung im Gewölbe (logische Pixel; über dem oberen Bildrand, die Stränge kommen von oben herein),
+ * - `unten`: wie tief die längsten Stränge reichen, in Zielradien unter dem Boden des Bogens (negativ: darüber),
+ * - `kuerzer`: so viel kürzer kann ein Strang höchstens sein (Anteil seiner Länge; die Enden hängen ungleich),
+ * - `breite`: Breite des Vorhangs in Zielradien (nebeneinander überlappen die Ranken und schließen den Bogen),
+ * - `straenge`: Stränge je Ranke, `querranken`: Schlingen je Strang, die die Stränge zu einem Geflecht verbinden,
+ * - `stumpf`: Länge der verkohlten Stümpfe, die nach dem Brand oben bleiben (Anteil der Länge),
+ * - `knospe`: Größe der Knospe in Zielradien.
+ */
+const RANKEN_VORHANG = {
+  oben: -14, unten: 0.9, kuerzer: 0.25, breite: 1.95, straenge: 8, querranken: 3, stumpf: 0.14, knospe: 0.26,
+} as const;
 
-/** Wie weit der Brand reicht, in Zielradien um den Einschlag; darüber bleibt die Ranke als Stumpf am Bogen. */
-const BRAND_WEITE = 2.4;
+/** Zeiten des Brands ab dem Einschlag (s): Feuer läuft durch die Ranke, Nachglimmen, Zerfallen. */
+const RANKE_BRAND = { glut: 1.6, glimmen: 0.9, zerfall: 1.2 } as const;
+
+/** So lange (s) lodert eine Stelle der Ranke, nachdem das Feuer sie erreicht hat. */
+const BRENNDAUER = 1.0;
+
+/** Stärke der Flamme (0–1) an einer Stelle, die das Feuer vor `seit` Sekunden erreicht hat: schnell auf, langsam ab. */
+function lodern(seit: number): number {
+  if (seit <= 0 || seit >= BRENNDAUER) return 0;
+  return Math.min(1, seit / 0.12) * (1 - seit / BRENNDAUER) ** 0.7;
+}
 
 const FARBEN = {
-  frisch: { tusche: 'rgba(30, 24, 12, 0.95)', ranke: '#4b5426', hell: '#7d8644', blatt: '#5f6d30', knospe: '#8e1f2a', dorn: '#2e2212' },
+  frisch: { tusche: 'rgba(30, 24, 12, 0.95)', ranke: '#4b5426', hell: '#7d8644', blatt: '#5f6d30', knospe: '#9a2230', dorn: '#2e2212' },
   kohle: { tusche: 'rgba(14, 9, 6, 0.95)', ranke: '#2b1e15', hell: '#3a2a1f', blatt: '#30231a', knospe: '#2a1712', dorn: '#140d08' },
   glut: { tusche: 'rgba(120, 30, 6, 0.9)', ranke: '#f08a2c', hell: '#ffc35a', blatt: '#e8662a', knospe: '#ffd27a', dorn: '#b8400e' },
 } as const;
@@ -26,18 +48,20 @@ type Farben = (typeof FARBEN)[keyof typeof FARBEN];
 
 type Punkt = readonly [number, number];
 
+interface Bogen { readonly m: Punkt; readonly r: number; readonly von: number; readonly bogen: number }
+
 /** Form einer Ranke, fest aus Lage und Nummer. */
 interface Form {
-  /** Ranke vom oberen Rand bis ins Büschel, geschwungen (Linienzug von oben nach unten). */
-  readonly stiel: readonly Punkt[];
-  /** Seitentriebe am unteren Stiel: Ansatz, Bogenmitte, Radius, Anfangswinkel, Bogenlänge. */
-  readonly triebe: readonly { readonly m: Punkt; readonly r: number; readonly von: number; readonly bogen: number }[];
-  /** Schlingen des Büschels: Mitte, Radius, Anfangswinkel, Bogenlänge (rad). */
-  readonly schlingen: readonly { readonly m: Punkt; readonly r: number; readonly von: number; readonly bogen: number }[];
+  /** Stränge von oben nach unten (Linienzüge); der erste trägt die Knospe. */
+  readonly straenge: readonly { readonly punkte: readonly Punkt[]; readonly dicke: number }[];
+  /** Schlingen zwischen den Strängen: Mitte, Radius, Anfangswinkel, Bogenlänge (rad). */
+  readonly quer: readonly Bogen[];
   readonly blaetter: readonly { readonly p: Punkt; readonly winkel: number; readonly groesse: number }[];
   readonly dornen: readonly { readonly p: Punkt; readonly winkel: number }[];
-  /** Punkte auf der Ranke für Glutfunken und Asche. */
+  /** Punkte auf der Ranke für Flammen, Glut und Asche. */
   readonly funken: readonly Punkt[];
+  /** Bis hierher (y) bleiben nach dem Brand die Stümpfe. */
+  readonly stumpfY: number;
 }
 
 /** Kleiner fester Zufall (LCG) für die Form. */
@@ -55,61 +79,65 @@ function form(l: schiessstand.ZielLage, nummer: number): Form {
   const schluessel = `${nummer}|${l.x.toFixed(1)}|${l.y.toFixed(1)}|${l.r.toFixed(1)}`;
   const vorhanden = FORMEN.get(schluessel);
   if (vorhanden) return vorhanden;
+  const v = RANKEN_VORHANG;
   const z = zufall(nummer * 9973 + Math.round(l.x * 7) + Math.round(l.y * 13));
   const r = l.r;
-  const obenX = l.x + (z() - 0.5) * r * 1.2, untenY = l.y - r * 0.5;
-  const welle = { phase: z() * 6.28, weite: r * (0.25 + z() * 0.2), takt: 0.022 + z() * 0.012 };
-  const stiel: Punkt[] = Array.from({ length: 33 }, (_, k) => {
-    const u = k / 32, y = -6 + (untenY + 6) * u;
-    // oben gerade vom Bogen, nach unten schwingt sie stärker und läuft in die Mitte des Büschels
-    return [obenX + (l.x - obenX) * u * u + Math.sin(welle.phase + y * welle.takt) * welle.weite * Math.sin(Math.PI * u), y];
+  const breite = v.breite * r;
+  const tiefste = l.boden + v.unten * r;
+  // Der Knospenstrang zuerst (so liegt die Knospe beim Zeichnen oben auf), dann die übrigen von links nach rechts.
+  const knospenPlatz = Math.floor(v.straenge / 2);
+  const plaetze = [knospenPlatz, ...Array.from({ length: v.straenge }, (_, j) => j).filter((j) => j !== knospenPlatz)];
+  const straenge = plaetze.map((j) => {
+    const welle = { phase: z() * 6.28, weite: r * (0.08 + z() * 0.1), takt: 0.018 + z() * 0.014 };
+    const traegt = j === knospenPlatz;
+    // durch die Knospe: an ihrer Höhe genau in ihrer Mitte; sonst gleichmäßig über die Breite verteilt
+    const x0 = traegt
+      ? l.x - Math.sin(welle.phase + l.y * welle.takt) * welle.weite
+      : l.x - breite / 2 + breite * ((j + 0.5) / v.straenge) + (z() - 0.5) * r * 0.12;
+    const ende = Math.max(traegt ? l.y + r * 0.7 : -Infinity, tiefste - (tiefste - v.oben) * v.kuerzer * z());
+    const n = Math.max(8, Math.ceil((ende - v.oben) / 9));
+    const punkte = Array.from({ length: n + 1 }, (_, k): Punkt => {
+      const y = v.oben + (ende - v.oben) * (k / n);
+      return [x0 + Math.sin(welle.phase + y * welle.takt) * welle.weite, y];
+    });
+    return { punkte, dicke: Math.max(2, r * (traegt ? 0.1 : 0.065 + z() * 0.03)) };
   });
-  const triebe = [0.62, 0.74, 0.86].map((u, k) => {
-    const p = stielPunkt(stiel, u), seite = k % 2 ? 1 : -1, rr = r * (0.14 + z() * 0.08);
-    return { m: [p[0] + seite * rr, p[1]] as Punkt, r: rr, von: seite > 0 ? Math.PI : 0, bogen: seite * Math.PI * (0.55 + z() * 0.35) };
-  });
-  const schlingen = Array.from({ length: 9 }, (_, i) => {
-    const w = (i / 9) * Math.PI * 2 + z() * 0.6;
-    const abstand = i === 0 ? 0 : r * (0.28 + z() * 0.32);
-    return {
-      m: [l.x + Math.cos(w) * abstand, l.y + Math.sin(w) * abstand * 0.9] as Punkt,
-      r: r * (0.3 + z() * 0.28),
-      von: z() * Math.PI * 2,
-      bogen: Math.PI * (1.1 + z() * 0.7),
-    };
-  });
-  const blaetter = Array.from({ length: 7 }, () => {
-    const w = z() * Math.PI * 2, a = r * (0.45 + z() * 0.5);
-    return { p: [l.x + Math.cos(w) * a, l.y + Math.sin(w) * a] as Punkt, winkel: w + (z() - 0.5), groesse: r * (0.13 + z() * 0.07) };
-  });
+  const quer: Bogen[] = [];
+  const blaetter: { p: Punkt; winkel: number; groesse: number }[] = [];
   const dornen: { p: Punkt; winkel: number }[] = [];
-  for (const s of schlingen) {
-    for (let k = 0; k < 4; k++) {
-      const w = s.von + s.bogen * ((k + 0.5) / 4);
-      dornen.push({ p: [s.m[0] + Math.cos(w) * s.r, s.m[1] + Math.sin(w) * s.r], winkel: w });
+  for (const s of straenge) {
+    for (let k = 0; k < v.querranken; k++) {
+      const p = s.punkte[Math.floor((0.15 + 0.8 * z()) * (s.punkte.length - 1))]!;
+      const rr = r * (0.16 + z() * 0.2), seite = z() < 0.5 ? -1 : 1;
+      quer.push({ m: [p[0] + seite * rr, p[1]], r: rr, von: seite > 0 ? Math.PI : 0, bogen: seite * Math.PI * (0.8 + z() * 0.8) });
+    }
+    for (let k = 0; k < 3; k++) {
+      const p = s.punkte[Math.floor((0.1 + 0.85 * z()) * (s.punkte.length - 1))]!;
+      const w = z() < 0.5 ? Math.PI * (0.65 + z() * 0.3) : Math.PI * (0.05 + z() * 0.3);
+      blaetter.push({ p, winkel: w, groesse: r * (0.11 + z() * 0.06) });
+    }
+    s.punkte.forEach((p, k) => {
+      if (k % 2 === 1 && k > 1) dornen.push({ p, winkel: (k % 4 === 1 ? 0 : Math.PI) + (z() - 0.3) * 0.7 });
+    });
+  }
+  for (const q of quer) {
+    for (let k = 0; k < 3; k++) {
+      const w = q.von + q.bogen * ((k + 0.5) / 3);
+      dornen.push({ p: [q.m[0] + Math.cos(w) * q.r, q.m[1] + Math.sin(w) * q.r], winkel: w });
     }
   }
-  for (let k = 1; k < 14; k++) {
-    const p = stielPunkt(stiel, 0.2 + 0.8 * (k / 14));
-    dornen.push({ p, winkel: (k % 2 ? 0 : Math.PI) + (z() - 0.5) * 0.8 });
-  }
-  const funken = [
-    ...schlingen.flatMap((s) => [0.2, 0.6, 0.9].map((u) => [s.m[0] + Math.cos(s.von + s.bogen * u) * s.r, s.m[1] + Math.sin(s.von + s.bogen * u) * s.r] as Punkt)),
-    ...[0.6, 0.7, 0.8, 0.9].map((u) => stielPunkt(stiel, u)),
-  ];
-  const f = { stiel, triebe, schlingen, blaetter, dornen, funken };
+  const funken = straenge.flatMap((s) => s.punkte.filter((_, k) => k % 2 === 0 && k > 0));
+  const f: Form = { straenge, quer, blaetter, dornen, funken, stumpfY: v.oben + (l.boden - v.oben) * v.stumpf };
   FORMEN.set(schluessel, f);
   return f;
 }
 
-/** Punkt auf dem Stiel bei u ∈ [0, 1] (oben bis unten). */
-function stielPunkt(stiel: readonly Punkt[], u: number): Punkt {
-  return stiel[Math.max(0, Math.min(stiel.length - 1, Math.round(u * (stiel.length - 1))))]!;
+function linie(ctx: CanvasRenderingContext2D, punkte: readonly Punkt[]): void {
+  punkte.forEach(([x, y], i) => (i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y)));
 }
 
-/** Zeichnet die Ranke in einer Farbe (frisch, verkohlt, glühend): Stiel, Schlingen, Blätter, Dornen, Knospe. */
+/** Zeichnet die Ranke in einer Farbe (frisch, verkohlt, glühend): Stränge, Schlingen, Blätter, Dornen, Knospe. */
 function ranke(ctx: CanvasRenderingContext2D, f: Form, l: schiessstand.ZielLage, c: Farben): void {
-  const dicke = Math.max(2, l.r * 0.13);
   ctx.lineCap = 'round';
   ctx.lineJoin = 'round';
   const strich = (zeichne: () => void, breite: number, farbe: string) => {
@@ -122,15 +150,18 @@ function ranke(ctx: CanvasRenderingContext2D, f: Form, l: schiessstand.ZielLage,
     ctx.lineWidth = breite;
     ctx.stroke();
   };
-  strich(() => f.stiel.forEach(([x, y], i) => (i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y))), dicke * 1.4, c.ranke);
-  for (const t of f.triebe) strich(() => ctx.arc(t.m[0], t.m[1], t.r, t.von, t.von + t.bogen, t.bogen < 0), dicke * 0.7, c.ranke);
-  for (const s of f.schlingen) strich(() => ctx.arc(s.m[0], s.m[1], s.r, s.von, s.von + s.bogen), dicke, c.ranke);
-  // Lichtkante auf den Schlingen (Aquarell)
+  // hinten die Stränge ohne Knospe, dann die Schlingen, vorn der Knospenstrang
+  for (const s of f.straenge.slice(1)) strich(() => linie(ctx, s.punkte), s.dicke, c.ranke);
+  const dicke = Math.max(1.5, l.r * 0.06);
+  for (const q of f.quer) strich(() => ctx.arc(q.m[0], q.m[1], q.r, q.von, q.von + q.bogen, q.bogen < 0), dicke, c.ranke);
+  const traeger = f.straenge[0]!;
+  strich(() => linie(ctx, traeger.punkte), traeger.dicke, c.ranke);
+  // Lichtkante links an den Strängen (Aquarell)
   ctx.strokeStyle = c.hell;
-  ctx.lineWidth = Math.max(0.8, dicke * 0.35);
-  for (const s of f.schlingen) {
+  for (const s of f.straenge) {
+    ctx.lineWidth = Math.max(0.8, s.dicke * 0.3);
     ctx.beginPath();
-    ctx.arc(s.m[0], s.m[1], s.r - dicke * 0.2, s.von + 0.2, s.von + s.bogen * 0.6);
+    linie(ctx, s.punkte.map(([x, y]) => [x - s.dicke * 0.22, y] as const));
     ctx.stroke();
   }
   for (const bl of f.blaetter) {
@@ -147,47 +178,121 @@ function ranke(ctx: CanvasRenderingContext2D, f: Form, l: schiessstand.ZielLage,
     ctx.restore();
   }
   ctx.fillStyle = c.dorn;
-  const dorn = Math.max(3, l.r * 0.17);
-  for (const d2 of f.dornen) {
-    const nx = Math.cos(d2.winkel), ny = Math.sin(d2.winkel);
-    ctx.beginPath();
-    ctx.moveTo(d2.p[0] - ny * dorn * 0.35, d2.p[1] + nx * dorn * 0.35);
-    ctx.lineTo(d2.p[0] + nx * dorn, d2.p[1] + ny * dorn);
-    ctx.lineTo(d2.p[0] + ny * dorn * 0.35, d2.p[1] - nx * dorn * 0.35);
-    ctx.closePath();
-    ctx.fill();
-  }
-  // Knospe in der Mitte: dorthin zielen
-  const k = Math.max(3.5, l.r * 0.22);
+  const dorn = Math.max(3, l.r * 0.13);
+  for (const d2 of f.dornen) dornSpitze(ctx, d2.p, d2.winkel, dorn);
+  knospe(ctx, l, c);
+}
+
+function dornSpitze(ctx: CanvasRenderingContext2D, p: Punkt, winkel: number, laenge: number): void {
+  const nx = Math.cos(winkel), ny = Math.sin(winkel);
   ctx.beginPath();
-  for (let i = 0; i < 10; i++) {
-    const w = (i / 10) * Math.PI * 2, rr = i % 2 ? k * 0.75 : k * 1.15;
-    if (i === 0) ctx.moveTo(l.x + Math.cos(w) * rr, l.y + Math.sin(w) * rr);
-    else ctx.lineTo(l.x + Math.cos(w) * rr, l.y + Math.sin(w) * rr);
-  }
+  ctx.moveTo(p[0] - ny * laenge * 0.35, p[1] + nx * laenge * 0.35);
+  ctx.lineTo(p[0] + nx * laenge, p[1] + ny * laenge);
+  ctx.lineTo(p[0] + ny * laenge * 0.35, p[1] - nx * laenge * 0.35);
   ctx.closePath();
+  ctx.fill();
+}
+
+/**
+ * Die Knospe am Strang, dorthin zielen: ein dicker, nach unten spitzer Tropfen in Rot mit gefalteten Blütenblättern,
+ * oben vom Kelch umfasst, mit Dornen an den Flanken – Teil der Ranke, kein Abzeichen.
+ */
+function knospe(ctx: CanvasRenderingContext2D, l: schiessstand.ZielLage, c: Farben): void {
+  const k = Math.max(4, l.r * RANKEN_VORHANG.knospe);
+  const { x, y } = l;
+  // Dornen an den Flanken
+  ctx.fillStyle = c.dorn;
+  for (const [u, s] of [[-0.2, -1], [0.35, -1], [0, 1], [0.5, 1]] as const) {
+    dornSpitze(ctx, [x + s * k * 0.78, y + u * k], s > 0 ? -0.25 : Math.PI + 0.25, k * 0.45);
+  }
+  const tropfen = () => {
+    ctx.beginPath();
+    ctx.moveTo(x, y - k * 0.95);
+    ctx.bezierCurveTo(x + k * 1.0, y - k * 0.85, x + k * 0.85, y + k * 0.55, x, y + k * 1.3);
+    ctx.bezierCurveTo(x - k * 0.85, y + k * 0.55, x - k * 1.0, y - k * 0.85, x, y - k * 0.95);
+    ctx.closePath();
+  };
+  tropfen();
   ctx.fillStyle = c.knospe;
   ctx.fill();
   ctx.strokeStyle = c.tusche;
-  ctx.lineWidth = 1.2;
+  ctx.lineWidth = 1.4;
   ctx.stroke();
+  // gefaltete Blütenblätter
+  ctx.save();
+  tropfen();
+  ctx.clip();
+  ctx.strokeStyle = c.tusche;
+  ctx.globalAlpha *= 0.55;
+  ctx.lineWidth = 1;
+  for (const s of [-1, 1]) {
+    ctx.beginPath();
+    ctx.moveTo(x + s * k * 0.15, y - k * 0.6);
+    ctx.quadraticCurveTo(x + s * k * 0.75, y + k * 0.1, x + s * k * 0.05, y + k * 1.2);
+    ctx.stroke();
+  }
   ctx.fillStyle = c.hell;
-  ctx.globalAlpha *= 0.6;
   ctx.beginPath();
-  ctx.arc(l.x - k * 0.3, l.y - k * 0.3, k * 0.3, 0, Math.PI * 2);
+  ctx.ellipse(x - k * 0.35, y - k * 0.2, k * 0.16, k * 0.4, 0.2, 0, Math.PI * 2);
   ctx.fill();
-  ctx.globalAlpha /= 0.6;
+  ctx.restore();
+  // Kelch: drei spitze Blätter, die die Knospe oben umfassen
+  ctx.fillStyle = c.blatt;
+  ctx.strokeStyle = c.tusche;
+  ctx.lineWidth = 1;
+  for (const s of [-1, 0, 1]) {
+    ctx.beginPath();
+    ctx.moveTo(x - k * 0.45 + s * k * 0.3, y - k * 0.9);
+    ctx.quadraticCurveTo(x + s * k * 0.75, y - k * 0.55, x + s * k * 0.55, y + k * (s === 0 ? -0.05 : 0.2));
+    ctx.quadraticCurveTo(x + s * k * 0.2, y - k * 0.6, x + k * 0.45 + s * k * 0.3, y - k * 0.9);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+  }
 }
 
-/** Kreis um den Einschlag als Pfad (für Ausschnitte); `innen` > 0 macht einen Ring. */
-function kreis(x: number, y: number, r: number, innen = 0): Path2D {
+/**
+ * Das Feuer läuft an der Ranke schneller hinauf als hinab und zur Seite: Die Brandfläche bei Reichweite f ist eine
+ * Ellipse um den Einschlag, um `BRAND_FORM.hoch`·f nach oben verschoben, `BRAND_FORM.quer`·f breit und f hoch.
+ */
+const BRAND_FORM = { quer: 0.7, hoch: 0.3 } as const;
+
+/** Reichweite, ab der das Feuer den Punkt erreicht hat (kleinste f, deren Brandfläche ihn enthält). */
+function brandAbstand(p: Punkt, e: Punkt): number {
+  const { quer, hoch } = BRAND_FORM;
+  const dx = (p[0] - e[0]) / quer, dy = p[1] - e[1];
+  const a = 1 - hoch * hoch, b = 2 * hoch * dy;
+  return (b + Math.sqrt(b * b + 4 * a * (dx * dx + dy * dy))) / (2 * a);
+}
+
+/** Brandfläche bei Reichweite f (als Pfad); `innen` > 0 macht einen Ring (Regel `evenodd`). */
+function brandFlaeche(e: Punkt, f: number, innen = 0): Path2D {
   const p = new Path2D();
-  p.arc(x, y, Math.max(0, r), 0, Math.PI * 2);
-  if (innen > 0) {
-    p.moveTo(x + innen, y);
-    p.arc(x, y, innen, 0, Math.PI * 2, true);
-  }
+  const ellipse = (r: number) => p.ellipse(e[0], e[1] - BRAND_FORM.hoch * r, BRAND_FORM.quer * r, r, 0, 0, Math.PI * 2);
+  ellipse(Math.max(0, f));
+  if (innen > 0) ellipse(innen);
   return p;
+}
+
+/** Alles außerhalb der Brandfläche (für Ausschnitte, Regel `evenodd`). */
+function ungebrannt(e: Punkt, f: number): Path2D {
+  const p = brandFlaeche(e, f);
+  p.rect(-10000, -10000, 20000, 20000);
+  return p;
+}
+
+/** Waagerechter Streifen ober- bzw. unterhalb von y (für Ausschnitte). */
+function streifen(y: number, oben: boolean): Path2D {
+  const p = new Path2D();
+  p.rect(-10000, oben ? -10000 : y, 20000, oben ? y + 10000 : 10000);
+  return p;
+}
+
+function mitAusschnitt(ctx: CanvasRenderingContext2D, pfad: Path2D, zeichne: () => void, regel: CanvasFillRule = 'nonzero'): void {
+  ctx.save();
+  ctx.clip(pfad, regel);
+  zeichne();
+  ctx.restore();
 }
 
 const glatt = (u: number): number => {
@@ -195,76 +300,92 @@ const glatt = (u: number): number => {
   return x * x * (3 - 2 * x);
 };
 
-/** Glutfunken und Rauch auf der verbrannten Ranke; `staerke` 0–1. */
+/** Glutfunken auf der verkohlten Ranke; `staerke` 0–1, nur innerhalb `reichweite` um den Einschlag. */
 function glimmen(ctx: CanvasRenderingContext2D, f: Form, l: schiessstand.ZielLage, einschlag: Punkt, reichweite: number, staerke: number, zeit: number): void {
   if (staerke <= 0) return;
   ctx.save();
   ctx.globalCompositeOperation = 'lighter';
   f.funken.forEach((p, i) => {
-    if (i % 2 || Math.hypot(p[0] - einschlag[0], p[1] - einschlag[1]) > reichweite) return;
+    if (i % 4 || brandAbstand(p, einschlag) > reichweite) return;
     const flackern = 0.5 + 0.5 * Math.sin(zeit * 13 + i * 2.1);
-    ctx.fillStyle = `rgba(255, ${110 + Math.round(90 * flackern)}, 40, ${(0.2 + 0.5 * flackern) * staerke})`;
+    ctx.fillStyle = `rgba(255, ${90 + Math.round(90 * flackern)}, 30, ${(0.2 + 0.5 * flackern) * staerke})`;
     ctx.beginPath();
-    ctx.arc(p[0], p[1], Math.max(1, l.r * 0.045) * (0.6 + flackern * 0.7), 0, Math.PI * 2);
+    ctx.arc(p[0] + Math.sin(i) * l.r * 0.04, p[1], Math.max(1, l.r * 0.03) * (0.6 + flackern * 0.7), 0, Math.PI * 2);
     ctx.fill();
   });
   ctx.restore();
 }
 
 /**
- * Kurze Flammenzungen an der Glutfront: an den Punkten der Ranke, die die Front gerade erreicht, züngelt je eine
- * Flamme nach oben und flackert; `staerke` 0–1 (beim Nachglimmen fallen sie in sich zusammen).
+ * Flammen an der Ranke: an jedem Punkt, dessen Feuer `an(abstand)` (0–1) stärker als null ist, schlägt eine Flamme
+ * nach oben, flackert und wirft einen warmen Schein; die Flammen sind so hoch wie eine halbe bis ganze Knospenweite.
  */
-function flammen(ctx: CanvasRenderingContext2D, f: Form, l: schiessstand.ZielLage, einschlag: Punkt, front: number, staerke: number, zeit: number): void {
-  if (staerke <= 0) return;
-  const breite = l.r * 0.55;
+function flammen(ctx: CanvasRenderingContext2D, f: Form, l: schiessstand.ZielLage, einschlag: Punkt, an: (abstand: number) => number, zeit: number): void {
   ctx.save();
   ctx.globalCompositeOperation = 'lighter';
   f.funken.forEach((p, i) => {
-    const d = Math.hypot(p[0] - einschlag[0], p[1] - einschlag[1]);
-    // nur an der Front und knapp dahinter
-    const an = 1 - Math.abs(d - (front - breite * 0.4)) / breite;
-    if (an <= 0) return;
-    const flackern = 0.65 + 0.35 * Math.sin(zeit * 17 + i * 2.7) * Math.sin(zeit * 9.3 + i);
-    const h = l.r * (0.42 + 0.26 * ((i * 7) % 5) / 4) * an * flackern * staerke;
-    const w = Math.max(2, l.r * 0.09) * (0.6 + 0.4 * an);
-    const neig = Math.sin(zeit * 6 + i * 1.3) * w * 0.6;
+    const staerke = an(brandAbstand(p, einschlag));
+    if (staerke <= 0.02) return;
+    const flackern = 0.7 + 0.3 * Math.sin(zeit * 17 + i * 2.7) * Math.sin(zeit * 9.3 + i);
+    // ungleich hohe Zungen: einige lodern hoch, dazwischen kleine
+    const wuchs = ((i * 7919) % 11) / 10;
+    const h = l.r * (0.35 + 1.0 * wuchs * wuchs) * staerke * flackern;
+    const w = Math.max(3, l.r * (0.08 + 0.08 * wuchs)) * (0.6 + 0.4 * staerke);
+    const neig = Math.sin(zeit * 6 + i * 1.3) * w * 0.7;
     const [x, y] = p;
-    const verlauf = ctx.createLinearGradient(x, y, x, y - h);
-    verlauf.addColorStop(0, `rgba(255, 120, 30, ${0.85 * staerke})`);
-    verlauf.addColorStop(0.5, `rgba(255, 190, 70, ${0.7 * staerke})`);
-    verlauf.addColorStop(1, 'rgba(255, 240, 170, 0)');
-    ctx.fillStyle = verlauf;
+    // Schein
+    const schein = ctx.createRadialGradient(x, y - h * 0.3, 0, x, y - h * 0.3, h * 0.9 + w);
+    schein.addColorStop(0, `rgba(255, 140, 40, ${0.1 * staerke})`);
+    schein.addColorStop(1, 'rgba(255, 100, 20, 0)');
+    ctx.fillStyle = schein;
     ctx.beginPath();
-    ctx.moveTo(x - w, y);
-    ctx.quadraticCurveTo(x - w * 0.9, y - h * 0.5, x + neig, y - h);
-    ctx.quadraticCurveTo(x + w * 0.9, y - h * 0.5, x + w, y);
-    ctx.quadraticCurveTo(x, y + w * 0.6, x - w, y);
+    ctx.arc(x, y - h * 0.3, h * 0.9 + w, 0, Math.PI * 2);
     ctx.fill();
+    // Zunge: außen rot-orange, innen hellgelb
+    ctx.globalCompositeOperation = 'source-over';
+    for (const [faktor, farbe] of [[1, [236, 84, 18]], [0.5, [255, 214, 110]]] as const) {
+      const hh = h * faktor, ww = w * faktor;
+      const verlauf = ctx.createLinearGradient(x, y, x, y - hh);
+      verlauf.addColorStop(0, `rgba(${farbe[0]}, ${farbe[1]}, ${farbe[2]}, ${0.9 * Math.min(1, staerke * 1.4)})`);
+      verlauf.addColorStop(0.6, `rgba(${farbe[0]}, ${farbe[1] + 30}, ${farbe[2] + 30}, ${0.6 * staerke})`);
+      verlauf.addColorStop(1, 'rgba(255, 240, 170, 0)');
+      ctx.fillStyle = verlauf;
+      ctx.beginPath();
+      ctx.moveTo(x - ww, y);
+      ctx.quadraticCurveTo(x - ww * 0.9, y - hh * 0.5, x + neig * faktor, y - hh);
+      ctx.quadraticCurveTo(x + ww * 0.9, y - hh * 0.5, x + ww, y);
+      ctx.quadraticCurveTo(x, y + ww * 0.7, x - ww, y);
+      ctx.fill();
+    }
+    ctx.globalCompositeOperation = 'lighter';
   });
   ctx.restore();
 }
 
-function rauch(ctx: CanvasRenderingContext2D, l: schiessstand.ZielLage, einschlag: Punkt, seit: number): void {
+/** Rauch steigt von den brennenden Stellen auf; `reichweite`: so weit ist das Feuer schon. */
+function rauch(ctx: CanvasRenderingContext2D, f: Form, l: schiessstand.ZielLage, einschlag: Punkt, reichweite: number, seit: number): void {
   const dauer = RANKE_BRAND.glut + RANKE_BRAND.glimmen + RANKE_BRAND.zerfall;
   if (seit <= 0 || seit >= dauer) return;
-  for (let i = 0; i < 5; i++) {
-    const u = ((seit / dauer) * 1.6 + i * 0.2) % 1;
-    const a = (1 - u) * 0.32 * (1 - seit / dauer);
-    ctx.fillStyle = `rgba(92, 84, 76, ${a})`;
+  const abklingen = 1 - glatt((seit - RANKE_BRAND.glut) / (dauer - RANKE_BRAND.glut));
+  f.funken.forEach((p, i) => {
+    if (i % 4 || brandAbstand(p, einschlag) > reichweite) return;
+    const u = (seit * 0.6 + i * 0.137) % 1;
+    const a = Math.min(1, u * 6) * (1 - u) * 0.42 * abklingen;
+    ctx.fillStyle = `rgba(150, 142, 134, ${a})`;
     ctx.beginPath();
-    ctx.arc(einschlag[0] + Math.sin(i * 1.9 + u * 3) * l.r * 0.5, einschlag[1] - u * l.r * 3, l.r * (0.25 + u * 0.45), 0, Math.PI * 2);
+    ctx.arc(p[0] + Math.sin(i * 1.9 + u * 3) * l.r * 0.4, p[1] - l.r * 0.2 - u * l.r * 1.8, l.r * (0.18 + u * 0.4), 0, Math.PI * 2);
     ctx.fill();
-  }
+  });
 }
 
-/** Asche, die vom zerfallenden Büschel herabrieselt. */
+/** Asche, die von der zerfallenden Ranke herabrieselt. */
 function asche(ctx: CanvasRenderingContext2D, f: Form, l: schiessstand.ZielLage, v: number): void {
   f.funken.forEach((p, i) => {
-    const fall = v * v * l.r * (3 + (i % 5)) ;
+    if (p[1] < f.stumpfY) return;
+    const fall = v * v * l.r * (2 + (i % 5));
     const a = Math.max(0, 0.75 * (1 - v));
     ctx.fillStyle = i % 3 ? `rgba(60, 52, 46, ${a})` : `rgba(240, 120, 40, ${a * (1 - v)})`;
-    ctx.fillRect(p[0] + Math.sin(i * 3.1 + v * 4) * l.r * 0.3 * v, p[1] + fall, Math.max(1.5, l.r * 0.06), Math.max(1.5, l.r * 0.06));
+    ctx.fillRect(p[0] + Math.sin(i * 3.1 + v * 4) * l.r * 0.3 * v, p[1] + fall, Math.max(1.5, l.r * 0.05), Math.max(1.5, l.r * 0.05));
   });
 }
 
@@ -279,8 +400,10 @@ export function zeichneRanke(
   const f = form(l, nummer);
   ctx.save();
   if (zustand.brandSeit === null || zustand.einschlag === null) {
+    if (!zustand.dran) ctx.globalAlpha = 0.9;
+    ranke(ctx, f, l, FARBEN.frisch);
     if (zustand.dran) {
-      // Wo gewertet wird: ein heller, gestrichelter Kreis um das Büschel
+      // Wo gewertet wird: ein heller, gestrichelter Kreis um die Knospe
       ctx.strokeStyle = 'rgba(255, 244, 214, 0.85)';
       ctx.lineWidth = 1.6;
       ctx.setLineDash([5, 4]);
@@ -288,71 +411,58 @@ export function zeichneRanke(
       ctx.arc(l.x, l.y, l.r, 0, Math.PI * 2);
       ctx.stroke();
       ctx.setLineDash([]);
-    } else {
-      ctx.globalAlpha = 0.88;
     }
-    ranke(ctx, f, l, FARBEN.frisch);
     ctx.restore();
     return;
   }
   const seit = zustand.bewegung ? zustand.brandSeit : Infinity;
   const e = zustand.einschlag;
-  const weite = l.r * BRAND_WEITE;
   const { glut, glimmen: nachglimmen, zerfall } = RANKE_BRAND;
-  // Was außerhalb des Brands bleibt: der Stiel oben am Bogen, an der Grenze verkohlt
-  ctx.save();
-  ctx.clip(kreis(e[0], e[1], 4000, weite), 'evenodd');
-  ranke(ctx, f, l, FARBEN.frisch);
-  ctx.restore();
-  ctx.save();
-  ctx.clip(kreis(e[0], e[1], weite + l.r * 0.25, weite));
-  ranke(ctx, f, l, FARBEN.kohle);
-  ctx.restore();
-  if (seit < glut + nachglimmen) {
-    // Glutfront: innen verkohlt, an der Front glühend, außen noch frisch
-    const front = weite * glatt(seit / glut);
-    ctx.save();
-    ctx.clip(kreis(e[0], e[1], weite, front), 'evenodd');
-    ranke(ctx, f, l, FARBEN.frisch);
-    ctx.restore();
-    ctx.save();
-    ctx.clip(kreis(e[0], e[1], front));
-    ranke(ctx, f, l, FARBEN.kohle);
-    ctx.restore();
-    if (seit < glut) {
-      ctx.save();
-      ctx.clip(kreis(e[0], e[1], front, Math.max(0, front - l.r * 0.45)), 'evenodd');
-      ctx.shadowColor = 'rgba(255, 140, 40, 0.9)';
-      ctx.shadowBlur = 8;
+  // So weit muss das Feuer laufen, bis die ganze Ranke brennt.
+  const weite = f.funken.reduce((m, p) => Math.max(m, brandAbstand(p, e)), 0) + l.r * 0.3;
+  const saum = l.r * 0.55;
+  if (seit < glut) {
+    // Feuer läuft vom Einschlag durch die Ranke: dahinter verkohlt, an der Front glühend, davor noch frisch
+    // Die Front läuft gleichmäßig; jede Stelle lodert ab dem Erreichen `BRENNDAUER` lang.
+    const front = weite * (seit / glut) + saum * 0.5;
+    mitAusschnitt(ctx, ungebrannt(e, front), () => ranke(ctx, f, l, FARBEN.frisch), 'evenodd');
+    mitAusschnitt(ctx, brandFlaeche(e, front - saum), () => ranke(ctx, f, l, FARBEN.kohle));
+    mitAusschnitt(ctx, brandFlaeche(e, front, Math.max(0.01, front - saum)), () => {
+      ctx.shadowColor = 'rgba(255, 140, 40, 0.95)';
+      ctx.shadowBlur = 10;
       ranke(ctx, f, l, FARBEN.glut);
-      ctx.restore();
-      // Lichtschein am Einschlag
-      const schein = ctx.createRadialGradient(e[0], e[1], 0, e[0], e[1], front + l.r * 0.4);
-      schein.addColorStop(0, `rgba(255, 170, 60, ${0.45 * (1 - seit / glut)})`);
-      schein.addColorStop(1, 'rgba(255, 120, 30, 0)');
-      ctx.fillStyle = schein;
-      ctx.beginPath();
-      ctx.arc(e[0], e[1], front + l.r * 0.4, 0, Math.PI * 2);
-      ctx.fill();
-    }
-    const staerke = seit < glut ? 1 : 1 - (seit - glut) / nachglimmen;
-    glimmen(ctx, f, l, e, front, staerke, zeit);
-    flammen(ctx, f, l, e, front, staerke * staerke, zeit);
-  } else if (seit < glut + nachglimmen + zerfall) {
-    // Zerfallen: das verkohlte Büschel sackt ab, zerbröselt und wird zu Asche
-    const v = glatt((seit - glut - nachglimmen) / zerfall);
-    ctx.save();
-    ctx.clip(kreis(e[0], e[1], weite));
-    ctx.globalAlpha = 1 - v;
-    ctx.translate(0, v * v * l.r * 1.6);
-    ctx.translate(l.x, l.y);
-    ctx.rotate(v * 0.25 * (nummer % 2 ? 1 : -1));
-    ctx.scale(1 - v * 0.15, 1 - v * 0.15);
-    ctx.translate(-l.x, -l.y);
+    }, 'evenodd');
+    // Lichtschein am Einschlag
+    const schein = ctx.createRadialGradient(e[0], e[1], 0, e[0], e[1], l.r * 1.6);
+    schein.addColorStop(0, `rgba(255, 170, 60, ${0.5 * (1 - seit / glut)})`);
+    schein.addColorStop(1, 'rgba(255, 120, 30, 0)');
+    ctx.fillStyle = schein;
+    ctx.beginPath();
+    ctx.arc(e[0], e[1], l.r * 1.6, 0, Math.PI * 2);
+    ctx.fill();
+    glimmen(ctx, f, l, e, front - saum, 1, zeit);
+    flammen(ctx, f, l, e, (d) => lodern(seit - (d - saum * 0.5) / weite * glut), zeit);
+    rauch(ctx, f, l, e, front, seit);
+  } else if (seit < glut + nachglimmen) {
+    // Nachglimmen: alles verkohlt, die Flammen fallen in sich zusammen
     ranke(ctx, f, l, FARBEN.kohle);
-    ctx.restore();
-    asche(ctx, f, l, v);
+    const staerke = 1 - (seit - glut) / nachglimmen;
+    glimmen(ctx, f, l, e, Infinity, staerke, zeit);
+    flammen(ctx, f, l, e, (d) => lodern(seit - (d - saum * 0.5) / weite * glut), zeit);
+    rauch(ctx, f, l, e, Infinity, seit);
+  } else {
+    // Oben bleiben die Stümpfe; der Rest zerfällt, sackt ab und wird zu Asche
+    mitAusschnitt(ctx, streifen(f.stumpfY, true), () => ranke(ctx, f, l, FARBEN.kohle));
+    if (seit < glut + nachglimmen + zerfall) {
+      const v = glatt((seit - glut - nachglimmen) / zerfall);
+      mitAusschnitt(ctx, streifen(f.stumpfY, false), () => {
+        ctx.globalAlpha = 1 - v;
+        ctx.translate(0, v * v * l.r * 2);
+        ranke(ctx, f, l, FARBEN.kohle);
+      });
+      asche(ctx, f, l, v);
+      rauch(ctx, f, l, e, Infinity, seit);
+    }
   }
-  rauch(ctx, l, e, seit);
   ctx.restore();
 }

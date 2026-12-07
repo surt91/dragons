@@ -496,7 +496,7 @@ Intermediäre Zuchtziele sind bei Mischerbigen halb sichtbar, rezessive nur rein
 | `rassestandard(art)` | **Standardtafel**: `{ art, name, ideal: Aussehen, idealstandard, merkmale: StandardEintrag[] }`. `ideal` ist das Aussehen des Idealdrachen (typischer Vertreter, Ideal-Allele reinerbig) zum Zeichnen; je Merkmal `{ merkmal, name, gewicht, zuchtziel, ideal (Text, z. B. „Bernstein“), erbgang: 'dominant' \| 'intermediaer' \| 'rezessiv' \| null }` (`ERBGANG_NAMEN`) |
 | `standardvergleich(stand, drachenId, art?)` | eigener Drache im Vergleich, je Merkmal `{ …StandardEintrag, wert (Text), treffer 0–1, stufe: 'erfuellt' \| 'nah' \| 'abweichend' }`, dazu `standardtreue`, `erfuellt` / `zuchtziele`. **Nur das Aussehen zählt** – ein verdeckter Träger sieht aus wie ein Nicht-Träger. Ohne `art`: Hauptart, bei Mischlingen der best passende Standard |
 | `vergleicheAussehen(aussehen, art)` | derselbe Vergleich für ein beliebiges Aussehen (Händlerangebot, Zuchtbuch) |
-| `standardtreue(aussehen, klasse)` | 0–100; `'offen'` (Mischlinge in der Schau): bester Standard der spielbaren Arten (`SPIEL_ARTEN`) |
+| `standardtreue(aussehen, massstab)` | 0–100; `'offen'` (Mischlinge in der Schau): bester Standard der spielbaren Arten (`SPIEL_ARTEN`) |
 | `idealPhaenotyp(art)`, `schauIdealwert(art)` | Phänotyp des Idealdrachen; sein Schau-Basiswert (Grundlage der NPC-Felder) |
 
 ## Wettbewerbe (ADR 0002, 0011, 0013, 0014, 0018, 0021)
@@ -524,7 +524,7 @@ Stellwerte: `daten/wettbewerb.ts`, für die Minispiele `daten/minispiele.ts`. De
 
 | Funktion | Zweck |
 |---|---|
-| `festtagInWoche(woche)` | `Festtag \| null`: `{ id, woche, jahr, wocheImJahr, jahreszeit, name, meisterschaft, klasse, strecke, veranstaltungen }` |
+| `festtagInWoche(woche)` | `Festtag \| null`: `{ id, woche, jahr, wocheImJahr, jahreszeit, name, meisterschaft, strecke, zielbahn, kampf, veranstaltungen }` |
 | `festtag(id)`, `festtageImJahr(jahr)`, `naechsterFesttag(woche)`, `festtagVorschau(stand, anzahl?)` | Kalender und Vorschau (ab der aktuellen Woche) |
 | `veranstaltungenInWoche(woche)`, `kalenderVorschau(stand, wochen)`, `veranstaltung(id)` | Veranstaltungen (`Veranstaltung` mit `festtag` und `meisterschaft`) |
 | `anschlagbrett(stand)` | **Anschlagbrett**: Festtag dieser Woche bzw. der nächste (`heute`), je Veranstaltung `{ veranstaltung, zugang (Ruf-Grund oder null), rufHinweis (Ruf-Deckel oder null), genannt }`, dazu `nennungen` |
@@ -669,7 +669,6 @@ Sperrgründe: `TROPHAEENZIMMER_GRUENDE`; Aktionen werfen `Spielfehler` `trophaee
 | Art | Wann | `folgen` |
 |---|---|---|
 | `zeitraum` | **bei jedem Halt** vom Stallburschen: wenige kurze Zeilen über die Zeit seit dem letzten Halt, Wichtiges zuerst, Gleichartiges zusammengefasst, der Rest als „Dazu N kleinere Neuigkeiten.“; ohne Ereignisse „Eine ruhige Woche im Gestüt.“ Was jetzt ansteht, zeigt `haltInfo` | Ausgaben, Truhe |
-| `wochenbrief` | nur in alten Spielständen | – |
 | `bindungsmoment` | Szene beim ersten Erreichen von „Verbunden“ bzw. „Seelenband“ (`drachenId`); Darstellung über `bindungsmomentInfo` | neue Möglichkeit (Reiten, Ziele, Begleiten) |
 | `einladung` | in jeder Festtagswoche (`festtagId`): Anfang je Fest (`FesttagDef.einladung`), ein Höhepunkt (je Einladung eine andere Disziplin, der Reihe nach), Schluss und Gruß (`EINLADUNG`) | keine: Zahlen und Zugang stehen am Anschlagbrett |
 | `urkunde` | bei jedem Sieg; Anerkennung eines Farbschlags | Preisgeld, angeschriebenes Nenngeld, Ruf bzw. warum er ausbleibt |

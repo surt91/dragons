@@ -1,8 +1,8 @@
 /**
  * Ansicht der kurzen Proben im Abenteuer (`PROBEN_KULISSEN` im Kern: Name und Aufgabe) – rein, ohne DOM. Die Proben
- * laufen in den vorhandenen Minispielen; eine eigene Kulisse (Schlucht, Dornenranken) ist noch nicht gezeichnet, sie
- * nutzen die Kulisse ihres Spiels. Das steht als Vermerk im Spiel (App-Regel 10) und in
- * design/beobachtungen/raeume-und-bilder.md. Eine neue Kulisse meldet hier einen Typfehler.
+ * laufen in den vorhandenen Minispielen vor einer eigenen gemalten Kulisse (`bild`). Fehlt sie noch, nutzt die Probe die
+ * Kulisse ihres Spiels mit Vermerk (`platzhalter`, App-Regel 10, design/beobachtungen/raeume-und-bilder.md). Eine neue
+ * Kulisse meldet hier einen Typfehler.
  */
 import type { ProbenDisziplin, ProbenErgebnis, ProbenKulisse } from '@drachen/kern';
 import type { InfoSchluessel } from '../lib/katalog.ts';

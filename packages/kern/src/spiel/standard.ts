@@ -242,9 +242,9 @@ function wertText(m: StandardMerkmal, a: Aussehen, ideal: Aussehen, art: ArtId, 
  * Standardtreue 0–100: gewichtete Übereinstimmung des Aussehens mit dem Idealstandard der Art. Mit `'offen'`
  * (Mischlinge in der Schau, ADR 0037) zählt der best passende Standard der spielbaren Arten.
  */
-export function standardtreue(aussehen: Aussehen, klasse: ArtId | 'offen'): number {
-  if (klasse === 'offen') return Math.max(...SPIEL_ARTEN.map((art) => standardtreue(aussehen, art)));
-  const d = standarddaten(klasse);
+export function standardtreue(aussehen: Aussehen, massstab: ArtId | 'offen'): number {
+  if (massstab === 'offen') return Math.max(...SPIEL_ARTEN.map((art) => standardtreue(aussehen, art)));
+  const d = standarddaten(massstab);
   let summe = 0;
   let gewichte = 0;
   for (const [m, g] of Object.entries(d.gewichte) as [StandardMerkmal, number][]) {

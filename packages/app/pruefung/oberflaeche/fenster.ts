@@ -75,7 +75,7 @@ export const FENSTER: Eintrag[] = [
   ['51-handbuch', '?demo=ausgebaut#/kontor?fenster=handbuch:rueckdeckung'],
   ['52-ausbau', '?demo=ausgebaut#/hof?fenster=ausbau:stall'],
   ['53-bauplaene', '?demo=ausgebaut#/kontor?fenster=bauplaene'],
-  // Lindwurm (ADR 0017, Vorführstand `lindwurm`): Händlerin, Deckkatalog, Standardtafel, Artklassen, verdeckte Flügel, Kriechwyvern
+  // Lindwurm (ADR 0017, Vorführstand `lindwurm`): Händlerin, Deckkatalog, Standardtafel, verdeckte Flügel, Kriechwyvern
   ['54-lindwurm-haendlerin', '?demo=lindwurm#/haendlerhof?fenster=haendler'],
   ['54b-lindwurm-deckkatalog', '?demo=lindwurm#/stadt?fenster=deckkatalog:D114'],
   ['54c-lindwurm-standardtafel', '?demo=lindwurm#/kontor?fenster=standardtafel:lindwurm:D114'],

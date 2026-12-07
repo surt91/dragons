@@ -159,7 +159,7 @@ describe('Räume der Zucht', () => {
     expect(schild?.hotspot?.text).toMatch(/2 von 2 Plätzen/);
   });
 
-  it('„lindwurm“: Lindwurm im Stall und beim Händler, Kriechwyvern in der Kinderstube, Lindwurm-Ei, Artklassen-Festtag', () => {
+  it('„lindwurm“: Lindwurm im Stall und beim Händler, Kriechwyvern in der Kinderstube, Lindwurm-Ei, Festtag mit Bodenrennen', () => {
     expect(istDemo('lindwurm')).toBe(true);
     const s = DEMOS.lindwurm().stand;
     const art = (a: Artanteile) => standardArtVon(a);

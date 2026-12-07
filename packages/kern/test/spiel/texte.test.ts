@@ -30,7 +30,7 @@ function saetze(text: string): number {
 }
 
 const BRIEF_WOERTER: Readonly<Record<BriefArt, number>> = {
-  zeitraum: 70, wochenbrief: 70, einladung: 65, urkunde: 50, verband: 60, ehrung: 50, abschied: 70, mitteilung: 65,
+  zeitraum: 70, einladung: 65, urkunde: 50, verband: 60, ehrung: 50, abschied: 70, mitteilung: 65,
   schlupfbrief: 60, halterbrief: 50, bindungsmoment: 70, unterwegs: 60, rueckkehr: 70, rivale: 60, auftrag: 75, deckanfrage: 65,
 };
 const FOLGE_WOERTER = 15;
@@ -391,7 +391,7 @@ describe('Ton der Briefe', () => {
 
   it('Briefe aller Arten haben ihren Ton', () => {
     const arten = new Set(alle.map((b) => b.art));
-    for (const a of Object.keys(BRIEF_TON) as BriefArt[]) if (a !== 'wochenbrief') expect(arten, a).toContain(a);
+    for (const a of Object.keys(BRIEF_TON) as BriefArt[]) expect(arten, a).toContain(a);
     for (const b of alle) expect(b.ton, `${b.art}: ${b.betreff}`).toBe(BRIEF_TON[b.art].ton);
     // Beide Fassungen des Farbschlags, Abschied beim Halter, mehrere Ehrungen.
     expect(alle.some((b) => b.art === 'verband' && /Farbschlag/.test(b.betreff))).toBe(true);

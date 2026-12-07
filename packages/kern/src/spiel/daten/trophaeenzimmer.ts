@@ -360,7 +360,7 @@ export const ERINNERUNGSART = {
 export const ERINNERUNGSWUERDIGER_BRIEF = {
   halterbrief: true,
   schlupfbrief: false, urkunde: true, ehrung: true, verband: false, einladung: false, abschied: true, zeitraum: false,
-  wochenbrief: false, mitteilung: false, bindungsmoment: false, unterwegs: false, rueckkehr: false,
+  mitteilung: false, bindungsmoment: false, unterwegs: false, rueckkehr: false,
   rivale: true,
   auftrag: false,
   deckanfrage: false,

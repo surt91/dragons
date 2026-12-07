@@ -226,11 +226,11 @@ export function naechsteMeisterschaft(disziplin: Disziplin, woche: number): numb
 }
 
 /**
- * Festtagsname mit Präposition für Erzähltexte: „beim Blütenfest“, „bei der Meisterschaft“, „zum Erntefest“,
- * „zur Wintersonnwende“. Weiblich sind die Namen auf „-schaft“ und „-wende“.
+ * Festtagsname mit Präposition für Erzähltexte: „beim Blütenfest“, „zum Erntefest“, „zur Wintersonnwende“.
+ * Weiblich sind unter den Festtagen nur die Namen auf „-wende“.
  */
 export function mitFesttag(praeposition: 'bei' | 'zu', name: string): string {
-  const weiblich = /(schaft|wende)$/.test(name);
+  const weiblich = /wende$/.test(name);
   if (praeposition === 'bei') return `${weiblich ? 'bei der' : 'beim'} ${name}`;
   return `${weiblich ? 'zur' : 'zum'} ${name}`;
 }

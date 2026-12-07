@@ -87,7 +87,7 @@ export const PINNWAND = {
 export const PINNWAND_BRIEF = {
   verband: true, rueckkehr: true, auftrag: true, deckanfrage: true,
   urkunde: false, ehrung: false, einladung: false, schlupfbrief: false, halterbrief: false, abschied: false, zeitraum: false,
-  wochenbrief: false, mitteilung: false, bindungsmoment: false, unterwegs: false, rivale: false,
+  mitteilung: false, bindungsmoment: false, unterwegs: false, rivale: false,
 } as const satisfies Readonly<Record<BriefArt, boolean>>;
 
 /** Anlass eines Zeitungsausschnitts über das Aushängeschild eines Rivalen. */

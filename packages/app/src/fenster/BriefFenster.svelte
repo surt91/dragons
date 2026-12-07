@@ -70,7 +70,6 @@
   /** Darstellung und Zusatzaktionen je Briefart – vollständig, damit eine neue BriefArt hier einen Typfehler meldet. */
   const BRIEF_ANZEIGE = {
     zeitraum: { ...STANDARD, zeitraum: true, namenHinweis: true },
-    wochenbrief: { ...STANDARD, namenHinweis: true },
     einladung: { ...STANDARD, anschlagbrett: true },
     urkunde: { ...STANDARD, tierBild: true, urkunde: { titel: 'Urkunde', farbe: 'rot' } },
     verband: { ...STANDARD, tierBild: true },

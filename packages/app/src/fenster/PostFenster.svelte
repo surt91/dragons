@@ -11,7 +11,7 @@
   const briefe = $derived([...s.post].reverse());
   const ungelesen = $derived(ungelesenePost(s));
   const ART = {
-    zeitraum: 'Bericht', wochenbrief: 'Wochenbrief', einladung: 'Einladung', urkunde: 'Urkunde', verband: 'Verband', ehrung: 'Ehrung', abschied: 'Abschied',
+    zeitraum: 'Bericht', einladung: 'Einladung', urkunde: 'Urkunde', verband: 'Verband', ehrung: 'Ehrung', abschied: 'Abschied',
     mitteilung: 'Mitteilung', schlupfbrief: 'Schlupfbrief', halterbrief: 'Halterbrief', bindungsmoment: 'Bindungsmoment', unterwegs: 'Von unterwegs', rueckkehr: 'Rückkehr', rivale: 'Rivale', auftrag: 'Lieferauftrag', deckanfrage: 'Deckanfrage',
   } as const satisfies Record<BriefArt, string>;
 </script>

@@ -583,7 +583,7 @@ describe('Brief-Schubladenschrank (ADR 0037)', () => {
     expect(ERINNERUNGSWUERDIGER_BRIEF.ehrung).toBe(true);
     expect(ERINNERUNGSWUERDIGER_BRIEF.abschied).toBe(true);
     expect(ERINNERUNGSWUERDIGER_BRIEF.rivale).toBe(true);
-    expect(ERINNERUNGSWUERDIGER_BRIEF.wochenbrief).toBe(false);
+    expect(ERINNERUNGSWUERDIGER_BRIEF.zeitraum).toBe(false);
     expect(ERINNERUNGSWUERDIGER_BRIEF.einladung).toBe(false);
   });
 });

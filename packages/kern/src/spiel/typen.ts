@@ -739,11 +739,10 @@ export interface LaufenderAusflug {
 }
 
 /**
- * Briefarten. `zeitraum` ist der Bericht des Stallburschen über die Zeit seit dem letzten Halt (früher `wochenbrief`,
- * der nur noch in alten Spielständen vorkommt); `bindungsmoment` ist eine kurze Szene beim Erreichen einer Bindungsstufe.
+ * Briefarten. `zeitraum` ist der Bericht des Stallburschen über die Zeit seit dem letzten Halt ; `bindungsmoment` ist eine kurze Szene beim Erreichen einer Bindungsstufe.
  */
 export type BriefArt =
-  | 'zeitraum' | 'wochenbrief' | 'einladung' | 'urkunde' | 'verband' | 'ehrung' | 'abschied' | 'mitteilung' | 'schlupfbrief'
+  | 'zeitraum' | 'einladung' | 'urkunde' | 'verband' | 'ehrung' | 'abschied' | 'mitteilung' | 'schlupfbrief'
   | 'halterbrief' | 'bindungsmoment' | 'unterwegs' | 'rueckkehr' | 'rivale' | 'auftrag' | 'deckanfrage';
 
 /**

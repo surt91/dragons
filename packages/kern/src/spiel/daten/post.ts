@@ -34,7 +34,6 @@ export const BRIEF_TON: Readonly<Record<BriefArt, { readonly ton: BriefTon; read
   halterbrief: { ton: 'alltag', grund: 'Ein Halter erzählt vom Erfolg seines Drachen.' },
   abschied: { ton: 'alltag', grund: 'Stallbursche oder Halter schreiben persönlich vom Abschied.' },
   zeitraum: { ton: 'alltag', grund: 'Bericht des Stallburschen über die letzten Wochen.' },
-  wochenbrief: { ton: 'alltag', grund: 'Früherer Wochenbericht des Stallburschen, nur in alten Spielständen.' },
   mitteilung: { ton: 'alltag', grund: 'Willkommensbrief des Stallburschen, kein Schreiben des Verbands.' },
   bindungsmoment: { ton: 'alltag', grund: 'Szene aus dem Lebensbuch, nah und persönlich.' },
   unterwegs: { ton: 'alltag', grund: 'Die Kundschafterin schreibt von einer Expedition, unterwegs mit deinem Drachen.' },
@@ -110,7 +109,6 @@ export const BRIEF_ANREDE = {
   halterbrief: 'alltag',
   abschied: 'alltag',
   zeitraum: 'keine',
-  wochenbrief: 'keine',
   mitteilung: 'willkommen',
   bindungsmoment: 'keine',
   unterwegs: 'alltag',
@@ -143,7 +141,7 @@ export const POSTSTAPEL = {
 /** In welchem Stapel eine Briefart liegt. Vollständig über alle Briefarten. */
 export const BRIEF_STAPEL = {
   urkunde: 'post', ehrung: 'post', verband: 'post', einladung: 'post', schlupfbrief: 'post', halterbrief: 'post', abschied: 'post',
-  zeitraum: 'post', wochenbrief: 'post', mitteilung: 'post', bindungsmoment: 'post', unterwegs: 'post', rueckkehr: 'post',
+  zeitraum: 'post', mitteilung: 'post', bindungsmoment: 'post', unterwegs: 'post', rueckkehr: 'post',
   rivale: 'rivalen',
   auftrag: 'post',
   deckanfrage: 'post',

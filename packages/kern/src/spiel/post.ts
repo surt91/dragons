@@ -65,7 +65,7 @@ export function schreibeBrief(stand: Spielstand, entwurf: BriefEntwurf): Spielst
     id: `B${stand.woche}-${POSTSTAPEL[stapel].kennung}${n}`, woche: stand.woche, gelesen: false, ...entwurf, text, ton: BRIEF_TON[entwurf.art].ton,
   };
   let post = [...stand.post, brief];
-  const routine = (b: Brief) => b.art === 'zeitraum' || b.art === 'wochenbrief';
+  const routine = (b: Brief) => b.art === 'zeitraum';
   while (post.filter(routine).length > ZEITRAUM_BRIEFE_MAX) {
     const i = post.findIndex((b) => routine(b) && b.gelesen);
     const k = i >= 0 ? i : post.findIndex(routine);

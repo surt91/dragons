@@ -1,0 +1,17 @@
+{
+  "art": "szenenbild",
+  "schluessel": "ausfluege/wolkenkamm-gletscherbach",
+  "szene": "wolkenkamm-gletscherbach",
+  "ziel": "wolkenkamm",
+  "stil": "papier-federaquarell",
+  "modell": "image-generator (Nano Banana)",
+  "datum": "2026-12-07",
+  "groesse": [
+    1500,
+    1000
+  ],
+  "roh_groesse": [
+    1264,
+    848
+  ]
+}

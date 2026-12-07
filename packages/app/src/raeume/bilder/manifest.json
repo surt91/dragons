@@ -425,12 +425,36 @@
     "hoehe": 640,
     "vorladen": "bedarf"
   },
+  "ausfluege/nebelinseln-basalt": {
+    "datei": "ausfluege/nebelinseln-basalt.webp",
+    "art": "hintergrund",
+    "breite": 1500,
+    "hoehe": 1000,
+    "vorladen": "bedarf",
+    "quelle": "image-generator (Nano Banana): nebelinseln-basalt"
+  },
+  "ausfluege/nebelinseln-heide": {
+    "datei": "ausfluege/nebelinseln-heide.webp",
+    "art": "hintergrund",
+    "breite": 1500,
+    "hoehe": 1000,
+    "vorladen": "bedarf",
+    "quelle": "image-generator (Nano Banana): nebelinseln-heide"
+  },
   "ausfluege/nebelinseln-landung": {
     "datei": "ausfluege/nebelinseln-landung.webp",
     "art": "hintergrund",
     "breite": 960,
     "hoehe": 640,
     "vorladen": "bedarf"
+  },
+  "ausfluege/nebelinseln-lichtung": {
+    "datei": "ausfluege/nebelinseln-lichtung.webp",
+    "art": "hintergrund",
+    "breite": 1500,
+    "hoehe": 1000,
+    "vorladen": "bedarf",
+    "quelle": "image-generator (Nano Banana): nebelinseln-lichtung"
   },
   "ausfluege/nebelinseln-lied": {
     "datei": "ausfluege/nebelinseln-lied.webp",
@@ -726,6 +750,14 @@
     "hoehe": 640,
     "vorladen": "bedarf"
   },
+  "ausfluege/wolkenkamm-adler": {
+    "datei": "ausfluege/wolkenkamm-adler.webp",
+    "art": "hintergrund",
+    "breite": 1500,
+    "hoehe": 1000,
+    "vorladen": "bedarf",
+    "quelle": "image-generator (Nano Banana): wolkenkamm-adler"
+  },
   "ausfluege/wolkenkamm-aufstieg": {
     "datei": "ausfluege/wolkenkamm-aufstieg.webp",
     "art": "hintergrund",
@@ -740,6 +772,14 @@
     "hoehe": 1000,
     "vorladen": "bedarf",
     "quelle": "image-generator (Nano Banana): wolkenkamm-aufwind"
+  },
+  "ausfluege/wolkenkamm-gletscherbach": {
+    "datei": "ausfluege/wolkenkamm-gletscherbach.webp",
+    "art": "hintergrund",
+    "breite": 1500,
+    "hoehe": 1000,
+    "vorladen": "bedarf",
+    "quelle": "image-generator (Nano Banana): wolkenkamm-gletscherbach"
   },
   "ausfluege/wolkenkamm-horst": {
     "datei": "ausfluege/wolkenkamm-horst.webp",

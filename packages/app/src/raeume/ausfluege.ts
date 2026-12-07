@@ -176,17 +176,10 @@ export function ausflugSzeneDrache(szeneId: string): SzenenDrache {
 }
 
 /**
- * Vorläufige Ersatzbilder (D7, 2026-12-06): Neue Szenen ohne eigenes Nano-Banana-Bild (Quota-Pause) zeigen bis dahin
- * das Bild einer anderen Szene desselben Orts (Szene → Szene). Ein Eintrag wird gelöscht, sobald `ausfluege/<szene-id>`
- * im Manifest steht (geprüft in `test/abenteuer.test.ts`).
+ * Vorläufige Ersatzbilder für neue Szenen, die noch kein eigenes Szenenbild haben (Szene → Szene).
+ * Ein Eintrag wird gelöscht, sobald `ausfluege/<szene-id>` im Manifest steht (geprüft in `test/abenteuer.test.ts`).
  */
-export const AUSFLUG_SZENEN_ERSATZBILD: Readonly<Record<string, string>> = {
-  'wolkenkamm-gletscherbach': 'wolkenkamm-abdruck',
-  'wolkenkamm-adler': 'wolkenkamm-horst',
-  'nebelinseln-heide': 'nebelinseln-landung',
-  'nebelinseln-basalt': 'nebelinseln-moewen',
-  'nebelinseln-lichtung': 'nebelinseln-lied',
-};
+export const AUSFLUG_SZENEN_ERSATZBILD: Readonly<Record<string, string>> = {};
 
 /**
  * Manifest-Schlüssel des Szenenbilds für eine Ausflugsszene, sonst ihr vorläufiges Ersatzbild, sonst Bild des Ziels,

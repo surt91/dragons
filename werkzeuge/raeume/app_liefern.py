@@ -70,6 +70,8 @@ HINTERGRUENDE: dict[str, tuple[str, float]] = {
     # Erinnerungen im Rahmen der Erinnerungswand (Trophäenzimmer, 2026-11-16): deckende Bildchen im Innenmaß 84 × 106
     **{f"trophaeenzimmer/erinnerung-{a}": (f"trophaeenzimmer/erinnerung-{a}", 1.0)
        for a in ("schleife", "zuchterfolg", "brief", "jahresbild")},
+    # Kulisse der Laternen-Probe (L2, 2026-12-07): 1920 × 1080, die Laternen zeichnet die App
+    "minispiele/kulisse-probe-laterne": ("minispiele/kulisse-probe-laterne", 1.0),
 }
 
 # Flicken: Bearbeitung eines Ausschnitts (Export-Ziel, Ausschnitt im Hintergrund x0, y0, x1, y1), die nur innerhalb

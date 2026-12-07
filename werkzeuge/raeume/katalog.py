@@ -1197,3 +1197,27 @@ for _art in ("zuchterfolg", "brief"):
                   "top to bottom with faint wavy lines like handwriting, and a broken red wax seal in the bottom "
                   "corner."}[_art] + _KEIN_TEXT, breite=768, hoehe=976, stil=False, seeds=[3, 4]))
 
+
+# Kulisse der Laternen-Probe (`laterne-licht`, L2, 2026-12-07): verglaste Wachstube oben im Leuchtturm in der Dämmerung,
+# 16:9, wird auf 1920 × 1080 geliefert. Die drei Laternen an Ketten zeichnet die App (`zielschiessen/laternen.ts`) in
+# den freien Raum unter den Deckenbalken, der Drache steht links unten auf dem Boden. Kein Wort „Laterne/Lampe“ im
+# Prompt, sonst malt das Modell sie mit. v1 im Bühnen-Satz, v2 im Satz der übrigen Proben-Kulissen (Feder und Aquarell
+# ohne Papierbühne, die anderen Kulissen kommen von Nano Banana).
+ZIELE["minispiele/kulisse-probe-laterne"] = ("deckend", 1920)
+_LEUCHTTURM = (
+    "the empty glazed watch room at the very top of an old stone lighthouse at dusk, seen from inside: the curved back "
+    "wall is a row of tall window panes in slender dark iron frames, behind the glass the calm sea and a deep "
+    "blue-violet evening sky with a last pale glow at the horizon and a few first stars; above, a low dark wooden "
+    "ceiling with three heavy beams running from left to right and small iron hooks underneath; a worn wooden plank "
+    "floor in the lower quarter of the picture. The lower left part of the floor is open and empty, the middle and the "
+    "right part of the room below the beams are open empty air. Cool blue dusk light, no fire, no lamps, nothing hangs "
+    "from the beams, no railing, no furniture, no people, no animals. Absolutely no text, no letters, no numbers.")
+_add("kulisse-probe-laterne-v1", Bild("minispiele/kulisse-probe-laterne", _LEUCHTTURM, kamera="innen",
+                                      breite=1536, hoehe=864, seeds=[1, 2, 3, 4]))
+_STIL_KULISSE = (
+    "A storybook illustration as a hand-coloured pen drawing: firm, lively line work in warm brown ink with fine "
+    "parallel hatching in the shadows, washed over with transparent watercolour so that the ink lines show through "
+    "everywhere, on cream paper; restrained washes, no opaque paint, no smooth digital shading. Wide frontal view, the "
+    "camera at standing height. ")
+_add("kulisse-probe-laterne-v2", Bild("minispiele/kulisse-probe-laterne", _STIL_KULISSE + _LEUCHTTURM[0].upper() +
+                                      _LEUCHTTURM[1:], breite=1536, hoehe=864, stil=False, seeds=[1, 2, 3, 4]))

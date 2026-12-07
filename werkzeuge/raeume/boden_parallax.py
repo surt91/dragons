@@ -228,6 +228,187 @@ EBENEN |= {
     ),
 }
 
+# Windscharte (Renn-Probe `windscharte`, P8b): schmaler Felsdurchlass hoch über den Wolken in hellem Licht. Das
+# Wolkenmeer liegt im Hintergrund und zieht mit `drift` (weiße Wolken lassen sich vom weißen Grund nicht freistellen);
+# Felszacken hängen oben und stehen unten, die Mitte bleibt offene Luft für die Bahn.
+SCHARTE_STIL = (
+    "Delicate hand-painted watercolour wash with fine ink pen lines and very subtle vintage paper texture, bright "
+    "high-altitude daylight palette of cool silver-grey granite, blue-grey shadows and brilliant white snow, strictly "
+    "no warm colours, no beige, no brown, no ochre, no sand, illustrated storybook style."
+)
+
+EBENEN |= {
+    "scharte-himmel": Ebene(
+        id="scharte-himmel",
+        schluessel="minispiele/scharte-himmel",
+        art="hintergrund",
+        roh_groesse=(1280, 720),
+        ziel_groesse=(1280, 720),
+        seeds=(241, 251),
+        transparent_oben=False,
+        was_freistellen="",
+        beschreibung="Himmel der Windscharte: klares Licht über einem weiten Wolkenmeer mit ziehenden Fetzen (nahtlos kachelbar)",
+        prompt=(
+            "Completely empty full-frame high-altitude skyscape far above the clouds in brilliant clear daylight: a "
+            "clear pale sky blue upper half, and in the lower third a wide, flat, endless sea of soft white clouds "
+            "stretching evenly from the left edge to the right edge, with long thin horizontal wisps and torn shreds of "
+            "cloud streaming sideways in a strong wind through the middle. Evenly spread across the width, no focal "
+            "point, no sun disc. No mountains, no rocks, no birds, no creatures, no animals, no people, no text."
+        ),
+        stil=SCHARTE_STIL,
+    ),
+    "scharte-gipfel-fern": Ebene(
+        id="scharte-gipfel-fern",
+        schluessel="minispiele/scharte-gipfel-fern",
+        stil=SCHARTE_STIL,
+        art="sprite",
+        roh_groesse=(1920, 384),
+        ziel_groesse=(1920, 273),
+        seeds=(242, 252),
+        transparent_oben=True,
+        was_freistellen="",
+        beschreibung="Ferne Gipfelspitzen der Windscharte (unten, transparent, nahtlos kachelbar)",
+        prompt=(
+            "Wide horizontal side-view strip of a continuous row of distant sharp pale blue-grey granite mountain "
+            "summits and needle peaks rising from the bottom edge, unbroken and filling the full width from the very "
+            "left edge to the very right edge, cut off by both side edges, at uneven but similar height, misty and "
+            "faint with thin snow streaks and delicate ink hatching, resting solidly along the bottom edge, against a "
+            "completely plain flat pure white empty background above. No sky colour, no clouds, no trees, no "
+            "buildings, no animals, no text."
+        ),
+    ),
+    "scharte-decke": Ebene(
+        id="scharte-decke",
+        schluessel="minispiele/scharte-decke",
+        stil=SCHARTE_STIL,
+        art="sprite",
+        roh_groesse=(1920, 384),
+        ziel_groesse=(1920, 289),
+        seeds=(203, 213),
+        transparent_oben=True,
+        frei_von="unten",
+        was_freistellen="",
+        beschreibung="Überhängende Felszacken der Windscharte (oben, transparent, nahtlos kachelbar)",
+        prompt=(
+            "Wide horizontal side-view strip of weathered cool silver-grey granite crags and jagged rock teeth hanging "
+            "down from the top edge, stretching all the way from the left edge to the right edge, sunlit on their "
+            "edges, with thin wind-blown streaks of snow and frost, delicate ink hatching, the rock attached solidly "
+            "along the top edge, against a completely plain flat pure white empty background below. No sky colour, "
+            "no clouds, no ground, no trees, no animals, no birds, no text."
+        ),
+    ),
+    "scharte-zacken-nah": Ebene(
+        id="scharte-zacken-nah",
+        schluessel="minispiele/scharte-zacken-nah",
+        stil=SCHARTE_STIL,
+        art="sprite",
+        roh_groesse=(1920, 256),
+        ziel_groesse=(1920, 115),
+        seeds=(234, 244),
+        transparent_oben=True,
+        was_freistellen="",
+        beschreibung="Nahe Felszacken der Windscharte (unten, transparent, nahtlos kachelbar)",
+        prompt=(
+            "Wide horizontal foreground border strip along the bottom edge showing low jagged cool dark slate-grey "
+            "granite rock teeth and sharp wind-scoured ledges with thin frost on their edges, stretching cleanly from "
+            "left edge to right edge, against a completely plain flat pure white empty upper background. Keep the rocks "
+            "low and hugging the bottom half so the upper half stays completely empty white. No grass, no animals, "
+            "no birds, no trees, no text."
+        ),
+    ),
+}
+
+# Klamm am Wolkenkamm (Renn-Probe `schlucht`, P8b): enge, kühle Felsklamm, durch die der Wind pfeift. Kühler
+# Gebirgston mit etwas Moos statt der früheren ockerfarbenen Sandsteinkulisse; ein helles Band in der Mitte hält die
+# Bahn lesbar.
+KLAMM_STIL = (
+    "Delicate hand-painted watercolour wash with fine ink pen lines and very subtle vintage paper texture, cool "
+    "overcast mountain palette of blue-grey slate, cold granite grey, misty white and muted dark moss green, strictly "
+    "no warm colours, no brown, no ochre, no sand, illustrated storybook style."
+)
+
+EBENEN |= {
+    "klamm-tiefe": Ebene(
+        id="klamm-tiefe",
+        schluessel="minispiele/klamm-tiefe",
+        art="hintergrund",
+        roh_groesse=(1280, 720),
+        ziel_groesse=(1280, 720),
+        seeds=(331, 341),
+        transparent_oben=False,
+        was_freistellen="",
+        beschreibung="Tiefe der Klamm am Wolkenkamm: ferne kühle Felswände, heller Windnebel in der Mitte (nahtlos kachelbar)",
+        prompt=(
+            "Completely empty, deserted full-frame backdrop: the far back wall of a narrow, deep mountain gorge on a "
+            "cold windy day, misty blue-grey slate rock with vertical cracks and faint patches of dark moss, darker "
+            "towards the top and bottom edges, and a wide soft horizontal band of pale misty white light with thin "
+            "streaks of wind-blown mist running through the middle from the left edge to the right edge. Soft, hazy, "
+            "low contrast, evenly spread across the width, no focal point, no foreground. No creatures, no animals, "
+            "no deer, no birds, no people, no sky, no text."
+        ),
+        stil=KLAMM_STIL,
+    ),
+    "klamm-pfeiler-fern": Ebene(
+        id="klamm-pfeiler-fern",
+        schluessel="minispiele/klamm-pfeiler-fern",
+        stil=KLAMM_STIL,
+        art="sprite",
+        roh_groesse=(1920, 384),
+        ziel_groesse=(1920, 278),
+        seeds=(342, 352),
+        transparent_oben=True,
+        was_freistellen="",
+        beschreibung="Ferne Felspfeiler der Klamm am Wolkenkamm (unten, transparent, nahtlos kachelbar)",
+        prompt=(
+            "Wide horizontal side-view strip of a continuous band of distant weathered slate rock pillars and craggy "
+            "gorge ledges rising from the bottom edge, unbroken and filling the full width from the very left edge to "
+            "the very right edge, cut off by both side edges, at uneven but similar height, misty cool blue-grey stone "
+            "with small tufts of dark moss and a few tiny wind-bent dark pines, delicate ink hatching, resting solidly "
+            "along the bottom edge, against a completely plain flat pure white empty background above. No sky colour, "
+            "no buildings, no animals, no birds, no text."
+        ),
+    ),
+    "klamm-decke": Ebene(
+        id="klamm-decke",
+        schluessel="minispiele/klamm-decke",
+        stil=KLAMM_STIL,
+        art="sprite",
+        roh_groesse=(1920, 384),
+        ziel_groesse=(1920, 366),
+        seeds=(343, 353),
+        transparent_oben=True,
+        frei_von="unten",
+        was_freistellen="",
+        beschreibung="Überhängende Felskante der Klamm mit Moos und Wurzeln (oben, transparent, nahtlos kachelbar)",
+        prompt=(
+            "Wide horizontal side-view strip of an overhanging dark blue-grey slate rock ledge hanging down from the "
+            "top edge, stretching all the way from the left edge to the right edge, with dark moss, small ferns and "
+            "thin dangling roots hanging down from its uneven lower rim, delicate ink hatching, the rock attached "
+            "solidly along the top edge, against a completely plain flat pure white empty background below. No sky "
+            "colour, no ground, no animals, no birds, no text."
+        ),
+    ),
+    "klamm-grund-nah": Ebene(
+        id="klamm-grund-nah",
+        schluessel="minispiele/klamm-grund-nah",
+        stil=KLAMM_STIL,
+        art="sprite",
+        roh_groesse=(1920, 256),
+        ziel_groesse=(1920, 127),
+        seeds=(344, 354),
+        transparent_oben=True,
+        was_freistellen="",
+        beschreibung="Naher Felsgrund der Klamm am Wolkenkamm (unten, transparent, nahtlos kachelbar)",
+        prompt=(
+            "Wide horizontal foreground border strip along the bottom edge showing low dark slate rock ledges, "
+            "rounded wet grey boulders, dark moss and small tufts of wind-bent cold green grass, stretching cleanly "
+            "from left edge to right edge, against a completely plain flat pure white empty upper background. Keep the "
+            "rocks low and hugging the bottom half so the upper half stays completely empty white. No animals, no "
+            "trees, no text."
+        ),
+    ),
+}
+
 NAHT_PROMPT = (
     "Seamlessly heal and blend the vertical seam running down the exact center of this horizontal panoramic strip "
     "so the landscape flows naturally and continuously across the middle without any vertical line, cut, or abrupt "

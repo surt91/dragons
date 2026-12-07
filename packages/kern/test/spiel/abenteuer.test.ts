@@ -893,7 +893,7 @@ describe('Das Horn-Abenteuer (ADR 0032)', () => {
     const r1 = waehleImAusflug(t1.stand, 0);
     expect(r1.ergebnis.folge?.szeneId).toBe('horn-windscharte');
     const p = ausflugsProbe(r1.stand, 0);
-    expect(p).toMatchObject({ art: 'disziplin', kulisse: 'schlucht', disziplin: 'rennen' });
+    expect(p).toMatchObject({ art: 'disziplin', kulisse: 'windscharte', disziplin: 'rennen' });
     if (!p || p.art !== 'disziplin' || p.disziplin !== 'rennen') throw new Error('Rennprobe erwartet');
     expect(p.strecke.schrittmacher).toBe('ohne'); // Renn-Proben ohne Schrittmacher und Windschatten (C2)
     expect(p.strecke.tore).toEqual([]); // und ohne Tore (P1): Es zählt nur das Durchkommen in der Zeit

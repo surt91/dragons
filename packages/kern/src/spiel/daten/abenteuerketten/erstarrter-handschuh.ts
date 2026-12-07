@@ -40,7 +40,7 @@ export const erstarrterHandschuh = {
       wahl: [
         {
           text: 'Durch die Felsspalte fliegen',
-          probe: { art: 'disziplin', kulisse: 'schlucht', schwierigkeit: 38 },
+          probe: { art: 'disziplin', kulisse: 'kristallspalte', schwierigkeit: 38 },
           ergebnis: {
             text: '{name} windet sich sauber zwischen den vereisten Felsrippen hindurch und erreicht den inneren Absatz ohne einen Kratzer.',
             bindung: 2.5, erfahrung: { disziplin: 'rennen', wert: 1 }, schliesstAb: true,

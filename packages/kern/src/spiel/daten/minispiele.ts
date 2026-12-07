@@ -624,7 +624,7 @@ export const FUEHRUNG = {
  * Kulisse einer Probe (design/systeme/abenteuer.md, „Proben, sparsam“): eine kurze Fassung eines vorhandenen
  * Minispiels mit eigener Kulisse. Die App zeichnet die Kulisse; der Kern liefert Aufgabe, Bezug und Schwelle.
  */
-export type ProbenKulisse = 'schlucht' | 'nebelschlucht' | 'ranken' | 'laterne' | 'steinkreis' | 'brandung' | 'firn' | 'gruft';
+export type ProbenKulisse = 'schlucht' | 'kristallspalte' | 'windscharte' | 'nebelschlucht' | 'ranken' | 'laterne' | 'steinkreis' | 'brandung' | 'firn' | 'gruft';
 
 /**
  * Woran sich eine Zielschieß-Probe misst: am Ergebnis in Punkten (Schwelle aus dem Bezugslauf) oder daran, ob alle Ziele
@@ -666,7 +666,8 @@ export type ProbenDisziplin = ProbenAufgabeDef['disziplin'];
 
 /**
  * Kulissen der Proben (vorläufig, abzunehmen): eine Schlucht durchfliegen (die ersten Sekunden des Bergpasses, rund die
- * Hälfte des Sprints; wer nicht fliegt, läuft), mit der Glocke zu Fuß durch die Nebelschlucht (Bodenrennen für jeden
+ * Hälfte des Sprints; wer nicht fliegt, läuft; dieselbe Aufgabe in der Klamm, der Kristallspalte und der Windscharte,
+ * je Ort eine eigene Kulisse, P2), mit der Glocke zu Fuß durch die Nebelschlucht (Bodenrennen für jeden
  * Drachen auf der Langstrecke: Ausdauer und Stärke tragen die Glocke, P1), über die Brandung (Sprint). Renn-Proben haben
  * keine Tore (P1, Muster ADR 0044): Es zählt, ob der Drache in der Zeit durchkommt. Dornenranken hoch am Torbogen
  * wegbrennen bzw. die kalten Laternen im Leuchtturm entzünden (je drei Weitziele, dieselbe Aufgabe; K10), drei Eisstücke im Kraterfirn brechen (dieselbe Aufgabe auf dem
@@ -675,8 +676,13 @@ export type ProbenDisziplin = ProbenAufgabeDef['disziplin'];
  * zu 85 %) und am Steinkreis gegen
  * einen wilden Wyvern bzw. in der Gruft gegen Grauschwinge bestehen (K.-o.-Kampfprobe, ADR 0032, ADR 0036).
  */
+/** Eine Schlucht durchfliegen bzw. durchlaufen: dieselbe Aufgabe an mehreren Orten, je Ort mit eigener Kulisse (P2). */
+const SCHLUCHT_AUFGABE = { disziplin: 'rennen', strecke: 'bergpass', dauer: 14, rennklasse: 'nachDrache' } as const satisfies ProbenAufgabeDef;
+
 export const PROBEN_KULISSEN = {
-  schlucht: { name: 'Durch die Schlucht', aufgabe: { disziplin: 'rennen', strecke: 'bergpass', dauer: 14, rennklasse: 'nachDrache' }, versuchsErleichterung: true },
+  schlucht: { name: 'Durch die Schlucht', aufgabe: SCHLUCHT_AUFGABE, versuchsErleichterung: true },
+  kristallspalte: { name: 'Durch die Kristallspalte', aufgabe: SCHLUCHT_AUFGABE, versuchsErleichterung: true },
+  windscharte: { name: 'Durch die Windscharte', aufgabe: SCHLUCHT_AUFGABE, versuchsErleichterung: true },
   nebelschlucht: { name: 'Durch die Nebelschlucht', aufgabe: { disziplin: 'rennen', strecke: 'langstrecke', dauer: 14, rennklasse: 'boden' }, versuchsErleichterung: true },
   ranken: { name: 'Ranken wegbrennen', aufgabe: { disziplin: 'zielschiessen', zielbahn: 'weite', ziele: 3, stellung: 'haengend', windstill: true, wertung: { mass: 'ziele', schuesse: 4, ringZuschlag: 1 } }, versuchsErleichterung: true },
   laterne: { name: 'Die Laternen entzünden', aufgabe: { disziplin: 'zielschiessen', zielbahn: 'weite', ziele: 3, stellung: 'haengend', windstill: true, wertung: { mass: 'ziele', schuesse: 4, ringZuschlag: 0 } }, versuchsErleichterung: true },

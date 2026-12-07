@@ -28,7 +28,9 @@ const OHNE_STAND: ZielAusstattung = { wimpel: false, wind: false, bruestung: fal
 
 export const PROBEN_ANSICHT: Readonly<Record<ProbenKulisse, ProbenAnsicht>> = {
   schlucht: { platzhalter: null, bild: 'minispiele/kulisse-probe-schlucht', ziele: 'bahn', ausstattung: DRAUSSEN },
-  nebelschlucht: { platzhalter: 'Vorläufig in der Kulisse des Bodenrennens.', bild: null, ziele: 'bahn', ausstattung: DRAUSSEN },
+  kristallspalte: { platzhalter: null, bild: 'minispiele/kulisse-probe-kristallspalte', ziele: 'bahn', ausstattung: DRAUSSEN },
+  windscharte: { platzhalter: null, bild: 'minispiele/kulisse-probe-windscharte', ziele: 'bahn', ausstattung: DRAUSSEN },
+  nebelschlucht: { platzhalter: null, bild: 'minispiele/kulisse-probe-nebelschlucht', ziele: 'bahn', ausstattung: DRAUSSEN },
   ranken: { platzhalter: null, bild: 'minispiele/kulisse-probe-ranken', ziele: 'ranke', ausstattung: OHNE_STAND },
   laterne: { platzhalter: null, bild: 'minispiele/kulisse-probe-laterne', ziele: 'laterne', ausstattung: OHNE_STAND },
   steinkreis: { platzhalter: null, bild: 'minispiele/kulisse-probe-steinkreis', ziele: 'bahn', ausstattung: DRAUSSEN },

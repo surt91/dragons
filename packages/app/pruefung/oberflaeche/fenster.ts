@@ -168,7 +168,10 @@ export const FENSTER: Eintrag[] = [
   ['59m6-probe-firn-8s', '?demo=proben&ausflug=D3:wolkenkamm:stern-krater#/box/D3?fenster=probe:1&test=gut&halt=8', [1600, 900], { gross: false, minispiel: true }],
   ['59m7-probe-firn-bruch', '?demo=proben&ausflug=D3:wolkenkamm:stern-krater#/box/D3?fenster=probe:1&test=gut&halt=4.9', [1600, 900], { gross: false, minispiel: true }],
   ['59n-probe-schlucht-6s', '?demo=proben&ausflug=D3:wolkenkamm#/box/D3?fenster=probe:0&test=gut&halt=6', [1600, 900], { gross: false, minispiel: true }],
-  // Glocke als Bodenrennen (P1): auch ein Flieger läuft, ohne Tore; vorläufig in der Kulisse des Bodenrennens.
+  // Kulisse je Ort (P2): Kristallspalte (Handschuh), Windscharte (Horn); dieselbe Aufgabe wie die Klamm
+  ['59n4-probe-kristallspalte-6s', '?demo=proben&ausflug=D3:bergsee:handschuh-spalte#/box/D3?fenster=probe:0&test=gut&halt=6', [1600, 900], { gross: false, minispiel: true }],
+  ['59n5-probe-windscharte-6s', '?demo=proben&ausflug=D3:wolkenkamm:horn-windscharte#/box/D3?fenster=probe:0&test=gut&halt=6', [1600, 900], { gross: false, minispiel: true }],
+  // Glocke als Bodenrennen (P1): auch ein Flieger läuft, ohne Tore; Kulisse Nebelschlucht (P2).
   ['59n2-probe-glocke', '?demo=proben&ausflug=D3:ruinen:glocke-schlucht#/box/D3?fenster=probe:0'],
   ['59n3-probe-glocke-6s', '?demo=proben&ausflug=D3:ruinen:glocke-schlucht#/box/D3?fenster=probe:0&test=gut&halt=6', [1600, 900], { gross: false, minispiel: true }],
   ['59o-karte-lesen-einfuehrung', '?demo=abenteuer&ausflug=D1:ruinen#/box/D1?fenster=probe:0'],

@@ -62,7 +62,7 @@ export const wilddrachenhorn = {
       wahl: [
         {
           text: 'Durch die Windscharte fliegen',
-          probe: { art: 'disziplin', kulisse: 'schlucht', schwierigkeit: 40 },
+          probe: { art: 'disziplin', kulisse: 'windscharte', schwierigkeit: 40 },
           ergebnis: {
             text: '{name} wirft sich in den Luftstrom und schießt sicher zwischen den Wänden hindurch bis zum stillen Kessel.',
             bindung: 2, erfahrung: { disziplin: 'rennen', wert: 1 }, erschoepfung: 0.04, schliesstAb: true,

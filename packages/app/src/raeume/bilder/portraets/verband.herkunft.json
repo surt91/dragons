@@ -1,28 +1,22 @@
 {
-  "bild": "neu-schreiberin-portraet",
-  "stem": "portraets/verband:neu-schreiberin-portraet-s3",
-  "ziel": "portraets/schreiberin",
-  "seed": 3,
-  "breite": 1024,
-  "hoehe": 1024,
-  "transparent": false,
-  "referenzen": [
-    "papier/neu-schreiberin-s4"
-  ],
+  "art": "portraet",
+  "schluessel": "portraets/verband",
   "stil": "papier-federaquarell",
-  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
-  "prompt": "Head-and-shoulders portrait of exactly the same person as in the image: the same face, hair, age and clothes. Framed from the middle of the chest upwards, facing the viewer and turned very slightly to the right, a friendly, characterful expression, eyes looking at the viewer. Only this person, isolated on the same plain paper, nothing else. Same hand-coloured pen drawing: warm brown ink line work with fine hatching, transparent watercolour washes and cream paper left open for the lights; no opaque paint, no smooth digital shading, no white borders or white outlines around anything.",
-  "dauer": 16.1,
-  "differenz": 38.48,
-  "geaendert": 0.2845,
-  "dunkel_anteil": 0.04,
-  "rohbild": "papier/neu-schreiberin-portraet-s3",
+  "modell": "Nano Banana (Gemini)",
+  "datum": "2026-11-28",
+  "entscheidung": "Auftraggeber 2026-12-04 (H2: Porträts angleichen, freigestellt wie die übrigen)",
+  "groesse": [
+    416,
+    600
+  ],
+  "roh": "verband.jpg",
+  "roh_groesse": [
+    2048,
+    2048
+  ],
   "freistellen": {
-    "prompt": "Keep the portrait of the person exactly as it is, with all its parts, colours and lines. Paint everything else in the picture – the background, the paper, the ground and any shadow on the ground – in one flat, uniform pure green colour (#00FF00) without any texture, lines or shading. Nothing else changes.",
-    "seed": 3,
-    "werkzeug": "werkzeuge/raeume/figuren_freistellen.py"
-  },
-  "urteil": "ok (freigestellt)",
-  "werkzeug": "werkzeuge/raeume/figuren_freistellen.py",
-  "geliefert": "2026-11-16 00:35"
+    "verfahren": "Papiergrund lokal (freistellen.alpha_papier)",
+    "werkzeug": "werkzeuge/raeume/figuren_freistellen.py",
+    "datum": "2026-12-07"
+  }
 }

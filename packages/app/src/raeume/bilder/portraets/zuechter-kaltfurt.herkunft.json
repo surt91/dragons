@@ -1,28 +1,22 @@
 {
-  "bild": "zuechter-kaltfurt",
-  "stem": "portraets/zuechter-kaltfurt:zuechter-kaltfurt-s5",
-  "ziel": "portraets/zuechter-kaltfurt",
-  "seed": 5,
-  "breite": 928,
-  "hoehe": 1024,
-  "transparent": false,
-  "referenzen": [
-    "app:portraets/haendlerin"
-  ],
+  "art": "portraet",
+  "schluessel": "portraets/zuechter-kaltfurt",
   "stil": "papier-federaquarell",
-  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
-  "prompt": "Draw a completely different person as a new head-and-shoulders portrait, in exactly the same drawing technique as this portrait: the same warm brown ink lines, fine hatching and transparent watercolour washes, the same soft, rounded and warm way of drawing the face, the same framing from the middle of the chest upwards, the same size of the head in the picture, the same soft light from the upper left, on the same plain light background. Not the same person, not the same clothes: An ambitious young woman of about twenty-eight who races sky dragons, lean and sharp-featured, keen, determined, appraising eyes looking straight at the viewer, one eyebrow a little raised, a confident, challenging, tight-lipped smile, as if she were already counting her next win. Ash-blonde hair pulled back tightly into a low knot, a few strands blown loose. An old-fashioned, double-breasted riding coat of matte, heavy sky-blue wool with a high brown leather collar and brown leather straps buckled across the chest, a white shirt, a pair of old brass flying goggles hanging around her neck, no hat. Facing the viewer and turned very slightly to the right, eyes looking at the viewer. Only this person, isolated, nothing else. Nothing in the picture carries letters, numbers or writing. Same hand-coloured pen drawing: warm brown ink line work with fine hatching, transparent watercolour washes and cream paper left open for the lights; no opaque paint, no smooth digital shading, no white borders or white outlines around anything.",
-  "dauer": 12.1,
-  "differenz": 53.82,
-  "geaendert": 0.504,
-  "dunkel_anteil": 0.061,
-  "rohbild": "papier/zuechter-kaltfurt-s5",
+  "modell": "Nano Banana (Gemini)",
+  "datum": "2026-11-28",
+  "entscheidung": "Auftraggeber 2026-12-04 (H2: Porträts angleichen, freigestellt wie die übrigen)",
+  "groesse": [
+    467,
+    600
+  ],
+  "roh": "zuechter-kaltfurt.jpg",
+  "roh_groesse": [
+    2048,
+    2048
+  ],
   "freistellen": {
-    "prompt": "Keep the portrait of the person exactly as it is, with all its parts, colours and lines. Paint everything else in the picture – the background, the paper, the ground and any shadow on the ground – in one flat, uniform pure green colour (#00FF00) without any texture, lines or shading. Nothing else changes.",
-    "seed": 3,
-    "werkzeug": "werkzeuge/raeume/figuren_freistellen.py"
-  },
-  "urteil": "ok (freigestellt)",
-  "werkzeug": "werkzeuge/raeume/figuren_freistellen.py",
-  "geliefert": "2026-11-16 12:01"
+    "verfahren": "Papiergrund lokal (freistellen.alpha_papier)",
+    "werkzeug": "werkzeuge/raeume/figuren_freistellen.py",
+    "datum": "2026-12-07"
+  }
 }

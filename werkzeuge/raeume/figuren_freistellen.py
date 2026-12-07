@@ -18,6 +18,13 @@ das Rohbild „papier/<name>-s<seed>“ (roh/papier/<name>-s<seed>.png); gespeic
 
     python3 -I werkzeuge/raeume/figuren_freistellen.py freistellen figuren/richter=papier/neu-richter-s4
     python3 -I werkzeuge/raeume/figuren_freistellen.py liefern figuren/richter=neu-richter-s4
+
+Porträts, die schon gemalt auf hellem Papiergrund vorliegen (Nano Banana, Original außerhalb von Git, etwa unter
+`input/`), stellt `papiergrund` ohne Bildserver frei (`freistellen.alpha_papier`) und liefert sie gleich in die App;
+die übrigen Angaben der Herkunft (Modell, Datum, Entscheidung) kommen als `feld=wert` dazu:
+
+    python3 -I werkzeuge/raeume/figuren_freistellen.py papiergrund portraets/verband=input/verband.jpg \
+        modell="Nano Banana (Gemini)" datum=2026-11-28
 """
 
 from __future__ import annotations
@@ -102,6 +109,27 @@ def liefern(paare: list[str], ohne_schatten: bool = False) -> None:
     insitu._manifest_eintraege([p.partition("=")[0] for p in paare], versaetze, quellen)
 
 
+def papiergrund(paar: str, angaben: dict[str, str]) -> None:
+    """Gemaltes Porträt auf Papiergrund lokal freistellen und liefern (H2, 2026-12-07)."""
+    import freistellen as fs  # noqa: PLC0415
+    import insitu  # noqa: PLC0415
+    k, _, datei = paar.partition("=")
+    quelle = Path(datei)
+    bild = fs.papier_freistellen(quelle)
+    roh_groesse = list(Image.open(quelle).size)
+    if bild.height > 600:   # Porträtrahmen, wie `liefern`
+        bild = bild.resize((round(bild.width * 600 / bild.height), 600), Image.LANCZOS)
+    ziel = insitu.APP_BILDER / f"{k}.webp"
+    bild.save(ziel, quality=88, alpha_quality=92, method=6)
+    herkunft_schreiben(ziel, {"art": "portraet", "schluessel": k, "stil": "papier-federaquarell", **angaben,
+                              "groesse": list(bild.size), "roh": quelle.name, "roh_groesse": roh_groesse,
+                              "freistellen": {"verfahren": "Papiergrund lokal (freistellen.alpha_papier)",
+                                              "werkzeug": WERKZEUG, "datum": time.strftime("%Y-%m-%d")}})
+    insitu.schatten_ebene(k, "-", 1)
+    insitu._manifest_eintraege([k], {}, {k: f"{angaben.get('modell', '')}: {k}, {WERKZEUG} papiergrund"})
+    print(f"{k} ← {quelle}: {bild.size}")
+
+
 def bogen(paare: list[str], datei: Path) -> None:
     bilder = []
     for paar in paare:
@@ -127,5 +155,9 @@ if __name__ == "__main__":
                                "/tmp/figuren-bogen.jpg")))
     elif befehl == "liefern":
         liefern(paare, "--ohne-schatten" in sys.argv)
+    elif befehl == "papiergrund":
+        angaben = dict(a.split("=", 1) for a in sys.argv[2:] if not a.startswith("portraets/") and "=" in a)
+        for p in (a for a in sys.argv[2:] if a.startswith("portraets/")):
+            papiergrund(p, angaben)
     else:
         raise SystemExit(__doc__)

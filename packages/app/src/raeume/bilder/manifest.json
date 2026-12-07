@@ -5104,10 +5104,22 @@
   },
   "portraets/arenameister-bruno": {
     "datei": "portraets/arenameister-bruno.webp",
-    "art": "hintergrund",
-    "breite": 600,
+    "art": "sprite",
+    "breite": 535,
     "hoehe": 600,
-    "quelle": "nano-banana: phase-6-feinschliff"
+    "fuss": [
+      0.5391,
+      0.9983
+    ],
+    "stand": [
+      0.0374,
+      0.9402
+    ],
+    "schwerpunkt": [
+      0.499,
+      0.598
+    ],
+    "quelle": "Nano Banana (Gemini): portraets/arenameister-bruno, werkzeuge/raeume/figuren_freistellen.py papiergrund"
   },
   "portraets/farbkundler": {
     "datei": "portraets/farbkundler.webp",
@@ -5301,10 +5313,22 @@
   },
   "portraets/schiessmeister-konrad": {
     "datei": "portraets/schiessmeister-konrad.webp",
-    "art": "hintergrund",
-    "breite": 600,
+    "art": "sprite",
+    "breite": 502,
     "hoehe": 600,
-    "quelle": "nano-banana: phase-6-feinschliff"
+    "fuss": [
+      0.3745,
+      0.9983
+    ],
+    "stand": [
+      0.002,
+      0.9064
+    ],
+    "schwerpunkt": [
+      0.477,
+      0.5928
+    ],
+    "quelle": "Nano Banana (Gemini): portraets/schiessmeister-konrad, werkzeuge/raeume/figuren_freistellen.py papiergrund"
   },
   "portraets/stallbursche": {
     "datei": "portraets/stallbursche.webp",
@@ -5384,10 +5408,22 @@
   },
   "portraets/verband": {
     "datei": "portraets/verband.webp",
-    "art": "hintergrund",
-    "breite": 600,
+    "art": "sprite",
+    "breite": 416,
     "hoehe": 600,
-    "quelle": "nano-banana: phase-6-feinschliff"
+    "fuss": [
+      0.5264,
+      0.9983
+    ],
+    "stand": [
+      0.0024,
+      0.9928
+    ],
+    "schwerpunkt": [
+      0.4903,
+      0.5773
+    ],
+    "quelle": "Nano Banana (Gemini): portraets/verband, werkzeuge/raeume/figuren_freistellen.py papiergrund"
   },
   "portraets/vermittlerin": {
     "datei": "portraets/vermittlerin.webp",
@@ -5448,17 +5484,41 @@
   },
   "portraets/zuechter-kaltfurt": {
     "datei": "portraets/zuechter-kaltfurt.webp",
-    "art": "hintergrund",
-    "breite": 600,
+    "art": "sprite",
+    "breite": 467,
     "hoehe": 600,
-    "quelle": "nano-banana: phase-6-feinschliff"
+    "fuss": [
+      0.4998,
+      0.9983
+    ],
+    "stand": [
+      0.0021,
+      0.9979
+    ],
+    "schwerpunkt": [
+      0.5194,
+      0.548
+    ],
+    "quelle": "Nano Banana (Gemini): portraets/zuechter-kaltfurt, werkzeuge/raeume/figuren_freistellen.py papiergrund"
   },
   "portraets/zuechter-silberquell": {
     "datei": "portraets/zuechter-silberquell.webp",
-    "art": "hintergrund",
-    "breite": 600,
+    "art": "sprite",
+    "breite": 462,
     "hoehe": 600,
-    "quelle": "nano-banana: phase-6-feinschliff"
+    "fuss": [
+      0.3588,
+      0.9983
+    ],
+    "stand": [
+      0.0195,
+      0.8701
+    ],
+    "schwerpunkt": [
+      0.4851,
+      0.5619
+    ],
+    "quelle": "Nano Banana (Gemini): portraets/zuechter-silberquell, werkzeuge/raeume/figuren_freistellen.py papiergrund"
   },
   "portraets/zuechter-wolkenweid": {
     "datei": "portraets/zuechter-wolkenweid.webp",

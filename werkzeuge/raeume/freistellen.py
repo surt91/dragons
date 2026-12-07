@@ -76,3 +76,29 @@ def freistellen(roh: Path, key: Path, farbe: str = "gruen", loecher: str = "alle
     rgba = np.dstack([np.asarray(bild, np.float32), a * 255]).clip(0, 255).astype(np.uint8)
     frei = Image.fromarray(rgba)
     return frei.crop(Image.fromarray((a > 0.05).astype(np.uint8) * 255).getbbox())
+
+
+def alpha_papier(bild: Image.Image, schwelle: float = 29, saum: int = 3) -> np.ndarray:
+    """Alpha (0–1) ohne Bildserver für Bilder auf hellem, ruhigem Papiergrund (Nano-Banana-Porträts, H2 2026-12-07):
+    Papierfarbe als Median des Randstreifens, Abstand jedes Pixels dazu (leicht geglättet, damit die Papierstruktur
+    nicht zählt), nur die großen zusammenhängenden Teile, Löcher ganz gefüllt (die Lichter im Gesicht sind offenes
+    Papier), Saum `saum` px nach innen und weich. Falle: Haarsträhnen, die Papier einschließen, behalten diese Inseln
+    als hellen Hof – auf dem hellen Porträtrahmen unsichtbar, auf dunklem Grund nicht."""
+    x = np.asarray(bild.convert("RGB"), np.float32)
+    rand = np.concatenate([x[:20].reshape(-1, 3), x[-20:].reshape(-1, 3), x[:, :20].reshape(-1, 3), x[:, -20:].reshape(-1, 3)])
+    abstand = ndimage.uniform_filter(np.sqrt(((x - np.median(rand, 0)) ** 2).sum(-1)), 5)
+    fest = abstand > schwelle
+    lab, n = ndimage.label(fest)
+    if n:
+        fl = ndimage.sum(fest, lab, range(1, n + 1))
+        fest = np.isin(lab, [i + 1 for i, f in enumerate(fl) if f >= 0.05 * fl.max()])
+    fest = ndimage.binary_erosion(ndimage.binary_fill_holes(fest), iterations=saum)
+    return ndimage.gaussian_filter(fest.astype(np.float32), 1.5)
+
+
+def papier_freistellen(roh: Path) -> Image.Image:
+    """Rohbild auf Papiergrund mit `alpha_papier`, auf den Umriss zugeschnitten (RGBA)."""
+    bild = Image.open(roh).convert("RGB")
+    a = alpha_papier(bild)
+    rgba = np.dstack([np.asarray(bild, np.float32), a * 255]).clip(0, 255).astype(np.uint8)
+    return Image.fromarray(rgba).crop(Image.fromarray((a > 0.05).astype(np.uint8) * 255).getbbox())

@@ -6,7 +6,8 @@
  * Was man sieht, ist, was gewertet wird: Das Fadenkreuz steht am Einschlag (`schiessstand.einschlag`), die Vorschau und der
  * Feuerball folgen derselben Bahn (`schiessstand.flugpunkt`), ein Treffer brennt einen Fleck ins Ziel, ein Fehlschuss rußt daneben.
  * In der Ranken-Probe hängen statt der Ziele der Bahn Dornenranken, alle von Anfang an; ein Treffer verbrennt sie (`ranken.ts`).
- * In der Laternen-Probe hängen ebenso kalte Laternen; ein Treffer entzündet sie (`laternen.ts`, K10).
+ * In der Laternen-Probe hängen ebenso kalte Laternen; ein Treffer entzündet sie (`laternen.ts`, K10). In der Firn-Probe
+ * liegen Eisstücke auf dem Boden; ein Treffer bricht sie (`eis.ts`, ADR 0045).
  * Wimpel, Windwimpel und Brüstung zeichnet nur, wessen Kulisse sie hat (`ZielAusstattung`).
  * Den Ausgang aller Schüsse zeigt das Schussbrett unten rechts. Was je Zielbahn anders aussieht, steht in `kulisse.ts`.
  */
@@ -14,6 +15,7 @@ import {
   BAHN_REGEL, KRUG_BAUCH, SCHIESSSTAND, SCHIESSSTAND_BREITE, SCHIESSSTAND_HOEHE, type ZielForm, type Zielbahn, schiessstand,
 } from '@drachen/kern';
 import { STAND_AUSSTATTUNG, ZIEL_KULISSE, type ZielAusstattung, type ZielGestalt } from './kulisse.ts';
+import { eisRiss, zeichneEis } from './eis.ts';
 import { zeichneLaterne } from './laternen.ts';
 import { zeichneRanke } from './ranken.ts';
 import { AUFTAKT, brettZeichen } from './texte.ts';
@@ -253,6 +255,15 @@ function staender(ctx: CanvasRenderingContext2D, form: ZielForm, l: schiessstand
 }
 
 /** Brandfleck: ein ausgefranster dunkler Fleck mit glühendem Rand. */
+/** Spur eines zu schwachen Treffers je Gestalt: angesengt, beim Eis ein Schmelzfleck mit Rissen. */
+function schwacheSpur(gestalt: ZielGestalt): (ctx: CanvasRenderingContext2D, x: number, y: number, r: number) => void {
+  switch (gestalt) {
+    case 'bahn': case 'ranke': case 'laterne': return brandfleck;
+    case 'eis': return eisRiss;
+    default: return gestalt satisfies never;
+  }
+}
+
 function brandfleck(ctx: CanvasRenderingContext2D, x: number, y: number, r: number): void {
   const p = new Path2D();
   for (let i = 0; i < 12; i++) {
@@ -739,15 +750,22 @@ export function zeichneZielschiessen(ctx: CanvasRenderingContext2D, skala: numbe
         zeichneLaterne(ctx, s.lagen[i]!, { dran, lichtSeit: lichtSeit !== null && lichtSeit >= 0 ? lichtSeit : null, bewegung: b.bewegung }, b.zeit);
         break;
       }
+      case 'eis': {
+        // Das Eisstück birst mit dem Einschlag des Odems; Pfütze und Dampf bleiben.
+        const bruchSeit = faellt ? b.zeit - (schuss.t + schiessstand.flugzeit(s, i)) : null;
+        const dran = i === z.ziel && (z.phase === 'zielen' || z.phase === 'laden' || z.phase === 'schwenk');
+        zeichneEis(ctx, s.lagen[i]!, i, { dran, bruchSeit: bruchSeit !== null && bruchSeit >= 0 ? bruchSeit : null, bewegung: b.bewegung }, b.zeit);
+        break;
+      }
       default:
         gestalt satisfies never;
     }
-    // Ruß bleibt von Fehlschüssen; ein zu schwacher Treffer sengt ein noch stehendes Ziel nur an, ohne Brand
+    // Ruß bleibt von Fehlschüssen; ein zu schwacher Treffer hinterlässt an einem noch stehenden Ziel nur eine Spur
     if (hoehe >= 1) {
       for (const x of aufZiel) {
         if (imFlug(x)) continue;
         if (x.art === 'daneben') russ(ctx, x, s.lagen[i]!);
-        else if (!faellt && schiessstand.zuSchwach(s.aufgabe, x)) brandfleck(ctx, x.x, x.y, Math.max(4, s.lagen[i]!.r * 0.18));
+        else if (!faellt && schiessstand.zuSchwach(s.aufgabe, x)) schwacheSpur(gestalt)(ctx, x.x, x.y, Math.max(4, s.lagen[i]!.r * 0.18));
       }
     }
   }

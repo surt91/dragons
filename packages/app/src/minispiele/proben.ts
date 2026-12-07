@@ -23,16 +23,16 @@ export interface ProbenAnsicht {
 /** Proben im Freien: Wind und Brüstung wie am Stand, aber ohne Festtags-Wimpel. */
 const DRAUSSEN: ZielAusstattung = { ...STAND_AUSSTATTUNG, wimpel: false };
 
-/** Proben drinnen (Burgkeller, Leuchtturm): kein Wind, keine Brüstung, der Drache steht auf dem Boden. */
-const DRINNEN: ZielAusstattung = { wimpel: false, wind: false, bruestung: false };
+/** Proben ohne Schießstand (Burgkeller, Leuchtturm, Kraterfirn): kein Wind, keine Brüstung, der Drache steht auf dem Boden. */
+const OHNE_STAND: ZielAusstattung = { wimpel: false, wind: false, bruestung: false };
 
 export const PROBEN_ANSICHT: Readonly<Record<ProbenKulisse, ProbenAnsicht>> = {
   schlucht: { platzhalter: null, bild: 'minispiele/kulisse-probe-schlucht', ziele: 'bahn', ausstattung: DRAUSSEN },
-  ranken: { platzhalter: null, bild: 'minispiele/kulisse-probe-ranken', ziele: 'ranke', ausstattung: DRINNEN },
-  laterne: { platzhalter: null, bild: 'minispiele/kulisse-probe-laterne', ziele: 'laterne', ausstattung: DRINNEN },
+  ranken: { platzhalter: null, bild: 'minispiele/kulisse-probe-ranken', ziele: 'ranke', ausstattung: OHNE_STAND },
+  laterne: { platzhalter: null, bild: 'minispiele/kulisse-probe-laterne', ziele: 'laterne', ausstattung: OHNE_STAND },
   steinkreis: { platzhalter: null, bild: 'minispiele/kulisse-probe-steinkreis', ziele: 'bahn', ausstattung: DRAUSSEN },
   brandung: { platzhalter: null, bild: 'minispiele/kulisse-probe-brandung', ziele: 'bahn', ausstattung: DRAUSSEN },
-  firn: { platzhalter: null, bild: 'minispiele/kulisse-probe-firn', ziele: 'bahn', ausstattung: DRAUSSEN },
+  firn: { platzhalter: null, bild: 'minispiele/kulisse-probe-firn', ziele: 'eis', ausstattung: OHNE_STAND },
   gruft: { platzhalter: null, bild: 'minispiele/kulisse-probe-gruft', ziele: 'bahn', ausstattung: DRAUSSEN },
 };
 

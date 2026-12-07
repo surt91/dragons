@@ -55,10 +55,10 @@ export interface ZielAusstattung {
 export const STAND_AUSSTATTUNG: ZielAusstattung = { wimpel: true, wind: true, bruestung: true };
 
 /**
- * Wie die Ziele aussehen: wie die Zielbahn sie vorgibt (Scheibe, Mast, Krug), als Dornenranke am Torbogen (Ranken-Probe)
- * oder als kalte Laterne an der Kette (Laternen-Probe, K10).
+ * Wie die Ziele aussehen: wie die Zielbahn sie vorgibt (Scheibe, Mast, Krug), als Dornenranke am Torbogen (Ranken-Probe),
+ * als kalte Laterne an der Kette (Laternen-Probe, K10) oder als Eisstück auf dem Firn (Firn-Probe, ADR 0045).
  */
-export type ZielGestalt = 'bahn' | 'ranke' | 'laterne';
+export type ZielGestalt = 'bahn' | 'ranke' | 'laterne' | 'eis';
 
 /** Was der Spieler über die Ziele liest. */
 type Benennung = Pick<ZielKulisse, 'ziel' | 'ziele' | 'hinweis' | 'bild'>;
@@ -78,6 +78,13 @@ const ZIEL_GESTALT = {
       ziel: 'Laterne', ziele: 'Laternen',
       hinweis: 'Die Laternen hängen kalt an ihren Ketten: Entzünde sie in beliebiger Reihenfolge mit einem Funken. Je näher dem Docht, desto stärker der Treffer.',
       bild: 'Steinerne Kammer, von der Decke hängen an Ketten drei bereifte Laternen auf verschiedenen Höhen, jede mit einem Docht in der Mitte; vorn links dein Drache.',
+    },
+  },
+  eis: {
+    benennung: {
+      ziel: 'Eisstück', ziele: 'Eisstücke',
+      hinweis: 'Die Eisstücke ragen fest aus dem Firn: Brich sie in beliebiger Reihenfolge mit Odem. Je näher dem blauen Kern, desto stärker der Treffer.',
+      bild: 'Verschneiter Krater hoch über den Wolken, auf dem Firn liegen drei kantige Eisstücke mit blauem Kern; vorn links dein Drache.',
     },
   },
 } as const satisfies Readonly<Record<ZielGestalt, { readonly benennung: Benennung | null }>>;
@@ -113,6 +120,10 @@ export const ZIELE_FALLEN = {
   laterne: {
     ziel: 'Laterne', ziele: 'Laternen', ein: 'eine', auftrag: (zahl) => `Entzünde alle ${zahl} Laternen.`, treffer: 'entzündet eine Laterne', gefallen: 'entzündet',
     offen: ['ist noch kalt', 'sind noch kalt'],
+  },
+  eis: {
+    ziel: 'Eisstück', ziele: 'Eisstücke', ein: 'ein', auftrag: (zahl) => `Brich alle ${zahl} Eisstücke.`, treffer: 'bricht ein Eisstück', gefallen: 'gebrochen',
+    offen: ['steht noch', 'stehen noch'],
   },
 } as const satisfies Readonly<Record<ZielGestalt, ZieleFallen>>;
 

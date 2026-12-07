@@ -39,7 +39,7 @@ export const nameImMoos = {
       wahl: [
         {
           text: 'Die Dornenranken wegbrennen',
-          probe: { art: 'disziplin', kulisse: 'ranken', schwierigkeit: 40 },
+          probe: { art: 'disziplin', kulisse: 'eiche', schwierigkeit: 40 },
           ergebnis: {
             text: 'Mit sauber gesetzten Odemstößen löst {name} die gefrorenen Ranken, ohne die alte Eiche zu versengen. Der Weg zur Höhlung ist frei.',
             bindung: 2.5, erfahrung: { disziplin: 'zielschiessen', wert: 1 }, schliesstAb: true,

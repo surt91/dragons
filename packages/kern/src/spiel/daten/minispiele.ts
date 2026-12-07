@@ -624,7 +624,7 @@ export const FUEHRUNG = {
  * Kulisse einer Probe (design/systeme/abenteuer.md, „Proben, sparsam“): eine kurze Fassung eines vorhandenen
  * Minispiels mit eigener Kulisse. Die App zeichnet die Kulisse; der Kern liefert Aufgabe, Bezug und Schwelle.
  */
-export type ProbenKulisse = 'schlucht' | 'kristallspalte' | 'windscharte' | 'nebelschlucht' | 'ranken' | 'laterne' | 'steinkreis' | 'brandung' | 'hafenausfahrt' | 'firn' | 'gruft';
+export type ProbenKulisse = 'schlucht' | 'kristallspalte' | 'windscharte' | 'nebelschlucht' | 'ranken' | 'eiche' | 'laterne' | 'steinkreis' | 'brandung' | 'hafenausfahrt' | 'firn' | 'gruft';
 
 /**
  * Woran sich eine Zielschieß-Probe misst: am Ergebnis in Punkten (Schwelle aus dem Bezugslauf) oder daran, ob alle Ziele
@@ -670,7 +670,7 @@ export type ProbenDisziplin = ProbenAufgabeDef['disziplin'];
  * je Ort eine eigene Kulisse, P2), mit der Glocke zu Fuß durch die Nebelschlucht (Bodenrennen für jeden
  * Drachen auf der Langstrecke: Ausdauer und Stärke tragen die Glocke, P1), über die Brandung (Sprint). Renn-Proben haben
  * keine Tore (P1, Muster ADR 0044): Es zählt, ob der Drache in der Zeit durchkommt. Dornenranken hoch am Torbogen
- * wegbrennen bzw. die kalten Laternen im Leuchtturm entzünden (je drei Weitziele, dieselbe Aufgabe; K10), drei Eisstücke im Kraterfirn brechen (dieselbe Aufgabe auf dem
+ * bzw. vor der Stammhöhlung der alten Eiche (P3) wegbrennen bzw. die kalten Laternen im Leuchtturm entzünden (je drei Weitziele, dieselbe Aufgabe; K10), drei Eisstücke im Kraterfirn brechen (dieselbe Aufgabe auf dem
  * Boden, ADR 0045; windstill, weil der Odem nur kurz in die geschützte Kratermulde fliegt – Wind käme als zweite
  * Schwierigkeit neben dem Mindest-Ring hinzu; Ring-Zuschlag wie die Ranken, sonst bestünde „mittel“ bei Schwierigkeit 40
  * zu 85 %) und am Steinkreis gegen
@@ -678,6 +678,11 @@ export type ProbenDisziplin = ProbenAufgabeDef['disziplin'];
  */
 /** Eine Schlucht durchfliegen bzw. durchlaufen: dieselbe Aufgabe an mehreren Orten, je Ort mit eigener Kulisse (P2). */
 const SCHLUCHT_AUFGABE = { disziplin: 'rennen', strecke: 'bergpass', dauer: 14, rennklasse: 'nachDrache' } as const satisfies ProbenAufgabeDef;
+
+/** Dornenranken wegbrennen: dieselbe Aufgabe vor dem Torbogen im Burgkeller und vor der Stammhöhlung der alten Eiche (P3). */
+const RANKEN_AUFGABE = {
+  disziplin: 'zielschiessen', zielbahn: 'weite', ziele: 3, stellung: 'haengend', windstill: true, wertung: { mass: 'ziele', schuesse: 4, ringZuschlag: 1 },
+} as const satisfies ProbenAufgabeDef;
 
 /** Kurzer Flug übers Wasser: Brandung (Netzdieb) und Hafenausfahrt von Salzhafen (Drachenpost). */
 const BRANDUNG_AUFGABE = { disziplin: 'rennen', strecke: 'sprint', dauer: 12, rennklasse: 'nachDrache' } as const satisfies ProbenAufgabeDef;
@@ -687,7 +692,8 @@ export const PROBEN_KULISSEN = {
   kristallspalte: { name: 'Durch die Kristallspalte', aufgabe: SCHLUCHT_AUFGABE, versuchsErleichterung: true },
   windscharte: { name: 'Durch die Windscharte', aufgabe: SCHLUCHT_AUFGABE, versuchsErleichterung: true },
   nebelschlucht: { name: 'Durch die Nebelschlucht', aufgabe: { disziplin: 'rennen', strecke: 'langstrecke', dauer: 14, rennklasse: 'boden' }, versuchsErleichterung: true },
-  ranken: { name: 'Ranken wegbrennen', aufgabe: { disziplin: 'zielschiessen', zielbahn: 'weite', ziele: 3, stellung: 'haengend', windstill: true, wertung: { mass: 'ziele', schuesse: 4, ringZuschlag: 1 } }, versuchsErleichterung: true },
+  ranken: { name: 'Ranken wegbrennen', aufgabe: RANKEN_AUFGABE, versuchsErleichterung: true },
+  eiche: { name: 'Die Höhlung freibrennen', aufgabe: RANKEN_AUFGABE, versuchsErleichterung: true },
   laterne: { name: 'Die Laternen entzünden', aufgabe: { disziplin: 'zielschiessen', zielbahn: 'weite', ziele: 3, stellung: 'haengend', windstill: true, wertung: { mass: 'ziele', schuesse: 4, ringZuschlag: 0 } }, versuchsErleichterung: true },
   steinkreis: { name: 'Am Steinkreis bestehen', aufgabe: { disziplin: 'kampf', art: 'ko' }, versuchsErleichterung: true },
   brandung: { name: 'Über die Brandung', aufgabe: BRANDUNG_AUFGABE, versuchsErleichterung: true },

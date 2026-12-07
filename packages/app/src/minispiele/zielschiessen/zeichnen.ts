@@ -6,12 +6,13 @@
  * Was man sieht, ist, was gewertet wird: Das Fadenkreuz steht am Einschlag (`schiessstand.einschlag`), die Vorschau und der
  * Feuerball folgen derselben Bahn (`schiessstand.flugpunkt`), ein Treffer brennt einen Fleck ins Ziel, ein Fehlschuss rußt daneben.
  * In der Ranken-Probe hängen statt der Ziele der Bahn Dornenranken, alle von Anfang an; ein Treffer verbrennt sie (`ranken.ts`).
+ * Wimpel, Windwimpel und Brüstung zeichnet nur, wessen Kulisse sie hat (`ZielAusstattung`).
  * Den Ausgang aller Schüsse zeigt das Schussbrett unten rechts. Was je Zielbahn anders aussieht, steht in `kulisse.ts`.
  */
 import {
   BAHN_REGEL, KRUG_BAUCH, SCHIESSSTAND, SCHIESSSTAND_BREITE, SCHIESSSTAND_HOEHE, type ZielForm, type Zielbahn, schiessstand,
 } from '@drachen/kern';
-import { ZIEL_KULISSE, type ZielGestalt } from './kulisse.ts';
+import { STAND_AUSSTATTUNG, ZIEL_KULISSE, type ZielAusstattung, type ZielGestalt } from './kulisse.ts';
 import { zeichneRanke } from './ranken.ts';
 import { AUFTAKT, brettZeichen } from './texte.ts';
 import { kulissenBild } from '../kulissenbild.ts';
@@ -57,8 +58,8 @@ export interface ZielBild {
   meldung: Meldung | null;
   /** Optionale gemalte 16:9-Kulisse (z. B. Ranken-Probe). */
   kulisseBild?: BildId | null;
-  /** Ohne Festtags-Wimpelkette über dem oberen Rand (Abenteuer-Proben in freier Natur). */
-  ohneWimpel?: boolean;
+  /** Was vom Schießstand zu sehen ist (Wimpel, Brüstung); ohne Angabe alles (`STAND_AUSSTATTUNG`). */
+  ausstattung?: ZielAusstattung;
   /** Wie die Ziele aussehen: wie die Zielbahn (Standard) oder als Dornenranken. */
   gestalt?: ZielGestalt;
   /** Aktives Finalduell der Zielschieß-Meisterschaft (Gegner rechts, gemeinsame Scheibe). */
@@ -428,7 +429,7 @@ function vorschau(ctx: CanvasRenderingContext2D, b: ZielBild, start: readonly [n
   const hand = schiessstand.handpunkt(b.stand, z), ende = schiessstand.einschlag(b.stand, z);
   const h = schiessstand.bogenhoehe(b.stand, z.ziel);
   ctx.fillStyle = 'rgba(255, 248, 230, 0.9)';
-  for (let k = z.ziel === 0 ? 3 : 21; k < 30; k++) {
+  for (let k = schiessstand.istAuftakt(b.stand, z) ? 3 : 21; k < 30; k++) {
     const [x, y] = schiessstand.flugpunkt(start, hand, ende, h, k / 30);
     ctx.beginPath();
     ctx.arc(x, y, 1.6 + (k / 30) * 0.8, 0, Math.PI * 2);
@@ -541,7 +542,7 @@ function kreuz(ctx: CanvasRenderingContext2D, b: ZielBild): void {
 /** Hinweis beim ruhigen Auftakt (erstes Ziel), als Zettel neben dem Fadenkreuz. */
 function auftakt(ctx: CanvasRenderingContext2D, b: ZielBild): void {
   const z = b.zustand;
-  if (z.ziel !== 0 || (z.phase !== 'zielen' && z.phase !== 'laden')) return;
+  if (!schiessstand.istAuftakt(b.stand, z) || (z.phase !== 'zielen' && z.phase !== 'laden')) return;
   const text = z.phase === 'zielen' ? AUFTAKT.zielen : z.vollSeit !== null ? AUFTAKT.voll : AUFTAKT.laden;
   const [x, y] = schiessstand.einschlag(b.stand, z);
   ctx.font = `700 16px ${SCHRIFT}`;
@@ -558,7 +559,7 @@ function auftakt(ctx: CanvasRenderingContext2D, b: ZielBild): void {
   ctx.fillText(text, px + 10, py + 15);
 }
 
-/** Schussbrett unten rechts: je Ziel ein Plättchen – offen, dran, getroffen (mit Ring), Sprung, daneben. */
+/** Schussbrett unten rechts: je Ziel (stehend: je Schuss) ein Plättchen – offen, dran, getroffen (mit Ring), Sprung, daneben. */
 function schussbrett(ctx: CanvasRenderingContext2D, b: ZielBild): void {
   const s = b.stand, z = b.zustand;
   const n = s.aufgabe.ziele.length;
@@ -573,12 +574,11 @@ function schussbrett(ctx: CanvasRenderingContext2D, b: ZielBild): void {
   ctx.font = `800 14px ${SCHRIFT}`;
   for (let i = 0; i < n; i++) {
     const x = x0 + 6 + abstand / 2 + i * abstand;
-    const schuss = z.schuesse.find((x) => x.ziel === i);
+    const { schuss, dran } = schiessstand.brettPlatz(s, z, i);
     const imFlug = z.phase === 'flug' && schuss === z.schuesse.at(-1);
     const p = new Path2D();
     p.arc(x, y, r, 0, Math.PI * 2);
     if (!schuss || imFlug) {
-      const dran = i === z.ziel && z.phase !== 'fertig';
       ctx.fillStyle = dran ? '#f4ead0' : 'rgba(244, 234, 208, 0.45)';
       ctx.fill(p);
       ctx.strokeStyle = dran ? '#e0a030' : TUSCHE;
@@ -697,32 +697,37 @@ export function zeichneZielschiessen(ctx: CanvasRenderingContext2D, skala: numbe
     prospekt(ctx, b);
     bahn(ctx, b);
   }
-  wimpel(ctx, b, 0.95, -1.05);
-  wimpel(ctx, b, 0.35, 1.15);
+  const ausstattung = b.ausstattung ?? STAND_AUSSTATTUNG;
+  if (ausstattung.wimpel) {
+    wimpel(ctx, b, 0.95, -1.05);
+    wimpel(ctx, b, 0.35, 1.15);
+  }
   const s = b.stand;
   const z = b.zustand;
   const start = odemStart(b.figur);
+  const imFlug = (x: schiessstand.Schuss): boolean => z.phase === 'flug' && x === z.schuesse.at(-1);
   for (const { ziel: i, hoehe } of schiessstand.aufgestellt(s, z)) {
-    const schuss = z.schuesse.find((x) => x.ziel === i);
-    const imFlug = z.phase === 'flug' && schuss === z.schuesse.at(-1);
+    // Ein Ziel kann mehrere Schüsse abbekommen (stehend: Fehlschüsse lassen es stehen); gezeichnet wird der Treffer.
+    const aufZiel = z.schuesse.filter((x) => x.ziel === i);
+    const schuss = aufZiel.find((x) => x.art === 'treffer') ?? aufZiel.at(-1);
     const gestalt = b.gestalt ?? 'bahn';
     const zielBahn = schiessstand.bahnVonZiel(s.aufgabe, i);
     switch (gestalt) {
       case 'bahn':
-        ziel(ctx, zielBahn, s.lagen[i]!, hoehe, imFlug ? undefined : schuss);
+        ziel(ctx, zielBahn, s.lagen[i]!, hoehe, schuss && imFlug(schuss) ? undefined : schuss);
         break;
       case 'ranke': {
         // Der Brand beginnt mit dem Einschlag des Odems; die Spielzeit läuft auch nach dem letzten Schuss weiter.
         const brandSeit = schuss?.art === 'treffer' ? b.zeit - (schuss.t + schiessstand.flugzeit(s, i)) : null;
         const brennt = brandSeit !== null && brandSeit >= 0;
-        const dran = i === z.ziel && z.phase !== 'fertig';
+        const dran = i === z.ziel && (z.phase === 'zielen' || z.phase === 'laden' || z.phase === 'schwenk');
         zeichneRanke(ctx, s.lagen[i]!, i, { dran, brandSeit: brennt ? brandSeit : null, einschlag: brennt && schuss ? [schuss.x, schuss.y] : null, bewegung: b.bewegung }, b.zeit);
         break;
       }
       default:
         gestalt satisfies never;
     }
-    if (schuss && schuss.art === 'daneben' && !imFlug && hoehe >= 1) russ(ctx, schuss, s.lagen[i]!);
+    if (hoehe >= 1) for (const x of aufZiel) if (x.art === 'daneben' && !imFlug(x)) russ(ctx, x, s.lagen[i]!);
   }
   // Im Finalduell: alle bisherigen Einschläge beider Drachen auf der großen Scheibe markieren
   if (b.duell && b.duell.spuren.length > 0) {
@@ -738,7 +743,7 @@ export function zeichneZielschiessen(ctx: CanvasRenderingContext2D, skala: numbe
       ctx.restore();
     }
   }
-  bruestung(ctx);
+  if (ausstattung.bruestung) bruestung(ctx);
   if (b.duell) {
     // Gespiegelte rechte Brüstung und Gegner-Drache für das Finalduell (C10, ADR 0043)
     ctx.save();
@@ -813,7 +818,7 @@ export function zeichneZielschiessen(ctx: CanvasRenderingContext2D, skala: numbe
     ctx.fill();
   }
   einschlagWolke(ctx, b);
-  if (!b.ohneWimpel) wimpelkette(ctx);
+  if (ausstattung.wimpel) wimpelkette(ctx);
   if (!b.duell?.gegnerFlug) kreuz(ctx, b);
   auftakt(ctx, b);
   if (b.meldung) banner(ctx, b.meldung);

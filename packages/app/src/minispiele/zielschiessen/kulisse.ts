@@ -41,6 +41,19 @@ export const ZIEL_KULISSE: Readonly<Record<Zielbahn, ZielKulisse>> = {
   },
 };
 
+/**
+ * Was zum Schießstand gehört und in einer Kulisse fehlen kann: Wimpelkette und Windwimpel, die Wind-Anzeige und die
+ * Brüstung, an der der Drache steht. Im Burgkeller der Ranken-Probe weht kein Wind, der Drache steht auf dem Boden.
+ */
+export interface ZielAusstattung {
+  readonly wimpel: boolean;
+  readonly wind: boolean;
+  readonly bruestung: boolean;
+}
+
+/** Der Schießstand eines Festtags: alles da. */
+export const STAND_AUSSTATTUNG: ZielAusstattung = { wimpel: true, wind: true, bruestung: true };
+
 /** Wie die Ziele aussehen: wie die Zielbahn sie vorgibt (Scheibe, Mast, Krug) oder als Dornenranke am Torbogen (Ranken-Probe). */
 export type ZielGestalt = 'bahn' | 'ranke';
 
@@ -53,8 +66,8 @@ export const ZIEL_GESTALT = {
   ranke: {
     benennung: {
       ziel: 'Ranke', ziele: 'Ranken',
-      hinweis: 'Die Ranken hängen fern am Torbogen: Wind und Entfernung lenken den Odem stark ab. Je näher der roten Knospe, desto mehr Punkte.',
-      bild: 'Burgkeller mit Torbögen, an denen Dornenranken hängen, jede mit einer roten Knospe in der Mitte; vorn links dein Drache.',
+      hinweis: 'Die Ranken versperren den Torbogen: Brenn sie in beliebiger Reihenfolge weg. Je näher der roten Knospe, desto mehr Punkte.',
+      bild: 'Burgkeller mit Torbögen, im vorderen hängen große Dornenranken auf verschiedenen Höhen, jede mit einer roten Knospe in der Mitte; vorn links dein Drache.',
     },
   },
 } as const satisfies Readonly<Record<ZielGestalt, { readonly benennung: Benennung | null }>>;

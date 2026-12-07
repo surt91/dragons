@@ -3,8 +3,9 @@
  * Ranke von oben herab mit einem Büschel aus Dornenschlingen und einer roten Knospe in der Mitte. Getroffen wird, was im
  * Umkreis des Ziels liegt (`schiessstand.imZiel`), je näher der Knospe, desto mehr Punkte – wie bei der Scheibe.
  *
- * Ein Treffer verbrennt die Ranke sichtbar, ab dem Einschlag des Odems (`RANKE_BRAND`): Erst läuft eine Glutfront vom
- * Einschlag durch das Büschel, dahinter schwärzt es; dann glimmt es nach, zerfällt und fällt als Asche herab. Oben am
+ * Ein Treffer verbrennt die Ranke sichtbar, ab dem Einschlag des Odems (`RANKE_BRAND`): Erst läuft eine Glutfront mit
+ * kurzen Flammenzungen vom Einschlag durch das Büschel (K3, abzunehmen), dahinter schwärzt es; dann glimmt es nach,
+ * zerfällt und fällt als Asche herab. Oben am
  * Bogen bleibt ein verkohlter Stumpf. Ein Fehlschuss lässt die Ranke stehen (der Ruß daneben kommt aus `zeichnen.ts`).
  * Ohne Bewegung (Einstellung) steht gleich der Stumpf da. Gleiche Lage, gleiche Ranke: Die Form kommt aus einem Seed.
  */
@@ -210,6 +211,40 @@ function glimmen(ctx: CanvasRenderingContext2D, f: Form, l: schiessstand.ZielLag
   ctx.restore();
 }
 
+/**
+ * Kurze Flammenzungen an der Glutfront: an den Punkten der Ranke, die die Front gerade erreicht, züngelt je eine
+ * Flamme nach oben und flackert; `staerke` 0–1 (beim Nachglimmen fallen sie in sich zusammen).
+ */
+function flammen(ctx: CanvasRenderingContext2D, f: Form, l: schiessstand.ZielLage, einschlag: Punkt, front: number, staerke: number, zeit: number): void {
+  if (staerke <= 0) return;
+  const breite = l.r * 0.55;
+  ctx.save();
+  ctx.globalCompositeOperation = 'lighter';
+  f.funken.forEach((p, i) => {
+    const d = Math.hypot(p[0] - einschlag[0], p[1] - einschlag[1]);
+    // nur an der Front und knapp dahinter
+    const an = 1 - Math.abs(d - (front - breite * 0.4)) / breite;
+    if (an <= 0) return;
+    const flackern = 0.65 + 0.35 * Math.sin(zeit * 17 + i * 2.7) * Math.sin(zeit * 9.3 + i);
+    const h = l.r * (0.42 + 0.26 * ((i * 7) % 5) / 4) * an * flackern * staerke;
+    const w = Math.max(2, l.r * 0.09) * (0.6 + 0.4 * an);
+    const neig = Math.sin(zeit * 6 + i * 1.3) * w * 0.6;
+    const [x, y] = p;
+    const verlauf = ctx.createLinearGradient(x, y, x, y - h);
+    verlauf.addColorStop(0, `rgba(255, 120, 30, ${0.85 * staerke})`);
+    verlauf.addColorStop(0.5, `rgba(255, 190, 70, ${0.7 * staerke})`);
+    verlauf.addColorStop(1, 'rgba(255, 240, 170, 0)');
+    ctx.fillStyle = verlauf;
+    ctx.beginPath();
+    ctx.moveTo(x - w, y);
+    ctx.quadraticCurveTo(x - w * 0.9, y - h * 0.5, x + neig, y - h);
+    ctx.quadraticCurveTo(x + w * 0.9, y - h * 0.5, x + w, y);
+    ctx.quadraticCurveTo(x, y + w * 0.6, x - w, y);
+    ctx.fill();
+  });
+  ctx.restore();
+}
+
 function rauch(ctx: CanvasRenderingContext2D, l: schiessstand.ZielLage, einschlag: Punkt, seit: number): void {
   const dauer = RANKE_BRAND.glut + RANKE_BRAND.glimmen + RANKE_BRAND.zerfall;
   if (seit <= 0 || seit >= dauer) return;
@@ -300,7 +335,9 @@ export function zeichneRanke(
       ctx.arc(e[0], e[1], front + l.r * 0.4, 0, Math.PI * 2);
       ctx.fill();
     }
-    glimmen(ctx, f, l, e, front, seit < glut ? 1 : 1 - (seit - glut) / nachglimmen, zeit);
+    const staerke = seit < glut ? 1 : 1 - (seit - glut) / nachglimmen;
+    glimmen(ctx, f, l, e, front, staerke, zeit);
+    flammen(ctx, f, l, e, front, staerke * staerke, zeit);
   } else if (seit < glut + nachglimmen + zerfall) {
     // Zerfallen: das verkohlte Büschel sackt ab, zerbröselt und wird zu Asche
     const v = glatt((seit - glut - nachglimmen) / zerfall);

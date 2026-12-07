@@ -21,7 +21,7 @@
   import { type MinispielProps, type ProbenZiel, assistenzErgebnis } from './typen.ts';
   import { PROBEN_ANSICHT } from './proben.ts';
   import { formatEins } from '../lib/texte.ts';
-  import { ZIEL_KULISSE, zielBenennung } from './zielschiessen/kulisse.ts';
+  import { STAND_AUSSTATTUNG, ZIEL_KULISSE, zielBenennung } from './zielschiessen/kulisse.ts';
   import { FIGUR_MALGROESSE, type Schuetzenfigur } from './zielschiessen/zeichnen.ts';
   import { fuehrungText, windText } from './zielschiessen/texte.ts';
 
@@ -48,6 +48,16 @@
   /** Wie die Ziele aussehen: in der Ranken-Probe als Dornenranken, sonst wie die Zielbahn. */
   const gestalt = $derived(probe ? PROBEN_ANSICHT[probe.kulisse].ziele : 'bahn');
   const benennung = $derived(zielBenennung(aufgabe.bahn, gestalt));
+  const ausstattung = $derived(probe ? PROBEN_ANSICHT[probe.kulisse].ausstattung : STAND_AUSSTATTUNG);
+  /** Wie viel Zeit bleibt: je Ziel oder für alle zusammen. */
+  const zeitAngabe = $derived.by(() => {
+    const rahmen = schiessstand.zeitrahmen(aufgabe.aufstellung);
+    switch (rahmen) {
+      case 'jeZiel': return `je ${formatEins(BAHN_REGEL[aufgabe.bahn].zeitJeZiel)} Sekunden`;
+      case 'gesamt': return `zusammen ${formatEins(schiessstand.gesamtzeit({ aufgabe }))} Sekunden`;
+      default: return rahmen satisfies never;
+    }
+  });
   const stand = $derived(schiessstand.erzeugeStand(aufgabe, seed));
 
   /** Zeiten in der Bewegung `feuerspucken`: Einatmen bis 1,2 s, Flamme ab 1,4 s, voll bei etwa 1,8 s. */
@@ -142,7 +152,7 @@
     {:else}
       <p><strong>{benennung.hinweis}</strong></p>
       <p class="klein leise" data-bahn={aufgabe.bahn}>
-        {aufgabe.ziele.length} {benennung.ziele}, je {formatEins(BAHN_REGEL[aufgabe.bahn].zeitJeZiel)} Sekunden · {windText(aufgabe.wind)}
+        {aufgabe.ziele.length} {benennung.ziele}, {zeitAngabe}{#if ausstattung.wind} · {windText(aufgabe.wind)}{/if}
       </p>
       <p class="klein" data-hoechstpunkte>Höchstens {schiessstand.hoechstpunkte(aufgabe)} Punkte<Info von="schiesspunkte" />.</p>
     {/if}
@@ -153,7 +163,7 @@
     {#if probe && PROBEN_ANSICHT[probe.kulisse].platzhalter}<p class="klein leise" data-platzhalter-kulisse>{PROBEN_ANSICHT[probe.kulisse].platzhalter}</p>{/if}
   {/snippet}
   {#snippet spiel(beenden)}
-    <ZielSpiel {stand} {feld} {figur} schiessGegner={spielGegner} dracheName={drache} {seed} {gestalt} kulisseBild={probe ? PROBEN_ANSICHT[probe.kulisse].bild : `minispiele/kulisse-zielschiessen-${aufgabe.bahn}`} ohneWimpel={probe !== undefined} {testmodus} {haltBei} onfertig={beenden} />
+    <ZielSpiel {stand} {feld} {figur} schiessGegner={spielGegner} dracheName={drache} {seed} {gestalt} kulisseBild={probe ? PROBEN_ANSICHT[probe.kulisse].bild : `minispiele/kulisse-zielschiessen-${aufgabe.bahn}`} {ausstattung} {testmodus} {haltBei} onfertig={beenden} />
   {/snippet}
   {#snippet details(e)}
     <dl class="steckbrief">

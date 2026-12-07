@@ -14,7 +14,7 @@
   import Spielbuehne from '../Spielbuehne.svelte';
   import { Spielschleife, canvasAnpassen } from '../spielschleife.svelte.ts';
   import type { MinispielErgebnis, Testmodus } from '../typen.ts';
-  import { type ZielGestalt, zielBenennung } from './kulisse.ts';
+  import { STAND_AUSSTATTUNG, type ZielAusstattung, type ZielGestalt, zielBenennung } from './kulisse.ts';
   import { type DuellBild, type Meldung, type Schuetzenfigur, zeichneZielschiessen } from './zeichnen.ts';
   import { MELDUNG, schussText, windText } from './texte.ts';
   import type { BildId } from '../../raeume/typen.ts';
@@ -35,8 +35,8 @@
     seed: number;
     /** Optionale gemalte 16:9-Kulisse (z. B. Abenteuer-Probe). */
     kulisseBild?: BildId | null;
-    /** Ohne Festtags-Wimpelkette über dem oberen Rand (Abenteuer-Proben). */
-    ohneWimpel?: boolean;
+    /** Was vom Schießstand zu sehen ist: Wimpel, Wind-Anzeige, Brüstung (Abenteuer-Proben haben keine Wimpel). */
+    ausstattung?: ZielAusstattung;
     /** Wie die Ziele aussehen (Zielbahn oder Dornenranken der Ranken-Probe). */
     gestalt?: ZielGestalt;
     testmodus?: Testmodus;
@@ -45,11 +45,13 @@
   }
 
   let {
-    stand: basisStand, feld, figur, schiessGegner = [], dracheName = 'Dein Drache', seed, kulisseBild = null, ohneWimpel = false, gestalt = 'bahn', testmodus, haltBei, onfertig,
+    stand: basisStand, feld, figur, schiessGegner = [], dracheName = 'Dein Drache', seed, kulisseBild = null, ausstattung = STAND_AUSSTATTUNG, gestalt = 'bahn', testmodus, haltBei, onfertig,
   }: Props = $props();
   let stand = $state<schiessstand.Stand>(untrack(() => basisStand));
   const istMeisterschaft = untrack(() => basisStand.aufgabe.schiessformat === 'meisterschaft' && schiessGegner.length > 0);
   const k = $derived(zielBenennung(stand.aufgabe.bahn, gestalt));
+  /** Was die Uhr misst (Bildschirmleser). */
+  const UHR_TITEL = { jeZiel: 'Zeit für dieses Ziel', gesamt: 'Zeit für alle Ziele' } as const satisfies Record<schiessstand.Zeitrahmen, string>;
 
   const COUNTDOWN = 1.5;
 
@@ -95,6 +97,16 @@
     };
   }
 
+  /** Ansage, wenn das Zielen beginnt: welches Ziel dran ist bzw. dass die Wahl frei ist. */
+  function zielAnsage(): string {
+    const rahmen = schiessstand.zeitrahmen(stand.aufgabe.aufstellung);
+    switch (rahmen) {
+      case 'jeZiel': return `${k.ziel} ${z.ziel + 1} von ${stand.aufgabe.ziele.length}.`;
+      case 'gesamt': return `${stand.aufgabe.ziele.length} ${k.ziele}, in beliebiger Reihenfolge.`;
+      default: return rahmen satisfies never;
+    }
+  }
+
   /** Ansage und Banner nach einem Ereignis (neuer Schuss, Verpuffen). */
   function melden(vorher: schiessstand.Zustand, spielzeit: number): void {
     if (z.verpufft > vorher.verpufft) {
@@ -115,7 +127,7 @@
         if (ausgang.ziel < 7) duellEigen += ausgang.wert;
       }
     }
-    if (z.phase === 'zielen' && vorher.phase === 'schwenk') ansage = `${k.ziel} ${z.ziel + 1} von ${stand.aufgabe.ziele.length}.`;
+    if (z.phase === 'zielen' && vorher.phase === 'schwenk') ansage = zielAnsage();
   }
 
   function etappeWeiter(): void {
@@ -270,7 +282,7 @@
       }
     }
     anzeige = {
-      rest: z.phase === 'fertig' ? 0 : schiessstand.restzeit(stand, z) / schiessstand.zeitFuer(stand, Math.min(z.ziel, stand.lagen.length - 1)),
+      rest: z.phase === 'fertig' ? 0 : schiessstand.restzeit(stand, z) / schiessstand.laufzeit(stand, z),
       phase: z.phase,
       // Gezählt wird beim Einschlag, wie auf dem Schussbrett.
       punkte: schiessstand.punkte({ schuesse: z.phase === 'flug' ? z.schuesse.slice(0, -1) : z.schuesse }),
@@ -291,7 +303,7 @@
           }
           : null;
         zeichneZielschiessen(ctx, canvasAnpassen(canvas, SCHIESSSTAND_BREITE), {
-          stand, zustand: z, zeit, figur, bewegung: !bewegungReduziert(), meldung: zeit < 0 ? MELDUNG.bereit : (banner?.meldung ?? null), kulisseBild, ohneWimpel, gestalt, duell,
+          stand, zustand: z, zeit, figur, bewegung: !bewegungReduziert(), meldung: zeit < 0 ? MELDUNG.bereit : (banner?.meldung ?? null), kulisseBild, ausstattung, gestalt, duell,
         });
       }
     }
@@ -366,9 +378,9 @@
 >
   {#snippet oben(pause)}
     <div class="zeit">
-      <Piktogramm name="uhr" titel="Zeit für dieses Ziel" />
+      <Piktogramm name="uhr" titel={UHR_TITEL[schiessstand.zeitrahmen(stand.aufgabe.aufstellung)]} />
       <span class="sand" class:knapp={anzeige.rest < 0.25}><span style:width={breite(anzeige.rest)}></span></span>
-      <span class="abzeichen"><Piktogramm name="wind" /> {windText(stand.aufgabe.wind)}</span>
+      {#if ausstattung.wind}<span class="abzeichen"><Piktogramm name="wind" /> {windText(stand.aufgabe.wind)}</span>{/if}
       {#if imFinale && finalGegner}
         <span class="abzeichen glut" data-duell-stand="{duellEigen}:{duellGegner}">
           {stechenAktiv ? 'Stechen' : `Finale ${Math.min(3, Math.max(1, anzeige.ziel - 3))}/3`} · Du {duellEigen} : {duellGegner} {finalGegner.name}

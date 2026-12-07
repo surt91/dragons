@@ -6,7 +6,7 @@ Stand: 2026-12-07. Kern-1.0, Phase 6, die Notizen 10, Block J und die Taskliste 
 
 ## Gerade in Arbeit
 
-- *(nichts)*
+- [Taskliste Abnahme Block K](taskliste-abnahme-block-k.md) (L1–L7), Hauptsitzung mit Unteragenten nacheinander.
 
 ## Hier weitermachen
 

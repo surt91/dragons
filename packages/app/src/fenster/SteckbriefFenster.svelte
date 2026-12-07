@@ -143,7 +143,7 @@
       <p class="klein art"><ArtAngabe artanteile={info.artanteile} artInfo /></p>
       {#if info.beiname}<p class="klein" data-beiname>Beiname<Info von="beiname" />: <strong>{info.beiname}</strong></p>{/if}
       {#if fort}<p class="unterwegs" data-unterwegs={fort.expedition}><Piktogramm name="karte" /> Unterwegs: {fort.name}. {fort.zurueckText}<Info von="expedition" /></p>{/if}
-      {#if schonung}<p class="unterwegs schonung" data-schonung><img src={bildUrl('stall/verband')} alt="Verband" /> {schonung}<Info von="blessur" /></p>{/if}
+      {#if schonung}<p class="unterwegs" data-schonung><Piktogramm name="verband" /> {schonung}<Info von="blessur" /></p>{/if}
       <div class="zwei-spalten">
         <section>
           <h3>Bindung<Info von="bindung" /></h3>
@@ -409,12 +409,6 @@
   .unterwegs {
     font-weight: 600;
     color: var(--glut-tief);
-  }
-  /* der gemalte Verband (wie an der Boxtür) vor dem Satz zur Schonung */
-  .schonung img {
-    height: 1.9em;
-    vertical-align: middle;
-    margin-right: 0.3em;
   }
   .aktionen {
     margin-top: 1.2rem;

@@ -231,15 +231,6 @@ STUECKE["werkbank"] = Stueck("labor/werkbank", "objekt", "workbench and forge", 
     "tongs and files lying on it; on the right, directly beside it, a small square forge built of red brick about as "
     "high as the workbench, with glowing orange embers in its open hearth and a leather bellows on its side. The top of "
     "the forge is open: no chimney, no hood, no pipe. Both stand on their feet on one level line."), loecher="klein")
-# Verband eines geschonten Drachen (Blessur nach dem Kampf, ADR 0028; 2026-11-16): Anhänger mit weißer Binde, den die
-# App an die Boxtür und in die Box hängt und mit „geschont“ beschriftet (obere Hälfte frei). In situ auf der Halbtür
-# (insitu.py, vier Seeds) malte das Modell den Stall zu einem Schrank um, das Freistellen nahm dunkle Flecken mit.
-# (s3–s6 hochkant: schmale Anhänger, auf der Tür ≈ 40 px breit – zu schmal für die Schrift; jetzt quer)
-STUECKE["verband"] = Stueck("stall/verband", "wandstueck", "tag with its bandage", (100, 76), (
-    "A small wide rectangular board of pale planed wood, clearly wider than tall, with slightly rounded corners, "
-    "hanging from a short loop of brown string fixed at its two upper corners; a strip of clean white linen bandage "
-    "is wound twice around its left end and tied in a little knot, its two short ends hanging down. The rest of the "
-    "board, its middle and right part, is plain, blank pale wood."), licht="papier")
 for _k, _m, _w in (("messing", MESSING, ""), ("zinn", ZINN, "")):
     for _d, _weiteres in (("schau", "the ribbon bow, "), ("rennen", "the column, "), ("zielschiessen", "the column, "),
                             ("kampf", "the ribbons, ")):

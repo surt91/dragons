@@ -1,0 +1,20 @@
+{
+  "art": "szenenbild",
+  "schluessel": "ausfluege/glocke-sichtung-ruhe",
+  "szene": "glocke-sichtung-ruhe",
+  "ziel": "ruinen",
+  "stil": "papier-federaquarell",
+  "modell": "Nano Banana (Auftraggeber)",
+  "datum": "2026-12-07",
+  "groesse": [
+    1500,
+    1000
+  ],
+  "roh": "glocke-sichtung-ruhe.jpg",
+  "roh_groesse": [
+    2528,
+    1686
+  ],
+  "prompt": "Edit the attached picture and keep its exact pen-and-watercolour technique, composition, viewpoint, buildings, colours and light. Only change this: the large pale skeletal dragon on the broken wall is gone completely; the wall is empty, and a few blackbirds sit on top of it. Thin morning mist lies over the cobblestones of the castle courtyard. Keep the entire lower foreground strip and the left half clear as a stage floor. No dragons, no people, no text, no frame.",
+  "entscheidung": "Auftraggeber 2026-12-07 (L7)"
+}

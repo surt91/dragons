@@ -1,0 +1,20 @@
+{
+  "art": "szenenbild",
+  "schluessel": "ausfluege/krone-horst",
+  "szene": "krone-horst",
+  "ziel": "wolkenkamm",
+  "stil": "papier-federaquarell",
+  "modell": "Nano Banana (Auftraggeber)",
+  "datum": "2026-12-07",
+  "groesse": [
+    1500,
+    1000
+  ],
+  "roh": "krone-horst.jpg",
+  "roh_groesse": [
+    2528,
+    1696
+  ],
+  "prompt": "A hand-coloured pen drawing like a naturalist's study, filling the whole image from edge to edge, 3:2 horizontal landscape composition: firm, lively line work in warm brown ink with fine parallel hatching in the shadows, washed over with transparent watercolour in natural colours so that the ink lines show through everywhere, on cream paper that is left open for the lights. Everything is washed in clear, light watercolour colours – bright and airy with the paper showing through, no dark heavy areas, no opaque paint, no smooth digital shading, no painted light effects, no white borders, no frame and no text. Match the exact pen-and-watercolour style of the attached reference images. Subject: An ancient, abandoned dragon eyrie of stacked branches and stones on a high rocky ledge at the end of a narrow gorge, in evening light. In the RIGHT half, set into the rock beside the nest, a dusty amber tablet with small stars engraved in a ring, no letters. Beyond the ledge a wide view west over a sea of clouds, with faint misty islands far on the horizon. Seen from a slightly elevated frontal view like a flat paper-theatre backdrop; keep the entire lower foreground strip and the entire left half clear and unobstructed as a stage floor of pale rock. Strictly no dragons, no people, no birds.",
+  "entscheidung": "Auftraggeber 2026-12-07 (L7)"
+}

@@ -61,8 +61,10 @@ export const SZENENBILD_LAGE: Readonly<Record<string, SzenenLage>> = {
   'glocke-heimweg': 'ganz-links',
   'glocke-kapelle': 'nah-rechts', // Kapellenbogen links, Glocke in der Mitte; rechts nur ein Mauerrest
   'glocke-mittag': 'nah-links', // Glockenrahmen über die ganze Bildmitte
+  'glocke-mittag-ruhe': 'ganz-links', // Glockenrahmen und Torbogen rechts der Mitte, linke Hälfte frei
   'glocke-schlucht': 'nah-links', // Torbogen mitten im Bild
   'glocke-sichtung': 'nah-links', // Grauschwinge auf der Mauer rechts oben
+  'glocke-sichtung-ruhe': 'ganz-links', // Mauer rechts leer mit Amseln, linke Hälfte frei im Morgennebel
   'gruft-abstieg': 'ganz-links',
   'gruft-begegnung': 'nah-links', // Skelett mit Kopf links der Mitte
   'gruft-epilog': 'ganz-links',
@@ -79,6 +81,7 @@ export const SZENENBILD_LAGE: Readonly<Record<string, SzenenLage>> = {
   'koehlerin-huette': 'ganz-links',
   'koehlerin-kaestchen': 'ganz-links',
   'koehlerin-meiler': 'nah-links', // Meiler über die ganze Bildmitte
+  'krone-horst': 'ganz-links', // Alter Horst und Bernsteintafel in der rechten Hälfte
   'krone-klamm': 'ganz-links',
   'krone-nebel': 'ganz-links',
   'krone-steinkreis': 'ganz-links',
@@ -199,13 +202,7 @@ export function szenenbildFigur(bildId: BildId): SzenenFigur {
  * Szenenbild haben (Bildschlüssel → vorhandenes Bild). Ein Eintrag wird gelöscht, sobald `ausfluege/<schlüssel>` im
  * Manifest steht (geprüft in `test/abenteuer.test.ts`; Platzhalter, App-Regel 10).
  */
-export const AUSFLUG_SZENEN_ERSATZBILD: Readonly<Record<string, string>> = {
-  // Ausklang nach den Proben mitten in einer Kette (K9): vorhandenes Bild des Ziels
-  'krone-horst': 'wolkenkamm-horst',
-  // Bildfassungen nach Grauschwinges Ruhe (K10, L6): Burghof ohne den Fahlen, bis das eigene Bild da ist
-  'glocke-sichtung-ruhe': 'ruinen-warme-steine',
-  'glocke-mittag-ruhe': 'ruinen-warme-steine',
-};
+export const AUSFLUG_SZENEN_ERSATZBILD: Readonly<Record<string, string>> = {};
 
 /**
  * Manifest-Schlüssel des Szenenbilds für eine Ausflugsszene bzw. Bildfassung (`AusflugSzene.bild`), sonst ihr

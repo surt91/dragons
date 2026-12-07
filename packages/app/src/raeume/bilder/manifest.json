@@ -141,6 +141,13 @@
     "vorladen": "bedarf",
     "quelle": "image-generator (Nano Banana): glocke-mittag"
   },
+  "ausfluege/glocke-mittag-ruhe": {
+    "datei": "ausfluege/glocke-mittag-ruhe.webp",
+    "art": "hintergrund",
+    "breite": 1500,
+    "hoehe": 1000,
+    "vorladen": "bedarf"
+  },
   "ausfluege/glocke-schlucht": {
     "datei": "ausfluege/glocke-schlucht.webp",
     "art": "hintergrund",
@@ -153,6 +160,13 @@
     "art": "hintergrund",
     "breite": 960,
     "hoehe": 640,
+    "vorladen": "bedarf"
+  },
+  "ausfluege/glocke-sichtung-ruhe": {
+    "datei": "ausfluege/glocke-sichtung-ruhe.webp",
+    "art": "hintergrund",
+    "breite": 1500,
+    "hoehe": 1000,
     "vorladen": "bedarf"
   },
   "ausfluege/gruft-abstieg": {
@@ -267,6 +281,13 @@
     "art": "hintergrund",
     "breite": 960,
     "hoehe": 640,
+    "vorladen": "bedarf"
+  },
+  "ausfluege/krone-horst": {
+    "datei": "ausfluege/krone-horst.webp",
+    "art": "hintergrund",
+    "breite": 1500,
+    "hoehe": 1000,
     "vorladen": "bedarf"
   },
   "ausfluege/krone-klamm": {

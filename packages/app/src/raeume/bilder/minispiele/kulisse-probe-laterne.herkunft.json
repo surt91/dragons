@@ -1,0 +1,22 @@
+{
+  "art": "erzeugt",
+  "schluessel": "minispiele/kulisse-probe-laterne",
+  "werkzeug": "werkzeuge/raeume/app_liefern.py",
+  "export_ziel": "minispiele/kulisse-probe-laterne",
+  "quellen": [
+    {
+      "stem": "papier/kulisse-probe-laterne-v2-s2",
+      "seed": 2,
+      "breite": 1536,
+      "hoehe": 864,
+      "transparent": false,
+      "referenzen": [],
+      "stil": "papier-federaquarell",
+      "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+      "prompt": "A storybook illustration as a hand-coloured pen drawing: firm, lively line work in warm brown ink with fine parallel hatching in the shadows, washed over with transparent watercolour so that the ink lines show through everywhere, on cream paper; restrained washes, no opaque paint, no smooth digital shading. Wide frontal view, the camera at standing height. The empty glazed watch room at the very top of an old stone lighthouse at dusk, seen from inside: the curved back wall is a row of tall window panes in slender dark iron frames, behind the glass the calm sea and a deep blue-violet evening sky with a last pale glow at the horizon and a few first stars; above, a low dark wooden ceiling with three heavy beams running from left to right and small iron hooks underneath; a worn wooden plank floor in the lower quarter of the picture. The lower left part of the floor is open and empty, the middle and the right part of the room below the beams are open empty air. Cool blue dusk light, no fire, no lamps, nothing hangs from the beams, no railing, no furniture, no people, no animals. Absolutely no text, no letters, no numbers.",
+      "urteil": "dunkel?"
+    }
+  ],
+  "skalierung": 1.0,
+  "flicken": []
+}

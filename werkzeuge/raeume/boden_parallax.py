@@ -57,7 +57,9 @@ class Ebene:
     prompt: str                    # englischer Motiv-Prompt
     stil_aussen: bool = True       # SATZ["aussen"] voranstellen? (False bei reinem Himmel)
     stil: str = ""                 # eigener Stil-Vorsatz statt SATZ["aussen"]/HIMMEL_STIL (Orte der Renn-Proben)
-    frei_von: str = "oben"         # "oben" | "unten": Seite, von der der weiße Grund freigestellt wird (Decke: "unten")
+    frei_von: str = "oben"         # "oben" | "unten": Seite, von der der weiße Grund freigestellt wird (Decke: "unten");
+                                   # "nebel": weißer Dunst auf Schwarz, Alpha aus der Helligkeit (`_nebel_rgba`)
+    naht_zusatz: str = ""          # Zusatz zum Heilen der Naht (etwa: einen Pfad über die Naht hinweg verbinden)
 
 
 HIMMEL_STIL = (
@@ -409,6 +411,127 @@ EBENEN |= {
     ),
 }
 
+# Nebelschlucht (Renn-Probe `nebelschlucht`, Bodenrennen der Kette „Die stumme Glocke“, P8b): kalte Schlucht mit
+# bereiften Sandsteinwänden im gedämpften Licht; der Drache eilt mit der Glocke über den bereiften Grund. Der Grund ist
+# ein begehbarer Hang wie `boden-hang` (das Gelände des Kerns liegt darauf); Nebelschwaden ziehen per `drift` darüber.
+NEBEL_STIL = (
+    "Delicate hand-painted watercolour wash with fine ink pen lines and very subtle vintage paper texture, cold hushed "
+    "misty palette of pale frost-dusted sandstone, muted greyish rose-beige, cool blue-grey shadows and silver-white "
+    "hoarfrost, soft diffuse light, strictly no sunshine, no saturated orange, no green grass, illustrated storybook "
+    "style."
+)
+
+EBENEN |= {
+    "nebel-tiefe": Ebene(
+        id="nebel-tiefe",
+        schluessel="minispiele/nebel-tiefe",
+        art="hintergrund",
+        roh_groesse=(1280, 720),
+        ziel_groesse=(1280, 720),
+        seeds=(401, 411),
+        transparent_oben=False,
+        was_freistellen="",
+        beschreibung="Tiefe der Nebelschlucht: ferne bereifte Sandsteinwände, die in dichten Nebelbänken verschwimmen (nahtlos kachelbar)",
+        prompt=(
+            "Completely empty, deserted full-frame backdrop: deep inside a cold narrow sandstone canyon on a still "
+            "frosty morning, the faint far canyon walls of pale frost-dusted sandstone with vertical cracks fade into "
+            "thick soft banks of cool grey-white fog that drift horizontally from the left edge to the right edge, a "
+            "dim pale grey light high above. Soft, hazy, evenly spread across the width, no focal point. No path, no "
+            "ground, no birds, no creatures, no animals, no people, no text."
+        ),
+        stil=NEBEL_STIL,
+    ),
+    "nebel-waende-fern": Ebene(
+        id="nebel-waende-fern",
+        schluessel="minispiele/nebel-waende-fern",
+        stil=NEBEL_STIL,
+        art="sprite",
+        roh_groesse=(1920, 384),
+        ziel_groesse=(1920, 311),
+        seeds=(401, 411),
+        transparent_oben=True,
+        was_freistellen="",
+        beschreibung="Ferne bereifte Sandsteinwände der Nebelschlucht (unten, transparent, nahtlos kachelbar)",
+        prompt=(
+            "Wide horizontal side-view strip of a continuous row of tall weathered pale sandstone canyon cliffs and "
+            "rock towers rising from the bottom edge, unbroken and filling the full width from the very left edge to "
+            "the very right edge, cut off by both side edges, at uneven but similar height, misty and faint, dusted "
+            "with white hoarfrost on every ledge, delicate ink hatching, resting solidly along the bottom edge, "
+            "against a completely plain flat pure white empty background above. No sky colour, no trees, no "
+            "buildings, no animals, no text."
+        ),
+    ),
+    "nebel-hang": Ebene(
+        id="nebel-hang",
+        schluessel="minispiele/nebel-hang",
+        stil=NEBEL_STIL,
+        art="sprite",
+        roh_groesse=(1920, 768),
+        ziel_groesse=(1920, 631),
+        seeds=(421, 461),
+        transparent_oben=True,
+        was_freistellen="",
+        beschreibung="Begehbarer bereifter Grund der Nebelschlucht mit Pfad (oben die Wandkante, nahtlos kachelbar)",
+        prompt=(
+            "Wide horizontal side-view of the broad, open, gently sloping floor of a cold sandstone canyon filling the "
+            "lower 85 percent of the image from edge to edge, with a low uneven line of frosted sandstone rock along "
+            "the top border against a plain flat pure white empty strip in the very top 15 percent. The floor itself "
+            "is a calm, even, passable surface of pale packed sand and flat weathered sandstone with thin white "
+            "hoarfrost, subtle horizontal rock strata lines, fine inked hatching and small scattered pebbles, with a "
+            "faint trodden footpath of frosted sand running horizontally across from the left edge to the right "
+            "edge. Calm, uncluttered surface without large boulders, without trees, without grass, without animals, "
+            "without text."
+        ),
+        # Ohne Zusatz ließ das Heilen den Reifpfad an der Naht auf zwei Höhen abbrechen
+        naht_zusatz=(
+            "The band of white hoarfrost on the left and the band of white hoarfrost on the right are one and the "
+            "same frosted footpath: join them in the middle into a single unbroken band that bends smoothly from one "
+            "height to the other."
+        ),
+    ),
+    "nebel-schwaden": Ebene(
+        id="nebel-schwaden",
+        schluessel="minispiele/nebel-schwaden",
+        stil=(
+            "Soft hand-painted watercolour mist study, smooth airy brush washes without any outlines, monochrome "
+            "white on pure black."
+        ),
+        art="sprite",
+        roh_groesse=(1920, 512),
+        ziel_groesse=(1920, 370),
+        seeds=(401, 411),
+        transparent_oben=True,
+        frei_von="nebel",
+        was_freistellen="",
+        beschreibung="Ziehende Nebelschwaden der Nebelschlucht (halbtransparent, nahtlos kachelbar)",
+        prompt=(
+            "Wide horizontal strip of soft, thin, drifting white mist banks and long torn wisps of fog floating "
+            "horizontally through the middle of the image, evenly spread from the left edge to the right edge, "
+            "with gaps of black between the wisps, on a completely plain flat pure black background. Nothing else: "
+            "no ground, no rocks, no landscape, no creatures, no text."
+        ),
+    ),
+    "nebel-rand-nah": Ebene(
+        id="nebel-rand-nah",
+        schluessel="minispiele/nebel-rand-nah",
+        stil=NEBEL_STIL,
+        art="sprite",
+        roh_groesse=(1920, 256),
+        ziel_groesse=(1920, 146),
+        seeds=(421, 431),
+        transparent_oben=True,
+        was_freistellen="",
+        beschreibung="Naher bereifter Sandsteinrand der Nebelschlucht (unten, transparent, nahtlos kachelbar)",
+        prompt=(
+            "Wide horizontal foreground border strip along the bottom edge showing low weathered sandstone ledges, "
+            "rounded frosted stones and a few tufts of dry, frozen pale grass covered in white hoarfrost, stretching "
+            "cleanly from left edge to right edge, against a completely plain flat pure white empty upper background. "
+            "Keep the rocks low and hugging the bottom half so the upper half stays completely empty white. No "
+            "animals, no trees, no text."
+        ),
+    ),
+}
+
 NAHT_PROMPT = (
     "Seamlessly heal and blend the vertical seam running down the exact center of this horizontal panoramic strip "
     "so the landscape flows naturally and continuously across the middle without any vertical line, cut, or abrupt "
@@ -472,6 +595,18 @@ def _weiss_oben_alpha(bild: Image.Image) -> np.ndarray:
     return a
 
 
+NEBEL_FARBE = (234, 237, 242)  # kühles Weiß der Nebelschwaden
+NEBEL_DECKKRAFT = 0.7           # dichtester Nebel bleibt durchscheinend
+
+
+def _nebel_rgba(bild: Image.Image) -> np.ndarray:
+    """Weißer Dunst auf schwarzem Grund: Helligkeit wird Deckkraft, die Farbe ein einheitliches kühles Weiß."""
+    hell = np.asarray(bild.convert("L"), np.float32) / 255.0
+    a = np.clip((hell - 0.06) / 0.75, 0.0, 1.0) * NEBEL_DECKKRAFT
+    rgb = np.broadcast_to(np.array(NEBEL_FARBE, np.float32), (*hell.shape, 3))
+    return np.dstack([rgb, a * 255.0]).clip(0, 255).astype(np.uint8)
+
+
 def _erzeuge_ebene(eb: Ebene) -> None:
     o = ORDNER / eb.id
     o.mkdir(parents=True, exist_ok=True)
@@ -502,7 +637,7 @@ def _erzeuge_ebene(eb: Ebene) -> None:
         if not geheilt_pfad.exists():
             print(f"Heile Mittelnaht {eb.id} (s{eb.seeds[1]}) …", flush=True)
             # Eigener Stil-Vorsatz auch beim Heilen, sonst malt das Modell die Naht im warmen Grundstil (ocker) zu
-            naht = f"{NAHT_PROMPT} {eb.stil}" if eb.stil else NAHT_PROMPT
+            naht = " ".join(t for t in (NAHT_PROMPT, eb.naht_zusatz, eb.stil) if t)
             t = _qwen_mit_wiederholung(naht, geheilt_pfad, breite=b, hoehe=h, seed=eb.seeds[1], refs=[gerollt_pfad])
             print(f"  Naht geheilt ({t:.1f} s)", flush=True)
 
@@ -513,6 +648,9 @@ def _erzeuge_ebene(eb: Ebene) -> None:
     if eb.transparent_oben and not frei_pfad.exists():
         print(f"Stelle {eb.id} frei …", flush=True)
         bild = Image.open(kachel_pfad).convert("RGB")
+        if eb.frei_von == "nebel":
+            Image.fromarray(_nebel_rgba(bild)).save(frei_pfad)
+            return
         if eb.was_freistellen:
             fs.key_erzeugen(kachel_pfad, key_pfad, eb.was_freistellen, farbe="gruen", seed=eb.seeds[1])
             a = fs.alpha(bild.size, key_pfad, farbe="gruen", loecher="alle")

@@ -1223,21 +1223,4 @@ _add("kulisse-probe-laterne-v2", Bild("minispiele/kulisse-probe-laterne", _STIL_
                                       _LEUCHTTURM[1:], breite=1536, hoehe=864, stil=False, seeds=[1, 2, 3, 4]))
 
 
-# Kulissen der Schlucht-Proben je Ort (P2, 2026-12-07; Kristallspalte und Windscharte sind seit P8a/P8b
-# Parallax-Strecken in `boden_parallax.py`): Satz und Größe wie die Laternen-Kulisse v2 (Feder und
-# Aquarell ohne Papierbühne, 16:9, geliefert in 1920 × 1080). Das Rennen zeichnet Bahn und Drachen auf das feste Bild;
-# die Mitte bleibt offene Luft (Flugrennen) bzw. ein waagrechter Pfad im unteren Viertel (Bodenrennen der Glocke).
-_KEIN_WESEN = " No dragons, no birds, no people, no animals. Absolutely no text, no letters, no numbers."
-_PROBE_ORTE = {
-    "nebelschlucht": (
-        "a narrow path through a gorge between tall sandstone walls in late autumn, seen from the side: the warm ochre "
-        "and rust sandstone is rimed with white hoarfrost on every ledge, a few frosted dry bushes; thick soft swathes "
-        "of grey-white mist hang between the walls and drift along the ground; far ahead at the end of the gorge a "
-        "bright gap of warm light with a glimpse of green meadows. A flat sandy, frosted walking path runs straight "
-        "from left to right across the lower quarter of the picture, the space above the path is open and empty."),
-}
-for _ort, _motiv in _PROBE_ORTE.items():
-    ZIELE[f"minispiele/kulisse-probe-{_ort}"] = ("deckend", 1920)
-    _add(f"kulisse-probe-{_ort}-v1", Bild(f"minispiele/kulisse-probe-{_ort}", _STIL_KULISSE + _motiv[0].upper() +
-                                          _motiv[1:] + _KEIN_WESEN, breite=1536, hoehe=864, stil=False,
-                                          seeds=[1, 2, 3, 4]))
+# Die Kulissen der Schlucht-Proben je Ort (P2) sind seit P8 Parallax-Strecken in `boden_parallax.py`.

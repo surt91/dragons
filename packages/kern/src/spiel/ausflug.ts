@@ -447,7 +447,12 @@ export function waehleImAusflug(
     d = mitLebensbuch(d, { woche: s.woche, art: 'fundstueck', text: `Fand ${andenken}.`, bezug: def.id, hort: { art: 'andenken', id: e.fundstueck } });
     wirkungen.push(`Fundstück fürs Lebensbuch: ${andenken}`);
   }
-  d = mitLebensbuch(d, { woche: s.woche, art: 'ausflug', text: `Ausflug ${ziel.richtung}: ${fuelleText(def.titel, d)}.`, bezug: def.id });
+  // Das gezeigte Bild (Lage vor der Wahl): Eine Fassung mit eigenem Bild bleibt so in Erinnerung, wie sie gesehen wurde.
+  const bild = szenenBild(def, stand.ausfluege, lageVon(stand));
+  d = mitLebensbuch(d, {
+    woche: s.woche, art: 'ausflug', text: `Ausflug ${ziel.richtung}: ${fuelleText(def.titel, d)}.`, bezug: def.id,
+    ...(bild === def.id ? {} : { bild }),
+  });
   // Beiname: nur der erste bleibt.
   if (e.beiname !== undefined && d.beiname === undefined) {
     d = mitBeiname(d, e.beiname);

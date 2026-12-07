@@ -75,6 +75,7 @@ export const stummeGlocke = {
         {
           wenn: [GRAUSCHWINGE_RUHT],
           text: 'Zur Mittagsstunde singen die Amseln im Burghof. Nur in der Kapelle glänzt noch der Reif um die Glocke, so wie Odila es beschrieben hat.',
+          bild: 'glocke-mittag-ruhe', // Burghof mit leerer Mauer, Amseln statt des Fahlen (L6)
         },
       ],
       nachStationen: ['odila-stube'],

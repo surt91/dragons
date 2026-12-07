@@ -4,7 +4,7 @@ import {
   SPIEL_ARTEN, type FundstueckDef, type SpielArt, type Spielstand, ausflugsProbe, beendeWoche,
   besitztFundstueck, fertige, geheGeruechtNach, geloesteBannstuecke, grauschwingeStaerke, grauschwingeZurRuhe,
   kampf, laufenderAusflug, neuesSpiel, pruefeGeruechtNachgehen, trophaeenzimmer, waehleImAusflug,
-  AUSFLUG_SZENEN, szenenBild, szenenText,
+  AUSFLUG_SZENEN, erinnerungen, szenenBild, szenenText,
 } from '../../src/index.ts';
 import { fuegeTierHinzu, reich } from './hilfen.ts';
 
@@ -236,6 +236,30 @@ describe('Skelettdrachen-Quest (Grauschwinge, ADR 0032, C4 & C12)', () => {
     const ruht = { ...a, erlebt: { ...a.erlebt, 'gruft-ruhe': { anzahl: 1, ersteWoche: 1, ersterDrache: 'D1', gewaehlt: [0], abgeschlossen: 1 } } };
     expect(szenenBild(def, ruht)).toBe('glocke-sichtung-ruhe');
     expect(szenenText(def, ruht)).toContain('Amseln');
+  });
+
+  it('L6: Die Erinnerung an eine Szene zeigt das Bild der gesehenen Fassung, alte Einträge das Grundbild', () => {
+    const { stand: s0, id } = fuegeTierHinzu(reich(neuesSpiel(5)), { art: 'glutdrache', geschlecht: 'weiblich', alter: 45, entwicklung: 1 });
+    const imHof = (s: Spielstand): Spielstand => ({ ...s, zuwendung: { ...s.zuwendung, ausflug: { drachenId: id, ziel: 'ruinen', szene: 'glocke-sichtung', woche: s.woche } } });
+    const ausflugsMoment = (s: Spielstand) => erinnerungen(s).map((x) => x.erinnerung).find((e) => e.art === 'moment' && e.herkunft === 'ausflug');
+    // Vor der Ruhe: Grundbild, kein eigener Bildvermerk
+    const vorher = waehleImAusflug(imHof(s0), 0).stand;
+    expect(vorher.drachen[id]!.lebensbuch.find((l) => l.art === 'ausflug')?.bild).toBeUndefined();
+    expect(ausflugsMoment(vorher)).toMatchObject({ szene: 'glocke-sichtung' });
+    expect(ausflugsMoment(vorher)).not.toHaveProperty('bild');
+    // Nach der Ruhe: die Fassung ohne den Fahlen bleibt in Erinnerung
+    const ruht = { ...s0, ausfluege: { ...s0.ausfluege, erlebt: { ...s0.ausfluege.erlebt, 'gruft-ruhe': { anzahl: 1, ersteWoche: 1, ersterDrache: id, gewaehlt: [0], abgeschlossen: 1 } } } };
+    const nachher = waehleImAusflug(imHof(ruht), 0).stand;
+    expect(nachher.drachen[id]!.lebensbuch.find((l) => l.art === 'ausflug')?.bild).toBe('glocke-sichtung-ruhe');
+    expect(ausflugsMoment(nachher)).toMatchObject({ szene: 'glocke-sichtung', bild: 'glocke-sichtung-ruhe' });
+  });
+
+  it('L6: Auch die Mittagsszene hat nach der Ruhe ein Bild ohne den Fahlen', () => {
+    const def = AUSFLUG_SZENEN.find((x) => x.id === 'glocke-mittag')!;
+    const a = neuesSpiel(1).ausfluege;
+    expect(szenenBild(def, a)).toBe('glocke-mittag');
+    const ruht = { ...a, erlebt: { ...a.erlebt, 'gruft-ruhe': { anzahl: 1, ersteWoche: 1, ersterDrache: 'D1', gewaehlt: [0], abgeschlossen: 1 } } };
+    expect(szenenBild(def, ruht)).toBe('glocke-mittag-ruhe');
   });
 
   it('C12: Stärkekurve über Seeds und alle fünf Arten (inkl. Himmelsdrache): 0 gelöst kaum schaffbar, 6 gelöst gut schaffbar', () => {

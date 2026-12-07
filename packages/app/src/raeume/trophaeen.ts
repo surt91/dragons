@@ -158,7 +158,7 @@ export function erinnerungAnsicht(e: Pick<ErinnerungInfo, 'erinnerung' | 'gedenk
     };
   }
   if (e.erinnerung.art === 'moment' && e.erinnerung.herkunft === 'ausflug') {
-    const b = ausflugSzeneBild(e.erinnerung.szene);
+    const b = ausflugSzeneBild(e.erinnerung.bild ?? e.erinnerung.szene);
     if (b) return { art: 'bild', bild: b, platzhalter: false };
   }
   const b = erinnerungBild(e.erinnerung.art);

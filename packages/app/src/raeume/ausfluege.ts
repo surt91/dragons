@@ -202,8 +202,9 @@ export const AUSFLUG_SZENEN_ERSATZBILD: Readonly<Record<string, string>> = {
   'horn-scharte-heimweg': 'wolkenkamm-aufstieg',
   'krone-horst': 'wolkenkamm-horst',
   'reiter-burghof': 'ruinen-warme-steine',
-  // Bildfassung nach Grauschwinges Ruhe (K10): Burghof ohne den Fahlen, bis das eigene Bild da ist
+  // Bildfassungen nach Grauschwinges Ruhe (K10, L6): Burghof ohne den Fahlen, bis das eigene Bild da ist
   'glocke-sichtung-ruhe': 'ruinen-warme-steine',
+  'glocke-mittag-ruhe': 'ruinen-warme-steine',
 };
 
 /**

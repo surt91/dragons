@@ -169,6 +169,11 @@ export interface LebensbuchEintrag {
   readonly text: string;
   /** Bezug, z. B. Veranstaltungs-, Ei- oder Drachen-ID. */
   readonly bezug?: string;
+  /**
+   * Nur bei `art` `ausflug`: Schlüssel des gezeigten Szenenbilds, wenn eine Fassung ein eigenes Bild hatte
+   * (`SzenenTextFassung.bild`); sonst ist es das Bild der Szene `bezug`.
+   */
+  readonly bild?: string;
   /** Nur bei `art` `fundstueck`: was in den Hort kam. */
   readonly hort?: HortQuelle;
 }
@@ -1125,7 +1130,7 @@ export interface Aufstellung<S> {
  * Eine Erinnerung für die Erinnerungswand (design/systeme/trophaeenzimmer.md), als Verweis auf Vorhandenes:
  * - `bildnis`: ein eigener Drache; nach seinem Abschied ist es seine Gedenktafel (abgeleitet aus `Drache.status`).
  * - `moment`: ein Bindungsmoment (`Drache.bindungsmomente`, je Stufe einmal) oder ein Ausflug (Lebensbuch `ausflug`,
- *   Woche und Szene).
+ *   Woche und Szene, dazu das gesehene Bild einer Fassung).
  * - `schleife`: ein Sieg, der ein erster war – des Gestüts, eines Drachen oder in einer Disziplin (`StartErgebnis.startId`).
  * - `zuchterfolg`: ein anerkannter Farbschlag (`AnerkannterFarbschlag.id`).
  * - `brief`: ein Brief aus dem Poststapel (`Brief.id`), den der Schubladenschrank aufbewahrt.
@@ -1134,7 +1139,11 @@ export interface Aufstellung<S> {
 export type Erinnerung =
   | { readonly art: 'bildnis'; readonly drachenId: string }
   | { readonly art: 'moment'; readonly herkunft: 'bindung'; readonly drachenId: string; readonly stufe: 'verbunden' | 'seelenband' }
-  | { readonly art: 'moment'; readonly herkunft: 'ausflug'; readonly drachenId: string; readonly woche: number; readonly szene: string }
+  | {
+    readonly art: 'moment'; readonly herkunft: 'ausflug'; readonly drachenId: string; readonly woche: number; readonly szene: string;
+    /** Das damals gezeigte Bild der Fassung (Lebensbuch `bild`), sonst das der Szene; nicht Teil des Schlüssels. */
+    readonly bild?: string;
+  }
   | { readonly art: 'schleife'; readonly startId: string }
   | { readonly art: 'zuchterfolg'; readonly farbschlagId: string }
   | { readonly art: 'brief'; readonly briefId: string }

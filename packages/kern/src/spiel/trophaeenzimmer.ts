@@ -431,7 +431,7 @@ function vorhandeneErinnerungen(stand: Spielstand): Omit<ErinnerungInfo, 'platz'
             const szene = AUSFLUG_SZENEN.find((x) => x.id === l.bezug);
             if (!szene) continue;
             momente.push({
-              e: { art: 'moment', herkunft: 'ausflug', drachenId: d.id, woche: l.woche, szene: szene.id },
+              e: { art: 'moment', herkunft: 'ausflug', drachenId: d.id, woche: l.woche, szene: szene.id, ...(l.bild ? { bild: l.bild } : {}) },
               titel: `${AUSFLUGSZIELE[szene.ziel].name}: ${fuelleText(szene.titel, d)}`, text: l.text, woche: l.woche, drachenId: d.id,
             });
           }

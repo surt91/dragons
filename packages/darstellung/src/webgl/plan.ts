@@ -286,8 +286,8 @@ function planAus(a: Aussehen, geo: Geometrie, kieferWinkel?: number, skelett = f
 
   // --- 2. Rückenkamm und Schwanzspitze (hinter dem Körper)
   rueckenZeichnen(kontext);
-  // Spitze hinter dem Körper: Schwanz hinten herum oder unter dem Kopf nach hinten umgeschlagen
-  if (!geo.schwanzVorn || geo.schwanzUmschlag > 0) spitzeZeichnen(kontext);
+  // Spitze hinter dem Körper (auch beim auf der fernen Seite umgelegten Schwanz)
+  if (!geo.schwanzVorn) spitzeZeichnen(kontext);
 
   // --- 3. Körperstreifen: Hals, Rumpf und Schwanz in einem Stück
   const koerperNetz = seil(K.mitte, K.norm, koerperRO, koerperRU, { kachel: { aspekt: aspektKoerper }, quer: 6 });
@@ -323,12 +323,10 @@ function planAus(a: Aussehen, geo: Geometrie, kieferWinkel?: number, skelett = f
   // --- 3b. umgelegter Schwanz auf der nahen Seite
   if (geo.schwanzVorn && geo.schwanzWende > 0) {
     const zeilen = Math.min(K.mitte.length - 1, geo.schwanzWende + 4);
-    // Ab dem Umschlag unter dem Kopf liegt der Rest hinter dem Körper und bleibt im Körperstreifen.
-    const ab = geo.schwanzUmschlag;
-    const vorn = { ...koerperNetz, idx: koerperNetz.idx.slice(ab * 6 * 6, zeilen * 6 * 6) };
+    const vorn = { ...koerperNetz, idx: koerperNetz.idx.slice(0, zeilen * 6 * 6) };
     const sVon = (koerperBogen[geo.schwanzWende] ?? 0) / koerperLaenge, sBis = (koerperBogen[zeilen] ?? 0) / koerperLaenge;
     neu('schwanz-vorn', vorn, { ...koerperMaterial, fadeEnde: [sVon, Math.max(sVon + 1e-4, sBis)] });
-    if (ab === 0) spitzeZeichnen(kontext);
+    spitzeZeichnen(kontext);
   }
 
   // --- 4. nahe Beine

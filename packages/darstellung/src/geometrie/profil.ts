@@ -31,12 +31,9 @@ export type Leibfuehrung = 'winkel' | 'boden';
 export type Lage = 'stand' | 'boden' | 'schwebe' | 'tuer';
 
 /**
- * 'frei': Halswinkel aus Gen und Profil; 'futter': Kopf zum Boden; 'ruhe': Kopf ruht tief (Schlaf); 'aufSchwanz': Kopf
- * ruht auf dem umgelegten Schwanz (Schlaf mit langem Schwanz, der auf der nahen Seite bis vor die Brust reicht – sonst
- * verdeckt er den Hals, und der Kopf scheint aus dem Schwanz zu wachsen). Unter dem Kopf schlägt der Schwanz nach
- * hinten um. Reicht er nicht bis unter den Kopf, ruht der Kopf auf dem Boden davor wie bei 'ruhe'.
+ * 'frei': Halswinkel aus Gen und Profil; 'futter': Kopf zum Boden; 'ruhe': Kopf ruht tief (Schlaf).
  */
-export type HalsZiel = 'frei' | 'futter' | 'ruhe' | 'aufSchwanz';
+export type HalsZiel = 'frei' | 'futter' | 'ruhe';
 
 /**
  * Schwanzform:
@@ -44,9 +41,11 @@ export type HalsZiel = 'frei' | 'futter' | 'ruhe' | 'aufSchwanz';
  * - 'gegengewicht': gestreckt nach hinten, leicht angehoben (Wyvern),
  * - 'boden': liegt auf, das Ende hebt sich im Bogen,
  * - 'umlegen': um den Körper gelegt, Spitze vorn, liegt flach am Boden (schlafend; `rollung` wirkt hier nicht),
+ * - 'umlegenFern': ebenso, aber auf der fernen Seite hinter dem Körper am Boden; die Spitze biegt vor der Schnauze zum
+ *   Betrachter ab (Lindwurm: der lange Schwanz verdeckte auf der nahen Seite Hals und Kopf),
  * - 'flug' bzw. 'gang': schwingt im Flügelschlag bzw. im Schritt mit.
  */
-export type SchwanzForm = 'gen' | 'gegengewicht' | 'boden' | 'umlegen' | 'flug' | 'gang';
+export type SchwanzForm = 'gen' | 'gegengewicht' | 'boden' | 'umlegen' | 'umlegenFern' | 'flug' | 'gang';
 
 export interface Posenprofil {
   lage: Lage;
@@ -243,8 +242,9 @@ const WURM: Haltungsprofil = {
       hals: { winkel: 4 }, schwanz: { form: 'boden' }, kopf: KOPF_LIEGEN_AUFRECHT,
     }),
     schlafend: pose({
-      lage: 'boden', leib: 'boden', beine: 'liegen', welle: { faktor: 1, mindest: 1.6, boegen: 1, wandert: false },
-      hals: { ...RUHE, ziel: 'aufSchwanz', laenge: 0.95, winkel: 10 }, schwanz: { form: 'umlegen', rollung: 0 }, kopf: KOPF_SCHLAF,
+      // Hufeisen: flacher Leibbogen, Kopf flach vor der Brust, der Schwanz liegt auf der fernen Seite herum bis vor die Schnauze
+      lage: 'boden', leib: 'boden', beine: 'liegen', welle: { faktor: 1, mindest: 0.8, boegen: 1, wandert: false },
+      hals: { ...RUHE, laenge: 0.9, winkel: 8 }, schwanz: { form: 'umlegenFern', rollung: 0 }, kopf: KOPF_SCHLAF,
     }),
     fressend: pose({
       leib: 'boden', hoehe: 0.92, welle: { faktor: 1, mindest: 1.15, boegen: 2, wandert: false },

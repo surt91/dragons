@@ -192,13 +192,11 @@ export interface Geometrie {
    * gelegt, seine Rückenseite liegt auf der unteren Seite der Röhre. 0 = nicht umgeschlagen.
    */
   schwanzWende: number;
-  /** Der umgelegte Schwanz liegt auf der nahen Seite (vor Bauch und Beinen) statt verdeckt hinter dem Körper. */
-  schwanzVorn: boolean;
   /**
-   * Stützstellen 0 … schwanzUmschlag − 1 liegen hinter dem Körper: Der Schwanz schlägt unter dem ruhenden Kopf nach
-   * hinten um (Halsziel `'aufSchwanz'`). 0 = kein Umschlag.
+   * Der umgelegte Schwanz liegt auf der nahen Seite (vor Bauch und Beinen; Schwanzform 'umlegen') statt hinter dem
+   * Körper ('umlegenFern': im Körperstreifen vor dem Rumpf gezeichnet, also verdeckt).
    */
-  schwanzUmschlag: number;
+  schwanzVorn: boolean;
   boden: Bodenkontakt;
   /** Fester Bezugspunkt (Rumpfmitte in Ruhelage), gleich für alle Phasen einer Bewegung. */
   anker: Punkt;

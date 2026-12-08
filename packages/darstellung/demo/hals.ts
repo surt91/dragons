@@ -3,6 +3,7 @@
  * aktuellen Stand. Jedes Feld: vergrößerter Ausschnitt am Halsansatz, darunter die ganze Figur klein. Zum Vergleich mit
  * einem älteren Stand die Seite dort aufnehmen und die Bilder nebeneinanderlegen (`?titel=` beschriftet die Spalte).
  * `?gross=2.5` zeigt die ganze Figur größer.
+ * `?bogen=lindwurm` – Schlafposen des Lindwurms im Vergleich (siehe LW_VARIANTEN).
  * `?bogen=beine` – Beine der Grauschwinge (Skelett) in allen Posen und im Kampf, Glutdrache als Gegenprobe; das
  *   Halle-Skelett als Referenz in der ersten Zeile (`?halle=0` lässt es weg).
  * Wenn alles gezeichnet ist, steht `data-fertig="1"` am <body>.
@@ -13,6 +14,7 @@ import {
 } from '../src/index.ts';
 import { auf, mal } from '../src/figur/matrix.ts';
 import { SKELETT_DATEIEN } from '../src/teile/skelett.ts';
+import { HALTUNGSPROFILE, type Posenprofil } from '../src/geometrie/profil.ts';
 import { KAMPF_BEWEGUNG } from '../src/figur/kampf.ts';
 import type { KampfBewegung } from '../src/figur/kampf-namen.ts';
 import HALLE_SKELETT from '../../app/src/raeume/bilder/waechterhalle/halle-skelett.webp?url';
@@ -237,10 +239,40 @@ async function beinBogen(r: DrachenRenderer): Promise<void> {
   });
 }
 
+/**
+ * `?bogen=lindwurm`: Schlafposen des Lindwurms als Daten, je Zeile eine Variante (eingebaut ist B, das Hufeisen). Die
+ * anderen bleiben als Vergleich: A Spirale (hohe Leibschlinge), C gestreckt in Wellen, D Doppelschlinge.
+ */
+const LW = HALTUNGSPROFILE.wurm.posen.schlafend;
+const LW_VARIANTEN: readonly { name: string; pp: Posenprofil }[] = [
+  { name: 'B Hufeisen (eingebaut)', pp: LW },
+  { name: 'A Spirale', pp: { ...LW, welle: { faktor: 1, mindest: 1.7, boegen: 1, wandert: false } } },
+  { name: 'C gestreckt', pp: { ...LW, welle: { faktor: 1, mindest: 1.0, boegen: 3, wandert: false }, hals: { ...LW.hals, laenge: 0.95, winkel: 6 }, schwanz: { ...LW.schwanz, form: 'boden' } } },
+  { name: 'D Doppelschlinge', pp: { ...LW, welle: { faktor: 1, mindest: 1.25, boegen: 2, wandert: false } } },
+];
+
+function lindwurmBogen(r: DrachenRenderer): void {
+  const tab = document.getElementById('bogen')!;
+  const posen = HALTUNGSPROFILE.wurm.posen as Record<Pose, Posenprofil>;
+  const f: Fall = { name: '', aussehen: R.lindwurm, pose: 'schlafend', skelett: false };
+  const nur = param.get('faelle')?.split(',').map(Number);
+  LW_VARIANTEN.forEach((v, i) => {
+    if (nur && !nur.includes(i)) return;
+    posen.schlafend = v.pp;
+    const tr = document.createElement('tr');
+    zelle(tr, [v.name], 'fall');
+    const [zoom, klein] = statisch(r, f, 'schlafend');
+    zelle(tr, [klein!, zoom!]);
+    tab.append(tr);
+  });
+  posen.schlafend = LW;
+}
+
 async function start(): Promise<void> {
   const r = await DrachenRenderer.erzeugen();
   await r.laden(SKELETT_DATEIEN);
   if (param.get('bogen') === 'beine') await beinBogen(r);
+  else if (param.get('bogen') === 'lindwurm') lindwurmBogen(r);
   else halsBogen(r);
   document.body.dataset.fertig = '1';
 }

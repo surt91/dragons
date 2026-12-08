@@ -115,17 +115,19 @@ describe('Posen – Einzelheiten', () => {
       const plan = zeichenplan(a, { pose: 'schlafend' });
       expect(g.augenZu).toBe(true);
       expect(plan.befehle.find((b) => b.name === 'kopf')?.material.auge?.zu).toBe(true);
-      // Der Lindwurm legt den Kopf auf den umgelegten Schwanz (Ziel = dessen Oberkante), die anderen ruhen tief am Boden.
-      const auflage = a.bauplan === 'wurm' ? g.kopfZiel! : 0;
-      // Der Schwanz reicht bis unter den Kopf und schlägt dort um (sonst ruhte der Kopf am Boden hinter dem Schwanzband).
-      if (a.bauplan === 'wurm') {
-        expect(g.schwanzUmschlag, art).toBeGreaterThan(0);
-        expect(auflage, art).toBeGreaterThan(a.schwanzDicke * 0.6);
-      } else expect(g.schwanzUmschlag, art).toBe(0);
-      expect(plan.kopfTief! - auflage, art).toBeLessThan(a.kopfHoehe * 0.4);
+      expect(plan.kopfTief!, art).toBeLessThan(a.kopfHoehe * 0.4);
       if (g.fluegel) expect(g.fluegel.nah.art).toBe('angelegt');
-      if (a.bauplan !== 'wurm') {
-        expect(g.schwanzWende, art).toBeGreaterThan(0);
+      expect(g.schwanzWende, art).toBeGreaterThan(0);
+      if (a.bauplan === 'wurm') {
+        // Hufeisen: Der Schwanz liegt auf der fernen Seite (verdeckt weder Hals noch Kopf) und mit der Spitze am Boden
+        // vor der Brust; vorher lief er auf der nahen Seite über den Hals.
+        expect(g.schwanzVorn, art).toBe(false);
+        expect(plan.befehle.some((b) => b.name === 'schwanz-vorn'), art).toBe(false);
+        const spitze = g.koerper.mitte[0]!;
+        expect(spitze[0], art).toBeGreaterThan(g.koerper.mitte[g.index.schulter]![0]);
+        expect(spitze[1], art).toBeLessThan(a.schwanzDicke);
+      } else {
+        expect(g.schwanzVorn, art).toBe(true);
         expect(plan.befehle.some((b) => b.name === 'schwanz-vorn'), art).toBe(true);
       }
     }

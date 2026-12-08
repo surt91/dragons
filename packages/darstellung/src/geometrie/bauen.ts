@@ -189,7 +189,7 @@ interface WirbelsaeuleKontext {
 }
 
 /** Rumpf und Schwanz hinter der Schulter (Winkelkette, Leib am Boden oder Boxtür-Stummel). */
-function hintenBauen(k: WirbelsaeuleKontext): { hinten: Kontrollpunkt[]; nHinten: number; wendeSegment: number; umschlagSegment: number } {
+function hintenBauen(k: WirbelsaeuleKontext): { hinten: Kontrollpunkt[]; nHinten: number; wendeSegment: number } {
   const { a, prof, pp, pose, phase, st, tuer, schwebt, gleiten, upR, loR, Lr, Ls, S0, welle, wandert, wellenGrad, welleWinkel, rollGrad, rollAnteil, spitzeW } = k;
   const nR = N_RUMPF, nT = N_SCHWANZ, nN = N_HALS;
   const rumpfSegmente = (mitWelle: boolean): Segment[] => rumpfKette(a, pp, mitWelle ? (s) => welleWinkel(s) : () => 0);
@@ -205,39 +205,40 @@ function hintenBauen(k: WirbelsaeuleKontext): { hinten: Kontrollpunkt[]; nHinten
     }
     return true;
   };
-  const umlegen = pp.schwanz.form === 'umlegen';
-  let wendeSegment = -1, umschlagSegment = -1;
+  const umlegen = pp.schwanz.form === 'umlegen' || pp.schwanz.form === 'umlegenFern';
+  let wendeSegment = -1;
 
   /**
-   * Schwanz um den Körper gelegt: hinter der Hüfte zum Boden, dann auf der nahen Seite nach vorn. Ruht der Kopf auf dem Schwanz (`'aufSchwanz'`), schlägt der Schwanz unter dem
-   * Kopf in einem engen Bogen nach hinten um; der Rest liegt verdeckt hinter Hals und Rumpf (`umschlagSegment`).
+   * Schwanz um den Körper gelegt: hinter der Hüfte zum Boden, dann nach vorn – auf der nahen Seite ('umlegen') oder auf
+   * der fernen Seite ('umlegenFern'). Auf der fernen Seite liegt er am Boden und biegt vor der Schnauze zum Betrachter ab
+   * (in der Seitenansicht verkürzt), statt als langer Stab nach vorn zu ragen.
    */
-  const umlegeWinkel = (huefte: Punkt): number[] => {
+  const umlegeWinkel = (huefte: Punkt): { winkel: number[]; laenge: number[] } => {
+    const fern = pp.schwanz.form === 'umlegenFern';
     const absinken = Math.max(4 * st, huefte[1] - schwanzR(2) * 1.05);
     const bogenL = klemme(absinken / 0.6, Ls * 0.16, Ls * 0.42);
     const len = Ls / nT;
-    const umschlagX = pp.hals.ziel === 'aufSchwanz' ? kopfRuheX(a, pp, S0) : Infinity;
-    let x = huefte[0], y = huefte[1], sU = Infinity, bogenU = 1;
-    const w: number[] = [];
+    const abbiegenX = fern ? S0[0] + a.halsLaenge * pp.hals.laenge * 0.8 + a.kopfLaenge * 0.45 : Infinity;
+    let x = huefte[0], y = huefte[1], sB = Infinity;
+    const w: number[] = [], laenge: number[] = [];
     for (let i = 0; i < nT; i++) {
       const s = ((i + 0.5) / nT) * Ls, t = (i + 0.5) / nT;
-      // Ruht der Kopf darauf, legt sich der Strang nach dem Bogen sanft auf den Boden (Unterseite am Boden), sonst
-      // schwebte das sich verjüngende Band über den Vorderpfoten; die Spitze liegt dann verdeckt hinter dem Körper.
-      const zumBoden = s < bogenL || s >= sU || umschlagX === Infinity ? 0
+      // auf der fernen Seite legt sich der Strang nach dem Bogen sanft auf den Boden (Unterseite am Boden)
+      const zumBoden = s < bogenL || !fern ? 0
         : klemme((Math.atan2(schwanzR(i) * 1.15 + st - y, len * 3) * 180) / Math.PI, -12, 0);
-      if (s >= bogenL && sU === Infinity && x >= umschlagX) {
-        sU = s;
-        umschlagSegment = i;
-        bogenU = Math.PI * schwanzR(i) * 1.2;
-      }
-      const wi = s < bogenL ? 192 + 168 * glatt(s / bogenL)
-        : 360 + 4 * glatt((t - 0.82) / 0.18) + zumBoden + 180 * glatt((s - sU) / bogenU);
-      if (wendeSegment < 0 && wi >= 320) wendeSegment = i;
-      x += Math.cos((wi * Math.PI) / 180) * len;
-      y += Math.sin((wi * Math.PI) / 180) * len;
+      if (s >= bogenL && sB === Infinity && x >= abbiegenX) sB = s;
+      const wi = s < bogenL ? 192 + 168 * glatt(s / bogenL) : 360 + (fern ? 0 : 4 * glatt((t - 0.82) / 0.18)) + zumBoden;
+      // Verkürzung beim Abbiegen zum Betrachter
+      const f = Math.cos(((86 * Math.PI) / 180) * glatt((s - sB) / (a.kopfLaenge * 0.6)));
+      // Wende (Rückenseite wieder oben): auf der nahen Seite im Bogen hinter dem Rumpf, auf der fernen erst hinter der
+      // aufliegenden Brust – im sichtbaren Bogen oder unter dem gewölbten Leib gäbe der Wechsel eine harte Naht.
+      if (wendeSegment < 0 && wi >= 320 && (!fern || x >= S0[0] - Lr * 0.03)) wendeSegment = i;
+      x += Math.cos((wi * Math.PI) / 180) * len * f;
+      y += Math.sin((wi * Math.PI) / 180) * len * f;
       w.push(wi);
+      laenge.push(len * f);
     }
-    return w;
+    return { winkel: w, laenge };
   };
 
   /** Schwanzwinkel je Segment (Winkelkette); `heben` hebt das Ende vor der Rolle an (Grad). */
@@ -289,7 +290,6 @@ function hintenBauen(k: WirbelsaeuleKontext): { hinten: Kontrollpunkt[]; nHinten
       hinten: turtle(S0, Array.from({ length: N_STUMMEL }, () => ({ len, winkel: 262, r, oben: upR, unten: loR }))),
       nHinten: N_STUMMEL,
       wendeSegment,
-      umschlagSegment,
     };
   }
   if (pp.leib === 'boden') {
@@ -321,7 +321,7 @@ function hintenBauen(k: WirbelsaeuleKontext): { hinten: Kontrollpunkt[]; nHinten
       const pts: Kontrollpunkt[] = [];
       const rumpfSeg = rumpfSegmente(false);
       let p: Punkt = S0, s = 0, w = 180;
-      const huefteWinkel: number[] = [];
+      let umgelegt: { winkel: number[]; laenge: number[] } | undefined;
       for (let idx = 0; idx < nR + nT; idx++) {
         const istRumpf = idx < nR;
         const len = istRumpf ? Lr / nR : Ls / nT;
@@ -334,13 +334,14 @@ function hintenBauen(k: WirbelsaeuleKontext): { hinten: Kontrollpunkt[]; nHinten
           p = q;
         } else {
           if (umlegen) {
-            if (huefteWinkel.length === 0) huefteWinkel.push(...umlegeWinkel(p));
-            w = huefteWinkel[iT]!;
+            umgelegt ??= umlegeWinkel(p);
+            w = umgelegt.winkel[iT]!;
+            p = plus(p, mal(richtung(w), umgelegt.laenge[iT]!));
           } else {
             const t0 = (iT + 0.5) / nT, t1 = (iT - 0.5) / nT;
             w += rollWinkel(t0, rollGrad, rollAnteil) - rollWinkel(Math.max(1 - rollAnteil, t1), rollGrad, rollAnteil);
+            p = plus(p, mal(richtung(w), len));
           }
-          p = plus(p, mal(richtung(w), len));
         }
         const seg = istRumpf ? rumpfSeg[idx]! : { r: schwanzR(iT), oben: 1, unten: 1 };
         pts.push([p[0], p[1], seg.r, seg.oben, seg.unten]);
@@ -350,33 +351,21 @@ function hintenBauen(k: WirbelsaeuleKontext): { hinten: Kontrollpunkt[]; nHinten
     };
     let pts = bauen1(0);
     if (mitRolle) for (let idx = 1; idx <= 8 && !rolleFrei(pts); idx++) pts = bauen1(idx * anstieg * 0.3);
-    return { hinten: pts, nHinten: nR + nT, wendeSegment, umschlagSegment };
+    return { hinten: pts, nHinten: nR + nT, wendeSegment };
   }
   const rumpfSeg = rumpfSegmente(true);
   const h = turtle(S0, rumpfSeg).at(-1);
   const huefte: Punkt = h ? [h[0], h[1]] : S0;
   if (umlegen) {
-    return { hinten: turtle(S0, rumpfSeg.concat(schwanzSegmente(umlegeWinkel(huefte)))), nHinten: nR + nT, wendeSegment, umschlagSegment };
+    const u = umlegeWinkel(huefte);
+    const seg = schwanzSegmente(u.winkel).map((sg, i) => ({ ...sg, len: u.laenge[i]! }));
+    return { hinten: turtle(S0, rumpfSeg.concat(seg)), nHinten: nR + nT, wendeSegment };
   }
   let hinten = turtle(S0, rumpfSeg.concat(schwanzSegmente(schwanzWinkel(0))));
   if (!schwebt && rollGrad > 1) {
     for (let idx = 1; idx <= 10 && !rolleFrei(hinten); idx++) hinten = turtle(S0, rumpfSeg.concat(schwanzSegmente(schwanzWinkel(idx * 9))));
   }
-  return { hinten, nHinten: nR + nT, wendeSegment, umschlagSegment };
-}
-
-/** Stelle vor der Schulter, an der der Kopf beim Halsziel `'aufSchwanz'` auf dem umgelegten Schwanz ruht. */
-function kopfRuheX(a: Aussehen, pp: Posenprofil, S0: Punkt): number {
-  return S0[0] + a.halsLaenge * pp.hals.laenge * 0.8;
-}
-
-/**
- * Oberkante des umgelegten Schwanzes unter dem ruhenden Kopf: erste Stützstelle (von der Schulter zur Spitze), die die
- * Stelle `x` vor der Schulter erreicht. null, wenn der Schwanz nicht so weit nach vorn reicht.
- */
-function schwanzOberkante(hinten: readonly Kontrollpunkt[], x: number): number | null {
-  const p = hinten.find((c, i) => i > 0 && c[0] >= x && hinten[i - 1]![0] < x);
-  return p ? p[1] + p[2] * p[3] : null;
+  return { hinten, nHinten: nR + nT, wendeSegment };
 }
 
 /** Halssegmente vor der Schulter (frei, zielsuchend oder Boxtür). */
@@ -397,7 +386,6 @@ function halsBauen(
   kopfWinkelEff: number,
   korrektur: number,
   amBoden: (c: Kontrollpunkt) => Kontrollpunkt,
-  hinten: readonly Kontrollpunkt[],
 ): { vorne: Kontrollpunkt[]; kopfZiel: number | null } {
   const nN = N_HALS;
   const halsR = (t: number): number => a.rumpfDicke * 0.82 + (a.halsDicke - a.rumpfDicke * 0.82) * Math.min(1, t * 1.5);
@@ -443,8 +431,6 @@ function halsBauen(
     const fressen = ziel === 'futter';
     kopfZiel = ziel === 'futter' ? a.kopfLaenge * 0.03
       : ziel === 'ruhe' ? 1.5 * st
-      // reicht der Schwanz nicht bis unter den Kopf, liegt davor nichts im Weg: Kopf auf dem Boden wie bei 'ruhe'
-      : ziel === 'aufSchwanz' ? schwanzOberkante(hinten, kopfRuheX(a, pp, S0)) ?? 1.5 * st
       : ((z: never): never => z)(ziel);
     const biegung = pp.hals.winkel, formS = pp.hals.s;
     halsSeg = suche(
@@ -608,14 +594,14 @@ export function bauen(a: Aussehen, optionen: BauOptionen = {}): Geometrie {
   const S0: Punkt = [0, s0y + wippen - tuerY];
   const amBoden = (c: Kontrollpunkt): Kontrollpunkt => [c[0], Math.max(c[1], c[2] * c[4] + st), c[2], c[3], c[4]];
   const spitzeW = spitzenMass(a);
-  const { hinten, nHinten, wendeSegment, umschlagSegment } = hintenBauen({
+  const { hinten, nHinten, wendeSegment } = hintenBauen({
     a, prof, pp, pose, phase, st, tuer, schwebt, gleiten, upR, loR, Lr, Ls, S0, welle, wandert, wellenGrad, welleWinkel,
     rollGrad, rollAnteil, spitzeW,
   });
   const kopfWinkelEff = a.kopfWinkel + kopfDrehung;
   const { vorne, kopfZiel } = halsBauen(
     a, pp, pose, phase, st, tuer, variante, fliegt, schlag, wandert, wellenGrad, welleWinkel, S0, kopfWinkelEff,
-    optionen.kopfKorrektur ?? 0, amBoden, hinten,
+    optionen.kopfKorrektur ?? 0, amBoden,
   );
   const s0: Kontrollpunkt = [S0[0], S0[1], tuer ? a.rumpfDicke * 0.82 : a.rumpfDicke * (istSchlank ? 1 : 0.95), upR, loR];
   let ctrl: Kontrollpunkt[] = hinten.slice().reverse().concat([s0], vorne);
@@ -632,8 +618,7 @@ export function bauen(a: Aussehen, optionen: BauOptionen = {}): Geometrie {
   const iHuefte = tuer ? 0 : nT * proSeg;
   const iKopf = N - 1;
   const schwanzWende = wendeSegment >= 0 ? Math.max(0, Math.min(iHuefte, (nT - wendeSegment) * proSeg - proSeg / 2)) : 0;
-  const schwanzVorn = schwanzWende > 0;
-  const schwanzUmschlag = umschlagSegment >= 0 ? Math.max(0, Math.min(schwanzWende, (nT - umschlagSegment) * proSeg - proSeg / 2)) : 0;
+  const schwanzVorn = schwanzWende > 0 && pp.schwanz.form === 'umlegen';
   merke(koerper.oben);
   merke(koerper.unten);
   const ks = (i: number): Kontrollpunkt => koerper.s[Math.max(0, Math.min(N - 1, i))]!;
@@ -684,7 +669,6 @@ export function bauen(a: Aussehen, optionen: BauOptionen = {}): Geometrie {
     augenZu,
     schwanzWende,
     schwanzVorn,
-    schwanzUmschlag,
     boden,
     anker,
     koerper,

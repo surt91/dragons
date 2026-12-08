@@ -6,7 +6,7 @@ Stand: 2026-12-07. Kern-1.0, Phase 6, die Notizen 10, Block J und die Taskliste 
 
 ## Gerade in Arbeit
 
-- *(nichts)*
+- Taskliste Proben-Feinschliff, nacheinander (Q1 → Q2 → Q7 → Q4 → Q5/Q6 → Q3 → Q8-Bogen), je Task ein Unteragent auf `main`. Jetzt: **Q1** (Kern `ausflug.ts`/`daten/minispiele.ts`, App Ausflugsfenster, Katalog).
 
 ## Hier weitermachen
 

@@ -1,6 +1,7 @@
 /**
- * PROTOTYP-Bogen „Halsansatz“ (Variantenvergleich 2026-12-08): Zeilen = Fälle, Spalten = Varianten (`HALS_PROBE`).
- * Jedes Feld: vergrößerter Ausschnitt am Halsansatz, darunter die ganze Figur klein.
+ * Prüfbogen „Halsansatz“: Zeilen = Fälle (alle Kopftypen schlafend, Kampf, Gegenproben), eine Spalte mit dem
+ * aktuellen Stand. Jedes Feld: vergrößerter Ausschnitt am Halsansatz, darunter die ganze Figur klein. Zum Vergleich mit
+ * einem älteren Stand die Seite dort aufnehmen und die Bilder nebeneinanderlegen (`?titel=` beschriftet die Spalte).
  * `?bogen=beine` – Skelett-Beine (`BEIN_PROBE`) im Kampf und stehend.
  * Wenn alles gezeichnet ist, steht `data-fertig="1"` am <body>.
  */
@@ -10,7 +11,7 @@ import {
 } from '../src/index.ts';
 import { auf, mal } from '../src/figur/matrix.ts';
 import { SKELETT_DATEIEN } from '../src/teile/skelett.ts';
-import { BEIN_PROBE, BEIN_VARIANTEN, type BeinVariante, HALS_PROBE, HALS_VARIANTEN } from '../src/webgl/hals-probe.ts';
+import { BEIN_PROBE, BEIN_VARIANTEN, type BeinVariante } from '../src/webgl/hals-probe.ts';
 import { KAMPF_BEWEGUNG } from '../src/figur/kampf.ts';
 import type { KampfBewegung } from '../src/figur/kampf-namen.ts';
 import HALLE_SKELETT from '../../app/src/raeume/bilder/waechterhalle/halle-skelett.webp?url';
@@ -34,16 +35,20 @@ interface Fall {
   skelett: boolean;
 }
 
+const R = REFERENZ_AUSSEHEN;
 const FAELLE: Fall[] = [
-  { name: 'Glutdrache schlafend', aussehen: REFERENZ_AUSSEHEN.glutdrache, pose: 'schlafend', skelett: false },
-  { name: 'Himmelsdrache schlafend', aussehen: REFERENZ_AUSSEHEN.himmelsdrache, pose: 'schlafend', skelett: false },
-  { name: 'Lindwurm schlafend', aussehen: REFERENZ_AUSSEHEN.lindwurm, pose: 'schlafend', skelett: false },
-  { name: 'Funkendrache liegend', aussehen: REFERENZ_AUSSEHEN.funkendrache, pose: 'liegend', skelett: false },
-  { name: 'Wyvern fressend', aussehen: REFERENZ_AUSSEHEN.wyvern, pose: 'fressend', skelett: false },
-  { name: 'Glutdrache stehend (Gegenprobe)', aussehen: REFERENZ_AUSSEHEN.glutdrache, pose: 'stehend', skelett: false },
-  { name: 'Glutdrache Kampf (Gegenprobe)', aussehen: REFERENZ_AUSSEHEN.glutdrache, pose: 'kampf', skelett: false },
-  { name: 'Grauschwinge Kampf', aussehen: GRAUSCHWINGE, pose: 'kampf', skelett: true },
+  { name: 'Glutdrache schlafend', aussehen: R.glutdrache, pose: 'schlafend', skelett: false },
+  { name: 'Wyvern schlafend', aussehen: R.wyvern, pose: 'schlafend', skelett: false },
+  { name: 'Funkendrache schlafend', aussehen: R.funkendrache, pose: 'schlafend', skelett: false },
+  { name: 'Lindwurm schlafend', aussehen: R.lindwurm, pose: 'schlafend', skelett: false },
+  { name: 'Himmelsdrache schlafend', aussehen: R.himmelsdrache, pose: 'schlafend', skelett: false },
   { name: 'Grauschwinge schlafend', aussehen: GRAUSCHWINGE, pose: 'schlafend', skelett: true },
+  { name: 'Glutdrache Kampf', aussehen: R.glutdrache, pose: 'kampf', skelett: false },
+  { name: 'Grauschwinge Kampf', aussehen: GRAUSCHWINGE, pose: 'kampf', skelett: true },
+  { name: 'Himmelsdrache fliegend', aussehen: R.himmelsdrache, pose: 'fliegend', skelett: false },
+  { name: 'Glutdrache stehend (Gegenprobe)', aussehen: R.glutdrache, pose: 'stehend', skelett: false },
+  { name: 'Funkendrache liegend (Gegenprobe)', aussehen: R.funkendrache, pose: 'liegend', skelett: false },
+  { name: 'Wyvern fressend (Gegenprobe)', aussehen: R.wyvern, pose: 'fressend', skelett: false },
 ];
 
 const ZOOM_B = 340, ZOOM_H = 250, KLEIN_B = 300, KLEIN_H = 140;
@@ -121,28 +126,18 @@ function halsBogen(r: DrachenRenderer): void {
   const tab = document.getElementById('bogen')!;
   const kopf = document.createElement('tr');
   zelle(kopf, ['']);
-  const titel: Record<string, string> = {
-    heute: 'heute', A: 'A: Kopf ohne Halsansatz', B: 'B: längerer, weicher Übergang', C: 'C: Hals über dem Stumpf', D: 'D: Halswurzel unter dem Kopf',
-  };
-  const varianten = (param.get('varianten')?.split(',') ?? HALS_VARIANTEN) as typeof HALS_VARIANTEN;
-  for (const v of varianten) {
-    const th = document.createElement('th');
-    th.textContent = titel[v]!;
-    kopf.append(th);
-  }
+  const th = document.createElement('th');
+  th.textContent = param.get('titel') ?? 'aktuell';
+  kopf.append(th);
   tab.append(kopf);
   const nur = param.get('faelle')?.split(',').map(Number);
   FAELLE.forEach((f, i) => {
     if (nur && !nur.includes(i)) return;
     const tr = document.createElement('tr');
     zelle(tr, [f.name], 'fall');
-    for (const v of varianten) {
-      HALS_PROBE.variante = v;
-      zelle(tr, f.pose === 'kampf' ? kampf(r, f) : statisch(r, f, f.pose));
-    }
+    zelle(tr, f.pose === 'kampf' ? kampf(r, f) : statisch(r, f, f.pose));
     tab.append(tr);
   });
-  HALS_PROBE.variante = 'heute';
 }
 
 /** Ausschnitt [x0, y0, x1, y1] (Anteile) einer Leinwand als neue, auf `breite` px skalierte Leinwand. */

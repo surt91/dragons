@@ -32,10 +32,11 @@ export interface KopfSchnitt {
 }
 
 export const KOPF_SCHNITT = {
-  // Wange und Kieferwinkel reichen bis v ≈ 0,68 (hinter den Wangenstacheln) und bis v ≈ 0,73 unter dem Kinn. Der
-  // gemalte Nacken samt Stachelkamm links (u < 0,2) gehört zum Hals und fällt weg, sonst steht er über dem Hals der Figur.
+  // Eng um den Hinterkopf: Die beiden Ohrstacheln oben links (Spitzen ≈ 0,1/0,12 und 0,07/0,25) und die Spitzen der
+  // Wangenstacheln bleiben; die Linie läuft dazwischen am Nacken entlang. Wange und Kieferwinkel reichen bis v ≈ 0,68,
+  // unter dem Kinn bis v ≈ 0,73. Der gemalte Nacken samt Stachelkamm links gehört zum Hals und fällt weg.
   'kopf-kraeftig': {
-    linie: [[0.215, 0], [0.235, 0.1], [0.215, 0.2], [0.19, 0.3], [0.19, 0.45], [0.22, 0.56], [0.27, 0.64], [0.33, 0.68], [0.42, 0.715], [0.5, 0.735], [0.57, 0.73], [0.65, 0.72]],
+    linie: [[0.17, 0], [0.09, 0.115], [0.065, 0.252], [0.13, 0.27], [0.19, 0.3], [0.172, 0.355], [0.2, 0.405], [0.205, 0.455], [0.19, 0.54], [0.235, 0.59], [0.27, 0.64], [0.33, 0.68], [0.42, 0.715], [0.5, 0.735], [0.57, 0.73], [0.65, 0.72]],
     anker: [0.3166, 0.3968],
     halsBis: 0.546,
     halsHoehe: 0.5,
@@ -46,9 +47,10 @@ export const KOPF_SCHNITT = {
     halsBis: 0.324,
     halsHoehe: 0.38,
   },
-  // Unterkante der Ohrflosse, dann die Kieferlinie zur Kehle.
+  // Um die nach unten zeigende Spitze der Ohrflosse herum (≈ 0,08/0,72), unter dem untersten Wangenstachel
+  // (bis v ≈ 0,645) durch, dann die Kieferlinie zur Kehle.
   'kopf-funke': {
-    linie: [[0, 0.5], [0.15, 0.55], [0.22, 0.585], [0.33, 0.6], [0.4, 0.64], [0.46, 0.68], [0.52, 0.71], [0.62, 0.7]],
+    linie: [[0, 0.5], [0.06, 0.74], [0.09, 0.72], [0.16, 0.6], [0.2, 0.575], [0.22, 0.585], [0.3, 0.6], [0.315, 0.65], [0.41, 0.655], [0.46, 0.68], [0.52, 0.71], [0.62, 0.7]],
     anker: [0.3248, 0.4193],
     halsBis: 0.53,
     halsHoehe: 0.4,
@@ -74,12 +76,13 @@ export const KOPF_SCHNITT = {
 /**
  * Schädel der Grauschwinge (`teile-skelett/skelett-kopf`, deckungsgleich mit `kopf-schlank`): hinter dem
  * Hinterhaupt-Höcker, unter dem Gelenkkopf und hinter dem Kiefergelenk; die gemalten Halswirbel fallen weg. Die
- * Wirbelkette sitzt als oberes Band über der Halsachse; damit sie ins Hinterhauptgelenk (Bild ≈ 0,38/0,56, hinter und
- * unter der Augenhöhle) mündet, liegt der Anker (Halsachse) um die Bandhöhe tiefer.
+ * Wirbelkette sitzt als oberes Band über der Halsachse. Wie in den Szenenbildern (Gruft, Wächterhalle) mündet sie
+ * hinten am Schädel knapp unter Augenhöhlenhöhe ins Hinterhauptgelenk (Bild ≈ 0,33–0,37/0,45–0,55), nicht unten
+ * am Kiefer; dafür liegt der Anker (Halsachse) nur um gut die halbe Bandhöhe tiefer.
  */
 export const SKELETT_KOPF_SCHNITT: KopfSchnitt = {
   linie: [[0, 0.3], [0.27, 0.36], [0.29, 0.47], [0.33, 0.53], [0.36, 0.555], [0.375, 0.575], [0.37, 0.62], [0.38, 0.66], [0.38, 0.75], [0.7, 0.75]],
-  anker: [0.41, 0.8],
+  anker: [0.41, 0.56],
   halsBis: 0.5,
   halsHoehe: 0.3,
 };

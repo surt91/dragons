@@ -5302,6 +5302,14 @@
     "quelle": "nano-banana: phase-6-feinschliff",
     "vorladen": "bedarf"
   },
+  "minispiele/kulisse-probe-eiche": {
+    "datei": "minispiele/kulisse-probe-eiche.webp",
+    "art": "hintergrund",
+    "breite": 1920,
+    "hoehe": 1080,
+    "quelle": "werkzeuge/raeume: papier/kulisse-probe-eiche-v3-s2",
+    "vorladen": "bedarf"
+  },
   "minispiele/kulisse-probe-firn": {
     "datei": "minispiele/kulisse-probe-firn.webp",
     "art": "hintergrund",
@@ -5324,14 +5332,6 @@
     "breite": 1920,
     "hoehe": 1080,
     "quelle": "werkzeuge/raeume: papier/kulisse-probe-laterne-v2-s2",
-    "vorladen": "bedarf"
-  },
-  "minispiele/kulisse-probe-eiche": {
-    "datei": "minispiele/kulisse-probe-eiche.webp",
-    "art": "hintergrund",
-    "breite": 1920,
-    "hoehe": 1080,
-    "quelle": "werkzeuge/raeume: papier/kulisse-probe-eiche-v3-s2",
     "vorladen": "bedarf"
   },
   "minispiele/kulisse-probe-ranken": {
@@ -5470,12 +5470,12 @@
       0.6
     ]
   },
-  "minispiele/scharte-decke": {
-    "datei": "minispiele/scharte-decke.webp",
+  "minispiele/scharte-flanken": {
+    "datei": "minispiele/scharte-flanken.webp",
     "art": "sprite",
     "breite": 1920,
-    "hoehe": 289,
-    "quelle": "werkzeuge/raeume/boden_parallax.py: scharte-decke s203/s213 (nahtlos kachelbar)",
+    "hoehe": 615,
+    "quelle": "werkzeuge/raeume/boden_parallax.py: scharte-flanken s262/s272 (nahtlos kachelbar)",
     "vorladen": "bedarf",
     "fuss": [
       0.5,

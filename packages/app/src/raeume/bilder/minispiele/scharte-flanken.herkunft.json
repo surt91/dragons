@@ -1,0 +1,19 @@
+{
+  "art": "minispiel-parallax",
+  "schluessel": "minispiele/scharte-flanken",
+  "stil": "papier-federaquarell",
+  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+  "werkzeug": "werkzeuge/raeume/boden_parallax.py",
+  "seeds": [
+    262,
+    272
+  ],
+  "verfahren": "t2i -> 50% np.roll -> Qwen-Edit Mittelnaht-Heilung -> weiche Überblendung -> Freistellen",
+  "beschreibung": "Steile Felsflanken der Windscharte, von unten aufragend, im Wechsel hoch und tief (transparent, nahtlos kachelbar)",
+  "prompt": "Delicate hand-painted watercolour wash with fine ink pen lines and very subtle vintage paper texture, bright high-altitude daylight palette of cool silver-grey granite, blue-grey shadows and brilliant white snow, strictly no warm colours, no beige, no brown, no ochre, no sand, illustrated storybook style. Wide horizontal side-view strip of a few slender, steep, jagged cool blue-grey granite rock spires and narrow sheer crag walls rising from the bottom edge to sharp pointed tips, like the sides of a narrow mountain pass, alternating along the width: a tall needle-sharp spire, then a wide empty gap where the rock dips down low to the bottom edge, then a shorter cluster of crags, then another tall spire, with wide areas of empty white between them. Cold silver-grey stone, sunlit on their left edges, deep blue-grey shadowed faces, thin streaks of snow and frost in the cracks, fine ink outlines and delicate ink hatching, painted like a storybook watercolour, not a photograph. All rock attached solidly along the bottom edge, the row continuing past the very left and very right edge, against a completely plain flat pure white empty background above. No snow caps on the tips. Nothing hangs from the top. No sky colour, no clouds, no trees, no animals, no birds, no text.",
+  "datum": "2026-12-08",
+  "groesse": [
+    1920,
+    615
+  ]
+}

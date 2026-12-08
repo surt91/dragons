@@ -72,12 +72,15 @@ export const KRISTALLSPALTE: EbenenSatz = {
   ],
 };
 
-/** Windscharte (P8b): Himmel mit ziehendem Wolkenmeer (Luftstrom), ferne Gipfel, Felszacken oben und unten. */
+/**
+ * Windscharte (P8b): Himmel mit ziehendem Wolkenmeer (Luftstrom), ferne Gipfel, steile Felsflanken, die von unten im
+ * Wechsel hoch und tief aufragen (Q7: nichts hängt von oben), nahe Felszacken.
+ */
 export const WINDSCHARTE: EbenenSatz = {
   ebenen: [
     { bild: 'minispiele/scharte-himmel', faktor: 0.03, y: 0, b: 960, h: 540, drift: 14 },
     { bild: 'minispiele/scharte-gipfel-fern', faktor: 0.12, y: 358, b: 1280, h: 182 },
-    { bild: 'minispiele/scharte-decke', faktor: 0.45, y: 0, b: 1100, h: 166 },
+    { bild: 'minispiele/scharte-flanken', faktor: 0.45, y: 188, b: 1100, h: 352 },
     { bild: 'minispiele/scharte-zacken-nah', faktor: 0.85, y: 463, b: 1280, h: 77, vorne: true },
   ],
 };

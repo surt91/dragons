@@ -22,6 +22,7 @@ Bindung, Techniken, Halter, Lebenslauf und Abschied, Ausflüge und die Vorbereit
 
 | Punkt | Quelle | Status | Idee |
 |---|---|---|---|
+| Grauschwinge im Kampf (Q8, 2026-12-08): Rumpf, Hals, Schwanz, Schädel und hautlose Flügel folgen jetzt dem Ausstellungs-Skelett; die Beine sind noch der dicke, gerade Knochenschaft (`skelett-glied`) und wirken neben den schlanken Beinknochen der Wächterhalle fleischig; der Schädel ist größer und gehörnt, aber noch schlanker als der massige der Halle | Taskliste Proben-Feinschliff Q8 | zur Abnahme | wenn es stört: eigenes Beinknochen-Bild (Gelenkköpfe, schlanker Schaft) und Schädel erneut über `werkzeuge/teile/skelett_erzeugen.py` |
 | Schritte einer Schatzsuche kommen am Ziel vor allen anderen Szenen, auch gleich wieder nach einem Rückzieher | Kern Teil 2 | beobachten | wenn es im Spieltest stört: Vorrang nur, wenn der Schritt nicht beim letzten Besuch dieses Ziels kam |
 | Lebensbuch: „Bestzeit“ und „Höchstnote“ je Disziplin wären ein schöner Nebeneffekt; heute nennt nur der erste Start das Ergebnis | Auftrag 2026-11-15 | geplant | **vor 1.0** (Auftraggeber 2026-12-06): aus den Ergebnissen ableiten (nicht speichern), im Steckbrief zeigen |
 | Vorführstände `abenteuer` und `proben` tragen ihre Gerüchte als nachgetragene Daten (sonst kämen sie nur zufällig aus Ausflugsszenen); alles andere ist über Ausflüge und Käufe gespielt. `?ausflug=D1:ruinen` beginnt für Aufnahmen beim Laden einen Ausflug | App Teil 2 2026-11-16 | gewollt | – |

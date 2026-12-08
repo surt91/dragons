@@ -234,7 +234,7 @@ EBENEN |= {
 
 # Windscharte (Renn-Probe `windscharte`, P8b): schmaler Felsdurchlass hoch über den Wolken in hellem Licht. Das
 # Wolkenmeer liegt im Hintergrund und zieht mit `drift` (weiße Wolken lassen sich vom weißen Grund nicht freistellen);
-# Felszacken hängen oben und stehen unten, die Mitte bleibt offene Luft für die Bahn.
+# steile Felsflanken ragen von unten auf (Q7: nichts hängt von oben), die obere Hälfte bleibt offene Luft für die Bahn.
 SCHARTE_STIL = (
     "Delicate hand-painted watercolour wash with fine ink pen lines and very subtle vintage paper texture, bright "
     "high-altitude daylight palette of cool silver-grey granite, blue-grey shadows and brilliant white snow, strictly "
@@ -281,24 +281,28 @@ EBENEN |= {
             "buildings, no animals, no text."
         ),
     ),
-    "scharte-decke": Ebene(
-        id="scharte-decke",
-        schluessel="minispiele/scharte-decke",
+    "scharte-flanken": Ebene(
+        id="scharte-flanken",
+        schluessel="minispiele/scharte-flanken",
         stil=SCHARTE_STIL,
         art="sprite",
-        roh_groesse=(1920, 384),
-        ziel_groesse=(1920, 289),
-        seeds=(203, 213),
+        roh_groesse=(1920, 640),
+        ziel_groesse=(1920, 0),
+        seeds=(262, 272),
         transparent_oben=True,
-        frei_von="unten",
-        was_freistellen="",
-        beschreibung="Überhängende Felszacken der Windscharte (oben, transparent, nahtlos kachelbar)",
+        was_freistellen="the grey granite rock spires and crags",
+        beschreibung="Steile Felsflanken der Windscharte, von unten aufragend, im Wechsel hoch und tief (transparent, nahtlos kachelbar)",
         prompt=(
-            "Wide horizontal side-view strip of weathered cool silver-grey granite crags and jagged rock teeth hanging "
-            "down from the top edge, stretching all the way from the left edge to the right edge, sunlit on their "
-            "edges, with thin wind-blown streaks of snow and frost, delicate ink hatching, the rock attached solidly "
-            "along the top edge, against a completely plain flat pure white empty background below. No sky colour, "
-            "no clouds, no ground, no trees, no animals, no birds, no text."
+            "Wide horizontal side-view strip of a few slender, steep, jagged cool blue-grey granite rock spires and "
+            "narrow sheer crag walls rising from the bottom edge to sharp pointed tips, like the sides of a narrow "
+            "mountain pass, alternating along the width: a tall needle-sharp spire, then a wide empty gap where the "
+            "rock dips down low to the bottom edge, then a shorter cluster of crags, then another tall spire, with "
+            "wide areas of empty white between them. Cold silver-grey stone, sunlit on their left edges, deep blue-grey "
+            "shadowed faces, thin streaks of snow and frost in the cracks, fine ink outlines and delicate ink "
+            "hatching, painted like a storybook watercolour, not a photograph. All rock attached solidly along the "
+            "bottom edge, the row continuing past the very left and very right edge, against a completely plain flat "
+            "pure white empty background above. No snow caps on the tips. Nothing hangs from the top. No sky colour, "
+            "no clouds, no trees, no animals, no birds, no text."
         ),
     ),
     "scharte-zacken-nah": Ebene(

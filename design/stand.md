@@ -6,11 +6,11 @@ Stand: 2026-12-07. Kern-1.0, Phase 6, die Notizen 10, Block J und die Taskliste 
 
 ## Gerade in Arbeit
 
-- **Taskliste [Proben passend zum Ort](taskliste-proben-orte.md)** (P3–P8b offen): Unteragent P8b Windscharte + Klamm (Parallax, `werkzeuge/raeume/boden_parallax.py`, `rennen/ebenen.ts`, `minispiele/proben.ts`). Ungepusht seit `de9452ce`.
+- Abschlussprüfung und Push der Taskliste „Proben passend zum Ort“ (P1–P8 erledigt, Liste gelöscht; Abnahmepunkte in `beobachtungen/raeume-und-bilder.md` und `wettbewerbe.md`).
 
 ## Hier weitermachen
 
-1. **Abnahme vor 1.0:** Punkte „zur Abnahme“ in den [Beobachtungen](beobachtungen/README.md) (u. a. Ranken- und Laternen-Probe, Kampf-Breite, Kontaktbögen) und die Liste [Abnahme im Devserver](abnahme-1-0-devserver.md); Titelvorschläge in [Titelideen](titelideen.md).
+1. **Abnahme vor 1.0:** Punkte „zur Abnahme“ in den [Beobachtungen](beobachtungen/README.md) (u. a. Proben-Strecken und -Kulissen, Renn-Proben-Schwelle P7, Kampf-Breite, Kontaktbögen) und die Liste [Abnahme im Devserver](abnahme-1-0-devserver.md); Titelvorschläge in [Titelideen](titelideen.md).
 2. **Abschluss:** Befunde umsetzen, Spieltitel & Veröffentlichung klären, danach der **Firefox-Prüflauf** (`./werkzeuge/abschluss.sh --firefox`).
 
 ## Liegt beim Auftraggeber

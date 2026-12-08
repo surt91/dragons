@@ -33,6 +33,15 @@ Renderer, Gliederfigur und Papierfigur, Kiefergelenk, Teile und Eier, Laden und 
 | Maulinneres: Glutdrache, Wyvern und Lindwurm sind noch mit dem alten Verfahren gezeichnet (dunkler Spalt, breiter Maskenrand); `maulinneres.py` erkennt Luft jetzt nur in glattem Grau. Beim nächsten Liefern dieser Köpfe Rohbilder mit `--frisch` erzeugen und das Ergebnis ansehen | Nachbesserung Kiefergelenk 2026-11-15 | beobachten | bei Bedarf dieselben Angaben (`prompt_zusatz`, `spalt`, `rand`) wie beim Funkendrachen setzen |
 | Gähnen im Raum: Stehende Drachen gähnen alle 40 s einmal (Bewegung `stehen`, je Drache versetzt) | Kiefergelenk 2026-11-15 | beobachten | Häufigkeit im Spieltest prüfen |
 | **Liegepose verbessern:** Die Papierstücke liegen dort in sehr ungünstigen Winkeln aneinander; beim Funkendrachen hat der Hals z. B. keinen Kontakt zum Halsansatz am Kopf | Auftraggeber 2026-12-06 | offen | prüfen, wie sich Hals, Kopf und Rumpf im Liegen besser fügen (Gelenkwinkel, Halsbeugung, Reihenfolge der Glieder); Bildschirmfotos aller Arten liegend vorlegen |
+| Kopf ohne Halsansatz, wo der Hals von hinten kommt (schlafend, Flug, Gang, Papierfigur): umgesetzt auf Zweig `worktree-agent-afcb5b9ca7bfecfcd` (`teile/kopf-schnitt.ts`), noch nicht auf `main` | Abnahme Halsansatz 2026-12-08 | in Arbeit | Feinschliff nach den folgenden Punkten, dann Abnahme |
+| Aufgerollter Lindwurm (schlafend): Es sieht fast so aus, als säße der Kopf an der falschen Seite – genau untersuchen (Lage von Kopf, Hals und Schwanz in der Einrollpose); vermutlich schon vorher so | Abnahme Halsansatz 2026-12-08 | offen | – |
+| Grauschwinge: Der Schädel muss noch ein klein wenig anders sitzen (Anker am Hinterhaupt) | Abnahme Halsansatz 2026-12-08 | offen | – |
+| Glutdrache liegend/schlafend: Ein Teil von Hinterkopf/Nacken bleibt sichtbar und kollidiert mit dem Hals | Abnahme Halsansatz 2026-12-08 | offen | – |
+| Himmelsdrache: Der Hals ist am Kopfansatz hart senkrecht abgeschnitten; entweder Körper/Hals schmaler oder Kopf größer | Abnahme Halsansatz 2026-12-08 | offen | – |
+| Glutdrache: Das Horn, das unten links Richtung Hals absteht, soll weg (Kopfbild ändern) | Abnahme Halsansatz 2026-12-08 | offen | Kopfbild bzw. Maske über den Bildserver aus dem vorhandenen Bild neu erzeugen (Frage des Auftraggebers) |
+| Glutdrache und Funkendrache: Die Hörner oben auf dem Kopf haben eine kleine Spalte zum Kopf und sollen besser anschließen | Abnahme Halsansatz 2026-12-08 | offen | – |
+| Animationssystem: Der Auftraggeber ist offen für ein besseres System als die Papiertheater-Gelenke (Vorschlag zur Entscheidung vorlegen) | Abnahme Halsansatz 2026-12-08 | offen | – |
+| Skelettbeine: Variante c (Einzelknochen mit verdickten Enden) gewählt, ohne Kontaktschatten und Muskelansatz; Prototyp auf demselben Zweig (`BEIN_PROBE`) | Entscheidung Auftraggeber 2026-12-08 | in Arbeit | fest einbauen, Schalter entfernen |
 
 ## Bänderkampf (Bewegungen der Figur)
 

@@ -12,6 +12,7 @@
  * Rückenkamm (Stacheln, Platten, Mähne) und Schwanzspitze werden nicht geschnitten: Jedes Element gehört ganz zu
  * einem Leibteil und ist ein eigenes Papierteil hinter dem Leib. So entstehen an den Gliedgrenzen keine Splitter.
  */
+import { HALS_PROBE } from '../webgl/hals-probe.ts';
 import type { Aussehen } from '@drachen/kern';
 import { AUFSICHT, alleFluegel, bauen } from '../geometrie/bauen.ts';
 import { fluegelName } from '../geometrie/fluegel.ts';
@@ -230,7 +231,7 @@ export function gliederfigur(a: Aussehen, optionen: GliederOptionen = {}): Glied
   const geo = haltung === 'fliegend' ? bauen(a, { pose: 'fliegend', phase: 0 }) : bauen(a, { pose: 'stehend' });
   // Der gemalte Kopf bringt einen Halsstumpf mit, der im Stand weich in den Hals übergeht. Als Papierteil dreht sich
   // der Kopf aber am Halsende; der Stumpf stünde dann als weich abgeschnittener Rest hinter dem Kopf (Fresspose).
-  const kopfGeo = optionen.halsstumpf ? geo.kopf : { ...geo.kopf, ansatz: 'hinten' as const };
+  const kopfGeo = optionen.halsstumpf || HALS_PROBE.variante === 'B' ? geo.kopf : { ...geo.kopf, ansatz: 'hinten' as const };
   const plan = zeichenplan(a, { geometrie: { ...geo, kopf: kopfGeo }, skelett: optionen.skelett });
   const planZu = zeichenplan(a, { geometrie: { ...geo, augenZu: true, kopf: kopfGeo }, skelett: optionen.skelett });
   const st = geo.statur;

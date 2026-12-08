@@ -12,7 +12,7 @@
  * Barthaare, nahes Horn, naher Flügel. Der Kopf ist auf Wunsch in Stücke geteilt (Kiefergelenk, kiefer.ts).
  */
 import type { Aussehen, EiMuster, KopfTyp, MusterTyp, Pose } from '@drachen/kern';
-import { rampe } from '../farbe.ts';
+import { flach, rampe } from '../farbe.ts';
 import { alleFluegel, bauen, tuerSchnitt } from '../geometrie/bauen.ts';
 import { fluegelName } from '../geometrie/fluegel.ts';
 import type { BauOptionen, BoxtuerVariante } from '../geometrie/haltung.ts';
@@ -24,7 +24,8 @@ import { flankenHoehe, type Material, schuppenFuer } from './material.ts';
 import {
   FALTE_BEFEHL, type KieferLage, type KopfBild, STUECKE, dreheUmPunkt, falteBefehl, kieferLage, kieferMax, kopfStuecke, stueckVonBefehl,
 } from './kiefer.ts';
-import { gitter, type Netz, netzGrenzen, seil } from './netz.ts';
+import { faecher, gitter, type Netz, netzGrenzen, seil } from './netz.ts';
+import { HALS_PROBE } from './hals-probe.ts';
 import {
   type PlanTeileKontext, barthaareZeichnen, beinZeichnen, bodenschattenZeichnen, farbRampen, fluegelZeichnen, hornZeichnen,
   portraetGrenzen, rueckenZeichnen, spitzeZeichnen, stachelZeichnen,
@@ -202,7 +203,8 @@ function koerperRadien(
 
   // Halsende an den gemalten Hals anpassen
   const lamHinten = geo.kopf.ansatz === 'hinten' ? Math.max(km.lamJ, (km.meta.kehle[0] - km.halsZeile(km.meta.halsAnfang).u) * km.k * 0.9) : 0;
-  if (lamHinten > 0) {
+  const ohneStumpf = HALS_PROBE.variante === 'A' || HALS_PROBE.variante === 'D';
+  if (lamHinten > 0 && !ohneStumpf) {
     const unterKiefer = (km.meta.kehle[1] + 0.02 - (km.meta.halsAnfang - KOPF_ANKER_HINTEN)) * km.hoeheW;
     const lauf = lamHinten * 1.8;
     for (let i = 0; i < K.mitte.length; i++) {
@@ -235,7 +237,15 @@ function koerperRadien(
  */
 const SKELETT_WIRBEL_Q = [0.39, 0.33] as const;
 
-function planAus(a: Aussehen, geo: Geometrie, kieferWinkel?: number, skelett = false): Zeichenplan {
+/** PROTOTYP Halsansatz: A und D schneiden den Kopf in allen Posen hinten ab, B biegt den Stumpf in allen Posen mit. */
+function probeAnsatz(geo: Geometrie): Geometrie {
+  const v = HALS_PROBE.variante;
+  const ansatz = v === 'A' || v === 'D' ? 'hinten' : v === 'B' ? 'unten' : geo.kopf.ansatz;
+  return ansatz === geo.kopf.ansatz ? geo : { ...geo, kopf: { ...geo.kopf, ansatz } };
+}
+
+function planAus(a: Aussehen, geoRoh: Geometrie, kieferWinkel?: number, skelett = false): Zeichenplan {
+  const geo = probeAnsatz(geoRoh);
   const st = geo.statur;
   const befehle: Befehl[] = [];
   // Boxtür: alles unter der Türkante (y = 0) wird scharf abgeschnitten
@@ -282,7 +292,7 @@ function planAus(a: Aussehen, geo: Geometrie, kieferWinkel?: number, skelett = f
   bodenschattenZeichnen(kontext);
 
   // Kopfabbildung vorab (Hörner und Stacheln hängen am gemalten Kopf)
-  const kopf = kopfAbbildung(a, geo, km, koerperRO, koerperRU, lamHinten);
+  const kopf = kopfAbbildung(a, geo, km, koerperRO, koerperRU, lamHinten, skelett);
 
   // --- 1. ferne Seite
   for (const f of alleFluegel(geo).filter((x) => x.fern)) fluegelZeichnen(kontext, f, FERN, fluegelName(f));
@@ -310,7 +320,9 @@ function planAus(a: Aussehen, geo: Geometrie, kieferWinkel?: number, skelett = f
     fadeS: geo.spitze ? undefined : [0, Math.min(0.1, (3 * st) / koerperLaenge)],
     fadeEnde: geo.kopf.ansatz === 'hinten'
       ? [1 - (lamHinten * 0.2) / koerperLaenge, 1]
-      : [1 - (km.lamJ * 1.4) / koerperLaenge, 1 - (km.lamJ * 0.2) / koerperLaenge],
+      : HALS_PROBE.variante === 'B'
+        ? [1 - (km.lamJ + km.stumpf * 0.9) / koerperLaenge, 1 - (km.lamJ * 0.2) / koerperLaenge]
+        : [1 - (km.lamJ * 1.4) / koerperLaenge, 1 - (km.lamJ * 0.2) / koerperLaenge],
   };
   if (skelett) {
     // Skelett: Der Streifen trägt über die ganze Länge nur die Wirbelsäule (oberes Band, Hals und Schwanz als Wirbelkette);
@@ -356,7 +368,29 @@ function planAus(a: Aussehen, geo: Geometrie, kieferWinkel?: number, skelett = f
       : { mitte: kopf.meta.auge.mitte, radius: kopf.meta.auge.radius, rampe: rampe(a.auge, 0.55), zu: geo.augenZu },
     zahnMaske: !a.zaehne ? kopf.meta.zaehne : undefined,
   };
+  if (HALS_PROBE.variante === 'D' && geo.kopf.ansatz === 'hinten') {
+    // PROTOTYP D: weicher Schatten des Hinterkopfs auf dem Hals – der Kopf liegt sichtbar als eigenes Blatt obenauf.
+    const h = kopf.welt(skelett ? [0.36, 0.52] : [km.meta.kehle[0] - 0.12, km.meta.halsAnfang - 0.14]);
+    const rx = km.hoeheW * 0.22, ry = km.hoeheW * 0.2;
+    const rand: Punkt[] = [];
+    for (let i = 0; i <= 40; i++) {
+      const t = (i / 40) * Math.PI * 2;
+      rand.push([h[0] - rx * 0.5 + Math.cos(t) * rx, h[1] + Math.sin(t) * ry]);
+    }
+    neu('kopf-fuge', faecher(h, rand), { textur: null, haut: flach({ h: 30, s: 0.25, l: 0.14 }), deckung: 0.5, fadeQ: [1, 0] });
+  }
   for (const k of kopfBefehle(a, kopf, kopfMaterial, kieferWinkel)) neu(k.name, k.netz, k.material);
+  if (HALS_PROBE.variante === 'C' && geo.kopf.ansatz === 'hinten') {
+    // PROTOTYP C: das Halsende liegt über dem Hinterkopf (deckt den abgeschnittenen Stumpf) und blendet vor der Kehle aus.
+    const s = (lam: number): number => klemme(1 - lam / koerperLaenge, 0, 1);
+    const hu = km.halsZeile(km.meta.halsAnfang).u * km.k;
+    const deckel: Material = skelett
+      ? { ...koerperMaterial, schuppen: { ...schuppenK, bauchQ: 1, vEnde: 1 }, bauchAb: -1, fadeQ: SKELETT_WIRBEL_Q }
+      : koerperMaterial;
+    neu('kopf-halsdecke', koerperNetz, {
+      ...deckel, fadeS: [s(lamHinten + hu * 1.6), s(lamHinten + hu * 1.2)], fadeEnde: [s(lamHinten + hu * 0.45), s(lamHinten - hu * 0.05)],
+    });
+  }
   geo.kopf.wangen.forEach((s, j) => {
     const basis = kopf.welt([kopf.meta.wange[0] - j * 0.06, kopf.meta.wange[1] + j * 0.05]);
     const richtungW = minus(s.spitze, s.basis);
@@ -493,6 +527,19 @@ interface KopfMasse {
   halsHalbbreite: number;
 }
 
+/**
+ * PROTOTYP A/D: Schnittlinie (Bildzeile v je Spalte u) „Kopf ohne Halsansatz“: hinter dem Hinterhaupt alles unterhalb
+ * seiner Höhe, dann gerade zur Kehle, vor der Kehle waagrecht. Hinterhaupt geschätzt aus den Metadaten; beim Schädel aus
+ * dem Bild (dort hängen die gemalten Halswirbel unten links).
+ */
+function hinterhauptSchnitt(u: number, meta: KopfMeta, skelett: boolean): number {
+  const [hu, hv] = skelett ? [0.36, 0.44] : [meta.kehle[0] - 0.08, meta.halsAnfang - 0.14];
+  const [ku, kv] = [meta.kehle[0], meta.kehle[1] + 0.012];
+  if (u <= hu) return hv;
+  if (u >= ku) return kv;
+  return hv + ((kv - hv) * (u - hu)) / Math.max(1e-3, ku - hu);
+}
+
 /** Maße des gemalten Kopfes in der Welt (ohne Halskurve). */
 function kopfMasse(a: Aussehen): KopfMasse {
   const teil = KOPF_TEIL[a.kopfTyp] ?? 'kopf-kraeftig';
@@ -516,7 +563,9 @@ function kopfMasse(a: Aussehen): KopfMasse {
   return { teil, meta, k, hoeheW, halsZeile, lamJ, stumpf, halsHalbbreite: (halsZeile(meta.halsAnfang).b * k) / 2 };
 }
 
-function kopfAbbildung(a: Aussehen, geo: Geometrie, km: KopfMasse, rO: readonly number[], rU: readonly number[], lamHinten = 0): KopfAbbildung {
+function kopfAbbildung(
+  a: Aussehen, geo: Geometrie, km: KopfMasse, rO: readonly number[], rU: readonly number[], lamHinten = 0, skelett = false,
+): KopfAbbildung {
   const { teil, meta, k, hoeheW, halsZeile, lamJ, stumpf } = km;
   const K = geo.koerper;
   const sn = Math.max(0.05, a.schnauze);
@@ -585,10 +634,14 @@ function kopfAbbildung(a: Aussehen, geo: Geometrie, km: KopfMasse, rO: readonly 
       const kehle = glatt01((v - (meta.kehle[1] - 0.06)) / 0.12) * (1 - glatt01((u - kehleU) / 0.06));
       const q = vonHinten ? 0 : klemme(b.lat + 0.5, 0, 1) * kehle;
       const stumpfMaske = 1 - glatt01((u - kehleU) / (halsZeile(v).b * 0.2));
-      const schnitt = vK + (meta.kehle[1] + 0.012 - vK) * klemme(u / Math.max(0.05, kehleU), 0, 1.5);
+      const schnitt = HALS_PROBE.variante === 'A' || HALS_PROBE.variante === 'D'
+        ? hinterhauptSchnitt(u, meta, skelett)
+        : vK + (meta.kehle[1] + 0.012 - vK) * klemme(u / Math.max(0.05, kehleU), 0, 1.5);
       const al = vonHinten
         ? 1 - glatt01((v - schnitt + 0.006) / 0.018)
-        : 1 - glatt01((v - (1 - (1 - vK) * 0.5)) / ((1 - vK) * 0.5)) * stumpfMaske;
+        : HALS_PROBE.variante === 'B'
+          ? 1 - glatt01((v - vK) / (1 - vK)) * stumpfMaske
+          : 1 - glatt01((v - (1 - (1 - vK) * 0.5)) / ((1 - vK) * 0.5)) * stumpfMaske;
       return { q, s: u, mu, al };
     },
   );

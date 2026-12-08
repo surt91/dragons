@@ -10,7 +10,10 @@ import {
 } from '../src/index.ts';
 import { auf, mal } from '../src/figur/matrix.ts';
 import { SKELETT_DATEIEN } from '../src/teile/skelett.ts';
-import { BEIN_PROBE, BEIN_VARIANTEN, HALS_PROBE, HALS_VARIANTEN } from '../src/webgl/hals-probe.ts';
+import { BEIN_PROBE, BEIN_VARIANTEN, type BeinVariante, HALS_PROBE, HALS_VARIANTEN } from '../src/webgl/hals-probe.ts';
+import { KAMPF_BEWEGUNG } from '../src/figur/kampf.ts';
+import type { KampfBewegung } from '../src/figur/kampf-namen.ts';
+import HALLE_SKELETT from '../../app/src/raeume/bilder/waechterhalle/halle-skelett.webp?url';
 
 const param = new URLSearchParams(location.search);
 const D = 2;
@@ -142,32 +145,91 @@ function halsBogen(r: DrachenRenderer): void {
   HALS_PROBE.variante = 'heute';
 }
 
-function beinBogen(r: DrachenRenderer): void {
+/** Ausschnitt [x0, y0, x1, y1] (Anteile) einer Leinwand als neue, auf `breite` px skalierte Leinwand. */
+function ausschnitt(c: CanvasImageSource & { width: number; height: number }, q: readonly number[], breite: number): HTMLCanvasElement {
+  const [x0, y0, x1, y1] = q as [number, number, number, number];
+  const sw = (x1 - x0) * c.width, sh = (y1 - y0) * c.height;
+  const n = document.createElement('canvas');
+  n.width = breite * D;
+  n.height = Math.round((breite * D * sh) / sw);
+  n.style.width = `${breite}px`;
+  n.getContext('2d')!.drawImage(c, x0 * c.width, y0 * c.height, sw, sh, 0, 0, n.width, n.height);
+  return n;
+}
+
+/** Ganze Kampffigur in einer Bewegung zum Zeitpunkt `t` (Sekunden), auf weißem Papier. */
+function kampfBild(r: DrachenRenderer, bewegung: KampfBewegung, t: number): HTMLCanvasElement {
+  const fig = papierfigur(r, GRAUSCHWINGE, { aufloesung: 2.4 * D, skelett: true });
+  const l = loese(fig.glieder, kampfStellung(fig.glieder, bewegung, t));
+  const gr = figurGrenzen(fig, [l]);
+  const B = 560 * D, H = 360 * D;
+  const m = Math.min((B - 20) / (gr.maxX - gr.minX), (H - 20) / (gr.maxY - Math.min(0, gr.minY)));
+  const c = document.createElement('canvas');
+  c.width = B;
+  c.height = H;
+  const ctx = c.getContext('2d')!;
+  ctx.fillStyle = '#efe6d2';
+  ctx.fillRect(0, 0, B, H);
+  zeichneFigur(ctx, fig, l, { abbildung: weltAbbildung(m, [10, H - 10], gr.minX), schatten: skaliert(SCHATTEN_LEICHT, D), baender: null });
+  return c;
+}
+
+interface BeinZeile {
+  name: string;
+  bild: (r: DrachenRenderer) => HTMLCanvasElement;
+  /** Ausschnitt der Beine (Anteile der Leinwand). */
+  beine: readonly number[];
+}
+
+const BEIN_ZEILEN: readonly BeinZeile[] = [
+  {
+    name: 'stehend',
+    bild: (r) => r.zeichne(GRAUSCHWINGE, { pose: 'stehend', skelett: true, breite: 560 * D, hoehe: 360 * D, rand: 8 * D, hintergrund: '#efe6d2' }),
+    beine: [0.38, 0.5, 0.92, 1],
+  },
+  { name: 'Kampf: Wahl (Kampfstand)', bild: (r) => kampfBild(r, 'kampfstand', 0), beine: [0.3, 0.45, 0.9, 1] },
+  { name: 'Kampf: Vorstoß (Treffer)', bild: (r) => kampfBild(r, 'vorstoss', KAMPF_BEWEGUNG.vorstoss.hoehepunkt), beine: [0.3, 0.45, 0.9, 1] },
+  { name: 'Kampf: getroffen', bild: (r) => kampfBild(r, 'getroffen', KAMPF_BEWEGUNG.getroffen.hoehepunkt), beine: [0.3, 0.45, 0.9, 1] },
+];
+
+const BEIN_TITEL: Readonly<Record<BeinVariante, string>> = {
+  heute: 'heute', bild: 'a: Knochenbild (Bildserver)', schmal: 'b: schmal + Gelenkköpfe', knochen: 'c: Einzelknochen (Hantelprofil)',
+};
+
+async function beinBogen(r: DrachenRenderer): Promise<void> {
   const tab = document.getElementById('bogen')!;
   const kopf = document.createElement('tr');
+  zelle(kopf, ['']);
   for (const v of BEIN_VARIANTEN) {
     const th = document.createElement('th');
-    th.textContent = v;
+    th.textContent = BEIN_TITEL[v];
     kopf.append(th);
   }
+  const th = document.createElement('th');
+  th.textContent = 'Referenz: Halle-Skelett';
+  kopf.append(th);
   tab.append(kopf);
-  const tr = document.createElement('tr');
-  for (const v of BEIN_VARIANTEN) {
-    BEIN_PROBE.variante = v;
-    const f: Fall = { name: '', aussehen: GRAUSCHWINGE, pose: 'kampf', skelett: true };
-    const [, klein] = kampf(r, f, 1.6);
-    const gross = r.zeichne(GRAUSCHWINGE, { pose: 'stehend', skelett: true, breite: 520 * D, hoehe: 340 * D, rand: 8 * D, hintergrund: '#efe6d2' });
-    const k = kopie(gross);
-    zelle(tr, [k, klein!]);
-  }
-  tab.append(tr);
+  const halle = new Image();
+  halle.src = HALLE_SKELETT;
+  await halle.decode();
+  BEIN_ZEILEN.forEach((z, i) => {
+    const tr = document.createElement('tr');
+    zelle(tr, [z.name], 'fall');
+    for (const v of BEIN_VARIANTEN) {
+      BEIN_PROBE.variante = v;
+      const c = z.bild(r);
+      zelle(tr, [ausschnitt(c, [0, 0, 1, 1], 300), ausschnitt(c, z.beine, 300)]);
+    }
+    zelle(tr, i === 0 ? [ausschnitt(halle, [0.28, 0.2, 0.78, 0.72], 300), ausschnitt(halle, [0.33, 0.45, 0.66, 0.72], 300)] : []);
+    tab.append(tr);
+  });
   BEIN_PROBE.variante = 'heute';
 }
 
 async function start(): Promise<void> {
   const r = await DrachenRenderer.erzeugen();
   await r.laden(SKELETT_DATEIEN);
-  if (param.get('bogen') === 'beine') beinBogen(r);
+  if (param.get('bogen') === 'beine') await beinBogen(r);
   else halsBogen(r);
   document.body.dataset.fertig = '1';
 }

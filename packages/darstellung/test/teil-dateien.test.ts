@@ -41,7 +41,8 @@ describe('Dateien der Teile', () => {
     }
     const grauschwinge = { ...REFERENZ_AUSSEHEN.glutdrache, kopfTyp: 'schlank' as const };
     const dateien = teilDateienFuer(grauschwinge, { skelett: true });
-    for (const url of SKELETT_DATEIEN) expect(dateien).toContain(url);
+    // PROTOTYP (BEIN_PROBE): `skelett-knochen` braucht nur die Bein-Variante „bild“, nicht der Standard-Plan
+    for (const url of SKELETT_DATEIEN) if (!url.includes('skelett-knochen')) expect(dateien).toContain(url);
     const plan = zeichenplan(grauschwinge, { pose: 'stehend', skelett: true });
     expect(plan.befehle.some((b) => b.name.endsWith('-kante'))).toBe(false);
     expect(plan.befehle.filter((b) => b.material.textur === 'glied').every((b) => b.material.modus === 'normal' && b.material.skelett)).toBe(true);

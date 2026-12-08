@@ -26,7 +26,7 @@ scp -r "$RECHEN_HOST:/tmp/drachen/leistung-ergebnis/x" werkzeuge/leistung/ergebn
 
 - **Szenen** (`szenen.mjs`): Kaltstart bis `data-vorladen=fertig`, Raumwechsel, Fenster öffnen und schließen, „Weiter“
   über eine Woche und bis zum Halt, Ruhezustand (10 s) im Stall und im offenen Steckbrief, je ein Minispiel 10 s im
-  Testmodus (Rennen, Bodenrennen, Schau, Zielschießen, Kampf), Trainingsplatz, volle Räume (Stall Stufe 3 `ruhe-stall-3`,
+  Testmodus (Rennen, Feldrennen mit acht Startern `feldrennen`, Bodenrennen, Schau, Zielschießen, Kampf), Trainingsplatz, volle Räume (Stall Stufe 3 `ruhe-stall-3`,
   Trophäenzimmer mit `?trophaeen=viele`); Zuchtbuch und Paarungsbuch nach 5 und 30 s Leerlauf (`zuchtbuch-5s` …, Stand `zucht`), eine
   Box dieses Stands gleich nach dem Start (`ruhe-box-zucht`, Bildrate während des Vorrechnens) und die Fenster mit
   30 s Ruhe danach (`fenster-ruhe`: was gibt Chromium von selbst wieder frei). Fester Stand über Vorführstände bzw. Seed. Ein Schritt ist **bereit**, wenn die Haken der

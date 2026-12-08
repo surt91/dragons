@@ -1,6 +1,6 @@
 <!--
   Entwicklerseite: alle Minispiele mit den eigenen Drachen oder den Referenzarten ausprobieren,
-  Ergebnis ansehen (Rennzeit, Punkte, Richterpunkte). Wertet keine Starts aus (dafür: Wettbewerbe), deshalb ohne Gegnerfeld.
+  Ergebnis ansehen (Rennzeit, Punkte, Richterpunkte). Wertet keine Starts aus (dafür: Wettbewerbe), deshalb ohne Gegnerfeld (außer zur Messung: `feld=`).
   Wird erst bei Bedarf geladen.
 
   URL-Parameter (hinter dem Hash, z. B. #/minispiele?spiel=rennen&drache=ref:wyvern&seed=7):
@@ -14,6 +14,7 @@
   - assistenz=1 – Assistenzmodus (sofort p = 0,5)
   - test=gut|mittel|schwach – simulierte Eingaben, startet sofort
   - halt=<Sekunden> – im Testmodus bei dieser Spielzeit anhalten (Bildschirmfotos)
+  - feld=<2–8> – Flug- und Bodenrennen als Feldrennen mit so vielen Startern (Referenzdrachen; Leistungsmessung)
 -->
 <script lang="ts">
   import {
@@ -74,7 +75,7 @@
   function einsatz(art: Spielart, s: number, w: Partial<Record<AttributId, number>>): Einsatz {
     switch (art.spiel) {
       case 'schau': return { spiel: art.spiel, seed: s, onergebnis: (e) => ergebnis('schau', e) };
-      case 'rennen': return { spiel: art.spiel, seed: s, rennklasse: art.rennklasse, ...probeRennen(art.rennklasse, s, w), onergebnis: (e) => ergebnis('rennen', e) };
+      case 'rennen': return { spiel: art.spiel, seed: s, rennklasse: art.rennklasse, ...probeRennen(art.rennklasse, s, w), ...probeFeld(s, w, art.rennklasse), onergebnis: (e) => ergebnis('rennen', e) };
       case 'zielschiessen': return { spiel: art.spiel, seed: s, aufgabe: probeAufgabe(art.bahn, s, w), onergebnis: (e) => ergebnis('zielschiessen', e) };
       case 'kampf': return {
         spiel: art.spiel, seed: s, aufgabe: probeKampf(art.kampfart, s, w),
@@ -120,7 +121,17 @@
   function probeRennen(klasse: Rennklasse, s: number, w: Partial<Record<AttributId, number>>) {
     const x = (id: AttributId) => w[id] ?? 50;
     const rw = rennwert({ geschwindigkeit: x('geschwindigkeit'), wendigkeit: x('wendigkeit'), ausdauer: x('ausdauer'), masse: 30, staerke: x('staerke'), panzerung: x('panzerung') }, 'sprint', klasse);
-    return { strecke: rennlauf.erzeugeStrecke(s, 'sprint', 'mit', klasse, 'mit'), fahrwerte: rennlauf.fahrwerte(w, rw, klasse) };
+    return { strecke: rennlauf.erzeugeStrecke(s, 'sprint', start.feld < 2 ? 'mit' : 'ohne', klasse, 'mit'), fahrwerte: rennlauf.fahrwerte(w, rw, klasse) };
+  }
+
+  /** Gegnerfeld aus Referenzdrachen (`feld=<n>`, dann ohne Schrittmacher), alle mit den Fahrwerten der Regler; ohne Parameter kein Feld. */
+  function probeFeld(s: number, w: Partial<Record<AttributId, number>>, klasse: Rennklasse) {
+    if (start.feld < 2) return {};
+    const { fahrwerte } = probeRennen(klasse, s, w);
+    const gegnerFeld = Array.from({ length: start.feld - 1 }, (_, i) => SPIEL_ARTEN[i % SPIEL_ARTEN.length]!).map((art, i) => ({
+      name: `${ARTEN[art].name} ${i + 1}`, gestuet: `probe-${i}`, gast: false, art, fahrwerte, fuehrung: 0.5, seed: s + i + 1, aussehen: REFERENZ_AUSSEHEN[art],
+    }));
+    return { gegnerFeld };
   }
 
   /** Aufgabe des Zielschießens ohne Start: Ziele und Wind aus dem Seed, Führung aus den Reglern. */
@@ -188,6 +199,7 @@
       gegnerart: (SPIEL_ARTEN as readonly string[]).includes(a['gegner'] ?? '') ? (a['gegner'] as SpielArt) : 'glutdrache',
       finte: a['finte'] !== undefined && Number.isFinite(Number(a['finte'])) ? Number(a['finte']) : null,
       auge: a['auge'] === '1',
+      feld: Math.min(8, Math.max(1, Math.trunc(Number(a['feld'])) || 1)),
     };
   })();
 

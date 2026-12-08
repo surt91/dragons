@@ -136,6 +136,8 @@ export const SZENEN = {
   rennen: { adresse: '/?demo=ausgebaut#/minispiele?spiel=rennen&test=gut', schritte: [{ name: 'laufend', dauerMs: 10_000, warteAuf: 'canvas' }] },
   schau: { adresse: '/?demo=ausgebaut#/minispiele?spiel=schau&test=gut', schritte: [{ name: 'laufend', dauerMs: 10_000, warteAuf: 'canvas' }] },
   zielschiessen: { adresse: '/?demo=ausgebaut#/minispiele?spiel=scheiben&test=gut', schritte: [{ name: 'laufend', dauerMs: 10_000, warteAuf: 'canvas' }] },
+  // Feldrennen mit acht Startern (Referenzdrachen über `feld=8` der Entwicklerseite): acht Papierfiguren je Bild
+  feldrennen: { adresse: '/?demo=ausgebaut#/minispiele?spiel=rennen&test=gut&feld=8&seed=3', schritte: [{ name: 'laufend', dauerMs: 10_000, warteAuf: 'canvas' }] },
   bodenrennen: { adresse: '/?demo=ausgebaut#/minispiele?spiel=bodenrennen&test=gut', schritte: [{ name: 'laufend', dauerMs: 10_000, warteAuf: 'canvas' }] },
   kampf: { adresse: '/?demo=ausgebaut#/minispiele?spiel=kampf&test=gut', schritte: [{ name: 'laufend', dauerMs: 10_000, warteAuf: 'canvas' }] },
   // volle Räume: Stall auf Stufe 3, Trophäenzimmer mit mehr Stücken, als ins Regal passen

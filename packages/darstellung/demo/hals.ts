@@ -52,6 +52,9 @@ const FAELLE: Fall[] = [
   { name: 'Wyvern fressend (Gegenprobe)', aussehen: R.wyvern, pose: 'fressend', skelett: false },
   { name: 'Lindwurm liegend', aussehen: R.lindwurm, pose: 'liegend', skelett: false },
   { name: 'Glutdrache liegend', aussehen: R.glutdrache, pose: 'liegend', skelett: false },
+  { name: 'Wyvern liegend', aussehen: R.wyvern, pose: 'liegend', skelett: false },
+  { name: 'Himmelsdrache liegend', aussehen: R.himmelsdrache, pose: 'liegend', skelett: false },
+  { name: 'Grauschwinge liegend', aussehen: GRAUSCHWINGE, pose: 'liegend', skelett: true },
 ];
 
 /** `?gross=` vergrößert die ganze Figur (etwa 2,5 für die Lage von Kopf und Schwanz). */

@@ -111,7 +111,10 @@ export interface Haltungsprofil {
 // ---------------------------------------------------------------- Bausteine
 
 const KOPF_WACH: Posenprofil['kopf'] = { drehung: 0, gemalt: false, ansatz: 'unten', augenZu: false };
-const KOPF_LIEGEN: Posenprofil['kopf'] = { drehung: -3, gemalt: false, ansatz: 'unten', augenZu: false };
+// Liegend kommt der Hals flacher von hinten unten, als der gemalte Halsstumpf zeigt: Kopf ohne Halsansatz. Der
+// Lindwurm trägt den Hals liegend steil aufgerichtet; dort passt der gemalte Stumpf (Ansatz von hinten stünde quer).
+const KOPF_LIEGEN: Posenprofil['kopf'] = { drehung: -3, gemalt: false, ansatz: 'hinten', augenZu: false };
+const KOPF_LIEGEN_AUFRECHT: Posenprofil['kopf'] = { ...KOPF_LIEGEN, ansatz: 'unten' };
 const KOPF_GESTRECKT = (drehung: number): Posenprofil['kopf'] => ({ drehung, gemalt: true, ansatz: 'hinten', augenZu: false });
 const KOPF_SCHLAF: Posenprofil['kopf'] = { drehung: -9, gemalt: true, ansatz: 'hinten', augenZu: true };
 const KOPF_FRESSEN: Posenprofil['kopf'] = { drehung: -72, gemalt: true, ansatz: 'unten', augenZu: false };
@@ -237,7 +240,7 @@ const WURM: Haltungsprofil = {
     }),
     liegend: pose({
       lage: 'boden', leib: 'boden', beine: 'liegen', welle: { faktor: 1, mindest: 1.1, boegen: 2, wandert: false },
-      hals: { winkel: 4 }, schwanz: { form: 'boden' }, kopf: KOPF_LIEGEN,
+      hals: { winkel: 4 }, schwanz: { form: 'boden' }, kopf: KOPF_LIEGEN_AUFRECHT,
     }),
     schlafend: pose({
       lage: 'boden', leib: 'boden', beine: 'liegen', welle: { faktor: 1, mindest: 1.6, boegen: 1, wandert: false },

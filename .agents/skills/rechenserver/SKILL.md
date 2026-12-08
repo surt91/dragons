@@ -20,8 +20,8 @@ Es meldet SSH (Rechnen) und Bildserver getrennt, dazu die Last; Rückgabe 0 hei�
 Antwortet er nicht, kommt es auf den Zweck an (Vorgabe des Auftraggebers, 2026-11-15):
 
 - **Prüfungen und Rechnen fallen auf lokal zurück.** `werkzeuge/abschluss.sh` läuft dann von selbst lokal und sagt das am Anfang und im Bericht. Langzeit-Proben laufen lokal mit weniger Seeds; das im Ergebnis vermerken.
-- **Bilderzeugung (lokale Pipeline) hat keinen lokalen Ersatz.** Für Panoramen, Kachel-Abschnitte, In-situ-Umbauten und Batch-Serien den Auftraggeber bitten, den Server einzuschalten, und sagen, wofür er gebraucht wird.
-- **Nano Banana als freigegebene Ergänzung (Auftraggeber, 2026-11-22):** Für Abenteuer-Szenenbilder im Standardformat (16:9 / 4:3), Porträts und einzelne Schaustücke/Fundstücke darf `image-generator` (Nano Banana in Antigravity) eingesetzt werden; Nachbearbeitung/Freistellen und Herkunfts-JSON bleiben Pflicht.
+- **Bilderzeugung (lokale Pipeline) hat keinen lokalen Ersatz.** Für Panoramen, Kachel-Abschnitte, pixelgenaue In-situ-Raumumbauten und Batch-Serien den Auftraggeber bitten, den Server einzuschalten, und sagen, wofür er gebraucht wird.
+- **Nano Banana als freigegebene Bildquelle (Auftraggeber, 2026-11-22 / 2026-12-08):** Für Abenteuer-Szenenbilder, Minispiel-Kulissen, Porträts sowie freigestellte Einzelobjekte, Figuren, Requisiten, Horte, Pokale, Schaustücke/Fundstücke und UI-Elemente (mit nativer RGBA-Transparenz) wird `image-generator` (Nano Banana 3 in Antigravity) eingesetzt; Details zu Alpha-Prüfung, Zuschnitt/WebP und Herkunfts-JSON stehen im Skill `bilder-erzeugen`.
 - **Nie eine andere externe Bild-API (z. B. OpenAI) ohne Rückfrage nehmen.**
 - In der Zwischenzeit weiterarbeiten, was ohne ihn geht. Als Unteragent: das Fehlen im Bericht nennen statt zu warten.
 - Läuft der Rechner, aber nur der Bildserver antwortet nicht, ebenfalls fragen. Dienste dort nicht selbst starten, beenden oder umkonfigurieren.

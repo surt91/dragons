@@ -7,7 +7,7 @@ Regeln: [`AGENTS.md`](AGENTS.md). Jeder Unterordner hat eine eigene README mit s
 `werkzeuge/server-status.sh` prüft SSH und Bildserver in einem Aufruf und nennt die Last. Rückgabe 0: beides erreichbar. Der Server ist nicht immer eingeschaltet. Antwortet er nicht (Vorgabe des Auftraggebers, 2026-11-15):
 
 - **Prüfungen und Rechnen fallen auf lokal zurück.** `abschluss.sh` tut das von selbst. Langzeit-Proben laufen lokal mit weniger Seeds; das steht dann im Ergebnis.
-- **Bilderzeugung hat keinen lokalen Ersatz:** den Auftraggeber bitten, den Server einzuschalten, und nie eine externe Bild-API nehmen.
+- **Bilderzeugung über die lokale Pipeline** (Panoramen, Kachel-Abschnitte, pixelgenaue In-situ-Raumumbauten, Batch-Serien) hat keinen lokalen Ersatz: den Auftraggeber bitten, den Server einzuschalten. Für freigestellte Einzelobjekte/Figuren (mit nativer RGBA-Transparenz), Porträts, Abenteuer-Szenenbilder und Minispiel-Kulissen siehe Skill `bilder-erzeugen` (Nano Banana 3 über `image-generator`); keine anderen externen Bild-APIs ohne Rückfrage.
 
 ## Siegel der Rivalen (`siegel/`)
 

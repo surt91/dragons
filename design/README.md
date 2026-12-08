@@ -59,7 +59,7 @@ Nachschlagen nach Frage statt nach Dokument. Hier stehen nur Orte, keine Zahlen.
 | Malvorgaben einzelner Räume | [grafik/bildlisten-trophaeenzimmer-kontor.md](grafik/bildlisten-trophaeenzimmer-kontor.md) |
 | Prompts für Nano Banana | [grafik/nano-banana-prompts-1-0.md](grafik/nano-banana-prompts-1-0.md) |
 | Stil-Festlegungen (Papiertheater) | [grafik/papiertheater-umsetzung.md](grafik/papiertheater-umsetzung.md) |
-| Bilder erzeugen, Rechenserver | Skill `rechenserver` (`.agents/skills/`), [werkzeuge/README.md](../werkzeuge/README.md) |
+| Bilder erzeugen, Rechenserver | Skills `bilder-erzeugen` und `rechenserver` (`.agents/skills/`), [werkzeuge/README.md](../werkzeuge/README.md) |
 | Hochauflösende Originale und Rohbilder (nicht in Git) | `input/`, `werkzeuge/raeume/roh/` |
 | Zahlen und Kataloge der Spielregeln | `packages/kern/src/spiel/daten/` |
 | Regeln für Spieltexte | [oberflaeche/texte-und-hilfen.md](oberflaeche/texte-und-hilfen.md) |

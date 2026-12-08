@@ -1,0 +1,58 @@
+---
+name: bilder-erzeugen
+description: Bilder für das Spiel erzeugen – Wahl zwischen Nano Banana 3 (image-generator mit nativer RGBA-Transparenz) und lokalem Bildserver (ComfyUI / Qwen-Image), Prompt-Regeln für Transparenz, Pflicht-Prüfung des Alpha-Kanals und Ablage in input/ bzw. WebP + Herkunfts-JSON. Lesen, bevor neue Bilder oder freigestellte Assets erzeugt werden.
+---
+
+# Bilder erzeugen
+
+Welche Bildquelle wofür gilt, steht knapp in der Wurzel-`AGENTS.md`. Dieser Skill bündelt das Verfahren und die Praxis-Fallen – vor allem für **Nano Banana 3** über den eingebauten `image-generator`-Subagenten.
+
+## Welcher Weg wofür?
+
+| Bildart | Weg | Warum |
+|---|---|---|
+| Freigestellte Einzelobjekte: Fundstücke, Schaustücke, Pokale, Horte, Requisiten, Figuren, UI-Elemente | **Nano Banana 3** (`image-generator`) | Nativer RGBA-Alpha-Kanal: saubere Kanten auch bei hellen Details (Kristalle, Muscheln, Federn) ohne Nachfreistellen |
+| Raumbezogene Einzel-Requisiten (drübergelegte Objekte mit passendem Licht/Stil) | **Nano Banana 3** (`image-generator`) | Raumausschnitt als Stil-/Lichtreferenz mitgeben, Ausgabe ausdrücklich *nur* als freigestelltes Objekt auf transparentem Hintergrund |
+| Abenteuer-Szenenbilder (3:2), Minispiel-Kulissen (16:9), Porträts | **Nano Banana 3** (`image-generator`) | Standardformat, direkt verfügbar auch bei ausgeschaltetem Rechenserver |
+| Panoramen & Kachel-Abschnitte mit Sonderformat | **Lokaler Bildserver** (`werkzeuge/raeume/`) | Exakte Kachel-Übergänge und Seitenverhältnisse |
+| Pixelgenaue In-situ-Raumumbauten (direkte Bearbeitung im Raum-Koordinatensystem, `FLICKEN`) | **Lokaler Bildserver** (`werkzeuge/raeume/insitu.py`) | Phasenkorrelation, Differenzmaske, Koordinaten-Registrierung und reproduzierbare Seeds |
+| Skriptgesteuerte Batch-Serien aus Tabellen (z. B. Wachssiegel, Ausbau-Serien) | **Lokaler Bildserver** (`werkzeuge/`) | Tabellengesteuert, reproduzierbare Seeds |
+
+Keine anderen externen Bild-APIs (z. B. OpenAI) ohne ausdrückliche Rückfrage beim Auftraggeber. Für den lokalen Bildserver zuerst den Skill `rechenserver` lesen (`werkzeuge/server-status.sh`).
+
+## Freigestellte Assets mit Nano Banana 3 (`image-generator`)
+
+### 1. Prompt für echte RGBA-Transparenz
+- Ausdrücklich einen **echten transparenten Hintergrund (RGBA PNG mit Alpha-Kanal)** anfordern – **nicht** `#FFFFFF` (Weiß) und **kein** Schachbrettmuster.
+- Formulierung für den Brief an `image-generator`:
+  > *„Generate on a true transparent background (RGBA PNG with alpha channel transparency — no white backdrop, no checkerboard pattern, no solid-background drop shadow). Centered composition with clear margins around the subject so nothing is cropped at the edges.“*
+- Stil-Referenz: Handgezeichnete europäische Bilderbuch-Illustration in kolorierter Federzeichnung (warme dunkelbraune Tusche-Outlines, feine Schraffur, lasierende Aquarellfarben, warmes Licht von links oben – Details in `design/grafik/papiertheater-umsetzung.md` und `design/grafik/nano-banana-prompts-1-0.md`).
+- **Bestehende Bilder freistellen:** Nano Banana 3 kann auch Objekte aus vorhandenen Bildern lösen und als transparentes RGBA-PNG ausgeben.
+
+### 2. Pflicht-Prüfung: Alpha-Kanal technisch & visuell prüfen
+
+> **Wichtige Falle:** Der `image-generator`-Subagent sieht sein eigenes Ergebnis im Viewer oft auf weißem Grund und meldet dann fälschlich, das Bild habe keinen transparenten Hintergrund. **Nie blind auf diese Einschätzung verlassen – immer technisch prüfen!**
+
+1. **Kanäle und Alpha-Verteilung prüfen:**
+   ```bash
+   python3 -c '
+   from PIL import Image; import numpy as np
+   im = Image.open("<pfad.png>")
+   print(im.format, im.mode, im.size)
+   if "A" in im.getbands():
+       a = np.array(im.getchannel("A"))
+       print("alpha min/max:", int(a.min()), int(a.max()), "transparent:", f"{(a==0).mean():.1%}")
+   '
+   ```
+   Erwartet: `mode: RGBA`, `alpha min/max: 0 255` und echter transparenter Außenbereich (`alpha == 0`).
+2. **Sichtprüfung auf dunklem Grund:** Das Bild per Python/PIL über ein dunkles Schachbrett (z. B. im `scratch/`-Ordner des Gesprächs) legen und mit `read_file` ansehen. So fallen weiße Säume, Blitzer oder abgeschnittene Ränder sofort auf.
+3. Nur wenn das PNG tatsächlich kein Alpha enthält (`RGB` oder `alpha min == 255`), entweder neu anfordern oder gezielt nachfreistellen.
+
+### 3. Ablage, Zielformate und Herkunft
+- **Hochauflösendes Original** außerhalb von Git in `input/` ablegen (nicht löschen, nicht einchecken).
+- **Nachbearbeitung:** Bei freigestellten Assets auf die Inhalts-Bounding-Box (mit gewünschtem Rand/Anker) zuschneiden, auf das Zielmaß skalieren und als WebP exportieren (`packages/app/src/raeume/bilder/…`).
+- **Standard-Zielmaße** (Vollbilder):
+  - Abenteuer-Szenenbilder: **1500 × 1000 px (3:2)** als WebP
+  - Minispiel-Kulissen: **1920 × 1080 px (16:9)** als WebP
+- **Herkunft dokumentieren:** Neben jedes gelieferte Bild gehört seine `<schlüssel>.herkunft.json` (bzw. der Eintrag im entsprechenden Pipeline-Werkzeug).
+- **Sichtprüfung im Spiel:** Fertige Bilder nicht nur isoliert prüfen, sondern am Bildschirmfoto im Spiel (Regel 5 der Wurzel-`AGENTS.md`).

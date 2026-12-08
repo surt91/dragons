@@ -44,7 +44,7 @@ export const PROBEN_ANSICHT: Readonly<Record<ProbenKulisse, ProbenAnsicht>> = {
 };
 
 /**
- * Strecke einer Renn-Probe (P8): gemalte Parallax-Ebenen je Ort, für Flieger und Läufer derselbe Satz. `null`: Der Ort
+ * Strecke einer Renn-Probe (P8): gemalte Parallax-Ebenen je Ort, je Ort ein Satz (Flugproben nur mit Fliegern, Q1). `null`: Der Ort
  * hat noch keinen Satz und zeigt sein stehendes Bild aus `PROBEN_ANSICHT` (Übergang bis P8b, vermerkt in
  * design/beobachtungen/raeume-und-bilder.md) – oder die Probe ist kein Rennen.
  */

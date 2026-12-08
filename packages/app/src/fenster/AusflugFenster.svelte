@@ -153,7 +153,7 @@
                   <p class="wahl-text"><strong>{buchstabe(stelle)}</strong> {w.text}</p>
                   {#if w.geoeffnet}<p class="klein" data-geoeffnet>{w.geoeffnet}</p>{/if}
                   <p class="klein">
-                    Probe: {w.probe.name}<Info von={PROBEN_ART[w.probe.art].info} />{art ? ` · ${art}` : ''}{#if einschaetzung}
+                    Probe: {w.probe.name}<Info von={PROBEN_ART[w.probe.art].info} />{art ? ` · ${art}` : ''}{#if einschaetzung && !grund}
                       {' · '}<span data-einschaetzung={einschaetzung}>allein {EINSCHAETZUNG[einschaetzung]}</span><Info von="probenEinschaetzung" />{/if}{#if aufgabe?.art === 'disziplin' && aufgabe.kulisse === 'gruft'}
                       {' · '}<span data-bannstuecke={bannGeloest}>{bannGeloest}/6 Bannstücke gelöst</span>{/if}
                   </p>

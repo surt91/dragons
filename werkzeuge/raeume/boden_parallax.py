@@ -62,6 +62,9 @@ class Ebene:
     naht_zusatz: str = ""          # Zusatz zum Heilen der Naht (etwa: einen Pfad über die Naht hinweg verbinden)
     kachelbar: bool = True         # False: Einzelstück (Ziel-Element eines Satzes wie der Kutter), ohne Naht-Heilen,
                                    # Grün-Key mit `was_freistellen`, ringsum auf den Inhalt beschnitten
+    wasser_unten_ab: int = 0       # > 0: Wasser am Fuß (kühle/weiße Töne) ab dieser Rohbild-Zeile von unten her
+                                   # freistellen und leere Zeilen unten abschneiden, damit die ferne Ebene auf dem
+                                   # Meer des Himmels steht statt einen eigenen hellen Wasserstreifen zu zeichnen (Q4)
 
 
 HIMMEL_STIL = (
@@ -579,9 +582,10 @@ EBENEN |= {
         stil=KUESTE_STIL,
         art="sprite",
         roh_groesse=(1920, 384),
-        ziel_groesse=(1920, 226),
+        ziel_groesse=(1920, 0),  # Höhe aus dem beschnittenen Inhalt (Wasser am Fuß freigestellt)
         seeds=(502, 512),
         transparent_oben=True,
+        wasser_unten_ab=250,
         was_freistellen="",
         beschreibung="Ferne Sandsteinklippen und Landzungen der Brandung (unten, transparent, nahtlos kachelbar)",
         prompt=(
@@ -662,9 +666,10 @@ EBENEN |= {
         stil=KUESTE_STIL,
         art="sprite",
         roh_groesse=(1920, 384),
-        ziel_groesse=(1920, 312),
+        ziel_groesse=(1920, 0),  # Höhe aus dem beschnittenen Inhalt (Wasser am Fuß freigestellt)
         seeds=(1522, 1532),
         transparent_oben=True,
+        wasser_unten_ab=270,
         was_freistellen="",
         beschreibung="Salzhafen in der Ferne: Fachwerkgiebel, Hafenmauer und ein Leuchtturm (unten, transparent, nahtlos kachelbar)",
         prompt=(
@@ -827,6 +832,37 @@ def _weiss_oben_alpha(bild: Image.Image) -> np.ndarray:
     return a
 
 
+WASSER_REST_PX = 600  # kleinere deckende Reste unterhalb der Wasserkante (Schaumflecken) fallen mit weg
+
+
+def _wasser_unten_alpha(rgba: np.ndarray, ab: int) -> np.ndarray:
+    """Stellt Wasser und Schaum am Fuß einer fernen Ebene per Flood-Fill von der untersten Zeile frei.
+
+    Wasser ist kühl (Blau mindestens so stark wie Rot) oder weißer Schaum; warmer Fels, Mauerwerk und Häuser bleiben
+    stehen. Oberhalb von `ab` bleibt alles unberührt, damit Himmelsreste zwischen Giebeln nicht ausfransen.
+    """
+    from scipy import ndimage  # noqa: PLC0415
+    rgb = rgba[..., :3].astype(np.float32)
+    mittel = rgb.mean(axis=2)
+    saettigung = rgb.max(axis=2) - rgb.min(axis=2)
+    wasser = (rgb[..., 2] >= rgb[..., 0] - 4.0) | ((mittel > 215.0) & (saettigung < 34.0))
+    wasser[:ab] = False
+    saat = np.zeros_like(wasser)
+    saat[-1] = wasser[-1]
+    frei = ndimage.binary_propagation(saat, mask=wasser)
+    # Kleine stehengebliebene Inseln unterhalb der Kante (Schaumflecken) mit freistellen
+    rest = (rgba[..., 3] > 12) & ~frei
+    rest[:ab] = False
+    marken, n = ndimage.label(rest)
+    if n:
+        groessen = ndimage.sum(rest, marken, index=np.arange(1, n + 1))
+        klein = np.isin(marken, np.where(groessen < WASSER_REST_PX)[0] + 1)
+        beruehrt_kante = np.isin(marken, np.unique(marken[ab]))
+        frei |= klein & ~beruehrt_kante
+    weich = np.clip(ndimage.distance_transform_edt(~frei) / 3.0, 0.0, 1.0)
+    return np.minimum(rgba[..., 3].astype(np.float32), weich * 255.0)
+
+
 NEBEL_FARBE = (234, 237, 242)  # kühles Weiß der Nebelschwaden
 NEBEL_DECKKRAFT = 0.7           # dichtester Nebel bleibt durchscheinend
 
@@ -906,6 +942,10 @@ def _liefere_ebene(eb: Ebene, manifest: dict) -> None:
     img = Image.open(quelle)
     if eb.transparent_oben:
         img = img.convert("RGBA")
+        if eb.wasser_unten_ab:
+            arr = np.asarray(img).copy()
+            arr[..., 3] = _wasser_unten_alpha(arr, eb.wasser_unten_ab).clip(0, 255).astype(np.uint8)
+            img = Image.fromarray(arr)
         # Oben leere transparente Zeilen etwas beschneiden, aber Breite exakt beibehalten!
         arr = np.asarray(img)
         maske = arr[..., 3] > 12
@@ -920,7 +960,9 @@ def _liefere_ebene(eb: Ebene, manifest: dict) -> None:
             img = img.crop((0, 0, img.width, y1))
         elif len(zeilen):
             y0 = max(0, int(zeilen[0]) - 6)
-            img = img.crop((0, y0, img.width, img.height))
+            # Freigestelltes Wasser am Fuß: auch unten auf den Inhalt beschneiden
+            y1 = min(img.height, int(zeilen[-1]) + 3) if eb.wasser_unten_ab else img.height
+            img = img.crop((0, y0, img.width, y1))
     else:
         img = img.convert("RGB")
 

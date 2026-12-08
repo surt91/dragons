@@ -2,7 +2,8 @@
  * Gemalte, nahtlos kachelbare Parallax-Ebenen der Rennen als Daten (P8): ein Ebenen-Satz je Strecke. Die Festtagsrennen
  * haben je Rennklasse einen Satz (`FESTTAG_EBENEN`), die Renn-Proben wählen ihren Satz je Ort (`PROBEN_STRECKE` in
  * `../proben.ts`). Bilder entstehen in `werkzeuge/raeume/boden_parallax.py` und werden nach Bedarf geladen.
- * Rein, ohne DOM: Gezeichnet wird in `zeichnen.ts` (Flug) und `felspfad.ts` (Boden) mit `kachelEbenen`.
+ * Rein, ohne DOM: Gezeichnet wird in `zeichnen.ts` (Flug) und `felspfad.ts` (Boden) mit `kachelEbenen` und
+ * `zeichneStreckenStuecke`.
  */
 import type { Rennklasse } from '@drachen/kern';
 import type { BildId } from '../../raeume/typen.ts';
@@ -16,17 +17,21 @@ export interface ParallaxEbene {
   readonly h: number;
   /** Eigenbewegung unabhängig von der Kamera (ziehende Wolken), px je Sekunde. */
   readonly drift?: number;
-  /** Im Flugrennen vor den Thermiksäulen gezeichnet (der nahe Boden). */
+  /** Vor Start- und Zielstück (und im Flugrennen vor den Thermiksäulen) gezeichnet: der nahe Boden. */
   readonly vorne?: boolean;
 }
 
 /**
- * Ein Einzelbild, das am Ziel der Strecke steht (der Kutter der Hafenausfahrt): Es fährt mit der Strecke (Faktor 1),
- * zieht also in den letzten Sekunden ins Bild und steht beim Zieleinlauf dort. Gezeichnet hinter den vorderen Ebenen.
+ * Ein Einzelbild am Start oder am Ziel der Strecke (Q5/Q6): der Ort, von dem aus man startet, bzw. das, worauf es
+ * zugeht (der Kutter der Hafenausfahrt). Es wird nicht gekachelt, sondern steht einmal da: Das Startstück zieht nach
+ * dem Start nach links aus dem Bild, das Zielstück zieht in den letzten Sekunden ins Bild. Gezeichnet hinter den
+ * vorderen Ebenen.
  */
-export interface ZielStueck {
+export interface StreckenStueck {
   readonly bild: BildId;
-  /** Waagrechte Mitte relativ zur Ziellinie, px (positiv: hinter der Linie). */
+  /** Parallax-Faktor zur Kamera wie bei den Ebenen: 1 fährt mit der Strecke, kleiner steht ferner und zieht langsamer. */
+  readonly faktor: number;
+  /** Waagrechte Mitte, px, relativ zum Drachen in dem Augenblick, in dem er die Start- bzw. Ziellinie kreuzt. */
   readonly versatz: number;
   readonly y: number;
   readonly b: number;
@@ -36,8 +41,10 @@ export interface ZielStueck {
 export interface EbenenSatz {
   /** Von hinten nach vorn. */
   readonly ebenen: readonly ParallaxEbene[];
+  /** Wovon man startet (optional). */
+  readonly start?: StreckenStueck;
   /** Was am Ziel steht (optional). */
-  readonly ziel?: ZielStueck;
+  readonly ziel?: StreckenStueck;
 }
 
 /** Festtags-Flugrennen: Himmel, ferne Berge, Hügel, Wiese (Qwen-Image 2.1). */
@@ -56,7 +63,7 @@ const FESTTAG_BODEN: EbenenSatz = {
     { bild: 'minispiele/boden-himmel', faktor: 0.03, y: 0, b: 960, h: 540 },
     { bild: 'minispiele/boden-grate-fern', faktor: 0.15, y: -20, b: 1280, h: 173 },
     { bild: 'minispiele/boden-hang', faktor: 1, y: 30, b: 1500, h: 500 },
-    { bild: 'minispiele/boden-rand-nah', faktor: 1.15, y: 478, b: 1100, h: 80 },
+    { bild: 'minispiele/boden-rand-nah', faktor: 1.15, y: 478, b: 1100, h: 80, vorne: true },
   ],
 };
 
@@ -85,7 +92,10 @@ export const WINDSCHARTE: EbenenSatz = {
   ],
 };
 
-/** Klamm am Wolkenkamm (P8b): kühle Felswand mit Windnebel, ferne Felspfeiler, Felskante mit Moos, naher Grund. */
+/**
+ * Klamm am Wolkenkamm (P8b): kühle Felswand mit Windnebel, ferne Felspfeiler, Felskante mit Moos, naher Grund. Am
+ * Start der Wolkenkamm, hinter dem der Drache einfliegt; am Ziel der alte Horst auf einer Felsnadel (Q6).
+ */
 export const KLAMM: EbenenSatz = {
   ebenen: [
     { bild: 'minispiele/klamm-tiefe', faktor: 0.05, y: 0, b: 960, h: 540 },
@@ -93,6 +103,8 @@ export const KLAMM: EbenenSatz = {
     { bild: 'minispiele/klamm-decke', faktor: 0.45, y: 0, b: 1100, h: 210 },
     { bild: 'minispiele/klamm-grund-nah', faktor: 0.85, y: 455, b: 1280, h: 85, vorne: true },
   ],
+  start: { bild: 'minispiele/klamm-einflug', faktor: 0.45, versatz: -40, y: -20, b: 360, h: 600 },
+  ziel: { bild: 'minispiele/klamm-horst', faktor: 1, versatz: 100, y: 220, b: 188, h: 340 },
 };
 
 /**
@@ -105,7 +117,7 @@ export const NEBELSCHLUCHT: EbenenSatz = {
     { bild: 'minispiele/nebel-waende-fern', faktor: 0.15, y: -40, b: 1280, h: 207 },
     { bild: 'minispiele/nebel-hang', faktor: 1, y: 36, b: 1500, h: 493 },
     { bild: 'minispiele/nebel-schwaden', faktor: 0.6, y: 10, b: 1280, h: 247, drift: 12 },
-    { bild: 'minispiele/nebel-rand-nah', faktor: 1.15, y: 466, b: 1100, h: 84 },
+    { bild: 'minispiele/nebel-rand-nah', faktor: 1.15, y: 466, b: 1100, h: 84, vorne: true },
   ],
 };
 
@@ -120,29 +132,44 @@ export const BRANDUNG: EbenenSatz = {
 };
 
 /**
- * Hafenausfahrt von Salzhafen (P8b, Drachenpost, P5): ruhige See, Salzhafen mit Leuchtturm in der Ferne, die Hafenmole
- * vorn; am Ziel liegt der Kutter der Kapitänin, auf dessen Vorschiff der Drache landet.
+ * Hafenausfahrt von Salzhafen (P8b, Drachenpost, P5): ruhige See, die Hafenmole vorn. Am Start liegt Salzhafen mit
+ * Leuchtturm in der Ferne und bleibt zurück (Q5), danach offenes Meer; am Ziel liegt der Kutter der Kapitänin, auf
+ * dessen Vorschiff der Drache landet.
  */
 export const HAFENAUSFAHRT: EbenenSatz = {
   ebenen: [
     { bild: 'minispiele/hafen-himmel', faktor: 0.03, y: 0, b: 960, h: 540, drift: 3 },
-    { bild: 'minispiele/hafen-stadt-fern', faktor: 0.1, y: 176, b: 1000, h: 120 },
     { bild: 'minispiele/hafen-mole-nah', faktor: 0.85, y: 444, b: 1280, h: 96, vorne: true },
   ],
-  ziel: { bild: 'minispiele/hafen-kutter', versatz: 130, y: 182, b: 240, h: 285 },
+  start: { bild: 'minispiele/hafen-stadt-fern', faktor: 0.4, versatz: 130, y: 176, b: 1000, h: 120 },
+  ziel: { bild: 'minispiele/hafen-kutter', faktor: 1, versatz: 130, y: 182, b: 240, h: 285 },
 };
 
-/** Zeichnet das Ziel-Stück eines Satzes, sobald es im Bild ist; `zielX` ist die Ziellinie auf dem Bildschirm (px). */
-export function zeichneZielStueck(
-  ctx: CanvasRenderingContext2D, satz: EbenenSatz, zielX: number, breite: number,
+/** Wo Start- und Ziellinie gerade auf dem Bildschirm liegen und wo der Drache fliegt bzw. läuft, px. */
+export interface Linien {
+  readonly start: number;
+  readonly ziel: number;
+  readonly drache: number;
+}
+
+/** Zeichnet Start- und Zielstück eines Satzes, soweit sie im Bild sind. */
+export function zeichneStreckenStuecke(
+  ctx: CanvasRenderingContext2D, satz: EbenenSatz, linien: Linien, breite: number,
   laden: (id: BildId) => HTMLImageElement | null,
 ): void {
-  const z = satz.ziel;
-  if (!z) return;
-  const x = zielX + z.versatz - z.b / 2;
-  if (x > breite || x + z.b < 0) return;
-  const bild = laden(z.bild);
-  if (bild) ctx.drawImage(bild, x, z.y, z.b, z.h);
+  if (satz.start) zeichneStueck(ctx, satz.start, linien.start, linien.drache, breite, laden);
+  if (satz.ziel) zeichneStueck(ctx, satz.ziel, linien.ziel, linien.drache, breite, laden);
+}
+
+/** Ein Stück an seiner Linie `linieX`: Deren Abstand zum Drachen schrumpft bzw. wächst mit dem Parallax-Faktor. */
+function zeichneStueck(
+  ctx: CanvasRenderingContext2D, st: StreckenStueck, linieX: number, dracheX: number, breite: number,
+  laden: (id: BildId) => HTMLImageElement | null,
+): void {
+  const x = dracheX + (linieX - dracheX) * st.faktor + st.versatz - st.b / 2;
+  if (x > breite || x + st.b < 0) return;
+  const bild = laden(st.bild);
+  if (bild) ctx.drawImage(bild, x, st.y, st.b, st.h);
 }
 
 /** Die Bilder eines Satzes; `null`, solange eines noch lädt (dann zeichnet das Rennen seinen Rückfall). */

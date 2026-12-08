@@ -6,7 +6,7 @@
  */
 import { RENNLAUF, rennlauf } from '@drachen/kern';
 import { kulissenBild } from '../kulissenbild.ts';
-import { type EbenenSatz, ebenenBilder, kachelEbenen } from './ebenen.ts';
+import { type EbenenSatz, ebenenBilder, kachelEbenen, type Linien, zeichneStreckenStuecke } from './ebenen.ts';
 import type { BildId } from '../../raeume/typen.ts';
 
 /** Ausschnitt, den die Kulisse braucht (logische Pixel 960 × 540, Welt → Bild mit `s`). */
@@ -122,14 +122,19 @@ const GELAENDE_BILD = {
   sonnenstein: 'minispiele/boden-sonnenstein' as BildId,
 } as const;
 
-/** Hintergrund des Bodenrennens: die gemalten Ebenen der Strecke, solange sie noch laden die prozedurale Landschaft. */
-export function bodenLandschaft(ctx: CanvasRenderingContext2D, b: FelsBild, satz: EbenenSatz, kameraX: number): void {
+/**
+ * Hintergrund des Bodenrennens: die gemalten Ebenen der Strecke mit Start- und Zielstück vor den vorderen Ebenen,
+ * solange sie noch laden die prozedurale Landschaft.
+ */
+export function bodenLandschaft(ctx: CanvasRenderingContext2D, b: FelsBild, satz: EbenenSatz, kameraX: number, linien: Linien): void {
   const bilder = ebenenBilder(satz, kulissenBild);
   if (!bilder) {
     felsLandschaft(ctx, b, kameraX);
     return;
   }
-  kachelEbenen(ctx, satz, bilder, kameraX, b.zeit, b.breite);
+  kachelEbenen(ctx, satz, bilder, kameraX, b.zeit, b.breite, (e) => !e.vorne);
+  zeichneStreckenStuecke(ctx, satz, linien, b.breite, kulissenBild);
+  kachelEbenen(ctx, satz, bilder, kameraX, b.zeit, b.breite, (e) => e.vorne === true);
 }
 
 /** Ein Sprite in die Ellipse eines Felds bzw. eines Kreises; ohne Bild eine einfache Form als Rückfall. */

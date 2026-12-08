@@ -8,7 +8,7 @@
 import { RENNLAUF, RENN_WELT_HOEHE, type Rennklasse, SCHRITTMACHER, rennlauf } from '@drachen/kern';
 import type { FlugAnimation } from './flug.ts';
 import { type FelsBild, bodenLandschaft, gelaende } from './felspfad.ts';
-import { type EbenenSatz, ebenenBilder, kachelEbenen, zeichneZielStueck } from './ebenen.ts';
+import { type EbenenSatz, type Linien, ebenenBilder, kachelEbenen, zeichneStreckenStuecke } from './ebenen.ts';
 import { RENN_KULISSE } from './kulisse.ts';
 import { kulissenBild } from '../kulissenbild.ts';
 import type { BildId } from '../../raeume/typen.ts';
@@ -257,6 +257,9 @@ interface Zeichner {
   strecke(ctx: CanvasRenderingContext2D, b: RennBild, kameraX: number): void;
 }
 
+/** Start- und Ziellinie (Strecke von 0 bis `laenge`) und der Drache auf dem Bildschirm, px. */
+const linien = (b: RennBild, kameraX: number): Linien => ({ start: -kameraX * S, ziel: (b.strecke.laenge - kameraX) * S, drache: DRACHE_X });
+
 const fels = (b: RennBild): FelsBild => ({ breite: BREITE, hoehe: HOEHE, s: S, zeit: b.zeit, bewegung: b.bewegung });
 
 const ZEICHNER: Readonly<Record<Rennklasse, Zeichner>> = {
@@ -270,7 +273,7 @@ const ZEICHNER: Readonly<Record<Rennklasse, Zeichner>> = {
         return;
       }
       kachelEbenen(ctx, b.ebenen, bilder, kameraX * S, b.zeit, BREITE, (e) => !e.vorne);
-      zeichneZielStueck(ctx, b.ebenen, (b.strecke.laenge - kameraX) * S, BREITE, kulissenBild);
+      zeichneStreckenStuecke(ctx, b.ebenen, linien(b, kameraX), BREITE, kulissenBild);
       thermiken(ctx, b, kameraX);
       kachelEbenen(ctx, b.ebenen, bilder, kameraX * S, b.zeit, BREITE, (e) => e.vorne === true);
     },
@@ -278,8 +281,7 @@ const ZEICHNER: Readonly<Record<Rennklasse, Zeichner>> = {
   },
   boden: {
     hintergrund: (ctx, b, kameraX) => {
-      bodenLandschaft(ctx, fels(b), b.ebenen, kameraX * S);
-      zeichneZielStueck(ctx, b.ebenen, (b.strecke.laenge - kameraX) * S, BREITE, kulissenBild);
+      bodenLandschaft(ctx, fels(b), b.ebenen, kameraX * S, linien(b, kameraX));
     },
     strecke: (ctx, b, kameraX) => {
       const k = RENN_KULISSE.boden;

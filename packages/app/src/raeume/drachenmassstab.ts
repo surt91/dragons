@@ -51,14 +51,14 @@ export const MENSCH_IN_DRACHENRAEUMEN = 244;
 export const REFERENZ_LAENGE: Readonly<Record<ArtId, number>> = {
   funkendrache: 343,
   wyvern: 418,
-  lindwurm: 519,
+  lindwurm: 528,
   glutdrache: 516,
   himmelsdrache: 597,
 };
 export const REFERENZ_HOEHE: Readonly<Record<ArtId, number>> = {
   funkendrache: 212,
   wyvern: 329,
-  lindwurm: 178,
+  lindwurm: 182,
   glutdrache: 318,
   himmelsdrache: 225,
 };

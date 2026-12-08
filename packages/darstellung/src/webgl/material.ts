@@ -4,7 +4,6 @@
  */
 import type { Rampe } from '../farbe.ts';
 import type { Ausschnitt, KopfStueck, TeilName, UV } from '../teile/manifest.ts';
-import type { SkelettTeilName } from '../teile/skelett.ts';
 
 /**
  * - `normal`: Textur an `uv`.
@@ -86,8 +85,6 @@ export interface Material {
   zahnlos?: boolean;
   /** Skelett-Teilesatz (`SKELETT_TEILE`) statt der regulären Textur nutzen. */
   skelett?: boolean;
-  /** PROTOTYP (BEIN_PROBE): anderes Bild des Skelett-Teilesatzes als das zu `textur` deckungsgleiche. */
-  skelettBild?: SkelettTeilName;
 }
 
 /** Schuppen-Parameter für Körper bzw. Gliedmaßen aus den Teile-Metadaten. */

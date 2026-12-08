@@ -10,7 +10,6 @@ import { type Punkt, drehe, laenge, lerp, mal, minus, normiert, plus, senkrecht,
 import { type KopfMeta, TEILE, type TeilName, type UV } from '../teile/manifest.ts';
 import type { Material, schuppenFuer } from './material.ts';
 import { faecher, feld, gitter, linie, type Netz, netzGrenzen, seil } from './netz.ts';
-import { BEIN_PROBE, type BeinVariante } from './hals-probe.ts';
 
 const klemme = (x: number, lo: number, hi: number): number => Math.max(lo, Math.min(hi, Number.isFinite(x) ? x : lo));
 const glatt01 = (x: number): number => {
@@ -175,7 +174,7 @@ export function bodenschattenZeichnen(k: PlanTeileKontext): void {
 
 // ---------------------------------------------------------------- Beine
 
-/** PROTOTYP (BEIN_PROBE): Gelenke eines Beins, zwischen denen ein Skelett-Knochen liegt. */
+/** Gelenke eines Beins, zwischen denen ein Skelett-Knochen liegt. */
 type Gelenk = 'anker' | 'knie' | 'knoechel' | 'zehe';
 interface SkelettAbschnitt {
   von: Gelenk;
@@ -189,94 +188,56 @@ const SKELETT_ABSCHNITTE: readonly SkelettAbschnitt[] = [
   { von: 'knie', bis: 'knoechel', r: 0.32 },
   { von: 'knoechel', bis: 'zehe', r: 0.26 },
 ];
-/** Hantelprofil eines Knochens aus `skelett-glied` (Variante „knochen“): [Anteil der Länge, Radius relativ zum Schaft]. */
-const KNOCHEN_PROFIL: readonly (readonly [number, number])[] = [
-  [-0.06, 1.15], [0.03, 1.8], [0.15, 1.05], [0.5, 0.9], [0.85, 1.05], [0.97, 1.8], [1.06, 1.15],
-];
 /**
- * Bild `skelett-knochen`: Lage der Gelenkmitten (Anteil der Bildbreite), Breite der Gelenkenden (Anteil der Bildbreite;
- * sie behalten ihr Seitenverhältnis, nur der Schaft dazwischen wird gestreckt), Seitenverhältnis des Bildes und Bildhöhe
- * relativ zum Schaftradius.
+ * Hantelprofil eines Skelett-Knochens aus `skelett-glied`: [Anteil der Länge, Radius relativ zum Schaft]. Die verdickten
+ * Enden ragen etwas über die Gelenke hinaus, sodass sich benachbarte Knochen überlappen, und laufen gerundet aus statt
+ * gerade abgeschnitten.
  */
-const KNOCHEN_BILD = { gelenkA: 0.045, gelenkB: 0.955, ende: 0.1, seitenverhaeltnis: 1024 / 138, hoeheJeSchaft: 3.5 } as const;
+const KNOCHEN_PROFIL: readonly (readonly [number, number])[] = [
+  [-0.1, 0.55], [-0.06, 1.15], [0.03, 1.8], [0.15, 1.05], [0.5, 0.9], [0.85, 1.05], [0.97, 1.8], [1.06, 1.15], [1.1, 0.55],
+];
+/** Bis hierher (Anteil der Länge) reicht der Gelenkkopf am oberen Ende eines Knochens. */
+const GELENKKOPF_BIS = 0.15;
 
-/** Röhrenknochen-Bild zwischen zwei Gelenken: Gelenkenden unverzerrt, Schaft auf die Länge gestreckt. */
-function knochenBildNetz(A: Punkt, B: Punkt, hoehe: number): Netz {
-  const { gelenkA, gelenkB, ende, seitenverhaeltnis } = KNOCHEN_BILD;
-  const L = Math.max(1e-6, laenge(minus(B, A)));
-  const e = mal(minus(B, A), 1 / L);
-  const n = senkrecht(e);
-  // Weltlänge eines Gelenkendes bei unverzerrtem Bild; bei kurzen Knochen werden die Enden mitverkleinert
-  const endeW0 = ende * seitenverhaeltnis * hoehe;
-  const ueberA0 = gelenkA * seitenverhaeltnis * hoehe, ueberB0 = (1 - gelenkB) * seitenverhaeltnis * hoehe;
-  const k = Math.min(1, (L * 0.9) / Math.max(1e-6, 2 * endeW0 - ueberA0 - ueberB0));
-  const endeW = endeW0 * k, ueberA = ueberA0 * k, ueberB = ueberB0 * k;
-  const gesamt = L + ueberA + ueberB;
-  const s = (u: number): number => u <= ende ? (u / ende) * endeW
-    : u >= 1 - ende ? gesamt - ((1 - u) / ende) * endeW
-    : endeW + ((u - ende) / (1 - 2 * ende)) * (gesamt - 2 * endeW);
-  const start = minus(A, mal(e, ueberA));
-  return gitter((u, v) => plus(start, plus(mal(e, s(u)), mal(n, (0.5 - v) * hoehe * Math.max(k, 0.6)))), 30, 2);
+/**
+ * Gelenkkopf am oberen Ende des Skelett-Oberschenkels als Kapsel (vom überstehenden Ende bis hinter die Verdickung,
+ * mit etwas Rand): Die Papierfigur nimmt ihn in den Schnitt des oberen Beinteils auf, damit der Knochen dort nicht gerade
+ * abgeschnitten wird.
+ */
+export function skelettGelenkkopf(b: Bein, st: number): { a: Punkt; b: Punkt; ra: number; rb: number } {
+  const d = Math.max(0.5 * st, b.dicke);
+  const [o] = SKELETT_ABSCHNITTE;
+  const kopf = KNOCHEN_PROFIL.filter(([t]) => t <= GELENKKOPF_BIS);
+  const r = o!.r * d * Math.max(...kopf.map(([, f]) => f)) * 1.1 + st;
+  return { a: lerp(b[o!.von], b[o!.bis], kopf[0]![0]), b: lerp(b[o!.von], b[o!.bis], GELENKKOPF_BIS), ra: r, rb: r };
 }
 
-/** PROTOTYP: Skelettbein nach Variante (ohne Kontaktschatten und ohne ausgeblendeten Muskelansatz). */
-function skelettBeinZeichnen(k: PlanTeileKontext, b: Bein, helligkeit: number, name: string, v: Exclude<BeinVariante, 'heute'>): void {
+/**
+ * Skelettbein (Skelett-Teilesatz): je Abschnitt ein eigener Knochen mit verdickten Enden, der untere zuerst, der
+ * Oberschenkel obenauf. Ohne Kontaktschatten, Muskelprofil und weich ausgeblendeten Ansatz – das Skelett hat keinen
+ * Körper, in den das Bein übergehen könnte.
+ */
+function skelettBeinZeichnen(k: PlanTeileKontext, b: Bein, helligkeit: number, name: string): void {
   const { st, farben, neu } = k;
   const d = Math.max(0.5 * st, b.dicke);
   const material: Material = {
     textur: 'glied', modus: 'normal', skelett: true, haut: farben.haut, hell: helligkeit, rundung: 0.15, schillern: farben.schillern,
   };
-  const zehen = (): void => neu(`${name}-zehen`, gliedNetz(k, [[...b.zehe, b.zehR * 0.9, 1, 1], [...b.fuss, b.zehR * 0.7, 1, 1]], 4, 1.0), material);
-  const abschnitte = [...SKELETT_ABSCHNITTE].reverse();
-  switch (v) {
-    case 'bild':
-      zehen();
-      abschnitte.forEach((s, i) => neu(`${name}-knochen${i}`, knochenBildNetz(b[s.von], b[s.bis], s.r * d * KNOCHEN_BILD.hoeheJeSchaft), {
-        textur: 'glied', skelettBild: 'knochen', skelett: true, haut: farben.haut, hell: helligkeit, kontrast: 1.05,
-      }));
-      return;
-    case 'knochen':
-      zehen();
-      abschnitte.forEach((s, i) => {
-        const A = b[s.von], B = b[s.bis];
-        neu(`${name}-knochen${i}`, gliedNetz(k, KNOCHEN_PROFIL.map(([t, f]): Kontrollpunkt => [...lerp(A, B, t), s.r * d * f, 1, 1]), 5, 1.0), material);
-      });
-      return;
-    case 'schmal': {
-      const [o, u, m] = SKELETT_ABSCHNITTE;
-      neu(name, gliedNetz(k, [
-        [...b.anker, o!.r * d, 1, 1],
-        [...lerp(b.anker, b.knie, 0.5), o!.r * d * 0.9, 1, 1],
-        [...b.knie, u!.r * d, 1, 1],
-        [...lerp(b.knie, b.knoechel, 0.5), u!.r * d * 0.9, 1, 1],
-        [...b.knoechel, m!.r * d, 1, 1],
-        [...b.zehe, b.zehR * 0.9, 1, 1],
-        [...b.fuss, b.zehR * 0.7, 1, 1],
-      ], 9, 1.0), material);
-      // Gelenkköpfe an Knie/Ellbogen und Fußgelenk: kurze, bauchige Röhre quer zur Winkelhalbierenden
-      const kopf = (p: Punkt, vor: Punkt, nach: Punkt, r: number, j: string): void => {
-        const t = normiert(plus(normiert(minus(p, vor)), normiert(minus(nach, p))));
-        neu(`${name}-gelenk${j}`, gliedNetz(k, [[...minus(p, mal(t, r * 0.9)), r * 0.55, 1, 1], [...p, r, 1, 1], [...plus(p, mal(t, r * 0.9)), r * 0.55, 1, 1]], 4, 1.0), material);
-      };
-      kopf(b.knoechel, b.knie, b.zehe, m!.r * d * 1.7, 'fuss');
-      kopf(b.knie, b.anker, b.knoechel, u!.r * d * 1.8, 'knie');
-      return;
-    }
-    default: {
-      const nie: never = v;
-      throw new Error(`unbekannte Bein-Variante ${String(nie)}`);
-    }
-  }
+  neu(`${name}-zehen`, gliedNetz(k, [[...b.zehe, b.zehR * 0.9, 1, 1], [...b.fuss, b.zehR * 0.7, 1, 1]], 4, 1.0), material);
+  [...SKELETT_ABSCHNITTE].reverse().forEach((s, i) => {
+    const A = b[s.von], B = b[s.bis];
+    neu(`${name}-knochen${i}`, gliedNetz(k, KNOCHEN_PROFIL.map(([t, f]): Kontrollpunkt => [...lerp(A, B, t), s.r * d * f, 1, 1]), 5, 1.0), material);
+  });
+  b.krallen.forEach((kr, j) => {
+    const basis = lerp(kr[0]!, kr[3] ?? kr[0]!, 0.5);
+    kralleZeichnen(k, basis, kr[2] ?? basis, helligkeit, `${name}-kralle${j}`);
+  });
 }
 
 export function beinZeichnen(k: PlanTeileKontext, b: Bein, helligkeit: number, name: string): void {
   const { a, geo, st, farben, schuppenG, neu } = k;
-  if (k.skelett && BEIN_PROBE.variante !== 'heute') {
-    skelettBeinZeichnen(k, b, helligkeit, name, BEIN_PROBE.variante);
-    b.krallen.forEach((kr, j) => {
-      const basis = lerp(kr[0]!, kr[3] ?? kr[0]!, 0.5);
-      kralleZeichnen(k, basis, kr[2] ?? basis, helligkeit, `${name}-kralle${j}`);
-    });
+  if (k.skelett) {
+    skelettBeinZeichnen(k, b, helligkeit, name);
     return;
   }
   const K = geo.koerper;
@@ -331,15 +292,10 @@ export function beinZeichnen(k: PlanTeileKontext, b: Bein, helligkeit: number, n
   }
   // Ansatz weich in den Körper überblenden: Halbebene entlang der Körperachse
   const ebeneD = skalar(b.anker, n);
-  neu(name, gliedNetz(k, ctrl), k.skelett
-    ? {
-        textur: 'glied', modus: 'normal', skelett: true, haut: farben.haut, hell: helligkeit, rundung: 0.4,
-        schillern: farben.schillern, fadeEbene: [n[0], n[1], ebeneD - d * 0.9, ebeneD + d * 0.35],
-      }
-    : {
-        textur: 'glied', modus: 'glied', schuppen: schuppenG, haut: farben.haut, ...farben.muster, hell: helligkeit, rundung: 0.8,
-        schillern: farben.schillern, fadeEbene: [n[0], n[1], ebeneD - d * 0.9, ebeneD + d * 0.35],
-      });
+  neu(name, gliedNetz(k, ctrl), {
+    textur: 'glied', modus: 'glied', schuppen: schuppenG, haut: farben.haut, ...farben.muster, hell: helligkeit, rundung: 0.8,
+    schillern: farben.schillern, fadeEbene: [n[0], n[1], ebeneD - d * 0.9, ebeneD + d * 0.35],
+  });
   b.krallen.forEach((kr, j) => {
     const basis = lerp(kr[0]!, kr[3] ?? kr[0]!, 0.5);
     kralleZeichnen(k, basis, kr[2] ?? basis, helligkeit, `${name}-kralle${j}`);

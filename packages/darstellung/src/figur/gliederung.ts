@@ -25,6 +25,7 @@ import { type BandAnker, bandAnker } from './baender.ts';
 import type { BandOrt } from './kampf-namen.ts';
 import { netzGrenzen } from '../webgl/netz.ts';
 import { type Befehl, type Zeichenplan, zeichenplan } from '../webgl/plan.ts';
+import { skelettGelenkkopf } from '../webgl/plan-teile.ts';
 
 /** Rand um den Drachen in Welt-Einheiten (Platz für die Schnittformen). */
 const RAND = 40;
@@ -346,7 +347,10 @@ export function gliederfigur(a: Aussehen, optionen: GliederOptionen = {}): Glied
     const nn = K.norm[b.ankerIndex] ?? [0, 1];
     const ansatz: Punkt = [b.anker[0] + nn[0] * d * 0.7, b.anker[1] + nn[1] * d * 0.7];
     const dick = b.kette === 'vogel' ? 1.75 : b.vorne ? 1.3 : 1.6;
-    const oben = neu(`bein-${seite}${i}-oben`, 'bein', b.fern, eb, [kapsel(ansatz, b.knie, d * dick, d * 0.82)], b.anker, Math.max(1.6 * st, d * 0.22));
+    // Skelett: der Gelenkkopf des Oberschenkels ragt über den Ansatz hinaus und gehört ganz zum oberen Teil
+    const kopf = optionen.skelett ? skelettGelenkkopf(b, st) : null;
+    const obenFormen = [kapsel(ansatz, b.knie, d * dick, d * 0.82), ...(kopf ? [kapsel(kopf.a, kopf.b, kopf.ra, kopf.rb)] : [])];
+    const oben = neu(`bein-${seite}${i}-oben`, 'bein', b.fern, eb, obenFormen, b.anker, Math.max(1.6 * st, d * 0.22));
     const unten = neu(`bein-${seite}${i}-unten`, 'bein', b.fern, eb, [kapsel(b.knie, b.knoechel, d * 0.82, d * 0.6)], b.knie, Math.max(1.3 * st, d * 0.16));
     const fussFormen: Form[] = [
       kapsel(b.knoechel, b.zehe, d * 0.6, b.zehR * 1.7), kapsel(b.zehe, b.fuss, b.zehR * 1.7, b.zehR * 1.6),

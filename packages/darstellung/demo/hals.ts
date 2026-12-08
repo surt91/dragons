@@ -3,7 +3,8 @@
  * aktuellen Stand. Jedes Feld: vergrößerter Ausschnitt am Halsansatz, darunter die ganze Figur klein. Zum Vergleich mit
  * einem älteren Stand die Seite dort aufnehmen und die Bilder nebeneinanderlegen (`?titel=` beschriftet die Spalte).
  * `?gross=2.5` zeigt die ganze Figur größer.
- * `?bogen=beine` – Skelett-Beine (`BEIN_PROBE`) im Kampf und stehend.
+ * `?bogen=beine` – Beine der Grauschwinge (Skelett) in allen Posen und im Kampf, Glutdrache als Gegenprobe; das
+ *   Halle-Skelett als Referenz in der ersten Zeile (`?halle=0` lässt es weg).
  * Wenn alles gezeichnet ist, steht `data-fertig="1"` am <body>.
  */
 import { type Aussehen, type Pose, REFERENZ_AUSSEHEN } from '@drachen/kern';
@@ -12,7 +13,6 @@ import {
 } from '../src/index.ts';
 import { auf, mal } from '../src/figur/matrix.ts';
 import { SKELETT_DATEIEN } from '../src/teile/skelett.ts';
-import { BEIN_PROBE, BEIN_VARIANTEN, type BeinVariante } from '../src/webgl/hals-probe.ts';
 import { KAMPF_BEWEGUNG } from '../src/figur/kampf.ts';
 import type { KampfBewegung } from '../src/figur/kampf-namen.ts';
 import HALLE_SKELETT from '../../app/src/raeume/bilder/waechterhalle/halle-skelett.webp?url';
@@ -168,8 +168,8 @@ function ausschnitt(c: CanvasImageSource & { width: number; height: number }, q:
 }
 
 /** Ganze Kampffigur in einer Bewegung zum Zeitpunkt `t` (Sekunden), auf weißem Papier. */
-function kampfBild(r: DrachenRenderer, bewegung: KampfBewegung, t: number): HTMLCanvasElement {
-  const fig = papierfigur(r, GRAUSCHWINGE, { aufloesung: 2.4 * D, skelett: true });
+function kampfBild(r: DrachenRenderer, aussehen: Aussehen, skelett: boolean, bewegung: KampfBewegung, t: number): HTMLCanvasElement {
+  const fig = papierfigur(r, aussehen, { aufloesung: 2.4 * D, skelett });
   const l = loese(fig.glieder, kampfStellung(fig.glieder, bewegung, t));
   const gr = figurGrenzen(fig, [l]);
   const B = 560 * D, H = 360 * D;
@@ -184,6 +184,10 @@ function kampfBild(r: DrachenRenderer, bewegung: KampfBewegung, t: number): HTML
   return c;
 }
 
+function standBild(r: DrachenRenderer, aussehen: Aussehen, skelett: boolean, pose: Pose, phase = 0): HTMLCanvasElement {
+  return r.zeichne(aussehen, { pose, phase, skelett, breite: 560 * D, hoehe: 360 * D, rand: 8 * D, hintergrund: '#efe6d2' });
+}
+
 interface BeinZeile {
   name: string;
   bild: (r: DrachenRenderer) => HTMLCanvasElement;
@@ -191,33 +195,34 @@ interface BeinZeile {
   beine: readonly number[];
 }
 
+const G = GRAUSCHWINGE;
+const KAMPF_BEINE = [0.3, 0.45, 0.9, 1] as const;
 const BEIN_ZEILEN: readonly BeinZeile[] = [
-  {
-    name: 'stehend',
-    bild: (r) => r.zeichne(GRAUSCHWINGE, { pose: 'stehend', skelett: true, breite: 560 * D, hoehe: 360 * D, rand: 8 * D, hintergrund: '#efe6d2' }),
-    beine: [0.38, 0.5, 0.92, 1],
-  },
-  { name: 'Kampf: Wahl (Kampfstand)', bild: (r) => kampfBild(r, 'kampfstand', 0), beine: [0.3, 0.45, 0.9, 1] },
-  { name: 'Kampf: Vorstoß (Treffer)', bild: (r) => kampfBild(r, 'vorstoss', KAMPF_BEWEGUNG.vorstoss.hoehepunkt), beine: [0.3, 0.45, 0.9, 1] },
-  { name: 'Kampf: getroffen', bild: (r) => kampfBild(r, 'getroffen', KAMPF_BEWEGUNG.getroffen.hoehepunkt), beine: [0.3, 0.45, 0.9, 1] },
+  { name: 'Grauschwinge stehend', bild: (r) => standBild(r, G, true, 'stehend'), beine: [0.38, 0.5, 0.92, 1] },
+  { name: 'Grauschwinge gehend (Phase 0)', bild: (r) => standBild(r, G, true, 'laufend', 0), beine: [0.3, 0.45, 0.95, 1] },
+  { name: 'Grauschwinge gehend (Phase ½)', bild: (r) => standBild(r, G, true, 'laufend', 0.5), beine: [0.3, 0.45, 0.95, 1] },
+  { name: 'Kampf: Wahl (Kampfstand)', bild: (r) => kampfBild(r, G, true, 'kampfstand', 0), beine: KAMPF_BEINE },
+  { name: 'Kampf: Vorstoß (Treffer)', bild: (r) => kampfBild(r, G, true, 'vorstoss', KAMPF_BEWEGUNG.vorstoss.hoehepunkt), beine: KAMPF_BEINE },
+  { name: 'Kampf: getroffen', bild: (r) => kampfBild(r, G, true, 'getroffen', KAMPF_BEWEGUNG.getroffen.hoehepunkt), beine: KAMPF_BEINE },
+  { name: 'Grauschwinge liegend', bild: (r) => standBild(r, G, true, 'liegend'), beine: [0.2, 0.5, 0.9, 1] },
+  { name: 'Grauschwinge schlafend', bild: (r) => standBild(r, G, true, 'schlafend'), beine: [0.2, 0.5, 0.9, 1] },
+  { name: 'Glutdrache stehend (Gegenprobe)', bild: (r) => standBild(r, R.glutdrache, false, 'stehend'), beine: [0.38, 0.5, 0.92, 1] },
+  { name: 'Glutdrache Kampf (Gegenprobe)', bild: (r) => kampfBild(r, R.glutdrache, false, 'kampfstand', 0), beine: KAMPF_BEINE },
 ];
-
-const BEIN_TITEL: Readonly<Record<BeinVariante, string>> = {
-  heute: 'heute', bild: 'a: Knochenbild (Bildserver)', schmal: 'b: schmal + Gelenkköpfe', knochen: 'c: Einzelknochen (Hantelprofil)',
-};
 
 async function beinBogen(r: DrachenRenderer): Promise<void> {
   const tab = document.getElementById('bogen')!;
   const kopf = document.createElement('tr');
   zelle(kopf, ['']);
-  for (const v of BEIN_VARIANTEN) {
-    const th = document.createElement('th');
-    th.textContent = BEIN_TITEL[v];
-    kopf.append(th);
-  }
   const th = document.createElement('th');
-  th.textContent = 'Referenz: Halle-Skelett';
+  th.textContent = param.get('titel') ?? 'aktuell';
   kopf.append(th);
+  const mitHalle = param.get('halle') !== '0';
+  if (mitHalle) {
+    const thH = document.createElement('th');
+    thH.textContent = 'Referenz: Halle-Skelett';
+    kopf.append(thH);
+  }
   tab.append(kopf);
   const halle = new Image();
   halle.src = HALLE_SKELETT;
@@ -225,15 +230,11 @@ async function beinBogen(r: DrachenRenderer): Promise<void> {
   BEIN_ZEILEN.forEach((z, i) => {
     const tr = document.createElement('tr');
     zelle(tr, [z.name], 'fall');
-    for (const v of BEIN_VARIANTEN) {
-      BEIN_PROBE.variante = v;
-      const c = z.bild(r);
-      zelle(tr, [ausschnitt(c, [0, 0, 1, 1], 300), ausschnitt(c, z.beine, 300)]);
-    }
-    zelle(tr, i === 0 ? [ausschnitt(halle, [0.28, 0.2, 0.78, 0.72], 300), ausschnitt(halle, [0.33, 0.45, 0.66, 0.72], 300)] : []);
+    const c = z.bild(r);
+    zelle(tr, [ausschnitt(c, [0, 0, 1, 1], 300), ausschnitt(c, z.beine, 300)]);
+    if (mitHalle) zelle(tr, i === 0 ? [ausschnitt(halle, [0.28, 0.2, 0.78, 0.72], 300), ausschnitt(halle, [0.33, 0.45, 0.66, 0.72], 300)] : []);
     tab.append(tr);
   });
-  BEIN_PROBE.variante = 'heute';
 }
 
 async function start(): Promise<void> {

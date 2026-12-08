@@ -37,8 +37,7 @@ export interface Texturwahl {
 export function texturWahl(m: Material, eigene: TeileQuellen = {}): Texturwahl | null {
   const kopf = istKopf(m.textur) ? m.textur : null;
   const quelle = kopf && m.stueck ? STUECKE[m.stueck].quelle : undefined;
-  const skelettTeil = m.skelettBild ?? m.textur;
-  const skelettUrl = m.skelett && istSkelettTeil(skelettTeil) ? SKELETT_TEILE[skelettTeil].url : undefined;
+  const skelettUrl = m.skelett && istSkelettTeil(m.textur) ? SKELETT_TEILE[m.textur].url : undefined;
   if (m.skelett && quelle && 'bild' in quelle) return null;
   const bilder: KieferBilder | undefined = kopf && !eigene[kopf] ? KIEFER_BILDER[kopf] : undefined;
   if (quelle && 'bild' in quelle) {

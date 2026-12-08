@@ -40,7 +40,10 @@ Renderer, Gliederfigur und Papierfigur, Kiefergelenk, Teile und Eier, Laden und 
 | Himmelsdrache: Der Hals ist am Kopfansatz hart senkrecht abgeschnitten; entweder Körper/Hals schmaler oder Kopf größer | Abnahme Halsansatz 2026-12-08 | in Arbeit | auf dem Zweig: Hals verjüngt sich auf die Höhe des Hinterkopfs (`halsHoehe` je Kopf); größerer Kopf (1,25×) verworfen, wirkte zu groß |
 | Glutdrache: Das Horn, das unten links Richtung Hals absteht, soll weg (Kopfbild ändern) | Abnahme Halsansatz 2026-12-08 | offen | Kopfbild bzw. Maske über den Bildserver aus dem vorhandenen Bild neu erzeugen (Frage des Auftraggebers) |
 | Glutdrache und Funkendrache: Die Hörner oben auf dem Kopf haben eine kleine Spalte zum Kopf und sollen besser anschließen | Abnahme Halsansatz 2026-12-08 | offen | – |
-| Animationssystem: Der Auftraggeber ist offen für ein besseres System als die Papiertheater-Gelenke (Vorschlag zur Entscheidung vorlegen) | Abnahme Halsansatz 2026-12-08 | offen | – |
+| Animationssystem: Der Auftraggeber ist offen für ein besseres System als die Papiertheater-Gelenke | Abnahme Halsansatz 2026-12-08 | zur Entscheidung | Vorschlag `design/vorschlaege/animationssystem.md` auf dem Zweig `worktree-agent-afcb5b9ca7bfecfcd`: Empfehlung 2D-Skinning des Leibes (Prototyp `demo/haut.html`, 2,9 statt 0,3 ms je Bild); Bogen `packages/app/screenshots/proben-feinschliff/animation-vorschlag.png` |
+| Lindwurm schlafend in der Papierfigur (Animation „Hinlegen und schlafen“): Der Kopf steht sichtbar vom Halsende ab; Ursache in der Stellung, nicht im Zeichnen | Vorschlag Animationssystem 2026-12-08 | offen | – |
+| Grauschwinge: Becken und Schulterblatt fehlen, die Oberschenkel enden frei unter der Wirbelsäule; im Kampf bleibt neben dem Vorderbein eine schwache helle Sichel (schon vor Variante c) | Skelettbeine Variante c 2026-12-08 | offen | – |
+| Glutdrache: Der eingeblendete Hornfuß ist halb durchsichtig und wirkt über gemalten Kammstacheln leicht milchig; Abhilfe kürzeres `fadeS` in `hornZeichnen` (betrifft alle Hornarten) | Hornansatz 2026-12-08 | offen | – |
 | Skelettbeine: Variante c (Einzelknochen mit verdickten Enden) gewählt, ohne Kontaktschatten und Muskelansatz; Prototyp auf demselben Zweig (`BEIN_PROBE`) | Entscheidung Auftraggeber 2026-12-08 | in Arbeit | fest einbauen, Schalter entfernen |
 
 ## Bänderkampf (Bewegungen der Figur)

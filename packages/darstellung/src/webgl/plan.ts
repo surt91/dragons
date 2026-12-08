@@ -228,6 +228,13 @@ function koerperRadien(
   return { koerperRO, koerperRU, koerperBogen, koerperLaenge, lamHinten };
 }
 
+/**
+ * Querbereich (q, 0 = Rücken) des Skelett-Körperstreifens, in dem die Wirbelsäule mit den Dornfortsätzen liegt; darunter
+ * hängen im Bild die Rippen (`skelett-koerper`, `werkzeuge/teile/skelett_aufbereiten.py`). Außerhalb des Rumpfs wird ab
+ * hier ausgeblendet.
+ */
+const SKELETT_WIRBEL_Q = [0.39, 0.33] as const;
+
 function planAus(a: Aussehen, geo: Geometrie, kieferWinkel?: number, skelett = false): Zeichenplan {
   const st = geo.statur;
   const befehle: Befehl[] = [];
@@ -305,7 +312,17 @@ function planAus(a: Aussehen, geo: Geometrie, kieferWinkel?: number, skelett = f
       ? [1 - (lamHinten * 0.2) / koerperLaenge, 1]
       : [1 - (km.lamJ * 1.4) / koerperLaenge, 1 - (km.lamJ * 0.2) / koerperLaenge],
   };
-  neu('koerper', koerperNetz, koerperMaterial);
+  if (skelett) {
+    // Skelett: Der Streifen trägt über die ganze Länge nur die Wirbelsäule (oberes Band, Hals und Schwanz als Wirbelkette);
+    // der offene Brustkorb liegt als zweiter Streifen nur zwischen Schulter und Hüfte darüber.
+    const sk = { ...koerperMaterial, schuppen: { ...schuppenK, bauchQ: 1, vEnde: 1 }, bauchAb: -1 };
+    neu('koerper', koerperNetz, { ...sk, fadeQ: SKELETT_WIRBEL_Q });
+    const s = (i: number): number => (koerperBogen[i] ?? 0) / koerperLaenge;
+    const rand = 0.025;
+    neu('koerper-rippen', koerperNetz, { ...sk, fadeS: [s(geo.index.huefte) - rand, s(geo.index.huefte) + rand], fadeEnde: [s(geo.index.schulter) - rand, s(geo.index.schulter) + rand] });
+  } else {
+    neu('koerper', koerperNetz, koerperMaterial);
+  }
 
   // --- 3b. umgelegter Schwanz auf der nahen Seite
   if (geo.schwanzVorn && geo.schwanzWende > 0) {

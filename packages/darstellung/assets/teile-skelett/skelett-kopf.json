@@ -1,0 +1,13 @@
+{
+  "teil": "kopf",
+  "seed": 1,
+  "groesse": [
+    1408,
+    856
+  ],
+  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+  "prompt": "Redraw this dragon skull as a massive, heavy skull in exactly the same position, size and view, snout to the right: a broader, deeper cranium, a very large round eye socket, a full row of sharp teeth in both jaws, and exactly two long, straight horns that point straight back to the left from the top of the skull, parallel and close together. Remove all other spikes and the small spines. Keep the neck vertebrae at the lower left and keep the jaw line and the snout tip where they are. Fine pen-and-ink scientific illustration in black and grey on plain white paper, detailed crosshatching, clean dark outlines, bones in pale ivory white, no colour, no text, no frame, no shadow on the ground.",
+  "referenz": "input/skelett-kopf.jpg",
+  "werkzeug": "werkzeuge/teile/skelett_erzeugen.py",
+  "aufbereitet": "werkzeuge/teile/skelett_aufbereiten.py"
+}

@@ -61,3 +61,16 @@ Das Skript dekodiert jede neue WebP vor dem Schreiben und vergleicht sie Pixel f
 - **`exact=True` ist Pflicht.** Ohne setzt libwebp die Farbe unter durchsichtigen Pixeln auf Schwarz. Der Renderer lädt die Texturen mit nicht vormultipliziertem Alpha und mischt beim Filtern (Mipmaps, lineare Filter, Schnitte der Teilungsmaske) diese Farbe an den Rändern mit hinein: dunkle Striche an den Schnittkanten.
 - **Nur verlustfrei.** Verlustbehaftetes WebP verschiebt Alpha und Grauwerte; die Teilungsmasken müssen binär bleiben.
 - Pillow liest die Graustufe-mit-Alpha-PNG als `LA` und schreibt das WebP als RGBA; verglichen wird deshalb nach RGBA.
+
+## Skelett-Teilesatz (Grauschwinge)
+
+Eigener Satz unter `packages/darstellung/assets/teile-skelett/` (`SKELETT_TEILE`), deckungsgleich zu den Basisteilen `kopf-schlank`, `koerper`, `glied`. Vorbild ist das ausgestellte Skelett der Wächterhalle (`halle-skelett`): offener Brustkorb ohne Bauchplatten, Wirbelsäule mit Dornfortsätzen, Schädel mit großer Augenhöhle und zwei langen Hörnern, Flügel ohne Haut (kein Membran-Bild; der Plan zeichnet nur Arm- und Fingerknochen).
+
+```bash
+python3 -I werkzeuge/teile/skelett_erzeugen.py [koerper|kopf] --seeds=1,2   # Rohbilder nach werkzeuge/teile/roh/skelett/ (Bildserver)
+python3 -I werkzeuge/teile/skelett_aufbereiten.py --kontrolle               # gewählte Seeds (GEWAEHLT) → PNG, WebP, Prüfliste
+```
+
+- **Körper:** Text zu Bild mit Grün-Key (Elfenbein auf Papier verschwindet beim Weiß-Freistellen), dann eine ganze Zahl von Rippenabständen (Autokorrelation) ausgeschnitten und an der Naht überblendet. Der Plan legt den Streifen zweimal an: über die ganze Länge nur das obere Band (Wirbelsäule; Hals und Schwanz werden so zur Wirbelkette) und zwischen Schulter und Hüfte ganz (Rippen). Wo das Band endet, gibt das Skript aus; es muss zu `SKELETT_WIRBEL_Q` in `webgl/plan.ts` passen.
+- **Kopf:** Bearbeitung des früheren Schädels (`input/skelett-kopf.jpg`), damit Kiefer und Schnauze deckungsgleich zu `kopf-schlank` bleiben; freigestellt über Weiß wie zuvor (der Schädel hat eine dunkle Umrisslinie).
+- `skelett-glied` stammt weiter aus `input/skelett-glied-2.jpg`.

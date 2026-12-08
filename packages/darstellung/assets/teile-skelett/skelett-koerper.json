@@ -1,0 +1,18 @@
+{
+  "teil": "koerper",
+  "seed": 1,
+  "groesse": [
+    1664,
+    640
+  ],
+  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+  "prompt": "A long horizontal side view of the spine and rib cage of a dragon skeleton, filling the whole width of the image edge to edge and continuing beyond both edges: along the top a straight row of identical vertebrae, each with a tall, narrow spinous process leaning slightly to the left; from every vertebra one long, thin, separate rib curves down and slightly to the left and ends freely near the bottom edge. About twelve evenly spaced ribs, all the same shape, with wide open gaps of plain white paper between them. No breastbone, no belly plates, no legs, no skull, no wings. Fine pen-and-ink scientific illustration in black and grey on plain white paper, detailed crosshatching, clean dark outlines, bones in pale ivory white, no colour, no text, no frame, no shadow on the ground.",
+  "referenz": null,
+  "werkzeug": "werkzeuge/teile/skelett_erzeugen.py",
+  "freistellen": {
+    "prompt": "Keep the the spine and the separate ribs exactly as they are, with all its parts, colours and lines. Paint everything else in the picture – the background, the paper, the ground and any shadow – in one flat, uniform pure green colour (#00FF00) without any texture, lines or shading. Nothing else changes.",
+    "seed": 3,
+    "farbe": "gruen"
+  },
+  "aufbereitet": "werkzeuge/teile/skelett_aufbereiten.py"
+}

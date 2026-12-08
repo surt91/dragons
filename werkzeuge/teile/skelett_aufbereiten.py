@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Skelett-Teilesatz (Grauschwinge) aus input/ für @drachen/darstellung aufbereiten.
 
-Erzeugt die vier deckungsgleichen Skelett-Texturen unter
-    packages/darstellung/assets/teile-skelett/skelett-{kopf,koerper,glied,membran}.{png,webp}
+Erzeugt die drei deckungsgleichen Skelett-Texturen unter
+    packages/darstellung/assets/teile-skelett/skelett-{kopf,koerper,glied}.{png,webp}
+(Rohbilder für Kopf und Körper: skelett_erzeugen.py; die Flügel haben keine Haut und brauchen kein Bild)
 sowie die SHA-256-Prüfliste `webp-quellen.generiert.json` (verlustfreie, bitgleiche WebPs mit
 `exact=True`, damit der Grauwert unter durchsichtigen Pixeln erhalten bleibt).
 
@@ -19,11 +20,19 @@ import json
 from collections import deque
 from pathlib import Path
 
+import sys
+
 import numpy as np
 from PIL import Image
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "raeume"))
+import freistellen as fs  # noqa: E402
+
 WURZEL = Path(__file__).resolve().parents[2]
 EINGANG = WURZEL / "input"
+ROH = WURZEL / "werkzeuge" / "teile" / "roh" / "skelett"
+# Gewählte Rohbilder von skelett_erzeugen.py (Q8, Vergleich mit dem Skelett der Wächterhalle, 2026-12-08)
+GEWAEHLT = {"koerper": "s1", "kopf": "s1"}
 ZIEL = WURZEL / "packages" / "darstellung" / "assets" / "teile-skelett"
 WEBP_OPTIONEN = dict(lossless=True, quality=100, method=6, exact=True)
 
@@ -179,8 +188,9 @@ def speichern_mit_webp(rgba: np.ndarray, stamm: str) -> str:
 
 
 def baue_kopf() -> np.ndarray:
-    """Drachenschädel (677 × 411) aus input/skelett-kopf.jpg, deckungsgleich zu kopf-schlank.png."""
-    im = Image.open(EINGANG / "skelett-kopf.jpg").convert("L")
+    """Drachenschädel (677 × 411), deckungsgleich zu kopf-schlank.png: Bearbeitung des früheren Schädels
+    (input/skelett-kopf.jpg) mit massigem Schädel, großer Augenhöhle und zwei langen Hörnern (skelett_erzeugen.py)."""
+    im = Image.open(ROH / f"kopf-{GEWAEHLT['kopf']}.png").convert("L")
     arr = np.asarray(im, dtype=np.float32).copy()
     # Winzigen schwarzen Druckartefakt-Streifen ganz am rechten Bildrand entfernen
     arr[:, -20:] = 255.0
@@ -205,25 +215,39 @@ def baue_kopf() -> np.ndarray:
 
 
 def baue_koerper() -> np.ndarray:
-    """Wirbelsäule, Rippenkorb & Bauchplatten (1303 × 625) aus der scharfen linken Periode von input/skelett-koerper-2.jpg."""
-    im = Image.open(EINGANG / "skelett-koerper-2.jpg").convert("L")
-    arr = np.asarray(im, dtype=np.float32)
-    # Gestochen scharfe linke Periode (5 Bauchplatten / 7 Wirbel, vor dem rechten Nebelschleier)
-    x0, x1 = 38, 1656
-    kachel = arr[:, x0:x1].copy()
-    ueber = 28
+    """Wirbelsäule mit Dornfortsätzen und offenen, frei hängenden Rippen (1303 × 625, kachelt waagrecht), ohne
+    Bauchplatten, aus dem Rohbild von skelett_erzeugen.py mit Grün-Key. Eine ganze Zahl von Rippen-Perioden wird
+    ausgeschnitten und an der Naht überblendet; senkrecht reicht das Bild von der Spitze der Dornfortsätze bis zu den
+    Rippenenden. Wo die Wirbelsäule endet (Anteil der Bildhöhe), gibt das Skript aus: Es muss zu `SKELETT_WIRBEL_Q`
+    in packages/darstellung/src/webgl/plan.ts passen (dort wird außerhalb des Rumpfs darunter ausgeblendet)."""
+    stamm = f"koerper-{GEWAEHLT['koerper']}"
+    roh = Image.open(ROH / f"{stamm}.png")
+    a = fs.alpha(roh.size, ROH / f"{stamm}-key.png", "gruen", "klein")
+    g = np.asarray(roh.convert("L"), dtype=np.float32)
+    zeilen = np.where(a.mean(axis=1) > 0.01)[0]
+    y0, y1 = int(zeilen.min()), int(zeilen.max()) + 1
+    deckung = a[y0:y1].mean(axis=1)
+    wirbel_unten = int(np.where(deckung > 0.7)[0].max()) + 1
+    # Rippenabstand aus der Autokorrelation im Rippenbereich
+    spur = a[wirbel_unten + 40 : wirbel_unten + 140 + y0].mean(axis=0)
+    spur = spur - spur.mean()
+    w = g.shape[1]
+    m0, m1 = int(w * 0.12), int(w * 0.75)
+    periode = max(range(50, 160), key=lambda p: float(np.dot(spur[m0:m1], spur[m0 + p : m1 + p])))
+    hoehe = y1 - y0
+    anzahl = max(1, round(hoehe * (1303 / 625) / periode))
+    breite = anzahl * periode
+    x0 = (w - breite) // 2
+    ueber = periode // 3
     rampe = (0.5 - 0.5 * np.cos(np.linspace(0, np.pi, ueber)))[None, :]
-    kachel[:, :ueber] = arr[:, x1 : x1 + ueber] * (1.0 - rampe) + arr[:, x0 : x0 + ueber] * rampe
-    doppelt = np.concatenate([kachel, kachel], axis=1)
-    skaliert = Image.fromarray(np.clip(doppelt, 0, 255).astype(np.uint8), "L").resize((1303, 625), Image.LANCZOS)
-    g = np.asarray(skaliert, dtype=np.float32)
-    h, w = g.shape
-    # Oberen weißen Raum zwischen den Dornfortsätzen (horizontal zyklisch) und kleinste weiße Ecken unten freistellen
-    hg_oben = flood_weiss(g, [(0, x) for x in range(w)], schwelle=230.0, y_grenze=(0, int(h * 0.25)), wrap_x=True)
-    hg_unten = flood_weiss(g, [(h - 1, x) for x in range(w)], schwelle=230.0, y_grenze=(int(h * 0.92), h), wrap_x=True)
-    hg = hg_oben | hg_unten
-    rgba = als_rgba(g, sanfte_kante(g, hg))
-    rgba = normieren(rgba)
+    teile = []
+    for arr in (g, a * 255.0):
+        k = arr[y0:y1, x0 : x0 + breite].copy()
+        k[:, :ueber] = arr[y0:y1, x0 + breite : x0 + breite + ueber] * (1.0 - rampe) + k[:, :ueber] * rampe
+        teile.append(Image.fromarray(np.clip(k, 0, 255).astype(np.uint8), "L").resize((1303, 625), Image.LANCZOS))
+    grau, alpha = (np.asarray(t, dtype=np.float32) for t in teile)
+    print(f"skelett-koerper: {anzahl} Rippen je Kachel (Abstand {periode} px), Wirbelsäule bis {(wirbel_unten) / hoehe:.2f} der Höhe")
+    rgba = normieren(als_rgba(grau, alpha))
     return ausbluten(rgba)
 
 
@@ -246,29 +270,6 @@ def baue_glied() -> np.ndarray:
     return normieren(rgba)
 
 
-def baue_membran() -> np.ndarray:
-    """Durchbrochene Skelettflügel mit Gelenk-Fetzen (1019 × 1020) aus input/skellet-membran.jpg."""
-    im = Image.open(EINGANG / "skellet-membran.jpg").convert("L").resize((1019, 1020), Image.LANCZOS)
-    g = np.asarray(im, dtype=np.float32)
-    h, w = g.shape
-    # Nur große offene Weißflächen zwischen den 6 Knochenstrahlen als Startpunkte nehmen (nicht die offenen
-    # Knochen-Schnittstellen an den Bildrändern!), damit alle Knochen bis zum Rand 100 % deckend bleiben.
-    sperre = schliesse_linien(g, schwelle=235.0, radius=1)
-    start_felder = [
-        (50, 50),        # oben links
-        (50, 600),       # oben rechts
-        (500, 950),      # rechts
-        (950, 750),      # unten rechts
-        (950, 250),      # unten Mitte-links
-        (800, 30),       # unten links
-    ]
-    hg_kern = flood_weiss(sperre, start_felder, schwelle=235.0)
-    hg = erweitere_maske(hg_kern, radius=1) & (g >= 235.0)
-    rgba = als_rgba(g, sanfte_kante(g, hg))
-    rgba = normieren(rgba)
-    return ausbluten(rgba)
-
-
 def kontrollbild(name: str, rgba: np.ndarray, ordner: Path) -> None:
     bild = Image.fromarray(np.clip(np.round(rgba), 0, 255).astype(np.uint8), "RGBA")
     hg = Image.new("RGBA", bild.size, (110, 155, 130, 255))
@@ -289,12 +290,16 @@ def main() -> None:
         "skelett-kopf": baue_kopf(),
         "skelett-koerper": baue_koerper(),
         "skelett-glied": baue_glied(),
-        "skelett-membran": baue_membran(),
     }
     quellen: dict[str, str] = {}
     for stamm, rgba in teile.items():
         h = speichern_mit_webp(rgba, stamm)
         quellen[f"{stamm}.webp"] = h
+        teil = stamm.removeprefix("skelett-")
+        if teil in GEWAEHLT:  # Herkunft (Prompt, Seed, Modell) des gelieferten Rohbilds daneben
+            herkunft = json.loads((ROH / f"{teil}-{GEWAEHLT[teil]}.json").read_text())
+            herkunft["aufbereitet"] = "werkzeuge/teile/skelett_aufbereiten.py"
+            (ZIEL / f"{stamm}.json").write_text(json.dumps(herkunft, ensure_ascii=False, indent=2) + "\n")
         if kontrolle:
             kontrollbild(stamm, rgba, kontrolle)
         deck = (rgba[..., 3] > 128).mean() * 100

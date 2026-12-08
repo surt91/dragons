@@ -5,7 +5,8 @@
  */
 import type { TeilName, Wiederholung } from './manifest.ts';
 
-export type SkelettTeilName = 'kopf-schlank' | 'koerper' | 'glied' | 'membran';
+/** Die Flügel des Skeletts haben keine Haut (nur Arm- und Fingerknochen aus `glied`), darum kein Membran-Bild. */
+export type SkelettTeilName = 'kopf-schlank' | 'koerper' | 'glied';
 
 export interface SkelettTeil {
   readonly url: string;
@@ -24,7 +25,6 @@ export const SKELETT_TEILE: Readonly<Record<SkelettTeilName, SkelettTeil>> = {
   'kopf-schlank': { url: datei('skelett-kopf'), wiederholung: 'keine' },
   koerper: { url: datei('skelett-koerper'), wiederholung: 'u' },
   glied: { url: datei('skelett-glied'), wiederholung: 'u' },
-  membran: { url: datei('skelett-membran'), wiederholung: 'keine' },
 };
 
 export const SKELETT_DATEIEN: readonly string[] = Object.values(SKELETT_TEILE).map((t) => t.url);

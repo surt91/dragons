@@ -251,23 +251,14 @@ export function fluegelZeichnen(k: PlanTeileKontext, f: Fluegel, helligkeit: num
   const sk = S / 200;
   // 1. Flughaut je Feld, radial vom Handgelenk W. Jedes Feld bekommt einen Sektor der gemalten Haut
   //    zwischen zwei dicken Adern; benachbarte Felder teilen sich die Ader, die unter dem Finger liegt.
-  //    Beim Skelett bleiben die Sektoren strikt zwischen den gemalten Knochen (nur die zerrissenen Fetzen am Gelenk),
-  //    während die eigentlichen Fingerknochen in Schritt 3 mit dem geraden Knochenschaft gezeichnet werden.
   const mm = TEILE.membran.meta;
-  const skelettSektoren = [
-    [58, 83, 0.55],
-    [95, 114, 0.55],
-    [125, 142, 0.50],
-  ] as const;
-  const skelettInnen = [6, 36, 0.45] as const;
   const ruecken = minus(f.R, f.B);
   const rueckenN = normiert(senkrecht(ruecken));
   const ansatz = Math.max(3 * st, a.rumpfDicke * 0.22);
   const zurHand = skalar(minus(f.W, f.B), rueckenN) >= 0 ? 1 : -1;
-  f.felder.forEach((fe, j) => {
-    const [w0, w1, rAussen] = k.skelett
-      ? (fe.innen ? skelettInnen : skelettSektoren[j % skelettSektoren.length]!)
-      : ((fe.innen ? mm.innen : mm.sektoren[j % mm.sektoren.length]) ?? [50, 90, 0.66]);
+  // Das Skelett hat keine Flughaut mehr: Es bleiben Arm- und Fingerknochen (Schritt 3).
+  if (!k.skelett) f.felder.forEach((fe, j) => {
+    const [w0, w1, rAussen] = (fe.innen ? mm.innen : mm.sektoren[j % mm.sektoren.length]) ?? [50, 90, 0.66];
     // im Innenfeld blendet die Haut zum Rücken hin (Linie B → R) weich in den Körper
     const alpha = (_q: number, s: number, i: number): number => {
       if (!fe.innen || f.fern) return 1;
@@ -285,9 +276,8 @@ export function fluegelZeichnen(k: PlanTeileKontext, f: Fluegel, helligkeit: num
       return [mm.knoten[0] + Math.cos(w) * r, mm.knoten[1] + Math.sin(w) * r];
     };
     neu(`${name}-haut${j}`, feld(f.W, fe.rand, 12, uvVon, alpha), {
-      textur: 'membran', modus: 'feld', feld: k.skelett ? 0.15 : 0.7, haut: k.skelett ? farben.haut : farben.membranR,
-      hell: helligkeit, deckung: 0.97, kontrast: k.skelett ? 1.0 : 0.85,
-      schillern: farben.schillern * 0.6, ...(k.skelett ? { skelett: true } : {}),
+      textur: 'membran', modus: 'feld', feld: 0.7, haut: farben.membranR,
+      hell: helligkeit, deckung: 0.97, kontrast: 0.85, schillern: farben.schillern * 0.6,
     });
   });
   // 2. Hinterkante als feine dunkle Linie (Skelettflügel sind offen und haben keine durchgehende Hautkante)

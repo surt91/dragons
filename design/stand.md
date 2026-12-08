@@ -6,7 +6,7 @@ Stand: 2026-12-07. Kern-1.0, Phase 6, die Notizen 10, Block J und die Taskliste 
 
 ## Gerade in Arbeit
 
-- Taskliste Proben-Feinschliff, nacheinander (Q1 → Q2 → Q7 → Q4 → Q5/Q6 → Q3 → Q8-Bogen), je Task ein Unteragent auf `main`. Q1, Q2, Q7, Q4 erledigt. Q5, Q6, Q3 erledigt. Q8 entschieden. Jetzt: **Q8** (Skelett-Teilesatz, `minispiele/kampf/`), danach Nachbesserung Q6 (Brandung-Strand, Nebelschlucht-Ausgang).
+- Taskliste Proben-Feinschliff, nacheinander (Q1 → Q2 → Q7 → Q4 → Q5/Q6 → Q3 → Q8-Bogen), je Task ein Unteragent auf `main`. Q1, Q2, Q7, Q4 erledigt. Q5, Q6, Q3 erledigt. Q8 erledigt. Jetzt: **Q9** (Brandung-Strand, Nebelschlucht-Ausgang und -Torbogen; `rennen/ebenen.ts`, `werkzeuge/raeume/boden_parallax.py`), danach Abschlussprüfung und Push.
 
 ## Hier weitermachen
 

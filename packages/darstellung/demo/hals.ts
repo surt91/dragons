@@ -4,6 +4,7 @@
  * einem älteren Stand die Seite dort aufnehmen und die Bilder nebeneinanderlegen (`?titel=` beschriftet die Spalte).
  * `?gross=2.5` zeigt die ganze Figur größer.
  * `?hinten=1` – statt der festen Fälle alle Arten in allen Posen, in denen der Hals von hinten an den Kopf kommt.
+ * `?wurm=1` – der Lindwurm in allen Posen, Jungtier und Schlüpfling schlafend.
  * `?bogen=lindwurm` – Schlafposen des Lindwurms im Vergleich (siehe LW_VARIANTEN).
  * `?bogen=beine` – Beine der Grauschwinge (Skelett) in allen Posen und im Kampf, Glutdrache als Gegenprobe; das
  *   Halle-Skelett als Referenz in der ersten Zeile (`?halle=0` lässt es weg).
@@ -71,6 +72,27 @@ const HINTEN_FAELLE: Fall[] = ([
   ['Himmelsdrache', R.himmelsdrache, false], ['Lindwurm', R.lindwurm, false], ['Grauschwinge', GRAUSCHWINGE, true],
 ] as const).flatMap(([art, aussehen, skelett]) => (['kampf', 'liegend', 'schlafend', 'fliegend', 'laufend'] as const)
   .map((pose): Fall => ({ name: `${art} ${pose}`, aussehen, pose, skelett })));
+
+/** Jungtier wie im Kern: alle Längen mit dem Wachstumsfaktor (siehe `demo/posen.ts`). */
+function jungtier(a: Aussehen, reife: number): Aussehen {
+  const s = 0.35 + 0.65 * reife;
+  const l = (x: number): number => Math.round(x * s * 10) / 10;
+  return {
+    ...structuredClone(a),
+    rumpfLaenge: l(a.rumpfLaenge), rumpfDicke: l(a.rumpfDicke), beinHoehe: l(a.beinHoehe), halsLaenge: l(a.halsLaenge),
+    halsDicke: l(a.halsDicke), kopfLaenge: l(a.kopfLaenge), kopfHoehe: l(a.kopfHoehe), schwanzLaenge: l(a.schwanzLaenge),
+    schwanzDicke: l(a.schwanzDicke), hornLaenge: l(a.hornLaenge * reife), hornBreite: l(a.hornBreite),
+    rueckenGroesse: l(a.rueckenGroesse), spitzenGroesse: l(a.spitzenGroesse),
+  };
+}
+
+/** `?wurm=1` – der Lindwurm in allen Posen samt Jungtier und Schlüpfling (schlafend). */
+const WURM_FAELLE: Fall[] = [
+  ...(['schlafend', 'liegend', 'stehend', 'kampf', 'laufend', 'fliegend'] as const)
+    .map((pose): Fall => ({ name: `Lindwurm ${pose}`, aussehen: R.lindwurm, pose, skelett: false })),
+  { name: 'Lindwurm-Jungtier (Reife 0,3) schlafend', aussehen: jungtier(R.lindwurm, 0.3), pose: 'schlafend', skelett: false },
+  { name: 'Lindwurm-Schlüpfling (Reife 0,05) schlafend', aussehen: jungtier(R.lindwurm, 0.05), pose: 'schlafend', skelett: false },
+];
 
 /** `?gross=` vergrößert die ganze Figur (etwa 2,5 für die Lage von Kopf und Schwanz). */
 const GROSS = Number(param.get('gross') ?? 1);
@@ -156,7 +178,7 @@ function halsBogen(r: DrachenRenderer): void {
   kopf.append(th);
   tab.append(kopf);
   const nur = param.get('faelle')?.split(',').map(Number);
-  (param.has('hinten') ? HINTEN_FAELLE : FAELLE).forEach((f, i) => {
+  (param.has('hinten') ? HINTEN_FAELLE : param.has('wurm') ? WURM_FAELLE : FAELLE).forEach((f, i) => {
     if (nur && !nur.includes(i)) return;
     const tr = document.createElement('tr');
     zelle(tr, [f.name], 'fall');

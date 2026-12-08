@@ -9,11 +9,14 @@
  * `?bogen=beine` – Beine samt Becken und Schulterblatt der Grauschwinge (Skelett) in allen Posen, im Kampf und als
  *   Gliederfigur, Glutdrache als Gegenprobe; das Halle-Skelett als Referenz in der ersten Zeile (`?halle=0` lässt es weg,
  *   `?breite=` setzt die Bildbreite).
+ * `?bogen=skelett` – Grauschwinge in allen Posen, Kampfphasen und als Gliederfigur: je Zeile die ganze Figur und
+ *   vergrößert Schädelansatz und Schwanzansatz (Wirbelkette durchgehend, Schädel ohne eigene Halswirbel).
  * Wenn alles gezeichnet ist, steht `data-fertig="1"` am <body>.
  */
 import { type Aussehen, type Pose, REFERENZ_AUSSEHEN } from '@drachen/kern';
+import { BOXTUER_VARIANTEN, type BoxtuerVariante } from '../src/geometrie/haltung.ts';
 import {
-  DrachenRenderer, type Figurhaltung, type Gliederfigur, SCHATTEN_LEICHT, type Stellung, bauen, stellung, figurGrenzen, kampfStellung, loese, papierfigur, skaliert, weltAbbildung, zeichneFigur,
+  DrachenRenderer, type Figurhaltung, zeichenplan, type Gliederfigur, SCHATTEN_LEICHT, type Stellung, bauen, stellung, figurGrenzen, kampfStellung, loese, papierfigur, skaliert, weltAbbildung, zeichneFigur,
 } from '../src/index.ts';
 import { auf, mal } from '../src/figur/matrix.ts';
 import { SKELETT_DATEIEN } from '../src/teile/skelett.ts';
@@ -320,11 +323,109 @@ function lindwurmBogen(r: DrachenRenderer): void {
   posen.schlafend = LW;
 }
 
+/** Eine Zeile des Skelettbogens: ganze Figur und die Weltpunkte von Schädelansatz und Schwanzansatz darin (Pixel). */
+interface SkelettBild { bild: HTMLCanvasElement; kopf: Punkt2; schwanz: Punkt2; massstab: number }
+type Punkt2 = [number, number];
+
+// Groß gezeichnet, damit die vergrößerten Ausschnitte scharf bleiben
+const SK_B = 1400 * D, SK_H = 900 * D;
+const halbwegs = (a: readonly number[], b: readonly number[]): Punkt2 => [(a[0]! + b[0]!) / 2, (a[1]! + b[1]!) / 2];
+
+function skelettStand(r: DrachenRenderer, pose: Pose, phase = 0, variante?: BoxtuerVariante): SkelettBild {
+  const plan = zeichenplan(G, { pose, phase, variante, skelett: true });
+  const geo = bauen(G, { pose, phase, variante });
+  const b = plan.bbox;
+  const m = Math.min((SK_B - 16 * D) / (b.maxX - b.minX), (SK_H - 16 * D) / (b.maxY - b.minY));
+  const mitte: Punkt2 = [(b.minX + b.maxX) / 2, (b.minY + b.maxY) / 2];
+  const bild = r.zeichne(G, { pose, phase, variante, skelett: true, breite: SK_B, hoehe: SK_H, massstab: m, mitte, hintergrund: '#efe6d2' });
+  const px = (p: readonly number[]): Punkt2 => [SK_B / 2 + (p[0]! - mitte[0]) * m, SK_H / 2 - (p[1]! - mitte[1]) * m];
+  return { bild, kopf: px(halbwegs(plan.auge!, geo.koerper.mitte.at(-1)!)), schwanz: px(geo.koerper.mitte[geo.index.huefte]!), massstab: m };
+}
+
+function skelettFigur(r: DrachenRenderer, stellungVon: (g: Gliederfigur) => Stellung, haltung: Figurhaltung = 'stehend'): SkelettBild {
+  const fig = papierfigur(r, G, { aufloesung: 4 * D, skelett: true, haltung });
+  const g = fig.glieder;
+  const l = loese(g, stellungVon(g));
+  const gr = figurGrenzen(fig, [l]);
+  const m = Math.min((SK_B - 20) / (gr.maxX - gr.minX), (SK_H - 20) / (gr.maxY - Math.min(0, gr.minY)));
+  const bild = document.createElement('canvas');
+  bild.width = SK_B;
+  bild.height = SK_H;
+  const ctx = bild.getContext('2d')!;
+  ctx.fillStyle = '#efe6d2';
+  ctx.fillRect(0, 0, SK_B, SK_H);
+  const V = weltAbbildung(m, [10, SK_H - 10], gr.minX);
+  zeichneFigur(ctx, fig, l, { abbildung: V, schatten: skaliert(SCHATTEN_LEICHT, D), baender: null });
+  const pose = haltung === 'fliegend' ? 'fliegend' : 'stehend';
+  const geo = bauen(G, { pose });
+  const huefte = geo.koerper.mitte[geo.index.huefte]!;
+  // Leibteil, dessen Gelenk der Hüfte am nächsten liegt, trägt den Schwanzansatz
+  const leib = g.teile.map((t, i) => ({ t, i })).filter(({ t }) => t.name.startsWith('leib'));
+  const nah = leib.reduce((a, c) => (Math.hypot(c.t.gelenk[0] - huefte[0], c.t.gelenk[1] - huefte[1]) < Math.hypot(a.t.gelenk[0] - huefte[0], a.t.gelenk[1] - huefte[1]) ? c : a));
+  const kopfI = g.teile.findIndex((t) => t.name === 'kopf');
+  const px = (p: readonly number[]): Punkt2 => [V[0] * p[0]! + V[2] * p[1]! + V[4], V[1] * p[0]! + V[3] * p[1]! + V[5]];
+  const plan = zeichenplan(G, { pose, skelett: true });
+  return { bild, kopf: px(auf(l.lage[kopfI]!, halbwegs(plan.auge!, geo.koerper.mitte.at(-1)!))), schwanz: px(auf(l.lage[nah.i]!, huefte)), massstab: m };
+}
+
+const SKELETT_ZEILEN: readonly { name: string; bild: (r: DrachenRenderer) => SkelettBild }[] = [
+  { name: 'stehend', bild: (r) => skelettStand(r, 'stehend') },
+  { name: 'gehend (Phase 0)', bild: (r) => skelettStand(r, 'laufend', 0) },
+  { name: 'gehend (Phase ½)', bild: (r) => skelettStand(r, 'laufend', 0.5) },
+  ...(['kampfstand', 'vorstoss', 'abwehr', 'getroffen', 'niedergesunken', 'jubel'] as const).map((bew) => ({
+    name: `Kampf: ${bew}`,
+    bild: (r: DrachenRenderer) => skelettFigur(r, (g) => kampfStellung(g, bew, KAMPF_BEWEGUNG[bew].bleibt ? KAMPF_BEWEGUNG[bew].dauer : KAMPF_BEWEGUNG[bew].hoehepunkt)),
+  })),
+  { name: 'liegend', bild: (r) => skelettStand(r, 'liegend') },
+  { name: 'schlafend', bild: (r) => skelettStand(r, 'schlafend') },
+  { name: 'fressend', bild: (r) => skelettStand(r, 'fressend') },
+  { name: 'fliegend', bild: (r) => skelettStand(r, 'fliegend') },
+  ...BOXTUER_VARIANTEN.map((v) => ({ name: `Boxtür ${v}`, bild: (r: DrachenRenderer) => skelettStand(r, 'boxtuer', 0, v) })),
+  { name: 'Gliederfigur: Gehen', bild: (r) => skelettFigur(r, (g) => stellung(g, 'gehen', 0.5)) },
+  { name: 'Gliederfigur: Fressen', bild: (r) => skelettFigur(r, (g) => stellung(g, 'fressen', 3)) },
+  { name: 'Gliederfigur: Liegen', bild: (r) => skelettFigur(r, (g) => stellung(g, 'liegen', 1)) },
+  { name: 'Gliederfigur: Fliegen', bild: (r) => skelettFigur(r, (g) => stellung(g, 'fliegen', 1), 'fliegend') },
+];
+
+/** Quadratischer Ausschnitt um einen Bildpunkt, `halb` Welt-Einheiten in jede Richtung. */
+function umPunkt(s: SkelettBild, p: Punkt2, halb: number, breite: number): HTMLCanvasElement {
+  const h = halb * s.massstab;
+  const q = [(p[0] - h) / s.bild.width, (p[1] - h) / s.bild.height, (p[0] + h) / s.bild.width, (p[1] + h) / s.bild.height];
+  return ausschnitt(s.bild, q, breite);
+}
+
+/** `?zb=` – Breite der vergrößerten Ausschnitte im Skelettbogen (px), `?kh=`/`?sh=` ihre halbe Weite (Welt) an Schädel bzw.
+ * Schwanz; `?nur=` zeigt nur Zeilen mit diesem Namensteil. */
+const ZOOM_BREITE = Number(param.get('zb') ?? 220);
+
+function skelettBogen(r: DrachenRenderer): void {
+  const tab = document.getElementById('bogen')!;
+  const kopf = document.createElement('tr');
+  for (const t of ['', param.get('titel') ?? 'aktuell', 'Schädelansatz', 'Schwanzansatz']) {
+    const th = document.createElement('th');
+    th.textContent = t;
+    kopf.append(th);
+  }
+  tab.append(kopf);
+  const nur = param.get('nur');
+  for (const z of SKELETT_ZEILEN) {
+    if (nur && !z.name.includes(nur)) continue;
+    const tr = document.createElement('tr');
+    zelle(tr, [z.name], 'fall');
+    const s = z.bild(r);
+    zelle(tr, [ausschnitt(s.bild, [0, 0, 1, 1], BREITE)]);
+    zelle(tr, [umPunkt(s, s.kopf, Number(param.get('kh') ?? 45), ZOOM_BREITE)]);
+    zelle(tr, [umPunkt(s, s.schwanz, Number(param.get('sh') ?? 50), ZOOM_BREITE)]);
+    tab.append(tr);
+  }
+}
+
 async function start(): Promise<void> {
   const r = await DrachenRenderer.erzeugen();
   await r.laden(SKELETT_DATEIEN);
   if (param.get('bogen') === 'beine') await beinBogen(r);
   else if (param.get('bogen') === 'lindwurm') lindwurmBogen(r);
+  else if (param.get('bogen') === 'skelett') skelettBogen(r);
   else halsBogen(r);
   document.body.dataset.fertig = '1';
 }

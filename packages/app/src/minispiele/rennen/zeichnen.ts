@@ -534,6 +534,8 @@ export function zeichneRennen(ctx: CanvasRenderingContext2D, massstab: number, b
   for (const g of feldgegner) {
     if (g.tiefe >= 0) zeichneFeldgegner(ctx, g, kameraX, b);
   }
+  // Start-/Zielstücke vor dem Drachen (vorderer Torpfeiler, Q9), nur über den gemalten Ebenen
+  if (!gemalt && ebenenBilder(b.ebenen, kulissenBild)) zeichneStreckenStuecke(ctx, b.ebenen, linien(b, kameraX), BREITE, kulissenBild, true);
 
   // Countdown bzw. Banner
   const text = b.zeit < 0 ? String(Math.ceil(-b.zeit)) : b.zeit < 0.8 ? 'Los!' : b.banner;

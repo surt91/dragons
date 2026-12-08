@@ -1,0 +1,19 @@
+{
+  "art": "minispiel-parallax",
+  "schluessel": "minispiele/nebel-torbogen-vorne",
+  "stil": "papier-federaquarell",
+  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+  "werkzeug": "werkzeuge/raeume/boden_parallax.py",
+  "seeds": [
+    524,
+    491
+  ],
+  "verfahren": "t2i -> Grün-Key -> Freistellen -> beschnitten -> vorderer Teil per Vieleck abgetrennt",
+  "beschreibung": "Der alte bereifte Torbogen am Eingang der Nebelschlucht, quer über dem Weg, schräg von der Seite (Startstück, freigestellt; der vordere Pfeiler als eigenes Stück vor dem Drachen) – vorderer Teil, vor dem Drachen",
+  "prompt": "Delicate hand-painted watercolour wash with fine ink pen lines and very subtle vintage paper texture, cold hushed misty palette of pale frost-dusted sandstone, muted greyish rose-beige, cool blue-grey shadows and silver-white hoarfrost, soft diffuse light, strictly no sunshine, no saturated orange, no green grass, illustrated storybook style. An old weathered round archway of pale frost-dusted sandstone blocks drawn in a steep perspective, seen obliquely from its side and from slightly above: its near pillar is large in the lower left of the picture with its foot near the bottom, its far pillar is much smaller and stands far behind in the upper right, and the arch is strongly foreshortened, receding diagonally from the near pillar to the far pillar like the first arch of a vanishing colonnade. Under it a narrow sandy path crosses through the arch from the left side of the picture to the right side. Cracks, a few fallen stones and white hoarfrost on every ledge. Ink pen contour lines and delicate hatching, the whole archway fully visible with space around it, on a completely plain flat pure white empty background. No door, no gate leaves, no walls beside it, no other buildings, no animals, no people, no sky colour, no text.",
+  "datum": "2026-12-08",
+  "groesse": [
+    640,
+    835
+  ]
+}

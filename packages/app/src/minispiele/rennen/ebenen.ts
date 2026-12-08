@@ -25,7 +25,7 @@ export interface ParallaxEbene {
  * Ein Einzelbild am Start oder am Ziel der Strecke (Q5/Q6): der Ort, von dem aus man startet, bzw. das, worauf es
  * zugeht (der Kutter der Hafenausfahrt). Es wird nicht gekachelt, sondern steht einmal da: Das Startstück zieht nach
  * dem Start nach links aus dem Bild, das Zielstück zieht in den letzten Sekunden ins Bild. Gezeichnet hinter den
- * vorderen Ebenen.
+ * vorderen Ebenen, mit `vorne` vor dem Drachen (der vordere Pfeiler des Torbogens, durch den der Drache läuft, Q9).
  */
 export interface StreckenStueck {
   readonly bild: BildId;
@@ -36,6 +36,8 @@ export interface StreckenStueck {
   readonly y: number;
   readonly b: number;
   readonly h: number;
+  /** Vor dem Drachen gezeichnet: der Teil eines zerschnittenen Stücks, der näher an der Kamera steht als er. */
+  readonly vorne?: boolean;
 }
 
 /**
@@ -53,10 +55,10 @@ export interface GelaendeSprites {
 interface SatzGrund {
   /** Von hinten nach vorn. */
   readonly ebenen: readonly ParallaxEbene[];
-  /** Wovon man startet (optional). */
-  readonly start?: StreckenStueck;
-  /** Was am Ziel steht (optional). */
-  readonly ziel?: StreckenStueck;
+  /** Wovon man startet: ein Stück oder die Teile eines zerschnittenen (hinten/vorne), alle an der Startlinie. */
+  readonly start?: readonly StreckenStueck[];
+  /** Was am Ziel steht, ebenso an der Ziellinie. */
+  readonly ziel?: readonly StreckenStueck[];
 }
 
 /** Satz eines Flugrennens: nur Ebenen und Strecken-Stücke. */
@@ -123,7 +125,7 @@ export const KRISTALLSPALTE: FlugSatz = {
     { bild: 'minispiele/spalte-decke', faktor: 0.45, y: 0, b: 1100, h: 154 },
     { bild: 'minispiele/spalte-grund-nah', faktor: 0.85, y: 460, b: 1280, h: 80, vorne: true },
   ],
-  ziel: { bild: 'minispiele/spalte-absatz', faktor: 1, versatz: 100, y: 315, b: 220, h: 200 },
+  ziel: [{ bild: 'minispiele/spalte-absatz', faktor: 1, versatz: 100, y: 315, b: 220, h: 200 }],
 };
 
 /**
@@ -139,7 +141,7 @@ export const WINDSCHARTE: FlugSatz = {
     { bild: 'minispiele/scharte-flanken', faktor: 0.45, y: 188, b: 1100, h: 352 },
     { bild: 'minispiele/scharte-zacken-nah', faktor: 0.85, y: 463, b: 1280, h: 77, vorne: true },
   ],
-  ziel: { bild: 'minispiele/scharte-kessel', faktor: 0.45, versatz: 150, y: 259, b: 560, h: 281 },
+  ziel: [{ bild: 'minispiele/scharte-kessel', faktor: 0.45, versatz: 150, y: 259, b: 560, h: 281 }],
 };
 
 /**
@@ -154,8 +156,8 @@ export const KLAMM: FlugSatz = {
     { bild: 'minispiele/klamm-decke', faktor: 0.45, y: 0, b: 1100, h: 210 },
     { bild: 'minispiele/klamm-grund-nah', faktor: 0.85, y: 455, b: 1280, h: 85, vorne: true },
   ],
-  start: { bild: 'minispiele/klamm-einflug', faktor: 0.45, versatz: -40, y: -20, b: 360, h: 600 },
-  ziel: { bild: 'minispiele/klamm-horst', faktor: 1, versatz: 100, y: 220, b: 188, h: 340 },
+  start: [{ bild: 'minispiele/klamm-einflug', faktor: 0.45, versatz: -40, y: -20, b: 360, h: 600 }],
+  ziel: [{ bild: 'minispiele/klamm-horst', faktor: 1, versatz: 100, y: 220, b: 188, h: 340 }],
 };
 
 /**
@@ -180,8 +182,11 @@ export const NEBELSCHLUCHT: BodenSatz = {
     { bild: 'minispiele/nebel-schwaden', faktor: 0.6, y: 10, b: 1280, h: 247, drift: 12 },
     { bild: 'minispiele/nebel-rand-nah', faktor: 1.15, y: 466, b: 1100, h: 84, vorne: true },
   ],
-  start: { bild: 'minispiele/nebel-torbogen', faktor: 1, versatz: -20, y: -5, b: 270, h: 340 },
-  ziel: { bild: 'minispiele/nebel-ausgang', faktor: 1, versatz: 180, y: 100, b: 560, h: 409 },
+  start: [
+    { bild: 'minispiele/nebel-torbogen', faktor: 1, versatz: 40, y: -20, b: 291, h: 380 },
+    { bild: 'minispiele/nebel-torbogen-vorne', faktor: 1, versatz: 40, y: -20, b: 291, h: 380, vorne: true },
+  ],
+  ziel: [{ bild: 'minispiele/nebel-ausgang', faktor: 1, versatz: 170, y: -40, b: 1050, h: 600 }],
 };
 
 /**
@@ -196,8 +201,8 @@ export const BRANDUNG: FlugSatz = {
     { bild: 'minispiele/brandung-gischt', faktor: 0.6, y: 330, b: 1280, h: 221, drift: 22 },
     { bild: 'minispiele/brandung-felsen-nah', faktor: 0.85, y: 450, b: 1280, h: 90, vorne: true },
   ],
-  start: { bild: 'minispiele/brandung-strand', faktor: 0.4, versatz: 220, y: 330, b: 600, h: 193 },
-  ziel: { bild: 'minispiele/brandung-grotte', faktor: 1, versatz: 110, y: 175, b: 260, h: 281 },
+  start: [{ bild: 'minispiele/brandung-strand', faktor: 0.4, versatz: 200, y: 205, b: 960, h: 338 }],
+  ziel: [{ bild: 'minispiele/brandung-grotte', faktor: 1, versatz: 110, y: 175, b: 260, h: 281 }],
 };
 
 /**
@@ -211,8 +216,8 @@ export const HAFENAUSFAHRT: FlugSatz = {
     { bild: 'minispiele/hafen-himmel', faktor: 0.03, y: 0, b: 960, h: 540, drift: 3 },
     { bild: 'minispiele/hafen-mole-nah', faktor: 0.85, y: 444, b: 1280, h: 96, vorne: true },
   ],
-  start: { bild: 'minispiele/hafen-stadt-fern', faktor: 0.4, versatz: 130, y: 176, b: 1000, h: 120 },
-  ziel: { bild: 'minispiele/hafen-kutter', faktor: 1, versatz: 130, y: 182, b: 240, h: 285 },
+  start: [{ bild: 'minispiele/hafen-stadt-fern', faktor: 0.4, versatz: 130, y: 176, b: 1000, h: 120 }],
+  ziel: [{ bild: 'minispiele/hafen-kutter', faktor: 1, versatz: 130, y: 182, b: 240, h: 285 }],
 };
 
 /** Wo Start- und Ziellinie gerade auf dem Bildschirm liegen und wo der Drache fliegt bzw. läuft, px. */
@@ -222,13 +227,14 @@ export interface Linien {
   readonly drache: number;
 }
 
-/** Zeichnet Start- und Zielstück eines Satzes, soweit sie im Bild sind. */
+/** Zeichnet Start- und Zielstücke eines Satzes, soweit sie im Bild sind: die hinteren bzw. (`vorne`) die vor dem Drachen. */
 export function zeichneStreckenStuecke(
   ctx: CanvasRenderingContext2D, satz: EbenenSatz, linien: Linien, breite: number,
-  laden: (id: BildId) => HTMLImageElement | null,
+  laden: (id: BildId) => HTMLImageElement | null, vorne = false,
 ): void {
-  if (satz.start) zeichneStueck(ctx, satz.start, linien.start, linien.drache, breite, laden);
-  if (satz.ziel) zeichneStueck(ctx, satz.ziel, linien.ziel, linien.drache, breite, laden);
+  const passt = (st: StreckenStueck): boolean => (st.vorne ?? false) === vorne;
+  for (const st of (satz.start ?? []).filter(passt)) zeichneStueck(ctx, st, linien.start, linien.drache, breite, laden);
+  for (const st of (satz.ziel ?? []).filter(passt)) zeichneStueck(ctx, st, linien.ziel, linien.drache, breite, laden);
 }
 
 /** Ein Stück an seiner Linie `linieX`: Deren Abstand zum Drachen schrumpft bzw. wächst mit dem Parallax-Faktor. */

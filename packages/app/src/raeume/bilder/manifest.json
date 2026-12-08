@@ -4632,9 +4632,9 @@
   "minispiele/brandung-strand": {
     "datei": "minispiele/brandung-strand.webp",
     "art": "sprite",
-    "breite": 900,
-    "hoehe": 289,
-    "quelle": "werkzeuge/raeume/boden_parallax.py: brandung-strand s1582/s1591",
+    "breite": 1000,
+    "hoehe": 352,
+    "quelle": "werkzeuge/raeume/boden_parallax.py: brandung-strand s1606/s1591",
     "vorladen": "bedarf",
     "fuss": [
       0.5,
@@ -5464,23 +5464,11 @@
   },
   "minispiele/nebel-ausgang": {
     "datei": "minispiele/nebel-ausgang.webp",
-    "art": "sprite",
-    "breite": 800,
-    "hoehe": 584,
-    "quelle": "werkzeuge/raeume/boden_parallax.py: nebel-ausgang s483/s492",
-    "vorladen": "bedarf",
-    "fuss": [
-      0.5,
-      1.0
-    ],
-    "stand": [
-      0.0,
-      1.0
-    ],
-    "schwerpunkt": [
-      0.5,
-      0.6
-    ]
+    "art": "hintergrund",
+    "breite": 1120,
+    "hoehe": 640,
+    "quelle": "werkzeuge/raeume/boden_parallax.py: nebel-ausgang s515/s492",
+    "vorladen": "bedarf"
   },
   "minispiele/nebel-brocken-1": {
     "datei": "minispiele/nebel-brocken-1.webp",
@@ -5630,8 +5618,28 @@
     "datei": "minispiele/nebel-torbogen.webp",
     "art": "sprite",
     "breite": 640,
-    "hoehe": 806,
-    "quelle": "werkzeuge/raeume/boden_parallax.py: nebel-torbogen s482/s491",
+    "hoehe": 835,
+    "quelle": "werkzeuge/raeume/boden_parallax.py: nebel-torbogen s524/s491",
+    "vorladen": "bedarf",
+    "fuss": [
+      0.5,
+      1.0
+    ],
+    "stand": [
+      0.0,
+      1.0
+    ],
+    "schwerpunkt": [
+      0.5,
+      0.6
+    ]
+  },
+  "minispiele/nebel-torbogen-vorne": {
+    "datei": "minispiele/nebel-torbogen-vorne.webp",
+    "art": "sprite",
+    "breite": 640,
+    "hoehe": 835,
+    "quelle": "werkzeuge/raeume/boden_parallax.py: nebel-torbogen s524/s491",
     "vorladen": "bedarf",
     "fuss": [
       0.5,

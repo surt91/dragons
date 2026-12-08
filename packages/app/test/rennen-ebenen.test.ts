@@ -16,7 +16,7 @@ const SAETZE: readonly [string, EbenenSatz][] = [
 describe('Ebenen-Sätze der Rennen', () => {
   it.each(SAETZE)('%s: alle Bilder stehen im Manifest', (_, satz) => {
     const gelaende = satz.klasse === 'boden' ? Object.values(satz.gelaende).flat() : [];
-    const ids = [...satz.ebenen.map((e) => e.bild), ...[satz.start, satz.ziel].flatMap((st) => (st ? [st.bild] : [])), ...gelaende];
+    const ids = [...satz.ebenen.map((e) => e.bild), ...[...(satz.start ?? []), ...(satz.ziel ?? [])].map((st) => st.bild), ...gelaende];
     expect(ids.filter((id) => !(id in MANIFEST))).toEqual([]);
   });
 

@@ -192,6 +192,8 @@ export const FENSTER: Eintrag[] = [
   // Glocke als Bodenrennen (P1): auch ein Flieger läuft, ohne Tore; Strecke Nebelschlucht (P8b), 59n3b zeigt sie ein zweites Mal (Scrollen, ziehender Nebel).
   ['59n2-probe-glocke', '?demo=proben&ausflug=D3:ruinen:glocke-schlucht#/box/D3?fenster=probe:0'],
   ['59n30-probe-glocke-0s', '?demo=proben&ausflug=D3:ruinen:glocke-schlucht#/box/D3?fenster=probe:0&test=gut&halt=0.3', [1600, 900], { gross: false, minispiel: true }],
+  // Der Drache läuft durch den Torbogen (Q9): vorderer Pfeiler vor ihm, Bogen und hinterer Pfeiler hinter ihm.
+  ['59n31-probe-glocke-1s', '?demo=proben&ausflug=D3:ruinen:glocke-schlucht#/box/D3?fenster=probe:0&test=gut&halt=1', [1600, 900], { gross: false, minispiel: true }],
   ['59n3-probe-glocke-6s', '?demo=proben&ausflug=D3:ruinen:glocke-schlucht#/box/D3?fenster=probe:0&test=gut&halt=6', [1600, 900], { gross: false, minispiel: true }],
   ['59n3b-probe-glocke-11s', '?demo=proben&ausflug=D3:ruinen:glocke-schlucht#/box/D3?fenster=probe:0&test=gut&halt=11', [1600, 900], { gross: false, minispiel: true }],
   ['59n3c-probe-glocke-15s', '?demo=proben&ausflug=D3:ruinen:glocke-schlucht#/box/D3?fenster=probe:0&test=gut&halt=15', [1600, 900], { gross: false, minispiel: true }],

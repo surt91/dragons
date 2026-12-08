@@ -5,15 +5,15 @@
   "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
   "werkzeug": "werkzeuge/raeume/boden_parallax.py",
   "seeds": [
-    1582,
+    1606,
     1591
   ],
-  "verfahren": "t2i -> Papiergrund -> Freistellen -> beschnitten",
-  "beschreibung": "Strand im Morgengrauen mit nasser Schleifspur, die in die Brandung führt (Startstück, freigestellt)",
-  "prompt": "Delicate hand-painted watercolour wash with fine ink pen lines and very subtle vintage paper texture, fresh seaside daylight palette of warm pale sandstone, weathered grey-brown rock, soft turquoise and teal sea green and bright white foam, illustrated storybook style. A single low, wide strip of pale sandy beach seen from the side at dawn, sloping gently down from the left to the right into the shallow foaming surf: across the smooth sand runs one long dark wet drag trail, as if a heavy net had been dragged, from the left down to the right into the white foam of the breaking waves at the water's edge, a few small pebbles and strands of seaweed beside it, soft cool dawn light. Ink pen contour lines and delicate hatching, the beach hugging the bottom of the image, fully visible with space above it, on a completely plain flat pure white empty background. No sky colour, no cliffs, no footprints of people, no net, No seagulls, no birds, no fish, no creatures, no animals, no people, no boats, no text.",
+  "verfahren": "t2i -> Weiß von oben -> Freistellen -> beschnitten -> Ränder weich ausgeblendet",
+  "beschreibung": "Strand im Morgengrauen mit nasser Schleifspur, die in die Brandung führt; läuft nach rechts weich unter Schaum und Wasser aus (Startstück, freigestellt)",
+  "prompt": "Delicate hand-painted watercolour wash with fine ink pen lines and very subtle vintage paper texture, fresh seaside daylight palette of warm pale sandstone, weathered grey-brown rock, soft turquoise and teal sea green and bright white foam, illustrated storybook style. A wide sandy beach seen from the side at dawn, the smooth pale sand filling the lower left of the image and reaching right to the left edge and the bottom edge, sloping gently and very flatly down towards the right, where the wet glistening sand runs flat beneath thin sheets of white foam and the shallow foaming surf of the breaking waves, with no edge or step: across the sand runs one long dark wet drag trail, as if a heavy net had been dragged, from the left down to the right straight into the white foam, a few small pebbles and strands of seaweed beside it, soft cool dawn light. Ink pen contour lines and delicate hatching, above the beach and the surf a completely plain flat pure white empty background. No sky colour, no cliffs, no rocks, no footprints of people, no net, No seagulls, no birds, no fish, no creatures, no animals, no people, no boats, no text.",
   "datum": "2026-12-08",
   "groesse": [
-    900,
-    289
+    1000,
+    352
   ]
 }

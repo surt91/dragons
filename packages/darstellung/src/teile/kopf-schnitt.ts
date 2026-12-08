@@ -38,11 +38,13 @@ export interface KopfSchnitt {
 
 export const KOPF_SCHNITT = {
   // Eng um den Hinterkopf: Die beiden Ohrstacheln oben links (Spitzen ≈ 0,1/0,12 und 0,07/0,25) und die Spitzen der
-  // Wangenstacheln bleiben; die Linie läuft dazwischen am Nacken entlang. Wange und Kieferwinkel reichen bis v ≈ 0,68,
+  // Wangenstacheln bleiben; die Linie läuft dazwischen am Nacken entlang. Ausnahme ist der lange untere Wangenstachel
+  // (Spitze ≈ 0,19/0,54), der nach unten links über den Hals absteht: Die Linie läuft über ihm bis an seinen Fuß
+  // (u ≈ 0,3) und darunter zurück, er fällt weg (Wunsch des Auftraggebers 2026-12-08). Wange und Kieferwinkel reichen bis v ≈ 0,68,
   // unter dem Kinn bis v ≈ 0,73. Der gemalte Nacken samt Stachelkamm links gehört zum Hals und fällt weg. Anker unter
   // dem Hinterkopf (u = 0,42): Weiter hinten stand das Halsende im Kampf oben hinter dem Ohrstachel heraus.
   'kopf-kraeftig': {
-    linie: [[0.17, 0], [0.09, 0.115], [0.065, 0.252], [0.13, 0.27], [0.19, 0.3], [0.172, 0.355], [0.2, 0.405], [0.205, 0.455], [0.19, 0.54], [0.235, 0.59], [0.27, 0.64], [0.33, 0.68], [0.42, 0.715], [0.5, 0.735], [0.57, 0.73], [0.65, 0.72]],
+    linie: [[0.17, 0], [0.09, 0.115], [0.065, 0.252], [0.13, 0.27], [0.19, 0.3], [0.172, 0.355], [0.2, 0.405], [0.205, 0.455], [0.25, 0.47], [0.29, 0.485], [0.305, 0.515], [0.29, 0.55], [0.235, 0.59], [0.27, 0.64], [0.33, 0.68], [0.42, 0.715], [0.5, 0.735], [0.57, 0.73], [0.65, 0.72]],
     anker: [0.42, 0.3968],
     halsBis: 0.546,
     halsHoehe: 0.5,

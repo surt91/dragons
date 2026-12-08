@@ -112,6 +112,8 @@ export interface PlanTeileKontext {
   koerperRO: readonly number[];
   koerperRU: readonly number[];
   koerperBogen: readonly number[];
+  /** Je Stützstelle der Faktor, um den der Hals vor dem gemalten Kopf dünner gezeichnet wird als die Geometrie (1 = nicht). */
+  halsVerjuengt: readonly number[];
   neu: (name: string, netz: Netz, material: Material, schatten?: boolean) => void;
 }
 
@@ -508,13 +510,21 @@ export function hornZeichnen(k: PlanTeileKontext, h: Horn, basisWelt: Punkt, hel
 export function rueckenZeichnen(k: PlanTeileKontext): void {
   const { geo, st, farben, neu } = k;
   if (geo.ruecken.length === 0) return;
+  // Vor dem Kopf ist der Hals dünner gezeichnet als die Geometrie: Dort rückt der Kamm mit dem Rücken nach unten und wird
+  // im gleichen Maß kleiner, sonst schwebt er über dem Hals (Lindwurm, besonders deutlich bei Jungtieren).
+  const ruecken = geo.ruecken.map((r) => {
+    const f = k.halsVerjuengt[r.index] ?? 1;
+    if (f >= 1) return r;
+    const m = geo.koerper.mitte[r.index]!;
+    return { ...r, basis: plus(m, mal(minus(r.basis, m), f)), h: r.h * f };
+  });
   switch (geo.rueckenTyp) {
     case 'stacheln':
-      geo.ruecken.forEach((r, j) => stachelZeichnen(k, `stachel${j}`, minus(r.basis, mal(r.n, 3 * st)), r.n, r.h * 1.5, farben.stachelR));
+      ruecken.forEach((r, j) => stachelZeichnen(k, `stachel${j}`, minus(r.basis, mal(r.n, 3 * st)), r.n, r.h * 1.5, farben.stachelR));
       break;
     case 'platten': {
       const info = TEILE.platte;
-      geo.ruecken.forEach((r, j) => {
+      ruecken.forEach((r, j) => {
         const hoeheW = r.h * 1.7;
         const basis = minus(r.basis, mal(r.n, 2.5 * st));
         neu(`platte${j}`, sprite(basis, { ex: r.t, ey: r.n }, hoeheW * (info.breite / info.hoehe), hoeheW, info.meta.basis, 3), {
@@ -526,7 +536,7 @@ export function rueckenZeichnen(k: PlanTeileKontext): void {
     case 'maehne': {
       // Mähne: gemalte Locken, die vom Rücken nach hinten wehen (hinten zuerst, vordere liegen oben)
       const m = TEILE.maehne.meta;
-      geo.ruecken.forEach((r, j) => {
+      ruecken.forEach((r, j) => {
         const wurzel = minus(r.basis, mal(r.n, 2.5 * st));
         const lang = r.h * (2.1 + 0.25 * ((j * 5) % 3));
         const ende = plus(wurzel, plus(mal(r.t, -lang), mal(r.n, lang * 0.32)));

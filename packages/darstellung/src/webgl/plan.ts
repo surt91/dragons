@@ -197,7 +197,7 @@ const HALS_VERJUENGUNG = 1.2;
 
 function koerperRadien(
   geo: Geometrie, km: KopfMasse, st: number,
-): { koerperRO: number[]; koerperRU: number[]; koerperBogen: number[]; koerperLaenge: number; lamHinten: number } {
+): { koerperRO: number[]; koerperRU: number[]; koerperBogen: number[]; koerperLaenge: number; lamHinten: number; halsVerjuengt: number[] } {
   const K = geo.koerper;
   const koerperRO = K.s.map((x) => x[2] * x[3] * 1.1);
   const koerperRU = K.s.map((x) => x[2] * x[4] * 1.04);
@@ -216,6 +216,7 @@ function koerperRadien(
   }
 
   // Halsende an den gemalten Hals anpassen
+  const halsVerjuengt = K.mitte.map(() => 1);
   const lamHinten = geo.kopf.ansatz === 'hinten' ? Math.max(km.lamJ, (km.schnitt.halsBis - km.schnitt.anker[0]) * km.k) : 0;
   {
     // unten: auf die Breite des gemalten Stumpfs; hinten: auf die Höhe des Hinterkopfs (`KopfSchnitt.halsHoehe`)
@@ -231,9 +232,10 @@ function koerperRadien(
       const f = 1 + (ziel / halb - 1) * w;
       koerperRO[i] = o * f;
       koerperRU[i] = u * f;
+      halsVerjuengt[i] = f;
     }
   }
-  return { koerperRO, koerperRU, koerperBogen, koerperLaenge, lamHinten };
+  return { koerperRO, koerperRU, koerperBogen, koerperLaenge, lamHinten, halsVerjuengt };
 }
 
 /**
@@ -273,7 +275,7 @@ function planAus(a: Aussehen, geo: Geometrie, kieferWinkel?: number, skelett = f
 
   const K = geo.koerper;
   const km = kopfMasse(a, skelett);
-  const { koerperRO, koerperRU, koerperBogen, koerperLaenge, lamHinten } = koerperRadien(geo, km, st);
+  const { koerperRO, koerperRU, koerperBogen, koerperLaenge, lamHinten, halsVerjuengt } = koerperRadien(geo, km, st);
 
   const Pk = kMeta.schuppen.v1 - kMeta.schuppen.v0;
   const reihenKoerper = flankenHoehe(schuppenK) / schuppenK.bauchQ / Math.max(1e-3, Pk);
@@ -286,7 +288,7 @@ function planAus(a: Aussehen, geo: Geometrie, kieferWinkel?: number, skelett = f
   const kachelGlied = (gAspekt / Pg) * zeileGlied;
 
   const kontext: PlanTeileKontext = {
-    a, geo, st, tuer, skelett, farben, schuppenG, zeileGlied, kachelGlied, koerperRO, koerperRU, koerperBogen, neu,
+    a, geo, st, tuer, skelett, farben, schuppenG, zeileGlied, kachelGlied, koerperRO, koerperRU, koerperBogen, halsVerjuengt, neu,
   };
 
   // --- 0. Bodenschatten

@@ -10,9 +10,10 @@
   ],
   "verfahren": "t2i -> 50% np.roll -> Qwen-Edit Mittelnaht-Heilung -> weiche Überblendung -> Freistellen",
   "beschreibung": "Ferne Sandsteinklippen und Landzungen der Brandung (unten, transparent, nahtlos kachelbar)",
+  "prompt": "Delicate hand-painted watercolour wash with fine ink pen lines and very subtle vintage paper texture, fresh seaside daylight palette of warm pale sandstone, weathered grey-brown rock, soft turquoise and teal sea green and bright white foam, illustrated storybook style. Wide horizontal side-view strip of a continuous row of distant pale sandstone sea cliffs, headlands and low rocky islets rising from the bottom edge, unbroken and filling the full width from the very left edge to the very right edge, cut off by both side edges, at uneven but similar low height, misty and faint, with small patches of dry green scrub on top and thin white surf at their feet, delicate ink hatching, resting solidly along the bottom edge, against a completely plain flat pure white empty background above. No sky colour, no clouds, no buildings. No seagulls, no birds, no fish, no creatures, no animals, no people, no boats, no text.",
   "datum": "2026-12-08",
   "groesse": [
     1920,
-    226
+    172
   ]
 }

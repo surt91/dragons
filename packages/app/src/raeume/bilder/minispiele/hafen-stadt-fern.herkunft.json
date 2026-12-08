@@ -10,9 +10,10 @@
   ],
   "verfahren": "t2i -> 50% np.roll -> Qwen-Edit Mittelnaht-Heilung -> weiche Überblendung -> Freistellen",
   "beschreibung": "Salzhafen in der Ferne: Fachwerkgiebel, Hafenmauer und ein Leuchtturm (unten, transparent, nahtlos kachelbar)",
+  "prompt": "Delicate hand-painted watercolour wash with fine ink pen lines and very subtle vintage paper texture, fresh seaside daylight palette of warm pale sandstone, weathered grey-brown rock, soft turquoise and teal sea green and bright white foam, illustrated storybook style. Wide horizontal side-view strip of a small distant old harbour town seen across the water: a continuous row of narrow gabled half-timbered houses with red and grey tiled roofs and chimneys along a low stone harbour wall at the waterline, and one slender white and red striped stone lighthouse with a lantern standing on a rocky point among them, filling the full width from the very left edge to the very right edge, cut off by both side edges, misty and faint, delicate ink hatching, resting solidly along the bottom edge, against a completely plain flat pure white empty background above. No sky colour, no clouds, no trees. No seagulls, no birds, no fish, no creatures, no animals, no people, no boats, no text.",
   "datum": "2026-12-08",
   "groesse": [
     1920,
-    312
+    230
   ]
 }

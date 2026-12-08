@@ -113,7 +113,7 @@ export const NEBELSCHLUCHT: EbenenSatz = {
 export const BRANDUNG: EbenenSatz = {
   ebenen: [
     { bild: 'minispiele/brandung-himmel', faktor: 0.03, y: 0, b: 960, h: 540, drift: 4 },
-    { bild: 'minispiele/brandung-klippen-fern', faktor: 0.12, y: 175, b: 1280, h: 151 },
+    { bild: 'minispiele/brandung-klippen-fern', faktor: 0.12, y: 188, b: 1280, h: 115 },
     { bild: 'minispiele/brandung-gischt', faktor: 0.6, y: 330, b: 1280, h: 221, drift: 22 },
     { bild: 'minispiele/brandung-felsen-nah', faktor: 0.85, y: 450, b: 1280, h: 90, vorne: true },
   ],
@@ -126,7 +126,7 @@ export const BRANDUNG: EbenenSatz = {
 export const HAFENAUSFAHRT: EbenenSatz = {
   ebenen: [
     { bild: 'minispiele/hafen-himmel', faktor: 0.03, y: 0, b: 960, h: 540, drift: 3 },
-    { bild: 'minispiele/hafen-stadt-fern', faktor: 0.1, y: 140, b: 1000, h: 163 },
+    { bild: 'minispiele/hafen-stadt-fern', faktor: 0.1, y: 176, b: 1000, h: 120 },
     { bild: 'minispiele/hafen-mole-nah', faktor: 0.85, y: 444, b: 1280, h: 96, vorne: true },
   ],
   ziel: { bild: 'minispiele/hafen-kutter', versatz: 130, y: 182, b: 240, h: 285 },

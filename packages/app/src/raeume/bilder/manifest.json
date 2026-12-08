@@ -4593,7 +4593,7 @@
     "datei": "minispiele/brandung-klippen-fern.webp",
     "art": "sprite",
     "breite": 1920,
-    "hoehe": 226,
+    "hoehe": 172,
     "quelle": "werkzeuge/raeume/boden_parallax.py: brandung-klippen-fern s502/s512 (nahtlos kachelbar)",
     "vorladen": "bedarf",
     "fuss": [
@@ -4846,7 +4846,7 @@
     "datei": "minispiele/hafen-stadt-fern.webp",
     "art": "sprite",
     "breite": 1920,
-    "hoehe": 312,
+    "hoehe": 230,
     "quelle": "werkzeuge/raeume/boden_parallax.py: hafen-stadt-fern s1522/s1532 (nahtlos kachelbar)",
     "vorladen": "bedarf",
     "fuss": [

@@ -48,3 +48,17 @@ Nächster Schritt bei Zustimmung: Taskliste „Leibhaut“ mit (1) Haut als Drei
 
 Auf Wunsch des Auftraggebers wurde D für einen Drachen prototypisch umgesetzt (Zweig `worktree-agent-a90e46046fad2f78d`, `demo/live.html`, nicht zusammengeführt). Ergebnis: Beim Posenwechsel springt die Figur, weil `bauen` nur feste Posen kennt (Schwanzende bis 214 px). Ein Drache kostet 2,3 ms je Bild auf der GPU, acht Renner 18–19 ms (GPU), 71–75 ms (gedrosselte CPU), 118 ms (Software-Grafik). Texturen rund 101 MB statt 8,5 MB; ein Kontextverlust friert die Figur 0,5–0,7 s ein. Aufwand realistisch 25–40 Agenten-Tage. Verworfen; höchstens als Zusatz für Nahaufnahmen denkbar. Entscheidung: B mit Option auf C ([Taskliste](../taskliste-leibhaut.md)).
 
+
+## L3 Vergleich (2026-12-09)
+
+**Status: abzunehmen.** Vergleichsbogen `packages/darstellung/demo/kopfhals.html` (Bilder nicht im Repo; aufnehmen mit `demo/screenshots/foto-haut.mjs`). Je Art und Variante liegen, Hinlegen (schlafen t = 1 und 1,8), schlafen 3,2, Kampfstand, Vorstoß, Abwehr, niedergesunken, darunter eine dreifache Lupe auf das Kopfgelenk; `?ganz=0&varianten=A,B,D` gibt die Übersicht zum Vorlegen. Die Varianten setzt die Demo selbst zusammen (Gliederoption `halsstumpf`, Spanne der Hautgewichte, umgebogener Schlafhals); die Paketschnittstelle bleibt unverändert. Nach der Entscheidung wird die Seite samt `halsstumpf` entfernt (Regel 6 der Darstellung).
+
+| Variante | Vorteil | Nachteil |
+|---|---|---|
+| A heute (geschnittener Kopf, Haut ±25°) | Übergang in allen Stellungen sauber, keine Doppelkanten; Hals läuft in Fell und Schuppen des Leibes bis unter den Kopf | Nacken wirkt etwas dünner als im Gemälde; im Schlaf und bei Abwehr knickt der Hals unter dem Kinn sichtbar ab (Kopf 95–137° gegen das letzte Halsglied) |
+| B gemalter Halsstumpf, Haut wie heute | Glutdrache und Wyvern im Stand und Liegen mit vollerem, gemaltem Nacken (Stachelkamm des Kopfbildes läuft weiter) | Stumpf ist ein zweites Stück Hals mit eigener Zeichnung: Funkendrache mit weißem Kehlfleck unter dem Kiefer in allen Stellungen, Lindwurm mit hellerem, feiner geschupptem Band zwischen Leib und Kopf, Glutdrache/Wyvern im Schlaf, bei Abwehr und niedergesunken mit verwischter Schnittkante unter dem Kinn; Köpfe stehen weiter vorn und wirken größer |
+| C wie B, Haut ±70° | Hals folgt dem Kopf in Abwehr und Schlaf etwas weiter | im Bild kaum von B zu unterscheiden; die Fehler von B kommen vom gemalten Stumpf selbst, nicht vom Einschwenken (auch im Kampfstand bei kleinem Winkel) |
+| D heute, flacherer Schlafhals (Grund gebeugt, vorn aufgebogen, Schnauze gleich tief) | Kopf dreht gegen das letzte Halsglied deutlich weniger; Glutdrache und Funkendrache im Schlaf mit etwas weicherem Kehlbogen | Gewinn klein; Wyvern bekommt eine Senke im Hals, der Himmelsdrache einen Buckel hinter dem Kopf; Hinlegen (t ≤ 1,8) und wach liegen fast unverändert |
+| E Stumpf + flacher Schlafhals | Schnittkante im Schlaf etwas kleiner als bei B | Stumpffehler von B bleiben in Kampf und Abwehr |
+
+**Empfehlung:** A beibehalten (geschnittene Köpfe, Haut ±25°), den Schalter `halsstumpf` und die Demo danach entfernen. Der Halsstumpf lohnt nicht: Er bringt Zeichnung mit, die nicht zum Leib passt, und das stärkere Einschwenken behebt das nicht. Den Schlafhals nicht pauschal umbiegen; der Knick unter dem Kinn im Schlaf bleibt als Beobachtung (Leibhaut L2) offen und wäre, falls er stört, eine Aufgabe der Choreografie je Bauplan (etwa weniger tiefe Schnauze statt anderer Beugeverteilung).

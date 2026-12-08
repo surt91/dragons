@@ -5,6 +5,8 @@ import {
   ALLE_MORPHS, BEWEGUNGEN, EINS, auf, dehne, dreheUm, gliederfigur, haltungVon, loese, mal, mische, ruheStellung, schiebe, schlagAnteil, stellung,
   weltAbbildung,
 } from '../src/index.ts';
+import { KAMPF_BEWEGUNG, kampfStellung } from '../src/figur/kampf.ts';
+import { KAMPF_BEWEGUNGEN } from '../src/figur/kampf-namen.ts';
 import { alleZahlen, ersteUnendliche } from './hilfen.ts';
 
 const ARTEN = Object.keys(REFERENZ_AUSSEHEN) as ArtId[];
@@ -150,6 +152,40 @@ describe('Gliederfigur – Aufbau', () => {
     expect(mitRippen).toEqual(f.leib.slice(f.schwanzTeile, f.leib.length - f.halsTeile));
     // ohne Skelett kein Gürtel
     expect(figur('glutdrache').beine.every((b) => b.guertel === -1)).toBe(true);
+  });
+
+  it('Skelett: Am geknickten Hals läuft die Wirbelkette nicht als gerader Stummel über das nächste Halsteil hinaus', () => {
+    // Die Wirbelkette liegt am Rücken (obere Kante des Leibstreifens). Die Rückenkante der Lasche eines Halsteils muss in
+    // jeder Stellung an der Rückenkante des nächsten Teils enden; ragt sie weiter, steht eine zweite Wirbelreihe neben
+    // der abknickenden Kette (Abwehr: Hals steil von oben, Kopf nach unten).
+    const f = gliederfigur({ ...REFERENZ_AUSSEHEN.glutdrache, kopfTyp: 'schlank' }, { skelett: true });
+    const ruecken = (t: number): Punkt[] => {
+      const form = f.teile[t]!.formen?.[0];
+      if (form?.art !== 'vieleck') throw new Error(`${f.teile[t]!.name}: kein Streifen`);
+      return form.punkte.slice(0, form.punkte.length / 2);
+    };
+    const abstand = (p: Punkt, linie: Punkt[]): number => Math.min(...linie.slice(1).map((b, i) => {
+      const a = linie[i]!, d: Punkt = [b[0] - a[0], b[1] - a[1]];
+      const u = Math.max(0, Math.min(1, ((p[0] - a[0]) * d[0] + (p[1] - a[1]) * d[1]) / (d[0] ** 2 + d[1] ** 2 || 1)));
+      return Math.hypot(p[0] - a[0] - u * d[0], p[1] - a[1] - u * d[1]);
+    }));
+    const stellungen: [string, ReturnType<typeof stellung>][] = [
+      ...KAMPF_BEWEGUNGEN.map((b): [string, ReturnType<typeof stellung>] => [b, kampfStellung(f, b, KAMPF_BEWEGUNG[b].bleibt ? KAMPF_BEWEGUNG[b].dauer : KAMPF_BEWEGUNG[b].hoehepunkt)]),
+      ...BEWEGT.map((b): [string, ReturnType<typeof stellung>] => [b, stellung(f, b, 1)]),
+    ];
+    const hals = f.leib.slice(f.leib.length - f.halsTeile - 1);
+    for (const [name, s] of stellungen) {
+      const l = loese(f, s);
+      for (let k = 0; k + 1 < hals.length; k++) {
+        const a = hals[k]!, b = hals[k + 1]!;
+        const ra = ruecken(a), rb = ruecken(b);
+        const spitze = auf(l.lage[a]!, ra.at(-1)!);
+        // Maß: halber Leibdurchmesser am Gelenk des nächsten Teils (Abstand Rückenkante – Gelenk)
+        const r = Math.hypot(rb[0]![0] - f.teile[b]!.gelenk[0], rb[0]![1] - f.teile[b]!.gelenk[1]);
+        const d = abstand(spitze, rb.map((p) => auf(l.lage[b]!, p)));
+        expect(d / r, `${name}: ${f.teile[a]!.name} → ${f.teile[b]!.name}`).toBeLessThan(0.2);
+      }
+    }
   });
 
   it('Optionen: Zahl der Schwanz- und Halsglieder', () => {

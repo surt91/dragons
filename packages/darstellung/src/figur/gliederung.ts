@@ -206,6 +206,16 @@ export function befehlsGrenzen(befehle: readonly Befehl[]): Rechteck | null {
   return r && r.maxX > r.minX && r.maxY > r.minY ? r : null;
 }
 
+/**
+ * Länge der Lasche eines Leibteils über sein Gelenk hinaus, als Anteil des Leibdurchmessers dort. Mit Fleisch deckt das
+ * Nachbarteil die Lasche, und sie schließt die Lücke an der Außenseite eines Knicks. Beim Skelett trägt der Streifen nur
+ * die Wirbelkette am Rücken; was die Lasche über das Gelenk hinausreicht, deckt kein Nachbarteil. Knickt der Hals
+ * (Abwehr: rund 35° je Gelenk), liefe eine lange Lasche als gerader Stummel weiter, während das nächste Teil abbiegt –
+ * zwei Wirbelreihen. Kurz bleibt sie, bis sie die Kette außen am Knick gerade schließt (Dornfortsätze etwa einen Radius über
+ * der Mitte: Lasche ≈ r · tan(Knick/2) für beide Teile zusammen).
+ */
+const LASCHE_ANTEIL = { fleisch: 0.45, skelett: 0.2 } as const;
+
 /** Lange Drachen (Lindwurm, Himmelsdrache): gegliederter Rumpf, Bewegung als Biegewelle. */
 export const istSchlange = (a: Pick<Aussehen, 'bauplan'>): boolean => a.bauplan === 'wurm' || a.bauplan === 'himmel';
 
@@ -290,9 +300,10 @@ export function gliederfigur(a: Aussehen, optionen: GliederOptionen = {}): Glied
   const leibOhneRippen = befehle.some((b) => b.name === RIPPEN_BEFEHL)
     ? ebene('leib-ohne-rippen', befehle.filter((b) => istLeib(b.name) && b.name !== RIPPEN_BEFEHL))
     : leibEbene;
-  /** Index, der vom Gelenk i aus um etwa einen halben Leibdurchmesser weiter liegt (Lasche). */
+  const laschenAnteil = optionen.skelett ? LASCHE_ANTEIL.skelett : LASCHE_ANTEIL.fleisch;
+  /** Index, der vom Gelenk i aus um den Laschenanteil des Leibdurchmessers weiter liegt (Lasche). */
   const lasche = (i: number, richtung: 1 | -1): number => {
-    const ziel = (rO[i]! + rU[i]!) * 0.45;
+    const ziel = (rO[i]! + rU[i]!) * laschenAnteil;
     let j = i;
     while (j + richtung > 0 && j + richtung < n - 1 && Math.abs(s[j]! - s[i]!) < ziel) j += richtung;
     return j;

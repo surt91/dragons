@@ -257,7 +257,7 @@ const WURM: Haltungsprofil = {
     }),
     laufend: pose({
       leib: 'boden', beine: 'laufen', hoehe: 0.9, welle: { faktor: 1, mindest: 1.3, boegen: 2, wandert: true },
-      hals: { gen: 0.6, winkel: 10, s: 0.8 }, schwanz: { form: 'boden', rollung: 0.7 }, kopf: KOPF_GESTRECKT(-7),
+      hals: { gen: 0.6, winkel: -4, s: 0.8 }, schwanz: { form: 'boden', rollung: 0.7 }, kopf: KOPF_GESTRECKT(-7),
     }),
     boxtuer: TUER({ s: 1.1 }),
   },

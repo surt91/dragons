@@ -38,7 +38,19 @@ export interface StreckenStueck {
   readonly h: number;
 }
 
-export interface EbenenSatz {
+/**
+ * Gelände-Sprites eines Bodenrennens (Q3): Was auf dem Hang liegt, passt in Farbe und Licht zu dessen Grund. Bilder aus
+ * `werkzeuge/raeume/schaustuecke.py` (`GELAENDE_TEILE`), gezeichnet von `gelaende` in `felspfad.ts`.
+ */
+export interface GelaendeSprites {
+  /** Zwei Felsbrocken im Wechsel. */
+  readonly brocken: readonly [BildId, BildId];
+  readonly geroell: BildId;
+  readonly platte: BildId;
+  readonly sonnenstein: BildId;
+}
+
+interface SatzGrund {
   /** Von hinten nach vorn. */
   readonly ebenen: readonly ParallaxEbene[];
   /** Wovon man startet (optional). */
@@ -47,8 +59,36 @@ export interface EbenenSatz {
   readonly ziel?: StreckenStueck;
 }
 
+/** Satz eines Flugrennens: nur Ebenen und Strecken-Stücke. */
+export interface FlugSatz extends SatzGrund {
+  readonly klasse: 'flug';
+}
+
+/** Satz eines Bodenrennens: dazu das Gelände, das auf dem begehbaren Grund liegt (Q3). */
+export interface BodenSatz extends SatzGrund {
+  readonly klasse: 'boden';
+  readonly gelaende: GelaendeSprites;
+}
+
+/** Satz-Art je Rennklasse; eine neue Rennklasse braucht hier ihre Art (sonst Typfehler bei `EbenenSatz`). */
+export interface SatzJeKlasse {
+  readonly flug: FlugSatz;
+  readonly boden: BodenSatz;
+}
+
+export type EbenenSatz = SatzJeKlasse[Rennklasse];
+
+/** Gelände des Festtags-Geröllhangs: warmes Licht auf gelbgrüner Bergwiese, dazu die Sonnensteine. */
+const FESTTAG_GELAENDE: GelaendeSprites = {
+  brocken: ['minispiele/boden-brocken-1', 'minispiele/boden-brocken-2'],
+  geroell: 'minispiele/boden-geroell',
+  platte: 'minispiele/boden-felsplatte',
+  sonnenstein: 'minispiele/boden-sonnenstein',
+};
+
 /** Festtags-Flugrennen: Himmel, ferne Berge, Hügel, Wiese (Qwen-Image 2.1). */
-const FESTTAG_FLUG: EbenenSatz = {
+const FESTTAG_FLUG: FlugSatz = {
+  klasse: 'flug',
   ebenen: [
     { bild: 'minispiele/flug-himmel', faktor: 0.05, y: 0, b: 960, h: 540, drift: 4 },
     { bild: 'minispiele/flug-berge-fern', faktor: 0.16, y: 270, b: 1280, h: 220 },
@@ -58,7 +98,9 @@ const FESTTAG_FLUG: EbenenSatz = {
 };
 
 /** Festtags-Bodenrennen: Himmel, ferne Grate, Hang, naher Rand (`boden_parallax.py`). */
-const FESTTAG_BODEN: EbenenSatz = {
+const FESTTAG_BODEN: BodenSatz = {
+  klasse: 'boden',
+  gelaende: FESTTAG_GELAENDE,
   ebenen: [
     { bild: 'minispiele/boden-himmel', faktor: 0.03, y: 0, b: 960, h: 540 },
     { bild: 'minispiele/boden-grate-fern', faktor: 0.15, y: -20, b: 1280, h: 173 },
@@ -67,13 +109,14 @@ const FESTTAG_BODEN: EbenenSatz = {
   ],
 };
 
-export const FESTTAG_EBENEN = { flug: FESTTAG_FLUG, boden: FESTTAG_BODEN } as const satisfies Readonly<Record<Rennklasse, EbenenSatz>>;
+export const FESTTAG_EBENEN = { flug: FESTTAG_FLUG, boden: FESTTAG_BODEN } as const satisfies SatzJeKlasse;
 
 /**
  * Kristallspalte (P8a): Tiefe mit hellem Lichtband, ferne Eisrippen, Felsdecke mit Zapfen, naher Eisgrund. Am Ziel der
  * vereiste Felsabsatz, auf dem der erstarrte Handschuh liegt (Q6).
  */
-export const KRISTALLSPALTE: EbenenSatz = {
+export const KRISTALLSPALTE: FlugSatz = {
+  klasse: 'flug',
   ebenen: [
     { bild: 'minispiele/spalte-tiefe', faktor: 0.05, y: 0, b: 960, h: 540 },
     { bild: 'minispiele/spalte-rippen-fern', faktor: 0.2, y: 300, b: 1280, h: 251 },
@@ -88,7 +131,8 @@ export const KRISTALLSPALTE: EbenenSatz = {
  * Wechsel hoch und tief aufragen (Q7: nichts hängt von oben), nahe Felszacken. Am Ziel der stille, sonnige Kessel hinter
  * der Scharte (Q6).
  */
-export const WINDSCHARTE: EbenenSatz = {
+export const WINDSCHARTE: FlugSatz = {
+  klasse: 'flug',
   ebenen: [
     { bild: 'minispiele/scharte-himmel', faktor: 0.03, y: 0, b: 960, h: 540, drift: 14 },
     { bild: 'minispiele/scharte-gipfel-fern', faktor: 0.12, y: 358, b: 1280, h: 182 },
@@ -102,7 +146,8 @@ export const WINDSCHARTE: EbenenSatz = {
  * Klamm am Wolkenkamm (P8b): kühle Felswand mit Windnebel, ferne Felspfeiler, Felskante mit Moos, naher Grund. Am
  * Start der Wolkenkamm, hinter dem der Drache einfliegt; am Ziel der alte Horst auf einer Felsnadel (Q6).
  */
-export const KLAMM: EbenenSatz = {
+export const KLAMM: FlugSatz = {
+  klasse: 'flug',
   ebenen: [
     { bild: 'minispiele/klamm-tiefe', faktor: 0.05, y: 0, b: 960, h: 540 },
     { bild: 'minispiele/klamm-pfeiler-fern', faktor: 0.2, y: 355, b: 1280, h: 185 },
@@ -118,7 +163,16 @@ export const KLAMM: EbenenSatz = {
  * begehbare bereifte Grund (Hang wie im Festtags-Bodenrennen, das Gelände liegt darauf), ziehende Nebelschwaden, naher Rand.
  * Am Start der alte Torbogen, am Ziel der Ausgang der Schlucht ins helle Licht der Wiesen (Q6).
  */
-export const NEBELSCHLUCHT: EbenenSatz = {
+export const NEBELSCHLUCHT: BodenSatz = {
+  klasse: 'boden',
+  // Bereifter Sandstein in kühlem Nebellicht (Q3). Sonnensteine hat die Probe nicht (Q2, `hilfen: 'ohne'` im Kern);
+  // der Eintrag ist der des Festtags, damit der Satz vollständig bleibt.
+  gelaende: {
+    brocken: ['minispiele/nebel-brocken-1', 'minispiele/nebel-brocken-2'],
+    geroell: 'minispiele/nebel-geroell',
+    platte: 'minispiele/nebel-felsplatte',
+    sonnenstein: FESTTAG_GELAENDE.sonnenstein,
+  },
   ebenen: [
     { bild: 'minispiele/nebel-tiefe', faktor: 0.03, y: 0, b: 960, h: 540, drift: 5 },
     { bild: 'minispiele/nebel-waende-fern', faktor: 0.15, y: -40, b: 1280, h: 207 },
@@ -134,7 +188,8 @@ export const NEBELSCHLUCHT: EbenenSatz = {
  * Brandung (P8b, Netzdieb): Himmel über offener See, ferne Klippen, ziehende Gischt, nahe Felsen im Schaum. Am Start der
  * Strand mit der nassen Schleifspur, am Ziel die Klippe mit der Gezeitengrotte und den grünen Glaskugeln (Q6).
  */
-export const BRANDUNG: EbenenSatz = {
+export const BRANDUNG: FlugSatz = {
+  klasse: 'flug',
   ebenen: [
     { bild: 'minispiele/brandung-himmel', faktor: 0.03, y: 0, b: 960, h: 540, drift: 4 },
     { bild: 'minispiele/brandung-klippen-fern', faktor: 0.12, y: 188, b: 1280, h: 115 },
@@ -150,7 +205,8 @@ export const BRANDUNG: EbenenSatz = {
  * Leuchtturm in der Ferne und bleibt zurück (Q5), danach offenes Meer; am Ziel liegt der Kutter der Kapitänin, auf
  * dessen Vorschiff der Drache landet.
  */
-export const HAFENAUSFAHRT: EbenenSatz = {
+export const HAFENAUSFAHRT: FlugSatz = {
+  klasse: 'flug',
   ebenen: [
     { bild: 'minispiele/hafen-himmel', faktor: 0.03, y: 0, b: 960, h: 540, drift: 3 },
     { bild: 'minispiele/hafen-mole-nah', faktor: 0.85, y: 444, b: 1280, h: 96, vorne: true },

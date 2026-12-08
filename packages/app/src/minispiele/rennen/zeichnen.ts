@@ -3,12 +3,12 @@
  * Morgenhimmel, Bergketten mit Parallaxe, Tore aus Wimpelstangen, Thermiksäulen,
  * Schrittmacher mit Windschatten (nur, wenn die Strecke einen hat; Renn-Proben fliegen allein) und der eigene Drache.
  * Das Bodenrennen zeichnet statt Himmel, Thermik und Toren den Geröllhang mit seinem Gelände (`felspfad.ts`, ADR 0044);
- * was wo steht, sagt `ZEICHNER` je Rennklasse.
+ * was wo steht, sagt `ZEICHNER` je Rennklasse (die Klasse trägt der Ebenen-Satz, `EbenenSatz.klasse`).
  */
 import { RENNLAUF, RENN_WELT_HOEHE, type Rennklasse, SCHRITTMACHER, rennlauf } from '@drachen/kern';
 import type { FlugAnimation } from './flug.ts';
 import { type FelsBild, bodenLandschaft, gelaende } from './felspfad.ts';
-import { type EbenenSatz, type Linien, ebenenBilder, kachelEbenen, zeichneStreckenStuecke } from './ebenen.ts';
+import { type EbenenSatz, type Linien, type SatzJeKlasse, ebenenBilder, kachelEbenen, zeichneStreckenStuecke } from './ebenen.ts';
 import { RENN_KULISSE } from './kulisse.ts';
 import { kulissenBild } from '../kulissenbild.ts';
 import type { BildId } from '../../raeume/typen.ts';
@@ -64,12 +64,13 @@ export interface RennBild {
   flug?: { eigen: FlugAnimation; rivale: FlugAnimation };
   /** Im Feldrennen (C8): alle Gegner mit aktuellem Zustand, Sprite, Flügelschlag und Tiefenebene. */
   feldgegner?: readonly FeldgegnerBild[];
-  /** Gemalte Parallax-Ebenen der Strecke (Festtag je Rennklasse oder Ort der Renn-Probe, `ebenen.ts`). */
+  /**
+   * Gemalte Parallax-Ebenen der Strecke (Festtag je Rennklasse oder Ort der Renn-Probe, `ebenen.ts`). Ihre `klasse`
+   * entscheidet Flug- oder Bodenrennen; der Boden-Satz bringt sein Gelände mit.
+   */
   ebenen: EbenenSatz;
   /** Stehende 16:9-Kulisse einer Renn-Probe, deren Ort noch keinen Ebenen-Satz hat (Übergang bis P8b); sonst `null`. */
   kulisseBild?: BildId | null;
-  /** Flug- oder Bodenrennen: Kulisse und Beschriftung. */
-  rennklasse: Rennklasse;
 }
 
 const glatt = (u: number): number => {
@@ -252,9 +253,9 @@ function wimpel(ctx: CanvasRenderingContext2D, b: RennBild, x: number, y0: numbe
 }
 
 /** Was je Rennklasse gezeichnet wird: Hintergrund und was auf der Strecke liegt (Tore bzw. Gelände). */
-interface Zeichner {
-  hintergrund(ctx: CanvasRenderingContext2D, b: RennBild, kameraX: number): void;
-  strecke(ctx: CanvasRenderingContext2D, b: RennBild, kameraX: number): void;
+interface Zeichner<S extends EbenenSatz> {
+  hintergrund(ctx: CanvasRenderingContext2D, b: RennBild, satz: S, kameraX: number): void;
+  strecke(ctx: CanvasRenderingContext2D, b: RennBild, satz: S, kameraX: number): void;
 }
 
 /** Start- und Ziellinie (Strecke von 0 bis `laenge`) und der Drache auf dem Bildschirm, px. */
@@ -262,33 +263,38 @@ const linien = (b: RennBild, kameraX: number): Linien => ({ start: -kameraX * S,
 
 const fels = (b: RennBild): FelsBild => ({ breite: BREITE, hoehe: HOEHE, s: S, zeit: b.zeit, bewegung: b.bewegung });
 
-const ZEICHNER: Readonly<Record<Rennklasse, Zeichner>> = {
+const ZEICHNER: { readonly [K in Rennklasse]: Zeichner<SatzJeKlasse[K]> } = {
   flug: {
-    hintergrund: (ctx, b, kameraX) => {
-      const bilder = ebenenBilder(b.ebenen, kulissenBild);
+    hintergrund: (ctx, b, satz, kameraX) => {
+      const bilder = ebenenBilder(satz, kulissenBild);
       if (!bilder) {
         landschaft(ctx, kameraX * S, b.zeit);
         thermiken(ctx, b, kameraX);
         boden(ctx, kameraX * S);
         return;
       }
-      kachelEbenen(ctx, b.ebenen, bilder, kameraX * S, b.zeit, BREITE, (e) => !e.vorne);
-      zeichneStreckenStuecke(ctx, b.ebenen, linien(b, kameraX), BREITE, kulissenBild);
+      kachelEbenen(ctx, satz, bilder, kameraX * S, b.zeit, BREITE, (e) => !e.vorne);
+      zeichneStreckenStuecke(ctx, satz, linien(b, kameraX), BREITE, kulissenBild);
       thermiken(ctx, b, kameraX);
-      kachelEbenen(ctx, b.ebenen, bilder, kameraX * S, b.zeit, BREITE, (e) => e.vorne === true);
+      kachelEbenen(ctx, satz, bilder, kameraX * S, b.zeit, BREITE, (e) => e.vorne === true);
     },
-    strecke: tore,
+    strecke: (ctx, b, _satz, kameraX) => tore(ctx, b, kameraX),
   },
   boden: {
-    hintergrund: (ctx, b, kameraX) => {
-      bodenLandschaft(ctx, fels(b), b.ebenen, kameraX * S, linien(b, kameraX));
+    hintergrund: (ctx, b, satz, kameraX) => {
+      bodenLandschaft(ctx, fels(b), satz, kameraX * S, linien(b, kameraX));
     },
-    strecke: (ctx, b, kameraX) => {
+    strecke: (ctx, b, satz, kameraX) => {
       const k = RENN_KULISSE.boden;
-      gelaende(ctx, fels(b), b.strecke, b.zustand, kameraX, { ...k.hindernis, sonnenstein: k.thermik });
+      gelaende(ctx, fels(b), b.strecke, b.zustand, kameraX, satz.gelaende, { ...k.hindernis, sonnenstein: k.thermik });
     },
   },
 };
+
+/** Der Zeichner zur Klasse des Satzes, mit dem Satz in passender Art (korrelierte Vereinigung über `K`). */
+function zeichner<K extends Rennklasse>(satz: SatzJeKlasse[K] & { readonly klasse: K }): { teil: Zeichner<SatzJeKlasse[K]>; satz: SatzJeKlasse[K] } {
+  return { teil: ZEICHNER[satz.klasse], satz };
+}
 
 function tore(ctx: CanvasRenderingContext2D, b: RennBild, kameraX: number): void {
   const z = b.zustand;
@@ -482,9 +488,10 @@ export function zeichneRennen(ctx: CanvasRenderingContext2D, massstab: number, b
   const kameraX = z.x - DRACHE_X / S;
   const gemalt = b.kulisseBild ? kulissenBild(b.kulisseBild) : null;
   if (gemalt) ctx.drawImage(gemalt, 0, 0, BREITE, HOEHE);
-  else ZEICHNER[b.rennklasse].hintergrund(ctx, b, kameraX);
+  const { teil, satz } = zeichner(b.ebenen);
+  if (!gemalt) teil.hintergrund(ctx, b, satz, kameraX);
   ziel(ctx, b, kameraX);
-  ZEICHNER[b.rennklasse].strecke(ctx, b, kameraX);
+  teil.strecke(ctx, b, satz, kameraX);
   const mitSchrittmacher = SCHRITTMACHER[b.strecke.schrittmacher].windschatten;
   if (mitSchrittmacher) windschattenSpur(ctx, b, kameraX);
 

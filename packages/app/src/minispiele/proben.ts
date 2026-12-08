@@ -63,11 +63,16 @@ export const PROBEN_STRECKE = {
   gruft: null,
 } as const satisfies Readonly<Record<ProbenKulisse, EbenenSatz | null>>;
 
-/** Was ein Rennen hinter die Strecke malt: Ebenen (Ort der Probe, sonst Festtag) und ggf. ein stehendes Bild. */
+/**
+ * Was ein Rennen hinter die Strecke malt: Ebenen (Ort der Probe, sonst Festtag) und ggf. ein stehendes Bild. Der Satz
+ * des Orts gilt nur, wenn er zur Rennklasse passt (ein Flug-Satz hat kein Gelände für ein Bodenrennen); die Proben
+ * legen ihre Rennklasse im Kern fest, der Test `rennen-ebenen.test.ts` gleicht beides ab.
+ */
 export function rennHintergrund(kulisse: ProbenKulisse | null, rennklasse: Rennklasse): { readonly ebenen: EbenenSatz; readonly bild: BildId | null } {
   if (kulisse === null) return { ebenen: FESTTAG_EBENEN[rennklasse], bild: null };
   const satz: EbenenSatz | null = PROBEN_STRECKE[kulisse];
-  return satz ? { ebenen: satz, bild: null } : { ebenen: FESTTAG_EBENEN[rennklasse], bild: PROBEN_ANSICHT[kulisse].bild };
+  if (satz?.klasse === rennklasse) return { ebenen: satz, bild: null };
+  return { ebenen: FESTTAG_EBENEN[rennklasse], bild: PROBEN_ANSICHT[kulisse].bild };
 }
 
 /** Art einer Probe, wie die Wahl im Ausflug sie nennt: ein Wettbewerbsspiel oder „Karte lesen“. */

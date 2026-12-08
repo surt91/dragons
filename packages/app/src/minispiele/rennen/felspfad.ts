@@ -6,7 +6,7 @@
  */
 import { RENNLAUF, rennlauf } from '@drachen/kern';
 import { kulissenBild } from '../kulissenbild.ts';
-import { type EbenenSatz, ebenenBilder, kachelEbenen, type Linien, zeichneStreckenStuecke } from './ebenen.ts';
+import { type BodenSatz, type GelaendeSprites, ebenenBilder, kachelEbenen, type Linien, zeichneStreckenStuecke } from './ebenen.ts';
 import type { BildId } from '../../raeume/typen.ts';
 
 /** Ausschnitt, den die Kulisse braucht (logische Pixel 960 × 540, Welt → Bild mit `s`). */
@@ -114,19 +114,11 @@ function stein(ctx: CanvasRenderingContext2D, x: number, y: number, r: number, f
   ctx.stroke();
 }
 
-/** Gelände-Sprites (freigestellt, `werkzeuge/raeume/schaustuecke.py`). */
-const GELAENDE_BILD = {
-  brocken: ['minispiele/boden-brocken-1' as BildId, 'minispiele/boden-brocken-2' as BildId],
-  geroell: 'minispiele/boden-geroell' as BildId,
-  platte: 'minispiele/boden-felsplatte' as BildId,
-  sonnenstein: 'minispiele/boden-sonnenstein' as BildId,
-} as const;
-
 /**
  * Hintergrund des Bodenrennens: die gemalten Ebenen der Strecke mit Start- und Zielstück vor den vorderen Ebenen,
  * solange sie noch laden die prozedurale Landschaft.
  */
-export function bodenLandschaft(ctx: CanvasRenderingContext2D, b: FelsBild, satz: EbenenSatz, kameraX: number, linien: Linien): void {
+export function bodenLandschaft(ctx: CanvasRenderingContext2D, b: FelsBild, satz: BodenSatz, kameraX: number, linien: Linien): void {
   const bilder = ebenenBilder(satz, kulissenBild);
   if (!bilder) {
     felsLandschaft(ctx, b, kameraX);
@@ -161,10 +153,12 @@ export interface GelaendeNamen {
 /**
  * Das Gelände am Hang, an genau den Stellen, die der Kern wertet: Felsplatten und Geröll als Ellipse ihres Felds,
  * Sonnensteine im Feld ihrer Wärme, Felsbrocken in ihrem Trefferkreis (etwas größer gemalt, der Schatten zählt nicht).
- * Gestreifte Brocken liegen verrutscht und blasser da. Der nächste Sonnenstein trägt seinen Namen.
+ * Gestreifte Brocken liegen verrutscht und blasser da. Der nächste Sonnenstein trägt seinen Namen. Die Bilder bringt der
+ * Boden-Satz der Strecke mit (`BodenSatz.gelaende`, Q3), passend zu seinem Grund.
  */
 export function gelaende(
-  ctx: CanvasRenderingContext2D, b: FelsBild, strecke: rennlauf.Strecke, z: rennlauf.RennZustand, kameraX: number, namen: GelaendeNamen,
+  ctx: CanvasRenderingContext2D, b: FelsBild, strecke: rennlauf.Strecke, z: rennlauf.RennZustand, kameraX: number,
+  bild: GelaendeSprites, namen: GelaendeNamen,
 ): void {
   const s = b.s;
   const sichtbar = (x0: number, x1: number): boolean => (x1 - kameraX) * s > -60 && (x0 - kameraX) * s < b.breite + 60;
@@ -172,19 +166,19 @@ export function gelaende(
   for (const f of strecke.platten) {
     if (!sichtbar(f.x0, f.x1)) continue;
     const m = mitte(f);
-    sprite(ctx, GELAENDE_BILD.platte, m.x, m.y, m.w, m.h, 'rgba(214, 196, 160, 0.9)');
+    sprite(ctx, bild.platte, m.x, m.y, m.w, m.h, 'rgba(214, 196, 160, 0.9)');
   }
   for (const f of strecke.geroell) {
     if (!sichtbar(f.x0, f.x1)) continue;
     const m = mitte(f);
-    sprite(ctx, GELAENDE_BILD.geroell, m.x, m.y, m.w, m.h, 'rgba(110, 104, 96, 0.85)');
+    sprite(ctx, bild.geroell, m.x, m.y, m.w, m.h, 'rgba(110, 104, 96, 0.85)');
   }
   for (const t of strecke.thermiken) {
     if (!sichtbar(t.x0, t.x1)) continue;
     const x = ((t.x0 + t.x1) / 2 - kameraX) * s;
     const y = t.mitte * s;
     const puls = b.bewegung ? 1 + Math.sin(b.zeit * 3) * 0.04 : 1;
-    sprite(ctx, GELAENDE_BILD.sonnenstein, x, y, (t.x1 - t.x0) * s * puls, t.hoehe * s * puls, 'rgba(240, 186, 110, 0.75)');
+    sprite(ctx, bild.sonnenstein, x, y, (t.x1 - t.x0) * s * puls, t.hoehe * s * puls, 'rgba(240, 186, 110, 0.75)');
     ctx.fillStyle = '#7d2c10';
     ctx.font = '700 14px "Atkinson Hyperlegible Next Variable", sans-serif';
     ctx.textAlign = 'center';
@@ -198,7 +192,7 @@ export function gelaende(
     const y = br.y * s;
     const d = br.r * 2 * s * 1.35;
     ctx.globalAlpha = gestreift ? 0.6 : 1;
-    sprite(ctx, GELAENDE_BILD.brocken[i % 2]!, x, y - d * 0.08, d * 1.25, d, 'rgba(80, 76, 72, 0.95)');
+    sprite(ctx, bild.brocken[i % 2]!, x, y - d * 0.08, d * 1.25, d, 'rgba(80, 76, 72, 0.95)');
     ctx.globalAlpha = 1;
   });
 }

@@ -195,7 +195,6 @@
           banner: z.fertig ? `Ziel! ${ergebnisText('rennen', rennlauf.rennzeit(z))}` : null,
           flug: { eigen: flugEigen, rivale: flugRivale },
           ...(feldgegner.length > 0 ? { feldgegner } : {}),
-          rennklasse,
         });
       }
     }

@@ -20,7 +20,12 @@ export type Schnittlinie = readonly UV[];
 export interface KopfSchnitt {
   /** Schnittlinie vom Hinterhaupt zur Kehle. */
   linie: Schnittlinie;
-  /** Bildpunkt, an dem die Halsachse unter dem Kopf ankommt (Gelenk des Kopfes). */
+  /**
+   * Bildpunkt, an dem die Halsachse unter dem Kopf ankommt (Gelenk des Kopfes). Der Hals läuft von dort noch
+   * `halsBis − anker[0]` in seiner eigenen Richtung weiter. Kommt er steil (Kampf, laufend), steht dieses Ende oben über
+   * den Kopf hinaus, wenn der Anker zu weit hinten liegt; darum liegt er unter dem Hinterkopf, nah an `halsBis`. Wo der
+   * Kopf bei flachem Hals sitzt, hängt nur von `halsBis` ab (der Anker verschiebt Kopf und Halsende gemeinsam).
+   */
   anker: UV;
   /** Bis zu dieser Spalte (u) läuft der Hals unter dem Kopf weiter; dort liegt sein Ende verdeckt unter dem Kiefer. */
   halsBis: number;
@@ -34,10 +39,11 @@ export interface KopfSchnitt {
 export const KOPF_SCHNITT = {
   // Eng um den Hinterkopf: Die beiden Ohrstacheln oben links (Spitzen ≈ 0,1/0,12 und 0,07/0,25) und die Spitzen der
   // Wangenstacheln bleiben; die Linie läuft dazwischen am Nacken entlang. Wange und Kieferwinkel reichen bis v ≈ 0,68,
-  // unter dem Kinn bis v ≈ 0,73. Der gemalte Nacken samt Stachelkamm links gehört zum Hals und fällt weg.
+  // unter dem Kinn bis v ≈ 0,73. Der gemalte Nacken samt Stachelkamm links gehört zum Hals und fällt weg. Anker unter
+  // dem Hinterkopf (u = 0,42): Weiter hinten stand das Halsende im Kampf oben hinter dem Ohrstachel heraus.
   'kopf-kraeftig': {
     linie: [[0.17, 0], [0.09, 0.115], [0.065, 0.252], [0.13, 0.27], [0.19, 0.3], [0.172, 0.355], [0.2, 0.405], [0.205, 0.455], [0.19, 0.54], [0.235, 0.59], [0.27, 0.64], [0.33, 0.68], [0.42, 0.715], [0.5, 0.735], [0.57, 0.73], [0.65, 0.72]],
-    anker: [0.3166, 0.3968],
+    anker: [0.42, 0.3968],
     halsBis: 0.546,
     halsHoehe: 0.5,
   },

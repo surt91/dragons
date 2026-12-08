@@ -3,6 +3,7 @@
  * aktuellen Stand. Jedes Feld: vergrößerter Ausschnitt am Halsansatz, darunter die ganze Figur klein. Zum Vergleich mit
  * einem älteren Stand die Seite dort aufnehmen und die Bilder nebeneinanderlegen (`?titel=` beschriftet die Spalte).
  * `?gross=2.5` zeigt die ganze Figur größer.
+ * `?hinten=1` – statt der festen Fälle alle Arten in allen Posen, in denen der Hals von hinten an den Kopf kommt.
  * `?bogen=lindwurm` – Schlafposen des Lindwurms im Vergleich (siehe LW_VARIANTEN).
  * `?bogen=beine` – Beine der Grauschwinge (Skelett) in allen Posen und im Kampf, Glutdrache als Gegenprobe; das
  *   Halle-Skelett als Referenz in der ersten Zeile (`?halle=0` lässt es weg).
@@ -63,6 +64,13 @@ const FAELLE: Fall[] = [
   { name: 'Glutdrache stehend, Horn lang', aussehen: { ...R.glutdrache, hornLaenge: 80, hornBreite: 14 }, pose: 'stehend', skelett: false },
   { name: 'Funkendrache stehend, Horn lang', aussehen: { ...R.funkendrache, hornLaenge: 50, hornBreite: 10 }, pose: 'stehend', skelett: false },
 ];
+
+/** Alle Arten × alle Posen mit Hals von hinten (Kampf, liegend, schlafend, fliegend, laufend). */
+const HINTEN_FAELLE: Fall[] = ([
+  ['Glutdrache', R.glutdrache, false], ['Funkendrache', R.funkendrache, false], ['Wyvern', R.wyvern, false],
+  ['Himmelsdrache', R.himmelsdrache, false], ['Lindwurm', R.lindwurm, false], ['Grauschwinge', GRAUSCHWINGE, true],
+] as const).flatMap(([art, aussehen, skelett]) => (['kampf', 'liegend', 'schlafend', 'fliegend', 'laufend'] as const)
+  .map((pose): Fall => ({ name: `${art} ${pose}`, aussehen, pose, skelett })));
 
 /** `?gross=` vergrößert die ganze Figur (etwa 2,5 für die Lage von Kopf und Schwanz). */
 const GROSS = Number(param.get('gross') ?? 1);
@@ -148,7 +156,7 @@ function halsBogen(r: DrachenRenderer): void {
   kopf.append(th);
   tab.append(kopf);
   const nur = param.get('faelle')?.split(',').map(Number);
-  FAELLE.forEach((f, i) => {
+  (param.has('hinten') ? HINTEN_FAELLE : FAELLE).forEach((f, i) => {
     if (nur && !nur.includes(i)) return;
     const tr = document.createElement('tr');
     zelle(tr, [f.name], 'fall');

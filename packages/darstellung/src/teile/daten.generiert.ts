@@ -21,13 +21,14 @@ export const TEIL_DATEN = {
         "radius": [0.045, 0.04],
       },
       "hornBasis": {
-        "nah": [0.42, 0.1],
-        "fern": [0.5, 0.09],
+        "nah": [0.42, 0.15],
+        "fern": [0.5, 0.14],
       },
       "kamm": [[0.3, 0.08], [0.08, 0.36]],
       "wange": [0.34, 0.62],
       "maul": [0.95, 0.55],
       "zaehne": [0.55, 0.44, 0.8, 0.56],
+      "wangenStachelnGemalt": true,
     },
   },
   "kopf-schlank": {
@@ -76,8 +77,8 @@ export const TEIL_DATEN = {
         "radius": [0.09, 0.075],
       },
       "hornBasis": {
-        "nah": [0.47, 0.12],
-        "fern": [0.55, 0.11],
+        "nah": [0.47, 0.17],
+        "fern": [0.55, 0.165],
       },
       "kamm": [[0.42, 0.08], [0.18, 0.32]],
       "wange": [0.42, 0.6],

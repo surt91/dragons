@@ -2,7 +2,9 @@ import { type Aussehen, type ArtId, REFERENZ_AUSSEHEN } from '@drachen/kern';
 import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import { TEILE, TEIL_NAMEN } from '../src/teile/index.ts';
-import { POSEN } from '../src/geometrie/haltung.ts';
+import { BOXTUER_VARIANTEN, POSEN } from '../src/geometrie/haltung.ts';
+import { bauen } from '../src/geometrie/bauen.ts';
+import { KOPF_SCHNITT, SKELETT_KOPF_SCHNITT } from '../src/teile/kopf-schnitt.ts';
 import { type Zeichenplan, zeichenplan } from '../src/webgl/plan.ts';
 import { ersteUnendliche } from './hilfen.ts';
 
@@ -40,6 +42,60 @@ describe('Zeichenplan', () => {
     const b = plan.bbox;
     expect(b.maxX - b.minX).toBeGreaterThan(100);
     expect(b.maxY - b.minY).toBeGreaterThan(40);
+  });
+
+  it.each(POSEN)('Skelett %s: Becken bzw. Schulterblatt je Bein, gültig und vor dem Bein gezeichnet', (pose) => {
+    const plan = zeichenplan(REFERENZ_AUSSEHEN.glutdrache, { pose, skelett: true });
+    pruefePlan(plan);
+    const namen = plan.befehle.map((b) => b.name);
+    const beine = [...new Set(namen.filter((n) => /^bein-(nah|fern)\d+-knochen/.test(n)).map((n) => n.split('-knochen')[0]!))];
+    expect(beine.length).toBeGreaterThan(0);
+    for (const bein of beine) {
+      const guertel = bein.replace('bein-', 'guertel-');
+      const erster = namen.findIndex((n) => n.startsWith(`${guertel}-`));
+      expect(erster, guertel).toBeGreaterThanOrEqual(0);
+      expect(erster).toBeLessThan(namen.findIndex((n) => n.startsWith(`${bein}-`)));
+    }
+    expect(zeichenplan(REFERENZ_AUSSEHEN.glutdrache, { pose }).befehle.some((b) => b.name.startsWith('guertel-'))).toBe(false);
+  });
+
+  // Regel des Auftraggebers: Der Schädel der Grauschwinge hat nie eine eigene Wirbelsäule (gemalte Halswirbel).
+  describe('Skelett: Schädel immer ohne gemalte Halswirbel', () => {
+    const G = REFERENZ_AUSSEHEN.glutdrache;
+    const faelle: [string, Parameters<typeof zeichenplan>[1]][] = [
+      ...POSEN.flatMap((pose) => [0, 0.5].map((phase): [string, Parameters<typeof zeichenplan>[1]] => [`${pose} ${phase}`, { pose, phase, skelett: true }])),
+      ...BOXTUER_VARIANTEN.map((variante): [string, Parameters<typeof zeichenplan>[1]] => [`boxtuer ${variante}`, { pose: 'boxtuer', variante, skelett: true }]),
+      // wie die Gliederfigur mit Halsstumpf: Geometrie mit Hals von unten vorgegeben
+      ['Geometrie mit Hals von unten', { geometrie: { ...bauen(G, { pose: 'stehend' }), kopf: { ...bauen(G, { pose: 'stehend' }).kopf, ansatz: 'unten' } }, skelett: true }],
+    ];
+
+    it('der Schädelschnitt gilt immer, die gemalten Köpfe nur beim Hals von hinten', () => {
+      expect(SKELETT_KOPF_SCHNITT.gilt).toBe('immer');
+      for (const s of Object.values(KOPF_SCHNITT)) expect(s.gilt).toBe('hals-von-hinten');
+    });
+
+    it.each(faelle)('%s: Kopf am Hinterhaupt geschnitten', (_, optionen) => {
+      expect(zeichenplan(G, optionen).kopfAnsatz).toBe('hinten');
+    });
+
+    it('Gegenprobe: ohne Skelett kommt der Hals stehend von unten an den gemalten Stumpf', () => {
+      expect(zeichenplan(G, { pose: 'stehend' }).kopfAnsatz).toBe('unten');
+    });
+  });
+
+  it('Skelett schlafend: Wirbelkette ohne Umschlag am umgelegten Schwanz (setzt durchgehend am Becken an)', () => {
+    const G = REFERENZ_AUSSEHEN.glutdrache;
+    expect(bauen(G, { pose: 'schlafend' }).schwanzWende).toBeGreaterThan(0);
+    const umgeschlagen = (plan: Zeichenplan): number => {
+      const q = plan.befehle.find((b) => b.name === 'koerper')!.netz.q;
+      let n = 0;
+      // je Querschnitt 7 Ecken (quer: 6) vom Rücken (q = 0) zum Bauch
+      for (let i = 0; i + 6 < q.length; i += 7) if (q[i]! > q[i + 6]!) n++;
+      return n;
+    };
+    expect(umgeschlagen(zeichenplan(G, { pose: 'schlafend', skelett: true }))).toBe(0);
+    // Gegenprobe: Mit Fleisch ist der umgelegte Schwanz umgeschlagen (die Wende liegt verdeckt hinter dem Rumpf)
+    expect(umgeschlagen(zeichenplan(G, { pose: 'schlafend' }))).toBeGreaterThan(0);
   });
 
   it('ist deterministisch', () => {

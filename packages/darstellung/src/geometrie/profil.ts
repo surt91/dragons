@@ -30,7 +30,9 @@ export type Leibfuehrung = 'winkel' | 'boden';
 /** 'stand': Beine tragen; 'boden': Bauch liegt auf; 'schwebe': ohne Bodenkontakt; 'tuer': nur Hals und Kopf über der Boxtür. */
 export type Lage = 'stand' | 'boden' | 'schwebe' | 'tuer';
 
-/** 'frei': Halswinkel aus Gen und Profil; 'futter': Kopf zum Boden; 'ruhe': Kopf ruht tief (Schlaf). */
+/**
+ * 'frei': Halswinkel aus Gen und Profil; 'futter': Kopf zum Boden; 'ruhe': Kopf ruht tief (Schlaf).
+ */
 export type HalsZiel = 'frei' | 'futter' | 'ruhe';
 
 /**
@@ -38,10 +40,12 @@ export type HalsZiel = 'frei' | 'futter' | 'ruhe';
  * - 'gen': S-Form aus den Genen (Senkung, Frequenz, Phase),
  * - 'gegengewicht': gestreckt nach hinten, leicht angehoben (Wyvern),
  * - 'boden': liegt auf, das Ende hebt sich im Bogen,
- * - 'umlegen': um den Körper gelegt, Spitze vorn (schlafend),
+ * - 'umlegen': um den Körper gelegt, Spitze vorn, liegt flach am Boden (schlafend; `rollung` wirkt hier nicht),
+ * - 'umlegenFern': ebenso, aber auf der fernen Seite hinter dem Körper am Boden; die Spitze biegt vor der Schnauze zum
+ *   Betrachter ab (Lindwurm: der lange Schwanz verdeckte auf der nahen Seite Hals und Kopf),
  * - 'flug' bzw. 'gang': schwingt im Flügelschlag bzw. im Schritt mit.
  */
-export type SchwanzForm = 'gen' | 'gegengewicht' | 'boden' | 'umlegen' | 'flug' | 'gang';
+export type SchwanzForm = 'gen' | 'gegengewicht' | 'boden' | 'umlegen' | 'umlegenFern' | 'flug' | 'gang';
 
 export interface Posenprofil {
   lage: Lage;
@@ -106,7 +110,10 @@ export interface Haltungsprofil {
 // ---------------------------------------------------------------- Bausteine
 
 const KOPF_WACH: Posenprofil['kopf'] = { drehung: 0, gemalt: false, ansatz: 'unten', augenZu: false };
-const KOPF_LIEGEN: Posenprofil['kopf'] = { drehung: -3, gemalt: false, ansatz: 'unten', augenZu: false };
+// Liegend kommt der Hals flacher von hinten unten, als der gemalte Halsstumpf zeigt: Kopf ohne Halsansatz. Der
+// Lindwurm trägt den Hals liegend steil aufgerichtet; dort passt der gemalte Stumpf (Ansatz von hinten stünde quer).
+const KOPF_LIEGEN: Posenprofil['kopf'] = { drehung: -3, gemalt: false, ansatz: 'hinten', augenZu: false };
+const KOPF_LIEGEN_AUFRECHT: Posenprofil['kopf'] = { ...KOPF_LIEGEN, ansatz: 'unten' };
 const KOPF_GESTRECKT = (drehung: number): Posenprofil['kopf'] => ({ drehung, gemalt: true, ansatz: 'hinten', augenZu: false });
 const KOPF_SCHLAF: Posenprofil['kopf'] = { drehung: -9, gemalt: true, ansatz: 'hinten', augenZu: true };
 const KOPF_FRESSEN: Posenprofil['kopf'] = { drehung: -72, gemalt: true, ansatz: 'unten', augenZu: false };
@@ -232,11 +239,12 @@ const WURM: Haltungsprofil = {
     }),
     liegend: pose({
       lage: 'boden', leib: 'boden', beine: 'liegen', welle: { faktor: 1, mindest: 1.1, boegen: 2, wandert: false },
-      hals: { winkel: 4 }, schwanz: { form: 'boden' }, kopf: KOPF_LIEGEN,
+      hals: { winkel: 4 }, schwanz: { form: 'boden' }, kopf: KOPF_LIEGEN_AUFRECHT,
     }),
     schlafend: pose({
-      lage: 'boden', leib: 'boden', beine: 'liegen', welle: { faktor: 1, mindest: 1.6, boegen: 1, wandert: false },
-      hals: { ...RUHE, laenge: 0.8 }, schwanz: { form: 'umlegen', rollung: 1 }, kopf: KOPF_SCHLAF,
+      // Hufeisen: flacher Leibbogen, Kopf flach vor der Brust, der Schwanz liegt auf der fernen Seite herum bis vor die Schnauze
+      lage: 'boden', leib: 'boden', beine: 'liegen', welle: { faktor: 1, mindest: 0.8, boegen: 1, wandert: false },
+      hals: { ...RUHE, laenge: 0.9, winkel: 8 }, schwanz: { form: 'umlegenFern', rollung: 0 }, kopf: KOPF_SCHLAF,
     }),
     fressend: pose({
       leib: 'boden', hoehe: 0.92, welle: { faktor: 1, mindest: 1.15, boegen: 2, wandert: false },
@@ -249,7 +257,7 @@ const WURM: Haltungsprofil = {
     }),
     laufend: pose({
       leib: 'boden', beine: 'laufen', hoehe: 0.9, welle: { faktor: 1, mindest: 1.3, boegen: 2, wandert: true },
-      hals: { gen: 0.6, winkel: 10, s: 0.8 }, schwanz: { form: 'boden', rollung: 0.7 }, kopf: KOPF_GESTRECKT(-7),
+      hals: { gen: 0.6, winkel: -4, s: 0.8 }, schwanz: { form: 'boden', rollung: 0.7 }, kopf: KOPF_GESTRECKT(-7),
     }),
     boxtuer: TUER({ s: 1.1 }),
   },

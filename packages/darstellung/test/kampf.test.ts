@@ -171,6 +171,19 @@ describe.each(FAELLE)('Kampf – %s', (_, f) => {
     expect(t[1]).toBeCloseTo(s[1], 6);
   });
 
+  // Die Halswinkel werden an genau der gezeigten Endhaltung gesucht; früher verfehlte die Verbeugung ihr Ziel (Lindwurm
+  // mit der Schnauze im Boden, Himmelsdrache zu tief). Reicht der Hals nicht (Wyvern steht hoch auf zwei Beinen), ist er
+  // ganz gebeugt (150°) und die Schnauze bleibt darüber.
+  it.each([['aufgeben', 0.5], ['niedergesunken', 0.2]] as const)('%s: die Schnauze endet auf ihrer Zielhöhe', (b, anteil) => {
+    const p = kampfStellung(f, b, 3, STILL), l = loese(f, p);
+    const kinn = f.kiefer ? Math.min(...f.kiefer.lage.kiefer.map((q) => auf(l.lage[f.kiefer!.teil]!, q)[1])) : Infinity;
+    const tief = Math.min(auf(l.lage[f.kopf]!, f.schnauze)[1], kinn), ziel = f.aussehen.kopfHoehe * anteil;
+    const toleranz = f.aussehen.kopfHoehe * 0.05;
+    expect(tief).toBeGreaterThan(ziel - toleranz);
+    const ganzGebeugt = -p.vorn.reduce((a, x) => a + x, 0) > (149 * Math.PI) / 180;
+    if (!ganzGebeugt) expect(tief).toBeLessThan(ziel + toleranz);
+  });
+
   it('ist deterministisch', () => {
     expect(kampfFolge(f, [{ bewegung: 'luftholen', ab: 0, fein: 'nuestern' }, { bewegung: 'odem', ab: 1 }], 1.7))
       .toEqual(kampfFolge(f, [{ bewegung: 'luftholen', ab: 0, fein: 'nuestern' }, { bewegung: 'odem', ab: 1 }], 1.7));

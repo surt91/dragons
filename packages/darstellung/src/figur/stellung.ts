@@ -154,6 +154,7 @@ export function loese(f: Gliederfigur, p: Stellung, optionen: LoeseOptionen = {}
     lage[ti] = zeichnen[ti] = F;
   }
   lage[f.kopf] = zeichnen[f.kopf] = mal(F, dreheUm(f.teile[f.kopf]!.gelenk, p.kopf + zittern(f.kopf)));
+  lage[f.halsende] = zeichnen[f.halsende] = lage[f.kopf]!;
   // Unterkiefer am Kiefergelenk des Kopfes: öffnet nach unten (im Uhrzeigersinn bei Blick nach rechts)
   const kiefer = Math.max(0, Math.min(kieferMaximum(f), Number.isFinite(p.kiefer) ? p.kiefer : 0));
   if (f.kiefer) lage[f.kiefer.teil] = zeichnen[f.kiefer.teil] = mal(lage[f.kopf]!, dreheUm(f.kiefer.lage.drehpunkt, -kiefer));
@@ -192,6 +193,11 @@ export function loese(f: Gliederfigur, p: Stellung, optionen: LoeseOptionen = {}
   // Beine: rückwärts gelöst – Hüfte bzw. Schulter folgt dem Rumpf, der Knöchel bleibt am Ziel
   f.beine.forEach((r, i) => {
     const b = r.bein, ziel = p.fuss[i] ?? { dx: 0, dy: 0, dreh: 0 };
+    // Becken bzw. Schulterblatt sitzt fest am Rumpf
+    if (r.guertel >= 0) {
+      lage[r.guertel] = lage[f.leib[r.eltern]!]!;
+      zeichnen[r.guertel] = zeichnen[f.leib[r.eltern]!]!;
+    }
     const A = auf(lage[f.leib[r.eltern]!]!, b.anker);
     const l1 = Math.hypot(b.knie[0] - b.anker[0], b.knie[1] - b.anker[1]), l2 = Math.hypot(b.knoechel[0] - b.knie[0], b.knoechel[1] - b.knie[1]);
     let T: Punkt;

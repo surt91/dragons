@@ -16,17 +16,18 @@ import { rampe } from '../farbe.ts';
 import { alleFluegel, bauen, tuerSchnitt } from '../geometrie/bauen.ts';
 import { fluegelName } from '../geometrie/fluegel.ts';
 import type { BauOptionen, BoxtuerVariante } from '../geometrie/haltung.ts';
-import { bogenlaengen, punktBeiLaenge } from '../geometrie/kurven.ts';
+import { bogenlaengen, punktBeiLaenge, type Roehre } from '../geometrie/kurven.ts';
 import type { Bodenkontakt, Geometrie, Rechteck } from '../geometrie/typen.ts';
 import { type Punkt, drehe, laenge, lerp, mal, minus, normiert, plus, senkrecht, skalar } from '../geometrie/vektor.ts';
 import { type KopfMeta, type KopfName, TEILE, type TeilName, type UV } from '../teile/manifest.ts';
+import { KOPF_SCHNITT, type KopfSchnitt, SCHNITT_WEICH, SKELETT_KOPF_SCHNITT, halsRaum, schnittAbstand, schnittFlaeche, wirksamerAnsatz } from '../teile/kopf-schnitt.ts';
 import { flankenHoehe, type Material, schuppenFuer } from './material.ts';
 import {
   FALTE_BEFEHL, type KieferLage, type KopfBild, STUECKE, dreheUmPunkt, falteBefehl, kieferLage, kieferMax, kopfStuecke, stueckVonBefehl,
 } from './kiefer.ts';
 import { gitter, type Netz, netzGrenzen, seil } from './netz.ts';
 import {
-  type PlanTeileKontext, barthaareZeichnen, beinZeichnen, bodenschattenZeichnen, farbRampen, fluegelZeichnen, hornZeichnen,
+  type PlanTeileKontext, barthaareZeichnen, beinZeichnen, bodenschattenZeichnen, farbRampen, fluegelZeichnen, guertelZeichnen, hornZeichnen,
   portraetGrenzen, rueckenZeichnen, spitzeZeichnen, stachelZeichnen,
 } from './plan-teile.ts';
 
@@ -71,6 +72,21 @@ export interface Zeichenplan {
   tuer: { x: number; von: number; bis: number } | null;
   /** Kiefergelenk des gemalten Kopfes in Ruhelage (Welt); bei Eiern null. */
   kiefer: KieferLage | null;
+  /**
+   * Wie der Hals am gemalten Kopf ankommt: 'hinten' = Kopf am Hinterhaupt geschnitten (ohne gemalten Halsansatz),
+   * 'unten' = der Hals führt den gemalten Halsstumpf weiter. Bei Eiern null.
+   */
+  kopfAnsatz: 'unten' | 'hinten' | null;
+  /**
+   * Leibröhre, wie sie gezeichnet ist: Kommt der Hals von hinten, folgt das Halsende unter dem Kopf der Kopfrichtung
+   * (`halsendeAmKopf`), sonst gleich `geometrie.koerper`. Bei Eiern null.
+   */
+  koerper: Roehre | null;
+  /**
+   * Kommt der Hals von hinten: Gelenk des Kopfes auf der sichtbaren Halsmitte (Welt), letzte Stützstelle der Leibröhre
+   * davor (dahinter liegt das Halsende in Kopfrichtung) und halbe Höhe des gezeichneten Halses dort. Sonst und bei Eiern null.
+   */
+  halsGelenk: { p: Punkt; index: number; radius: number } | null;
 }
 
 /** Optionen des Zeichenplans: Haltung und Phase (siehe `bauen`) oder eine fertige Geometrie. */
@@ -96,8 +112,6 @@ const glatt01 = (x: number): number => {
 
 /** Ferne Körperseite: Helligkeitsfaktor. */
 const FERN = 0.6;
-/** Ansatz von hinten: der Hals endet so weit (in Bildhöhen) über dem Stumpfbeginn unter dem Hinterkopf. */
-const KOPF_ANKER_HINTEN = 0.26;
 
 /** Kopfvorlage je Kopftyp. */
 export const KOPF_TEIL: Readonly<Record<KopfTyp, KopfName>> = {
@@ -106,6 +120,19 @@ export const KOPF_TEIL: Readonly<Record<KopfTyp, KopfName>> = {
   funke: 'kopf-funke',
   wurm: 'kopf-wurm',
   himmel: 'kopf-himmel',
+};
+
+/**
+ * Kontrast der Malerei des Körperstreifens je Kopfbild, damit der Hals so dicht lasiert ist wie der gemalte Kopf, an
+ * den er stößt. Der Himmelsdrachenkopf ist zart und hell gemalt; mit vollem Kontrast stünde der Hals mit kräftigen
+ * Schuppenrändern satter blau daneben.
+ */
+const KOERPER_KONTRAST: Readonly<Record<KopfName, number>> = {
+  'kopf-kraeftig': 1,
+  'kopf-schlank': 1,
+  'kopf-funke': 1,
+  'kopf-wurm': 1,
+  'kopf-himmel': 0.7,
 };
 
 // ---------------------------------------------------------------- Plan
@@ -180,9 +207,12 @@ function boxtuerKiefer(a: Aussehen, o: PlanOptionen): number | undefined {
 }
 
 /** Körperradien (Rücken/Bauch) für runde Schwanzspitze und sauberen Halsansatz am gemalten Kopf anpassen. */
+/** Strecke (in Höhen des Kopfbildes), über die sich der von hinten kommende Hals auf die Höhe des Hinterkopfs verjüngt. */
+const HALS_VERJUENGUNG = 1.2;
+
 function koerperRadien(
   geo: Geometrie, km: KopfMasse, st: number,
-): { koerperRO: number[]; koerperRU: number[]; koerperBogen: number[]; koerperLaenge: number; lamHinten: number } {
+): { koerperRO: number[]; koerperRU: number[]; koerperBogen: number[]; koerperLaenge: number; lamHinten: number; halsVerjuengt: number[] } {
   const K = geo.koerper;
   const koerperRO = K.s.map((x) => x[2] * x[3] * 1.1);
   const koerperRU = K.s.map((x) => x[2] * x[4] * 1.04);
@@ -201,31 +231,67 @@ function koerperRadien(
   }
 
   // Halsende an den gemalten Hals anpassen
-  const lamHinten = geo.kopf.ansatz === 'hinten' ? Math.max(km.lamJ, (km.meta.kehle[0] - km.halsZeile(km.meta.halsAnfang).u) * km.k * 0.9) : 0;
-  if (lamHinten > 0) {
-    const unterKiefer = (km.meta.kehle[1] + 0.02 - (km.meta.halsAnfang - KOPF_ANKER_HINTEN)) * km.hoeheW;
-    const lauf = lamHinten * 1.8;
+  const halsVerjuengt = K.mitte.map(() => 1);
+  const lamHinten = geo.kopf.ansatz === 'hinten' ? Math.max(km.lamJ, (km.schnitt.halsBis - km.schnitt.anker[0]) * km.k) : 0;
+  {
+    // unten: auf die Breite des gemalten Stumpfs; hinten: auf die Höhe des Hinterkopfs (`KopfSchnitt.halsHoehe`)
+    const unten = geo.kopf.ansatz === 'unten';
+    const ziel = unten ? km.halsHalbbreite : (km.schnitt.halsHoehe * km.hoeheW) / 2;
+    const voll = unten ? km.lamJ : lamHinten, ueber = unten ? km.stumpf : km.hoeheW * HALS_VERJUENGUNG;
     for (let i = 0; i < K.mitte.length; i++) {
       const vomEnde = koerperLaenge - koerperBogen[i]!;
-      if (vomEnde >= lauf) continue;
-      const w = glatt01(1 - vomEnde / lauf);
-      koerperRU[i] = Math.max(koerperRU[i]!, koerperRU[i]! + (unterKiefer - koerperRU[i]!) * w);
-    }
-  }
-  if (geo.kopf.ansatz === 'unten') {
-    const ziel = km.halsHalbbreite;
-    for (let i = 0; i < K.mitte.length; i++) {
-      const vomEnde = koerperLaenge - koerperBogen[i]!;
-      const w = 1 - glatt01((vomEnde - km.lamJ) / Math.max(1e-3, km.stumpf));
+      const w = 1 - glatt01((vomEnde - voll) / Math.max(1e-3, ueber));
       const o = koerperRO[i]!, u = koerperRU[i]!;
       const halb = (o + u) / 2;
       if (w <= 0 || halb <= ziel) continue;
       const f = 1 + (ziel / halb - 1) * w;
       koerperRO[i] = o * f;
       koerperRU[i] = u * f;
+      halsVerjuengt[i] = f;
     }
   }
-  return { koerperRO, koerperRU, koerperBogen, koerperLaenge, lamHinten };
+  return { koerperRO, koerperRU, koerperBogen, koerperLaenge, lamHinten, halsVerjuengt };
+}
+
+/**
+ * Halsende unter dem Kopf in Kopfrichtung: Hinter dem Gelenk des Kopfes (`gelenk.p`, `gelenk.lam` vor dem Ende der
+ * sichtbaren Halsmitte) läuft der Hals nicht in seiner eigenen Richtung weiter, sondern entlang der Halsachse des
+ * Kopfbildes (waagrecht bei v = `KopfSchnitt.anker[1]`), und er ist dort höchstens so hoch, wie der Kopf über und unter
+ * der Achse Platz lässt (`raum`, Welt-Einheiten, je Strecke hinter dem Gelenk). So liegt das Stück samt allem, was darauf
+ * sitzt (Schuppen, Wirbelkette), in jeder Pose an derselben Stelle im Kopfbild und innerhalb seines Umrisses; ragte es in
+ * Halsrichtung weiter, stünde es über den Kopf hinaus, sobald Hals und Kopf verschieden geneigt sind. Die Bogenlänge
+ * bleibt gleich. `index`: letzte Stützstelle vor dem Gelenk.
+ */
+export function halsendeAmKopf(
+  K: Roehre, rO: readonly number[], rU: readonly number[], gelenk: { p: Punkt; vor: Punkt; lam: number },
+  raum: (hinter: number) => { oben: number; unten: number },
+): { koerper: Roehre; rO: number[]; rU: number[]; index: number } {
+  const n = K.mitte.length;
+  const sichtbar = K.mitte.map((m, i) => plus(m, mal(K.norm[i]!, ((rO[i] ?? 0) - (rU[i] ?? 0)) / 2)));
+  const bogen = bogenlaengen(sichtbar);
+  const gesamt = bogen.at(-1) ?? 0;
+  const nor: Punkt = [-gelenk.vor[1], gelenk.vor[0]];
+  const mitte = [...K.mitte], norm = [...K.norm], tang = [...K.tang], oben = [...K.oben], unten = [...K.unten];
+  const rOneu = [...rO], rUneu = [...rU];
+  let index = n - 1;
+  for (let i = 0; i < n; i++) {
+    const hinter = gelenk.lam - (gesamt - bogen[i]!);
+    if (hinter <= 0) continue;
+    index = Math.min(index, Math.max(0, i - 1));
+    // halbe Höhe wie am Gelenk (sichtbare Mitte auf der Achse), oben und unten auf den Platz im Kopf begrenzt
+    const halb = ((rO[i] ?? 0) + (rU[i] ?? 0)) / 2;
+    const platz = raum(hinter);
+    const o = Math.min(halb, platz.oben), u = Math.min(halb, platz.unten);
+    const c = plus(gelenk.p, mal(gelenk.vor, hinter));
+    mitte[i] = c;
+    norm[i] = nor;
+    tang[i] = gelenk.vor;
+    oben[i] = plus(c, mal(nor, o));
+    unten[i] = minus(c, mal(nor, u));
+    rOneu[i] = o;
+    rUneu[i] = u;
+  }
+  return { koerper: { s: K.s, mitte, norm, tang, oben, unten }, rO: rOneu, rU: rUneu, index };
 }
 
 /**
@@ -235,11 +301,27 @@ function koerperRadien(
  */
 const SKELETT_WIRBEL_Q = [0.39, 0.33] as const;
 
-function planAus(a: Aussehen, geo: Geometrie, kieferWinkel?: number, skelett = false): Zeichenplan {
-  const st = geo.statur;
+/**
+ * Name des Befehls für das Halsende hinter dem Kopfgelenk (`halsendeAmKopf`) ab der halben Halshöhe: Die Gliederfigur
+ * hängt es an den Kopf. Das Stück davor bleibt im Körperstreifen und füllt die runde Kappe des Halses am Gelenk.
+ */
+export const HALSENDE_BEFEHL = 'koerper-halsende';
+
+/** Vierecke quer über den Körperstreifen (je Stützstelle `6 · KOERPER_QUER` Indizes). */
+const KOERPER_QUER = 6;
+
+/** Name des Brustkorb-Befehls im Skelett: Die Gliederfigur gibt ihn nur den Rumpfteilen mit. */
+export const RIPPEN_BEFEHL = 'koerper-rippen';
+
+function planAus(a: Aussehen, posenGeo: Geometrie, kieferWinkel?: number, skelett = false): Zeichenplan {
+  const km = kopfMasse(a, skelett);
+  // Ein Kopfbild ohne anschließbaren Halsstumpf (Schädel) wird in jeder Pose geschnitten: Der Hals kommt dann von hinten.
+  const ansatz = wirksamerAnsatz(posenGeo.kopf.ansatz, km.schnitt);
+  const geoRoh = ansatz === posenGeo.kopf.ansatz ? posenGeo : { ...posenGeo, kopf: { ...posenGeo.kopf, ansatz } };
+  const st = geoRoh.statur;
   const befehle: Befehl[] = [];
   // Boxtür: alles unter der Türkante (y = 0) wird scharf abgeschnitten
-  const tuer = geo.pose === 'boxtuer';
+  const tuer = geoRoh.pose === 'boxtuer';
   const schnitt = [0, -1, -0.6 * st, 0] as const;
   const neu = (name: string, netz: Netz, material: Material, schatten = false): void => {
     if (netz.idx.length === 0) return;
@@ -260,44 +342,62 @@ function planAus(a: Aussehen, geo: Geometrie, kieferWinkel?: number, skelett = f
   const schuppenG = schuppenFuer(gMeta, 'glied', 1);
   const gAspekt = TEILE.glied.breite / TEILE.glied.hoehe;
 
-  const K = geo.koerper;
-  const km = kopfMasse(a);
-  const { koerperRO, koerperRU, koerperBogen, koerperLaenge, lamHinten } = koerperRadien(geo, km, st);
+  const radien = koerperRadien(geoRoh, km, st);
+  const { koerperBogen, koerperLaenge, lamHinten, halsVerjuengt } = radien;
 
   const Pk = kMeta.schuppen.v1 - kMeta.schuppen.v0;
   const reihenKoerper = flankenHoehe(schuppenK) / schuppenK.bauchQ / Math.max(1e-3, Pk);
   let rumpfDurchmesser = 0;
-  for (let i = geo.index.huefte; i <= geo.index.schulter; i++) {
-    rumpfDurchmesser = Math.max(rumpfDurchmesser, (koerperRO[i] ?? 0) + (koerperRU[i] ?? 0));
+  for (let i = geoRoh.index.huefte; i <= geoRoh.index.schulter; i++) {
+    rumpfDurchmesser = Math.max(rumpfDurchmesser, (radien.koerperRO[i] ?? 0) + (radien.koerperRU[i] ?? 0));
   }
   const Pg = Math.max(1e-3, gMeta.schuppen.v1 - gMeta.schuppen.v0);
   const zeileGlied = Math.max(0.5 * st, (rumpfDurchmesser / reihenKoerper) * 0.8);
   const kachelGlied = (gAspekt / Pg) * zeileGlied;
 
+  // Kopfabbildung vorab (Hörner und Stacheln hängen am gemalten Kopf); danach folgt das Halsende unter dem Kopf der Kopfrichtung
+  const kopf = kopfAbbildung(a, geoRoh, km, radien.koerperRO, radien.koerperRU, lamHinten);
+  const halsende = kopf.gelenk
+    ? halsendeAmKopf(geoRoh.koerper, radien.koerperRO, radien.koerperRU, kopf.gelenk, (hinter) => {
+      const r = halsRaum(km.meta.kontur, km.schnitt, km.schnitt.anker[0] + hinter / km.k, SCHNITT_WEICH);
+      return { oben: r.oben * km.hoeheW, unten: r.unten * km.hoeheW };
+    })
+    : null;
+  const geo = halsende ? { ...geoRoh, koerper: halsende.koerper } : geoRoh;
+  const K = geo.koerper;
+  const koerperRO = halsende?.rO ?? radien.koerperRO, koerperRU = halsende?.rU ?? radien.koerperRU;
+  const halsGelenk: Zeichenplan['halsGelenk'] = kopf.gelenk && halsende
+    ? { p: kopf.gelenk.p, index: halsende.index, radius: ((koerperRO[halsende.index] ?? 0) + (koerperRU[halsende.index] ?? 0)) / 2 }
+    : null;
+
   const kontext: PlanTeileKontext = {
-    a, geo, st, tuer, skelett, farben, schuppenG, zeileGlied, kachelGlied, koerperRO, koerperRU, koerperBogen, neu,
+    a, geo, st, tuer, skelett, farben, schuppenG, zeileGlied, kachelGlied, koerperRO, koerperRU, koerperBogen, halsVerjuengt, neu,
   };
 
   // --- 0. Bodenschatten
   bodenschattenZeichnen(kontext);
 
-  // Kopfabbildung vorab (Hörner und Stacheln hängen am gemalten Kopf)
-  const kopf = kopfAbbildung(a, geo, km, koerperRO, koerperRU, lamHinten);
-
   // --- 1. ferne Seite
   for (const f of alleFluegel(geo).filter((x) => x.fern)) fluegelZeichnen(kontext, f, FERN, fluegelName(f));
   hornZeichnen(kontext, geo.hoerner.fern, kopf.welt(kopf.meta.hornBasis.fern), FERN, 'horn-fern');
-  geo.beine.fern.forEach((b, i) => beinZeichnen(kontext, b, FERN, `bein-fern${i}`));
+  geo.beine.fern.forEach((b, i) => {
+    guertelZeichnen(kontext, b, FERN, `guertel-fern${i}`);
+    beinZeichnen(kontext, b, FERN, `bein-fern${i}`);
+  });
 
   // --- 2. Rückenkamm und Schwanzspitze (hinter dem Körper)
   rueckenZeichnen(kontext);
+  // Spitze hinter dem Körper (auch beim auf der fernen Seite umgelegten Schwanz)
   if (!geo.schwanzVorn) spitzeZeichnen(kontext);
 
   // --- 3. Körperstreifen: Hals, Rumpf und Schwanz in einem Stück
-  const koerperNetz = seil(K.mitte, K.norm, koerperRO, koerperRU, { kachel: { aspekt: aspektKoerper }, quer: 6 });
-  if (geo.schwanzWende > 0) {
+  const koerperNetz = seil(K.mitte, K.norm, koerperRO, koerperRU, { kachel: { aspekt: aspektKoerper }, quer: KOERPER_QUER });
+  // Skelett: kein Umschlag. Ohne Fleisch verdeckt der Rumpf die Wende nicht; umgeschlagen spränge die Wirbelkette dort
+  // von der einen Seite des (unsichtbaren) Schwanzes auf die andere und setzte nicht mehr am Becken an. So läuft sie
+  // durch die Wende durch, die Dornfortsätze zeigen danach nach außen (unten), wie bei einem in der Ebene gebogenen Schwanz.
+  if (geo.schwanzWende > 0 && !skelett) {
     // um den Körper gelegter Schwanz: Rückenseite wieder nach oben (die Wende liegt verdeckt hinter dem Rumpf)
-    const ecken = Math.min(koerperNetz.q.length, geo.schwanzWende * 7);
+    const ecken = Math.min(koerperNetz.q.length, geo.schwanzWende * (KOERPER_QUER + 1));
     for (let i = 0; i < ecken; i++) {
       koerperNetz.q[i] = 1 - koerperNetz.q[i]!;
       koerperNetz.mu[2 * i + 1] = -koerperNetz.mu[2 * i + 1]!;
@@ -305,36 +405,56 @@ function planAus(a: Aussehen, geo: Geometrie, kieferWinkel?: number, skelett = f
   }
   const koerperMaterial: Material = {
     textur: koerperTeil, modus: 'schuppen', schuppen: schuppenK, haut: farben.haut, bauch: farben.bauchR, bauchAb: kMeta.bauchAb,
-    ...farben.muster, rundung: skelett ? 0.65 : 1, schillern: farben.schillern,
+    ...farben.muster, rundung: skelett ? 0.65 : 1, schillern: farben.schillern, kontrast: KOERPER_KONTRAST[km.teil],
     ...(skelett ? { skelett: true } : {}),
     fadeS: geo.spitze ? undefined : [0, Math.min(0.1, (3 * st) / koerperLaenge)],
     fadeEnde: geo.kopf.ansatz === 'hinten'
       ? [1 - (lamHinten * 0.2) / koerperLaenge, 1]
       : [1 - (km.lamJ * 1.4) / koerperLaenge, 1 - (km.lamJ * 0.2) / koerperLaenge],
   };
+  // Das Halsende hinter dem Kopfgelenk ist ein eigener Befehl: Die Gliederfigur hängt es an den Kopf.
+  const zeile = 6 * KOERPER_QUER;
+  const leibUndHalsende = (material: Material): void => {
+    if (!halsGelenk) {
+      neu('koerper', koerperNetz, material);
+      return;
+    }
+    // Das erste Stück hinter dem Gelenk (bis zur halben Halshöhe) bleibt am Hals: Es füllt in der Gliederfigur die runde
+    // Kappe des letzten Halsteils am Gelenk.
+    let kappe = halsGelenk.index + 1;
+    while (kappe < K.mitte.length - 1 && laenge(minus(K.mitte[kappe]!, halsGelenk.p)) < halsGelenk.radius) kappe++;
+    const grenze = kappe * zeile;
+    neu('koerper', { ...koerperNetz, idx: koerperNetz.idx.slice(0, grenze) }, material);
+    neu(HALSENDE_BEFEHL, { ...koerperNetz, idx: koerperNetz.idx.slice(grenze) }, material);
+  };
   if (skelett) {
     // Skelett: Der Streifen trägt über die ganze Länge nur die Wirbelsäule (oberes Band, Hals und Schwanz als Wirbelkette);
     // der offene Brustkorb liegt als zweiter Streifen nur zwischen Schulter und Hüfte darüber.
     const sk = { ...koerperMaterial, schuppen: { ...schuppenK, bauchQ: 1, vEnde: 1 }, bauchAb: -1 };
-    neu('koerper', koerperNetz, { ...sk, fadeQ: SKELETT_WIRBEL_Q });
+    leibUndHalsende({ ...sk, fadeQ: SKELETT_WIRBEL_Q });
     const s = (i: number): number => (koerperBogen[i] ?? 0) / koerperLaenge;
     const rand = 0.025;
-    neu('koerper-rippen', koerperNetz, { ...sk, fadeS: [s(geo.index.huefte) - rand, s(geo.index.huefte) + rand], fadeEnde: [s(geo.index.schulter) - rand, s(geo.index.schulter) + rand] });
+    // Die Rippen blenden ganz innerhalb von Hüfte bis Schulter ein und aus: Dahinter kippt der Streifen in Hals und
+    // Schwanz, und eine halb ausgeblendete Rippe stünde dort als helle Sichel neben dem Bein.
+    neu(RIPPEN_BEFEHL, koerperNetz, { ...sk, fadeS: [s(geo.index.huefte), s(geo.index.huefte) + 2 * rand], fadeEnde: [s(geo.index.schulter) - 2 * rand, s(geo.index.schulter)] });
   } else {
-    neu('koerper', koerperNetz, koerperMaterial);
+    leibUndHalsende(koerperMaterial);
   }
 
   // --- 3b. umgelegter Schwanz auf der nahen Seite
   if (geo.schwanzVorn && geo.schwanzWende > 0) {
     const zeilen = Math.min(K.mitte.length - 1, geo.schwanzWende + 4);
-    const vorn = { ...koerperNetz, idx: koerperNetz.idx.slice(0, zeilen * 6 * 6) };
+    const vorn = { ...koerperNetz, idx: koerperNetz.idx.slice(0, zeilen * 6 * KOERPER_QUER) };
     const sVon = (koerperBogen[geo.schwanzWende] ?? 0) / koerperLaenge, sBis = (koerperBogen[zeilen] ?? 0) / koerperLaenge;
     neu('schwanz-vorn', vorn, { ...koerperMaterial, fadeEnde: [sVon, Math.max(sVon + 1e-4, sBis)] });
     spitzeZeichnen(kontext);
   }
 
   // --- 4. nahe Beine
-  geo.beine.nah.forEach((b, i) => beinZeichnen(kontext, b, 1, `bein-nah${i}`));
+  geo.beine.nah.forEach((b, i) => {
+    guertelZeichnen(kontext, b, 1, `guertel-nah${i}`);
+    beinZeichnen(kontext, b, 1, `bein-nah${i}`);
+  });
 
   // --- 5. Kammstacheln (hinter dem Kopf), Kopf, Wangenstacheln, Barthaare, nahes Horn
   {
@@ -357,7 +477,7 @@ function planAus(a: Aussehen, geo: Geometrie, kieferWinkel?: number, skelett = f
     zahnMaske: !a.zaehne ? kopf.meta.zaehne : undefined,
   };
   for (const k of kopfBefehle(a, kopf, kopfMaterial, kieferWinkel)) neu(k.name, k.netz, k.material);
-  geo.kopf.wangen.forEach((s, j) => {
+  if (!kopf.meta.wangenStachelnGemalt) geo.kopf.wangen.forEach((s, j) => {
     const basis = kopf.welt([kopf.meta.wange[0] - j * 0.06, kopf.meta.wange[1] + j * 0.05]);
     const richtungW = minus(s.spitze, s.basis);
     stachelZeichnen(kontext, `wange${j}`, basis, richtungW, laenge(richtungW) * 0.7, farben.stachelR, { fadeQ: [1, 0.9] });
@@ -392,6 +512,9 @@ function planAus(a: Aussehen, geo: Geometrie, kieferWinkel?: number, skelett = f
     kopfTief: kopf.kontur.length > 0 ? Math.min(...kopf.tief.map((p) => p[1])) : null,
     tuer: tuerKante,
     kiefer: kopf.kiefer,
+    kopfAnsatz: geo.kopf.ansatz,
+    koerper: K,
+    halsGelenk,
   };
 }
 
@@ -469,6 +592,11 @@ interface KopfAbbildung extends KopfBild {
   /** Umrisspunkte des eigentlichen Kopfes ohne Halsstumpf (für die Bodenberührung). */
   tief: Punkt[];
   kiefer: KieferLage;
+  /**
+   * Kommt der Hals von hinten: Gelenk des Kopfes auf der sichtbaren Halsmitte (Welt), Halsachse des Kopfbildes dort
+   * (Richtung zur Schnauze, waagrecht im Bild bei v = `anker[1]`) und Länge des Halsendes dahinter; sonst null.
+   */
+  gelenk: { p: Punkt; vor: Punkt; lam: number } | null;
 }
 
 /**
@@ -491,10 +619,40 @@ interface KopfMasse {
   stumpf: number;
   /** Halbe Breite des gemalten Halses am Beginn des Stumpfs (Welt). */
   halsHalbbreite: number;
+  /** Schnitt „Kopf ohne Halsansatz“ für den Ansatz von hinten (je Kopfbild bzw. Schädel). */
+  schnitt: KopfSchnitt;
+}
+
+/** Gitter des Kopfes (Spalten, Zeilen), wenn er am Hinterhaupt abgeschnitten wird: fein genug für eine schmale Schnittkante. */
+const NETZ_HINTEN = [120, 80] as const;
+/**
+ * Querkoordinate des ganzen Kopfes, wenn der Hals von hinten kommt (dort ist er kein Stück der Halsröhre). Sie setzt die
+ * Phase des Schillerns: Mit 0 (Rücken) schillerte der Kopf flieder, während die Halsflanke daneben himmelblau schillert.
+ * Unter `bauchAb` des Kopfes, damit er keine Bauchlasur bekommt.
+ */
+const KOPF_Q_HINTEN = 0.15;
+
+/**
+ * Deckung des gemalten Kopfes, wenn der Hals von hinten kommt: Kopf ohne Halsansatz, abgeschnitten an der am Bild
+ * abgelesenen Linie (`KOPF_SCHNITT`), mit einem schmalen weichen Rand.
+ */
+function hinterhauptDeckung(teil: KopfName, { linie }: KopfSchnitt): (u: number, v: number) => number {
+  const flaeche = schnittFlaeche(linie);
+  const seiten = TEILE[teil].breite / TEILE[teil].hoehe;
+  return (u, v) => 1 - glatt01(schnittAbstand(u, v, linie, flaeche, seiten) / SCHNITT_WEICH + 0.5);
+}
+
+/** Deckung, wenn der Hals von unten kommt: Der Halsstumpf bleibt und blendet zum Bildrand hin aus. */
+function stumpfDeckung(meta: KopfMeta, halsZeile: (v: number) => { u: number; b: number }): (u: number, v: number) => number {
+  const vK = meta.halsAnfang;
+  return (u, v) => {
+    const stumpfMaske = 1 - glatt01((u - meta.kehle[0]) / (halsZeile(v).b * 0.2));
+    return 1 - glatt01((v - (1 - (1 - vK) * 0.5)) / ((1 - vK) * 0.5)) * stumpfMaske;
+  };
 }
 
 /** Maße des gemalten Kopfes in der Welt (ohne Halskurve). */
-function kopfMasse(a: Aussehen): KopfMasse {
+function kopfMasse(a: Aussehen, skelett: boolean): KopfMasse {
   const teil = KOPF_TEIL[a.kopfTyp] ?? 'kopf-kraeftig';
   const info = TEILE[teil];
   const meta = info.meta;
@@ -513,17 +671,21 @@ function kopfMasse(a: Aussehen): KopfMasse {
   const hoeheW = (k / A) * (H / L / meta.verhaeltnis);
   const lamJ = Math.max(0, a.halsDicke) * 0.35;
   const stumpf = (1 - meta.halsAnfang) * hoeheW * 1.1;
-  return { teil, meta, k, hoeheW, halsZeile, lamJ, stumpf, halsHalbbreite: (halsZeile(meta.halsAnfang).b * k) / 2 };
+  const schnitt = skelett ? SKELETT_KOPF_SCHNITT : KOPF_SCHNITT[teil];
+  return { teil, meta, k, hoeheW, halsZeile, lamJ, stumpf, halsHalbbreite: (halsZeile(meta.halsAnfang).b * k) / 2, schnitt };
 }
 
-function kopfAbbildung(a: Aussehen, geo: Geometrie, km: KopfMasse, rO: readonly number[], rU: readonly number[], lamHinten = 0): KopfAbbildung {
+function kopfAbbildung(
+  a: Aussehen, geo: Geometrie, km: KopfMasse, rO: readonly number[], rU: readonly number[], lamHinten = 0,
+): KopfAbbildung {
   const { teil, meta, k, hoeheW, halsZeile, lamJ, stumpf } = km;
   const K = geo.koerper;
   const sn = Math.max(0.05, a.schnauze);
   const vK = meta.halsAnfang;
-  const hu = halsZeile(vK).u;
-  const w = a.kopfWinkel * 0.6 + geo.kopfDrehung;
   const vonHinten = geo.kopf.ansatz === 'hinten';
+  // Bildpunkt am Ende der Halsachse: unten der Beginn des gemalten Stumpfs, hinten der gemessene Anker am Hinterhaupt
+  const [hu, vAnker] = vonHinten ? km.schnitt.anker : [halsZeile(vK).u, vK];
+  const w = a.kopfWinkel * 0.6 + geo.kopfDrehung;
 
   // Halskurve vom Ende rückwärts: sichtbare Mitte, Normale (zum Nacken), halbe Breite
   const iStart = Math.max(1, geo.index.schulter);
@@ -547,11 +709,11 @@ function kopfAbbildung(a: Aussehen, geo: Geometrie, km: KopfMasse, rO: readonly 
 
   const sa = meta.schnauzeAb;
   const xu = (u: number): number => (u < sa ? u - hu : sa - hu + (u - sa) * sn);
-  const vAnker = vonHinten ? vK - KOPF_ANKER_HINTEN : vK;
   const starr = (u: number, v: number): Punkt => plus(J.p, drehe([xu(u) * k, (vAnker - v) * hoeheW], w));
   const welt = (uv: UV): Punkt => starr(uv[0], uv[1]);
 
   const kehleU = meta.kehle[0];
+  const deckung = vonHinten ? hinterhauptDeckung(teil, km.schnitt) : stumpfDeckung(meta, halsZeile);
   const gewicht = (u: number, v: number): number => {
     const sigma = (v - vK) / (1 - vK);
     if (sigma <= 0 || vonHinten) return 0;
@@ -573,8 +735,8 @@ function kopfAbbildung(a: Aussehen, geo: Geometrie, km: KopfMasse, rO: readonly 
       const g = gewicht(u, v);
       return g > 0 ? lerp(p0, gebogen(u, v).p, g) : p0;
     },
-    30,
-    24,
+    vonHinten ? NETZ_HINTEN[0] : 30,
+    vonHinten ? NETZ_HINTEN[1] : 24,
     (u, v, p) => {
       const g = gewicht(u, v);
       const b = gebogen(u, v);
@@ -583,13 +745,8 @@ function kopfAbbildung(a: Aussehen, geo: Geometrie, km: KopfMasse, rO: readonly 
       const muStumpf: Punkt = [gesamtLaenge - b.lam, -b.lat * 2 * 1.5 * halsBei(b.lam).hw];
       const mu = lerp(muStarr, muStumpf, g);
       const kehle = glatt01((v - (meta.kehle[1] - 0.06)) / 0.12) * (1 - glatt01((u - kehleU) / 0.06));
-      const q = vonHinten ? 0 : klemme(b.lat + 0.5, 0, 1) * kehle;
-      const stumpfMaske = 1 - glatt01((u - kehleU) / (halsZeile(v).b * 0.2));
-      const schnitt = vK + (meta.kehle[1] + 0.012 - vK) * klemme(u / Math.max(0.05, kehleU), 0, 1.5);
-      const al = vonHinten
-        ? 1 - glatt01((v - schnitt + 0.006) / 0.018)
-        : 1 - glatt01((v - (1 - (1 - vK) * 0.5)) / ((1 - vK) * 0.5)) * stumpfMaske;
-      return { q, s: u, mu, al };
+      const q = vonHinten ? KOPF_Q_HINTEN : klemme(b.lat + 0.5, 0, 1) * kehle;
+      return { q, s: u, mu, al: deckung(u, v) };
     },
   );
   const abbilden = (uv: UV): Punkt => {
@@ -598,7 +755,7 @@ function kopfAbbildung(a: Aussehen, geo: Geometrie, km: KopfMasse, rO: readonly 
     return g > 0 ? lerp(p0, gebogen(uv[0], uv[1]).p, g) : p0;
   };
   const kiefer = Math.max(vK, meta.kehle[1]) + 0.02;
-  const sichtbar = meta.kontur.filter((uv) => !vonHinten || uv[1] <= kiefer + 0.02);
+  const sichtbar = meta.kontur.filter((uv) => deckung(uv[0], uv[1]) > 0.5);
   const kopfTeil = [...meta.kontur.filter((uv) => uv[1] <= kiefer), meta.kehle];
   const bild = (p: Punkt): UV => {
     const d = drehe(minus(p, J.p), -w);
@@ -616,5 +773,6 @@ function kopfAbbildung(a: Aussehen, geo: Geometrie, km: KopfMasse, rO: readonly 
     return uv;
   };
   const kb: KopfBild = { teil, abbilden, bild };
-  return { ...kb, meta, netz, welt, kontur: sichtbar.map(abbilden), tief: kopfTeil.map(abbilden), kiefer: kieferLage(kb) };
+  const gelenk = vonHinten ? { p: J.p, vor: drehe([1, 0], w), lam: lamHinten } : null;
+  return { ...kb, meta, netz, welt, kontur: sichtbar.map(abbilden), tief: kopfTeil.map(abbilden), kiefer: kieferLage(kb), gelenk };
 }

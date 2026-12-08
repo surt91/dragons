@@ -61,6 +61,13 @@ export function tuerSchnitt(
  * hängt – beim dicken Lindwurm reicht die Spitzengröße der Gene sonst nicht) und Unterkante des gemalten Teils unter
  * dem Schwanzende in Spitzengrößen (liegt der Schwanz auf, hebt sich die Spitze so weit).
  */
+/**
+ * Spitze des auf der fernen Seite umgelegten Schwanzes (Schwanzform 'umlegenFern') vor der Schnauze: Ab `abbiegen`
+ * Kopflängen vor dem Halsende (in x, gerechnet ab Schulter plus 0,8 Halslängen) rollt sie sich auf einem Kreisbogen (Radius in Kopfhöhen, Drehung bis `rollWinkel` Grad) nach oben ein und biegt dabei bis
+ * `verkuerzung` Grad zum Betrachter ab, über `verkuerzungUeber` Kopflängen.
+ */
+const UMLEGEN_FERN = { abbiegen: 0.25, rollRadius: 0.3, rollWinkel: 175, verkuerzung: 78, verkuerzungUeber: 0.7 } as const;
+
 const SPITZEN_MASS = {
   spaten: { mindestJeDicke: 0, unterkante: 0.48 },
   stachel: { mindestJeDicke: 0, unterkante: 0.3 },
@@ -205,23 +212,43 @@ function hintenBauen(k: WirbelsaeuleKontext): { hinten: Kontrollpunkt[]; nHinten
     }
     return true;
   };
-  const umlegen = pp.schwanz.form === 'umlegen';
+  const umlegen = pp.schwanz.form === 'umlegen' || pp.schwanz.form === 'umlegenFern';
   let wendeSegment = -1;
 
-  /** Schwanz um den Körper gelegt: hinter der Hüfte zum Boden, dann auf der nahen Seite nach vorn. */
-  const umlegeWinkel = (huefte: Punkt): number[] => {
+  /**
+   * Schwanz um den Körper gelegt: hinter der Hüfte zum Boden, dann nach vorn – auf der nahen Seite ('umlegen') oder auf
+   * der fernen Seite ('umlegenFern'). Auf der fernen Seite liegt er am Boden und biegt vor der Schnauze zum Betrachter ab
+   * (in der Seitenansicht verkürzt), statt als langer Stab nach vorn zu ragen.
+   */
+  const umlegeWinkel = (huefte: Punkt): { winkel: number[]; laenge: number[] } => {
+    const fern = pp.schwanz.form === 'umlegenFern';
     const absinken = Math.max(4 * st, huefte[1] - schwanzR(2) * 1.05);
     const bogenL = klemme(absinken / 0.6, Ls * 0.16, Ls * 0.42);
-    const ueber = Math.max(0, Ls - bogenL - Lr * 1.25);
-    const hochRoll = klemme((ueber / Math.max(1e-6, Ls * 0.3)) * 130, 0, 190) * pp.schwanz.rollung;
-    const w: number[] = [];
+    const len = Ls / nT;
+    const abbiegenX = fern ? S0[0] + a.halsLaenge * pp.hals.laenge * 0.8 + a.kopfLaenge * UMLEGEN_FERN.abbiegen : Infinity;
+    let x = huefte[0], y = huefte[1], sB = Infinity;
+    const w: number[] = [], laenge: number[] = [];
     for (let i = 0; i < nT; i++) {
       const s = ((i + 0.5) / nT) * Ls, t = (i + 0.5) / nT;
-      const wi = s < bogenL ? 192 + 168 * glatt(s / bogenL) : 360 + 4 * glatt((t - 0.82) / 0.18) + rollWinkel(t, hochRoll, 0.45);
-      if (wendeSegment < 0 && wi >= 320) wendeSegment = i;
+      // auf der fernen Seite legt sich der Strang nach dem Bogen sanft auf den Boden (Unterseite am Boden)
+      const zumBoden = s < bogenL || !fern ? 0
+        : klemme((Math.atan2(schwanzR(i) * 1.15 + st - y, len * 3) * 180) / Math.PI, -12, 0);
+      if (s >= bogenL && sB === Infinity && x >= abbiegenX) sB = s;
+      // Vor der Schnauze rollt sich die Spitze rund nach oben ein (Kreisbogen, Radius `UMLEGEN_FERN.rollRadius`
+      // Kopfhöhen) und biegt dabei zum Betrachter ab (Verkürzung) – statt als gerader Stab weiterzuragen.
+      const rollen = s > sB ? Math.min(UMLEGEN_FERN.rollWinkel, ((s - sB) / (a.kopfHoehe * UMLEGEN_FERN.rollRadius)) * (180 / Math.PI)) : 0;
+      const wi = s < bogenL ? 192 + 168 * glatt(s / bogenL) : 360 + (fern ? rollen : 4 * glatt((t - 0.82) / 0.18)) + zumBoden * (1 - rollen / UMLEGEN_FERN.rollWinkel);
+      // Verkürzung beim Abbiegen zum Betrachter
+      const f = Math.cos(((UMLEGEN_FERN.verkuerzung * Math.PI) / 180) * glatt((s - sB) / (a.kopfLaenge * UMLEGEN_FERN.verkuerzungUeber)));
+      // Wende (Rückenseite wieder oben): auf der nahen Seite im Bogen hinter dem Rumpf, auf der fernen erst hinter der
+      // aufliegenden Brust – im sichtbaren Bogen oder unter dem gewölbten Leib gäbe der Wechsel eine harte Naht.
+      if (wendeSegment < 0 && wi >= 320 && (!fern || x >= S0[0] - Lr * 0.03)) wendeSegment = i;
+      x += Math.cos((wi * Math.PI) / 180) * len * f;
+      y += Math.sin((wi * Math.PI) / 180) * len * f;
       w.push(wi);
+      laenge.push(len * f);
     }
-    return w;
+    return { winkel: w, laenge };
   };
 
   /** Schwanzwinkel je Segment (Winkelkette); `heben` hebt das Ende vor der Rolle an (Grad). */
@@ -304,7 +331,7 @@ function hintenBauen(k: WirbelsaeuleKontext): { hinten: Kontrollpunkt[]; nHinten
       const pts: Kontrollpunkt[] = [];
       const rumpfSeg = rumpfSegmente(false);
       let p: Punkt = S0, s = 0, w = 180;
-      const huefteWinkel: number[] = [];
+      let umgelegt: { winkel: number[]; laenge: number[] } | undefined;
       for (let idx = 0; idx < nR + nT; idx++) {
         const istRumpf = idx < nR;
         const len = istRumpf ? Lr / nR : Ls / nT;
@@ -317,13 +344,14 @@ function hintenBauen(k: WirbelsaeuleKontext): { hinten: Kontrollpunkt[]; nHinten
           p = q;
         } else {
           if (umlegen) {
-            if (huefteWinkel.length === 0) huefteWinkel.push(...umlegeWinkel(p));
-            w = huefteWinkel[iT]!;
+            umgelegt ??= umlegeWinkel(p);
+            w = umgelegt.winkel[iT]!;
+            p = plus(p, mal(richtung(w), umgelegt.laenge[iT]!));
           } else {
             const t0 = (iT + 0.5) / nT, t1 = (iT - 0.5) / nT;
             w += rollWinkel(t0, rollGrad, rollAnteil) - rollWinkel(Math.max(1 - rollAnteil, t1), rollGrad, rollAnteil);
+            p = plus(p, mal(richtung(w), len));
           }
-          p = plus(p, mal(richtung(w), len));
         }
         const seg = istRumpf ? rumpfSeg[idx]! : { r: schwanzR(iT), oben: 1, unten: 1 };
         pts.push([p[0], p[1], seg.r, seg.oben, seg.unten]);
@@ -339,7 +367,9 @@ function hintenBauen(k: WirbelsaeuleKontext): { hinten: Kontrollpunkt[]; nHinten
   const h = turtle(S0, rumpfSeg).at(-1);
   const huefte: Punkt = h ? [h[0], h[1]] : S0;
   if (umlegen) {
-    return { hinten: turtle(S0, rumpfSeg.concat(schwanzSegmente(umlegeWinkel(huefte)))), nHinten: nR + nT, wendeSegment };
+    const u = umlegeWinkel(huefte);
+    const seg = schwanzSegmente(u.winkel).map((sg, i) => ({ ...sg, len: u.laenge[i]! }));
+    return { hinten: turtle(S0, rumpfSeg.concat(seg)), nHinten: nR + nT, wendeSegment };
   }
   let hinten = turtle(S0, rumpfSeg.concat(schwanzSegmente(schwanzWinkel(0))));
   if (!schwebt && rollGrad > 1) {
@@ -407,8 +437,11 @@ function halsBauen(
       halsSeg = suche((b) => halsSegmente((_, t) => tuerHalsWinkel(a, pp, t, b)), -70, 220, kopfZiel + korrektur, false, false);
     }
   } else if (pp.hals.ziel !== 'frei') {
-    const fressen = pp.hals.ziel === 'futter';
-    kopfZiel = fressen ? a.kopfLaenge * 0.03 : 1.5 * st;
+    const ziel = pp.hals.ziel;
+    const fressen = ziel === 'futter';
+    kopfZiel = ziel === 'futter' ? a.kopfLaenge * 0.03
+      : ziel === 'ruhe' ? 1.5 * st
+      : ((z: never): never => z)(ziel);
     const biegung = pp.hals.winkel, formS = pp.hals.s;
     halsSeg = suche(
       (alpha) => halsSegmente((_, t) => alpha + biegung * (t - 0.5 / nN) + a.halsS * formS * nackenForm(t), pp.hals.laenge),
@@ -595,7 +628,7 @@ export function bauen(a: Aussehen, optionen: BauOptionen = {}): Geometrie {
   const iHuefte = tuer ? 0 : nT * proSeg;
   const iKopf = N - 1;
   const schwanzWende = wendeSegment >= 0 ? Math.max(0, Math.min(iHuefte, (nT - wendeSegment) * proSeg - proSeg / 2)) : 0;
-  const schwanzVorn = schwanzWende > 0;
+  const schwanzVorn = schwanzWende > 0 && pp.schwanz.form === 'umlegen';
   merke(koerper.oben);
   merke(koerper.unten);
   const ks = (i: number): Kontrollpunkt => koerper.s[Math.max(0, Math.min(N - 1, i))]!;

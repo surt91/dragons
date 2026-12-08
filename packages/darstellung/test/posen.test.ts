@@ -117,8 +117,18 @@ describe('Posen – Einzelheiten', () => {
       expect(plan.befehle.find((b) => b.name === 'kopf')?.material.auge?.zu).toBe(true);
       expect(plan.kopfTief!, art).toBeLessThan(a.kopfHoehe * 0.4);
       if (g.fluegel) expect(g.fluegel.nah.art).toBe('angelegt');
-      if (a.bauplan !== 'wurm') {
-        expect(g.schwanzWende, art).toBeGreaterThan(0);
+      expect(g.schwanzWende, art).toBeGreaterThan(0);
+      if (a.bauplan === 'wurm') {
+        // Hufeisen: Der Schwanz liegt auf der fernen Seite (verdeckt weder Hals noch Kopf) und rollt die Spitze vor der
+        // Schnauze ein; vorher lief er auf der nahen Seite über den Hals, danach ragte er als gerader Stab weit vor.
+        expect(g.schwanzVorn, art).toBe(false);
+        expect(plan.befehle.some((b) => b.name === 'schwanz-vorn'), art).toBe(false);
+        const spitze = g.koerper.mitte[0]!;
+        expect(spitze[0], art).toBeGreaterThan(g.koerper.mitte[g.index.schulter]![0]);
+        expect(spitze[0], art).toBeLessThan(g.kopf.basis[0] + a.kopfLaenge * 1.1);
+        expect(spitze[1], art).toBeLessThan(g.kopf.basis[1] + a.kopfHoehe * 0.5);
+      } else {
+        expect(g.schwanzVorn, art).toBe(true);
         expect(plan.befehle.some((b) => b.name === 'schwanz-vorn'), art).toBe(true);
       }
     }

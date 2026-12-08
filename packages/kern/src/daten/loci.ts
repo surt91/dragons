@@ -168,7 +168,7 @@ const KOPFFORMEN: AllelDef[] = [
   { id: 'glut', familie: 'glut', name: 'Glut-Kopf', werte: { kopfLaenge: 72, kopfHoehe: 37, kopfWinkel: -18, kraeftig: 1, wangenStacheln: 3, zaehne: 1, barthaare: 0 } },
   { id: 'wyvern', familie: 'wyvern', name: 'Wyvern-Kopf', werte: { kopfLaenge: 56, kopfHoehe: 24, kopfWinkel: -8, kraeftig: 0, wangenStacheln: 2, zaehne: 0, barthaare: 0 } },
   { id: 'funken', familie: 'funken', name: 'Funken-Kopf', werte: { kopfLaenge: 50, kopfHoehe: 26, kopfWinkel: -10, kraeftig: 0, wangenStacheln: 0, zaehne: 0, barthaare: 0 } },
-  { id: 'lind', familie: 'lind', name: 'Lindwurm-Kopf', werte: { kopfLaenge: 78, kopfHoehe: 46, kopfWinkel: -6, kraeftig: 1, wangenStacheln: 0, zaehne: 0, barthaare: 0 } },
+  { id: 'lind', familie: 'lind', name: 'Lindwurm-Kopf', werte: { kopfLaenge: 100, kopfHoehe: 59, kopfWinkel: -6, kraeftig: 1, wangenStacheln: 0, zaehne: 0, barthaare: 0 } },
   { id: 'himmel', familie: 'himmel', name: 'Himmels-Kopf', werte: { kopfLaenge: 66, kopfHoehe: 30, kopfWinkel: -6, kraeftig: 0, wangenStacheln: 0, zaehne: 0, barthaare: 2.2 } },
 ];
 

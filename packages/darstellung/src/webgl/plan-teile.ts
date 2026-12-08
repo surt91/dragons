@@ -112,6 +112,8 @@ export interface PlanTeileKontext {
   koerperRO: readonly number[];
   koerperRU: readonly number[];
   koerperBogen: readonly number[];
+  /** Je Stützstelle der Faktor, um den der Hals vor dem gemalten Kopf dünner gezeichnet wird als die Geometrie (1 = nicht). */
+  halsVerjuengt: readonly number[];
   neu: (name: string, netz: Netz, material: Material, schatten?: boolean) => void;
 }
 
@@ -174,8 +176,140 @@ export function bodenschattenZeichnen(k: PlanTeileKontext): void {
 
 // ---------------------------------------------------------------- Beine
 
+/** Gelenke eines Beins, zwischen denen ein Skelett-Knochen liegt. */
+type Gelenk = 'anker' | 'knie' | 'knoechel' | 'zehe';
+interface SkelettAbschnitt {
+  von: Gelenk;
+  bis: Gelenk;
+  /** Radius des Schafts relativ zur Beindicke. */
+  r: number;
+}
+/** Oberschenkel/Oberarm, Unterschenkel, Mittelfuß – von oben nach unten (gezeichnet wird unten zuerst). */
+const SKELETT_ABSCHNITTE: readonly SkelettAbschnitt[] = [
+  { von: 'anker', bis: 'knie', r: 0.4 },
+  { von: 'knie', bis: 'knoechel', r: 0.32 },
+  { von: 'knoechel', bis: 'zehe', r: 0.26 },
+];
+/**
+ * Hantelprofil eines Skelett-Knochens aus `skelett-glied`: [Anteil der Länge, Radius relativ zum Schaft]. Die verdickten
+ * Enden ragen etwas über die Gelenke hinaus, sodass sich benachbarte Knochen überlappen, und laufen gerundet aus statt
+ * gerade abgeschnitten.
+ */
+const KNOCHEN_PROFIL: readonly (readonly [number, number])[] = [
+  [-0.1, 0.55], [-0.06, 1.15], [0.03, 1.8], [0.15, 1.05], [0.5, 0.9], [0.85, 1.05], [0.97, 1.8], [1.06, 1.15], [1.1, 0.55],
+];
+/** Bis hierher (Anteil der Länge) reicht der Gelenkkopf am oberen Ende eines Knochens. */
+const GELENKKOPF_BIS = 0.15;
+
+/**
+ * Gelenkkopf am oberen Ende des Skelett-Oberschenkels als Kapsel (vom überstehenden Ende bis hinter die Verdickung,
+ * mit etwas Rand): Die Papierfigur nimmt ihn in den Schnitt des oberen Beinteils auf, damit der Knochen dort nicht gerade
+ * abgeschnitten wird.
+ */
+export function skelettGelenkkopf(b: Bein, st: number): { a: Punkt; b: Punkt; ra: number; rb: number } {
+  const d = Math.max(0.5 * st, b.dicke);
+  const [o] = SKELETT_ABSCHNITTE;
+  const kopf = KNOCHEN_PROFIL.filter(([t]) => t <= GELENKKOPF_BIS);
+  const r = o!.r * d * Math.max(...kopf.map(([, f]) => f)) * 1.1 + st;
+  return { a: lerp(b[o!.von], b[o!.bis], kopf[0]![0]), b: lerp(b[o!.von], b[o!.bis], GELENKKOPF_BIS), ra: r, rb: r };
+}
+
+/**
+ * Skelettbein (Skelett-Teilesatz): je Abschnitt ein eigener Knochen mit verdickten Enden, der untere zuerst, der
+ * Oberschenkel obenauf. Ohne Kontaktschatten, Muskelprofil und weich ausgeblendeten Ansatz – das Skelett hat keinen
+ * Körper, in den das Bein übergehen könnte.
+ */
+function skelettBeinZeichnen(k: PlanTeileKontext, b: Bein, helligkeit: number, name: string): void {
+  const d = Math.max(0.5 * k.st, b.dicke);
+  const material = knochenMaterial(k, helligkeit);
+  k.neu(`${name}-zehen`, gliedNetz(k, [[...b.zehe, b.zehR * 0.9, 1, 1], [...b.fuss, b.zehR * 0.7, 1, 1]], 4, 1.0), material);
+  [...SKELETT_ABSCHNITTE].reverse().forEach((s, i) => {
+    k.neu(`${name}-knochen${i}`, knochenNetz(k, b[s.von], b[s.bis], s.r * d, KNOCHEN_PROFIL), material);
+  });
+  b.krallen.forEach((kr, j) => {
+    const basis = lerp(kr[0]!, kr[3] ?? kr[0]!, 0.5);
+    kralleZeichnen(k, basis, kr[2] ?? basis, helligkeit, `${name}-kralle${j}`);
+  });
+}
+
+/** Material aller Skelett-Knochen außerhalb von Rumpf und Kopf (Beine, Becken, Schulterblatt). */
+function knochenMaterial(k: PlanTeileKontext, helligkeit: number): Material {
+  return {
+    textur: 'glied', modus: 'normal', skelett: true, haut: k.farben.haut, hell: helligkeit, rundung: 0.15, schillern: k.farben.schillern,
+  };
+}
+
+/** Ein Skelett-Knochen von A nach B mit Profil [Anteil der Länge, Radius relativ zu `r`]. */
+function knochenNetz(k: PlanTeileKontext, A: Punkt, B: Punkt, r: number, profil: readonly (readonly [number, number])[]): Netz {
+  return gliedNetz(k, profil.map(([t, f]): Kontrollpunkt => [...lerp(A, B, t), r * f, 1, 1]), 5, 1.0);
+}
+
+// ---------------------------------------------------------------- Becken und Schulterblatt (Skelett)
+
+/**
+ * Querlage (q, 0 = Rücken) der Wirbelkörper im Skelett-Körperstreifen (`skelett-koerper`): Hier setzen Darmbein und
+ * Schulterblatt an der Wirbelsäule an.
+ */
+const SKELETT_WIRBEL_MITTE_Q = 0.24;
+
+/**
+ * Ein Knochen des Becken- oder Schultergürtels. Lage im Rahmen des Gelenks: Ursprung im Hüft- bzw. Schultergelenk
+ * (`Bein.anker`), x entlang des Leibes zum Kopf hin, y quer zur Wirbelsäule hinauf; Einheit ist der Abstand vom Gelenk
+ * zur Wirbelsäule (y = 1 liegt auf den Wirbelkörpern). So gehen die Knochen mit jeder Pose und jeder Statur mit.
+ */
+interface GuertelKnochen {
+  von: Punkt;
+  bis: Punkt;
+  /** Radius des Schafts relativ zur Beindicke. */
+  r: number;
+  /** Profil wie `KNOCHEN_PROFIL`: [Anteil der Länge, Radius relativ zum Schaft]. */
+  profil: readonly (readonly [number, number])[];
+}
+type Guertel = 'becken' | 'schulter';
+
+/** Becken (Darmbein-Schaufel an der Wirbelsäule, Sitzbein nach hinten) und Schulterblatt; gezeichnet in dieser Reihenfolge. */
+const SKELETT_GUERTEL = {
+  becken: [
+    // Darmbein-Schaufel: flache Platte längs der Wirbelsäule, vorn breit, hinten spitz zulaufend
+    { von: [-0.4, 0.92], bis: [0.95, 1.0], r: 0.34, profil: [[-0.06, 0.45], [0.05, 1.1], [0.3, 1.6], [0.6, 2.2], [0.85, 2.35], [0.97, 1.9], [1.04, 1.1], [1.07, 0.4]] },
+    // Sitzbein: vom Hüftgelenk nach hinten, mit Sitzbeinhöcker am Ende
+    { von: [0, 0], bis: [-0.8, -0.12], r: 0.3, profil: [[-0.06, 0.8], [0.05, 1.3], [0.3, 0.85], [0.75, 0.9], [0.95, 1.45], [1.05, 1.1], [1.1, 0.5]] },
+    // Darmbein-Hals: von der Hüftpfanne schräg nach vorn hinauf in die Schaufel
+    { von: [0, 0], bis: [0.3, 0.85], r: 0.36, profil: [[-0.08, 0.9], [0.06, 1.7], [0.3, 1.0], [0.7, 1.15], [1.0, 1.5], [1.08, 0.8]] },
+  ],
+  schulter: [
+    // Schulterblatt: Gelenkpfanne am Schultergelenk, schmaler Hals, breite Platte bis an die Wirbelsäule (oben nach hinten geneigt)
+    { von: [0, 0], bis: [-0.35, 0.95], r: 0.34, profil: [[-0.08, 0.9], [0.04, 1.6], [0.18, 0.85], [0.45, 1.7], [0.75, 2.6], [0.92, 2.8], [1.02, 2.2], [1.07, 1.0]] },
+  ],
+} as const satisfies Record<Guertel, readonly GuertelKnochen[]>;
+
+/**
+ * Becken (Hinterbein) bzw. Schulterblatt (Vorderbein) eines Skelettbeins: von der Wirbelsäule über dem Ansatz bis zum
+ * Gelenk, im Stil der Beinknochen. Wird vor dem Bein gezeichnet, damit der Gelenkkopf darüber liegt. Nur im Skelett.
+ */
+export function guertelZeichnen(k: PlanTeileKontext, b: Bein, helligkeit: number, name: string): void {
+  if (!k.skelett) return;
+  const K = k.geo.koerper;
+  const i = Math.max(0, Math.min(K.mitte.length - 1, b.ankerIndex));
+  const t = normiert(K.tang[i] ?? [1, 0]), n = K.norm[i] ?? [0, 1];
+  const rO = k.koerperRO[i] ?? 0, rU = k.koerperRU[i] ?? 0;
+  const wirbel = plus(K.mitte[i]!, mal(n, rO - (rO + rU) * SKELETT_WIRBEL_MITTE_Q));
+  const d = Math.max(0.5 * k.st, b.dicke);
+  // Abstand Gelenk – Wirbelsäule; liegt das Gelenk ungewöhnlich hoch, bleibt der Gürtel trotzdem sichtbar
+  const L = Math.max(d * 1.2, skalar(minus(wirbel, b.anker), n));
+  const welt = (p: Punkt): Punkt => plus(b.anker, plus(mal(t, p[0] * L), mal(n, p[1] * L)));
+  const material = knochenMaterial(k, helligkeit);
+  SKELETT_GUERTEL[b.vorne ? 'schulter' : 'becken'].forEach((kn, j) => {
+    k.neu(`${name}-knochen${j}`, knochenNetz(k, welt(kn.von), welt(kn.bis), kn.r * d, kn.profil), material);
+  });
+}
+
 export function beinZeichnen(k: PlanTeileKontext, b: Bein, helligkeit: number, name: string): void {
   const { a, geo, st, farben, schuppenG, neu } = k;
+  if (k.skelett) {
+    skelettBeinZeichnen(k, b, helligkeit, name);
+    return;
+  }
   const K = geo.koerper;
   const d = Math.max(0.5 * st, b.dicke);
   const n = K.norm[b.ankerIndex] ?? [0, 1];
@@ -228,15 +362,10 @@ export function beinZeichnen(k: PlanTeileKontext, b: Bein, helligkeit: number, n
   }
   // Ansatz weich in den Körper überblenden: Halbebene entlang der Körperachse
   const ebeneD = skalar(b.anker, n);
-  neu(name, gliedNetz(k, ctrl), k.skelett
-    ? {
-        textur: 'glied', modus: 'normal', skelett: true, haut: farben.haut, hell: helligkeit, rundung: 0.4,
-        schillern: farben.schillern, fadeEbene: [n[0], n[1], ebeneD - d * 0.9, ebeneD + d * 0.35],
-      }
-    : {
-        textur: 'glied', modus: 'glied', schuppen: schuppenG, haut: farben.haut, ...farben.muster, hell: helligkeit, rundung: 0.8,
-        schillern: farben.schillern, fadeEbene: [n[0], n[1], ebeneD - d * 0.9, ebeneD + d * 0.35],
-      });
+  neu(name, gliedNetz(k, ctrl), {
+    textur: 'glied', modus: 'glied', schuppen: schuppenG, haut: farben.haut, ...farben.muster, hell: helligkeit, rundung: 0.8,
+    schillern: farben.schillern, fadeEbene: [n[0], n[1], ebeneD - d * 0.9, ebeneD + d * 0.35],
+  });
   b.krallen.forEach((kr, j) => {
     const basis = lerp(kr[0]!, kr[3] ?? kr[0]!, 0.5);
     kralleZeichnen(k, basis, kr[2] ?? basis, helligkeit, `${name}-kralle${j}`);
@@ -339,6 +468,12 @@ export function fluegelZeichnen(k: PlanTeileKontext, f: Fluegel, helligkeit: num
 
 // ---------------------------------------------------------------- Hörner
 
+/**
+ * Strecke (in Hornradien), über die der Hornfuß einblendet. Kurz, damit das Horn satt auf gemalten Kammstacheln und
+ * Schuppen aufsitzt statt milchig durchzuscheinen; lang genug, dass am Fuß keine harte Kante steht.
+ */
+const HORN_FUSS_EINBLENDEN = 0.35;
+
 export function hornZeichnen(k: PlanTeileKontext, h: Horn, basisWelt: Punkt, helligkeit: number, name: string): void {
   const { farben, neu } = k;
   const versatz = minus(basisWelt, h.basis);
@@ -366,7 +501,7 @@ export function hornZeichnen(k: PlanTeileKontext, h: Horn, basisWelt: Punkt, hel
   const hAspekt = TEILE.horn.breite / TEILE.horn.hoehe;
   const du = klemme(((bogenH / (2 * r0)) / hAspekt) * 2.5, 0.25, 1);
   neu(name, seil(roe.mitte, roe.norm, r, r, { u: [1 - du, 1], flip: (roe.norm[0]?.[1] ?? 0) < 0, quer: 2 }), {
-    textur: 'horn', haut: farben.hornR, hell: helligkeit, fadeS: [0.0, 0.08], kontrast: 0.85,
+    textur: 'horn', haut: farben.hornR, hell: helligkeit, fadeS: [0, (HORN_FUSS_EINBLENDEN * r0) / bogenH], kontrast: 0.85,
   });
 }
 
@@ -375,13 +510,21 @@ export function hornZeichnen(k: PlanTeileKontext, h: Horn, basisWelt: Punkt, hel
 export function rueckenZeichnen(k: PlanTeileKontext): void {
   const { geo, st, farben, neu } = k;
   if (geo.ruecken.length === 0) return;
+  // Vor dem Kopf ist der Hals dünner gezeichnet als die Geometrie: Dort rückt der Kamm mit dem Rücken nach unten und wird
+  // im gleichen Maß kleiner, sonst schwebt er über dem Hals (Lindwurm, besonders deutlich bei Jungtieren).
+  const ruecken = geo.ruecken.map((r) => {
+    const f = k.halsVerjuengt[r.index] ?? 1;
+    if (f >= 1) return r;
+    const m = geo.koerper.mitte[r.index]!;
+    return { ...r, basis: plus(m, mal(minus(r.basis, m), f)), h: r.h * f };
+  });
   switch (geo.rueckenTyp) {
     case 'stacheln':
-      geo.ruecken.forEach((r, j) => stachelZeichnen(k, `stachel${j}`, minus(r.basis, mal(r.n, 3 * st)), r.n, r.h * 1.5, farben.stachelR));
+      ruecken.forEach((r, j) => stachelZeichnen(k, `stachel${j}`, minus(r.basis, mal(r.n, 3 * st)), r.n, r.h * 1.5, farben.stachelR));
       break;
     case 'platten': {
       const info = TEILE.platte;
-      geo.ruecken.forEach((r, j) => {
+      ruecken.forEach((r, j) => {
         const hoeheW = r.h * 1.7;
         const basis = minus(r.basis, mal(r.n, 2.5 * st));
         neu(`platte${j}`, sprite(basis, { ex: r.t, ey: r.n }, hoeheW * (info.breite / info.hoehe), hoeheW, info.meta.basis, 3), {
@@ -393,7 +536,7 @@ export function rueckenZeichnen(k: PlanTeileKontext): void {
     case 'maehne': {
       // Mähne: gemalte Locken, die vom Rücken nach hinten wehen (hinten zuerst, vordere liegen oben)
       const m = TEILE.maehne.meta;
-      geo.ruecken.forEach((r, j) => {
+      ruecken.forEach((r, j) => {
         const wurzel = minus(r.basis, mal(r.n, 2.5 * st));
         const lang = r.h * (2.1 + 0.25 * ((j * 5) % 3));
         const ende = plus(wurzel, plus(mal(r.t, -lang), mal(r.n, lang * 0.32)));

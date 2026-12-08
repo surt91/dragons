@@ -84,6 +84,8 @@ export interface KopfMeta {
   zaehne?: Ausschnitt;
   /** Barthaare sind gemalt – keine prozeduralen Barthaare. */
   barthaareGemalt?: boolean;
+  /** Wangenstacheln sind gemalt – keine prozeduralen Wangenstacheln. */
+  wangenStachelnGemalt?: boolean;
   /** Konvexe Hülle der deckenden Pixel (für Bodenberührung und Porträt-Ausschnitt). */
   kontur: readonly UV[];
 }

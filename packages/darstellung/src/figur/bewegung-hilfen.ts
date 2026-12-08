@@ -77,12 +77,19 @@ export function blinzeln(t: number): number {
  * unten, der Kopf dreht um den Anteil `gegen` zurück (0,4: Schnauze zum Boden; 0,9: Kopf bleibt fast waagrecht).
  */
 export function halsSenkung(f: Gliederfigur, basis: Stellung, ziel: number, gegen: number): number {
-  const mit = (w: number): Stellung => {
+  return schnauzeAufHoehe(f, ziel, (w) => {
     const p = mische(basis, basis, 0);
     halsBeugen(f, p, w);
     p.kopf = w * gegen;
     return p;
-  };
+  });
+}
+
+/**
+ * Winkel w, bei dem die Stellung `mit(w)` Schnauze und Unterkiefer auf die Höhe `ziel` senkt (Intervallschachtelung
+ * bis 150°). `mit` muss die Stellung so bauen, wie sie später gezeigt wird, sonst verfehlt der Winkel sein Ziel.
+ */
+export function schnauzeAufHoehe(f: Gliederfigur, ziel: number, mit: (w: number) => Stellung): number {
   // tiefster Punkt von Schnauze und (mit dem Kiefer der Stellung geöffnetem) Unterkiefer
   const hoehe = (w: number): number => {
     const l = loese(f, mit(w));

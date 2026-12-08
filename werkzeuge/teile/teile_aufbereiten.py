@@ -57,8 +57,10 @@ MANUELL: dict[str, dict] = {
     "kopf-kraeftig": {
         "verhaeltnis": 37 / 72, "schnauzeAb": 0.66,
         "auge": {"mitte": [0.605, 0.277], "radius": [0.045, 0.04]},
-        "hornBasis": {"nah": [0.42, 0.1], "fern": [0.5, 0.09]}, "kamm": [[0.3, 0.08], [0.08, 0.36]],
+        "hornBasis": {"nah": [0.42, 0.15], "fern": [0.5, 0.14]}, "kamm": [[0.3, 0.08], [0.08, 0.36]],
         "wange": [0.34, 0.62], "maul": [0.95, 0.55], "zaehne": [0.55, 0.44, 0.8, 0.56],
+        # gemalt: Wangenstacheln am Kiefergelenk → keine prozeduralen Wangenstacheln (standen als Horn zum Hals ab)
+        "wangenStachelnGemalt": True,
     },
     "kopf-schlank": {
         "verhaeltnis": 24 / 56, "schnauzeAb": 0.62,
@@ -69,7 +71,7 @@ MANUELL: dict[str, dict] = {
     "kopf-funke": {
         "verhaeltnis": 26 / 50, "schnauzeAb": 0.72,
         "auge": {"mitte": [0.642, 0.41], "radius": [0.09, 0.075]},
-        "hornBasis": {"nah": [0.47, 0.12], "fern": [0.55, 0.11]}, "kamm": [[0.42, 0.08], [0.18, 0.32]],
+        "hornBasis": {"nah": [0.47, 0.17], "fern": [0.55, 0.165]}, "kamm": [[0.42, 0.08], [0.18, 0.32]],
         "wange": [0.42, 0.6], "maul": [0.95, 0.6],
     },
     "kopf-wurm": {

@@ -13,7 +13,7 @@
  */
 import type { Bauplan } from '@drachen/kern';
 import type { Punkt } from '../geometrie/vektor.ts';
-import { ALLE_MORPHS, type Morphs, OHNE_MORPHS, TAU, beinLaenge, blinzeln, grad, halsAb, halsBeugen, halsSenkung, klemme, grabendeFuesse, schlaengeln, schwanzEnde, spitzeNach, weich } from './bewegung-hilfen.ts';
+import { ALLE_MORPHS, type Morphs, OHNE_MORPHS, TAU, beinLaenge, blinzeln, grad, halsAb, halsBeugen, klemme, schnauzeAufHoehe, grabendeFuesse, schlaengeln, schwanzEnde, spitzeNach, weich } from './bewegung-hilfen.ts';
 import { flammenUmrisse } from './flamme.ts';
 import type { Gliederfigur } from './gliederung.ts';
 import {
@@ -479,28 +479,37 @@ function verbeugenRumpf(f: Gliederfigur, p: Stellung, e: number): void {
 
 /** Anteil, um den sich der Kopf beim Verbeugen zurückdreht (die Schnauze zeigt schräg nach unten). */
 const VERBEUGEN_KOPF = 0.55;
-/** Halswinkel der Verbeugung: die Schnauze kommt bis eine halbe Kopfhöhe über den Boden (je Figur einmal gesucht). */
+/** Halswinkel der Verbeugung: Die Schnauze kommt bis eine halbe Kopfhöhe über den Boden (gesucht an genau der Endhaltung). */
 const VERBEUGUNG = new WeakMap<Gliederfigur, number>();
 function verbeugung(f: Gliederfigur): number {
   let w = VERBEUGUNG.get(f);
   if (w === undefined) {
     const basis = kampfstand(f, 0, OHNE_MORPHS);
-    verbeugenRumpf(f, basis, 1);
-    w = halsSenkung(f, basis, f.aussehen.kopfHoehe * 0.5, VERBEUGEN_KOPF);
+    w = schnauzeAufHoehe(f, f.aussehen.kopfHoehe * 0.5, (x) => {
+      const p = mische(basis, basis, 0);
+      verbeugen(f, p, x, 1);
+      return p;
+    });
     VERBEUGUNG.set(f, w);
   }
   return w;
 }
 
+/**
+ * Aus der Kampfhaltung `p` verbeugen, Anteil `e`: Der Hals beugt sich wie beim Fressen aus der Ruhelage um `w · e`
+ * (nur bis knapp über den Boden), der Kopf dreht anteilig zurück, dann senken sich Rumpf und Flügel.
+ */
+function verbeugen(f: Gliederfigur, p: Stellung, w: number, e: number): void {
+  const q = ruheStellung(f);
+  halsBeugen(f, q, w * e);
+  p.vorn = p.vorn.map((x, j) => x * (1 - e) + (q.vorn[j] ?? 0));
+  p.kopf = p.kopf * (1 - e) + w * e * VERBEUGEN_KOPF;
+  verbeugenRumpf(f, p, e);
+}
+
 function aufgeben(f: Gliederfigur, t: number, m: Morphs): Stellung {
   const p = kampfstand(f, t, m);
-  const e = weich(t / 1.3);
-  // Hals wie beim Fressen gebeugt, aber nur bis knapp über den Boden; dann Rumpf und Flügel
-  const q = ruheStellung(f), w = verbeugung(f) * e;
-  halsBeugen(f, q, w);
-  p.vorn = p.vorn.map((x, j) => x * (1 - e) + (q.vorn[j] ?? 0));
-  p.kopf = p.kopf * (1 - e) + w * VERBEUGEN_KOPF;
-  verbeugenRumpf(f, p, e);
+  verbeugen(f, p, verbeugung(f), weich(t / 1.3));
   if (t > 1.1) p.augenZu = 1;
   return p;
 }
@@ -519,26 +528,39 @@ function niedersinkenRumpf(f: Gliederfigur, p: Stellung, e: number): void {
 
 const NIEDERSINKEN_KOPF = 0.6;
 const NIEDERSINKEN = new WeakMap<Gliederfigur, number>();
+/** Halswinkel der K.-o.-Endhaltung: Die Schnauze ruht knapp über dem Boden (gesucht an genau dieser Endhaltung). */
 function niedersinkenWinkel(f: Gliederfigur): number {
   let w = NIEDERSINKEN.get(f);
   if (w === undefined) {
     const basis = kampfstand(f, 0, OHNE_MORPHS);
-    niedersinkenRumpf(f, basis, 1);
-    w = halsSenkung(f, basis, f.aussehen.kopfHoehe * 0.2, NIEDERSINKEN_KOPF);
+    w = schnauzeAufHoehe(f, f.aussehen.kopfHoehe * 0.2, (x) => {
+      const p = mische(basis, basis, 0);
+      niedersinken(f, p, x, 1);
+      return p;
+    });
     NIEDERSINKEN.set(f, w);
   }
   return w;
+}
+
+/**
+ * Aus der Kampfhaltung `p` zu Boden sinken, Anteil `e`: Die erhobene Kampfhaltung des Halses blendet aus, der Hals beugt
+ * sich aus der Ruhelage um `w · e`, der Kopf dreht anteilig zurück, der Rumpf sinkt (darauf wirkt der Vorderleib auch
+ * an den ersten Halsgliedern).
+ */
+function niedersinken(f: Gliederfigur, p: Stellung, w: number, e: number): void {
+  const q = ruheStellung(f);
+  halsBeugen(f, q, w * e);
+  p.vorn = p.vorn.map((x, j) => x * (1 - e) + (q.vorn[j] ?? 0));
+  p.kopf = p.kopf * (1 - e) + w * e * NIEDERSINKEN_KOPF;
+  niedersinkenRumpf(f, p, e);
 }
 
 /** K.-o.-Endhaltung: Der besiegte Drache sinkt erschöpft zu Boden und legt den Kopf ab (schließt sanft die Augen). */
 function niedergesunken(f: Gliederfigur, t: number, m: Morphs): Stellung {
   const p = kampfstand(f, t, m);
   const e = weich(t / 1.5);
-  const q = ruheStellung(f), w = niedersinkenWinkel(f) * e;
-  halsBeugen(f, q, w);
-  p.vorn = p.vorn.map((x, j) => x * (1 - e) + (q.vorn[j] ?? 0));
-  p.kopf = p.kopf * (1 - e) + w * NIEDERSINKEN_KOPF;
-  niedersinkenRumpf(f, p, e);
+  niedersinken(f, p, niedersinkenWinkel(f), e);
   p.atem *= 1 - 0.5 * e;
   p.augenZu = Math.max(p.augenZu, weich((t - 0.7) / 0.6));
   return p;

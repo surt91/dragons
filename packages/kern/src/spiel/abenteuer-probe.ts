@@ -208,7 +208,7 @@ function probenRennklasse(d: Drache, def: Extract<ProbenAufgabeDef, { disziplin:
  * Auftraggeber 2026-12-07, Muster des Bodenrennens nach ADR 0044): Auch im Flug zählt nur das Durchkommen in der Zeit;
  * die Ideallinie (Wegpunkte) bleibt für Thermik und Bezugsläufe.
  */
-function kurzeStrecke(seed: number, def: Extract<ProbenAufgabeDef, { disziplin: 'rennen' }>, rennklasse: Rennklasse): Strecke {
+export function kurzeStrecke(seed: number, def: Extract<ProbenAufgabeDef, { disziplin: 'rennen' }>, rennklasse: Rennklasse): Strecke {
   const voll = erzeugeStrecke(seed, def.strecke, PROBE.schrittmacher, rennklasse);
   const v = RENNLAUF.bezugsTempo;
   const laenge = Math.min(voll.laenge, v * def.dauer);
@@ -279,7 +279,7 @@ function disziplinProbe(stand: Spielstand, lage: ProbenLage, p: Extract<AusflugP
         masse: RENNKLASSEN[rennklasse].masseSchwelle,
       };
       const refBezug = bezugszeiten(strecke, fahrwerte(ref, rennwert(ref, def.strecke, rennklasse), rennklasse));
-      const schwelle = ergebnisBeiP('rennen', alsLeistung('rennen', refBezug), P_SAUBER);
+      const schwelle = ergebnisBeiP('rennen', alsLeistung('rennen', refBezug), P_SAUBER + def.schwellenZuschlag);
       const allein = ergebnisBeiP('rennen', alsLeistung('rennen', bezug), ASSISTENZ_P);
       return { ...gemeinsam, disziplin: 'rennen', strecke, fahrwerte: fw, bezug, schwelle, einschaetzung: einschaetzung('rennen', allein, schwelle) };
     }

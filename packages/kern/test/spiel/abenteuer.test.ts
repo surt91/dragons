@@ -14,6 +14,8 @@ import {
 } from '../../src/index.ts';
 import type { AusflugErgebnisDef, AusflugSzeneDef } from '../../src/spiel/daten/ausfluege.ts';
 import { vermerkeSzene } from '../../src/spiel/ausflug.ts';
+import { kurzeStrecke } from '../../src/spiel/abenteuer-probe.ts';
+import { ASSISTENZ_P, PROBEN_KULISSEN, P_SAUBER, RENNKLASSEN, type Rennklasse, type Rennwerte, alsLeistung, pAusErgebnis, rennlauf, rennwert } from '../../src/index.ts';
 import { alleErfuellt } from '../../src/spiel/voraussetzungen.ts';
 import { fuelleText } from '../../src/spiel/grundlagen.ts';
 import { aendereDrache, fuegeTierHinzu, leeresGestuet, reich } from './hilfen.ts';
@@ -631,6 +633,29 @@ describe('Proben in Szenen', () => {
     const w = fuegeTierHinzu(reich(leeresGestuet(2)), { art: 'wyvern', geschlecht: 'weiblich', entwicklung: 1 });
     const q = ausflugsProbe(inSzene(w.stand, w.id, 'krone-klamm'), 0)!;
     expect(q).toMatchObject({ kulisse: 'schlucht', strecke: { rennklasse: 'flug', tore: [] } });
+  });
+
+  it('Renn-Proben mit Schwellen-Zuschlag (P7): „mittel“ besteht meist, ein gleich starker Drache allein noch', () => {
+    // Drache gleich stark wie die Schwierigkeit, simulierter Pilot „mittel“ auf der kurzen Strecke der Probe, 40 Seeds.
+    const N = 40;
+    for (const [kulisse, k] of Object.entries(PROBEN_KULISSEN)) {
+      const def = k.aufgabe;
+      if (def.disziplin !== 'rennen') continue;
+      expect(P_SAUBER + def.schwellenZuschlag, kulisse).toBeLessThan(ASSISTENZ_P);
+      const klassen: readonly Rennklasse[] = def.rennklasse === 'nachDrache' ? ['flug', 'boden'] : [def.rennklasse];
+      for (const rennklasse of klassen) for (const sw of [36, 40]) {
+        const ref: Rennwerte = { geschwindigkeit: sw, wendigkeit: sw, ausdauer: sw, staerke: sw, panzerung: sw, masse: RENNKLASSEN[rennklasse].masseSchwelle };
+        const fw = rennlauf.fahrwerte(ref, rennwert(ref, def.strecke, rennklasse), rennklasse);
+        let bestanden = 0;
+        for (let seed = 1; seed <= N; seed++) {
+          const s = kurzeStrecke(seed * 7919, def, rennklasse);
+          const z = rennlauf.simuliere(s, fw, rennlauf.erzeugePilot('mittel', s, fw, seed));
+          if (pAusErgebnis('rennen', alsLeistung('rennen', rennlauf.bezugszeiten(s, fw)), rennlauf.rennzeit(z)) >= P_SAUBER + def.schwellenZuschlag) bestanden++;
+        }
+        expect(bestanden / N, `${kulisse} ${rennklasse} ${sw}`).toBeGreaterThanOrEqual(0.8);
+        expect(bestanden / N, `${kulisse} ${rennklasse} ${sw}`).toBeLessThanOrEqual(0.98);
+      }
+    }
   });
 });
 

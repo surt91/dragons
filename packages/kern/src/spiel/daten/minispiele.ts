@@ -650,6 +650,9 @@ export type ProbenAufgabeDef =
     /** Wer wie läuft: `nachDrache` – Flieger fliegen, die anderen laufen (`rennklasseVon`); eine Rennklasse gilt für alle
      *  Drachen (die Glocke trägt jeder zu Fuß durch die Nebelschlucht, P1). */
     readonly rennklasse: Rennklasse | 'nachDrache';
+    /** Zuschlag auf die Führungsgüte des Bezugslaufs, der die Schwelle setzt (`P_SAUBER` + Zuschlag), wie beim
+     *  Zielschießen (P7). Unter `ASSISTENZ_P − P_SAUBER` bleiben, sonst scheitert ein gleich starker Drache allein immer. */
+    readonly schwellenZuschlag: number;
   }
   | {
     readonly disziplin: 'zielschiessen'; readonly zielbahn: Zielbahn; readonly ziele: number;
@@ -677,7 +680,7 @@ export type ProbenDisziplin = ProbenAufgabeDef['disziplin'];
  * einen wilden Wyvern bzw. in der Gruft gegen Grauschwinge bestehen (K.-o.-Kampfprobe, ADR 0032, ADR 0036).
  */
 /** Eine Schlucht durchfliegen bzw. durchlaufen: dieselbe Aufgabe an mehreren Orten, je Ort mit eigener Kulisse (P2). */
-const SCHLUCHT_AUFGABE = { disziplin: 'rennen', strecke: 'bergpass', dauer: 14, rennklasse: 'nachDrache' } as const satisfies ProbenAufgabeDef;
+const SCHLUCHT_AUFGABE = { disziplin: 'rennen', strecke: 'bergpass', dauer: 14, rennklasse: 'nachDrache', schwellenZuschlag: 0.19 } as const satisfies ProbenAufgabeDef;
 
 /** Dornenranken wegbrennen: dieselbe Aufgabe vor dem Torbogen im Burgkeller und vor der Stammhöhlung der alten Eiche (P3). */
 const RANKEN_AUFGABE = {
@@ -685,13 +688,13 @@ const RANKEN_AUFGABE = {
 } as const satisfies ProbenAufgabeDef;
 
 /** Kurzer Flug übers Wasser: Brandung (Netzdieb) und Hafenausfahrt von Salzhafen (Drachenpost). */
-const BRANDUNG_AUFGABE = { disziplin: 'rennen', strecke: 'sprint', dauer: 12, rennklasse: 'nachDrache' } as const satisfies ProbenAufgabeDef;
+const BRANDUNG_AUFGABE = { disziplin: 'rennen', strecke: 'sprint', dauer: 12, rennklasse: 'nachDrache', schwellenZuschlag: 0.18 } as const satisfies ProbenAufgabeDef;
 
 export const PROBEN_KULISSEN = {
   schlucht: { name: 'Durch die Schlucht', aufgabe: SCHLUCHT_AUFGABE, versuchsErleichterung: true },
   kristallspalte: { name: 'Durch die Kristallspalte', aufgabe: SCHLUCHT_AUFGABE, versuchsErleichterung: true },
   windscharte: { name: 'Durch die Windscharte', aufgabe: SCHLUCHT_AUFGABE, versuchsErleichterung: true },
-  nebelschlucht: { name: 'Durch die Nebelschlucht', aufgabe: { disziplin: 'rennen', strecke: 'langstrecke', dauer: 14, rennklasse: 'boden' }, versuchsErleichterung: true },
+  nebelschlucht: { name: 'Durch die Nebelschlucht', aufgabe: { disziplin: 'rennen', strecke: 'langstrecke', dauer: 14, rennklasse: 'boden', schwellenZuschlag: 0.18 }, versuchsErleichterung: true },
   ranken: { name: 'Ranken wegbrennen', aufgabe: RANKEN_AUFGABE, versuchsErleichterung: true },
   eiche: { name: 'Die Höhlung freibrennen', aufgabe: RANKEN_AUFGABE, versuchsErleichterung: true },
   laterne: { name: 'Die Laternen entzünden', aufgabe: { disziplin: 'zielschiessen', zielbahn: 'weite', ziele: 3, stellung: 'haengend', windstill: true, wertung: { mass: 'ziele', schuesse: 4, ringZuschlag: 0 } }, versuchsErleichterung: true },

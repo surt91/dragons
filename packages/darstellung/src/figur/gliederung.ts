@@ -24,7 +24,7 @@ import { type KieferLage, STUECKE, stueckeInRuhe } from '../webgl/kiefer.ts';
 import { type BandAnker, bandAnker } from './baender.ts';
 import type { BandOrt } from './kampf-namen.ts';
 import { netzGrenzen } from '../webgl/netz.ts';
-import { type Befehl, type Zeichenplan, zeichenplan } from '../webgl/plan.ts';
+import { type Befehl, RIPPEN_BEFEHL, type Zeichenplan, zeichenplan } from '../webgl/plan.ts';
 import { skelettGelenkkopf } from '../webgl/plan-teile.ts';
 
 /** Rand um den Drachen in Welt-Einheiten (Platz für die Schnittformen). */
@@ -270,6 +270,11 @@ export function gliederfigur(a: Aussehen, optionen: GliederOptionen = {}): Glied
     return zahl.schwanz + zahl.rumpf - 1;
   };
   const leibEbene = ebene('leib', befehle.filter((b) => istLeib(b.name)));
+  // Hals- und Schwanzteile ohne den Brustkorb des Skeletts: Ihre Laschen reichen in den Rumpf, und gedreht stünden dort
+  // sonst Rippen als helle Sicheln neben dem Rumpf
+  const leibOhneRippen = befehle.some((b) => b.name === RIPPEN_BEFEHL)
+    ? ebene('leib-ohne-rippen', befehle.filter((b) => istLeib(b.name) && b.name !== RIPPEN_BEFEHL))
+    : leibEbene;
   /** Index, der vom Gelenk i aus um etwa einen halben Leibdurchmesser weiter liegt (Lasche). */
   const lasche = (i: number, richtung: 1 | -1): number => {
     const ziel = (rO[i]! + rU[i]!) * 0.45;
@@ -294,7 +299,8 @@ export function gliederfigur(a: Aussehen, optionen: GliederOptionen = {}): Glied
     const formen: Form[] = [vieleck(rand)];
     if (erstes) formen.push(kreis(K.mitte[0]!, rO[0]! * 1.6 + 2 * st));
     if (letztes) formen.push(kreis(K.mitte[n - 1]!, rO[n - 1]! * 1.2));
-    leib.push(neu(`leib${k}`, 'leib', false, leibEbene, formen, K.mitte[i0]!, 0));
+    const imRumpf = k >= zahl.schwanz && k < zahl.schwanz + zahl.rumpf;
+    leib.push(neu(`leib${k}`, 'leib', false, imRumpf ? leibEbene : leibOhneRippen, formen, K.mitte[i0]!, 0));
   }
   // Wurzel: das Rumpfstück in der Mitte zwischen Hüfte und Schulter
   const iMitte = Math.round((iH + iS) / 2);

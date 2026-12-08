@@ -243,6 +243,9 @@ function koerperRadien(
  */
 const SKELETT_WIRBEL_Q = [0.39, 0.33] as const;
 
+/** Name des Brustkorb-Befehls im Skelett: Die Gliederfigur gibt ihn nur den Rumpfteilen mit. */
+export const RIPPEN_BEFEHL = 'koerper-rippen';
+
 function planAus(a: Aussehen, geo: Geometrie, kieferWinkel?: number, skelett = false): Zeichenplan {
   const st = geo.statur;
   const befehle: Befehl[] = [];
@@ -328,7 +331,9 @@ function planAus(a: Aussehen, geo: Geometrie, kieferWinkel?: number, skelett = f
     neu('koerper', koerperNetz, { ...sk, fadeQ: SKELETT_WIRBEL_Q });
     const s = (i: number): number => (koerperBogen[i] ?? 0) / koerperLaenge;
     const rand = 0.025;
-    neu('koerper-rippen', koerperNetz, { ...sk, fadeS: [s(geo.index.huefte) - rand, s(geo.index.huefte) + rand], fadeEnde: [s(geo.index.schulter) - rand, s(geo.index.schulter) + rand] });
+    // Die Rippen blenden ganz innerhalb von Hüfte bis Schulter ein und aus: Dahinter kippt der Streifen in Hals und
+    // Schwanz, und eine halb ausgeblendete Rippe stünde dort als helle Sichel neben dem Bein.
+    neu(RIPPEN_BEFEHL, koerperNetz, { ...sk, fadeS: [s(geo.index.huefte), s(geo.index.huefte) + 2 * rand], fadeEnde: [s(geo.index.schulter) - 2 * rand, s(geo.index.schulter)] });
   } else {
     neu('koerper', koerperNetz, koerperMaterial);
   }

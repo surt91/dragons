@@ -55,7 +55,8 @@ export interface Glied {
 
 export interface BeinGlieder {
   bein: Bein;
-  /** Teile-Indizes: Oberschenkel, Unterschenkel, Fuß. */
+  /** Teile-Indizes: Becken bzw. Schulterblatt (nur Skelett, sonst −1; fest am Leibteil), Oberschenkel, Unterschenkel, Fuß. */
+  guertel: number;
   oben: number;
   unten: number;
   fuss: number;
@@ -363,7 +364,12 @@ export function gliederfigur(a: Aussehen, optionen: GliederOptionen = {}): Glied
       ...b.krallen.map((k) => vieleck(k, 2.2 * st)),
     ];
     const fuss = neu(`bein-${seite}${i}-fuss`, 'bein', b.fern, eb, fussFormen, b.knoechel, Math.max(1.1 * st, d * 0.13));
-    beine.push({ bein: b, oben, unten, fuss, eltern: leibTeilVon(b.ankerIndex) });
+    // Becken bzw. Schulterblatt (Skelett) ganz als ein Teil, das mit seinem Leibteil geht
+    const guertelBefehle = befehle.filter((x) => x.name.startsWith(`guertel-${seite}${i}-`));
+    const guertel = befehlsGrenzen(guertelBefehle)
+      ? neu(`guertel-${seite}${i}`, 'bein', b.fern, ebene(`guertel-${seite}${i}`, guertelBefehle), null, b.anker, 0)
+      : -1;
+    beine.push({ bein: b, guertel, oben, unten, fuss, eltern: leibTeilVon(b.ankerIndex) });
   };
 
   // ---------------------------------------------------------------- Flügel
@@ -408,11 +414,15 @@ export function gliederfigur(a: Aussehen, optionen: GliederOptionen = {}): Glied
   const reihenfolge: number[] = [];
   const fluegelTeile = (r: FluegelGlieder[]): void => r.forEach((f) => { reihenfolge.push(f.innen); if (f.hand >= 0) reihenfolge.push(f.hand); });
   fluegelTeile(fluegel.filter((f) => f.fluegel.fern));
-  beine.filter((b) => b.bein.fern).forEach((b) => reihenfolge.push(b.oben, b.unten, b.fuss));
+  const beinTeile = (b: BeinGlieder): void => {
+    if (b.guertel >= 0) reihenfolge.push(b.guertel);
+    reihenfolge.push(b.oben, b.unten, b.fuss);
+  };
+  beine.filter((b) => b.bein.fern).forEach(beinTeile);
   anhang.forEach((x) => reihenfolge.push(x.teil));
   if (spitze >= 0) reihenfolge.push(spitze);
   reihenfolge.push(...leib);
-  beine.filter((b) => !b.bein.fern).forEach((b) => reihenfolge.push(b.oben, b.unten, b.fuss));
+  beine.filter((b) => !b.bein.fern).forEach(beinTeile);
   reihenfolge.push(kopf);
   fluegelTeile(fluegel.filter((f) => !f.fluegel.fern));
 

@@ -27,7 +27,7 @@ import {
 } from './kiefer.ts';
 import { gitter, type Netz, netzGrenzen, seil } from './netz.ts';
 import {
-  type PlanTeileKontext, barthaareZeichnen, beinZeichnen, bodenschattenZeichnen, farbRampen, fluegelZeichnen, hornZeichnen,
+  type PlanTeileKontext, barthaareZeichnen, beinZeichnen, bodenschattenZeichnen, farbRampen, fluegelZeichnen, guertelZeichnen, hornZeichnen,
   portraetGrenzen, rueckenZeichnen, spitzeZeichnen, stachelZeichnen,
 } from './plan-teile.ts';
 
@@ -298,7 +298,10 @@ function planAus(a: Aussehen, geo: Geometrie, kieferWinkel?: number, skelett = f
   // --- 1. ferne Seite
   for (const f of alleFluegel(geo).filter((x) => x.fern)) fluegelZeichnen(kontext, f, FERN, fluegelName(f));
   hornZeichnen(kontext, geo.hoerner.fern, kopf.welt(kopf.meta.hornBasis.fern), FERN, 'horn-fern');
-  geo.beine.fern.forEach((b, i) => beinZeichnen(kontext, b, FERN, `bein-fern${i}`));
+  geo.beine.fern.forEach((b, i) => {
+    guertelZeichnen(kontext, b, FERN, `guertel-fern${i}`);
+    beinZeichnen(kontext, b, FERN, `bein-fern${i}`);
+  });
 
   // --- 2. Rückenkamm und Schwanzspitze (hinter dem Körper)
   rueckenZeichnen(kontext);
@@ -348,7 +351,10 @@ function planAus(a: Aussehen, geo: Geometrie, kieferWinkel?: number, skelett = f
   }
 
   // --- 4. nahe Beine
-  geo.beine.nah.forEach((b, i) => beinZeichnen(kontext, b, 1, `bein-nah${i}`));
+  geo.beine.nah.forEach((b, i) => {
+    guertelZeichnen(kontext, b, 1, `guertel-nah${i}`);
+    beinZeichnen(kontext, b, 1, `bein-nah${i}`);
+  });
 
   // --- 5. Kammstacheln (hinter dem Kopf), Kopf, Wangenstacheln, Barthaare, nahes Horn
   {

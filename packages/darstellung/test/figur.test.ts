@@ -136,6 +136,22 @@ describe('Gliederfigur – Aufbau', () => {
     expect(rumpf(figur('himmelsdrache'))).toBeGreaterThan(1);
   });
 
+  it('Skelett: Becken und Schulterblatt sitzen fest am Rumpf, unter dem Bein, die Rippen nur im Rumpf', () => {
+    const f = gliederfigur(REFERENZ_AUSSEHEN.glutdrache, { skelett: true });
+    expect(f.beine.length).toBeGreaterThan(0);
+    for (const b of f.beine) {
+      expect(b.guertel, f.teile[b.oben]!.name).toBeGreaterThanOrEqual(0);
+      expect(f.reihenfolge.indexOf(b.guertel)).toBeLessThan(f.reihenfolge.indexOf(b.oben));
+      expect(f.ebenen[f.teile[b.guertel]!.ebene]!.length).toBeGreaterThan(0);
+    }
+    const l = loese(f, stellung(f, 'gehen', 0.4));
+    for (const b of f.beine) expect(l.lage[b.guertel]).toEqual(l.lage[f.leib[b.eltern]!]);
+    const mitRippen = f.leib.filter((t) => f.ebenen[f.teile[t]!.ebene]!.some((x) => x.name === 'koerper-rippen'));
+    expect(mitRippen).toEqual(f.leib.slice(f.schwanzTeile, f.leib.length - f.halsTeile));
+    // ohne Skelett kein Gürtel
+    expect(figur('glutdrache').beine.every((b) => b.guertel === -1)).toBe(true);
+  });
+
   it('Optionen: Zahl der Schwanz- und Halsglieder', () => {
     const f = gliederfigur(REFERENZ_AUSSEHEN.glutdrache, { schwanzTeile: 4, halsTeile: 3 });
     expect(f.schwanzTeile).toBe(4);

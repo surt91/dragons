@@ -218,19 +218,87 @@ export function skelettGelenkkopf(b: Bein, st: number): { a: Punkt; b: Punkt; ra
  * Körper, in den das Bein übergehen könnte.
  */
 function skelettBeinZeichnen(k: PlanTeileKontext, b: Bein, helligkeit: number, name: string): void {
-  const { st, farben, neu } = k;
-  const d = Math.max(0.5 * st, b.dicke);
-  const material: Material = {
-    textur: 'glied', modus: 'normal', skelett: true, haut: farben.haut, hell: helligkeit, rundung: 0.15, schillern: farben.schillern,
-  };
-  neu(`${name}-zehen`, gliedNetz(k, [[...b.zehe, b.zehR * 0.9, 1, 1], [...b.fuss, b.zehR * 0.7, 1, 1]], 4, 1.0), material);
+  const d = Math.max(0.5 * k.st, b.dicke);
+  const material = knochenMaterial(k, helligkeit);
+  k.neu(`${name}-zehen`, gliedNetz(k, [[...b.zehe, b.zehR * 0.9, 1, 1], [...b.fuss, b.zehR * 0.7, 1, 1]], 4, 1.0), material);
   [...SKELETT_ABSCHNITTE].reverse().forEach((s, i) => {
-    const A = b[s.von], B = b[s.bis];
-    neu(`${name}-knochen${i}`, gliedNetz(k, KNOCHEN_PROFIL.map(([t, f]): Kontrollpunkt => [...lerp(A, B, t), s.r * d * f, 1, 1]), 5, 1.0), material);
+    k.neu(`${name}-knochen${i}`, knochenNetz(k, b[s.von], b[s.bis], s.r * d, KNOCHEN_PROFIL), material);
   });
   b.krallen.forEach((kr, j) => {
     const basis = lerp(kr[0]!, kr[3] ?? kr[0]!, 0.5);
     kralleZeichnen(k, basis, kr[2] ?? basis, helligkeit, `${name}-kralle${j}`);
+  });
+}
+
+/** Material aller Skelett-Knochen außerhalb von Rumpf und Kopf (Beine, Becken, Schulterblatt). */
+function knochenMaterial(k: PlanTeileKontext, helligkeit: number): Material {
+  return {
+    textur: 'glied', modus: 'normal', skelett: true, haut: k.farben.haut, hell: helligkeit, rundung: 0.15, schillern: k.farben.schillern,
+  };
+}
+
+/** Ein Skelett-Knochen von A nach B mit Profil [Anteil der Länge, Radius relativ zu `r`]. */
+function knochenNetz(k: PlanTeileKontext, A: Punkt, B: Punkt, r: number, profil: readonly (readonly [number, number])[]): Netz {
+  return gliedNetz(k, profil.map(([t, f]): Kontrollpunkt => [...lerp(A, B, t), r * f, 1, 1]), 5, 1.0);
+}
+
+// ---------------------------------------------------------------- Becken und Schulterblatt (Skelett)
+
+/**
+ * Querlage (q, 0 = Rücken) der Wirbelkörper im Skelett-Körperstreifen (`skelett-koerper`): Hier setzen Darmbein und
+ * Schulterblatt an der Wirbelsäule an.
+ */
+const SKELETT_WIRBEL_MITTE_Q = 0.24;
+
+/**
+ * Ein Knochen des Becken- oder Schultergürtels. Lage im Rahmen des Gelenks: Ursprung im Hüft- bzw. Schultergelenk
+ * (`Bein.anker`), x entlang des Leibes zum Kopf hin, y quer zur Wirbelsäule hinauf; Einheit ist der Abstand vom Gelenk
+ * zur Wirbelsäule (y = 1 liegt auf den Wirbelkörpern). So gehen die Knochen mit jeder Pose und jeder Statur mit.
+ */
+interface GuertelKnochen {
+  von: Punkt;
+  bis: Punkt;
+  /** Radius des Schafts relativ zur Beindicke. */
+  r: number;
+  /** Profil wie `KNOCHEN_PROFIL`: [Anteil der Länge, Radius relativ zum Schaft]. */
+  profil: readonly (readonly [number, number])[];
+}
+type Guertel = 'becken' | 'schulter';
+
+/** Becken (Darmbein-Schaufel an der Wirbelsäule, Sitzbein nach hinten) und Schulterblatt; gezeichnet in dieser Reihenfolge. */
+const SKELETT_GUERTEL = {
+  becken: [
+    // Darmbein-Schaufel: flache Platte längs der Wirbelsäule, vorn breit, hinten spitz zulaufend
+    { von: [-0.4, 0.92], bis: [0.95, 1.0], r: 0.34, profil: [[-0.06, 0.45], [0.05, 1.1], [0.3, 1.6], [0.6, 2.2], [0.85, 2.35], [0.97, 1.9], [1.04, 1.1], [1.07, 0.4]] },
+    // Sitzbein: vom Hüftgelenk nach hinten, mit Sitzbeinhöcker am Ende
+    { von: [0, 0], bis: [-0.8, -0.12], r: 0.3, profil: [[-0.06, 0.8], [0.05, 1.3], [0.3, 0.85], [0.75, 0.9], [0.95, 1.45], [1.05, 1.1], [1.1, 0.5]] },
+    // Darmbein-Hals: von der Hüftpfanne schräg nach vorn hinauf in die Schaufel
+    { von: [0, 0], bis: [0.3, 0.85], r: 0.36, profil: [[-0.08, 0.9], [0.06, 1.7], [0.3, 1.0], [0.7, 1.15], [1.0, 1.5], [1.08, 0.8]] },
+  ],
+  schulter: [
+    // Schulterblatt: Gelenkpfanne am Schultergelenk, schmaler Hals, breite Platte bis an die Wirbelsäule (oben nach hinten geneigt)
+    { von: [0, 0], bis: [-0.35, 0.95], r: 0.34, profil: [[-0.08, 0.9], [0.04, 1.6], [0.18, 0.85], [0.45, 1.7], [0.75, 2.6], [0.92, 2.8], [1.02, 2.2], [1.07, 1.0]] },
+  ],
+} as const satisfies Record<Guertel, readonly GuertelKnochen[]>;
+
+/**
+ * Becken (Hinterbein) bzw. Schulterblatt (Vorderbein) eines Skelettbeins: von der Wirbelsäule über dem Ansatz bis zum
+ * Gelenk, im Stil der Beinknochen. Wird vor dem Bein gezeichnet, damit der Gelenkkopf darüber liegt. Nur im Skelett.
+ */
+export function guertelZeichnen(k: PlanTeileKontext, b: Bein, helligkeit: number, name: string): void {
+  if (!k.skelett) return;
+  const K = k.geo.koerper;
+  const i = Math.max(0, Math.min(K.mitte.length - 1, b.ankerIndex));
+  const t = normiert(K.tang[i] ?? [1, 0]), n = K.norm[i] ?? [0, 1];
+  const rO = k.koerperRO[i] ?? 0, rU = k.koerperRU[i] ?? 0;
+  const wirbel = plus(K.mitte[i]!, mal(n, rO - (rO + rU) * SKELETT_WIRBEL_MITTE_Q));
+  const d = Math.max(0.5 * k.st, b.dicke);
+  // Abstand Gelenk – Wirbelsäule; liegt das Gelenk ungewöhnlich hoch, bleibt der Gürtel trotzdem sichtbar
+  const L = Math.max(d * 1.2, skalar(minus(wirbel, b.anker), n));
+  const welt = (p: Punkt): Punkt => plus(b.anker, plus(mal(t, p[0] * L), mal(n, p[1] * L)));
+  const material = knochenMaterial(k, helligkeit);
+  SKELETT_GUERTEL[b.vorne ? 'schulter' : 'becken'].forEach((kn, j) => {
+    k.neu(`${name}-knochen${j}`, knochenNetz(k, welt(kn.von), welt(kn.bis), kn.r * d, kn.profil), material);
   });
 }
 

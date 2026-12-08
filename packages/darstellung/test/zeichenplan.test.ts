@@ -42,6 +42,21 @@ describe('Zeichenplan', () => {
     expect(b.maxY - b.minY).toBeGreaterThan(40);
   });
 
+  it.each(POSEN)('Skelett %s: Becken bzw. Schulterblatt je Bein, gültig und vor dem Bein gezeichnet', (pose) => {
+    const plan = zeichenplan(REFERENZ_AUSSEHEN.glutdrache, { pose, skelett: true });
+    pruefePlan(plan);
+    const namen = plan.befehle.map((b) => b.name);
+    const beine = [...new Set(namen.filter((n) => /^bein-(nah|fern)\d+-knochen/.test(n)).map((n) => n.split('-knochen')[0]!))];
+    expect(beine.length).toBeGreaterThan(0);
+    for (const bein of beine) {
+      const guertel = bein.replace('bein-', 'guertel-');
+      const erster = namen.findIndex((n) => n.startsWith(`${guertel}-`));
+      expect(erster, guertel).toBeGreaterThanOrEqual(0);
+      expect(erster).toBeLessThan(namen.findIndex((n) => n.startsWith(`${bein}-`)));
+    }
+    expect(zeichenplan(REFERENZ_AUSSEHEN.glutdrache, { pose }).befehle.some((b) => b.name.startsWith('guertel-'))).toBe(false);
+  });
+
   it('ist deterministisch', () => {
     for (const art of ARTEN) expect(zeichenplan(REFERENZ_AUSSEHEN[art])).toEqual(zeichenplan(structuredClone(REFERENZ_AUSSEHEN[art])));
   });

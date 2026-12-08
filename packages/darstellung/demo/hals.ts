@@ -6,13 +6,14 @@
  * `?hinten=1` – statt der festen Fälle alle Arten in allen Posen, in denen der Hals von hinten an den Kopf kommt.
  * `?wurm=1` – der Lindwurm in allen Posen, Jungtier und Schlüpfling schlafend.
  * `?bogen=lindwurm` – Schlafposen des Lindwurms im Vergleich (siehe LW_VARIANTEN).
- * `?bogen=beine` – Beine der Grauschwinge (Skelett) in allen Posen und im Kampf, Glutdrache als Gegenprobe; das
- *   Halle-Skelett als Referenz in der ersten Zeile (`?halle=0` lässt es weg).
+ * `?bogen=beine` – Beine samt Becken und Schulterblatt der Grauschwinge (Skelett) in allen Posen, im Kampf und als
+ *   Gliederfigur, Glutdrache als Gegenprobe; das Halle-Skelett als Referenz in der ersten Zeile (`?halle=0` lässt es weg,
+ *   `?breite=` setzt die Bildbreite).
  * Wenn alles gezeichnet ist, steht `data-fertig="1"` am <body>.
  */
 import { type Aussehen, type Pose, REFERENZ_AUSSEHEN } from '@drachen/kern';
 import {
-  DrachenRenderer, SCHATTEN_LEICHT, bauen, figurGrenzen, kampfStellung, loese, papierfigur, skaliert, weltAbbildung, zeichneFigur,
+  DrachenRenderer, type Figurhaltung, type Gliederfigur, SCHATTEN_LEICHT, type Stellung, bauen, stellung, figurGrenzen, kampfStellung, loese, papierfigur, skaliert, weltAbbildung, zeichneFigur,
 } from '../src/index.ts';
 import { auf, mal } from '../src/figur/matrix.ts';
 import { SKELETT_DATEIEN } from '../src/teile/skelett.ts';
@@ -201,8 +202,15 @@ function ausschnitt(c: CanvasImageSource & { width: number; height: number }, q:
 
 /** Ganze Kampffigur in einer Bewegung zum Zeitpunkt `t` (Sekunden), auf weißem Papier. */
 function kampfBild(r: DrachenRenderer, aussehen: Aussehen, skelett: boolean, bewegung: KampfBewegung, t: number): HTMLCanvasElement {
-  const fig = papierfigur(r, aussehen, { aufloesung: 2.4 * D, skelett });
-  const l = loese(fig.glieder, kampfStellung(fig.glieder, bewegung, t));
+  return figurBild(r, aussehen, skelett, (g) => kampfStellung(g, bewegung, t));
+}
+
+/** Ganze Gliederfigur in der Stellung `stellungVon(figur)`, auf weißem Papier. */
+function figurBild(
+  r: DrachenRenderer, aussehen: Aussehen, skelett: boolean, stellungVon: (g: Gliederfigur) => Stellung, haltung: Figurhaltung = 'stehend',
+): HTMLCanvasElement {
+  const fig = papierfigur(r, aussehen, { aufloesung: 2.4 * D, skelett, haltung });
+  const l = loese(fig.glieder, stellungVon(fig.glieder));
   const gr = figurGrenzen(fig, [l]);
   const B = 560 * D, H = 360 * D;
   const m = Math.min((B - 20) / (gr.maxX - gr.minX), (H - 20) / (gr.maxY - Math.min(0, gr.minY)));
@@ -238,9 +246,18 @@ const BEIN_ZEILEN: readonly BeinZeile[] = [
   { name: 'Kampf: getroffen', bild: (r) => kampfBild(r, G, true, 'getroffen', KAMPF_BEWEGUNG.getroffen.hoehepunkt), beine: KAMPF_BEINE },
   { name: 'Grauschwinge liegend', bild: (r) => standBild(r, G, true, 'liegend'), beine: [0.2, 0.5, 0.9, 1] },
   { name: 'Grauschwinge schlafend', bild: (r) => standBild(r, G, true, 'schlafend'), beine: [0.2, 0.5, 0.9, 1] },
+  { name: 'Grauschwinge fressend', bild: (r) => standBild(r, G, true, 'fressend'), beine: [0.3, 0.3, 0.9, 1] },
+  { name: 'Grauschwinge fliegend', bild: (r) => standBild(r, G, true, 'fliegend'), beine: [0.2, 0.3, 0.8, 0.9] },
+  { name: 'Gliederfigur: Gehen', bild: (r) => figurBild(r, G, true, (g) => stellung(g, 'gehen', 0.5)), beine: [0.3, 0.45, 0.95, 1] },
+  { name: 'Gliederfigur: Fressen', bild: (r) => figurBild(r, G, true, (g) => stellung(g, 'fressen', 3)), beine: [0.3, 0.3, 0.9, 1] },
+  { name: 'Gliederfigur: Liegen', bild: (r) => figurBild(r, G, true, (g) => stellung(g, 'liegen', 1)), beine: [0.2, 0.5, 0.9, 1] },
+  { name: 'Gliederfigur: Fliegen', bild: (r) => figurBild(r, G, true, (g) => stellung(g, 'fliegen', 1), 'fliegend'), beine: [0.2, 0.3, 0.8, 0.9] },
   { name: 'Glutdrache stehend (Gegenprobe)', bild: (r) => standBild(r, R.glutdrache, false, 'stehend'), beine: [0.38, 0.5, 0.92, 1] },
   { name: 'Glutdrache Kampf (Gegenprobe)', bild: (r) => kampfBild(r, R.glutdrache, false, 'kampfstand', 0), beine: KAMPF_BEINE },
 ];
+
+/** `?breite=` – Breite der Bilder im Beinbogen (px). */
+const BREITE = Number(param.get('breite') ?? 300);
 
 async function beinBogen(r: DrachenRenderer): Promise<void> {
   const tab = document.getElementById('bogen')!;
@@ -263,7 +280,7 @@ async function beinBogen(r: DrachenRenderer): Promise<void> {
     const tr = document.createElement('tr');
     zelle(tr, [z.name], 'fall');
     const c = z.bild(r);
-    zelle(tr, [ausschnitt(c, [0, 0, 1, 1], 300), ausschnitt(c, z.beine, 300)]);
+    zelle(tr, [ausschnitt(c, [0, 0, 1, 1], BREITE), ausschnitt(c, z.beine, BREITE)]);
     if (mitHalle) zelle(tr, i === 0 ? [ausschnitt(halle, [0.28, 0.2, 0.78, 0.72], 300), ausschnitt(halle, [0.33, 0.45, 0.66, 0.72], 300)] : []);
     tab.append(tr);
   });

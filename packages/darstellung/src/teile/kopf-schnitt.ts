@@ -10,34 +10,74 @@
  * außerhalb des Bildumrisses. Der Hals ist in den Bildern nicht vom Kopf getrennt gemalt (gleiche Schuppen, keine
  * Kante), darum ist die Grenze eine gezeichnete Entscheidung und kein Messwert aus der Deckung.
  *
- * Form: offener Linienzug von links bzw. oben nach rechts. Die behaltene Fläche schließt rechts oberhalb an
- * (siehe `schnittFlaeche`).
+ * Form der Linie: offener Linienzug von links bzw. oben nach rechts, endet unter dem Kiefer. Die behaltene Fläche
+ * schließt rechts oberhalb an (siehe `schnittFlaeche`).
  */
 import type { KopfName, UV } from './manifest.ts';
 
 export type Schnittlinie = readonly UV[];
 
+export interface KopfSchnitt {
+  /** Schnittlinie vom Hinterhaupt zur Kehle. */
+  linie: Schnittlinie;
+  /** Bildpunkt, an dem die Halsachse unter dem Kopf ankommt (Gelenk des Kopfes). */
+  anker: UV;
+  /** Bis zu dieser Spalte (u) läuft der Hals unter dem Kopf weiter; dort liegt sein Ende verdeckt unter dem Kiefer. */
+  halsBis: number;
+}
+
 export const KOPF_SCHNITT = {
   // Wange und Kieferwinkel reichen bis v ≈ 0,68 (hinter den Wangenstacheln) und bis v ≈ 0,73 unter dem Kinn.
-  'kopf-kraeftig': [[0, 0.56], [0.15, 0.6], [0.27, 0.64], [0.33, 0.68], [0.42, 0.715], [0.5, 0.735], [0.57, 0.73], [0.65, 0.72]],
-  'kopf-schlank': [[0, 0.52], [0.1, 0.55], [0.2, 0.62], [0.28, 0.665], [0.34, 0.69], [0.4, 0.7], [0.5, 0.7]],
+  'kopf-kraeftig': {
+    linie: [[0, 0.56], [0.15, 0.6], [0.27, 0.64], [0.33, 0.68], [0.42, 0.715], [0.5, 0.735], [0.57, 0.73], [0.65, 0.72]],
+    anker: [0.3166, 0.3968],
+    halsBis: 0.546,
+  },
+  'kopf-schlank': {
+    linie: [[0, 0.52], [0.1, 0.55], [0.2, 0.62], [0.28, 0.665], [0.34, 0.69], [0.4, 0.7], [0.5, 0.7]],
+    anker: [0.2105, 0.4956],
+    halsBis: 0.324,
+  },
   // Unterkante der Ohrflosse, dann die Kieferlinie zur Kehle.
-  'kopf-funke': [[0, 0.5], [0.15, 0.55], [0.22, 0.585], [0.33, 0.6], [0.4, 0.64], [0.46, 0.68], [0.52, 0.71], [0.62, 0.7]],
-  // Der Lindwurm trägt links einen breiten Hals mit großen Schuppen: Schnitt senkrecht am Hinterhaupt.
-  'kopf-wurm': [[0.3, 0], [0.33, 0.2], [0.35, 0.4], [0.35, 0.52], [0.37, 0.58], [0.4, 0.665], [0.45, 0.685], [0.52, 0.67], [0.6, 0.67]],
-  // Unter der Mähne; die Haarsträhnen über dem Schnitt bleiben.
-  'kopf-himmel': [[0, 0.4], [0.1, 0.42], [0.2, 0.45], [0.28, 0.5], [0.33, 0.56], [0.36, 0.6], [0.45, 0.6]],
-} as const satisfies Record<KopfName, Schnittlinie>;
+  'kopf-funke': {
+    linie: [[0, 0.5], [0.15, 0.55], [0.22, 0.585], [0.33, 0.6], [0.4, 0.64], [0.46, 0.68], [0.52, 0.71], [0.62, 0.7]],
+    anker: [0.3248, 0.4193],
+    halsBis: 0.4935,
+  },
+  // Der Lindwurm trägt links einen breiten Hals mit großen Schuppen: Schnitt am Hinterhaupt, wo die Hautfalten des
+  // Kopfes beginnen (dort hat der Kopf eine eigene Kante; weiter links stünden gemalte Halsschuppen auf dem Hals).
+  'kopf-wurm': {
+    linie: [[0.33, 0], [0.355, 0.12], [0.375, 0.25], [0.385, 0.38], [0.385, 0.5], [0.39, 0.58], [0.41, 0.665], [0.45, 0.685], [0.52, 0.67], [0.6, 0.67]],
+    anker: [0.2194, 0.3854],
+    halsBis: 0.382,
+  },
+  // Unter der Mähne; die Haarsträhnen über dem Schnitt bleiben, die gemalte Bartsträhne unter dem Kinn fällt weg. Der schmale Hals läuft bis unter den Kiefer, sonst
+  // endet er sichtbar hinter der Kehle.
+  'kopf-himmel': {
+    linie: [[0, 0.4], [0.1, 0.42], [0.2, 0.45], [0.28, 0.5], [0.33, 0.56], [0.36, 0.6], [1, 0.6]],
+    anker: [0.21, 0.2947],
+    halsBis: 0.4,
+  },
+} as const satisfies Record<KopfName, KopfSchnitt>;
 
-/** Schädel der Grauschwinge (`teile-skelett/skelett-kopf`, deckungsgleich mit `kopf-schlank`): hinter dem Hinterhaupt-Höcker, unter dem Gelenkkopf, die gemalten Halswirbel fallen weg. */
-export const SKELETT_KOPF_SCHNITT: Schnittlinie = [
-  [0, 0.3], [0.27, 0.36], [0.29, 0.47], [0.33, 0.53], [0.38, 0.565], [0.45, 0.565], [0.465, 0.6], [0.465, 0.8], [0.7, 0.8],
-];
+/**
+ * Schädel der Grauschwinge (`teile-skelett/skelett-kopf`, deckungsgleich mit `kopf-schlank`): hinter dem
+ * Hinterhaupt-Höcker, unter dem Gelenkkopf und hinter dem Kiefergelenk; die gemalten Halswirbel fallen weg. Der Anker liegt am Hinterhaupt,
+ * damit die Wirbelkette des Halses bis an den Schädel reicht.
+ */
+export const SKELETT_KOPF_SCHNITT: KopfSchnitt = {
+  linie: [[0, 0.3], [0.27, 0.36], [0.29, 0.47], [0.33, 0.53], [0.36, 0.555], [0.375, 0.575], [0.37, 0.62], [0.38, 0.66], [0.38, 0.75], [0.7, 0.75]],
+  anker: [0.38, 0.56],
+  halsBis: 0.5,
+};
 
-/** Behaltene Fläche als geschlossenes Vieleck: die Linie, rechts weit hinaus, über den oberen Bildrand zurück nach links. */
+/**
+ * Behaltene Fläche als geschlossenes Vieleck: die Linie, vom Endpunkt senkrecht nach unten aus dem Bild, rechts herum
+ * und über den oberen Bildrand zurück nach links. Rechts vom Endpunkt bleibt also alles (Schnauze, Kinn).
+ */
 export function schnittFlaeche(linie: Schnittlinie): UV[] {
   const s = linie[0]!, e = linie.at(-1)!;
-  return [...linie, [2, e[1]], [2, -1], [-1, -1], [-1, s[1]]];
+  return [...linie, [e[0], 2], [2, 2], [2, -1], [-1, -1], [-1, s[1]]];
 }
 
 /**

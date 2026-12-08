@@ -20,7 +20,7 @@ import { bogenlaengen, punktBeiLaenge } from '../geometrie/kurven.ts';
 import type { Bodenkontakt, Geometrie, Rechteck } from '../geometrie/typen.ts';
 import { type Punkt, drehe, laenge, lerp, mal, minus, normiert, plus, senkrecht, skalar } from '../geometrie/vektor.ts';
 import { type KopfMeta, type KopfName, TEILE, type TeilName, type UV } from '../teile/manifest.ts';
-import { KOPF_SCHNITT, SKELETT_KOPF_SCHNITT, schnittAbstand, schnittFlaeche } from '../teile/kopf-schnitt.ts';
+import { KOPF_SCHNITT, type KopfSchnitt, SKELETT_KOPF_SCHNITT, schnittAbstand, schnittFlaeche } from '../teile/kopf-schnitt.ts';
 import { flankenHoehe, type Material, schuppenFuer } from './material.ts';
 import {
   FALTE_BEFEHL, type KieferLage, type KopfBild, STUECKE, dreheUmPunkt, falteBefehl, kieferLage, kieferMax, kopfStuecke, stueckVonBefehl,
@@ -97,8 +97,6 @@ const glatt01 = (x: number): number => {
 
 /** Ferne Körperseite: Helligkeitsfaktor. */
 const FERN = 0.6;
-/** Ansatz von hinten: der Hals endet so weit (in Bildhöhen) über dem Stumpfbeginn unter dem Hinterkopf. */
-const KOPF_ANKER_HINTEN = 0.26;
 
 /** Kopfvorlage je Kopftyp. */
 export const KOPF_TEIL: Readonly<Record<KopfTyp, KopfName>> = {
@@ -202,7 +200,7 @@ function koerperRadien(
   }
 
   // Halsende an den gemalten Hals anpassen
-  const lamHinten = geo.kopf.ansatz === 'hinten' ? Math.max(km.lamJ, (km.meta.kehle[0] - km.halsZeile(km.meta.halsAnfang).u) * km.k * 0.9) : 0;
+  const lamHinten = geo.kopf.ansatz === 'hinten' ? Math.max(km.lamJ, (km.schnitt.halsBis - km.schnitt.anker[0]) * km.k) : 0;
   if (geo.kopf.ansatz === 'unten') {
     const ziel = km.halsHalbbreite;
     for (let i = 0; i < K.mitte.length; i++) {
@@ -252,7 +250,7 @@ function planAus(a: Aussehen, geo: Geometrie, kieferWinkel?: number, skelett = f
   const gAspekt = TEILE.glied.breite / TEILE.glied.hoehe;
 
   const K = geo.koerper;
-  const km = kopfMasse(a);
+  const km = kopfMasse(a, skelett);
   const { koerperRO, koerperRU, koerperBogen, koerperLaenge, lamHinten } = koerperRadien(geo, km, st);
 
   const Pk = kMeta.schuppen.v1 - kMeta.schuppen.v0;
@@ -273,7 +271,7 @@ function planAus(a: Aussehen, geo: Geometrie, kieferWinkel?: number, skelett = f
   bodenschattenZeichnen(kontext);
 
   // Kopfabbildung vorab (Hörner und Stacheln hängen am gemalten Kopf)
-  const kopf = kopfAbbildung(a, geo, km, koerperRO, koerperRU, lamHinten, skelett);
+  const kopf = kopfAbbildung(a, geo, km, koerperRO, koerperRU, lamHinten);
 
   // --- 1. ferne Seite
   for (const f of alleFluegel(geo).filter((x) => x.fern)) fluegelZeichnen(kontext, f, FERN, fluegelName(f));
@@ -482,6 +480,8 @@ interface KopfMasse {
   stumpf: number;
   /** Halbe Breite des gemalten Halses am Beginn des Stumpfs (Welt). */
   halsHalbbreite: number;
+  /** Schnitt „Kopf ohne Halsansatz“ für den Ansatz von hinten (je Kopfbild bzw. Schädel). */
+  schnitt: KopfSchnitt;
 }
 
 /** Gitter des Kopfes (Spalten, Zeilen), wenn er am Hinterhaupt abgeschnitten wird: fein genug für eine schmale Schnittkante. */
@@ -493,8 +493,7 @@ const SCHNITT_WEICH = 0.022;
  * Deckung des gemalten Kopfes, wenn der Hals von hinten kommt: Kopf ohne Halsansatz, abgeschnitten an der am Bild
  * abgelesenen Linie (`KOPF_SCHNITT`), mit einem schmalen weichen Rand.
  */
-function hinterhauptDeckung(teil: KopfName, skelett: boolean): (u: number, v: number) => number {
-  const linie = skelett ? SKELETT_KOPF_SCHNITT : KOPF_SCHNITT[teil];
+function hinterhauptDeckung(teil: KopfName, { linie }: KopfSchnitt): (u: number, v: number) => number {
   const flaeche = schnittFlaeche(linie);
   const seiten = TEILE[teil].breite / TEILE[teil].hoehe;
   return (u, v) => 1 - glatt01(schnittAbstand(u, v, linie, flaeche, seiten) / SCHNITT_WEICH + 0.5);
@@ -510,7 +509,7 @@ function stumpfDeckung(meta: KopfMeta, halsZeile: (v: number) => { u: number; b:
 }
 
 /** Maße des gemalten Kopfes in der Welt (ohne Halskurve). */
-function kopfMasse(a: Aussehen): KopfMasse {
+function kopfMasse(a: Aussehen, skelett: boolean): KopfMasse {
   const teil = KOPF_TEIL[a.kopfTyp] ?? 'kopf-kraeftig';
   const info = TEILE[teil];
   const meta = info.meta;
@@ -529,19 +528,21 @@ function kopfMasse(a: Aussehen): KopfMasse {
   const hoeheW = (k / A) * (H / L / meta.verhaeltnis);
   const lamJ = Math.max(0, a.halsDicke) * 0.35;
   const stumpf = (1 - meta.halsAnfang) * hoeheW * 1.1;
-  return { teil, meta, k, hoeheW, halsZeile, lamJ, stumpf, halsHalbbreite: (halsZeile(meta.halsAnfang).b * k) / 2 };
+  const schnitt = skelett ? SKELETT_KOPF_SCHNITT : KOPF_SCHNITT[teil];
+  return { teil, meta, k, hoeheW, halsZeile, lamJ, stumpf, halsHalbbreite: (halsZeile(meta.halsAnfang).b * k) / 2, schnitt };
 }
 
 function kopfAbbildung(
-  a: Aussehen, geo: Geometrie, km: KopfMasse, rO: readonly number[], rU: readonly number[], lamHinten = 0, skelett = false,
+  a: Aussehen, geo: Geometrie, km: KopfMasse, rO: readonly number[], rU: readonly number[], lamHinten = 0,
 ): KopfAbbildung {
   const { teil, meta, k, hoeheW, halsZeile, lamJ, stumpf } = km;
   const K = geo.koerper;
   const sn = Math.max(0.05, a.schnauze);
   const vK = meta.halsAnfang;
-  const hu = halsZeile(vK).u;
-  const w = a.kopfWinkel * 0.6 + geo.kopfDrehung;
   const vonHinten = geo.kopf.ansatz === 'hinten';
+  // Bildpunkt am Ende der Halsachse: unten der Beginn des gemalten Stumpfs, hinten der gemessene Anker am Hinterhaupt
+  const [hu, vAnker] = vonHinten ? km.schnitt.anker : [halsZeile(vK).u, vK];
+  const w = a.kopfWinkel * 0.6 + geo.kopfDrehung;
 
   // Halskurve vom Ende rückwärts: sichtbare Mitte, Normale (zum Nacken), halbe Breite
   const iStart = Math.max(1, geo.index.schulter);
@@ -565,12 +566,11 @@ function kopfAbbildung(
 
   const sa = meta.schnauzeAb;
   const xu = (u: number): number => (u < sa ? u - hu : sa - hu + (u - sa) * sn);
-  const vAnker = vonHinten ? vK - KOPF_ANKER_HINTEN : vK;
   const starr = (u: number, v: number): Punkt => plus(J.p, drehe([xu(u) * k, (vAnker - v) * hoeheW], w));
   const welt = (uv: UV): Punkt => starr(uv[0], uv[1]);
 
   const kehleU = meta.kehle[0];
-  const deckung = vonHinten ? hinterhauptDeckung(teil, skelett) : stumpfDeckung(meta, halsZeile);
+  const deckung = vonHinten ? hinterhauptDeckung(teil, km.schnitt) : stumpfDeckung(meta, halsZeile);
   const gewicht = (u: number, v: number): number => {
     const sigma = (v - vK) / (1 - vK);
     if (sigma <= 0 || vonHinten) return 0;

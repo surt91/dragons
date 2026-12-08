@@ -74,7 +74,7 @@ function kopie(c: HTMLCanvasElement): HTMLCanvasElement {
   return n;
 }
 
-function kampf(r: DrachenRenderer, f: Fall, zoomMassstab = f.skelett ? 1.8 : 3.2): HTMLCanvasElement[] {
+function kampf(r: DrachenRenderer, f: Fall, zoomMassstab = f.skelett ? 2.6 : 2.4): HTMLCanvasElement[] {
   const fig = papierfigur(r, f.aussehen, { aufloesung: zoomMassstab * D * 1.1, skelett: f.skelett });
   const g = fig.glieder;
   const l = loese(g, kampfStellung(g, 'kampfstand', 0));
@@ -92,7 +92,7 @@ function kampf(r: DrachenRenderer, f: Fall, zoomMassstab = f.skelett ? 1.8 : 3.2
     const ctx = c.getContext('2d')!;
     ctx.fillStyle = '#efe6d2';
     ctx.fillRect(0, 0, c.width, c.height);
-    const V = weltAbbildung(m, [c.width / 2, c.height / 2 + (gelenk[1] + 10) * m], gelenk[0] + 15);
+    const V = weltAbbildung(m, [c.width / 2, c.height / 2 + (gelenk[1] - 12) * m], gelenk[0] + 15);
     zeichneFigur(ctx, fig, l, { abbildung: V, schatten: skaliert(SCHATTEN_LEICHT, D), baender: null });
     bilder.push(c);
   }

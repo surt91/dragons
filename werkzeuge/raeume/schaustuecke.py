@@ -343,37 +343,52 @@ STUECKE["flug-tor-verfehlt"] = Stueck(
     schluesselfarbe="gruen", kante=260, schatten_ebene=False,
 )
 
-# Bodenrennen-Gelände-Sprites (I3, ADR 0044, 2026-12-06): vier Gelände-Elemente für den Geröllhang im
-# Papiertheater-Stil (zwei Felsbrocken-Varianten als Hindernisse, loses Geröllfeld, glatte Felsplatte, Sonnenstein).
-STUECKE["boden-brocken-1"] = Stueck(
-    "minispiele/boden-brocken-1", "fundstueck", "large angular mountain boulder", (140, 120),
-    "A single massive, angular mountain boulder of dark grey-brown granite with sharp faceted rock faces, fine ink "
-    "crosshatching, weathered cracks, and tiny tufts of dry moss along one crevice. Solid heavy obstacle rock, "
-    "compact silhouette, viewed slightly from above in three-quarter side view.",
-    schluesselfarbe="gruen", kante=240, schatten_ebene=False,
-)
-STUECKE["boden-brocken-2"] = Stueck(
-    "minispiele/boden-brocken-2", "fundstueck", "wide rugged mountain boulder", (150, 115),
-    "A single wide, craggy slate-grey and warm umber mountain boulder with slanted layered rock strata, jagged "
-    "upper ridge, and deep inked shadow facets. Heavy solid obstacle stone, compact silhouette, viewed slightly "
-    "from above in three-quarter side view.",
-    schluesselfarbe="gruen", kante=240, schatten_ebene=False,
-)
-STUECKE["boden-geroell"] = Stueck(
-    "minispiele/boden-geroell", "fundstueck", "flat patch of loose scree and gravel stones", (260, 130),
-    "A single flat, compact oval patch of loose mountain scree, tumbled grey and dusty ochre gravel stones, and "
-    "broken shale chips packed tightly together into one cohesive low ground mound. Clearly loose, rough, "
-    "unsteady scree terrain seen slightly from above, with clean outer edge and no scattered loose pebbles "
-    "detached from the patch.",
-    schluesselfarbe="gruen", kante=360, schatten_ebene=False,
-)
-STUECKE["boden-felsplatte"] = Stueck(
-    "minispiele/boden-felsplatte", "fundstueck", "wide flat smooth sandstone rock slab", (260, 120),
-    "A single wide, flat, smooth-topped pale sandstone and warm limestone rock slab embedded low to the ground, "
-    "with clean stepped edges, subtle parallel stone grain, and a crisp sunlit smooth running surface. Looks "
-    "solid, firm, and fast to run across, viewed slightly from above.",
-    schluesselfarbe="gruen", kante=360, schatten_ebene=False,
-)
+# Bodenrennen-Gelände-Sprites (I3, ADR 0044, 2026-12-06; Q3 2026-12-08): je Ebenen-Satz des Bodenrennens ein Satz
+# (`gelaende` am Boden-Satz in packages/app/src/minispiele/rennen/ebenen.ts) – zwei Felsbrocken als Hindernisse, loses
+# Geröllfeld, glatte Felsplatte; der Sonnenstein nur am Festtag. Farbe und Licht folgen dem Grund des Satzes (Q3): Der
+# Festtags-Hang ist sonnige, gelbgrüne Bergwiese in warmem Licht (`boden-hang`), die Nebelschlucht bereifter, blasser
+# Sandstein in kühlem, diffusem Nebellicht (`nebel-hang`). Eine Satz-Zeile je Element: Schlüssel, was, Kasten, Bild.
+GELAENDE_LICHT = {
+    "boden": ("Bathed in warm, bright afternoon sunshine on a green alpine meadow: warm sunlit highlights, soft warm "
+              "olive-brown shadows, small tufts of fresh yellow-green grass and a few tiny meadow flowers growing "
+              "around its foot."),
+    "nebel": ("Seen in cold, soft, diffuse fog light without any sunlight or cast shadows: muted, pale, cool colours, "
+              "covered with a delicate white hoarfrost of fine ice crystals on every upper surface and edge, a few "
+              "frosted dry grass stalks at its foot. Pale, faded, slightly bluish grey and cool beige tones only, "
+              "no warm or saturated colours."),
+}
+GELAENDE_TEILE = {
+    "brocken-1": ("large angular boulder", (140, 120), 240,
+                  {"boden": "A single massive, angular mountain boulder of warm grey granite with ochre and rust "
+                            "weathering, sharp faceted rock faces, fine ink crosshatching and weathered cracks.",
+                   "nebel": "A single massive, angular boulder of pale grey-beige sandstone with sharp faceted rock "
+                            "faces, soft horizontal sandstone layers, fine ink crosshatching and weathered cracks."}),
+    "brocken-2": ("wide rugged boulder", (150, 115), 240,
+                  {"boden": "A single wide, craggy mountain boulder of warm grey and light umber stone with slanted "
+                            "layered rock strata, jagged upper ridge and inked shadow facets.",
+                   "nebel": "A single wide, craggy boulder of pale cool sandstone with slanted layered rock strata, "
+                            "jagged upper ridge and soft inked shadow facets."}),
+    "geroell": ("flat patch of loose scree and gravel stones", (260, 130), 360,
+                {"boden": "A single flat, compact oval patch of loose mountain scree, tumbled warm grey and sandy "
+                          "ochre gravel stones and broken chips packed tightly into one cohesive low ground mound, "
+                          "with clean outer edge and no scattered loose pebbles detached from the patch.",
+                 "nebel": "A single flat, compact oval patch of loose scree, tumbled pale grey-beige sandstone "
+                          "gravel and broken flat chips packed tightly into one cohesive low ground mound, with "
+                          "clean outer edge and no scattered loose pebbles detached from the patch."}),
+    "felsplatte": ("wide flat smooth rock slab", (260, 120), 360,
+                   {"boden": "A single wide, flat, smooth-topped light grey and warm sandstone rock slab embedded low "
+                             "in the ground, with clean stepped edges and subtle parallel stone grain. Looks solid, "
+                             "firm and fast to run across, viewed slightly from above.",
+                    "nebel": "A single wide, flat, smooth-topped slab of pale grey sandstone embedded low in the "
+                             "ground, with clean stepped edges and subtle parallel stone grain. Looks solid, firm "
+                             "and fast to run across, viewed slightly from above."}),
+}
+for _satz, _licht in GELAENDE_LICHT.items():
+    for _teil, (_was, _kasten, _kante, _bild) in GELAENDE_TEILE.items():
+        STUECKE[f"{_satz}-{_teil}"] = Stueck(
+            f"minispiele/{_satz}-{_teil}", "fundstueck", _was, _kasten, f"{_bild[_satz]} {_licht}",
+            schluesselfarbe="gruen", kante=_kante, schatten_ebene=False,
+        )
 STUECKE["boden-sonnenstein"] = Stueck(
     "minispiele/boden-sonnenstein", "fundstueck", "warm sun-heated golden flat stone slab", (240, 130),
     "A single flat, rounded warm honey-ochre and amber-gold sun-baked stone slab glowing gently with absorbed "
@@ -381,7 +396,6 @@ STUECKE["boden-sonnenstein"] = Stueck(
     "Natural sunlit boulder slab, viewed slightly from above.",
     schluesselfarbe="gruen", kante=340, schatten_ebene=False,
 )
-
 
 def ordner(sid: str) -> Path:
     o = ORDNER / sid

@@ -1,8 +1,8 @@
 {
   "stueck": "boden-geroell",
   "schluessel": "minispiele/boden-geroell",
-  "seed": 3,
-  "stem": "s3",
+  "seed": 11,
+  "stem": "s11",
   "groesse": [
     1616,
     800
@@ -11,7 +11,7 @@
   "basis": null,
   "stil": "papier-federaquarell",
   "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
-  "prompt": "A single object drawn as a hand-coloured pen drawing like a naturalist's study: firm, lively line work in warm brown ink with fine parallel hatching in the shadows, washed over with transparent watercolour in natural colours so that the ink lines show through everywhere, on cream paper that is left open for the lights. Metal is described with ink hatching and a few light washes, its highlights left as bare paper; no opaque paint, no smooth digital shading, no glossy photographic reflections, no white border or white outline around it. Seen from the front and a little from above, like a precious find resting on a gently slanted board in a display case just below eye level. Lit softly from the upper left. It rests directly on its own underside on that invisible surface: no stand, no pedestal, no base, no cushion. Only this single object, isolated on plain cream paper, nothing else: no board, no velvet, no background, no shadow. Centered, filling most of the image with a small margin. A single flat, compact oval patch of loose mountain scree, tumbled grey and dusty ochre gravel stones, and broken shale chips packed tightly together into one cohesive low ground mound. Clearly loose, rough, unsteady scree terrain seen slightly from above, with clean outer edge and no scattered loose pebbles detached from the patch. It carries no letters, numbers, symbols or writing of any kind.",
+  "prompt": "A single object drawn as a hand-coloured pen drawing like a naturalist's study: firm, lively line work in warm brown ink with fine parallel hatching in the shadows, washed over with transparent watercolour in natural colours so that the ink lines show through everywhere, on cream paper that is left open for the lights. Metal is described with ink hatching and a few light washes, its highlights left as bare paper; no opaque paint, no smooth digital shading, no glossy photographic reflections, no white border or white outline around it. Seen from the front and a little from above, like a precious find resting on a gently slanted board in a display case just below eye level. Lit softly from the upper left. It rests directly on its own underside on that invisible surface: no stand, no pedestal, no base, no cushion. Only this single object, isolated on plain cream paper, nothing else: no board, no velvet, no background, no shadow. Centered, filling most of the image with a small margin. A single flat, compact oval patch of loose mountain scree, tumbled warm grey and sandy ochre gravel stones and broken chips packed tightly into one cohesive low ground mound, with clean outer edge and no scattered loose pebbles detached from the patch. Bathed in warm, bright afternoon sunshine on a green alpine meadow: warm sunlit highlights, soft warm olive-brown shadows, small tufts of fresh yellow-green grass and a few tiny meadow flowers growing around its foot. It carries no letters, numbers, symbols or writing of any kind.",
   "dauer": 6.1,
   "werkzeug": "werkzeuge/raeume/schaustuecke.py",
   "freistellen": {
@@ -22,10 +22,10 @@
     "werkzeug": "werkzeuge/raeume/freistellen.py"
   },
   "freigestellt": [
-    1007,
-    432
+    1061,
+    438
   ],
-  "geliefert": "2026-12-06 19:14",
+  "geliefert": "2026-12-08 10:58",
   "lieferung": {
     "kante": 360,
     "guete": 82,

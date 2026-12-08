@@ -1,0 +1,34 @@
+{
+  "stueck": "nebel-brocken-1",
+  "schluessel": "minispiele/nebel-brocken-1",
+  "seed": 12,
+  "stem": "s12",
+  "groesse": [
+    1232,
+    1056
+  ],
+  "kamera": "fundstueck",
+  "basis": null,
+  "stil": "papier-federaquarell",
+  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+  "prompt": "A single object drawn as a hand-coloured pen drawing like a naturalist's study: firm, lively line work in warm brown ink with fine parallel hatching in the shadows, washed over with transparent watercolour in natural colours so that the ink lines show through everywhere, on cream paper that is left open for the lights. Metal is described with ink hatching and a few light washes, its highlights left as bare paper; no opaque paint, no smooth digital shading, no glossy photographic reflections, no white border or white outline around it. Seen from the front and a little from above, like a precious find resting on a gently slanted board in a display case just below eye level. Lit softly from the upper left. It rests directly on its own underside on that invisible surface: no stand, no pedestal, no base, no cushion. Only this single object, isolated on plain cream paper, nothing else: no board, no velvet, no background, no shadow. Centered, filling most of the image with a small margin. A single massive, angular boulder of pale grey-beige sandstone with sharp faceted rock faces, soft horizontal sandstone layers, fine ink crosshatching and weathered cracks. Seen in cold, soft, diffuse fog light without any sunlight or cast shadows: muted, pale, cool colours, covered with a delicate white hoarfrost of fine ice crystals on every upper surface and edge, a few frosted dry grass stalks at its foot. Pale, faded, slightly bluish grey and cool beige tones only, no warm or saturated colours. It carries no letters, numbers, symbols or writing of any kind.",
+  "dauer": 6.1,
+  "werkzeug": "werkzeuge/raeume/schaustuecke.py",
+  "freistellen": {
+    "prompt": "Keep the large angular boulder exactly as it is, with all its parts, colours and lines. Paint everything else in the picture – the background, the paper, the ground and any shadow – in one flat, uniform pure green colour (#00FF00) without any texture, lines or shading. Nothing else changes.",
+    "seed": 3,
+    "farbe": "gruen",
+    "loecher": "klein",
+    "werkzeug": "werkzeuge/raeume/freistellen.py"
+  },
+  "freigestellt": [
+    890,
+    660
+  ],
+  "geliefert": "2026-12-08 10:58",
+  "lieferung": {
+    "kante": 240,
+    "guete": 82,
+    "alpha": 90
+  }
+}

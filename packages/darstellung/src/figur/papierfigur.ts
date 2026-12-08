@@ -21,7 +21,7 @@ import { flammenUmrisse, zeichneFlamme } from './flamme.ts';
 import type { BandSeite } from './kampf-namen.ts';
 import { kampfzeichenPunkte, zeichneKampfzeichen } from './kampfzeichen.ts';
 import { type Form, type GliederOptionen, type Gliederfigur, type KopfSchicht, befehlsGrenzen, formGrenzen, gliederfigur } from './gliederung.ts';
-import { type Hautbild, type Unterlage, hautGrenzen, hautnetz, zeichneHaut } from './haut.ts';
+import { type Hautauftrag, type Hautbild, type Unterlage, hautebeneSetzen, hautebenenVorbereiten, hautGrenzen, hautnetz, zeichneHautOhneSchatten } from './haut.ts';
 import { type Mat, auf, mal, schiebe } from './matrix.ts';
 import type { Loesung } from './stellung.ts';
 
@@ -363,14 +363,10 @@ export function zeichneFigur(ctx: CanvasRenderingContext2D, figur: Papierfigur, 
   const mitte: Punkt = [(bb.minX + bb.maxX) / 2, (bb.minY + bb.maxY) / 2];
   // Bänder und gesträubte Schuppen liegen auf dem Leib, unter den nahen Beinen, dem Kopf und dem nahen Flügel
   const letzterLeib = g.leib[g.leib.length - 1]!;
-  // Mit Haut steht der Leib als ein Stück an der Stelle des ersten Leibglieds (die Leibglieder folgen aufeinander)
-  const haut = figur.haut, leib = new Set(g.leib), ersterLeib = g.reihenfolge.find((i) => leib.has(i));
   // Der Rückenkamm liegt mit Haut auf ihrer Ebene (ein Schatten für beide)
-  const kamm = new Set(haut ? g.anhang.map((x) => x.teil) : []);
-  // Beinhaut steht an der Stelle des Oberschenkels
+  const kamm = new Set(figur.haut ? g.anhang.map((x) => x.teil) : []);
   const ohneBild = hautTeile(figur);
-  const beinhautAn = new Map<number, Hautbild>();
-  g.beine.forEach((b, k) => { const h = figur.beinhaut[k]; if (h) beinhautAn.set(b.oben, h); });
+  const hautAn = hautStellen(ctx, figur, loesung, V, schatten);
   // Klammern liegen auf ihrer Teilegruppe: erst alle Teile der Gruppe, dann ihre Klammern
   let offen: { x: number; y: number; r: number }[] = [];
   let gruppe = '';
@@ -392,9 +388,8 @@ export function zeichneFigur(ctx: CanvasRenderingContext2D, figur: Papierfigur, 
       Z = mal(weg, Z);
       G = mal(weg, G);
     }
-    const beinhaut = beinhautAn.get(i);
-    if (haut && i === ersterLeib) zeichneHaut(ctx, haut, loesung, V, figur.weltZuRaster, schatten, kammUnterlagen(figur, loesung));
-    else if (beinhaut) zeichneHaut(ctx, beinhaut, loesung, V, figur.weltZuRaster, schatten);
+    const hautHier = hautAn.get(i);
+    if (hautHier) hautHier();
     else if (!kamm.has(i) && !ohneBild.has(i)) teilZeichnen(ctx, figur, i, mal(V, mal(Z, L)), loesung, schatten, optionen.teilbild);
     if (teil.klammer > 0 && (optionen.klammern || optionen.gelenke)) {
       const q = auf(mal(V, G), teil.gelenk);
@@ -413,6 +408,32 @@ export function zeichneFigur(ctx: CanvasRenderingContext2D, figur: Papierfigur, 
   zeichneFlamme(ctx, g, loesung, V, schatten);
   zeichneKampfzeichen(ctx, g, loesung, V, 'oben');
   if (optionen.baender) zeichneBaender(ctx, g, loesung, V, optionen.baender, true);
+}
+
+/**
+ * Häute der Figur, je an der Stelle ihres Teils in der Zeichenreihenfolge: der Leib an der des ersten Leibglieds (die
+ * Leibglieder folgen aufeinander), jede Beinhaut an der des Oberschenkels. Mit Schatten entstehen alle vorab auf einer
+ * gemeinsamen Leinwand der Figur und werden dann einzeln mit ihrem Schatten gesetzt.
+ */
+function hautStellen(
+  ctx: CanvasRenderingContext2D, figur: Papierfigur, loesung: Loesung, V: Mat, schatten: Papierschatten | null,
+): Map<number, () => void> {
+  const g = figur.glieder, leib = new Set(g.leib);
+  const auftraege: { teil: number; auftrag: Hautauftrag }[] = [];
+  const ersterLeib = g.reihenfolge.find((i) => leib.has(i));
+  if (figur.haut && ersterLeib !== undefined) auftraege.push({ teil: ersterLeib, auftrag: { haut: figur.haut, unter: kammUnterlagen(figur, loesung) } });
+  g.beine.forEach((b, k) => { const h = figur.beinhaut[k]; if (h) auftraege.push({ teil: b.oben, auftrag: { haut: h, unter: [] } }); });
+  const stellen = new Map<number, () => void>();
+  if (!schatten) {
+    for (const { teil, auftrag } of auftraege) stellen.set(teil, () => zeichneHautOhneSchatten(ctx, auftrag, loesung, V, figur.weltZuRaster));
+    return stellen;
+  }
+  const ebenen = hautebenenVorbereiten(ctx, figur, auftraege.map((a) => a.auftrag), loesung, V, figur.weltZuRaster);
+  auftraege.forEach(({ teil }, k) => {
+    const e = ebenen[k];
+    stellen.set(teil, () => { if (e) hautebeneSetzen(ctx, e, schatten); });
+  });
+  return stellen;
 }
 
 /** Rückenkamm als Unterlage der Haut: je Teil sein Bild und die Abbildung Bildpixel → Welt in der Stellung. */

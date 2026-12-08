@@ -7,7 +7,7 @@ import { describe, expect, it } from 'vitest';
 import type { Punkt } from '../src/geometrie/vektor.ts';
 import { type Bewegung, stellung } from '../src/figur/bewegung.ts';
 import { gliederfigur } from '../src/figur/gliederung.ts';
-import { HAUT_SCHEIBEN, gemischt, hautGewichte, hautInStellung, hautnetz } from '../src/figur/haut.ts';
+import { HAUT_SCHEIBEN, ausgeduennt, gemischt, hautGewichte, hautInStellung, hautnetz } from '../src/figur/haut.ts';
 import { auf } from '../src/figur/matrix.ts';
 import { loese } from '../src/figur/stellung.ts';
 
@@ -165,5 +165,20 @@ describe('Leibhaut', () => {
   it('gleiche Figur, gleiches Netz', () => {
     const [, g] = FIGUREN[0]!;
     expect(hautnetz(g)).toEqual(hautnetz(gliederfigur(REFERENZ_AUSSEHEN[ARTEN[0]!])));
+  });
+
+  it('ausgedünnte Scheiben: Enden bleiben, im großen Bild jede, im kleinen keine unter der Mindestlänge', () => {
+    for (const [b, g] of FIGUREN) {
+      const netz = hautnetz(g), Q = netz.map((e) => [e.oben, e.unten] as [Punkt, Punkt]);
+      expect(ausgeduennt(Q, 1000), b).toEqual(netz.map((_, k) => k));
+      const klein = ausgeduennt(Q, 0.5);
+      expect(klein[0]).toBe(0);
+      expect(klein.at(-1)).toBe(netz.length - 1);
+      expect(klein.length, b).toBeLessThan(netz.length);
+      for (let i = 1; i + 1 < klein.length; i++) {
+        const [o0, u0] = Q[klein[i - 1]!]!, [o1, u1] = Q[klein[i]!]!;
+        expect(Math.max(Math.hypot(o1[0] - o0[0], o1[1] - o0[1]), Math.hypot(u1[0] - u0[0], u1[1] - u0[1])) * 0.5).toBeGreaterThanOrEqual(4);
+      }
+    }
   });
 });

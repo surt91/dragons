@@ -355,7 +355,7 @@ function planAus(a: Aussehen, geo: Geometrie, kieferWinkel?: number, skelett = f
     zahnMaske: !a.zaehne ? kopf.meta.zaehne : undefined,
   };
   for (const k of kopfBefehle(a, kopf, kopfMaterial, kieferWinkel)) neu(k.name, k.netz, k.material);
-  geo.kopf.wangen.forEach((s, j) => {
+  if (!kopf.meta.wangenStachelnGemalt) geo.kopf.wangen.forEach((s, j) => {
     const basis = kopf.welt([kopf.meta.wange[0] - j * 0.06, kopf.meta.wange[1] + j * 0.05]);
     const richtungW = minus(s.spitze, s.basis);
     stachelZeichnen(kontext, `wange${j}`, basis, richtungW, laenge(richtungW) * 0.7, farben.stachelR, { fadeQ: [1, 0.9] });

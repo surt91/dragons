@@ -34,6 +34,11 @@ Renderer, Gliederfigur und Papierfigur, Kiefergelenk, Teile und Eier, Laden und 
 | Gähnen im Raum: Stehende Drachen gähnen alle 40 s einmal (Bewegung `stehen`, je Drache versetzt) | Kiefergelenk 2026-11-15 | beobachten | Häufigkeit im Spieltest prüfen |
 | **Liegepose verbessern:** Die Papierstücke liegen dort in sehr ungünstigen Winkeln aneinander; beim Funkendrachen hat der Hals z. B. keinen Kontakt zum Halsansatz am Kopf | Auftraggeber 2026-12-06 | offen | prüfen, wie sich Hals, Kopf und Rumpf im Liegen besser fügen (Gelenkwinkel, Halsbeugung, Reihenfolge der Glieder); Bildschirmfotos aller Arten liegend vorlegen |
 | Schillern, Hals von unten: Himmelsdrache stehend schillert der Kopf am Halsansatz etwas türkiser als der Hals (Farbton ≈ 201° gegen ≈ 217°), fressend passt es (≈ 207° gegen 211°); Funkendrache stehend/fressend unauffällig. Die Phase des Kopfes ist dort `q = 0` (außer an der Kehle); `KOPF_Q_HINTEN = 0,15` verschiebt in die falsche Richtung (195°), kleiner als 0 geht `q` nicht (Kantenglättung und Einblenden nutzen es) | Restpunkte Halsansatz 2026-12-08 | beobachten | falls es stört: eigener Phasenversatz des Schillerns für den Kopf (Uniform statt `q`) oder `vMu.x` des Kopfes an das Halsende anschließen |
+| Lindwurm im Kampf: Der Kopf hat keinen Kontakt zum Hals (steht frei vor dem Halsende) | Abnahme Feinschliff 2 (2026-12-08) | offen | – |
+| Lindwurm laufend: Der Hals ragt noch etwas zu hoch | Abnahme Feinschliff 2 (2026-12-08) | offen | – |
+| Lindwurm-Jungtier und -Schlüpfling (schlafend): Die Rückenkämme haben zum Teil keinen Kontakt zum Körper | Abnahme Feinschliff 2 (2026-12-08) | offen | – |
+| Grauschwinge (stehend): Der Schädel bringt eine eigene Wirbelsäule mit, die keinen Kontakt zur eigentlichen Wirbelsäule hat. Regel des Auftraggebers: Der Schädel der Grauschwinge hat nie eine eigene Wirbelsäule | Abnahme Feinschliff 2 (2026-12-08) | offen | – |
+| Grauschwinge schlafend: Der Schwanz hat keinen direkten Anschluss an die Wirbelsäule | Abnahme Feinschliff 2 (2026-12-08) | offen | – |
 
 ## Bänderkampf (Bewegungen der Figur)
 

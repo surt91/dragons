@@ -239,8 +239,8 @@ const G = GRAUSCHWINGE;
 const KAMPF_BEINE = [0.3, 0.45, 0.9, 1] as const;
 const BEIN_ZEILEN: readonly BeinZeile[] = [
   { name: 'Grauschwinge stehend', bild: (r) => standBild(r, G, true, 'stehend'), beine: [0.38, 0.5, 0.92, 1] },
-  { name: 'Grauschwinge gehend (Phase 0)', bild: (r) => standBild(r, G, true, 'laufend', 0), beine: [0.3, 0.45, 0.95, 1] },
-  { name: 'Grauschwinge gehend (Phase ½)', bild: (r) => standBild(r, G, true, 'laufend', 0.5), beine: [0.3, 0.45, 0.95, 1] },
+  { name: 'Grauschwinge gehend (Phase 0)', bild: (r) => standBild(r, G, true, 'laufend', 0), beine: [0.3, 0.33, 0.95, 1] },
+  { name: 'Grauschwinge gehend (Phase ½)', bild: (r) => standBild(r, G, true, 'laufend', 0.5), beine: [0.3, 0.33, 0.95, 1] },
   { name: 'Kampf: Wahl (Kampfstand)', bild: (r) => kampfBild(r, G, true, 'kampfstand', 0), beine: KAMPF_BEINE },
   { name: 'Kampf: Vorstoß (Treffer)', bild: (r) => kampfBild(r, G, true, 'vorstoss', KAMPF_BEWEGUNG.vorstoss.hoehepunkt), beine: KAMPF_BEINE },
   { name: 'Kampf: getroffen', bild: (r) => kampfBild(r, G, true, 'getroffen', KAMPF_BEWEGUNG.getroffen.hoehepunkt), beine: KAMPF_BEINE },
@@ -248,7 +248,7 @@ const BEIN_ZEILEN: readonly BeinZeile[] = [
   { name: 'Grauschwinge schlafend', bild: (r) => standBild(r, G, true, 'schlafend'), beine: [0.2, 0.5, 0.9, 1] },
   { name: 'Grauschwinge fressend', bild: (r) => standBild(r, G, true, 'fressend'), beine: [0.3, 0.3, 0.9, 1] },
   { name: 'Grauschwinge fliegend', bild: (r) => standBild(r, G, true, 'fliegend'), beine: [0.2, 0.3, 0.8, 0.9] },
-  { name: 'Gliederfigur: Gehen', bild: (r) => figurBild(r, G, true, (g) => stellung(g, 'gehen', 0.5)), beine: [0.3, 0.45, 0.95, 1] },
+  { name: 'Gliederfigur: Gehen', bild: (r) => figurBild(r, G, true, (g) => stellung(g, 'gehen', 0.5)), beine: [0.3, 0.33, 0.95, 1] },
   { name: 'Gliederfigur: Fressen', bild: (r) => figurBild(r, G, true, (g) => stellung(g, 'fressen', 3)), beine: [0.3, 0.3, 0.9, 1] },
   { name: 'Gliederfigur: Liegen', bild: (r) => figurBild(r, G, true, (g) => stellung(g, 'liegen', 1)), beine: [0.2, 0.5, 0.9, 1] },
   { name: 'Gliederfigur: Fliegen', bild: (r) => figurBild(r, G, true, (g) => stellung(g, 'fliegen', 1), 'fliegend'), beine: [0.2, 0.3, 0.8, 0.9] },

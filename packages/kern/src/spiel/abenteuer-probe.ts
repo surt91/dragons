@@ -223,7 +223,7 @@ export function probenSperre(d: Drache, p: AusflugProbeDef): string | null {
  * die Ideallinie (Wegpunkte) bleibt für Thermik und Bezugsläufe.
  */
 export function kurzeStrecke(seed: number, def: Extract<ProbenAufgabeDef, { disziplin: 'rennen' }>, rennklasse: Rennklasse): Strecke {
-  const voll = erzeugeStrecke(seed, def.strecke, PROBE.schrittmacher, rennklasse);
+  const voll = erzeugeStrecke(seed, def.strecke, PROBE.schrittmacher, rennklasse, def.hilfen);
   const v = RENNLAUF.bezugsTempo;
   const laenge = Math.min(voll.laenge, v * def.dauer);
   const vorZiel = <T extends { x: number }>(xs: readonly T[]): T[] => xs.filter((t) => t.x < laenge - v * 1.5);

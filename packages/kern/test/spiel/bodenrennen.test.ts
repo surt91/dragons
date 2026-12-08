@@ -11,7 +11,7 @@ const WERTE = { geschwindigkeit: 50, wendigkeit: 50, ausdauer: 50, staerke: 50, 
 const fw = (werte = WERTE) => rennlauf.fahrwerte(werte, 40, 'boden');
 
 function strecke(seed: number, profil: Streckenprofil): rennlauf.Strecke {
-  return rennlauf.erzeugeStrecke(seed, profil, 'mit', 'boden');
+  return rennlauf.erzeugeStrecke(seed, profil, 'mit', 'boden', 'mit');
 }
 
 describe('Bodenstrecke', () => {
@@ -37,12 +37,26 @@ describe('Bodenstrecke', () => {
 
   it('Flug- und Bodenstrecke desselben Samens teilen Länge und Ideallinie; das Flugrennen bleibt ohne Gelände', () => {
     for (const seed of SEEDS) {
-      const flug = rennlauf.erzeugeStrecke(seed, 'bergpass', 'mit', 'flug');
+      const flug = rennlauf.erzeugeStrecke(seed, 'bergpass', 'mit', 'flug', 'mit');
       const boden = strecke(seed, 'bergpass');
       expect(boden.laenge).toBe(flug.laenge);
       expect(boden.linie).toEqual(flug.linie);
       expect(flug.tore.map((t) => t.mitte)).toEqual(flug.linie.map((p) => p.mitte));
       expect(flug.brocken.length + flug.geroell.length + flug.platten.length).toBe(0);
+    }
+  });
+
+  it('ohne Hilfen (Q2): keine Sonnensteine, dieselbe Ideallinie, die Gasse bleibt frei', () => {
+    for (const profil of PROFILE) {
+      for (const seed of SEEDS) {
+        const mit = strecke(seed, profil);
+        const ohne = rennlauf.erzeugeStrecke(seed, profil, 'mit', 'boden', 'ohne');
+        expect(mit.thermiken.length).toBeGreaterThan(0);
+        expect(ohne.thermiken).toHaveLength(0);
+        expect(ohne.hilfen).toBe('ohne');
+        expect(ohne.linie).toEqual(mit.linie);
+        for (const b of ohne.brocken) expect(Math.abs(b.y - rennlauf.linienHoehe(ohne, b.x))).toBeGreaterThanOrEqual(BODENLAUF.gasse + b.r);
+      }
     }
   });
 

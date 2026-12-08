@@ -127,6 +127,18 @@ export const BODENSTRECKEN = {
  */
 export type Schrittmacher = 'mit' | 'ohne';
 
+/**
+ * Ob eine Strecke ihre Hilfen hat (Q2, Auftraggeber 2026-12-08): im Flug Thermik, am Boden Sonnensteine. Wettbewerbe
+ * und die meisten Proben haben sie; in der Nebelschlucht wärmt keine Sonne die Steine („Es ist schließlich nebelig.“).
+ * Gilt für Spiel, Zeichnung und die simulierten Bezugsläufe, die Schwelle setzen.
+ */
+export type Streckenhilfen = 'mit' | 'ohne';
+
+export const STRECKENHILFEN = {
+  mit: { hilfen: true },
+  ohne: { hilfen: false },
+} as const satisfies Readonly<Record<Streckenhilfen, { readonly hilfen: boolean }>>;
+
 export const SCHRITTMACHER = {
   mit: { windschatten: true },
   ohne: { windschatten: false },
@@ -142,9 +154,9 @@ export const RENN_FORMATE = ['zeit', 'feld'] as const;
 export type Rennformat = (typeof RENN_FORMATE)[number];
 
 export const RENNFORMAT = {
-  zeit: { name: 'Zeitrennen', schrittmacher: 'mit' as Schrittmacher },
-  feld: { name: 'Feldrennen', schrittmacher: 'ohne' as Schrittmacher },
-} as const satisfies Readonly<Record<Rennformat, { readonly name: string; readonly schrittmacher: Schrittmacher }>>;
+  zeit: { name: 'Zeitrennen', schrittmacher: 'mit' as Schrittmacher, hilfen: 'mit' as Streckenhilfen },
+  feld: { name: 'Feldrennen', schrittmacher: 'ohne' as Schrittmacher, hilfen: 'mit' as Streckenhilfen },
+} as const satisfies Readonly<Record<Rennformat, { readonly name: string; readonly schrittmacher: Schrittmacher; readonly hilfen: Streckenhilfen }>>;
 
 // ---------------------------------------------------------------- Schau
 
@@ -651,6 +663,8 @@ export type ProbenAufgabeDef =
      *  Drachen, der fliegen kann (`probenSperre`, Q1, Auftraggeber 2026-12-08); am Boden läuft jeder, auch ein Flieger
      *  (die Glocke trägt jeder zu Fuß durch die Nebelschlucht, P1). */
     readonly rennklasse: Rennklasse;
+    /** Ob Thermik bzw. Sonnensteine auf der Strecke liegen (Q2: die Nebelschlucht ohne). */
+    readonly hilfen: Streckenhilfen;
     /** Zuschlag auf die Führungsgüte des Bezugslaufs, der die Schwelle setzt (`P_SAUBER` + Zuschlag), wie beim
      *  Zielschießen (P7). Unter `ASSISTENZ_P − P_SAUBER` bleiben, sonst scheitert ein gleich starker Drache allein immer. */
     readonly schwellenZuschlag: number;
@@ -672,7 +686,7 @@ export type ProbenDisziplin = ProbenAufgabeDef['disziplin'];
  * Kulissen der Proben (vorläufig, abzunehmen): eine Schlucht durchfliegen (die ersten Sekunden des Bergpasses, rund die
  * Hälfte des Sprints; nur mit einem Drachen, der fliegt, Q1; dieselbe Aufgabe in der Klamm, der Kristallspalte und der Windscharte,
  * je Ort eine eigene Kulisse, P2), mit der Glocke zu Fuß durch die Nebelschlucht (Bodenrennen für jeden
- * Drachen auf der Langstrecke: Ausdauer und Stärke tragen die Glocke, P1), über die Brandung (Sprint). Renn-Proben haben
+ * Drachen auf der Langstrecke: Ausdauer und Stärke tragen die Glocke, P1; im Nebel ohne Sonnensteine, Q2), über die Brandung (Sprint). Renn-Proben haben
  * keine Tore (P1, Muster ADR 0044): Es zählt, ob der Drache in der Zeit durchkommt. Dornenranken hoch am Torbogen
  * bzw. vor der Stammhöhlung der alten Eiche (P3) wegbrennen bzw. die kalten Laternen im Leuchtturm entzünden (je drei Weitziele, dieselbe Aufgabe; K10), drei Eisstücke im Kraterfirn brechen (dieselbe Aufgabe auf dem
  * Boden, ADR 0045; windstill, weil der Odem nur kurz in die geschützte Kratermulde fliegt – Wind käme als zweite
@@ -681,7 +695,7 @@ export type ProbenDisziplin = ProbenAufgabeDef['disziplin'];
  * einen wilden Wyvern bzw. in der Gruft gegen Grauschwinge bestehen (K.-o.-Kampfprobe, ADR 0032, ADR 0036).
  */
 /** Eine Schlucht durchfliegen: dieselbe Aufgabe an mehreren Orten, je Ort mit eigener Kulisse (P2). */
-const SCHLUCHT_AUFGABE = { disziplin: 'rennen', strecke: 'bergpass', dauer: 14, rennklasse: 'flug', schwellenZuschlag: 0.19 } as const satisfies ProbenAufgabeDef;
+const SCHLUCHT_AUFGABE = { disziplin: 'rennen', strecke: 'bergpass', dauer: 14, rennklasse: 'flug', hilfen: 'mit', schwellenZuschlag: 0.19 } as const satisfies ProbenAufgabeDef;
 
 /** Dornenranken wegbrennen: dieselbe Aufgabe vor dem Torbogen im Burgkeller und vor der Stammhöhlung der alten Eiche (P3). */
 const RANKEN_AUFGABE = {
@@ -689,13 +703,13 @@ const RANKEN_AUFGABE = {
 } as const satisfies ProbenAufgabeDef;
 
 /** Kurzer Flug übers Wasser: Brandung (Netzdieb) und Hafenausfahrt von Salzhafen (Drachenpost). */
-const BRANDUNG_AUFGABE = { disziplin: 'rennen', strecke: 'sprint', dauer: 12, rennklasse: 'flug', schwellenZuschlag: 0.18 } as const satisfies ProbenAufgabeDef;
+const BRANDUNG_AUFGABE = { disziplin: 'rennen', strecke: 'sprint', dauer: 12, rennklasse: 'flug', hilfen: 'mit', schwellenZuschlag: 0.18 } as const satisfies ProbenAufgabeDef;
 
 export const PROBEN_KULISSEN = {
   schlucht: { name: 'Durch die Schlucht', aufgabe: SCHLUCHT_AUFGABE, versuchsErleichterung: true },
   kristallspalte: { name: 'Durch die Kristallspalte', aufgabe: SCHLUCHT_AUFGABE, versuchsErleichterung: true },
   windscharte: { name: 'Durch die Windscharte', aufgabe: SCHLUCHT_AUFGABE, versuchsErleichterung: true },
-  nebelschlucht: { name: 'Durch die Nebelschlucht', aufgabe: { disziplin: 'rennen', strecke: 'langstrecke', dauer: 14, rennklasse: 'boden', schwellenZuschlag: 0.18 }, versuchsErleichterung: true },
+  nebelschlucht: { name: 'Durch die Nebelschlucht', aufgabe: { disziplin: 'rennen', strecke: 'langstrecke', dauer: 14, rennklasse: 'boden', hilfen: 'ohne', schwellenZuschlag: 0.16 }, versuchsErleichterung: true },
   ranken: { name: 'Ranken wegbrennen', aufgabe: RANKEN_AUFGABE, versuchsErleichterung: true },
   eiche: { name: 'Die Höhlung freibrennen', aufgabe: RANKEN_AUFGABE, versuchsErleichterung: true },
   laterne: { name: 'Die Laternen entzünden', aufgabe: { disziplin: 'zielschiessen', zielbahn: 'weite', ziele: 3, stellung: 'haengend', windstill: true, wertung: { mass: 'ziele', schuesse: 4, ringZuschlag: 0 } }, versuchsErleichterung: true },

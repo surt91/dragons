@@ -29,7 +29,7 @@
 import { erzeugeZufall, type Zufall } from '../../zufall.ts';
 import type { AttributId } from '../../genetik/typen.ts';
 import {
-  BODENLAUF, BODENSTRECKEN, type BodenstreckeDef, type Handhabung, KEINE_HANDHABUNG, RENNLAUF, RENNSTRECKEN, RENN_WELT_HOEHE, SCHRITTMACHER, type Schrittmacher,
+  BODENLAUF, BODENSTRECKEN, type BodenstreckeDef, type Handhabung, KEINE_HANDHABUNG, RENNLAUF, RENNSTRECKEN, RENN_WELT_HOEHE, SCHRITTMACHER, STRECKENHILFEN, type Schrittmacher, type Streckenhilfen,
 } from '../daten/minispiele.ts';
 import type { Rennklasse, Streckenprofil } from '../typen.ts';
 import { type Leistungswerte, type Spielstaerke, auf01, wert } from './fuehrung.ts';
@@ -153,8 +153,10 @@ export interface Strecke {
   readonly brocken: readonly Brocken[];
   readonly geroell: readonly Feld[];
   readonly platten: readonly Feld[];
-  /** Thermiken im Flug, Sonnensteine am Boden. */
+  /** Thermiken im Flug, Sonnensteine am Boden; leer bei einer Strecke ohne Hilfen (`hilfen`). */
   readonly thermiken: readonly Thermik[];
+  /** Hat die Strecke Thermik bzw. Sonnensteine (Wettbewerb, die meisten Proben) oder nicht (Nebelschlucht, Q2)? */
+  readonly hilfen: Streckenhilfen;
   readonly startY: number;
   /** Fliegt ein Schrittmacher mit, dessen Windschatten zieht (Wettbewerb), oder fliegt der Drache allein (Probe)? */
   readonly schrittmacher: Schrittmacher;
@@ -164,7 +166,9 @@ export interface Strecke {
  * Erzeugt die Strecke einer Veranstaltung: für alle Starter gleich, Länge und Wegpunkte nach dem Profil. Im Flug sind
  * die Wegpunkte Tore; am Boden die Mitte der brockenfreien Gasse, um die das Gelände (`BODENSTRECKEN`) liegt.
  */
-export function erzeugeStrecke(seed: number, profil: Streckenprofil, schrittmacher: Schrittmacher, rennklasse: Rennklasse): Strecke {
+export function erzeugeStrecke(
+  seed: number, profil: Streckenprofil, schrittmacher: Schrittmacher, rennklasse: Rennklasse, hilfen: Streckenhilfen,
+): Strecke {
   const z = erzeugeZufall(seed ^ 0x2e11);
   const def = RENNSTRECKEN[profil];
   const v = RENNLAUF.bezugsTempo;
@@ -183,16 +187,17 @@ export function erzeugeStrecke(seed: number, profil: Streckenprofil, schrittmach
   }
   const vorlaeufig = { linie, startY };
   const thermiken: Thermik[] = [];
-  for (let i = 0; i < def.thermiken; i++) {
+  const anzahl = STRECKENHILFEN[hilfen].hilfen ? def.thermiken : 0;
+  for (let i = 0; i < anzahl; i++) {
     // gleichmäßig verteilt, mit etwas Zufall; mal auf der Ideallinie, mal abseits
-    const anteil = (i + 0.5 + (z.zahl() - 0.5) * 0.6) / def.thermiken;
+    const anteil = (i + 0.5 + (z.zahl() - 0.5) * 0.6) / anzahl;
     const mitteX = laenge * (0.08 + 0.84 * anteil);
     const breite = v * zwischen(z, 1.0, 1.5);
     const hoehe = linienHoehe(vorlaeufig, mitteX);
     const mitte = Math.max(130, Math.min(RENN_WELT_HOEHE - 130, hoehe + (z.zahl() * 2 - 1) * 170));
     thermiken.push({ x0: mitteX - breite / 2, x1: mitteX + breite / 2, mitte, hoehe: RENNLAUF.thermikHoehe });
   }
-  const basis = { profil, rennklasse, laenge, linie, thermiken, startY, schrittmacher };
+  const basis = { profil, rennklasse, laenge, linie, thermiken, hilfen, startY, schrittmacher };
   switch (rennklasse) {
     case 'flug':
       return { ...basis, tore: linie.map((p) => ({ x: p.x, mitte: p.mitte, luecke: RENNLAUF.torLuecke })), brocken: [], geroell: [], platten: [] };

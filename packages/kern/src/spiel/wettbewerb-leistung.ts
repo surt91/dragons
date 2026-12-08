@@ -56,7 +56,7 @@ export function rennstrecke(seed: number, v: Pick<Veranstaltung, 'id' | 'strecke
   const { strecke, rennklasse } = rennart(v);
   const format = rennformatVon(v);
   const schluessel = `strecke:${v.festtag}:${v.liga}:${strecke}`;
-  return STRECKEN(`${seed}|${schluessel}|${format}|${rennklasse}`, () => erzeugeStrecke(aufgabenSeed(seed, schluessel), strecke, RENNFORMAT[format].schrittmacher, rennklasse));
+  return STRECKEN(`${seed}|${schluessel}|${format}|${rennklasse}`, () => erzeugeStrecke(aufgabenSeed(seed, schluessel), strecke, RENNFORMAT[format].schrittmacher, rennklasse, RENNFORMAT[format].hilfen));
 }
 
 /**

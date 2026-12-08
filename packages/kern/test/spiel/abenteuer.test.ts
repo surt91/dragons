@@ -15,7 +15,7 @@ import {
 import type { AusflugErgebnisDef, AusflugSzeneDef } from '../../src/spiel/daten/ausfluege.ts';
 import { vermerkeSzene } from '../../src/spiel/ausflug.ts';
 import { kurzeStrecke } from '../../src/spiel/abenteuer-probe.ts';
-import { ASSISTENZ_P, PROBEN_KULISSEN, P_SAUBER, RENNKLASSEN, type Rennwerte, alsLeistung, pAusErgebnis, rennlauf, rennwert } from '../../src/index.ts';
+import { ASSISTENZ_P, PROBEN_KULISSEN, P_SAUBER, RENNKLASSEN, STRECKENHILFEN, type Rennwerte, alsLeistung, pAusErgebnis, rennlauf, rennwert } from '../../src/index.ts';
 import { alleErfuellt } from '../../src/spiel/voraussetzungen.ts';
 import { fuelleText, kannFliegen, phaenotypVon } from '../../src/spiel/grundlagen.ts';
 import { aendereDrache, fuegeTierHinzu, leeresGestuet, reich } from './hilfen.ts';
@@ -671,6 +671,19 @@ describe('Proben in Szenen', () => {
     // Am Boden läuft jeder, auch ein Flieger (Nebelschlucht, P1).
     expect(laufenderAusflug(inSzene(flieger.stand, flieger.id, 'glocke-schlucht'))!.wahl[0]!.gesperrt).toBeNull();
     expect(laufenderAusflug(inSzene(flieger.stand, laeufer.id, 'glocke-schlucht'))!.wahl[0]!.gesperrt).toBeNull();
+  });
+
+  it('Renn-Proben ohne Hilfen (Q2): In der Nebelschlucht liegen keine Sonnensteine, sonst Thermik bzw. Sonnensteine', () => {
+    expect(PROBEN_KULISSEN.nebelschlucht.aufgabe.hilfen).toBe('ohne');
+    for (const [kulisse, k] of Object.entries(PROBEN_KULISSEN)) {
+      const def = k.aufgabe;
+      if (def.disziplin !== 'rennen') continue;
+      for (const seed of [1, 2, 3, 4, 5]) {
+        const s = kurzeStrecke(seed * 7919, def, def.rennklasse);
+        expect(s.hilfen, kulisse).toBe(def.hilfen);
+        expect(s.thermiken.length > 0, `${kulisse} ${seed}`).toBe(STRECKENHILFEN[def.hilfen].hilfen);
+      }
+    }
   });
 
   it('Renn-Proben mit Schwellen-Zuschlag (P7): „mittel“ besteht meist, ein gleich starker Drache allein noch', () => {

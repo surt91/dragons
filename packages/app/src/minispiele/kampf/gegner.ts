@@ -13,6 +13,8 @@ export interface KampfGegner {
   readonly schild: AushaengeschildImFeld | null;
   /** Skelett-Teilesatz statt lebender Drachentexturen nutzen (Grauschwinge). */
   readonly skelett?: boolean;
+  /** Größe im Kampf im Verhältnis zum eigenen Drachen (1 = gleich groß; Grauschwinge 2, ADR 0032/Q8). */
+  readonly massstab: number;
 }
 
 /**
@@ -23,6 +25,6 @@ export function kampfGegner(g: { readonly name: string; readonly gestuet: string
   const schild = anzeige?.aushaengeschild ?? null;
   return {
     name: anzeige?.name ?? g.name, gestuet: anzeige?.gestuet ?? g.gestuet, art: g.art,
-    aussehen: schild?.imJahr.aussehen ?? REFERENZ_AUSSEHEN[g.art], schild,
+    aussehen: schild?.imJahr.aussehen ?? REFERENZ_AUSSEHEN[g.art], schild, massstab: 1,
   };
 }

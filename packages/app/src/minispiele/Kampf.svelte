@@ -63,7 +63,7 @@
   $effect(() => {
     if (assistenz) return;
     let aktuell = true;
-    ladeKampfpaar(aussehen, gegner.aussehen, { gegnerSkelett: gegner.skelett }).then(
+    ladeKampfpaar(aussehen, gegner).then(
       (p) => { if (aktuell) paar = p; },
       (fehler: unknown) => console.error('Kampffiguren nicht geladen', fehler),
     ).finally(() => { if (aktuell) geladen.figuren = true; });

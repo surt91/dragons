@@ -10,6 +10,7 @@
 import type { Aussehen, FeinesZeichen, Kommando, Zeichen } from '@drachen/kern';
 import { BAND_FALL, type BandSeite, KAMPF_ZEICHEN, type KampfBewegung, kampfMasse, kampfPaar, kampfStellung, mische } from '@drachen/darstellung';
 import { type SpielFigur, drachenSpielFigur } from '../../lib/drachenbilder.ts';
+import type { KampfGegner } from './gegner.ts';
 import { BAND_REIHENFOLGE, type Band } from './texte.ts';
 
 /** Was das Spiel von der Figur gerade sehen will. `t` (beim Zeichnen) zählt ab dem Beginn des Wunschs. */
@@ -119,10 +120,14 @@ function ladeFigur(aussehen: Aussehen, skelett = false): Promise<SpielFigur> {
   });
 }
 
-/** Lädt beide Kampffiguren und stellt sie im selben Maßstab auf (`kampfPaar`). */
-export async function ladeKampfpaar(eigen: Aussehen, gegner: Aussehen, optionen?: { readonly gegnerSkelett?: boolean }): Promise<Kampfpaar> {
-  const [a, b] = await Promise.all([ladeFigur(eigen), ladeFigur(gegner, Boolean(optionen?.gegnerSkelett))]);
+/**
+ * Lädt beide Kampffiguren und stellt sie im selben Maßstab auf (`kampfPaar`). Ein größerer Gegner (`massstab` > 1)
+ * wird um diesen Faktor vergrößert; der Abstand wächst um die halbe Mehrgröße, damit beide sich weiter treffen.
+ */
+export async function ladeKampfpaar(eigen: Aussehen, gegner: Pick<KampfGegner, 'aussehen' | 'skelett' | 'massstab'>): Promise<Kampfpaar> {
+  const [a, b] = await Promise.all([ladeFigur(eigen), ladeFigur(gegner.aussehen, Boolean(gegner.skelett))]);
   const m = Math.min(a.bild.massstab, b.bild.massstab);
   const paar = kampfPaar(a.figur.glieder, b.figur.glieder);
-  return { eigen: alsKampffigur(a, m, paar.weite[0]), gegner: alsKampffigur(b, m, paar.weite[1]), abstand: paar.abstand * m };
+  const f = gegner.massstab;
+  return { eigen: alsKampffigur(a, m, paar.weite[0]), gegner: alsKampffigur(b, m * f, paar.weite[1]), abstand: paar.abstand * m * (1 + f) / 2 };
 }

@@ -107,6 +107,19 @@ export const KOPF_TEIL: Readonly<Record<KopfTyp, KopfName>> = {
   himmel: 'kopf-himmel',
 };
 
+/**
+ * Kontrast der Malerei des Körperstreifens je Kopfbild, damit der Hals so dicht lasiert ist wie der gemalte Kopf, an
+ * den er stößt. Der Himmelsdrachenkopf ist zart und hell gemalt; mit vollem Kontrast stünde der Hals mit kräftigen
+ * Schuppenrändern satter blau daneben.
+ */
+const KOERPER_KONTRAST: Readonly<Record<KopfName, number>> = {
+  'kopf-kraeftig': 1,
+  'kopf-schlank': 1,
+  'kopf-funke': 1,
+  'kopf-wurm': 1,
+  'kopf-himmel': 0.7,
+};
+
 // ---------------------------------------------------------------- Plan
 
 const istGeometrie = (x: PlanOptionen | Geometrie): x is Geometrie => 'koerper' in x && 'kopf' in x;
@@ -301,7 +314,7 @@ function planAus(a: Aussehen, geo: Geometrie, kieferWinkel?: number, skelett = f
   }
   const koerperMaterial: Material = {
     textur: koerperTeil, modus: 'schuppen', schuppen: schuppenK, haut: farben.haut, bauch: farben.bauchR, bauchAb: kMeta.bauchAb,
-    ...farben.muster, rundung: skelett ? 0.65 : 1, schillern: farben.schillern,
+    ...farben.muster, rundung: skelett ? 0.65 : 1, schillern: farben.schillern, kontrast: KOERPER_KONTRAST[km.teil],
     ...(skelett ? { skelett: true } : {}),
     fadeS: geo.spitze ? undefined : [0, Math.min(0.1, (3 * st) / koerperLaenge)],
     fadeEnde: geo.kopf.ansatz === 'hinten'
@@ -493,6 +506,12 @@ interface KopfMasse {
 
 /** Gitter des Kopfes (Spalten, Zeilen), wenn er am Hinterhaupt abgeschnitten wird: fein genug für eine schmale Schnittkante. */
 const NETZ_HINTEN = [120, 80] as const;
+/**
+ * Querkoordinate des ganzen Kopfes, wenn der Hals von hinten kommt (dort ist er kein Stück der Halsröhre). Sie setzt die
+ * Phase des Schillerns: Mit 0 (Rücken) schillerte der Kopf flieder, während die Halsflanke daneben himmelblau schillert.
+ * Unter `bauchAb` des Kopfes, damit er keine Bauchlasur bekommt.
+ */
+const KOPF_Q_HINTEN = 0.15;
 /** Breite des weichen Übergangs an der Schnittlinie (in Bildhöhen). */
 const SCHNITT_WEICH = 0.014;
 
@@ -609,7 +628,7 @@ function kopfAbbildung(
       const muStumpf: Punkt = [gesamtLaenge - b.lam, -b.lat * 2 * 1.5 * halsBei(b.lam).hw];
       const mu = lerp(muStarr, muStumpf, g);
       const kehle = glatt01((v - (meta.kehle[1] - 0.06)) / 0.12) * (1 - glatt01((u - kehleU) / 0.06));
-      const q = vonHinten ? 0 : klemme(b.lat + 0.5, 0, 1) * kehle;
+      const q = vonHinten ? KOPF_Q_HINTEN : klemme(b.lat + 0.5, 0, 1) * kehle;
       return { q, s: u, mu, al: deckung(u, v) };
     },
   );

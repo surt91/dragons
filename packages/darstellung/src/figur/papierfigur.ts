@@ -21,7 +21,7 @@ import { flammenUmrisse, zeichneFlamme } from './flamme.ts';
 import type { BandSeite } from './kampf-namen.ts';
 import { kampfzeichenPunkte, zeichneKampfzeichen } from './kampfzeichen.ts';
 import { type Form, type GliederOptionen, type Gliederfigur, type KopfSchicht, befehlsGrenzen, formGrenzen, gliederfigur } from './gliederung.ts';
-import { type Hautbild, hautGrenzen, hautnetz, zeichneHaut } from './haut.ts';
+import { type Hautbild, type Unterlage, hautGrenzen, hautnetz, zeichneHaut } from './haut.ts';
 import { type Mat, auf, mal, schiebe } from './matrix.ts';
 import type { Loesung } from './stellung.ts';
 
@@ -350,6 +350,8 @@ export function zeichneFigur(ctx: CanvasRenderingContext2D, figur: Papierfigur, 
   const letzterLeib = g.leib[g.leib.length - 1]!;
   // Mit Haut steht der Leib als ein Stück an der Stelle des ersten Leibglieds (die Leibglieder folgen aufeinander)
   const haut = figur.haut, leib = new Set(g.leib), ersterLeib = g.reihenfolge.find((i) => leib.has(i));
+  // Der Rückenkamm liegt mit Haut auf ihrer Ebene (ein Schatten für beide)
+  const kamm = new Set(haut ? g.anhang.map((x) => x.teil) : []);
   // Klammern liegen auf ihrer Teilegruppe: erst alle Teile der Gruppe, dann ihre Klammern
   let offen: { x: number; y: number; r: number }[] = [];
   let gruppe = '';
@@ -371,8 +373,8 @@ export function zeichneFigur(ctx: CanvasRenderingContext2D, figur: Papierfigur, 
       Z = mal(weg, Z);
       G = mal(weg, G);
     }
-    if (!haut || !leib.has(i)) teilZeichnen(ctx, figur, i, mal(V, mal(Z, L)), loesung, schatten, optionen.teilbild);
-    else if (i === ersterLeib) zeichneHaut(ctx, haut, loesung, V, figur.weltZuRaster, schatten);
+    if (haut && i === ersterLeib) zeichneHaut(ctx, haut, loesung, V, figur.weltZuRaster, schatten, kammUnterlagen(figur, loesung));
+    else if (!kamm.has(i) && !(haut && leib.has(i))) teilZeichnen(ctx, figur, i, mal(V, mal(Z, L)), loesung, schatten, optionen.teilbild);
     if (teil.klammer > 0 && (optionen.klammern || optionen.gelenke)) {
       const q = auf(mal(V, G), teil.gelenk);
       if (optionen.klammern) offen.push({ x: q[0], y: q[1], r: Math.max(1.6, teil.klammer * massstab) });
@@ -390,6 +392,14 @@ export function zeichneFigur(ctx: CanvasRenderingContext2D, figur: Papierfigur, 
   zeichneFlamme(ctx, g, loesung, V, schatten);
   zeichneKampfzeichen(ctx, g, loesung, V, 'oben');
   if (optionen.baender) zeichneBaender(ctx, g, loesung, V, optionen.baender, true);
+}
+
+/** Rückenkamm als Unterlage der Haut: je Teil sein Bild und die Abbildung Bildpixel → Welt in der Stellung. */
+function kammUnterlagen(figur: Papierfigur, loesung: Loesung): Unterlage[] {
+  return figur.glieder.anhang.map(({ teil }) => {
+    const tb = figur.bilder[teil]!;
+    return { bild: tb.bild, M: mal(loesung.zeichnen[teil]!, mal(figur.rasterZuWelt, schiebe(tb.x, tb.y))) };
+  });
 }
 
 /** Ein starres Teil mit der Abbildung `C` (Raster → Kontext) und seinem Schatten. */

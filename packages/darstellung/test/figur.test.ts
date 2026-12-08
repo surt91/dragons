@@ -7,6 +7,7 @@ import {
 } from '../src/index.ts';
 import { KAMPF_BEWEGUNG, kampfStellung } from '../src/figur/kampf.ts';
 import { KAMPF_BEWEGUNGEN } from '../src/figur/kampf-namen.ts';
+import { gemischt } from '../src/figur/haut.ts';
 import { alleZahlen, ersteUnendliche } from './hilfen.ts';
 
 const ARTEN = Object.keys(REFERENZ_AUSSEHEN) as ArtId[];
@@ -223,10 +224,11 @@ describe('Stellung lösen', () => {
         }
         const hals = f.leib[f.leib.length - 1]!, kg = f.teile[f.kopf]!.gelenk;
         expect(abstand(auf(l.lage[f.kopf]!, kg), auf(l.lage[hals]!, kg)), `${wo} kopf`).toBeLessThan(1e-6);
-        // der Kamm klebt am Leibteil; gesträubt (Kampf) hebt er sich höchstens um seinen Hub ab
+        // der Kamm klebt an der Haut seines Fußes; gesträubt (Kampf) hebt er sich höchstens um seinen Hub ab
         for (const x of f.anhang) {
-          if (p.fein.schuppen === 0) expect(l.lage[x.teil], wo).toBe(l.lage[x.eltern]);
-          else expect(abstand(auf(l.lage[x.teil]!, f.teile[x.teil]!.gelenk), auf(l.lage[x.eltern]!, f.teile[x.teil]!.gelenk)), wo).toBeLessThanOrEqual(x.hub * 1.001 + 1e-9);
+          const fuss = gemischt(l.lage, x.gewicht);
+          if (p.fein.schuppen === 0) expect(l.lage[x.teil], wo).toEqual(fuss);
+          else expect(abstand(auf(l.lage[x.teil]!, f.teile[x.teil]!.gelenk), auf(fuss, f.teile[x.teil]!.gelenk)), wo).toBeLessThanOrEqual(x.hub * 1.001 + 1e-9);
         }
         // Beine: Hüfte am Leib, Knie und Knöchel verbunden, Längen erhalten
         for (const r of f.beine) {

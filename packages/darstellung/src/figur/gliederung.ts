@@ -22,6 +22,7 @@ import type { Punkt } from '../geometrie/vektor.ts';
 import type { KopfStueck } from '../teile/manifest.ts';
 import { type KieferLage, STUECKE, stueckeInRuhe } from '../webgl/kiefer.ts';
 import { type BandAnker, bandAnker } from './baender.ts';
+import { type HautGewicht, hautGewichte, starreGewichte } from './haut.ts';
 import type { BandOrt } from './kampf-namen.ts';
 import { netzGrenzen } from '../webgl/netz.ts';
 import { type Befehl, HALSENDE_BEFEHL, RIPPEN_BEFEHL, type Zeichenplan, zeichenplan } from '../webgl/plan.ts';
@@ -128,10 +129,11 @@ export interface Gliederfigur {
   /** Anzahl der Schwanzteile am Anfang der Leibkette. */
   schwanzTeile: number;
   /**
-   * Aufgeklebte Teile (Rückenkamm): bewegen sich genau wie ihr Leibteil (beides Indizes in `teile`). Gesträubt (feines
-   * Zeichen „Schuppen“) heben sie sich um `hub` (Welt) in Richtung `oben` (Mittel der Normalen ihrer Elemente) ab.
+   * Aufgeklebte Teile (Rückenkamm, Index in `teile`): Mit Haut ist jedes Kammelement ein eigenes Teil und folgt der Haut
+   * an seinem Fuß (`gewicht` wie `Leibhaut.gewichte` dort); am Skelett hängt der Kamm je Leibglied starr an ihm.
+   * Gesträubt (feines Zeichen „Schuppen“) heben sie sich um `hub` (Welt) in Richtung `oben` (Mittel der Normalen) ab.
    */
-  anhang: { teil: number; eltern: number; oben: Punkt; hub: number }[];
+  anhang: { teil: number; gewicht: HautGewicht; oben: Punkt; hub: number }[];
   /** Schwanzspitze (Quaste, Spaten …) als eigenes Teil am Schwanzende, −1 = keine. */
   spitze: number;
   kopf: number;
@@ -170,6 +172,8 @@ export interface Leibhaut {
   unten: number[];
   /** Halbmesser der runden Enden an der Schwanzspitze und am Kopfgelenk. */
   kappen: [number, number];
+  /** Je Stützstelle bis `ende` die Glieder, denen die Haut dort folgt (`hautGewichte`; am Skelett starr). */
+  gewichte: HautGewicht[];
 }
 
 export interface GliederOptionen {
@@ -362,7 +366,7 @@ export function gliederfigur(a: Aussehen, optionen: GliederOptionen = {}): Glied
   // Leibhaut: der ganze Leib bis zum Kopfgelenk in einem Stück (Umriss wie die Leibteile zusammen)
   const kopfKappe = gelenkKreis();
   const haut: Leibhaut = {
-    formen: [streifen(0, iKopf), schwanzKappe, kopfKappe], ende: iKopf, oben: randOben, unten: randUnten,
+    formen: [streifen(0, iKopf), schwanzKappe, kopfKappe], ende: iKopf, oben: randOben, unten: randUnten, gewichte: [],
     kappen: [schwanzKappe.art === 'kreis' ? schwanzKappe.radius : 0, kopfKappe.art === 'kreis' ? kopfKappe.radius : 0],
   };
   // Wurzel: das Rumpfstück in der Mitte zwischen Hüfte und Schulter
@@ -380,22 +384,11 @@ export function gliederfigur(a: Aussehen, optionen: GliederOptionen = {}): Glied
   });
 
   // ---------------------------------------------------------------- Rückenkamm und Schwanzspitze: hinter den Leib geklebt
-  const anhang: Gliederfigur['anhang'] = [];
-  const kamm = new Map<number, Befehl[]>();
-  for (const b of befehle) {
-    if (!istRuecken(b.name)) continue;
-    const r = geo.ruecken[Number(/\d+$/.exec(b.name)![0])];
-    if (!r) continue;
-    let k = 0;
-    while (k + 2 < grenzen.length && r.index >= grenzen[k + 1]!) k++;
-    kamm.set(k, [...(kamm.get(k) ?? []), b]);
-  }
-  // Reihenfolge wie im Plan (vom Schwanz zum Kopf, vordere Elemente liegen oben)
-  for (const k of [...kamm.keys()].sort((x, y) => x - y)) {
-    if (!befehlsGrenzen(kamm.get(k)!)) continue;
-    const teil = neu(`ruecken${k}`, 'ruecken', false, ebene(`ruecken${k}`, kamm.get(k)!), null, teile[leib[k]!]!.gelenk, 0);
-    anhang.push({ teil, eltern: leib[k]!, ...kammHub(geo, kamm.get(k)!) });
-  }
+  const kamm = kammTeile(geo, befehle, grenzen, optionen.skelett ?? false);
+  const kammStellen = [...kamm].map(([k, x]) => ({
+    teil: neu(`ruecken${k}`, 'ruecken', false, ebene(`ruecken${k}`, x.befehle), null, x.fuss ?? teile[leib[k]!]!.gelenk, 0),
+    stelle: x.fuss ? x.stelle : -1, glied: x.fuss ? -1 : leib[k]!, ...kammHub(geo, x.befehle),
+  }));
   const spitzenBefehle = befehle.filter((b) => b.name === 'schwanzspitze');
   const spitze = geo.spitze && befehlsGrenzen(spitzenBefehle)
     ? neu('spitze', 'leib', false, ebene('spitze', spitzenBefehle), null, geo.spitze.p, geo.spitze.typ === 'quaste' ? Math.max(1.4 * st, rO[0]! * 0.5) : 0)
@@ -489,7 +482,7 @@ export function gliederfigur(a: Aussehen, optionen: GliederOptionen = {}): Glied
     reihenfolge.push(b.oben, b.unten, b.fuss);
   };
   beine.filter((b) => b.bein.fern).forEach(beinTeile);
-  anhang.forEach((x) => reihenfolge.push(x.teil));
+  kammStellen.forEach((x) => reihenfolge.push(x.teil));
   if (spitze >= 0) reihenfolge.push(spitze);
   reihenfolge.push(halsende, ...leib);
   beine.filter((b) => !b.bein.fern).forEach(beinTeile);
@@ -506,10 +499,40 @@ export function gliederfigur(a: Aussehen, optionen: GliederOptionen = {}): Glied
   let bauchTief = Infinity;
   for (let i = iH; i <= iS; i++) bauchTief = Math.min(bauchTief, K.mitte[i]![1] - rU[i]!);
 
+  // Haut: Gewichte je Stützstelle; der Kamm folgt ihnen an seinem Fuß (am Skelett starr seinem Leibglied)
+  const geoK = { ...geo, koerper: K };
+  haut.gewichte = optionen.skelett ? starreGewichte(stelleTeil, iKopf) : hautGewichte({ geo: geoK, stelleTeil, leib, kopf, teile, haut });
+  const anhang: Gliederfigur['anhang'] = kammStellen.map(({ teil, stelle, glied, oben, hub }) => ({
+    teil, oben, hub, gewicht: glied >= 0 ? { teil: glied, nachbar: glied, w: 0 } : haut.gewichte[Math.min(stelle, iKopf)]!,
+  }));
+
   return {
-    aussehen: a, skelett: optionen.skelett ?? false, haltung, schlagRuhe: haltung === 'fliegend' && geo.fluegel ? fluegelSchlag(0, a.fluegelHebung).hebung : null, geo: { ...geo, koerper: K }, plan, ebenen, kopfZu, teile, reihenfolge, leib, wurzel, halsTeile: zahl.hals, schwanzTeile: zahl.schwanz,
-    anhang, spitze, kopf, halsende, kiefer, beine, fluegel, schnauze, bauchTief, rahmen, stelleTeil, haut, baender: bandAnker(K, stelleTeil, iH, iS, rO, rU),
+    aussehen: a, skelett: optionen.skelett ?? false, haltung, schlagRuhe: haltung === 'fliegend' && geo.fluegel ? fluegelSchlag(0, a.fluegelHebung).hebung : null, geo: geoK, plan, ebenen, kopfZu, teile, reihenfolge, leib, wurzel, halsTeile: zahl.hals, schwanzTeile: zahl.schwanz,
+    anhang, spitze, kopf, halsende, kiefer, beine, fluegel, schnauze, bauchTief, rahmen, stelleTeil, haut, baender: bandAnker(K, iH, iS, rO, rU),
   };
+}
+
+/**
+ * Befehle des Rückenkamms als Teile (Reihenfolge wie im Plan, vom Schwanz zum Kopf; vordere Elemente liegen oben). Mit
+ * Haut ist jedes Element ein Teil mit seinem Fuß (Ansatz und Stützstelle); am Skelett ein Teil je Leibglied ohne Fuß.
+ */
+function kammTeile(
+  geo: Geometrie, befehle: readonly Befehl[], grenzen: readonly number[], skelett: boolean,
+): Map<number, { befehle: Befehl[]; fuss: Punkt | null; stelle: number }> {
+  const kamm = new Map<number, { befehle: Befehl[]; fuss: Punkt | null; stelle: number }>();
+  for (const b of befehle) {
+    if (!istRuecken(b.name)) continue;
+    const nr = Number(/\d+$/.exec(b.name)![0]), r = geo.ruecken[nr];
+    if (!r) continue;
+    let k = 0;
+    while (k + 2 < grenzen.length && r.index >= grenzen[k + 1]!) k++;
+    const schluessel = skelett ? k : nr;
+    const x = kamm.get(schluessel) ?? { befehle: [], fuss: skelett ? null : r.basis, stelle: r.index };
+    x.befehle.push(b);
+    kamm.set(schluessel, x);
+  }
+  for (const [k, x] of kamm) if (!befehlsGrenzen(x.befehle)) kamm.delete(k);
+  return new Map([...kamm].sort((a, b) => a[0] - b[0]));
 }
 
 /** Richtung und Strecke, um die sich ein Kammteil beim Sträuben abhebt: Mittel der Normalen, ein gutes Drittel der Höhe. */

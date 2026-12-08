@@ -19,6 +19,7 @@
  */
 import type { Punkt } from '../geometrie/vektor.ts';
 import { type Gliederfigur, schlagAnteil } from './gliederung.ts';
+import { gemischt } from './haut.ts';
 import { BAND_ORTE, type BandOrt, KAMPF_FEINE_ZEICHEN, type KampfFeinZeichen } from './kampf-namen.ts';
 import { type Mat, EINS, auf, dehne, dreheUm, mal, schiebe } from './matrix.ts';
 
@@ -165,12 +166,13 @@ export function loese(f: Gliederfigur, p: Stellung, optionen: LoeseOptionen = {}
     F = mal(F, dreheUm(f.teile[ti]!.gelenk, (p.hinten[f.wurzel - 1 - k] ?? 0) + zittern(ti)));
     lage[ti] = zeichnen[ti] = F;
   }
-  // Schwanzspitze am Schwanzende; aufgeklebte Teile (Rückenkamm) folgen ihrem Leibteil
+  // Schwanzspitze am Schwanzende; aufgeklebte Teile (Rückenkamm) folgen der Haut an ihrem Fuß
   if (f.spitze >= 0 && f.geo.spitze) lage[f.spitze] = zeichnen[f.spitze] = mal(F, dreheUm(f.geo.spitze.p, p.spitze + zittern(f.spitze)));
   const straeuben = Math.max(0, Math.min(1, p.fein.schuppen));
   for (const x of f.anhang) {
-    lage[x.teil] = straeuben > 0 ? mal(lage[x.eltern]!, kammGestraeubt(f, x, straeuben, p.flackern)) : lage[x.eltern]!;
-    zeichnen[x.teil] = straeuben > 0 ? lage[x.teil]! : zeichnen[x.eltern]!;
+    const fuss = gemischt(lage, x.gewicht);
+    lage[x.teil] = straeuben > 0 ? mal(fuss, kammGestraeubt(f, x, straeuben, p.flackern)) : fuss;
+    zeichnen[x.teil] = straeuben > 0 ? lage[x.teil]! : gemischt(zeichnen, x.gewicht);
   }
 
   // Flügel: Innenteil am Rumpf, Hand am Innenteil; der ferne Flügel läuft leicht nach

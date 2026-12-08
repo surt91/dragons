@@ -2,7 +2,7 @@
  * Prüfbogen „Leibhaut“ (Taskliste Leibhaut, L1): alle Arten und die Grauschwinge (Skelett) liegend, schlafend und im
  * Kampf, gezeichnet mit `zeichneFigur`. Unter jeder Zeile Lupen auf Hals und Schwanz (Lücken, Stufen, Schatten).
  * Zum Vergleich mit einem älteren Stand die Seite dort aufnehmen (`?titel=` beschriftet den Bogen).
- * `?arten=a,b` wählt Arten, `?lupe=0` lässt die Lupen weg. Am Ende steht die Zeit je Figur und Bild (ms).
+ * `?arten=a,b` wählt Arten, `?lupe=0` lässt die Lupen weg, `?hinlegen=1` zeigt statt der Spalten das Hinlegen zum Schlaf. Am Ende steht die Zeit je Figur und Bild (ms).
  * Wenn alles gezeichnet ist, steht `data-fertig="1"` am <body>.
  */
 import { type Aussehen, type ArtId, REFERENZ_AUSSEHEN } from '@drachen/kern';
@@ -20,7 +20,9 @@ const AUFLOESUNG = 2.4 * D;
 const BREITE = Number(param.get('breite') ?? 230);
 
 /** Spalten: Bewegung und Zeitpunkt; Bänder im Kampf. */
-const SPALTEN: { name: string; bewegung: Bewegung; t: number; baender?: boolean }[] = [
+type Spalte = { name: string; bewegung: Bewegung; t: number; baender?: boolean };
+const HINLEGEN: Spalte[] = [0.6, 1, 1.4, 1.8, 2.2, 2.8, 5].map((t) => ({ name: `schlafen ${t}`, bewegung: 'schlafen', t }));
+const SPALTEN: Spalte[] = param.get('hinlegen') === '1' ? HINLEGEN : [
   { name: 'liegen', bewegung: 'liegen', t: 1 },
   { name: 'schlafen 0', bewegung: 'schlafen', t: 0 },
   { name: 'schlafen 3,2', bewegung: 'schlafen', t: 3.2 },

@@ -6,6 +6,7 @@ import {
   stellung,
 } from '../src/index.ts';
 import { bandUmrisse } from '../src/figur/baender.ts';
+import { hautAbbildung } from '../src/figur/haut.ts';
 import { ersteUnendliche } from './hilfen.ts';
 
 const ARTEN = Object.keys(REFERENZ_AUSSEHEN) as ArtId[];
@@ -137,13 +138,13 @@ describe.each(FAELLE)('Kampf – %s', (_, f) => {
     expect(zuck.spitze !== ohne.spitze || zuck.hinten.at(-1) !== ohne.hinten.at(-1)).toBe(true);
   });
 
-  it('Bänder folgen ihrem Leibglied; ein abgerissenes fällt und ist danach weg', () => {
+  it('Bänder folgen der Haut an ihrer Stelle; ein abgerissenes fällt und ist danach weg', () => {
     for (const b of ['kampfstand', 'vorstoss', 'schweifhieb', 'aufgeben'] as KampfBewegung[]) {
       const l = loese(f, kampfStellung(f, b, 0.6));
       const formen = bandUmrisse(f, l);
       expect(formen.length).toBe(BAND_ORTE.length * 5);
       BAND_ORTE.forEach((ort, k) => {
-        const a = f.baender[ort], mitte = auf(l.lage[a.teil]!, a.mitte), dicke = abstand(a.oben, a.unten);
+        const a = f.baender[ort], mitte = auf(hautAbbildung(f, l.zeichnen, a.stelle), a.mitte), dicke = abstand(a.oben, a.unten);
         // der Querstreifen (dritte Form des Bandes) liegt um die Leibmitte des Ankers
         const streifen = formen[k * 5 + 2]!.punkte;
         const c: Punkt = [streifen.reduce((s, p) => s + p[0], 0) / streifen.length, streifen.reduce((s, p) => s + p[1], 0) / streifen.length];

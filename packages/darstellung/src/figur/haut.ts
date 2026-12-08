@@ -13,8 +13,8 @@
 import { bogenlaengen } from '../geometrie/kurven.ts';
 import type { Rechteck } from '../geometrie/typen.ts';
 import type { Punkt } from '../geometrie/vektor.ts';
-import type { Gliederfigur } from './gliederung.ts';
-import { type Mat, auf, mal } from './matrix.ts';
+import type { Gliederfigur, Leibhaut } from './gliederung.ts';
+import { type Mat, auf, dreheUm, mal } from './matrix.ts';
 import type { Loesung } from './stellung.ts';
 
 /** Ungefähre Anzahl der Scheiben je Leib. */
@@ -28,11 +28,16 @@ const RAND = 1.5;
 /** Überlappung der Clip-Flächen in Zielpixeln (gegen Antialias-Linien zwischen den Scheiben). */
 const UEBERLAPPUNG = 0.6;
 
-/** Zwei Leibglieder (Indizes in `teile`) und das Gewicht des zweiten; das erste wiegt `1 − w`. */
+/**
+ * Zwei Glieder (Indizes in `teile`) und das Gewicht des zweiten; das erste wiegt `1 − w`. Mit `um` (Ruhelage) wird nicht
+ * linear gemischt, sondern um diesen Punkt anteilig gedreht: am Kopfgelenk, wo sich der Kopf gegen den Hals weit
+ * dreht (im Schlaf liegt er flach vor dem gesenkten Hals) und eine lineare Mischung den Hals einschnüren würde.
+ */
 export interface HautGewicht {
   teil: number;
   nachbar: number;
   w: number;
+  um?: Punkt;
 }
 
 /** Grenze zwischen zwei Scheiben: Ecken in Ruhelage (Welt) und ihr Gewicht. */
@@ -45,23 +50,33 @@ export interface HautEcke extends HautGewicht {
 
 const glatt = (x: number): number => (x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x));
 
+/** Was `hautGewichte` von der Figur braucht (die Gewichte selbst stehen danach in `Leibhaut.gewichte`). */
+export type HautQuelle = Pick<Gliederfigur, 'geo' | 'stelleTeil' | 'leib' | 'kopf' | 'teile'> & { haut: Pick<Leibhaut, 'ende' | 'oben' | 'unten'> };
+
 /**
  * Gewichte je Stützstelle der Leibröhre bis zum Ende der Haut: An jeder Grenze zweier Leibglieder wird über
- * `UEBERBLENDUNG` des Leibdurchmessers weich übergeblendet (höchstens bis zur Mitte der Nachbarglieder).
+ * `UEBERBLENDUNG` des Leibdurchmessers weich übergeblendet (höchstens bis zur Mitte der Nachbarglieder). Zum Kopfgelenk
+ * hin schwenkt die Haut über dieselbe Strecke in die Lage des Kopfes ein (Drehung um das Kopfgelenk, höchstens um
+ * `KOPF_MITDREHEN`): Dreht sich der Kopf, biegt sich der Hals vor dem Gelenk mit, statt dort abzuknicken; das
+ * Kopfgelenk bleibt das Hautende.
  */
-export function hautGewichte(g: Gliederfigur): HautGewicht[] {
+export function hautGewichte(g: HautQuelle): HautGewicht[] {
   const K = g.geo.koerper, st = g.stelleTeil, s = bogenlaengen(K.mitte), ende = g.haut.ende;
   const leib = new Set(g.leib);
+  const breite = (i: number): number => ((g.haut.oben[i]! + g.haut.unten[i]!) * UEBERBLENDUNG) / 2;
   const grenzen: { j: number; b: number }[] = [];
   for (let i = 1; i <= ende; i++) {
     if (st[i] === st[i - 1] || !leib.has(st[i]!) || !leib.has(st[i - 1]!)) continue;
-    grenzen.push({ j: i, b: ((g.haut.oben[i]! + g.haut.unten[i]!) * UEBERBLENDUNG) / 2 });
+    grenzen.push({ j: i, b: breite(i) });
   }
   // Nicht über die Mitte der Nachbarglieder hinaus: Die Überblendungen zweier Grenzen dürfen sich nicht treffen
   grenzen.forEach((x, k) => {
     const vor = k > 0 ? s[grenzen[k - 1]!.j]! : 0, nach = k + 1 < grenzen.length ? s[grenzen[k + 1]!.j]! : s[ende]!;
     x.b = Math.max(1e-3, Math.min(x.b, (s[x.j]! - vor) / 2, (nach - s[x.j]!) / 2));
   });
+  // Einschwenken in den Kopf: endet am Kopfgelenk, beginnt frühestens in der Mitte des letzten Halsglieds
+  const letzte = grenzen.length > 0 ? s[grenzen[grenzen.length - 1]!.j]! : 0;
+  const kopfB = Math.max(1e-3, Math.min(breite(ende), (s[ende]! - letzte) / 2));
   const aus: HautGewicht[] = [];
   for (let i = 0; i <= ende; i++) {
     let gw: HautGewicht = { teil: st[i]!, nachbar: st[i]!, w: 0 };
@@ -69,9 +84,56 @@ export function hautGewichte(g: Gliederfigur): HautGewicht[] {
       const d = s[i]! - s[j]!;
       if (Math.abs(d) < b) gw = { teil: st[j - 1]!, nachbar: st[j]!, w: glatt((d + b) / (2 * b)) };
     }
+    const dKopf = s[i]! - s[ende]!;
+    if (dKopf > -kopfB) gw = { teil: st[ende]!, nachbar: g.kopf, w: glatt((dKopf + kopfB) / kopfB), um: g.teile[g.kopf]!.gelenk };
     aus.push(gw);
   }
   return aus;
+}
+
+/** Starre Gewichte (jede Stützstelle hängt allein an ihrem Leibglied): für den Leib ohne Haut (Skelett). */
+export function starreGewichte(stelleTeil: readonly number[], ende: number): HautGewicht[] {
+  return stelleTeil.slice(0, ende + 1).map((t) => ({ teil: t, nachbar: t, w: 0 }));
+}
+
+/** Mischung der Abbildungen zweier Glieder nach einem Gewicht (lineares Skinning; wie `eckeInStellung` je Punkt). */
+export function gemischt(M: readonly Mat[], e: HautGewicht): Mat {
+  const a = M[e.teil]!;
+  if (e.w <= 0 || e.teil === e.nachbar) return a;
+  const b = M[e.nachbar]!, w = e.w;
+  if (e.um) return gedreht(a, b, w, e.um);
+  const m = (k: 0 | 1 | 2 | 3 | 4 | 5): number => a[k] + (b[k] - a[k]) * w;
+  return [m(0), m(1), m(2), m(3), m(4), m(5)];
+}
+
+/**
+ * Größter Winkel (rad), um den die Haut vor dem Kopfgelenk mit dem Kopf mitdreht. Weiter gedreht (der Kopf liegt im
+ * Schlaf flach vor dem gesenkten Hals) bliebe sonst eine Lücke zwischen Hals und Hinterkopf: Dort deckt der
+ * Hinterkopf das Gelenk wie bei starren Teilen.
+ */
+const KOPF_MITDREHEN = (25 * Math.PI) / 180;
+
+/**
+ * `a`, um `um` (Ruhelage) um den Anteil w des Winkels gedreht, um den sich `b` gegen `a` dreht (höchstens um
+ * `KOPF_MITDREHEN`).
+ */
+function gedreht(a: Mat, b: Mat, w: number, um: Punkt): Mat {
+  const det = a[0] * a[3] - a[1] * a[2];
+  if (Math.abs(det) < 1e-9) return a;
+  // Drehwinkel von a⁻¹·b (nur der lineare Teil zählt)
+  const r0 = (a[3] * b[0] - a[2] * b[1]) / det, r1 = (a[0] * b[1] - a[1] * b[0]) / det;
+  const winkel = Math.atan2(r1, r0);
+  if (w >= 1 && Math.abs(winkel) <= KOPF_MITDREHEN) return b;
+  return mal(a, dreheUm(um, w * Math.max(-KOPF_MITDREHEN, Math.min(KOPF_MITDREHEN, winkel))));
+}
+
+/**
+ * Abbildung der Haut an Stützstelle i der Leibröhre (aus `lage` oder `zeichnen` einer Lösung): Daran richten sich
+ * Rückenkamm, Bänder und Zeichen auf dem Leib aus. Hinter dem Hautende (Halsende unter dem Kopf) das Glied der Stelle.
+ */
+export function hautAbbildung(g: Gliederfigur, M: readonly Mat[], i: number): Mat {
+  const gw = g.haut.gewichte[i];
+  return gw ? gemischt(M, gw) : M[g.stelleTeil[i]!]!;
 }
 
 /**
@@ -131,7 +193,7 @@ function deckt(g: Gliederfigur, a: number, b: number): boolean {
 /** Netz der Haut: Ecken der Scheibengrenzen vom Schwanzende bis zum Kopfgelenk (Scheibe k liegt zwischen Ecke k und k+1). */
 export function hautnetz(g: Gliederfigur, scheiben = HAUT_SCHEIBEN): HautEcke[] {
   const K = g.geo.koerper, H = g.haut, rand = RAND * g.geo.statur;
-  const gw = hautGewichte(g);
+  const gw = H.gewichte;
   const stellen = scheibenStellen(g, gw, scheiben);
   return stellen.map((i, k) => {
     const m = K.mitte[i]!, n = K.norm[i]!, t = K.tang[i]!;
@@ -150,6 +212,7 @@ export function hautnetz(g: Gliederfigur, scheiben = HAUT_SCHEIBEN): HautEcke[] 
 
 /** Lage einer Ecke in der Stellung: Mischung der Abbildungen beider Glieder (lineares Skinning). */
 export function eckeInStellung(l: Loesung, e: HautGewicht, p: Punkt): Punkt {
+  if (e.um) return auf(gemischt(l.zeichnen, e), p);
   const a = auf(l.zeichnen[e.teil]!, p);
   if (e.w <= 0 || e.teil === e.nachbar) return a;
   const b = auf(l.zeichnen[e.nachbar]!, p);
@@ -250,6 +313,24 @@ function hautZeichnen(ctx: CanvasRenderingContext2D, haut: Hautbild, l: Loesung,
   }
 }
 
+/** Ein starres Bild unter der Haut (Rückenkamm): `M` bildet seine Pixel auf die Welt in der Stellung ab. */
+export interface Unterlage {
+  bild: CanvasImageSource & { width: number; height: number };
+  M: Mat;
+}
+
+/** Zeichnet die Unterlagen mit der Abbildung Welt → Pixel `P`, um `versatz` verschoben. */
+function unterlagenZeichnen(ctx: CanvasRenderingContext2D, unter: readonly Unterlage[], P: Mat, versatz: Punkt): void {
+  if (unter.length === 0) return;
+  ctx.save();
+  for (const u of unter) {
+    const C = mal(P, u.M);
+    ctx.setTransform(C[0], C[1], C[2], C[3], C[4] - versatz[0], C[5] - versatz[1]);
+    ctx.drawImage(u.bild, 0, 0);
+  }
+  ctx.restore();
+}
+
 /** Schatten wie `Papierschatten` (Zielpixel des Kontexts). */
 interface Schatten { farbe: string; weich: number; dx: number; dy: number }
 
@@ -260,18 +341,26 @@ const ebenen = new WeakMap<Hautbild, HTMLCanvasElement>();
  * Haut in einer Stellung auf den Kontext: `V` bildet Welt auf Koordinaten des Kontexts ab (vor dessen eigener
  * Transformation, wie in `zeichneFigur`). Mit Schatten entsteht die Haut erst auf einer Leinwand von der Größe ihrer
  * Grenzen in Zielpixeln und wird dann in einem Zug mit Schatten gesetzt – sonst fiele jede Scheibe auf ihre Nachbarn.
+ * Die Unterlagen (Rückenkamm) liegen auf derselben Ebene unter der Haut und werfen den Schatten mit ihr.
  */
-export function zeichneHaut(ctx: CanvasRenderingContext2D, haut: Hautbild, l: Loesung, V: Mat, weltZuBild: Mat, schatten: Schatten | null): void {
+export function zeichneHaut(
+  ctx: CanvasRenderingContext2D, haut: Hautbild, l: Loesung, V: Mat, weltZuBild: Mat, schatten: Schatten | null, unter: readonly Unterlage[] = [],
+): void {
   const m = ctx.getTransform();
   const P = mal([m.a, m.b, m.c, m.d, m.e, m.f], V);
   if (!schatten) {
+    unterlagenZeichnen(ctx, unter, P, [0, 0]);
     hautZeichnen(ctx, haut, l, P, weltZuBild, [0, 0]);
     return;
   }
   // Grenzen in Zielpixeln, auf die Leinwand des Kontexts beschnitten
   let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
-  for (const p of hautInStellung(haut.netz, l).flat()) {
-    const q = auf(P, p);
+  const ecken = hautInStellung(haut.netz, l).flat().map((p) => auf(P, p));
+  for (const u of unter) {
+    const C = mal(P, u.M), b = u.bild.width, h = u.bild.height;
+    ecken.push(auf(C, [0, 0]), auf(C, [b, 0]), auf(C, [0, h]), auf(C, [b, h]));
+  }
+  for (const q of ecken) {
     x0 = Math.min(x0, q[0]); y0 = Math.min(y0, q[1]); x1 = Math.max(x1, q[0]); y1 = Math.max(y1, q[1]);
   }
   x0 = Math.max(0, Math.floor(x0) - 1); y0 = Math.max(0, Math.floor(y0) - 1);
@@ -290,6 +379,7 @@ export function zeichneHaut(ctx: CanvasRenderingContext2D, haut: Hautbild, l: Lo
   const ectx = ebene.getContext('2d')!;
   ectx.setTransform(1, 0, 0, 1, 0, 0);
   ectx.clearRect(0, 0, b, h);
+  unterlagenZeichnen(ectx, unter, P, [x0, y0]);
   hautZeichnen(ectx, haut, l, P, weltZuBild, [x0, y0]);
   ctx.save();
   ctx.setTransform(1, 0, 0, 1, 0, 0);

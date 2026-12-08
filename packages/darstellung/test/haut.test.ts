@@ -7,7 +7,8 @@ import { describe, expect, it } from 'vitest';
 import type { Punkt } from '../src/geometrie/vektor.ts';
 import { type Bewegung, stellung } from '../src/figur/bewegung.ts';
 import { gliederfigur } from '../src/figur/gliederung.ts';
-import { HAUT_SCHEIBEN, hautGewichte, hautInStellung, hautnetz } from '../src/figur/haut.ts';
+import { HAUT_SCHEIBEN, gemischt, hautGewichte, hautInStellung, hautnetz } from '../src/figur/haut.ts';
+import { auf } from '../src/figur/matrix.ts';
 import { loese } from '../src/figur/stellung.ts';
 
 const ARTEN = Object.keys(REFERENZ_AUSSEHEN) as ArtId[];
@@ -37,14 +38,27 @@ function gedeckt(p: Punkt, v: readonly Punkt[]): boolean {
   });
 }
 
+/** Affine Abbildung, die das Dreieck q auf z bringt (als Funktion der sechs Koeffizienten). */
+function affin(q: readonly Punkt[], z: readonly Punkt[]): number[] {
+  const [q0, q1, q2] = q as [Punkt, Punkt, Punkt], [z0, z1, z2] = z as [Punkt, Punkt, Punkt];
+  const ax = q1[0] - q0[0], ay = q1[1] - q0[1], bx = q2[0] - q0[0], by = q2[1] - q0[1], det = ax * by - bx * ay;
+  const ux = z1[0] - z0[0], uy = z1[1] - z0[1], vx = z2[0] - z0[0], vy = z2[1] - z0[1];
+  const a = (ux * by - vx * ay) / det, c = (vx * ax - ux * bx) / det, b = (uy * by - vy * ay) / det, d = (vy * ax - uy * bx) / det;
+  return [a, b, c, d, z0[0] - a * q0[0] - c * q0[1], z0[1] - b * q0[0] - d * q0[1]];
+}
+const anwenden = (m: readonly number[], p: Punkt): Punkt => [m[0]! * p[0] + m[2]! * p[1] + m[4]!, m[1]! * p[0] + m[3]! * p[1] + m[5]!];
+
 /** Doppelte Fläche mit Vorzeichen. */
 const flaeche = (v: readonly Punkt[]): number => v.reduce((s, a, i) => { const b = v[(i + 1) % v.length]!; return s + a[0] * b[1] - b[0] * a[1]; }, 0);
 
 describe('Leibhaut', () => {
   it.each(FIGUREN)('%s: Gewichte je Stützstelle summieren zu 1 und gehen stetig über', (_, g) => {
-    const gw = hautGewichte(g);
+    const gw = g.haut.gewichte;
+    expect(gw).toEqual(hautGewichte(g));
     expect(gw.length).toBe(g.haut.ende + 1);
-    const leib = new Set(g.leib);
+    // Zum Hautende hin schwenkt die Haut in den Kopf ein; am Kopfgelenk folgt sie ihm ganz
+    const leib = new Set([...g.leib, g.kopf]);
+    expect(gw[g.haut.ende]).toMatchObject({ nachbar: g.kopf, w: 1 });
     /** Anteil jedes Leibglieds an einer Stützstelle. */
     const anteile = gw.map((x) => {
       const m = new Map<number, number>();
@@ -58,9 +72,10 @@ describe('Leibhaut', () => {
         expect(leib.has(t), `Stelle ${i}`).toBe(true);
         expect(w).toBeGreaterThanOrEqual(0);
       }
-      // Nur benachbarte Leibglieder mischen sich
+      // Nur benachbarte Leibglieder mischen sich (das letzte Halsglied mit dem Kopf)
       const x = gw[i]!;
-      if (x.teil !== x.nachbar) expect(Math.abs(g.leib.indexOf(x.teil) - g.leib.indexOf(x.nachbar))).toBe(1);
+      if (x.nachbar === g.kopf) expect(x.teil).toBe(g.leib[g.leib.length - 1]);
+      else if (x.teil !== x.nachbar) expect(Math.abs(g.leib.indexOf(x.teil) - g.leib.indexOf(x.nachbar))).toBe(1);
     });
     // Stetig: Von Stützstelle zu Stützstelle ändert sich kein Anteil sprunghaft
     for (let i = 1; i < anteile.length; i++) {
@@ -122,6 +137,28 @@ describe('Leibhaut', () => {
         const Z = l.zeichnen[netz[k]!.teil]!, spiegel = Math.sign(Z[0] * Z[3] - Z[1] * Z[2]);
         expect(Math.sign(flaeche([o0, u0, u1, o1])), `${b} ${t}: Scheibe ${k}`).toBe(Math.sign(ruhe) * spiegel);
       }
+    }
+  });
+
+  it.each(FIGUREN)('%s: Kammfuß liegt in jeder Stellung auf der Haut, das Kopfgelenk ist das Hautende', (_, g) => {
+    const netz = hautnetz(g);
+    for (const [b, t] of STELLUNGEN) {
+      const p = stellung(g, b, t), l = loese(g, p), lage = hautInStellung(netz, l);
+      // gesträubt hebt sich der Kamm ab (figur.test.ts); hinter dem Hautende sitzt er am Kopf
+      for (const x of p.fein.schuppen > 0 ? [] : g.anhang) {
+        const r = g.geo.ruecken.find((e) => e.basis === g.teile[x.teil]!.gelenk);
+        if (!r || r.index > g.haut.ende) continue;
+        // Scheibe, in der der Fuß liegt, und ihre Abbildung Ruhe → Stellung (wie beim Zeichnen: Dreieck oben-unten-oben).
+        // Die Scheiben sind Sehnen der weichen Überblendung; im stark gebeugten Hals weichen sie um wenige Prozent ab.
+        const k = Math.min(netz.length - 2, Math.max(0, netz.findIndex((e) => e.stelle > r.index) - 1));
+        const M = affin([netz[k]!.oben, netz[k]!.unten, netz[k + 1]!.oben], [lage[k]![0], lage[k]![1], lage[k + 1]![0]]);
+        const ziel = anwenden(M, r.basis), fuss = auf(l.zeichnen[x.teil]!, r.basis);
+        const dicke = g.haut.oben[r.index]! + g.haut.unten[r.index]!;
+        expect(Math.hypot(ziel[0] - fuss[0], ziel[1] - fuss[1]), `${b} ${t}: Kamm an Stelle ${r.index}`).toBeLessThan(dicke * 0.12);
+      }
+      // Das Kopfgelenk ist das Hautende: dort tragen Haut und Kopf denselben Punkt
+      const kg = g.teile[g.kopf]!.gelenk, h = auf(gemischt(l.zeichnen, g.haut.gewichte[g.haut.ende]!), kg), z = auf(l.zeichnen[g.kopf]!, kg);
+      expect(Math.hypot(h[0] - z[0], h[1] - z[1]), `${b} ${t}: Hautende`).toBeLessThan(1e-9);
     }
   });
 

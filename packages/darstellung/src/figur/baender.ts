@@ -1,7 +1,7 @@
 /**
  * Die drei Bänder des Bänderkampfs (Hals, Flanke, Schweif) als Teil der Figur: ein Streifen quer um den Leib mit
  * Knoten und zwei Enden, ausgeschnitten wie die Flamme (Papier mit Tuschekante), nicht gemalt. Jedes Band hängt an
- * einem Leibglied und folgt ihm; abgerissen fliegt es kurz, fällt zu Boden und verschwindet.
+ * einer Stelle des Leibes und folgt dort der Haut (`hautAbbildung`); abgerissen fliegt es kurz, fällt zu Boden und verschwindet.
  *
  * Alles in Welt-Koordinaten; gezeichnet wird mit der Abbildung der Figur.
  */
@@ -9,12 +9,13 @@ import type { Roehre } from '../geometrie/kurven.ts';
 import type { Punkt } from '../geometrie/vektor.ts';
 import type { Gliederfigur } from './gliederung.ts';
 import { BAND_ORTE, type BandOrt, type BandSeite } from './kampf-namen.ts';
+import { hautAbbildung } from './haut.ts';
 import { type Mat, auf } from './matrix.ts';
 import type { Loesung } from './stellung.ts';
 
-/** Lage eines Bandes in der Ruhelage: Leibglied (Index in `teile`), Mitte, Ober- und Unterkante des Leibes. */
+/** Lage eines Bandes in der Ruhelage: Stützstelle der Leibröhre, Mitte, Ober- und Unterkante des Leibes. */
 export interface BandAnker {
-  teil: number;
+  stelle: number;
   mitte: Punkt;
   oben: Punkt;
   unten: Punkt;
@@ -38,11 +39,10 @@ const FARBEN = {
 const TUSCHE = 'rgba(40, 24, 10, 0.88)';
 
 /**
- * Anker der drei Bänder aus der Leibröhre. `stelleTeil` nennt je Stützstelle ihr Leibglied, `iH`/`iS` sind Hüfte und
- * Schulter, `rO`/`rU` die Radien oben und unten.
+ * Anker der drei Bänder aus der Leibröhre. `iH`/`iS` sind Hüfte und Schulter, `rO`/`rU` die Radien oben und unten.
  */
 export function bandAnker(
-  K: Roehre, stelleTeil: readonly number[], iH: number, iS: number, rO: readonly number[], rU: readonly number[],
+  K: Roehre, iH: number, iS: number, rO: readonly number[], rU: readonly number[],
 ): Record<BandOrt, BandAnker> {
   const n = K.mitte.length;
   const s: number[] = [0];
@@ -57,7 +57,7 @@ export function bandAnker(
   const anker = (i: number): BandAnker => {
     const m = K.mitte[i]!, nn = K.norm[i]!;
     return {
-      teil: stelleTeil[i]!, mitte: m, laengs: K.tang[i]!,
+      stelle: i, mitte: m, laengs: K.tang[i]!,
       oben: [m[0] + nn[0] * rO[i]!, m[1] + nn[1] * rO[i]!], unten: [m[0] - nn[0] * rU[i]!, m[1] - nn[1] * rU[i]!],
     };
   };
@@ -87,7 +87,7 @@ function rausch(i: number, k: number): number {
 }
 
 /**
- * Umrisse eines festen Bandes in der Ruhelage seines Leibglieds: Streifen quer über den Leib (leicht gewölbt, mit
+ * Umrisse eines festen Bandes in der Ruhelage: Streifen quer über den Leib (leicht gewölbt, mit
  * hellem Mittelstreifen), Knoten auf dem Rücken und zwei Enden, die nach hinten unten hängen und im Bildtakt flattern.
  */
 function festesBand(a: BandAnker, takt: number, nr: number): BandForm[] {
@@ -159,7 +159,7 @@ export function bandUmrisse(f: Gliederfigur, l: Loesung): BandForm[] {
   const aus: BandForm[] = [];
   BAND_ORTE.forEach((ort, nr) => {
     const a = f.baender[ort], u = l.band[ort];
-    const M = l.lage[a.teil]!;
+    const M = hautAbbildung(f, l.zeichnen, a.stelle);
     if (!(u > 0)) {
       for (const form of festesBand(a, l.flackern, nr)) aus.push({ ...form, punkte: form.punkte.map((q) => auf(M, q)) });
     } else if (u < BAND_FALL) {

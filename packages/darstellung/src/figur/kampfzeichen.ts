@@ -15,6 +15,7 @@ import type { Punkt } from '../geometrie/vektor.ts';
 import { grabendeFuesse, schwanzEnde } from './bewegung-hilfen.ts';
 import type { Gliederfigur } from './gliederung.ts';
 import { KAMPF_FEINE_ZEICHEN, type KampfFeinZeichen } from './kampf-namen.ts';
+import { hautAbbildung } from './haut.ts';
 import { type Mat, auf } from './matrix.ts';
 import type { Loesung } from './stellung.ts';
 
@@ -185,7 +186,7 @@ function zeichneSchuppen(ctx: CanvasRenderingContext2D, f: Gliederfigur, l: Loes
   // abgesetzt von der Leibfarbe: helle Drachen bekommen dunkle Schuppen, dunkle helle
   ctx.fillStyle = hslCss({ h: farbe.h, s: farbe.s, l: farbe.l > 0.45 ? farbe.l * 0.55 : Math.min(0.85, farbe.l * 1.5 + 0.22) });
   schuppenStellen(f).forEach((i, k) => {
-    const M = l.lage[f.stelleTeil[i]!]!, b = K.oben[i]!, n = K.norm[i]!, t = K.tang[i]!;
+    const M = hautAbbildung(f, l.zeichnen, i), b = K.oben[i]!, n = K.norm[i]!, t = K.tang[i]!;
     // gestaffelt, im Bildtakt leicht zitternd
     const h = L * (GROESSE.schuppe[0] + GROESSE.schuppe[1] * (k % 2)) * s * (0.92 + 0.08 * Math.sin(l.flackern * 2.1 + k)), w = L * GROESSE.schuppeBreit;
     const neig = 0.35;
@@ -258,7 +259,7 @@ const GEZEICHNET = {
   schuppen: {
     ebene: 'leib', amSkelett: false, zeichne: zeichneSchuppen,
     punkte: (f, l) => schuppenStellen(f).flatMap((i): Punkt[] => {
-      const q = auf(l.lage[f.stelleTeil[i]!]!, f.geo.koerper.oben[i]!), L = mass(f);
+      const q = auf(hautAbbildung(f, l.zeichnen, i), f.geo.koerper.oben[i]!), L = mass(f);
       const h = L * (GROESSE.schuppe[0] + GROESSE.schuppe[1]), b = L * GROESSE.schuppeBreit;
       return [[q[0] - h - b, q[1] - h - b], [q[0] + h + b, q[1] + h + b]];
     }),

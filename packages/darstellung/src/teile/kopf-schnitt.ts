@@ -24,6 +24,11 @@ export interface KopfSchnitt {
   anker: UV;
   /** Bis zu dieser Spalte (u) läuft der Hals unter dem Kopf weiter; dort liegt sein Ende verdeckt unter dem Kiefer. */
   halsBis: number;
+  /**
+   * Volle Höhe (in Bildhöhen v) des Halses dort, wo er unter dem Kopf ankommt: so hoch wie der Hinterkopf an der
+   * Schnittlinie. Der Hals verjüngt sich zum Kopf hin darauf, sonst steht er oben und unten über den Kopf hinaus.
+   */
+  halsHoehe: number;
 }
 
 export const KOPF_SCHNITT = {
@@ -33,17 +38,20 @@ export const KOPF_SCHNITT = {
     linie: [[0.215, 0], [0.235, 0.1], [0.215, 0.2], [0.19, 0.3], [0.19, 0.45], [0.22, 0.56], [0.27, 0.64], [0.33, 0.68], [0.42, 0.715], [0.5, 0.735], [0.57, 0.73], [0.65, 0.72]],
     anker: [0.3166, 0.3968],
     halsBis: 0.546,
+    halsHoehe: 0.5,
   },
   'kopf-schlank': {
     linie: [[0, 0.52], [0.1, 0.55], [0.2, 0.62], [0.28, 0.665], [0.34, 0.69], [0.4, 0.7], [0.5, 0.7]],
     anker: [0.2105, 0.4956],
     halsBis: 0.324,
+    halsHoehe: 0.38,
   },
   // Unterkante der Ohrflosse, dann die Kieferlinie zur Kehle.
   'kopf-funke': {
     linie: [[0, 0.5], [0.15, 0.55], [0.22, 0.585], [0.33, 0.6], [0.4, 0.64], [0.46, 0.68], [0.52, 0.71], [0.62, 0.7]],
     anker: [0.3248, 0.4193],
     halsBis: 0.53,
+    halsHoehe: 0.4,
   },
   // Der Lindwurm trägt links einen breiten Hals mit großen Schuppen: Schnitt am Hinterhaupt, wo die Hautfalten des
   // Kopfes beginnen (dort hat der Kopf eine eigene Kante; weiter links stünden gemalte Halsschuppen auf dem Hals).
@@ -51,6 +59,7 @@ export const KOPF_SCHNITT = {
     linie: [[0.33, 0], [0.355, 0.12], [0.375, 0.25], [0.385, 0.38], [0.385, 0.5], [0.39, 0.58], [0.41, 0.665], [0.45, 0.685], [0.52, 0.67], [0.6, 0.67]],
     anker: [0.2194, 0.3854],
     halsBis: 0.48,
+    halsHoehe: 0.42,
   },
   // Unter der Mähne; die Haarsträhnen über dem Schnitt bleiben, die gemalte Bartsträhne unter dem Kinn fällt weg. Der schmale Hals läuft bis unter den Kiefer, sonst
   // endet er sichtbar hinter der Kehle.
@@ -58,6 +67,7 @@ export const KOPF_SCHNITT = {
     linie: [[0, 0.4], [0.1, 0.42], [0.2, 0.45], [0.28, 0.5], [0.33, 0.56], [0.36, 0.6], [1, 0.6]],
     anker: [0.21, 0.2947],
     halsBis: 0.4,
+    halsHoehe: 0.3,
   },
 } as const satisfies Record<KopfName, KopfSchnitt>;
 
@@ -71,6 +81,7 @@ export const SKELETT_KOPF_SCHNITT: KopfSchnitt = {
   linie: [[0, 0.3], [0.27, 0.36], [0.29, 0.47], [0.33, 0.53], [0.36, 0.555], [0.375, 0.575], [0.37, 0.62], [0.38, 0.66], [0.38, 0.75], [0.7, 0.75]],
   anker: [0.41, 0.8],
   halsBis: 0.5,
+  halsHoehe: 0.3,
 };
 
 /**

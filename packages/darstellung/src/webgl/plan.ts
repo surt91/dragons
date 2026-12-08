@@ -179,6 +179,9 @@ function boxtuerKiefer(a: Aussehen, o: PlanOptionen): number | undefined {
 }
 
 /** Körperradien (Rücken/Bauch) für runde Schwanzspitze und sauberen Halsansatz am gemalten Kopf anpassen. */
+/** Strecke (in Höhen des Kopfbildes), über die sich der von hinten kommende Hals auf die Höhe des Hinterkopfs verjüngt. */
+const HALS_VERJUENGUNG = 1.2;
+
 function koerperRadien(
   geo: Geometrie, km: KopfMasse, st: number,
 ): { koerperRO: number[]; koerperRU: number[]; koerperBogen: number[]; koerperLaenge: number; lamHinten: number } {
@@ -201,11 +204,14 @@ function koerperRadien(
 
   // Halsende an den gemalten Hals anpassen
   const lamHinten = geo.kopf.ansatz === 'hinten' ? Math.max(km.lamJ, (km.schnitt.halsBis - km.schnitt.anker[0]) * km.k) : 0;
-  if (geo.kopf.ansatz === 'unten') {
-    const ziel = km.halsHalbbreite;
+  {
+    // unten: auf die Breite des gemalten Stumpfs; hinten: auf die Höhe des Hinterkopfs (`KopfSchnitt.halsHoehe`)
+    const unten = geo.kopf.ansatz === 'unten';
+    const ziel = unten ? km.halsHalbbreite : (km.schnitt.halsHoehe * km.hoeheW) / 2;
+    const voll = unten ? km.lamJ : lamHinten, ueber = unten ? km.stumpf : km.hoeheW * HALS_VERJUENGUNG;
     for (let i = 0; i < K.mitte.length; i++) {
       const vomEnde = koerperLaenge - koerperBogen[i]!;
-      const w = 1 - glatt01((vomEnde - km.lamJ) / Math.max(1e-3, km.stumpf));
+      const w = 1 - glatt01((vomEnde - voll) / Math.max(1e-3, ueber));
       const o = koerperRO[i]!, u = koerperRU[i]!;
       const halb = (o + u) / 2;
       if (w <= 0 || halb <= ziel) continue;
@@ -280,7 +286,8 @@ function planAus(a: Aussehen, geo: Geometrie, kieferWinkel?: number, skelett = f
 
   // --- 2. Rückenkamm und Schwanzspitze (hinter dem Körper)
   rueckenZeichnen(kontext);
-  if (!geo.schwanzVorn) spitzeZeichnen(kontext);
+  // Spitze hinter dem Körper: Schwanz hinten herum oder unter dem Kopf nach hinten umgeschlagen
+  if (!geo.schwanzVorn || geo.schwanzUmschlag > 0) spitzeZeichnen(kontext);
 
   // --- 3. Körperstreifen: Hals, Rumpf und Schwanz in einem Stück
   const koerperNetz = seil(K.mitte, K.norm, koerperRO, koerperRU, { kachel: { aspekt: aspektKoerper }, quer: 6 });
@@ -316,10 +323,12 @@ function planAus(a: Aussehen, geo: Geometrie, kieferWinkel?: number, skelett = f
   // --- 3b. umgelegter Schwanz auf der nahen Seite
   if (geo.schwanzVorn && geo.schwanzWende > 0) {
     const zeilen = Math.min(K.mitte.length - 1, geo.schwanzWende + 4);
-    const vorn = { ...koerperNetz, idx: koerperNetz.idx.slice(0, zeilen * 6 * 6) };
+    // Ab dem Umschlag unter dem Kopf liegt der Rest hinter dem Körper und bleibt im Körperstreifen.
+    const ab = geo.schwanzUmschlag;
+    const vorn = { ...koerperNetz, idx: koerperNetz.idx.slice(ab * 6 * 6, zeilen * 6 * 6) };
     const sVon = (koerperBogen[geo.schwanzWende] ?? 0) / koerperLaenge, sBis = (koerperBogen[zeilen] ?? 0) / koerperLaenge;
     neu('schwanz-vorn', vorn, { ...koerperMaterial, fadeEnde: [sVon, Math.max(sVon + 1e-4, sBis)] });
-    spitzeZeichnen(kontext);
+    if (ab === 0) spitzeZeichnen(kontext);
   }
 
   // --- 4. nahe Beine

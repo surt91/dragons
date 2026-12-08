@@ -408,3 +408,16 @@ describe('Flugfigur', () => {
     }
   });
 });
+
+describe('Feine Zeichen des Kampfs am Skelett', () => {
+  it('gesträubte Schuppen zeigt nur ein Drache mit Haut, nicht das Skelett', async () => {
+    const { kampfzeichenPunkte } = await import('../src/figur/kampfzeichen.ts');
+    const punkte = (skelett: boolean): number => {
+      const f = gliederfigur(REFERENZ_AUSSEHEN.glutdrache, { skelett }), l = loese(f, ruheStellung(f));
+      const nur = Object.fromEntries(Object.keys(l.fein).map((z) => [z, z === 'schuppen' ? 1 : 0])) as typeof l.fein;
+      return kampfzeichenPunkte(f, { ...l, fein: nur }).length;
+    };
+    expect(punkte(false)).toBeGreaterThan(0);
+    expect(punkte(true)).toBe(0);
+  });
+});

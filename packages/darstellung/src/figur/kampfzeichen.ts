@@ -231,6 +231,8 @@ function zeichneZittern(ctx: CanvasRenderingContext2D, f: Gliederfigur, l: Loesu
 interface GezeichnetesZeichen {
   /** Wo es liegt: auf dem Leib (gleich nach ihm gezeichnet) oder über der ganzen Figur. */
   ebene: 'leib' | 'oben';
+  /** Ob es auch das Skelett zeigt (ohne Haut sträuben sich keine Schuppen). */
+  amSkelett: boolean;
   zeichne: (ctx: CanvasRenderingContext2D, f: Gliederfigur, l: Loesung, V: Mat, s: number) => void;
   /** Punkte, die es höchstens erreicht (für die Grenzen der Figur). */
   punkte: (f: Gliederfigur, l: Loesung) => Punkt[];
@@ -239,14 +241,14 @@ interface GezeichnetesZeichen {
 /** Je feines Zeichen sein gezeichneter Teil. */
 const GEZEICHNET = {
   nuestern: {
-    ebene: 'oben', zeichne: zeichneNuestern,
+    ebene: 'oben', amSkelett: true, zeichne: zeichneNuestern,
     punkte: (f, l) => {
       const m = auf(l.lage[f.kopf]!, nuesternRuhe(f)), L = mass(f), r = L * GROESSE.glut;
       return [[m[0] - r, m[1] - r], [m[0] + r, m[1] + L * GROESSE.rauch]];
     },
   },
   krallen: {
-    ebene: 'oben', zeichne: zeichneSand,
+    ebene: 'oben', amSkelett: true, zeichne: zeichneSand,
     punkte: (f, l) => grabendeFuesse(f).flatMap((r): Punkt[] => {
       const z = auf(l.lage[r.fuss]!, r.bein.zehe), L = mass(f);
       const weit = 0.05 + GROESSE.weit[0] + GROESSE.weit[1] + GROESSE.klumpen, hoch = GROESSE.wallHoch + GROESSE.hoch[0] + GROESSE.hoch[1] + GROESSE.klumpen;
@@ -254,7 +256,7 @@ const GEZEICHNET = {
     }),
   },
   schuppen: {
-    ebene: 'leib', zeichne: zeichneSchuppen,
+    ebene: 'leib', amSkelett: false, zeichne: zeichneSchuppen,
     punkte: (f, l) => schuppenStellen(f).flatMap((i): Punkt[] => {
       const q = auf(l.lage[f.stelleTeil[i]!]!, f.geo.koerper.oben[i]!), L = mass(f);
       const h = L * (GROESSE.schuppe[0] + GROESSE.schuppe[1]), b = L * GROESSE.schuppeBreit;
@@ -262,7 +264,7 @@ const GEZEICHNET = {
     }),
   },
   schweifspitze: {
-    ebene: 'oben', zeichne: zeichneZittern,
+    ebene: 'oben', amSkelett: true, zeichne: zeichneZittern,
     punkte: (f, l) => {
       const e = schwanzEnde(f), m = auf(l.lage[e.teil]!, e.p), r = mass(f) * GROESSE.zittern * (GROESSE.zitterRing[0] + GROESSE.zitterRing[1]);
       return [[m[0] - r, m[1] - r], [m[0] + r, m[1] + r]];
@@ -273,15 +275,20 @@ const GEZEICHNET = {
 /** Ab dieser Stärke wird ein feines Zeichen gezeichnet. */
 const SICHTBAR = 0.01;
 
+/** Ob ein feines Zeichen an dieser Figur gezeichnet wird. */
+function gezeigt(f: Gliederfigur, l: Loesung, z: KampfFeinZeichen): boolean {
+  return l.fein[z] > SICHTBAR && (!f.skelett || (GEZEICHNET[z] as GezeichnetesZeichen).amSkelett);
+}
+
 /** Zeichnet die gezeichneten Teile der feinen Zeichen einer Ebene: `leib` gleich nach dem Leib, `oben` über der Figur. */
 export function zeichneKampfzeichen(ctx: CanvasRenderingContext2D, f: Gliederfigur, l: Loesung, V: Mat, ebene: 'leib' | 'oben'): void {
   for (const z of KAMPF_FEINE_ZEICHEN) {
     const def: GezeichnetesZeichen = GEZEICHNET[z];
-    if (def.ebene === ebene && l.fein[z] > SICHTBAR) def.zeichne(ctx, f, l, V, Math.min(1, l.fein[z]));
+    if (def.ebene === ebene && gezeigt(f, l, z)) def.zeichne(ctx, f, l, V, Math.min(1, l.fein[z]));
   }
 }
 
 /** Punkte, die die gezeichneten Zeichen höchstens erreichen (für die Grenzen der Figur). */
 export function kampfzeichenPunkte(f: Gliederfigur, l: Loesung): Punkt[] {
-  return KAMPF_FEINE_ZEICHEN.flatMap((z) => (l.fein[z] > SICHTBAR ? (GEZEICHNET[z] as GezeichnetesZeichen).punkte(f, l) : []));
+  return KAMPF_FEINE_ZEICHEN.flatMap((z) => (gezeigt(f, l, z) ? (GEZEICHNET[z] as GezeichnetesZeichen).punkte(f, l) : []));
 }

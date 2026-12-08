@@ -104,6 +104,8 @@ export function schlagAnteil(hebung: number, fern: boolean): number {
 
 export interface Gliederfigur {
   aussehen: Aussehen;
+  /** Mit dem Skelett-Teilesatz geschnitten (Grauschwinge): ohne Haut, Schuppen und Fleisch. */
+  skelett: boolean;
   haltung: Figurhaltung;
   /** Hebung der Flügel (Grad), mit der die Flugfigur geschnitten ist; null: Standfigur, die Flügel schlagen nicht. */
   schlagRuhe: number | null;
@@ -481,7 +483,7 @@ export function gliederfigur(a: Aussehen, optionen: GliederOptionen = {}): Glied
   for (let i = iH; i <= iS; i++) bauchTief = Math.min(bauchTief, K.mitte[i]![1] - rU[i]!);
 
   return {
-    aussehen: a, haltung, schlagRuhe: haltung === 'fliegend' && geo.fluegel ? fluegelSchlag(0, a.fluegelHebung).hebung : null, geo: { ...geo, koerper: K }, plan, ebenen, kopfZu, teile, reihenfolge, leib, wurzel, halsTeile: zahl.hals, schwanzTeile: zahl.schwanz,
+    aussehen: a, skelett: optionen.skelett ?? false, haltung, schlagRuhe: haltung === 'fliegend' && geo.fluegel ? fluegelSchlag(0, a.fluegelHebung).hebung : null, geo: { ...geo, koerper: K }, plan, ebenen, kopfZu, teile, reihenfolge, leib, wurzel, halsTeile: zahl.hals, schwanzTeile: zahl.schwanz,
     anhang, spitze, kopf, halsende, kiefer, beine, fluegel, schnauze, bauchTief, rahmen, stelleTeil, baender: bandAnker(K, stelleTeil, iH, iS, rO, rU),
   };
 }

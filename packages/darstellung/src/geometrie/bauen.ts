@@ -61,6 +61,13 @@ export function tuerSchnitt(
  * hängt – beim dicken Lindwurm reicht die Spitzengröße der Gene sonst nicht) und Unterkante des gemalten Teils unter
  * dem Schwanzende in Spitzengrößen (liegt der Schwanz auf, hebt sich die Spitze so weit).
  */
+/**
+ * Spitze des auf der fernen Seite umgelegten Schwanzes (Schwanzform 'umlegenFern') vor der Schnauze: Ab `abbiegen`
+ * Kopflängen vor dem Halsende (in x, gerechnet ab Schulter plus 0,8 Halslängen) rollt sie sich auf einem Kreisbogen (Radius in Kopfhöhen, Drehung bis `rollWinkel` Grad) nach oben ein und biegt dabei bis
+ * `verkuerzung` Grad zum Betrachter ab, über `verkuerzungUeber` Kopflängen.
+ */
+const UMLEGEN_FERN = { abbiegen: 0.25, rollRadius: 0.3, rollWinkel: 175, verkuerzung: 78, verkuerzungUeber: 0.7 } as const;
+
 const SPITZEN_MASS = {
   spaten: { mindestJeDicke: 0, unterkante: 0.48 },
   stachel: { mindestJeDicke: 0, unterkante: 0.3 },
@@ -218,7 +225,7 @@ function hintenBauen(k: WirbelsaeuleKontext): { hinten: Kontrollpunkt[]; nHinten
     const absinken = Math.max(4 * st, huefte[1] - schwanzR(2) * 1.05);
     const bogenL = klemme(absinken / 0.6, Ls * 0.16, Ls * 0.42);
     const len = Ls / nT;
-    const abbiegenX = fern ? S0[0] + a.halsLaenge * pp.hals.laenge * 0.8 + a.kopfLaenge * 0.45 : Infinity;
+    const abbiegenX = fern ? S0[0] + a.halsLaenge * pp.hals.laenge * 0.8 + a.kopfLaenge * UMLEGEN_FERN.abbiegen : Infinity;
     let x = huefte[0], y = huefte[1], sB = Infinity;
     const w: number[] = [], laenge: number[] = [];
     for (let i = 0; i < nT; i++) {
@@ -227,9 +234,12 @@ function hintenBauen(k: WirbelsaeuleKontext): { hinten: Kontrollpunkt[]; nHinten
       const zumBoden = s < bogenL || !fern ? 0
         : klemme((Math.atan2(schwanzR(i) * 1.15 + st - y, len * 3) * 180) / Math.PI, -12, 0);
       if (s >= bogenL && sB === Infinity && x >= abbiegenX) sB = s;
-      const wi = s < bogenL ? 192 + 168 * glatt(s / bogenL) : 360 + (fern ? 0 : 4 * glatt((t - 0.82) / 0.18)) + zumBoden;
+      // Vor der Schnauze rollt sich die Spitze rund nach oben ein (Kreisbogen, Radius `UMLEGEN_FERN.rollRadius`
+      // Kopfhöhen) und biegt dabei zum Betrachter ab (Verkürzung) – statt als gerader Stab weiterzuragen.
+      const rollen = s > sB ? Math.min(UMLEGEN_FERN.rollWinkel, ((s - sB) / (a.kopfHoehe * UMLEGEN_FERN.rollRadius)) * (180 / Math.PI)) : 0;
+      const wi = s < bogenL ? 192 + 168 * glatt(s / bogenL) : 360 + (fern ? rollen : 4 * glatt((t - 0.82) / 0.18)) + zumBoden * (1 - rollen / UMLEGEN_FERN.rollWinkel);
       // Verkürzung beim Abbiegen zum Betrachter
-      const f = Math.cos(((86 * Math.PI) / 180) * glatt((s - sB) / (a.kopfLaenge * 0.6)));
+      const f = Math.cos(((UMLEGEN_FERN.verkuerzung * Math.PI) / 180) * glatt((s - sB) / (a.kopfLaenge * UMLEGEN_FERN.verkuerzungUeber)));
       // Wende (Rückenseite wieder oben): auf der nahen Seite im Bogen hinter dem Rumpf, auf der fernen erst hinter der
       // aufliegenden Brust – im sichtbaren Bogen oder unter dem gewölbten Leib gäbe der Wechsel eine harte Naht.
       if (wendeSegment < 0 && wi >= 320 && (!fern || x >= S0[0] - Lr * 0.03)) wendeSegment = i;

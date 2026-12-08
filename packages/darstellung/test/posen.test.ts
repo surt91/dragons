@@ -119,13 +119,14 @@ describe('Posen – Einzelheiten', () => {
       if (g.fluegel) expect(g.fluegel.nah.art).toBe('angelegt');
       expect(g.schwanzWende, art).toBeGreaterThan(0);
       if (a.bauplan === 'wurm') {
-        // Hufeisen: Der Schwanz liegt auf der fernen Seite (verdeckt weder Hals noch Kopf) und mit der Spitze am Boden
-        // vor der Brust; vorher lief er auf der nahen Seite über den Hals.
+        // Hufeisen: Der Schwanz liegt auf der fernen Seite (verdeckt weder Hals noch Kopf) und rollt die Spitze vor der
+        // Schnauze ein; vorher lief er auf der nahen Seite über den Hals, danach ragte er als gerader Stab weit vor.
         expect(g.schwanzVorn, art).toBe(false);
         expect(plan.befehle.some((b) => b.name === 'schwanz-vorn'), art).toBe(false);
         const spitze = g.koerper.mitte[0]!;
         expect(spitze[0], art).toBeGreaterThan(g.koerper.mitte[g.index.schulter]![0]);
-        expect(spitze[1], art).toBeLessThan(a.schwanzDicke);
+        expect(spitze[0], art).toBeLessThan(g.kopf.basis[0] + a.kopfLaenge * 1.1);
+        expect(spitze[1], art).toBeLessThan(g.kopf.basis[1] + a.kopfHoehe * 0.5);
       } else {
         expect(g.schwanzVorn, art).toBe(true);
         expect(plan.befehle.some((b) => b.name === 'schwanz-vorn'), art).toBe(true);

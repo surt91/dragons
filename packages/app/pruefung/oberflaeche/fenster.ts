@@ -179,17 +179,22 @@ export const FENSTER: Eintrag[] = [
   ['59n4-probe-kristallspalte-6s', '?demo=proben&ausflug=D3:bergsee:handschuh-spalte#/box/D3?fenster=probe:0&test=gut&halt=6', [1600, 900], { gross: false, minispiel: true }],
   ['59n4b-probe-kristallspalte-11s', '?demo=proben&ausflug=D3:bergsee:handschuh-spalte#/box/D3?fenster=probe:0&test=gut&halt=11', [1600, 900], { gross: false, minispiel: true }],
   ['59n5-probe-windscharte-6s', '?demo=proben&ausflug=D3:wolkenkamm:horn-windscharte#/box/D3?fenster=probe:0&test=gut&halt=6', [1600, 900], { gross: false, minispiel: true }],
+  ['59n4c-probe-kristallspalte-12s', '?demo=proben&ausflug=D3:bergsee:handschuh-spalte#/box/D3?fenster=probe:0&test=gut&halt=12', [1600, 900], { gross: false, minispiel: true }],
   ['59n5b-probe-windscharte-11s', '?demo=proben&ausflug=D3:wolkenkamm:horn-windscharte#/box/D3?fenster=probe:0&test=gut&halt=11', [1600, 900], { gross: false, minispiel: true }],
   // Küste (P8b): Brandung des Netzdiebs; Hafenausfahrt der Drachenpost: am Start die Stadt (Q5), kurz vor dem Ende der Kutter am Ziel (P5)
+  ['59n60-probe-brandung-1s', '?demo=proben&ausflug=D3:kueste:netzdieb-brandung#/box/D3?fenster=probe:1&test=gut&halt=1', [1600, 900], { gross: false, minispiel: true }],
   ['59n6-probe-brandung-6s', '?demo=proben&ausflug=D3:kueste:netzdieb-brandung#/box/D3?fenster=probe:1&test=gut&halt=6', [1600, 900], { gross: false, minispiel: true }],
   ['59n6b-probe-brandung-10s', '?demo=proben&ausflug=D3:kueste:netzdieb-brandung#/box/D3?fenster=probe:1&test=gut&halt=10', [1600, 900], { gross: false, minispiel: true }],
+  ['59n6c-probe-brandung-11s', '?demo=proben&ausflug=D3:kueste:netzdieb-brandung#/box/D3?fenster=probe:1&test=gut&halt=11', [1600, 900], { gross: false, minispiel: true }],
   ['59n70-probe-hafenausfahrt-1s', '?demo=proben&ausflug=D3:kueste:post-hafen#/box/D3?fenster=probe:1&test=gut&halt=1', [1600, 900], { gross: false, minispiel: true }],
   ['59n7-probe-hafenausfahrt-6s', '?demo=proben&ausflug=D3:kueste:post-hafen#/box/D3?fenster=probe:1&test=gut&halt=6', [1600, 900], { gross: false, minispiel: true }],
   ['59n7b-probe-hafenausfahrt-11s', '?demo=proben&ausflug=D3:kueste:post-hafen#/box/D3?fenster=probe:1&test=gut&halt=11', [1600, 900], { gross: false, minispiel: true }],
   // Glocke als Bodenrennen (P1): auch ein Flieger läuft, ohne Tore; Strecke Nebelschlucht (P8b), 59n3b zeigt sie ein zweites Mal (Scrollen, ziehender Nebel).
   ['59n2-probe-glocke', '?demo=proben&ausflug=D3:ruinen:glocke-schlucht#/box/D3?fenster=probe:0'],
+  ['59n30-probe-glocke-0s', '?demo=proben&ausflug=D3:ruinen:glocke-schlucht#/box/D3?fenster=probe:0&test=gut&halt=0.3', [1600, 900], { gross: false, minispiel: true }],
   ['59n3-probe-glocke-6s', '?demo=proben&ausflug=D3:ruinen:glocke-schlucht#/box/D3?fenster=probe:0&test=gut&halt=6', [1600, 900], { gross: false, minispiel: true }],
   ['59n3b-probe-glocke-11s', '?demo=proben&ausflug=D3:ruinen:glocke-schlucht#/box/D3?fenster=probe:0&test=gut&halt=11', [1600, 900], { gross: false, minispiel: true }],
+  ['59n3c-probe-glocke-15s', '?demo=proben&ausflug=D3:ruinen:glocke-schlucht#/box/D3?fenster=probe:0&test=gut&halt=15', [1600, 900], { gross: false, minispiel: true }],
   // Kampf gegen Grauschwinge in der dämmrigen, frostigen Gruft (P4): heller Skelettdrache, eigener Drache und Kampfzeichen
   ['59n8-probe-gruft-wahl', '?demo=grauschwinge&ausflug=D1:ruinen:gruft-begegnung#/hof?fenster=probe:0&test=gut&halt=1.7', [1600, 900], { gross: false, minispiel: true }],
   ['59n8b-probe-gruft-treffer', '?demo=grauschwinge&ausflug=D1:ruinen:gruft-begegnung#/hof?fenster=probe:0&test=gut&halt=5', [1600, 900], { gross: false, minispiel: true }],

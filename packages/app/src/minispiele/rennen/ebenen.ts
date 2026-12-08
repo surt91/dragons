@@ -69,7 +69,10 @@ const FESTTAG_BODEN: EbenenSatz = {
 
 export const FESTTAG_EBENEN = { flug: FESTTAG_FLUG, boden: FESTTAG_BODEN } as const satisfies Readonly<Record<Rennklasse, EbenenSatz>>;
 
-/** Kristallspalte (P8a): Tiefe mit hellem Lichtband, ferne Eisrippen, Felsdecke mit Zapfen, naher Eisgrund. */
+/**
+ * Kristallspalte (P8a): Tiefe mit hellem Lichtband, ferne Eisrippen, Felsdecke mit Zapfen, naher Eisgrund. Am Ziel der
+ * vereiste Felsabsatz, auf dem der erstarrte Handschuh liegt (Q6).
+ */
 export const KRISTALLSPALTE: EbenenSatz = {
   ebenen: [
     { bild: 'minispiele/spalte-tiefe', faktor: 0.05, y: 0, b: 960, h: 540 },
@@ -77,11 +80,13 @@ export const KRISTALLSPALTE: EbenenSatz = {
     { bild: 'minispiele/spalte-decke', faktor: 0.45, y: 0, b: 1100, h: 154 },
     { bild: 'minispiele/spalte-grund-nah', faktor: 0.85, y: 460, b: 1280, h: 80, vorne: true },
   ],
+  ziel: { bild: 'minispiele/spalte-absatz', faktor: 1, versatz: 100, y: 315, b: 220, h: 200 },
 };
 
 /**
  * Windscharte (P8b): Himmel mit ziehendem Wolkenmeer (Luftstrom), ferne Gipfel, steile Felsflanken, die von unten im
- * Wechsel hoch und tief aufragen (Q7: nichts hängt von oben), nahe Felszacken.
+ * Wechsel hoch und tief aufragen (Q7: nichts hängt von oben), nahe Felszacken. Am Ziel der stille, sonnige Kessel hinter
+ * der Scharte (Q6).
  */
 export const WINDSCHARTE: EbenenSatz = {
   ebenen: [
@@ -90,6 +95,7 @@ export const WINDSCHARTE: EbenenSatz = {
     { bild: 'minispiele/scharte-flanken', faktor: 0.45, y: 188, b: 1100, h: 352 },
     { bild: 'minispiele/scharte-zacken-nah', faktor: 0.85, y: 463, b: 1280, h: 77, vorne: true },
   ],
+  ziel: { bild: 'minispiele/scharte-kessel', faktor: 0.45, versatz: 150, y: 259, b: 560, h: 281 },
 };
 
 /**
@@ -110,6 +116,7 @@ export const KLAMM: EbenenSatz = {
 /**
  * Nebelschlucht (P8b, Bodenrennen der Glocke): ferne bereifte Sandsteinwände im Nebel, darüber eine Wandreihe, der
  * begehbare bereifte Grund (Hang wie im Festtags-Bodenrennen, das Gelände liegt darauf), ziehende Nebelschwaden, naher Rand.
+ * Am Start der alte Torbogen, am Ziel der Ausgang der Schlucht ins helle Licht der Wiesen (Q6).
  */
 export const NEBELSCHLUCHT: EbenenSatz = {
   ebenen: [
@@ -119,9 +126,14 @@ export const NEBELSCHLUCHT: EbenenSatz = {
     { bild: 'minispiele/nebel-schwaden', faktor: 0.6, y: 10, b: 1280, h: 247, drift: 12 },
     { bild: 'minispiele/nebel-rand-nah', faktor: 1.15, y: 466, b: 1100, h: 84, vorne: true },
   ],
+  start: { bild: 'minispiele/nebel-torbogen', faktor: 1, versatz: -20, y: -5, b: 270, h: 340 },
+  ziel: { bild: 'minispiele/nebel-ausgang', faktor: 1, versatz: 180, y: 100, b: 560, h: 409 },
 };
 
-/** Brandung (P8b, Netzdieb): Himmel über offener See, ferne Klippen, ziehende Gischt, nahe Felsen im Schaum. */
+/**
+ * Brandung (P8b, Netzdieb): Himmel über offener See, ferne Klippen, ziehende Gischt, nahe Felsen im Schaum. Am Start der
+ * Strand mit der nassen Schleifspur, am Ziel die Klippe mit der Gezeitengrotte und den grünen Glaskugeln (Q6).
+ */
 export const BRANDUNG: EbenenSatz = {
   ebenen: [
     { bild: 'minispiele/brandung-himmel', faktor: 0.03, y: 0, b: 960, h: 540, drift: 4 },
@@ -129,6 +141,8 @@ export const BRANDUNG: EbenenSatz = {
     { bild: 'minispiele/brandung-gischt', faktor: 0.6, y: 330, b: 1280, h: 221, drift: 22 },
     { bild: 'minispiele/brandung-felsen-nah', faktor: 0.85, y: 450, b: 1280, h: 90, vorne: true },
   ],
+  start: { bild: 'minispiele/brandung-strand', faktor: 0.4, versatz: 220, y: 330, b: 600, h: 193 },
+  ziel: { bild: 'minispiele/brandung-grotte', faktor: 1, versatz: 110, y: 175, b: 260, h: 281 },
 };
 
 /**

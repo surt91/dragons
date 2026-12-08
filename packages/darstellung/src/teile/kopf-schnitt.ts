@@ -63,12 +63,13 @@ export const KOPF_SCHNITT = {
     halsBis: 0.48,
     halsHoehe: 0.42,
   },
-  // Unter der Mähne; die Haarsträhnen über dem Schnitt bleiben, die gemalte Bartsträhne unter dem Kinn fällt weg. Der schmale Hals läuft bis unter den Kiefer, sonst
-  // endet er sichtbar hinter der Kehle.
+  // Unter der Mähne; die Haarsträhnen über dem Schnitt bleiben, die gemalte Bartsträhne unter dem Kinn fällt weg. Der
+  // Hals kommt in der Mitte der Mähne an (Schädel v ≈ 0,27–0,55), sonst steht er oben als Keil über der Mähne heraus;
+  // er läuft nur knapp unter die Mähne, sonst ragt sein Ende bei steil kommendem Hals (liegend) über den Kopf.
   'kopf-himmel': {
     linie: [[0, 0.4], [0.1, 0.42], [0.2, 0.45], [0.28, 0.5], [0.33, 0.56], [0.36, 0.6], [1, 0.6]],
-    anker: [0.21, 0.2947],
-    halsBis: 0.4,
+    anker: [0.21, 0.4],
+    halsBis: 0.32,
     halsHoehe: 0.3,
   },
 } as const satisfies Record<KopfName, KopfSchnitt>;

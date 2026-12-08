@@ -62,12 +62,13 @@ export const KOPF_SCHNITT = {
 
 /**
  * Schädel der Grauschwinge (`teile-skelett/skelett-kopf`, deckungsgleich mit `kopf-schlank`): hinter dem
- * Hinterhaupt-Höcker, unter dem Gelenkkopf und hinter dem Kiefergelenk; die gemalten Halswirbel fallen weg. Der Anker liegt am Hinterhaupt,
- * damit die Wirbelkette des Halses bis an den Schädel reicht.
+ * Hinterhaupt-Höcker, unter dem Gelenkkopf und hinter dem Kiefergelenk; die gemalten Halswirbel fallen weg. Die
+ * Wirbelkette sitzt als oberes Band über der Halsachse; damit sie ins Hinterhauptgelenk (Bild ≈ 0,38/0,56, hinter und
+ * unter der Augenhöhle) mündet, liegt der Anker (Halsachse) um die Bandhöhe tiefer.
  */
 export const SKELETT_KOPF_SCHNITT: KopfSchnitt = {
   linie: [[0, 0.3], [0.27, 0.36], [0.29, 0.47], [0.33, 0.53], [0.36, 0.555], [0.375, 0.575], [0.37, 0.62], [0.38, 0.66], [0.38, 0.75], [0.7, 0.75]],
-  anker: [0.38, 0.56],
+  anker: [0.41, 0.8],
   halsBis: 0.5,
 };
 

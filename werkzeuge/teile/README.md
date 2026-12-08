@@ -67,11 +67,10 @@ Das Skript dekodiert jede neue WebP vor dem Schreiben und vergleicht sie Pixel f
 Eigener Satz unter `packages/darstellung/assets/teile-skelett/` (`SKELETT_TEILE`), deckungsgleich zu den Basisteilen `kopf-schlank`, `koerper`, `glied`. Vorbild ist das ausgestellte Skelett der Wächterhalle (`halle-skelett`): offener Brustkorb ohne Bauchplatten, Wirbelsäule mit Dornfortsätzen, Schädel mit großer Augenhöhle und zwei langen Hörnern, Flügel ohne Haut (kein Membran-Bild; der Plan zeichnet nur Arm- und Fingerknochen).
 
 ```bash
-python3 -I werkzeuge/teile/skelett_erzeugen.py [koerper|kopf|knochen] --seeds=1,2   # Rohbilder nach werkzeuge/teile/roh/skelett/ (Bildserver)
+python3 -I werkzeuge/teile/skelett_erzeugen.py [koerper|kopf] --seeds=1,2   # Rohbilder nach werkzeuge/teile/roh/skelett/ (Bildserver)
 python3 -I werkzeuge/teile/skelett_aufbereiten.py --kontrolle               # gewählte Seeds (GEWAEHLT) → PNG, WebP, Prüfliste
 ```
 
 - **Körper:** Text zu Bild mit Grün-Key (Elfenbein auf Papier verschwindet beim Weiß-Freistellen), dann eine ganze Zahl von Rippenabständen (Autokorrelation) ausgeschnitten und an der Naht überblendet. Der Plan legt den Streifen zweimal an: über die ganze Länge nur das obere Band (Wirbelsäule; Hals und Schwanz werden so zur Wirbelkette) und zwischen Schulter und Hüfte ganz (Rippen). Wo das Band endet, gibt das Skript aus; es muss zu `SKELETT_WIRBEL_Q` in `webgl/plan.ts` passen.
 - **Kopf:** Bearbeitung des früheren Schädels (`input/skelett-kopf.jpg`), damit Kiefer und Schnauze deckungsgleich zu `kopf-schlank` bleiben; freigestellt über Weiß wie zuvor (der Schädel hat eine dunkle Umrisslinie).
 - `skelett-glied` stammt weiter aus `input/skelett-glied-2.jpg`.
-- **Knochen (PROTOTYP, Variantenvergleich Skelett-Beine):** ein waagrechter Röhrenknochen mit Gelenkköpfen (Text zu Bild, Grün-Key, knapp beschnitten, 1024 breit). Der Plan spannt ihn je Beinabschnitt zwischen zwei Gelenke (`BEIN_PROBE` „bild“); die Gelenkenden behalten ihr Seitenverhältnis, nur der Schaft wird gestreckt. Lage der Gelenkmitten und Seitenverhältnis stehen in `KNOCHEN_BILD` (`webgl/plan-teile.ts`) und müssen nach einem neuen Seed nachgezogen werden (das Skript gibt das Seitenverhältnis aus).

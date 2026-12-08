@@ -65,14 +65,6 @@ AUFTRAEGE: dict[str, Auftrag] = {
         "and close together. Remove all other spikes and the small spines. Keep the neck vertebrae at the lower left "
         "and keep the jaw line and the snout tip where they are. " + STIL,
         (1408, 856), referenz=EINGANG / "skelett-kopf.jpg"),
-    # PROTOTYP (Variantenvergleich Skelett-Beine): ein schlanker Röhrenknochen, waagrecht, mit Gelenkköpfen an beiden
-    # Enden; wird je Beinabschnitt (Oberschenkel, Unterschenkel, Mittelfuß) zwischen die Gelenke gespannt.
-    "knochen": Auftrag(
-        "A single long, slender limb bone of a dragon skeleton lying perfectly horizontal in the middle of the image, "
-        "side view, like a thigh bone: a thin straight shaft and a rounded, knobby joint head at each end, the left "
-        "end a ball-shaped head, the right end two rounded knuckles. The bone spans almost the whole width of the "
-        "image with a little white paper left at both ends; plain white background, only this one bone. " + STIL,
-        (1536, 512), key="the bone"),
 }
 
 

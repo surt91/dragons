@@ -1,0 +1,302 @@
+/**
+ * Leibhaut: Schwanz, Rumpf und Hals werden nicht als Kette starrer Papierteile gezeichnet, sondern als **ein** Bild der
+ * Leibebene in Ruhelage, das entlang der Mittellinie in Scheiben geteilt und weich verformt wird (2D-Skinning,
+ * Taskliste Leibhaut). Jede Ecke einer Scheibengrenze hängt an zwei benachbarten Leibgliedern; an jeder Gliedgrenze
+ * wird über etwa einen halben Leibdurchmesser vom einen zum anderen übergeblendet. Stellungen, Bewegungen und `loese`
+ * bleiben unverändert: Die Haut liest nur die Matrizen der Leibglieder.
+ *
+ * Das Netz (`hautnetz`) ist rein und wird einmal je Figur berechnet; gezeichnet wird in 2D (`zeichneHaut`): je Scheibe
+ * (bzw. je Dreieck, wo die Scheibe nicht starr bleibt) eine Clip-Fläche und das Hautbild mit der affinen Abbildung, die
+ * die Ecken der Ruhelage genau auf ihre Lage in der Stellung bringt. Benachbarte Scheiben teilen sich die Ecken und
+ * stoßen deshalb ohne Lücke an; gegen feine Linien der Kantenglättung überlappen sie um einen Bruchteil eines Pixels.
+ */
+import { bogenlaengen } from '../geometrie/kurven.ts';
+import type { Rechteck } from '../geometrie/typen.ts';
+import type { Punkt } from '../geometrie/vektor.ts';
+import type { Gliederfigur } from './gliederung.ts';
+import { type Mat, auf, mal } from './matrix.ts';
+import type { Loesung } from './stellung.ts';
+
+/** Ungefähre Anzahl der Scheiben je Leib. */
+export const HAUT_SCHEIBEN = 50;
+/** Breite der Überblendung an einer Gliedgrenze als Anteil des Leibdurchmessers dort. */
+const UEBERBLENDUNG = 0.5;
+/** Anteile der Scheiben: auf die Überblendungen, nach Länge und nach Krümmung der Mittellinie in Ruhe. */
+const ANTEIL = { grenzen: 0.4, laenge: 0.3, kruemmung: 0.3 } as const;
+/** Rand (Welt, als Vielfaches der Statur) um den gezeichneten Umriss, damit die Scheiben ihn sicher decken. */
+const RAND = 1.5;
+/** Überlappung der Clip-Flächen in Zielpixeln (gegen Antialias-Linien zwischen den Scheiben). */
+const UEBERLAPPUNG = 0.6;
+
+/** Zwei Leibglieder (Indizes in `teile`) und das Gewicht des zweiten; das erste wiegt `1 − w`. */
+export interface HautGewicht {
+  teil: number;
+  nachbar: number;
+  w: number;
+}
+
+/** Grenze zwischen zwei Scheiben: Ecken in Ruhelage (Welt) und ihr Gewicht. */
+export interface HautEcke extends HautGewicht {
+  /** Stützstelle der Leibröhre. */
+  stelle: number;
+  oben: Punkt;
+  unten: Punkt;
+}
+
+const glatt = (x: number): number => (x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x));
+
+/**
+ * Gewichte je Stützstelle der Leibröhre bis zum Ende der Haut: An jeder Grenze zweier Leibglieder wird über
+ * `UEBERBLENDUNG` des Leibdurchmessers weich übergeblendet (höchstens bis zur Mitte der Nachbarglieder).
+ */
+export function hautGewichte(g: Gliederfigur): HautGewicht[] {
+  const K = g.geo.koerper, st = g.stelleTeil, s = bogenlaengen(K.mitte), ende = g.haut.ende;
+  const leib = new Set(g.leib);
+  const grenzen: { j: number; b: number }[] = [];
+  for (let i = 1; i <= ende; i++) {
+    if (st[i] === st[i - 1] || !leib.has(st[i]!) || !leib.has(st[i - 1]!)) continue;
+    grenzen.push({ j: i, b: ((g.haut.oben[i]! + g.haut.unten[i]!) * UEBERBLENDUNG) / 2 });
+  }
+  // Nicht über die Mitte der Nachbarglieder hinaus: Die Überblendungen zweier Grenzen dürfen sich nicht treffen
+  grenzen.forEach((x, k) => {
+    const vor = k > 0 ? s[grenzen[k - 1]!.j]! : 0, nach = k + 1 < grenzen.length ? s[grenzen[k + 1]!.j]! : s[ende]!;
+    x.b = Math.max(1e-3, Math.min(x.b, (s[x.j]! - vor) / 2, (nach - s[x.j]!) / 2));
+  });
+  const aus: HautGewicht[] = [];
+  for (let i = 0; i <= ende; i++) {
+    let gw: HautGewicht = { teil: st[i]!, nachbar: st[i]!, w: 0 };
+    for (const { j, b } of grenzen) {
+      const d = s[i]! - s[j]!;
+      if (Math.abs(d) < b) gw = { teil: st[j - 1]!, nachbar: st[j]!, w: glatt((d + b) / (2 * b)) };
+    }
+    aus.push(gw);
+  }
+  return aus;
+}
+
+/**
+ * Stützstellen der Scheibengrenzen: dicht in den Überblendungen und in starken Krümmungen, sonst nach Länge verteilt;
+ * die erste und letzte Stelle der Haut sind immer dabei.
+ */
+function scheibenStellen(g: Gliederfigur, gw: readonly HautGewicht[], scheiben: number): number[] {
+  const K = g.geo.koerper, s = bogenlaengen(K.mitte), ende = g.haut.ende;
+  if (ende < 1) return [0];
+  const inGrenze = (i: number): boolean => gw[i]!.w > 0 && gw[i]!.w < 1;
+  const grenzLaenge = Array.from({ length: ende }, (_, i) => (inGrenze(i) || inGrenze(i + 1) ? s[i + 1]! - s[i]! : 0));
+  const summeGrenze = grenzLaenge.reduce((a, b) => a + b, 0) || 1;
+  const gesamt = s[ende]! || 1;
+  const dreh = Array.from({ length: ende }, (_, i) => {
+    const t0 = K.tang[i]!, t1 = K.tang[i + 1]!;
+    return Math.abs(Math.atan2(t0[0] * t1[1] - t0[1] * t1[0], t0[0] * t1[0] + t0[1] * t1[1]));
+  });
+  const summeDreh = dreh.reduce((a, b) => a + b, 0) || 1;
+  // Bedarf je Abschnitt (i, i+1) in Scheiben
+  const bedarf = grenzLaenge.map((l, i) => scheiben * (
+    (ANTEIL.grenzen * l) / summeGrenze + (ANTEIL.laenge * (s[i + 1]! - s[i]!)) / gesamt + (ANTEIL.kruemmung * dreh[i]!) / summeDreh));
+  const stellen = [0];
+  let summe = 0;
+  for (let i = 0; i < ende; i++) {
+    summe += bedarf[i]!;
+    // Spätestens dort, wo die Scheibe bis i+2 den Umriss im Bogen außen anschnitte, eine neue Grenze
+    if ((summe >= 1 || !deckt(g, stellen[stellen.length - 1]!, i + 2)) && i + 1 < ende) {
+      stellen.push(i + 1);
+      summe -= Math.floor(summe);
+    }
+  }
+  stellen.push(ende);
+  return stellen;
+}
+
+/** Ecken einer Scheibengrenze an Stelle i in Ruhelage (ohne Verlängerung an den Enden). */
+function ecken(g: Gliederfigur, i: number): [Punkt, Punkt] {
+  const K = g.geo.koerper, m = K.mitte[i]!, n = K.norm[i]!, rand = RAND * g.geo.statur;
+  const ho = g.haut.oben[i]! + rand, hu = g.haut.unten[i]! + rand;
+  return [[m[0] + n[0] * ho, m[1] + n[1] * ho], [m[0] - n[0] * hu, m[1] - n[1] * hu]];
+}
+
+/** Deckt eine Scheibe von Stelle a bis b den gezeichneten Umriss dazwischen (oben wie unten innerhalb der Sehne)? */
+function deckt(g: Gliederfigur, a: number, b: number): boolean {
+  if (b > g.haut.ende) return true;
+  const K = g.geo.koerper, [oa, ua] = ecken(g, a), [ob, ub] = ecken(g, b);
+  /** Seite von p gegenüber der Sehne p0 → p1 (Vorzeichen des Kreuzprodukts). */
+  const seite = (p0: Punkt, p1: Punkt, p: Punkt): number => (p1[0] - p0[0]) * (p[1] - p0[1]) - (p1[1] - p0[1]) * (p[0] - p0[0]);
+  for (let i = a + 1; i < b; i++) {
+    const m = K.mitte[i]!, n = K.norm[i]!, ho = g.haut.oben[i]!, hu = g.haut.unten[i]!;
+    if (seite(oa, ob, [m[0] + n[0] * ho, m[1] + n[1] * ho]) * seite(oa, ob, m) < 0) return false;
+    if (seite(ua, ub, [m[0] - n[0] * hu, m[1] - n[1] * hu]) * seite(ua, ub, m) < 0) return false;
+  }
+  return true;
+}
+
+/** Netz der Haut: Ecken der Scheibengrenzen vom Schwanzende bis zum Kopfgelenk (Scheibe k liegt zwischen Ecke k und k+1). */
+export function hautnetz(g: Gliederfigur, scheiben = HAUT_SCHEIBEN): HautEcke[] {
+  const K = g.geo.koerper, H = g.haut, rand = RAND * g.geo.statur;
+  const gw = hautGewichte(g);
+  const stellen = scheibenStellen(g, gw, scheiben);
+  return stellen.map((i, k) => {
+    const m = K.mitte[i]!, n = K.norm[i]!, t = K.tang[i]!;
+    let ho = H.oben[i]! + rand, hu = H.unten[i]! + rand, p: Punkt = m;
+    // An den Enden reicht die Scheibe über die runde Kappe hinaus (Schwanzspitze, Kopfgelenk)
+    const kappe = k === 0 ? H.kappen[0] : k === stellen.length - 1 ? H.kappen[1] : 0;
+    if (kappe > 0) {
+      const weg = (k === 0 ? -1 : 1) * (kappe + rand);
+      p = [m[0] + t[0] * weg, m[1] + t[1] * weg];
+      ho = Math.max(ho, kappe + rand);
+      hu = Math.max(hu, kappe + rand);
+    }
+    return { stelle: i, ...gw[i]!, oben: [p[0] + n[0] * ho, p[1] + n[1] * ho], unten: [p[0] - n[0] * hu, p[1] - n[1] * hu] };
+  });
+}
+
+/** Lage einer Ecke in der Stellung: Mischung der Abbildungen beider Glieder (lineares Skinning). */
+export function eckeInStellung(l: Loesung, e: HautGewicht, p: Punkt): Punkt {
+  const a = auf(l.zeichnen[e.teil]!, p);
+  if (e.w <= 0 || e.teil === e.nachbar) return a;
+  const b = auf(l.zeichnen[e.nachbar]!, p);
+  return [a[0] + (b[0] - a[0]) * e.w, a[1] + (b[1] - a[1]) * e.w];
+}
+
+/** Ecken aller Scheibengrenzen in der Stellung (Welt): je Ecke [oben, unten]. */
+export function hautInStellung(netz: readonly HautEcke[], l: Loesung): [Punkt, Punkt][] {
+  return netz.map((e) => [eckeInStellung(l, e, e.oben), eckeInStellung(l, e, e.unten)]);
+}
+
+/** Grenzen der Haut in einer Stellung (Welt). */
+export function hautGrenzen(netz: readonly HautEcke[], l: Loesung): Rechteck {
+  const r = { minX: Infinity, minY: Infinity, maxX: -Infinity, maxY: -Infinity };
+  for (const p of hautInStellung(netz, l).flat()) {
+    r.minX = Math.min(r.minX, p[0]); r.maxX = Math.max(r.maxX, p[0]); r.minY = Math.min(r.minY, p[1]); r.maxY = Math.max(r.maxY, p[1]);
+  }
+  return r;
+}
+
+// ------------------------------------------------------------------ Zeichnen in 2D
+
+/** Bild der Haut im Raster der Figur und ihr Netz (siehe `Papierfigur.haut`). */
+export interface Hautbild {
+  bild: HTMLCanvasElement;
+  /** Linke obere Ecke im Raster der Figur. */
+  x: number;
+  y: number;
+  netz: HautEcke[];
+}
+
+/** Affine Abbildung, die die Punkte q0, q1, q2 auf z0, z1, z2 bringt; null, wenn das Dreieck entartet ist. */
+function affin(q0: Punkt, q1: Punkt, q2: Punkt, z0: Punkt, z1: Punkt, z2: Punkt): Mat | null {
+  const ax = q1[0] - q0[0], ay = q1[1] - q0[1], bx = q2[0] - q0[0], by = q2[1] - q0[1];
+  const det = ax * by - bx * ay;
+  if (Math.abs(det) < 1e-6) return null;
+  const ux = z1[0] - z0[0], uy = z1[1] - z0[1], vx = z2[0] - z0[0], vy = z2[1] - z0[1];
+  const a = (ux * by - vx * ay) / det, c = (vx * ax - ux * bx) / det;
+  const b = (uy * by - vy * ay) / det, d = (vy * ax - uy * bx) / det;
+  return [a, b, c, d, z0[0] - a * q0[0] - c * q0[1], z0[1] - b * q0[0] - d * q0[1]];
+}
+
+/** Vieleck um `um` Pixel vom Schwerpunkt weg aufgeweitet. */
+function aufgeweitet(p: readonly Punkt[], um: number): Punkt[] {
+  const cx = p.reduce((a, q) => a + q[0], 0) / p.length, cy = p.reduce((a, q) => a + q[1], 0) / p.length;
+  return p.map((q) => {
+    const dx = q[0] - cx, dy = q[1] - cy, l = Math.hypot(dx, dy) || 1;
+    return [q[0] + (dx / l) * um, q[1] + (dy / l) * um];
+  });
+}
+
+/** Ein Stück der Haut: Clip-Fläche (Ziel) und Ausschnitt des Hautbildes mit der Abbildung Bild → Ziel. */
+function stueckZeichnen(ctx: CanvasRenderingContext2D, bild: HTMLCanvasElement, quelle: readonly Punkt[], ziel: readonly Punkt[], M: Mat): void {
+  const flaeche = aufgeweitet(ziel, UEBERLAPPUNG);
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  for (const q of quelle) {
+    x0 = Math.min(x0, q[0]); y0 = Math.min(y0, q[1]); x1 = Math.max(x1, q[0]); y1 = Math.max(y1, q[1]);
+  }
+  x0 = Math.max(0, Math.floor(x0) - 2); y0 = Math.max(0, Math.floor(y0) - 2);
+  x1 = Math.min(bild.width, Math.ceil(x1) + 2); y1 = Math.min(bild.height, Math.ceil(y1) + 2);
+  if (x1 <= x0 || y1 <= y0) return;
+  ctx.save();
+  ctx.beginPath();
+  flaeche.forEach((q, k) => (k === 0 ? ctx.moveTo(q[0], q[1]) : ctx.lineTo(q[0], q[1])));
+  ctx.closePath();
+  ctx.clip();
+  ctx.setTransform(M[0], M[1], M[2], M[3], M[4], M[5]);
+  ctx.drawImage(bild, x0, y0, x1 - x0, y1 - y0, x0, y0, x1 - x0, y1 - y0);
+  ctx.restore();
+}
+
+/** Abweichung (Pixel), unter der eine Scheibe als starr gilt und in einem Stück gezeichnet wird. */
+const STARR = 0.25;
+
+/**
+ * Zeichnet die verformte Haut in `ctx`. `P` bildet Welt auf Pixel des Kontexts ab (ohne dessen eigene Transformation,
+ * die hier überschrieben wird), `versatz` wird von allen Zielpunkten abgezogen. Ruhelage → Bild: `weltZuBild`.
+ */
+function hautZeichnen(ctx: CanvasRenderingContext2D, haut: Hautbild, l: Loesung, P: Mat, weltZuBild: Mat, versatz: Punkt): void {
+  const lage = hautInStellung(haut.netz, l);
+  const ziel = (p: Punkt): Punkt => { const q = auf(P, p); return [q[0] - versatz[0], q[1] - versatz[1]]; };
+  const quelle = (p: Punkt): Punkt => { const q = auf(weltZuBild, p); return [q[0] - haut.x, q[1] - haut.y]; };
+  const Q = haut.netz.map((e) => [quelle(e.oben), quelle(e.unten)] as const);
+  const Z = lage.map(([o, u]) => [ziel(o), ziel(u)] as const);
+  for (let k = 0; k + 1 < Q.length; k++) {
+    const [qo0, qu0] = Q[k]!, [qo1, qu1] = Q[k + 1]!, [zo0, zu0] = Z[k]!, [zo1, zu1] = Z[k + 1]!;
+    const M = affin(qo0, qu0, qo1, zo0, zu0, zo1);
+    if (M) {
+      const vorher = auf(M, qu1);
+      if (Math.hypot(vorher[0] - zu1[0], vorher[1] - zu1[1]) < STARR) {
+        stueckZeichnen(ctx, haut.bild, [qo0, qu0, qu1, qo1], [zo0, zu0, zu1, zo1], M);
+        continue;
+      }
+      stueckZeichnen(ctx, haut.bild, [qo0, qu0, qo1], [zo0, zu0, zo1], M);
+    }
+    const N = affin(qu0, qu1, qo1, zu0, zu1, zo1);
+    if (N) stueckZeichnen(ctx, haut.bild, [qu0, qu1, qo1], [zu0, zu1, zo1], N);
+  }
+}
+
+/** Schatten wie `Papierschatten` (Zielpixel des Kontexts). */
+interface Schatten { farbe: string; weich: number; dx: number; dy: number }
+
+/** Zwischenbild je Haut (eine Leinwand je Figur, jedes Bild neu belegt): Die Haut wirft ihren Schatten als Ganzes. */
+const ebenen = new WeakMap<Hautbild, HTMLCanvasElement>();
+
+/**
+ * Haut in einer Stellung auf den Kontext: `V` bildet Welt auf Koordinaten des Kontexts ab (vor dessen eigener
+ * Transformation, wie in `zeichneFigur`). Mit Schatten entsteht die Haut erst auf einer Leinwand von der Größe ihrer
+ * Grenzen in Zielpixeln und wird dann in einem Zug mit Schatten gesetzt – sonst fiele jede Scheibe auf ihre Nachbarn.
+ */
+export function zeichneHaut(ctx: CanvasRenderingContext2D, haut: Hautbild, l: Loesung, V: Mat, weltZuBild: Mat, schatten: Schatten | null): void {
+  const m = ctx.getTransform();
+  const P = mal([m.a, m.b, m.c, m.d, m.e, m.f], V);
+  if (!schatten) {
+    hautZeichnen(ctx, haut, l, P, weltZuBild, [0, 0]);
+    return;
+  }
+  // Grenzen in Zielpixeln, auf die Leinwand des Kontexts beschnitten
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  for (const p of hautInStellung(haut.netz, l).flat()) {
+    const q = auf(P, p);
+    x0 = Math.min(x0, q[0]); y0 = Math.min(y0, q[1]); x1 = Math.max(x1, q[0]); y1 = Math.max(y1, q[1]);
+  }
+  x0 = Math.max(0, Math.floor(x0) - 1); y0 = Math.max(0, Math.floor(y0) - 1);
+  x1 = Math.min(ctx.canvas.width, Math.ceil(x1) + 1); y1 = Math.min(ctx.canvas.height, Math.ceil(y1) + 1);
+  if (x1 <= x0 || y1 <= y0) return;
+  const b = x1 - x0, h = y1 - y0;
+  let ebene = ebenen.get(haut);
+  if (!ebene) {
+    ebene = document.createElement('canvas');
+    ebenen.set(haut, ebene);
+  }
+  if (ebene.width < b || ebene.height < h) {
+    ebene.width = Math.max(ebene.width, b);
+    ebene.height = Math.max(ebene.height, h);
+  }
+  const ectx = ebene.getContext('2d')!;
+  ectx.setTransform(1, 0, 0, 1, 0, 0);
+  ectx.clearRect(0, 0, b, h);
+  hautZeichnen(ectx, haut, l, P, weltZuBild, [x0, y0]);
+  ctx.save();
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.shadowColor = schatten.farbe;
+  ctx.shadowBlur = schatten.weich;
+  ctx.shadowOffsetX = schatten.dx;
+  ctx.shadowOffsetY = schatten.dy;
+  ctx.drawImage(ebene, 0, 0, b, h, x0, y0, b, h);
+  ctx.restore();
+}

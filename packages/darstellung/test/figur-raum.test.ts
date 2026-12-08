@@ -35,7 +35,10 @@ function attrappe(g: Gliederfigur): Papierfigur {
     const x = (t.gelenk[0] - r.minX) * s, y = (r.maxY - t.gelenk[1]) * s;
     return { bild: { width: 40, height: 30 } as HTMLCanvasElement, x: x - 20, y: y - 15 };
   });
-  return { glieder: g, aufloesung: s, bilder, kopfZu: bilder[g.kopf]!.bild, rasterZuWelt: [1 / s, 0, 0, -1 / s, r.minX, r.maxY], kiefer: null };
+  return {
+    glieder: g, aufloesung: s, bilder, haut: null, kopfZu: bilder[g.kopf]!.bild, rasterZuWelt: [1 / s, 0, 0, -1 / s, r.minX, r.maxY],
+    weltZuRaster: [s, 0, 0, -s, -r.minX * s, r.maxY * s], kiefer: null,
+  };
 }
 
 describe('Papierfiguren in Räumen – Zuordnung', () => {

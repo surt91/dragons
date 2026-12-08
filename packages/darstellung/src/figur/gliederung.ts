@@ -149,12 +149,27 @@ export interface Gliederfigur {
   schnauze: Punkt;
   /** Je Stützstelle der Leibröhre (`geo.koerper`) das Leibglied, zu dem sie gehört (Index in `teile`). */
   stelleTeil: number[];
+  /** Leib (Schwanz – Rumpf – Hals bis zum Kopfgelenk) als eine Haut in Ruhelage, siehe `figur/haut.ts`. */
+  haut: Leibhaut;
   /** Bänder des Kampfs: an welchem Leibglied und wo am Leib sie sitzen (Ruhelage). */
   baender: Record<BandOrt, BandAnker>;
   /** Tiefster Punkt des Rumpfes (Welt-y, Ruhelage). */
   bauchTief: number;
   /** Weltausschnitt, in dem alle Teile in Ruhelage liegen (Grenzen des Plans mit Rand). */
   rahmen: Rechteck;
+}
+
+/** Umriss des Leibes in Ruhelage, aus dem die Haut entsteht (Welt-Einheiten). */
+export interface Leibhaut {
+  /** Maske der Hautebene: Streifen der Leibröhre bis `ende` und die runden Enden an Schwanz und Kopfgelenk. */
+  formen: Form[];
+  /** Letzte Stützstelle der Leibröhre, die zur Haut gehört (am Kopfgelenk; dahinter liegt das Halsende). */
+  ende: number;
+  /** Halbe Höhe des gezeichneten Leibes über bzw. unter der Mittellinie je Stützstelle (mit Rand). */
+  oben: number[];
+  unten: number[];
+  /** Halbmesser der runden Enden an der Schwanzspitze und am Kopfgelenk. */
+  kappen: [number, number];
 }
 
 export interface GliederOptionen {
@@ -310,15 +325,17 @@ export function gliederfigur(a: Aussehen, optionen: GliederOptionen = {}): Glied
     while (j + richtung > 0 && j + richtung < n - 1 && Math.abs(s[j]! - s[i]!) < ziel) j += richtung;
     return j;
   };
+  /** Gezeichneter Umriss der Leibröhre: halbe Höhe oben und unten je Stützstelle, mit Rand. */
+  const randOben = rO.map((r) => r * 1.04 + 2 * st), randUnten = rU.map((r) => r * 1.1 + 2 * st);
   /** Streifen der Leibröhre von Stelle a0 bis a1 (oben und unten mit Rand, höchstens `halb` von der Mitte). */
   const streifen = (a0: number, a1: number, halb = Infinity): Form => {
     const rand: Punkt[] = [];
     for (let i = a0; i <= a1; i++) {
-      const h = Math.min(halb, rO[i]! * 1.04 + 2 * st);
+      const h = Math.min(halb, randOben[i]!);
       rand.push([K.mitte[i]![0] + K.norm[i]![0] * h, K.mitte[i]![1] + K.norm[i]![1] * h]);
     }
     for (let i = a1; i >= a0; i--) {
-      const h = Math.min(halb, rU[i]! * 1.1 + 2 * st);
+      const h = Math.min(halb, randUnten[i]!);
       rand.push([K.mitte[i]![0] - K.norm[i]![0] * h, K.mitte[i]![1] - K.norm[i]![1] * h]);
     }
     return vieleck(rand);
@@ -330,17 +347,24 @@ export function gliederfigur(a: Aussehen, optionen: GliederOptionen = {}): Glied
   const gelenkKreis = (): Form => gelenk
     ? kreis(gelenk.p, gelenk.radius + 2 * st)
     : kreis(K.mitte[iKopf]!, Math.min(rO[iKopf]! * 1.04, rU[iKopf]! * 1.1) + 2 * st);
+  const schwanzKappe = kreis(K.mitte[0]!, rO[0]! * 1.6 + 2 * st);
   const leib: number[] = [];
   for (let k = 0; k + 1 < grenzen.length; k++) {
     const i0 = grenzen[k]!, i1 = grenzen[k + 1]!;
     const erstes = k === 0, letztes = k + 2 === grenzen.length;
     const a0 = erstes ? 0 : lasche(i0, -1), a1 = letztes ? iKopf : lasche(i1, 1);
     const formen: Form[] = [streifen(a0, a1)];
-    if (erstes) formen.push(kreis(K.mitte[0]!, rO[0]! * 1.6 + 2 * st));
+    if (erstes) formen.push(schwanzKappe);
     if (letztes) formen.push(gelenkKreis());
     const imRumpf = k >= zahl.schwanz && k < zahl.schwanz + zahl.rumpf;
     leib.push(neu(`leib${k}`, 'leib', false, imRumpf ? leibEbene : leibOhneRippen, formen, K.mitte[i0]!, 0));
   }
+  // Leibhaut: der ganze Leib bis zum Kopfgelenk in einem Stück (Umriss wie die Leibteile zusammen)
+  const kopfKappe = gelenkKreis();
+  const haut: Leibhaut = {
+    formen: [streifen(0, iKopf), schwanzKappe, kopfKappe], ende: iKopf, oben: randOben, unten: randUnten,
+    kappen: [schwanzKappe.art === 'kreis' ? schwanzKappe.radius : 0, kopfKappe.art === 'kreis' ? kopfKappe.radius : 0],
+  };
   // Wurzel: das Rumpfstück in der Mitte zwischen Hüfte und Schulter
   const iMitte = Math.round((iH + iS) / 2);
   const wurzel = leibTeilVon(iMitte);
@@ -484,7 +508,7 @@ export function gliederfigur(a: Aussehen, optionen: GliederOptionen = {}): Glied
 
   return {
     aussehen: a, skelett: optionen.skelett ?? false, haltung, schlagRuhe: haltung === 'fliegend' && geo.fluegel ? fluegelSchlag(0, a.fluegelHebung).hebung : null, geo: { ...geo, koerper: K }, plan, ebenen, kopfZu, teile, reihenfolge, leib, wurzel, halsTeile: zahl.hals, schwanzTeile: zahl.schwanz,
-    anhang, spitze, kopf, halsende, kiefer, beine, fluegel, schnauze, bauchTief, rahmen, stelleTeil, baender: bandAnker(K, stelleTeil, iH, iS, rO, rU),
+    anhang, spitze, kopf, halsende, kiefer, beine, fluegel, schnauze, bauchTief, rahmen, stelleTeil, haut, baender: bandAnker(K, stelleTeil, iH, iS, rO, rU),
   };
 }
 

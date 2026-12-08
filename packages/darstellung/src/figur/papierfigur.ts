@@ -1,7 +1,9 @@
 /**
  * Papierfigur: die Gliederfigur als Bilder. Jedes Glied wird einmal mit dem WebGL-Renderer gezeichnet und an den
  * Gelenken ausgeschnitten; danach braucht eine Bewegung keinen Renderdurchgang mehr – `zeichneFigur` setzt die Teile
- * in 2D mit den Matrizen einer gelösten Stellung zusammen.
+ * in 2D mit den Matrizen einer gelösten Stellung zusammen. Der Leib (Schwanz – Rumpf – Hals) ist dabei kein Satz
+ * starrer Teile, sondern eine Haut, die den Leibgliedern weich folgt (`haut.ts`); nur das Skelett bleibt eine Kette
+ * starrer Knochen.
  *
  * Den Schatten zwischen den Teilen zeichnet die Bühne (hier), nicht das Bildmodell; eine gezeichnete Schnittkante gibt
  * es nicht, und Musterklammern an den Gelenken sind abgeschaltet, aber als Option vorhanden (ADR 0015).
@@ -19,6 +21,7 @@ import { flammenUmrisse, zeichneFlamme } from './flamme.ts';
 import type { BandSeite } from './kampf-namen.ts';
 import { kampfzeichenPunkte, zeichneKampfzeichen } from './kampfzeichen.ts';
 import { type Form, type GliederOptionen, type Gliederfigur, type KopfSchicht, befehlsGrenzen, formGrenzen, gliederfigur } from './gliederung.ts';
+import { type Hautbild, hautGrenzen, hautnetz, zeichneHaut } from './haut.ts';
 import { type Mat, auf, mal, schiebe } from './matrix.ts';
 import type { Loesung } from './stellung.ts';
 
@@ -33,12 +36,15 @@ export interface Papierfigur {
   glieder: Gliederfigur;
   /** Pixel je Welt-Einheit in den Teilbildern. */
   aufloesung: number;
-  /** Je Glied (Index wie `glieder.teile`) das ausgeschnittene Bild. */
+  /** Je Glied (Index wie `glieder.teile`) das ausgeschnittene Bild; leer für die Leibglieder, wenn es eine Haut gibt. */
   bilder: Teilbild[];
+  /** Leib (Schwanz – Rumpf – Hals) als eine verformte Haut; null: Leibglieder als starre Teile (Skelett). */
+  haut: Hautbild | null;
   /** Kopfbild mit geschlossenen Augen, deckungsgleich mit dem Kopfteil. */
   kopfZu: HTMLCanvasElement;
-  /** Abbildung vom Raster der Teilbilder in die Welt (y nach oben). */
+  /** Abbildung vom Raster der Teilbilder in die Welt (y nach oben) und zurück. */
   rasterZuWelt: Mat;
+  weltZuRaster: Mat;
   /** Kiefergelenk: Schichten des Kopfes im Fenster des Kopfteils; null ohne Kiefergelenk. */
   kiefer: KieferBilder | null;
 }
@@ -128,6 +134,11 @@ function formZeichnen(ctx: CanvasRenderingContext2D, f: Form, px: (p: Punkt) => 
   }
 }
 
+/**
+ * Bekommt der Leib eine Haut? Fleisch ja; das Skelett bleibt eine Kette starrer Knochen (Wirbel biegen sich nicht).
+ */
+const hatHaut = (g: Gliederfigur): boolean => !g.skelett;
+
 /** Zeichnet alle Teile einer Gliederfigur einmal mit dem Renderer und schneidet sie aus. */
 export function papierfigur(renderer: DrachenRenderer, aussehen: Aussehen | Gliederfigur, optionen: PapierfigurOptionen = {}): Papierfigur {
   const schritte = papierfigurSchritte(renderer, aussehen, optionen);
@@ -177,7 +188,8 @@ export function* papierfigurSchritte(
     return ebenen.get(schluessel) ?? null;
   };
 
-  const teilbild = (teil: Gliederfigur['teile'][number]): Teilbild => {
+  /** Bild einer Ebene, bei Schnittformen auf deren Fläche beschnitten und eng zugeschnitten. */
+  const teilbild = (teil: Pick<Gliederfigur['teile'][number], 'ebene' | 'formen'>): Teilbild => {
     const eb = ebene(teil.ebene);
     if (!eb) return { bild: leeresBild(), x: 0, y: 0 };
     // Ausschnitt: die Ebene, bei geschnittenen Teilen eingeschränkt auf die Grenzen der Schnittformen
@@ -211,9 +223,18 @@ export function* papierfigurSchritte(
     bild.getContext('2d')!.drawImage(maske, d.x0, d.y0, bild.width, bild.height, 0, 0, bild.width, bild.height);
     return { bild, x: f.x0 + d.x0, y: f.y0 + d.y0 };
   };
+  // Leib als eine Haut (ungeschnitten bis auf den Umriss); die Leibglieder brauchen dann kein eigenes Bild
+  const mitHaut = hatHaut(g);
+  let haut: Hautbild | null = null;
+  if (mitHaut) {
+    const hb = teilbild({ ebene: g.teile[g.leib[g.wurzel]!]!.ebene, formen: g.haut.formen });
+    haut = { ...hb, netz: hautnetz(g) };
+    yield;
+  }
+  const leib = new Set(g.leib);
   const bilder: Teilbild[] = [];
-  for (const teil of g.teile) {
-    bilder.push(teilbild(teil));
+  for (const [i, teil] of g.teile.entries()) {
+    bilder.push(mitHaut && leib.has(i) ? { bild: leeresBild(), x: 0, y: 0 } : teilbild(teil));
     yield;
   }
 
@@ -245,7 +266,10 @@ export function* papierfigurSchritte(
     };
   }
 
-  return { glieder: g, aufloesung: s, bilder, kopfZu, rasterZuWelt: [1 / s, 0, 0, -1 / s, r.minX, r.maxY], kiefer };
+  return {
+    glieder: g, aufloesung: s, bilder, haut, kopfZu, rasterZuWelt: [1 / s, 0, 0, -1 / s, r.minX, r.maxY],
+    weltZuRaster: [s, 0, 0, -s, -r.minX * s, r.maxY * s], kiefer,
+  };
 }
 
 /** Papierfigur mit dem gemeinsamen Renderer; lädt vorher die Teile des Drachen. */
@@ -276,7 +300,7 @@ export interface ZeichenOptionen {
   schatten?: Papierschatten | null;
   /** Musterklammern an den Gelenken (Standard: nein). Sie sind nicht Teil der Teilbilder und lassen sich jederzeit zuschalten. */
   klammern?: boolean;
-  /** Teile auseinanderziehen (0 … 1), um den Aufbau zu zeigen. */
+  /** Teile auseinanderziehen (0 … 1), um den Aufbau zu zeigen; die Leibhaut bleibt dabei an ihrem Ort. */
   auseinander?: number;
   /** Drehpunkte markieren (zum Prüfen). */
   gelenke?: boolean;
@@ -324,6 +348,8 @@ export function zeichneFigur(ctx: CanvasRenderingContext2D, figur: Papierfigur, 
   const mitte: Punkt = [(bb.minX + bb.maxX) / 2, (bb.minY + bb.maxY) / 2];
   // Bänder und gesträubte Schuppen liegen auf dem Leib, unter den nahen Beinen, dem Kopf und dem nahen Flügel
   const letzterLeib = g.leib[g.leib.length - 1]!;
+  // Mit Haut steht der Leib als ein Stück an der Stelle des ersten Leibglieds (die Leibglieder folgen aufeinander)
+  const haut = figur.haut, leib = new Set(g.leib), ersterLeib = g.reihenfolge.find((i) => leib.has(i));
   // Klammern liegen auf ihrer Teilegruppe: erst alle Teile der Gruppe, dann ihre Klammern
   let offen: { x: number; y: number; r: number }[] = [];
   let gruppe = '';
@@ -345,20 +371,8 @@ export function zeichneFigur(ctx: CanvasRenderingContext2D, figur: Papierfigur, 
       Z = mal(weg, Z);
       G = mal(weg, G);
     }
-    const C = mal(V, mal(Z, L));
-    const augenZu = i === g.kopf && loesung.augenZu;
-    const geoeffnet = i === g.kopf && loesung.kiefer > KIEFER_ZU ? kopfMitKiefer(figur, loesung.kiefer, augenZu) : null;
-    const quelle = optionen.teilbild?.(i, augenZu) ?? geoeffnet ?? { bild: augenZu ? figur.kopfZu : tb.bild, versatz: 0 };
-    ctx.save();
-    ctx.transform(C[0], C[1], C[2], C[3], C[4], C[5]);
-    if (schatten) {
-      ctx.shadowColor = schatten.farbe;
-      ctx.shadowBlur = schatten.weich;
-      ctx.shadowOffsetX = schatten.dx;
-      ctx.shadowOffsetY = schatten.dy;
-    }
-    ctx.drawImage(quelle.bild, tb.x - quelle.versatz, tb.y - quelle.versatz);
-    ctx.restore();
+    if (!haut || !leib.has(i)) teilZeichnen(ctx, figur, i, mal(V, mal(Z, L)), loesung, schatten, optionen.teilbild);
+    else if (i === ersterLeib) zeichneHaut(ctx, haut, loesung, V, figur.weltZuRaster, schatten);
     if (teil.klammer > 0 && (optionen.klammern || optionen.gelenke)) {
       const q = auf(mal(V, G), teil.gelenk);
       if (optionen.klammern) offen.push({ x: q[0], y: q[1], r: Math.max(1.6, teil.klammer * massstab) });
@@ -376,6 +390,27 @@ export function zeichneFigur(ctx: CanvasRenderingContext2D, figur: Papierfigur, 
   zeichneFlamme(ctx, g, loesung, V, schatten);
   zeichneKampfzeichen(ctx, g, loesung, V, 'oben');
   if (optionen.baender) zeichneBaender(ctx, g, loesung, V, optionen.baender, true);
+}
+
+/** Ein starres Teil mit der Abbildung `C` (Raster → Kontext) und seinem Schatten. */
+function teilZeichnen(
+  ctx: CanvasRenderingContext2D, figur: Papierfigur, i: number, C: Mat, loesung: Loesung, schatten: Papierschatten | null,
+  ersatz: ZeichenOptionen['teilbild'],
+): void {
+  const g = figur.glieder, tb = figur.bilder[i]!;
+  const augenZu = i === g.kopf && loesung.augenZu;
+  const geoeffnet = i === g.kopf && loesung.kiefer > KIEFER_ZU ? kopfMitKiefer(figur, loesung.kiefer, augenZu) : null;
+  const quelle = ersatz?.(i, augenZu) ?? geoeffnet ?? { bild: augenZu ? figur.kopfZu : tb.bild, versatz: 0 };
+  ctx.save();
+  ctx.transform(C[0], C[1], C[2], C[3], C[4], C[5]);
+  if (schatten) {
+    ctx.shadowColor = schatten.farbe;
+    ctx.shadowBlur = schatten.weich;
+    ctx.shadowOffsetX = schatten.dx;
+    ctx.shadowOffsetY = schatten.dy;
+  }
+  ctx.drawImage(quelle.bild, tb.x - quelle.versatz, tb.y - quelle.versatz);
+  ctx.restore();
 }
 
 /** Falte an der Wange (wie `falteBefehl` im Zeichenplan): spitz zulaufender Tuschestrich entlang der Hinterkante. */
@@ -476,11 +511,18 @@ function kopfMitKiefer(figur: Papierfigur, winkel: number, augenZu: boolean): { 
 
 // ------------------------------------------------------------------ Standbild für Räume
 
+const vereinigt = (a: Rechteck, b: Rechteck): Rechteck => ({
+  minX: Math.min(a.minX, b.minX), minY: Math.min(a.minY, b.minY), maxX: Math.max(a.maxX, b.maxX), maxY: Math.max(a.maxY, b.maxY),
+});
+
 /** Grenzen der Figur in der Welt über eine oder mehrere gelöste Stellungen (z. B. alle Bilder einer Bewegung). */
 export function figurGrenzen(figur: Papierfigur, loesungen: readonly Loesung[]): Rechteck {
   let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+  const leib = new Set(figur.glieder.leib);
   for (const l of loesungen) {
+    if (figur.haut) ({ minX, minY, maxX, maxY } = vereinigt({ minX, minY, maxX, maxY }, hautGrenzen(figur.haut.netz, l)));
     figur.bilder.forEach((tb, i) => {
+      if (figur.haut && leib.has(i)) return;
       const M = mal(l.zeichnen[i]!, figur.rasterZuWelt);
       for (const ecke of [[tb.x, tb.y], [tb.x + tb.bild.width, tb.y], [tb.x, tb.y + tb.bild.height], [tb.x + tb.bild.width, tb.y + tb.bild.height]] as Punkt[]) {
         const p = auf(M, ecke);

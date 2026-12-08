@@ -41,6 +41,9 @@ Renderer, Gliederfigur und Papierfigur, Kiefergelenk, Teile und Eier, Laden und 
 | Grauschwinge: Becken und Schulterblatt sind aus der gestreckten Knochentextur (`skelett-glied`) gebaut, keine eigens gemalte Knochenplatte | Becken und Schulterblatt (2026-12-08) | beobachten | eigene gemalte Platten-Textur, falls es im Spiel flach wirkt |
 | Lindwurm-Kopf 100 × 59 hängt am Kopf-Allel `lind`: Auch Mischlinge mit diesem Allel bekommen den großen Kopf | Lindwurm-Kopf (2026-12-08) | beobachten | im Spieltest an Mischlingen ansehen |
 | Gliederfigur: Kopf und Halsende drehen jetzt am Halsgelenk statt an `geo.kopf.basis`; in Kampfphasen und Bewegungen sitzt der Kopf dadurch leicht anders (z. B. Funke und Wyvern im Kampf, Grauschwinge beim Fressen); die Choreografie ist nicht neu abgestimmt | Halsende im Kopfumriss (2026-12-08) | beobachten | mit der Leibhaut neu abstimmen |
+| Leibhaut (L1): Der Skelett-Leib (Grauschwinge) bleibt eine Kette starrer Wirbel mit kurzen Laschen; probeweise verformt sah die Wirbelkette nicht falsch aus, aber Knochen biegen sich nicht | Taskliste Leibhaut L1 | beobachten | im Nachtrag zu ADR 0015 (L6) festhalten; nur umstellen, wenn Lücken an den Wirbelgelenken auffallen |
+| Leibhaut (L1): Zeichnen kostet im Prüfbogen `demo/haut.html` im Mittel 0,39 ms je Figur und Bild (größte 0,56 ms, Funkendrache) statt 0,17 ms mit starren Leibteilen; Skelett unverändert 0,16 ms | Taskliste Leibhaut L1 | offen | Leistungsprobe L5 (Rennen mit acht Startern, Firefox, ohne GPU); Stellschrauben: `HAUT_SCHEIBEN`, Schattenebene je Figur |
+| Leibhaut (L1): Rückenkamm, Bänder und Kampfzeichen hängen noch an den starren Leibgliedern; am geschwungenen Himmelsdrachen und Lindwurm kann der Kamm an Gliedgrenzen leicht von der Haut abstehen | Taskliste Leibhaut L1 | offen | L2: an `hautInStellung` bzw. `eckeInStellung` (gleiche Gewichte) ausrichten |
 
 ## Bänderkampf (Bewegungen der Figur)
 

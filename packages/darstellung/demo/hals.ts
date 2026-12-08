@@ -56,6 +56,8 @@ const FAELLE: Fall[] = [
 
 /** `?gross=` vergrößert die ganze Figur (etwa 2,5 für die Lage von Kopf und Schwanz). */
 const GROSS = Number(param.get('gross') ?? 1);
+/** `?dx=` verschiebt den Ausschnitt waagrecht (Welt-Einheiten, + = nach rechts), `?zoom=` ändert seinen Maßstab. */
+const DX = Number(param.get('dx') ?? 5), ZOOM = Number(param.get('zoom') ?? 3.2);
 const ZOOM_B = 340, ZOOM_H = 250, KLEIN_B = 300 * GROSS, KLEIN_H = 140 * GROSS;
 
 /** Ganze Figur klein und Ausschnitt am Halsansatz (gemeinsamer Maßstab je Fall über alle Varianten). */
@@ -63,7 +65,7 @@ function statisch(r: DrachenRenderer, f: Fall, pose: Pose): HTMLCanvasElement[] 
   const geo = bauen(f.aussehen, { pose });
   const basis = geo.kopf.basis;
   const zoom = r.zeichne(f.aussehen, {
-    pose, skelett: f.skelett, breite: ZOOM_B * D, hoehe: ZOOM_H * D, massstab: 3.2 * D, mitte: [basis[0] + 5, basis[1] + 4],
+    pose, skelett: f.skelett, breite: ZOOM_B * D, hoehe: ZOOM_H * D, massstab: ZOOM * D, mitte: [basis[0] + DX, basis[1] + 4],
     hintergrund: '#efe6d2', bodenschatten: false,
   });
   const klein = r.zeichne(f.aussehen, { pose, skelett: f.skelett, breite: KLEIN_B * D, hoehe: KLEIN_H * D, rand: 6 * D, hintergrund: '#efe6d2' });

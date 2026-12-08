@@ -27,9 +27,10 @@ export interface KopfSchnitt {
 }
 
 export const KOPF_SCHNITT = {
-  // Wange und Kieferwinkel reichen bis v ≈ 0,68 (hinter den Wangenstacheln) und bis v ≈ 0,73 unter dem Kinn.
+  // Wange und Kieferwinkel reichen bis v ≈ 0,68 (hinter den Wangenstacheln) und bis v ≈ 0,73 unter dem Kinn. Der
+  // gemalte Nacken samt Stachelkamm links (u < 0,2) gehört zum Hals und fällt weg, sonst steht er über dem Hals der Figur.
   'kopf-kraeftig': {
-    linie: [[0, 0.56], [0.15, 0.6], [0.27, 0.64], [0.33, 0.68], [0.42, 0.715], [0.5, 0.735], [0.57, 0.73], [0.65, 0.72]],
+    linie: [[0.215, 0], [0.235, 0.1], [0.215, 0.2], [0.19, 0.3], [0.19, 0.45], [0.22, 0.56], [0.27, 0.64], [0.33, 0.68], [0.42, 0.715], [0.5, 0.735], [0.57, 0.73], [0.65, 0.72]],
     anker: [0.3166, 0.3968],
     halsBis: 0.546,
   },

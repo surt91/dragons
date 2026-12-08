@@ -87,6 +87,7 @@ A hand-coloured pen drawing like a naturalist's study, filling the whole image f
 ---
 
 #### 4. `kulisse-probe-gruft` — Vor Grauschwinge bestehen (Finale Kampf-Probe)
+- **Ersetzt 2026-12-08 (P4):** dämmrige, frostige Gruft über den Bildserver, Auftrag in `werkzeuge/raeume/katalog.py`.
 - **Manifest-Schlüssel:** `minispiele/kulisse-probe-gruft`
 - **Rohdateiname:** `kulisse-probe-gruft.png`
 - **Format:** 16:9 · randfüllend

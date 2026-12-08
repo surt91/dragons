@@ -33,7 +33,8 @@ export type Lage = 'stand' | 'boden' | 'schwebe' | 'tuer';
 /**
  * 'frei': Halswinkel aus Gen und Profil; 'futter': Kopf zum Boden; 'ruhe': Kopf ruht tief (Schlaf); 'aufSchwanz': Kopf
  * ruht auf dem umgelegten Schwanz (Schlaf mit langem Schwanz, der auf der nahen Seite bis vor die Brust reicht – sonst
- * verdeckt er den Hals, und der Kopf scheint aus dem Schwanz zu wachsen).
+ * verdeckt er den Hals, und der Kopf scheint aus dem Schwanz zu wachsen). Unter dem Kopf schlägt der Schwanz nach
+ * hinten um. Reicht er nicht bis unter den Kopf, ruht der Kopf auf dem Boden davor wie bei 'ruhe'.
  */
 export type HalsZiel = 'frei' | 'futter' | 'ruhe' | 'aufSchwanz';
 
@@ -42,7 +43,7 @@ export type HalsZiel = 'frei' | 'futter' | 'ruhe' | 'aufSchwanz';
  * - 'gen': S-Form aus den Genen (Senkung, Frequenz, Phase),
  * - 'gegengewicht': gestreckt nach hinten, leicht angehoben (Wyvern),
  * - 'boden': liegt auf, das Ende hebt sich im Bogen,
- * - 'umlegen': um den Körper gelegt, Spitze vorn (schlafend),
+ * - 'umlegen': um den Körper gelegt, Spitze vorn, liegt flach am Boden (schlafend; `rollung` wirkt hier nicht),
  * - 'flug' bzw. 'gang': schwingt im Flügelschlag bzw. im Schritt mit.
  */
 export type SchwanzForm = 'gen' | 'gegengewicht' | 'boden' | 'umlegen' | 'flug' | 'gang';
@@ -240,7 +241,7 @@ const WURM: Haltungsprofil = {
     }),
     schlafend: pose({
       lage: 'boden', leib: 'boden', beine: 'liegen', welle: { faktor: 1, mindest: 1.6, boegen: 1, wandert: false },
-      hals: { ...RUHE, ziel: 'aufSchwanz', laenge: 0.95, winkel: 10 }, schwanz: { form: 'umlegen', rollung: 1 }, kopf: KOPF_SCHLAF,
+      hals: { ...RUHE, ziel: 'aufSchwanz', laenge: 0.95, winkel: 10 }, schwanz: { form: 'umlegen', rollung: 0 }, kopf: KOPF_SCHLAF,
     }),
     fressend: pose({
       leib: 'boden', hoehe: 0.92, welle: { faktor: 1, mindest: 1.15, boegen: 2, wandert: false },

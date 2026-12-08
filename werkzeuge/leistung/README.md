@@ -10,6 +10,7 @@ node werkzeuge/leistung/messen.mjs --szenen kaltstart --leitung 4 --ohne-profil 
 node werkzeuge/leistung/messen.mjs --szenen kaltstart --chromium "--force-effective-connection-type=3G"   # sparsames Vorladen (mobile Daten)
 node werkzeuge/leistung/messen.mjs --nur kern                        # Tests und Langzeit-Probe unter node --cpu-prof
 werkzeuge/leistung/bauen.sh vorher main                              # Profil-Build eines Commits (Vorher/Nachher)
+node werkzeuge/leistung/rennen.mjs vorher=<app> nachher=<app> --nur firefox-sichtbar,chromium-gl-sichtbar   # Feldrennen (8 Starter): Bildrate je Browser/Grafik
 node werkzeuge/leistung/messen.mjs --app vorher=werkzeuge/leistung/ergebnis/apps/vorher --app nachher=werkzeuge/leistung/ergebnis/apps/stand
 ```
 
@@ -68,4 +69,8 @@ Ausgabe: `ergebnis.json` (alles), `tabelle.txt` (lesbar: Median ± halber Quarti
 - **Leitung** (`--leitung`) drosselt das Netz der Seite (40 ms Latenz); ob Anfragen aus Workern mitgedrosselt werden, ist ungeprüft. Die gedrosselte Leitung meldet der Seite `effectiveType` 4g (40 ms Latenz); das sparsame Vorladen sieht man nur mit `--force-effective-connection-type=3G` ohne `--leitung`, und dann endet die Messung bei „still“, bevor Stufe 2 durch ist (Bytes bis `data-vorladen=fertig` zählen).
 - **Alte Commits bauen:** `bauen.sh` verlinkt die Pakete des Arbeitsbaums aus `node_modules`, die eigenen Pakete
   (`@drachen/…`) aber aus dem Commit; sonst baute es die App des Commits gegen den heutigen Kern.
-- **Ports:** ab 6150 (`--port`); 5180 gehört dem Dev-Server.
+- **Feldrennen** (`rennen.mjs`): Bilder/s, Bildabstand und Skriptzeit je Bild mit `requestAnimationFrame`-Haken, auch im
+  sichtbaren Fenster und in Firefox (dort ohne CDP-Kennzahlen). Je Lauf ein Foto der Rennfläche ansehen; im sichtbaren
+  Chromium zeichnet `--use-angle=vulkan` die Rennfläche nicht. `--vorab '<js>'` setzt Schalter vor dem Laden (Varianten
+  ohne neuen Build). Builds vor d07b451b kennen `feld=` nicht.
+- **Ports:** ab 6150 (`rennen.mjs`: ab 6290) (`--port`); 5180 gehört dem Dev-Server.

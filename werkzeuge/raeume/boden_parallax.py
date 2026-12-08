@@ -27,7 +27,7 @@ from datetime import date
 from pathlib import Path
 
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageDraw
 
 HIER = Path(__file__).resolve().parent
 sys.path.insert(0, str(HIER))
@@ -68,6 +68,13 @@ class Ebene:
     wasser_unten_ab: int = 0       # > 0: Wasser am Fuß (kühle/weiße Töne) ab dieser Rohbild-Zeile von unten her
                                    # freistellen und leere Zeilen unten abschneiden, damit die ferne Ebene auf dem
                                    # Meer des Himmels steht statt einen eigenen hellen Wasserstreifen zu zeichnen (Q4)
+    weich: tuple[float, float, float] = (0.0, 0.0, 0.0)
+                                   # Einzelstück: Alpha läuft (links, rechts, oben) über diesen Anteil der Breite bzw.
+                                   # Höhe weich aus, damit es ohne harte Kante in die Ebenen dahinter übergeht (Q9)
+    vorne_teil: tuple[tuple[int, int], ...] = ()
+                                   # Einzelstück: Vieleck im Rohbild (px), dessen Inhalt als zweites Stück
+                                   # `<schluessel>-vorne` gleicher Größe geliefert wird (vor dem Drachen gezeichnet,
+                                   # etwa der vordere Torpfeiler); im Hauptbild bleibt die Stelle leer (Q9)
 
 
 HIMMEL_STIL = (
@@ -664,43 +671,48 @@ EBENEN |= {
         art="sprite",
         roh_groesse=(1024, 1024),
         ziel_groesse=(640, 0),
-        seeds=(482, 491),
+        seeds=(524, 491),
         transparent_oben=True,
         kachelbar=False,
+        vorne_teil=((150, 340), (450, 340), (450, 1024), (150, 1024)),  # der nahe Pfeiler links samt Kämpfer
         was_freistellen="the stone archway with its two pillars and the ground under it",
-        beschreibung="Der alte bereifte Torbogen am Eingang der Nebelschlucht (Startstück, freigestellt)",
+        beschreibung="Der alte bereifte Torbogen am Eingang der Nebelschlucht, quer über dem Weg, schräg von der Seite "
+                     "(Startstück, freigestellt; der vordere Pfeiler als eigenes Stück vor dem Drachen)",
         prompt=(
-            "A single old weathered archway of pale frost-dusted sandstone blocks seen exactly from the front, "
-            "standing on a short strip of frosted sandy ground: two sturdy crumbling pillars joined by a round arch "
-            "with a worn keystone, cracks, a few fallen stones at its feet and white hoarfrost on every ledge, the "
-            "opening of the arch wide and empty, ink pen contour lines and delicate hatching, the whole archway fully "
-            "visible and centred with space around it, on a completely plain flat pure white empty background. No "
-            "door, no gate leaves, no walls beside it, no other buildings, no animals, no people, no sky colour, no "
-            "text."
+            "An old weathered round archway of pale frost-dusted sandstone blocks drawn in a steep perspective, seen "
+            "obliquely from its side and from slightly above: its near pillar is large in the lower left of the "
+            "picture with its foot near the bottom, its far pillar is much smaller and stands far behind in the upper "
+            "right, and the arch is strongly foreshortened, receding diagonally from the near pillar to the far "
+            "pillar like the first arch of a vanishing colonnade. Under it a narrow sandy path crosses through the "
+            "arch from the left side of the picture to the right side. Cracks, a few fallen stones and white "
+            "hoarfrost on every ledge. Ink pen contour lines and delicate hatching, the whole archway fully visible "
+            "with space around it, on a completely plain flat "
+            "pure white empty background. No door, no gate leaves, no walls beside it, no other buildings, no "
+            "animals, no people, no sky colour, no text."
         ),
     ),
     "nebel-ausgang": Ebene(
         id="nebel-ausgang",
         schluessel="minispiele/nebel-ausgang",
         stil=NEBEL_STIL,
-        art="sprite",
-        roh_groesse=(1152, 896),
-        ziel_groesse=(800, 0),
-        seeds=(483, 492),
-        transparent_oben=True,
+        art="hintergrund",
+        roh_groesse=(1344, 768),
+        ziel_groesse=(1120, 0),
+        seeds=(515, 492),
+        transparent_oben=False,
         kachelbar=False,
-        key="papier",
-        was_freistellen="the sandstone cliff together with the sunlit green meadow hill",
-        beschreibung="Ausgang der Nebelschlucht: letzte bereifte Felswand, dahinter Wiesen im hellen Licht (Zielstück, freigestellt)",
+        was_freistellen="",
+        weich=(0.45, 0.0, 0.0),
+        beschreibung="Ausgang der Nebelschlucht: die bereiften Wände weichen auseinander, der Nebel geht in helles, "
+                     "warmes Licht über, dahinter weich die Wiesen (Zielstück, links weich ausgeblendet)",
         prompt=(
-            "The end of a narrow canyon seen from the side: on the left a single tall weathered cliff of pale "
-            "frost-dusted sandstone rising from the bottom edge, its right edge the last corner of the canyon, and to "
-            "the right of it, opening out behind, a gently rolling low hill of fresh bright green meadow with small "
-            "white and yellow flowers, bathed in warm bright golden morning light, a few thin wisps of mist lifting "
-            "off the grass. The fresh green of the meadow and the warm light are the only bright colours in the "
-            "picture. Ink pen contour lines and delicate hatching, everything resting on the bottom edge and fully "
-            "visible, on a completely plain flat pure white empty background. No sky colour, no trees, no buildings, "
-            "no animals, no people, no text."
+            "The end of a misty canyon seen from the side, full frame: on the left the last pale frost-dusted "
+            "sandstone walls of the canyon recede and part to both sides, and the cold grey mist between them "
+            "gradually turns into a wide bright opening of soft warm golden morning light towards the right. In the "
+            "light, far behind and softly veiled by haze, gentle pale green meadows with a few tiny flowers roll "
+            "away. The canyon floor in the foreground is a pale frosted sandy path that slowly becomes soft fresh "
+            "grass towards the right. Everything soft and luminous, no hard edges, ink pen contour lines and "
+            "delicate hatching only in the near rocks. No trees, no buildings, no animals, no people, no text."
         ),
     ),
 }
@@ -897,21 +909,23 @@ EBENEN |= {
         stil=KUESTE_STIL,
         art="sprite",
         roh_groesse=(1344, 768),
-        ziel_groesse=(900, 0),
-        seeds=(1582, 1591),
+        ziel_groesse=(1000, 0),
+        seeds=(1606, 1591),
         transparent_oben=True,
         kachelbar=False,
-        key="papier",
-        was_freistellen="the whole sandy beach, the drag trail, the sea water and the white surf foam",
-        beschreibung="Strand im Morgengrauen mit nasser Schleifspur, die in die Brandung führt (Startstück, freigestellt)",
+        was_freistellen="",
+        weich=(0.0, 0.4, 0.12),
+        beschreibung="Strand im Morgengrauen mit nasser Schleifspur, die in die Brandung führt; läuft nach rechts "
+                     "weich unter Schaum und Wasser aus (Startstück, freigestellt)",
         prompt=(
-            "A single low, wide strip of pale sandy beach seen from the side at dawn, sloping gently down from the "
-            "left to the right into the shallow foaming surf: across the smooth sand runs one long dark wet drag "
-            "trail, as if a heavy net had been dragged, from the left down to the right into the white foam of the "
-            "breaking waves at the water's edge, a few small pebbles and strands of seaweed beside it, soft cool dawn "
-            "light. Ink pen contour lines and delicate hatching, the beach hugging the bottom of the image, fully "
-            "visible with space above it, on a completely plain flat pure white empty background. No sky colour, no "
-            "cliffs, no footprints of people, no net, " + OHNE_TIERE
+            "A wide sandy beach seen from the side at dawn, the smooth pale sand filling the lower left of the image "
+            "and reaching right to the left edge and the bottom edge, sloping gently and very flatly down towards the "
+            "right, where the wet glistening sand runs flat beneath thin sheets of white foam and the shallow "
+            "foaming surf of the breaking waves, with no edge or step: across the sand runs one long dark wet drag "
+            "trail, as if a heavy net had been dragged, from the left down to the right straight into the white "
+            "foam, a few small pebbles and strands of seaweed beside it, soft cool dawn light. Ink pen contour lines "
+            "and delicate hatching, above the beach and the surf a completely plain flat pure white empty "
+            "background. No sky colour, no cliffs, no rocks, no footprints of people, no net, " + OHNE_TIERE
         ),
     ),
     "brandung-grotte": Ebene(
@@ -1159,6 +1173,7 @@ def _liefere_ebene(eb: Ebene, manifest: dict) -> None:
         raise SystemExit(f"Fehlt: {quelle} – zuerst `erzeugen` ausführen")
 
     img = Image.open(quelle)
+    beschnitt = (0, 0, img.width, img.height)
     if eb.transparent_oben:
         img = img.convert("RGBA")
         if eb.wasser_unten_ab:
@@ -1172,8 +1187,10 @@ def _liefere_ebene(eb: Ebene, manifest: dict) -> None:
         spalten = np.where(maske.any(axis=0))[0]
         if not eb.kachelbar and len(zeilen):
             # Einzelstück: ringsum auf den Inhalt beschneiden; die Liefergröße folgt dem Seitenverhältnis
-            img = img.crop((max(0, int(spalten[0]) - 4), max(0, int(zeilen[0]) - 4),
-                            min(img.width, int(spalten[-1]) + 5), min(img.height, int(zeilen[-1]) + 5)))
+            box = (max(0, int(spalten[0]) - 4), max(0, int(zeilen[0]) - 4),
+                   min(img.width, int(spalten[-1]) + 5), min(img.height, int(zeilen[-1]) + 5))
+            img = img.crop(box)
+            beschnitt = box
         elif len(zeilen) and eb.frei_von == "unten":
             y1 = min(img.height, int(zeilen[-1]) + 7)
             img = img.crop((0, 0, img.width, y1))
@@ -1183,39 +1200,51 @@ def _liefere_ebene(eb: Ebene, manifest: dict) -> None:
             y1 = min(img.height, int(zeilen[-1]) + 3) if eb.wasser_unten_ab else img.height
             img = img.crop((0, y0, img.width, y1))
     else:
-        img = img.convert("RGB")
+        img = img.convert("RGBA" if any(eb.weich) else "RGB")
 
     zb, zh = eb.ziel_groesse
     if zh == 0:
         zh = round(zb * img.height / img.width)
     img = img.resize((zb, zh), Image.LANCZOS)
+    if any(eb.weich):
+        img = _weich_auslaufen(img, eb.weich)
+    if not eb.vorne_teil:
+        _speichere(eb, img, eb.schluessel, eb.beschreibung, manifest)
+        return
+    # Beide Teile aus demselben beschnittenen, skalierten Bild, damit sie im Spiel genau aufeinanderpassen
+    vorne, hinten = _teilen(img, eb.vorne_teil, beschnitt, eb.roh_groesse)
+    _speichere(eb, hinten, eb.schluessel, eb.beschreibung, manifest)
+    _speichere(eb, vorne, f"{eb.schluessel}-vorne", f"{eb.beschreibung} – vorderer Teil, vor dem Drachen", manifest)
 
-    ziel_webp = APP_BILDER / f"{eb.schluessel}.webp"
+
+def _speichere(eb: Ebene, img: Image.Image, schluessel: str, beschreibung: str, manifest: dict) -> None:
+    zb, zh = img.size
+    ziel_webp = APP_BILDER / f"{schluessel}.webp"
     ziel_webp.parent.mkdir(parents=True, exist_ok=True)
     img.save(ziel_webp, "WEBP", quality=LIEFER_GUETE, alpha_quality=LIEFER_ALPHA, method=6)
 
     herkunft = {
         "art": "minispiel-parallax",
-        "schluessel": eb.schluessel,
+        "schluessel": schluessel,
         "stil": "papier-federaquarell",
         "modell": qwen.MODELL_TURBO,
         "werkzeug": WERKZEUG,
         "seeds": list(eb.seeds),
-        "verfahren": (f"t2i -> {'Papiergrund' if eb.key == 'papier' else 'Grün-Key'} -> Freistellen -> beschnitten"
+        "verfahren": (_verfahren_einzelstueck(eb)
                       if not eb.kachelbar else
                       "t2i -> 50% np.roll -> Qwen-Edit Mittelnaht-Heilung -> weiche Überblendung"
                       + (" -> Freistellen" if eb.transparent_oben else "")),
-        "beschreibung": eb.beschreibung,
+        "beschreibung": beschreibung,
         "prompt": f"{eb.stil or (SATZ['aussen'] if eb.stil_aussen else HIMMEL_STIL)} {eb.prompt}",
         "datum": date.today().isoformat(),
         "groesse": [zb, zh],
     }
-    (APP_BILDER / f"{eb.schluessel}.herkunft.json").write_text(
+    (APP_BILDER / f"{schluessel}.herkunft.json").write_text(
         json.dumps(herkunft, ensure_ascii=False, indent=2) + "\n", encoding="utf-8",
     )
 
     eintrag: dict = {
-        "datei": f"{eb.schluessel}.webp",
+        "datei": f"{schluessel}.webp",
         "art": eb.art,
         "breite": zb,
         "hoehe": zh,
@@ -1226,9 +1255,51 @@ def _liefere_ebene(eb: Ebene, manifest: dict) -> None:
         eintrag["fuss"] = [0.5, 1.0]
         eintrag["stand"] = [0.0, 1.0]
         eintrag["schwerpunkt"] = [0.5, 0.6]
-    manifest[eb.schluessel] = eintrag
+    manifest[schluessel] = eintrag
     kb = ziel_webp.stat().st_size / 1024
-    print(f"Geliefert: {eb.schluessel} ({zb}×{zh}, {kb:.1f} KB)", flush=True)
+    print(f"Geliefert: {schluessel} ({zb}×{zh}, {kb:.1f} KB)", flush=True)
+
+
+def _teilen(img: Image.Image, vieleck: tuple[tuple[int, int], ...], beschnitt: tuple[int, int, int, int],
+            roh: tuple[int, int]) -> tuple[Image.Image, Image.Image]:
+    """Teilt das gelieferte Bild (RGBA) entlang des Vielecks (Rohbild-px; `beschnitt` = Box des Zuschnitts im Rohbild)
+    in (vorne, hinten): gleiche Größe, Alpha mit einer Maske und ihrem Gegenstück, so dass beide zusammen genau das
+    ungeteilte Bild ergeben."""
+    maske = Image.new("L", roh, 0)
+    ImageDraw.Draw(maske).polygon(list(vieleck), fill=255)
+    m = np.asarray(maske.crop(beschnitt).resize(img.size, Image.LANCZOS), np.float32) / 255
+    arr = np.asarray(img.convert("RGBA")).astype(np.float32)
+    vorne, hinten = arr.copy(), arr.copy()
+    vorne[..., 3] *= m
+    hinten[..., 3] *= 1 - m
+    return (Image.fromarray(vorne.round().clip(0, 255).astype(np.uint8)),
+            Image.fromarray(hinten.round().clip(0, 255).astype(np.uint8)))
+
+
+def _weich_auslaufen(img: Image.Image, weich: tuple[float, float, float]) -> Image.Image:
+    """Alpha läuft links, rechts und oben über den jeweiligen Anteil weich (geglättete Rampe) aus."""
+    arr = np.asarray(img.convert("RGBA")).copy()
+    h, b = arr.shape[:2]
+    x = (np.arange(b) + 0.5) / b
+    y = (np.arange(h) + 0.5) / h
+    def rampe(t: np.ndarray, anteil: float) -> np.ndarray:
+        if anteil <= 0:
+            return np.ones_like(t)
+        u = np.clip(t / anteil, 0, 1)
+        return u * u * (3 - 2 * u)
+    faktor = (rampe(x, weich[0]) * rampe(1 - x, weich[1]))[None, :] * rampe(y, weich[2])[:, None]
+    arr[..., 3] = (arr[..., 3].astype(np.float32) * faktor).astype(np.uint8)
+    return Image.fromarray(arr)
+
+
+def _verfahren_einzelstueck(eb: Ebene) -> str:
+    frei = ("Papiergrund" if eb.key == "papier" else "Grün-Key") if eb.was_freistellen else "Weiß von oben"
+    schritte = ["t2i"] + ([frei, "Freistellen", "beschnitten"] if eb.transparent_oben else [])
+    if eb.vorne_teil:
+        schritte.append("vorderer Teil per Vieleck abgetrennt")
+    if any(eb.weich):
+        schritte.append("Ränder weich ausgeblendet")
+    return " -> ".join(schritte)
 
 
 def main() -> None:

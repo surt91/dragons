@@ -39,6 +39,8 @@ Renderer, Gliederfigur und Papierfigur, Kiefergelenk, Teile und Eier, Laden und 
 | Lindwurm-Jungtier und -Schlüpfling (schlafend): Die Rückenkämme haben zum Teil keinen Kontakt zum Körper | Abnahme Feinschliff 2 (2026-12-08) | offen | – |
 | Grauschwinge (stehend): Der Schädel bringt eine eigene Wirbelsäule mit, die keinen Kontakt zur eigentlichen Wirbelsäule hat. Regel des Auftraggebers: Der Schädel der Grauschwinge hat nie eine eigene Wirbelsäule | Abnahme Feinschliff 2 (2026-12-08) | offen | – |
 | Grauschwinge schlafend: Der Schwanz hat keinen direkten Anschluss an die Wirbelsäule | Abnahme Feinschliff 2 (2026-12-08) | offen | – |
+| Grauschwinge in Kampf, fressend und liegend: Am Schädel ist weiterhin ein Stück Halswirbelsäule zu sehen (Wirbel ragen über den Hinterkopf) | Abnahme Feinschliff 3 (2026-12-08) | offen | – |
+| Lindwurm in vielen Posen: Das Halsende ragt oben etwas über den Kopf hinaus, der Hals wirkt dadurch offen. Frage des Auftraggebers: größerer Kopf? | Abnahme Feinschliff 3 (2026-12-08) | offen | Vermutung: gemeinsame Ursache – das Halsende läuft hinter dem Anker in eigener Richtung weiter und steht über, sobald Kopf und Hals verschieden geneigt sind |
 
 ## Bänderkampf (Bewegungen der Figur)
 

@@ -4609,6 +4609,66 @@
       0.6
     ]
   },
+  "minispiele/firn-eis-1": {
+    "datei": "minispiele/firn-eis-1.webp",
+    "art": "sprite",
+    "breite": 320,
+    "hoehe": 395,
+    "quelle": "werkzeuge/raeume/boden_parallax.py: firn-eis-1 s3150/s3160",
+    "vorladen": "bedarf",
+    "fuss": [
+      0.5,
+      1.0
+    ],
+    "stand": [
+      0.0,
+      1.0
+    ],
+    "schwerpunkt": [
+      0.5,
+      0.6
+    ]
+  },
+  "minispiele/firn-eis-2": {
+    "datei": "minispiele/firn-eis-2.webp",
+    "art": "sprite",
+    "breite": 320,
+    "hoehe": 304,
+    "quelle": "werkzeuge/raeume/boden_parallax.py: firn-eis-2 s3257/s3267",
+    "vorladen": "bedarf",
+    "fuss": [
+      0.5,
+      1.0
+    ],
+    "stand": [
+      0.0,
+      1.0
+    ],
+    "schwerpunkt": [
+      0.5,
+      0.6
+    ]
+  },
+  "minispiele/firn-eis-3": {
+    "datei": "minispiele/firn-eis-3.webp",
+    "art": "sprite",
+    "breite": 320,
+    "hoehe": 416,
+    "quelle": "werkzeuge/raeume/boden_parallax.py: firn-eis-3 s3350/s3360",
+    "vorladen": "bedarf",
+    "fuss": [
+      0.5,
+      1.0
+    ],
+    "stand": [
+      0.0,
+      1.0
+    ],
+    "schwerpunkt": [
+      0.5,
+      0.6
+    ]
+  },
   "minispiele/flug-berge-fern": {
     "datei": "minispiele/flug-berge-fern.webp",
     "art": "sprite",

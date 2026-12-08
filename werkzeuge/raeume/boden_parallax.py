@@ -715,6 +715,51 @@ EBENEN |= {
     ),
 }
 
+# Eisbrocken der Firn-Probe (P6): keine Parallax-Ebenen, sondern Einzelstücke wie der Kutter, die das Zielschießen
+# auf den Firn der Kulisse `kulisse-probe-firn` legt (`EIS_BROCKEN` in `zielschiessen/eis.ts`). Der Schatten auf dem
+# Firn kommt aus dem Canvas, damit er auf jedem Grund sitzt; gemalt ist nur das Eis mit Licht- und Schattenseite.
+FIRN_STIL = (
+    "Delicate hand-painted watercolour wash with fine ink pen outlines and very subtle vintage paper texture, bright "
+    "high-mountain daylight palette of pale ice blue, clear turquoise-blue and blue-white with soft blue-grey shading, "
+    "light from the upper left, illustrated storybook style."
+)
+_FIRN_EIS = (
+    "seen from the front at eye level, drawn with clear dark fine ink pen contour lines around its outline and its "
+    "facet edges like a storybook illustration, clear glassy translucent ice with a deep glowing blue core in its "
+    "middle, irregular rough broken faces, crisp facets with bright white highlights on the upper left and cool blue shade on the right, a few fine inner "
+    "cracks, the whole block centred and fully visible with plenty of space around it, standing on nothing, on a "
+    "completely plain flat pure white empty background. No snow, no ground, no shadow, no rocks, no mountains, no sky "
+    "colour, no other objects, no animals, no people, no text."
+)
+_FIRN_FREI = "the single block of ice with all its facets, edges and highlights"
+EBENEN |= {
+    f"firn-eis-{n}": Ebene(
+        id=f"firn-eis-{n}",
+        schluessel=f"minispiele/firn-eis-{n}",
+        stil=FIRN_STIL,
+        art="sprite",
+        roh_groesse=(1024, 1024),
+        ziel_groesse=(320, 0),  # Höhe aus dem beschnittenen Seitenverhältnis; gezeigt etwa 100 px breit
+        seeds=seeds,
+        transparent_oben=True,
+        kachelbar=False,
+        was_freistellen=_FIRN_FREI,
+        beschreibung=f"Eisbrocken der Firn-Probe, {form_de} (freigestellt, ohne Schatten)",
+        prompt=f"A single {form_en}, {_FIRN_EIS}",
+    )
+    for n, seeds, form_de, form_en in (
+        (1, (3150, 3160), "hoher Zacken",
+         "rough irregular chunk of glacier ice, only a little taller than wide, chunky and solid, with a jagged "
+         "pointed top slightly left of centre"),
+        (2, (3257, 3267), "breiter Block",
+         "broad irregular boulder of glacier ice, a bit wider than tall, rough and uneven, no straight edges, "
+         "with a broken sloping top"),
+        (3, (3350, 3360), "schiefer Splitter",
+         "chunky leaning wedge of glacier ice, about as wide as it is tall, tilted to the right, with a sharp "
+         "broken top edge"),
+    )
+}
+
 NAHT_PROMPT = (
     "Seamlessly heal and blend the vertical seam running down the exact center of this horizontal panoramic strip "
     "so the landscape flows naturally and continuously across the middle without any vertical line, cut, or abrupt "
@@ -895,6 +940,7 @@ def _liefere_ebene(eb: Ebene, manifest: dict) -> None:
                       "t2i -> 50% np.roll -> Qwen-Edit Mittelnaht-Heilung -> weiche Überblendung"
                       + (" -> Freistellen" if eb.transparent_oben else "")),
         "beschreibung": eb.beschreibung,
+        "prompt": f"{eb.stil or (SATZ['aussen'] if eb.stil_aussen else HIMMEL_STIL)} {eb.prompt}",
         "datum": date.today().isoformat(),
         "groesse": [zb, zh],
     }

@@ -1,0 +1,19 @@
+{
+  "art": "minispiel-parallax",
+  "schluessel": "minispiele/firn-eis-2",
+  "stil": "papier-federaquarell",
+  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+  "werkzeug": "werkzeuge/raeume/boden_parallax.py",
+  "seeds": [
+    3257,
+    3267
+  ],
+  "verfahren": "t2i -> Grün-Key -> Freistellen -> beschnitten",
+  "beschreibung": "Eisbrocken der Firn-Probe, breiter Block (freigestellt, ohne Schatten)",
+  "prompt": "Delicate hand-painted watercolour wash with fine ink pen outlines and very subtle vintage paper texture, bright high-mountain daylight palette of pale ice blue, clear turquoise-blue and blue-white with soft blue-grey shading, light from the upper left, illustrated storybook style. A single broad irregular boulder of glacier ice, a bit wider than tall, rough and uneven, no straight edges, with a broken sloping top, seen from the front at eye level, drawn with clear dark fine ink pen contour lines around its outline and its facet edges like a storybook illustration, clear glassy translucent ice with a deep glowing blue core in its middle, irregular rough broken faces, crisp facets with bright white highlights on the upper left and cool blue shade on the right, a few fine inner cracks, the whole block centred and fully visible with plenty of space around it, standing on nothing, on a completely plain flat pure white empty background. No snow, no ground, no shadow, no rocks, no mountains, no sky colour, no other objects, no animals, no people, no text.",
+  "datum": "2026-12-08",
+  "groesse": [
+    320,
+    304
+  ]
+}

@@ -398,6 +398,12 @@ export function fluegelZeichnen(k: PlanTeileKontext, f: Fluegel, helligkeit: num
 
 // ---------------------------------------------------------------- Hörner
 
+/**
+ * Strecke (in Hornradien), über die der Hornfuß einblendet. Kurz, damit das Horn satt auf gemalten Kammstacheln und
+ * Schuppen aufsitzt statt milchig durchzuscheinen; lang genug, dass am Fuß keine harte Kante steht.
+ */
+const HORN_FUSS_EINBLENDEN = 0.35;
+
 export function hornZeichnen(k: PlanTeileKontext, h: Horn, basisWelt: Punkt, helligkeit: number, name: string): void {
   const { farben, neu } = k;
   const versatz = minus(basisWelt, h.basis);
@@ -425,7 +431,7 @@ export function hornZeichnen(k: PlanTeileKontext, h: Horn, basisWelt: Punkt, hel
   const hAspekt = TEILE.horn.breite / TEILE.horn.hoehe;
   const du = klemme(((bogenH / (2 * r0)) / hAspekt) * 2.5, 0.25, 1);
   neu(name, seil(roe.mitte, roe.norm, r, r, { u: [1 - du, 1], flip: (roe.norm[0]?.[1] ?? 0) < 0, quer: 2 }), {
-    textur: 'horn', haut: farben.hornR, hell: helligkeit, fadeS: [0.0, 0.08], kontrast: 0.85,
+    textur: 'horn', haut: farben.hornR, hell: helligkeit, fadeS: [0, (HORN_FUSS_EINBLENDEN * r0) / bogenH], kontrast: 0.85,
   });
 }
 

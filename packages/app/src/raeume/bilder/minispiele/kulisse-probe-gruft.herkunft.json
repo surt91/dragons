@@ -1,0 +1,22 @@
+{
+  "art": "erzeugt",
+  "schluessel": "minispiele/kulisse-probe-gruft",
+  "werkzeug": "werkzeuge/raeume/app_liefern.py",
+  "export_ziel": "minispiele/kulisse-probe-gruft",
+  "quellen": [
+    {
+      "stem": "papier/kulisse-probe-gruft-v3-s3",
+      "seed": 3,
+      "breite": 1536,
+      "hoehe": 864,
+      "transparent": false,
+      "referenzen": [],
+      "stil": "papier-federaquarell",
+      "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+      "prompt": "A storybook illustration as a hand-coloured pen drawing: firm, lively line work in warm brown ink with fine parallel hatching in the shadows, washed over with transparent watercolour so that the ink lines show through everywhere, on cream paper; restrained washes, no opaque paint, no smooth digital shading. Wide frontal view, the camera at standing height. The inside of an ancient vaulted stone crypt hall under ruins at dusk, a pen-and-ink illustration washed all over with cold, dusky watercolour: slate blue, blue-grey and steel grey everywhere, the grey stone of pillars and floor in cool grey, no sand, ochre or warm yellow tones anywhere. The colour reaches all four edges of the picture, no white paper border. Heavy round grey pillars and low ribbed vaults left and right, an arched passage in deep blue shadow in the back wall. Frost crusts on the stone: white hoarfrost on pillars and vault ribs, small icicles on the arches, rime on the walls, which glitter pale in the cold light. A soft shaft of pale blue moonlight falls from a narrow opening high in the vault onto the middle of the floor; two old iron lanterns on the side pillars glow faintly blue-white. The wide floor of large worn grey flagstones is open, flat and empty across the whole lower third, dusted with frost, in a soft cool half-light. Gloomy and cold, the corners in deep transparent blue shadow, but the middle of the floor readable. The hall is empty: no people, no animals, no dragons, no skeletons, no bones, no skulls, no statues, no coffins. Absolutely no text, no letters, no numbers.",
+      "urteil": "dunkel?"
+    }
+  ],
+  "skalierung": 1.0,
+  "flicken": []
+}

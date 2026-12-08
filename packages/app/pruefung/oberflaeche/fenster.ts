@@ -186,6 +186,9 @@ export const FENSTER: Eintrag[] = [
   ['59n2-probe-glocke', '?demo=proben&ausflug=D3:ruinen:glocke-schlucht#/box/D3?fenster=probe:0'],
   ['59n3-probe-glocke-6s', '?demo=proben&ausflug=D3:ruinen:glocke-schlucht#/box/D3?fenster=probe:0&test=gut&halt=6', [1600, 900], { gross: false, minispiel: true }],
   ['59n3b-probe-glocke-11s', '?demo=proben&ausflug=D3:ruinen:glocke-schlucht#/box/D3?fenster=probe:0&test=gut&halt=11', [1600, 900], { gross: false, minispiel: true }],
+  // Kampf gegen Grauschwinge in der dämmrigen, frostigen Gruft (P4): heller Skelettdrache, eigener Drache und Kampfzeichen
+  ['59n8-probe-gruft-wahl', '?demo=grauschwinge&ausflug=D1:ruinen:gruft-begegnung#/hof?fenster=probe:0&test=gut&halt=1.7', [1600, 900], { gross: false, minispiel: true }],
+  ['59n8b-probe-gruft-treffer', '?demo=grauschwinge&ausflug=D1:ruinen:gruft-begegnung#/hof?fenster=probe:0&test=gut&halt=5', [1600, 900], { gross: false, minispiel: true }],
   ['59o-karte-lesen-einfuehrung', '?demo=abenteuer&ausflug=D1:ruinen#/box/D1?fenster=probe:0'],
   ...([[1280, 720], [1920, 1080]] as [number, number][]).map(([b, h]): Eintrag => [`59p-karte-lesen-${b}x${h}`, '?demo=abenteuer&ausflug=D1:ruinen#/box/D1?fenster=probe:0&test=gut', [b, h], { fokus: '[data-minispiel="kartelesen"] [role="grid"]' }]),
   ['59q-karte-lesen-spuernase', '?demo=abenteuer#/minispiele?spiel=karte-wrack&hinweise=sicher&spuernase=2&test=gut', [1600, 900], { fokus: '[data-minispiel="kartelesen"] [role="grid"]' }],

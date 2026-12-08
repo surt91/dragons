@@ -1,6 +1,6 @@
 # Vorschlag: Animationssystem der Drachen
 
-- Stand: Vorschlag zur Entscheidung (2026-12-08), Anlass: Bitte des Auftraggebers vom 2026-12-08
+- Stand: B umgesetzt (2026-12-09, ADR 0015 Punkt 7); L3 und L7 zur Entscheidung. Vorschlag vom 2026-12-08, Anlass: Bitte des Auftraggebers vom 2026-12-08
 - Bezug: [ADR 0015](../entscheidungen/0015-optik-papiertheater-in-kolorierter-federzeichnung.md) (Drachen als Gliederfiguren), [ADR 0019](../entscheidungen/0019-kiefergelenk.md), Beobachtungen in [drachen-darstellung.md](../beobachtungen/drachen-darstellung.md)
 - Machbarkeitsbeleg: Demo-Seite `packages/darstellung/demo/haut.html` (heute | Prototyp, mit Lupen auf Hals und Schwanz und grober Zeitmessung)
 

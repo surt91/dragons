@@ -9,6 +9,9 @@ Vorschauseiten: `npx vite packages/darstellung` (Demo unter `/demo/`), Aufnahmen
 
 Jede Bewegung ist eine reine Funktion `(Figur, Zeit) → Stellung` (`stellung`, `figur/bewegung.ts`); `loese` macht
 daraus die Lage jedes Teils, `zeichneFigur` setzt die Teilbilder zusammen. Übergänge entstehen mit `mische`.
+Leib und Beine sind keine starren Teile, sondern eine verformte Haut (`figur/haut.ts`, `figur/beinhaut.ts`; ADR 0015,
+Punkt 7): einmal in Ruhelage gezeichnet, in Scheiben ausgegeben, die den gemischten Lagen benachbarter Glieder folgen.
+Starr bleiben Kopf, Füße, Flügel und die Knochen der Skelett-Drachen.
 
 ## Bänderkampf
 

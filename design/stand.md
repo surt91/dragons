@@ -6,7 +6,7 @@ Stand: 2026-12-07. Kern-1.0, Phase 6, die Notizen 10, Block J und die Taskliste 
 
 ## Gerade in Arbeit
 
-- Abschlussprüfung und Push der Taskliste „Proben passend zum Ort“ (P1–P8 erledigt, Liste gelöscht; Abnahmepunkte in `beobachtungen/raeume-und-bilder.md` und `wettbewerbe.md`).
+- *(nichts)*
 
 ## Hier weitermachen
 

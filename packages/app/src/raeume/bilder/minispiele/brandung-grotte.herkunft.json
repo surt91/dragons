@@ -1,0 +1,19 @@
+{
+  "art": "minispiel-parallax",
+  "schluessel": "minispiele/brandung-grotte",
+  "stil": "papier-federaquarell",
+  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+  "werkzeug": "werkzeuge/raeume/boden_parallax.py",
+  "seeds": [
+    1584,
+    1592
+  ],
+  "verfahren": "t2i -> Papiergrund -> Freistellen -> beschnitten",
+  "beschreibung": "Klippe mit dem Eingang der Gezeitengrotte, davor grüne Glaskugeln im Wasser (Zielstück, freigestellt)",
+  "prompt": "Delicate hand-painted watercolour wash with fine ink pen lines and very subtle vintage paper texture, fresh seaside daylight palette of warm pale sandstone, weathered grey-brown rock, soft turquoise and teal sea green and bright white foam, illustrated storybook style. A single tall sea cliff of weathered grey-brown and pale sandstone rock seen exactly from the side, rising from a small patch of turquoise sea with white foam at the bottom edge, with a large dark arched cave entrance of a tidal grotto at the waterline in its lower half, the sea flowing into it; in the water in front of the cave float four round old fishing floats of translucent green glass, wrapped in thin rope netting, bobbing on the small waves. Ink pen contour lines and delicate hatching, the whole cliff fully visible and centred with space around it, on a completely plain flat pure white empty background. No sky colour, no other rocks, no boats, no seagulls, no birds, no fish, no creatures, no animals, no people, no text.",
+  "datum": "2026-12-08",
+  "groesse": [
+    640,
+    692
+  ]
+}

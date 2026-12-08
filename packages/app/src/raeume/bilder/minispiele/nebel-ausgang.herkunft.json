@@ -1,0 +1,19 @@
+{
+  "art": "minispiel-parallax",
+  "schluessel": "minispiele/nebel-ausgang",
+  "stil": "papier-federaquarell",
+  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+  "werkzeug": "werkzeuge/raeume/boden_parallax.py",
+  "seeds": [
+    483,
+    492
+  ],
+  "verfahren": "t2i -> Papiergrund -> Freistellen -> beschnitten",
+  "beschreibung": "Ausgang der Nebelschlucht: letzte bereifte Felswand, dahinter Wiesen im hellen Licht (Zielstück, freigestellt)",
+  "prompt": "Delicate hand-painted watercolour wash with fine ink pen lines and very subtle vintage paper texture, cold hushed misty palette of pale frost-dusted sandstone, muted greyish rose-beige, cool blue-grey shadows and silver-white hoarfrost, soft diffuse light, strictly no sunshine, no saturated orange, no green grass, illustrated storybook style. The end of a narrow canyon seen from the side: on the left a single tall weathered cliff of pale frost-dusted sandstone rising from the bottom edge, its right edge the last corner of the canyon, and to the right of it, opening out behind, a gently rolling low hill of fresh bright green meadow with small white and yellow flowers, bathed in warm bright golden morning light, a few thin wisps of mist lifting off the grass. The fresh green of the meadow and the warm light are the only bright colours in the picture. Ink pen contour lines and delicate hatching, everything resting on the bottom edge and fully visible, on a completely plain flat pure white empty background. No sky colour, no trees, no buildings, no animals, no people, no text.",
+  "datum": "2026-12-08",
+  "groesse": [
+    800,
+    584
+  ]
+}

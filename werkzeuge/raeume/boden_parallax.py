@@ -62,6 +62,9 @@ class Ebene:
     naht_zusatz: str = ""          # Zusatz zum Heilen der Naht (etwa: einen Pfad über die Naht hinweg verbinden)
     kachelbar: bool = True         # False: Einzelstück (Ziel-Element eines Satzes wie der Kutter), ohne Naht-Heilen,
                                    # Grün-Key mit `was_freistellen`, ringsum auf den Inhalt beschnitten
+    key: str = "gruen"             # Freistellen bei `was_freistellen`: "gruen" = Grün-Key über den Bildserver; "papier" =
+                                   # ohne Bildserver aus dem Abstand zum Papiergrund (`fs.alpha_papier`), für Einzelstücke
+                                   # mit Grün im Motiv oder hellen Flächen, die der Key verliert (Wiese, Sand, Glaskugeln)
     wasser_unten_ab: int = 0       # > 0: Wasser am Fuß (kühle/weiße Töne) ab dieser Rohbild-Zeile von unten her
                                    # freistellen und leere Zeilen unten abschneiden, damit die ferne Ebene auf dem
                                    # Meer des Himmels steht statt einen eigenen hellen Wasserstreifen zu zeichnen (Q4)
@@ -235,6 +238,36 @@ EBENEN |= {
     ),
 }
 
+# Zielstück der Kristallspalte (Q6, `StreckenStueck` in `rennen/ebenen.ts`): der vereiste Felsabsatz, auf dem der
+# erstarrte Handschuh liegt (dunkles Leder wie im Fundbild `ausfluege/handschuh-fund`). Das Leder ist die einzige warme
+# Farbe; der Prompt nimmt es ausdrücklich vom kalten Stil-Vorsatz aus.
+EBENEN |= {
+    "spalte-absatz": Ebene(
+        id="spalte-absatz",
+        schluessel="minispiele/spalte-absatz",
+        stil=SPALTE_STIL,
+        art="sprite",
+        roh_groesse=(1024, 1024),
+        ziel_groesse=(640, 0),
+        seeds=(181, 191),
+        transparent_oben=True,
+        kachelbar=False,
+        was_freistellen="the icy rock ledge together with the leather glove lying on top of it",
+        beschreibung="Felsabsatz am Ende der Kristallspalte, auf dem der erstarrte Handschuh liegt (Zielstück, freigestellt)",
+        prompt=(
+            "A single solid, stepped outcrop of dark blue-grey slate rock seen exactly from the side, rooted firmly in "
+            "the bottom edge and rising as a broad rock mass to about two thirds of the height, wider at its foot, "
+            "its sides cracked and glazed with smooth clear ice, short pale blue icicles and frost on its edges, and "
+            "a small flat shelf on its top; on this shelf lies one small old weathered dragon-rider gauntlet of dark "
+            "brown leather with a wide cuff, dusted with white hoarfrost, small compared to the rock, about a sixth "
+            "of the rock's width. The dark brown leather is the only warm colour in the picture. Ink pen contour "
+            "lines and delicate hatching, the whole outcrop fully visible and centred with space around it, on a "
+            "completely plain flat pure white empty background. Not floating, no icicles beneath it. No other "
+            "objects, no jug, no animals, no people, no sky colour, no text."
+        ),
+    ),
+}
+
 # Windscharte (Renn-Probe `windscharte`, P8b): schmaler Felsdurchlass hoch über den Wolken in hellem Licht. Das
 # Wolkenmeer liegt im Hintergrund und zieht mit `drift` (weiße Wolken lassen sich vom weißen Grund nicht freistellen);
 # steile Felsflanken ragen von unten auf (Q7: nichts hängt von oben), die obere Hälfte bleibt offene Luft für die Bahn.
@@ -325,6 +358,35 @@ EBENEN |= {
             "left edge to right edge, against a completely plain flat pure white empty upper background. Keep the rocks "
             "low and hugging the bottom half so the upper half stays completely empty white. No grass, no animals, "
             "no birds, no trees, no text."
+        ),
+    ),
+}
+
+# Zielstück der Windscharte (Q6): der stille, sonnige Kessel hinter der Scharte – eine geschützte Felsmulde mit
+# sonniger Bergwiese und kleinem See zwischen zwei Felsrücken. Kein Firnfeld: Weißer Schnee verschwindet beim
+# Freistellen mit dem weißen Grund. Grüne Wiese: Freistellen über den Papiergrund (`key="papier"`).
+EBENEN |= {
+    "scharte-kessel": Ebene(
+        id="scharte-kessel",
+        schluessel="minispiele/scharte-kessel",
+        stil=SCHARTE_STIL,
+        art="sprite",
+        roh_groesse=(1344, 768),
+        ziel_groesse=(900, 0),
+        seeds=(281, 291),
+        transparent_oben=True,
+        kachelbar=False,
+        key="papier",
+        was_freistellen="the whole mountain basin with its rock ridges, the green meadow, the boulders and the small lake",
+        beschreibung="Der stille, sonnige Kessel hinter der Windscharte: Felsmulde mit Bergwiese und kleinem See (Zielstück, freigestellt)",
+        prompt=(
+            "A single wide, sheltered high mountain cirque seen from the side: two steep cool blue-grey granite rock "
+            "ridges rising from the bottom edge at the left and at the right, with thin snow streaks in their gullies, "
+            "and between them a calm, sunlit bowl of soft fresh green alpine meadow, a small still mountain tarn of "
+            "clear pale blue water reflecting the light, and a few scattered rounded silver-grey boulders, everything "
+            "bathed in bright, calm, gentle sunshine with soft blue-grey shadows, ink pen contour lines and delicate hatching, the whole cirque fully visible and "
+            "centred with space around it, on a completely plain flat pure white empty background. No sky colour, no "
+            "clouds, no trees, no buildings, no animals, no birds, no people, no text."
         ),
     ),
 }
@@ -591,6 +653,58 @@ EBENEN |= {
     ),
 }
 
+# Start- und Zielstück der Nebelschlucht (Q6): am Start der alte bereifte Torbogen, durch den der Drache mit der Glocke
+# in die Schlucht tritt; am Ziel das letzte Felstor, hinter dem die Wiesen im hellen Licht liegen. Die Wiesen sind grün
+# (gegen den Stil-Vorsatz ausdrücklich erlaubt), deshalb Freistellen über den Papiergrund (`key="papier"`).
+EBENEN |= {
+    "nebel-torbogen": Ebene(
+        id="nebel-torbogen",
+        schluessel="minispiele/nebel-torbogen",
+        stil=NEBEL_STIL,
+        art="sprite",
+        roh_groesse=(1024, 1024),
+        ziel_groesse=(640, 0),
+        seeds=(482, 491),
+        transparent_oben=True,
+        kachelbar=False,
+        was_freistellen="the stone archway with its two pillars and the ground under it",
+        beschreibung="Der alte bereifte Torbogen am Eingang der Nebelschlucht (Startstück, freigestellt)",
+        prompt=(
+            "A single old weathered archway of pale frost-dusted sandstone blocks seen exactly from the front, "
+            "standing on a short strip of frosted sandy ground: two sturdy crumbling pillars joined by a round arch "
+            "with a worn keystone, cracks, a few fallen stones at its feet and white hoarfrost on every ledge, the "
+            "opening of the arch wide and empty, ink pen contour lines and delicate hatching, the whole archway fully "
+            "visible and centred with space around it, on a completely plain flat pure white empty background. No "
+            "door, no gate leaves, no walls beside it, no other buildings, no animals, no people, no sky colour, no "
+            "text."
+        ),
+    ),
+    "nebel-ausgang": Ebene(
+        id="nebel-ausgang",
+        schluessel="minispiele/nebel-ausgang",
+        stil=NEBEL_STIL,
+        art="sprite",
+        roh_groesse=(1152, 896),
+        ziel_groesse=(800, 0),
+        seeds=(483, 492),
+        transparent_oben=True,
+        kachelbar=False,
+        key="papier",
+        was_freistellen="the sandstone cliff together with the sunlit green meadow hill",
+        beschreibung="Ausgang der Nebelschlucht: letzte bereifte Felswand, dahinter Wiesen im hellen Licht (Zielstück, freigestellt)",
+        prompt=(
+            "The end of a narrow canyon seen from the side: on the left a single tall weathered cliff of pale "
+            "frost-dusted sandstone rising from the bottom edge, its right edge the last corner of the canyon, and to "
+            "the right of it, opening out behind, a gently rolling low hill of fresh bright green meadow with small "
+            "white and yellow flowers, bathed in warm bright golden morning light, a few thin wisps of mist lifting "
+            "off the grass. The fresh green of the meadow and the warm light are the only bright colours in the "
+            "picture. Ink pen contour lines and delicate hatching, everything resting on the bottom edge and fully "
+            "visible, on a completely plain flat pure white empty background. No sky colour, no trees, no buildings, "
+            "no animals, no people, no text."
+        ),
+    ),
+}
+
 # Küste (Renn-Proben `brandung` des Netzdiebs und `hafenausfahrt` der Drachenpost, P8b): warmes Küstenlicht über
 # türkisgrüner See, Sandsteinklippen, weiße Gischt. Gischt und Wellenkämme ziehen per `drift`; keine Möwen (Qwen malt
 # sie ungefragt, deshalb in jedem Auftrag ausgeschlossen).
@@ -770,6 +884,58 @@ EBENEN |= {
             "patch of turquoise water at the waterline, the whole boat centred and fully visible with space around it, "
             "on a completely plain flat pure white empty background. No other boats, no land, no sky colour, no "
             "seagulls, no birds, no people, no text."
+        ),
+    ),
+}
+
+# Start- und Zielstück der Brandung (Q6): am Start der Strand mit der nassen Schleifspur, die in die Brandung führt;
+# am Ziel die Klippe mit dem Eingang der Gezeitengrotte, vor der die grünen Glaskugeln im Wasser tanzen.
+EBENEN |= {
+    "brandung-strand": Ebene(
+        id="brandung-strand",
+        schluessel="minispiele/brandung-strand",
+        stil=KUESTE_STIL,
+        art="sprite",
+        roh_groesse=(1344, 768),
+        ziel_groesse=(900, 0),
+        seeds=(1582, 1591),
+        transparent_oben=True,
+        kachelbar=False,
+        key="papier",
+        was_freistellen="the whole sandy beach, the drag trail, the sea water and the white surf foam",
+        beschreibung="Strand im Morgengrauen mit nasser Schleifspur, die in die Brandung führt (Startstück, freigestellt)",
+        prompt=(
+            "A single low, wide strip of pale sandy beach seen from the side at dawn, sloping gently down from the "
+            "left to the right into the shallow foaming surf: across the smooth sand runs one long dark wet drag "
+            "trail, as if a heavy net had been dragged, from the left down to the right into the white foam of the "
+            "breaking waves at the water's edge, a few small pebbles and strands of seaweed beside it, soft cool dawn "
+            "light. Ink pen contour lines and delicate hatching, the beach hugging the bottom of the image, fully "
+            "visible with space above it, on a completely plain flat pure white empty background. No sky colour, no "
+            "cliffs, no footprints of people, no net, " + OHNE_TIERE
+        ),
+    ),
+    "brandung-grotte": Ebene(
+        id="brandung-grotte",
+        schluessel="minispiele/brandung-grotte",
+        stil=KUESTE_STIL,
+        art="sprite",
+        roh_groesse=(1024, 1024),
+        ziel_groesse=(640, 0),
+        seeds=(1584, 1592),
+        transparent_oben=True,
+        kachelbar=False,
+        key="papier",  # grüne Glaskugeln und Wasser verliert der Grün-Key
+        was_freistellen="the sea cliff with the cave entrance, the sea water at its foot and the green glass floats",
+        beschreibung="Klippe mit dem Eingang der Gezeitengrotte, davor grüne Glaskugeln im Wasser (Zielstück, freigestellt)",
+        prompt=(
+            "A single tall sea cliff of weathered grey-brown and pale sandstone rock seen exactly from the side, "
+            "rising from a small patch of turquoise sea with white foam at the bottom edge, with a large dark arched "
+            "cave entrance of a tidal grotto at the waterline in its lower half, the sea flowing into it; in the "
+            "water in front of the cave float four round old fishing floats of translucent green glass, wrapped in "
+            "thin rope netting, bobbing on the small waves. Ink pen contour lines and delicate hatching, the whole "
+            "cliff fully visible and centred with space around it, on a completely plain flat pure white empty "
+            "background. No sky colour, no other rocks, no boats, no seagulls, no birds, no fish, no creatures, no "
+            "animals, no people, no text."
         ),
     ),
 }
@@ -973,9 +1139,12 @@ def _erzeuge_ebene(eb: Ebene) -> None:
             Image.fromarray(_nebel_rgba(bild)).save(frei_pfad)
             return
         if eb.was_freistellen:
-            fs.key_erzeugen(kachel_pfad, key_pfad, eb.was_freistellen, farbe="gruen", seed=eb.seeds[1])
-            # Einzelstück (Kutter): Lücken zwischen Segeln und Takelage bleiben offen, nur kleine Löcher füllen
-            a = fs.alpha(bild.size, key_pfad, farbe="gruen", loecher="alle" if eb.kachelbar else "klein")
+            if eb.key == "papier":
+                a = fs.alpha_papier(bild)
+            else:
+                fs.key_erzeugen(kachel_pfad, key_pfad, eb.was_freistellen, farbe="gruen", seed=eb.seeds[1])
+                # Einzelstück (Kutter): Lücken zwischen Segeln und Takelage bleiben offen, nur kleine Löcher füllen
+                a = fs.alpha(bild.size, key_pfad, farbe="gruen", loecher="alle" if eb.kachelbar else "klein")
         else:
             a = _weiss_oben_alpha(bild.transpose(Image.FLIP_TOP_BOTTOM))[::-1] if eb.frei_von == "unten" else _weiss_oben_alpha(bild)
         rgba = np.dstack([np.asarray(bild, np.float32), a * 255.0]).clip(0, 255).astype(np.uint8)
@@ -1032,7 +1201,8 @@ def _liefere_ebene(eb: Ebene, manifest: dict) -> None:
         "modell": qwen.MODELL_TURBO,
         "werkzeug": WERKZEUG,
         "seeds": list(eb.seeds),
-        "verfahren": ("t2i -> Grün-Key -> Freistellen -> beschnitten" if not eb.kachelbar else
+        "verfahren": (f"t2i -> {'Papiergrund' if eb.key == 'papier' else 'Grün-Key'} -> Freistellen -> beschnitten"
+                      if not eb.kachelbar else
                       "t2i -> 50% np.roll -> Qwen-Edit Mittelnaht-Heilung -> weiche Überblendung"
                       + (" -> Freistellen" if eb.transparent_oben else "")),
         "beschreibung": eb.beschreibung,

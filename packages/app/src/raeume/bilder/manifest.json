@@ -4581,6 +4581,26 @@
       0.6
     ]
   },
+  "minispiele/brandung-grotte": {
+    "datei": "minispiele/brandung-grotte.webp",
+    "art": "sprite",
+    "breite": 640,
+    "hoehe": 692,
+    "quelle": "werkzeuge/raeume/boden_parallax.py: brandung-grotte s1584/s1592",
+    "vorladen": "bedarf",
+    "fuss": [
+      0.5,
+      1.0
+    ],
+    "stand": [
+      0.0,
+      1.0
+    ],
+    "schwerpunkt": [
+      0.5,
+      0.6
+    ]
+  },
   "minispiele/brandung-himmel": {
     "datei": "minispiele/brandung-himmel.webp",
     "art": "hintergrund",
@@ -4595,6 +4615,26 @@
     "breite": 1920,
     "hoehe": 172,
     "quelle": "werkzeuge/raeume/boden_parallax.py: brandung-klippen-fern s502/s512 (nahtlos kachelbar)",
+    "vorladen": "bedarf",
+    "fuss": [
+      0.5,
+      1.0
+    ],
+    "stand": [
+      0.0,
+      1.0
+    ],
+    "schwerpunkt": [
+      0.5,
+      0.6
+    ]
+  },
+  "minispiele/brandung-strand": {
+    "datei": "minispiele/brandung-strand.webp",
+    "art": "sprite",
+    "breite": 900,
+    "hoehe": 289,
+    "quelle": "werkzeuge/raeume/boden_parallax.py: brandung-strand s1582/s1591",
     "vorladen": "bedarf",
     "fuss": [
       0.5,
@@ -5422,6 +5462,26 @@
     "quelle": "Nano Banana: v1.0-abrundung",
     "vorladen": "bedarf"
   },
+  "minispiele/nebel-ausgang": {
+    "datei": "minispiele/nebel-ausgang.webp",
+    "art": "sprite",
+    "breite": 800,
+    "hoehe": 584,
+    "quelle": "werkzeuge/raeume/boden_parallax.py: nebel-ausgang s483/s492",
+    "vorladen": "bedarf",
+    "fuss": [
+      0.5,
+      1.0
+    ],
+    "stand": [
+      0.0,
+      1.0
+    ],
+    "schwerpunkt": [
+      0.5,
+      0.6
+    ]
+  },
   "minispiele/nebel-hang": {
     "datei": "minispiele/nebel-hang.webp",
     "art": "sprite",
@@ -5489,6 +5549,26 @@
     "hoehe": 720,
     "quelle": "werkzeuge/raeume/boden_parallax.py: nebel-tiefe s401/s411 (nahtlos kachelbar)",
     "vorladen": "bedarf"
+  },
+  "minispiele/nebel-torbogen": {
+    "datei": "minispiele/nebel-torbogen.webp",
+    "art": "sprite",
+    "breite": 640,
+    "hoehe": 806,
+    "quelle": "werkzeuge/raeume/boden_parallax.py: nebel-torbogen s482/s491",
+    "vorladen": "bedarf",
+    "fuss": [
+      0.5,
+      1.0
+    ],
+    "stand": [
+      0.0,
+      1.0
+    ],
+    "schwerpunkt": [
+      0.5,
+      0.6
+    ]
   },
   "minispiele/nebel-waende-fern": {
     "datei": "minispiele/nebel-waende-fern.webp",
@@ -5558,12 +5638,52 @@
     "quelle": "werkzeuge/raeume/boden_parallax.py: scharte-himmel s241/s251 (nahtlos kachelbar)",
     "vorladen": "bedarf"
   },
+  "minispiele/scharte-kessel": {
+    "datei": "minispiele/scharte-kessel.webp",
+    "art": "sprite",
+    "breite": 900,
+    "hoehe": 451,
+    "quelle": "werkzeuge/raeume/boden_parallax.py: scharte-kessel s281/s291",
+    "vorladen": "bedarf",
+    "fuss": [
+      0.5,
+      1.0
+    ],
+    "stand": [
+      0.0,
+      1.0
+    ],
+    "schwerpunkt": [
+      0.5,
+      0.6
+    ]
+  },
   "minispiele/scharte-zacken-nah": {
     "datei": "minispiele/scharte-zacken-nah.webp",
     "art": "sprite",
     "breite": 1920,
     "hoehe": 115,
     "quelle": "werkzeuge/raeume/boden_parallax.py: scharte-zacken-nah s234/s244 (nahtlos kachelbar)",
+    "vorladen": "bedarf",
+    "fuss": [
+      0.5,
+      1.0
+    ],
+    "stand": [
+      0.0,
+      1.0
+    ],
+    "schwerpunkt": [
+      0.5,
+      0.6
+    ]
+  },
+  "minispiele/spalte-absatz": {
+    "datei": "minispiele/spalte-absatz.webp",
+    "art": "sprite",
+    "breite": 640,
+    "hoehe": 583,
+    "quelle": "werkzeuge/raeume/boden_parallax.py: spalte-absatz s181/s191",
     "vorladen": "bedarf",
     "fuss": [
       0.5,

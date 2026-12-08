@@ -1,0 +1,19 @@
+{
+  "art": "minispiel-parallax",
+  "schluessel": "minispiele/scharte-kessel",
+  "stil": "papier-federaquarell",
+  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+  "werkzeug": "werkzeuge/raeume/boden_parallax.py",
+  "seeds": [
+    281,
+    291
+  ],
+  "verfahren": "t2i -> Papiergrund -> Freistellen -> beschnitten",
+  "beschreibung": "Der stille, sonnige Kessel hinter der Windscharte: Felsmulde mit Bergwiese und kleinem See (Zielstück, freigestellt)",
+  "prompt": "Delicate hand-painted watercolour wash with fine ink pen lines and very subtle vintage paper texture, bright high-altitude daylight palette of cool silver-grey granite, blue-grey shadows and brilliant white snow, strictly no warm colours, no beige, no brown, no ochre, no sand, illustrated storybook style. A single wide, sheltered high mountain cirque seen from the side: two steep cool blue-grey granite rock ridges rising from the bottom edge at the left and at the right, with thin snow streaks in their gullies, and between them a calm, sunlit bowl of soft fresh green alpine meadow, a small still mountain tarn of clear pale blue water reflecting the light, and a few scattered rounded silver-grey boulders, everything bathed in bright, calm, gentle sunshine with soft blue-grey shadows, ink pen contour lines and delicate hatching, the whole cirque fully visible and centred with space around it, on a completely plain flat pure white empty background. No sky colour, no clouds, no trees, no buildings, no animals, no birds, no people, no text.",
+  "datum": "2026-12-08",
+  "groesse": [
+    900,
+    451
+  ]
+}

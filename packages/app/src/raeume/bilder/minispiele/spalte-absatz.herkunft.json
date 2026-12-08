@@ -1,0 +1,19 @@
+{
+  "art": "minispiel-parallax",
+  "schluessel": "minispiele/spalte-absatz",
+  "stil": "papier-federaquarell",
+  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+  "werkzeug": "werkzeuge/raeume/boden_parallax.py",
+  "seeds": [
+    181,
+    191
+  ],
+  "verfahren": "t2i -> Grün-Key -> Freistellen -> beschnitten",
+  "beschreibung": "Felsabsatz am Ende der Kristallspalte, auf dem der erstarrte Handschuh liegt (Zielstück, freigestellt)",
+  "prompt": "Delicate hand-painted watercolour wash with fine ink pen lines and very subtle vintage paper texture, cool dim dusk palette of pale ice blue, cold blue-grey granite and blue-white, strictly no warm colours, no brown, no ochre, no sand, illustrated storybook style. A single solid, stepped outcrop of dark blue-grey slate rock seen exactly from the side, rooted firmly in the bottom edge and rising as a broad rock mass to about two thirds of the height, wider at its foot, its sides cracked and glazed with smooth clear ice, short pale blue icicles and frost on its edges, and a small flat shelf on its top; on this shelf lies one small old weathered dragon-rider gauntlet of dark brown leather with a wide cuff, dusted with white hoarfrost, small compared to the rock, about a sixth of the rock's width. The dark brown leather is the only warm colour in the picture. Ink pen contour lines and delicate hatching, the whole outcrop fully visible and centred with space around it, on a completely plain flat pure white empty background. Not floating, no icicles beneath it. No other objects, no jug, no animals, no people, no sky colour, no text.",
+  "datum": "2026-12-08",
+  "groesse": [
+    640,
+    583
+  ]
+}

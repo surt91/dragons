@@ -21,10 +21,10 @@ export interface KopfSchnitt {
   /** Schnittlinie vom Hinterhaupt zur Kehle. */
   linie: Schnittlinie;
   /**
-   * Bildpunkt, an dem die Halsachse unter dem Kopf ankommt (Gelenk des Kopfes). Der Hals läuft von dort noch
-   * `halsBis − anker[0]` in seiner eigenen Richtung weiter. Kommt er steil (Kampf, laufend), steht dieses Ende oben über
-   * den Kopf hinaus, wenn der Anker zu weit hinten liegt; darum liegt er unter dem Hinterkopf, nah an `halsBis`. Wo der
-   * Kopf bei flachem Hals sitzt, hängt nur von `halsBis` ab (der Anker verschiebt Kopf und Halsende gemeinsam).
+   * Bildpunkt, an dem die Halsachse unter dem Kopf ankommt (Gelenk des Kopfes). Liegt im behaltenen Kopf, mindestens
+   * `SCHNITT_WEICH` von der Schnittlinie entfernt. Von dort läuft der Hals noch `halsBis − anker[0]` in Kopfrichtung
+   * (waagrecht im Bild) weiter, nur so hoch, wie der Kopf Platz lässt (`halsRaum`), und ragt darum in keiner Pose über
+   * den Kopf hinaus. Wo der Kopf bei flachem Hals sitzt, hängt nur von `halsBis` ab.
    */
   anker: UV;
   /** Bis zu dieser Spalte (u) läuft der Hals unter dem Kopf weiter; dort liegt sein Ende verdeckt unter dem Kiefer. */
@@ -41,6 +41,9 @@ export interface KopfSchnitt {
    */
   gilt: 'hals-von-hinten' | 'immer';
 }
+
+/** Breite des weichen Übergangs an der Schnittlinie (in Bildhöhen). */
+export const SCHNITT_WEICH = 0.014;
 
 export const KOPF_SCHNITT = {
   // Eng um den Hinterkopf: Die beiden Ohrstacheln oben links (Spitzen ≈ 0,1/0,12 und 0,07/0,25) und die Spitzen der
@@ -79,7 +82,7 @@ export const KOPF_SCHNITT = {
   // Anker unter dem Hinterkopf nahe der Schnittlinie: Weiter links stand der steile Hals im Kampf als Säule neben dem Kopf.
   'kopf-wurm': {
     linie: [[0.33, 0], [0.355, 0.12], [0.375, 0.25], [0.385, 0.38], [0.385, 0.5], [0.39, 0.58], [0.41, 0.665], [0.45, 0.685], [0.52, 0.67], [0.6, 0.67]],
-    anker: [0.38, 0.4],
+    anker: [0.4, 0.4],
     halsBis: 0.5,
     halsHoehe: 0.68,
     gilt: 'hals-von-hinten',
@@ -143,6 +146,30 @@ export function schnittAbstand(u: number, v: number, linie: Schnittlinie, flaech
     d = Math.min(d, Math.hypot(px - ax - t * dx, v - av - t * dy));
   }
   return innen(u, v, flaeche) ? -d : d;
+}
+
+/**
+ * Platz für das Halsende unter dem Kopf in der Bildspalte `u`: wie weit (in Bildhöhen) der Kopf über (`oben`) und unter
+ * (`unten`) der Halsachse v = `anker[1]` reicht – im gemalten Umriss `kontur` und auf der behaltenen Seite des Schnitts,
+ * abzüglich `rand`. Liegt die Achse in der Spalte nicht im Kopf, ist kein Platz (0).
+ */
+export function halsRaum(kontur: readonly UV[], schnitt: KopfSchnitt, u: number, rand: number): { oben: number; unten: number } {
+  const v0 = schnitt.anker[1];
+  const a = spalte(kontur, u, v0), b = spalte(schnittFlaeche(schnitt.linie), u, v0);
+  if (!a || !b) return { oben: 0, unten: 0 };
+  return { oben: Math.max(0, v0 - Math.max(a[0], b[0]) - rand), unten: Math.max(0, Math.min(a[1], b[1]) - v0 - rand) };
+}
+
+/** Abschnitt [v oben, v unten] der Bildspalte u im Vieleck p, der v0 enthält (oder null). */
+function spalte(p: readonly UV[], u: number, v0: number): [number, number] | null {
+  const vs: number[] = [];
+  for (let i = 0, j = p.length - 1; i < p.length; j = i++) {
+    const [ui, vi] = p[i]!, [uj, vj] = p[j]!;
+    if (ui > u !== uj > u) vs.push(vi + ((u - ui) * (vj - vi)) / (uj - ui));
+  }
+  vs.sort((x, y) => x - y);
+  for (let k = 0; k + 1 < vs.length; k += 2) if (vs[k]! <= v0 && v0 <= vs[k + 1]!) return [vs[k]!, vs[k + 1]!];
+  return null;
 }
 
 function innen(u: number, v: number, p: readonly UV[]): boolean {

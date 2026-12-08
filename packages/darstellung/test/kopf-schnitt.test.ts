@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { KOPF_NAMEN, TEILE } from '../src/index.ts';
-import { KOPF_SCHNITT, type KopfSchnitt, SKELETT_KOPF_SCHNITT, schnittAbstand, schnittFlaeche } from '../src/teile/kopf-schnitt.ts';
+import { KOPF_SCHNITT, type KopfSchnitt, SCHNITT_WEICH, SKELETT_KOPF_SCHNITT, halsRaum, schnittAbstand, schnittFlaeche } from '../src/teile/kopf-schnitt.ts';
 import type { KopfName } from '../src/teile/manifest.ts';
 
 /** Abstand (Bildhöhen, negativ = behalten) eines Bildpunkts zum Schnitt des Kopfes. */
@@ -35,5 +35,14 @@ describe('Schnitt „Kopf ohne Halsansatz“', () => {
       expect(v).toBeLessThanOrEqual(1);
     }
     expect(s.halsBis).toBeGreaterThan(s.anker[0]);
+  });
+
+  it.each(FAELLE)('%s: Anker liegt im behaltenen Kopf, dahinter hat das Halsende Platz', (_, name, s) => {
+    expect(abstand(name, s, s.anker[0], s.anker[1])).toBeLessThan(-SCHNITT_WEICH);
+    const kontur = TEILE[name].meta.kontur;
+    for (const t of [0.01, 0.5, 1]) {
+      const r = halsRaum(kontur, s, s.anker[0] + t * (s.halsBis - s.anker[0]), SCHNITT_WEICH);
+      expect(r.oben + r.unten).toBeGreaterThan(0);
+    }
   });
 });

@@ -113,6 +113,8 @@ export function eiPlan(ei: EiAussehen): Zeichenplan {
     kopfTief: null,
     kiefer: null,
     kopfAnsatz: null,
+    koerper: null,
+    halsGelenk: null,
     tuer: null,
   };
 }

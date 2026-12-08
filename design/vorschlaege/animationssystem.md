@@ -62,3 +62,25 @@ Auf Wunsch des Auftraggebers wurde D für einen Drachen prototypisch umgesetzt (
 | E Stumpf + flacher Schlafhals | Schnittkante im Schlaf etwas kleiner als bei B | Stumpffehler von B bleiben in Kampf und Abwehr |
 
 **Empfehlung:** A beibehalten (geschnittene Köpfe, Haut ±25°), den Schalter `halsstumpf` und die Demo danach entfernen. Der Halsstumpf lohnt nicht: Er bringt Zeichnung mit, die nicht zum Leib passt, und das stärkere Einschwenken behebt das nicht. Den Schlafhals nicht pauschal umbiegen; der Knick unter dem Kinn im Schlaf bleibt als Beobachtung (Leibhaut L2) offen und wäre, falls er stört, eine Aufgabe der Choreografie je Bauplan (etwa weniger tiefe Schnauze statt anderer Beugeverteilung).
+
+## L7 Vergleich (2026-12-09)
+
+**Status: abzunehmen.** Vergleichsbogen `packages/darstellung/demo/posen-c.html` (Bilder nicht im Repo; aufnehmen mit `demo/screenshots/foto-haut.mjs`, `?faelle=…` wählt Fälle, `?gross=0` ohne Porträtteil). Je Fall (fünf Referenzarten, Mischling Glut × Wyvern, Grauschwinge) und je fester Pose, die die App noch aus dem Zeichenplan zeigt: links das Standbild auf dem Weg der App, rechts die nächstliegende Stellung der Gliederfigur im selben Maßstab und Ausschnitt (Teilbilder wie in der App mit Auflösung = Maßstab · Dichte); rot umrandet, wo keine passende Stellung existiert. Darunter das Box-Porträt in Bühnendichte 2,5 mit Zeit und Speicher.
+
+**Wo die App heute noch Standbilder zeigt.** Liegen, Schlafen, Fressen, Gehen und Fliegen in Räumen kommen schon aus der Figur (`posenFigur`/`standStellung`, `figur/raum.ts`) – dieser Teil von C ist erledigt. Aus dem Zeichenplan kommen nur noch: `DrachenBild` in allen Fenstern (ganzer Drache stehend, mini bis Bühne), das Porträt (Box, Trophäenzimmer, `DrachenKopf`), die Boxtür im Stall (wach, dösen, fressen samt Kauen) und der Rückfall-Sprite in Rennen und Ringvorführung.
+
+| Pose | Befund | Einschätzung |
+|---|---|---|
+| Ganzbild (`DrachenBild`) ↔ Ruhe t = 0 | bei allen Fällen deckungsgleich bis auf die Atemlage; Grauschwinge ebenso | passt |
+| Porträt ↔ Ruhe im Porträtausschnitt | Kopf steht in der Ruhe einige Prozent tiefer und weiter vorn als im Standbild; ferne Vorderklaue ragt rechts ins Bild (das Standbild-Porträt lässt sie weg); bei großem Bild ist die Naht Kopf/Hals sichtbar (siehe L3) | Abweichung: Ausschnitt muss aus der Figur bestimmt werden, ferne Beine im Porträt ausblenden |
+| Boxtür wach ↔ Ruhe ab Türkante | Figur hält den Hals schräg nach vorn, Flügel und Rücken stehen über der Türkante; das Standbild zeigt nur den aufgerichteten Hals | fehlt (eigene Stellung „über die Tür“) |
+| Boxtür dösen ↔ schlummern | Schlafstellung liegt ganz unter der Türkante | fehlt (Kopf auf der Tür) |
+| Boxtür fressen ↔ fressen | Kopf am Boden statt vor der Tür in der Raufe | fehlt |
+
+**Kauen an der Boxtür.** Technisch kein Hindernis: Der Unterkiefer ist in der Figur ein Glied (`Stellung.kiefer`, `kopfMitKiefer`), die Bewegung `fressen` kaut bereits. Es fehlen die Türstellungen selbst (Hals senkrecht über der Kante, Rumpf verdeckt) und die Platzierungsdaten, die die App heute aus dem Zeichenplan bekommt (`tuerkante`, `halsBreite`, Schnauzenspitze). Die heutigen fünf Kaubilder je Drache entfielen; gezeichnet würde je Bild mit `zeichneFigur`.
+
+**Auflösung großer Porträts.** Unkritisch. Das Box-Porträt (lichte Weite 152 × 205 in Dichte 2,5) braucht eine Figur mit 2,2–3,6 px je Welt-Einheit; Aufbau 50–110 ms, Leinwände 2,5–9 MB je Figur (bei Raumauflösung 1,8–4,4 MB), ein Bild 1–2 ms (Himmelsdrache 25 ms). Zwischen Raum- und Porträtauflösung ist im Bogen kaum ein Unterschied zu sehen; beide wirken eine Spur weicher als das Standbild. Ein Porträt bräuchte also eine eigene, höher aufgelöste Figur (Cache-Schlüssel mit Auflösung, wie heute schon in Räumen); für die Fensterbilder (`klein` bis `buehne`) gilt dasselbe. Das Standbild kostet 2–4 ms und keinen bleibenden Speicher.
+
+**Aufwand für C nach heutigem Stand (Agenten-Tage, grob).** Ganzbild und Porträt aus der Ruhestellung (Porträtausschnitt aus Kopf- und Halslage, ferne Glieder ausblenden, `drachenbilder.ts`/`raum-bitmaps.ts` auf `figurBild`, Grauschwinge, Tests): 1–1,5. Boxtür als drei Stellungen samt Kauen, Türkante, Halsbreite und Schnauzenpunkt aus der Lösung, Abgleich der Stallmasken: 2–3. Danach Posen und Boxtür aus `bauen`/`zeichenplan` entfernen (Haltungsprofile, Posen-Demo, Tests; Regel 6): 1–2. Zusammen etwa 4–6.
+
+**Empfehlung.** C in zwei Stufen. Zuerst Ganzbild und Porträt auf die Ruhestellung umstellen, sobald L3 entschieden ist (die Kopfnaht ist im großen Porträt der sichtbarste Unterschied). Die Boxtür bleibt bis dahin Standbild; ihre Umstellung lohnt erst, wenn der Stall eine Bewegung an der Tür bekommen soll (Kopf heben, Schnauben), weil sie drei neue Stellungen braucht und heute nahtlos funktioniert. Erst danach entfallen die festen Posen im Zeichenplan; bis dahin bleiben zwei Wege.

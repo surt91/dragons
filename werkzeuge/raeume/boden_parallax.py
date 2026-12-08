@@ -420,6 +420,56 @@ EBENEN |= {
     ),
 }
 
+# Start- und Zielstück der Klamm (Q6, `StreckenStueck` in `rennen/ebenen.ts`): Einzelstücke wie der Kutter. Am Start
+# der Wolkenkamm, hinter dem der Drache in die Klamm einfliegt; am Ziel der alte Horst auf einem Felspfeiler.
+EBENEN |= {
+    "klamm-einflug": Ebene(
+        id="klamm-einflug",
+        schluessel="minispiele/klamm-einflug",
+        stil=KLAMM_STIL,
+        art="sprite",
+        roh_groesse=(896, 1152),
+        ziel_groesse=(720, 0),
+        seeds=(361, 371),
+        transparent_oben=True,
+        kachelbar=False,
+        was_freistellen="the tall rock ridge together with the white clouds and mist pouring over it",
+        beschreibung="Der Wolkenkamm am Eingang der Klamm: Felsgrat mit überquellenden Wolken (Startstück, freigestellt)",
+        prompt=(
+            "A single tall jagged mountain ridge crest of dark blue-grey slate rock seen exactly from the side, rising "
+            "from the bottom edge almost to the top edge, its steep right flank forming the mouth of a narrow gorge, "
+            "with a thick bank of soft white clouds pouring over its crest and spilling down its right flank in "
+            "wind-blown wisps, small tufts of dark moss and a few tiny wind-bent dark pines on the ledges, ink pen "
+            "contour lines and delicate hatching, the whole ridge fully visible and centred, on a completely plain "
+            "flat pure white empty background. No sky colour, no other mountains, no animals, no birds, no people, "
+            "no text."
+        ),
+    ),
+    "klamm-horst": Ebene(
+        id="klamm-horst",
+        schluessel="minispiele/klamm-horst",
+        stil=KLAMM_STIL,
+        art="sprite",
+        roh_groesse=(1024, 1024),
+        ziel_groesse=(640, 0),
+        seeds=(362, 372),
+        transparent_oben=True,
+        kachelbar=False,
+        was_freistellen="the rock spire together with the big nest of branches on top of it",
+        beschreibung="Der alte Horst am Ende der Klamm: Felsnadel mit großem Nest aus alten Ästen (Zielstück, freigestellt)",
+        prompt=(
+            "A single natural, irregular, craggy spire of dark blue-grey slate rock seen exactly from the side, rising "
+            "from the bottom edge to about two thirds of the height, with cracked weathered ledges, small tufts of dark "
+            "moss and one tiny wind-bent dark pine on its flank, not carved, not a column, no straight edges; on its "
+            "broken flat top sits a huge old abandoned eyrie: a wide, shallow nest of tangled weathered silver-grey "
+            "branches, dry twigs and dark moss with a few long old branches sticking out sideways, ink pen contour "
+            "lines and delicate hatching, the whole spire and nest fully visible and centred with space around it, on "
+            "a completely plain flat pure white empty background. No eggs, no birds, no animals, no people, no other "
+            "rocks, no sky colour, no text."
+        ),
+    ),
+}
+
 # Nebelschlucht (Renn-Probe `nebelschlucht`, Bodenrennen der Kette „Die stumme Glocke“, P8b): kalte Schlucht mit
 # bereiften Sandsteinwänden im gedämpften Licht; der Drache eilt mit der Glocke über den bereiften Grund. Der Grund ist
 # ein begehbarer Hang wie `boden-hang` (das Gelände des Kerns liegt darauf); Nebelschwaden ziehen per `drift` darüber.

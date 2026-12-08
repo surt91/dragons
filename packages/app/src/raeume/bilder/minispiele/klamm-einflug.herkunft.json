@@ -1,0 +1,19 @@
+{
+  "art": "minispiel-parallax",
+  "schluessel": "minispiele/klamm-einflug",
+  "stil": "papier-federaquarell",
+  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+  "werkzeug": "werkzeuge/raeume/boden_parallax.py",
+  "seeds": [
+    361,
+    371
+  ],
+  "verfahren": "t2i -> Grün-Key -> Freistellen -> beschnitten",
+  "beschreibung": "Der Wolkenkamm am Eingang der Klamm: Felsgrat mit überquellenden Wolken (Startstück, freigestellt)",
+  "prompt": "Delicate hand-painted watercolour wash with fine ink pen lines and very subtle vintage paper texture, cool overcast mountain palette of blue-grey slate, cold granite grey, misty white and muted dark moss green, strictly no warm colours, no brown, no ochre, no sand, illustrated storybook style. A single tall jagged mountain ridge crest of dark blue-grey slate rock seen exactly from the side, rising from the bottom edge almost to the top edge, its steep right flank forming the mouth of a narrow gorge, with a thick bank of soft white clouds pouring over its crest and spilling down its right flank in wind-blown wisps, small tufts of dark moss and a few tiny wind-bent dark pines on the ledges, ink pen contour lines and delicate hatching, the whole ridge fully visible and centred, on a completely plain flat pure white empty background. No sky colour, no other mountains, no animals, no birds, no people, no text.",
+  "datum": "2026-12-08",
+  "groesse": [
+    720,
+    1201
+  ]
+}

@@ -5246,12 +5246,52 @@
       0.6
     ]
   },
+  "minispiele/klamm-einflug": {
+    "datei": "minispiele/klamm-einflug.webp",
+    "art": "sprite",
+    "breite": 720,
+    "hoehe": 1201,
+    "quelle": "werkzeuge/raeume/boden_parallax.py: klamm-einflug s361/s371",
+    "vorladen": "bedarf",
+    "fuss": [
+      0.5,
+      1.0
+    ],
+    "stand": [
+      0.0,
+      1.0
+    ],
+    "schwerpunkt": [
+      0.5,
+      0.6
+    ]
+  },
   "minispiele/klamm-grund-nah": {
     "datei": "minispiele/klamm-grund-nah.webp",
     "art": "sprite",
     "breite": 1920,
     "hoehe": 127,
     "quelle": "werkzeuge/raeume/boden_parallax.py: klamm-grund-nah s344/s354 (nahtlos kachelbar)",
+    "vorladen": "bedarf",
+    "fuss": [
+      0.5,
+      1.0
+    ],
+    "stand": [
+      0.0,
+      1.0
+    ],
+    "schwerpunkt": [
+      0.5,
+      0.6
+    ]
+  },
+  "minispiele/klamm-horst": {
+    "datei": "minispiele/klamm-horst.webp",
+    "art": "sprite",
+    "breite": 640,
+    "hoehe": 1156,
+    "quelle": "werkzeuge/raeume/boden_parallax.py: klamm-horst s362/s372",
     "vorladen": "bedarf",
     "fuss": [
       0.5,

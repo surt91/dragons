@@ -41,7 +41,8 @@ Renderer, Gliederfigur und Papierfigur, Kiefergelenk, Teile und Eier, Laden und 
 | Grauschwinge schlafend: Der Schwanz hat keinen direkten Anschluss an die Wirbelsäule | Abnahme Feinschliff 2 (2026-12-08) | offen | – |
 | Grauschwinge in Kampf, fressend und liegend: Am Schädel ist weiterhin ein Stück Halswirbelsäule zu sehen (Wirbel ragen über den Hinterkopf) | Abnahme Feinschliff 3 (2026-12-08) | offen | – |
 | Lindwurm in vielen Posen: Das Halsende ragt oben etwas über den Kopf hinaus, der Hals wirkt dadurch offen. Frage des Auftraggebers: größerer Kopf? | Abnahme Feinschliff 3 (2026-12-08) | offen | Vermutung: gemeinsame Ursache – das Halsende läuft hinter dem Anker in eigener Richtung weiter und steht über, sobald Kopf und Hals verschieden geneigt sind |
-| Grauschwinge Kampf „Abwehr“: Am Schädel sieht es weiterhin nach zwei Wirbelsäulen aus (übrige Posen nach der Halsende-Behebung abgenommen) | Abnahme Feinschliff 4 (2026-12-08) | offen | – |
+| Grauschwinge Kampf „Abwehr“: Am Schädel sieht es weiterhin nach zwei Wirbelsäulen aus (übrige Posen nach der Halsende-Behebung abgenommen) | Abnahme Feinschliff 4 (2026-12-08) | behoben, Abnahme ausstehend | Ursache: Die Lasche jedes Halsteils der Gliederfigur reichte einen halben Leibdurchmesser über das nächste Gelenk; beim Skelett deckt das Nachbarteil sie nicht, und bei steil geknicktem Hals lief die Wirbelkette der Lasche gerade weiter, während das nächste Teil abbog. Beim Skelett ist die Lasche jetzt kurz (`LASCHE_ANTEIL` in `figur/gliederung.ts`, Test in `test/figur.test.ts`) |
+| Grauschwinge im Kampf: Die gesträubten Schuppen (feines Zeichen „Schuppen“) stehen als braune Dreiecke auf der Wirbelkette, auch am Hals vor dem Schädel – beim Skelett ohne Sinn | Untersuchung Abwehr (2026-12-08) | offen | Beim Skelett keine gesträubten Schuppen zeichnen (`figur/kampfzeichen.ts`) |
 
 ## Bänderkampf (Bewegungen der Figur)
 

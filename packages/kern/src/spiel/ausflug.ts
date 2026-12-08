@@ -37,7 +37,7 @@ import { ABENTEUER_TEXTE, GEGENSTAENDE, GERUECHTE, type GeruechtId } from './dat
 import { erzaehltBekanntesGeruecht, neuesGeruechtZeile } from './geruecht-folge.ts';
 import { PROBEN_KULISSEN, type ProbenDisziplin } from './daten/minispiele.ts';
 import { AUSFLUG_SZENEN } from './daten/schatzsuchen.ts';
-import { type ProbenAusfuehrung, type ProbenErgebnis, werteProbeAus } from './abenteuer-probe.ts';
+import { type ProbenAusfuehrung, type ProbenErgebnis, probenSperre, werteProbeAus } from './abenteuer-probe.ts';
 import {
   alleErfuellt, fehlendeGegenstaende, fehltText, lageVon, szeneMoeglich, szenenBild, szenenText, voraussetzungErfuellt, wahlErscheint,
 } from './voraussetzungen.ts';
@@ -158,6 +158,11 @@ export interface AusflugWahl {
   /** Fehlende Gegenstände in Worten („Laterne“), leer, wenn nichts fehlt oder etwas anderes fehlt. */
   readonly fehlt: readonly string[];
   /**
+   * Warum der Drache des Ausflugs diese Wahl gerade nicht nehmen kann, sonst `null`: eine körperliche Probe während der
+   * Schonung (ADR 0037) oder eine Probe im Flug, wenn er nicht fliegt (`probenSperre`, Q1). Dann ist `moeglich` falsch.
+   */
+  readonly gesperrt: string | null;
+  /**
    * Probe der Wahl (`ausflugsProbe` liefert die Aufgabe), sonst `null`: Name, und ob sie ein Minispiel einer Disziplin
    * oder „Karte lesen“ ist.
    */
@@ -228,17 +233,17 @@ function szeneAnzeige(stand: Spielstand, d: Drache, def: AusflugSzeneDef, zielId
   const ziel = AUSFLUGSZIELE[zielId as AusflugszielId] ?? AUSFLUGSZIELE[def.ziel];
   const a = stand.ausfluege;
   const lage = lageVon(stand);
-  const geschont = schonungsGrund(stand, d.id) !== null;
+  const schonung = schonungsGrund(stand, d.id);
   return {
     drachenId: d.id, name: d.rufname, ziel: { id: ziel.id, name: ziel.name, reiten: ziel.reiten }, szeneId: def.id, bild: szenenBild(def, a, lage),
     titel: fuelleText(def.titel, d), text: fuelleText(szenenText(def, a, lage), d),
     wahl: def.wahl.flatMap((w: AusflugWahlDef, i): AusflugWahl[] => {
       const offen = wahlOffen(stand, d, w);
-      const koerperProbe = w.probe?.art === 'disziplin';
+      const gesperrt = (w.probe?.art === 'disziplin' ? schonung : null) ?? (w.probe ? probenSperre(d, w.probe) : null);
       return offen.offen && wahlErscheint(w, a, lage)
         ? [{
-          index: i as WahlIndex, text: fuelleText(w.text, d), moeglich: alleErfuellt(w.voraussetzungen, a, lage) && !(geschont && koerperProbe),
-          fehlt: fehlendeGegenstaende(w.voraussetzungen, a), probe: probeAnzeige(w), geoeffnet: offen.vermerk,
+          index: i as WahlIndex, text: fuelleText(w.text, d), moeglich: alleErfuellt(w.voraussetzungen, a, lage) && gesperrt === null,
+          fehlt: fehlendeGegenstaende(w.voraussetzungen, a), gesperrt, probe: probeAnzeige(w), geoeffnet: offen.vermerk,
         }]
         : [];
     }),
@@ -293,11 +298,8 @@ export function pruefeAusflugswahl(stand: Spielstand, wahl: number, ausfuehrung?
   if (!szene) return 'Gerade ist kein Ausflug unterwegs.';
   const w = szene.wahl.find((x) => x.index === wahl);
   if (!w) return 'Bitte eine der Möglichkeiten wählen.';
-  // Körperliche Ausflugs-Proben (Rennen, Kampf, Zielschießen) sind während einer Schonung gesperrt (ADR 0037).
-  if (w.probe && w.probe.art !== 'karte') {
-    const schonung = schonungsGrund(stand, szene.drachenId);
-    if (schonung) return schonung;
-  }
+  // Schonung (ADR 0037) und Flugproben ohne Flug (Q1) sperren eine Wahl mit eigenem Grund (`szeneAnzeige`).
+  if (w.gesperrt) return w.gesperrt;
   if (!w.moeglich) return fehltText(w.fehlt);
   // „Allein“ heißt: ohne Minispiel; das geht bei jeder Wahl. Ein gespieltes Ergebnis nur bei einer Probe.
   if (ausfuehrung !== undefined && ausfuehrung !== 'allein' && !w.probe) return ABENTEUER_TEXTE.probeFehlt;

@@ -647,9 +647,10 @@ export type SchiessProbenWertung =
 export type ProbenAufgabeDef =
   | {
     readonly disziplin: 'rennen'; readonly strecke: Streckenprofil; readonly dauer: number;
-    /** Wer wie läuft: `nachDrache` – Flieger fliegen, die anderen laufen (`rennklasseVon`); eine Rennklasse gilt für alle
-     *  Drachen (die Glocke trägt jeder zu Fuß durch die Nebelschlucht, P1). */
-    readonly rennklasse: Rennklasse | 'nachDrache';
+    /** Rennklasse der Probe, gleich für jeden Drachen: Im Flug (`RENNKLASSEN[k].flugfaehig`) geht sie nur mit einem
+     *  Drachen, der fliegen kann (`probenSperre`, Q1, Auftraggeber 2026-12-08); am Boden läuft jeder, auch ein Flieger
+     *  (die Glocke trägt jeder zu Fuß durch die Nebelschlucht, P1). */
+    readonly rennklasse: Rennklasse;
     /** Zuschlag auf die Führungsgüte des Bezugslaufs, der die Schwelle setzt (`P_SAUBER` + Zuschlag), wie beim
      *  Zielschießen (P7). Unter `ASSISTENZ_P − P_SAUBER` bleiben, sonst scheitert ein gleich starker Drache allein immer. */
     readonly schwellenZuschlag: number;
@@ -669,7 +670,7 @@ export type ProbenDisziplin = ProbenAufgabeDef['disziplin'];
 
 /**
  * Kulissen der Proben (vorläufig, abzunehmen): eine Schlucht durchfliegen (die ersten Sekunden des Bergpasses, rund die
- * Hälfte des Sprints; wer nicht fliegt, läuft; dieselbe Aufgabe in der Klamm, der Kristallspalte und der Windscharte,
+ * Hälfte des Sprints; nur mit einem Drachen, der fliegt, Q1; dieselbe Aufgabe in der Klamm, der Kristallspalte und der Windscharte,
  * je Ort eine eigene Kulisse, P2), mit der Glocke zu Fuß durch die Nebelschlucht (Bodenrennen für jeden
  * Drachen auf der Langstrecke: Ausdauer und Stärke tragen die Glocke, P1), über die Brandung (Sprint). Renn-Proben haben
  * keine Tore (P1, Muster ADR 0044): Es zählt, ob der Drache in der Zeit durchkommt. Dornenranken hoch am Torbogen
@@ -679,8 +680,8 @@ export type ProbenDisziplin = ProbenAufgabeDef['disziplin'];
  * zu 85 %) und am Steinkreis gegen
  * einen wilden Wyvern bzw. in der Gruft gegen Grauschwinge bestehen (K.-o.-Kampfprobe, ADR 0032, ADR 0036).
  */
-/** Eine Schlucht durchfliegen bzw. durchlaufen: dieselbe Aufgabe an mehreren Orten, je Ort mit eigener Kulisse (P2). */
-const SCHLUCHT_AUFGABE = { disziplin: 'rennen', strecke: 'bergpass', dauer: 14, rennklasse: 'nachDrache', schwellenZuschlag: 0.19 } as const satisfies ProbenAufgabeDef;
+/** Eine Schlucht durchfliegen: dieselbe Aufgabe an mehreren Orten, je Ort mit eigener Kulisse (P2). */
+const SCHLUCHT_AUFGABE = { disziplin: 'rennen', strecke: 'bergpass', dauer: 14, rennklasse: 'flug', schwellenZuschlag: 0.19 } as const satisfies ProbenAufgabeDef;
 
 /** Dornenranken wegbrennen: dieselbe Aufgabe vor dem Torbogen im Burgkeller und vor der Stammhöhlung der alten Eiche (P3). */
 const RANKEN_AUFGABE = {
@@ -688,7 +689,7 @@ const RANKEN_AUFGABE = {
 } as const satisfies ProbenAufgabeDef;
 
 /** Kurzer Flug übers Wasser: Brandung (Netzdieb) und Hafenausfahrt von Salzhafen (Drachenpost). */
-const BRANDUNG_AUFGABE = { disziplin: 'rennen', strecke: 'sprint', dauer: 12, rennklasse: 'nachDrache', schwellenZuschlag: 0.18 } as const satisfies ProbenAufgabeDef;
+const BRANDUNG_AUFGABE = { disziplin: 'rennen', strecke: 'sprint', dauer: 12, rennklasse: 'flug', schwellenZuschlag: 0.18 } as const satisfies ProbenAufgabeDef;
 
 export const PROBEN_KULISSEN = {
   schlucht: { name: 'Durch die Schlucht', aufgabe: SCHLUCHT_AUFGABE, versuchsErleichterung: true },

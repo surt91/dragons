@@ -160,8 +160,11 @@ function besondereTageNutzen(s0: Spielstand, z: Zaehler, zufall: ReturnType<type
     const moeglich = ausflugsziele(s, gast.id).filter((x) => x.grund === null);
     const ziel = moeglich.find((x) => x.reiten) ?? moeglich[zufall.ganzzahl(0, moeglich.length - 1)]!;
     if (pruefeAusflug(s, gast.id, ziel.id) !== null) break;
-    s = beginneAusflug(s, gast.id, ziel.id).stand;
-    s = waehleImAusflug(s, zufall.chance(0.5) ? 0 : 1).stand;
+    const aufbruch = beginneAusflug(s, gast.id, ziel.id);
+    // Nur offene Wahlen (fehlende Gegenstände, Schonung, Flugprobe ohne Flieger sperren, Q1).
+    const offen = aufbruch.szene.wahl.filter((w) => w.moeglich);
+    const wahl = offen[zufall.chance(0.5) ? 0 : 1] ?? offen[0];
+    s = wahl ? waehleImAusflug(aufbruch.stand, wahl.index).stand : aufbruch.stand;
     zaehle(ziel.reiten ? 'ausflug (geritten)' : 'ausflug');
   }
   return s;

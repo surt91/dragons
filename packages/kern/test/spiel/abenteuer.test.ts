@@ -15,9 +15,9 @@ import {
 import type { AusflugErgebnisDef, AusflugSzeneDef } from '../../src/spiel/daten/ausfluege.ts';
 import { vermerkeSzene } from '../../src/spiel/ausflug.ts';
 import { kurzeStrecke } from '../../src/spiel/abenteuer-probe.ts';
-import { ASSISTENZ_P, PROBEN_KULISSEN, P_SAUBER, RENNKLASSEN, type Rennklasse, type Rennwerte, alsLeistung, pAusErgebnis, rennlauf, rennwert } from '../../src/index.ts';
+import { ASSISTENZ_P, PROBEN_KULISSEN, P_SAUBER, RENNKLASSEN, type Rennwerte, alsLeistung, pAusErgebnis, rennlauf, rennwert } from '../../src/index.ts';
 import { alleErfuellt } from '../../src/spiel/voraussetzungen.ts';
-import { fuelleText } from '../../src/spiel/grundlagen.ts';
+import { fuelleText, kannFliegen, phaenotypVon } from '../../src/spiel/grundlagen.ts';
 import { aendereDrache, fuegeTierHinzu, leeresGestuet, reich } from './hilfen.ts';
 
 const { erzeugeSchatzkarte, kandidaten, kartenAufgabe, moeglicheStellen, trifft, grabeAllein, starteGrabung, bewegeZeiger, zeigeAuf, notiere, grabe, pruefeGrabung, hinweisText } = kartelesen;
@@ -629,10 +629,48 @@ describe('Proben in Szenen', () => {
       expect(p).toMatchObject({ kulisse: 'nebelschlucht', strecke: { rennklasse: 'boden', tore: [], schrittmacher: 'ohne' } });
       expect(p.strecke.brocken.length).toBeGreaterThan(0);
     }
-    // Die Schlucht-Probe richtet sich weiter nach dem Drachen: Ein Flieger fliegt.
+    // Die Schlucht-Probe geht im Flug (Q1).
     const w = fuegeTierHinzu(reich(leeresGestuet(2)), { art: 'wyvern', geschlecht: 'weiblich', entwicklung: 1 });
     const q = ausflugsProbe(inSzene(w.stand, w.id, 'krone-klamm'), 0)!;
     expect(q).toMatchObject({ kulisse: 'schlucht', strecke: { rennklasse: 'flug', tore: [] } });
+  });
+
+  it('Flugproben nur mit einem Drachen, der fliegt (Q1): gesperrt mit Grund, jede Szene hat eine Wahl ohne Flug', () => {
+    const imFlug = (w: AusflugSzeneDef['wahl'][number]): boolean => {
+      if (w.probe?.art !== 'disziplin') return false;
+      const a = PROBEN_KULISSEN[w.probe.kulisse].aufgabe;
+      return a.disziplin === 'rennen' && RENNKLASSEN[a.rennklasse].flugfaehig;
+    };
+    // Alle Abenteuerketten und Schatzsuchen: Klamm, Kristallspalte, Windscharte, Brandung, Hafenausfahrt.
+    const szenen = AUSFLUG_SZENEN.filter((x) => x.wahl.some(imFlug));
+    expect(new Set(szenen.flatMap((x) => x.wahl.filter(imFlug).map((w) => w.probe?.art === 'disziplin' && w.probe.kulisse))))
+      .toEqual(new Set(['schlucht', 'kristallspalte', 'windscharte', 'brandung', 'hafenausfahrt']));
+    const laeufer = fuegeTierHinzu(reich(leeresGestuet(3)), { art: 'lindwurm', geschlecht: 'weiblich', entwicklung: 1, aenderung: { bindung: 60, rufname: 'Kiesel' } });
+    const flieger = fuegeTierHinzu(laeufer.stand, { art: 'wyvern', geschlecht: 'weiblich', entwicklung: 1, aenderung: { bindung: 60, rufname: 'Böe' } });
+    expect(kannFliegen(phaenotypVon(flieger.stand.drachen[laeufer.id]!).aussehen)).toBe(false);
+    expect(kannFliegen(phaenotypVon(flieger.stand.drachen[flieger.id]!).aussehen)).toBe(true);
+    for (const sz of szenen) {
+      // Die Kette wartet ohne Flieger: Eine andere Wahl ohne Flug steht jedem Drachen offen (ohne Wesen, Wert, Gegenstand).
+      const andere = sz.wahl.findIndex((w) => !imFlug(w) && !w.oeffnetDurch && !w.voraussetzungen);
+      expect(andere, sz.id).toBeGreaterThanOrEqual(0);
+      const s = inSzene(flieger.stand, laeufer.id, sz.id);
+      const szene = laufenderAusflug(s)!;
+      expect(pruefeAusflugswahl(s, andere), sz.id).toBeNull();
+      const f = inSzene(flieger.stand, flieger.id, sz.id);
+      sz.wahl.forEach((w, i) => {
+        if (!imFlug(w)) return;
+        const gesperrt = szene.wahl.find((x) => x.index === i)!;
+        expect(gesperrt, sz.id).toMatchObject({ moeglich: false, gesperrt: 'Kiesel kann nicht fliegen, und diese Probe geht nur im Flug.' });
+        expect(pruefeAusflugswahl(s, i)).toBe(gesperrt.gesperrt);
+        expect(() => waehleImAusflug(s, i, 'allein'), sz.id).toThrow(/kann nicht fliegen/);
+        // Mit einem Flieger bleibt das Abenteuer lösbar: Die Flugwahl ist offen und die Probe geht im Flug.
+        expect(laufenderAusflug(f)!.wahl.find((x) => x.index === i)!.gesperrt, sz.id).toBeNull();
+        expect(ausflugsProbe(f, i), sz.id).toMatchObject({ strecke: { rennklasse: 'flug' } });
+      });
+    }
+    // Am Boden läuft jeder, auch ein Flieger (Nebelschlucht, P1).
+    expect(laufenderAusflug(inSzene(flieger.stand, flieger.id, 'glocke-schlucht'))!.wahl[0]!.gesperrt).toBeNull();
+    expect(laufenderAusflug(inSzene(flieger.stand, laeufer.id, 'glocke-schlucht'))!.wahl[0]!.gesperrt).toBeNull();
   });
 
   it('Renn-Proben mit Schwellen-Zuschlag (P7): „mittel“ besteht meist, ein gleich starker Drache allein noch', () => {
@@ -642,8 +680,8 @@ describe('Proben in Szenen', () => {
       const def = k.aufgabe;
       if (def.disziplin !== 'rennen') continue;
       expect(P_SAUBER + def.schwellenZuschlag, kulisse).toBeLessThan(ASSISTENZ_P);
-      const klassen: readonly Rennklasse[] = def.rennklasse === 'nachDrache' ? ['flug', 'boden'] : [def.rennklasse];
-      for (const rennklasse of klassen) for (const sw of [36, 40]) {
+      const rennklasse = def.rennklasse;
+      for (const sw of [36, 40]) {
         const ref: Rennwerte = { geschwindigkeit: sw, wendigkeit: sw, ausdauer: sw, staerke: sw, panzerung: sw, masse: RENNKLASSEN[rennklasse].masseSchwelle };
         const fw = rennlauf.fahrwerte(ref, rennwert(ref, def.strecke, rennklasse), rennklasse);
         let bestanden = 0;

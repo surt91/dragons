@@ -260,6 +260,8 @@ export const ABENTEUER_TEXTE = {
   probeZaehltPunkte: 'In dieser Probe zählen die Punkte.',
   probeZaehltZiele: 'In dieser Probe zählt, wie viele Ziele gefallen sind.',
   karteLesen: 'Karte lesen',
+  /** Sperrgrund einer Probe im Flug, wenn der Drache des Ausflugs nicht fliegen kann (Q1). */
+  fliegtNicht: '{name} kann nicht fliegen, und diese Probe geht nur im Flug.',
   neuesGeruecht: 'Neues Gerücht im Abenteuerbuch',
   /** Neues Gerücht, dem man gleich nachgehen kann (sonst folgt auf `neuesGeruecht` der Grund, Spieltest 10, Nr. 18). */
   neuesGeruechtSpur: 'Neues Gerücht im Abenteuerbuch – ihr könnt ihm nachgehen',

@@ -36,7 +36,7 @@ import {
 } from './daten/schatzsuchen.ts';
 import { ASSISTENZ_P, RENNKLASSEN, type Rennwerte, type Zielwerte } from './daten/wettbewerb.ts';
 import type { Veranstaltung } from './festtage.ts';
-import { begrenzteMap, phaenotypVon, rennklasseVon } from './grundlagen.ts';
+import { begrenzteMap, fuelleText, kannFliegen, phaenotypVon } from './grundlagen.ts';
 import { P_SAUBER } from './minispiele/fuehrung.ts';
 import {
   type KartenAufgabe, type Lage, type Schatzkarte, erzeugeSchatzkarte, grabeAllein, kartenAufgabe, pruefeGrabung, spuernase, trifft,
@@ -183,23 +183,37 @@ export function probenSchwierigkeit(schwierigkeit: number, versuch: number, erla
 }
 
 /** Veranstaltung ohne Wettbewerb, auf der die Probe rechnet (für Basiswert, Wind und Ziele). */
-function probenVeranstaltung(stand: Spielstand, d: Drache, kennung: string, def: ProbenAufgabeDef): Veranstaltung {
+function probenVeranstaltung(stand: Spielstand, kennung: string, def: ProbenAufgabeDef): Veranstaltung {
   const basis = {
     woche: stand.woche, name: 'Probe', liga: 'dorf' as const, modus: 'feld' as const, startgebuehr: 0, preisgeld: [], rufMindestens: 0,
     festtag: kennung, meisterschaft: false,
   };
   switch (def.disziplin) {
     case 'rennen':
-      return { ...basis, id: `${kennung}-rennen`, disziplin: 'rennen', strecke: def.strecke, rennklasse: probenRennklasse(d, def) };
+      return { ...basis, id: `${kennung}-rennen`, disziplin: 'rennen', strecke: def.strecke, rennklasse: def.rennklasse };
     case 'zielschiessen': return { ...basis, id: `${kennung}-zielschiessen`, disziplin: 'zielschiessen', zielbahn: def.zielbahn };
     case 'kampf': return { ...basis, id: `${kennung}-kampf`, disziplin: 'kampf' };
     default: return def satisfies never;
   }
 }
 
-/** Rennklasse einer Renn-Probe: fest aus der Aufgabe oder (`nachDrache`) nach der Flugfähigkeit des Drachen. */
-function probenRennklasse(d: Drache, def: Extract<ProbenAufgabeDef, { disziplin: 'rennen' }>): Rennklasse {
-  return def.rennklasse === 'nachDrache' ? rennklasseVon(phaenotypVon(d)) : def.rennklasse;
+/**
+ * Warum dieser Drache die Probe nicht antreten kann, sonst `null`: Eine Probe im Flug geht nur mit einem Drachen, der
+ * fliegt (Q1, Auftraggeber 2026-12-08). Die Szene zeigt die Wahl dann gesperrt mit diesem Grund (`szeneAnzeige`).
+ */
+export function probenSperre(d: Drache, p: AusflugProbeDef): string | null {
+  switch (p.art) {
+    case 'karte': return null;
+    case 'disziplin': {
+      const a = PROBEN_KULISSEN[p.kulisse].aufgabe;
+      switch (a.disziplin) {
+        case 'rennen': return RENNKLASSEN[a.rennklasse].flugfaehig && !kannFliegen(phaenotypVon(d).aussehen) ? fuelleText(ABENTEUER_TEXTE.fliegtNicht, d) : null;
+        case 'zielschiessen': case 'kampf': return null;
+        default: return a satisfies never;
+      }
+    }
+    default: return p satisfies never;
+  }
 }
 
 /**
@@ -263,7 +277,7 @@ function disziplinProbe(stand: Spielstand, lage: ProbenLage, p: Extract<AusflugP
   const def: ProbenAufgabeDef = kulisseDef.aufgabe;
   const kennung = `probe-${szene.id}-${versuch}`;
   const seed = aufgabenSeed(stand.zufall.seed, kennung);
-  const v = probenVeranstaltung(stand, d, kennung, def);
+  const v = probenVeranstaltung(stand, kennung, def);
   const basis = basiswert(d, v, stand.woche);
   const o = verschiebung(korridorEinfluesse(stand, d, v));
   const schwierigkeit = probenSchwierigkeit(gegner.schwierigkeit, versuch, kulisseDef.versuchsErleichterung);

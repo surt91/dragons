@@ -63,11 +63,13 @@ export const KOPF_SCHNITT = {
   },
   // Der Lindwurm trägt links einen breiten Hals mit großen Schuppen: Schnitt am Hinterhaupt, wo die Hautfalten des
   // Kopfes beginnen (dort hat der Kopf eine eigene Kante; weiter links stünden gemalte Halsschuppen auf dem Hals).
+  // Der Hinterkopf ist an der Schnittlinie samt Kehle fast 0,7 Bildhöhen hoch (v ≈ 0,02–0,69); mit kleinerer Halshöhe
+  // lief der breite Hals hinter der Brust zu einem dünnen Stiel unter dem Kopf zusammen.
   'kopf-wurm': {
     linie: [[0.33, 0], [0.355, 0.12], [0.375, 0.25], [0.385, 0.38], [0.385, 0.5], [0.39, 0.58], [0.41, 0.665], [0.45, 0.685], [0.52, 0.67], [0.6, 0.67]],
     anker: [0.2194, 0.3854],
     halsBis: 0.48,
-    halsHoehe: 0.42,
+    halsHoehe: 0.68,
   },
   // Unter der Mähne; die Haarsträhnen über dem Schnitt bleiben, die gemalte Bartsträhne unter dem Kinn fällt weg. Der
   // Hals kommt in der Mitte der Mähne an (Schädel v ≈ 0,27–0,55), sonst steht er oben als Keil über der Mähne heraus;

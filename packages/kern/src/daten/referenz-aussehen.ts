@@ -68,7 +68,7 @@ export const REFERENZ_AUSSEHEN: Record<ArtId, Aussehen> = {
     rumpfLaenge: 125, rumpfDicke: 30, rumpfNeigung: 4, rumpfWoelbung: 0, rumpfWelle: 0, rumpfFrequenz: 1.0,
     beinHoehe: 40, beinDicke: 1.4,
     halsLaenge: 66, halsDicke: 25, halsWinkel: 46, halsS: 22,
-    kopfLaenge: 78, kopfHoehe: 46, schnauze: 0.78, kopfWinkel: -6, kopfTyp: 'wurm',
+    kopfLaenge: 88, kopfHoehe: 52, schnauze: 0.78, kopfWinkel: -6, kopfTyp: 'wurm',
     schwanzLaenge: 430, schwanzDicke: 27, schwanzSenkung: 58, schwanzFrequenz: 2.4, schwanzPhase: 0.7, schwanzRollung: 0.5,
     hornTyp: 'stummel', hornLaenge: 18, hornBreite: 13, hornKruemmung: 0.2,
     kamm: 0, wangenStacheln: 0, zaehne: false, barthaare: 0,

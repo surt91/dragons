@@ -43,3 +43,8 @@ Grenzen des Prototyps: Bei sehr starker Beugung (Lindwurm-Hals) zeigen sich fein
 **B**, beginnend mit dem Leib: größter sichtbarer Gewinn bei kleinstem Eingriff, denn alle Bewegungsdaten bleiben, und der Stil (gemalte Teile, Papierschatten) ändert sich nicht – der Drache verliert nur die Nähte, die ADR 0015 ohnehin verbergen will. A nur punktuell, wo Papier sichtbar bleiben darf (Flügelansatz). C nach B neu bewerten, D nicht verfolgen.
 
 Nächster Schritt bei Zustimmung: Taskliste „Leibhaut“ mit (1) Haut als Dreiecksstreifen mit zwei Gewichten je Ecke in `zeichneFigur`, Kamm, Bänder und Kampfzeichen an der Hautlage ausrichten, Eigenschaftstests (Gewichte summieren zu 1, benachbarte Scheiben stoßen ohne Lücke an); Abnahme mit Bogen aller Arten liegend und im Kampf. (2) Kopf mit Halsstumpf an der Haut. (3) Beine mit Knie-Gewichten. (4) Leistungsprobe im Rennen mit acht Startern in Firefox. Danach ADR-Nachtrag zu 0015 (Punkt 4: Leib als verformte Haut) und Entscheidung über C.
+
+## Probe D (2026-12-08)
+
+Auf Wunsch des Auftraggebers wurde D für einen Drachen prototypisch umgesetzt (Zweig `worktree-agent-a90e46046fad2f78d`, `demo/live.html`, nicht zusammengeführt). Ergebnis: Beim Posenwechsel springt die Figur, weil `bauen` nur feste Posen kennt (Schwanzende bis 214 px). Ein Drache kostet 2,3 ms je Bild auf der GPU, acht Renner 18–19 ms (GPU), 71–75 ms (gedrosselte CPU), 118 ms (Software-Grafik). Texturen rund 101 MB statt 8,5 MB; ein Kontextverlust friert die Figur 0,5–0,7 s ein. Aufwand realistisch 25–40 Agenten-Tage. Verworfen; höchstens als Zusatz für Nahaufnahmen denkbar. Entscheidung: B mit Option auf C ([Taskliste](../taskliste-leibhaut.md)).
+

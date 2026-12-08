@@ -32,7 +32,7 @@ WURZEL = Path(__file__).resolve().parents[2]
 EINGANG = WURZEL / "input"
 ROH = WURZEL / "werkzeuge" / "teile" / "roh" / "skelett"
 # Gewählte Rohbilder von skelett_erzeugen.py (Q8, Vergleich mit dem Skelett der Wächterhalle, 2026-12-08)
-GEWAEHLT = {"koerper": "s1", "kopf": "s1"}
+GEWAEHLT = {"koerper": "s1", "kopf": "s1", "knochen": "s2"}
 ZIEL = WURZEL / "packages" / "darstellung" / "assets" / "teile-skelett"
 WEBP_OPTIONEN = dict(lossless=True, quality=100, method=6, exact=True)
 
@@ -270,6 +270,28 @@ def baue_glied() -> np.ndarray:
     return normieren(rgba)
 
 
+def baue_knochen() -> np.ndarray:
+    """PROTOTYP (Variantenvergleich Skelett-Beine): ein waagrechter Röhrenknochen mit Gelenkköpfen an beiden Enden
+    (1024 breit, Höhe nach Seitenverhältnis), aus dem Rohbild von skelett_erzeugen.py mit Grün-Key, knapp beschnitten.
+    Das Spiel spannt ihn je Beinabschnitt zwischen zwei Gelenke (`plan-teile.ts`, BEIN_PROBE „bild“)."""
+    stamm = f"knochen-{GEWAEHLT['knochen']}"
+    roh = Image.open(ROH / f"{stamm}.png")
+    a = fs.alpha(roh.size, ROH / f"{stamm}-key.png", "gruen", "klein")
+    g = np.asarray(roh.convert("L"), dtype=np.float32)
+    zeilen = np.where(a.max(axis=1) > 0.05)[0]
+    spalten = np.where(a.max(axis=0) > 0.05)[0]
+    rand = 4
+    y0, y1 = max(0, zeilen.min() - rand), min(g.shape[0], zeilen.max() + 1 + rand)
+    x0, x1 = max(0, spalten.min() - rand), min(g.shape[1], spalten.max() + 1 + rand)
+    breite = 1024
+    hoehe = round((y1 - y0) * breite / (x1 - x0))
+    teile = [Image.fromarray(np.clip(arr[y0:y1, x0:x1], 0, 255).astype(np.uint8), "L").resize((breite, hoehe), Image.LANCZOS)
+             for arr in (g, a * 255.0)]
+    grau, alpha = (np.asarray(t, dtype=np.float32) for t in teile)
+    print(f"skelett-knochen: {breite} x {hoehe}, Seitenverhältnis {breite / hoehe:.2f}")
+    return ausbluten(normieren(als_rgba(grau, alpha)))
+
+
 def kontrollbild(name: str, rgba: np.ndarray, ordner: Path) -> None:
     bild = Image.fromarray(np.clip(np.round(rgba), 0, 255).astype(np.uint8), "RGBA")
     hg = Image.new("RGBA", bild.size, (110, 155, 130, 255))
@@ -290,6 +312,7 @@ def main() -> None:
         "skelett-kopf": baue_kopf(),
         "skelett-koerper": baue_koerper(),
         "skelett-glied": baue_glied(),
+        "skelett-knochen": baue_knochen(),
     }
     quellen: dict[str, str] = {}
     for stamm, rgba in teile.items():

@@ -3,6 +3,7 @@
   "quellen": {
     "skelett-kopf.webp": "e02c102b5f0bac9f374fd299c2fa859208da58ddadfdbe5e64d316f873c3ccc1",
     "skelett-koerper.webp": "744b9b9816e3b26b503b9079dd7c2c21f133462baa0244c963d633e4a6479e36",
-    "skelett-glied.webp": "33f6e39bb161ec63fba12eaf9cb98c7495f79c5929f679838ae4e6becad0cc0b"
+    "skelett-glied.webp": "33f6e39bb161ec63fba12eaf9cb98c7495f79c5929f679838ae4e6becad0cc0b",
+    "skelett-knochen.webp": "d7ef45899d5658cff6976036ec2ce6452bccf9782e37b06b6fad0767d3ec4625"
   }
 }

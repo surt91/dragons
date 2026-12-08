@@ -2,17 +2,16 @@
 
 Zuerst lesen, wenn eine Sitzung neu einsteigt. Kurz halten nach den Regeln für Arbeitsdokumente in [AGENTS.md](../AGENTS.md#aufbau).
 
-Stand: 2026-12-07. Kern-1.0, Phase 6, die Notizen 10, Block J und die Taskliste Abnahme 1.0 (Blöcke F–K) sind auf `main`. Seit E1 (ADR 0038) laden Spielstände von vor dem 2026-12-04 nicht mehr; bis 1.0 können Formänderungen Stände erneut ungültig machen.
+Stand: 2026-12-08. Kern-1.0, Phase 6, die Notizen 10, Block J und die Taskliste Abnahme 1.0 (Blöcke F–K) sind auf `main`. Seit E1 (ADR 0038) laden Spielstände von vor dem 2026-12-04 nicht mehr; bis 1.0 können Formänderungen Stände erneut ungültig machen.
 
 ## Gerade in Arbeit
 
-- Taskliste Proben-Feinschliff, nacheinander (Q1 → Q2 → Q7 → Q4 → Q5/Q6 → Q3 → Q8-Bogen), je Task ein Unteragent auf `main`. Q1, Q2, Q7, Q4 erledigt. Q5, Q6, Q3 erledigt. Q8 erledigt. Jetzt: **Q9** (Brandung-Strand, Nebelschlucht-Ausgang und -Torbogen; `rennen/ebenen.ts`, `werkzeuge/raeume/boden_parallax.py`), danach Abschlussprüfung und Push.
+- *(nichts)*
 
 ## Hier weitermachen
 
-1. **[Taskliste Feinschliff der Proben-Strecken](taskliste-proben-feinschliff.md)** (Q1–Q8, Abnahme 2026-12-08); offene Fragen sind entschieden, bei Q8 zuerst den Vergleichsbogen vorlegen.
-2. **Abnahme vor 1.0:** Punkte „zur Abnahme“ in den [Beobachtungen](beobachtungen/README.md) (u. a. Proben-Strecken und -Kulissen, Renn-Proben-Schwelle P7, Kampf-Breite, Kontaktbögen) und die Liste [Abnahme im Devserver](abnahme-1-0-devserver.md); Titelvorschläge in [Titelideen](titelideen.md).
-3. **Abschluss:** Befunde umsetzen, Spieltitel & Veröffentlichung klären, danach der **Firefox-Prüflauf** (`./werkzeuge/abschluss.sh --firefox`).
+1. **Abnahme vor 1.0:** Punkte „zur Abnahme“ in den [Beobachtungen](beobachtungen/README.md) (u. a. Proben-Strecken nach dem Feinschliff Q1–Q9, Grauschwinge im Kampf, Renn-Proben-Schwelle P7, Kampf-Breite, Kontaktbögen) und die Liste [Abnahme im Devserver](abnahme-1-0-devserver.md); Titelvorschläge in [Titelideen](titelideen.md).
+2. **Abschluss:** Befunde umsetzen, Spieltitel & Veröffentlichung klären, danach der **Firefox-Prüflauf** (`./werkzeuge/abschluss.sh --firefox`).
 
 ## Liegt beim Auftraggeber
 

@@ -55,12 +55,17 @@ const FAELLE: Fall[] = [
   { name: 'Wyvern liegend', aussehen: R.wyvern, pose: 'liegend', skelett: false },
   { name: 'Himmelsdrache liegend', aussehen: R.himmelsdrache, pose: 'liegend', skelett: false },
   { name: 'Grauschwinge liegend', aussehen: GRAUSCHWINGE, pose: 'liegend', skelett: true },
+  { name: 'Funkendrache stehend', aussehen: R.funkendrache, pose: 'stehend', skelett: false },
+  { name: 'Funkendrache Kampf', aussehen: R.funkendrache, pose: 'kampf', skelett: false },
+  { name: 'Glutdrache stehend, Horn kurz', aussehen: { ...R.glutdrache, hornLaenge: 22, hornBreite: 6 }, pose: 'stehend', skelett: false },
+  { name: 'Glutdrache stehend, Horn lang', aussehen: { ...R.glutdrache, hornLaenge: 80, hornBreite: 14 }, pose: 'stehend', skelett: false },
+  { name: 'Funkendrache stehend, Horn lang', aussehen: { ...R.funkendrache, hornLaenge: 50, hornBreite: 10 }, pose: 'stehend', skelett: false },
 ];
 
 /** `?gross=` vergrößert die ganze Figur (etwa 2,5 für die Lage von Kopf und Schwanz). */
 const GROSS = Number(param.get('gross') ?? 1);
-/** `?dx=` verschiebt den Ausschnitt waagrecht (Welt-Einheiten, + = nach rechts), `?zoom=` ändert seinen Maßstab. */
-const DX = Number(param.get('dx') ?? 5), ZOOM = Number(param.get('zoom') ?? 3.2);
+/** `?dx=`/`?dy=` verschieben den Ausschnitt (Welt-Einheiten, + = nach rechts/oben), `?zoom=` ändert seinen Maßstab. */
+const DX = Number(param.get('dx') ?? 5), DY = Number(param.get('dy') ?? 4), ZOOM = Number(param.get('zoom') ?? 3.2);
 const ZOOM_B = 340, ZOOM_H = 250, KLEIN_B = 300 * GROSS, KLEIN_H = 140 * GROSS;
 
 /** Ganze Figur klein und Ausschnitt am Halsansatz (gemeinsamer Maßstab je Fall über alle Varianten). */
@@ -68,7 +73,7 @@ function statisch(r: DrachenRenderer, f: Fall, pose: Pose): HTMLCanvasElement[] 
   const geo = bauen(f.aussehen, { pose });
   const basis = geo.kopf.basis;
   const zoom = r.zeichne(f.aussehen, {
-    pose, skelett: f.skelett, breite: ZOOM_B * D, hoehe: ZOOM_H * D, massstab: ZOOM * D, mitte: [basis[0] + DX, basis[1] + 4],
+    pose, skelett: f.skelett, breite: ZOOM_B * D, hoehe: ZOOM_H * D, massstab: ZOOM * D, mitte: [basis[0] + DX, basis[1] + DY],
     hintergrund: '#efe6d2', bodenschatten: false,
   });
   const klein = r.zeichne(f.aussehen, { pose, skelett: f.skelett, breite: KLEIN_B * D, hoehe: KLEIN_H * D, rand: 6 * D, hintergrund: '#efe6d2' });

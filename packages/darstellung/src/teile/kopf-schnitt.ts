@@ -34,6 +34,12 @@ export interface KopfSchnitt {
    * Schnittlinie. Der Hals verjüngt sich zum Kopf hin darauf, sonst steht er oben und unten über den Kopf hinaus.
    */
   halsHoehe: number;
+  /**
+   * Wann der Schnitt gilt: `'hals-von-hinten'` nur, wenn der Hals von hinten kommt (sonst führt der Hals den gemalten
+   * Halsstumpf weiter); `'immer'` in jeder Pose, weil das Bild keinen Halsstumpf hat, an den der Hals anschließen
+   * dürfte (Schädel der Grauschwinge: Die gemalten Halswirbel hätten keinen Kontakt zur gezeichneten Wirbelkette).
+   */
+  gilt: 'hals-von-hinten' | 'immer';
 }
 
 export const KOPF_SCHNITT = {
@@ -48,12 +54,14 @@ export const KOPF_SCHNITT = {
     anker: [0.42, 0.3968],
     halsBis: 0.546,
     halsHoehe: 0.5,
+    gilt: 'hals-von-hinten',
   },
   'kopf-schlank': {
     linie: [[0, 0.52], [0.1, 0.55], [0.2, 0.62], [0.28, 0.665], [0.34, 0.69], [0.4, 0.7], [0.5, 0.7]],
     anker: [0.2105, 0.4956],
     halsBis: 0.324,
     halsHoehe: 0.38,
+    gilt: 'hals-von-hinten',
   },
   // Um die nach unten zeigende Spitze der Ohrflosse herum (≈ 0,08/0,72), unter dem untersten Wangenstachel
   // (bis v ≈ 0,645) durch, dann die Kieferlinie zur Kehle.
@@ -62,6 +70,7 @@ export const KOPF_SCHNITT = {
     anker: [0.3248, 0.4193],
     halsBis: 0.53,
     halsHoehe: 0.4,
+    gilt: 'hals-von-hinten',
   },
   // Der Lindwurm trägt links einen breiten Hals mit großen Schuppen: Schnitt am Hinterhaupt, wo die Hautfalten des
   // Kopfes beginnen (dort hat der Kopf eine eigene Kante; weiter links stünden gemalte Halsschuppen auf dem Hals).
@@ -73,6 +82,7 @@ export const KOPF_SCHNITT = {
     anker: [0.38, 0.4],
     halsBis: 0.5,
     halsHoehe: 0.68,
+    gilt: 'hals-von-hinten',
   },
   // Unter der Mähne; die Haarsträhnen über dem Schnitt bleiben, die gemalte Bartsträhne unter dem Kinn fällt weg. Der
   // Hals kommt in der Mitte der Mähne an (Schädel v ≈ 0,27–0,55), sonst steht er oben als Keil über der Mähne heraus;
@@ -82,6 +92,7 @@ export const KOPF_SCHNITT = {
     anker: [0.21, 0.4],
     halsBis: 0.32,
     halsHoehe: 0.3,
+    gilt: 'hals-von-hinten',
   },
 } as const satisfies Record<KopfName, KopfSchnitt>;
 
@@ -97,7 +108,17 @@ export const SKELETT_KOPF_SCHNITT: KopfSchnitt = {
   anker: [0.41, 0.5],
   halsBis: 0.5,
   halsHoehe: 0.3,
+  // Regel des Auftraggebers (2026-12-08): Der Schädel der Grauschwinge hat nie eine eigene Wirbelsäule.
+  gilt: 'immer',
 };
+
+/**
+ * Wie der Hals am Kopf ankommt, wenn das Kopfbild mit dem Schnitt `schnitt` gezeichnet wird: Gilt der Schnitt immer,
+ * kommt der Hals stets von hinten (Kopf geschnitten), auch wo die Pose den Hals von unten bringt.
+ */
+export function wirksamerAnsatz(ansatz: 'unten' | 'hinten', schnitt: KopfSchnitt): 'unten' | 'hinten' {
+  return schnitt.gilt === 'immer' ? 'hinten' : ansatz;
+}
 
 /**
  * Behaltene Fläche als geschlossenes Vieleck: die Linie, vom Endpunkt senkrecht nach unten aus dem Bild, rechts herum

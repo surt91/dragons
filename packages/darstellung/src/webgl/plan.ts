@@ -20,7 +20,7 @@ import { bogenlaengen, punktBeiLaenge } from '../geometrie/kurven.ts';
 import type { Bodenkontakt, Geometrie, Rechteck } from '../geometrie/typen.ts';
 import { type Punkt, drehe, laenge, lerp, mal, minus, normiert, plus, senkrecht, skalar } from '../geometrie/vektor.ts';
 import { type KopfMeta, type KopfName, TEILE, type TeilName, type UV } from '../teile/manifest.ts';
-import { KOPF_SCHNITT, type KopfSchnitt, SKELETT_KOPF_SCHNITT, schnittAbstand, schnittFlaeche } from '../teile/kopf-schnitt.ts';
+import { KOPF_SCHNITT, type KopfSchnitt, SKELETT_KOPF_SCHNITT, schnittAbstand, schnittFlaeche, wirksamerAnsatz } from '../teile/kopf-schnitt.ts';
 import { flankenHoehe, type Material, schuppenFuer } from './material.ts';
 import {
   FALTE_BEFEHL, type KieferLage, type KopfBild, STUECKE, dreheUmPunkt, falteBefehl, kieferLage, kieferMax, kopfStuecke, stueckVonBefehl,
@@ -72,6 +72,11 @@ export interface Zeichenplan {
   tuer: { x: number; von: number; bis: number } | null;
   /** Kiefergelenk des gemalten Kopfes in Ruhelage (Welt); bei Eiern null. */
   kiefer: KieferLage | null;
+  /**
+   * Wie der Hals am gemalten Kopf ankommt: 'hinten' = Kopf am Hinterhaupt geschnitten (ohne gemalten Halsansatz),
+   * 'unten' = der Hals führt den gemalten Halsstumpf weiter. Bei Eiern null.
+   */
+  kopfAnsatz: 'unten' | 'hinten' | null;
 }
 
 /** Optionen des Zeichenplans: Haltung und Phase (siehe `bauen`) oder eine fertige Geometrie. */
@@ -248,7 +253,11 @@ const SKELETT_WIRBEL_Q = [0.39, 0.33] as const;
 /** Name des Brustkorb-Befehls im Skelett: Die Gliederfigur gibt ihn nur den Rumpfteilen mit. */
 export const RIPPEN_BEFEHL = 'koerper-rippen';
 
-function planAus(a: Aussehen, geo: Geometrie, kieferWinkel?: number, skelett = false): Zeichenplan {
+function planAus(a: Aussehen, posenGeo: Geometrie, kieferWinkel?: number, skelett = false): Zeichenplan {
+  const km = kopfMasse(a, skelett);
+  // Ein Kopfbild ohne anschließbaren Halsstumpf (Schädel) wird in jeder Pose geschnitten: Der Hals kommt dann von hinten.
+  const ansatz = wirksamerAnsatz(posenGeo.kopf.ansatz, km.schnitt);
+  const geo = ansatz === posenGeo.kopf.ansatz ? posenGeo : { ...posenGeo, kopf: { ...posenGeo.kopf, ansatz } };
   const st = geo.statur;
   const befehle: Befehl[] = [];
   // Boxtür: alles unter der Türkante (y = 0) wird scharf abgeschnitten
@@ -274,7 +283,6 @@ function planAus(a: Aussehen, geo: Geometrie, kieferWinkel?: number, skelett = f
   const gAspekt = TEILE.glied.breite / TEILE.glied.hoehe;
 
   const K = geo.koerper;
-  const km = kopfMasse(a, skelett);
   const { koerperRO, koerperRU, koerperBogen, koerperLaenge, lamHinten, halsVerjuengt } = koerperRadien(geo, km, st);
 
   const Pk = kMeta.schuppen.v1 - kMeta.schuppen.v0;
@@ -312,7 +320,10 @@ function planAus(a: Aussehen, geo: Geometrie, kieferWinkel?: number, skelett = f
 
   // --- 3. Körperstreifen: Hals, Rumpf und Schwanz in einem Stück
   const koerperNetz = seil(K.mitte, K.norm, koerperRO, koerperRU, { kachel: { aspekt: aspektKoerper }, quer: 6 });
-  if (geo.schwanzWende > 0) {
+  // Skelett: kein Umschlag. Ohne Fleisch verdeckt der Rumpf die Wende nicht; umgeschlagen spränge die Wirbelkette dort
+  // von der einen Seite des (unsichtbaren) Schwanzes auf die andere und setzte nicht mehr am Becken an. So läuft sie
+  // durch die Wende durch, die Dornfortsätze zeigen danach nach außen (unten), wie bei einem in der Ebene gebogenen Schwanz.
+  if (geo.schwanzWende > 0 && !skelett) {
     // um den Körper gelegter Schwanz: Rückenseite wieder nach oben (die Wende liegt verdeckt hinter dem Rumpf)
     const ecken = Math.min(koerperNetz.q.length, geo.schwanzWende * 7);
     for (let i = 0; i < ecken; i++) {
@@ -414,6 +425,7 @@ function planAus(a: Aussehen, geo: Geometrie, kieferWinkel?: number, skelett = f
     kopfTief: kopf.kontur.length > 0 ? Math.min(...kopf.tief.map((p) => p[1])) : null,
     tuer: tuerKante,
     kiefer: kopf.kiefer,
+    kopfAnsatz: geo.kopf.ansatz,
   };
 }
 

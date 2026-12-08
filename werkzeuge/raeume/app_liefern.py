@@ -74,6 +74,8 @@ HINTERGRUENDE: dict[str, tuple[str, float]] = {
     "minispiele/kulisse-probe-laterne": ("minispiele/kulisse-probe-laterne", 1.0),
     # Kulisse der Ranken-Probe an der alten Eiche (P3, 2026-12-08): 1920 × 1080, die Ranken zeichnet die App
     "minispiele/kulisse-probe-eiche": ("minispiele/kulisse-probe-eiche", 1.0),
+    # Kampf-Kulisse der Gruft (P4, 2026-12-08): dämmrig und frostig, 1920 × 1080, Grauschwinge zeichnet die App
+    "minispiele/kulisse-probe-gruft": ("minispiele/kulisse-probe-gruft", 1.0),
 }
 
 # Flicken: Bearbeitung eines Ausschnitts (Export-Ziel, Ausschnitt im Hintergrund x0, y0, x1, y1), die nur innerhalb

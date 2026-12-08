@@ -1273,3 +1273,54 @@ _add("kulisse-probe-eiche-v3", Bild("minispiele/kulisse-probe-eiche", _STIL_KULI
 
 
 # Die Kulissen der Schlucht-Proben je Ort (P2) sind seit P8 Parallax-Strecken in `boden_parallax.py`.
+# Kampf-Kulisse der Gruft für das Finale gegen Grauschwinge (P4, Auftraggeber 2026-12-07): dämmrige, frostige
+# Steinhalle statt der hellen, sonnigen Halle (Nano Banana, v1.0). 16:9, geliefert auf 1920 × 1080. Die Drachen stehen
+# links und rechts auf dem Boden (unteres Fünftel, `BODEN_Y` in `kampf/zeichnen.ts`); Mitte und Boden bleiben ruhig und
+# mittelhell, damit der helle Skelettdrache und dunkle eigene Drachen davor lesbar sind. Keine Knochen, Skelette oder
+# Drachen im Prompt außer verneint (Grauschwinge zeichnet die App), ausdrücklich keine Tiere (Falle in README.md).
+ZIELE["minispiele/kulisse-probe-gruft"] = ("deckend", 1920)
+_GRUFT = (
+    "the inside of an ancient, vaulted stone crypt hall deep under ruins, seen from the front: heavy round pillars and "
+    "low ribbed vaults of grey stone left and right, in the back wall a dim arched passage. The stone is crusted with "
+    "frost: white hoarfrost on the pillars and vault ribs, icicles hanging from the arches, thin rime on the walls. "
+    "A single shaft of cold pale blue light falls from a narrow opening high in the vault down to the middle of the "
+    "floor; on the side walls two old iron lanterns glow with a faint cold blue-white light. The wide floor of large "
+    "worn flagstones is open, flat and completely empty across the whole lower third of the picture, lightly dusted "
+    "with frost. The whole picture is dim and cold, in blue-grey and slate tones with soft deep shadows in the corners, "
+    "but the middle and the floor stay clearly visible in a soft, cool half-light, not black. The hall is empty: no "
+    "people, no animals, no dragons, no skeletons, no bones, no skulls, no statues, no coffins in the middle. "
+    "Absolutely no text, no letters, no numbers.")
+_add("kulisse-probe-gruft-v1", Bild("minispiele/kulisse-probe-gruft", _STIL_KULISSE + _GRUFT[0].upper() + _GRUFT[1:],
+                                    breite=1536, hoehe=864, stil=False, seeds=[1, 2, 3, 4, 5, 6]))
+# v2: v1 gerät fotografisch und fast schwarz (Stil-Satz geht unter „dim“ verloren); Zeichnung und Papier betont, Schatten
+# als blaue Lasur statt Schwarz.
+_GRUFT_ZEICHNUNG = (
+    "the inside of an ancient vaulted stone crypt hall under ruins, drawn as a pen-and-ink illustration in a storybook: "
+    "visible brown and grey ink lines and hatching everywhere, washed with transparent cold watercolour in pale blue, "
+    "blue-grey and slate, the cream paper shimmering through in the lit parts. Heavy round pillars and low ribbed "
+    "vaults left and right, in the back wall an arched passage in soft blue shadow. Frost crusts on the stone: white "
+    "hoarfrost on pillars and vault ribs, small icicles hanging from the arches, rime on the walls. A shaft of pale "
+    "cold blue light falls from a narrow opening high in the vault onto the middle of the floor; on the side pillars "
+    "two old iron lanterns glow faintly blue-white. The wide floor of large worn flagstones is open, flat and empty "
+    "across the whole lower third, dusted with frost. A cold twilight mood, but no black: the shadows are transparent "
+    "blue washes, the middle and the floor stay light enough to read clearly. The hall is empty: no people, no "
+    "animals, no dragons, no skeletons, no bones, no skulls, no statues, no coffins. Absolutely no text, no letters, "
+    "no numbers.")
+_add("kulisse-probe-gruft-v2", Bild("minispiele/kulisse-probe-gruft",
+                                    _STIL_KULISSE + _GRUFT_ZEICHNUNG[0].upper() + _GRUFT_ZEICHNUNG[1:],
+                                    breite=1536, hoehe=864, stil=False, seeds=[1, 2, 3, 4, 5, 6]))
+# v3: v2 trifft den Zeichenstil, aber Stein und Boden sind warm sandfarben und hell wie bei Tag; die Lasur jetzt über
+# das ganze Blatt kalt und dämmrig, ohne Sand- und Ockertöne, randfüllend ohne Papierrand.
+_add("kulisse-probe-gruft-v3", Bild("minispiele/kulisse-probe-gruft", _STIL_KULISSE + (
+    "The inside of an ancient vaulted stone crypt hall under ruins at dusk, a pen-and-ink illustration washed all over "
+    "with cold, dusky watercolour: slate blue, blue-grey and steel grey everywhere, the grey stone of pillars and floor "
+    "in cool grey, no sand, ochre or warm yellow tones anywhere. The colour reaches all four edges of the picture, no "
+    "white paper border. Heavy round grey pillars and low ribbed vaults left and right, an arched passage in deep blue "
+    "shadow in the back wall. Frost crusts on the stone: white hoarfrost on pillars and vault ribs, small icicles on "
+    "the arches, rime on the walls, which glitter pale in the cold light. A soft shaft of pale blue moonlight falls "
+    "from a narrow opening high in the vault onto the middle of the floor; two old iron lanterns on the side pillars "
+    "glow faintly blue-white. The wide floor of large worn grey flagstones is open, flat and empty across the whole "
+    "lower third, dusted with frost, in a soft cool half-light. Gloomy and cold, the corners in deep transparent blue "
+    "shadow, but the middle of the floor readable. The hall is empty: no people, no animals, no dragons, no "
+    "skeletons, no bones, no skulls, no statues, no coffins. Absolutely no text, no letters, no numbers."),
+    breite=1536, hoehe=864, stil=False, seeds=[1, 2, 3, 4, 5, 6]))

@@ -22,6 +22,7 @@ import type { Punkt } from '../geometrie/vektor.ts';
 import type { KopfStueck } from '../teile/manifest.ts';
 import { type KieferLage, STUECKE, stueckeInRuhe } from '../webgl/kiefer.ts';
 import { type BandAnker, bandAnker } from './baender.ts';
+import { type Beinhaut, type Kapsel, beinhaut } from './beinhaut.ts';
 import { type HautGewicht, hautGewichte, starreGewichte } from './haut.ts';
 import type { BandOrt } from './kampf-namen.ts';
 import { netzGrenzen } from '../webgl/netz.ts';
@@ -63,6 +64,8 @@ export interface BeinGlieder {
   fuss: number;
   /** Leibteil (Index in `leib`), an dem das Bein hängt. */
   eltern: number;
+  /** Ober- und Unterschenkel als eine Haut, die sich am Knie beugt (`beinhaut.ts`); null: starre Knochen (Skelett). */
+  haut: Beinhaut | null;
 }
 
 export interface FluegelGlieder {
@@ -419,9 +422,11 @@ export function gliederfigur(a: Aussehen, optionen: GliederOptionen = {}): Glied
     const dick = b.kette === 'vogel' ? 1.75 : b.vorne ? 1.3 : 1.6;
     // Skelett: der Gelenkkopf des Oberschenkels ragt über den Ansatz hinaus und gehört ganz zum oberen Teil
     const kopf = optionen.skelett ? skelettGelenkkopf(b, st) : null;
-    const obenFormen = [kapsel(ansatz, b.knie, d * dick, d * 0.82), ...(kopf ? [kapsel(kopf.a, kopf.b, kopf.ra, kopf.rb)] : [])];
+    const schenkel: Kapsel = { art: 'kapsel', a: ansatz, b: b.knie, ra: d * dick, rb: d * 0.82 };
+    const unterschenkel: Kapsel = { art: 'kapsel', a: b.knie, b: b.knoechel, ra: d * 0.82, rb: d * 0.6 };
+    const obenFormen = [schenkel, ...(kopf ? [kapsel(kopf.a, kopf.b, kopf.ra, kopf.rb)] : [])];
     const oben = neu(`bein-${seite}${i}-oben`, 'bein', b.fern, eb, obenFormen, b.anker, Math.max(1.6 * st, d * 0.22));
-    const unten = neu(`bein-${seite}${i}-unten`, 'bein', b.fern, eb, [kapsel(b.knie, b.knoechel, d * 0.82, d * 0.6)], b.knie, Math.max(1.3 * st, d * 0.16));
+    const unten = neu(`bein-${seite}${i}-unten`, 'bein', b.fern, eb, [unterschenkel], b.knie, Math.max(1.3 * st, d * 0.16));
     const fussFormen: Form[] = [
       kapsel(b.knoechel, b.zehe, d * 0.6, b.zehR * 1.7), kapsel(b.zehe, b.fuss, b.zehR * 1.7, b.zehR * 1.6),
       ...b.krallen.map((k) => vieleck(k, 2.2 * st)),
@@ -432,7 +437,8 @@ export function gliederfigur(a: Aussehen, optionen: GliederOptionen = {}): Glied
     const guertel = befehlsGrenzen(guertelBefehle)
       ? neu(`guertel-${seite}${i}`, 'bein', b.fern, ebene(`guertel-${seite}${i}`, guertelBefehle), null, b.anker, 0)
       : -1;
-    beine.push({ bein: b, guertel, oben, unten, fuss, eltern: leibTeilVon(b.ankerIndex) });
+    const haut = optionen.skelett ? null : beinhaut(schenkel, unterschenkel, b.zehe, { oben, unten, fuss }, st);
+    beine.push({ bein: b, guertel, oben, unten, fuss, eltern: leibTeilVon(b.ankerIndex), haut });
   };
 
   // ---------------------------------------------------------------- Flügel

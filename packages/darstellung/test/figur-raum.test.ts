@@ -36,7 +36,7 @@ function attrappe(g: Gliederfigur): Papierfigur {
     return { bild: { width: 40, height: 30 } as HTMLCanvasElement, x: x - 20, y: y - 15 };
   });
   return {
-    glieder: g, aufloesung: s, bilder, haut: null, kopfZu: bilder[g.kopf]!.bild, rasterZuWelt: [1 / s, 0, 0, -1 / s, r.minX, r.maxY],
+    glieder: g, aufloesung: s, bilder, haut: null, beinhaut: [], kopfZu: bilder[g.kopf]!.bild, rasterZuWelt: [1 / s, 0, 0, -1 / s, r.minX, r.maxY],
     weltZuRaster: [s, 0, 0, -s, -r.minX * s, r.maxY * s], kiefer: null,
   };
 }

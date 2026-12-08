@@ -2,8 +2,8 @@
  * Papierfigur: die Gliederfigur als Bilder. Jedes Glied wird einmal mit dem WebGL-Renderer gezeichnet und an den
  * Gelenken ausgeschnitten; danach braucht eine Bewegung keinen Renderdurchgang mehr – `zeichneFigur` setzt die Teile
  * in 2D mit den Matrizen einer gelösten Stellung zusammen. Der Leib (Schwanz – Rumpf – Hals) ist dabei kein Satz
- * starrer Teile, sondern eine Haut, die den Leibgliedern weich folgt (`haut.ts`); nur das Skelett bleibt eine Kette
- * starrer Knochen.
+ * starrer Teile, sondern eine Haut, die den Leibgliedern weich folgt (`haut.ts`); ebenso Ober- und Unterschenkel jedes
+ * Beins, die sich am Knie beugen (`beinhaut.ts`). Nur das Skelett bleibt eine Kette starrer Knochen.
  *
  * Den Schatten zwischen den Teilen zeichnet die Bühne (hier), nicht das Bildmodell; eine gezeichnete Schnittkante gibt
  * es nicht, und Musterklammern an den Gelenken sind abgeschaltet, aber als Option vorhanden (ADR 0015).
@@ -40,6 +40,8 @@ export interface Papierfigur {
   bilder: Teilbild[];
   /** Leib (Schwanz – Rumpf – Hals) als eine verformte Haut; null: Leibglieder als starre Teile (Skelett). */
   haut: Hautbild | null;
+  /** Je Bein (Index wie `glieder.beine`) Ober- und Unterschenkel als Haut; null: starre Knochen (Skelett). */
+  beinhaut: (Hautbild | null)[];
   /** Kopfbild mit geschlossenen Augen, deckungsgleich mit dem Kopfteil. */
   kopfZu: HTMLCanvasElement;
   /** Abbildung vom Raster der Teilbilder in die Welt (y nach oben) und zurück. */
@@ -139,6 +141,13 @@ function formZeichnen(ctx: CanvasRenderingContext2D, f: Form, px: (p: Punkt) => 
  */
 const hatHaut = (g: Gliederfigur): boolean => !g.skelett;
 
+/** Glieder, die über eine Haut gezeichnet werden und kein eigenes Bild haben (Leibglieder, Ober- und Unterschenkel). */
+function hautTeile(f: Pick<Papierfigur, 'glieder' | 'haut' | 'beinhaut'>): Set<number> {
+  const aus = new Set(f.haut ? f.glieder.leib : []);
+  f.glieder.beine.forEach((b, k) => { if (f.beinhaut[k]) aus.add(b.oben).add(b.unten); });
+  return aus;
+}
+
 /** Zeichnet alle Teile einer Gliederfigur einmal mit dem Renderer und schneidet sie aus. */
 export function papierfigur(renderer: DrachenRenderer, aussehen: Aussehen | Gliederfigur, optionen: PapierfigurOptionen = {}): Papierfigur {
   const schritte = papierfigurSchritte(renderer, aussehen, optionen);
@@ -231,10 +240,16 @@ export function* papierfigurSchritte(
     haut = { ...hb, netz: hautnetz(g) };
     yield;
   }
-  const leib = new Set(g.leib);
+  // Beine: Ober- und Unterschenkel als eine Haut je Bein
+  const beinhaut: (Hautbild | null)[] = [];
+  for (const b of g.beine) {
+    beinhaut.push(b.haut ? { ...teilbild({ ebene: g.teile[b.oben]!.ebene, formen: b.haut.formen }), netz: b.haut.netz } : null);
+    yield;
+  }
+  const ohneBild = hautTeile({ glieder: g, haut, beinhaut });
   const bilder: Teilbild[] = [];
   for (const [i, teil] of g.teile.entries()) {
-    bilder.push(mitHaut && leib.has(i) ? { bild: leeresBild(), x: 0, y: 0 } : teilbild(teil));
+    bilder.push(ohneBild.has(i) ? { bild: leeresBild(), x: 0, y: 0 } : teilbild(teil));
     yield;
   }
 
@@ -267,7 +282,7 @@ export function* papierfigurSchritte(
   }
 
   return {
-    glieder: g, aufloesung: s, bilder, haut, kopfZu, rasterZuWelt: [1 / s, 0, 0, -1 / s, r.minX, r.maxY],
+    glieder: g, aufloesung: s, bilder, haut, beinhaut, kopfZu, rasterZuWelt: [1 / s, 0, 0, -1 / s, r.minX, r.maxY],
     weltZuRaster: [s, 0, 0, -s, -r.minX * s, r.maxY * s], kiefer,
   };
 }
@@ -352,6 +367,10 @@ export function zeichneFigur(ctx: CanvasRenderingContext2D, figur: Papierfigur, 
   const haut = figur.haut, leib = new Set(g.leib), ersterLeib = g.reihenfolge.find((i) => leib.has(i));
   // Der Rückenkamm liegt mit Haut auf ihrer Ebene (ein Schatten für beide)
   const kamm = new Set(haut ? g.anhang.map((x) => x.teil) : []);
+  // Beinhaut steht an der Stelle des Oberschenkels
+  const ohneBild = hautTeile(figur);
+  const beinhautAn = new Map<number, Hautbild>();
+  g.beine.forEach((b, k) => { const h = figur.beinhaut[k]; if (h) beinhautAn.set(b.oben, h); });
   // Klammern liegen auf ihrer Teilegruppe: erst alle Teile der Gruppe, dann ihre Klammern
   let offen: { x: number; y: number; r: number }[] = [];
   let gruppe = '';
@@ -373,8 +392,10 @@ export function zeichneFigur(ctx: CanvasRenderingContext2D, figur: Papierfigur, 
       Z = mal(weg, Z);
       G = mal(weg, G);
     }
+    const beinhaut = beinhautAn.get(i);
     if (haut && i === ersterLeib) zeichneHaut(ctx, haut, loesung, V, figur.weltZuRaster, schatten, kammUnterlagen(figur, loesung));
-    else if (!kamm.has(i) && !(haut && leib.has(i))) teilZeichnen(ctx, figur, i, mal(V, mal(Z, L)), loesung, schatten, optionen.teilbild);
+    else if (beinhaut) zeichneHaut(ctx, beinhaut, loesung, V, figur.weltZuRaster, schatten);
+    else if (!kamm.has(i) && !ohneBild.has(i)) teilZeichnen(ctx, figur, i, mal(V, mal(Z, L)), loesung, schatten, optionen.teilbild);
     if (teil.klammer > 0 && (optionen.klammern || optionen.gelenke)) {
       const q = auf(mal(V, G), teil.gelenk);
       if (optionen.klammern) offen.push({ x: q[0], y: q[1], r: Math.max(1.6, teil.klammer * massstab) });
@@ -528,11 +549,12 @@ const vereinigt = (a: Rechteck, b: Rechteck): Rechteck => ({
 /** Grenzen der Figur in der Welt über eine oder mehrere gelöste Stellungen (z. B. alle Bilder einer Bewegung). */
 export function figurGrenzen(figur: Papierfigur, loesungen: readonly Loesung[]): Rechteck {
   let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
-  const leib = new Set(figur.glieder.leib);
+  const ohneBild = hautTeile(figur);
+  const haeute = [figur.haut, ...figur.beinhaut].filter((h) => h !== null);
   for (const l of loesungen) {
-    if (figur.haut) ({ minX, minY, maxX, maxY } = vereinigt({ minX, minY, maxX, maxY }, hautGrenzen(figur.haut.netz, l)));
+    for (const h of haeute) ({ minX, minY, maxX, maxY } = vereinigt({ minX, minY, maxX, maxY }, hautGrenzen(h.netz, l)));
     figur.bilder.forEach((tb, i) => {
-      if (figur.haut && leib.has(i)) return;
+      if (ohneBild.has(i)) return;
       const M = mal(l.zeichnen[i]!, figur.rasterZuWelt);
       for (const ecke of [[tb.x, tb.y], [tb.x + tb.bild.width, tb.y], [tb.x, tb.y + tb.bild.height], [tb.x + tb.bild.width, tb.y + tb.bild.height]] as Punkt[]) {
         const p = auf(M, ecke);

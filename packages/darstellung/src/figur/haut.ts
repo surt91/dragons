@@ -24,28 +24,35 @@ const UEBERBLENDUNG = 0.5;
 /** Anteile der Scheiben: auf die Überblendungen, nach Länge und nach Krümmung der Mittellinie in Ruhe. */
 const ANTEIL = { grenzen: 0.4, laenge: 0.3, kruemmung: 0.3 } as const;
 /** Rand (Welt, als Vielfaches der Statur) um den gezeichneten Umriss, damit die Scheiben ihn sicher decken. */
-const RAND = 1.5;
+export const RAND = 1.5;
 /** Überlappung der Clip-Flächen in Zielpixeln (gegen Antialias-Linien zwischen den Scheiben). */
 const UEBERLAPPUNG = 0.6;
 
 /**
  * Zwei Glieder (Indizes in `teile`) und das Gewicht des zweiten; das erste wiegt `1 − w`. Mit `um` (Ruhelage) wird nicht
  * linear gemischt, sondern um diesen Punkt anteilig gedreht: am Kopfgelenk, wo sich der Kopf gegen den Hals weit
- * dreht (im Schlaf liegt er flach vor dem gesenkten Hals) und eine lineare Mischung den Hals einschnüren würde.
+ * dreht (im Schlaf liegt er flach vor dem gesenkten Hals) und eine lineare Mischung den Hals einschnüren würde, und an
+ * Knie und Fußgelenk (`beinhaut.ts`). `spanne`: Bereich des Winkels (rad, von `teil` zu `nachbar`), in dem mitgedreht
+ * wird; darüber hinaus bleibt die Haut stehen (ohne: unbegrenzt).
  */
 export interface HautGewicht {
   teil: number;
   nachbar: number;
   w: number;
   um?: Punkt;
+  spanne?: readonly [number, number];
 }
 
-/** Grenze zwischen zwei Scheiben: Ecken in Ruhelage (Welt) und ihr Gewicht. */
-export interface HautEcke extends HautGewicht {
-  /** Stützstelle der Leibröhre. */
-  stelle: number;
+/** Grenze zwischen zwei Scheiben eines Hautnetzes: Ecken in Ruhelage (Welt) und ihr Gewicht. */
+export interface NetzEcke extends HautGewicht {
   oben: Punkt;
   unten: Punkt;
+}
+
+/** Scheibengrenze der Leibhaut. */
+export interface HautEcke extends NetzEcke {
+  /** Stützstelle der Leibröhre. */
+  stelle: number;
 }
 
 const glatt = (x: number): number => (x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x));
@@ -85,7 +92,7 @@ export function hautGewichte(g: HautQuelle): HautGewicht[] {
       if (Math.abs(d) < b) gw = { teil: st[j - 1]!, nachbar: st[j]!, w: glatt((d + b) / (2 * b)) };
     }
     const dKopf = s[i]! - s[ende]!;
-    if (dKopf > -kopfB) gw = { teil: st[ende]!, nachbar: g.kopf, w: glatt((dKopf + kopfB) / kopfB), um: g.teile[g.kopf]!.gelenk };
+    if (dKopf > -kopfB) gw = { teil: st[ende]!, nachbar: g.kopf, w: glatt((dKopf + kopfB) / kopfB), um: g.teile[g.kopf]!.gelenk, spanne: [-KOPF_MITDREHEN, KOPF_MITDREHEN] };
     aus.push(gw);
   }
   return aus;
@@ -101,7 +108,7 @@ export function gemischt(M: readonly Mat[], e: HautGewicht): Mat {
   const a = M[e.teil]!;
   if (e.w <= 0 || e.teil === e.nachbar) return a;
   const b = M[e.nachbar]!, w = e.w;
-  if (e.um) return gedreht(a, b, w, e.um);
+  if (e.um) return gedreht(a, b, w, e.um, e.spanne ?? UNBEGRENZT);
   const m = (k: 0 | 1 | 2 | 3 | 4 | 5): number => a[k] + (b[k] - a[k]) * w;
   return [m(0), m(1), m(2), m(3), m(4), m(5)];
 }
@@ -113,18 +120,17 @@ export function gemischt(M: readonly Mat[], e: HautGewicht): Mat {
  */
 const KOPF_MITDREHEN = (25 * Math.PI) / 180;
 
-/**
- * `a`, um `um` (Ruhelage) um den Anteil w des Winkels gedreht, um den sich `b` gegen `a` dreht (höchstens um
- * `KOPF_MITDREHEN`).
- */
-function gedreht(a: Mat, b: Mat, w: number, um: Punkt): Mat {
+const UNBEGRENZT = [-Infinity, Infinity] as const;
+
+/** `a`, um `um` (Ruhelage) um den Anteil w des Winkels gedreht, um den sich `b` gegen `a` dreht (begrenzt auf `spanne`). */
+function gedreht(a: Mat, b: Mat, w: number, um: Punkt, spanne: readonly [number, number]): Mat {
   const det = a[0] * a[3] - a[1] * a[2];
   if (Math.abs(det) < 1e-9) return a;
   // Drehwinkel von a⁻¹·b (nur der lineare Teil zählt)
   const r0 = (a[3] * b[0] - a[2] * b[1]) / det, r1 = (a[0] * b[1] - a[1] * b[0]) / det;
   const winkel = Math.atan2(r1, r0);
-  if (w >= 1 && Math.abs(winkel) <= KOPF_MITDREHEN) return b;
-  return mal(a, dreheUm(um, w * Math.max(-KOPF_MITDREHEN, Math.min(KOPF_MITDREHEN, winkel))));
+  if (w >= 1 && winkel >= spanne[0] && winkel <= spanne[1]) return b;
+  return mal(a, dreheUm(um, w * Math.max(spanne[0], Math.min(spanne[1], winkel))));
 }
 
 /**
@@ -220,12 +226,12 @@ export function eckeInStellung(l: Loesung, e: HautGewicht, p: Punkt): Punkt {
 }
 
 /** Ecken aller Scheibengrenzen in der Stellung (Welt): je Ecke [oben, unten]. */
-export function hautInStellung(netz: readonly HautEcke[], l: Loesung): [Punkt, Punkt][] {
+export function hautInStellung(netz: readonly NetzEcke[], l: Loesung): [Punkt, Punkt][] {
   return netz.map((e) => [eckeInStellung(l, e, e.oben), eckeInStellung(l, e, e.unten)]);
 }
 
 /** Grenzen der Haut in einer Stellung (Welt). */
-export function hautGrenzen(netz: readonly HautEcke[], l: Loesung): Rechteck {
+export function hautGrenzen(netz: readonly NetzEcke[], l: Loesung): Rechteck {
   const r = { minX: Infinity, minY: Infinity, maxX: -Infinity, maxY: -Infinity };
   for (const p of hautInStellung(netz, l).flat()) {
     r.minX = Math.min(r.minX, p[0]); r.maxX = Math.max(r.maxX, p[0]); r.minY = Math.min(r.minY, p[1]); r.maxY = Math.max(r.maxY, p[1]);
@@ -235,13 +241,13 @@ export function hautGrenzen(netz: readonly HautEcke[], l: Loesung): Rechteck {
 
 // ------------------------------------------------------------------ Zeichnen in 2D
 
-/** Bild der Haut im Raster der Figur und ihr Netz (siehe `Papierfigur.haut`). */
+/** Bild einer Haut (Leib oder Bein) im Raster der Figur und ihr Netz (siehe `Papierfigur.haut`). */
 export interface Hautbild {
   bild: HTMLCanvasElement;
   /** Linke obere Ecke im Raster der Figur. */
   x: number;
   y: number;
-  netz: HautEcke[];
+  netz: NetzEcke[];
 }
 
 /** Affine Abbildung, die die Punkte q0, q1, q2 auf z0, z1, z2 bringt; null, wenn das Dreieck entartet ist. */

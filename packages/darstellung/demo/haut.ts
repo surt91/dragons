@@ -12,6 +12,7 @@ import {
 } from '../src/index.ts';
 import { auf } from '../src/figur/matrix.ts';
 import type { Punkt } from '../src/geometrie/vektor.ts';
+import { GRAUSCHWINGE } from './grauschwinge.ts';
 import { SKELETT_DATEIEN } from '../src/teile/skelett.ts';
 
 const param = new URLSearchParams(location.search);
@@ -37,7 +38,7 @@ interface Fall { name: string; a: Aussehen; skelett: boolean }
 const ARTEN = (param.get('arten')?.split(',') ?? Object.keys(REFERENZ_AUSSEHEN)) as ArtId[];
 const FAELLE: Fall[] = [
   ...ARTEN.map((art) => ({ name: art, a: REFERENZ_AUSSEHEN[art], skelett: false })),
-  { name: 'Grauschwinge (Skelett)', a: { ...REFERENZ_AUSSEHEN.glutdrache, kopfTyp: 'schlank' }, skelett: true },
+  { name: 'Grauschwinge (Skelett)', a: GRAUSCHWINGE, skelett: true },
 ];
 
 function figurZeichnen(fig: Papierfigur, l: Loesung, gr: ReturnType<typeof figurGrenzen>, baender: boolean): HTMLCanvasElement {
@@ -82,8 +83,10 @@ async function start(): Promise<void> {
     const gr = figurGrenzen(fig, loesungen);
     const tr = document.createElement('tr'), trLupe = document.createElement('tr');
     tr.innerHTML = `<td class="fall">${fall.name}</td>`;
-    trLupe.innerHTML = '<td class="fall">Lupe Hals | Schwanz</td>';
+    trLupe.innerHTML = '<td class="fall">Lupe Hals | Schwanz | Knie</td>';
     const hals = g.leib[g.leib.length - 2]!, schwanz = g.leib[Math.min(2, g.leib.length - 1)]!;
+    // Knie des letzten nahen Beins (bei vier Beinen das Vorderbein)
+    const bein = g.beine.filter((b) => !b.bein.fern).at(-1);
     loesungen.forEach((l, k) => {
       const c = figurZeichnen(fig, l, gr, SPALTEN[k]!.baender ?? false);
       const td = document.createElement('td');
@@ -95,8 +98,9 @@ async function start(): Promise<void> {
         ltd.style.whiteSpace = 'nowrap';
         const l1 = lupe(c, auf(V, auf(l.zeichnen[hals]!, g.teile[hals]!.gelenk)));
         const l2 = lupe(c, auf(V, auf(l.zeichnen[schwanz]!, g.teile[schwanz]!.gelenk)));
-        l1.style.display = l2.style.display = 'inline-block';
-        ltd.append(l1, l2);
+        const l3 = bein ? lupe(c, auf(V, auf(l.zeichnen[bein.oben]!, bein.bein.knie))) : null;
+        for (const x of [l1, l2, l3]) if (x) x.style.display = 'inline-block';
+        ltd.append(l1, l2, ...(l3 ? [l3] : []));
         trLupe.append(ltd);
       }
     });

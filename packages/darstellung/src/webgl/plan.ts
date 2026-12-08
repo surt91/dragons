@@ -485,9 +485,9 @@ interface KopfMasse {
 }
 
 /** Gitter des Kopfes (Spalten, Zeilen), wenn er am Hinterhaupt abgeschnitten wird: fein genug für eine schmale Schnittkante. */
-const NETZ_HINTEN = [96, 64] as const;
+const NETZ_HINTEN = [120, 80] as const;
 /** Breite des weichen Übergangs an der Schnittlinie (in Bildhöhen). */
-const SCHNITT_WEICH = 0.022;
+const SCHNITT_WEICH = 0.014;
 
 /**
  * Deckung des gemalten Kopfes, wenn der Hals von hinten kommt: Kopf ohne Halsansatz, abgeschnitten an der am Bild

@@ -42,14 +42,14 @@ export const KOPF_SCHNITT = {
   'kopf-funke': {
     linie: [[0, 0.5], [0.15, 0.55], [0.22, 0.585], [0.33, 0.6], [0.4, 0.64], [0.46, 0.68], [0.52, 0.71], [0.62, 0.7]],
     anker: [0.3248, 0.4193],
-    halsBis: 0.4935,
+    halsBis: 0.53,
   },
   // Der Lindwurm trägt links einen breiten Hals mit großen Schuppen: Schnitt am Hinterhaupt, wo die Hautfalten des
   // Kopfes beginnen (dort hat der Kopf eine eigene Kante; weiter links stünden gemalte Halsschuppen auf dem Hals).
   'kopf-wurm': {
     linie: [[0.33, 0], [0.355, 0.12], [0.375, 0.25], [0.385, 0.38], [0.385, 0.5], [0.39, 0.58], [0.41, 0.665], [0.45, 0.685], [0.52, 0.67], [0.6, 0.67]],
     anker: [0.2194, 0.3854],
-    halsBis: 0.382,
+    halsBis: 0.48,
   },
   // Unter der Mähne; die Haarsträhnen über dem Schnitt bleiben, die gemalte Bartsträhne unter dem Kinn fällt weg. Der schmale Hals läuft bis unter den Kiefer, sonst
   // endet er sichtbar hinter der Kehle.

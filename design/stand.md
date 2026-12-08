@@ -6,7 +6,7 @@ Stand: 2026-12-07. Kern-1.0, Phase 6, die Notizen 10, Block J und die Taskliste 
 
 ## Gerade in Arbeit
 
-- Taskliste Proben-Feinschliff, nacheinander (Q1 → Q2 → Q7 → Q4 → Q5/Q6 → Q3 → Q8-Bogen), je Task ein Unteragent auf `main`. Q1, Q2 erledigt. Jetzt: **Q7** (Windscharte-Ebenen, `werkzeuge/`, App `rennen/ebenen.ts`).
+- Taskliste Proben-Feinschliff, nacheinander (Q1 → Q2 → Q7 → Q4 → Q5/Q6 → Q3 → Q8-Bogen), je Task ein Unteragent auf `main`. Q1, Q2, Q7 erledigt. Jetzt: **Q4** (Hafen-/Brandung-Ebenen, `werkzeuge/raeume/boden_parallax.py`, `rennen/ebenen.ts`).
 
 ## Hier weitermachen
 

@@ -10,7 +10,7 @@
   import Spielbuehne from '../Spielbuehne.svelte';
   import { Spielschleife, canvasAnpassen } from '../spielschleife.svelte.ts';
   import type { MinispielErgebnis, Testmodus } from '../typen.ts';
-  import { type Platzierung, RENNLAUF, type Rennklasse, SCHRITTMACHER, ergebnisText, platzUnter, rennlauf } from '@drachen/kern';
+  import { type Platzierung, RENNLAUF, type Rennklasse, SCHRITTMACHER, STRECKENHILFEN, ergebnisText, platzUnter, rennlauf } from '@drachen/kern';
   import { BREITE, type FeldgegnerBild, HOEHE, type Sprite, WELT_MASSSTAB, zeichneRennen } from './zeichnen.ts';
   import { RENN_KULISSE, type RennHindernis } from './kulisse.ts';
   import { FLUG_START, type FlugAnimation, flugSchritt, schlagTakt } from './flug.ts';
@@ -51,6 +51,8 @@
   const k = $derived(RENN_KULISSE[rennklasse]);
   /** Ohne Schrittmacher (Renn-Proben, Feldrennen) gibt es keinen Windschatten, also auch keine Anzeige dafür. */
   const mitSchrittmacher = $derived(SCHRITTMACHER[strecke.schrittmacher].windschatten);
+  /** Thermik bzw. Sonnensteine liegen nur auf Strecken mit Hilfen (die Nebelschlucht hat keine, Q2). */
+  const mitHilfen = $derived(STRECKENHILFEN[strecke.hilfen].hilfen);
   const istFeldrennen = $derived(gegnerFeld.length > 0);
 
   const COUNTDOWN = 3;
@@ -291,7 +293,7 @@
   {schleife}
   minispiel="rennen"
   beschreibung="Rennen. Pfeiltasten hoch und runter steuern, Leertaste sprintet, Escape pausiert."
-  bild={k.bild[strecke.schrittmacher]}
+  bild={k.bild[strecke.schrittmacher][strecke.hilfen]}
   {ansage}
   bind:leinwand={canvas}
   mauszeiger="var(--zeiger-hoehe)"
@@ -338,7 +340,7 @@
     <div class="zustaende" aria-hidden="true">
       <span class="zustand" class:an={anzeige.sprint}><Piktogramm name="blitz" /> {k.sprint}</span>
       {#if mitSchrittmacher}<span class="zustand" class:an={anzeige.windschatten}><Piktogramm name="wind" /> {k.windschatten}</span>{/if}
-      <span class="zustand" class:an={anzeige.thermik}><Piktogramm name="thermik" /> {k.thermik}</span>
+      {#if mitHilfen}<span class="zustand" class:an={anzeige.thermik}><Piktogramm name="thermik" /> {k.thermik}</span>{/if}
       <span class="zustand warnung" class:an={anzeige.erschoepft}><Piktogramm name="kreuz" /> Erschöpft</span>
       <span class="fortschritt" title="Strecke">
         <span style:width={breite(anzeige.fortschritt)}></span>

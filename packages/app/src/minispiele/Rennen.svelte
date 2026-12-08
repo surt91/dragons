@@ -10,7 +10,7 @@
   und Wendigkeit. Die anderen Starter sind schon geflogen; ihre Zeiten stehen als Marken auf der Streckenleiste.
 -->
 <script lang="ts">
-  import { type Aussehen, type FeldRenngegner, PROBEN_KULISSEN, REFERENZ_AUSSEHEN, RENNLAUF, type Rennklasse, SCHRITTMACHER, rennlauf } from '@drachen/kern';
+  import { type Aussehen, type FeldRenngegner, PROBEN_KULISSEN, REFERENZ_AUSSEHEN, RENNLAUF, type Rennklasse, SCHRITTMACHER, STRECKENHILFEN, rennlauf } from '@drachen/kern';
   import Minispielrahmen from './Minispielrahmen.svelte';
   import RennSpiel, { type FeldGegnerStart } from './rennen/RennSpiel.svelte';
   import DrachenBild from '../lib/komponenten/DrachenBild.svelte';
@@ -79,6 +79,7 @@
   const gegner = $derived(rivaleAussehen ?? SCHRITTMACHER_AUSSEHEN[rennklasse](aussehen));
   /** Fliegt ein Schrittmacher mit (Zeitrennen) oder ohne (Renn-Probe, Feldrennen)? */
   const mitSchrittmacher = $derived(SCHRITTMACHER[strecke.schrittmacher].windschatten);
+  const mitHilfen = $derived(STRECKENHILFEN[strecke.hilfen].hilfen);
   const istFeldrennen = $derived(gegnerFeld.length > 0);
 
   const SPRITE = { breite: 200, hoehe: 128, dichte: 2 };
@@ -216,7 +217,7 @@
         {[
           `${kulisse.sprint} ${formatSekunden(e.teilwerte['sprint'] ?? 0)}`,
           ...(mitSchrittmacher ? [`${kulisse.windschatten} ${formatSekunden(e.teilwerte['windschatten'] ?? 0)}`] : []),
-          `${kulisse.thermik} ${formatSekunden(e.teilwerte['thermik'] ?? 0)}`,
+          ...(mitHilfen ? [`${kulisse.thermik} ${formatSekunden(e.teilwerte['thermik'] ?? 0)}`] : []),
         ].join(' · ')}
       </dd>
     </dl>

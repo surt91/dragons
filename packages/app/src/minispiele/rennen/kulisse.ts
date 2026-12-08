@@ -3,7 +3,7 @@
  * (`rennlauf` im Kern); Flugrennen am Himmel durch Tore, Bodenrennen am Geröllhang über Gelände ohne Tore.
  * Eine neue Rennklasse meldet hier einen Typfehler.
  */
-import type { Rennklasse, Schrittmacher } from '@drachen/kern';
+import type { Rennklasse, Schrittmacher, Streckenhilfen } from '@drachen/kern';
 import type { InfoSchluessel } from '../../lib/katalog.ts';
 
 /**
@@ -33,8 +33,9 @@ export interface RennKulisse {
   readonly thermik: string;
   /** Was auf der Strecke liegt: Tore im Flug, Gelände am Boden (ADR 0044). */
   readonly hindernis: RennHindernis;
-  /** Beschreibung des Bildes für Bildschirmleser, mit und ohne Schrittmacher (Renn-Probe). */
-  readonly bild: Readonly<Record<Schrittmacher, string>>;
+  /** Beschreibung des Bildes für Bildschirmleser, mit und ohne Schrittmacher (Renn-Probe), je mit und ohne Thermik bzw.
+   *  Sonnensteine (Nebelschlucht, Q2). */
+  readonly bild: Readonly<Record<Schrittmacher, Readonly<Record<Streckenhilfen, string>>>>;
   /** Erklärung der Techniken dieser Rennklasse im Technikfenster, wo es eine eigene gibt. */
   readonly technikInfo: InfoSchluessel | null;
   /** Mit welcher Figur der Drache läuft: Flugfigur (Schlag und Gleiten) oder Standfigur im Gang. */
@@ -46,8 +47,14 @@ export const RENN_KULISSE = {
     titel: 'Flugrennen', info: 'flugrennen', hoch: 'Steigen', runter: 'Sinken', sprint: 'Sprint', los: 'Losfliegen', windschatten: 'Windschatten',
     thermik: 'Thermik', hindernis: { art: 'tore', tor: 'Tor', tore: 'Tore', ohneTore: 'Keine Tore: Es zählt nur, ob du in der Zeit durchkommst' }, figur: 'flug', technikInfo: null,
     bild: {
-      mit: 'Rennstrecke in Seitenansicht mit Toren aus Wimpelstangen, Thermiksäulen und dem Schrittmacher.',
-      ohne: 'Rennstrecke in Seitenansicht mit Toren aus Wimpelstangen und Thermiksäulen.',
+      mit: {
+        mit: 'Rennstrecke in Seitenansicht mit Toren aus Wimpelstangen, Thermiksäulen und dem Schrittmacher.',
+        ohne: 'Rennstrecke in Seitenansicht mit Toren aus Wimpelstangen und dem Schrittmacher.',
+      },
+      ohne: {
+        mit: 'Rennstrecke in Seitenansicht mit Toren aus Wimpelstangen und Thermiksäulen.',
+        ohne: 'Rennstrecke in Seitenansicht mit Toren aus Wimpelstangen.',
+      },
     },
   },
   boden: {
@@ -55,8 +62,14 @@ export const RENN_KULISSE = {
     thermik: 'Sonnenstein', figur: 'gang', technikInfo: 'bodentechnik',
     hindernis: { art: 'gelaende', brocken: 'Felsbrocken', geroell: 'Geröll', platte: 'Felsplatte' },
     bild: {
-      mit: 'Geröllhang in Seitenansicht mit Felsbrocken, Geröllfeldern, festen Felsplatten, warmen Sonnensteinen und dem Schrittmacher.',
-      ohne: 'Geröllhang in Seitenansicht mit Felsbrocken, Geröllfeldern, festen Felsplatten und warmen Sonnensteinen.',
+      mit: {
+        mit: 'Geröllhang in Seitenansicht mit Felsbrocken, Geröllfeldern, festen Felsplatten, warmen Sonnensteinen und dem Schrittmacher.',
+        ohne: 'Geröllhang in Seitenansicht mit Felsbrocken, Geröllfeldern, festen Felsplatten und dem Schrittmacher.',
+      },
+      ohne: {
+        mit: 'Geröllhang in Seitenansicht mit Felsbrocken, Geröllfeldern, festen Felsplatten und warmen Sonnensteinen.',
+        ohne: 'Geröllhang in Seitenansicht mit Felsbrocken, Geröllfeldern und festen Felsplatten.',
+      },
     },
   },
 } as const satisfies Readonly<Record<Rennklasse, RennKulisse>>;

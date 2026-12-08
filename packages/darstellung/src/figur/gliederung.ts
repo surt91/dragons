@@ -133,6 +133,12 @@ export interface Gliederfigur {
   /** Schwanzspitze (Quaste, Spaten …) als eigenes Teil am Schwanzende, −1 = keine. */
   spitze: number;
   kopf: number;
+  /**
+   * Halsende unter dem Kopf (vom Kopfgelenk bis zum Ende der Leibröhre): sitzt fest am Kopf und liegt unter dem Leib.
+   * So läuft der Hals bei jeder Drehung des Kopfes unter den Hinterkopf, statt als starrer Stummel des letzten Halsteils
+   * neben oder über dem Kopf zu stehen bzw. hinter ihm eine Lücke zu lassen.
+   */
+  halsende: number;
   /** Kiefergelenk; null, wenn der Kopf keine Teilung hat. */
   kiefer: KieferGlieder | null;
   beine: BeinGlieder[];
@@ -283,11 +289,8 @@ export function gliederfigur(a: Aussehen, optionen: GliederOptionen = {}): Glied
     while (j + richtung > 0 && j + richtung < n - 1 && Math.abs(s[j]! - s[i]!) < ziel) j += richtung;
     return j;
   };
-  const leib: number[] = [];
-  for (let k = 0; k + 1 < grenzen.length; k++) {
-    const i0 = grenzen[k]!, i1 = grenzen[k + 1]!;
-    const erstes = k === 0, letztes = k + 2 === grenzen.length;
-    const a0 = erstes ? 0 : lasche(i0, -1), a1 = letztes ? n - 1 : lasche(i1, 1);
+  /** Streifen der Leibröhre von Stelle a0 bis a1 (oben und unten mit Rand). */
+  const streifen = (a0: number, a1: number): Form => {
     const rand: Punkt[] = [];
     for (let i = a0; i <= a1; i++) {
       const h = rO[i]! * 1.04 + 2 * st;
@@ -297,9 +300,20 @@ export function gliederfigur(a: Aussehen, optionen: GliederOptionen = {}): Glied
       const h = rU[i]! * 1.1 + 2 * st;
       rand.push([K.mitte[i]![0] - K.norm[i]![0] * h, K.mitte[i]![1] - K.norm[i]![1] * h]);
     }
-    const formen: Form[] = [vieleck(rand)];
+    return vieleck(rand);
+  };
+  // Stelle der Leibröhre am Kopfgelenk: Bis hierher reicht das letzte Halsteil, dahinter liegt das Halsende unter dem Kopf
+  const iKopf = Math.max(grenzen[grenzen.length - 2]! + 1, K.mitte.reduce((b, q, i) =>
+    Math.hypot(q[0] - geo.kopf.basis[0], q[1] - geo.kopf.basis[1]) < Math.hypot(K.mitte[b]![0] - geo.kopf.basis[0], K.mitte[b]![1] - geo.kopf.basis[1]) ? i : b, 0));
+  const leib: number[] = [];
+  for (let k = 0; k + 1 < grenzen.length; k++) {
+    const i0 = grenzen[k]!, i1 = grenzen[k + 1]!;
+    const erstes = k === 0, letztes = k + 2 === grenzen.length;
+    const a0 = erstes ? 0 : lasche(i0, -1), a1 = letztes ? iKopf : lasche(i1, 1);
+    const formen: Form[] = [streifen(a0, a1)];
     if (erstes) formen.push(kreis(K.mitte[0]!, rO[0]! * 1.6 + 2 * st));
-    if (letztes) formen.push(kreis(K.mitte[n - 1]!, rO[n - 1]! * 1.2));
+    // rundes Ende am Kopfgelenk, so hoch wie der Streifen: Dreht sich der Kopf, steht keine Ecke über ihn hinaus
+    if (letztes) formen.push(kreis(K.mitte[iKopf]!, Math.min(rO[iKopf]! * 1.04, rU[iKopf]! * 1.1) + 2 * st));
     const imRumpf = k >= zahl.schwanz && k < zahl.schwanz + zahl.rumpf;
     leib.push(neu(`leib${k}`, 'leib', false, imRumpf ? leibEbene : leibOhneRippen, formen, K.mitte[i0]!, 0));
   }
@@ -338,6 +352,10 @@ export function gliederfigur(a: Aussehen, optionen: GliederOptionen = {}): Glied
   const spitze = geo.spitze && befehlsGrenzen(spitzenBefehle)
     ? neu('spitze', 'leib', false, ebene('spitze', spitzenBefehle), null, geo.spitze.p, geo.spitze.typ === 'quaste' ? Math.max(1.4 * st, rO[0]! * 0.5) : 0)
     : -1;
+
+  // ---------------------------------------------------------------- Halsende unter dem Kopf (fest am Kopf)
+  const halsende = neu('halsende', 'leib', false, leibOhneRippen,
+    [streifen(lasche(iKopf, -1), n - 1), kreis(K.mitte[n - 1]!, rO[n - 1]! * 1.2)], geo.kopf.basis, 0);
 
   // ---------------------------------------------------------------- Kopf (mit Hörnern, Kamm, Barthaaren)
   const kopf = neu('kopf', 'kopf', false, ebene('kopf', befehle.filter((b) => istKopf(b.name))), null, geo.kopf.basis, Math.max(1.8 * st, geo.kopf.hoehe * 0.06));
@@ -421,7 +439,7 @@ export function gliederfigur(a: Aussehen, optionen: GliederOptionen = {}): Glied
   beine.filter((b) => b.bein.fern).forEach(beinTeile);
   anhang.forEach((x) => reihenfolge.push(x.teil));
   if (spitze >= 0) reihenfolge.push(spitze);
-  reihenfolge.push(...leib);
+  reihenfolge.push(halsende, ...leib);
   beine.filter((b) => !b.bein.fern).forEach(beinTeile);
   reihenfolge.push(kopf);
   fluegelTeile(fluegel.filter((f) => !f.fluegel.fern));
@@ -437,7 +455,7 @@ export function gliederfigur(a: Aussehen, optionen: GliederOptionen = {}): Glied
 
   return {
     aussehen: a, haltung, schlagRuhe: haltung === 'fliegend' && geo.fluegel ? fluegelSchlag(0, a.fluegelHebung).hebung : null, geo, plan, ebenen, kopfZu, teile, reihenfolge, leib, wurzel, halsTeile: zahl.hals, schwanzTeile: zahl.schwanz,
-    anhang, spitze, kopf, kiefer, beine, fluegel, schnauze, bauchTief, rahmen, stelleTeil, baender: bandAnker(K, stelleTeil, iH, iS, rO, rU),
+    anhang, spitze, kopf, halsende, kiefer, beine, fluegel, schnauze, bauchTief, rahmen, stelleTeil, baender: bandAnker(K, stelleTeil, iH, iS, rO, rU),
   };
 }
 

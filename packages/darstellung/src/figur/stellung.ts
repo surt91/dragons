@@ -154,6 +154,7 @@ export function loese(f: Gliederfigur, p: Stellung, optionen: LoeseOptionen = {}
     lage[ti] = zeichnen[ti] = F;
   }
   lage[f.kopf] = zeichnen[f.kopf] = mal(F, dreheUm(f.teile[f.kopf]!.gelenk, p.kopf + zittern(f.kopf)));
+  lage[f.halsende] = zeichnen[f.halsende] = lage[f.kopf]!;
   // Unterkiefer am Kiefergelenk des Kopfes: öffnet nach unten (im Uhrzeigersinn bei Blick nach rechts)
   const kiefer = Math.max(0, Math.min(kieferMaximum(f), Number.isFinite(p.kiefer) ? p.kiefer : 0));
   if (f.kiefer) lage[f.kiefer.teil] = zeichnen[f.kiefer.teil] = mal(lage[f.kopf]!, dreheUm(f.kiefer.lage.drehpunkt, -kiefer));

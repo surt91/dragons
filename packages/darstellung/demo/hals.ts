@@ -4,7 +4,7 @@
  * einem älteren Stand die Seite dort aufnehmen und die Bilder nebeneinanderlegen (`?titel=` beschriftet die Spalte).
  * `?gross=2.5` zeigt die ganze Figur größer.
  * `?hinten=1` – statt der festen Fälle alle Arten in allen Posen, in denen der Hals von hinten an den Kopf kommt.
- * `?wurm=1` – der Lindwurm in allen Posen, Jungtier und Schlüpfling schlafend.
+ * `?wurm=1` – der Lindwurm in allen Posen und Kampfphasen, Jungtier und Schlüpfling schlafend, stehend und im Kampf.
  * `?bogen=lindwurm` – Schlafposen des Lindwurms im Vergleich (siehe LW_VARIANTEN).
  * `?bogen=beine` – Beine samt Becken und Schulterblatt der Grauschwinge (Skelett) in allen Posen, im Kampf und als
  *   Gliederfigur, Glutdrache als Gegenprobe; das Halle-Skelett als Referenz in der ersten Zeile (`?halle=0` lässt es weg,
@@ -39,6 +39,8 @@ interface Fall {
   aussehen: Aussehen;
   pose: Pose | 'kampf';
   skelett: boolean;
+  /** Nur Kampf: Bewegung und Zeitpunkt (Standard: Grundstellung; `t` fehlt = Höhepunkt bzw. bei bleibenden Bewegungen das Ende). */
+  bewegung?: KampfBewegung;
 }
 
 const R = REFERENZ_AUSSEHEN;
@@ -87,12 +89,14 @@ function jungtier(a: Aussehen, reife: number): Aussehen {
   };
 }
 
-/** `?wurm=1` – der Lindwurm in allen Posen samt Jungtier und Schlüpfling (schlafend). */
+/** `?wurm=1` – der Lindwurm in allen Posen und Kampfphasen samt Jungtier und Schlüpfling. */
 const WURM_FAELLE: Fall[] = [
   ...(['schlafend', 'liegend', 'stehend', 'kampf', 'laufend', 'fliegend'] as const)
     .map((pose): Fall => ({ name: `Lindwurm ${pose}`, aussehen: R.lindwurm, pose, skelett: false })),
-  { name: 'Lindwurm-Jungtier (Reife 0,3) schlafend', aussehen: jungtier(R.lindwurm, 0.3), pose: 'schlafend', skelett: false },
-  { name: 'Lindwurm-Schlüpfling (Reife 0,05) schlafend', aussehen: jungtier(R.lindwurm, 0.05), pose: 'schlafend', skelett: false },
+  ...(['vorstoss', 'getroffen', 'niedergesunken', 'aufgeben'] as const)
+    .map((bewegung): Fall => ({ name: `Lindwurm Kampf ${bewegung}`, aussehen: R.lindwurm, pose: 'kampf', skelett: false, bewegung })),
+  ...([['Jungtier (Reife 0,3)', 0.3], ['Schlüpfling (Reife 0,05)', 0.05]] as const).flatMap(([name, reife]) =>
+    (['schlafend', 'stehend', 'kampf'] as const).map((pose): Fall => ({ name: `Lindwurm-${name} ${pose}`, aussehen: jungtier(R.lindwurm, reife), pose, skelett: false }))),
 ];
 
 /** `?gross=` vergrößert die ganze Figur (etwa 2,5 für die Lage von Kopf und Schwanz). */
@@ -125,7 +129,8 @@ function kopie(c: HTMLCanvasElement): HTMLCanvasElement {
 function kampf(r: DrachenRenderer, f: Fall, zoomMassstab = f.skelett ? 2.6 : 2.4): HTMLCanvasElement[] {
   const fig = papierfigur(r, f.aussehen, { aufloesung: zoomMassstab * D * 1.1, skelett: f.skelett });
   const g = fig.glieder;
-  const l = loese(g, kampfStellung(g, 'kampfstand', 0));
+  const b = KAMPF_BEWEGUNG[f.bewegung ?? 'kampfstand'];
+  const l = loese(g, kampfStellung(g, f.bewegung ?? 'kampfstand', b.bleibt ? b.dauer : b.hoehepunkt));
   const kopfI = g.teile.findIndex((t) => t.name === 'kopf');
   const kopf = g.teile[kopfI]!;
   const gelenk = auf(l.lage[kopfI]!, kopf.gelenk);

@@ -1,6 +1,6 @@
 /**
  * Eisstücke der Firn-Probe (ADR 0045, Auftraggeber 2026-12-07): Die Ziele liegen von Anfang an auf dem Firn des
- * Kraters, je ein kantiger Brocken aus klarem Eis mit einem blauen Kern in der Mitte. Getroffen wird, was im Umkreis des
+ * Kraters, je ein gemalter Brocken aus klarem Eis mit einem blauen Kern in der Mitte (`EIS_BROCKEN`). Getroffen wird, was im Umkreis des
  * Ziels liegt (`schiessstand.imZiel`), je näher dem Kern, desto stärker der Treffer – wie bei der Scheibe. Wo die
  * Stücke liegen, steht im Kern (`STEHENDE_ZIELE.liegend`), hier nur, wie sie aussehen.
  *
@@ -10,25 +10,26 @@
  * gleich die Pfütze da.
  */
 import type { schiessstand } from '@drachen/kern';
+import { kulissenBild } from '../kulissenbild.ts';
+import type { BildId } from '../../raeume/typen.ts';
 
 /** Zeiten ab dem Einschlag (s): Blitz, Flug der Splitter, Dampf bis er dünn wird. */
 const EIS_BRUCH = { blitz: 0.18, splitter: 1.1, dampf: 2.6 } as const;
 
 /**
- * Größe des gezeichneten Eisstücks zum Trefferkreis (`ZielLage.r`, Kern): Das Stück füllt den Kreis fast aus, damit man
- * trifft, was man sieht; der Kern sitzt in der Mitte.
+ * Gemalte Eisbrocken (P6, `werkzeuge/raeume/boden_parallax.py`, Aufträge `firn-eis-…`), reihum je Platz von links: ein
+ * hoher Zacken, ein breiter Block, ein schiefer Splitter. `breite` in Radien des Trefferkreises (`ZielLage.r`, Kern),
+ * die Höhe folgt dem Bild; `anker` ist der Punkt im Bild (Anteile von Breite und Höhe), der auf dem Boden des
+ * Trefferkreises steht. Der Brocken füllt den Kreis fast aus, damit man trifft, was man sieht.
  */
-const EIS_GROESSE = 0.92;
-
-/**
- * Umrisse der Eisstücke in Radien um die Mitte (y nach unten, Unterkante auf 1 = Boden), reihum je Platz von links:
- * ein hoher Zacken, ein breiter Block, ein schiefer Splitter.
- */
-const EIS_UMRISSE: readonly (readonly (readonly [number, number])[])[] = [
-  [[-0.78, 1], [-0.86, 0.35], [-0.42, -0.55], [-0.08, -1.05], [0.38, -0.4], [0.72, -0.1], [0.82, 1]],
-  [[-0.95, 1], [-0.9, 0.05], [-0.55, -0.6], [0.1, -0.78], [0.62, -0.5], [0.95, 0.2], [0.9, 1]],
-  [[-0.7, 1], [-0.92, 0.4], [-0.6, -0.3], [-0.2, -0.95], [0.5, -0.62], [0.8, 0.25], [0.68, 1]],
+const EIS_BROCKEN: readonly { readonly bild: BildId; readonly breite: number; readonly anker: readonly [number, number] }[] = [
+  { bild: 'minispiele/firn-eis-1', breite: 1.7, anker: [0.5, 0.96] },
+  { bild: 'minispiele/firn-eis-2', breite: 2.0, anker: [0.5, 0.96] },
+  { bild: 'minispiele/firn-eis-3', breite: 1.55, anker: [0.5, 0.96] },
 ];
+
+/** Größe der Effekte (Splitter, Pfütze, Dampf) zum Trefferkreis. */
+const EIS_GROESSE = 0.92;
 
 /** Splitter beim Bersten: Richtung (Winkel, 0 = rechts, nach oben negativ), Tempo (Radien je s) und Größe. */
 const SPLITTER: readonly (readonly [number, number, number])[] = [
@@ -38,8 +39,7 @@ const SPLITTER: readonly (readonly [number, number, number])[] = [
 
 const FARBEN = {
   tusche: 'rgba(28, 44, 62, 0.95)',
-  eis: 'rgba(214, 236, 248, 0.92)', eisSchatten: 'rgba(150, 190, 222, 0.9)', kante: 'rgba(255, 255, 255, 0.95)',
-  kern: 'rgba(70, 128, 196, 0.9)', kernHell: 'rgba(168, 210, 244, 0.95)',
+  eis: 'rgba(214, 236, 248, 0.92)',
   pfuetze: 'rgba(120, 170, 214, 0.55)', schatten: 'rgba(70, 90, 110, 0.25)',
   dampf: 'rgba(252, 253, 255, 0.95)', dampfRand: 'rgba(176, 196, 218, 0.6)', splitterRand: 'rgba(28, 44, 62, 0.55)',
 } as const;
@@ -49,71 +49,23 @@ const glatt = (u: number): number => {
   return x * x * (3 - 2 * x);
 };
 
-function umriss(l: schiessstand.ZielLage, platz: number): Path2D {
-  const r = l.r * EIS_GROESSE;
-  const p = new Path2D();
-  // Unterkante auf dem Boden des Trefferkreises (die Mitte der Lage liegt `l.r` über dem Boden)
-  const fuss = l.y + l.r;
-  EIS_UMRISSE[platz % EIS_UMRISSE.length]!.forEach(([x, y], i) => {
-    const px = l.x + x * r, py = fuss - (1 - y) * r;
-    if (i === 0) p.moveTo(px, py);
-    else p.lineTo(px, py);
-  });
-  p.closePath();
-  return p;
-}
-
-/** Ein liegendes Eisstück; sein Kern sitzt in der Mitte der Lage (dort wird gewertet). */
+/** Ein liegendes Eisstück mit seinem Schatten auf dem Firn; die Mitte der Lage (dort wird gewertet) liegt im Brocken. */
 function eisstueck(ctx: CanvasRenderingContext2D, l: schiessstand.ZielLage, platz: number): void {
   const r = l.r * EIS_GROESSE;
   const fuss = l.y + l.r;
-  // Schatten auf dem Firn
   ctx.fillStyle = FARBEN.schatten;
   ctx.beginPath();
-  ctx.ellipse(l.x + r * 0.1, fuss, r * 1.05, r * 0.16, 0, 0, Math.PI * 2);
+  ctx.ellipse(l.x + r * 0.15, fuss - r * 0.02, r * 1.1, r * 0.17, 0, 0, Math.PI * 2);
   ctx.fill();
-  const p = umriss(l, platz);
-  const g = ctx.createLinearGradient(l.x - r, fuss - 2 * r, l.x + r, fuss);
-  g.addColorStop(0, FARBEN.eis);
-  g.addColorStop(1, FARBEN.eisSchatten);
-  ctx.fillStyle = g;
-  ctx.fill(p);
-  // Kern: ein blauer, eingeschlossener Schimmer
-  ctx.save();
-  ctx.clip(p);
-  const k = ctx.createRadialGradient(l.x, l.y, 0, l.x, l.y, r * 0.55);
-  k.addColorStop(0, FARBEN.kernHell);
-  k.addColorStop(0.45, FARBEN.kern);
-  k.addColorStop(1, 'rgba(70, 128, 196, 0)');
-  ctx.fillStyle = k;
-  ctx.beginPath();
-  ctx.arc(l.x, l.y, r * 0.55, 0, Math.PI * 2);
-  ctx.fill();
-  // Facetten: helle Kanten von der Spitze ein Stück nach unten, dazu ein Glanz an der Lichtseite
-  const pkte = EIS_UMRISSE[platz % EIS_UMRISSE.length]!;
-  const spitze = pkte.reduce((a, b) => (b[1] < a[1] ? b : a));
-  const sx = l.x + spitze[0] * r, sy = fuss - (1 - spitze[1]) * r;
-  ctx.strokeStyle = FARBEN.kante;
-  ctx.lineWidth = Math.max(1, r * 0.035);
-  ctx.globalAlpha = 0.75;
-  ctx.beginPath();
-  for (const [zx, zy] of [[-0.45, 0.25], [0.15, 0.55], [0.55, 0.1]] as const) {
-    ctx.moveTo(sx, sy);
-    ctx.lineTo(l.x + zx * r, fuss - (1 - zy) * r);
-  }
-  ctx.stroke();
-  ctx.globalAlpha = 1;
-  ctx.lineWidth = Math.max(2, r * 0.09);
-  ctx.lineCap = 'round';
-  ctx.beginPath();
-  ctx.moveTo(l.x - r * 0.62, fuss - r * 0.55);
-  ctx.lineTo(l.x - r * 0.5, fuss - r * 1.15);
-  ctx.stroke();
-  ctx.restore();
-  ctx.strokeStyle = FARBEN.tusche;
-  ctx.lineWidth = Math.max(1.2, r * 0.05);
-  ctx.lineJoin = 'round';
-  ctx.stroke(p);
+  // Alle Brocken gleich anstoßen, damit kein Ziel später erscheint als die anderen
+  for (const b of EIS_BROCKEN) kulissenBild(b.bild);
+  const brocken = EIS_BROCKEN[platz % EIS_BROCKEN.length]!;
+  // Solange das Bild lädt, stehen nur Schatten und (beim Ziel, das dran ist) der Trefferkreis da
+  const img = kulissenBild(brocken.bild);
+  if (!img) return;
+  const b = brocken.breite * l.r;
+  const h = (b * img.naturalHeight) / img.naturalWidth;
+  ctx.drawImage(img, l.x - brocken.anker[0] * b, fuss - brocken.anker[1] * h, b, h);
 }
 
 /** Schmelzpfütze mit ein paar Bruchstücken, wo das Eisstück lag. */

@@ -115,7 +115,10 @@ describe('Posen – Einzelheiten', () => {
       const plan = zeichenplan(a, { pose: 'schlafend' });
       expect(g.augenZu).toBe(true);
       expect(plan.befehle.find((b) => b.name === 'kopf')?.material.auge?.zu).toBe(true);
-      expect(plan.kopfTief!, art).toBeLessThan(a.kopfHoehe * 0.4);
+      // Der Lindwurm legt den Kopf auf den umgelegten Schwanz (Ziel = dessen Oberkante), die anderen ruhen tief am Boden.
+      const auflage = a.bauplan === 'wurm' ? g.kopfZiel! : 0;
+      if (a.bauplan === 'wurm') expect(auflage, art).toBeGreaterThan(a.schwanzDicke);
+      expect(plan.kopfTief! - auflage, art).toBeLessThan(a.kopfHoehe * 0.4);
       if (g.fluegel) expect(g.fluegel.nah.art).toBe('angelegt');
       if (a.bauplan !== 'wurm') {
         expect(g.schwanzWende, art).toBeGreaterThan(0);

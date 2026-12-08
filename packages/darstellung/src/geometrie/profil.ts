@@ -30,8 +30,12 @@ export type Leibfuehrung = 'winkel' | 'boden';
 /** 'stand': Beine tragen; 'boden': Bauch liegt auf; 'schwebe': ohne Bodenkontakt; 'tuer': nur Hals und Kopf über der Boxtür. */
 export type Lage = 'stand' | 'boden' | 'schwebe' | 'tuer';
 
-/** 'frei': Halswinkel aus Gen und Profil; 'futter': Kopf zum Boden; 'ruhe': Kopf ruht tief (Schlaf). */
-export type HalsZiel = 'frei' | 'futter' | 'ruhe';
+/**
+ * 'frei': Halswinkel aus Gen und Profil; 'futter': Kopf zum Boden; 'ruhe': Kopf ruht tief (Schlaf); 'aufSchwanz': Kopf
+ * ruht auf dem umgelegten Schwanz (Schlaf mit langem Schwanz, der auf der nahen Seite bis vor die Brust reicht – sonst
+ * verdeckt er den Hals, und der Kopf scheint aus dem Schwanz zu wachsen).
+ */
+export type HalsZiel = 'frei' | 'futter' | 'ruhe' | 'aufSchwanz';
 
 /**
  * Schwanzform:
@@ -236,7 +240,7 @@ const WURM: Haltungsprofil = {
     }),
     schlafend: pose({
       lage: 'boden', leib: 'boden', beine: 'liegen', welle: { faktor: 1, mindest: 1.6, boegen: 1, wandert: false },
-      hals: { ...RUHE, laenge: 0.8 }, schwanz: { form: 'umlegen', rollung: 1 }, kopf: KOPF_SCHLAF,
+      hals: { ...RUHE, ziel: 'aufSchwanz', laenge: 0.95, winkel: 10 }, schwanz: { form: 'umlegen', rollung: 1 }, kopf: KOPF_SCHLAF,
     }),
     fressend: pose({
       leib: 'boden', hoehe: 0.92, welle: { faktor: 1, mindest: 1.15, boegen: 2, wandert: false },

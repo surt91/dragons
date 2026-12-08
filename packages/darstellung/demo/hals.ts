@@ -2,6 +2,7 @@
  * Prüfbogen „Halsansatz“: Zeilen = Fälle (alle Kopftypen schlafend, Kampf, Gegenproben), eine Spalte mit dem
  * aktuellen Stand. Jedes Feld: vergrößerter Ausschnitt am Halsansatz, darunter die ganze Figur klein. Zum Vergleich mit
  * einem älteren Stand die Seite dort aufnehmen und die Bilder nebeneinanderlegen (`?titel=` beschriftet die Spalte).
+ * `?gross=2.5` zeigt die ganze Figur größer.
  * `?bogen=beine` – Skelett-Beine (`BEIN_PROBE`) im Kampf und stehend.
  * Wenn alles gezeichnet ist, steht `data-fertig="1"` am <body>.
  */
@@ -49,9 +50,13 @@ const FAELLE: Fall[] = [
   { name: 'Glutdrache stehend (Gegenprobe)', aussehen: R.glutdrache, pose: 'stehend', skelett: false },
   { name: 'Funkendrache liegend (Gegenprobe)', aussehen: R.funkendrache, pose: 'liegend', skelett: false },
   { name: 'Wyvern fressend (Gegenprobe)', aussehen: R.wyvern, pose: 'fressend', skelett: false },
+  { name: 'Lindwurm liegend', aussehen: R.lindwurm, pose: 'liegend', skelett: false },
+  { name: 'Glutdrache liegend', aussehen: R.glutdrache, pose: 'liegend', skelett: false },
 ];
 
-const ZOOM_B = 340, ZOOM_H = 250, KLEIN_B = 300, KLEIN_H = 140;
+/** `?gross=` vergrößert die ganze Figur (etwa 2,5 für die Lage von Kopf und Schwanz). */
+const GROSS = Number(param.get('gross') ?? 1);
+const ZOOM_B = 340, ZOOM_H = 250, KLEIN_B = 300 * GROSS, KLEIN_H = 140 * GROSS;
 
 /** Ganze Figur klein und Ausschnitt am Halsansatz (gemeinsamer Maßstab je Fall über alle Varianten). */
 function statisch(r: DrachenRenderer, f: Fall, pose: Pose): HTMLCanvasElement[] {

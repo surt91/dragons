@@ -348,6 +348,15 @@ function hintenBauen(k: WirbelsaeuleKontext): { hinten: Kontrollpunkt[]; nHinten
   return { hinten, nHinten: nR + nT, wendeSegment };
 }
 
+/**
+ * Oberkante des umgelegten Schwanzes unter dem ruhenden Kopf: erste Stützstelle (von der Schulter zur Spitze), die die
+ * Stelle `x` vor der Schulter erreicht. null, wenn der Schwanz nicht so weit nach vorn reicht.
+ */
+function schwanzOberkante(hinten: readonly Kontrollpunkt[], x: number): number | null {
+  const p = hinten.find((c, i) => i > 0 && c[0] >= x && hinten[i - 1]![0] < x);
+  return p ? p[1] + p[2] * p[3] : null;
+}
+
 /** Halssegmente vor der Schulter (frei, zielsuchend oder Boxtür). */
 function halsBauen(
   a: Aussehen,
@@ -366,6 +375,7 @@ function halsBauen(
   kopfWinkelEff: number,
   korrektur: number,
   amBoden: (c: Kontrollpunkt) => Kontrollpunkt,
+  hinten: readonly Kontrollpunkt[],
 ): { vorne: Kontrollpunkt[]; kopfZiel: number | null } {
   const nN = N_HALS;
   const halsR = (t: number): number => a.rumpfDicke * 0.82 + (a.halsDicke - a.rumpfDicke * 0.82) * Math.min(1, t * 1.5);
@@ -407,8 +417,12 @@ function halsBauen(
       halsSeg = suche((b) => halsSegmente((_, t) => tuerHalsWinkel(a, pp, t, b)), -70, 220, kopfZiel + korrektur, false, false);
     }
   } else if (pp.hals.ziel !== 'frei') {
-    const fressen = pp.hals.ziel === 'futter';
-    kopfZiel = fressen ? a.kopfLaenge * 0.03 : 1.5 * st;
+    const ziel = pp.hals.ziel;
+    const fressen = ziel === 'futter';
+    kopfZiel = ziel === 'futter' ? a.kopfLaenge * 0.03
+      : ziel === 'ruhe' ? 1.5 * st
+      : ziel === 'aufSchwanz' ? schwanzOberkante(hinten, S0[0] + a.halsLaenge * pp.hals.laenge * 0.8) ?? 1.5 * st
+      : ((z: never): never => z)(ziel);
     const biegung = pp.hals.winkel, formS = pp.hals.s;
     halsSeg = suche(
       (alpha) => halsSegmente((_, t) => alpha + biegung * (t - 0.5 / nN) + a.halsS * formS * nackenForm(t), pp.hals.laenge),
@@ -578,7 +592,7 @@ export function bauen(a: Aussehen, optionen: BauOptionen = {}): Geometrie {
   const kopfWinkelEff = a.kopfWinkel + kopfDrehung;
   const { vorne, kopfZiel } = halsBauen(
     a, pp, pose, phase, st, tuer, variante, fliegt, schlag, wandert, wellenGrad, welleWinkel, S0, kopfWinkelEff,
-    optionen.kopfKorrektur ?? 0, amBoden,
+    optionen.kopfKorrektur ?? 0, amBoden, hinten,
   );
   const s0: Kontrollpunkt = [S0[0], S0[1], tuer ? a.rumpfDicke * 0.82 : a.rumpfDicke * (istSchlank ? 1 : 0.95), upR, loR];
   let ctrl: Kontrollpunkt[] = hinten.slice().reverse().concat([s0], vorne);

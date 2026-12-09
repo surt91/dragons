@@ -543,14 +543,59 @@ function falteZeichnen(ctx: CanvasRenderingContext2D, k: KieferBilder, deckung: 
 
 /** Unter diesem Winkel (rad) bleibt das ganze Kopfbild stehen: in Ruhe ist der Kopf genau das ungeteilte Original. */
 const KIEFER_ZU = 0.002;
-/** Zwischenbilder des geöffneten Kopfes je Figur (eine Leinwand je Figur, jedes Bild neu belegt). */
-const KOPF_LEINWAND = new WeakMap<Papierfigur, { kopf: HTMLCanvasElement; innen: HTMLCanvasElement; maske: HTMLCanvasElement; rand: number }>();
+/** Zwischenbild des geöffneten Kopfes je Figur (eine Leinwand je Figur, jedes Bild neu belegt). */
+const KOPF_LEINWAND = new WeakMap<Papierfigur, { kopf: HTMLCanvasElement; rand: number }>();
 
 function leinwand(b: number, h: number): HTMLCanvasElement {
   const c = document.createElement('canvas');
   c.width = b;
   c.height = h;
   return c;
+}
+
+/** Ecken eines Achtecks (Ersatz für den Kreis: Bögen im Zuschnitt kosten spürbar Zeit). */
+const ACHTECK = Array.from({ length: 8 }, (_, i): Punkt => [Math.cos((i * Math.PI) / 4), Math.sin((i * Math.PI) / 4)]);
+
+/**
+ * Pfad des um `breite / 2` aufgeweiteten Polygons, als Zuschnitt statt Füllen plus Umriss mit runden Ecken: jede Ecke
+ * entlang der gemittelten Kantennormalen nach außen versetzt (Gehrung); wo die Gehrung zu lang würde (spitze Ecken),
+ * deckt ein Achteck um die Ecke den runden Umriss. Alle Teilpfade laufen gleich um, die Regel „nonzero“ vereinigt sie.
+ */
+function aufgeweitetePfad(ctx: CanvasRenderingContext2D, punkte: readonly Punkt[], breite: number): void {
+  const p = punkte.filter((q, i) => {
+    const v = punkte[(i + punkte.length - 1) % punkte.length]!;
+    return Math.hypot(q[0] - v[0], q[1] - v[1]) > 1e-6;
+  });
+  let flaeche = 0;
+  p.forEach(([x, y], i) => {
+    const [x2, y2] = p[(i + 1) % p.length]!;
+    flaeche += x * y2 - x2 * y;
+  });
+  // positiv umlaufend wie die Achtecke (Bildkoordinaten, y nach unten); die Kantennormale zeigt dann nach außen
+  if (flaeche < 0) p.reverse();
+  const r = breite / 2;
+  const normale = (a: Punkt, b: Punkt): Punkt => {
+    const l = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    return [(b[1] - a[1]) / l, -(b[0] - a[0]) / l];
+  };
+  const spitz: Punkt[] = [];
+  ctx.beginPath();
+  p.forEach((q, i) => {
+    const n1 = normale(p[(i + p.length - 1) % p.length]!, q), n2 = normale(q, p[(i + 1) % p.length]!);
+    const mx = n1[0] + n2[0], my = n1[1] + n2[1], ml = Math.hypot(mx, my);
+    // Gehrung: Länge 1 / cos(halber Knickwinkel) = 2 / ml; länger als 1,2 · r nur über ein Achteck
+    const lang = ml < 1e-6 ? Infinity : 2 / ml;
+    if (lang > 1.2) spitz.push(q);
+    const k = ml < 1e-6 ? 0 : Math.min(1.2, lang) / ml;
+    const x = q[0] + mx * k * r, y = q[1] + my * k * r;
+    if (i === 0) ctx.moveTo(x, y);
+    else ctx.lineTo(x, y);
+  });
+  ctx.closePath();
+  for (const [x, y] of spitz) {
+    ACHTECK.forEach(([cx, cy], j) => (j === 0 ? ctx.moveTo(x + cx * r, y + cy * r) : ctx.lineTo(x + cx * r, y + cy * r)));
+    ctx.closePath();
+  }
 }
 
 /**
@@ -565,7 +610,7 @@ function kopfMitKiefer(figur: Papierfigur, winkel: number, augenZu: boolean): { 
   let l = KOPF_LEINWAND.get(figur);
   if (!l) {
     const rand = Math.ceil(Math.max(b, h) * 0.45);
-    l = { kopf: leinwand(b + 2 * rand, h + 2 * rand), innen: leinwand(b + 2 * rand, h + 2 * rand), maske: leinwand(b + 2 * rand, h + 2 * rand), rand };
+    l = { kopf: leinwand(b + 2 * rand, h + 2 * rand), rand };
     KOPF_LEINWAND.set(figur, l);
   }
   const { rand } = l;
@@ -575,40 +620,21 @@ function kopfMitKiefer(figur: Papierfigur, winkel: number, augenZu: boolean): { 
     ctx.rotate(winkel);
     ctx.translate(-dx, -dy);
   };
-  const neu = (c: HTMLCanvasElement): CanvasRenderingContext2D => {
-    const ctx = c.getContext('2d')!;
-    ctx.setTransform(1, 0, 0, 1, 0, 0);
-    ctx.globalCompositeOperation = 'source-over';
-    ctx.clearRect(0, 0, c.width, c.height);
-    ctx.translate(rand, rand);
-    return ctx;
-  };
-  // Maulinneres: oben am Oberkopf, unten am Kiefer; beschnitten auf den Keil, um ein paar Pixel unter die Lippen erweitert.
-  // Die Maske entsteht in einem eigenen Bild: Jeder Zeichenbefehl mit 'destination-in' löschte alles außerhalb seiner Form.
-  const innen = neu(l.innen);
-  innen.drawImage(k.schichten['maul-oben'], 0, 0);
-  innen.save();
-  umGelenk(innen);
-  innen.drawImage(k.schichten['maul-unten'], 0, 0);
-  innen.restore();
-  const maske = neu(l.maske);
-  const c = Math.cos(winkel), s = Math.sin(winkel);
-  const gedreht = k.maullinie.map(([x, y]): [number, number] => [dx + (x - dx) * c - (y - dy) * s, dy + (x - dx) * s + (y - dy) * c]);
-  maske.beginPath();
-  [...k.maullinie, ...gedreht.reverse()].forEach(([x, y], i) => (i === 0 ? maske.moveTo(x, y) : maske.lineTo(x, y)));
-  maske.closePath();
-  maske.fillStyle = maske.strokeStyle = '#000';
-  maske.lineJoin = 'round';
-  maske.lineWidth = Math.max(1.5, b * 0.011);
-  maske.fill();
-  maske.stroke();
-  innen.setTransform(1, 0, 0, 1, 0, 0);
-  innen.globalCompositeOperation = 'destination-in';
-  innen.drawImage(l.maske, 0, 0);
-
-  const ctx = neu(l.kopf);
+  const ctx = l.kopf.getContext('2d')!;
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.clearRect(0, 0, l.kopf.width, l.kopf.height);
+  ctx.translate(rand, rand);
   ctx.drawImage(k.schichten.hinten, 0, 0);
-  ctx.drawImage(l.innen, -rand, -rand);
+  // Maulinneres: oben am Oberkopf, unten am Kiefer; beschnitten auf den Keil, um ein paar Pixel unter die Lippen erweitert.
+  const c = Math.cos(winkel), s = Math.sin(winkel);
+  const gedreht = k.maullinie.map(([x, y]): Punkt => [dx + (x - dx) * c - (y - dy) * s, dy + (x - dx) * s + (y - dy) * c]);
+  ctx.save();
+  aufgeweitetePfad(ctx, [...k.maullinie, ...gedreht.reverse()], Math.max(1.5, b * 0.011));
+  ctx.clip();
+  ctx.drawImage(k.schichten['maul-oben'], 0, 0);
+  umGelenk(ctx);
+  ctx.drawImage(k.schichten['maul-unten'], 0, 0);
+  ctx.restore();
   ctx.drawImage(k.schichten.kehle, 0, 0);
   ctx.save();
   umGelenk(ctx);

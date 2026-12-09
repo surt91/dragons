@@ -47,6 +47,7 @@
   } from '../lib/drachenbilder.ts';
   import { bildAuftrag } from '../lib/bild-auftrag.svelte.ts';
   import { bewegungReduziert } from '../lib/einstellungen.svelte.ts';
+  import { fade } from 'svelte/transition';
   import { grafik } from '../lib/grafik.ts';
   import BildFehler from '../lib/komponenten/BildFehler.svelte';
   import {
@@ -116,6 +117,9 @@
       aktuell = false;
     };
   });
+
+  /** Millisekunden, in denen die Bewegung beim Rückweg ins Standbild ausblendet. */
+  const AUSBLENDEN_MS = 250;
 
   /** Bilder je Sekunde: Papierteile ruckeln nicht sichtbar, und acht Drachen bleiben leicht. */
   const TAKT = 30;
@@ -222,7 +226,9 @@
       style:--ei-verzug={o.art === 'ei' ? `${-(stabilerWert(o.id) * 6.5).toFixed(2)}s` : undefined}
     >
       {#if bewegung}
+        <!-- Rückweg ins Standbild (zu langsam, reduzierte Bewegung): Das letzte Bild blendet über dem Standbild aus -->
         <canvas
+          out:fade={{ duration: AUSBLENDEN_MS }}
           class="bild bewegt"
           bind:this={leinwand}
           width={Math.round(bewegung.breite * bewegung.dichte)}

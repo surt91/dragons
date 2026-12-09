@@ -6,7 +6,7 @@
 import type { Aussehen, EiAussehen, Pose } from '@drachen/kern';
 import {
   type BoxtuerBild, type BoxtuerOptionen, type DrachenRenderer, type Figurhaltung, type Papierfigur, type RaumBild, type Rechteck, type SchnappschussOptionen,
-  BOXTUER_MAUL, KAU_TAKT, SCHATTEN_LEICHT, bewegungsGrenzen, figurAufloesung, figurBild, loese, posenFigur, raumStellung, skaliert, standStellung, zeichneFigur,
+  BOXTUER_MAUL, KAU_TAKT, SCHATTEN_LEICHT, bewegungsGrenzen, figurAufloesung, figurBild, loese, posenFigur, raumStellung, innenschattenDeckung, skaliert, standStellung, zeichneFigurEinblendend,
 } from '@drachen/darstellung';
 import type { Alphamaske } from '../raeume/geometrie.ts';
 import type { BoxtuerVariante } from '../raeume/typen.ts';
@@ -244,7 +244,8 @@ export function erstelleRaumBitmaps(dienst: RaumRenderDienst) {
         x: (welt.minX - stand.welt.minX) * m, y: (stand.welt.maxY - welt.maxY) * m,
         zeichne(ctx, t, seit) {
           ctx.clearRect(0, 0, pxB, pxH);
-          zeichneFigur(ctx, figur, loese(f, raumStellung(f, pf, t, seit)), { abbildung, schatten });
+          // die Schatten je Teil lösen den Gesamtschatten des Standbilds weich ab
+          zeichneFigurEinblendend(ctx, figur, loese(f, raumStellung(f, pf, t, seit)), { abbildung, schatten }, innenschattenDeckung(seit));
         },
       };
     });

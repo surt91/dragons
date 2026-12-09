@@ -61,7 +61,11 @@ export function begrenzteStufe(stufe: number, rahmen: Rechteck): number {
 
 // ------------------------------------------------------------------ Mip-Stufen
 
-/** Halbiert ein Bild (eine Mip-Stufe); die Pixel des Originals bleiben deckungsgleich (Größe aufgerundet). */
+/**
+ * Halbiert ein Bild (eine Mip-Stufe). Der Inhalt wird genau mit ½ gezeichnet und am Ursprung ausgerichtet; bei ungerader Seite bleibt am
+ * Ende ein halbes Pixel leer (aufgerundete Größe). Gezeichnet wird in natürlicher Größe ab `x / 2`, so entsteht kein
+ * Versatz.
+ */
 function halbiert(c: HTMLCanvasElement): HTMLCanvasElement {
   const n = document.createElement('canvas');
   n.width = Math.max(1, Math.ceil(c.width / 2));

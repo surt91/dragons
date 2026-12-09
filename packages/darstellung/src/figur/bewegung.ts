@@ -163,16 +163,19 @@ const SENKUNG = new WeakMap<Gliederfigur, Senkungen>();
 /** Gesamtwinkel, um den sich der Schwanz im Schlaf höchstens einrollt (rad). */
 const EINROLLEN = grad(250);
 
-/** Flügel im Liegen angelegt: Innenteil und Hand zum Rücken bzw. am Leib entlang (rad, bei Anteil 1). */
-const ANGELEGT = { innen: grad(32), hand: grad(75) };
+/** Flügel im Liegen angelegt (rad, bei Anteil 1): Innenteil nach `Haltungsprofil.liegeFluegel`, Hand am Leib entlang. */
+const angelegt = (f: Gliederfigur): { innen: number; hand: number } => ({ innen: grad(haltungsprofil(f.aussehen.bauplan).liegeFluegel), hand: grad(75) });
 
-/** Tiefster Punkt eines Flügels (Welt-y) in einer gelösten Stellung. */
+/**
+ * Tiefster Punkt eines Flügels (Welt-y) in einer gelösten Stellung: Arm (R, E, W) am Innenteil, Finger und Hautrand
+ * an der Hand. Der hintere Ansatz B bleibt am Rücken (`fluegelhaut.ts`) und zählt nicht.
+ */
 function fluegelTief(f: Gliederfigur, l: ReturnType<typeof loese>): number {
   let tief = Infinity;
   for (const r of f.fluegel) {
     const fl = r.fluegel, innen = l.lage[r.innen]!, hand = r.hand >= 0 ? l.lage[r.hand]! : innen;
-    for (const q of [fl.E, fl.W]) tief = Math.min(tief, auf(innen, q)[1]);
-    for (const q of [...fl.F, ...fl.hautUmriss]) tief = Math.min(tief, auf(hand, q)[1]);
+    for (const q of [fl.R, fl.E, fl.W]) tief = Math.min(tief, auf(innen, q)[1]);
+    for (const q of [...fl.F, ...fl.hautUmriss.slice(3, -1)]) tief = Math.min(tief, auf(hand, q)[1]);
   }
   return tief;
 }
@@ -198,8 +201,8 @@ function senkungen(f: Gliederfigur): Senkungen {
     const mitFluegel = (k: number): Stellung => {
       const p = mische(liegend, liegend, 0);
       halsBeugen(f, p, liegen, aufbiegen);
-      p.fluegelInnen = ANGELEGT.innen * k;
-      p.fluegelHand = ANGELEGT.hand * k;
+      p.fluegelInnen = angelegt(f).innen * k;
+      p.fluegelHand = angelegt(f).hand * k;
       return p;
     };
     let fluegel = 1;
@@ -375,8 +378,9 @@ function liegeStellung(f: Gliederfigur, t: number, m: Morphs, e: number, wach = 
   p.hinten = p.hinten.map((_, j) => -hebung - (rollen * (j + 1)) / summe + w * grad(Math.min(6, 1.6 + 0.7 * j)) * Math.sin((TAU * t) / 3.3 - j * 0.75) * (1 - 0.8 * e));
   p.spitze = spitzeNach(f, w * grad(6) * (1 - 0.8 * e), (TAU * t) / 3.3 - p.hinten.length * 0.75);
   // Flügel am Leib angelegt (so weit, dass keine Spitze in den Boden reicht)
-  p.fluegelInnen = ANGELEGT.innen * s.fluegel * e;
-  p.fluegelHand = ANGELEGT.hand * s.fluegel * e;
+  const an = angelegt(f);
+  p.fluegelInnen = an.innen * s.fluegel * e;
+  p.fluegelHand = an.hand * s.fluegel * e;
   p.fuss = f.beine.map((_, i) => ({ dx: (s.fuss[i] ?? 0) * e, dy: 0, dreh: 0 }));
   p.augenZu = e > 0.85 && !wach ? 1 : m.blinzeln ? blinzeln(t) : 0;
   return p;

@@ -94,6 +94,11 @@ export interface Haltungsprofil {
    * dreht dadurch weniger gegen das letzte Halsglied.
    */
   liegeHals: number;
+  /**
+   * Innenflügel im Liegen gegen den Rücken gedreht (Grad, positiv: Hand zum Boden). Flach gehalten, damit die
+   * Membran nicht über den Rücken hinaus nach unten klappt (F5); der Wyvern hebt seine Flügelarme leicht an.
+   */
+  liegeFluegel: number;
   posen: Readonly<Record<BauPose, Posenprofil>>;
 }
 
@@ -134,6 +139,7 @@ const VIERBEINER: Haltungsprofil = {
   rollung: { grad: 250, anteil: 0.3 },
   verjuengung: 0.95,
   liegeHals: 1.6,
+  liegeFluegel: 12,
   posen: {
     stehend: pose({ fluegel: 'zeigen', rumpf: { aufrichtung: 3 }, welle: GEN_WELLE, hals: { winkel: 20, s: 1.2 } }),
     fliegend: pose({
@@ -156,6 +162,7 @@ const WYVERN: Haltungsprofil = {
   rollung: { grad: 280, anteil: 0.3 },
   verjuengung: 0.95,
   liegeHals: 1.0,
+  liegeFluegel: -4,
   posen: {
     stehend: pose({
       fluegel: 'zeigen', rumpf: { aufrichtung: 2 }, hals: { winkel: 22, s: 1.9 },
@@ -176,6 +183,7 @@ const WURM: Haltungsprofil = {
   rollung: { grad: 300, anteil: 0.3 },
   verjuengung: 0.95,
   liegeHals: 1.6,
+  liegeFluegel: 12,
   posen: {
     stehend: pose({
       leib: 'boden', welle: { faktor: 1, mindest: 1.15, boegen: 2, wandert: false },
@@ -197,6 +205,7 @@ const HIMMEL: Haltungsprofil = {
   rollung: { grad: 260, anteil: 0.3 },
   verjuengung: 1.7,
   liegeHals: 1.0,
+  liegeFluegel: 12,
   posen: {
     stehend: pose({
       lage: 'schwebe', beine: 'baumeln', welle: { faktor: 1.45, mindest: 40, boegen: 0, wandert: false },

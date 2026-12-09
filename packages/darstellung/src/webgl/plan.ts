@@ -232,7 +232,7 @@ function koerperRadien(
 
   // Halsende an den gemalten Hals anpassen
   const halsVerjuengt = K.mitte.map(() => 1);
-  const lamHinten = geo.kopf.ansatz === 'hinten' ? Math.max(km.lamJ, (km.schnitt.halsBis - km.schnitt.anker[0]) * km.k) : 0;
+  const lamHinten = geo.kopf.ansatz === 'hinten' ? halsHinterGelenk(km) : 0;
   {
     // unten: auf die Breite des gemalten Stumpfs; hinten: auf die Höhe des Hinterkopfs (`KopfSchnitt.halsHoehe`)
     const unten = geo.kopf.ansatz === 'unten';
@@ -675,6 +675,78 @@ function kopfMasse(a: Aussehen, skelett: boolean): KopfMasse {
   return { teil, meta, k, hoeheW, halsZeile, lamJ, stumpf, halsHalbbreite: (halsZeile(meta.halsAnfang).b * k) / 2, schnitt };
 }
 
+/**
+ * Geometrie mit geschnittenem Kopf an der Stelle des Standbilds (Gliederfigur: Der Kopf dreht sich als eigenes Teil, ein
+ * gemalter Halsstumpf stünde dann hinter ihm). Kommt der Hals in der Pose von hinten, ist nichts zu tun. Kommt er von
+ * unten, sitzt der Kopf, wo ihn der Kopf mit Stumpf hinsetzt (`Kopf.anker` = Anker des Schnitts), und das Halsende läuft
+ * vom Beginn des Stumpfs zu diesem Gelenk (`halsZumKopf`); der Rückenkamm dort geht mit.
+ */
+export function geschnittenerKopf(a: Aussehen, geo: Geometrie, skelett = false): Geometrie {
+  const km = kopfMasse(a, skelett);
+  if (wirksamerAnsatz(geo.kopf.ansatz, km.schnitt) === 'hinten') return { ...geo, kopf: { ...geo.kopf, ansatz: 'hinten' } };
+  const r = koerperRadien(geo, km, geo.statur);
+  const anker = kopfAbbildung(a, geo, km, r.koerperRO, r.koerperRU).welt(km.schnitt.anker);
+  const neu = halsZumKopf(geo.koerper, geo.index.schulter, anker, drehe([1, 0], kopfDrehwinkel(a, geo)), km.lamJ + km.stumpf, halsHinterGelenk(km));
+  const K = geo.koerper;
+  // Kammelemente auf dem neuen Halsende: gleiche Lage zur Mittellinie wie vorher
+  const ruecken = geo.ruecken.map((e) => {
+    const i = e.index, mo = K.mitte[i]!, mn = neu.mitte[i]!;
+    if (mo === mn) return e;
+    const to = K.tang[i]!, no = K.norm[i]!, tn = neu.tang[i]!, nn = neu.norm[i]!;
+    const dreh = (v: Punkt): Punkt => plus(mal(tn, skalar(v, to)), mal(nn, skalar(v, no)));
+    const ort = (p: Punkt): Punkt => plus(mn, dreh(minus(p, mo)));
+    return { ...e, basis: ort(e.basis), n: dreh(e.n), t: dreh(e.t), umriss: e.umriss.map(ort) };
+  });
+  return { ...geo, koerper: neu, ruecken, kopf: { ...geo.kopf, ansatz: 'hinten', anker } };
+}
+
+/** Drehwinkel des gemalten Kopfes (Grad): Gen-Kopfwinkel und Drehung der Pose. */
+const kopfDrehwinkel = (a: Aussehen, geo: Geometrie): number => a.kopfWinkel * 0.6 + geo.kopfDrehung;
+
+/** Strecke, die der von hinten kommende Hals hinter dem Gelenk unter dem Kopf weiterläuft (Welt). */
+const halsHinterGelenk = (km: KopfMasse): number => Math.max(km.lamJ, (km.schnitt.halsBis - km.schnitt.anker[0]) * km.k);
+
+/**
+ * Halsende zum Gelenk `ziel` des geschnittenen Kopfes: Bis `stumpfAb` vor dem Ende bleibt der Weg der Mittellinie, wie er
+ * ist (dort gleicht der Hals dem Standbild). Danach läuft er in einem Bogen, der die Halsrichtung aufnimmt, zum Gelenk und
+ * kommt dort in halber Kopfrichtung `vor` an; dahinter geht es `danach` geradeaus unter den Kopf. Die Stützstellen ab der
+ * Schulter (`ab`) verteilen sich gleichmäßig über den neuen Weg; Radien und Kontrollwerte bleiben je Stützstelle.
+ */
+function halsZumKopf(K: Roehre, ab: number, ziel: Punkt, vor: Punkt, stumpfAb: number, danach: number): Roehre {
+  const n = K.mitte.length;
+  const bogen = bogenlaengen(K.mitte);
+  const gesamt = bogen.at(-1) ?? 0;
+  let i0 = n - 1;
+  while (i0 > ab + 1 && gesamt - bogen[i0 - 1]! < stumpfAb) i0--;
+  const A = K.mitte[i0 - 1]!, tA = K.tang[i0 - 1]!;
+  const h = laenge(minus(ziel, A)) * 0.4;
+  const b1 = plus(A, mal(tA, h)), b2 = minus(ziel, mal(normiert(plus(tA, vor)), h));
+  const weg: Punkt[] = K.mitte.slice(ab, i0);
+  const STUECKE = 48;
+  for (let k = 1; k <= STUECKE; k++) {
+    const t = k / STUECKE, u = 1 - t;
+    weg.push(plus(plus(mal(A, u * u * u), mal(b1, 3 * u * u * t)), plus(mal(b2, 3 * u * t * t), mal(ziel, t * t * t))));
+  }
+  weg.push(plus(ziel, mal(vor, danach)));
+  const wl = bogenlaengen(weg);
+  const lang = wl.at(-1) ?? 0;
+  // gleichmäßig über den ganzen Hals: Die Halsglieder (nach Bogenlänge geschnitten) bekommen gleich viele Stützstellen
+  const mitte = [...K.mitte], norm = [...K.norm], tang = [...K.tang], oben = [...K.oben], unten = [...K.unten], s = [...K.s];
+  for (let i = ab + 1; i < n; i++) {
+    const r = punktBeiLaenge(weg, wl, ((i - ab) / (n - 1 - ab)) * lang);
+    const t = normiert(minus(weg[Math.min(weg.length - 1, r.i + 1)]!, weg[r.i]!));
+    const nn: Punkt = [-t[1], t[0]];
+    const [, , rr, auf, abw] = K.s[i]!;
+    mitte[i] = r.p;
+    tang[i] = t;
+    norm[i] = nn;
+    oben[i] = plus(r.p, mal(nn, Math.max(0, rr) * auf));
+    unten[i] = minus(r.p, mal(nn, Math.max(0, rr) * abw));
+    s[i] = [r.p[0], r.p[1], rr, auf, abw];
+  }
+  return { s, mitte, norm, tang, oben, unten };
+}
+
 function kopfAbbildung(
   a: Aussehen, geo: Geometrie, km: KopfMasse, rO: readonly number[], rU: readonly number[], lamHinten = 0,
 ): KopfAbbildung {
@@ -685,7 +757,7 @@ function kopfAbbildung(
   const vonHinten = geo.kopf.ansatz === 'hinten';
   // Bildpunkt am Ende der Halsachse: unten der Beginn des gemalten Stumpfs, hinten der gemessene Anker am Hinterhaupt
   const [hu, vAnker] = vonHinten ? km.schnitt.anker : [halsZeile(vK).u, vK];
-  const w = a.kopfWinkel * 0.6 + geo.kopfDrehung;
+  const w = kopfDrehwinkel(a, geo);
 
   // Halskurve vom Ende rückwärts: sichtbare Mitte, Normale (zum Nacken), halbe Breite
   const iStart = Math.max(1, geo.index.schulter);
@@ -703,7 +775,8 @@ function kopfAbbildung(
     const n = normiert(lerp(nor[i]!, nor[j]!, r.t));
     return { p: r.p, n, hw: (halb[i] ?? 0) + ((halb[j] ?? 0) - (halb[i] ?? 0)) * r.t };
   };
-  const J = halsBei(vonHinten ? lamHinten : lamJ);
+  const halsJ = halsBei(vonHinten ? lamHinten : lamJ);
+  const J = vonHinten && geo.kopf.anker ? { ...halsJ, p: geo.kopf.anker } : halsJ;
   const vorwaerts: Punkt = [J.n[1], -J.n[0]];
   const gesamtLaenge = lng.length > 0 ? (bogenlaengen(K.mitte).at(-1) ?? 0) : 0;
 

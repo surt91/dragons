@@ -135,6 +135,11 @@ export interface Kopf {
    * ausgeblendet (Flug, Lauf, Schlaf).
    */
   ansatz: 'unten' | 'hinten';
+  /**
+   * Nur beim Ansatz von hinten: Ort (Welt) des Ankers am Hinterhaupt (`KopfSchnitt.anker`), wenn der Kopf nicht auf der
+   * Halsmitte sitzt, sondern dort, wo ihn das Standbild mit Stumpf hinsetzt (`geschnittenerKopf`, Gliederfigur).
+   */
+  anker?: Punkt;
   laenge: number;
   hoehe: number;
   schnauze: number;

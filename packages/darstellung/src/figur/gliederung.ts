@@ -26,7 +26,7 @@ import { type Beinhaut, type Kapsel, beinhaut } from './beinhaut.ts';
 import { type HautGewicht, hautGewichte, starreGewichte } from './haut.ts';
 import type { BandOrt } from './kampf-namen.ts';
 import { netzGrenzen } from '../webgl/netz.ts';
-import { type Befehl, HALSENDE_BEFEHL, RIPPEN_BEFEHL, type Zeichenplan, zeichenplan } from '../webgl/plan.ts';
+import { type Befehl, HALSENDE_BEFEHL, RIPPEN_BEFEHL, type Zeichenplan, geschnittenerKopf, zeichenplan } from '../webgl/plan.ts';
 import { skelettGelenkkopf } from '../webgl/plan-teile.ts';
 
 /** Rand um den Drachen in Welt-Einheiten (Platz für die Schnittformen). */
@@ -264,13 +264,13 @@ function schnitte(s: readonly number[], von: number, bis: number, n: number): nu
 export function gliederfigur(a: Aussehen, optionen: GliederOptionen = {}): Gliederfigur {
   const haltung = optionen.haltung ?? 'stehend';
   // Flugfigur: Flügel oben am Beginn des Abschlags (Phase 0), dort sind sie gestreckt und fast ganz zu sehen
-  const geo = haltung === 'fliegend' ? bauen(a, { pose: 'fliegend', phase: 0 }) : bauen(a, { pose: 'stehend' });
+  const roh = haltung === 'fliegend' ? bauen(a, { pose: 'fliegend', phase: 0 }) : bauen(a, { pose: 'stehend' });
   // Der gemalte Kopf bringt einen Halsstumpf mit, der im Stand weich in den Hals übergeht. Als Papierteil dreht sich
   // der Kopf aber am Halsende; der Stumpf stünde dann als weich abgeschnittener Rest hinter dem Kopf (Fresspose). Der
-  // Halsstreifen reicht deshalb bis unter den Hinterkopf, der Kopf deckt das Halsende (wie beim „Ansatz von hinten“).
-  const kopfGeo = { ...geo.kopf, ansatz: 'hinten' as const };
-  const plan = zeichenplan(a, { geometrie: { ...geo, kopf: kopfGeo }, skelett: optionen.skelett });
-  const planZu = zeichenplan(a, { geometrie: { ...geo, augenZu: true, kopf: kopfGeo }, skelett: optionen.skelett });
+  // Kopf wird darum am Hinterhaupt geschnitten, sitzt aber wie im Standbild; das Halsende läuft zu seinem Gelenk.
+  const geo = geschnittenerKopf(a, roh, optionen.skelett);
+  const plan = zeichenplan(a, { geometrie: geo, skelett: optionen.skelett });
+  const planZu = zeichenplan(a, { geometrie: { ...geo, augenZu: true }, skelett: optionen.skelett });
   const st = geo.statur;
   const bb = plan.bbox;
   const rahmen: Rechteck = { minX: bb.minX - RAND, minY: bb.minY - RAND, maxX: bb.maxX + RAND, maxY: bb.maxY + RAND };

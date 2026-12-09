@@ -150,7 +150,9 @@ describe('Leibhaut', () => {
         if (!r || r.index > g.haut.ende) continue;
         // Scheibe, in der der Fuß liegt, und ihre Abbildung Ruhe → Stellung (wie beim Zeichnen: Dreieck oben-unten-oben).
         // Die Scheiben sind Sehnen der weichen Überblendung; im stark gebeugten Hals weichen sie um wenige Prozent ab.
-        const k = Math.min(netz.length - 2, Math.max(0, netz.findIndex((e) => e.stelle > r.index) - 1));
+        // (Ein Fuß genau am Hautende hat keine Scheibe dahinter: dann die letzte.)
+        const hinter = netz.findIndex((e) => e.stelle > r.index);
+        const k = Math.min(netz.length - 2, Math.max(0, (hinter < 0 ? netz.length : hinter) - 1));
         const M = affin([netz[k]!.oben, netz[k]!.unten, netz[k + 1]!.oben], [lage[k]![0], lage[k]![1], lage[k + 1]![0]]);
         const ziel = anwenden(M, r.basis), fuss = auf(l.zeichnen[x.teil]!, r.basis);
         const dicke = g.haut.oben[r.index]! + g.haut.unten[r.index]!;

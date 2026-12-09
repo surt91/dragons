@@ -2,7 +2,7 @@ import { type Aussehen, type ArtId, REFERENZ_AUSSEHEN } from '@drachen/kern';
 import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import { TEILE, TEIL_NAMEN } from '../src/teile/index.ts';
-import { BOXTUER_VARIANTEN, POSEN } from '../src/geometrie/haltung.ts';
+import { POSEN } from '../src/geometrie/haltung.ts';
 import { bauen } from '../src/geometrie/bauen.ts';
 import { KOPF_SCHNITT, SKELETT_KOPF_SCHNITT } from '../src/teile/kopf-schnitt.ts';
 import { type Zeichenplan, zeichenplan } from '../src/webgl/plan.ts';
@@ -64,7 +64,6 @@ describe('Zeichenplan', () => {
     const G = REFERENZ_AUSSEHEN.glutdrache;
     const faelle: [string, Parameters<typeof zeichenplan>[1]][] = [
       ...POSEN.flatMap((pose) => [0, 0.5].map((phase): [string, Parameters<typeof zeichenplan>[1]] => [`${pose} ${phase}`, { pose, phase, skelett: true }])),
-      ...BOXTUER_VARIANTEN.map((variante): [string, Parameters<typeof zeichenplan>[1]] => [`boxtuer ${variante}`, { pose: 'boxtuer', variante, skelett: true }]),
       // wie die Gliederfigur mit Halsstumpf: Geometrie mit Hals von unten vorgegeben
       ['Geometrie mit Hals von unten', { geometrie: { ...bauen(G, { pose: 'stehend' }), kopf: { ...bauen(G, { pose: 'stehend' }).kopf, ansatz: 'unten' } }, skelett: true }],
     ];
@@ -186,14 +185,11 @@ describe('Zeichenplan – Zufallsdrachen (fast-check)', () => {
     }), { numRuns: 60, seed: 4711 });
   }, 60_000);
 
-  it('alle Posen und Boxtür-Varianten, Maul offen oder zu: endlich, nichts unter der Türkante', () => {
-    const pose = fc.constantFrom(...POSEN, 'boxtuer' as const);
-    const variante = fc.constantFrom('wach' as const, 'doesen' as const, 'fressen' as const);
+  it('alle Posen, Maul offen oder zu: endlich', () => {
+    const pose = fc.constantFrom(...POSEN);
     const kiefer = fc.option(zahl(-0.2, 1), { nil: undefined });
-    fc.assert(fc.property(aussehen, pose, variante, zahl(0, 1), kiefer, (a, p, v, phase, k) => {
-      const plan = zeichenplan(a, { pose: p, variante: v, phase, kieferWinkel: k });
-      pruefePlan(plan);
-      if (p === 'boxtuer') expect(plan.bbox.minY).toBe(0);
+    fc.assert(fc.property(aussehen, pose, zahl(0, 1), kiefer, (a, p, phase, k) => {
+      pruefePlan(zeichenplan(a, { pose: p, phase, kieferWinkel: k }));
     }), { numRuns: 50, seed: 815 });
   }, 60_000);
 });

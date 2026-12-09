@@ -5,29 +5,29 @@
  * keine Zeitabhängigkeit; das Turing-Muster hängt nur an Typ und Seed).
  *
  * Ein Renderer besitzt genau einen WebGL2-Kontext und kann beliebig viele Bilder nacheinander erzeugen:
- * - `zeichne` / `zeichneEi`: in ein Canvas fester Größe einpassen (wie bisher),
- * - `bild` / `eiBild`: Bitmap für Räume mit engem Zuschnitt, Maßstab und Bodenpunkt (siehe bild.ts).
+ * - `zeichnePlan` / `zeichneEi`: in ein Canvas fester Größe einpassen (Teile der Papierfigur, Eier),
+ * - `planBild` / `eiBild`: Bitmap für Räume mit engem Zuschnitt, Maßstab und Bodenpunkt (siehe bild.ts).
+ * Drachen zeichnet der Renderer nicht mehr ganz: Alle Drachenbilder kommen aus der Papierfigur (figur/).
  *
  * Verlust des Kontexts (kontext.ts): Der Renderer verwirft dann alle GL-Objekte und legt Programm und Puffer bei der
  * Rückkehr neu an; Texturen der Teile lädt der nächste Auftrag mit `laden` wieder (sie stehen im Cache des Browsers).
  * Ein Bild, während dessen Zeichnens der Kontext fehlt, scheitert mit `GrafikFehler` 'unterbrochen' statt leer zu
  * bleiben; `bereit()` wartet auf die Rückkehr. Fertige Bilder (2D-Leinwände, Bitmaps) sind vom Verlust nicht betroffen.
  */
-import type { Aussehen, EiAussehen, Pose } from '@drachen/kern';
+import type { EiAussehen } from '@drachen/kern';
 import { eiMuster } from '../ei/muster.ts';
 import { eiPlan } from '../ei/plan.ts';
 import { musterBytes, turing } from '../muster/turing.ts';
 import { TEILE, TEIL_GRUPPEN, TEIL_NAMEN, type Wiederholung } from '../teile/manifest.ts';
 import { SKELETT_TEILE } from '../teile/skelett.ts';
 import type { Rampe } from '../farbe.ts';
-import type { BoxtuerVariante } from '../geometrie/haltung.ts';
 import type { Punkt } from '../geometrie/vektor.ts';
 import { type BildOptionen, type RaumBild, bildDaten, bildInhalt, bildRahmen, zuschneiden } from './bild.ts';
 import { type TeileQuellen, befehlsDateien, texturWahl } from './bedarf.ts';
 import { GrafikFehler, type KontextZustand, Kontextwache } from './kontext.ts';
 import { FRAGMENT_SHADER, VERTEX_SHADER } from './shader.ts';
 import type { Material } from './material.ts';
-import { type Befehl, type PlanOptionen, type Zeichenplan, zeichenplan } from './plan.ts';
+import type { Befehl, Zeichenplan } from './plan.ts';
 
 export interface RenderOptionen {
   /** Breite in Pixeln (Standard: Breite des Ziels bzw. 1200). */
@@ -46,22 +46,6 @@ export interface RenderOptionen {
   hintergrund?: string | null;
   /** Weltpunkt in der Bildmitte; Standard: Mitte der Grenzen. */
   mitte?: Punkt;
-  /** Haltung des Drachen (Standard 'stehend'). */
-  pose?: Pose;
-  /** Animationsphase 0 … 1 für 'fliegend' und 'laufend'. */
-  phase?: number;
-  /** Gleitflug ('fliegend'). */
-  gleiten?: boolean;
-  /** Nur 'boxtuer': Variante (wach, dösen, fressen). */
-  variante?: BoxtuerVariante;
-  /** Nur 'boxtuer': Höhe der Türkante über dem Boden (Welt-Einheiten). */
-  tuerHoehe?: number;
-  /** Kiefer geöffnet (rad), siehe `PlanOptionen.kieferWinkel`. */
-  kieferWinkel?: number;
-  /** Nur 'boxtuer': Bild der Kaubewegung, siehe `PlanOptionen.kauStufe`. */
-  kauStufe?: number;
-  /** Skelett-Teilesatz (`SKELETT_TEILE`) statt lebender Drachentexturen nutzen (Grauschwinge). */
-  skelett?: boolean;
 }
 
 export type { TeileQuellen } from './bedarf.ts';
@@ -92,11 +76,6 @@ async function bildLaden(url: string, leise: boolean): Promise<ImageBitmap> {
   if (!antwort?.ok) throw new Error(`Teil konnte nicht geladen werden: ${url}`);
   return createImageBitmap(await antwort.blob(), { premultiplyAlpha: 'none', colorSpaceConversion: 'none' });
 }
-
-/** Optionen des Zeichenplans aus den Bild- bzw. Renderoptionen. */
-const planOptionen = (o: RenderOptionen | BildOptionen): PlanOptionen => ({
-  pose: o.pose, phase: o.phase, gleiten: o.gleiten, variante: o.variante, tuerHoehe: o.tuerHoehe, kieferWinkel: o.kieferWinkel, kauStufe: o.kauStufe, skelett: o.skelett,
-});
 
 const rampeArray = (r: Rampe): Float32Array => new Float32Array([...r[0], ...r[1], ...r[2]]);
 
@@ -344,12 +323,7 @@ export class DrachenRenderer {
     return tex;
   }
 
-  /** Zeichnet einen Drachen (synchron; seine Teile müssen geladen sein, sonst ein Fehler statt eines halben Bildes). */
-  zeichne(aussehen: Aussehen, optionen: RenderOptionen = {}): HTMLCanvasElement {
-    return this.zeichnePlan(zeichenplan(aussehen, planOptionen(optionen)), optionen);
-  }
-
-  /** Zeichnet ein Ei, eingepasst wie `zeichne`. */
+  /** Zeichnet ein Ei, eingepasst wie `zeichnePlan`. */
   zeichneEi(ei: EiAussehen, optionen: RenderOptionen = {}): HTMLCanvasElement {
     return this.zeichnePlan(eiPlan(ei), optionen);
   }
@@ -485,11 +459,6 @@ export class DrachenRenderer {
     ctx.drawImage(this.canvas, q.x + quelle[0], q.y + quelle[1], quelle[2], quelle[3], 0, 0, quelle[2], quelle[3]);
     this.lebend();
     return { canvas, ...bildDaten(plan, rahmen) };
-  }
-
-  /** Drache als Bitmap für Räume (Pose, Ausschnitt, Maßstab bzw. Zielgröße), siehe `BildOptionen`. */
-  bild(aussehen: Aussehen, optionen: BildOptionen = {}): RaumBild {
-    return this.planBild(zeichenplan(aussehen, planOptionen(optionen)), optionen);
   }
 
   /** Ei als Bitmap für Räume; Bodenpunkt = Fußpunkt des Eis. */

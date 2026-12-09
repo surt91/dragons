@@ -103,7 +103,6 @@ export interface PlanTeileKontext {
   a: Aussehen;
   geo: Geometrie;
   st: number;
-  tuer: boolean;
   skelett: boolean;
   farben: FarbRampen;
   schuppenG: ReturnType<typeof schuppenFuer>;
@@ -146,32 +145,6 @@ export function stachelZeichnen(
   k.neu(name, sprite(basis, ax, h * (info.breite / info.hoehe), h, info.meta.basis, 3), {
     textur: 'stachel', haut: farbe, schillern: k.farben.schillern * 0.5, ...extra,
   });
-}
-
-// ---------------------------------------------------------------- Bodenschatten
-
-export function bodenschattenZeichnen(k: PlanTeileKontext): void {
-  const { geo, st, tuer, neu } = k;
-  if (geo.schwebt || tuer) return;
-  const K = geo.koerper;
-  const rumpfX = K.mitte.slice(Math.max(0, geo.index.huefte - 8), geo.index.kopf + 1).map((p) => p[0]);
-  const x0 = Math.min(...rumpfX), x1 = Math.max(...rumpfX);
-  const cx = (x0 + x1) / 2, rx = Math.max(10 * st, (x1 - x0) * 0.75);
-  const rand: Punkt[] = [];
-  for (let i = 0; i <= 40; i++) {
-    const w = (i / 40) * Math.PI * 2;
-    rand.push([cx + Math.cos(w) * rx, Math.sin(w) * Math.max(3 * st, rx * 0.07)]);
-  }
-  neu('bodenschatten', faecher([cx, 0], rand), { textur: null, haut: flach({ h: 30, s: 0.25, l: 0.14 }), deckung: 0.2, fadeQ: [1, 0] }, true);
-  for (const b of [...geo.beine.fern, ...geo.beine.nah]) {
-    const fx = (b.zehe[0] + b.fuss[0]) / 2;
-    const r: Punkt[] = [];
-    for (let i = 0; i <= 24; i++) {
-      const w = (i / 24) * Math.PI * 2;
-      r.push([fx + Math.cos(w) * b.zehR * 4, Math.sin(w) * b.zehR * 0.8]);
-    }
-    neu('fussschatten', faecher([fx, 0], r), { textur: null, haut: flach({ h: 30, s: 0.25, l: 0.12 }), deckung: b.fern ? 0.18 : 0.3, fadeQ: [1, 0] }, true);
-  }
 }
 
 // ---------------------------------------------------------------- Beine
@@ -618,45 +591,4 @@ export function barthaareZeichnen(k: PlanTeileKontext, kopf: { welt: (uv: UV) =>
     }
     neu(`barthaar${j}`, netz, { textur: 'maehne', haut: farben.maehneR, kontrast: 0.9, kante: 0.3, schillern: farben.schillern * 0.5 });
   });
-}
-
-// ---------------------------------------------------------------- Porträt-Grenzen
-
-/** Porträt: Kopf (gemalter Umriss, Hörner, Stacheln, Barthaare) und oberer Hals. */
-export function portraetGrenzen(
-  a: Aussehen,
-  geo: Geometrie,
-  befehle: readonly { name: string; netz: Netz }[],
-  kontur: readonly Punkt[],
-  koerperBogen: readonly number[],
-  koerperLaenge: number,
-  koerperRO: readonly number[],
-  koerperRU: readonly number[],
-  bbox: Rechteck,
-): Rechteck {
-  const K = geo.koerper;
-  const portraet: Rechteck = { minX: Infinity, minY: Infinity, maxX: -Infinity, maxY: -Infinity };
-  const dazu = (p: Punkt): void => {
-    if (!Number.isFinite(p[0]) || !Number.isFinite(p[1])) return;
-    portraet.minX = Math.min(portraet.minX, p[0]);
-    portraet.minY = Math.min(portraet.minY, p[1]);
-    portraet.maxX = Math.max(portraet.maxX, p[0]);
-    portraet.maxY = Math.max(portraet.maxY, p[1]);
-  };
-  kontur.forEach(dazu);
-  for (const b of befehle) {
-    if (!/^(horn-|kamm|wange|barthaar)/.test(b.name)) continue;
-    const g = netzGrenzen(b.netz);
-    if (g) {
-      dazu([g.minX, g.minY]);
-      dazu([g.maxX, g.maxY]);
-    }
-  }
-  const halsStueck = Math.max(a.kopfLaenge * 0.9, a.halsLaenge * 0.7);
-  for (let i = K.mitte.length - 1; i >= 0 && koerperLaenge - koerperBogen[i]! <= halsStueck; i--) {
-    dazu(plus(K.mitte[i]!, mal(K.norm[i]!, koerperRO[i]!)));
-    dazu(minus(K.mitte[i]!, mal(K.norm[i]!, koerperRU[i]!)));
-  }
-  if (!Number.isFinite(portraet.minX)) Object.assign(portraet, bbox);
-  return portraet;
 }

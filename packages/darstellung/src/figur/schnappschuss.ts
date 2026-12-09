@@ -7,8 +7,8 @@ import type { Aussehen } from '@drachen/kern';
 import type { Rechteck } from '../geometrie/typen.ts';
 import type { Punkt } from '../geometrie/vektor.ts';
 import { bogenlaengen } from '../geometrie/kurven.ts';
-import { type BildAusschnitt, type RaumBild, bildInhalt, bildRahmen } from '../webgl/bild.ts';
-import { zeichenplan } from '../webgl/plan.ts';
+import { bauen } from '../geometrie/bauen.ts';
+import { type BildAusschnitt, type RaumBild, bildRahmen } from '../webgl/bild.ts';
 import { bodenschattenGrenzen } from './bodenschatten.ts';
 import type { Gliederfigur } from './gliederung.ts';
 import { auf, mal } from './matrix.ts';
@@ -130,11 +130,27 @@ export function figurSchnappschuss(figur: Papierfigur, l: Loesung, o: Schnappsch
 }
 
 /**
- * Maßstab (CSS-Pixel je Welt-Einheit), in dem ein Schnappschuss etwa erscheinen wird – aus dem Zeichenplan geschätzt,
- * bevor es die Figur gibt. Daraus folgt die Auflösungsstufe der Figur (`figurAufloesung(…, 'bild')`); die Stufe ist
- * grob gestuft, kleine Abweichungen zum späteren Rahmen der Figur ändern sie nicht.
+ * Umriss des Drachen (Welt), geschätzt aus der Geometrie, bevor es die Figur gibt: das ganze Tier in der Haltung bzw.
+ * beim Porträt Kopf samt Hörnern und ein Stück Hals darunter. Für Maßstab und Auflösungsstufe; die Stufen sind grob,
+ * kleine Abweichungen zum späteren Rahmen der Figur ändern sie nicht.
  */
-export function schnappschussMassstab(aussehen: Aussehen, o: Pick<SchnappschussOptionen, 'ausschnitt' | 'passend' | 'rand'> & { skelett?: boolean }): number {
-  const plan = zeichenplan(aussehen, { pose: 'stehend', skelett: o.skelett ?? false });
-  return bildRahmen(bildInhalt(plan, { ausschnitt: o.ausschnitt }), { ausschnitt: o.ausschnitt, passend: o.passend, fest: true, rand: o.rand ?? 0 }).massstab;
+export function umrissGeschaetzt(aussehen: Aussehen, o: { haltung?: 'stehend' | 'fliegend'; ausschnitt?: BildAusschnitt } = {}): Rechteck {
+  const geo = bauen(aussehen, { pose: o.haltung ?? 'stehend' });
+  if (o.ausschnitt !== 'portraet') return geo.bbox;
+  const punkte = [...geo.kopf.umriss, ...geo.hoerner.nah.umrisse.flat(), ...geo.hoerner.fern.umrisse.flat()];
+  const xs = punkte.map((p) => p[0]), ys = punkte.map((p) => p[1]);
+  const r = { minX: Math.min(...xs), maxX: Math.max(...xs), minY: Math.min(...ys), maxY: Math.max(...ys) };
+  if (![r.minX, r.maxX, r.minY, r.maxY].every(Number.isFinite)) return geo.bbox;
+  // ein Stück Hals unter dem Kopf, wie im Porträt der Figur
+  const hals = Math.max(aussehen.kopfLaenge * 0.9, aussehen.halsLaenge * 0.7) * 0.5;
+  const rand = Math.max(r.maxX - r.minX, r.maxY - r.minY) * 0.06;
+  return { minX: r.minX - rand, maxX: r.maxX + rand, minY: r.minY - hals - rand, maxY: r.maxY + rand };
+}
+
+/**
+ * Maßstab (CSS-Pixel je Welt-Einheit), in dem ein Schnappschuss etwa erscheinen wird – aus `umrissGeschaetzt`, bevor es
+ * die Figur gibt. Daraus folgt die Auflösungsstufe der Figur (`figurAufloesung(…, 'bild')`).
+ */
+export function schnappschussMassstab(aussehen: Aussehen, o: Pick<SchnappschussOptionen, 'ausschnitt' | 'passend' | 'rand'>): number {
+  return bildRahmen(umrissGeschaetzt(aussehen, { ausschnitt: o.ausschnitt }), { ausschnitt: o.ausschnitt, passend: o.passend, fest: true, rand: o.rand ?? 0 }).massstab;
 }

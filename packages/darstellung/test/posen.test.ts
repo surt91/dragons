@@ -1,13 +1,14 @@
-import { type Aussehen, type ArtId, type EiAussehen, type Pose, REFERENZ_AUSSEHEN } from '@drachen/kern';
+import { type Aussehen, type ArtId, type EiAussehen, REFERENZ_AUSSEHEN } from '@drachen/kern';
 import { describe, expect, it } from 'vitest';
 import {
   POSEN, allePunkte, bauen, bildDaten, bildInhalt, bildRahmen, eiMuster, eiPlan, fluegelSchlag, fussBahn, haltungsprofil, netzGrenzen,
   weltZuBild, zeichenplan, type Geometrie, type Zeichenplan,
+  type BauPose,
 } from '../src/index.ts';
 import { ersteUnendliche } from './hilfen.ts';
 
 const ARTEN = Object.keys(REFERENZ_AUSSEHEN) as ArtId[];
-const RUHE: Pose[] = ['stehend', 'liegend', 'schlafend', 'fressend'];
+const RUHE: BauPose[] = ['stehend', 'liegend', 'schlafend', 'fressend'];
 
 /** Jungtier wie im Kern (`aussehenVon`): alle Längen mit dem Wachstumsfaktor. */
 function jungtier(a: Aussehen, reife: number): Aussehen {
@@ -33,7 +34,7 @@ function pruefePlan(plan: Zeichenplan): void {
     expect(Math.max(-1, ...b.netz.idx), b.name).toBeLessThan(ecken);
   }
   expect(ersteUnendliche(plan.befehle.map((b) => b.netz))).toBeNull();
-  expect(ersteUnendliche({ bbox: plan.bbox, boden: plan.boden, anker: plan.anker, auge: plan.auge, portraet: plan.portraet })).toBeNull();
+  expect(ersteUnendliche({ bbox: plan.bbox, boden: plan.boden, anker: plan.anker, auge: plan.auge })).toBeNull();
 }
 
 describe('Posen – alle Baupläne, Referenzarten und Jungtiere', () => {
@@ -226,23 +227,6 @@ describe('Bild-Export: Layout und Metadaten', () => {
     const d = bildDaten(plan, bildRahmen(bildInhalt(plan), { massstab: 1 }));
     expect(plan.boden.amBoden).toBe(false);
     expect(d.boden[1]).toBeGreaterThan(d.hoehe);
-  });
-
-  it('Porträt: Kopf und Hals, Auge im Bild, feste Rahmengröße', () => {
-    for (const art of ARTEN) {
-      const plan = zeichenplan(REFERENZ_AUSSEHEN[art]);
-      const p = bildInhalt(plan, { ausschnitt: 'portraet' });
-      const ganz = plan.bbox;
-      expect(p.maxX - p.minX, art).toBeLessThan(ganz.maxX - ganz.minX);
-      const rahmen = bildRahmen(p, { ausschnitt: 'portraet', passend: { breite: 170, hoehe: 210 }, fest: true });
-      expect(rahmen.breite).toBe(170);
-      expect(rahmen.hoehe).toBe(210);
-      const auge = weltZuBild(rahmen, plan.auge!);
-      expect(auge[0], art).toBeGreaterThan(0);
-      expect(auge[0], art).toBeLessThan(170);
-      expect(auge[1], art).toBeGreaterThan(0);
-      expect(auge[1], art).toBeLessThan(210);
-    }
   });
 });
 

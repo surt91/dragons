@@ -1,12 +1,11 @@
 /**
- * Haltungsprofile je Bauplan (raumansichten.md, „Haltungsprofile je Bauplan“) und Boxtür-Pose: Charakter der Silhouetten,
- * Grenzen (nichts durch den Boden bzw. unter die Türkante), Kopfhöhen und Determinismus.
+ * Haltungsprofile je Bauplan (raumansichten.md, „Haltungsprofile je Bauplan“): Charakter der Silhouetten,
+ * Grenzen (nichts durch den Boden), Kopfhöhen und Determinismus.
  */
-import { type Aussehen, type ArtId, type Bauplan, type Pose, REFERENZ_AUSSEHEN } from '@drachen/kern';
+import { type Aussehen, type ArtId, type Bauplan, REFERENZ_AUSSEHEN } from '@drachen/kern';
 import { describe, expect, it } from 'vitest';
 import {
-  BOXTUER_MAUL, BOXTUER_VARIANTEN, HALTUNGSPROFILE, POSEN, allePunkte, bauen, bildDaten, bildInhalt, bildRahmen, nackenForm, rollWinkel,
-  tuerHoehe, zeichenplan, type Geometrie,
+  HALTUNGSPROFILE, POSEN, allePunkte, bauen, nackenForm, rollWinkel, zeichenplan, type Geometrie,
 } from '../src/index.ts';
 import { ersteUnendliche } from './hilfen.ts';
 
@@ -47,8 +46,7 @@ describe('Haltungsprofile – Tabelle und Kurven', () => {
     for (const b of BAUPLAENE) {
       const p = HALTUNGSPROFILE[b];
       expect(p.bauplan).toBe(b);
-      for (const pose of [...POSEN, 'boxtuer' as Pose]) expect(p.posen[pose], `${b} ${pose}`).toBeDefined();
-      expect(p.posen.boxtuer.lage).toBe('tuer');
+      for (const pose of POSEN) expect(p.posen[pose], `${b} ${pose}`).toBeDefined();
     }
     expect(HALTUNGSPROFILE.wyvern.beine).toMatchObject({ paare: 'hinten', art: 'vogel' });
     expect(HALTUNGSPROFILE.wurm.beine.paare).toBe('vorne');
@@ -216,109 +214,10 @@ describe('Schwanzrollung und Boden', () => {
   });
 });
 
-describe('Boxtür-Pose', () => {
-  it.each(ARTEN)('%s: nur Hals und Kopf über der Türkante, in allen Varianten', (art) => {
-    const a = REFERENZ_AUSSEHEN[art];
-    for (const variante of BOXTUER_VARIANTEN) {
-      const plan = zeichenplan(a, { pose: 'boxtuer', variante });
-      expect(ersteUnendliche(plan.befehle.map((b) => b.netz)), variante).toBeNull();
-      expect(plan.pose).toBe('boxtuer');
-      expect(plan.bbox.minY, variante).toBe(0);
-      expect(plan.befehle.some((b) => /^(bein|fluegel|schwanz)/.test(b.name)), variante).toBe(false);
-      // jede Fläche wird an der Türkante abgeschnitten
-      expect(plan.befehle.every((b) => b.schatten || b.material.fadeEbene?.[1] === -1), variante).toBe(true);
-      expect(plan.tuer, variante).not.toBeNull();
-      expect(plan.tuer!.von, variante).toBeLessThan(plan.tuer!.x);
-      expect(plan.tuer!.bis, variante).toBeGreaterThan(plan.tuer!.x);
-      expect(plan.boden).toMatchObject({ x: plan.tuer!.x, amBoden: true });
-      expect(plan.auge![1], variante).toBeGreaterThan(0);
-    }
-  });
-
-  it('wach erhoben, dösend mit dem Kinn auf der Tür und geschlossenen Augen, fressend mit der Schnauze hinter der Kante', () => {
-    for (const art of ARTEN) {
-      const a = REFERENZ_AUSSEHEN[art];
-      const wach = zeichenplan(a, { pose: 'boxtuer' });
-      const doesen = zeichenplan(a, { pose: 'boxtuer', variante: 'doesen' });
-      const fressen = zeichenplan(a, { pose: 'boxtuer', variante: 'fressen' });
-      expect(wach.kopfTief!, art).toBeGreaterThan(a.kopfHoehe * 0.3);
-      expect(doesen.kopfTief!, art).toBeGreaterThan(-1);
-      expect(doesen.kopfTief!, art).toBeLessThan(a.kopfHoehe * 0.2);
-      expect(fressen.kopfTief!, art).toBeLessThan(0);
-      expect(doesen.bbox.maxY, art).toBeLessThan(wach.bbox.maxY);
-      expect(doesen.befehle.find((b) => b.name === 'kopf')?.material.auge?.zu, art).toBe(true);
-      expect(wach.befehle.find((b) => b.name === 'kopf')?.material.auge?.zu, art).toBe(false);
-    }
-  });
-
-  it('fressend kaut: Die Stufen öffnen das Maul verschieden weit, Kopf und Hals bleiben, wo sie sind', () => {
-    for (const art of ARTEN) {
-      const a = REFERENZ_AUSSEHEN[art];
-      const stufen = BOXTUER_MAUL.fressen.map((_, kauStufe) => zeichenplan(a, { pose: 'boxtuer', variante: 'fressen', kauStufe }));
-      expect(stufen.length, art).toBeGreaterThan(1);
-      for (const p of stufen.slice(1)) {
-        expect(p.auge, art).toEqual(stufen[0]!.auge);
-        expect(p.tuer, art).toEqual(stufen[0]!.tuer);
-        expect(p.kopfTief, art).toBe(stufen[0]!.kopfTief);
-      }
-      const unterkiefer = (p: (typeof stufen)[number]) => p.befehle.find((b) => b.name === 'kopf-kiefer')?.netz.pos;
-      expect(new Set(stufen.map((p) => JSON.stringify(unterkiefer(p)))).size, art).toBe(stufen.length);
-    }
-  });
-
-  it('Größe über der Tür: Hals und Kopf etwa eine halbe bis ganze Rumpflänge hoch', () => {
-    for (const art of ['glutdrache', 'wyvern', 'funkendrache', 'lindwurm'] as const) {
-      const a = REFERENZ_AUSSEHEN[art];
-      const b = zeichenplan(a, { pose: 'boxtuer' }).bbox;
-      expect(b.maxY, art).toBeGreaterThan(a.rumpfLaenge * 0.45);
-      expect(b.maxY, art).toBeLessThan(a.rumpfLaenge * 1.2);
-    }
-  });
-
-  it('Jungtier hinter der Tür der Erwachsenen: der Kopf schaut gerade so hervor', () => {
-    const erwachsen = REFERENZ_AUSSEHEN.glutdrache;
-    const s = 0.35 + 0.65 * 0.1;
-    const jung: Aussehen = {
-      ...structuredClone(erwachsen),
-      rumpfLaenge: erwachsen.rumpfLaenge * s, rumpfDicke: erwachsen.rumpfDicke * s, beinHoehe: erwachsen.beinHoehe * s,
-      halsLaenge: erwachsen.halsLaenge * s, halsDicke: erwachsen.halsDicke * s, kopfLaenge: erwachsen.kopfLaenge * s,
-      kopfHoehe: erwachsen.kopfHoehe * s, schwanzLaenge: erwachsen.schwanzLaenge * s, schwanzDicke: erwachsen.schwanzDicke * s,
-      hornLaenge: erwachsen.hornLaenge * 0.1 * s,
-    };
-    const hoehe = tuerHoehe(erwachsen);
-    expect(hoehe).toBeGreaterThan(tuerHoehe(jung));
-    const plan = zeichenplan(jung, { pose: 'boxtuer', tuerHoehe: hoehe });
-    expect(plan.auge![1]).toBeGreaterThan(0);
-    expect(plan.bbox.maxY).toBeGreaterThan(jung.kopfHoehe * 0.3);
-    expect(plan.bbox.maxY).toBeLessThan(jung.kopfHoehe * 2);
-  });
-
-  it('Bildmetadaten: Türkante auf der Unterkante des Inhalts, Halsbreite, Spiegeln über die Bildbreite', () => {
-    const plan = zeichenplan(REFERENZ_AUSSEHEN.wyvern, { pose: 'boxtuer', variante: 'doesen' });
-    const rahmen = bildRahmen(bildInhalt(plan), { massstab: 0.8, rand: 2 });
-    const d = bildDaten(plan, rahmen);
-    expect(d.tuerkante).toBeDefined();
-    expect(d.tuerkante![1]).toBeCloseTo(d.hoehe - 2, 0);
-    expect(d.tuerkante).toEqual(d.boden);
-    expect(d.tuerkante![0]).toBeGreaterThan(0);
-    expect(d.tuerkante![0]).toBeLessThan(d.breite);
-    expect(d.halsBreite).toBeCloseTo(d.auflage[1] - d.auflage[0], 6);
-    expect(d.halsBreite!).toBeGreaterThan(REFERENZ_AUSSEHEN.wyvern.halsDicke * 0.8 * 0.8);
-    // andere Posen haben keine Türkante
-    const stehend = zeichenplan(REFERENZ_AUSSEHEN.wyvern);
-    expect(bildDaten(stehend, bildRahmen(bildInhalt(stehend))).tuerkante).toBeUndefined();
-  });
-});
-
 describe('Determinismus aller Profile', () => {
-  it.each(ARTEN)('%s: gleiche Eingabe → gleiche Geometrie in allen Posen und Varianten', (art) => {
+  it.each(ARTEN)('%s: gleiche Eingabe → gleiche Geometrie in allen Posen', (art) => {
     for (const pose of POSEN) {
       expect(bauen(structuredClone(REFERENZ_AUSSEHEN[art]), { pose, phase: 0.42 })).toEqual(bauen(REFERENZ_AUSSEHEN[art], { pose, phase: 0.42 }));
     }
-    for (const variante of BOXTUER_VARIANTEN) {
-      expect(bauen(structuredClone(REFERENZ_AUSSEHEN[art]), { pose: 'boxtuer', variante })).toEqual(bauen(REFERENZ_AUSSEHEN[art], { pose: 'boxtuer', variante }));
-    }
-    // die Variante wirkt nur an der Boxtür
-    expect(bauen(REFERENZ_AUSSEHEN[art], { variante: 'doesen' })).toEqual(bauen(REFERENZ_AUSSEHEN[art]));
   });
 });

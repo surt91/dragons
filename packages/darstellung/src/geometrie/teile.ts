@@ -22,7 +22,7 @@ export const KOPF_UMRISS: readonly (readonly [number, number])[] = [
 
 /** Rückenkamm (Stacheln, Platten, Mähne) entlang der Körperröhre. */
 export function rueckenBauen(
-  a: Aussehen, koerper: Roehre, schwanzWende: number, st: number, schwebt: boolean, tuer: boolean, iKopf: number, proSeg: number, nT: number,
+  a: Aussehen, koerper: Roehre, schwanzWende: number, st: number, schwebt: boolean, iKopf: number, proSeg: number, nT: number,
 ): { ruecken: RueckenElement[]; punkte: Punkt[] } {
   const ruecken: RueckenElement[] = [];
   const punkte: Punkt[] = [];
@@ -34,7 +34,7 @@ export function rueckenBauen(
   const kn = (i: number): Punkt => koerper.norm[Math.max(0, Math.min(N - 1, i))]!;
   const kt = (i: number): Punkt => koerper.tang[Math.max(0, Math.min(N - 1, i))]!;
 
-  const iR0 = tuer ? 0 : Math.round(nT * 0.32 * proSeg), iR1 = iKopf - Math.round(proSeg * 0.8);
+  const iR0 = Math.round(nT * 0.32 * proSeg), iR1 = iKopf - Math.round(proSeg * 0.8);
   const schrittFaktor = a.rueckenTyp === 'maehne' ? 0.7 : a.rueckenTyp === 'platten' ? 1.5 : 1.05;
   const schritt = Math.max(5 * st, a.rueckenGroesse * schrittFaktor);
   let abstandAkk = 0;
@@ -50,7 +50,6 @@ export function rueckenBauen(
     const n = gewendet ? mal(kn(i), -1) : kn(i), t = kt(i);
     // am Boden keine Stacheln, die in den Boden zeigen (etwa im Bogen des umgelegten Schwanzes); an der Boxtür nur über der Kante
     if (!schwebt && n[1] < -0.2) continue;
-    if (tuer && km(i)[1] < 0) continue;
     const basis = gewendet ? koerper.unten[i]! : koerper.oben[i]!;
     const breite = schritt * (a.rueckenTyp === 'platten' ? 0.62 : 0.5);
     const b1 = minus(plus(basis, mal(t, -breite)), mal(n, 2 * st));
@@ -78,8 +77,8 @@ export function rueckenBauen(
 }
 
 /** Schwanzspitze (Spaten, Stachel, Keule, Quaste). */
-export function spitzeBauen(a: Aussehen, koerper: Roehre, spitzeW: number, tuer: boolean): { spitze: Schwanzspitze | null; punkte: Punkt[] } {
-  if (a.schwanzSpitze === 'keine' || !(spitzeW > 0) || tuer) return { spitze: null, punkte: [] };
+export function spitzeBauen(a: Aussehen, koerper: Roehre, spitzeW: number): { spitze: Schwanzspitze | null; punkte: Punkt[] } {
+  if (a.schwanzSpitze === 'keine' || !(spitzeW > 0)) return { spitze: null, punkte: [] };
   const N = koerper.s.length;
   const km = (i: number): Punkt => koerper.mitte[Math.max(0, Math.min(N - 1, i))]!;
   const p = km(0);

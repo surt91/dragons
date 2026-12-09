@@ -12,8 +12,10 @@ export {
   type Papierfigur, type PapierfigurOptionen, type Teilbild, type Papierschatten, type ZeichenOptionen, type FigurBildOptionen, type KieferBilder,
 } from './papierfigur.ts';
 export { figurAufloesung, type FigurZweck } from './stufen.ts';
-export { figurSchnappschuss, schnappschussMassstab, type SchnappschussOptionen } from './schnappschuss.ts';
-export { BOXTUER_OHNE, figurBoxtuerSchritte, type BoxtuerOptionen } from './boxtuer.ts';
+export { figurSchnappschuss, schnappschussMassstab, umrissGeschaetzt, type SchnappschussOptionen } from './schnappschuss.ts';
+export {
+  BOXTUER_MAUL, BOXTUER_OHNE, BOXTUER_VARIANTEN, KAU_TAKT, figurBoxtuerSchritte, tuerHoehe, type BoxtuerBild, type BoxtuerOptionen, type BoxtuerVariante,
+} from './boxtuer.ts';
 export { posenFigur, standStellung, raumStellung, abtastZeiten, bewegungsGrenzen, STANDBILD_MORPHS, type PosenFigur } from './raum.ts';
 export {
   KAMPF_ZEICHEN, KAMPF_FEINE_ZEICHEN, KAMPF_KOMMANDOS, KAMPF_AUSFUEHRUNGEN, KAMPF_BEWEGUNGEN, BAND_ORTE,

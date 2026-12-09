@@ -7,12 +7,11 @@
  * Der Kopf bleibt ganz sichtbar (er hängt beim Fressen vor der Tür); vom Übrigen nur, was über der Türkante und vor
  * der Hinterkante des Halses liegt. Beine und Flügel bleiben ganz hinter der Tür.
  */
+import type { Aussehen } from '@drachen/kern';
+import { haltungsprofil } from '../geometrie/profil.ts';
 import type { Rechteck } from '../geometrie/typen.ts';
-import type { BoxtuerVariante } from '../geometrie/haltung.ts';
-import { tuerHoehe } from '../geometrie/bauen.ts';
 import type { Punkt } from '../geometrie/vektor.ts';
 import type { RaumBild } from '../webgl/bild.ts';
-import { BOXTUER_MAUL } from '../webgl/plan.ts';
 import { stellung } from './bewegung.ts';
 import { grad, halsBeugen } from './bewegung-hilfen.ts';
 import type { Gliederfigur, Gruppe } from './gliederung.ts';
@@ -20,6 +19,51 @@ import { type Mat, auf, mal } from './matrix.ts';
 import { type Papierfigur, type Schnittkante, figurBild, figurGrenzen, zeichneFigur } from './papierfigur.ts';
 import { STANDBILD_MORPHS } from './raum.ts';
 import { type Loesung, type Stellung, kieferMaximum, loese, mische } from './stellung.ts';
+
+/**
+ * Varianten der Boxtür: 'wach' – Kopf erhoben, Blick nach vorn; 'doesen' – Kopf auf der Tür abgelegt, Augen zu;
+ * 'fressen' – Kopf gesenkt, hängt vor der Tür in den Trog.
+ */
+export type BoxtuerVariante = 'wach' | 'doesen' | 'fressen';
+export const BOXTUER_VARIANTEN: readonly BoxtuerVariante[] = ['wach', 'doesen', 'fressen'];
+
+/**
+ * Öffnung des Mauls an der Boxtür je Variante (Anteil des größten Winkels), je Bild der Kaubewegung (`kauStufe`): Beim
+ * Fressen kaut der Drache (das erste Bild ist das Standbild, die App spielt die Stufen hin und zurück ab); wach und
+ * dösend bleibt das Maul zu.
+ */
+export const BOXTUER_MAUL = {
+  wach: [0], doesen: [0], fressen: [0.5, 0.36, 0.2, 0.06],
+} as const satisfies Record<BoxtuerVariante, readonly number[]>;
+/** Dauer eines Bildes der Kaubewegung an der Boxtür (Sekunden). */
+export const KAU_TAKT = 0.11;
+
+/** Anteil der Halslänge, um den die Türkante über der Standhöhe des Trägers liegt (Bezug für Jungtiere). */
+const TUER_HALS = 0.3;
+
+/**
+ * Bezugshöhe der Türkante (Welt-Einheiten) aus den Proportionen: Standhöhe des Trägers plus ein Stück Hals. Zählt nur
+ * im Verhältnis – die App gibt für Jungtiere die Höhe des Erwachsenen (`BoxtuerOptionen.tuerHoehe`), die Figur hebt die
+ * Tür um das Verhältnis zur eigenen.
+ */
+export function tuerHoehe(a: Aussehen): number {
+  const stand = haltungsprofil(a.bauplan).stand;
+  const y = Math.max(0, a.beinHoehe) * stand.bein + Math.max(0, a.rumpfDicke) * stand.rumpf + TUER_HALS * Math.max(0, a.halsLaenge);
+  return Number.isFinite(y) ? y : 0;
+}
+
+/** Bild der Figur über der Boxtür: ein Raumbild mit Türkante, Halsbreite und (beim Fressen) Schnauzenspitze. */
+export interface BoxtuerBild extends RaumBild {
+  /**
+   * Punkt (CSS-Pixel), an dem die Mittellinie des Halses die Türkante kreuzt. Blick nach links: Bild spiegeln, dann liegt
+   * der Punkt bei `breite − tuerkante[0]`.
+   */
+  tuerkante: Punkt;
+  /** Breite des Halses an der Türkante (CSS-Pixel). */
+  halsBreite: number;
+  /** Nur fressend: Schnauzenspitze (CSS-Pixel), die tiefste Stelle von Schnauze und Unterkiefer. */
+  schnauze?: Punkt;
+}
 
 export interface BoxtuerOptionen {
   variante: BoxtuerVariante;
@@ -351,7 +395,7 @@ function* boxtuerAufbau(figur: Papierfigur, o: BoxtuerOptionen): Generator<void,
  * Türkante, Bildpixel), `halsBreite` und beim Fressen `schnauze`. Alle Kaustufen einer Variante haben denselben
  * Ausschnitt.
  */
-export function* figurBoxtuerSchritte(figur: Papierfigur, o: BoxtuerOptionen): Generator<void, RaumBild, void> {
+export function* figurBoxtuerSchritte(figur: Papierfigur, o: BoxtuerOptionen): Generator<void, BoxtuerBild, void> {
   const { loesungen, ohne, kante, welt, hals, spitze } = yield* boxtuerAufbau(figur, o);
   const l = loesungen[Math.max(0, Math.min(loesungen.length - 1, Math.round(o.kauStufe ?? 0)))]!;
   const bild = figurBild(figur, l, { massstab: o.massstab, dichte: o.dichte ?? 1, rand: 2, grenzen: welt, ohne, kante });

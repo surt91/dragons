@@ -20,7 +20,6 @@ export interface BeinKontext {
   phase: number;
   schwebt: boolean;
   schlag: Schlag | null;
-  tuer: boolean;
   km: (i: number) => Punkt;
   kn: (i: number) => Punkt;
   ks: (i: number) => Kontrollpunkt;
@@ -33,7 +32,7 @@ export interface BeinKontext {
 
 /** Baut alle Beine einer Pose (nah und fern) und sammelt ihre Umrisspunkte für die Bounding Box. */
 export function beineBauen(k: BeinKontext): { beine: Geometrie['beine']; punkte: Punkt[] } {
-  const { a, plan, prof, st, beinArt, beinLaenge, standHoehe, phase, schwebt, schlag, tuer, km, kn, ks, iSchulter, iHuefte, iKopf, proSeg, nKoerper } = k;
+  const { a, plan, prof, st, beinArt, beinLaenge, standHoehe, phase, schwebt, schlag, km, kn, ks, iSchulter, iHuefte, iKopf, proSeg, nKoerper } = k;
   const beine: Geometrie['beine'] = { nah: [], fern: [] };
   const punkte: Punkt[] = [];
   const merke = <T extends readonly Punkt[]>(pts: T): T => {
@@ -166,9 +165,7 @@ export function beineBauen(k: BeinKontext): { beine: Geometrie['beine']; punkte:
 
   const vorderAnker = Math.min(iKopf - proSeg, iSchulter + Math.round(proSeg * 0.4));
   const hinterAnker = iHuefte + Math.round(proSeg * 0.55);
-  if (tuer) {
-    // Boxtür: die Beine stecken hinter der Tür
-  } else if (prof.beine.paare === 'vier') {
+  if (prof.beine.paare === 'vier') {
     einBein(hinterAnker, false, true, -14);
     einBein(vorderAnker, true, true, -16);
     einBein(hinterAnker, false, false, 4);

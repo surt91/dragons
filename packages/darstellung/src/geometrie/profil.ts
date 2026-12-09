@@ -17,8 +17,8 @@
  *
  * Winkel in Grad. Leibwinkel zählen vom Rücken zum Schwanz hin: + = nach unten (Brust höher als Hüfte).
  */
-import type { Bauplan, Pose } from '@drachen/kern';
-import type { BeinArt, FluegelArt } from './haltung.ts';
+import type { Bauplan } from '@drachen/kern';
+import type { BauPose, BeinArt, FluegelArt } from './haltung.ts';
 
 /**
  * Wie der Leib (Rumpf und Schwanz) gelegt wird:
@@ -27,8 +27,8 @@ import type { BeinArt, FluegelArt } from './haltung.ts';
  */
 export type Leibfuehrung = 'winkel' | 'boden';
 
-/** 'stand': Beine tragen; 'boden': Bauch liegt auf; 'schwebe': ohne Bodenkontakt; 'tuer': nur Hals und Kopf über der Boxtür. */
-export type Lage = 'stand' | 'boden' | 'schwebe' | 'tuer';
+/** 'stand': Beine tragen; 'boden': Bauch liegt auf; 'schwebe': ohne Bodenkontakt. */
+export type Lage = 'stand' | 'boden' | 'schwebe';
 
 /**
  * 'frei': Halswinkel aus Gen und Profil; 'futter': Kopf zum Boden; 'ruhe': Kopf ruht tief (Schlaf).
@@ -110,7 +110,7 @@ export interface Haltungsprofil {
    * dreht dadurch weniger gegen das letzte Halsglied.
    */
   liegeHals: number;
-  posen: Readonly<Record<Pose, Posenprofil>>;
+  posen: Readonly<Record<BauPose, Posenprofil>>;
 }
 
 // ---------------------------------------------------------------- Bausteine
@@ -155,8 +155,6 @@ const SAEUGER: Haltungsprofil['beine'] = {
  * Boxtür: nur Hals und Kopf. Der Hals steigt steil hinter der Türkante auf und schwingt nach vorn; die Variante
  * (wach, dösen, fressen) legt `bauen` fest. `winkel` ist hier der Winkel des oberen Halsendes, `s` die S-Krümmung.
  */
-const TUER = (hals: Partial<Posenprofil['hals']> = {}): Posenprofil =>
-  pose({ lage: 'tuer', beine: 'stehen', fluegel: 'angelegt', hals: { winkel: 34, s: 1, ...hals }, schwanz: { rollung: 0 } });
 
 // ---------------------------------------------------------------- Profile
 
@@ -187,7 +185,6 @@ const VIERBEINER: Haltungsprofil = {
       beine: 'laufen', rumpf: { neigung: 0.6 }, hoehe: 0.94, welle: GEN_WELLE,
       hals: { gen: 0.6, s: 0.6 }, schwanz: { form: 'gang', rollung: 0.7 }, kopf: KOPF_GESTRECKT(-7),
     }),
-    boxtuer: TUER(),
   },
 };
 
@@ -229,7 +226,6 @@ const WYVERN: Haltungsprofil = {
       beine: 'laufen', rumpf: { neigung: 0.5 }, hoehe: 0.94,
       hals: { winkel: 8, s: 1.3 }, schwanz: { form: 'gegengewicht', hebung: 8, senkung: 0.4, rollung: 0.8 },
     }),
-    boxtuer: TUER({ s: 1.4 }),
   },
 };
 
@@ -268,7 +264,6 @@ const WURM: Haltungsprofil = {
       leib: 'boden', beine: 'laufen', hoehe: 0.9, welle: { faktor: 1, mindest: 1.3, boegen: 2, wandert: true },
       hals: { gen: 0.6, winkel: -4, s: 0.8 }, schwanz: { form: 'boden', rollung: 0.7 }, kopf: KOPF_GESTRECKT(-7),
     }),
-    boxtuer: TUER({ s: 1.1 }),
   },
 };
 
@@ -306,7 +301,6 @@ const HIMMEL: Haltungsprofil = {
       lage: 'schwebe', beine: 'laufen', rumpf: { neigung: 0.6 }, welle: { faktor: 1.2, mindest: 24, boegen: 0, wandert: true },
       hals: { gen: 0.6, s: 0.6 }, schwanz: { form: 'gang', rollung: 0.7 }, kopf: KOPF_GESTRECKT(-7),
     }),
-    boxtuer: TUER({ s: 1.3 }),
   },
 };
 

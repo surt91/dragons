@@ -6,7 +6,7 @@
  */
 import { type Aussehen, type ArtId, REFERENZ_AUSSEHEN } from '@drachen/kern';
 import { describe, expect, it } from 'vitest';
-import { BOXTUER_VARIANTEN, POSEN } from '../src/geometrie/haltung.ts';
+import { POSEN } from '../src/geometrie/haltung.ts';
 import { bauen } from '../src/geometrie/bauen.ts';
 import type { Punkt } from '../src/geometrie/vektor.ts';
 import { gliederfigur } from '../src/figur/gliederung.ts';
@@ -32,7 +32,6 @@ const FAELLE: Fall[] = [
 function planOptionen(f: Fall): { name: string; o: PlanOptionen }[] {
   const liste: { name: string; o: PlanOptionen }[] = [
     ...POSEN.map((pose) => ({ name: pose, o: { pose } })),
-    ...BOXTUER_VARIANTEN.map((variante) => ({ name: `boxtuer ${variante}`, o: { pose: 'boxtuer' as const, variante } })),
     ...(['stehend', 'fliegend'] as const).map((pose) => {
       const geo = bauen(f.a, { pose });
       return { name: `${pose} (Figur)`, o: { geometrie: { ...geo, kopf: { ...geo.kopf, ansatz: 'hinten' as const } } } };

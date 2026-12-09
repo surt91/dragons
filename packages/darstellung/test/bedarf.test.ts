@@ -1,7 +1,7 @@
 import { type Aussehen, type ArtId, type EiAussehen, REFERENZ_AUSSEHEN, berechneAussehen, erzeugeGruender, erzeugeNachkomme, erzeugeZufall } from '@drachen/kern';
 import { describe, expect, it } from 'vitest';
 import {
-  BOXTUER_VARIANTEN, KOPF_TEIL, POSEN, TEIL_DATEIEN, type Befehl, gliederfigur, teilDateienFuer, teilDateienFuerEi, zeichenplan,
+  KOPF_TEIL, POSEN, TEIL_DATEIEN, type Befehl, gliederfigur, teilDateienFuer, teilDateienFuerEi, zeichenplan,
 } from '../src/index.ts';
 import { TEIL_GRUPPEN } from '../src/teile/manifest.ts';
 import { befehlsDateien } from '../src/webgl/bedarf.ts';
@@ -22,12 +22,11 @@ const FAELLE: [string, Aussehen][] = [
   }),
 ];
 
-/** Jeder Befehl, den irgendein Bild des Drachen zeichnen kann: Posen mit offenem Maul, Boxtür, Papierfigur. */
+/** Jeder Befehl, den irgendein Bild des Drachen zeichnen kann: Posen mit offenem Maul, Papierfigur. */
 function alleBefehle(a: Aussehen): Befehl[] {
   const offen = Math.PI / 2;
   const plaene = [
     ...POSEN.flatMap((pose) => [zeichenplan(a, { pose }), zeichenplan(a, { pose, kieferWinkel: offen })]),
-    ...BOXTUER_VARIANTEN.map((variante) => zeichenplan(a, { pose: 'boxtuer', variante })),
   ];
   const figuren = (['stehend', 'fliegend'] as const).map((haltung) => gliederfigur(a, { haltung }));
   return [

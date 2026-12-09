@@ -8,22 +8,18 @@
  */
 import type { Aussehen, Pose } from '@drachen/kern';
 
-/** Alle Posen des ganzen Drachen in fester Reihenfolge ('boxtuer' zeigt nur Hals und Kopf und steht für sich). */
-export const POSEN: readonly Pose[] = ['stehend', 'liegend', 'schlafend', 'fressend', 'fliegend', 'laufend'];
+/** Posen, aus denen `bauen()` einen ganzen Drachen legt (die Boxtür entsteht aus der Figur, figur/boxtuer.ts). */
+export type BauPose = Exclude<Pose, 'boxtuer'>;
 
-/**
- * Varianten der Boxtür-Pose: 'wach' – Kopf erhoben, Blick nach vorn; 'doesen' – Kopf auf der Tür abgelegt, Augen zu;
- * 'fressen' – Kopf gesenkt, die Schnauze knapp über bzw. hinter der Türkante (Raufe an der Tür).
- */
-export type BoxtuerVariante = 'wach' | 'doesen' | 'fressen';
-export const BOXTUER_VARIANTEN: readonly BoxtuerVariante[] = ['wach', 'doesen', 'fressen'];
+/** Alle Posen des ganzen Drachen in fester Reihenfolge. */
+export const POSEN: readonly BauPose[] = ['stehend', 'liegend', 'schlafend', 'fressend', 'fliegend', 'laufend'];
 
 /** Bewegte Posen mit Animationsphase. */
-export const BEWEGTE_POSEN: readonly Pose[] = ['fliegend', 'laufend'];
+export const BEWEGTE_POSEN: readonly BauPose[] = ['fliegend', 'laufend'];
 
 export interface BauOptionen {
   /** Haltung; Standard 'stehend'. */
-  pose?: Pose;
+  pose?: BauPose;
   /** Animationsphase 0 … 1 für 'fliegend' und 'laufend' (ein Flügelschlag bzw. ein Doppelschritt). */
   phase?: number;
   /** Nur 'fliegend': Gleitflug – Flügel ruhig ausgebreitet, kein Mitwippen. */
@@ -33,18 +29,6 @@ export interface BauOptionen {
    * den kleinen Unterschied zwischen prozeduralem und gemaltem Kopf aus.
    */
   kopfKorrektur?: number;
-  /** Nur 'boxtuer': Variante (Standard 'wach'). */
-  variante?: BoxtuerVariante;
-  /**
-   * Nur 'boxtuer': Höhe der Türkante über dem Boden in Welt-Einheiten. Standard: `tuerHoehe(aussehen)` – für Jungtiere
-   * kann die App die Türhöhe des erwachsenen Referenztiers übergeben, dann schaut der Kopf gerade so über die Tür.
-   */
-  tuerHoehe?: number;
-  /**
-   * Nur 'boxtuer': Die Türkante liegt um so viel tiefer (Welt-Einheiten). Der Zeichenplan setzt das, wenn der Hals
-   * eines Jungtiers den Kopf beim Dösen oder Fressen nicht über die Tür bringt – es steht dann höher (auf dem Stroh).
-   */
-  tuerSenkung?: number;
 }
 
 /** Wie die Beine gesetzt werden. */

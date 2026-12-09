@@ -85,22 +85,46 @@ const leeresBild = (): HTMLCanvasElement => {
   return c;
 };
 
-/** Engster Bereich deckender Bildpunkte oder null. */
-function deckend(ctx: CanvasRenderingContext2D, breite: number, hoehe: number): Fenster | null {
-  const daten = ctx.getImageData(0, 0, breite, hoehe).data;
-  let x0 = breite, x1 = -1, y0 = hoehe, y1 = -1;
-  for (let y = 0; y < hoehe; y++) {
-    const zeile = y * breite * 4;
-    for (let x = 0; x < breite; x++) {
-      if (daten[zeile + x * 4 + 3]! > 3) {
-        if (x < x0) x0 = x;
-        if (x > x1) x1 = x;
-        if (y < y0) y0 = y;
-        if (y > y1) y1 = y;
-      }
-    }
+/** Eine gezeichnete Ebene im Raster der Figur: ihr Bild im Fenster `f` (Raster). */
+interface Ebenenbild {
+  readonly bild: HTMLCanvasElement;
+  readonly f: Fenster;
+}
+
+/**
+ * Bild eines Teils aus seiner Ebene, bei Schnittformen auf deren Fläche beschnitten. Zugeschnitten wird auf das Fenster
+ * der Ebene, geschnitten mit den Grenzen der Schnittformen – nicht auf die deckenden Pixel: Sie aus dem Grafikspeicher
+ * zurückzulesen kostete beim Aufbau einer Figur mehr als alles Zeichnen (durchsichtige Ränder kosten fast nichts; den
+ * Umriss der Figur misst der Schnappschuss mit einer Probe).
+ */
+function teilbildAus(
+  eb: Ebenenbild | null, formen: readonly Form[] | null | undefined, fenster: (w: Rechteck, rand: number) => Fenster | null,
+  px: (p: Punkt) => [number, number], s: number,
+): Teilbild {
+  if (!eb) return { bild: leeresBild(), x: 0, y: 0 };
+  let f: Fenster | null = eb.f;
+  if (formen) {
+    const w = formen.map(formGrenzen).reduce((a, b) => ({
+      minX: Math.min(a.minX, b.minX), minY: Math.min(a.minY, b.minY), maxX: Math.max(a.maxX, b.maxX), maxY: Math.max(a.maxY, b.maxY),
+    }));
+    const m = fenster(w, 2);
+    f = m && { x0: Math.max(m.x0, f.x0), y0: Math.max(m.y0, f.y0), x1: Math.min(m.x1, f.x1), y1: Math.min(m.y1, f.y1) };
+    if (!f || f.x1 <= f.x0 || f.y1 <= f.y0) return { bild: leeresBild(), x: 0, y: 0 };
   }
-  return x1 < 0 ? null : { x0, y0, x1: x1 + 1, y1: y1 + 1 };
+  const bild = document.createElement('canvas');
+  bild.width = f.x1 - f.x0;
+  bild.height = f.y1 - f.y0;
+  const ctx = bild.getContext('2d');
+  if (!ctx) throw new Error('2D-Kontext nicht verfügbar');
+  if (formen) {
+    const x0 = f.x0, y0 = f.y0;
+    ctx.fillStyle = '#fff';
+    ctx.strokeStyle = '#fff';
+    for (const form of formen) formZeichnen(ctx, form, (p) => { const q = px(p); return [q[0] - x0, q[1] - y0]; }, s);
+    ctx.globalCompositeOperation = 'source-in';
+  }
+  ctx.drawImage(eb.bild, eb.f.x0 - f.x0, eb.f.y0 - f.y0);
+  return { bild, x: f.x0, y: f.y0 };
 }
 
 /** Zeichnet eine Schnittform als Maske; der Kontext ist auf das Raster der Figur verschoben. */
@@ -192,8 +216,8 @@ export function* papierfigurSchritte(
       breite: b, hoehe: h, massstab: s, mitte: [r.minX + (f.x0 + b / 2) / s, r.maxY - (f.y0 + h / 2) / s], bodenschatten: false, rand: 0,
     });
   };
-  const ebenen = new Map<string, { bild: HTMLCanvasElement; f: Fenster } | null>();
-  const ebene = (schluessel: string): { bild: HTMLCanvasElement; f: Fenster } | null => {
+  const ebenen = new Map<string, Ebenenbild | null>();
+  const ebene = (schluessel: string): Ebenenbild | null => {
     if (!ebenen.has(schluessel)) {
       const befehle = g.ebenen[schluessel] ?? [];
       const grenzen = befehlsGrenzen(befehle);
@@ -203,41 +227,8 @@ export function* papierfigurSchritte(
     return ebenen.get(schluessel) ?? null;
   };
 
-  /** Bild einer Ebene, bei Schnittformen auf deren Fläche beschnitten und eng zugeschnitten. */
-  const teilbild = (teil: Pick<Gliederfigur['teile'][number], 'ebene' | 'formen'>): Teilbild => {
-    const eb = ebene(teil.ebene);
-    if (!eb) return { bild: leeresBild(), x: 0, y: 0 };
-    // Ausschnitt: die Ebene, bei geschnittenen Teilen eingeschränkt auf die Grenzen der Schnittformen
-    let f: Fenster | null = eb.f;
-    if (teil.formen) {
-      const w = teil.formen.map(formGrenzen).reduce((a, b) => ({
-        minX: Math.min(a.minX, b.minX), minY: Math.min(a.minY, b.minY), maxX: Math.max(a.maxX, b.maxX), maxY: Math.max(a.maxY, b.maxY),
-      }));
-      const m = fenster(w, 2);
-      f = m && { x0: Math.max(m.x0, eb.f.x0), y0: Math.max(m.y0, eb.f.y0), x1: Math.min(m.x1, eb.f.x1), y1: Math.min(m.y1, eb.f.y1) };
-      if (!f || f.x1 <= f.x0 || f.y1 <= f.y0) return { bild: leeresBild(), x: 0, y: 0 };
-    }
-    const maske = document.createElement('canvas');
-    maske.width = f.x1 - f.x0;
-    maske.height = f.y1 - f.y0;
-    const ctx = maske.getContext('2d', { willReadFrequently: true });
-    if (!ctx) throw new Error('2D-Kontext nicht verfügbar');
-    if (teil.formen) {
-      const x0 = f.x0, y0 = f.y0;
-      ctx.fillStyle = '#fff';
-      ctx.strokeStyle = '#fff';
-      for (const form of teil.formen) formZeichnen(ctx, form, (p) => { const q = px(p); return [q[0] - x0, q[1] - y0]; }, s);
-      ctx.globalCompositeOperation = 'source-in';
-    }
-    ctx.drawImage(eb.bild, eb.f.x0 - f.x0, eb.f.y0 - f.y0);
-    const d = deckend(ctx, maske.width, maske.height);
-    if (!d) return { bild: leeresBild(), x: 0, y: 0 };
-    const bild = document.createElement('canvas');
-    bild.width = d.x1 - d.x0;
-    bild.height = d.y1 - d.y0;
-    bild.getContext('2d')!.drawImage(maske, d.x0, d.y0, bild.width, bild.height, 0, 0, bild.width, bild.height);
-    return { bild, x: f.x0 + d.x0, y: f.y0 + d.y0 };
-  };
+  const teilbild = (teil: Pick<Gliederfigur['teile'][number], 'ebene' | 'formen'>): Teilbild =>
+    teilbildAus(ebene(teil.ebene), teil.formen, fenster, px, s);
   // Leib als eine Haut (ungeschnitten bis auf den Umriss); die Leibglieder brauchen dann kein eigenes Bild
   const mitHaut = hatHaut(g);
   let haut: Hautbild | null = null;

@@ -83,7 +83,8 @@ function deckendeGrenzen(figur: Papierfigur, l: Loesung, ohne: ReadonlySet<numbe
   const c = document.createElement('canvas');
   c.width = b;
   c.height = h;
-  const ctx = c.getContext('2d', { willReadFrequently: true });
+  // ohne `willReadFrequently`: Eine Leinwand im Hauptspeicher müsste jedes Teilbild erst aus dem Grafikspeicher holen
+  const ctx = c.getContext('2d');
   if (!ctx) return g;
   zeichneFigur(ctx, figur, l, { abbildung: [s, 0, 0, -s, -g.minX * s, g.maxY * s], schatten: null, ...(ohne ? { ohne } : {}) });
   const a = ctx.getImageData(0, 0, b, h).data;

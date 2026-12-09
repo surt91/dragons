@@ -44,6 +44,8 @@ export interface Papierfigur {
   haut: Hautbild | null;
   /** Je Bein (Index wie `glieder.beine`) Ober- und Unterschenkel als Haut; null: starre Knochen (Skelett). */
   beinhaut: (Hautbild | null)[];
+  /** Je Flügel (Index wie `glieder.fluegel`) der Innenteil als Haut, die am Rücken bleibt; null: starres Teil. */
+  fluegelhaut: (Hautbild | null)[];
   /** Kopfbild mit geschlossenen Augen, deckungsgleich mit dem Kopfteil. */
   kopfZu: HTMLCanvasElement;
   /** Abbildung vom Raster der Teilbilder in die Welt (y nach oben) und zurück. */
@@ -177,9 +179,10 @@ function formZeichnen(ctx: CanvasRenderingContext2D, f: Form, px: (p: Punkt) => 
 const hatHaut = (g: Gliederfigur): boolean => !g.skelett;
 
 /** Glieder, die über eine Haut gezeichnet werden und kein eigenes Bild haben (Leibglieder, Ober- und Unterschenkel). */
-function hautTeile(f: Pick<Papierfigur, 'glieder' | 'haut' | 'beinhaut'>): Set<number> {
+function hautTeile(f: Pick<Papierfigur, 'glieder' | 'haut' | 'beinhaut' | 'fluegelhaut'>): Set<number> {
   const aus = new Set(f.haut ? f.glieder.leib : []);
   f.glieder.beine.forEach((b, k) => { if (f.beinhaut[k]) aus.add(b.oben).add(b.unten); });
+  f.glieder.fluegel.forEach((r, k) => { if (f.fluegelhaut[k]) aus.add(r.innen); });
   return aus;
 }
 
@@ -249,7 +252,14 @@ export function* papierfigurSchritte(
     beinhaut.push(b.haut && !weg.has('bein') ? { ...teilbild({ ebene: g.teile[b.oben]!.ebene, formen: b.haut.formen }), netz: b.haut.netz } : null);
     yield;
   }
-  const ohneBild = hautTeile({ glieder: g, haut, beinhaut });
+  // Flügel: Arm und innere Membran als Haut, deren Rand am Rücken bleibt
+  const fluegelhaut: (Hautbild | null)[] = [];
+  for (const r of g.fluegel) {
+    const teil = g.teile[r.innen]!;
+    fluegelhaut.push(r.haut && !weg.has('fluegel') ? { ...teilbild(teil), netz: r.haut } : null);
+    yield;
+  }
+  const ohneBild = hautTeile({ glieder: g, haut, beinhaut, fluegelhaut });
   const bilder: Teilbild[] = [];
   for (const [i, teil] of g.teile.entries()) {
     const leer = ohneBild.has(i) || weg.has(teil.gruppe);
@@ -286,7 +296,7 @@ export function* papierfigurSchritte(
   }
 
   return {
-    glieder: g, aufloesung: s, bilder, haut, beinhaut, kopfZu, rasterZuWelt: [1 / s, 0, 0, -1 / s, r.minX, r.maxY],
+    glieder: g, aufloesung: s, bilder, haut, beinhaut, fluegelhaut, kopfZu, rasterZuWelt: [1 / s, 0, 0, -1 / s, r.minX, r.maxY],
     weltZuRaster: [s, 0, 0, -s, -r.minX * s, r.maxY * s], kiefer,
   };
 }
@@ -482,6 +492,7 @@ function hautStellen(
   const ersterLeib = g.reihenfolge.find((i) => leib.has(i));
   if (figur.haut && ersterLeib !== undefined) auftraege.push({ teil: ersterLeib, auftrag: { haut: figur.haut, unter: kammUnterlagen(figur, loesung) } });
   g.beine.forEach((b, k) => { const h = figur.beinhaut[k]; if (h) auftraege.push({ teil: b.oben, auftrag: { haut: h, unter: [] } }); });
+  g.fluegel.forEach((r, k) => { const h = figur.fluegelhaut[k]; if (h) auftraege.push({ teil: r.innen, auftrag: { haut: h, unter: [] } }); });
   const stellen = new Map<number, () => void>();
   if (!schatten) {
     for (const { teil, auftrag } of auftraege) stellen.set(teil, () => zeichneHautOhneSchatten(ctx, auftrag, loesung, V, figur.weltZuRaster));
@@ -656,7 +667,7 @@ const vereinigt = (a: Rechteck, b: Rechteck): Rechteck => ({
 export function figurGrenzen(figur: Papierfigur, loesungen: readonly Loesung[]): Rechteck {
   let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
   const ohneBild = hautTeile(figur);
-  const haeute = [figur.haut, ...figur.beinhaut].filter((h) => h !== null);
+  const haeute = [figur.haut, ...figur.beinhaut, ...figur.fluegelhaut].filter((h) => h !== null);
   for (const l of loesungen) {
     for (const h of haeute) ({ minX, minY, maxX, maxY } = vereinigt({ minX, minY, maxX, maxY }, hautGrenzen(h.netz, l)));
     figur.bilder.forEach((tb, i) => {

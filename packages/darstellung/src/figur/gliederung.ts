@@ -23,7 +23,8 @@ import type { KopfStueck } from '../teile/manifest.ts';
 import { type KieferLage, STUECKE, stueckeInRuhe } from '../webgl/kiefer.ts';
 import { type BandAnker, bandAnker } from './baender.ts';
 import { type Beinhaut, type Kapsel, beinhaut } from './beinhaut.ts';
-import { type HautGewicht, hautGewichte, starreGewichte } from './haut.ts';
+import { fluegelhaut } from './fluegelhaut.ts';
+import { type HautGewicht, type NetzEcke, hautGewichte, starreGewichte } from './haut.ts';
 import type { BandOrt } from './kampf-namen.ts';
 import { netzGrenzen } from '../webgl/netz.ts';
 import { type Befehl, HALSENDE_BEFEHL, RIPPEN_BEFEHL, type Zeichenplan, geschnittenerKopf, zeichenplan } from '../webgl/plan.ts';
@@ -77,6 +78,8 @@ export interface FluegelGlieder {
   eltern: number;
   /** Drehsinn, in dem sich die Hand zum Rücken hin schließt (+1 oder −1). */
   schliessen: number;
+  /** Netz des Innenteils, dessen Rand am Rücken am Rumpf bleibt (`fluegelhaut.ts`); null: starr (Skelett, angelegt). */
+  haut: NetzEcke[] | null;
 }
 
 /** Teile des Kopfes beim Öffnen des Kiefers: was hinter dem gemalten Kopf liegt, seine Stücke, was davor liegt. */
@@ -455,7 +458,7 @@ export function gliederfigur(a: Aussehen, optionen: GliederOptionen = {}): Glied
     const klammer = Math.max(1.8 * st, 3 * k);
     const aussen = f.felder.filter((fe) => !fe.innen), innenFeld = f.felder.find((fe) => fe.innen);
     if ((f.art !== 'zeigen' && f.art !== 'schlag') || aussen.length === 0 || !innenFeld) {
-      fluegel.push({ fluegel: f, innen: neu(name, 'fluegel', f.fern, eb, null, f.R, klammer), hand: -1, eltern, schliessen: 1 });
+      fluegel.push({ fluegel: f, innen: neu(name, 'fluegel', f.fern, eb, null, f.R, klammer), hand: -1, eltern, schliessen: 1, haut: null });
       return;
     }
     const letztes = aussen[aussen.length - 1]!;
@@ -475,7 +478,8 @@ export function gliederfigur(a: Aussehen, optionen: GliederOptionen = {}): Glied
     // Schließen: die Hand dreht sich um W zum hinteren Hautansatz B hin
     const m = f.F[Math.floor(f.F.length / 2)] ?? f.F[0]!;
     const kreuz = (m[0] - f.W[0]) * (f.B[1] - f.W[1]) - (m[1] - f.W[1]) * (f.B[0] - f.W[0]);
-    fluegel.push({ fluegel: f, innen, hand, eltern, schliessen: kreuz >= 0 ? 1 : -1 });
+    const haut = optionen.skelett ? null : fluegelhaut(f, innenFormen, leib[eltern]!, innen);
+    fluegel.push({ fluegel: f, innen, hand, eltern, schliessen: kreuz >= 0 ? 1 : -1, haut });
   };
 
   alleFluegel(geo).filter((f) => f.fern).forEach(fluegelBauen);

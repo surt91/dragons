@@ -94,7 +94,7 @@ function halberKiefer(k: KieferBilder | null): KieferBilder | null {
 function halbeFigur(f: Papierfigur): Papierfigur {
   return {
     glieder: f.glieder, aufloesung: f.aufloesung / 2, bilder: f.bilder.map(halbeTeile), haut: halbeHaut(f.haut),
-    beinhaut: f.beinhaut.map(halbeHaut), kopfZu: halbiert(f.kopfZu), rasterZuWelt: mal(f.rasterZuWelt, DOPPELT),
+    beinhaut: f.beinhaut.map(halbeHaut), fluegelhaut: f.fluegelhaut.map(halbeHaut), kopfZu: halbiert(f.kopfZu), rasterZuWelt: mal(f.rasterZuWelt, DOPPELT),
     weltZuRaster: mal(HALB, f.weltZuRaster), kiefer: halberKiefer(f.kiefer),
   };
 }

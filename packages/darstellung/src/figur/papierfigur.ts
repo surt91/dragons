@@ -747,6 +747,28 @@ export function figurBild(figur: Papierfigur, loesung: Loesung, optionen: FigurB
   };
 }
 
+/**
+ * Übergang vom festen Bild (nur Gesamtschatten) zur bewegten Figur (Schatten je Teil): Die Schatten je Teil decken mit
+ * `innen` (0 … 1), der Gesamtschatten des Umrisses mit dem Rest. Bei 0 gleicht der Schatten dem von `figurBild`, bei 1
+ * ist es `zeichneFigur`. Der äußere Schatten bleibt dabei fast gleich (beide Schatten liegen dort übereinander, der
+ * Einbruch in der Mitte ist höchstens ein Viertel des Quadrats der Deckung). Der Kontext ist untransformiert.
+ */
+export function zeichneFigurEinblendend(
+  ctx: CanvasRenderingContext2D, figur: Papierfigur, loesung: Loesung, optionen: ZeichenOptionen, innen: number,
+): void {
+  const schatten = optionen.schatten === undefined ? SCHATTEN_LEICHT : optionen.schatten;
+  if (!schatten || innen >= 1) return zeichneFigur(ctx, figur, loesung, optionen);
+  const a = Math.max(0, innen);
+  mitGesamtschatten(ctx, gedeckt(schatten, 1 - a), (z) => zeichneFigur(z, figur, loesung, { ...optionen, schatten: a > 0 ? gedeckt(schatten, a) : null }));
+}
+
+/** Der Schatten mit dem Anteil `a` seiner Deckung (die Farbe ist `rgba(…)`). */
+function gedeckt(s: Papierschatten, a: number): Papierschatten {
+  const m = /^rgba\((.+),\s*([\d.]+)\)$/.exec(s.farbe);
+  if (!m) throw new Error(`Schattenfarbe ohne Deckung: ${s.farbe}`);
+  return { ...s, farbe: `rgba(${m[1]}, ${Number(m[2]) * a})` };
+}
+
 /** Zeichnet die Figur ohne Schatten je Teil auf eine eigene Leinwand und setzt sie mit einem Schatten des ganzen Umrisses. */
 function mitGesamtschatten(ctx: CanvasRenderingContext2D, schatten: Papierschatten, zeichne: (z: CanvasRenderingContext2D) => void): void {
   const ohne = leinwand(ctx.canvas.width, ctx.canvas.height);

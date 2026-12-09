@@ -62,6 +62,15 @@ export function standStellung(f: Gliederfigur, p: PosenFigur): Stellung {
 export const EINBLENDEN = 1.6;
 
 /**
+ * Sekunden, in denen die Schatten je Teil der bewegten Figur (unter Flügel, Kopf und Beinen) den Gesamtschatten des
+ * Standbilds ablösen (`zeichneFigurEinblendend`).
+ */
+export const SCHATTEN_EINBLENDEN = 0.25;
+
+/** Deckung der Schatten je Teil `seit` Sekunden nach dem Standbild: 0 am Anfang, stetig steigend, 1 nach `SCHATTEN_EINBLENDEN`. */
+export const innenschattenDeckung = (seit: number): number => weich(seit / SCHATTEN_EINBLENDEN);
+
+/**
  * Stellung der Bewegung einer Pose im Raum zur Zeit `t`, `seit` Sekunden nachdem sie das Standbild abgelöst hat: Sie
  * beginnt im Standbild und blendet weich in den Lauf über (bei Stehen und Liegen wachsen so die Wellen langsam an).
  */

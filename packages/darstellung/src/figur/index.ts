@@ -9,7 +9,7 @@ export { ruheStellung, mische, loese, kieferMaximum, type Stellung, type Loesung
 export { flammenUmrisse } from './flamme.ts';
 export { stellung, haltungVon, flugZyklus, gangWeite, GANGDAUER, GAEHN_ABSTAND, BEWEGUNGEN, ALLE_MORPHS, SCHLAGDAUER, WELLENDAUER, type Bewegung, type Morphs } from './bewegung.ts';
 export {
-  papierfigur, papierfigurSchritte, renderePapierfigur, zeichneFigur, figurBild, figurGrenzen, weltAbbildung, skaliert, SCHATTEN_LEICHT, SCHATTEN_DEUTLICH,
+  papierfigur, papierfigurSchritte, renderePapierfigur, zeichneFigur, zeichneFigurEinblendend, figurBild, figurGrenzen, weltAbbildung, skaliert, SCHATTEN_LEICHT, SCHATTEN_DEUTLICH,
   type Papierfigur, type PapierfigurOptionen, type Teilbild, type Papierschatten, type ZeichenOptionen, type FigurBildOptionen, type KieferBilder,
 } from './papierfigur.ts';
 export { figurAufloesung, type FigurZweck } from './stufen.ts';
@@ -17,7 +17,7 @@ export { figurSchnappschuss, schnappschussMassstab, umrissGeschaetzt, type Schna
 export {
   BOXTUER_MAUL, BOXTUER_OHNE, BOXTUER_VARIANTEN, KAU_TAKT, figurBoxtuerSchritte, tuerHoehe, type BoxtuerBild, type BoxtuerOptionen, type BoxtuerVariante,
 } from './boxtuer.ts';
-export { posenFigur, standStellung, raumStellung, abtastZeiten, bewegungsGrenzen, STANDBILD_MORPHS, type PosenFigur } from './raum.ts';
+export { posenFigur, standStellung, raumStellung, innenschattenDeckung, SCHATTEN_EINBLENDEN, abtastZeiten, bewegungsGrenzen, STANDBILD_MORPHS, type PosenFigur } from './raum.ts';
 export {
   KAMPF_ZEICHEN, KAMPF_FEINE_ZEICHEN, KAMPF_KOMMANDOS, KAMPF_AUSFUEHRUNGEN, KAMPF_BEWEGUNGEN, BAND_ORTE,
   type KampfZeichen, type KampfFeinZeichen, type KampfKommando, type KampfAusfuehrung, type KampfBewegung, type BandOrt, type BandSeite,

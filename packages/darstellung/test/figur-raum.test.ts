@@ -2,7 +2,7 @@ import { type Aussehen, type ArtId, type Pose, REFERENZ_AUSSEHEN } from '@drache
 import { describe, expect, it } from 'vitest';
 import {
   type Gliederfigur, type Papierfigur, type Punkt,
-  GANGDAUER, SCHATTEN_LEICHT, STANDBILD_MORPHS, abtastZeiten, figurBild, zeichneFigur, gangWeite, auf, bewegungsGrenzen, figurGrenzen, gliederfigur, haltungVon, loese, posenFigur, raumStellung, ruheStellung, standStellung, stellung,
+  GANGDAUER, SCHATTEN_LEICHT, STANDBILD_MORPHS, abtastZeiten, figurBild, zeichneFigur, zeichneFigurEinblendend, gangWeite, innenschattenDeckung, SCHATTEN_EINBLENDEN, auf, bewegungsGrenzen, figurGrenzen, gliederfigur, haltungVon, loese, posenFigur, raumStellung, ruheStellung, standStellung, stellung,
 } from '../src/index.ts';
 import { EINBLENDEN } from '../src/figur/raum.ts';
 import { knoechelBoden } from '../src/figur/stellung.ts';
@@ -264,7 +264,8 @@ describe('Papierfiguren in Räumen – Bewegung', () => {
 });
 
 /** Leinwand mit aufzeichnendem 2D-Kontext: merkt sich je `drawImage` die Leinwand und die Weichheit des Schattens. */
-interface Zeichnung { leinwand: number; schatten: number }
+/** Ein gesetztes Bild: Leinwand, Weichheit und Deckung seines Schattens (0, wenn keiner). */
+interface Zeichnung { leinwand: number; schatten: number; deckung: number }
 function aufzeichnendesDokument(): { zeichnungen: Zeichnung[]; dokument: unknown } {
   const zeichnungen: Zeichnung[] = [];
   let nr = 0;
@@ -278,7 +279,7 @@ function aufzeichnendesDokument(): { zeichnungen: Zeichnung[]; dokument: unknown
         if (k === 'canvas') return c;
         if (k === 'save') return () => stapel.push({ ...z });
         if (k === 'restore') return () => Object.assign(z, stapel.pop());
-        if (k === 'drawImage') return () => zeichnungen.push({ leinwand: id, schatten: Number(z.shadowBlur) || 0 });
+        if (k === 'drawImage') return () => zeichnungen.push({ leinwand: id, schatten: Number(z.shadowBlur) || 0, deckung: Number(z.shadowBlur) ? Number(/,\s*([\d.]+)\)$/.exec(String(z.shadowColor))?.[1] ?? 1) : 0 });
         if (k === 'createPattern' || k === 'createLinearGradient' || k === 'createRadialGradient') return () => ({ addColorStop() {}, setTransform() {} });
         if (k === 'getTransform') return () => ({ a: 1, b: 0, c: 0, d: 1, e: 0, f: 0 });
         if (k in z) return z[k];
@@ -312,6 +313,53 @@ describe('Papierfiguren in Räumen – Schatten', () => {
       const ctx = (dokument as { createElement: () => { getContext: () => CanvasRenderingContext2D } }).createElement().getContext();
       zeichneFigur(ctx, fig, l, { abbildung: [1, 0, 0, -1, 0, 0], schatten: SCHATTEN_LEICHT });
       expect(zeichnungen.filter((z) => z.schatten > 0).length).toBeGreaterThan(f.teile.length / 2);
+    } finally {
+      (globalThis as { document?: unknown }).document = vorher;
+    }
+  });
+
+  it('die Schatten je Teil blenden über seit stetig und monoton ein: 0 im Standbild, voll nach der Einblendzeit', () => {
+    expect(innenschattenDeckung(0)).toBe(0);
+    expect(innenschattenDeckung(-1)).toBe(0);
+    expect(innenschattenDeckung(SCHATTEN_EINBLENDEN)).toBe(1);
+    expect(innenschattenDeckung(EINBLENDEN)).toBe(1);
+    const schritt = 1e-3;
+    let zuvor = 0;
+    for (let s = schritt; s <= SCHATTEN_EINBLENDEN + 0.05; s += schritt) {
+      const d = innenschattenDeckung(s);
+      expect(d).toBeGreaterThanOrEqual(zuvor);
+      // stetig: kein Sprung größer als die höchste Steigung (1,5 / Einblendzeit) mal Schritt
+      expect(d - zuvor).toBeLessThanOrEqual((1.5 / SCHATTEN_EINBLENDEN) * schritt + 1e-9);
+      expect(innenschattenDeckung(s)).toBe(d);
+      zuvor = d;
+    }
+  });
+
+  it('beim Einblenden teilen sich Gesamtschatten und Schatten je Teil die Deckung', () => {
+    const { zeichnungen, dokument } = aufzeichnendesDokument();
+    const vorher = (globalThis as { document?: unknown }).document;
+    (globalThis as { document?: unknown }).document = dokument;
+    try {
+      const f = stand('glutdrache'), fig = attrappe(f), l = loese(f, standStellung(f, posenFigur('stehend')!));
+      const ctx = (dokument as { createElement: () => { getContext: () => CanvasRenderingContext2D } }).createElement().getContext();
+      const o = { abbildung: [1, 0, 0, -1, 0, 0] as const, schatten: SCHATTEN_LEICHT };
+      const voll = Number(/([\d.]+)\)$/.exec(SCHATTEN_LEICHT.farbe)![1]);
+      const lauf = (innen: number): Zeichnung[] => {
+        zeichnungen.length = 0;
+        zeichneFigurEinblendend(ctx, fig, l, { ...o, abbildung: [...o.abbildung] }, innen);
+        return zeichnungen.filter((z) => z.schatten > 0);
+      };
+      // im Standbild nur der Gesamtschatten in voller Deckung (wie figurBild)
+      expect(lauf(0).map((z) => z.deckung)).toEqual([voll]);
+      // eingeblendet wie zeichneFigur: jedes Teil mit vollem Schatten, kein Gesamtschatten
+      const ein = lauf(1);
+      expect(ein.length).toBeGreaterThan(f.teile.length / 2);
+      expect(ein.every((z) => z.deckung === voll)).toBe(true);
+      // dazwischen: Teile mit dem Anteil, der Gesamtschatten mit dem Rest
+      const mitte = lauf(0.25), gesamt = mitte.at(-1)!;
+      expect(gesamt.deckung).toBeCloseTo(voll * 0.75, 9);
+      expect(mitte.slice(0, -1).every((z) => Math.abs(z.deckung - voll * 0.25) < 1e-9)).toBe(true);
+      expect(new Set(mitte.slice(0, -1).map((z) => z.leinwand)).has(gesamt.leinwand)).toBe(false);
     } finally {
       (globalThis as { document?: unknown }).document = vorher;
     }

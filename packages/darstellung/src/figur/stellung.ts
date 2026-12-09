@@ -17,6 +17,7 @@
  *
  * „Stellung“ heißt hier, was der Spike „Pose“ nannte: `Pose` ist im Kern schon der Name der Haltung (stehend, liegend …).
  */
+import type { Bein } from '../geometrie/typen.ts';
 import type { Punkt } from '../geometrie/vektor.ts';
 import { type Gliederfigur, schlagAnteil } from './gliederung.ts';
 import { gemischt } from './haut.ts';
@@ -204,7 +205,7 @@ export function loese(f: Gliederfigur, p: Stellung, optionen: LoeseOptionen = {}
     const l1 = Math.hypot(b.knie[0] - b.anker[0], b.knie[1] - b.anker[1]), l2 = Math.hypot(b.knoechel[0] - b.knie[0], b.knoechel[1] - b.knie[1]);
     let T: Punkt;
     if (f.geo.boden.amBoden) {
-      T = [b.knoechel[0] + ziel.dx, Math.max(b.knoechel[1] + ziel.dy, b.knoechel[1] - 0.001)];
+      T = [b.knoechel[0] + ziel.dx, Math.max(b.knoechel[1] + ziel.dy, knoechelBoden(b, f.geo.statur) - 0.001)];
     } else {
       // schwebende Drachen: die Beine baumeln mit dem Rumpf mit; legt sich der Drache hin, bleiben die Füße auf dem Boden
       T = auf(lage[f.leib[r.eltern]!]!, [b.knoechel[0] + ziel.dx, b.knoechel[1] + ziel.dy]);
@@ -238,6 +239,12 @@ export function loese(f: Gliederfigur, p: Stellung, optionen: LoeseOptionen = {}
     lage, zeichnen, augenZu: p.augenZu >= 0.5, kiefer, feuer: Math.max(0, Math.min(1, p.feuer)), flackern: p.flackern, fein: p.fein, band: p.band,
   };
 }
+
+/**
+ * Tiefste Lage des Fußgelenks über dem Boden (Welt-y): Liegt der Drache, senkt sich das Gelenk bis knapp über den Boden
+ * (die Beindicke trägt es), höchstens bis zur Stehhöhe hinauf.
+ */
+export const knoechelBoden = (b: Bein, statur: number): number => Math.min(b.knoechel[1], b.dicke * 0.6 + statur);
 
 /**
  * Wende: die ganze Figur dreht sich um die Hochachse durch x = `cx` (in der Seitenansicht: Stauchen bzw. Spiegeln in x).

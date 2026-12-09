@@ -99,6 +99,14 @@ export interface Haltungsprofil {
    * Membran nicht über den Rücken hinaus nach unten klappt (F5); der Wyvern hebt seine Flügelarme leicht an.
    */
   liegeFluegel: number;
+  /** Rumpf im Liegen nach vorn geneigt (Grad, negativ: Brust zum Boden); der aufrechte Wyvern legt die Brust ab. */
+  liegeNeigung: number;
+  /**
+   * Schwanz im Schlaf eingerollt, zum Ende hin stärker: höchstens um diesen Winkel (Grad), nur so weit, dass er nicht
+   * über den Rücken ragt. 0: Der Schwanz bleibt liegen (Wyvern: eingerollt stünde er über dem Leib; Lindwurm und
+   * Himmelsdrache: ihr Schwanz liegt schon im Bogen, nach oben eingerollt stünde er wie ein Skorpionschwanz, F6).
+   */
+  liegeEinrollen: number;
   posen: Readonly<Record<BauPose, Posenprofil>>;
 }
 
@@ -140,6 +148,8 @@ const VIERBEINER: Haltungsprofil = {
   verjuengung: 0.95,
   liegeHals: 1.6,
   liegeFluegel: 12,
+  liegeNeigung: 0,
+  liegeEinrollen: 250,
   posen: {
     stehend: pose({ fluegel: 'zeigen', rumpf: { aufrichtung: 3 }, welle: GEN_WELLE, hals: { winkel: 20, s: 1.2 } }),
     fliegend: pose({
@@ -163,6 +173,8 @@ const WYVERN: Haltungsprofil = {
   verjuengung: 0.95,
   liegeHals: 1.0,
   liegeFluegel: -4,
+  liegeNeigung: -14,
+  liegeEinrollen: 0,
   posen: {
     stehend: pose({
       fluegel: 'zeigen', rumpf: { aufrichtung: 2 }, hals: { winkel: 22, s: 1.9 },
@@ -184,6 +196,8 @@ const WURM: Haltungsprofil = {
   verjuengung: 0.95,
   liegeHals: 1.6,
   liegeFluegel: 12,
+  liegeNeigung: 0,
+  liegeEinrollen: 0,
   posen: {
     stehend: pose({
       leib: 'boden', welle: { faktor: 1, mindest: 1.15, boegen: 2, wandert: false },
@@ -206,6 +220,8 @@ const HIMMEL: Haltungsprofil = {
   verjuengung: 1.7,
   liegeHals: 1.0,
   liegeFluegel: 12,
+  liegeNeigung: 0,
+  liegeEinrollen: 0,
   posen: {
     stehend: pose({
       lage: 'schwebe', beine: 'baumeln', welle: { faktor: 1.45, mindest: 40, boegen: 0, wandert: false },

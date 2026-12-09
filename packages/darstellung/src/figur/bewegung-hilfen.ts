@@ -5,7 +5,8 @@
 import { type Gliederfigur, istSchlange } from './gliederung.ts';
 import type { Punkt } from '../geometrie/vektor.ts';
 import { auf } from './matrix.ts';
-import { type Stellung, loese, mische } from './stellung.ts';
+import type { Bein } from '../geometrie/typen.ts';
+import { type Stellung, knoechelBoden, loese, mische } from './stellung.ts';
 
 export interface Morphs {
   atmen: boolean;
@@ -48,6 +49,60 @@ export function halsBeugen(f: Gliederfigur, p: Stellung, w: number, aufbiegen = 
   const anteil = (k: number): number => (n > 1 ? 1 - (aufbiegen * k) / (n - 1) : 1);
   const summe = n * (n > 1 ? 1 - aufbiegen / 2 : 1);
   for (let j = ab; j < p.vorn.length; j++) p.vorn[j] = (-w * anteil(j - ab)) / summe;
+}
+
+/**
+ * Größte Drehung des Kopfes gegen das letzte Halsglied im Liegen (rad). Die Haut am Kopfgelenk schwenkt nur begrenzt
+ * mit (`KOPF_MITDREHEN` in `haut.ts`); was der Kopf darüber hinaus zurückdrehen müsste, übernimmt der vordere Hals.
+ */
+const LIEGE_KOPF = (18 * Math.PI) / 180;
+
+/**
+ * Hals zum Liegen senken: wie `halsBeugen` um `w`, der Kopf dreht um den Anteil `gegen` zurück. Mehr als `LIEGE_KOPF`
+ * davon trägt nicht das Kopfgelenk, sondern der vordere Hals biegt sich entsprechend auf (zum Kopf hin stärker). Die
+ * Richtung des Kopfes bleibt dieselbe, nur der Knick unter dem Kinn verteilt sich auf den Hals.
+ */
+export function halsLegen(f: Gliederfigur, p: Stellung, w: number, gegen: number, aufbiegen = 0): void {
+  halsBeugen(f, p, w, aufbiegen);
+  const soll = w * gegen, kopf = Math.max(-LIEGE_KOPF, Math.min(LIEGE_KOPF, soll)), rest = soll - kopf;
+  const ab = Math.min(halsAb(f), p.vorn.length - 1), n = p.vorn.length - ab, summe = (n * (n + 1)) / 2;
+  for (let j = ab; j < p.vorn.length; j++) p.vorn[j]! += (rest * (j - ab + 1)) / summe;
+  p.kopf = kopf;
+}
+
+/**
+ * Fuß eines liegenden Drachen (Anteil `e` von 0 = steht bis 1 = liegt): Das Fußgelenk senkt sich auf `knoechelBoden`,
+ * der Fuß dreht sich darum so, dass Zehe und Fußspitze nicht unter ihre Stehhöhe sinken und einer von beiden dort
+ * aufliegt (der Lauf legt sich flach).
+ */
+export function fussLiegend(b: Bein, statur: number, e: number): { dy: number; dreh: number } {
+  const punkte = [b.zehe, b.fuss].map((q) => [q[0] - b.knoechel[0], q[1] - b.knoechel[1]] as const);
+  /** Drehung, bei der Zehe und Fußspitze mit dem um `dy` gesenkten Gelenk tragen (null: keine). */
+  const drehung = (dy: number): number | null => {
+    const hoehe = (v: readonly [number, number], w: number): number => dy + v[0] * Math.sin(w) + v[1] * Math.cos(w);
+    for (const v of punkte) {
+      const L = Math.hypot(v[0], v[1]);
+      if (L < 1e-9) continue;
+      // Drehwinkel (nahe 0), bei dem dieser Punkt auf seiner Stehhöhe liegt; die anderen dürfen nicht tiefer sinken
+      const c = Math.asin(Math.max(-1, Math.min(1, (v[1] - dy) / L)));
+      const w0 = (v[0] >= 0 ? c : Math.PI - c) - Math.atan2(v[1], v[0]), w = Math.atan2(Math.sin(w0), Math.cos(w0));
+      if (punkte.every((u) => hoehe(u, w) >= u[1] - 1e-6 * (1 + Math.abs(u[1])))) return w;
+    }
+    return null;
+  };
+  // so tief, wie der Fuß es zulässt: Stehen Zehe und Fußspitze zu beiden Seiten des Gelenks, sinkt es weniger
+  let dy = (knoechelBoden(b, statur) - b.knoechel[1]) * e, w = drehung(dy);
+  if (w === null) {
+    let lo = 0, hi = dy;
+    for (let i = 0; i < 16; i++) {
+      const m = (lo + hi) / 2;
+      if (drehung(m) !== null) lo = m;
+      else hi = m;
+    }
+    dy = lo;
+    w = drehung(lo) ?? 0;
+  }
+  return { dy, dreh: w };
 }
 
 export const beinLaenge = (f: Gliederfigur, i: number): number => {

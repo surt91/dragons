@@ -5,6 +5,7 @@ import {
   GANGDAUER, SCHATTEN_LEICHT, STANDBILD_MORPHS, abtastZeiten, figurBild, zeichneFigur, gangWeite, auf, bewegungsGrenzen, figurGrenzen, gliederfigur, haltungVon, loese, posenFigur, raumStellung, ruheStellung, standStellung, stellung,
 } from '../src/index.ts';
 import { EINBLENDEN } from '../src/figur/raum.ts';
+import { knoechelBoden } from '../src/figur/stellung.ts';
 
 const ARTEN = Object.keys(REFERENZ_AUSSEHEN) as ArtId[];
 const RAUM_POSEN: Pose[] = ['stehend', 'fressend', 'liegend', 'schlafend', 'laufend', 'fliegend'];
@@ -174,6 +175,40 @@ describe('Papierfiguren in Räumen – Bewegung', () => {
         for (let k = 0; k < f.wurzel; k++) {
           expect(auf(l.lage[f.leib[k]!]!, f.teile[f.leib[k]!]!.gelenk)[1], `${wo} Schwanz ${k}`).toBeGreaterThan(0);
         }
+      }
+    }
+  });
+
+  it.each(FAELLE.map(([n]) => n))('%s: im Liegen stehen die Füße flach am Boden, das Fußgelenk ist gesenkt', (name) => {
+    const f = stand(name), st = f.geo.statur;
+    if (!f.geo.boden.amBoden) return;
+    for (const b of ['liegen', 'schlummern'] as const) {
+      // auch im Übergang (schlafen: hinlegen ab 0,4 s) sinkt keine Zehe in den Boden und keine schwebt
+      for (const [bew, t] of [[b, 5], ['schlafen', 1.2], ['schlafen', 2]] as const) {
+        const l = loese(f, stellung(f, bew, t));
+        for (const r of f.beine) {
+          const B = r.bein, F = l.lage[r.fuss]!, wo = `${bew} t=${t}`;
+          const zehe = auf(F, B.zehe)[1], spitze = auf(F, B.fuss)[1];
+          expect(Math.min(zehe - B.zehe[1], spitze - B.fuss[1]), `${wo} Sohle`).toBeGreaterThan(-0.05 * st);
+          expect(Math.min(zehe - B.zehe[1], spitze - B.fuss[1]), `${wo} Sohle`).toBeLessThan(0.05 * st);
+        }
+      }
+      // liegt die Fußspitze vor der Zehe (Pfote bzw. Lauf), senkt sich das Fußgelenk ganz auf den Boden
+      const l = loese(f, stellung(f, b, 5));
+      for (const r of f.beine.filter((x) => (x.bein.zehe[0] - x.bein.knoechel[0]) * (x.bein.fuss[0] - x.bein.knoechel[0]) > 0)) {
+        expect(auf(l.lage[r.fuss]!, r.bein.knoechel)[1], `${b} Fußgelenk`).toBeLessThan(knoechelBoden(r.bein, st) + 0.05 * st);
+      }
+    }
+  });
+
+  it.each(FAELLE.map(([n]) => n))('%s: im Liegen knickt der Kopf nicht gegen den Hals', (name) => {
+    const f = stand(name), hals = f.leib[f.leib.length - 1]!;
+    const w = (m: readonly number[]): number => Math.atan2(m[1]!, m[0]!);
+    for (const b of ['liegen', 'schlummern', 'schlafen'] as const) {
+      for (const t of [1.5, 2.6, 5]) {
+        const l = loese(f, stellung(f, b, t));
+        const d = w(l.lage[f.kopf]!) - w(l.lage[hals]!);
+        expect(Math.abs(Math.atan2(Math.sin(d), Math.cos(d))), `${b} t=${t}`).toBeLessThan((22 * Math.PI) / 180);
       }
     }
   });

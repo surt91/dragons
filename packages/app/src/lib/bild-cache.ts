@@ -68,10 +68,20 @@ export function datenKopie<T>(wert: T): T {
   return JSON.parse(JSON.stringify(wert)) as T;
 }
 
+/**
+ * PNG des Canvas als Blob-URL. Kodiert sofort (`toDataURL`) statt mit `toBlob`: Chromium kodiert `toBlob` in
+ * Leerlaufphasen des Hauptthreads, ein Bildchen im Fenster wartete so hinter den Figuren des Raums (Händler:
+ * ≈ 300 ms). Ein PNG ist verlustfrei, die Pixel bleiben gleich.
+ */
 export function alsBlobUrl(canvas: HTMLCanvasElement): Promise<string> {
-  return new Promise((ok, fehler) => {
-    canvas.toBlob((blob) => (blob ? ok(URL.createObjectURL(blob)) : fehler(new Error('Bild konnte nicht erzeugt werden'))), 'image/png');
-  });
+  try {
+    const text = atob(canvas.toDataURL('image/png').slice('data:image/png;base64,'.length));
+    const bytes = new Uint8Array(text.length);
+    for (let i = 0; i < text.length; i++) bytes[i] = text.charCodeAt(i);
+    return Promise.resolve(URL.createObjectURL(new Blob([bytes], { type: 'image/png' })));
+  } catch {
+    return Promise.reject(new Error('Bild konnte nicht erzeugt werden'));
+  }
 }
 
 /** Abbildung Welt → Pixel eines Bildes mit Weltausschnitt `welt` und `massstab` Pixeln je Welt-Einheit. */

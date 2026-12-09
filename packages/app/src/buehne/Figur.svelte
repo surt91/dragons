@@ -50,7 +50,7 @@
   import { grafik } from '../lib/grafik.ts';
   import BildFehler from '../lib/komponenten/BildFehler.svelte';
   import {
-    type Lage, type Rechteck, drachenRahmen, figurRahmenGeschaetzt, inGrenzen, objektZ, stabilerWert, tuerAusschnitt,
+    type Lage, type Rechteck, drachenRahmen, figurRahmenGeschaetzt, inGrenzen, objektZ, stabilerWert,
   } from '../raeume/geometrie.ts';
   import { figurSchatten, objektEbene, schattenEbene, umfangMitSchatten } from '../raeume/ebenen.ts';
   import SchattenEbenen from './SchattenEbenen.svelte';
@@ -169,22 +169,20 @@
     }
     if (o.art === 'drache' && o.boxtuer && bitmap.tuerkante) {
       // Senkrecht sitzt die Türkante auf der Kante der Halbtür. Waagrecht steht der Hals auf dem Anker, beim Fressen
-      // (echte Pose) das Auge über dem Trog. Platzhalter dösend: tiefer hinter die Tür, nur der Kopf liegt oben auf.
-      const echt = bitmap.halsBreite !== null;
+      // das Auge über dem Trog.
       const [tx, ty] = bitmap.tuerkante;
       // Futterpose: Die Schnauzenspitze liegt am Anker im Trog (zwischen hinterem Trog und vorderem Rand). Darf der Kopf
       // dafür nicht so tief, bleibt die Türkante auf der Kante der Halbtür – sonst endete der Hals sichtbar über der Tür.
       const ziel = o.boxtuer.schnauze;
-      if (o.boxtuer.variante === 'fressen' && echt && bitmap.schnauze && ziel) {
+      if (o.boxtuer.variante === 'fressen' && bitmap.schnauze && ziel) {
         const r = drachenRahmen(ziel[0], ziel[1], bitmap.breite, bitmap.hoehe, bitmap.schnauze, spiegeln);
         // Das Auge bleibt über dem Trogrand (kleine Köpfe von Jungtieren verschwänden sonst dahinter)
         const augeOben = bitmap.auge ? o.boxtuer.kante - 6 - bitmap.auge[1] : r.y0;
         const y0 = Math.max(Math.min(r.y0, augeOben), o.boxtuer.kante - ty);
         return { ...r, y0, y1: y0 + bitmap.hoehe };
       }
-      const bx = o.boxtuer.variante === 'fressen' && echt && bitmap.auge ? bitmap.auge[0] : tx;
-      const by = o.boxtuer.variante === 'doesen' && !echt ? ty - bitmap.hoehe * 0.42 : ty;
-      return drachenRahmen(o.x, o.y, bitmap.breite, bitmap.hoehe, [bx, by], spiegeln);
+      const bx = o.boxtuer.variante === 'fressen' && bitmap.auge ? bitmap.auge[0] : tx;
+      return drachenRahmen(o.x, o.y, bitmap.breite, bitmap.hoehe, [bx, ty], spiegeln);
     }
     const bx = o.art !== 'drache' ? bitmap.boden[0]
       : o.ausrichten === 'mitte' ? bitmap.mitteX
@@ -195,16 +193,6 @@
 
   /** Schatten-Ebenen: Kontaktschatten unter der Auflage, optional Schlagschatten (nicht beim Porträt und an der Boxtür). */
   const schatten = $derived(bitmap && rahmen && !(o.art === 'drache' && (o.portraet || o.boxtuer)) ? figurSchatten(o.schatten, rahmen, bitmap, spiegeln) : []);
-
-  /**
-   * Boxtür: Ausschnitt (CSS clip-path), der beim Platzhalter verbirgt, was unter der Türkante liegt. Die Figur ist an
-   * ihrer Türkante schon geschnitten (`halsBreite` gesetzt), unter ihr hängt höchstens der Kopf vor der Tür.
-   */
-  const ausschnitt = $derived.by(() => {
-    if (!bitmap || !rahmen || o.art !== 'drache' || !o.boxtuer || !bitmap.tuerkante || bitmap.halsBreite !== null) return undefined;
-    const tkX = rahmen.x0 + (spiegeln ? bitmap.breite - bitmap.tuerkante[0] : bitmap.tuerkante[0]);
-    return tuerAusschnitt(rahmen, o.boxtuer, tkX, bitmap.halsBreite);
-  });
 
   $effect(() => {
     onlage(o.id, rahmen ? { rahmen, maske: bitmap?.maske ?? null, gespiegelt: bitmap ? spiegeln : false, umfang: umfangMitSchatten(rahmen, schatten) } : null);
@@ -225,8 +213,6 @@
     style:width="{bitmap.breite}px"
     style:height="{bitmap.hoehe}px"
     style:z-index={objektEbene(objektZ(o))}
-    style:clip-path={ausschnitt}
-    data-boxtuer={o.art === 'drache' && o.boxtuer ? (bitmap.halsBreite !== null ? 'pose' : 'platzhalter') : undefined}
     data-figur-bewegung={bewegung ? (ruht ? 'ruht' : 'laeuft') : undefined}
   >
     <div

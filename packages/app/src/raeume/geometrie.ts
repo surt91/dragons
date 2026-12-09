@@ -191,25 +191,6 @@ export function inGrenzen(r: Rechteck, g?: readonly [number, number]): Rechteck 
   return dx ? { ...r, x0: r.x0 + dx, x1: r.x1 + dx } : r;
 }
 
-/**
- * Boxtür: CSS-`clip-path` (Polygon in Pixeln des Objektrahmens `r`), der verbirgt, was unter der Türkante liegt – mit
- * Halsbreite nur einen Streifen um den Hals (die Pose zeichnet Hals und Kopf; beim Fressen hängt der Kopf vor der Tür
- * und bleibt sichtbar), ohne Halsbreite (Platzhalter) die ganze Türbreite. `halsX` ist die Bühnen-x der Türkante im
- * Bild. Liegt nichts unter der Kante, gibt es keinen Ausschnitt.
- */
-export function tuerAusschnitt(
-  r: Rechteck, t: { readonly kante: number; readonly tuer: readonly [number, number] }, halsX: number, halsBreite: number | null,
-): string | undefined {
-  const w = r.x1 - r.x0, h = r.y1 - r.y0;
-  const k = Math.max(0, t.kante - r.y0);
-  if (k >= h - 0.5) return undefined;
-  const [a, b] = halsBreite !== null ? [halsX - halsBreite * 0.75, halsX + halsBreite * 0.75] : t.tuer;
-  const x0 = Math.max(0, a - r.x0), x1 = Math.min(w, b - r.x0);
-  if (x1 <= x0) return undefined;
-  const px = (v: number): string => `${Math.round(v * 10) / 10}px`;
-  return `polygon(0px 0px, ${px(w)} 0px, ${px(w)} ${px(h)}, ${px(x1)} ${px(h)}, ${px(x1)} ${px(k)}, ${px(x0)} ${px(k)}, ${px(x0)} ${px(h)}, 0px ${px(h)})`;
-}
-
 /** Zeichenbreite (in em) und Faktor der hervorgehobenen Zeile je Schrift (Fraunces; Druck in Großbuchstaben). */
 const SCHRIFT_MASS: Readonly<Record<Beschriftung['schrift'], { zeichen: number; gross: number }>> = {
   kreide: { zeichen: 0.56, gross: 1.35 },

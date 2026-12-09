@@ -68,12 +68,10 @@ Namensschild. Jeder Drache schaut mit Hals und Kopf über seine Tür (`DrachenOb
   beim Fressen immer zum Trog rechts an der Tür). Der Hals steht leicht zur Gegenseite des Blicks.
 - **Lage:** Der Anker `tuer-i` liegt auf der Oberkante der Halbtür (Türkante). Dort sitzt der Punkt `tuerkante` der
   Darstellung (Hals kreuzt die Türkante); beim Fressen steht stattdessen das Auge über dem Trog (Anker `fressen-i`).
-  Was vom Hals unter der Kante liegt, schneidet die Bühne weg (`tuerAusschnitt` in `geometrie.ts`: Streifen der
-  Halsbreite `halsBreite`; beim Platzhalter die ganze Türbreite). Keine Prioritätsmasken.
-- **Darstellung:** `drachenbilder.ts` fragt die Pose der Darstellung an (`bild(aussehen, { pose: 'boxtuer', variante,
-  massstab })` → `RaumBild` mit `tuerkante` und `halsBreite`). Kennt der Renderer sie noch nicht (kein `tuerkante` im
-  Ergebnis), gilt ein **Platzhalter**: der Porträt-Ausschnitt (Kopf und oberer Hals) im Raummaßstab, Unterkante auf der
-  Türkante; dösend sinkt er tiefer hinter die Tür.
+  Die Figur ist an der Türkante schon geschnitten; unter ihr hängt höchstens der Kopf vor der Tür. Keine
+  Prioritätsmasken und kein Ausschnitt der Bühne.
+- **Darstellung:** `drachenbilder.ts` holt das Bild aus der Papierfigur (`figurBoxtuerSchritte(figur, { variante,
+  massstab, kauStufe, tuerHoehe })` → `BoxtuerBild` mit `tuerkante`, `halsBreite` und beim Fressen `schnauze`).
 - **An der Tür** (alles gemalt): Namensschild `stall/namensschild` mit Gravur (Name, Art; ohne Namen Kennzeichen und
   „Namen geben“), bis zu drei Rosetten der Titel (`requisiten/rosette-<gold|silber|bronze>`, ohne Bodenschatten),
   Trog außen an der Halbtür mit dem Futter laut Plan (`stall/tuertrog-<futter>`). Eine **freie Box** bleibt dunkel und

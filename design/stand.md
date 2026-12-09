@@ -11,7 +11,7 @@ Stand: 2026-12-09. Kern-1.0, Phase 6, die Notizen 10, Block J, die Taskliste Abn
 ## Hier weitermachen
 
 1. **Abnahme vor 1.0:** Punkte „zur Abnahme“ in den [Beobachtungen](beobachtungen/README.md) (u. a. Proben-Strecken nach dem Feinschliff Q1–Q9, Grauschwinge im Kampf, Renn-Proben-Schwelle P7, Kampf-Breite, Kontaktbögen) und die Liste [Abnahme im Devserver](abnahme-1-0-devserver.md); Titelvorschläge in [Titelideen](titelideen.md).
-2. **Einheitliche Drachen** (vor 1.0): [Taskliste](taskliste-einheitliche-drachen.md), weiter mit E7; vorher klären, ob die Hinweise aus dem externen Review (`hinweise-drachendarstellung.md`, unversioniert) als eigene Taskliste kommen.
+2. **Einheitliche Drachen** (vor 1.0): [Taskliste](taskliste-einheitliche-drachen.md), E1–E6 erledigt; vor E7 die [Taskliste Drachen-Feinschliff](taskliste-drachen-feinschliff.md) F1–F8 (Auftraggeber 2026-12-09).
 3. **Leistungsoptimierung** (vor 1.0, nach den einheitlichen Drachen; allgemein Flaschenhälse beseitigen; Rest der Ladezeit aus E4 in den [Beobachtungen](beobachtungen/drachen-darstellung.md)): [Roadmap](roadmap.md), Phase 6.
 4. **Abschluss:** Befunde umsetzen, Spieltitel & Veröffentlichung klären, danach der **Firefox-Prüflauf** (`./werkzeuge/abschluss.sh --firefox`).
 

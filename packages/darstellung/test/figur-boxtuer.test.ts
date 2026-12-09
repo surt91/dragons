@@ -28,6 +28,19 @@ describe('Boxtür aus der Figur', () => {
         expect(kopfWinkel.doesen!).toBeLessThan(kopfWinkel.wach!);
         expect(augenJeHaltung(g)).toBe(true);
       });
+
+      it(`${art}${skelett ? ' (Skelett)' : ''}: fressend bleibt das Auge über dem Rücken (Türkante nicht auf Augenhöhe)`, () => {
+        const g = gliederfigur(REFERENZ_AUSSEHEN[art], { skelett });
+        const l = loese(g, boxtuerStellung(g, 'fressen'));
+        const K = g.geo.koerper;
+        let ruecken = -Infinity;
+        for (let i = 0; i <= g.geo.index.schulter; i++) {
+          const s = K.s[i]!, m = K.mitte[i]!, n = K.norm[i]!, r = s[2] * s[3];
+          ruecken = Math.max(ruecken, auf(l.lage[g.stelleTeil[i]!]!, [m[0] + n[0] * r, m[1] + n[1] * r])[1]);
+        }
+        const auge = auf(l.lage[g.kopf]!, g.plan.auge ?? g.schnauze)[1];
+        expect(auge).toBeGreaterThan(ruecken);
+      });
     }
   }
 });

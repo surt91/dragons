@@ -90,12 +90,25 @@ interface BoxtuerHaltung {
   hals: number;
   kopf: number;
   augenZu: boolean;
+  /**
+   * Verteilung der Halsbeugung (`aufbiegen` von `halsBeugen`): 0 gleichmäßig, negativ zum Kopf hin stärker – der Hals
+   * steigt am Grund steil über die Tür und biegt sich erst vorn hinab (S-Bogen beim Fressen).
+   */
+  biegen: number;
+  /**
+   * Mindesthöhe des Auges über dem Rücken (Anteil der Kopfhöhe): Senkt die Zielneigung den Kopf tiefer, biegt sich der
+   * Hals weniger. Beim Fressen sitzt die Türkante an der Rückenhöhe; so bleibt das Auge über ihr, und vom Leib ragt
+   * nichts über die Tür.
+   */
+  augeUeberRuecken?: number;
+  /** Der Hals bleibt über der Türkante ganz zu sehen, auch wo er flach ansetzt (siehe `hintenSchnitt`). */
+  ganzerHals?: boolean;
 }
 
 const HALTUNG: Readonly<Record<BoxtuerVariante, BoxtuerHaltung>> = {
-  wach: { rumpf: 24, hals: 46, kopf: 4, augenZu: false },
-  doesen: { rumpf: 8, hals: 24, kopf: -8, augenZu: true },
-  fressen: { rumpf: 22, hals: 40, kopf: -72, augenZu: false },
+  wach: { rumpf: 24, hals: 46, kopf: 4, augenZu: false, biegen: 0 },
+  doesen: { rumpf: 8, hals: 24, kopf: -8, augenZu: true, biegen: 0 },
+  fressen: { rumpf: 24, hals: 30, kopf: -72, augenZu: false, biegen: -2, augeUeberRuecken: 0.3, ganzerHals: true },
 };
 
 /**
@@ -142,6 +155,15 @@ function halsHinten(g: Gliederfigur, l: Loesung, y: number): number {
   return Number.isFinite(x) ? x : -Infinity;
 }
 
+/**
+ * Linke Grenze des Schnitts (Welt-x): die Hinterkante des Halses, bei `ganzerHals` zudem der Punkt, an dem seine
+ * Oberkante die Türkante kreuzt – so endet ein flach ansetzender Hals nicht mit einer senkrechten Schnittkante.
+ */
+function hintenSchnitt(g: Gliederfigur, l: Loesung, y: number, h: BoxtuerHaltung): number {
+  const x = halsHinten(g, l, y);
+  return h.ganzerHals ? Math.min(x, schnittX(halsKanten(g, l)[0], y) ?? Infinity) : x;
+}
+
 /** Neigung der Halssehne (rad über der Waagrechten, Blick nach rechts). */
 function halsNeigung(g: Gliederfigur, l: Loesung): number {
   const h = halsLinie(g, l), a = h[0]!, b = h.at(-1)!;
@@ -165,6 +187,19 @@ export function boxtuerStellung(g: Gliederfigur, variante: BoxtuerVariante, kauS
   return p;
 }
 
+/** Steilste Halssehne (Grad über der Waagrechten), auf die sich der Hals für die Augenhöhe aufrichtet. */
+const STEIL = 75;
+
+/** Intervallschachtelung: größtes `m` in [lo, hi], für das `oben(m)` noch gilt (`oben` fällt in `m`). */
+function schachteln(oben: (m: number) => boolean, lo = grad(-150), hi = grad(150), schritte = 16): number {
+  for (let i = 0; i < schritte; i++) {
+    const m = (lo + hi) / 2;
+    if (oben(m)) lo = m;
+    else hi = m;
+  }
+  return (lo + hi) / 2;
+}
+
 function haltungSuchen(g: Gliederfigur, variante: BoxtuerVariante): Stellung {
   const h = HALTUNG[variante];
   const basis = stellung(g, 'stehen', 0, STANDBILD_MORPHS);
@@ -172,23 +207,28 @@ function haltungSuchen(g: Gliederfigur, variante: BoxtuerVariante): Stellung {
   const mit = (w: number, kopf: number): Stellung => {
     const p = mische(basis, basis, 0);
     p.dreh += grad(h.rumpf);
-    halsBeugen(g, p, w);
+    halsBeugen(g, p, w, h.biegen);
     p.kopf = kopf;
     p.augenZu = h.augenZu ? 1 : 0;
     return p;
   };
+  // Kopf auf die Zieldrehung: zwei Schritte genügen, die Drehung wirkt fast linear
+  const kopfZu = (w: number): number => {
+    let kopf = 0;
+    for (let k = 0; k < 2; k++) kopf += differenz(kopf0 + grad(h.kopf) - winkel(loese(g, mit(w, kopf)).lage[g.kopf]!));
+    return kopf;
+  };
   // Halsbeugung per Intervallschachtelung auf die Zielneigung (positives w senkt den Hals)
-  const ziel = grad(h.hals);
-  let lo = grad(-150), hi = grad(150);
-  for (let i = 0; i < 16; i++) {
-    const m = (lo + hi) / 2;
-    if (halsNeigung(g, loese(g, mit(m, 0))) > ziel) lo = m;
-    else hi = m;
+  const neigung = (m: number): number => halsNeigung(g, loese(g, mit(m, 0)));
+  let w = schachteln((m) => neigung(m) > grad(h.hals));
+  // Hängt der Kopf dabei zu tief, senkt sich der Hals nur so weit, dass das Auge über dem Rücken bleibt – höchstens
+  // bis die Halssehne steil steht
+  if (h.augeUeberRuecken !== undefined) {
+    const ruecken = rueckenOben(g, loese(g, mit(0, 0))), mindestens = ruecken + h.augeUeberRuecken * Math.max(1e-3, g.aussehen.kopfHoehe);
+    const hoch = (m: number): boolean => augeY(g, loese(g, mit(m, kopfZu(m)))) > mindestens;
+    if (!hoch(w)) w = schachteln(hoch, schachteln((m) => neigung(m) > grad(STEIL), grad(-150), w, 12), w, 12);
   }
-  const w = (lo + hi) / 2;
-  // Kopf: zwei Schritte genügen, die Drehung wirkt fast linear
-  let kopf = 0;
-  for (let k = 0; k < 2; k++) kopf += differenz(kopf0 + grad(h.kopf) - winkel(loese(g, mit(w, kopf)).lage[g.kopf]!));
+  const kopf = kopfZu(w);
   return mit(w, kopf);
 }
 
@@ -211,16 +251,15 @@ function augeY(g: Gliederfigur, l: Loesung): number {
 
 /**
  * Höhe der Türkante (Welt-y) in der gelösten Stellung: knapp unter der Rückenhöhe an der Schulter (nur Hals und Kopf
- * ragen darüber), dösend unter dem Kinn (der Kopf liegt auf), fressend über der Schnauze (sie hängt in den Trog). Für
+ * ragen darüber, auch fressend: der Kopf hängt vor der Tür in den Trog), dösend unter dem Kinn (der Kopf liegt auf). Für
  * Jungtiere im Verhältnis der Erwachsenen-Türhöhe höher, aber nie so hoch, dass das Auge verschwindet.
  */
 function tuerLinie(g: Gliederfigur, l: Loesung, o: BoxtuerOptionen, spitze: Punkt): number {
   const a = g.aussehen, kh = Math.max(1e-3, a.kopfHoehe), ruecken = rueckenOben(g, l), unten = spitze[1];
   let y: number;
   switch (o.variante) {
-    case 'wach': y = ruecken; break;
+    case 'wach': case 'fressen': y = ruecken; break;
     case 'doesen': y = unten + 0.12 * kh; break;
-    case 'fressen': y = unten + 0.22 * Math.max(kh, a.kopfLaenge); break;
     default: { const nie: never = o.variante; return nie; }
   }
   if (o.tuerHoehe !== undefined) {
@@ -380,7 +419,7 @@ function* boxtuerAufbau(figur: Papierfigur, o: BoxtuerOptionen): Generator<void,
   const pr = kopfProbe(figur, l0, kopf);
   const spitze = pr?.spitze ?? auf(l0.lage[g.kopf]!, g.schnauze);
   const y = tuerLinie(g, l0, o, spitze);
-  const kante: Schnittkante = { y, hinten: halsHinten(g, l0, y), frei: kopf };
+  const kante: Schnittkante = { y, hinten: hintenSchnitt(g, l0, y, HALTUNG[o.variante]), frei: kopf };
   const r = boxtuerGrenzen(figur, l0, kante, pr?.grenzen ?? teileGrenzen(figur, l0, kopf));
   const luft = (loesungen.length > 1 ? KAU_LUFT : 0.02) * g.aussehen.kopfHoehe;
   const welt = { minX: r.minX - luft, minY: r.minY - luft, maxX: r.maxX + luft, maxY: r.maxY + luft };

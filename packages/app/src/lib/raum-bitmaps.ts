@@ -6,7 +6,7 @@
 import type { Aussehen, EiAussehen, Pose } from '@drachen/kern';
 import {
   type DrachenRenderer, type Figurhaltung, type Papierfigur, type RaumBild, type Rechteck,
-  BOXTUER_MAUL, KAU_TAKT, SCHATTEN_LEICHT, bewegungsGrenzen, figurBild, loese, posenFigur, skaliert, standStellung, stellung, zeichneFigur,
+  BOXTUER_MAUL, KAU_TAKT, SCHATTEN_LEICHT, bewegungsGrenzen, figurAufloesung, figurBild, loese, posenFigur, skaliert, standStellung, stellung, zeichneFigur,
 } from '@drachen/darstellung';
 import type { Alphamaske } from '../raeume/geometrie.ts';
 import type { BoxtuerVariante } from '../raeume/typen.ts';
@@ -195,6 +195,7 @@ function bewegungsArt(o: RaumBildOptionen): 'kauen' | 'bewegung' | null {
 
 /** Renderer-Aufträge, über die `erstelleRaumBitmaps` den gemeinsamen WebGL-Planer anspricht. */
 export interface RaumRenderDienst {
+  /** `aufloesung`: Stufe der Teile aus `figurAufloesung`. */
   figurHolen(kopie: Aussehen, haltung: Figurhaltung, aufloesung: number, vorrang: Vorrang): Promise<Papierfigur>;
   einreihenFuerDrachen<T>(vorrang: Vorrang, aussehen: Aussehen, auftrag: (r: DrachenRenderer) => T): Promise<T>;
   einreihenFuerEi<T>(vorrang: Vorrang, ei: EiAussehen, auftrag: (r: DrachenRenderer) => T): Promise<T>;
@@ -210,7 +211,7 @@ export function erstelleRaumBitmaps(dienst: RaumRenderDienst) {
     const pf = raumFigur(o);
     return raumBilder.holen(raumSchluessel('drache', kopie, o), async () => {
       if (pf) {
-        const figur = await dienst.figurHolen(kopie, pf.haltung, o.massstab * o.dichte, 'hinten');
+        const figur = await dienst.figurHolen(kopie, pf.haltung, figurAufloesung(o.massstab, o.dichte, 'bild'), 'hinten');
         return alsRaumBitmap(figurBild(figur, loese(figur.glieder, standStellung(figur.glieder, pf)), { massstab: o.massstab, dichte: o.dichte }));
       }
       // Porträts stehen in Fenstern (Kopf im Steckbrief, in Listen) und vorn im Raum: Vorrang; die Boxtür gehört zum Raum
@@ -256,7 +257,7 @@ export function erstelleRaumBitmaps(dienst: RaumRenderDienst) {
     if (art !== 'bewegung' || !pf) return Promise.resolve(null);
     const kopie = datenKopie(aussehen);
     return raumBewegungen.holen(raumSchluessel('bewegung', kopie, o), async () => {
-      const [figur, stand] = await Promise.all([dienst.figurHolen(kopie, pf.haltung, o.massstab * o.dichte, 'hinten'), drachenRaumBild(kopie, o)]);
+      const [figur, stand] = await Promise.all([dienst.figurHolen(kopie, pf.haltung, figurAufloesung(o.massstab, o.dichte, 'bild'), 'hinten'), drachenRaumBild(kopie, o)]);
       const f = figur.glieder, m = o.massstab, d = Math.max(0.25, Math.min(4, o.dichte));
       const rand = 8 / m;
       const g = bewegungsGrenzen(figur, pf.bewegung, [loese(f, standStellung(f, pf))]);

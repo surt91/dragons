@@ -11,7 +11,7 @@
 import type { Aussehen, EiAussehen } from '@drachen/kern';
 import {
   type BandSeite, type Bewegung, type DrachenRenderer, type Figurhaltung, type Papierfigur, type RaumBild,
-  SCHATTEN_LEICHT, auf, bewegungsGrenzen, figurBild, flammenUmrisse, gangWeite, loese, papierfigurSchritte, skaliert,
+  SCHATTEN_LEICHT, auf, bewegungsGrenzen, figurAufloesung, figurBild, flammenUmrisse, gangWeite, loese, papierfigurSchritte, skaliert,
   standardRenderer, stellung, teilDateienFuer, teilDateienFuerEi, zeichenplan, zeichneFigur,
 } from '@drachen/darstellung';
 import { BildCache, alsBlobUrl, bildAbbildung, datenKopie, stabilerSchluessel } from './bild-cache.ts';
@@ -164,13 +164,13 @@ export function drachenSprite(aussehen: Aussehen, optionen: BildOptionen): Promi
 const figuren = new BildCache<Papierfigur>(48);
 
 /**
- * Papierfigur eines Drachen: Teile in einer Haltung (Stand- oder Flugfigur) einmal gezeichnet, mit `aufloesung` Pixeln je
+ * Papierfigur eines Drachen: Teile in einer Haltung (Stand- oder Flugfigur) einmal gezeichnet, in der Auflösungsstufe
+ * `aufloesung` (aus `figurAufloesung`; Ruhebild und Bewegung eines Raums teilen sich eine Figur) Pixeln je
  * Welt-Einheit (Maßstab · Pixeldichte). Wird geteilt und darf nicht verändert werden.
  */
 function figurHolen(kopie: Aussehen, haltung: Figurhaltung, aufloesung: number, vorrang: Vorrang, skelett = false): Promise<Papierfigur> {
-  const a = Math.max(0.05, Math.round(aufloesung * 100) / 100);
-  return figuren.holen(`${haltung}|${a}|${skelett ? 'S' : 'N'}|${stabilerSchluessel(kopie)}`, () =>
-    schritteFuerDrachen(vorrang, kopie, (r) => papierfigurSchritte(r, kopie, { haltung, aufloesung: a, skelett }), skelett));
+  return figuren.holen(`${haltung}|${aufloesung.toFixed(4)}|${skelett ? 'S' : 'N'}|${stabilerSchluessel(kopie)}`, () =>
+    schritteFuerDrachen(vorrang, kopie, (r) => papierfigurSchritte(r, kopie, { haltung, aufloesung, skelett }), skelett));
 }
 
 /** Gerätepixel je Einheit des Kontexts (aus seiner Transformation), für den Schatten der Teile. */
@@ -188,6 +188,11 @@ export interface SpielFigurOptionen {
   passend: { breite: number; hoehe: number };
   /** Pixeldichte; Standard: Gerätedichte, höchstens 2. */
   dichte?: number;
+  /**
+   * Anteil der Rahmengröße, in dem das Spiel die Figur tatsächlich zeichnet (Standard 1). Bestimmt die Auflösung der
+   * Teile: Wer den Rahmen verkleinert zeichnet, hält sonst unnötig große Teile im Speicher.
+   */
+  anzeige?: number;
   /** Skelett-Teilesatz statt lebender Drachentexturen nutzen (Grauschwinge). */
   skelett?: boolean;
 }
@@ -222,14 +227,15 @@ export function drachenSpielFigur(aussehen: Aussehen, o: SpielFigurOptionen): Pr
   const skelett = Boolean(o.skelett);
   const kopie = datenKopie(aussehen);
   const haltung: Figurhaltung = o.bewegungen.some((b) => b === 'fliegen' || b === 'gleiten') ? 'fliegend' : 'stehend';
-  const s = `${haltung}|${o.bewegungen.join(',')}|${o.stand.bewegung}@${o.stand.t}|${o.passend.breite}x${o.passend.hoehe}@${dichte}|${skelett ? 'S' : 'N'}|${stabilerSchluessel(kopie)}`;
+  const anzeige = o.anzeige ?? 1;
+  const s = `${haltung}|${o.bewegungen.join(',')}|${o.stand.bewegung}@${o.stand.t}|${o.passend.breite}x${o.passend.hoehe}@${dichte}×${anzeige}|${skelett ? 'S' : 'N'}|${stabilerSchluessel(kopie)}`;
   return spielFiguren.holen(s, async () => {
-    // Auflösung der Teile vorab aus dem Umriss der Figur geschätzt; der Rahmen der Bewegung ist etwas größer, die
-    // Teile werden also höchstens leicht verkleinert gezeichnet
+    // Auflösung der Teile vorab aus dem Umriss der Figur geschätzt (Stufe darüber); der Rahmen der Bewegung ist etwas
+    // größer, beim Zeichnen wählt die Figur die passende Mip-Stufe
     const rand = 8;
     const bb = zeichenplan(kopie, { pose: haltung, skelett }).bbox;
     const grob = Math.min((o.passend.breite - 2 * rand) / Math.max(1, bb.maxX - bb.minX), (o.passend.hoehe - 2 * rand) / Math.max(1, bb.maxY - bb.minY));
-    const figur = await figurHolen(kopie, haltung, grob * dichte, 'vorn', skelett);
+    const figur = await figurHolen(kopie, haltung, figurAufloesung(grob, dichte * anzeige, 'bewegt'), 'vorn', skelett);
     const f = figur.glieder;
     const standbild = loese(f, stellung(f, o.stand.bewegung, o.stand.t));
     const g = o.bewegungen.map((b) => bewegungsGrenzen(figur, b, [standbild])).reduce((a, b) => ({

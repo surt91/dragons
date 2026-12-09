@@ -22,7 +22,7 @@
   import { PROBEN_ANSICHT, rennHintergrund } from './proben.ts';
   import { attributName } from '../lib/texte.ts';
   import { FLUG_UHR_START, flugUhrStellen, flugZeit } from './rennen/flug.ts';
-  import type { Sprite } from './rennen/zeichnen.ts';
+  import { DRACHE_ANZEIGE, type Sprite } from './rennen/zeichnen.ts';
   import { RENN_KULISSE, type RennHindernis } from './rennen/kulisse.ts';
   import type { InfoSchluessel } from '../lib/katalog.ts';
 
@@ -84,9 +84,9 @@
 
   const SPRITE = { breite: 200, hoehe: 128, dichte: 2 };
   /** Flugfigur, über Flügelschlag und Gleiten auf 200 Einheiten Breite eingepasst. */
-  const FLUG = { passend: { breite: 200, hoehe: 400 }, dichte: 2 };
+  const FLUG = { passend: { breite: 200, hoehe: 400 }, dichte: 2, anzeige: DRACHE_ANZEIGE };
   /** Gangfigur am Boden: lange, flache Drachen (Lindwurm) brauchen einen breiten Rahmen. */
-  const GANG = { passend: { breite: 300, hoehe: 180 }, dichte: 2 };
+  const GANG = { passend: { breite: 300, hoehe: 180 }, dichte: 2, anzeige: DRACHE_ANZEIGE };
   /** Übergang zwischen Schlag und Gleiten (Sekunden). */
   const BLENDE = 0.3;
   let sprite = $state<Sprite | null>(null);

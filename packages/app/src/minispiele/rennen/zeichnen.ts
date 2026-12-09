@@ -17,6 +17,8 @@ export const BREITE = 960;
 export const HOEHE = 540;
 /** Logische Pixel je Welteinheit. */
 const S = HOEHE / RENN_WELT_HOEHE;
+/** Anteil der Spritegröße, in dem ein Drache auf der Rennfläche erscheint (vor der Tiefenskala). */
+export const DRACHE_ANZEIGE = 0.85 * S;
 /** Bildschirmposition des eigenen Drachen (logische Pixel). */
 const DRACHE_X = 270;
 
@@ -372,8 +374,8 @@ function drache(
   bewegung: boolean,
   zeit: number,
 ): void {
-  const b = sprite.breite * 0.85 * S;
-  const h = sprite.hoehe * 0.85 * S;
+  const b = sprite.breite * DRACHE_ANZEIGE;
+  const h = sprite.hoehe * DRACHE_ANZEIGE;
   ctx.save();
   ctx.globalAlpha = alpha;
   ctx.translate(x, y);

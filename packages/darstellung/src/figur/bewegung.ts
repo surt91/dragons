@@ -10,6 +10,7 @@
  * (`mische`). Lange Drachen (Lindwurm, Himmelsdrache) schlängeln zusätzlich: Eine Biegewelle läuft durch die Leibglieder.
  */
 import { GLEIT_HEBUNG, beinVersatz, fluegelSchlag, fussBahn } from '../geometrie/haltung.ts';
+import { haltungsprofil } from '../geometrie/profil.ts';
 import { ALLE_MORPHS, type Morphs, TAU, beinLaenge, blinzeln, grad, halsAb, halsBeugen, halsSenkung, schlaengeln, schwebt, spitzeNach, weich } from './bewegung-hilfen.ts';
 import { type Figurhaltung, type Gliederfigur, istSchlange } from './gliederung.ts';
 import { KAMPF_BEWEGUNG, kampfStellung } from './kampf.ts';
@@ -172,19 +173,27 @@ function fluegelTief(f: Gliederfigur, l: ReturnType<typeof loese>): number {
   return tief;
 }
 
+/**
+ * Aufbiegen des Halses im Liegen (`Haltungsprofil.liegeHals`): Der Kopf dreht dadurch weniger gegen das letzte
+ * Halsglied, die Haut am Kopfgelenk muss weniger mitschwenken. Das Skelett hat keine Haut, und seine kurzen Laschen
+ * (Wirbelkette) vertragen die stärkeren Knicke am Halsgrund nicht: Es beugt den Hals gleichmäßig.
+ */
+const liegeAufbiegen = (f: Gliederfigur): number => (f.skelett ? 0 : haltungsprofil(f.aussehen.bauplan).liegeHals);
+
 function senkungen(f: Gliederfigur): Senkungen {
   let s = SENKUNG.get(f);
   if (!s) {
     const st = f.geo.statur, basis = ruheStellung(f);
     const liegend = ruheStellung(f);
     liegend.dy = -absenkung(f);
-    const liegen = halsSenkung(f, liegend, f.geo.kopf.hoehe * 0.55, 0.92);
+    const aufbiegen = liegeAufbiegen(f);
+    const liegen = halsSenkung(f, liegend, f.geo.kopf.hoehe * 0.55, 0.92, aufbiegen);
     // wach im Liegen: Kopf erhoben, etwa auf Schulterhöhe des liegenden Drachen
-    const liegenWach = halsSenkung(f, liegend, Math.max(f.geo.kopf.hoehe * 1.4, f.bauchTief), 0.85) * 0.75;
+    const liegenWach = halsSenkung(f, liegend, Math.max(f.geo.kopf.hoehe * 1.4, f.bauchTief), 0.85, aufbiegen) * 0.75;
     // Flügel anlegen, so weit keine Spitze den Boden durchstößt
     const mitFluegel = (k: number): Stellung => {
       const p = mische(liegend, liegend, 0);
-      halsBeugen(f, p, liegen);
+      halsBeugen(f, p, liegen, aufbiegen);
       p.fluegelInnen = ANGELEGT.innen * k;
       p.fluegelHand = ANGELEGT.hand * k;
       return p;
@@ -350,7 +359,7 @@ function liegeStellung(f: Gliederfigur, t: number, m: Morphs, e: number, wach = 
   p.atem = m.atmen ? (0.024 + 0.022 * e) * Math.sin(a) : 0;
   // im Schlaf liegt der Kopf am Boden; wach bleibt er erhoben und wiegt sich leicht
   const w = (wach ? s.liegenWach : s.liegen) * e;
-  halsBeugen(f, p, w);
+  halsBeugen(f, p, w, liegeAufbiegen(f));
   p.kopf = wach ? w * 0.85 + grad(2) * Math.sin((TAU * t) / 5.6 + 2.2) * tief : w * 0.92 + grad(1.2) * Math.sin(a) * tief;
   const hebung = s.schwanz * e;
   // im Schlaf rollt sich der Drache ein: der Schwanz biegt sich nach oben zum Rücken (zum Ende hin stärker); lange

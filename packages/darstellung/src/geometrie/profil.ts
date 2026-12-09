@@ -104,6 +104,12 @@ export interface Haltungsprofil {
    * länger kräftig und läuft erst zum Ende hin aus (Himmelsdrache: sonst wird das letzte Drittel zum dünnen Draht).
    */
   verjuengung: number;
+  /**
+   * Aufbiegen des Halses im Liegen und Schlafen (L3, Variante D): Die Halsglieder beugen sich am Grund stark und vorn
+   * wieder auf, Anteil 1 − aufbiegen · k/(n−1) für das k-te von n Gliedern. 0 = gleichmäßig; Werte unter 2. Der Kopf
+   * dreht dadurch weniger gegen das letzte Halsglied.
+   */
+  liegeHals: number;
   posen: Readonly<Record<Pose, Posenprofil>>;
 }
 
@@ -161,6 +167,7 @@ const VIERBEINER: Haltungsprofil = {
   stand: { traeger: 'schulter', bein: 1.18, rumpf: 0.35, beinLaenge: 1 },
   rollung: { grad: 250, anteil: 0.3 },
   verjuengung: 0.95,
+  liegeHals: 1.6,
   posen: {
     stehend: pose({ fluegel: 'zeigen', rumpf: { aufrichtung: 3 }, welle: GEN_WELLE, hals: { winkel: 20, s: 1.2 } }),
     liegend: pose({
@@ -196,6 +203,7 @@ const WYVERN: Haltungsprofil = {
   stand: { traeger: 'huefte', bein: 1.62, rumpf: 0, beinLaenge: 1 },
   rollung: { grad: 280, anteil: 0.3 },
   verjuengung: 0.95,
+  liegeHals: 1.0,
   posen: {
     stehend: pose({
       fluegel: 'zeigen', rumpf: { aufrichtung: 2 }, hals: { winkel: 22, s: 1.9 },
@@ -232,6 +240,7 @@ const WURM: Haltungsprofil = {
   stand: { traeger: 'schulter', bein: 1.3, rumpf: 0.8, beinLaenge: 1 },
   rollung: { grad: 300, anteil: 0.3 },
   verjuengung: 0.95,
+  liegeHals: 1.6,
   posen: {
     stehend: pose({
       leib: 'boden', welle: { faktor: 1, mindest: 1.15, boegen: 2, wandert: false },
@@ -270,6 +279,7 @@ const HIMMEL: Haltungsprofil = {
   stand: { traeger: 'schulter', bein: 1, rumpf: 0.35, beinLaenge: 0.42 },
   rollung: { grad: 260, anteil: 0.3 },
   verjuengung: 1.7,
+  liegeHals: 1.0,
   posen: {
     stehend: pose({
       lage: 'schwebe', beine: 'baumeln', welle: { faktor: 1.45, mindest: 40, boegen: 0, wandert: false },

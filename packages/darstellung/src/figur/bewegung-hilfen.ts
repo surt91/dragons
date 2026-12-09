@@ -32,13 +32,17 @@ export const schwebt = (f: Gliederfigur): boolean => f.aussehen.bauplan === 'him
 export const halsAb = (f: Gliederfigur): number => f.leib.length - 1 - f.wurzel - f.halsTeile;
 
 /**
- * Beugt den Hals um insgesamt `w` (rad) nach unten, gleichmäßig über die Halsglieder verteilt. Beim Lindwurm senkt
- * sich der aufgerichtete Vorderkörper mit: Sein kurzer, dicker Hals würde sonst an wenigen Laschen stark auffächern.
+ * Beugt den Hals um insgesamt `w` (rad) nach unten. Beim Lindwurm senkt sich der aufgerichtete Vorderkörper mit: Sein
+ * kurzer, dicker Hals würde sonst an wenigen Laschen stark auffächern. `aufbiegen` (0 … < 2) verteilt die Beugung
+ * ungleich: Das k-te von n Gliedern bekommt den Anteil 1 − aufbiegen · k/(n−1), am Grund also mehr, vorn biegt sich der
+ * Hals wieder auf (Liegen und Schlafen, `Haltungsprofil.liegeHals`); 0 = gleichmäßig. Die Summe bleibt `w`.
  */
-export function halsBeugen(f: Gliederfigur, p: Stellung, w: number): void {
+export function halsBeugen(f: Gliederfigur, p: Stellung, w: number, aufbiegen = 0): void {
   const ab = Math.max(0, halsAb(f) - (f.aussehen.bauplan === 'wurm' ? 2 : 0));
   const n = Math.max(1, p.vorn.length - ab);
-  for (let j = ab; j < p.vorn.length; j++) p.vorn[j] = -w / n;
+  const anteil = (k: number): number => (n > 1 ? 1 - (aufbiegen * k) / (n - 1) : 1);
+  const summe = n * (n > 1 ? 1 - aufbiegen / 2 : 1);
+  for (let j = ab; j < p.vorn.length; j++) p.vorn[j] = (-w * anteil(j - ab)) / summe;
 }
 
 export const beinLaenge = (f: Gliederfigur, i: number): number => {
@@ -74,12 +78,13 @@ export function blinzeln(t: number): number {
 
 /**
  * Halswinkel, bei dem die Schnauze die Höhe `ziel` erreicht, per Intervallschachtelung. Die Halsteile drehen sich nach
- * unten, der Kopf dreht um den Anteil `gegen` zurück (0,4: Schnauze zum Boden; 0,9: Kopf bleibt fast waagrecht).
+ * unten (verteilt wie bei `halsBeugen` mit `aufbiegen`), der Kopf dreht um den Anteil `gegen` zurück (0,4: Schnauze
+ * zum Boden; 0,9: Kopf bleibt fast waagrecht).
  */
-export function halsSenkung(f: Gliederfigur, basis: Stellung, ziel: number, gegen: number): number {
+export function halsSenkung(f: Gliederfigur, basis: Stellung, ziel: number, gegen: number, aufbiegen = 0): number {
   return schnauzeAufHoehe(f, ziel, (w) => {
     const p = mische(basis, basis, 0);
-    halsBeugen(f, p, w);
+    halsBeugen(f, p, w, aufbiegen);
     p.kopf = w * gegen;
     return p;
   });

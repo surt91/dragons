@@ -8,6 +8,7 @@ import {
 import { KAMPF_BEWEGUNG, kampfStellung } from '../src/figur/kampf.ts';
 import { KAMPF_BEWEGUNGEN } from '../src/figur/kampf-namen.ts';
 import { gemischt } from '../src/figur/haut.ts';
+import { halsSenkung } from '../src/figur/bewegung-hilfen.ts';
 import { alleZahlen, ersteUnendliche } from './hilfen.ts';
 
 const ARTEN = Object.keys(REFERENZ_AUSSEHEN) as ArtId[];
@@ -294,6 +295,18 @@ describe('Bewegungen', () => {
     expect(schlaf.augenZu).toBe(1);
     expect(schlaf.dy).toBeLessThanOrEqual(0.7 * st);
     expect(schnauze('schlafen', 5)).toBeLessThan(inRuhe);
+  });
+
+  it.each(NAMEN)('%s: im Schlaf biegt sich der Hals vorn auf, der Kopf knickt weniger als bei gleichmäßiger Beugung (L3 D)', (name) => {
+    const f = figur(name);
+    const p = stellung(f, 'schlafen', 5), l = loese(f, p);
+    const schnauze = auf(l.lage[f.kopf]!, f.schnauze)[1];
+    // Vergleich: derselbe Schlaf mit gleichmäßig gebeugtem Hals, Schnauze gleich tief
+    const gleichmaessig = halsSenkung(f, p, schnauze, 0.92, 0);
+    expect(p.kopf).toBeLessThan(0.85 * 0.92 * gleichmaessig);
+    // die Schnauze liegt nicht unter dem Boden, auch kein Halsgelenk
+    expect(schnauze).toBeGreaterThanOrEqual(0);
+    for (const ti of f.leib.slice(f.leib.length - f.halsTeile)) expect(auf(l.lage[ti]!, f.teile[ti]!.gelenk)[1]).toBeGreaterThanOrEqual(0);
   });
 
   it.each(NAMEN)('%s: Gehen und Flügelschlag wiederholen sich', (name) => {

@@ -4,7 +4,7 @@ Quelle: Entscheidung des Auftraggebers am 2026-12-09 – Ansatz (a) mit (b) als 
 
 ---
 
-- [ ] **E1 · Kopf und Hals der Figur in Standbild-Güte.** Kopf und Hals der Figur sehen in Ruhe, im Porträtausschnitt und in Bewegung so gut aus wie die heutigen Standbilder: natürliche Proportionen (Hals nicht gestaucht, Kopf nicht zu tief oder zu weit hinten), sauberer Übergang ohne Kehlflecken, Bänder, Kanten; Naht beim Drehen (Fressen, Liegen, Kiefer) bleibt verdeckt. Deckungsgleich mit dem Standbild muss der Kopf nicht sein (Auftraggeber 2026-12-09); der Augenversatz im Bogen ist nur ein Hinweis.
+- [x] **E1 · Kopf und Hals der Figur in Standbild-Güte.** Kopf und Hals der Figur sehen in Ruhe, im Porträtausschnitt und in Bewegung so gut aus wie die heutigen Standbilder: natürliche Proportionen (Hals nicht gestaucht, Kopf nicht zu tief oder zu weit hinten), sauberer Übergang ohne Kehlflecken, Bänder, Kanten; Naht beim Drehen (Fressen, Liegen, Kiefer) bleibt verdeckt. Deckungsgleich mit dem Standbild muss der Kopf nicht sein (Auftraggeber 2026-12-09); der Augenversatz im Bogen ist nur ein Hinweis.
 - [ ] **E2 · Auflösungsstufen.** Teile je Anzeigegröße in 1–2-facher Zielauflösung, ruhende Bilder 2-fach mit Halbierungsschritten; Rennen weiter 60 Bilder/s in Firefox und Chromium (sichtbar).
 - [ ] **E3 · Ruhebild und Schatten.** Ruhende Raumbilder aus der Ruhestellung; feste Bilder mit Gesamtschatten.
 - [ ] **E4 · Ganzbild, Porträt und Ersatzbild aus der Figur.** `DrachenBild`, Porträt (Box, Trophäenzimmer, `DrachenKopf`), Ersatzbild im Rennen; Porträtausschnitt ohne ferne Glieder; Cache je Drache.

@@ -36,17 +36,22 @@ export interface BoxtuerOptionen {
   tuerHoehe?: number;
 }
 
-/** Haltung je Variante: Neigung der Halssehne (Grad über der Waagrechten) und Drehung des Kopfes gegen den Stand. */
+/**
+ * Haltung je Variante: Aufrichten des Rumpfes (Grad, Brust hoch an die Tür), Neigung der Halssehne (Grad über der
+ * Waagrechten) und Drehung des Kopfes gegen den Stand. Der Hals biegt sich gleichmäßig; steigt er am Grund steiler
+ * als seine Sehne, krümmt er sich im Bogen nach vorn über die Kante.
+ */
 interface BoxtuerHaltung {
+  rumpf: number;
   hals: number;
   kopf: number;
   augenZu: boolean;
 }
 
 const HALTUNG: Readonly<Record<BoxtuerVariante, BoxtuerHaltung>> = {
-  wach: { hals: 68, kopf: 4, augenZu: false },
-  doesen: { hals: 30, kopf: -8, augenZu: true },
-  fressen: { hals: 50, kopf: -70, augenZu: false },
+  wach: { rumpf: 24, hals: 46, kopf: 4, augenZu: false },
+  doesen: { rumpf: 8, hals: 24, kopf: -8, augenZu: true },
+  fressen: { rumpf: 22, hals: 40, kopf: -72, augenZu: false },
 };
 
 /**
@@ -122,6 +127,7 @@ function haltungSuchen(g: Gliederfigur, variante: BoxtuerVariante): Stellung {
   const kopf0 = winkel(loese(g, basis).lage[g.kopf]!);
   const mit = (w: number, kopf: number): Stellung => {
     const p = mische(basis, basis, 0);
+    p.dreh += grad(h.rumpf);
     halsBeugen(g, p, w);
     p.kopf = kopf;
     p.augenZu = h.augenZu ? 1 : 0;

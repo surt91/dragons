@@ -3,6 +3,7 @@ import fc from 'fast-check';
 import { RENNKLASSEN, RENNKLASSE_REIHENFOLGE, RENNLAUF, type Rennklasse, alsLeistung, pAusErgebnis, rennlauf, rennwert } from '@drachen/kern';
 import { type Leistungswerte, P_SAUBER, wert } from '../src/minispiele/typen.ts';
 import { RENN_KULISSE } from '../src/minispiele/rennen/kulisse.ts';
+import { feldgegnerSkala } from '../src/minispiele/rennen/zeichnen.ts';
 import { KATALOG } from '../src/lib/katalog.ts';
 
 /** Fahrwerte wie im Kern: das Tempo aus dem Rennwert (Sprint), die übrigen Werte direkt (ADR 0021). */
@@ -220,5 +221,16 @@ describe('Bodenrennen (ADR 0017, 0044): gleiche Steuerung, Gelände statt Toren,
       expect(RENN_KULISSE[k].titel).toBe(RENNKLASSEN[k].name);
       expect(KATALOG[RENN_KULISSE[k].info]).toBeDefined();
     }
+  });
+});
+
+describe('Feldgegner je Tiefenbahn', () => {
+  it('Bahn 0 hat die Größe des eigenen Drachen, hintere Bahnen kleiner, vordere größer', () => {
+    expect(feldgegnerSkala(0)).toBe(1);
+    fc.assert(fc.property(fc.double({ min: -1, max: 1, noNaN: true }), fc.double({ min: -1, max: 1, noNaN: true }), (a, b) => {
+      if (a + 1e-6 < b) expect(feldgegnerSkala(a)).toBeLessThan(feldgegnerSkala(b));
+      expect(feldgegnerSkala(a)).toBeGreaterThan(0.8);
+      expect(feldgegnerSkala(a)).toBeLessThan(1.2);
+    }));
   });
 });

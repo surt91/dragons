@@ -368,7 +368,7 @@ function drache(
   x: number,
   y: number,
   neigung: number,
-  alpha: number,
+  skala: number,
   flattern: number,
   flug: FlugAnimation | undefined,
   bewegung: boolean,
@@ -377,9 +377,9 @@ function drache(
   const b = sprite.breite * DRACHE_ANZEIGE;
   const h = sprite.hoehe * DRACHE_ANZEIGE;
   ctx.save();
-  ctx.globalAlpha = alpha;
   ctx.translate(x, y);
   ctx.rotate(neigung);
+  ctx.scale(skala, skala);
   const f = sprite.figur;
   if (f) {
     // Papierfigur am Anker: Bild für Bild nach der Flugphase, bei reduzierter Bewegung das Standbild (Gleiten)
@@ -448,11 +448,17 @@ function erschoepfung(ctx: CanvasRenderingContext2D, x: number, y: number, zeit:
   }
 }
 
+/**
+ * Größe eines Feldgegners je Tiefenbahn: Bahn 0 fliegt in der Höhe des eigenen Drachen (Größe 1), dahinter kleiner,
+ * davor größer.
+ */
+export const feldgegnerSkala = (tiefe: number): number => 1 + tiefe * 0.12;
+
 function zeichneFeldgegner(ctx: CanvasRenderingContext2D, g: FeldgegnerBild, kameraX: number, b: RennBild): void {
   const gx = (g.zustand.x - kameraX) * S;
   const gy = g.zustand.y * S + g.tiefe * 14;
   if (gx < -160 || gx > BREITE + 160) return;
-  const skala = 0.88 + g.tiefe * 0.12;
+  const skala = feldgegnerSkala(g.tiefe);
   const deckung = g.tiefe < 0 ? 0.88 + g.tiefe * 0.1 : 0.96;
   const neigung = Math.atan2(g.zustand.vy, Math.max(1, g.zustand.tempo)) * 0.8;
   ctx.save();

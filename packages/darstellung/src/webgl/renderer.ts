@@ -371,7 +371,21 @@ export class DrachenRenderer {
     const breite = Math.max(1, Math.round(pxB)), hoehe = Math.max(1, Math.round(pxH));
     this.leinwandMindestens(breite, hoehe);
     this.bereich = { x: 0, y: this.canvas.height - hoehe, breite, hoehe };
+    this.leeren(breite, hoehe);
     this.planInBereich(plan, welt, 0, 0, breite, hoehe, bodenschatten);
+  }
+
+  /**
+   * Leert den Bereich ab dem Ursprung (GL-Pixel) – einmal je Bild bzw. Atlasseite, nie je Fach: Kleine beschnittene
+   * Löschungen der geglätteten Leinwand nach einer großen verdarben auf der Grafik (AMD/RADV, ANGLE-Vulkan) zufällig
+   * ganze 2×2-Blöcke darin gezeichneter kleiner Teile (Stacheln), zwei Läufe unterschieden sich (Regel 4).
+   */
+  private leeren(breite: number, hoehe: number): void {
+    const gl = this.gl;
+    gl.enable(gl.SCISSOR_TEST);
+    gl.scissor(0, 0, breite, hoehe);
+    gl.clearColor(0, 0, 0, 0);
+    gl.clear(gl.COLOR_BUFFER_BIT);
   }
 
   /**
@@ -384,7 +398,10 @@ export class DrachenRenderer {
     if (this.canvas.height < hoehe) this.canvas.height = leinwandStufe(hoehe, this.canvas.height);
   }
 
-  /** Zeichnet einen Plan in den Bereich ab (x, y) (GL-Pixel, y nach oben) der Leinwand; nur dieser wird geleert. */
+  /**
+   * Zeichnet einen Plan in den Bereich ab (x, y) (GL-Pixel, y nach oben) der Leinwand, beschnitten auf ihn; geleert ist
+   * er schon (`leeren`).
+   */
   private planInBereich(
     plan: Zeichenplan, welt: { minX: number; minY: number; maxX: number; maxY: number }, x: number, y: number, breite: number, hoehe: number,
     bodenschatten: boolean,
@@ -397,8 +414,6 @@ export class DrachenRenderer {
     gl.viewport(x, y, breite, hoehe);
     gl.enable(gl.SCISSOR_TEST);
     gl.scissor(x, y, breite, hoehe);
-    gl.clearColor(0, 0, 0, 0);
-    gl.clear(gl.COLOR_BUFFER_BIT);
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
     gl.useProgram(res.programm);
@@ -430,12 +445,8 @@ export class DrachenRenderer {
     const bilder = seiten.map((seite, k) => {
       this.leinwandMindestens(seite.breite, seite.hoehe);
       this.bereich = { x: 0, y: this.canvas.height - seite.hoehe, ...seite };
-      // die ganze Seite leeren: Lücken zwischen den Plätzen dürfen nichts von früheren Bildern behalten
-      const gl = this.gl;
-      gl.enable(gl.SCISSOR_TEST);
-      gl.scissor(0, 0, seite.breite, seite.hoehe);
-      gl.clearColor(0, 0, 0, 0);
-      gl.clear(gl.COLOR_BUFFER_BIT);
+      // die ganze Seite auf einmal leeren; die Fächer überlappen nicht (`atlasPacken`)
+      this.leeren(seite.breite, seite.hoehe);
       auftraege.forEach((a, i) => {
         const p = plaetze[i]!;
         if (p.seite !== k) return;

@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <title>Vergleichsbogen Einheitliche Drachen</title>
+  <link rel="stylesheet" href="./stil.css">
+  <style>
+    body { font-family: sans-serif; background: #f4ecdb; margin: 8px; }
+    table { border-collapse: collapse; }
+    td, th { border: 1px solid #c9b48a; padding: 3px; vertical-align: top; background: #efe6d2; font-size: 13px; }
+    td.fall { font-weight: bold; width: 110px; }
+    .paar { display: flex; gap: 4px; align-items: flex-start; }
+    figure { margin: 0; border: 2px solid transparent; }
+    figure.luecke { border-color: #c0392b; }
+    figcaption { font-size: 11px; max-width: 230px; }
+    canvas { display: block; background: #e6dbc2; }
+  </style>
+</head>
+<body>
+  <table id="bogen"></table>
+  <pre id="zeit" style="font-size:10px"></pre>
+  <script type="module" src="./einheit.ts"></script>
+</body>
+</html>

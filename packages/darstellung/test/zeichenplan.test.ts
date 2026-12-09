@@ -197,3 +197,15 @@ describe('Zeichenplan – Zufallsdrachen (fast-check)', () => {
     }), { numRuns: 50, seed: 815 });
   }, 60_000);
 });
+
+describe('Geschlossene Augen', () => {
+  it('ändern im Plan nur das Augenmaterial (die Gliederfigur leitet den Kopf mit geschlossenen Augen daraus ab)', () => {
+    for (const art of ARTEN) {
+      const geo = bauen(REFERENZ_AUSSEHEN[art], { pose: 'stehend' });
+      const offen = zeichenplan(REFERENZ_AUSSEHEN[art], geo), zu = zeichenplan(REFERENZ_AUSSEHEN[art], { ...geo, augenZu: true });
+      const ohneZu = (p: Zeichenplan): unknown => p.befehle.map((b) => ({ ...b, material: { ...b.material, auge: b.material.auge && { ...b.material.auge, zu: false } } }));
+      expect(ohneZu(zu), art).toEqual(ohneZu(offen));
+      expect(zu.befehle.some((b) => b.material.auge?.zu), art).toBe(true);
+    }
+  });
+});

@@ -260,6 +260,15 @@ function schnitte(s: readonly number[], von: number, bis: number, n: number): nu
   return [...new Set(aus)];
 }
 
+/**
+ * Derselbe Befehl mit geschlossenen Augen. Der Plan mit `augenZu` unterscheidet sich nur darin (Material des Kopfes);
+ * ihn ganz neu zu rechnen, kostete das Kopfnetz ein zweites Mal.
+ */
+function augenZu(b: Befehl): Befehl {
+  const auge = b.material.auge;
+  return auge ? { ...b, material: { ...b.material, auge: { ...auge, zu: true } } } : b;
+}
+
 /** Zerlegt den stehenden Drachen in Glieder mit Gelenken. Rein und deterministisch. */
 export function gliederfigur(a: Aussehen, optionen: GliederOptionen = {}): Gliederfigur {
   const haltung = optionen.haltung ?? 'stehend';
@@ -270,7 +279,6 @@ export function gliederfigur(a: Aussehen, optionen: GliederOptionen = {}): Glied
   // Kopf wird darum am Hinterhaupt geschnitten, sitzt aber wie im Standbild; das Halsende läuft zu seinem Gelenk.
   const geo = geschnittenerKopf(a, roh, optionen.skelett);
   const plan = zeichenplan(a, { geometrie: geo, skelett: optionen.skelett });
-  const planZu = zeichenplan(a, { geometrie: { ...geo, augenZu: true }, skelett: optionen.skelett });
   const st = geo.statur;
   const bb = plan.bbox;
   const rahmen: Rechteck = { minX: bb.minX - RAND, minY: bb.minY - RAND, maxX: bb.maxX + RAND, maxY: bb.maxY + RAND };
@@ -403,7 +411,7 @@ export function gliederfigur(a: Aussehen, optionen: GliederOptionen = {}): Glied
 
   // ---------------------------------------------------------------- Kopf (mit Hörnern, Kamm, Barthaaren)
   const kopf = neu('kopf', 'kopf', false, ebene('kopf', befehle.filter((b) => istKopf(b.name))), null, kopfGelenk, Math.max(1.8 * st, geo.kopf.hoehe * 0.06));
-  const kopfZu = planZu.befehle.filter((b) => sichtbar(b) && istKopf(b.name));
+  const kopfZu = befehle.filter((b) => istKopf(b.name)).map(augenZu);
   const kiefer = kieferBauen(a, plan, ebenen.kopf!, kopfZu, (schichten) =>
     neu('kiefer', 'kopf', false, ebene('kiefer', schichten.unterkiefer), null, plan.kiefer!.drehpunkt, 0));
 

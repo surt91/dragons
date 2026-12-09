@@ -636,10 +636,36 @@ const KOPF_Q_HINTEN = 0.15;
  * Deckung des gemalten Kopfes, wenn der Hals von hinten kommt: Kopf ohne Halsansatz, abgeschnitten an der am Bild
  * abgelesenen Linie (`KOPF_SCHNITT`), mit einem schmalen weichen Rand.
  */
-function hinterhauptDeckung(teil: KopfName, { linie }: KopfSchnitt): (u: number, v: number) => number {
+function hinterhauptDeckung(teil: KopfName, schnitt: KopfSchnitt): (u: number, v: number) => number {
+  const { linie } = schnitt;
   const flaeche = schnittFlaeche(linie);
   const seiten = TEILE[teil].breite / TEILE[teil].hoehe;
-  return (u, v) => 1 - glatt01(schnittAbstand(u, v, linie, flaeche, seiten) / SCHNITT_WEICH + 0.5);
+  const rechne = (u: number, v: number): number => 1 - glatt01(schnittAbstand(u, v, linie, flaeche, seiten) / SCHNITT_WEICH + 0.5);
+  const tafel = deckungsTafel(teil, schnitt, rechne);
+  const [nu, nv] = NETZ_HINTEN;
+  return (u, v) => {
+    const i = u * nu, j = v * nv, ri = Math.round(i), rj = Math.round(j);
+    return Math.abs(i - ri) < 1e-9 && Math.abs(j - rj) < 1e-9 && ri >= 0 && ri <= nu && rj >= 0 && rj <= nv ? tafel[rj * (nu + 1) + ri]! : rechne(u, v);
+  };
+}
+
+const DECKUNGS_TAFELN = new WeakMap<KopfSchnitt, Map<KopfName, Float64Array>>();
+
+/**
+ * Deckung des Hinterhauptschnitts an den Ecken des Kopfnetzes (`NETZ_HINTEN`): Sie hängt nur vom Kopfbild und seinem
+ * Schnitt ab, nicht vom Drachen, und wird darum je Kopf einmal gerechnet (sonst je Drache ~10⁴ Abstände zur Linie).
+ */
+function deckungsTafel(teil: KopfName, schnitt: KopfSchnitt, rechne: (u: number, v: number) => number): Float64Array {
+  let je = DECKUNGS_TAFELN.get(schnitt);
+  if (!je) DECKUNGS_TAFELN.set(schnitt, (je = new Map()));
+  let t = je.get(teil);
+  if (!t) {
+    const [nu, nv] = NETZ_HINTEN;
+    t = new Float64Array((nu + 1) * (nv + 1));
+    for (let j = 0; j <= nv; j++) for (let i = 0; i <= nu; i++) t[j * (nu + 1) + i] = rechne(i / nu, j / nv);
+    je.set(teil, t);
+  }
+  return t;
 }
 
 /** Deckung, wenn der Hals von unten kommt: Der Halsstumpf bleibt und blendet zum Bildrand hin aus. */

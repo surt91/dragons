@@ -168,7 +168,7 @@ function ganzbild(o: Required<BildOptionen>): SchnappschussOptionen {
 function schnappschuss(kopie: Aussehen, o: SchnappschussOptionen, vorrang: Vorrang, teilesatz: Teilesatz): Promise<RaumBild> {
   const dichte = o.dichte ?? 1;
   const aufloesung = figurAufloesung(schnappschussMassstab(kopie, o), dichte, 'bild');
-  return figurHolen(kopie, 'stehend', aufloesung, vorrang, teilesatz).then((figur) => {
+  return standbildFigur(kopie, aufloesung, o.ausschnitt === 'portraet', vorrang, teilesatz).then((figur) => {
     const f = figur.glieder;
     return mitGrafik(() => planer.einreihen(vorrang, () => einSchritt(() => figurSchnappschuss(figur, loese(f, standStellung(f, RUHE)), o))));
   });
@@ -182,6 +182,15 @@ function schnappschuss(kopie: Aussehen, o: SchnappschussOptionen, vorrang: Vorra
 function figurHolen(kopie: Aussehen, haltung: Figurhaltung, aufloesung: number, vorrang: Vorrang, teilesatz: Teilesatz): Promise<Papierfigur> {
   return figuren.holen(`${haltung}|${aufloesung.toFixed(4)}|${teilesatz}|${stabilerSchluessel(kopie)}`, () =>
     schritteFuerDrachen(vorrang, kopie, (r) => papierfigurSchritte(r, kopie, { haltung, aufloesung, skelett: istSkelett(teilesatz) }), teilesatz));
+}
+
+/**
+ * Figur nur für feste Bilder in Ruhestellung: ohne Kiefergelenk und geschlossene Augen, im Porträt auch ohne ferne
+ * Beine und Flügel (das Porträt blendet sie aus); spart beim Aufbau ein Drittel bis die Hälfte der Ebenen.
+ */
+function standbildFigur(kopie: Aussehen, aufloesung: number, portraet: boolean, vorrang: Vorrang, teilesatz: Teilesatz): Promise<Papierfigur> {
+  return figuren.holen(`standbild|${portraet ? 'portraet' : 'ganz'}|${aufloesung.toFixed(4)}|${teilesatz}|${stabilerSchluessel(kopie)}`, () =>
+    schritteFuerDrachen(vorrang, kopie, (r) => papierfigurSchritte(r, kopie, { aufloesung, skelett: istSkelett(teilesatz), standbild: { ohneFerne: portraet } }), teilesatz));
 }
 
 /** Figur der Boxtür: Standfigur ohne Bilder für Beine und Flügel (sie stehen ganz hinter der Tür), halber Aufbau. */

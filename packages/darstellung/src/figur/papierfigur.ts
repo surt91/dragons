@@ -77,6 +77,11 @@ export interface PapierfigurOptionen extends GliederOptionen {
    * stehen. Spart beim Aufbau die Hälfte der Teile; eine solche Figur taugt nur für Bilder ohne diese Gruppen.
    */
   ohneGruppen?: readonly Gruppe[];
+  /**
+   * Nur für feste Bilder in Ruhestellung: ohne Kiefergelenk und ohne Kopf mit geschlossenen Augen (`kopfZu` ist dann das
+   * Kopfbild). Ferne Beine und Flügel (`fern`) bleiben bei `ohneFerne` leer (Porträts blenden sie aus).
+   */
+  standbild?: { ohneFerne: boolean };
 }
 
 interface Fenster {
@@ -248,27 +253,44 @@ export function* papierfigurSchritte(
   // Beine: Ober- und Unterschenkel als eine Haut je Bein
   const beinhaut: (Hautbild | null)[] = [];
   const weg = new Set(optionen.ohneGruppen ?? []);
+  const ohneFerne = optionen.standbild?.ohneFerne ?? false;
+  /** Bleibt das Teil leer (Gruppe weggelassen oder fernes Glied im Porträt)? */
+  const leer = (t: Gliederfigur['teile'][number]): boolean =>
+    weg.has(t.gruppe) || (ohneFerne && t.fern && (t.gruppe === 'bein' || t.gruppe === 'fluegel'));
   for (const b of g.beine) {
-    beinhaut.push(b.haut && !weg.has('bein') ? { ...teilbild({ ebene: g.teile[b.oben]!.ebene, formen: b.haut.formen }), netz: b.haut.netz } : null);
+    beinhaut.push(b.haut && !leer(g.teile[b.oben]!) ? { ...teilbild({ ebene: g.teile[b.oben]!.ebene, formen: b.haut.formen }), netz: b.haut.netz } : null);
     yield;
   }
   // Flügel: Arm und innere Membran als Haut, deren Rand am Rücken bleibt
   const fluegelhaut: (Hautbild | null)[] = [];
   for (const r of g.fluegel) {
     const teil = g.teile[r.innen]!;
-    fluegelhaut.push(r.haut && !weg.has('fluegel') ? { ...teilbild(teil), netz: r.haut } : null);
+    fluegelhaut.push(r.haut && !leer(teil) ? { ...teilbild(teil), netz: r.haut } : null);
     yield;
   }
   const ohneBild = hautTeile({ glieder: g, haut, beinhaut, fluegelhaut });
   const bilder: Teilbild[] = [];
   for (const [i, teil] of g.teile.entries()) {
-    const leer = ohneBild.has(i) || weg.has(teil.gruppe);
-    bilder.push(leer ? { bild: leeresBild(), x: 0, y: 0 } : teilbild(teil));
-    if (!leer) yield;
+    const ohne = ohneBild.has(i) || leer(teil);
+    bilder.push(ohne ? { bild: leeresBild(), x: 0, y: 0 } : teilbild(teil));
+    if (!ohne) yield;
   }
+  const { kopfZu, kiefer } = optionen.standbild ? { kopfZu: bilder[g.kopf]!.bild, kiefer: null } : yield* kopfBewegt(g, bilder[g.kopf]!, zeichneEbene, px, s);
 
+  return {
+    glieder: g, aufloesung: s, bilder, haut, beinhaut, fluegelhaut, kopfZu, rasterZuWelt: [1 / s, 0, 0, -1 / s, r.minX, r.maxY],
+    weltZuRaster: [s, 0, 0, -s, -r.minX * s, r.maxY * s], kiefer,
+  };
+}
+
+/**
+ * Was nur die bewegte Figur braucht: Kopf mit geschlossenen Augen (gleiches Raster, gleicher Zuschnitt wie das Kopfteil)
+ * und die Schichten des Kiefergelenks.
+ */
+function* kopfBewegt(
+  g: Gliederfigur, kt: Teilbild, zeichneEbene: (befehle: Befehl[], f: Fenster) => HTMLCanvasElement, px: (p: Punkt) => [number, number], s: number,
+): Generator<void, { kopfZu: HTMLCanvasElement; kiefer: KieferBilder | null }, void> {
   // Kopf mit geschlossenen Augen: gleiches Raster, gleicher Zuschnitt wie das Kopfteil
-  const kt = bilder[g.kopf]!;
   const kopfZu = document.createElement('canvas');
   kopfZu.width = kt.bild.width;
   kopfZu.height = kt.bild.height;
@@ -295,10 +317,7 @@ export function* papierfigurSchritte(
     };
   }
 
-  return {
-    glieder: g, aufloesung: s, bilder, haut, beinhaut, fluegelhaut, kopfZu, rasterZuWelt: [1 / s, 0, 0, -1 / s, r.minX, r.maxY],
-    weltZuRaster: [s, 0, 0, -s, -r.minX * s, r.maxY * s], kiefer,
-  };
+  return { kopfZu, kiefer };
 }
 
 /** Papierfigur mit dem gemeinsamen Renderer; lädt vorher die Teile des Drachen. */

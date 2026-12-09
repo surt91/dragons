@@ -6,7 +6,7 @@ Stand: 2026-12-09. Kern-1.0, Phase 6, die Notizen 10, Block J, die Taskliste Abn
 
 ## Gerade in Arbeit
 
-- **Abschluss Leibhaut:** Abschlussprüfung und Push (Hauptsitzung).
+- *(nichts)*
 
 ## Hier weitermachen
 

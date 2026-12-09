@@ -1,0 +1,13 @@
+# Taskliste: Einheitliche Drachen (2026-12-09)
+
+Quelle: Entscheidung des Auftraggebers am 2026-12-09 – Ansatz (a) mit (b) als Mechanismus des [Vorschlags Einheitliche Drachen](vorschlaege/einheitliche-drachen.md) ([Roadmap](roadmap.md), Phase 6, vor 1.0). Die Figur wird die einzige Wahrheit; Ganzbild, Porträt, Boxtür und Ersatzbild im Rennen sind Schnappschüsse der Figur. Feste Bilder mit Gesamtschatten, ruhende Raumbilder aus der Ruhestellung. Maßstab: die Güte der heutigen Standbilder. Je Task ein Agentenauftrag und ein Commit, abhaken, Offenes nach `design/beobachtungen/drachen-darstellung.md`, Datei löschen, wenn alles erledigt ist. Prüfungen, Aufwand und Belege je Task: Tabelle „Entwurf der Taskliste“ im Vorschlag. Vergleichsbogen `packages/darstellung/demo/einheit.html`.
+
+---
+
+- [ ] **E1 · Kopf der Figur an die Lage des Standbilds.** Kopfansatz der Gliederfigur so, dass Auge und Halslinie mit dem Standbild übereinstimmen; Naht beim Drehen (Fressen, Liegen, Kiefer) bleibt verdeckt.
+- [ ] **E2 · Auflösungsstufen.** Teile je Anzeigegröße in 1–2-facher Zielauflösung, ruhende Bilder 2-fach mit Halbierungsschritten; Rennen weiter 60 Bilder/s in Firefox und Chromium (sichtbar).
+- [ ] **E3 · Ruhebild und Schatten.** Ruhende Raumbilder aus der Ruhestellung; feste Bilder mit Gesamtschatten.
+- [ ] **E4 · Ganzbild, Porträt und Ersatzbild aus der Figur.** `DrachenBild`, Porträt (Box, Trophäenzimmer, `DrachenKopf`), Ersatzbild im Rennen; Porträtausschnitt ohne ferne Glieder; Cache je Drache.
+- [ ] **E5 · Boxtür.** Drei Stellungen (wach, dösen, fressen) samt Kauen; Türkante, Halsbreite, Schnauzenpunkt aus der Lösung.
+- [ ] **E6 · Rückbau.** Feste Posen und Boxtür aus `bauen`/`zeichenplan`, Posen-Demos und Vergleichsseiten (`posen-c`, `einheit`) entfernen.
+- [ ] **E7 · Abschluss.** Vergleichsbogen, Leistung, ADR-Nachtrag (ADR 0015), Firefox-Lauf.

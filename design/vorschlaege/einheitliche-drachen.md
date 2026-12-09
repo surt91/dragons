@@ -1,6 +1,6 @@
 # Vorschlag: Einheitliche Drachen
 
-- Stand: **zur Entscheidung** (2026-12-09). Anlass: Entscheidung des Auftraggebers vom 2026-12-09 (Roadmap „Einheitliche Drachen“): Standbilder und bewegte Figur sollen denselben Drachen in der Güte der heutigen Standbilder zeigen, vollständig (auch Boxtür), vor 1.0; ein anderer technischer Ansatz ist erlaubt.
+- Stand: **entschieden** (Auftraggeber 2026-12-09: Empfehlung angenommen, Umsetzung nach [Taskliste](../taskliste-einheitliche-drachen.md)). Vorschlag vom 2026-12-09. Anlass: Entscheidung des Auftraggebers vom 2026-12-09 (Roadmap „Einheitliche Drachen“): Standbilder und bewegte Figur sollen denselben Drachen in der Güte der heutigen Standbilder zeigen, vollständig (auch Boxtür), vor 1.0; ein anderer technischer Ansatz ist erlaubt.
 - Bezug: [Vorschlag Animationssystem](animationssystem.md) (Abschnitte „L7 Vergleich“, „Probe D“), [ADR 0015](../entscheidungen/0015-optik-papiertheater-in-kolorierter-federzeichnung.md), Leistung in [Technik-Hinweisen](../beobachtungen/technik-hinweise.md).
 - Vergleichsbogen: `packages/darstellung/demo/einheit.html` (Bilder nicht im Repo). Aufnahme mit `demo/screenshots/foto-haut.mjs` (bei breiten Bögen Viewport auf 2400 px stellen). `?orte=fenster|buehne|portraet|hof|rennen` wählt Anzeigeorte, `?faelle=…` Fälle, `?lupe=3` zeigt Pixel. Je Fall (fünf Referenzarten, Mischling Glut × Wyvern) und Ort in App-Größe: Standbild heute, Figur heute, Figur in `ruheStellung`, Umrissvergleich, Standbild mit dem Kopfansatz der Figur, Prototypen (a) und (b), bewegte Figur mit 6,5-fach zu großen Teilen wie im Rennen. Unter jedem Bild: Schärfe S (mittlerer Helligkeitssprung je Pixel im Drachen), Helligkeit H, Sättigung Sä, Abweichung Δ zum Standbild; die Konsole bzw. `#zeit` nennt den Versatz des Auges und im Rennen Zeit und Speicher je Bild.
 - **Bestes Bild zum Vorlegen:** `?orte=fenster` (alle Fälle im Fenster „klein“ 260 × 168); für den Kopf zusätzlich `?orte=portraet`.
@@ -36,7 +36,9 @@ Grundlage aller Ansätze ist Ursache 1: Ohne gleichen Kopfansatz bleibt es ein a
 
 **(a) mit (b) als Mechanismus:** Die Figur wird die einzige Wahrheit; feste Bilder sind Schnappschüsse der Figur in `ruheStellung` (bzw. der Stellung der Pose), überabgetastet und in Halbierungsschritten verkleinert. Reihenfolge nach Wirkung: zuerst der Kopfansatz (größter Effekt, auch in Räumen und Rennen sofort sichtbar), dann Auflösungsstufen (Rennen, Schärfe), dann Ganzbild/Porträt, zuletzt Boxtür und Rückbau.
 
-Zur Entscheidung durch den Auftraggeber:
+**Entscheidungen des Auftraggebers (2026-12-09):** (1) Ansatz (a) mit (b) als Mechanismus. (2) Feste Bilder bekommen nur einen Gesamtschatten, keinen Papierschatten je Teil. (3) Ruhende Raumbilder kommen aus der Ruhestellung statt aus t = 0 der Bewegung.
+
+Fragen, wie sie vorgelegt wurden:
 1. Ansatz (a)/(b) wie empfohlen?
 2. Papierschatten je Teil auch in festen Bildern (Papiertheater wie in Räumen) oder nur Gesamtschatten?
 3. Ruhende Raumbilder aus der Ruhe (ohne Wellen) wie das Standbild, oder weiter aus t = 0 der Bewegung?

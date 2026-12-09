@@ -1,6 +1,6 @@
 # Vorschlag: Animationssystem der Drachen
 
-- Stand: B umgesetzt (2026-12-09, ADR 0015 Punkt 7); L3 und L7 zur Entscheidung. Vorschlag vom 2026-12-08, Anlass: Bitte des Auftraggebers vom 2026-12-08
+- Stand: B umgesetzt (2026-12-09, ADR 0015 Punkt 7); L3 entschieden (D); L7 entschieden: C vor 1.0 (Roadmap „Einheitliche Drachen“). Vorschlag vom 2026-12-08, Anlass: Bitte des Auftraggebers vom 2026-12-08
 - Bezug: [ADR 0015](../entscheidungen/0015-optik-papiertheater-in-kolorierter-federzeichnung.md) (Drachen als Gliederfiguren), [ADR 0019](../entscheidungen/0019-kiefergelenk.md), Beobachtungen in [drachen-darstellung.md](../beobachtungen/drachen-darstellung.md)
 - Machbarkeitsbeleg: Demo-Seite `packages/darstellung/demo/haut.html` (heute | Prototyp, mit Lupen auf Hals und Schwanz und grober Zeitmessung)
 
@@ -46,7 +46,7 @@ Nächster Schritt bei Zustimmung: Taskliste „Leibhaut“ mit (1) Haut als Drei
 
 ## Probe D (2026-12-08)
 
-Auf Wunsch des Auftraggebers wurde D für einen Drachen prototypisch umgesetzt (Zweig `worktree-agent-a90e46046fad2f78d`, `demo/live.html`, nicht zusammengeführt). Ergebnis: Beim Posenwechsel springt die Figur, weil `bauen` nur feste Posen kennt (Schwanzende bis 214 px). Ein Drache kostet 2,3 ms je Bild auf der GPU, acht Renner 18–19 ms (GPU), 71–75 ms (gedrosselte CPU), 118 ms (Software-Grafik). Texturen rund 101 MB statt 8,5 MB; ein Kontextverlust friert die Figur 0,5–0,7 s ein. Aufwand realistisch 25–40 Agenten-Tage. Verworfen; höchstens als Zusatz für Nahaufnahmen denkbar. Entscheidung: B mit Option auf C ([Taskliste](../taskliste-leibhaut.md)).
+Auf Wunsch des Auftraggebers wurde D für einen Drachen prototypisch umgesetzt (Zweig `worktree-agent-a90e46046fad2f78d`, `demo/live.html`, nicht zusammengeführt). Ergebnis: Beim Posenwechsel springt die Figur, weil `bauen` nur feste Posen kennt (Schwanzende bis 214 px). Ein Drache kostet 2,3 ms je Bild auf der GPU, acht Renner 18–19 ms (GPU), 71–75 ms (gedrosselte CPU), 118 ms (Software-Grafik). Texturen rund 101 MB statt 8,5 MB; ein Kontextverlust friert die Figur 0,5–0,7 s ein. Aufwand realistisch 25–40 Agenten-Tage. Verworfen; höchstens als Zusatz für Nahaufnahmen denkbar. Entscheidung: B mit Option auf C (Taskliste Leibhaut, erledigt).
 
 
 ## L3 Vergleich (2026-12-09)
@@ -67,7 +67,9 @@ Vergleichsbogen war `packages/darstellung/demo/kopfhals.html` (entfernt; Bilder 
 
 ## L7 Vergleich (2026-12-09)
 
-**Status: abzunehmen.** Vergleichsbogen `packages/darstellung/demo/posen-c.html` (Bilder nicht im Repo; aufnehmen mit `demo/screenshots/foto-haut.mjs`, `?faelle=…` wählt Fälle, `?gross=0` ohne Porträtteil). Je Fall (fünf Referenzarten, Mischling Glut × Wyvern, Grauschwinge) und je fester Pose, die die App noch aus dem Zeichenplan zeigt: links das Standbild auf dem Weg der App, rechts die nächstliegende Stellung der Gliederfigur im selben Maßstab und Ausschnitt (Teilbilder wie in der App mit Auflösung = Maßstab · Dichte); rot umrandet, wo keine passende Stellung existiert. Darunter das Box-Porträt in Bühnendichte 2,5 mit Zeit und Speicher.
+**Entscheidung des Auftraggebers (2026-12-09): C wird umgesetzt, vollständig (auch Boxtür), vor 1.0.** Standbilder und bewegte Figur wirken zu verschieden – im Rennen darf kein anderer Drache laufen, als im Stall steht. Maßstab ist die Güte der heutigen Standbilder; dafür ist viel Aufwand gerechtfertigt, und ein anderer technischer Ansatz ist ausdrücklich erlaubt. Die zweistufige Empfehlung oben ist damit überholt; der Ansatz wird erst nach einer Ursachen- und Ansatzanalyse gewählt (Roadmap „Einheitliche Drachen“).
+
+**Status: entschieden.** Vergleichsbogen `packages/darstellung/demo/posen-c.html` (Bilder nicht im Repo; aufnehmen mit `demo/screenshots/foto-haut.mjs`, `?faelle=…` wählt Fälle, `?gross=0` ohne Porträtteil). Je Fall (fünf Referenzarten, Mischling Glut × Wyvern, Grauschwinge) und je fester Pose, die die App noch aus dem Zeichenplan zeigt: links das Standbild auf dem Weg der App, rechts die nächstliegende Stellung der Gliederfigur im selben Maßstab und Ausschnitt (Teilbilder wie in der App mit Auflösung = Maßstab · Dichte); rot umrandet, wo keine passende Stellung existiert. Darunter das Box-Porträt in Bühnendichte 2,5 mit Zeit und Speicher.
 
 **Wo die App heute noch Standbilder zeigt.** Liegen, Schlafen, Fressen, Gehen und Fliegen in Räumen kommen schon aus der Figur (`posenFigur`/`standStellung`, `figur/raum.ts`) – dieser Teil von C ist erledigt. Aus dem Zeichenplan kommen nur noch: `DrachenBild` in allen Fenstern (ganzer Drache stehend, mini bis Bühne), das Porträt (Box, Trophäenzimmer, `DrachenKopf`), die Boxtür im Stall (wach, dösen, fressen samt Kauen) und der Rückfall-Sprite in Rennen und Ringvorführung.
 

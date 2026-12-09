@@ -17,7 +17,6 @@ export interface BeinKontext {
   beinArt: BeinArt;
   beinLaenge: number;
   standHoehe: number;
-  phase: number;
   schwebt: boolean;
   schlag: Schlag | null;
   km: (i: number) => Punkt;
@@ -32,7 +31,7 @@ export interface BeinKontext {
 
 /** Baut alle Beine einer Pose (nah und fern) und sammelt ihre Umrisspunkte für die Bounding Box. */
 export function beineBauen(k: BeinKontext): { beine: Geometrie['beine']; punkte: Punkt[] } {
-  const { a, plan, prof, st, beinArt, beinLaenge, standHoehe, phase, schwebt, schlag, km, kn, ks, iSchulter, iHuefte, iKopf, proSeg, nKoerper } = k;
+  const { a, plan, prof, st, beinArt, beinLaenge, standHoehe, schwebt, schlag, km, kn, ks, iSchulter, iHuefte, iKopf, proSeg, nKoerper } = k;
   const beine: Geometrie['beine'] = { nah: [], fern: [] };
   const punkte: Punkt[] = [];
   const merke = <T extends readonly Punkt[]>(pts: T): T => {
@@ -75,7 +74,7 @@ export function beineBauen(k: BeinKontext): { beine: Geometrie['beine']; punkte:
         break;
       }
       case 'laufen': {
-        const { vor, hub } = fussBahn(phase + beinVersatz(a, istVorne, fern), 0.55);
+        const { vor, hub } = fussBahn(beinVersatz(a, istVorne, fern), 0.55);
         const weite = fallRef * (plan === 'wurm' ? 0.22 : vogel ? 0.3 : 0.38);
         const basisX = anker2[0] + (vogel ? l1 * 0.3 : (istVorne ? 10 : 18) * st) + fussVersatz * st * 0.5;
         const basisY = schwebt ? anker2[1] - fallRef : zehR * (vogel ? 1.2 : 1);
@@ -86,36 +85,8 @@ export function beineBauen(k: BeinKontext): { beine: Geometrie['beine']; punkte:
         knie = ik(anker2, knoechel, l1, l2, !istVorne);
         break;
       }
-      case 'liegen': {
-        const rKnie = dicke * 0.55, rKnoechel = dicke * 0.36;
-        const versatz = fussVersatz * st * 0.6;
-        if (vogel) {
-          // untergeschlagenes Vogelbein: Oberschenkel an der Flanke, Unterschenkel und Lauf flach nach vorn unter dem Bauch
-          // (eine Falte mit der Ferse hinten würde sich im Bild über sich selbst legen)
-          const ky = Math.max(rKnie + st, anker2[1] - l1 * 0.85);
-          const dx = Math.sqrt(Math.max(0, l1 * l1 - (anker2[1] - ky) ** 2));
-          knie = [anker2[0] + dx * 0.55 + versatz, ky];
-          knoechel = [knie[0] + l2 * 0.4, rKnoechel + st];
-          zehe = [knoechel[0] + l3 * 0.7, zehR];
-        } else if (istVorne) {
-          // Ellbogen unter der Brust am Boden, Unterarm flach nach vorn (Sphinx)
-          const ky = Math.max(rKnie + st, anker2[1] - l1);
-          const dx = Math.sqrt(Math.max(0, l1 * l1 - (anker2[1] - ky) ** 2));
-          knie = [anker2[0] - dx * 0.45 + versatz, ky];
-          knoechel = [knie[0] + l2 * 0.92, rKnoechel + st];
-          zehe = [knoechel[0] + l3 * 0.85, zehR];
-        } else {
-          // Oberschenkel nach vorn unten an die Flanke, Unterschenkel und Fuß flach nach vorn
-          const ky = Math.max(rKnie + st, anker2[1] - l1 * 0.85);
-          const dx = Math.sqrt(Math.max(0, l1 * l1 - (anker2[1] - ky) ** 2));
-          knie = [anker2[0] + dx * 0.85 + versatz, ky];
-          knoechel = [knie[0] + l2 * 0.5, rKnoechel + st];
-          zehe = [knoechel[0] + l3 * 0.75, zehR];
-        }
-        break;
-      }
       case 'anziehen': {
-        const pendel = schlag ? schlag.wippen * 6 : Math.sin(2 * Math.PI * phase) * 4;
+        const pendel = schlag ? schlag.wippen * 6 : 0;
         if (istVorne) {
           // an die Brust gezogen: Oberarm nach hinten unten, Unterarm nach vorn, Pfote hängt
           knie = plus(anker2, mal(richtung(-118 + pendel), l1 * 0.6));

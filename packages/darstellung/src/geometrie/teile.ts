@@ -22,7 +22,7 @@ export const KOPF_UMRISS: readonly (readonly [number, number])[] = [
 
 /** Rückenkamm (Stacheln, Platten, Mähne) entlang der Körperröhre. */
 export function rueckenBauen(
-  a: Aussehen, koerper: Roehre, schwanzWende: number, st: number, schwebt: boolean, iKopf: number, proSeg: number, nT: number,
+  a: Aussehen, koerper: Roehre, st: number, schwebt: boolean, iKopf: number, proSeg: number, nT: number,
 ): { ruecken: RueckenElement[]; punkte: Punkt[] } {
   const ruecken: RueckenElement[] = [];
   const punkte: Punkt[] = [];
@@ -45,12 +45,10 @@ export function rueckenBauen(
     const r = ks(i)[2];
     const skal = Math.max(0.3, Math.min(1.1, a.rumpfDicke > 0 ? r / a.rumpfDicke : 1));
     const h = a.rueckenGroesse * skal * (a.rueckenTyp === 'maehne' ? 1.2 : 1);
-    // im umgeschlagenen Schwanzstück liegt der Rücken auf der „unteren“ Röhrenseite
-    const gewendet = i < schwanzWende;
-    const n = gewendet ? mal(kn(i), -1) : kn(i), t = kt(i);
-    // am Boden keine Stacheln, die in den Boden zeigen (etwa im Bogen des umgelegten Schwanzes); an der Boxtür nur über der Kante
+    const n = kn(i), t = kt(i);
+    // am Boden keine Stacheln, die in den Boden zeigen
     if (!schwebt && n[1] < -0.2) continue;
-    const basis = gewendet ? koerper.unten[i]! : koerper.oben[i]!;
+    const basis = koerper.oben[i]!;
     const breite = schritt * (a.rueckenTyp === 'platten' ? 0.62 : 0.5);
     const b1 = minus(plus(basis, mal(t, -breite)), mal(n, 2 * st));
     const b2 = minus(plus(basis, mal(t, breite)), mal(n, 2 * st));

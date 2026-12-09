@@ -1,43 +1,25 @@
 /**
- * Haltungen (Posen) und Bewegungszyklen: Parameter, aus denen `bauen()` das Skelett je Pose legt.
- *
- * Ruhende Posen ('stehend', 'liegend', 'schlafend', 'fressend') sind Standbilder. Bewegte Posen
- * ('fliegend', 'laufend') durchlaufen über die Animationsphase `phase ∈ [0, 1)` einen Zyklus:
- * Flügelschlag (Abschlag kräftig, Aufschlag mit angewinkelten Flügeln) bzw. Gangzyklus der Beine.
- * Flügellose Baupläne bewegen sich mit einer wandernden Körperwelle (Himmelsdrache, Lindwurm).
+ * Haltungen, aus denen `bauen()` das Skelett legt: der Stand und der Flug (Phase 0 des Flügelschlags, Flügel oben). Die
+ * Gliederfigur nimmt beide als Ausgangslage; jede weitere Haltung und jede Bewegung entsteht dort (figur/) und nutzt
+ * dafür die Zyklen hier (Flügelschlag, Fußbahn). Flügellose Baupläne fliegen mit einer Körperwelle (Himmelsdrache, Lindwurm).
  */
-import type { Aussehen, Pose } from '@drachen/kern';
+import type { Aussehen } from '@drachen/kern';
 
-/** Posen, aus denen `bauen()` einen ganzen Drachen legt (die Boxtür entsteht aus der Figur, figur/boxtuer.ts). */
-export type BauPose = Exclude<Pose, 'boxtuer'>;
+/** Posen, aus denen `bauen()` einen ganzen Drachen legt. */
+export type BauPose = 'stehend' | 'fliegend';
 
-/** Alle Posen des ganzen Drachen in fester Reihenfolge. */
-export const POSEN: readonly BauPose[] = ['stehend', 'liegend', 'schlafend', 'fressend', 'fliegend', 'laufend'];
-
-/** Bewegte Posen mit Animationsphase. */
-export const BEWEGTE_POSEN: readonly BauPose[] = ['fliegend', 'laufend'];
+/** Alle Posen von `bauen()` in fester Reihenfolge. */
+export const POSEN: readonly BauPose[] = ['stehend', 'fliegend'];
 
 export interface BauOptionen {
   /** Haltung; Standard 'stehend'. */
   pose?: BauPose;
-  /** Animationsphase 0 … 1 für 'fliegend' und 'laufend' (ein Flügelschlag bzw. ein Doppelschritt). */
-  phase?: number;
-  /** Nur 'fliegend': Gleitflug – Flügel ruhig ausgebreitet, kein Mitwippen. */
-  gleiten?: boolean;
-  /**
-   * Nur 'fressend' und 'schlafend': Korrektur der Kopfhöhe in Welt-Einheiten. Der Zeichenplan gleicht damit
-   * den kleinen Unterschied zwischen prozeduralem und gemaltem Kopf aus.
-   */
-  kopfKorrektur?: number;
 }
 
 /** Wie die Beine gesetzt werden. */
-export type BeinArt = 'stehen' | 'baumeln' | 'liegen' | 'anziehen' | 'laufen';
-/**
- * Wie die Flügel gehalten werden: in der Bildebene gezeigt ('zeigen'), an den Rumpf gelegt ('angelegt'), im Schlag
- * ('schlag') bzw. gefaltet und auf den Flügelbug gestützt wie ein Arm ('stuetzen', Wyvern liegend und fressend).
- */
-export type FluegelArt = 'zeigen' | 'angelegt' | 'schlag' | 'stuetzen';
+export type BeinArt = 'stehen' | 'baumeln' | 'anziehen' | 'laufen';
+/** Wie die Flügel gehalten werden: in der Bildebene gezeigt ('zeigen'), an den Rumpf gelegt ('angelegt') bzw. im Schlag ('schlag'). */
+export type FluegelArt = 'zeigen' | 'angelegt' | 'schlag';
 
 const bruch = (x: number): number => x - Math.floor(x);
 const glatt = (x: number): number => {
@@ -62,8 +44,7 @@ export const GLEIT_HEBUNG = 28;
  * Flügelschlag: Phase 0 = Flügel oben. Der Abschlag (kräftig, gestreckt) dauert 42 % des Zyklus, der
  * Aufschlag (Flügel angewinkelt, Hand nachgezogen) den Rest. Der Rumpf hebt sich im Abschlag.
  */
-export function fluegelSchlag(phase: number, fluegelHebung = 0, gleiten = false): Schlag {
-  if (gleiten) return { hebung: GLEIT_HEBUNG + fluegelHebung * 0.3, streckung: 1, wippen: 0 };
+export function fluegelSchlag(phase: number, fluegelHebung = 0): Schlag {
   const p = bruch(Number.isFinite(phase) ? phase : 0);
   const oben = 72 + fluegelHebung * 0.5, unten = -58;
   let hebung: number, streckung: number;
@@ -99,6 +80,4 @@ export function beinVersatz(a: Pick<Aussehen, 'bauplan'>, vorne: boolean, fern: 
   return vorne !== fern ? 0 : 0.5;
 }
 
-/** Werkzeug für die Phase. */
-export const phaseVon = (o: BauOptionen): number => bruch(Number.isFinite(o.phase) ? (o.phase ?? 0) : 0);
 export { glatt };

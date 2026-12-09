@@ -16,13 +16,12 @@ export const AUFSICHT = 0.3;
 /**
  * Lage und Größe je Flügelpaar: `zurueck` und `hautZurueck` verschieben Schulter bzw. hinteren Hautansatz als Anteil
  * der Rumpflänge nach hinten, `groesse` skaliert die Spannweite, `hebung` (Grad) senkt das Paar in offener Haltung.
- * `angelegtStatt` nennt Haltungen, in denen das Paar statt dessen angelegt bleibt (aufgestützt wird nur das vordere).
  */
 const FLUEGEL_PAARE = {
-  vorn: { zurueck: 0, hautZurueck: 0, groesse: 1, hebung: 0, angelegtStatt: [] },
-  hinten: { zurueck: 0.55, hautZurueck: 0.38, groesse: 0.7, hebung: 40, angelegtStatt: ['stuetzen'] },
+  vorn: { zurueck: 0, hautZurueck: 0, groesse: 1, hebung: 0 },
+  hinten: { zurueck: 0.55, hautZurueck: 0.38, groesse: 0.7, hebung: 40 },
 } as const satisfies Record<FluegelPaar, {
-  zurueck: number; hautZurueck: number; groesse: number; hebung: number; angelegtStatt: readonly FluegelArt[];
+  zurueck: number; hautZurueck: number; groesse: number; hebung: number;
 }>;
 
 /** Name des Flügels in Zeichenplan und Gliederfigur (Befehle und Ebenen beginnen damit). */
@@ -51,13 +50,12 @@ export interface FluegelKontext {
   nRumpf: number;
 }
 
-const klemme = (x: number, lo: number, hi: number): number => Math.max(lo, Math.min(hi, x));
 
 /** Baut einen Flügel. Rein und deterministisch. */
 export function fluegelBauen(k: FluegelKontext, fern: boolean, paar: FluegelPaar): Fluegel {
   const { a, st, km, kn, ks, proSeg } = k;
   const P = FLUEGEL_PAARE[paar];
-  const art: FluegelArt = (P.angelegtStatt as readonly FluegelArt[]).includes(k.art) ? 'angelegt' : k.art;
+  const art = k.art;
   const rumpf = Math.max(1, k.iSchulter - k.iHuefte);
   const iW = (k.plan === 'wyvern' ? k.iSchulter + Math.round(proSeg * 0.2) : k.iSchulter - Math.round(proSeg * 0.75)) - Math.round(rumpf * P.zurueck);
   let R = plus(km(iW), mal(kn(iW), ks(iW)[2] * ks(iW)[3] * 0.55));
@@ -82,23 +80,6 @@ export function fluegelBauen(k: FluegelKontext, fern: boolean, paar: FluegelPaar
       const facher = vier ? 10 : 13;
       F = laengen.map((l, j) => plus(W, mal(richtung(hb + 8 + j * facher + (fern ? -4 : 0)), S * 0.86 * l * 0.62)));
       dz = plus(W, mal(richtung(hb - 120), S * 0.06));
-      break;
-    }
-    case 'stuetzen': {
-      // wie ein Arm aufgestützt: Ellbogen hinten über dem Rücken, Unterarm steil hinab, der Flügelbug (Handgelenk)
-      // ruht vor der Brust auf dem Boden; die gefalteten Finger laufen am Unterarm entlang nach oben
-      heb = 0;
-      const lo = S * 0.27, lu = S * 0.42;
-      const wy = Math.max(3 * st, S * 0.035);
-      const reicht = (lu * 0.94 - (R[1] - wy)) / Math.max(1e-6, lo);
-      const ellbogen = 180 - (Math.asin(klemme(reicht, -0.9, 0.9)) * 180) / Math.PI - (fern ? 6 : 0);
-      E = plus(R, mal(richtung(ellbogen), lo));
-      const dy = E[1] - wy;
-      W = dy < lu ? [E[0] + Math.sqrt(lu * lu - dy * dy), wy] : plus(E, mal(richtung(-80), lu));
-      const auf = winkelVon(minus(E, W));
-      const facher = vier ? 6 : 8;
-      F = laengen.map((l, j) => plus(W, mal(richtung(auf + 4 + j * facher + (fern ? 3 : 0)), S * 0.86 * l * 0.62)));
-      dz = plus(W, mal(richtung(12), S * 0.06));
       break;
     }
     case 'zeigen':

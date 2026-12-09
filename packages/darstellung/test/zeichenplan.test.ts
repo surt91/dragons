@@ -63,7 +63,7 @@ describe('Zeichenplan', () => {
   describe('Skelett: Schädel immer ohne gemalte Halswirbel', () => {
     const G = REFERENZ_AUSSEHEN.glutdrache;
     const faelle: [string, Parameters<typeof zeichenplan>[1]][] = [
-      ...POSEN.flatMap((pose) => [0, 0.5].map((phase): [string, Parameters<typeof zeichenplan>[1]] => [`${pose} ${phase}`, { pose, phase, skelett: true }])),
+      ...POSEN.map((pose): [string, Parameters<typeof zeichenplan>[1]] => [pose, { pose, skelett: true }]),
       // wie die Gliederfigur mit Halsstumpf: Geometrie mit Hals von unten vorgegeben
       ['Geometrie mit Hals von unten', { geometrie: { ...bauen(G, { pose: 'stehend' }), kopf: { ...bauen(G, { pose: 'stehend' }).kopf, ansatz: 'unten' } }, skelett: true }],
     ];
@@ -80,21 +80,6 @@ describe('Zeichenplan', () => {
     it('Gegenprobe: ohne Skelett kommt der Hals stehend von unten an den gemalten Stumpf', () => {
       expect(zeichenplan(G, { pose: 'stehend' }).kopfAnsatz).toBe('unten');
     });
-  });
-
-  it('Skelett schlafend: Wirbelkette ohne Umschlag am umgelegten Schwanz (setzt durchgehend am Becken an)', () => {
-    const G = REFERENZ_AUSSEHEN.glutdrache;
-    expect(bauen(G, { pose: 'schlafend' }).schwanzWende).toBeGreaterThan(0);
-    const umgeschlagen = (plan: Zeichenplan): number => {
-      const q = plan.befehle.find((b) => b.name === 'koerper')!.netz.q;
-      let n = 0;
-      // je Querschnitt 7 Ecken (quer: 6) vom Rücken (q = 0) zum Bauch
-      for (let i = 0; i + 6 < q.length; i += 7) if (q[i]! > q[i + 6]!) n++;
-      return n;
-    };
-    expect(umgeschlagen(zeichenplan(G, { pose: 'schlafend', skelett: true }))).toBe(0);
-    // Gegenprobe: Mit Fleisch ist der umgelegte Schwanz umgeschlagen (die Wende liegt verdeckt hinter dem Rumpf)
-    expect(umgeschlagen(zeichenplan(G, { pose: 'schlafend' }))).toBeGreaterThan(0);
   });
 
   it('ist deterministisch', () => {
@@ -188,20 +173,8 @@ describe('Zeichenplan – Zufallsdrachen (fast-check)', () => {
   it('alle Posen, Maul offen oder zu: endlich', () => {
     const pose = fc.constantFrom(...POSEN);
     const kiefer = fc.option(zahl(-0.2, 1), { nil: undefined });
-    fc.assert(fc.property(aussehen, pose, zahl(0, 1), kiefer, (a, p, phase, k) => {
-      pruefePlan(zeichenplan(a, { pose: p, phase, kieferWinkel: k }));
+    fc.assert(fc.property(aussehen, pose, kiefer, (a, p, k) => {
+      pruefePlan(zeichenplan(a, { pose: p, kieferWinkel: k }));
     }), { numRuns: 50, seed: 815 });
   }, 60_000);
-});
-
-describe('Geschlossene Augen', () => {
-  it('ändern im Plan nur das Augenmaterial (die Gliederfigur leitet den Kopf mit geschlossenen Augen daraus ab)', () => {
-    for (const art of ARTEN) {
-      const geo = bauen(REFERENZ_AUSSEHEN[art], { pose: 'stehend' });
-      const offen = zeichenplan(REFERENZ_AUSSEHEN[art], geo), zu = zeichenplan(REFERENZ_AUSSEHEN[art], { ...geo, augenZu: true });
-      const ohneZu = (p: Zeichenplan): unknown => p.befehle.map((b) => ({ ...b, material: { ...b.material, auge: b.material.auge && { ...b.material.auge, zu: false } } }));
-      expect(ohneZu(zu), art).toEqual(ohneZu(offen));
-      expect(zu.befehle.some((b) => b.material.auge?.zu), art).toBe(true);
-    }
-  });
 });

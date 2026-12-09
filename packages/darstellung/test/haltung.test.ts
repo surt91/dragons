@@ -101,34 +101,12 @@ describe('Wyvern: aufrecht auf zwei langen Vogelbeinen', () => {
     expect(Math.abs(drehung(gestreckt, 0, ende))).toBeLessThan(70);
   });
 
-  it('liegend auf Bauch und Flügelbug, fressend aufgestützt, schlafend eingerollt', () => {
-    for (const pose of ['liegend', 'fressend'] as const) {
-      const p = bauen(a, { pose });
-      expect(p.fluegel?.nah.art, pose).toBe('stuetzen');
-      expect(p.fluegel!.nah.W[1], pose).toBeLessThan(p.fluegel!.nah.spannweite * 0.05);
-      expect(p.boden.von, pose).toBeLessThanOrEqual(p.fluegel!.nah.W[0]);
-      expect(p.boden.bis, pose).toBeGreaterThanOrEqual(p.fluegel!.nah.W[0]);
-    }
-    const s = bauen(a, { pose: 'schlafend' });
-    expect(s.schwanzWende).toBeGreaterThan(0);
-    expect(s.fluegel?.nah.art).toBe('angelegt');
-    expect(s.bbox.maxX - s.bbox.minX).toBeLessThan((g.bbox.maxX - g.bbox.minX) * 0.75);
-  });
 });
 
 describe('Himmelsdrache: Leib in Bögen', () => {
   it.each(POSEN)('%s: Leib mit mehreren Wendepunkten', (pose) => {
-    const g = bauen(REFERENZ_AUSSEHEN.himmelsdrache, { pose, phase: 0.3 });
+    const g = bauen(REFERENZ_AUSSEHEN.himmelsdrache, { pose });
     expect(wendepunkte(g)).toBeGreaterThanOrEqual(2);
-  });
-
-  it('liegend und schlafend: Bögen am Boden – Täler liegen auf, Scheitel stehen frei', () => {
-    for (const pose of ['liegend', 'schlafend'] as const) {
-      const g = bauen(REFERENZ_AUSSEHEN.himmelsdrache, { pose });
-      const leib = g.koerper.unten.slice(g.index.huefte - 30, g.index.schulter + 1).map((p) => p[1]);
-      expect(Math.min(...leib), pose).toBeLessThan(3 * g.statur);
-      expect(Math.max(...leib), pose).toBeGreaterThan(REFERENZ_AUSSEHEN.himmelsdrache.rumpfDicke * 1.2);
-    }
   });
 
   it('stehend schwebt mit hängenden Beinen', () => {
@@ -150,12 +128,6 @@ describe('Lindwurm: Vorderkörper erhoben, S-Bögen am Boden', () => {
     expect(Math.max(...hinten)).toBeGreaterThan(a.rumpfDicke * 0.9);
     expect(wendepunkte(g)).toBeGreaterThanOrEqual(2);
     expect(Math.abs(drehung(g, 0, Math.round(g.index.huefte * 0.35)))).toBeGreaterThan(120);
-  });
-
-  it('schlafend eingerollt: kurz und kompakt mit umgelegtem Schwanz', () => {
-    const liegend = bauen(a, { pose: 'liegend' }), schlafend = bauen(a, { pose: 'schlafend' });
-    expect(schlafend.schwanzWende).toBeGreaterThan(0);
-    expect(schlafend.bbox.maxX - schlafend.bbox.minX).toBeLessThan((liegend.bbox.maxX - liegend.bbox.minX) * 0.75);
   });
 });
 
@@ -198,10 +170,10 @@ describe('Schwanzrollung und Boden', () => {
   it.each(ARTEN)('%s: auch voll eingerollt taucht in keiner Bodenpose etwas in den Boden', (art) => {
     const a = mit(art, { schwanzRollung: 1 });
     for (const pose of POSEN) {
-      const g = bauen(a, { pose, phase: 0.6 });
+      const g = bauen(a, { pose });
       if (g.schwebt) continue;
       expect(tiefster(g), pose).toBeGreaterThan(-2 * g.statur);
-      expect(zeichenplan(a, { pose, phase: 0.6 }).bbox.minY, pose).toBeGreaterThan(-3 * g.statur);
+      expect(zeichenplan(a, { pose }).bbox.minY, pose).toBeGreaterThan(-3 * g.statur);
     }
   });
 
@@ -217,7 +189,7 @@ describe('Schwanzrollung und Boden', () => {
 describe('Determinismus aller Profile', () => {
   it.each(ARTEN)('%s: gleiche Eingabe → gleiche Geometrie in allen Posen', (art) => {
     for (const pose of POSEN) {
-      expect(bauen(structuredClone(REFERENZ_AUSSEHEN[art]), { pose, phase: 0.42 })).toEqual(bauen(REFERENZ_AUSSEHEN[art], { pose, phase: 0.42 }));
+      expect(bauen(structuredClone(REFERENZ_AUSSEHEN[art]), { pose })).toEqual(bauen(REFERENZ_AUSSEHEN[art], { pose }));
     }
   });
 });

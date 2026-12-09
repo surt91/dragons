@@ -5,8 +5,8 @@
  * (+x). Neben fertigen Umrissen (für flache Stile) enthält die Geometrie die Rohdaten
  * (Röhren, Ankerpunkte, Richtungen), aus denen der Renderer die bemalten Teile legt.
  */
-import type { HornTyp, Pose, RueckenTyp, SchwanzSpitze } from '@drachen/kern';
-import type { FluegelArt } from './haltung.ts';
+import type { HornTyp, RueckenTyp, SchwanzSpitze } from '@drachen/kern';
+import type { BauPose, FluegelArt } from './haltung.ts';
 import type { Kontrollpunkt, Roehre } from './kurven.ts';
 import type { Punkt } from './vektor.ts';
 
@@ -170,7 +170,7 @@ export interface Horn {
 
 /** Bodenkontakt in Welt-Einheiten (der Boden liegt bei y = 0). */
 export interface Bodenkontakt {
-  /** Auflagepunkt: Mitte zwischen Vorder- und Hinterfüßen bzw. Rumpfmitte (liegend, schwebend). */
+  /** Auflagepunkt: Mitte zwischen Vorder- und Hinterfüßen bzw. Rumpfmitte (schwebend). */
   x: number;
   /** Bereich, in dem der Drache den Boden berührt. */
   von: number;
@@ -183,27 +183,11 @@ export interface Geometrie {
   /** Größenmaß relativ zum Glutdrachen (1 = Glutdrache); skaliert absolute Kleinmaße. */
   statur: number;
   schwebt: boolean;
-  pose: Pose;
-  /** Animationsphase 0 … 1 (bewegte Posen), sonst 0. */
-  phase: number;
+  pose: BauPose;
   /** Zusätzliche Drehung des Kopfes durch die Pose (Grad); wirkt auch auf den gemalten Kopf. */
   kopfDrehung: number;
-  /** Zielhöhe der tiefsten Kopfstelle (fressend: Boden, schlafend: Ruhehöhe), sonst null. */
-  kopfZiel: number | null;
-  /** Augen geschlossen (schlafend). */
-  augenZu: boolean;
-  /**
-   * Stützstellen 0 … schwanzWende − 1 (zur Schwanzspitze hin) sind umgeschlagen: Der Schwanz ist um den Körper
-   * gelegt, seine Rückenseite liegt auf der unteren Seite der Röhre. 0 = nicht umgeschlagen.
-   */
-  schwanzWende: number;
-  /**
-   * Der umgelegte Schwanz liegt auf der nahen Seite (vor Bauch und Beinen; Schwanzform 'umlegen') statt hinter dem
-   * Körper ('umlegenFern': im Körperstreifen vor dem Rumpf gezeichnet, also verdeckt).
-   */
-  schwanzVorn: boolean;
   boden: Bodenkontakt;
-  /** Fester Bezugspunkt (Rumpfmitte in Ruhelage), gleich für alle Phasen einer Bewegung. */
+  /** Fester Bezugspunkt (Rumpfmitte in Ruhelage). */
   anker: Punkt;
   /** Durchgehende Röhre: Schwanzspitze → Rumpf → Hals-Ende. */
   koerper: Roehre;

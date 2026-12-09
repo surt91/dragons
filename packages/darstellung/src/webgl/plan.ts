@@ -57,12 +57,10 @@ export interface Zeichenplan {
   pose: Pose;
   /** Bodenkontakt (Welt); der Boden liegt bei y = 0. */
   boden: Bodenkontakt;
-  /** Fester Bezugspunkt (Rumpfmitte in Ruhelage bzw. Eimitte), gleich für alle Phasen einer Bewegung. */
+  /** Fester Bezugspunkt (Rumpfmitte in Ruhelage bzw. Eimitte). */
   anker: Punkt;
   /** Augenmitte des gemalten Kopfes (Welt); bei Eiern null. */
   auge: Punkt | null;
-  /** Tiefste Stelle des gemalten Kopfes (Welt-y); bei Eiern null. */
-  kopfTief: number | null;
   /** Kiefergelenk des gemalten Kopfes in Ruhelage (Welt); bei Eiern null. */
   kiefer: KieferLage | null;
   /**
@@ -82,9 +80,9 @@ export interface Zeichenplan {
   halsGelenk: { p: Punkt; index: number; radius: number } | null;
 }
 
-/** Optionen des Zeichenplans: Haltung und Phase (siehe `bauen`) oder eine fertige Geometrie. */
+/** Optionen des Zeichenplans: Haltung (siehe `bauen`) oder eine fertige Geometrie. */
 export interface PlanOptionen extends BauOptionen {
-  /** Fertige Geometrie (überschreibt Pose und Phase). */
+  /** Fertige Geometrie (überschreibt die Pose). */
   geometrie?: Geometrie;
   /**
    * Kiefer um diesen Winkel (rad, 0 bis zum größten Winkel der Kopfform) geöffnet; der Kopf wird dann in Stücken
@@ -130,29 +128,13 @@ const KOERPER_KONTRAST: Readonly<Record<KopfName, number>> = {
 
 const istGeometrie = (x: PlanOptionen | Geometrie): x is Geometrie => 'koerper' in x && 'kopf' in x;
 
-/**
- * Zeichenplan eines Drachen. Zweites Argument: Optionen (Pose, Phase …) oder – wie bisher – eine fertige Geometrie.
- *
- * Für 'fressend' und 'schlafend' sucht `bauen()` die Halshaltung, bei der der Kopf den Boden bzw. die
- * Vorderpfoten berührt; danach gleicht ein zweiter Durchgang den Unterschied zwischen dem prozeduralen
- * und dem gemalten Kopf aus.
- */
+/** Zeichenplan eines Drachen. Zweites Argument: Optionen (Pose …) oder – wie bisher – eine fertige Geometrie. */
 export function zeichenplan(a: Aussehen, optionen: PlanOptionen | Geometrie = {}): Zeichenplan {
   const o: PlanOptionen = istGeometrie(optionen) ? { geometrie: optionen } : optionen;
   const kiefer = o.kieferWinkel;
   const skelett = Boolean(o.skelett);
   if (o.geometrie) return planAus(a, o.geometrie, kiefer, skelett);
-  let geo = bauen(a, o);
-  let plan = planAus(a, geo, kiefer, skelett);
-  let korrektur = o.kopfKorrektur ?? 0;
-  for (let k = 0; k < 3 && geo.kopfZiel !== null && plan.kopfTief !== null; k++) {
-    const abweichung = geo.kopfZiel - plan.kopfTief;
-    if (Math.abs(abweichung) < 0.3 * geo.statur) break;
-    korrektur += abweichung;
-    geo = bauen(a, { ...o, kopfKorrektur: korrektur });
-    plan = planAus(a, geo, kiefer, skelett);
-  }
-  return plan;
+  return planAus(a, bauen(a, o), kiefer, skelett);
 }
 
 /** Körperradien (Rücken/Bauch) für runde Schwanzspitze und sauberen Halsansatz am gemalten Kopf anpassen. */
@@ -330,22 +312,10 @@ function planAus(a: Aussehen, posenGeo: Geometrie, kieferWinkel?: number, skelet
 
   // --- 2. Rückenkamm und Schwanzspitze (hinter dem Körper)
   rueckenZeichnen(kontext);
-  // Spitze hinter dem Körper (auch beim auf der fernen Seite umgelegten Schwanz)
-  if (!geo.schwanzVorn) spitzeZeichnen(kontext);
+  spitzeZeichnen(kontext);
 
   // --- 3. Körperstreifen: Hals, Rumpf und Schwanz in einem Stück
   const koerperNetz = seil(K.mitte, K.norm, koerperRO, koerperRU, { kachel: { aspekt: aspektKoerper }, quer: KOERPER_QUER });
-  // Skelett: kein Umschlag. Ohne Fleisch verdeckt der Rumpf die Wende nicht; umgeschlagen spränge die Wirbelkette dort
-  // von der einen Seite des (unsichtbaren) Schwanzes auf die andere und setzte nicht mehr am Becken an. So läuft sie
-  // durch die Wende durch, die Dornfortsätze zeigen danach nach außen (unten), wie bei einem in der Ebene gebogenen Schwanz.
-  if (geo.schwanzWende > 0 && !skelett) {
-    // um den Körper gelegter Schwanz: Rückenseite wieder nach oben (die Wende liegt verdeckt hinter dem Rumpf)
-    const ecken = Math.min(koerperNetz.q.length, geo.schwanzWende * (KOERPER_QUER + 1));
-    for (let i = 0; i < ecken; i++) {
-      koerperNetz.q[i] = 1 - koerperNetz.q[i]!;
-      koerperNetz.mu[2 * i + 1] = -koerperNetz.mu[2 * i + 1]!;
-    }
-  }
   const koerperMaterial: Material = {
     textur: koerperTeil, modus: 'schuppen', schuppen: schuppenK, haut: farben.haut, bauch: farben.bauchR, bauchAb: kMeta.bauchAb,
     ...farben.muster, rundung: skelett ? 0.65 : 1, schillern: farben.schillern, kontrast: KOERPER_KONTRAST[km.teil],
@@ -384,15 +354,6 @@ function planAus(a: Aussehen, posenGeo: Geometrie, kieferWinkel?: number, skelet
     leibUndHalsende(koerperMaterial);
   }
 
-  // --- 3b. umgelegter Schwanz auf der nahen Seite
-  if (geo.schwanzVorn && geo.schwanzWende > 0) {
-    const zeilen = Math.min(K.mitte.length - 1, geo.schwanzWende + 4);
-    const vorn = { ...koerperNetz, idx: koerperNetz.idx.slice(0, zeilen * 6 * KOERPER_QUER) };
-    const sVon = (koerperBogen[geo.schwanzWende] ?? 0) / koerperLaenge, sBis = (koerperBogen[zeilen] ?? 0) / koerperLaenge;
-    neu('schwanz-vorn', vorn, { ...koerperMaterial, fadeEnde: [sVon, Math.max(sVon + 1e-4, sBis)] });
-    spitzeZeichnen(kontext);
-  }
-
   // --- 4. nahe Beine
   geo.beine.nah.forEach((b, i) => {
     guertelZeichnen(kontext, b, 1, `guertel-nah${i}`);
@@ -416,7 +377,7 @@ function planAus(a: Aussehen, posenGeo: Geometrie, kieferWinkel?: number, skelet
     ...(skelett ? { skelett: true } : {}),
     auge: skelett
       ? undefined
-      : { mitte: kopf.meta.auge.mitte, radius: kopf.meta.auge.radius, rampe: rampe(a.auge, 0.55), zu: geo.augenZu },
+      : { mitte: kopf.meta.auge.mitte, radius: kopf.meta.auge.radius, rampe: rampe(a.auge, 0.55) },
     zahnMaske: !a.zaehne ? kopf.meta.zaehne : undefined,
   };
   for (const k of kopfBefehle(a, kopf, kopfMaterial, kieferWinkel)) neu(k.name, k.netz, k.material);
@@ -442,7 +403,6 @@ function planAus(a: Aussehen, posenGeo: Geometrie, kieferWinkel?: number, skelet
     boden: geo.boden,
     anker: geo.anker,
     auge: kopf.welt(kopf.meta.auge.mitte),
-    kopfTief: kopf.kontur.length > 0 ? Math.min(...kopf.tief.map((p) => p[1])) : null,
     kiefer: kopf.kiefer,
     kopfAnsatz: geo.kopf.ansatz,
     koerper: K,
@@ -512,8 +472,6 @@ interface KopfAbbildung extends KopfBild {
   welt: (uv: UV) => Punkt;
   /** Gemalter Umriss in der Welt (sichtbarer Teil, für den Porträt-Ausschnitt). */
   kontur: Punkt[];
-  /** Umrisspunkte des eigentlichen Kopfes ohne Halsstumpf (für die Bodenberührung). */
-  tief: Punkt[];
   kiefer: KieferLage;
   /**
    * Kommt der Hals von hinten: Gelenk des Kopfes auf der sichtbaren Halsmitte (Welt), Halsachse des Kopfbildes dort
@@ -776,9 +734,7 @@ function kopfAbbildung(
     const g = gewicht(uv[0], uv[1]);
     return g > 0 ? lerp(p0, gebogen(uv[0], uv[1]).p, g) : p0;
   };
-  const kiefer = Math.max(vK, meta.kehle[1]) + 0.02;
   const sichtbar = meta.kontur.filter((uv) => deckung(uv[0], uv[1]) > 0.5);
-  const kopfTeil = [...meta.kontur.filter((uv) => uv[1] <= kiefer), meta.kehle];
   const bild = (p: Punkt): UV => {
     const d = drehe(minus(p, J.p), -w);
     const x = d[0] / k;
@@ -796,5 +752,5 @@ function kopfAbbildung(
   };
   const kb: KopfBild = { teil, abbilden, bild };
   const gelenk = vonHinten ? { p: J.p, vor: drehe([1, 0], w), lam: lamHinten } : null;
-  return { ...kb, meta, netz, welt, kontur: sichtbar.map(abbilden), tief: kopfTeil.map(abbilden), kiefer: kieferLage(kb), gelenk };
+  return { ...kb, meta, netz, welt, kontur: sichtbar.map(abbilden), kiefer: kieferLage(kb), gelenk };
 }

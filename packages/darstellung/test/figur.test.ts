@@ -207,6 +207,14 @@ describe('Stellung lösen', () => {
     expect(l.augenZu).toBe(false);
   });
 
+  it.each(NAMEN)('%s: jede Bewegung liefert zu jeder Zeit endliche Lagen', (name) => {
+    const flug = gliederfigur(FAELLE.find(([n]) => n === name)![1], { haltung: 'fliegend' });
+    for (const b of BEWEGUNGEN.filter((x) => x.id !== 'still')) {
+      const f = b.haltung === 'fliegend' ? flug : figur(name);
+      for (const t of [0, 0.37, 2.6, 7.3]) expect(ersteUnendliche(loese(f, stellung(f, b.id, t)).lage), `${b.id} t=${t}`).toBeNull();
+    }
+  });
+
   it.each(NAMEN)('%s: Glieder bleiben am Gelenk verbunden, Knochen behalten ihre Länge', (name) => {
     const f = figur(name);
     for (const b of BEWEGT) {

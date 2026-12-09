@@ -1,14 +1,12 @@
 import { type Aussehen, type ArtId, type EiAussehen, REFERENZ_AUSSEHEN } from '@drachen/kern';
 import { describe, expect, it } from 'vitest';
 import {
-  POSEN, allePunkte, bauen, bildDaten, bildInhalt, bildRahmen, eiMuster, eiPlan, fluegelSchlag, fussBahn, haltungsprofil, netzGrenzen,
+  POSEN, allePunkte, bauen, bildDaten, bildInhalt, bildRahmen, eiMuster, eiPlan, fluegelSchlag, fussBahn, netzGrenzen,
   weltZuBild, zeichenplan, type Geometrie, type Zeichenplan,
-  type BauPose,
 } from '../src/index.ts';
 import { ersteUnendliche } from './hilfen.ts';
 
 const ARTEN = Object.keys(REFERENZ_AUSSEHEN) as ArtId[];
-const RUHE: BauPose[] = ['stehend', 'liegend', 'schlafend', 'fressend'];
 
 /** Jungtier wie im Kern (`aussehenVon`): alle Längen mit dem Wachstumsfaktor. */
 function jungtier(a: Aussehen, reife: number): Aussehen {
@@ -23,7 +21,6 @@ function jungtier(a: Aussehen, reife: number): Aussehen {
   };
 }
 
-const schulterHoehe = (g: Geometrie): number => g.koerper.mitte[g.index.schulter]![1];
 const tiefster = (g: Geometrie): number => Math.min(...allePunkte(g).map((p) => p[1]));
 
 function pruefePlan(plan: Zeichenplan): void {
@@ -47,109 +44,41 @@ describe('Posen – alle Baupläne, Referenzarten und Jungtiere', () => {
 
   it.each(faelle)('%s: jede Pose liefert endliche Geometrie und einen gültigen Zeichenplan', (_, a) => {
     for (const pose of POSEN) {
-      for (const phase of [0, 0.37, 0.81]) {
-        const g = bauen(a, { pose, phase });
-        expect(ersteUnendliche(g), `${pose} ${phase}`).toBeNull();
-        expect(g.pose).toBe(pose);
-        pruefePlan(zeichenplan(a, { pose, phase }));
-      }
-    }
-  });
-
-  it.each(faelle)('%s: liegend und schlafend sind niedriger als stehend', (_, a) => {
-    const stehend = bauen(a), liegend = bauen(a, { pose: 'liegend' }), schlafend = bauen(a, { pose: 'schlafend' });
-    if (a.bauplan !== 'himmel') {
-      expect(schulterHoehe(liegend)).toBeLessThan(schulterHoehe(stehend) * 0.9);
-      expect(schulterHoehe(schlafend)).toBeLessThan(schulterHoehe(stehend) * 0.9);
-    }
-    expect(liegend.bbox.maxY).toBeLessThan(stehend.bbox.maxY);
-    expect(schlafend.bbox.maxY).toBeLessThan(stehend.bbox.maxY);
-    // der eingerollte Lindwurm türmt sich höher auf als der lang liegende
-    if (a.bauplan !== 'wurm') expect(schlafend.bbox.maxY).toBeLessThanOrEqual(liegend.bbox.maxY + 1e-6);
-  });
-
-  it.each(faelle)('%s: Bodenposen stehen auf der Bodenlinie, nichts taucht ein', (_, a) => {
-    for (const pose of [...RUHE, 'laufend' as const]) {
-      const g = bauen(a, { pose, phase: 0.2 });
-      if (g.schwebt) continue;
-      const st = g.statur;
-      // Krallenspitzen dürfen minimal eintauchen, sonst liegt alles über dem Boden
-      expect(tiefster(g), pose).toBeGreaterThan(-2 * st);
-      // … und irgendetwas berührt ihn (Füße bzw. Bauch)
-      expect(tiefster(g), pose).toBeLessThan(3 * st);
-      expect(g.boden.amBoden).toBe(true);
-      expect(g.boden.von).toBeLessThanOrEqual(g.boden.bis);
-    }
-  });
-
-  it.each(faelle)('%s: liegend ruht der Rumpf am Boden (die Brust auf den Ellbogen)', (_, a) => {
-    const stehend = bauen(a);
-    const rumpfUnten = (g: Geometrie): number => Math.min(...g.koerper.unten.slice(g.index.huefte, g.index.schulter + 1).map((p) => p[1]));
-    for (const pose of ['liegend', 'schlafend'] as const) {
       const g = bauen(a, { pose });
-      expect(rumpfUnten(g), pose).toBeLessThan(a.rumpfDicke * 0.2 + 2 * g.statur);
-      // (der Lindwurm liegt auch im Stand mit dem Leib auf)
-      if (!stehend.schwebt && haltungsprofil(a.bauplan).posen.stehend.leib === 'winkel') {
-        expect(rumpfUnten(g), pose).toBeLessThan(rumpfUnten(stehend) * 0.5);
-      }
+      expect(ersteUnendliche(g), pose).toBeNull();
+      expect(g.pose).toBe(pose);
+      pruefePlan(zeichenplan(a, { pose }));
     }
   });
+
+  it.each(faelle)('%s: stehend auf der Bodenlinie, nichts taucht ein', (_, a) => {
+    const g = bauen(a);
+    if (g.schwebt) return;
+    const st = g.statur;
+    // Krallenspitzen dürfen minimal eintauchen, sonst liegt alles über dem Boden
+    expect(tiefster(g)).toBeGreaterThan(-2 * st);
+    // … und irgendetwas berührt ihn (Füße bzw. Leib)
+    expect(tiefster(g)).toBeLessThan(3 * st);
+    expect(g.boden.amBoden).toBe(true);
+    expect(g.boden.von).toBeLessThanOrEqual(g.boden.bis);
+  });
+
 });
 
 describe('Posen – Einzelheiten', () => {
-  it('fressend: der gemalte Kopf berührt vor dem Körper den Boden', () => {
-    for (const art of ARTEN) {
-      const a = REFERENZ_AUSSEHEN[art];
-      const plan = zeichenplan(a, { pose: 'fressend' });
-      const g = bauen(a, { pose: 'fressend' });
-      expect(plan.kopfTief, art).not.toBeNull();
-      expect(plan.kopfTief!, art).toBeGreaterThan(-1);
-      expect(plan.kopfTief!, art).toBeLessThan(a.kopfLaenge * 0.12);
-      expect(plan.auge![0], art).toBeGreaterThan(g.koerper.mitte[g.index.schulter]![0]);
-    }
-  });
-
-  it('schlafend: Augen zu, Kopf ruht tief, Flügel angelegt, Schwanz umgelegt', () => {
-    for (const art of ARTEN) {
-      const a = REFERENZ_AUSSEHEN[art];
-      const g = bauen(a, { pose: 'schlafend' });
-      const plan = zeichenplan(a, { pose: 'schlafend' });
-      expect(g.augenZu).toBe(true);
-      expect(plan.befehle.find((b) => b.name === 'kopf')?.material.auge?.zu).toBe(true);
-      expect(plan.kopfTief!, art).toBeLessThan(a.kopfHoehe * 0.4);
-      if (g.fluegel) expect(g.fluegel.nah.art).toBe('angelegt');
-      expect(g.schwanzWende, art).toBeGreaterThan(0);
-      if (a.bauplan === 'wurm') {
-        // Hufeisen: Der Schwanz liegt auf der fernen Seite (verdeckt weder Hals noch Kopf) und rollt die Spitze vor der
-        // Schnauze ein; vorher lief er auf der nahen Seite über den Hals, danach ragte er als gerader Stab weit vor.
-        expect(g.schwanzVorn, art).toBe(false);
-        expect(plan.befehle.some((b) => b.name === 'schwanz-vorn'), art).toBe(false);
-        const spitze = g.koerper.mitte[0]!;
-        expect(spitze[0], art).toBeGreaterThan(g.koerper.mitte[g.index.schulter]![0]);
-        expect(spitze[0], art).toBeLessThan(g.kopf.basis[0] + a.kopfLaenge * 1.1);
-        expect(spitze[1], art).toBeLessThan(g.kopf.basis[1] + a.kopfHoehe * 0.5);
-      } else {
-        expect(g.schwanzVorn, art).toBe(true);
-        expect(plan.befehle.some((b) => b.name === 'schwanz-vorn'), art).toBe(true);
-      }
-    }
-    // wach: Augen offen
-    expect(zeichenplan(REFERENZ_AUSSEHEN.glutdrache).befehle.find((b) => b.name === 'kopf')?.material.auge?.zu).toBe(false);
-  });
-
   it('stehend bleibt die bisherige Seitenansicht', () => {
     const g = bauen(REFERENZ_AUSSEHEN.glutdrache);
     expect(g.pose).toBe('stehend');
     expect(g.kopfDrehung).toBe(0);
     expect(g.kopf.ansatz).toBe('unten');
     expect(g.fluegel?.nah.art).toBe('zeigen');
-    expect(g.schwanzWende).toBe(0);
+    expect(zeichenplan(REFERENZ_AUSSEHEN.glutdrache).befehle.find((b) => b.name === 'kopf')?.material.auge?.zu).toBeFalsy();
     expect(bauen(REFERENZ_AUSSEHEN.glutdrache, { pose: 'stehend' })).toEqual(g);
   });
 
   it('fliegend: schwebt, Flügel im Schlag, Beine angezogen', () => {
     const a = REFERENZ_AUSSEHEN.glutdrache;
-    const g = bauen(a, { pose: 'fliegend', phase: 0.2 });
+    const g = bauen(a, { pose: 'fliegend' });
     expect(g.schwebt).toBe(true);
     expect(g.boden.amBoden).toBe(false);
     expect(g.fluegel?.nah.art).toBe('schlag');
@@ -158,32 +87,12 @@ describe('Posen – Einzelheiten', () => {
     expect(Math.min(...g.beine.nah.map((b) => b.zehe[1]))).toBeGreaterThan(Math.min(...stand.beine.nah.map((b) => b.zehe[1])) + a.beinHoehe * 0.3);
   });
 
-  it('bewegte Posen: deterministisch, periodisch, fester Anker, Phase ändert das Bild', () => {
-    for (const art of ARTEN) {
-      for (const pose of ['fliegend', 'laufend'] as const) {
-        const a = REFERENZ_AUSSEHEN[art];
-        const g0 = bauen(a, { pose, phase: 0.3 });
-        expect(bauen(structuredClone(a), { pose, phase: 0.3 })).toEqual(g0);
-        // periodisch (bis auf Rundung der Phase)
-        const g13 = bauen(a, { pose, phase: 1.3 });
-        const abweichung = Math.max(...g13.koerper.mitte.flatMap((p, i) => [Math.abs(p[0] - g0.koerper.mitte[i]![0]), Math.abs(p[1] - g0.koerper.mitte[i]![1])]));
-        expect(abweichung).toBeLessThan(1e-6);
-        const g1 = bauen(a, { pose, phase: 0.8 });
-        expect(g1.anker).toEqual(g0.anker);
-        expect(g1).not.toEqual(g0);
-      }
-    }
-  });
-
-  it('Flügelschlag: kräftiger Abschlag, angewinkelter Aufschlag, ruhiges Gleiten', () => {
+  it('Flügelschlag: kräftiger Abschlag, angewinkelter Aufschlag', () => {
     expect(fluegelSchlag(0).hebung).toBeGreaterThan(60);
     const abschlag = [0.1, 0.2, 0.3].map((p) => fluegelSchlag(p));
     expect(abschlag.every((s) => s.streckung === 1)).toBe(true);
     expect(Math.min(...[0.38, 0.42, 0.46].map((p) => fluegelSchlag(p).hebung))).toBeLessThan(-45);
     expect(fluegelSchlag(0.7).streckung).toBeLessThan(0.8);
-    const gleit = fluegelSchlag(0.55, 0, true);
-    expect(gleit).toEqual(fluegelSchlag(0.05, 0, true));
-    expect(gleit.wippen).toBe(0);
     // Fußbahn: erste Hälfte am Boden, dann angehoben
     expect(fussBahn(0.2).hub).toBe(0);
     expect(fussBahn(0.75).hub).toBeGreaterThan(0.9);
@@ -191,7 +100,7 @@ describe('Posen – Einzelheiten', () => {
 
   it('verändert das Aussehen nicht', () => {
     const a = structuredClone(REFERENZ_AUSSEHEN.wyvern);
-    for (const pose of POSEN) zeichenplan(a, { pose, phase: 0.4 });
+    for (const pose of POSEN) zeichenplan(a, { pose });
     expect(a).toEqual(REFERENZ_AUSSEHEN.wyvern);
   });
 });
@@ -216,8 +125,8 @@ describe('Bild-Export: Layout und Metadaten', () => {
   });
 
   it('gleicher Maßstab → Größenverhältnisse bleiben erhalten', () => {
-    const glut = bildRahmen(bildInhalt(zeichenplan(REFERENZ_AUSSEHEN.glutdrache, { pose: 'liegend' })), { massstab: 0.8 });
-    const funke = bildRahmen(bildInhalt(zeichenplan(REFERENZ_AUSSEHEN.funkendrache, { pose: 'liegend' })), { massstab: 0.8 });
+    const glut = bildRahmen(bildInhalt(zeichenplan(REFERENZ_AUSSEHEN.glutdrache)), { massstab: 0.8 });
+    const funke = bildRahmen(bildInhalt(zeichenplan(REFERENZ_AUSSEHEN.funkendrache)), { massstab: 0.8 });
     expect(funke.breite).toBeLessThan(glut.breite);
     expect(funke.hoehe).toBeLessThan(glut.hoehe);
   });

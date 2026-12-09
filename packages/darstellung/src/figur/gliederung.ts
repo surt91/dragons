@@ -239,7 +239,7 @@ const LASCHE_ANTEIL = { fleisch: 0.45, skelett: 0.2 } as const;
 export const istSchlange = (a: Pick<Aussehen, 'bauplan'>): boolean => a.bauplan === 'wurm' || a.bauplan === 'himmel';
 
 const istKopf = (n: string): boolean => /^(kopf|kamm|wange|horn-|barthaar)/.test(n);
-const istLeib = (n: string): boolean => n !== HALSENDE_BEFEHL && /^(koerper|schwanz-vorn)/.test(n);
+const istLeib = (n: string): boolean => n !== HALSENDE_BEFEHL && /^koerper/.test(n);
 const istRuecken = (n: string): boolean => /^(stachel|platte|maehne)\d+$/.test(n);
 
 function bogen(mitte: readonly Punkt[]): number[] {
@@ -273,7 +273,7 @@ function augenZu(b: Befehl): Befehl {
 export function gliederfigur(a: Aussehen, optionen: GliederOptionen = {}): Gliederfigur {
   const haltung = optionen.haltung ?? 'stehend';
   // Flugfigur: Flügel oben am Beginn des Abschlags (Phase 0), dort sind sie gestreckt und fast ganz zu sehen
-  const roh = haltung === 'fliegend' ? bauen(a, { pose: 'fliegend', phase: 0 }) : bauen(a, { pose: 'stehend' });
+  const roh = haltung === 'fliegend' ? bauen(a, { pose: 'fliegend' }) : bauen(a, { pose: 'stehend' });
   // Der gemalte Kopf bringt einen Halsstumpf mit, der im Stand weich in den Hals übergeht. Als Papierteil dreht sich
   // der Kopf aber am Halsende; der Stumpf stünde dann als weich abgeschnittener Rest hinter dem Kopf (Fresspose). Der
   // Kopf wird darum am Hinterhaupt geschnitten, sitzt aber wie im Standbild; das Halsende läuft zu seinem Gelenk.

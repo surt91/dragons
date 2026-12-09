@@ -109,7 +109,6 @@ export function eiPlan(ei: EiAussehen): Zeichenplan {
     boden: { x: 0, von: -W * 0.3, bis: W * 0.3, amBoden: true },
     anker: [0, H / 2],
     auge: null,
-    kopfTief: null,
     kiefer: null,
     kopfAnsatz: null,
     koerper: null,

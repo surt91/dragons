@@ -22,6 +22,7 @@ import type { BandSeite } from './kampf-namen.ts';
 import { kampfzeichenPunkte, zeichneKampfzeichen } from './kampfzeichen.ts';
 import { type Form, type GliederOptionen, type Gliederfigur, type KopfSchicht, befehlsGrenzen, formGrenzen, gliederfigur } from './gliederung.ts';
 import { type Hautauftrag, type Hautbild, type Unterlage, hautebeneSetzen, hautebenenVorbereiten, hautGrenzen, hautnetz, zeichneHautOhneSchatten } from './haut.ts';
+import { BILD_UEBERABTASTUNG, RASTER_GRENZE, aufloesungsStufe, begrenzteStufe, mipStufe } from './stufen.ts';
 import { type Mat, auf, mal, schiebe } from './matrix.ts';
 import type { Loesung } from './stellung.ts';
 
@@ -62,7 +63,11 @@ export interface KieferBilder {
 }
 
 export interface PapierfigurOptionen extends GliederOptionen {
-  /** Pixel je Welt-Einheit in den Teilbildern (Standard 2,5). Für Räume: Maßstab · Pixeldichte. */
+  /**
+   * Gewünschte Pixel je Welt-Einheit in den Teilbildern (Standard 2,5); gebaut wird die nächste Auflösungsstufe darüber
+   * (`aufloesungsStufe`, höchstens √2-fach), bei sehr großen Figuren gesenkt, bis das Raster in `RASTER_GRENZE` passt.
+   * Für einen Anzeigeort: `figurAufloesung(massstab, dichte, zweck)`.
+   */
   aufloesung?: number;
 }
 
@@ -166,8 +171,8 @@ export function* papierfigurSchritte(
 ): Generator<void, Papierfigur, void> {
   const g = 'teile' in aussehen ? aussehen : gliederfigur(aussehen, optionen);
   yield;
-  const s = Math.max(0.05, optionen.aufloesung ?? 2.5);
   const r = g.rahmen;
+  const s = begrenzteStufe(aufloesungsStufe(optionen.aufloesung ?? 2.5), r);
   const breite = Math.ceil((r.maxX - r.minX) * s), hoehe = Math.ceil((r.maxY - r.minY) * s);
   const px = (p: Punkt): [number, number] => [(p[0] - r.minX) * s, (r.maxY - p[1]) * s];
   /** Weltrechteck → Fenster im Raster, auf ganze Pixel gerundet und auf den Rahmen beschnitten. */
@@ -354,7 +359,9 @@ function klammer(ctx: CanvasRenderingContext2D, x: number, y: number, r: number)
 }
 
 /** Setzt die Figur in einer gelösten Stellung aus ihren Teilen zusammen. Kein Renderdurchgang, nur `drawImage`. */
-export function zeichneFigur(ctx: CanvasRenderingContext2D, figur: Papierfigur, loesung: Loesung, optionen: ZeichenOptionen): void {
+export function zeichneFigur(ctx: CanvasRenderingContext2D, ganz: Papierfigur, loesung: Loesung, optionen: ZeichenOptionen): void {
+  // Teile nie stark verkleinert in einem Schritt: die Mip-Stufe, die zur Zielgröße passt (Ersatzbilder gehören zur ganzen Figur)
+  const figur = optionen.teilbild ? ganz : mipStufe(ganz, zielAufloesung(ctx, optionen.abbildung));
   const g = figur.glieder, V = optionen.abbildung, L = figur.rasterZuWelt;
   const schatten = optionen.schatten === undefined ? SCHATTEN_LEICHT : optionen.schatten;
   const auseinander = optionen.auseinander ?? 0;
@@ -408,6 +415,13 @@ export function zeichneFigur(ctx: CanvasRenderingContext2D, figur: Papierfigur, 
   zeichneFlamme(ctx, g, loesung, V, schatten);
   zeichneKampfzeichen(ctx, g, loesung, V, 'oben');
   if (optionen.baender) zeichneBaender(ctx, g, loesung, V, optionen.baender, true);
+}
+
+/** Gerätepixel je Welt-Einheit, in denen die Figur im Kontext erscheint (Abbildung samt Transformation des Kontexts). */
+function zielAufloesung(ctx: CanvasRenderingContext2D, V: Mat): number {
+  const m = ctx.getTransform();
+  const P = mal([m.a, m.b, m.c, m.d, m.e, m.f], V);
+  return Math.sqrt(Math.abs(P[0] * P[3] - P[1] * P[2]));
 }
 
 /**
@@ -617,16 +631,11 @@ export function figurBild(figur: Papierfigur, loesung: Loesung, optionen: FigurB
   const eng = optionen.grenzen ?? figurGrenzen(figur, [loesung]);
   const pxB = Math.max(1, Math.ceil((eng.maxX - eng.minX + 2 * rand) * m * d)), pxH = Math.max(1, Math.ceil((eng.maxY - eng.minY + 2 * rand) * m * d));
   const welt: Rechteck = { minX: eng.minX - rand, maxY: eng.maxY + rand, maxX: eng.minX - rand + pxB / (m * d), minY: eng.maxY + rand - pxH / (m * d) };
-  const canvas = document.createElement('canvas');
-  canvas.width = pxB;
-  canvas.height = pxH;
-  const ctx = canvas.getContext('2d');
-  if (!ctx) throw new Error('2D-Kontext nicht verfügbar');
   const schatten = optionen.schatten === undefined ? SCHATTEN_LEICHT : optionen.schatten;
-  zeichneFigur(ctx, figur, loesung, {
-    abbildung: [m * d, 0, 0, -m * d, -welt.minX * m * d, welt.maxY * m * d],
-    schatten: schatten ? skaliert(schatten, d) : null, klammern: optionen.klammern,
-  });
+  const canvas = ueberabgetastet(pxB, pxH, (ctx, k) => zeichneFigur(ctx, figur, loesung, {
+    abbildung: [m * d * k, 0, 0, -m * d * k, -welt.minX * m * d * k, welt.maxY * m * d * k],
+    schatten: schatten ? skaliert(schatten, d * k) : null, klammern: optionen.klammern,
+  }));
   const zuBild = (p: Punkt): Punkt => [(p[0] - welt.minX) * m, (welt.maxY - p[1]) * m];
   // Bodenpunkt und Auflage wandern mit dem Rumpf, das Auge mit dem Kopf; der Anker ist der feste Bezugspunkt der Ruhelage
   const rumpf = loesung.lage[g.leib[g.wurzel]!]!;
@@ -640,4 +649,25 @@ export function figurBild(figur: Papierfigur, loesung: Loesung, optionen: FigurB
     auge: plan.auge ? zuBild(auf(loesung.lage[g.kopf]!, plan.auge)) : null,
     welt,
   };
+}
+
+/**
+ * Bild der Größe `b` × `h`, in `BILD_UEBERABTASTUNG`-facher Größe gezeichnet (`zeichne` bekommt den Faktor) und in
+ * Halbierungsschritten verkleinert: Die Teile werden so zweimal abgetastet, ohne weich zu werden. Würde das große
+ * Bild die Leinwandgrenze überschreiten, wird direkt gezeichnet.
+ */
+function ueberabgetastet(b: number, h: number, zeichne: (ctx: CanvasRenderingContext2D, k: number) => void): HTMLCanvasElement {
+  const k = Math.max(b, h) * BILD_UEBERABTASTUNG <= RASTER_GRENZE ? BILD_UEBERABTASTUNG : 1;
+  let c = leinwand(b * k, h * k);
+  const ctx = c.getContext('2d');
+  if (!ctx) throw new Error('2D-Kontext nicht verfügbar');
+  zeichne(ctx, k);
+  for (let s = k; s > 1; s /= 2) {
+    const n = leinwand(Math.round((b * s) / 2), Math.round((h * s) / 2));
+    const x = n.getContext('2d')!;
+    x.imageSmoothingQuality = 'high';
+    x.drawImage(c, 0, 0, n.width, n.height);
+    c = n;
+  }
+  return c;
 }

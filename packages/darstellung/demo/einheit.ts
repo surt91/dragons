@@ -11,7 +11,7 @@ import {
   type Aussehen, type ArtId, REFERENZ_AUSSEHEN, berechneAussehen, erzeugeGruender, erzeugeNachkomme, erzeugeZufall,
 } from '@drachen/kern';
 import {
-  type BildOptionen, DrachenRenderer, type Loesung, type Papierfigur, type RaumBild, bauen, figurBild, loese, papierfigur, zeichenplan,
+  type BildOptionen, DrachenRenderer, type Loesung, type Papierfigur, type RaumBild, bauen, figurAufloesung, figurBild, loese, papierfigur, zeichenplan,
   ruheStellung, stellung, zeichneFigur, SCHATTEN_LEICHT, STANDBILD_MORPHS, skaliert, type Bewegung, type Figurhaltung,
 } from '../src/index.ts';
 
@@ -200,17 +200,21 @@ const messwerte: string[] = [];
 /** Spalten des Bogens je Ort: Name und wie das Bild aus Standbild, Figur und Stellung entsteht. */
 const SPALTEN: { name: string; bild: (r: DrachenRenderer, f: Fall, o: Ort, stand: RaumBild) => HTMLCanvasElement }[] = [
   { name: 'Standbild heute', bild: (_r, _f, _o, stand) => stand.canvas },
-  { name: 'Figur heute', bild: (r, f, o, stand) => figurInZiel(figurHolen(r, f, o.haltung, stand.massstab * stand.dichte), ruhe(r, f, o, stand), stand, true, 1) },
+  { name: 'Figur (Stufe „bild“: 2× + Halbieren)', bild: (r, f, o, stand) => figurInZiel(bildFigur(r, f, o, stand), ruhe(r, f, o, stand), stand, true, 1) },
   { name: 'Figur in ruheStellung (ohne Bewegung)', bild: (r, f, o, stand) => {
-    const fig = figurHolen(r, f, o.haltung, stand.massstab * stand.dichte);
+    const fig = bildFigur(r, f, o, stand);
     return figurInZiel(fig, loese(fig.glieder, ruheStellung(fig.glieder)), stand, true, 1);
   } },
-  { name: 'Umriss: rot Standbild, blau Figur', bild: (r, f, o, stand) => umrisse(stand.canvas, figurInZiel(figurHolen(r, f, o.haltung, stand.massstab * stand.dichte), ruhe(r, f, o, stand), stand, false, 1)) },
+  { name: 'Umriss: rot Standbild, blau Figur', bild: (r, f, o, stand) => umrisse(stand.canvas, figurInZiel(bildFigur(r, f, o, stand), ruhe(r, f, o, stand), stand, false, 1)) },
   { name: 'Standbild mit Kopfansatz der Figur („hinten“)', bild: (r, f, o, stand) => standbildKopfHinten(r, f, o, stand) },
-  { name: '(a) Figur 2× + Mip', bild: (r, f, o, stand) => figurInZiel(figurHolen(r, f, o.haltung, 2 * stand.massstab * stand.dichte), ruhe(r, f, o, stand), stand, true, 2) },
   { name: '(b) Schnappschuss 3× ohne Teilschatten', bild: (r, f, o, stand) => schnappschuss(figurHolen(r, f, o.haltung, 3 * stand.massstab * stand.dichte), ruhe(r, f, o, stand), stand) },
-  { name: 'bewegt: Teile 6,5× zu groß', bild: (r, f, o, stand) => bewegtesBild(figurHolen(r, f, o.haltung, 6.5 * stand.massstab * stand.dichte), ruhe(r, f, o, stand), stand) },
+  { name: 'bewegt: Stufe „bewegt“', bild: (r, f, o, stand) => bewegtesBild(figurHolen(r, f, o.haltung, figurAufloesung(stand.massstab, stand.dichte, 'bewegt')), ruhe(r, f, o, stand), stand) },
+  { name: 'bewegt: Teile 6,5× (Mip-Stufe)', bild: (r, f, o, stand) => bewegtesBild(figurHolen(r, f, o.haltung, 6.5 * stand.massstab * stand.dichte), ruhe(r, f, o, stand), stand) },
 ];
+/** Figur für feste Bilder des Orts (Teile in der Stufe „bild“), wie die App sie für Raumbilder baut. */
+function bildFigur(r: DrachenRenderer, f: Fall, o: Ort, stand: RaumBild): Papierfigur {
+  return figurHolen(r, f, o.haltung, figurAufloesung(stand.massstab, stand.dichte, 'bild'));
+}
 function ruhe(r: DrachenRenderer, f: Fall, o: Ort, stand: RaumBild): Loesung {
   const fig = figurHolen(r, f, o.haltung, stand.massstab * stand.dichte);
   return loese(fig.glieder, stellung(fig.glieder, o.bewegung, o.t, STANDBILD_MORPHS));
@@ -228,7 +232,7 @@ function augeVergleich(r: DrachenRenderer, f: Fall, o: Ort, stand: RaumBild): vo
   messwerte.push(`AUGE ${o.id}/${f.id}: Bewegung ${text(ruhe(r, f, o, stand))}; ruheStellung ${text(loese(fig.glieder, ruheStellung(fig.glieder)))}`);
 }
 
-/** Zeichenzeit je Bild der bewegten Figur (Flügelschlag) bei Teilen in 1-, 2- und 6,5-facher Zielauflösung, samt Speicher. */
+/** Zeichenzeit je Bild der bewegten Figur (Flügelschlag) bei Teilen in 1-, 2- und 6,5-facher Zielauflösung (gestuft), samt Speicher ohne Mip-Stufen. */
 function zeitJeBild(r: DrachenRenderer, f: Fall, o: Ort, stand: RaumBild): void {
   const teile: string[] = [];
   for (const k of [1, 2, 6.5]) {

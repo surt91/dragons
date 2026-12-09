@@ -11,6 +11,7 @@ export {
   papierfigur, papierfigurSchritte, renderePapierfigur, zeichneFigur, figurBild, figurGrenzen, weltAbbildung, skaliert, SCHATTEN_LEICHT, SCHATTEN_DEUTLICH,
   type Papierfigur, type PapierfigurOptionen, type Teilbild, type Papierschatten, type ZeichenOptionen, type FigurBildOptionen, type KieferBilder,
 } from './papierfigur.ts';
+export { figurAufloesung, type FigurZweck } from './stufen.ts';
 export { posenFigur, standStellung, abtastZeiten, bewegungsGrenzen, STANDBILD_MORPHS, type PosenFigur } from './raum.ts';
 export {
   KAMPF_ZEICHEN, KAMPF_FEINE_ZEICHEN, KAMPF_KOMMANDOS, KAMPF_AUSFUEHRUNGEN, KAMPF_BEWEGUNGEN, BAND_ORTE,

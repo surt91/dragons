@@ -527,13 +527,13 @@ const KOPF_NAHT_SAUM = 0.3;
  */
 function kopfQuer(teil: KopfName, schnitt: KopfSchnitt): (u: number, v: number) => number {
   const { linie, halsHoehe } = schnitt;
-  const meta = TEILE[teil].meta, seiten = TEILE[teil].breite / TEILE[teil].hoehe, flaeche = schnittFlaeche(linie);
+  const meta = TEILE[teil].meta;
   const v0 = linie[0]![1], v1 = Math.max(v0 + 1e-3, linie.at(-1)![1]);
   const kante = unterkante(meta.kontur), streifen = Math.max(1e-3, halsHoehe * KOPF_BAUCH_STREIFEN);
   const saum = Math.max(1e-3, halsHoehe * KOPF_NAHT_SAUM);
-  const rechne = (u: number, v: number): number => {
+  const rechne = (u: number, v: number, abstand: number): number => {
     const quer = klemme((v - v0) / (v1 - v0), 0, 1), ohne = Math.min(KOPF_Q_OHNE_BAUCH, quer);
-    const naht = 1 - glatt01(Math.abs(schnittAbstand(u, v, linie, flaeche, seiten)) / saum);
+    const naht = 1 - glatt01(Math.abs(abstand) / saum);
     const q = ohne + (quer - ohne) * naht;
     return q + (1 - q) * (1 - glatt01((kante(u) - v) / streifen));
   };
@@ -541,17 +541,32 @@ function kopfQuer(teil: KopfName, schnitt: KopfSchnitt): (u: number, v: number) 
 }
 const QUER_TAFELN = new WeakMap<KopfSchnitt, Map<KopfName, Float64Array>>();
 
-/** Wert an einer Ecke des Kopfnetzes (`NETZ_HINTEN`) aus der je Kopf einmal gerechneten Tafel, sonst gerechnet. */
+/**
+ * Wert an einer Ecke des Kopfnetzes (`NETZ_HINTEN`) aus der je Kopf einmal gerechneten Tafel, sonst gerechnet. `rechne`
+ * bekommt den Abstand zur Schnittlinie (`schnittAbstand`) mit; an den Ecken stammt er aus einer gemeinsamen Tafel.
+ */
 function tafelOderRechnen(
-  tafeln: WeakMap<KopfSchnitt, Map<KopfName, Float64Array>>, teil: KopfName, schnitt: KopfSchnitt, rechne: (u: number, v: number) => number,
+  tafeln: WeakMap<KopfSchnitt, Map<KopfName, Float64Array>>, teil: KopfName, schnitt: KopfSchnitt,
+  rechne: (u: number, v: number, abstand: number) => number,
 ): (u: number, v: number) => number {
-  const tafel = netzTafel(tafeln, teil, schnitt, rechne);
+  const abstand = abstandZumSchnitt(teil, schnitt);
+  const abstaende = netzTafel(ABSTANDS_TAFELN, teil, schnitt, abstand);
+  const tafel = netzTafel(tafeln, teil, schnitt, (u, v, k) => rechne(u, v, abstaende[k]!));
   const [nu, nv] = NETZ_HINTEN;
   return (u, v) => {
     const i = u * nu, j = v * nv, ri = Math.round(i), rj = Math.round(j);
-    return Math.abs(i - ri) < 1e-9 && Math.abs(j - rj) < 1e-9 && ri >= 0 && ri <= nu && rj >= 0 && rj <= nv ? tafel[rj * (nu + 1) + ri]! : rechne(u, v);
+    return Math.abs(i - ri) < 1e-9 && Math.abs(j - rj) < 1e-9 && ri >= 0 && ri <= nu && rj >= 0 && rj <= nv ? tafel[rj * (nu + 1) + ri]! : rechne(u, v, abstand(u, v));
   };
 }
+
+/** Vorzeichenbehafteter Abstand zur Schnittlinie im Kopfbild `teil` (innen negativ). */
+function abstandZumSchnitt(teil: KopfName, schnitt: KopfSchnitt): (u: number, v: number) => number {
+  const { linie } = schnitt;
+  const flaeche = schnittFlaeche(linie), seiten = TEILE[teil].breite / TEILE[teil].hoehe;
+  return (u, v) => schnittAbstand(u, v, linie, flaeche, seiten);
+}
+/** Abstände zur Schnittlinie an den Ecken des Kopfnetzes: Querkoordinate und Deckung brauchen beide dieselben. */
+const ABSTANDS_TAFELN = new WeakMap<KopfSchnitt, Map<KopfName, Float64Array>>();
 
 /** Untere Kante (größtes v) des Umrisses `kontur` je Spalte u, als Tafel über `NETZ_HINTEN` Spalten (je Kontur einmal). */
 function unterkante(kontur: readonly UV[]): (u: number) => number {
@@ -583,10 +598,7 @@ const UNTERKANTEN = new WeakMap<readonly UV[], Float64Array>();
  * abgelesenen Linie (`KOPF_SCHNITT`), mit einem schmalen weichen Rand.
  */
 function hinterhauptDeckung(teil: KopfName, schnitt: KopfSchnitt): (u: number, v: number) => number {
-  const { linie } = schnitt;
-  const flaeche = schnittFlaeche(linie);
-  const seiten = TEILE[teil].breite / TEILE[teil].hoehe;
-  const rechne = (u: number, v: number): number => 1 - glatt01(schnittAbstand(u, v, linie, flaeche, seiten) / SCHNITT_WEICH + 0.5);
+  const rechne = (_u: number, _v: number, abstand: number): number => 1 - glatt01(abstand / SCHNITT_WEICH + 0.5);
   return tafelOderRechnen(DECKUNGS_TAFELN, teil, schnitt, rechne);
 }
 
@@ -597,7 +609,8 @@ const DECKUNGS_TAFELN = new WeakMap<KopfSchnitt, Map<KopfName, Float64Array>>();
  * Drachen, und werden darum je Kopf einmal gerechnet (sonst je Drache ~10⁴ Abstände zur Linie).
  */
 function netzTafel(
-  tafeln: WeakMap<KopfSchnitt, Map<KopfName, Float64Array>>, teil: KopfName, schnitt: KopfSchnitt, rechne: (u: number, v: number) => number,
+  tafeln: WeakMap<KopfSchnitt, Map<KopfName, Float64Array>>, teil: KopfName, schnitt: KopfSchnitt,
+  rechne: (u: number, v: number, k: number) => number,
 ): Float64Array {
   let je = tafeln.get(schnitt);
   if (!je) tafeln.set(schnitt, (je = new Map()));
@@ -605,7 +618,7 @@ function netzTafel(
   if (!t) {
     const [nu, nv] = NETZ_HINTEN;
     t = new Float64Array((nu + 1) * (nv + 1));
-    for (let j = 0; j <= nv; j++) for (let i = 0; i <= nu; i++) t[j * (nu + 1) + i] = rechne(i / nu, j / nv);
+    for (let j = 0; j <= nv; j++) for (let i = 0; i <= nu; i++) t[j * (nu + 1) + i] = rechne(i / nu, j / nv, j * (nu + 1) + i);
     je.set(teil, t);
   }
   return t;

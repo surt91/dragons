@@ -45,4 +45,12 @@ describe('Schnitt „Kopf ohne Halsansatz“', () => {
       expect(r.oben + r.unten).toBeGreaterThan(0);
     }
   });
+
+  // Was unter Kiefer und Schnauze vor der Kehle hängt (Bartfaden des Himmelsdrachen), gehört wie im Standbild zum Kopf:
+  // Die Linie endet an der Kehle, nicht erst unter der Schnauze. (Nicht für den Schädel: Er hat keine Anhänge.)
+  it.each(KOPF_NAMEN)('%s: Unter dem Kiefer vor der Kehle bleibt alles bis zum unteren Bildrand', (name) => {
+    const m = TEILE[name].meta, s = KOPF_SCHNITT[name];
+    const u = Math.min(m.nase, m.kehle[0] + 0.22);
+    for (let v = m.kehle[1]; v <= 1; v += 0.05) expect(abstand(name, s, u, v)).toBeLessThan(0);
+  });
 });

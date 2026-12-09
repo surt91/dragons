@@ -87,11 +87,13 @@ export const KOPF_SCHNITT = {
     halsHoehe: 0.68,
     gilt: 'hals-von-hinten',
   },
-  // Unter der Mähne; die Haarsträhnen über dem Schnitt bleiben, die gemalte Bartsträhne unter dem Kinn fällt weg. Der
-  // Hals kommt in der Mitte der Mähne an (Schädel v ≈ 0,27–0,55), sonst steht er oben als Keil über der Mähne heraus;
-  // er läuft nur knapp unter die Mähne, sonst ragt sein Ende bei steil kommendem Hals (liegend) über den Kopf.
+  // Unter der Mähne; die Haarsträhnen über dem Schnitt bleiben. Die Linie endet an der Kehle (u = 0,37, vor dem gemalten
+  // Hals, der unten bis u ≈ 0,35 reicht): Rechts davon bleibt alles, auch der lange Bartfaden, der von der Oberlippe unter
+  // dem Kiefer nach hinten hängt (u ≈ 0,49–0,92, v bis 0,84) – er gehört wie im Standbild zum Kopf. Der Hals kommt in der
+  // Mitte der Mähne an (Schädel v ≈ 0,27–0,55), sonst steht er oben als Keil über der Mähne heraus; er läuft nur knapp
+  // unter die Mähne, sonst ragt sein Ende bei steil kommendem Hals (liegend) über den Kopf.
   'kopf-himmel': {
-    linie: [[0, 0.4], [0.1, 0.42], [0.2, 0.45], [0.28, 0.5], [0.33, 0.56], [0.36, 0.6], [1, 0.6]],
+    linie: [[0, 0.4], [0.1, 0.42], [0.2, 0.45], [0.28, 0.5], [0.33, 0.56], [0.36, 0.6], [0.37, 0.6]],
     anker: [0.21, 0.4],
     halsBis: 0.32,
     halsHoehe: 0.3,

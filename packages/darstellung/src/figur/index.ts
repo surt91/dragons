@@ -4,6 +4,7 @@ export {
   type Gliederfigur, type Figurhaltung, type Glied, type Gruppe, type Form, type BeinGlieder, type FluegelGlieder, type GliederOptionen,
   type KieferGlieder, type KopfSchicht,
 } from './gliederung.ts';
+export { weich } from './bewegung-hilfen.ts';
 export { ruheStellung, mische, loese, kieferMaximum, type Stellung, type Loesung, type LoeseOptionen } from './stellung.ts';
 export { flammenUmrisse } from './flamme.ts';
 export { stellung, haltungVon, flugZyklus, gangWeite, GANGDAUER, GAEHN_ABSTAND, BEWEGUNGEN, ALLE_MORPHS, SCHLAGDAUER, WELLENDAUER, type Bewegung, type Morphs } from './bewegung.ts';

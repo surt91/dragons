@@ -8,7 +8,7 @@
  * `kampfPaar` sagt: Der Odem des kürzeren reicht hinüber, jeder Vorstoß bis an den Gegner.
  */
 import type { Aussehen, FeinesZeichen, Kommando, Zeichen } from '@drachen/kern';
-import { BAND_FALL, type BandSeite, KAMPF_ZEICHEN, type KampfBewegung, kampfMasse, kampfPaar, kampfStellung, mische } from '@drachen/darstellung';
+import { BAND_FALL, type BandSeite, KAMPF_ZEICHEN, type KampfBewegung, kampfMasse, kampfPaar, kampfStellung, mische, weich } from '@drachen/darstellung';
 import { type SpielFigur, type Teilesatz, drachenSpielFigur } from '../../lib/drachenbilder.ts';
 import type { KampfGegner } from './gegner.ts';
 import { BAND_REIHENFOLGE, type Band } from './texte.ts';
@@ -101,7 +101,7 @@ function alsKampffigur(sf: SpielFigur, m: number, weite: number): Kampffigur {
     maul: [maul[0] * m, -maul[1] * m],
     zeichne(ctx, w, t, haengen, seite, abriss) {
       let p = kampfStellung(f, bewegungFuer(w), t, { weite, fein: w.art === 'ansage' ? w.fein : null });
-      if (w.art !== 'ansage' && w.art !== 'bereit' && t < UEBERGANG) p = mische(kampfStellung(f, 'kampfstand', t), p, t / UEBERGANG);
+      if (w.art !== 'ansage' && w.art !== 'bereit' && t < UEBERGANG) p = mische(kampfStellung(f, 'kampfstand', t), p, weich(t / UEBERGANG));
       p.band = bandZustand(haengen, abriss);
       ctx.save();
       ctx.scale(s, s);

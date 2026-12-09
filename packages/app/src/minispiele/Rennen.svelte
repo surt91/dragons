@@ -15,7 +15,7 @@
   import RennSpiel, { type FeldGegnerStart } from './rennen/RennSpiel.svelte';
   import DrachenBild from '../lib/komponenten/DrachenBild.svelte';
   import Info from '../lib/komponenten/Info.svelte';
-  import { GANGDAUER, type Stellung, flugZyklus, mische } from '@drachen/darstellung';
+  import { GANGDAUER, flugZyklus, mische, weich } from '@drachen/darstellung';
   import { type SpielFigur, drachenSpielFigur, drachenSprite } from '../lib/drachenbilder.ts';
   import { formatProzent, formatSekunden, stufe } from '../lib/format.ts';
   import { type MinispielProps, type ProbenZiel, assistenzErgebnis, wert } from './typen.ts';
@@ -102,7 +102,6 @@
     const g = sf.figur.glieder;
     const fluegel = g.schlagRuhe !== null, zyklus = flugZyklus(g);
     let uhr = FLUG_UHR_START, gleitet = false, wechsel = -Infinity;
-    let alt: Stellung | null = null, letzte: Stellung | null = null;
     return {
       bild: sf.bild.canvas,
       breite: sf.bild.breite,
@@ -114,14 +113,15 @@
           uhr = flugUhrStellen(uhr, flug.phase);
           const neu = fluegel && flug.gleiten;
           if (neu !== gleitet) {
+            // Kehrt der Wechsel mitten in der Blende um, läuft sie von der erreichten Mischung zurück (weich ist symmetrisch).
+            const bisher = (zeit - wechsel) / BLENDE;
             gleitet = neu;
-            wechsel = zeit;
-            alt = letzte;
+            wechsel = bisher >= 0 && bisher < 1 ? zeit - (1 - bisher) * BLENDE : zeit;
           }
-          let p = gleitet ? sf.stellung('gleiten', zeit) : sf.stellung('fliegen', flugZeit(uhr, zyklus));
+          // Beide Bewegungen laufen während der Blende weiter, keine wird auf einem Standbild eingefroren.
+          const inBewegung = (g: boolean) => (g ? sf.stellung('gleiten', zeit) : sf.stellung('fliegen', flugZeit(uhr, zyklus)));
           const u = (zeit - wechsel) / BLENDE;
-          if (alt && u >= 0 && u < 1) p = mische(alt, p, u * u * (3 - 2 * u));
-          letzte = p;
+          const p = u >= 0 && u < 1 ? mische(inBewegung(!gleitet), inBewegung(gleitet), weich(u)) : inBewegung(gleitet);
           sf.zeichne(ctx, p);
         },
       },

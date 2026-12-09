@@ -6,7 +6,7 @@ Quelle: externes Code- und Konzept-Review nach E1–E5 ([Review](vorschlaege/rev
 
 - [x] **F1 · Saum und Alpha im Shader** (Review 1). Teilbilder vormultipliziert hochladen, im Shader ent-multiplizieren; Alpha-Schwelle mit `fwidth` aufweiten. Beleg: kleine Bilder (Medaillon, Rennen) ohne dunklen Saum, feine Striche (Barthaare, Hornspitzen) erhalten.
 - [x] **F2 · Leibhaut-Geometrie** (Review 2). Überlappung nur an gemeinsamen Scheibenkanten, Scheibenzahl an Gelenkzahl koppeln, Diagonalknicke bei starker Krümmung beheben, doppelte `hautInStellung` zusammenlegen. Beleg: Lupe an Lindwurm/Himmelsdrache, Prüfbogen `demo/haut.html`; Rennen weiter 60 Bilder/s.
-- [ ] **F3 · Kopf-Hals-Naht** (Review 5). Rückenkamm bis an den Kopf, Kehlfarbe und Schillern am geschnittenen Kopf ohne Sprung, `lamHinten`-Fehler, Kamm über die Hautabbildung.
+- [x] **F3 · Kopf-Hals-Naht** (Review 5). Rückenkamm bis an den Kopf, Kehlfarbe und Schillern am geschnittenen Kopf ohne Sprung, `lamHinten`-Fehler, Kamm über die Hautabbildung.
 - [ ] **F4 · Einzelfehler** (Review, Priorität 3, sechs Punkte). Feldgegner-Skala im Rennen, Subpixel-Raster der Raumbewegung, `kopfMitKiefer`-Zwischenleinwände, Gleitflug-Takt, weicher Übergang im Kampf, Gleiten↔Fliegen im Rennen.
 - [ ] **F5 · Flügelansatz** (Review 6). Hinterer Membranpunkt bleibt am Rumpf in Flug, Liegen und Kampf; `fluegelTief` trennt innen/Hand.
 - [ ] **F6 · Liegepose** (Review 7). Knöchel am Boden, waagrechte Sohlen, Halsbeugung ohne Kinnknick, Schlangen leicht eingerollt, Wyvern-Rumpf geneigt, Innenkante der Beinhaut.

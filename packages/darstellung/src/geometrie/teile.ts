@@ -20,7 +20,10 @@ export const KOPF_UMRISS: readonly (readonly [number, number])[] = [
   [1.0, -0.1], [0.9, -0.15], [0.92, -0.24], [0.74, -0.38], [0.38, -0.48], [0.05, -0.44], [-0.16, -0.22],
 ];
 
-/** Rückenkamm (Stacheln, Platten, Mähne) entlang der Körperröhre. */
+/**
+ * Rückenkamm (Stacheln, Platten, Mähne) entlang der Körperröhre bis ans Halsende. Was unter dem Kopf läge, lässt der
+ * Zeichenplan weg (`kammVorKopf` in `plan.ts`), denn erst dort ist bekannt, wo der gemalte Kopf sitzt.
+ */
 export function rueckenBauen(
   a: Aussehen, koerper: Roehre, st: number, schwebt: boolean, iKopf: number, proSeg: number, nT: number,
 ): { ruecken: RueckenElement[]; punkte: Punkt[] } {
@@ -34,7 +37,7 @@ export function rueckenBauen(
   const kn = (i: number): Punkt => koerper.norm[Math.max(0, Math.min(N - 1, i))]!;
   const kt = (i: number): Punkt => koerper.tang[Math.max(0, Math.min(N - 1, i))]!;
 
-  const iR0 = Math.round(nT * 0.32 * proSeg), iR1 = iKopf - Math.round(proSeg * 0.8);
+  const iR0 = Math.round(nT * 0.32 * proSeg), iR1 = iKopf + 1;
   const schrittFaktor = a.rueckenTyp === 'maehne' ? 0.7 : a.rueckenTyp === 'platten' ? 1.5 : 1.05;
   const schritt = Math.max(5 * st, a.rueckenGroesse * schrittFaktor);
   let abstandAkk = 0;

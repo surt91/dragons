@@ -113,6 +113,8 @@ export interface PlanTeileKontext {
   koerperBogen: readonly number[];
   /** Je Stützstelle der Faktor, um den der Hals vor dem gemalten Kopf dünner gezeichnet wird als die Geometrie (1 = nicht). */
   halsVerjuengt: readonly number[];
+  /** Ob ein Kammelement mit diesem Fuß (Stützstelle `index`) frei vor dem Kopf steht; sonst wird es nicht gezeichnet. */
+  kammFrei: (basis: Punkt, index: number) => boolean;
   neu: (name: string, netz: Netz, material: Material, schatten?: boolean) => void;
 }
 
@@ -491,13 +493,18 @@ export function rueckenZeichnen(k: PlanTeileKontext): void {
     const m = geo.koerper.mitte[r.index]!;
     return { ...r, basis: plus(m, mal(minus(r.basis, m), f)), h: r.h * f };
   });
+  // Elemente unter dem Kopf fallen weg; die Nummern bleiben, die Gliederfigur liest sie aus dem Namen
+  const frei = ruecken.map((r, j) => k.kammFrei(r.basis, r.index) && k.kammFrei(geo.ruecken[j]!.basis, r.index));
   switch (geo.rueckenTyp) {
     case 'stacheln':
-      ruecken.forEach((r, j) => stachelZeichnen(k, `stachel${j}`, minus(r.basis, mal(r.n, 3 * st)), r.n, r.h * 1.5, farben.stachelR));
+      ruecken.forEach((r, j) => {
+        if (frei[j]) stachelZeichnen(k, `stachel${j}`, minus(r.basis, mal(r.n, 3 * st)), r.n, r.h * 1.5, farben.stachelR);
+      });
       break;
     case 'platten': {
       const info = TEILE.platte;
       ruecken.forEach((r, j) => {
+        if (!frei[j]) return;
         const hoeheW = r.h * 1.7;
         const basis = minus(r.basis, mal(r.n, 2.5 * st));
         neu(`platte${j}`, sprite(basis, { ex: r.t, ey: r.n }, hoeheW * (info.breite / info.hoehe), hoeheW, info.meta.basis, 3), {
@@ -510,6 +517,7 @@ export function rueckenZeichnen(k: PlanTeileKontext): void {
       // Mähne: gemalte Locken, die vom Rücken nach hinten wehen (hinten zuerst, vordere liegen oben)
       const m = TEILE.maehne.meta;
       ruecken.forEach((r, j) => {
+        if (!frei[j]) return;
         const wurzel = minus(r.basis, mal(r.n, 2.5 * st));
         const lang = r.h * (2.1 + 0.25 * ((j * 5) % 3));
         const ende = plus(wurzel, plus(mal(r.t, -lang), mal(r.n, lang * 0.32)));

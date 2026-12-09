@@ -17,7 +17,7 @@ import { alleFluegel, bauen } from '../geometrie/bauen.ts';
 import { fluegelName } from '../geometrie/fluegel.ts';
 import type { BauOptionen } from '../geometrie/haltung.ts';
 import { bogenlaengen, punktBeiLaenge, type Roehre } from '../geometrie/kurven.ts';
-import type { Bodenkontakt, Geometrie, Rechteck } from '../geometrie/typen.ts';
+import type { Bodenkontakt, Geometrie, Rechteck, RueckenElement } from '../geometrie/typen.ts';
 import { type Punkt, drehe, laenge, lerp, mal, minus, normiert, plus, senkrecht, skalar } from '../geometrie/vektor.ts';
 import { type KopfMeta, type KopfName, TEILE, type TeilName, type UV } from '../teile/manifest.ts';
 import { KOPF_SCHNITT, type KopfSchnitt, SCHNITT_WEICH, SKELETT_KOPF_SCHNITT, halsRaum, schnittAbstand, schnittFlaeche, wirksamerAnsatz } from '../teile/kopf-schnitt.ts';
@@ -300,6 +300,7 @@ function planAus(a: Aussehen, posenGeo: Geometrie, kieferWinkel?: number, skelet
 
   const kontext: PlanTeileKontext = {
     a, geo, st, skelett, farben, schuppenG, zeileGlied, kachelGlied, koerperRO, koerperRU, koerperBogen, halsVerjuengt, neu,
+    kammFrei: kammVorKopf(kopf.kontur, halsGelenk?.index ?? K.mitte.length - 1),
   };
 
   // --- 1. ferne Seite
@@ -372,7 +373,7 @@ function planAus(a: Aussehen, posenGeo: Geometrie, kieferWinkel?: number, skelet
     });
   }
   const kopfMaterial: Material = {
-    textur: kopf.teil, haut: farben.haut, bauch: farben.bauchR, bauchAb: 0.7, ...farben.muster, muster: farben.musterStaerke * 0.5,
+    textur: kopf.teil, haut: farben.haut, bauch: farben.bauchR, bauchAb: KOPF_BAUCH_AB, ...farben.muster, muster: farben.musterStaerke * 0.5,
     schillern: farben.schillern,
     ...(skelett ? { skelett: true } : {}),
     auge: skelett
@@ -506,12 +507,76 @@ interface KopfMasse {
 
 /** Gitter des Kopfes (Spalten, Zeilen), wenn er am Hinterhaupt abgeschnitten wird: fein genug für eine schmale Schnittkante. */
 const NETZ_HINTEN = [120, 80] as const;
+/** Bauchlasur des Kopfes ab dieser Querkoordinate (Material des Kopfes). */
+const KOPF_BAUCH_AB = 0.7;
+/** Höchste Querkoordinate des Kopfes außerhalb der Kehle: knapp unter der Bauchlasur (`KOPF_BAUCH_AB` − Übergang). */
+const KOPF_Q_OHNE_BAUCH = 0.6;
+
+/** Dicke des Bauchstreifens unter Kinn und Kehle in Halshöhen (`KopfSchnitt.halsHoehe`), wie der Bauch am Hals. */
+const KOPF_BAUCH_STREIFEN = 0.35;
+
+/** Breite (in Halshöhen) des Saums an der Schnittlinie, in dem der Kopf die Querkoordinate des Halses übernimmt. */
+const KOPF_NAHT_SAUM = 0.3;
+
 /**
- * Querkoordinate des ganzen Kopfes, wenn der Hals von hinten kommt (dort ist er kein Stück der Halsröhre). Sie setzt die
- * Phase des Schillerns: Mit 0 (Rücken) schillerte der Kopf flieder, während die Halsflanke daneben himmelblau schillert.
- * Unter `bauchAb` des Kopfes, damit er keine Bauchlasur bekommt.
+ * Querkoordinate des Kopfes, wenn der Hals von hinten kommt (dort ist er kein Stück der Halsröhre). An der Naht läuft sie
+ * wie am Hals vom Nacken (0, oberes Ende der Schnittlinie) zur Kehle (1, unteres Ende): Phase des Schillerns und
+ * Bauchlasur gehen dort stetig weiter. Weiter weg bleibt der Kopf unter der Bauchlasur (`KOPF_Q_OHNE_BAUCH`) bis auf
+ * einen Streifen entlang der Unterkante (Kinn), der zum Rand hin auf 1 geht. Hängt nur vom Kopfbild und seinem Schnitt
+ * ab und wird darum an den Ecken des Kopfnetzes je Kopf einmal gerechnet (wie `deckungsTafel`).
  */
-const KOPF_Q_HINTEN = 0.15;
+function kopfQuer(teil: KopfName, schnitt: KopfSchnitt): (u: number, v: number) => number {
+  const { linie, halsHoehe } = schnitt;
+  const meta = TEILE[teil].meta, seiten = TEILE[teil].breite / TEILE[teil].hoehe, flaeche = schnittFlaeche(linie);
+  const v0 = linie[0]![1], v1 = Math.max(v0 + 1e-3, linie.at(-1)![1]);
+  const kante = unterkante(meta.kontur), streifen = Math.max(1e-3, halsHoehe * KOPF_BAUCH_STREIFEN);
+  const saum = Math.max(1e-3, halsHoehe * KOPF_NAHT_SAUM);
+  const rechne = (u: number, v: number): number => {
+    const quer = klemme((v - v0) / (v1 - v0), 0, 1), ohne = Math.min(KOPF_Q_OHNE_BAUCH, quer);
+    const naht = 1 - glatt01(Math.abs(schnittAbstand(u, v, linie, flaeche, seiten)) / saum);
+    const q = ohne + (quer - ohne) * naht;
+    return q + (1 - q) * (1 - glatt01((kante(u) - v) / streifen));
+  };
+  return tafelOderRechnen(QUER_TAFELN, teil, schnitt, rechne);
+}
+const QUER_TAFELN = new WeakMap<KopfSchnitt, Map<KopfName, Float64Array>>();
+
+/** Wert an einer Ecke des Kopfnetzes (`NETZ_HINTEN`) aus der je Kopf einmal gerechneten Tafel, sonst gerechnet. */
+function tafelOderRechnen(
+  tafeln: WeakMap<KopfSchnitt, Map<KopfName, Float64Array>>, teil: KopfName, schnitt: KopfSchnitt, rechne: (u: number, v: number) => number,
+): (u: number, v: number) => number {
+  const tafel = netzTafel(tafeln, teil, schnitt, rechne);
+  const [nu, nv] = NETZ_HINTEN;
+  return (u, v) => {
+    const i = u * nu, j = v * nv, ri = Math.round(i), rj = Math.round(j);
+    return Math.abs(i - ri) < 1e-9 && Math.abs(j - rj) < 1e-9 && ri >= 0 && ri <= nu && rj >= 0 && rj <= nv ? tafel[rj * (nu + 1) + ri]! : rechne(u, v);
+  };
+}
+
+/** Untere Kante (größtes v) des Umrisses `kontur` je Spalte u, als Tafel über `NETZ_HINTEN` Spalten (je Kontur einmal). */
+function unterkante(kontur: readonly UV[]): (u: number) => number {
+  let t = UNTERKANTEN.get(kontur);
+  if (!t) {
+    const nu = NETZ_HINTEN[0];
+    t = new Float64Array(nu + 1);
+    for (let i = 0; i <= nu; i++) {
+      const u = i / nu;
+      let v = -Infinity;
+      for (let a = 0, b = kontur.length - 1; a < kontur.length; b = a++) {
+        const [ua, va] = kontur[a]!, [ub, vb] = kontur[b]!;
+        if ((ua <= u) !== (ub <= u)) v = Math.max(v, va + ((vb - va) * (u - ua)) / (ub - ua));
+      }
+      t[i] = Number.isFinite(v) ? v : 2; // Spalte neben dem Umriss: keine Kante, kein Streifen
+    }
+    UNTERKANTEN.set(kontur, t);
+  }
+  const tafel = t;
+  return (u) => {
+    const x = klemme(u, 0, 1) * (tafel.length - 1), i = Math.min(tafel.length - 2, Math.floor(x));
+    return tafel[i]! + (tafel[i + 1]! - tafel[i]!) * (x - i);
+  };
+}
+const UNTERKANTEN = new WeakMap<readonly UV[], Float64Array>();
 
 /**
  * Deckung des gemalten Kopfes, wenn der Hals von hinten kommt: Kopf ohne Halsansatz, abgeschnitten an der am Bild
@@ -522,23 +587,20 @@ function hinterhauptDeckung(teil: KopfName, schnitt: KopfSchnitt): (u: number, v
   const flaeche = schnittFlaeche(linie);
   const seiten = TEILE[teil].breite / TEILE[teil].hoehe;
   const rechne = (u: number, v: number): number => 1 - glatt01(schnittAbstand(u, v, linie, flaeche, seiten) / SCHNITT_WEICH + 0.5);
-  const tafel = deckungsTafel(teil, schnitt, rechne);
-  const [nu, nv] = NETZ_HINTEN;
-  return (u, v) => {
-    const i = u * nu, j = v * nv, ri = Math.round(i), rj = Math.round(j);
-    return Math.abs(i - ri) < 1e-9 && Math.abs(j - rj) < 1e-9 && ri >= 0 && ri <= nu && rj >= 0 && rj <= nv ? tafel[rj * (nu + 1) + ri]! : rechne(u, v);
-  };
+  return tafelOderRechnen(DECKUNGS_TAFELN, teil, schnitt, rechne);
 }
 
 const DECKUNGS_TAFELN = new WeakMap<KopfSchnitt, Map<KopfName, Float64Array>>();
 
 /**
- * Deckung des Hinterhauptschnitts an den Ecken des Kopfnetzes (`NETZ_HINTEN`): Sie hängt nur vom Kopfbild und seinem
- * Schnitt ab, nicht vom Drachen, und wird darum je Kopf einmal gerechnet (sonst je Drache ~10⁴ Abstände zur Linie).
+ * Werte an den Ecken des Kopfnetzes (`NETZ_HINTEN`): Sie hängen nur vom Kopfbild und seinem Schnitt ab, nicht vom
+ * Drachen, und werden darum je Kopf einmal gerechnet (sonst je Drache ~10⁴ Abstände zur Linie).
  */
-function deckungsTafel(teil: KopfName, schnitt: KopfSchnitt, rechne: (u: number, v: number) => number): Float64Array {
-  let je = DECKUNGS_TAFELN.get(schnitt);
-  if (!je) DECKUNGS_TAFELN.set(schnitt, (je = new Map()));
+function netzTafel(
+  tafeln: WeakMap<KopfSchnitt, Map<KopfName, Float64Array>>, teil: KopfName, schnitt: KopfSchnitt, rechne: (u: number, v: number) => number,
+): Float64Array {
+  let je = tafeln.get(schnitt);
+  if (!je) tafeln.set(schnitt, (je = new Map()));
   let t = je.get(teil);
   if (!t) {
     const [nu, nv] = NETZ_HINTEN;
@@ -590,7 +652,9 @@ function kopfMasse(a: Aussehen, skelett: boolean): KopfMasse {
  */
 export function geschnittenerKopf(a: Aussehen, geo: Geometrie, skelett = false): Geometrie {
   const km = kopfMasse(a, skelett);
-  if (wirksamerAnsatz(geo.kopf.ansatz, km.schnitt) === 'hinten') return { ...geo, kopf: { ...geo.kopf, ansatz: 'hinten' } };
+  if (wirksamerAnsatz(geo.kopf.ansatz, km.schnitt) === 'hinten') {
+    return { ...geo, ruecken: kammBisKopf(geo.ruecken, geo.koerper, geo.index.schulter, hinterGelenk(km)), kopf: { ...geo.kopf, ansatz: 'hinten' } };
+  }
   const r = koerperRadien(geo, km, geo.statur);
   const anker = kopfAbbildung(a, geo, km, r.koerperRO, r.koerperRU).welt(km.schnitt.anker);
   const neu = halsZumKopf(geo.koerper, geo.index.schulter, anker, drehe([1, 0], kopfDrehwinkel(a, geo)), km.lamJ + km.stumpf, halsHinterGelenk(km));
@@ -604,7 +668,69 @@ export function geschnittenerKopf(a: Aussehen, geo: Geometrie, skelett = false):
     const ort = (p: Punkt): Punkt => plus(mn, dreh(minus(p, mo)));
     return { ...e, basis: ort(e.basis), n: dreh(e.n), t: dreh(e.t), umriss: e.umriss.map(ort) };
   });
-  return { ...geo, koerper: neu, ruecken, kopf: { ...geo.kopf, ansatz: 'hinten', anker } };
+  return { ...geo, koerper: neu, ruecken: kammBisKopf(ruecken, neu, geo.index.schulter, hinterGelenk(km)), kopf: { ...geo.kopf, ansatz: 'hinten', anker } };
+}
+
+/**
+ * Wie weit (Welt, längs des Halses vom Ende) der Hinterkopf reicht: Gelenk (`halsHinterGelenk`) plus das Stück des
+ * sichtbaren Kopfes hinter dem Anker auf Höhe des Nackens.
+ */
+function hinterGelenk(km: KopfMasse): number {
+  const { anker, halsHoehe } = km.schnitt;
+  const deckung = hinterhauptDeckung(km.teil, km.schnitt);
+  let uMin = anker[0];
+  for (const [u, v] of km.meta.kontur) {
+    if (v >= anker[1] - halsHoehe && v <= anker[1] + halsHoehe / 2 && deckung(u, v) > 0.5) uMin = Math.min(uMin, u);
+  }
+  return halsHinterGelenk(km) + (anker[0] - uMin) * km.k;
+}
+
+/**
+ * Rückenkamm bis an den Hinterkopf (`bisEnde` vor dem Halsende, Welt): Die Elemente am Hals (ab Stützstelle `ab`) rücken gleichmäßig gestreckt
+ * so weit zum Kopf, dass das vorderste mit seiner halben Breite davor steht; was dann noch darunter läge, fällt weg.
+ * Ohne das blieb zwischen Kamm und Kopf bis zu ein Abstand der Elemente kahl.
+ */
+export function kammBisKopf(ruecken: readonly RueckenElement[], K: Roehre, ab: number, bisEnde: number): RueckenElement[] {
+  const erstes = ruecken.find((e) => e.index >= ab), letztes = ruecken.at(-1);
+  if (!erstes || !letztes) return [...ruecken];
+  const bogen = bogenlaengen(K.mitte), gesamt = bogen.at(-1) ?? 0;
+  let ziel = K.mitte.length - 1;
+  while (ziel > erstes.index && gesamt - bogen[ziel]! < bisEnde + letztes.breite * 0.5) ziel--;
+  const i0 = erstes.index, i1 = letztes.index;
+  if (i1 <= i0 || ziel <= i0) return [...ruecken];
+  const f = (ziel - i0) / (i1 - i0);
+  return ruecken
+    .map((e) => (e.index < i0 ? e : kammElementNach(e, K, Math.round(i0 + (e.index - i0) * f))))
+    .filter((e) => e.index <= ziel);
+}
+
+/** Kammelement an die Stützstelle `j` versetzt: gleiche Lage zur Mittellinie (gedreht mit der Tangente). */
+function kammElementNach(e: RueckenElement, K: Roehre, j: number): RueckenElement {
+  const i = e.index;
+  if (i === j) return e;
+  const mo = K.mitte[i]!, mn = K.mitte[j]!, to = K.tang[i]!, no = K.norm[i]!, tn = K.tang[j]!, nn = K.norm[j]!;
+  const dreh = (v: Punkt): Punkt => plus(mal(tn, skalar(v, to)), mal(nn, skalar(v, no)));
+  const ort = (p: Punkt): Punkt => plus(mn, dreh(minus(p, mo)));
+  return { ...e, index: j, basis: ort(e.basis), n: dreh(e.n), t: dreh(e.t), umriss: e.umriss.map(ort) };
+}
+
+/**
+ * Ob ein Kammelement frei vor dem Kopf steht: Sein Fuß liegt höchstens am Kopfgelenk (Stützstelle `bisIndex`; dahinter
+ * läuft der Hals unter den Kopf) und außerhalb des sichtbaren Kopfumrisses `kontur` (Welt). So reicht der Kamm bis an den
+ * Hinterkopf, und nichts wächst aus dem Kopf heraus.
+ */
+export function kammVorKopf(kontur: readonly Punkt[], bisIndex: number): (basis: Punkt, index: number) => boolean {
+  return (basis, index) => index <= bisIndex && !imPolygon(basis, kontur);
+}
+
+/** Punkt im (geschlossenen) Polygon, gerade-ungerade-Regel. */
+function imPolygon(p: Punkt, poly: readonly Punkt[]): boolean {
+  let drin = false;
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+    const [xi, yi] = poly[i]!, [xj, yj] = poly[j]!;
+    if (yi > p[1] !== yj > p[1] && p[0] < ((xj - xi) * (p[1] - yi)) / (yj - yi) + xi) drin = !drin;
+  }
+  return drin;
 }
 
 /** Drehwinkel des gemalten Kopfes (Grad): Gen-Kopfwinkel und Drehung der Pose. */
@@ -693,6 +819,7 @@ function kopfAbbildung(
   const welt = (uv: UV): Punkt => starr(uv[0], uv[1]);
 
   const kehleU = meta.kehle[0];
+  const kopfQ = vonHinten ? kopfQuer(teil, km.schnitt) : null;
   const deckung = vonHinten ? hinterhauptDeckung(teil, km.schnitt) : stumpfDeckung(meta, halsZeile);
   const gewicht = (u: number, v: number): number => {
     const sigma = (v - vK) / (1 - vK);
@@ -721,11 +848,11 @@ function kopfAbbildung(
       const g = gewicht(u, v);
       const b = gebogen(u, v);
       const d = minus(p, J.p);
-      const muStarr: Punkt = [gesamtLaenge - lamJ + skalar(d, vorwaerts), skalar(d, J.n) * 1.5];
+      const muStarr: Punkt = [gesamtLaenge - (vonHinten ? lamHinten : lamJ) + skalar(d, vorwaerts), skalar(d, J.n) * 1.5];
       const muStumpf: Punkt = [gesamtLaenge - b.lam, -b.lat * 2 * 1.5 * halsBei(b.lam).hw];
       const mu = lerp(muStarr, muStumpf, g);
       const kehle = glatt01((v - (meta.kehle[1] - 0.06)) / 0.12) * (1 - glatt01((u - kehleU) / 0.06));
-      const q = vonHinten ? KOPF_Q_HINTEN : klemme(b.lat + 0.5, 0, 1) * kehle;
+      const q = kopfQ ? kopfQ(u, v) : klemme(b.lat + 0.5, 0, 1) * kehle;
       return { q, s: u, mu, al: deckung(u, v) };
     },
   );

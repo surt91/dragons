@@ -28,6 +28,8 @@ export const GAEHN_ABSTAND = 40;
 /** Dauer einer Schleife von Gähnen und Feuerspucken (Sekunden). */
 export const GAEHNEN_DAUER = 6, FEUER_DAUER = 6;
 
+/** Dauer einer Gleitwelle (Flügel gehalten, Rumpf, Schwanz und Spitze wiegen langsam), Sekunden. */
+export const GLEITDAUER = 4.4;
 /** Bewegungen mit Dauer einer Schleife (Sekunden) und der Figur, die sie brauchen (Stand- oder Flugfigur). */
 export const BEWEGUNGEN: { id: Bewegung; name: string; dauer: number; haltung: Figurhaltung }[] = [
   { id: 'ruhe', name: 'Ruhe', dauer: 5.6, haltung: 'stehend' },
@@ -42,7 +44,7 @@ export const BEWEGUNGEN: { id: Bewegung; name: string; dauer: number; haltung: F
   { id: 'schlummern', name: 'Liegen und schlafen', dauer: 5.2, haltung: 'stehend' },
   { id: 'abfolge', name: 'Abfolge mit Übergängen', dauer: 33, haltung: 'stehend' },
   { id: 'fliegen', name: 'Fliegen', dauer: 4.4, haltung: 'fliegend' },
-  { id: 'gleiten', name: 'Gleiten', dauer: 4.4, haltung: 'fliegend' },
+  { id: 'gleiten', name: 'Gleiten', dauer: GLEITDAUER, haltung: 'fliegend' },
   { id: 'still', name: 'Standbild', dauer: 1, haltung: 'stehend' },
   // Kampf (kampf.ts): Ansagen werden gehalten, Ausführungen kehren in die Grundstellung zurück
   ...KAMPF_BEWEGUNGEN.map((id) => ({ id, name: `Kampf: ${KAMPF_BEWEGUNG[id].name}`, dauer: KAMPF_BEWEGUNG[id].schleife, haltung: 'stehend' as const })),
@@ -393,9 +395,10 @@ export const flugZyklus = (f: Gliederfigur): number => (f.schlagRuhe !== null ? 
  */
 function fliegen(f: Gliederfigur, t: number, m: Morphs, gleitend = false): Stellung {
   const p = ruheStellung(f), st = f.geo.statur, ab = halsAb(f);
-  const ph = t / SCHLAGDAUER, a = (TAU * t) / 4.4;
-  const spannweite = f.geo.fluegel?.nah.spannweite ?? 0;
   const hatFluegel = f.schlagRuhe !== null;
+  // Im Gleiten gibt es keinen Schlag: Schwanz, Spitze und Atem folgen der langsamen Gleitwelle statt dem Schlagtakt.
+  const ph = t / (hatFluegel && gleitend ? GLEITDAUER : SCHLAGDAUER), a = (TAU * t) / GLEITDAUER;
+  const spannweite = f.geo.fluegel?.nah.spannweite ?? 0;
   let wippen = 0, schwung = 1;
   if (hatFluegel && gleitend) {
     p.schlag = GLEIT_HEBUNG + f.aussehen.fluegelHebung * 0.3 + 5 * Math.sin(a);

@@ -9,6 +9,7 @@ import { KAMPF_BEWEGUNG, kampfStellung } from '../src/figur/kampf.ts';
 import { KAMPF_BEWEGUNGEN } from '../src/figur/kampf-namen.ts';
 import { gemischt } from '../src/figur/haut.ts';
 import { halsSenkung } from '../src/figur/bewegung-hilfen.ts';
+import { GLEITDAUER } from '../src/figur/bewegung.ts';
 import { alleZahlen, ersteUnendliche } from './hilfen.ts';
 
 const ARTEN = Object.keys(REFERENZ_AUSSEHEN) as ArtId[];
@@ -412,6 +413,19 @@ describe('Flugfigur', () => {
     expect(hoehe(0)).toBeGreaterThan(0);
     expect(Math.min(...werte)).toBeLessThan(-0.3 * hoehe(0));
     expect(hoehe(0.88)).toBeCloseTo(hoehe(0), 4);
+  });
+
+  it('im Gleiten wiegen Spitze und Schwanz im Takt der Gleitwelle, nicht des Flügelschlags', () => {
+    const f = flug('glutdrache');
+    const wenden = (werte: number[]): number => werte.slice(2).filter((w, i) => Math.sign(w - werte[i + 1]!) !== Math.sign(werte[i + 1]! - werte[i]!)).length;
+    const zeiten = Array.from({ length: 200 }, (_, i) => (i / 200) * GLEITDAUER);
+    const spitze = zeiten.map((t) => stellung(f, 'gleiten', t).spitze);
+    const schwanz = zeiten.map((t) => stellung(f, 'gleiten', t).hinten.at(-1)!);
+    expect(wenden(spitze)).toBeLessThanOrEqual(2);
+    expect(wenden(schwanz)).toBeLessThanOrEqual(2);
+    const p0 = stellung(f, 'gleiten', 0.3), p1 = stellung(f, 'gleiten', 0.3 + GLEITDAUER);
+    expect(p1.spitze).toBeCloseTo(p0.spitze, 9);
+    expect(p1.hinten.at(-1)!).toBeCloseTo(p0.hinten.at(-1)!, 9);
   });
 
   it('schlagAnteil: von der Seite voll, auf der Kante null, ferner und naher Flügel leicht versetzt', () => {

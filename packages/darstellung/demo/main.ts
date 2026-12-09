@@ -8,8 +8,31 @@
  * Wenn alles gezeichnet ist, steht `data-fertig="1"` am <body>.
  */
 import { type Aussehen, type ArtId, REFERENZ_AUSSEHEN } from '@drachen/kern';
-import { DrachenRenderer, zeichenplan } from '../src/index.ts';
+import {
+  DrachenRenderer, figurAufloesung, figurBild, figurSchnappschuss, loese, papierfigur, posenFigur, schnappschussMassstab, standStellung, zeichenplan,
+} from '../src/index.ts';
 import { gelege, kopie, variiere } from './variation.ts';
+
+/**
+ * Drache als Schnappschuss der Papierfigur in Ruhestellung (wie die festen Bilder im Spiel), mittig in ein Canvas
+ * `breite × hoehe` eingepasst bzw. im festen Maßstab.
+ */
+function zeichne(r: DrachenRenderer, a: Aussehen, o: { ziel?: HTMLCanvasElement; breite: number; hoehe: number; rand?: number; massstab?: number }): HTMLCanvasElement {
+  const ziel = o.ziel ?? document.createElement('canvas');
+  ziel.width = o.breite;
+  ziel.height = o.hoehe;
+  const passend = { breite: o.breite, hoehe: o.hoehe }, rand = o.rand ?? 24;
+  const massstab = o.massstab ?? schnappschussMassstab(a, { ausschnitt: 'ganz', passend, rand });
+  const figur = papierfigur(r, a, { aufloesung: figurAufloesung(massstab, 1, 'bild') });
+  const l = loese(figur.glieder, standStellung(figur.glieder, posenFigur('stehend')!));
+  const bild = o.massstab !== undefined
+    ? figurBild(figur, l, { massstab, dichte: 1, bodenschatten: true })
+    : figurSchnappschuss(figur, l, { ausschnitt: 'ganz', passend, rand });
+  const ctx = ziel.getContext('2d')!;
+  ctx.clearRect(0, 0, ziel.width, ziel.height);
+  ctx.drawImage(bild.canvas, (o.breite - bild.breite) / 2, (o.hoehe - bild.hoehe) / 2, bild.breite, bild.hoehe);
+  return ziel;
+}
 
 const ARTEN: { id: ArtId; name: string; text: string }[] = [
   { id: 'glutdrache', name: 'Glutdrache', text: 'vierbeinig, geflügelt, Feuer' },
@@ -129,7 +152,7 @@ async function baukasten(r: DrachenRenderer, art: ArtId): Promise<void> {
     geplant = true;
     requestAnimationFrame(() => {
       geplant = false;
-      r.zeichne(g, { ziel: canvas, breite: 1100, hoehe: 700 });
+      zeichne(r, g, { ziel: canvas, breite: 1100, hoehe: 700 });
     });
   };
 
@@ -194,7 +217,7 @@ async function baukasten(r: DrachenRenderer, art: ArtId): Promise<void> {
     box.append(fs);
   }
   for (const f of aktualisierer) f();
-  r.zeichne(g, { ziel: canvas, breite: 1100, hoehe: 700 });
+  zeichne(r, g, { ziel: canvas, breite: 1100, hoehe: 700 });
 }
 
 // ------------------------------------------------------------------ Galerie
@@ -220,7 +243,7 @@ function galerie(r: DrachenRenderer): void {
         }),
       );
     }
-    for (const k of karten) r.zeichne(REFERENZ_AUSSEHEN[k.id], { ziel: k.canvas, breite: B, hoehe: H, rand: RAND, massstab });
+    for (const k of karten) zeichne(r, REFERENZ_AUSSEHEN[k.id], { ziel: k.canvas, breite: B, hoehe: H, rand: RAND, massstab });
   };
   schalter.addEventListener('change', zeichnen);
   zeichnen();
@@ -239,7 +262,7 @@ function gelegeAnzeigen(r: DrachenRenderer, art: ArtId): void {
     for (const e of gelege(basis, seed)) {
       const k = karte(e.text);
       ziel.append(k.figur);
-      r.zeichne(e.aussehen, { ziel: k.canvas, breite: 900, hoehe: 580 });
+      zeichne(r, e.aussehen, { ziel: k.canvas, breite: 900, hoehe: 580 });
     }
   };
   wahl.addEventListener('change', zeichnen);
@@ -269,7 +292,7 @@ function proben(r: DrachenRenderer): void {
   for (const [text, a] of faelle) {
     const k = karte(text);
     ziel.append(k.figur);
-    r.zeichne(a, { ziel: k.canvas, breite: 900, hoehe: 580 });
+    zeichne(r, a, { ziel: k.canvas, breite: 900, hoehe: 580 });
   }
 }
 
@@ -279,7 +302,7 @@ function proben(r: DrachenRenderer): void {
 function pruefung(r: DrachenRenderer): void {
   const zeilen: string[] = [];
   const pixel = (a: Aussehen): Uint8ClampedArray => {
-    const c = r.zeichne(a, { breite: 600, hoehe: 400 });
+    const c = zeichne(r, a, { breite: 600, hoehe: 400 });
     return c.getContext('2d')!.getImageData(0, 0, c.width, c.height).data;
   };
   for (const art of ARTEN) {
@@ -314,7 +337,7 @@ async function start(): Promise<void> {
     const a = ARTEN.find((x) => x.id === startArt)!;
     const k = karte(`<b>${a.name}</b> · ${a.text}`);
     ziel.append(k.figur);
-    r.zeichne(REFERENZ_AUSSEHEN[startArt], { ziel: k.canvas, breite: Number(param.get('breite') ?? 1300), hoehe: Number(param.get('hoehe') ?? 820) });
+    zeichne(r, REFERENZ_AUSSEHEN[startArt], { ziel: k.canvas, breite: Number(param.get('breite') ?? 1300), hoehe: Number(param.get('hoehe') ?? 820) });
   } else {
     if (!nur || nur === 'baukasten') await baukasten(r, startArt);
     if (!nur || nur === 'galerie') galerie(r);

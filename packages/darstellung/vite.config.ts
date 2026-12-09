@@ -18,7 +18,6 @@ export default defineConfig({
       input: {
         start: pfad('index.html'),
         demo: pfad('demo/index.html'),
-        posen: pfad('demo/posen.html'),
         kiefer: pfad('demo/kiefer.html'),
         kampf: pfad('demo/kampf.html'),
       },

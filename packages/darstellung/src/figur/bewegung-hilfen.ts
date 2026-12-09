@@ -11,10 +11,15 @@ export interface Morphs {
   atmen: boolean;
   stauchen: boolean;
   blinzeln: boolean;
+  /**
+   * Wellen der ruhigen Bewegungen (Stehen, Liegen, Schlummern): Wiegen von Hals und Kopf, Schwanzwelle, Schlängeln,
+   * Heben und Senken. Ohne sie ruht der Drache in der Stellung der Pose (Ruhebilder im Raum).
+   */
+  wellen: boolean;
 }
-export const ALLE_MORPHS: Morphs = { atmen: true, stauchen: true, blinzeln: true };
-/** Ohne Atmen, Stauchen und Blinzeln (zum Ausmessen fester Stellungen). */
-export const OHNE_MORPHS: Morphs = { atmen: false, stauchen: false, blinzeln: false };
+export const ALLE_MORPHS: Morphs = { atmen: true, stauchen: true, blinzeln: true, wellen: true };
+/** Ohne Atmen, Stauchen, Blinzeln und Wellen (zum Ausmessen fester Stellungen). */
+export const OHNE_MORPHS: Morphs = { atmen: false, stauchen: false, blinzeln: false, wellen: false };
 
 export const grad = (g: number): number => (g * Math.PI) / 180;
 export const TAU = Math.PI * 2;

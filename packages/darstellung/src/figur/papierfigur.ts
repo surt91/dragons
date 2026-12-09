@@ -604,12 +604,17 @@ export function figurGrenzen(figur: Papierfigur, loesungen: readonly Loesung[]):
   return { minX, minY, maxX, maxY };
 }
 
-export interface FigurBildOptionen extends Pick<ZeichenOptionen, 'schatten' | 'klammern'> {
+export interface FigurBildOptionen extends Pick<ZeichenOptionen, 'klammern'> {
+  /**
+   * Gesamtschatten: Feste Bilder werfen nur einen Schatten des ganzen Umrisses, keinen je Teil (Entscheidung des
+   * Auftraggebers 2026-12-09). Standard: leicht, wie der äußere Schatten der bewegten Figur; null = aus.
+   */
+  schatten?: Papierschatten | null;
   /** CSS-Pixel je Welt-Einheit (wie `BildOptionen.massstab`). */
   massstab: number;
   /** Pixeldichte der Bitmap (Standard 1). */
   dichte?: number;
-  /** Transparenter Rand in CSS-Pixeln (Standard 8: Platz für den Schatten der Teile). */
+  /** Transparenter Rand in CSS-Pixeln (Standard 8: Platz für den Schatten). */
   rand?: number;
   /**
    * Weltausschnitt des Bildes. Standard: die Grenzen dieser Stellung. Für eine Bewegung die gemeinsamen Grenzen aller
@@ -632,10 +637,13 @@ export function figurBild(figur: Papierfigur, loesung: Loesung, optionen: FigurB
   const pxB = Math.max(1, Math.ceil((eng.maxX - eng.minX + 2 * rand) * m * d)), pxH = Math.max(1, Math.ceil((eng.maxY - eng.minY + 2 * rand) * m * d));
   const welt: Rechteck = { minX: eng.minX - rand, maxY: eng.maxY + rand, maxX: eng.minX - rand + pxB / (m * d), minY: eng.maxY + rand - pxH / (m * d) };
   const schatten = optionen.schatten === undefined ? SCHATTEN_LEICHT : optionen.schatten;
-  const canvas = ueberabgetastet(pxB, pxH, (ctx, k) => zeichneFigur(ctx, figur, loesung, {
-    abbildung: [m * d * k, 0, 0, -m * d * k, -welt.minX * m * d * k, welt.maxY * m * d * k],
-    schatten: schatten ? skaliert(schatten, d * k) : null, klammern: optionen.klammern,
-  }));
+  const canvas = ueberabgetastet(pxB, pxH, (ctx, k) => {
+    const zeichne = (z: CanvasRenderingContext2D): void => zeichneFigur(z, figur, loesung, {
+      abbildung: [m * d * k, 0, 0, -m * d * k, -welt.minX * m * d * k, welt.maxY * m * d * k], schatten: null, klammern: optionen.klammern,
+    });
+    if (schatten) mitGesamtschatten(ctx, skaliert(schatten, d * k), zeichne);
+    else zeichne(ctx);
+  });
   const zuBild = (p: Punkt): Punkt => [(p[0] - welt.minX) * m, (welt.maxY - p[1]) * m];
   // Bodenpunkt und Auflage wandern mit dem Rumpf, das Auge mit dem Kopf; der Anker ist der feste Bezugspunkt der Ruhelage
   const rumpf = loesung.lage[g.leib[g.wurzel]!]!;
@@ -649,6 +657,21 @@ export function figurBild(figur: Papierfigur, loesung: Loesung, optionen: FigurB
     auge: plan.auge ? zuBild(auf(loesung.lage[g.kopf]!, plan.auge)) : null,
     welt,
   };
+}
+
+/** Zeichnet die Figur ohne Schatten je Teil auf eine eigene Leinwand und setzt sie mit einem Schatten des ganzen Umrisses. */
+function mitGesamtschatten(ctx: CanvasRenderingContext2D, schatten: Papierschatten, zeichne: (z: CanvasRenderingContext2D) => void): void {
+  const ohne = leinwand(ctx.canvas.width, ctx.canvas.height);
+  const z = ohne.getContext('2d');
+  if (!z) throw new Error('2D-Kontext nicht verfügbar');
+  zeichne(z);
+  ctx.save();
+  ctx.shadowColor = schatten.farbe;
+  ctx.shadowBlur = schatten.weich;
+  ctx.shadowOffsetX = schatten.dx;
+  ctx.shadowOffsetY = schatten.dy;
+  ctx.drawImage(ohne, 0, 0);
+  ctx.restore();
 }
 
 /**

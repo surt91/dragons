@@ -73,15 +73,17 @@ function schwanzHebung(f: Gliederfigur, basis: Stellung, ziel: number): number {
 function ruhe(f: Gliederfigur, t: number, m: Morphs): Stellung {
   const p = ruheStellung(f), st = f.geo.statur, a = (TAU * t) / 3.6, ab = halsAb(f);
   p.atem = m.atmen ? 0.024 * Math.sin(a) : 0;
-  p.dy = st * 0.7 * Math.sin(a);
-  p.vorn = p.vorn.map((_, j) => grad(j >= ab ? 1.5 : 0.35) * Math.sin((TAU * t) / 5.6 + j * 0.55));
-  p.kopf = grad(2.4) * Math.sin((TAU * t) / 5.6 + 2.2) + grad(1.1) * Math.sin((TAU * t) / 2.3);
-  p.hinten = p.hinten.map((_, j) => grad(Math.min(7, 2 + 0.9 * j)) * Math.sin((TAU * t) / 3.1 - j * 0.75));
-  p.spitze = spitzeNach(f, grad(7), (TAU * t) / 3.1 - p.hinten.length * 0.75);
+  // ohne Wellen bleibt die Ruhestellung (bis auf Atmen und Blinzeln)
+  const w = m.wellen ? 1 : 0;
+  p.dy = w * st * 0.7 * Math.sin(a);
+  p.vorn = p.vorn.map((_, j) => w * grad(j >= ab ? 1.5 : 0.35) * Math.sin((TAU * t) / 5.6 + j * 0.55));
+  p.kopf = w * (grad(2.4) * Math.sin((TAU * t) / 5.6 + 2.2) + grad(1.1) * Math.sin((TAU * t) / 2.3));
+  p.hinten = p.hinten.map((_, j) => w * grad(Math.min(7, 2 + 0.9 * j)) * Math.sin((TAU * t) / 3.1 - j * 0.75));
+  p.spitze = spitzeNach(f, w * grad(7), (TAU * t) / 3.1 - p.hinten.length * 0.75);
   // der schwebende Himmelsdrache wogt im Ganzen, der Lindwurm nur hinter dem aufgestützten Vorderkörper
-  schlaengeln(f, p, t, 4.4, schwebt(f) ? grad(2.4) : 0, schwebt(f) ? grad(3) : grad(1.2));
-  p.fluegelInnen = grad(1.6) * Math.sin(a + 0.8);
-  p.fluegelHand = grad(2.6) * Math.sin(a + 0.2);
+  schlaengeln(f, p, t, 4.4, w * (schwebt(f) ? grad(2.4) : 0), w * (schwebt(f) ? grad(3) : grad(1.2)));
+  p.fluegelInnen = w * grad(1.6) * Math.sin(a + 0.8);
+  p.fluegelHand = w * grad(2.6) * Math.sin(a + 0.2);
   p.augenZu = m.blinzeln ? blinzeln(t) : 0;
   return p;
 }
@@ -355,19 +357,21 @@ function liegeStellung(f: Gliederfigur, t: number, m: Morphs, e: number, wach = 
   const p = ruheStellung(f), st = f.geo.statur, s = senkungen(f);
   const tief = e > 0.98 ? 1 : 0;
   const a = (TAU * t) / (3.6 + 1.6 * e);
-  p.dy = -absenkung(f) * e + st * 0.7 * Math.sin(a) * (1 - 0.6 * e);
+  // ohne Wellen liegt der Drache still in der Stellung der Pose (bis auf Atmen und Blinzeln)
+  const w = m.wellen ? 1 : 0;
+  p.dy = -absenkung(f) * e + w * st * 0.7 * Math.sin(a) * (1 - 0.6 * e);
   p.atem = m.atmen ? (0.024 + 0.022 * e) * Math.sin(a) : 0;
   // im Schlaf liegt der Kopf am Boden; wach bleibt er erhoben und wiegt sich leicht
-  const w = (wach ? s.liegenWach : s.liegen) * e;
-  halsBeugen(f, p, w, liegeAufbiegen(f));
-  p.kopf = wach ? w * 0.85 + grad(2) * Math.sin((TAU * t) / 5.6 + 2.2) * tief : w * 0.92 + grad(1.2) * Math.sin(a) * tief;
+  const beuge = (wach ? s.liegenWach : s.liegen) * e;
+  halsBeugen(f, p, beuge, liegeAufbiegen(f));
+  p.kopf = wach ? beuge * 0.85 + w * grad(2) * Math.sin((TAU * t) / 5.6 + 2.2) * tief : beuge * 0.92 + w * grad(1.2) * Math.sin(a) * tief;
   const hebung = s.schwanz * e;
   // im Schlaf rollt sich der Drache ein: der Schwanz biegt sich nach oben zum Rücken (zum Ende hin stärker); lange
   // Drachen liegen ohnehin in Bögen
   const n = p.hinten.length, summe = (n * (n + 1)) / 2;
   const rollen = wach ? 0 : s.rollen * e;
-  p.hinten = p.hinten.map((_, j) => -hebung - (rollen * (j + 1)) / summe + grad(Math.min(6, 1.6 + 0.7 * j)) * Math.sin((TAU * t) / 3.3 - j * 0.75) * (1 - 0.8 * e));
-  p.spitze = spitzeNach(f, grad(6) * (1 - 0.8 * e), (TAU * t) / 3.3 - p.hinten.length * 0.75);
+  p.hinten = p.hinten.map((_, j) => -hebung - (rollen * (j + 1)) / summe + w * grad(Math.min(6, 1.6 + 0.7 * j)) * Math.sin((TAU * t) / 3.3 - j * 0.75) * (1 - 0.8 * e));
+  p.spitze = spitzeNach(f, w * grad(6) * (1 - 0.8 * e), (TAU * t) / 3.3 - p.hinten.length * 0.75);
   // Flügel am Leib angelegt (so weit, dass keine Spitze in den Boden reicht)
   p.fluegelInnen = ANGELEGT.innen * s.fluegel * e;
   p.fluegelHand = ANGELEGT.hand * s.fluegel * e;

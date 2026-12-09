@@ -26,7 +26,7 @@ const FAELLE: [string, Gliederfigur][] = [
   ['lindwurm-jung', gliederfigur(jungtier(REFERENZ_AUSSEHEN.lindwurm, 0.3))],
   ['glutdrache-urschwinge', gliederfigur({ ...REFERENZ_AUSSEHEN.glutdrache, fluegelPaare: 2 })],
 ];
-const STILL = { morphe: { atmen: false, stauchen: false, blinzeln: false } };
+const STILL = { morphe: { atmen: false, stauchen: false, blinzeln: false, wellen: true } };
 const abstand = (a: Punkt, b: Punkt): number => Math.hypot(a[0] - b[0], a[1] - b[1]);
 
 /** Merkpunkte einer Stellung: Schnauze, Kopfgelenk, Schwanzende, Rumpfmitte, Flügelspitze, Füße. */

@@ -2,12 +2,15 @@ import { type Aussehen, type ArtId, type Pose, REFERENZ_AUSSEHEN } from '@drache
 import { describe, expect, it } from 'vitest';
 import {
   type Gliederfigur, type Papierfigur, type Punkt,
-  GANGDAUER, STANDBILD_MORPHS, abtastZeiten, gangWeite, auf, bewegungsGrenzen, figurGrenzen, gliederfigur, haltungVon, loese, posenFigur, standStellung, stellung,
+  GANGDAUER, SCHATTEN_LEICHT, STANDBILD_MORPHS, abtastZeiten, figurBild, zeichneFigur, gangWeite, auf, bewegungsGrenzen, figurGrenzen, gliederfigur, haltungVon, loese, posenFigur, raumStellung, ruheStellung, standStellung, stellung,
 } from '../src/index.ts';
+import { EINBLENDEN } from '../src/figur/raum.ts';
 
 const ARTEN = Object.keys(REFERENZ_AUSSEHEN) as ArtId[];
 const RAUM_POSEN: Pose[] = ['stehend', 'fressend', 'liegend', 'schlafend', 'laufend', 'fliegend'];
 const abstand = (a: Punkt, b: Punkt): number => Math.hypot(a[0] - b[0], a[1] - b[1]);
+/** Zahlen auf 9 Stellen gerundet (auch −0 → 0), um Stellungen zu vergleichen. */
+const rund = (x: unknown): unknown => JSON.parse(JSON.stringify(x, (_, v: unknown) => (typeof v === 'number' ? +v.toFixed(9) : v)));
 
 /** Schlüpfling wie im Kern (Wachstumsfaktor 0,35). */
 function schluepfling(a: Aussehen): Aussehen {
@@ -56,7 +59,7 @@ describe('Papierfiguren in Räumen – Zuordnung', () => {
   it.each(FAELLE.map(([n]) => n))('%s: Standbilder wie in der Tabelle – liegend offen, schlafend mit geschlossenen Augen', (name) => {
     const f = stand(name);
     const schlaf = stellung(f, 'schlafen', 5, STANDBILD_MORPHS);
-    expect(standStellung(f, posenFigur('schlafend')!)).toEqual(schlaf);
+    expect(rund(standStellung(f, posenFigur('schlafend')!))).toEqual(rund(schlaf));
     // liegend: derselbe Leib, dieselben Füße und Flügel wie im Schlaf, aber offene Augen und der Kopf erhoben
     const wach = standStellung(f, posenFigur('liegend')!);
     expect(wach.augenZu).toBe(0);
@@ -68,6 +71,49 @@ describe('Papierfiguren in Räumen – Zuordnung', () => {
     expect(standStellung(f, posenFigur('fressend')!)).toEqual(stellung(f, 'fressen', 3.125, STANDBILD_MORPHS));
     // Standbilder blinzeln nicht
     for (const pose of ['stehend', 'laufend'] as const) expect(standStellung(f, posenFigur(pose)!).augenZu, pose).toBe(0);
+  });
+});
+
+describe('Papierfiguren in Räumen – Ruhebild und Übergang', () => {
+  it.each(FAELLE.map(([n]) => n))('%s: das Ruhebild im Stehen ist die Ruhestellung, ohne Wellen', (name) => {
+    const f = stand(name);
+    expect(rund(standStellung(f, posenFigur('stehend')!))).toEqual(rund(ruheStellung(f)));
+    expect(rund(loese(f, standStellung(f, posenFigur('stehend')!)))).toEqual(rund(loese(f, ruheStellung(f))));
+  });
+
+  it.each(FAELLE.map(([n]) => n))('%s: Ruhebilder im Liegen hängen nicht von der Zeit ab (keine Wellen, kein Atem)', (name) => {
+    const f = stand(name);
+    for (const pose of ['liegend', 'schlafend'] as const) {
+      const p = posenFigur(pose)!, ruhig = rund(standStellung(f, p));
+      for (const t of [0.7, 2.3, 5, 11.9]) expect(rund(stellung(f, p.bewegung, t, STANDBILD_MORPHS)), `${pose} t=${t}`).toEqual(ruhig);
+    }
+  });
+
+  it.each(FAELLE.map(([n]) => n))('%s: die Bewegung im Raum beginnt im Ruhebild und blendet ohne Sprung in ihren Lauf über', (name) => {
+    const f = stand(name), st = f.geo.statur;
+    const merk = (l: ReturnType<typeof loese>): Punkt[] => [auf(l.lage[f.kopf]!, f.schnauze), ...f.leib.map((i) => auf(l.lage[i]!, f.teile[i]!.gelenk))];
+    for (const pose of RAUM_POSEN) {
+      const p = posenFigur(pose)!;
+      const g = p.haltung === 'fliegend' ? gliederfigur(FAELLE.find(([n]) => n === name)![1], { haltung: 'fliegend' }) : f;
+      for (const t0 of [0, 3.7, 17.2]) {
+        expect(rund(raumStellung(g, p, t0, 0)), `${pose} t0=${t0}`).toEqual(rund(standStellung(g, p)));
+        expect(raumStellung(g, p, t0 + EINBLENDEN, EINBLENDEN), `${pose}`).toEqual(stellung(g, p.bewegung, t0 + EINBLENDEN));
+        // je Bild (30 je Sekunde) bewegt sich kein Merkpunkt viel weiter als in der Bewegung selbst
+        const schritte = (zu: (s: number) => Punkt[]): number[] => {
+          const w: number[] = [];
+          let vorher = zu(0);
+          for (let s = 1 / 30; s <= EINBLENDEN + 0.1; s += 1 / 30) {
+            const jetzt = zu(s);
+            w.push(Math.max(...jetzt.map((q, i) => abstand(q, vorher[i]!))));
+            vorher = jetzt;
+          }
+          return w;
+        };
+        const eigen = Math.max(...schritte((s) => merk(loese(g, stellung(g, p.bewegung, t0 + s)))));
+        const blende = Math.max(...schritte((s) => merk(loese(g, raumStellung(g, p, t0 + s, s)))));
+        expect(blende, `${pose} t0=${t0}`).toBeLessThan(1.5 * eigen + 4 * st + 2);
+      }
+    }
   });
 });
 
@@ -179,5 +225,60 @@ describe('Papierfiguren in Räumen – Bewegung', () => {
     // Fressen hebt und senkt den Kopf: die Bewegung braucht mehr Platz als das Standbild allein
     const nurStand = figurGrenzen(papier, [standbild]);
     expect(g.maxY).toBeGreaterThan(nurStand.maxY);
+  });
+});
+
+/** Leinwand mit aufzeichnendem 2D-Kontext: merkt sich je `drawImage` die Leinwand und die Weichheit des Schattens. */
+interface Zeichnung { leinwand: number; schatten: number }
+function aufzeichnendesDokument(): { zeichnungen: Zeichnung[]; dokument: unknown } {
+  const zeichnungen: Zeichnung[] = [];
+  let nr = 0;
+  const leinwand = (): unknown => {
+    const id = nr++;
+    const zustand: Record<string | symbol, unknown> = { shadowBlur: 0 };
+    const stapel: Record<string | symbol, unknown>[] = [];
+    const c: Record<string, unknown> = { width: 1, height: 1 };
+    const ctx: unknown = new Proxy(zustand, {
+      get(z, k) {
+        if (k === 'canvas') return c;
+        if (k === 'save') return () => stapel.push({ ...z });
+        if (k === 'restore') return () => Object.assign(z, stapel.pop());
+        if (k === 'drawImage') return () => zeichnungen.push({ leinwand: id, schatten: Number(z.shadowBlur) || 0 });
+        if (k === 'createPattern' || k === 'createLinearGradient' || k === 'createRadialGradient') return () => ({ addColorStop() {}, setTransform() {} });
+        if (k === 'getTransform') return () => ({ a: 1, b: 0, c: 0, d: 1, e: 0, f: 0 });
+        if (k in z) return z[k];
+        return () => undefined;
+      },
+      set(z, k, v) { z[k] = v; return true; },
+    });
+    c.getContext = () => ctx;
+    return c;
+  };
+  return { zeichnungen, dokument: { createElement: leinwand } };
+}
+
+describe('Papierfiguren in Räumen – Schatten', () => {
+  it('feste Bilder werfen einen Gesamtschatten, keinen je Teil; bewegte Figuren behalten den Schatten je Teil', () => {
+    const { zeichnungen, dokument } = aufzeichnendesDokument();
+    const vorher = (globalThis as { document?: unknown }).document;
+    (globalThis as { document?: unknown }).document = dokument;
+    try {
+      const f = stand('glutdrache'), fig = attrappe(f), l = loese(f, standStellung(f, posenFigur('stehend')!));
+      figurBild(fig, l, { massstab: 0.5, dichte: 2 });
+      const mitSchatten = zeichnungen.filter((z) => z.schatten > 0);
+      expect(zeichnungen.filter((z) => z.schatten === 0).length).toBeGreaterThan(f.teile.length / 2);
+      expect(mitSchatten).toHaveLength(1);
+      // ohne Schatten: nichts wirft einen
+      zeichnungen.length = 0;
+      figurBild(fig, l, { massstab: 0.5, dichte: 2, schatten: null });
+      expect(zeichnungen.filter((z) => z.schatten > 0)).toHaveLength(0);
+      // bewegt (zeichneFigur): jedes Teil mit Schatten
+      zeichnungen.length = 0;
+      const ctx = (dokument as { createElement: () => { getContext: () => CanvasRenderingContext2D } }).createElement().getContext();
+      zeichneFigur(ctx, fig, l, { abbildung: [1, 0, 0, -1, 0, 0], schatten: SCHATTEN_LEICHT });
+      expect(zeichnungen.filter((z) => z.schatten > 0).length).toBeGreaterThan(f.teile.length / 2);
+    } finally {
+      (globalThis as { document?: unknown }).document = vorher;
+    }
   });
 });

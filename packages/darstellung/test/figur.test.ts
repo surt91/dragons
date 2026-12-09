@@ -334,7 +334,7 @@ describe('Bewegungen', () => {
 
   it('ohne Morphs: kein Atmen, kein Stauchen, kein Blinzeln', () => {
     const f = figur('glutdrache');
-    const aus = { atmen: false, stauchen: false, blinzeln: false };
+    const aus = { atmen: false, stauchen: false, blinzeln: false, wellen: true };
     for (let t = 0; t < 5; t += 0.05) {
       expect(stellung(f, 'ruhe', t, aus).atem).toBe(0);
       expect(stellung(f, 'ruhe', t, aus).augenZu).toBe(0);

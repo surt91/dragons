@@ -10,7 +10,7 @@
  */
 import type { Aussehen, EiAussehen } from '@drachen/kern';
 import {
-  type BandSeite, type Bewegung, type BoxtuerBild, type BoxtuerOptionen, type DrachenRenderer, type Figurhaltung, type Papierfigur, type RaumBild, type SchnappschussOptionen,
+  type BandSeite, type Bewegung, type BoxtuerBild, type BoxtuerOptionen, type BoxtuerVariante, type DrachenRenderer, type Figurhaltung, type Papierfigur, type RaumBild, type SchnappschussOptionen,
   SCHATTEN_LEICHT, auf, bewegungsGrenzen, figurAufloesung, figurBild, figurSchnappschuss, flammenUmrisse, gangWeite, loese, papierfigurSchritte,
   BOXTUER_OHNE, figurBoxtuerSchritte, posenFigur, schnappschussMassstab, skaliert, standStellung, standardRenderer, stellung, teilDateienFuer, teilDateienFuerEi, umrissGeschaetzt, zeichneFigur,
 } from '@drachen/darstellung';
@@ -193,10 +193,27 @@ function standbildFigur(kopie: Aussehen, aufloesung: number, portraet: boolean, 
     schritteFuerDrachen(vorrang, kopie, (r) => papierfigurSchritte(r, kopie, { aufloesung, skelett: istSkelett(teilesatz), standbild: { ohneFerne: portraet } }), teilesatz));
 }
 
-/** Figur der Boxtür: Standfigur ohne Bilder für Beine und Flügel (sie stehen ganz hinter der Tür), halber Aufbau. */
-function boxtuerFigur(kopie: Aussehen, aufloesung: number, vorrang: Vorrang, teilesatz: Teilesatz): Promise<Papierfigur> {
-  return figuren.holen(`boxtuer|${aufloesung.toFixed(4)}|${teilesatz}|${stabilerSchluessel(kopie)}`, () =>
-    schritteFuerDrachen(vorrang, kopie, (r) => papierfigurSchritte(r, kopie, { aufloesung, skelett: istSkelett(teilesatz), ohneGruppen: BOXTUER_OHNE }), teilesatz));
+/**
+ * Figur der Boxtür: Standfigur ohne Bilder für Beine und Flügel (sie stehen ganz hinter der Tür), halber Aufbau. Nur
+ * das Fressen braucht das Kiefergelenk, nur das Dösen den Kopf mit geschlossenen Augen; die Varianten haben darum
+ * je eine eigene Figur.
+ */
+function boxtuerFigur(kopie: Aussehen, variante: BoxtuerVariante, aufloesung: number, vorrang: Vorrang, teilesatz: Teilesatz): Promise<Papierfigur> {
+  const standbild = boxtuerStandbild(variante);
+  return figuren.holen(`boxtuer|${variante}|${aufloesung.toFixed(4)}|${teilesatz}|${stabilerSchluessel(kopie)}`, () =>
+    schritteFuerDrachen(vorrang, kopie, (r) => papierfigurSchritte(r, kopie, {
+      aufloesung, skelett: istSkelett(teilesatz), ohneGruppen: BOXTUER_OHNE, ...(standbild ? { standbild } : {}),
+    }), teilesatz));
+}
+
+/** Was die Figur einer Boxtür-Variante vom Kopf braucht: Standbild ohne Kiefer (mit oder ohne geschlossene Augen) oder alles. */
+function boxtuerStandbild(variante: BoxtuerVariante): { ohneFerne: false; augenZu: boolean } | null {
+  switch (variante) {
+    case 'wach': return { ohneFerne: false, augenZu: false };
+    case 'doesen': return { ohneFerne: false, augenZu: true };
+    case 'fressen': return null;
+    default: { const nie: never = variante; return nie; }
+  }
 }
 
 /** Gerätepixel je Einheit des Kontexts (aus seiner Transformation), für den Schatten der Teile. */
@@ -289,7 +306,7 @@ export function drachenSpielFigur(aussehen: Aussehen, o: SpielFigurOptionen): Pr
 
 /** Boxtür aus der Figur in Ruhestellung (Stufe nach dem Maßstab des Stalls). */
 function boxtuer(kopie: Aussehen, o: BoxtuerOptionen, vorrang: Vorrang, teilesatz: Teilesatz): Promise<BoxtuerBild> {
-  return boxtuerFigur(kopie, figurAufloesung(o.massstab, o.dichte ?? 1, 'bild'), vorrang, teilesatz)
+  return boxtuerFigur(kopie, o.variante, figurAufloesung(o.massstab, o.dichte ?? 1, 'bild'), vorrang, teilesatz)
     .then((figur) => mitGrafik(() => planer.einreihen(vorrang, () => figurBoxtuerSchritte(figur, o))));
 }
 

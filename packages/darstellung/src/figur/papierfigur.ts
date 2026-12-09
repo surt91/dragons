@@ -78,10 +78,11 @@ export interface PapierfigurOptionen extends GliederOptionen {
    */
   ohneGruppen?: readonly Gruppe[];
   /**
-   * Nur für feste Bilder in Ruhestellung: ohne Kiefergelenk und ohne Kopf mit geschlossenen Augen (`kopfZu` ist dann das
-   * Kopfbild). Ferne Beine und Flügel (`fern`) bleiben bei `ohneFerne` leer (Porträts blenden sie aus).
+   * Nur für feste Bilder mit geschlossenem Maul: ohne Kiefergelenk und – ohne `augenZu` – ohne Kopf mit geschlossenen
+   * Augen (`kopfZu` ist dann das Kopfbild). Ferne Beine und Flügel (`fern`) bleiben bei `ohneFerne` leer (Porträts
+   * blenden sie aus).
    */
-  standbild?: { ohneFerne: boolean };
+  standbild?: { ohneFerne: boolean; augenZu?: boolean };
 }
 
 interface Fenster {
@@ -272,7 +273,8 @@ export function* papierfigurSchritte(
     bilder.push(ohne ? { bild: leeresBild(), x: 0, y: 0 } : teilbild(teil));
     if (!ohne) yield;
   }
-  const { kopfZu, kiefer } = optionen.standbild ? { kopfZu: bilder[g.kopf]!.bild, kiefer: null } : yield* kopfBewegt(g, bilder[g.kopf]!, zeichneEbene, px, s);
+  const kt = bilder[g.kopf]!, sb = optionen.standbild;
+  const { kopfZu, kiefer } = sb ? { kopfZu: sb.augenZu ? kopfZuBild(g, kt, zeichneEbene) : kt.bild, kiefer: null } : yield* kopfBewegt(g, kt, zeichneEbene, px, s);
 
   return {
     glieder: g, aufloesung: s, bilder, haut, beinhaut, fluegelhaut, kopfZu, rasterZuWelt: [1 / s, 0, 0, -1 / s, r.minX, r.maxY],
@@ -315,6 +317,16 @@ function ebenenZeichnen(
   return new Map(liste.map((e, i) => [e.schluessel, { bild: orte[i]!.bild, qx: orte[i]!.x, qy: orte[i]!.y, f: e.f }]));
 }
 
+/** Kopf mit geschlossenen Augen: gleiches Raster, gleicher Zuschnitt wie das Kopfteil `kt`. */
+function kopfZuBild(g: Gliederfigur, kt: Teilbild, zeichneEbene: (befehle: Befehl[], f: Fenster) => HTMLCanvasElement): HTMLCanvasElement {
+  const kopfZu = document.createElement('canvas');
+  kopfZu.width = kt.bild.width;
+  kopfZu.height = kt.bild.height;
+  const kf: Fenster = { x0: kt.x, y0: kt.y, x1: kt.x + kt.bild.width, y1: kt.y + kt.bild.height };
+  kopfZu.getContext('2d')!.drawImage(zeichneEbene(g.kopfZu, kf), 0, 0);
+  return kopfZu;
+}
+
 /**
  * Was nur die bewegte Figur braucht: Kopf mit geschlossenen Augen (gleiches Raster, gleicher Zuschnitt wie das Kopfteil)
  * und die Schichten des Kiefergelenks.
@@ -322,12 +334,8 @@ function ebenenZeichnen(
 function* kopfBewegt(
   g: Gliederfigur, kt: Teilbild, zeichneEbene: (befehle: Befehl[], f: Fenster) => HTMLCanvasElement, px: (p: Punkt) => [number, number], s: number,
 ): Generator<void, { kopfZu: HTMLCanvasElement; kiefer: KieferBilder | null }, void> {
-  // Kopf mit geschlossenen Augen: gleiches Raster, gleicher Zuschnitt wie das Kopfteil
-  const kopfZu = document.createElement('canvas');
-  kopfZu.width = kt.bild.width;
-  kopfZu.height = kt.bild.height;
+  const kopfZu = kopfZuBild(g, kt, zeichneEbene);
   const kf: Fenster = { x0: kt.x, y0: kt.y, x1: kt.x + kt.bild.width, y1: kt.y + kt.bild.height };
-  kopfZu.getContext('2d')!.drawImage(zeichneEbene(g.kopfZu, kf), 0, 0);
 
   // Kiefergelenk: jede Schicht des Kopfes im selben Fenster
   let kiefer: KieferBilder | null = null;

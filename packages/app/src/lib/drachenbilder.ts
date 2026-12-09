@@ -10,8 +10,8 @@
  */
 import type { Aussehen, EiAussehen } from '@drachen/kern';
 import {
-  type BandSeite, type Bewegung, type BoxtuerBild, type BoxtuerOptionen, type BoxtuerVariante, type DrachenRenderer, type Figurhaltung, type Papierfigur, type RaumBild, type SchnappschussOptionen,
-  SCHATTEN_LEICHT, auf, bewegungsGrenzen, figurAufloesung, figurBild, figurSchnappschuss, flammenUmrisse, gangWeite, loese, papierfigurSchritte,
+  type BandSeite, type Bewegung, type BoxtuerBild, type BoxtuerOptionen, type BoxtuerVariante, type DrachenRenderer, type Figurhaltung, type GliederOptionen, type Gliederfigur, type Papierfigur, type PapierfigurOptionen, type RaumBild, type SchnappschussOptionen,
+  SCHATTEN_LEICHT, auf, bewegungsGrenzen, figurAufloesung, figurBild, figurSchnappschuss, flammenUmrisse, gangWeite, gliederfigur, loese, papierfigurSchritte,
   BOXTUER_OHNE, figurBoxtuerSchritte, posenFigur, schnappschussMassstab, skaliert, standStellung, standardRenderer, stellung, teilDateienFuer, teilDateienFuerEi, umrissGeschaetzt, zeichneFigur,
 } from '@drachen/darstellung';
 import { BildCache, alsBlobUrl, bildAbbildung, datenKopie, stabilerSchluessel } from './bild-cache.ts';
@@ -153,6 +153,44 @@ export function drachenSprite(aussehen: Aussehen, optionen: BildOptionen): Promi
 
 const figuren = new BildCache<Papierfigur>(48);
 
+/** Was eine Gliederfigur bestimmt (außer dem Aussehen): Sie ist rein geometrisch und hängt nicht an der Auflösung. */
+type GliederWahl = Required<Pick<GliederOptionen, 'haltung' | 'skelett'>>;
+
+/** Eine Gliederfigur, die im Leerlauf vorab entsteht oder spätestens, wenn sie gebraucht wird. */
+interface GliederVorrat {
+  holen(): Gliederfigur;
+}
+
+/**
+ * Gliederfiguren je Aussehen und `GliederWahl`, geteilt von Raumfigur, Standbild und den Boxtür-Varianten (alle
+ * Stufen). Der Schlüssel ist genau die Wahl, mit der gebaut wird.
+ */
+const gliederfiguren = new BildCache<GliederVorrat>(24);
+
+/**
+ * Gliederfigur eines Drachen: Sie entsteht im Leerlauf, während der Drache auf Muster und Teile wartet, sonst in seinem
+ * Auftrag der Warteschlange (F8).
+ */
+function gliederVorrat(kopie: Aussehen, wahl: GliederWahl): Promise<GliederVorrat> {
+  return gliederfiguren.holen(`${stabilerSchluessel(wahl)}|${stabilerSchluessel(kopie)}`, () => {
+    let g: Gliederfigur | null = null;
+    const vorrat: GliederVorrat = { holen: () => (g ??= gliederfigur(kopie, wahl)) };
+    if ('requestIdleCallback' in globalThis) requestIdleCallback(() => vorrat.holen());
+    return Promise.resolve(vorrat);
+  });
+}
+
+/** Papierfigur eines Drachen aus seiner geteilten Gliederfigur, schrittweise in der Warteschlange. */
+function papierfigurFuerDrachen(
+  vorrang: Vorrang, kopie: Aussehen, haltung: Figurhaltung, teilesatz: Teilesatz,
+  optionen: Omit<PapierfigurOptionen, keyof GliederOptionen>,
+): Promise<Papierfigur> {
+  const wahl: GliederWahl = { haltung, skelett: istSkelett(teilesatz) };
+  const glieder = gliederVorrat(kopie, wahl);
+  return mitGrafik(() => Promise.all([glieder, drachenVorbereitet(kopie, vorrang, teilesatz)])
+    .then(([g]) => planer.einreihen(vorrang, (r) => papierfigurSchritte(r, g.holen(), { ...wahl, ...optionen }))));
+}
+
 /** Feste Bilder sind Schnappschüsse der Standfigur in ihrer Ruhestellung (Standbild „stehend“). */
 const RUHE = posenFigur('stehend')!;
 
@@ -181,7 +219,7 @@ function schnappschuss(kopie: Aussehen, o: SchnappschussOptionen, vorrang: Vorra
  */
 function figurHolen(kopie: Aussehen, haltung: Figurhaltung, aufloesung: number, vorrang: Vorrang, teilesatz: Teilesatz): Promise<Papierfigur> {
   return figuren.holen(`${haltung}|${aufloesung.toFixed(4)}|${teilesatz}|${stabilerSchluessel(kopie)}`, () =>
-    schritteFuerDrachen(vorrang, kopie, (r) => papierfigurSchritte(r, kopie, { haltung, aufloesung, skelett: istSkelett(teilesatz) }), teilesatz));
+    papierfigurFuerDrachen(vorrang, kopie, haltung, teilesatz, { aufloesung }));
 }
 
 /**
@@ -190,20 +228,18 @@ function figurHolen(kopie: Aussehen, haltung: Figurhaltung, aufloesung: number, 
  */
 function standbildFigur(kopie: Aussehen, aufloesung: number, portraet: boolean, vorrang: Vorrang, teilesatz: Teilesatz): Promise<Papierfigur> {
   return figuren.holen(`standbild|${portraet ? 'portraet' : 'ganz'}|${aufloesung.toFixed(4)}|${teilesatz}|${stabilerSchluessel(kopie)}`, () =>
-    schritteFuerDrachen(vorrang, kopie, (r) => papierfigurSchritte(r, kopie, { aufloesung, skelett: istSkelett(teilesatz), standbild: { ohneFerne: portraet } }), teilesatz));
+    papierfigurFuerDrachen(vorrang, kopie, 'stehend', teilesatz, { aufloesung, standbild: { ohneFerne: portraet } }));
 }
 
 /**
  * Figur der Boxtür: Standfigur ohne Bilder für Beine und Flügel (sie stehen ganz hinter der Tür), halber Aufbau. Nur
  * das Fressen braucht das Kiefergelenk, nur das Dösen den Kopf mit geschlossenen Augen; die Varianten haben darum
- * je eine eigene Figur.
+ * je eine eigene Papierfigur, aber dieselbe Gliederfigur.
  */
 function boxtuerFigur(kopie: Aussehen, variante: BoxtuerVariante, aufloesung: number, vorrang: Vorrang, teilesatz: Teilesatz): Promise<Papierfigur> {
   const standbild = boxtuerStandbild(variante);
   return figuren.holen(`boxtuer|${variante}|${aufloesung.toFixed(4)}|${teilesatz}|${stabilerSchluessel(kopie)}`, () =>
-    schritteFuerDrachen(vorrang, kopie, (r) => papierfigurSchritte(r, kopie, {
-      aufloesung, skelett: istSkelett(teilesatz), ohneGruppen: BOXTUER_OHNE, ...(standbild ? { standbild } : {}),
-    }), teilesatz));
+    papierfigurFuerDrachen(vorrang, kopie, 'stehend', teilesatz, { aufloesung, ohneGruppen: BOXTUER_OHNE, ...(standbild ? { standbild } : {}) }));
 }
 
 /** Was die Figur einer Boxtür-Variante vom Kopf braucht: Standbild ohne Kiefer (mit oder ohne geschlossene Augen) oder alles. */

@@ -14,7 +14,10 @@
  *   für `bauen`, `zeichenplan` und alle Render-Funktionen. Wie jeder Bauplan sie hält, steht in den Haltungsprofilen
  *   (`HALTUNGSPROFILE`, geometrie/profil.ts): Vierbeiner, Wyvern auf Vogelbeinen, Lindwurm in Bögen, Himmelsdrache gewellt.
  * - Boxtür-Pose (`pose: 'boxtuer'`, `variante`: wach, doesen, fressen; `tuerHoehe`): nur Hals und Kopf über der Halbtür,
- *   im Bild mit `tuerkante` und `halsBreite`.
+ *   im Bild mit `tuerkante` und `halsBreite` (Zeichenplan; die App nutzt sie nicht mehr, Rückbau in E6).
+ * - Boxtür aus der Figur (figur/boxtuer.ts): `figurBoxtuerSchritte(figur, { variante, massstab, kauStufe, tuerHoehe })`
+ *   stellt die Standfigur an die Tür (Hals gehoben, Kopf je Haltung gedreht) und schneidet sie an der Türkante; Türkante,
+ *   Ausschnitt und Schnauzenspitze folgen Lösung und Kopfprobe. `BOXTUER_OHNE`: Gruppen ohne Bild in dieser Figur.
  * - `DrachenRenderer.bild` / `eiBild`: Bitmap für Räume mit Bodenpunkt und Maßstab; Porträt-Ausschnitt.
  * - `eiPlan`: Eier aus `EiAussehen`.
  * - Gliederfigur aus Papier (figur/, ADR 0015): `gliederfigur(aussehen)` zerlegt den stehenden Drachen in Glieder mit

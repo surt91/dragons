@@ -21,7 +21,7 @@ import { zeichneBodenschatten } from './bodenschatten.ts';
 import { flammenUmrisse, zeichneFlamme } from './flamme.ts';
 import type { BandSeite } from './kampf-namen.ts';
 import { kampfzeichenPunkte, zeichneKampfzeichen } from './kampfzeichen.ts';
-import { type Form, type GliederOptionen, type Gliederfigur, type KopfSchicht, befehlsGrenzen, formGrenzen, gliederfigur } from './gliederung.ts';
+import { type Form, type GliederOptionen, type Gliederfigur, type Gruppe, type KopfSchicht, befehlsGrenzen, formGrenzen, gliederfigur } from './gliederung.ts';
 import { type Hautauftrag, type Hautbild, type Unterlage, hautebeneSetzen, hautebenenVorbereiten, hautGrenzen, hautnetz, zeichneHautOhneSchatten } from './haut.ts';
 import { BILD_UEBERABTASTUNG, RASTER_GRENZE, aufloesungsStufe, begrenzteStufe, mipStufe } from './stufen.ts';
 import { type Mat, auf, mal, schiebe } from './matrix.ts';
@@ -70,6 +70,11 @@ export interface PapierfigurOptionen extends GliederOptionen {
    * Für einen Anzeigeort: `figurAufloesung(massstab, dichte, zweck)`.
    */
   aufloesung?: number;
+  /**
+   * Teilegruppen, die kein Bild bekommen (leer bleiben), etwa Beine und Flügel der Boxtür, die ganz hinter der Tür
+   * stehen. Spart beim Aufbau die Hälfte der Teile; eine solche Figur taugt nur für Bilder ohne diese Gruppen.
+   */
+  ohneGruppen?: readonly Gruppe[];
 }
 
 interface Fenster {
@@ -239,15 +244,17 @@ export function* papierfigurSchritte(
   }
   // Beine: Ober- und Unterschenkel als eine Haut je Bein
   const beinhaut: (Hautbild | null)[] = [];
+  const weg = new Set(optionen.ohneGruppen ?? []);
   for (const b of g.beine) {
-    beinhaut.push(b.haut ? { ...teilbild({ ebene: g.teile[b.oben]!.ebene, formen: b.haut.formen }), netz: b.haut.netz } : null);
+    beinhaut.push(b.haut && !weg.has('bein') ? { ...teilbild({ ebene: g.teile[b.oben]!.ebene, formen: b.haut.formen }), netz: b.haut.netz } : null);
     yield;
   }
   const ohneBild = hautTeile({ glieder: g, haut, beinhaut });
   const bilder: Teilbild[] = [];
   for (const [i, teil] of g.teile.entries()) {
-    bilder.push(ohneBild.has(i) ? { bild: leeresBild(), x: 0, y: 0 } : teilbild(teil));
-    yield;
+    const leer = ohneBild.has(i) || weg.has(teil.gruppe);
+    bilder.push(leer ? { bild: leeresBild(), x: 0, y: 0 } : teilbild(teil));
+    if (!leer) yield;
   }
 
   // Kopf mit geschlossenen Augen: gleiches Raster, gleicher Zuschnitt wie das Kopfteil
@@ -322,6 +329,22 @@ export interface ZeichenOptionen {
   teilbild?: (index: number, augenZu: boolean) => { bild: CanvasImageSource; versatz: number } | undefined;
   /** Teile, die nicht gezeichnet werden (Indizes in `glieder.teile`), etwa ferne Glieder im Porträt. */
   ohne?: ReadonlySet<number>;
+  /**
+   * Schnittkante (Welt): Die Teile `frei` erscheinen ganz, alle anderen nur über der Kante und hinter ihr nur rechts
+   * von `hinten` – an der Boxtür bleiben so Hals und Kopf, der vor der Tür hängen darf, während Leib, Rücken und
+   * Schwanz hinter der Tür verschwinden.
+   */
+  kante?: Schnittkante;
+}
+
+/** Schnittkante der Zeichnung, siehe `ZeichenOptionen.kante`. */
+export interface Schnittkante {
+  /** Welt-y der waagrechten Kante. */
+  y: number;
+  /** Welt-x, links davon ist über der Kante nichts außer den freien Teilen zu sehen (−∞: keine Grenze). */
+  hinten: number;
+  /** Teile, die ganz zu sehen sind. */
+  frei: ReadonlySet<number>;
 }
 
 /**
@@ -354,6 +377,7 @@ function klammer(ctx: CanvasRenderingContext2D, x: number, y: number, r: number)
 
 /** Setzt die Figur in einer gelösten Stellung aus ihren Teilen zusammen. Kein Renderdurchgang, nur `drawImage`. */
 export function zeichneFigur(ctx: CanvasRenderingContext2D, ganz: Papierfigur, loesung: Loesung, optionen: ZeichenOptionen): void {
+  if (optionen.kante) return zeichneMitKante(ctx, ganz, loesung, { ...optionen, kante: optionen.kante });
   // Teile nie stark verkleinert in einem Schritt: die Mip-Stufe, die zur Zielgröße passt (Ersatzbilder gehören zur ganzen Figur)
   const figur = optionen.teilbild ? ganz : mipStufe(ganz, zielAufloesung(ctx, optionen.abbildung));
   const g = figur.glieder, V = optionen.abbildung, L = figur.rasterZuWelt;
@@ -424,6 +448,32 @@ function zielAufloesung(ctx: CanvasRenderingContext2D, V: Mat): number {
  * Leibglieder folgen aufeinander), jede Beinhaut an der des Oberschenkels. Mit Schatten entstehen alle vorab auf einer
  * gemeinsamen Leinwand der Figur und werden dann einzeln mit ihrem Schatten gesetzt.
  */
+/**
+ * Zeichnung mit Schnittkante: erst alle Teile außer den freien, beschnitten auf den Bereich über der Kante und rechts
+ * von `hinten` (Clip-Rechteck in Weltkoordinaten), dann die freien Teile ganz.
+ */
+function zeichneMitKante(
+  ctx: CanvasRenderingContext2D, figur: Papierfigur, loesung: Loesung, optionen: ZeichenOptionen & { kante: Schnittkante },
+): void {
+  const { kante, ...rest } = optionen, V = optionen.abbildung, weit = 1e5;
+  const ohneFrei = new Set<number>(rest.ohne);
+  kante.frei.forEach((i) => ohneFrei.add(i));
+  ctx.save();
+  const vorher = ctx.getTransform();
+  ctx.transform(V[0], V[1], V[2], V[3], V[4], V[5]);
+  ctx.beginPath();
+  const x0 = Math.max(-weit, kante.hinten);
+  ctx.rect(x0, kante.y, weit - x0, weit);
+  ctx.setTransform(vorher);
+  ctx.clip();
+  zeichneFigur(ctx, figur, loesung, { ...rest, ohne: ohneFrei });
+  ctx.restore();
+  if (kante.frei.size === 0) return;
+  const nurFrei = new Set<number>(rest.ohne);
+  figur.glieder.teile.forEach((_, i) => { if (!kante.frei.has(i)) nurFrei.add(i); });
+  zeichneFigur(ctx, figur, loesung, { ...rest, ohne: nurFrei });
+}
+
 function hautStellen(
   ctx: CanvasRenderingContext2D, figur: Papierfigur, loesung: Loesung, V: Mat, schatten: Papierschatten | null,
 ): Map<number, () => void> {
@@ -599,7 +649,7 @@ export function figurGrenzen(figur: Papierfigur, loesungen: readonly Loesung[]):
   return { minX, minY, maxX, maxY };
 }
 
-export interface FigurBildOptionen extends Pick<ZeichenOptionen, 'klammern' | 'ohne'> {
+export interface FigurBildOptionen extends Pick<ZeichenOptionen, 'klammern' | 'ohne' | 'kante'> {
   /** Bodenschatten unter Rumpf und Füßen, nach der Lösung (Standard: nein). */
   bodenschatten?: boolean;
   /**
@@ -640,7 +690,7 @@ export function figurBild(figur: Papierfigur, loesung: Loesung, optionen: FigurB
     const abbildung: Mat = [m * d * k, 0, 0, -m * d * k, -welt.minX * m * d * k, welt.maxY * m * d * k];
     if (optionen.bodenschatten) zeichneBodenschatten(ctx, g, loesung, abbildung);
     const zeichne = (z: CanvasRenderingContext2D): void => zeichneFigur(z, figur, loesung, {
-      abbildung, schatten: null, klammern: optionen.klammern, ohne: optionen.ohne,
+      abbildung, schatten: null, klammern: optionen.klammern, ohne: optionen.ohne, ...(optionen.kante ? { kante: optionen.kante } : {}),
     });
     if (schatten) mitGesamtschatten(ctx, skaliert(schatten, d * k), zeichne);
     else zeichne(ctx);

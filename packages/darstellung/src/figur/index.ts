@@ -13,6 +13,7 @@ export {
 } from './papierfigur.ts';
 export { figurAufloesung, type FigurZweck } from './stufen.ts';
 export { figurSchnappschuss, schnappschussMassstab, type SchnappschussOptionen } from './schnappschuss.ts';
+export { BOXTUER_OHNE, figurBoxtuerSchritte, type BoxtuerOptionen } from './boxtuer.ts';
 export { posenFigur, standStellung, raumStellung, abtastZeiten, bewegungsGrenzen, STANDBILD_MORPHS, type PosenFigur } from './raum.ts';
 export {
   KAMPF_ZEICHEN, KAMPF_FEINE_ZEICHEN, KAMPF_KOMMANDOS, KAMPF_AUSFUEHRUNGEN, KAMPF_BEWEGUNGEN, BAND_ORTE,

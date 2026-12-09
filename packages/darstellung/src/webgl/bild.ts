@@ -96,6 +96,8 @@ export interface RaumBild {
   tuerkante?: Punkt;
   /** Nur 'boxtuer': Breite des gezeichneten Halses an der Türkante (CSS-Pixel), entspricht `auflage[1] − auflage[0]`. */
   halsBreite?: number;
+  /** Nur Boxtür aus der Figur, fressend: Schnauzenspitze (CSS-Pixel), die tiefste Stelle von Schnauze und Unterkiefer. */
+  schnauze?: Punkt;
   /** Weltausschnitt des Bildes. */
   welt: Rechteck;
 }

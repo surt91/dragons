@@ -9,5 +9,5 @@ Quelle: Entscheidung des Auftraggebers am 2026-12-09 – Ansatz (a) mit (b) als 
 - [x] **E3 · Ruhebild und Schatten.** Ruhende Raumbilder aus der Ruhestellung; feste Bilder mit Gesamtschatten.
 - [x] **E4 · Ganzbild, Porträt und Ersatzbild aus der Figur.** `DrachenBild`, Porträt (Box, Trophäenzimmer, `DrachenKopf`), Ersatzbild im Rennen; Porträtausschnitt ohne ferne Glieder; Cache je Drache.
 - [x] **E5 · Boxtür.** Drei Stellungen (wach, dösen, fressen) samt Kauen; Türkante, Halsbreite, Schnauzenpunkt aus der Lösung.
-- [ ] **E6 · Rückbau.** Feste Posen und Boxtür aus `bauen`/`zeichenplan`, Posen-Demos und Vergleichsseiten (`posen-c`, `einheit`) entfernen. *Teil 1 erledigt:* Boxtür, Bodenschatten und Porträt aus Zeichenplan und `bauen`, `zeichne`/`bild` des Renderers, Platzhalter der App, Demos `posen`, `posen-c`, `einheit`, `hals`. *Offen (E6b):* Ruheposen `liegend`, `schlafend`, `fressend`, `laufend` samt Phase/Gleiten aus `bauen`, Haltungsprofilen und Tests.
+- [x] **E6 · Rückbau.** Feste Posen und Boxtür aus `bauen`/`zeichenplan`, Posen-Demos und Vergleichsseiten (`posen-c`, `einheit`) entfernen; `bauen` legt nur noch Stand und Flug (Phase 0) als Ausgangslage der Figur.
 - [ ] **E7 · Abschluss.** Vergleichsbogen, Leistung, ADR-Nachtrag (ADR 0015), Firefox-Lauf.

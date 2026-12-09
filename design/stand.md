@@ -6,12 +6,12 @@ Stand: 2026-12-09. Kern-1.0, Phase 6, die Notizen 10, Block J, die Taskliste Abn
 
 ## Gerade in Arbeit
 
-- **Einheitliche Drachen E5** (Boxtür; Unteragent, direkt auf `main`; `packages/darstellung/src/figur/`, `packages/app/src/lib/raum-bitmaps.ts`). E1–E4 auf `main`, nicht gepusht.
+- Keine. Einheitliche Drachen E1–E6 auf `main`, nicht gepusht; E7 (Abschluss) steht aus.
 
 ## Hier weitermachen
 
 1. **Abnahme vor 1.0:** Punkte „zur Abnahme“ in den [Beobachtungen](beobachtungen/README.md) (u. a. Proben-Strecken nach dem Feinschliff Q1–Q9, Grauschwinge im Kampf, Renn-Proben-Schwelle P7, Kampf-Breite, Kontaktbögen) und die Liste [Abnahme im Devserver](abnahme-1-0-devserver.md); Titelvorschläge in [Titelideen](titelideen.md).
-2. **Einheitliche Drachen** (vor 1.0): [Taskliste](taskliste-einheitliche-drachen.md), weiter mit E5.
+2. **Einheitliche Drachen** (vor 1.0): [Taskliste](taskliste-einheitliche-drachen.md), weiter mit E7; vorher klären, ob die Hinweise aus dem externen Review (`hinweise-drachendarstellung.md`, unversioniert) als eigene Taskliste kommen.
 3. **Leistungsoptimierung** (vor 1.0, nach den einheitlichen Drachen; allgemein Flaschenhälse beseitigen; Rest der Ladezeit aus E4 in den [Beobachtungen](beobachtungen/drachen-darstellung.md)): [Roadmap](roadmap.md), Phase 6.
 4. **Abschluss:** Befunde umsetzen, Spieltitel & Veröffentlichung klären, danach der **Firefox-Prüflauf** (`./werkzeuge/abschluss.sh --firefox`).
 

@@ -859,13 +859,14 @@ function kopfAbbildung(
     vonHinten ? NETZ_HINTEN[1] : 24,
     (u, v, p) => {
       const g = gewicht(u, v);
-      const b = gebogen(u, v);
+      // Die gebogene Lage braucht nur der Stumpf (g > 0) und die Querkoordinate ohne Kopftafel; am Hinterhauptschnitt
+      // (g = 0, Tafel) entfällt sie: 10⁴ Ecken je Kopf, je zwei Suchen auf der Halskurve (F8).
+      const b = g > 0 || !kopfQ ? gebogen(u, v) : null;
       const d = minus(p, J.p);
       const muStarr: Punkt = [gesamtLaenge - (vonHinten ? lamHinten : lamJ) + skalar(d, vorwaerts), skalar(d, J.n) * 1.5];
-      const muStumpf: Punkt = [gesamtLaenge - b.lam, -b.lat * 2 * 1.5 * halsBei(b.lam).hw];
-      const mu = lerp(muStarr, muStumpf, g);
-      const kehle = glatt01((v - (meta.kehle[1] - 0.06)) / 0.12) * (1 - glatt01((u - kehleU) / 0.06));
-      const q = kopfQ ? kopfQ(u, v) : klemme(b.lat + 0.5, 0, 1) * kehle;
+      const mu = b && g > 0 ? lerp(muStarr, [gesamtLaenge - b.lam, -b.lat * 2 * 1.5 * halsBei(b.lam).hw], g) : muStarr;
+      const kehle = (): number => glatt01((v - (meta.kehle[1] - 0.06)) / 0.12) * (1 - glatt01((u - kehleU) / 0.06));
+      const q = kopfQ ? kopfQ(u, v) : klemme((b?.lat ?? 0) + 0.5, 0, 1) * kehle();
       return { q, s: u, mu, al: deckung(u, v) };
     },
   );

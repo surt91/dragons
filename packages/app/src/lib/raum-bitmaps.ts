@@ -71,6 +71,18 @@ export interface RaumBildOptionen {
 }
 
 /**
+ * Linke obere Ecke eines Zeichenbereichs (Welt), so nach links oben verschoben, dass ihr Abstand zur Ecke des
+ * Standbilds ganze Gerätepixel beträgt (`pxJeWelt` = Maßstab · Dichte). Sonst läge das Bewegungs-Canvas um
+ * Bruchteile eines Pixels neben dem Standbild und würde bei jedem Bild neu abgetastet (unscharf).
+ */
+export function aufGeraetepixel(stand: { readonly minX: number; readonly maxY: number }, minX: number, maxY: number, pxJeWelt: number): { minX: number; maxY: number } {
+  return {
+    minX: stand.minX + Math.floor((minX - stand.minX) * pxJeWelt + 1e-6) / pxJeWelt,
+    maxY: stand.maxY - Math.floor((stand.maxY - maxY) * pxJeWelt + 1e-6) / pxJeWelt,
+  };
+}
+
+/**
  * Laufende Bewegung eines Drachen im Raum (Papierfigur, Bild für Bild in 2D gezeichnet). Der Zeichenbereich umfasst die
  * ganze Bewegung; seine Lage ist relativ zum Standbild (`drachenRaumBild`) angegeben, Bodenpunkt und Anker stimmen
  * überein.
@@ -192,9 +204,9 @@ export function erstelleRaumBitmaps(dienst: RaumRenderDienst) {
       const bilder: RaumBild[] = [];
       for (let i = 0; i < stufen; i++) bilder.push(await dienst.boxtuer(kopie, boxtuerOptionen(o, i), 'hinten', o.teilesatz));
       const m = o.massstab, d = bilder[0]!.dichte;
+      const ecke = aufGeraetepixel(stand.welt, Math.min(...bilder.map((b) => b.welt.minX)), Math.max(...bilder.map((b) => b.welt.maxY)), m * d);
       const welt = {
-        minX: Math.min(...bilder.map((b) => b.welt.minX)), maxX: Math.max(...bilder.map((b) => b.welt.maxX)),
-        minY: Math.min(...bilder.map((b) => b.welt.minY)), maxY: Math.max(...bilder.map((b) => b.welt.maxY)),
+        ...ecke, maxX: Math.max(...bilder.map((b) => b.welt.maxX)), minY: Math.min(...bilder.map((b) => b.welt.minY)),
       };
       const pxB = Math.ceil((welt.maxX - welt.minX) * m * d), pxH = Math.ceil((welt.maxY - welt.minY) * m * d);
       // hin und zurück: 0, 1, …, n−1, …, 1
@@ -223,8 +235,8 @@ export function erstelleRaumBitmaps(dienst: RaumRenderDienst) {
       const f = figur.glieder, m = o.massstab, d = Math.max(0.25, Math.min(4, o.dichte));
       const rand = 8 / m;
       const g = bewegungsGrenzen(figur, pf.bewegung, [loese(f, standStellung(f, pf))]);
-      const pxB = Math.ceil((g.maxX - g.minX + 2 * rand) * m * d), pxH = Math.ceil((g.maxY - g.minY + 2 * rand) * m * d);
-      const welt = { minX: g.minX - rand, maxY: g.maxY + rand };
+      const welt = aufGeraetepixel(stand.welt, g.minX - rand, g.maxY + rand, m * d);
+      const pxB = Math.ceil((g.maxX + rand - welt.minX) * m * d), pxH = Math.ceil((welt.maxY - g.minY + rand) * m * d);
       const abbildung = bildAbbildung(welt, m * d);
       const schatten = skaliert(SCHATTEN_LEICHT, d);
       return {

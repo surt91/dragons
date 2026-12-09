@@ -2,7 +2,7 @@
   Figur auf der Bühne: Drache (Pose, Maßstab oder Porträt) bzw. Ei, mit Bodenpunkt auf dem Anker.
   Ganze Drachen sind Papierfiguren (ADR 0015): Rahmen, Alphamaske und Schatten kommen aus dem Standbild in fester
   Stellung; darüber läuft die Bewegung der Pose (Atmen, Fressen …) Bild für Bild in einem Canvas, das die ganze Bewegung
-  fasst. Bei reduzierter Bewegung bleibt das Standbild. Solange ein Fenster über der Bühne offen ist (`ruht`), steht die
+  fasst; sie beginnt im Standbild und blendet weich in ihren Lauf über. Bei reduzierter Bewegung bleibt das Standbild. Solange ein Fenster über der Bühne offen ist (`ruht`), steht die
   Bewegung im zuletzt gezeichneten Bild still und läuft danach dort weiter, wo sie stand (Haken `data-figur-bewegung`).
   In der Boxtür-Pose (gerendertes Standbild; beim Fressen kaut der Drache in wenigen gerenderten Bildern) sitzt die Türkante des Bildes auf dem Anker, beim Fressen die
   Schnauzenspitze im Trog (`BoxtuerAngabe.schnauze`); was vom Hals unter der Türkante liegt, schneidet die Bühne weg
@@ -125,17 +125,22 @@
   let pausiertMs = 0;
   let angehaltenSeit: number | null = null;
   const bewegungsZeit = (jetzt: number): number => (jetzt - pausiertMs) / 1000;
+  /** Uhrzeit der Bewegung, zu der sie das Standbild abgelöst hat (sie blendet von dort aus dem Standbild über). */
+  let beginn: { b: RaumBewegung; zeit: number } | null = null;
   $effect(() => {
     const b = bewegung, c = leinwand, still = ruht;
     const ctx = c?.getContext('2d');
     if (!b || !ctx) return;
     // jeder Drache hat seinen eigenen Atem: Versatz aus der Kennung
     const versatz = stabilerWert(o.id) * 60;
+    if (beginn?.b !== b) beginn = { b, zeit: bewegungsZeit(angehaltenSeit ?? performance.now()) };
+    const start = beginn.zeit;
+    const zeichne = (zeit: number): void => b.zeichne(ctx, zeit + versatz, zeit - start);
     if (still) {
       angehaltenSeit ??= performance.now();
       messungNeu();
       // ein Bild, falls die Leinwand neu ist (sonst bliebe sie leer); sonst steht das zuletzt gezeichnete
-      b.zeichne(ctx, bewegungsZeit(angehaltenSeit) + versatz);
+      zeichne(bewegungsZeit(angehaltenSeit));
       return;
     }
     if (angehaltenSeit !== null) {
@@ -148,9 +153,9 @@
       bildGezeigt(jetzt);
       if (jetzt < naechstes) return;
       naechstes = jetzt + 1000 / TAKT - 2;
-      b.zeichne(ctx, bewegungsZeit(jetzt) + versatz);
+      zeichne(bewegungsZeit(jetzt));
     };
-    b.zeichne(ctx, bewegungsZeit(performance.now()) + versatz);
+    zeichne(bewegungsZeit(performance.now()));
     rahmen = requestAnimationFrame(bild);
     return () => cancelAnimationFrame(rahmen);
   });

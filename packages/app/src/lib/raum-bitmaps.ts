@@ -6,7 +6,7 @@
 import type { Aussehen, EiAussehen, Pose } from '@drachen/kern';
 import {
   type DrachenRenderer, type Figurhaltung, type Papierfigur, type RaumBild, type Rechteck,
-  BOXTUER_MAUL, KAU_TAKT, SCHATTEN_LEICHT, bewegungsGrenzen, figurAufloesung, figurBild, loese, posenFigur, skaliert, standStellung, stellung, zeichneFigur,
+  BOXTUER_MAUL, KAU_TAKT, SCHATTEN_LEICHT, bewegungsGrenzen, figurAufloesung, figurBild, loese, posenFigur, raumStellung, skaliert, standStellung, zeichneFigur,
 } from '@drachen/darstellung';
 import type { Alphamaske } from '../raeume/geometrie.ts';
 import type { BoxtuerVariante } from '../raeume/typen.ts';
@@ -68,8 +68,11 @@ export interface RaumBewegung {
   readonly y: number;
   /** Pixeldichte: Das Canvas hat `breite · dichte × hoehe · dichte` Pixel. */
   readonly dichte: number;
-  /** Zeichnet die Figur zur Zeit t (Sekunden) in ein Canvas dieser Größe (Kontext ohne Transformation). */
-  zeichne(ctx: CanvasRenderingContext2D, t: number): void;
+  /**
+   * Zeichnet die Figur zur Zeit t (Sekunden) in ein Canvas dieser Größe (Kontext ohne Transformation). `seit`: Sekunden,
+   * seit die Bewegung das Standbild abgelöst hat – sie beginnt im Standbild und blendet weich in ihren Lauf über.
+   */
+  zeichne(ctx: CanvasRenderingContext2D, t: number, seit: number): void;
 }
 
 /** Alphamaske in etwa einem Drittel der Auflösung und Schwerpunkt der Silhouette. */
@@ -257,7 +260,8 @@ export function erstelleRaumBitmaps(dienst: RaumRenderDienst) {
     if (art !== 'bewegung' || !pf) return Promise.resolve(null);
     const kopie = datenKopie(aussehen);
     return raumBewegungen.holen(raumSchluessel('bewegung', kopie, o), async () => {
-      const [figur, stand] = await Promise.all([dienst.figurHolen(kopie, pf.haltung, figurAufloesung(o.massstab, o.dichte, 'bild'), 'hinten'), drachenRaumBild(kopie, o)]);
+      // eigene Figur in der Stufe „bewegt“: Die Teile der Stufe „bild“ wären je Bild 2–2,8-fach zu verkleinern (körnig)
+      const [figur, stand] = await Promise.all([dienst.figurHolen(kopie, pf.haltung, figurAufloesung(o.massstab, o.dichte, 'bewegt'), 'hinten'), drachenRaumBild(kopie, o)]);
       const f = figur.glieder, m = o.massstab, d = Math.max(0.25, Math.min(4, o.dichte));
       const rand = 8 / m;
       const g = bewegungsGrenzen(figur, pf.bewegung, [loese(f, standStellung(f, pf))]);
@@ -268,9 +272,9 @@ export function erstelleRaumBitmaps(dienst: RaumRenderDienst) {
       return {
         breite: pxB / d, hoehe: pxH / d, dichte: d,
         x: (welt.minX - stand.welt.minX) * m, y: (stand.welt.maxY - welt.maxY) * m,
-        zeichne(ctx, t) {
+        zeichne(ctx, t, seit) {
           ctx.clearRect(0, 0, pxB, pxH);
-          zeichneFigur(ctx, figur, loese(f, stellung(f, pf.bewegung, t)), { abbildung, schatten });
+          zeichneFigur(ctx, figur, loese(f, raumStellung(f, pf, t, seit)), { abbildung, schatten });
         },
       };
     });

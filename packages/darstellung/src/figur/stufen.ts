@@ -98,8 +98,8 @@ function halbeFigur(f: Papierfigur): Papierfigur {
   };
 }
 
-/** Mip-Stufen je Figur (Index 0 = die Figur selbst), bei Bedarf angelegt. */
-const MIP = new WeakMap<Papierfigur, Papierfigur[]>();
+/** Gebrauchte Mip-Stufen je Figur nach Index; Zwischenstufen entstehen nur auf dem Weg dorthin und werden nicht gehalten. */
+const MIP = new WeakMap<Papierfigur, Map<number, Papierfigur>>();
 /** Höchstens so viele Halbierungen (1/64 der Auflösung). */
 const MIP_TIEFE = 6;
 
@@ -118,8 +118,15 @@ export function mipIndex(aufloesung: number, ziel: number): number {
 export function mipStufe(figur: Papierfigur, ziel: number): Papierfigur {
   const n = mipIndex(figur.aufloesung, ziel);
   if (n === 0) return figur;
-  let kette = MIP.get(figur);
-  if (!kette) MIP.set(figur, (kette = [figur]));
-  while (kette.length <= n) kette.push(halbeFigur(kette[kette.length - 1]!));
-  return kette[n]!;
+  let stufen = MIP.get(figur);
+  if (!stufen) MIP.set(figur, (stufen = new Map()));
+  const fertig = stufen.get(n);
+  if (fertig) return fertig;
+  // von der nächstgrößeren gehaltenen Stufe aus halbieren
+  let k = n - 1;
+  while (k > 0 && !stufen.has(k)) k--;
+  let f = k === 0 ? figur : stufen.get(k)!;
+  for (; k < n; k++) f = halbeFigur(f);
+  stufen.set(n, f);
+  return f;
 }

@@ -84,9 +84,9 @@
 
   const SPRITE = { breite: 200, hoehe: 128, dichte: 2 };
   /** Flugfigur, über Flügelschlag und Gleiten auf 200 Einheiten Breite eingepasst. */
-  const FLUG = { passend: { breite: 200, hoehe: 400 }, dichte: 2, anzeige: DRACHE_ANZEIGE };
+  const FLUG = { passend: { breite: 200, hoehe: 400 }, anzeige: DRACHE_ANZEIGE };
   /** Gangfigur am Boden: lange, flache Drachen (Lindwurm) brauchen einen breiten Rahmen. */
-  const GANG = { passend: { breite: 300, hoehe: 180 }, dichte: 2, anzeige: DRACHE_ANZEIGE };
+  const GANG = { passend: { breite: 300, hoehe: 180 }, anzeige: DRACHE_ANZEIGE };
   /** Übergang zwischen Schlag und Gleiten (Sekunden). */
   const BLENDE = 0.3;
   let sprite = $state<Sprite | null>(null);

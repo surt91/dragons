@@ -67,14 +67,15 @@ type UniformName = (typeof UNIFORMS)[number];
 
 /**
  * Lädt ein Teil und dekodiert es außerhalb des Hauptthreads (`createImageBitmap` aus den Bytes). Ein `Image` in
- * `texImage2D` dekodierte dort synchron – beim Start der größte Posten des Hauptthreads. Die Pixel bleiben unverändert:
- * ohne Vormultiplizieren (der Grauwert unter durchsichtigen Pixeln bleibt) und ohne Farbraumwandlung, wie bisher über
- * `UNPACK_PREMULTIPLY_ALPHA_WEBGL` und `UNPACK_COLORSPACE_CONVERSION_WEBGL`.
+ * `texImage2D` dekodierte dort synchron – beim Start der größte Posten des Hauptthreads. Ohne Farbraumwandlung, aber
+ * vormultipliziert: Unter den durchsichtigen Pixeln der Teile liegt Grau oder Schwarz, das die Mip-Stufen sonst in den
+ * Rand mitteln (dunkler Saum in kleinen Bildern); der Shader teilt das Alpha wieder heraus. Für ein `ImageBitmap`
+ * gelten die `UNPACK_*`-Schalter nicht, daher hier.
  */
 async function bildLaden(url: string, leise: boolean): Promise<ImageBitmap> {
   const antwort = await fetch(url, { priority: leise ? 'low' : 'auto' }).catch(() => null);
   if (!antwort?.ok) throw new Error(`Teil konnte nicht geladen werden: ${url}`);
-  return createImageBitmap(await antwort.blob(), { premultiplyAlpha: 'none', colorSpaceConversion: 'none' });
+  return createImageBitmap(await antwort.blob(), { premultiplyAlpha: 'premultiply', colorSpaceConversion: 'none' });
 }
 
 const rampeArray = (r: Rampe): Float32Array => new Float32Array([...r[0], ...r[1], ...r[2]]);

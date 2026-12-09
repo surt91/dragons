@@ -131,6 +131,8 @@ void main() {
   // Schuppenreihen pro Pixel: sind die Schuppen auf dem Bildschirm winzig, wird die Malerei
   // ruhiger (sonst wirken die dunklen Schuppenränder in kleinen Bildern wie ein Netz)
   float reihenProPixel = 0.0;
+  // Texel der Malerei je Bildpixel (Verkleinerung): bestimmt, wie weit die Alpha-Schwelle ausläuft
+  float texelJePixel = 1.0;
   if (uMitTextur == 1) {
     if (uModus == 1) {
       float vStart = uSchuppenV.x, v0 = uSchuppenV.y, v1 = uSchuppenV.z, vEnde = uSchuppenV.w;
@@ -185,12 +187,19 @@ void main() {
       }
     } else {
       t = texture(uTex, vUV);
-      // Stück des Kopfes (Oberkopf, Unterkiefer, Kehle): Alpha der Malerei mal Maske, vor der Schnittkante unten
-      if (uTeilungKanal != vec3(0.0)) t.a *= dot(texture(uTeilung, vUV).rgb, uTeilungKanal);
+      texelJePixel = max(length(dFdx(vUV) * vec2(textureSize(uTex, 0))), length(dFdy(vUV) * vec2(textureSize(uTex, 0))));
     }
+    // Die Teile liegen vormultipliziert in der Textur (sonst mitteln die Mip-Stufen das Grau unter den
+    // durchsichtigen Pixeln in den Rand): Helligkeit der Malerei zurückgewinnen
+    t.r = t.a > 0.004 ? clamp(t.r / t.a, 0.0, 1.0) : 1.0;
+    // Stück des Kopfes (Oberkopf, Unterkiefer, Kehle): Alpha der Malerei mal Maske, vor der Schnittkante unten
+    if (uModus != 1 && uModus != 3 && uTeilungKanal != vec3(0.0)) t.a *= dot(texture(uTeilung, vUV).rgb, uTeilungKanal);
   }
-  // weiche Ränder der Teile (Mähne, Quaste, Kopf) werden zur Schnittkante
-  alpha *= glatt01((t.a - 0.3) / 0.3);
+  // Weiche Ränder der Teile (Mähne, Quaste, Kopf) werden zur Schnittkante. Stark verkleinert ist das Alpha der
+  // Mip-Stufe die Deckung feiner Striche (Barthaare, Spitzen): Dort läuft die Schwelle nach unten aus, statt sie zu kappen.
+  float klein = glatt01(log2(max(texelJePixel, 1.0)) - 1.0);
+  float schwelle = 0.3 * (1.0 - 0.85 * klein);
+  alpha *= glatt01((t.a - schwelle) / (0.6 - schwelle));
   if (alpha < 0.002) discard;
 
   float detail = 1.0 - glatt01((reihenProPixel - 0.1) / 0.25);

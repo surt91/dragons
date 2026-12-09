@@ -53,9 +53,10 @@ export function figurAufloesung(massstab: number, dichte: number, zweck: FigurZw
 /** Stufe für ein Raster: so lange um eine Stufe gesenkt, bis die längste Seite in `RASTER_GRENZE` passt. */
 export function begrenzteStufe(stufe: number, rahmen: Rechteck): number {
   const seite = Math.max(1e-6, rahmen.maxX - rahmen.minX, rahmen.maxY - rahmen.minY);
-  let s = stufe;
-  while (s * seite > RASTER_GRENZE && s / STUFENSCHRITT >= MINDEST) s /= STUFENSCHRITT;
-  return s;
+  // über den Exponenten, nicht durch fortgesetztes Teilen: gleiche Stufen bleiben bitgleich
+  let k = Math.round(Math.log(stufe) / Math.log(STUFENSCHRITT));
+  while (Math.ceil(STUFENSCHRITT ** k * seite) > RASTER_GRENZE && STUFENSCHRITT ** (k - 1) >= MINDEST) k--;
+  return Math.min(stufe, STUFENSCHRITT ** k);
 }
 
 // ------------------------------------------------------------------ Mip-Stufen

@@ -93,6 +93,17 @@ interface Ressourcen {
   weiss: WebGLTexture;
 }
 
+/**
+ * Neue Kantenlänge der wachsenden Zeichenleinwand für `noetig` Pixel: mindestens das 1,5-Fache der bisherigen, auf
+ * 256 aufgerundet, damit sie nur wenige Male neu angelegt wird; über `LEINWAND_GROB` nur so viel wie nötig.
+ */
+function leinwandStufe(noetig: number, bisher: number): number {
+  const grob = Math.ceil(Math.max(noetig, bisher * 1.5) / 256) * 256;
+  return Math.max(noetig, Math.min(grob, LEINWAND_GROB));
+}
+/** Bis zu dieser Kantenlänge wächst die Zeichenleinwand in groben Stufen. */
+const LEINWAND_GROB = 4096;
+
 function neueTextur(gl: WebGL2RenderingContext, wrapS: number, wrapT: number): WebGLTexture {
   const tex = gl.createTexture();
   if (!tex) throw new Error('Textur konnte nicht angelegt werden');
@@ -341,12 +352,11 @@ export class DrachenRenderer {
     if (fehlt.length > 0) throw new Error(`Teile nicht geladen (vorher DrachenRenderer.laden): ${fehlt.join(', ')}`);
     const gl = this.gl;
     const breite = Math.max(1, Math.round(pxB)), hoehe = Math.max(1, Math.round(pxH));
-    // Die Leinwand wächst nur: Jede Größenänderung legt die Zeichenpuffer neu an und wartet auf die Grafik. Das Bild liegt
-    // unten links (Ursprung von WebGL), `bereich` sagt, wo es im Kanvas steht.
-    if (this.canvas.width < breite || this.canvas.height < hoehe) {
-      this.canvas.width = Math.max(this.canvas.width, breite);
-      this.canvas.height = Math.max(this.canvas.height, hoehe);
-    }
+    // Die Leinwand wächst nur, und in groben Stufen (`leinwandStufe`): Jede Größenänderung legt die Zeichenpuffer neu an
+    // und wartet auf die Grafik (pixelgenau wachsend kostete das im Zuchtbuch ≈ 160 ms). Das Bild liegt unten links
+    // (Ursprung von WebGL), `bereich` sagt, wo es im Kanvas steht.
+    if (this.canvas.width < breite) this.canvas.width = leinwandStufe(breite, this.canvas.width);
+    if (this.canvas.height < hoehe) this.canvas.height = leinwandStufe(hoehe, this.canvas.height);
     this.bereich = { x: 0, y: this.canvas.height - hoehe, breite, hoehe };
     gl.viewport(0, 0, breite, hoehe);
     gl.enable(gl.SCISSOR_TEST);

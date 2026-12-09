@@ -186,11 +186,6 @@ export interface GliederOptionen {
   schwanzTeile?: number;
   /** Zahl der Halsglieder (Standard 5). */
   halsTeile?: number;
-  /**
-   * Kopf mit gemaltem Halsstumpf wie im Stand des Renderers (nur zum Vergleich). Standard: ohne – der Halsstreifen
-   * reicht bis unter den Hinterkopf, der Kopf deckt das Halsende (wie beim „Ansatz von hinten“).
-   */
-  halsstumpf?: boolean;
   /** Skelett-Teilesatz (`SKELETT_TEILE`) statt lebender Drachentexturen nutzen (Grauschwinge). */
   skelett?: boolean;
 }
@@ -271,8 +266,9 @@ export function gliederfigur(a: Aussehen, optionen: GliederOptionen = {}): Glied
   // Flugfigur: Flügel oben am Beginn des Abschlags (Phase 0), dort sind sie gestreckt und fast ganz zu sehen
   const geo = haltung === 'fliegend' ? bauen(a, { pose: 'fliegend', phase: 0 }) : bauen(a, { pose: 'stehend' });
   // Der gemalte Kopf bringt einen Halsstumpf mit, der im Stand weich in den Hals übergeht. Als Papierteil dreht sich
-  // der Kopf aber am Halsende; der Stumpf stünde dann als weich abgeschnittener Rest hinter dem Kopf (Fresspose).
-  const kopfGeo = optionen.halsstumpf ? geo.kopf : { ...geo.kopf, ansatz: 'hinten' as const };
+  // der Kopf aber am Halsende; der Stumpf stünde dann als weich abgeschnittener Rest hinter dem Kopf (Fresspose). Der
+  // Halsstreifen reicht deshalb bis unter den Hinterkopf, der Kopf deckt das Halsende (wie beim „Ansatz von hinten“).
+  const kopfGeo = { ...geo.kopf, ansatz: 'hinten' as const };
   const plan = zeichenplan(a, { geometrie: { ...geo, kopf: kopfGeo }, skelett: optionen.skelett });
   const planZu = zeichenplan(a, { geometrie: { ...geo, augenZu: true, kopf: kopfGeo }, skelett: optionen.skelett });
   const st = geo.statur;

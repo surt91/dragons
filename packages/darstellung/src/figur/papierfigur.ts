@@ -17,6 +17,7 @@ import { teilDateienFuer } from '../webgl/bedarf.ts';
 import type { Befehl } from '../webgl/plan.ts';
 import { type DrachenRenderer, standardRenderer } from '../webgl/renderer.ts';
 import { bandUmrisse, zeichneBaender } from './baender.ts';
+import { zeichneBodenschatten } from './bodenschatten.ts';
 import { flammenUmrisse, zeichneFlamme } from './flamme.ts';
 import type { BandSeite } from './kampf-namen.ts';
 import { kampfzeichenPunkte, zeichneKampfzeichen } from './kampfzeichen.ts';
@@ -328,6 +329,8 @@ export interface ZeichenOptionen {
   baender?: BandSeite | null;
   /** Anderes Bild für ein Teil, etwa mit Schnittkante: Bild und Versatz (Pixel, um die es über das Teilbild hinausragt). */
   teilbild?: (index: number, augenZu: boolean) => { bild: CanvasImageSource; versatz: number } | undefined;
+  /** Teile, die nicht gezeichnet werden (Indizes in `glieder.teile`), etwa ferne Glieder im Porträt. */
+  ohne?: ReadonlySet<number>;
 }
 
 /**
@@ -382,6 +385,7 @@ export function zeichneFigur(ctx: CanvasRenderingContext2D, ganz: Papierfigur, l
     offen = [];
   };
   for (const i of g.reihenfolge) {
+    if (optionen.ohne?.has(i)) continue;
     const teil = g.teile[i]!, tb = figur.bilder[i]!;
     const schluessel = `${teil.gruppe}-${teil.fern}`;
     if (schluessel !== gruppe) {
@@ -604,7 +608,9 @@ export function figurGrenzen(figur: Papierfigur, loesungen: readonly Loesung[]):
   return { minX, minY, maxX, maxY };
 }
 
-export interface FigurBildOptionen extends Pick<ZeichenOptionen, 'klammern'> {
+export interface FigurBildOptionen extends Pick<ZeichenOptionen, 'klammern' | 'ohne'> {
+  /** Bodenschatten unter Rumpf und Füßen, nach der Lösung (Standard: nein). */
+  bodenschatten?: boolean;
   /**
    * Gesamtschatten: Feste Bilder werfen nur einen Schatten des ganzen Umrisses, keinen je Teil (Entscheidung des
    * Auftraggebers 2026-12-09). Standard: leicht, wie der äußere Schatten der bewegten Figur; null = aus.
@@ -634,12 +640,16 @@ export function figurBild(figur: Papierfigur, loesung: Loesung, optionen: FigurB
   const m = Math.max(1e-4, optionen.massstab), d = Math.max(0.25, Math.min(4, optionen.dichte ?? 1));
   const rand = Math.max(0, optionen.rand ?? 8) / m;
   const eng = optionen.grenzen ?? figurGrenzen(figur, [loesung]);
-  const pxB = Math.max(1, Math.ceil((eng.maxX - eng.minX + 2 * rand) * m * d)), pxH = Math.max(1, Math.ceil((eng.maxY - eng.minY + 2 * rand) * m * d));
+  // ganze Pixel; Rundungsreste der Grenzen (etwa eines auf feste Größe gerechneten Rahmens) ergeben kein Pixel mehr
+  const ganz = (x: number): number => Math.max(1, Math.ceil(x - 1e-6));
+  const pxB = ganz((eng.maxX - eng.minX + 2 * rand) * m * d), pxH = ganz((eng.maxY - eng.minY + 2 * rand) * m * d);
   const welt: Rechteck = { minX: eng.minX - rand, maxY: eng.maxY + rand, maxX: eng.minX - rand + pxB / (m * d), minY: eng.maxY + rand - pxH / (m * d) };
   const schatten = optionen.schatten === undefined ? SCHATTEN_LEICHT : optionen.schatten;
   const canvas = ueberabgetastet(pxB, pxH, (ctx, k) => {
+    const abbildung: Mat = [m * d * k, 0, 0, -m * d * k, -welt.minX * m * d * k, welt.maxY * m * d * k];
+    if (optionen.bodenschatten) zeichneBodenschatten(ctx, g, loesung, abbildung);
     const zeichne = (z: CanvasRenderingContext2D): void => zeichneFigur(z, figur, loesung, {
-      abbildung: [m * d * k, 0, 0, -m * d * k, -welt.minX * m * d * k, welt.maxY * m * d * k], schatten: null, klammern: optionen.klammern,
+      abbildung, schatten: null, klammern: optionen.klammern, ohne: optionen.ohne,
     });
     if (schatten) mitGesamtschatten(ctx, skaliert(schatten, d * k), zeichne);
     else zeichne(ctx);

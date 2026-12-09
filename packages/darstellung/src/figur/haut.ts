@@ -449,8 +449,15 @@ export function hautebenenVorbereiten(
     const g = grenzen[k], o = lage[k]!;
     if (!g) return null;
     const versatz: Punkt = [g.x0 - o.sx, g.y0 - o.sy];
+    // Nur in den eigenen Ausschnitt: Ragt die Haut über den Kontext hinaus (Ausschnitt beschnitten, etwa im Porträt),
+    // fiele der Rest sonst in den Ausschnitt der nächsten Haut und würde mit dieser gesetzt (Kinnlappen, E1).
+    ectx.save();
+    ectx.beginPath();
+    ectx.rect(o.sx, o.sy, g.b, g.h);
+    ectx.clip();
     unterlagenZeichnen(ectx, a.unter, P, versatz);
     hautZeichnen(ectx, a.haut, l, P, weltZuBild, versatz);
+    ectx.restore();
     return { leinwand, sx: o.sx, sy: o.sy, ...g };
   });
 }

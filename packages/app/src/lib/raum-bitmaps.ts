@@ -5,7 +5,7 @@
  */
 import type { Aussehen, EiAussehen, Pose } from '@drachen/kern';
 import {
-  type DrachenRenderer, type Figurhaltung, type Papierfigur, type RaumBild, type Rechteck, type SchnappschussOptionen,
+  type BoxtuerOptionen, type DrachenRenderer, type Figurhaltung, type Papierfigur, type RaumBild, type Rechteck, type SchnappschussOptionen,
   BOXTUER_MAUL, KAU_TAKT, SCHATTEN_LEICHT, bewegungsGrenzen, figurAufloesung, figurBild, loese, posenFigur, raumStellung, skaliert, standStellung, zeichneFigur,
 } from '@drachen/darstellung';
 import type { Alphamaske } from '../raeume/geometrie.ts';
@@ -136,30 +136,6 @@ export function halsAmUnterrand(maske: Alphamaske, breite: number, augeX: number
   return { x: ((a + b) / 2) * skala, breite: (b - a) * skala };
 }
 
-/**
- * Tiefste deckende Stelle einer Alphamaske (Bildpixel; waagrecht die Mitte der deckenden Punkte in der untersten
- * Zeile), z. B. die Schnauzenspitze des fressenden Drachen an der Boxtür; null, wenn nichts deckt. `ausser`: ein
- * waagrechter Bereich [x0, x1] in Bildpixeln, der nicht zählt – an der Boxtür der Hals, der ebenfalls bis an die
- * Türkante reicht (sonst läge der Punkt zwischen Hals und Schnauze).
- */
-export function tiefsterPunkt(
-  maske: Alphamaske, breite: number, hoehe: number, schwelle = 128, ausser?: readonly [number, number],
-): [number, number] | null {
-  const skala = breite / maske.w;
-  for (let y = maske.h - 1; y >= 0; y--) {
-    let summe = 0, n = 0;
-    for (let x = 0; x < maske.w; x++) {
-      if (ausser && (x + 0.5) * skala >= ausser[0] && (x + 0.5) * skala <= ausser[1]) continue;
-      if ((maske.a[y * maske.w + x] ?? 0) > schwelle) {
-        summe += x + 0.5;
-        n++;
-      }
-    }
-    if (n > 0) return [(summe / n / maske.w) * breite, ((y + 1) / maske.h) * hoehe];
-  }
-  return null;
-}
-
 async function alsRaumBitmap(bild: RaumBild, boxtuer?: BoxtuerVariante): Promise<RaumBitmap> {
   const { maske, mitteX } = maskeAus(bild.canvas, bild.breite);
   const url = await alsBlobUrl(bild.canvas);
@@ -168,10 +144,7 @@ async function alsRaumBitmap(bild: RaumBild, boxtuer?: BoxtuerVariante): Promise
     tuerkante = [bild.tuerkante[0], bild.tuerkante[1]];
     halsBreite = bild.halsBreite ?? null;
     // beim Fressen hängt der Kopf vor der Tür; sein tiefster Punkt neben dem Hals ist die Schnauzenspitze
-    if (boxtuer === 'fressen') {
-      const halb = 0.75 * (halsBreite ?? 0);
-      schnauze = tiefsterPunkt(maske, bild.breite, bild.hoehe, 128, [tuerkante[0] - halb, tuerkante[0] + halb]);
-    }
+    if (boxtuer === 'fressen') schnauze = bild.schnauze ? [bild.schnauze[0], bild.schnauze[1]] : null;
   } else if (boxtuer) {
     const hals = halsAmUnterrand(maske, bild.breite, bild.auge?.[0] ?? null);
     tuerkante = [hals?.x ?? mitteX, bild.hoehe];
@@ -182,17 +155,9 @@ async function alsRaumBitmap(bild: RaumBild, boxtuer?: BoxtuerVariante): Promise
   };
 }
 
-/**
- * Drache in der Boxtür-Pose der Darstellung: Hals und Kopf über der Halbtür, unten an der Türkante abgeschnitten
- * (`tuerkante`, `halsBreite`). Liefert sie keine Türkante, gilt der Porträt-Ausschnitt als Platzhalter.
- */
-function boxtuerBild(r: DrachenRenderer, aussehen: Aussehen, o: RaumBildOptionen, kauStufe = 0): RaumBild {
-  const echt = r.bild(aussehen, {
-    pose: 'boxtuer', variante: o.boxtuer, massstab: o.massstab, dichte: o.dichte, rand: 2, kauStufe, skelett: istSkelett(o.teilesatz),
-    ...(o.tuerHoehe !== undefined ? { tuerHoehe: o.tuerHoehe } : {}),
-  });
-  if (echt.tuerkante) return echt;
-  return r.bild(aussehen, { ausschnitt: 'portraet', pose: 'stehend', massstab: o.massstab, dichte: o.dichte, rand: 0, skelett: istSkelett(o.teilesatz) });
+/** Optionen der Darstellung für die Boxtür in dieser Variante und Kaustufe. */
+function boxtuerOptionen(o: RaumBildOptionen & { boxtuer: BoxtuerVariante }, kauStufe = 0): BoxtuerOptionen {
+  return { variante: o.boxtuer, massstab: o.massstab, dichte: o.dichte, kauStufe, ...(o.tuerHoehe !== undefined ? { tuerHoehe: o.tuerHoehe } : {}) };
 }
 
 function raumSchluessel(art: string, daten: unknown, o: RaumBildOptionen): string {
@@ -218,6 +183,8 @@ export interface RaumRenderDienst {
   figurHolen(kopie: Aussehen, haltung: Figurhaltung, aufloesung: number, vorrang: Vorrang, teilesatz: Teilesatz): Promise<Papierfigur>;
   /** Festes Bild der Figur in Ruhestellung (Ganzbild oder Porträt). */
   schnappschuss(kopie: Aussehen, o: SchnappschussOptionen, vorrang: Vorrang, teilesatz: Teilesatz): Promise<RaumBild>;
+  /** Bild der Figur über der Boxtür (Kaustufe in den Optionen). */
+  boxtuer(kopie: Aussehen, o: BoxtuerOptionen, vorrang: Vorrang, teilesatz: Teilesatz): Promise<RaumBild>;
   einreihenFuerDrachen<T>(vorrang: Vorrang, aussehen: Aussehen, auftrag: (r: DrachenRenderer) => T, teilesatz: Teilesatz): Promise<T>;
   einreihenFuerEi<T>(vorrang: Vorrang, ei: EiAussehen, auftrag: (r: DrachenRenderer) => T): Promise<T>;
 }
@@ -237,7 +204,9 @@ export function erstelleRaumBitmaps(dienst: RaumRenderDienst) {
       }
       // Porträts stehen in Fenstern (Kopf im Steckbrief, in Listen) und vorn im Raum: Vorrang; die Boxtür gehört zum Raum
       if (o.portraet) return alsRaumBitmap(await dienst.schnappschuss(kopie, { ausschnitt: 'portraet', passend: o.portraet, dichte: o.dichte }, 'vorn', o.teilesatz));
-      return alsRaumBitmap(await dienst.einreihenFuerDrachen('hinten', kopie, (r) => boxtuerBild(r, kopie, o), o.teilesatz), o.boxtuer);
+      // sonst die Boxtür (auch `pose: 'boxtuer'` ohne Variante: wach)
+      const variante = o.boxtuer ?? 'wach';
+      return alsRaumBitmap(await dienst.boxtuer(kopie, boxtuerOptionen({ ...o, boxtuer: variante }), 'hinten', o.teilesatz), variante);
     });
   }
 
@@ -249,7 +218,7 @@ export function erstelleRaumBitmaps(dienst: RaumRenderDienst) {
       const stand = await drachenRaumBild(kopie, o);
       if (stand.halsBreite === null) return null;
       const bilder: RaumBild[] = [];
-      for (let i = 0; i < stufen; i++) bilder.push(await dienst.einreihenFuerDrachen('hinten', kopie, (r) => boxtuerBild(r, kopie, o, i), o.teilesatz));
+      for (let i = 0; i < stufen; i++) bilder.push(await dienst.boxtuer(kopie, boxtuerOptionen(o, i), 'hinten', o.teilesatz));
       const m = o.massstab, d = bilder[0]!.dichte;
       const welt = {
         minX: Math.min(...bilder.map((b) => b.welt.minX)), maxX: Math.max(...bilder.map((b) => b.welt.maxX)),

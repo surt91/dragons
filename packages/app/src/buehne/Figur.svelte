@@ -196,9 +196,12 @@
   /** Schatten-Ebenen: Kontaktschatten unter der Auflage, optional Schlagschatten (nicht beim Porträt und an der Boxtür). */
   const schatten = $derived(bitmap && rahmen && !(o.art === 'drache' && (o.portraet || o.boxtuer)) ? figurSchatten(o.schatten, rahmen, bitmap, spiegeln) : []);
 
-  /** Boxtür: Ausschnitt (CSS clip-path), der den Hals unter der Türkante verbirgt. */
+  /**
+   * Boxtür: Ausschnitt (CSS clip-path), der beim Platzhalter verbirgt, was unter der Türkante liegt. Die Figur ist an
+   * ihrer Türkante schon geschnitten (`halsBreite` gesetzt), unter ihr hängt höchstens der Kopf vor der Tür.
+   */
   const ausschnitt = $derived.by(() => {
-    if (!bitmap || !rahmen || o.art !== 'drache' || !o.boxtuer || !bitmap.tuerkante) return undefined;
+    if (!bitmap || !rahmen || o.art !== 'drache' || !o.boxtuer || !bitmap.tuerkante || bitmap.halsBreite !== null) return undefined;
     const tkX = rahmen.x0 + (spiegeln ? bitmap.breite - bitmap.tuerkante[0] : bitmap.tuerkante[0]);
     return tuerAusschnitt(rahmen, o.boxtuer, tkX, bitmap.halsBreite);
   });

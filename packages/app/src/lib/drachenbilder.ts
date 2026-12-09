@@ -10,19 +10,19 @@
  */
 import type { Aussehen, EiAussehen } from '@drachen/kern';
 import {
-  type BandSeite, type Bewegung, type DrachenRenderer, type Figurhaltung, type Papierfigur, type RaumBild, type SchnappschussOptionen,
+  type BandSeite, type Bewegung, type BoxtuerOptionen, type DrachenRenderer, type Figurhaltung, type Papierfigur, type RaumBild, type SchnappschussOptionen,
   SCHATTEN_LEICHT, auf, bewegungsGrenzen, figurAufloesung, figurBild, figurSchnappschuss, flammenUmrisse, gangWeite, loese, papierfigurSchritte,
-  posenFigur, schnappschussMassstab, skaliert, standStellung, standardRenderer, stellung, teilDateienFuer, teilDateienFuerEi, zeichenplan, zeichneFigur,
+  BOXTUER_OHNE, figurBoxtuerSchritte, posenFigur, schnappschussMassstab, skaliert, standStellung, standardRenderer, stellung, teilDateienFuer, teilDateienFuerEi, zeichenplan, zeichneFigur,
 } from '@drachen/darstellung';
 import { BildCache, alsBlobUrl, bildAbbildung, datenKopie, stabilerSchluessel } from './bild-cache.ts';
 import { mitGrafik } from './grafik.ts';
 import { MUSTER_VORRAT, musterLeerlauf, musterVorab, musterVorrat } from './muster-pool.ts';
 import {
-  type RaumBewegung, type RaumBildOptionen, type RaumBitmap, type Teilesatz, erstelleRaumBitmaps, halsAmUnterrand, istSkelett, tiefsterPunkt,
+  type RaumBewegung, type RaumBildOptionen, type RaumBitmap, type Teilesatz, erstelleRaumBitmaps, halsAmUnterrand, istSkelett,
 } from './raum-bitmaps.ts';
 import { type Schritte, type Vorrang, Zeitplaner, einSchritt } from './zeitplan.ts';
 
-export { musterLeerlauf, musterVorrat, stabilerSchluessel, halsAmUnterrand, tiefsterPunkt };
+export { musterLeerlauf, musterVorrat, stabilerSchluessel, halsAmUnterrand };
 export type { RaumBewegung, RaumBildOptionen, RaumBitmap, Teilesatz };
 
 export interface BildOptionen {
@@ -184,6 +184,12 @@ function figurHolen(kopie: Aussehen, haltung: Figurhaltung, aufloesung: number, 
     schritteFuerDrachen(vorrang, kopie, (r) => papierfigurSchritte(r, kopie, { haltung, aufloesung, skelett: istSkelett(teilesatz) }), teilesatz));
 }
 
+/** Figur der Boxtür: Standfigur ohne Bilder für Beine und Flügel (sie stehen ganz hinter der Tür), halber Aufbau. */
+function boxtuerFigur(kopie: Aussehen, aufloesung: number, vorrang: Vorrang, teilesatz: Teilesatz): Promise<Papierfigur> {
+  return figuren.holen(`boxtuer|${aufloesung.toFixed(4)}|${teilesatz}|${stabilerSchluessel(kopie)}`, () =>
+    schritteFuerDrachen(vorrang, kopie, (r) => papierfigurSchritte(r, kopie, { aufloesung, skelett: istSkelett(teilesatz), ohneGruppen: BOXTUER_OHNE }), teilesatz));
+}
+
 /** Gerätepixel je Einheit des Kontexts (aus seiner Transformation), für den Schatten der Teile. */
 function kontextSkala(ctx: CanvasRenderingContext2D): number {
   const m = ctx.getTransform();
@@ -272,7 +278,13 @@ export function drachenSpielFigur(aussehen: Aussehen, o: SpielFigurOptionen): Pr
 
 // ------------------------------------------------------------------ Raum-Bitmaps & Eier (Fassade)
 
-const raum = erstelleRaumBitmaps({ figurHolen, schnappschuss, einreihenFuerDrachen, einreihenFuerEi });
+/** Boxtür aus der Figur in Ruhestellung (Stufe nach dem Maßstab des Stalls). */
+function boxtuer(kopie: Aussehen, o: BoxtuerOptionen, vorrang: Vorrang, teilesatz: Teilesatz): Promise<RaumBild> {
+  return boxtuerFigur(kopie, figurAufloesung(o.massstab, o.dichte ?? 1, 'bild'), vorrang, teilesatz)
+    .then((figur) => mitGrafik(() => planer.einreihen(vorrang, () => figurBoxtuerSchritte(figur, o))));
+}
+
+const raum = erstelleRaumBitmaps({ figurHolen, schnappschuss, boxtuer, einreihenFuerDrachen, einreihenFuerEi });
 
 export const {
   drachenRaumBild,

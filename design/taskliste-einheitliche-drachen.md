@@ -7,7 +7,7 @@ Quelle: Entscheidung des Auftraggebers am 2026-12-09 – Ansatz (a) mit (b) als 
 - [x] **E1 · Kopf und Hals der Figur in Standbild-Güte.** Kopf und Hals der Figur sehen in Ruhe, im Porträtausschnitt und in Bewegung so gut aus wie die heutigen Standbilder: natürliche Proportionen (Hals nicht gestaucht, Kopf nicht zu tief oder zu weit hinten), sauberer Übergang ohne Kehlflecken, Bänder, Kanten; Naht beim Drehen (Fressen, Liegen, Kiefer) bleibt verdeckt. Deckungsgleich mit dem Standbild muss der Kopf nicht sein (Auftraggeber 2026-12-09); der Augenversatz im Bogen ist nur ein Hinweis.
 - [x] **E2 · Auflösungsstufen.** Teile je Anzeigegröße in 1–2-facher Zielauflösung, ruhende Bilder 2-fach mit Halbierungsschritten; Rennen weiter 60 Bilder/s in Firefox und Chromium (sichtbar).
 - [x] **E3 · Ruhebild und Schatten.** Ruhende Raumbilder aus der Ruhestellung; feste Bilder mit Gesamtschatten.
-- [ ] **E4 · Ganzbild, Porträt und Ersatzbild aus der Figur.** `DrachenBild`, Porträt (Box, Trophäenzimmer, `DrachenKopf`), Ersatzbild im Rennen; Porträtausschnitt ohne ferne Glieder; Cache je Drache.
+- [x] **E4 · Ganzbild, Porträt und Ersatzbild aus der Figur.** `DrachenBild`, Porträt (Box, Trophäenzimmer, `DrachenKopf`), Ersatzbild im Rennen; Porträtausschnitt ohne ferne Glieder; Cache je Drache.
 - [ ] **E5 · Boxtür.** Drei Stellungen (wach, dösen, fressen) samt Kauen; Türkante, Halsbreite, Schnauzenpunkt aus der Lösung.
 - [ ] **E6 · Rückbau.** Feste Posen und Boxtür aus `bauen`/`zeichenplan`, Posen-Demos und Vergleichsseiten (`posen-c`, `einheit`) entfernen.
 - [ ] **E7 · Abschluss.** Vergleichsbogen, Leistung, ADR-Nachtrag (ADR 0015), Firefox-Lauf.

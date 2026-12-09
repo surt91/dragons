@@ -10,9 +10,9 @@
  */
 import type { Aussehen, EiAussehen } from '@drachen/kern';
 import {
-  type BandSeite, type Bewegung, type DrachenRenderer, type Figurhaltung, type Papierfigur, type RaumBild,
-  SCHATTEN_LEICHT, auf, bewegungsGrenzen, figurAufloesung, figurBild, flammenUmrisse, gangWeite, loese, papierfigurSchritte, skaliert,
-  standardRenderer, stellung, teilDateienFuer, teilDateienFuerEi, zeichenplan, zeichneFigur,
+  type BandSeite, type Bewegung, type DrachenRenderer, type Figurhaltung, type Papierfigur, type RaumBild, type SchnappschussOptionen,
+  SCHATTEN_LEICHT, auf, bewegungsGrenzen, figurAufloesung, figurBild, figurSchnappschuss, flammenUmrisse, gangWeite, loese, papierfigurSchritte,
+  posenFigur, schnappschussMassstab, skaliert, standStellung, standardRenderer, stellung, teilDateienFuer, teilDateienFuerEi, zeichenplan, zeichneFigur,
 } from '@drachen/darstellung';
 import { BildCache, alsBlobUrl, bildAbbildung, datenKopie, stabilerSchluessel } from './bild-cache.ts';
 import { mitGrafik } from './grafik.ts';
@@ -115,16 +115,6 @@ function einreihenFuerEi<T>(vorrang: Vorrang, ei: EiAussehen, auftrag: (r: Drach
   return mitGrafik(() => eiVorbereitet(ei).then(() => planer.einreihen(vorrang, (r) => einSchritt(() => auftrag(r)))));
 }
 
-function zeichne(r: DrachenRenderer, aussehen: Aussehen, o: Required<BildOptionen>): HTMLCanvasElement {
-  return r.zeichne(aussehen, {
-    breite: o.breite * o.dichte,
-    hoehe: o.hoehe * o.dichte,
-    rand: o.rand * o.dichte,
-    bodenschatten: o.bodenschatten,
-    skelett: o.skelett,
-  });
-}
-
 // ------------------------------------------------------------------ Bilder & Sprites
 
 const bilder = new BildCache<string>(120, (url) => URL.revokeObjectURL(url));
@@ -141,7 +131,7 @@ function schluessel(aussehen: Aussehen, o: Required<BildOptionen>): string {
 export function drachenBildUrl(aussehen: Aussehen, optionen: BildOptionen): Promise<string> {
   const o = aufgeloest(optionen);
   const kopie = datenKopie(aussehen);
-  return bilder.holen(schluessel(kopie, o), async () => alsBlobUrl(await einreihenFuerDrachen('vorn', kopie, (r) => zeichne(r, kopie, o), o.skelett)));
+  return bilder.holen(schluessel(kopie, o), async () => alsBlobUrl((await schnappschuss(kopie, ganzbild(o), 'vorn', o.skelett)).canvas));
 }
 
 /** Bereits fertiges Bild ohne Warten (verhindert Flackern beim erneuten Anzeigen). */
@@ -156,12 +146,33 @@ export function drachenBildSofort(aussehen: Aussehen, optionen: BildOptionen): s
 export function drachenSprite(aussehen: Aussehen, optionen: BildOptionen): Promise<HTMLCanvasElement> {
   const o = aufgeloest({ bodenschatten: false, rand: 4, ...optionen });
   const kopie = datenKopie(aussehen);
-  return sprites.holen(schluessel(kopie, o), () => einreihenFuerDrachen('vorn', kopie, (r) => zeichne(r, kopie, o), o.skelett));
+  return sprites.holen(schluessel(kopie, o), async () => (await schnappschuss(kopie, ganzbild(o), 'vorn', o.skelett)).canvas);
 }
 
 // ------------------------------------------------------------------ Papierfiguren & Minispiele
 
 const figuren = new BildCache<Papierfigur>(48);
+
+/** Feste Bilder sind Schnappschüsse der Standfigur in ihrer Ruhestellung (Standbild „stehend“). */
+const RUHE = posenFigur('stehend')!;
+
+/** Ganzbild in fester Größe (Gerätepixel aus `dichte`), mittig eingepasst. */
+function ganzbild(o: Required<BildOptionen>): SchnappschussOptionen {
+  return { ausschnitt: 'ganz', passend: { breite: o.breite, hoehe: o.hoehe }, rand: o.rand, dichte: o.dichte, bodenschatten: o.bodenschatten };
+}
+
+/**
+ * Schnappschuss der Figur in Ruhestellung: Die Figur entsteht in der Stufe „bild“ zum geschätzten Maßstab und wird mit
+ * allen Bildern dieser Stufe geteilt (schrittweise gebaut); das Bild selbst ist ein Auftrag der Warteschlange.
+ */
+function schnappschuss(kopie: Aussehen, o: SchnappschussOptionen, vorrang: Vorrang, skelett = false): Promise<RaumBild> {
+  const dichte = o.dichte ?? 1;
+  const aufloesung = figurAufloesung(schnappschussMassstab(kopie, { ...o, skelett }), dichte, 'bild');
+  return figurHolen(kopie, 'stehend', aufloesung, vorrang, skelett).then((figur) => {
+    const f = figur.glieder;
+    return mitGrafik(() => planer.einreihen(vorrang, () => einSchritt(() => figurSchnappschuss(figur, loese(f, standStellung(f, RUHE)), o))));
+  });
+}
 
 /**
  * Papierfigur eines Drachen: Teile in einer Haltung (Stand- oder Flugfigur) einmal gezeichnet, in der Auflösungsstufe
@@ -262,7 +273,7 @@ export function drachenSpielFigur(aussehen: Aussehen, o: SpielFigurOptionen): Pr
 
 // ------------------------------------------------------------------ Raum-Bitmaps & Eier (Fassade)
 
-const raum = erstelleRaumBitmaps({ figurHolen, einreihenFuerDrachen, einreihenFuerEi });
+const raum = erstelleRaumBitmaps({ figurHolen, schnappschuss, einreihenFuerDrachen, einreihenFuerEi });
 
 export const {
   drachenRaumBild,

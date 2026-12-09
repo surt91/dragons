@@ -5,7 +5,7 @@
  */
 import type { Aussehen, EiAussehen, Pose } from '@drachen/kern';
 import {
-  type DrachenRenderer, type Figurhaltung, type Papierfigur, type RaumBild, type Rechteck,
+  type DrachenRenderer, type Figurhaltung, type Papierfigur, type RaumBild, type Rechteck, type SchnappschussOptionen,
   BOXTUER_MAUL, KAU_TAKT, SCHATTEN_LEICHT, bewegungsGrenzen, figurAufloesung, figurBild, loese, posenFigur, raumStellung, skaliert, standStellung, zeichneFigur,
 } from '@drachen/darstellung';
 import type { Alphamaske } from '../raeume/geometrie.ts';
@@ -200,6 +200,8 @@ function bewegungsArt(o: RaumBildOptionen): 'kauen' | 'bewegung' | null {
 export interface RaumRenderDienst {
   /** `aufloesung`: Stufe der Teile aus `figurAufloesung`. */
   figurHolen(kopie: Aussehen, haltung: Figurhaltung, aufloesung: number, vorrang: Vorrang): Promise<Papierfigur>;
+  /** Festes Bild der Figur in Ruhestellung (Ganzbild oder Porträt). */
+  schnappschuss(kopie: Aussehen, o: SchnappschussOptionen, vorrang: Vorrang): Promise<RaumBild>;
   einreihenFuerDrachen<T>(vorrang: Vorrang, aussehen: Aussehen, auftrag: (r: DrachenRenderer) => T): Promise<T>;
   einreihenFuerEi<T>(vorrang: Vorrang, ei: EiAussehen, auftrag: (r: DrachenRenderer) => T): Promise<T>;
 }
@@ -218,9 +220,8 @@ export function erstelleRaumBitmaps(dienst: RaumRenderDienst) {
         return alsRaumBitmap(figurBild(figur, loese(figur.glieder, standStellung(figur.glieder, pf)), { massstab: o.massstab, dichte: o.dichte }));
       }
       // Porträts stehen in Fenstern (Kopf im Steckbrief, in Listen) und vorn im Raum: Vorrang; die Boxtür gehört zum Raum
-      return alsRaumBitmap(await dienst.einreihenFuerDrachen(o.portraet ? 'vorn' : 'hinten', kopie, (r) => (o.portraet
-        ? r.bild(kopie, { ausschnitt: 'portraet', passend: o.portraet, fest: true, dichte: o.dichte, rand: 0 })
-        : boxtuerBild(r, kopie, o))), o.boxtuer);
+      if (o.portraet) return alsRaumBitmap(await dienst.schnappschuss(kopie, { ausschnitt: 'portraet', passend: o.portraet, dichte: o.dichte }, 'vorn'));
+      return alsRaumBitmap(await dienst.einreihenFuerDrachen('hinten', kopie, (r) => boxtuerBild(r, kopie, o)), o.boxtuer);
     });
   }
 

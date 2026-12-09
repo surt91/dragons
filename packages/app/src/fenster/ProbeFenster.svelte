@@ -73,6 +73,7 @@
     aussehen: REFERENZ_AUSSEHEN.wyvern,
     schild: null,
     massstab: 1,
+    teilesatz: 'lebend' as const,
   };
 
   /** Gegner-Darstellung für das Finale gegen Grauschwinge in der Gruft (ADR 0032, Skelett-Teilesatz). */
@@ -80,7 +81,7 @@
     name: 'Grauschwinge',
     gestuet: 'Ruinen',
     art: 'glutdrache' as const,
-    skelett: true,
+    teilesatz: 'skelett' as const,
     /** Doppelt so groß wie der eigene Drache (Auftraggeber 2026-12-08; das ausgestellte Skelett wäre noch größer). */
     massstab: 2,
     aussehen: {

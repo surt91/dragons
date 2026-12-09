@@ -40,7 +40,23 @@ export interface RaumBitmap {
   readonly welt: Rechteck;
 }
 
+/**
+ * Welcher Teilesatz einen Drachen zeichnet: lebende Drachentexturen oder das Skelett (Grauschwinge, ADR 0032). Bei jedem
+ * Bild Pflicht, damit kein Bild still auf die Haut zurückfällt.
+ */
+export type Teilesatz = 'lebend' | 'skelett';
+
+/** Ob der Teilesatz das Skelett ist (für die Optionen der Darstellung). */
+export function istSkelett(t: Teilesatz): boolean {
+  switch (t) {
+    case 'lebend': return false;
+    case 'skelett': return true;
+    default: { const nie: never = t; return nie; }
+  }
+}
+
 export interface RaumBildOptionen {
+  teilesatz: Teilesatz;
   /** Bühnenpixel je Welteinheit. */
   massstab: number;
   pose?: Pose;
@@ -172,17 +188,17 @@ async function alsRaumBitmap(bild: RaumBild, boxtuer?: BoxtuerVariante): Promise
  */
 function boxtuerBild(r: DrachenRenderer, aussehen: Aussehen, o: RaumBildOptionen, kauStufe = 0): RaumBild {
   const echt = r.bild(aussehen, {
-    pose: 'boxtuer', variante: o.boxtuer, massstab: o.massstab, dichte: o.dichte, rand: 2, kauStufe,
+    pose: 'boxtuer', variante: o.boxtuer, massstab: o.massstab, dichte: o.dichte, rand: 2, kauStufe, skelett: istSkelett(o.teilesatz),
     ...(o.tuerHoehe !== undefined ? { tuerHoehe: o.tuerHoehe } : {}),
   });
   if (echt.tuerkante) return echt;
-  return r.bild(aussehen, { ausschnitt: 'portraet', pose: 'stehend', massstab: o.massstab, dichte: o.dichte, rand: 0 });
+  return r.bild(aussehen, { ausschnitt: 'portraet', pose: 'stehend', massstab: o.massstab, dichte: o.dichte, rand: 0, skelett: istSkelett(o.teilesatz) });
 }
 
 function raumSchluessel(art: string, daten: unknown, o: RaumBildOptionen): string {
   const p = o.portraet ? `${Math.round(o.portraet.breite)}x${Math.round(o.portraet.hoehe)}` : '';
   const pose = o.boxtuer ? `boxtuer-${o.boxtuer}${o.tuerHoehe !== undefined ? `-${o.tuerHoehe.toFixed(1)}` : ''}` : (o.pose ?? 'stehend');
-  return `${art}|${pose}|${o.massstab.toFixed(4)}|${o.dichte}|${p}|${stabilerSchluessel(daten)}`;
+  return `${art}|${pose}|${o.massstab.toFixed(4)}|${o.dichte}|${p}|${o.teilesatz}|${stabilerSchluessel(daten)}`;
 }
 
 /** Papierfigur einer Pose im Raum: Figur, Bewegung und Stellung des Standbilds (null: Porträt, Boxtür). */
@@ -199,10 +215,10 @@ function bewegungsArt(o: RaumBildOptionen): 'kauen' | 'bewegung' | null {
 /** Renderer-Aufträge, über die `erstelleRaumBitmaps` den gemeinsamen WebGL-Planer anspricht. */
 export interface RaumRenderDienst {
   /** `aufloesung`: Stufe der Teile aus `figurAufloesung`. */
-  figurHolen(kopie: Aussehen, haltung: Figurhaltung, aufloesung: number, vorrang: Vorrang): Promise<Papierfigur>;
+  figurHolen(kopie: Aussehen, haltung: Figurhaltung, aufloesung: number, vorrang: Vorrang, teilesatz: Teilesatz): Promise<Papierfigur>;
   /** Festes Bild der Figur in Ruhestellung (Ganzbild oder Porträt). */
-  schnappschuss(kopie: Aussehen, o: SchnappschussOptionen, vorrang: Vorrang): Promise<RaumBild>;
-  einreihenFuerDrachen<T>(vorrang: Vorrang, aussehen: Aussehen, auftrag: (r: DrachenRenderer) => T): Promise<T>;
+  schnappschuss(kopie: Aussehen, o: SchnappschussOptionen, vorrang: Vorrang, teilesatz: Teilesatz): Promise<RaumBild>;
+  einreihenFuerDrachen<T>(vorrang: Vorrang, aussehen: Aussehen, auftrag: (r: DrachenRenderer) => T, teilesatz: Teilesatz): Promise<T>;
   einreihenFuerEi<T>(vorrang: Vorrang, ei: EiAussehen, auftrag: (r: DrachenRenderer) => T): Promise<T>;
 }
 
@@ -216,12 +232,12 @@ export function erstelleRaumBitmaps(dienst: RaumRenderDienst) {
     const pf = raumFigur(o);
     return raumBilder.holen(raumSchluessel('drache', kopie, o), async () => {
       if (pf) {
-        const figur = await dienst.figurHolen(kopie, pf.haltung, figurAufloesung(o.massstab, o.dichte, 'bild'), 'hinten');
+        const figur = await dienst.figurHolen(kopie, pf.haltung, figurAufloesung(o.massstab, o.dichte, 'bild'), 'hinten', o.teilesatz);
         return alsRaumBitmap(figurBild(figur, loese(figur.glieder, standStellung(figur.glieder, pf)), { massstab: o.massstab, dichte: o.dichte }));
       }
       // Porträts stehen in Fenstern (Kopf im Steckbrief, in Listen) und vorn im Raum: Vorrang; die Boxtür gehört zum Raum
-      if (o.portraet) return alsRaumBitmap(await dienst.schnappschuss(kopie, { ausschnitt: 'portraet', passend: o.portraet, dichte: o.dichte }, 'vorn'));
-      return alsRaumBitmap(await dienst.einreihenFuerDrachen('hinten', kopie, (r) => boxtuerBild(r, kopie, o)), o.boxtuer);
+      if (o.portraet) return alsRaumBitmap(await dienst.schnappschuss(kopie, { ausschnitt: 'portraet', passend: o.portraet, dichte: o.dichte }, 'vorn', o.teilesatz));
+      return alsRaumBitmap(await dienst.einreihenFuerDrachen('hinten', kopie, (r) => boxtuerBild(r, kopie, o), o.teilesatz), o.boxtuer);
     });
   }
 
@@ -233,7 +249,7 @@ export function erstelleRaumBitmaps(dienst: RaumRenderDienst) {
       const stand = await drachenRaumBild(kopie, o);
       if (stand.halsBreite === null) return null;
       const bilder: RaumBild[] = [];
-      for (let i = 0; i < stufen; i++) bilder.push(await dienst.einreihenFuerDrachen('hinten', kopie, (r) => boxtuerBild(r, kopie, o, i)));
+      for (let i = 0; i < stufen; i++) bilder.push(await dienst.einreihenFuerDrachen('hinten', kopie, (r) => boxtuerBild(r, kopie, o, i), o.teilesatz));
       const m = o.massstab, d = bilder[0]!.dichte;
       const welt = {
         minX: Math.min(...bilder.map((b) => b.welt.minX)), maxX: Math.max(...bilder.map((b) => b.welt.maxX)),
@@ -262,7 +278,7 @@ export function erstelleRaumBitmaps(dienst: RaumRenderDienst) {
     const kopie = datenKopie(aussehen);
     return raumBewegungen.holen(raumSchluessel('bewegung', kopie, o), async () => {
       // eigene Figur in der Stufe „bewegt“: Die Teile der Stufe „bild“ wären je Bild 2–2,8-fach zu verkleinern (körnig)
-      const [figur, stand] = await Promise.all([dienst.figurHolen(kopie, pf.haltung, figurAufloesung(o.massstab, o.dichte, 'bewegt'), 'hinten'), drachenRaumBild(kopie, o)]);
+      const [figur, stand] = await Promise.all([dienst.figurHolen(kopie, pf.haltung, figurAufloesung(o.massstab, o.dichte, 'bewegt'), 'hinten', o.teilesatz), drachenRaumBild(kopie, o)]);
       const f = figur.glieder, m = o.massstab, d = Math.max(0.25, Math.min(4, o.dichte));
       const rand = 8 / m;
       const g = bewegungsGrenzen(figur, pf.bewegung, [loese(f, standStellung(f, pf))]);
@@ -290,14 +306,14 @@ export function erstelleRaumBitmaps(dienst: RaumRenderDienst) {
     return raumBilder.sofort(raumSchluessel('drache', aussehen, o));
   }
 
-  function eiRaumBild(ei: EiAussehen, o: Omit<RaumBildOptionen, 'pose' | 'portraet'>, vorrang: Vorrang = 'hinten'): Promise<RaumBitmap> {
+  function eiRaumBild(ei: EiAussehen, o: Omit<RaumBildOptionen, 'pose' | 'portraet' | 'teilesatz'>, vorrang: Vorrang = 'hinten'): Promise<RaumBitmap> {
     const kopie = datenKopie(ei);
-    return raumBilder.holen(raumSchluessel('ei', kopie, o), async () =>
+    return raumBilder.holen(raumSchluessel('ei', kopie, { ...o, teilesatz: 'lebend' }), async () =>
       alsRaumBitmap(await dienst.einreihenFuerEi(vorrang, kopie, (r) => r.eiBild(kopie, { massstab: o.massstab, dichte: o.dichte, rand: 2 }))));
   }
 
-  function eiRaumBildSofort(ei: EiAussehen, o: Omit<RaumBildOptionen, 'pose' | 'portraet'>): RaumBitmap | undefined {
-    return raumBilder.sofort(raumSchluessel('ei', ei, o));
+  function eiRaumBildSofort(ei: EiAussehen, o: Omit<RaumBildOptionen, 'pose' | 'portraet' | 'teilesatz'>): RaumBitmap | undefined {
+    return raumBilder.sofort(raumSchluessel('ei', ei, { ...o, teilesatz: 'lebend' }));
   }
 
   function eiBildUrl(ei: EiAussehen, hoehe: number): Promise<string> {

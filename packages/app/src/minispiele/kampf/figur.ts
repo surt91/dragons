@@ -9,7 +9,7 @@
  */
 import type { Aussehen, FeinesZeichen, Kommando, Zeichen } from '@drachen/kern';
 import { BAND_FALL, type BandSeite, KAMPF_ZEICHEN, type KampfBewegung, kampfMasse, kampfPaar, kampfStellung, mische } from '@drachen/darstellung';
-import { type SpielFigur, drachenSpielFigur } from '../../lib/drachenbilder.ts';
+import { type SpielFigur, type Teilesatz, drachenSpielFigur } from '../../lib/drachenbilder.ts';
 import type { KampfGegner } from './gegner.ts';
 import { BAND_REIHENFOLGE, type Band } from './texte.ts';
 
@@ -112,11 +112,11 @@ function alsKampffigur(sf: SpielFigur, m: number, weite: number): Kampffigur {
   };
 }
 
-function ladeFigur(aussehen: Aussehen, skelett = false): Promise<SpielFigur> {
+function ladeFigur(aussehen: Aussehen, teilesatz: Teilesatz): Promise<SpielFigur> {
   // Der Rahmen umfasst Grundstellung und Ansagen; Vorstoß und Odem dürfen über ihn hinaus (gezeichnet wird ohne Zuschnitt).
   return drachenSpielFigur(aussehen, {
     bewegungen: ['kampfstand', ...KAMPF_ZEICHEN],
-    stand: { bewegung: 'kampfstand', t: 0 }, passend: KAMPFFIGUR_GROESSE, dichte: 2, skelett,
+    stand: { bewegung: 'kampfstand', t: 0 }, passend: KAMPFFIGUR_GROESSE, dichte: 2, teilesatz,
   });
 }
 
@@ -124,8 +124,8 @@ function ladeFigur(aussehen: Aussehen, skelett = false): Promise<SpielFigur> {
  * Lädt beide Kampffiguren und stellt sie im selben Maßstab auf (`kampfPaar`). Ein größerer Gegner (`massstab` > 1)
  * wird um diesen Faktor vergrößert; der Abstand wächst um die halbe Mehrgröße, damit beide sich weiter treffen.
  */
-export async function ladeKampfpaar(eigen: Aussehen, gegner: Pick<KampfGegner, 'aussehen' | 'skelett' | 'massstab'>): Promise<Kampfpaar> {
-  const [a, b] = await Promise.all([ladeFigur(eigen), ladeFigur(gegner.aussehen, Boolean(gegner.skelett))]);
+export async function ladeKampfpaar(eigen: Aussehen, gegner: Pick<KampfGegner, 'aussehen' | 'teilesatz' | 'massstab'>): Promise<Kampfpaar> {
+  const [a, b] = await Promise.all([ladeFigur(eigen, 'lebend'), ladeFigur(gegner.aussehen, gegner.teilesatz)]);
   const m = Math.min(a.bild.massstab, b.bild.massstab);
   const paar = kampfPaar(a.figur.glieder, b.figur.glieder);
   const f = gegner.massstab;

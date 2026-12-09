@@ -3,6 +3,7 @@
  * Rivalen (ADR 0027), trägt er dessen Namen und Aussehen; sonst steht er mit dem Referenzaussehen seiner Art im Ring
  * (Gegner haben kein eigenes Genom). Abgesetzt vom eigenen Drachen ist er durch die Farbe seiner Bänder.
  */
+import type { Teilesatz } from '../../lib/drachenbilder.ts';
 import { type ArtId, type AushaengeschildImFeld, type Aussehen, type GegnerAnzeige, REFERENZ_AUSSEHEN } from '@drachen/kern';
 
 export interface KampfGegner {
@@ -11,8 +12,8 @@ export interface KampfGegner {
   readonly art: ArtId;
   readonly aussehen: Aussehen;
   readonly schild: AushaengeschildImFeld | null;
-  /** Skelett-Teilesatz statt lebender Drachentexturen nutzen (Grauschwinge). */
-  readonly skelett?: boolean;
+  /** Teilesatz, mit dem der Gegner gezeichnet wird (Grauschwinge: Skelett). */
+  readonly teilesatz: Teilesatz;
   /** Größe im Kampf im Verhältnis zum eigenen Drachen (1 = gleich groß; Grauschwinge 2, ADR 0032/Q8). */
   readonly massstab: number;
 }
@@ -25,6 +26,6 @@ export function kampfGegner(g: { readonly name: string; readonly gestuet: string
   const schild = anzeige?.aushaengeschild ?? null;
   return {
     name: anzeige?.name ?? g.name, gestuet: anzeige?.gestuet ?? g.gestuet, art: g.art,
-    aussehen: schild?.imJahr.aussehen ?? REFERENZ_AUSSEHEN[g.art], schild, massstab: 1,
+    aussehen: schild?.imJahr.aussehen ?? REFERENZ_AUSSEHEN[g.art], schild, massstab: 1, teilesatz: 'lebend',
   };
 }

@@ -12,7 +12,7 @@
 <script lang="ts">
   import type { Aussehen } from '@drachen/kern';
   import { bildAuftrag } from '../bild-auftrag.svelte.ts';
-  import { type Groesse, GROESSEN, drachenBildSofort, drachenBildUrl } from '../drachenbilder.ts';
+  import { type Groesse, GROESSEN, type Teilesatz, drachenBildSofort, drachenBildUrl } from '../drachenbilder.ts';
   import BildFehler from './BildFehler.svelte';
 
   interface Props {
@@ -27,8 +27,8 @@
     grund?: 'aquarell' | 'keiner';
     /** Größe relativ zum ausgewachsenen Tier (0–1); Jungtiere erscheinen kleiner. */
     skala?: number;
-    /** Skelett-Teilesatz statt lebender Drachentexturen nutzen (Grauschwinge). */
-    skelett?: boolean;
+    /** Teilesatz (Standard: lebend; Grauschwinge: Skelett). */
+    teilesatz?: Teilesatz;
     /** Zusätzliche CSS-Klasse. */
     class?: string;
   }
@@ -42,7 +42,7 @@
     bodenschatten = true,
     grund = 'aquarell',
     skala = 1,
-    skelett = false,
+    teilesatz = 'lebend',
     class: klasse = '',
   }: Props = $props();
 
@@ -52,7 +52,7 @@
   });
 
   const auftrag = bildAuftrag(() => {
-    const optionen = { breite: masse.breite, hoehe: masse.hoehe, bodenschatten, skelett };
+    const optionen = { breite: masse.breite, hoehe: masse.hoehe, bodenschatten, teilesatz };
     return {
       // Liest das Aussehen vollständig (auch verschachtelt) – Änderungen lösen neues Rendern aus.
       sofort: () => drachenBildSofort(aussehen, optionen),

@@ -89,8 +89,8 @@
 
   /** Drache als Standfigur; misslingt sie, ein ruhendes Bild wie bisher. */
   function laden(a: Aussehen = aussehen): Promise<Sprite> {
-    return drachenSpielFigur(a, { bewegungen: ['gehen', 'ruhe'], stand: { bewegung: 'ruhe', t: 0 }, passend: SPRITE_GROESSE, dichte: 2 })
-      .then(alsSprite, () => drachenSprite(a, { ...SPRITE_GROESSE, dichte: 2 }).then((bild) => ({ bild, ...SPRITE_GROESSE })));
+    return drachenSpielFigur(a, { bewegungen: ['gehen', 'ruhe'], stand: { bewegung: 'ruhe', t: 0 }, passend: SPRITE_GROESSE, dichte: 2, teilesatz: 'lebend' })
+      .then(alsSprite, () => drachenSprite(a, { ...SPRITE_GROESSE, dichte: 2, teilesatz: 'lebend' }).then((bild) => ({ bild, ...SPRITE_GROESSE })));
   }
 
   /** Gemalte Figuren hinter dem Richterpult (eine im Alltag, beide Rollen im Dreier-Gremium). */

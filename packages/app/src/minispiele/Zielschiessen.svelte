@@ -130,7 +130,7 @@
     if (assistenz) return;
     let aktuell = true;
     geladen = false;
-    drachenSpielFigur(aussehen, { bewegungen: ['ruhe', 'feuerspucken'], stand: { bewegung: 'ruhe', t: 0 }, passend: FIGUR_MALGROESSE, dichte: 2 })
+    drachenSpielFigur(aussehen, { bewegungen: ['ruhe', 'feuerspucken'], stand: { bewegung: 'ruhe', t: 0 }, passend: FIGUR_MALGROESSE, dichte: 2, teilesatz: 'lebend' })
       .then(alsFigur, () => null)
       .then((f) => {
         if (!aktuell) return;
@@ -152,7 +152,7 @@
     const finalist = [...schiessGegner].sort((a, b) => b.etappe2 - a.etappe2)[0];
     spielGegner = schiessGegner.map((g) => ({ ...g, figur: null }));
     if (finalist) {
-      drachenSpielFigur(finalist.aussehen, { bewegungen: ['ruhe', 'feuerspucken'], stand: { bewegung: 'ruhe', t: 0 }, passend: FIGUR_MALGROESSE, dichte: 2 })
+      drachenSpielFigur(finalist.aussehen, { bewegungen: ['ruhe', 'feuerspucken'], stand: { bewegung: 'ruhe', t: 0 }, passend: FIGUR_MALGROESSE, dichte: 2, teilesatz: 'lebend' })
         .then(alsFigur, () => null)
         .then((f) => {
           if (!aktuell) return;

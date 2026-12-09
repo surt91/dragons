@@ -40,7 +40,8 @@
       return;
     }
     const aussehen = drachenAussehen(spiel.stand, drachenId);
-    const o = { massstab: 1, dichte, portraet: { breite: innenB, hoehe: innenH } };
+    // Bildnisse zeigen eigene Drachen
+    const o = { massstab: 1, dichte, portraet: { breite: innenB, hoehe: innenH }, teilesatz: 'lebend' as const };
     const sofort = drachenRaumBildSofort(aussehen, o);
     if (sofort) {
       url = sofort.url;

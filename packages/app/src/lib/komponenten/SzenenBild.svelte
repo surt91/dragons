@@ -41,7 +41,7 @@
 
   const nahAuftrag = bildAuftrag(() => {
     if (darstellung !== 'nah') return { sofort: () => '', laden: async () => '' };
-    const o = { massstab: 1, dichte, portraet: NAH_MASSE };
+    const o = { massstab: 1, dichte, portraet: NAH_MASSE, teilesatz: 'lebend' as const };
     return {
       sofort: () => drachenRaumBildSofort(aussehen, o)?.url ?? null,
       laden: () => drachenRaumBild(aussehen, o).then((b) => b.url),

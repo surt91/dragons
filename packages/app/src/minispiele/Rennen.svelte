@@ -82,11 +82,11 @@
   const mitHilfen = $derived(STRECKENHILFEN[strecke.hilfen].hilfen);
   const istFeldrennen = $derived(gegnerFeld.length > 0);
 
-  const SPRITE = { breite: 200, hoehe: 128, dichte: 2 };
+  const SPRITE = { breite: 200, hoehe: 128, dichte: 2, teilesatz: 'lebend' } as const;
   /** Flugfigur, über Flügelschlag und Gleiten auf 200 Einheiten Breite eingepasst. */
-  const FLUG = { passend: { breite: 200, hoehe: 400 }, anzeige: DRACHE_ANZEIGE };
+  const FLUG = { passend: { breite: 200, hoehe: 400 }, anzeige: DRACHE_ANZEIGE, teilesatz: 'lebend' } as const;
   /** Gangfigur am Boden: lange, flache Drachen (Lindwurm) brauchen einen breiten Rahmen. */
-  const GANG = { passend: { breite: 300, hoehe: 180 }, anzeige: DRACHE_ANZEIGE };
+  const GANG = { passend: { breite: 300, hoehe: 180 }, anzeige: DRACHE_ANZEIGE, teilesatz: 'lebend' } as const;
   /** Übergang zwischen Schlag und Gleiten (Sekunden). */
   const BLENDE = 0.3;
   let sprite = $state<Sprite | null>(null);

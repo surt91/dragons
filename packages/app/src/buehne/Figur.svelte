@@ -72,7 +72,8 @@
 
   /** Optionen für Standbild und Bewegung eines Drachen (Pose bzw. Porträt oder Boxtür). */
   const bildOptionen = (obj: DrachenObjekt): RaumBildOptionen => ({
-    massstab: obj.massstab, pose: obj.pose, dichte, ...(obj.portraet ? { portraet: obj.portraet } : {}),
+    // auf der Bühne stehen nur lebende Drachen (Grauschwinges Skelett in der Wächterhalle ist gemalt)
+    massstab: obj.massstab, pose: obj.pose, dichte, teilesatz: 'lebend', ...(obj.portraet ? { portraet: obj.portraet } : {}),
     ...(obj.boxtuer ? { boxtuer: obj.boxtuer.variante } : {}),
     ...(obj.boxtuer?.tuerHoehe !== undefined ? { tuerHoehe: obj.boxtuer.tuerHoehe } : {}),
   });

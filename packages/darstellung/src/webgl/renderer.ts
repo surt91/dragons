@@ -22,6 +22,7 @@ import { TEILE, TEIL_GRUPPEN, TEIL_NAMEN, type Wiederholung } from '../teile/man
 import { SKELETT_TEILE } from '../teile/skelett.ts';
 import type { Rampe } from '../farbe.ts';
 import type { Punkt } from '../geometrie/vektor.ts';
+import { atlasPacken, aufRaster } from './atlas.ts';
 import { type BildOptionen, type RaumBild, bildDaten, bildInhalt, bildRahmen, zuschneiden } from './bild.ts';
 import { type TeileQuellen, befehlsDateien, texturWahl } from './bedarf.ts';
 import { GrafikFehler, type KontextZustand, Kontextwache } from './kontext.ts';
@@ -49,6 +50,27 @@ export interface RenderOptionen {
 }
 
 export type { TeileQuellen } from './bedarf.ts';
+
+/** Ein Plan für `zeichneAtlas`: Bildgröße in Pixeln, Pixel je Welt-Einheit und Weltpunkt in der Bildmitte. */
+export interface AtlasAuftrag {
+  readonly plan: Zeichenplan;
+  readonly breite: number;
+  readonly hoehe: number;
+  readonly massstab: number;
+  readonly mitte: Punkt;
+}
+
+/** Ergebnis von `zeichneAtlas`: Bild der Seite und Platz des Plans darin (Pixel, y nach unten). */
+export interface AtlasBild {
+  readonly bild: HTMLCanvasElement;
+  readonly x: number;
+  readonly y: number;
+}
+
+/** Weltausschnitt eines Bildes von `breite` × `hoehe` Pixeln um `mitte` bei `massstab` Pixeln je Welt-Einheit. */
+function weltAusschnitt(breite: number, hoehe: number, massstab: number, [cx, cy]: Punkt): { minX: number; minY: number; maxX: number; maxY: number } {
+  return { minX: cx - breite / (2 * massstab), maxX: cx + breite / (2 * massstab), minY: cy - hoehe / (2 * massstab), maxY: cy + hoehe / (2 * massstab) };
+}
 
 interface Textur {
   tex: WebGLTexture;
@@ -346,21 +368,35 @@ export class DrachenRenderer {
   private rendern(
     plan: Zeichenplan, welt: { minX: number; minY: number; maxX: number; maxY: number }, pxB: number, pxH: number, bodenschatten: boolean,
   ): void {
+    const breite = Math.max(1, Math.round(pxB)), hoehe = Math.max(1, Math.round(pxH));
+    this.leinwandMindestens(breite, hoehe);
+    this.bereich = { x: 0, y: this.canvas.height - hoehe, breite, hoehe };
+    this.planInBereich(plan, welt, 0, 0, breite, hoehe, bodenschatten);
+  }
+
+  /**
+   * Die Leinwand wächst nur, und in groben Stufen (`leinwandStufe`): Jede Größenänderung legt die Zeichenpuffer neu an
+   * und wartet auf die Grafik (pixelgenau wachsend kostete das im Zuchtbuch ≈ 160 ms). Bilder liegen unten links
+   * (Ursprung von WebGL).
+   */
+  private leinwandMindestens(breite: number, hoehe: number): void {
+    if (this.canvas.width < breite) this.canvas.width = leinwandStufe(breite, this.canvas.width);
+    if (this.canvas.height < hoehe) this.canvas.height = leinwandStufe(hoehe, this.canvas.height);
+  }
+
+  /** Zeichnet einen Plan in den Bereich ab (x, y) (GL-Pixel, y nach oben) der Leinwand; nur dieser wird geleert. */
+  private planInBereich(
+    plan: Zeichenplan, welt: { minX: number; minY: number; maxX: number; maxY: number }, x: number, y: number, breite: number, hoehe: number,
+    bodenschatten: boolean,
+  ): void {
     const res = this.lebend();
     const fehlt = [...befehlsDateien(plan.befehle, this.eigene)].filter((url) => !this.texturen.has(url));
     if (fehlt.some((url) => this.verworfen.has(url))) throw new GrafikFehler('unterbrochen', 'Teile nach Verlust des WebGL-Kontexts neu zu laden');
     if (fehlt.length > 0) throw new Error(`Teile nicht geladen (vorher DrachenRenderer.laden): ${fehlt.join(', ')}`);
     const gl = this.gl;
-    const breite = Math.max(1, Math.round(pxB)), hoehe = Math.max(1, Math.round(pxH));
-    // Die Leinwand wächst nur, und in groben Stufen (`leinwandStufe`): Jede Größenänderung legt die Zeichenpuffer neu an
-    // und wartet auf die Grafik (pixelgenau wachsend kostete das im Zuchtbuch ≈ 160 ms). Das Bild liegt unten links
-    // (Ursprung von WebGL), `bereich` sagt, wo es im Kanvas steht.
-    if (this.canvas.width < breite) this.canvas.width = leinwandStufe(breite, this.canvas.width);
-    if (this.canvas.height < hoehe) this.canvas.height = leinwandStufe(hoehe, this.canvas.height);
-    this.bereich = { x: 0, y: this.canvas.height - hoehe, breite, hoehe };
-    gl.viewport(0, 0, breite, hoehe);
+    gl.viewport(x, y, breite, hoehe);
     gl.enable(gl.SCISSOR_TEST);
-    gl.scissor(0, 0, breite, hoehe);
+    gl.scissor(x, y, breite, hoehe);
     gl.clearColor(0, 0, 0, 0);
     gl.clear(gl.COLOR_BUFFER_BIT);
     gl.enable(gl.BLEND);
@@ -382,6 +418,40 @@ export class DrachenRenderer {
       this.befehl(res, b, musterTex, zelle);
     }
     gl.bindVertexArray(null);
+  }
+
+  /**
+   * Zeichnet mehrere Pläne (ohne Bodenschatten) auf Atlasseiten (`atlasPacken`): ein Durchgang und eine Kopie in ein
+   * 2D-Canvas je Seite statt je Plan. Jeder Plan wird mit Maßstab und Mitte wie bei `zeichnePlan` eingepasst und
+   * liegt pixelgleich an seinem Platz (Pixel, y nach unten) im Bild seiner Seite.
+   */
+  zeichneAtlas(auftraege: readonly AtlasAuftrag[]): AtlasBild[] {
+    const { plaetze, seiten } = atlasPacken(auftraege, LEINWAND_GROB);
+    const bilder = seiten.map((seite, k) => {
+      this.leinwandMindestens(seite.breite, seite.hoehe);
+      this.bereich = { x: 0, y: this.canvas.height - seite.hoehe, ...seite };
+      // die ganze Seite leeren: Lücken zwischen den Plätzen dürfen nichts von früheren Bildern behalten
+      const gl = this.gl;
+      gl.enable(gl.SCISSOR_TEST);
+      gl.scissor(0, 0, seite.breite, seite.hoehe);
+      gl.clearColor(0, 0, 0, 0);
+      gl.clear(gl.COLOR_BUFFER_BIT);
+      auftraege.forEach((a, i) => {
+        const p = plaetze[i]!;
+        if (p.seite !== k) return;
+        const welt = weltAusschnitt(a.breite, a.hoehe, a.massstab, a.mitte);
+        this.planInBereich(a.plan, welt, p.x, seite.hoehe - p.y - aufRaster(a.hoehe), a.breite, a.hoehe, false);
+      });
+      const ziel = document.createElement('canvas');
+      ziel.width = seite.breite;
+      ziel.height = seite.hoehe;
+      const ctx = ziel.getContext('2d');
+      if (!ctx) throw new Error('2D-Kontext nicht verfügbar');
+      ctx.drawImage(this.canvas, 0, this.bereich.y, seite.breite, seite.hoehe, 0, 0, seite.breite, seite.hoehe);
+      this.lebend();
+      return ziel;
+    });
+    return plaetze.map((p, i) => ({ bild: bilder[p.seite]!, x: p.x, y: p.y + aufRaster(auftraege[i]!.hoehe) - auftraege[i]!.hoehe }));
   }
 
   /** Engster Bereich deckender Pixel im zuletzt gezeichneten Bild (Gerätepixel, y nach unten) oder null. */
@@ -421,8 +491,7 @@ export class DrachenRenderer {
     const bw = Math.max(1, bb.maxX - bb.minX), bh = Math.max(1, bb.maxY - bb.minY);
     const s = optionen.massstab ?? Math.max(1e-6, Math.min((breite - 2 * rand) / bw, (hoehe - 2 * rand) / bh));
     const [cx, cy] = optionen.mitte ?? [(bb.minX + bb.maxX) / 2, (bb.minY + bb.maxY) / 2];
-    const welt = { minX: cx - breite / (2 * s), maxX: cx + breite / (2 * s), minY: cy - hoehe / (2 * s), maxY: cy + hoehe / (2 * s) };
-    this.rendern(plan, welt, breite, hoehe, optionen.bodenschatten ?? true);
+    this.rendern(plan, weltAusschnitt(breite, hoehe, s, [cx, cy]), breite, hoehe, optionen.bodenschatten ?? true);
 
     const ctx = ziel.getContext('2d');
     if (!ctx) throw new Error('2D-Kontext nicht verfügbar');

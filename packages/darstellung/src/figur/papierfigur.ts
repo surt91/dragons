@@ -99,7 +99,10 @@ const leeresBild = (): HTMLCanvasElement => {
 
 /** Eine gezeichnete Ebene im Raster der Figur: ihr Bild im Fenster `f` (Raster). */
 interface Ebenenbild {
+  /** Atlasseite, auf der die Ebene liegt, und ihre linke obere Ecke darin. */
   readonly bild: HTMLCanvasElement;
+  readonly qx: number;
+  readonly qy: number;
   readonly f: Fenster;
 }
 
@@ -135,7 +138,8 @@ function teilbildAus(
     for (const form of formen) formZeichnen(ctx, form, (p) => { const q = px(p); return [q[0] - x0, q[1] - y0]; }, s);
     ctx.globalCompositeOperation = 'source-in';
   }
-  ctx.drawImage(eb.bild, eb.f.x0 - f.x0, eb.f.y0 - f.y0);
+  const b = eb.f.x1 - eb.f.x0, h = eb.f.y1 - eb.f.y0;
+  ctx.drawImage(eb.bild, eb.qx, eb.qy, b, h, eb.f.x0 - f.x0, eb.f.y0 - f.y0, b, h);
   return { bild, x: f.x0, y: f.y0 };
 }
 
@@ -184,7 +188,7 @@ function formZeichnen(ctx: CanvasRenderingContext2D, f: Form, px: (p: Punkt) => 
 const hatHaut = (g: Gliederfigur): boolean => !g.skelett;
 
 /** Glieder, die über eine Haut gezeichnet werden und kein eigenes Bild haben (Leibglieder, Ober- und Unterschenkel). */
-function hautTeile(f: Pick<Papierfigur, 'glieder' | 'haut' | 'beinhaut' | 'fluegelhaut'>): Set<number> {
+function hautTeile(f: { glieder: Gliederfigur; haut: unknown; beinhaut: readonly unknown[]; fluegelhaut: readonly unknown[] }): Set<number> {
   const aus = new Set(f.haut ? f.glieder.leib : []);
   f.glieder.beine.forEach((b, k) => { if (f.beinhaut[k]) aus.add(b.oben).add(b.unten); });
   f.glieder.fluegel.forEach((r, k) => { if (f.fluegelhaut[k]) aus.add(r.innen); });
@@ -229,21 +233,21 @@ export function* papierfigurSchritte(
       breite: b, hoehe: h, massstab: s, mitte: [r.minX + (f.x0 + b / 2) / s, r.maxY - (f.y0 + h / 2) / s], bodenschatten: false, rand: 0,
     });
   };
-  const ebenen = new Map<string, Ebenenbild | null>();
-  const ebene = (schluessel: string): Ebenenbild | null => {
-    if (!ebenen.has(schluessel)) {
-      const befehle = g.ebenen[schluessel] ?? [];
-      const grenzen = befehlsGrenzen(befehle);
-      const f = grenzen ? fenster(grenzen, 2) : null;
-      ebenen.set(schluessel, f ? { bild: zeichneEbene(befehle, f), f } : null);
-    }
-    return ebenen.get(schluessel) ?? null;
-  };
+  const weg = new Set(optionen.ohneGruppen ?? []);
+  const ohneFerne = optionen.standbild?.ohneFerne ?? false;
+  /** Bleibt das Teil leer (Gruppe weggelassen oder fernes Glied im Porträt)? */
+  const leer = (t: Gliederfigur['teile'][number]): boolean =>
+    weg.has(t.gruppe) || (ohneFerne && t.fern && (t.gruppe === 'bein' || t.gruppe === 'fluegel'));
+  const mitHaut = hatHaut(g);
+  const beinHaut = g.beine.map((b) => b.haut !== null && !leer(g.teile[b.oben]!));
+  const fluegelHaut = g.fluegel.map((r) => r.haut !== null && !leer(g.teile[r.innen]!));
+  const ohneBild = hautTeile({ glieder: g, haut: mitHaut, beinhaut: beinHaut, fluegelhaut: fluegelHaut });
+  const ebenen = ebenenZeichnen(renderer, g, benoetigteEbenen(g, { mitHaut, beinHaut, fluegelHaut, ohneBild, leer }), fenster, s);
+  yield;
 
   const teilbild = (teil: Pick<Gliederfigur['teile'][number], 'ebene' | 'formen'>): Teilbild =>
-    teilbildAus(ebene(teil.ebene), teil.formen, fenster, px, s);
+    teilbildAus(ebenen.get(teil.ebene) ?? null, teil.formen, fenster, px, s);
   // Leib als eine Haut (ungeschnitten bis auf den Umriss); die Leibglieder brauchen dann kein eigenes Bild
-  const mitHaut = hatHaut(g);
   let haut: Hautbild | null = null;
   if (mitHaut) {
     const hb = teilbild({ ebene: g.teile[g.leib[g.wurzel]!]!.ebene, formen: g.haut.formen });
@@ -252,23 +256,16 @@ export function* papierfigurSchritte(
   }
   // Beine: Ober- und Unterschenkel als eine Haut je Bein
   const beinhaut: (Hautbild | null)[] = [];
-  const weg = new Set(optionen.ohneGruppen ?? []);
-  const ohneFerne = optionen.standbild?.ohneFerne ?? false;
-  /** Bleibt das Teil leer (Gruppe weggelassen oder fernes Glied im Porträt)? */
-  const leer = (t: Gliederfigur['teile'][number]): boolean =>
-    weg.has(t.gruppe) || (ohneFerne && t.fern && (t.gruppe === 'bein' || t.gruppe === 'fluegel'));
-  for (const b of g.beine) {
-    beinhaut.push(b.haut && !leer(g.teile[b.oben]!) ? { ...teilbild({ ebene: g.teile[b.oben]!.ebene, formen: b.haut.formen }), netz: b.haut.netz } : null);
+  for (const [k, b] of g.beine.entries()) {
+    beinhaut.push(b.haut && beinHaut[k] ? { ...teilbild({ ebene: g.teile[b.oben]!.ebene, formen: b.haut.formen }), netz: b.haut.netz } : null);
     yield;
   }
   // Flügel: Arm und innere Membran als Haut, deren Rand am Rücken bleibt
   const fluegelhaut: (Hautbild | null)[] = [];
-  for (const r of g.fluegel) {
-    const teil = g.teile[r.innen]!;
-    fluegelhaut.push(r.haut && !leer(teil) ? { ...teilbild(teil), netz: r.haut } : null);
+  for (const [k, r] of g.fluegel.entries()) {
+    fluegelhaut.push(r.haut && fluegelHaut[k] ? { ...teilbild(g.teile[r.innen]!), netz: r.haut } : null);
     yield;
   }
-  const ohneBild = hautTeile({ glieder: g, haut, beinhaut, fluegelhaut });
   const bilder: Teilbild[] = [];
   for (const [i, teil] of g.teile.entries()) {
     const ohne = ohneBild.has(i) || leer(teil);
@@ -281,6 +278,41 @@ export function* papierfigurSchritte(
     glieder: g, aufloesung: s, bilder, haut, beinhaut, fluegelhaut, kopfZu, rasterZuWelt: [1 / s, 0, 0, -1 / s, r.minX, r.maxY],
     weltZuRaster: [s, 0, 0, -s, -r.minX * s, r.maxY * s], kiefer,
   };
+}
+
+/** Ebenen, aus denen die Figur Teile schneidet: Häute und die Teile mit eigenem Bild. */
+function benoetigteEbenen(g: Gliederfigur, w: {
+  mitHaut: boolean; beinHaut: readonly boolean[]; fluegelHaut: readonly boolean[]; ohneBild: ReadonlySet<number>;
+  leer: (t: Gliederfigur['teile'][number]) => boolean;
+}): Set<string> {
+  const aus = new Set<string>();
+  if (w.mitHaut) aus.add(g.teile[g.leib[g.wurzel]!]!.ebene);
+  g.beine.forEach((b, k) => { if (w.beinHaut[k]) aus.add(g.teile[b.oben]!.ebene); });
+  g.fluegel.forEach((r, k) => { if (w.fluegelHaut[k]) aus.add(g.teile[r.innen]!.ebene); });
+  g.teile.forEach((t, i) => { if (!w.ohneBild.has(i) && !w.leer(t)) aus.add(t.ebene); });
+  return aus;
+}
+
+/**
+ * Zeichnet die Ebenen in einem Durchgang auf Atlasseiten (F8: statt je Ebene eine eigene Leinwand und Kopie), jede eng
+ * gefasst und deckungsgleich mit dem Raster. Leere Ebenen fehlen.
+ */
+function ebenenZeichnen(
+  renderer: DrachenRenderer, g: Gliederfigur, schluessel: ReadonlySet<string>, fenster: (w: Rechteck, rand: number) => Fenster | null, s: number,
+): Map<string, Ebenenbild> {
+  const r = g.rahmen;
+  const liste: { schluessel: string; befehle: Befehl[]; f: Fenster }[] = [];
+  for (const k of schluessel) {
+    const befehle = g.ebenen[k] ?? [];
+    const grenzen = befehlsGrenzen(befehle);
+    const f = grenzen ? fenster(grenzen, 2) : null;
+    if (f) liste.push({ schluessel: k, befehle, f });
+  }
+  const orte = renderer.zeichneAtlas(liste.map(({ befehle, f }) => {
+    const b = f.x1 - f.x0, h = f.y1 - f.y0;
+    return { plan: { ...g.plan, befehle }, breite: b, hoehe: h, massstab: s, mitte: [r.minX + (f.x0 + b / 2) / s, r.maxY - (f.y0 + h / 2) / s] as Punkt };
+  }));
+  return new Map(liste.map((e, i) => [e.schluessel, { bild: orte[i]!.bild, qx: orte[i]!.x, qy: orte[i]!.y, f: e.f }]));
 }
 
 /**

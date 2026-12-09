@@ -7,7 +7,7 @@ import { describe, expect, it } from 'vitest';
 import type { Punkt } from '../src/geometrie/vektor.ts';
 import { type Bewegung, stellung } from '../src/figur/bewegung.ts';
 import { gliederfigur } from '../src/figur/gliederung.ts';
-import { HAUT_SCHEIBEN, ausgeduennt, gemischt, hautGewichte, hautInStellung, hautnetz } from '../src/figur/haut.ts';
+import { HAUT_SCHEIBEN, UEBERLAPPUNG, anNaehtenGeweitet, ausgeduennt, hautScheiben, gemischt, hautGewichte, hautInStellung, hautnetz } from '../src/figur/haut.ts';
 import { auf } from '../src/figur/matrix.ts';
 import { loese } from '../src/figur/stellung.ts';
 
@@ -85,10 +85,12 @@ describe('Leibhaut', () => {
     }
   });
 
-  it.each(FIGUREN)(`%s: etwa ${HAUT_SCHEIBEN} Scheiben vom Schwanzende bis zum Kopfgelenk, die den Leib in Ruhe decken`, (_, g) => {
-    const netz = hautnetz(g);
-    expect(netz.length - 1).toBeGreaterThan(HAUT_SCHEIBEN * 0.6);
-    expect(netz.length - 1).toBeLessThan(HAUT_SCHEIBEN * 1.4);
+  it.each(FIGUREN)(`%s: etwa ${HAUT_SCHEIBEN} Scheiben (mehr bei vielen Gliedern) vom Schwanzende bis zum Kopfgelenk, die den Leib in Ruhe decken`, (_, g) => {
+    const netz = hautnetz(g), soll = hautScheiben(g);
+    expect(soll).toBeGreaterThanOrEqual(HAUT_SCHEIBEN);
+    expect(soll).toBeGreaterThanOrEqual((g.leib.length - 1) * 4);
+    expect(netz.length - 1).toBeGreaterThan(soll * 0.6);
+    expect(netz.length - 1).toBeLessThan(soll * 1.4);
     expect(netz[0]!.stelle).toBe(0);
     expect(netz[netz.length - 1]!.stelle).toBe(g.haut.ende);
     for (let k = 1; k < netz.length; k++) expect(netz[k]!.stelle).toBeGreaterThan(netz[k - 1]!.stelle);
@@ -162,6 +164,43 @@ describe('Leibhaut', () => {
       const kg = g.teile[g.kopf]!.gelenk, h = auf(gemischt(l.zeichnen, g.haut.gewichte[g.haut.ende]!), kg), z = auf(l.zeichnen[g.kopf]!, kg);
       expect(Math.hypot(h[0] - z[0], h[1] - z[1]), `${b} ${t}: Hautende`).toBeLessThan(1e-9);
     }
+  });
+
+  it.each(FIGUREN)(`%s: Clip-Flächen überlappen an jeder Naht um ${UEBERLAPPUNG} px je Seite, Außenränder bleiben`, (_, g) => {
+    const netz = hautnetz(g), P = 20;
+    // Konvex und ohne spitze Ecken (unter 30°): Dort rückt die Ecke nur begrenzt nach außen (`anNaehtenGeweitet`)
+    const konvex = (v: readonly Punkt[]): boolean => {
+      const s = v.map((a, i) => {
+        const b = v[(i + 1) % 4]!, c = v[(i + 2) % 4]!, ux = b[0] - a[0], uy = b[1] - a[1], wx = c[0] - b[0], wy = c[1] - b[1];
+        return (ux * wy - uy * wx) / (Math.hypot(ux, uy) * Math.hypot(wx, wy) || 1);
+      });
+      return s.every((x) => x > 0.5) || s.every((x) => x < -0.5);
+    };
+    let geprueft = 0;
+    for (const [b, t] of STELLUNGEN) {
+      const Z = hautInStellung(netz, loese(g, stellung(g, b, t))).map(([o, u]) => [[o[0] * P, o[1] * P], [u[0] * P, u[1] * P]] as [Punkt, Punkt]);
+      for (let k = 0; k + 1 < Z.length; k++) {
+        const [o0, u0] = Z[k]!, [o1, u1] = Z[k + 1]!, v = [o0, u0, u1, o1];
+        if (!konvex(v)) continue;
+        const vorn = k > 0, hinten = k + 2 < Z.length;
+        const w = anNaehtenGeweitet(v, [vorn, false, hinten, false], UEBERLAPPUNG);
+        const m = [(v[0]![0] + v[1]![0] + v[2]![0] + v[3]![0]) / 4, (v[0]![1] + v[1]![1] + v[2]![1] + v[3]![1]) / 4];
+        for (let i = 0; i < 4; i++) {
+          const a = v[i]!, c = v[(i + 1) % 4]!, l = Math.hypot(c[0] - a[0], c[1] - a[1]);
+          if (l < 1) continue;
+          // Einheitsnormale der Kante, vom Schwerpunkt weg
+          let n: Punkt = [(c[1] - a[1]) / l, -(c[0] - a[0]) / l];
+          if ((a[0] - m[0]!) * n[0] + (a[1] - m[1]!) * n[1] < 0) n = [-n[0], -n[1]];
+          const abstand = (p: Punkt): number => (p[0] - a[0]) * n[0] + (p[1] - a[1]) * n[1];
+          const soll = [vorn, false, hinten, false][i] ? UEBERLAPPUNG : 0;
+          expect(abstand(w[i]!), `${b} Scheibe ${k} Kante ${i}`).toBeGreaterThanOrEqual(soll - 1e-6);
+          expect(abstand(w[(i + 1) % 4]!), `${b} Scheibe ${k} Kante ${i}`).toBeGreaterThanOrEqual(soll - 1e-6);
+          if (!soll) expect(Math.abs(abstand(w[i]!)) + Math.abs(abstand(w[(i + 1) % 4]!)), `${b} Scheibe ${k} Außenrand ${i}`).toBeLessThan(1e-6);
+          geprueft++;
+        }
+      }
+    }
+    expect(geprueft).toBeGreaterThan(STELLUNGEN.length * netz.length * 2.5);
   });
 
   it('gleiche Figur, gleiches Netz', () => {

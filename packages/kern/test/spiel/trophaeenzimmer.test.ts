@@ -6,7 +6,7 @@ import {
   haengeAuf, legeInsLager, lebensendeAlter, moeglicheLagen, moeglicheWandplaetze, nimmAb, nimmFundstueckAuf, pruefeAbnehmen, pruefeAufhaengen,
   pruefeAufstellen, pruefeBriefFreigabe, pruefeGemaelde, pruefeInsLager, pruefeLage, pruefeWidmung, raeumePokalschrankAutomatisch,
   karte, meisterurkundeVon, moeglicheEhrenplaetze, schreibeBindungsmomente, serialisiere, setzeGemaelde, stelleAuf, trophaeen, trophaeenzimmer, wandstuecke,
-  widmeGedenktafel, LEERES_TROPHAEENZIMMER,
+  widmeGedenktafel, LEERES_TROPHAEENZIMMER, WANDSTUECKE, type WandstueckId, type Ligaausgang, IDEALSTANDARD, standardtreue, phaenotypVon, AUFZUCHT,
 } from '../../src/index.ts';
 const trophaeenzimmerLeer = () => LEERES_TROPHAEENZIMMER;
 import { verabschiede } from '../../src/spiel/drachenleben.ts';
@@ -415,6 +415,84 @@ describe('Wandstücke', () => {
     expect(u?.drache).toBe(s.drachen['T2']!.name);
     expect(u?.titel).toBe('Dorfmeister im Rennen');
     expect(u?.gestuet).toBe(s.gestuet.name);
+  });
+
+  const seit = (s: Spielstand, id: WandstueckId) => wandstuecke(s).find((w) => w.id === id)?.seit;
+
+  it('Schild und Schwert: der erste gewonnene Kampf, auch ein gewonnener Turnierkampf; andere Disziplinen zählen nicht', () => {
+    const s0 = mitErgebnissen(gestuet(), ergebnis('dorf', 'schau', 1, 5));
+    expect(seit(s0, 'schildUndSchwert')).toBeNull();
+    const kampf = (woche: number, ausgang: Ligaausgang): StartErgebnis => ({
+      ...ergebnis('dorf', 'kampf', 1, woche), platz: undefined as unknown as number, teilnehmer: 2,
+      ligakampf: { gegner: { rivale: 'kaltfurt', name: 'Frost', art: 'glutdrache', aushaengeschild: false }, ausgang },
+    });
+    const s1 = mitErgebnissen(s0, kampf(8, 'niederlage'), kampf(9, 'unentschieden'));
+    expect(seit(s1, 'schildUndSchwert')).toBeNull();
+    const s2 = mitErgebnissen(s1, kampf(14, 'sieg'));
+    expect(seit(s2, 'schildUndSchwert')).toBe(14);
+    const teilnehmer = [0, 1].map((i) => ({ setzplatz: i + 1, name: `K${i}`, art: 'glutdrache' as const, gestuet: 'x', ...(i === 1 ? { eigen: true as const } : {}) }));
+    const turnier = (sieger: 0 | 1): StartErgebnis => ({
+      ...ergebnis('dorf', 'kampf', 4, 11), meisterschaft: true,
+      turnier: { teilnehmer: teilnehmer as never, spiele: [{ runde: 'viertelfinale', paarung: 0, teilnehmer: [0, 1], sieger, lp: [0, 1], lpMax: [5, 5], gaenge: 3 }] },
+    });
+    expect(seit(mitErgebnissen(s2, turnier(0)), 'schildUndSchwert')).toBe(14);
+    const w = wandstuecke(mitErgebnissen(s2, turnier(1))).find((x) => x.id === 'schildUndSchwert');
+    expect(w?.seit).toBe(11);
+    expect(w?.anlass).toContain(s2.drachen['T1']!.name);
+  });
+
+  it('Dankschreiben des Königs: ab dem ersten erfüllten Lieferauftrag', () => {
+    const s = gestuet();
+    expect(seit(s, 'dankschreiben')).toBeNull();
+    expect(seit({ ...s, auftraege: { ...s.auftraege, ersterErfuellt: 17 } }, 'dankschreiben')).toBe(17);
+  });
+
+  it('Urkunde für hohe Standardtreue: erster im Gestüt geschlüpfter Drache über der Schwelle, sobald er erwachsen ist', () => {
+    const ab = WANDSTUECKE.standardtreue.bedingung.ab;
+    const ideal = Object.fromEntries(Object.entries(IDEALSTANDARD.glutdrache.ideal).map(([l, a]) => [l, [a, a]]));
+    let s = gestuet();
+    const r = fuegeTierHinzu(s, { geschlecht: 'weiblich', genotypen: ideal });
+    s = { ...r.stand, woche: 100 };
+    const d = s.drachen[r.id]!;
+    const treue = standardtreue(phaenotypVon(d).aussehen, 'glutdrache');
+    expect(treue).toBeGreaterThanOrEqual(ab);
+    // Die beiden Wildtiere T1/T2 liegen weit darunter (Gründerniveau).
+    for (const id of ['T1', 'T2']) expect(standardtreue(phaenotypVon(s.drachen[id]!).aussehen, 'glutdrache')).toBeLessThan(ab);
+    const geschluepft = 60;
+    s = aendereDrache(s, r.id, { geschluepft });
+    expect(seit(s, 'standardtreue')).toBe(geschluepft + AUFZUCHT.reifeWochen);
+    expect(seit({ ...s, woche: geschluepft + AUFZUCHT.reifeWochen - 1 }, 'standardtreue')).toBeNull();
+    // Gründer, Zukäufe und beim Halter Geschlüpfte zählen nicht.
+    expect(seit(aendereDrache(s, r.id, { herkunft: 'start' }), 'standardtreue')).toBeNull();
+    expect(seit(aendereDrache(s, r.id, { herkunft: 'markt' }), 'standardtreue')).toBeNull();
+    expect(seit(aendereDrache(s, r.id, { status: 'halter', beiHalter: { id: 'birkengrund', seit: 70, weg: 'ei' } as never }), 'standardtreue')).toBeNull();
+  });
+});
+
+describe('Zuchterfolg „Ahnentafel der Gründertiere“', () => {
+  it('kommt mit dem ersten im Gestüt geschlüpften Enkel eines Gründertiers in den Schubladenschrank', () => {
+    let s = gestuet();
+    s = aendereDrache(s, 'T1', { herkunft: 'start' });
+    s = aendereDrache(s, 'T2', { herkunft: 'start' });
+    const ahnen = (x: Spielstand) => erinnerungen(x).filter((e) => e.schluessel === 'zuchterfolg:ahnentafel');
+    const kind = fuegeTierHinzu(s, { geschlecht: 'weiblich', mutter: 'T1', vater: 'T2', aenderung: { geschluepft: 40 } });
+    s = kind.stand;
+    expect(ahnen(s)).toEqual([]);
+    const fremd = fuegeTierHinzu(s, { geschlecht: 'maennlich', aenderung: { herkunft: 'markt' } });
+    s = fremd.stand;
+    const enkel = fuegeTierHinzu(s, { geschlecht: 'weiblich', mutter: kind.id, vater: fremd.id, aenderung: { geschluepft: 80 } });
+    const frueher = fuegeTierHinzu(enkel.stand, { geschlecht: 'maennlich', mutter: kind.id, vater: fremd.id, aenderung: { geschluepft: 75 } });
+    s = frueher.stand;
+    const a = ahnen(s);
+    expect(a).toHaveLength(1);
+    expect(a[0]).toMatchObject({ art: 'zuchterfolg', artName: 'Zuchterfolg', titel: 'Ahnentafel der Gründertiere', woche: 75, drachenId: frueher.id, platz: null });
+    // Das Kind eines Zukaufs ist kein Enkel der Gründer; ein beim Halter geschlüpfter Enkel zählt nicht.
+    expect(ahnen(aendereDrache(s, kind.id, { herkunft: 'markt' }))).toEqual([]);
+    const s2 = aendereDrache(aendereDrache(s, frueher.id, { beiHalter: { id: 'birkengrund', seit: 75, weg: 'ei' } as never }), enkel.id, { beiHalter: { id: 'birkengrund', seit: 80, weg: 'ei' } as never });
+    expect(ahnen(s2)).toEqual([]);
+    // aufhängen und wieder laden
+    const h = haengeAuf(s, a[0]!.erinnerung, 0);
+    expect(erinnerungen(deserialisiere(serialisiere(h))).find((e) => e.schluessel === 'zuchterfolg:ahnentafel')?.platz).toBe(0);
   });
 });
 

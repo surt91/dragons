@@ -23,7 +23,10 @@ import {
 } from './daten/trophaeenzimmer.ts';
 import { DISZIPLIN_NAMEN, JAHRESWERTUNG, LIGA_REIHENFOLGE } from './daten/wettbewerb.ts';
 import { mitZimmer, zimmerVon } from './fundstuecke.ts';
-import { absoluteWoche, fuelleText, gebaeudeStufe } from './grundlagen.ts';
+import { AUFZUCHT } from './daten/aufzucht.ts';
+import { absoluteWoche, fuelleText, gebaeudeStufe, hauptart, phaenotypVon } from './grundlagen.ts';
+import { eigenerLigaausgang } from './kampfliga.ts';
+import { standardtreue } from './standard.ts';
 import { type Belegung, type RasterGrund, freieLagen, gueltigeBelegung, pruefeLage } from './raster.ts';
 import { type Trophaee, championtitel, trophaeen, trophaeenGroesse } from './trophaeen.ts';
 import { istMeistersieg, meistertitel } from './wettbewerb.ts';
@@ -64,7 +67,12 @@ export function erinnerungsSchluessel(e: Erinnerung): string {
         default: return unbekannt(e);
       }
     case 'schleife': return `schleife:${e.startId}`;
-    case 'zuchterfolg': return `zuchterfolg:${e.farbschlagId}`;
+    case 'zuchterfolg':
+      switch (e.erfolg) {
+        case 'farbschlag': return `zuchterfolg:${e.farbschlagId}`;
+        case 'ahnentafel': return 'zuchterfolg:ahnentafel';
+        default: return unbekannt(e);
+      }
     case 'brief': return `brief:${e.briefId}`;
     case 'jahresbild': return `jahresbild:${e.jahr}`;
     default: return unbekannt(e);
@@ -449,7 +457,16 @@ function vorhandeneErinnerungen(stand: Spielstand): Omit<ErinnerungInfo, 'platz'
         break;
       case 'zuchterfolg':
         for (const f of stand.zucht?.farbschlaege ?? []) {
-          dazu({ art: 'zuchterfolg', farbschlagId: f.id }, { titel: `Farbschlag „${f.name}“`, woche: f.woche, drachenId: null });
+          dazu({ art: 'zuchterfolg', erfolg: 'farbschlag', farbschlagId: f.id }, { titel: `Farbschlag „${f.name}“`, woche: f.woche, drachenId: null });
+        }
+        {
+          const a = ahnentafel(stand);
+          if (a) {
+            dazu({ art: 'zuchterfolg', erfolg: 'ahnentafel' }, {
+              titel: 'Ahnentafel der Gründertiere', text: `${a.enkel.name}, Kind von ${a.kind.name}, Enkel von ${a.gruender.name}.`,
+              woche: a.enkel.geschluepft, drachenId: a.enkel.id,
+            });
+          }
         }
         break;
       case 'brief':
@@ -517,6 +534,8 @@ export interface WandstueckInfo {
   readonly beschreibung: string;
   /** Woche, seit der es hängt; `null` = noch nicht verdient (die Stelle an der Wand bleibt leer). */
   readonly seit: number | null;
+  /** Wofür es verdient wurde, in einem Satz (Drache, Veranstaltung); `null`, wo die Beschreibung reicht. */
+  readonly anlass: string | null;
 }
 
 export interface MeisterurkundeInfo {
@@ -559,10 +578,79 @@ export function meisterurkundeVon(stand: Spielstand): MeisterurkundeInfo | null 
   };
 }
 
-function erfuellt(stand: Spielstand, b: WandstueckBedingung): number | null {
+/** Ist ein Ergebnis ein gewonnener Kampf? Im Turnier zählt jeder gewonnene Turnierkampf. */
+function istKampfsieg(e: StartErgebnis): boolean {
+  if (e.disziplin !== 'kampf') return false;
+  if (e.turnier) {
+    const eigen = e.turnier.teilnehmer.findIndex((t) => t.eigen);
+    return e.turnier.spiele.some((m) => m.teilnehmer[m.sieger] === eigen);
+  }
+  return eigenerLigaausgang(e) === 'sieg';
+}
+
+/** Im eigenen Gestüt geschlüpft (nicht bei einem Halter, nicht gekauft, kein Gründertier). */
+function imGestuetGeschluepft(d: Drache): boolean {
+  return d.herkunft === 'zucht' && d.status !== 'fremd' && d.beiHalter?.weg !== 'ei';
+}
+
+/**
+ * Der erste im Gestüt geschlüpfte Drache mit mindestens `ab` Prozent Standardtreue als Erwachsener und die Woche, in der
+ * er erwachsen wurde; `null`, solange es keinen gibt.
+ */
+function ersteHoheStandardtreue(stand: Spielstand, ab: number): { readonly woche: number; readonly drache: Drache; readonly treue: number } | null {
+  let beste: { woche: number; drache: Drache; treue: number } | null = null;
+  for (const d of Object.values(stand.drachen)) {
+    if (!imGestuetGeschluepft(d)) continue;
+    const woche = d.geschluepft + AUFZUCHT.reifeWochen;
+    if (woche > stand.woche || (beste && woche >= beste.woche)) continue;
+    const treue = standardtreue(phaenotypVon(d).aussehen, hauptart(d.artanteile) ?? 'offen');
+    if (treue >= ab) beste = { woche, drache: d, treue };
+  }
+  return beste;
+}
+
+/**
+ * Die Ahnentafel der Gründertiere: der erste im Gestüt geschlüpfte Enkel eines Gründertiers (Gründer → Kind → Enkel,
+ * Kind und Enkel im Gestüt geschlüpft), mit einem Elternteil und Großelternteil auf dieser Linie; `null` vorher.
+ */
+export function ahnentafel(stand: Spielstand): { readonly enkel: Drache; readonly kind: Drache; readonly gruender: Drache } | null {
+  const eltern = (d: Drache) => [d.mutter, d.vater].flatMap((id) => (id !== null && stand.drachen[id] ? [stand.drachen[id]] : []));
+  let bester: { enkel: Drache; kind: Drache; gruender: Drache } | null = null;
+  for (const enkel of Object.values(stand.drachen)) {
+    if (!imGestuetGeschluepft(enkel) || (bester && enkel.geschluepft >= bester.enkel.geschluepft)) continue;
+    for (const kind of eltern(enkel)) {
+      if (!imGestuetGeschluepft(kind)) continue;
+      const gruender = eltern(kind).find((g) => g.herkunft === 'start');
+      if (gruender) {
+        bester = { enkel, kind, gruender };
+        break;
+      }
+    }
+  }
+  return bester;
+}
+
+function erfuellt(stand: Spielstand, b: WandstueckBedingung): { readonly woche: number; readonly anlass: string | null } | null {
   switch (b.art) {
-    case 'ersterMeistertitel': return ersterMeistersieg(stand)?.woche ?? null;
-    case 'gruendung': return 0;
+    case 'ersterMeistertitel': {
+      const e = ersterMeistersieg(stand);
+      return e ? { woche: e.woche, anlass: null } : null;
+    }
+    case 'gruendung': return { woche: 0, anlass: null };
+    case 'ersterKampfsieg': {
+      let erster: StartErgebnis | null = null;
+      for (const e of stand.wettbewerb.ergebnisse) if (istKampfsieg(e) && (!erster || e.woche < erster.woche)) erster = e;
+      if (!erster) return null;
+      return { woche: erster.woche, anlass: `Erster Sieg: ${stand.drachen[erster.drachenId]?.name ?? erster.drachenId}, ${erster.veranstaltung}.` };
+    }
+    case 'ersterAuftrag': {
+      const woche = stand.auftraege.ersterErfuellt;
+      return woche === undefined ? null : { woche, anlass: null };
+    }
+    case 'standardtreue': {
+      const t = ersteHoheStandardtreue(stand, b.ab);
+      return t ? { woche: t.woche, anlass: `Verliehen für ${t.drache.name}.` } : null;
+    }
     default: return unbekannt(b);
   }
 }
@@ -571,7 +659,8 @@ function erfuellt(stand: Spielstand, b: WandstueckBedingung): number | null {
 export function wandstuecke(stand: Spielstand): WandstueckInfo[] {
   return (Object.keys(WANDSTUECKE) as WandstueckId[]).map((id) => {
     const w = WANDSTUECKE[id];
-    return { id, name: w.name, beschreibung: w.beschreibung, seit: erfuellt(stand, w.bedingung) };
+    const e = erfuellt(stand, w.bedingung);
+    return { id, name: w.name, beschreibung: w.beschreibung, seit: e?.woche ?? null, anlass: e?.anlass ?? null };
   });
 }
 

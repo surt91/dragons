@@ -288,7 +288,7 @@ export {
   championtitel, trophaeenGroesse, trophaeenHerkunft, trophaeenAnlass, preiseAmFesttag, preiseDerEhrung, ehrentitel, type TrophaeenGewinn, type Preis,
 } from './trophaeen.ts';
 export {
-  trophaeenzimmer, zimmerMasse, ausstellbareStuecke, darfAnOrt, erinnerungen, groessteErfolge, wandstuecke, meisterurkundeVon, moeglicheLagen, moeglicheEhrenplaetze, moeglicheWandplaetze, hatEhrentitel,
+  trophaeenzimmer, zimmerMasse, ausstellbareStuecke, darfAnOrt, erinnerungen, groessteErfolge, wandstuecke, ahnentafel, meisterurkundeVon, moeglicheLagen, moeglicheEhrenplaetze, moeglicheWandplaetze, hatEhrentitel,
   grauschwingeZurRuhe,
   stueckSchluessel, erinnerungsSchluessel,
   pruefeAufstellen, stelleAuf, pruefeInsLager, legeInsLager, raeumePokalschrankAutomatisch,

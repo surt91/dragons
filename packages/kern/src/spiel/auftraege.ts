@@ -407,7 +407,7 @@ export function liefereAuftrag(stand: Spielstand, auftragId: string, drachenId: 
   const aktualisiert = kappeAuftraege(
     st.lieferauftraege.map((x) => (x.id === auftragId ? { ...x, status: 'erfuellt' as const, gelieferterDrache: drachenId } : x)),
   );
-  s = mitAuftraegen(s, { ...st, lieferauftraege: aktualisiert, deckrechte });
+  s = mitAuftraegen(s, { ...st, lieferauftraege: aktualisiert, deckrechte, ersterErfuellt: st.ersterErfuellt ?? s.woche });
 
   const meldung = fuelleText(AUFTRAG_TEXTE.geliefertEreignis, d, {
     kunde: auftrag.kunde,

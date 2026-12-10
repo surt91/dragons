@@ -900,6 +900,8 @@ export interface AuftragsStand {
   readonly naechsteId: number;
   readonly letzterAuftragWoche: number;
   readonly letzteDeckanfrageWoche: number;
+  /** Woche des ersten erfüllten Lieferauftrags (Wandstück „Dankschreiben des Königs“); fehlt, solange keiner erfüllt ist. */
+  readonly ersterErfuellt?: number;
 }
 
 /**
@@ -1156,7 +1158,8 @@ export interface Aufstellung<S> {
  * - `moment`: ein Bindungsmoment (`Drache.bindungsmomente`, je Stufe einmal) oder ein Ausflug (Lebensbuch `ausflug`,
  *   Woche und Szene, dazu das gesehene Bild einer Fassung).
  * - `schleife`: ein Sieg, der ein erster war – des Gestüts, eines Drachen oder in einer Disziplin (`StartErgebnis.startId`).
- * - `zuchterfolg`: ein anerkannter Farbschlag (`AnerkannterFarbschlag.id`).
+ * - `zuchterfolg`: ein anerkannter Farbschlag (`AnerkannterFarbschlag.id`) oder die Ahnentafel der Gründertiere (der
+ *   erste im Gestüt geschlüpfte Enkel eines Gründertiers, `ahnentafelEnkel`).
  * - `brief`: ein Brief aus dem Poststapel (`Brief.id`), den der Schubladenschrank aufbewahrt.
  * - `jahresbild`: das Gestüt am Tag der Ehrung eines Jahres.
  */
@@ -1169,7 +1172,8 @@ export type Erinnerung =
     readonly bild?: string;
   }
   | { readonly art: 'schleife'; readonly startId: string }
-  | { readonly art: 'zuchterfolg'; readonly farbschlagId: string }
+  | { readonly art: 'zuchterfolg'; readonly erfolg: 'farbschlag'; readonly farbschlagId: string }
+  | { readonly art: 'zuchterfolg'; readonly erfolg: 'ahnentafel' }
   | { readonly art: 'brief'; readonly briefId: string }
   | { readonly art: 'jahresbild'; readonly jahr: number };
 

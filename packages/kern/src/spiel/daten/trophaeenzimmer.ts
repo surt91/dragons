@@ -374,12 +374,24 @@ export const ERINNERUNGSWAND = { briefeHoechstens: 24, erfolgeHoechstens: 3 } as
 
 // ---------------------------------------------------------------- Wandstücke
 
-/** Woran ein Wandstück hängt; jede Bedingung wird aus vorhandenen Daten abgeleitet. */
-export type WandstueckBedingung = { readonly art: 'ersterMeistertitel' } | { readonly art: 'gruendung' };
+/**
+ * Woran ein Wandstück hängt; jede Bedingung wird aus vorhandenen Daten abgeleitet.
+ * - `ersterKampfsieg`: der erste gewonnene Kampf eines eigenen Drachen (Ligakampf, Turnierkampf oder Kampf aus der Zeit
+ *   der Rangliste).
+ * - `ersterAuftrag`: der erste erfüllte Lieferauftrag (`AuftragsStand.ersterErfuellt`).
+ * - `standardtreue`: der erste im Gestüt geschlüpfte Drache, der als Erwachsener mindestens `ab` Prozent Standardtreue
+ *   hat (`standardtreue`, wie in der Schau); verdient, sobald er erwachsen ist.
+ */
+export type WandstueckBedingung =
+  | { readonly art: 'ersterMeistertitel' }
+  | { readonly art: 'gruendung' }
+  | { readonly art: 'ersterKampfsieg' }
+  | { readonly art: 'ersterAuftrag' }
+  | { readonly art: 'standardtreue'; readonly ab: number };
 
 /**
- * Wandstücke: Einzelstücke mit festem Platz im Raumbild. Welche es gibt, ist im Entwurf offen; hier nur, was er schon
- * nennt und das Spiel heute hergibt (vorläufig, abzunehmen). Der Rest steht in design/beobachtungen/drachenleben-und-abenteuer.md.
+ * Wandstücke: Einzelstücke mit festem Platz im Raumbild (vorläufig, abzunehmen). Die Schwelle der Standardtreue liegt
+ * deutlich über guten Gründern (55–65 %) und unter einer ganz durchgezüchteten Linie (design/systeme/wettbewerbe.md).
  */
 export const WANDSTUECKE = {
   meisterurkunde: {
@@ -392,6 +404,21 @@ export const WANDSTUECKE = {
     name: 'Gründungsurkunde',
     beschreibung: 'Gerahmt neben der Tür: die Urkunde, mit der das Gestüt gegründet wurde.',
     bedingung: { art: 'gruendung' },
+  },
+  schildUndSchwert: {
+    name: 'Schild und Schwert',
+    beschreibung: 'Über der Tür: Schild und Schwert für den ersten Sieg im Kampf.',
+    bedingung: { art: 'ersterKampfsieg' },
+  },
+  dankschreiben: {
+    name: 'Dankschreiben des Königs',
+    beschreibung: 'Gerahmt in der Ehrenhalle: der Dank des Königs für den ersten erfüllten Auftrag.',
+    bedingung: { art: 'ersterAuftrag' },
+  },
+  standardtreue: {
+    name: 'Urkunde für hohe Standardtreue',
+    beschreibung: 'Gerahmt in der Ehrenhalle: die Urkunde für den ersten eigenen Drachen mit sehr hoher Standardtreue.',
+    bedingung: { art: 'standardtreue', ab: 90 },
   },
 } as const satisfies Readonly<Record<string, { readonly name: string; readonly beschreibung: string; readonly bedingung: WandstueckBedingung }>>;
 export type WandstueckId = keyof typeof WANDSTUECKE;

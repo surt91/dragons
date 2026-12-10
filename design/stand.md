@@ -6,13 +6,12 @@ Stand: 2026-12-10. Kern-1.0, Phase 6, die Notizen 10, Block J, die Taskliste Abn
 
 ## Gerade in Arbeit
 
-- **Technische Punkte vor 1.0:** Zeilen „vor 1.0“ in [Technik und Pflege](beobachtungen/technik-und-pflege.md) erledigt (bis auf das Einfrieren von `version-7.json` mit 1.0). Offene Beobachtungen sind geprüft. Jetzt: die Leistungsoptimierung (Auftraggeber 2026-12-10: erst 2., dann 1.).
+- Keine.
 
 ## Hier weitermachen
 
-1. **Abnahme vor 1.0:** Punkte „zur Abnahme“ in den [Beobachtungen](beobachtungen/README.md) (u. a. Proben-Strecken nach dem Feinschliff Q1–Q9, Grauschwinge im Kampf, Renn-Proben-Schwelle P7, Kampf-Breite, Kontaktbögen) und die Liste [Abnahme im Devserver](abnahme-1-0-devserver.md); Titelvorschläge in [Titelideen](titelideen.md).
-2. **Leistungsoptimierung** (vor 1.0; allgemein Flaschenhälse beseitigen; der Rest der Stall-Ladezeit bleibt, Auftraggeber 2026-12-10): [Roadmap](roadmap.md), Phase 6.
-3. **Abschluss:** Befunde umsetzen, Spieltitel & Veröffentlichung klären, danach der **Firefox-Prüflauf** (`./werkzeuge/abschluss.sh --firefox`).
+1. **Abnahme vor 1.0:** Punkte „zur Abnahme“ in den [Beobachtungen](beobachtungen/README.md) (u. a. Proben-Strecken nach Q1–Q9, Grauschwinge im Kampf, Renn-Proben-Schwelle P7, Kampf-Breite, Kontaktbögen, neue Wandstücke, Bestleistung im Kampf) und die Liste [Abnahme im Devserver](abnahme-1-0-devserver.md); Titelvorschläge in [Titelideen](titelideen.md).
+2. **Abschluss:** Befunde umsetzen, Spieltitel & Veröffentlichung klären, mit 1.0 `version-7.json` einfrieren ([Technik und Pflege](beobachtungen/technik-und-pflege.md)), danach der **Firefox-Prüflauf** (`./werkzeuge/abschluss.sh --firefox`).
 
 ## Liegt beim Auftraggeber
 

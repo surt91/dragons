@@ -229,7 +229,7 @@ export {
   bindungsstufe, bindungsstufeDef, stimmungDef, hatEigenheit, verborgenes, benenneDrache, pruefeName,
   schickeInRuhestand, pruefeRuhestand, ahnengalerie, abschiedInfo, type AbschiedInfo, erfahrungsFaktor, erfahrungsStufe, mitErfahrung, type ErfahrungsStufe, istGepraegt, wesenZuege, beinameVon, staerksterWesenszug, type Verborgenes,
 } from './drachenleben.ts';
-export { laufbahn, type Laufbahn, type LaufbahnDisziplin } from './laufbahn.ts';
+export { bestleistungen, laufbahn, type Bestleistung, type Laufbahn, type LaufbahnDisziplin } from './laufbahn.ts';
 export { markiereGelesen, markiereAlleGelesen, ungelesenePost, raeumeEinladungenAuf, briefAnrede, briefTon, ABSENDER } from './post.ts';
 export { POST_MAX, ZEITRAUM_BRIEFE_MAX, EINLADUNG_AUFBEWAHREN_WOCHEN, BRIEF_ANREDE, BRIEF_TON, AMTLICHER_GRUSS, type BriefAnredeArt } from './daten/post.ts';
 export {

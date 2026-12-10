@@ -6,6 +6,7 @@ import {
   pruefeRuhestand, ruhestaendler, schickeAufFortbildung, schickeInRuhestand, setzeGenotyp, setzeOhneAbschied, setzeSchwerpunkt, setzeZuwendung,
   type Schwerpunkt, sichtbareInfo, stellePersonalEin, unterbringung, verborgenes, verpaareDrachen, waehleImAusflug, weisePlanZu, waehleTraining,
   VORLIEBEN_PRAEGUNG, erzeugeZufall, DISZIPLINEN, ERFAHRUNG, ERFAHRUNGS_STUFEN, erfahrungsStufe, mitErfahrung, laufbahn,
+  bestleistungen, RIVALEN, type StartErgebnis,
 } from '../../src/index.ts';
 import { praegeLieblingsfutter } from '../../src/spiel/drachenleben.ts';
 import { ziehBlessur } from '../../src/spiel/blessur.ts';
@@ -278,6 +279,31 @@ describe('Erfahrungsstufen und Laufbahn (B6)', () => {
     const l = laufbahn(s, a);
     expect(l.disziplinen.map((x) => x.disziplin)).toEqual([...DISZIPLINEN]);
     for (const x of l.disziplinen) expect(x.siege).toBeLessThanOrEqual(x.starts);
+  });
+
+  it('Bestleistung je Disziplin aus den Ergebnissen: Bestzeit, Höchstnote, meiste Punkte, Siegbilanz im Kampf; sonst null', () => {
+    const { s, a, b } = zweiTiere(12);
+    const e = (disziplin: StartErgebnis['disziplin'], ergebnis: number, drachenId = a, zusatz: Partial<StartErgebnis> = {}): StartErgebnis => ({
+      startId: `S-${disziplin}-${ergebnis}`, veranstaltungId: `V-${disziplin}`, veranstaltung: `Probe ${ergebnis}`, liga: 'dorf', disziplin,
+      festtag: 'J1-W5', meisterschaft: false, fuehrung: 'selbst', drachenId, woche: 4, p: 0.5, quelleP: 'spieler', ergebnis,
+      teilnehmer: 8, rangliste: [], preisgeld: 0, rufAenderung: 0, erfahrung: 0, ...zusatz,
+    });
+    const liga = (ausgang: 'sieg' | 'niederlage'): Partial<StartErgebnis> => ({
+      ligakampf: { gegner: { rivale: RIVALEN[0]!.id, name: 'Rotwind', art: 'glutdrache', aushaengeschild: false }, ausgang },
+    });
+    const ergebnisse = [
+      e('rennen', 51.2), e('rennen', 48.7), e('rennen', 50), e('rennen', 40, b),
+      e('schau', 72.5), e('schau', 81.3),
+      e('kampf', 115, a, liga('sieg')), e('kampf', 10, a, liga('niederlage')), e('kampf', 112, a, liga('sieg')),
+      e('kampf', 0, a, { turnier: {} as StartErgebnis['turnier'] }),
+    ];
+    const mit: Spielstand = { ...s, wettbewerb: { ...s.wettbewerb, ergebnisse } };
+    const best = bestleistungen(mit, a);
+    expect(best.rennen).toMatchObject({ art: 'ergebnis', ergebnis: 48.7, veranstaltung: 'Probe 48.7' });
+    expect(best.schau).toMatchObject({ art: 'ergebnis', ergebnis: 81.3 });
+    expect(best.zielschiessen).toBeNull();
+    expect(best.kampf).toEqual({ art: 'siege', siege: 2, kaempfe: 3 });
+    expect(bestleistungen(mit, b)).toEqual({ schau: null, rennen: { art: 'ergebnis', ergebnis: 40, veranstaltung: 'Probe 40', woche: 4 }, zielschiessen: null, kampf: null });
   });
 });
 

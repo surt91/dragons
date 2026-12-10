@@ -26,8 +26,9 @@ Keine anderen externen Bild-APIs (z. B. OpenAI) ohne ausdrückliche Rückfrage b
 - Ausdrücklich einen **echten transparenten Hintergrund (RGBA PNG mit Alpha-Kanal)** anfordern – **nicht** `#FFFFFF` (Weiß) und **kein** Schachbrettmuster.
 - Formulierung für den Brief an `image-generator`:
   > *„Generate on a true transparent background (RGBA PNG with alpha channel transparency — no white backdrop, no checkerboard pattern, no solid-background drop shadow). Centered composition with clear margins around the subject so nothing is cropped at the edges.“*
-- Stil-Referenz: Handgezeichnete europäische Bilderbuch-Illustration in kolorierter Federzeichnung (warme dunkelbraune Tusche-Outlines, feine Schraffur, lasierende Aquarellfarben, warmes Licht von links oben – Details in `design/grafik/papiertheater-umsetzung.md` und `design/grafik/nano-banana-prompts-1-0.md`).
+- **Stil- und Familien-Referenz:** Handgezeichnete europäische Bilderbuch-Illustration in kolorierter Federzeichnung (warme dunkelbraune Tusche-Outlines, feine Schraffur, lasierende Aquarellfarben, warmes Licht von links oben – Details in `design/grafik/papiertheater-umsetzung.md` und `design/grafik/nano-banana-prompts-1-0.md`). Bei zusammengehörigen Objektfamilien (Wandstücke, Pokale, Fundstücke, Figuren) 1–2 bestehende Spiel-Assets derselben Familie als Referenzpfade im Brief mitgeben – so passen Strichstärke, Aufhängung, Papiermaserung und Farbpalette meist im ersten Versuch.
 - **Bestehende Bilder freistellen:** Nano Banana 3 kann auch Objekte aus vorhandenen Bildern lösen und als transparentes RGBA-PNG ausgeben.
+- **Kurze `503 UNAVAILABLE`-Kapazitätsspitzen:** `image-generator` bricht bei einem 503-Kapazitätsfehler bewusst ohne Wiederholung ab; nach etwa 10–20 Sekunden einfach einen frischen Versuch starten.
 
 ### 2. Pflicht-Prüfung: Alpha-Kanal technisch & visuell prüfen
 
@@ -50,7 +51,8 @@ Keine anderen externen Bild-APIs (z. B. OpenAI) ohne ausdrückliche Rückfrage b
 
 ### 3. Ablage, Zielformate und Herkunft
 - **Hochauflösendes Original** außerhalb von Git in `input/` ablegen (nicht löschen, nicht einchecken).
-- **Nachbearbeitung:** Bei freigestellten Assets auf die Inhalts-Bounding-Box (mit gewünschtem Rand/Anker) zuschneiden, auf das Zielmaß skalieren und als WebP exportieren (`packages/app/src/raeume/bilder/…`).
+- **Nachbearbeitung (Alpha-Rauschen abfangen):** Nano Banana 3 hinterlässt im transparenten Außenbereich oft vereinzelte unsichtbare Rauschpixel (`alpha = 1..2`), durch die ein naives `Image.getbbox()` leeren Rand mit einschneidet. Vor dem Zuschnitt deshalb `alpha < 4` auf `0` setzen, die Inhalts-Bounding-Box über `alpha >= 8` (plus 2 px Puffer) bestimmen, auf das Zielmaß skalieren und als WebP exportieren (`packages/app/src/raeume/bilder/…`).
+- **Manifest-Fußpunkt (`fuss`) prüfen:** `raumbilder.eintrag()` / `insitu._manifest_eintraege()` bestimmt `fuss[0]` über den tiefsten Pixel der Silhouette. Bei asymmetrischen oder diagonal hängenden Stücken (z. B. Rundschild mit schrägem Schwert) verschiebt das den Anker seitlich – das Manifest-Diff deshalb auf `fuss` prüfen und bei mittig aufgehängten Wandstücken ggf. auf `0.5` korrigieren.
 - **Standard-Zielmaße** (Vollbilder):
   - Abenteuer-Szenenbilder: **1500 × 1000 px (3:2)** als WebP
   - Minispiel-Kulissen: **1920 × 1080 px (16:9)** als WebP

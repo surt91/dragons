@@ -11,7 +11,7 @@
 
 <script lang="ts">
   import {
-    ehrentitel, laufbahn, lehrauftraege, startAusgangText, trainingsplatz, trainingsstand, DISZIPLIN_NAMEN, TRAINING,
+    bestleistungen, ehrentitel, laufbahn, lehrauftraege, startAusgangText, trainingsplatz, trainingsstand, DISZIPLIN_NAMEN, TRAINING,
     BESCHAEFTIGUNGEN, ERBKRANKHEITEN, FUTTER, LEISTUNGSATTRIBUTE, type HortQuelle, type LocusId, pruefeRuhestand,
     pruefeVermittlung, pruefeVerkauf, schickeInRuhestand, schonungsGrund, unterwegs, sichtbareInfo, technikInfo, veranstaltung, verkaufeDrache, verkaufspreis, vermittleDrache, vermittlungspreis,
     zuchtnotizbuch,
@@ -31,7 +31,7 @@
   import type { SteckbriefReiter } from '../lib/fenster.ts';
   import { genZusatz } from '../lib/katalog.ts';
   import {
-    alterText, attributName, datumText, formatAnteil, formatEins, formatGold, genotypText, geschlechtText, geschlechtZeichen, krankheitName,
+    alterText, attributName, bestleistungOrt, bestleistungText, datumText, formatAnteil, formatEins, formatGold, genotypText, geschlechtText, geschlechtZeichen, krankheitName,
     locusName, phaseName, quelleText, traegerText, zertifikatText,
   } from '../lib/texte.ts';
 
@@ -59,6 +59,7 @@
   /** Training dieses Drachen (ADR 0039), nur im Stall; Lehrauftrag eines Coaches, falls einer läuft. */
   const training = $derived(trainingsstand(s).filter((z) => z.drachenId === drachenId));
   const lauf = $derived(laufbahn(s, drachenId));
+  const besten = $derived(bestleistungen(s, drachenId));
   const lehrauftrag = $derived(lehrauftraege(s).find((a) => a.drachenId === drachenId) ?? null);
   /** Attribute, die das gewählte Training hebt, stärkstes Gewicht zuerst. */
   const trainiert = $derived.by(() => {
@@ -272,15 +273,16 @@
       <section data-laufbahn>
         <h3>Erfahrung<Info von="erfahrung" /></h3>
         <table class="tabelle laufbahn-tabelle">
-          <thead><tr><th scope="col">Disziplin</th><th scope="col">Stufe</th><th scope="col">Wirkung</th><th scope="col">Starts</th><th scope="col">Siege</th></tr></thead>
+          <thead><tr><th scope="col">Disziplin</th><th scope="col">Stufe</th><th scope="col">Wirkung</th><th scope="col">Starts</th><th scope="col">Siege</th><th scope="col">Bestleistung<Info von="bestleistung" /></th></tr></thead>
           <tbody>
             {#each lauf.disziplinen as x (x.disziplin)}
               <tr data-laufbahn-disziplin={x.disziplin} title={x.stufe.naechsteAb !== null ? `Erfahrung ${x.erfahrung}, nächste Stufe ab ${x.stufe.naechsteAb}` : `Erfahrung ${x.erfahrung}`}>
                 <th scope="row">{DISZIPLIN_NAMEN[x.disziplin]}</th>
                 <td>{x.stufe.name}</td>
-                <td>+{formatEins(x.stufe.bonusProzent)} %</td>
+                <td>+{formatEins(x.stufe.bonusProzent)}&nbsp;%</td>
                 <td>{x.starts}</td>
                 <td>{x.siege}</td>
+                <td data-bestleistung={x.disziplin} title={bestleistungOrt(besten[x.disziplin])}>{bestleistungText(x.disziplin, besten[x.disziplin])}</td>
               </tr>
             {/each}
           </tbody>

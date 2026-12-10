@@ -5,7 +5,7 @@
 import {
   ART_GENITIV, ATTRIBUTE, AUFZUCHT, type AttributId, type BekannterGenotyp, type Drache, ERBKRANKHEITEN, FUTTER, GERAETE,
   JAHRESZEIT_NAMEN, type Jahreszeit, LEBENSPHASEN, type Lebensphase, type LocusId, type Naehrstoff,
-  type RivalenBilanz, type TraegerAnzeige, type Wirkung, type WirkungsZiel, type WertAnzeige, type Zertifikat, allelDef, fuenfStufen, kalender, locusDef,
+  type Bestleistung, type Disziplin, type RivalenBilanz, type TraegerAnzeige, type Wirkung, type WirkungsZiel, type WertAnzeige, type Zertifikat, allelDef, ergebnisText, fuenfStufen, kalender, locusDef,
 } from '@drachen/kern';
 
 export { ART_GENITIV };
@@ -217,4 +217,27 @@ export function ordnungszahl(rang: number): string {
 /** „1 Punkt“, „2 Punkte“. */
 export function punkteText(x: number): string {
   return anzahl(x, 'Punkt', 'Punkte');
+}
+
+/**
+ * Bestleistung einer Disziplin in der Laufbahn: „48,70 s“, „81,3 Punkte“, im Kampf „2 von 3 gewonnen“; nie gelaufen
+ * „–“. Zahl und Einheit hängen mit geschütztem Leerzeichen zusammen, damit die schmale Tabelle sie nicht trennt.
+ */
+export function bestleistungText(disziplin: Disziplin, b: Bestleistung | null): string {
+  if (b === null) return '–';
+  switch (b.art) {
+    case 'ergebnis': return ergebnisText(disziplin, b.ergebnis).replaceAll(' ', '\u00a0');
+    case 'siege': return `${b.siege}\u00a0von\u00a0${b.kaempfe} gewonnen`;
+    default: return b satisfies never;
+  }
+}
+
+/** Wo und wann die Bestleistung gelang, für den Hinweis an der Zelle; im Kampf nichts. */
+export function bestleistungOrt(b: Bestleistung | null): string | undefined {
+  if (b === null) return undefined;
+  switch (b.art) {
+    case 'ergebnis': return `${b.veranstaltung}, ${datumText(b.woche)}`;
+    case 'siege': return undefined;
+    default: return b satisfies never;
+  }
 }

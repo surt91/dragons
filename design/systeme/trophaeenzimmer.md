@@ -83,7 +83,7 @@ Der Kern ist gebaut ([ADR 0023](../entscheidungen/0023-trophaeenzimmer-im-kern.m
 - **Briefe:** aufhängbar ist heute nur der Halterbrief. Ein aufgehängter Brief wird aufbewahrt und fällt nicht mehr aus dem Poststapel; der Schubladenschrank fasst eine feste Zahl Briefe.
 - „Das Spiel schlägt nichts vor“ heißt im Kern: Es gibt eine Liste aller vorhandenen Erinnerungen (`erinnerungen`), aber nichts wird von selbst aufgehängt.
 - **Malerin:** Nur der Zustand „gemalt“ ist vorbereitet (für Bildnis und Moment).
-- **Wandstücke:** bisher nur die Urkunde des ersten Meistertitels. **Besondere Fundstücke:** bisher nur das Horn eines uralten Wilddrachen (kostbar); eine Szene vergibt es, nicht der Spieler.
+- **Wandstücke** (`WANDSTUECKE`, Bedingungen `WandstueckBedingung`): Gründungsurkunde, Urkunde des ersten Meistertitels, Schild und Schwert (erster gewonnener Kampf), Dankschreiben des Königs (erster erfüllter Lieferauftrag) und Urkunde für hohe Standardtreue (erster im Gestüt geschlüpfter Drache über der Schwelle in `WANDSTUECKE`, sobald er erwachsen ist), entschieden vom Auftraggeber 2026-12-10. **Zuchterfolg:** der Farbschlag und die Ahnentafel der Gründertiere, verdient mit dem ersten im Gestüt geschlüpften Enkel eines Gründertiers (`ahnentafel`, entschieden 2026-12-10). **Besondere Fundstücke:** bisher nur das Horn eines uralten Wilddrachen (kostbar); eine Szene vergibt es, nicht der Spieler.
 
 ## In der App (vorläufig, abzunehmen)
 
@@ -101,8 +101,8 @@ Seit [ADR 0026](../entscheidungen/0026-trophaeenzimmer-abschnitte-ehrenplaetze.m
 
 ## Offene Fragen
 
-- **Trophäenzimmer:** welche Wandstücke es gibt und wofür; das Drachenhorn steht oben als Wandstück und unter „Gedenktafeln“ als Fundstück ([Beobachtungen](../beobachtungen/drachenleben-und-abenteuer.md#trophäen)).
-- **Zuchterfolg:** wann die „Ahnentafel der Gründertiere“ verdient ist.
+- ~~**Trophäenzimmer:** welche Wandstücke es gibt und wofür~~ Entschieden 2026-12-10, siehe oben „Wandstücke“; das Drachenhorn hängt als Fundstück an einem Wandplatz.
+- ~~**Zuchterfolg:** wann die „Ahnentafel der Gründertiere“ verdient ist.~~ Entschieden 2026-12-10: mit dem ersten Enkel der Gründertiere (siehe oben).
 - **Vitrine:** wo die Vitrine im Raumbild steht (Größen siehe oben, vorläufig).
 - **Hort oder Trophäenzimmer:** siehe [Abenteuer](abenteuer.md#offene-fragen).
 

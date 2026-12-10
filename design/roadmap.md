@@ -19,11 +19,20 @@ Erledigt: siehe [Roadmap-Archiv, Phase 6](roadmap-archiv.md#phase-6--feinschliff
   - Stand 2026-11-11: Probebilder und Konzepte zu acht Kandidaten liegen vor ([Stil-Kandidaten](grafik/stil-kandidaten.md), [Galerie](../prototypen/stilproben/index.html)); der Auftraggeber hat das **Papiertheater in kolorierter Federzeichnung** gewählt, ohne Schnittkante und mit leichtem Schatten ([ADR 0015](entscheidungen/0015-optik-papiertheater-in-kolorierter-federzeichnung.md)); ein Spike zeigt den Drachen als bewegte Gliederfigur ([Papierdrache](../prototypen/spikes/papierdrache/README.md)). Die Papier-Einfärbung des Renderers liegt als Option vor (Lasur über der Federzeichnung). Stand 2026-11-13: Die Gliederfigur liegt als Modul in der Darstellung (`packages/darstellung/src/figur/`), die App nutzt sie noch nicht. Fliegen ist als zweite Figur aus der Flugpose gelöst. Nächste Schritte stehen als Arbeitspakete mit Abnahmekriterien in der [Umsetzung](grafik/papiertheater-umsetzung.md)
   - Stand 2026-11-14: Die Umsetzung steht kurz vor dem Abschluss ([Umsetzung](grafik/papiertheater-umsetzung.md)): Teile im Papierstil, alle Drachen als Papierfiguren, alle Räume, Gebäude, Requisiten, Figuren und Porträts im Stil, die Oberfläche „Zuchtbuch“ mit Bühne ohne Beschnitt. Offen sind zwei Auflagen (Daumenregister mit Symbolen, gepflegter Graskranz), die Abschlussfotos (lokal mit `aufnehmen.sh`, nicht im Repository) und die Rückfrage zur alten Fassung (`gemalt`); als eigenes Paket danach folgt das Kiefergelenk der Drachenköpfe
   - Die Stilentscheidung fällt, bevor weitere Raumbilder entstehen, also schon vor den Bildern für Phase 5. Sonst wird jedes Bild zweimal bezahlt ([Konzept-Überarbeitung](reviews/2026-11-11-konzept-ueberarbeitung.md#hinterfragte-grundsatzentscheidungen)).
+- **Zu korrigieren vor 1.0** (Befunde des Auftraggebers am Kontaktbogen, 2026-12-10; Bilder in `packages/app/screenshots/beobachtungen-2026-12-10/`, lokal):
+  - [ ] **Dankschreiben des Königs aus dem Spiel nehmen:** Solange es keine Königlichen Aufträge gibt, darf es nicht auftreten (nicht mit dem ersten Lieferauftrag). Es kommt mit den Königlichen Aufträgen nach 1.0; Bild entfällt bis dahin.
+  - [ ] **Kinderstube:** Der Drache überlappt die Bauklötze (`03-kinderstube-einzelbilder.jpg`). Drachen auf freie Fläche stellen.
+  - [ ] **Überlappungen allgemein ausschließen:** Drachen und Figuren dürfen Requisiten, Bäume und Gebäude im Raumbild nicht überdecken. Als Prüfung für alle Räume (Ankerflächen gegen belegte Bildbereiche), damit es nicht nur fallweise behoben wird.
+  - [ ] **Himmelsdrache:** Die Quaste schließt nicht sauber an den Schwanz an (`05-06-nahaufnahmen-glut-himmel-funken.jpg`).
+  - [ ] **Kontor:** Der Kalender rechts vom Fenster sitzt nicht mittig auf seiner Holzunterlage.
+  - [ ] **Kontor, Wandkarte:** Statt der alten gemalten Karte die echte Wandkarte zeigen, mindestens eine mit deren Geographie; möglichst per Inpainting in `kontor/kontor-1…3`, damit sie zum Raumbild passt (Qwen-Image über den Rechenserver).
+  - [ ] **Ruheständler im Hof:** Drachen und Unterstand der Sonnenwiese überlappen die Bäume. Auf eine freie Fläche umziehen (`raeume/hof.ts`, Anker `sonnenwiese-unterstand`).
 - Veröffentlichung (je nach Projektziel)
   - Stand 2026-11-15: Vorladen in zwei Stufen mit Ladebildschirm für die statische Auslieferung ([ADR 0020](entscheidungen/0020-vorladen-in-zwei-stufen.md)); Nachtrag: Teile nach Bedarf und als verlustfreies WebP, Stufe 1 lädt nur die Teile des Stands (Start auf langsamer Leitung etwa halb so lang)
 
 ## Nach 1.0
 
+- Königliche Aufträge, mit ihnen das Wandstück „Dankschreiben des Königs“ (Auftraggeber 2026-12-10)
 - weitere Arten (Frost-, Gezeitendrache), Rituale für Fernhybride; der Himmelsdrache ist vorgezogen und spielbar ([ADR 0029](entscheidungen/0029-himmelsdrache-als-fuenfte-art.md))
 - Futterproduktion, Habitate als eigene Ausbaustufe, Auktionen, Atavismen
 - Ausrüstung (Geschirr, Schauschmuck) sichtbar am Drachen; Ausflugsgegenstände (Laterne, Seil, Sattel …) wirken nur als Schlüssel für Szenen und Wahlen, nie als Leistungsbonus ([Abenteuer](systeme/abenteuer.md))

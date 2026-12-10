@@ -9,9 +9,7 @@ import type { AttributId } from '../../genetik/typen.ts';
 /** p eines sauberen Laufs ohne Taktik bzw. Gespür (Bezugspunkt aller Minispiele). */
 export const P_SAUBER = 0.3;
 
-/** Spielstärke eines simulierten Spielers (Testmodus der Minispiele, Prüfungen). */
-export type Spielstaerke = 'gut' | 'mittel' | 'schwach';
-export const SPIELSTAERKEN: readonly Spielstaerke[] = ['gut', 'mittel', 'schwach'];
+export { SPIELSTAERKEN, type Spielstaerke } from '../daten/minispiele.ts';
 
 /** Bezugsläufe eines Drachen, als Leistung (größer = besser): kein Ertrag, sauber ohne Taktik, bestmöglich. */
 export interface Leistungsbezug {

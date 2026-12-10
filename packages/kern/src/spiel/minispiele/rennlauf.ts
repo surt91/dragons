@@ -29,10 +29,10 @@
 import { erzeugeZufall, type Zufall } from '../../zufall.ts';
 import type { AttributId } from '../../genetik/typen.ts';
 import {
-  BODENLAUF, BODENSTRECKEN, type BodenstreckeDef, type Handhabung, KEINE_HANDHABUNG, RENNLAUF, RENNSTRECKEN, RENN_WELT_HOEHE, SCHRITTMACHER, STRECKENHILFEN, type Schrittmacher, type Streckenhilfen,
+  BODENLAUF, BODENSTRECKEN, type BodenstreckeDef, FAHRWERTE, GEGNER_PILOT, type Handhabung, KEINE_HANDHABUNG, type PilotArt, RENNLAUF, RENN_PILOTEN, RENNSTRECKEN, RENN_WELT_HOEHE, SCHRITTMACHER, STRECKENHILFEN, type Schrittmacher, type Streckenhilfen,
 } from '../daten/minispiele.ts';
 import type { Rennklasse, Streckenprofil } from '../typen.ts';
-import { type Leistungswerte, type Spielstaerke, auf01, wert } from './fuehrung.ts';
+import { type Leistungswerte, auf01, wert } from './fuehrung.ts';
 
 // ------------------------------------------------------------------ Fahrwerte
 
@@ -65,7 +65,7 @@ export interface Fahrwerte {
 /** Was je Rennklasse die Ausdauer trägt (Werte 0–100) und ob die Thermik hebt. */
 const ANTRIEB: Readonly<Record<Rennklasse, (werte: Leistungswerte) => { ausdauer: number; auftrieb: number }>> = {
   flug: (w) => ({ ausdauer: wert(w, 'ausdauer'), auftrieb: RENNLAUF.thermikAuftrieb }),
-  boden: (w) => ({ ausdauer: 0.7 * wert(w, 'ausdauer') + 0.3 * wert(w, 'panzerung'), auftrieb: 0 }),
+  boden: (w) => ({ ausdauer: FAHRWERTE.bodenAusdauer.ausdauer * wert(w, 'ausdauer') + FAHRWERTE.bodenAusdauer.panzerung * wert(w, 'panzerung'), auftrieb: 0 }),
 };
 
 /** Die Werte, die je Rennklasse das Fahrverhalten tragen, neben dem Grundtempo (Anleitung, Entwicklerseite). */
@@ -89,14 +89,15 @@ export function fahrwerte(werte: Leistungswerte, rennwert: number, rennklasse: R
   const { ausdauer: a, auftrieb } = ANTRIEB[rennklasse](werte);
   const w = wert(werte, 'wendigkeit');
   const reise = grundtempo(rennwert);
+  const f = FAHRWERTE;
   return {
     reise,
     sprint: reise * RENNLAUF.sprintFaktor,
-    steig: 190 + 3.3 * w,
-    beschl: 650 + 16 * w,
-    energieMax: 55 + 0.85 * a,
-    erholung: 2 + 0.06 * a,
-    sprintKosten: 32 * handhabung.sprintKosten,
+    steig: f.steig.grund + f.steig.je * w,
+    beschl: f.beschl.grund + f.beschl.je * w,
+    energieMax: f.energieMax.grund + f.energieMax.je * a,
+    erholung: f.erholung.grund + f.erholung.je * a,
+    sprintKosten: f.sprintKosten * handhabung.sprintKosten,
     auftrieb,
     sog: handhabung.sog,
     geroell: 1 - BODENLAUF.geroellVerlust * (1 - BODENLAUF.panzerDaempfung * auf01(wert(werte, 'panzerung') / 100)),
@@ -494,7 +495,7 @@ export function rennzeit(z: Pick<RennZustand, 'zielzeit' | 't' | 'tore'>): numbe
 
 export type Pilot = (z: RennZustand) => RennEingabe;
 
-export type PilotArt = 'ideal' | 'sauber' | Spielstaerke | 'dauersprint';
+export type { PilotArt };
 
 /**
  * Erzeugt einen simulierten Piloten.
@@ -506,14 +507,7 @@ export type PilotArt = 'ideal' | 'sauber' | Spielstaerke | 'dauersprint';
  */
 export function erzeugePilot(art: PilotArt, s: Strecke, fw: Fahrwerte, seed = 1): Pilot {
   const z = erzeugeZufall(seed ^ 0x9117);
-  const profil = {
-    ideal: { vorschau: 0.3, rauschen: 0, thermik: true, taktik: true, sprintAb: 2, sprintBis: 0, endspurt: true },
-    gut: { vorschau: 0.26, rauschen: 18, thermik: false, taktik: true, sprintAb: 2, sprintBis: 0, endspurt: false },
-    mittel: { vorschau: 0.12, rauschen: 34, thermik: false, taktik: false, sprintAb: 0.85, sprintBis: 0, endspurt: false },
-    schwach: { vorschau: 0, rauschen: 64, thermik: false, taktik: false, sprintAb: 2, sprintBis: 0, endspurt: false },
-    sauber: { vorschau: 0.3, rauschen: 0, thermik: false, taktik: false, sprintAb: 2, sprintBis: 0, endspurt: false },
-    dauersprint: { vorschau: 0.3, rauschen: 0, thermik: false, taktik: false, sprintAb: 0, sprintBis: -1, endspurt: false },
-  }[art];
+  const profil = RENN_PILOTEN[art];
   let sprintModus = false;
   let versatz = 0;
 
@@ -562,17 +556,17 @@ export function erzeugeGegnerPilot(s: Strecke, fw: Fahrwerte, fuehrung: number, 
   const p = auf01(fuehrung);
   // Monotones Sprint-Budget: höhere Führung setzt mehr Sprintzeit ein; alle Tore sauber angeflogen, damit die
   // Rennzeit streng monoton mit der Führungsgüte sinkt (Stellwert `gegnerFuehrung`).
-  const sprintBudget = p * 18;
+  const sprintBudget = p * GEGNER_PILOT.sprintBudget;
 
   return (zustand) => {
-    let zielY = linienHoehe(s, zustand.x + fw.reise * 0.3);
+    let zielY = linienHoehe(s, zustand.x + fw.reise * GEGNER_PILOT.vorschau);
     if (zustand.energie < fw.energieMax * 0.6) {
       const th = s.thermiken.find((t) => zustand.x >= t.x0 - fw.reise * 0.9 && zustand.x <= t.x1 - fw.reise * 0.2);
       const tor = naechsterWegpunkt(s, zustand.x);
       if (th && (!tor || (tor.x - th.x1) / fw.reise > Math.abs(th.mitte - tor.mitte) / fw.steig + 0.5)) zielY = th.mitte;
     }
     const anteil = zustand.energie / fw.energieMax;
-    const sprint = !zustand.erschoepft && zustand.zeitSprint < sprintBudget && anteil > 0.14;
+    const sprint = !zustand.erschoepft && zustand.zeitSprint < sprintBudget && anteil > GEGNER_PILOT.sprintAb;
     return { hoch: false, runter: false, sprint, zielY: begrenze(zielY, RENNLAUF.decke, RENNLAUF.boden) };
   };
 }

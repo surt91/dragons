@@ -11,7 +11,7 @@
  * Die Bezugsläufe sind kurze Simulationen; sie werden je Aufgabe und Drache zwischengespeichert (reine Funktionen,
  * der Speicher ändert kein Ergebnis).
  */
-import { type Handhabung, KEINE_HANDHABUNG, RENNFORMAT, SCHUSS_PUNKTE } from './daten/minispiele.ts';
+import { type Handhabung, KEINE_HANDHABUNG, RENNFORMAT, RENNLAUF, SCHUSS_PUNKTE } from './daten/minispiele.ts';
 import { WERTUNG, type Zielwerte } from './daten/wettbewerb.ts';
 import { type Veranstaltung, rennart, rennformatVon, schiessformatVon, zielbahnVon } from './festtage.ts';
 import { festerWert } from './grundlagen.ts';
@@ -108,7 +108,7 @@ export function pAusErgebnis(disziplin: Disziplin, bezug: Leistungsbezug, ergebn
 export function pruefeRennzeit(zeit: number, bezug: Bezugszeiten): string | null {
   if (!Number.isFinite(zeit) || zeit <= 0) return 'Die Rennzeit fehlt.';
   // Schneller als der beste Lauf geht nur knapp; deutlich schneller ist kein Lauf dieses Drachen.
-  if (zeit < bezug.ideal * 0.8) return 'Diese Rennzeit ist zu schnell für diesen Drachen.';
+  if (zeit < bezug.ideal * RENNLAUF.zuSchnell) return 'Diese Rennzeit ist zu schnell für diesen Drachen.';
   return null;
 }
 

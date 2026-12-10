@@ -30,12 +30,12 @@
  */
 import { erzeugeZufall } from '../../zufall.ts';
 import {
-  BAHN_REGEL, KRUG_BAUCH, KRUG_LADUNG, SCHIESSSTAND, SCHIESSSTAND_BREITE as BREITE, SCHIESSSTAND_HOEHE as HOEHE, SCHUSS_PUNKTE,
-  type ZielAufstellung, type ZielForm,
+  BAHN_REGEL, GEGNER_SCHUETZE, KRUG_BAUCH, KRUG_LADUNG, SCHIESSSTAND, SCHIESSSTAND_BREITE as BREITE, SCHIESSSTAND_HOEHE as HOEHE,
+  SCHUETZEN, SCHUSS_PUNKTE, type SchuetzenArt, type SchuetzenProfil, type ZielAufstellung, type ZielForm,
 } from '../daten/minispiele.ts';
 import type { Zielbahn } from '../typen.ts';
 import type { Zielfuehrung, Zielschiessaufgabe, Zielscheibe, Zielwind } from '../zielschiessen.ts';
-import { type Spielstaerke, auf01 } from './fuehrung.ts';
+import { auf01 } from './fuehrung.ts';
 
 const ZIELSCHIESSEN_SPIEL = SCHIESSSTAND;
 export { BAHN_REGEL, KRUG_BAUCH, KRUG_LADUNG };
@@ -709,30 +709,7 @@ export function punkte(z: Pick<Zustand, 'schuesse'>): number {
 // ------------------------------------------------------------------ Schützen (Bezugsläufe, Testmodus)
 
 export type Schuetze = (z: Zustand) => Eingabe;
-export type SchuetzenArt = 'ideal' | 'sauber' | Spielstaerke;
-
-interface Profil {
-  /** Anteil von Wind und Abfall, den der Schütze einrechnet. */
-  readonly vorhalt: number;
-  /** Fester Zielfehler je Ziel in Zielradien (Streuung). */
-  readonly fehler: number;
-  /** Loslassen: im ruhigsten Moment (vorausschauend), wenn das Fadenkreuz nah genug ist, oder sofort bei voller Ladung. */
-  readonly loslassen: 'bester' | 'ruhig' | 'sofort';
-  /** Schwelle für „ruhig“: Ausschlag als Anteil des größten. */
-  readonly schwelle: number;
-  /** Verzögerung nach der vollen Ladung bzw. dem ruhigen Moment (s). */
-  readonly verzoegerung: number;
-  /** So lange zielt er nach dem Schwenk, bevor er lädt (s). */
-  readonly bedenkzeit: number;
-}
-
-const PROFILE: Readonly<Record<SchuetzenArt, Profil>> = {
-  ideal: { vorhalt: 1, fehler: 0.05, loslassen: 'bester', schwelle: 0, verzoegerung: 0, bedenkzeit: 0.3 },
-  gut: { vorhalt: 0.9, fehler: 0.12, loslassen: 'ruhig', schwelle: 0.3, verzoegerung: 0.05, bedenkzeit: 0.9 },
-  mittel: { vorhalt: 0.75, fehler: 0.2, loslassen: 'ruhig', schwelle: 0.45, verzoegerung: 0.1, bedenkzeit: 1.4 },
-  sauber: { vorhalt: 0, fehler: 0.1, loslassen: 'sofort', schwelle: 1, verzoegerung: 0.1, bedenkzeit: 0.8 },
-  schwach: { vorhalt: 0.25, fehler: 0.45, loslassen: 'sofort', schwelle: 1, verzoegerung: 0.3, bedenkzeit: 2 },
-};
+export type { SchuetzenArt };
 
 /** Ausschlag des Wackelns (Betrag) zur Zeit t für Schuss nr, ohne Haltunruhe, als Anteil des größten. */
 function ausschlag(s: Stand, nr: number, t: number): number {
@@ -747,7 +724,7 @@ function ausschlag(s: Stand, nr: number, t: number): number {
  * - `gut` / `mittel` / `schwach`: Testmodus mit Zielfehler, weniger Vorhalt und schlechterem Moment.
  */
 export function erzeugeSchuetze(art: SchuetzenArt, s: Stand, seed = 1): Schuetze {
-  return schuetzeAusProfil(PROFILE[art], s, seed);
+  return schuetzeAusProfil(SCHUETZEN[art], s, seed);
 }
 
 /**
@@ -756,13 +733,14 @@ export function erzeugeSchuetze(art: SchuetzenArt, s: Stand, seed = 1): Schuetze
  */
 export function erzeugeGegnerSchuetze(fuehrung: number, s: Stand, seed: number): Schuetze {
   const f = auf01(fuehrung);
-  const profil: Profil = {
-    vorhalt: 0.25 + 0.72 * f,
-    fehler: 0.44 - 0.36 * f,
-    loslassen: f >= 0.65 ? 'ruhig' : 'sofort',
-    schwelle: 0.65 - 0.35 * f,
-    verzoegerung: 0.22 - 0.16 * f,
-    bedenkzeit: 0.9,
+  const g = GEGNER_SCHUETZE;
+  const profil: SchuetzenProfil = {
+    vorhalt: g.vorhalt.grund + g.vorhalt.je * f,
+    fehler: g.fehler.grund + g.fehler.je * f,
+    loslassen: f >= g.ruhigAb ? 'ruhig' : 'sofort',
+    schwelle: g.schwelle.grund + g.schwelle.je * f,
+    verzoegerung: g.verzoegerung.grund + g.verzoegerung.je * f,
+    bedenkzeit: g.bedenkzeit,
   };
   return schuetzeAusProfil(profil, s, seed);
 }
@@ -777,7 +755,7 @@ function schuetzenZiel(s: Stand, z: Zustand): number {
   }
 }
 
-function schuetzeAusProfil(pr: Profil, s: Stand, seed: number): Schuetze {
+function schuetzeAusProfil(pr: SchuetzenProfil, s: Stand, seed: number): Schuetze {
   const zufall = erzeugeZufall(seed ^ 0x7a11);
   const fehler = Array.from({ length: schussZahl(s.aufgabe) }, () => [zufall.gauss() * pr.fehler, zufall.gauss() * pr.fehler] as const);
   const f = s.aufgabe.fuehrung;

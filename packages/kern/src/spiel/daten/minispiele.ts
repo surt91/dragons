@@ -50,6 +50,8 @@ export const RENNLAUF = {
   nullFaktor: 1.12,
   /** Der beste Lauf ist mindestens so viel schneller als der saubere (s). */
   idealVorsprung: 0.5,
+  /** Eine gemeldete Rennzeit unter diesem Anteil des besten Laufs ist zu schnell für den Drachen (Gültigkeit). */
+  zuSchnell: 0.8,
 } as const;
 
 export interface RennstreckeDef {
@@ -157,6 +159,58 @@ export const RENNFORMAT = {
   zeit: { name: 'Zeitrennen', schrittmacher: 'mit' as Schrittmacher, hilfen: 'mit' as Streckenhilfen },
   feld: { name: 'Feldrennen', schrittmacher: 'ohne' as Schrittmacher, hilfen: 'mit' as Streckenhilfen },
 } as const satisfies Readonly<Record<Rennformat, { readonly name: string; readonly schrittmacher: Schrittmacher; readonly hilfen: Streckenhilfen }>>;
+
+/** Spielstärke eines simulierten Spielers (Testmodus der Minispiele, Prüfungen). */
+export type Spielstaerke = 'gut' | 'mittel' | 'schwach';
+export const SPIELSTAERKEN: readonly Spielstaerke[] = ['gut', 'mittel', 'schwach'];
+
+/**
+ * Fahrwerte eines Drachen (`fahrwerte` in `minispiele/rennlauf.ts`): Steigen und Beschleunigen aus der Wendigkeit,
+ * Energievorrat und Erholung aus der Ausdauer (am Boden zum Teil Panzerung, `bodenAusdauer`), Sprintkosten vor der
+ * Handhabung der Meistertechniken. Lineare Werte: `grund + je · w` mit dem Eigenschaftswert w (0–100).
+ */
+export const FAHRWERTE = {
+  steig: { grund: 190, je: 3.3 },
+  beschl: { grund: 650, je: 16 },
+  energieMax: { grund: 55, je: 0.85 },
+  erholung: { grund: 2, je: 0.06 },
+  sprintKosten: 32,
+  bodenAusdauer: { ausdauer: 0.7, panzerung: 0.3 },
+} as const;
+
+/** Simulierter Pilot im Rennen: Bezugsläufe (`ideal`, `sauber`), Testmodus (Spielstärken) und `dauersprint`. */
+export type PilotArt = 'ideal' | 'sauber' | Spielstaerke | 'dauersprint';
+
+export interface PilotProfil {
+  /** Zielhöhe: Ideallinie so viele Sekunden Reiseflug voraus. */
+  readonly vorschau: number;
+  /** Ungenauigkeit der Zielhöhe (px). */
+  readonly rauschen: number;
+  /** Fliegt bei Bedarf eine Thermik an. */
+  readonly thermik: boolean;
+  /** Taktik: Schrittmacher einholen, im Windschatten bleiben, Erschöpfung vermeiden. */
+  readonly taktik: boolean;
+  /** Ohne Taktik: Sprint ab diesem Energieanteil, bis dieser unterschritten ist (Hysterese). */
+  readonly sprintAb: number;
+  readonly sprintBis: number;
+  /** Spurtet am Ende, wenn die Energie bis ins Ziel reicht. */
+  readonly endspurt: boolean;
+}
+
+export const RENN_PILOTEN = {
+  ideal: { vorschau: 0.3, rauschen: 0, thermik: true, taktik: true, sprintAb: 2, sprintBis: 0, endspurt: true },
+  gut: { vorschau: 0.26, rauschen: 18, thermik: false, taktik: true, sprintAb: 2, sprintBis: 0, endspurt: false },
+  mittel: { vorschau: 0.12, rauschen: 34, thermik: false, taktik: false, sprintAb: 0.85, sprintBis: 0, endspurt: false },
+  schwach: { vorschau: 0, rauschen: 64, thermik: false, taktik: false, sprintAb: 2, sprintBis: 0, endspurt: false },
+  sauber: { vorschau: 0.3, rauschen: 0, thermik: false, taktik: false, sprintAb: 2, sprintBis: 0, endspurt: false },
+  dauersprint: { vorschau: 0.3, rauschen: 0, thermik: false, taktik: false, sprintAb: 0, sprintBis: -1, endspurt: false },
+} as const satisfies Readonly<Record<PilotArt, PilotProfil>>;
+
+/**
+ * Gegner-Pilot im Feldrennen (C8, ADR 0042): Sprintzeit `sprintBudget · Führung` (s), Sprint nur über dem
+ * Energieanteil `sprintAb`, Zielhöhe `vorschau` Sekunden Reiseflug voraus.
+ */
+export const GEGNER_PILOT = { vorschau: 0.3, sprintBudget: 18, sprintAb: 0.14 } as const;
 
 // ---------------------------------------------------------------- Schau
 
@@ -314,6 +368,47 @@ export const STEHENDE_ZIELE = {
 /** Ab dieser Ladung und bis zu diesem Abstand von der Mitte (Zielradien) zerspringt ein Krug, sonst bekommt er einen Sprung. */
 export const KRUG_LADUNG = 0.9;
 export const KRUG_BAUCH = 0.4;
+
+// ---------------------------------------------------------------- Schützen (Bezugsläufe, Testmodus)
+
+/** Simulierter Schütze: Bezugsläufe (`ideal`, `sauber`) und Testmodus (Spielstärken). */
+export type SchuetzenArt = 'ideal' | 'sauber' | Spielstaerke;
+
+export interface SchuetzenProfil {
+  /** Anteil von Wind und Abfall, den der Schütze einrechnet. */
+  readonly vorhalt: number;
+  /** Fester Zielfehler je Ziel in Zielradien (Streuung). */
+  readonly fehler: number;
+  /** Loslassen: im ruhigsten Moment (vorausschauend), wenn das Fadenkreuz nah genug ist, oder sofort bei voller Ladung. */
+  readonly loslassen: 'bester' | 'ruhig' | 'sofort';
+  /** Schwelle für „ruhig“: Ausschlag als Anteil des größten. */
+  readonly schwelle: number;
+  /** Verzögerung nach der vollen Ladung bzw. dem ruhigen Moment (s). */
+  readonly verzoegerung: number;
+  /** So lange zielt er nach dem Schwenk, bevor er lädt (s). */
+  readonly bedenkzeit: number;
+}
+
+export const SCHUETZEN = {
+  ideal: { vorhalt: 1, fehler: 0.05, loslassen: 'bester', schwelle: 0, verzoegerung: 0, bedenkzeit: 0.3 },
+  gut: { vorhalt: 0.9, fehler: 0.12, loslassen: 'ruhig', schwelle: 0.3, verzoegerung: 0.05, bedenkzeit: 0.9 },
+  mittel: { vorhalt: 0.75, fehler: 0.2, loslassen: 'ruhig', schwelle: 0.45, verzoegerung: 0.1, bedenkzeit: 1.4 },
+  sauber: { vorhalt: 0, fehler: 0.1, loslassen: 'sofort', schwelle: 1, verzoegerung: 0.1, bedenkzeit: 0.8 },
+  schwach: { vorhalt: 0.25, fehler: 0.45, loslassen: 'sofort', schwelle: 1, verzoegerung: 0.3, bedenkzeit: 2 },
+} as const satisfies Readonly<Record<SchuetzenArt, SchuetzenProfil>>;
+
+/**
+ * Gegner-Schütze der Meisterschaft (C10, ADR 0043): Profilwerte linear aus der Führung f (0–1) als `grund + je · f`;
+ * ab `ruhigAb` lässt er im ruhigen Moment los, darunter sofort.
+ */
+export const GEGNER_SCHUETZE = {
+  vorhalt: { grund: 0.25, je: 0.72 },
+  fehler: { grund: 0.44, je: -0.36 },
+  schwelle: { grund: 0.65, je: -0.35 },
+  verzoegerung: { grund: 0.22, je: -0.16 },
+  ruhigAb: 0.65,
+  bedenkzeit: 0.9,
+} as const;
 
 // ---------------------------------------------------------------- Handhabung (Meistertechniken)
 

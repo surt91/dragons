@@ -256,17 +256,20 @@
     }
   }
   /* Das Bild so groß, wie die Bühne es im Format der Spielwelt erlaubt; die Spiele rechnen in ihren eigenen Einheiten
-     und zeichnen mit dem Maßstab der Leinwand (canvasAnpassen). */
+     und zeichnen mit dem Maßstab der Leinwand (canvasAnpassen). Das Format gilt für die Zeichenfläche innerhalb des
+     Rands (content-box), sonst wäre sie um den Rand zu hoch und Zeichnen und Zeiger lägen unten daneben. */
   .spielbuehne-bild {
+    --leinwand-randbreite: 2px;
     position: relative;
-    width: min(100cqw, 100cqh * var(--leinwand-breite) / var(--leinwand-hoehe));
+    width: min(100cqw, (100cqh - 2 * var(--leinwand-randbreite)) * var(--leinwand-breite) / var(--leinwand-hoehe) + 2 * var(--leinwand-randbreite));
   }
   canvas {
     display: block;
-    width: 100%;
+    box-sizing: content-box;
+    width: calc(100% - 2 * var(--leinwand-randbreite));
     aspect-ratio: var(--leinwand-breite) / var(--leinwand-hoehe);
     border-radius: var(--rund);
-    border: 2px solid var(--leinwand-rand);
+    border: var(--leinwand-randbreite) solid var(--leinwand-rand);
     background: var(--leinwand-farbe);
     touch-action: none;
     cursor: var(--zeiger-leinwand);

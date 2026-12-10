@@ -27,6 +27,12 @@ Erledigt: siehe [Roadmap-Archiv, Phase 6](roadmap-archiv.md#phase-6--feinschliff
   - [ ] **Kontor:** Der Kalender rechts vom Fenster sitzt nicht mittig auf seiner Holzunterlage.
   - [ ] **Kontor, Wandkarte:** Statt der alten gemalten Karte die echte Wandkarte zeigen, mindestens eine mit deren Geographie; möglichst per Inpainting in `kontor/kontor-1…3`, damit sie zum Raumbild passt (Qwen-Image über den Rechenserver).
   - [ ] **Ruheständler im Hof:** Drachen und Unterstand der Sonnenwiese überlappen die Bäume. Auf eine freie Fläche umziehen (`raeume/hof.ts`, Anker `sonnenwiese-unterstand`).
+- **Zu korrigieren vor 1.0, zweite Runde** (Auftraggeber zur Abnahmeliste, 2026-12-10; Liegeposen, Nest/Ei, Glutdrache, Funkendrache, Karte lesen, Proben-Strecken und Grauschwinge im Kampf sind abgenommen):
+  - [ ] **Fressen in der Box:** Futter vor dem Hals, aber hinter dem Maul. Lindwurm und Himmelsdrache: Hals beim Fressen weiter links ansetzen, flacher ([Drachen-Darstellung](beobachtungen/drachen-darstellung.md)).
+  - [ ] **Händlerhof:** Schatten vom Betrachter weg (nach hinten), teilweise vom Drachen verdeckt; die Händlerin bekommt einen Schatten.
+  - [ ] **Kampf:** Maßstab der Drachen prüfen und sie größer zeigen; Kampfrichter ohne Beine und höher, wie bei der Schau.
+  - [ ] **Porträts und Figuren:** auf zu große Ähnlichkeit prüfen; zu ähnliche über Nano Banana neu erzeugen (je Figur ein eigener Punkt hier). Prüfen, ob Porträts in Fenstern noch oben angeschnitten sind.
+  - [ ] **Szenenbilder:** `brunnen-schreihals` und `brunnen-magnet` mit nahem Drachen.
 - Veröffentlichung (je nach Projektziel)
   - Stand 2026-11-15: Vorladen in zwei Stufen mit Ladebildschirm für die statische Auslieferung ([ADR 0020](entscheidungen/0020-vorladen-in-zwei-stufen.md)); Nachtrag: Teile nach Bedarf und als verlustfreies WebP, Stufe 1 lädt nur die Teile des Stands (Start auf langsamer Leitung etwa halb so lang)
 

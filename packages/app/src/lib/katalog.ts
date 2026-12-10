@@ -10,8 +10,8 @@
  * führt im Zettel zum Handbuch.
  */
 
-import type { AuspraegungArt, LocusId, SpielArt, WerkstattGen } from '@drachen/kern';
-import { aufzaehlung, wirkungText } from './texte.ts';
+import { type AuspraegungArt, KAMPFLIGA, type LocusId, SPIELTAG_WOCHEN, type SpielArt, type WerkstattGen } from '@drachen/kern';
+import { aufzaehlung, punkteText, wirkungText, zahlwort } from './texte.ts';
 
 export type Thema = 'zeit' | 'drachen' | 'arten' | 'festtage' | 'abenteuer' | 'zucht' | 'brut' | 'labor' | 'gestuet' | 'gruendung' | 'bedienung';
 
@@ -121,7 +121,7 @@ export const KATALOG = {
   rennzeit: e('festtage', 'Rennzeit', 'Die schnellste Zeit gewinnt. Alle fliegen dieselbe Strecke; das Tempo bringt der Drache mit, Tore, Sprints und Windschatten sind dein Spiel. Ein verpasstes Tor kostet Strafzeit.', ['rennen']),
   // Kampf (ADR 0028): vorläufige Texte, abzunehmen.
   kampf: e('festtage', 'Kampf', 'In der Kampfliga ein sportlicher Bänderkampf mit drei Bändern je Drache. Im Kampfturnier und in Abenteuern wird dagegen ohne Bänder bis null Lebenspunkte gekämpft.', ['kampfAnsage', 'kampfKommandos', 'kampfliga', 'kampfturnier', 'blessur']),
-  kampfliga: e('festtage', 'Kampfliga', 'An sieben Festtagen trifft jedes Gestüt der Liga jedes andere einmal im Bänderkampf. Wer am Ende mehr Bänder trägt, siegt und bekommt 2 Punkte, bei gleich vielen gibt es 1 Punkt. Der Erste am Jahresende gewinnt den Ligapokal.', ['kampf', 'ligapokal', 'kampfturnier', 'spielplan']),
+  kampfliga: e('festtage', 'Kampfliga', `An ${zahlwort(SPIELTAG_WOCHEN.length)} Festtagen trifft jedes Gestüt der Liga jedes andere einmal im Bänderkampf. Wer am Ende mehr Bänder trägt, siegt und bekommt ${punkteText(KAMPFLIGA.punkte.sieg)}, bei gleich vielen gibt es ${punkteText(KAMPFLIGA.punkte.unentschieden)}. Der Erste am Jahresende gewinnt den Ligapokal.`, ['kampf', 'ligapokal', 'kampfturnier', 'spielplan']),
   kampfturnier: e('festtage', 'Kampfturnier', 'Zur Kampfmeisterschaft an der Wintersonnwende kämpfen die acht Gestüte der Kampfliga, gesetzt nach der Tabelle, im K.-o.-Baum bis zum Finale. Gekämpft wird ohne Bänder bis null Lebenspunkte, mit variablem Schaden und Streifschaden.', ['kampf', 'kampfliga', 'turnierpokal', 'meisterschaft']),
   turnierpokal: e('festtage', 'Turnierpokal', 'Der Sieger des Kampfturniers gewinnt einen eigenen Turnierpokal seiner Liga und den Meistertitel. Im Regional- und im Königlichen Turnier ist er ein großes Stück fürs obere Fach.', ['kampfturnier', 'meisterschaft', 'pokalschrank']),
   spielplan: e('festtage', 'Spielplan', 'Wer an welchem Spieltag gegen wen kämpft, steht zu Jahresbeginn fest. Kämpft dein Gestüt an einem Spieltag nicht, tritt dein Gegner gegen einen Gast an, und für dich zählt kein Kampf.', ['kampfliga']),

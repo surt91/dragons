@@ -50,8 +50,8 @@ export const SZENENBILD_LAGE: Readonly<Record<string, SzenenLage>> = {
   'bruch-mitte': 'ganz-rechts', // Korb auf der Insel in der Mitte links
   'bruch-rand': 'ganz-links',
   'brunnen-geruecht': 'nah-links', // Ziegen vor dem Torbogen in der Bildmitte
-  'brunnen-magnet': 'ganz-links',
-  'brunnen-schreihals': 'ganz-links',
+  'brunnen-magnet': 'nah-links', // Brunnen groß im Bild; ganz wirkte der Drache daneben zu klein (Auftraggeber 2026-12-10)
+  'brunnen-schreihals': 'nah-links', // Brunnen mit Uhu groß rechts der Mitte; links frei (Auftraggeber 2026-12-10)
   'brunnen-stimmen': 'nah-links', // Brunnen mitten im Bild bis in die untere Hälfte
   drachenruh: 'ganz-links',
   'geroell-geruecht': 'ganz-links',

@@ -73,3 +73,7 @@ Messung (Profil-Build, Szene `kaltstart` mit `--leitung 4`, je 5 Läufe abwechse
 | Stufe 1 | 5,9 MB | 5,3 MB |
 | bedienbar (`data-vorladen=bereit`), 4 Mbit/s | 12,5 s (12,2–12,8) | 11,5 s (11,1–11,8) |
 | Stufe 2 fertig, 4 Mbit/s | 54,1 s | 54,6 s |
+
+## Nachtrag 2026-12-10: Teile des Stands in Stufe 2
+
+Stufe 1 nimmt nur noch die Teile, die die Figuren der ersten Szene brauchen (was sie zeigt, folgt aus dem Spielstand); die Teile der übrigen Drachen und Eier des Stands laden zu Beginn von Stufe 2 gleich nach den späten Texturen, vor den Räumen. Das ändert Punkt 3 des Nachtrags „Laden nach Bedarf und WebP“. Beim frischen Start zeigt der erste Bildschirm (Hof, Einstieg, Plan der Jahreszeit) keinen Drachen: Stufe 1 schrumpft um gut 2 MB, bedienbar bei 4 Mbit/s gut 40 % früher, der Hof sieht gleich aus. Ein Fenster mit Drachen, das gleich nach dem Start aufgeht, wartet wie unter Punkt 4 beschrieben kurz auf seine Teile. Zahlen: [Technik-Hinweise](../beobachtungen/technik-hinweise.md). Ein Test sichert, dass die Teile des Stands Stufe 2 nach den späten Texturen eröffnen.

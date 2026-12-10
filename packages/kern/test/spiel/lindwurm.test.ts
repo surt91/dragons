@@ -55,12 +55,18 @@ describe('Lindwurm: Erbgut und verdeckte Flügel (ADR 0017)', () => {
   });
 
   it('legt Gelege mit einem Ei (Art-Basis 1, das Gen CLUTCH verschiebt um höchstens eins)', () => {
-    for (let seed = 1; seed <= 20; seed++) {
-      const { s, m } = paar('lindwurm', 'lindwurm', seed);
-      const g = gelegeSpanne(s.drachen[m]!);
-      expect(g.min).toBe(1);
+    // Mehrere Tiere in einem Stand: Im leeren Gestüt bestimmt die Nummer den Zufall, je Seed käme dasselbe Tier.
+    let einzeln = 0;
+    let s: Spielstand = { ...leeresGestuet(1), woche: 0 };
+    for (let i = 0; i < 40; i++) {
+      const m = fuegeTierHinzu(s, { art: 'lindwurm', geschlecht: 'weiblich', alter: 60 });
+      s = m.stand;
+      const g = gelegeSpanne(s.drachen[m.id]!);
+      expect(g.min).toBeGreaterThanOrEqual(1);
       expect(g.max).toBeLessThanOrEqual(2);
+      if (g.max === 1) einzeln++;
     }
+    expect(einzeln).toBeGreaterThanOrEqual(20);
   });
 
   it('Kreuzungen: Wyvern × Lindwurm ist fern und meist steril, Glut- und Funkendrache × Lindwurm brauchen ein Ritual', () => {

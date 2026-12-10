@@ -36,7 +36,7 @@ export * as kartelesen from './minispiele/kartelesen.ts';
 /** Bänderkampf und K.-o.-Kampf (wettbewerbe.md, ADR 0028, ADR 0036): Gang für Gang, Ansage und Finte, Piloten und Bezug (ohne DOM). */
 export * as kampf from './minispiele/kampf.ts';
 export {
-  kampfVerlauf, blickMitAuge, kampfLage, kampfartVon, maxGaengeVon, koSieger, koSiegerAus, type Lage as KampfLage, KAMPF_HOECHSTWERTUNG, type Kampfaufgabe, type Kampfzustand, type KampfZug, type Ansage, type Gang,
+  kampfVerlauf, kampfBilanz, type KampfBilanz, blickMitAuge, kampfLage, kampfartVon, maxGaengeVon, koSieger, koSiegerAus, type Lage as KampfLage, KAMPF_HOECHSTWERTUNG, type Kampfaufgabe, type Kampfzustand, type KampfZug, type Ansage, type Gang,
   type Gangausgang, type Kampfwerte, type Kaempfer, type Kampfbezug, type Kampfergebnis, type Seite,
 } from './minispiele/kampf.ts';
 export {

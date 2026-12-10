@@ -608,6 +608,34 @@ export function kampfVerlauf(a: Kampfaufgabe, zuege: readonly KampfZug[]): Kampf
   return z;
 }
 
+/** Eine Finte gilt als durchschaut, wenn der Spieler nicht auf sie hereinfiel, den Gang also nicht verlor. */
+const FINTE_DURCHSCHAUT = {
+  gewonnen: true, standgehalten: true, abgewartet: true, verloren: false,
+} as const satisfies Record<Gangausgang, boolean>;
+
+/** Bilanz eines Kampfs aus Sicht des Spielers (Ergebnisanzeige). */
+export interface KampfBilanz {
+  readonly gaenge: number;
+  /** Gänge je Ausgang. */
+  readonly ausgang: Readonly<Record<Gangausgang, number>>;
+  /** Finten des Gegners und wie viele davon durchschaut wurden (`FINTE_DURCHSCHAUT`). */
+  readonly finten: number;
+  readonly fintenDurchschaut: number;
+}
+
+/** Zählt die Gänge eines Kampfs: je Ausgang, Finten und durchschaute Finten. */
+export function kampfBilanz(z: Pick<Kampfzustand, 'gaenge'>): KampfBilanz {
+  const ausgang: Record<Gangausgang, number> = { gewonnen: 0, verloren: 0, standgehalten: 0, abgewartet: 0 };
+  let finten = 0, fintenDurchschaut = 0;
+  for (const g of z.gaenge) {
+    ausgang[g.ausgang]++;
+    if (!g.finte) continue;
+    finten++;
+    if (FINTE_DURCHSCHAUT[g.ausgang]) fintenDurchschaut++;
+  }
+  return { gaenge: z.gaenge.length, ausgang, finten, fintenDurchschaut };
+}
+
 /**
  * Was das Ruhige Auge im nächsten Gang zeigt: die wahre Absicht als sichere Ansage. Wirft, wenn der Kampf vorbei ist
  * oder kein Auge mehr übrig ist. Der Zug danach trägt `auge: true`.

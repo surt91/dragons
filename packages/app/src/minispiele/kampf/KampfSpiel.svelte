@@ -12,7 +12,7 @@
 <script lang="ts">
   import { untrack } from 'svelte';
   import {
-    ARTEN, DISZIPLIN_NAMEN, KAMPF, KAMPFART_REGEL, KOMMANDO, KOMMANDOS, type Kampfart, type Kampfaufgabe, type Kommando, type Seite, kampfLage, kampfartVon, rundeErgebnis, kampf,
+    ARTEN, DISZIPLIN_NAMEN, KAMPF, KAMPFART_REGEL, KOMMANDO, KOMMANDOS, type Kampfart, type Kampfaufgabe, type Kommando, type Seite, kampfBilanz, kampfLage, kampfartVon, rundeErgebnis, kampf,
   } from '@drachen/kern';
   import Piktogramm from '../../lib/komponenten/Piktogramm.svelte';
   import DrachenKopf from '../../lib/komponenten/DrachenKopf.svelte';
@@ -155,15 +155,14 @@
     schleife.beenden();
     const z = ab.zustand;
     const e = z.ergebnis!;
-    const g = z.gaenge;
+    const b = kampfBilanz(z);
     onfertig({
       ausfuehrung: { zuege: ab.zuege }, ergebnis: rundeErgebnis('kampf', e.wertung.eigen), assistenz: false, dauer: spielzeit,
       teilwerte: {
         gegner: rundeErgebnis('kampf', e.wertung.gegner), baenderEigen: z.eigen.baender, baenderGegner: z.gegner.baender,
         lpEigen: z.eigen.lp, lpGegner: z.gegner.lp, lpEigenMax: aufgabe.eigen.werte.lp, lpGegnerMax: aufgabe.gegner.werte.lp,
         sieg: e.sieger === 'eigen' ? 1 : e.sieger === 'gegner' ? -1 : 0,
-        gaenge: g.length, gewonnen: g.filter((x) => x.ausgang === 'gewonnen').length, verloren: g.filter((x) => x.ausgang === 'verloren').length,
-        finten: g.filter((x) => x.finte).length, fintenDurchschaut: g.filter((x) => x.finte && x.ausgang !== 'verloren').length,
+        gaenge: b.gaenge, gewonnen: b.ausgang.gewonnen, verloren: b.ausgang.verloren, finten: b.finten, fintenDurchschaut: b.fintenDurchschaut,
       },
     });
   }

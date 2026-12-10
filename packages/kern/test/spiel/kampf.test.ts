@@ -5,7 +5,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   AUFLOESUNG, BLESSUR, KAMPF, KAMPF_HOECHSTWERTUNG, KAMPF_KO, KAMPF_PUNKTE, KAMPF_TECHNIK, KOMMANDO, KOMMANDOS, type Kampfaufgabe, type Kommando, NPC_FELD,
-  type Spielstand, Spielfehler, TECHNIKEN, TECHNIK, anschlagbrett, baueAus, beendeWoche, bereiteStartVor, blessurChance, koBlessurChance, mitBlessur, pruefeAusflugswahl, blickMitAuge,
+  type Spielstand, Spielfehler, TECHNIKEN, TECHNIK, anschlagbrett, baueAus, beendeWoche, bereiteStartVor, blessurChance, koBlessurChance, mitBlessur, pruefeAusflugswahl, blickMitAuge, kampfBilanz,
   einsatzGrund, festtageImJahr, gegnerfeld, kampf, kampfVerlauf, kampfwertung, kampfgegnerIndex, pruefeSchwerpunktZiel,
   pruefeStart, pruefeTechnik, pruefeUebungslauf, uebungsgegner, schonungsGrund, startaussicht, startvorbereitung, technikWirkung, uebungsErgebnis,
   uebungslauf, werteStartAus, festtag, veranstaltung, EINER_JE_GESTUET_TEXT, probeKampfaufgabe, NPC_ARTWERTE, ergebnisZahl, ergebnisText,
@@ -115,6 +115,20 @@ describe('Ansage und Finte', () => {
     expect(() => blickMitAuge(a, [{ kommando: 'abwehr', auge: true }])).toThrow(Spielfehler);
     expect(() => kampfVerlauf(a, [{ kommando: 'abwehr', auge: true }, { kommando: 'abwehr', auge: true }])).toThrow(/einmal/);
     expect(() => kampfVerlauf(aufgabe(3, kaempfer(30), kaempfer(30)), [{ kommando: 'abwehr', auge: true }])).toThrow(/beherrscht/);
+  });
+
+  it('die Bilanz zählt jeden Gang einmal; durchschaut ist jede Finte, auf die der Spieler nicht hereinfiel', () => {
+    let finten = 0;
+    for (let seed = 1; seed <= 40; seed++) {
+      const z = simuliereKampf(aufgabe(seed, kaempfer(30), kaempfer(30)), erzeugePilot('sauber', seed));
+      const b = kampfBilanz(z);
+      expect(b.gaenge).toBe(z.gaenge.length);
+      expect(Object.values(b.ausgang).reduce((s, n) => s + n, 0)).toBe(b.gaenge);
+      expect(b.finten).toBe(z.gaenge.filter((g) => g.finte).length);
+      expect(b.fintenDurchschaut).toBe(z.gaenge.filter((g) => g.finte && g.ausgang !== 'verloren').length);
+      finten += b.finten;
+    }
+    expect(finten).toBeGreaterThan(0);
   });
 
   it('die Lesart des bestmöglichen Piloten ist eine Verteilung; eine sichere Ansage ist sicher', () => {

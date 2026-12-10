@@ -218,9 +218,9 @@ function abdeckungMessen(k: HTMLElement, art: Schnittart): Deckel[] {
 
 /**
  * Eine Spalte nach dem Scrollen: Endet die Sicht mitten in einer Zeile, rückt der Bildlauf ein Stück weiter, bis unten
- * eine freie Kante liegt – in Richtung des letzten Scrollens, wenn dort binnen einer kurzen Spanne eine liegt, sonst
- * in der Gegenrichtung. Ganzzahlige Schritte (`Math.floor` abwärts, `Math.ceil` aufwärts), damit Firefox mit
- * ganzzahligem `scrollTop` nicht wieder auf eine angeschnittene Zeile rundet.
+ * eine freie Kante liegt – in Richtung des letzten Scrollens, wenn dort binnen einer Spanne eine liegt (erst kurz, dann
+ * bis zu einem Viertel der Sicht), sonst in der Gegenrichtung. Ganzzahlige Schritte (`Math.floor` abwärts, `Math.ceil`
+ * aufwärts), damit Firefox mit ganzzahligem `scrollTop` nicht wieder auf eine angeschnittene Zeile rundet.
  */
 function einrasten(k: HTMLElement, abwaerts: boolean): void {
   const grenze = sichtUnten(k);
@@ -229,13 +229,17 @@ function einrasten(k: HTMLElement, abwaerts: boolean): void {
   const stil = getComputedStyle(k);
   const zeile = Math.max(2 * (parseFloat(stil.lineHeight) || 24), 3 * (parseFloat(stil.fontSize) || 16));
   const platz = k.scrollHeight - k.clientHeight - k.scrollTop;
-  const weiter = schnittkante(k, grenze + Math.min(zeile, platz)) - grenze;
-  const ab = Math.floor(weiter);
   const auf = Math.ceil(zurueck);
-  // höchstens eine kurze Spanne (zwei Zeilen / drei Schriftgrößen): liegt keine freie Kante so nah, bleibt der Bildlauf stehen
-  if (abwaerts && ab >= 1) k.scrollBy({ top: ab, behavior: 'instant' });
-  else if (zurueck <= zeile) k.scrollBy({ top: -auf, behavior: 'instant' });
-  else if (!abwaerts && ab >= 1) k.scrollBy({ top: ab, behavior: 'instant' });
+  // Erst eine kurze Spanne (zwei Zeilen / drei Schriftgrößen). Steht an der Kante eine hohe Einheit neben Textzeilen
+  // (Kartenkopf mit Porträt und Zeilen daneben), liegt die nächste freie Kante oft knapp weiter: dann bis zu einem
+  // Viertel der Sicht – so weit darf auch der Schnitt selbst reichen (`schnittkante`), und was der Spieler in die Mitte
+  // gerollt hat, bleibt zu sehen. Liegt auch so weit keine freie Kante, bleibt der Bildlauf stehen.
+  for (const spanne of [zeile, Math.max(zeile, k.clientHeight / 4)]) {
+    const ab = Math.floor(schnittkante(k, grenze + Math.min(spanne, platz)) - grenze);
+    if (abwaerts && ab >= 1) return k.scrollBy({ top: ab, behavior: 'instant' });
+    if (zurueck <= spanne) return k.scrollBy({ top: -auf, behavior: 'instant' });
+    if (!abwaerts && ab >= 1) return k.scrollBy({ top: ab, behavior: 'instant' });
+  }
 }
 
 /**

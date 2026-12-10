@@ -93,3 +93,7 @@ Konsequenzen:
 - **Einmalige Vorstellungs-Szene:** Beim ersten Treffen öffnet sich eine kurze Pergament-Szene (`RivalenVorstellungFenster`, `RIVALEN_VORSTELLUNG` je Charakterzug und Anlass — vorläufig, abzunehmen) mit Porträt, Siegel, Anlass und Verweis auf das neue Dossier im Aktenschrank; bei Auswertung am Festtag liegt sie unter Ergebnis/Preisverleihung, beim Deckdienst unter dem Ei-Fenster, bei Personal-Starts als Halt (`rivalenBegegnung`).
 - **Briefe erst nach Begegnung:** Auch Glückwünsche und Sticheleien (`rivalenPost`) schreiben Rivalen erst, wenn `rivaleBegegnet` gilt.
 - **Rückwärtskompatibilität ohne Versionssprung:** Ältere Spielstände ohne `stand.rivalen` bzw. `herkunftGestuet` leiten Zweikampf (`ligakampf`), gemeinsames Podest (auch aus archivierten Ranglisten, `ERGEBNIS_ARCHIV.podest = 3`) und Deckdienst (über `deckruedAusKatalog`) deterministisch nach.
+
+## Nachtrag 2026-12-10: Rivalen werden mit Kennung gespeichert
+
+Ranglisten, Begegnungen, Turnierteilnehmer, Ligakampfgegner und die Herkunft fremder Deckrüden nennen einen Rivalen nur mit seiner Kennung (`GestuetVerweis`); den Namen holt die Anzeige aus `RIVALEN`. Ein Gestüt lässt sich so umbenennen, ohne dass ein Stand migriert werden muss. Gastgestüte und das eigene Gestüt stehen weiter beim Namen (nur Anzeige). Die Bilanz gegen einen Rivalen liest nur Gespeichertes: Wer beim Archivieren aus der Rangliste fällt, behält seinen Platz in `StartErgebnis.archivierteRivalen`; nachgerechnet wird nichts, ein „offener“ Ausgang entfällt.

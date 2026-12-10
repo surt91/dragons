@@ -45,6 +45,14 @@ describe('Zielschießen: Kalender und Klassen (ADR 0018)', () => {
     expect(new Set(jahr.map((f) => f.zielbahn))).toEqual(new Set(ZIELBAHN_REIHENFOLGE));
   });
 
+  it('Strecke und Zielbahn sind nicht fest gepaart: über zwei Jahre kommt jede Strecke mit jeder Zielbahn vor', () => {
+    const paare = new Set(jahr.map((f) => `${f.strecke}/${f.zielbahn}`));
+    const strecken = new Set(jahr.map((f) => f.strecke));
+    expect(paare.size).toBe(strecken.size * ZIELBAHN_REIHENFOLGE.length);
+    const paareEins = new Set(festtageImJahr(1).map((f) => `${f.strecke}/${f.zielbahn}`));
+    expect(paareEins.size).toBeGreaterThan(strecken.size);
+  });
+
   it('jede spielbare Art kann starten, auch der Lindwurm; es gibt keine Klassen', () => {
     for (let seed = 1; seed <= 4; seed++) {
       const { s, ids } = stall(seed);

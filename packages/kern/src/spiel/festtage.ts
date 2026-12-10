@@ -125,8 +125,11 @@ function baueFesttag(jahr: number, def: FesttagDef): Festtag {
   const id = festtagId(jahr, def.wocheImJahr);
   const meisterschaft = def.meisterschaft ?? null;
   const profile = Object.keys(STRECKENPROFILE) as Streckenprofil[];
-  const strecke = profile[(jahr - 1 + FESTTAGE.indexOf(def)) % profile.length]!;
-  const zielbahn = ZIELBAHN_REIHENFOLGE[(jahr - 1 + FESTTAGE.indexOf(def)) % ZIELBAHN_REIHENFOLGE.length]!;
+  const nr = FESTTAGE.indexOf(def);
+  const strecke = profile[(jahr - 1 + nr) % profile.length]!;
+  // Die Zielbahn rückt nach jedem vollen Umlauf der Strecken um eins weiter: Bei gleich vielen Werten käme sonst jede
+  // Strecke immer mit derselben Zielbahn (der Sprint stets mit den Scheiben); so kommen alle Paarungen vor.
+  const zielbahn = ZIELBAHN_REIHENFOLGE[(jahr - 1 + nr + Math.floor(nr / profile.length)) % ZIELBAHN_REIHENFOLGE.length]!;
   const veranstaltungen: Veranstaltung[] = [];
   for (const liga of LIGA_REIHENFOLGE) {
     const l = LIGEN[liga];

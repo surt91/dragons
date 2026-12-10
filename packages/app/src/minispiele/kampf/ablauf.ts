@@ -40,6 +40,27 @@ export const KAMPF_TEMPO = {
 
 type Phase = 'ansage' | 'wahl' | 'ausfuehrung' | 'treffer' | 'ende';
 
+/** Was in einer Phase gilt; eine neue Phase muss hier jede Frage beantworten. */
+interface PhasenRegel {
+  /** Dauer in Sekunden; `null` für offene Phasen (Wahl, Ende), über die auch das Überspringen nicht hinausgeht. */
+  readonly dauer: number | null;
+  /** Ist die Ansage des Gegners zu sehen? Dann darf der Spieler auch schon wählen. */
+  readonly ansage: boolean;
+  /** Wird der letzte Gang gerade ausgeführt bzw. aufgelöst? */
+  readonly gangLaeuft: boolean;
+  /** Ist der letzte Gang aufgelöst zu sehen (Bänder danach, Bericht)? In der Ausführung noch nicht. */
+  readonly aufgeloest: boolean;
+}
+
+/** Die Phasen eines Gangs als Tabelle (statt verstreuter Abfragen nach einzelnen Phasen). */
+export const PHASE = {
+  ansage: { dauer: KAMPF_TEMPO.ansage, ansage: true, gangLaeuft: false, aufgeloest: true },
+  wahl: { dauer: null, ansage: true, gangLaeuft: false, aufgeloest: true },
+  ausfuehrung: { dauer: KAMPF_TEMPO.ausfuehrung, ansage: false, gangLaeuft: true, aufgeloest: false },
+  treffer: { dauer: KAMPF_TEMPO.treffer, ansage: false, gangLaeuft: true, aufgeloest: true },
+  ende: { dauer: null, ansage: false, gangLaeuft: false, aufgeloest: true },
+} as const satisfies Record<Phase, PhasenRegel>;
+
 export interface Ablauf {
   readonly zuege: readonly KampfZug[];
   /** Stand nach den Zügen (aus dem Kern), mit der Ansage des nächsten Gangs. */
@@ -66,18 +87,6 @@ export function beginne(a: Kampfaufgabe, t: number): Ablauf {
   };
 }
 
-/** Dauer einer zeitlich begrenzten Phase; `null` für die Wahl (offen). */
-function dauer(p: Phase): number | null {
-  switch (p) {
-    case 'ansage': return KAMPF_TEMPO.ansage;
-    case 'wahl': return null;
-    case 'ausfuehrung': return KAMPF_TEMPO.ausfuehrung;
-    case 'treffer': return KAMPF_TEMPO.treffer;
-    case 'ende': return null;
-    default: return p satisfies never;
-  }
-}
-
 /** Die Phase nach einer abgelaufenen. */
 function naechste(ab: Ablauf, t: number): Ablauf {
   switch (ab.phase) {
@@ -100,7 +109,7 @@ function naechste(ab: Ablauf, t: number): Ablauf {
 export function weiter(ab: Ablauf, t: number): Ablauf {
   let x = ab;
   for (let i = 0; i < 8; i++) {
-    const d = dauer(x.phase);
+    const d: number | null = PHASE[x.phase].dauer;
     if (d === null || t - x.seit < d) break;
     x = naechste(x, x.seit + d);
   }
@@ -110,13 +119,13 @@ export function weiter(ab: Ablauf, t: number): Ablauf {
 /** Überspringt die Bewegungen bis zur nächsten Wahl bzw. zum Ende (Leertaste). */
 export function ueberspringe(ab: Ablauf, t: number): Ablauf {
   let x = ab;
-  for (let i = 0; i < 8 && x.phase !== 'wahl' && x.phase !== 'ende'; i++) x = { ...naechste(x, t), seit: t };
+  for (let i = 0; i < 8 && PHASE[x.phase].dauer !== null; i++) x = { ...naechste(x, t), seit: t };
   return x;
 }
 
 /** Kann der Spieler jetzt ein Kommando geben? (Schon während der Ansage: Wer früh sieht, darf früh wählen.) */
 export function kannWaehlen(ab: Ablauf): boolean {
-  return (ab.phase === 'wahl' || ab.phase === 'ansage') && !ab.zustand.vorbei;
+  return PHASE[ab.phase].ansage && !ab.zustand.vorbei;
 }
 
 /** Der Spieler wählt ein Kommando: Im Zweispieler-Kampf erst verdeckt für Drache 1, dann für Drache 2; sonst sofort Ausführung. */
@@ -157,13 +166,13 @@ export function schaue(a: Kampfaufgabe, ab: Ablauf, t: number): Ablauf {
 
 /** Die Ansage, die gerade zu sehen ist (in Ansage und Wahl), sonst `null`. */
 export function sichtbareAnsage(ab: Ablauf): Ansage | null {
-  if (ab.phase !== 'ansage' && ab.phase !== 'wahl') return null;
+  if (!PHASE[ab.phase].ansage) return null;
   return ab.blick ?? ab.zustand.ansage;
 }
 
 /** Der Gang, der gerade ausgeführt bzw. aufgelöst wird. */
 export function laufenderGang(ab: Ablauf): Gang | null {
-  return ab.phase === 'ausfuehrung' || ab.phase === 'treffer' ? (ab.zustand.gaenge.at(-1) ?? null) : null;
+  return PHASE[ab.phase].gangLaeuft ? (ab.zustand.gaenge.at(-1) ?? null) : null;
 }
 
 /**
@@ -172,18 +181,19 @@ export function laufenderGang(ab: Ablauf): Gang | null {
  */
 export function berichtGang(ab: Ablauf): Gang | null {
   const g = ab.zustand.gaenge;
-  return ab.phase === 'ausfuehrung' ? (g.at(-2) ?? null) : (g.at(-1) ?? null);
+  return PHASE[ab.phase].aufgeloest ? (g.at(-1) ?? null) : (g.at(-2) ?? null);
 }
 
 /** Bänder und Kraft, wie sie gerade zu sehen sind: vor dem Gang, solange er ausgeführt wird, danach der neue Stand. */
 export function sichtbareSeiten(ab: Ablauf): { readonly eigen: Seite; readonly gegner: Seite } {
-  return ab.phase === 'ausfuehrung' ? ab.vorher : { eigen: ab.zustand.eigen, gegner: ab.zustand.gegner };
+  return PHASE[ab.phase].aufgeloest ? { eigen: ab.zustand.eigen, gegner: ab.zustand.gegner } : ab.vorher;
 }
 
 /** Gang-Nummer (1, 2, …) des Gangs, der gerade läuft bzw. als Nächstes kommt. */
 export function gangNummer(ab: Ablauf): number {
   const n = ab.zustand.gaenge.length;
-  return ab.phase === 'ausfuehrung' || ab.phase === 'treffer' || ab.phase === 'ende' ? n : n + 1;
+  // Vor der Ausführung (Ansage, Wahl) zählt schon der kommende Gang
+  return PHASE[ab.phase].ansage ? n + 1 : n;
 }
 
 /** Führungsgüte des simulierten Spielers im Testmodus. */

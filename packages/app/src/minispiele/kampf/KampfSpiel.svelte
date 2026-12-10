@@ -24,7 +24,7 @@
   import type { MinispielErgebnis, Testmodus } from '../typen.ts';
   import Spickzettel from './Spickzettel.svelte';
   import {
-    type Ablauf, KAMPF_TEMPO, beginne, berichtGang, gangNummer, kannSchauen, kannWaehlen, laufenderGang, schaue, sichtbareAnsage,
+    type Ablauf, KAMPF_TEMPO, PHASE, beginne, berichtGang, gangNummer, kannSchauen, kannWaehlen, laufenderGang, schaue, sichtbareAnsage,
     sichtbareSeiten, testZuege, ueberspringe, waehle, weiter, zurueckZumErsten,
   } from './ablauf.ts';
   import type { Abriss, Bewegungswunsch, Kampfpaar } from './figur.ts';
@@ -143,7 +143,7 @@
     if (neu === ab) return;
     const wechsel = neu.phase !== ab.phase || neu.blick !== ab.blick || neu.amZug !== ab.amZug;
     // Übersprungen bis zur Wahl: Die Ansage des neuen Gangs wird trotzdem vorgelesen
-    const uebersprungen = neu.phase === 'wahl' && ab.phase !== 'ansage' && ab.phase !== 'wahl';
+    const uebersprungen = neu.phase === 'wahl' && !PHASE[ab.phase].ansage;
     ab = neu;
     if (uebersprungen) ansagen({ ...neu, phase: zweispieler ? 'wahl' : 'ansage' });
     else if (wechsel) ansagen(neu);

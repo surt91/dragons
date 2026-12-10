@@ -8,7 +8,7 @@
  * der Hinterkante des Halses liegt. Beine und Flügel bleiben ganz hinter der Tür.
  */
 import type { Aussehen } from '@drachen/kern';
-import { haltungsprofil } from '../geometrie/profil.ts';
+import { type Haltungsprofil, haltungsprofil } from '../geometrie/profil.ts';
 import type { Rechteck } from '../geometrie/typen.ts';
 import type { Punkt } from '../geometrie/vektor.ts';
 import type { RaumBild } from '../webgl/bild.ts';
@@ -63,6 +63,11 @@ export interface BoxtuerBild extends RaumBild {
   halsBreite: number;
   /** Nur fressend: Schnauzenspitze (CSS-Pixel), die tiefste Stelle von Schnauze und Unterkiefer. */
   schnauze?: Punkt;
+  /**
+   * Nur mit `kopfMaske`: Umriss des Kopfes aller Kaustufen, deckungsgleich mit dem Bild (gleiche Größe und Dichte).
+   * Damit legt die Bühne den Kopf in eine eigene Ebene, etwa über das Futter im Trog, das den Hals verdeckt.
+   */
+  kopf?: HTMLCanvasElement;
 }
 
 export interface BoxtuerOptionen {
@@ -78,6 +83,8 @@ export interface BoxtuerOptionen {
    * dieser Höhe zur eigenen höher, der Kopf schaut gerade so darüber.
    */
   tuerHoehe?: number;
+  /** Auch den Umriss des Kopfes liefern (`BoxtuerBild.kopf`). */
+  kopfMaske?: boolean;
 }
 
 /**
@@ -105,11 +112,16 @@ interface BoxtuerHaltung {
   ganzerHals?: boolean;
 }
 
-const HALTUNG: Readonly<Record<BoxtuerVariante, BoxtuerHaltung>> = {
-  wach: { rumpf: 24, hals: 46, kopf: 4, augenZu: false, biegen: 0 },
-  doesen: { rumpf: 8, hals: 24, kopf: -8, augenZu: true, biegen: 0 },
-  fressen: { rumpf: 24, hals: 30, kopf: -72, augenZu: false, biegen: -2, augeUeberRuecken: 0.3, ganzerHals: true },
-};
+/** Haltung je Variante; was vom Bauplan abhängt, kommt aus dessen Profil (`Haltungsprofil.fressHals`). */
+const HALTUNG = {
+  wach: () => ({ rumpf: 24, hals: 46, kopf: 4, augenZu: false, biegen: 0 }),
+  doesen: () => ({ rumpf: 8, hals: 24, kopf: -8, augenZu: true, biegen: 0 }),
+  fressen: (p) => ({
+    rumpf: 24, hals: p.fressHals.neigung, kopf: -72, augenZu: false, biegen: -2, augeUeberRuecken: p.fressHals.augeUeberRuecken, ganzerHals: true,
+  }),
+} satisfies Record<BoxtuerVariante, (p: Haltungsprofil) => BoxtuerHaltung>;
+
+const haltung = (g: Gliederfigur, variante: BoxtuerVariante): BoxtuerHaltung => HALTUNG[variante](haltungsprofil(g.aussehen.bauplan));
 
 /**
  * Teilegruppen, die ganz hinter der Tür bleiben und nicht gezeichnet werden. Eine Figur nur für die Boxtür braucht
@@ -201,7 +213,7 @@ function schachteln(oben: (m: number) => boolean, lo = grad(-150), hi = grad(150
 }
 
 function haltungSuchen(g: Gliederfigur, variante: BoxtuerVariante): Stellung {
-  const h = HALTUNG[variante];
+  const h = haltung(g, variante);
   const basis = stellung(g, 'stehen', 0, STANDBILD_MORPHS);
   const kopf0 = winkel(loese(g, basis).lage[g.kopf]!);
   const mit = (w: number, kopf: number): Stellung => {
@@ -419,7 +431,7 @@ function* boxtuerAufbau(figur: Papierfigur, o: BoxtuerOptionen): Generator<void,
   const pr = kopfProbe(figur, l0, kopf);
   const spitze = pr?.spitze ?? auf(l0.lage[g.kopf]!, g.schnauze);
   const y = tuerLinie(g, l0, o, spitze);
-  const kante: Schnittkante = { y, hinten: hintenSchnitt(g, l0, y, HALTUNG[o.variante]), frei: kopf };
+  const kante: Schnittkante = { y, hinten: hintenSchnitt(g, l0, y, haltung(g, o.variante)), frei: kopf };
   const r = boxtuerGrenzen(figur, l0, kante, pr?.grenzen ?? teileGrenzen(figur, l0, kopf));
   const luft = (loesungen.length > 1 ? KAU_LUFT : 0.02) * g.aussehen.kopfHoehe;
   const welt = { minX: r.minX - luft, minY: r.minY - luft, maxX: r.maxX + luft, maxY: r.maxY + luft };
@@ -438,6 +450,7 @@ export function* figurBoxtuerSchritte(figur: Papierfigur, o: BoxtuerOptionen): G
   const { loesungen, ohne, kante, welt, hals, spitze } = yield* boxtuerAufbau(figur, o);
   const l = loesungen[Math.max(0, Math.min(loesungen.length - 1, Math.round(o.kauStufe ?? 0)))]!;
   const bild = figurBild(figur, l, { massstab: o.massstab, dichte: o.dichte ?? 1, rand: 2, grenzen: welt, ohne, kante });
+  const kopf = o.kopfMaske ? yield* kopfUmriss(figur, loesungen, { massstab: o.massstab, dichte: o.dichte ?? 1, rand: 2, grenzen: welt }) : null;
   const m = bild.massstab;
   const x = hals?.x ?? halsKreuzung(figur.glieder, loesungen[0]!, kante.y) ?? (welt.minX + welt.maxX) / 2;
   const zuBild = (p: Punkt): Punkt => [(p[0] - bild.welt.minX) * m, (bild.welt.maxY - p[1]) * m];
@@ -446,5 +459,20 @@ export function* figurBoxtuerSchritte(figur: Papierfigur, o: BoxtuerOptionen): G
     tuerkante: zuBild([x, kante.y]),
     halsBreite: (hals?.breite ?? 0) * m,
     ...(o.variante === 'fressen' ? { schnauze: zuBild(spitze) } : {}),
+    ...(kopf ? { kopf } : {}),
   };
+}
+
+/** Umriss des Kopfes aller Lösungen (Kaustufen) in einem Bild: nur die Kopfteile, ohne Schatten, übereinander. */
+function* kopfUmriss(figur: Papierfigur, loesungen: readonly Loesung[], o: { massstab: number; dichte: number; rand: number; grenzen: Rechteck }): Generator<void, HTMLCanvasElement, void> {
+  const kopf = kopfTeile(figur.glieder), ohne = new Set<number>();
+  figur.glieder.teile.forEach((_, i) => { if (!kopf.has(i)) ohne.add(i); });
+  let ziel: HTMLCanvasElement | null = null;
+  for (const l of loesungen) {
+    const c = figurBild(figur, l, { ...o, ohne, schatten: null }).canvas;
+    if (!ziel) ziel = c;
+    else ziel.getContext('2d')?.drawImage(c, 0, 0);
+    yield;
+  }
+  return ziel!;
 }

@@ -41,6 +41,15 @@ describe('Boxtür aus der Figur', () => {
         const auge = auf(l.lage[g.kopf]!, g.plan.auge ?? g.schnauze)[1];
         expect(auge).toBeGreaterThan(ruecken);
       });
+
+      // nur lebende Drachen: Das Skelett (Grauschwinge) hat einen leichteren Kopf und eine eigene Haltung
+      if (!skelett) it(`${art}: fressend setzt der Hals flach an (Sehne höchstens 40° steil, Befund 2026-12-10)`, () => {
+        const g = gliederfigur(REFERENZ_AUSSEHEN[art], { skelett });
+        const l = loese(g, boxtuerStellung(g, 'fressen'));
+        const K = g.geo.koerper, s = g.geo.index.schulter, ende = K.mitte.length - 1;
+        const a = auf(l.lage[g.stelleTeil[s]!]!, K.mitte[s]!), b = auf(l.lage[g.stelleTeil[ende]!]!, K.mitte[ende]!);
+        expect(Math.atan2(b[1] - a[1], b[0] - a[0]) * 180 / Math.PI).toBeLessThanOrEqual(40);
+      });
     }
   }
 });

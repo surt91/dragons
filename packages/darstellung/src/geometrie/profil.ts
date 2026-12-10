@@ -107,6 +107,12 @@ export interface Haltungsprofil {
    * Himmelsdrache: ihr Schwanz liegt schon im Bogen, nach oben eingerollt stünde er wie ein Skorpionschwanz, F6).
    */
   liegeEinrollen: number;
+  /**
+   * Fressen an der Boxtür: Neigung der Halssehne (Grad über der Waagrechten) und Mindesthöhe des Auges über dem Rücken
+   * (Anteil der Kopfhöhe), auf die sich der Hals höchstens aufrichtet. Großer Kopf auf kurzem Hals (Lindwurm) bzw. ein
+   * Leib knapp über dem Boden (Himmelsdrache): kleiner Mindestabstand, sonst stünde der Hals steil hinter dem Kopf.
+   */
+  fressHals: { neigung: number; augeUeberRuecken: number };
   posen: Readonly<Record<BauPose, Posenprofil>>;
 }
 
@@ -150,6 +156,7 @@ const VIERBEINER: Haltungsprofil = {
   liegeFluegel: 12,
   liegeNeigung: 0,
   liegeEinrollen: 250,
+  fressHals: { neigung: 30, augeUeberRuecken: 0.3 },
   posen: {
     stehend: pose({ fluegel: 'zeigen', rumpf: { aufrichtung: 3 }, welle: GEN_WELLE, hals: { winkel: 20, s: 1.2 } }),
     fliegend: pose({
@@ -175,6 +182,7 @@ const WYVERN: Haltungsprofil = {
   liegeFluegel: -4,
   liegeNeigung: -14,
   liegeEinrollen: 0,
+  fressHals: { neigung: 30, augeUeberRuecken: 0.3 },
   posen: {
     stehend: pose({
       fluegel: 'zeigen', rumpf: { aufrichtung: 2 }, hals: { winkel: 22, s: 1.9 },
@@ -198,6 +206,7 @@ const WURM: Haltungsprofil = {
   liegeFluegel: 12,
   liegeNeigung: 0,
   liegeEinrollen: 0,
+  fressHals: { neigung: 22, augeUeberRuecken: 0.05 },
   posen: {
     stehend: pose({
       leib: 'boden', welle: { faktor: 1, mindest: 1.15, boegen: 2, wandert: false },
@@ -222,6 +231,7 @@ const HIMMEL: Haltungsprofil = {
   liegeFluegel: 12,
   liegeNeigung: 0,
   liegeEinrollen: 0,
+  fressHals: { neigung: 22, augeUeberRuecken: 0.1 },
   posen: {
     stehend: pose({
       lage: 'schwebe', beine: 'baumeln', welle: { faktor: 1.45, mindest: 40, boegen: 0, wandert: false },

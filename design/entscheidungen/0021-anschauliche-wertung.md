@@ -78,3 +78,7 @@ Kein Versionssprung. Neue Ergebnisse und Begegnungen in Rennen und Zielschießen
 - Die Balance ist neu eingestellt. Die Langzeit-Probe vergleicht vorher und nachher ([Balancing](../balancing.md)). Die Feinabstimmung des Zielschießens macht der Auftraggeber mit Spieltests.
 - Eine Änderung an der Mechanik eines Minispiels ändert jetzt auch die Ergebnisse der Gegner. Das ist gewollt, denn es gibt nur eine Wahrheit. Wer die Mechanik ändert, muss aber die Probe neu laufen lassen.
 - Der Kampf soll von Anfang an direkt gewertet werden: Sein Ergebnis kommt aus dem Duell, Gegner und Personal rechnen mit derselben Kampflogik.
+
+## Nachtrag 2026-12-10: Was ein Start speichert
+
+Vor 1.0 aufgeräumt: Ein offener Start speichert nur, was seine Disziplin braucht. Die Schau legt bei der Nennung Basiswert, Korridor und das Rauschen der Richter fest (`Start.schau`); so ergeben die Zwischenstände des Minispiels genau den Endwert, auch wenn sich der Spielstand bis zur Auswertung ändert. In Rennen und Zielschießen ist der Basiswert nur Auskunft und wird berechnet, nicht gespeichert.

@@ -6,7 +6,7 @@ description: Prüft eine Änderung oder einen Bereich des Codes auf Struktur und
 # Wartbarkeitsprüfung
 
 Du prüfst Code des Projekts auf Wartbarkeit. **Du änderst keine Dateien und committest nichts.**
-Führe die Prüfung möglichst als nur-lesender Unteragent aus (in Antigravity CLI z. B. per `define_subagent` ohne Schreibwerkzeuge + `invoke_subagent` oder mit dem Subagenten `research`).
+Führe die Prüfung möglichst als Unteragent ohne Schreibwerkzeuge aus.
 
 ## Vorgehen
 

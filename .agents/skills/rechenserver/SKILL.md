@@ -5,7 +5,7 @@ description: Den Rechenserver im Heimnetz nutzen – für rechenintensive Läufe
 
 # Rechenserver
 
-Ein Rechner im Heimnetz des Auftraggebers dient zwei Zwecken: Er erzeugt alle Bilder des Spiels, und er rechnet, was lokal zu lange dauert. Adressen stehen nur in der `.env` im Projektwurzelverzeichnis (`RECHEN_HOST` für SSH, `COMFY_URL` für den Bildserver), nie im Code, in Doku oder in Berichten.
+Ein Rechner im Heimnetz des Auftraggebers dient zwei Zwecken: Er erzeugt die Bilder der lokalen Pipeline (Panoramen, Kachel-Abschnitte, In-situ-Raumumbauten, Batch-Serien), und er rechnet, was lokal zu lange dauert. Adressen stehen nur in der `.env` im Projektwurzelverzeichnis (`RECHEN_HOST` für SSH, `COMFY_URL` für den Bildserver), nie im Code, in Doku oder in Berichten.
 
 ## Erst prüfen, ob er läuft
 
@@ -48,7 +48,7 @@ Antwortet er nicht, kommt es auf den Zweck an (Vorgabe des Auftraggebers, 2026-1
 
 Der Bildserver ist ein ComfyUI. Client und Verfahren: `werkzeuge/comfyui/README.md`; je Bildart die README des Ordners (`werkzeuge/raeume/`, `werkzeuge/teile/`, `werkzeuge/stile/`).
 
-- Bilder entstehen über die Werkzeuge in `werkzeuge/`, als Auftrag in deren Tabellen, nicht über lose Aufrufe.
+- Bilder des lokalen Bildservers entstehen über die Werkzeuge in `werkzeuge/`, als Auftrag in deren Tabellen, nicht über lose Aufrufe.
 - Rohbilder und Kandidaten bleiben außerhalb von Git; jedes gelieferte Bild bekommt seine Herkunft daneben.
 - Die Grafikkarte bearbeitet einen Auftrag nach dem anderen. Erzeugen mehrere Sitzungen gleichzeitig, dauert jede länger; Zeitgrenzen großzügig wählen.
 

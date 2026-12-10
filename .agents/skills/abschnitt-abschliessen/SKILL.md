@@ -5,14 +5,14 @@ description: Schließt einen Abschnitt (Feature, Block der Roadmap oder Tasklist
 
 # Abschnitt abschließen
 
-Für die Hauptsitzung. Unteragenten mergen, prüfen voll und pushen nie. Ausgaben kurz halten (`| tail -20`), die volle Ausgabe nur holen, wenn etwas rot ist.
+Für die Hauptsitzung. Unteragenten mergen nicht, fahren keine volle Abschlussprüfung und pushen nie. Ausgaben kurz halten (`| tail -20`), die volle Ausgabe nur holen, wenn etwas rot ist.
 
 ## 1. Zweige zusammenführen (falls Unteragenten in Worktrees gearbeitet haben)
 
 1. `git status` prüfen; nur eigene Pfade nennen, nie `git add -A` (andere Sitzungen arbeiten im selben Arbeitsbaum).
 2. Je Zweig: Bericht des Agenten gegen den Diff prüfen (`git diff --stat main...<zweig>`, dann gezielt), `npm test` und `npm run typecheck` im Worktree oder nach dem Merge.
 3. Zweig für Zweig mit `git merge --no-ff <zweig>` auf `main`. Die Dateien in `design/beobachtungen/` haben einen union-Merge: danach auf doppelte Zeilen sehen.
-4. Bei einem Konflikt: `git merge --abort` und den Agenten `main` in seinen Zweig führen lassen (`SendMessage`), nicht selbst auflösen.
+4. Bei einem Konflikt: `git merge --abort` und den Agenten `main` in seinen Zweig führen lassen (per Nachricht an den laufenden Agenten), nicht selbst auflösen.
 
 ## 2. Prüfen
 
@@ -32,6 +32,6 @@ Für die Hauptsitzung. Unteragenten mergen, prüfen voll und pushen nie. Ausgabe
 
 1. Taskliste: Tasks abhaken; ist ein Block fertig, im Index vermerken; ist alles erledigt, die Liste löschen.
 2. Offenes nach `design/beobachtungen/` (Datei des Themas), Entscheidungen in ein ADR. Ändert ein neues ADR ein älteres: im alten ADR die Kopfzeile `- Geändert durch:` und in `design/entscheidungen/README.md` die Statusspalte („geändert durch MMMM“) nachziehen; alte ADRs sonst nicht umschreiben.
-3. **Doku-Abgleich:** Was der Abschnitt (oder sein ADR) streicht, umbenennt oder ändert, in `design/systeme/`, `design/oberflaeche/`, den Paket-READMEs, den `AGENTS.md` und den Code-Kommentaren suchen (`grep -rn` nach den alten Begriffen und Bezeichnern) und nachziehen. Beobachtungen des Themas, die der Abschnitt erledigt oder überholt, ins Archiv. Veraltete Doku führt jede spätere Sitzung in die Irre (K11, 2026-12-07).
+3. **Doku-Abgleich:** Was der Abschnitt (oder sein ADR) streicht, umbenennt oder ändert, in `design/systeme/`, `design/oberflaeche/`, den Paket-READMEs, den `AGENTS.md` und den Code-Kommentaren suchen (`grep -rn` nach den alten Begriffen und Bezeichnern) und nachziehen. Beobachtungen des Themas, die der Abschnitt erledigt oder überholt, ins Archiv. Veraltete Doku führt jede spätere Sitzung in die Irre.
 4. `design/stand.md` nach den Regeln für Arbeitsdokumente in `AGENTS.md`: Eintrag unter „Gerade in Arbeit“ streichen, „Hier weitermachen“ aktualisieren, Erledigtes löschen statt aufzählen. Unter 4 KB bleiben (`wc -c design/stand.md`).
 5. Als `docs: …` committen und mit pushen.

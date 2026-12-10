@@ -31,7 +31,7 @@ Keine anderen externen Bild-APIs (z. B. OpenAI) ohne ausdrückliche Rückfrage b
 
 ### 2. Pflicht-Prüfung: Alpha-Kanal technisch & visuell prüfen
 
-> **Wichtige Falle:** Der `image-generator`-Subagent sieht sein eigenes Ergebnis im Viewer oft auf weißem Grund und meldet dann fälschlich, das Bild habe keinen transparenten Hintergrund. **Nie blind auf diese Einschätzung verlassen – immer technisch prüfen!**
+> **Bekannte Falle:** Der `image-generator`-Subagent sieht sein eigenes Ergebnis im Viewer oft auf weißem Grund und meldet dann fälschlich, das Bild habe keinen transparenten Hintergrund. Ob Alpha vorhanden ist, entscheidet deshalb die technische Prüfung unten, nicht seine Einschätzung.
 
 1. **Kanäle und Alpha-Verteilung prüfen:**
    ```bash
@@ -45,7 +45,7 @@ Keine anderen externen Bild-APIs (z. B. OpenAI) ohne ausdrückliche Rückfrage b
    '
    ```
    Erwartet: `mode: RGBA`, `alpha min/max: 0 255` und echter transparenter Außenbereich (`alpha == 0`).
-2. **Sichtprüfung auf dunklem Grund:** Das Bild per Python/PIL über ein dunkles Schachbrett (z. B. im `scratch/`-Ordner des Gesprächs) legen und mit `read_file` ansehen. So fallen weiße Säume, Blitzer oder abgeschnittene Ränder sofort auf.
+2. **Sichtprüfung auf dunklem Grund:** Das Bild per Python/PIL über ein dunkles Schachbrett legen (in einem temporären Ordner außerhalb von Git) und das Ergebnis mit dem Bild-Lesewerkzeug der Sitzung ansehen. So fallen weiße Säume, Blitzer oder abgeschnittene Ränder sofort auf.
 3. Nur wenn das PNG tatsächlich kein Alpha enthält (`RGB` oder `alpha min == 255`), entweder neu anfordern oder gezielt nachfreistellen.
 
 ### 3. Ablage, Zielformate und Herkunft

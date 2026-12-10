@@ -6,7 +6,7 @@ Stand: 2026-12-10. Kern-1.0, Phase 6, die Notizen 10, Block J, die Taskliste Abn
 
 ## Gerade in Arbeit
 
-- **Technische Punkte vor 1.0:** Zeilen „vor 1.0“ in [Technik und Pflege](beobachtungen/technik-und-pflege.md) erledigt (bis auf das Einfrieren von `version-7.json` mit 1.0). Jetzt: offene Beobachtungen auf Relevanz prüfen. Danach die Leistungsoptimierung (Auftraggeber 2026-12-10: erst 2., dann 1.).
+- **Technische Punkte vor 1.0:** Zeilen „vor 1.0“ in [Technik und Pflege](beobachtungen/technik-und-pflege.md) erledigt (bis auf das Einfrieren von `version-7.json` mit 1.0). Offene Beobachtungen sind geprüft. Jetzt: die Leistungsoptimierung (Auftraggeber 2026-12-10: erst 2., dann 1.).
 
 ## Hier weitermachen
 
@@ -16,6 +16,7 @@ Stand: 2026-12-10. Kern-1.0, Phase 6, die Notizen 10, Block J, die Taskliste Abn
 
 ## Liegt beim Auftraggeber
 
+- **Optik-Beobachtungen am Kontaktbogen** `packages/app/screenshots/beobachtungen-2026-12-10/index.html` (lokal): Liegeposen, Nest/Ei, Glut-/Himmelsdrache, Kontor-Wandkarte (alte Karte hängt noch), Ruheständler im Hof, Schlagschatten im Händlerhof, Karte lesen.
 - **Bilder der drei neuen Wandstücke** (Schild und Schwert, Dankschreiben, Standardtreue-Urkunde) über Nano Banana in Antigravity; Liste mit Maßen in [Räume und Bilder](beobachtungen/raeume-und-bilder.md). Bis dahin Platzhalter.
 - **Abnahme vor 1.0:** [Abnahme im Devserver](abnahme-1-0-devserver.md), die lokale Bildliste `packages/app/screenshots/abnahme-1-0/README.md` und die Kontaktbögen `packages/app/screenshots/portraets/` und `…/szenenbilder/`.
 - **Spieltest:** Wertung der Minispiele (vor allem Zielschießen); Punkte 7–12 des Spieltests vom 2026-11-13; Gründungspunkte Normal (25) im Spieltest; Texte der 24 behobenen Abenteuer-Lücken (C5/C7) prüfen ([Spielgefühl und Balancing](beobachtungen/spielgefuehl-und-balancing.md)).

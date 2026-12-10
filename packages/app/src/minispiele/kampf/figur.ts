@@ -54,10 +54,24 @@ export interface Kampfpaar {
   readonly gegner: Kampffigur;
   /** Abstand der Bodenpunkte (logische Pixel): links der eigene, rechts der Gegner. */
   readonly abstand: number;
+  /**
+   * So weit liegt die Mitte zwischen den Bodenpunkten rechts der Mitte des Paars (logische Pixel): Mit ihr steht das
+   * Paar samt Schwänzen mittig, auch wenn ein Drache viel länger ist als der andere.
+   */
+  readonly versatz: number;
 }
 
-/** In diese Größe wird der größere Drache gemalt (logische Pixel der Bühne); der kleinere im selben Maßstab. */
-const KAMPFFIGUR_GROESSE = { breite: 380, hoehe: 230 } as const;
+/** Platz des Paars auf der Bühne (logische Pixel): Breite beider Rahmen samt Abstand, Höhe über dem Boden. */
+export interface FigurenPlatz {
+  readonly breite: number;
+  readonly hoehe: number;
+}
+
+/**
+ * In diese Größe wird der größere Drache gemalt (logische Pixel der Bühne); der kleinere im selben Maßstab. Reicht der
+ * Platz der Bühne für das Paar nicht, wird es verkleinert (`ladeKampfpaar`), nie vergrößert, damit die Figur scharf bleibt.
+ */
+const KAMPFFIGUR_GROESSE = { breite: 720, hoehe: 440 } as const;
 
 /** So lange fliegt und fällt ein abgerissenes Band an der Figur; danach liegt es im Sand. */
 export const BAND_FAELLT = BAND_FALL;
@@ -122,12 +136,25 @@ function ladeFigur(aussehen: Aussehen, teilesatz: Teilesatz): Promise<SpielFigur
 
 /**
  * Lädt beide Kampffiguren und stellt sie im selben Maßstab auf (`kampfPaar`). Ein größerer Gegner (`massstab` > 1)
- * wird um diesen Faktor vergrößert; der Abstand wächst um die halbe Mehrgröße, damit beide sich weiter treffen.
+ * wird um diesen Faktor vergrößert; der Abstand wächst um die halbe Mehrgröße, damit beide sich weiter treffen. Passt
+ * das Paar (beide Rahmen samt Abstand) nicht in den `platz`, wird es als Ganzes verkleinert.
  */
-export async function ladeKampfpaar(eigen: Aussehen, gegner: Pick<KampfGegner, 'aussehen' | 'teilesatz' | 'massstab'>): Promise<Kampfpaar> {
+export async function ladeKampfpaar(eigen: Aussehen, gegner: Pick<KampfGegner, 'aussehen' | 'teilesatz' | 'massstab'>, platz: FigurenPlatz): Promise<Kampfpaar> {
   const [a, b] = await Promise.all([ladeFigur(eigen, 'lebend'), ladeFigur(gegner.aussehen, gegner.teilesatz)]);
-  const m = Math.min(a.bild.massstab, b.bild.massstab);
   const paar = kampfPaar(a.figur.glieder, b.figur.glieder);
   const f = gegner.massstab;
-  return { eigen: alsKampffigur(a, m, paar.weite[0]), gegner: alsKampffigur(b, m * f, paar.weite[1]), abstand: paar.abstand * m * (1 + f) / 2 };
+  const aufstellen = (m: number) => {
+    const e = alsKampffigur(a, m, paar.weite[0]), g = alsKampffigur(b, m * f, paar.weite[1]);
+    const abstand = paar.abstand * m * (1 + f) / 2;
+    // Der Gegner steht gespiegelt bei x = abstand.
+    const links = Math.min(e.rahmen.x, abstand - g.rahmen.x - g.rahmen.breite);
+    const rechts = Math.max(e.rahmen.x + e.rahmen.breite, abstand - g.rahmen.x);
+    const hoehe = Math.max(-e.rahmen.y, -g.rahmen.y);
+    return { eigen: e, gegner: g, abstand, versatz: abstand / 2 - (links + rechts) / 2, breite: rechts - links, hoehe };
+  };
+  const m = Math.min(a.bild.massstab, b.bild.massstab);
+  const probe = aufstellen(m);
+  const passt = Math.min(1, platz.breite / probe.breite, platz.hoehe / probe.hoehe);
+  const { eigen: e, gegner: g, abstand, versatz } = passt < 1 ? aufstellen(m * passt) : probe;
+  return { eigen: e, gegner: g, abstand, versatz };
 }

@@ -258,6 +258,7 @@
     return {
       ringDeko, zeit: t, bewegung: !bewegungReduziert(), richter: richter?.bild ?? null, ohneRichter: richter === null, kulisseBild, punkt,
       abstand: paar?.abstand ?? OHNE_FIGUR_ABSTAND,
+      versatz: paar?.versatz ?? 0,
       eigen: {
         figur: paar?.eigen ?? null, wunsch: eigen, t: tE, baender: haengendeBaender(s.eigen.baender), verloren: verloren.eigen,
         abriss: abrissE, ohneBaender: !artRegel.mitBaendern, schaden: schadenE, keucht: keucht(aufgabe.eigen, s.eigen),

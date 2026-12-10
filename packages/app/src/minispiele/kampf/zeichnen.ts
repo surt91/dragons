@@ -1,8 +1,8 @@
 /**
- * Zeichnet den Kampf (Canvas 2D, logische Größe 960 × 540) als Papiertheater: hinten die Zuschauer auf der Tribüne, die
- * Bande mit dem Richterpult, davor der Sandring mit rein dekorativ wechselnden Requisiten (Kreidekreis, Feuerschalen
- * oder Pfosten mit Bändern – im K.-o.-Kampf ohne Bänder-Pfosten, ADR 0037). Der eigene Drache steht links, der Gegner
- * rechts (gespiegelt). Der Richter hebt nach jedem Gang die Fahne in der Farbe dessen, der den Punkt bekommt;
+ * Zeichnet den Kampf (Canvas 2D, logische Größe 960 × 540) als Papiertheater: hinten die Zuschauer auf der Tribüne und
+ * die Bande, darüber sinnbildlich der Richter am Pult (wie bei der Schau), davor der Sandring mit rein dekorativ
+ * wechselnden Requisiten (Kreidekreis, Feuerschalen oder Pfosten mit Bändern – im K.-o.-Kampf ohne Bänder-Pfosten,
+ * ADR 0037). Der eigene Drache steht links, der Gegner rechts (gespiegelt). Der Richter hebt nach jedem Gang die Fahne in der Farbe dessen, der den Punkt bekommt;
  * abgerissene Bänder fallen an der Figur (Darstellung) und bleiben danach vor dem Drachen im Sand liegen. Die Figuren
  * zeichnet `figur.ts`.
  */
@@ -13,7 +13,7 @@ import type { Band } from './texte.ts';
 export type RingDeko = 'kreidekreis' | 'feuerschalen' | 'pfosten';
 export const RING_DEKO_BAENDER: readonly RingDeko[] = ['kreidekreis', 'feuerschalen', 'pfosten'];
 export const RING_DEKO_KO: readonly RingDeko[] = ['kreidekreis', 'feuerschalen'];
-import { type Abriss, BAND_FAELLT, type Bewegungswunsch, type Kampffigur } from './figur.ts';
+import { type Abriss, BAND_FAELLT, type Bewegungswunsch, type FigurenPlatz, type Kampffigur } from './figur.ts';
 import { kulissenBild } from '../kulissenbild.ts';
 import type { BildId } from '../../raeume/typen.ts';
 
@@ -30,12 +30,20 @@ export type KampfSeite = BandSeite;
 
 const RING = { x: 480, y: 408, rx: 452, ry: 116 } as const;
 /** Bodenlinie der Drachen und ihr Abstand, solange keine Figuren da sind (sonst aus `kampfPaar`). */
-const BODEN_Y = 452;
+const BODEN_Y = 462;
 export const OHNE_FIGUR_ABSTAND = 460;
+/** Seitlicher Rand der Drachen zum Bühnenrand und Raum über ihnen für die Schadensanzeige (logische Pixel). */
+const FIGUREN_RAND = { seite: 16, oben: 30 } as const;
+/** Platz für das Drachenpaar (`ladeKampfpaar`): fast die ganze Bühnenbreite, über dem Boden bis unter die Schadensanzeige. */
+export const FIGUREN_PLATZ: FigurenPlatz = { breite: KAMPF_BREITE - 2 * FIGUREN_RAND.seite, hoehe: BODEN_Y - FIGUREN_RAND.oben };
 const BANDE_Y = 262;
-const PULT = { x: 480, y: BANDE_Y - 4, b: 120, h: 44 } as const;
-/** Richterfigur hinter dem Pult: so hoch, das Pult verdeckt Hüfte und Beine. */
-const RICHTER = { hoehe: 190 } as const;
+/**
+ * Richterpult wie bei der Schau hoch über dem Ring (der Richter steht nicht im Ring, er ist nur sinnbildlich da);
+ * `y` ist die Unterkante der Pultplatte.
+ */
+const PULT = { x: 480, y: 168, b: 150, h: 46 } as const;
+/** Richterfigur hinter dem Pult als Brustbild: Oberkante und Höhe der ganzen Figur; unter dem Pult wird sie abgeschnitten. */
+const RICHTER = { hoehe: 250, oben: 14 } as const;
 
 export interface RichterBild {
   readonly bild: CanvasImageSource;
@@ -74,13 +82,16 @@ export interface KampfBild {
   readonly kulisseBild?: BildId | null;
   /** Wem der Richter gerade den Punkt zeigt (`keiner`: beide halten stand), mit Sekunden seit dem Zeigen. */
   readonly punkt: { readonly fuer: KampfSeite | 'keiner'; readonly t: number } | null;
-  /** Abstand der Bodenpunkte beider Drachen (logische Pixel, aus `kampfPaar`); das Paar steht mittig im Ring. */
+  /** Abstand der Bodenpunkte beider Drachen (logische Pixel, aus `kampfPaar`). */
   readonly abstand: number;
+  /** Lage der Mitte zwischen den Bodenpunkten rechts der Mitte des Paars (`Kampfpaar.versatz`): Das Paar steht mittig. */
+  readonly versatz: number;
 }
 
 /** Waagrechte Lage der Bodenpunkte beider Drachen. */
-function standX(abstand: number): Readonly<Record<KampfSeite, number>> {
-  return { eigen: KAMPF_BREITE / 2 - abstand / 2, gegner: KAMPF_BREITE / 2 + abstand / 2 };
+function standX(b: Pick<KampfBild, 'abstand' | 'versatz'>): Readonly<Record<KampfSeite, number>> {
+  const mitte = KAMPF_BREITE / 2 + b.versatz;
+  return { eigen: mitte - b.abstand / 2, gegner: mitte + b.abstand / 2 };
 }
 
 const glatt = (u: number): number => {
@@ -197,9 +208,13 @@ function bande(ctx: CanvasRenderingContext2D): void {
 function richterpult(ctx: CanvasRenderingContext2D, b: KampfBild): void {
   const r = b.richter;
   if (r) {
-    const s = RICHTER.hoehe / r.hoehe;
-    const w = r.breite * s;
-    ctx.drawImage(r.bild, PULT.x - w / 2, PULT.y - RICHTER.hoehe + 70, w, RICHTER.hoehe);
+    const w = (r.breite * RICHTER.hoehe) / r.hoehe;
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(PULT.x - w, 0, 2 * w, PULT.y - 10);
+    ctx.clip();
+    ctx.drawImage(r.bild, PULT.x - w / 2, RICHTER.oben, w, RICHTER.hoehe);
+    ctx.restore();
   }
   if (b.punkt) {
     const u = glatt(b.punkt.t / 0.25);
@@ -351,19 +366,23 @@ function bandImSand(ctx: CanvasRenderingContext2D, x: number, y: number, farbe: 
 
 /** Wo die verlorenen Bänder einer Seite im Sand liegen (vor dem Drachen, eines neben dem anderen). */
 function sandOrt(b: KampfBild, seite: KampfSeite, i: number): readonly [number, number, number] {
-  const x = standX(b.abstand)[seite];
+  const x = standX(b)[seite];
   const richtung = seite === 'eigen' ? 1 : -1;
   return [x + richtung * (40 + i * 34), BODEN_Y + 22 + (i % 2) * 8, (i - 1) * 0.4 * richtung];
 }
 
 /** Ein Drache mit Schatten; der Gegner gespiegelt (blickt nach links). */
 function drache(ctx: CanvasRenderingContext2D, b: KampfBild, seite: KampfSeite, s: KampfSeiteBild): void {
-  const st = { x: standX(b.abstand)[seite], y: BODEN_Y };
+  const st = { x: standX(b)[seite], y: BODEN_Y };
+  const f = s.figur;
+  // Schatten unter dem Rumpf, so breit wie die Figur (ohne Figur: wie der Umriss)
+  const richtung = seite === 'eigen' ? 1 : -1;
+  const schattenX = f ? st.x + richtung * (f.rahmen.x + f.rahmen.breite / 2) : st.x;
+  const schattenB = f ? 0.36 * f.rahmen.breite : 120;
   const schatten = new Path2D();
-  schatten.ellipse(st.x, st.y + 4, 120, 16, 0, 0, Math.PI * 2);
+  schatten.ellipse(schattenX, st.y + 4, schattenB, Math.max(10, schattenB * 0.13), 0, 0, Math.PI * 2);
   ctx.fillStyle = 'rgba(80, 56, 24, 0.22)';
   ctx.fill(schatten);
-  const f = s.figur;
   if (!f) {
     // ohne Figur (keine Grafik): ein schlichter Umriss, damit der Kampf spielbar bleibt
     const p = new Path2D();
@@ -385,8 +404,11 @@ function schadensAnzeige(ctx: CanvasRenderingContext2D, b: KampfBild, seite: Kam
   const u = glatt(sch.t / 1.1);
   const deckkraft = sch.t < 0.9 ? 1 : Math.max(0, 1 - (sch.t - 0.9) / 0.45);
   if (deckkraft <= 0.01) return;
-  const x = standX(b.abstand)[seite];
-  const y = BODEN_Y - 210 - (b.bewegung ? 34 * u : 16);
+  const richtung = seite === 'eigen' ? 1 : -1;
+  const x = standX(b)[seite] + (s.figur ? richtung * (s.figur.rahmen.x + s.figur.rahmen.breite / 2) : 0);
+  // über dem Scheitel der Figur (ohne Figur: über dem Umriss), nie über den oberen Bühnenrand hinaus
+  const scheitel = BODEN_Y + (s.figur ? s.figur.rahmen.y : -100);
+  const y = Math.max(28, scheitel - 26 - (b.bewegung ? 34 * u : 16));
   const text = `−${sch.wert}`;
   ctx.save();
   ctx.globalAlpha = deckkraft;
@@ -407,7 +429,7 @@ function schadensAnzeige(ctx: CanvasRenderingContext2D, b: KampfBild, seite: Kam
 function keuchen(ctx: CanvasRenderingContext2D, b: KampfBild, seite: KampfSeite, s: KampfSeiteBild): void {
   if (!s.keucht || !s.figur) return;
   const richtung = seite === 'eigen' ? 1 : -1;
-  const x0 = standX(b.abstand)[seite] + richtung * s.figur.maul[0], y0 = BODEN_Y + s.figur.maul[1];
+  const x0 = standX(b)[seite] + richtung * s.figur.maul[0], y0 = BODEN_Y + s.figur.maul[1];
   ctx.save();
   for (let i = 0; i < 3; i++) {
     const k = ((b.bewegung ? b.zeit : 0) * 0.9 + i / 3) % 1;

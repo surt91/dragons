@@ -28,7 +28,7 @@
   import { lageText } from './kampf/texte.ts';
   import { type Kampfpaar, ladeKampfpaar } from './kampf/figur.ts';
   import type { KampfGegner } from './kampf/gegner.ts';
-  import type { RichterBild } from './kampf/zeichnen.ts';
+  import { FIGUREN_PLATZ, type RichterBild } from './kampf/zeichnen.ts';
 
   interface Props extends MinispielProps {
     /** Aufgabe des Kerns für diesen Kampf. */
@@ -63,7 +63,7 @@
   $effect(() => {
     if (assistenz) return;
     let aktuell = true;
-    ladeKampfpaar(aussehen, gegner).then(
+    ladeKampfpaar(aussehen, gegner, FIGUREN_PLATZ).then(
       (p) => { if (aktuell) paar = p; },
       (fehler: unknown) => console.error('Kampffiguren nicht geladen', fehler),
     ).finally(() => { if (aktuell) geladen.figuren = true; });

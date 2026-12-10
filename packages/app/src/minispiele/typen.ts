@@ -8,7 +8,7 @@
  *
  * Diese Datei ist frei von DOM und Svelte, damit Logik und Tests sie nutzen können.
  */
-import type { Aussehen, Ausfuehrung, Platzierung, ProbenKulisse, ProbenMass, Spielstaerke, kartelesen } from '@drachen/kern';
+import { ASSISTENZ_P, type Aussehen, type Ausfuehrung, type Platzierung, type ProbenKulisse, type ProbenMass, SPIELSTAERKEN, type Spielstaerke, type kartelesen } from '@drachen/kern';
 
 export { type Leistungswerte, P_SAUBER, auf01, wert } from '@drachen/kern';
 import type { Leistungswerte } from '@drachen/kern';
@@ -81,14 +81,9 @@ export interface ZielProbe extends ProbenZiel {
 /** Simulierte Spielstärke im Testmodus. */
 export type Testmodus = Spielstaerke;
 
-const TESTMODI: readonly Testmodus[] = ['gut', 'mittel', 'schwach'];
-
 export function istTestmodus(x: unknown): x is Testmodus {
-  return typeof x === 'string' && (TESTMODI as readonly string[]).includes(x);
+  return typeof x === 'string' && (SPIELSTAERKEN as readonly string[]).includes(x);
 }
-
-/** `p` im Assistenzmodus: entspricht einem durchschnittlichen Spieler (wettbewerbe.md). */
-export const ASSISTENZ_P = 0.5;
 
 export function assistenzErgebnis(): MinispielErgebnis {
   return { ausfuehrung: ASSISTENZ_P, ergebnis: null, assistenz: true, teilwerte: {}, dauer: 0 };

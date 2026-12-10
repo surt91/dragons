@@ -148,6 +148,11 @@ export const DRACHE_IM_FELD: readonly { readonly bisAnteil: number; readonly wor
 export const TEILNEHMER = 8;
 /** Feste p bei aktiviertem Assistenzmodus. */
 export const ASSISTENZ_P = 0.5;
+/**
+ * Mittlere Führung: Mit diesem p misst der Kern, wie stark ein Drache im Feld ist (Worte zum Drachen im Feld,
+ * `DRACHE_IM_FELD`) und wie seine Aussichten stehen (Favorit, Podium …), unabhängig von der Führung des Starts.
+ */
+export const MITTLERE_FUEHRUNG = 0.5;
 
 /** Gewichte der Rennattribute auf einer Strecke (Summe 1). */
 export type Renngewichte = Readonly<Partial<Record<keyof Rennwerte, number>>>;

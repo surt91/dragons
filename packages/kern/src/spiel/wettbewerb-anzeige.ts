@@ -2,7 +2,7 @@
  * Anzeige der Wettbewerbe: Startaussicht vor der Nennung (ADR 0001, 0014), Anschlagbrett, Pokale und Ranglisten.
  * Abfragen, die den Spielstand nicht ändern.
  */
-import { ASSISTENZ_P, AUSSICHT_STUFEN, DRACHE_IM_FELD, FUEHRUNG_WORTE, KAMPFLIGA } from './daten/wettbewerb.ts';
+import { AUSSICHT_STUFEN, DRACHE_IM_FELD, FUEHRUNG_WORTE, KAMPFLIGA, MITTLERE_FUEHRUNG } from './daten/wettbewerb.ts';
 import { type Festtag, type Veranstaltung, festtagInWoche, veranstaltung } from './festtage.ts';
 import { eigenerDrache, kalender } from './grundlagen.ts';
 import { type Disziplin, type Korridor, type Liga, type Platzierung, type Spielstand, type StartErgebnis, type TurnierTeilnehmer } from './typen.ts';
@@ -159,7 +159,7 @@ export function startaussicht(stand: Spielstand, veranstaltungId: string, drache
   const personal = personalFuer(stand, v.disziplin);
   const teilnehmer = ohneLos.length + (los === null ? 0 : 1) + 1;
   const bestenfalls = platzBei(1);
-  const mittel = platzBei(ASSISTENZ_P);
+  const mittel = platzBei(MITTLERE_FUEHRUNG);
   const nachPlatz: Einschaetzung = bestenfalls > v.preisgeld.length ? 'chancenlos'
     : mittel === 1 ? 'favorit' : mittel <= v.preisgeld.length ? 'podium' : 'aussenseiter';
   const { einschaetzung, siegquote } = einschaetzungDerDisziplin(bed.aufgabe, nachPlatz);

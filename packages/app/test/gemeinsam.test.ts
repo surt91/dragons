@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import fc from 'fast-check';
-import { ASSISTENZ_P, assistenzErgebnis, auf01, istTestmodus, wert } from '../src/minispiele/typen.ts';
+import { ASSISTENZ_P } from '@drachen/kern';
+import { assistenzErgebnis, auf01, istTestmodus, wert } from '../src/minispiele/typen.ts';
 import { stabilerSchluessel } from '../src/lib/drachenbilder.ts';
 import { stufe } from '../src/lib/format.ts';
 import { link, linkMitAbfrage, zerlegeHash } from '../src/lib/routen.ts';

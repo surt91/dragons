@@ -18,7 +18,7 @@ import { type Phaenotyp } from '../genetik/phaenotyp.ts';
 import { BINDUNG, ERFAHRUNG, ZUWENDUNG } from './daten/drachenleben.ts';
 import { PERSONAL_ENTWICKLUNG } from './daten/wirtschaft.ts';
 import {
-  ASSISTENZ_P, DISZIPLIN, ERGEBNIS_ARCHIV, KAMPFLIGA, LIGAAUSGANG_NAMEN, LIGEN,
+  ASSISTENZ_P, DISZIPLIN, ERGEBNIS_ARCHIV, KAMPFLIGA, LIGAAUSGANG_NAMEN, LIGEN, MITTLERE_FUEHRUNG,
   NENNUNGSLIMIT, type RivaleId, SELBST_GEFUEHRT_JE_FESTTAG, type Wettbewerbsmodus,
 } from './daten/wettbewerb.ts';
 import { type Zufall } from '../zufall.ts';
@@ -965,25 +965,25 @@ function startErgebnis(
       if (p === null) throw new Spielfehler('falscheWertung', 'Die Schau wertet die Vorführung, keine Zeit und keine Punkte.');
       if (!start.schau) throw new Spielfehler('falscheWertung', `Start ${start.id} ist ohne Schau-Nennung gespeichert.`);
       const { korridor: k, basiswert: b, rauschen } = start.schau;
-      return { ergebnis: schauErgebnis(k, b, rauschen, p), p, mittel: runde(imKorridor(k, ASSISTENZ_P)) };
+      return { ergebnis: schauErgebnis(k, b, rauschen, p), p, mittel: runde(imKorridor(k, MITTLERE_FUEHRUNG)) };
     }
     case 'rennen': {
       const bezug = alsLeistung('rennen', a.bezug);
-      const mittel = ergebnisBeiP('rennen', bezug, ASSISTENZ_P);
+      const mittel = ergebnisBeiP('rennen', bezug, MITTLERE_FUEHRUNG);
       if (p !== null) return { ergebnis: ergebnisBeiP('rennen', bezug, p), p, mittel };
       const r = direktesErgebnis(a, ausfuehrung);
       return { ergebnis: r.ergebnis, p: r.p, mittel };
     }
     case 'zielschiessen': {
       const bezug = alsLeistung('zielschiessen', a.bezug);
-      const mittel = ergebnisBeiP('zielschiessen', bezug, ASSISTENZ_P);
+      const mittel = ergebnisBeiP('zielschiessen', bezug, MITTLERE_FUEHRUNG);
       if (p !== null) return { ergebnis: ergebnisBeiP('zielschiessen', bezug, p), p, mittel };
       const r = direktesErgebnis(a, ausfuehrung);
       return { ergebnis: r.ergebnis, p: r.p, mittel };
     }
     case 'kampf': {
       // Personal und Assistenzmodus kämpfen mit einem simulierten Piloten ihrer Führungsgüte; der Spieler mit seinen Kommandos.
-      const mittel = kampfBeiP(a, ASSISTENZ_P);
+      const mittel = kampfBeiP(a, MITTLERE_FUEHRUNG);
       if (p !== null) {
         const k = kampfBeiP(a, p);
         return {

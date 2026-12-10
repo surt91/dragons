@@ -4,7 +4,7 @@
 -->
 <script lang="ts">
   import { bildUrl } from '../raeume/bildquellen.ts';
-  import type { SchattenLage } from '../raeume/ebenen.ts';
+  import { type SchattenLage, schlagTransform } from '../raeume/ebenen.ts';
 
   interface Props {
     lagen: readonly SchattenLage[];
@@ -45,7 +45,7 @@
       style:height="{m.h}px"
       style:z-index={z}
       style:transform-origin="{l.ursprung?.[0] ?? 0}px {l.ursprung?.[1] ?? 0}px"
-      style:transform="skewX({l.schlag.scher}deg) scaleY({-l.schlag.stauchung})"
+      style:transform={schlagTransform(l.schlag)}
       style:filter="blur({l.schlag.weich}px)"
       style:opacity={l.deckung}
     >

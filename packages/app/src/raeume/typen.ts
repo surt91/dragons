@@ -162,11 +162,18 @@ export interface Schatten {
   readonly deckung?: number;
   readonly dx?: number;
   readonly dy?: number;
-  /** Schlagschatten: Silhouette am Fußpunkt nach vorn geklappt, um `stauchung` gestaucht und um `scher` Grad geschert. */
+  /** Schlagschatten: Silhouette am Fußpunkt geklappt (`richtung`), um `stauchung` gestaucht und um `scher` Grad nach rechts geschert. */
   readonly schlag?: Schlagschatten;
 }
 
+/**
+ * Wohin der Schlagschatten fällt: `vorn` zum Betrachter (unter den Fußpunkt geklappt, Licht von hinten oben links),
+ * `hinten` vom Betrachter weg (über den Fußpunkt, ins Bild hinein; das Objekt selbst verdeckt ihn teilweise).
+ */
+export type SchlagRichtung = 'vorn' | 'hinten';
+
 export interface Schlagschatten {
+  readonly richtung: SchlagRichtung;
   readonly stauchung: number;
   readonly scher: number;
   /** Weichzeichnung in Bühnenpixeln. */

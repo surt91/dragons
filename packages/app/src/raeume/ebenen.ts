@@ -9,11 +9,11 @@
  * Quellen der Schatten-Ebene, alle im selben Modell:
  * - `bild`: Schattenbild eines Ebenenpaars aus dem Manifest (hat Vorrang vor den gezeichneten Schatten),
  * - `kontakt`: weiche Ellipse unter der Standfläche,
- * - `schlag`: projizierte Silhouette (am Fußpunkt nach vorn geklappt, gestaucht, nach rechts geschert).
+ * - `schlag`: projizierte Silhouette (am Fußpunkt nach vorn oder hinten geklappt, gestaucht, nach rechts geschert).
  */
 import { bild } from './bilder.ts';
 import { type Rechteck, maskenZ, objektRahmen, objektZ } from './geometrie.ts';
-import type { BildObjekt, Objekt, Polygon, RequisitObjekt, Schatten, Schlagschatten } from './typen.ts';
+import type { BildObjekt, Objekt, Polygon, RequisitObjekt, SchlagRichtung, Schatten, Schlagschatten } from './typen.ts';
 
 export const objektEbene = (z: number): number => 2 * z + 1;
 export const schattenEbene = (z: number): number => 2 * z;
@@ -47,13 +47,23 @@ function kontakt(mitteX: number, y: number, breite: number, s: Schatten, bezug: 
   return { art: 'kontakt', rahmen: r, umfang: r, deckung: s.deckung ?? 0.5 };
 }
 
-/** Schlagschatten eines Rahmens mit Fußpunkt (u, v) als Anteil; Licht von oben links → Schatten nach rechts vorn. */
+/** Vorzeichen der Höhe des geklappten Schattens: nach vorn unter den Fußpunkt (gespiegelt), nach hinten darüber. */
+const SCHLAG_KLAPPUNG = { vorn: -1, hinten: 1 } as const satisfies Record<SchlagRichtung, number>;
+
+/** CSS-Transformation des Schlagschattens um den Fußpunkt; geschert wird in beiden Richtungen nach rechts. */
+export function schlagTransform(s: Schlagschatten): string {
+  const k = SCHLAG_KLAPPUNG[s.richtung];
+  return `skewX(${-k * s.scher}deg) scaleY(${k * s.stauchung})`;
+}
+
+/** Schlagschatten eines Rahmens mit Fußpunkt (u, v) als Anteil; der Schatten fällt nach rechts vorn oder rechts hinten. */
 function schlagLage(r: Rechteck, u: number, v: number, s: Schlagschatten, gespiegelt = false): SchattenLage {
   const b = r.x1 - r.x0, h = r.y1 - r.y0;
   const fussY = r.y0 + v * h;
   const laenge = s.stauchung * v * h;
   const versatz = Math.tan((s.scher * Math.PI) / 180) * laenge;
-  const umfang = { x0: r.x0 - s.weich, y0: fussY - s.weich, x1: r.x1 + Math.max(0, versatz) + s.weich, y1: fussY + laenge + s.weich };
+  const [oben, unten] = SCHLAG_KLAPPUNG[s.richtung] > 0 ? [fussY - laenge, fussY] : [fussY, fussY + laenge];
+  const umfang = { x0: r.x0 - s.weich, y0: oben - s.weich, x1: r.x1 + Math.max(0, versatz) + s.weich, y1: unten + s.weich };
   return { art: 'schlag', rahmen: r, umfang, deckung: s.deckung, ursprung: [u * b, v * h], schlag: s, gespiegelt };
 }
 

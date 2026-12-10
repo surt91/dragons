@@ -8,7 +8,7 @@ import { bild, gibtBild } from './bilder.ts';
 import { RAHMEN } from './daten/trophaeenzimmer.ts';
 import { drachenMassstab } from './drachenmassstab.ts';
 import { rechteck } from './geometrie.ts';
-import type { Anker, HintergrundBild, NeunSlice, Objekt, Polygon, Requisit, RequisitObjekt, Szene, Variante } from './typen.ts';
+import type { Anker, BildObjekt, HintergrundBild, NeunSlice, Objekt, Polygon, Requisit, RequisitObjekt, Szene, Variante } from './typen.ts';
 
 /** Farben der Platzhalter-Figuren (Rückfall, falls ein Figurenbild fehlt). */
 export const FIGUR_FARBEN = ['#5a6e3a', '#7a3a2a', '#3a4e6e', '#6e5a2a', '#5a3a6e'] as const;
@@ -88,7 +88,7 @@ export function boxGrenzen(a: Anker): readonly [number, number] | undefined {
  * Das Bild steht mit seinem Fußpunkt auf dem Anker und bekommt die Höhe `h`.
  */
 export function requisite(
-  basis: Omit<RequisitObjekt, 'art' | 'requisit' | 'b' | 'h' | 'platzhalter'>, requisit: Requisit, b: number, h: number, bild?: string,
+  basis: Omit<RequisitObjekt, 'art' | 'requisit' | 'b' | 'h' | 'platzhalter'> & Pick<BildObjekt, 'schattenEbene'>, requisit: Requisit, b: number, h: number, bild?: string,
 ): Objekt {
   if (bild && gibtBild(bild)) return { ...basis, art: 'bild', bild, h };
   return { ...basis, art: 'requisit', requisit, b, h, platzhalter: true };

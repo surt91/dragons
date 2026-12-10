@@ -182,7 +182,7 @@ describe('Schatten-Ebenen und Zeichenreihenfolge', () => {
   it('Bild-Objekte bekommen Kontakt- und Schlagschatten, gespiegelt mit gespiegelter Silhouette', async () => {
     const { bildSchatten, umfangMitSchatten } = await import('../src/raeume/ebenen.ts');
     // ein Sprite ohne Ebenenpaar (der Zettel hat keine Schatten-Ebene): Schatten aus dem Modell der Raumdaten
-    const o = { art: 'bild' as const, id: 't', bild: 'kontor/zettel-zettel', x: 500, y: 800, b: 150, schatten: { breite: 1, hoehe: 0.2, schlag: { stauchung: 0.25, scher: 58, weich: 3, deckung: 0.5 } } };
+    const o = { art: 'bild' as const, id: 't', bild: 'kontor/zettel-zettel', x: 500, y: 800, b: 150, schatten: { breite: 1, hoehe: 0.2, schlag: { richtung: 'vorn' as const, stauchung: 0.25, scher: 58, weich: 3, deckung: 0.5 } } };
     const lagen = bildSchatten(o);
     expect(lagen.map((l) => l.art)).toEqual(['kontakt', 'schlag']);
     // mit Ebenenpaar ersetzt das gelieferte Schattenbild beide
@@ -195,6 +195,19 @@ describe('Schatten-Ebenen und Zeichenreihenfolge', () => {
     const r = objektRahmen(o)!;
     expect(umfangMitSchatten(r, lagen).y1).toBeGreaterThan(r.y1);
     expect(bildSchatten({ ...o, schatten: undefined })).toEqual([]);
+  });
+
+  it('ein Schlagschatten nach hinten liegt über dem Fußpunkt, rechts geschert, und bleibt teils unter dem Objekt', async () => {
+    const { bildSchatten, schlagTransform } = await import('../src/raeume/ebenen.ts');
+    const schlag = { richtung: 'hinten' as const, stauchung: 0.3, scher: 55, weich: 3, deckung: 0.3 };
+    const o = { art: 'bild' as const, id: 't', bild: 'kontor/zettel-zettel', x: 500, y: 800, b: 150, schatten: { breite: 1, schlag } };
+    const lage = bildSchatten(o)[1]!;
+    expect(lage.umfang.y1).toBeLessThanOrEqual(800 + schlag.weich);
+    expect(lage.umfang.y0).toBeLessThan(800);
+    expect(lage.umfang.x1).toBeGreaterThan(lage.rahmen.x1);
+    // nach hinten nicht gespiegelt, und die Scherung kippt die Spitze nach rechts (negativer Winkel bei positiver Höhe)
+    expect(schlagTransform(schlag)).toBe('skewX(-55deg) scaleY(0.3)');
+    expect(schlagTransform({ ...schlag, richtung: 'vorn' })).toBe('skewX(55deg) scaleY(-0.3)');
   });
 
   it('Standlinie je Anker überschreibt y, Versätze der Raumlogik bleiben', async () => {

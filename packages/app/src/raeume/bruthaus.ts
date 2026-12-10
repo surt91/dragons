@@ -185,7 +185,7 @@ function aufbauenBruthaus(k: RaumKontext, v: Variante): Szene {
     objekte.push({
       art: 'bild', id: 'schierlampe', anker: 'schierlampe', bild: gibtBild('bruthaus/schierlampe') ? 'bruthaus/schierlampe' : 'labor/schierlampe',
       x: sl.x, y: sl.y, h: sl.h ?? 175,
-      schatten: { breite: 1.05, hoehe: 0.16, deckung: 0.55, schlag: { stauchung: 0.16, scher: 62, weich: 2.5, deckung: 0.55 } },
+      schatten: { breite: 1.05, hoehe: 0.16, deckung: 0.55, schlag: { richtung: 'vorn', stauchung: 0.16, scher: 62, weich: 2.5, deckung: 0.55 } },
       hotspot: { text: 'Schierlampe – Eier ansehen', aktion: fenster({ art: 'geraet', geraet: 'schierlampe' }), zeiger: 'benutzen' },
     });
   } else {

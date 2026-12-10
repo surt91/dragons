@@ -56,8 +56,8 @@ const GERAETE_ORT: Readonly<Record<string, string>> = {
 
 /** Schlagschatten je Geräte-Standort (Tischgeräte flacher als Bodengeräte). */
 const GERAET_SCHATTEN = {
-  tisch: { breite: 0.95, hoehe: 0.14, deckung: 0.62, schlag: { stauchung: 0.16, scher: 62, weich: 2.5, deckung: 0.55 } },
-  boden: { breite: 0.95, hoehe: 0.16, deckung: 0.58, schlag: { stauchung: 0.22, scher: 58, weich: 3.5, deckung: 0.5 } },
+  tisch: { breite: 0.95, hoehe: 0.14, deckung: 0.62, schlag: { richtung: 'vorn', stauchung: 0.16, scher: 62, weich: 2.5, deckung: 0.55 } },
+  boden: { breite: 0.95, hoehe: 0.16, deckung: 0.58, schlag: { richtung: 'vorn', stauchung: 0.22, scher: 58, weich: 3.5, deckung: 0.5 } },
 } as const satisfies Readonly<Record<LaborGeraetDef['standort'], Objekt['schatten']>>;
 
 /**
@@ -123,7 +123,7 @@ function aufbauenLabor(k: RaumKontext, v: Variante): Szene {
     const ai = ins ? anker(v, ins.anker) : a;
     objekte.push({
       art: 'bild', id: `person-${p.id}`, anker: ins?.anker ?? fach, bild: ins?.bild ?? figurBild ?? def.bild, x: ai.x, y: ai.y, h: ai.h ?? 500, ...(def.stellvertreter && !ins && !figurBild ? { platzhalter: true } : {}),
-      schatten: { breite: 1.2, hoehe: 0.16, deckung: 0.5, schlag: { stauchung: 0.22, scher: 58, weich: 3.5, deckung: 0.5 } },
+      schatten: { breite: 1.2, hoehe: 0.16, deckung: 0.5, schlag: { richtung: 'vorn', stauchung: 0.22, scher: 58, weich: 3.5, deckung: 0.5 } },
       hotspot: { text: `${p.name} – Gespräch`, aktion: fenster({ art: 'person', personalId: p.id }), zeiger: 'sprechen' },
     });
   }

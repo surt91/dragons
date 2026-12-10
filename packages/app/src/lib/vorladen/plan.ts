@@ -4,9 +4,10 @@
  * Katalogen zusammen (Raumbilder, Szenen, Teile der Darstellung), das Laden im Browser übernimmt laden.ts.
  *
  * - Stufe 1, vor dem ersten Bild: Schriften, Oberflächen-Texturen, die Bilder der ersten Szene, die Dateien der
- *   Drachenteile, die der Spielstand und die erste Szene brauchen, und zuletzt der Renderer selbst.
- * - Stufe 2, im Hintergrund: zuerst die Texturen, die der erste Bildschirm nicht zeigt (Siegel der Briefe), dann alle übrigen Raumbilder, die wahrscheinlichsten zuerst; nach den Räumen des jetzigen Stands
- *   die übrigen Teile (ein neuer Drache einer anderen Art erscheint dann ohne Warten).
+ *   Drachenteile, die die Figuren der ersten Szene brauchen, und zuletzt der Renderer selbst.
+ * - Stufe 2, im Hintergrund: zuerst die Texturen, die der erste Bildschirm nicht zeigt (Siegel der Briefe), dann die
+ *   Teile der übrigen Drachen und Eier des Spielstands, dann alle übrigen Raumbilder, die wahrscheinlichsten zuerst; nach
+ *   den Räumen des jetzigen Stands die übrigen Teile (ein neuer Drache einer anderen Art erscheint dann ohne Warten).
  *
  * Auf sparsamer Leitung (`Save-Data` oder langsame Verbindung, `Leitung`) holt Stufe 2 nur die erste Gruppe der Räume
  * und die Teile; die übrigen Raumbilder kommen erst beim Betreten.
@@ -36,8 +37,10 @@ export interface PlanEingabe {
   readonly spaeteOberflaeche: readonly string[];
   /** Bilder der Szene, die als erste erscheint. */
   readonly ersteSzene: readonly string[];
-  /** Dateien der Drachenteile, die der Start braucht. */
+  /** Dateien der Drachenteile, die der Start braucht (Figuren der ersten Szene). */
   readonly teile: readonly string[];
+  /** Teile der Drachen und Eier des Spielstands, die die erste Szene nicht zeigt: Stufe 2 gleich nach `spaeteOberflaeche`. */
+  readonly standTeile: readonly string[];
   /** Die übrigen Dateien der Drachenteile (Stufe 2, nach der ersten Gruppe von `danach`); was schon in Stufe 1 steht, entfällt. */
   readonly weitereTeile: readonly string[];
   /** Raumbilder für Stufe 2 in Gruppen absteigender Wahrscheinlichkeit; die erste Gruppe wird dekodiert. */
@@ -76,6 +79,7 @@ export function planeVorladen(e: PlanEingabe, leitung: Leitung): Vorladeplan {
   sammle(eins, [RENDERER], 'renderer', false);
   const zwei: Roh[] = [];
   sammle(zwei, e.spaeteOberflaeche, 'oberflaeche', true);
+  sammle(zwei, e.standTeile, 'teil', false);
   const gruppen = leitung === 'sparsam' ? e.danach.slice(0, 1) : e.danach;
   for (const [i, gruppe] of gruppen.entries()) {
     sammle(zwei, gruppe, 'bild', i === 0);

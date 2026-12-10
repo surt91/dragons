@@ -4,8 +4,9 @@
  * - Oberfläche: alle Papiertexturen und Mauszeiger aus `stil/` (dieselben Dateien, die die Stilblätter nennen); was der
  *   erste Bildschirm nicht zeigt (`OBERFLAECHE_SPAETER`), zu Beginn von Stufe 2.
  * - Erste Szene: die Bilder der Szene, die die Adresse zeigt (`szeneFuer` mit dem Spielstand).
- * - Teile: die Dateien, die die Drachen und Eier des Spielstands und der ersten Szene brauchen (`teilDateienFuer`).
- * - Stufe 2: zuerst die Szenen aller übrigen Räume mit dem jetzigen Stand, dann die übrigen Teile (die Drachen des
+ * - Teile: die Dateien, die die Figuren der ersten Szene brauchen (`teilDateienFuer`); die der übrigen Drachen und Eier
+ *   des Spielstands zu Beginn von Stufe 2 (ADR 0020, Nachtrag 2026-12-10).
+ * - Stufe 2: nach den späten Texturen und den Teilen des Stands zuerst die Szenen aller übrigen Räume mit dem jetzigen Stand, dann die übrigen Teile (die Drachen des
  *   Händlers zuerst, dann alle aus `TEIL_DATEIEN`), dann dieselben Räume in der nächsten Jahreszeit, zuletzt der Rest
  *   des Manifests – kleine Bilder der Fenster vor großen Hintergründen anderer Stufen.
  */
@@ -54,14 +55,18 @@ function szeneUrls(raum: RaumId, stand: Spielstand, parameter?: string): string[
   return szene ? szeneBilder(szene).map(bildUrl) : [];
 }
 
-/** Dateien der Teile, die die Drachen und Eier des Spielstands und die Figuren der Szene brauchen. */
-function standTeile(stand: Spielstand, szene: Szene | null): string[] {
+/** Dateien der Teile, die die Figuren der Szene brauchen (was sie zeigt, folgt aus dem Spielstand). */
+function szeneTeile(szene: Szene | null): string[] {
   const objekte = szene?.objekte ?? [];
-  const drachen = [
-    ...Object.values(stand.drachen).map((d) => aussehenVon(d, stand.woche)),
-    ...objekte.flatMap((o) => (o.art === 'drache' ? [o.aussehen] : [])),
-  ];
-  const eier = [...Object.values(stand.eier).map(eiAussehen), ...objekte.flatMap((o) => (o.art === 'ei' ? [o.ei] : []))];
+  const drachen = objekte.flatMap((o) => (o.art === 'drache' ? [o.aussehen] : []));
+  const eier = objekte.flatMap((o) => (o.art === 'ei' ? [o.ei] : []));
+  return [...new Set([...drachen.flatMap((a) => teilDateienFuer(a)), ...eier.flatMap((e) => teilDateienFuerEi(e))])];
+}
+
+/** Dateien der Teile, die die Drachen und Eier des Spielstands brauchen. */
+function standTeile(stand: Spielstand): string[] {
+  const drachen = Object.values(stand.drachen).map((d) => aussehenVon(d, stand.woche));
+  const eier = Object.values(stand.eier).map(eiAussehen);
   return [...new Set([...drachen.flatMap((a) => teilDateienFuer(a)), ...eier.flatMap((e) => teilDateienFuerEi(e))])];
 }
 
@@ -125,7 +130,8 @@ export function vorladeEingabe(
     // dazu das Siegel des eigenen Gestüts: nur das der gewählten Figur (stil/siegel/, je Figur ein Bild)
     spaeteOberflaeche: [...OBERFLAECHE_SPAETER, ...eigenesSiegelUrls(urkundeVon(stand).wappen)],
     ersteSzene: szene ? szeneBilder(szene).map(bildUrl) : [],
-    teile: standTeile(stand, szene),
+    teile: szeneTeile(szene),
+    standTeile: standTeile(stand),
     weitereTeile: [...stand.markt.angebot.flatMap((a) => teilDateienFuer(aussehenVon(a.drache, stand.woche))), ...TEIL_DATEIEN],
     danach: [
       raeume.flatMap(([r, p]) => szeneUrls(r, stand, p)),

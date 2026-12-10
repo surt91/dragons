@@ -35,14 +35,23 @@ describe('Vorladeplan aus den Katalogen', () => {
     }
   });
 
-  it('Stufe 1 hat Schriften, Oberfläche, die Bilder der ersten Szene, die Teile des Stands und zuletzt den Renderer', () => {
+  it('Stufe 1 hat Schriften, Oberfläche, die Bilder der ersten Szene, die Teile ihrer Figuren und zuletzt den Renderer', () => {
     const stand = neuesSpiel(1);
     const p = plan(stand, 'hof');
     const eins = schluessel(p.stufe1);
     expect(p.stufe1[0]!.art).toBe('schrift');
     expect(p.stufe1.at(-1)!.schluessel).toBe(RENDERER);
-    for (const d of Object.values(stand.drachen)) for (const t of teilDateienFuer(aussehenVon(d, stand.woche))) expect(eins).toContain(t);
-    for (const e of Object.values(stand.eier)) for (const t of teilDateienFuerEi(eiAussehen(e))) expect(eins).toContain(t);
+    // Der Hof eines neuen Spiels zeigt keinen Drachen: keine Teile in Stufe 1; der Stall zeigt die Drachen des Stands
+    expect(p.stufe1.some((x) => x.art === 'teil')).toBe(false);
+    const imStall = schluessel(plan(stand, 'stall').stufe1);
+    for (const d of Object.values(stand.drachen)) for (const t of teilDateienFuer(aussehenVon(d, stand.woche))) expect(imStall).toContain(t);
+    // die Teile des Stands gleich nach den späten Texturen zu Beginn von Stufe 2
+    const standTeile = new Set([
+      ...Object.values(stand.drachen).flatMap((d) => teilDateienFuer(aussehenVon(d, stand.woche))),
+      ...Object.values(stand.eier).flatMap((e) => teilDateienFuerEi(eiAussehen(e))),
+    ]);
+    const spaet = p.stufe2.findIndex((x) => x.art !== 'oberflaeche');
+    expect(schluessel(p.stufe2.slice(spaet, spaet + standTeile.size)).sort()).toEqual([...standTeile].sort());
     const hof = p.stufe1.filter((x) => x.art === 'bild');
     expect(hof.length).toBeGreaterThan(0);
     expect(hof.every((x) => x.dekodieren)).toBe(true);
@@ -72,10 +81,11 @@ describe('Vorladeplan aus den Katalogen', () => {
       expect(p.stufe2.find((x) => x.schluessel === kopf)?.art, a.kopfTyp).toBe('teil');
       expect(zwei.indexOf(kopf), a.kopfTyp).toBeLessThan(naechsteJahreszeit);
     }
-    // die Drachen des Händlers vor den übrigen Teilen
-    const haendler = stand.markt.angebot.flatMap((a) => teilDateienFuer(aussehenVon(a.drache, stand.woche))).filter((u) => !teileEins.includes(u));
+    // nach den Teilen des Stands die Drachen des Händlers vor den übrigen Teilen
+    const eigeneTeile = new Set(vorladeEingabe(stand, 'hof', undefined, [], () => undefined).standTeile);
+    const haendler = new Set(stand.markt.angebot.flatMap((a) => teilDateienFuer(aussehenVon(a.drache, stand.woche))).filter((u) => !teileEins.includes(u) && !eigeneTeile.has(u)));
     const teileZwei = schluessel(p.stufe2.filter((x) => x.art === 'teil'));
-    expect(teileZwei.slice(0, new Set(haendler).size).sort()).toEqual([...new Set(haendler)].sort());
+    expect(teileZwei.slice(eigeneTeile.size, eigeneTeile.size + haendler.size).sort()).toEqual([...haendler].sort());
   });
 
   it('die Oberfläche nimmt jede Datei, die die Stilblätter aus papier/ und zeiger/ nennen', () => {
@@ -102,7 +112,7 @@ describe('Vorladeplan aus den Katalogen', () => {
 });
 
 const eingabe = (teil: Partial<PlanEingabe>): PlanEingabe => ({
-  schriften: [], oberflaeche: [], spaeteOberflaeche: [], ersteSzene: [], teile: [], weitereTeile: [], danach: [], alleBilder: [], groesse: () => undefined, ...teil,
+  schriften: [], oberflaeche: [], spaeteOberflaeche: [], ersteSzene: [], teile: [], standTeile: [], weitereTeile: [], danach: [], alleBilder: [], groesse: () => undefined, ...teil,
 });
 
 describe('Vorladeplan (rein)', () => {

@@ -122,13 +122,28 @@ describe('Zwischenstände ergeben den Endwert', () => {
       fc.assert(fc.property(fc.array(fc.double({ min: 0, max: 1, noNaN: true }), { minLength: 4, maxLength: 4 }), (roh) => {
         // p steigt über die Runden (wie im Minispiel, wenn nichts schiefgeht); die letzte Runde ist das p der Auswertung
         const ps = [...roh].sort((a, b) => a - b);
-        const stande = [0, ...ps].map((p) => schauErgebnis(vb.korridor!, vb.basiswert, vb.rauschen, p));
+        const stande = [0, ...ps].map((p) => schauErgebnis(vb.schau!.korridor, vb.schau!.basiswert, vb.schau!.rauschen, p));
         const runden = stande.slice(1).map((x, i) => x - stande[i]!);
         const summe = stande[0]! + runden.reduce((a, x) => a + x, 0);
         const e = werteStartAus(n.stand, n.vorbereitung.start.id, ps.at(-1)!).ergebnis;
         expect(rundeErgebnis('schau', summe)).toBe(e.ergebnis);
         expect(ergebnisText('schau', stande.at(-1)!)).toBe(ergebnisText('schau', e.ergebnis));
       }), { numRuns: 25 });
+    }
+  });
+
+  it('Schau: Das Rauschen steht mit der Nennung fest, auch wenn der Zufall bis zur Auswertung weiterläuft', () => {
+    const woche = [0, 1, 2, 3, 4, 5].find((w) => veranstaltungenInWoche(w).some((v) => v.disziplin === 'schau'))!;
+    for (const seed of [1, 2, 3, 4]) {
+      let s: Spielstand = { ...leeresGestuet(seed), woche };
+      const r = fuegeTierHinzu(s, { art: 'funkendrache', geschlecht: 'weiblich' });
+      s = r.stand;
+      const v = veranstaltungenInWoche(woche).find((x) => x.disziplin === 'schau' && x.liga === 'dorf')!;
+      const n = bereiteStartVor(s, v.id, r.id);
+      const schau = n.vorbereitung.schau!;
+      const spaeter: Spielstand = { ...n.stand, zufall: { ...n.stand.zufall, zaehler: n.stand.zufall.zaehler + 7 } };
+      const e = werteStartAus(spaeter, n.vorbereitung.start.id, 0.6).ergebnis;
+      expect(e.ergebnis).toBe(rundeErgebnis('schau', schauErgebnis(schau.korridor, schau.basiswert, schau.rauschen, 0.6)));
     }
   });
 

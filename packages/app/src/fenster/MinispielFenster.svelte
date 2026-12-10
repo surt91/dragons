@@ -86,7 +86,7 @@
           spiel: a.disziplin, seed: seedFuer(startId), richterKennung: seedFuer(`${v.start.festtag}|${v.start.veranstaltungId}`),
           schauformat: a.schauformat,
           ...(schauGegner ? { schauGegner } : {}),
-          wertung: v.korridor ? { korridor: v.korridor, basiswert: v.basiswert, rauschen: v.rauschen, werte: v.werte } : undefined, onergebnis,
+          wertung: v.schau ? { ...v.schau, werte: v.werte } : undefined, onergebnis,
         };
       }
       case 'rennen': {

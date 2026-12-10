@@ -575,16 +575,26 @@ export interface TurnierErgebnis {
   readonly ausgeschiedenIn?: Turnierrunde;
 }
 
+/** Was eine Schau bei der Nennung festlegt (`Start.schau`). */
+export interface SchauNennung {
+  readonly basiswert: number;
+  readonly korridor: Korridor;
+  /** Rauschen der Richter (Normalverteilung), Eingabe von `schauErgebnis`. */
+  readonly rauschen: number;
+}
+
 /** Vorbereiteter Start (Nennung angenommen, Startgebühr bezahlt). */
 export interface Start {
   readonly id: string;
   readonly veranstaltungId: string;
   readonly drachenId: string;
   readonly woche: number;
-  /** Basiswert bei der Nennung (Schau-Basiswert, Rennwert bzw. Zielwert). */
-  readonly basiswert: number;
-  /** Korridor der Schau; fehlt in direkt gewerteten Disziplinen (ADR 0021). */
-  readonly korridor?: Korridor;
+  /**
+   * Nur in der Schau (ADR 0021): Basiswert, Korridor und Rauschen der Richter, bei der Nennung festgelegt. So rechnet
+   * das Minispiel dieselben Richterpunkte wie die Auswertung, auch wenn sich der Spielstand dazwischen ändert. Fehlt in
+   * den direkt gewerteten Disziplinen; ihr Basiswert ist nur Auskunft und wird berechnet (`Startvorbereitung.basiswert`).
+   */
+  readonly schau?: SchauNennung;
   /** Angeschriebene Startgebühr (Dorfliga bei leerer Truhe): wird vom Preisgeld einbehalten. */
   readonly gestundet?: number;
   /** Selbst geführt (höchstens einer je Festtag) oder vom Personal. */
@@ -684,7 +694,8 @@ export interface StartErgebnis {
    * der Tabelle als Sieg oder Niederlage (`kampfwertung`) und behalten ihren Platz.
    */
   readonly ligakampf?: {
-    readonly gegner: { readonly name: string; readonly gestuet: string; readonly art: ArtId };
+    /** `aushaengeschild`: Der Gegner war das Aushängeschild des Rivalen (`name` ist dann dessen Name). */
+    readonly gegner: { readonly rivale: RivaleId; readonly name: string; readonly gestuet: string; readonly art: ArtId; readonly aushaengeschild: boolean };
     readonly ausgang: Ligaausgang;
   };
   /**

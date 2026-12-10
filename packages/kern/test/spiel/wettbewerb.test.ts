@@ -384,7 +384,7 @@ describe('Starts und Nennungen je Festtag', () => {
     expect(Object.keys(vb.gegner[0]!).sort()).toEqual(['art', 'aushaengeschild', 'bekannt', 'bekanntText', 'gestuet', 'name']);
     expect(vb.werte).toHaveProperty('geschwindigkeit');
     // Rennen werten direkt (ADR 0021): kein Korridor, dafür Strecke, Fahrwerte und Bezugszeiten fürs Minispiel.
-    expect(vb.korridor).toBeNull();
+    expect(vb.schau).toBeNull();
     expect(vb.aufgabe.disziplin).toBe('rennen');
     if (vb.aufgabe.disziplin === 'rennen') {
       expect(vb.aufgabe.bezug.ideal).toBeLessThan(vb.aufgabe.bezug.sauber);
@@ -511,8 +511,8 @@ describe('Starts und Nennungen je Festtag', () => {
         const d = { ...s.drachen[ids[0]!]!, bindung, erfahrung: { schau: erfahrung, rennen: erfahrung, zielschiessen: erfahrung, kampf: erfahrung }, eigenheiten: eigen.map((id) => ({ id, aufgedeckt: null })) };
         const t = aendereDrache(s, d.id, d);
         const r = bereiteStartVor(t, v.id, d.id);
-        const { basiswert: b, korridor: k } = r.vorbereitung;
-        if (!k) throw new Error('Die Schau hat einen Korridor.');
+        if (!r.vorbereitung.schau) throw new Error('Die Schau hat einen Korridor.');
+        const { basiswert: b, korridor: k } = r.vorbereitung.schau;
         expect(k.min).toBeCloseTo(b * (1 - KORRIDOR.schau.u), 1);
         expect(k.max).toBeGreaterThanOrEqual(k.min);
         expect(k.max).toBeLessThanOrEqual(b * (1 + KORRIDOR.schau.o + 0.04 + 0.05) + 0.1);
@@ -881,7 +881,7 @@ describe('Startaussicht vor der Nennung (ADR 0001, 0014)', () => {
     // Dieselben Werte wie nach der Nennung; das Ergebnis liegt bis auf Rauschen und Tagesform nah am vorhergesagten Platz.
     const n = bereiteStartVor(t, v.id, ids[0]!);
     expect(n.vorbereitung.basiswert).toBe(z.basiswert);
-    expect(n.vorbereitung.korridor).toEqual(z.korridor);
+    expect(n.vorbereitung.schau?.korridor ?? null).toEqual(z.korridor);
     expect(n.vorbereitung.gemessen).toBe(true);
     for (const x of z.stufen) {
       const e = werteStartAus(n.stand, n.vorbereitung.start.id, x.p).ergebnis;

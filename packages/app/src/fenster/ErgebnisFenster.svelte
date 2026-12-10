@@ -10,8 +10,8 @@
 -->
 <script lang="ts">
   import {
-    ERFAHRUNGS_STUFEN, KAMPFLIGA, LIGAAUSGANG_NAMEN, LIGEN, type LigaGegner, type StartErgebnis, baenderStand, ehrenplatz, eigenerLigaausgang, eigeneZeile, ergebnisWorte, festtag,
-    gespeichertesErgebnisText, kalender, ligaGegner, ligatabelle, meistertitel, ranglistenZeilen, Spielfehler, startAusgangText, startzahlenSichtbar, veranstaltung,
+    ERFAHRUNGS_STUFEN, KAMPFLIGA, LIGAAUSGANG_NAMEN, LIGEN, type AushaengeschildImJahr, type RivaleId, type StartErgebnis, aushaengeschild, baenderStand, ehrenplatz, eigenerLigaausgang, eigeneZeile, ergebnisWorte, festtag,
+    gespeichertesErgebnisText, kalender, ligatabelle, meistertitel, ranglistenZeilen, startAusgangText, startzahlenSichtbar,
   } from '@drachen/kern';
   import { imDisziplin } from '../lib/disziplinen.ts';
   import AushaengeschildMarke from '../lib/komponenten/AushaengeschildMarke.svelte';
@@ -50,15 +50,11 @@
   const anteil = (k: { min: number; max: number }, x: number) => Math.max(0, Math.min(1, (x - k.min) / Math.max(0.1, k.max - k.min)));
   const PLATZ = ['Gold', 'Silber', 'Bronze'];
 
-  /** Der Gegner eines Ligakampfs laut Spielplan (mit Aushängeschild); `null`, wenn es die Veranstaltung nicht mehr gibt. */
-  function ligagegnerVon(e: StartErgebnis): LigaGegner | null {
-    try {
-      return ligaGegner(s.zufall.seed, veranstaltung(e.veranstaltungId));
-    } catch (fehler) {
-      // Eine Veranstaltung, die es nicht mehr gibt, ist ein Spielfehler; alles andere gehört in die Konsole
-      if (!(fehler instanceof Spielfehler)) console.error(fehler);
-      return null;
-    }
+  /** Das Aushängeschild, gegen das ein Ligakampf ging (gespeichert am Ergebnis), sonst `null`. */
+  function aushaengeschildVon(e: StartErgebnis): { rivale: RivaleId; imJahr: AushaengeschildImJahr } | null {
+    const g = e.ligakampf?.gegner;
+    const imJahr = g?.aushaengeschild ? aushaengeschild(s.zufall.seed, g.rivale, kalender(e.woche).jahr) : null;
+    return g && imJahr ? { rivale: g.rivale, imJahr } : null;
   }
 
   /** Tabellenplatz nach diesem Kampf, solange er der jüngste ist (in seiner Woche), sonst `null`. */
@@ -114,12 +110,13 @@
                 {@render fuehrung(e)}
               </p>
             {/if}
-            {#if e.zweikampf}
-              {@const g = ligagegnerVon(e)}
+            {#if e.ligakampf}
+              {@const g = e.ligakampf.gegner}
+              {@const schild = aushaengeschildVon(e)}
               <p class="zweikampf" data-zweikampf={e.startId}>
                 <span>gegen</span>
-                {#if g?.aushaengeschild}<AushaengeschildMarke rivale={g.aushaengeschild.rivale} imJahr={g.aushaengeschild.imJahr} kopf={24} />{:else}<strong>{e.ligakampf?.gegner.name ?? g?.name ?? 'den Gegner'}</strong>{/if}
-                <span class="leise">{e.ligakampf?.gegner.gestuet ?? g?.gestuet ?? ''}</span>
+                {#if schild}<AushaengeschildMarke rivale={schild.rivale} imJahr={schild.imJahr} kopf={24} />{:else}<strong>{g.name}</strong>{/if}
+                <span class="leise">{g.gestuet}</span>
                 {#if e.platz !== undefined}<span>· {LIGAAUSGANG_NAMEN[eigenerLigaausgang(e)]}</span>{/if}
               </p>
             {/if}

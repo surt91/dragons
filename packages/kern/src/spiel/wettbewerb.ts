@@ -29,17 +29,17 @@ import {
 } from './festtage.ts';
 import {
   JAHRESZEIT_NAMEN, aussehenVon, mitZeitraumEreignis, eigenerDrache, hauptart, kalender, lebensphase, mitDrache, neueId, phaenotypVon,
-  zufallsstrom,
+  festerZufall, zufallsstrom,
 } from './grundlagen.ts';
 import { ABSENDER, schreibeBrief } from './post.ts';
 import { schreibeBindungsmomente } from './bindungsmomente.ts';
 import {
   type Begegnung, type Bindungsstufe, type Brief, type Disziplin, type Drache, type Fuehrung, type Gegner, type Korridor, type Liga,
-  type Personal, type Platzierung, type RivalenErstbegegnung, type Spielstand, Spielfehler, type Start, type StartErgebnis, type Stimmung,
+  type Personal, type Platzierung, type RivalenErstbegegnung, type SchauNennung, type Spielstand, Spielfehler, type Start, type StartErgebnis, type Stimmung,
   type TurnierErgebnis, type TurnierStand,
 } from './typen.ts';
 import {
-  type KorridorEinfluss, type Minispielaufgabe, coachP, ergebnisImKorridor, erwartungP, gegnerImFeld, gegnerfeld, imKorridor, kampfBeiP,
+  type KorridorEinfluss, type Minispielaufgabe, coachP, erwartungP, gegnerImFeld, schauErgebnis, gegnerfeld, imKorridor, kampfBeiP,
   kampfAusZuegen, kampfgegnerIndex, korridorEinfluesse, direktesErgebnis, runde, startbedingungen,
 } from './wettbewerb-wertung.ts';
 import { type KampfZug, koSiegerAus } from './minispiele/kampf.ts';
@@ -50,6 +50,7 @@ import {
 import { stellwerte } from './stellwerte.ts';
 import { ehrenplatz, ergebnisText, gespeichertesErgebnisText, ordnung, ordnungFuer, platzUnter } from './wettbewerb-einheit.ts';
 import { ligaausgangAus } from './wettbewerb-kampf.ts';
+import { ligaGegner } from './kampfliga.ts';
 import { alsLeistung, ergebnisBeiP } from './wettbewerb-leistung.ts';
 import {
   EINER_JE_GESTUET_TEXT, RUF_JE_FESTTAG_TEXT, belegtNennung, einerJeGestuet, einerJeGestuetText, gestundeteGebuehr, istMeistersieg,
@@ -260,9 +261,13 @@ export interface Startvorbereitung {
   };
   /** Für das Minispiel relevante Werte (z. B. Geschwindigkeit, Wendigkeit, Gelassenheit). */
   readonly werte: Readonly<Record<string, number>>;
+  /** Basiswert (Schau-Basiswert, Rennwert bzw. Zielwert); in Rennen und Zielschießen nur Auskunft (ADR 0021). */
   readonly basiswert: number;
-  /** Korridor der Schau; `null` in direkt gewerteten Disziplinen (ADR 0021). */
-  readonly korridor: Korridor | null;
+  /**
+   * Nur in der Schau: Basiswert, Korridor und Rauschen aus der Nennung (`Start.schau`). Damit rechnet das Minispiel die
+   * Richterpunkte (`schauErgebnis`) genau so, wie die Auswertung sie wertet. `null` in direkt gewerteten Disziplinen.
+   */
+  readonly schau: SchauNennung | null;
   /** Was das Minispiel braucht: Strecke und Fahrwerte, Aufgabe des Schießens, jeweils mit dem Bezug des Drachen. */
   readonly aufgabe: Minispielaufgabe;
   /**
@@ -270,11 +275,6 @@ export interface Startvorbereitung {
    * Aushängeschilder tragen ihren Namen (`mitAushaengeschildern`).
    */
   readonly feld: readonly Platzierung[];
-  /**
-   * Rauschen der Schau für diesen Start (`schauErgebnis`): Es ist das, das `werteStartAus` mit dem jetzigen Spielstand
-   * zieht. Ändert sich der Spielstand bis zur Auswertung nicht, stimmen die Richterpunkte des Minispiels genau.
-   */
-  readonly rauschen: number;
   /** Was die Korridor-Obergrenze bzw. Tempo und Werte verschiebt (Bindung, Eigenheiten). */
   readonly einfluesse: readonly KorridorEinfluss[];
   /** Die Gegner, wie man sie sieht (keine Zahlen außer aus früheren Begegnungen). */
@@ -362,9 +362,13 @@ export function bereiteStartVor(
     ? turnierKampfaufgabe(stand, v, d, w, turnier, einfluesse)
     : startbedingungen(stand.zufall.seed, d, v, stand.woche, einfluesse, `${v.id}:${drachenId}`, w);
   const gestundet = gestundeteGebuehr(stand, v);
+  // Das Rauschen der Richter steht mit der Nennung fest: Minispiel und Auswertung rechnen mit demselben (ADR 0021).
+  const schau: SchauNennung | null = bed.korridor
+    ? { basiswert: bed.basis.basiswert, korridor: bed.korridor, rauschen: festerZufall(stand.zufall.seed, `schaurauschen:${neu.id}`).gauss() }
+    : null;
   const start: Start = {
-    id: neu.id, veranstaltungId: v.id, drachenId, woche: stand.woche, basiswert: bed.basis.basiswert, fuehrung, festtag: v.festtag,
-    ...(bed.korridor ? { korridor: bed.korridor } : {}), ...(gestundet > 0 ? { gestundet } : {}),
+    id: neu.id, veranstaltungId: v.id, drachenId, woche: stand.woche, fuehrung, festtag: v.festtag,
+    ...(schau ? { schau } : {}), ...(gestundet > 0 ? { gestundet } : {}),
     ...(turnier ? { turnier } : {}),
   };
   const naechster: Spielstand = {
@@ -376,8 +380,7 @@ export function bereiteStartVor(
     stand: naechster,
     vorbereitung: {
       start, veranstaltung: v, drache: vorbereitungsDrache(d, stand.woche, v.disziplin, ph), werte: bed.basis.werte,
-      basiswert: bed.basis.basiswert, korridor: bed.korridor, aufgabe: bed.aufgabe, feld: feldVor(naechster, v), einfluesse,
-      rauschen: zufallsstrom(naechster).zufall.gauss(),
+      basiswert: bed.basis.basiswert, schau, aufgabe: bed.aufgabe, feld: feldVor(naechster, v), einfluesse,
       ...gegnerSicht(stand, v, turnier), fuehrung, personal: personalFuer(stand, v.disziplin),
       assistenzmodus: fuehrung === 'selbst' && stand.einstellungen.assistenzmodus, gemessen: startzahlenSichtbar(stand),
     },
@@ -420,7 +423,7 @@ export function setzeFuehrung(stand: Spielstand, startId: string, fuehrung: Fueh
 
 /**
  * Vorbereitung eines offenen Starts erneut abrufen – z. B. wenn die App neu geladen wurde und das
- * Minispiel erst später gespielt wird. Basiswert und Korridor stammen aus der Nennung.
+ * Minispiel erst später gespielt wird. Basiswert, Korridor und Rauschen der Schau stammen aus der Nennung.
  * (Abfrage für die App; ändert den Spielstand nicht.)
  */
 export function startvorbereitung(stand: Spielstand, startId: string): Startvorbereitung {
@@ -430,9 +433,8 @@ export function startvorbereitung(stand: Spielstand, startId: string): Startvorb
   const { v, d } = b;
   return {
     start, veranstaltung: v, drache: vorbereitungsDrache(d, start.woche, v.disziplin, phaenotypVon(d)), werte: b.basis.werte,
-    basiswert: start.basiswert, korridor: start.korridor ?? b.korridor, aufgabe: b.aufgabe,
+    basiswert: start.schau?.basiswert ?? b.basis.basiswert, schau: start.schau ?? null, aufgabe: b.aufgabe,
     feld: mitAushaengeschildern(stand.zufall.seed, v, feldVor(stand, v)), einfluesse: b.einfluesse,
-    rauschen: zufallsstrom(stand).zufall.gauss(),
     ...gegnerSicht(stand, v, start.turnier), fuehrung: start.fuehrung, personal: personalFuer(stand, v.disziplin),
     assistenzmodus: start.fuehrung === 'selbst' && stand.einstellungen.assistenzmodus, gemessen: startzahlenSichtbar(stand),
   };
@@ -604,7 +606,7 @@ export function werteTurnierRundeAus(
   const lpAnteile = verlauf.map((x) => x.lp.eigen / Math.max(1, x.lp.eigenMax));
   const minRestLpAnteil = lpAnteile.length > 0 ? Math.min(...lpAnteile) : 1;
   const blessurBis = ziehKoBlessur(s.zufall.seed, startId, d, minRestLpAnteil, s.woche, aerztin !== null);
-  const abschluss = schliesseStartAb(s, zufall, start, v, d, aus.ergebnis, avgP, quelleP, fuehrung, gefuehrtVon, bed.korridor, wertung, blessurBis, aerztin?.name ?? null);
+  const abschluss = schliesseStartAb(s, zufall, start, v, d, aus.ergebnis, avgP, quelleP, fuehrung, gefuehrtVon, wertung, blessurBis, aerztin?.name ?? null);
   return { weiter: false, ...abschluss };
 }
 
@@ -642,13 +644,13 @@ export function werteStartAus(stand: Spielstand, startId: string, ausfuehrung: A
   // Nach einer klaren Niederlage im Kampf selten eine leichte Blessur (eigener Zufallsstrom je Start).
   const aerztin = anwesendeTieraerztin(s);
   const blessurBis = aus.gegner ? ziehBlessur(s.zufall.seed, startId, d, aus.gegner.rueckstand, s.woche, aerztin !== null) : null;
-  return schliesseStartAb(s, zufall, start, v, d, wert, aus.p, quelleP, fuehrung, gefuehrtVon, bed.korridor, w, blessurBis, aerztin?.name ?? null);
+  return schliesseStartAb(s, zufall, start, v, d, wert, aus.p, quelleP, fuehrung, gefuehrtVon, w, blessurBis, aerztin?.name ?? null);
 }
 
 function schliesseStartAb(
   stand: Spielstand, zufall: Zufall, start: Start, v: Veranstaltung, d: Drache,
   wert: number, p: number, quelleP: StartErgebnis['quelleP'], fuehrung: Fuehrung, gefuehrtVon: Personal | null,
-  bedKorridor: Korridor | null, w: Wertung, blessurBis: number | null, tieraerztin: string | null = null,
+  w: Wertung, blessurBis: number | null, tieraerztin: string | null = null,
 ): StartAusgang {
   let s = stand;
   const startId = start.id;
@@ -660,7 +662,7 @@ function schliesseStartAb(
   const ergebnis: StartErgebnis = {
     startId, veranstaltungId: v.id, veranstaltung: v.name, liga: v.liga, disziplin: v.disziplin, festtag: v.festtag,
     meisterschaft: v.meisterschaft, fuehrung, drachenId: d.id, woche: start.woche, p, quelleP, ergebnis: wert,
-    ...(bedKorridor ? { basiswert: start.basiswert, korridor: start.korridor ?? bedKorridor } : {}),
+    ...(start.schau ? { basiswert: start.schau.basiswert, korridor: start.schau.korridor } : {}),
     ...w.felder, preisgeld: w.preisgeld, erfahrung,
     ...(erfahrungsStufe(vorher + erfahrung).stufe > erfahrungsStufe(vorher).stufe ? { neueStufe: erfahrungsStufe(vorher + erfahrung).stufe } : {}),
     ...(einbehalten > 0 ? { einbehalten } : {}),
@@ -855,9 +857,8 @@ function turnierWertung(
 function ligaWertung(s: Spielstand, v: Veranstaltung, aus: ReturnType<typeof startErgebnis>): Wertung {
   if (!aus.gegner) throw new Spielfehler('keinKampf', `${v.id} hat keinen Gegner.`);
   const ausgang = ligaausgangAus(aus.gegner.baender);
-  const g = gegnerSicht(s, v).kampfgegner;
-  if (!g) throw new Spielfehler('keinKampf', `${v.id} hat keinen Gegner.`);
-  const gegner = { name: g.name, gestuet: g.gestuet, art: g.art };
+  const g = ligaGegner(s.zufall.seed, v);
+  const gegner = { rivale: g.rivale, name: g.name, gestuet: g.gestuet, art: g.art, aushaengeschild: g.aushaengeschild !== null };
   return {
     felder: {
       teilnehmer: 2, rangliste: [], rufAenderung: 0,
@@ -950,8 +951,9 @@ function startErgebnis(
   switch (a.disziplin) {
     case 'schau': {
       if (p === null) throw new Spielfehler('falscheWertung', 'Die Schau wertet die Vorführung, keine Zeit und keine Punkte.');
-      const k = start.korridor ?? bed.korridor!;
-      return { ergebnis: ergebnisImKorridor(k, p, start.basiswert, zufall), p, mittel: runde(imKorridor(k, ASSISTENZ_P)) };
+      if (!start.schau) throw new Spielfehler('falscheWertung', `Start ${start.id} ist ohne Schau-Nennung gespeichert.`);
+      const { korridor: k, basiswert: b, rauschen } = start.schau;
+      return { ergebnis: schauErgebnis(k, b, rauschen, p), p, mittel: runde(imKorridor(k, ASSISTENZ_P)) };
     }
     case 'rennen': {
       const bezug = alsLeistung('rennen', a.bezug);

@@ -143,7 +143,7 @@ describe('Setzliste und Paarungen', () => {
           festtag: spaeter.festtag, meisterschaft: false, fuehrung: 'selbst', drachenId: 'D-X', woche: spaeter.woche,
           p: 0.9, quelleP: 'spieler', ergebnis: 120, teilnehmer: 2, rangliste: [], preisgeld: 0, rufAenderung: 0, erfahrung: 0,
           zweikampf: { gegnerErgebnis: 10, baender: { eigen: 3, gegner: 0 } },
-          ligakampf: { gegner: { name: 'G', gestuet: 'R', art: 'glutdrache' }, ausgang: 'sieg' },
+          ligakampf: { gegner: { rivale: 'glutgrund', name: 'G', gestuet: 'R', art: 'glutdrache', aushaengeschild: false }, ausgang: 'sieg' },
         }],
       },
     };

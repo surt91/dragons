@@ -20,6 +20,7 @@ export default defineConfig({
         demo: pfad('demo/index.html'),
         kiefer: pfad('demo/kiefer.html'),
         kampf: pfad('demo/kampf.html'),
+        einheit: pfad('demo/einheit.html'),
       },
     },
   },

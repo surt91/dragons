@@ -12,6 +12,7 @@ import type { Ligaausgang, RivaleId, Turnierrunde } from './daten/wettbewerb.ts'
 import type { FundstueckId } from './daten/trophaeenzimmer.ts';
 import type { BeinameId, GegenstandId, GeruechtId } from './daten/abenteuer.ts';
 import type { GlueckId } from './daten/gluecksbringer.ts';
+import type { BrutModus } from './daten/aufzucht.ts';
 import type { HortstueckId } from './daten/hortstuecke.ts';
 import type { ErbkrankheitId } from '../daten/erbkrankheiten.ts';
 import type { AllelId, Genom, Geschlecht, LocusId } from '../genetik/typen.ts';
@@ -328,8 +329,8 @@ export interface Ei {
   /** Woche, ab der das Ei im Nest liegt. */
   readonly brutBeginn: number | null;
   readonly schlupfWoche: number | null;
-  /** Bruttemperatur ab dem Einlegen ins Nest. */
-  readonly bruttemperatur: number | null;
+  /** Brutmodus ab dem Einlegen ins Nest. */
+  readonly brutmodus: BrutModus | null;
   /** Vitalität: Schlupfchance ohne Temperatureinfluss (Kreuzbarkeit · eigenes Genom · Brutpflege der Eltern). */
   readonly vitalitaet: number;
   readonly fruchtbarkeitsFaktor: number;
@@ -948,7 +949,7 @@ export interface Spielstand {
   readonly drachen: Readonly<Record<string, Drache>>;
   readonly eier: Readonly<Record<string, Ei>>;
   readonly stammbaum: Stammbaum;
-  readonly bruthaus: { readonly temperatur: number };
+  readonly bruthaus: { readonly modus: BrutModus };
   readonly plaene: Readonly<Record<string, Plan>>;
   readonly standardPlaene: Readonly<Record<Lebensphase, string>>;
   readonly personal: readonly Personal[];

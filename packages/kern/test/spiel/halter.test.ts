@@ -109,14 +109,14 @@ describe('Halter und Schlupfbriefe (ADR 0012)', () => {
     expect(schlupfbriefInfo(s, brief.id)).toMatchObject({ geschluepft: false, drache: null });
   });
 
-  it('Statistik: Bei Haltern schlüpft ein Ei mit der normalen Schlupfchance (30 °C, ohne Brutpflege)', () => {
+  it('Statistik: Bei Haltern schlüpft ein Ei mit der normalen Schlupfchance (Brutmodus Normal, ohne Brutpflege)', () => {
     let { s, w, m } = paar(5);
     let erwartet = 0;
     let n = 0;
     for (let i = 0; i < 60; i++) {
       s = gelege(s, w, m);
       for (const e of Object.values(s.eier)) {
-        erwartet += schlupfchance(e, 30);
+        erwartet += schlupfchance(e);
         n++;
       }
       s = alleAbgeben(s);

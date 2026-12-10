@@ -129,32 +129,23 @@ export const BRUT_MODI = ['normal', 'warm'] as const;
 export type BrutModus = (typeof BRUT_MODI)[number];
 
 export interface BrutModusDef {
+  /** Gradzahl am Thermometer; die Geschlechtsumkehr folgt daraus (`umkehrWahrscheinlichkeit`). */
   readonly temperatur: number;
+  /** Brutdauer im Nest in Wochen. */
+  readonly wochen: number;
   readonly name: string;
   readonly kurz: string;
   readonly beschreibung: string;
 }
 
 export const BRUT = {
-  /** Skala des Thermometers (alte Spielstände konnten 26–36 °C speichern). */
-  temperaturMin: 26,
-  temperaturMax: 36,
-  /** Standard-Bruttemperatur (Normal-Modus, ADR 0037: 32 °C, 1 Woche). */
-  standardTemperatur: 32,
-  /** Grenze zum Zuordnen alter gespeicherter Gradzahlen (< 33 °C → Normal, ≥ 33 °C → Warm). */
-  warmAb: 33,
-  /** Die beiden Brutmodi des Bruthauses (ADR 0037). */
+  /** Brutmodus eines neuen Gestüts. */
+  standardModus: 'normal' as BrutModus,
+  /** Die beiden Brutmodi des Bruthauses (ADR 0037); der Spielstand speichert den Modus, nicht die Gradzahl. */
   modi: {
-    normal: { temperatur: 32, name: 'Normal', kurz: 'Normal (32 °C)', beschreibung: 'Geschlecht wie vererbt' },
-    warm: { temperatur: 34, name: 'Warm', kurz: 'Warm (34 °C)', beschreibung: 'Etwa die Hälfte der männlichen Embryonen wird zu Weibchen' },
+    normal: { temperatur: 32, wochen: 1, name: 'Normal', kurz: 'Normal (32 °C)', beschreibung: 'Geschlecht wie vererbt' },
+    warm: { temperatur: 34, wochen: 1, name: 'Warm', kurz: 'Warm (34 °C)', beschreibung: 'Etwa die Hälfte der männlichen Embryonen wird zu Weibchen' },
   } as const satisfies Readonly<Record<BrutModus, BrutModusDef>>,
-  /** Brutdauer in Wochen: unter 29 °C drei, unter 32 °C zwei, sonst eine (Normal 32 °C und Warm 34 °C: 1 Woche). */
-  brutdauer: [{ unter: 29, wochen: 3 }, { unter: 32, wochen: 2 }] as readonly { readonly unter: number; readonly wochen: number }[],
-  brutdauerHeiss: 1,
-  /** Außerhalb dieses Bereichs sinkt die Schlupfchance (nur für alte Eier im Nest relevant). */
-  optimalMin: 28,
-  optimalMax: 34,
-  temperaturMalus: 0.8,
   /** Legepause eines Weibchens nach einem Gelege (Wochen, ADR 0007): höchstens zwei Gelege im Jahr. */
   legepause: 12,
   fruehlingsBonus: 1.15,

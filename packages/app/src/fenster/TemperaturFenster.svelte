@@ -1,6 +1,6 @@
 <!-- Thermometer im Bruthaus: zwei klare Brutmodi (Normal 32 °C / Warm 34 °C, ADR 0037) für Eier, die ab jetzt ins Nest kommen. -->
 <script lang="ts">
-  import { BRUT, BRUT_MODI, type BrutModus, brutModus, brutdauer, setzeBrutmodus, umkehrWahrscheinlichkeit } from '@drachen/kern';
+  import { BRUT, BRUT_MODI, type BrutModus, brutdauer, setzeBrutmodus, umkehrWahrscheinlichkeit } from '@drachen/kern';
   import Fenster from './Fenster.svelte';
   import Requisite from '../buehne/Requisite.svelte';
   import Info from '../lib/komponenten/Info.svelte';
@@ -9,13 +9,13 @@
   import { anzahl, formatAnteil } from '../lib/texte.ts';
   import { gibtBild } from '../raeume/bilder.ts';
   import { bildUrl } from '../raeume/bildquellen.ts';
-  import { THERMOMETER_SAEULE } from '../raeume/bruthaus.ts';
+  import { THERMOMETER_SAEULE, THERMOMETER_SKALA, thermometerFuellung } from '../raeume/bruthaus.ts';
 
   let { schliessen }: { schliessen: () => void } = $props();
-  const aktiv = $derived(brutModus(spiel.stand.bruthaus.temperatur));
+  const aktiv = $derived(spiel.stand.bruthaus.modus);
   const t = $derived(BRUT.modi[aktiv].temperatur);
   const gemalt = gibtBild('bruthaus/thermometer-leer') && gibtBild('bruthaus/thermometer-voll');
-  const fuellung = $derived(Math.max(0, Math.min(1, (t - BRUT.temperaturMin + 2) / (BRUT.temperaturMax - BRUT.temperaturMin + 4))));
+  const fuellung = $derived(thermometerFuellung(aktiv));
   const clipOben = $derived((THERMOMETER_SAEULE.v1 - (THERMOMETER_SAEULE.v1 - THERMOMETER_SAEULE.v0) * fuellung) * 100);
 
   function waehle(modus: BrutModus): void {
@@ -41,7 +41,7 @@
         <figcaption class="ziffern">{t} °C</figcaption>
       </figure>
     {:else}
-      <Requisite requisit={{ typ: 'thermometer', temperatur: t, min: BRUT.temperaturMin, max: BRUT.temperaturMax }} b={60} h={220} />
+      <Requisite requisit={{ typ: 'thermometer', temperatur: t, ...THERMOMETER_SKALA }} b={60} h={220} />
     {/if}
     <div class="stapel">
       <div class="brut-modi" role="radiogroup" aria-label="Brutmodus">
@@ -66,7 +66,7 @@
         {/each}
       </div>
       <ul id="brut-wirkung" class="liste-schlicht klein">
-        <li><Piktogramm name="uhr" /> Brutdauer: {anzahl(brutdauer(t), 'Woche', 'Wochen')}</li>
+        <li><Piktogramm name="uhr" /> Brutdauer: {anzahl(brutdauer(aktiv), 'Woche', 'Wochen')}</li>
         <li><Piktogramm name="ei" /> {umkehrWahrscheinlichkeit(t) > 0 ? `Etwa ${formatAnteil(umkehrWahrscheinlichkeit(t))} der männlichen Embryonen werden zu Weibchen` : 'Geschlecht wie vererbt'}</li>
       </ul>
       <p class="klein leise">Gilt für Eier, die ab jetzt ins Nest kommen.<Info von="bruttemperatur" /></p>

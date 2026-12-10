@@ -2,7 +2,7 @@
  * Gelege und Brut (aufzucht.md, ADR 0007, 0012): Gelege mit 1–3 Eiern (Art-Basis, `CLUTCH` ±1), seltene
  * Ereignisse je Ei. Eier lagern zunächst ungebrütet im Bruthaus; der Spieler legt sie in ein Nest (`bruteAus`) oder
  * gibt sie an einen Halter ab (`gibEiAb` in halter.ts). Nach zwei Wochen gehen ungebrütete Eier von selbst an einen
- * Halter. Im Nest bestimmt die Bruttemperatur Brutdauer, Temperatur-Umkehr und Schlupfchance.
+ * Halter. Im Nest bestimmt der Brutmodus Brutdauer und Temperatur-Umkehr.
  * Die Verpaarung selbst (Partner, Prüfung, Vorschau) steht in verpaarung.ts.
  */
 import { trageEin } from '../abstammung.ts';
@@ -21,7 +21,7 @@ import { verpaare, bestimmeGeschlecht } from '../genetik/vererbung.ts';
 import { ausdruecken } from '../genetik/phaenotyp.ts';
 import { type Artanteile, type Kreuzbarkeit, artanteileNachwuchs, kreuzbarkeit } from '../kreuzbarkeit.ts';
 import type { Zufall } from '../zufall.ts';
-import { BRUT, BRUT_MODI, type BrutModus } from './daten/aufzucht.ts';
+import { BRUT, type BrutModus } from './daten/aufzucht.ts';
 import { EIGENHEIT_WIRKUNG } from './daten/drachenleben.ts';
 import { KONTOR_VERKAUFSBONUS, MARKT, RUF, WISSENSCHAFTLER_BONUS } from './daten/wirtschaft.ts';
 import { BEMERKENSWERTE_MUTATIONEN, type BemerkenswerteMutationDef, SELTENE_EREIGNISSE } from './daten/zucht.ts';
@@ -34,35 +34,19 @@ import {
 import { ABSENDER, AMTLICHER_GRUSS, briefschluss, schreibeBrief } from './post.ts';
 import { type Drache, type Ei, type EiBesonderheit, type Ereignis, type Spielstand, Spielfehler } from './typen.ts';
 
-export function brutdauer(temperatur: number): number {
-  for (const stufe of BRUT.brutdauer) if (temperatur < stufe.unter) return stufe.wochen;
-  return BRUT.brutdauerHeiss;
+/** Brutdauer im Nest in Wochen je Brutmodus. */
+export function brutdauer(modus: BrutModus): number {
+  return BRUT.modi[modus].wochen;
 }
 
-/** Ordnet eine (auch ältere) Bruttemperatur einem der beiden Modi zu (ADR 0037). */
-export function brutModus(temperatur: number): BrutModus {
-  return temperatur >= BRUT.warmAb ? 'warm' : 'normal';
-}
-
-/** Stellt das Feuerbecken des Bruthauses auf Normal (32 °C) oder Warm (34 °C). Gilt für Eier, die ab jetzt ins Nest kommen. */
+/** Stellt das Feuerbecken des Bruthauses auf Normal oder Warm (ADR 0037). Gilt für Eier, die ab jetzt ins Nest kommen. */
 export function setzeBrutmodus(stand: Spielstand, modus: BrutModus): Spielstand {
-  return { ...stand, bruthaus: { temperatur: BRUT.modi[modus].temperatur } };
+  return { ...stand, bruthaus: { modus } };
 }
 
-/** Stellt das Feuerbecken des Bruthauses ein (erlaubt sind nur die Temperaturen der Brutmodi: 32 °C oder 34 °C). */
-export function setzeBruttemperatur(stand: Spielstand, temperatur: number): Spielstand {
-  const gueltig = BRUT_MODI.some((m) => BRUT.modi[m].temperatur === temperatur);
-  if (!gueltig) {
-    const werte = BRUT_MODI.map((m) => `${BRUT.modi[m].temperatur} °C`).join(' oder ');
-    throw new Spielfehler('ungueltigeTemperatur', `Das Bruthaus kennt nur ${werte}.`);
-  }
-  return { ...stand, bruthaus: { temperatur } };
-}
-
-/** Schlupfchance eines Eis bei einer Bruttemperatur: Vitalität · Temperaturfaktor. */
-export function schlupfchance(ei: Pick<Ei, 'vitalitaet'>, temperatur: number): number {
-  const t = temperatur < BRUT.optimalMin || temperatur > BRUT.optimalMax ? BRUT.temperaturMalus : 1;
-  return Math.min(BRUT.vitalitaetMax, Math.round(ei.vitalitaet * t * 10000) / 10000);
+/** Schlupfchance eines Eis: seine Vitalität (der Brutmodus wirkt nur aufs Geschlecht). */
+export function schlupfchance(ei: Pick<Ei, 'vitalitaet'>): number {
+  return Math.min(BRUT.vitalitaetMax, Math.round(ei.vitalitaet * 10000) / 10000);
 }
 
 // ---------------------------------------------------------------- Gelegegröße
@@ -222,7 +206,7 @@ export function legeEier(stand: Spielstand, mutterId: string, vaterId: string, a
     const embryo = ausdruecken(genom);
     eier.push({
       id, genom, musterSeed: Math.floor(z.zahl() * 2 ** 31), mutter: m.id, vater: v.id, artanteile,
-      gelegt: s.woche, zustand: 'gelagert', brutBeginn: null, schlupfWoche: null, bruttemperatur: null,
+      gelegt: s.woche, zustand: 'gelagert', brutBeginn: null, schlupfWoche: null, brutmodus: null,
       vitalitaet: vitalitaet(m, v, k, embryo.zucht.schlupfchance, anatominBonus),
       fruchtbarkeitsFaktor: k.nachwuchsFruchtbarkeit,
       ...(k.ritualNoetig ? { ausRitual: true } : {}),
@@ -253,13 +237,13 @@ export function pruefeAusbrueten(stand: Spielstand, eiId: string): string | null
   return null;
 }
 
-/** Legt ein gelagertes Ei in ein freies Nest. Brutdauer und Schlupfchance folgen der aktuellen Bruttemperatur. */
+/** Legt ein gelagertes Ei in ein freies Nest. Brutdauer und Geschlechtsumkehr folgen dem aktuellen Brutmodus. */
 export function bruteAus(stand: Spielstand, eiId: string): Spielstand {
   const grund = pruefeAusbrueten(stand, eiId);
   if (grund) throw new Spielfehler('ausbrutenNichtMoeglich', grund);
   const e = ei(stand, eiId);
-  const t = stand.bruthaus.temperatur;
-  const neu: Ei = { ...e, zustand: 'nest', brutBeginn: stand.woche, schlupfWoche: stand.woche + brutdauer(t), bruttemperatur: t };
+  const modus = stand.bruthaus.modus;
+  const neu: Ei = { ...e, zustand: 'nest', brutBeginn: stand.woche, schlupfWoche: stand.woche + brutdauer(modus), brutmodus: modus };
   return { ...stand, eier: { ...stand.eier, [eiId]: neu } };
 }
 
@@ -320,8 +304,8 @@ export function brutWoche(stand: Spielstand, zufall: Zufall): { stand: Spielstan
     if (e.schlupfWoche === null || e.schlupfWoche > s.woche) continue;
     const { [e.id]: _, ...rest } = s.eier;
     s = { ...s, eier: rest };
-    const temperatur = e.bruttemperatur ?? s.bruthaus.temperatur;
-    if (!e.schlupfSicher && !zufall.chance(schlupfchance(e, temperatur))) {
+    const temperatur = BRUT.modi[e.brutmodus ?? s.bruthaus.modus].temperatur;
+    if (!e.schlupfSicher && !zufall.chance(schlupfchance(e))) {
       ereignisse.push({ art: 'taubesEi', text: `Ein Ei von ${mutterName(e)} ist nicht geschlüpft.` });
       continue;
     }

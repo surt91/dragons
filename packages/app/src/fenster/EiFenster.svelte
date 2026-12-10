@@ -8,7 +8,7 @@
 -->
 <script lang="ts">
   import {
-    BRUT, ERBKRANKHEITEN, type EiInfo, GERAET_LOCI, GERAETE, type GeraetId, LEISTUNGSATTRIBUTE, brutModus, bruteAus, eiInfo,
+    BRUT, ERBKRANKHEITEN, type EiInfo, GERAET_LOCI, GERAETE, type GeraetId, LEISTUNGSATTRIBUTE, bruteAus, eiInfo,
     eiPreis, gibEiAb, halterFuerEi, type LocusId, pruefeAusbrueten, pruefeEiAbgabe,
   } from '@drachen/kern';
   import { untrack } from 'svelte';
@@ -103,7 +103,7 @@
 
   function zustand(e: EiInfo, da: boolean): string {
     if (!da) return abgegeben[e.id] ?? 'nicht mehr da';
-    if (e.zustand === 'nest') return `im Nest bei ${e.bruttemperatur} °C, schlüpft ${e.schlupfWoche !== null ? wochen(e.schlupfWoche - s.woche) : '–'}`;
+    if (e.zustand === 'nest') return `im Nest bei ${e.brutmodus ? BRUT.modi[e.brutmodus].temperatur : '–'} °C, schlüpft ${e.schlupfWoche !== null ? wochen(e.schlupfWoche - s.woche) : '–'}`;
     return `in der Eierkiste, geht ${e.verfaelltWoche !== null ? wochen(e.verfaelltWoche - s.woche - 1) : 'bald'} an ${halterFuerEi(s, e.id).name}`;
   }
 
@@ -122,7 +122,7 @@
       titel: 'Schierlampe', info: 'schierlampe', zeichen: 'auge', filtern: false,
       fehlt: schierlampe ? null : 'Schierlampe fehlt.',
       zeilen: schierlampe ? [
-        { name: 'Geschlecht', werte: eier.map((e) => (!e.schierlampe ? '?' : e.schierlampe.genetischesGeschlecht === 'weiblich' ? '♀ Weibchen' : e.schierlampe.umkehrWahrscheinlichkeit > 0 ? `♂ Männchen – bei ${e.schierlampe.temperatur} °C zu ${formatAnteil(e.schierlampe.umkehrWahrscheinlichkeit)} ein Weibchen` : '♂ Männchen')) },
+        { name: 'Geschlecht', werte: eier.map((e) => (!e.schierlampe ? '?' : e.schierlampe.genetischesGeschlecht === 'weiblich' ? '♀ Weibchen' : e.schierlampe.umkehrWahrscheinlichkeit > 0 ? `♂ Männchen – bei ${BRUT.modi[e.schierlampe.brutmodus].temperatur} °C zu ${formatAnteil(e.schierlampe.umkehrWahrscheinlichkeit)} ein Weibchen` : '♂ Männchen')) },
         { name: 'Schlupfchance', info: 'schlupfchance', werte: eier.map((e) => (e.schierlampe ? `${formatAnteil(e.schierlampe.schlupfchance)} · Vitalität ${formatAnteil(e.schierlampe.vitalitaet)}` : '?')) },
         { name: 'Elementanlage', info: 'elementanlage', werte: eier.map((e) => e.schierlampe?.element.name ?? '?') },
         ...(eier.some((e) => e.besonderheit) ? [{ name: 'Besonderheit', werte: eier.map((e) => (e.besonderheit ? `★ ${e.besonderheit.name}: ${e.besonderheit.text}` : '–')) }] : []),
@@ -255,7 +255,7 @@
       </table>
     </div>
     {#snippet fuss()}
-      <button class="knopf leise" type="button" onclick={() => oberflaeche.oeffne({ art: 'temperatur' })}><Piktogramm name="temperatur" /> Brut: {BRUT.modi[brutModus(s.bruthaus.temperatur)].kurz}</button>
+      <button class="knopf leise" type="button" onclick={() => oberflaeche.oeffne({ art: 'temperatur' })}><Piktogramm name="temperatur" /> Brut: {BRUT.modi[s.bruthaus.modus].kurz}</button>
       <button class="knopf leise" type="button" onclick={schliessen}>Schließen</button>
     {/snippet}
   </Fenster>

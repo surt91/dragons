@@ -9,7 +9,7 @@
  * Einzelbilder, die weich flackern; bei „wenig Bewegung“ ruhig), das Thermometer mit gemaltem Gehäuse und einer
  * gemalten Säule, die bis zur Temperatur sichtbar ist. Schlüpflinge folgen der Raumklasse `brut` (drachenmassstab.ts).
  */
-import { BRUT, brutModus, eiAussehen, gebaeudeInfo, gebaeudeStufe, halterFuerEi, kinderstubeInfo, unterbringung } from '@drachen/kern';
+import { BRUT, type BrutModus, eiAussehen, gebaeudeInfo, gebaeudeStufe, halterFuerEi, kinderstubeInfo, unterbringung } from '@drachen/kern';
 import { fenster, zumRaum } from '../lib/fenster.ts';
 import { gibtBild } from './bilder.ts';
 import { BRUTHAUS_VARIANTEN } from './daten/bruthaus.ts';
@@ -25,10 +25,16 @@ function bruthausVariante(stufe: number): Variante {
 
 export type FeuerStufe = 'schwach' | 'mittel' | 'stark';
 
-/** Feuerstärke nach dem Temperaturbereich: unteres, mittleres und oberes Drittel der einstellbaren Temperatur. */
-export function feuerStufe(temperatur: number): FeuerStufe {
-  const a = (temperatur - BRUT.temperaturMin) / (BRUT.temperaturMax - BRUT.temperaturMin);
-  return a < 1 / 3 ? 'schwach' : a < 2 / 3 ? 'mittel' : 'stark';
+/** Feuer im Becken je Brutmodus (die schwache Flamme gehört zu keinem Modus mehr, ADR 0037). */
+export const FEUER_JE_MODUS: Readonly<Record<BrutModus, FeuerStufe>> = { normal: 'mittel', warm: 'stark' };
+
+/** Skala des gezeichneten Thermometers (nur Anzeige; die Gradzahl kommt aus `BRUT.modi`). */
+export const THERMOMETER_SKALA = { min: 26, max: 36 } as const;
+
+/** Anteil der Skala, den das Thermometer im Brutmodus zeigt (unten und oben je 2 °C Rand). */
+export function thermometerFuellung(modus: BrutModus): number {
+  const { min, max } = THERMOMETER_SKALA;
+  return Math.max(0, Math.min(1, (BRUT.modi[modus].temperatur - min + 2) / (max - min + 4)));
 }
 
 /**
@@ -139,14 +145,14 @@ function aufbauenBruthaus(k: RaumKontext, v: Variante): Szene {
     hotspot: { text: `Eierkiste: ${anzahl(u.gelagerteEier.length, 'ungebrütetes Ei', 'ungebrütete Eier')}`, aktion: fenster({ art: 'eierkiste' }), zeiger: 'ansehen' },
   });
 
-  // Feuer und Thermometer folgen der eingestellten Temperatur
-  const t = s.bruthaus.temperatur;
-  const modus = BRUT.modi[brutModus(t)];
-  const staerke = (t - BRUT.temperaturMin) / (BRUT.temperaturMax - BRUT.temperaturMin);
+  // Feuer und Thermometer folgen dem eingestellten Brutmodus
+  const modus = BRUT.modi[s.bruthaus.modus];
+  const t = modus.temperatur;
+  const staerke = (t - THERMOMETER_SKALA.min) / (THERMOMETER_SKALA.max - THERMOMETER_SKALA.min);
   const temperaturHotspot = { text: `Thermometer: ${modus.kurz} – Bruttemperatur einstellen`, aktion: fenster({ art: 'temperatur' }), zeiger: 'benutzen' as const };
   const feuerHotspot = { ...temperaturHotspot, text: `Feuerbecken: ${modus.kurz} – Bruttemperatur einstellen` };
   const feuer = anker(v, 'feuer');
-  const stufe = feuerStufe(t);
+  const stufe = FEUER_JE_MODUS[s.bruthaus.modus];
   const [flammen, ...flackern] = feuerBilder(stufe);
   if (gibtBild(flammen!)) {
     objekte.push({
@@ -158,7 +164,7 @@ function aufbauenBruthaus(k: RaumKontext, v: Variante): Szene {
     objekte.push({ art: 'requisit', id: 'feuer', anker: 'feuer', x: feuer.x, y: feuer.y, b: feuer.b ?? 210, h: feuer.h ?? 240, requisit: { typ: 'feuer', staerke }, schatten: false, platzhalter: true, hotspot: feuerHotspot });
   }
   const th = anker(v, 'thermometer');
-  const fuellung = Math.max(0, Math.min(1, (t - BRUT.temperaturMin + 2) / (BRUT.temperaturMax - BRUT.temperaturMin + 4)));
+  const fuellung = thermometerFuellung(s.bruthaus.modus);
   if (gibtBild('bruthaus/thermometer-leer') && gibtBild('bruthaus/thermometer-voll')) {
     objekte.push({
       art: 'bild', id: 'thermometer', anker: 'thermometer', bild: 'bruthaus/thermometer-leer', x: th.x, y: th.y, h: th.h ?? 296,
@@ -168,7 +174,7 @@ function aufbauenBruthaus(k: RaumKontext, v: Variante): Szene {
   } else {
     objekte.push({
       art: 'requisit', id: 'thermometer', anker: 'thermometer', x: th.x, y: th.y, b: th.b ?? 60, h: th.h ?? 296, schatten: false, platzhalter: true,
-      requisit: { typ: 'thermometer', temperatur: t, min: BRUT.temperaturMin, max: BRUT.temperaturMax }, hotspot: temperaturHotspot,
+      requisit: { typ: 'thermometer', temperatur: t, ...THERMOMETER_SKALA }, hotspot: temperaturHotspot,
     });
   }
   flaechen.push({ id: 'feuerbecken', punkte: flaeche(v, 'feuerbecken'), hotspot: feuerHotspot });

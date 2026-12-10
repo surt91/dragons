@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   BRUT, type Spielstand, beendeWoche, bruteAus, brutdauer, bruthausInfo, eiPreis, freieNester, gelegeSpanne,
   genetischesGeschlecht, genotyp, gibEiAb, inzuchtkoeffizient, kalender, lebensphase, pruefeAusbrueten,
-  pruefeVerpaarung, setzeBruttemperatur, setzeGenotyp, unterbringung, verpaareDrachen, verpaarungsvorschau,
+  pruefeVerpaarung, setzeBrutmodus, setzeGenotyp, unterbringung, verpaareDrachen, verpaarungsvorschau,
 } from '../../src/index.ts';
 import { aendereDrache, brueteAlle, fuegeTierHinzu, leeresGestuet, wochen } from './hilfen.ts';
 
@@ -173,14 +173,10 @@ describe('Eier im Bruthaus', () => {
   });
 
   it('ausbrüten braucht ein freies Nest; Schlupf genau nach der Brutdauer, Schlüpfling bleibt im Nest', () => {
-    expect(brutdauer(27)).toBe(3);
-    expect(brutdauer(30)).toBe(2);
-    expect(brutdauer(32)).toBe(1);
-    expect(brutdauer(34)).toBe(1);
-    expect(() => setzeBruttemperatur(paar().s, 40)).toThrow();
-    expect(() => setzeBruttemperatur(paar().s, 30)).toThrow();
+    expect(brutdauer('normal')).toBe(1);
+    expect(brutdauer('warm')).toBe(1);
     let { s, w, m } = paar(3);
-    s = setzeBruttemperatur(s, 32);
+    s = setzeBrutmodus(s, 'normal');
     for (let i = 0; i < 5 && Object.keys(s.eier).length < 3; i++) s = sicheresGelege(s, w, m);
     const ids = Object.keys(s.eier);
     expect(ids.length).toBeGreaterThanOrEqual(3);
@@ -190,7 +186,7 @@ describe('Eier im Bruthaus', () => {
     expect(pruefeAusbrueten(s, ids[2]!)).toMatch(/Kein freies Nest/);
     expect(pruefeAusbrueten(s, ids[0]!)).toMatch(/schon im Nest/);
     expect(() => bruteAus(s, ids[2]!)).toThrow(/Kein freies Nest/);
-    expect(s.eier[ids[0]!]).toMatchObject({ zustand: 'nest', brutBeginn: s.woche, schlupfWoche: s.woche + 1, bruttemperatur: 32 });
+    expect(s.eier[ids[0]!]).toMatchObject({ zustand: 'nest', brutBeginn: s.woche, schlupfWoche: s.woche + 1, brutmodus: 'normal' });
     const { stand, bericht } = beendeWoche(s);
     expect(stand.eier[ids[0]!]).toBeUndefined();
     const geschluepft = bericht.ereignisse.filter((e) => e.art === 'schlupf');
@@ -223,9 +219,9 @@ describe('Eier im Bruthaus', () => {
     expect(() => gibEiAb(r.stand, id)).toThrow(/gibt es nicht/);
   });
 
-  it('warme Bruttemperatur (34 °C) kehrt etwa die Hälfte der genetischen Männchen zu Weibchen um', () => {
+  it('Brutmodus Warm (34 °C) kehrt etwa die Hälfte der genetischen Männchen zu Weibchen um', () => {
     let { s, w, m } = paar(4);
-    s = setzeBruttemperatur(s, 34);
+    s = setzeBrutmodus(s, 'warm');
     for (let i = 0; i < 14; i++) s = sicheresGelege(s, w, m);
     s = wochen(brueteAlle(s), 1);
     const kinder = Object.values(s.drachen).filter((d) => d.mutter === w);
@@ -269,7 +265,7 @@ describe('Eier im Bruthaus', () => {
     expect(mittel(misch)).toBeLessThan(mittel(rein));
 
     // Geschwister aus eigener Zucht verpaaren
-    let t = setzeBruttemperatur(s, 32);
+    let t = setzeBrutmodus(s, 'normal');
     for (let i = 0; i < 6; i++) t = sicheresGelege(t, glutW.id, glutM.id);
     t = wochen(brueteAlle(t), 1);
     const kinder = Object.values(t.drachen).filter((d) => d.mutter === glutW.id);
@@ -279,7 +275,7 @@ describe('Eier im Bruthaus', () => {
     t = aendereDrache(t, tochter!.id, { geschluepft: t.woche - 30 });
     t = aendereDrache(t, sohn!.id, { geschluepft: t.woche - 30 });
     expect(verpaarungsvorschau(t, tochter!.id, sohn!.id).inzucht).toBe(0.25);
-    t = setzeBruttemperatur(sicheresGelege(t, tochter!.id, sohn!.id), 34);
+    t = setzeBrutmodus(sicheresGelege(t, tochter!.id, sohn!.id), 'warm');
     t = wochen(brueteAlle(t), 1);
     const enkel = Object.values(t.drachen).find((d) => d.mutter === tochter!.id);
     if (enkel) expect(inzuchtkoeffizient(t.stammbaum, enkel.id)).toBe(0.25);

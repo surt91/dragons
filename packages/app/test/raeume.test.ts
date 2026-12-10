@@ -22,11 +22,11 @@ import { NADEL_NEU, postHoehe } from '../src/raeume/kontor.ts';
 import { ARBEITSWAND, KONTOR_BREITE, KONTOR_VARIANTEN, NADEL_NEU_HOEHE, ZETTEL } from '../src/raeume/daten/kontor.ts';
 import { AUSHANG } from '../src/raeume/stadt.ts';
 import { weltBreite } from '../src/lib/komponenten/buehnenpassung.ts';
-import { feuerStufe } from '../src/raeume/bruthaus.ts';
+import { FEUER_JE_MODUS } from '../src/raeume/bruthaus.ts';
 import { imGehege } from '../src/raeume/haendlerhof.ts';
 import { HAENDLERHOF } from '../src/raeume/daten/haendlerhof.ts';
 import { drachenMassstab, referenzDarstellung } from '../src/raeume/drachenmassstab.ts';
-import { BRUT, aussehenVon, reineArt } from '@drachen/kern';
+import { type BrutModus, aussehenVon, reineArt } from '@drachen/kern';
 import { RAUM_IDS, type RaumId, fensterAusText } from '../src/lib/fenster.ts';
 import { DEMOS } from '../src/lib/demo.ts';
 
@@ -670,14 +670,13 @@ describe('Szenen aus dem Spielstand', () => {
     expect(sz.meldung).toBeUndefined();
   });
 
-  it('Bruthaus: gemaltes Feuer in drei Stärken mit Einzelbildern, Thermometer mit gemalter Säule', () => {
-    const mit = (t: number) => szeneFuer('bruthaus', { ...start, bruthaus: { ...start.bruthaus, temperatur: t } });
-    expect([feuerStufe(BRUT.temperaturMin), feuerStufe((BRUT.temperaturMin + BRUT.temperaturMax) / 2), feuerStufe(BRUT.temperaturMax)])
-      .toEqual(['schwach', 'mittel', 'stark']);
-    const kalt = mit(BRUT.temperaturMin), heiss = mit(BRUT.temperaturMax);
+  it('Bruthaus: gemaltes Feuer je Brutmodus mit Einzelbildern, Thermometer mit gemalter Säule', () => {
+    const mit = (modus: BrutModus) => szeneFuer('bruthaus', { ...start, bruthaus: { modus } });
+    expect(FEUER_JE_MODUS).toEqual({ normal: 'mittel', warm: 'stark' });
+    const kalt = mit('normal'), heiss = mit('warm');
     const feuer = (sz: Szene) => objekteArt(sz, 'bild').find((o) => o.id === 'feuer')!;
     const thermo = (sz: Szene) => objekteArt(sz, 'bild').find((o) => o.id === 'thermometer')!;
-    expect(feuer(kalt).bild).toBe('bruthaus/flammen-schwach');
+    expect(feuer(kalt).bild).toBe('bruthaus/flammen-mittel');
     expect(feuer(heiss).bild).toBe('bruthaus/flammen-stark');
     expect(feuer(heiss).flackern?.length).toBeGreaterThan(0);
     expect(feuer(heiss).h!).toBeGreaterThan(feuer(kalt).h!);

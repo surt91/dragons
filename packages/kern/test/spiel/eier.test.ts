@@ -2,7 +2,7 @@ import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import {
   type ArtId, type Ei, EI_FORM, EI_SCHALE, beendeWoche, bruteAus, eiAussehen, eiInfo, erzeugeGruender, erzeugeZufall,
-  kaufeGeraet, reineArt, setzeBruttemperatur, setzeGenotyp, umkehrWahrscheinlichkeit, verpaareDrachen,
+  kaufeGeraet, reineArt, setzeBrutmodus, setzeGenotyp, umkehrWahrscheinlichkeit, verpaareDrachen,
 } from '../../src/index.ts';
 import { aendereDrache, fuegeTierHinzu, leeresGestuet, reich } from './hilfen.ts';
 
@@ -97,11 +97,11 @@ describe('Ei-Info und Schierlampe', () => {
 
   it('mit Schierlampe: Geschlecht mit Umkehr-Prognose, Vitalität und Elementanlage', () => {
     let s = kaufeGeraet(gelege(2), 'schierlampe');
-    s = setzeBruttemperatur(s, 34);
+    s = setzeBrutmodus(s, 'warm');
     for (const id of Object.keys(s.eier)) {
       const befund = eiInfo(s, id).schierlampe!;
       const e = s.eier[id]!;
-      expect(befund.temperatur).toBe(34);
+      expect(befund.brutmodus).toBe('warm');
       expect(befund.umkehrWahrscheinlichkeit).toBe(umkehrWahrscheinlichkeit(34));
       expect(befund.weibchenWahrscheinlichkeit).toBe(befund.genetischesGeschlecht === 'weiblich' ? 1 : 0.5);
       expect(befund.vitalitaet).toBe(e.vitalitaet);
@@ -109,9 +109,9 @@ describe('Ei-Info und Schierlampe', () => {
       expect(befund.element.element).toBe('licht');
       expect(befund.element.name).toBe('Licht');
     }
-    // Im Nest gilt die Bruttemperatur des Nests, nicht die spätere Einstellung.
+    // Im Nest gilt der Brutmodus des Nests, nicht die spätere Einstellung.
     const id = Object.keys(s.eier)[0]!;
-    s = setzeBruttemperatur(bruteAus(s, id), 32);
-    expect(eiInfo(s, id).schierlampe!.temperatur).toBe(34);
+    s = setzeBrutmodus(bruteAus(s, id), 'normal');
+    expect(eiInfo(s, id).schierlampe!.brutmodus).toBe('warm');
   });
 });

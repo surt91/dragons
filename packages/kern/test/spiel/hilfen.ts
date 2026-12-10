@@ -36,9 +36,9 @@ export function mitLabor(s: Spielstand, stufe = 1): Spielstand {
  * Legt alle gelagerten Eier ins Nest – ohne Rücksicht auf die Zahl der Nester (nur für Statistik-Tests).
  * Temperatur und Brutdauer wie bei `bruteAus`.
  */
-export function brueteAlle(stand: Spielstand, temperatur = stand.bruthaus.temperatur): Spielstand {
+export function brueteAlle(stand: Spielstand, modus = stand.bruthaus.modus): Spielstand {
   const eier = Object.fromEntries(Object.values(stand.eier).map((e) => [e.id, e.zustand === 'nest' ? e : {
-    ...e, zustand: 'nest' as const, brutBeginn: stand.woche, schlupfWoche: stand.woche + brutdauer(temperatur), bruttemperatur: temperatur,
+    ...e, zustand: 'nest' as const, brutBeginn: stand.woche, schlupfWoche: stand.woche + brutdauer(modus), brutmodus: modus,
   }]));
   return { ...stand, eier };
 }

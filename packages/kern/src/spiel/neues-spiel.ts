@@ -146,7 +146,7 @@ export function neuesSpiel(seed: number, optionen: NeuesSpielOptionen = {}): Spi
     drachen: {},
     eier: {},
     stammbaum: leererStammbaum(),
-    bruthaus: { temperatur: BRUT.standardTemperatur },
+    bruthaus: { modus: BRUT.standardModus },
     plaene: Object.fromEntries(START_PLAENE.map((p) => [p.id, p])),
     standardPlaene: STANDARDPLAENE,
     personal: [personalAusKandidat(w, STALLBURSCHE)],
@@ -240,10 +240,10 @@ export function neuesSpiel(seed: number, optionen: NeuesSpielOptionen = {}): Spi
     const gelege = legeEier(stand, mutter, vater, 1, z);
     stand = gelege.stand;
     const ei = gelege.eier[0]!;
-    const t = stand.bruthaus.temperatur;
+    const modus = stand.bruthaus.modus;
     stand = {
       ...stand,
-      eier: { [ei.id]: { ...ei, zustand: 'nest', brutBeginn: 0, schlupfWoche: brutdauer(t), bruttemperatur: t, schlupfSicher: true } },
+      eier: { [ei.id]: { ...ei, zustand: 'nest', brutBeginn: 0, schlupfWoche: brutdauer(modus), brutmodus: modus, schlupfSicher: true } },
     };
   }
 
@@ -289,7 +289,7 @@ function willkommen(stand: Spielstand, weg: Gruenderwahl['weg'], ids: readonly s
   const namen = ids.map((id) => stand.drachen[id]!.rufname);
   const aufzaehlung = namen.length > 1 ? `${namen.slice(0, -1).join(', ')} und ${namen[namen.length - 1]}` : (namen[0] ?? '');
   const jostSchluss = briefschluss(JOST_BRIEF.gruss, JOST_BRIEF.name);
-  const wochen = brutdauer(stand.bruthaus.temperatur);
+  const wochen = brutdauer(stand.bruthaus.modus);
   const dauerText = wochen === 1 ? 'einer Woche' : `etwa ${wochen} Wochen`;
   const ei = mitEi ? `Im Bruthaus liegt ihr erstes Ei, in ${dauerText} schlüpft es.\n\n`
     : mitPaar ? 'Das Bruthaus ist noch leer, doch die Gründer sind zuchtreif: Wenn du magst, verpaarst du gleich diese Woche ein Paar.\n\n' : '';

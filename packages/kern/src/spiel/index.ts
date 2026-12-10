@@ -194,7 +194,7 @@ export {
   bindungsmomentInfo, bindungsmomentSzene, hofbegleiter, reitGrund, istFlugfaehig, schreibeBindungsmomente, type BindungsmomentInfo,
 } from './bindungsmomente.ts';
 export {
-  gelegeSpanne, gelegeChance, elternFruchtbarkeit, setzeBruttemperatur, setzeBrutmodus, brutModus, brutdauer, schlupfchance, bruteAus, pruefeAusbrueten, pruefeEiAbgabe,
+  gelegeSpanne, gelegeChance, elternFruchtbarkeit, setzeBrutmodus, brutdauer, schlupfchance, bruteAus, pruefeAusbrueten, pruefeEiAbgabe,
   eiPreis, kennzeichenFuer, rufFaktor, bemerkenswerteMutation,
 } from './zucht.ts';
 export {

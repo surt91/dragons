@@ -65,7 +65,7 @@ function uebergibEi(stand: Spielstand, e: Ei, halter: HalterDef): { stand: Spiel
   const erloes = eiPreis(stand, e.id);
   const { [e.id]: _, ...eier } = stand.eier;
   const halterEi: HalterEi = {
-    ei: { ...e, zustand: 'nest', brutBeginn: stand.woche, schlupfWoche: stand.woche + HALTER_BRUT.wochen, bruttemperatur: HALTER_BRUT.temperatur },
+    ei: { ...e, zustand: 'nest', brutBeginn: stand.woche, schlupfWoche: stand.woche + HALTER_BRUT.wochen, brutmodus: HALTER_BRUT.modus },
     halter: halter.id, abgegeben: stand.woche, schlupfWoche: stand.woche + HALTER_BRUT.wochen, befund: geraeteAmEi(stand),
   };
   return {
@@ -128,14 +128,14 @@ function schluepfeBeimHalter(stand: Spielstand, h: HalterEi, zufall: Zufall): { 
   const e = h.ei;
   let s: Spielstand = { ...stand, zucht: { ...stand.zucht, halterEier: stand.zucht.halterEier.filter((x) => x.ei.id !== e.id) } };
   const mutterName = s.drachen[e.mutter]?.rufname ?? e.mutter;
-  if (!e.schlupfSicher && !zufall.chance(schlupfchance(e, HALTER_BRUT.temperatur))) {
+  if (!e.schlupfSicher && !zufall.chance(schlupfchance(e))) {
     s = schreibeBrief(s, {
       art: 'schlupfbrief', absender: halter.name, betreff: `Ein taubes Ei von ${mutterName}`, eiId: e.id, halterId: halter.id,
       text: schlupfText(s, h, halter, null, undefined),
     });
     return { stand: s, ereignisse: [{ art: 'taubesEi', text: `Bei ${halter.name} ist ein Ei von ${mutterName} taub geblieben.` }] };
   }
-  const { geschlecht, umgekehrt } = bestimmeGeschlecht(e.genom, HALTER_BRUT.temperatur, zufall);
+  const { geschlecht, umgekehrt } = bestimmeGeschlecht(e.genom, BRUT.modi[HALTER_BRUT.modus].temperatur, zufall);
   const kennzeichen = kennzeichenFuer(s, e.id);
   const roh = schluepfling(e, { mutter: s.drachen[e.mutter], vater: s.drachen[e.vater] }, kennzeichen, geschlecht, umgekehrt, s.woche, zufall.abzweigen());
   const rufname = rufnameVomHalter(s, e.id);

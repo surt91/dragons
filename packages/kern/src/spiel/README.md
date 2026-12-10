@@ -345,16 +345,16 @@ Erreicht ein Drache zum ersten Mal **„Verbunden“** bzw. **„Seelenband“**
 | `verpaarungsvorschau(stand, mutter, vater)` | Kreuzbarkeit, erwartete Inzucht, Gelegechance, Eier je Gelege, freie Nester, `partner` (`'eigen' \| 'rueckdeckung' \| 'deckrued'`), `gebuehr`, Hinderungsgrund | |
 | `verpaareDrachen(stand, mutter, vater) → { stand, ergebnis }` | bei Erfolg **ungebrütete** Eier ins Bruthaus; `ergebnis.gebuehr` = bezahlte Deckgebühr | `pruefeVerpaarung` (Mutter: eigenes Weibchen im Stall; Vater: eigenes Männchen, eingetragenes Halter-Männchen oder Deckrüde; Zuchtreife, Legepause `BRUT.legepause`, nicht im Ruhestand, Grenzen und Gebühr der Deckdienste, Ritual) |
 | `gelegeSpanne(drache)`, `gelegeChance(stand, m, v, k, mitRitual = false)` | Eier je Gelege (Art-Basis und Gelege-Gen, immer mindestens eins); Chance auf ein Gelege. Ohne Ritual ist sie bei `k.ritualNoetig` 0 (siehe „Ritual“) | |
-| `bruthausInfo(stand)` | `{ temperatur, nester, freieNester, eier: EiInfo[] }` | |
+| `bruthausInfo(stand)` | `{ brutmodus, nester, freieNester, eier: EiInfo[] }` | |
 | `eiInfo(stand, eiId)` | **Ei-Fenster**, siehe „Auswahl am Ei“ | |
 | `bruteAus(stand, eiId)` | gelagertes Ei in ein freies Nest; Brutdauer und Schlupfchance nach der aktuellen Temperatur | `pruefeAusbrueten` |
 | `gibEiAb(stand, eiId) → { stand, erloes, halter }` | **an einen Halter** (Erlös nach Grundwert, Titeln der Eltern, Kontor und Ruf); das Ei schlüpft dort (Schlupfbrief) | `pruefeEiAbgabe`, Preis `eiPreis` |
-| `setzeBrutmodus(stand, modus)` / `setzeBruttemperatur(stand, °C)` | Brutmodus Normal oder Warm (`BRUT.modi`, ADR 0037) für Eier, die ab jetzt ins Nest kommen: bestimmt Brutdauer und Temperatur-Umkehr zu Weibchen; andere Gradzahlen wirft `setzeBruttemperatur` ab | |
-| `schlupfchance(ei, temperatur)`, `brutdauer(temperatur)` | Hilfen | |
+| `setzeBrutmodus(stand, modus)` | Brutmodus Normal oder Warm (`BRUT.modi`, ADR 0037) für Eier, die ab jetzt ins Nest kommen: bestimmt Brutdauer und Temperatur-Umkehr zu Weibchen. Der Stand speichert den Modus (`bruthaus.modus`, `ei.brutmodus`); die Gradzahl steht nur in `BRUT.modi` | |
+| `schlupfchance(ei)`, `brutdauer(modus)` | Hilfen | |
 
 - **Kein Ei wird verworfen (ADR 0012):** Ungebrütete Eier, die zu lange gelagert haben, gehen in `beendeWoche` von selbst an einen Halter, mit Erlös (Ereignis `eiAbgegeben`, Warnung eine Woche vorher).
 - Schlupf zu Hause: Eier im Nest schlüpfen nach der Brutdauer. Der Schlüpfling ist **unbenannt** (`name` „Schlüpfling AS-17“, `benannt: false`), bleibt im Nest, bekommt einen Brief vom Verband (mit Besonderheit) und einen Lebensbuch-Eintrag; die Eltern bekommen „Nachwuchs geschlüpft“. Was die Geräte im Ei gezeigt haben, steht im Drachen als `befund`.
-- **Schierlampe** (`GeraetId` `'schierlampe'`, steht im Bruthaus, braucht keinen Laborplatz): `eiInfo(...).schierlampe` = `{ genetischesGeschlecht, temperatur, umkehrWahrscheinlichkeit, weibchenWahrscheinlichkeit, vitalitaet, schlupfchance, element: { element, elemente, name } }`. Ohne Schierlampe `null`.
+- **Schierlampe** (`GeraetId` `'schierlampe'`, steht im Bruthaus, braucht keinen Laborplatz): `eiInfo(...).schierlampe` = `{ genetischesGeschlecht, brutmodus, umkehrWahrscheinlichkeit, weibchenWahrscheinlichkeit, vitalitaet, schlupfchance, element: { element, elemente, name } }`. Ohne Schierlampe `null`.
 - **`eiAussehen(ei)`** liefert `EiAussehen` – eine feste Funktion weniger Gene („Eier lesen“): Element → Schalenfarbe (`EI_SCHALE`, Doppel-Elemente gemischt), Melanin → Helligkeit und Kontrast der Zeichnung, Mustertyp → Musterung (`EI_MUSTER`), Art → Größe und Form (`EI_FORM`, Mischlinge gemittelt), Schillern → Glanz, Seed = `musterSeed` des Eis. **Albino (a/a) verdeckt das Melanin** wie beim Drachen: fast weiße, glatte Schale – so lässt sich das Lehrgen schon am Ei erkennen.
 
 ### Auswahl am Ei (ADR 0012)
@@ -721,7 +721,7 @@ Stellwerte: `MARKT`, `RUF`, `GERAETE`, `PERSONAL_KANDIDATEN`, `COACH`, `KOSTEN` 
 | Übersicht | `stand.gebaeude`, `gebaeudeInfo(stand, g)` (Gebäudestufe; Ausbau in den Bauplänen im Kontor), `ruhestaendler` (Sonnenwiese), Hofbegleiter `hofbegleiter(stand)` (Seelenband), `ungelesenePost` (Postbote), `kalender(stand.woche).jahreszeit`, Knöpfe „Weiter“ / „Nur eine Woche“ (`weiter`, `naechsteWoche`, `pruefeWeiter`) |
 | Stall | `unterbringung(stand).boxen` und `.notunterbringung`; je Drache `sichtbareInfo` (Name, Stimmung, Zustand, Pokale), `planVon` (Trog), `aussehenVon` |
 | Boxansicht | `sichtbareInfo` (Steckbrief, Lebensbuch, Eigenheiten, Vorlieben, Bindung, Techniken, Schwerpunkte, `reitbar`), `moeglicheZuwendung` (Schwerpunkte und besondere Tage mit Grund), `benenneDrache` (Namensschild) |
-| Bruthaus | `bruthausInfo`, `unterbringung(stand).nester` und `.gelagerteEier`, Schierlampe = `stand.geraete.includes('schierlampe')`, Thermometer `setzeBruttemperatur`, Eier bei Haltern `eierBeiHaltern` |
+| Bruthaus | `bruthausInfo`, `unterbringung(stand).nester` und `.gelagerteEier`, Schierlampe = `stand.geraete.includes('schierlampe')`, Thermometer `setzeBrutmodus`, Eier bei Haltern `eierBeiHaltern` |
 | **Ei-Fenster** | `eiInfo` (Schale, Schierlampe, `geraete`, `gene`, `potenzial`, `erbkrankheiten`, `zuchtziele` zum Vergleichen, `besonderheit`), Knöpfe `bruteAus` / `pruefeAusbrueten` und `gibEiAb` / `pruefeEiAbgabe` (Erlös `eiPreis`) |
 | **Kinderstube** (beim Bruthaus) | `unterbringung(stand).kinderstube`, `kinderstubeInfo` (Entscheidung, Erlöse), Knöpfe `behalteJungtier` / `pruefeBehalten`, `vermittleDrache` / `pruefeVermittlung`, `verkaufeDrache` |
 | Labor | `stand.geraete`, `GERAETE[g].stellplaetze`, `GERAETE[g].amEi`, `gebaeudeInfo(stand, 'labor')`, `stand.personal`; Abakus: `prognose`, `nachwuchsVorschau` |

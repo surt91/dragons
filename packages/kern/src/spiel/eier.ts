@@ -1,7 +1,7 @@
 /**
  * Eier im Bruthaus: Aussehen der Schale („Eier lesen“, aufzucht.md) und was der Spieler über ein Ei weiß.
  * Ohne Gerät sieht man Eltern, Legewoche und die Schale; die Schierlampe zeigt ins Ei hinein:
- * Geschlecht (mit Umkehr-Prognose bei der Bruttemperatur), Vitalität bzw. Schlupfchance und Elementanlage.
+ * Geschlecht (mit Umkehr-Prognose beim Brutmodus), Vitalität bzw. Schlupfchance und Elementanlage.
  * Auswahl am Ei (ADR 0012): Mit der Schierlampe zeigt jedes vorhandene Gerät, das Gene oder Anlagen liest, seinen
  * Bereich schon im Ei – Pigmentprisma, Musterlinse, Skelettspiegel (Gene), Knochenleuchte (Potenzial),
  * Blutprobenkasten (Trägerstatus). Der Messstand nicht: Ein Ei hat noch keine Ausprägung.
@@ -19,7 +19,7 @@ import { elementAuspraegung } from '../genetik/element.ts';
 import { genetischesGeschlecht } from '../genetik/genom.ts';
 import type { ElementId } from '../genetik/typen.ts';
 import { umkehrWahrscheinlichkeit } from '../genetik/vererbung.ts';
-import { BRUT } from './daten/aufzucht.ts';
+import { BRUT, type BrutModus } from './daten/aufzucht.ts';
 import { EI_FORM, EI_MUSTER, EI_SCHALE, EI_ZEICHNUNG } from './daten/eier.ts';
 import { IDEALSTANDARD, STANDARD_MERKMALE, type StandardMerkmal } from './daten/standard.ts';
 import { standardArtVon } from './standard.ts';
@@ -101,15 +101,15 @@ export function eiAussehen(ei: Pick<Ei, 'genom' | 'artanteile' | 'musterSeed'>):
 export interface SchierlampenBefund {
   /** Genetisches Geschlecht: ZW → Weibchen, ZZ → Männchen (kann bei Hitze umgekehrt werden). */
   readonly genetischesGeschlecht: 'weiblich' | 'maennlich';
-  /** Temperatur der Prognose: im Nest die Bruttemperatur, sonst die aktuelle Einstellung. */
-  readonly temperatur: number;
-  /** Wahrscheinlichkeit, dass ein genetisches Männchen bei dieser Temperatur zum Weibchen wird. */
+  /** Brutmodus der Prognose: im Nest der des Eis, sonst die aktuelle Einstellung. */
+  readonly brutmodus: BrutModus;
+  /** Wahrscheinlichkeit, dass ein genetisches Männchen in diesem Brutmodus zum Weibchen wird. */
   readonly umkehrWahrscheinlichkeit: number;
   /** Wahrscheinlichkeit, dass ein Weibchen schlüpft. */
   readonly weibchenWahrscheinlichkeit: number;
-  /** Vitalität (Schlupfchance ohne Temperatur). */
+  /** Vitalität. */
   readonly vitalitaet: number;
-  /** Schlupfchance bei dieser Temperatur. */
+  /** Schlupfchance (1 bei sicherem Schlupf). */
   readonly schlupfchance: number;
   readonly element: { readonly element: ElementId | null; readonly elemente: readonly ElementId[]; readonly name: string };
 }
@@ -137,7 +137,7 @@ export interface EiInfo {
   readonly verfaelltWoche: number | null;
   readonly brutBeginn: number | null;
   readonly schlupfWoche: number | null;
-  readonly bruttemperatur: number | null;
+  readonly brutmodus: BrutModus | null;
   readonly aussehen: EiAussehen;
   /** Nur mit Schierlampe (Geschlecht, Vitalität, Element). */
   readonly schierlampe: SchierlampenBefund | null;
@@ -192,17 +192,17 @@ export function eiInfo(stand: Spielstand, eiId: string): EiInfo {
   if (!e) throw new Spielfehler('unbekanntesEi', `Ei ${eiId} gibt es nicht (mehr).`);
   let befund: SchierlampenBefund | null = null;
   if (stand.geraete.includes('schierlampe')) {
-    const temperatur = e.bruttemperatur ?? stand.bruthaus.temperatur;
+    const brutmodus = e.brutmodus ?? stand.bruthaus.modus;
     const genetisch = genetischesGeschlecht(e.genom) === 'ZW' ? 'weiblich' : 'maennlich';
-    const umkehr = umkehrWahrscheinlichkeit(temperatur);
+    const umkehr = umkehrWahrscheinlichkeit(BRUT.modi[brutmodus].temperatur);
     const el = elementAuspraegung(locusAusdruck(werteLociAus(e.genom), 'ELEM').allele.map((a) => a.id));
     befund = {
       genetischesGeschlecht: genetisch,
-      temperatur,
+      brutmodus,
       umkehrWahrscheinlichkeit: umkehr,
       weibchenWahrscheinlichkeit: genetisch === 'weiblich' ? 1 : umkehr,
       vitalitaet: e.vitalitaet,
-      schlupfchance: e.schlupfSicher ? 1 : schlupfchance(e, temperatur),
+      schlupfchance: e.schlupfSicher ? 1 : schlupfchance(e),
       element: { element: el.element, elemente: el.elemente, name: elementName(el) },
     };
   }
@@ -249,7 +249,7 @@ export function eiInfo(stand: Spielstand, eiId: string): EiInfo {
     verfaelltWoche: e.zustand === 'gelagert' ? e.gelegt + BRUT.lagerWochen : null,
     brutBeginn: e.brutBeginn,
     schlupfWoche: e.schlupfWoche,
-    bruttemperatur: e.bruttemperatur,
+    brutmodus: e.brutmodus,
     aussehen: eiAussehen(e),
     schierlampe: befund,
     geraete,
@@ -263,7 +263,7 @@ export function eiInfo(stand: Spielstand, eiId: string): EiInfo {
 }
 
 export interface BruthausInfo {
-  readonly temperatur: number;
+  readonly brutmodus: BrutModus;
   readonly nester: number;
   readonly freieNester: number;
   /** Eier im Nest (nach Schlupfwoche), dann gelagerte Eier (nach Legewoche). */
@@ -276,5 +276,5 @@ export function bruthausInfo(stand: Spielstand): BruthausInfo {
     .sort((a, b) => (a.zustand === b.zustand ? 0 : a.zustand === 'nest' ? -1 : 1)
       || (a.schlupfWoche ?? a.gelegt) - (b.schlupfWoche ?? b.gelegt) || idNummer(a.id) - idNummer(b.id))
     .map((e) => eiInfo(stand, e.id));
-  return { temperatur: stand.bruthaus.temperatur, nester: kapazitaet(stand, 'bruthaus'), freieNester: freieNester(stand), eier };
+  return { brutmodus: stand.bruthaus.modus, nester: kapazitaet(stand, 'bruthaus'), freieNester: freieNester(stand), eier };
 }

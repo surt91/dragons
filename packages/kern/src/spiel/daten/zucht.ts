@@ -4,6 +4,7 @@
  * Gründerpaar mit Lehrgen und Nachwuchs-Vorschau. Startwerte fürs Balancing.
  */
 import type { AllelId, Geschlecht, LocusId } from '../../genetik/typen.ts';
+import type { BrutModus } from './aufzucht.ts';
 import type { Disziplin } from '../typen.ts';
 
 // ---------------------------------------------------------------- Halter
@@ -95,11 +96,11 @@ export const HALTER: readonly HalterDef[] = [
   },
 ];
 
-/** Brut bei Haltern: zwei Wochen bei der Standardtemperatur des Bruthauses (normale Schlupfchance). */
+/** Brut bei Haltern: zwei Wochen im Brutmodus Normal (Geschlecht wie vererbt, normale Schlupfchance). */
 export const HALTER_BRUT = {
   wochen: 2,
-  temperatur: 30,
-} as const;
+  modus: 'normal',
+} as const satisfies { readonly wochen: number; readonly modus: BrutModus };
 
 // ---------------------------------------------------------------- Zuchtbuch
 

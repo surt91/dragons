@@ -42,7 +42,7 @@ describe('Neues Spiel', () => {
     // Das erste Ei liegt im Nest, schlüpft sicher, die Mutter hat Legepause.
     const eier = bruthausInfo(s).eier;
     expect(eier).toHaveLength(1);
-    expect(eier[0]).toMatchObject({ zustand: 'nest', schlupfWoche: 1, bruttemperatur: 32 });
+    expect(eier[0]).toMatchObject({ zustand: 'nest', schlupfWoche: 1, brutmodus: 'normal' });
     const mutter = tiere.find((d) => d.geschlecht === 'weiblich')!;
     expect(eier[0]!.mutter.id).toBe(mutter.id);
     expect(mutter.letztesGelege).toBe(0);

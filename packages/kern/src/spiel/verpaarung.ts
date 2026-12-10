@@ -14,7 +14,8 @@ import {
 import { freieNester, istZuchtreif, kalender, mitDrache, zufallsstrom } from './grundlagen.ts';
 import { type Drache, type Ei, type RivalenErstbegegnung, type Spielstand, Spielfehler } from './typen.ts';
 import { gelegeChance, gelegeSpanne, legeEier } from './zucht.ts';
-import { merkeRivalenBegegnungen, rivaleMitGesicht } from './rivalen.ts';
+import { merkeRivalenBegegnungen, zuechter } from './rivalen.ts';
+import { rivaleVon } from './wettbewerb-einheit.ts';
 import { verbraucheDeckrecht } from './auftraege.ts';
 import { abwesenheitsGrund } from './unterwegs.ts';
 
@@ -128,8 +129,8 @@ export function verpaareDrachen(
   let neuerRivale: RivalenErstbegegnung | null = null;
   if (art === 'deckrued') {
     const gestuet = v.herkunftGestuet ?? deckruedAusKatalog(s.zufall.seed, v.id)?.herkunftGestuet;
-    const rivale = gestuet ? rivaleMitGesicht(gestuet) : null;
-    if (rivale) {
+    const rivale = gestuet ? rivaleVon(gestuet) : null;
+    if (rivale && zuechter(rivale)) {
       // Vor dem Eintragen des Deckakts prüfen, sonst leitet `alleErstbegegnungen` ihn gleich selbst ab.
       const merke = merkeRivalenBegegnungen(s, [{ rivale, anlass: 'deckdienst', woche: s.woche, drache: v.rufname, unser: m.rufname }]);
       s = merke.stand;

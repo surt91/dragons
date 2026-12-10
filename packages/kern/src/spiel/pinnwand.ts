@@ -36,7 +36,7 @@ import { lehrauftraege } from './trainingsplatz.ts';
 import type { Spielstand } from './typen.ts';
 import { schonungsGrund, unterwegs } from './unterwegs.ts';
 import { belegtNennung, festtagErledigt, festtagNennbar, nennungen, offenerSelbstStart } from './wettbewerb.ts';
-import { ordnung } from './wettbewerb-einheit.ts';
+import { ordnung, rivaleVon } from './wettbewerb-einheit.ts';
 import { gegnerfeld } from './wettbewerb-wertung.ts';
 
 /** Wohin eine Zeile der Übersicht führt (die App macht daraus ein Fenster). */
@@ -309,7 +309,7 @@ export interface Zeitungsausschnitt {
 }
 
 /** Hat das Aushängeschild diese Veranstaltung gewonnen? Aus der eigenen Rangliste, sonst aus dem Gegnerfeld allein. */
-function hatGewonnen(stand: Spielstand, schild: Pick<AushaengeschildImFeld, 'gestuet' | 'art'>, v: Veranstaltung): boolean {
+function hatGewonnen(stand: Spielstand, schild: Pick<AushaengeschildImFeld, 'rivale' | 'art'>, v: Veranstaltung): boolean {
   const eigene = stand.wettbewerb.ergebnisse.filter((e) => e.veranstaltungId === v.id);
   if (eigene.length > 0) {
     const sieger = siegerDerRangliste(eigene[eigene.length - 1]!);
@@ -358,7 +358,7 @@ export function zeitungsausschnitte(stand: Spielstand): Zeitungsausschnitt[] {
       }
       const turnierLiga = [...LIGA_REIHENFOLGE].reverse().find((x) => {
         const st = turnierStatusImJahr(stand, x, j);
-        return st !== null && haengt(st.v.woche + 1) && st.sieger.rivale === id;
+        return st !== null && haengt(st.v.woche + 1) && rivaleVon(st.sieger) === id;
       });
       if (turnierLiga) {
         const st = turnierStatusImJahr(stand, turnierLiga, j)!;

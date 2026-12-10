@@ -7,7 +7,7 @@
 -->
 <script lang="ts">
   import {
-    type Disziplin, type RanglistenZeile, abstandText, aushaengeschildFuer, ergebnisZahl, wertungsName, zuechter, zuechterName,
+    type Disziplin, type RanglistenZeile, abstandText, aushaengeschildFuer, ergebnisZahl, gestuetsName, wertungsName, zuechter, zuechterName,
   } from '@drachen/kern';
   import AushaengeschildMarke from './AushaengeschildMarke.svelte';
   import Info from './Info.svelte';
@@ -41,7 +41,7 @@
       <tr class:eigen={z.eintrag.eigen}>
         <td>{z.platz}.</td>
         <th scope="row">{#if schild}<span class="wertung-schild"><AushaengeschildMarke rivale={schild.rivale} imJahr={schild.imJahr} />{#if i === schilder.findIndex((x) => x)}<Info von="aushaengeschild" />{/if}</span>{:else}{z.eintrag.name}{/if}{#if z.eintrag.eigen}<span class="unsichtbar"> (dein Drache)</span>{/if}</th>
-        <td>{z.eintrag.gestuet}{#if zu}<br /><span class="klein leise">{zuechterName(zu)}</span>{/if}{#if z.eintrag.gast && i === zeilen.findIndex((x) => x.eintrag.gast)}<Info von="gastgestuet" />{/if}</td>
+        <td>{gestuetsName(z.eintrag)}{#if zu}<br /><span class="klein leise">{zuechterName(zu)}</span>{/if}{#if z.eintrag.gast && i === zeilen.findIndex((x) => x.eintrag.gast)}<Info von="gastgestuet" />{/if}</td>
         <td class="ziffern">{zahl(z.eintrag.ergebnis)}</td>
         <td class="ziffern leise">{abstandText(wertung.disziplin, z.eintrag.ergebnis, bester) ?? ''}</td>
       </tr>

@@ -30,7 +30,7 @@ import { type Veranstaltung, imWettbewerb, veranstaltung } from './festtage.ts';
 import { absoluteWoche, aussehenVon, begrenzteMap, festerZufall, fuelleText, kalender, zufallsname } from './grundlagen.ts';
 import { stellwerte } from './stellwerte.ts';
 import type { Brief, Disziplin, Drache, Liga, Platzierung, RivalenErstbegegnung, Spielstand, StartErgebnis } from './typen.ts';
-import { ehrenplatz, ordnungFuer, platzUnter } from './wettbewerb-einheit.ts';
+import { ehrenplatz, ordnungFuer, platzUnter, rivaleVon } from './wettbewerb-einheit.ts';
 import { feldBesetzung, gegnerfeld } from './wettbewerb-wertung.ts';
 
 // ---------------------------------------------------------------- Züchter
@@ -49,15 +49,6 @@ function gestuetDef(id: RivaleId): RivalenGestuetDef {
 /** Name des Rivalen-Gestüts, z. B. „Haus Ammerland“. */
 export function rivalenGestuet(id: RivaleId): string {
   return gestuetDef(id).name;
-}
-
-/**
- * Rivale mit Züchter zu einem Gestütsnamen, wie ihn Ranglisten und Jahreswertung speichern (dort steht nur der Name),
- * sonst `null` (Feldfüller, Gastgestüte, das eigene Gestüt).
- */
-export function rivaleMitGesicht(gestuet: string): RivaleId | null {
-  const g = RIVALEN.find((r) => r.name === gestuet);
-  return g && ZUECHTER[g.id] ? g.id : null;
 }
 
 /** Züchter eines Rivalen-Gestüts, `null` bei den Feldfüllern. */
@@ -237,20 +228,25 @@ export function aushaengeschilderImFeld(seed: number, v: Veranstaltung): Aushaen
   return liste;
 }
 
+/** Was die Erkennung eines Aushängeschilds braucht: gespeicherter Eintrag (`GestuetVerweis`) oder Gegner im Feld. */
+type StarterImFeld = { readonly rivale?: RivaleId | null; readonly art?: string; readonly eigen?: boolean };
+
 /**
- * Ist dieser Starter (Eintrag einer Rangliste oder Gegner) das Aushängeschild? Erkannt am Gestüt und an der Art, wie
+ * Ist dieser Starter (Eintrag einer Rangliste oder Gegner) das Aushängeschild? Erkannt am Rivalen und an der Art, wie
  * sie die Rangliste speichert – die eine Stelle dieser Regel.
  */
-export function istAushaengeschild(a: Pick<AushaengeschildImFeld, 'gestuet' | 'art'>, p: { readonly gestuet: string; readonly art?: string; readonly eigen?: boolean }): boolean {
-  return p.eigen !== true && a.gestuet === p.gestuet && a.art === p.art;
+export function istAushaengeschild(
+  a: Pick<AushaengeschildImFeld, 'rivale' | 'art'>, p: StarterImFeld,
+): boolean {
+  return p.eigen !== true && p.rivale === a.rivale && a.art === p.art;
 }
 
 /**
  * Aushängeschild hinter einem Eintrag einer Rangliste dieser Veranstaltung (fremder Starter eines Rivalen mit
- * Züchter), sonst `null`. Erkannt am Gestüt und an der Art, wie sie die Rangliste speichert.
+ * Züchter), sonst `null`. Erkannt am Rivalen und an der Art, wie sie die Rangliste speichert.
  */
 export function aushaengeschildFuer(
-  seed: number, veranstaltungId: string, p: Pick<Platzierung, 'gestuet' | 'eigen' | 'art'>,
+  seed: number, veranstaltungId: string, p: StarterImFeld,
 ): AushaengeschildImFeld | null {
   let v: Veranstaltung;
   try {
@@ -313,8 +309,8 @@ export function vorgestellterNachfolger(a: AushaengeschildImJahr): Aushaengeschi
 
 // ---------------------------------------------------------------- Bilanz
 
-/** Ausgang einer Begegnung: Wer stand weiter vorn? `offen`, wenn es sich aus alten Ergebnissen nicht mehr sagen lässt. */
-export type Ausgang = 'sieg' | 'niederlage' | 'gleichauf' | 'offen';
+/** Ausgang einer Begegnung: Wer stand weiter vorn? */
+export type Ausgang = 'sieg' | 'niederlage' | 'gleichauf';
 
 export interface RivalenBegegnung {
   readonly veranstaltungId: string;
@@ -326,7 +322,7 @@ export interface RivalenBegegnung {
   /** Bester eigener Drache und sein Platz; im Ligakampf (ADR 0033) der eigene Kämpfer, ohne Platz (`null`). */
   readonly drachenId: string;
   readonly unserPlatz: number | null;
-  /** Platz des Rivalen; `null`, wenn er nicht mehr bekannt ist (archivierte Rangliste, alte Wertung) und im Ligakampf. */
+  /** Platz des Rivalen; `null` im Zweikampf (Ligakampf, Kampfturnier). */
   readonly seinPlatz: number | null;
   /** Name seines Starters (beim Aushängeschild dessen Name). */
   readonly drache: string;
@@ -354,8 +350,7 @@ function platzIn(e: StartErgebnis, x: Platzierung): number {
 /** Ausgang einer Begegnung im Ligakampf. */
 const LIGA_AUSGANG = { sieg: 'sieg', unentschieden: 'gleichauf', niederlage: 'niederlage' } as const satisfies Readonly<Record<Ligaausgang, Ausgang>>;
 
-function ausgangAus(unser: number, sein: number | null): Ausgang {
-  if (sein === null) return unser <= ERGEBNIS_ARCHIV.podest ? 'sieg' : 'offen';
+function ausgangAus(unser: number, sein: number): Ausgang {
   return unser < sein ? 'sieg' : unser > sein ? 'niederlage' : 'gleichauf';
 }
 
@@ -376,8 +371,6 @@ function begegnungenAus(stand: Spielstand): Map<RivaleId, RivalenBegegnung[]> {
     } catch {
       continue;
     }
-    const besetzung = feldBesetzung(seed, v).filter((s) => !s.gast);
-    if (besetzung.length === 0) continue;
     // Kampfturnier (ADR 0034): Begegnet sind alle Rivalen, gegen die der eigene Drache im Baum gekämpft hat.
     const turnier = eigene.find((e) => e.turnier);
     if (turnier?.turnier) {
@@ -387,11 +380,12 @@ function begegnungenAus(stand: Spielstand): Map<RivaleId, RivalenBegegnung[]> {
         if (m.sieger === undefined || (m.teilnehmer[0] !== eigenIdx && m.teilnehmer[1] !== eigenIdx)) continue;
         const eigenSide: 0 | 1 = m.teilnehmer[0] === eigenIdx ? 0 : 1;
         const t = turnier.turnier.teilnehmer[m.teilnehmer[eigenSide === 0 ? 1 : 0]]!;
-        if (!t.rivale) continue;
-        ergebnis.get(t.rivale)!.push({
+        const rivale = rivaleVon(t);
+        if (!rivale) continue;
+        ergebnis.get(rivale)!.push({
           veranstaltungId: vId, veranstaltung: turnier.veranstaltung, woche: turnier.woche, liga: turnier.liga, disziplin: turnier.disziplin,
           drachenId: turnier.drachenId, unserPlatz: null, seinPlatz: null, drache: t.name,
-          aushaengeschild: schilder.some((a) => a.rivale === t.rivale), ausgang: m.sieger === eigenSide ? 'sieg' : 'niederlage',
+          aushaengeschild: schilder.some((a) => istAushaengeschild(a, t)), ausgang: m.sieger === eigenSide ? 'sieg' : 'niederlage',
         });
       }
       continue;
@@ -399,14 +393,12 @@ function begegnungenAus(stand: Spielstand): Map<RivaleId, RivalenBegegnung[]> {
     // Ligakampf (ADR 0033): Begegnet ist nur der Gegner des Spieltags; der Ausgang ist der des Kampfs.
     const liga = eigene.find((e) => e.ligakampf);
     if (liga?.ligakampf) {
-      const g = RIVALEN.find((r) => r.name === liga.ligakampf!.gegner.gestuet);
-      if (g) {
-        ergebnis.get(g.id)!.push({
-          veranstaltungId: vId, veranstaltung: liga.veranstaltung, woche: liga.woche, liga: liga.liga, disziplin: liga.disziplin,
-          drachenId: liga.drachenId, unserPlatz: null, seinPlatz: null, drache: liga.ligakampf.gegner.name,
-          aushaengeschild: aushaengeschilderImFeld(seed, v).some((a) => a.rivale === g.id), ausgang: LIGA_AUSGANG[liga.ligakampf.ausgang],
-        });
-      }
+      const g = liga.ligakampf.gegner;
+      ergebnis.get(g.rivale)!.push({
+        veranstaltungId: vId, veranstaltung: liga.veranstaltung, woche: liga.woche, liga: liga.liga, disziplin: liga.disziplin,
+        drachenId: liga.drachenId, unserPlatz: null, seinPlatz: null, drache: g.name,
+        aushaengeschild: g.aushaengeschild, ausgang: LIGA_AUSGANG[liga.ligakampf.ausgang],
+      });
       continue;
     }
     const mitPlatz = eigene.flatMap((e) => {
@@ -415,25 +407,23 @@ function begegnungenAus(stand: Spielstand): Map<RivaleId, RivalenBegegnung[]> {
     });
     if (mitPlatz.length === 0) continue;
     const bester = mitPlatz.reduce((a, b) => (b.p < a.p ? b : a));
-    // Die zuletzt gewertete Rangliste enthält alle eigenen Starter dieser Veranstaltung.
+    // Die zuletzt gewertete Rangliste enthält alle eigenen Starter dieser Veranstaltung; was beim Archivieren aus ihr
+    // fiel, steht mit Platz in `archivierteRivalen`.
     const letzte = eigene[eigene.length - 1]!;
     const schilder = aushaengeschilderImFeld(seed, v);
-    for (const starter of besetzung) {
-      const g = RIVALEN.find((r) => r === starter.rivale);
-      if (!g) continue;
-      const eintrag = letzte.rangliste.find((x) => !x.eigen && x.gestuet === g.name);
-      let sein: number | null = eintrag ? platzIn(letzte, eintrag) : null;
-      if (sein === null) {
-        // Archiviert und nicht auf dem Podest: aus dem Gegnerfeld und den eigenen Ergebnissen nachrechnen.
-        const feld = gegnerfeld(seed, v, stellwerte(stand));
-        const er = feld.find((x) => x.gestuet === g.name);
-        if (er) sein = platzUnter(v.disziplin, er.ergebnis, [...feld.filter((x) => x !== er).map((x) => x.ergebnis), ...eigene.map((x) => x.ergebnis)]);
-      }
-      const schild = schilder.find((a) => a.rivale === g.id);
-      ergebnis.get(g.id)!.push({
+    const rivalen = [
+      ...letzte.rangliste.flatMap((x) => {
+        const rivale = x.eigen ? null : rivaleVon(x);
+        return rivale ? [{ rivale, name: x.name, art: x.art, platz: platzIn(letzte, x) }] : [];
+      }),
+      ...(letzte.archivierteRivalen ?? []),
+    ];
+    for (const r of rivalen) {
+      const schild = schilder.find((a) => istAushaengeschild(a, r));
+      ergebnis.get(r.rivale)!.push({
         veranstaltungId: vId, veranstaltung: letzte.veranstaltung, woche: letzte.woche, liga: letzte.liga, disziplin: letzte.disziplin,
-        drachenId: bester.e.drachenId, unserPlatz: bester.p, seinPlatz: sein, drache: schild ? schild.imJahr.schild.name : starter.name,
-        aushaengeschild: schild !== undefined, ausgang: ausgangAus(bester.p, sein),
+        drachenId: bester.e.drachenId, unserPlatz: bester.p, seinPlatz: r.platz, drache: schild ? schild.imJahr.schild.name : r.name,
+        aushaengeschild: schild !== undefined, ausgang: ausgangAus(bester.p, r.platz),
       });
     }
   }

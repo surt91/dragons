@@ -5,7 +5,7 @@
   (`ligatabelle`); hier wird nur gesetzt.
 -->
 <script lang="ts">
-  import { type Ligatabelle, rivaleBegegnet, rivaleMitGesicht } from '@drachen/kern';
+  import { type Ligatabelle, rivaleBegegnet, zuechter } from '@drachen/kern';
   import { oberflaeche } from '../oberflaeche.svelte.ts';
   import { spiel } from '../spiel.svelte.ts';
 
@@ -28,7 +28,7 @@
   </thead>
   <tbody>
     {#each tabelle.zeilen as z (z.team)}
-      {@const mitGesicht = z.eigen ? null : rivaleMitGesicht(z.gestuet)}
+      {@const mitGesicht = z.team !== 'eigen' && zuechter(z.team) ? z.team : null}
       {@const rivale = mitGesicht && rivaleBegegnet(spiel.stand, mitGesicht) ? mitGesicht : null}
       <tr class:liga-eigen={z.eigen} data-ligazeile={z.team}>
         <td class="liga-rang ziffern">{z.kaempfe > 0 ? `${z.rang}.` : '–'}</td>

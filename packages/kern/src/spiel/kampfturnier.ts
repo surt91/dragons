@@ -21,6 +21,7 @@ import type {
   Drache, GespieltesTurnierMatch, Liga, Platzierung, Spielstand, TurnierErgebnis, TurnierMatch, TurnierStand, TurnierTeilnehmer, TurnierVerlaufEintrag,
 } from './typen.ts';
 import { type KampfNpc, gastkaempfer, npcKampf } from './wettbewerb-kampf.ts';
+import { gestuetsName } from './wettbewerb-einheit.ts';
 import {
   type Basiswert, type KorridorEinfluss, type Minispielaufgabe, erwartungP, kampfNpcFuerRivale, startbedingungen,
 } from './wettbewerb-wertung.ts';
@@ -48,7 +49,6 @@ function rivaleAlsTeilnehmer(
     setzplatz,
     rivale: id,
     name: schild ? schild.schild.name : k.name,
-    gestuet: k.rivale.name,
     art: k.art,
   };
 }
@@ -63,7 +63,7 @@ export function turnierTeilnehmerListe(
         setzplatz: e.setzplatz,
         eigen: true,
         name: eigen?.rufname ?? stand.gestuet.name,
-        gestuet: stand.gestuet.name,
+        gestuetName: stand.gestuet.name,
         art: (eigen ? standardArtVon(eigen.artanteile) ?? hauptart(eigen.artanteile) : null) ?? 'glutdrache',
       };
     }
@@ -131,7 +131,7 @@ export function turnierKampfaufgabe(
   const schuetze = `${v.id}:${d.id}:${turnier.runde}`;
   const npc = npcFuerTeilnehmer(stand.zufall.seed, v, w, g);
   const bed = startbedingungen(stand.zufall.seed, d, v, stand.woche, einfluesse, schuetze, w, {
-    art: 'npc', npc, name: g.name, gestuet: g.gestuet, artId: npc.art, mitTagesform: true,
+    art: 'npc', npc, name: g.name, gestuet: gestuetsName(g), artId: npc.art, mitTagesform: true,
   });
   return {
     basis: bed.basis,
@@ -144,7 +144,7 @@ export function turnierKampfaufgabe(
 }
 
 function npcFuerTeilnehmer(seed: number, v: Veranstaltung, w: Stellwerte, t: TurnierTeilnehmer): KampfNpc {
-  if (t.rivale) return kampfNpcFuerRivale(seed, v, w, t.rivale).npc;
+  if ('rivale' in t) return kampfNpcFuerRivale(seed, v, w, t.rivale).npc;
   const [s0, s1] = NPC_FELD[v.liga].skill;
   return gastkaempfer(seed, v.liga, `${v.id}:gast`, gegnerStaerke(w, v.liga, 'kampf').mittel, erwartungP((s0 + s1) / 2));
 }
@@ -236,7 +236,7 @@ export function turnierRangliste(
   const platzAusTiefe = (tiefe: number): number => (tiefe === 3 ? 1 : tiefe === 2 ? 2 : tiefe === 1 ? 3 : 5);
   return sortiert.map(({ t, tiefe, b }): Platzierung => ({
     name: t.name,
-    gestuet: t.gestuet,
+    ...('rivale' in t ? { rivale: t.rivale } : { gestuetName: t.gestuetName }),
     eigen: Boolean(t.eigen),
     ergebnis: t.eigen && eigeneWertung !== undefined ? eigeneWertung : b + (verlauf.length > 0 && t.eigen ? 0 : tiefe * 10),
     art: t.art,
@@ -358,10 +358,10 @@ export function turnierSimuliereOhneUns(
 ): TurnierErgebnis {
   const seed = stand.zufall.seed;
   const ohneEigen = turnierSetzliste(stand, v.liga, v.woche).filter((e) => e.team !== 'eigen');
-  const gast = npcFuerTeilnehmer(seed, v, w, { setzplatz: 8, name: 'Gastkämpfer', gestuet: 'Gastgestüt', art: 'wyvern' });
+  const gast = npcFuerTeilnehmer(seed, v, w, { setzplatz: 8, name: 'Gastkämpfer', gestuetName: 'Gastgestüt', art: 'wyvern' });
   const teilnehmer: TurnierTeilnehmer[] = [
     ...ohneEigen.map((e, i) => rivaleAlsTeilnehmer(seed, v, w, i + 1, e.team as RivaleId)),
-    { setzplatz: 8, name: 'Gastkämpfer', gestuet: 'Gastgestüt', art: gast.art },
+    { setzplatz: 8, name: 'Gastkämpfer', gestuetName: 'Gastgestüt', art: gast.art },
   ];
   let spiele: GespieltesTurnierMatch[] = TURNIER_PAARUNGEN.map((paar, i) =>
     simuliereNpcTurnierMatch(seed, v, w, teilnehmer, 'viertelfinale', i, paar[0], paar[1]),

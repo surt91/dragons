@@ -37,7 +37,7 @@ import {
   type KampfNpc, eigeneKampfaufgabe, eigenerAnsager, gastkaempfer, npcAnsager, kampfBasiswert, kampfattributeVon, kampfwerte, ligaFeld,
 } from './wettbewerb-kampf.ts';
 import { type Ligateam, istGesetztImKampf, ligaMitglieder, ligaPaarungen, spieltagIndex } from './kampfliga-plan.ts';
-import { kampfwertung, rundeErgebnis } from './wettbewerb-einheit.ts';
+import { gestuetVerweis, kampfwertung, rundeErgebnis } from './wettbewerb-einheit.ts';
 import {
   aufgabenSeed, alsLeistung, ergebnisBeiP, pAusErgebnis, pruefePunkte, pruefeRennzeit, rennbezug, rennstrecke, schiessaufgabe, schiessbezug,
 } from './wettbewerb-leistung.ts';
@@ -432,6 +432,11 @@ function teilnehmendeGestuete(v: Veranstaltung): { readonly gestuete: readonly R
   return { gestuete: gast ? GAST_GESTUETE.filter((g) => arten.includes(g.schwerpunkt)) : RIVALEN, gast };
 }
 
+/** Kennung eines Rivalen-Gestüts im Feld; `null` bei Gastgestüten (sie stehen nicht in `RIVALEN`). */
+function rivalenKennung(g: RivaleDef): RivaleId | null {
+  return RIVALEN.find((r) => r === g)?.id ?? null;
+}
+
 /** Mischt eine Liste mit festem Zufall (Fisher-Yates). */
 function gemischt<T>(liste: readonly T[], zufall: Zufall): T[] {
   const x = [...liste];
@@ -610,7 +615,7 @@ function rechneGegnerfeld(seed: number, v: Veranstaltung, w: Stellwerte): Gegner
   const npcs = npcDaten(seed, v, w);
   const ergebnisse = feldErgebnisse(seed, v, npcs, w);
   return zuege.map((z, i) => ({
-    name: z.name, gestuet: z.rivale.name, gast: z.gast, art: z.art, basiswert: npcs[i]!.b, erfahrung: npcs[i]!.erfahrung, bindungsstufe: z.bindung,
+    name: z.name, gestuet: z.rivale.name, rivale: rivalenKennung(z.rivale), gast: z.gast, art: z.art, basiswert: npcs[i]!.b, erfahrung: npcs[i]!.erfahrung, bindungsstufe: z.bindung,
     p: z.p, ...ergebnisse[i]!,
   }));
 }
@@ -664,7 +669,7 @@ function spieltagsplan(seed: number, v: Veranstaltung): { readonly jahr: number;
 export function gegnerImFeld(stand: Spielstand, v: Veranstaltung): Platzierung[] {
   const seed = stand.zufall.seed;
   const feld: Platzierung[] = gegnerfeld(seed, v, stellwerte(stand)).map((g) => ({
-    name: g.name, gestuet: g.gestuet, ergebnis: g.ergebnis, eigen: false, art: g.art, ...(g.gast ? { gast: true } : {}),
+    name: g.name, ...gestuetVerweis(g), ergebnis: g.ergebnis, eigen: false, art: g.art, ...(g.gast ? { gast: true } : {}),
   }));
   const los = kampfgegnerIndex(seed, v);
   if (los === null) return feld;

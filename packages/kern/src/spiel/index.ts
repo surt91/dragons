@@ -10,7 +10,7 @@ export {
 export {
   KORRIDOR, ERGEBNIS_RAUSCHEN, ERGEBNIS_ARCHIV, NENNUNGSLIMIT, SELBST_GEFUEHRT_JE_FESTTAG, TEILNEHMER, ASSISTENZ_P, STRECKENPROFILE, SCHAU,
   RENNEN, LIGEN, LIGA_REIHENFOLGE, FESTTAGE, MEISTERSCHAFT, TROPHAEEN, JAHRESWERTUNG, NPC_ARTWERTE, NPC_FELD,
-  NPC_SCHAU_HALTUNG, NPC_TAGESFORM, AUSSICHT_STUFEN, RIVALEN, RIVALEN_GESTUETE, RIVALE_SCHWERPUNKT, GAST_GESTUETE, BODENLAEUFER,
+  NPC_SCHAU_HALTUNG, NPC_TAGESFORM, AUSSICHT_STUFEN, RIVALEN, RIVALE_SCHWERPUNKT, GAST_GESTUETE, BODENLAEUFER,
   RENNKLASSEN, RENNKLASSE_REIHENFOLGE, NPC_NIVEAU_GRENZEN, DISZIPLIN, DISZIPLIN_NAMEN, ARTIKEL, ZIELBAHNEN, ZIELBAHN_REIHENFOLGE,
   ZIELSCHIESSEN, WERTUNG, FUEHRUNG_WORTE, DRACHE_IM_FELD, type Einheit, type WertungDef, type Zielwerte, type Zielgewichte, type ZielbahnDef, type DisziplinDef, type Genus, type NpcStaerke, type NpcArtwerte, type NpcFeldDef, type Rennwerte, type Renngewichte, type RennklasseDef, type LigaDef, type FesttagDef, type RivaleDef,
   RIVALEN_IDS, type RivaleId, type RivalenGestuetDef, type Kampfattribute,
@@ -44,7 +44,7 @@ export {
 } from './minispiele/fuehrung.ts';
 export {
   rundeErgebnis, besserAls, ordnung, platzUnter, ergebnisText, ergebnisZahl, wertungsName, abstandText, ordnungFuer,
-  gespeichertesErgebnisText, kampfwertung, ehrenplatz,
+  gespeichertesErgebnisText, kampfwertung, ehrenplatz, gestuetVerweis, gestuetsName, rivaleVon,
 } from './wettbewerb-einheit.ts';
 export {
   rennstrecke, schiessaufgabe, rennbezug, schiessbezug, alsLeistung, ergebnisBeiP, pAusErgebnis, pruefeRennzeit, pruefePunkte,
@@ -315,7 +315,7 @@ export {
 } from './daten/rivalen.ts';
 export {
   RIVALEN_MIT_GESICHT, bekannteRivalen, rivaleBegegnet, ersteBegegnung, merkeRivalenBegegnungen, rivalenVorstellung,
-  istRivaleId, rivaleMitGesicht, aushaengeschildImBrief, rivalenGestuet, zuechter, zuechterName, aushaengeschild, aushaengeschildGeneration,
+  istRivaleId, aushaengeschildImBrief, rivalenGestuet, zuechter, zuechterName, aushaengeschild, aushaengeschildGeneration,
   fruehereAushaengeschilder, aushaengeschilderImFeld, aushaengeschildFuer, istAushaengeschild, mitAushaengeschildern, rivalenBilanz, rivalenKarte,
   rivalenUebersicht, rivalenAkten, type RivalenAkten, type Aushaengeschild, type AushaengeschildImJahr, type AushaengeschildImFeld, type Ausgang,
   type RivalenBegegnung, type RivalenBilanz, type RivalenKarte, type RivalenVorstellung,

@@ -15,7 +15,7 @@ import { turnierViertelfinalGegner } from './kampfturnier.ts';
 import { KAMPF_AUSSICHT } from './daten/minispiele.ts';
 import { erzeugePilot } from './minispiele/kampf.ts';
 import { stellwerte } from './stellwerte.ts';
-import { ehrenplatz, ordnung, ordnungFuer, platzUnter } from './wettbewerb-einheit.ts';
+import { ehrenplatz, gestuetsName, ordnung, ordnungFuer, platzUnter, rivaleVon } from './wettbewerb-einheit.ts';
 import { aufgabenSeed, ergebnisBeiP } from './wettbewerb-leistung.ts';
 import { ligaausgangAus } from './wettbewerb-kampf.ts';
 import {
@@ -113,13 +113,15 @@ export function startaussicht(stand: Spielstand, veranstaltungId: string, drache
   let kampfwahl: Parameters<typeof startbedingungen>[7] = { art: 'los', mitTagesform: false };
   if (v.modus === 'turnier') {
     const qf = turnierViertelfinalGegner(stand, v, w, d);
-    const idx = qf.gegner.rivale ? gegner.findIndex((_, i) => anzeigen[i]?.gestuet === qf.gegner.gestuet) : -1;
+    const qfRivale = rivaleVon(qf.gegner);
+    const idx = qfRivale ? gegner.findIndex((_, i) => anzeigen[i]?.rivale === qfRivale) : -1;
     los = idx >= 0 ? idx : null;
-    kampfgegnerAnzeige = (idx >= 0 ? anzeigen[idx] : undefined)
-      ?? { name: qf.gegner.name, gestuet: qf.gegner.gestuet, art: qf.gegner.art, bekannt: null, bekanntText: null, aushaengeschild: null };
-    if (qf.gegner.rivale) {
-      const k = kampfNpcFuerRivale(stand.zufall.seed, v, w, qf.gegner.rivale);
-      kampfwahl = { art: 'npc', npc: k.npc, name: qf.gegner.name, gestuet: qf.gegner.gestuet, artId: k.art, mitTagesform: false };
+    kampfgegnerAnzeige = (idx >= 0 ? anzeigen[idx] : undefined) ?? {
+      name: qf.gegner.name, gestuet: gestuetsName(qf.gegner), rivale: qfRivale, art: qf.gegner.art, bekannt: null, bekanntText: null, aushaengeschild: null,
+    };
+    if (qfRivale) {
+      const k = kampfNpcFuerRivale(stand.zufall.seed, v, w, qfRivale);
+      kampfwahl = { art: 'npc', npc: k.npc, name: qf.gegner.name, gestuet: gestuetsName(qf.gegner), artId: k.art, mitTagesform: false };
     }
   } else {
     los = kampfgegnerIndex(stand.zufall.seed, v);
@@ -304,8 +306,10 @@ export function kampfAushang(stand: Spielstand, v: Veranstaltung): KampfAushang 
       const eigen = offen ? stand.drachen[offen.drachenId] : undefined;
       const qf = turnierViertelfinalGegner(stand, v, w, eigen);
       const anzeigen = gegnerAnzeigen(stand, v, gegnerfeld(stand.zufall.seed, v, w));
-      const erstgegner = anzeigen.find((x) => x.gestuet === qf.gegner.gestuet)
-        ?? { name: qf.gegner.name, gestuet: qf.gegner.gestuet, art: qf.gegner.art, bekannt: null, bekanntText: null, aushaengeschild: null };
+      const qfRivale = rivaleVon(qf.gegner);
+      const erstgegner = anzeigen.find((x) => qfRivale !== null && x.rivale === qfRivale) ?? {
+        name: qf.gegner.name, gestuet: gestuetsName(qf.gegner), rivale: qfRivale, art: qf.gegner.art, bekannt: null, bekanntText: null, aushaengeschild: null,
+      };
       return {
         modus: 'turnier',
         setzplatz: qf.setzplatz,

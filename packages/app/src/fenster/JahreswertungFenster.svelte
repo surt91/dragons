@@ -8,7 +8,7 @@
   Dossier (ADR 0027, ADR 0030; nur bei Rivalen, denen das Gestüt begegnet ist). Dazu die bisherigen Ehrungen.
 -->
 <script lang="ts">
-  import { DISZIPLINEN, DISZIPLIN_NAMEN, JAHRESWERTUNG, LIGEN, eigeneZeile, jahreswertung, kalender, rivaleBegegnet, rivaleMitGesicht, wertungsTitel, type Wertungstabelle } from '@drachen/kern';
+  import { DISZIPLINEN, DISZIPLIN_NAMEN, JAHRESWERTUNG, LIGEN, eigeneZeile, jahreswertung, kalender, rivaleBegegnet, wertungsTitel, zuechter, type Wertungstabelle } from '@drachen/kern';
   import LigaTabelle from '../lib/komponenten/LigaTabelle.svelte';
   import type { InfoSchluessel } from '../lib/katalog.ts';
   import { oberflaeche } from '../lib/oberflaeche.svelte.ts';
@@ -114,7 +114,7 @@
         </thead>
         <tbody>
           {#each tabelle.rangliste as r (r.gestuet)}
-            {@const mitGesicht = rivaleMitGesicht(r.gestuet)}
+            {@const mitGesicht = r.rivale && zuechter(r.rivale) ? r.rivale : null}
             <!-- eine Akte (und damit den Weg ins Dossier) gibt es erst nach der ersten Begegnung -->
             {@const rivale = mitGesicht && rivaleBegegnet(spiel.stand, mitGesicht) ? mitGesicht : null}
             <tr class:eigen={r.eigen}>

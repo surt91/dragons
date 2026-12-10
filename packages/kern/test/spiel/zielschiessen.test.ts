@@ -4,7 +4,8 @@
  */
 import { describe, expect, it } from 'vitest';
 import {
-  DISZIPLINEN, WERTUNG, alsLeistung, pAusErgebnis, schiessstand, zielscheiben, LIGA_REIHENFOLGE, NPC_ARTWERTE, NPC_FELD, RIVALEN_GESTUETE, SPIEL_ARTEN, TECHNIK, TECHNIKEN, ZIELBAHN_REIHENFOLGE,
+  RIVALEN,
+  DISZIPLINEN, WERTUNG, alsLeistung, pAusErgebnis, schiessstand, zielscheiben, LIGA_REIHENFOLGE, NPC_ARTWERTE, NPC_FELD, SPIEL_ARTEN, TECHNIK, TECHNIKEN, ZIELBAHN_REIHENFOLGE,
   ZIELBAHNEN, ZIELSCHIESSEN, type Spielstand, type Veranstaltung, type Zielwerte, basiswert, bereiteStartVor, besterCoach,
   festtageImJahr, gegnerfeld, kalender, pruefeStart, sichtbareInfo, stellePersonalEin, technikInfo,
   veranstaltungFuer, werteStartAus, zielwerteVon, zielGewichte, zielfuehrung, zielschiessAufgabe, zielwert, zielwind, WINDSTILL, zieleAufstellen,
@@ -92,7 +93,7 @@ describe('Zielschießen: Wertung', () => {
           const feld = gegnerfeld(seed, v, OHNE_GRAD);
           expect(feld).toHaveLength(7);
           for (const g of feld) {
-            expect(RIVALEN_GESTUETE).toContain(g.gestuet);
+            expect(RIVALEN.map((r) => r.name)).toContain(g.gestuet);
             expect(g.gast).toBe(false);
             expect(g.art).not.toBe('lindwurm');
             expect(g.korridor).toBeNull();

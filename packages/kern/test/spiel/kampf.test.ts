@@ -268,7 +268,7 @@ describe('Kampf im Wettbewerb', () => {
       expect(e.platz).toBeUndefined();
       expect(e.rangliste).toHaveLength(0);
       expect(e.zweikampf).toBeDefined();
-      expect(e.ligakampf?.gegner.gestuet).toBe(r0.vorbereitung.kampfgegner?.gestuet);
+      expect(e.ligakampf?.gegner.rivale).toBe(r0.vorbereitung.kampfgegner?.rivale);
       const los = kampfgegnerIndex(s.zufall.seed, v)!;
       const gegner = gegnerImFeld(r.stand, v)[los]!;
       expect(gegner.ergebnis).toBe(e.zweikampf!.gegnerErgebnis);

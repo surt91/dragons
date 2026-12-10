@@ -19,7 +19,7 @@ import { BINDUNG, ERFAHRUNG, ZUWENDUNG } from './daten/drachenleben.ts';
 import { PERSONAL_ENTWICKLUNG } from './daten/wirtschaft.ts';
 import {
   ASSISTENZ_P, DISZIPLIN, ERGEBNIS_ARCHIV, KAMPFLIGA, LIGAAUSGANG_NAMEN, LIGEN,
-  NENNUNGSLIMIT, SELBST_GEFUEHRT_JE_FESTTAG, type Wettbewerbsmodus,
+  NENNUNGSLIMIT, type RivaleId, SELBST_GEFUEHRT_JE_FESTTAG, type Wettbewerbsmodus,
 } from './daten/wettbewerb.ts';
 import { type Zufall } from '../zufall.ts';
 import { bindungsZuwachs, bindungsstufe, deckeZufaelligAuf, erfahrungsStufe, erfahrungsZuwachs, mitBindung, mitErfahrung, mitLebensbuch } from './drachenleben.ts';
@@ -35,7 +35,7 @@ import { ABSENDER, schreibeBrief } from './post.ts';
 import { schreibeBindungsmomente } from './bindungsmomente.ts';
 import {
   type Begegnung, type Bindungsstufe, type Brief, type Disziplin, type Drache, type Fuehrung, type Gegner, type Korridor, type Liga,
-  type Personal, type Platzierung, type RivalenErstbegegnung, type SchauNennung, type Spielstand, Spielfehler, type Start, type StartErgebnis, type Stimmung,
+  type GestuetVerweis, type Personal, type Platzierung, type RivalenErstbegegnung, type SchauNennung, type Spielstand, Spielfehler, type Start, type StartErgebnis, type Stimmung,
   type TurnierErgebnis, type TurnierStand,
 } from './typen.ts';
 import {
@@ -45,10 +45,12 @@ import {
 import { type KampfZug, koSiegerAus } from './minispiele/kampf.ts';
 import {
   type AushaengeschildImFeld, aushaengeschildFuer, aushaengeschilderImFeld, istAushaengeschild, merkeRivalenBegegnungen, mitAushaengeschildern,
-  rivaleMitGesicht,
+  zuechter,
 } from './rivalen.ts';
 import { stellwerte } from './stellwerte.ts';
-import { ehrenplatz, ergebnisText, gespeichertesErgebnisText, ordnung, ordnungFuer, platzUnter } from './wettbewerb-einheit.ts';
+import {
+  ehrenplatz, ergebnisText, gespeichertesErgebnisText, gestuetVerweis, gestuetsName, ordnung, ordnungFuer, platzUnter, rivaleVon,
+} from './wettbewerb-einheit.ts';
 import { ligaausgangAus } from './wettbewerb-kampf.ts';
 import { ligaGegner } from './kampfliga.ts';
 import { alsLeistung, ergebnisBeiP } from './wettbewerb-leistung.ts';
@@ -93,7 +95,10 @@ export function personalFuer(stand: Spielstand, disziplin: Disziplin): PersonalF
 export interface GegnerAnzeige {
   /** Name des Starters; ist er das Aushängeschild eines Rivalen, dessen Name. */
   readonly name: string;
+  /** Name des Gestüts (aus dem Katalog). */
   readonly gestuet: string;
+  /** Kennung des Rivalen-Gestüts; `null` bei Gastgestüten. */
+  readonly rivale: RivaleId | null;
   readonly art: ArtId;
   /** Aushängeschild eines Rivalen mit Züchter (ADR 0027), sonst `null`. */
   readonly aushaengeschild: AushaengeschildImFeld | null;
@@ -103,12 +108,13 @@ export interface GegnerAnzeige {
   readonly bekanntText: string | null;
 }
 
-export function begegnungsSchluessel(gestuet: string, liga: Liga, disziplin: Disziplin): string {
-  return `${liga}|${disziplin}|${gestuet}`;
+/** Schlüssel einer Begegnung: Liga, Disziplin und das Gestüt (ein Rivale mit seiner Kennung, ein Gastgestüt beim Namen). */
+export function begegnungsSchluessel(gestuet: GestuetVerweis, liga: Liga, disziplin: Disziplin): string {
+  return `${liga}|${disziplin}|${rivaleVon(gestuet) ?? gestuetsName(gestuet)}`;
 }
 
-/** Letzte bekannte Begegnung mit einem Rivalen-Gestüt in einer Liga und Disziplin. */
-export function letzteBegegnung(stand: Spielstand, gestuet: string, liga: Liga, disziplin: Disziplin): Begegnung | null {
+/** Letzte bekannte Begegnung mit einem fremden Gestüt in einer Liga und Disziplin. */
+export function letzteBegegnung(stand: Spielstand, gestuet: GestuetVerweis, liga: Liga, disziplin: Disziplin): Begegnung | null {
   return stand.wettbewerb.begegnungen[begegnungsSchluessel(gestuet, liga, disziplin)] ?? null;
 }
 
@@ -118,17 +124,17 @@ export function letzteBegegnung(stand: Spielstand, gestuet: string, liga: Liga, 
  */
 export function begegnungsText(b: Begegnung, seed: number): string {
   const k = kalender(b.woche);
-  const name = aushaengeschildFuer(seed, b.veranstaltungId, { gestuet: b.gestuet, art: b.art, eigen: false })?.imJahr.schild.name ?? b.drache;
+  const name = aushaengeschildFuer(seed, b.veranstaltungId, b)?.imJahr.schild.name ?? b.drache;
   return `${JAHRESZEIT_NAMEN[k.jahreszeit]}, Jahr ${k.jahr}: ${name} auf Platz ${b.platz} von ${b.teilnehmer} mit ${gespeichertesErgebnisText(b, b.ergebnis)}, wir auf Platz ${b.unserPlatz}`;
 }
 
 export function gegnerAnzeigen(stand: Spielstand, v: Veranstaltung, gegner: readonly Gegner[]): GegnerAnzeige[] {
   const schilder = aushaengeschilderImFeld(stand.zufall.seed, v);
   return gegner.map((g) => {
-    const bekannt = letzteBegegnung(stand, g.gestuet, v.liga, v.disziplin);
+    const bekannt = letzteBegegnung(stand, gestuetVerweis(g), v.liga, v.disziplin);
     const schild = schilder.find((a) => istAushaengeschild(a, g)) ?? null;
     return {
-      name: schild ? schild.imJahr.schild.name : g.name, gestuet: g.gestuet, art: g.art, aushaengeschild: schild, bekannt,
+      name: schild ? schild.imJahr.schild.name : g.name, gestuet: g.gestuet, rivale: g.rivale, art: g.art, aushaengeschild: schild, bekannt,
       bekanntText: bekannt ? begegnungsText(bekannt, stand.zufall.seed) : null,
     };
   });
@@ -393,10 +399,10 @@ function gegnerSicht(stand: Spielstand, v: Veranstaltung, turnier?: TurnierStand
   if (turnier) {
     const aktiv = aktuellesTurnierMatch(turnier);
     const teil = aktiv ? turnier.teilnehmer[aktiv.gegnerIdx] : undefined;
-    const gefunden = teil ? gegner.find((x) => x.gestuet === teil.gestuet) : undefined;
+    const gefunden = teil ? gegner.find((x) => x.gestuet === gestuetsName(teil)) : undefined;
     return {
       gegner,
-      kampfgegner: gefunden ?? (teil ? { name: teil.name, gestuet: teil.gestuet, art: teil.art, bekannt: null, bekanntText: null, aushaengeschild: null } : null),
+      kampfgegner: gefunden ?? (teil ? { name: teil.name, gestuet: gestuetsName(teil), rivale: rivaleVon(teil), art: teil.art, bekannt: null, bekanntText: null, aushaengeschild: null } : null),
     };
   }
   const los = kampfgegnerIndex(stand.zufall.seed, v);
@@ -482,7 +488,7 @@ export function feldVor(stand: Spielstand, v: Veranstaltung): Platzierung[] {
     ...gegnerImFeld(stand, v),
     ...stand.wettbewerb.ergebnisse.filter((e) => e.veranstaltungId === v.id).map((e) => {
       const x = stand.drachen[e.drachenId];
-      return { name: x?.name ?? e.drachenId, gestuet: stand.gestuet.name, ergebnis: e.ergebnis, eigen: true, drachenId: e.drachenId, ...(x && art(x) ? { art: art(x) } : {}) };
+      return { name: x?.name ?? e.drachenId, gestuetName: stand.gestuet.name, ergebnis: e.ergebnis, eigen: true, drachenId: e.drachenId, ...(x && art(x) ? { art: art(x) } : {}) };
     }),
   ].sort(ordnung(v.disziplin));
 }
@@ -749,14 +755,14 @@ export function rivalenKandidaten(
     for (const m of ergebnis.turnier.spiele) {
       if (m.sieger === undefined || (m.teilnehmer[0] !== eigenIdx && m.teilnehmer[1] !== eigenIdx)) continue;
       const g = ergebnis.turnier.teilnehmer[m.teilnehmer[0] === eigenIdx ? m.teilnehmer[1] : m.teilnehmer[0]]!;
-      const rivale = g.rivale && rivaleMitGesicht(g.gestuet);
-      if (rivale) liste.push({ rivale, anlass: 'zweikampf', woche, veranstaltungId: v.id, drache: g.name, unser: drache.rufname });
+      const rivale = rivaleVon(g);
+      if (rivale && zuechter(rivale)) liste.push({ rivale, anlass: 'zweikampf', woche, veranstaltungId: v.id, drache: g.name, unser: drache.rufname });
     }
     return liste;
   }
   if (ergebnis.ligakampf) {
-    const g = rivaleMitGesicht(ergebnis.ligakampf.gegner.gestuet);
-    return g ? [{ rivale: g, anlass: 'zweikampf', woche, veranstaltungId: v.id, drache: ergebnis.ligakampf.gegner.name, unser: drache.rufname }] : [];
+    const g = ergebnis.ligakampf.gegner.rivale;
+    return zuechter(g) ? [{ rivale: g, anlass: 'zweikampf', woche, veranstaltungId: v.id, drache: ergebnis.ligakampf.gegner.name, unser: drache.rufname }] : [];
   }
   const platz = ehrenplatz(ergebnis);
   if (platz === null || platz > ERGEBNIS_ARCHIV.podest) return [];
@@ -767,8 +773,8 @@ export function rivalenKandidaten(
     if (x.eigen) continue;
     const seinPlatz = x.platz ?? 1 + ergebnis.rangliste.filter((y) => vor(y, x) < 0).length;
     if (seinPlatz > ERGEBNIS_ARCHIV.podest) continue;
-    const g = rivaleMitGesicht(x.gestuet);
-    if (!g) continue;
+    const g = rivaleVon(x);
+    if (!g || !zuechter(g)) continue;
     const schild = schilder.find((a) => istAushaengeschild(a, x));
     liste.push({
       rivale: g, anlass: 'podest', woche, veranstaltungId: v.id,
@@ -812,7 +818,7 @@ function feldWertung(s: Spielstand, v: Veranstaltung, d: Drache, wert: number, m
   const andere = feldVor(s, v);
   const feld: Platzierung[] = [
     ...andere,
-    { name: d.name, gestuet: s.gestuet.name, ergebnis: wert, eigen: true, drachenId: d.id, ...(art(d) ? { art: art(d) } : {}) },
+    { name: d.name, gestuetName: s.gestuet.name, ergebnis: wert, eigen: true, drachenId: d.id, ...(art(d) ? { art: art(d) } : {}) },
   ].sort(ordnung(v.disziplin));
   const platz = platzUnter(v.disziplin, wert, andere.map((x) => x.ergebnis));
   const platzMittel = platzUnter(v.disziplin, mittel, andere.map((x) => x.ergebnis));
@@ -858,7 +864,7 @@ function ligaWertung(s: Spielstand, v: Veranstaltung, aus: ReturnType<typeof sta
   if (!aus.gegner) throw new Spielfehler('keinKampf', `${v.id} hat keinen Gegner.`);
   const ausgang = ligaausgangAus(aus.gegner.baender);
   const g = ligaGegner(s.zufall.seed, v);
-  const gegner = { rivale: g.rivale, name: g.name, gestuet: g.gestuet, art: g.art, aushaengeschild: g.aushaengeschild !== null };
+  const gegner = { rivale: g.rivale, name: g.name, art: g.art, aushaengeschild: g.aushaengeschild !== null };
   return {
     felder: {
       teilnehmer: 2, rangliste: [], rufAenderung: 0,
@@ -881,8 +887,8 @@ function merkeBegegnungen(
   const unserPlatz = Math.min(...feld.filter((x) => x.eigen).map(platzVon));
   for (const x of feld) {
     if (x.eigen || !x.art) continue;
-    neu[begegnungsSchluessel(x.gestuet, v.liga, v.disziplin)] = {
-      gestuet: x.gestuet, liga: v.liga, disziplin: v.disziplin, woche, veranstaltungId: v.id, veranstaltung: v.name,
+    neu[begegnungsSchluessel(x, v.liga, v.disziplin)] = {
+      ...('rivale' in x ? { rivale: x.rivale } : { gestuetName: x.gestuetName }), liga: v.liga, disziplin: v.disziplin, woche, veranstaltungId: v.id, veranstaltung: v.name,
       drache: x.name, art: x.art, platz: platzVon(x), teilnehmer: feld.length, ergebnis: x.ergebnis, unserPlatz,
     };
   }
@@ -893,16 +899,22 @@ function merkeBegegnungen(
 
 /**
  * Gekürzte Rangliste: Podest und eigene Drachen mit ihrem Platz; unverändert, wenn nichts wegfiele. `wertung` sagt,
- * wie sortiert ist (Einheit der Disziplin).
+ * wie sortiert ist (Einheit der Disziplin). Die Starter der Rivalen, die wegfallen, behalten ihren Platz in
+ * `archivierteRivalen` (für die Bilanz).
  */
 export function archivierteRangliste(
   rangliste: readonly Platzierung[], wertung: { readonly disziplin: Disziplin } = { disziplin: 'schau' },
-): readonly Platzierung[] {
+): Pick<StartErgebnis, 'rangliste' | 'archivierteRivalen'> {
   // Der Platz in der vollständigen Liste; Gleichstand teilt sich den Platz wie in `ranglistenZeilen`.
   const vor = ordnungFuer(wertung);
-  const bleibt = rangliste.map((x) => ({ ...x, platz: x.platz ?? 1 + rangliste.filter((y) => vor(y, x) < 0).length }))
-    .filter((x, i) => i < ERGEBNIS_ARCHIV.podest || x.eigen);
-  return bleibt.length < rangliste.length ? bleibt : rangliste;
+  const mitPlatz = rangliste.map((x) => ({ ...x, platz: x.platz ?? 1 + rangliste.filter((y) => vor(y, x) < 0).length }));
+  const bleibt = mitPlatz.filter((x, i) => i < ERGEBNIS_ARCHIV.podest || x.eigen);
+  if (bleibt.length === rangliste.length) return { rangliste };
+  const archivierteRivalen = mitPlatz.flatMap((x) => {
+    const rivale = bleibt.includes(x) || x.eigen ? null : rivaleVon(x);
+    return rivale ? [{ rivale, name: x.name, ...(x.art ? { art: x.art } : {}), platz: x.platz }] : [];
+  });
+  return { rangliste: bleibt, ...(archivierteRivalen.length > 0 ? { archivierteRivalen } : {}) };
 }
 
 /**
@@ -913,10 +925,10 @@ export function archiviereErgebnisse(ergebnisse: readonly StartErgebnis[], woche
   let geaendert = false;
   const neu = ergebnisse.map((e) => {
     if (woche - e.woche < ERGEBNIS_ARCHIV.nachWochen || !Array.isArray(e.rangliste)) return e;
-    const rangliste = archivierteRangliste(e.rangliste, e);
-    if (rangliste === e.rangliste) return e;
+    const archiv = archivierteRangliste(e.rangliste, e);
+    if (archiv.rangliste === e.rangliste) return e;
     geaendert = true;
-    return { ...e, rangliste };
+    return { ...e, ...archiv };
   });
   return geaendert ? neu : ergebnisse;
 }

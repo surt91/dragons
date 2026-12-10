@@ -11,22 +11,27 @@
  * (`gegnerfeld`), die eigenen stehen in `stand.wettbewerb.ergebnisse`. Gewertet sind Festtage vergangener Wochen und im
  * laufenden Festtag jede Veranstaltung, deren eigener Start schon ausgetragen ist (`veranstaltungGewertet`).
  */
-import { ARTIKEL, DISZIPLIN, DISZIPLIN_NAMEN, JAHRESWERTUNG, LIGA_REIHENFOLGE, LIGEN, RIVALEN_GESTUETE, WETTBEWERBSMODUS } from './daten/wettbewerb.ts';
+import {
+  ARTIKEL, DISZIPLIN, DISZIPLIN_NAMEN, JAHRESWERTUNG, LIGA_REIHENFOLGE, LIGEN, RIVALEN, type RivaleId, WETTBEWERBSMODUS,
+} from './daten/wettbewerb.ts';
 import { type Veranstaltung, festtageImJahr, ligaImDativ } from './festtage.ts';
 import { absoluteWoche, kalender, mitDrache } from './grundlagen.ts';
 import { ABSENDER, AMTLICHER_GRUSS, briefschluss, schreibeBrief } from './post.ts';
 import { type Disziplin, DISZIPLINEN, type Ehrung, type Ereignis, type Liga, type Platzierung, type Spielstand } from './typen.ts';
 import { gegnerfeld } from './wettbewerb-wertung.ts';
 import { stellwerte } from './stellwerte.ts';
-import { ordnung, platzUnter } from './wettbewerb-einheit.ts';
+import { gestuetVerweis, ordnung, platzUnter, rivaleVon } from './wettbewerb-einheit.ts';
 import { ligaRuf, mitChampiontitel, rufDeckelFolge } from './wettbewerb.ts';
 import { type Ligatabelle, ligatabelle, stammkaempfer } from './kampfliga.ts';
 import { wertetAlsLiga } from './kampfliga-plan.ts';
 import { ehrenplatz, veranstaltungGewertet } from './wettbewerb-einheit.ts';
 
 export interface GestuetPunkte {
+  /** Name zur Anzeige (bei Rivalen aus dem Katalog). */
   readonly gestuet: string;
   readonly eigen: boolean;
+  /** Kennung des Rivalen-Gestüts; `null` beim eigenen Gestüt. */
+  readonly rivale: RivaleId | null;
   readonly punkte: number;
   /** Anzahl der Plätze 1, 2, 3 und 4. */
   readonly plaetze: readonly number[];
@@ -57,9 +62,9 @@ export interface Jahreswertung {
  */
 export function wertungsRangliste(stand: Spielstand, v: Veranstaltung): Platzierung[] {
   return [
-    ...gegnerfeld(stand.zufall.seed, v, stellwerte(stand)).map((g) => ({ name: g.name, gestuet: g.gestuet, ergebnis: g.ergebnis, eigen: false, art: g.art, ...(g.gast ? { gast: true } : {}) })),
+    ...gegnerfeld(stand.zufall.seed, v, stellwerte(stand)).map((g) => ({ name: g.name, ...gestuetVerweis(g), ergebnis: g.ergebnis, eigen: false, art: g.art, ...(g.gast ? { gast: true } : {}) })),
     ...stand.wettbewerb.ergebnisse.filter((e) => e.veranstaltungId === v.id).map((e) => ({
-      name: stand.drachen[e.drachenId]?.name ?? e.drachenId, gestuet: stand.gestuet.name, ergebnis: e.ergebnis, eigen: true, drachenId: e.drachenId,
+      name: stand.drachen[e.drachenId]?.name ?? e.drachenId, gestuetName: stand.gestuet.name, ergebnis: e.ergebnis, eigen: true, drachenId: e.drachenId,
     })),
   ].sort(ordnung(v.disziplin));
 }
@@ -71,7 +76,8 @@ export function jahreswertung(stand: Spielstand, jahr: number = kalender(stand.w
   // laufende mit den eigenen ausgetragenen Starts.
   const gewertet = tage.filter((f) => f.veranstaltungen.some((v) => veranstaltungGewertet(stand, v)));
   const konten = new Map<string, { punkte: number; plaetze: number[] }>();
-  const konto = (liga: Liga, disziplin: Disziplin, gestuet: string) => {
+  // Konten je Liga, Disziplin und Gestüt (das eigene oder ein Rivale; Gastgestüte stehen nicht in der Wertung).
+  const konto = (liga: Liga, disziplin: Disziplin, gestuet: RivaleId | 'eigen') => {
     const k = `${liga}|${disziplin}|${gestuet}`;
     let x = konten.get(k);
     if (!x) konten.set(k, (x = { punkte: 0, plaetze: JAHRESWERTUNG.punkte.map(() => 0) }));
@@ -79,7 +85,7 @@ export function jahreswertung(stand: Spielstand, jahr: number = kalender(stand.w
   };
   for (const f of gewertet) {
     // Bester Platz je Gestüt, Liga und Disziplin an diesem Festtag (mehrere Klassen zählen einmal).
-    const beste = new Map<string, number>();
+    const beste = new Map<string, { readonly liga: Liga; readonly disziplin: Disziplin; readonly gestuet: RivaleId | 'eigen'; platz: number }>();
     for (const v of f.veranstaltungen) {
       if (!veranstaltungGewertet(stand, v)) continue;
       // Die Kampfliga zählt in ihrer eigenen Tabelle (`ligatabelle`), das Kampfturnier gar nicht in der Jahreswertung.
@@ -88,19 +94,24 @@ export function jahreswertung(stand: Spielstand, jahr: number = kalender(stand.w
       const liste = wertungsRangliste(stand, v);
       for (const x of liste) {
         const i = platzUnter(v.disziplin, x.ergebnis, liste.filter((y) => y !== x).map((y) => y.ergebnis)) - 1;
-        if (i >= JAHRESWERTUNG.punkte.length) continue;
-        const k = `${v.liga}|${v.disziplin}|${x.gestuet}`;
-        beste.set(k, Math.min(beste.get(k) ?? Infinity, i));
+        const gestuet = x.eigen ? 'eigen' : rivaleVon(x);
+        if (i >= JAHRESWERTUNG.punkte.length || gestuet === null) continue;
+        const k = `${v.liga}|${v.disziplin}|${gestuet}`;
+        const da = beste.get(k);
+        if (da) da.platz = Math.min(da.platz, i);
+        else beste.set(k, { liga: v.liga, disziplin: v.disziplin, gestuet, platz: i });
       }
     }
-    for (const [k, i] of beste) {
-      const [liga, disziplin, gestuet] = k.split('|') as [Liga, Disziplin, string];
+    for (const { liga, disziplin, gestuet, platz } of beste.values()) {
       const x = konto(liga, disziplin, gestuet);
-      x.punkte += JAHRESWERTUNG.punkte[i]!;
-      x.plaetze[i]!++;
+      x.punkte += JAHRESWERTUNG.punkte[platz]!;
+      x.plaetze[platz]!++;
     }
   }
-  const gestuete = [stand.gestuet.name, ...RIVALEN_GESTUETE.filter((g) => g !== stand.gestuet.name)];
+  const gestuete = [
+    { schluessel: 'eigen' as const, gestuet: stand.gestuet.name, rivale: null },
+    ...RIVALEN.map((r) => ({ schluessel: r.id, gestuet: r.name, rivale: r.id })),
+  ];
   const tabellen: Wertungstabelle[] = [];
   for (const liga of LIGA_REIHENFOLGE) {
     for (const disziplin of DISZIPLINEN) {
@@ -108,15 +119,15 @@ export function jahreswertung(stand: Spielstand, jahr: number = kalender(stand.w
       switch (modus) {
         case 'feld': {
           const zeilen = gestuete.map((g) => {
-            const k = konto(liga, disziplin, g);
-            return { gestuet: g, eigen: g === stand.gestuet.name, punkte: k.punkte, plaetze: k.plaetze };
+            const k = konto(liga, disziplin, g.schluessel);
+            return { gestuet: g.gestuet, eigen: g.rivale === null, rivale: g.rivale, punkte: k.punkte, plaetze: k.plaetze };
           }).sort((a, b) => b.punkte - a.punkte || vergleichePlaetze(a.plaetze, b.plaetze) || a.gestuet.localeCompare(b.gestuet, 'de'));
           tabellen.push({ modus, liga, disziplin, rangliste: zeilen.map((z, i) => ({ ...z, rang: i + 1 })) });
           break;
         }
         case 'liga': {
           const tabelle = ligatabelle(stand, liga, jahr);
-          const rangliste = tabelle.zeilen.map((z) => ({ gestuet: z.gestuet, eigen: z.eigen, punkte: z.punkte, plaetze: [], rang: z.rang }));
+          const rangliste = tabelle.zeilen.map((z) => ({ gestuet: z.gestuet, eigen: z.eigen, rivale: z.team === 'eigen' ? null : z.team, punkte: z.punkte, plaetze: [], rang: z.rang }));
           tabellen.push({ modus, liga, disziplin, rangliste, tabelle });
           break;
         }

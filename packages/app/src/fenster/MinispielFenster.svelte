@@ -9,7 +9,7 @@
   import { untrack } from 'svelte';
   import {
     ARTEN, ATTRIBUTE, type AttributId, REFERENZ_AUSSEHEN, type Startvorbereitung, TURNIERRUNDE,
-    aushaengeschilderImFeld, rennart, startvorbereitung,
+    aushaengeschilderImFeld, gestuetsName, rennart, startvorbereitung,
   } from '@drachen/kern';
   import Fenster from './Fenster.svelte';
   import Info from '../lib/komponenten/Info.svelte';
@@ -75,7 +75,7 @@
         const schilder = a.gegnerFeld ? aushaengeschilderImFeld(spiel.stand.zufall.seed, v.veranstaltung) : [];
         const schauGegner = a.gegnerFeld?.map((g) => {
           const schild = schilder.find((s) => s.gestuet === g.gestuet);
-          const platz = v.feld.find((f) => f.gestuet === g.gestuet);
+          const platz = v.feld.find((f) => gestuetsName(f) === g.gestuet);
           return {
             ...g,
             name: platz?.name ?? g.name,
@@ -93,7 +93,7 @@
         const schilder = a.gegnerFeld ? aushaengeschilderImFeld(spiel.stand.zufall.seed, v.veranstaltung) : [];
         const gegnerFeld = a.gegnerFeld?.map((g) => {
           const schild = schilder.find((s) => s.gestuet === g.gestuet);
-          const platz = v.feld.find((f) => f.gestuet === g.gestuet);
+          const platz = v.feld.find((f) => gestuetsName(f) === g.gestuet);
           return {
             ...g,
             name: platz?.name ?? g.name,
@@ -106,7 +106,7 @@
         const schilder = a.gegnerFeld ? aushaengeschilderImFeld(spiel.stand.zufall.seed, v.veranstaltung) : [];
         const schiessGegner = a.gegnerFeld?.map((g) => {
           const schild = schilder.find((s) => s.gestuet === g.gestuet);
-          const platz = v.feld.find((f) => f.gestuet === g.gestuet);
+          const platz = v.feld.find((f) => gestuetsName(f) === g.gestuet);
           return {
             ...g,
             name: platz?.name ?? g.name,

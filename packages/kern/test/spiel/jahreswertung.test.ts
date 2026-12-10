@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import {
-  DISZIPLINEN, JAHRESWERTUNG, KAMPFLIGA, RIVALEN_GESTUETE, type Spielstand, type StartErgebnis, beendeWoche, bereiteStartVor, festtageImJahr,
+  gestuetsName,
+  RIVALEN,
+  DISZIPLINEN, JAHRESWERTUNG, KAMPFLIGA, type Spielstand, type StartErgebnis, beendeWoche, bereiteStartVor, festtageImJahr,
   jahreswertung, setzeGenotyp, werteStartAus, wertungsRangliste, wertungsTitel,
 } from '../../src/index.ts';
 import { fuegeTierHinzu, leeresGestuet } from './hilfen.ts';
@@ -32,7 +34,7 @@ describe('Jahreswertung der Gestüte (ADR 0013)', () => {
         continue;
       }
       expect(t.rangliste).toHaveLength(9);
-      expect(t.rangliste.map((x) => x.gestuet).sort()).toEqual([s.gestuet.name, ...RIVALEN_GESTUETE].sort());
+      expect(t.rangliste.map((x) => x.gestuet).sort()).toEqual([s.gestuet.name, ...RIVALEN.map((r) => r.name)].sort());
       // Je Festtag zählt je Gestüt nur sein bester Platz. Die Klassen nur seltener Arten (Artklasse Lindwurm)
       // bestreiten Gastgestüte, die nicht mitzählen (ADR 0017): Zielschießen 8 Veranstaltungen, Schau aus den
       // Artklassen der drei verbreiteten Arten. Im Bodenrennen laufen Rivalen und Lindwurm-Gäste gemischt (ADR 0044):
@@ -75,7 +77,7 @@ describe('Jahreswertung der Gestüte (ADR 0013)', () => {
     const a = bereiteStartVor(s, v.id, d.id);
     const e = werteStartAus(a.stand, a.vorbereitung.start.id, 1);
     expect(e.ergebnis.platz).toBe(1);
-    expect(wertungsRangliste(e.stand, v).map((x) => [x.gestuet, x.ergebnis])).toEqual(e.ergebnis.rangliste.map((x) => [x.gestuet, x.ergebnis]));
+    expect(wertungsRangliste(e.stand, v).map((x) => [gestuetsName(x), x.ergebnis])).toEqual(e.ergebnis.rangliste.map((x) => [gestuetsName(x), x.ergebnis]));
     const w = jahreswertung({ ...e.stand, woche: 2 });
     const eigen = w.tabellen.find((t) => t.liga === 'dorf' && t.disziplin === 'rennen')!.rangliste.find((x) => x.eigen)!;
     expect(eigen).toMatchObject({ punkte: 5, plaetze: [1, 0, 0, 0], rang: 1 });

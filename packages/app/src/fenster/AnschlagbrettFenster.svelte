@@ -13,8 +13,8 @@
     LIGEN, type Liga, NENNUNGSLIMIT, type Startaussicht, type Veranstaltung, type Wertungstabelle, anschlagbrett,
     artBezeichnung, bereiteStartVor, besterCoach, eigeneDrachen, eigeneZeile, festtagVorschau, jahreswertung, kalender,
     ergebnisText, istUnterwegs, offeneSelbstStarts, pruefeFuehrung, rennGewichte, rennformatVon, schauformatVon, schiessformatVon, setzeFuehrung,
-    startaussicht, zielGewichte, aushaengeschilderImFeld, schonungsGrund, rivaleMitGesicht, zuechter, zuechterName,
-    belegtNennung, startAusgangText,
+    startaussicht, zielGewichte, aushaengeschilderImFeld, schonungsGrund, zuechter, zuechterName,
+    belegtNennung, startAusgangText, type RivaleId,
   } from '@drachen/kern';
   import KampfligaTeil from './KampfligaTeil.svelte';
   import AushaengeschildMarke from '../lib/komponenten/AushaengeschildMarke.svelte';
@@ -164,9 +164,8 @@
   }
 
   const ligaZu = (l: Liga): boolean => s.gestuet.ruf < LIGEN[l].rufMindestens;
-  function zuechterVon(gestuet: string): string | null {
-    const id = rivaleMitGesicht(gestuet);
-    const z = id ? zuechter(id) : null;
+  function zuechterVon(rivale: RivaleId | null): string | null {
+    const z = rivale ? zuechter(rivale) : null;
     return z ? zuechterName(z) : null;
   }
   const dracheVon = (id: string) => s.drachen[id];
@@ -258,7 +257,7 @@
                     <span>Gegner laut Spielplan<Info von="spielplan" />:</span>
                     {#if k.gegner.aushaengeschild}<AushaengeschildMarke rivale={k.gegner.aushaengeschild.rivale} imJahr={k.gegner.aushaengeschild.imJahr} kopf={28} zuechter />{:else}<strong>{k.gegner.name}</strong>{/if}
                     <span class="leise">{ARTEN[k.gegner.art].name} · {k.gegner.gestuet}</span>
-                    {#if !k.gegner.aushaengeschild && zuechterVon(k.gegner.gestuet)}<span class="leise" data-zuechter>Züchter: {zuechterVon(k.gegner.gestuet)}</span>{/if}
+                    {#if !k.gegner.aushaengeschild && zuechterVon(k.gegner.rivale)}<span class="leise" data-zuechter>Züchter: {zuechterVon(k.gegner.rivale)}</span>{/if}
                   </p>
                 {/if}
               {:else if k.modus === 'turnier'}
@@ -268,7 +267,7 @@
                   <span data-setzplatz={k.setzplatz}>Setzplatz {k.setzplatz} · Viertelfinale gegen</span>
                   {#if k.erstgegner.aushaengeschild}<AushaengeschildMarke rivale={k.erstgegner.aushaengeschild.rivale} imJahr={k.erstgegner.aushaengeschild.imJahr} kopf={28} zuechter />{:else}<strong>{k.erstgegner.name}</strong>{/if}
                   <span class="leise">{ARTEN[k.erstgegner.art].name} · {k.erstgegner.gestuet}</span>
-                  {#if !k.erstgegner.aushaengeschild && zuechterVon(k.erstgegner.gestuet)}<span class="leise" data-zuechter>Züchter: {zuechterVon(k.erstgegner.gestuet)}</span>{/if}
+                  {#if !k.erstgegner.aushaengeschild && zuechterVon(k.erstgegner.rivale)}<span class="leise" data-zuechter>Züchter: {zuechterVon(k.erstgegner.rivale)}</span>{/if}
                 </p>
               {/if}
             {:else}

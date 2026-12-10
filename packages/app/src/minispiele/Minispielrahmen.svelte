@@ -131,7 +131,7 @@
   const rangliste = $derived.by(() => {
     const wert = ergebnis?.ergebnis;
     if (wert === null || wert === undefined || feld.length === 0 || disziplin === null) return null;
-    const alle = [...feld, { name: drache, gestuet, ergebnis: wert, eigen: true }].sort(ordnung(disziplin));
+    const alle = [...feld, { name: drache, gestuetName: gestuet, ergebnis: wert, eigen: true }].sort(ordnung(disziplin));
     return { platz: platzUnter(disziplin, wert, feld.map((x) => x.ergebnis)), zeilen: ranglistenZeilen({ rangliste: alle, teilnehmer: alle.length, disziplin }).zeilen };
   });
 </script>

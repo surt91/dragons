@@ -4,11 +4,13 @@
  */
 import { describe, expect, it } from 'vitest';
 import {
+  archiviereErgebnisse,
+  gestuetVerweis,
   AUSHAENGESCHILD, BEGEGNUNGS_ANLAESSE, LAUFBAHN, LIGA_REIHENFOLGE, POST_MAX, RIVALEN, RIVALEN_ANLASS, RIVALEN_BRIEFE, RIVALEN_IDS,
-  RIVALEN_MIT_GESICHT, RIVALEN_POST, RIVALEN_VORSTELLUNG, type Brief, type Spielstand, type StartErgebnis, ZUECHTER, aushaengeschild, aushaengeschildFuer,
+  RIVALEN_MIT_GESICHT, RIVALEN_POST, RIVALEN_VORSTELLUNG, type Brief, type RivaleDef, type RivaleId, type Spielstand, type StartErgebnis, ZUECHTER, aushaengeschild, aushaengeschildFuer,
   aushaengeschildGeneration, aushaengeschilderImFeld, bereiteStartVor, bestaetigeZuwendung, deckkatalog, eigeneDrachen, ersteBegegnung,
   feldBesetzung, festtagInWoche, festtageImJahr, fruehereAushaengeschilder, gegnerfeld, kalender, merkeRivalenBegegnungen,
-  mitAushaengeschildern, naechsteWoche, neuesSpiel, pruefeStart, pruefeVerpaarung, rivaleBegegnet, rivaleMitGesicht, rivalenBilanz,
+  mitAushaengeschildern, naechsteWoche, neuesSpiel, pruefeStart, pruefeVerpaarung, rivaleBegegnet, rivalenBilanz,
   rivalenKarte, rivalenPost, rivalenUebersicht, rivalenVorstellung, stallDrachen, verpaareDrachen, weiter, werteStartAus, ausdruecken,
 } from '../../src/index.ts';
 import { fuelleText } from '../../src/spiel/grundlagen.ts';
@@ -18,6 +20,11 @@ import { spiele } from '../../werkzeuge/spieler.ts';
 import { OHNE_GRAD } from './hilfen.ts';
 
 const SEEDS = [1, 2, 3, 7, 42];
+
+/** Kennung eines Rivalen-Gestüts im Feld (`null` bei Gastgestüten). */
+const kennung = (def: RivaleDef): RivaleId | null => RIVALEN.find((r) => r === def)?.id ?? null;
+/** Die Kennung, wenn der Rivale einen Züchter hat, sonst `null`. */
+const mitGesicht = (id: RivaleId | null | undefined): RivaleId | null => (id && ZUECHTER[id] ? id : null);
 const JAHRE = 24;
 
 describe('Züchter und Tabellen', () => {
@@ -183,7 +190,7 @@ describe('Im Gegnerfeld: Name und Aussehen, kein anderes Ergebnis', () => {
     for (const seed of SEEDS) {
       for (const f of festtageImJahr(2)) {
         for (const v of f.veranstaltungen) {
-          const feld = gegnerfeld(seed, v, OHNE_GRAD).map((g) => ({ name: g.name, gestuet: g.gestuet, ergebnis: g.ergebnis, eigen: false, art: g.art }));
+          const feld = gegnerfeld(seed, v, OHNE_GRAD).map((g) => ({ name: g.name, ...gestuetVerweis(g), ergebnis: g.ergebnis, eigen: false, art: g.art }));
           const angezeigt = mitAushaengeschildern(seed, v, feld);
           expect(angezeigt.map(({ name: _, ...rest }) => rest)).toEqual(feld.map(({ name: _, ...rest }) => rest));
           angezeigt.forEach((p, i) => {
@@ -213,17 +220,23 @@ describe('Bilanz und Briefe im Spiel', () => {
     return laeufe;
   };
 
-  it('Bilanz: Begegnungen = Siege + Niederlagen + Gleichstände + offene, neueste zuerst, nur aus Ergebnissen', () => {
+  it('Bilanz: Begegnungen = Siege + Niederlagen + Gleichstände, neueste zuerst, nur aus Ergebnissen; Archivieren ändert sie nicht', () => {
     for (const { stand } of lauf()) {
       let summe = 0;
+      const archiviert: Spielstand = {
+        ...stand, wettbewerb: { ...stand.wettbewerb, ergebnisse: archiviereErgebnisse(stand.wettbewerb.ergebnisse, stand.woche + 1000) },
+      };
+      expect(archiviert.wettbewerb.ergebnisse).not.toBe(stand.wettbewerb.ergebnisse);
       for (const id of RIVALEN_IDS) {
         const b = rivalenBilanz(stand, id);
         expect(b.liste).toHaveLength(b.begegnungen);
-        expect(b.siege + b.niederlagen).toBeLessThanOrEqual(b.begegnungen);
+        expect(b.siege + b.niederlagen + b.liste.filter((x) => x.ausgang === 'gleichauf').length).toBe(b.begegnungen);
+        expect(rivalenBilanz(archiviert, id)).toEqual(b);
         expect(b.siege).toBe(b.liste.filter((x) => x.ausgang === 'sieg').length);
         for (let i = 1; i < b.liste.length; i++) expect(b.liste[i]!.woche).toBeLessThanOrEqual(b.liste[i - 1]!.woche);
         for (const x of b.liste) {
           expect(stand.wettbewerb.ergebnisse.some((e) => e.veranstaltungId === x.veranstaltungId)).toBe(true);
+          expect(x.seinPlatz === null).toBe(x.unserPlatz === null);
           if (x.seinPlatz !== null && x.unserPlatz !== null) expect(x.ausgang).toBe(x.unserPlatz < x.seinPlatz ? 'sieg' : x.unserPlatz > x.seinPlatz ? 'niederlage' : 'gleichauf');
         }
         summe += b.begegnungen;
@@ -322,7 +335,7 @@ describe('Persönliche Begegnung (Zweikampf, Podest, Deckdienst)', () => {
     // Suche einen Seed/Spieltag, an dem ein Rivale mit Züchter in der Dorfliga antritt
     let s = starteBisFesttag(7);
     let kampfV = festtagInWoche(s.woche)?.veranstaltungen.find((v) => v.disziplin === 'kampf' && v.liga === 'dorf');
-    for (let i = 0; i < 6 && (!kampfV || !rivaleMitGesicht(feldBesetzung(s.zufall.seed, kampfV)[0]!.rivale.name)); i++) {
+    for (let i = 0; i < 6 && (!kampfV || !mitGesicht(kennung(feldBesetzung(s.zufall.seed, kampfV)[0]!.rivale))); i++) {
       if (festtagInWoche(s.woche)) s = bestaetigeZuwendung(weiter(s).stand);
       kampfV = festtagInWoche(s.woche)?.veranstaltungen.find((v) => v.disziplin === 'kampf' && v.liga === 'dorf');
     }
@@ -333,7 +346,7 @@ describe('Persönliche Begegnung (Zweikampf, Podest, Deckdienst)', () => {
       const d = eigeneDrachen(s).find((x) => kv && pruefeStart(s, kv.id, x.id) === null);
       if (kv && d) {
         const vor = bereiteStartVor(s, kv.id, d.id, { fuehrung: 'selbst' });
-        const gegnerId = rivaleMitGesicht(vor.vorbereitung.kampfgegner!.gestuet);
+        const gegnerId = mitGesicht(vor.vorbereitung.kampfgegner!.rivale);
         if (gegnerId && !rivaleBegegnet(vor.stand, gegnerId)) {
           const aus = werteStartAus(vor.stand, vor.vorbereitung.start.id, 0.8);
           expect(aus.neueRivalen.map((x) => x.rivale)).toContain(gegnerId);
@@ -357,7 +370,7 @@ describe('Persönliche Begegnung (Zweikampf, Podest, Deckdienst)', () => {
     const s0 = starteBisFesttag(3);
     const f = festtagInWoche(s0.woche)!;
     const schau = f.veranstaltungen.find((v) => v.disziplin === 'schau' && v.liga === 'dorf')!;
-    const gegner = feldBesetzung(s0.zufall.seed, schau).filter((g) => rivaleMitGesicht(g.rivale.name) !== null);
+    const gegner = feldBesetzung(s0.zufall.seed, schau).filter((g) => mitGesicht(kennung(g.rivale)) !== null);
     expect(gegner.length).toBeGreaterThan(0);
     const feldMit = gegner.slice(0, 7);
     const kandidaten = (e: StartErgebnis) => rivalenKandidaten(s0.zufall.seed, schau, s0.drachen.D1!, s0.woche, e);
@@ -366,29 +379,29 @@ describe('Persönliche Begegnung (Zweikampf, Podest, Deckdienst)', () => {
           festtag: f.id, meisterschaft: false, fuehrung: 'personal', drachenId: 'D1', woche: s0.woche, p: 0.5, quelleP: 'coach',
           ergebnis: 50, platz: 4, teilnehmer: 8, preisgeld: 0, rufAenderung: 0, erfahrung: 0,
           rangliste: [
-            ...feldMit.slice(0, 3).map((g, i) => ({ name: g.name, gestuet: g.rivale.name, ergebnis: 90 - i, eigen: false, art: g.art })),
-            { name: s0.drachen.D1!.name, gestuet: s0.gestuet.name, ergebnis: 50, eigen: true, drachenId: 'D1' },
+            ...feldMit.slice(0, 3).map((g, i) => ({ name: g.name, rivale: kennung(g.rivale)!, ergebnis: 90 - i, eigen: false, art: g.art })),
+            { name: s0.drachen.D1!.name, gestuetName: s0.gestuet.name, ergebnis: 50, eigen: true, drachenId: 'D1' },
           ],
     };
     expect(kandidaten(mitPlatz4Ergebnis)).toEqual([]);
 
     // Bei eigenem Podestplatz zählt nur ein Rivale, der ebenfalls auf Platz 1–3 steht (nicht Platz 4)
-    const oben = rivaleMitGesicht(feldMit[0]!.rivale.name)!;
+    const oben = mitGesicht(kennung(feldMit[0]!.rivale))!;
     const unten = feldMit.slice(1).find((g) => {
-      const id = rivaleMitGesicht(g.rivale.name);
+      const id = mitGesicht(kennung(g.rivale));
       return id !== null && id !== oben;
     });
     expect(unten).toBeDefined();
-    const untenId = rivaleMitGesicht(unten!.rivale.name)!;
+    const untenId = mitGesicht(kennung(unten!.rivale))!;
     const mitPodest: StartErgebnis = {
           startId: 'S100', veranstaltungId: schau.id, veranstaltung: schau.name, liga: schau.liga, disziplin: 'schau',
           festtag: f.id, meisterschaft: false, fuehrung: 'personal', drachenId: 'D1', woche: s0.woche, p: 0.9, quelleP: 'coach',
           ergebnis: 95, platz: 1, teilnehmer: 8, preisgeld: 100, rufAenderung: 2, erfahrung: 5,
           rangliste: [
-            { name: s0.drachen.D1!.name, gestuet: s0.gestuet.name, ergebnis: 95, eigen: true, drachenId: 'D1' },
-            { name: feldMit[0]!.name, gestuet: feldMit[0]!.rivale.name, ergebnis: 90, eigen: false, art: feldMit[0]!.art },
-            { name: 'Gast', gestuet: 'Nebelmoor', ergebnis: 85, eigen: false },
-            { name: unten!.name, gestuet: unten!.rivale.name, ergebnis: 80, eigen: false, art: unten!.art },
+            { name: s0.drachen.D1!.name, gestuetName: s0.gestuet.name, ergebnis: 95, eigen: true, drachenId: 'D1' },
+            { name: feldMit[0]!.name, rivale: kennung(feldMit[0]!.rivale)!, ergebnis: 90, eigen: false, art: feldMit[0]!.art },
+            { name: 'Gast', gestuetName: 'Nebelmoor', ergebnis: 85, eigen: false },
+            { name: unten!.name, rivale: kennung(unten!.rivale)!, ergebnis: 80, eigen: false, art: unten!.art },
           ],
     };
     const k = kandidaten(mitPodest);
@@ -434,9 +447,9 @@ describe('Persönliche Begegnung (Zweikampf, Podest, Deckdienst)', () => {
     const f = festtagInWoche(s0.woche)!;
     const schau = f.veranstaltungen.find((v) => v.disziplin === 'schau' && v.liga === 'dorf')!;
     const feld = feldBesetzung(s0.zufall.seed, schau);
-    const fueller = feld.filter((g) => rivaleMitGesicht(g.rivale.name) === null);
-    const ziel = feld.find((g) => rivaleMitGesicht(g.rivale.name) !== null)!;
-    const rivaleId = rivaleMitGesicht(ziel.rivale.name)!;
+    const fueller = feld.filter((g) => mitGesicht(kennung(g.rivale)) === null);
+    const ziel = feld.find((g) => mitGesicht(kennung(g.rivale)) !== null)!;
+    const rivaleId = mitGesicht(kennung(ziel.rivale))!;
     // Ein Sieg ohne Podest für den Rivalen (Feldfüller auf Platz 2 und 3, Rivale auf Platz 4+): noch keine Begegnung → kein Glückwunschbrief
     const nachOhneBegegnung: Spielstand = {
       ...s0,
@@ -448,9 +461,9 @@ describe('Persönliche Begegnung (Zweikampf, Podest, Deckdienst)', () => {
           festtag: f.id, meisterschaft: false, fuehrung: 'personal', drachenId: 'D1', woche: s0.woche, p: 0.9, quelleP: 'coach',
           ergebnis: 99, platz: 1, teilnehmer: 8, preisgeld: 100, rufAenderung: 2, erfahrung: 5,
           rangliste: [
-            { name: s0.drachen.D1!.name, gestuet: s0.gestuet.name, ergebnis: 99, eigen: true, drachenId: 'D1' },
-            ...fueller.map((x, idx) => ({ name: x.name, gestuet: x.rivale.name, ergebnis: 90 - idx, eigen: false, art: x.art })),
-            { name: ziel.name, gestuet: ziel.rivale.name, ergebnis: 70, eigen: false, art: ziel.art },
+            { name: s0.drachen.D1!.name, gestuetName: s0.gestuet.name, ergebnis: 99, eigen: true, drachenId: 'D1' },
+            ...fueller.map((x, idx) => ({ name: x.name, rivale: kennung(x.rivale)!, ergebnis: 90 - idx, eigen: false, art: x.art })),
+            { name: ziel.name, rivale: kennung(ziel.rivale)!, ergebnis: 70, eigen: false, art: ziel.art },
           ],
         }],
       },
@@ -471,7 +484,7 @@ describe('Persönliche Begegnung (Zweikampf, Podest, Deckdienst)', () => {
       const kaempfer = eigeneDrachen(st).find((d) => kv && pruefeStart(st, kv.id, d.id) === null);
       if (!kv || !kaempfer) continue;
       const vor = bereiteStartVor(st, kv.id, kaempfer.id, { fuehrung: 'personal' });
-      const gegnerId = rivaleMitGesicht(vor.vorbereitung.kampfgegner!.gestuet);
+      const gegnerId = mitGesicht(vor.vorbereitung.kampfgegner!.rivale);
       if (gegnerId && !rivaleBegegnet(vor.stand, gegnerId)) {
         const nachWoche = naechsteWoche(vor.stand);
         expect(rivaleBegegnet(nachWoche.stand, gegnerId)).toBe(true);

@@ -32,7 +32,7 @@ describe('Einheiten und Ranglisten', () => {
     // Die Kampfliga hat keine Rangliste (ADR 0033); alte Kampf-Ranglisten zeigen nur noch „Sieg“.
     for (const disziplin of DISZIPLINEN.filter((d) => !wertetAlsLiga(d))) {
       fc.assert(fc.property(fc.array(fc.double({ min: 1, max: 200, noNaN: true }), { minLength: 2, maxLength: 9 }), (roh) => {
-        const rangliste: Platzierung[] = roh.map((x, i) => ({ name: `D${i}`, gestuet: 'G', ergebnis: rundeErgebnis(disziplin, x), eigen: false }))
+        const rangliste: Platzierung[] = roh.map((x, i) => ({ name: `D${i}`, gestuetName: 'G', ergebnis: rundeErgebnis(disziplin, x), eigen: false }))
           .sort(ordnung(disziplin));
         const zeilen = ranglistenZeilen({ rangliste, teilnehmer: rangliste.length, disziplin }).zeilen;
         for (const a of zeilen) {

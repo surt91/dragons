@@ -1,8 +1,10 @@
 import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import {
+  gestuetsName, rivaleVon,
+  RIVALEN,
   GAST_GESTUETE, RENNKLASSE_REIHENFOLGE, type ArtId, type Drache, FESTTAGE, IDEALSTANDARD, KORRIDOR, LIGEN, MEISTERSCHAFT, NPC_ARTWERTE, NPC_FELD, NPC_TAGESFORM,
-  REFERENZ_AUSSEHEN, RIVALEN_GESTUETE, SPIEL_ARTEN, type Spielstand, type Veranstaltung, WOCHEN_JE_JAHR, anschlagbrett,
+  REFERENZ_AUSSEHEN, SPIEL_ARTEN, type Spielstand, type Veranstaltung, WOCHEN_JE_JAHR, anschlagbrett,
   auspraegung, ausdruecken, basiswert, beendeWoche, bereiteStartVor, coachP, erzeugeGruender, erzeugeZufall, festtag,
   festtagInWoche, festtagVorschau, festtageImJahr, gegnerfeld, genotyp, gestundeteGebuehr, kalender, kalenderVorschau,
   korridor, korridorEinfluesse, letzteBegegnung, naechsterAnlass, naechsterFesttag, nennungen, neuesSpiel, pokale, pruefeFuehrung,
@@ -381,7 +383,7 @@ describe('Starts und Nennungen je Festtag', () => {
     const vb = r.vorbereitung;
     expect(vb.gegner).toHaveLength(7);
     // Vor dem Start sieht man von den Gegnern nur Name, Gestüt und Art (und frühere Begegnungen).
-    expect(Object.keys(vb.gegner[0]!).sort()).toEqual(['art', 'aushaengeschild', 'bekannt', 'bekanntText', 'gestuet', 'name']);
+    expect(Object.keys(vb.gegner[0]!).sort()).toEqual(['art', 'aushaengeschild', 'bekannt', 'bekanntText', 'gestuet', 'name', 'rivale']);
     expect(vb.werte).toHaveProperty('geschwindigkeit');
     // Rennen werten direkt (ADR 0021): kein Korridor, dafür Strecke, Fahrwerte und Bezugszeiten fürs Minispiel.
     expect(vb.schau).toBeNull();
@@ -688,7 +690,7 @@ describe('NPC-Felder (Rivalen-Gestüte, aus dem Standard abgeleitet)', () => {
       const gaeste = v.rennklasse === 'boden' ? NPC_FELD[v.liga].rennGaeste.boden : 0;
       const lindwurmGaeste = GAST_GESTUETE.filter((x) => x.schwerpunkt === 'lindwurm').map((x) => x.name);
       expect(feld.filter((g) => g.gast)).toHaveLength(gaeste);
-      for (const g of feld) expect(g.gast ? lindwurmGaeste : RIVALEN_GESTUETE).toContain(g.gestuet);
+      for (const g of feld) expect(g.gast ? lindwurmGaeste : RIVALEN.map((r) => r.name)).toContain(g.gestuet);
       const [eMin, eMax] = NPC_FELD[v.liga].erfahrung;
       for (const g of feld) {
         expect(SPIEL_ARTEN).toContain(g.art);
@@ -857,7 +859,7 @@ describe('Startaussicht vor der Nennung (ADR 0001, 0014)', () => {
     expect(a.gegner.map((g) => [g.gestuet, g.art])).toEqual(gegnerfeld(t.zufall.seed, v, OHNE_GRAD).map((g) => [g.gestuet, g.art]));
     for (const g of a.gegner) {
       // ein Aushängeschild (ADR 0027) trägt nur Name und Aussehen, keine Zahlen des Starts
-      expect(g).toEqual({ name: expect.any(String), gestuet: expect.any(String), art: expect.any(String), aushaengeschild: g.aushaengeschild, bekannt: null, bekanntText: null });
+      expect(g).toEqual({ name: expect.any(String), gestuet: expect.any(String), rivale: g.rivale, art: expect.any(String), aushaengeschild: g.aushaengeschild, bekannt: null, bekanntText: null });
       if (g.aushaengeschild) expect(g.name).toBe(g.aushaengeschild.imJahr.schild.name);
     }
     expect(a.text).not.toMatch(/\d/);
@@ -923,22 +925,22 @@ describe('Startaussicht vor der Nennung (ADR 0001, 0014)', () => {
     const r = werteStartAus(a.stand, a.vorbereitung.start.id, 0.5);
     const rangliste = r.ergebnis.rangliste;
     const npc = rangliste.find((x) => !x.eigen)!;
-    const b = letzteBegegnung(r.stand, npc.gestuet, 'dorf', 'rennen')!;
+    const b = letzteBegegnung(r.stand, npc, 'dorf', 'rennen')!;
     expect(b).toMatchObject({
-      gestuet: npc.gestuet, drache: npc.name, art: npc.art, ergebnis: npc.ergebnis,
+      rivale: rivaleVon(npc), drache: npc.name, art: npc.art, ergebnis: npc.ergebnis,
       platz: 1 + rangliste.filter((x) => x.ergebnis < npc.ergebnis).length,
       teilnehmer: 8, unserPlatz: r.ergebnis.platz, veranstaltungId: v.id, woche: v.woche,
     });
     expect(Object.keys(r.stand.wettbewerb.begegnungen)).toHaveLength(7);
-    expect(letzteBegegnung(r.stand, npc.gestuet, 'dorf', 'schau')).toBeNull();
-    expect(letzteBegegnung(r.stand, npc.gestuet, 'regional', 'rennen')).toBeNull();
+    expect(letzteBegegnung(r.stand, npc, 'dorf', 'schau')).toBeNull();
+    expect(letzteBegegnung(r.stand, npc, 'regional', 'rennen')).toBeNull();
     // Am nächsten Festtag zeigt die Startaussicht die letzte Begegnung je Gestüt.
     const naechstes = rennen(wocheMit('rennen', s.woche + 1));
     const aussicht = startaussicht({ ...r.stand, woche: naechstes.woche }, naechstes.id, ids[1]!);
     const bekannt = aussicht.gegner.filter((g) => g.bekannt !== null);
     expect(bekannt.length).toBeGreaterThanOrEqual(6);
     for (const g of bekannt) {
-      expect(g.bekannt!.gestuet).toBe(g.gestuet);
+      expect(gestuetsName(g.bekannt!)).toBe(g.gestuet);
       expect(g.bekanntText).toMatch(/^Frühling, Jahr 1: .* auf Platz \d von 8 mit (\d+:)?\d+,\d\d( s)?, wir auf Platz \d$/);
     }
     // Andere Liga: noch keine Begegnung.

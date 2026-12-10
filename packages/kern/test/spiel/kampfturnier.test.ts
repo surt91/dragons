@@ -6,6 +6,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import {
+  rivaleVon,
   AUFLOESUNG, CHAMPION_SIEGE, KAMPF, KAMPF_KO, KAMPFLIGA, KOMMANDO, KOMMANDOS, type Kampfaufgabe, type Kommando, LIGEN, NENNUNGSLIMIT,
   RIVALEN_MIT_GESICHT, SELBST_GEFUEHRT_JE_FESTTAG, SPIELTAG_WOCHEN, TURNIER_PAARUNGEN, TURNIERRUNDE, TURNIERRUNDEN,
   type Spielstand, type TurnierErgebnis, WETTBEWERBSMODUS, anschlagbrett, belegtNennung, bereiteStartVor, deserialisiere,
@@ -143,7 +144,7 @@ describe('Setzliste und Paarungen', () => {
           festtag: spaeter.festtag, meisterschaft: false, fuehrung: 'selbst', drachenId: 'D-X', woche: spaeter.woche,
           p: 0.9, quelleP: 'spieler', ergebnis: 120, teilnehmer: 2, rangliste: [], preisgeld: 0, rufAenderung: 0, erfahrung: 0,
           zweikampf: { gegnerErgebnis: 10, baender: { eigen: 3, gegner: 0 } },
-          ligakampf: { gegner: { rivale: 'glutgrund', name: 'G', gestuet: 'R', art: 'glutdrache', aushaengeschild: false }, ausgang: 'sieg' },
+          ligakampf: { gegner: { rivale: 'glutgrund', name: 'G', art: 'glutdrache', aushaengeschild: false }, ausgang: 'sieg' },
         }],
       },
     };
@@ -268,8 +269,7 @@ describe('Rundenfortschritt, Zwischenspeichern und Ergebnis', () => {
     const gegnerIds = status.ergebnis.spiele
       .filter((m) => m.sieger !== undefined)
       .flatMap((m) => [status.ergebnis.teilnehmer[m.teilnehmer[0]]!, status.ergebnis.teilnehmer[m.teilnehmer[1]]!])
-      .filter((t) => t.rivale)
-      .map((t) => t.rivale!);
+      .flatMap((t) => ('rivale' in t ? [t.rivale] : []));
     expect(gegnerIds.some((r) => rivaleBegegnet(sNaechste, r))).toBe(true);
 
     // Gewinnt ein bekannter Rivale mit Gesicht das Turnier, erscheint in der Woche danach der Zeitungsausschnitt 'turnier'.
@@ -286,7 +286,8 @@ describe('Rundenfortschritt, Zwischenspeichern und Ergebnis', () => {
         liga = werteStartAus(vorLiga.stand, vorLiga.vorbereitung.start.id, 'coach').stand;
       }
       const nachTurnier = { ...liga, woche: fTurnier.woche + 1 };
-      const gewinner = turnierStatusImJahr(nachTurnier, 'dorf', 1)?.sieger.rivale;
+      const sieger = turnierStatusImJahr(nachTurnier, 'dorf', 1)?.sieger;
+      const gewinner = sieger ? rivaleVon(sieger) : null;
       if (!gewinner || !RIVALEN_MIT_GESICHT.includes(gewinner) || !rivaleBegegnet(nachTurnier, gewinner)) continue;
       gefundenerAusschnitt = zeitungsausschnitte(nachTurnier).some((a) => a.anlass === 'turnier' && a.rivale === gewinner);
     }

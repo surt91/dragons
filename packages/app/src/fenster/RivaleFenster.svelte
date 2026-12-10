@@ -42,7 +42,7 @@
   const siegel = $derived(rivalenSiegel(rivaleId));
   /** Wie eine Begegnung ausging, aus Sicht des eigenen Gestüts. */
   const AUSGANG = {
-    sieg: 'du vorn', niederlage: 'er vorn', gleichauf: 'gleichauf', offen: 'nicht mehr bekannt',
+    sieg: 'du vorn', niederlage: 'er vorn', gleichauf: 'gleichauf',
   } as const satisfies Record<Ausgang, string>;
   const wann = (woche: number): string => {
     const d = kalender(woche);

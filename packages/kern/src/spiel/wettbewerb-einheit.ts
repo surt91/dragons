@@ -4,8 +4,8 @@
  * genau die Stellen der Anzeige), und was besser aussieht, steht weiter vorn.
  */
 import { KAMPF_PUNKTE } from './daten/minispiele.ts';
-import { WERTUNG, type Einheit } from './daten/wettbewerb.ts';
-import type { Disziplin, Spielstand, StartErgebnis } from './typen.ts';
+import { RIVALEN, type RivaleId, WERTUNG, type Einheit } from './daten/wettbewerb.ts';
+import type { Disziplin, GestuetVerweis, Spielstand, StartErgebnis } from './typen.ts';
 
 /** Rundet ein Ergebnis auf die Stellen seiner Disziplin. */
 export function rundeErgebnis(disziplin: Disziplin, x: number): number {
@@ -133,4 +133,21 @@ export function veranstaltungGewertet(stand: Spielstand, v: { readonly id: strin
   if (v.woche !== stand.woche) return false;
   return stand.wettbewerb.ergebnisse.some((e) => e.veranstaltungId === v.id)
     && !stand.wettbewerb.offeneStarts.some((x) => x.veranstaltungId === v.id);
+}
+
+// ---------------------------------------------------------------- Gestüt eines gespeicherten Eintrags
+
+/** Wie ein Starter mit seinem Gestüt gespeichert wird: ein Rivale über die Kennung, sonst beim Namen (`GestuetVerweis`). */
+export function gestuetVerweis(g: { readonly rivale: RivaleId | null; readonly gestuet: string }): GestuetVerweis {
+  return g.rivale !== null ? { rivale: g.rivale } : { gestuetName: g.gestuet };
+}
+
+/** Name des Gestüts eines gespeicherten Eintrags; bei einem Rivalen aus dem Katalog. */
+export function gestuetsName(v: GestuetVerweis): string {
+  return 'rivale' in v ? RIVALEN.find((r) => r.id === v.rivale)!.name : v.gestuetName;
+}
+
+/** Kennung des Rivalen hinter einem gespeicherten Eintrag, sonst `null` (Gastgestüt, eigenes Gestüt). */
+export function rivaleVon(v: GestuetVerweis): RivaleId | null {
+  return 'rivale' in v ? v.rivale : null;
 }

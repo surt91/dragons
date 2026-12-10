@@ -22,6 +22,7 @@ import {
 } from './grundlagen.ts';
 import { moeglicheZertifikate, qualitaet } from './markt.ts';
 import type { Drache, Jahreszeit, Spielstand, Zertifikat } from './typen.ts';
+import { gestuetVerweis } from './wettbewerb-einheit.ts';
 
 const JAHRESZEITEN: readonly Jahreszeit[] = ['fruehling', 'sommer', 'herbst', 'winter'];
 const KUERZEL: Readonly<Record<Jahreszeit, string>> = { fruehling: 'F', sommer: 'S', herbst: 'H', winter: 'W' };
@@ -53,7 +54,8 @@ function erzeugeDeckrued(seed: number, jahr: number, jahreszeit: Jahreszeit, nr:
     const { genotypen, reinerbig } = idealAllele(art, z, z.ganzzahl(DECKKATALOG.idealAlleleMin, DECKKATALOG.idealAlleleMax), DECKKATALOG.reinerbigChance);
     // Verbreitete Arten kommen aus den Rivalen-Gestüten, die sie bevorzugen; seltene von den Gastgestüten ihrer Heimat.
     const zuchten = (selten ? GAST_GESTUETE : RIVALEN).filter((r) => r.schwerpunkt === art);
-    const zucht = z.auswahl(zuchten.length > 0 ? zuchten : RIVALEN).name;
+    const herkunft = z.auswahl(zuchten.length > 0 ? zuchten : RIVALEN);
+    const zucht = herkunft.name;
     const rufname = zufallsname(z);
     const beginn = saisonBeginn(jahr, jahreszeit);
     const d = erzeugeWildDrache(art, z, {
@@ -67,7 +69,7 @@ function erzeugeDeckrued(seed: number, jahr: number, jahreszeit: Jahreszeit, nr:
     const weitere = moeglicheZertifikate(d).filter((x) => !zertifikate.some((y) => JSON.stringify(y) === JSON.stringify(x)));
     while (zertifikate.length < n && weitere.length > 0) zertifikate.push(weitere.splice(z.ganzzahl(0, weitere.length - 1), 1)[0]!);
     return {
-      ...d, zertifikate, status: 'fremd', deckkatalog: `J${jahr}-${jahreszeit}`, herkunftGestuet: zucht,
+      ...d, zertifikate, status: 'fremd', deckkatalog: `J${jahr}-${jahreszeit}`, herkunftGestuet: gestuetVerweis({ rivale: RIVALEN.find((r) => r === herkunft)?.id ?? null, gestuet: zucht }),
       lebensbuch: [{ woche: beginn, art: 'ankunft', text: `Deckrüde des Verbands aus ${zucht}.` }],
     };
   });

@@ -5,7 +5,7 @@
 -->
 <script lang="ts">
   import {
-    TURNIERRUNDE, TURNIERRUNDEN, type TurnierMatch, type TurnierTeilnehmer, type Turnierrunde,
+    TURNIERRUNDE, TURNIERRUNDEN, type TurnierMatch, type TurnierTeilnehmer, type Turnierrunde, gestuetsName,
   } from '@drachen/kern';
 
   interface Props {
@@ -57,7 +57,7 @@
                     <span class="turnier-seed ziffern" title="Setzplatz {t.setzplatz}">#{t.setzplatz}</span>
                     <span class="turnier-wer">
                       <strong>{t.name}</strong>
-                      <span class="klein leise">{t.gestuet}</span>
+                      <span class="klein leise">{gestuetsName(t)}</span>
                     </span>
                     <span class="turnier-band ziffern">
                       {#if m.lp}

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  rivaleVon,
   EINLADUNG_AUFBEWAHREN_WOCHEN, ERGEBNIS_ARCHIV, type Genom, type Spielstand, Spielfehler, archivierteRangliste, bereiteStartVor,
   deserialisiere, genschema, jahreswertung, kalender, kompaktesGenom, leseKompaktesGenom, letzteBegegnung, neuesSpiel, pokale,
   ranglistenZeilen, serialisiere, setzeGenotyp, veranstaltungenInWoche, verpaareDrachen, werteStartAus,
@@ -112,9 +113,17 @@ describe('Archiv der Ergebnisse und alter Einladungen', () => {
     nachher.forEach((e, i) => {
       const v = vorher[i]!;
       // Alles außer der Rangliste bleibt, wie es war.
-      expect({ ...e, rangliste: [] }).toEqual({ ...v, rangliste: [] });
-      const erwartet = v.rangliste.map((x, k) => ({ ...x, platz: k + 1 })).filter((x) => x.platz <= ERGEBNIS_ARCHIV.podest || x.eigen);
+      const { rangliste: _e, archivierteRivalen, ...rest } = e;
+      const { rangliste: _v, ...restVorher } = v;
+      expect(rest).toEqual(restVorher);
+      const mitPlatz = v.rangliste.map((x, k) => ({ ...x, platz: k + 1 }));
+      const erwartet = mitPlatz.filter((x) => x.platz <= ERGEBNIS_ARCHIV.podest || x.eigen);
       expect(e.rangliste).toEqual(erwartet);
+      // Die Rivalen, die wegfallen, behalten ihren Platz (für die Bilanz).
+      expect(archivierteRivalen ?? []).toEqual(mitPlatz.filter((x) => !erwartet.includes(x)).flatMap((x) => {
+        const rivale = rivaleVon(x);
+        return rivale ? [{ rivale, name: x.name, ...(x.art ? { art: x.art } : {}), platz: x.platz }] : [];
+      }));
       expect(e.rangliste.length).toBeLessThan(v.rangliste.length);
       // Anzeige: die Plätze aus der vollständigen Liste, Lücken wo Plätze fehlen.
       const anzeige = ranglistenZeilen(e);
@@ -133,11 +142,11 @@ describe('Archiv der Ergebnisse und alter Einladungen', () => {
     expect(jahreswertung(spaeter, jahr)).toEqual(jahreswertung({ ...spaeter, wettbewerb: { ...spaeter.wettbewerb, ergebnisse: vorher } }, jahr));
     expect(spaeter.wettbewerb.begegnungen).toEqual(stand.wettbewerb.begegnungen);
     const rivale = Object.values(stand.wettbewerb.begegnungen)[0]!;
-    expect(letzteBegegnung(spaeter, rivale.gestuet, rivale.liga, rivale.disziplin)).toEqual(rivale);
+    expect(letzteBegegnung(spaeter, rivale, rivale.liga, rivale.disziplin)).toEqual(rivale);
 
     // Wiederholt archivieren ändert nichts mehr; Speichern und Laden ebenso nicht.
     expect(wochen(spaeter, 1).wettbewerb.ergebnisse).toEqual(nachher);
-    expect(archivierteRangliste(nachher[0]!.rangliste)).toBe(nachher[0]!.rangliste);
+    expect(archivierteRangliste(nachher[0]!.rangliste).rangliste).toBe(nachher[0]!.rangliste);
     expect(deserialisiere(serialisiere(spaeter))).toEqual(spaeter);
   });
 

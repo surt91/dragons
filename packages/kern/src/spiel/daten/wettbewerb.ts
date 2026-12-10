@@ -692,9 +692,8 @@ export interface RivaleDef {
 /**
  * Kennungen der acht Rivalen-Gestüte (Rivalen mit Gesichtern, ADR 0027): Je Kennung steht in `ZUECHTER`
  * (`daten/rivalen.ts`), ob das Gestüt einen Züchter mit Gesicht hat. Die Reihenfolge ist die von `RIVALEN`.
- * Die Kennungen sind gespeichert (`Brief.rivale.id`) und bleiben, auch wenn sich ein Anzeigename ändert. Gespeicherte
- * Ranglisten, Begegnungen und Jahreswertungen kennen ein Gestüt aber nur beim Namen: Wer ein Gestüt umbenennt, braucht
- * eine Migration (oder eine Tabelle alter Namen).
+ * Gespeichert wird ein Rivale nur mit seiner Kennung (Briefe, Ranglisten, Begegnungen, Turniere, Ligakämpfe:
+ * `GestuetVerweis`); seinen Namen holt die Anzeige aus `RIVALEN`. So übersteht er eine Umbenennung ohne Migration.
  */
 export const RIVALEN_IDS = ['ammerland', 'nebelmoor', 'kaltfurt', 'rabenstein', 'silberquell', 'dornenhag', 'wolkenweid', 'glutgrund'] as const;
 export type RivaleId = (typeof RIVALEN_IDS)[number];
@@ -718,7 +717,6 @@ export const RIVALEN: readonly RivalenGestuetDef[] = [
   { id: 'wolkenweid', name: 'Hof Wolkenweid', schwerpunkt: 'wyvern', staerke: -0.02 },
   { id: 'glutgrund', name: 'Gestüt Glutgrund', schwerpunkt: 'glutdrache', staerke: 0.02 },
 ];
-export const RIVALEN_GESTUETE: readonly string[] = RIVALEN.map((r) => r.name);
 
 /**
  * Gastgestüte (ADR 0017, ADR 0037): Kaum ein Gestüt des Landes züchtet seltene Arten. Das Bodenrennen bestreiten

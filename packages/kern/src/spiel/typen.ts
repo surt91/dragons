@@ -289,7 +289,7 @@ export interface Drache {
   /** Deckrüde des Verbands: Katalog-Eintrag (Jahr und Jahreszeit), aus dem er stammt. */
   readonly deckkatalog?: string;
   /** Herkunftsgestüt eines fremden Deckrüden (für die persönliche Rivalen-Begegnung ohne Namenszerlegung). */
-  readonly herkunftGestuet?: string;
+  readonly herkunftGestuet?: GestuetVerweis;
   /** Techniken (ADR 0013): Fortschritt in geübten Tagen je Technik (`TECHNIKEN`); ab `TECHNIK.tage` gelernt. */
   readonly techniken?: Readonly<Record<string, number>>;
   /** Erreichte Bindungsmomente (Verbunden, Seelenband); `briefId: null`, solange die Szene noch nicht geschrieben ist. */
@@ -443,7 +443,10 @@ export interface Angebot {
  */
 export interface Gegner {
   readonly name: string;
+  /** Name des Gestüts zur Anzeige (aus dem Katalog); gespeichert wird `gestuetVerweis`. */
   readonly gestuet: string;
+  /** Kennung des Rivalen-Gestüts; `null` bei Gastgestüten. */
+  readonly rivale: RivaleId | null;
   /** Gastgestüt (`GAST_GESTUETE`, ADR 0017): bestreitet Klassen nur seltener Arten und steht nicht in der Jahreswertung. */
   readonly gast: boolean;
   readonly art: ArtId;
@@ -465,9 +468,14 @@ export interface Gegner {
   readonly ligakampf?: { readonly baender: { readonly eigen: number; readonly gegner: number } };
 }
 
-/** Letzte bekannte Begegnung mit einem Rivalen-Gestüt in einer Liga und Disziplin (ADR 0014). */
-export interface Begegnung {
-  readonly gestuet: string;
+/**
+ * Wessen Starter ein gespeicherter Eintrag ist (ADR 0027): ein Rivale über seine Kennung – sein Name kommt beim Anzeigen
+ * aus dem Katalog (`gestuetsName`), so übersteht er eine Umbenennung –, sonst (Gastgestüt, eigenes Gestüt) der Name.
+ */
+export type GestuetVerweis = { readonly rivale: RivaleId } | { readonly gestuetName: string };
+
+/** Letzte bekannte Begegnung mit einem fremden Gestüt in einer Liga und Disziplin (ADR 0014). */
+export type Begegnung = GestuetVerweis & {
   readonly liga: Liga;
   readonly disziplin: Disziplin;
   readonly woche: number;
@@ -481,7 +489,7 @@ export interface Begegnung {
   readonly ergebnis: number;
   /** Platz des besten eigenen Drachen bei dieser Veranstaltung. */
   readonly unserPlatz: number;
-}
+};
 
 /** Wer einen Start führt (ADR 0014): der Züchter selbst (Minispiel bzw. Assistenzmodus) oder das Personal. */
 export type Fuehrung = 'selbst' | 'personal';
@@ -506,14 +514,12 @@ export interface Korridor {
 }
 
 /** Teilnehmer eines Kampfturniers in Setzreihenfolge (`setzplatz` 1–8). */
-export interface TurnierTeilnehmer {
+export type TurnierTeilnehmer = GestuetVerweis & {
   readonly setzplatz: number;
   readonly eigen?: true;
-  readonly rivale?: RivaleId;
   readonly name: string;
-  readonly gestuet: string;
   readonly art: ArtId;
-}
+};
 
 /**
  * Ein K.-o.-Kampf im Turnierbaum (Viertelfinale, Halbfinale oder Finale); Indexe verweisen auf `teilnehmer`. Sieger,
@@ -605,9 +611,8 @@ export interface Start {
   readonly turnier?: TurnierStand;
 }
 
-export interface Platzierung {
+export type Platzierung = GestuetVerweis & {
   readonly name: string;
-  readonly gestuet: string;
   readonly ergebnis: number;
   readonly eigen: boolean;
   /**
@@ -623,7 +628,7 @@ export interface Platzierung {
    * in der Liste; zum Anzeigen `ranglistenZeilen` nutzen.
    */
   readonly platz?: number;
-}
+};
 
 export interface StartErgebnis {
   readonly startId: string;
@@ -662,6 +667,14 @@ export interface StartErgebnis {
    * Drachen, jeweils mit `platz`. Zum Anzeigen `ranglistenZeilen`.
    */
   readonly rangliste: readonly Platzierung[];
+  /**
+   * Nur archivierte Ergebnisse: die Starter der Rivalen, die beim Archivieren aus der Rangliste fielen, mit ihrem Platz
+   * in der vollständigen Liste. Damit bleibt die Bilanz gegen einen Rivalen (`rivalenBilanz`) fest, auch wenn sich
+   * später das Gegnerfeld ändert.
+   */
+  readonly archivierteRivalen?: readonly {
+    readonly rivale: RivaleId; readonly name: string; readonly art?: ArtId; readonly platz: number;
+  }[];
   readonly preisgeld: number;
   readonly rufAenderung: number;
   /**
@@ -695,7 +708,7 @@ export interface StartErgebnis {
    */
   readonly ligakampf?: {
     /** `aushaengeschild`: Der Gegner war das Aushängeschild des Rivalen (`name` ist dann dessen Name). */
-    readonly gegner: { readonly rivale: RivaleId; readonly name: string; readonly gestuet: string; readonly art: ArtId; readonly aushaengeschild: boolean };
+    readonly gegner: { readonly rivale: RivaleId; readonly name: string; readonly art: ArtId; readonly aushaengeschild: boolean };
     readonly ausgang: Ligaausgang;
   };
   /**

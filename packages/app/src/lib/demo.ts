@@ -77,7 +77,7 @@
  */
 import {
   DISZIPLINEN, type Disziplin, GERAETE, type GeraetId, type PartnerArt, SPIEL_ART, type SpielArt, type Spielstand, type StartErgebnis, type Zeitraumbericht, baueAus, behalteJungtier, benenneDrache,
-  RIVALEN, RIVALEN_MIT_GESICHT, type RivaleId, aushaengeschilderImFeld, deckruedAusKatalog, feldBesetzung, merkeRivalenBegegnungen, rivaleBegegnet, veranstaltung, bereiteStartVor, bestaetigeZuwendung, kalender, bruteAus, bruthausInfo, deckkatalog, eigeneDrachen, festtagInWoche, freieBoxen,
+  RIVALEN, RIVALEN_MIT_GESICHT, type RivaleId, rivaleVon, aushaengeschilderImFeld, deckruedAusKatalog, feldBesetzung, merkeRivalenBegegnungen, rivaleBegegnet, veranstaltung, bereiteStartVor, bestaetigeZuwendung, kalender, bruteAus, bruthausInfo, deckkatalog, eigeneDrachen, festtagInWoche, freieBoxen,
   freieZuchtbuchPlaetze, gibEiAb, kaufeDrache, kaufeGeraet, istZuchtreif, kinderstubeInfo, lebensphase, markiereGelesen, naechsteWoche,
   neuesSpiel, pruefeAusbrueten, pruefeEintragung, pruefeKauf, pruefeStart, pruefeVerpaarung, setzeSchwerpunkt, stallDrachen,
   standardArtVon, stellePersonalEin, type AusflugszielId, type GeruechtId, type ProbenAusfuehrung, ausflugsProbe, beginneAusflug, besondereTage,
@@ -903,13 +903,13 @@ function kontorDemo(): Demo {
       ...s,
       wettbewerb: {
         ...s.wettbewerb,
-        ergebnisse: s.wettbewerb.ergebnisse.filter((e) => e.ligakampf?.gegner.gestuet !== def.name && !mitIhm(e.veranstaltungId)),
+        ergebnisse: s.wettbewerb.ergebnisse.filter((e) => e.ligakampf?.gegner.rivale !== id && !mitIhm(e.veranstaltungId)),
       },
       zucht: {
         ...s.zucht,
         deckakte: s.zucht.deckakte.filter((a) => {
           const v = s.drachen[a.vater] ?? deckruedAusKatalog(s.zufall.seed, a.vater);
-          return v?.herkunftGestuet !== def.name;
+          return !v?.herkunftGestuet || rivaleVon(v.herkunftGestuet) !== id;
         }),
       },
       ...(s.rivalen ? { rivalen: { begegnet: restBegegnet } } : {}),

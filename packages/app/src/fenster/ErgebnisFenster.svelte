@@ -10,7 +10,7 @@
 -->
 <script lang="ts">
   import {
-    ERFAHRUNGS_STUFEN, KAMPFLIGA, LIGAAUSGANG_NAMEN, LIGEN, type AushaengeschildImJahr, type RivaleId, type StartErgebnis, aushaengeschild, baenderStand, ehrenplatz, eigenerLigaausgang, eigeneZeile, ergebnisWorte, festtag,
+    ERFAHRUNGS_STUFEN, KAMPFLIGA, LIGAAUSGANG_NAMEN, LIGEN, type AushaengeschildImJahr, type RivaleId, type StartErgebnis, aushaengeschild, rivalenGestuet, baenderStand, ehrenplatz, eigenerLigaausgang, eigeneZeile, ergebnisWorte, festtag,
     gespeichertesErgebnisText, kalender, ligatabelle, meistertitel, ranglistenZeilen, startAusgangText, startzahlenSichtbar,
   } from '@drachen/kern';
   import { imDisziplin } from '../lib/disziplinen.ts';
@@ -116,7 +116,7 @@
               <p class="zweikampf" data-zweikampf={e.startId}>
                 <span>gegen</span>
                 {#if schild}<AushaengeschildMarke rivale={schild.rivale} imJahr={schild.imJahr} kopf={24} />{:else}<strong>{g.name}</strong>{/if}
-                <span class="leise">{g.gestuet}</span>
+                <span class="leise">{rivalenGestuet(g.rivale)}</span>
                 {#if e.platz !== undefined}<span>· {LIGAAUSGANG_NAMEN[eigenerLigaausgang(e)]}</span>{/if}
               </p>
             {/if}

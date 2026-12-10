@@ -26,7 +26,7 @@ function ligaErgebnis(v: Veranstaltung, baender: { eigen: number; gegner: number
     startId: `S-${v.id}`, veranstaltungId: v.id, veranstaltung: v.name, liga: v.liga, disziplin: v.disziplin, festtag: v.festtag,
     meisterschaft: v.meisterschaft, fuehrung: 'selbst', drachenId, woche: v.woche, p: 0.5, quelleP: 'spieler',
     ergebnis: ausgang === 'sieg' ? 115 : 10, teilnehmer: 2, rangliste: [], preisgeld: 90, rufAenderung: 0, erfahrung: 3,
-    zweikampf: { gegnerErgebnis: ausgang === 'sieg' ? 8 : 112, baender }, ligakampf: { gegner: { rivale: RIVALEN[0]!.id, name: 'Rotwind', gestuet: RIVALEN[0]!.name, art: 'glutdrache', aushaengeschild: false }, ausgang },
+    zweikampf: { gegnerErgebnis: ausgang === 'sieg' ? 8 : 112, baender }, ligakampf: { gegner: { rivale: RIVALEN[0]!.id, name: 'Rotwind', art: 'glutdrache', aushaengeschild: false }, ausgang },
   };
 }
 

@@ -253,7 +253,7 @@ export function ligaGegner(seed: number, v: Veranstaltung): LigaGegner {
   const i = ligaMitglieder(seed, k.jahr, v.liga).indexOf(p.sagtAn);
   const starter = feldBesetzung(seed, v)[i]!;
   const g = RIVALEN.find((r) => r.id === p.sagtAn)!;
-  const schild = aushaengeschilderImFeld(seed, v).find((a) => istAushaengeschild(a, { gestuet: g.name, art: starter.art })) ?? null;
+  const schild = aushaengeschilderImFeld(seed, v).find((a) => istAushaengeschild(a, { rivale: p.sagtAn, art: starter.art })) ?? null;
   return { rivale: p.sagtAn, gestuet: g.name, name: schild ? schild.imJahr.schild.name : starter.name, art: starter.art, aushaengeschild: schild };
 }
 

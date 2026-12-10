@@ -295,10 +295,15 @@ interface BoxtuerAngabe {
   /**
    * Nur `fressen`: Bühnenpunkt der Schnauzenspitze im Trog (Anker `fressen-i`, knapp hinter dem vorderen Trogrand).
    * Dort sitzt die Schnauze der Darstellung (`RaumBitmap.schnauze`) statt des Auges; die Türkante des Bildes rückt dabei
-   * nie über die Kante der Halbtür. Der Trog liegt in zwei Ebenen um den Kopf: hinten (Innenraum, Futter) unter der
-   * Türkante, der vordere Rand darüber.
+   * nie über die Kante der Halbtür.
    */
   readonly schnauze?: readonly [number, number];
+  /**
+   * Standlinie einer eigenen Ebene für den Kopf (Bühnen-z). Die Bühne zeichnet den Kopf dort ein zweites Mal, beschnitten
+   * auf seinen Umriss (`RaumBitmap.kopf`); so liegt etwas zwischen Hals und Kopf (beim Fressen das Futter im Trog).
+   * Ohne Angabe gibt es keine Kopfebene.
+   */
+  readonly kopfZ?: number;
 }
 
 /** Ei aus dem Renderer. */

@@ -349,11 +349,14 @@ describe('Szenen aus dem Spielstand', () => {
         const n = d.anker!.split('-')[1];
         const tuer = v.anker[`tuer-${n}`]!;
         const hinten = bilder.find((o) => o.id === `trog-${n}`)!, vorn = bilder.find((o) => o.id === `trogrand-${n}`)!;
-        // beim Fressen: hinterer Trog < Türkante (Drache) < vorderer Rand; sonst hängt der ganze Trog vor dem Hals.
-        // Beide Ebenen deckungsgleich am Anker trog-n
-        if (d.boxtuer?.variante === 'fressen') expect(hinten.z, `${w} ${n}`).toBeLessThan(tuer.y);
-        else expect(hinten.z ?? hinten.y).toBeGreaterThan(tuer.y);
-        expect(vorn.z ?? vorn.y).toBeGreaterThan(tuer.y);
+        // Der Trog hängt vor dem Drachen (Futter vor dem Hals); beim Fressen liegt der Kopf in eigener Ebene zwischen Trog
+        // und vorderem Rand. Beide Trogebenen deckungsgleich am Anker trog-n
+        expect(hinten.z ?? hinten.y).toBeGreaterThan(tuer.y);
+        expect(vorn.z ?? vorn.y).toBeGreaterThan(hinten.z ?? hinten.y);
+        if (d.boxtuer?.variante === 'fressen') {
+          expect(d.boxtuer.kopfZ, `${w} ${n}`).toBeGreaterThan(hinten.z ?? hinten.y);
+          expect(d.boxtuer.kopfZ, `${w} ${n}`).toBeLessThan(vorn.z ?? vorn.y);
+        } else expect(d.boxtuer?.kopfZ).toBeUndefined();
         expect([vorn.x, vorn.y, vorn.b]).toEqual([hinten.x, hinten.y, hinten.b]);
         expect(vorn.bild).toBe('stall/tuertrog-rand');
         if (d.boxtuer?.variante === 'fressen') {

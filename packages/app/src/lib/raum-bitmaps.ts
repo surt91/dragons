@@ -36,6 +36,11 @@ export interface RaumBitmap {
    * den Trog (vordere Ebene: nur der Trogrand verdeckt die Spitze). Sonst `null`.
    */
   readonly schnauze: readonly [number, number] | null;
+  /**
+   * Boxtür beim Fressen: Umriss des Kopfes aller Kaustufen als Bild-URL, deckungsgleich mit dem Bild – die Maske der
+   * Kopfebene (`BoxtuerAngabe.kopfZ`). Sonst `null`.
+   */
+  readonly kopf: string | null;
   /** Weltausschnitt des Bildes (Welt-Einheiten, y nach oben). */
   readonly welt: Rechteck;
 }
@@ -133,15 +138,22 @@ async function alsRaumBitmap(bild: RaumBild, boxtuer?: { variante: BoxtuerVarian
   const halsBreite = t ? t.halsBreite : null;
   // beim Fressen hängt der Kopf vor der Tür; sein tiefster Punkt neben dem Hals ist die Schnauzenspitze
   const schnauze: [number, number] | null = boxtuer?.variante === 'fressen' && t?.schnauze ? [t.schnauze[0], t.schnauze[1]] : null;
+  const kopf = t?.kopf ? await alsBlobUrl(t.kopf) : null;
   return {
     url, breite: bild.breite, hoehe: bild.hoehe, boden: [bild.boden[0], bild.boden[1]], auflage: [bild.auflage[0], bild.auflage[1]],
-    mitteX, maske, auge: bild.auge ? [bild.auge[0], bild.auge[1]] : null, tuerkante, halsBreite, schnauze, welt: { ...bild.welt },
+    mitteX, maske, auge: bild.auge ? [bild.auge[0], bild.auge[1]] : null, tuerkante, halsBreite, schnauze, kopf, welt: { ...bild.welt },
   };
 }
 
+/** Welche Varianten der Boxtür den Umriss des Kopfes mitliefern: beim Fressen liegt der Kopf in eigener Ebene über dem Trog. */
+const KOPF_MASKE = { wach: false, doesen: false, fressen: true } as const satisfies Record<BoxtuerVariante, boolean>;
+
 /** Optionen der Darstellung für die Boxtür in dieser Variante und Kaustufe. */
-function boxtuerOptionen(o: RaumBildOptionen & { boxtuer: BoxtuerVariante }, kauStufe = 0): BoxtuerOptionen {
-  return { variante: o.boxtuer, massstab: o.massstab, dichte: o.dichte, kauStufe, ...(o.tuerHoehe !== undefined ? { tuerHoehe: o.tuerHoehe } : {}) };
+function boxtuerOptionen(o: RaumBildOptionen & { boxtuer: BoxtuerVariante }, kauStufe = 0, kopfMaske = false): BoxtuerOptionen {
+  return {
+    variante: o.boxtuer, massstab: o.massstab, dichte: o.dichte, kauStufe, ...(o.tuerHoehe !== undefined ? { tuerHoehe: o.tuerHoehe } : {}),
+    ...(kopfMaske ? { kopfMaske } : {}),
+  };
 }
 
 function raumSchluessel(art: string, daten: unknown, o: RaumBildOptionen): string {
@@ -175,7 +187,10 @@ export interface RaumRenderDienst {
 
 /** Baut die gecachten Raum-Bitmap- und Bewegungsfunktionen für einen Render-Dienst. */
 export function erstelleRaumBitmaps(dienst: RaumRenderDienst) {
-  const raumBilder = new BildCache<RaumBitmap>(160, (b) => URL.revokeObjectURL(b.url));
+  const raumBilder = new BildCache<RaumBitmap>(160, (b) => {
+    URL.revokeObjectURL(b.url);
+    if (b.kopf) URL.revokeObjectURL(b.kopf);
+  });
   const raumBewegungen = new BildCache<RaumBewegung | null>(64);
 
   function drachenRaumBild(aussehen: Aussehen, o: RaumBildOptionen): Promise<RaumBitmap> {
@@ -190,7 +205,7 @@ export function erstelleRaumBitmaps(dienst: RaumRenderDienst) {
       if (o.portraet) return alsRaumBitmap(await dienst.schnappschuss(kopie, { ausschnitt: 'portraet', passend: o.portraet, dichte: o.dichte }, 'vorn', o.teilesatz));
       // sonst die Boxtür (auch `pose: 'boxtuer'` ohne Variante: wach)
       const variante = o.boxtuer ?? 'wach';
-      const bild = await dienst.boxtuer(kopie, boxtuerOptionen({ ...o, boxtuer: variante }), 'hinten', o.teilesatz);
+      const bild = await dienst.boxtuer(kopie, boxtuerOptionen({ ...o, boxtuer: variante }, 0, KOPF_MASKE[variante]), 'hinten', o.teilesatz);
       return alsRaumBitmap(bild, { variante, bild });
     });
   }

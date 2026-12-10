@@ -15,8 +15,8 @@
  * - `fressen-i` – Schnauzenspitze des fressenden Drachen im Trog, knapp hinter dem vorderen Trogrand (unter der
  *   Türkante, damit nur der Rand die Spitze verdeckt).
  * - `trog-i` – Futtertrog, der außen an der Halbtür hängt (rechts), Fußpunkt des Bildes. Er liegt in zwei Ebenen um den
- *   Kopf: hinten der ganze Trog mit Futter (hinter dem Drachen), vorn nur der vordere Rand (`stall/tuertrog-rand`,
- *   davor). Der Rand schließt mit der Türkante ab; in situ gezeichnet (werkzeuge/raeume/insitu.py, `stall-trog-*`).
+ *   Kopf des fressenden Drachen: der ganze Trog mit Futter vor dem Hals, der vordere Rand (`stall/tuertrog-rand`) vor
+ *   dem Kopf (Standlinien in `stall.ts`, `trogEbenen`). Der Rand schließt mit der Türkante ab; in situ gezeichnet (werkzeuge/raeume/insitu.py, `stall-trog-*`).
  * - `schild-i` – gemaltes Namensschild am Sturz über der Tür (Fußpunkt, `b` = Breite).
  * - `rosette-i` – erste Rosette links oben auf der Halbtür (weitere rücken nach rechts).
  * Dazu `not-i` (Notunterbringung im Gang), `warnschild` (an der Stirnwand), `tafel` (gemalte Schiefertafel an der

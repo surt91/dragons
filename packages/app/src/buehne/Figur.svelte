@@ -6,7 +6,8 @@
   Bewegung im zuletzt gezeichneten Bild still und läuft danach dort weiter, wo sie stand (Haken `data-figur-bewegung`).
   In der Boxtür-Pose (gerendertes Standbild; beim Fressen kaut der Drache in wenigen gerenderten Bildern) sitzt die Türkante des Bildes auf dem Anker, beim Fressen die
   Schnauzenspitze im Trog (`BoxtuerAngabe.schnauze`); was vom Hals unter der Türkante liegt, schneidet die Bühne weg
-  (die Halbtür steht davor).
+  (die Halbtür steht davor). Gibt der Raum eine Kopfebene an (`BoxtuerAngabe.kopfZ`), steht der Kopf dort ein zweites Mal,
+  beschnitten auf seinen Umriss (`RaumBitmap.kopf`): So liegt das Futter im Trog vor dem Hals und hinter dem Kopf.
   Meldet Rahmen und Alphamaske für den Treffertest an die Bühne (`onlage`). Lässt sich das Bild nicht malen (keine
   Grafik, lib/grafik.ts), steht ein gestrichelter Platzhalter im geschätzten Rahmen; er ist als Rechteck anklickbar.
 -->
@@ -70,6 +71,8 @@
 
   let bewegung = $state.raw<RaumBewegung | null>(null);
   let leinwand = $state<HTMLCanvasElement | null>(null);
+  /** Leinwand der Kopfebene: zeigt dasselbe Bild der Bewegung, beschnitten auf den Umriss des Kopfes. */
+  let kopfLeinwand = $state<HTMLCanvasElement | null>(null);
 
   /** Optionen für Standbild und Bewegung eines Drachen (Pose bzw. Porträt oder Boxtür). */
   const bildOptionen = (obj: DrachenObjekt): RaumBildOptionen => ({
@@ -133,14 +136,20 @@
   /** Uhrzeit der Bewegung, zu der sie das Standbild abgelöst hat (sie blendet von dort aus dem Standbild über). */
   let beginn: { b: RaumBewegung; zeit: number } | null = null;
   $effect(() => {
-    const b = bewegung, c = leinwand, still = ruht;
+    const b = bewegung, c = leinwand, still = ruht, kopfCtx = kopfLeinwand?.getContext('2d') ?? null;
     const ctx = c?.getContext('2d');
-    if (!b || !ctx) return;
+    if (!b || !c || !ctx) return;
     // jeder Drache hat seinen eigenen Atem: Versatz aus der Kennung
     const versatz = stabilerWert(o.id) * 60;
     if (beginn?.b !== b) beginn = { b, zeit: bewegungsZeit(angehaltenSeit ?? performance.now()) };
     const start = beginn.zeit;
-    const zeichne = (zeit: number): void => b.zeichne(ctx, zeit + versatz, zeit - start);
+    const zeichne = (zeit: number): void => {
+      b.zeichne(ctx, zeit + versatz, zeit - start);
+      if (kopfCtx) {
+        kopfCtx.clearRect(0, 0, c.width, c.height);
+        kopfCtx.drawImage(c, 0, 0);
+      }
+    };
     if (still) {
       angehaltenSeit ??= performance.now();
       messungNeu();
@@ -198,6 +207,9 @@
   /** Schatten-Ebenen: Kontaktschatten unter der Auflage, optional Schlagschatten (nicht beim Porträt und an der Boxtür). */
   const schatten = $derived(bitmap && rahmen && !(o.art === 'drache' && (o.portraet || o.boxtuer)) ? figurSchatten(o.schatten, rahmen, bitmap, spiegeln) : []);
 
+  /** Ebene des Kopfes (Boxtür beim Fressen): nur mit Standlinie aus dem Raum und Umriss aus dem Bild. */
+  const kopfEbene = $derived(o.art === 'drache' && o.boxtuer?.kopfZ !== undefined && bitmap?.kopf ? { z: o.boxtuer.kopfZ, maske: bitmap.kopf } : null);
+
   $effect(() => {
     onlage(o.id, rahmen ? { rahmen, maske: bitmap?.maske ?? null, gespiegelt: bitmap ? spiegeln : false, umfang: umfangMitSchatten(rahmen, schatten) } : null);
   });
@@ -243,6 +255,37 @@
       {/if}
     </div>
   </div>
+  {#if kopfEbene}
+    <!-- Kopfebene: dasselbe Bild noch einmal, auf den Umriss des Kopfes beschnitten, über dem, was zwischen Hals und Kopf liegt -->
+    <div
+      class="objekt figur drache kopfebene"
+      class:aktiv
+      data-figur-kopf={o.id}
+      style:left="{rahmen.x0}px"
+      style:top="{rahmen.y0}px"
+      style:width="{bitmap.breite}px"
+      style:height="{bitmap.hoehe}px"
+      style:z-index={objektEbene(kopfEbene.z)}
+    >
+      <div class="spiegel kopfmaske" class:gespiegelt={spiegeln} style:--kopf-maske="url({kopfEbene.maske})">
+        {#if bewegung}
+          <canvas
+            out:fade={{ duration: AUSBLENDEN_MS }}
+            class="bild bewegt"
+            bind:this={kopfLeinwand}
+            width={Math.round(bewegung.breite * bewegung.dichte)}
+            height={Math.round(bewegung.hoehe * bewegung.dichte)}
+            style:left="{bewegung.x}px"
+            style:top="{bewegung.y}px"
+            style:width="{bewegung.breite}px"
+            style:height="{bewegung.hoehe}px"
+          ></canvas>
+        {:else}
+          <img class="bild" src={bitmap.url} alt="" draggable="false" width={bitmap.breite} height={bitmap.hoehe} />
+        {/if}
+      </div>
+    </div>
+  {/if}
 {:else if rahmen}
   <div
     class="objekt figur-fehlt"
@@ -284,6 +327,12 @@
   }
   @media (prefers-reduced-motion: reduce) {
     .spiegel.ei-wackelt { animation: none; }
+  }
+  /* Kopfebene: nur der Umriss des Kopfes (Maske deckungsgleich mit dem Standbild; was die Bewegung darüber hinaus zeichnet, fällt weg) */
+  .spiegel.kopfmaske {
+    mask-image: var(--kopf-maske);
+    mask-size: 100% 100%;
+    mask-repeat: no-repeat;
   }
   /* Zeichenbereich der Bewegung: größer als das Standbild, an dessen Bodenpunkt ausgerichtet */
   .objekt .spiegel canvas.bewegt {

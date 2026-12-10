@@ -44,6 +44,15 @@ export function drachenPose(d: Drache, woche: number, futterImTrog: boolean, ort
 }
 
 /**
+ * Standlinien am Trog (Bühnen-z, von hinten nach vorn): der Trog mit Futter, darüber der Kopf des fressenden Drachen
+ * (`BoxtuerAngabe.kopfZ`), davor der vordere Rand. Alle liegen vor dem Drachen an der Tür (Standlinie: Türkante).
+ */
+function trogEbenen(trog: { y: number }): { trog: number; kopf: number; rand: number } {
+  const rand = Math.round(trog.y);
+  return { trog: rand - 2, kopf: rand - 1, rand };
+}
+
+/**
  * Boxtür-Zustand je Drache und Woche (deterministisch, nichts flackert): erschöpft bzw. schlafend → döst auf der Tür,
  * frisst laut Raumlogik (Futter im Trog) → frisst am Trog, sonst wach mit Blick nach links oder rechts. Beim Fressen
  * schaut er immer zum Trog (rechts an der Tür).
@@ -122,7 +131,7 @@ function aufbauenStall(k: RaumKontext, v: Variante): Szene {
       massstab: massstabFuer(v, d, tuer), spiegeln: zustand.links, schatten: false,
       boxtuer: {
         variante: zustand.variante, kante: tuer.y, tuer: tuerX, ...(jung !== undefined ? { tuerHoehe: Math.round(jung * 10) / 10 } : {}),
-        ...(zustand.variante === 'fressen' ? { schnauze: [anker(v, `fressen-${n}`).x, anker(v, `fressen-${n}`).y] as const } : {}),
+        ...(zustand.variante === 'fressen' ? { schnauze: [anker(v, `fressen-${n}`).x, anker(v, `fressen-${n}`).y] as const, kopfZ: trogEbenen(anker(v, `trog-${n}`)).kopf } : {}),
       },
       hotspot: { text: `${name}, ${stimmungName(d)} – Box betreten`, aktion: zurBox, zeiger: 'ansehen' },
     });
@@ -160,10 +169,9 @@ function aufbauenStall(k: RaumKontext, v: Variante): Szene {
         : requisite(basis, { typ: 'rosette', stufe: p.art }, (ra.h ?? 70) * 0.5, ra.h ?? 70));
     });
 
-    // Trog außen an der Tür mit dem Futter laut Plan (gemalte Varianten). Frisst der Drache, liegt der Trog in zwei
-    // Ebenen um den Kopf: der ganze Trog hinter dem Drachen (Standlinie knapp über der Türkante), der vordere Rand
-    // davor – so liegt die Schnauze im Trog und nur der Rand verdeckt ihre Spitze. Sonst hängt der Trog vor dem Hals,
-    // der hinter der Tür steckt.
+    // Trog außen an der Tür mit dem Futter laut Plan (gemalte Varianten), vor dem Drachen. Frisst er, liegt der Kopf in
+    // eigener Ebene zwischen Trog und vorderem Rand (`trogEbenen`): Das Futter verdeckt den Hals, der Kopf liegt darauf,
+    // und nur der Rand verdeckt die Schnauzenspitze.
     const trog = anker(v, `trog-${n}`);
     const sorte = futter[0] ?? 'leer';
     const trogHotspot = {
@@ -173,12 +181,12 @@ function aufbauenStall(k: RaumKontext, v: Variante): Szene {
     const rand = gibtBild('stall/tuertrog-rand');
     objekte.push({
       art: 'bild', id: `trog-${n}`, anker: `trog-${n}`, bild: gibtBild(`stall/tuertrog-${sorte}`) ? `stall/tuertrog-${sorte}` : `stall/trog-${sorte}`,
-      x: trog.x, y: trog.y, b: trog.b ?? STALL_MASSE.trog, schatten: false, ...(rand && zustand.variante === 'fressen' ? { z: tuer.y - 1 } : {}), hotspot: trogHotspot,
+      x: trog.x, y: trog.y, b: trog.b ?? STALL_MASSE.trog, schatten: false, z: trogEbenen(trog).trog, hotspot: trogHotspot,
     });
     if (rand) {
       objekte.push({
         art: 'bild', id: `trogrand-${n}`, anker: `trog-${n}`, bild: 'stall/tuertrog-rand', x: trog.x, y: trog.y, b: trog.b ?? STALL_MASSE.trog,
-        schatten: false, schattenEbene: false, hotspot: trogHotspot,
+        schatten: false, schattenEbene: false, z: trogEbenen(trog).rand, hotspot: trogHotspot,
       });
     }
   });

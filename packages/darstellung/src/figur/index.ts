@@ -26,4 +26,4 @@ export {
   KAMPF_BEWEGUNG, KAMPF_BLENDE, kampfStellung, feinesZeichen, kampfFolge, kampfGang, kampfMasse, kampfPaar,
   type KampfOptionen, type KampfSchritt, type KampfFolgeOptionen, type GangAngaben, type GangAusgang, type KampfMasse, type KampfPaar,
 } from './kampf.ts';
-export { BAND_FALL } from './baender.ts';
+export { BAND_FALL, BAND_FARBEN } from './baender.ts';

@@ -11,6 +11,7 @@
 -->
 <script lang="ts">
   import { untrack } from 'svelte';
+  import { BAND_FARBEN } from '@drachen/darstellung';
   import {
     ARTEN, DISZIPLIN_NAMEN, KAMPF, KAMPFART_REGEL, KOMMANDO, KOMMANDOS, type Kampfart, type Kampfaufgabe, type Kommando, type Seite, kampfBilanz, kampfLage, kampfartVon, rundeErgebnis, kampf,
   } from '@drachen/kern';
@@ -379,7 +380,8 @@
   data-lp-gegner={!artRegel.mitBaendern ? seiten.gegner.lp : undefined}
 >
   {#snippet oben(pause)}
-    <div class="kampf-kopf">
+    <!-- Bänderfarben aus der Darstellung (`BAND_FARBEN`) als Stilvariablen für die Bänder-Anzeige -->
+    <div class="kampf-kopf" style:--band-eigen={BAND_FARBEN.eigen.grund} style:--band-gegner={BAND_FARBEN.gegner.grund}>
       <div class="kampf-partei" class:dran={zweispieler && ab.phase === 'wahl' && aktiverSeite === 'eigen'} data-partei="eigen">
         <strong class="kampf-name">{drache}</strong>
         {#if artRegel.mitBaendern}

@@ -6,6 +6,7 @@
  * abgerissene Bänder fallen an der Figur (Darstellung) und bleiben danach vor dem Drachen im Sand liegen. Die Figuren
  * zeichnet `figur.ts`.
  */
+import { BAND_FARBEN, type BandSeite } from '@drachen/darstellung';
 import type { Band } from './texte.ts';
 
 /** Rein dekorative Requisiten am Kampfring (wechseln nach Spieltag/Seed; ohne Regelwirkung, ADR 0037). */
@@ -22,10 +23,10 @@ export const KAMPF_HOEHE = 540;
 const TUSCHE = 'rgba(62, 40, 18, 0.9)';
 const SCHATTEN = { farbe: 'rgba(50, 32, 10, 0.28)', weich: 5, dx: 1.5, dy: 2.5 } as const;
 
-/** Bänderfarben: der eigene Drache blau, der Gegner violett (wie die Bänder der Darstellung und `--band-eigen`, `--band-gegner`). */
-const BAND_FARBE = { eigen: '#24489a', gegner: '#6b2d8f' } as const;
+/** Bänderfarben (Grund) aus der Darstellung: der eigene Drache blau, der Gegner violett. */
+const BAND_FARBE = { eigen: BAND_FARBEN.eigen.grund, gegner: BAND_FARBEN.gegner.grund } as const satisfies Record<BandSeite, string>;
 
-export type KampfSeite = keyof typeof BAND_FARBE;
+export type KampfSeite = BandSeite;
 
 const RING = { x: 480, y: 408, rx: 452, ry: 116 } as const;
 /** Bodenlinie der Drachen und ihr Abstand, solange keine Figuren da sind (sonst aus `kampfPaar`). */

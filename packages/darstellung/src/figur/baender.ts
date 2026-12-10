@@ -29,8 +29,11 @@ const SITZ = { hals: 0.42, flanke: 0.62, schweif: 0.62 } as const satisfies Reco
 /** Sekunden, die ein abgerissenes Band fliegt und fällt; danach ist es weg. */
 export const BAND_FALL = 1.4;
 
-/** Farben je Seite: Grund, Streifen und Knoten. */
-const FARBEN = {
+/**
+ * Farben je Seite: Grund, Streifen und Knoten. Einzige Quelle der Bänderfarben: Die App nimmt den Grund auch für die
+ * Fahne des Richters, die Bänder im Sand und die Bänder-Anzeige über der Bühne.
+ */
+export const BAND_FARBEN = {
   // Blau und Violett: kein Drache der Spielarten trägt sie als Grundfarbe (der Glutdrache ist rot, der Funkendrache
   // golden); der helle Mittelstreifen hebt das Band auch vom hellblauen Himmelsdrachen ab
   eigen: { grund: '#24489a', streifen: '#e6eeff' },
@@ -190,7 +193,7 @@ export function zeichneBaender(ctx: CanvasRenderingContext2D, f: Gliederfigur, l
     });
     ctx.closePath();
     ctx.globalAlpha = form.deckung;
-    ctx.fillStyle = FARBEN[seite][form.farbe];
+    ctx.fillStyle = BAND_FARBEN[seite][form.farbe];
     ctx.fill();
     if (form.farbe === 'grund') ctx.stroke();
   }

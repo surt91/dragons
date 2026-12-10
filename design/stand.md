@@ -2,18 +2,17 @@
 
 Zuerst lesen, wenn eine Sitzung neu einsteigt. Kurz halten nach den Regeln für Arbeitsdokumente in [AGENTS.md](../AGENTS.md#aufbau).
 
-Stand: 2026-12-09. Kern-1.0, Phase 6, die Notizen 10, Block J, die Taskliste Abnahme 1.0 (Blöcke F–K) und die Leibhaut sind auf `main`. Seit E1 (ADR 0038) laden Spielstände von vor dem 2026-12-04 nicht mehr; bis 1.0 können Formänderungen Stände erneut ungültig machen.
+Stand: 2026-12-10. Kern-1.0, Phase 6, die Notizen 10, Block J, die Taskliste Abnahme 1.0 (Blöcke F–K), die Leibhaut und die Einheitlichen Drachen (E1–E7, F1–F8) sind auf `main`. Seit E1 (ADR 0038) laden Spielstände von vor dem 2026-12-04 nicht mehr; bis 1.0 können Formänderungen Stände erneut ungültig machen.
 
 ## Gerade in Arbeit
 
-- Keine. Einheitliche Drachen E1–E6 auf `main`, nicht gepusht; E7 (Abschluss) steht aus.
+- Keine.
 
 ## Hier weitermachen
 
 1. **Abnahme vor 1.0:** Punkte „zur Abnahme“ in den [Beobachtungen](beobachtungen/README.md) (u. a. Proben-Strecken nach dem Feinschliff Q1–Q9, Grauschwinge im Kampf, Renn-Proben-Schwelle P7, Kampf-Breite, Kontaktbögen) und die Liste [Abnahme im Devserver](abnahme-1-0-devserver.md); Titelvorschläge in [Titelideen](titelideen.md).
-2. **Einheitliche Drachen** (vor 1.0): [Taskliste](taskliste-einheitliche-drachen.md), E1–E6 und der Feinschliff F1–F8 erledigt; offen E7 (Abschluss).
-3. **Leistungsoptimierung** (vor 1.0, nach den einheitlichen Drachen; allgemein Flaschenhälse beseitigen; Rest der Stall-Ladezeit aus E4/F8 in den [Beobachtungen](beobachtungen/drachen-darstellung.md)): [Roadmap](roadmap.md), Phase 6.
-4. **Abschluss:** Befunde umsetzen, Spieltitel & Veröffentlichung klären, danach der **Firefox-Prüflauf** (`./werkzeuge/abschluss.sh --firefox`).
+2. **Leistungsoptimierung** (vor 1.0; allgemein Flaschenhälse beseitigen; Rest der Stall-Ladezeit aus E4/F8 in den [Beobachtungen](beobachtungen/drachen-darstellung.md)): [Roadmap](roadmap.md), Phase 6.
+3. **Abschluss:** Befunde umsetzen, Spieltitel & Veröffentlichung klären, danach der **Firefox-Prüflauf** (`./werkzeuge/abschluss.sh --firefox`).
 
 ## Liegt beim Auftraggeber
 

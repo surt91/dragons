@@ -102,7 +102,7 @@ Entschieden in der [Ergänzung zu ADR 0002](../entscheidungen/0002-minispiele-le
 
 - **Stallbursche ab Spielbeginn**: Ein günstiger Einsteiger-Coach (Skill 0, Startwert `p̄ ≈ 0,40`) ist von Anfang an im Gestüt und kann alle Disziplinen automatisch auflösen. So gilt [ADR 0002](../entscheidungen/0002-minispiele-leistungskorridor-und-coaches.md) weiter (automatisch nur mit Personal). Echte Coaches heben den Erwartungswert.
 - **Nennungslimit**: höchstens drei Starts je Festtag und Gestüt, je Drache ein Start. Das hält die Saison überschaubar und zwingt zur Auswahl der besten Drachen. Der Ligakampf belegt keine der drei Nennungen ([ADR 0033](../entscheidungen/0033-kampfliga.md), vorläufig).
-- **Assistenzmodus** (Barrierefreiheit): In den Einstellungen lässt sich `p` fest auf 0,5 setzen, ohne Coach-Kosten. Er ersetzt das Minispiel des selbst geführten Starts und behält dessen Bindungszuwachs, damit niemand wegen einer Einschränkung schlechter gestellt ist. Weil er nur für diesen einen Start gilt, verdrängt er das Personal nicht. Er ist neutral fürs Balancing, weil er dem durchschnittlichen Spieler entspricht, und hilft bei Rhythmus- oder Feinmotorik-Hürden.
+- **Assistenzmodus** (Barrierefreiheit): In den Einstellungen lässt sich `p` auf einen festen Wert setzen (`ASSISTENZ_P`), ohne Coach-Kosten. Er ersetzt das Minispiel des selbst geführten Starts und behält dessen Bindungszuwachs, damit niemand wegen einer Einschränkung schlechter gestellt ist. Weil er nur für diesen einen Start gilt, verdrängt er das Personal nicht. Er ist neutral fürs Balancing, weil er dem durchschnittlichen Spieler entspricht, und hilft bei Rhythmus- oder Feinmotorik-Hürden.
 
 ### Coaches
 

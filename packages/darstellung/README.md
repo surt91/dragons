@@ -1,7 +1,8 @@
 # @drachen/darstellung
 
-Zeichnet Drachen und Eier als Papiertheater (ADR 0015): gemalte Teile, prozedurale Geometrie, WebGL-Renderer und die
-Gliederfigur, die sich in 2D bewegt. Überblick über alle Exporte: Kopfkommentar in `src/index.ts`; Regeln: `AGENTS.md`.
+Zeichnet Drachen und Eier als Papiertheater (ADR 0015): gemalte Teile, prozedurale Geometrie, ein WebGL-Renderer
+für die Teile (keine ganzen Drachen) und die Gliederfigur, die sich in 2D bewegt; feste Bilder sind Schnappschüsse der
+Figur (`src/figur/schnappschuss.ts`). Überblick über alle Exporte: Kopfkommentar in `src/index.ts`; Regeln: `AGENTS.md`.
 Vorschauseiten: `npx vite packages/darstellung` (Demo unter `/demo/`), Aufnahmen mit
 `node packages/app/werkzeuge/demo-aufnehmen.mjs`.
 

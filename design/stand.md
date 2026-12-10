@@ -6,17 +6,17 @@ Stand: 2026-12-10. Kern-1.0, Phase 6, die Notizen 10, Block J, die Taskliste Abn
 
 ## Gerade in Arbeit
 
-- Zweite Runde „Zu korrigieren vor 1.0“ (Roadmap): Fressen, Händlerhof-Schatten, Kampf-Maßstab und Richter, Porträt-Ähnlichkeit und -Anschnitt, Brunnen-Szenenbilder. Hauptsitzung, nacheinander.
+- Keine.
 
 ## Hier weitermachen
 
-1. **Zu korrigieren vor 1.0:** beide Runden der Befunde vom 2026-12-10 in der [Roadmap](roadmap.md#phase-6--feinschliff-und-veröffentlichung) (Dankschreiben heraus, Überlappungen in Kinderstube und Hof plus allgemeine Prüfung, Quaste des Himmelsdrachen, Kalender und Wandkarte im Kontor).
+1. **Zu korrigieren vor 1.0:** erste Runde der Befunde vom 2026-12-10 und die drei Porträt-Neuerzeugungen (Nano Banana) der zweiten Runde in der [Roadmap](roadmap.md#phase-6--feinschliff-und-veröffentlichung) (Dankschreiben heraus, Überlappungen in Kinderstube und Hof plus allgemeine Prüfung, Quaste des Himmelsdrachen, Kalender und Wandkarte im Kontor).
 2. **Abnahme vor 1.0:** Punkte „zur Abnahme“ in den [Beobachtungen](beobachtungen/README.md) (u. a. Proben-Strecken nach Q1–Q9, Grauschwinge im Kampf, Renn-Proben-Schwelle P7, Kampf-Breite, Kontaktbögen) und die Liste [Abnahme im Devserver](abnahme-1-0-devserver.md); Titelvorschläge in [Titelideen](titelideen.md).
 3. **Abschluss:** Befunde umsetzen, Spieltitel & Veröffentlichung klären, mit 1.0 `version-7.json` einfrieren ([Technik und Pflege](beobachtungen/technik-und-pflege.md)), danach der **Firefox-Prüflauf** (`./werkzeuge/abschluss.sh --firefox`).
 
 ## Liegt beim Auftraggeber
 
-- **Abnahme vor 1.0:** [Abnahme im Devserver](abnahme-1-0-devserver.md); die lokale Bildliste `packages/app/screenshots/zur-abnahme-2026-12-10.md` ist bis auf Teil G beurteilt.
+- **Abnahme vor 1.0:** [Abnahme im Devserver](abnahme-1-0-devserver.md); in der lokalen Bildliste `packages/app/screenshots/zur-abnahme-2026-12-10.md` Teil H (Nachher-Bilder der zweiten Runde: Fressen, Händlerhof-Schatten, Kampf, Brunnen) und Teil G.
 - **Spieltest:** Wertung der Minispiele (vor allem Zielschießen); Punkte 7–12 des Spieltests vom 2026-11-13; Gründungspunkte Normal (25) im Spieltest; Texte der 24 behobenen Abenteuer-Lücken (C5/C7) prüfen ([Spielgefühl und Balancing](beobachtungen/spielgefuehl-und-balancing.md)).
 - Freiwillig: Repo öffentlich stellen und Pages-Quelle „GitHub Actions“; Dependabot.
 

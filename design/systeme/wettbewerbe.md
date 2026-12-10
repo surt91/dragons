@@ -50,7 +50,7 @@ Stand 2026-11-07, Zahlen in `packages/kern/src/spiel/daten/wettbewerb.ts`, Probe
 |---|---|
 | Dorf | etwa auf dem Niveau guter Wildtiere |
 | Regional | zwischen Dorf und Königlich, aber so hoch, dass trainierte Gründer dort nicht sofort aufs Podest kommen |
-| Königlich | etwa 25 % über der Dorfliga |
+| Königlich | klar über der Regionalliga; der Anteil am Ideal je Liga steht in `NPC_FELD[liga].schau` (`daten/wettbewerb.ts`) |
 
 Wie stark die Rennfelder der Königlichen Liga sind, legen die Entscheidungen nicht fest; Startwerte stehen im Code (`NPC_FELD.koeniglich.rennen`) und warten auf den Spieltest.
 

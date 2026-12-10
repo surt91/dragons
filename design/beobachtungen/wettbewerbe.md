@@ -18,7 +18,6 @@ Disziplinen, Klassen, Lindwurm und Bodenrennen (ADR 0017), Zielschießen (ADR 00
 | **Zur Abnahme:** Rufschwelle 40, Idealstandard mit neuem Merkmal „Schillern“ (Opal im Wildbestand 15 % statt 5 %), Gastgestüte von der Wolkenterrasse, Felder (Flugrennen Regional 1, Königlich 1,5), Rivalin Kaltfurt | Himmelsdrache 2026-11-17 | beobachten | **Auftraggeber 2026-12-07:** vorläufig abgenommen (ADR 0029); im Spieltest der Regionalliga ansehen. Zahlen in `SPIEL_ART`, `IDEALSTANDARD`, `NPC_FELD`, `GAST_GESTUETE` |
 | Der Odem ist bei allen Arten ein Feuerball, auch beim Himmelsdrachen (Wind), Wyvern (Gift) und Lindwurm (Erde); das Element wirkt im Zielschießen nicht | Himmelsdrache 2026-11-17 | beobachten | Odem je Element zeichnen (Farbe, Form), wenn Elemente im Spiel eine Rolle bekommen |
 | In der Ringvorführung fehlt dem Himmelsdrachen wie dem Lindwurm das Merkmal „Flügel“; mag ein Richter Flügel nicht, ist diese Abneigung für ihn wirkungslos | Himmelsdrache 2026-11-17 | beobachten | – |
-| Test „Gelege mit einem Ei“ des Lindwurms (`lindwurm.test.ts`) erzeugt in jedem Seed dasselbe Tier (die Nummer im leeren Gestüt bestimmt den Zufall), prüft also nur ein Weibchen | Himmelsdrache 2026-11-17 | offen | wie im Test des Himmelsdrachen mehrere Tiere in einem Stand |
 
 ## Zielschießen
 

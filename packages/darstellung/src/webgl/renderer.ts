@@ -125,6 +125,14 @@ function leinwandStufe(noetig: number, bisher: number): number {
 }
 /** Bis zu dieser Kantenlänge wächst die Zeichenleinwand in groben Stufen. */
 const LEINWAND_GROB = 4096;
+/**
+ * Nach so vielen Millisekunden ohne Auftrag schrumpft eine größere Zeichenleinwand auf `LEINWAND_RUHE_KANTE`: Ihre
+ * Zeichenpuffer (geglättet, Box 3072 × 2816 ≈ 350 MB) blieben sonst liegen, und jedes `readPixels` löste die ganze
+ * Fläche auf (Bruthaus nach der Box), in Firefox auch jedes `drawImage` aus ihr. Innerhalb einer Folge von Aufträgen
+ * (ein Raum) wechselt die Größe so nicht hin und her; die Kante fasst die kleinen Bilder (Porträt, Eier) ohne Wachsen.
+ */
+const LEINWAND_RUHE_MS = 500;
+const LEINWAND_RUHE_KANTE = 1024;
 
 function neueTextur(gl: WebGL2RenderingContext, wrapS: number, wrapT: number): WebGLTexture {
   const tex = gl.createTexture();
@@ -195,6 +203,7 @@ export class DrachenRenderer {
   private readonly musterTexturen = new Map<string, WebGLTexture>();
   /** Wo das zuletzt gezeichnete Bild im GL-Kanvas liegt (Pixel, y nach unten); der Kanvas ist mindestens so groß. */
   private bereich = { x: 0, y: 0, breite: 1, hoehe: 1 };
+  private ruheUhr: ReturnType<typeof setTimeout> | null = null;
 
   /**
    * Stärke der zweiten Lasur auf den Turing-Mustern (0 = Musterfarbe nur als Lasur wie die Haut,
@@ -389,13 +398,30 @@ export class DrachenRenderer {
   }
 
   /**
-   * Die Leinwand wächst nur, und in groben Stufen (`leinwandStufe`): Jede Größenänderung legt die Zeichenpuffer neu an
+   * Die Leinwand wächst während der Aufträge nur, und in groben Stufen (`leinwandStufe`), geschrumpft wird erst in Ruhe
+   * (`inRuheVerkleinern`): Jede Größenänderung legt die Zeichenpuffer neu an
    * und wartet auf die Grafik (pixelgenau wachsend kostete das im Zuchtbuch ≈ 160 ms). Bilder liegen unten links
    * (Ursprung von WebGL).
    */
   private leinwandMindestens(breite: number, hoehe: number): void {
     if (this.canvas.width < breite) this.canvas.width = leinwandStufe(breite, this.canvas.width);
     if (this.canvas.height < hoehe) this.canvas.height = leinwandStufe(hoehe, this.canvas.height);
+    this.inRuheVerkleinern();
+  }
+
+  /** Plant das Schrumpfen nach `LEINWAND_RUHE_MS` ohne weiteren Auftrag (jeder Auftrag schiebt es hinaus). */
+  private inRuheVerkleinern(): void {
+    if (this.ruheUhr !== null) clearTimeout(this.ruheUhr);
+    this.ruheUhr = null;
+    if (this.canvas.width <= LEINWAND_RUHE_KANTE && this.canvas.height <= LEINWAND_RUHE_KANTE) return;
+    this.ruheUhr = setTimeout(() => {
+      this.ruheUhr = null;
+      if (this.frei) return;
+      this.canvas.width = Math.min(this.canvas.width, LEINWAND_RUHE_KANTE);
+      this.canvas.height = Math.min(this.canvas.height, LEINWAND_RUHE_KANTE);
+      // gleich benutzen: Browser, die Zeichenpuffer erst bei Gebrauch neu anlegen, tun das so jetzt in Ruhe
+      if (!this.gl.isContextLost()) this.leeren(1, 1);
+    }, LEINWAND_RUHE_MS);
   }
 
   /**
@@ -640,6 +666,7 @@ export class DrachenRenderer {
     const gl = this.gl, res = this.res;
     this.frei = true;
     this.res = null;
+    if (this.ruheUhr !== null) clearTimeout(this.ruheUhr);
     for (const t of this.texturen.values()) gl.deleteTexture(t.tex);
     this.texturen.clear();
     for (const t of this.musterTexturen.values()) gl.deleteTexture(t);

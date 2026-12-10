@@ -1,0 +1,17 @@
+{
+  "art": "schaustueck",
+  "schluessel": "trophaeenzimmer/wandstueck-schildUndSchwert",
+  "stil": "papier-federaquarell",
+  "modell": "Nano Banana 3 (image-generator)",
+  "datum": "2026-12-10",
+  "groesse": [
+    500,
+    418
+  ],
+  "roh_groesse": [
+    1152,
+    864
+  ],
+  "original": "input/wandstueck-schildUndSchwert.png",
+  "hinweis": "Natives RGBA-PNG ohne Nachfreistellen (Alpha-Rauschen < 4 bereinigt, auf Inhalts-BBox zugeschnitten), Stilreferenz wandstueck-gruendungsurkunde + wandstueck-meisterurkunde"
+}

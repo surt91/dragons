@@ -1,0 +1,17 @@
+{
+  "art": "schaustueck",
+  "schluessel": "trophaeenzimmer/wandstueck-standardtreue",
+  "stil": "papier-federaquarell",
+  "modell": "Nano Banana 3 (image-generator)",
+  "datum": "2026-12-10",
+  "groesse": [
+    341,
+    509
+  ],
+  "roh_groesse": [
+    832,
+    1248
+  ],
+  "original": "input/wandstueck-standardtreue.png",
+  "hinweis": "Natives RGBA-PNG ohne Nachfreistellen (Alpha-Rauschen < 4 bereinigt, auf Inhalts-BBox zugeschnitten), Stilreferenz wandstueck-gruendungsurkunde + wandstueck-meisterurkunde"
+}

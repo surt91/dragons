@@ -9197,6 +9197,44 @@
     "breite": 391,
     "hoehe": 538
   },
+  "trophaeenzimmer/wandstueck-schildUndSchwert": {
+    "datei": "trophaeenzimmer/wandstueck-schildUndSchwert.webp",
+    "art": "sprite",
+    "breite": 500,
+    "hoehe": 418,
+    "fuss": [
+      0.5,
+      0.9952
+    ],
+    "stand": [
+      0.298,
+      0.996
+    ],
+    "schwerpunkt": [
+      0.4998,
+      0.5631
+    ],
+    "quelle": "Nano Banana 3: trophaeenzimmer/wandstueck-schildUndSchwert"
+  },
+  "trophaeenzimmer/wandstueck-standardtreue": {
+    "datei": "trophaeenzimmer/wandstueck-standardtreue.webp",
+    "art": "sprite",
+    "breite": 341,
+    "hoehe": 509,
+    "fuss": [
+      0.4985,
+      0.9961
+    ],
+    "stand": [
+      0.0029,
+      0.9971
+    ],
+    "schwerpunkt": [
+      0.4986,
+      0.5659
+    ],
+    "quelle": "Nano Banana 3: trophaeenzimmer/wandstueck-standardtreue"
+  },
   "waechterhalle/halle-leer": {
     "datei": "waechterhalle/halle-leer.webp",
     "art": "hintergrund",

@@ -17,7 +17,6 @@ Stand: 2026-12-10. Kern-1.0, Phase 6, die Notizen 10, Block J, die Taskliste Abn
 ## Liegt beim Auftraggeber
 
 - **Rest des Kontaktbogens** `packages/app/screenshots/beobachtungen-2026-12-10/index.html` (lokal), noch ohne Urteil: Liegeposen, Nest/Ei, Glutdrache, Schlagschatten im Händlerhof, Karte lesen.
-- **Bilder der zwei neuen Wandstücke** (Schild und Schwert, Standardtreue-Urkunde) über Nano Banana in Antigravity; Liste mit Maßen in [Räume und Bilder](beobachtungen/raeume-und-bilder.md). Bis dahin Platzhalter.
 - **Abnahme vor 1.0:** [Abnahme im Devserver](abnahme-1-0-devserver.md), die lokale Bildliste `packages/app/screenshots/abnahme-1-0/README.md` und die Kontaktbögen `packages/app/screenshots/portraets/` und `…/szenenbilder/`.
 - **Spieltest:** Wertung der Minispiele (vor allem Zielschießen); Punkte 7–12 des Spieltests vom 2026-11-13; Gründungspunkte Normal (25) im Spieltest; Texte der 24 behobenen Abenteuer-Lücken (C5/C7) prüfen ([Spielgefühl und Balancing](beobachtungen/spielgefuehl-und-balancing.md)).
 - Freiwillig: Repo öffentlich stellen und Pages-Quelle „GitHub Actions“; Dependabot.

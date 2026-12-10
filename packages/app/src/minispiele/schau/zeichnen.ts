@@ -784,8 +784,10 @@ function zeichneFinalGegner(ctx: CanvasRenderingContext2D, b: SchauBild): void {
 // ------------------------------------------------------------------ Gesamtbild
 
 export function zeichneSchau(ctx: CanvasRenderingContext2D, massstab: number, b: SchauBild): void {
+  // Ganze Leinwand leeren: Ist sie höher als HOEHE × Maßstab, bliebe sonst die unterste Pixelzeile stehen.
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height);
   ctx.setTransform(massstab, 0, 0, massstab, 0, 0);
-  ctx.clearRect(0, 0, BREITE, HOEHE);
   const gemalt = kulissenBild('minispiele/kulisse-schau');
   if (gemalt) {
     ctx.drawImage(gemalt, 0, 0, BREITE, HOEHE);

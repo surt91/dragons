@@ -425,8 +425,10 @@ function keuchen(ctx: CanvasRenderingContext2D, b: KampfBild, seite: KampfSeite,
 
 /** Zeichnet ein Bild des Kampfs. */
 export function zeichneKampf(ctx: CanvasRenderingContext2D, massstab: number, b: KampfBild): void {
+  // Ganze Leinwand leeren: Ist sie höher als KAMPF_HOEHE × Maßstab, bliebe sonst die unterste Pixelzeile stehen.
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height);
   ctx.setTransform(massstab, 0, 0, massstab, 0, 0);
-  ctx.clearRect(0, 0, KAMPF_BREITE, KAMPF_HOEHE);
   const gemalt = kulissenBild(b.kulisseBild ?? 'minispiele/kulisse-kampf');
   if (gemalt) {
     ctx.drawImage(gemalt, 0, 0, KAMPF_BREITE, KAMPF_HOEHE);

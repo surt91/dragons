@@ -4,7 +4,7 @@
   Wird erst bei Bedarf geladen.
 
   URL-Parameter (hinter dem Hash, z. B. #/minispiele?spiel=rennen&drache=ref:wyvern&seed=7):
-  - spiel=schau|schau-meister|rennen|bodenrennen|scheiben|weite|kruege|karte-<Schatzsuche>, drache=<Drachen-Id> oder ref:<ArtId>,
+  - spiel=schau|schau-meister|rennen|bodenrennen|scheiben|weite|kruege|ziel-meister|karte-<Schatzsuche>, drache=<Drachen-Id> oder ref:<ArtId>,
     seed=<Zahl> (Zielschießen: Ziele und Wind aus dem Seed, der Wind nach der Jahreszeit des Spielstands; Karte lesen:
     die Karte der Schatzsuche aus dem Seed wie im Spiel)
   - Kampf (spiel=kampf|kampf-ko): gegner=<Art> (Gegnerart), finte=<0–0,45> (wie oft er
@@ -20,7 +20,7 @@
   import {
     type ArtId, type Aussehen, type AttributId, ARTEN, type Disziplin, type Rennklasse, REFERENZ_AUSSEHEN, SCHATZSUCHEN, type SchatzsucheId, type Zielbahn,
     type Zielschiessaufgabe, auspraegung, aussehenVon, ergebnisText, kartelesen, phaenotypVon, quellenName, rennlauf, rennwert, schatzkarte,
-    sichereHinweise, stallDrachen, zielfuehrung, zielscheiben, zielwind, type Kampfart, SPIEL_ARTEN, type SpielArt, probeKampfaufgabe,
+    sichereHinweise, stallDrachen, zielfuehrung, zielscheiben, zielwind, meisterschaftsWoche, schiessMeisterschaftsGegner, stellwerte, veranstaltungenInWoche, type Kampfart, SPIEL_ARTEN, type SpielArt, probeKampfaufgabe,
   } from '@drachen/kern';
   import Seitenkopf from '../lib/komponenten/Seitenkopf.svelte';
   import Piktogramm from '../lib/komponenten/Piktogramm.svelte';
@@ -45,7 +45,7 @@
    */
   type JeSpiel<T extends Record<SpielId, object>> = T;
   type SpielartZusatz = JeSpiel<{
-    schau: { readonly meisterschaft?: true }; rennen: { readonly rennklasse: Rennklasse }; zielschiessen: { readonly bahn: Zielbahn };
+    schau: { readonly meisterschaft?: true }; rennen: { readonly rennklasse: Rennklasse }; zielschiessen: { readonly bahn: Zielbahn; readonly meisterschaft?: true };
     kampf: { readonly kampfart: Kampfart };
     kartelesen: { readonly schatzsuche: SchatzsucheId };
   }>;
@@ -61,6 +61,7 @@
     scheiben: { name: 'Zielschießen: Scheiben', art: { spiel: 'zielschiessen', bahn: 'scheiben' }, regler: ZIEL_REGLER },
     weite: { name: 'Zielschießen: Weitziele', art: { spiel: 'zielschiessen', bahn: 'weite' }, regler: ZIEL_REGLER },
     kruege: { name: 'Zielschießen: Tonkrüge', art: { spiel: 'zielschiessen', bahn: 'kruege' }, regler: ZIEL_REGLER },
+    'ziel-meister': { name: 'Zielschieß-Meisterschaft (Duell)', art: { spiel: 'zielschiessen', bahn: 'scheiben', meisterschaft: true }, regler: ZIEL_REGLER },
     kampf: { name: 'Bänderkampf', art: { spiel: 'kampf', kampfart: 'baender' }, regler: KAMPF_REGLER },
     'kampf-ko': { name: 'K.-o.-Kampf (LP)', art: { spiel: 'kampf', kampfart: 'ko' }, regler: KAMPF_REGLER },
     'karte-koehlerin': KARTE('koehlerin'),
@@ -84,7 +85,16 @@
         ...(art.meisterschaft ? { schauformat: 'meisterschaft' as const, schauGegner: PROBE_SCHAUGEGNER } : {}),
       };
       case 'rennen': return { spiel: art.spiel, seed: s, rennklasse: art.rennklasse, ...probeRennen(art.rennklasse, s, w), ...probeFeld(s, w, art.rennklasse), onergebnis: (e) => ergebnis('rennen', e) };
-      case 'zielschiessen': return { spiel: art.spiel, seed: s, aufgabe: probeAufgabe(art.bahn, s, w), onergebnis: (e) => ergebnis('zielschiessen', e) };
+      case 'zielschiessen': {
+        if (!art.meisterschaft) return { spiel: art.spiel, seed: s, aufgabe: probeAufgabe(art.bahn, s, w), onergebnis: (e) => ergebnis('zielschiessen', e) };
+        // Die echte Meisterschaft der Dorfliga im ersten Jahr: Ziele und Gegner wie im Spiel, die eigenen Werte aus den Reglern
+        const v = veranstaltungenInWoche(meisterschaftsWoche('zielschiessen') - 1).find((x) => x.disziplin === 'zielschiessen' && x.liga === 'dorf')!;
+        const schiessGegner = schiessMeisterschaftsGegner(s, v, stellwerte(spielstand.stand)).map((g) => ({ ...g, aussehen: REFERENZ_AUSSEHEN[g.art] }));
+        return {
+          spiel: art.spiel, seed: s, aufgabe: { ...probeAufgabe(art.bahn, s, w), ziele: zielscheiben(s, v), schiessformat: 'meisterschaft' }, schiessformat: 'meisterschaft' as const, schiessGegner,
+          onergebnis: (e) => ergebnis('zielschiessen', e),
+        };
+      }
       case 'kampf': return {
         spiel: art.spiel, seed: s, aufgabe: probeKampf(art.kampfart, s, w),
         gegner: kampfGegner({ name: 'Probegegner', gestuet: 'Entwicklerseite', art: gegnerart }), onergebnis: (e) => ergebnis('kampf', e),

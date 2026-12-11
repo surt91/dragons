@@ -10,7 +10,7 @@ Stand: 2026-12-11. Kern-1.0, Phase 6, die Notizen 10, Block J, die Taskliste Abn
 
 ## Hier weitermachen
 
-1. **Dritte Korrekturrunde** (2026-12-11): alle Punkte erledigt; offen nur Abschlussprüfung und Push.
+1. **Dritte Korrekturrunde** (2026-12-11): offen nur noch „Bauzeichentisch an die Wand“ (Roadmap; Nano Banana als Option); danach Abschlussprüfung und Push.
 2. **Abnahme vor 1.0:** Punkte „zur Abnahme“ in den [Beobachtungen](beobachtungen/README.md) (u. a. Proben-Strecken nach Q1–Q9, Grauschwinge im Kampf, Renn-Proben-Schwelle P7, Kampf-Breite, Kontaktbögen) und die Liste [Abnahme im Devserver](abnahme-1-0-devserver.md); Titelvorschläge in [Titelideen](titelideen.md).
 3. **Abschluss:** Befunde umsetzen, Spieltitel & Veröffentlichung klären, mit 1.0 `version-7.json` einfrieren ([Technik und Pflege](beobachtungen/technik-und-pflege.md)), danach der **Firefox-Prüflauf** (`./werkzeuge/abschluss.sh --firefox`).
 

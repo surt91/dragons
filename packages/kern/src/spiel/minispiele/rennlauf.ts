@@ -355,9 +355,18 @@ export interface RennEingabe {
 
 export const KEINE_EINGABE: RennEingabe = { hoch: false, runter: false, sprint: false, zielY: null };
 
-export function startZustand(strecke: Strecke, fw: Fahrwerte): RennZustand {
+/**
+ * Starthöhe des i-ten Gegners im Feld (0, 1, 2 …): abwechselnd über und unter der Starthöhe, je Paar um
+ * `GEGNER_PILOT.startStaffel` weiter außen, innerhalb von Decke und Boden. Der eigene Drache startet auf `startY`.
+ */
+export function gegnerStartY(strecke: Pick<Strecke, 'startY'>, i: number): number {
+  const versatz = (Math.floor(i / 2) + 1) * GEGNER_PILOT.startStaffel * (i % 2 === 0 ? -1 : 1);
+  return begrenze(strecke.startY + versatz, RENNLAUF.decke, RENNLAUF.boden);
+}
+
+export function startZustand(strecke: Strecke, fw: Fahrwerte, y: number = strecke.startY): RennZustand {
   return {
-    t: 0, x: 0, y: strecke.startY, vy: 0, tempo: fw.reise, energie: fw.energieMax, erschoepftBis: 0,
+    t: 0, x: 0, y, vy: 0, tempo: fw.reise, energie: fw.energieMax, erschoepftBis: 0,
     rivaleX: fw.reise * RENNLAUF.rivaleVorsprung, naechstesTor: 0, tore: [],
     sprintet: false, windschatten: false, thermik: false, erschoepft: false,
     stolperBis: 0, gestreift: [], geroell: false, platte: false,
@@ -550,16 +559,19 @@ export function erzeugePilot(art: PilotArt, s: Strecke, fw: Fahrwerte, seed = 1)
  * Simulierter Gegner-Pilot für das Feldrennen (C8, ADR 0042): steuert einen Gegner deterministisch aus seiner
  * Führungsgüte `fuehrung` (0–1) und seinem Seed. Höhere Führung fliegt sauberer, nimmt Thermik und teilt Sprints
  * besser ein; niedrige Führung wackelt stärker und verpasst gelegentlich ein Tor. Im Feldrennen gilt ohnehin
- * `schrittmacher: 'ohne'` (kein Windschatten).
+ * `schrittmacher: 'ohne'` (kein Windschatten). Von seiner Starthöhe `startY` (`gegnerStartY`) findet er bis
+ * kurz vor dem ersten Tor allmählich zur Linie, damit das Feld am Start über die Höhe verteilt bleibt.
  */
-export function erzeugeGegnerPilot(s: Strecke, fw: Fahrwerte, fuehrung: number, _seed: number): Pilot {
+export function erzeugeGegnerPilot(s: Strecke, fw: Fahrwerte, fuehrung: number, _seed: number, startY: number): Pilot {
   const p = auf01(fuehrung);
+  const startVersatz = startY - s.startY;
+  const aufloesung = fw.reise * GEGNER_PILOT.startAufloesung;
   // Monotones Sprint-Budget: höhere Führung setzt mehr Sprintzeit ein; alle Tore sauber angeflogen, damit die
   // Rennzeit streng monoton mit der Führungsgüte sinkt (Stellwert `gegnerFuehrung`).
   const sprintBudget = p * GEGNER_PILOT.sprintBudget;
 
   return (zustand) => {
-    let zielY = linienHoehe(s, zustand.x + fw.reise * GEGNER_PILOT.vorschau);
+    let zielY = linienHoehe(s, zustand.x + fw.reise * GEGNER_PILOT.vorschau) + startVersatz * Math.max(0, 1 - zustand.x / aufloesung);
     if (zustand.energie < fw.energieMax * 0.6) {
       const th = s.thermiken.find((t) => zustand.x >= t.x0 - fw.reise * 0.9 && zustand.x <= t.x1 - fw.reise * 0.2);
       const tor = naechsterWegpunkt(s, zustand.x);
@@ -571,10 +583,10 @@ export function erzeugeGegnerPilot(s: Strecke, fw: Fahrwerte, fuehrung: number, 
   };
 }
 
-/** Simuliert einen ganzen Lauf mit einem Piloten. */
-export function simuliere(s: Strecke, fw: Fahrwerte, pilot: Pilot, maxZeit: number = RENNLAUF.maxZeit): RennZustand {
-  let z = startZustand(s, fw);
-  while (!z.fertig && z.t < maxZeit) z = schritt(z, pilot(z), s, fw);
+/** Simuliert einen ganzen Lauf mit einem Piloten, gestartet auf der Höhe `startY` (im Feld: `gegnerStartY`). */
+export function simuliere(s: Strecke, fw: Fahrwerte, pilot: Pilot, startY: number = s.startY): RennZustand {
+  let z = startZustand(s, fw, startY);
+  while (!z.fertig && z.t < RENNLAUF.maxZeit) z = schritt(z, pilot(z), s, fw);
   return z;
 }
 

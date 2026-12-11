@@ -135,9 +135,9 @@
   /** Gegnerfeld aus Referenzdrachen (`feld=<n>`, dann ohne Schrittmacher), alle mit den Fahrwerten der Regler; ohne Parameter kein Feld. */
   function probeFeld(s: number, w: Partial<Record<AttributId, number>>, klasse: Rennklasse) {
     if (start.feld < 2) return {};
-    const { fahrwerte } = probeRennen(klasse, s, w);
+    const { fahrwerte, strecke } = probeRennen(klasse, s, w);
     const gegnerFeld = Array.from({ length: start.feld - 1 }, (_, i) => SPIEL_ARTEN[i % SPIEL_ARTEN.length]!).map((art, i) => ({
-      name: `${ARTEN[art].name} ${i + 1}`, gestuet: `probe-${i}`, gast: false, art, fahrwerte, fuehrung: 0.5, seed: s + i + 1, aussehen: REFERENZ_AUSSEHEN[art],
+      name: `${ARTEN[art].name} ${i + 1}`, gestuet: `probe-${i}`, gast: false, art, fahrwerte, fuehrung: 0.5, seed: s + i + 1, startY: rennlauf.gegnerStartY(strecke, i), aussehen: REFERENZ_AUSSEHEN[art],
     }));
     return { gegnerFeld };
   }

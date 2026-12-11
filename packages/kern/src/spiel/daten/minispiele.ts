@@ -210,7 +210,16 @@ export const RENN_PILOTEN = {
  * Gegner-Pilot im Feldrennen (C8, ADR 0042): Sprintzeit `sprintBudget · Führung` (s), Sprint nur über dem
  * Energieanteil `sprintAb`, Zielhöhe `vorschau` Sekunden Reiseflug voraus.
  */
-export const GEGNER_PILOT = { vorschau: 0.3, sprintBudget: 18, sprintAb: 0.14 } as const;
+export const GEGNER_PILOT = {
+  vorschau: 0.3, sprintBudget: 18, sprintAb: 0.14,
+  /**
+   * Startaufstellung im Feldrennen: Die Gegner starten abwechselnd über und unter dem eigenen Drachen (der auf der
+   * Starthöhe bleibt), je Paar um `startStaffel` (px) weiter außen. Ihren Versatz bauen sie über `startAufloesung`
+   * (s Reiseflug, vor dem ersten Tor) gleichmäßig ab und fliegen danach die Linie.
+   */
+  startStaffel: 60,
+  startAufloesung: 2.5,
+} as const;
 
 // ---------------------------------------------------------------- Schau
 

@@ -28,7 +28,7 @@ import { type Handhabung, KAMPF, MEISTER_SCHEIBE, type Rennformat, type Schaufor
 import { STELLGROESSEN, type Stellwerte } from './daten/schwierigkeit.ts';
 import { gegnerFuehrungHoechstens, gegnerStaerke, stellwerte } from './stellwerte.ts';
 import { type Leistungsbezug, pAusLeistung } from './minispiele/fuehrung.ts';
-import { type Bezugszeiten, type Fahrwerte, type Strecke, erzeugeGegnerPilot, fahrwerte, rennzeit, simuliere } from './minispiele/rennlauf.ts';
+import { type Bezugszeiten, type Fahrwerte, type Strecke, erzeugeGegnerPilot, fahrwerte, gegnerStartY, rennzeit, simuliere } from './minispiele/rennlauf.ts';
 import { type Bezugspunkte, erzeugeGegnerSchuetze, erzeugeStand, simuliere as simuliereSchiessen } from './minispiele/schiessstand.ts';
 import {
   type Kampfaufgabe, type Kampfbezug, type Kampfzustand, type KampfZug, type Pilot, erzeugePilot, kampfZuEnde, kampfartVon, kampfbezug, pruefeZuege, simuliereKampf,
@@ -744,16 +744,19 @@ export interface FeldRenngegner {
   readonly fahrwerte: Fahrwerte;
   readonly fuehrung: number;
   readonly seed: number;
+  /** Starthöhe in der Aufstellung (`gegnerStartY`): Die Starter verteilen sich über die Höhe. */
+  readonly startY: number;
 }
 
 /** Deterministische Daten für den simulierten Lauf eines Gegners im Feldrennen (eine Wahrheit für Bild und Wertung). */
 function feldgegnerDaten(seed: number, v: Veranstaltung, n: Npc, index: number, w: Stellwerte): {
-  readonly fahrwerte: Fahrwerte; readonly fuehrung: number; readonly seed: number;
+  readonly fahrwerte: Fahrwerte; readonly fuehrung: number; readonly seed: number; readonly startY: number;
 } {
   return {
     fahrwerte: npcFahrwerte(v, n, true),
     fuehrung: Math.min(gegnerFuehrungHoechstens(w), n.p),
     seed: aufgabenSeed(seed, `feldrennen:${v.id}:${index}`),
+    startY: gegnerStartY(rennstrecke(seed, v), index),
   };
 }
 
@@ -882,8 +885,8 @@ function npcErgebnis(seed: number, v: Veranstaltung, n: Npc, index: number, w: S
           const strecke = rennstrecke(seed, v);
           const d = feldgegnerDaten(seed, v, n, index, w);
           const fwOhne = npcFahrwerte(v, n, false);
-          const laufOhne = simuliere(strecke, fwOhne, erzeugeGegnerPilot(strecke, fwOhne, d.fuehrung, d.seed));
-          const laufMit = simuliere(strecke, d.fahrwerte, erzeugeGegnerPilot(strecke, d.fahrwerte, d.fuehrung, d.seed));
+          const laufOhne = simuliere(strecke, fwOhne, erzeugeGegnerPilot(strecke, fwOhne, d.fuehrung, d.seed, d.startY), d.startY);
+          const laufMit = simuliere(strecke, d.fahrwerte, erzeugeGegnerPilot(strecke, d.fahrwerte, d.fuehrung, d.seed, d.startY), d.startY);
           return { korridor: null, erwartet: rundeErgebnis('rennen', rennzeit(laufOhne)), ergebnis: rundeErgebnis('rennen', rennzeit(laufMit)) };
         }
         default: return format satisfies never;

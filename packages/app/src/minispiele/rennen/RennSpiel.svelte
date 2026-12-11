@@ -23,6 +23,7 @@
     readonly fahrwerte: rennlauf.Fahrwerte;
     readonly fuehrung: number;
     readonly seed: number;
+    readonly startY: number;
     readonly sprite: Sprite | null;
   }
 
@@ -75,8 +76,8 @@
     gegnerFeld.map((g, i) => ({
       ...g,
       tiefe: TIEFEN[i % TIEFEN.length]!,
-      zustand: rennlauf.startZustand(strecke, g.fahrwerte),
-      pilot: rennlauf.erzeugeGegnerPilot(strecke, g.fahrwerte, g.fuehrung, g.seed),
+      zustand: rennlauf.startZustand(strecke, g.fahrwerte, g.startY),
+      pilot: rennlauf.erzeugeGegnerPilot(strecke, g.fahrwerte, g.fuehrung, g.seed, g.startY),
       flug: { phase: (i * 0.27) % 1, gleiten: false } as FlugAnimation,
     })),
   );

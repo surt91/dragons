@@ -171,7 +171,7 @@
       sprite = eigen.status === 'fulfilled' ? eigen.value : null;
       rivale = fremd.status === 'fulfilled' ? fremd.value : null;
       feldStarts = gegnerFeld.map((g, i) => ({
-        name: g.name, gestuet: g.gestuet, fahrwerte: g.fahrwerte, fuehrung: g.fuehrung, seed: g.seed,
+        name: g.name, gestuet: g.gestuet, fahrwerte: g.fahrwerte, fuehrung: g.fuehrung, seed: g.seed, startY: g.startY,
         sprite: alleGegner[i]?.status === 'fulfilled' ? alleGegner[i].value : null,
       }));
       geladen = true;

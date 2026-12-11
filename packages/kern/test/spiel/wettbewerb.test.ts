@@ -4,7 +4,7 @@ import {
   gestuetsName, rivaleVon,
   RIVALEN,
   GAST_GESTUETE, RENNKLASSE_REIHENFOLGE, type ArtId, type Drache, FESTTAGE, IDEALSTANDARD, KORRIDOR, LIGEN, MEISTERSCHAFT, NPC_ARTWERTE, NPC_FELD, NPC_TAGESFORM,
-  REFERENZ_AUSSEHEN, SPIEL_ARTEN, type Spielstand, type Veranstaltung, WOCHEN_JE_JAHR, anschlagbrett,
+  REFERENZ_AUSSEHEN, RENNLAUF, SPIEL_ARTEN, type Spielstand, type Veranstaltung, WOCHEN_JE_JAHR, anschlagbrett,
   auspraegung, ausdruecken, basiswert, beendeWoche, bereiteStartVor, coachP, erzeugeGruender, erzeugeZufall, festtag,
   festtagInWoche, festtagVorschau, festtageImJahr, gegnerfeld, genotyp, gestundeteGebuehr, kalender, kalenderVorschau,
   korridor, korridorEinfluesse, letzteBegegnung, naechsterAnlass, naechsterFesttag, nennungen, neuesSpiel, pokale, pruefeFuehrung,
@@ -1016,6 +1016,10 @@ describe('Feldrennen zur Rennmeisterschaft (C8, ADR 0042)', () => {
     expect(vorbereitung.aufgabe.strecke.schrittmacher).toBe('ohne');
     const gegnerFeld = vorbereitung.aufgabe.gegnerFeld!;
     expect(gegnerFeld).toHaveLength(7);
+    // Startaufstellung: Alle Starter (der eigene auf der Starthöhe) stehen auf verschiedenen Höhen zwischen Decke und Boden.
+    const hoehen = [vorbereitung.aufgabe.strecke.startY, ...gegnerFeld.map((g) => g.startY)];
+    expect(new Set(hoehen).size).toBe(hoehen.length);
+    for (const y of hoehen) expect(y > RENNLAUF.decke && y < RENNLAUF.boden).toBe(true);
 
     const feld = gegnerfeld(t.zufall.seed, flug, OHNE_GRAD);
     for (let i = 0; i < gegnerFeld.length; i++) {
@@ -1023,7 +1027,8 @@ describe('Feldrennen zur Rennmeisterschaft (C8, ADR 0042)', () => {
       const lauf = rennlauf.simuliere(
         vorbereitung.aufgabe.strecke,
         g.fahrwerte,
-        rennlauf.erzeugeGegnerPilot(vorbereitung.aufgabe.strecke, g.fahrwerte, g.fuehrung, g.seed),
+        rennlauf.erzeugeGegnerPilot(vorbereitung.aufgabe.strecke, g.fahrwerte, g.fuehrung, g.seed, g.startY),
+        g.startY,
       );
       expect(rennlauf.rennzeit(lauf)).toBe(feld[i]!.ergebnis);
     }

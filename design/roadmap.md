@@ -44,7 +44,7 @@ Erledigt: siehe [Roadmap-Archiv, Phase 6](roadmap-archiv.md#phase-6--feinschliff
   - [x] **Schaumeisterschaft, Finalring:** Die beiden Gegner stehen nur am Rand im Hintergrund, statt im Ring mitzulaufen.
   - [x] **Schaumeisterschaft, Reihenfolge:** Nach der Vorrunde kam erst der Countdown, dann die Übersicht und sofort der Takt. Richtig ist: Übersicht, Countdown, los.
   - [x] **Lieferauftrag unter „Jetzt steht an“:** Er trägt schon „erledigt“, bevor man ihn angeklickt hat, und der Knopf heißt „Schlupfbrief lesen“ statt passend zum Auftrag.
-  - [ ] **Rennen, Startaufstellung:** Alle Drachen starten direkt übereinander; sie sollen sich beim Start mehr über die Höhe verteilen.
+  - [x] **Rennen, Startaufstellung:** Alle Drachen starteten direkt übereinander. Jetzt starten die Gegner im Feldrennen gestaffelt über und unter dem eigenen Drachen und finden bis vor das erste Tor zur Linie (Bild und Wertung gleich).
   - [ ] **Zielschießen-Meisterschaft, große Scheibe am Ende:** Sie soll mittig zwischen beiden Drachen stehen, schon vor dem Schuss des Gegners stehen und zwischendurch nicht wieder herunter- und hochklappen.
   - [ ] **Raumumbau der Künstlerin zu nah am Vorbild:** Die drei Entwürfe von „Räume umdekorieren“ (etwa Kontor mit Stil „verwunschenes Gewächshaus …“) unterscheiden sich kaum vom Standardbild; der gewünschte Stil kommt nicht an. Dem Bildserver mehr Freiheit lassen (Bearbeitungsstärke bzw. Abstand zur Vorlage, Prompt), ohne dass Ankerflächen und Raumaufteilung verloren gehen. Noch nicht begonnen.
   - [x] **Ideallindwurm, Nackenplatten:** Die Stacheln des kleinen Kopfkamms schwebten über dem Nacken, weil ihre Linie im weggeschnittenen Halsstumpf des Wurmkopfs lag. Sie sitzen jetzt am Hinterkopf.

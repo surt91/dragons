@@ -77,7 +77,10 @@ MANUELL: dict[str, dict] = {
     "kopf-wurm": {
         "verhaeltnis": 40 / 66, "schnauzeAb": 0.72,
         "auge": {"mitte": [0.66, 0.24], "radius": [0.023, 0.04]},
-        "hornBasis": {"nah": [0.45, 0.08], "fern": [0.53, 0.06]}, "kamm": [[0.38, 0.06], [0.1, 0.3]],
+        "hornBasis": {"nah": [0.45, 0.08], "fern": [0.53, 0.06]},
+        # Kammlinie auf dem behaltenen Schädel rechts der Schnittlinie (kopf-schnitt.ts, u ≈ 0,33–0,39): Weiter links
+        # läge sie im weggeschnittenen Halsstumpf, und die Stacheln schwebten über dem Hals.
+        "kamm": [[0.44, 0.03], [0.375, 0.2]],
         "wange": [0.42, 0.55], "maul": [0.97, 0.5],
     },
     "kopf-himmel": {

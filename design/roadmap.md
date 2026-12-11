@@ -47,6 +47,7 @@ Erledigt: siehe [Roadmap-Archiv, Phase 6](roadmap-archiv.md#phase-6--feinschliff
   - [ ] **Rennen, Startaufstellung:** Alle Drachen starten direkt übereinander; sie sollen sich beim Start mehr über die Höhe verteilen.
   - [ ] **Zielschießen-Meisterschaft, große Scheibe am Ende:** Sie soll mittig zwischen beiden Drachen stehen, schon vor dem Schuss des Gegners stehen und zwischendurch nicht wieder herunter- und hochklappen.
   - [ ] **Raumumbau der Künstlerin zu nah am Vorbild:** Die drei Entwürfe von „Räume umdekorieren“ (etwa Kontor mit Stil „verwunschenes Gewächshaus …“) unterscheiden sich kaum vom Standardbild; der gewünschte Stil kommt nicht an. Dem Bildserver mehr Freiheit lassen (Bearbeitungsstärke bzw. Abstand zur Vorlage, Prompt), ohne dass Ankerflächen und Raumaufteilung verloren gehen. Noch nicht begonnen.
+  - [x] **Ideallindwurm, Nackenplatten:** Die Stacheln des kleinen Kopfkamms schwebten über dem Nacken, weil ihre Linie im weggeschnittenen Halsstumpf des Wurmkopfs lag. Sie sitzen jetzt am Hinterkopf.
   - [ ] **Bauzeichentisch (Werkstatt) neu einmalen:** Die Fußleiste setzt nicht an die des Raums an, und von oben sieht man die Wandbretter in den Tisch hineinlaufen.
 - Veröffentlichung (je nach Projektziel)
   - Stand 2026-11-15: Vorladen in zwei Stufen mit Ladebildschirm für die statische Auslieferung ([ADR 0020](entscheidungen/0020-vorladen-in-zwei-stufen.md)); Nachtrag: Teile nach Bedarf und als verlustfreies WebP, Stufe 1 lädt nur die Teile des Stands (Start auf langsamer Leitung etwa halb so lang)

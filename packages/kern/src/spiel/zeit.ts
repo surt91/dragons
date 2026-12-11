@@ -381,6 +381,15 @@ export interface HaltInfo {
   readonly zeitraum: Zeitraum;
 }
 
+/**
+ * Lieferauftrag oder Deckanfrage zu einem Brief. Ihr Halt entsteht aus dem neuen Brief, nicht aus dem Zustand; erledigt
+ * ist er erst, wenn das Angebot beantwortet oder abgelaufen ist.
+ */
+function anfrageZumBrief(stand: Spielstand, briefId: string): { readonly status: string } | undefined {
+  const a = stand.auftraege;
+  return a.lieferauftraege.find((x) => x.briefId === briefId) ?? a.deckanfragen.find((x) => x.briefId === briefId);
+}
+
 /** Warum gerade gehalten wird – auch nach dem Laden. Die App führt über `ort` und die IDs an den richtigen Ort. */
 export function haltInfo(stand: Spielstand): HaltInfo {
   const aktuell = new Set(zustandsHalte(stand, ausgabenJeWoche(stand)).map((h) => h.schluessel));
@@ -388,6 +397,8 @@ export function haltInfo(stand: Spielstand): HaltInfo {
     if (!h.entscheidung) return { ...h, erledigt: false };
     if (h.art === 'jahreszeit') return { ...h, erledigt: !aktuell.has(h.schluessel) || stand.zuwendung.bestaetigt === saisonSchluessel(stand.woche) };
     if (h.art === 'festtag' && h.festtagId) return { ...h, erledigt: !aktuell.has(h.schluessel) || festtagErledigt(stand, h.festtagId) };
+    const anfrage = h.briefId ? anfrageZumBrief(stand, h.briefId) : undefined;
+    if (anfrage) return { ...h, erledigt: anfrage.status !== 'offen' };
     return { ...h, erledigt: !aktuell.has(h.schluessel) };
   });
   return {

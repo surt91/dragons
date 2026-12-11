@@ -6,7 +6,7 @@
  * kein weiterer eigener Drache mehr genannt werden kann und kein selbst geführter Start mehr auf das Minispiel wartet
  * (`festtagErledigt`).
  */
-import { type Halt, type HaltEintrag, type NaechsterAnlass, type Spielstand, festtag, haltInfo, naechsterAnlass, nennungen, offenerSelbstStart, rivalenGestuet } from '@drachen/kern';
+import { type BriefArt, type Halt, type HaltEintrag, type NaechsterAnlass, type Spielstand, festtag, haltInfo, naechsterAnlass, nennungen, offenerSelbstStart, rivalenGestuet } from '@drachen/kern';
 import { anzahl } from './texte.ts';
 import type { FensterAuftrag, RaumId } from './fenster.ts';
 
@@ -17,6 +17,14 @@ export interface HaltZiel {
   readonly fenster?: FensterAuftrag;
   readonly knopf: string;
 }
+
+/** Knopf eines Halts, der zu einem Brief führt, nach Art des Briefs. */
+const BRIEF_LESEN = {
+  schlupfbrief: 'Schlupfbrief lesen', auftrag: 'Auftrag lesen', deckanfrage: 'Anfrage lesen', einladung: 'Einladung lesen',
+  urkunde: 'Urkunde ansehen', zeitraum: 'Brief lesen', verband: 'Brief lesen', ehrung: 'Brief lesen', abschied: 'Brief lesen',
+  mitteilung: 'Brief lesen', halterbrief: 'Brief lesen', bindungsmoment: 'Brief lesen', unterwegs: 'Brief lesen',
+  rueckkehr: 'Brief lesen', rivale: 'Brief lesen',
+} as const satisfies Record<BriefArt, string>;
 
 const name = (stand: Spielstand, id: string | undefined): string => {
   const d = id ? stand.drachen[id] : undefined;
@@ -51,7 +59,10 @@ export function haltZiel(stand: Spielstand, h: Halt): HaltZiel {
     case 'post':
       if (h.art === 'bindungsmoment' && h.briefId) return { fenster: { art: 'bindungsmoment', briefId: h.briefId }, knopf: 'Moment ansehen' };
       if (h.art === 'abschied' && h.briefId) return { fenster: { art: 'abschied', briefId: h.briefId }, knopf: 'Abschied ansehen' };
-      if (h.briefId) return { fenster: { art: 'brief', briefId: h.briefId }, knopf: h.art === 'brief' ? 'Schlupfbrief lesen' : 'Brief lesen' };
+      if (h.briefId) {
+        const brief = stand.post.find((b) => b.id === h.briefId);
+        return { fenster: { art: 'brief', briefId: h.briefId }, knopf: brief ? BRIEF_LESEN[brief.art] : 'Brief lesen' };
+      }
       return { fenster: { art: 'post' }, knopf: 'Zur Post' };
     case 'verbandshaus':
       return { raum: 'stadt', fenster: { art: 'farbschlag' }, knopf: 'Farbschlag anmelden' };

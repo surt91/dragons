@@ -3,7 +3,7 @@ import {
   AUFTRAG_REGELN, DECKANFRAGE_REGELN, MARKT, auftraegeVon, auftragInfo, auftragLohnText, auftragWuenscheText,
   aktiveDeckanfragen, aktiveLieferauftraege, angenommeneLieferauftraege, ausflugsziele, abwesenheitsGrund,
   beendeWoche, berechneDeckgebuehr, besitztFundstueck, deckanfrageInfo, deckkatalog, deckrechteVon, erfuelltAuftrag,
-  gebeAuftragAuf, istUnterwegs, lehneAuftragAb, lehneDeckanfrageAb, liefereAuftrag, moeglicheAuftragWuensche, nehmeAuftragAn,
+  gebeAuftragAuf, haltInfo, istUnterwegs, lehneAuftragAb, lehneDeckanfrageAb, liefereAuftrag, moeglicheAuftragWuensche, nehmeAuftragAn,
   nehmeDeckanfrageAn, neuesSpiel, partnerGebuehr, pinnwand, pruefeAuftragAnnehmen, pruefeAuftragLiefern,
   pruefeDeckanfrageAnnehmen, pruefeVerpaarung, stallDrachen, unterwegs, verpaareDrachen,
   type AuftragDreingabe, type Lieferauftrag, type Spielstand,
@@ -76,6 +76,15 @@ describe('Lieferaufträge und Deckanfragen per Brief (ADR 0035)', () => {
 
     const abgelehnt = lehneAuftragAb(stand, auftragId);
     expect(auftragInfo(abgelehnt, auftragId)?.auftrag.status).toBe('abgelehnt');
+  });
+
+  it('Halt zum Auftragsbrief bleibt offen, bis das Angebot beantwortet ist', () => {
+    const { stand, auftragId, briefId } = spielMitAuftrag();
+    const halt = { art: 'brief' as const, text: 'Lieferauftrag.', schluessel: `brief:${briefId}`, ort: 'post' as const, entscheidung: true, dringend: false, briefId };
+    const mitHalt: Spielstand = { ...stand, zeit: { ...stand.zeit, halte: [halt] } };
+    expect(haltInfo(mitHalt).halte[0]!.erledigt).toBe(false);
+    expect(haltInfo(nehmeAuftragAn(mitHalt, auftragId)).halte[0]!.erledigt).toBe(true);
+    expect(haltInfo(lehneAuftragAb(mitHalt, auftragId)).halte[0]!.erledigt).toBe(true);
   });
 
   it('Lieferauftrag erfüllen zahlt Gold, Ruf und Andenken aus und übergibt den Drachen', () => {

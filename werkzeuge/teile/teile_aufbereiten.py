@@ -98,7 +98,9 @@ MANUELL: dict[str, dict] = {
     "kralle": {"basis": [0.12, 0.45], "spitze": [0.95, 0.97]},
     # Spitzen: ab hier (u) beginnt die eigentliche Spitze, links davon liegt Schwanz
     "spaten": {"spitzeAb": 0.48},
-    "giftstachel": {"spitzeAb": 0.42},
+    # Giftstachel: ebenso; das gemalte Schwanzstück fällt nach rechts ab, die Schaftmitte vor der Manschette liegt bei
+    # v ≈ 0,57 (am linken Rand 0,44). Mit dem Randwert saß der Stachel unter dem Schwanzende (Prüfung 2026-12-11).
+    "giftstachel": {"spitzeAb": 0.42, "ankerV": 0.57},
     "keule": {"spitzeAb": 0.43},
     # Quaste: Höhe der Schwanzmitte am Übergang zur Quaste (gemessen bei spitzeAb). Am linken Bildrand (Messung in
     # spitze_meta) liegt sie höher, weil das gemalte Schwanzstück nach rechts abfällt; dort gemessen saß die Quaste

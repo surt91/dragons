@@ -16,11 +16,11 @@
     258
   ],
   "bbox_buehne": [
-    2106.7,
-    625.3,
-    2327.3,
-    687.3
+    2064.0,
+    536.5,
+    2256.2,
+    590.5
   ],
   "werkzeug": "werkzeuge/raeume/einmalen.py",
-  "geliefert": "2026-12-11 19:24"
+  "geliefert": "2026-12-11 20:03"
 }

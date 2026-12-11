@@ -101,7 +101,7 @@ function kontor(stufe: number, l: Lage): Variante {
       ...zettelPlaetze(l.schrank),
       // aufgerollter Plan vorn auf dem Brett des eingemalten Zeichentischs (Lage aus der Herkunft von
       // `kontor/bautisch-rolle`, test/raeume.test.ts)
-      'bautisch-plan': { x: 1878, y: 685, h: 62 },
+      'bautisch-plan': { x: 1820, y: 589, h: 54 },
     },
     flaechen: {
       regal: rechteck(...l.regal),
@@ -112,7 +112,7 @@ function kontor(stufe: number, l: Lage): Variante {
       aktenschrank: rechteck(ARBEITSWAND.aktenschrank[0] + l.schrank, ARBEITSWAND.aktenschrank[1], ARBEITSWAND.aktenschrank[2] + l.schrank, ARBEITSWAND.aktenschrank[3]),
       schreibtisch: [[380, 465], [1220, 465], [1222, 540], [1205, 812], [395, 812], [380, 540]],
       truhe: rechteck(...l.truhe),
-      bautisch: rechteck(1640, 515, 2096, 871),
+      bautisch: rechteck(1614, 456, 2006, 744),
       tuer: rechteck(2202, 42, 2424, 860),
       ausgang: rechteck(0, 872, KONTOR_BREITE, 900),
     },

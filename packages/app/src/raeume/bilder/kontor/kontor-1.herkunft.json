@@ -2,7 +2,7 @@
   "art": "einmalen",
   "auftrag": "einmalen/kontor-1",
   "schluessel": "kontor/kontor-1",
-  "stem": "s3",
+  "stem": "nano-banana",
   "vorlage": {
     "datei": "app/src/raeume/bilder/kontor/kontor-1.webp",
     "blob": "0f48da5bcd5525a58a0d914531612dba2f972d85",
@@ -30,49 +30,23 @@
     },
     {
       "schluessel": "kontor/bautisch",
-      "blob": "52b14bb4950ffef49b0fd928fb9e982aab299d9e",
+      "blob": "61009bface179a3ccf0fd43ca44bd056fded8b4b",
       "anker": [
-        1868,
-        852,
-        356
+        1810,
+        744,
+        288
       ],
       "bbox_buehne": [
-        1984.0,
-        515.3,
-        2440.0,
-        871.3
+        1958.1,
+        456.0,
+        2349.9,
+        744.0
       ]
     }
   ],
-  "reparaturen": [
-    {
-      "auftrag": "kontor-1",
-      "reparatur": 0,
-      "seed": 3,
-      "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
-      "prompt": "Edit this illustration of a room corner with a wooden architect's drafting table. Fix only two things: 1) the tilted drawing board of the table is solid, opaque oak wood - no wall planks or panelling lines show through the board or its frame; 2) the skirting board and the lower wall panelling behind and beside the table form one continuous straight line at exactly the same height as on the left side of the image, running behind the table legs. Keep everything else exactly unchanged: the table's shape, size and position, the paper with the plan, the compasses, set square and ruler, the floorboards, the hatched shadow under the table, the wall and the colours. Warm brown ink pen linework and transparent watercolour washes on cream paper.",
-      "ausschnitt": [
-        3840,
-        760,
-        5040,
-        1800
-      ],
-      "kern": [
-        3939,
-        998,
-        4912,
-        1761
-      ],
-      "dauer": 6.1,
-      "farbausgleich": [
-        2.8,
-        1.8,
-        3.0
-      ]
-    }
-  ],
+  "reparaturen": [],
   "werkzeug": "werkzeuge/raeume/einmalen.py",
-  "geliefert": "2026-12-11 19:24",
+  "geliefert": "2026-12-11 20:03",
   "lieferung": {
     "guete": 80,
     "guete_2x": 76

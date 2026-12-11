@@ -84,11 +84,13 @@ _BAUTISCH = Reparatur(
             "position, the paper with the plan, the compasses, set square and ruler, the floorboards, the hatched "
             "shadow under the table, the wall and the colours. " + _STIL))
 
+# Bautisch (Nano Banana, freigestellt mit eigenem Bodenschatten, input/kontor-bautisch-2026-12-11.png) steht direkt an
+# der Wand; Wandtäfelung und Fußleiste bleiben unangetastet, daher keine Qwen-Reparatur nötig.
 EINMALEN: dict[str, Einmalen] = {
     f"kontor-{s}": Einmalen(
         schluessel=f"kontor/kontor-{s}", reserve=344,
-        teile=(Teil("kontor/tuer-trophaeenzimmer", (2407, 860, 818)), Teil("kontor/bautisch", (1868, 852, 356))),
-        reparaturen=(_BAUTISCH,))
+        teile=(Teil("kontor/tuer-trophaeenzimmer", (2407, 860, 818)), Teil("kontor/bautisch", (1810, 744, 288))),
+        reparaturen=())
     for s in (1, 2, 3)
 }
 
@@ -240,6 +242,7 @@ def liefern(paare: list[str]) -> None:
     for paar in paare:
         name, _, stem = paar.partition("=")
         e = EINMALEN[name]
+        stem = stem or "direkt"
         o = ORDNER / name
         info = json.loads((o / "vorlage.json").read_text())
         ziel1, ziel2 = APP_BILDER / f"{e.schluessel}.webp", APP_BILDER / f"{e.schluessel}@2x.webp"
@@ -248,7 +251,11 @@ def liefern(paare: list[str]) -> None:
         zuletzt = json.loads(h.read_text()).get("auftrag") if h.exists() else None
         if blob_sha1(ziel2) != info["2x"]["blob"] and zuletzt != f"einmalen/{name}":
             raise SystemExit(f"{name}: {e.schluessel} ist nicht mehr die Vorlage dieses Auftrags")
-        fertig = Image.open(o / "gesetzt.png").convert("RGB")
+        if e.reparaturen:
+            fertig = Image.open(o / "gesetzt.png").convert("RGB")
+        else:
+            fertig = einsetzen(name, 2)
+            fertig.save(o / "gesetzt.png")
         laeufe = []
         for i, r in enumerate(e.reparaturen):
             fertig, drift = ausbessern(fertig, r, Image.open(o / f"r{i}-{stem}.png"))

@@ -3559,7 +3559,7 @@
     "art": "hintergrund",
     "breite": 2844,
     "hoehe": 900,
-    "quelle": "werkzeuge/raeume/einmalen.py: kontor-1 s3",
+    "quelle": "werkzeuge/raeume/einmalen.py: kontor-1 nano-banana",
     "zweiX": "kontor/kontor-1@2x.webp"
   },
   "kontor/kontor-2": {
@@ -3567,7 +3567,7 @@
     "art": "hintergrund",
     "breite": 2844,
     "hoehe": 900,
-    "quelle": "werkzeuge/raeume/einmalen.py: kontor-2 s3",
+    "quelle": "werkzeuge/raeume/einmalen.py: kontor-2 nano-banana",
     "zweiX": "kontor/kontor-2@2x.webp"
   },
   "kontor/kontor-3": {
@@ -3575,7 +3575,7 @@
     "art": "hintergrund",
     "breite": 2844,
     "hoehe": 900,
-    "quelle": "werkzeuge/raeume/einmalen.py: kontor-3 s3",
+    "quelle": "werkzeuge/raeume/einmalen.py: kontor-3 nano-banana",
     "zweiX": "kontor/kontor-3@2x.webp"
   },
   "kontor/nadel-neu": {

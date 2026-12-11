@@ -3497,43 +3497,24 @@
     "hoehe": 532,
     "quelle": "werkzeuge/raeume/umzeichnen.py: Ausschnitt von hof/hof-winter c-winter-s4"
   },
-  "kontor/bautisch": {
-    "datei": "kontor/bautisch.webp",
+  "kontor/bautisch-rolle": {
+    "datei": "kontor/bautisch-rolle.webp",
     "art": "sprite",
-    "breite": 684,
-    "hoehe": 534,
+    "breite": 331,
+    "hoehe": 93,
     "fuss": [
-      0.5,
-      0.9457
+      0.5224,
+      0.9677
     ],
     "stand": [
-      0.0439,
-      0.9576
+      0.432,
+      0.5952
     ],
     "schwerpunkt": [
-      0.5,
-      0.5
+      0.5127,
+      0.4164
     ],
-    "quelle": "werkzeuge/comfyui/qwen.py: kontor-bautisch s3 (in situ mit Schraffurschatten)"
-  },
-  "kontor/bautisch-plan": {
-    "datei": "kontor/bautisch-plan.webp",
-    "art": "sprite",
-    "breite": 684,
-    "hoehe": 534,
-    "fuss": [
-      0.5,
-      0.9457
-    ],
-    "stand": [
-      0.0439,
-      0.9576
-    ],
-    "schwerpunkt": [
-      0.5,
-      0.5
-    ],
-    "quelle": "werkzeuge/comfyui/qwen.py: kontor-bautisch-plan s3 (in situ mit Schraffurschatten)"
+    "quelle": "werkzeuge/raeume/einmalen.py: teil kontor/bautisch-rolle"
   },
   "kontor/handbuch": {
     "datei": "kontor/handbuch.webp",
@@ -3578,7 +3559,7 @@
     "art": "hintergrund",
     "breite": 2844,
     "hoehe": 900,
-    "quelle": "werkzeuge/raeume/umbau.py: kontor-kalender-1 s4",
+    "quelle": "werkzeuge/raeume/einmalen.py: kontor-1 s3",
     "zweiX": "kontor/kontor-1@2x.webp"
   },
   "kontor/kontor-2": {
@@ -3586,7 +3567,7 @@
     "art": "hintergrund",
     "breite": 2844,
     "hoehe": 900,
-    "quelle": "werkzeuge/raeume/umbau.py: kontor-kalender-2 s4",
+    "quelle": "werkzeuge/raeume/einmalen.py: kontor-2 s3",
     "zweiX": "kontor/kontor-2@2x.webp"
   },
   "kontor/kontor-3": {
@@ -3594,7 +3575,7 @@
     "art": "hintergrund",
     "breite": 2844,
     "hoehe": 900,
-    "quelle": "werkzeuge/raeume/umbau.py: kontor-kalender-3 s4",
+    "quelle": "werkzeuge/raeume/einmalen.py: kontor-3 s3",
     "zweiX": "kontor/kontor-3@2x.webp"
   },
   "kontor/nadel-neu": {
@@ -3705,36 +3686,6 @@
     "art": "schatten",
     "breite": 259,
     "hoehe": 109
-  },
-  "kontor/tuer-trophaeenzimmer": {
-    "datei": "kontor/tuer-trophaeenzimmer.webp",
-    "art": "sprite",
-    "breite": 221,
-    "hoehe": 818,
-    "fuss": [
-      0.9253,
-      1.0
-    ],
-    "stand": [
-      0.2036,
-      0.9683
-    ],
-    "schwerpunkt": [
-      0.5216,
-      0.4771
-    ],
-    "quelle": "werkzeuge/raeume/insitu.py: kontor-tuer-trophaeenzimmer s10",
-    "schattenVersatz": [
-      -2,
-      -3
-    ],
-    "schatten": "kontor/tuer-trophaeenzimmer-schatten"
-  },
-  "kontor/tuer-trophaeenzimmer-schatten": {
-    "datei": "kontor/tuer-trophaeenzimmer-schatten.webp",
-    "art": "schatten",
-    "breite": 230,
-    "hoehe": 828
   },
   "kontor/zettel-ausschnitt": {
     "datei": "kontor/zettel-ausschnitt.webp",

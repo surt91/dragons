@@ -18,7 +18,8 @@ import { ankerReihe, bilderrahmen, personalFigur } from '../src/raeume/hilfen.ts
 import { gebaeudeBild } from '../src/lib/trainingsplatz.ts';
 import { boxtuerZustand, jungtierTuerHoehe } from '../src/raeume/stall.ts';
 import { tuerHoehe } from '@drachen/darstellung';
-import { NADEL_NEU, postHoehe } from '../src/raeume/kontor.ts';
+import { NADEL_NEU, PLAN_BILD, postHoehe } from '../src/raeume/kontor.ts';
+import { pruefeBildteil, pruefeEingemalt } from './herkunft.ts';
 import { ARBEITSWAND, KONTOR_BREITE, KONTOR_VARIANTEN, NADEL_NEU_HOEHE, ZETTEL } from '../src/raeume/daten/kontor.ts';
 import { AUSHANG } from '../src/raeume/stadt.ts';
 import { weltBreite } from '../src/lib/komponenten/buehnenpassung.ts';
@@ -516,33 +517,26 @@ describe('Szenen aus dem Spielstand', () => {
   });
 
   it('Kontor: Bautisch öffnet die Baupläne; der Plan mit Band liegt nur bereit, wenn ein Ausbau bezahlbar ist', () => {
-    // gemalt in zwei Zuständen: ohne und mit aufgerolltem Plan
-    const bautisch = (s: Spielstand) => objekteArt(szeneFuer('kontor', s), 'bild').find((o) => o.id === 'bautisch')!;
-    const arm = bautisch({ ...start, gestuet: { ...start.gestuet, geld: 0 } });
-    expect(arm.bild).toBe('kontor/bautisch');
-    expect(arm.hotspot?.aktion).toEqual({ art: 'fenster', fenster: { art: 'bauplaene' } });
-    const voll = bautisch(reich(start));
-    expect(voll.bild).toBe('kontor/bautisch-plan');
-    expect(voll.hotspot?.text).toMatch(/bezahlbar/);
+    // der Tisch ist ins Raumbild gemalt, nur der aufgerollte Plan ist ein Bildteil
+    const sz = (s: Spielstand) => szeneFuer('kontor', s);
+    const arm = sz({ ...start, gestuet: { ...start.gestuet, geld: 0 } });
+    expect(arm.flaechen.find((f) => f.id === 'bautisch')?.hotspot.aktion).toEqual({ art: 'fenster', fenster: { art: 'bauplaene' } });
+    expect(ids(arm)).not.toContain('bautisch-plan');
+    const voll = sz(reich(start));
+    expect(voll.flaechen.find((f) => f.id === 'bautisch')?.hotspot.text).toMatch(/bezahlbar/);
+    expect(objekteArt(voll, 'bild').find((o) => o.id === 'bautisch-plan')?.bild).toBe(PLAN_BILD);
     expect(fensterAusText('bauplaene', stand0)).toEqual({ art: 'bauplaene' });
-    // beide Zustände liegen auf einer Leinwand: gleiche Größe und gleicher Fuß, der Tisch springt nicht
-    expect([bild('kontor/bautisch-plan').breite, bild('kontor/bautisch-plan').hoehe]).toEqual([bild('kontor/bautisch').breite, bild('kontor/bautisch').hoehe]);
-    expect(bild('kontor/bautisch-plan').fuss).toEqual(bild('kontor/bautisch').fuss);
+    // der Plan liegt, wo er herausgelöst wurde (Bild mit 344 px Seitenreserve)
+    for (const v of KONTOR_VARIANTEN) pruefeBildteil(PLAN_BILD, v.anker['bautisch-plan']!, 344);
   });
 
-  it('Kontor: Panorama mit dem Bautisch im Bauwinkel rechts; ein bezahlbarer Ausbau zeigt sich nur am Plan', () => {
+  it('Kontor: Panorama mit dem Bautisch im Bauwinkel rechts', () => {
     for (const v of KONTOR_VARIANTEN) {
       expect(v.breite, v.id).toBe(KONTOR_BREITE);
       expect(v.seitenreserve, v.id).toEqual({ links: 344, rechts: 0 });
-      // der Bautisch steht im neuen Teil, ganz außerhalb des alten Raums (vorn rechts vor dem Schrank ist nichts mehr)
-      const a = v.anker['bautisch']!;
-      const e = bild('kontor/bautisch');
-      const b = (a.h! * e.breite) / e.hoehe;
-      const u = e.fuss?.[0] ?? 0.5;
-      expect(a.x - u * b, v.id).toBeGreaterThan(1600);
-      expect(a.x + (1 - u) * b, v.id).toBeLessThan(v.breite);
-      // Menschenmaß: Zeichentisch ≈ 0,95 m mit schrägem Brett, an der Vorderkante des Schreibtischs ≈ 400 px/m
-      expect(a.h!, v.id).toBeGreaterThan(300);
+      // Tisch und Tür stehen, wo sie eingemalt wurden, ganz außerhalb des alten Raums
+      pruefeEingemalt(v, 'kontor/bautisch', 'bautisch');
+      expect(Math.min(...v.flaechen['bautisch']!.map((p) => p[0])), v.id).toBeGreaterThan(1600);
       // Beim Betreten steht der alte Raum im Ausschnitt
       expect(v.blickStart, v.id).toBe(800);
     }

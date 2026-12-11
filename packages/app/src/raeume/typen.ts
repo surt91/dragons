@@ -344,8 +344,6 @@ export type Requisit =
   | { readonly typ: 'strohlager' }
   /** Sichtbarer Hort eines Drachen in der Box (drei Größen, ohne Regeln). */
   | { readonly typ: 'hort'; readonly groesse: 1 | 2 | 3 }
-  /** Zeichentisch im Kontor (Baupläne); `plan`: Ein Ausbau ist bezahlbar, ein aufgerollter Plan mit Band liegt bereit. */
-  | { readonly typ: 'bautisch'; readonly plan: boolean }
   /**
    * Trophäe im Regal des Kontors: Die Disziplin bestimmt die Form des Pokals (Schau Kelch mit Schleife, Rennen
    * geflügelte Figur), die Liga das Material; Platz 2 und 3 sind Rosetten. `anzahl` > 1 zeigt eine Plakette.

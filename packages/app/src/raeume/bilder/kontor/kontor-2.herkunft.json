@@ -1,494 +1,80 @@
 {
-  "art": "umbau",
-  "auftrag": "kontor-kalender-2",
+  "art": "einmalen",
+  "auftrag": "einmalen/kontor-2",
   "schluessel": "kontor/kontor-2",
-  "seed": 4,
-  "stem": "s4",
+  "stem": "s3",
   "vorlage": {
-    "datei": "packages/app/src/raeume/bilder/kontor/kontor-2.webp",
-    "blob": "1b4c4e75a76a8036728c88417b807abfa72fe0ec",
-    "herkunft": {
-      "art": "umbau",
-      "auftrag": "kontor-2",
-      "schluessel": "kontor/kontor-2",
-      "seed": 4,
-      "stem": "s4",
-      "vorlage": {
-        "datei": "packages/app/src/raeume/bilder/kontor/kontor-2.webp",
-        "blob": "57847947da4de35dc4eb2daf3e5f3d4cc2507a33",
-        "herkunft": {
-          "art": "umgezeichnet",
-          "schluessel": "kontor/kontor-2",
-          "fassung": "filz",
-          "seed": 4,
-          "vorlage": "packages/app/src/raeume/bilder/kontor/kontor-2.webp",
-          "vorlage_blob": "36a6dcabaa800633c7d4b46abfa6f3a8ed2ce551",
-          "vorlage_aufgehellt": false,
-          "vorlage_groesse": [
-            1600,
-            900
-          ],
-          "arbeitsgroesse": [
-            1664,
-            928
-          ],
-          "stil": "papier-federaquarell",
-          "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
-          "werkzeug": "werkzeuge/raeume/umzeichnen.py",
-          "prompt": "Redraw this picture in a completely different technique. A 19th-century paper toy theatre seen exactly from the front, in sharp focus and soft even light, filling the whole image from edge to edge: the whole world is built from flat sheets of paper, and every sheet is drawn as a hand-coloured pen drawing like a naturalist's study: firm, lively line work in warm brown ink with fine parallel hatching in the shadows, washed over with transparent watercolour in natural colours so that the ink lines show through everywhere, on cream paper that is left open for the lights; rooms and scenery are tinted in pale, restrained washes, no opaque paint and no smooth digital shading. The stage consists of one flat backdrop sheet at the back and a few flat cut-out pieces standing upright in front of it. The pieces are cut cleanly along their drawn outlines, without any white border, white outline or sticker edge around them; a soft, narrow drop shadow on the sheet behind them is the only thing that separates the layers. Nothing is modelled in three dimensions. No modern rendering, no white background around the stage. The green felt board on the wall is only a pale, transparent green watercolour wash over the paper, with fine ink hatching showing through, never a solid flat green. Keep exactly the same scene, composition, viewpoint, objects and proportions as in the picture; only the technique changes.",
-          "dauer": 14.2,
-          "urteil": "ansehen",
-          "stem": "filz-s4",
-          "messung": {
-            "stil": {
-              "helligkeit": 177.8,
-              "saettigung": 88.2,
-              "dunkel_anteil": 0.076,
-              "dunkel_ausserhalb": 0.012
-            },
-            "kanten_roh": {
-              "wiederkehr_3px": 0.871,
-              "zufall_3px": 0.142
-            },
-            "farbdrift": {
-              "median": 11.7,
-              "p90": 23.0
-            },
-            "ausgleich": {
-              "massstab_x": 1.0025,
-              "massstab_y": 1.0038,
-              "matrix": [
-                [
-                  1.00251,
-                  0.00095,
-                  -1.57403
-                ],
-                [
-                  -0.00024,
-                  1.0038,
-                  -0.88094
-                ]
-              ]
-            },
-            "gerichtet": {
-              "kanten": {
-                "wiederkehr_3px": 0.869,
-                "zufall_3px": 0.143
-              },
-              "rest": {
-                "wiedergefunden": 0.989,
-                "versatz_median_px": 1.0,
-                "versatz_p90_px": 15.0,
-                "anteil_bis_3px": 0.744
-              }
-            }
-          },
-          "geliefert": "2026-11-13 22:12",
-          "erweitert": {
-            "art": "erweitert",
-            "schluessel": "kontor/kontor-2",
-            "seed": 4,
-            "reserve": 344,
-            "naht_px": 32,
-            "kern": "packages/app/src/raeume/bilder/kontor/kontor-2.webp",
-            "kern_blob": "d02dda1de3358c41fcfd534c140b96226ef659f8",
-            "referenz": "app:kontor/kontor-2 mittig auf 2288 × 900, Ränder grau",
-            "arbeitsgroesse": [
-              2352,
-              928
-            ],
-            "stil": "papier-federaquarell",
-            "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
-            "werkzeug": "werkzeuge/raeume/umzeichnen.py",
-            "prompt": "This picture shows a study in a farmhouse with plastered walls above wooden panelling and a wooden floor in the middle, with plain grey empty areas on the left and on the right. Extend the picture into these areas so that the scene continues naturally and seamlessly to the left and to the right, in the same perspective, the same light and the same drawing technique as the middle, all the way to the edges of the picture; the grey areas disappear completely. Keep the middle part exactly as it is. Continue the walls, the panelling and the floor; no new doors. No people, no animals, no text. Same hand-coloured pen drawing: warm brown ink line work with fine hatching, transparent watercolour washes and cream paper left open for the lights; no opaque paint, no smooth digital shading, no white borders or white outlines around anything.",
-            "dauer": 8.2,
-            "messung": {
-              "ausgleich": {
-                "massstab_x": 0.9968,
-                "massstab_y": 0.9891
-              },
-              "kern_rest": {
-                "wiedergefunden": 1.0,
-                "versatz_median_px": 0.0,
-                "versatz_p90_px": 1.0,
-                "anteil_bis_3px": 0.989
-              },
-              "naht": {
-                "links": 6.0,
-                "rechts": 3.8,
-                "kern_mitte": 5.1
-              },
-              "stil": {
-                "helligkeit": 182.7,
-                "saettigung": 92.5,
-                "dunkel_anteil": 0.057
-              }
-            },
-            "urteil": "ansehen"
-          },
-          "stem_erweitert": "grau-s4",
-          "geliefert_erweitert": "2026-11-14 15:05",
-          "angebaut": {
-            "art": "angebaut",
-            "schluessel": "kontor/kontor-2",
-            "seed": 6,
-            "basis": "packages/app/src/raeume/bilder/kontor/kontor-2.webp",
-            "basis_blob": "feea7aa2db8bb5b8963270f0a53cb8c44c3ec5ab",
-            "schnitt": 1600,
-            "breite": 2500,
-            "reserve_links": 344,
-            "naht_px": 40,
-            "referenz": "app:kontor/kontor-2 (linke Reserve und Kern bis 1600), rechts grau bis 2844 × 900",
-            "arbeitsgroesse": [
-              2928,
-              928
-            ],
-            "stil": "papier-federaquarell",
-            "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
-            "werkzeug": "werkzeuge/raeume/umzeichnen.py",
-            "prompt": "This picture shows a study in a farmhouse with plastered walls above wooden panelling and a wooden floor on the left, with a plain grey empty area on the right. Extend the picture into the grey area so that the room continues naturally and seamlessly to the right: the back wall with its panelling, the beams and the floorboards continue straight and level, in exactly the same perspective, the same light and the same drawing technique; the grey area disappears completely. Keep the left part exactly as it is. The new part on the right is a quiet drawing corner of the same study: on the plastered wall above the panelling several large sheets of building plans and floor plans of farm buildings are pinned up with drawing pins, drawn in fine lines without any writing, and above them hangs a brass wall lamp with a glass shade. In front of this wall the wooden floor stays empty and free. Further to the right follows a long stretch of plain wall with the same panelling and nothing on it, and at the far right edge of the picture the back wall meets the right side wall in a corner, mirroring the left end of the room. No people, no animals, no text. Same hand-coloured pen drawing: warm brown ink line work with fine hatching, transparent watercolour washes and cream paper left open for the lights; no opaque paint, no smooth digital shading, no white borders or white outlines around anything.",
-            "dauer": 10.2,
-            "messung": {
-              "ausgleich": {
-                "massstab_x": 1.0042,
-                "massstab_y": 1.0011
-              },
-              "rest": {
-                "wiedergefunden": 1.0,
-                "versatz_median_px": 0.0,
-                "versatz_p90_px": 1.0,
-                "anteil_bis_3px": 0.982
-              },
-              "naht": {
-                "rechts": 3.6,
-                "kern_mitte": 4.5
-              },
-              "stil": {
-                "helligkeit": 206.1,
-                "saettigung": 89.7,
-                "dunkel_anteil": 0.011
-              }
-            },
-            "urteil": "ansehen"
-          },
-          "stem_angebaut": "s6",
-          "geliefert_angebaut": "2026-11-15 00:12"
-        }
-      },
-      "ausschnitt": [
-        1500,
-        2100
-      ],
-      "fenster_kern": [
-        1279,
-        70,
-        1587,
-        750
-      ],
-      "reserve": 344,
-      "altes_moebel_kern": [
-        1297,
-        90,
-        1575,
-        732
-      ],
-      "arbeitsgroesse": [
-        896,
-        1344
-      ],
-      "stil": "papier-federaquarell",
-      "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
-      "prompt": "This picture shows part of the study of a well-to-do farmhouse, already finished: a cream plastered wall above dark wooden wall panelling, a dark timber post at the top under the ceiling beam, honey-coloured floorboards, on the left the end of a big writing desk and a green felt board, on the right architectural plans pinned to the wall and a brass wall lamp. On the wall there are a few rough, flat blocks of colour. Turn them into finished furniture with exactly the layout, position and proportions of the blocks, drawn in exactly the same technique, colours and light as the room around them: firm brown ink outlines, wood grain lines and fine parallel hatching in the shadows, exactly like the writing desk and the panelling, with the same depth and the same darker shading on the sides and under the top. The upper block is an empty cork pinboard hanging flat on the wall: a frame of warm walnut with a simple moulded edge around an even, natural warm light-brown cork surface, softly speckled, in a gentle watercolour wash. The lower block is a solid filing cabinet of warm walnut standing on the floor against the panelling: four equal drawers one above the other, each with a brass cup handle and above it a small empty brass label holder, a moulded top edge and a plinth on short bracket feet. The cork is completely bare and evenly coloured: no notes, no papers, no pins, no pictures, no holes and no spots. The labels are empty. Nothing carries letters, numbers or writing of any kind. Keep everything else exactly as it is: the wall, the panelling, the timber post, the floor, the desk on the left, the plans and the lamp on the right stay unchanged; the plaster, the panelling, the skirting and the floorboards continue straight and level behind and beside the new furniture at exactly the same heights. Only add a soft contact shadow on the floor where the cabinet stands. Same hand-coloured pen drawing: warm brown ink line work with fine hatching, transparent watercolour washes and cream paper left open for the lights; no opaque paint, no smooth digital shading, no white borders or white outlines around anything.",
-      "dauer": 6.1,
-      "werkzeug": "werkzeuge/raeume/umbau.py",
-      "ausgleich": {
-        "matrix": [
-          [
-            1.00002,
-            0.0021,
-            -0.78949
-          ],
-          [
-            0.00021,
-            0.9964,
-            2.20982
-          ]
-        ],
-        "rest": {
-          "wiedergefunden": 1.0,
-          "versatz_median_px": 1.0,
-          "versatz_p90_px": 5.1,
-          "anteil_bis_3px": 0.867
-        },
-        "nieten": []
-      },
-      "farbe": {
-        "faktor_mittel": [
-          1.009,
-          1.019,
-          1.034
-        ],
-        "faktor_spanne": [
-          0.958,
-          1.126
-        ]
-      },
-      "ton": [
-        {
-          "messkasten_kern": [
-            1331,
-            128,
-            1535,
-            394
-          ],
-          "kaesten_kern": [
-            [
-              1324,
-              121,
-              1542,
-              401
-            ]
-          ],
-          "ist": [
-            204.3,
-            147.8,
-            76.8
-          ],
-          "ziel": [
-            196,
-            158,
-            110
-          ],
-          "faktor": [
-            0.959,
-            1.069,
-            1.431
-          ]
-        },
-        {
-          "messkasten_kern": [
-            1337,
-            436,
-            1529,
-            698
-          ],
-          "kaesten_kern": [
-            [
-              1315,
-              112,
-              1551,
-              410
-            ],
-            [
-              1333,
-              432,
-              1533,
-              722
-            ]
-          ],
-          "ist": [
-            132.9,
-            93.0,
-            53.2
-          ],
-          "ziel": [
-            138,
-            100,
-            66
-          ],
-          "faktor": [
-            1.038,
-            1.075,
-            1.241
-          ]
-        }
-      ],
-      "schnitte": {
-        "links": {
-          "spalten": [
-            3,
-            14
-          ],
-          "abweichung": 28.7
-        },
-        "rechts": {
-          "spalten": [
-            3,
-            7
-          ],
-          "abweichung": 18.6
-        },
-        "oben": {
-          "spalten": [
-            3,
-            16
-          ],
-          "abweichung": 17.4
-        },
-        "unten": {
-          "spalten": [
-            3,
-            13
-          ],
-          "abweichung": 15.2
-        }
-      },
-      "messung": {
-        "ausserhalb_fenster": {
-          "max": 0.0,
-          "mittel": 0.0,
-          "pixel_geaendert": 0
-        },
-        "schnitt_kanten": {
-          "auf_schnitt": 35.83,
-          "daneben": 42.17,
-          "verhaeltnis": 0.85
-        },
-        "ausserhalb_fenster_geliefert": {
-          "max": 18.0,
-          "mittel": 1.0185,
-          "pixel_geaendert": 1515105
-        }
-      },
-      "geliefert": "2026-11-16 15:11",
-      "lieferung": {
-        "guete": 80
-      }
-    }
+    "datei": "app/src/raeume/bilder/kontor/kontor-2.webp",
+    "blob": "628e0547c11ed92fde615092b22f23c5e57e500a",
+    "zweiX": {
+      "datei": "app/src/raeume/bilder/kontor/kontor-2@2x.webp",
+      "blob": "db5f027528341e17caeb23b2103ee210a34a97e9"
+    },
+    "herkunft_davor": "roh/papier/einmalen/kontor-2"
   },
-  "ausschnitt": [
-    1000,
-    1600
-  ],
-  "fenster_kern": [
-    826,
-    98,
-    1041,
-    376
-  ],
-  "reserve": 344,
-  "altes_moebel_kern": [
-    840,
-    118,
-    1030,
-    346
-  ],
-  "arbeitsgroesse": [
-    896,
-    1344
-  ],
-  "stil": "papier-federaquarell",
-  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
-  "prompt": "This picture shows part of the study of a well-to-do farmhouse, already finished: a cream plastered wall between a window with curtains on the left and a framed green felt board on the right, above dark wooden wall panelling. In one place the plaster looks smooth and blurred. Draw it as the same cream plastered wall as around it, in exactly the same technique and light: the same paper grain, the same faint watercolour wash and only a few light hatching strokes. Nothing hangs there and nothing is drawn there: no calendar, no frame, no paper, no nail and no shadow of anything. Keep everything else exactly as it is: the window, the curtains, the green board, the panelling and the ceiling beam stay unchanged. Same hand-coloured pen drawing: warm brown ink line work with fine hatching, transparent watercolour washes and cream paper left open for the lights; no opaque paint, no smooth digital shading, no white borders or white outlines around anything.",
-  "dauer": 4.1,
-  "werkzeug": "werkzeuge/raeume/umbau.py",
-  "ausgleich": {
-    "matrix": [
-      [
-        0.99961,
-        -7e-05,
-        0.07009
+  "eingemalt": [
+    {
+      "schluessel": "kontor/tuer-trophaeenzimmer",
+      "blob": "373c9c9846eb40235ec43b895ef841062f31a5a3",
+      "anker": [
+        2407,
+        860,
+        818
       ],
-      [
-        0.00023,
-        0.9967,
-        1.92038
+      "bbox_buehne": [
+        2546.5,
+        42.0,
+        2767.5,
+        860.0
       ]
-    ],
-    "rest": {
-      "wiedergefunden": 1.0,
-      "versatz_median_px": 0.0,
-      "versatz_p90_px": 0.0,
-      "anteil_bis_3px": 1.0
     },
-    "nieten": []
-  },
-  "farbe": {
-    "faktor_mittel": [
-      1.041,
-      1.042,
-      1.085
-    ],
-    "faktor_spanne": [
-      1.014,
-      1.129
-    ]
-  },
-  "ton": [],
-  "schnitte": {
-    "links": {
-      "spalten": [
-        3,
-        5
+    {
+      "schluessel": "kontor/bautisch",
+      "blob": "52b14bb4950ffef49b0fd928fb9e982aab299d9e",
+      "anker": [
+        1868,
+        852,
+        356
       ],
-      "abweichung": 9.3
-    },
-    "rechts": {
-      "spalten": [
-        3,
-        6
-      ],
-      "abweichung": 7.2
-    },
-    "oben": {
-      "spalten": [
-        8,
-        16
-      ],
-      "abweichung": 7.8
-    },
-    "unten": {
-      "spalten": [
-        3,
-        25
-      ],
-      "abweichung": 7.1
+      "bbox_buehne": [
+        1984.0,
+        515.3,
+        2440.0,
+        871.3
+      ]
     }
-  },
-  "messung": {
-    "ausserhalb_fenster": {
-      "max": 0.0,
-      "mittel": 0.0,
-      "pixel_geaendert": 0
-    },
-    "schnitt_kanten": {
-      "auf_schnitt": 4.86,
-      "daneben": 34.85,
-      "verhaeltnis": 0.14
-    },
-    "ausserhalb_fenster_geliefert": {
-      "max": 19.0,
-      "mittel": 0.748,
-      "pixel_geaendert": 1358523
+  ],
+  "reparaturen": [
+    {
+      "auftrag": "kontor-2",
+      "reparatur": 0,
+      "seed": 3,
+      "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+      "prompt": "Edit this illustration of a room corner with a wooden architect's drafting table. Fix only two things: 1) the tilted drawing board of the table is solid, opaque oak wood - no wall planks or panelling lines show through the board or its frame; 2) the skirting board and the lower wall panelling behind and beside the table form one continuous straight line at exactly the same height as on the left side of the image, running behind the table legs. Keep everything else exactly unchanged: the table's shape, size and position, the paper with the plan, the compasses, set square and ruler, the floorboards, the hatched shadow under the table, the wall and the colours. Warm brown ink pen linework and transparent watercolour washes on cream paper.",
+      "ausschnitt": [
+        3840,
+        760,
+        5040,
+        1800
+      ],
+      "kern": [
+        3939,
+        998,
+        4912,
+        1761
+      ],
+      "dauer": 6.1,
+      "farbausgleich": [
+        2.7,
+        1.5,
+        2.5
+      ]
     }
-  },
-  "geliefert": "2026-11-16 22:35",
+  ],
+  "werkzeug": "werkzeuge/raeume/einmalen.py",
+  "geliefert": "2026-12-11 19:24",
   "lieferung": {
-    "guete": 80
-  },
-  "wandkarte": {
-    "werkzeug": "werkzeuge/raeume/wandkarte_kontor.py",
-    "auftrag": "kontor-2",
-    "seed": 3,
-    "prompt": "Image 1 shows part of a study: a plastered wall with a wooden picture frame, and inside the frame a rough, stretched collage of an old map. Image 2 is that map. Redraw the map inside the frame as a finished old hand-drawn map with the same geography as image 2 and natural proportions: the sea with a ragged coastline and cliffs in the south-west, a forest of small inked trees in the west, a mountain lake in the north, snowy mountains in the north-east, a hill with a ruined stone tower in the middle, islands in mist in the sea in the south, a compass rose in the bottom right corner; aged parchment, no letters or writing. Draw it with the same line width, the same hatching and the same light as the room around it, so that it looks painted together with the wall. Keep the wooden frame and the wall around it exactly unchanged. Same hand-coloured pen drawing: warm brown ink line work with fine hatching, transparent watercolour washes and cream paper left open for the lights; no opaque paint, no smooth digital shading, no white borders or white outlines around anything.",
-    "modell": "qwen_image_2.1 (turbo)",
-    "referenzen": [
-      "Leinwand: Ausschnitt der Vorlage mit gestreckter Spielkarte in der Öffnung",
-      "app:kontor/karte"
-    ],
-    "oeffnung": [
-      265,
-      110,
-      526,
-      364
-    ],
-    "vorlage_blob": "7b29fb6d845adeae2b87d14cacc0495224f73de4",
-    "dx": 0,
-    "dy": -5,
-    "ton": [
-      1.019,
-      1.021,
-      1.033
-    ]
+    "guete": 80,
+    "guete_2x": 76
   }
 }

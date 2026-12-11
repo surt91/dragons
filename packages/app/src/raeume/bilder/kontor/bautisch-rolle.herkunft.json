@@ -1,0 +1,26 @@
+{
+  "art": "einmalen-teil",
+  "schluessel": "kontor/bautisch-rolle",
+  "mit": {
+    "datei": "packages/app/src/raeume/bilder/kontor/bautisch-plan.webp",
+    "blob": "c9b5b060711cab6b26ba3dc9fb078949d47282a6"
+  },
+  "ohne": {
+    "datei": "packages/app/src/raeume/bilder/kontor/bautisch.webp",
+    "blob": "52b14bb4950ffef49b0fd928fb9e982aab299d9e"
+  },
+  "ausschnitt": [
+    184,
+    165,
+    515,
+    258
+  ],
+  "bbox_buehne": [
+    2106.7,
+    625.3,
+    2327.3,
+    687.3
+  ],
+  "werkzeug": "werkzeuge/raeume/einmalen.py",
+  "geliefert": "2026-12-11 19:24"
+}

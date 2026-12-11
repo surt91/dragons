@@ -26,25 +26,15 @@ import {
 } from '../src/raeume/daten/waechterhalle.ts';
 import { szeneFuer, zurueckAus } from '../src/raeume/index.ts';
 import { objektRahmen } from '../src/raeume/geometrie.ts';
-import { TUER_BILD } from '../src/raeume/kontor.ts';
+import { pruefeBildteil, pruefeEingemalt } from './herkunft.ts';
 import { aufbauenTrophaeenzimmer, rahmenGroesse, rahmenInnen, stueckFuss } from '../src/raeume/trophaeenzimmer.ts';
 import { erinnerungAnsicht, erinnerungBild, stueckMass, trophaeenBild } from '../src/raeume/trophaeen.ts';
 import type { Objekt, Szene, Variante } from '../src/raeume/typen.ts';
 
 const demo = DEMOS.trophaeenzimmer().stand;
 
-/** Gemalte Bildteile stehen dort, wo sie in situ gemalt wurden: Fußpunkt und Höhe des Ankers aus der Herkunft
- * (`bbox_buehne`, Bildpixel) und dem Fußpunkt im Manifest. */
+/** Herkunft der gemalten Bildteile (Lage der Leinwand der Rahmen). */
 const HERKUNFT = import.meta.glob<{ bbox_buehne: [number, number, number, number] }>('../src/raeume/bilder/**/*.herkunft.json', { eager: true, import: 'default' });
-function pruefeBildteil(schluessel: string, a: { x: number; y: number; h?: number }, seitenreserve: number): void {
-  const h = HERKUNFT[`../src/raeume/bilder/${schluessel}.herkunft.json`];
-  expect(h, schluessel).toBeDefined();
-  const [x0, y0, x1, y1] = h!.bbox_buehne;
-  const { fuss } = bild(schluessel);
-  expect(Math.abs(a.x - (x0 + fuss![0] * (x1 - x0) - seitenreserve)), `${schluessel} x`).toBeLessThanOrEqual(1);
-  expect(Math.abs(a.y - (y0 + fuss![1] * (y1 - y0))), `${schluessel} y`).toBeLessThanOrEqual(1);
-  expect(Math.abs((a.h ?? 0) - (y1 - y0)), `${schluessel} h`).toBeLessThanOrEqual(1);
-}
 const reich = (s: Spielstand): Spielstand => ({ ...s, gestuet: { ...s.gestuet, geld: 99999 } });
 const objekt = (sz: Szene, id: string) => sz.objekte.find((o) => o.id === id);
 const flaeche = (sz: Szene, id: string) => sz.flaechen.find((f) => f.id === id);
@@ -291,12 +281,10 @@ describe('Raum aus Abschnitten', () => {
   });
 
   it('hinter der Tür im Kontor; „Zurück“ führt ins Kontor', () => {
-    for (const v of KONTOR_VARIANTEN) expect(v.anker['tuer'], v.id).toEqual(KONTOR_VARIANTEN[0]!.anker['tuer']);
-    // die Tür steht, wo sie in situ gemalt wurde (Bild mit 344 px Seitenreserve)
-    pruefeBildteil(TUER_BILD, KONTOR_VARIANTEN[0]!.anker['tuer']!, 344);
-    expect(istPlatzhalter(TUER_BILD)).toBe(false);
+    // die Tür ist ins Raumbild gemalt; ihre Fläche liegt, wo sie eingemalt wurde
+    for (const v of KONTOR_VARIANTEN) pruefeEingemalt(v, 'kontor/tuer-trophaeenzimmer', 'tuer');
     const kontor = szeneFuer('kontor', demo);
-    expect(objekt(kontor, 'tuer')?.hotspot?.aktion).toEqual({ art: 'raum', raum: 'trophaeenzimmer' });
+    expect(flaeche(kontor, 'tuer')?.hotspot.aktion).toEqual({ art: 'raum', raum: 'trophaeenzimmer' });
     expect(zurueckAus('trophaeenzimmer', demo)).toBe('kontor');
     expect(flaeche(szeneFuer('trophaeenzimmer', demo), 'tuer')?.hotspot.aktion).toEqual({ art: 'raum', raum: 'kontor' });
   });

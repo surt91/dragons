@@ -4,12 +4,12 @@
  *
  * Anker: `post` (Poststapel auf dem Schreibtisch), `zuchtbuch` (Buch rechts auf dem Schreibtisch), `kalender` (Kalenderblatt über dem gemalten Wandkalender), `ausblick`
  * (Ausblick je Jahreszeit über der ganzen Fensterscheibe), `zettel-1` … `zettel-7` (Zettel an der gemalten Pinnwand,
- * dringendste zuerst: Fuß unten Mitte; ADR 0030), `bautisch`
- * (Zeichentisch im Bauwinkel rechts), `tuer` (Tür ins Trophäenzimmer an der rechten Seitenwand, gemalt als Bildteil
- * `kontor/tuer-trophaeenzimmer`: Fußpunkt und Höhe; in allen Stufen gleich).
+ * dringendste zuerst: Fuß unten Mitte; ADR 0030), `bautisch-plan` (aufgerollter Plan vorn auf dem Zeichentisch).
  * Masken: Fenstersprossen und Vorhänge liegen über dem Ausblick.
  * Flächen: `schreibtisch`, `kalender`, `pinnwand`, `aktenschrank`, `truhe`, `regal`, `wandkarte`, `standardtafel` (die grüne Tafel
- * rechts vom Kalender), `ausgang`.
+ * rechts vom Kalender), `bautisch` (Zeichentisch im Bauwinkel rechts), `tuer` (Tür ins Trophäenzimmer an der rechten
+ * Seitenwand), `ausgang`. Tisch und Tür sind ins Raumbild gemalt (werkzeuge/raeume/einmalen.py); ihre Flächen sind die
+ * Lage aus der Herkunft der Raumbilder (`eingemalt`, test/trophaeenzimmer.test.ts), in allen Stufen gleich.
  * Weltmaßstab 0,78: Wandtäfelung 0,9 m = 225 px an der Rückwand.
  *
  * Panorama (Rückmeldung des Auftraggebers 2026-11-14): Der alte Raum (x 0 … 1600, Anker unverändert) ist nach rechts
@@ -99,12 +99,9 @@ function kontor(stufe: number, l: Lage): Variante {
       handbuch: { x: l.handbuch[0], y: l.handbuch[1], h: 76 },
       ausblick: { x: Math.round((fx0 + fx1) / 2), y: fy1, b: fx1 - fx0, h: fy1 - fy0 },
       ...zettelPlaetze(l.schrank),
-      // Zeichentisch im Bauwinkel (in situ mit schraffiertem Bodenschatten gemalt, beide Zustände deckungsgleich;
-      // 456 × 356 Bühnenpixel an welt_x 1640..2096, bild_y 496..852)
-      bautisch: { x: 1868, y: 852, h: 356 },
-      // Tür ins Trophäenzimmer an der Seitenwand rechts, in situ gemalt (insitu.py `kontor-tuer-trophaeenzimmer`):
-      // Fußpunkt (die rechte untere Ecke, der Boden fällt nach rechts) und Höhe aus der Herkunft (test/trophaeenzimmer.test.ts)
-      tuer: { x: 2407, y: 860, h: 818 },
+      // aufgerollter Plan vorn auf dem Brett des eingemalten Zeichentischs (Lage aus der Herkunft von
+      // `kontor/bautisch-rolle`, test/raeume.test.ts)
+      'bautisch-plan': { x: 1878, y: 685, h: 62 },
     },
     flaechen: {
       regal: rechteck(...l.regal),
@@ -115,6 +112,8 @@ function kontor(stufe: number, l: Lage): Variante {
       aktenschrank: rechteck(ARBEITSWAND.aktenschrank[0] + l.schrank, ARBEITSWAND.aktenschrank[1], ARBEITSWAND.aktenschrank[2] + l.schrank, ARBEITSWAND.aktenschrank[3]),
       schreibtisch: [[380, 465], [1220, 465], [1222, 540], [1205, 812], [395, 812], [380, 540]],
       truhe: rechteck(...l.truhe),
+      bautisch: rechteck(1640, 515, 2096, 871),
+      tuer: rechteck(2202, 42, 2424, 860),
       ausgang: rechteck(0, 872, KONTOR_BREITE, 900),
     },
   };

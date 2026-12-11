@@ -20,7 +20,8 @@ import { anker, ankerReihe, anzahl, flaeche, gold, grundSzene, jahreszeitVon, re
 import type { BildId, Flaeche, Objekt, Polygon, Punkt, RaumDef, RaumKontext, Schild, Szene, Variante } from './typen.ts';
 
 /** Die Tür ins Trophäenzimmer an der rechten Seitenwand (in situ gemalter Bildteil, in allen Stufen derselbe). */
-export const TUER_BILD = 'kontor/tuer-trophaeenzimmer';
+/** Aufgerollter Plan mit Band auf dem Bautisch, wenn ein Ausbau bezahlbar ist (Tisch und Tür sind ins Raumbild gemalt). */
+export const PLAN_BILD = 'kontor/bautisch-rolle';
 
 /** Gebäude, deren nächste Stufe gerade bezahlbar und erlaubt ist (dann liegt ein Plan auf dem Bautisch). */
 function bezahlbareAusbauten(stand: Spielstand): GebaeudeId[] {
@@ -132,27 +133,22 @@ function aufbauenKontor(k: RaumKontext, v: Variante): Szene {
   });
   flaechen.push({ id: 'aktenschrank', punkte: flaeche(v, 'aktenschrank'), hotspot: { text: 'Aktenschrank – Dossiers der Rivalen', aktion: fenster({ art: 'aktenschrank' }), zeiger: 'benutzen' } });
 
-  // Tür ins Trophäenzimmer an der rechten Seitenwand
-  const ta = anker(v, 'tuer');
-  objekte.push({
-    art: 'bild', id: 'tuer', anker: 'tuer', bild: TUER_BILD, x: ta.x, y: ta.y, h: ta.h ?? 620, schatten: false,
-    ...(istPlatzhalter(TUER_BILD) ? { platzhalter: true } : {}), hotspot: { ...zumZimmer, text: 'Tür ins Trophäenzimmer' },
-  });
-
-  // Bautisch: Baupläne aller Gebäude; ist ein Ausbau bezahlbar, liegt ein aufgerollter Plan mit Band darauf.
-  // Beide Zustände sind in situ samt schraffiertem Bodenschatten gemalt (`schatten: false`).
-  const bt = anker(v, 'bautisch');
+  // Tür ins Trophäenzimmer und Bautisch sind ins Raumbild gemalt (werkzeuge/raeume/einmalen.py), damit der Raumumbau
+  // der Künstlerin sie mitmalt; geklickt wird auf ihre Flächen.
+  flaechen.push({ id: 'tuer', punkte: flaeche(v, 'tuer'), hotspot: { ...zumZimmer, text: 'Tür ins Trophäenzimmer' } });
   const bereit = bezahlbareAusbauten(s).length;
-  objekte.push({
-    ...requisite({
-      id: 'bautisch', anker: 'bautisch', x: bt.x, y: bt.y, schatten: false,
-      hotspot: {
-        text: bereit > 0 ? `Bautisch: ${anzahl(bereit, 'Ausbau', 'Ausbauten')} bezahlbar – Baupläne` : 'Bautisch – Baupläne ansehen',
-        aktion: fenster({ art: 'bauplaene' }), zeiger: 'benutzen',
-      },
-    }, { typ: 'bautisch', plan: bereit > 0 }, bt.b ?? 240, bt.h ?? 260, bereit > 0 && gibtBild('kontor/bautisch-plan') ? 'kontor/bautisch-plan' : 'kontor/bautisch'),
-    ...(gibtBild('kontor/bautisch') ? { schattenEbene: false as const } : {}),
+  flaechen.push({
+    id: 'bautisch', punkte: flaeche(v, 'bautisch'),
+    hotspot: {
+      text: bereit > 0 ? `Bautisch: ${anzahl(bereit, 'Ausbau', 'Ausbauten')} bezahlbar – Baupläne` : 'Bautisch – Baupläne ansehen',
+      aktion: fenster({ art: 'bauplaene' }), zeiger: 'benutzen',
+    },
   });
+  // Ist ein Ausbau bezahlbar, liegt vorn auf dem Brett ein aufgerollter Plan mit Band.
+  const pl = anker(v, 'bautisch-plan');
+  if (bereit > 0) {
+    objekte.push({ art: 'bild', id: 'bautisch-plan', anker: 'bautisch-plan', bild: PLAN_BILD, x: pl.x, y: pl.y, h: pl.h ?? 62, schatten: false });
+  }
 
   flaechen.push({ id: 'truhe', punkte: flaeche(v, 'truhe'), hotspot: { text: `Truhe: ${gold(s.gestuet.geld)} – Finanzen`, aktion: fenster({ art: 'finanzen' }), zeiger: 'benutzen' } });
   // Regal: oberstes Brett das Handbuch, darunter Zuchtnotizbuch und Ahnengalerie

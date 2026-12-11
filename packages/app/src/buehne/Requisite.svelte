@@ -162,29 +162,6 @@
     {#each Array.from({ length: 22 }, (_, i) => i) as i (i)}
       <path d="M{(i * 47) % b} {h * 0.4 + ((i * 29) % (h * 0.45))} l{14 + (i % 3) * 6} {-6 + (i % 4) * 3}" stroke={i % 2 ? '#e5c36e' : '#a8822e'} stroke-width="2" />
     {/each}
-  {:else if r.typ === 'bautisch'}
-    <!-- Zeichentisch: Böcke, schräges Brett mit Plan, Zirkel und Lineal; mit `plan` liegt ein aufgerollter Plan mit Band vorn -->
-    <path d="M{b * 0.14} {h} L {b * 0.32} {h * 0.5} M{b * 0.86} {h} L {b * 0.68} {h * 0.5} M{b * 0.3} {h} L {b * 0.36} {h * 0.55} M{b * 0.7} {h} L {b * 0.64} {h * 0.55}" stroke="#4a2e18" stroke-width={b * 0.035} stroke-linecap="round" />
-    <path d="M{b * 0.2} {h * 0.82} H {b * 0.8}" stroke="#5a3a1e" stroke-width={b * 0.025} />
-    <path d="M{b * 0.02} {h * 0.54} L {b * 0.98} {h * 0.54} L {b * 0.9} {h * 0.1} L {b * 0.1} {h * 0.1} Z" fill="#8d6640" stroke="#2a1606" stroke-width="2.5" />
-    <path d="M{b * 0.11} {h * 0.5} L {b * 0.88} {h * 0.5} L {b * 0.82} {h * 0.14} L {b * 0.18} {h * 0.14} Z" fill="#e4eef2" stroke="#7a8a98" stroke-width="1.5" />
-    {#each [0.22, 0.3, 0.38, 0.46] as y (y)}<path d="M{b * (0.18 - (y - 0.14) * 0.2)} {h * y} H {b * (0.82 + (y - 0.14) * 0.2)}" stroke="#a8bccb" stroke-width="1" />{/each}
-    <path d="M{b * 0.3} {h * 0.44} V {h * 0.3} L {b * 0.42} {h * 0.2} L {b * 0.54} {h * 0.3} V {h * 0.44} Z M{b * 0.39} {h * 0.44} V {h * 0.36} H {b * 0.45} V {h * 0.44}" fill="none" stroke="#2c4a8a" stroke-width="2" />
-    <path d="M{b * 0.7} {h * 0.17} L {b * 0.63} {h * 0.42} M{b * 0.7} {h * 0.17} L {b * 0.77} {h * 0.42}" stroke="#6a737c" stroke-width={b * 0.014} stroke-linecap="round" />
-    <circle cx={b * 0.7} cy={h * 0.17} r={b * 0.018} fill="#c4ccd4" stroke="#3a3f44" />
-    <path d="M{b * 0.16} {h * 0.47} L {b * 0.6} {h * 0.4}" stroke="#d8b878" stroke-width={b * 0.03} stroke-linecap="square" />
-    <rect x="0" y={h * 0.53} width={b} height={h * 0.05} rx="2" fill="#6b4a2b" stroke="#2a1606" stroke-width="2" />
-    {#if r.plan}
-      {@const ry = h * 0.065}
-      {@const cy = h * 0.53 - ry}
-      <rect x={b * 0.2} y={cy - ry} width={b * 0.6} height={ry * 2} fill="#f2e6c8" stroke="#7a5a2a" stroke-width="1.5" />
-      <ellipse cx={b * 0.2} cy={cy} rx={ry * 0.45} ry={ry} fill="#e4d4ac" stroke="#7a5a2a" stroke-width="1.5" />
-      <ellipse cx={b * 0.8} cy={cy} rx={ry * 0.45} ry={ry} fill="#f8f0dc" stroke="#7a5a2a" stroke-width="1.5" />
-      <ellipse cx={b * 0.8} cy={cy} rx={ry * 0.15} ry={ry * 0.35} fill="none" stroke="#b49a70" />
-      <rect x={b * 0.47} y={cy - ry - 1} width={b * 0.06} height={ry * 2 + 2} fill="#b0202c" />
-      <path d="M{b * 0.5} {cy - ry} c {-b * 0.1} {-h * 0.07} {-b * 0.12} {h * 0.02} 0 0 c {b * 0.12} {h * 0.02} {b * 0.1} {-h * 0.07} 0 0" fill="#c8303c" stroke="#6a0c12" stroke-width="1.2" />
-      <path d="M{b * 0.49} {cy + ry} l {-b * 0.05} {h * 0.14} l {b * 0.03} {-h * 0.02} l {b * 0.02} {h * 0.03} Z M{b * 0.51} {cy + ry} l {b * 0.06} {h * 0.12} l {-b * 0.03} {-h * 0.01} l {-b * 0.02} {h * 0.03} Z" fill="#b0202c" stroke="#6a0c12" stroke-width="1" />
-    {/if}
   {:else if r.typ === 'trophaee'}
     {@const mat = TROPHAEE_MATERIAL[r.material]}
     {@const m = r.art === 'ehrenteller' ? METALL[r.stufe] : mat}

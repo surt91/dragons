@@ -10,6 +10,8 @@ export const BREITE = 960;
 export const HOEHE = 540;
 
 const RING = { x: 480, y: 336, rx: 384, ry: 100 };
+/** Laufbahn der Drachen auf dem gemalten Sand: zwischen Zaun und Taktleiste, damit niemand hinter dem Zaun läuft. */
+const BAHN = { x: 480, y: 418, rx: 330, ry: 46 };
 const LEISTE = { x: 40, y: 470, b: 880, h: 54, ziel: 168, pxProS: 300 };
 /**
  * Schritte je Runde: so viele, dass ein Drache im Takt (ein Schritt je Schlag) etwa einen bis zwei Gangzyklen je Schritt
@@ -133,7 +135,7 @@ export function gangZyklen(pos: number, gangWeite: number, groesse = DRACHE_GROE
 
 function ringPunkt(schritte: number): { x: number; y: number; winkel: number } {
   const winkel = Math.PI * 0.62 - (schritte / SCHRITTE_JE_RUNDE) * Math.PI * 2;
-  return { x: RING.x + RING.rx * Math.cos(winkel), y: RING.y + RING.ry * Math.sin(winkel), winkel };
+  return { x: BAHN.x + BAHN.rx * Math.cos(winkel), y: BAHN.y + BAHN.ry * Math.sin(winkel), winkel };
 }
 
 /** Gleitende Schrittzahl zur Zeit t: Schritt i ist bei Schlag i erreicht, dazwischen weich. */
@@ -256,6 +258,12 @@ const HALTEN = { x: 398, mitteY: 70, breite: 104, hoehe: 74, hand: 168 };
 const SUMME = { breite: 132, hoehe: 90 };
 /** Bewertete Teile steckt er links vor dem Pult in einer Reihe in den Boden. */
 const REIHE = { von: 72, abstand: 60, unten: 196, breite: 56, hoehe: 40, pflock: 16 };
+/** Das Pult des Gremiums reicht fast über die ganze Breite: Dort steckt die Reihe mittig vor dem Pult, nicht dahinter. */
+const REIHE_GREMIUM = { unten: 274 };
+
+function reiheFuer(gremium: boolean, n: number): typeof REIHE {
+  return gremium ? { ...REIHE, ...REIHE_GREMIUM, von: 480 - ((n - 1) * REIHE.abstand) / 2 } : REIHE;
+}
 const HEBEN = 0.35;
 
 interface Schild {
@@ -333,6 +341,7 @@ function zeichneRichterSchilder(ctx: CanvasRenderingContext2D, b: SchauBild): vo
   const { programm, zeit, bewegung, erscheinung } = b;
   const e = programm.erscheinung;
   const n = Math.min(e.teile, erscheinung.teile.length);
+  const reihe = reiheFuer(programm.gremium.length > 1, n);
   const gehalten: Schild[] = [];
   const gesteckt: Schild[] = [];
 
@@ -353,12 +362,12 @@ function zeichneRichterSchilder(ctx: CanvasRenderingContext2D, b: SchauBild): vo
       }
       // Vom Halten in die Reihe: Lage und Größe gleiten hinüber
       const u = uebergang(zeit, fertig, bewegung);
-      const zielX = REIHE.von + i * REIHE.abstand;
-      const zielY = REIHE.unten - REIHE.pflock - REIHE.hoehe / 2;
+      const zielX = reihe.von + i * reihe.abstand;
+      const zielY = reihe.unten - reihe.pflock - reihe.hoehe / 2;
       const mix = (a: number, z: number) => a + (z - a) * u;
       gesteckt.push({
-        x: mix(HALTEN.x, zielX), mitteY: mix(HALTEN.mitteY, zielY), breite: mix(HALTEN.breite, REIHE.breite), hoehe: mix(HALTEN.hoehe, REIHE.hoehe),
-        stabBis: mix(HALTEN.hand, REIHE.unten), titel, wert, deckkraft: 1 - weg, hervor: false,
+        x: mix(HALTEN.x, zielX), mitteY: mix(HALTEN.mitteY, zielY), breite: mix(HALTEN.breite, reihe.breite), hoehe: mix(HALTEN.hoehe, reihe.hoehe),
+        stabBis: mix(HALTEN.hand, reihe.unten), titel, wert, deckkraft: 1 - weg, hervor: false,
       });
     }
     if (zeit >= summeAb) gehalten.push(hochgehalten(zeit, summeAb + 0.15, e.ende - HEBEN, bewegung, SUMME, 'Erscheinung', punkteText(erscheinung.summe)));
@@ -447,9 +456,9 @@ function zeichneRing(ctx: CanvasRenderingContext2D): void {
 
 // ------------------------------------------------------------------ Drache
 
-function zeichneDrache(ctx: CanvasRenderingContext2D, b: SchauBild): void {
-  const { programm, zeit, sprite } = b;
-  if (!sprite) return;
+/** Wo der eigene Drache gerade steht: auf dem Ring oder (im Moment und in der Erscheinung) in der Ringmitte. */
+function drachenOrt(b: SchauBild) {
+  const { programm, zeit } = b;
   const { pos, phase } = schrittPosition(programm.schlaege, zeit);
   const ring = ringPunkt(pos);
 
@@ -471,6 +480,13 @@ function zeichneDrache(ctx: CanvasRenderingContext2D, b: SchauBild): void {
   const ziel = { x: RING.x, y: RING.y + 60 };
   const x = ring.x + (ziel.x - ring.x) * mitteAnteil;
   const y = ring.y + (ziel.y - ring.y) * mitteAnteil;
+  return { pos, phase, ring, mitteAnteil, x, y, ersch, zeigt, zeigtSeit };
+}
+
+function zeichneDrache(ctx: CanvasRenderingContext2D, b: SchauBild): void {
+  const { programm, zeit, sprite } = b;
+  if (!sprite) return;
+  const { pos, phase, ring, mitteAnteil, x, y, ersch, zeigt, zeigtSeit } = drachenOrt(b);
   // Standard: einmal umdrehen, um sich von beiden Seiten zu zeigen
   const umgedreht = b.bewegung && zeigt?.drehen === true && zeigtSeit > 0.35 && zeigtSeit < 1.15;
   const nachRechts = (mitteAnteil > 0.5 || Math.sin(ring.winkel) > 0) !== umgedreht;
@@ -732,33 +748,44 @@ function zeichneLeiste(ctx: CanvasRenderingContext2D, b: SchauBild): void {
 }
 
 /** Zeichnet die beiden Finalgegner im gemeinsamen Finalring „Best in Show“ links und rechts im Hintergrund (C10, ADR 0043). */
-function zeichneFinalGegner(ctx: CanvasRenderingContext2D, b: SchauBild): void {
+/**
+ * Die Finalgegner laufen auf derselben Ringbahn im Takt mit, um je ein Drittel der Runde versetzt; in den Momenten
+ * bleiben sie stehen, während der eigene Drache in der Mitte zeigt. `vorn`: nur die, die vor dem eigenen Drachen
+ * laufen (näher am Betrachter), sonst nur die dahinter.
+ */
+function zeichneFinalGegner(ctx: CanvasRenderingContext2D, b: SchauBild, vorn: boolean): void {
   const gegner = b.finalGegner;
   if (!gegner || gegner.length === 0) return;
-  const stellen = [
-    { x: RING.x - 270, y: RING.y - 34, richtung: 1 },
-    { x: RING.x + 270, y: RING.y - 34, richtung: -1 },
-  ] as const;
+  const { pos } = schrittPosition(b.programm.schlaege, b.zeit);
+  const eigen = drachenOrt(b);
+  const eigenY = eigen.y;
   gegner.slice(0, 2).forEach((g, idx) => {
-    const p = stellen[idx]!;
-    const tiefe = 0.62;
+    const gpos = pos + ((idx + 1) * SCHRITTE_JE_RUNDE) / 3;
+    const p = ringPunkt(gpos);
+    if (p.y > eigenY !== vorn) return;
+    const tiefe = tiefeBei(p.winkel);
+    const richtung = Math.sin(p.winkel) > 0 ? 1 : -1;
     ctx.save();
+    // Zeigt der eigene Drache in der Mitte, treten Gegner davor zurück, damit sie ihn nicht verdecken
+    if (vorn) ctx.globalAlpha = 1 - 0.65 * eigen.mitteAnteil;
     ctx.translate(p.x, p.y);
     // Schatten auf dem Sand
     ctx.fillStyle = 'rgba(74, 48, 20, 0.22)';
     ctx.beginPath();
     ctx.ellipse(0, 4, 62 * tiefe, 14 * tiefe, 0, 0, Math.PI * 2);
     ctx.fill();
+    let kopfHoehe = 104 * tiefe;
     if (g.sprite) {
       const sb = g.sprite.breite * DRACHE_GROESSE * tiefe;
       const sh = g.sprite.hoehe * DRACHE_GROESSE * tiefe;
+      kopfHoehe = sh * 0.95;
       ctx.save();
-      ctx.scale(p.richtung, 1);
-      if (g.sprite.figur) {
+      ctx.scale(richtung, 1);
+      if (g.sprite.figur && b.bewegung) {
         const boden = g.sprite.figur.boden;
         ctx.translate(-sb * boden[0], -sh * boden[1]);
         ctx.scale(sb / g.sprite.breite, sh / g.sprite.hoehe);
-        g.sprite.figur.zeichne(ctx, 0, 1, b.zeit + idx * 1.3);
+        g.sprite.figur.zeichne(ctx, gangZyklen(gpos, g.sprite.figur.gangWeite), 0, b.zeit + idx * 1.3);
       } else {
         ctx.drawImage(g.sprite.bild, -sb / 2, -sh * 0.85, sb, sh);
       }
@@ -770,13 +797,13 @@ function zeichneFinalGegner(ctx: CanvasRenderingContext2D, b: SchauBild): void {
     ctx.fillStyle = 'rgba(251, 246, 234, 0.9)';
     ctx.strokeStyle = 'rgba(74, 50, 28, 0.6)';
     ctx.lineWidth = 1.2;
-    abgerundet(ctx, -tw / 2, -104, tw, 22, 6);
+    abgerundet(ctx, -tw / 2, -kopfHoehe - 22, tw, 22, 6);
     ctx.fill();
     ctx.stroke();
     ctx.fillStyle = '#2a1f16';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText(g.name, 0, -93, tw - 10);
+    ctx.fillText(g.name, 0, -kopfHoehe - 11, tw - 10);
     ctx.restore();
   });
 }
@@ -797,8 +824,9 @@ export function zeichneSchau(ctx: CanvasRenderingContext2D, massstab: number, b:
     zeichneRichter(ctx, b);
     zeichneRing(ctx);
   }
-  zeichneFinalGegner(ctx, b);
+  zeichneFinalGegner(ctx, b, false);
   zeichneDrache(ctx, b);
+  zeichneFinalGegner(ctx, b, true);
   zeichneLeiste(ctx, b);
 
   const { zeit, programm } = b;

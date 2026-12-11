@@ -348,9 +348,10 @@
       ansage = `${wer}: Runde ${r + 1} bringt ${punkteText(zuwachs, true)} Punkte.${weiter}`;
     }
 
-    // Schaumeisterschaft (C10, ADR 0043): nach der Vorrunde (Runde 2 + Wertungspause) folgt der Cut auf die Top 3.
-    const cutZeit = programm.abschnitte[programm.vorrunden]?.beginn;
-    if (istMeisterschaft && !cutErledigt && !cutOffen && cutZeit !== undefined && t >= cutZeit - 0.05) {
+    // Schaumeisterschaft (C10, ADR 0043): Am Ende der Vorrunde (Runde 2) folgt der Cut auf die Top 3. Erst die Übersicht,
+    // dann läuft die Wertungspause mit dem Countdown bis zum ersten Takt des Finalrings.
+    const cutZeit = programm.vorrunden < rundenZahl(programm) ? rundenEnde(programm, programm.vorrunden - 1) : undefined;
+    if (istMeisterschaft && !cutErledigt && !cutOffen && cutZeit !== undefined && t >= cutZeit) {
       const eigenVor = stande[programm.vorrunden - 1] ?? gesamt;
       const alle = [
         { name: dracheName, gestuet: 'Dein Gestüt', punkte: eigenVor, eigen: true },

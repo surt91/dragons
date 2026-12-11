@@ -4,6 +4,7 @@ Werkzeuge unter `werkzeuge/raeume/` und `werkzeuge/teile/`, die die Bilder des S
 
 | Punkt | Quelle | Status | Idee |
 |---|---|---|---|
+| `packages/app/werkzeuge/raumbilder.py` überschreibt beim Neuschreiben des Manifests gepflegte Werte anderer Bilder (etwa `fuss` von `labor/anatomin` 0,46 → 0,30, `fuss`/`schwerpunkt` der Brandung-Kacheln); beim Kalender 2026-12-11 deshalb nur dessen Einträge von Hand nachgezogen | Kalender im Kontor, 2026-12-11 | offen | gepflegte Felder (`fuss`, `schwerpunkt`) wie `quelle` erhalten oder als gepflegt kennzeichnen |
 | Pipeline-Modell der Stadt zeigt noch die alten gemalten Zettel (Flicken erst bei der Lieferung) | Optik-Bericht | offen | Flicken in das Modell übernehmen |
 | Übersicht, Bodenkontakt: Grasbüschel stehen je Jahreszeit an leicht anderer Stelle; die Winterfassungen sitzen ein paar Pixel anders als die übrigen | Sitzungsleitung 2026-11-14 | beobachten | je Jahreszeit eigenes Bild aus `bodenkontakt.py`; beim Wechsel der Jahreszeit prüfen, ob es stört |
 | Übersicht, Bodenkontakt: Labor 1 und 2 nehmen am Kamin etwas Baumgrün in die Matte mit | Sitzungsleitung 2026-11-14 | offen | Matte oben am Dach enger fassen oder Seed wechseln (`bodenkontakt.py`) |

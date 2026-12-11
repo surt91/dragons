@@ -34,8 +34,8 @@ export function postHoehe(ungelesen: number): PostHoehe | null {
   return ungelesen <= 0 ? null : ungelesen <= 2 ? 'wenig' : ungelesen <= 5 ? 'mittel' : 'viel';
 }
 
-/** Leeres Blatt des gemalten Abreißkalenders (Bildanteile u0, v0, u1, v1; Papiermitte u ≈ 0,464, v ≈ 0,621, G1). */
-const KALENDERBLATT = [0.16, 0.37, 0.77, 0.87] as const;
+/** Leeres Blatt des gemalten Abreißkalenders (Bildanteile u0, v0, u1, v1; Papiermitte u ≈ 0,489, v ≈ 0,621, G1). */
+const KALENDERBLATT = [0.167, 0.37, 0.811, 0.87] as const;
 
 /** Teilt das Regal waagrecht: oberes Drittel (Handbuch) und der Rest (Zuchtnotizbuch). */
 function regalTeilen(punkte: Polygon): [Punkt[], Punkt[]] {

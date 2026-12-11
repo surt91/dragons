@@ -92,8 +92,9 @@ function kontor(stufe: number, l: Lage): Variante {
       // das Zuchtbuch liegt rechts flach auf dem Schreibtisch (in situ gezeichnet, kontor-zuchtbuch)
       zuchtbuch: { x: l.tisch[0] + 377, y: l.tisch[1] + 21, h: 72 },
       kalender: { x: Math.round((kx0 + kx1) / 2), y: ky1, b: kx1 - kx0, h: ky1 - ky0 },
-      // Abreißkalender mittig im Wandfeld zwischen Fensterrahmen und Standardtafel (G1)
-      abreisskalender: { x: Math.round((kx0 + kx1) / 2), y: ky1 + 9, b: kx1 - kx0 - 13 },
+      // Abreißkalender mittig im Wandfeld zwischen Fensterrahmen und Standardtafel (G1). Der Holzrand rechts vom Blatt
+      // ist um 12 px gekürzt (Blatt mittig auf der Unterlage, Auftraggeber 2026-12-10); die Breite folgt, damit die Höhe bleibt.
+      abreisskalender: { x: Math.round((kx0 + kx1) / 2), y: ky1 + 9, b: kx1 - kx0 - 21 },
       // Handbuch auf dem obersten Brett des Regals
       handbuch: { x: l.handbuch[0], y: l.handbuch[1], h: 76 },
       ausblick: { x: Math.round((fx0 + fx1) / 2), y: fy1, b: fx1 - fx0, h: fy1 - fy0 },

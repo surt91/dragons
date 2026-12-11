@@ -901,7 +901,7 @@ export interface AuftragsStand {
   readonly naechsteId: number;
   readonly letzterAuftragWoche: number;
   readonly letzteDeckanfrageWoche: number;
-  /** Woche des ersten erfüllten Lieferauftrags (Wandstück „Dankschreiben des Königs“); fehlt, solange keiner erfüllt ist. */
+  /** Woche des ersten erfüllten Lieferauftrags; fehlt, solange keiner erfüllt ist. Trägt nach 1.0 das Wandstück „Dankschreiben des Königs“ (Roadmap, Königliche Aufträge). */
   readonly ersterErfuellt?: number;
 }
 

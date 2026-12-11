@@ -16,7 +16,7 @@ import {
 } from '@drachen/kern';
 import { fenster, zumRaum } from '../lib/fenster.ts';
 import { RASTER, RASTER_NAME } from '../lib/trophaeenzimmer.ts';
-import { bild, erstesBild, gibtBild } from './bilder.ts';
+import { bild, gibtBild } from './bilder.ts';
 import {
   ABSCHNITTE, RAHMEN, RAND, type SalonFormat, type SalonPlatz, TROPHAEENZIMMER_VARIANTEN, feldRechteck, gibtAbschnitt, salonHaengung, zimmerVariante,
 } from './daten/trophaeenzimmer.ts';
@@ -24,11 +24,6 @@ import { type LichteWeite, anker, anzahl, bilderrahmen, bilderrahmen9Slice, drac
 import { PLAKETTE_FLAECHE, erinnerungAnsicht, stueckAnsicht, stueckBeschreibung, stueckMass, stueckText } from './trophaeen.ts';
 import type { Anker, Flaeche, Hotspot, Objekt, RaumDef, RaumKontext, Szene, Variante } from './typen.ts';
 
-/**
- * Ersatz für ein Wandstück ohne eigenes Bild (`trophaeenzimmer/wandstueck-<id>`): die gerahmte Urkunde des ersten
- * Meistertitels, als Platzhalter vermerkt.
- */
-const WANDSTUECK_ERSATZ = 'trophaeenzimmer/wandstueck-meisterurkunde';
 /** Plakette eines Stapels (Einzelbild, werkzeuge/raeume/schaustuecke.py) und ihre Höhe (Bühnenpixel). */
 const PLAKETTE = 'trophaeenzimmer/plakette';
 const PLAKETTE_HOEHE = 27;
@@ -258,10 +253,8 @@ export function aufbauenTrophaeenzimmer(k: RaumKontext, v: Variante): Szene {
   for (const w of z.wandstuecke) {
     if (w.seit === null) continue;
     const a = anker(v, `wandstueck-${w.id}`);
-    const { bild: wb, ersatz } = erstesBild(`trophaeenzimmer/wandstueck-${w.id}`, WANDSTUECK_ERSATZ);
     objekte.push({
-      art: 'bild', id: `wandstueck-${w.id}`, anker: `wandstueck-${w.id}`, bild: wb, x: a.x, y: a.y, h: a.h, schatten: false,
-      ...(ersatz ? { platzhalter: true } : {}),
+      art: 'bild', id: `wandstueck-${w.id}`, anker: `wandstueck-${w.id}`, bild: `trophaeenzimmer/wandstueck-${w.id}`, x: a.x, y: a.y, h: a.h, schatten: false,
       hotspot: { text: `${w.name} – ansehen`, aktion: fenster({ art: 'wandstueck', id: w.id }), zeiger: 'ansehen' },
     });
   }

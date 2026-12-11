@@ -25,7 +25,6 @@
     meisterurkunde: 'mittel',
     gruendungsurkunde: 'mittel',
     schildUndSchwert: 'schmal',
-    dankschreiben: 'schmal',
     standardtreue: 'schmal',
   } as const satisfies Record<WandstueckId, 'schmal' | 'mittel'>;
 

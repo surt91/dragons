@@ -441,12 +441,6 @@ describe('Wandstücke', () => {
     expect(w?.anlass).toContain(s2.drachen['T1']!.name);
   });
 
-  it('Dankschreiben des Königs: ab dem ersten erfüllten Lieferauftrag', () => {
-    const s = gestuet();
-    expect(seit(s, 'dankschreiben')).toBeNull();
-    expect(seit({ ...s, auftraege: { ...s.auftraege, ersterErfuellt: 17 } }, 'dankschreiben')).toBe(17);
-  });
-
   it('Urkunde für hohe Standardtreue: erster im Gestüt geschlüpfter Drache über der Schwelle, sobald er erwachsen ist', () => {
     const ab = WANDSTUECKE.standardtreue.bedingung.ab;
     const ideal = Object.fromEntries(Object.entries(IDEALSTANDARD.glutdrache.ideal).map(([l, a]) => [l, [a, a]]));

@@ -378,7 +378,6 @@ export const ERINNERUNGSWAND = { briefeHoechstens: 24, erfolgeHoechstens: 3 } as
  * Woran ein Wandstück hängt; jede Bedingung wird aus vorhandenen Daten abgeleitet.
  * - `ersterKampfsieg`: der erste gewonnene Kampf eines eigenen Drachen (Ligakampf, Turnierkampf oder Kampf aus der Zeit
  *   der Rangliste).
- * - `ersterAuftrag`: der erste erfüllte Lieferauftrag (`AuftragsStand.ersterErfuellt`).
  * - `standardtreue`: der erste im Gestüt geschlüpfte Drache, der als Erwachsener mindestens `ab` Prozent Standardtreue
  *   hat (`standardtreue`, wie in der Schau); verdient, sobald er erwachsen ist.
  */
@@ -386,7 +385,6 @@ export type WandstueckBedingung =
   | { readonly art: 'ersterMeistertitel' }
   | { readonly art: 'gruendung' }
   | { readonly art: 'ersterKampfsieg' }
-  | { readonly art: 'ersterAuftrag' }
   | { readonly art: 'standardtreue'; readonly ab: number };
 
 /**
@@ -409,11 +407,6 @@ export const WANDSTUECKE = {
     name: 'Schild und Schwert',
     beschreibung: 'Über der Tür: Schild und Schwert für den ersten Sieg im Kampf.',
     bedingung: { art: 'ersterKampfsieg' },
-  },
-  dankschreiben: {
-    name: 'Dankschreiben des Königs',
-    beschreibung: 'Gerahmt in der Ehrenhalle: der Dank des Königs für den ersten erfüllten Auftrag.',
-    bedingung: { art: 'ersterAuftrag' },
   },
   standardtreue: {
     name: 'Urkunde für hohe Standardtreue',

@@ -643,10 +643,6 @@ function erfuellt(stand: Spielstand, b: WandstueckBedingung): { readonly woche: 
       if (!erster) return null;
       return { woche: erster.woche, anlass: `Erster Sieg: ${stand.drachen[erster.drachenId]?.name ?? erster.drachenId}, ${erster.veranstaltung}.` };
     }
-    case 'ersterAuftrag': {
-      const woche = stand.auftraege.ersterErfuellt;
-      return woche === undefined ? null : { woche, anlass: null };
-    }
     case 'standardtreue': {
       const t = ersteHoheStandardtreue(stand, b.ab);
       return t ? { woche: t.woche, anlass: `Verliehen für ${t.drache.name}.` } : null;

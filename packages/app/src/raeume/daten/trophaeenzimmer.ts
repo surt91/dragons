@@ -267,9 +267,9 @@ export const ABSCHNITTE: readonly Abschnitt[] = [
     moebel: [
       { art: 'podeste', jeStufe: [[502], [406, 598], [400, 600, 170, 830]], boden: 820 },
       { art: 'wandstueck', id: 'meisterurkunde', x: 500, y: 330, h: 170 },
-      // links und rechts neben der Meisterurkunde, zwischen den Leuchtern und über den Wandplätzen 3 und 4
+      // links neben der Meisterurkunde, zwischen den Leuchtern und über Wandplatz 3; rechts ist der Platz für das
+      // Dankschreiben des Königs frei (kommt mit den Königlichen Aufträgen nach 1.0)
       { art: 'wandstueck', id: 'standardtreue', x: 360, y: 245, h: 140 },
-      { art: 'wandstueck', id: 'dankschreiben', x: 640, y: 245, h: 140 },
       { art: 'wandplatz', platz: 3, abStufe: 3, x: 285, y: 395 },
       { art: 'wandplatz', platz: 4, abStufe: 3, x: 715, y: 395 },
     ],

@@ -106,7 +106,8 @@ const BRUTHAUS_1: Variante = {
     'nest-1': { x: 760, y: 800, b: 200, h: 95 },
     'nest-2': { x: 1110, y: 800, b: 200, h: 95 },
     kinderstube: { x: 2290, y: 300, b: 230, h: 120 },
-    'kinderstube-1': { x: 2120, y: 790, tiefe: 0.92 },
+    // rechts vom Ball (2026-12-11: die Schwanzspitze lag auf ihm, auch bei langen Schwänzen erwachsener Tiere)
+    'kinderstube-1': { x: 2400, y: 790, tiefe: 0.92 },
   },
 };
 
@@ -131,7 +132,8 @@ const BRUTHAUS_2: Variante = {
     'nest-1': { x: 720, y: 790, b: 200, h: 95 },
     'nest-2': { x: 1060, y: 790, b: 200, h: 95 },
     'nest-3': { x: 890, y: 878, b: 200, h: 95 },
-    'nest-4': { x: 1230, y: 878, b: 200, h: 95 },
+    // 40 px vom Pult abgerückt: Das Nest stand in seinem Fuß (Auftraggeber 2026-12-11)
+    'nest-4': { x: 1190, y: 878, b: 200, h: 95 },
     kinderstube: { x: 2290, y: 300, b: 230, h: 120 },
     // rechts der Bauklötze (Auftraggeber 2026-12-10: der Drache stand auf ihnen)
     'kinderstube-1': { x: 2440, y: 790, tiefe: 0.92 },
@@ -156,14 +158,14 @@ const BRUTHAUS_3: Variante = {
   belegt: belegt(STUFE_3),
   anker: {
     ...ausstattung(STUFE_3),
-    // weiter auseinander als bisher (Spieltest: gedrängt): hintere Reihe vor dem Feuerbecken, vordere versetzt
-    // 20 px vom Rand der Eierkiste abgerückt: Der Schwanz eines Schlüpflings lag auf ihrer Kante (test/raum-belegt.test.ts)
-    'nest-1': { x: 660, y: 790, b: 200, h: 95 },
-    'nest-2': { x: 930, y: 790, b: 200, h: 95 },
-    'nest-3': { x: 1220, y: 790, b: 200, h: 95 },
+    // zwei versetzte Reihen zwischen Eierkiste und Pult (Auftraggeber 2026-12-11: Nest 6 stand im Pult); der Schwanz
+    // eines Schlüpflings in Nest 1 bleibt rechts der Kiste (test/raum-belegt.test.ts)
+    'nest-1': { x: 680, y: 790, b: 200, h: 95 },
+    'nest-2': { x: 895, y: 790, b: 200, h: 95 },
+    'nest-3': { x: 1110, y: 790, b: 200, h: 95 },
     'nest-4': { x: 785, y: 880, b: 200, h: 95 },
-    'nest-5': { x: 1075, y: 880, b: 200, h: 95 },
-    'nest-6': { x: 1365, y: 880, b: 200, h: 95 },
+    'nest-5': { x: 1000, y: 880, b: 200, h: 95 },
+    'nest-6': { x: 1190, y: 880, b: 200, h: 95 },
     kinderstube: { x: 2290, y: 300, b: 230, h: 120 },
     // hinter den Bauklötzen, vor dem Ball (Auftraggeber 2026-12-10: der Drache stand auf ihnen)
     'kinderstube-1': { x: 2100, y: 745, tiefe: 0.92 },

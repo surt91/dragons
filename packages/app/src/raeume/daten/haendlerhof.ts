@@ -34,7 +34,8 @@ export const HAENDLERHOF: Variante = {
     'platz-1': { x: 1340, y: 842 },
     'platz-2': { x: 1760, y: 700, tiefe: 0.9 },
     'platz-3': { x: 2150, y: 846 },
-    'platz-4': { x: 560, y: 700, tiefe: 0.9 },
+    // 120 px nach links: Die Schwanzspitze stieß an den Heuballen auf gleicher Höhe (2026-12-11)
+    'platz-4': { x: 440, y: 700, tiefe: 0.9 },
     // Vordergrund-Perspektive (y = 868 vs. Scheunenwand y = 658 mit ≈ 230 px Tür): 335 px ≈ 1,46× Türhöhe
     haendlerin: { x: 800, y: 868, h: 335 },
   },

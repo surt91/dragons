@@ -394,7 +394,7 @@ export function fluegelZeichnen(k: PlanTeileKontext, f: Fluegel, helligkeit: num
       textur: null, haut: flach(hell(a.haut, a.haut.l * 0.32)), hell: helligkeit, deckung: 0.5, kante: 0.5,
     });
   }
-  // 3. Finger: Knochen mit Horn-Malerei (bzw. geradem Knochenschaft beim Skelett), leicht gebogen
+  // 3. Finger: glatter, verjüngter Knochen (bzw. geradem Knochenschaft beim Skelett), leicht gebogen
   f.knochen.slice(2).forEach((kn, j) => {
     const d0 = minus(kn.bis, kn.von);
     const quer = normiert([d0[1], -d0[0]]);
@@ -406,15 +406,23 @@ export function fluegelZeichnen(k: PlanTeileKontext, f: Fluegel, helligkeit: num
     const l = linie(pts);
     const r = k.skelett
       ? pts.map((_, i) => kn.rVon * (2.1 - 1.7 * (i / 12)))
-      : pts.map(() => kn.rVon * 1.7);
+      : pts.map((_, i) => kn.rVon * (1.1 - 0.75 * (i / 12)));
+    if (!k.skelett) {
+      // Federkontur unter dem Knochen, in der Tusche der Hinterkante
+      const rk = r.map((x) => x + 0.7 * st);
+      neu(`${name}-finger${j}-kontur`, seil(l.mitte, l.norm, rk, rk, { quer: 2 }), {
+        textur: null, haut: flach(hell(a.haut, a.haut.l * 0.32)), hell: helligkeit, deckung: 0.85, kante: 0.4,
+      });
+    }
     neu(
       `${name}-finger${j}`,
       k.skelett
         ? seil(l.mitte, l.norm, r, r, { kachel: { aspekt: TEILE.glied.breite / TEILE.glied.hoehe }, quer: 2 })
-        : seil(l.mitte, l.norm, r, r, { u: [0.03, 1], flip: (l.norm[0]?.[1] ?? 0) < 0, quer: 2 }),
+        : seil(l.mitte, l.norm, r, r, { quer: 2 }),
+      // Ohne Malerei: Eine geringelte Textur zerfiel am dünnen Finger in Stücke, die wie Lücken im Knochen wirkten.
       k.skelett
         ? { textur: 'glied', modus: 'normal', skelett: true, haut: farben.haut, hell: helligkeit, kontrast: 1.0, rundung: 0.3 }
-        : { textur: 'horn', haut: farben.knochenR, hell: helligkeit, kontrast: 0.9 },
+        : { textur: null, haut: farben.knochenR, hell: helligkeit, rundung: 0.8, kante: 0.35 },
     );
   });
   // 4. Flügelarm: verjüngt, mit Muskelansatz an der Schulter und rundem Ellbogen

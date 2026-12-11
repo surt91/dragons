@@ -127,9 +127,6 @@
     justify-content: flex-end;
     gap: 0.6rem;
   }
-  .handlung :global(.grund) {
-    max-width: 12rem;
-  }
   .preis {
     font-weight: 700;
   }

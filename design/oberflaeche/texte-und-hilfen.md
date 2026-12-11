@@ -28,7 +28,7 @@ Hat ein Brief eine Folge für das Spiel, steht sie als eigene kurze Zeile unter 
 - Ein Wort je Sache (siehe [feste Begriffe](#feste-begriffe)). Ein Begriff des Spiels steht nie ohne Info-Zeichen in seiner Nähe.
 - Keine Klammern, keine Schachtelsätze, keine Aufzählung im Fließtext.
 - Zahlen nur, wenn der Spieler damit entscheidet.
-- Ein gesperrter Knopf nennt in einem Satz, was fehlt: „Kein freies Nest.“
+- Ein gesperrter Knopf nennt in einem Satz, was fehlt: „Kein freies Nest.“ Der Satz erscheint als Zettel, sobald man über den Knopf fährt, damit gesperrte Knöpfe in der Reihe stehen bleiben (Auftraggeber, 2026-12-11).
 - Die Statuszeile bleibt kurz: Sie sagt, was ein Klick tut.
 
 ## Ton der Briefe

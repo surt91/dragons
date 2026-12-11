@@ -89,6 +89,8 @@ export const TRAININGSPLATZ: Variante = {
   licht: { art: 'tag', x: 0.2, y: 0 },
   anker: stellplatzAnker(),
   masken: [],
+  // der Baum links (am Bild gemessen, test/raum-belegt.test.ts)
+  belegt: { baum: [[0, 0], [370, 0], [370, 600], [0, 600]] },
   flaechen: {
     ausgang: [[0, 870], [TRAININGSPLATZ_BREITE, 870], [TRAININGSPLATZ_BREITE, 900], [0, 900]],
   },

@@ -39,6 +39,13 @@ export const HAENDLERHOF: Variante = {
     haendlerin: { x: 800, y: 868, h: 335 },
   },
   masken: [],
+  // gemalte Stücke vor dem Zaun (am Bild gemessen, test/raum-belegt.test.ts)
+  belegt: {
+    heuballen: [[940, 530], [1162, 530], [1162, 679], [940, 679]],
+    forke: [[1096, 480], [1167, 480], [1167, 689], [1096, 689]],
+    eimer: [[1167, 614], [1234, 614], [1234, 679], [1167, 679]],
+    trog: [[1230, 578], [1475, 578], [1475, 679], [1230, 679]],
+  },
   flaechen: {
     scheune: [[35, 215], [528, 22], [1020, 220], [978, 665], [85, 665]],
     ausgang: [[0, 872], [2607, 872], [2607, 900], [0, 900]],

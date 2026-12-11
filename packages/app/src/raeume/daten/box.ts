@@ -65,6 +65,7 @@ export const BOX_STALL: Variante = {
     ? { ...GEGENSTAENDE_STALL, drache: { x: 760, y: 772, b: 1420 }, trog: { x: 129, y: 863, b: 235 } }
     : { ...GEGENSTAENDE, drache: { x: 518, y: 822 }, trog: { x: 930, y: 890, b: 270 } },
   masken: gibtBild('box/box-stall') ? [[[28, 0], [66, 0], [66, 900], [28, 900]], [[1532, 0], [1572, 0], [1572, 900], [1532, 900]]] : [],
+  belegt: {},
   flaechen: AUSGANG,
 };
 
@@ -81,6 +82,7 @@ export const BOX_NEST: Variante = {
     ? { ...GEGENSTAENDE_STALL, drache: { x: 700, y: 805, b: 900 }, nest: { x: 688, y: 865, b: 350, h: 161 } }
     : { ...GEGENSTAENDE, drache: { x: 560, y: 800 }, nest: { x: 560, y: 840, b: 760, h: 200 } },
   masken: gibtBild('box/box-nest') ? [[[28, 0], [66, 0], [66, 900], [28, 900]], [[1532, 0], [1572, 0], [1572, 900], [1532, 900]]] : [],
+  belegt: {},
   flaechen: AUSGANG,
 };
 
@@ -122,6 +124,7 @@ export const BOX_WIESE: Variante = {
     ? { ...GEGENSTAENDE_WIESE, drache: { x: 815, y: 760, b: 1130 } }
     : { ...GEGENSTAENDE, drache: { x: 600, y: 800 } },
   masken: gibtBild('box/box-wiese') ? [[[172, 75], [232, 75], [232, 730], [172, 730]], [[1398, 80], [1455, 80], [1455, 730], [1398, 730]]] : [],
+  belegt: {},
   flaechen: AUSGANG,
 };
 

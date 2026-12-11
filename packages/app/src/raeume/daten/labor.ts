@@ -81,6 +81,7 @@ const LABOR_1: Variante = {
     anatomin: { x: 1120, y: 848, h: 472 },
   },
   masken: [],
+  belegt: {},
   flaechen: {
     regal: [[125, 120], [330, 120], [330, 320], [125, 320]],
     geraete: [[1270, 170], [1470, 170], [1470, 320], [1270, 320]],
@@ -112,6 +113,7 @@ const LABOR_2: Variante = {
     'tieraerztin-insitu': { x: 785, y: 816, h: 458 },
   },
   masken: [],
+  belegt: {},
   flaechen: {
     regal: [[110, 95], [330, 95], [330, 470], [110, 470]],
     geraete: [[612, 152], [980, 152], [980, 420], [612, 420]],
@@ -149,6 +151,7 @@ const LABOR_3: Variante = gibtBild('labor/labor-3')
       anatomin: { x: 1120, y: 874, h: 402 },
     },
     masken: [],
+    belegt: {},
     flaechen: {
       regal: [[235, 330], [385, 330], [385, 600], [235, 600]],
       geraete: [[650, 352], [960, 352], [960, 568], [650, 568]],

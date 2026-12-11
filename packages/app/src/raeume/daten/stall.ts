@@ -106,6 +106,7 @@ function stall(m: StallFront): Variante {
     licht: { art: 'warm', x: 0.1, y: 0 },
     anker,
     masken: [],
+    belegt: {},
     flaechen,
   };
 }

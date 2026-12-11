@@ -47,6 +47,12 @@ export const STADT: Variante = {
     kraemer: { x: 2520, y: 700, h: 176 },
   },
   masken: [],
+  // gemalte Stücke vor den Häusern, an denen Figuren stehen (am Bild gemessen, test/raum-belegt.test.ts)
+  belegt: {
+    bank: [[1210, 556], [1375, 556], [1375, 621], [1210, 621]],
+    blumentopf: [[1025, 590], [1060, 590], [1060, 643], [1025, 643]],
+    anschlagbrett: [[1540, 455], [1810, 455], [1810, 712], [1540, 712]],
+  },
   flaechen: {
     drachenhaendler: [[10, 0], [720, 0], [720, 600], [10, 600]],
     gehege: [[0, 600], [705, 600], [705, 640], [495, 838], [0, 840]],

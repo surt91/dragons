@@ -80,6 +80,7 @@ export const WAECHTERHALLE_LEER: Variante = {
   licht: { art: 'warm', x: 0.5, y: 0.1 },
   anker: SOCKEL_ANKER,
   masken: [],
+  belegt: {},
   flaechen: SOCKEL_FLAECHEN,
 };
 
@@ -92,6 +93,7 @@ export const WAECHTERHALLE_SKELETT: Variante = {
   licht: { art: 'warm', x: 0.5, y: 0.1 },
   anker: SOCKEL_ANKER,
   masken: [],
+  belegt: {},
   flaechen: {
     ...SOCKEL_FLAECHEN,
     skelett: [[440, 180], [1360, 100], [1220, 625], [460, 625]],

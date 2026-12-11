@@ -21,7 +21,7 @@ Erledigt: siehe [Roadmap-Archiv, Phase 6](roadmap-archiv.md#phase-6--feinschliff
   - Die Stilentscheidung fällt, bevor weitere Raumbilder entstehen, also schon vor den Bildern für Phase 5. Sonst wird jedes Bild zweimal bezahlt ([Konzept-Überarbeitung](reviews/2026-11-11-konzept-ueberarbeitung.md#hinterfragte-grundsatzentscheidungen)).
 - **Zu korrigieren vor 1.0** (Befunde des Auftraggebers am Kontaktbogen, 2026-12-10; Bilder in `packages/app/screenshots/beobachtungen-2026-12-10/`, lokal):
   - [x] **Dankschreiben des Königs aus dem Spiel nehmen:** Solange es keine Königlichen Aufträge gibt, darf es nicht auftreten (nicht mit dem ersten Lieferauftrag). Es kommt mit den Königlichen Aufträgen nach 1.0; Bild entfällt bis dahin.
-  - [ ] **Kinderstube:** Der Drache überlappt die Bauklötze (`03-kinderstube-einzelbilder.jpg`). Drachen auf freie Fläche stellen.
+  - [x] **Kinderstube:** Der Drache überlappt die Bauklötze (`03-kinderstube-einzelbilder.jpg`). Drachen auf freie Fläche stellen.
   - [ ] **Überlappungen allgemein ausschließen:** Drachen und Figuren dürfen Requisiten, Bäume und Gebäude im Raumbild nicht überdecken. Als Prüfung für alle Räume (Ankerflächen gegen belegte Bildbereiche), damit es nicht nur fallweise behoben wird.
   - [ ] **Himmelsdrache:** Die Quaste schließt nicht sauber an den Schwanz an (`05-06-nahaufnahmen-glut-himmel-funken.jpg`).
   - [ ] **Kontor:** Der Kalender rechts vom Fenster sitzt nicht mittig auf seiner Holzunterlage.

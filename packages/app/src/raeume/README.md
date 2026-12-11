@@ -26,6 +26,7 @@ Jeder Raum ist **Daten**: Hintergrund je Ausbaustufe und Jahreszeit, Weltmaßsta
   - Bezug: 1 Welteinheit ≈ 3,2 mm. Ein ausgewachsener Funkendrache ist ≈ 395 Welteinheiten lang (≈ 1,3 m), ein Glutdrache ≈ 530, ein Wyvern ≈ 515; Jungtiere 35–100 % davon. Eine Tischhöhe von 0,9 m sind ≈ 282 Welteinheiten.
   - Innenräume: **0,78** (Labor, Kontor; Tischhöhe ≈ 220 px). Bruthaus **1,5** (näher, damit Eier gut zu sehen sind), Boxansicht **1,3**, Stadt **0,42**, Übersicht **0,15**.
   - **Drachenräume** (Stall, Händlerhof; Weltbild „Drachen sind größer als Menschen“, 2026-11-08): **1,36** – hier gilt 1 E ≈ 1 cm (Funkendrache ≈ 4 m), ein Mensch (1,8 m) ist ≈ 244 px hoch (`MENSCH_IN_DRACHENRAEUMEN`), die Architektur hat Drachenmaß. Die Drachen selbst folgen ohnehin der Raumklasse (unten).
+- **Belegte Bereiche** (`belegt`): gemalte Requisiten, Bäume und Gebäude des Hintergrunds, die Drachen und Personenfiguren nicht überdecken dürfen. Die Unterkante eines Bereichs ist seine Fußlinie: Liegt sie deutlich hinter dem Fuß einer Figur, darf die Figur das Stück verdecken, sonst nicht. Geprüft für alle Vorführstände, Varianten und Räume in `test/raum-belegt.test.ts`; wer einen Anker verschiebt oder ein Raumbild neu malt, pflegt die Bereiche mit.
 - `tiefe` am Anker skaliert den Weltmaßstab für Drachen und Eier, die weiter hinten stehen (z. B. 0,95).
 
 ### Darstellungsmaßstab der Drachen (`drachenmassstab.ts`)
@@ -181,6 +182,9 @@ export const LABOR_2: Variante = {
   masken: [                                        // Prioritätsmasken: Hintergrund über die Figuren legen
     [[42, 100], [102, 100], [102, 708], [42, 708]],
   ],
+  belegt: {                                        // gemalte Stücke, die keine Figur überdecken darf
+    tisch: [[400, 600], [700, 600], [700, 760], [400, 760]],
+  },
   flaechen: {                                      // Hotspot-Flächen im Bild; Bedeutung legt `aufbauen` fest
     regal: [[110, 95], [330, 95], [330, 470], [110, 470]],
     ausgang: [[0, 872], [1600, 872], [1600, 900], [0, 900]],

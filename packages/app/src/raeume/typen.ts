@@ -132,6 +132,12 @@ export interface Variante {
   readonly anker: Readonly<Record<string, Anker>>;
   /** Prioritätsmasken: Teile des Hintergrunds, die vor Drachen und Requisiten liegen (z. B. Boxenpfosten). */
   readonly masken: readonly Polygon[];
+  /**
+   * Belegte Bildbereiche: gemalte Requisiten, Bäume und Gebäude des Hintergrunds, die Drachen und Personenfiguren nicht
+   * überdecken dürfen (Auftraggeber 2026-12-10; Prüfung: test/raum-belegt.test.ts). Leer nur, wo keine Figur in die Nähe
+   * gemalter Stücke kommt; der Schlüssel nennt das Stück.
+   */
+  readonly belegt: Readonly<Record<string, Polygon>>;
   /** Hotspot-Flächen im Hintergrund (Möbel, Türen, Wege); die Bedeutung legt `aufbauen` fest. */
   readonly flaechen: Readonly<Record<string, Polygon>>;
   readonly licht?: Licht;

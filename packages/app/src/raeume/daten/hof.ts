@@ -97,6 +97,7 @@ export const HOF: Variante = {
     'sonnenwiese-unterstand': { x: 1380, y: 740, b: 140 },
   },
   masken: [],
+  belegt: {},
   flaechen: {
     tor: [[690, 900], [728, 770], [880, 770], [905, 900]],
     sonnenwiese: [[1070, 700], [1380, 670], [1470, 770], [1200, 840], [1030, 790]],

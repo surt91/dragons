@@ -430,6 +430,7 @@ export function zimmerVariante(stufe: number, abschnitte: readonly Abschnitt[]):
     platzhalter: platzhalter ? `Trophäenzimmer (Stufe ${stufe}): Skizze der Abschnitte` : undefined,
     anker,
     masken: [],
+    belegt: {},
     flaechen,
   };
 }

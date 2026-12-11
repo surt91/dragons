@@ -35,6 +35,9 @@ const GEMEINSAM = {
   masken: [],
 } as const satisfies Partial<Variante>;
 
+/** Rechteck [x0, y0, x1, y1] eines gemalten Stücks (Bühnenpixel); die Unterkante ist seine Fußlinie. */
+type Stueck = readonly [number, number, number, number];
+
 /** Gemessene Lage der gemalten Einrichtung je Stufe (Bühnenpixel). */
 interface Einrichtung {
   readonly bord: { x: number; y: number };
@@ -44,6 +47,18 @@ interface Einrichtung {
   /** Freie Wandstelle bzw. Ständer für das Thermometer (x). */
   readonly thermometer: number;
   readonly kinderstube: readonly (readonly [number, number])[];
+  /** Gemalte Einrichtung der Kinderstube (Spielzeug, Balken, Lager), am Bild gemessen. */
+  readonly spielzeug: Readonly<Record<string, Stueck>>;
+}
+
+const rechteck = ([x0, y0, x1, y1]: Stueck): Variante['belegt'][string] => [[x0, y0], [x1, y0], [x1, y1], [x0, y1]];
+
+/** Belegte Bildbereiche: Eierkiste, Feuerbecken, Pult und die Einrichtung der Kinderstube. */
+function belegt(e: Einrichtung): Variante['belegt'] {
+  return {
+    eierkiste: rechteck(e.kiste), feuerbecken: rechteck(e.becken), pult: rechteck(e.pult),
+    ...Object.fromEntries(Object.entries(e.spielzeug).map(([id, r]) => [id, rechteck(r)])),
+  };
 }
 
 function flaechen(e: Einrichtung): Variante['flaechen'] {
@@ -76,6 +91,7 @@ const KINDERSTUBE_FLAECHE = [[1860, 60], [BRUTHAUS_BREITE, 60], [BRUTHAUS_BREITE
 const STUFE_1: Einrichtung = {
   bord: { x: 330, y: 416 }, kiste: [122, 690, 538, 870], becken: [665, 505, 950, 632], pult: [1305, 650, 1515, 870],
   thermometer: 1080, kinderstube: KINDERSTUBE_FLAECHE,
+  spielzeug: { ball: [1875, 680, 1960, 760], bock: [2205, 425, 2635, 605], heuballen: [2550, 585, 2870, 695] },
 };
 
 const BRUTHAUS_1: Variante = {
@@ -84,6 +100,7 @@ const BRUTHAUS_1: Variante = {
   hintergrund: { standard: 'bruthaus/bruthaus-1' },
   platzhalter: istPlatzhalter('bruthaus/bruthaus-1') ? 'Brutschuppen: Platzhalter-Skizze' : undefined,
   flaechen: flaechen(STUFE_1),
+  belegt: belegt(STUFE_1),
   anker: {
     ...ausstattung(STUFE_1),
     'nest-1': { x: 760, y: 800, b: 200, h: 95 },
@@ -96,6 +113,10 @@ const BRUTHAUS_1: Variante = {
 const STUFE_2: Einrichtung = {
   bord: { x: 315, y: 415 }, kiste: [122, 705, 505, 870], becken: [668, 505, 955, 628], pult: [1305, 655, 1505, 870],
   thermometer: 1160, kinderstube: KINDERSTUBE_FLAECHE,
+  spielzeug: {
+    ball: [1875, 680, 1960, 760], 'bauklötze': [2010, 762, 2115, 815], kletterbock: [2075, 425, 2635, 680],
+    klotz: [2370, 548, 2442, 592], fell: [2550, 600, 2870, 690],
+  },
 };
 
 const BRUTHAUS_2: Variante = {
@@ -104,6 +125,7 @@ const BRUTHAUS_2: Variante = {
   hintergrund: { standard: 'bruthaus/bruthaus-2' },
   platzhalter: istPlatzhalter('bruthaus/bruthaus-2') ? 'Bruthaus: Platzhalter-Skizze' : undefined,
   flaechen: flaechen(STUFE_2),
+  belegt: belegt(STUFE_2),
   anker: {
     ...ausstattung(STUFE_2),
     'nest-1': { x: 720, y: 790, b: 200, h: 95 },
@@ -111,13 +133,18 @@ const BRUTHAUS_2: Variante = {
     'nest-3': { x: 890, y: 878, b: 200, h: 95 },
     'nest-4': { x: 1230, y: 878, b: 200, h: 95 },
     kinderstube: { x: 2290, y: 300, b: 230, h: 120 },
-    'kinderstube-1': { x: 2120, y: 790, tiefe: 0.92 },
+    // rechts der Bauklötze (Auftraggeber 2026-12-10: der Drache stand auf ihnen)
+    'kinderstube-1': { x: 2440, y: 790, tiefe: 0.92 },
   },
 };
 
 const STUFE_3: Einrichtung = {
   bord: { x: 324, y: 416 }, kiste: [120, 678, 512, 842], becken: [680, 508, 965, 632], pult: [1305, 665, 1500, 860],
   thermometer: 1148, kinderstube: KINDERSTUBE_FLAECHE,
+  spielzeug: {
+    'bauklötze': [2015, 755, 2135, 815], ball: [2290, 658, 2360, 725], kletterbalken: [2070, 350, 2670, 680],
+    bank: [2330, 530, 2480, 612], lager: [2460, 520, 2900, 760],
+  },
 };
 
 const BRUTHAUS_3: Variante = {
@@ -126,17 +153,20 @@ const BRUTHAUS_3: Variante = {
   hintergrund: { standard: 'bruthaus/bruthaus-3' },
   platzhalter: istPlatzhalter('bruthaus/bruthaus-3') ? 'Brutgewölbe: Platzhalter-Skizze' : undefined,
   flaechen: flaechen(STUFE_3),
+  belegt: belegt(STUFE_3),
   anker: {
     ...ausstattung(STUFE_3),
     // weiter auseinander als bisher (Spieltest: gedrängt): hintere Reihe vor dem Feuerbecken, vordere versetzt
-    'nest-1': { x: 640, y: 790, b: 200, h: 95 },
+    // 20 px vom Rand der Eierkiste abgerückt: Der Schwanz eines Schlüpflings lag auf ihrer Kante (test/raum-belegt.test.ts)
+    'nest-1': { x: 660, y: 790, b: 200, h: 95 },
     'nest-2': { x: 930, y: 790, b: 200, h: 95 },
     'nest-3': { x: 1220, y: 790, b: 200, h: 95 },
     'nest-4': { x: 785, y: 880, b: 200, h: 95 },
     'nest-5': { x: 1075, y: 880, b: 200, h: 95 },
     'nest-6': { x: 1365, y: 880, b: 200, h: 95 },
     kinderstube: { x: 2290, y: 300, b: 230, h: 120 },
-    'kinderstube-1': { x: 2120, y: 790, tiefe: 0.92 },
+    // hinter den Bauklötzen, vor dem Ball (Auftraggeber 2026-12-10: der Drache stand auf ihnen)
+    'kinderstube-1': { x: 2100, y: 745, tiefe: 0.92 },
     'kinderstube-2': { x: 2460, y: 870, tiefe: 1 },
   },
 };

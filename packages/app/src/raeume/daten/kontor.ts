@@ -85,6 +85,7 @@ function kontor(stufe: number, l: Lage): Variante {
     weltmassstab: 0.78,
     licht: { art: 'warm', x: 0.43, y: 0.2 },
     masken: l.vor_der_scheibe,
+    belegt: {},
     anker: {
       // Briefe liegen flach auf der Tischplatte (in situ gezeichnet, kontor-post-*)
       post: { x: l.tisch[0] - 115, y: l.tisch[1] + 18, b: 246 },

@@ -16,7 +16,7 @@ Stand: 2026-12-11. Kern-1.0, Phase 6, die Notizen 10, Block J, die Taskliste Abn
 
 ## Liegt beim Auftraggeber
 
-- **Abnahme vor 1.0:** [Abnahme im Devserver](abnahme-1-0-devserver.md) (Teil 1 abgenommen am 2026-12-11); lokale Bildliste `packages/app/screenshots/zur-abnahme-2026-12-11.md` (K und H abgenommen am 2026-12-11; offen nur Teil G ohne Bild); neuer Porträt-Kontaktbogen (`packages/app/screenshots/portraets/kontaktbogen.png` und `orte.png`) mit den drei neuen Porträts (`verband`, `zuechter-kaltfurt`, `anatomin`) und der neuen Laborfigur `labor/anatomin`.
+- **Abnahme vor 1.0:** [Abnahme im Devserver](abnahme-1-0-devserver.md) (Teile 1 und 2 abgenommen am 2026-12-11, offen dort nur der Raumumbau im Atelier); lokale Bildliste `packages/app/screenshots/zur-abnahme-2026-12-11.md` (K und H abgenommen am 2026-12-11; offen nur Teil G ohne Bild); neuer Porträt-Kontaktbogen (`packages/app/screenshots/portraets/kontaktbogen.png` und `orte.png`) mit den drei neuen Porträts (`verband`, `zuechter-kaltfurt`, `anatomin`) und der neuen Laborfigur `labor/anatomin`.
 - **Spieltest:** Wertung der Minispiele (vor allem Zielschießen); Punkte 7–12 des Spieltests vom 2026-11-13; Gründungspunkte Normal (25) im Spieltest; Texte der 24 behobenen Abenteuer-Lücken (C5/C7) prüfen ([Spielgefühl und Balancing](beobachtungen/spielgefuehl-und-balancing.md)).
 - Freiwillig: Repo öffentlich stellen und Pages-Quelle „GitHub Actions“; Dependabot.
 

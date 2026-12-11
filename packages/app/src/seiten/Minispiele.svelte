@@ -4,7 +4,7 @@
   Wird erst bei Bedarf geladen.
 
   URL-Parameter (hinter dem Hash, z. B. #/minispiele?spiel=rennen&drache=ref:wyvern&seed=7):
-  - spiel=schau|rennen|bodenrennen|scheiben|weite|kruege|karte-<Schatzsuche>, drache=<Drachen-Id> oder ref:<ArtId>,
+  - spiel=schau|schau-meister|rennen|bodenrennen|scheiben|weite|kruege|karte-<Schatzsuche>, drache=<Drachen-Id> oder ref:<ArtId>,
     seed=<Zahl> (Zielschießen: Ziele und Wind aus dem Seed, der Wind nach der Jahreszeit des Spielstands; Karte lesen:
     die Karte der Schatzsuche aus dem Seed wie im Spiel)
   - Kampf (spiel=kampf|kampf-ko): gegner=<Art> (Gegnerart), finte=<0–0,45> (wie oft er
@@ -45,7 +45,7 @@
    */
   type JeSpiel<T extends Record<SpielId, object>> = T;
   type SpielartZusatz = JeSpiel<{
-    schau: object; rennen: { readonly rennklasse: Rennklasse }; zielschiessen: { readonly bahn: Zielbahn };
+    schau: { readonly meisterschaft?: true }; rennen: { readonly rennklasse: Rennklasse }; zielschiessen: { readonly bahn: Zielbahn };
     kampf: { readonly kampfart: Kampfart };
     kartelesen: { readonly schatzsuche: SchatzsucheId };
   }>;
@@ -55,6 +55,7 @@
   const KARTE = (schatzsuche: SchatzsucheId) => ({ name: `Karte lesen: ${SCHATZSUCHEN[schatzsuche].name}`, art: { spiel: 'kartelesen', schatzsuche }, regler: [] }) as const;
   const SPIELE = {
     schau: { name: 'Ringvorführung (Schau)', art: { spiel: 'schau' }, regler: ['gelassenheit', 'mut'] },
+    'schau-meister': { name: 'Schaumeisterschaft (Große Kür)', art: { spiel: 'schau', meisterschaft: true }, regler: ['gelassenheit', 'mut'] },
     rennen: { name: 'Flugrennen', art: { spiel: 'rennen', rennklasse: 'flug' }, regler: rennlauf.RENN_EIGENSCHAFTEN.flug },
     bodenrennen: { name: 'Bodenrennen', art: { spiel: 'rennen', rennklasse: 'boden' }, regler: rennlauf.RENN_EIGENSCHAFTEN.boden },
     scheiben: { name: 'Zielschießen: Scheiben', art: { spiel: 'zielschiessen', bahn: 'scheiben' }, regler: ZIEL_REGLER },
@@ -67,6 +68,10 @@
     'karte-drachenreiter': KARTE('drachenreiter'),
     'karte-nebelkrone': KARTE('nebelkrone'),
   } as const satisfies Record<string, { name: string; art: Spielart; regler: readonly AttributId[] }>;
+  /** Zwei Probegegner für Vorrunden-Cut und Finalring der Schaumeisterschaft. */
+  const PROBE_SCHAUGEGNER = ([['Moosglanz', 'wyvern', 61, 63], ['Silberhorn', 'funkendrache', 57, 58], ['Ackerwind', 'glutdrache', 40, 40]] as const).map(
+    ([name, art, vorrunde, ergebnis]) => ({ name, gestuet: 'Entwicklerseite', gast: false, art, vorrunde, ergebnis, aussehen: REFERENZ_AUSSEHEN[art] }),
+  );
   type Spiel = keyof typeof SPIELE;
   const SPIEL_IDS = Object.keys(SPIELE) as Spiel[];
   const istSpiel = (x: string | undefined): x is Spiel => x !== undefined && x in SPIELE;
@@ -74,7 +79,10 @@
   /** Was das Minispiel ohne Start bekommt: Strecke, Ziele und Fahrwerte aus Seed und Reglern, die Karte aus dem Seed. */
   function einsatz(art: Spielart, s: number, w: Partial<Record<AttributId, number>>): Einsatz {
     switch (art.spiel) {
-      case 'schau': return { spiel: art.spiel, seed: s, onergebnis: (e) => ergebnis('schau', e) };
+      case 'schau': return {
+        spiel: art.spiel, seed: s, onergebnis: (e) => ergebnis('schau', e),
+        ...(art.meisterschaft ? { schauformat: 'meisterschaft' as const, schauGegner: PROBE_SCHAUGEGNER } : {}),
+      };
       case 'rennen': return { spiel: art.spiel, seed: s, rennklasse: art.rennklasse, ...probeRennen(art.rennklasse, s, w), ...probeFeld(s, w, art.rennklasse), onergebnis: (e) => ergebnis('rennen', e) };
       case 'zielschiessen': return { spiel: art.spiel, seed: s, aufgabe: probeAufgabe(art.bahn, s, w), onergebnis: (e) => ergebnis('zielschiessen', e) };
       case 'kampf': return {

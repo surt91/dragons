@@ -130,4 +130,16 @@ describe('Drachen und Figuren überdecken keine belegten Bildbereiche', () => {
     // derselbe Drache vor dem Kletterbalken ist in Ordnung
     expect(verdeckt(drachenRahmenGeschaetzt(alt), alt.y, v.belegt['kletterbalken']!)).toBe(false);
   });
+
+  it('erkennt den Befund vom 2026-12-10 (Ruheständler und Unterstand im Wald unten rechts im Hof)', () => {
+    const v = RAEUME.hof.varianten[0]!;
+    const s = staende().find(([n]) => n === 'zucht+wiese')![1];
+    const objekte = szeneFuer('hof', s, undefined, v).objekte;
+    const drache = objekte.find((o): o is DrachenObjekt => o.art === 'drache' && o.anker === 'wiese-3')!;
+    const alt = { ...drache, x: 1235, y: 800 };
+    expect(verdeckt(drachenRahmenGeschaetzt(alt), alt.y, v.belegt['wald-rechts']!)).toBe(true);
+    const unterstand = objekte.find((o) => o.id === 'sonnenwiese-unterstand')!;
+    const altU = { ...unterstand, x: 1380, y: 740 };
+    expect(verdeckt(figurRahmen(altU)!, altU.y, v.belegt['wald-rechts']!)).toBe(true);
+  });
 });

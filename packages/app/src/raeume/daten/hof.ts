@@ -81,10 +81,12 @@ export const HOF: Variante = {
     'kontor-3-fruehling': { x: 568, y: 613, b: 332 },
     'kontor-3-herbst': { x: 592, y: 601, b: 313 },
     'kontor-3-winter': { x: 579, y: 591, b: 310 },
-    'wiese-1': { x: 1160, y: 748 },
-    'wiese-2': { x: 1310, y: 728 },
-    'wiese-3': { x: 1235, y: 800 },
-    'wiese-4': { x: 1390, y: 785 },
+    // Ruheständler auf der freien Wiese oben zwischen Labor und Bruthaus, unter dem Raumtitel (Auftraggeber 2026-12-10:
+    // unten rechts standen sie mitten im Wald). Gerade Plätze stehen nach links, ungerade gespiegelt nach rechts.
+    'wiese-1': { x: 740, y: 300 },
+    'wiese-2': { x: 660, y: 330 },
+    'wiese-3': { x: 770, y: 345 },
+    'wiese-4': { x: 850, y: 335 },
     liebling: { x: 935, y: 700 },
     // Trainingsplatz (ADR 0022) auf der freien Wiese links vom Kontor, unter dem Labor. In situ gemalt bei
     // (294, 561, b 168) (werkzeuge/raeume/insitu.py hof-trainingsplatz); dort lag der Zaun hinter dem Grasfleck von
@@ -93,13 +95,23 @@ export const HOF: Variante = {
     // Abstand zu allen Gebäuden in allen Stufen und Jahreszeiten: test/hof-ueberdeckung.test.ts.
     trainingsplatz: { x: 265, y: 495, b: 166 },
     'trainingsplatz-winter': { x: 269, y: 498, b: 170 },
-    // Unterstand der Großen Sonnenwiese (Stufe 2): rechts auf der Sonnenwiese, mit Abstand zum Stall.
-    'sonnenwiese-unterstand': { x: 1380, y: 740, b: 140 },
+    // Unterstand der Großen Sonnenwiese (Stufe 2): rechts auf der Sonnenwiese, vor dem Bruthaus.
+    'sonnenwiese-unterstand': { x: 895, y: 290, b: 140 },
   },
   masken: [],
-  belegt: {},
+  // Bäume, Büsche und Steine am Rand der Wiese (am Sommerbild gemessen; die Jahreszeiten sind deckungsgleich)
+  belegt: {
+    'wald-links': [[0, 0], [260, 0], [230, 200], [200, 350], [160, 500], [250, 560], [330, 640], [230, 900], [0, 900]],
+    'wald-rechts': [[1600, 430], [1530, 415], [1450, 445], [1400, 490], [1365, 525], [1300, 565], [1270, 610], [1250, 680],
+      [1150, 690], [1100, 740], [1090, 900], [1600, 900]],
+    'baum-rechts': [[1318, 280], [1402, 280], [1402, 385], [1318, 385]],
+    'baum-unten': [[420, 640], [520, 640], [520, 770], [420, 770]],
+    bruecke: [[560, 730], [710, 730], [710, 830], [560, 830]],
+    busch: [[1000, 705], [1080, 705], [1080, 765], [1000, 765]],
+    stein: [[840, 735], [885, 735], [885, 765], [840, 765]],
+  },
   flaechen: {
     tor: [[690, 900], [728, 770], [880, 770], [905, 900]],
-    sonnenwiese: [[1070, 700], [1380, 670], [1470, 770], [1200, 840], [1030, 790]],
+    sonnenwiese: [[640, 205], [960, 205], [960, 350], [640, 350]],
   },
 };

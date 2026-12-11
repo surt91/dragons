@@ -37,6 +37,9 @@ Erledigt: siehe [Roadmap-Archiv, Phase 6](roadmap-archiv.md#phase-6--feinschliff
   - [x] **Porträt neu: Anatomin Verena** (`portraets/anatomin`, Nano Banana, ohne Referenzbild, plus Raumfigur `labor/anatomin` mit neuem Porträt als Referenz, 2026-12-11).
   - Kopflagen in `packages/app/src/raeume/portraets.ts` angepasst, Kontaktbogen (`packages/app/screenshots/portraets/kontaktbogen.png` und `orte.png`) neu aufgenommen und geprüft.
   - [x] **Szenenbilder:** `brunnen-schreihals` und `brunnen-magnet` mit nahem Drachen.
+- **Zu korrigieren vor 1.0, dritte Runde** (Auftraggeber, 2026-12-11):
+  - [ ] **Raumumbau der Künstlerin zu nah am Vorbild:** Die drei Entwürfe von „Räume umdekorieren“ (etwa Kontor mit Stil „verwunschenes Gewächshaus …“) unterscheiden sich kaum vom Standardbild; der gewünschte Stil kommt nicht an. Dem Bildserver mehr Freiheit lassen (Bearbeitungsstärke bzw. Abstand zur Vorlage, Prompt), ohne dass Ankerflächen und Raumaufteilung verloren gehen. Noch nicht begonnen.
+  - [ ] **Bauzeichentisch (Werkstatt) neu einmalen:** Die Fußleiste setzt nicht an die des Raums an, und von oben sieht man die Wandbretter in den Tisch hineinlaufen.
 - Veröffentlichung (je nach Projektziel)
   - Stand 2026-11-15: Vorladen in zwei Stufen mit Ladebildschirm für die statische Auslieferung ([ADR 0020](entscheidungen/0020-vorladen-in-zwei-stufen.md)); Nachtrag: Teile nach Bedarf und als verlustfreies WebP, Stufe 1 lädt nur die Teile des Stands (Start auf langsamer Leitung etwa halb so lang)
 

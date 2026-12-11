@@ -10,12 +10,13 @@ Stand: 2026-12-11. Kern-1.0, Phase 6, die Notizen 10, Block J, die Taskliste Abn
 
 ## Hier weitermachen
 
-1. **Abnahme vor 1.0:** Punkte „zur Abnahme“ in den [Beobachtungen](beobachtungen/README.md) (u. a. Proben-Strecken nach Q1–Q9, Grauschwinge im Kampf, Renn-Proben-Schwelle P7, Kampf-Breite, Kontaktbögen) und die Liste [Abnahme im Devserver](abnahme-1-0-devserver.md); Titelvorschläge in [Titelideen](titelideen.md).
-2. **Abschluss:** Befunde umsetzen, Spieltitel & Veröffentlichung klären, mit 1.0 `version-7.json` einfrieren ([Technik und Pflege](beobachtungen/technik-und-pflege.md)), danach der **Firefox-Prüflauf** (`./werkzeuge/abschluss.sh --firefox`).
+1. **Dritte Korrekturrunde** (2026-12-11): offene Punkte unter „Zu korrigieren vor 1.0, dritte Runde“ in der [Roadmap](roadmap.md) (Rennstart, Zielschießen-Finale, Künstlerin, Bauzeichentisch über Qwen-Image).
+2. **Abnahme vor 1.0:** Punkte „zur Abnahme“ in den [Beobachtungen](beobachtungen/README.md) (u. a. Proben-Strecken nach Q1–Q9, Grauschwinge im Kampf, Renn-Proben-Schwelle P7, Kampf-Breite, Kontaktbögen) und die Liste [Abnahme im Devserver](abnahme-1-0-devserver.md); Titelvorschläge in [Titelideen](titelideen.md).
+3. **Abschluss:** Befunde umsetzen, Spieltitel & Veröffentlichung klären, mit 1.0 `version-7.json` einfrieren ([Technik und Pflege](beobachtungen/technik-und-pflege.md)), danach der **Firefox-Prüflauf** (`./werkzeuge/abschluss.sh --firefox`).
 
 ## Liegt beim Auftraggeber
 
-- **Abnahme vor 1.0:** [Abnahme im Devserver](abnahme-1-0-devserver.md); lokale Bildliste `packages/app/screenshots/zur-abnahme-2026-12-11.md` (K und H abgenommen am 2026-12-11; offen nur Teil G ohne Bild); neuer Porträt-Kontaktbogen (`packages/app/screenshots/portraets/kontaktbogen.png` und `orte.png`) mit den drei neuen Porträts (`verband`, `zuechter-kaltfurt`, `anatomin`) und der neuen Laborfigur `labor/anatomin`.
+- **Abnahme vor 1.0:** [Abnahme im Devserver](abnahme-1-0-devserver.md) (Teil 1 abgenommen am 2026-12-11); lokale Bildliste `packages/app/screenshots/zur-abnahme-2026-12-11.md` (K und H abgenommen am 2026-12-11; offen nur Teil G ohne Bild); neuer Porträt-Kontaktbogen (`packages/app/screenshots/portraets/kontaktbogen.png` und `orte.png`) mit den drei neuen Porträts (`verband`, `zuechter-kaltfurt`, `anatomin`) und der neuen Laborfigur `labor/anatomin`.
 - **Spieltest:** Wertung der Minispiele (vor allem Zielschießen); Punkte 7–12 des Spieltests vom 2026-11-13; Gründungspunkte Normal (25) im Spieltest; Texte der 24 behobenen Abenteuer-Lücken (C5/C7) prüfen ([Spielgefühl und Balancing](beobachtungen/spielgefuehl-und-balancing.md)).
 - Freiwillig: Repo öffentlich stellen und Pages-Quelle „GitHub Actions“; Dependabot.
 

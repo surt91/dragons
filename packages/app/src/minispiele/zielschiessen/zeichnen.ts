@@ -723,7 +723,9 @@ export function zeichneZielschiessen(ctx: CanvasRenderingContext2D, skala: numbe
   const z = b.zustand;
   const start = odemStart(b.figur);
   const imFlug = (x: schiessstand.Schuss): boolean => z.phase === 'flug' && x === z.schuesse.at(-1);
-  for (const { ziel: i, hoehe } of schiessstand.aufgestellt(s, z)) {
+  // Im Finalduell steht die große Scheibe die ganze Zeit, auch während der Gegner schießt und das eigene Ziel noch schwenkt.
+  const stehend = b.duell ? [{ ziel: Math.min(z.ziel, s.lagen.length - 1), hoehe: 1 }] : schiessstand.aufgestellt(s, z);
+  for (const { ziel: i, hoehe } of stehend) {
     // Ein Ziel kann mehrere Schüsse abbekommen (stehend: Fehlschüsse und zu schwache Treffer lassen es stehen);
     // gezeichnet wird der Treffer, der es fällt.
     const aufZiel = z.schuesse.filter((x) => x.ziel === i);

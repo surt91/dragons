@@ -16,11 +16,12 @@
  * Stellwerte: `ZIELSCHIESSEN` in `daten/wettbewerb.ts`.
  */
 import {
-  type Handhabung, KEINE_HANDHABUNG, MEISTER_SCHEIBE, SCHIESSFORMAT, type Schiessformat, STEHENDE_ZIELE, type ZielAufstellung, type ZielStellung,
+  type Handhabung, KEINE_HANDHABUNG, SCHIESSFORMAT, type Schiessformat, STEHENDE_ZIELE, type ZielAufstellung, type ZielStellung,
 } from './daten/minispiele.ts';
 import { ZIELBAHNEN, ZIELSCHIESSEN, type Zielwerte } from './daten/wettbewerb.ts';
 import { type Veranstaltung, schiessformatVon, zielbahnVon } from './festtage.ts';
 import { festerZufall, kalender } from './grundlagen.ts';
+import { meisterScheibe } from './minispiele/schiessstand.ts';
 import type { Zielbahn } from './typen.ts';
 
 /** Wind am Schießstand: fest je Spiel und Veranstaltung. */
@@ -137,7 +138,7 @@ export function zielscheiben(seed: number, v: Pick<Veranstaltung, 'id' | 'zielba
       for (const etappe of SCHIESSFORMAT.meisterschaft.etappen) {
         if (etappe.bahn === 'scheiben') {
           for (let i = 0; i < etappe.ziele; i++) {
-            liste.push({ entfernung: MEISTER_SCHEIBE.entfernung, seite: MEISTER_SCHEIBE.seite, groesse: MEISTER_SCHEIBE.groesse, bahn: 'scheiben' });
+            liste.push(meisterScheibe());
           }
         } else {
           const def = ZIELBAHNEN[etappe.bahn];

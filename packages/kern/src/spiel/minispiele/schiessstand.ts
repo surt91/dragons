@@ -30,7 +30,7 @@
  */
 import { erzeugeZufall } from '../../zufall.ts';
 import {
-  BAHN_REGEL, GEGNER_SCHUETZE, KRUG_BAUCH, KRUG_LADUNG, SCHIESSSTAND, SCHIESSSTAND_BREITE as BREITE, SCHIESSSTAND_HOEHE as HOEHE,
+  BAHN_REGEL, GEGNER_SCHUETZE, KRUG_BAUCH, KRUG_LADUNG, MEISTER_SCHEIBE, SCHIESSSTAND, SCHIESSSTAND_BREITE as BREITE, SCHIESSSTAND_HOEHE as HOEHE,
   SCHUETZEN, SCHUSS_PUNKTE, type SchuetzenArt, type SchuetzenProfil, type ZielAufstellung, type ZielForm,
 } from '../daten/minispiele.ts';
 import type { Zielbahn } from '../typen.ts';
@@ -149,6 +149,16 @@ export function tiefenMassstab(entfernung: number): number {
 export function bodenY(entfernung: number): number {
   const z = ZIELSCHIESSEN_SPIEL;
   return z.horizont + z.bodenTiefe * tiefenMassstab(entfernung) * 0.75;
+}
+
+/**
+ * Die große Meisterschaftsscheibe des Finalduells: mittig zwischen dem eigenen Drachen links und dem gespiegelten
+ * Gegner rechts, also in der Mitte der Bühne (nicht am Fluchtpunkt).
+ */
+export function meisterScheibe(): Zielscheibe {
+  const z = ZIELSCHIESSEN_SPIEL;
+  const seite = (BREITE / 2 - z.fluchtX) / (z.seitenweite * tiefenMassstab(MEISTER_SCHEIBE.entfernung));
+  return { entfernung: MEISTER_SCHEIBE.entfernung, seite, groesse: MEISTER_SCHEIBE.groesse, bahn: 'scheiben' };
 }
 
 export function zielLage(ziel: Zielscheibe, bahn: Zielbahn): ZielLage {
@@ -517,9 +527,18 @@ export function aufgestellt(s: Stand, z: Zustand): { ziel: number; hoehe: number
   }
 }
 
+/** Stehen zwei Ziele an derselben Stelle als dasselbe Ziel (gleiche Lage und Zielart)? */
+function gleicheScheibe(s: Stand, a: number, b: number): boolean {
+  const la = s.lagen[a], lb = s.lagen[b];
+  return la !== undefined && lb !== undefined && bahnVonZiel(s.aufgabe, a) === bahnVonZiel(s.aufgabe, b)
+    && la.x === lb.x && la.y === lb.y && la.r === lb.r;
+}
+
 function nacheinanderAufgestellt(s: Stand, z: Zustand): { ziel: number; hoehe: number }[] {
   if (z.phase === 'fertig') return z.ziel > 0 ? [{ ziel: Math.min(z.ziel, s.lagen.length) - 1, hoehe: 1 }] : [];
   if (z.phase !== 'schwenk') return [{ ziel: z.ziel, hoehe: 1 }];
+  // Dieselbe Scheibe noch einmal (Finalduell der Meisterschaft): Sie bleibt stehen, statt weg- und wieder hochzuklappen.
+  if (z.ziel > 0 && gleicheScheibe(s, z.ziel - 1, z.ziel)) return [{ ziel: z.ziel, hoehe: 1 }];
   const u = auf01((z.t - z.phaseSeit) / Math.max(0.05, s.aufgabe.fuehrung.schwenkzeit));
   const w = ZIELSCHIESSEN_SPIEL.wegklappen;
   if (u < w) return z.ziel > 0 ? [{ ziel: z.ziel - 1, hoehe: 1 - u / w }] : [];

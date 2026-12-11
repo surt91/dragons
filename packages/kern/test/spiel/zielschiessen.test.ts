@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest';
 import {
   RIVALEN,
   DISZIPLINEN, WERTUNG, alsLeistung, pAusErgebnis, schiessstand, zielscheiben, LIGA_REIHENFOLGE, NPC_ARTWERTE, NPC_FELD, SPIEL_ARTEN, TECHNIK, TECHNIKEN, ZIELBAHN_REIHENFOLGE,
-  ZIELBAHNEN, ZIELSCHIESSEN, type Spielstand, type Veranstaltung, type Zielwerte, basiswert, bereiteStartVor, besterCoach,
+  SCHIESSSTAND_BREITE, ZIELBAHNEN, ZIELSCHIESSEN, type Spielstand, type Veranstaltung, type Zielwerte, basiswert, bereiteStartVor, besterCoach,
   festtageImJahr, gegnerfeld, kalender, pruefeStart, sichtbareInfo, stellePersonalEin, technikInfo,
   veranstaltungFuer, werteStartAus, zielwerteVon, zielGewichte, zielfuehrung, zielschiessAufgabe, zielwert, zielwind, WINDSTILL, zieleAufstellen,
 } from '../../src/index.ts';
@@ -355,5 +355,30 @@ describe('Zielschießen: stehende Ziele (Ranken-Probe, C6)', () => {
         expect(quote(k, 'schwach', S), `${k} S ${S}`).toBeLessThanOrEqual(0.25);
       }
     }
+  });
+});
+
+describe('Große Scheibe im Finalduell der Meisterschaft', () => {
+  const finale = (): schiessstand.Stand => {
+    const scheibe = schiessstand.meisterScheibe();
+    const ziele = [{ entfernung: 0.2, seite: 0.3, groesse: 1, bahn: 'scheiben' as const }, scheibe, scheibe];
+    const werte: Zielwerte = { praezision: 50, gelassenheit: 50, odemKraft: 50, odemReichweite: 50, wendigkeit: 50, ausdauer: 50 };
+    return schiessstand.erzeugeStand({ bahn: 'scheiben', aufstellung: 'nacheinander', ziele, wind: WINDSTILL, fuehrung: zielfuehrung(werte) }, 1);
+  };
+
+  it('steht mittig zwischen dem eigenen Drachen und dem gespiegelten Gegner', () => {
+    const s = finale();
+    expect(s.lagen[1]!.x).toBeCloseTo(SCHIESSSTAND_BREITE / 2, 6);
+  });
+
+  it('klappt zwischen zwei Schüssen auf dieselbe Scheibe nicht weg, eine andere Scheibe schon', () => {
+    const s = finale();
+    const z0 = schiessstand.startZustand(s);
+    const schwenk = (ziel: number, t: number) => schiessstand.aufgestellt(s, { ...z0, ziel, phase: 'schwenk', phaseSeit: 0, t });
+    // Ziel 1 → 2: dieselbe große Scheibe, zu jeder Zeit des Schwenks voll aufgestellt
+    for (const t of [0, 0.05, 0.2, 0.5]) expect(schwenk(2, t)).toEqual([{ ziel: 2, hoehe: 1 }]);
+    // Ziel 0 → 1: eine andere Scheibe, die alte klappt zuerst weg
+    expect(schwenk(1, 0.01)[0]!.ziel).toBe(0);
+    expect(schwenk(1, 0.01)[0]!.hoehe).toBeLessThan(1);
   });
 });

@@ -24,12 +24,12 @@ import {
 } from './daten/wettbewerb.ts';
 import { bindungsstufe, bindungsstufeDef, erfahrungsFaktor, saisonSchluessel, stimmungDef } from './drachenleben.ts';
 import { type Veranstaltung, rennart, rennformatVon, schauformatVon, schiessformatVon, zielbahnVon } from './festtage.ts';
-import { type Handhabung, KAMPF, MEISTER_SCHEIBE, type Rennformat, type Schauformat, type Schiessformat } from './daten/minispiele.ts';
+import { type Handhabung, KAMPF, type Rennformat, type Schauformat, type Schiessformat } from './daten/minispiele.ts';
 import { STELLGROESSEN, type Stellwerte } from './daten/schwierigkeit.ts';
 import { gegnerFuehrungHoechstens, gegnerStaerke, stellwerte } from './stellwerte.ts';
 import { type Leistungsbezug, pAusLeistung } from './minispiele/fuehrung.ts';
 import { type Bezugszeiten, type Fahrwerte, type Strecke, erzeugeGegnerPilot, fahrwerte, gegnerStartY, rennzeit, simuliere } from './minispiele/rennlauf.ts';
-import { type Bezugspunkte, erzeugeGegnerSchuetze, erzeugeStand, simuliere as simuliereSchiessen } from './minispiele/schiessstand.ts';
+import { type Bezugspunkte, erzeugeGegnerSchuetze, erzeugeStand, meisterScheibe, simuliere as simuliereSchiessen } from './minispiele/schiessstand.ts';
 import {
   type Kampfaufgabe, type Kampfbezug, type Kampfzustand, type KampfZug, type Pilot, erzeugePilot, kampfZuEnde, kampfartVon, kampfbezug, pruefeZuege, simuliereKampf,
 } from './minispiele/kampf.ts';
@@ -821,7 +821,7 @@ export function schiessMeisterschaftsGegner(seed: number, v: Veranstaltung, w: S
     // 8. Ziel als Stechschuss auf dieselbe große Meisterschaftsscheibe anhängen
     const mitStechen: Zielschiessaufgabe = {
       ...basisAufgabe,
-      ziele: [...basisAufgabe.ziele, { entfernung: MEISTER_SCHEIBE.entfernung, seite: MEISTER_SCHEIBE.seite, groesse: MEISTER_SCHEIBE.groesse, bahn: 'scheiben' }],
+      ziele: [...basisAufgabe.ziele, meisterScheibe()],
     };
     const gSeed = aufgabenSeed(seed, `schiessmeisterschaft:${v.id}:${i}`);
     const stand = erzeugeStand(mitStechen, gSeed);

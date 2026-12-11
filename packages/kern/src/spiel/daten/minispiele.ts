@@ -344,8 +344,11 @@ export const SCHIESSFORMAT = {
   },
 } as const satisfies Readonly<Record<Schiessformat, { readonly name: string; readonly etappen: readonly SchiessEtappeDef[] }>>;
 
-/** Lage und Größe der großen Meisterschaftsscheibe im Finalduell (C10, ADR 0043). */
-export const MEISTER_SCHEIBE = { entfernung: 0.42, seite: 0, groesse: 1.35 } as const;
+/**
+ * Entfernung und Größe der großen Meisterschaftsscheibe im Finalduell (C10, ADR 0043). Seitlich steht sie mittig
+ * zwischen den beiden Drachen (`meisterScheibe` in `schiessstand.ts`).
+ */
+export const MEISTER_SCHEIBE = { entfernung: 0.42, groesse: 1.35 } as const;
 
 /**
  * Wie die Ziele eines Zielschießens stehen (C6): `nacheinander` – nur das Ziel, das dran ist, klappt hoch und danach

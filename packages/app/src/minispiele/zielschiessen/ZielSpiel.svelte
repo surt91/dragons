@@ -6,7 +6,7 @@
 <script lang="ts">
   import { untrack } from 'svelte';
   import {
-    DISZIPLIN_NAMEN, MEISTER_SCHEIBE, type Platzierung, SCHIESSFORMAT, SCHIESSSTAND, SCHIESSSTAND_BREITE, SCHIESSSTAND_HOEHE,
+    DISZIPLIN_NAMEN, type Platzierung, SCHIESSFORMAT, SCHIESSSTAND, SCHIESSSTAND_BREITE, SCHIESSSTAND_HOEHE,
     type ProbenMass, type SchiessGegner, besserAls, ergebnisText, platzUnter, schiessstand,
   } from '@drachen/kern';
   import Piktogramm from '../../lib/komponenten/Piktogramm.svelte';
@@ -291,7 +291,7 @@
       stechenAktiv = true;
       const erweitert = schiessstand.erzeugeStand({
         ...stand.aufgabe,
-        ziele: [...stand.aufgabe.ziele, { entfernung: MEISTER_SCHEIBE.entfernung, seite: MEISTER_SCHEIBE.seite, groesse: MEISTER_SCHEIBE.groesse, bahn: 'scheiben' }],
+        ziele: [...stand.aufgabe.ziele, schiessstand.meisterScheibe()],
       }, seed);
       stand = erweitert;
       if (testmodus) schuetze = schiessstand.erzeugeSchuetze(testmodus, erweitert, seed ^ 0x57ec);

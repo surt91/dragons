@@ -439,5 +439,30 @@
   "geliefert": "2026-11-16 22:35",
   "lieferung": {
     "guete": 80
+  },
+  "wandkarte": {
+    "werkzeug": "werkzeuge/raeume/wandkarte_kontor.py",
+    "auftrag": "kontor-1",
+    "seed": 3,
+    "prompt": "Image 1 shows part of a study: a plastered wall with a wooden picture frame, and inside the frame a rough, stretched collage of an old map. Image 2 is that map. Redraw the map inside the frame as a finished old hand-drawn map with the same geography as image 2 and natural proportions: the sea with a ragged coastline and cliffs in the south-west, a forest of small inked trees in the west, a mountain lake in the north, snowy mountains in the north-east, a hill with a ruined stone tower in the middle, islands in mist in the sea in the south, a compass rose in the bottom right corner; aged parchment, no letters or writing. Draw it with the same line width, the same hatching and the same light as the room around it, so that it looks painted together with the wall. Keep the wooden frame and the wall around it exactly unchanged. Same hand-coloured pen drawing: warm brown ink line work with fine hatching, transparent watercolour washes and cream paper left open for the lights; no opaque paint, no smooth digital shading, no white borders or white outlines around anything.",
+    "modell": "qwen_image_2.1 (turbo)",
+    "referenzen": [
+      "Leinwand: Ausschnitt der Vorlage mit gestreckter Spielkarte in der Öffnung",
+      "app:kontor/karte"
+    ],
+    "oeffnung": [
+      249,
+      107,
+      522,
+      365
+    ],
+    "vorlage_blob": "cc631a2dafd346d30598b117684308b730520dae",
+    "dx": -3,
+    "dy": -1,
+    "ton": [
+      1.013,
+      1.017,
+      1.026
+    ]
   }
 }

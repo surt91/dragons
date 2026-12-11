@@ -687,6 +687,7 @@ AUFTRAEGE: dict[str, dict] = {
                          "was": "a closed stud book lying on the desk", "kurz": "book",
                          "desc": ("a thick closed ledger bound in dark red leather with brass corners and a ribbon "
                                   "bookmark, lying flat on the desk top, its cover facing up." + KEIN_TEXT)},
+    # Bautisch und Tür sind seit 2026-12-11 ins Raumbild eingemalt (einmalen.py), die App nutzt die Bildteile nicht mehr.
     # Bautisch im Bauwinkel des Kontor-Panoramas (2026-11-15, vorher klein vorn rechts vor dem Pokalschrank): Das
     # Bild hat links 344 px Seitenreserve, Rahmen in Bildpixeln = Kern-x + 344. Menschenmaß: an der Vorderkante des
     # Schreibtischs ≈ 400 px/m, der Zeichentisch (≈ 0,95 m, Brett schräg darüber) ist dort ≈ 380 px hoch.

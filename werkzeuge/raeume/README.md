@@ -112,7 +112,7 @@ python3 -I werkzeuge/raeume/umzeichnen.py liefern-anbau kontor/kontor-2=s6 konto
 - **Verfahren:** linke Reserve und Kern bis `schnitt` auf eine Leinwand `RESERVE + breite`, rechts grau; das Modell malt weiter; das Ergebnis wird auf die Grundlage gerichtet und die Grundlage exakt eingesetzt (weiche Naht 40 px links von `schnitt`). Die rechte Seitenreserve geht verloren (dort knickte die Wand zur Seitenwand ab); die App kennt dafür `seitenreserve: { links: 344, rechts: 0 }`.
 - **Varianten:** Ausbaustufen bekommen mit `--von` denselben neuen Teil (kein Modelllauf); so steht ein Requisit im neuen Teil in allen Stufen gleich. Naht Kontor 1 und 3 gegen den Teil von Stufe 2: 12 bzw. 11 Grauwerte im Nahtstreifen, am Bild nicht zu sehen.
 - **Ausbeute 2026-11-15:** 4 von 4 deckungsgleich (Rest 0 px). Das Modell setzt die Ecke zur rechten Seitenwand früher als verlangt (bei x ≈ 2075 statt am Bildrand); die freie Seitenwand dahinter bleibt Platz für die spätere Tür zum Trophäenzimmer.
-- **Requisit im neuen Teil:** `insitu.py app-erzeugen kontor-bautisch` (Rahmen in Bildpixeln = Kern-x + 344), Zustand mit Plan als Bearbeitung; beide Zustände mit `app-gemeinsam kontor-bautisch-plan:s5 --vorn=kontor-bautisch:s3 --ab=300` auf eine Leinwand (gleiche Größe und gleicher Fuß, unter der Zeile 300 gilt die Basis – die Bearbeitung hatte ein Bein 9 px tiefer gezeichnet).
+- **Requisit im neuen Teil** (seit 2026-12-11 ins Raumbild eingemalt, Abschnitt „Einmalen“): `insitu.py app-erzeugen kontor-bautisch` (Rahmen in Bildpixeln = Kern-x + 344), Zustand mit Plan als Bearbeitung; beide Zustände mit `app-gemeinsam kontor-bautisch-plan:s5 --vorn=kontor-bautisch:s3 --ab=300` auf eine Leinwand (gleiche Größe und gleicher Fuß, unter der Zeile 300 gilt die Basis – die Bearbeitung hatte ein Bein 9 px tiefer gezeichnet).
 - **Falle (Abenteuerbuch, 2026-11-17):** Das Freistellen mit Grün läuft nur in einem Ausschnitt um den Zielrahmen (1,7-fache Breite). Malt das Modell den Gegenstand größer als den Rahmen (Abenteuerbuch: Maßstab 1,4), schneidet der Ausschnitt ihn ab – geliefert war ein Buch ohne Oberkante und rechtes Ende, dazu eine helle Tischplatte darunter. Auftragsfeld `weite` vergrößert den Ausschnitt (Abenteuerbuch 2,6); `umrisse.py` misst den Rand (`rand`), `test/kontor-bildteile.test.ts` prüft ihn. Ausbeute mit `weite` 2,6 und dem Zusatz „lies well inside the frame … the desk top itself stays“: 4 von 4 ok, davon zwei ganz frei (s3, s4), s5 wieder an der Oberkante, s6 schräg; geliefert s4.
 - **Koordinaten mit Seitenreserve:** Alle In-situ-Aufträge auf Bildern mit linker Seitenreserve (`kontor-*`, `labor-*`, `hof-*`) nennen ihre Rahmen in Bildpixeln (`Kern-x + 344`). Die Trophäen des Kontors und der Auftrag `kontor-plakette` sind entfallen (ADR 0030; die Plakette ist jetzt ein Schaustück, `trophaeenzimmer/plakette`).
 
@@ -132,6 +132,31 @@ Der Trophäenschrank verschwindet, an seiner Stelle hängt eine leere Pinnwand �
 - **Nur entfernen (`TEXT_LEER`, Aufträge `kontor-kalender-<stufe>`, 2026-11-17):** Ein Auftrag ohne Blöcke lässt das Modell die grobe Wand als Putz fertig malen – so verschwand der gemalte Monatskalender hinter dem Abreißkalender der App, der ihn rechts und unten nicht ganz deckte (Spieltest 2, Nr. 12). Kasten samt Schlagschatten je Stufe am Bild gemessen (`_MONATSKALENDER`); das Fenster endet rechts vor der grünen Tafel. Gewählt s4 in allen drei Stufen (s3 und s5 ließen einen etwas dunkleren Fleck). Die Vorlage ist das gelieferte Bild mit Arbeitswand; deren Herkunft steht verschachtelt unter `vorlage.herkunft`.
 - **Draußen entfernen (`TEXT_WEG`, Auftrag `trainingsplatz-schuppen`, 2026-11-17):** Der Schuppen im Panorama des Trainingsplatzes stand in der Zaunlinie (Riegel endeten an seinen Wänden, ein Pfosten stand vor ihm; Spieltest 2, Nr. 11). Die grobe Wand ist hier ein waagrechtes Streifenbild aus Baum, Hügel und Zaun; das Modell malt Zaun, Baum und Hügel weiter. Falle: Der Kasten muss bis zum Fuß des Pfostens vor dem Schuppen reichen, sonst bleibt unten ein Stumpf stehen. Gewählt s7 (Pfosten an der alten Stelle).
 - **Kein Prüfwerkzeug für Nähte von Kacheln:** Das Kontor ist ein Bild je Stufe; geprüft wird die Differenz außerhalb des Fensters und am Bild die vier Ränder (Abnahmebogen mit Differenz ×4).
+
+### Einmalen: Bildteile fest ins Raumbild (2026-12-11, `einmalen.py`)
+
+Was immer im Raum steht (Tür ins Trophäenzimmer, Bautisch im Kontor), gehört ins Raumbild: Dann malt der Raumumbau der
+Künstlerin es mit, und Wand, Fußleiste und Boden laufen um es herum durch. Die App behält nur die Klickfläche
+(`flaechen`); was sich mit dem Spielstand ändert (der aufgerollte Plan), bleibt ein kleines Bildteil.
+
+```bash
+python3 -I werkzeuge/raeume/einmalen.py teil kontor/bautisch-rolle                 # Unterschied zweier Zustände als Bildteil
+python3 -I werkzeuge/raeume/einmalen.py erzeugen kontor-1 kontor-2 kontor-3 [--seeds=1,2,3]
+python3 -I werkzeuge/raeume/einmalen.py bogen kontor-2                              # probebilder/einmalen-kontor-2.jpg
+python3 -I werkzeuge/raeume/einmalen.py liefern kontor-1=s3 kontor-2=s3 kontor-3=s3
+```
+
+- **Daten:** `EINMALEN` (Bildteile mit App-Anker, Ausbesserungen mit Ausschnitt, Kern und Prompt), `TEILE` (Unterschiede).
+  Vorlage und Bildteile werden beim ersten Lauf nach `roh/papier/einmalen/` gesichert; danach dürfen die Bildteile aus
+  der App verschwinden.
+- **Verfahren:** in 2× einsetzen (Schatten multiplikativ), Ausschnitt um das Bildteil mit Qwen Turbo ausbessern, nur im
+  Kern weich einsetzen (Farbausgleich aus dem Ring), 1× nur dort ersetzen, wo sich 2× geändert hat. Klickflächen der App
+  sind gegen `eingemalt` der Herkunft getestet (`test/herkunft.ts`).
+- **Fallen:** Ein freigestelltes In-situ-Bildteil trägt seine eigene Wand im halbtransparenten Rand mit (Bautisch: 30 %
+  halbtransparent); mit harter Maske bleibt ein Rechteck fremder Wand stehen, deshalb ausbessern statt freistellen.
+  Mancher Seed malt das Brett anders (s1: Brett verschoben); das herausgelöste Bildteil auf dem Brett passt dann nicht
+  mehr, deshalb im Bogen auf die Geometrie achten (Kontor: s3 in allen Stufen). Ausbeute: 9 von 9 ohne Versatz
+  (Phasenkorrelation 0 px), Farbdrift um −4 Grauwerte.
 
 ### Neu aufbauen (Räume mit Maßstabsfehlern) und neue Bilder
 
@@ -204,7 +229,7 @@ python3 -I werkzeuge/raeume/erzeugen.py neu-arenameister-bruno arenameister-brun
 
 ```bash
 python3 -I werkzeuge/raeume/skizzen.py --nur=trophaeenzimmer-eingang-1,karte     # layout.TROPHAEENZIMMER (Abschnitte), layout.KARTE
-python3 -I werkzeuge/raeume/insitu.py app-erzeugen kontor-tuer-trophaeenzimmer …   # Tür in situ (Schaustücke: schaustuecke.py)
+python3 -I werkzeuge/raeume/insitu.py app-erzeugen kontor-tuer-trophaeenzimmer …   # Tür in situ, seit 2026-12-11 eingemalt (einmalen.py)
 python3 -I werkzeuge/raeume/aufbereiten.py --nur=kontor/karte,trophaeenzimmer/erinnerung          # Art „deckend“
 python3 -I werkzeuge/raeume/app_liefern.py --nur=kontor/karte
 ```

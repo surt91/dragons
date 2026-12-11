@@ -26,7 +26,7 @@ Das Trophäenzimmer bringt viele Stücke an einen Ort: Trophäen, besondere Fund
 
 - Größen je Kontor-Stufe (`TROPHAEENZIMMER_STUFEN`): Pokalschrank 4×2, 4×3, 5×4 Plätze; Vitrine 4×2, 5×3, 6×4 Felder; 4, 6, 9 Rahmen.
 - Die Seltenheitsgrößen „1×1, 1×2, 2×2, 2×3“ sind als Höhe × Breite gelesen (selten 2 breit, sagenhaft 3 breit und 2 hoch).
-- Der Championtitel wird eine eigene Trophäe (`championpokal`), groß wie der Meistertitel.
+- Der Championtitel wird eine eigene Trophäe (`championpokal`), groß wie der Meistertitel. *Geändert am 2026-12-11 (Auftraggeber):* groß nur, wenn alle drei Siege mindestens in der Regionalliga errungen wurden.
 - Die Urkunde eines Farbschlags ist flach: Sie steht nicht im Pokalschrank, sondern ist die Erinnerung „Zuchterfolg“; jeder Farbschlag ist ein Zuchterfolg, nicht nur der erste.
 - Aufhängbare Briefe: nur der Halterbrief. Bildnisse gibt es von jedem benannten Drachen, der im Gestüt gelebt hat und lebt (auch verkauft oder vermittelt).
 - Erste Schleifen: der erste Sieg des Gestüts, jedes Drachen und je Disziplin.

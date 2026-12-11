@@ -33,11 +33,12 @@ export type Wandtauglich = 'nein' | 'auch' | 'nur';
 
 /**
  * Was die Form für das Trophäenzimmer bedeutet:
- * - `grossAb`: ab welcher Liga das Stück groß ist (`'immer'`: auch ohne Liga, etwa der Championtitel). Ein großes Stück
+ * - `grossAb`: ab welcher Liga das Stück groß ist; Stücke ohne Liga (Farbschlag) sind klein. Ein großes Stück
  *   ist größer als die anderen und passt im Pokalschrank nur ins oberste, doppelt hohe Fach (Auftraggeber, 2026-11-17),
  *   sonst auf einen Ehrenplatz. Die Größe gehört zum Stück, nicht zum Platz. Alles aus der Königlichen Liga ist groß
  *   (entschieden 2026-11-15); der Turnierpokal schon ab der Regionalliga (hochgewachsener Turnierpokal);
- *   der Championtitel immer (entschieden 2026-11-15).
+ *   der Championtitel ab der Regionalliga, gemessen an der niedrigsten Liga seiner Siege (Auftraggeber, 2026-12-11; vorher
+ *   immer groß).
  * - `flach`: steht nicht im Pokalschrank und nicht in der Truhe. Die einzige flache Trophäe ist die Urkunde eines
  *   anerkannten Farbschlags; im Trophäenzimmer ist sie die Erinnerung „Zuchterfolg“ (vorläufig, abzunehmen).
  * - `wand`: ob Stücke dieser Form zusätzlich (`'auch'`) oder ausschließlich (`'nur'`) an einen Wandplatz passen.
@@ -45,7 +46,8 @@ export type Wandtauglich = 'nein' | 'auch' | 'nur';
 export const TROPHAEEN_FORM = {
   pokal: { grossAb: 'koeniglich', flach: false, wand: 'nein' },
   rosette: { grossAb: 'koeniglich', flach: false, wand: 'auch' },
-  championpokal: { grossAb: 'immer', flach: false, wand: 'nein' },
+  // Groß erst, wenn alle Siege des Titels mindestens in der Regionalliga errungen wurden (Auftraggeber, 2026-12-11).
+  championpokal: { grossAb: 'regional', flach: false, wand: 'nein' },
   // Groß nur in der Königlichen Liga, wie alles von dort (vorläufig, abzunehmen).
   ligapokal: { grossAb: 'koeniglich', flach: false, wand: 'nein' },
   turnierpokal: { grossAb: 'regional', flach: false, wand: 'nein' },
@@ -54,7 +56,7 @@ export const TROPHAEEN_FORM = {
   schuetzenpokal: { grossAb: 'regional', flach: false, wand: 'nein' },
   ehrenteller: { grossAb: 'koeniglich', flach: false, wand: 'auch' },
   urkunde: { grossAb: 'koeniglich', flach: true, wand: 'nein' },
-} as const satisfies Readonly<Record<TrophaeenArt, { readonly grossAb: Liga | 'immer'; readonly flach: boolean; readonly wand: Wandtauglich }>>;
+} as const satisfies Readonly<Record<TrophaeenArt, { readonly grossAb: Liga; readonly flach: boolean; readonly wand: Wandtauglich }>>;
 
 /**
  * Platzbedarf im Pokalschrank: ein Platz, große Stücke zwei Plätze breit (nur im obersten Fach, das doppelt so hoch ist

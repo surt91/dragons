@@ -207,7 +207,7 @@ describe('Kein Leser von platz vergibt für Ligakämpfe etwas', () => {
     const drei: Ehrung[] = [1, 2, 3].map((jahr) => ({ ...e, jahr }));
     const mehr = [1, 2, 3].flatMap((jahr) => SPIELTAG_WOCHEN.map((_, n) => ligaErgebnis(spieltag(jahr, 'regional', n), { eigen: 3, gegner: 0 }, ids[1]!)));
     const champ: Spielstand = { ...t, woche: 80, wettbewerb: { ...t.wettbewerb, ergebnisse: mehr, ehrungen: drei } };
-    expect(championtitel(champ)).toEqual([{ drachenId: ids[1], disziplin: 'kampf', woche: expect.any(Number) }]);
+    expect(championtitel(champ)).toMatchObject([{ drachenId: ids[1], disziplin: 'kampf', woche: expect.any(Number) }]);
   });
 });
 

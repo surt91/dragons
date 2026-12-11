@@ -221,16 +221,33 @@ export function ehreGestuete(stand: Spielstand): { stand: Spielstand; ereignisse
   return { stand: s, ereignisse };
 }
 
+/** Ein Sieg, der für Championtitel zählt: erster Platz im Feld oder Ligapokal des Stammkämpfers. */
+export interface EhrenSieg {
+  readonly drachenId: string;
+  readonly disziplin: Disziplin;
+  readonly woche: number;
+  readonly liga: Liga;
+  /** Veranstaltung bzw. Jahreswertung, in der der Sieg errungen wurde. */
+  readonly anlass: string;
+}
+
 /**
  * Siege, die für Championtitel zählen, älteste zuerst: erste Plätze im Feld (`ehrenplatz`) und jeder Ligapokal, der dem
  * Stammkämpfer der Saison angerechnet wird (`stammkaempfer`, ADR 0033; Woche der Ehrung). Ein einzelner Ligasieg zählt nicht.
  */
-export function ehrenSiege(stand: Spielstand): { readonly drachenId: string; readonly disziplin: Disziplin; readonly woche: number }[] {
-  const liste = stand.wettbewerb.ergebnisse.filter((e) => ehrenplatz(e) === 1).map((e) => ({ drachenId: e.drachenId, disziplin: e.disziplin, woche: e.woche }));
+export function ehrenSiege(stand: Spielstand): EhrenSieg[] {
+  const liste: EhrenSieg[] = stand.wettbewerb.ergebnisse
+    .filter((e) => ehrenplatz(e) === 1)
+    .map((e) => ({ drachenId: e.drachenId, disziplin: e.disziplin, woche: e.woche, liga: e.liga, anlass: e.veranstaltung }));
   for (const e of stand.wettbewerb.ehrungen) {
     if (e.rang !== 1 || !wertetAlsLiga(e.disziplin)) continue;
     const id = stammkaempfer(stand, e.liga, e.jahr);
-    if (id) liste.push({ drachenId: id, disziplin: e.disziplin, woche: absoluteWoche(e.jahr, JAHRESWERTUNG.ehrungWoche) });
+    if (id) {
+      liste.push({
+        drachenId: id, disziplin: e.disziplin, woche: absoluteWoche(e.jahr, JAHRESWERTUNG.ehrungWoche), liga: e.liga,
+        anlass: `Jahreswertung ${LIGEN[e.liga].bezeichnung} ${DISZIPLIN_NAMEN[e.disziplin]}`,
+      });
+    }
   }
   return liste.map((x, i) => ({ x, i })).sort((a, b) => a.x.woche - b.x.woche || a.i - b.i).map(({ x }) => x);
 }

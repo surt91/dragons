@@ -152,11 +152,18 @@ describe('Pokalschrank', () => {
     expect(new Set(alle).size).toBe(ausstellbareStuecke(s).length);
   });
 
-  it('Championtitel ab drei Siegen in einer Disziplin, als großes Einzelstück', () => {
+  it('Championtitel ab drei Siegen in einer Disziplin; groß nur, wenn alle Siege ab der Regionalliga zählen', () => {
     const s = mitErgebnissen(gestuet(), ergebnis('dorf', 'rennen', 1, 1), ergebnis('dorf', 'rennen', 1, 4), ergebnis('dorf', 'rennen', 1, 9));
     const c = trophaeen(s).find((t) => t.art === 'championpokal')!;
-    expect(c).toMatchObject({ schluessel: 'champion:T1:rennen', woche: 9, einzelstueck: true, liga: null });
-    expect(ausstellbareStuecke(s).find((x) => x.schluessel === 'trophaee:champion:T1:rennen')).toMatchObject({ nurOben: true, groesse: { breite: 2 } });
+    expect(c).toMatchObject({ schluessel: 'champion:T1:rennen', woche: 9, einzelstueck: true, liga: 'dorf' });
+    expect(ausstellbareStuecke(s).find((x) => x.schluessel === 'trophaee:champion:T1:rennen')).toMatchObject({ nurOben: false, groesse: { breite: 1 } });
+
+    // Ein Dorfsieg unter den dreien genügt, damit der Pokal klein bleibt; drei Regionalsiege machen ihn groß
+    const gemischt = mitErgebnissen(gestuet(), ergebnis('dorf', 'rennen', 1, 1), ergebnis('regional', 'rennen', 1, 4), ergebnis('regional', 'rennen', 1, 9));
+    expect(trophaeen(gemischt).find((t) => t.art === 'championpokal')).toMatchObject({ liga: 'dorf' });
+    const regional = mitErgebnissen(gestuet(), ergebnis('regional', 'rennen', 1, 1), ergebnis('regional', 'rennen', 1, 4), ergebnis('koeniglich', 'rennen', 1, 9));
+    expect(trophaeen(regional).find((t) => t.art === 'championpokal')).toMatchObject({ liga: 'regional' });
+    expect(ausstellbareStuecke(regional).find((x) => x.schluessel === 'trophaee:champion:T1:rennen')).toMatchObject({ nurOben: true, groesse: { breite: 2 } });
   });
 
   it('selbst einräumen: Sperrgründe, Umstellen, und die automatische Belegung wird zur eigenen', () => {

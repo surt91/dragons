@@ -188,7 +188,10 @@ describe('Trophäen: Anlass für Statuszeile und Listen (Spieltest 10, Punkt 13)
     const s = mitErgebnissen(...siege);
     const champion = trophaeen(s).find((x) => x.art === 'championpokal')!;
     const letzter = siege.at(-1)!;
-    expect(trophaeenAnlass(s, champion)).toBe(`${letzter.veranstaltung}, Jahr 1`);
-    expect(trophaeenHerkunft(s, champion.schluessel)[0]!.anlass).toBe(`${letzter.veranstaltung} · ${CHAMPION_SIEGE}. Sieg`);
+    expect(trophaeenAnlass(s, champion)).toBe(`${CHAMPION_SIEGE}. Sieg: ${letzter.veranstaltung}, Jahr 1`);
+    // Die Herkunft nennt alle Siege, die den Titel gebracht haben, jüngster zuerst
+    expect(trophaeenHerkunft(s, champion.schluessel).map((g) => g.anlass)).toEqual(
+      [...siege].reverse().map((e, i) => `${e.veranstaltung} · ${CHAMPION_SIEGE - i}. Sieg`),
+    );
   });
 });

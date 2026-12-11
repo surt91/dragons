@@ -7,7 +7,7 @@
 <script lang="ts">
   import {
     type BesondererTagArt, type MoeglicherSchwerpunkt, type Taetigkeit, besondereTage, kalender,
-    moeglicheZuwendung, setzeSchwerpunkt, zuwendungsplan,
+    laufenderAusflug, moeglicheZuwendung, setzeSchwerpunkt, zuwendungsplan,
   } from '@drachen/kern';
   import Fenster from './Fenster.svelte';
   import Info from '../lib/komponenten/Info.svelte';
@@ -31,6 +31,8 @@
   const moeglich = $derived(moeglicheZuwendung(s, zielId));
   const plan = $derived(zuwendungsplan(s));
   const tage = $derived(besondereTage(s));
+  /** Ein begonnener Ausflug (etwa nach dem Neuladen mitten darin) lässt sich hier fortsetzen, auch der eines anderen Drachen. */
+  const unterwegs = $derived(laufenderAusflug(s));
   const freierPlatz = $derived(plan.plaetze.find((p) => !p.schwerpunkt)?.platz);
   const GRUPPE: Partial<Record<Taetigkeit, readonly Taetigkeit[]>> = {
     pflegen: ['pflegen'], spielen: ['spielen', 'ausflug'],
@@ -55,13 +57,24 @@
   function tag(art: BesondererTagArt): void {
     switch (art) {
       case 'ausflug':
-        oberflaeche.oeffne({ art: 'ausflug', drachenId: zielId });
+        oberflaeche.oeffne({ art: 'ausflug', drachenId: unterwegs?.drachenId ?? zielId });
         break;
       case 'technik':
         oberflaeche.oeffne({ art: 'technik', drachenId: zielId });
         break;
       default:
         art satisfies never;
+    }
+  }
+  /** Führt der Knopf statt zu einem neuen Tag zurück in den begonnenen Ausflug? */
+  function fortsetzbar(art: BesondererTagArt): boolean {
+    switch (art) {
+      case 'ausflug':
+        return unterwegs !== null;
+      case 'technik':
+        return false;
+      default:
+        return art satisfies never;
     }
   }
   const SCHWERPUNKT_INFO: Partial<Record<Taetigkeit, InfoSchluessel>> = { pflegen: 'pflegen', spielen: 'spielen' };
@@ -103,7 +116,7 @@
           <strong>{t.name}</strong><Info von={TAG_INFO[t.art]} />
           {#if t.grund}<br /><span class="klein grund" id="tag-grund-{t.art}">⚠ {t.grund}</span>{/if}
         </span>
-        <button class="knopf klein" type="button" disabled={t.grund !== null} aria-describedby={t.grund ? `tag-grund-${t.art}` : undefined} onclick={() => tag(t.art)}>{tagKnopf[t.art]}</button>
+        <button class="knopf klein" type="button" disabled={t.grund !== null && !fortsetzbar(t.art)} aria-describedby={t.grund ? `tag-grund-${t.art}` : undefined} data-ausflug-fortsetzen={fortsetzbar(t.art) || undefined} onclick={() => tag(t.art)}>{fortsetzbar(t.art) ? 'Ausflug fortsetzen' : tagKnopf[t.art]}</button>
       </li>
     {/each}
   </ul>

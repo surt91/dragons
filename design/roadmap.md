@@ -23,7 +23,7 @@ Erledigt: siehe [Roadmap-Archiv, Phase 6](roadmap-archiv.md#phase-6--feinschliff
   - [x] **Dankschreiben des Königs aus dem Spiel nehmen:** Solange es keine Königlichen Aufträge gibt, darf es nicht auftreten (nicht mit dem ersten Lieferauftrag). Es kommt mit den Königlichen Aufträgen nach 1.0; Bild entfällt bis dahin.
   - [x] **Kinderstube:** Der Drache überlappt die Bauklötze (`03-kinderstube-einzelbilder.jpg`). Drachen auf freie Fläche stellen.
   - [ ] **Überlappungen allgemein ausschließen:** Drachen und Figuren dürfen Requisiten, Bäume und Gebäude im Raumbild nicht überdecken. Als Prüfung für alle Räume (Ankerflächen gegen belegte Bildbereiche), damit es nicht nur fallweise behoben wird.
-  - [ ] **Himmelsdrache:** Die Quaste schließt nicht sauber an den Schwanz an (`05-06-nahaufnahmen-glut-himmel-funken.jpg`).
+  - [x] **Himmelsdrache:** Die Quaste schließt nicht sauber an den Schwanz an (`05-06-nahaufnahmen-glut-himmel-funken.jpg`).
   - [ ] **Kontor:** Der Kalender rechts vom Fenster sitzt nicht mittig auf seiner Holzunterlage.
   - [ ] **Kontor, Wandkarte:** Statt der alten gemalten Karte die echte Wandkarte zeigen, mindestens eine mit deren Geographie; möglichst per Inpainting in `kontor/kontor-1…3`, damit sie zum Raumbild passt (Qwen-Image über den Rechenserver).
   - [ ] **Ruheständler im Hof:** Drachen und Unterstand der Sonnenwiese überlappen die Bäume. Auf eine freie Fläche umziehen (`raeume/hof.ts`, Anker `sonnenwiese-unterstand`).

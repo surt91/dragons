@@ -100,7 +100,10 @@ MANUELL: dict[str, dict] = {
     "spaten": {"spitzeAb": 0.48},
     "giftstachel": {"spitzeAb": 0.42},
     "keule": {"spitzeAb": 0.43},
-    "quaste": {"spitzeAb": 0.45},
+    # Quaste: Höhe der Schwanzmitte am Übergang zur Quaste (gemessen bei spitzeAb). Am linken Bildrand (Messung in
+    # spitze_meta) liegt sie höher, weil das gemalte Schwanzstück nach rechts abfällt; dort gemessen saß die Quaste
+    # neben dem Schwanzende statt daran (Auftraggeber 2026-12-10).
+    "quaste": {"spitzeAb": 0.45, "ankerV": 0.44},
 }
 
 

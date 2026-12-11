@@ -268,7 +268,7 @@ export const TEIL_DATEN = {
     "breite": 900,
     "hoehe": 233,
     "meta": {
-      "ankerV": 0.3197,
+      "ankerV": 0.44,
       "dicke": 0.5966,
       "spitzeAb": 0.45,
     },

@@ -35,15 +35,17 @@ Abgenommen am 2026-12-11 bis auf den Raumumbau im Atelier.
 
 ## 3. Minispiele & Kampf
 
-- [ ] **Zielschießen** *(wichtigster offener Spieltest-Punkt)* → [Zielschießen](http://localhost:5180/?demo=zielschiessen#/hof): Kreuz am Einschlag, Atemtakt, ein Ziel zur Zeit, verborgener Mauszeiger (schwimmt die Maus?). Sind Schwierigkeit, Vorhalten und direkte Punktewertung fair?
-- [ ] **Ringvorführung** → [Schau](http://localhost:5180/?demo=ausgebaut#/hof): Funktioniert die einheitliche Schau je Liga? Ist die Pause von 3 s mit Richterschild und Countdown zu kurz, richtig oder zu lang?
-- [ ] **Flug- & Bodenrennen** → [Flugrennen](http://localhost:5180/?demo=himmelsdrache#/hof) · [Bodenrennen](http://localhost:5180/?demo=lindwurm#/hof): Läuft die Parallaxe flüssig? Ist „hangauf/hangab“ lesbar, ist der Schrittmacher unterscheidbar? Passen Rennzeit-Wertung und Laufzeit-Spanne?
-- [ ] **Bänderkampf & K.-o.-Kampf** → [Kampfliga](http://localhost:5180/?demo=kampf#/hof) · [Turnier zur Kampfmeisterschaft](http://localhost:5180/?demo=turnier#/hof) · [Übungskampf](http://localhost:5180/?demo=kampf#/trainingsplatz):
+Abgenommen am 2026-12-11.
+
+- [x] **Zielschießen** *(wichtigster offener Spieltest-Punkt)* → [Zielschießen](http://localhost:5180/?demo=zielschiessen#/hof): Kreuz am Einschlag, Atemtakt, ein Ziel zur Zeit, verborgener Mauszeiger (schwimmt die Maus?). Sind Schwierigkeit, Vorhalten und direkte Punktewertung fair?
+- [x] **Ringvorführung** → [Schau](http://localhost:5180/?demo=ausgebaut#/hof): Funktioniert die einheitliche Schau je Liga? Ist die Pause von 3 s mit Richterschild und Countdown zu kurz, richtig oder zu lang?
+- [x] **Flug- & Bodenrennen** → [Flugrennen](http://localhost:5180/?demo=himmelsdrache#/hof) · [Bodenrennen](http://localhost:5180/?demo=lindwurm#/hof): Läuft die Parallaxe flüssig? Ist „hangauf/hangab“ lesbar, ist der Schrittmacher unterscheidbar? Passen Rennzeit-Wertung und Laufzeit-Spanne?
+- [x] **Bänderkampf & K.-o.-Kampf** → [Kampfliga](http://localhost:5180/?demo=kampf#/hof) · [Turnier zur Kampfmeisterschaft](http://localhost:5180/?demo=turnier#/hof) · [Übungskampf](http://localhost:5180/?demo=kampf#/trainingsplatz):
   - Liga: Sind die Zeichen ohne Zoom lesbar, auch beim kleinen Funkendrachen und beim Lindwurm? Helfen Kraftleiste und Lage-Schilder?
   - K.-o.: Lebenspunkte-Leiste, Streifschaden, Endhaltung, Blessuren nach eigenen Rest-LP.
   - Übungskampf: Umschalter der Kampfart und Wahl zwischen KI-Coach und zweitem Spieler.
-- [ ] **Karte lesen & Proben** → [Proben](http://localhost:5180/?demo=proben#/hof) · [Ranken-Probe](http://localhost:5180/?demo=proben&ausflug=D1:ruinen#/hof?fenster=ausflug:D1): Dauert ein Rätsel unter einer Minute? Sind die Richtungs-Hinweise klar?
-- [ ] **Spielflächengröße:** Füllen die Minispiele das Fenster genug, oder soll die Bühne rahmenloser werden?
+- [x] **Karte lesen & Proben** → [Proben](http://localhost:5180/?demo=proben#/hof) · [Ranken-Probe](http://localhost:5180/?demo=proben&ausflug=D1:ruinen#/hof?fenster=ausflug:D1): Dauert ein Rätsel unter einer Minute? Sind die Richtungs-Hinweise klar?
+- [x] **Spielflächengröße:** Füllen die Minispiele das Fenster genug, oder soll die Bühne rahmenloser werden?
 
 ## 4. Mechanik, Personal & Wertung
 

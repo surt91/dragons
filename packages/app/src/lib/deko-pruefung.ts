@@ -1,8 +1,10 @@
 /**
  * Automatische Entwurfsprüfung für das Umdekorieren (ADR 0010, kuenstler.md):
  * 1. Nieten-Filter: erkennt Entwürfe, die das Original fast unverändert lassen (`aenderung < MIN_AENDERUNG`).
- * 2. Strukturtreue: prüft über die Korrelation der Sobel-Kantenbilder, ob Raumaufbau, Türen, Möbel und Ankerzonen
- *    erhalten geblieben sind (`strukturKorrelation >= MIN_STRUKTUR`).
+ * 2. Strukturtreue: prüft über die Korrelation der Helligkeit auf einem groben Raster (32 × 18), ob Raumaufbau, Türen,
+ *    Möbel und Ankerzonen erhalten geblieben sind (`strukturKorrelation >= MIN_STRUKTUR`). Kanten taugen dafür nicht:
+ *    Ein Umbau bringt viel neuen Zierrat (Ranken, Schnitzwerk), ein gelungener Entwurf lag dort nicht höher als ein
+ *    Raum mit verlorener Perspektive oder zugewachsenen Boxöffnungen (Versuche 2026-12-11).
  *
  * `pruefeEntwurfPixel` ist rein (ohne DOM) und direkt unit-testbar; `pruefeEntwurfBilder` rastert Original und
  * Entwurf im Browser auf ein kleines Prüfraster (160 × 90).
@@ -12,10 +14,18 @@ export const DEKO_PRUEFUNG = {
   /** Prüfraster (schnell, glättet feines Pinselrauschen). */
   breite: 160,
   hoehe: 90,
-  /** Mindest-Pixelabweichung (normiert 0..1; ~7 Graustufen im Mittel), sonst Niete „fast nichts geändert“. */
-  minAenderung: 0.025,
-  /** Mindest-Korrelation der Kantenstärken zwischen Original und Entwurf, damit Anker & Perspektive passen. */
-  minStruktur: 0.30,
+  /**
+   * Mindest-Pixelabweichung (normiert 0..1), sonst Niete „fast nichts geändert“. Ein Entwurf, der nur Ranken ergänzt,
+   * lag bei etwa 0,18, ein spürbarer Umbau bei 0,25 bis 0,33.
+   */
+  minAenderung: 0.12,
+  /** Seitenlänge der Blöcke des groben Rasters für die Strukturtreue (160 × 90 → 32 × 18). */
+  strukturBlock: 5,
+  /**
+   * Mindest-Korrelation der groben Helligkeit zwischen Original und Entwurf, damit Anker & Perspektive passen.
+   * Gelungene Umbauten lagen bei 0,40 bis 0,70, Ställe mit Gang-Perspektive oder zugewachsenen Öffnungen bei −0,3 bis 0,35.
+   */
+  minStruktur: 0.38,
   /** Höchstens so viele Nachversuche je Entwurf bei Fehlschlag. */
   maxVersucheJeEntwurf: 3,
 } as const;
@@ -39,26 +49,28 @@ function grauwerte(rgba: Uint8ClampedArray, pixel: number): Float32Array {
   return g;
 }
 
-/** Sobel-Kantenstärke auf dem inneren Rechteck (ohne 1-px-Rand). */
-function sobelKanten(g: Float32Array, w: number, h: number): Float32Array {
-  const k = new Float32Array(Math.max(0, (w - 2) * (h - 2)));
-  let idx = 0;
-  for (let y = 1; y < h - 1; y++) {
-    for (let x = 1; x < w - 1; x++) {
-      const tl = g[(y - 1) * w + (x - 1)]!;
-      const tc = g[(y - 1) * w + x]!;
-      const tr = g[(y - 1) * w + (x + 1)]!;
-      const ml = g[y * w + (x - 1)]!;
-      const mr = g[y * w + (x + 1)]!;
-      const bl = g[(y + 1) * w + (x - 1)]!;
-      const bc = g[(y + 1) * w + x]!;
-      const br = g[(y + 1) * w + (x + 1)]!;
-      const gx = -tl + tr - 2 * ml + 2 * mr - bl + br;
-      const gy = -tl - 2 * tc - tr + bl + 2 * bc + br;
-      k[idx++] = Math.hypot(gx, gy);
+/**
+ * Mittlere Helligkeit in Blöcken von `block` × `block` Pixeln (grobes Raster). Auf ihm zeigt sich die Raumaufteilung:
+ * wo Wände, Möbel und dunkle Öffnungen sitzen, nicht ihr Zierrat.
+ */
+function grobraster(g: Float32Array, w: number, h: number, block: number): Float32Array {
+  const bw = Math.max(1, Math.floor(w / block));
+  const bh = Math.max(1, Math.floor(h / block));
+  const r = new Float32Array(bw * bh);
+  for (let by = 0; by < bh; by++) {
+    for (let bx = 0; bx < bw; bx++) {
+      let summe = 0;
+      let n = 0;
+      for (let y = by * block; y < Math.min(h, (by + 1) * block); y++) {
+        for (let x = bx * block; x < Math.min(w, (bx + 1) * block); x++) {
+          summe += g[y * w + x]!;
+          n++;
+        }
+      }
+      r[by * bw + bx] = n > 0 ? summe / n : 0;
     }
   }
-  return k;
+  return r;
 }
 
 /** Pearson-Korrelation zweier gleich langer Vektoren (−1..1). */
@@ -106,9 +118,10 @@ export function pruefeEntwurfPixel(
     ) / (3 * 255);
   }
   const aenderung = diffSum / pixel;
-  const kOrig = sobelKanten(grauwerte(original, pixel), breite, hoehe);
-  const kEntw = sobelKanten(grauwerte(entwurf, pixel), breite, hoehe);
-  const strukturKorrelation = korrelation(kOrig, kEntw);
+  const block = DEKO_PRUEFUNG.strukturBlock;
+  const strukturKorrelation = korrelation(
+    grobraster(grauwerte(original, pixel), breite, hoehe, block), grobraster(grauwerte(entwurf, pixel), breite, hoehe, block),
+  );
 
   if (aenderung < DEKO_PRUEFUNG.minAenderung) {
     return { ok: false, grund: 'zuAehnlich', aenderung, strukturKorrelation };

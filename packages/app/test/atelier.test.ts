@@ -3,7 +3,7 @@ import { DEKO_RAEUME, baueAus, neuesSpiel } from '@drachen/kern';
 import {
   QWEN_MODELLE, baueQwenWorkflow, baueUmdekorierPrompt, berechneZielgroesse, pruefeQwenFaehigkeit,
 } from '../src/lib/comfyui.ts';
-import { pruefeEntwurfPixel } from '../src/lib/deko-pruefung.ts';
+import { DEKO_PRUEFUNG, pruefeEntwurfPixel } from '../src/lib/deko-pruefung.ts';
 import { DEKO_RAUM_META, STIL_VORSCHLAEGE, dekoZieleFuerRaum, erzeugeDekoEntwuerfe, stilNachHauptdrache } from '../src/lib/umdekorieren.ts';
 
 function schachbrettRgba(w: number, h: number, farbeA: [number, number, number], farbeB: [number, number, number]): Uint8ClampedArray {
@@ -63,12 +63,12 @@ describe('Atelier: ComfyUI-Workflow, Prüfung & Umdekorieren (ADR 0010)', () => 
     expect(identisch.grund).toBe('zuAehnlich');
 
     // Gleiche Kantenstruktur, aber deutlich neue Farben (z. B. Kupfer & Tiefgrün) → ok!
-    const umgefaerbt = schachbrettRgba(w, h, [185, 225, 195], [55, 95, 70]);
+    const umgefaerbt = schachbrettRgba(w, h, [120, 230, 170], [30, 110, 40]);
     const gut = pruefeEntwurfPixel(orig, umgefaerbt, w, h);
     expect(gut.ok).toBe(true);
     expect(gut.grund).toBeNull();
     expect(gut.aenderung).toBeGreaterThan(0.05);
-    expect(gut.strukturKorrelation).toBeGreaterThan(0.9);
+    expect(gut.strukturKorrelation).toBeGreaterThan(DEKO_PRUEFUNG.minStruktur);
 
     // Völlig zerstörte Struktur (glatte Farbfläche ohne Kanten) → strukturVerloren
     const flach = new Uint8ClampedArray(w * h * 4);
@@ -78,6 +78,12 @@ describe('Atelier: ComfyUI-Workflow, Prüfung & Umdekorieren (ADR 0010)', () => 
     const kaputt = pruefeEntwurfPixel(orig, flach, w, h);
     expect(kaputt.ok).toBe(false);
     expect(kaputt.grund).toBe('strukturVerloren');
+
+    // Hell und dunkel vertauscht (etwa zugewachsene dunkle Boxöffnungen, Wände dunkel) → strukturVerloren, auch wenn
+    // die Kanten an denselben Stellen liegen
+    const vertauscht = pruefeEntwurfPixel(orig, schachbrettRgba(w, h, [90, 75, 60], [210, 195, 170]), w, h);
+    expect(vertauscht.ok).toBe(false);
+    expect(vertauscht.grund).toBe('strukturVerloren');
   });
 
   it('liefert für alle sieben Haupträume die passenden Bild-Ziele und Stil-Vorschläge', () => {

@@ -22,6 +22,8 @@ export interface QwenWorkflowOptionen {
   readonly turbo?: boolean;
   readonly referenzen?: readonly string[];
   readonly schritte?: number;
+  /** Stärke der Prompt-Führung; über 1 wirkt auch der negative Prompt (Vorgabe 1). */
+  readonly cfg?: number;
   readonly negativ?: string;
   readonly praefix?: string;
 }
@@ -84,7 +86,7 @@ export function baueQwenWorkflow(o: QwenWorkflowOptionen): Record<string, { clas
     wf.rauschen = { class_type: 'RandomNoise', inputs: { noise_seed: o.seed } };
     wf.guider = {
       class_type: 'CFGGuider',
-      inputs: { model: ['cache', 0], positive: ['text', 0], negative: ['text', 1], cfg: 1 },
+      inputs: { model: ['cache', 0], positive: ['text', 0], negative: ['text', 1], cfg: o.cfg ?? 1 },
     };
     wf.sampler = {
       class_type: 'SamplerCustomAdvanced',
@@ -98,22 +100,35 @@ export function baueQwenWorkflow(o: QwenWorkflowOptionen): Record<string, { clas
       class_type: 'KSampler',
       inputs: {
         model: ['cache', 0], positive: ['text', 0], negative: ['text', 1], latent_image: ['latent', 0],
-        seed: o.seed, steps: o.schritte ?? 25, cfg: 1, sampler_name: 'euler', scheduler: 'simple', denoise: 1,
+        seed: o.seed, steps: o.schritte ?? 25, cfg: o.cfg ?? 1, sampler_name: 'euler', scheduler: 'simple', denoise: 1,
       },
     };
   }
   return wf;
 }
 
+/**
+ * Einstellungen des Umdekorierens: Grundmodell mit Prompt-Führung über 1, sonst bleibt der Entwurf beim Vorbild (mit
+ * Turbo und cfg 1 kamen nur Ranken dazu, Möbel, Wände und Farben blieben gleich; Versuche 2026-12-11 in
+ * `design/beobachtungen/bild-pipeline.md`). Bei cfg 2,5 gestaltet es die Möbel stärker um, verliert aber öfter die
+ * Raumaufteilung (zugewachsene Boxöffnungen im Stall).
+ */
+export const UMDEKORIEREN = {
+  turbo: false,
+  schritte: 30,
+  cfg: 2,
+  negativ: 'identical copy of the reference image, unchanged room, changed perspective, corridor, vanishing point, extra furniture, objects standing on the open floor, people, dragons, text',
+} as const;
+
 /** Bettet den Wunsch des Spielers in den Papiertheater-Hausstil ein und schützt Struktur & Ankerplätze. */
 export function baueUmdekorierPrompt(raumName: string, beschreibung: string): string {
   const wunsch = beschreibung.trim();
   return [
-    'Edit this illustration of a dragon stud room in warm brown ink pen linework and transparent watercolour washes on cream paper (paper toy theatre storybook style, soft daylight from upper left).',
-    `Room: ${raumName}.`,
-    'Keep the exact architectural layout, camera perspective, doors, walls, floor horizon, furniture positions, shelves, and open floor areas unchanged so existing objects and characters still fit in the exact same places.',
-    `Redecorate ONLY the materials, colours, wall finishes, textiles, ornaments, and surface details according to this theme: ${wunsch}.`,
-    'Do not add any dragons, people, animals, readable text, logos, or extra furniture blocking open floor spaces.',
+    `Reimagine this room (${raumName}) in a new theme: ${wunsch}.`,
+    'Transform the look to fit the theme: wall surfaces, floor, colour palette, lighting, decorations and the materials and ornaments of every piece of furniture, so the room is unmistakably a different place.',
+    'Keep the layout exactly: the same frontal camera and perspective, the same floor line, every wall, door, window, opening and large piece of furniture at the same place with the same outline, dark openings stay dark, and the open floor areas stay empty.',
+    'Style: warm brown ink pen linework and transparent watercolour washes on cream paper, paper toy theatre storybook illustration, soft daylight from upper left.',
+    'No dragons, people, animals, readable text or logos.',
   ].join(' ');
 }
 

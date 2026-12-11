@@ -13,7 +13,7 @@ import { ABSCHNITTE, gibtAbschnitt } from '../raeume/daten/trophaeenzimmer.ts';
 import type { BildId } from '../raeume/typen.ts';
 import type { BildserverKonfig } from './bildserver.ts';
 import {
-  baueQwenWorkflow, baueUmdekorierPrompt, berechneZielgroesse, fuehreComfyWorkflowAus, ladeReferenzHoch,
+  UMDEKORIEREN, baueQwenWorkflow, baueUmdekorierPrompt, berechneZielgroesse, fuehreComfyWorkflowAus, ladeReferenzHoch,
 } from './comfyui.ts';
 import { DEKO_PRUEFUNG, type DekoPruefErgebnis, pruefeEntwurfBilder } from './deko-pruefung.ts';
 
@@ -204,7 +204,7 @@ export async function erzeugeDekoEntwuerfe(
           : `Entwurf ${i + 1} von ${anzahl} wird überarbeitet (Versuch ${versuch}) …`,
       );
       const wf = baueQwenWorkflow({
-        prompt, breite, hoehe, seed, turbo: true, referenzen: [refName], praefix: `drachen-deko-${ziel.raum}`,
+        prompt, breite, hoehe, seed, ...UMDEKORIEREN, referenzen: [refName], praefix: `drachen-deko-${ziel.raum}`,
       });
       const blob = await fuehreComfyWorkflowAus(konfig, wf, `drachen-deko-${ziel.raum}-${seed}`, { fetchFn });
       const pruefung = await pruefeFn(originalUrl, blob);

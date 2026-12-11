@@ -96,7 +96,7 @@ Die Räume sind Bühnen mit **Ankerplätzen** für Geräte, Boxen, Tröge und Dr
   - Erreichbarkeit über `GET /system_stats`
   - Fähigkeiten über `GET /object_info`, also vorhandene Knoten und Modelle: Text-zu-Bild, Bearbeitung mit Referenz, img2img, RGBA-Ausgabe
   - Das Atelier erscheint nur, wenn mindestens eine Vorlage vollständig lauffähig ist.
-- **Workflow-Vorlagen** werden als Daten mitgeliefert. Zuerst gibt es eine für Qwen-Image 2.1 (Turbo), portiert aus `werkzeuge/comfyui/qwen.py`. Weitere Vorlagen für andere Modelle lassen sich ergänzen, ohne den Spielcode zu ändern.
+- **Workflow-Vorlagen** werden als Daten mitgeliefert. Zuerst gibt es eine für Qwen-Image 2.1, portiert aus `werkzeuge/comfyui/qwen.py` (Porträts mit Turbo, Umdekorieren seit 2026-12-11 mit dem Grundmodell und cfg 2, `UMDEKORIEREN`). Weitere Vorlagen für andere Modelle lassen sich ergänzen, ohne den Spielcode zu ändern.
 - **Eigenes Paket `@drachen/kuenstler`:**
   - reines TypeScript ohne Svelte
   - Funktionen: ComfyUI-Client (`/prompt`, `/history`, `/view`, `/upload/image`, Fortschritt per WebSocket), Prompt-Bau aus `Aussehen`, Prüfungen (Silhouetten-IoU, Strukturvergleich, Ankerzonen)

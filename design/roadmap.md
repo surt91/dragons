@@ -44,6 +44,8 @@ Erledigt: siehe [Roadmap-Archiv, Phase 6](roadmap-archiv.md#phase-6--feinschliff
   - [ ] **Schaumeisterschaft, Finalring:** Die beiden Gegner stehen nur am Rand im Hintergrund, statt im Ring mitzulaufen.
   - [ ] **Schaumeisterschaft, Reihenfolge:** Nach der Vorrunde kam erst der Countdown, dann die Übersicht und sofort der Takt. Richtig ist: Übersicht, Countdown, los.
   - [ ] **Lieferauftrag unter „Jetzt steht an“:** Er trägt schon „erledigt“, bevor man ihn angeklickt hat, und der Knopf heißt „Schlupfbrief lesen“ statt passend zum Auftrag.
+  - [ ] **Rennen, Startaufstellung:** Alle Drachen starten direkt übereinander; sie sollen sich beim Start mehr über die Höhe verteilen.
+  - [ ] **Zielschießen-Meisterschaft, große Scheibe am Ende:** Sie soll mittig zwischen beiden Drachen stehen, schon vor dem Schuss des Gegners stehen und zwischendurch nicht wieder herunter- und hochklappen.
   - [ ] **Raumumbau der Künstlerin zu nah am Vorbild:** Die drei Entwürfe von „Räume umdekorieren“ (etwa Kontor mit Stil „verwunschenes Gewächshaus …“) unterscheiden sich kaum vom Standardbild; der gewünschte Stil kommt nicht an. Dem Bildserver mehr Freiheit lassen (Bearbeitungsstärke bzw. Abstand zur Vorlage, Prompt), ohne dass Ankerflächen und Raumaufteilung verloren gehen. Noch nicht begonnen.
   - [ ] **Bauzeichentisch (Werkstatt) neu einmalen:** Die Fußleiste setzt nicht an die des Raums an, und von oben sieht man die Wandbretter in den Tisch hineinlaufen.
 - Veröffentlichung (je nach Projektziel)

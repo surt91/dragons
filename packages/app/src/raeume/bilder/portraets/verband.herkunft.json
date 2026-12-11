@@ -2,21 +2,21 @@
   "art": "portraet",
   "schluessel": "portraets/verband",
   "stil": "papier-federaquarell",
-  "modell": "Nano Banana (Gemini)",
-  "datum": "2026-11-28",
-  "entscheidung": "Auftraggeber 2026-12-04 (H2: Porträts angleichen, freigestellt wie die übrigen)",
+  "modell": "Nano Banana 3 (Antigravity image-generator, RGBA)",
+  "datum": "2026-12-11",
+  "prompt": "Brustbild einer strengen Amtsschreiberin um die 60 (Frau Siegelmann), schmales Gesicht, hohe Wangenknochen, dünne Lippen, graumeliertes Haar straff unter einem kleinen dunklen Filzhut, keine Brille, hochgeschlossener flaschengrüner Amtsrock mit Messing-Siegelanstecker, Feder hinter dem Ohr, Blick leicht von oben herab, Dreiviertelansicht nach links; kolorierte Federzeichnung mit Aquarell, Papiertheater-Stil, freigestellt auf transparentem Grund (ohne Referenzbild).",
+  "entscheidung": "Auftraggeber 2026-12-10 (zweite Runde Abnahme: Porträt ohne Referenzbild neu, unterscheidbar von Vermittlerin Agathe)",
   "groesse": [
-    416,
+    443,
     600
   ],
-  "roh": "verband.jpg",
+  "roh": "portraet-verband-2026-12-11.png",
   "roh_groesse": [
-    2048,
-    2048
+    864,
+    1152
   ],
   "freistellen": {
-    "verfahren": "Papiergrund lokal (freistellen.alpha_papier)",
-    "werkzeug": "werkzeuge/raeume/figuren_freistellen.py",
-    "datum": "2026-12-07"
+    "verfahren": "nativer RGBA-Alpha-Kanal (Alpha-Rauschen < 4 bereinigt, BBox alpha >= 8 + 2 px)",
+    "datum": "2026-12-11"
   }
 }

@@ -35,7 +35,7 @@ export const PORTRAET_RAHMEN = { breite: 9.2, hoehe: 11.2, kopf: 0.42, oben: 0.0
 
 /** Kopf je Porträt (Schlüssel ohne `portraets/`). */
 export const PORTRAET_KOPF: Readonly<Record<string, PortraetKopf>> = {
-  'anatomin': { x: 0.475, oben: 0, kinn: 0.39 },
+  'anatomin': { x: 0.53, oben: 0, kinn: 0.45 },
   'arenameister-bruno': { x: 0.524, oben: 0, kinn: 0.42 },
   'farbkundler': { x: 0.45, oben: 0, kinn: 0.42 },
   'feinmechaniker': { x: 0.484, oben: 0, kinn: 0.42 },
@@ -52,11 +52,11 @@ export const PORTRAET_KOPF: Readonly<Record<string, PortraetKopf>> = {
   'talentspaeher-rudi': { x: 0.457, oben: 0, kinn: 0.42 },
   'talentspaeherin-marga': { x: 0.408, oben: 0, kinn: 0.42 },
   'tieraerztin-hella': { x: 0.485, oben: 0, kinn: 0.44 },
-  'verband': { x: 0.485, oben: 0, kinn: 0.45 },
+  'verband': { x: 0.44, oben: 0, kinn: 0.5 }, // hoher Filzhut: Hutspitze bis Kinn 0.54, Gesicht selbst ≈ 0.41
   'vermittlerin': { x: 0.421, oben: 0, kinn: 0.47 },
   'zuechter-ammerland': { x: 0.445, oben: 0, kinn: 0.44 },
   'zuechter-glutgrund': { x: 0.479, oben: 0, kinn: 0.48 },
-  'zuechter-kaltfurt': { x: 0.548, oben: 0, kinn: 0.48 },
+  'zuechter-kaltfurt': { x: 0.52, oben: 0, kinn: 0.43 },
   'zuechter-silberquell': { x: 0.461, oben: 0, kinn: 0.46 },
   'zuechter-wolkenweid': { x: 0.463, oben: 0, kinn: 0.43 },
 };

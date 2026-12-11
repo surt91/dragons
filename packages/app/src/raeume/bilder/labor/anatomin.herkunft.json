@@ -1,0 +1,22 @@
+{
+  "art": "figur",
+  "schluessel": "labor/anatomin",
+  "stil": "papier-federaquarell",
+  "modell": "Nano Banana 3 (Antigravity image-generator, RGBA)",
+  "datum": "2026-12-11",
+  "prompt": "Full-body standing figure of the exact same woman shown in the new portrait reference (Anatomin Verena), eye-level camera perspective matching figuren/stallbursche.webp: round freckled face, short dark-blonde hair, charcoal pencil behind ear, dark-blue rolled-sleeve shirt, grey linen apron, brass magnifying glass on chain, dark grey-brown wool skirt, dark trousers, sturdy brown laced leather ankle boots, holding an open leather-bound sketchbook with anatomical dragon sketches; hand-coloured pen-and-watercolour paper-theatre style, native RGBA transparent background.",
+  "entscheidung": "Auftraggeber 2026-12-11 (Regel: Raumfigur im selben Zug mit dem neuen Porträt als Referenz neu erzeugen)",
+  "groesse": [
+    270,
+    700
+  ],
+  "roh": "figur-anatomin-2026-12-11.png",
+  "roh_groesse": [
+    832,
+    1248
+  ],
+  "freistellen": {
+    "verfahren": "nativer RGBA-Alpha-Kanal (Alpha-Rauschen < 4 bereinigt, BBox alpha >= 8 + 2 px)",
+    "datum": "2026-12-11"
+  }
+}

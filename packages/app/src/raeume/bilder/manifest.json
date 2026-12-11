@@ -3856,32 +3856,32 @@
   "labor/anatomin": {
     "datei": "labor/anatomin.webp",
     "art": "sprite",
-    "breite": 230,
+    "breite": 270,
     "hoehe": 700,
     "fuss": [
-      0.5935,
-      1.0
+      0.46,
+      0.9971
     ],
     "stand": [
-      0.2087,
-      0.713
+      0.1963,
+      0.8037
     ],
     "schwerpunkt": [
-      0.5314,
-      0.519
+      0.4141,
+      0.5026
     ],
-    "quelle": "Nano Banana: v1.0-augenhoehe",
+    "quelle": "Nano Banana 3 (RGBA): labor/anatomin",
+    "schatten": "labor/anatomin-schatten",
     "schattenVersatz": [
-      -4,
-      -5
-    ],
-    "schatten": "labor/anatomin-schatten"
+      -5,
+      -3
+    ]
   },
   "labor/anatomin-schatten": {
     "datei": "labor/anatomin-schatten.webp",
     "art": "schatten",
-    "breite": 243,
-    "hoehe": 718
+    "breite": 285,
+    "hoehe": 717
   },
   "labor/blutprobenkasten": {
     "datei": "labor/blutprobenkasten.webp",
@@ -5853,21 +5853,21 @@
   "portraets/anatomin": {
     "datei": "portraets/anatomin.webp",
     "art": "sprite",
-    "breite": 448,
+    "breite": 446,
     "hoehe": 600,
     "fuss": [
-      0.4984,
-      1.0
+      0.6357,
+      0.9967
     ],
     "stand": [
-      0.0,
-      1.0
+      0.0045,
+      0.9955
     ],
     "schwerpunkt": [
-      0.5062,
-      0.5976
+      0.5017,
+      0.5811
     ],
-    "quelle": "Nano Banana: portraets/anatomin"
+    "quelle": "Nano Banana 3 (RGBA): portraets/anatomin"
   },
   "portraets/arenameister-bruno": {
     "datei": "portraets/arenameister-bruno.webp",
@@ -6176,21 +6176,21 @@
   "portraets/verband": {
     "datei": "portraets/verband.webp",
     "art": "sprite",
-    "breite": 416,
+    "breite": 443,
     "hoehe": 600,
     "fuss": [
-      0.5264,
-      0.9983
+      0.3357,
+      0.995
     ],
     "stand": [
-      0.0024,
-      0.9928
+      0.0474,
+      0.8646
     ],
     "schwerpunkt": [
-      0.4903,
-      0.5773
+      0.4801,
+      0.546
     ],
-    "quelle": "Nano Banana (Gemini): portraets/verband, werkzeuge/raeume/figuren_freistellen.py papiergrund"
+    "quelle": "Nano Banana 3 (RGBA): portraets/verband"
   },
   "portraets/vermittlerin": {
     "datei": "portraets/vermittlerin.webp",
@@ -6252,21 +6252,21 @@
   "portraets/zuechter-kaltfurt": {
     "datei": "portraets/zuechter-kaltfurt.webp",
     "art": "sprite",
-    "breite": 467,
+    "breite": 439,
     "hoehe": 600,
     "fuss": [
-      0.4998,
-      0.9983
+      0.6014,
+      0.9967
     ],
     "stand": [
-      0.0021,
-      0.9979
+      0.1116,
+      0.9818
     ],
     "schwerpunkt": [
-      0.5194,
-      0.548
+      0.4668,
+      0.5395
     ],
-    "quelle": "Nano Banana (Gemini): portraets/zuechter-kaltfurt, werkzeuge/raeume/figuren_freistellen.py papiergrund"
+    "quelle": "Nano Banana 3 (RGBA): portraets/zuechter-kaltfurt"
   },
   "portraets/zuechter-silberquell": {
     "datei": "portraets/zuechter-silberquell.webp",

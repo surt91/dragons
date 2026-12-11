@@ -15,12 +15,13 @@ import { anker, ankerReihe, artVon, flaeche, gold, grundSzene, massstabFuer, req
 import type { Flaeche, Objekt, RaumDef, RaumKontext, Schatten, Schild, Szene, Variante } from './typen.ts';
 
 /**
- * Licht von vorn oben links: Die Schlagschatten fallen nach rechts hinten ins Gehege, Drache und Händlerin verdecken sie
- * zum Teil. Rieke zeichnet die Bühne denselben Schatten wie den Drachen; ihr Schattenbild aus dem Ebenenpaar läge ganz
- * unter der Figur (`schattenEbene: false`).
+ * Nur ein weicher Bodenschatten unter Drachen und Händlerin, ohne Schlagschatten: Heuballen, Eimer und Trog haben im
+ * Bild auch nur einen kurzen Schatten darunter (Auftraggeber 2026-12-11: der Schlagschatten passte nicht dazu und fiel
+ * zu sehr auf). Rieke zeichnet die Bühne denselben Schatten wie den Drachen; ihr Schattenbild aus dem Ebenenpaar läge
+ * ganz unter der Figur (`schattenEbene: false`).
  */
-const DRACHENSCHATTEN: Schatten = { breite: 0.62, hoehe: 0.1, deckung: 0.5, schlag: { richtung: 'hinten', stauchung: 0.3, scher: 55, weich: 4, deckung: 0.3 } };
-const RIEKES_SCHATTEN: Schatten = { breite: 0.9, hoehe: 0.12, deckung: 0.45, schlag: { richtung: 'hinten', stauchung: 0.3, scher: 55, weich: 3, deckung: 0.3 } };
+const DRACHENSCHATTEN: Schatten = { breite: 0.62, hoehe: 0.1, deckung: 0.4 };
+const RIEKES_SCHATTEN: Schatten = { breite: 0.9, hoehe: 0.12, deckung: 0.38 };
 
 function aufbauenHaendlerhof(k: RaumKontext, v: Variante): Szene {
   const s = k.stand;

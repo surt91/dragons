@@ -14,10 +14,12 @@ Je Punkt: abhaken = abgenommen; sonst eine Zeile darunter, was nicht passt. Befu
 
 ## 1. Einstieg & Gründung
 
-- [ ] **Urschwinge & Keule** → [Gründerwerkstatt](http://localhost:5180/?gruenden=1): Gründer anklicken, um die Großansicht zu öffnen (auf dem Prüfbild war sie leer). Urschwinge mit vier Flügeln im Stehen und Liegen ansehen, neue Keule an Glutdrache und Lindwurm.
-- [ ] **Schwierigkeitsgrade** → [Gründung](http://localhost:5180/?gruenden=1): Ist Normal (25 Punkte) ein guter eigener Anfang? Ist Schwer (0 Punkte, schärfere Preise und Gegner) mit Werkstatt-Gründern fair spielbar?
-- [ ] **Lehrjahr-Tutorial & Start ohne Labor** → [Neues Spiel](http://localhost:5180/?demo=start#/hof) · [Kontor](http://localhost:5180/?demo=start#/kontor): Sind die Aufgaben klar, passen die Hervorhebungen, lässt es sich sauber abschalten? Fühlt sich das erste Jahr gut an, wenn die Laborkammer erst für 400 Gold gebaut werden muss?
-- [ ] **Willkommensbrief, Briefanreden mit Züchtername und Gestüt** → [Neues Spiel](http://localhost:5180/?demo=start#/hof?fenster=post).
+Abgenommen am 2026-12-11. Befunde aus der Prüfung stehen in der [Roadmap](roadmap.md) unter „Zu korrigieren vor 1.0, dritte Runde“.
+
+- [x] **Urschwinge & Keule** → [Gründerwerkstatt](http://localhost:5180/?gruenden=1): Gründer anklicken, um die Großansicht zu öffnen (auf dem Prüfbild war sie leer). Urschwinge mit vier Flügeln im Stehen und Liegen ansehen, neue Keule an Glutdrache und Lindwurm.
+- [x] **Schwierigkeitsgrade** → [Gründung](http://localhost:5180/?gruenden=1): Ist Normal (25 Punkte) ein guter eigener Anfang? Ist Schwer (0 Punkte, schärfere Preise und Gegner) mit Werkstatt-Gründern fair spielbar?
+- [x] **Lehrjahr-Tutorial & Start ohne Labor** → [Neues Spiel](http://localhost:5180/?demo=start#/hof) · [Kontor](http://localhost:5180/?demo=start#/kontor): Sind die Aufgaben klar, passen die Hervorhebungen, lässt es sich sauber abschalten? Fühlt sich das erste Jahr gut an, wenn die Laborkammer erst für 400 Gold gebaut werden muss?
+- [x] **Willkommensbrief, Briefanreden mit Züchtername und Gestüt** → [Neues Spiel](http://localhost:5180/?demo=start#/hof?fenster=post).
 
 ## 2. Räume bedienen
 

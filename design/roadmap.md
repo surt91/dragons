@@ -38,6 +38,12 @@ Erledigt: siehe [Roadmap-Archiv, Phase 6](roadmap-archiv.md#phase-6--feinschliff
   - Kopflagen in `packages/app/src/raeume/portraets.ts` angepasst, Kontaktbogen (`packages/app/screenshots/portraets/kontaktbogen.png` und `orte.png`) neu aufgenommen und geprüft.
   - [x] **Szenenbilder:** `brunnen-schreihals` und `brunnen-magnet` mit nahem Drachen.
 - **Zu korrigieren vor 1.0, dritte Runde** (Auftraggeber, 2026-12-11):
+  - [x] **Gesperrte Knöpfe rutschen hoch:** Der Sperrgrund stand unter dem Knopf und verschob ihn (etwa „Gestüt gründen“ neben „Zurück“). Jetzt erscheint er als Zettel beim Darüberfahren.
+  - [x] **Lücken in den Flügelknochen:** Die geringelte Horn-Textur zerfiel an den dünnen Fingern in Stücke; die Finger sind jetzt durchgehende Knochen mit Tuschekontur.
+  - [ ] **Schaumeisterschaft, Schilder:** Die Schilder der Erscheinung stecken beim Dreiergremium hinter dem breiten Pult.
+  - [ ] **Schaumeisterschaft, Finalring:** Die beiden Gegner stehen nur am Rand im Hintergrund, statt im Ring mitzulaufen.
+  - [ ] **Schaumeisterschaft, Reihenfolge:** Nach der Vorrunde kam erst der Countdown, dann die Übersicht und sofort der Takt. Richtig ist: Übersicht, Countdown, los.
+  - [ ] **Lieferauftrag unter „Jetzt steht an“:** Er trägt schon „erledigt“, bevor man ihn angeklickt hat, und der Knopf heißt „Schlupfbrief lesen“ statt passend zum Auftrag.
   - [ ] **Raumumbau der Künstlerin zu nah am Vorbild:** Die drei Entwürfe von „Räume umdekorieren“ (etwa Kontor mit Stil „verwunschenes Gewächshaus …“) unterscheiden sich kaum vom Standardbild; der gewünschte Stil kommt nicht an. Dem Bildserver mehr Freiheit lassen (Bearbeitungsstärke bzw. Abstand zur Vorlage, Prompt), ohne dass Ankerflächen und Raumaufteilung verloren gehen. Noch nicht begonnen.
   - [ ] **Bauzeichentisch (Werkstatt) neu einmalen:** Die Fußleiste setzt nicht an die des Raums an, und von oben sieht man die Wandbretter in den Tisch hineinlaufen.
 - Veröffentlichung (je nach Projektziel)

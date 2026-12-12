@@ -88,10 +88,18 @@ export function neuesGeruechtZeile(a: Ausflugsstand, lage: Lage, g: GeruechtId):
 }
 
 /**
- * Erzählt die Szene oder eine ihrer Wahlen ein Gerücht, das das Gestüt schon kennt? (Freie Szenen kommen dann nicht
- * mehr.)
+ * Erzählt die Szene oder eine ihrer Wahlen ein Gerücht, das das Gestüt schon kennt?
  */
 export function erzaehltBekanntesGeruecht(def: AusflugSzeneDef, a: Ausflugsstand): boolean {
   if (def.erzaehlt !== undefined && a.geruechte.includes(def.erzaehlt)) return true;
   return def.wahl.some((w) => [w.ergebnis.geruecht, w.misslungen?.geruecht].some((g) => g !== undefined && a.geruechte.includes(g)));
+}
+
+/**
+ * Wird eine freie Szene am Ziel wegen bereits bekannter Gerüchte zurückgestellt (R4)? Erst wenn sie selbst schon
+ * mindestens einmal erlebt wurde (`a.erlebt[def.id] !== undefined`), damit unerlebte Zweitszenen (und ihre Hortstücke)
+ * erreichbar bleiben. Eine Wahrheit für `waehleSzene` und `mehrZuEntdecken`.
+ */
+export function freieSzeneZurueckgestellt(def: AusflugSzeneDef, a: Ausflugsstand): boolean {
+  return !def.vorrang && a.erlebt[def.id] !== undefined && erzaehltBekanntesGeruecht(def, a);
 }

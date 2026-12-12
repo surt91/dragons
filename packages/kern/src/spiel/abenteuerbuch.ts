@@ -35,7 +35,7 @@ import {
 import { BESONDERE_FUNDSTUECKE, type FundstueckId, type Seltenheit } from './daten/trophaeenzimmer.ts';
 import { zimmerVon } from './fundstuecke.ts';
 import { fuelleText } from './grundlagen.ts';
-import { SCHATZSUCHE_DES_GERUECHTS } from './geruecht-folge.ts';
+import { SCHATZSUCHE_DES_GERUECHTS, freieSzeneZurueckgestellt } from './geruecht-folge.ts';
 import { fehlendeGegenstandIds, lageVon, offeneSzenenDerKette, szeneMoeglich } from './voraussetzungen.ts';
 import { type Ausflugsstand, type ErlebteSzene, type ExpeditionsGuete, type Spielstand, Spielfehler } from './typen.ts';
 
@@ -454,7 +454,9 @@ function zielLage(stand: Spielstand, ziel: AusflugszielId): ZielLage {
   const hier = expeditionen(stand).filter((x) => x.region === ziel).map((x) => expeditionEintrag(stand, x));
   return {
     besucht, schatzsuchen, expeditionen: hier, abenteuer, szenen,
-    mehrZuEntdecken: !AUSFLUGSZIELE[ziel].amHof && (offeneSchatzsuche || amZiel.some((x) => !x.nurUeberSpur && a.erlebt[x.id] === undefined)),
+    mehrZuEntdecken: !AUSFLUGSZIELE[ziel].amHof && (
+      offeneSchatzsuche || amZiel.some((x) => !x.nurUeberSpur && a.erlebt[x.id] === undefined && !freieSzeneZurueckgestellt(x, a))
+    ),
   };
 }
 

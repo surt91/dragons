@@ -36,7 +36,7 @@ Quelle: Questreihen-Review vom 2026-12-12; alle Punkte entschieden vom Auftragge
     - *Steinei (Wolkenkamm, 6. Stück):* Neue Voraussetzung `{ art: 'bannstueckGeloest', fundstueck: 'bannstueckNamensband' }` (Compiler-vollständig in `voraussetzungen.ts`) für `odila-name`: Erst mit dem an der Werkbank polierten Schild („Grauschwinge“) findet Odila in den Reiterregistern den letzten Horst am Wolkenkamm (`steinei`); `meilerasche` und `steineiWaermen` ebenfalls ab `odila-stube`.
   - **Materialketten & Finale-Brief:** In `harzoel.ts` siedet Kapitänin Wiebke das Öl selbst am Hafen (Hanne Hollerbusch entfällt dort), `laterne-bernstein` bekommt die Brandungs-Probe (`brandung`, Schwierigkeit 38 + sicherer Saum + Geschwindigkeits-Öffner), `harfe-saiten` und/oder `namensband-kreide` nutzen Ausrüstung (`seil`), Textreste (*„frei in der Asche“* in `steinernes-ei.ts`, *„alter Herdasche“* in `werkbank.ts`, *„gespannten Saiten“* in `trophaeenzimmer.ts`) glätten, und beim Lösen des 6. Bannstücks an der Werkbank (`werkbank.ts`) schickt Odila ihren kurzen Aufbruchs-Brief zur Gruft.
 
-- [ ] **R4 · Gerüchte-Pool & „Mehr zu entdecken“-Bug (Kern).**
+- [x] **R4 · Gerüchte-Pool & „Mehr zu entdecken“-Bug (Kern).**
   - `erzaehltBekanntesGeruecht` / `waehleSzene` (`geruecht-folge.ts`, `ausflug.ts`): Freie Szenen erst dann wegen bereits bekannter Gerüchte zurückstellen, wenn **die Szene selbst schon mindestens einmal erlebt wurde** (`a.erlebt[x.id] !== undefined`), damit Zweitszenen (`wolkenkamm-horst`, `bergsee-einsiedelei`, `ruinen-dohlen`, `nebelinseln-lied`) und ihre Hortstücke erreichbar bleiben.
   - `mehrZuEntdecken` in `abenteuerbuch.ts` exakt an dieselbe Erreichbarkeit knüpfen.
   - Doppeltes `geruecht: 'netzdieb'` aus `post-poststube` (`drachenpost.ts`) entfernen.

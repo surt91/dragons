@@ -74,7 +74,7 @@ describe('C1: ungeordnete Stationen', () => {
           const schluss = waehleImAusflug(s, 0);
           s = schluss.stand;
           expect(besitztFundstueck(s, 'posttasche')).toBe(true);
-          expect(s.ausfluege.geruechte).toContain('netzdieb');
+          expect(s.ausfluege.geruechte).not.toContain('netzdieb');
           expect(schluss.ergebnis.wirkungen.some((w) => w.startsWith('Neuer Brief'))).toBe(true);
           expect(pruefeGeruechtNachgehen(s, a, 'drachenpost', 'wald')).toBe(ABENTEUER_TEXTE.geruechtErledigt);
         }

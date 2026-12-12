@@ -34,7 +34,7 @@ import {
   type AusflugszielDef, type AusflugszielId, WERT_OEFFNET_TEXTE, WESEN_ZUG_NAMEN, type WahlIndex, wahlAn,
 } from './daten/ausfluege.ts';
 import { ABENTEUER_TEXTE, GEGENSTAENDE, GERUECHTE, type GeruechtId } from './daten/abenteuer.ts';
-import { erzaehltBekanntesGeruecht, neuesGeruechtZeile } from './geruecht-folge.ts';
+import { freieSzeneZurueckgestellt, neuesGeruechtZeile } from './geruecht-folge.ts';
 import { PROBEN_KULISSEN, type ProbenDisziplin } from './daten/minispiele.ts';
 import { AUSFLUG_SZENEN } from './daten/schatzsuchen.ts';
 import { type ProbenAusfuehrung, type ProbenErgebnis, probenSperre, werteProbeAus } from './abenteuer-probe.ts';
@@ -141,8 +141,8 @@ export function waehleSzene(
 ): AusflugSzeneDef {
   const lage = lageVon(stand);
   const moeglich = szenen.filter((x) => x.ziel === ziel && !x.nurUeberSpur && szeneMoeglich(x, stand.ausfluege, lage));
-  // Freie Szenen erzählen ein Gerücht nur, solange es neu ist (Spieltest 10, Nr. 18), außer am Ziel bliebe sonst nichts
-  const ohneBekanntes = moeglich.filter((x) => x.vorrang || !erzaehltBekanntesGeruecht(x, stand.ausfluege));
+  // Freie Szenen mit schon bekanntem Gerücht zurückstellen, sobald sie selbst schon erlebt wurden (R4), außer am Ziel bliebe sonst nichts.
+  const ohneBekanntes = moeglich.filter((x) => !freieSzeneZurueckgestellt(x, stand.ausfluege));
   const alle = ohneBekanntes.length > 0 ? ohneBekanntes : moeglich;
   if (alle.length === 0) throw new Error(`Am Ausflugsziel ${ziel} ist keine Szene möglich.`);
   const schritte = alle.filter((x) => x.vorrang);

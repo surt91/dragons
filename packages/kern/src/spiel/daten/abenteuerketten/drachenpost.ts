@@ -122,8 +122,8 @@ export const drachenpost = {
         {
           text: 'Fritz alles erzählen',
           ergebnis: {
-            text: 'Fritz liest Wiebkes Antwort zweimal und wird rot bis unter die Mütze. Nebenbei erzählt er vom Netzdieb in Salzhafen: jede Nacht ein Netz samt Glasschwimmern weg. Die Tasche hängt er {name} um.',
-            bindung: 2, stimmung: 2, besonderesFundstueck: 'posttasche', geruecht: 'netzdieb', brief: BRIEF_DRACHENPOST,
+            text: 'Fritz liest Wiebkes Antwort zweimal und wird rot bis unter die Mütze. Dankbar hängt er {name} die alte lederne Posttasche um.',
+            bindung: 2, stimmung: 2, besonderesFundstueck: 'posttasche', brief: BRIEF_DRACHENPOST,
             schliesstAb: true,
           },
         },
@@ -131,8 +131,8 @@ export const drachenpost = {
           text: 'Mit der Antwort vorausfliegen',
           oeffnetDurch: { art: 'wert', attribut: 'geschwindigkeit', ab: 55 },
           ergebnis: {
-            text: '{name} landet mit Wiebkes Antwort vor der Poststube, ehe Fritz die Tür aufhat. „Ein Eilbote!“, ruft er. Dann schimpft er über den Netzdieb: jede Nacht ein Netz samt Glasschwimmern weg.',
-            bindung: 2.5, stimmung: 2, besonderesFundstueck: 'posttasche', beiname: 'eilbote', geruecht: 'netzdieb', brief: BRIEF_DRACHENPOST,
+            text: '{name} landet mit Wiebkes Antwort vor der Poststube, ehe Fritz die Tür aufhat. „Ein Eilbote!“, ruft er begeistert und hängt {name} die alte Posttasche um.',
+            bindung: 2.5, stimmung: 2, besonderesFundstueck: 'posttasche', beiname: 'eilbote', brief: BRIEF_DRACHENPOST,
             schliesstAb: true,
           },
         },

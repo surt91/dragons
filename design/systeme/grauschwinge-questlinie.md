@@ -1,6 +1,6 @@
 # Grauschwinge-Questlinie: Überarbeitung der Bannstücke & des Gewölbes
 
-Status: **Entwurf, abzunehmen** · Stand: 2026-12-12 · Anlass: Rückmeldung des Auftraggebers beim Bergen der Windharfe (2026-12-12) · Baut auf: [ADR 0032](../entscheidungen/0032-abenteuer-fuer-1-0-horn-bannstuecke-szenenbilder.md), [Abenteuer](abenteuer.md), [Abenteuer-Katalog](abenteuer-katalog.md), [Texte und Hilfen](../oberflaeche/texte-und-hilfen.md).
+Status: **Entschieden vom Auftraggeber (2026-12-12), Umsetzung vor 1.0 offen** · Stand: 2026-12-12 · Anlass: Rückmeldung des Auftraggebers beim Bergen der Windharfe (2026-12-12) · Baut auf: [ADR 0032](../entscheidungen/0032-abenteuer-fuer-1-0-horn-bannstuecke-szenenbilder.md), [Abenteuer](abenteuer.md), [Abenteuer-Katalog](abenteuer-katalog.md), [Texte und Hilfen](../oberflaeche/texte-und-hilfen.md).
 
 ## 1. Anlass und Gestaltungsprinzipien
 
@@ -119,17 +119,13 @@ Jede Bannstück-Linie trennt **Bergung** und **Materialbeschaffung / Lösung** s
   3. `steinkreis-harfe` (Nebelinseln, am selben Tag): **Änderung:** *Keine* unversehrten Messingsaiten im Kästchen am Fuß und *kein* eingeritzter Hinweis auf den Handschuh! Die Harfe ist stumm, die meisten Saiten sind gerissen und von Frost zerfressen. Man birgt `bannstueckWindharfe` und erhält das Gerücht `odilaHarfe` („Die Windharfe ist stumm und ihre Saiten sind gerissen. Odila am Bergsee kennt sich mit altem Metall und den Bannstücken aus – ich sollte sie ihr zeigen.“).
 - **Phase 2 – Rückkehr zu Odila & neue Messingsaiten (neu, 2–3 Stationen):**
   1. **Die stumme Harfe bei Odila** (`odila-harfe`, Bergsee, Tag 1): Odila streicht behutsam über das Treibholz der Harfe. Sie erzählt, wie das Instrument einst auf der Brüstung der Drachenwarte klang und Grauschwinge in den Schlaf sang.
-     - **Saiten-Erklärung:** „Einfacher Draht reißt im ersten Frost. Man muss reines Glockenmessing dünn durch ein Zieheisen ziehen.“ Als frühere Glockengießerin kennt Odila die Kunst – *Entscheidungsoption für den Auftraggeber (siehe Abschnitt 7):*
-       - **Variante A (Odila selbst, mit kleiner Aufgabe):** Odila hat ihr altes Drahtzieheisen noch, doch ihr kleiner Schmelzofen ist kalt und ihr fehlt **reines Seemessing** (z. B. ein alter Schiffsbeschlag aus einer Bucht oder von Schmiedin Gerda). Dein Drache hilft ihr beim Anheizen oder holt das reine Messing bei Gerda/an der Küste.
-       - **Variante B (Gerücht zu Schmiedin Gerda / Instrumentenbauer):** Odila schickt dich mit einer Skizze zu **Schmiedin Gerda** in Eisenbach (oder einem alten Zithermacher im Wald), der die Saiten zieht, wenn du ihm einen Gefallen tust (z. B. ein schweres Gebälk richten / ein verirrtes Fohlen bzw. Kiste aus einer Klamm holen / die Esse gleichmäßig auf Temperatur halten).
+     - **Saiten-Erklärung (entschieden 2026-12-12, Variante B):** „Einfacher Draht reißt im ersten Frost. Man muss reines Glockenmessing dünn durch ein Zieheisen ziehen.“ Odila kennt als frühere Glockengießerin das Verfahren, hat aber keinen eigenen Zugofen mehr – sie schickt dich per Gerücht zu **Schmiedin Gerda** in Eisenbach (bereits etablierte Halterin), die die Saiten ziehen kann, wenn du ihr einen kleinen Gefallen tust.
      - **Spur zum Handschuh (gleichzeitig hier!):** Während Odila in ihrer Chronik nach der Stimmung der Harfe blättert, stößt sie auf das nächste Kapitel: den **Reiterhandschuh** des letzten Drachenreiters. Sie erklärt, warum er so wichtig ist – Grauschwinge spürte durch dieses Leder jeden sanften Druck der Hand seines Reiters – und wo der Reiter bei einem Wintersturm am Nordufer des Bergsees in eine Spalte stürzte. → **Erst hier entsteht das Gerücht `handschuh`!**
      - *Wahlen:* Nach dem Handschuh fragen → · `neugierig` (Öffner): die alten Saitenmaße in Odilas Skizzenbuch vergleichen →
-  2. **Das feine Messing** (`harfe-saiten`, Bergsee oder Wald/Eisenbach, Tag 2 – je nach gewählter Variante A oder B):
-     - *In Variante A (empfohlen, direkt bei Odila mit Metallurgie-Fokus):* Hinter Odilas Hütte steht ihr alter, kleiner Zugofen. Man zieht gemeinsam das glühende Messing durch drei immer feinere Löcher des Zieheisens. **Drachen-Aufgabe:** gleichmäßige, milde Wärme halten, ohne das dünne Messing zu schmelzen (`odemKraft >= 38` oder `gelassen` öffnet eine mühelose Wahl; alternativ eine kurze **Zielschießen-/Wärme-Probe** oder geduldiges Nachheizen mit etwas Erschöpfung).
-     - *In Variante B:* Kleiner Gefallen für den Handwerker / Schmiedin Gerda, die im Gegenzug ein Bündel fein gezogener Messingsaiten mit Stimmwirbeln anfertigt.
+  2. **Das feine Messing bei Schmiedin Gerda** (`harfe-saiten`, Wald/Eisenbach, Tag 2): **Schmiedin Gerda** prüft Odilas Saitenmaße. Sie zieht gern ein Bündel feiner Messingsaiten mit Stimmwirbeln, wenn dein Drache ihr vorher bei einer fälligen Arbeit hilft (z. B. ein schweres, klemmendes Schleusenrad am Hammerbach lösen oder den Rohling an ihrer Esse gleichmäßig auf Temperatur halten: `staerke >= 46` / `odemKraft >= 38` als Öffner; sicherer Weg mit etwas Erschöpfung gelingt immer).
      - *Ergebnis:* Gegenstand `harfensaiten` („Fein gezogene Messing-Harfensaiten“).
 - **Werkbank:** `windharfeStimmen` (braucht `harfensaiten` + Esse mit Drachenodem).
-- **Neue Bilder (2):** `odila-harfe` (Odilas Steinstube oder vor ihrer Hütte: Odila betrachtet die bereifte Windharfe neben ihrer aufgeschlagenen Chronik, die schwarze Dohle auf dem Fensterbrett), `harfe-saiten` (kleiner Metallurgie-Zugofen / Drahtzieheisen mit glänzendem Messingdraht, Funken in der kühlen Bergluft).
+- **Neue Bilder (2):** `odila-harfe` (Odilas Steinstube oder vor ihrer Hütte: Odila betrachtet die bereifte Windharfe neben ihrer aufgeschlagenen Chronik, die schwarze Dohle auf dem Fensterbrett), `harfe-saiten` (Schmiedin Gerda am Drahtzieheisen in Eisenbach mit glänzendem Messingdraht und fertigem Saitenbündel).
 
 ---
 
@@ -213,7 +209,7 @@ Die bestehende Finalkette (`ruhe-des-fahlen.ts`: `gruft-abstieg` → `gruft-bege
 | Laterne | `laterne-wiebke` | Hafensteg Salzhafen, Kapitänin Wiebke begutachtet die Laterne | `ganz-rechts` |
 | Laterne | `laterne-bernstein` | Nasse Basaltfelsen bei Ebbe, goldener Bernstein im Tang, Brandung | `ganz-links` |
 | Windharfe | `odila-harfe` | Odila mit der bereiften Windharfe und aufgeschlagener Chronik | `ohne` oder `nah-rechts` |
-| Windharfe | `harfe-saiten` | Kleiner Metallurgie-Zugofen und Drahtzieheisen mit feinem Messingdraht | `ganz-rechts` |
+| Windharfe | `harfe-saiten` | Schmiedin Gerda am Drahtzieheisen in Eisenbach mit glänzendem Messingdraht | `ganz-rechts` |
 | Handschuh | `handschuh-bode` | Bienenstand mit Strohkörben am Waldrand, Imker Bode mit Raucher | `ganz-rechts` |
 | Handschuh | `handschuh-schwarm` | Hohe Linde über Waldbach, goldene Bienentraube am Ast | `ganz-links` |
 | Namensband | `namensband-kreide` | Weiße Kreideklippen über dem Meer mit heller Kreideader | `ganz-links` |
@@ -259,16 +255,11 @@ Fast die gesamte Überarbeitung lässt sich mit der bestehenden Daten-Architektu
 
 ---
 
-## 7. Offene Entscheidungen für den Auftraggeber
+## 7. Entscheidungen des Auftraggebers (2026-12-12)
 
-Vor der Umsetzung bitten wir um kurze Rückmeldung zu vier Punkten:
+Alle vier offenen Punkte sind am **2026-12-12** entschieden:
 
-1. **Messingsaiten für die Windharfe (Variante A vs. B):**
-   - *Variante A (empfohlen):* Odila zieht die Saiten selbst als frühere Glockengießerin an ihrem alten Zugofen am Bergsee (mit Hilfe deines Drachen an der Hitze).
-   - *Variante B:* Odila gibt ein Gerücht zu Schmiedin Gerda (oder einem Instrumentenbauer), für die man erst einen Gefallen erledigt.
-2. **Umfang der Materialbeschaffung je Bannstück:**
-   - Alle 6 Bannstücke mit je einer eigenen 2-Stationen-Folgekette wie oben entworfen (15–16 neue Szenenbilder), oder für 1.0 erst einmal kleiner starten (z. B. Gewölbe-Quest + Windharfe/Odila) und die übrigen 5 direkt danach?
-3. **Zeitpunkt der Umsetzung:**
-   - Noch vor 1.0 einbauen oder als erstes großes Inhalts-Update direkt nach 1.0 (mit `version-7.json` / Spielstand-Kompatibilität beachten)?
-4. **Spur zur Gruft:**
-   - Weiterhin früh betretbar nach dem ersten Gespräch mit Odila (mit Warnung, wie in C12 entschieden), oder erst, wenn mindestens ein / alle Bannstücke gelöst sind?
+1. **Messingsaiten für die Windharfe:** **Variante B** – Odila schickt einen per Gerücht zu **Schmiedin Gerda** in Eisenbach (kleiner Gefallen gegen die gezogenen Messingsaiten).
+2. **Umfang der Überarbeitung:** **Vollständig** – eigene Gewölbe-Questreihe + alle sechs Bannstücke mit je eigener 2-Stationen-Material-Folgekette (15–16 neue 3:2-Szenenbilder).
+3. **Zeitpunkt der Umsetzung:** **Noch vor 1.0** – sowohl der Sockel-Hover-Bug (`waechterhalle/sockel-*.webp`) als auch die komplette Quest-Überarbeitung kommen vor 1.0 ins Spiel.
+4. **Zugang zur Gruft des Fahlen (Finale):** **Weiterhin früh betretbar** nach dem ersten Gespräch mit Odila (mit klarer Warnung und übermächtigem Grauschwinge, wie in C12 entschieden).

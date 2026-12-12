@@ -171,6 +171,7 @@ export function feld(
   radial: number,
   uvVon: (q: number, s: number, p: Punkt, bogen: number, radius: number) => Punkt,
   alphaVon?: (q: number, s: number, i: number) => number,
+  bogenVon?: (i: number) => number,
 ): Netz {
   const netz = leeresNetz();
   const n = rand.length;
@@ -180,10 +181,13 @@ export function feld(
   for (let i = 0; i < n; i++) {
     const q = bogen[i]! / gesamt;
     const r = rand[i]!;
-    const radius = laenge(minus(r, apex));
+    const dx = r[0] - apex[0], dy = r[1] - apex[1];
+    const radius = Math.hypot(dx, dy);
+    const kr = bogenVon?.(i) ?? 0;
     for (let j = 0; j <= radial; j++) {
       const s = j / radial;
-      const p: Punkt = [apex[0] + (r[0] - apex[0]) * s, apex[1] + (r[1] - apex[1]) * s];
+      const w = kr !== 0 ? Math.sin(s * Math.PI) * kr : 0;
+      const p: Punkt = [apex[0] + dx * s + dy * w, apex[1] + dy * s - dx * w];
       const uv = uvVon(q, s, p, bogen[i]!, radius);
       ecke(netz, p, uv[0], uv[1], q, s, p, alphaVon?.(q, s, i) ?? 1);
     }

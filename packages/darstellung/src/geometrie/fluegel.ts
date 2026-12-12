@@ -13,6 +13,16 @@ import { type Punkt, lerp, mal, minus, plus, richtung, winkelVon } from './vekto
 /** Kamera leicht von oben: Anteil, mit dem die waagrechte Flügelspannweite im Bild sichtbar wird. */
 export const AUFSICHT = 0.3;
 
+/** Seitliche Biegung der Flügelfinger (Anteil der Fingerlänge, positiv nach oben/vorn). */
+export const FINGER_BOGEN = 0.045;
+
+/** Punkt auf der gebogenen Linie eines Flügelfingers bei Anteil u ∈ [0, 1] (von `von` nach `bis`). */
+export function fingerPunkt(von: Punkt, bis: Punkt, u: number, bogen = FINGER_BOGEN): Punkt {
+  const dx = bis[0] - von[0], dy = bis[1] - von[1];
+  const w = Math.sin(u * Math.PI) * bogen;
+  return [von[0] + dx * u + dy * w, von[1] + dy * u - dx * w];
+}
+
 /**
  * Lage und Größe je Flügelpaar: `zurueck` und `hautZurueck` verschieben Schulter bzw. hinteren Hautansatz als Anteil
  * der Rumpflänge nach hinten, `groesse` skaliert die Spannweite, `hebung` (Grad) senkt das Paar in offener Haltung.

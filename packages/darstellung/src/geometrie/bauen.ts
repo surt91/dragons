@@ -12,7 +12,7 @@
  */
 import type { Aussehen } from '@drachen/kern';
 import { beineBauen } from './beine.ts';
-import { type FluegelKontext, fluegelBauen } from './fluegel.ts';
+import { type FluegelKontext, fingerPunkt, fluegelBauen } from './fluegel.ts';
 import {
   type BauOptionen, type BauPose, type BeinArt, type FluegelArt, type Schlag, fluegelSchlag, glatt,
 } from './haltung.ts';
@@ -440,7 +440,7 @@ export function allePunkte(g: Geometrie): Punkt[] {
   for (const r of g.ruecken) pts.push(...r.umriss);
   if (g.spitze) pts.push(...g.spitze.umriss);
   for (const b of [...g.beine.nah, ...g.beine.fern]) pts.push(...b.umriss, ...b.krallen.flat());
-  for (const f of alleFluegel(g)) pts.push(...f.hautUmriss, ...f.felder.flatMap((x) => x.rand), ...f.daumen);
+  for (const f of alleFluegel(g)) pts.push(...f.hautUmriss, ...f.felder.flatMap((x) => x.rand), ...f.daumen, fingerPunkt(f.W, f.F[0]!, 0.5));
   pts.push(...g.kopf.umriss, ...g.kopf.wangen.flatMap((s) => s.umriss), ...g.kopf.kamm.flatMap((s) => s.umriss));
   for (const b of g.kopf.barthaare) pts.push(...b.map((c) => [c[0], c[1]] as const));
   for (const h of [g.hoerner.nah, g.hoerner.fern]) pts.push(...h.umrisse.flat());

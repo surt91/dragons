@@ -14,10 +14,10 @@
  */
 import type { Aussehen } from '@drachen/kern';
 import { AUFSICHT, alleFluegel, bauen } from '../geometrie/bauen.ts';
-import { fluegelName } from '../geometrie/fluegel.ts';
+import { fingerPunkt, fluegelName } from '../geometrie/fluegel.ts';
 import { fluegelSchlag } from '../geometrie/haltung.ts';
 import type { Roehre } from '../geometrie/kurven.ts';
-import type { Bein, Fluegel, Geometrie, Rechteck } from '../geometrie/typen.ts';
+import type { Bein, Fluegel, Geometrie, Knochen, Rechteck } from '../geometrie/typen.ts';
 import type { Punkt } from '../geometrie/vektor.ts';
 import type { KopfStueck } from '../teile/manifest.ts';
 import { type KieferLage, STUECKE, stueckeInRuhe } from '../webgl/kiefer.ts';
@@ -461,16 +461,36 @@ export function gliederfigur(a: Aussehen, optionen: GliederOptionen = {}): Glied
       fluegel.push({ fluegel: f, innen: neu(name, 'fluegel', f.fern, eb, null, f.R, klammer), hand: -1, eltern, schliessen: 1, haut: null });
       return;
     }
+    const fingerSpur = (von: Punkt, bis: Punkt, schritte = 6): Punkt[] => {
+      const aus: Punkt[] = [];
+      for (let i = 1; i < schritte; i++) aus.push(fingerPunkt(von, bis, i / schritte));
+      return aus;
+    };
+    const fingerKapseln = (kn: Knochen, rVon: number, rBis: number, schritte = 4): Form[] => {
+      const aus: Form[] = [];
+      for (let i = 0; i < schritte; i++) {
+        const u0 = i / schritte, u1 = (i + 1) / schritte;
+        aus.push(kapsel(
+          fingerPunkt(kn.von, kn.bis, u0),
+          fingerPunkt(kn.von, kn.bis, u1),
+          rVon + (rBis - rVon) * u0,
+          rVon + (rBis - rVon) * u1,
+        ));
+      }
+      return aus;
+    };
+    const feldVieleck = (rand: readonly Punkt[], aufblasen: number): Form =>
+      vieleck([f.W, ...fingerSpur(f.W, rand[0]!), ...rand, ...fingerSpur(f.W, rand[rand.length - 1]!).reverse()], aufblasen);
     const letztes = aussen[aussen.length - 1]!;
     const innenFormen: Form[] = [
-      vieleck([f.R, f.E, f.W, ...innenFeld.rand], 2.5 * st),
+      vieleck([f.R, f.E, f.W, ...fingerSpur(f.W, innenFeld.rand[0]!), ...innenFeld.rand], 2.5 * st),
       // Lasche unter der Hand: das angrenzende Feld liegt doppelt, damit beim Öffnen keine Lücke entsteht
-      vieleck([f.W, ...letztes.rand], 1 * st),
+      feldVieleck(letztes.rand, 1 * st),
       kapsel(f.R, f.E, 13 * k, 7.5 * k), kapsel(f.E, f.W, 7.5 * k, 6 * k),
     ];
     const handFormen: Form[] = [
-      ...aussen.map((fe) => vieleck([f.W, ...fe.rand], 2.2 * st)),
-      ...f.knochen.slice(2).map((kn) => kapsel(kn.von, kn.bis, kn.rVon * 2.6, kn.rBis * 2.6 + 1.5 * st)),
+      ...aussen.map((fe) => feldVieleck(fe.rand, 2.2 * st)),
+      ...f.knochen.slice(2).flatMap((kn) => fingerKapseln(kn, kn.rVon * 2.6, kn.rBis * 2.6 + 1.5 * st)),
       vieleck(f.daumen, 3 * st), kreis(f.W, 6.5 * k),
     ];
     const innen = neu(`${name}-innen`, 'fluegel', f.fern, eb, innenFormen, f.R, klammer);

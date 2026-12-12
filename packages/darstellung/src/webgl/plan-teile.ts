@@ -4,6 +4,7 @@
  */
 import type { Aussehen, Hsl } from '@drachen/kern';
 import { flach, rampe, type Rampe } from '../farbe.ts';
+import { FINGER_BOGEN, fingerPunkt } from '../geometrie/fluegel.ts';
 import { bogenlaengen, type Kontrollpunkt, roehre } from '../geometrie/kurven.ts';
 import type { Bein, Fluegel, Geometrie, Horn, Rechteck } from '../geometrie/typen.ts';
 import { type Punkt, drehe, laenge, lerp, mal, minus, normiert, plus, senkrecht, skalar, winkelVon } from '../geometrie/vektor.ts';
@@ -379,7 +380,11 @@ export function fluegelZeichnen(k: PlanTeileKontext, f: Fluegel, helligkeit: num
       const r = mm.radiusInnen + (rAussen - mm.radiusInnen) * s;
       return [mm.knoten[0] + Math.cos(w) * r, mm.knoten[1] + Math.sin(w) * r];
     };
-    neu(`${name}-haut${j}`, feld(f.W, fe.rand, 12, uvVon, alpha), {
+    const iB = fe.innen ? fe.rand.findIndex((p) => Math.hypot(p[0] - f.B[0], p[1] - f.B[1]) < 1e-4) : -1;
+    const bogenVon = fe.innen
+      ? (i: number): number => (iB > 0 && i < iB ? FINGER_BOGEN * (1 - i / iB) : 0)
+      : (): number => FINGER_BOGEN;
+    neu(`${name}-haut${j}`, feld(f.W, fe.rand, 12, uvVon, alpha, bogenVon), {
       textur: 'membran', modus: 'feld', feld: 0.7, haut: farben.membranR,
       hell: helligkeit, deckung: 0.97, kontrast: 0.85, schillern: farben.schillern * 0.6,
     });
@@ -396,13 +401,8 @@ export function fluegelZeichnen(k: PlanTeileKontext, f: Fluegel, helligkeit: num
   }
   // 3. Finger: glatter, verjüngter Knochen (bzw. geradem Knochenschaft beim Skelett), leicht gebogen
   f.knochen.slice(2).forEach((kn, j) => {
-    const d0 = minus(kn.bis, kn.von);
-    const quer = normiert([d0[1], -d0[0]]);
     const pts: Punkt[] = [];
-    for (let i = 0; i <= 12; i++) {
-      const u = i / 12;
-      pts.push(plus(lerp(kn.von, kn.bis, u), mal(quer, Math.sin(u * Math.PI) * laenge(d0) * 0.045)));
-    }
+    for (let i = 0; i <= 12; i++) pts.push(fingerPunkt(kn.von, kn.bis, i / 12));
     const l = linie(pts);
     const r = k.skelett
       ? pts.map((_, i) => kn.rVon * (2.1 - 1.7 * (i / 12)))

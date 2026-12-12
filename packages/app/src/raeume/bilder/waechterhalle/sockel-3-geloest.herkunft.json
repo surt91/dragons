@@ -1,17 +1,17 @@
 {
   "raum": "waechterhalle",
   "teil": "sockel-3-geloest",
-  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
-  "verfahren": "in-situ-diff",
-  "bbox_buehne": [
-    506.6,
-    528.2,
-    652.8,
-    712.8
-  ],
+  "verfahren": "freisteller-uebernommen",
+  "quelle": "trophaeenzimmer/bannstueck-windharfe-geloest.webp",
   "groesse": [
-    219,
-    277
+    326,
+    500
   ],
-  "geliefert": "2026-12-01"
+  "geliefert": "2026-12-12",
+  "bbox_buehne": [
+    508.1,
+    536.0,
+    617.6,
+    704.0
+  ]
 }

@@ -1,17 +1,17 @@
 {
   "raum": "waechterhalle",
   "teil": "sockel-2-gebunden",
-  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
-  "verfahren": "in-situ-diff",
-  "bbox_buehne": [
-    276.5,
-    527.5,
-    401.5,
-    713.5
-  ],
+  "verfahren": "freisteller-uebernommen",
+  "quelle": "trophaeenzimmer/bannstueck-laterne-gebunden.webp",
   "groesse": [
-    188,
-    279
+    282,
+    500
   ],
-  "geliefert": "2026-12-01"
+  "geliefert": "2026-12-12",
+  "bbox_buehne": [
+    291.5,
+    539.0,
+    384.6,
+    704.0
+  ]
 }

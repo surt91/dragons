@@ -1,17 +1,17 @@
 {
   "raum": "waechterhalle",
   "teil": "sockel-2-geloest",
-  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
-  "verfahren": "in-situ-diff",
-  "bbox_buehne": [
-    284.0,
-    536.0,
-    409.0,
-    713.5
-  ],
+  "verfahren": "freisteller-uebernommen",
+  "quelle": "trophaeenzimmer/bannstueck-laterne-geloest.webp",
   "groesse": [
-    188,
-    266
+    277,
+    500
   ],
-  "geliefert": "2026-12-01"
+  "geliefert": "2026-12-12",
+  "bbox_buehne": [
+    292.1,
+    539.0,
+    383.5,
+    704.0
+  ]
 }

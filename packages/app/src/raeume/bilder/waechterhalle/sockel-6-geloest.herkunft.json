@@ -1,17 +1,17 @@
 {
   "raum": "waechterhalle",
   "teil": "sockel-6-geloest",
-  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
-  "verfahren": "in-situ-diff",
-  "bbox_buehne": [
-    1164.5,
-    586.0,
-    1300.5,
-    713.5
-  ],
+  "verfahren": "freisteller-uebernommen",
+  "quelle": "trophaeenzimmer/bannstueck-steinei-geloest.webp",
   "groesse": [
-    204,
-    191
+    343,
+    500
   ],
-  "geliefert": "2026-12-01"
+  "geliefert": "2026-12-12",
+  "bbox_buehne": [
+    1188.1,
+    566.0,
+    1282.8,
+    704.0
+  ]
 }

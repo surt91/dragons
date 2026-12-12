@@ -9207,261 +9207,261 @@
   "waechterhalle/sockel-1-gebunden": {
     "datei": "waechterhalle/sockel-1-gebunden.webp",
     "art": "sprite",
-    "breite": 230,
-    "hoehe": 277,
+    "breite": 359,
+    "hoehe": 500,
     "fuss": [
-      0.4927,
-      0.9819
+      0.493,
+      1.0
     ],
     "stand": [
-      0.0174,
-      0.9826
+      0.0,
+      1.0
     ],
     "schwerpunkt": [
-      0.5155,
-      0.5967
+      0.4993,
+      0.558
     ],
-    "quelle": "Qwen-Image 2.1 in-situ: waechterhalle/sockel-1-gebunden",
+    "quelle": "Nano Banana Freisteller (aus trophaeenzimmer/bannstueck-glocke-gebunden): waechterhalle/sockel-1-gebunden",
     "vorladen": "bedarf"
   },
   "waechterhalle/sockel-1-geloest": {
     "datei": "waechterhalle/sockel-1-geloest.webp",
     "art": "sprite",
-    "breite": 235,
-    "hoehe": 236,
+    "breite": 368,
+    "hoehe": 500,
     "fuss": [
-      0.393,
-      0.9703
+      0.5,
+      1.0
     ],
     "stand": [
-      0.0255,
-      0.9447
+      0.2663,
+      0.7418
     ],
     "schwerpunkt": [
-      0.5295,
-      0.5523
+      0.5003,
+      0.5144
     ],
-    "quelle": "Qwen-Image 2.1 in-situ: waechterhalle/sockel-1-geloest",
+    "quelle": "Nano Banana Freisteller (aus trophaeenzimmer/bannstueck-glocke-geloest): waechterhalle/sockel-1-geloest",
     "vorladen": "bedarf"
   },
   "waechterhalle/sockel-2-gebunden": {
     "datei": "waechterhalle/sockel-2-gebunden.webp",
     "art": "sprite",
-    "breite": 188,
-    "hoehe": 279,
+    "breite": 282,
+    "hoehe": 500,
     "fuss": [
-      0.4202,
-      0.9785
+      0.5,
+      1.0
     ],
     "stand": [
-      0.0585,
-      0.9362
+      0.1277,
+      0.8901
     ],
     "schwerpunkt": [
-      0.5357,
-      0.5889
+      0.4956,
+      0.5501
     ],
-    "quelle": "Qwen-Image 2.1 in-situ: waechterhalle/sockel-2-gebunden",
+    "quelle": "Nano Banana Freisteller (aus trophaeenzimmer/bannstueck-laterne-gebunden): waechterhalle/sockel-2-gebunden",
     "vorladen": "bedarf"
   },
   "waechterhalle/sockel-2-geloest": {
     "datei": "waechterhalle/sockel-2-geloest.webp",
     "art": "sprite",
-    "breite": 188,
-    "hoehe": 266,
+    "breite": 277,
+    "hoehe": 500,
     "fuss": [
-      0.4415,
-      0.9774
+      0.5018,
+      1.0
     ],
     "stand": [
-      0.0479,
-      0.9415
+      0.1227,
+      0.8989
     ],
     "schwerpunkt": [
-      0.4577,
-      0.5945
+      0.4977,
+      0.5495
     ],
-    "quelle": "Qwen-Image 2.1 in-situ: waechterhalle/sockel-2-geloest",
+    "quelle": "Nano Banana Freisteller (aus trophaeenzimmer/bannstueck-laterne-geloest): waechterhalle/sockel-2-geloest",
     "vorladen": "bedarf"
   },
   "waechterhalle/sockel-3-gebunden": {
     "datei": "waechterhalle/sockel-3-gebunden.webp",
     "art": "sprite",
-    "breite": 280,
-    "hoehe": 250,
+    "breite": 319,
+    "hoehe": 500,
     "fuss": [
-      0.4252,
-      0.968
+      0.4702,
+      1.0
     ],
     "stand": [
-      0.2714,
-      0.7321
+      0.2038,
+      0.7273
     ],
     "schwerpunkt": [
-      0.4909,
-      0.4876
+      0.4738,
+      0.5011
     ],
-    "quelle": "Qwen-Image 2.1 in-situ: waechterhalle/sockel-3-gebunden",
+    "quelle": "Nano Banana Freisteller (aus trophaeenzimmer/bannstueck-windharfe-gebunden): waechterhalle/sockel-3-gebunden",
     "vorladen": "bedarf"
   },
   "waechterhalle/sockel-3-geloest": {
     "datei": "waechterhalle/sockel-3-geloest.webp",
     "art": "sprite",
-    "breite": 219,
-    "hoehe": 277,
+    "breite": 326,
+    "hoehe": 500,
     "fuss": [
-      0.4722,
-      0.9819
+      0.4739,
+      1.0
     ],
     "stand": [
-      0.1507,
-      0.8174
+      0.1994,
+      0.7301
     ],
     "schwerpunkt": [
-      0.4312,
-      0.5076
+      0.4746,
+      0.503
     ],
-    "quelle": "Qwen-Image 2.1 in-situ: waechterhalle/sockel-3-geloest",
+    "quelle": "Nano Banana Freisteller (aus trophaeenzimmer/bannstueck-windharfe-geloest): waechterhalle/sockel-3-geloest",
     "vorladen": "bedarf"
   },
   "waechterhalle/sockel-4-gebunden": {
     "datei": "waechterhalle/sockel-4-gebunden.webp",
     "art": "sprite",
-    "breite": 194,
-    "hoehe": 214,
+    "breite": 266,
+    "hoehe": 500,
     "fuss": [
-      0.3376,
-      0.9673
+      0.4586,
+      1.0
     ],
     "stand": [
-      0.0515,
-      0.6649
+      0.0,
+      0.9211
     ],
     "schwerpunkt": [
-      0.3885,
-      0.5242
+      0.4845,
+      0.5259
     ],
-    "quelle": "Qwen-Image 2.1 in-situ: waechterhalle/sockel-4-gebunden",
+    "quelle": "Nano Banana Freisteller (aus trophaeenzimmer/bannstueck-handschuh-gebunden): waechterhalle/sockel-4-gebunden",
     "vorladen": "bedarf"
   },
   "waechterhalle/sockel-4-geloest": {
     "datei": "waechterhalle/sockel-4-geloest.webp",
     "art": "sprite",
-    "breite": 171,
-    "hoehe": 238,
+    "breite": 266,
+    "hoehe": 500,
     "fuss": [
-      0.5088,
-      0.9748
+      0.4568,
+      1.0
     ],
     "stand": [
-      0.0819,
-      0.9474
+      0.0,
+      0.9211
     ],
     "schwerpunkt": [
-      0.5278,
-      0.5296
+      0.4842,
+      0.5257
     ],
-    "quelle": "Qwen-Image 2.1 in-situ: waechterhalle/sockel-4-geloest",
+    "quelle": "Nano Banana Freisteller (aus trophaeenzimmer/bannstueck-handschuh-geloest): waechterhalle/sockel-4-geloest",
     "vorladen": "bedarf"
   },
   "waechterhalle/sockel-5-gebunden": {
     "datei": "waechterhalle/sockel-5-gebunden.webp",
     "art": "sprite",
-    "breite": 170,
-    "hoehe": 98,
+    "breite": 600,
+    "hoehe": 300,
     "fuss": [
-      0.4735,
-      0.8776
+      0.5779,
+      1.0
     ],
     "stand": [
-      0.1118,
-      0.8824
+      0.16,
+      0.9
     ],
     "schwerpunkt": [
-      0.5031,
-      0.5016
+      0.5062,
+      0.498
     ],
-    "quelle": "Qwen-Image 2.1 in-situ: waechterhalle/sockel-5-gebunden",
+    "quelle": "Nano Banana Freisteller (aus trophaeenzimmer/bannstueck-namensband-gebunden): waechterhalle/sockel-5-gebunden",
     "vorladen": "bedarf"
   },
   "waechterhalle/sockel-5-geloest": {
     "datei": "waechterhalle/sockel-5-geloest.webp",
     "art": "sprite",
-    "breite": 178,
-    "hoehe": 98,
+    "breite": 600,
+    "hoehe": 300,
     "fuss": [
-      0.4747,
-      0.8571
+      0.5849,
+      1.0
     ],
     "stand": [
-      0.1011,
-      0.8427
+      0.16,
+      0.9
     ],
     "schwerpunkt": [
-      0.4997,
-      0.4835
+      0.5058,
+      0.497
     ],
-    "quelle": "Qwen-Image 2.1 in-situ: waechterhalle/sockel-5-geloest",
+    "quelle": "Nano Banana Freisteller (aus trophaeenzimmer/bannstueck-namensband-geloest): waechterhalle/sockel-5-geloest",
     "vorladen": "bedarf"
   },
   "waechterhalle/sockel-6-gebunden": {
     "datei": "waechterhalle/sockel-6-gebunden.webp",
     "art": "sprite",
-    "breite": 174,
-    "hoehe": 219,
+    "breite": 341,
+    "hoehe": 500,
     "fuss": [
-      0.5057,
-      0.9726
+      0.5059,
+      1.0
     ],
     "stand": [
-      0.092,
-      0.9138
+      0.0997,
+      0.9003
     ],
     "schwerpunkt": [
-      0.5383,
-      0.548
+      0.4999,
+      0.5353
     ],
-    "quelle": "Qwen-Image 2.1 in-situ: waechterhalle/sockel-6-gebunden",
+    "quelle": "Nano Banana Freisteller (aus trophaeenzimmer/bannstueck-steinei-gebunden): waechterhalle/sockel-6-gebunden",
     "vorladen": "bedarf"
   },
   "waechterhalle/sockel-6-geloest": {
     "datei": "waechterhalle/sockel-6-geloest.webp",
     "art": "sprite",
-    "breite": 204,
-    "hoehe": 191,
+    "breite": 343,
+    "hoehe": 500,
     "fuss": [
-      0.558,
-      0.9686
+      0.5058,
+      1.0
     ],
     "stand": [
-      0.0245,
-      0.9608
+      0.0991,
+      0.9009
     ],
     "schwerpunkt": [
-      0.5206,
-      0.5682
+      0.4998,
+      0.5352
     ],
-    "quelle": "Qwen-Image 2.1 in-situ: waechterhalle/sockel-6-geloest",
+    "quelle": "Nano Banana Freisteller (aus trophaeenzimmer/bannstueck-steinei-geloest): waechterhalle/sockel-6-geloest",
     "vorladen": "bedarf"
   },
   "waechterhalle/sockel-7-geloest": {
     "datei": "waechterhalle/sockel-7-geloest.webp",
     "art": "sprite",
-    "breite": 182,
-    "hoehe": 154,
+    "breite": 444,
+    "hoehe": 500,
     "fuss": [
-      0.4769,
-      0.961
+      0.4929,
+      1.0
     ],
     "stand": [
-      0.0769,
-      0.7582
+      0.0495,
+      0.9234
     ],
     "schwerpunkt": [
-      0.463,
-      0.509
+      0.4973,
+      0.4852
     ],
-    "quelle": "Qwen-Image 2.1 in-situ: waechterhalle/sockel-7-geloest",
+    "quelle": "Nano Banana Freisteller (aus trophaeenzimmer/bannstueck-holzkugel-geloest): waechterhalle/sockel-7-geloest",
     "vorladen": "bedarf"
   }
 }

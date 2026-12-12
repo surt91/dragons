@@ -51,7 +51,6 @@ function aufbauenWaechterhalle(k: RaumKontext, v: Variante): Szene {
           x: lage.x,
           y: lage.y,
           h: lage.h,
-          schatten: false,
           schattenEbene: false,
           hotspot: {
             text: `${stueckText(st)} – ansehen`,

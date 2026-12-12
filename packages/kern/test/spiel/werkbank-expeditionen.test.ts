@@ -132,7 +132,7 @@ describe('Werkbank', () => {
 
 describe('Gegenstände und Gefertigtes sind Schlüssel, nie Leistungsboni', () => {
   it('Rezepte und Expeditionen haben nur Felder, die nichts an Werten ändern; jedes Ergebnis öffnet etwas', () => {
-    const rezeptFelder = new Set(['name', 'text', 'fertigText', 'zutaten', 'gold', 'wochen', 'esse', 'ergebnis']);
+    const rezeptFelder = new Set(['name', 'text', 'fertigText', 'zutaten', 'gold', 'wochen', 'esse', 'ergebnis', 'nachStation']);
     for (const id of REZEPT_IDS) for (const k of Object.keys(REZEPTE[id])) expect(rezeptFelder, `${id}.${k}`).toContain(k);
     const erfolgFelder = new Set(['text', 'bindung', 'gegenstaende', 'geruecht', 'besonderesFundstueck', 'wildfang']);
     for (const id of EXPEDITION_IDS) for (const k of Object.keys(EXPEDITIONEN[id].erfolg)) expect(erfolgFelder, `${id}.${k}`).toContain(k);

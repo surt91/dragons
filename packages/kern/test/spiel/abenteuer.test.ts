@@ -338,7 +338,8 @@ describe('Erreichbarkeit: keine Sackgasse, keine unerfüllbare Voraussetzung, ke
       while (offen.length > 0) {
         const a = offen.pop()!;
         const k = schluessel(a);
-        const nach = folgen(a, szenen);
+        // Fremde Gerüchte, die eine Schlussstation für andere Ketten ausgibt (z. B. `handschuh`, `windharfe`), berühren diese Schatzsuche nicht.
+        const nach = folgen(a, szenen).map((x) => normiert({ ...x, geruechte: x.geruechte.filter((g) => eigene.has(g)) }));
         kanten.set(k, nach.map(schluessel));
         for (const b of nach) {
           if (staende.has(schluessel(b))) continue;
@@ -364,32 +365,19 @@ describe('Erreichbarkeit: keine Sackgasse, keine unerfüllbare Voraussetzung, ke
     for (const id of ABENTEUER_IDS) {
       const def = abenteuerDef(id);
       const ketten = kettenSzenen({ art: 'abenteuer', id });
-      // Transitiv alle Szenen einsammeln, die das Gerücht (oder dessen Vorläufer-Szenen/Gerüchte) liefern.
-      const einbezogen = new Set<string>(ketten.map((s) => s.id));
-      const noetigeGeruechte = new Set<string>([def.geruecht]);
-      let erweitert = true;
-      while (erweitert) {
-        erweitert = false;
-        for (const sz of AUSFLUG_SZENEN) {
-          if (einbezogen.has(sz.id)) {
-            for (const v of sz.voraussetzungen ?? []) {
-              if (v.art === 'abgeschlossen' && !einbezogen.has(v.szene)) {
-                einbezogen.add(v.szene);
-                erweitert = true;
-              } else if (v.art === 'geruecht' && !noetigeGeruechte.has(v.geruecht)) {
-                noetigeGeruechte.add(v.geruecht);
-                erweitert = true;
-              }
-            }
-          } else if ((sz.erzaehlt !== undefined && noetigeGeruechte.has(sz.erzaehlt))
-            || sz.wahl.some((w) => w.ergebnis.geruecht && noetigeGeruechte.has(w.ergebnis.geruecht))) {
-            einbezogen.add(sz.id);
-            erweitert = true;
-          }
-        }
-      }
-      const szenen = AUSFLUG_SZENEN.filter((x) => einbezogen.has(x.id));
-      const start = normiert({ erlebt: {}, geruechte: [], gegenstaende: [] });
+      const eigeneIds = new Set(ketten.map((s) => s.id));
+      // Externe Einstiegsbedingungen (Gerücht & fremde `nachStationen`) sind durch Test 1 vom Spielbeginn aus erreichbar;
+      // hier wird die interne Sackgassenfreiheit jeder Kette (inkl. misslungener Proben & ungeordneter Gruppen) geprüft.
+      const externeStationen = ketten.flatMap((s) => (s.voraussetzungen ?? [])
+        .filter((v): v is Extract<typeof v, { art: 'abgeschlossen' }> => v.art === 'abgeschlossen' && !eigeneIds.has(v.szene))
+        .map((v) => v.szene));
+      const noetigeGegenstaende = new Set<string>(ketten.flatMap((s) => [
+        ...(s.voraussetzungen ?? []), ...s.wahl.flatMap((w) => w.voraussetzungen ?? []),
+      ].filter((v): v is Extract<typeof v, { art: 'gegenstand' }> => v.art === 'gegenstand').map((v) => v.gegenstand)));
+      const erlebtStart = Object.fromEntries(externeStationen.map((szId) => [
+        szId, { anzahl: 1, ersteWoche: 0, ersterDrache: 'D', gewaehlt: [], abgeschlossen: 0 },
+      ]));
+      const start = normiert({ erlebt: erlebtStart, geruechte: [def.geruecht], gegenstaende: [] });
       const ziel = def.stationen.at(-1)!.id;
       const kanten = new Map<string, string[]>();
       const staende = new Map<string, Ausflugsstand>([[schluessel(start), start]]);
@@ -397,7 +385,11 @@ describe('Erreichbarkeit: keine Sackgasse, keine unerfüllbare Voraussetzung, ke
       while (offen.length > 0) {
         const a = offen.pop()!;
         const k = schluessel(a);
-        const nach = folgen(a, szenen);
+        const nach = folgen(a, ketten).map((x) => normiert({
+          ...x,
+          geruechte: x.geruechte.filter((g) => g === def.geruecht),
+          gegenstaende: x.gegenstaende.filter((g) => noetigeGegenstaende.has(g)),
+        }));
         kanten.set(k, nach.map(schluessel));
         for (const b of nach) {
           if (staende.has(schluessel(b))) continue;

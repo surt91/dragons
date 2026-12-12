@@ -3,7 +3,7 @@ import {
   ABENTEUER, BESONDERE_FUNDSTUECKE, GRAUSCHWINGE_ART_MASS, GRAUSCHWINGE_STAERKE, KAMPF_PUNKTE, LOESBARE_BANNSTUECKE,
   SPIEL_ARTEN, type FundstueckDef, type SpielArt, type Spielstand, ausflugsProbe, beendeWoche,
   besitztFundstueck, fertige, geheGeruechtNach, geloesteBannstuecke, grauschwingeStaerke, grauschwingeZurRuhe,
-  kampf, laufenderAusflug, neuesSpiel, pruefeGeruechtNachgehen, trophaeenzimmer, waechterhalleOffen, waehleImAusflug,
+  kampf, laufenderAusflug, neuesSpiel, pruefeFertigen, pruefeGeruechtNachgehen, trophaeenzimmer, waechterhalleOffen, waehleImAusflug, werkbank,
   AUSFLUG_SZENEN, erinnerungen, szenenBild, szenenText,
 } from '../../src/index.ts';
 import { fuegeTierHinzu, reich } from './hilfen.ts';
@@ -32,6 +32,7 @@ function mitAllenBannstueckenUndWerkbank(seed = 21, art: SpielArt = 'glutdrache'
         gegenstaende: ['glockenbronze', 'bernsteinoel', 'harfensaiten', 'sattelfett', 'polierkreide', 'glutasche'],
         erlebt: {
           ...s.ausfluege.erlebt,
+          'odila-stube': { anzahl: 1, ersteWoche: 1, ersterDrache: dracheId, gewaehlt: [0], abgeschlossen: 1 },
           'gewoelbe-halle': { anzahl: 1, ersteWoche: 1, ersterDrache: dracheId, gewaehlt: [0], abgeschlossen: 1 },
         },
       },
@@ -306,6 +307,33 @@ describe('Skelettdrachen-Quest (Grauschwinge, ADR 0032, C4 & C12)', () => {
       expect(siege0, `${art} bei 0 Bannstücken`).toBeLessThanOrEqual(1);
       expect(siege6, `${art} bei 6 Bannstücken`).toBeGreaterThanOrEqual(5);
     }
+  });
+
+  it('R3: Bannstück-Rezepte & Materialketten erst ab odila-stube, odila-name erst nach poliertem Namensband, Aufbruchs-Brief beim 6. Stück', () => {
+    const { stand: basis, dracheId } = mitAllenBannstueckenUndWerkbank(77);
+    const vorOdila: Spielstand = { ...basis, ausfluege: { ...basis.ausfluege, erlebt: {} } };
+    expect(werkbank(vorOdila).rezepte.some((r) => r.id === 'laterneEntzuenden')).toBe(false);
+    expect(pruefeFertigen(vorOdila, 'laterneEntzuenden', dracheId)).not.toBeNull();
+
+    // Nach `odila-stube`: Rezepte sichtbar; `odila-name` bleibt gesperrt, bis `namensbandPolieren` gefertigt ist.
+    const erledigt = { anzahl: 1, ersteWoche: 1, ersterDrache: dracheId, gewaehlt: [0], abgeschlossen: 1 };
+    const vorPolieren: Spielstand = {
+      ...basis,
+      ausfluege: {
+        ...basis.ausfluege,
+        geruechte: ['kreideklippe'],
+        erlebt: { ...basis.ausfluege.erlebt, 'namensband-kreide': erledigt },
+      },
+    };
+    expect(pruefeGeruechtNachgehen(vorPolieren, dracheId, 'kreideklippe', 'bergsee')).toContain('Werkbank lösen');
+    const nachPolieren = fertige(vorPolieren, 'namensbandPolieren', dracheId).stand;
+    expect(pruefeGeruechtNachgehen(nachPolieren, dracheId, 'kreideklippe', 'bergsee')).toBeNull();
+
+    // Beim Lösen des 6. Bannstücks schickt Odila ihren kurzen Aufbruchs-Brief zur Gruft.
+    const nach5 = loeseBannstuecke(basis, dracheId, 5);
+    expect(nach5.post.some((b) => b.betreff === 'Alle sechs Bannstücke sind gelöst')).toBe(false);
+    const nach6 = loeseBannstuecke(basis, dracheId, 6);
+    expect(nach6.post.some((b) => b.absender === 'Odila vom Bergsee' && b.betreff === 'Alle sechs Bannstücke sind gelöst')).toBe(true);
   });
 
   it('enthält alle vier neuen Abenteuer E–H mit gültiger Kettenstruktur (inkl. Schlussstation & Epilog)', () => {

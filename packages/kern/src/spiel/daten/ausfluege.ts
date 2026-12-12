@@ -139,6 +139,7 @@ export type AusflugVoraussetzung =
   | { readonly art: 'gegenstand'; readonly gegenstand: GegenstandId }
   | { readonly art: 'jahreszeit'; readonly jahreszeit: Jahreszeit }
   | { readonly art: 'bannstuecke'; readonly mindestens: number }
+  | { readonly art: 'bannstueckGeloest'; readonly fundstueck: FundstueckId }
   | { readonly art: 'nicht'; readonly voraussetzung: AusflugVoraussetzung };
 
 /**
@@ -414,7 +415,7 @@ export const ALLTAGSSZENEN: readonly AusflugSzeneDef[] = [
       },
       {
         text: 'Den Reif prüfen',
-        ergebnis: { text: 'Der Reif ist trocken wie Staub und schmilzt an deiner Hand nicht. {name} schnaubt leise und tritt zurück.', stimmung: 1, bindung: 1 },
+        ergebnis: { text: 'Der Reif ist trocken wie Staub und schmilzt an deiner Hand nicht. Weiter drin im stillen Kreis steht eine uralte Eiche, zwischen deren Wurzeln etwas aus angelaufenem Messing schimmert.', stimmung: 1, bindung: 1, geruecht: 'namensband' },
       },
     ],
   }),

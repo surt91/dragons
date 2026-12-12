@@ -12,7 +12,7 @@ const NICHT_ALLE_BANNSTUECKE: AusflugVoraussetzung = { art: 'nicht', voraussetzu
 const BRIEF_ODILA_ABSCHIED = {
   absender: 'Odila vom Bergsee',
   betreff: 'Über den Ruinen singen wieder die Vögel',
-  text: 'Heute Morgen saß meine Dohle auf dem alten Glockenstuhl der Burg – und zum ersten Mal seit Menschengedenken sangen dort wieder Amseln.\n\nDu und dein Drache habt getan, was keine Waffe je vermocht hätte: Ihr habt Grauschwinge den Frieden wiedergegeben. Die Geschichte der Drachenreiter ist nun zu Ende erzählt. Hüte sie gut in deiner Halle.\n\nIn tiefer Dankbarkeit\nOdila vom Bergsee',
+  text: 'Heute Morgen saß meine Dohle auf dem alten Glockenstuhl der Burg – und zum ersten Mal seit Menschengedenken sangen dort wieder Amseln.\n\nDu und dein Drache habt getan, was keine Waffe je vermocht hätte: Ihr habt dem alten Wächter den Frieden wiedergegeben. Die Geschichte der Drachenreiter ist nun zu Ende erzählt. Hüte sie gut in deiner Halle.\n\nIn tiefer Dankbarkeit\nOdila vom Bergsee',
 } as const;
 
 // Finale (ADR 0032; C12, Auftraggeber 2026-12-04): Grauschwinge lässt sich vor allen Bannstücken stellen. Die Szene
@@ -66,30 +66,30 @@ export const ruheDesFahlen = {
     {
       id: 'gruft-begegnung',
       ziel: 'ruinen',
-      titel: 'Grauschwinge, der Fahle',
+      titel: 'Der Fahle in der Gruft',
       text: 'In der weiten Steinhalle erhebt sich Grauschwinge, der uralte Skelettdrache. Seine Knochen schimmern wie Mondlicht, doch der Frost auf ihnen ist brüchig geworden. Er bewacht seinen Hort nicht aus Hass, sondern weil er den Abschied vergessen hat – nur ein würdiger Drache kann ihn lösen.',
       textJe: [
         {
           wenn: [NICHT_ALLE_BANNSTUECKE, { art: 'bannstuecke', mindestens: LOESBARE_BANNSTUECKE - 1 }],
-          text: 'In der weiten Steinhalle erhebt sich Grauschwinge, der uralte Skelettdrache. Frost knistert auf seinen Knochen, und in seinen leeren Augenhöhlen glimmt ein kaltes Licht. Ein letztes Bannstück hält ihn noch wach. {name} spürt, wie gewaltig er ist, und weicht keinen Schritt von deiner Seite.',
+          text: 'In der weiten Steinhalle erhebt sich der Fahle, der uralte Skelettdrache. Frost knistert auf seinen Knochen, und in seinen leeren Augenhöhlen glimmt ein kaltes Licht. Ein letztes Bannstück hält ihn noch wach. {name} spürt, wie gewaltig er ist, und weicht keinen Schritt von deiner Seite.',
         },
         {
           wenn: [NICHT_ALLE_BANNSTUECKE],
-          text: 'In der weiten Steinhalle erhebt sich Grauschwinge. Frost wächst in dicken Krusten auf seinen Knochen, die Luft klirrt, und jeder Schritt hallt wie in einer Glocke. Seine Bannstücke halten ihn wach und stark. {name} zittert: Das ist kein Kampf, den man heute gewinnt.',
+          text: 'In der weiten Steinhalle erhebt sich der Fahle. Frost wächst in dicken Krusten auf seinen Knochen, die Luft klirrt, und jeder Schritt hallt wie in einer Glocke. Seine Bannstücke halten ihn wach und stark. {name} zittert: Das ist kein Kampf, den man heute gewinnt.',
         },
       ],
       amSelbenTag: true,
       passtZu: { wesen: ['mutig', 'gelassen', 'ehrgeizig'] },
       wahl: [
         {
-          text: 'Grauschwinge im Kampf entgegentreten',
+          text: 'Dem Fahlen im Kampf entgegentreten',
           probe: { art: 'disziplin', kulisse: 'gruft' },
           ergebnis: {
-            text: 'Nach dem letzten Gang hält Grauschwinge inne. Das Eis fällt als Staub von seinen Schwingen, und er neigt den Kopf vor {name}.',
+            text: 'Nach dem letzten Gang hält der Fahle inne. Das Eis fällt als Staub von seinen Schwingen, und er neigt den Kopf vor {name}.',
             bindung: 5, stimmung: 3, erfahrung: { disziplin: 'kampf', wert: 3 }, beiname: 'waechterfreund', schliesstAb: true,
           },
           misslungen: {
-            text: 'Die eisige Wucht des Fahlen ist zu gewaltig. Grauschwinge drängt {name} ohne Groll zur Treppe zurück, und ihr entkommt ins Tageslicht.',
+            text: 'Die eisige Wucht des Fahlen ist zu gewaltig. Der alte Wächter drängt {name} ohne Groll zur Treppe zurück, und ihr entkommt ins Tageslicht.',
             bindung: 1,
             erschoepfung: 0.08,
           },
@@ -97,7 +97,7 @@ export const ruheDesFahlen = {
         {
           text: 'Zur Treppe fliehen',
           ergebnis: {
-            text: 'Ihr weicht Stufe um Stufe zurück, bis das Tageslicht euch wieder hat. Grauschwinge folgt euch nicht, doch seine Kälte hängt {name} noch lange in den Schuppen.',
+            text: 'Ihr weicht Stufe um Stufe zurück, bis das Tageslicht euch wieder hat. Der Fahle folgt euch nicht, doch seine Kälte hängt {name} noch lange in den Schuppen.',
             bindung: 1, erschoepfung: 0.03,
           },
         },
@@ -125,13 +125,19 @@ export const ruheDesFahlen = {
       ziel: 'ruinen',
       titel: 'Der Wächter findet Ruhe',
       text: 'Grauschwinge sinkt langsam auf den Steinboden. Zum ersten Mal ist es in der Gruft nicht kalt. Vor {name} rollt eine alte, abgegriffene Holzkugel über die Fliesen.',
+      textJe: [
+        {
+          wenn: [NICHT_ALLE_BANNSTUECKE],
+          text: 'Der Fahle sinkt langsam auf den Steinboden. Zum ersten Mal ist es in der Gruft nicht kalt. Vor {name} rollt eine alte, abgegriffene Holzkugel über die Fliesen.',
+        },
+      ],
       amSelbenTag: true,
       passtZu: { wesen: ['gelassen', 'neugierig'] },
       wahl: [
         {
           text: 'Die Holzkugel aufheben',
           ergebnis: {
-            text: 'Du hebst die Kugel auf. Sie ist warm, als hätte eben noch jemand mit ihr gespielt. Grauschwinge schließt die Augen und legt friedlich den Kopf ab.',
+            text: 'Du hebst die Kugel auf. Sie ist warm, als hätte eben noch jemand mit ihr gespielt. Der alte Wächter schließt die Augen und legt friedlich den Kopf ab.',
             bindung: 2, besonderesFundstueck: 'bannstueckHolzkugel', schliesstAb: true,
           },
         },
@@ -152,7 +158,7 @@ export const ruheDesFahlen = {
       textJe: [
         {
           wenn: [NICHT_ALLE_BANNSTUECKE],
-          text: 'Am Abend steigt ihr in das alte Gewölbe hinter dem Trophäenzimmer hinab. Odila ist mit ihrer Dohle vom Bergsee gekommen. Auf dem Podest ruht Grauschwinges bleiches Gebein, als hätte es den Weg allein gefunden. Noch trägt nicht jeder der sieben Sockel ein gelöstes Stück.',
+          text: 'Am Abend steigt ihr in das alte Gewölbe hinter dem Trophäenzimmer hinab. Odila ist mit ihrer Dohle vom Bergsee gekommen. Auf dem Podest ruht das bleiche Gebein des Fahlen, als hätte es den Weg allein gefunden. Noch trägt nicht jeder der sieben Sockel ein gelöstes Stück.',
         },
       ],
       amSelbenTag: true,
@@ -177,7 +183,7 @@ export const ruheDesFahlen = {
         {
           text: 'Odila zuhören',
           ergebnis: {
-            text: 'Odila erzählt vom Tag, an dem Grauschwinge seinen Reiter verlor. „Nun hat er den Abschied gefunden“, sagt sie und streicht {name} über die Stirn. Dann steigt sie mit ihrer Dohle die Stufen hinauf.',
+            text: 'Odila erzählt vom Tag, an dem der alte Wächter seinen Reiter verlor. „Nun hat er den Abschied gefunden“, sagt sie und streicht {name} über die Stirn. Dann steigt sie mit ihrer Dohle die Stufen hinauf.',
             bindung: 3, stimmung: 1, brief: BRIEF_ODILA_ABSCHIED, schliesstAb: true,
           },
         },

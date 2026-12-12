@@ -103,7 +103,7 @@ export const vergessenesGewoelbe = {
         {
           text: 'Still an den Sockeln entlanggehen',
           ergebnis: {
-            text: 'Schritt für Schritt gehst du mit {name} an den sieben Sockeln vorbei. Die Halle des Wächters wartet nun hinter dem Tor im Trophäenzimmer auf Grauschwinges Bannstücke.',
+            text: 'Schritt für Schritt gehst du mit {name} an den sieben Sockeln vorbei. Die Halle des Wächters wartet nun hinter dem Tor im Trophäenzimmer auf die Bannstücke des Fahlen.',
             bindung: 3, stimmung: 1, brief: BRIEF_ODILA_GEWOELBE, schliesstAb: true,
           },
         },

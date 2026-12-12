@@ -107,23 +107,23 @@ export const netzdieb = {
         {
           text: 'Die Netze abnehmen',
           ergebnis: {
-            text: 'Du knotest die Netze vorsichtig von den Glasschwimmern los und lässt ihm die Kugeln. Die Fischer zahlen Finderlohn, doch der Kleine faucht euch traurig hinterher.',
-            gold: 20, bindung: 1, schliesstAb: true,
+            text: 'Du knotest die Netze von den Glasschwimmern los und lässt ihm die Kugeln. Die Fischer zahlen Finderlohn und deuten hinüber zum alten Leuchtturm auf der Landzunge, wo nachts ein kaltes Licht brennt.',
+            gold: 20, bindung: 1, geruecht: 'laterne', schliesstAb: true,
           },
         },
         {
           text: 'Einen Tausch anbieten',
           ergebnis: {
-            text: 'Für deine blanke Gürtelschnalle schiebt der Kleine drei Netze herüber. Von nun an hängen die Fischer ihm jede Woche eine alte Kugel an den Steg.',
-            bindung: 2.5, stimmung: 2, fundstueck: 'glaskugel', schliesstAb: true,
+            text: 'Für deine Gürtelschnalle schiebt der Kleine drei Netze herüber. Die Fischer hängen ihm nun jede Woche eine Kugel an den Steg und erzählen vom kalten Licht im alten Leuchtturm.',
+            bindung: 2.5, stimmung: 2, fundstueck: 'glaskugel', geruecht: 'laterne', schliesstAb: true,
           },
         },
         {
           text: '{name} spielen lassen',
           oeffnetDurch: { art: 'wesen', zug: 'neugierig' },
           ergebnis: {
-            text: '{name} stupst eine Kugel ins Becken, der Kleine stupst zurück. Zum Abschied schenkt er {name} eine grüne Kugel; am Morgen hängen alle Netze ordentlich am Steg.',
-            bindung: 3, stimmung: 2, fundstueck: 'glaskugel', beiname: 'gezeitenfreund', schliesstAb: true,
+            text: '{name} spielt mit dem Kleinen im Becken; zum Abschied schenkt er {name} eine grüne Kugel. Am Morgen hängen alle Netze am Steg, und die Fischer raunen vom kalten Licht im Leuchtturm.',
+            bindung: 3, stimmung: 2, fundstueck: 'glaskugel', beiname: 'gezeitenfreund', geruecht: 'laterne', schliesstAb: true,
           },
         },
       ],

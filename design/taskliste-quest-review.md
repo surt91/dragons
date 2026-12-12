@@ -25,7 +25,7 @@ Quelle: Questreihen-Review vom 2026-12-12; alle Punkte entschieden vom Auftragge
   - `KarteFenster.svelte`: `Gestüt` (`GESTUET_LAGE`) vom statischen `<span>` zum klickbaren Ort machen (mit `?` bei offener Hof-Spur, kein neues Kartenbild nötig); Klick auf einen Ort öffnet unterhalb der Karte eine schlanke Aktionszeile (*Ort + offene Spuren + `[Drache ▾]` + „Aufbrechen“ + „Im Buch lesen“*).
   - `SZENEN_PORTRAET` in `AusflugFenster.svelte` auf alle Gesprächsszenen mit Odila (`odila-harfe`, `odila-name`, `glocke-giesshuette`, `gruft-epilog`) und Stallbursche Jost (`gewoelbe-pforte`) erweitern. Sichtprüfung am Bildschirmfoto.
 
-- [ ] **R3 · Grauschwinge-Dramaturgie: Odila als Schlüssel, Welt-Spuren & Namens-Enthüllung (Kern).**
+- [x] **R3 · Grauschwinge-Dramaturgie: Odila als Schlüssel, Welt-Spuren & Namens-Enthüllung (Kern).**
   - **Kein Namens-Spoiler:** Bis `namensbandPolieren` gefertigt ist, heißt der Skelettdrache in allen Texten, Gerüchten und bei Odila (`odilas-einsiedelei.ts`, `odila-harfe.ts` usw.) ausschließlich **„der Fahle“** bzw. **„der alte Wächter“**.
   - **Odila kein Quest-Automat:** `odila-stube` vergibt nicht mehr `windharfe`, sondern erklärt den Frost der sieben Erinnerungsstücke, die von Odila gegossene Glocke (`glocke`) und das Gewölbe unter dem Gestüt (`gewoelbe`).
   - **Spuren 1–5 organisch in der Welt & vor Odila bergbar, Weiterverarbeitung erst ab `odila-stube`:**

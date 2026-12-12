@@ -36,11 +36,11 @@ export const odilasEinsiedelei = {
       id: 'odila-stube',
       ziel: 'bergsee',
       titel: 'Odilas Steinstube',
-      text: 'In der schlichten Stube liegen alte Pergamentrollen, Glockenguss-Skizzen und ein geschliffener Bergkristall. Odila erzählt leise von Grauschwinge, dem fahlen Wächter, und seinen sieben Bannstücken. Das erste ist die stumme Glocke der Burgkapelle. „Der Reif hält sie, solange er wacht“, sagt sie. „Geht zur Mittagsstunde, wenn er döst, und löst ihn mit warmem Atem.“',
+      text: 'In der schlichten Stube liegen alte Pergamentrollen, Glockenguss-Skizzen und ein geschliffener Bergkristall. Odila erzählt leise vom Fahlen, dem alten Wächter, und seinen sieben erstarrten Erinnerungsstücken. Das erste ist die stumme Glocke der Burgkapelle, die sie einst selbst gegossen hat. „Der Reif hält sie, solange er wacht“, sagt sie. „Geht zur Mittagsstunde, wenn er döst, und löst ihn mit warmem Atem.“',
       textJe: [
         {
           wenn: [GRAUSCHWINGE_RUHT],
-          text: 'In der schlichten Stube liegen alte Pergamentrollen, Glockenguss-Skizzen und ein geschliffener Bergkristall. Odila nickt dankbar: „Ihr habt Grauschwinge schon zur Ruhe gebracht. Doch der Reif auf der stummen Glocke der Burgkapelle weicht erst vor warmem Atem – geht zur Mittagsstunde dorthin.“',
+          text: 'In der schlichten Stube liegen alte Pergamentrollen, Glockenguss-Skizzen und ein geschliffener Bergkristall. Odila nickt dankbar: „Ihr habt den Fahlen schon zur Ruhe gebracht. Doch der Reif auf der stummen Glocke der Burgkapelle, die ich einst gegossen habe, weicht erst vor warmem Atem – geht zur Mittagsstunde dorthin.“',
         },
       ],
       // Wer Odila vor der Kapelle besucht (über `bergsee-einsiedelei`), hört hier zuerst von der Glocke (K10).
@@ -51,16 +51,16 @@ export const odilasEinsiedelei = {
         {
           text: 'Nach dem Fahlen fragen',
           ergebnis: {
-            text: '„Er ist kein Feind“, sagt Odila, „nur ein Wächter im alten Gewölbe der Drachenwarte. Jedes gelöste Bannstück bringt ihn zur Ruhe – auf den Nebelinseln liegt noch eine Windharfe.“',
-            bindung: 2, stimmung: 1, fundstueck: 'chronikAbschrift', geruecht: 'windharfe', schliesstAb: true,
+            text: '„Er ist kein Feind“, sagt Odila, „nur ein alter Wächter der Drachenwarte. Sieben erstarrte Stücke halten ihn im Frost – jedes an der Werkbank gelöste bringt ihn der Ruhe näher.“',
+            bindung: 2, stimmung: 1, fundstueck: 'chronikAbschrift', schliesstAb: true,
           },
         },
         {
           text: 'Die Glockenguss-Skizzen studieren',
           oeffnetDurch: { art: 'wesen', zug: 'neugierig' },
           ergebnis: {
-            text: 'Durch das offene Fenster streckt {name} neugierig die Schnauze zu den Zeichnungen auf dem Tisch. Odila schmunzelt, nickt anerkennend und gibt dir eine Skizze mit – und den Hinweis auf eine Windharfe im Steinkreis der Nebelinseln.',
-            bindung: 2.5, stimmung: 2, fundstueck: 'bannstueckZeichnung', geruecht: 'windharfe', schliesstAb: true,
+            text: 'Durch das Fenster streckt {name} die Schnauze zu den Zeichnungen. Odila schmunzelt, gibt dir eine Skizze mit und erklärt, wie sich der Frost an deiner Werkbank lösen lässt.',
+            bindung: 2.5, stimmung: 2, fundstueck: 'bannstueckZeichnung', schliesstAb: true,
           },
         },
       ],

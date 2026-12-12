@@ -4,22 +4,31 @@
  */
 import { ABENTEUER_TEXTE, GEGENSTAENDE, type GegenstandId } from './daten/abenteuer.ts';
 import type { AusflugSzeneDef, AusflugVoraussetzung, AusflugWahlDef, SzenenTextFassung } from './daten/ausfluege.ts';
+import { BESONDERE_FUNDSTUECKE, type FundstueckDef, type FundstueckId } from './daten/trophaeenzimmer.ts';
 import { geloesteBannstuecke } from './fundstuecke.ts';
 import { JAHRESZEIT_NAMEN, kalender } from './grundlagen.ts';
 import type { Ausflugsstand, Spielstand } from './typen.ts';
 
 /**
- * Was außer dem Stand der Ausflüge in Voraussetzungen zählt: die Woche (Jahreszeit, E1) und die Zahl der an der
- * Werkbank gelösten Bannstücke (C12). Ohne Lage gelten beide als erfüllt (Abfragen, die nur die Kette betrachten).
+ * Was außer dem Stand der Ausflüge in Voraussetzungen zählt: die Woche (Jahreszeit, E1), die Zahl der an der
+ * Werkbank gelösten Bannstücke (C12) und welche Bannstücke einzeln gelöst sind (R3). Ohne Lage gelten sie als erfüllt
+ * (Abfragen, die nur die Kette betrachten).
  */
 export interface Lage {
   readonly woche: number;
   readonly bannstueckeGeloest: number;
+  readonly geloesteBannstuecke?: ReadonlySet<FundstueckId>;
 }
 
 /** Die Lage eines Spielstands. */
 export function lageVon(stand: Spielstand): Lage {
-  return { woche: stand.woche, bannstueckeGeloest: geloesteBannstuecke(stand) };
+  const geloeste = new Set<FundstueckId>();
+  for (const id of Object.keys(BESONDERE_FUNDSTUECKE) as FundstueckId[]) {
+    const def: FundstueckDef = BESONDERE_FUNDSTUECKE[id];
+    const rezept = def.bannstueck?.loesungRezept;
+    if (rezept && stand.werkbank.gefertigt[rezept] !== undefined) geloeste.add(id);
+  }
+  return { woche: stand.woche, bannstueckeGeloest: geloesteBannstuecke(stand), geloesteBannstuecke: geloeste };
 }
 
 /** Ist eine Voraussetzung im Stand der Ausflüge (und optional der Lage für Jahreszeit und Bannstücke) erfüllt? */
@@ -31,6 +40,7 @@ export function voraussetzungErfuellt(v: AusflugVoraussetzung, a: Ausflugsstand,
     case 'gegenstand': return a.gegenstaende.includes(v.gegenstand);
     case 'jahreszeit': return lage === undefined ? true : kalender(lage.woche).jahreszeit === v.jahreszeit;
     case 'bannstuecke': return lage === undefined ? true : lage.bannstueckeGeloest >= v.mindestens;
+    case 'bannstueckGeloest': return lage === undefined ? true : (lage.geloesteBannstuecke?.has(v.fundstueck) ?? false);
     case 'nicht': return !voraussetzungErfuellt(v.voraussetzung, a, lage);
     default: {
       const unbekannt: never = v;
@@ -41,8 +51,8 @@ export function voraussetzungErfuellt(v: AusflugVoraussetzung, a: Ausflugsstand,
 
 /**
  * Was eine Art von Voraussetzung für Buch und Anzeige ist: Teil der Kette (wird erzählt, nicht verraten), Ausrüstung
- * (wird als „fehlt“ genannt), Jahreszeit (E1: „Erst im Winter.“) oder Lage der Geschichte (C12: gelöste Bannstücke,
- * Umkehrungen; wählt Text und Wahlen, wird nie genannt). Eine neue Art meldet sich hier mit einem Typfehler.
+ * (wird als „fehlt“ genannt), Jahreszeit (E1: „Erst im Winter.“) oder Lage der Geschichte (C12/R3: gelöste Bannstücke,
+ * Umkehrungen; wählt Text und Wahlen oder nennt ein noch zu lösendes Bannstück). Eine neue Art meldet sich hier mit einem Typfehler.
  */
 export const VORAUSSETZUNG_ROLLE = {
   erlebt: 'kette',
@@ -51,6 +61,7 @@ export const VORAUSSETZUNG_ROLLE = {
   gegenstand: 'ausruestung',
   jahreszeit: 'zeit',
   bannstuecke: 'lage',
+  bannstueckGeloest: 'lage',
   nicht: 'lage',
 } as const satisfies Readonly<Record<AusflugVoraussetzung['art'], 'kette' | 'ausruestung' | 'zeit' | 'lage'>>;
 
@@ -60,7 +71,7 @@ export function fehlendeGegenstandIds(liste: readonly AusflugVoraussetzung[] | u
     if (VORAUSSETZUNG_ROLLE[v.art] !== 'ausruestung' || voraussetzungErfuellt(v, a)) return [];
     switch (v.art) {
       case 'gegenstand': return [v.gegenstand];
-      case 'erlebt': case 'abgeschlossen': case 'geruecht': case 'jahreszeit': case 'bannstuecke': case 'nicht': return [];
+      case 'erlebt': case 'abgeschlossen': case 'geruecht': case 'jahreszeit': case 'bannstuecke': case 'bannstueckGeloest': case 'nicht': return [];
       default: return v satisfies never;
     }
   });
@@ -120,6 +131,10 @@ export function szeneFehlt(def: AusflugSzeneDef, a: Ausflugsstand, lage?: Lage):
       (v): v is Extract<AusflugVoraussetzung, { art: 'jahreszeit' }> => v.art === 'jahreszeit' && !voraussetzungErfuellt(v, a, lage),
     );
     if (fehlZeit) return `Erst im ${JAHRESZEIT_NAMEN[fehlZeit.jahreszeit]}.`;
+    const fehlBann = (def.voraussetzungen ?? []).find(
+      (v): v is Extract<AusflugVoraussetzung, { art: 'bannstueckGeloest' }> => v.art === 'bannstueckGeloest' && !voraussetzungErfuellt(v, a, lage),
+    );
+    if (fehlBann) return `Erst an der Werkbank lösen: ${BESONDERE_FUNDSTUECKE[fehlBann.fundstueck].name}.`;
   }
   const wahlFehlt = wahlOk
     ? []

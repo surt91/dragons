@@ -216,6 +216,7 @@ export const AUSFLUG_SZENEN_ERSATZBILD: Readonly<Record<string, string>> = {
   // Vorläufige Ersatzbilder bis zur Nachlieferung per Nano Banana (Kontingent 2026-12-12 erschöpft, siehe raeume-und-bilder.md):
   'handschuh-bode': 'wald-pilze',
   'handschuh-schwarm': 'wald-eichhoernchen',
+  'laterne-kessel': 'laterne-wiebke',
   'namensband-kreide': 'kueste-duenen',
   'odila-name': 'odila-stube',
   'steinei-meiler': 'koehlerin-meiler',

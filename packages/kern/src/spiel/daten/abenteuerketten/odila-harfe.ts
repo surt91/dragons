@@ -9,23 +9,24 @@ export const odilaHarfe = {
     {
       id: 'odila-harfe',
       ziel: 'bergsee',
+      nachStationen: ['odila-stube'],
       titel: 'Die stumme Harfe bei Odila',
-      text: 'Odila streicht behutsam über das Treibholz der Windharfe. „Sie hing auf der Brüstung der Drachenwarte und sang Grauschwinge nach langen Flügen in den Schlaf“, sagt sie. „Gewöhnlicher Draht reißt im Frost – nur Schmiedin Gerda in Eisenbach kann feine Messingsaiten nach meinen Maßen ziehen.“',
+      text: 'Odila streicht behutsam über das Treibholz der Windharfe. „Sie hing auf der Brüstung der Drachenwarte und sang dem alten Wächter nach langen Flügen in den Schlaf“, sagt sie. „Gewöhnlicher Draht reißt im Frost – nur Schmiedin Gerda in Eisenbach kann feine Messingsaiten nach meinen Maßen ziehen.“',
       passtZu: { wesen: ['gelassen', 'neugierig'] },
       wahl: [
         {
-          text: 'Nach dem nächsten Bannstück fragen',
+          text: 'Die Saitenmaße entgegennehmen',
           ergebnis: {
-            text: 'Odila zeigt in ihrer Chronik auf den Reiterhandschuh des letzten Drachenreiters: „Durch dieses Leder spürte Grauschwinge seinen Gefährten. Es liegt am Nordufer des Bergsees.“ Dazu gibt sie dir die Saitenmaße für Gerda.',
-            bindung: 2, stimmung: 1, geruecht: 'handschuh', schliesstAb: true,
+            text: 'Odila schreibt dir Stärke, Länge und Zahl der Stimmwirbel sorgfältig auf ein Blatt. „Mit Gerdas Messingdraht und warmer Esse findet die Harfe ihren alten Klang wieder.“',
+            bindung: 2, stimmung: 1, schliesstAb: true,
           },
         },
         {
           text: 'Die alten Saitenmaße prüfen',
           oeffnetDurch: { art: 'wesen', zug: 'neugierig' },
           ergebnis: {
-            text: '{name} späht neugierig über die Skizzen der Stimmwirbel. Neben den Maßen für Schmiedin Gerda entdeckt ihr in der Chronik das nächste Bannstück: den erstarrten Reiterhandschuh in einer Eisspalte am Nordufer des Bergsees.',
-            bindung: 2.5, stimmung: 2, geruecht: 'handschuh', schliesstAb: true,
+            text: '{name} späht neugierig über die Skizzen der Stimmwirbel. Odila schmunzelt, erklärt dir das genaue Spiel der Saiten und gibt dir die Maße für Schmiedin Gerda in Eisenbach mit.',
+            bindung: 2.5, stimmung: 2, schliesstAb: true,
           },
         },
       ],
@@ -33,6 +34,7 @@ export const odilaHarfe = {
     {
       id: 'harfe-saiten',
       ziel: 'wald',
+      braucht: ['seil'],
       titel: 'Messingdraht in Eisenbach',
       text: 'In Eisenbach am Waldrand mustert Schmiedin Gerda Odilas Saitenmaße und das schwere Drahtzieheisen. „Feines Glockenmessing habe ich da“, sagt sie. „Hilf mir erst, das klemmende Schleusenrad am Hammerbach zu lösen – dann ziehe ich dir ein reines Bündel Saiten.“',
       passtZu: { wesen: ['mutig', 'ehrgeizig'] },

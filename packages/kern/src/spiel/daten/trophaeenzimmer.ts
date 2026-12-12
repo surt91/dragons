@@ -227,7 +227,7 @@ export const BESONDERE_FUNDSTUECKE = {
   bannstueckWindharfe: {
     name: 'Windharfe vom Steinkreis',
     seltenheit: 'sagenhaft',
-    beschreibung: 'Ein verwitterter Rahmen aus Treibholz und Messing mit gespannten Saiten, die selbst bei Windstille leise klirren.',
+    beschreibung: 'Ein verwitterter Rahmen aus Treibholz und Messing mit gerissenen Saiten, die selbst bei Windstille leise klirren.',
     herkunft: 'abenteuer',
     bannstueck: {
       nr: 3,
@@ -280,7 +280,7 @@ export const BESONDERE_FUNDSTUECKE = {
   bannstueckHolzkugel: {
     name: 'Holzkugel des Wächters',
     seltenheit: 'sagenhaft',
-    beschreibung: 'Grauschwinges allererstes Hortstück – eine abgegriffene, von Klauen glatt geriebene Spielkugel aus altem Eichenholz. Er hat sie freiwillig zurückgelassen, als er Ruhe fand.',
+    beschreibung: 'Das allererste Hortstück des alten Wächters – eine abgegriffene, von Klauen glatt geriebene Spielkugel aus altem Eichenholz. Er hat sie freiwillig zurückgelassen, als er Ruhe fand.',
     herkunft: 'abenteuer',
     bannstueck: {
       nr: 7,

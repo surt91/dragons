@@ -231,11 +231,11 @@ export const SCHATZSUCHEN = {
         wahl: [
           {
             text: 'Den Rost abreiben',
-            ergebnis: { text: 'Mit einer Handvoll Moos reibst du den Rost vom Kamm, bis das Metall wieder schimmert. {name} betrachtet sein Spiegelbild darin.', bindung: 2, stimmung: 1, schliesstAb: true },
+            ergebnis: { text: 'Mit einer Handvoll Moos reibst du den Rost vom Kamm, bis das Metall wieder schimmert. Innen klemmt ein brüchiger Zettel über den verlorenen Reiterhandschuh am Nordufer des Bergsees.', bindung: 2, stimmung: 1, geruecht: 'handschuh', schliesstAb: true },
           },
           {
             text: '{name} den Helm zeigen',
-            ergebnis: { text: '{name} beschnuppert den Helm lange und stupst ihn sanft an, als wollte {er} ihn wecken. Dann tragt ihr ihn gemeinsam heim.', bindung: 2.5, schliesstAb: true },
+            ergebnis: { text: '{name} beschnuppert den Helm lange und stupst ihn sanft an, sodass ein alter Lederstreifen mit einer Notiz zum Reiterhandschuh am Nordufer des Bergsees herausfällt. Dann tragt ihr ihn gemeinsam heim.', bindung: 2.5, geruecht: 'handschuh', schliesstAb: true },
           },
         ],
       },
@@ -298,11 +298,11 @@ export const SCHATZSUCHEN = {
         wahl: [
           {
             text: 'Die Krone gut verwahren',
-            ergebnis: { text: 'Du legst die Krone zurück in die flache Kiste und bindest sie fest. Auf dem Rückflug hältst du sie sicher vor dir.', bindung: 2, schliesstAb: true },
+            ergebnis: { text: 'Du legst die Krone zurück in die flache Kiste und bindest sie fest. Beim Aufbruch klirren zwischen den hinteren Menhiren leise Saiten, und im Nebel streicht der Schatten eines wilden Wyvern vorbei.', bindung: 2, geruecht: 'windharfe', schliesstAb: true },
           },
           {
             text: 'Sie ins Licht halten',
-            ergebnis: { text: 'Du hältst die Krone in den Schein der Laterne. Kleine Lichter tanzen über die Steine, und {name} schnappt verspielt nach ihnen.', bindung: 2, stimmung: 2, schliesstAb: true },
+            ergebnis: { text: 'Du hältst die Krone in den Schein der Laterne. Kleine Lichter tanzen über die Steine – und von drüben antwortet das feine Klirren einer alten Windharfe, über der im Nebel ein wilder Wyvern wacht.', bindung: 2, stimmung: 2, geruecht: 'windharfe', schliesstAb: true },
           },
         ],
       },

@@ -25,6 +25,7 @@
  */
 import type { Jahreszeit } from '../typen.ts';
 import type { GegenstandId, GeruechtId } from './abenteuer.ts';
+import type { FundstueckId } from './trophaeenzimmer.ts';
 import {
   type AusflugSzeneDef, type AusflugVoraussetzung, type AusflugWahlDef, type AusflugWahlen, type AusflugszielId,
   type ProbenAusklang, type SzenenTextFassung, bildeWahlenAb, mitAusklang,
@@ -90,6 +91,8 @@ interface AbenteuerStationBasis {
    * erzählt hat). Gehört zur Kette: Das Buch nennt den Schritt erst, wenn sie erfüllt sind.
    */
   readonly nachStationen?: readonly string[];
+  /** Bannstücke, die vor dieser Station bereits an der Werkbank gelöst sein müssen (R3: `odila-name`). */
+  readonly nachBannstuecken?: readonly FundstueckId[];
   /** Jahreszeit, in der die Station nur stattfindet (E1, z. B. Winter für Feste auf Schnee und Eis). */
   readonly jahreszeit?: Jahreszeit;
   readonly passtZu?: AusflugSzeneDef['passtZu'];
@@ -181,6 +184,7 @@ export function abenteuerSzenen(def: AbenteuerDef): AusflugSzeneDef[] {
       voraussetzungen: [
         ...kette,
         ...(station.nachStationen ?? []).map((szene): AusflugVoraussetzung => ({ art: 'abgeschlossen', szene })),
+        ...(station.nachBannstuecken ?? []).map((fundstueck): AusflugVoraussetzung => ({ art: 'bannstueckGeloest', fundstueck })),
         ...(station.braucht ?? []).map((gegenstand): AusflugVoraussetzung => ({ art: 'gegenstand', gegenstand })),
         ...(station.jahreszeit ? [{ art: 'jahreszeit' as const, jahreszeit: station.jahreszeit }] : []),
       ],

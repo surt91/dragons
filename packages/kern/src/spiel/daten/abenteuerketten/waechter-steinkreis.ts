@@ -78,7 +78,7 @@ export const waechterSteinkreis = {
         {
           text: 'Die Windharfe behutsam bergen',
           ergebnis: {
-            text: 'Du hebst die stumme Windharfe vorsichtig aus dem Kreis. Ohne neue Saiten bleibt sie kalt – du solltest sie Odila am Bergsee zeigen, sie kennt die Bannstücke und weiß, was zur Reparatur fehlt.',
+            text: 'Du hebst die stumme Windharfe vorsichtig aus dem Kreis. Ohne neue Saiten bleibt sie kalt – du solltest sie Odila am Bergsee zeigen, sie kennt die alten Stücke der Drachenreiter und weiß, was zur Reparatur fehlt.',
             bindung: 2.5, stimmung: 1, besonderesFundstueck: 'bannstueckWindharfe', geruecht: 'odilaHarfe', schliesstAb: true,
           },
         },

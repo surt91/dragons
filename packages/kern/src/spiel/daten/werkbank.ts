@@ -31,6 +31,8 @@ interface RezeptBasis {
   readonly zutaten: readonly [GegenstandId, ...GegenstandId[]];
   /** Gold für Zugekauftes (Silber, Nieten); fehlt = nichts. */
   readonly gold?: number;
+  /** Erst sichtbar und fertigbar, nachdem diese Abenteuer-Station abgeschlossen ist (R3: `odila-stube`). */
+  readonly nachStation?: string;
 }
 
 /** Ein Rezept; `esse: true` verlangt einen anwesenden Drachen mit Odem (direkte Fertigung ohne Wartezeit, ADR 0037). */
@@ -63,19 +65,19 @@ export const REZEPTE = {
     zutaten: ['glaslinse', 'messingrohr'],
     ergebnis: { art: 'gegenstand', gegenstand: 'fernrohr' },
   },
-  // L4 (ADR 0032, vorläufig): Bannstücke des Fahlen lösen.
+  // L4 (ADR 0032, vorläufig): Bannstücke des Fahlen lösen (erst nach Odilas Erklärung in `odila-stube`, R3).
   glockenKloeppel: {
     name: 'Einen Glockenklöppel schmieden',
     text: 'Aus der alten Glockenspeise lässt sich ein neuer Klöppel gießen und schmieden, damit die Glocke wieder läutet.',
     fertigText: '{name} heizt die Esse, und der neue Klöppel erklingt hell. Die Kälte weicht von der Glocke.',
-    zutaten: ['glockenbronze'], esse: true,
+    zutaten: ['glockenbronze'], esse: true, nachStation: 'odila-stube',
     ergebnis: { art: 'bannstueck', fundstueck: 'bannstueckGlocke' },
   },
   laterneEntzuenden: {
     name: 'Die kalte Laterne warm entzünden',
     text: 'Mit goldenem Bernstein-Harzöl und echtem, warmem Drachenodem weicht der alte Frost aus der Leuchtturm-Laterne.',
     fertigText: '{name} haucht sanft in das Glas. Das Bernstein-Harzöl fängt Feuer, und die Laterne brennt ruhig und warm.',
-    zutaten: ['bernsteinoel'], esse: true,
+    zutaten: ['bernsteinoel'], esse: true, nachStation: 'odila-stube',
     ergebnis: { art: 'bannstueck', fundstueck: 'bannstueckLaterne' },
   },
   // L5 (Abenteuer-Katalog):
@@ -86,33 +88,33 @@ export const REZEPTE = {
     zutaten: ['sternsplitter'],
     ergebnis: { art: 'gegenstand', gegenstand: 'magnetangel' },
   },
-  // Skelettdrachen-Quest (ADR 0032, Entscheidung 2026-11-29): Bannstücke 3–6 lösen.
+  // Skelettdrachen-Quest (ADR 0032, Entscheidung 2026-11-29): Bannstücke 3–6 lösen (erst nach `odila-stube`, R3).
   windharfeStimmen: {
     name: 'Die Windharfe neu bespannen',
     text: 'Mit frischen Messingsaiten und milder Wärme aus der Esse verliert der Holzrahmen seinen Frost und stimmt sich wieder rein.',
     fertigText: '{name} wärmt das Holz sanft an. Ein ruhiger, goldener Akkord klingt durch das Labor – die Windharfe ist gelöst.',
-    zutaten: ['harfensaiten'], esse: true,
+    zutaten: ['harfensaiten'], esse: true, nachStation: 'odila-stube',
     ergebnis: { art: 'bannstueck', fundstueck: 'bannstueckWindharfe' },
   },
   handschuhWaermen: {
     name: 'Den Reiterhandschuh wachsen und wärmen',
     text: 'Über sanfter Glut schmilzt das Bienenwachs tief in das erstarrte Leder, bis jeder Finger wieder beweglich wird.',
     fertigText: '{name} hält die Esse mild und ruhig. Der alte Reiterhandschuh taut auf und duftet warm nach Wachs und Leder.',
-    zutaten: ['sattelfett'], esse: true,
+    zutaten: ['sattelfett'], esse: true, nachStation: 'odila-stube',
     ergebnis: { art: 'bannstueck', fundstueck: 'bannstueckHandschuh' },
   },
   namensbandPolieren: {
     name: 'Das Namensband reinigen und polieren',
     text: 'Mit feiner Polierkreide und warmem Messingglanz kommt unter dem Grünspan der Name des alten Wächters wieder zum Vorschein.',
     fertigText: '{name} bläst die letzten Staubkörner fort. Auf dem blanken Messing steht klar und warm: „Grauschwinge“.',
-    zutaten: ['polierkreide'], esse: true,
+    zutaten: ['polierkreide'], esse: true, nachStation: 'odila-stube',
     ergebnis: { art: 'bannstueck', fundstueck: 'bannstueckNamensband' },
   },
   steineiWaermen: {
     name: 'Das steinerne Ei durchwärmen',
-    text: 'In alter Herdasche gebettet nimmt der Stein die Wärme tief bis in den Kern auf und gibt die letzte Kälte frei.',
+    text: 'In feiner Meilerasche gebettet nimmt der Stein die Wärme tief bis in den Kern auf und gibt die letzte Kälte frei.',
     fertigText: '{name} legt den kräftigsten Odem in die Asche. Der kalte Reif verdampft, und das Steinei strahlt milde Nestwärme aus.',
-    zutaten: ['glutasche'], esse: true,
+    zutaten: ['glutasche'], esse: true, nachStation: 'odila-stube',
     ergebnis: { art: 'bannstueck', fundstueck: 'bannstueckSteinei' },
   },
 } as const satisfies Readonly<Record<string, RezeptDef>>;
@@ -123,6 +125,7 @@ export const REZEPT_IDS = Object.keys(REZEPTE) as readonly RezeptId[];
 export const WERKBANK_TEXTE = {
   nichtGebaut: 'Im Labor steht noch keine Werkbank.',
   unbekannt: 'Dieses Rezept gibt es nicht.',
+  nochNichtBekannt: 'Erst Odila am Bergsee fragen, wie sich der Frost lösen lässt.',
   schonGefertigt: 'Das ist schon gefertigt.',
   zutatFehlt: 'Dafür fehlt: {zutaten}.',
   zuWenigGeld: 'Dafür reicht das Geld nicht.',
@@ -130,6 +133,13 @@ export const WERKBANK_TEXTE = {
   esseNichtNoetig: 'Für dieses Rezept braucht es die Esse nicht.',
   ohneOdem: 'Ohne Odem heizt {name} die Esse nicht.',
   fertig: 'An der Werkbank fertig: {stueck}.',
+} as const;
+
+/** Odilas kurzer Aufbruchs-Brief zur Gruft, sobald alle 6 Bannstücke an der Werkbank gelöst sind (R3). */
+export const BRIEF_ODILA_AUFBRUCH = {
+  absender: 'Odila vom Bergsee',
+  betreff: 'Alle sechs Bannstücke sind gelöst',
+  text: 'Meine Dohle spürte den Wechsel schon über dem See: Der Frost über den Ruinen bricht.\n\nAlle sechs Bannstücke tragen wieder ihre Wärme. Jetzt ist die Stunde gekommen, mit deinem stärksten Gefährten die Treppe unter dem Burghof hinabzusteigen und Grauschwinge endlich Ruhe zu schenken.\n\nIch warte am Abend in deiner Halle.\nOdila vom Bergsee',
 } as const;
 
 /**

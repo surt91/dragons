@@ -9,6 +9,7 @@ export const meilerasche = {
     {
       id: 'steinei-meiler',
       ziel: 'wald',
+      nachStationen: ['odila-stube'],
       titel: 'Der rauchende Meiler',
       text: 'Auf einer stillen Lichtung tief im Bergwald raucht ein großer, lehmbedeckter Kohlenmeiler. Ein alter Köhler schaufelt eilig Erde gegen die Windseite. „Wenn der Wind durchbricht, brennt mir alles ab“, ruft er. „Hilf mir, dann bekommst du die feinste Buchenasche aus dem Herz!“',
       passtZu: { wesen: ['mutig', 'gelassen'] },

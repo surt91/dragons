@@ -94,22 +94,22 @@ export const geroellEi = {
         {
           text: 'Die Eischale mitnehmen',
           ergebnis: {
-            text: 'Du hebst eine sauber gesprenkelte Schalenhälfte für den Hort auf. Auf dem Grat oben raschelt es kurz, dann ist es still.',
-            bindung: 2, stimmung: 2, fundstueck: 'eischale', schliesstAb: true,
+            text: 'Du hebst eine sauber gesprenkelte Schalenhälfte für den Hort auf. Unten am kalten Nordufer des Bergsees blinkt dir im Rückblick eine tief vereiste Felsspalte entgegen, in der dunkles Leder steckt.',
+            bindung: 2, stimmung: 2, fundstueck: 'eischale', geruecht: 'handschuh', schliesstAb: true,
           },
         },
         {
           text: 'Den Spuren folgen',
           ergebnis: {
-            text: 'Auf dem sonnigen Grat erspäht ihr beide noch einmal kurz zwischen den Latschen. {name} schnaubt leise zum Abschied.',
-            bindung: 3, stimmung: 2, erschoepfung: 0.03, fundstueck: 'eischale', schliesstAb: true,
+            text: 'Auf dem sonnigen Grat erspäht ihr beide noch einmal kurz zwischen den Latschen. Beim Abstieg am Nordufer des Bergsees entdeckt ihr in einer engen Eisspalte einen steif gefrorenen Reiterhandschuh.',
+            bindung: 3, stimmung: 2, erschoepfung: 0.03, fundstueck: 'eischale', geruecht: 'handschuh', schliesstAb: true,
           },
         },
         {
           text: 'Das zweite Ei bergen',
           ergebnis: {
-            text: 'Die Mutter ist mit dem Erstgeschlüpften weitergezogen. Behutsam bettest du das verwaiste wilde Lindwurm-Ei warm für euer Bruthaus!',
-            bindung: 3, stimmung: 2, fundstueck: 'eischale', wildesEi: 'lindwurm', schliesstAb: true,
+            text: 'Die Mutter ist mit dem Erstgeschlüpften weitergezogen. Behutsam bettest du das verwaiste wilde Lindwurm-Ei warm für euer Bruthaus – und merkst dir die vereiste Felsspalte am Nordufer, aus der ein alter Reiterhandschuh ragt.',
+            bindung: 3, stimmung: 2, fundstueck: 'eischale', wildesEi: 'lindwurm', geruecht: 'handschuh', schliesstAb: true,
           },
         },
       ],

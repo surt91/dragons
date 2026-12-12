@@ -12,7 +12,7 @@ import {
 import { waehleSzene } from '../../src/spiel/ausflug.ts';
 import { erzeugeZufall } from '../../src/zufall.ts';
 import type { AusflugSzeneDef, AusflugVoraussetzung } from '../../src/spiel/daten/ausfluege.ts';
-import { BANNSTUECK_REZEPTE } from '../../src/spiel/daten/trophaeenzimmer.ts';
+import { BANNSTUECK_REZEPTE, BESONDERE_FUNDSTUECKE, type FundstueckDef } from '../../src/spiel/daten/trophaeenzimmer.ts';
 import { fuegeTierHinzu, leeresGestuet, reich } from './hilfen.ts';
 
 /** Gestüt mit einem erwachsenen, reitbaren Drachen (Bindung „Verbunden“). */
@@ -40,6 +40,11 @@ function mitErfuellt(s: Spielstand, liste: readonly AusflugVoraussetzung[] | und
       case 'bannstuecke':
         gefertigt = { ...gefertigt, ...Object.fromEntries(BANNSTUECK_REZEPTE.slice(0, v.mindestens).map((r) => [r, { woche: s.woche }])) };
         break;
+      case 'bannstueckGeloest': {
+        const rezept = (BESONDERE_FUNDSTUECKE[v.fundstueck] as FundstueckDef).bannstueck?.loesungRezept;
+        if (rezept) gefertigt = { ...gefertigt, [rezept]: { woche: s.woche } };
+        break;
+      }
       default: return v satisfies never;
     }
   }
@@ -111,7 +116,8 @@ describe('Nr. 30: Wer ein Gerücht hört, liest es im Ergebnis', () => {
     expect(s.zuwendung.ausflug?.szene).toBe('odila-stube');
     expect(s.ausfluege.geruechte).not.toContain('glocke');
     s = waehleImAusflug(s, 0).stand;
-    expect(s.ausfluege.geruechte).toEqual(expect.arrayContaining(['glocke', 'gruft', 'windharfe']));
+    expect(s.ausfluege.geruechte).toEqual(expect.arrayContaining(['glocke', 'gruft', 'gewoelbe']));
+    expect(s.ausfluege.geruechte).not.toContain('windharfe');
     expect(geruechtSperre(s.ausfluege, lageVon(s), 'glocke')).toBeNull();
   });
 });
@@ -122,14 +128,15 @@ describe('Nr. 31: einem Gerücht nachgehen', () => {
   it('ohne Gerücht keine Spur; mit Gerücht genau eine je ankündigendem Gerücht, am Ziel der nächsten Szene', () => {
     const { s, a } = gestuet();
     expect(geruechtSpuren(s, a)).toEqual([]);
-    // `gruft-abstieg` verlangt `gewoelbe-halle` (R1): ohne Gewölbe bleibt `gruft` noch gesperrt, mit Gewölbe ist alles offen.
+    // `gruft-abstieg` verlangt `gewoelbe-halle` (R1) und die Materialketten verlangen `odila-stube` (R3).
     const ohneGewoelbe = { ...s, ausfluege: { ...s.ausfluege, geruechte: [...GERUECHT_IDS] } };
     expect(geruechtSpuren(ohneGewoelbe, a).some((x) => x.geruecht === 'gruft')).toBe(false);
+    const erledigt = { anzahl: 1, ersteWoche: s.woche, ersterDrache: a, gewaehlt: [0], abgeschlossen: s.woche };
     const alle: Spielstand = {
       ...ohneGewoelbe,
       ausfluege: {
         ...ohneGewoelbe.ausfluege,
-        erlebt: { 'gewoelbe-halle': { anzahl: 1, ersteWoche: s.woche, ersterDrache: a, gewaehlt: [0], abgeschlossen: s.woche } },
+        erlebt: { 'gewoelbe-halle': erledigt, 'odila-stube': erledigt },
       },
     };
     const spuren = geruechtSpuren(alle, a);

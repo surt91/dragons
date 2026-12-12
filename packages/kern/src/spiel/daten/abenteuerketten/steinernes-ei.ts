@@ -41,7 +41,7 @@ export const steinernesEi = {
           text: 'Den Firn gezielt schmelzen',
           probe: { art: 'disziplin', kulisse: 'firn', schwierigkeit: 42 },
           ergebnis: {
-            text: '{name} taut die harte Eiskruste rund um den Horst sauber auf, bis das steinerne Ei frei in der Asche liegt.',
+            text: '{name} taut die harte Eiskruste rund um den Horst sauber auf, bis das steinerne Ei frei im trockenen Steinkranz liegt.',
             bindung: 2.5, erfahrung: { disziplin: 'zielschiessen', wert: 1.5 }, schliesstAb: true,
           },
           misslungen: {

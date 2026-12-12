@@ -9,6 +9,7 @@ export const bienenwachs = {
     {
       id: 'handschuh-bode',
       ziel: 'wald',
+      nachStationen: ['odila-stube'],
       titel: 'Imker Bodes Bienenstand',
       text: 'Am sonnigen Waldrand vor Lindenau stehen Imker Bodes geflochtene Strohkörbe. Er prüft den steifen Reiterhandschuh. „Mein Bienenwachs-Sattelfett macht selbst hundertjähriges Leder wieder weich – doch mein stärkstes Volk ist geschwärmt und hängt hoch in einer Linde über dem Bach.“',
       passtZu: { wesen: ['gelassen', 'vorsichtig'] },

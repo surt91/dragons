@@ -9,6 +9,7 @@ export const harzoel = {
     {
       id: 'laterne-wiebke',
       ziel: 'kueste',
+      nachStationen: ['odila-stube'],
       titel: 'Bei Kapitänin Wiebke am Kai',
       text: 'Am Hafensteg von Salzhafen dreht Kapitänin Wiebke Strand die kühle Laterne in den Händen. „Das Zeichen der alten Küstenwache“, murmelt sie. „Gewöhnliches Öl gefriert darin. Nur goldenes Harzöl mit echtem Küstenbernstein brennt selbst im Sturm.“',
       passtZu: { wesen: ['neugierig', 'mutig'] },
@@ -16,7 +17,7 @@ export const harzoel = {
         {
           text: 'Bei Ebbe zur Bernsteinbank',
           ergebnis: {
-            text: 'Wiebke zeigt dir auf der Seekarte die schmale Basaltbank draußen vor der Bucht. „Hanne Hollerbusch siedet euch das Öl im Handumdrehen – wenn ihr den Bernstein vor der Flut heraufholt.“',
+            text: 'Wiebke zeigt dir auf der Seekarte die schmale Basaltbank draußen vor der Bucht. „Ich siede euch das Öl gleich hier am Hafen im Kupferkessel – wenn ihr den Bernstein vor der Flut heraufholt.“',
             bindung: 1.5, schliesstAb: true,
           },
         },
@@ -41,16 +42,52 @@ export const harzoel = {
         {
           text: 'Am oberen Saum sicher sammeln',
           ergebnis: {
-            text: 'Mit nassen Stiefeln lest ihr genug goldene Bernsteinstücke auf, ehe die Flut steigt. Zurück in Salzhafen füllt Wiebke das gesottene Bernstein-Harzöl in ein festes Fläschchen für deine Werkbank.',
-            bindung: 2, erschoepfung: 0.03, gegenstand: 'bernsteinoel', schliesstAb: true,
+            text: 'Mit nassen Stiefeln lest ihr genug goldene Bernsteinstücke auf, ehe die Flut steigt, und bringt euren Beutel zurück an den Hafensteg.',
+            bindung: 2, erschoepfung: 0.03, schliesstAb: true,
+          },
+        },
+        {
+          text: 'Durch die Brandung stürmen',
+          probe: { art: 'disziplin', kulisse: 'brandung', schwierigkeit: 38 },
+          ergebnis: {
+            text: '{name} sprintet trocken über die nassen Basaltrippen und trägt eine ganze Handvoll reiner Bernsteinstücke zusammen, ehe ihr zurück zum Kai eilt.',
+            bindung: 3, stimmung: 1, erfahrung: { disziplin: 'rennen', wert: 1.5 }, schliesstAb: true,
+          },
+          misslungen: {
+            text: 'Eine hohe Welle schwappt über die Bank und spült den Tang fort. Ihr zieht euch ans Ufer zurück und versucht es bei der nächsten Ebbe erneut.',
+            bindung: 0.5, erschoepfung: 0.04,
           },
         },
         {
           text: 'Rasch vor der Flut einsammeln',
           oeffnetDurch: { art: 'wert', attribut: 'geschwindigkeit', ab: 52 },
           ergebnis: {
-            text: '{name} streicht pfeilschnell über die nassen Felsen und trägt die schönsten Bernsteinstücke zusammen, noch bevor die Brandung heranschwappt. Bald glänzt das goldene Bernstein-Harzöl in deiner Tasche.',
-            bindung: 3, stimmung: 1, erfahrung: { disziplin: 'rennen', wert: 1 }, gegenstand: 'bernsteinoel', schliesstAb: true,
+            text: '{name} streicht pfeilschnell über die nassen Felsen und trägt die schönsten Bernsteinstücke zusammen, noch bevor die Brandung heranschwappt.',
+            bindung: 3, stimmung: 1, erfahrung: { disziplin: 'rennen', wert: 1 }, schliesstAb: true,
+          },
+        },
+      ],
+    },
+    {
+      id: 'laterne-kessel',
+      ziel: 'kueste',
+      titel: 'Wiebkes Kupferkessel',
+      text: 'Am windgeschützten Kai lässt Kapitänin Wiebke Harz und Bernsteinsplitter über ruhiger Glut schmelzen. Ein warmer, harziger Duft steigt in die kühle Seeluft.',
+      amSelbenTag: true,
+      passtZu: { wesen: ['gelassen', 'neugierig'] },
+      wahl: [
+        {
+          text: 'Das Harzöl abfüllen',
+          ergebnis: {
+            text: 'Wiebke gießt das goldene Bernstein-Harzöl in ein festes Fläschchen. „Damit brennt deine alte Laterne selbst im tiefsten Frost“, sagt sie zum Abschied.',
+            bindung: 1.5, gegenstand: 'bernsteinoel', schliesstAb: true,
+          },
+        },
+        {
+          text: 'Am Kessel noch kurz wärmen',
+          ergebnis: {
+            text: '{name} schnuppert neugierig am warmen Harzduft, während Wiebke das Fläschchen verkorkt. Mit dem goldenen Bernstein-Harzöl in der Tasche macht ihr euch auf den Heimweg.',
+            bindung: 2, stimmung: 1, gegenstand: 'bernsteinoel', schliesstAb: true,
           },
         },
       ],

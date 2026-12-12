@@ -12,11 +12,12 @@
  *   Leistungsbonus.
  */
 import { GEGENSTAENDE, type GegenstandId } from './daten/abenteuer.ts';
-import { BESONDERE_FUNDSTUECKE, type FundstueckDef } from './daten/trophaeenzimmer.ts';
-import { REZEPTE, REZEPT_IDS, type RezeptDef, type RezeptErgebnis, type RezeptId, WERKBANK_TEXTE } from './daten/werkbank.ts';
+import { BESONDERE_FUNDSTUECKE, LOESBARE_BANNSTUECKE, type FundstueckDef } from './daten/trophaeenzimmer.ts';
+import { BRIEF_ODILA_AUFBRUCH, REZEPTE, REZEPT_IDS, type RezeptDef, type RezeptErgebnis, type RezeptId, WERKBANK_TEXTE } from './daten/werkbank.ts';
 import { mitLebensbuch } from './drachenleben.ts';
-import { nimmFundstueckAuf } from './fundstuecke.ts';
+import { geloesteBannstuecke, nimmFundstueckAuf } from './fundstuecke.ts';
 import { auspraegung, eigeneDrachen, fuelleText, gebaeudeStufe, istEigen, mitDrache, mitZeitraumEreignis } from './grundlagen.ts';
+import { schreibeBrief } from './post.ts';
 import { preisNachGrad, stellwerte } from './stellwerte.ts';
 import { abwesenheitsGrund } from './unterwegs.ts';
 import { type Ereignis, type Spielstand, Spielfehler, type WerkbankStand } from './typen.ts';
@@ -118,12 +119,17 @@ function esseGrund(stand: Spielstand, def: RezeptDef, drachenId: string): string
   return null;
 }
 
-/** Was vor der Wahl des Drachen fehlt (Werkbank, schon gefertigt, Zutaten, Gold). */
+function rezeptFrei(stand: Spielstand, def: RezeptDef): boolean {
+  return !def.nachStation || stand.ausfluege.erlebt[def.nachStation]?.abgeschlossen !== undefined;
+}
+
+/** Was vor der Wahl des Drachen fehlt (Werkbank, schon gefertigt, Freischaltung, Zutaten, Gold). */
 function grundOhneDrache(stand: Spielstand, id: RezeptId): string | null {
   const def: RezeptDef = REZEPTE[id];
   const w = werkbankVon(stand);
   if (!werkbankGebaut(stand)) return WERKBANK_TEXTE.nichtGebaut;
   if (w.gefertigt[id]) return WERKBANK_TEXTE.schonGefertigt;
+  if (!rezeptFrei(stand, def)) return WERKBANK_TEXTE.nochNichtBekannt;
   const fehlt = def.zutaten.filter((g) => !stand.ausfluege.gegenstaende.includes(g)).map((g) => GEGENSTAENDE[g].name);
   if (fehlt.length > 0) return fuelleText(WERKBANK_TEXTE.zutatFehlt, null, { zutaten: fehlt.join(', ') });
   if (stand.gestuet.geld < goldVon(stand, def)) return WERKBANK_TEXTE.zuWenigGeld;
@@ -166,6 +172,10 @@ function stelleFertig(stand: Spielstand, id: RezeptId, drachenId: string | undef
   }
   const w = werkbankVon(s);
   s = { ...s, werkbank: { ...w, gefertigt: { ...w.gefertigt, [id]: { woche: s.woche, ...(drachenId ? { drachenId } : {}) } } } };
+  // R3: Beim Lösen des 6. Bannstücks schickt Odila ihren kurzen Aufbruchs-Brief zur Gruft.
+  if (e.art === 'bannstueck' && geloesteBannstuecke(s) >= LOESBARE_BANNSTUECKE && s.ausfluege.erlebt['gruft-ruhe']?.abgeschlossen === undefined) {
+    s = schreibeBrief(s, { art: 'mitteilung', ...BRIEF_ODILA_AUFBRUCH });
+  }
   return { stand: s, ereignis: { art: 'werkbank', text: fuelleText(WERKBANK_TEXTE.fertig, null, { stueck: ergebnisName(e) }), ...(drachenId ? { drachenId } : {}) } };
 }
 
@@ -195,7 +205,7 @@ const ZUSTAND_RANG: Readonly<Record<RezeptZustand, number>> = { offen: 0, gefert
 /** Die Werkbank für das Fenster: sichtbare Rezepte mit Zutaten, Esse, Gründen und Gefertigtem. */
 export function werkbank(stand: Spielstand): WerkbankInfo {
   const w = werkbankVon(stand);
-  const sichtbar = REZEPT_IDS.filter((id) => w.gefertigt[id] || stand.ausfluege.gegenstaende.includes(REZEPTE[id].zutaten[0]));
+  const sichtbar = REZEPT_IDS.filter((id) => w.gefertigt[id] || (stand.ausfluege.gegenstaende.includes(REZEPTE[id].zutaten[0]) && rezeptFrei(stand, REZEPTE[id])));
   const kandidaten = eigeneDrachen(stand).filter((d) => d.status === 'stall' || d.status === 'ruhestand');
   const rezepte = sichtbar.map((id): RezeptInfo => {
     const def: RezeptDef = REZEPTE[id];

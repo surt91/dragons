@@ -824,7 +824,7 @@ export const PROBEN_KULISSEN = {
   brandung: { name: 'Über die Brandung', aufgabe: BRANDUNG_AUFGABE, versuchsErleichterung: true },
   hafenausfahrt: { name: 'Dem Kutter nach', aufgabe: BRANDUNG_AUFGABE, versuchsErleichterung: true },
   firn: { name: 'Den Firn schmelzen', aufgabe: { disziplin: 'zielschiessen', zielbahn: 'weite', ziele: 3, stellung: 'liegend', windstill: true, wertung: { mass: 'ziele', schuesse: 4, ringZuschlag: 1 } }, versuchsErleichterung: true },
-  gruft: { name: 'Vor Grauschwinge bestehen', aufgabe: { disziplin: 'kampf', art: 'ko' }, versuchsErleichterung: false },
+  gruft: { name: 'Vor dem Fahlen bestehen', aufgabe: { disziplin: 'kampf', art: 'ko' }, versuchsErleichterung: false },
 } as const satisfies Readonly<Record<ProbenKulisse, { readonly name: string; readonly aufgabe: ProbenAufgabeDef; readonly versuchsErleichterung: boolean }>>;
 
 /**

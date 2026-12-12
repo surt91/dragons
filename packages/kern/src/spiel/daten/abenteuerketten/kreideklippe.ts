@@ -9,14 +9,16 @@ export const kreideklippe = {
     {
       id: 'namensband-kreide',
       ziel: 'kueste',
+      nachStationen: ['odila-stube'],
+      braucht: ['seil'],
       titel: 'Die weißen Kreideklippen',
       text: 'Über dem blaugrünen Meer ragen die hellen Kreideklippen der Küste auf. Auf halber Höhe schimmert eine reine Ader schneeweißer Kreide, ganz ohne Kies und Sand.',
       passtZu: { wesen: ['mutig', 'vorsichtig'] },
       wahl: [
         {
-          text: 'Behutsam an der Wand lösen',
+          text: 'Am Seil zur Ader absteigen',
           ergebnis: {
-            text: 'Über einen schmalen Pfad brichst du reine, pudrige Schlämmkreide in deinen Beutel. Damit lässt sich das Messingschild an der Werkbank blank reiben – und Odila sollte den Namen bald sehen.',
+            text: 'Gut gesichert am Seil brichst du reine, pudrige Schlämmkreide in deinen Beutel. Damit lässt sich das Messingschild an der Werkbank blank reiben – danach solltest du den freigelegten Namen Odila zeigen.',
             bindung: 2, erschoepfung: 0.03, gegenstand: 'polierkreide', schliesstAb: true,
           },
         },
@@ -24,7 +26,7 @@ export const kreideklippe = {
           text: 'Die reine Ader sauber lösen',
           oeffnetDurch: { art: 'wert', attribut: 'praezision', ab: 48 },
           ergebnis: {
-            text: 'Mit sicherem Blick zeigt {name} dir die feinste Stelle der Wand, und du füllst rasch einen ganzen Beutel reiner weißer Schlämmkreide. Nun kannst du den Namen auf dem Messingschild freilegen und Odila zeigen.',
+            text: 'Mit sicherem Blick zeigt {name} dir die feinste Stelle der Wand, und du füllst am Seil rasch einen ganzen Beutel reiner weißer Schlämmkreide. Nun kannst du das Namensband an der Werkbank polieren und Odila zeigen.',
             bindung: 2.5, stimmung: 1, gegenstand: 'polierkreide', schliesstAb: true,
           },
         },
@@ -33,14 +35,15 @@ export const kreideklippe = {
     {
       id: 'odila-name',
       ziel: 'bergsee',
+      nachBannstuecken: ['bannstueckNamensband'],
       titel: 'Der Name in der Chronik',
-      text: 'In Odilas Stube reibst du eine Ecke des Messingschilds mit etwas weißer Kreide ab. Unter dem Grünspan schimmern klare Buchstaben hervor: „Grauschwinge“. Odila hält kurz den Atem an.',
+      text: 'In Odilas Stube legst du das an der Werkbank blank polierte Messingschild auf den Tisch. Klar und warm leuchten die Buchstaben hervor: „Grauschwinge“. Odila hält kurz den Atem an und greift nach den alten Reiterregistern.',
       passtZu: { wesen: ['gelassen', 'neugierig'] },
       wahl: [
         {
-          text: 'Nach dem letzten Bannstück fragen',
+          text: 'Nach dem letzten Horst fragen',
           ergebnis: {
-            text: '„Nun kennt ihn wieder jemand beim Namen“, flüstert Odila und schlägt die letzte Chronikseite auf. „Hoch auf dem Wachgrat am Wolkenkamm bewahrte Grauschwinge ein steinernes Ei im Horst.“',
+            text: '„Nun kennt ihn wieder jemand beim Namen“, flüstert Odila und schlägt das alte Reiterregister auf. „Hier steht sein letzter Horst: Hoch auf dem Wachgrat am Wolkenkamm bewahrte Grauschwinge ein steinernes Ei.“',
             bindung: 2.5, stimmung: 1, geruecht: 'steinei', schliesstAb: true,
           },
         },
@@ -48,7 +51,7 @@ export const kreideklippe = {
           text: '{name} zu Odila treten lassen',
           oeffnetDurch: { art: 'wesen', zug: 'gelassen' },
           ergebnis: {
-            text: '{name} legt den Kopf behutsam auf Odilas Knie. Mit feuchten Augen erzählt sie vom traurigsten Stück der Chronik: einem kalten Steinei in einem vergessenen Horst hoch am Wachgrat des Wolkenkamms.',
+            text: '{name} legt den Kopf behutsam auf Odilas Knie. Mit feuchten Augen findet sie Grauschwinges Eintrag im Reiterregister: ein kaltes Steinei in seinem letzten Horst hoch am Wachgrat des Wolkenkamms.',
             bindung: 3, stimmung: 2, geruecht: 'steinei', schliesstAb: true,
           },
         },

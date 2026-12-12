@@ -30,7 +30,7 @@ import { ABENTEUER_IDS, type AbenteuerDef, type AbenteuerId, abenteuerDef } from
 import { WERKBANK_SZENEN } from './daten/werkbank.ts';
 import { type ExpeditionInfo, type ExpeditionZustand, expeditionen } from './expedition.ts';
 import {
-  AUSFLUG_SZENEN, SCHATZSUCHEN, SCHATZSUCHE_IDS, type SchatzsucheDef, type SchatzsucheId, kettenSzenen,
+  AUSFLUG_SZENEN, SCHATZSUCHEN, SCHATZSUCHE_IDS, SZENEN_KETTEN, type SchatzsucheDef, type SchatzsucheId, kettenSzenen,
 } from './daten/schatzsuchen.ts';
 import { BESONDERE_FUNDSTUECKE, type FundstueckId, type Seltenheit } from './daten/trophaeenzimmer.ts';
 import { zimmerVon } from './fundstuecke.ts';
@@ -430,11 +430,14 @@ function zielLage(stand: Spielstand, ziel: AusflugszielId): ZielLage {
     .flatMap((id) => schatzsucheEintrag(stand, id) ?? []);
   const szenen = EINZELSZENEN.filter((x) => x.ziel === ziel).flatMap((x): Omit<SzenenEintrag, 'neu'>[] => {
     const e = a.erlebt[x.id];
-    // Was ein gefertigter Schlüssel öffnet, ist bekannt, sobald er da ist (das Buch sagt, wo er passt).
+    // Was ein gefertigter Gegenstand der Werkbank öffnet, ist bekannt, sobald er da ist (das Buch nennt ihn passend).
     if (!e && WERKBANK_SZENE_IDS.has(x.id) && szeneMoeglich(x, a, lageVon(stand))) {
+      const werkzeug = werkbankSchluessel(x);
       return [{
         art: 'szene', schluessel: `szene:${x.id}`, signatur: 'geruecht', szeneId: x.id, titel: fuelleText(x.titel, null), zustand: 'geruecht',
-        anzahl: 0, erstesMal: null, schluesselId: werkbankSchluessel(x), schluesselHinweis: ABENTEUER_TEXTE.schluesselPasst, andererWeg: null, geoeffnet: null,
+        anzahl: 0, erstesMal: null, schluesselId: werkzeug,
+        schluesselHinweis: werkzeug ? ABENTEUER_TEXTE.schluesselPasst.replaceAll('{gegenstand}', GEGENSTAENDE[werkzeug].name) : null,
+        andererWeg: null, geoeffnet: null,
       }];
     }
     if (!e) return [];
@@ -449,7 +452,10 @@ function zielLage(stand: Spielstand, ziel: AusflugszielId): ZielLage {
   // Expeditionen und Spur-Abenteuer (`nurUeberSpur`) zählen nicht zu „mehr zu entdecken“ bei normalen Ausflügen:
   // Sie stehen selbst im Buch; ihre Gerücht-Szenen sind gewöhnliche Szenen und halten die Anmerkung bis zur Entdeckung aktiv.
   const hier = expeditionen(stand).filter((x) => x.region === ziel).map((x) => expeditionEintrag(stand, x));
-  return { besucht, schatzsuchen, expeditionen: hier, abenteuer, szenen, mehrZuEntdecken: offeneSchatzsuche || amZiel.some((x) => !x.nurUeberSpur && a.erlebt[x.id] === undefined) };
+  return {
+    besucht, schatzsuchen, expeditionen: hier, abenteuer, szenen,
+    mehrZuEntdecken: !AUSFLUGSZIELE[ziel].amHof && (offeneSchatzsuche || amZiel.some((x) => !x.nurUeberSpur && a.erlebt[x.id] === undefined)),
+  };
 }
 
 const RANG: Readonly<Record<EintragZustand, number>> = { geruecht: 0, erlebt: 0, abgeschlossen: 1 };
@@ -515,6 +521,12 @@ export interface KartenOrt {
   readonly expeditionen: readonly { readonly id: ExpeditionId; readonly name: string; readonly zustand: EintragZustand; readonly unterwegs: boolean }[];
 }
 
+/** Hat eine bekannte Kette (Schatzsuche oder Abenteuer) gerade eine offene Station an diesem Ziel? */
+function offeneSpurAmZiel(stand: Spielstand, ziel: AusflugszielId): boolean {
+  const a = stand.ausfluege;
+  return SZENEN_KETTEN.some((k) => a.geruechte.includes(k.geruecht) && offeneSzenenDerKette(k.szenen, a).some((x) => x.ziel === ziel));
+}
+
 /**
  * Die Karte im Kontor füllt sich mit dem Erlebten: je Ausflugsziel derselbe Stand wie im Abenteuerbuch, nichts
  * gespeichert. Sie verrät nicht mehr als das Buch.
@@ -528,7 +540,10 @@ export function karte(stand: Spielstand): Readonly<Record<AusflugszielId, Karten
     const zustand: KartenZustand = gehoben.length > 0 || abenteuerFertig || gelungen ? 'abgeschlossen' : l.besucht ? 'besucht' : 'unbekannt';
     return {
       zustand, gehoben,
-      offen: l.schatzsuchen.some((s) => s.zustand !== 'abgeschlossen') || l.abenteuer.some((x) => x.zustand !== 'abgeschlossen'),
+      offen: l.schatzsuchen.some((s) => s.zustand !== 'abgeschlossen')
+        || l.abenteuer.some((x) => x.zustand !== 'abgeschlossen')
+        || l.szenen.some((s) => s.zustand === 'geruecht')
+        || offeneSpurAmZiel(stand, ziel),
       expeditionen: l.expeditionen.map((x) => ({ id: x.id, name: x.name, zustand: x.zustand, unterwegs: x.unterwegs !== null })),
     };
   };

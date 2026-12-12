@@ -10,7 +10,7 @@ const BRIEF_ODILA_GEWOELBE = {
 // Eigene Questreihe zur Freischaltung der Halle des Wächters (entschieden 2026-12-12).
 export const vergessenesGewoelbe = {
   name: 'Das vergessene Gewölbe',
-  ziel: 'ruinen',
+  ziel: 'gestuet',
   geruecht: 'gewoelbe',
   stationen: [
     {
@@ -63,7 +63,7 @@ export const vergessenesGewoelbe = {
     },
     {
       id: 'gewoelbe-pforte',
-      ziel: 'ruinen',
+      ziel: 'gestuet',
       titel: 'Hinter der Vertäfelung',
       text: 'Zurück im Trophäenzimmer klopft Stallbursche Jost mit dir die dunkle Eichenwand ab. {name} schnuppert an der dritten Fuge – dahinter weht ein kühler Zug, und im Holz verbirgt sich das alte Vierkantschloss.',
       passtZu: { wesen: ['vorsichtig', 'mutig'] },
@@ -87,7 +87,7 @@ export const vergessenesGewoelbe = {
     },
     {
       id: 'gewoelbe-halle',
-      ziel: 'ruinen',
+      ziel: 'gestuet',
       titel: 'Die sieben leeren Sockel',
       text: 'Hinter der Pforte führt eine alte Steintreppe hinab in eine weite Sandsteinkaverne unter dem Gestüt. Sieben geschnitzte Steinsockel umgeben ein leeres Mittelpodest. Die Luft ist kühl, aber friedlich.',
       amSelbenTag: true,

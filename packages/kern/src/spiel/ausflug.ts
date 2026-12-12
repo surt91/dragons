@@ -47,7 +47,7 @@ import { reitGrund } from './bindungsmomente.ts';
 import { erzeugeBelohnungsEi } from './auftraege.ts';
 import { schreibeBrief } from './post.ts';
 import {
-  type TagErgebnis, abschliessen, mitTagesStimmung, nutzeTag, pruefeBesondererTag, tagesBindung, zahlText,
+  type TagErgebnis, abschliessen, mitTagesStimmung, nutzeTag, pruefeBesondererTag, pruefeKeinAusflugOffen, tagesBindung, zahlText,
 } from './besondere-tage.ts';
 import {
   type Verborgenes, beinameVon, deckeZufaelligAuf, erfahrungsZuwachs, hatEigenheit, mitErfahrung, mitBeiname, mitLebensbuch, verborgenes,
@@ -68,6 +68,8 @@ export interface AusflugszielInfo {
   readonly beschreibung: string;
   /** Nur im Flug (Reiten, ab „Verbunden“). */
   readonly reiten: boolean;
+  /** Ort am eigenen Hof (verbraucht keinen besonderen Tag). */
+  readonly amHof: boolean;
   /** Warum das Ziel gerade nicht geht, oder `null`. */
   readonly grund: string | null;
 }
@@ -81,12 +83,15 @@ function drachenGrund(stand: Spielstand, drachenId: string): string | null {
   return null;
 }
 
-/** Prüft einen Ausflug mit einem Drachen zu einem Ziel; Grund oder `null`. */
-export function pruefeAusflug(stand: Spielstand, drachenId: string, zielId: string): string | null {
-  const allgemein = pruefeBesondererTag(stand);
-  if (allgemein) return allgemein;
+/**
+ * Prüft einen Aufbruch zu einem Ziel (auch für gezielte Spuren am eigenen Hof, die keinen besonderen Tag verbrauchen);
+ * Grund oder `null`.
+ */
+export function pruefeAufbruch(stand: Spielstand, drachenId: string, zielId: string): string | null {
   const ziel = AUSFLUGSZIELE[zielId as AusflugszielId];
-  if (!ziel) return 'Dieses Ausflugsziel gibt es nicht.';
+  if (!ziel) return ABENTEUER_TEXTE.zielUnbekannt;
+  const allgemein = ziel.amHof ? pruefeKeinAusflugOffen(stand) : pruefeBesondererTag(stand);
+  if (allgemein) return allgemein;
   const grund = drachenGrund(stand, drachenId);
   if (grund) return grund;
   if (ziel.reiten) {
@@ -96,11 +101,21 @@ export function pruefeAusflug(stand: Spielstand, drachenId: string, zielId: stri
   return null;
 }
 
-/** Ausflugsziele für einen Drachen (Reisekarte) mit Grund, warum eines nicht geht. */
+/** Prüft einen freien Ausflug mit einem Drachen zu einem Reiseziel; Grund oder `null`. */
+export function pruefeAusflug(stand: Spielstand, drachenId: string, zielId: string): string | null {
+  const ziel = AUSFLUGSZIELE[zielId as AusflugszielId];
+  if (!ziel) return ABENTEUER_TEXTE.zielUnbekannt;
+  if (ziel.amHof) return ABENTEUER_TEXTE.amHofNurSpur;
+  return pruefeAufbruch(stand, drachenId, zielId);
+}
+
+/** Ausflugsziele für einen Drachen (Reisekarte der freien Ausflüge) mit Grund, warum eines nicht geht. */
 export function ausflugsziele(stand: Spielstand, drachenId: string): AusflugszielInfo[] {
-  return Object.values(AUSFLUGSZIELE).map((z: AusflugszielDef) => ({
-    id: z.id, name: z.name, beschreibung: z.beschreibung, reiten: z.reiten, grund: pruefeAusflug(stand, drachenId, z.id),
-  }));
+  return Object.values(AUSFLUGSZIELE)
+    .filter((z: AusflugszielDef) => !z.amHof)
+    .map((z: AusflugszielDef) => ({
+      id: z.id, name: z.name, beschreibung: z.beschreibung, reiten: z.reiten, amHof: z.amHof, grund: pruefeAusflug(stand, drachenId, z.id),
+    }));
 }
 
 /** Wie gut eine Szene zum Drachen passt (Zahl der Treffer). */
@@ -174,7 +189,7 @@ export interface AusflugWahl {
 export interface AusflugSzene {
   readonly drachenId: string;
   readonly name: string;
-  readonly ziel: { readonly id: AusflugszielId; readonly name: string; readonly reiten: boolean };
+  readonly ziel: { readonly id: AusflugszielId; readonly name: string; readonly reiten: boolean; readonly amHof: boolean };
   readonly szeneId: string;
   /** Schlüssel des Szenenbilds in dieser Lage (`szenenBild`): meist `szeneId`, bei einer Fassung mit eigenem Bild dieses. */
   readonly bild: string;
@@ -235,7 +250,7 @@ function szeneAnzeige(stand: Spielstand, d: Drache, def: AusflugSzeneDef, zielId
   const lage = lageVon(stand);
   const schonung = schonungsGrund(stand, d.id);
   return {
-    drachenId: d.id, name: d.rufname, ziel: { id: ziel.id, name: ziel.name, reiten: ziel.reiten }, szeneId: def.id, bild: szenenBild(def, a, lage),
+    drachenId: d.id, name: d.rufname, ziel: { id: ziel.id, name: ziel.name, reiten: ziel.reiten, amHof: ziel.amHof }, szeneId: def.id, bild: szenenBild(def, a, lage),
     titel: fuelleText(def.titel, d), text: fuelleText(szenenText(def, a, lage), d),
     wahl: def.wahl.flatMap((w: AusflugWahlDef, i): AusflugWahl[] => {
       const offen = wahlOffen(stand, d, w);
@@ -269,7 +284,9 @@ export function brichAuf(
   const d = strom.stand.drachen[drachenId]!;
   const def = szene(strom.stand, d, strom.zufall);
   const ziel = AUSFLUGSZIELE[def.ziel];
-  let s = nutzeTag(strom.stand, 'ausflug', drachenId, `Ausflug mit ${d.rufname} ${ziel.richtung}: ${fuelleText(def.titel, d)}.`, drachenId);
+  let s = ziel.amHof
+    ? mitZeitraumEreignis(strom.stand, { art: 'besondererTag', text: `Am Gestüt mit ${d.rufname}: ${fuelleText(def.titel, d)}.`, drachenId })
+    : nutzeTag(strom.stand, 'ausflug', drachenId, `Ausflug mit ${d.rufname} ${ziel.richtung}: ${fuelleText(def.titel, d)}.`, drachenId);
   s = {
     ...s,
     zuwendung: {
@@ -401,12 +418,13 @@ export function waehleImAusflug(
   const wirkungen: string[] = [];
   if (probe) wirkungen.push(`${probe.name}: ${probe.gelungen ? 'gelungen' : 'misslungen'}`);
 
-  // Bindung: der Ausflug selbst (nicht noch einmal in einer Folgeszene am selben Tag) und die Wahl; Wasserratten gewinnen an Küste und Bergsee mehr.
+  // Bindung: der Ausflug selbst (nicht in einer Folgeszene und nicht bei Hof-Szenen ohne besonderen Tag) und die Wahl; Wasserratten gewinnen an Küste und Bergsee mehr.
   const amWasser = EIGENHEIT_WIRKUNG.wasserratteZiele.includes(def.ziel);
   const wasserFaktor = amWasser && hatEigenheit(d, 'wasserratte') ? EIGENHEIT_WIRKUNG.wasserratteFaktor : 1;
-  const b = tagesBindung(d, s.woche, ((a.folge ? 0 : TAETIGKEITEN.ausflug.bindung) + (e.bindung ?? 0)) * wasserFaktor);
+  const grundBindung = a.folge || ziel.amHof ? 0 : TAETIGKEITEN.ausflug.bindung;
+  const b = tagesBindung(d, s.woche, (grundBindung + (e.bindung ?? 0)) * wasserFaktor);
   d = b.drache;
-  wirkungen.push(`Bindung +${zahlText(b.zuwachs)}`);
+  if (b.zuwachs > 0) wirkungen.push(`Bindung +${zahlText(b.zuwachs)}`);
   if (e.erfahrung) {
     const x = erfahrungsZuwachs(d.erfahrung[e.erfahrung.disziplin], e.erfahrung.wert * wasserFaktor);
     d = mitErfahrung(d, e.erfahrung.disziplin, x, s.woche);
@@ -452,7 +470,7 @@ export function waehleImAusflug(
   // Das gezeigte Bild (Lage vor der Wahl): Eine Fassung mit eigenem Bild bleibt so in Erinnerung, wie sie gesehen wurde.
   const bild = szenenBild(def, stand.ausfluege, lageVon(stand));
   d = mitLebensbuch(d, {
-    woche: s.woche, art: 'ausflug', text: `Ausflug ${ziel.richtung}: ${fuelleText(def.titel, d)}.`, bezug: def.id,
+    woche: s.woche, art: 'ausflug', text: ziel.amHof ? `Am Gestüt: ${fuelleText(def.titel, d)}.` : `Ausflug ${ziel.richtung}: ${fuelleText(def.titel, d)}.`, bezug: def.id,
     ...(bild === def.id ? {} : { bild }),
   });
   // Beiname: nur der erste bleibt.
@@ -480,8 +498,8 @@ export function waehleImAusflug(
     if (glueck.zeile) wirkungen.push(glueck.zeile);
   }
 
-  const stimmung = 1 + (e.stimmung ?? 0);
-  d = froher(d);
+  const stimmung = (ziel.amHof ? 0 : 1) + (e.stimmung ?? 0);
+  if (!ziel.amHof || (e.stimmung ?? 0) > 0) d = froher(d);
   // K.-o.-Kampfproben (Grauschwinge, Steinkreis) prüfen Blessuren nach eigenem Rest-LP-Anteil (ADR 0037).
   let blessurEreignis: string | null = null;
   if (probe?.art === 'disziplin' && probe.disziplin === 'kampf' && probe.eigenLp) {

@@ -16,7 +16,7 @@ import type { ProbenKulisse } from './minispiele.ts';
 import type { FundstueckId } from './trophaeenzimmer.ts';
 import type { GlueckId } from './gluecksbringer.ts';
 
-export type AusflugszielId = 'wald' | 'kueste' | 'bergsee' | 'ruinen' | 'wolkenkamm' | 'nebelinseln';
+export type AusflugszielId = 'gestuet' | 'wald' | 'kueste' | 'bergsee' | 'ruinen' | 'wolkenkamm' | 'nebelinseln';
 
 export interface AusflugszielDef {
   readonly id: AusflugszielId;
@@ -26,19 +26,25 @@ export interface AusflugszielDef {
   readonly beschreibung: string;
   /** Nur reitend erreichbar: ab der Bindungsstufe „Verbunden“, mit einem erwachsenen, flugfähigen Drachen. */
   readonly reiten: boolean;
+  /** Ort am eigenen Hof (kein Reiseziel): verbraucht keinen der 3 besonderen Tage und gibt keine freie Tages-Grundbindung. */
+  readonly amHof: boolean;
 }
 
 export const AUSFLUGSZIELE: Readonly<Record<AusflugszielId, AusflugszielDef>> = {
-  wald: { id: 'wald', name: 'Wald', richtung: 'in den Wald', reiten: false, beschreibung: 'Moos, Pilze und alte Eichen gleich hinter der Koppel.' },
-  kueste: { id: 'kueste', name: 'Küste', richtung: 'an die Küste', reiten: false, beschreibung: 'Wind, Salz und weiter Strand, einen halben Tag zu Fuß.' },
-  bergsee: { id: 'bergsee', name: 'Bergsee', richtung: 'an den Bergsee', reiten: false, beschreibung: 'Klares, kaltes Wasser zwischen Geröll und Latschen.' },
-  ruinen: { id: 'ruinen', name: 'Ruinen', richtung: 'zu den Ruinen', reiten: false, beschreibung: 'Die alte Burg auf dem Hügel, wo früher Drachenreiter lebten.' },
+  gestuet: {
+    id: 'gestuet', name: 'Gestüt', richtung: 'am Gestüt', reiten: false, amHof: true,
+    beschreibung: 'Auf dem eigenen Hof – im Herrenhaus, im Trophäenzimmer und rund um den Stall.',
+  },
+  wald: { id: 'wald', name: 'Wald', richtung: 'in den Wald', reiten: false, amHof: false, beschreibung: 'Moos, Pilze und alte Eichen gleich hinter der Koppel.' },
+  kueste: { id: 'kueste', name: 'Küste', richtung: 'an die Küste', reiten: false, amHof: false, beschreibung: 'Wind, Salz und weiter Strand, einen halben Tag zu Fuß.' },
+  bergsee: { id: 'bergsee', name: 'Bergsee', richtung: 'an den Bergsee', reiten: false, amHof: false, beschreibung: 'Klares, kaltes Wasser zwischen Geröll und Latschen.' },
+  ruinen: { id: 'ruinen', name: 'Ruinen', richtung: 'zu den Ruinen', reiten: false, amHof: false, beschreibung: 'Die alte Burg auf dem Hügel, wo früher Drachenreiter lebten.' },
   wolkenkamm: {
-    id: 'wolkenkamm', name: 'Wolkenkamm', richtung: 'zum Wolkenkamm', reiten: true,
+    id: 'wolkenkamm', name: 'Wolkenkamm', richtung: 'zum Wolkenkamm', reiten: true, amHof: false,
     beschreibung: 'Gipfel über den Wolken, hoch über allen Wegen.',
   },
   nebelinseln: {
-    id: 'nebelinseln', name: 'Nebelinseln', richtung: 'zu den Nebelinseln', reiten: true,
+    id: 'nebelinseln', name: 'Nebelinseln', richtung: 'zu den Nebelinseln', reiten: true, amHof: false,
     beschreibung: 'Kleine Inseln draußen im Meer, oft im Nebel verborgen.',
   },
 };

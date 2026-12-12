@@ -29,7 +29,7 @@
 <Fenster art="pergament" breite="breit" titel="Wandkarte" untertitel="Norden ist oben" onschliessen={schliessen}>
   <figure class="wandkarte" style:aspect-ratio="{b.breite} / {b.hoehe}" data-karte data-platzhalter={istPlatzhalter(KARTE_BILD) ? '' : undefined}>
     <img src={bildUrl(KARTE_BILD)} alt="Karte der Gegend um das Gestüt" />
-    <span class="ort fest" style:left="{GESTUET_LAGE.u * 100}%" style:top="{GESTUET_LAGE.v * 100}%" aria-hidden="true">Gestüt</span>
+    {#if !ziele.some((z) => z.id === 'gestuet')}<span class="ort fest" style:left="{GESTUET_LAGE.u * 100}%" style:top="{GESTUET_LAGE.v * 100}%" aria-hidden="true">Gestüt</span>{/if}
     <button type="button" class="ort stadt" style:left="{STADT_LAGE.u * 100}%" style:top="{STADT_LAGE.v * 100}%" data-karte-stadt onclick={() => oberflaeche.betrete('stadt')}>
       Stadt
     </button>

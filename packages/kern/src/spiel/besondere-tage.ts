@@ -60,9 +60,15 @@ export function besondereTage(stand: Spielstand): BesondereTage {
   };
 }
 
+/** Prüft, ob kein begonnener Ausflug auf eine Wahl wartet; Grund oder `null`. */
+export function pruefeKeinAusflugOffen(stand: Spielstand): string | null {
+  return stand.zuwendung.ausflug ? 'Erst den begonnenen Ausflug zu Ende bringen.' : null;
+}
+
 /** Prüft, ob gerade ein besonderer Tag möglich ist (noch einer übrig, kein Ausflug offen); Grund oder `null`. */
 export function pruefeBesondererTag(stand: Spielstand): string | null {
-  if (stand.zuwendung.ausflug) return 'Erst den begonnenen Ausflug zu Ende bringen.';
+  const offen = pruefeKeinAusflugOffen(stand);
+  if (offen) return offen;
   if (besondereTage(stand).uebrig <= 0) return `In diesem ${JAHRESZEIT_NAMEN[kalender(stand.woche).jahreszeit]} sind alle besonderen Tage verbraucht.`;
   return null;
 }

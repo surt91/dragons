@@ -14,7 +14,7 @@ Quelle: Questreihen-Review vom 2026-12-12; alle Punkte entschieden vom Auftragge
 
 ---
 
-- [ ] **R1 · Hof-Gespräche (`ziel: 'gestuet'`), Werkbank-Spuren & Gewölbe-/Gruft-Reihenfolge (Kern).**
+- [x] **R1 · Hof-Gespräche (`ziel: 'gestuet'`), Werkbank-Spuren & Gewölbe-/Gruft-Reihenfolge (Kern).**
   - Eigener Ort `gestuet` für Szenen und Stationen am eigenen Hof: verbraucht **keinen** der 3 `besondereTage` (`besondere-tage.ts`, `ausflug.ts`, `geruecht-spur.ts`) und gibt keine freie Tages-Grundbindung, sondern nur einmalig die Wirkung der abgeschlossenen Szene/Station; eigene Seite „Gestüt“ im `abenteuerbuch(stand)` und Eintrag in `karte(stand)`, sobald am Hof etwas offen oder erlebt ist.
   - Gezielte Startmöglichkeit für `WERKBANK_SZENEN` (`ruinen-truhe`, `brunnen-magnet`), sobald ihr gefertigtes Werkzeug vorhanden und die Szene möglich ist; Buchanmerkung `ABENTEUER_TEXTE.schluesselPasst` passend zum Werkzeug formulieren (nicht „Schlüssel“ für die Magnetangel).
   - `gewoelbe-pforte` und `gewoelbe-halle` (`vergessenes-gewoelbe.ts`) auf `ziel: 'gestuet'` umstellen (kein Reiseziel „Ruinen“ mehr fürs eigene Trophäenzimmer).

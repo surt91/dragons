@@ -312,7 +312,8 @@ describe('Abenteuer als Tabelle', () => {
     const mitSchluessel: Spielstand = { ...s0, ausfluege: { ...s0.ausfluege, gegenstaende: ['ruinenschluessel'] } };
     const truhe = abenteuerbuchSeite(mitSchluessel, 'ruinen')!.eintraege.find((e) => e.schluessel === 'szene:ruinen-truhe');
     expect(truhe).toMatchObject({
-      art: 'szene', zustand: 'geruecht', erstesMal: null, schluesselId: 'ruinenschluessel', schluesselHinweis: ABENTEUER_TEXTE.schluesselPasst,
+      art: 'szene', zustand: 'geruecht', erstesMal: null, schluesselId: 'ruinenschluessel',
+      schluesselHinweis: ABENTEUER_TEXTE.schluesselPasst.replaceAll('{gegenstand}', 'Alter Schlüssel'),
     });
     // Nach dem Erleben entfallen Schlüssel-Grund und Hinweis
     const erlebt = waehleImAusflug({ ...mitSchluessel, zuwendung: { ...mitSchluessel.zuwendung, ausflug: { drachenId: id, ziel: 'ruinen', szene: 'ruinen-truhe', woche: s0.woche } } }, 0).stand;

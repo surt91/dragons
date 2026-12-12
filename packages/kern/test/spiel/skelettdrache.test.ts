@@ -30,6 +30,10 @@ function mitAllenBannstueckenUndWerkbank(seed = 21, art: SpielArt = 'glutdrache'
         ...s.ausfluege,
         geruechte: ['glocke', 'laterne', 'odila', 'windharfe', 'handschuh', 'namensband', 'steinei', 'gruft'],
         gegenstaende: ['glockenbronze', 'bernsteinoel', 'harfensaiten', 'sattelfett', 'polierkreide', 'glutasche'],
+        erlebt: {
+          ...s.ausfluege.erlebt,
+          'gewoelbe-halle': { anzahl: 1, ersteWoche: 1, ersterDrache: dracheId, gewaehlt: [0], abgeschlossen: 1 },
+        },
       },
       trophaeenzimmer: {
         fundstuecke: [
@@ -117,6 +121,17 @@ describe('Skelettdrachen-Quest (Grauschwinge, ADR 0032, C4 & C12)', () => {
     expect(besitztFundstueck(ende.stand, 'bannstueckGlocke')).toBe(true);
     expect(ende.stand.ausfluege.geruechte).toContain('glockenklang');
     expect(waechterhalleOffen(ende.stand)).toBe(false);
+    // R1: Solange `gewoelbe-halle` nicht abgeschlossen ist, bleibt die Gruft noch gesperrt; danach ist sie auch bei 0 Bannstücken offen.
+    const naechsteSaison: Spielstand = { ...ende.stand, woche: ende.stand.woche + 6 };
+    expect(pruefeGeruechtNachgehen(naechsteSaison, dracheId, 'gruft', 'ruinen')).toBe('Diese Spur führt erst später weiter.');
+    const mitGewoelbe: Spielstand = {
+      ...naechsteSaison,
+      ausfluege: {
+        ...naechsteSaison.ausfluege,
+        erlebt: { ...naechsteSaison.ausfluege.erlebt, 'gewoelbe-halle': { anzahl: 1, ersteWoche: 1, ersterDrache: dracheId, gewaehlt: [0], abgeschlossen: 1 } },
+      },
+    };
+    expect(pruefeGeruechtNachgehen(mitGewoelbe, dracheId, 'gruft', 'ruinen')).toBeNull();
   });
 
   it('skaliert Grauschwinges Kampfstärke über die Tabelle (0 bis 6 Bannstücke) ohne Fehlversuchs-Nachlass', () => {

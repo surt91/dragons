@@ -11,11 +11,13 @@
  * - **Sperrgrund** aus dem Kern: der des Ausflugs (Tag, Drache, Reiten), sonst die fehlende Ausrüstung der Szene.
  * - **Spielstand:** nichts Neues. Der laufende Ausflug merkt sich wie immer nur die Szene.
  */
-import { ABENTEUER_TEXTE, GERUECHTE, type GeruechtId } from './daten/abenteuer.ts';
+import { ABENTEUER_TEXTE, GEGENSTAENDE, type GegenstandId, GERUECHTE, type GeruechtId } from './daten/abenteuer.ts';
 import type { AusflugSzeneDef, AusflugszielId } from './daten/ausfluege.ts';
+import { WERKBANK_SZENEN } from './daten/werkbank.ts';
 import { KETTE_DES_GERUECHTS, offeneSzenenDesGeruechts } from './geruecht-folge.ts';
-import { type AusflugSzene, brichAuf, pruefeAusflug } from './ausflug.ts';
-import { lageVon, szeneFehlt } from './voraussetzungen.ts';
+import { type AusflugSzene, brichAuf, pruefeAufbruch } from './ausflug.ts';
+import { fuelleText } from './grundlagen.ts';
+import { lageVon, szeneFehlt, szeneMoeglich } from './voraussetzungen.ts';
 import { type Spielstand, Spielfehler } from './typen.ts';
 
 /** Ein Gerücht, dem man nachgehen kann, mit dem Ziel seiner nächsten Szene. */
@@ -50,8 +52,8 @@ export function pruefeGeruechtNachgehen(stand: Spielstand, drachenId: string, ge
   if (!Object.hasOwn(GERUECHTE, geruecht)) return ABENTEUER_TEXTE.geruechtUnbekannt;
   const def = szeneAmZiel(stand, geruecht, ziel);
   if (typeof def === 'string') return def;
-  const ausflug = pruefeAusflug(stand, drachenId, def.ziel);
-  if (ausflug) return ausflug;
+  const aufbruch = pruefeAufbruch(stand, drachenId, def.ziel);
+  if (aufbruch) return aufbruch;
   return szeneFehlt(def, stand.ausfluege, lageVon(stand));
 }
 
@@ -78,5 +80,64 @@ export function geheGeruechtNach(stand: Spielstand, drachenId: string, geruecht:
   if (grund) throw new Spielfehler('ausflugNichtMoeglich', grund);
   const def = szeneAmZiel(stand, geruecht, ziel);
   if (typeof def === 'string') throw new Spielfehler('ausflugNichtMoeglich', def);
+  return brichAuf(stand, drachenId, () => def);
+}
+
+// ---------------------------------------------------------------- Werkbank-Spuren
+
+/** Eine offene Werkbank-Szene (`WERKBANK_SZENEN`), die ein gefertigtes Stück der Werkbank öffnet. */
+export interface WerkbankSpur {
+  readonly szeneId: string;
+  readonly titel: string;
+  readonly ziel: AusflugszielId;
+  readonly werkzeug: GegenstandId;
+  readonly werkzeugName: string;
+  /** Warum dieser Drache ihr gerade nicht nachgehen kann (`pruefeWerkbankSzene`), sonst `null`. */
+  readonly grund: string | null;
+}
+
+function werkzeugDerSzene(def: AusflugSzeneDef): GegenstandId {
+  const v = def.voraussetzungen?.find((x) => x.art === 'gegenstand' && GEGENSTAENDE[x.gegenstand].herkunft.art === 'werkbank');
+  if (!v || v.art !== 'gegenstand') throw new Error(`Werkbank-Szene ${def.id} nennt kein Werkbank-Stück.`);
+  return v.gegenstand;
+}
+
+/**
+ * Prüft, ob ein Drache einer Werkbank-Szene (`ruinen-truhe`, `brunnen-magnet`) gezielt nachgehen kann; Grund oder
+ * `null`. Verlangt, dass die Szene möglich ist (Werkzeug gefertigt, noch nicht abgeschlossen) und der Aufbruch zum Ziel
+ * geht (`pruefeAufbruch`).
+ */
+export function pruefeWerkbankSzene(stand: Spielstand, drachenId: string, szeneId: string): string | null {
+  const def = WERKBANK_SZENEN.find((x) => x.id === szeneId);
+  if (!def) return ABENTEUER_TEXTE.werkbankSpurUnbekannt;
+  if (stand.ausfluege.erlebt[def.id]?.abgeschlossen !== undefined) return ABENTEUER_TEXTE.geruechtErledigt;
+  const fehlt = szeneFehlt(def, stand.ausfluege, lageVon(stand));
+  if (fehlt) return fehlt;
+  return pruefeAufbruch(stand, drachenId, def.ziel);
+}
+
+/** Alle derzeit offenen Werkbank-Szenen (Werkzeug gefertigt und Voraussetzungen erfüllt) mit Sperrgrund für den Drachen. */
+export function werkbankSpuren(stand: Spielstand, drachenId: string): WerkbankSpur[] {
+  const lage = lageVon(stand);
+  return WERKBANK_SZENEN
+    .filter((def) => szeneMoeglich(def, stand.ausfluege, lage))
+    .map((def) => {
+      const werkzeug = werkzeugDerSzene(def);
+      return {
+        szeneId: def.id,
+        titel: fuelleText(def.titel, null),
+        ziel: def.ziel,
+        werkzeug,
+        werkzeugName: GEGENSTAENDE[werkzeug].name,
+        grund: pruefeWerkbankSzene(stand, drachenId, def.id),
+      };
+    });
+}
+
+/** Geht einer Werkbank-Szene gezielt nach (verbraucht einen besonderen Tag, außer am Hof) und liefert die Szene. */
+export function geheWerkbankSzeneNach(stand: Spielstand, drachenId: string, szeneId: string): { stand: Spielstand; szene: AusflugSzene } {
+  const grund = pruefeWerkbankSzene(stand, drachenId, szeneId);
+  if (grund) throw new Spielfehler('ausflugNichtMoeglich', grund);
+  const def = WERKBANK_SZENEN.find((x) => x.id === szeneId)!;
   return brichAuf(stand, drachenId, () => def);
 }

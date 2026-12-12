@@ -185,7 +185,7 @@ describe('Erlebte Szenen und Voraussetzungen (Vorbereitung Abenteuerbuch)', () =
     const bezuege = AUSFLUG_SZENEN.flatMap((x) => [...(x.voraussetzungen ?? []), ...x.wahl.flatMap((w) => w.voraussetzungen ?? [])])
       .flatMap((v) => ('szene' in v ? [v.szene] : []));
     expect(bezuege.filter((id) => !ids.has(id))).toEqual([]);
-    for (const ziel of Object.keys(AUSFLUGSZIELE)) {
+    for (const ziel of Object.values(AUSFLUGSZIELE).filter((z) => !z.amHof).map((z) => z.id)) {
       const offen = AUSFLUG_SZENEN.filter((x) => x.ziel === ziel && !x.voraussetzungen && !x.wahl.some((w) => w.ergebnis.schliesstAb));
       expect(offen.length).toBeGreaterThanOrEqual(1);
     }

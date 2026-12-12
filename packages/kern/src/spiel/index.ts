@@ -167,10 +167,13 @@ export {
   type Trainingsplatz, type AnlagenInfo, type GegnerFuehrung, type Uebungsziel, type Uebungslauf, type Uebungsergebnis, type LehrauftragInfo,
 } from './trainingsplatz.ts';
 export {
-  ausflugsziele, pruefeAusflug, beginneAusflug, laufenderAusflug, pruefeAusflugswahl, waehleImAusflug, wahlOffen, fehlendeGegenstaende,
+  ausflugsziele, pruefeAufbruch, pruefeAusflug, beginneAusflug, laufenderAusflug, pruefeAusflugswahl, waehleImAusflug, wahlOffen, fehlendeGegenstaende,
   type AusflugszielInfo, type AusflugSzene, type AusflugWahl, type AusflugErgebnis,
 } from './ausflug.ts';
-export { geruechtSpuren, pruefeGeruechtNachgehen, geheGeruechtNach, type GeruechtSpur } from './geruecht-spur.ts';
+export {
+  geruechtSpuren, pruefeGeruechtNachgehen, geheGeruechtNach, werkbankSpuren, pruefeWerkbankSzene, geheWerkbankSzeneNach,
+  type GeruechtSpur, type WerkbankSpur,
+} from './geruecht-spur.ts';
 export { geruechtBezuege, geruechtSperre, type GeruechtBezug } from './geruecht-folge.ts';
 export {
   voraussetzungErfuellt, alleErfuellt, fehlendeGegenstandIds, szeneFehlt, szeneMoeglich, ketteErfuellt, VORAUSSETZUNG_ROLLE,

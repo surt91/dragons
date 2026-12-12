@@ -4,9 +4,10 @@
  */
 import { describe, expect, it } from 'vitest';
 import {
-  AUSFLUG_SZENEN, GERUECHTE, GERUECHT_IDS, type GeruechtId, type Spielstand, SCHATZSUCHEN, SCHATZSUCHE_IDS, SZENEN_KETTEN, Spielfehler,
-  geheGeruechtNach, geruechtBezuege, geruechtSpuren, kettenSzenen, laufenderAusflug, pruefeGeruechtNachgehen, szeneFehlt, szeneMoeglich,
-  waehleImAusflug, ABENTEUER_TEXTE, geruechtSperre, lageVon,
+  AUSFLUG_SZENEN, AUSFLUGSZIELE, GERUECHTE, GERUECHT_IDS, type GeruechtId, type Spielstand, SCHATZSUCHEN, SCHATZSUCHE_IDS, SZENEN_KETTEN, Spielfehler,
+  abenteuerbuch, abenteuerbuchSeite, besondereTage, beginneAusflug, geheGeruechtNach, geheWerkbankSzeneNach, geruechtBezuege, geruechtSpuren, karte, kettenSzenen,
+  laufenderAusflug, pruefeAusflug, pruefeGeruechtNachgehen, pruefeWerkbankSzene, szeneFehlt, szeneMoeglich, waehleImAusflug, werkbankSpuren,
+  ABENTEUER_TEXTE, TAETIGKEITEN, geruechtSperre, lageVon,
 } from '../../src/index.ts';
 import { waehleSzene } from '../../src/spiel/ausflug.ts';
 import { erzeugeZufall } from '../../src/zufall.ts';
@@ -121,7 +122,16 @@ describe('Nr. 31: einem Gerücht nachgehen', () => {
   it('ohne Gerücht keine Spur; mit Gerücht genau eine je ankündigendem Gerücht, am Ziel der nächsten Szene', () => {
     const { s, a } = gestuet();
     expect(geruechtSpuren(s, a)).toEqual([]);
-    const alle = { ...s, ausfluege: { ...s.ausfluege, geruechte: [...GERUECHT_IDS] } };
+    // `gruft-abstieg` verlangt `gewoelbe-halle` (R1): ohne Gewölbe bleibt `gruft` noch gesperrt, mit Gewölbe ist alles offen.
+    const ohneGewoelbe = { ...s, ausfluege: { ...s.ausfluege, geruechte: [...GERUECHT_IDS] } };
+    expect(geruechtSpuren(ohneGewoelbe, a).some((x) => x.geruecht === 'gruft')).toBe(false);
+    const alle: Spielstand = {
+      ...ohneGewoelbe,
+      ausfluege: {
+        ...ohneGewoelbe.ausfluege,
+        erlebt: { 'gewoelbe-halle': { anzahl: 1, ersteWoche: s.woche, ersterDrache: a, gewaehlt: [0], abgeschlossen: s.woche } },
+      },
+    };
     const spuren = geruechtSpuren(alle, a);
     expect(new Set(spuren.map((x) => x.geruecht))).toEqual(ankuendigend);
     for (const sp of spuren) {
@@ -250,7 +260,7 @@ describe('Spieltest 10, Nr. 18: Gerüchte nur einmal und mit Grund', () => {
     const alleGeruechte = [...new Set(frei.flatMap((x) => x.wahl.flatMap((w) => [w.ergebnis.geruecht, w.misslungen?.geruecht].filter((g) => g !== undefined))))];
     const s: Spielstand = { ...s0, ausfluege: { ...s0.ausfluege, geruechte: alleGeruechte } };
     const d = s.drachen[a]!;
-    const ziele = [...new Set(AUSFLUG_SZENEN.map((x) => x.ziel))];
+    const ziele = [...new Set(AUSFLUG_SZENEN.map((x) => x.ziel))].filter((z) => !AUSFLUGSZIELE[z].amHof);
     for (const ziel of ziele) {
       // Jedes Ziel hat mindestens zwei freie Alltagsszenen ohne Gerücht (D7): der Rückfall greift nicht mehr.
       const ohneGeruecht = AUSFLUG_SZENEN.filter((x) => x.ziel === ziel && !x.vorrang && !x.nurUeberSpur && !frei.includes(x) && alleErfuelltFuer(s, x));
@@ -270,6 +280,97 @@ describe('Spieltest 10, Nr. 18: Gerüchte nur einmal und mit Grund', () => {
         for (const w of sz.wahl) expect(w.ergebnis.geruecht, `${sz.id} kündigt die eigene Kette an`).not.toBe(k.geruecht);
       }
     }
+  });
+});
+
+describe('R1: Hof-Gespräche (ziel: gestuet) & Werkbank-Spuren', () => {
+  it('ziel: gestuet verbraucht keinen besonderen Tag, gibt keine Tages-Grundbindung und erscheint in Buch und Karte', () => {
+    const { s: s0, a } = gestuet();
+    // Freier Ausflug aufs eigene Gestüt ist nicht möglich.
+    expect(pruefeAusflug(s0, a, 'gestuet')).toBe(ABENTEUER_TEXTE.amHofNurSpur);
+    // Alle 3 besonderen Tage verbrauchen.
+    let s = s0;
+    for (let i = 0; i < 3; i++) {
+      s = waehleImAusflug(beginneAusflug(s, a, 'wald').stand, 0).stand;
+    }
+    expect(besondereTage(s).uebrig).toBe(0);
+
+    // Gewölbe-Stationen 1 & 2 erledigt → `gewoelbe-pforte` am Gestüt ist offen.
+    const erlebt = { anzahl: 1, ersteWoche: s.woche, ersterDrache: a, gewaehlt: [0], abgeschlossen: s.woche };
+    s = {
+      ...s,
+      ausfluege: {
+        ...s.ausfluege,
+        geruechte: ['gewoelbe'],
+        erlebt: { 'gewoelbe-grundriss': erlebt, 'gewoelbe-schluessel': erlebt },
+      },
+    };
+    expect(abenteuerbuch(s).seiten.some((x) => x.ziel === 'gestuet')).toBe(true);
+    expect(abenteuerbuchSeite(s, 'gestuet')?.mehrZuEntdecken).toBe(false);
+    expect(karte(s).gestuet).toMatchObject({ zustand: 'unbekannt', offen: true });
+
+    // Trotz 0 besonderer Tage startet `gewoelbe-pforte` am Gestüt.
+    expect(pruefeGeruechtNachgehen(s, a, 'gewoelbe', 'gestuet')).toBeNull();
+    const bindungVorher = s.drachen[a]!.bindung;
+    const pforte = geheGeruechtNach(s, a, 'gewoelbe', 'gestuet');
+    expect(pforte.szene.szeneId).toBe('gewoelbe-pforte');
+    expect(pforte.szene.ziel.amHof).toBe(true);
+    expect(besondereTage(pforte.stand).uebrig).toBe(0);
+
+    // Wahl 0 gibt nur die Szenen-Bindung (2), nicht zusätzlich die Ausflugs-Grundbindung.
+    const nachPforte = waehleImAusflug(pforte.stand, 0);
+    expect(nachPforte.ergebnis.folge?.szeneId).toBe('gewoelbe-halle');
+    const bindungMitGrund = bindungVorher + TAETIGKEITEN.ausflug.bindung + 2;
+    expect(nachPforte.stand.drachen[a]!.bindung).toBeLessThan(bindungMitGrund);
+    expect(nachPforte.stand.drachen[a]!.bindung).toBeGreaterThan(bindungVorher);
+
+    const nachHalle = waehleImAusflug(nachPforte.stand, 0);
+    expect(besondereTage(nachHalle.stand).uebrig).toBe(0);
+    expect(karte(nachHalle.stand).gestuet).toMatchObject({ zustand: 'abgeschlossen', offen: false });
+  });
+
+  it('Werkbank-Szenen (ruinen-truhe, brunnen-magnet) sind gezielt startbar und nennen ihr Werkzeug im Buch', () => {
+    const { s: s0, a } = gestuet();
+    expect(werkbankSpuren(s0, a)).toEqual([]);
+    expect(pruefeWerkbankSzene(s0, a, 'ruinen-truhe')).not.toBeNull();
+    expect(pruefeWerkbankSzene(s0, a, 'brunnen-magnet')).not.toBeNull();
+
+    // Alter Schlüssel → ruinen-truhe offen und direkt startbar.
+    const mitSchluessel: Spielstand = {
+      ...s0,
+      ausfluege: { ...s0.ausfluege, gegenstaende: ['ruinenschluessel'] },
+    };
+    expect(werkbankSpuren(mitSchluessel, a)).toEqual([
+      expect.objectContaining({ szeneId: 'ruinen-truhe', ziel: 'ruinen', werkzeug: 'ruinenschluessel', grund: null }),
+    ]);
+    const truheSeite = abenteuerbuchSeite(mitSchluessel, 'ruinen')?.eintraege.find((e) => e.art === 'szene' && e.szeneId === 'ruinen-truhe');
+    expect(truheSeite?.art === 'szene' && truheSeite.schluesselHinweis).toContain('Alter Schlüssel');
+    expect(karte(mitSchluessel).ruinen.offen).toBe(true);
+
+    const truheStart = geheWerkbankSzeneNach(mitSchluessel, a, 'ruinen-truhe');
+    expect(truheStart.szene.szeneId).toBe('ruinen-truhe');
+    expect(besondereTage(truheStart.stand).uebrig).toBe(2);
+    const nachTruhe = waehleImAusflug(truheStart.stand, 0).stand;
+    expect(werkbankSpuren(nachTruhe, a)).toEqual([]);
+    expect(pruefeWerkbankSzene(nachTruhe, a, 'ruinen-truhe')).toBe(ABENTEUER_TEXTE.geruechtErledigt);
+
+    // Magnetangel + abgeschlossener Burgbrunnen → brunnen-magnet offen, Buchtext nennt Magnetangel (nicht „Schlüssel“).
+    const mitAngel: Spielstand = {
+      ...s0,
+      ausfluege: {
+        ...s0.ausfluege,
+        gegenstaende: ['magnetangel'],
+        erlebt: { 'brunnen-schreihals': { anzahl: 1, ersteWoche: s0.woche, ersterDrache: a, gewaehlt: [0], abgeschlossen: s0.woche } },
+      },
+    };
+    expect(werkbankSpuren(mitAngel, a)).toEqual([
+      expect.objectContaining({ szeneId: 'brunnen-magnet', ziel: 'ruinen', werkzeug: 'magnetangel', grund: null }),
+    ]);
+    const brunnenSeite = abenteuerbuchSeite(mitAngel, 'ruinen')?.eintraege.find((e) => e.art === 'szene' && e.szeneId === 'brunnen-magnet');
+    expect(brunnenSeite?.art === 'szene' && brunnenSeite.schluesselHinweis).toContain('Magnetangel');
+    expect(brunnenSeite?.art === 'szene' && brunnenSeite.schluesselHinweis).not.toContain('Schlüssel');
+    const brunnenStart = geheWerkbankSzeneNach(mitAngel, a, 'brunnen-magnet');
+    expect(brunnenStart.szene.szeneId).toBe('brunnen-magnet');
   });
 });
 

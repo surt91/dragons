@@ -96,10 +96,17 @@
   /** Szenenbild (ADR 0032): 3:2-Kulisse mit passender Drachendarstellung (`ganz` | `nah` | `ohne`); `null`, solange die Szene noch keines hat. */
   const szenenbild = $derived(szene ? ausflugSzeneBild(szene.bild, szene.ziel.id) : null);
   const szenenDrache = $derived(szenenbild ? SZENEN_LAGEN[szenenbildLage(szenenbild)].drache : 'ohne');
+  const ODILA_PORTRAET = { bild: 'portraets/odila', name: 'Odila vom Bergsee', rolle: 'Chronistin' } as const;
+  const JOST_PORTRAET = { bild: 'portraets/stallbursche', name: 'Stallbursche Jost', rolle: 'Stallbursche' } as const;
   /** Wiederkehrende Gesprächspersonen in Ausflugsszenen, die ihr eigenes Porträt tragen (Daten statt Fallunterscheidung). */
   const SZENEN_PORTRAET: Readonly<Record<string, { readonly bild: string; readonly name: string; readonly rolle: string }>> = {
-    'odila-pfad': { bild: 'portraets/odila', name: 'Odila vom Bergsee', rolle: 'Chronistin' },
-    'odila-stube': { bild: 'portraets/odila', name: 'Odila vom Bergsee', rolle: 'Chronistin' },
+    'odila-pfad': ODILA_PORTRAET,
+    'odila-stube': ODILA_PORTRAET,
+    'odila-harfe': ODILA_PORTRAET,
+    'odila-name': ODILA_PORTRAET,
+    'glocke-giesshuette': ODILA_PORTRAET,
+    'gruft-epilog': ODILA_PORTRAET,
+    'gewoelbe-pforte': JOST_PORTRAET,
   };
   const begegnung = $derived(szene ? (SZENEN_PORTRAET[szene.szeneId] ?? null) : null);
   /** Relative Größe der Papierfigur vor der Szenenkulisse je Lebensphase – vollständig. */

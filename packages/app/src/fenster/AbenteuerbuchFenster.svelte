@@ -15,10 +15,13 @@
 <script lang="ts">
   import { untrack } from 'svelte';
   import {
-    AUSFLUGSZIELE, GUETE_NAMEN, type AbenteuerEintrag, type AbenteuerbuchEintrag, type SzenenEintrag, type EintragZustand, type SchatzsucheEintrag, type ErstesMal, type GegenstandHerkunft, SELTENHEIT, abenteuerbuch,
-    ausruestung, liesAbenteuerbuchSeite,
+    AUSFLUGSZIELE, GUETE_NAMEN, SCHATZSUCHEN, type AbenteuerEintrag, type AbenteuerbuchEintrag, type AusflugszielId, type SzenenEintrag, type EintragZustand,
+    type SchatzsucheEintrag, type ErstesMal, type GegenstandHerkunft, type GeruechtId, SELTENHEIT, abenteuerDef, abenteuerbuch, ausruestung, beginneAusflug,
+    besondereTage, eigeneDrachen, geheGeruechtNach, geheWerkbankSzeneNach, liesAbenteuerbuchSeite, pruefeAufbruch, pruefeAusflug, pruefeGeruechtNachgehen,
+    pruefeWerkbankSzene,
   } from '@drachen/kern';
   import Fenster from './Fenster.svelte';
+  import Aktionsknopf from '../lib/komponenten/Aktionsknopf.svelte';
   import Buchseite from '../lib/komponenten/Buchseite.svelte';
   import Info from '../lib/komponenten/Info.svelte';
   import Piktogramm from '../lib/komponenten/Piktogramm.svelte';
@@ -33,6 +36,42 @@
   const s = $derived(spiel.stand);
   const buch = $derived(abenteuerbuch(s));
   const besitz = $derived(ausruestung(s));
+  const tage = $derived(besondereTage(s));
+  const drachen = $derived(eigeneDrachen(s));
+  let drachenWahl = $state<string | null>(null);
+  const drachenId = $derived(
+    (drachenWahl && drachen.some((d) => d.id === drachenWahl) ? drachenWahl : null)
+    ?? drachen.find((d) => pruefeAufbruch(s, d.id, 'gestuet') === null)?.id
+    ?? drachen[0]?.id
+    ?? null,
+  );
+  const KEIN_DRACHE = 'Kein Drache im Stall.';
+
+  function starteFrei(ziel: AusflugszielId): void {
+    if (!drachenId) return;
+    const r = spiel.tueMit((st) => beginneAusflug(st, drachenId, ziel));
+    if (r) oberflaeche.ersetze({ art: 'ausflug', drachenId });
+  }
+  function starteSpur(geruecht: GeruechtId, ziel: AusflugszielId): void {
+    if (!drachenId) return;
+    const r = spiel.tueMit((st) => geheGeruechtNach(st, drachenId, geruecht, ziel));
+    if (r) oberflaeche.ersetze({ art: 'ausflug', drachenId });
+  }
+  function starteWerkbank(szeneId: string): void {
+    if (!drachenId) return;
+    const r = spiel.tueMit((st) => geheWerkbankSzeneNach(st, drachenId, szeneId));
+    if (r) oberflaeche.ersetze({ art: 'ausflug', drachenId });
+  }
+  function geruechtVon(e: SchatzsucheEintrag | AbenteuerEintrag): GeruechtId {
+    switch (e.art) {
+      case 'abenteuer': return abenteuerDef(e.id).geruecht;
+      case 'schatzsuche': return SCHATZSUCHEN[e.id].geruecht;
+      default: return e satisfies never;
+    }
+  }
+  function spurKnopfText(ziel: AusflugszielId): string {
+    return AUSFLUGSZIELE[ziel].amHof ? 'Am Hof nachgehen · kein besonderer Tag' : 'Spur nachgehen';
+  }
   /** Die aufgeschlagene Seite: übergeben, sonst beim Öffnen die erste mit Neuem, sonst die erste; danach die gewählte. */
   let zielWahl = $state<string | null>(untrack(() => {
     const seiten = abenteuerbuch(spiel.stand).seiten;
@@ -107,8 +146,29 @@
 
       <Buchseite name={seite ? `Seite: ${seite.name}` : 'Seite'}>
         {#if seite}
+          <div class="aufbruch-zeile" data-buch-aufbruch>
+            <label class="aufbruch-drache">
+              <span class="klein">Aufbrechen mit:</span>
+              <select class="drachen-wahl" value={drachenId ?? ''} onchange={(ev) => (drachenWahl = ev.currentTarget.value)} disabled={drachen.length === 0} data-buch-drache>
+                {#each drachen as d (d.id)}
+                  <option value={d.id}>{d.rufname}</option>
+                {/each}
+              </select>
+            </label>
+            <span class="klein leise" data-buch-tage>· noch {anzahl(tage.uebrig, 'besonderer Tag', 'besondere Tage')}</span>
+          </div>
           <article data-abenteuer-seite={seite.ziel}>
-            <h3 class="seitentitel">{seite.name}{#if AUSFLUGSZIELE[seite.ziel].reiten}<span class="leise klein"> · im Flug</span>{/if}</h3>
+            <div class="seitenkopf">
+              <h3 class="seitentitel">{seite.name}{#if AUSFLUGSZIELE[seite.ziel].reiten}<span class="leise klein"> · im Flug</span>{/if}</h3>
+              {#if !AUSFLUGSZIELE[seite.ziel].amHof}
+                {@const freiGrund = drachenId ? pruefeAusflug(s, drachenId, seite.ziel) : KEIN_DRACHE}
+                <span data-buch-frei={seite.ziel}>
+                  <Aktionsknopf art="klein leise" grund={freiGrund} onclick={() => starteFrei(seite.ziel)}>
+                    <Piktogramm name="karte" /> Freier Ausflug hierhin
+                  </Aktionsknopf>
+                </span>
+              {/if}
+            </div>
             {#each seite.eintraege as e (e.schluessel)}
               {#if e.art === 'schatzsuche'}
                 <section class="eintrag schatzsuche" data-eintrag={e.schluessel} data-zustand={e.zustand}>
@@ -171,6 +231,14 @@
                   </h4>
                   {#if e.erstesMal}<p class="klein leise">Zuerst {erstesMalText(e.erstesMal)}</p>{/if}
                   {#if e.schluesselHinweis}<p class="klein anmerkung" data-schluessel-hinweis={e.schluesselId ?? ''}>{e.schluesselHinweis}</p>{/if}
+                  {#if e.zustand === 'geruecht'}
+                    {@const wbGrund = drachenId ? pruefeWerkbankSzene(s, drachenId, e.szeneId) : KEIN_DRACHE}
+                    <p class="spur-aktion" data-buch-werkbank={e.szeneId}>
+                      <Aktionsknopf art="klein" grund={wbGrund} onclick={() => starteWerkbank(e.szeneId)}>
+                        <Piktogramm name="stern" /> {spurKnopfText(seite.ziel)}
+                      </Aktionsknopf>
+                    </p>
+                  {/if}
                   {@render notizen(e)}
                 </section>
               {:else}
@@ -221,18 +289,31 @@
 {/snippet}
 
 {#snippet alsNaechstes(e: SchatzsucheEintrag | AbenteuerEintrag)}
+  {@const geruecht = geruechtVon(e)}
   {#if e.naechste.length === 1}
     {@const n = e.naechste[0]!}
+    {@const spurGrund = drachenId ? pruefeGeruechtNachgehen(s, drachenId, geruecht, n.ziel) : KEIN_DRACHE}
     <p class="naechster" data-naechster={n.ziel}>{e.naechsteText}</p>
     {#if n.fehltText}<p class="fehlt" data-fehlt>{n.fehltText}</p>{/if}
+    <p class="spur-aktion" data-buch-spur={`${geruecht}:${n.ziel}`}>
+      <Aktionsknopf art="klein" grund={spurGrund} onclick={() => starteSpur(geruecht, n.ziel)}>
+        <Piktogramm name="stern" /> {spurKnopfText(n.ziel)}
+      </Aktionsknopf>
+    </p>
   {:else if e.naechste.length > 1}
     <!-- Ungeordnete Stationen (C1): alle offenen Ziele nebeneinander -->
     <p class="naechster">{e.naechsteText}</p>
     <ul class="liste-schlicht offene-ziele" data-offene-ziele={e.naechste.length}>
       {#each e.naechste as n (n.ziel)}
+        {@const spurGrund = drachenId ? pruefeGeruechtNachgehen(s, drachenId, geruecht, n.ziel) : KEIN_DRACHE}
         <li data-naechster={n.ziel}>
           <strong>{n.ort}</strong>
           {#if n.fehltText}<span class="klein fehlt" data-fehlt>{n.fehltText}</span>{/if}
+          <span class="spur-aktion" data-buch-spur={`${geruecht}:${n.ziel}`}>
+            <Aktionsknopf art="klein" grund={spurGrund} onclick={() => starteSpur(geruecht, n.ziel)}>
+              <Piktogramm name="stern" /> {spurKnopfText(n.ziel)}
+            </Aktionsknopf>
+          </span>
         </li>
       {/each}
     </ul>
@@ -281,8 +362,45 @@
   .besitz li {
     display: grid;
   }
+  .aufbruch-zeile {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem 0.6rem;
+    margin-bottom: 0.65rem;
+    padding: 0.35rem 0.55rem;
+    border: 1px solid var(--tinte-hauch);
+    border-radius: 3px;
+    background: var(--wasch);
+  }
+  .aufbruch-drache {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+  }
+  .drachen-wahl {
+    font: inherit;
+    font-size: var(--groesse-klein);
+    padding: 0.15rem 0.45rem;
+    border: 1px solid var(--tinte-leise);
+    border-radius: 3px;
+    background: var(--papier-hell);
+    color: var(--tinte);
+  }
+  .seitenkopf {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.4rem 0.75rem;
+    margin-bottom: 0.4rem;
+  }
   .seitentitel {
+    margin: 0;
     font-size: var(--groesse-h3);
+  }
+  .spur-aktion {
+    margin-top: 0.25rem;
   }
   .eintrag {
     margin-bottom: 0.9rem;

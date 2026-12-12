@@ -20,7 +20,7 @@ Quelle: Questreihen-Review vom 2026-12-12; alle Punkte entschieden vom Auftragge
   - `gewoelbe-pforte` und `gewoelbe-halle` (`vergessenes-gewoelbe.ts`) auf `ziel: 'gestuet'` umstellen (kein Reiseziel „Ruinen“ mehr fürs eigene Trophäenzimmer).
   - `gruft-abstieg` (`ruhe-des-fahlen.ts`) verlangt `nachStationen: ['gewoelbe-halle']`; danach bleibt die Gruft weiterhin früh (auch vor allen 6 gelösten Bannstücken) betretbar.
 
-- [ ] **R2 · Abenteuerbuch & Wandkarte: Drachen-Auswahl, Direktstart & Porträts (App).**
+- [x] **R2 · Abenteuerbuch & Wandkarte: Drachen-Auswahl, Direktstart & Porträts (App).**
   - `AbenteuerbuchFenster.svelte`: Kopfleiste auf der rechten Seite mit Drachen-Dropdown (`Aufbrechen mit: [Drache ▾] · noch X besondere Tage`); an jedem offenen Abenteuer, jeder offenen Schatzsuche und jeder offenen Werkbank-Szene ein Direktknopf **„Spur nachgehen“** (bei `ziel: 'gestuet'`: **„Am Hof nachgehen · kein besonderer Tag“**, bei ungeordneten Gruppen je offenem Teilziel), dazu am Seitenkopf jedes Reiseziels **„Freier Ausflug hierhin“** → startet und öffnet unmittelbar `AusflugFenster` (gesperrt mit Zettel-Grund, wenn Ausrüstung, Flug, Alter, Jahreszeit oder Tag fehlt).
   - `KarteFenster.svelte`: `Gestüt` (`GESTUET_LAGE`) vom statischen `<span>` zum klickbaren Ort machen (mit `?` bei offener Hof-Spur, kein neues Kartenbild nötig); Klick auf einen Ort öffnet unterhalb der Karte eine schlanke Aktionszeile (*Ort + offene Spuren + `[Drache ▾]` + „Aufbrechen“ + „Im Buch lesen“*).
   - `SZENEN_PORTRAET` in `AusflugFenster.svelte` auf alle Gesprächsszenen mit Odila (`odila-harfe`, `odila-name`, `glocke-giesshuette`, `gruft-epilog`) und Stallbursche Jost (`gewoelbe-pforte`) erweitern. Sichtprüfung am Bildschirmfoto.

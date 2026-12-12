@@ -1563,6 +1563,8 @@ test('Abenteuer: Schatzsuche vom Gerücht bis in die Vitrine, mit „Karte lesen
     pruefe(await s.hotspot('Wandkarte'), 'Wandkarte anklicken');
     pruefe(await s.warteAuf(`document.querySelector('[data-fensterschicht] [data-karte-ziel="ruinen"]')?.dataset.ansicht === 'abgeschlossen'`, 4000), 'Ruinen mit gehobenem Schatz');
     pruefe(await s.klickeSelektor('[data-fensterschicht] [data-karte-ziel="ruinen"]'), 'Ziel anklicken');
+    pruefe(await s.warteAuf(`!!document.querySelector('[data-fensterschicht] [data-karte-aktion="ruinen"]')`, 4000), 'Aktionszeile für Ruinen');
+    pruefe(await s.klickeSelektor('[data-fensterschicht] [data-karte-buch]'), 'Im Buch lesen anklicken');
     pruefe((await s.warteAufFenster((t) => t === 'Abenteuerbuch', 4000)) === 'Abenteuerbuch', 'Abenteuerbuch bei den Ruinen');
     await s.schliesseAlles();
   });

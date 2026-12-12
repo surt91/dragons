@@ -2,34 +2,98 @@
   Wandkarte im Kontor, groß (design/systeme/abenteuer.md, „Karte im Kontor“): die Gegend mit Gestüt und Stadt; jedes
   Ausflugsziel, an dem das Gestüt war, steht darauf, eines mit gehobenem Schatz mit Kreuz, eines, von dem man nur gehört
   hat, gestrichelt. Unbekanntes bleibt unbeschriftet – die Karte verrät nicht mehr als das Abenteuerbuch (`karte(stand)`).
-  Ein Klick auf ein Ziel schlägt seine Seite im Abenteuerbuch auf; die Stadt bleibt über die Karte erreichbar, wie bisher
-  über die Wandkarte im Raum (Wahl zur Abnahme). Das Kartenbild ist gemalt, ohne Schrift (`lib/karte.ts`).
+  Ein Klick auf einen Ort öffnet unterhalb der Karte eine schlanke Aktionszeile (offene Spuren, Drache, Aufbrechen,
+  Im Buch lesen); die Stadt bleibt über die Karte erreichbar. Das Kartenbild ist gemalt, ohne Schrift (`lib/karte.ts`).
 -->
 <script lang="ts">
-  import { AUSFLUGSZIELE, type AusflugszielId, abenteuerbuch, karte } from '@drachen/kern';
+  import {
+    AUSFLUGSZIELE, type AusflugszielId, type GeruechtId, abenteuerbuch, abenteuerbuchSeite, beginneAusflug, eigeneDrachen,
+    geheGeruechtNach, geheWerkbankSzeneNach, geruechtSpuren, karte, pruefeAufbruch, pruefeAusflug, werkbankSpuren,
+  } from '@drachen/kern';
   import Fenster from './Fenster.svelte';
+  import Aktionsknopf from '../lib/komponenten/Aktionsknopf.svelte';
   import Info from '../lib/komponenten/Info.svelte';
   import Piktogramm from '../lib/komponenten/Piktogramm.svelte';
   import { spiel } from '../lib/spiel.svelte.ts';
   import { oberflaeche } from '../lib/oberflaeche.svelte.ts';
-  import { GESTUET_LAGE, KARTE_BILD, KARTEN_ANSICHT_TEXT, STADT_LAGE, ZIEL_LAGE, kartenAnsicht } from '../lib/karte.ts';
+  import { KARTE_BILD, KARTEN_ANSICHT_TEXT, STADT_LAGE, ZIEL_LAGE, kartenAnsicht } from '../lib/karte.ts';
   import { bild, istPlatzhalter } from '../raeume/bilder.ts';
   import { bildUrl } from '../raeume/bildquellen.ts';
 
   let { schliessen }: { schliessen: () => void } = $props();
 
-  const orte = $derived(karte(spiel.stand));
-  const buchNeu = $derived(abenteuerbuch(spiel.stand).neu);
+  type KartenVorhaben =
+    | { readonly schluessel: string; readonly art: 'geruecht'; readonly geruecht: GeruechtId; readonly titel: string; readonly grund: string | null }
+    | { readonly schluessel: string; readonly art: 'werkbank'; readonly szeneId: string; readonly titel: string; readonly grund: string | null }
+    | { readonly schluessel: 'frei'; readonly art: 'frei'; readonly titel: string; readonly grund: string | null };
+
+  const KEIN_DRACHE = 'Kein Drache im Stall.';
+  const s = $derived(spiel.stand);
+  const orte = $derived(karte(s));
+  const buchNeu = $derived(abenteuerbuch(s).neu);
   const ziele = $derived((Object.keys(orte) as AusflugszielId[])
     .map((id) => ({ id, name: AUSFLUGSZIELE[id].name, ort: orte[id], ansicht: kartenAnsicht(orte[id]), lage: ZIEL_LAGE[id] }))
-    .filter((z) => z.ansicht !== 'verborgen'));
+    .filter((z) => z.id === 'gestuet' || z.ansicht !== 'verborgen'));
   const b = bild(KARTE_BILD);
+
+  let ausgewaehlt = $state<AusflugszielId | null>(null);
+  const drachen = $derived(eigeneDrachen(s));
+  let drachenWahl = $state<string | null>(null);
+  const drachenId = $derived(
+    (drachenWahl && drachen.some((d) => d.id === drachenWahl) ? drachenWahl : null)
+    ?? drachen.find((d) => pruefeAufbruch(s, d.id, 'gestuet') === null)?.id
+    ?? drachen[0]?.id
+    ?? null,
+  );
+  let vorhabenWahl = $state<string | null>(null);
+
+  const vorhabenListe = $derived.by((): KartenVorhaben[] => {
+    const z = ausgewaehlt;
+    if (!z) return [];
+    const dId = drachenId;
+    const geruechte: KartenVorhaben[] = dId
+      ? geruechtSpuren(s, dId).filter((x) => x.ziel === z).map((x) => ({
+        schluessel: `g:${x.geruecht}`, art: 'geruecht', geruecht: x.geruecht, titel: `Spur: ${x.name}`, grund: x.grund,
+      }))
+      : [];
+    const werkbank: KartenVorhaben[] = dId
+      ? werkbankSpuren(s, dId).filter((x) => x.ziel === z).map((x) => ({
+        schluessel: `w:${x.szeneId}`, art: 'werkbank', szeneId: x.szeneId, titel: `Spur: ${x.titel}`, grund: x.grund,
+      }))
+      : [];
+    const frei: KartenVorhaben[] = AUSFLUGSZIELE[z].amHof
+      ? []
+      : [{ schluessel: 'frei', art: 'frei', titel: 'Freier Ausflug', grund: dId ? pruefeAusflug(s, dId, z) : KEIN_DRACHE }];
+    return [...geruechte, ...werkbank, ...frei];
+  });
+
+  const vorhaben = $derived(vorhabenListe.find((x) => x.schluessel === vorhabenWahl) ?? vorhabenListe[0] ?? null);
+  const hatBuchseite = $derived(ausgewaehlt !== null && abenteuerbuchSeite(s, ausgewaehlt) !== null);
+
+  function waehleOrt(id: AusflugszielId): void {
+    ausgewaehlt = id;
+    vorhabenWahl = null;
+  }
+
+  function brecheAuf(): void {
+    const z = ausgewaehlt;
+    const v = vorhaben;
+    const dId = drachenId;
+    if (!z || !v || !dId) return;
+    let r: unknown;
+    switch (v.art) {
+      case 'geruecht': r = spiel.tueMit((st) => geheGeruechtNach(st, dId, v.geruecht, z)); break;
+      case 'werkbank': r = spiel.tueMit((st) => geheWerkbankSzeneNach(st, dId, v.szeneId)); break;
+      case 'frei': r = spiel.tueMit((st) => beginneAusflug(st, dId, z)); break;
+      default: return v satisfies never;
+    }
+    if (r) oberflaeche.ersetze({ art: 'ausflug', drachenId: dId });
+  }
 </script>
 
 <Fenster art="pergament" breite="breit" titel="Wandkarte" untertitel="Norden ist oben" onschliessen={schliessen}>
   <figure class="wandkarte" style:aspect-ratio="{b.breite} / {b.hoehe}" data-karte data-platzhalter={istPlatzhalter(KARTE_BILD) ? '' : undefined}>
     <img src={bildUrl(KARTE_BILD)} alt="Karte der Gegend um das Gestüt" />
-    {#if !ziele.some((z) => z.id === 'gestuet')}<span class="ort fest" style:left="{GESTUET_LAGE.u * 100}%" style:top="{GESTUET_LAGE.v * 100}%" aria-hidden="true">Gestüt</span>{/if}
     <button type="button" class="ort stadt" style:left="{STADT_LAGE.u * 100}%" style:top="{STADT_LAGE.v * 100}%" data-karte-stadt onclick={() => oberflaeche.betrete('stadt')}>
       Stadt
     </button>
@@ -37,12 +101,15 @@
       <button
         type="button"
         class="ort ziel"
+        class:fest={z.id === 'gestuet'}
+        class:gewaehlt={ausgewaehlt === z.id}
         style:left="{z.lage.u * 100}%"
         style:top="{z.lage.v * 100}%"
         data-karte-ziel={z.id}
         data-ansicht={z.ansicht}
-        aria-label="{z.name}: {KARTEN_ANSICHT_TEXT[z.ansicht]}{z.ort.offen ? ', Spur offen' : ''}{z.ort.expeditionen.map((x) => `, Expedition ${x.name}${x.unterwegs ? ' unterwegs' : ''}`).join('')} – Seite im Abenteuerbuch"
-        onclick={() => oberflaeche.oeffne({ art: 'abenteuerbuch', ziel: z.id })}
+        aria-pressed={ausgewaehlt === z.id}
+        aria-label="{z.name}{KARTEN_ANSICHT_TEXT[z.ansicht] ? `: ${KARTEN_ANSICHT_TEXT[z.ansicht]}` : ''}{z.ort.offen ? ', Spur offen' : ''}{z.ort.expeditionen.map((x) => `, Expedition ${x.name}${x.unterwegs ? ' unterwegs' : ''}`).join('')}"
+        onclick={() => waehleOrt(z.id)}
       >
         {#each z.ort.gehoben as g (g)}<span class="kreuz" aria-hidden="true" data-gehoben={g}>✕</span>{/each}
         <span class="ziel-name">{z.name}</span>
@@ -51,6 +118,40 @@
       </button>
     {/each}
   </figure>
+  {#if ausgewaehlt}
+    {@const ortDef = AUSFLUGSZIELE[ausgewaehlt]}
+    <div class="karten-aktion" data-karte-aktion={ausgewaehlt}>
+      <strong class="aktion-ort">{ortDef.name}{#if ortDef.reiten}<span class="klein leise"> · im Flug</span>{:else if ortDef.amHof}<span class="klein leise"> · kein besonderer Tag</span>{/if}</strong>
+      {#if vorhabenListe.length > 1}
+        <select class="karten-wahl" value={vorhaben?.schluessel ?? ''} onchange={(ev) => (vorhabenWahl = ev.currentTarget.value)} aria-label="Vorhaben" data-karte-vorhaben>
+          {#each vorhabenListe as v (v.schluessel)}
+            <option value={v.schluessel}>{v.titel}</option>
+          {/each}
+        </select>
+      {:else if vorhaben}
+        <span class="klein">{vorhaben.titel}</span>
+      {:else}
+        <span class="klein leise">Keine offene Spur am Hof.</span>
+      {/if}
+      {#if vorhaben}
+        <select class="karten-wahl" value={drachenId ?? ''} onchange={(ev) => (drachenWahl = ev.currentTarget.value)} disabled={drachen.length === 0} aria-label="Drache" data-karte-drache>
+          {#each drachen as d (d.id)}
+            <option value={d.id}>{d.rufname}</option>
+          {/each}
+        </select>
+        <span data-karte-aufbrechen>
+          <Aktionsknopf art="klein" grund={vorhaben.grund} onclick={brecheAuf}>
+            <Piktogramm name="stern" /> {ortDef.amHof ? 'Am Hof nachgehen' : 'Aufbrechen'}
+          </Aktionsknopf>
+        </span>
+      {/if}
+      {#if hatBuchseite}
+        <button class="knopf klein leise" type="button" data-karte-buch onclick={() => oberflaeche.oeffne({ art: 'abenteuerbuch', ziel: ausgewaehlt! })}>
+          <Piktogramm name="buch" /> Im Buch lesen
+        </button>
+      {/if}
+    </div>
+  {/if}
   <p class="klein leise legende">
     <span><span class="kreuz" aria-hidden="true">✕</span> Schatz gehoben</span>
     <span><span class="offen" aria-hidden="true">?</span> Spur offen</span>
@@ -107,6 +208,34 @@
   button.ort:focus-visible {
     outline: 3px solid var(--fokus);
     outline-offset: 2px;
+  }
+  .ort.gewaehlt {
+    background: var(--wasch-tief);
+    box-shadow: 0 0 0 2px var(--glut);
+  }
+  .karten-aktion {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem 0.65rem;
+    margin: 0.6rem auto 0;
+    padding: 0.45rem 0.75rem;
+    border: 1px solid var(--tinte-hauch);
+    border-radius: 3px;
+    background: var(--wasch);
+  }
+  .aktion-ort {
+    font-family: var(--schrift-titel);
+  }
+  .karten-wahl {
+    font: inherit;
+    font-size: var(--groesse-klein);
+    padding: 0.15rem 0.45rem;
+    border: 1px solid var(--tinte-leise);
+    border-radius: 3px;
+    background: var(--papier-hell);
+    color: var(--tinte);
   }
   .ziel[data-ansicht='gehoert'] {
     border-style: dashed;

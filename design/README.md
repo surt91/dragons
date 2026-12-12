@@ -14,6 +14,7 @@ Einstiegspunkt für alle Konzept- und Designdokumente.
 | | [drachenleben.md](systeme/drachenleben.md) | Persönlichkeit, Bindung, Zuwendung je Jahreszeit, Laufbahn, Hort, Ausflüge, Halter und Zuchtbuch, Abschied | Entwurf (ADR 0007, 0012, 0013) |
 | | [abenteuer.md](systeme/abenteuer.md) | Abenteuer, Schatzsuchen und Abenteuerbuch: eine Form aus Ausflügen, Gerüchte, Gegenstände als Schlüssel, Proben, „Karte lesen“, Expeditionen, Karte im Kontor, Werkbank | Entwurf |
 | | [abenteuer-katalog.md](systeme/abenteuer-katalog.md) | Neun weitere Abenteuer mit mehreren Szenen: Ablauf je Station, Beispieltexte, Bildmotive, was sie an Daten und kleinen Erweiterungen brauchen, offene Fragen | Vorschlag, abzunehmen |
+| | [grauschwinge-questlinie.md](systeme/grauschwinge-questlinie.md) | Überarbeitung der Grauschwinge-Questlinie: eigene Gewölbe-Questreihe, glaubwürdige Materialbeschaffung über Odila und Weltfiguren statt Zufallsfunden/Ritzungen, Szenenbilder und Proben | Entwurf, abzunehmen |
 | | [trophaeenzimmer.md](systeme/trophaeenzimmer.md) | Trophäenzimmer als eigener Raum hinter dem Kontor: Pokalschrank, Vitrine, Truhe und Schubladenschrank mit Ehrenplatz, Wandstücke, Erinnerungswand mit Gedenktafeln | Entwurf |
 | | [spielstart.md](systeme/spielstart.md) | Gründungsurkunde, Schwierigkeitsgrade, Gründerpaar mit Lehrgen, Startdrachen, Gründerwerkstatt mit Punktesystem | Entwurf |
 | | [kuenstler.md](systeme/kuenstler.md) | Optionaler Künstler: Porträts, veredelte Ansichten, Umdekorieren per eigenem ComfyUI-Server | Entwurf (ADR 0010) |
@@ -64,6 +65,7 @@ Nachschlagen nach Frage statt nach Dokument. Hier stehen nur Orte, keine Zahlen.
 | Bilder erzeugen, Rechenserver | Skills `bilder-erzeugen` und `rechenserver` (`.agents/skills/`), [werkzeuge/README.md](../werkzeuge/README.md) |
 | Hochauflösende Originale und Rohbilder (nicht in Git) | `input/`, `werkzeuge/raeume/roh/` |
 | Zahlen und Kataloge der Spielregeln | `packages/kern/src/spiel/daten/` |
+| Konzept Überarbeitung Grauschwinge & Gewölbe | [systeme/grauschwinge-questlinie.md](systeme/grauschwinge-questlinie.md) |
 | Regeln für Spieltexte | [oberflaeche/texte-und-hilfen.md](oberflaeche/texte-und-hilfen.md) |
 | Balancing-Befunde | [balancing.md](balancing.md) |
 

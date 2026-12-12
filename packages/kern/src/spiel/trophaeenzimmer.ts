@@ -145,6 +145,11 @@ export function grauschwingeZurRuhe(stand: Spielstand): boolean {
   return zimmerVon(stand).fundstuecke.some((f) => f.id === 'bannstueckHolzkugel');
 }
 
+/** Ist die Pforte zur Halle des Wächters im Trophäenzimmer geöffnet (Quest „Das vergessene Gewölbe“ abgeschlossen)? */
+export function waechterhalleOffen(stand: Spielstand): boolean {
+  return Boolean(stand.ausfluege.erlebt['gewoelbe-halle']?.abgeschlossen) || grauschwingeZurRuhe(stand);
+}
+
 /** Alles Ausstellbare, das das Gestüt besitzt, ohne Ort: Trophäen (ohne flache) und besondere Fundstücke. */
 function besitz(stand: Spielstand): Besitzstueck[] {
   const stuecke: Besitzstueck[] = [];

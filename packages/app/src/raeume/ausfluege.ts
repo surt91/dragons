@@ -58,6 +58,12 @@ export const SZENENBILD_LAGE: Readonly<Record<string, SzenenLage>> = {
   'geroell-hoehle': 'ganz-links',
   'geroell-rutsch': 'ganz-links',
   'geroell-spuren': 'ganz-links',
+  'gewoelbe-grundriss': 'ganz-links', // Baurollen und Steintisch rechts; linker Steinboden frei
+  'gewoelbe-halle': 'ganz-links', // Sieben Sockel und Mittelpodest rechts; linker Boden frei
+  'gewoelbe-pforte': 'ganz-links', // Offene Vertäfelung, Gittertür und Jost rechts; linke Dielen frei
+  'gewoelbe-schluessel': 'ganz-rechts', // Schmiede und Gerda links; rechter Vorplatz frei
+  'glocke-barren': 'ganz-links', // Werkbank mit Lehmformen und Bronzebarren rechts; linker Boden frei
+  'glocke-giesshuette': 'ganz-links', // Alte Gießhütte rechts am Bach; linkes Ufer frei
   'glocke-heimweg': 'ganz-links',
   'glocke-kapelle': 'nah-rechts', // Kapellenbogen links, Glocke in der Mitte; rechts nur ein Mauerrest
   'glocke-mittag': 'nah-links', // Glockenrahmen über die ganze Bildmitte
@@ -72,6 +78,7 @@ export const SZENENBILD_LAGE: Readonly<Record<string, SzenenLage>> = {
   'handschuh-fund': 'nah-links', // Handschuh und Zinnkruke in der Mitte
   'handschuh-spalte': 'ganz-links',
   'handschuh-ufer': 'ganz-links',
+  'harfe-saiten': 'ganz-rechts', // Schmiede, Wasserrad und Gerda am Zieheisen links; rechter Weg frei
   'horn-geschenk': 'ganz-links',
   'horn-kessel': 'ganz-links',
   'horn-pruefung': 'ganz-links',
@@ -91,10 +98,12 @@ export const SZENENBILD_LAGE: Readonly<Record<string, SzenenLage>> = {
   'kueste-gezeitenbecken': 'ganz-links',
   'kueste-strandgut': 'ganz-links',
   'kueste-wellen': 'ganz-links',
+  'laterne-bernstein': 'ganz-links', // Basaltfelsen und Bernstein rechts; linker Strand frei
   'laterne-heimweg': 'ganz-links',
   'laterne-klippe': 'ganz-links',
   'laterne-licht': 'ohne', // Enge verglaste Laternen-Galerie oben im Leuchtturm
   'laterne-turm': 'ohne', // Enge runde Steinkammer im Inneren des Leuchtturms
+  'laterne-wiebke': 'ganz-rechts', // Kapitänin Wiebke mit Laterne links; rechter Steg frei
   'leuchten-feuer': 'ganz-links',
   'leuchten-geruecht': 'ganz-rechts', // Boot links oben am Ufer
   'leuchten-schildkroeten': 'nah-links', // Schildkröten über den ganzen Strand
@@ -116,6 +125,7 @@ export const SZENENBILD_LAGE: Readonly<Record<string, SzenenLage>> = {
   'netzdieb-grotte': 'ganz-links',
   'netzdieb-klippe': 'ganz-links',
   'netzdieb-steg': 'nah-links', // Boot links der Mitte am Steg
+  'odila-harfe': 'ohne', // Innenraum von Odilas Steinstube mit Windharfe und Chronik
   'odila-pfad': 'ganz-links',
   'odila-stube': 'ohne', // Enge Wohn- und Studierstube; Drache wartet draußen am Fenster
   'post-forsthaus': 'ganz-links',
@@ -202,7 +212,15 @@ export function szenenbildFigur(bildId: BildId): SzenenFigur {
  * Szenenbild haben (Bildschlüssel → vorhandenes Bild). Ein Eintrag wird gelöscht, sobald `ausfluege/<schlüssel>` im
  * Manifest steht (geprüft in `test/abenteuer.test.ts`; Platzhalter, App-Regel 10).
  */
-export const AUSFLUG_SZENEN_ERSATZBILD: Readonly<Record<string, string>> = {};
+export const AUSFLUG_SZENEN_ERSATZBILD: Readonly<Record<string, string>> = {
+  // Vorläufige Ersatzbilder bis zur Nachlieferung per Nano Banana (Kontingent 2026-12-12 erschöpft, siehe raeume-und-bilder.md):
+  'handschuh-bode': 'wald-pilze',
+  'handschuh-schwarm': 'wald-eichhoernchen',
+  'namensband-kreide': 'kueste-duenen',
+  'odila-name': 'odila-stube',
+  'steinei-meiler': 'koehlerin-meiler',
+  'steinei-asche': 'koehlerin-huette',
+};
 
 /**
  * Manifest-Schlüssel des Szenenbilds für eine Ausflugsszene bzw. Bildfassung (`AusflugSzene.bild`), sonst ihr

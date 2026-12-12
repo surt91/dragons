@@ -290,6 +290,7 @@ export {
 export {
   trophaeenzimmer, zimmerMasse, ausstellbareStuecke, darfAnOrt, erinnerungen, groessteErfolge, wandstuecke, ahnentafel, meisterurkundeVon, moeglicheLagen, moeglicheEhrenplaetze, moeglicheWandplaetze, hatEhrentitel,
   grauschwingeZurRuhe,
+  waechterhalleOffen,
   stueckSchluessel, erinnerungsSchluessel,
   pruefeAufstellen, stelleAuf, pruefeInsLager, legeInsLager, raeumePokalschrankAutomatisch,
   pruefeAufhaengen, haengeAuf, pruefeAbnehmen, nimmAb, pruefeWidmung, widmeGedenktafel, pruefeBriefFreigabe, gibBriefFrei,

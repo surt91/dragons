@@ -70,22 +70,22 @@ export const nameImMoos = {
       id: 'namensband-fund',
       ziel: 'wald',
       titel: 'Das Messingschild',
-      text: 'Im hohlen Stamm liegt ein altes Lederband mit einem schweren Messingschild und einem Säckchen Polierkreide. Selbst unter dem Grünspan erkennt man geprägte Buchstaben.',
+      text: 'Im hohlen Stamm liegt ein altes Lederband mit einem schweren Messingschild. Dicker Grünspan überzieht die Platte – man spürt geprägte Buchstaben darunter, doch lesen kann man sie nicht.',
       amSelbenTag: true,
       passtZu: { wesen: ['neugierig', 'gelassen'] },
       wahl: [
         {
-          text: 'Namensband und Kreide bergen',
+          text: 'Das Namensband bergen',
           ergebnis: {
-            text: 'Du birgst Namensband und Polierkreide. Auf der Rückseite des Messings sind der Wachgrat am Wolkenkamm, ein Horst und ein Ei eingeritzt.',
-            bindung: 2.5, stimmung: 1, besonderesFundstueck: 'bannstueckNamensband', gegenstand: 'polierkreide', geruecht: 'steinei', schliesstAb: true,
+            text: 'Du hebst das angelaufene Namensband aus dem Moos. Grober Sand würde die Gravur zerkratzen – nur feine weiße Schlämmkreide von den Kreideklippen an der Küste legt die Schrift behutsam frei.',
+            bindung: 2.5, stimmung: 1, besonderesFundstueck: 'bannstueckNamensband', geruecht: 'kreideklippe', schliesstAb: true,
           },
         },
         {
           text: 'Moos als Dank lassen',
           ergebnis: {
-            text: '{name} streift die Rinde sanft mit der Schnauze. Ihr nehmt Namensband und Kreide mit; auf der Rückseite zeigen Ritzungen einen Horst mit Ei am Wachgrat des Wolkenkamms.',
-            bindung: 3, stimmung: 2, besonderesFundstueck: 'bannstueckNamensband', gegenstand: 'polierkreide', geruecht: 'steinei', schliesstAb: true,
+            text: '{name} streift die Rinde sanft mit der Schnauze. Ihr nehmt das schwere Namensband mit; an den weißen Kreideklippen der Küste findet sich die feine Kreide, um das Messing zu reinigen.',
+            bindung: 3, stimmung: 2, besonderesFundstueck: 'bannstueckNamensband', geruecht: 'kreideklippe', schliesstAb: true,
           },
         },
       ],

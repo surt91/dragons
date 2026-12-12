@@ -22,7 +22,7 @@
  * Rahmens, `h` = Rahmenhöhe), `wandstueck-<id>`. Flächen: `pokalschrank`, `vitrine`, `ehrenplatz-1…n` (Podest),
  * `schubladenschrank`, `truhe`, `tuer`. Keine Masken.
  */
-import { BESONDERE_FUNDSTUECKE, type FundstueckDef, type Rasterlage, type Rastermass, type Spielstand, TROPHAEENZIMMER_STUFEN, type WandstueckId, grauschwingeZurRuhe } from '@drachen/kern';
+import { type Rasterlage, type Rastermass, type Spielstand, TROPHAEENZIMMER_STUFEN, type WandstueckId, waechterhalleOffen } from '@drachen/kern';
 import { gibtBild, istPlatzhalter } from '../bilder.ts';
 import type { Anker, Kachel, Polygon, Variante } from '../typen.ts';
 import type { Raster } from '../../lib/trophaeenzimmer.ts';
@@ -302,8 +302,7 @@ export const ABSCHNITTE: readonly Abschnitt[] = [
 export function gibtAbschnitt(stand: Spielstand, a: Abschnitt): boolean {
   switch (a.bedingung.art) {
     case 'immer': return true;
-    case 'waechtertuer': return grauschwingeZurRuhe(stand)
-      || stand.trophaeenzimmer.fundstuecke.some((f) => (BESONDERE_FUNDSTUECKE[f.id] as FundstueckDef).bannstueck !== undefined);
+    case 'waechtertuer': return waechterhalleOffen(stand);
     default: return a.bedingung satisfies never;
   }
 }

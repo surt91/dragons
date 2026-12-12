@@ -5,7 +5,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   ABENTEUER, ALLTAGSSZENEN, AUSFLUG_SZENEN, BEINAMEN, ausflugsziele, auspraegung, erzeugeZufall, BESONDERE_FUNDSTUECKE, GEGENSTAENDE, GEGENSTAND_IDS, GERUECHTE, GERUECHT_IDS, KARTE_LESEN, PROBE,
-  SCHATZSUCHEN, SCHATZSUCHE_IDS, SELTENHEITEN, type Ausflugsstand, type GegenstandId, type SchatzsucheDef,
+  SCHATZSUCHEN, SCHATZSUCHE_IDS, SELTENHEITEN, type Ausflugsstand, type GegenstandId, type GeruechtId, type SchatzsucheDef,
   EXPEDITIONEN, EXPEDITION_IDS, REZEPTE, REZEPT_IDS, WERKBANK_SZENEN, gefertigterGegenstand, type ExpeditionErfolgDef,
   type Spielstand, abenteuerbuch, abenteuerbuchSeite, ausflugsProbe, ausruestung, beginneAusflug, besitztFundstueck, deserialisiere,
   gegenstandsAngebot, geheGeruechtNach, kartelesen, karte, kaufeGegenstand, laufenderAusflug, liesAbenteuerbuchSeite, pruefeAbenteuerbuchSeite,
@@ -97,7 +97,7 @@ describe('Schatzsuchen als Daten', () => {
     const vonExpeditionen = EXPEDITION_IDS.map((id): ExpeditionErfolgDef => EXPEDITIONEN[id].erfolg);
     for (const g of GERUECHT_IDS) {
       expect(zugehoerig(g), g).toHaveLength(1);
-      expect(ergebnisse.some((e) => e.geruecht === g) || vonExpeditionen.some((e) => e.geruecht === g), g).toBe(true);
+      expect(ergebnisse.some((e) => e.geruecht === g) || AUSFLUG_SZENEN.some((x) => x.erzaehlt === g) || vonExpeditionen.some((e) => e.geruecht === g), g).toBe(true);
       expect(GERUECHTE[g].text.length).toBeGreaterThan(10);
     }
     for (const g of GEGENSTAND_IDS) {
@@ -248,9 +248,10 @@ function schluessel(a: Ausflugsstand): string {
 }
 
 function mitErgebnis(a: Ausflugsstand, def: AusflugSzeneDef, wahl: 0 | 1, e: AusflugErgebnisDef): Ausflugsstand {
+  const neuGeruechte = [def.erzaehlt, e.geruecht].filter((g): g is GeruechtId => g !== undefined && !a.geruechte.includes(g));
   const b = {
     ...a,
-    geruechte: e.geruecht && !a.geruechte.includes(e.geruecht) ? [...a.geruechte, e.geruecht] : a.geruechte,
+    geruechte: neuGeruechte.length > 0 ? [...a.geruechte, ...neuGeruechte] : a.geruechte,
     gegenstaende: e.gegenstand && !a.gegenstaende.includes(e.gegenstand) ? [...a.gegenstaende, e.gegenstand] : a.gegenstaende,
   };
   return normiert(vermerkeSzene(b, def, wahl, 'D', 0, e.schliesstAb === true));
@@ -380,7 +381,8 @@ describe('Erreichbarkeit: keine Sackgasse, keine unerfüllbare Voraussetzung, ke
                 erweitert = true;
               }
             }
-          } else if (sz.wahl.some((w) => w.ergebnis.geruecht && noetigeGeruechte.has(w.ergebnis.geruecht))) {
+          } else if ((sz.erzaehlt !== undefined && noetigeGeruechte.has(sz.erzaehlt))
+            || sz.wahl.some((w) => w.ergebnis.geruecht && noetigeGeruechte.has(w.ergebnis.geruecht))) {
             einbezogen.add(sz.id);
             erweitert = true;
           }
@@ -1065,19 +1067,17 @@ describe('Das Horn-Abenteuer (ADR 0032)', () => {
     expect(deserialisiere(serialisiere(rUnbeirrt.stand)).drachen[zaehM]!.beiname).toBe('unbeirrt');
   });
 
-  it('Entdeckung des alten Gewölbes: genau einmal beim allerersten Bannstück als Brief und Wirkung', () => {
+  it('Freischaltung des alten Gewölbes: erst über die eigene Questreihe „Das vergessene Gewölbe“, nicht beiläufig beim ersten Bannstück', () => {
     const { s, a } = gestuet(12);
     const r1 = waehleImAusflug(inSzene(s, a, 'glocke-heimweg'), 0);
     expect(besitztFundstueck(r1.stand, 'bannstueckGlocke')).toBe(true);
-    expect(r1.ergebnis.wirkungen).toContain('Entdeckung im Trophäenzimmer: Pforte zum alten Gewölbe');
-    const briefe1 = r1.stand.post.filter((b) => b.betreff === 'Hinter der Vertäfelung: das alte Gewölbe');
-    expect(briefe1).toHaveLength(1);
-    expect(briefe1[0]!.text).toContain('Bruchsteingewölbe');
+    expect(r1.stand.ausfluege.geruechte).toContain('glockenklang');
+    expect(r1.stand.post.some((b) => b.betreff === 'Das alte Gewölbe unter deinem Haus')).toBe(false);
 
-    // Beim zweiten Bannstück erscheint der Entdeckungsbrief kein zweites Mal.
-    const r2 = waehleImAusflug(inSzene(r1.stand, a, 'laterne-heimweg'), 0);
-    expect(besitztFundstueck(r2.stand, 'bannstueckLaterne')).toBe(true);
-    expect(r2.ergebnis.wirkungen).not.toContain('Entdeckung im Trophäenzimmer: Pforte zum alten Gewölbe');
-    expect(r2.stand.post.filter((b) => b.betreff === 'Hinter der Vertäfelung: das alte Gewölbe')).toHaveLength(1);
+    // Erst mit dem Abschluss von `gewoelbe-halle` kommt Odilas Brief und das Gewölbe ist offen.
+    const r2 = waehleImAusflug(inSzene(r1.stand, a, 'gewoelbe-halle'), 0);
+    expect(r2.stand.ausfluege.erlebt['gewoelbe-halle']?.abgeschlossen).toBeDefined();
+    const briefe = r2.stand.post.filter((b) => b.betreff === 'Das alte Gewölbe unter deinem Haus');
+    expect(briefe).toHaveLength(1);
   });
 });

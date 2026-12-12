@@ -1,0 +1,10 @@
+{
+  "raum": "ausfluege",
+  "teil": "gewoelbe-halle",
+  "modell": "nano-banana-3",
+  "groesse": [
+    1500,
+    1000
+  ],
+  "geliefert": "2026-12-12"
+}

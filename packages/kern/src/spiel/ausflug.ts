@@ -462,18 +462,11 @@ export function waehleImAusflug(
     d = mitLebensbuch(d, { woche: s.woche, art: 'beiname', text: `Bekam den Beinamen „${name}“.`, bezug: def.id });
     wirkungen.push(`Beiname: ${name}`);
   }
-  const hatteBannstueck = s.trophaeenzimmer.fundstuecke.some(
-    (f) => (BESONDERE_FUNDSTUECKE[f.id] as FundstueckDef).bannstueck !== undefined,
-  );
   let besonderes: ReturnType<typeof nimmFundstueckAuf> | null = null;
-  let erstesBannstueckGefunden = false;
   if (e.besonderesFundstueck) {
     besonderes = nimmFundstueckAuf(s, e.besonderesFundstueck, d.id);
     if (besonderes.neu) {
       d = mitLebensbuch(d, { woche: s.woche, art: 'fundstueck', text: `Fand ${BESONDERE_FUNDSTUECKE[e.besonderesFundstueck].name}.`, bezug: def.id, hort: { art: 'fundstueck', id: e.besonderesFundstueck } });
-      if (!hatteBannstueck && (BESONDERE_FUNDSTUECKE[e.besonderesFundstueck] as FundstueckDef).bannstueck !== undefined) {
-        erstesBannstueckGefunden = true;
-      }
     }
     wirkungen.push(besonderes.zeile);
   }
@@ -535,19 +528,6 @@ export function waehleImAusflug(
       text: fuelleText(e.brief.text, d),
     });
     wirkungen.push(`Neuer Brief: ${e.brief.betreff}`);
-  }
-  // Entdeckung des alten Gewölbes hinter der Trophäenzimmer-Vertäfelung beim allerersten Bannstück (ADR 0032).
-  if (erstesBannstueckGefunden) {
-    s = schreibeBrief(s, {
-      art: 'mitteilung',
-      absender: 'Notiz aus dem Trophäenzimmer',
-      betreff: 'Hinter der Vertäfelung: das alte Gewölbe',
-      text: fuelleText(
-        'Als du das erste Bannstück ins Trophäenzimmer bringst, wird {name} an der Holztäfelung unruhig. Hinter einem losen Paneel kommt eine alte Pforte zum Vorschein.\n\nSie führt hinab in ein Bruchsteingewölbe mit Sandsteinkaverne unter dem Herrenhaus: vor dem Podest warten sieben Sockel, flankiert von Eisengitter und Eichentür. Das Bannstück hat seinen Platz gefunden.',
-        d,
-      ),
-    });
-    wirkungen.push('Entdeckung im Trophäenzimmer: Pforte zum alten Gewölbe');
   }
   const fertig = abschliessen(s);
   return {

@@ -95,22 +95,22 @@ export const kaltesLicht = {
       id: 'laterne-heimweg',
       ziel: 'kueste',
       titel: 'Die Laterne im Arm',
-      text: 'Am Fuß des Turms wartet {name}. Der erste Frost taut in der milden Seeluft von der Sturmlaterne, doch ihre Messingkappe bleibt kühl wie ein Wintermorgen. Unten rauscht das Meer.',
+      text: 'Am Fuß des Turms wartet {name}. Der erste Frost taut in der milden Seeluft von der Sturmlaterne, doch im Behälter ist das Öl erstarrt und der Docht verglast. Unten rauscht das Meer.',
       amSelbenTag: true,
       passtZu: { wesen: ['vorsichtig', 'gelassen'] },
       wahl: [
         {
           text: 'Die Laterne sicher einschlagen',
           ergebnis: {
-            text: 'Du wickelst die Laterne samt ihrer losen Messingkappe in deine Jacke. {name} trägt sie auf dem Heimweg so vorsichtig, als wäre sie ein Ei.',
-            bindung: 2, besonderesFundstueck: 'bannstueckLaterne', gegenstand: 'laternenkappe', schliesstAb: true,
+            text: 'Du wickelst die Laterne in deine Jacke, und {name} trägt sie behutsam heim. Normales Lampenöl friert darin sofort wieder zu – Kapitänin Wiebke in Salzhafen kennt die alten See-Laternen und weiß Rat.',
+            bindung: 2, besonderesFundstueck: 'bannstueckLaterne', geruecht: 'harzoel', schliesstAb: true,
           },
         },
         {
           text: 'Noch aufs Meer hinausschauen',
           ergebnis: {
-            text: 'Ihr setzt euch auf die Klippe, die Laterne mit ihrer vereisten Messingkappe zwischen euch. Draußen zieht ein Fischerboot heim, und {name} wärmt das Messing.',
-            bindung: 2, stimmung: 1, besonderesFundstueck: 'bannstueckLaterne', gegenstand: 'laternenkappe', schliesstAb: true,
+            text: 'Ihr setzt euch auf die Klippe, die kühle Laterne zwischen euch. Draußen zieht ein Kutter Richtung Salzhafen – Kapitänin Wiebke dort kennt das Harzöl, mit dem alte Küstenlaternen selbst im Frost brennen.',
+            bindung: 2, stimmung: 1, besonderesFundstueck: 'bannstueckLaterne', geruecht: 'harzoel', schliesstAb: true,
           },
         },
       ],

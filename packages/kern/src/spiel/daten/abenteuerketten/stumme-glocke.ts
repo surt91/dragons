@@ -146,15 +146,15 @@ export const stummeGlocke = {
         {
           text: 'Die Glocke heimtragen',
           ergebnis: {
-            text: '{name} trägt die Glocke samt einem losen Stück Glockenspeise aus dem Kronenring behutsam heim. An der Werkbank lässt sich daraus ein neuer Klöppel schmieden.',
-            bindung: 2, besonderesFundstueck: 'bannstueckGlocke', gegenstand: 'glockenbronze', schliesstAb: true,
+            text: '{name} trägt die schwere Bronzeglocke behutsam heim. Ohne echten Klöppel aus Glockenspeise bleibt sie stumm – Odila am Bergsee hat sie einst gegossen und weiß, welches Metall ihr den Klang zurückgibt.',
+            bindung: 2, besonderesFundstueck: 'bannstueckGlocke', geruecht: 'glockenklang', schliesstAb: true,
           },
         },
         {
           text: 'Die Glocke einmal anstoßen',
           ergebnis: {
-            text: 'Kein Ton, nur ein feines Summen, und ein Stück Glockenspeise löst sich aus dem Rand. Ihr tragt beides heim; an der Werkbank wartet ein neuer Klöppel.',
-            bindung: 2, stimmung: 1, besonderesFundstueck: 'bannstueckGlocke', gegenstand: 'glockenbronze', schliesstAb: true,
+            text: 'Kein Ton, nur ein mattes Klopfen. Ihr tragt die Glocke heim; Odila am Bergsee hat sie einst gegossen und weiß, wo noch echte Glockenspeise für einen neuen Klöppel liegt.',
+            bindung: 2, stimmung: 1, besonderesFundstueck: 'bannstueckGlocke', geruecht: 'glockenklang', schliesstAb: true,
           },
         },
       ],

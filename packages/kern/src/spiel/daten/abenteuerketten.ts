@@ -47,6 +47,13 @@ import { erstarrterHandschuh } from './abenteuerketten/erstarrter-handschuh.ts';
 import { nameImMoos } from './abenteuerketten/name-im-moos.ts';
 import { steinernesEi } from './abenteuerketten/steinernes-ei.ts';
 import { ruheDesFahlen } from './abenteuerketten/ruhe-des-fahlen.ts';
+import { vergessenesGewoelbe } from './abenteuerketten/vergessenes-gewoelbe.ts';
+import { glockenklang } from './abenteuerketten/glockenklang.ts';
+import { harzoel } from './abenteuerketten/harzoel.ts';
+import { odilaHarfe } from './abenteuerketten/odila-harfe.ts';
+import { bienenwachs } from './abenteuerketten/bienenwachs.ts';
+import { kreideklippe } from './abenteuerketten/kreideklippe.ts';
+import { meilerasche } from './abenteuerketten/meilerasche.ts';
 
 /** Eine Station eines Abenteuers; ihre `id` ist die ID der Szene (gespeichert in `stand.ausfluege.erlebt`). */
 export type AbenteuerStation = AbenteuerStationBasis & (
@@ -118,6 +125,13 @@ export const ABENTEUER = {
   nameImMoos,
   steinernesEi,
   ruheDesFahlen,
+  vergessenesGewoelbe,
+  glockenklang,
+  harzoel,
+  odilaHarfe,
+  bienenwachs,
+  kreideklippe,
+  meilerasche,
 } as const satisfies Readonly<Record<string, AbenteuerDef>>;
 export type AbenteuerId = keyof typeof ABENTEUER;
 export const ABENTEUER_IDS: readonly AbenteuerId[] = Object.keys(ABENTEUER) as AbenteuerId[];

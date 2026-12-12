@@ -9463,5 +9463,85 @@
     ],
     "quelle": "Nano Banana Freisteller (aus trophaeenzimmer/bannstueck-holzkugel-geloest): waechterhalle/sockel-7-geloest",
     "vorladen": "bedarf"
+  },
+  "ausfluege/gewoelbe-grundriss": {
+    "datei": "ausfluege/gewoelbe-grundriss.webp",
+    "art": "vollbild",
+    "breite": 1500,
+    "hoehe": 1000,
+    "quelle": "Nano Banana: ausfluege/gewoelbe-grundriss",
+    "vorladen": "bedarf"
+  },
+  "ausfluege/gewoelbe-schluessel": {
+    "datei": "ausfluege/gewoelbe-schluessel.webp",
+    "art": "vollbild",
+    "breite": 1500,
+    "hoehe": 1000,
+    "quelle": "Nano Banana: ausfluege/gewoelbe-schluessel",
+    "vorladen": "bedarf"
+  },
+  "ausfluege/gewoelbe-pforte": {
+    "datei": "ausfluege/gewoelbe-pforte.webp",
+    "art": "vollbild",
+    "breite": 1500,
+    "hoehe": 1000,
+    "quelle": "Nano Banana: ausfluege/gewoelbe-pforte",
+    "vorladen": "bedarf"
+  },
+  "ausfluege/gewoelbe-halle": {
+    "datei": "ausfluege/gewoelbe-halle.webp",
+    "art": "vollbild",
+    "breite": 1500,
+    "hoehe": 1000,
+    "quelle": "Nano Banana: ausfluege/gewoelbe-halle",
+    "vorladen": "bedarf"
+  },
+  "ausfluege/glocke-giesshuette": {
+    "datei": "ausfluege/glocke-giesshuette.webp",
+    "art": "vollbild",
+    "breite": 1500,
+    "hoehe": 1000,
+    "quelle": "Nano Banana: ausfluege/glocke-giesshuette",
+    "vorladen": "bedarf"
+  },
+  "ausfluege/glocke-barren": {
+    "datei": "ausfluege/glocke-barren.webp",
+    "art": "vollbild",
+    "breite": 1500,
+    "hoehe": 1000,
+    "quelle": "Nano Banana: ausfluege/glocke-barren",
+    "vorladen": "bedarf"
+  },
+  "ausfluege/laterne-wiebke": {
+    "datei": "ausfluege/laterne-wiebke.webp",
+    "art": "vollbild",
+    "breite": 1500,
+    "hoehe": 1000,
+    "quelle": "Nano Banana: ausfluege/laterne-wiebke",
+    "vorladen": "bedarf"
+  },
+  "ausfluege/laterne-bernstein": {
+    "datei": "ausfluege/laterne-bernstein.webp",
+    "art": "vollbild",
+    "breite": 1500,
+    "hoehe": 1000,
+    "quelle": "Nano Banana: ausfluege/laterne-bernstein",
+    "vorladen": "bedarf"
+  },
+  "ausfluege/odila-harfe": {
+    "datei": "ausfluege/odila-harfe.webp",
+    "art": "vollbild",
+    "breite": 1500,
+    "hoehe": 1000,
+    "quelle": "Nano Banana: ausfluege/odila-harfe",
+    "vorladen": "bedarf"
+  },
+  "ausfluege/harfe-saiten": {
+    "datei": "ausfluege/harfe-saiten.webp",
+    "art": "vollbild",
+    "breite": 1500,
+    "hoehe": 1000,
+    "quelle": "Nano Banana: ausfluege/harfe-saiten",
+    "vorladen": "bedarf"
   }
 }

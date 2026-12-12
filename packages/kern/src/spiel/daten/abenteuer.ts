@@ -87,13 +87,13 @@ export const GEGENSTAENDE = {
     name: 'Fernrohr', beschreibung: 'Messingrohr und Kristalllinse, an der Werkbank zusammengesetzt, für den Blick weit über die Gipfel.',
     herkunft: { art: 'werkbank' },
   },
-  // L4 (ADR 0032, vorläufig): Ausgangsstücke zum Lösen der Bannstücke an der Werkbank.
+  // L4 (ADR 0032, überarbeitet 2026-12-12): Materialien zum Lösen der Bannstücke an der Werkbank.
   glockenbronze: {
-    name: 'Alter Glockenspan', beschreibung: 'Schwere, klangvolle Glockenspeise aus der Burgkapelle, groß genug für einen neuen Klöppel.',
+    name: 'Echte Glockenspeise', beschreibung: 'Ein grüner Bronzebarren aus Odilas alter Gießhütte am Bergsee – das richtige Metall für einen neuen Klöppel.',
     herkunft: { art: 'fund' },
   },
-  laternenkappe: {
-    name: 'Vereiste Laternenkappe', beschreibung: 'Der kalte Messingaufsatz der Leuchtturm-Laterne; nur echter Drachenodem kann seinen Frost lösen.',
+  bernsteinoel: {
+    name: 'Bernstein-Harzöl', beschreibung: 'Goldenes Küstenharz mit Bernsteinsplittern – es brennt selbst bei Sturm und Frost ruhig und warm.',
     herkunft: { art: 'fund' },
   },
   // L5 (Katalog-Abenteuer, Paket 2):
@@ -105,21 +105,21 @@ export const GEGENSTAENDE = {
     name: 'Magnetangel', beschreibung: 'Ein starkes Seil mit eingefasstem Sternsplitter – holt Eisen auch aus tiefsten Schächten.',
     herkunft: { art: 'werkbank' },
   },
-  // Skelettdrachen-Quest (ADR 0032, Entscheidung 2026-11-29): Ausgangsstücke zum Lösen der Bannstücke 3–6.
+  // Skelettdrachen-Quest (überarbeitet 2026-12-12): Materialien zum Lösen der Bannstücke 3–6.
   harfensaiten: {
-    name: 'Messing-Harfensaiten', beschreibung: 'Ein Bündel feiner, reiner Messingsaiten mit Stimmwirbeln, um die Windharfe vom Steinkreis neu zu bespannen.',
+    name: 'Messing-Harfensaiten', beschreibung: 'Ein Bündel fein gezogener Messingsaiten mit Stimmwirbeln aus Schmiedin Gerdas Werkstatt in Eisenbach.',
     herkunft: { art: 'fund' },
   },
   sattelfett: {
-    name: 'Bienenwachs-Sattelfett', beschreibung: 'Eine kleine Zinnkruke mit wohlriechendem Bienenwachs und Öl, um erstarrtes Leder wieder geschmeidig zu machen.',
+    name: 'Bienenwachs-Sattelfett', beschreibung: 'Eine Zinnkruke mit wohlriechendem Bienenwachs-Sattelfett von Imker Bode aus Lindenau für erstarrtes Leder.',
     herkunft: { art: 'fund' },
   },
   polierkreide: {
-    name: 'Feine Polierkreide', beschreibung: 'Helle Schlämmkreide und ein Leinentuch aus dem alten Reiterlager, um angelaufenes Messing blank zu reiben.',
+    name: 'Feine Schlämmkreide', beschreibung: 'Reine weiße Kreide von den Kreideklippen an der Küste, die angelaufenes Messing behutsam blank reibt.',
     herkunft: { art: 'fund' },
   },
   glutasche: {
-    name: 'Alte Herdasche', beschreibung: 'Mineralreiche Asche aus einem uralten Wachfeuer am Wolkenkamm – sie hält die Hitze der Esse lange und gleichmäßig.',
+    name: 'Feine Meilerasche', beschreibung: 'Silbergraue Buchenasche aus dem Herz eines Kohlenmeilers – sie hält die Hitze der Esse lange und gleichmäßig.',
     herkunft: { art: 'fund' },
   },
 } as const satisfies Readonly<Record<string, GegenstandDef>>;
@@ -211,6 +211,28 @@ export const GERUECHTE = {
   },
   gruft: {
     text: 'Unter dem Burghof der Ruinen liegt die Gruft des Fahlen. Odila warnt: Erst wenn seine sechs Bannstücke gelöst sind, weicht der Frost von ihm.',
+  },
+  // Grauschwinge-Überarbeitung (entschieden 2026-12-12): Gewölbe-Quest & Materialbeschaffung je Bannstück.
+  gewoelbe: {
+    text: 'Odila las in ihrer Chronik, dass unser Herrenhaus auf einer alten Nebenwarte der Drachenreiter steht – mit einem vergessenen Gewölbe darunter.',
+  },
+  glockenklang: {
+    text: 'Ohne Klöppel bleibt die Glocke stumm. Odila am Bergsee hat sie einst gegossen und weiß, wo noch echte Glockenspeise liegt.',
+  },
+  harzoel: {
+    text: 'Normales Öl gefriert in der Sturmlaterne sofort wieder. Kapitänin Wiebke in Salzhafen kennt das Harzöl der alten Küstenwache.',
+  },
+  odilaHarfe: {
+    text: 'Die Windharfe vom Steinkreis ist stumm, ihre Saiten sind zerfressen. Odila am Bergsee kennt das Instrument und weiß, was fehlt.',
+  },
+  bienenwachs: {
+    text: 'Der Reiterhandschuh ist hart wie Stein gefroren. Imker Bode in Lindenau am Waldrand macht das beste Bienenwachs-Sattelfett der Gegend.',
+  },
+  kreideklippe: {
+    text: 'Das Messingschild des Namensbands liegt unter dickem Grünspan. Nur feine weiße Kreide von den Kreideklippen an der Küste legt die Schrift frei.',
+  },
+  meilerasche: {
+    text: 'Direkte Glut würde das durchgefrorene Steinei sprengen. Ein alter Köhler im Wald weiß, wo feine, wärmehaltende Meilerasche liegt.',
   },
 } as const satisfies Readonly<Record<string, GeruechtDef>>;
 export type GeruechtId = keyof typeof GERUECHTE;

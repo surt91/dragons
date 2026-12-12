@@ -70,22 +70,22 @@ export const steinernesEi = {
       id: 'steinei-fund',
       ziel: 'wolkenkamm',
       titel: 'Das steinerne Ei',
-      text: 'Im aufgetauten Horst ruht ein schweres, spiegelglattes Steinei in alter, grauer Herdasche – ein stummes Abbild eines Geleges, das nie geschlüpft ist.',
+      text: 'Im aufgetauten Horst ruht ein schweres, spiegelglattes Steinei – kalt bis in den Kern, ein stummes Abbild eines Geleges, das nie geschlüpft ist. Offenes Feuer würde den Stein sprengen.',
       amSelbenTag: true,
       passtZu: { wesen: ['gelassen', 'neugierig'] },
       wahl: [
         {
-          text: 'Steinei und Herdasche bergen',
+          text: 'Das Steinei behutsam bergen',
           ergebnis: {
-            text: 'Du hebst das Steinei in deine Tasche und füllst die Herdasche ab. Im Rand des Horstes ist das Tor der Burgruine geritzt – dort unten liegt die Gruft des Fahlen.',
-            bindung: 3, stimmung: 1, besonderesFundstueck: 'bannstueckSteinei', gegenstand: 'glutasche', geruecht: 'gruft', schliesstAb: true,
+            text: 'Du hebst das eisige Steinei in deine Tasche. Um es langsam bis in den Kern zu wärmen, braucht es feine Meilerasche – im Wald raucht noch ein alter Kohlenmeiler, dessen Köhler Rat weiß.',
+            bindung: 3, stimmung: 1, besonderesFundstueck: 'bannstueckSteinei', geruecht: 'meilerasche', schliesstAb: true,
           },
         },
         {
           text: 'Das Ei kurz wärmen',
           ergebnis: {
-            text: '{name} legt die Schnauze behutsam an den kalten Stein. Ihr nehmt Steinei und Herdasche mit; im Horststein weist eine Ritzung zur Gruft des Fahlen unter den Ruinen.',
-            bindung: 3.5, stimmung: 2, besonderesFundstueck: 'bannstueckSteinei', gegenstand: 'glutasche', geruecht: 'gruft', schliesstAb: true,
+            text: '{name} legt die Schnauze behutsam an den kalten Stein. Ihr nehmt das Steinei mit; bei einem alten Kohlenmeiler im Wald findet sich die feine Asche, die seine Kälte behutsam löst.',
+            bindung: 3.5, stimmung: 2, besonderesFundstueck: 'bannstueckSteinei', geruecht: 'meilerasche', schliesstAb: true,
           },
         },
       ],

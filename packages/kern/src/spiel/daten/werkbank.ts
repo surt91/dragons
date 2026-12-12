@@ -73,9 +73,9 @@ export const REZEPTE = {
   },
   laterneEntzuenden: {
     name: 'Die kalte Laterne warm entzünden',
-    text: 'Nur echter, warmer Drachenodem kann den alten Frost von der Leuchtturm-Laterne lösen.',
-    fertigText: '{name} haucht sanft in das Glas. Das Eis schmilzt zu Tropfen, und die Laterne brennt ruhig und warm.',
-    zutaten: ['laternenkappe'], esse: true,
+    text: 'Mit goldenem Bernstein-Harzöl und echtem, warmem Drachenodem weicht der alte Frost aus der Leuchtturm-Laterne.',
+    fertigText: '{name} haucht sanft in das Glas. Das Bernstein-Harzöl fängt Feuer, und die Laterne brennt ruhig und warm.',
+    zutaten: ['bernsteinoel'], esse: true,
     ergebnis: { art: 'bannstueck', fundstueck: 'bannstueckLaterne' },
   },
   // L5 (Abenteuer-Katalog):

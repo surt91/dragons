@@ -3,7 +3,7 @@ import {
   ABENTEUER, BESONDERE_FUNDSTUECKE, GRAUSCHWINGE_ART_MASS, GRAUSCHWINGE_STAERKE, KAMPF_PUNKTE, LOESBARE_BANNSTUECKE,
   SPIEL_ARTEN, type FundstueckDef, type SpielArt, type Spielstand, ausflugsProbe, beendeWoche,
   besitztFundstueck, fertige, geheGeruechtNach, geloesteBannstuecke, grauschwingeStaerke, grauschwingeZurRuhe,
-  kampf, laufenderAusflug, neuesSpiel, pruefeGeruechtNachgehen, trophaeenzimmer, waehleImAusflug,
+  kampf, laufenderAusflug, neuesSpiel, pruefeGeruechtNachgehen, trophaeenzimmer, waechterhalleOffen, waehleImAusflug,
   AUSFLUG_SZENEN, erinnerungen, szenenBild, szenenText,
 } from '../../src/index.ts';
 import { fuegeTierHinzu, reich } from './hilfen.ts';
@@ -29,7 +29,7 @@ function mitAllenBannstueckenUndWerkbank(seed = 21, art: SpielArt = 'glutdrache'
       ausfluege: {
         ...s.ausfluege,
         geruechte: ['glocke', 'laterne', 'odila', 'windharfe', 'handschuh', 'namensband', 'steinei', 'gruft'],
-        gegenstaende: ['glockenbronze', 'laternenkappe', 'harfensaiten', 'sattelfett', 'polierkreide', 'glutasche'],
+        gegenstaende: ['glockenbronze', 'bernsteinoel', 'harfensaiten', 'sattelfett', 'polierkreide', 'glutasche'],
       },
       trophaeenzimmer: {
         fundstuecke: [
@@ -95,13 +95,14 @@ describe('Skelettdrachen-Quest (Grauschwinge, ADR 0032, C4 & C12)', () => {
     s = beendeWoche(s).stand;
     expect(pruefeGeruechtNachgehen(s, dracheId, 'glocke', 'ruinen')).not.toBeNull();
 
-    // Odila besuchen (`odila-pfad` → `odila-stube`)
+    // Odila besuchen (`odila-pfad` → `odila-stube`) – schaltet `gewoelbe`, `gruft` und `windharfe` frei
     s = geheGeruechtNach(s, dracheId, 'odila', 'bergsee').stand;
     expect(s.zuwendung.ausflug?.szene).toBe('odila-pfad');
     s = waehleImAusflug(s, 0).stand;
     expect(s.zuwendung.ausflug?.szene).toBe('odila-stube');
     s = waehleImAusflug(s, 0).stand;
     expect(s.ausfluege.geruechte).toContain('gruft');
+    expect(s.ausfluege.geruechte).toContain('gewoelbe');
 
     // Nach Odila ist die Rückkehr zur Glocke offen (`glocke-mittag` → `glocke-schlucht` → `glocke-heimweg`)
     s = beendeWoche(s).stand;
@@ -114,7 +115,8 @@ describe('Skelettdrachen-Quest (Grauschwinge, ADR 0032, C4 & C12)', () => {
     expect(s.zuwendung.ausflug?.szene).toBe('glocke-heimweg');
     const ende = waehleImAusflug(s, 0);
     expect(besitztFundstueck(ende.stand, 'bannstueckGlocke')).toBe(true);
-    expect(ende.stand.post.some((b) => b.betreff === 'Hinter der Vertäfelung: das alte Gewölbe')).toBe(true);
+    expect(ende.stand.ausfluege.geruechte).toContain('glockenklang');
+    expect(waechterhalleOffen(ende.stand)).toBe(false);
   });
 
   it('skaliert Grauschwinges Kampfstärke über die Tabelle (0 bis 6 Bannstücke) ohne Fehlversuchs-Nachlass', () => {

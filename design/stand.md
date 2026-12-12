@@ -11,7 +11,7 @@ Stand: 2026-12-12. Kern-1.0, Phase 6, die Notizen 10, Block J, die Taskliste Abn
 ## Hier weitermachen
 
 1. **Dritte Korrekturrunde** (2026-12-11): alle Punkte umgesetzt; offen noch Abschlussprüfung und Push.
-2. **Wächterhalle-Sockelbilder & Grauschwinge-Questlinie (entschieden 2026-12-12, vor 1.0):** Hover-Bug der freigestellten `waechterhalle/sockel-*.webp` beheben ([Räume und Bilder](beobachtungen/raeume-und-bilder.md)) und vollständige Überarbeitung der Gewölbe- & Bannstück-Quests samt 15–16 neuen 3:2-Szenenbildern umsetzen ([Grauschwinge-Questlinie](systeme/grauschwinge-questlinie.md)).
+2. **Grauschwinge-Überarbeitung (entschieden 2026-12-12, vor 1.0):** Sockel-Hover-Bug und gesamte Gewölbe-/Bannstück-Überarbeitung umgesetzt; offen noch die **6 restlichen 3:2-Szenenbilder** (`handschuh-bode`, `handschuh-schwarm`, `namensband-kreide`, `odila-name`, `steinei-meiler`, `steinei-asche` in `AUSFLUG_SZENEN_ERSATZBILD`, nach Kontingent-Reset) sowie Abschlussprüfung und Push ([Räume und Bilder](beobachtungen/raeume-und-bilder.md)).
 3. **Abnahme vor 1.0:** Punkte „zur Abnahme“ in den [Beobachtungen](beobachtungen/README.md) (u. a. Proben-Strecken nach Q1–Q9, Grauschwinge im Kampf, Renn-Proben-Schwelle P7, Kampf-Breite, Kontaktbögen) und die Liste [Abnahme im Devserver](abnahme-1-0-devserver.md); Titelvorschläge in [Titelideen](titelideen.md).
 4. **Abschluss:** Befunde umsetzen, Spieltitel & Veröffentlichung klären, mit 1.0 `version-7.json` einfrieren ([Technik und Pflege](beobachtungen/technik-und-pflege.md)), danach der **Firefox-Prüflauf** (`./werkzeuge/abschluss.sh --firefox`).
 

@@ -71,23 +71,23 @@ export const erstarrterHandschuh = {
       id: 'handschuh-fund',
       ziel: 'bergsee',
       titel: 'Der Reiterhandschuh',
-      text: 'Auf dem Felsabsatz liegt ein steif gefrorener Reiterhandschuh neben einer kleinen Zinnkruke. Im Futter steckt ein schmaler Pergamentstreifen mit einer Zeichnung: sieben Eichen und ein Namensband.',
+      text: 'Auf dem Felsabsatz liegt der steif gefrorene Reiterhandschuh des letzten Drachenreiters. Das Leder ist so hart und brüchig wie Glas – biegt man es jetzt, zerreißt es.',
       amSelbenTag: true,
       passtZu: { wesen: ['neugierig', 'gelassen'] },
       wahl: [
         {
-          text: 'Handschuh und Kruke bergen',
+          text: 'Den Handschuh behutsam bergen',
           ergebnis: {
-            text: 'Du packst Handschuh und Sattelfett ein. Der Zettel weist zu einem alten Eichenkreis im stillen Wald, wo ein Namensband liegen soll.',
-            bindung: 2.5, stimmung: 1, besonderesFundstueck: 'bannstueckHandschuh', gegenstand: 'sattelfett', geruecht: 'namensband', schliesstAb: true,
+            text: 'Du wickelst den erstarrten Handschuh vorsichtig in ein Tuch. Gewöhnliches Fett reicht hier nicht – Imker Bode in Lindenau am Waldrand macht das beste Bienenwachs-Sattelfett der Gegend.',
+            bindung: 2.5, stimmung: 1, besonderesFundstueck: 'bannstueckHandschuh', geruecht: 'bienenwachs', schliesstAb: true,
           },
         },
         {
-          text: 'Die Skizze genau prüfen',
+          text: 'Die alte Prägung prüfen',
           oeffnetDurch: { art: 'wesen', zug: 'neugierig' },
           ergebnis: {
-            text: 'Während {name} die Kruke beschnuppert, prägst du dir die Skizze genau ein: sieben Eichen im stillen Wald und darunter ein Namensband. Dann packt ihr Handschuh und Sattelfett ein.',
-            bindung: 3, stimmung: 2, besonderesFundstueck: 'bannstueckHandschuh', gegenstand: 'sattelfett', geruecht: 'namensband', schliesstAb: true,
+            text: 'Auf der Stulpe prangt ein geprägtes Eichenblatt, das Zeichen des letzten Reiters. {name} schnuppert leise am steifen Leder; Imker Bode am Waldrand kennt das rechte Bienenwachs-Sattelfett dafür.',
+            bindung: 3, stimmung: 2, besonderesFundstueck: 'bannstueckHandschuh', geruecht: 'bienenwachs', schliesstAb: true,
           },
         },
       ],

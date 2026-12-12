@@ -71,22 +71,22 @@ export const waechterSteinkreis = {
       id: 'steinkreis-harfe',
       ziel: 'nebelinseln',
       titel: 'Die Windharfe im Kreis',
-      text: 'Der Nebel lichtet sich über den stillen Steinen. Genau zwischen zwei hohen Menhiren steht eine alte Windharfe aus Treibholz und Messing, deren Saiten fein bereift sind.',
+      text: 'Der Nebel lichtet sich über den stillen Steinen. Genau zwischen zwei hohen Menhiren steht eine alte Windharfe aus Treibholz und Messing. Die meisten ihrer Saiten sind gerissen und vom Frost zerfressen.',
       amSelbenTag: true,
       passtZu: { wesen: ['gelassen', 'neugierig'] },
       wahl: [
         {
           text: 'Die Windharfe behutsam bergen',
           ergebnis: {
-            text: 'Du hebst die Windharfe vorsichtig aus dem Kreis. Im Kästchen am Fuß liegen noch unversehrte Messing-Harfensaiten – und ein eingeritzter Verweis auf einen Reiterhandschuh in einer Eisspalte am Bergsee.',
-            bindung: 2.5, stimmung: 1, besonderesFundstueck: 'bannstueckWindharfe', gegenstand: 'harfensaiten', geruecht: 'handschuh', schliesstAb: true,
+            text: 'Du hebst die stumme Windharfe vorsichtig aus dem Kreis. Ohne neue Saiten bleibt sie kalt – du solltest sie Odila am Bergsee zeigen, sie kennt die Bannstücke und weiß, was zur Reparatur fehlt.',
+            bindung: 2.5, stimmung: 1, besonderesFundstueck: 'bannstueckWindharfe', geruecht: 'odilaHarfe', schliesstAb: true,
           },
         },
         {
-          text: 'Den letzten Ton abwarten',
+          text: 'Dem Wind im Rahmen lauschen',
           ergebnis: {
-            text: 'Ein stiller Windstoß lässt die Saiten noch einmal klar aufklingen. Dann nimmst du die Windharfe samt dem Bündel Messingsaiten mit – am Rahmen nennt eine Kerbe den Bergsee und den Handschuh des letzten Reiters.',
-            bindung: 3, stimmung: 2, besonderesFundstueck: 'bannstueckWindharfe', gegenstand: 'harfensaiten', geruecht: 'handschuh', schliesstAb: true,
+            text: 'Ein stiller Windstoß streicht durch die gerissenen Saiten und lässt nur ein mattes Klirren zurück. Du nimmst die Windharfe mit, um sie Odila am Bergsee zu zeigen.',
+            bindung: 3, stimmung: 2, besonderesFundstueck: 'bannstueckWindharfe', geruecht: 'odilaHarfe', schliesstAb: true,
           },
         },
       ],

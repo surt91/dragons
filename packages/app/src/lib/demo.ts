@@ -1128,6 +1128,10 @@ function grauschwingeDemo(): Demo {
     },
     ausfluege: {
       ...s.ausfluege,
+      erlebt: {
+        ...s.ausfluege.erlebt,
+        'gewoelbe-halle': { anzahl: 1, ersteWoche: Math.max(1, s.woche - 1), ersterDrache: erster, gewaehlt: [0], abgeschlossen: Math.max(1, s.woche - 1) },
+      },
       geruechte: [...new Set([...s.ausfluege.geruechte, 'gruft' as GeruechtId])],
     },
   };

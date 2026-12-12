@@ -67,15 +67,27 @@
 
   let buehne = $state<HTMLElement | null>(null);
   let blick = $state(0);
+  /** Gemeldete Lagen der Figuren, mit dem Raum-Schlüssel (`ort|id`), damit alte Lagen beim Raumwechsel nicht zählen. */
   let lagen = $state.raw<Record<string, Lage>>({});
   let bildMasken = $state.raw<Record<string, Alphamaske | null>>({});
   type Aktiv = { art: 'objekt' | 'flaeche' | 'schild'; id: string; hotspot: Hotspot };
   let aktiv = $state.raw<Aktiv | null>(null);
   let richtung = $state<-1 | 0 | 1>(0);
   let blende = $state(false);
+  let warteAufFiguren = $state(false);
+  let zeigeLadehinweis = $state(false);
+  /** Verzögerung vor dem Ladehinweis (ms): schnelle Raumwechsel aus dem Cache bleiben ohne Hinweis. */
+  const LADEHINWEIS_VERZUG_MS = 300;
+  /** Sicherheitsfrist (ms), nach der die Raumblende spätestens öffnet. */
+  const BLENDE_FRIST_MS = 6000;
 
   const dichte = $derived(Math.min(2.5, Math.max(1, Math.round(skala * Math.max(1, globalThis.devicePixelRatio || 1) * 2) / 2)));
   const ort = $derived(`${szene.raum}|${szene.variante.id}|${szene.titel}`);
+  const lageSchluessel = (id: string, raumOrt = ort): string => `${raumOrt}|${id}`;
+  const figurenIds = $derived(szene.objekte.filter((o) => o.art === 'drache' || o.art === 'ei').map((o) => o.id));
+  const fertigeFiguren = $derived(figurenIds.filter((id) => lageSchluessel(id) in lagen).length);
+  const figurenBereit = $derived(fertigeFiguren >= figurenIds.length);
+  const ladeProzent = $derived(figurenIds.length > 0 ? Math.max(0, Math.min(100, Math.round((fertigeFiguren / figurenIds.length) * 100))) : 100);
 
   /**
    * Blick beim Betreten: Räume ohne Panorama mittig; im Panorama `?blick=` (0 … 1, nur der erste Raum), sonst die
@@ -89,20 +101,78 @@
     return erst ? g.min : (szene.breite - sicht) / 2;
   }
 
-  // Raumwechsel: Blick zurücksetzen, kurz aus dem Schwarz einblenden
+  // Raumwechsel: Blick zurücksetzen, Blende halten, bis alle Figuren der Szene ihr Standbild gemeldet haben
   let ersterRaum = true;
+  let blendeLauf = 0;
   $effect(() => {
     void ort;
     untrack(() => {
       blick = begrenzeBlick(anfangsBlick(ersterRaum), szene.breite);
       aktiv = null;
       richtung = 0;
-      if (!ersterRaum && !bewegungReduziert()) {
-        blende = true;
-        requestAnimationFrame(() => requestAnimationFrame(() => (blende = false)));
+      if (!ersterRaum) {
+        blendeLauf++;
+        const lauf = blendeLauf;
+        const reduziert = bewegungReduziert();
+        const hatFiguren = figurenIds.length > 0;
+        zeigeLadehinweis = false;
+        if (hatFiguren && !figurenBereit) {
+          warteAufFiguren = true;
+          blende = true;
+        } else {
+          warteAufFiguren = false;
+          if (!reduziert) {
+            blende = true;
+            requestAnimationFrame(() => requestAnimationFrame(() => {
+              if (blendeLauf === lauf) blende = false;
+            }));
+          } else {
+            blende = false;
+          }
+        }
       }
       ersterRaum = false;
     });
+  });
+
+  // Wartet die Raumblende auf Figuren, gibt sie frei, sobald alle Standbilder da sind; dauert es länger, erscheint der Ladehinweis
+  $effect(() => {
+    if (!warteAufFiguren) return;
+    const lauf = blendeLauf;
+    if (figurenBereit) {
+      warteAufFiguren = false;
+      if (bewegungReduziert()) {
+        blende = false;
+        zeigeLadehinweis = false;
+      } else {
+        requestAnimationFrame(() => requestAnimationFrame(() => {
+          if (blendeLauf !== lauf) return;
+          blende = false;
+          if (zeigeLadehinweis) {
+            setTimeout(() => {
+              if (blendeLauf === lauf) zeigeLadehinweis = false;
+            }, 360);
+          }
+        }));
+      }
+      return;
+    }
+    const hinweis = setTimeout(() => {
+      if (blendeLauf === lauf && warteAufFiguren) zeigeLadehinweis = true;
+    }, LADEHINWEIS_VERZUG_MS);
+    const frist = setTimeout(() => {
+      if (blendeLauf === lauf && warteAufFiguren) {
+        warteAufFiguren = false;
+        blende = false;
+        setTimeout(() => {
+          if (blendeLauf === lauf) zeigeLadehinweis = false;
+        }, 360);
+      }
+    }, BLENDE_FRIST_MS);
+    return () => {
+      clearTimeout(hinweis);
+      clearTimeout(frist);
+    };
   });
   $effect(() => {
     void sicht;
@@ -172,29 +242,31 @@
     }
   });
 
-  function lageMelden(id: string, lage: Lage | null): void {
+  function lageMelden(raumOrt: string, id: string, lage: Lage | null): void {
+    const k = lageSchluessel(id, raumOrt);
     if (!lage) {
-      if (id in lagen) {
-        const { [id]: _weg, ...rest } = lagen;
+      if (k in lagen) {
+        const { [k]: _weg, ...rest } = lagen;
         lagen = rest;
       }
       return;
     }
-    const alt = lagen[id];
+    const alt = lagen[k];
     if (alt && alt.maske === lage.maske && alt.rahmen.x0 === lage.rahmen.x0 && alt.rahmen.y0 === lage.rahmen.y0 && alt.rahmen.x1 === lage.rahmen.x1) return;
-    lagen = { ...lagen, [id]: lage };
+    lagen = { ...lagen, [k]: lage };
   }
 
   /** Rahmen eines Objekts: berechnet (Bild, Requisit) oder gemeldet (Figur); vor dem Rendern geschätzt. */
   function rahmenVon(o: Objekt): Rechteck {
     if (o.art === 'bild' || o.art === 'requisit') return objektRahmen(o)!;
-    return lagen[o.id]?.rahmen ?? figurRahmenGeschaetzt(o);
+    return lagen[lageSchluessel(o.id)]?.rahmen ?? figurRahmenGeschaetzt(o);
   }
 
   const ziele = $derived(
     szene.objekte.filter((o) => o.hotspot).map((o) => {
-      const maske = o.art === 'bild' ? (o.neunSlice ? null : bildMasken[bildUrl(o.bild)] ?? null) : o.art === 'requisit' ? null : lagen[o.id]?.maske ?? null;
-      const gespiegelt = o.art === 'bild' ? o.spiegeln === true : lagen[o.id]?.gespiegelt === true;
+      const lage = o.art === 'drache' || o.art === 'ei' ? lagen[lageSchluessel(o.id)] : undefined;
+      const maske = o.art === 'bild' ? (o.neunSlice ? null : bildMasken[bildUrl(o.bild)] ?? null) : o.art === 'requisit' ? null : lage?.maske ?? null;
+      const gespiegelt = o.art === 'bild' ? o.spiegeln === true : lage?.gespiegelt === true;
       return { ziel: o, rahmen: rahmenVon(o), maske, gespiegelt, z: objektZ(o) };
     }),
   );
@@ -203,12 +275,12 @@
     szene.objekte.map((o) => {
       const rahmen = rahmenVon(o);
       const umfang = o.art === 'bild' ? umfangMitSchatten(rahmen, bildSchatten(o))
-        : o.art === 'requisit' ? umfangMitSchatten(rahmen, requisitSchatten(o)) : (lagen[o.id]?.umfang ?? rahmen);
+        : o.art === 'requisit' ? umfangMitSchatten(rahmen, requisitSchatten(o)) : (lagen[lageSchluessel(o.id)]?.umfang ?? rahmen);
       return { id: o.id, ...(o.anker ? { anker: o.anker } : {}), rahmen, umfang };
     }),
   );
   /** Alle Hotspots treffbar (Masken der Bilder geladen, Figuren gezeichnet und gemeldet): Haken `data-bereit` für Prüfwerkzeuge. */
-  const zieleBereit = $derived(ziele.every((z) => z.ziel.art === 'requisit' || (z.ziel.art === 'bild' ? bildUrl(z.ziel.bild) in bildMasken : z.ziel.id in lagen)));
+  const zieleBereit = $derived(ziele.every((z) => z.ziel.art === 'requisit' || (z.ziel.art === 'bild' ? bildUrl(z.ziel.bild) in bildMasken : lageSchluessel(z.ziel.id) in lagen)));
   const flaechenZiele = $derived(szene.flaechen.map((f) => ({ ziel: f, punkte: f.punkte })));
 
   /** Liste für Tastatur und Bildschirmleser, von links nach rechts. */
@@ -439,7 +511,17 @@
             <div class="bild"><Requisite requisit={o.requisit} b={o.b} h={o.h} /></div>
           </div>
         {:else}
-          <Figur objekt={o} {dichte} aktiv={istAktiv('objekt', o.id)} {ruht} onlage={lageMelden} />
+          {#key ort}
+            {@const figurOrt = ort}
+            <Figur
+              objekt={o}
+              {dichte}
+              aktiv={istAktiv('objekt', o.id)}
+              {ruht}
+              bewegungFrei={!warteAufFiguren}
+              onlage={(id, lage) => lageMelden(figurOrt, id, lage)}
+            />
+          {/key}
         {/if}
       {/each}
       {#each szene.masken as m, i (i)}
@@ -566,7 +648,25 @@
   {#if szene.platzhalter}
     <div class="platzhalter-schild" data-buehne-platzhalter aria-hidden="true">Platzhalter · {szene.platzhalter}</div>
   {/if}
-  <div class="blende" class:an={blende} aria-hidden="true"></div>
+  <div class="blende" class:an={blende} data-buehne-laden={warteAufFiguren ? '' : undefined} aria-hidden={!zeigeLadehinweis}>
+    {#if zeigeLadehinweis}
+      <div class="blende-ladehinweis" role="status" aria-live="polite">
+        <p class="blende-ladetitel">{szene.titel}</p>
+        <div
+          class="blende-ladebalken"
+          role="progressbar"
+          aria-label="Raum wird aufgebaut"
+          aria-valuemin="0"
+          aria-valuemax="100"
+          aria-valuenow={ladeProzent}
+          aria-valuetext="{ladeProzent} Prozent"
+        >
+          <div class="blende-ladefuellung" style:width="{ladeProzent}%"></div>
+        </div>
+        <p class="blende-ladetext">Raum wird aufgebaut – {ladeProzent} %</p>
+      </div>
+    {/if}
+  </div>
 </div>
 
 <style>

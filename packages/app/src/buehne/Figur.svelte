@@ -64,10 +64,16 @@
     aktiv: boolean;
     /** Ein Fenster liegt über der Bühne: keine Bilder anfordern, die Bewegung hält an. */
     ruht: boolean;
+    /**
+     * Darf diese Figur ihre laufende Bewegung (eigene Papierfigur bzw. Kaustufen) schon anfordern? Solange die Bühne
+     * beim Raumwechsel noch auf die Standbilder der übrigen Figuren wartet (`false`), bleiben die Bewegungsaufträge
+     * zurück, damit alle Standbilder ohne Konkurrenz zuerst fertig werden.
+     */
+    bewegungFrei?: boolean;
     onlage: (id: string, lage: Lage | null) => void;
   }
 
-  let { objekt: o, dichte, aktiv, ruht, onlage }: Props = $props();
+  let { objekt: o, dichte, aktiv, ruht, bewegungFrei = true, onlage }: Props = $props();
 
   let bewegung = $state.raw<RaumBewegung | null>(null);
   let leinwand = $state<HTMLCanvasElement | null>(null);
@@ -111,7 +117,7 @@
     const opt = bildOptionen(obj);
     const sofort = drachenBewegungSofort(obj.aussehen, opt);
     bewegung = sofort ?? null;
-    if (sofort) return;
+    if (sofort || !bewegungFrei) return;
     let aktuell = true;
     drachenBewegung(obj.aussehen, opt).then((b) => {
       if (aktuell) bewegung = b;

@@ -445,6 +445,8 @@ body.spiel-aktiv {
   position: absolute;
   inset: 0;
   z-index: 50;
+  display: grid;
+  place-items: center;
   background: #000;
   opacity: 0;
   pointer-events: none;
@@ -452,6 +454,65 @@ body.spiel-aktiv {
 }
 .raumbuehne > .blende.an {
   opacity: 1;
+  transition: none;
+}
+.raumbuehne > .blende .blende-ladehinweis {
+  width: min(460px, 80%);
+  padding: var(--a4) var(--a5);
+  text-align: center;
+  background-color: var(--papier);
+  background-image: var(--koernung);
+  border: var(--rand-kraeftig);
+  border-radius: var(--rund);
+  box-shadow: 0 12px 32px rgb(0 0 0 / 0.45);
+  color: var(--tinte);
+  animation: buehne-ladehinweis-ein 0.22s ease-out both;
+}
+@keyframes buehne-ladehinweis-ein {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.raumbuehne > .blende .blende-ladetitel {
+  margin: 0 0 var(--a3);
+  font: 400 28px/1.2 var(--schrift-titel);
+  color: var(--tinte);
+}
+.raumbuehne > .blende .blende-ladebalken {
+  height: 12px;
+  border-radius: 999px;
+  background: var(--pergament);
+  border: 1px solid var(--tinte-hauch);
+  overflow: hidden;
+}
+.raumbuehne > .blende .blende-ladefuellung {
+  height: 100%;
+  background: var(--holz-tief);
+  transition: width 0.2s ease-out;
+}
+.raumbuehne > .blende .blende-ladetext {
+  margin: var(--a2) 0 0;
+  font-size: 16px;
+  color: var(--tinte-leise);
+  font-variant-numeric: tabular-nums;
+}
+@media (prefers-reduced-motion: reduce) {
+  .raumbuehne > .blende,
+  .raumbuehne > .blende .blende-ladehinweis,
+  .raumbuehne > .blende .blende-ladefuellung {
+    animation: none;
+    transition: none;
+  }
+}
+:root[data-bewegung='wenig'] .raumbuehne > .blende,
+:root[data-bewegung='wenig'] .raumbuehne > .blende .blende-ladehinweis,
+:root[data-bewegung='wenig'] .raumbuehne > .blende .blende-ladefuellung {
+  animation: none;
   transition: none;
 }
 

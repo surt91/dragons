@@ -24,20 +24,20 @@ Für die Überarbeitung der gesamten Questlinie gelten fünf verallgemeinerte Le
 
 ```mermaid
 flowchart TD
-    Einstieg["Erste Spuren in der Welt<br/>(Dohlen, Strandgut, Lied, Einsiedelei)"] --> Odila1["Odilas Einsiedelei<br/>(Erstgespräch am Bergsee)"]
-    Odila1 --> Gewoelbe["Questreihe: Das vergessene Gewölbe<br/>(schaltet Wächterhalle im Trophäenzimmer frei)"]
-    Odila1 --> Ring1["Erste Spur-Welle:<br/>1. Stumme Glocke · 2. Kaltes Licht · 3. Windharfe"]
-    Ring1 -->|"Rückkehr zu Odila /<br/>Weltfiguren & Gefallen"| Loesen1["Materialbeschaffung & Werkbank<br/>(Glocke, Laterne, Harfe gelöst)"]
-    Ring1 -->|"Odila liest bei Anblick der Harfe<br/>weiter in der Chronik"| Ring2["Tiefe Spur-Welle:<br/>4. Reiterhandschuh → 5. Namensband → 6. Steinei"]
-    Ring2 -->|"Gefallen für Halter & Orte<br/>(Bode, Kreideklippen, Köhlerin)"| Loesen2["Materialbeschaffung & Werkbank<br/>(Handschuh, Namensband, Steinei gelöst)"]
-    Odila1 -.->|"Frühe Warnung (optional früh wagbar)"| Gruft["Finale: Die Ruhe des Fahlen<br/>(Gruft unter den Ruinen → Holzkugel & Epilog)"]
-    Loesen2 --> Gruft
+    Welt["Welt & andere Abenteuer<br/>(Alltagsszenen, Schatzsuchen, Katalog-Quests)"] -->|"Kalte Relikte 1–5 auch schon<br/>vor Odila auffindbar (ohne Spoiler)"| Relikte["Bannstücke 1–5 bergen:<br/>1. Glocke · 2. Laterne · 3. Windharfe · 4. Handschuh · 5. Namensband"]
+    Welt -->|"Gießerzeichen der Glocke /<br/>Rauch über der Einsiedelei"| Odila1["Odilas Einsiedelei<br/>(erklärt den Frost des ‚Fahlen‘ & erkennt das Gestüt)"]
+    Odila1 --> Gewoelbe["Questreihe: Das vergessene Gewölbe<br/>(Ruinen → Eisenbach → Gespräch am eigenen Hof)"]
+    Odila1 -->|"Schaltet Weiterverarbeitung &<br/>Werkbank-Rezepte frei"| Loesen["Material-Folgeketten & Werkbank<br/>(Odila, Wiebke, Gerda, Bode, Kreideklippe)"]
+    Relikte --> Loesen
+    Loesen -->|"Namensband poliert → enthüllt<br/>erstmals den Namen ‚Grauschwinge‘"| Name["Odila & die Reiterregister<br/>(odila-name → 6. Steinei am Wolkenkamm)"]
+    Name -->|"Steinei + Meilerasche gelöst →<br/>Odilas Brief nach dem 6. Stück"| Gruft["Finale: Die Ruhe des Fahlen<br/>(ab offenem Gewölbe betretbar → Holzkugel & Epilog)"]
+    Gewoelbe -->|"Voraussetzung für Abstieg & Epilog<br/>(früh vor den 6 Stücken wagbar)"| Gruft
 ```
 
-- **Welle 1 (offen nebeneinander nach den ersten Hinweisen & Odila):** *Die stumme Glocke* (Ruinen), *Das kalte Licht* (Küste), *Der Wächter am Steinkreis* (Nebelinseln).
-- **Welle 2 (erschlossen über Odila und das Fortschreiten der Chronik):** *Der erstarrte Handschuh* (Bergsee), *Der Name im Moos* (Wald), *Das steinerne Ei* (Wolkenkamm).
-- **Parallel ab dem ersten Gespräch mit Odila:** *Das vergessene Gewölbe* (schaltet die Pforte im Trophäenzimmer und den Raum `waechterhalle` frei).
-- **Finale:** *Die Ruhe des Fahlen* (Ruinen). Wie in C12 entschieden, bleibt die Gruft nach Odilas Warnung früh betretbar (mit klarer Warnung und übermächtigem Grauschwinge), wird aber erst mit den gelösten Bannstücken wirklich bezwingbar und rund.
+- **Kein Quest-Automat bei Odila & kein Namens-Spoiler:** Bis das Namensband an der Werkbank blank poliert ist, kennt niemand mehr seinen wahren Namen – überall (auch bei Odila) heißt er nur **„der Fahle“** bzw. **„der letzte Wächter“**. Odila zählt beim Erstgespräch keine Liste fremder Fundorte auf, sondern erklärt das Wesen des Frosts, erkennt die von ihr selbst gegossene **Glocke** und entdeckt in der Chronik das **vergessene Gewölbe** unter dem Gestüt.
+- **Bannstücke 1–5 organisch in der Welt (vor Odila bergbar, erst ab Odila lösbar):** Spuren zu Laterne, Windharfe, Handschuh und Namensband kommen aus Alltagsszenen, Schatzsuchen und Katalog-Abenteuern (Handschuh und Namensband sind zu Fuß parallel erreichbar, nicht hinter die Flug-Windharfe gesperrt). Wer eines dieser Stücke vor `odila-stube` findet, birgt ein rätselhaft kaltes Fundstück ohne „Bannstück“-Spoiler; erst `odila-stube` schaltet die Material-Folgeketten und Werkbank-Rezepte frei.
+- **Bannstück 6 als krönendes Geheimnis:** Erst das an der Werkbank polierte Namensband legt den Namen **„Grauschwinge“** frei, öffnet `odila-name` und führt über die alten Reiterregister zum letzten Horst am Wolkenkamm (`steinernesEi`).
+- **Gewölbe mit Hof-Gespräch & sauberer Finale-Reihenfolge:** *Das vergessene Gewölbe* endet auf dem eigenen Hof (`ziel: 'gestuet'`, verbraucht keinen der 3 besonderen Tage). Die Gruft (`ruheDesFahlen`) setzt das geöffnete Gewölbe voraus, bleibt danach aber weiterhin früh (auch vor dem Lösen aller 6 Stücke) betretbar. Nach dem 6. gelösten Bannstück schickt Odila einen kurzen Aufbruchs-Brief.
 
 ---
 
@@ -46,8 +46,8 @@ flowchart TD
 **Zweck:** Ersetzt das bisherige automatische Aufploppen der Gewölbepforte beim allerersten Bannstück (`ausflug.ts`). Macht die Entdeckung der Halle des Wächters zu einem eigenen, denkwürdigen Erlebnis.
 
 - **Auslöser:** Beim ersten Besuch in `odila-stube` stutzt Odila über den Namen und die Lage deines Gestüts. In ihrer Chronik steht, dass das alte Herrenhaus auf den Grundmauern einer Nebenwarte der Drachenreiter erbaut wurde – mit einem vergessenen Gewölbe unter der Stube, in dem früher sieben Steinsockel standen. → **Gerücht `gewoelbe`**.
-- **Ziel-Verlauf:** Ruinen → Bergsee (oder Wald/Schmiede) → Ruinen/Gestüt (4 Stationen über 2–3 Ausflugstage).
-- **Was passiert, wenn jemand ein Bannstück vor Abschluss dieser Quest birgt?** Das Stück landet ganz normal in der Truhe des Trophäenzimmers und lässt sich dort ansehen und an der Werkbank lösen; der Raum `waechterhalle` (und die `waechtertuer` hinter der Vertäfelung) öffnet sich aber erst mit dem Abschluss von *Das vergessene Gewölbe*. Bereits geborgene Stücke stehen ab diesem Moment auf ihren Sockeln.
+- **Ziel-Verlauf:** Ruinen → Wald (Eisenbach) → **eigenes Gestüt** (`ziel: 'gestuet'`, kostet keinen der 3 besonderen Tage; direkt über Abenteuerbuch oder Wandkarte startbar).
+- **Was passiert, wenn jemand ein Bannstück vor Abschluss dieser Quest birgt?** Das Stück landet ganz normal in der Truhe des Trophäenzimmers (vor `odila-stube` als rätselhaft kaltes Fundstück ohne „Bannstück“-Spoiler); der Raum `waechterhalle` (und die `waechtertuer` hinter der Vertäfelung) öffnet sich mit dem Abschluss von *Das vergessene Gewölbe*. Bereits geborgene Stücke stehen ab diesem Moment auf ihren Sockeln. Die Gruft des Fahlen (`gruft-abstieg`) verlangt das geöffnete Gewölbe, damit der Epilog in der Wächterhalle nie vor der Entdeckung der Halle spielt.
 
 ### Ablauf der Stationen
 
@@ -55,7 +55,7 @@ flowchart TD
 |---|---|---|---|---|
 | **1. Der alte Grundriss** (`gewoelbe-grundriss`) | Ruinen, Tag 1 | Im verschütteten Archivgewölbe der Burg (oder im Torhaus) liegt die Baurolle der alten Nebenwarte. Man sucht die Stelle, die zum eigenen Herrenhaus passt.<br>• *Staubige Rollen durchsehen* →<br>• *Am Mauerfries das Wappen vergleichen* → | `neugierig`: findet zusätzlich das versteckte Maß für den Wandriegel (Bonus-Bindung + Hinweis auf den Riegelschlüssel) | Halbdunkles Archivgewölbe der Ruine mit steinernen Regalen, vergilbten Baurollen auf einem Tisch, Lichtstrahl durch ein schmales Fenster (`ganz-links` oder `nah-links`) |
 | **2. Der Vierkantschlüssel** (`gewoelbe-schluessel`) | Bergsee (oder Wald, Schmiede Eisenbach), Tag 2 | Der alte Wandriegel hinter der Vertäfelung braucht einen schweren Vierkantschlüssel mit Reiterzeichen. **Schmiedin Gerda** (Halterin aus Eisenbach) kann ihn nach dem Grundriss schmieden – doch ihr Blasebalg ist geplatzt, oder der Stahl braucht echte Drachenhitze.<br>• *An Gerdas Esse helfen* (Probe oder sicherer Weg)<br>• *Den Rohling gemeinsam ausglühen* → | **Probe Zielschießen / Odem** (oder `odemKraft >= 35` ohne Probe): gleichmäßige Hitze in Gerdas Esse; sicherer Weg: geduldig mit Handbalg und kurzen Atemstößen (mehr Erschöpfung) | Offene Dorfschmiede in Eisenbach mit glühender Esse, Amboss und Schmiedin Gerda im Lederkittel, rechts freier Vorplatz für den Drachen (`ganz-rechts`) |
-| **3. Hinter der Vertäfelung** (`gewoelbe-pforte`) | Ruinen / Gestüt (Ausflugstag 3, startet am eigenen Hof – technisch z. B. Ziel `ruinen` oder eigenes Hof-Ziel, siehe Abschnitt 6), Tag 3 | Zurück im Trophäenzimmer: **Stallbursche Jost** hilft beim Abklopfen der dunklen Eichenvertäfelung. Dein Drache spürt den kühlen Luftzug hinter dem dritten Paneel. Mit Gerdas Schlüssel gibt das verborgene Schloss knirschend nach.<br>• *Das Paneel beiseiteschieben* →<br>• *{name} vorangehen lassen* → | `mutig` oder `vorsichtig`: Drache prüft die alte Steintreppe sicher, kein Staubschreck | Ecke des Trophäenzimmers mit zur Seite geschobener dunkler Holzvertäfelung, dahinter eine schmale, bogenförmige Eichentür mit Eisengitter und kalter Steintreppe (`nah-links` oder `ohne`) |
+| **3. Hinter der Vertäfelung** (`gewoelbe-pforte`) | **Eigenes Gestüt** (`ziel: 'gestuet'`, 0 besondere Tage) | Zurück im Trophäenzimmer: **Stallbursche Jost** hilft beim Abklopfen der dunklen Eichenvertäfelung. Dein Drache spürt den kühlen Luftzug hinter dem dritten Paneel. Mit Gerdas Schlüssel gibt das verborgene Schloss knirschend nach.<br>• *Das Paneel beiseiteschieben* →<br>• *{name} vorangehen lassen* → | `mutig` oder `vorsichtig`: Drache prüft die alte Steintreppe sicher, kein Staubschreck | Ecke des Trophäenzimmers mit zur Seite geschobener dunkler Holzvertäfelung, dahinter eine schmale, bogenförmige Eichentür mit Eisengitter und kalter Steintreppe (`ganz-links`) |
 | **4. Die sieben leeren Sockel** (`gewoelbe-halle`) | am selben Tag | Ihr steigt die Stufen hinab in das weite Sandsteingewölbe unter dem Gestüt. Sieben leere Steinsockel umgeben ein großes, unberührtes Mittelpodest. Die Luft ist kühl, aber friedlich.<br>• *Die Wandfackeln entzünden* →<br>• *Odila Nachricht schicken* → | – (stimmungsvoller Abschluss; schaltet `waechterhalle` dauerhaft frei + kurzer Brief von Odila) | Das leere Sandsteingewölbe der Wächterhalle im warmen Schein der ersten Fackel, die sieben leeren Sockel im Vordergrund (`ganz-links`) |
 
 **Belohnung:** Freischaltung der **Halle des Wächters** (`waechterhalle` / `waechtertuer`), kurze Notiz/Brief von Odila („Nun haben seine Erinnerungen einen würdigen Ort“), Bindung & Stimmung.
@@ -257,9 +257,11 @@ Fast die gesamte Überarbeitung lässt sich mit der bestehenden Daten-Architektu
 
 ## 7. Entscheidungen des Auftraggebers (2026-12-12)
 
-Alle vier offenen Punkte sind am **2026-12-12** entschieden:
+Alle offenen Punkte (einschließlich der Vertiefung aus dem **Quest-Review vom 2026-12-12**, umgesetzt über [Taskliste Quest-Review](../taskliste-quest-review.md)) sind am **2026-12-12** entschieden:
 
-1. **Messingsaiten für die Windharfe:** **Variante B** – Odila schickt einen per Gerücht zu **Schmiedin Gerda** in Eisenbach (kleiner Gefallen gegen die gezogenen Messingsaiten).
-2. **Umfang der Überarbeitung:** **Vollständig** – eigene Gewölbe-Questreihe + alle sechs Bannstücke mit je eigener 2-Stationen-Material-Folgekette (15–16 neue 3:2-Szenenbilder).
-3. **Zeitpunkt der Umsetzung:** **Noch vor 1.0** – sowohl der Sockel-Hover-Bug (`waechterhalle/sockel-*.webp`) als auch die komplette Quest-Überarbeitung kommen vor 1.0 ins Spiel.
-4. **Zugang zur Gruft des Fahlen (Finale):** **Weiterhin früh betretbar** nach dem ersten Gespräch mit Odila (mit klarer Warnung und übermächtigem Grauschwinge, wie in C12 entschieden).
+1. **Messingsaiten für die Windharfe:** **Variante B** – Odila schickt einen per Gerücht zu **Schmiedin Gerda** in Eisenbach (Gefallen am Schleusenrad mit `seil` bzw. Stärke-Öffner gegen die gezogenen Messingsaiten).
+2. **Umfang & Zeitpunkt:** **Vollständig noch vor 1.0** – eigene Gewölbe-Questreihe, alle sechs Bannstücke mit je eigener Material-Folgekette, Sockel-Hover-Bug, dazu Bereinigung der **3 Alt-Fundbilder** (`handschuh-fund` ohne Zinnkruke, `namensband-fund` ohne Kreidesäckchen, `steinkreis-harfe` mit gerissenen Saiten) und die 6 noch ausstehenden neuen 3:2-Szenenbilder.
+3. **Odila als Schlüssel statt Quest-Liste & vorzeitiges Finden:** Stücke 1–5 bekommen organische Spuren in der Welt und in Nachbar-Abenteuern (`kueste-strandgut` / `netzdieb`, `nebelinseln-lied` / `nebelkrone`, `drachenreiter` / `geroellEi`, `wald-vogelsang` / `bienenwachs`) und dürfen schon **vor** `odila-stube` ohne „Bannstück“-Spoiler geborgen werden. Ihre Bedeutung, Material-Folgeketten und Werkbank-Rezepte schalten sich erst durch `odila-stube` frei.
+4. **Enthüllung des Namens „Grauschwinge“:** Vor dem Polieren des Namensbands heißt er überall nur „der Fahle“. `odila-name` öffnet sich erst, **nachdem** `namensbandPolieren` an der Werkbank gefertigt wurde, und enthüllt über Odilas Reiterregister das 6. Stück (`steinernesEi`).
+5. **Materialketten & Finale-Brief:** Kapitänin Wiebke siedet das Bernstein-Harzöl selbst in Salzhafen (kein Ortsbruch mit Hanne Hollerbusch in Kaltfurt), `laterne-bernstein` erhält die Brandungs-Probe (`brandung`), 1–2 Ketten nutzen Ausrüstung (`seil`), und nach dem 6. gelösten Bannstück schickt Odila einen kurzen Aufbruchs-Brief (aufbewahrbar im Trophäenzimmer).
+6. **Hof-Gespräche & Finale-Zugang:** `gewoelbe-pforte` / `gewoelbe-halle` laufen als Gespräch/Szene am eigenen Hof (`ziel: 'gestuet'`, 0 besondere Tage, direkt aus Abenteuerbuch und Wandkarte startbar). Die Gruft (`gruft-abstieg`) verlangt das geöffnete Gewölbe (`gewoelbe-halle`) und bleibt danach weiterhin früh (vor allen 6 gelösten Bannstücken) betretbar.

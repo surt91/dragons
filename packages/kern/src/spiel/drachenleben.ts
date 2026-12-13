@@ -14,7 +14,7 @@ import {
   LEBEN, type Neigung, STIMMUNGEN, type StimmungDef, VORLIEBEN_ERBGANG, VORLIEBEN_PRAEGUNG,
 } from './daten/drachenleben.ts';
 import {
-  WOCHEN_JE_JAHR, alterInWochen, aussehenVon, bereinigeRufname, eigenerDrache, freieWiesenplaetze, gibZuwendungFrei, kalender, lebensphase, mitDrache, phaenotypVon, pruefeRufname,
+  WOCHEN_JE_JAHR, alterInWochen, aussehenVon, bereinigeRufname, eigenerDrache, freieWiesenplaetze, gibZuwendungFrei, istEigen, kalender, lebensphase, mitDrache, phaenotypVon, pruefeRufname,
 } from './grundlagen.ts';
 import { ABSENDER, briefschluss, schreibeBrief } from './post.ts';
 import { JOST_BRIEF } from './daten/post.ts';
@@ -248,14 +248,45 @@ export function deckeZufaelligAuf(
 
 // ---------------------------------------------------------------- Beiname
 
-/** Der Beiname des Drachen in seiner Geschlechtsform (ADR 0032), oder `null`, wenn er keinen hat. */
+/** Alle verdienten Beinamen-IDs eines Drachen (ohne Doppelte, abwärtskompatibel zu `beiname`). */
+export function beinamenIdsVon(d: Pick<Drache, 'beiname' | 'beinamen'>): readonly BeinameId[] {
+  const liste: BeinameId[] = d.beinamen ? [...d.beinamen] : [];
+  if (d.beiname !== undefined && !liste.includes(d.beiname)) liste.unshift(d.beiname);
+  return liste;
+}
+
+/** Der aktive Beiname des Drachen in seiner Geschlechtsform (ADR 0032), oder `null`, wenn er keinen hat. */
 export function beinameVon(d: Pick<Drache, 'beiname' | 'geschlecht'>): string | null {
   return d.beiname === undefined ? null : beinameDef(d.beiname)[d.geschlecht];
 }
 
-/** Vergibt einen Beinamen, wenn der Drache noch keinen hat (der erste bleibt); sonst bleibt er, wie er ist. */
+/**
+ * Vergibt einen Beinamen: sammelt ihn ohne Doppelte in `beinamen` und setzt ihn als aktiven `beiname`,
+ * falls der Drache noch keinen hat (der aktive bleibt sonst stehen und lässt sich im Steckbrief wechseln).
+ */
 export function mitBeiname(d: Drache, beiname: BeinameId): Drache {
-  return d.beiname === undefined ? { ...d, beiname } : d;
+  const bisher = beinamenIdsVon(d);
+  const neu = bisher.includes(beiname) ? bisher : [...bisher, beiname];
+  const aktiv = d.beiname ?? beiname;
+  if (aktiv === d.beiname && neu.length === bisher.length && d.beinamen !== undefined) return d;
+  return { ...d, beiname: aktiv, beinamen: neu };
+}
+
+/** Prüft, ob ein verdienter Beiname als aktiver Beiname des Drachen gewählt werden kann; Grund oder `null`. */
+export function pruefeBeinameWahl(stand: Spielstand, drachenId: string, beiname: BeinameId): string | null {
+  const d = stand.drachen[drachenId];
+  if (!d) return 'Diesen Drachen gibt es nicht.';
+  if (!istEigen(d)) return `${d.name} gehört nicht mehr zum Gestüt.`;
+  if (!beinamenIdsVon(d).includes(beiname)) return 'Diesen Beinamen hat der Drache nicht verdient.';
+  return null;
+}
+
+/** Setzt einen der verdienten Beinamen eines eigenen Drachen als aktiven Beinamen. */
+export function waehleBeiname(stand: Spielstand, drachenId: string, beiname: BeinameId): Spielstand {
+  const grund = pruefeBeinameWahl(stand, drachenId, beiname);
+  if (grund) throw new Spielfehler('beinameNichtMoeglich', grund);
+  const d = stand.drachen[drachenId]!;
+  return mitDrache(stand, { ...d, beiname, beinamen: beinamenIdsVon(d) });
 }
 
 // ---------------------------------------------------------------- Wesen

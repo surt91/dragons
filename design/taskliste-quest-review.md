@@ -46,7 +46,7 @@ Quelle: Questreihen-Review vom 2026-12-12; alle Punkte entschieden vom Auftragge
   - Unbedingte Flügel-/Flug-Formulierungen in Fuß-Szenen (`laterne-klippe`, `laterne-turm`, `steinei-meiler` Konstitutions-Öffner, `wald-vogelsang`, `ruinen-turm`, `schlitten-drache`) und Flügel-Annahmen in Flug-Szenen so fassen, dass sowohl der flügellose Lindwurm als auch der flügellose Himmelsdrache anatomisch stimmen.
   - Mindest-Lebensphase (`mindestPhase`: `halbstarker` bzw. `adult`, sauber über Voraussetzungen/Sperrgrund) für körperlich schwere Abenteuer/Stationen (`ruheDesFahlen`, `stummeGlocke` ab Bergung, `bienenwachs` Schwarm-Heben, `erlenbruch` Karren, `schlittenbahn` Schlittenzug, `post-hohlweg` Karrenziehen).
 
-- [ ] **R6 · Katalog-Abenteuer, erinnerungswürdige Abenteuerbriefe, Beinamen-Auswahl & Details (Kern & App).**
+- [x] **R6 · Katalog-Abenteuer, erinnerungswürdige Abenteuerbriefe, Beinamen-Auswahl & Details (Kern & App).**
   - `geroellEi` (`geroell-ei.ts`): In `geroell-spuren` wird das verwaiste zweite Lindwurm-Ei in jedem Abschluss gerettet (entweder fürs eigene Bruthaus `wildesEi: 'lindwurm'` oder bewusst in gute Hände vermittelt, nie im kalten Sand zurückgelassen).
   - Eigene `BriefArt` für persönliche Abenteuerbriefe (Alltagston, `ERINNERUNGSWUERDIGER_BRIEF: true` in `daten/trophaeenzimmer.ts` & `daten/post.ts`), damit Odilas Briefe und Fritz’ Drachenpost-Brief im Schubladenschrank aufbewahrt und an der Erinnerungswand gerahmt werden können.
   - Verdiente Beinamen sammeln (`Drache.beinamen?: readonly BeinameId[]`, kompatibel zu `Drache.beiname`): der erste verdiente wird aktiv gesetzt, im `SteckbriefFenster.svelte` lässt sich bei mehreren verdienten Beinamen frei wechseln (damit `der Wächterfreund` nie verloren geht).

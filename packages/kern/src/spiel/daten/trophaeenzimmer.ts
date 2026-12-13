@@ -356,7 +356,7 @@ export const ERINNERUNGSART = {
 
 /**
  * Welche Briefe sich aufbewahren und an der Erinnerungswand aufhängen lassen (ADR 0037): Halterbriefe, Urkunden,
- * Jahresehrungen, Abschiedsbriefe und Rivalenbriefe.
+ * Jahresehrungen, Abschiedsbriefe, Rivalenbriefe und persönliche Abenteuerbriefe.
  */
 export const ERINNERUNGSWUERDIGER_BRIEF = {
   halterbrief: true,
@@ -365,6 +365,7 @@ export const ERINNERUNGSWUERDIGER_BRIEF = {
   rivale: true,
   auftrag: false,
   deckanfrage: false,
+  abenteuerbrief: true,
 } as const satisfies Readonly<Record<BriefArt, boolean>>;
 
 /**

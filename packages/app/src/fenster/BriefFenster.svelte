@@ -84,6 +84,7 @@
     rivale: STANDARD,
     auftrag: STANDARD,
     deckanfrage: { ...STANDARD, tierBild: true },
+    abenteuerbrief: STANDARD,
   } as const satisfies Readonly<Record<BriefArt, BriefAnzeige>>;
 
   let { briefId, schliessen }: Props = $props();

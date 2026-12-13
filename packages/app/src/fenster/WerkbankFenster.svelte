@@ -51,7 +51,7 @@
             <li data-zutat={z.id} data-vorhanden={z.vorhanden ? 'ja' : 'nein'}>
               <span class="zeichen" class:fehlt={!z.vorhanden} aria-hidden="true">{z.vorhanden ? '✓' : '✗'}</span>
               <strong>{z.name}</strong>
-              <span class="klein leise">{z.vorhanden ? 'vorhanden' : `fehlt, ${z.woher}`}</span>
+              <span class="klein leise">{z.vorhanden ? (z.bleibt ? 'vorhanden, bleibt erhalten' : 'vorhanden') : `fehlt, ${z.woher}`}</span>
             </li>
           {/each}
           {#if r.gold > 0}<li><span class="zeichen" aria-hidden="true"><Piktogramm name="muenze" /></span> {formatGold(r.gold)} für Zugekauftes</li>{/if}

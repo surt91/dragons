@@ -9,7 +9,7 @@ export const geroellEi = {
       id: 'geroell-rutsch',
       ziel: 'bergsee',
       titel: 'Der frische Rutsch',
-      text: 'Am Geröllhang hat die Schneeschmelze einen Bau verschüttet. Zwischen den Blöcken gräbt eine erschöpfte graue wilde Lindwurmmutter unermüdlich weiter.',
+      text: 'Am Geröllhang hat ein frischer Steinschlag einen Bau verschüttet. Zwischen den Blöcken gräbt eine erschöpfte graue wilde Lindwurmmutter unermüdlich weiter.',
       passtZu: { wesen: ['gelassen', 'mutig'], eigenheiten: ['fuersorglich'] },
       wahl: [
         {
@@ -92,16 +92,16 @@ export const geroellEi = {
       passtZu: { wesen: ['gelassen', 'neugierig'] },
       wahl: [
         {
-          text: 'Die Eischale mitnehmen',
+          text: 'Zum Gebirgshüter bringen',
           ergebnis: {
-            text: 'Du hebst eine sauber gesprenkelte Schalenhälfte für den Hort auf. Unten am kalten Nordufer des Bergsees blinkt dir im Rückblick eine tief vereiste Felsspalte entgegen, in der dunkles Leder steckt.',
+            text: 'Du hebst eine Schalenhälfte auf und bringst das verwaiste Ei warm zum Gebirgshüter ins Tal. Auf dem Rückweg blinkt am Nordufer des Bergsees eine vereiste Felsspalte, in der dunkles Leder steckt.',
             bindung: 2, stimmung: 2, fundstueck: 'eischale', geruecht: 'handschuh', schliesstAb: true,
           },
         },
         {
-          text: 'Den Spuren folgen',
+          text: 'Spuren folgen, Ei abgeben',
           ergebnis: {
-            text: 'Auf dem sonnigen Grat erspäht ihr beide noch einmal kurz zwischen den Latschen. Beim Abstieg am Nordufer des Bergsees entdeckt ihr in einer engen Eisspalte einen steif gefrorenen Reiterhandschuh.',
+            text: 'Warm im Mantel nehmt ihr das Ei mit, erspäht Mutter und Junges auf dem Grat und gebt es bei der Talzüchterin ab. Am Nordufer entdeckt ihr einen gefrorenen Reiterhandschuh im Eis.',
             bindung: 3, stimmung: 2, erschoepfung: 0.03, fundstueck: 'eischale', geruecht: 'handschuh', schliesstAb: true,
           },
         },

@@ -22,7 +22,7 @@ export const drachenpost = {
           text: 'Den Brief selbst hineintragen',
           ergebnis: {
             text: 'Du kommst bis zur Tür, der Hund bis zu deinem Hosenbein. Der Förster nimmt den Brief und schneidet euch zum Trost dicken Schinken ab.',
-            bindung: 1.5, stimmung: 1, schliesstAb: true,
+            bindung: 1.5, stimmung: 1, futter: 8, schliesstAb: true,
           },
         },
         {
@@ -54,7 +54,7 @@ export const drachenpost = {
           text: 'Zu Fuß hinaufsteigen',
           ergebnis: {
             text: 'Oben seid ihr außer Atem, doch die Sennerin strahlt über den Brief und packt euch mehr Bergkäse ein, als ihr tragen könnt.',
-            bindung: 1.5, erschoepfung: 0.04, schliesstAb: true,
+            bindung: 1.5, futter: 10, erschoepfung: 0.04, schliesstAb: true,
           },
         },
         {
@@ -69,7 +69,7 @@ export const drachenpost = {
           oeffnetDurch: { art: 'wert', attribut: 'ausdauer', ab: 55 },
           ergebnis: {
             text: '{name} steigt leichtfüßig hinauf, gibt den Brief ab und kommt mit einem Laib Bergkäse in der Tasche wieder herunter.',
-            bindung: 2.5, stimmung: 1, schliesstAb: true,
+            bindung: 2.5, stimmung: 1, futter: 10, schliesstAb: true,
           },
         },
       ],

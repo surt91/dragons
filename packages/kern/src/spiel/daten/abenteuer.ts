@@ -185,13 +185,13 @@ export const GERUECHTE = {
   },
   // L5 (Katalog-Abenteuer, Pakete 2 & 3):
   gefallenerStern: {
-    text: 'Nach der Ernte fallen die Sterne, erzählen die Kinder aus Mathildes Klasse. Vom Wolkenkamm aus sieht man, wo einer herunterkommt.',
+    text: 'In klaren Nächten fallen oft Sterne, erzählen die Kinder aus Mathildes Klasse. Vom Wolkenkamm aus sieht man, wo einer herunterkommt.',
   },
   meeresleuchten: {
-    text: 'In warmen Nächten leuchtet das Meer vor den Nebelinseln blau wie Feuer. Der Krabbenfischer fährt dann nicht hinaus.',
+    text: 'In windstillen Nächten leuchtet das Meer vor den Nebelinseln blau wie Feuer. Der Krabbenfischer fährt dann nicht hinaus.',
   },
   geroellEi: {
-    text: 'Seit der Schneeschmelze scharrt nachts etwas im Geröll über dem Bergsee – und es wird jede Nacht leiser.',
+    text: 'Seit dem letzten Steinschlag scharrt nachts etwas im Geröll über dem Bergsee – und es wird jede Nacht leiser.',
   },
   lichterfest: {
     text: 'In der längsten Winternacht stellen die Leute vom Bergsee hundert Eislaternen aufs Eis. Wer beim Eisschneiden hilft, feiert mit.',

@@ -33,7 +33,7 @@ import {
   AUSFLUG, AUSFLUGSZIELE, type AusflugErgebnisDef, type AusflugSzeneDef, type AusflugVoraussetzung, type AusflugWahlDef,
   type AusflugszielDef, type AusflugszielId, WERT_OEFFNET_TEXTE, WESEN_ZUG_NAMEN, type WahlIndex, wahlAn,
 } from './daten/ausfluege.ts';
-import { ABENTEUER_TEXTE, GEGENSTAENDE, GERUECHTE, type GeruechtId } from './daten/abenteuer.ts';
+import { ABENTEUER_TEXTE, GEGENSTAENDE, GERUECHTE, type GeruechtId, beinameDef } from './daten/abenteuer.ts';
 import { freieSzeneZurueckgestellt, neuesGeruechtZeile } from './geruecht-folge.ts';
 import { PROBEN_KULISSEN, type ProbenDisziplin } from './daten/minispiele.ts';
 import { AUSFLUG_SZENEN } from './daten/schatzsuchen.ts';
@@ -50,7 +50,7 @@ import {
   type TagErgebnis, abschliessen, mitTagesStimmung, nutzeTag, pruefeBesondererTag, pruefeKeinAusflugOffen, tagesBindung, zahlText,
 } from './besondere-tage.ts';
 import {
-  type Verborgenes, beinameVon, deckeZufaelligAuf, erfahrungsZuwachs, hatEigenheit, mitErfahrung, mitBeiname, mitLebensbuch, verborgenes,
+  type Verborgenes, beinamenIdsVon, deckeZufaelligAuf, erfahrungsZuwachs, hatEigenheit, mitErfahrung, mitBeiname, mitLebensbuch, verborgenes,
   wesenZuege,
 } from './drachenleben.ts';
 import { auspraegung, festerZufall, fuelleText, hauptart, istEigen, kalender, kannFliegen, lebensphase, mitDrache, mitZeitraumEreignis, phaenotypVon, zufallsstrom } from './grundlagen.ts';
@@ -474,10 +474,10 @@ export function waehleImAusflug(
     woche: s.woche, art: 'ausflug', text: ziel.amHof ? `Am Gestüt: ${fuelleText(def.titel, d)}.` : `Ausflug ${ziel.richtung}: ${fuelleText(def.titel, d)}.`, bezug: def.id,
     ...(bild === def.id ? {} : { bild }),
   });
-  // Beiname: nur der erste bleibt.
-  if (e.beiname !== undefined && d.beiname === undefined) {
+  // Beiname: alle verdienten sammeln (ohne Doppelte); der erste wird aktiv, weitere lassen sich im Steckbrief wählen.
+  if (e.beiname !== undefined && !beinamenIdsVon(d).includes(e.beiname)) {
     d = mitBeiname(d, e.beiname);
-    const name = beinameVon(d)!;
+    const name = beinameDef(e.beiname)[d.geschlecht];
     d = mitLebensbuch(d, { woche: s.woche, art: 'beiname', text: `Bekam den Beinamen „${name}“.`, bezug: def.id });
     wirkungen.push(`Beiname: ${name}`);
   }
@@ -538,10 +538,10 @@ export function waehleImAusflug(
     s = erzeugeBelohnungsEi(s, e.wildesEi, zEi).stand;
     wirkungen.push(`Wildes ${ARTEN[e.wildesEi].name}-Ei im Bruthaus`);
   }
-  // E4: Persönlicher Brief als Folge des Abenteuers (Alltagston, schlichtes Pergament).
+  // E4 / R6: Persönlicher Abenteuerbrief (Alltagston, im Schubladenschrank aufbewahrbar und rahmbar).
   if (e.brief) {
     s = schreibeBrief(s, {
-      art: 'mitteilung',
+      art: 'abenteuerbrief',
       absender: e.brief.absender,
       betreff: fuelleText(e.brief.betreff, d),
       text: fuelleText(e.brief.text, d),

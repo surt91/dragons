@@ -12,7 +12,7 @@
   const ungelesen = $derived(ungelesenePost(s));
   const ART = {
     zeitraum: 'Bericht', einladung: 'Einladung', urkunde: 'Urkunde', verband: 'Verband', ehrung: 'Ehrung', abschied: 'Abschied',
-    mitteilung: 'Mitteilung', schlupfbrief: 'Schlupfbrief', halterbrief: 'Halterbrief', bindungsmoment: 'Bindungsmoment', unterwegs: 'Von unterwegs', rueckkehr: 'Rückkehr', rivale: 'Rivale', auftrag: 'Lieferauftrag', deckanfrage: 'Deckanfrage',
+    mitteilung: 'Mitteilung', schlupfbrief: 'Schlupfbrief', halterbrief: 'Halterbrief', bindungsmoment: 'Bindungsmoment', unterwegs: 'Von unterwegs', rueckkehr: 'Rückkehr', rivale: 'Rivale', auftrag: 'Lieferauftrag', deckanfrage: 'Deckanfrage', abenteuerbrief: 'Abenteuerbrief',
   } as const satisfies Record<BriefArt, string>;
 </script>
 

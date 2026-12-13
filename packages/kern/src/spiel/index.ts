@@ -230,7 +230,7 @@ export {
 } from './eier.ts';
 export {
   bindungsstufe, bindungsstufeDef, stimmungDef, hatEigenheit, verborgenes, benenneDrache, pruefeName,
-  schickeInRuhestand, pruefeRuhestand, ahnengalerie, abschiedInfo, type AbschiedInfo, erfahrungsFaktor, erfahrungsStufe, mitErfahrung, type ErfahrungsStufe, istGepraegt, wesenZuege, beinameVon, staerksterWesenszug, type Verborgenes,
+  schickeInRuhestand, pruefeRuhestand, ahnengalerie, abschiedInfo, type AbschiedInfo, erfahrungsFaktor, erfahrungsStufe, mitErfahrung, type ErfahrungsStufe, istGepraegt, wesenZuege, beinameVon, beinamenIdsVon, pruefeBeinameWahl, waehleBeiname, staerksterWesenszug, type Verborgenes,
 } from './drachenleben.ts';
 export { bestleistungen, laufbahn, type Bestleistung, type Laufbahn, type LaufbahnDisziplin } from './laufbahn.ts';
 export { markiereGelesen, markiereAlleGelesen, ungelesenePost, raeumeEinladungenAuf, briefAnrede, briefTon, ABSENDER } from './post.ts';

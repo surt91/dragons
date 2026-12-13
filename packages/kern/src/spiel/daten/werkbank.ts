@@ -29,6 +29,11 @@ interface RezeptBasis {
    * unsichtbar). Alle werden umgearbeitet und sind danach nicht mehr da.
    */
   readonly zutaten: readonly [GegenstandId, ...GegenstandId[]];
+  /**
+   * Gegenstände, die beim Fertigen vorhanden sein müssen, aber im Besitz des Gestüts bleiben (nicht verbraucht,
+   * z. B. das Seil für die Magnetangel).
+   */
+  readonly braucht?: readonly GegenstandId[];
   /** Gold für Zugekauftes (Silber, Nieten); fehlt = nichts. */
   readonly gold?: number;
   /** Erst sichtbar und fertigbar, nachdem diese Abenteuer-Station abgeschlossen ist (R3: `odila-stube`). */
@@ -86,6 +91,7 @@ export const REZEPTE = {
     text: 'Der Sternsplitter zieht Eisen an. Fest ans Seil gebunden holt er selbst aus tiefen Brunnen herauf, was dort liegt.',
     fertigText: 'Die Magnetangel ist fertig. Selbst Nägel auf der Werkbank springen ihr entgegen.',
     zutaten: ['sternsplitter'],
+    braucht: ['seil'],
     ergebnis: { art: 'gegenstand', gegenstand: 'magnetangel' },
   },
   // Skelettdrachen-Quest (ADR 0032, Entscheidung 2026-11-29): Bannstücke 3–6 lösen (erst nach `odila-stube`, R3).

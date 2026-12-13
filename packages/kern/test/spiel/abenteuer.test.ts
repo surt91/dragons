@@ -986,11 +986,15 @@ describe('Das Horn-Abenteuer (ADR 0032)', () => {
     const windspalt = t2.szene.wahl.find((w) => w.index === 2);
     expect(windspalt).toMatchObject({ text: 'Durch den Windspalt gleiten', geoeffnet: 'Weil Flink wendig genug ist.' });
     const r2 = waehleImAusflug(t2.stand, 2);
-    expect(r2.ergebnis.folge).toBeNull(); // Tag 1 endet hier; Station 3 beginnt erst am nächsten Tag.
-    expect(laufenderAusflug(r2.stand)).toBeNull();
+    // R6: Abschließende Öffner-Wahl führt ebenfalls in den Ausklang (gelungen).
+    expect(r2.ergebnis.folge).toMatchObject({ szeneId: 'horn-scharte-heimweg' });
+    expect(r2.ergebnis.folge!.text).toContain('Rand des Kessels');
+    const r2Ausklang = waehleImAusflug(r2.stand, 0);
+    expect(r2Ausklang.ergebnis.folge).toBeNull(); // Tag 1 endet hier; Station 3 beginnt erst am nächsten Tag.
+    expect(laufenderAusflug(r2Ausklang.stand)).toBeNull();
 
     // Tag 2: Kessel des Alten -> Prüfung -> Geschenk (Proviant noch nicht da: Wahl 1 nennt fehlende Ausrüstung).
-    s = naechsteSaison(r2.stand);
+    s = naechsteSaison(r2Ausklang.stand);
     const t3 = geheGeruechtNach(s, wendig.id, 'wilddrache', 'wolkenkamm');
     expect(t3.szene.szeneId).toBe('horn-kessel');
     const r3 = waehleImAusflug(t3.stand, 0);

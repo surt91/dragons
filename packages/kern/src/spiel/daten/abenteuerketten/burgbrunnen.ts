@@ -57,7 +57,7 @@ export const burgbrunnen = {
           text: 'Den Brunneneimer hinablassen',
           ergebnis: {
             text: 'Ihr kurbelt den Eimer hinab und lockt das Junge hinein. Oben flattert es ins Nestloch zurück. Die Ziegenhirtin glaubt kein Wort, schenkt aber Ziegenkäse.',
-            bindung: 2, stimmung: 2, fundstueck: 'uhufeder', schliesstAb: true,
+            bindung: 2, stimmung: 2, futter: 8, fundstueck: 'uhufeder', schliesstAb: true,
           },
         },
         {

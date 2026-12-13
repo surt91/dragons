@@ -268,10 +268,15 @@ export interface Drache {
    */
   readonly ausRitual?: boolean;
   /**
-   * Beiname aus einem Abenteuer (`BEINAMEN`, ADR 0032), als Kennung; der Text folgt aus dem Geschlecht. Fehlt = keiner.
-   * Der erste bleibt.
+   * Aktiver Beiname aus einem Abenteuer (`BEINAMEN`, ADR 0032), als Kennung; der Text folgt aus dem Geschlecht.
+   * Fehlt = keiner.
    */
   readonly beiname?: BeinameId;
+  /**
+   * Alle verdienten Beinamen dieses Drachen (`BEINAMEN`, ohne Doppelte). Fehlt bei Drachen ohne oder mit nur einem
+   * in `beiname` gespeicherten Beinamen (abwärtskompatibel).
+   */
+  readonly beinamen?: readonly BeinameId[];
   readonly letzteVerpaarung: number | null;
   readonly letztesGelege: number | null;
   /** Errungene Titel als Kennung (Text: `titelName`), je Titel höchstens einmal. */
@@ -779,7 +784,7 @@ export interface LaufenderAusflug {
  */
 export type BriefArt =
   | 'zeitraum' | 'einladung' | 'urkunde' | 'verband' | 'ehrung' | 'abschied' | 'mitteilung' | 'schlupfbrief'
-  | 'halterbrief' | 'bindungsmoment' | 'unterwegs' | 'rueckkehr' | 'rivale' | 'auftrag' | 'deckanfrage';
+  | 'halterbrief' | 'bindungsmoment' | 'unterwegs' | 'rueckkehr' | 'rivale' | 'auftrag' | 'deckanfrage' | 'abenteuerbrief';
 
 /**
  * Ton eines Briefs (Texte und Hilfen, „Ton der Briefe“): `amtlich` siezt und ist gehoben formuliert (Urkunden,

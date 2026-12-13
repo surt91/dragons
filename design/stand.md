@@ -11,7 +11,7 @@ Stand: 2026-12-12. Kern-1.0, Phase 6, die Notizen 10, Block J, die Taskliste Abn
 ## Hier weitermachen
 
 1. **Dritte Korrekturrunde** (2026-12-11): alle Punkte umgesetzt; offen noch Abschlussprüfung und Push.
-2. **Quest-Review & Grauschwinge-Überarbeitung vor 1.0 (entschieden 2026-12-12):** Blöcke **R6–R7** in [Taskliste Quest-Review](taskliste-quest-review.md) abarbeiten (`geroellEi`/Briefe/Beinamen sowie 3 Alt-Fundbilder + 6 neue 3:2-Bilder in R7).
+2. **Quest-Review & Grauschwinge-Überarbeitung vor 1.0 (entschieden 2026-12-12):** Block **R7** in [Taskliste Quest-Review](taskliste-quest-review.md) abarbeiten (3 Alt-Fundbilder + 6 neue 3:2-Bilder über Nano Banana nach Kontingent-Reset).
 3. **Hof-Übersicht – Ränder vor 1.0 (Auftraggeber 2026-12-12):** Unsaubere Ränder aller Hof-Gebäude/-Objekte (z. B. Stall 1) makellos nachbessern – per Nano Banana oder Bildserver; moderate Änderungen ok, Güte darf nur steigen ([Roadmap](roadmap.md), [Räume und Bilder](beobachtungen/raeume-und-bilder.md)).
 4. **Abnahme vor 1.0:** Punkte „zur Abnahme“ in den [Beobachtungen](beobachtungen/README.md) (Proben-Strecken Q1–Q9, Grauschwinge im Kampf, P7, Kampf-Breite, Kontaktbögen) und [Abnahme im Devserver](abnahme-1-0-devserver.md); Titelvorschläge in [Titelideen](titelideen.md).
 5. **Abschluss:** Befunde umsetzen, Spieltitel & Veröffentlichung klären, mit 1.0 `version-7.json` einfrieren ([Technik und Pflege](beobachtungen/technik-und-pflege.md)), danach **Firefox-Prüflauf** (`./werkzeuge/abschluss.sh --firefox`).

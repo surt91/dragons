@@ -69,6 +69,8 @@ export interface ZutatInfo {
   readonly vorhanden: boolean;
   /** „beim Krämer, 30 Gold“, „nur zu finden“, „an der Werkbank“. */
   readonly woher: string;
+  /** Bleibt beim Fertigen im Besitz des Gestüts (Voraussetzung, wird nicht umgearbeitet). */
+  readonly bleibt?: boolean;
 }
 
 /** Ein Drache, der die Esse heizen könnte, mit dem Grund, warum er es gerade nicht kann. */
@@ -130,7 +132,8 @@ function grundOhneDrache(stand: Spielstand, id: RezeptId): string | null {
   if (!werkbankGebaut(stand)) return WERKBANK_TEXTE.nichtGebaut;
   if (w.gefertigt[id]) return WERKBANK_TEXTE.schonGefertigt;
   if (!rezeptFrei(stand, def)) return WERKBANK_TEXTE.nochNichtBekannt;
-  const fehlt = def.zutaten.filter((g) => !stand.ausfluege.gegenstaende.includes(g)).map((g) => GEGENSTAENDE[g].name);
+  const benoetigt: readonly GegenstandId[] = [...def.zutaten, ...(def.braucht ?? [])];
+  const fehlt = benoetigt.filter((g) => !stand.ausfluege.gegenstaende.includes(g)).map((g) => GEGENSTAENDE[g].name);
   if (fehlt.length > 0) return fuelleText(WERKBANK_TEXTE.zutatFehlt, null, { zutaten: fehlt.join(', ') });
   if (stand.gestuet.geld < goldVon(stand, def)) return WERKBANK_TEXTE.zuWenigGeld;
   return null;
@@ -172,9 +175,9 @@ function stelleFertig(stand: Spielstand, id: RezeptId, drachenId: string | undef
   }
   const w = werkbankVon(s);
   s = { ...s, werkbank: { ...w, gefertigt: { ...w.gefertigt, [id]: { woche: s.woche, ...(drachenId ? { drachenId } : {}) } } } };
-  // R3: Beim Lösen des 6. Bannstücks schickt Odila ihren kurzen Aufbruchs-Brief zur Gruft.
+  // R3 / R6: Beim Lösen des 6. Bannstücks schickt Odila ihren kurzen Aufbruchs-Brief zur Gruft (aufbewahrbar).
   if (e.art === 'bannstueck' && geloesteBannstuecke(s) >= LOESBARE_BANNSTUECKE && s.ausfluege.erlebt['gruft-ruhe']?.abgeschlossen === undefined) {
-    s = schreibeBrief(s, { art: 'mitteilung', ...BRIEF_ODILA_AUFBRUCH });
+    s = schreibeBrief(s, { art: 'abenteuerbrief', ...BRIEF_ODILA_AUFBRUCH });
   }
   return { stand: s, ereignis: { art: 'werkbank', text: fuelleText(WERKBANK_TEXTE.fertig, null, { stueck: ergebnisName(e) }), ...(drachenId ? { drachenId } : {}) } };
 }
@@ -213,7 +216,10 @@ export function werkbank(stand: Spielstand): WerkbankInfo {
     const zustand: RezeptZustand = fertig ? 'gefertigt' : 'offen';
     return {
       id, name: def.name, text: def.text, zustand,
-      zutaten: def.zutaten.map((g) => ({ id: g, name: GEGENSTAENDE[g].name, vorhanden: zustand !== 'offen' || stand.ausfluege.gegenstaende.includes(g), woher: woher(g) })),
+      zutaten: [
+        ...def.zutaten.map((g): ZutatInfo => ({ id: g, name: GEGENSTAENDE[g].name, vorhanden: zustand !== 'offen' || stand.ausfluege.gegenstaende.includes(g), woher: woher(g) })),
+        ...(def.braucht ?? []).map((g): ZutatInfo => ({ id: g, name: GEGENSTAENDE[g].name, vorhanden: zustand !== 'offen' || stand.ausfluege.gegenstaende.includes(g), woher: woher(g), bleibt: true })),
+      ],
       gold: goldVon(stand, def), esse: Boolean(def.esse),
       esseDrachen: def.esse && zustand === 'offen'
         ? kandidaten.map((d) => ({ drachenId: d.id, name: d.rufname, grund: esseGrund(stand, def, d.id) }))

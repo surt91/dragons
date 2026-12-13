@@ -12,9 +12,9 @@
 <script lang="ts">
   import {
     bestleistungen, ehrentitel, laufbahn, lehrauftraege, startAusgangText, trainingsplatz, trainingsstand, DISZIPLIN_NAMEN, TRAINING,
-    BESCHAEFTIGUNGEN, ERBKRANKHEITEN, FUTTER, LEISTUNGSATTRIBUTE, type HortQuelle, type LocusId, pruefeRuhestand,
+    BESCHAEFTIGUNGEN, ERBKRANKHEITEN, FUTTER, LEISTUNGSATTRIBUTE, type BeinameId, type HortQuelle, type LocusId, pruefeBeinameWahl, pruefeRuhestand,
     pruefeVermittlung, pruefeVerkauf, schickeInRuhestand, schonungsGrund, unterwegs, sichtbareInfo, technikInfo, veranstaltung, verkaufeDrache, verkaufspreis, vermittleDrache, vermittlungspreis,
-    zuchtnotizbuch,
+    waehleBeiname, zuchtnotizbuch,
   } from '@drachen/kern';
   import Fenster from './Fenster.svelte';
   import WertZeile from '../lib/komponenten/WertZeile.svelte';
@@ -133,6 +133,9 @@
     const r = spiel.tueMit((st) => verkaufeDrache(st, drachenId), (r) => `${name} verkauft für ${formatGold(r.erloes)}.`);
     if (r) oberflaeche.betrete('stall');
   }
+  function beinameWaehlen(id: BeinameId): void {
+    spiel.tue((st) => waehleBeiname(st, drachenId, id));
+  }
 </script>
 
 {#if info}
@@ -142,7 +145,26 @@
 
     {#if reiter === 'steckbrief'}
       <p class="klein art"><ArtAngabe artanteile={info.artanteile} artInfo /></p>
-      {#if info.beiname}<p class="klein" data-beiname>Beiname<Info von="beiname" />: <strong>{info.beiname}</strong></p>{/if}
+      {#if info.beiname}
+        <p class="klein sb-beiname" data-beiname>
+          Beiname<Info von="beiname" />:
+          {#if info.beinamen.length > 1 && pruefeBeinameWahl(s, drachenId, info.beinamen[0]!.id) === null}
+            <select
+              class="sb-beiname-wahl"
+              data-beiname-auswahl
+              aria-label="Aktiven Beinamen wählen"
+              value={info.beinameId ?? ''}
+              onchange={(e) => beinameWaehlen(e.currentTarget.value as BeinameId)}
+            >
+              {#each info.beinamen as b (b.id)}
+                <option value={b.id}>{b.name}</option>
+              {/each}
+            </select>
+          {:else}
+            <strong>{info.beiname}</strong>
+          {/if}
+        </p>
+      {/if}
       {#if fort}<p class="unterwegs" data-unterwegs={fort.expedition}><Piktogramm name="karte" /> Unterwegs: {fort.name}. {fort.zurueckText}<Info von="expedition" /></p>{/if}
       {#if schonung}<p class="unterwegs" data-schonung><Piktogramm name="verband" /> {schonung}<Info von="blessur" /></p>{/if}
       <div class="zwei-spalten">
@@ -506,6 +528,22 @@
   .hort-name {
     font-size: var(--groesse-klein);
     line-height: 1.25;
+  }
+  .sb-beiname {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.35rem;
+  }
+  .sb-beiname-wahl {
+    font: inherit;
+    font-weight: 600;
+    color: var(--tinte);
+    background: var(--karte);
+    border: 1px solid var(--linie);
+    border-radius: var(--rund-klein);
+    padding: 0.15rem 0.45rem;
+    cursor: var(--zeiger-hand);
   }
   .link-knopf {
     background: none;

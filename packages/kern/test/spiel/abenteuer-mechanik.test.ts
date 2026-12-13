@@ -333,21 +333,27 @@ describe('Abenteuer als Tabelle', () => {
 });
 
 describe('Beiname', () => {
-  it('eine Wahl vergibt ihn als Kennung am Drachen; der Text folgt dem Geschlecht; der erste bleibt; er übersteht das Speichern', () => {
+  it('eine Wahl vergibt ihn als Kennung am Drachen; der Text folgt dem Geschlecht; weitere werden gesammelt; er übersteht das Speichern', () => {
     const { s, id } = gestuet();
     expect(s.drachen[id]!.beiname).toBeUndefined();
     expect(sichtbareInfo(s, id)!.beiname).toBeNull();
     const r = waehleImAusflug(mitSzene(s, id, 'test-name'), 0);
     const d = r.stand.drachen[id]!;
     expect(d.beiname).toBe('sturm');
+    expect(d.beinamen).toEqual(['sturm']);
     expect(sichtbareInfo(r.stand, id)!.beiname).toBe('Sturmgängerin');
     expect(r.ergebnis.wirkungen).toContain('Beiname: Sturmgängerin');
     expect(d.lebensbuch.filter((e) => e.art === 'beiname')).toHaveLength(1);
-    // Ein zweiter Beiname ändert nichts.
+    // Ein zweiter Beiname wird zusätzlich gesammelt, der erste bleibt aktiv; derselbe Beiname wird nicht doppelt vergeben.
     const r2 = waehleImAusflug(mitSzene(r.stand, id, 'test-name'), 1);
     expect(r2.stand.drachen[id]!.beiname).toBe('sturm');
-    expect(r2.ergebnis.wirkungen.some((w) => w.startsWith('Beiname'))).toBe(false);
+    expect(r2.stand.drachen[id]!.beinamen).toEqual(['sturm', 'ruh']);
+    expect(r2.ergebnis.wirkungen.some((w) => w.startsWith('Beiname:'))).toBe(true);
+    const r3 = waehleImAusflug(mitSzene(r2.stand, id, 'test-name'), 0);
+    expect(r3.ergebnis.wirkungen.some((w) => w.startsWith('Beiname'))).toBe(false);
+    expect(r3.stand.drachen[id]!.beinamen).toEqual(['sturm', 'ruh']);
     expect(deserialisiere(serialisiere(r2.stand)).drachen[id]!.beiname).toBe('sturm');
+    expect(deserialisiere(serialisiere(r2.stand)).drachen[id]!.beinamen).toEqual(['sturm', 'ruh']);
     // Männliche Form.
     const m = gestuet();
     const mann = { ...m.s, drachen: { ...m.s.drachen, [m.id]: { ...m.s.drachen[m.id]!, geschlecht: 'maennlich' as const } } };

@@ -139,7 +139,7 @@ export const SCHATZSUCHEN = {
         wahl: [
           {
             text: 'Am Seil hinabsteigen',
-            ergebnis: { text: 'Du kletterst am Seil hinab, {name} hält oben Wache. In der Kajüte liegt eine fleckige Seekarte der Bucht.', gegenstand: 'seekarte', bindung: 1, erschoepfung: 0.02, schliesstAb: true },
+            ergebnis: { text: 'Du kletterst am Seil hinab, {name} hält oben Wache. In der Kajüte liegt eine fleckige Seekarte der Bucht – am Rand sind auch die steilen Nordklippen eingezeichnet, an denen Seevögel nisten.', gegenstand: 'seekarte', bindung: 1, erschoepfung: 0.02, schliesstAb: true },
           },
           {
             text: 'Vom Strand aus schauen',

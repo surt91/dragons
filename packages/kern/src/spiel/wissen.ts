@@ -20,6 +20,7 @@ import { ARTEN } from '../daten/arten.ts';
 import type { ArtId } from '../daten/referenz-aussehen.ts';
 import { erzeugeReferenztier } from '../genetik/gruender.ts';
 import { berechnePotenzial } from '../genetik/potenzial.ts';
+import { type BeinameId, beinameDef } from './daten/abenteuer.ts';
 import { AUFZUCHT, BRUT } from './daten/aufzucht.ts';
 import { BINDUNGSSTUFEN, EIGENHEITEN } from './daten/drachenleben.ts';
 import { GLUECKSBRINGER } from './daten/gluecksbringer.ts';
@@ -28,7 +29,7 @@ import { BESONDERE_FUNDSTUECKE } from './daten/trophaeenzimmer.ts';
 import { FACHGEBIETE, type FachgebietDef, GERAET_LOCI, GERAETE, SPANNE_JE_STUFE } from './daten/wirtschaft.ts';
 import { HALTER } from './daten/zucht.ts';
 import { mitPartner } from './deckdienst.ts';
-import { beinameVon, bindungsstufeDef, stimmungDef } from './drachenleben.ts';
+import { beinameVon, beinamenIdsVon, bindungsstufeDef, stimmungDef } from './drachenleben.ts';
 import { personalAbwesend } from './gestuet.ts';
 import {
   WOCHEN_JE_JAHR, alterInWochen, artBezeichnung, artMischung, auspraegung, aussehenVon, drache, festerWert, glanzAuspraegung,
@@ -384,8 +385,12 @@ export interface SichtbareInfo {
   readonly id: string;
   readonly name: string;
   readonly rufname: string;
-  /** Beiname aus einem Abenteuer in seiner Geschlechtsform (ADR 0032), sonst `null`. */
+  /** Aktiver Beiname aus einem Abenteuer in seiner Geschlechtsform (ADR 0032), sonst `null`. */
   readonly beiname: string | null;
+  /** Kennung des aktiven Beinamens, sonst `null`. */
+  readonly beinameId: BeinameId | null;
+  /** Alle verdienten Beinamen dieses Drachen in seiner Geschlechtsform. */
+  readonly beinamen: readonly { readonly id: BeinameId; readonly name: string }[];
   /** Unbenannte Schlüpflinge brauchen noch einen Namen (`benenneDrache`). */
   readonly benannt: boolean;
   readonly kennzeichen: string;
@@ -532,6 +537,8 @@ export function sichtbareInfo(
     name: d.name,
     rufname: d.rufname,
     beiname: beinameVon(d),
+    beinameId: d.beiname ?? null,
+    beinamen: beinamenIdsVon(d).map((id) => ({ id, name: beinameDef(id)[d.geschlecht] })),
     benannt: d.benannt,
     kennzeichen: d.kennzeichen,
     status: d.status,

@@ -74,12 +74,12 @@ export const erlenbruch = {
       ziel: 'wald',
       titel: 'Großvaters Karren',
       text: 'Am hellen Morgen führt Till euch zu einer gestürzten Erle. Aus dem Torf ragen Rad und Messingschild von Großvaters altem Glashändlerkarren.',
-      braucht: ['seil'],
       mindestPhase: 'halbstarker',
       passtZu: { wesen: ['gelassen', 'mutig'] },
       wahl: [
         {
           text: 'Den Karren herausziehen',
+          voraussetzungen: [{ art: 'gegenstand', gegenstand: 'seil' }],
           ergebnis: {
             text: 'Gemeinsam zieht ihr den Karren frei. Keine einzige Scheibe ist gesprungen; die Pilzsammlerin schenkt euch ein funkelndes Prisma.',
             bindung: 2, stimmung: 2, fundstueck: 'glasprisma', erschoepfung: 0.04, schliesstAb: true,
@@ -89,12 +89,13 @@ export const erlenbruch = {
           text: 'Nur das Schild abnehmen',
           ergebnis: {
             text: 'Ihr löst das Messingschild für die Pilzsammlerin und lasst den schweren Karren im Torf. Zum Dank gibt sie euch getrocknete Pilze.',
-            bindung: 1.5, stimmung: 1, schliesstAb: true,
+            bindung: 1.5, stimmung: 1, futter: 8, schliesstAb: true,
           },
         },
         {
           text: '{name} allein ziehen lassen',
           oeffnetDurch: { art: 'wert', attribut: 'masse', ab: 55 },
+          voraussetzungen: [{ art: 'gegenstand', gegenstand: 'seil' }],
           ergebnis: {
             text: '{name} stemmt sich ins Seil und hebt den ganzen Karren mit einem ruhigen Ruck aus dem Torf. Till staunt mit offenem Mund.',
             bindung: 2.5, stimmung: 2, fundstueck: 'glasprisma', schliesstAb: true,

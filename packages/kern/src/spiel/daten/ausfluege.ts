@@ -276,8 +276,8 @@ export interface ProbenAusklang {
 
 /**
  * Szene und Verknüpfung eines Ausklangs: Die Wahlen mit Probe der Station nennen ihn als Folgeszene (gelungen und
- * misslungen); seine Szene zeigt nach gelungener Probe den Text `gelungen` (`textJe`). Ohne Ausklang bleibt alles,
- * wie es ist.
+ * misslungen), ebenso abschließende Öffner-Wahlen ohne Probe (R6, z. B. `horn-windscharte`); seine Szene zeigt nach
+ * abgeschlossener Station den Text `gelungen` (`textJe`). Ohne Ausklang bleibt alles, wie es ist.
  */
 export function mitAusklang(
   station: { readonly id: string; readonly ziel: AusflugszielId; readonly ausklang?: ProbenAusklang },
@@ -285,9 +285,13 @@ export function mitAusklang(
 ): { readonly wahl: AusflugWahlen; readonly szenen: readonly AusflugSzeneDef[] } {
   const a = station.ausklang;
   if (!a) return { wahl, szenen: [] };
-  const folge = (w: AusflugWahlDef): AusflugWahlDef => (w.probe
-    ? { ...w, ergebnis: { ...w.ergebnis, folge: a.id }, misslungen: { ...w.misslungen, folge: a.id } }
-    : w);
+  const folge = (w: AusflugWahlDef): AusflugWahlDef => {
+    if (w.probe) return { ...w, ergebnis: { ...w.ergebnis, folge: a.id }, misslungen: { ...w.misslungen, folge: a.id } };
+    if (w.oeffnetDurch && w.ergebnis.schliesstAb && w.ergebnis.folge === undefined) {
+      return { ...w, ergebnis: { ...w.ergebnis, folge: a.id } };
+    }
+    return w;
+  };
   return {
     wahl: bildeWahlenAb(wahl, folge),
     szenen: [{
@@ -964,14 +968,14 @@ export const ALLTAGSSZENEN: readonly AusflugSzeneDef[] = [
       {
         text: '{name} ziehen lassen',
         ergebnis: {
-          text: 'Ein Ruck, und der Karren steht wieder fest. „So einen bräuchten wir“, lacht der Bote. „Forsthaus, Sennhütte, Salzhafen – Postmeister Fritz sagt seit Jahren, drei Briefe seien Arbeit für einen Drachen.“',
+          text: 'Ein Ruck, und der Karren steht wieder fest. Der Bote reicht dir eine alte Posttasche mit drei Briefen: „Forsthaus, Sennhütte, Salzhafen – Fritz meint, das sei Arbeit für einen Drachen!“',
           bindung: 1.5, stimmung: 1, geruecht: 'drachenpost',
         },
       },
       {
         text: 'Die Säcke umladen helfen',
         ergebnis: {
-          text: 'Ihr tragt die Postsäcke ans Trockene. Drei Briefe legt der Bote obenauf: „Forsthaus, Sennhütte, Salzhafen. Postmeister Fritz meint, nur ein Drache käme überall hin.“',
+          text: 'Ihr tragt die Säcke ans Trockene. Der Bote steckt drei Briefe in eine lederne Posttasche und reicht sie dir: „Forsthaus, Sennhütte, Salzhafen – nur ein Drache kommt überall hin.“',
           bindung: 1, stimmung: 1, geruecht: 'drachenpost',
         },
       },
@@ -1007,14 +1011,14 @@ export const ALLTAGSSZENEN: readonly AusflugSzeneDef[] = [
       {
         text: 'Durchs Fernrohr schauen',
         ergebnis: {
-          text: '„Nach der Ernte fallen die Sterne“, erklärt ein Mädchen stolz. „Manche kommen bis herunter – vom Wolkenkamm aus sieht man genau, wo!“',
+          text: '„In klaren Nächten fallen die Sterne“, erklärt ein Mädchen stolz. „Manche kommen bis herunter – vom Wolkenkamm aus sieht man genau, wo!“',
           bindung: 1, stimmung: 1, geruecht: 'gefallenerStern',
         },
       },
       {
         text: 'Den Kindern zuhören',
         ergebnis: {
-          text: 'Mathilde zeigt über die fernen Gipfel: „Wenn nach der Ernte die Sterne fallen, sieht man vom Wolkenkamm aus, wo ein Sternenstein einschlägt.“',
+          text: 'Mathilde zeigt über die fernen Gipfel: „Wenn in klaren Nächten die Sterne fallen, sieht man vom Wolkenkamm aus, wo ein Sternenstein einschlägt.“',
           bindung: 1.5, geruecht: 'gefallenerStern',
         },
       },
@@ -1022,20 +1026,20 @@ export const ALLTAGSSZENEN: readonly AusflugSzeneDef[] = [
   }),
   S({
     id: 'leuchten-geruecht', ziel: 'kueste', titel: 'Der Krabbenfischer am Wasser',
-    text: 'Ein Krabbenfischer zieht sein kleines Holzboot auf den warmen Sand und lacht, als {name} den Kopf neugierig über die Reusen streckt.',
+    text: 'Ein Krabbenfischer zieht sein kleines Holzboot auf den feuchten Sand und lacht, als {name} den Kopf neugierig über die Reusen streckt.',
     passtZu: { beschaeftigung: ['schwimmen'], wesen: ['neugierig'] },
     wahl: [
       {
         text: 'Mit dem Fischer plaudern',
         ergebnis: {
-          text: '„In warmen Nächten leuchtet das Meer vor den Nebelinseln blau wie Feuer“, sagt er. „Jeder Ruderschlag brennt. Ich fahre dann nicht hinaus – zu schön zum Arbeiten.“',
+          text: '„In windstillen Nächten leuchtet das Meer vor den Nebelinseln blau wie Feuer“, sagt er. „Jeder Ruderschlag brennt. Ich fahre dann nicht hinaus – zu schön zum Arbeiten.“',
           bindung: 1, stimmung: 1, geruecht: 'meeresleuchten',
         },
       },
       {
         text: 'Beim Boot helfen',
         ergebnis: {
-          text: 'Zusammen zieht ihr den Kahn trocken. Zum Dank verrät er: „Fliegt an einem warmen Abend zu den Nebelinseln – dort brennt das Meer in blauem Licht!“',
+          text: 'Zusammen zieht ihr den Kahn trocken. Zum Dank verrät er: „Fliegt an einem ruhigen Abend zu den Nebelinseln – dort brennt das Meer in blauem Licht!“',
           bindung: 1.5, geruecht: 'meeresleuchten',
         },
       },
@@ -1043,20 +1047,20 @@ export const ALLTAGSSZENEN: readonly AusflugSzeneDef[] = [
   }),
   S({
     id: 'geroell-geruecht', ziel: 'bergsee', titel: 'Die Hirtin am Geröllhang',
-    text: 'Auf der Frühlingsweide über dem See hütet eine Hirtin ihre Schafe und blickt immer wieder besorgt hinauf zum frischen Geröllhang.',
+    text: 'Auf der Bergweide über dem See hütet eine Hirtin ihre Schafe und blickt immer wieder besorgt hinauf zum frischen Geröllhang.',
     passtZu: { wesen: ['vorsichtig', 'neugierig'], eigenheiten: ['fuersorglich'] },
     wahl: [
       {
         text: 'Die Hirtin fragen',
         ergebnis: {
-          text: '„Seit der Schneeschmelze scharrt dort oben jede Nacht etwas im Geröll“, sagt sie leise. „Es klingt wie ein Tier, das etwas sucht – und wird jede Nacht leiser.“',
+          text: '„Seit dem letzten Steinschlag scharrt dort oben jede Nacht etwas im Geröll“, sagt sie leise. „Es klingt wie ein Tier, das etwas sucht – und wird jede Nacht leiser.“',
           bindung: 1, stimmung: 1, geruecht: 'geroellEi',
         },
       },
       {
         text: 'Zum Hang hinaufspähen',
         ergebnis: {
-          text: 'Zwischen frischen Felsbrocken rieselt Staub. Die Hirtin nickt hinauf: „Jede Nacht gräbt dort oben etwas im Geröll, seit der Schnee taut.“',
+          text: 'Zwischen frischen Felsbrocken rieselt Staub. Die Hirtin nickt hinauf: „Jede Nacht gräbt dort oben etwas im Geröll, seit dem letzten Steinschlag.“',
           bindung: 1.5, geruecht: 'geroellEi',
         },
       },

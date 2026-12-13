@@ -75,6 +75,7 @@ export const erlenbruch = {
       titel: 'Großvaters Karren',
       text: 'Am hellen Morgen führt Till euch zu einer gestürzten Erle. Aus dem Torf ragen Rad und Messingschild von Großvaters altem Glashändlerkarren.',
       braucht: ['seil'],
+      mindestPhase: 'halbstarker',
       passtZu: { wesen: ['gelassen', 'mutig'] },
       wahl: [
         {

@@ -61,7 +61,7 @@ export const waechterSteinkreis = {
           text: 'Ihm entschlossen entgegengehen',
           oeffnetDurch: { art: 'wesen', zug: 'mutig' },
           ergebnis: {
-            text: '{name} tritt furchtlos vor und breitet die Schwingen weit aus. Der wilde Wyvern zögert kurz, neigt den Kopf und fliegt über das Meer davon.',
+            text: '{name} tritt furchtlos vor, richtet sich zu voller Größe auf und grollt tief aus der Kehle. Der wilde Wyvern zögert kurz, neigt den Kopf und fliegt über das Meer davon.',
             bindung: 2.5, stimmung: 1, erfahrung: { disziplin: 'kampf', wert: 1 }, schliesstAb: true,
           },
         },

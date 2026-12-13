@@ -23,7 +23,7 @@
  *
  * Jedes Abenteuer steht in einer eigenen Datei in `abenteuerketten/`; hier werden sie zu `ABENTEUER` zusammengeführt.
  */
-import type { Jahreszeit } from '../typen.ts';
+import type { Jahreszeit, Lebensphase } from '../typen.ts';
 import type { GegenstandId, GeruechtId } from './abenteuer.ts';
 import type { FundstueckId } from './trophaeenzimmer.ts';
 import {
@@ -95,6 +95,8 @@ interface AbenteuerStationBasis {
   readonly nachBannstuecken?: readonly FundstueckId[];
   /** Jahreszeit, in der die Station nur stattfindet (E1, z. B. Winter für Feste auf Schnee und Eis). */
   readonly jahreszeit?: Jahreszeit;
+  /** Mindest-Lebensphase des Drachen für körperlich schwere Stationen (R5). */
+  readonly mindestPhase?: Lebensphase;
   readonly passtZu?: AusflugSzeneDef['passtZu'];
   readonly wahl: AusflugWahlen;
 }
@@ -187,6 +189,7 @@ export function abenteuerSzenen(def: AbenteuerDef): AusflugSzeneDef[] {
         ...(station.nachBannstuecken ?? []).map((fundstueck): AusflugVoraussetzung => ({ art: 'bannstueckGeloest', fundstueck })),
         ...(station.braucht ?? []).map((gegenstand): AusflugVoraussetzung => ({ art: 'gegenstand', gegenstand })),
         ...(station.jahreszeit ? [{ art: 'jahreszeit' as const, jahreszeit: station.jahreszeit }] : []),
+        ...(station.mindestPhase ? [{ art: 'mindestPhase' as const, phase: station.mindestPhase }] : []),
       ],
       wahl: ausklang.wahl,
     }, ...ausklang.szenen];

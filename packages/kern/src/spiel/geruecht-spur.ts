@@ -54,7 +54,7 @@ export function pruefeGeruechtNachgehen(stand: Spielstand, drachenId: string, ge
   if (typeof def === 'string') return def;
   const aufbruch = pruefeAufbruch(stand, drachenId, def.ziel);
   if (aufbruch) return aufbruch;
-  return szeneFehlt(def, stand.ausfluege, lageVon(stand));
+  return szeneFehlt(def, stand.ausfluege, lageVon(stand, stand.drachen[drachenId]));
 }
 
 /**
@@ -111,7 +111,7 @@ export function pruefeWerkbankSzene(stand: Spielstand, drachenId: string, szeneI
   const def = WERKBANK_SZENEN.find((x) => x.id === szeneId);
   if (!def) return ABENTEUER_TEXTE.werkbankSpurUnbekannt;
   if (stand.ausfluege.erlebt[def.id]?.abgeschlossen !== undefined) return ABENTEUER_TEXTE.geruechtErledigt;
-  const fehlt = szeneFehlt(def, stand.ausfluege, lageVon(stand));
+  const fehlt = szeneFehlt(def, stand.ausfluege, lageVon(stand, stand.drachen[drachenId]));
   if (fehlt) return fehlt;
   return pruefeAufbruch(stand, drachenId, def.ziel);
 }

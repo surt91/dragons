@@ -27,6 +27,7 @@ export const ruheDesFahlen = {
       id: 'gruft-abstieg',
       ziel: 'ruinen',
       nachStationen: ['gewoelbe-halle'],
+      mindestPhase: 'adult',
       titel: 'Die Treppe unter dem Burghof',
       text: 'Unter dem verwitterten Gewölbe der Ruinen öffnet sich eine breite Steintreppe. Der Reif auf den Stufen ist dünn geworden. Aus der Tiefe dringt kein Grollen, sondern eine weite, schwere Stille.',
       textJe: [
@@ -79,6 +80,7 @@ export const ruheDesFahlen = {
         },
       ],
       amSelbenTag: true,
+      mindestPhase: 'adult',
       passtZu: { wesen: ['mutig', 'gelassen', 'ehrgeizig'] },
       wahl: [
         {

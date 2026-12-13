@@ -173,7 +173,8 @@ describe('Erlebte Szenen und Voraussetzungen (Vorbereitung Abenteuerbuch)', () =
 
   it('die alltäglichen Szenen haben keine Voraussetzungen und schließen nichts ab; jedes Ziel hat immer eine Szene', () => {
     for (const sz of ALLTAGSSZENEN) {
-      expect(sz.voraussetzungen).toBeUndefined();
+      // Alltagsszenen hängen nie an Ketten, Gegenständen oder Jahreszeiten (höchstens `mindestPhase`, R5).
+      expect((sz.voraussetzungen ?? []).every((v) => v.art === 'mindestPhase')).toBe(true);
       for (const w of sz.wahl) {
         expect(w.voraussetzungen).toBeUndefined();
         expect(w.ergebnis.schliesstAb).toBeUndefined();

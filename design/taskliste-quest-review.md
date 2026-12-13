@@ -41,7 +41,7 @@ Quelle: Questreihen-Review vom 2026-12-12; alle Punkte entschieden vom Auftragge
   - `mehrZuEntdecken` in `abenteuerbuch.ts` exakt an dieselbe Erreichbarkeit knüpfen.
   - Doppeltes `geruecht: 'netzdieb'` aus `post-poststube` (`drachenpost.ts`) entfernen.
 
-- [ ] **R5 · Flugfähigkeit, Flügel-Texte & Mindest-Lebensphasen in Abenteuern (Kern).**
+- [x] **R5 · Flugfähigkeit, Flügel-Texte & Mindest-Lebensphasen in Abenteuern (Kern).**
   - Nicht-Proben-Wahlen an Fuß-Zielen, die Flug voraussetzen (`post-hafen` „Im Sturmflug einholen“, `post-poststube` „Mit der Antwort vorausfliegen“, `kueste-duenen` „Auf dem Aufwind kreisen“, `handschuh-spalte` Gleiten), für flugunfähige Drachen (`!istFlugfaehig`) ausblenden bzw. sperren.
   - Unbedingte Flügel-/Flug-Formulierungen in Fuß-Szenen (`laterne-klippe`, `laterne-turm`, `steinei-meiler` Konstitutions-Öffner, `wald-vogelsang`, `ruinen-turm`, `schlitten-drache`) und Flügel-Annahmen in Flug-Szenen so fassen, dass sowohl der flügellose Lindwurm als auch der flügellose Himmelsdrache anatomisch stimmen.
   - Mindest-Lebensphase (`mindestPhase`: `halbstarker` bzw. `adult`, sauber über Voraussetzungen/Sperrgrund) für körperlich schwere Abenteuer/Stationen (`ruheDesFahlen`, `stummeGlocke` ab Bergung, `bienenwachs` Schwarm-Heben, `erlenbruch` Karren, `schlittenbahn` Schlittenzug, `post-hohlweg` Karrenziehen).

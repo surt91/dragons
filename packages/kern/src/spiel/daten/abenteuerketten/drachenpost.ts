@@ -104,6 +104,7 @@ export const drachenpost = {
         {
           text: 'Im Sturmflug einholen',
           oeffnetDurch: { art: 'wert', attribut: 'geschwindigkeit', ab: 55 },
+          brauchtFlug: true,
           ergebnis: {
             text: 'Mühelos überholt {name} die Möwen und senkt sich sanft vor das Ruder der Kapitänin. Lachend nimmt sie den Brief und gibt eine Antwort für Fritz mit.',
             bindung: 3, stimmung: 2, schliesstAb: true,
@@ -130,6 +131,7 @@ export const drachenpost = {
         {
           text: 'Mit der Antwort vorausfliegen',
           oeffnetDurch: { art: 'wert', attribut: 'geschwindigkeit', ab: 55 },
+          brauchtFlug: true,
           ergebnis: {
             text: '{name} landet mit Wiebkes Antwort vor der Poststube, ehe Fritz die Tür aufhat. „Ein Eilbote!“, ruft er begeistert und hängt {name} die alte Posttasche um.',
             bindung: 2.5, stimmung: 2, besonderesFundstueck: 'posttasche', beiname: 'eilbote', brief: BRIEF_DRACHENPOST,

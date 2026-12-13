@@ -47,7 +47,7 @@ export const wilddrachenhorn = {
         id: 'horn-scharte-heimweg',
         titel: 'Über den Wolken',
         gelungen: 'Am Rand des Kessels haltet ihr an. Unten auf einer Steinplatte liegt etwas Großes, Graues und rührt sich nicht. Die Sonne sinkt schon, und {name} schaut auf dem Rückweg über die Scharte immer wieder zurück.',
-        misslungen: 'Im Windschatten eines Felsens kommt ihr zu Atem. {name} leckt eine Schramme am Flügel und blickt zur Scharte, wo der Sturm noch immer faucht. Dahinter muss der stille Kessel liegen.',
+        misslungen: 'Im Windschatten eines Felsens kommt ihr zu Atem. {name} leckt eine Schramme an der Flanke und blickt zur Scharte, wo der Sturm noch immer faucht. Dahinter muss der stille Kessel liegen.',
         wahl: [
           {
             text: 'Heimfliegen',
@@ -83,7 +83,7 @@ export const wilddrachenhorn = {
           text: 'Durch den Windspalt gleiten',
           oeffnetDurch: { art: 'wert', attribut: 'wendigkeit', ab: 55 },
           ergebnis: {
-            text: '{name} faltet die Schwingen halb ein und tänzelt mühelos durch den schmalsten Spalt über dem Wind. Auf der anderen Seite liegt der Kessel still.',
+            text: '{name} schmiegt sich eng an den Fels und tänzelt mühelos durch den schmalsten Spalt über dem Wind. Auf der anderen Seite liegt der Kessel still.',
             bindung: 2.5, stimmung: 1, erfahrung: { disziplin: 'rennen', wert: 1 }, schliesstAb: true,
           },
         },
@@ -106,7 +106,7 @@ export const wilddrachenhorn = {
         {
           text: 'Sich offen zeigen',
           ergebnis: {
-            text: '{name} richtet den Hals auf und breitet die Flügel weit aus. Ein tiefes Brummen antwortet aus der Brust des Alten.',
+            text: '{name} richtet den Hals auf und reckt sich dem Alten stolz entgegen. Ein tiefes Brummen antwortet aus der Brust des Alten.',
             bindung: 1, erfahrung: { disziplin: 'schau', wert: 1 }, schliesstAb: true,
           },
         },

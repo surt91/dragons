@@ -53,7 +53,7 @@ import {
   type Verborgenes, beinameVon, deckeZufaelligAuf, erfahrungsZuwachs, hatEigenheit, mitErfahrung, mitBeiname, mitLebensbuch, verborgenes,
   wesenZuege,
 } from './drachenleben.ts';
-import { auspraegung, festerZufall, fuelleText, hauptart, istEigen, kalender, lebensphase, mitDrache, mitZeitraumEreignis, zufallsstrom } from './grundlagen.ts';
+import { auspraegung, festerZufall, fuelleText, hauptart, istEigen, kalender, kannFliegen, lebensphase, mitDrache, mitZeitraumEreignis, phaenotypVon, zufallsstrom } from './grundlagen.ts';
 import { BESONDERE_FUNDSTUECKE, type FundstueckDef } from './daten/trophaeenzimmer.ts';
 import { nimmFundstueckAuf } from './fundstuecke.ts';
 import { nimmGluecksbringerAuf } from './gluecksbringer.ts';
@@ -139,7 +139,7 @@ export { fehlendeGegenstaende, szeneMoeglich, voraussetzungErfuellt };
 export function waehleSzene(
   stand: Spielstand, d: Drache, ziel: AusflugszielId, zufall: Zufall, szenen: readonly AusflugSzeneDef[] = AUSFLUG_SZENEN,
 ): AusflugSzeneDef {
-  const lage = lageVon(stand);
+  const lage = lageVon(stand, d);
   const moeglich = szenen.filter((x) => x.ziel === ziel && !x.nurUeberSpur && szeneMoeglich(x, stand.ausfluege, lage));
   // Freie Szenen mit schon bekanntem Gerücht zurückstellen, sobald sie selbst schon erlebt wurden (R4), außer am Ziel bliebe sonst nichts.
   const ohneBekanntes = moeglich.filter((x) => !freieSzeneZurueckgestellt(x, stand.ausfluege));
@@ -228,6 +228,7 @@ const BESCHAEFTIGUNG_OEFFNET = {
 } as const;
 
 export function wahlOffen(stand: Spielstand, d: Drache, w: AusflugWahlDef): { readonly offen: boolean; readonly vermerk: string | null } {
+  if (w.brauchtFlug && !kannFliegen(phaenotypVon(d).aussehen)) return ZU;
   const o = w.oeffnetDurch;
   if (!o) return { offen: true, vermerk: null };
   switch (o.art) {
@@ -247,7 +248,7 @@ export function wahlOffen(stand: Spielstand, d: Drache, w: AusflugWahlDef): { re
 function szeneAnzeige(stand: Spielstand, d: Drache, def: AusflugSzeneDef, zielId: string): AusflugSzene {
   const ziel = AUSFLUGSZIELE[zielId as AusflugszielId] ?? AUSFLUGSZIELE[def.ziel];
   const a = stand.ausfluege;
-  const lage = lageVon(stand);
+  const lage = lageVon(stand, d);
   const schonung = schonungsGrund(stand, d.id);
   return {
     drachenId: d.id, name: d.rufname, ziel: { id: ziel.id, name: ziel.name, reiten: ziel.reiten, amHof: ziel.amHof }, szeneId: def.id, bild: szenenBild(def, a, lage),
@@ -520,7 +521,7 @@ export function waehleImAusflug(
   for (const g of aufgenommen.neu) wirkungen.push(neuesGeruechtZeile(ausfluege, lageVon(s), g));
   // Folgeszene am selben Tag: Sie ersetzt die laufende Szene (`folge: true`, keine zweite Grundbindung).
   const folgeDef = e.folge === undefined ? undefined : AUSFLUG_SZENEN.find((x) => x.id === e.folge);
-  const folge = folgeDef && szeneMoeglich(folgeDef, ausfluege, lageVon(s)) ? folgeDef : null;
+  const folge = folgeDef && szeneMoeglich(folgeDef, ausfluege, lageVon(s, d)) ? folgeDef : null;
   s = {
     ...s,
     gestuet: { ...s.gestuet, geld: Math.round((s.gestuet.geld + gold) * 10) / 10 },

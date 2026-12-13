@@ -259,9 +259,9 @@ export const SCHATZSUCHEN = {
         ausklang: {
           id: 'krone-horst', titel: 'Am alten Horst',
           gelungen: 'Am Horst wischst du den Staub von der Bernsteintafel. Die Sterne darauf stehen im Kreis, wie Steine auf einer Insel. {name} blickt übers Wolkenmeer nach Westen, wo die Nebelinseln liegen.',
-          misslungen: 'Vom Kamm aus seht ihr den alten Horst am Ende der Klamm, klein wie ein Vogelnest. {name} faltet die Flügel und atmet tief durch. So scharf bläst der Wind nicht jeden Tag.',
+          misslungen: 'Vom Kamm aus seht ihr den alten Horst am Ende der Klamm, klein wie ein Vogelnest. {name} senkt den Kopf und atmet tief durch. So scharf bläst der Wind nicht jeden Tag.',
           wahl: [
-            { text: 'Heimfliegen', ergebnis: { text: 'Ihr fliegt mit dem Abendwind hinab ins Tal. {name} lässt sich tragen und schlägt kaum einmal mit den Flügeln.', bindung: 0.5 } },
+            { text: 'Heimfliegen', ergebnis: { text: 'Ihr fliegt mit dem Abendwind hinab ins Tal. {name} lässt sich ruhig von der Luft tragen.', bindung: 0.5 } },
             { text: 'Rasten und essen', ergebnis: { text: 'Ihr teilt das Brot aus dem Proviantbeutel. {name} bekommt das größere Stück und kaut zufrieden.', bindung: 0.5, stimmung: 1 } },
           ],
         },

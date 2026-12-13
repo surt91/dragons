@@ -15,7 +15,7 @@ export const meeresleuchten = {
         {
           text: 'Tief übers Wasser gleiten',
           ergebnis: {
-            text: 'Die Flügelspitzen von {name} streifen die Wellenkämme und ziehen zwei Bänder aus blauem Licht, bevor ihr am stillen Strand aufsetzt.',
+            text: 'Der Luftzug von {name} streift die Wellenkämme und zieht leuchtende Bänder aus blauem Licht, bevor ihr am stillen Strand aufsetzt.',
             bindung: 2, stimmung: 2, schliesstAb: true,
           },
         },
@@ -62,7 +62,7 @@ export const meeresleuchten = {
           text: '{name} wachen lassen',
           oeffnetDurch: { art: 'wesen', zug: 'vorsichtig' },
           ergebnis: {
-            text: '{name} setzt jede Pranke behutsam zwischen die Kleinen und breitet die Flügel schützend aus. Keine Möwe wagt sich herab.',
+            text: '{name} setzt jede Pranke behutsam zwischen die Kleinen und wölbt den Körper schützend über sie. Keine Möwe wagt sich herab.',
             bindung: 3.5, stimmung: 2, fundstueck: 'leuchtmuschel', schliesstAb: true,
           },
         },

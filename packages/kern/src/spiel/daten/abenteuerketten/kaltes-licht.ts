@@ -10,7 +10,7 @@ export const kaltesLicht = {
       id: 'laterne-klippe',
       ziel: 'kueste',
       titel: 'Der Leuchtturm auf der Klippe',
-      text: 'Über dem stillen Meer ragt der alte Steinleuchtturm auf der Landzunge. Obwohl die Luft mild ist, hängen blasse Eiszapfen an seiner Galerie. {name} legt die Flügel an.',
+      text: 'Über dem stillen Meer ragt der alte Steinleuchtturm auf der Landzunge. Obwohl die Luft mild ist, hängen blasse Eiszapfen an seiner Galerie. {name} drückt sich wachsam an deine Seite.',
       passtZu: { wesen: ['vorsichtig', 'mutig'] },
       wahl: [
         {
@@ -41,7 +41,7 @@ export const kaltesLicht = {
         {
           text: 'Die Laterne hinauftragen',
           ergebnis: {
-            text: 'Der Griff ist kalt wie Wintereisen. Du trägst die Laterne behutsam die schmale Wendeltreppe hinauf in die helle Laternenkammer, während {name} außen am Turm hinauffliegt.',
+            text: 'Der Griff ist kalt wie Wintereisen. Du trägst die Laterne behutsam die schmale Wendeltreppe hinauf in die helle Laternenkammer, während {name} dir Stufe für Stufe dicht auf den Fersen bleibt.',
             bindung: 1.5, schliesstAb: true,
           },
         },

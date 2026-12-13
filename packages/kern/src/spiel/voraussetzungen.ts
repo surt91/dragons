@@ -6,29 +6,54 @@ import { ABENTEUER_TEXTE, GEGENSTAENDE, type GegenstandId } from './daten/abente
 import type { AusflugSzeneDef, AusflugVoraussetzung, AusflugWahlDef, SzenenTextFassung } from './daten/ausfluege.ts';
 import { BESONDERE_FUNDSTUECKE, type FundstueckDef, type FundstueckId } from './daten/trophaeenzimmer.ts';
 import { geloesteBannstuecke } from './fundstuecke.ts';
-import { JAHRESZEIT_NAMEN, kalender } from './grundlagen.ts';
-import type { Ausflugsstand, Spielstand } from './typen.ts';
+import { JAHRESZEIT_NAMEN, kalender, lebensphase } from './grundlagen.ts';
+import type { Ausflugsstand, Drache, Lebensphase, Spielstand } from './typen.ts';
+
+/** Ordnung der Lebensphasen für `mindestPhase`-Prüfungen (R5). */
+const PHASEN_RANG = {
+  schluepfling: 0,
+  jungdrache: 1,
+  halbstarker: 2,
+  adult: 3,
+  alt: 4,
+} as const satisfies Readonly<Record<Lebensphase, number>>;
+
+/** Sperrgrund je erforderlicher Mindest-Lebensphase (R5). */
+const MINDEST_PHASE_TEXT = {
+  schluepfling: 'Erst ab Schlüpfling.',
+  jungdrache: 'Erst ab Jungdrache.',
+  halbstarker: 'Erst ab Halbstarker – noch zu schwer für einen Jungdrachen.',
+  adult: 'Erst für ausgewachsene Drachen.',
+  alt: 'Erst für alte Drachen.',
+} as const satisfies Readonly<Record<Lebensphase, string>>;
 
 /**
  * Was außer dem Stand der Ausflüge in Voraussetzungen zählt: die Woche (Jahreszeit, E1), die Zahl der an der
- * Werkbank gelösten Bannstücke (C12) und welche Bannstücke einzeln gelöst sind (R3). Ohne Lage gelten sie als erfüllt
- * (Abfragen, die nur die Kette betrachten).
+ * Werkbank gelösten Bannstücke (C12), welche Bannstücke einzeln gelöst sind (R3) und optional die Lebensphase des
+ * gewählten Drachen (R5). Ohne Lage (bzw. ohne `drachenPhase`) gelten diese Bedingungen als erfüllt (Abfragen, die nur
+ * die Kette oder das ganze Gestüt betrachten).
  */
 export interface Lage {
   readonly woche: number;
   readonly bannstueckeGeloest: number;
   readonly geloesteBannstuecke?: ReadonlySet<FundstueckId>;
+  readonly drachenPhase?: Lebensphase;
 }
 
-/** Die Lage eines Spielstands. */
-export function lageVon(stand: Spielstand): Lage {
+/** Die Lage eines Spielstands, optional für einen bestimmten Drachen (`mindestPhase`). */
+export function lageVon(stand: Spielstand, drache?: Drache): Lage {
   const geloeste = new Set<FundstueckId>();
   for (const id of Object.keys(BESONDERE_FUNDSTUECKE) as FundstueckId[]) {
     const def: FundstueckDef = BESONDERE_FUNDSTUECKE[id];
     const rezept = def.bannstueck?.loesungRezept;
     if (rezept && stand.werkbank.gefertigt[rezept] !== undefined) geloeste.add(id);
   }
-  return { woche: stand.woche, bannstueckeGeloest: geloesteBannstuecke(stand), geloesteBannstuecke: geloeste };
+  return {
+    woche: stand.woche,
+    bannstueckeGeloest: geloesteBannstuecke(stand),
+    geloesteBannstuecke: geloeste,
+    ...(drache ? { drachenPhase: lebensphase(drache, stand.woche) } : {}),
+  };
 }
 
 /** Ist eine Voraussetzung im Stand der Ausflüge (und optional der Lage für Jahreszeit und Bannstücke) erfüllt? */
@@ -41,6 +66,7 @@ export function voraussetzungErfuellt(v: AusflugVoraussetzung, a: Ausflugsstand,
     case 'jahreszeit': return lage === undefined ? true : kalender(lage.woche).jahreszeit === v.jahreszeit;
     case 'bannstuecke': return lage === undefined ? true : lage.bannstueckeGeloest >= v.mindestens;
     case 'bannstueckGeloest': return lage === undefined ? true : (lage.geloesteBannstuecke?.has(v.fundstueck) ?? false);
+    case 'mindestPhase': return lage?.drachenPhase === undefined ? true : PHASEN_RANG[lage.drachenPhase] >= PHASEN_RANG[v.phase];
     case 'nicht': return !voraussetzungErfuellt(v.voraussetzung, a, lage);
     default: {
       const unbekannt: never = v;
@@ -62,8 +88,9 @@ export const VORAUSSETZUNG_ROLLE = {
   jahreszeit: 'zeit',
   bannstuecke: 'lage',
   bannstueckGeloest: 'lage',
+  mindestPhase: 'drache',
   nicht: 'lage',
-} as const satisfies Readonly<Record<AusflugVoraussetzung['art'], 'kette' | 'ausruestung' | 'zeit' | 'lage'>>;
+} as const satisfies Readonly<Record<AusflugVoraussetzung['art'], 'kette' | 'ausruestung' | 'zeit' | 'lage' | 'drache'>>;
 
 /** Fehlende Ausrüstung einer Liste von Voraussetzungen als Gegenstands-IDs (`GEGENSTAENDE`). */
 export function fehlendeGegenstandIds(liste: readonly AusflugVoraussetzung[] | undefined, a: Ausflugsstand): GegenstandId[] {
@@ -71,7 +98,7 @@ export function fehlendeGegenstandIds(liste: readonly AusflugVoraussetzung[] | u
     if (VORAUSSETZUNG_ROLLE[v.art] !== 'ausruestung' || voraussetzungErfuellt(v, a)) return [];
     switch (v.art) {
       case 'gegenstand': return [v.gegenstand];
-      case 'erlebt': case 'abgeschlossen': case 'geruecht': case 'jahreszeit': case 'bannstuecke': case 'bannstueckGeloest': case 'nicht': return [];
+      case 'erlebt': case 'abgeschlossen': case 'geruecht': case 'jahreszeit': case 'bannstuecke': case 'bannstueckGeloest': case 'mindestPhase': case 'nicht': return [];
       default: return v satisfies never;
     }
   });
@@ -123,10 +150,14 @@ export function szenenBild(def: AusflugSzeneDef, a: Ausflugsstand, lage?: Lage):
 export function szeneFehlt(def: AusflugSzeneDef, a: Ausflugsstand, lage?: Lage): string | null {
   if (a.erlebt[def.id]?.abgeschlossen !== undefined) return ABENTEUER_TEXTE.geruechtErledigt;
   const szeneOk = alleErfuellt(def.voraussetzungen, a, lage);
-  const frei = def.wahl.filter((w) => w.oeffnetDurch === undefined && wahlErscheint(w, a, lage));
+  const frei = def.wahl.filter((w) => w.oeffnetDurch === undefined && !w.brauchtFlug && wahlErscheint(w, a, lage));
   const wahlOk = frei.some((w) => alleErfuellt(w.voraussetzungen, a, lage));
   if (szeneOk && wahlOk) return null;
   if (lage !== undefined) {
+    const fehlPhase = (def.voraussetzungen ?? []).find(
+      (v): v is Extract<AusflugVoraussetzung, { art: 'mindestPhase' }> => v.art === 'mindestPhase' && !voraussetzungErfuellt(v, a, lage),
+    );
+    if (fehlPhase) return MINDEST_PHASE_TEXT[fehlPhase.phase];
     const fehlZeit = (def.voraussetzungen ?? []).find(
       (v): v is Extract<AusflugVoraussetzung, { art: 'jahreszeit' }> => v.art === 'jahreszeit' && !voraussetzungErfuellt(v, a, lage),
     );

@@ -15,7 +15,7 @@ export const steinernesEi = {
         {
           text: 'Auf dem Grat landen',
           ergebnis: {
-            text: '{name} setzt mit sicheren Schwingenschlägen auf dem schmalen Grat auf. In der Steinkuhle liegt eine dicke Firndecke über etwas Rundem.',
+            text: '{name} setzt sicher und leichtfüßig auf dem schmalen Grat auf. In der Steinkuhle liegt eine dicke Firndecke über etwas Rundem.',
             bindung: 1.5, schliesstAb: true,
           },
         },

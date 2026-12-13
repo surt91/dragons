@@ -79,6 +79,7 @@ export const stummeGlocke = {
         },
       ],
       nachStationen: ['odila-stube'],
+      mindestPhase: 'halbstarker',
       passtZu: { wesen: ['gelassen', 'vorsichtig'] },
       wahl: [
         {
@@ -104,6 +105,7 @@ export const stummeGlocke = {
       titel: 'Durch die kalte Schlucht',
       text: 'Hinter dem Torbogen verengt sich der Weg zwischen bereiften Sandsteinwänden. Nebelschwaden ziehen durch die Schlucht, doch vorn schimmert schon das helle Licht der Wiesen.',
       amSelbenTag: true,
+      mindestPhase: 'halbstarker',
       passtZu: { wesen: ['mutig', 'ehrgeizig'] },
       wahl: [
         {
@@ -126,10 +128,10 @@ export const stummeGlocke = {
           },
         },
         {
-          text: 'Über die Felsbänder gleiten',
+          text: 'Über die Felsbänder eilen',
           oeffnetDurch: { art: 'wert', attribut: 'wendigkeit', ab: 50 },
           ergebnis: {
-            text: '{name} nutzt jeden Vorsprung mühelos und schwebt mit der Glocke ins Warme.',
+            text: '{name} nutzt jeden Vorsprung mühelos und trägt die Glocke flink ins Warme.',
             bindung: 3, stimmung: 1, erfahrung: { disziplin: 'rennen', wert: 1 }, schliesstAb: true,
           },
         },

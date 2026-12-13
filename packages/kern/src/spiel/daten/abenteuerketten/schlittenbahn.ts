@@ -11,6 +11,7 @@ export const schlittenbahn = {
       titel: 'Am Waldhang',
       text: 'Am verschneiten Hang stehen zwölf Kinder, sechs Schlitten und Lehrerin Mathilde mit einer dampfenden Teekanne. Die Bahn endet in einer weichen Schneewehe.',
       jahreszeit: 'winter',
+      mindestPhase: 'halbstarker',
       passtZu: { wesen: ['ehrgeizig', 'ungestuem'] },
       wahl: [
         {
@@ -48,7 +49,7 @@ export const schlittenbahn = {
         {
           text: '{name} Modell stehen lassen',
           ergebnis: {
-            text: 'Stolz hält {name} den Kopf hoch, während die Kinder auf umgedrehten Schlitten die Flügel formen. Zum Abschied bekommst du eine bunte Kinderzeichnung.',
+            text: 'Stolz hält {name} den Kopf hoch, während die Kinder auf umgedrehten Schlitten den langen Kamm und den Schwanz formen. Zum Abschied bekommst du eine bunte Kinderzeichnung.',
             bindung: 2, stimmung: 2, aufdecken: 0.4, fundstueck: 'kinderzeichnung', schliesstAb: true,
           },
         },

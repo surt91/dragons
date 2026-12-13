@@ -140,6 +140,7 @@ export type AusflugVoraussetzung =
   | { readonly art: 'jahreszeit'; readonly jahreszeit: Jahreszeit }
   | { readonly art: 'bannstuecke'; readonly mindestens: number }
   | { readonly art: 'bannstueckGeloest'; readonly fundstueck: FundstueckId }
+  | { readonly art: 'mindestPhase'; readonly phase: Lebensphase }
   | { readonly art: 'nicht'; readonly voraussetzung: AusflugVoraussetzung };
 
 /**
@@ -215,6 +216,8 @@ interface AusflugWahlBasis {
   readonly text: string;
   /** Nur für Drachen mit diesem Wesenszug oder Wert offen; sonst erscheint die Wahl nicht (fehlt = für alle). */
   readonly oeffnetDurch?: WahlOeffner;
+  /** Verlangt einen flugfähigen Drachen (R5: für flugunfähige Drachen wie Lindwürmer ausgeblendet). */
+  readonly brauchtFlug?: true;
   /** Ergebnis der Wahl; mit Probe das Ergebnis, wenn sie gelingt. */
   readonly ergebnis: AusflugErgebnisDef;
   /**
@@ -411,7 +414,7 @@ export const ALLTAGSSZENEN: readonly AusflugSzeneDef[] = [
     wahl: [
       {
         text: 'Still weitergehen',
-        ergebnis: { text: 'Ihr geht schweigend aus der Kälte zurück in den grünen Wald. Erst am Waldrand schüttelt {name} die Flügel.', bindung: 1.5, aufdecken: 0.3 },
+        ergebnis: { text: 'Ihr geht schweigend aus der Kälte zurück in den grünen Wald. Erst am Waldrand schüttelt {name} den Frost aus den Schuppen.', bindung: 1.5, aufdecken: 0.3 },
       },
       {
         text: 'Den Reif prüfen',
@@ -491,7 +494,7 @@ export const ALLTAGSSZENEN: readonly AusflugSzeneDef[] = [
   }),
   S({
     id: 'kueste-duenen', ziel: 'kueste', titel: 'Wind über den Dünen',
-    text: 'Warmer Seewind streicht durch das hohe Strandgras. {name} schnuppert an der salzigen Luft und breitet die Flügel gegen die Böen aus.',
+    text: 'Warmer Seewind streicht durch das hohe Strandgras. {name} schnuppert an der salzigen Luft und reckt den Kopf gegen die Böen.',
     passtZu: { wesen: ['gelassen', 'neugierig'], beschaeftigung: ['fliegen'] },
     wahl: [
       {
@@ -505,7 +508,8 @@ export const ALLTAGSSZENEN: readonly AusflugSzeneDef[] = [
       {
         text: 'Auf dem Aufwind kreisen',
         oeffnetDurch: { art: 'wert', attribut: 'wendigkeit', ab: 45 },
-        ergebnis: { text: '{name} hebt ohne einen Flügelschlag vom Dünenkamm ab und hält sich sicher im Aufwind. Vom Strand aus sieht es mühelos aus.', bindung: 2, erfahrung: { disziplin: 'rennen', wert: 1 }, stimmung: 1 },
+        brauchtFlug: true,
+        ergebnis: { text: '{name} hebt lautlos vom Dünenkamm ab und hält sich sicher im Aufwind. Vom Strand aus sieht es mühelos aus.', bindung: 2, erfahrung: { disziplin: 'rennen', wert: 1 }, stimmung: 1 },
       },
     ],
   }),
@@ -601,7 +605,7 @@ export const ALLTAGSSZENEN: readonly AusflugSzeneDef[] = [
     wahl: [
       {
         text: 'Hinaufsteigen',
-        ergebnis: { text: 'Oben weht der Wind, und ihr seht bis zum Gestüt. {name} breitet die Flügel aus, als wolle {er} gleich losfliegen.', bindung: 1.5, erfahrung: { disziplin: 'rennen', wert: 0.5 } },
+        ergebnis: { text: 'Oben weht der Wind, und ihr seht bis zum Gestüt. {name} schnuppert in die Brise und reckt den Hals weit über die Brüstung.', bindung: 1.5, erfahrung: { disziplin: 'rennen', wert: 0.5 } },
       },
       {
         text: 'Im Schutt stöbern',
@@ -735,7 +739,7 @@ export const ALLTAGSSZENEN: readonly AusflugSzeneDef[] = [
   }),
   S({
     id: 'wolkenkamm-aufwind', ziel: 'wolkenkamm', titel: 'Thermik an der Steilwand',
-    text: 'Die Mittagssonne wärmt die helle Felswand. Warme Luft steigt wie ein unsichtbarer Fluss am Grat hinauf, und {name} spürt den Sog unter den Schwingen.',
+    text: 'Die Mittagssonne wärmt die helle Felswand. Warme Luft steigt wie ein unsichtbarer Fluss am Grat hinauf, und {name} spürt den warmen Auftrieb unter sich.',
     passtZu: { wesen: ['ehrgeizig', 'mutig'], beschaeftigung: ['fliegen'] },
     wahl: [
       {
@@ -744,12 +748,12 @@ export const ALLTAGSSZENEN: readonly AusflugSzeneDef[] = [
       },
       {
         text: 'Am warmen Fels rasten',
-        ergebnis: { text: 'Ihr landet auf einer sonnigen Platte hoch über dem Tal. {name} streckt die Flügel in die Sonne und döst zufrieden.', stimmung: 2, bindung: 1.5 },
+        ergebnis: { text: 'Ihr landet auf einer sonnigen Platte hoch über dem Tal. {name} streckt sich wohlig in der Sonne und döst zufrieden.', stimmung: 2, bindung: 1.5 },
       },
       {
         text: 'Im Sturzflug am Grat entlang',
         oeffnetDurch: { art: 'wert', attribut: 'geschwindigkeit', ab: 55 },
-        ergebnis: { text: '{name} legt die Schwingen an und saust am Fels vorbei, ehe {er} vor der Wolkendecke scharf hochzieht. Der Wind pfeift dir in den Ohren.', bindung: 2, stimmung: 2, erfahrung: { disziplin: 'rennen', wert: 1.5 }, erschoepfung: 0.03 },
+        ergebnis: { text: '{name} zieht den Körper schmal zusammen und saust am Fels vorbei, ehe {er} vor der Wolkendecke scharf hochzieht. Der Wind pfeift dir in den Ohren.', bindung: 2, stimmung: 2, erfahrung: { disziplin: 'rennen', wert: 1.5 }, erschoepfung: 0.03 },
       },
     ],
   }),
@@ -779,8 +783,8 @@ export const ALLTAGSSZENEN: readonly AusflugSzeneDef[] = [
     passtZu: { wesen: ['mutig', 'ehrgeizig'], eigenheiten: ['angeber', 'eitel'] },
     wahl: [
       {
-        text: 'Die Schwingen zeigen',
-        ergebnis: { text: '{name} richtet sich auf und entfaltet die ganzen Flügel. Der Adler ruft einmal hell und dreht respektvoll ab.', stimmung: 2, erfahrung: { disziplin: 'schau', wert: 1 }, bindung: 1 },
+        text: 'Sich stolz aufrichten',
+        ergebnis: { text: '{name} richtet sich zu voller Größe auf und stößt ein tiefes Grollen aus. Der Adler ruft einmal hell und dreht respektvoll ab.', stimmung: 2, erfahrung: { disziplin: 'schau', wert: 1 }, bindung: 1 },
       },
       {
         text: 'Dem Adler den Himmel lassen',
@@ -904,7 +908,7 @@ export const ALLTAGSSZENEN: readonly AusflugSzeneDef[] = [
       {
         text: 'Flach über das Wasser fliegen',
         oeffnetDurch: { art: 'wesen', zug: 'mutig' },
-        ergebnis: { text: '{name} streicht so tief über das sonnige Wasser, dass die Flügelspitzen feine Kreise ziehen. Der Nebel schließt sich erst hinter euch wieder.', bindung: 2, stimmung: 2, erfahrung: { disziplin: 'rennen', wert: 0.5 } },
+        ergebnis: { text: '{name} streicht so tief über das sonnige Wasser, dass der Luftzug feine Kreise zieht. Der Nebel schließt sich erst hinter euch wieder.', bindung: 2, stimmung: 2, erfahrung: { disziplin: 'rennen', wert: 0.5 } },
       },
     ],
   }),
@@ -954,6 +958,7 @@ export const ALLTAGSSZENEN: readonly AusflugSzeneDef[] = [
   S({
     id: 'post-hohlweg', ziel: 'wald', titel: 'Der Postkarren im Hohlweg',
     text: 'Im Hohlweg steckt der gelbe Postkarren bis zur Achse im Schlamm. Der Postbote schiebt, das Maultier schaut zu. {name} schaut auch zu.',
+    voraussetzungen: [{ art: 'mindestPhase', phase: 'halbstarker' }],
     passtZu: { wesen: ['gelassen', 'mutig'] },
     wahl: [
       {

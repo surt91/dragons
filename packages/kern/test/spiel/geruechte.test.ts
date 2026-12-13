@@ -36,7 +36,7 @@ function mitErfuellt(s: Spielstand, liste: readonly AusflugVoraussetzung[] | und
       case 'erlebt': case 'abgeschlossen':
         a = { ...a, erlebt: { ...a.erlebt, [v.szene]: { anzahl: 1, ersteWoche: s.woche, ersterDrache: drachenId, gewaehlt: [0], abgeschlossen: s.woche } } };
         break;
-      case 'jahreszeit': case 'nicht': break;
+      case 'jahreszeit': case 'mindestPhase': case 'nicht': break;
       case 'bannstuecke':
         gefertigt = { ...gefertigt, ...Object.fromEntries(BANNSTUECK_REZEPTE.slice(0, v.mindestens).map((r) => [r, { woche: s.woche }])) };
         break;

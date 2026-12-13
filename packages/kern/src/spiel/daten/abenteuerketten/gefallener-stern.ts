@@ -63,7 +63,7 @@ export const gefallenerStern = {
           text: 'Im Tiefflug folgen',
           oeffnetDurch: { art: 'wesen', zug: 'mutig' },
           ergebnis: {
-            text: '{name} legt die Flügel an, jagt dicht über die schwarze Furche hinweg und zieht direkt am Kraterrand punktgenau hoch!',
+            text: '{name} stößt pfeilschnell hinab, jagt dicht über die schwarze Furche hinweg und zieht direkt am Kraterrand punktgenau hoch!',
             bindung: 2.5, stimmung: 2, beiname: 'sternjaeger', schliesstAb: true,
           },
         },

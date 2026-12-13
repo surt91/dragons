@@ -60,6 +60,7 @@ export const erstarrterHandschuh = {
         {
           text: 'An der Wand entlanggleiten',
           oeffnetDurch: { art: 'wert', attribut: 'wendigkeit', ab: 50 },
+          brauchtFlug: true,
           ergebnis: {
             text: 'Mit sicherem Gleichgewicht und feinen Drehungen trägt {name} dich mühelos bis zum hinteren Absatz der Spalte.',
             bindung: 2.5, stimmung: 1, erfahrung: { disziplin: 'rennen', wert: 1 }, schliesstAb: true,

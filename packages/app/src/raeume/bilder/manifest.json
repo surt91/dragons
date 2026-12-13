@@ -118,6 +118,54 @@
     "hoehe": 1000,
     "vorladen": "bedarf"
   },
+  "ausfluege/gewoelbe-grundriss": {
+    "datei": "ausfluege/gewoelbe-grundriss.webp",
+    "art": "vollbild",
+    "breite": 1500,
+    "hoehe": 1000,
+    "quelle": "Nano Banana: ausfluege/gewoelbe-grundriss",
+    "vorladen": "bedarf"
+  },
+  "ausfluege/gewoelbe-halle": {
+    "datei": "ausfluege/gewoelbe-halle.webp",
+    "art": "vollbild",
+    "breite": 1500,
+    "hoehe": 1000,
+    "quelle": "Nano Banana: ausfluege/gewoelbe-halle",
+    "vorladen": "bedarf"
+  },
+  "ausfluege/gewoelbe-pforte": {
+    "datei": "ausfluege/gewoelbe-pforte.webp",
+    "art": "vollbild",
+    "breite": 1500,
+    "hoehe": 1000,
+    "quelle": "Nano Banana: ausfluege/gewoelbe-pforte",
+    "vorladen": "bedarf"
+  },
+  "ausfluege/gewoelbe-schluessel": {
+    "datei": "ausfluege/gewoelbe-schluessel.webp",
+    "art": "vollbild",
+    "breite": 1500,
+    "hoehe": 1000,
+    "quelle": "Nano Banana: ausfluege/gewoelbe-schluessel",
+    "vorladen": "bedarf"
+  },
+  "ausfluege/glocke-barren": {
+    "datei": "ausfluege/glocke-barren.webp",
+    "art": "vollbild",
+    "breite": 1500,
+    "hoehe": 1000,
+    "quelle": "Nano Banana: ausfluege/glocke-barren",
+    "vorladen": "bedarf"
+  },
+  "ausfluege/glocke-giesshuette": {
+    "datei": "ausfluege/glocke-giesshuette.webp",
+    "art": "vollbild",
+    "breite": 1500,
+    "hoehe": 1000,
+    "quelle": "Nano Banana: ausfluege/glocke-giesshuette",
+    "vorladen": "bedarf"
+  },
   "ausfluege/glocke-heimweg": {
     "datei": "ausfluege/glocke-heimweg.webp",
     "art": "hintergrund",
@@ -199,11 +247,28 @@
     "vorladen": "bedarf",
     "quelle": "image-generator (Nano Banana): gruft-ruhe"
   },
+  "ausfluege/handschuh-bode": {
+    "datei": "ausfluege/handschuh-bode.webp",
+    "art": "vollbild",
+    "breite": 1500,
+    "hoehe": 1000,
+    "quelle": "Nano Banana: ausfluege/handschuh-bode",
+    "vorladen": "bedarf"
+  },
   "ausfluege/handschuh-fund": {
     "datei": "ausfluege/handschuh-fund.webp",
-    "art": "hintergrund",
-    "breite": 960,
-    "hoehe": 640,
+    "art": "vollbild",
+    "breite": 1500,
+    "hoehe": 1000,
+    "quelle": "Nano Banana: ausfluege/handschuh-fund",
+    "vorladen": "bedarf"
+  },
+  "ausfluege/handschuh-schwarm": {
+    "datei": "ausfluege/handschuh-schwarm.webp",
+    "art": "vollbild",
+    "breite": 1500,
+    "hoehe": 1000,
+    "quelle": "Nano Banana: ausfluege/handschuh-schwarm",
     "vorladen": "bedarf"
   },
   "ausfluege/handschuh-spalte": {
@@ -218,6 +283,14 @@
     "art": "hintergrund",
     "breite": 960,
     "hoehe": 640,
+    "vorladen": "bedarf"
+  },
+  "ausfluege/harfe-saiten": {
+    "datei": "ausfluege/harfe-saiten.webp",
+    "art": "vollbild",
+    "breite": 1500,
+    "hoehe": 1000,
+    "quelle": "Nano Banana: ausfluege/harfe-saiten",
     "vorladen": "bedarf"
   },
   "ausfluege/horn-geschenk": {
@@ -355,6 +428,14 @@
     "hoehe": 640,
     "vorladen": "bedarf"
   },
+  "ausfluege/laterne-bernstein": {
+    "datei": "ausfluege/laterne-bernstein.webp",
+    "art": "vollbild",
+    "breite": 1500,
+    "hoehe": 1000,
+    "quelle": "Nano Banana: ausfluege/laterne-bernstein",
+    "vorladen": "bedarf"
+  },
   "ausfluege/laterne-heimweg": {
     "datei": "ausfluege/laterne-heimweg.webp",
     "art": "hintergrund",
@@ -381,6 +462,14 @@
     "art": "hintergrund",
     "breite": 960,
     "hoehe": 640,
+    "vorladen": "bedarf"
+  },
+  "ausfluege/laterne-wiebke": {
+    "datei": "ausfluege/laterne-wiebke.webp",
+    "art": "vollbild",
+    "breite": 1500,
+    "hoehe": 1000,
+    "quelle": "Nano Banana: ausfluege/laterne-wiebke",
     "vorladen": "bedarf"
   },
   "ausfluege/leuchten-feuer": {
@@ -434,9 +523,18 @@
   },
   "ausfluege/namensband-fund": {
     "datei": "ausfluege/namensband-fund.webp",
-    "art": "hintergrund",
-    "breite": 960,
-    "hoehe": 640,
+    "art": "vollbild",
+    "breite": 1500,
+    "hoehe": 1000,
+    "quelle": "Nano Banana: ausfluege/namensband-fund",
+    "vorladen": "bedarf"
+  },
+  "ausfluege/namensband-kreide": {
+    "datei": "ausfluege/namensband-kreide.webp",
+    "art": "vollbild",
+    "breite": 1500,
+    "hoehe": 1000,
+    "quelle": "Nano Banana: ausfluege/namensband-kreide",
     "vorladen": "bedarf"
   },
   "ausfluege/namensband-lichtung": {
@@ -531,6 +629,22 @@
     "art": "hintergrund",
     "breite": 960,
     "hoehe": 640,
+    "vorladen": "bedarf"
+  },
+  "ausfluege/odila-harfe": {
+    "datei": "ausfluege/odila-harfe.webp",
+    "art": "vollbild",
+    "breite": 1500,
+    "hoehe": 1000,
+    "quelle": "Nano Banana: ausfluege/odila-harfe",
+    "vorladen": "bedarf"
+  },
+  "ausfluege/odila-name": {
+    "datei": "ausfluege/odila-name.webp",
+    "art": "vollbild",
+    "breite": 1500,
+    "hoehe": 1000,
+    "quelle": "Nano Banana: ausfluege/odila-name",
     "vorladen": "bedarf"
   },
   "ausfluege/odila-pfad": {
@@ -673,6 +787,14 @@
     "hoehe": 640,
     "vorladen": "bedarf"
   },
+  "ausfluege/steinei-asche": {
+    "datei": "ausfluege/steinei-asche.webp",
+    "art": "vollbild",
+    "breite": 1500,
+    "hoehe": 1000,
+    "quelle": "Nano Banana: ausfluege/steinei-asche",
+    "vorladen": "bedarf"
+  },
   "ausfluege/steinei-firn": {
     "datei": "ausfluege/steinei-firn.webp",
     "art": "hintergrund",
@@ -694,11 +816,20 @@
     "hoehe": 640,
     "vorladen": "bedarf"
   },
-  "ausfluege/steinkreis-harfe": {
-    "datei": "ausfluege/steinkreis-harfe.webp",
-    "art": "hintergrund",
+  "ausfluege/steinei-meiler": {
+    "datei": "ausfluege/steinei-meiler.webp",
+    "art": "vollbild",
     "breite": 1500,
     "hoehe": 1000,
+    "quelle": "Nano Banana: ausfluege/steinei-meiler",
+    "vorladen": "bedarf"
+  },
+  "ausfluege/steinkreis-harfe": {
+    "datei": "ausfluege/steinkreis-harfe.webp",
+    "art": "vollbild",
+    "breite": 1500,
+    "hoehe": 1000,
+    "quelle": "Nano Banana: ausfluege/steinkreis-harfe",
     "vorladen": "bedarf"
   },
   "ausfluege/steinkreis-nebel": {
@@ -9462,86 +9593,6 @@
       0.4852
     ],
     "quelle": "Nano Banana Freisteller (aus trophaeenzimmer/bannstueck-holzkugel-geloest): waechterhalle/sockel-7-geloest",
-    "vorladen": "bedarf"
-  },
-  "ausfluege/gewoelbe-grundriss": {
-    "datei": "ausfluege/gewoelbe-grundriss.webp",
-    "art": "vollbild",
-    "breite": 1500,
-    "hoehe": 1000,
-    "quelle": "Nano Banana: ausfluege/gewoelbe-grundriss",
-    "vorladen": "bedarf"
-  },
-  "ausfluege/gewoelbe-schluessel": {
-    "datei": "ausfluege/gewoelbe-schluessel.webp",
-    "art": "vollbild",
-    "breite": 1500,
-    "hoehe": 1000,
-    "quelle": "Nano Banana: ausfluege/gewoelbe-schluessel",
-    "vorladen": "bedarf"
-  },
-  "ausfluege/gewoelbe-pforte": {
-    "datei": "ausfluege/gewoelbe-pforte.webp",
-    "art": "vollbild",
-    "breite": 1500,
-    "hoehe": 1000,
-    "quelle": "Nano Banana: ausfluege/gewoelbe-pforte",
-    "vorladen": "bedarf"
-  },
-  "ausfluege/gewoelbe-halle": {
-    "datei": "ausfluege/gewoelbe-halle.webp",
-    "art": "vollbild",
-    "breite": 1500,
-    "hoehe": 1000,
-    "quelle": "Nano Banana: ausfluege/gewoelbe-halle",
-    "vorladen": "bedarf"
-  },
-  "ausfluege/glocke-giesshuette": {
-    "datei": "ausfluege/glocke-giesshuette.webp",
-    "art": "vollbild",
-    "breite": 1500,
-    "hoehe": 1000,
-    "quelle": "Nano Banana: ausfluege/glocke-giesshuette",
-    "vorladen": "bedarf"
-  },
-  "ausfluege/glocke-barren": {
-    "datei": "ausfluege/glocke-barren.webp",
-    "art": "vollbild",
-    "breite": 1500,
-    "hoehe": 1000,
-    "quelle": "Nano Banana: ausfluege/glocke-barren",
-    "vorladen": "bedarf"
-  },
-  "ausfluege/laterne-wiebke": {
-    "datei": "ausfluege/laterne-wiebke.webp",
-    "art": "vollbild",
-    "breite": 1500,
-    "hoehe": 1000,
-    "quelle": "Nano Banana: ausfluege/laterne-wiebke",
-    "vorladen": "bedarf"
-  },
-  "ausfluege/laterne-bernstein": {
-    "datei": "ausfluege/laterne-bernstein.webp",
-    "art": "vollbild",
-    "breite": 1500,
-    "hoehe": 1000,
-    "quelle": "Nano Banana: ausfluege/laterne-bernstein",
-    "vorladen": "bedarf"
-  },
-  "ausfluege/odila-harfe": {
-    "datei": "ausfluege/odila-harfe.webp",
-    "art": "vollbild",
-    "breite": 1500,
-    "hoehe": 1000,
-    "quelle": "Nano Banana: ausfluege/odila-harfe",
-    "vorladen": "bedarf"
-  },
-  "ausfluege/harfe-saiten": {
-    "datei": "ausfluege/harfe-saiten.webp",
-    "art": "vollbild",
-    "breite": 1500,
-    "hoehe": 1000,
-    "quelle": "Nano Banana: ausfluege/harfe-saiten",
     "vorladen": "bedarf"
   }
 }

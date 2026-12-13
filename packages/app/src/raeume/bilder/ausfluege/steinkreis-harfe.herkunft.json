@@ -1,18 +1,10 @@
 {
-  "art": "szenenbild",
-  "schluessel": "ausfluege/steinkreis-harfe",
-  "szene": "steinkreis-harfe",
-  "ziel": "nebelinseln",
-  "stil": "papier-federaquarell",
-  "modell": "Nano Banana (Gemini, Auftraggeber)",
-  "datum": "2026-11-28",
+  "raum": "ausfluege",
+  "teil": "steinkreis-harfe",
+  "modell": "nano-banana-3",
   "groesse": [
-    960,
-    640
+    1500,
+    1000
   ],
-  "roh_groesse": [
-    2528,
-    1696
-  ],
-  "entscheidung": "Auftraggeber 2026-11-28 (L4 Abenteuer D Station 3, ADR 0032)"
+  "geliefert": "2026-12-13"
 }

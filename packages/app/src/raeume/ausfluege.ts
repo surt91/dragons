@@ -75,7 +75,9 @@ export const SZENENBILD_LAGE: Readonly<Record<string, SzenenLage>> = {
   'gruft-begegnung': 'nah-links', // Skelett mit Kopf links der Mitte
   'gruft-epilog': 'ganz-links',
   'gruft-ruhe': 'ganz-links',
-  'handschuh-fund': 'nah-links', // Handschuh und Zinnkruke in der Mitte
+  'handschuh-bode': 'ganz-links', // Imker Bode und Bienenstand rechts; linker Wiesenweg frei
+  'handschuh-fund': 'nah-links', // Erstarrter Handschuh auf dem Steinabsatz rechts der Mitte
+  'handschuh-schwarm': 'ganz-links', // Lindenast mit Bienenschwarm und Fangkorb rechts; linkes Bachufer frei
   'handschuh-spalte': 'ganz-links',
   'handschuh-ufer': 'ganz-links',
   'harfe-saiten': 'ganz-rechts', // Schmiede, Wasserrad und Gerda am Zieheisen links; rechter Weg frei
@@ -112,6 +114,7 @@ export const SZENENBILD_LAGE: Readonly<Record<string, SzenenLage>> = {
   'lichterfest-nacht': 'nah-links', // Lichterkreis über die ganze Bildbreite
   'lichterfest-spirale': 'ohne', // Lichterspirale füllt die untere Bildhälfte
   'namensband-fund': 'nah-links', // Lederband mit Messingschild unten rechts am Stamm
+  'namensband-kreide': 'ganz-links', // Steile Kreideklippe mit weißer Ader und Seil rechts; linker Pfad frei
   'namensband-lichtung': 'ganz-links',
   'namensband-wurzel': 'nah-links', // Wurzelhöhle in der Mitte
   'nebelinseln-basalt': 'ganz-links',
@@ -126,6 +129,7 @@ export const SZENENBILD_LAGE: Readonly<Record<string, SzenenLage>> = {
   'netzdieb-klippe': 'ganz-links',
   'netzdieb-steg': 'nah-links', // Boot links der Mitte am Steg
   'odila-harfe': 'ohne', // Innenraum von Odilas Steinstube mit Windharfe und Chronik
+  'odila-name': 'ohne', // Innenraum von Odilas Steinstube mit Messingschild und Chronik
   'odila-pfad': 'ganz-links',
   'odila-stube': 'ohne', // Enge Wohn- und Studierstube; Drache wartet draußen am Fenster
   'post-forsthaus': 'ganz-links',
@@ -146,10 +150,12 @@ export const SZENENBILD_LAGE: Readonly<Record<string, SzenenLage>> = {
   'schlitten-drache': 'nah-links', // Schneedrache in der Mitte
   'schlitten-geruecht': 'ganz-rechts', // Schlitten am Zaun links
   'schlitten-hang': 'nah-links', // Teekanne auf dem Stumpf rechts; links nur einer der Schlitten
+  'steinei-asche': 'ganz-links', // Köhler an der Aschegrube vor dem Meiler rechts; linke Lichtung frei
   'steinei-firn': 'nah-links', // Vereistes Steinei in der Mitte
   'steinei-fund': 'nah-links', // Steinei im Nest rechts der Mitte
   'steinei-grat': 'ganz-links',
-  'steinkreis-harfe': 'ganz-rechts', // Harfe links der Mitte
+  'steinei-meiler': 'ganz-links', // Rauchender Kohlenmeiler und Köhler rechts; linke Lichtung frei
+  'steinkreis-harfe': 'ganz-rechts', // Steinkreis mit gerissener Windharfe links der Mitte; rechter Heidepfad frei
   'steinkreis-nebel': 'ganz-links',
   'steinkreis-waechter': 'ganz-links',
   'stern-abend': 'nah-links',
@@ -213,14 +219,8 @@ export function szenenbildFigur(bildId: BildId): SzenenFigur {
  * Manifest steht (geprüft in `test/abenteuer.test.ts`; Platzhalter, App-Regel 10).
  */
 export const AUSFLUG_SZENEN_ERSATZBILD: Readonly<Record<string, string>> = {
-  // Vorläufige Ersatzbilder bis zur Nachlieferung per Nano Banana (Kontingent 2026-12-12 erschöpft, siehe raeume-und-bilder.md):
-  'handschuh-bode': 'wald-pilze',
-  'handschuh-schwarm': 'wald-eichhoernchen',
+  // Wiebkes Harzöl-Kessel nutzt das gemeinsame Hafenbild mit Wiebke (harzoel.ts):
   'laterne-kessel': 'laterne-wiebke',
-  'namensband-kreide': 'kueste-duenen',
-  'odila-name': 'odila-stube',
-  'steinei-meiler': 'koehlerin-meiler',
-  'steinei-asche': 'koehlerin-huette',
 };
 
 /**

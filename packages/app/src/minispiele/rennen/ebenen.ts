@@ -186,7 +186,9 @@ export const NEBELSCHLUCHT: BodenSatz = {
     { bild: 'minispiele/nebel-torbogen', faktor: 1, versatz: 40, y: -20, b: 291, h: 380 },
     { bild: 'minispiele/nebel-torbogen-vorne', faktor: 1, versatz: 40, y: -20, b: 291, h: 380, vorne: true },
   ],
-  ziel: [{ bild: 'minispiele/nebel-ausgang', faktor: 1, versatz: 170, y: -40, b: 1050, h: 600 }],
+  // Das Ausgangsbild beginnt an der Ziellinie (linker Rand knapp unter ihr): Davor bleibt der Hang sichtbar, sodass
+  // Gelände und Drache nie vor der Felswand des Ausgangs schweben.
+  ziel: [{ bild: 'minispiele/nebel-ausgang', faktor: 1, versatz: 515, y: -40, b: 1050, h: 600 }],
 };
 
 /**

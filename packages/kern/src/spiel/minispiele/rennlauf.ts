@@ -250,7 +250,7 @@ function bodengelaende(
       const l = v * zwischen(z, laengeS[0], laengeS[1]);
       const fx0 = zwischen(z, x0, Math.max(x0, x1 - l));
       const mitte = linienHoehe(weg, fx0 + l / 2) + (aufLinie ? 0 : (z.chance(0.5) ? 1 : -1) * (b.gasse + hoehe / 2));
-      const m = Math.max(RENNLAUF.decke + hoehe / 2, Math.min(RENNLAUF.boden - hoehe / 2, mitte));
+      const m = Math.max(b.feldOben + hoehe / 2, Math.min(RENNLAUF.boden - hoehe / 2, mitte));
       return { x0: fx0, x1: fx0 + l, y0: m - hoehe / 2, y1: m + hoehe / 2 };
     };
     if (z.chance(def.geroell)) geroell.push(feld(def.geroellLaenge, zwischen(z, def.geroellHoehe[0], def.geroellHoehe[1]), z.chance(def.geroellAufLinie)));

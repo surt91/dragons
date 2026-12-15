@@ -84,6 +84,8 @@ export const RENNSTRECKEN = {
  * - `geroellVerlust`: Tempoverlust im losen Geröll ohne Panzerung; `panzerDaempfung`: so viel davon fängt Panzerung 100 ab.
  * - `plattenBonus`: Tempo-Plus auf festen Felsplatten.
  * - `sonnensteinFrei`: um einen Sonnenstein und den Weg dorthin liegen keine Brocken (px Abstand).
+ * - `feldOben`: Geröllfelder und Felsplatten beginnen nicht höher als hier (px). Darüber zeigen die Hangbilder den Grat
+ *   und den Nebel am oberen Rand, auf dem ein flaches Feld in der Luft zu schweben schiene.
  */
 export const BODENLAUF = {
   gasse: 85,
@@ -95,6 +97,7 @@ export const BODENLAUF = {
   panzerDaempfung: 0.6,
   plattenBonus: 0.12,
   sonnensteinFrei: 40,
+  feldOben: 110,
 } as const;
 
 export interface BodenstreckeDef {
@@ -816,7 +819,7 @@ export const PROBEN_KULISSEN = {
   schlucht: { name: 'Durch die Schlucht', aufgabe: SCHLUCHT_AUFGABE, versuchsErleichterung: true },
   kristallspalte: { name: 'Durch die Kristallspalte', aufgabe: SCHLUCHT_AUFGABE, versuchsErleichterung: true },
   windscharte: { name: 'Durch die Windscharte', aufgabe: SCHLUCHT_AUFGABE, versuchsErleichterung: true },
-  nebelschlucht: { name: 'Durch die Nebelschlucht', aufgabe: { disziplin: 'rennen', strecke: 'langstrecke', dauer: 14, rennklasse: 'boden', hilfen: 'ohne', schwellenZuschlag: 0.16 }, versuchsErleichterung: true },
+  nebelschlucht: { name: 'Durch die Nebelschlucht', aufgabe: { disziplin: 'rennen', strecke: 'langstrecke', dauer: 14, rennklasse: 'boden', hilfen: 'ohne', schwellenZuschlag: 0.165 }, versuchsErleichterung: true },
   ranken: { name: 'Ranken wegbrennen', aufgabe: RANKEN_AUFGABE, versuchsErleichterung: true },
   eiche: { name: 'Die Höhlung freibrennen', aufgabe: RANKEN_AUFGABE, versuchsErleichterung: true },
   laterne: { name: 'Die Laternen entzünden', aufgabe: { disziplin: 'zielschiessen', zielbahn: 'weite', ziele: 3, stellung: 'haengend', windstill: true, wertung: { mass: 'ziele', schuesse: 4, ringZuschlag: 0 } }, versuchsErleichterung: true },

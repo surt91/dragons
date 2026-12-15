@@ -28,6 +28,8 @@ export interface SchnappschussOptionen {
   schatten?: Papierschatten | null;
   /** Ganzbild: Bodenschatten unter Rumpf und Füßen (Standard: ja). Das Porträt hat keinen. */
   bodenschatten?: boolean;
+  /** Ganzbild: auf der Unterkante stehend statt mittig eingepasst (`BildOptionen.aufBoden`). */
+  aufBoden?: boolean;
 }
 
 /** Ferne Beine und Flügel: Sie ragen im Porträt hinter dem Hals hervor und lenken vom Kopf ab. */
@@ -121,7 +123,9 @@ export function figurSchnappschuss(figur: Papierfigur, l: Loesung, o: Schnappsch
   const ohne = portraet ? ferneGlieder(figur.glieder) : undefined;
   const deckend = deckendeGrenzen(figur, l, ohne);
   const inhalt = portraet ? mitLuft(geschnitten(portraetGrenzen(figur, l), deckend)) : vereinigt(deckend, boden ? bodenschattenGrenzen(figur.glieder, l) : null);
-  const rahmen = bildRahmen(inhalt, { ausschnitt: o.ausschnitt, passend: o.passend, fest: true, rand: o.rand ?? 0, dichte: o.dichte ?? 1 });
+  const rahmen = bildRahmen(inhalt, {
+    ausschnitt: o.ausschnitt, passend: o.passend, fest: true, rand: o.rand ?? 0, dichte: o.dichte ?? 1, aufBoden: o.aufBoden ?? false,
+  });
   return figurBild(figur, l, {
     massstab: rahmen.massstab, dichte: rahmen.dichte, rand: 0, grenzen: rahmen.welt,
     bodenschatten: boden, ...(ohne ? { ohne } : {}),

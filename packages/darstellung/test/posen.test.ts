@@ -124,6 +124,18 @@ describe('Bild-Export: Layout und Metadaten', () => {
     expect(Number.isInteger(d.breite * 2)).toBe(true);
   });
 
+  it('feste Größe mit aufBoden: Jede Art steht auf der Unterkante, die freie Höhe liegt darüber', () => {
+    for (const art of ARTEN) {
+      const inhalt = bildInhalt(zeichenplan(REFERENZ_AUSSEHEN[art]));
+      const passend = { breite: 480, hoehe: 360 };
+      const mitte = bildRahmen(inhalt, { passend, fest: true, rand: 0 });
+      const boden = bildRahmen(inhalt, { passend, fest: true, rand: 0, aufBoden: true });
+      expect(boden.welt.minY, art).toBeCloseTo(inhalt.minY, 6);
+      expect(boden.welt.maxY - boden.welt.minY, art).toBeCloseTo(mitte.welt.maxY - mitte.welt.minY, 6);
+      expect(boden.massstab, art).toBe(mitte.massstab);
+    }
+  });
+
   it('gleicher Maßstab → Größenverhältnisse bleiben erhalten', () => {
     const glut = bildRahmen(bildInhalt(zeichenplan(REFERENZ_AUSSEHEN.glutdrache)), { massstab: 0.8 });
     const funke = bildRahmen(bildInhalt(zeichenplan(REFERENZ_AUSSEHEN.funkendrache)), { massstab: 0.8 });

@@ -32,6 +32,8 @@ export interface BildOptionen {
   hoehe: number;
   /** Bodenschatten zeichnen (Standard: ja). */
   bodenschatten?: boolean;
+  /** Auf der Unterkante stehend statt mittig eingepasst (Standard: nein), etwa vor dem Boden einer Kulisse. */
+  aufBoden?: boolean;
   /** Rand in CSS-Pixeln (Standard: 6 % der kleineren Seite). */
   rand?: number;
   /** Pixeldichte; Standard: Gerätedichte, höchstens 2. */
@@ -56,6 +58,7 @@ function aufgeloest(o: BildOptionen): Required<BildOptionen> {
     breite: Math.round(o.breite),
     hoehe: Math.round(o.hoehe),
     bodenschatten: o.bodenschatten ?? true,
+    aufBoden: o.aufBoden ?? false,
     rand: o.rand ?? Math.round(Math.min(o.breite, o.hoehe) * 0.06),
     dichte,
     teilesatz: o.teilesatz,
@@ -121,7 +124,7 @@ const bilder = new BildCache<string>(120, (url) => URL.revokeObjectURL(url));
 const sprites = new BildCache<HTMLCanvasElement>(24);
 
 function schluessel(aussehen: Aussehen, o: Required<BildOptionen>): string {
-  return `${o.breite}x${o.hoehe}@${o.dichte}|${o.rand}|${o.bodenschatten ? 1 : 0}|${o.teilesatz}|${stabilerSchluessel(aussehen)}`;
+  return `${o.breite}x${o.hoehe}@${o.dichte}|${o.rand}|${o.bodenschatten ? 1 : 0}|${o.aufBoden ? 'u' : 'm'}|${o.teilesatz}|${stabilerSchluessel(aussehen)}`;
 }
 
 /**
@@ -194,9 +197,9 @@ function papierfigurFuerDrachen(
 /** Feste Bilder sind Schnappschüsse der Standfigur in ihrer Ruhestellung (Standbild „stehend“). */
 const RUHE = posenFigur('stehend')!;
 
-/** Ganzbild in fester Größe (Gerätepixel aus `dichte`), mittig eingepasst. */
+/** Ganzbild in fester Größe (Gerätepixel aus `dichte`), mittig eingepasst oder auf der Unterkante stehend. */
 function ganzbild(o: Required<BildOptionen>): SchnappschussOptionen {
-  return { ausschnitt: 'ganz', passend: { breite: o.breite, hoehe: o.hoehe }, rand: o.rand, dichte: o.dichte, bodenschatten: o.bodenschatten };
+  return { ausschnitt: 'ganz', passend: { breite: o.breite, hoehe: o.hoehe }, rand: o.rand, dichte: o.dichte, bodenschatten: o.bodenschatten, aufBoden: o.aufBoden };
 }
 
 /**

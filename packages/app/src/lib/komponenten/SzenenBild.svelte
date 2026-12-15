@@ -64,7 +64,7 @@
       style:left={seite === 'rechts' ? null : `${figur.rand}%`}
       style:right={seite === 'rechts' ? `${figur.rand}%` : null}
     >
-      <DrachenBild {aussehen} {alt} breite={480} hoehe={360} grund="keiner" bodenschatten={true} />
+      <DrachenBild {aussehen} {alt} breite={480} hoehe={360} grund="keiner" bodenschatten={true} aufBoden={true} />
     </div>
   {:else if darstellung === 'nah'}
     <div class="figur-nah" class:rechts={seite === 'rechts'} style:--skala={skalaBegrenzt} data-bild={nahAuftrag.stand}>

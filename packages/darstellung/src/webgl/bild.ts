@@ -24,6 +24,11 @@ export interface BildOptionen {
   passend?: { breite: number; hoehe: number };
   /** Bild genau so groß wie `passend` (z. B. Porträtrahmen); sonst eng auf den sichtbaren Inhalt zugeschnitten. */
   fest?: boolean;
+  /**
+   * Mit `fest`: Der Inhalt steht auf der Unterkante, die freie Höhe liegt darüber (Standard: mittig). Für Figuren vor
+   * einer Kulisse, die auf deren Boden stehen sollen, auch wenn sie flach und lang sind (Lindwurm).
+   */
+  aufBoden?: boolean;
   /** Pixeldichte der Bitmap (Standard 1). */
   dichte?: number;
   /** Transparenter Rand in CSS-Pixeln (Standard 2). */
@@ -121,7 +126,7 @@ export function bildRahmen(inhalt: Rechteck, optionen: BildOptionen = {}): BildR
     // auf die feste Bildgröße erweitern
     const zielB = passend.breite / massstab, zielH = passend.hoehe / massstab;
     const dx = Math.max(0, zielB - breiteVon(welt)), dy = Math.max(0, zielH - hoeheVon(welt));
-    const unten = optionen.ausschnitt === 'portraet' ? dy * 0.85 : dy / 2;
+    const unten = optionen.ausschnitt === 'portraet' ? dy * 0.85 : optionen.aufBoden ? 0 : dy / 2;
     welt = { minX: welt.minX - dx / 2, maxX: welt.maxX + dx / 2, minY: welt.minY - unten, maxY: welt.maxY + (dy - unten) };
     // falls der Inhalt größer ist (fester Maßstab), mittig beschneiden
     const ueberB = breiteVon(welt) - zielB, ueberH = hoeheVon(welt) - zielH;

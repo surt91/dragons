@@ -23,6 +23,8 @@
     breite?: number;
     hoehe?: number;
     bodenschatten?: boolean;
+    /** Steht auf der Unterkante des Bilds statt mittig (vor dem Boden einer Kulisse). */
+    aufBoden?: boolean;
     /** Aquarell-Hintergrund hinter dem Drachen. */
     grund?: 'aquarell' | 'keiner';
     /** Größe relativ zum ausgewachsenen Tier (0–1); Jungtiere erscheinen kleiner. */
@@ -40,6 +42,7 @@
     breite,
     hoehe,
     bodenschatten = true,
+    aufBoden = false,
     grund = 'aquarell',
     skala = 1,
     teilesatz = 'lebend',
@@ -52,7 +55,7 @@
   });
 
   const auftrag = bildAuftrag(() => {
-    const optionen = { breite: masse.breite, hoehe: masse.hoehe, bodenschatten, teilesatz };
+    const optionen = { breite: masse.breite, hoehe: masse.hoehe, bodenschatten, aufBoden, teilesatz };
     return {
       // Liest das Aussehen vollständig (auch verschachtelt) – Änderungen lösen neues Rendern aus.
       sofort: () => drachenBildSofort(aussehen, optionen),

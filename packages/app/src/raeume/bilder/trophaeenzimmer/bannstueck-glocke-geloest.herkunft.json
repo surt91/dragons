@@ -2,15 +2,15 @@
   "art": "schaustueck",
   "schluessel": "trophaeenzimmer/bannstueck-glocke-geloest",
   "stil": "papier-federaquarell",
-  "modell": "Nano Banana (Gemini)",
-  "datum": "2026-11-27",
+  "modell": "Nano Banana 3 (Gemini)",
+  "datum": "2026-12-15",
   "groesse": [
-    368,
+    419,
     500
   ],
   "roh_groesse": [
-    1024,
-    1024
+    864,
+    1152
   ],
-  "entscheidung": "Auftraggeber 2026-11-27 (L4 Bannstück Stumme Glocke gelöst, ADR 0032)"
+  "entscheidung": "Auftraggeber 2026-12-14 (Nachbesserung Glocke gebunden/gelöst als gleiches Paar, ADR 0032)"
 }

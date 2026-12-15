@@ -2,15 +2,15 @@
   "art": "schaustueck",
   "schluessel": "trophaeenzimmer/bannstueck-windharfe-geloest",
   "stil": "papier-federaquarell",
-  "modell": "Qwen-Image 2.1 (qwen_image_2.1_turbo_int8_convrot.safetensors)",
-  "datum": "2026-11-29",
+  "modell": "Nano Banana 3 (Gemini)",
+  "datum": "2026-12-15",
   "groesse": [
-    326,
+    324,
     500
   ],
   "roh_groesse": [
-    1024,
-    1024
+    864,
+    1152
   ],
-  "entscheidung": "Auftraggeber 2026-11-29 (Skelettdrachen-Quest Bannstück Windharfe gelöst, ADR 0032)"
+  "entscheidung": "Auftraggeber 2026-12-14 (Nachbesserung Windharfe gelöst mit heilen Saiten, ADR 0032)"
 }

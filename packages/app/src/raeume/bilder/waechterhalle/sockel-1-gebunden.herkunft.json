@@ -4,14 +4,14 @@
   "verfahren": "freisteller-uebernommen",
   "quelle": "trophaeenzimmer/bannstueck-glocke-gebunden.webp",
   "groesse": [
-    359,
+    419,
     500
   ],
-  "geliefert": "2026-12-12",
+  "geliefert": "2026-12-15",
   "bbox_buehne": [
-    68.1,
-    546.0,
-    181.5,
-    704.0
+    57.8,
+    546,
+    190.2,
+    704
   ]
 }

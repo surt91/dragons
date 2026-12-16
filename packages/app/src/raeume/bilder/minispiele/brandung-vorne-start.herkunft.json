@@ -1,0 +1,18 @@
+{
+  "art": "minispiel-parallax",
+  "schluessel": "minispiele/brandung-vorne-start",
+  "stil": "papier-federaquarell",
+  "modell": "nano-banana-3 (image-generator)",
+  "roh": [
+    "input/brandung-strand-nah-roh-2026-12-16.png",
+    "input/brandung-uebergang-nah-roh-2026-12-16.png",
+    "input/brandung-wasser-nah-roh-2026-12-16.png"
+  ],
+  "verfahren": "Nano Banana 3 RGBA -> Beschnitt y=444..756, skaliert auf h=162 -> Strand-Streifen + Ufer-Übergang + nahtloser Anschluss an brandung-wasser-nah",
+  "beschreibung": "Einmaliges Anfangsstück der vorderen Brandungs-Ebene: Sandstrand bis nach Verschwinden des Startstücks, dann Uferlinie in reines Wasser (Q9)",
+  "datum": "2026-12-16",
+  "groesse": [
+    3450,
+    162
+  ]
+}

@@ -19,6 +19,15 @@ export interface ParallaxEbene {
   readonly drift?: number;
   /** Vor Start- und Zielstück (und im Flugrennen vor den Thermiksäulen) gezeichnet: der nahe Boden. */
   readonly vorne?: boolean;
+  /**
+   * Einmaliges Anfangsstück vor der gekachelten Ebene (Q9): beginnt bei `ab` (Ebenen-Weltkoordinaten) und endet bei
+   * `ab + b`; ab dort schließt `bild` nahtlos gekachelt an.
+   */
+  readonly anfang?: {
+    readonly bild: BildId;
+    readonly b: number;
+    readonly ab: number;
+  };
 }
 
 /**
@@ -192,8 +201,9 @@ export const NEBELSCHLUCHT: BodenSatz = {
 };
 
 /**
- * Brandung (P8b, Netzdieb): Himmel über offener See, ferne Klippen, ziehende Gischt, nahe Felsen im Schaum. Am Start der
- * Strand mit der nassen Schleifspur, am Ziel die Klippe mit der Gezeitengrotte und den grünen Glaskugeln (Q6).
+ * Brandung (P8b, Netzdieb): Himmel über offener See, ferne Klippen, ziehende Gischt; vorn zuerst Strand (Anfangsstück
+ * bis das Startstück das Bild verlassen hat, Q9), dann nahtlos reines Wasser. Am Start der Strand mit der nassen
+ * Schleifspur, am Ziel die Klippe mit der Gezeitengrotte und den grünen Glaskugeln (Q6).
  */
 export const BRANDUNG: FlugSatz = {
   klasse: 'flug',
@@ -201,7 +211,19 @@ export const BRANDUNG: FlugSatz = {
     { bild: 'minispiele/brandung-himmel', faktor: 0.03, y: 0, b: 960, h: 540, drift: 4 },
     { bild: 'minispiele/brandung-klippen-fern', faktor: 0.12, y: 188, b: 1280, h: 115 },
     { bild: 'minispiele/brandung-gischt', faktor: 0.6, y: 330, b: 1280, h: 221, drift: 22 },
-    { bild: 'minispiele/brandung-felsen-nah', faktor: 0.85, y: 450, b: 1280, h: 90, vorne: true },
+    {
+      bild: 'minispiele/brandung-wasser-nah',
+      faktor: 0.85,
+      y: 432,
+      b: 400,
+      h: 108,
+      vorne: true,
+      // Der Sand in `brandung-strand` (faktor 0,4, versatz 200, b 960; Sand endet bei ca. 60 % Breite) verlässt den
+      // Bildschirm nach ca. 1425 px Flugstrecke (~5 s); die Ufer-Übergangszone des Anfangsstücks beginnt erst ab
+      // ~1738 px Ebenen-Weltkoordinate (rechte Bildschirmkante erst ab ~1560 px Flugstrecke) und schließt bei 2050 px
+      // nahtlos an die reine Wasserkachel an.
+      anfang: { bild: 'minispiele/brandung-vorne-start', b: 2300, ab: -250 },
+    },
   ],
   start: [{ bild: 'minispiele/brandung-strand', faktor: 0.4, versatz: 200, y: 205, b: 960, h: 338 }],
   ziel: [{ bild: 'minispiele/brandung-grotte', faktor: 1, versatz: 110, y: 175, b: 260, h: 281 }],
@@ -250,21 +272,47 @@ function zeichneStueck(
   if (bild) ctx.drawImage(bild, x, st.y, st.b, st.h);
 }
 
+/** Geladene Bilder einer Ebene: die Kachel und optional ihr einmaliges Anfangsstück. */
+export interface EbenenBild {
+  readonly bild: HTMLImageElement;
+  readonly anfang?: HTMLImageElement;
+}
+
 /** Die Bilder eines Satzes; `null`, solange eines noch lädt (dann zeichnet das Rennen seinen Rückfall). */
-export function ebenenBilder(satz: EbenenSatz, laden: (id: BildId) => HTMLImageElement | null): readonly HTMLImageElement[] | null {
-  const bilder = satz.ebenen.map((e) => laden(e.bild));
-  return bilder.every((x) => x !== null) ? (bilder as HTMLImageElement[]) : null;
+export function ebenenBilder(satz: EbenenSatz, laden: (id: BildId) => HTMLImageElement | null): readonly EbenenBild[] | null {
+  const ergebnis: EbenenBild[] = [];
+  for (const e of satz.ebenen) {
+    const bild = laden(e.bild);
+    if (!bild) return null;
+    if (e.anfang) {
+      const anfang = laden(e.anfang.bild);
+      if (!anfang) return null;
+      ergebnis.push({ bild, anfang });
+    } else {
+      ergebnis.push({ bild });
+    }
+  }
+  return ergebnis;
 }
 
 /** Kachelt die Ebenen eines Satzes (`auswahl` filtert, etwa nur die vorderen) über die Breite. */
 export function kachelEbenen(
-  ctx: CanvasRenderingContext2D, satz: EbenenSatz, bilder: readonly HTMLImageElement[], kameraX: number, zeit: number,
+  ctx: CanvasRenderingContext2D, satz: EbenenSatz, bilder: readonly EbenenBild[], kameraX: number, zeit: number,
   breite: number, auswahl: (e: ParallaxEbene) => boolean = () => true,
 ): void {
   satz.ebenen.forEach((e, i) => {
     if (!auswahl(e)) return;
+    const eintrag = bilder[i]!;
     const versatz = kameraX * e.faktor + zeit * (e.drift ?? 0);
+    if (e.anfang && eintrag.anfang) {
+      const anfangX = e.anfang.ab - versatz;
+      const endeX = anfangX + e.anfang.b;
+      if (endeX > 0 && anfangX < breite) ctx.drawImage(eintrag.anfang, anfangX, e.y, e.anfang.b, e.h);
+      const startKachel = endeX < 0 ? endeX + Math.floor(-endeX / e.b) * e.b : endeX;
+      for (let x = startKachel; x < breite; x += e.b) ctx.drawImage(eintrag.bild, x, e.y, e.b, e.h);
+      return;
+    }
     const x0 = -(((versatz % e.b) + e.b) % e.b);
-    for (let x = x0; x < breite; x += e.b) ctx.drawImage(bilder[i]!, x, e.y, e.b, e.h);
+    for (let x = x0; x < breite; x += e.b) ctx.drawImage(eintrag.bild, x, e.y, e.b, e.h);
   });
 }

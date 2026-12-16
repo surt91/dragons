@@ -1,0 +1,14 @@
+{
+  "art": "minispiel-parallax",
+  "schluessel": "minispiele/brandung-wasser-nah",
+  "stil": "papier-federaquarell",
+  "modell": "nano-banana-3 (image-generator)",
+  "roh": "input/brandung-wasser-nah-roh-2026-12-16.png",
+  "verfahren": "Nano Banana 3 RGBA -> Beschnitt y=444..756, skaliert auf h=162 -> nahtlose Kosinus-Kachel (98 px Überlappung)",
+  "beschreibung": "Nahe türkisgrüne Brandungswellen mit weißem Schaum ohne Felsen (unten, transparent, nahtlos kachelbar, Q9)",
+  "datum": "2026-12-16",
+  "groesse": [
+    600,
+    162
+  ]
+}

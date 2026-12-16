@@ -181,8 +181,10 @@ export const FENSTER: Eintrag[] = [
   ['59n5-probe-windscharte-6s', '?demo=proben&ausflug=D3:wolkenkamm:horn-windscharte#/box/D3?fenster=probe:0&test=gut&halt=6', [1600, 900], { gross: false, minispiel: true }],
   ['59n4c-probe-kristallspalte-12s', '?demo=proben&ausflug=D3:bergsee:handschuh-spalte#/box/D3?fenster=probe:0&test=gut&halt=12', [1600, 900], { gross: false, minispiel: true }],
   ['59n5b-probe-windscharte-11s', '?demo=proben&ausflug=D3:wolkenkamm:horn-windscharte#/box/D3?fenster=probe:0&test=gut&halt=11', [1600, 900], { gross: false, minispiel: true }],
-  // Küste (P8b): Brandung des Netzdiebs; Hafenausfahrt der Drachenpost: am Start die Stadt (Q5), kurz vor dem Ende der Kutter am Ziel (P5)
-  ['59n60-probe-brandung-1s', '?demo=proben&ausflug=D3:kueste:netzdieb-brandung#/box/D3?fenster=probe:1&test=gut&halt=1', [1600, 900], { gross: false, minispiel: true }],
+  // Küste (P8b, Q9): Brandung des Netzdiebs (Strand -> Ufer -> reines Wasser); Hafenausfahrt der Drachenpost: am Start die Stadt (Q5), kurz vor dem Ende der Kutter am Ziel (P5)
+  ['59n60-probe-brandung-0s', '?demo=proben&ausflug=D3:kueste:netzdieb-brandung#/box/D3?fenster=probe:1&test=gut&halt=0.3', [1280, 720], { gross: false, minispiel: true }],
+  ['59n60b-probe-brandung-2s', '?demo=proben&ausflug=D3:kueste:netzdieb-brandung#/box/D3?fenster=probe:1&test=gut&halt=2', [1600, 900], { gross: false, minispiel: true }],
+  ['59n60c-probe-brandung-4s', '?demo=proben&ausflug=D3:kueste:netzdieb-brandung#/box/D3?fenster=probe:1&test=gut&halt=4', [1920, 1080], { gross: false, minispiel: true }],
   ['59n6-probe-brandung-6s', '?demo=proben&ausflug=D3:kueste:netzdieb-brandung#/box/D3?fenster=probe:1&test=gut&halt=6', [1600, 900], { gross: false, minispiel: true }],
   ['59n6b-probe-brandung-10s', '?demo=proben&ausflug=D3:kueste:netzdieb-brandung#/box/D3?fenster=probe:1&test=gut&halt=10', [1600, 900], { gross: false, minispiel: true }],
   ['59n6c-probe-brandung-11s', '?demo=proben&ausflug=D3:kueste:netzdieb-brandung#/box/D3?fenster=probe:1&test=gut&halt=11', [1600, 900], { gross: false, minispiel: true }],

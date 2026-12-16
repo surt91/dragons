@@ -4095,26 +4095,6 @@
     ],
     "quelle": "werkzeuge/raeume/schaustuecke.py: boden-sonnenstein s4"
   },
-  "minispiele/brandung-felsen-nah": {
-    "datei": "minispiele/brandung-felsen-nah.webp",
-    "art": "sprite",
-    "breite": 1920,
-    "hoehe": 135,
-    "quelle": "werkzeuge/raeume/boden_parallax.py: brandung-felsen-nah s2504/s2514 (nahtlos kachelbar)",
-    "vorladen": "bedarf",
-    "fuss": [
-      0.5,
-      1.0
-    ],
-    "stand": [
-      0.0,
-      1.0
-    ],
-    "schwerpunkt": [
-      0.5,
-      0.6
-    ]
-  },
   "minispiele/brandung-gischt": {
     "datei": "minispiele/brandung-gischt.webp",
     "art": "sprite",
@@ -4189,6 +4169,46 @@
     "breite": 1000,
     "hoehe": 352,
     "quelle": "werkzeuge/raeume/boden_parallax.py: brandung-strand s1606/s1591",
+    "vorladen": "bedarf",
+    "fuss": [
+      0.5,
+      1.0
+    ],
+    "stand": [
+      0.0,
+      1.0
+    ],
+    "schwerpunkt": [
+      0.5,
+      0.6
+    ]
+  },
+  "minispiele/brandung-vorne-start": {
+    "datei": "minispiele/brandung-vorne-start.webp",
+    "art": "sprite",
+    "breite": 3450,
+    "hoehe": 162,
+    "quelle": "nano-banana-3: brandung-vorne-start (Anfangsstück Strand -> Ufer -> Wasser, Q9)",
+    "vorladen": "bedarf",
+    "fuss": [
+      0.5,
+      1.0
+    ],
+    "stand": [
+      0.0,
+      1.0
+    ],
+    "schwerpunkt": [
+      0.5,
+      0.6
+    ]
+  },
+  "minispiele/brandung-wasser-nah": {
+    "datei": "minispiele/brandung-wasser-nah.webp",
+    "art": "sprite",
+    "breite": 600,
+    "hoehe": 162,
+    "quelle": "nano-banana-3: brandung-wasser-nah (nahtlos kachelbar, Q9)",
     "vorladen": "bedarf",
     "fuss": [
       0.5,

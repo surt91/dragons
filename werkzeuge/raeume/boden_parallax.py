@@ -68,9 +68,6 @@ class Ebene:
     wasser_unten_ab: int = 0       # > 0: Wasser am Fuß (kühle/weiße Töne) ab dieser Rohbild-Zeile von unten her
                                    # freistellen und leere Zeilen unten abschneiden, damit die ferne Ebene auf dem
                                    # Meer des Himmels steht statt einen eigenen hellen Wasserstreifen zu zeichnen (Q4)
-    wasser_oben_weich: int = 0     # > 0: Wasser und Schaum an der Oberkante der (vorderen) Ebene über so viele px des
-                                   # gelieferten Bildes weich einblenden, Felsen bleiben deckend; sonst schneidet die
-                                   # gerade Wasserlinie den Strand des Startstücks dahinter hart ab (Q9, Brandung)
     weich: tuple[float, float, float] = (0.0, 0.0, 0.0)
                                    # Einzelstück: Alpha läuft (links, rechts, oben) über diesen Anteil der Breite bzw.
                                    # Höhe weich aus, damit es ohne harte Kante in die Ebenen dahinter übergeht (Q9)
@@ -809,7 +806,6 @@ EBENEN |= {
         seeds=(2504, 2514),
         transparent_oben=True,
         was_freistellen="",
-        wasser_oben_weich=45,
         beschreibung="Nahe nasse Küstenfelsen mit Schaum der Brandung (unten, transparent, nahtlos kachelbar)",
         prompt=(
             "Wide horizontal foreground border strip along the bottom edge showing low dark wet weathered coastal "
@@ -1210,8 +1206,6 @@ def _liefere_ebene(eb: Ebene, manifest: dict) -> None:
     if zh == 0:
         zh = round(zb * img.height / img.width)
     img = img.resize((zb, zh), Image.LANCZOS)
-    if eb.wasser_oben_weich:
-        img = _wasser_oben_einblenden(img, eb.wasser_oben_weich)
     if any(eb.weich):
         img = _weich_auslaufen(img, eb.weich)
     if not eb.vorne_teil:
@@ -1239,8 +1233,7 @@ def _speichere(eb: Ebene, img: Image.Image, schluessel: str, beschreibung: str, 
         "verfahren": (_verfahren_einzelstueck(eb)
                       if not eb.kachelbar else
                       "t2i -> 50% np.roll -> Qwen-Edit Mittelnaht-Heilung -> weiche Überblendung"
-                      + (" -> Freistellen" if eb.transparent_oben else "")
-                      + (" -> Wasser oben weich eingeblendet" if eb.wasser_oben_weich else "")),
+                      + (" -> Freistellen" if eb.transparent_oben else "")),
         "beschreibung": beschreibung,
         "prompt": f"{eb.stil or (SATZ['aussen'] if eb.stil_aussen else HIMMEL_STIL)} {eb.prompt}",
         "datum": date.today().isoformat(),
@@ -1281,25 +1274,6 @@ def _teilen(img: Image.Image, vieleck: tuple[tuple[int, int], ...], beschnitt: t
     hinten[..., 3] *= 1 - m
     return (Image.fromarray(vorne.round().clip(0, 255).astype(np.uint8)),
             Image.fromarray(hinten.round().clip(0, 255).astype(np.uint8)))
-
-
-def _wasser_oben_einblenden(img: Image.Image, hoehe: int) -> Image.Image:
-    """Blendet Wasser und Schaum ab der obersten deckenden Zeile jeder Spalte über `hoehe` px weich ein.
-
-    Wasser erkennt dieselbe Regel wie `_wasser_unten_alpha` (kühl oder weißer Schaum); warmer Fels und Tang bleiben
-    deckend. Spaltenweise, damit eine kachelbare Ebene kachelbar bleibt.
-    """
-    arr = np.asarray(img.convert("RGBA")).astype(np.float32)
-    rgb, alpha = arr[..., :3], arr[..., 3]
-    mittel = rgb.mean(axis=2)
-    saettigung = rgb.max(axis=2) - rgb.min(axis=2)
-    wasser = (rgb[..., 2] >= rgb[..., 0] - 4.0) | ((mittel > 215.0) & (saettigung < 34.0))
-    deckend = alpha > 128
-    oben = np.where(deckend.any(axis=0), deckend.argmax(axis=0), arr.shape[0])
-    t = np.clip((np.arange(arr.shape[0])[:, None] - oben[None, :]) / float(hoehe), 0.0, 1.0)
-    rampe = t * t * (3 - 2 * t)
-    arr[..., 3] = np.where(wasser, alpha * rampe, alpha)
-    return Image.fromarray(arr.clip(0, 255).astype(np.uint8))
 
 
 def _weich_auslaufen(img: Image.Image, weich: tuple[float, float, float]) -> Image.Image:

@@ -8,7 +8,7 @@ import { genotyp } from '../genetik/genom.ts';
 import type { Phaenotyp } from '../genetik/phaenotyp.ts';
 import { trageEin } from '../abstammung.ts';
 import type { Zufall } from '../zufall.ts';
-import { MARKT, RUF } from './daten/wirtschaft.ts';
+import { MARKT, RUF, WILDFANG } from './daten/wirtschaft.ts';
 import { abwesenheitsGrund } from './unterwegs.ts';
 import { mitLebensbuch } from './drachenleben.ts';
 import { erzeugeWildDrache } from './erzeugung.ts';
@@ -106,10 +106,10 @@ function erzeugeAngebot(stand: Spielstand, art: SpielArt, zufall: Zufall, namhaf
   const [erfahrungMin, erfahrungMax] = RUF.namhaftErfahrung;
   let d = erzeugeWildDrache(art, zufall, {
     id, name: zufallsname(zufall), woche: s.woche, alter, herkunft: 'markt',
-    kennzeichen: `${wildfang ? 'WF' : 'ZB'}-${idNummer(id)}`,
-    bindung: wildfang ? 10 : 30,
-    trainiert: namhaftesTier ? RUF.namhaftTrainiert : wildfang ? 0.05 : 0.15,
-    erfahrung: namhaftesTier ? zufall.ganzzahl(erfahrungMin, erfahrungMax) : wildfang ? 0 : zufall.ganzzahl(0, 15),
+    kennzeichen: `${wildfang ? WILDFANG.kennzeichenPraefix : 'ZB'}-${idNummer(id)}`,
+    bindung: wildfang ? WILDFANG.bindung : 30,
+    trainiert: namhaftesTier ? RUF.namhaftTrainiert : wildfang ? WILDFANG.trainiertMarkt : 0.15,
+    erfahrung: namhaftesTier ? zufall.ganzzahl(erfahrungMin, erfahrungMax) : wildfang ? WILDFANG.erfahrung : zufall.ganzzahl(0, 15),
   });
   let zertifikate: Zertifikat[] = [];
   if (!wildfang) {

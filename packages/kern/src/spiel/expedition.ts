@@ -22,6 +22,7 @@ import { HORTSTUECKE } from './daten/hortstuecke.ts';
 import { ATTRIBUTE } from '../daten/attribute.ts';
 import { trageEin } from '../abstammung.ts';
 import { GEGENSTAENDE, type GegenstandId } from './daten/abenteuer.ts';
+import { WILDFANG } from './daten/wirtschaft.ts';
 import type { SpielArt } from './daten/arten.ts';
 import { WESEN_ZUG_NAMEN } from './daten/ausfluege.ts';
 import {
@@ -362,10 +363,12 @@ function bringeWildfang(
   stand: Spielstand, id: ExpeditionId, w: { readonly art: SpielArt; readonly alterWochen: number }, begleiter: Drache,
 ): { stand: Spielstand; zeile: string } {
   const neuId = `D${stand.naechsteNummer}`;
-  const zufall = festerZufall(stand.zufall.seed, `wildfang:${id}`);
+  const versuch = expeditionenVon(stand).erlebt[id]?.versuche ?? 0;
+  const zufall = festerZufall(stand.zufall.seed, `wildfang:${id}:${versuch}`);
   const tier = erzeugeWildDrache(w.art, zufall, {
     id: neuId, name: zufallsname(zufall), woche: stand.woche, alter: w.alterWochen, herkunft: 'markt',
-    kennzeichen: `WF-${idNummer(neuId)}`, bindung: 10, trainiert: 0, erfahrung: 0,
+    kennzeichen: `${WILDFANG.kennzeichenPraefix}-${idNummer(neuId)}`,
+    bindung: WILDFANG.bindung, trainiert: WILDFANG.trainiertExpedition, erfahrung: WILDFANG.erfahrung,
   });
   const s: Spielstand = { ...stand, naechsteNummer: stand.naechsteNummer + 1, stammbaum: trageEin(stand.stammbaum, neuId) };
   const mitHerkunft = mitLebensbuch(tier, {

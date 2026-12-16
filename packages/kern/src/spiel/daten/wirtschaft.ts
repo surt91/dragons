@@ -409,3 +409,12 @@ export const MARKT = {
   erfahrungsBonus: 0.1,
   erfahrungsDisziplinen: 3,
 } as const;
+
+/** Gemeinsame Startwerte für Wildfänge (Händler und Expeditionen). */
+export const WILDFANG = {
+  kennzeichenPraefix: 'WF',
+  bindung: 10,
+  trainiertMarkt: 0.05,
+  trainiertExpedition: 0,
+  erfahrung: 0,
+} as const;

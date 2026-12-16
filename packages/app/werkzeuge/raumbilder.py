@@ -11,15 +11,19 @@ Schlüssel (Pfad ohne Endung, z. B. „stall/stall-1“). Format und Arbeitsabla
 - Schatten-Ebenen (Ebenenpaar): `<name>-schatten.webp` neben `<name>.webp` ist der Abdunklungsfaktor (weiß = unverändert,
   dunkler = dunkler; multiplikativ aufgetragen). Das Objekt bekommt `schatten: "<schlüssel>-schatten"`; gleicher
   Bildausschnitt wie das Objekt, sonst `schattenVersatz: [dx, dy]` (Pixel des Objektbilds) von Hand eintragen.
-- Handgepflegte Felder bestehender Einträge (`quelle`, `hinweis`, `schattenVersatz`) bleiben erhalten.
+- Handgepflegte Felder bestehender Einträge (`quelle`, `hinweis`, `schattenVersatz`, `vorladen`) sowie `fuss`, `stand`
+  und `schwerpunkt` unveränderter Bilder bleiben erhalten (`--neu-messen` erzwingt Neuberechnung).
+- `--nur=praefix,…` aktualisiert nur passende Schlüssel (und ihre `-schatten`-Ebenen) und lässt alle übrigen Einträge
+  unberührt.
 
-Aufruf (im Wurzelverzeichnis):  python3 -I packages/app/werkzeuge/raumbilder.py
+Aufruf (im Wurzelverzeichnis):  python3 -I packages/app/werkzeuge/raumbilder.py [--nur=praefix,…] [--neu-messen]
 """
 
 from __future__ import annotations
 
 import json
 import re
+import sys
 from pathlib import Path
 
 import numpy as np
@@ -29,6 +33,32 @@ ORDNER = Path(__file__).resolve().parent.parent / "src" / "raeume" / "bilder"
 MANIFEST = ORDNER / "manifest.json"
 ENDUNGEN = {".webp", ".png", ".jpg", ".jpeg", ".svg"}
 BEHALTEN = ("quelle", "hinweis", "schattenVersatz", "vorladen")
+GEPFLEGT_MASS = ("fuss", "stand", "schwerpunkt")
+FELD_FOLGE = (
+    "datei",
+    "art",
+    "breite",
+    "hoehe",
+    "fuss",
+    "stand",
+    "schwerpunkt",
+    "platzhalter",
+    "quelle",
+    "hinweis",
+    "vorladen",
+    "zweiX",
+    "schatten",
+    "schattenVersatz",
+)
+
+
+def ordne_eintrag(e: dict) -> dict:
+    """Ordnet die Felder eines Manifest-Eintrags einheitlich, damit verschiedene Skripte kein Diff-Rauschen erzeugen."""
+    geordnet = {k: e[k] for k in FELD_FOLGE if k in e}
+    for k, v in e.items():
+        if k not in geordnet:
+            geordnet[k] = v
+    return geordnet
 
 
 def standflaeche(alpha: np.ndarray) -> dict:
@@ -86,7 +116,14 @@ def eintrag(pfad: Path) -> dict:
     return info
 
 
+def _passt_nur(schluessel: str, nur: list[str]) -> bool:
+    basis = schluessel[:-9] if schluessel.endswith("-schatten") else schluessel
+    return any(basis.startswith(p) or schluessel.startswith(p) for p in nur)
+
+
 def main() -> None:
+    nur = next((a.split("=", 1)[1].split(",") for a in sys.argv if a.startswith("--nur=")), [])
+    neu_messen = "--neu-messen" in sys.argv
     alt = json.loads(MANIFEST.read_text(encoding="utf-8")) if MANIFEST.exists() else {}
     echte: dict[str, dict] = {}
     platzhalter: dict[str, dict] = {}
@@ -98,32 +135,59 @@ def main() -> None:
             basis_stem = pfad.stem[:-3]
             rel_ordner = pfad.relative_to(ORDNER).parent.as_posix()
             basis_schluessel = f"{rel_ordner}/{basis_stem}" if rel_ordner != "." else basis_stem
-            zweix[basis_schluessel] = pfad.relative_to(ORDNER).as_posix()
+            if not nur or _passt_nur(basis_schluessel, nur):
+                zweix[basis_schluessel] = pfad.relative_to(ORDNER).as_posix()
             continue
         teile = pfad.relative_to(ORDNER).with_suffix("").parts
         if teile[0] == "platzhalter":
             schluessel = "/".join(teile[1:])
+            if nur and not _passt_nur(schluessel, nur):
+                continue
             platzhalter[schluessel] = {**eintrag(pfad), "platzhalter": True}
         else:
-            echte["/".join(teile)] = eintrag(pfad)
+            schluessel = "/".join(teile)
+            if nur and not _passt_nur(schluessel, nur):
+                continue
+            echte[schluessel] = eintrag(pfad)
     manifest: dict[str, dict] = {}
-    for schluessel in sorted({*echte, *platzhalter}):
+    if nur:
+        for k, v in alt.items():
+            if not _passt_nur(k, nur):
+                manifest[k] = v
+    alle_neu = sorted({*echte, *platzhalter})
+    for schluessel in alle_neu:
         neu = echte.get(schluessel) or platzhalter[schluessel]
         vorher = alt.get(schluessel, {})
         for feld in BEHALTEN:
             if feld in vorher and feld not in neu:
                 neu[feld] = vorher[feld]
+        if vorher.get("art") == "vollbild" and neu.get("art") == "hintergrund":
+            neu["art"] = "vollbild"
+        if (
+            not neu_messen
+            and vorher.get("art") == neu.get("art")
+            and vorher.get("breite") == neu.get("breite")
+            and vorher.get("hoehe") == neu.get("hoehe")
+        ):
+            for feld in GEPFLEGT_MASS:
+                if feld in vorher and feld in neu:
+                    neu[feld] = vorher[feld]
         if schluessel in zweix:
             neu["zweiX"] = zweix[schluessel]
         manifest[schluessel] = neu
     # Ebenenpaare: Objekt ↔ Schatten
-    for schluessel, e in manifest.items():
+    for schluessel in sorted(manifest):
+        if nur and not _passt_nur(schluessel, nur):
+            continue
+        e = manifest[schluessel]
         schatten = f"{schluessel}-schatten"
         if schatten in manifest and e["art"] != "schatten":
             e["schatten"] = schatten
             s = manifest[schatten]
             if (s["breite"], s["hoehe"]) != (e["breite"], e["hoehe"]) and "schattenVersatz" not in e:
                 print(f"  Hinweis: {schatten} hat eine andere Größe als {schluessel} – schattenVersatz eintragen")
+        manifest[schluessel] = ordne_eintrag(e)
+    manifest = dict(sorted(manifest.items()))
     MANIFEST.write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     ersetzt = sorted(set(echte) & set(platzhalter))
     print(f"{MANIFEST.relative_to(ORDNER.parent.parent.parent)}: {len(manifest)} Bilder, davon "

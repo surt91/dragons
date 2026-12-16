@@ -292,7 +292,10 @@ def main() -> None:
             geschuetzt(k) for k in ("requisiten/nest-hinten", "requisiten/nest-vorn")):
         nest_teilen(manifest_export, versaetze)
     skript = WURZEL / "packages" / "app" / "werkzeuge" / "raumbilder.py"
-    subprocess.run([sys.executable, "-I", str(skript)], check=True)
+    skript_aufruf = [sys.executable, "-I", str(skript)]
+    if nur:
+        skript_aufruf.append(f"--nur={','.join(nur)}")
+    subprocess.run(skript_aufruf, check=True)
     manifest = json.loads(MANIFEST.read_text())
     for key, v in versaetze.items():
         if key in manifest and v != [0, 0]:
@@ -307,7 +310,7 @@ def main() -> None:
         if quelle and quelle in manifest_export:
             manifest[key]["quelle"] = f"werkzeuge/raeume: {manifest_export[quelle]['quelle']}"
     MANIFEST.write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + "\n")
-    subprocess.run([sys.executable, "-I", str(skript)], check=True)
+    subprocess.run(skript_aufruf, check=True)
     (EXPORT / "app-insitu-anker.json").write_text(json.dumps(anker, indent=1, ensure_ascii=False))
     print(f"In-situ-Anker: {json.dumps(anker)}")
     if fehlend:

@@ -1264,19 +1264,20 @@ def _manifest_eintraege(schluessel: list[str], versaetze: dict[str, list[int]], 
     for k in schluessel:
         alt = daten.get(k, {})
         e = raumbilder.eintrag(APP_BILDER / f"{k}.webp")
-        for feld in ("hinweis",):
-            if feld in alt:
+        for feld in raumbilder.BEHALTEN:
+            if feld in alt and feld not in e:
                 e[feld] = alt[feld]
         e["quelle"] = quellen.get(k, alt.get("quelle", ""))
         s = APP_BILDER / f"{k}-schatten.webp"
         if s.exists():
-            daten[f"{k}-schatten"] = raumbilder.eintrag(s)
+            daten[f"{k}-schatten"] = raumbilder.ordne_eintrag(raumbilder.eintrag(s))
             e["schatten"] = f"{k}-schatten"
             if k in versaetze:
                 e["schattenVersatz"] = versaetze[k]
         else:
             daten.pop(f"{k}-schatten", None)
-        daten[k] = e
+            e.pop("schattenVersatz", None)
+        daten[k] = raumbilder.ordne_eintrag(e)
     APP_MANIFEST.write_text(json.dumps(dict(sorted(daten.items())), indent=2, ensure_ascii=False) + "\n")
 
 

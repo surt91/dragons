@@ -8,9 +8,10 @@
     2504,
     2514
   ],
-  "verfahren": "t2i -> 50% np.roll -> Qwen-Edit Mittelnaht-Heilung -> weiche Überblendung -> Freistellen",
+  "verfahren": "t2i -> 50% np.roll -> Qwen-Edit Mittelnaht-Heilung -> weiche Überblendung -> Freistellen -> Wasser oben weich eingeblendet",
   "beschreibung": "Nahe nasse Küstenfelsen mit Schaum der Brandung (unten, transparent, nahtlos kachelbar)",
-  "datum": "2026-12-08",
+  "prompt": "Delicate hand-painted watercolour wash with fine ink pen lines and very subtle vintage paper texture, fresh seaside daylight palette of warm pale sandstone, weathered grey-brown rock, soft turquoise and teal sea green and bright white foam, illustrated storybook style. Wide horizontal foreground border strip along the bottom edge showing low dark wet weathered coastal rocks and boulders with strands of seaweed, washed by turquoise water and frothy foam, stretching cleanly from left edge to right edge, against a completely plain flat pure white empty upper background. Keep the rocks low and hugging the bottom half so the upper half stays completely empty white. No seagulls, no birds, no fish, no creatures, no animals, no people, no boats, no text.",
+  "datum": "2026-12-16",
   "groesse": [
     1920,
     135

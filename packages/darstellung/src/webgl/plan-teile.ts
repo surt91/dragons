@@ -4,6 +4,7 @@
  */
 import type { Aussehen, Hsl } from '@drachen/kern';
 import { flach, rampe, type Rampe } from '../farbe.ts';
+import { SPITZEN_DATEN } from '../geometrie/bauen.ts';
 import { FINGER_BOGEN, fingerPunkt } from '../geometrie/fluegel.ts';
 import { bogenlaengen, type Kontrollpunkt, roehre } from '../geometrie/kurven.ts';
 import type { Bein, Fluegel, Geometrie, Horn, Rechteck } from '../geometrie/typen.ts';
@@ -19,14 +20,6 @@ const glatt01 = (x: number): number => {
 };
 /** Helligkeit einer Farbe ändern, Rest übernehmen. */
 const hell = (c: Hsl, l: number): Hsl => ({ h: c.h, s: c.s, l: klemme(l, 0, 1) });
-
-/** Sprite je Schwanzspitze, dazu die Länge der eigentlichen Spitze relativ zu `spitzenGroesse`. */
-const SPITZEN_TEIL = {
-  spaten: { teil: 'spaten', laenge: 1.0 },
-  stachel: { teil: 'giftstachel', laenge: 1.05 },
-  keule: { teil: 'keule', laenge: 1.9 },
-  quaste: { teil: 'quaste', laenge: 1.35 },
-} as const;
 
 // ---------------------------------------------------------------- Sprites
 
@@ -543,7 +536,7 @@ export function spitzeZeichnen(k: PlanTeileKontext): void {
   const K = geo.koerper;
   const sp = geo.spitze;
   if (!sp) return;
-  const { teil, laenge: laengeSpitze } = SPITZEN_TEIL[sp.typ];
+  const { teil, laenge: laengeSpitze } = SPITZEN_DATEN[sp.typ];
   const info = TEILE[teil];
   const meta = info.meta;
   // Die eigentliche Spitze (ab `spitzeAb`) ist so lang wie die Gene vorgeben; das gemalte

@@ -32,22 +32,26 @@ export { kopfPunkt } from './teile.ts';
 const N_RUMPF = 8, N_SCHWANZ = 16, N_HALS = 6, PRO_SEG = 8;
 
 /**
- * Je Schwanzspitze: Mindestgröße als Vielfaches der Schwanzdicke (eine Keule ist schwerer als der Schwanz, an dem sie
- * hängt – beim dicken Lindwurm reicht die Spitzengröße der Gene sonst nicht) und Unterkante des gemalten Teils unter
- * dem Schwanzende in Spitzengrößen (liegt der Schwanz auf, hebt sich die Spitze so weit).
+ * Je Schwanzspitze an einer Stelle: Sprite-Teil und Länge (relativ zu `spitzenGroesse`), Mindestgröße als Vielfaches der
+ * Schwanzdicke (eine Keule ist schwerer als der Schwanz – beim dicken Lindwurm reicht die Spitzengröße der Gene sonst
+ * nicht) sowie Unterkante des gemalten Teils unter dem Schwanzende in Spitzengrößen (liegt der Schwanz auf, hebt sich
+ * die Spitze so weit).
  */
-const SPITZEN_MASS = {
-  spaten: { mindestJeDicke: 0, unterkante: 0.48 },
-  stachel: { mindestJeDicke: 0, unterkante: 0.3 },
-  keule: { mindestJeDicke: 1.7, unterkante: 0.5 },
-  quaste: { mindestJeDicke: 0, unterkante: 0.46 },
-  keine: { mindestJeDicke: 0, unterkante: 0 },
-} as const satisfies Record<Aussehen['schwanzSpitze'], { mindestJeDicke: number; unterkante: number }>;
+export const SPITZEN_DATEN = {
+  spaten: { teil: 'spaten', laenge: 1.0, mindestJeDicke: 0, unterkante: 0.48 },
+  stachel: { teil: 'giftstachel', laenge: 1.05, mindestJeDicke: 0, unterkante: 0.3 },
+  keule: { teil: 'keule', laenge: 1.9, mindestJeDicke: 1.7, unterkante: 0.5 },
+  quaste: { teil: 'quaste', laenge: 1.35, mindestJeDicke: 0, unterkante: 0.46 },
+  keine: { teil: null, laenge: 0, mindestJeDicke: 0, unterkante: 0 },
+} as const satisfies Record<
+  Aussehen['schwanzSpitze'],
+  { teil: 'spaten' | 'giftstachel' | 'keule' | 'quaste' | null; laenge: number; mindestJeDicke: number; unterkante: number }
+>;
 
 /** Größe der Schwanzspitze (Welt), 0 = keine. */
 function spitzenMass(a: Pick<Aussehen, 'schwanzSpitze' | 'spitzenGroesse' | 'schwanzDicke'>): number {
   if (a.schwanzSpitze === 'keine' || !(a.spitzenGroesse > 0)) return 0;
-  return Math.max(a.spitzenGroesse, SPITZEN_MASS[a.schwanzSpitze].mindestJeDicke * Math.max(0, a.schwanzDicke));
+  return Math.max(a.spitzenGroesse, SPITZEN_DATEN[a.schwanzSpitze].mindestJeDicke * Math.max(0, a.schwanzDicke));
 }
 
 /** Größenmaß relativ zum Glutdrachen. */
@@ -355,7 +359,7 @@ export function bauen(a: Aussehen, optionen: BauOptionen = {}): Geometrie {
   const s0: Kontrollpunkt = [S0[0], S0[1], a.rumpfDicke * (istSchlank ? 1 : 0.95), upR, loR];
   let ctrl: Kontrollpunkt[] = hinten.slice().reverse().concat([s0], vorne);
   if (!schwebt) {
-    const unterSpitze = SPITZEN_MASS[a.schwanzSpitze].unterkante * spitzeW;
+    const unterSpitze = SPITZEN_DATEN[a.schwanzSpitze].unterkante * spitzeW;
     ctrl = ctrl.map((c, i) => {
       const k = amBoden(c);
       return i < 3 && unterSpitze > 0 ? [k[0], Math.max(k[1], (unterSpitze + st) * (1 - i / 3)), k[2], k[3], k[4]] : k;

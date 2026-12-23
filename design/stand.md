@@ -11,7 +11,8 @@ Stand: 2026-12-16. Kern-1.0, Phase 6, die Notizen 10, Block J, die Taskliste Abn
 ## Hier weitermachen
 
 1. **Abnahme vor 1.0:** Punkte „zur Abnahme“ in den [Beobachtungen](beobachtungen/README.md) (P7) und [Abnahme im Devserver](abnahme-1-0-devserver.md); Titelvorschläge in [Titelideen](titelideen.md).
-2. **Abschluss:** Befunde umsetzen, Spieltitel & Veröffentlichung klären, mit 1.0 `version-7.json` einfrieren ([Technik und Pflege](beobachtungen/technik-und-pflege.md)), danach **Firefox-Prüflauf** (`./werkzeuge/abschluss.sh --firefox`).
+2. **Befunde des Spiel-Reviews:** [Review 2026-12-23](reviews/2026-12-23-spiel-review.md), zuerst F1, F2, F3, F6, F8; F4, F5 und F11 entscheidet der Auftraggeber.
+3. **Abschluss:** Befunde umsetzen, Spieltitel & Veröffentlichung klären, mit 1.0 `version-7.json` einfrieren ([Technik und Pflege](beobachtungen/technik-und-pflege.md)), danach **Firefox-Prüflauf** (`./werkzeuge/abschluss.sh --firefox`).
 
 ## Liegt beim Auftraggeber
 

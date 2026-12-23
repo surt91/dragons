@@ -36,6 +36,7 @@ Disziplinen, Klassen, Lindwurm und Bodenrennen (ADR 0017), Zielschießen (ADR 00
 
 | Punkt | Quelle | Status | Idee |
 |---|---|---|---|
+| **Minispiele folgenlos wiederholbar:** „Später antreten“ mitten im Lauf, danach derselbe Lauf mit gleichem Zufall | [Spiel-Review 2026-12-23](../reviews/2026-12-23-spiel-review.md) F4 | offen | Auftraggeber entscheidet: Abbruch werten oder erlauben |
 | Rennen: Die Garantie ist schwächer als im alten Korridor. Mit mittlerer Führung schlägt ein gleich gebauter Drache erst mit 35 % mehr Rennwert sicher jeden schwächeren mit bester Führung; vorher reichten 15 % | ADR 0021, Eigenschaftstest | beobachten | Exponent des Grundtempos (`RENNLAUF.exponent`) anheben, wenn das Rennen zu sehr vom Können abhängt; Langzeit-Probe in [balancing.md](../balancing.md) |
 | Zielschießen: Feinabstimmung nur mit simulierten Schützen; der Auftraggeber will sie mit Spieltests machen; *Auftraggeber 2026-12-10: bleibt offen* | ADR 0021 | offen | `FUEHRUNG.gegnerHoechstens`, `SCHIESSSTAND.sauberAnteil`, `SCHUSS_PUNKTE` |
 | Rennen: Die Marken der Gegner auf der Streckenleiste nehmen ein gleichmäßiges Tempo an; „auf Kurs für Platz …“ ist eine Hochrechnung. Nur das Podest hat Marken | ADR 0021 | beobachten | im Spieltest prüfen, ob es verständlich ist |

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   HALTE, POST_MAX, type Spielstand, ZEITRAUM_BRIEFE_MAX, benenneDrache, bereiteStartVor, bestaetigeZuwendung, deserialisiere,
   festtagErledigt, festtagNennbar, haltInfo, naechsteWoche, nennungen, neuesSpiel, offenerSelbstStart, serialisiere, setzeZuwendung,
-  veranstaltungFuer, weiter, werteStartAus,
+  veranstaltungFuer, verpaareDrachen, weiter, werteStartAus,
 } from '../../src/index.ts';
 import { aendereDrache, fuegeTierHinzu, leeresGestuet } from './hilfen.ts';
 
@@ -27,6 +27,27 @@ function paar(seed = 1) {
 }
 
 describe('Weiter bis zum nächsten Halt', () => {
+  it('ein gesehenes, unversorgtes Ei hält in seiner letzten Woche noch einmal, bevor es an einen Halter geht', () => {
+    for (let seed = 1; seed <= 6; seed++) {
+      const { s: s0, w, m } = paar(seed);
+      let s = verpaareDrachen({ ...s0, gestuet: { ...s0.gestuet, geld: 5000 } }, w, m).stand;
+      const eier = Object.keys(s.eier);
+      expect(eier.length).toBeGreaterThan(0);
+      let gewarnt = false;
+      for (let i = 0; i < 6 && eier.some((id) => s.eier[id]); i++) {
+        const r = weiter(s);
+        // Auch wenn „Weiter“ mehrere Wochen läuft: Vor dem Verlust steht ein dringender Halt
+        if (r.halte.some((h) => h.art === 'gelege' && h.dringend)) {
+          gewarnt = true;
+          expect(eier.every((id) => r.stand.eier[id])).toBe(true);
+        }
+        s = r.stand;
+      }
+      expect(gewarnt).toBe(true);
+      expect(eier.some((id) => s.eier[id])).toBe(false);
+    }
+  });
+
   it('Spielstart hält mit dem Plan der Jahreszeit; Bestätigen erledigt den Halt', () => {
     const s = neuesSpiel(1);
     const info = haltInfo(s);

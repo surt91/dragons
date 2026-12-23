@@ -71,7 +71,8 @@ function zustandsHalte(stand: Spielstand, ausgaben: number): Halt[] {
   for (const e of offeneEntscheidungen(stand)) {
     switch (e.art) {
       case 'eiLagert':
-        liste.push(halt('gelege', `ei:${e.bezug}`, e.text, 'bruthaus', { eiId: e.bezug, entscheidung: true, dringend: e.dringend }));
+        // In der letzten Woche hält das Ei noch einmal, auch wenn der Spieler es schon gesehen hat: Danach ist es weg.
+        liste.push(halt('gelege', `ei:${e.bezug}${e.dringend ? ':dringend' : ''}`, e.text, 'bruthaus', { eiId: e.bezug, entscheidung: true, dringend: e.dringend }));
         break;
       case 'namenGeben': {
         const d = stand.drachen[e.bezug];

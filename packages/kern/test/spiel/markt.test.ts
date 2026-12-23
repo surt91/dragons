@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   MARKT, RUF, type Spielstand, angebotsInfo, marktwert, ausbauPreis, baueAus, belegteBoxen, eiPreis, erzeugeZufall, genotyp, kapazitaet,
   kaufeDrache, lebensphase, moeglicheZertifikate, neuesSpiel, phaenotypVon, qualitaet, rufFaktor, setzeGenotyp, sichtbareInfo,
-  verkaufeDrache, verkaufspreis,
+  eigeneDrachen, pruefeKauf, pruefeVerkauf, pruefeVermittlung, verkaufeDrache, verkaufspreis, verkaufsRuf, vermittleDrache,
 } from '../../src/index.ts';
 import { erzeugeWildDrache } from '../../src/spiel/erzeugung.ts';
 import { frischesAngebot } from '../../src/spiel/markt.ts';
@@ -99,8 +99,9 @@ describe('Kaufen und Verkaufen', () => {
       art: 'funkendrache', geschlecht: 'weiblich', entwicklung: 0.1,
       genotypen: { LIMB: ['vorn', 'vorn'], HUE: ['flieder', 'flieder'], BODY: ['lind', 'lind'] },
     });
-    s = schwach.stand;
+    s = fuegeTierHinzu(schwach.stand, { art: 'glutdrache', geschlecht: 'maennlich' }).stand;
     expect(qualitaet(s.drachen[schwach.id]!, s.woche)).toBeLessThan(0.4);
+    expect(verkaufsRuf(s, schwach.id)).toBe(-1);
     expect(verkaufeDrache(s, schwach.id).rufAenderung).toBe(-1);
     const gut = fuegeTierHinzu(s, { art: 'wyvern', geschlecht: 'weiblich', entwicklung: 1 });
     s = gut.stand;
@@ -108,6 +109,57 @@ describe('Kaufen und Verkaufen', () => {
     for (const l of ['SPD', 'AGI', 'END']) genom = setzeGenotyp(genom, l, ['h5', 'h5']);
     s = aendereDrache(s, gut.id, { genom });
     expect(verkaufeDrache(s, gut.id).rufAenderung).toBe(1);
+  });
+});
+
+describe('Schutz beim Abgeben und Kaufen (Spiel-Review 2026-12-23)', () => {
+  it('der letzte Drache im Stall bleibt; Ruheständler zählen nicht', () => {
+    const s = neuesSpiel(3);
+    const [a, b] = eigeneDrachen(s).map((d) => d.id) as [string, string];
+    expect(pruefeVerkauf(s, a)).toBeNull();
+    const t = verkaufeDrache(s, a).stand;
+    expect(pruefeVerkauf(t, b)).toMatch(/letzten Drachen/);
+    expect(pruefeVermittlung(t, b)).toBe(pruefeVerkauf(t, b));
+    expect(() => verkaufeDrache(t, b)).toThrow(/letzten Drachen/);
+    expect(() => vermittleDrache(t, b)).toThrow(/letzten Drachen/);
+    const mitRuhestand = aendereDrache(s, a, { status: 'ruhestand' });
+    expect(pruefeVerkauf(mitRuhestand, b)).toMatch(/letzten Drachen/);
+    expect(pruefeVerkauf(mitRuhestand, a)).toBeNull();
+  });
+
+  it('während seines Ausflugs lässt sich ein Drache nicht abgeben', () => {
+    const s = neuesSpiel(3);
+    const id = eigeneDrachen(s)[0]!.id;
+    const t: Spielstand = { ...s, zuwendung: { ...s.zuwendung, ausflug: { drachenId: id, ziel: 'ruinen', szene: 'ruinen-truhe', woche: s.woche } } };
+    expect(pruefeVerkauf(t, id)).toMatch(/auf einem Ausflug/);
+    expect(pruefeVermittlung(t, id)).toMatch(/auf einem Ausflug/);
+  });
+
+  it('sofortiger Weiterverkauf bringt nie Gewinn, auch bei hohem Ruf und bestem Kontor', () => {
+    for (let seed = 1; seed <= 12; seed++) {
+      const n = neuesSpiel(seed);
+      const s: Spielstand = { ...reich(n), gestuet: { ...reich(n).gestuet, ruf: 100 }, gebaeude: { ...n.gebaeude, kontor: 3 } };
+      for (const a of s.markt.angebot) {
+        const t = kaufeDrache(s, a.id);
+        expect(verkaufspreis(t, a.drache.id)).toBeLessThanOrEqual(a.preis);
+      }
+    }
+  });
+
+  it('steht der Stall leer und reicht das Geld nicht, gibt die Händlerin das günstigste Tier für den Rest', () => {
+    const n = neuesSpiel(4);
+    const leer: Spielstand = {
+      ...n, eier: {}, gestuet: { ...n.gestuet, geld: 7.5 },
+      drachen: Object.fromEntries(Object.entries(n.drachen).map(([id, d]) => [id, { ...d, status: 'verabschiedet' as const }])),
+    };
+    const kaufbar = leer.markt.angebot.filter((a) => pruefeKauf(leer, a.id) === null);
+    expect(kaufbar).toHaveLength(1);
+    expect(kaufbar[0]!.preis).toBe(Math.min(...leer.markt.angebot.map((a) => a.preis)));
+    expect(angebotsInfo(leer, kaufbar[0]!.id).preis).toBe(7);
+    const t = kaufeDrache(leer, kaufbar[0]!.id);
+    expect(t.gestuet.geld).toBeCloseTo(0.5, 6);
+    // Mit Drachen im Stall gilt der normale Preis
+    expect(pruefeKauf({ ...n, gestuet: { ...n.gestuet, geld: 7 } }, kaufbar[0]!.id)).toMatch(/fehlen/);
   });
 });
 

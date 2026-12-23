@@ -106,7 +106,8 @@ describe('Ruf-Deckel der Ligen', () => {
   it('Vermittlung über dem Deckel: Erlös ja, Ruf nein', () => {
     let s: Spielstand = leeresGestuet(4);
     const r = fuegeTierHinzu(s, { art: 'funkendrache', geschlecht: 'weiblich' });
-    s = { ...r.stand, gestuet: { ...r.stand.gestuet, ruf: 25 } };
+    s = fuegeTierHinzu(r.stand, { art: 'funkendrache', geschlecht: 'maennlich' }).stand;
+    s = { ...s, gestuet: { ...s.gestuet, ruf: 25 } };
     const v = vermittleDrache(s, r.id);
     expect(v).toMatchObject({ rufAenderung: 0, rufGedeckelt: true });
     expect(v.erloes).toBeGreaterThan(0);

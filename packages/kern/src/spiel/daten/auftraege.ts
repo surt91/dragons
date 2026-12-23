@@ -222,7 +222,6 @@ export const AUFTRAG_TEXTE = {
   fristVorbei: 'Die Frist für diesen Auftrag ist abgelaufen.',
   dracheNichtImStall: 'Dieser Drache steht nicht in deinem Stall.',
   dracheZuJung: '{name} ist noch ein Schlüpfling im Nest.',
-  letzterDrache: 'Du kannst deinen letzten Drachen nicht abgeben.',
   erfuelltNicht: '{name} erfüllt nicht alle Wünsche dieses Auftrags.',
   geliefertEreignis: 'Lieferauftrag für {kunde} erfüllt: {name} übergeben ({lohn}).',
   abgelaufenEreignis: 'Die Frist für den Lieferauftrag von {kunde} ist abgelaufen.',
@@ -237,5 +236,6 @@ export const AUFTRAG_TEXTE = {
   deckUnterwegs: '{name} ist zum Decken {ort}.',
   deckUnterwegsKurz: '{name} ist zum Decken auswärts.',
   deckZurueckEreignis: '{name} ist vom Deckdienst {ort} zurück (+{ruf} Ruf).',
+  deckZurueckOhneRuf: '{name} ist vom Deckdienst {ort} zurück.',
   deckLebensbuch: 'Deckdienst {ort} ({gebuehr} Gold).',
 } as const;

@@ -205,6 +205,8 @@ export interface HalterPlatz {
 
 export interface Drache {
   readonly id: string;
+  /** Kauf beim Händler (Woche und Preis); fehlt bei allen anderen. Begrenzt den Erlös kurz danach (`verkaufspreis`). */
+  readonly gekauft?: { readonly woche: number; readonly preis: number };
   /** Voller Name (bei eigener Zucht mit Zwingername, z. B. „Funkel vom Aschenhorst“). */
   readonly name: string;
   /** Rufname für knappe Anzeigen („Funkel“). */

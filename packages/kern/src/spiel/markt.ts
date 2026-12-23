@@ -8,13 +8,13 @@ import { genotyp } from '../genetik/genom.ts';
 import type { Phaenotyp } from '../genetik/phaenotyp.ts';
 import { trageEin } from '../abstammung.ts';
 import type { Zufall } from '../zufall.ts';
-import { MARKT, RUF, WILDFANG } from './daten/wirtschaft.ts';
+import { ABGABE_TEXTE, MARKT, RUF, WILDFANG } from './daten/wirtschaft.ts';
 import { abwesenheitsGrund } from './unterwegs.ts';
 import { mitLebensbuch } from './drachenleben.ts';
 import { erzeugeWildDrache } from './erzeugung.ts';
 import {
   artBezeichnung, artMischung, auspraegung, aussehenVon, eigenerDrache, erfahrungsSumme, festerZufall, freieBoxen, hauptart, idNummer, kalender, lebensphase,
-  gibZuwendungFrei, istEigen, mitDrache, phaenotypVon, zufallsname, zufallsstrom,
+  gibZuwendungFrei, istEigen, letzterImStall, mitDrache, phaenotypVon, zufallsname, zufallsstrom,
 } from './grundlagen.ts';
 import { SELTENE_ARTEN, type SpielArt, VERBREITETE_ARTEN } from './daten/arten.ts';
 import { standardtreue } from './standard.ts';
@@ -54,7 +54,24 @@ function saettigungsSchluessel(d: Drache): string {
 export function verkaufspreis(stand: Spielstand, drachenId: string): number {
   const d = eigenerDrache(stand, drachenId);
   const saettigung = stand.markt.saettigung[saettigungsSchluessel(d)] ?? 0;
-  return Math.round(marktwert(d, stand.woche) * (1 - saettigung) * erloesFaktor(stand));
+  const preis = Math.round(marktwert(d, stand.woche) * (1 - saettigung) * erloesFaktor(stand));
+  const kauf = d.gekauft;
+  return kauf && stand.woche - kauf.woche < MARKT.rueckkaufWochen ? Math.min(preis, kauf.preis) : preis;
+}
+
+/** Steht das Gestüt ohne Drachen im Stall und ohne Eier da (etwa nach dem Abschied des letzten)? */
+function stehtLeer(stand: Spielstand): boolean {
+  return Object.keys(stand.eier).length === 0 && !Object.values(stand.drachen).some((d) => d.status === 'stall');
+}
+
+/**
+ * Was ein Angebot heute kostet. Steht der Stall leer und reicht das Geld für kein Tier, gibt die Händlerin das günstigste
+ * für das, was in der Truhe liegt: So geht es auch nach dem letzten Abschied weiter.
+ */
+export function kaufpreis(stand: Spielstand, a: Angebot): number {
+  if (!stehtLeer(stand)) return a.preis;
+  const guenstigstes = stand.markt.angebot.reduce((x, y) => (y.preis < x.preis ? y : x), a);
+  return a.id === guenstigstes.id ? Math.min(a.preis, Math.max(0, Math.floor(stand.gestuet.geld))) : a.preis;
 }
 
 /** Wahre Zertifikate eines Tieres, aus denen ein Züchter auswählt. */
@@ -151,7 +168,7 @@ export function angebotsInfo(stand: Spielstand, angebotId: string): Angebotsinfo
   return {
     id: a.id, name: d.name, art: artBezeichnung(d.artanteile), mischung: artMischung(d.artanteile), geschlecht: d.geschlecht,
     alterWochen: stand.woche - d.geschluepft, lebensphase: lebensphase(d, stand.woche),
-    aussehen: aussehenVon(d, stand.woche), zertifikate: d.zertifikate, preis: a.preis, quelle: a.quelle,
+    aussehen: aussehenVon(d, stand.woche), zertifikate: d.zertifikate, preis: kaufpreis(stand, a), quelle: a.quelle,
   };
 }
 
@@ -162,7 +179,8 @@ export function angebotsInfo(stand: Spielstand, angebotId: string): Angebotsinfo
 export function pruefeKauf(stand: Spielstand, angebotId: string): string | null {
   const a = stand.markt.angebot.find((x) => x.id === angebotId);
   if (!a) return 'Dieses Angebot gibt es nicht mehr.';
-  if (stand.gestuet.geld < a.preis) return `Dir fehlen ${Math.ceil(a.preis - stand.gestuet.geld)} Gold.`;
+  const preis = kaufpreis(stand, a);
+  if (stand.gestuet.geld < preis) return `Dir fehlen ${Math.ceil(preis - stand.gestuet.geld)} Gold.`;
   if (freieBoxen(stand) <= 0) return 'Keine freie Box im Stall.';
   return null;
 }
@@ -171,16 +189,17 @@ export function pruefeKauf(stand: Spielstand, angebotId: string): string | null 
 export function kaufeDrache(stand: Spielstand, angebotId: string): Spielstand {
   const a = stand.markt.angebot.find((x) => x.id === angebotId);
   if (!a) throw new Spielfehler('unbekanntesAngebot', `Angebot ${angebotId} gibt es nicht (mehr).`);
-  if (stand.gestuet.geld < a.preis) throw new Spielfehler('zuWenigGeld', `Für ${a.drache.name} fehlen dir ${a.preis - stand.gestuet.geld} Gold.`);
+  const preis = kaufpreis(stand, a);
+  if (stand.gestuet.geld < preis) throw new Spielfehler('zuWenigGeld', `Für ${a.drache.name} fehlen dir ${preis - stand.gestuet.geld} Gold.`);
   if (freieBoxen(stand) <= 0) throw new Spielfehler('stallVoll', 'Keine freie Box im Stall.');
   const s: Spielstand = {
     ...stand,
-    gestuet: { ...stand.gestuet, geld: stand.gestuet.geld - a.preis },
+    gestuet: { ...stand.gestuet, geld: stand.gestuet.geld - preis },
     markt: { ...stand.markt, angebot: stand.markt.angebot.filter((x) => x.id !== angebotId) },
     stammbaum: trageEin(stand.stammbaum, a.drache.id),
   };
   const herkunft = a.quelle === 'wildfang' ? 'Als Wildfang vom Händler gekauft.' : 'Vom Händler aus einer fremden Zucht gekauft.';
-  return mitDrache(s, mitLebensbuch(a.drache, { woche: stand.woche, art: 'ankunft', text: herkunft }));
+  return mitDrache(s, mitLebensbuch({ ...a.drache, gekauft: { woche: stand.woche, preis } }, { woche: stand.woche, art: 'ankunft', text: herkunft }));
 }
 
 /** Prüft einen Verkauf an den Händler: eigener Drache, nicht genannt, nicht unterwegs; Grund oder `null`. */
@@ -188,20 +207,29 @@ export function pruefeVerkauf(stand: Spielstand, drachenId: string): string | nu
   const d = stand.drachen[drachenId];
   if (!d || !istEigen(d)) return 'Der Drache gehört nicht zum Gestüt.';
   if (stand.wettbewerb.offeneStarts.some((x) => x.drachenId === drachenId)) return `${d.rufname} ist für einen Wettbewerb angemeldet.`;
-  return abwesenheitsGrund(stand, drachenId);
+  const weg = abwesenheitsGrund(stand, drachenId);
+  if (weg) return weg;
+  return letzterImStall(stand, drachenId) ? ABGABE_TEXTE.letzterDrache : null;
 }
 
 /**
- * Verkauft ein eigenes Tier. Marktsättigung drückt den Preis; Mittelmaß kostet Ruf, Qualität bringt Ruf (unter dem
- * Deckel für Zucht und Handel, `zuchtRuf`).
+ * Was ein Verkauf am Ruf ändert (für die Nachfrage vor dem Verkauf): Mittelmaß kostet Ruf, Qualität bringt Ruf, unter
+ * dem Deckel für Zucht und Handel (`zuchtRuf`).
+ */
+export function verkaufsRuf(stand: Spielstand, drachenId: string): number {
+  const q = qualitaet(eigenerDrache(stand, drachenId), stand.woche);
+  return zuchtRuf(stand, q < MARKT.qualitaetSchlecht ? -1 : q > MARKT.qualitaetGut ? 1 : 0).ruf;
+}
+
+/**
+ * Verkauft ein eigenes Tier. Marktsättigung drückt den Preis; der Ruf ändert sich nach der Qualität (`verkaufsRuf`).
  */
 export function verkaufeDrache(stand: Spielstand, drachenId: string): { stand: Spielstand; erloes: number; rufAenderung: number } {
   const d = eigenerDrache(stand, drachenId);
   const grund = pruefeVerkauf(stand, drachenId);
   if (grund) throw new Spielfehler('verkaufNichtMoeglich', grund);
   const erloes = verkaufspreis(stand, drachenId);
-  const q = qualitaet(d, stand.woche);
-  const rufAenderung = zuchtRuf(stand, q < MARKT.qualitaetSchlecht ? -1 : q > MARKT.qualitaetGut ? 1 : 0).ruf;
+  const rufAenderung = verkaufsRuf(stand, drachenId);
   const schluessel = saettigungsSchluessel(d);
   const saettigung = Math.min(MARKT.saettigungMax, (stand.markt.saettigung[schluessel] ?? 0) + MARKT.saettigungJeVerkauf);
   const s: Spielstand = gibZuwendungFrei({

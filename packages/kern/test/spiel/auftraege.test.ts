@@ -58,6 +58,33 @@ describe('Lieferaufträge und Deckanfragen per Brief (ADR 0035)', () => {
     expect(deckanfragenGesehen).toBeGreaterThan(0);
   });
 
+  it('Ruf aus Lieferaufträgen und Deckdiensten bleibt unter dem Deckel für Zucht und Handel', () => {
+    const { stand, auftragId } = spielMitAuftrag();
+    const bei = (ruf: number) => nehmeAuftragAn({ ...stand, gestuet: { ...stand.gestuet, ruf } }, auftragId);
+    const id = stallDrachen(stand)[0]!.id;
+    expect(liefereAuftrag(bei(10), auftragId, id).stand.gestuet.ruf).toBe(13);
+    // Ohne Podest reicht er nur bis zum Deckel der Dorfliga
+    const knapp = liefereAuftrag(bei(24), auftragId, id);
+    expect(knapp.stand.gestuet.ruf).toBe(25);
+    expect(knapp.meldung).toContain('+1 Ruf');
+    const voll = liefereAuftrag(bei(40), auftragId, id);
+    expect(voll.stand.gestuet.ruf).toBe(40);
+    expect(voll.meldung).not.toContain('Ruf');
+    expect(auftragInfo(bei(40), auftragId)!.lohnText).toBe('150 Gold');
+
+    let s = neuesSpiel(5);
+    const m = stallDrachen(s).find((d) => d.geschlecht === 'maennlich')!;
+    const zurueck = (ruf: number): number => {
+      s = {
+        ...s, gestuet: { ...s.gestuet, ruf },
+        auftraege: { ...auftraegeVon(s), deckanfragen: [{ id: 'Q1', briefId: 'B0-98', anfrager: 'Testzüchter', gestuet: 'Testhof', drachenId: m.id, gebuehr: 50, gestelltWoche: 0, angebotBisWoche: 2, status: 'unterwegs', zurueckWoche: s.woche }] },
+      };
+      return beendeWoche(s).stand.gestuet.ruf - ruf;
+    };
+    expect(zurueck(10)).toBe(DECKANFRAGE_REGELN.ruf);
+    expect(zurueck(40)).toBe(0);
+  });
+
   it('Lieferauftrag annehmen, an der Pinnwand sehen, aufgeben und ablehnen', () => {
     const { stand, auftragId } = spielMitAuftrag();
     expect(pruefeAuftragAnnehmen(stand, auftragId)).toBeNull();

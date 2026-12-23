@@ -14,11 +14,12 @@ import { bestimmeGeschlecht } from '../genetik/vererbung.ts';
 import type { Zufall } from '../zufall.ts';
 import { BRUT } from './daten/aufzucht.ts';
 import { HALTER, HALTER_BRUT, type HalterDef, VERMITTLUNG } from './daten/zucht.ts';
+import { ABGABE_TEXTE } from './daten/wirtschaft.ts';
 import { mitLebensbuch, vollerName } from './drachenleben.ts';
 import { schluepfling } from './erzeugung.ts';
 import {
   WOCHEN_JE_JAHR, alterInWochen, aussehenVon, eigenerDrache, festerWert, festerZufall, fuelleText, geraeteAmEi, idNummer, istEigen, lebensendeAlter,
-  gibZuwendungFrei, lebtInDerLinie, mitDrache, zufallsname,
+  gibZuwendungFrei, lebtInDerLinie, letzterImStall, mitDrache, zufallsname,
 } from './grundlagen.ts';
 import { verkaufspreis } from './markt.ts';
 import { briefschluss, schreibeBrief } from './post.ts';
@@ -226,7 +227,7 @@ export function pruefeVermittlung(stand: Spielstand, drachenId: string): string 
   const weg = abwesenheitsGrund(stand, drachenId);
   if (weg) return weg;
   if (stand.wettbewerb.offeneStarts.some((x) => x.drachenId === drachenId)) return `${d.rufname} ist für einen Start angemeldet.`;
-  return null;
+  return letzterImStall(stand, drachenId) ? ABGABE_TEXTE.letzterDrache : null;
 }
 
 /**

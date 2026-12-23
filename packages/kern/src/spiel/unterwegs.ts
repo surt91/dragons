@@ -4,6 +4,7 @@
  * anwesenden Drachen verlangen (Start, Verpaarung, Ausflug, Training, Verkauf …), fragen hier, nicht über eigene
  * Vergleiche. Liegt unter den Fachmodulen und kennt nur Daten und Grundlagen.
  */
+import { ABENTEUER_TEXTE } from './daten/abenteuer.ts';
 import { AUFTRAG_TEXTE, beiGestuet } from './daten/auftraege.ts';
 import { BLESSUR_TEXTE } from './daten/drachenleben.ts';
 import { EXPEDITIONEN, EXPEDITION_TEXTE, type ExpeditionId } from './daten/expeditionen.ts';
@@ -39,6 +40,7 @@ export function abwesenheitsGrund(stand: Spielstand, drachenId: string): string 
   if (u) return fuelleText(EXPEDITION_TEXTE.unterwegs, stand.drachen[drachenId] ?? null);
   const deck = deckdienstDes(stand, drachenId);
   if (deck) return fuelleText(AUFTRAG_TEXTE.deckUnterwegs, stand.drachen[drachenId] ?? null, { ort: beiGestuet(deck.gestuet) });
+  if (stand.zuwendung.ausflug?.drachenId === drachenId) return fuelleText(ABENTEUER_TEXTE.aufAusflug, stand.drachen[drachenId] ?? null);
   return null;
 }
 

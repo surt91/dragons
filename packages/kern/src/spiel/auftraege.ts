@@ -27,17 +27,18 @@ import {
   RUECKEN_WUNSCH_TEXT, SCHWANZ_WUNSCH_TEXT, beiGestuet, type Farbfamilie, type MusterWunsch,
 } from './daten/auftraege.ts';
 import { BESONDERE_FUNDSTUECKE, type FundstueckId } from './daten/trophaeenzimmer.ts';
-import { MARKT } from './daten/wirtschaft.ts';
+import { ABGABE_TEXTE, MARKT } from './daten/wirtschaft.ts';
 import { mitLebensbuch } from './drachenleben.ts';
 import { erzeugeWildDrache, idealAllele } from './erzeugung.ts';
 import { besitztFundstueck, nimmFundstueckAuf } from './fundstuecke.ts';
 import {
-  artBezeichnung, aussehenVon, eigeneDrachen, festerZufall, fuelleText, gibZuwendungFrei, hauptart, istEigen, istZuchtreif,
+  artBezeichnung, aussehenVon, eigeneDrachen, festerZufall, fuelleText, gibZuwendungFrei, hauptart, istEigen, istZuchtreif, letzterImStall,
   kalender, lebensphase, mitDrache, stallDrachen, zufallsname,
 } from './grundlagen.ts';
 import { qualitaet } from './markt.ts';
 import { briefschluss, schreibeBrief } from './post.ts';
 import { preisNachGrad, stellwerte } from './stellwerte.ts';
+import { zuchtRuf } from './wettbewerb-ruf.ts';
 import {
   type AuftragDreingabe, type AuftragLohn, type AuftragsStand, type AuftragWunsch, type Deckanfrage,
   type Drache, type Ei, type Ereignis, type Lieferauftrag,
@@ -158,7 +159,7 @@ export function dreingabeText(d: AuftragDreingabe): string {
 
 /** Lesbare Zusammenfassung des gesamten Lohns. */
 export function auftragLohnText(lohn: AuftragLohn): string {
-  const teile = [`${lohn.gold} Gold`, `+${lohn.ruf} Ruf`];
+  const teile = [`${lohn.gold} Gold`, ...(lohn.ruf > 0 ? [`+${lohn.ruf} Ruf`] : [])];
   if (lohn.dreingabe) teile.push(dreingabeText(lohn.dreingabe));
   return teile.join(', ');
 }
@@ -209,7 +210,7 @@ export function auftragInfo(stand: Spielstand, auftragId: string): Lieferauftrag
   return {
     auftrag: a,
     wuenscheText: auftragWuenscheText(a),
-    lohnText: auftragLohnText(a.lohn),
+    lohnText: auftragLohnText({ ...a.lohn, ruf: zuchtRuf(stand, a.lohn.ruf).ruf }),
     restWochen: Math.max(0, a.fristWoche - stand.woche),
     annehmenGrund: pruefeAuftragAnnehmen(stand, auftragId),
     kandidaten: a.status === 'angenommen' ? passendeDrachenFuerAuftrag(stand, auftragId) : [],
@@ -289,7 +290,7 @@ export function pruefeAuftragLiefern(stand: Spielstand, auftragId: string, drach
   if (stand.wettbewerb.offeneStarts.some((x) => x.drachenId === drachenId)) return `${d.rufname} ist für einen Wettbewerb angemeldet.`;
   const weg = abwesenheitsGrund(stand, drachenId);
   if (weg) return weg;
-  if (eigeneDrachen(stand).length <= 1) return AUFTRAG_TEXTE.letzterDrache;
+  if (letzterImStall(stand, drachenId)) return ABGABE_TEXTE.letzterDrache;
   if (!erfuelltAuftrag(d, stand.woche, a)) return fuelleText(AUFTRAG_TEXTE.erfuelltNicht, d);
   return null;
 }
@@ -364,13 +365,14 @@ export function liefereAuftrag(stand: Spielstand, auftragId: string, drachenId: 
   );
   s = mitDrache(s, abgabe);
 
-  // Gold & Ruf
+  // Gold & Ruf (unter dem Deckel für Zucht und Handel)
+  const rufLohn = zuchtRuf(s, auftrag.lohn.ruf).ruf;
   s = {
     ...s,
     gestuet: {
       ...s.gestuet,
       geld: Math.round((s.gestuet.geld + auftrag.lohn.gold) * 10) / 10,
-      ruf: Math.min(100, s.gestuet.ruf + auftrag.lohn.ruf),
+      ruf: s.gestuet.ruf + rufLohn,
     },
   };
 
@@ -411,7 +413,7 @@ export function liefereAuftrag(stand: Spielstand, auftragId: string, drachenId: 
 
   const meldung = fuelleText(AUFTRAG_TEXTE.geliefertEreignis, d, {
     kunde: auftrag.kunde,
-    lohn: auftragLohnText(auftrag.lohn),
+    lohn: auftragLohnText({ ...auftrag.lohn, ruf: rufLohn }),
   });
   return { stand: s, meldung };
 }
@@ -757,11 +759,12 @@ export function auftraegeImWochenwechsel(stand: Spielstand): { stand: Spielstand
         const ort = beiGestuet(q.gestuet);
         const eintrag = fuelleText(AUFTRAG_TEXTE.deckLebensbuch, d, { ort, gebuehr: String(q.gebuehr) });
         s = mitDrache(s, mitLebensbuch(d, { woche: s.woche, art: 'nachkommen', text: eintrag }));
-        s = { ...s, gestuet: { ...s.gestuet, ruf: Math.min(100, s.gestuet.ruf + DECKANFRAGE_REGELN.ruf) } };
+        const ruf = zuchtRuf(s, DECKANFRAGE_REGELN.ruf).ruf;
+        s = { ...s, gestuet: { ...s.gestuet, ruf: s.gestuet.ruf + ruf } };
         ereignisse.push({
           art: 'deckdienst',
           drachenId: d.id,
-          text: fuelleText(AUFTRAG_TEXTE.deckZurueckEreignis, d, { ort, ruf: String(DECKANFRAGE_REGELN.ruf) }),
+          text: fuelleText(ruf > 0 ? AUFTRAG_TEXTE.deckZurueckEreignis : AUFTRAG_TEXTE.deckZurueckOhneRuf, d, { ort, ruf: String(ruf) }),
         });
       }
     } else if (q.status === 'offen' && s.woche > q.angebotBisWoche) {

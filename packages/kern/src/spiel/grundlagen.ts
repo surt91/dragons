@@ -373,6 +373,14 @@ export function eigeneDrachen(stand: Spielstand): Drache[] {
   return Object.values(stand.drachen).filter(istEigen);
 }
 
+/**
+ * Ist das der letzte Drache im Stall? Dann lässt er sich nicht abgeben (Verkauf, Vermittlung, Lieferauftrag): Ohne
+ * Drachen gäbe es kein Einkommen mehr. Ruheständler zählen nicht, sie starten und brüten nicht.
+ */
+export function letzterImStall(stand: Spielstand, drachenId: string): boolean {
+  return !Object.values(stand.drachen).some((d) => d.id !== drachenId && d.status === 'stall');
+}
+
 // ---------------------------------------------------------------- Gebäude und Unterbringung
 
 /** Laufende Nummer einer ID wie „D17“ – für eine von der Sprache unabhängige Sortierung. */

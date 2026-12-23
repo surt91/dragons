@@ -29,6 +29,11 @@ export const KOSTEN = {
   umdekorieren: 180,
 } as const;
 
+/** Gründe, warum ein Drache nicht abgegeben werden kann (Verkauf, Vermittlung, Lieferauftrag). */
+export const ABGABE_TEXTE = {
+  letzterDrache: 'Deinen letzten Drachen im Stall gibst du nicht ab.',
+} as const;
+
 /**
  * Ruf (wirtschaft-und-progression.md): Ab 25 ist die Regionalliga offen, ab 60 die Königliche (`LIGEN`). Darüber
  * wirkt er im Slice auf den Handel; Aufträge und Personal nach Ruf folgen in Phase 5.
@@ -44,7 +49,7 @@ export const RUF = {
   namhaftErfahrung: [15, 35] as readonly [number, number],
   namhaftZertifikate: 2,
   /**
-   * Ruf aus Zucht und Handel (Halterbriefe, Vermittlung, Verkauf, Farbschlag) reicht bis zum Ruf-Deckel der höchsten
+   * Ruf aus Zucht und Handel (Halterbriefe, Vermittlung, Verkauf, Farbschlag, Lieferaufträge, Deckdienste) reicht bis zum Ruf-Deckel der höchsten
    * Liga, in der das Gestüt auf dem Podest stand (ohne Podest der Dorfliga), aber nie über `zuchtHoechstens`: Über 60
    * macht ein Gestüt nur die Königliche Liga bekannter (`zuchtRuf`).
    */
@@ -387,6 +392,8 @@ export const MARKT = {
   krankFaktor: 0.6,
   jeTitel: 0.2,
   maxTitelBonus: 1,
+  /** So viele Wochen nach dem Kauf zahlt die Händlerin nicht mehr, als sie selbst verlangt hat (kein Gewinn durch Weiterverkauf). */
+  rueckkaufWochen: 12,
   /** Sättigung steigt je Verkauf einer Art und erholt sich wöchentlich. */
   saettigungJeVerkauf: 0.1,
   saettigungMax: 0.6,

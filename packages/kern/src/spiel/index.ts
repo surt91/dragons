@@ -337,7 +337,7 @@ export {
   jahreswertung, wertungsRangliste, wertungsTitel, ehreGestuete, ehrenSiege, type Jahreswertung, type Wertungstabelle, type GestuetPunkte,
 } from './jahreswertung.ts';
 export {
-  angebotsInfo, kaufeDrache, pruefeKauf, pruefeVerkauf, verkaufeDrache, verkaufspreis, marktwert, qualitaet, moeglicheZertifikate,
+  angebotsInfo, kaufeDrache, pruefeKauf, pruefeVerkauf, verkaufeDrache, verkaufspreis, verkaufsRuf, marktwert, qualitaet, moeglicheZertifikate,
   type Angebotsinfo,
 } from './markt.ts';
 export {

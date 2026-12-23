@@ -79,6 +79,8 @@ type Zaehler = Record<'festtage' | 'selbst' | 'personal' | 'minispiel' | 'namen'
 class Jahr {
   readonly z: Zaehler = { festtage: 0, selbst: 0, personal: 0, minispiel: 0, namen: 0, ausflug: 0, technik: 0, plan: 0, momente: 0, halte: 0, rueckfragen: 0 };
   readonly s: Spieler;
+  /** Woche des zuletzt ausgetragenen Festtags. */
+  private festtagWoche = -1;
   constructor(s: Spieler) {
     this.s = s;
   }
@@ -172,8 +174,12 @@ class Jahr {
     await s.taste('Escape');
   }
 
-  /** Festtag am Anschlagbrett: einen selbst führen, einen vom Personal, austragen, Ergebnisse. */
-  async festtag(mitMinispiel: boolean): Promise<void> {
+  /**
+   * Festtag am Anschlagbrett: einen selbst führen, einen vom Personal, austragen, Ergebnisse. Liefert `false`, wenn der
+   * Festtag schon ausgetragen ist und in der Schau niemand mehr starten kann. Der Halt bleibt dann offen, solange ein
+   * Drache noch in der Kampfliga starten dürfte (eigenes Kontingent); dieser Ablauf lässt sie aus.
+   */
+  async festtag(mitMinispiel: boolean): Promise<boolean> {
     const s = this.s;
     pruefe((await s.fensterTitel()) === 'Anschlagbrett', 'Halt „Festtag“ führt zum Anschlagbrett');
     pruefe((await s.hash()).startsWith('#/stadt'), '… in der Stadt');
@@ -190,6 +196,8 @@ class Jahr {
       neu++;
     }
     const nachher = await s.zaehle('[data-fensterschicht] [data-nennung]');
+    const { woche } = await s.zustand();
+    if (neu === 0 && this.festtagWoche === woche) return false;
     pruefe(neu > 0 && nachher === vorher + neu, `${neu} ${neu === 1 ? 'Drache' : 'Drachen'} genannt (zusammen ${nachher})`);
     pruefe((await s.fensterText()).includes('selbst geführt') && (await s.fensterText()).includes('führt'), 'ein Start selbst geführt, einer vom Personal');
     await s.foto('32-anschlagbrett-genannt');
@@ -218,8 +226,10 @@ class Jahr {
       await s.foto('33c-preisverleihung');
     }
     this.z.festtage++;
+    this.festtagWoche = woche;
     if (mitMinispiel) await s.setzeHash('#/stadt');
     await s.schliesseAlles();
+    return true;
   }
 
   async bindungsmoment(): Promise<void> {
@@ -269,7 +279,11 @@ class Jahr {
         await s.warteAuf(`document.querySelector('[data-raum]')?.dataset.raum === location.hash.replace(/^#\\/?/, '').split(/[/?]/)[0]`, 5000);
         const ziel = await s.warteAufFenster((t) => t !== 'Halt' && t !== 'Die Zeit läuft', 3000);
         if (ziel === 'Anschlagbrett') {
-          await this.festtag(this.z.festtage === 0);
+          if (!(await this.festtag(this.z.festtage === 0))) {
+            // weglegen; „Weiter“ fragt nach und bekommt „Trotzdem weiter“
+            await s.schliesseAlles();
+            return;
+          }
           if (this.z.festtage === 1) await this.assistenzAn();
         } else if (ziel === 'Namen geben') {
           await this.namenGeben(['Glimmer', 'Zunder', 'Ember', 'Flimmer', 'Asche'][this.z.namen] ?? `Funke${this.z.namen}`);

@@ -167,7 +167,7 @@ export {
   type Trainingsplatz, type AnlagenInfo, type GegnerFuehrung, type Uebungsziel, type Uebungslauf, type Uebungsergebnis, type LehrauftragInfo,
 } from './trainingsplatz.ts';
 export {
-  ausflugsziele, pruefeAufbruch, pruefeAusflug, beginneAusflug, laufenderAusflug, pruefeAusflugswahl, waehleImAusflug, wahlOffen, fehlendeGegenstaende,
+  ausflugsziele, pruefeAufbruch, pruefeAusflug, beginneAusflug, laufenderAusflug, pruefeAusflugswahl, pruefeProbenbeginn, beginneProbe, waehleImAusflug, wahlOffen, fehlendeGegenstaende,
   type AusflugszielInfo, type AusflugSzene, type AusflugWahl, type AusflugErgebnis,
 } from './ausflug.ts';
 export {
@@ -275,7 +275,7 @@ export {
 export { archiviereDrachen, verdichteLebensbuch } from './archiv.ts';
 export { titelName, hatTitel, gleicherTitel, goldenerTitel } from './titel.ts';
 export {
-  besterCoach, pruefeStart, bereiteStartVor, startvorbereitung, werteStartAus, werteTurnierRundeAus, gestundeteGebuehr, nennungen, pruefeSelbstFuehren,
+  besterCoach, pruefeStart, bereiteStartVor, pruefeAntreten, treteAn, startvorbereitung, werteStartAus, werteTurnierRundeAus, gestundeteGebuehr, nennungen, pruefeSelbstFuehren,
   pruefeFuehrung, setzeFuehrung, startzahlenSichtbar, festtagNennbar, offenerSelbstStart, offeneSelbstStarts, belegtNennung, einerJeGestuet,
   einerJeGestuetText, selbstGruppe, festtagErledigt, ligaRuf, rufDeckelText,
   RUF_JE_FESTTAG_TEXT, veranstaltungFuer, veranstaltungenFuer, klassenGrund, zuchtRuf, zuchtRufDeckel, zuchtRufText, letzteBegegnung, begegnungsSchluessel,

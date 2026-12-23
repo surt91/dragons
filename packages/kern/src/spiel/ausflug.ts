@@ -321,7 +321,28 @@ export function pruefeAusflugswahl(stand: Spielstand, wahl: number, ausfuehrung?
   if (!w.moeglich) return fehltText(w.fehlt);
   // „Allein“ heißt: ohne Minispiel; das geht bei jeder Wahl. Ein gespieltes Ergebnis nur bei einer Probe.
   if (ausfuehrung !== undefined && ausfuehrung !== 'allein' && !w.probe) return ABENTEUER_TEXTE.probeFehlt;
-  return null;
+  const begonnen = stand.zuwendung.ausflug?.probeBegonnen;
+  if (begonnen === undefined) return ausfuehrung === 'aufgegeben' ? ABENTEUER_TEXTE.probeNichtBegonnen : null;
+  // Eine begonnene Probe gilt: keine andere Wahl mehr, und allein versucht sie der Drache auch nicht
+  return wahl === begonnen && ausfuehrung !== undefined && ausfuehrung !== 'allein' ? null : ABENTEUER_TEXTE.probeBegonnen;
+}
+
+/** Prüft, ob die Probe dieser Wahl im Minispiel beginnen kann; Grund oder `null`. */
+export function pruefeProbenbeginn(stand: Spielstand, wahl: number): string | null {
+  const grund = pruefeAusflugswahl(stand, wahl);
+  if (grund) return grund;
+  return laufenderAusflug(stand)?.wahl.find((x) => x.index === wahl)?.probe ? null : ABENTEUER_TEXTE.probeFehlt;
+}
+
+/**
+ * Die Probe der Wahl beginnt im Minispiel. Ab jetzt zählt sie: `waehleImAusflug` beendet sie mit dem Ergebnis oder
+ * `'aufgegeben'` (misslungen). Beim Karte lesen läuft keine Zeit und es zeigt sich nichts vor dem Graben; diese Probe
+ * beginnt die App nicht.
+ */
+export function beginneProbe(stand: Spielstand, wahl: WahlIndex): Spielstand {
+  const grund = pruefeProbenbeginn(stand, wahl);
+  if (grund) throw new Spielfehler('probeNichtMoeglich', grund);
+  return { ...stand, zuwendung: { ...stand.zuwendung, ausflug: { ...stand.zuwendung.ausflug!, probeBegonnen: wahl } } };
 }
 
 export interface AusflugErgebnis extends TagErgebnis {
@@ -407,6 +428,7 @@ export function waehleImAusflug(
   const grund = pruefeAusflugswahl(stand, wahl, ausfuehrung);
   if (grund) throw new Spielfehler('ausflugswahlNichtMoeglich', grund);
   const a = stand.zuwendung.ausflug!;
+  const { probeBegonnen: _, ...ohneProbe } = a;
   const def = AUSFLUG_SZENEN.find((x) => x.id === a.szene)!;
   const ziel = AUSFLUGSZIELE[def.ziel];
   const index = wahl as WahlIndex;
@@ -527,7 +549,7 @@ export function waehleImAusflug(
     gestuet: { ...s.gestuet, geld: Math.round((s.gestuet.geld + gold) * 10) / 10 },
     zuwendung: {
       ...s.zuwendung,
-      ausflug: folge ? { ...a, szene: folge.id, folge: true } : null,
+      ausflug: folge ? { ...ohneProbe, szene: folge.id, folge: true } : null,
       ...(folge ? { szenen: [...s.zuwendung.szenen, folge.id].slice(-2 * AUSFLUG.erinnerung) } : {}),
     },
     ausfluege,

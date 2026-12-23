@@ -9,7 +9,8 @@
  *   2. `bereiteStartVor(stand, veranstaltungId, drachenId, { fuehrung })` – Nennung, Startgebühr, alles fürs Minispiel.
  *      Je Festtag führt der Züchter höchstens einen Start selbst, alle übrigen das Personal. Ausnahme Kampfliga
  *      (ADR 0033, vorläufig): Der Ligakampf belegt keine Nennung und darf zusätzlich selbst geführt werden.
- *   3. `werteStartAus(stand, startId, p)` – p aus dem Minispiel (0–1, nur der selbst geführte Start) oder `'coach'`
+ *   3. `treteAn(stand, startId)` – das Minispiel beginnt; ab jetzt zählt der Lauf (kein zweiter Versuch)
+ *   4. `werteStartAus(stand, startId, p)` – p aus dem Minispiel (0–1, nur der selbst geführte Start) oder `'coach'`
  * Nicht ausgewertete Starts löst am Wochenende das Personal auf (der beste Coach, mindestens der Stallbursche).
  */
 import { type Aussehen } from '../aussehen.ts';
@@ -18,7 +19,7 @@ import { type Phaenotyp } from '../genetik/phaenotyp.ts';
 import { BINDUNG, ERFAHRUNG, ZUWENDUNG } from './daten/drachenleben.ts';
 import { PERSONAL_ENTWICKLUNG } from './daten/wirtschaft.ts';
 import {
-  ASSISTENZ_P, DISZIPLIN, ERGEBNIS_ARCHIV, KAMPFLIGA, LIGAAUSGANG_NAMEN, LIGEN, MITTLERE_FUEHRUNG,
+  ANTRETEN_TEXTE, ASSISTENZ_P, AUFGEGEBEN_P, DISZIPLIN, ERGEBNIS_ARCHIV, KAMPFLIGA, LIGAAUSGANG_NAMEN, LIGEN, MITTLERE_FUEHRUNG,
   NENNUNGSLIMIT, type RivaleId, SELBST_GEFUEHRT_JE_FESTTAG, type Wettbewerbsmodus,
 } from './daten/wettbewerb.ts';
 import { type Zufall } from '../zufall.ts';
@@ -413,8 +414,30 @@ function gegnerSicht(stand: Spielstand, v: Veranstaltung, turnier?: TurnierStand
 export function pruefeFuehrung(stand: Spielstand, startId: string, fuehrung: Fuehrung): string | null {
   const start = stand.wettbewerb.offeneStarts.find((s) => s.id === startId);
   if (!start) return 'Dieser Start ist nicht mehr offen.';
+  if (start.angetreten) return ANTRETEN_TEXTE.schonAngetreten;
   if (fuehrung === 'selbst') return pruefeSelbstFuehren(stand, start.veranstaltungId, startId);
   return null;
+}
+
+/** Prüft, ob der Züchter zu einem offenen Start im Minispiel antreten kann; Grund oder `null`. */
+export function pruefeAntreten(stand: Spielstand, startId: string): string | null {
+  const start = stand.wettbewerb.offeneStarts.find((s) => s.id === startId);
+  if (!start) return 'Dieser Start ist nicht mehr offen.';
+  if (start.fuehrung !== 'selbst') return `${stand.drachen[start.drachenId]?.rufname ?? start.drachenId} wird vom Personal geführt.`;
+  return start.angetreten ? ANTRETEN_TEXTE.schonAngetreten : null;
+}
+
+/**
+ * Der Züchter tritt an: Das Minispiel beginnt. Ab jetzt zählt der Lauf; `werteStartAus` bzw. `werteTurnierRundeAus`
+ * beendet ihn mit dem Ergebnis oder `'aufgegeben'`. So lässt sich kein Lauf wiederholen, bis er passt.
+ */
+export function treteAn(stand: Spielstand, startId: string): Spielstand {
+  const grund = pruefeAntreten(stand, startId);
+  if (grund) throw new Spielfehler('antretenNichtMoeglich', grund);
+  return {
+    ...stand,
+    wettbewerb: { ...stand.wettbewerb, offeneStarts: stand.wettbewerb.offeneStarts.map((s) => (s.id === startId ? { ...s, angetreten: true } : s)) },
+  };
 }
 
 /** Stellt um, wer einen offenen Start führt (z. B. einen anderen Drachen selbst führen). */
@@ -500,10 +523,11 @@ export function feldVor(stand: Spielstand, v: Veranstaltung): Platzierung[] {
  * Werkzeuge), `'coach'` (das Personal führt) oder das Ergebnis des Minispiels in der Einheit der Disziplin (ADR 0021):
  * die Rennzeit in Sekunden bzw. die Punkte des Schießens; im Kampf die Kommandos der Gänge (der Kern spielt sie nach,
  * fehlende Gänge führt der Assistenzmodus zu Ende). `{ gefallen }` meldet nur eine Zielschieß-Probe „alle Ziele“
- * (ADR 0045, `waehleImAusflug`); ein Start lehnt es ab.
+ * (ADR 0045, `waehleImAusflug`); ein Start lehnt es ab. `'aufgegeben'`: Der Züchter hat den angetretenen Lauf
+ * abgebrochen; er zählt wie schwaches Spiel (`AUFGEGEBEN_P`) und stärkt die Bindung nicht.
  */
 export type Ausfuehrung =
-  | number | 'coach' | { readonly zeit: number } | { readonly punkte: number } | { readonly gefallen: number }
+  | number | 'coach' | 'aufgegeben' | { readonly zeit: number } | { readonly punkte: number } | { readonly gefallen: number }
   | { readonly zuege: readonly KampfZug[] };
 
 export type StartAusgang = {
@@ -516,6 +540,15 @@ export type StartAusgang = {
 export type TurnierRundenAusgang =
   | { readonly weiter: true; readonly stand: Spielstand; readonly turnier: TurnierStand }
   | ({ readonly weiter: false } & StartAusgang);
+
+/** Stärkt ein so geführter Start die Bindung? Nur, wenn der Züchter ihn selbst zu Ende geführt hat. */
+function staerktBindung(q: StartErgebnis['quelleP']): boolean {
+  switch (q) {
+    case 'spieler': case 'assistenz': return true;
+    case 'coach': case 'aufgegeben': return false;
+    default: return q satisfies never;
+  }
+}
 
 function loeseFuehrung(stand: Spielstand, startId: string, ausfuehrung: Ausfuehrung): {
   readonly stand: Spielstand;
@@ -541,7 +574,12 @@ function loeseFuehrung(stand: Spielstand, startId: string, ausfuehrung: Ausfuehr
   let pWert: number | null = null;
   let quelleP: StartErgebnis['quelleP'];
   let gefuehrtVon: Personal | null = null;
-  if (ausfuehrung === 'coach') {
+  if (ausfuehrung === 'aufgegeben') {
+    if (!start.angetreten) throw new Spielfehler('nichtAngetreten', ANTRETEN_TEXTE.nichtAngetreten);
+    pWert = AUFGEGEBEN_P;
+    quelleP = 'aufgegeben';
+  } else if (ausfuehrung === 'coach') {
+    if (start.angetreten) throw new Spielfehler('schonAngetreten', ANTRETEN_TEXTE.schonAngetreten);
     const coach = besterCoach(s, v.disziplin);
     if (!coach) throw new Spielfehler('keinCoach', 'Für diese Disziplin ist niemand angestellt.');
     pWert = coachP(coach.stufe, zufall);
@@ -596,7 +634,12 @@ export function werteTurnierRundeAus(
       ...s,
       wettbewerb: {
         ...s.wettbewerb,
-        offeneStarts: s.wettbewerb.offeneStarts.map((o) => (o.id === startId ? { ...o, turnier: fortschritt.stand } : o)),
+        // Die nächste Runde ist ein neuer Lauf
+        offeneStarts: s.wettbewerb.offeneStarts.map((o) => {
+          if (o.id !== startId) return o;
+          const { angetreten: _, ...rest } = o;
+          return { ...rest, turnier: fortschritt.stand };
+        }),
       },
     };
     return { weiter: true, stand: s, turnier: fortschritt.stand };
@@ -626,9 +669,12 @@ export function werteStartAus(stand: Spielstand, startId: string, ausfuehrung: A
   const offen = stand.wettbewerb.offeneStarts.find((s) => s.id === startId);
   if (offen && veranstaltung(offen.veranstaltungId).modus === 'turnier') {
     let s = stand;
+    let wie = ausfuehrung;
     while (true) {
-      const r = werteTurnierRundeAus(s, startId, ausfuehrung);
+      const r = werteTurnierRundeAus(s, startId, wie);
       s = r.stand;
+      // Aufgegeben ist nur die laufende Runde; kommt der Drache trotzdem weiter, führt das Personal die übrigen
+      if (wie === 'aufgegeben') wie = 'coach';
       if (!r.weiter) return { stand: s, ergebnis: r.ergebnis, bindungsmomente: r.bindungsmomente, neueRivalen: r.neueRivalen };
     }
   }
@@ -660,7 +706,8 @@ function schliesseStartAb(
 ): StartAusgang {
   let s = stand;
   const startId = start.id;
-  const einbehalten = start.gestundet ?? 0;
+  // Nur vom Preisgeld: Ohne Preisgeld verfällt die angeschriebene Gebühr, sonst riefe schon der Start den Gönner.
+  const einbehalten = Math.min(start.gestundet ?? 0, w.preisgeld);
 
   // Erfahrung, Bindung (nur selbst geführt), Lebensbuch, Titel.
   const vorher = d.erfahrung[v.disziplin];
@@ -686,7 +733,7 @@ function schliesseStartAb(
     const siege = bisher.filter((e) => ehrenplatz(e) === 1 && e.disziplin === v.disziplin).length + 1;
     x = mitChampiontitel(x, v.disziplin, siege, s.woche);
   }
-  if (quelleP !== 'coach') x = mitBindung(x, x.bindung + bindungsZuwachs(x, lebensphase(x, s.woche), BINDUNG.startSelbst), s.woche).drache;
+  if (staerktBindung(quelleP)) x = mitBindung(x, x.bindung + bindungsZuwachs(x, lebensphase(x, s.woche), BINDUNG.startSelbst), s.woche).drache;
   // Beim Start zeigt sich manchmal eine beteiligte, noch unbekannte Eigenheit (z. B. Lampenfieber).
   const ohneDiesen: Spielstand = { ...s, wettbewerb: { ...s.wettbewerb, offeneStarts: s.wettbewerb.offeneStarts.filter((o) => o.id !== startId) } };
   const beteiligt = new Set(korridorEinfluesse(ohneDiesen, d, v).map((e) => e.eigenheit).filter((e) => e !== undefined));

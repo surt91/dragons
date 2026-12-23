@@ -54,9 +54,10 @@ import { type Drache, type Rennklasse, type Spielstand, Spielfehler } from './ty
 
 // ---------------------------------------------------------------- Typen
 
-/** Wie eine Probe ausgeführt wurde: gespielt (Rennzeit, Punkte, Kampf-Züge, Grabungsstelle) oder abgewählt. */
+/** Wie eine Probe ausgeführt wurde: gespielt (Rennzeit, Punkte, Kampf-Züge, Grabungsstelle), abgewählt oder begonnen und aufgegeben. */
 export type ProbenAusfuehrung =
   | 'allein'
+  | 'aufgegeben'
   | { readonly zeit: number }
   | { readonly punkte: number }
   | { readonly gefallen: number }
@@ -106,6 +107,9 @@ export type KartenProbe = ProbeBasis & {
 
 export type ProbeAufgabe = DisziplinProbe | KartenProbe;
 
+/** Eine Probe, die ein Ergebnis hat. */
+type BeendeteProbe = Exclude<ProbenAusfuehrung, 'aufgegeben'>;
+
 /** Ergebnis einer Probe (im `AusflugErgebnis`): in einer Disziplin mit Ergebnis und Schwelle, beim Karte lesen mit der Stelle. */
 export type ProbenErgebnis = {
   readonly name: string;
@@ -123,6 +127,8 @@ export type ProbenErgebnis = {
     readonly eigenLp?: { readonly eigen: number; readonly max: number };
   }
   | { readonly art: 'karte'; readonly gegraben: Lage }
+  /** Begonnen und abgebrochen: misslungen, ohne Ergebnis. */
+  | { readonly art: 'aufgegeben' }
 );
 
 // ---------------------------------------------------------------- Laufender Ausflug
@@ -167,6 +173,7 @@ export function ausflugsProbe(stand: Spielstand, wahl: number): ProbeAufgabe | n
 export function werteProbeAus(stand: Spielstand, wahl: number, ausfuehrung: ProbenAusfuehrung): ProbenErgebnis {
   const aufgabe = ausflugsProbe(stand, wahl);
   if (!aufgabe) throw new Spielfehler('keineProbe', ABENTEUER_TEXTE.probeFehlt);
+  if (ausfuehrung === 'aufgegeben') return { art: 'aufgegeben', name: aufgabe.name, allein: false, gelungen: false };
   switch (aufgabe.art) {
     case 'disziplin': return werteDisziplinAus(aufgabe, ausfuehrung);
     case 'karte': return werteKarteAus(stand, aufgabe, ausfuehrung);
@@ -370,7 +377,7 @@ function disziplinProbe(stand: Spielstand, lage: ProbenLage, p: Extract<AusflugP
   }
 }
 
-function werteDisziplinAus(p: DisziplinProbe, ausfuehrung: ProbenAusfuehrung): ProbenErgebnis {
+function werteDisziplinAus(p: DisziplinProbe, ausfuehrung: BeendeteProbe): ProbenErgebnis {
   const allein = ausfuehrung === 'allein';
   if (typeof ausfuehrung === 'object' && 'grabung' in ausfuehrung) throw new Spielfehler('falscheProbe', ABENTEUER_TEXTE.keineKarte);
   let ergebnis: number;
@@ -409,7 +416,7 @@ function werteDisziplinAus(p: DisziplinProbe, ausfuehrung: ProbenAusfuehrung): P
 }
 
 /** Ergebnis einer Zielschieß-Probe: Punkte (Mass `ergebnis`) bzw. gefallene Ziele (Mass `ziele`); allein simuliert. */
-function zielProbenErgebnis(p: Extract<DisziplinProbe, { disziplin: 'zielschiessen' }>, ausfuehrung: ProbenAusfuehrung): number {
+function zielProbenErgebnis(p: Extract<DisziplinProbe, { disziplin: 'zielschiessen' }>, ausfuehrung: BeendeteProbe): number {
   const allein = ausfuehrung === 'allein';
   switch (p.mass) {
     case 'ergebnis':
@@ -482,7 +489,7 @@ function kartenProbe(stand: Spielstand, lage: ProbenLage): KartenProbe {
   };
 }
 
-function werteKarteAus(stand: Spielstand, p: KartenProbe, ausfuehrung: ProbenAusfuehrung): ProbenErgebnis {
+function werteKarteAus(stand: Spielstand, p: KartenProbe, ausfuehrung: BeendeteProbe): ProbenErgebnis {
   let lage: Lage;
   if (ausfuehrung === 'allein') {
     lage = grabeAllein(p.karte, aufgabenSeed(stand.zufall.seed, `karte-allein:${p.schatzsuche}:${p.versuch}`));

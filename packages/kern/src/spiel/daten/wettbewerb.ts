@@ -491,6 +491,15 @@ export const AUSSICHT_STUFEN: readonly { readonly p: number; readonly name: stri
   { p: 0.8, name: 'geübt' },
 ];
 
+/** Absagen rund ums Antreten im Minispiel. */
+export const ANTRETEN_TEXTE = {
+  schonAngetreten: 'Zu diesem Start bist du schon angetreten.',
+  nichtAngetreten: 'Zu diesem Start bist du noch nicht angetreten.',
+} as const;
+
+/** Führungsgüte eines aufgegebenen Laufs: wie schwaches Spiel in der Startaussicht (`AUSSICHT_STUFEN`). */
+export const AUFGEGEBEN_P = AUSSICHT_STUFEN[0]!.p;
+
 /** Eine Liga; je Disziplin der Name ihrer Veranstaltung („Dorfschau“, „Königliches Rennen“). */
 export interface LigaDef extends Readonly<Record<Disziplin, string>> {
   readonly name: string;

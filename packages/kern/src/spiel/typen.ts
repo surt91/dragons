@@ -13,6 +13,7 @@ import type { FundstueckId } from './daten/trophaeenzimmer.ts';
 import type { BeinameId, GegenstandId, GeruechtId } from './daten/abenteuer.ts';
 import type { GlueckId } from './daten/gluecksbringer.ts';
 import type { BrutModus } from './daten/aufzucht.ts';
+import type { WahlIndex } from './daten/ausfluege.ts';
 import type { HortstueckId } from './daten/hortstuecke.ts';
 import type { ErbkrankheitId } from '../daten/erbkrankheiten.ts';
 import type { AllelId, Genom, Geschlecht, LocusId } from '../genetik/typen.ts';
@@ -617,6 +618,12 @@ export interface Start {
   readonly festtag: string;
   /** Zwischenstand eines gestaffelt ausgetragenen Kampfturniers (ADR 0034). */
   readonly turnier?: TurnierStand;
+  /**
+   * Der Züchter ist im Minispiel angetreten (`treteAn`), das Ergebnis steht noch aus. Ein angetretener Lauf lässt sich
+   * nicht wiederholen und nicht mehr ans Personal geben: Wer ihn abbricht (auch durch Neuladen), hat aufgegeben. Im
+   * Kampfturnier je Runde.
+   */
+  readonly angetreten?: true;
 }
 
 export type Platzierung = GestuetVerweis & {
@@ -655,7 +662,7 @@ export interface StartErgebnis {
    * Drachen (ADR 0021); beim Personal aus dem Skill.
    */
   readonly p: number;
-  readonly quelleP: 'spieler' | 'assistenz' | 'coach';
+  readonly quelleP: 'spieler' | 'assistenz' | 'coach' | 'aufgegeben';
   /** In der Einheit der Disziplin (`WERTUNG`, ADR 0021). */
   readonly ergebnis: number;
   /** Basiswert und Korridor des Starts (nur Schau, für die Aufschlüsselung). */
@@ -696,7 +703,7 @@ export interface StartErgebnis {
   readonly erfahrung: number;
   /** Neue Erfahrungsstufe (Index in `ERFAHRUNGS_STUFEN`), nur wenn dieser Start sie gebracht hat (ADR 0040). */
   readonly neueStufe?: number;
-  /** Vom Preisgeld einbehaltene, angeschriebene Startgebühr (ohne Preisgeld als Schuld abgebucht). */
+  /** Vom Preisgeld einbehaltene, angeschriebene Startgebühr (höchstens das Preisgeld; ohne Preisgeld verfällt sie). */
   readonly einbehalten?: number;
   /** Nur im Kampf: Der Drache hat sich eine Blessur geholt und ist bis zu dieser Woche (absolut) geschont. */
   readonly blessurBis?: number;
@@ -779,6 +786,11 @@ export interface LaufenderAusflug {
    * Fehlt das Feld (Erststation eines Ausflugs), zählt die volle Bindung des Ausflugs.
    */
   readonly folge?: true;
+  /**
+   * Die Probe dieser Wahl ist im Minispiel begonnen (`beginneProbe`), das Ergebnis steht noch aus: Es bleibt bei dieser
+   * Wahl, und wer abbricht, hat aufgegeben.
+   */
+  readonly probeBegonnen?: WahlIndex;
 }
 
 /**

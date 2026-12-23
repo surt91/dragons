@@ -392,7 +392,7 @@ export function ranglistenZeilen(e: Pick<StartErgebnis, 'rangliste' | 'teilnehme
 export interface ErgebnisWorte {
   /** „stark“, „ebenbürtig“, „unterlegen“; `null` ohne Feld (Kampf). */
   readonly drache: string | null;
-  /** „hervorragend“, „gut“, „ordentlich“, „schwach“; `null` im Assistenzmodus. */
+  /** „hervorragend“, „gut“, „ordentlich“, „schwach“; `null` im Assistenzmodus und nach dem Aufgeben. */
   readonly fuehrung: string | null;
   /** Ein Satz, z. B. „Drache stark im Feld, Führung gut.“ */
   readonly text: string;
@@ -401,10 +401,10 @@ export interface ErgebnisWorte {
 export function ergebnisWorte(e: Pick<StartErgebnis, 'p' | 'quelleP' | 'platzMittel' | 'teilnehmer'>): ErgebnisWorte {
   const drache = e.platzMittel === undefined ? null
     : DRACHE_IM_FELD.find((x) => e.platzMittel! / Math.max(1, e.teilnehmer) <= x.bisAnteil)?.wort ?? null;
-  const fuehrung = e.quelleP === 'assistenz' ? null : FUEHRUNG_WORTE.find((x) => e.p >= x.ab)?.wort ?? null;
+  const fuehrung = e.quelleP === 'assistenz' || e.quelleP === 'aufgegeben' ? null : FUEHRUNG_WORTE.find((x) => e.p >= x.ab)?.wort ?? null;
   const teile = [
     ...(drache ? [`Drache ${drache} im Feld`] : []),
-    fuehrung ? `Führung ${fuehrung}` : 'Assistenzmodus',
+    fuehrung ? `Führung ${fuehrung}` : e.quelleP === 'aufgegeben' ? 'Lauf aufgegeben' : 'Assistenzmodus',
   ];
   return { drache, fuehrung, text: `${teile.join(', ')}.` };
 }

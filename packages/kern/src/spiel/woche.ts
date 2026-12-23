@@ -206,9 +206,10 @@ export function beendeWoche(stand: Spielstand): { stand: Spielstand; bericht: Wo
   let s = stand;
   const erschlossenVorher = anzahlErschlossen(s);
 
-  // 1. Nicht ausgewertete Starts dieser Woche führt das Personal (auch ein nicht gespielter selbst geführter Start).
+  // 1. Nicht ausgewertete Starts dieser Woche führt das Personal (auch ein nicht gespielter selbst geführter Start);
+  //    ein angetretener, nicht beendeter Lauf gilt als aufgegeben.
   for (const start of s.wettbewerb.offeneStarts.filter((x) => x.woche <= s.woche)) {
-    const r = werteStartAus(s, start.id, 'coach');
+    const r = werteStartAus(s, start.id, start.angetreten ? 'aufgegeben' : 'coach');
     s = r.stand;
     ereignisse.push({
       art: 'wettbewerb',

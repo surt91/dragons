@@ -57,7 +57,7 @@ import {
   verkaufeDrache, vermittleDrache, verpaareDrachen, verpaarungsvorschau, waehleImAusflug, waehleTraining, pruefeTrainingswahl, weisePlanZu, weiter, werteStartAus,
   zuchtbuch, zuchtnotizbuch, haltInfo, neuesSpiel, type NeuesSpielOptionen, type WeiterErgebnis, type SpielArt, erzeugeGruender, rassestandard,
   AUSFLUG_SZENEN, type AusflugSzene, type GeruechtId, type WahlIndex, wahlAn, abenteuerbuch, abenteuerbuchSeite, alsLeistung, ausflugsProbe, ergebnisBeiP, gegenstandsAngebot, geheGeruechtNach, geruechtSpuren, kaufeGegenstand,
-  type ProbenAusfuehrung, type ProbenEinschaetzung, zieleBeiFuehrung, werkbank, pruefeFertigen, fertige, expeditionen, expeditionsPlanung, brecheAuf,
+  type ProbenAusfuehrung, type ProbenErgebnis, type ProbenEinschaetzung, zieleBeiFuehrung, werkbank, pruefeFertigen, fertige, expeditionen, expeditionsPlanung, brecheAuf,
   schonungsGrund, wertetAlsLiga, type Ligaausgang,
 } from '../src/index.ts';
 
@@ -120,7 +120,7 @@ export interface Handlung {
   readonly start?: StartProtokoll;
   readonly tag?: 'technik' | 'ausflug';
   /** Ausflug: Ausgang einer Probe und ob ein Schatz gehoben wurde. */
-  readonly probe?: { readonly art: 'disziplin' | 'karte'; readonly gelungen: boolean };
+  readonly probe?: { readonly art: ProbenErgebnis['art']; readonly gelungen: boolean };
   readonly schatz?: boolean;
   readonly entscheidung?: 'behalten' | 'vermittelt' | 'verkauft';
   /** Verpaarung: Partner (eigen, Rückdeckung, Deckrüde) und Zahl der Eier. */

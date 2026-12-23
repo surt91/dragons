@@ -967,16 +967,14 @@ describe('Leere Truhe: angeschriebenes Nenngeld (Dorfliga)', () => {
     expect(sieg.stand.post.at(-1)!.folgen).toContain('Davon 15 Gold für die angeschriebene Startgebühr');
   });
 
-  it('ohne Preisgeld bleibt die Gebühr als Schuld, die am Wochenende der Gönner übernimmt', () => {
+  it('ohne Preisgeld verfällt die angeschriebene Gebühr: Der Start macht keine Schulden', () => {
     const { s, ids, v } = rennstall(3);
     const t = starkUndSchwach({ ...s, gestuet: { ...s.gestuet, geld: 0 } }, ids);
     const a = bereiteStartVor(t, v.id, ids[1]!);
     const r = werteStartAus(a.stand, a.vorbereitung.start.id, 1);
     expect(r.ergebnis.preisgeld).toBe(0);
-    expect(r.stand.gestuet.geld).toBe(-v.startgebuehr);
-    const w = beendeWoche(r.stand);
-    expect(w.stand.gestuet.geld).toBe(0);
-    expect(w.bericht.ereignisse.some((e) => e.art === 'insolvenz')).toBe(true);
+    expect(r.ergebnis.einbehalten).toBeUndefined();
+    expect(r.stand.gestuet.geld).toBe(0);
   });
 
   it('mit genug Geld wird normal bezahlt; höhere Ligen schreiben nicht an', () => {

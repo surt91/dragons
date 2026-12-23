@@ -89,7 +89,7 @@ Entschieden in [ADR 0014](../entscheidungen/0014-ein-selbst-gefuehrter-start-je-
 
 | Start | Ablauf |
 |---|---|
-| **selbst geführt** (höchstens einer je Festtag; dazu der Ligakampf, [ADR 0033](../entscheidungen/0033-kampfliga.md), vorläufig) | Der Spieler spielt das Minispiel oder nutzt den Assistenzmodus. Nur so ein Start stärkt die Bindung. |
+| **selbst geführt** (höchstens einer je Festtag; dazu der Ligakampf, [ADR 0033](../entscheidungen/0033-kampfliga.md), vorläufig) | Der Spieler spielt das Minispiel oder nutzt den Assistenzmodus. Nur so ein Start stärkt die Bindung. Ein begonnener Lauf zählt; wer abbricht, hat aufgegeben ([ADR 0046](../entscheidungen/0046-kein-zweiter-versuch.md)). |
 | **alle weiteren gemeldeten Drachen** | Das Personal führt sie: der Coach der Disziplin, sonst der Stallbursche (automatische Auflösung). |
 
 - „Wen führe ich heute selbst?“ ist bei jedem Festtag eine kleine Entscheidung über Bindung und Ertrag.
@@ -270,7 +270,7 @@ Entschieden in [ADR 0013](../entscheidungen/0013-zeit-im-fluss-saisonkalender-un
 
 - **Preisgeld wächst mit der Liga** ([ADR 0011](../entscheidungen/0011-zucht-mit-ertrag.md)), damit Zuchtfortschritt die Wirtschaft trägt. Die Startwerte für Platz 1–3 stehen im Code (`LIGEN.<liga>.preisgeld` in `packages/kern/src/spiel/daten/wettbewerb.ts`); die Meisterschaft zahlt das Anderthalbfache (`MEISTERSCHAFT.preisgeldFaktor`).
 
-- **Startgebühren**: In der Dorfliga wird die Startgebühr bei leerer Truhe angeschrieben und vom Preisgeld einbehalten; ohne Preisgeld bleibt sie als Schuld ([weiche Insolvenz](wirtschaft-und-progression.md#kapazität-und-geldsenken)).
+- **Startgebühren**: In der Dorfliga wird die Startgebühr bei leerer Truhe angeschrieben und vom Preisgeld einbehalten; ohne Preisgeld verfällt sie.
 - **Titel** werden im Stammbaum vermerkt („Ch. Glutherz vom Aschenhorst“) und steigern den Wert der Nachkommen. Sichtbar werden sie als Pokal im Kontor und als Rosette an der Boxtür ([Raumansichten](../oberflaeche/raumansichten.md)).
 
 ### Altersklassen und Rivalen

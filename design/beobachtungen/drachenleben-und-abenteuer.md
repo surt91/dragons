@@ -20,7 +20,6 @@ Bindung, Techniken, Halter, Lebenslauf und Abschied, Ausflüge und die Vorbereit
 
 | Punkt | Quelle | Status | Idee |
 |---|---|---|---|
-| **Verkauf während eines laufenden Ausflugs** beendet ihn stumm | [Spiel-Review 2026-12-23](../reviews/2026-12-23-spiel-review.md) F8 | offen | Verkauf bis zum Ende des Ausflugs sperren |
 | Schritte einer Schatzsuche kommen am Ziel vor allen anderen Szenen, auch gleich wieder nach einem Rückzieher | Kern Teil 2 | beobachten | wenn es im Spieltest stört: Vorrang nur, wenn der Schritt nicht beim letzten Besuch dieses Ziels kam |
 | Vorführstände `abenteuer` und `proben` tragen ihre Gerüchte als nachgetragene Daten (sonst kämen sie nur zufällig aus Ausflugsszenen); alles andere ist über Ausflüge und Käufe gespielt. `?ausflug=D1:ruinen` beginnt für Aufnahmen beim Laden einen Ausflug | App Teil 2 2026-11-16 | gewollt | – |
 | Wer geht: Vom Auftraggeber am 2026-11-17 entschieden, ein Drache geht mit auf Expedition („Vermutlich ist es besser wenn ein Drache mit auf expedition geht“), die Kundschafterin Merle bleibt als Begleitung; der frühere Entwurf mit Expeditionsleiter ist damit abgelöst | Auftraggeber 2026-11-17 ([ADR 0025](../entscheidungen/0025-werkbank-und-expeditionen.md)) | gewollt | im Spieltest bestätigen, ob es sich besser anfühlt („vermutlich“) |

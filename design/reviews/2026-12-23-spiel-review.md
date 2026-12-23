@@ -1,5 +1,7 @@
 # Spiel-Review 2026-12-23
 
+> Nachtrag: F1–F11 sind am selben Tag behoben (F11 als Hinweis, Telefon nach 1.0). Lösungen im [Archiv der Beobachtungen](../beobachtungen/archiv/2026-12.md), Vorschläge im [Ideen-Pool](../ideen-pool.md#aus-dem-spiel-review-2026-12-23).
+
 Durchsicht des ganzen Spiels auf Fehler, Lücken und Ideen, im Auftrag des Auftraggebers. Geprüft von Claude Opus 5.6 auf Stand `606a273a`. Am Spielcode wurde nichts geändert.
 
 **Kennzeichnung:** *nachgestellt* = mit einem Skript oder im Browser ausgelöst; *gelesen* = nur aus dem Code geschlossen.

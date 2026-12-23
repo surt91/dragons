@@ -2,7 +2,7 @@
 
 - Status: angenommen; für Rennen und Zielschießen ersetzt durch [ADR 0021](0021-anschauliche-wertung.md) (dort gilt das Ergebnis des Minispiels direkt), für die Schau weiter gültig
 - Datum: 2026-11-06
-- Geändert durch: [ADR 0021](0021-anschauliche-wertung.md) – was dort entschieden ist, gilt vor diesem ADR
+- Geändert durch: [ADR 0021](0021-anschauliche-wertung.md), [ADR 0046](0046-kein-zweiter-versuch.md) – was dort entschieden ist, gilt vor diesem ADR
 
 ## Kontext
 

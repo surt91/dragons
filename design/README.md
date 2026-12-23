@@ -40,7 +40,7 @@ Einstiegspunkt für alle Konzept- und Designdokumente.
 | | [balancing.md](balancing.md) | Befunde aus Spieldurchläufen | laufend |
 | | [titelideen.md](titelideen.md) | Titelvorschläge mit Kollisionsprüfung | zur Entscheidung |
 | Entscheidungen | [entscheidungen/](entscheidungen/README.md) | Verbindliche Designentscheidungen (ADRs) | laufend |
-| Reviews | [Spiel-Review 2026-12-23](reviews/2026-12-23-spiel-review.md) | Fehler, Balance, Lücken und Vorschläge vor 1.0 | Befunde in den Beobachtungen, Entscheidungen offen |
+| Reviews | [Spiel-Review 2026-12-23](reviews/2026-12-23-spiel-review.md) | Fehler, Balance, Lücken und Vorschläge vor 1.0 | Befunde F1–F11 behoben, Vorschläge im Ideen-Pool |
 | | [Konzept-Review 2026-11-06](reviews/2026-11-06-konzept-review.md) | Externes Review mit Bewertung und Einarbeitung | eingearbeitet |
 | | [Code-Review 2026-11-14](reviews/2026-11-14-code-review.md) | Wartbarkeit von Kern, App, Darstellung, Werkzeugen und Repo; Umbauplan nach Anlass | sechs Sofortpunkte umgesetzt, Rest in der Roadmap |
 | | [Architektur-Review 2026-11-22](reviews/2026-11-22-architektur-review.md) | Erweiterbarkeit und Wartbarkeit für Phase 5 / 1.0 (Typ-Vollständigkeit, Vorladen, Pipeline, Persistenz, Modularität) | Befunde aufgenommen, Behebung in Arbeit |

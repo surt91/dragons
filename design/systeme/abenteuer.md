@@ -88,6 +88,8 @@ Regeln und Daten stehen im Kern ([ADR 0024](../entscheidungen/0024-schatzsuchen-
 
 ### Proben
 
+Eine begonnene Probe zählt: Wer abbricht, dem ist sie misslungen; „Karte lesen“ ist ausgenommen ([ADR 0046](../entscheidungen/0046-kein-zweiter-versuch.md)).
+
 Eine Wahl kann eine Probe verlangen: eine kurze Fassung eines vorhandenen Minispiels mit Kulisse (`PROBEN_KULISSEN`) und einer Schwierigkeit, oder „Karte lesen“ an der Grabungsstelle.
 
 - **Schwelle:** das Ergebnis eines Bezugsdrachen, dessen Werte alle gleich der Schwierigkeit sind, bei einem sauberen Lauf auf derselben Aufgabe (Renn-Proben und Zielschießen nach Punkten mit einem Zuschlag je Aufgabe auf die Führungsgüte, `schwellenZuschlag`). Die Probe gelingt, wenn das eigene Ergebnis mindestens so gut ist. So entscheiden die Werte mit, und gute Führung gleicht einen schwächeren Drachen aus.

@@ -6,6 +6,8 @@ import { type Spielstand, Spielfehler, deserialisiere, kalender, serialisiere } 
 import { leseSpielstandPaket } from './spielstand-paket.ts';
 
 export const SPEICHER_SCHLUESSEL = 'drachengestuet.spielstand.v1';
+/** Rohtext eines Stands, der sich nicht laden ließ; das Menü bietet ihn als Datei an. */
+export const BESCHAEDIGT_SCHLUESSEL = 'drachengestuet.spielstand.beschaedigt';
 /** Angenommene Obergrenze des Browserspeichers (5 MB). */
 export const SPEICHER_GRENZE = 5 * 1024 * 1024;
 /** Ab diesem Füllgrad (70 %) warnt die App, den Spielstand zusätzlich als Datei zu sichern. */

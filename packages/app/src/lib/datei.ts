@@ -10,6 +10,18 @@ import { dateiname, fehlerText } from './speicher.ts';
 import { spiel } from './spiel.svelte.ts';
 import { type GelesenesPaket, erzeugeSpielstandPaket, leseSpielstandPaket } from './spielstand-paket.ts';
 
+/** Bietet einen Text als JSON-Datei zum Herunterladen an. */
+export function ladeHerunter(name: string, text: string): void {
+  const url = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = name;
+  document.body.append(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
 /** Lädt den aktuellen Spielstand samt Atelier-Porträts und Raum-Dekorationen als Vollpaket-Datei herunter. */
 export async function speichereAlsDatei(): Promise<boolean> {
   try {
@@ -17,14 +29,7 @@ export async function speichereAlsDatei(): Promise<boolean> {
     const dekos = await ladeAlleDekos();
     const text = await erzeugeSpielstandPaket(spiel.stand, { portraets, dekos });
     const name = dateiname(spiel.stand);
-    const url = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = name;
-    document.body.append(a);
-    a.click();
-    a.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    ladeHerunter(name, text);
     const mitAtelier = Object.keys(portraets).length > 0 || dekos.length > 0;
     spiel.melde(
       mitAtelier ? `Spielstand samt Atelier-Bildern als „${name}“ gespeichert.` : `Spielstand als „${name}“ gespeichert.`,
@@ -37,11 +42,20 @@ export async function speichereAlsDatei(): Promise<boolean> {
   }
 }
 
+/** Wie `pruefeImportDatei` für einen Text, der schon vorliegt (automatische Sicherung). */
+export function pruefeImportText(text: string, name: string): { paket: GelesenesPaket; dateiname: string } | null {
+  try {
+    return { paket: leseSpielstandPaket(text), dateiname: name };
+  } catch (e) {
+    spiel.melde(`Laden fehlgeschlagen: ${fehlerText(e)}`, 'fehler');
+    return null;
+  }
+}
+
 /** Liest und prüft eine gewählte Datei ohne den laufenden Stand zu verändern; bei Fehler erscheint eine Meldung. */
 export async function pruefeImportDatei(datei: File): Promise<{ paket: GelesenesPaket; dateiname: string } | null> {
   try {
-    const paket = leseSpielstandPaket(await datei.text());
-    return { paket, dateiname: datei.name };
+    return pruefeImportText(await datei.text(), datei.name);
   } catch (e) {
     spiel.melde(`Laden fehlgeschlagen: ${fehlerText(e)}`, 'fehler');
     return null;

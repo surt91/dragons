@@ -105,6 +105,7 @@ export const KATALOG = {
   festtag: e('festtage', 'Festtag', 'Achtmal im Jahr gibt es Schau, Rennen und Zielschießen, an sieben davon auch einen Spieltag der Kampfliga. Du meldest bis zu drei Drachen an, jeden für einen Start. Der Ligakampf kommt dazu.', ['selbstFuehren', 'liga', 'kampfliga']),
   anmelden: e('festtage', 'Anmelden', 'Du meldest einen Drachen für einen Start an. Die Startgebühr zahlst du dabei.'),
   selbstFuehren: e('festtage', 'Selbst führen', 'Einen Start je Festtag führst du selbst im Minispiel, den Ligakampf darfst du zusätzlich selbst kämpfen. Nur so stärkst du die Bindung. Die anderen Starts führt dein Personal.', ['assistenzmodus']),
+  abgebrochen: e('festtage', 'Abgebrochener Lauf', 'Ein begonnenes Minispiel zählt und lässt sich nicht wiederholen. Gibst du auf oder schließt das Spiel, gilt am Festtag ein schwacher Lauf ohne Bindung, bei einer Probe ist sie misslungen. Pause geht jederzeit.', ['selbstFuehren']),
   schau: e('festtage', 'Schau', 'Alle Arten und Mischlinge treten gemeinsam an. Reinrassige werden an ihrem Artstandard gemessen, Mischlinge am passendsten Standard.', ['standard']),
   rennen: e('festtage', 'Rennen', 'Ein Wettlauf über eine Strecke, in der Luft oder am Boden. Je nach Strecke zählen andere Werte. Zur Rennmeisterschaft im Sommer startet das ganze Feld zugleich ohne Schrittmacher.', ['rennklasse', 'meisterschaft']),
   rennklasse: e('festtage', 'Rennklasse', 'Wer fliegt, startet im Flugrennen, alle anderen im Bodenrennen. Vierbeiner dürfen in beide. Das entscheidet das Aussehen des Drachen, nicht seine Art.', ['bodenrennen']),
@@ -136,10 +137,10 @@ export const KATALOG = {
   richterpunkte: e('festtage', 'Richterpunkte', 'Die Erscheinung deines Drachen steht vor der Vorführung fest. Nach jeder Runde gibt der Richter Punkte dazu. Die meisten Punkte gewinnen.', ['korridor', 'schau']),
   ausschlag: e('festtage', 'Was den Ausschlag gab', 'Wie stark dein Drache im Feld stand und wie gut der Start geführt war. Beides zusammen ergibt den Platz.', ['fuehrungsguete']),
   liga: e('festtage', 'Liga', 'Dorf, Regional und Königlich. Höhere Ligen brauchen mehr Ruf und stärkere Drachen.', ['ruf']),
-  ruf: e('festtage', 'Ruf', 'Dein Ansehen als Züchter. Mehr Ruf öffnet höhere Ligen und bringt bessere Preise.', ['rufGrenze', 'rufFesttag', 'rufZucht']),
+  ruf: e('festtage', 'Ruf', 'Dein Ansehen als Züchter, höchstens 100. Mehr Ruf öffnet höhere Ligen und bringt bessere Preise.', ['rufGrenze', 'rufFesttag', 'rufZucht']),
   rufFesttag: e('festtage', 'Ruf am Festtag', 'Ruf gibt es je Festtag nur einmal, für deinen besten Platz.', ['ruf']),
   rufGrenze: e('festtage', 'Ruf-Grenze', 'Die Dorfliga bringt Ruf bis 25, die Regionalliga bis 60. Die Regionalliga öffnet ab Ruf 25, die Königliche Liga ab 60.', ['liga']),
-  startgebuehr: e('festtage', 'Startgebühr', 'Jeder Start kostet eine Gebühr. In der Dorfliga darfst du auch ohne Geld starten: Die Gebühr wird angeschrieben und geht vom Preisgeld ab.'),
+  startgebuehr: e('festtage', 'Startgebühr', 'Jeder Start kostet eine Gebühr. In der Dorfliga darfst du auch ohne Geld starten: Die Gebühr wird angeschrieben und geht vom Preisgeld ab. Ohne Preisgeld verfällt sie.'),
   meisterschaft: e('festtage', 'Meisterschaft', 'In jeder Jahreszeit hat ein Festtag die Meisterschaft einer Disziplin: Schau im Frühling, Rennen im Sommer, Zielschießen im Herbst, Kampf im Winter. Sie zahlt mehr Preisgeld, der Sieger ist ein Jahr lang Meister.'),
   jahreswertung: e('festtage', 'Jahreswertung', 'Die Plätze 1 bis 4 bringen den Gestüten Punkte, im Kampf zählt die Tabelle der Kampfliga. Am Jahresende ehrt der Verband die drei Besten jeder Wertung mit Preisgeld und Ruf.', ['gastgestuet', 'kampfliga']),
   fuehrungsguete: e('festtage', 'Führungsgüte', 'Wie gut ein Start geführt war, von 0 bis 1. Gemessen wird an zwei Läufen mit demselben Drachen: sauber ohne Taktik und bestmöglich.', ['ausschlag']),
@@ -203,7 +204,7 @@ export const KATALOG = {
   vermitteln: e('zucht', 'Vermitteln', 'Das Tier zieht zu einem Halter im Dorf, der dir Briefe darüber schreibt. Er zahlt etwas weniger als der Händler. Dafür bringt dir das Ruf.', ['halter']),
   farbschlag: e('zucht', 'Farbschlag', 'Eine eigene, anerkannte Farbvariante deiner Zucht. Du brauchst drei reinerbige Tiere aus eigener Zucht in zwei Generationen, jedes mit Inzucht unter 25 Prozent.', ['farbschlagPruefung', 'reinerbig', 'zuchtbuch']),
   farbschlagPruefung: e('zucht', 'Prüfung des Farbschlags', 'Der Verband prüft am echten Erbgut, nicht nur an deinem Wissen. Die Prüfgebühr fällt auch bei Ablehnung an.', ['farbschlag']),
-  rufZucht: e('zucht', 'Ruf aus der Zucht', 'Halterbriefe, Vermittlungen und Farbschläge bringen Ruf. Er reicht nur bis zur Ruf-Grenze der höchsten Liga, in der du auf dem Podest standest, höchstens bis 60.', ['rufGrenze']),
+  rufZucht: e('zucht', 'Ruf aus der Zucht', 'Halterbriefe, Vermittlungen, Farbschläge, Lieferaufträge und Deckdienste bringen Ruf. Er reicht nur bis zur Ruf-Grenze der höchsten Liga, in der du auf dem Podest standest, höchstens bis 60.', ['rufGrenze']),
   verbandshaus: e('zucht', 'Verband', 'Der Verband der Drachenzüchter führt Standard, Deckkatalog und Zuchtbuch und erkennt Farbschläge an.'),
 
   // ------------------------------------------------------------ Eier und Brut
@@ -258,7 +259,7 @@ export const KATALOG = {
   training: e('drachen', 'Training', 'Dein Personal trainiert einen Drachen jede Woche in der Disziplin, die du am Trainingsplatz wählst. Dafür muss ihre Anlage stehen. Coach und Ausbau machen es schneller, vor großer Erschöpfung ruht er eine Woche.', ['futterplan', 'coach', 'anlage', 'erschoepfung']),
   coach: e('gestuet', 'Coach', 'Führt Starts für dich und trainiert deine Drachen. Durch Starts, Lehraufträge und Fortbildung steigt sein Können bis zu seiner Grenze.'),
   fortbildung: e('gestuet', 'Fortbildung', 'Schickt eine angestellte Person gegen Gold zur Fortbildung. Sie fehlt einige Wochen und kehrt eine Stufe besser zurück.', ['coach', 'wissenschaftler']),
-  verkaufen: e('gestuet', 'Verkaufen', 'Die Händlerin zahlt den vollen Preis und zieht mit dem Tier weiter. Du hörst nichts mehr von ihm.'),
+  verkaufen: e('gestuet', 'Verkaufen', 'Die Händlerin zahlt den vollen Preis, kurz nach dem Kauf aber höchstens deinen Kaufpreis. Schwache Tiere kosten dich Ruf, sehr gute bringen welchen. Vom Tier hörst du nichts mehr.', ['ruf']),
 
   // ------------------------------------------------------------ Gründung (ADR 0031)
   gruendungsurkunde: e('gruendung', 'Gründungsurkunde', 'Mit ihr trägt der Verband dein Gestüt ein. Sie nennt Namen, Wappen, Kennzeichen und wie du begonnen hast. Später hängt sie im Trophäenzimmer.', ['zwingername', 'kennzeichen', 'wappen']),
@@ -284,6 +285,7 @@ export const KATALOG = {
   hotspots: e('bedienung', 'Hotspots', 'Alles, was du im Raum anklicken kannst. Taste H hebt alle hervor.'),
   handbuch: e('bedienung', 'Handbuch', 'Alle Erklärungen nach Themen. Du findest es im Regal im Kontor, im Menü und mit Taste B.'),
   drachenbilder: e('bedienung', 'Drachenbilder', 'Drachen und Eier malt dein Browser mit der Grafikkarte. Ist sie gerade nicht erreichbar, fehlen nur die Bilder; das Spiel läuft weiter. „Erneut versuchen“ malt sie neu.'),
+  automatischeSicherung: e('bedienung', 'Automatische Sicherung', 'Zu jedem Jahresbeginn und bevor ein anderer Stand deinen ersetzt, legt das Spiel eine Sicherung in diesem Browser ab. Die letzten fünf je Anlass bleiben. Atelier-Bilder sind nur in der Datei enthalten.', ['spielstandSicherung']),
   spielstandSicherung: e('bedienung', 'Spielstand sichern', '„Als Datei speichern“ legt dein Gestüt samt Wappen, gemalten Drachen-Porträts und Raum-Umdekorationen in einer Datei ab. Beim Laden siehst du zuerst eine Vorschau und kannst deinen laufenden Stand vorher sichern.'),
 } as const satisfies Record<string, Eintrag>;
 

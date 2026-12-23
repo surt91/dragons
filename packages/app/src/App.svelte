@@ -21,6 +21,7 @@
   import Leiste from './buehne/Leiste.svelte';
   import FensterSchicht from './fenster/FensterSchicht.svelte';
   import Meldungen from './lib/komponenten/Meldungen.svelte';
+  import TabHinweis from './lib/komponenten/TabHinweis.svelte';
   import TutorialLeiste from './lib/komponenten/TutorialLeiste.svelte';
   import { sichtbareNavigation, szeneFuer, zurueckAus } from './raeume/index.ts';
   import type { Variante } from './raeume/typen.ts';
@@ -61,6 +62,9 @@
   let flaecheH = $state(0);
   const passung = $derived(buehnePassen(flaecheB, flaecheH, weltBreite(szene?.breite ?? 1600, szene?.variante.seitenreserve)));
 
+  /** Darunter fehlt Platz: Fenster und Minispiele müssen gescrollt werden (geprüft passend ab 1280 × 720). */
+  const KLEINES_FENSTER = { breite: 1100, hoehe: 600 } as const;
+
   // Beim Start: Fenster aus der Adresse, sonst der Einstieg beim ersten Spiel
   let gestartet = false;
   $effect(() => {
@@ -76,6 +80,9 @@
       else if (spiel.gruendungAnbieten && !spiel.demo) oberflaeche.oeffne({ art: 'gruenden' });
       else if (spiel.einstieg && !spiel.demo) oberflaeche.oeffne({ art: 'einstieg' });
       if ('hotspots' in abfrage) oberflaeche.hotspotsZeigen = true;
+      if (!spiel.demo && (innerWidth < KLEINES_FENSTER.breite || innerHeight < KLEINES_FENSTER.hoehe)) {
+        spiel.melde('Dieses Fenster ist recht klein. Am besten spielt es sich ab etwa 1280 × 720.');
+      }
     });
   });
 
@@ -113,7 +120,7 @@
 
   function taste(e: KeyboardEvent): void {
     // Was ein Minispiel (oder ein anderes Element) schon behandelt hat, gehört ihm: Im Übungslauf wählt „2“ ein Kommando, nicht den Stall
-    if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || raum === null) return;
+    if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || raum === null || spiel.verdraengt) return;
     const ziel = e.target as HTMLElement;
     if (ziel.closest?.('input, textarea, select, [contenteditable="true"]')) return;
     const oben = oberflaeche.oben;
@@ -187,6 +194,7 @@
 {/if}
 
 <Meldungen />
+{#if spiel.verdraengt}<TabHinweis />{/if}
 
 <style>
   .entwicklerseite {

@@ -9,13 +9,15 @@
  * Vorführstände (`?demo=start|ausgebaut|zucht|…`, siehe demo.ts) werden nicht gespeichert – für Aufnahmen und Tests.
  */
 import {
-  type NeuesSpielOptionen, type Spielstand, type WeiterErgebnis, type Zeitraumbericht, naechsteWoche, neuesSpiel as kernNeuesSpiel,
+  type NeuesSpielOptionen, type Spielstand, type WeiterErgebnis, type Zeitraumbericht, kalender, naechsteWoche, neuesSpiel as kernNeuesSpiel,
   serialisiere, weiter as kernWeiter,
 } from '@drachen/kern';
 import {
-  type Speicher, dateiname, fehlerMelden, fehlerText, ladeSpielstand, speichereSpielstand, spielstandAusDatei, zufallsSeed,
+  BESCHAEDIGT_SCHLUESSEL, type Speicher, dateiname, fehlerMelden, fehlerText, ladeSpielstand, speichereSpielstand, spielstandAusDatei, zufallsSeed,
 } from './speicher.ts';
 import type { DemoName } from './demo.ts';
+import { type SicherungsAnlass, alsSicherung, sichere } from './sicherungen.ts';
+import { TAB_SCHLUESSEL, Tabwache } from './tabwache.ts';
 
 export interface Meldung {
   id: number;
@@ -74,12 +76,16 @@ class Spiel {
   /** `?seed=<n>` aus der Adresse: Weltsamen beim Gründen (Tests, Vorführadressen), sonst `null`. */
   readonly adressSeed: number | null = seedAusAdresse();
 
+  /** Ein anderer Tab hat das Speichern übernommen: Dieser speichert nicht mehr und ist gesperrt (`TabHinweis`). */
+  verdraengt = $state(false);
+
   private _demo = $state<DemoName | null>(null);
   private readonly demoParam: string | null = demoParamAusAdresse();
   private bereit = false;
   private naechsteMeldung = 1;
   private speicherTimer: ReturnType<typeof setTimeout> | null = null;
   private speicher: Speicher | null = null;
+  private tabwache: Tabwache | null = null;
 
   /** Vorführstand: wird nicht gespeichert. */
   get demo(): DemoName | null {
@@ -118,6 +124,11 @@ class Spiel {
 
   private ladeNormal(): void {
     this.speicher = browserSpeicher();
+    if (this.speicher) {
+      // Vor dem Laden übernehmen, damit ein anderer Tab den Stand nicht mehr ändert
+      this.tabwache = new Tabwache(this.speicher, `${Date.now()}-${zufallsSeed()}`);
+      this.tabwache.uebernimm();
+    }
     const geladen = this.speicher ? ladeSpielstand(this.speicher) : ({ art: 'leer' } as const);
     if (geladen.art === 'geladen') {
       this.stand = geladen.stand;
@@ -130,11 +141,11 @@ class Spiel {
       if (geladen.art === 'fehler') {
         // Beschädigten Stand nicht stillschweigend überschreiben: als Sicherung ablegen
         try {
-          this.speicher?.setItem('drachengestuet.spielstand.beschaedigt', geladen.roh);
+          this.speicher?.setItem(BESCHAEDIGT_SCHLUESSEL, geladen.roh);
         } catch {
           // ignorieren
         }
-        this.melde(`Der gespeicherte Spielstand ließ sich nicht laden (${geladen.fehler}). Es beginnt ein neues Spiel.`, 'fehler');
+        this.melde(`Der gespeicherte Spielstand ließ sich nicht laden (${geladen.fehler.replace(/\.$/, '')}). Im Menü unter „Spielstand“ findest du ihn als Datei und deine automatischen Sicherungen.`, 'fehler');
       }
     }
   }
@@ -174,8 +185,10 @@ class Spiel {
    * erhalten. Liefert das Ergebnis oder `null` (z. B. ein Ausflug wartet noch auf die Wahl).
    */
   weiter(einzel = false): WeiterErgebnis | null {
+    const vorher = kalender(this.stand.woche).jahr;
     const r = this.tueMit((s) => (einzel ? naechsteWoche(s) : kernWeiter(s)));
     if (!r) return null;
+    if (kalender(r.stand.woche).jahr > vorher) this.sichereAutomatisch('jahr');
     this.bericht = r.bericht;
     try {
       this.speicher?.setItem(BERICHT_SCHLUESSEL, JSON.stringify(r.bericht));
@@ -191,7 +204,9 @@ class Spiel {
    */
   gruende(seed: number, optionen: NeuesSpielOptionen): boolean {
     try {
-      this.stand = kernNeuesSpiel(seed, optionen);
+      const neu = kernNeuesSpiel(seed, optionen);
+      this.sichereAutomatisch('ersetzt');
+      this.stand = neu;
     } catch (e) {
       this.melde(fehlerMelden(e), 'fehler');
       return false;
@@ -206,6 +221,7 @@ class Spiel {
 
   /** Übernimmt einen geprüften Spielstand (Import oder vorbereiteter Stand) und schließt den Erststart ab. */
   uebernehmeStand(stand: Spielstand, meldung: string): void {
+    this.sichereAutomatisch('ersetzt');
     this.stand = stand;
     this.bericht = null;
     this.gruendungAnbieten = false;
@@ -252,12 +268,32 @@ class Spiel {
 
   // ---------------------------------------------------------------- Speichern
 
+  /** Automatische Sicherung des laufenden Stands (nicht im Vorführstand, nicht vor dem ersten „Weiter“ des Erststarts). */
+  private sichereAutomatisch(anlass: SicherungsAnlass): void {
+    if (!this.speicher || (this.gruendungAnbieten && this.stand.woche === 0)) return;
+    void sichere(alsSicherung(this.stand, anlass, Date.now()));
+  }
+
+  /** Rohtext eines Stands, der sich beim Start nicht laden ließ; sonst `null`. */
+  beschaedigterStand(): string | null {
+    try {
+      return this.speicher?.getItem(BESCHAEDIGT_SCHLUESSEL) ?? null;
+    } catch {
+      return null;
+    }
+  }
+
+  private pruefeTab(): boolean {
+    if (this.tabwache && !this.tabwache.gehoertUns()) this.verdraengt = true;
+    return !this.verdraengt;
+  }
+
   /** Startet das automatische Speichern (einmal beim Start der App aufrufen). */
   autospeichernVerbinden(): () => void {
     const jetztSpeichern = (): void => {
       if (this.speicherTimer) clearTimeout(this.speicherTimer);
       this.speicherTimer = null;
-      if (!this.speicher) return;
+      if (!this.speicher || !this.pruefeTab()) return;
       const fehler = speichereSpielstand(this.speicher, this.stand);
       if (fehler) this.melde(fehler, 'fehler');
       else this.gesichert = new Date();
@@ -265,7 +301,14 @@ class Spiel {
     const beimVerlassen = (): void => {
       if (this.speicherTimer) jetztSpeichern();
     };
+    const beiSpeicher = (e: StorageEvent): void => {
+      if (e.key === TAB_SCHLUESSEL) this.pruefeTab();
+    };
+    // Aus dem Vor-/Zurück-Speicher des Browsers geholt: Inzwischen kann ein anderer Tab gespielt haben
+    const beimZeigen = (): void => void this.pruefeTab();
     window.addEventListener('pagehide', beimVerlassen);
+    window.addEventListener('storage', beiSpeicher);
+    window.addEventListener('pageshow', beimZeigen);
     const aufraeumen = $effect.root(() => {
       $effect(() => {
         void this.stand;
@@ -276,6 +319,8 @@ class Spiel {
     return () => {
       aufraeumen();
       window.removeEventListener('pagehide', beimVerlassen);
+      window.removeEventListener('storage', beiSpeicher);
+      window.removeEventListener('pageshow', beimZeigen);
     };
   }
 

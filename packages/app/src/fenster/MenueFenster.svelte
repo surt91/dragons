@@ -7,6 +7,7 @@
   import { SCHWIERIGKEIT_NAME, setzeAssistenzmodus, setzeOhneAbschied, urkundeVon } from '@drachen/kern';
   import Gruendungsurkunde from '../lib/komponenten/Gruendungsurkunde.svelte';
   import Fenster from './Fenster.svelte';
+  import SicherungenTeil from './SicherungenTeil.svelte';
   import SpielstandImportTeil from './SpielstandImportTeil.svelte';
   import Piktogramm from '../lib/komponenten/Piktogramm.svelte';
   import Info from '../lib/komponenten/Info.svelte';
@@ -203,6 +204,7 @@
         ongeladen={() => { importVorschau = null; oberflaeche.betrete('hof'); }}
       />
     {/if}
+    <SicherungenTeil onwahl={(v) => (importVorschau = v)} />
     <h3>Gründungsurkunde<Info von="gruendungsurkunde" /></h3>
     <Gruendungsurkunde {...urkunde} />
     <h3>Vorbereitete Spielstände</h3>

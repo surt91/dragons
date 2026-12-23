@@ -5,7 +5,7 @@
 <script lang="ts">
   import {
     MARKT, angebotsInfo, belegteBoxen, kapazitaet, kaufeDrache, pruefeKauf, pruefeVerkauf, stallDrachen,
-    standardArtVon, verkaufeDrache, verkaufspreis,
+    standardArtVon, verkaufeDrache, verkaufspreis, verkaufsRuf,
   } from '@drachen/kern';
   import { untrack } from 'svelte';
   import Fenster from './Fenster.svelte';
@@ -19,7 +19,7 @@
   import { spiel } from '../lib/spiel.svelte.ts';
   import { seltenZuerst } from '../lib/zucht.ts';
   import { drachenAussehen, kurzname } from '../raeume/hilfen.ts';
-  import { alterText, anzahl, formatGold, geschlechtText, geschlechtZeichen, phaseName, zertifikatText } from '../lib/texte.ts';
+  import { alterText, anzahl, formatGold, geschlechtText, geschlechtZeichen, phaseName, rufText, verkauftText, zertifikatText } from '../lib/texte.ts';
 
   let { reiter: reiterStart, schliessen }: { reiter?: HaendlerReiter; schliessen: () => void } = $props();
   const s = $derived(spiel.stand);
@@ -67,7 +67,8 @@
           <span class="preis"><strong>{formatGold(verkaufspreis(s, d.id))}</strong>
             {#if verkaufFragen === d.id}
               <span class="reihe">
-                <button class="knopf klein" type="button" onclick={() => { verkaufFragen = null; spiel.tueMit((st) => verkaufeDrache(st, d.id), (r) => `${kurzname(d)} verkauft für ${formatGold(r.erloes)}.`); }}>Ja, verkaufen</button>
+                {#if verkaufsRuf(s, d.id) !== 0}<span class="klein" data-verkauf-ruf>{rufText(verkaufsRuf(s, d.id))}</span>{/if}
+                <button class="knopf klein" type="button" onclick={() => { verkaufFragen = null; spiel.tueMit((st) => verkaufeDrache(st, d.id), (r) => verkauftText(kurzname(d), r)); }}>Ja, verkaufen</button>
                 <button class="knopf leise klein" type="button" onclick={() => (verkaufFragen = null)}>Nein</button>
               </span>
             {:else}

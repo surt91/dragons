@@ -86,11 +86,12 @@ export const PROBEN_ART: Readonly<Record<ProbenArt, { readonly info: InfoSchlues
   karte: { info: 'karteLesen', selbst: 'Selbst lesen' },
 };
 
-/** Art der Probe zu ihrem Ergebnis. */
-export function probenArt(p: ProbenErgebnis): ProbenArt {
+/** Erklärung zum Ergebnis einer Probe: ihre Art, nach dem Aufgeben die Regel dazu. */
+export function probenInfo(p: ProbenErgebnis): InfoSchluessel {
   switch (p.art) {
-    case 'disziplin': return p.disziplin;
-    case 'karte': return 'karte';
+    case 'disziplin': return PROBEN_ART[p.disziplin].info;
+    case 'karte': return PROBEN_ART.karte.info;
+    case 'aufgegeben': return 'abgebrochen';
     default: return p satisfies never;
   }
 }

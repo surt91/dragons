@@ -14,6 +14,11 @@ const ganz = new Intl.NumberFormat('de-DE', { maximumFractionDigits: 0 });
 const eins = new Intl.NumberFormat('de-DE', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 
 export const formatGold = (x: number): string => `${ganz.format(Math.round(x))} Gold`;
+/** Änderung am Ruf mit Vorzeichen: „Ruf +1“, „Ruf −1“. */
+export const rufText = (x: number): string => `Ruf ${x < 0 ? '−' : '+'}${Math.abs(x)}`;
+/** Meldung nach einem Verkauf: „Funkel verkauft für 420 Gold, Ruf −1.“ */
+export const verkauftText = (name: string, r: { readonly erloes: number; readonly rufAenderung: number }): string =>
+  `${name} verkauft für ${formatGold(r.erloes)}${r.rufAenderung !== 0 ? `, ${rufText(r.rufAenderung)}` : ''}.`;
 export const formatEins = (x: number): string => eins.format(x);
 export const formatAnteil = (x: number): string => `${ganz.format(Math.round(x * 100))} %`;
 

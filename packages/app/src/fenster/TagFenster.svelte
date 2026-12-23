@@ -14,7 +14,7 @@
   import Info from '../lib/komponenten/Info.svelte';
   import Piktogramm from '../lib/komponenten/Piktogramm.svelte';
   import { feldName } from '../minispiele/kartelesen/ansicht.ts';
-  import { PROBEN_ANSICHT, PROBEN_ART, probenArt } from '../minispiele/proben.ts';
+  import { PROBEN_ANSICHT, probenInfo } from '../minispiele/proben.ts';
   import { zieleAusgang } from '../minispiele/zielschiessen/texte.ts';
   import { spiel } from '../lib/spiel.svelte.ts';
   import { oberflaeche } from '../lib/oberflaeche.svelte.ts';
@@ -44,6 +44,7 @@
           default: return p.mass satisfies never;
         }
       case 'karte': return `${wer} gegraben bei ${feldName(p.gegraben)}`;
+      case 'aufgegeben': return 'Aufgegeben';
       default: return p satisfies never;
     }
   }
@@ -79,7 +80,7 @@
   </div>
   {#if probe}
     <div class="probe" data-probe-ergebnis={probe.gelungen ? 'gelungen' : 'misslungen'}>
-      <h3>{probe.name}: {probe.gelungen ? 'gelungen' : 'misslungen'}<Info von={PROBEN_ART[probenArt(probe)].info} /></h3>
+      <h3>{probe.name}: {probe.gelungen ? 'gelungen' : 'misslungen'}<Info von={probenInfo(probe)} /></h3>
       <p class="klein">{probenZeile(probe)}</p>
       {#if !probe.gelungen}<p class="klein" data-nochmal>Beim nächsten Ausflug dorthin kannst du es wieder versuchen.</p>{/if}
     </div>

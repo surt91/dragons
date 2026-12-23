@@ -66,7 +66,7 @@
 
 {#snippet fuehrung(e: StartErgebnis)}
   <span class="klein leise">
-    · {#if e.fuehrung === 'selbst'}selbst geführt<Info von="selbstFuehren" />{#if e.quelleP === 'assistenz'} · Assistenzmodus<Info von="assistenzmodus" />{/if}{:else}vom Personal geführt{/if}
+    · {#if e.fuehrung === 'selbst'}selbst geführt<Info von="selbstFuehren" />{#if e.quelleP === 'assistenz'} · Assistenzmodus<Info von="assistenzmodus" />{:else if e.quelleP === 'aufgegeben'} · aufgegeben<Info von="abgebrochen" />{/if}{:else}vom Personal geführt{/if}
   </span>
 {/snippet}
 
@@ -142,7 +142,7 @@
           {#if !e.ligakampf}<span class="abzeichen see"><Piktogramm name="stern" /> Ruf {e.rufAenderung > 0 ? `+${e.rufAenderung}` : 'unverändert'}{#if i === 0}<Info von="ruf" />{/if}</span>{/if}
           <span class="abzeichen">Erfahrung +{formatEins(e.erfahrung)}{#if i === 0}<Info von="erfahrung" />{/if}</span>
           {#if e.neueStufe !== undefined}<span class="abzeichen moos" data-neue-stufe>Jetzt {ERFAHRUNGS_STUFEN[e.neueStufe]?.name.toLowerCase()} {imDisziplin(e.disziplin)}</span>{/if}
-          {#if e.fuehrung === 'selbst'}<span class="abzeichen moos"><Piktogramm name="herz" /> Bindung gestärkt<Info von="bindung" /></span>{/if}
+          {#if e.fuehrung === 'selbst' && e.quelleP !== 'aufgegeben'}<span class="abzeichen moos"><Piktogramm name="herz" /> Bindung gestärkt<Info von="bindung" /></span>{/if}
         </p>
         {#if e.rufGedeckelt}<p class="klein leise">{e.rufAenderung > 0 ? 'Mehr Ruf bringt diese Liga nicht' : 'Diese Liga bringt dir keinen Ruf mehr'}<Info von="rufGrenze" />.</p>
         {:else if e.rufAmFesttagVergeben}<p class="klein leise">Ruf gab es heute schon für einen besseren Platz<Info von="rufFesttag" />.</p>{/if}

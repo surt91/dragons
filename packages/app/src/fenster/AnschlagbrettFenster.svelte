@@ -12,7 +12,7 @@
     ARTEN, DISZIPLIN, DISZIPLIN_NAMEN, type Disziplin, EINSCHAETZUNG_NAMEN, type Fuehrung, KAMPFART_REGEL, LIGA_REIHENFOLGE,
     LIGEN, type Liga, NENNUNGSLIMIT, type Startaussicht, type Veranstaltung, type Wertungstabelle, anschlagbrett,
     artBezeichnung, bereiteStartVor, besterCoach, eigeneDrachen, eigeneZeile, festtagVorschau, jahreswertung, kalender,
-    ergebnisText, istUnterwegs, offeneSelbstStarts, pruefeFuehrung, rennGewichte, rennformatVon, schauformatVon, schiessformatVon, setzeFuehrung,
+    ergebnisText, istUnterwegs, offeneSelbstStarts, pruefeAntreten, pruefeFuehrung, rennGewichte, rennformatVon, schauformatVon, schiessformatVon, setzeFuehrung,
     startaussicht, zielGewichte, aushaengeschilderImFeld, schonungsGrund, zuechter, zuechterName,
     belegtNennung, startAusgangText, type RivaleId,
   } from '@drachen/kern';
@@ -397,8 +397,8 @@
                   {#if !x.gewertet && (x.fuehrung === 'selbst' || pruefeFuehrung(s, x.startId, 'selbst') === null)}
                     <span class="reihe">
                       {#if x.fuehrung === 'selbst'}
-                        <button class="knopf klein" type="button" onclick={() => oberflaeche.oeffne({ art: 'minispiel', startId: x.startId })}><Piktogramm name="start" /> Antreten</button>
-                        <button class="knopf leise klein" type="button" onclick={() => spiel.tue((st) => setzeFuehrung(st, x.startId, 'personal'))}>Personal führt</button>
+                        <button class="knopf klein" type="button" onclick={() => oberflaeche.oeffne({ art: 'minispiel', startId: x.startId })}><Piktogramm name="start" /> {pruefeAntreten(s, x.startId) === null ? 'Antreten' : 'Lauf werten'}</button>
+                        {#if pruefeFuehrung(s, x.startId, 'personal') === null}<button class="knopf leise klein" type="button" onclick={() => spiel.tue((st) => setzeFuehrung(st, x.startId, 'personal'))}>Personal führt</button>{/if}
                       {:else}
                         <button class="knopf leise klein" type="button" onclick={() => spiel.tue((st) => setzeFuehrung(st, x.startId, 'selbst'))}><span aria-hidden="true">★</span> Selbst führen</button>
                       {/if}

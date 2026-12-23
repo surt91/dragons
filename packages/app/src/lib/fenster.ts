@@ -183,7 +183,7 @@ export type AuftragVon<A extends FensterArt> = Extract<FensterAuftrag, { art: A 
  */
 const WEGKLICKBAR: { readonly [A in FensterArt]: boolean } = {
   minispiel: false,
-  // die Probe hat Folgen (ihr Ergebnis entscheidet die Wahl); „Zurück zur Wahl“ führt ohne Folgen hinaus
+  // die Probe hat Folgen (ihr Ergebnis entscheidet die Wahl); ein begonnener Lauf zählt
   probe: false,
   abenteuerbuch: true, karte: true, werkbank: true, expedition: true,
   ausbau: true, bauplaene: true, steckbrief: true, zuwendung: true, name: true, futterplan: true, plaene: true, jahreszeit: true,

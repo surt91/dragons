@@ -8,8 +8,8 @@
 -->
 <script lang="ts">
   import {
-    ARTEN, VERMITTLUNG, zuchtRuf, zuchtRufText, behalteJungtier, freieBoxen, kalender, kinderstubeInfo, pruefeBehalten, sichtbareInfo,
-    standardvergleich, vermittleDrache, verkaufeDrache,
+    ARTEN, VERMITTLUNG, zuchtRuf, zuchtRufText, behalteJungtier, freieBoxen, kalender, kinderstubeInfo, pruefeBehalten, pruefeVerkauf, sichtbareInfo,
+    standardvergleich, vermittleDrache, verkaufeDrache, verkaufsRuf,
   } from '@drachen/kern';
   import ArtAngabe from '../lib/komponenten/ArtAngabe.svelte';
   import Fenster from './Fenster.svelte';
@@ -22,7 +22,7 @@
   import { spiel } from '../lib/spiel.svelte.ts';
   import { oberflaeche } from '../lib/oberflaeche.svelte.ts';
   import { drachenAussehen, kurzname } from '../raeume/hilfen.ts';
-  import { anzahl, attributName, formatAnteil, formatGold, geschlechtText, geschlechtZeichen, groessenFaktor, phaseName } from '../lib/texte.ts';
+  import { anzahl, attributName, formatAnteil, formatGold, geschlechtText, geschlechtZeichen, groessenFaktor, phaseName, rufText, verkauftText } from '../lib/texte.ts';
 
   interface Props {
     drachenId?: string;
@@ -56,7 +56,7 @@
   }
   function verkaufen(id: string, name: string): void {
     verkaufFragen = false;
-    spiel.tueMit((st) => verkaufeDrache(st, id), (r) => `${name} verkauft für ${formatGold(r.erloes)}.`);
+    spiel.tueMit((st) => verkaufeDrache(st, id), (r) => verkauftText(name, r));
     wahl = undefined;
   }
   function behalten(id: string, name: string): void {
@@ -165,6 +165,7 @@
           <li>zieht weiter in die Fremde</li>
           <li>du hörst nichts mehr von {kurzname(d)}</li>
           <li>Erlös <strong>{formatGold(tier.verkaufspreis)}</strong></li>
+          {#if verkaufsRuf(s, d.id) !== 0}<li data-verkauf-ruf><strong>{rufText(verkaufsRuf(s, d.id))}</strong></li>{/if}
           {#if sicht.schwerpunkte.length > 0}<li>{schwerpunkteFrei}<Info von="schwerpunkt" /></li>{/if}
         </ul>
         {#if verkaufFragen}
@@ -174,7 +175,7 @@
             <button class="knopf leise klein" type="button" onclick={() => (verkaufFragen = false)}>Nein</button>
           </span>
         {:else}
-          <button class="knopf leise" type="button" onclick={() => (verkaufFragen = true)}><Piktogramm name="waage" /> Verkaufen …</button>
+          <Aktionsknopf art="leise" grund={pruefeVerkauf(s, d.id)} onclick={() => (verkaufFragen = true)}><Piktogramm name="waage" /> Verkaufen …</Aktionsknopf>
         {/if}
       </article>
     </div>

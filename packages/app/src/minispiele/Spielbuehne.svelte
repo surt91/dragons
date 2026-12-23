@@ -43,7 +43,7 @@
     ontaste?: (e: KeyboardEvent, gedrueckt: boolean) => void;
     /** Gehaltene Tasten und Knöpfe lösen, wenn der Fokus das Spiel oder das Fenster verlässt. */
     onloesen?: () => void;
-    /** Anzeigen über der Bühne; `pause` sind der Pause-Knopf und, im Minispielfenster, „Später antreten“. */
+    /** Anzeigen über der Bühne; `pause` sind der Pause-Knopf und der Ausstieg des Fensters („Aufgeben“). */
     oben: Snippet<[pause: Snippet]>;
     /** Auf der Bühne über der Leinwand (z. B. Tafeln des Richters). */
     ueberlagerung?: Snippet;
@@ -59,8 +59,18 @@
   }: Props = $props();
 
   let wurzel = $state<HTMLDivElement | null>(null);
-  /** „Später antreten“ des Minispielfensters; steht neben der Pause, solange das Spiel läuft. */
+  /** Ausstieg des umgebenden Fensters („Aufgeben“, „Aufhören“); steht neben der Pause, solange das Spiel läuft. */
   const aus = ausstieg();
+
+  /** Pause an oder aus; eine offene Nachfrage zum Aufgeben ist damit verneint. */
+  function umschalten(): void {
+    if (aus) aus.fragt = false;
+    schleife.umschalten();
+  }
+  // Die Nachfrage hält das Spiel an (auch über das Schließkreuz des Fensters)
+  $effect(() => {
+    if (aus?.fragt) schleife.pausieren();
+  });
 
   // Fokus auf die Spielfläche: zu Beginn und nach jeder Pause
   $effect(() => {
@@ -91,7 +101,7 @@
     }
     if (gedrueckt && (e.key === 'Escape' || e.key === 'p' || e.key === 'P')) {
       e.preventDefault();
-      if (!e.repeat) schleife.umschalten();
+      if (!e.repeat) umschalten();
       return;
     }
     ontaste?.(e, gedrueckt);
@@ -100,7 +110,7 @@
 
   onMount(() => {
     schleife.starten();
-    if (aus) aus.laeuft = true;
+    aus?.beginnt();
     const sichtbarkeit = (): void => {
       if (document.hidden) schleife.pausieren();
     };
@@ -116,7 +126,7 @@
       window.removeEventListener('keydown', runter, true);
       window.removeEventListener('keyup', hoch, true);
       schleife.stoppen();
-      if (aus) aus.laeuft = false;
+      aus?.endet();
       document.removeEventListener('visibilitychange', sichtbarkeit);
       window.removeEventListener('blur', loesen);
     };
@@ -125,11 +135,11 @@
 
 {#snippet pause()}
   <span class="spielbuehne-knoepfe">
-    <button class="knopf leise klein" type="button" onclick={() => schleife.umschalten()} aria-pressed={schleife.pausiert}>
+    <button class="knopf leise klein" type="button" onclick={umschalten} aria-pressed={schleife.pausiert}>
       <Piktogramm name={schleife.pausiert ? 'start' : 'pause'} />
       {schleife.pausiert ? 'Weiter' : 'Pause'}
     </button>
-    {#if aus}<button class="knopf leise klein" type="button" onclick={aus.aktion}>{aus.text}</button>{/if}
+    {#if aus}<button class="knopf leise klein" type="button" onclick={() => aus.verlassen()} data-ausstieg>{aus.textImSpiel}</button>{/if}
   </span>
 {/snippet}
 
@@ -164,8 +174,16 @@
       <canvas bind:this={leinwand} aria-hidden="true" {...zeiger}></canvas>
       {#if schleife.pausiert}
         <div class="spielbuehne-pause">
-          <p><strong>Pausiert</strong></p>
-          <button class="knopf" type="button" onclick={() => schleife.umschalten()}><Piktogramm name="start" /> Weiter</button>
+          {#if aus?.fragt && aus.folgen}
+            <p role="alert" data-aufgeben-frage><strong>Aufgeben?</strong><br />{aus.folgen.frage}</p>
+            <span class="reihe">
+              <button class="knopf" type="button" onclick={umschalten}><Piktogramm name="start" /> Weiterspielen</button>
+              <button class="knopf leise" type="button" onclick={() => aus.folgen?.aufgeben()} data-aufgeben>Aufgeben</button>
+            </span>
+          {:else}
+            <p><strong>Pausiert</strong></p>
+            <button class="knopf" type="button" onclick={umschalten}><Piktogramm name="start" /> Weiter</button>
+          {/if}
         </div>
       {/if}
       {@render ueberlagerung?.()}

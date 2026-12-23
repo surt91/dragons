@@ -42,6 +42,8 @@
   let { drachenId, schliessen }: Props = $props();
   const s = $derived(spiel.stand);
   const szene = $derived(laufenderAusflug(s));
+  /** Wahl, deren Probe im Minispiel begonnen und nicht beendet wurde (etwa durch Neuladen). */
+  const begonnen = $derived(s.zuwendung.ausflug?.probeBegonnen);
   /** Während einer Szene gilt ihr Drache (auch wenn das Fenster für einen anderen geöffnet wurde). */
   const id = $derived(szene?.drachenId ?? drachenId);
   const d = $derived(s.drachen[id]);
@@ -148,6 +150,10 @@
           {#each briefAbsaetze(szene.text) as a, i (i)}
             {#if a.art === 'absatz'}<p class="szenentext">{a.text}</p>{:else}<ul>{#each a.punkte as p, k (k)}<li>{p}</li>{/each}</ul>{/if}
           {/each}
+          {#if begonnen !== undefined}
+            <p data-probe-abgebrochen>Abgebrochen: Die Probe ist misslungen.<Info von="abgebrochen" /></p>
+            <button class="knopf" type="button" onclick={() => waehle(begonnen, 'aufgegeben')} data-probe-werten>Weiter</button>
+          {:else}
           <h3>Was tust du?</h3>
           <div class="wahl" data-ausflug-wahl>
             {#each szene.wahl as w, stelle (w.index)}
@@ -176,6 +182,7 @@
               {/if}
             {/each}
           </div>
+          {/if}
         {:else}
           <p>Wohin soll es mit {kurzname(d)} gehen?<Info von="ausflug" /></p>
           <ul class="liste-schlicht ziele">

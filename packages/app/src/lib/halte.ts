@@ -109,7 +109,8 @@ export function rueckfragen(stand: Spielstand): Rueckfrage[] {
       const selbst = offenerSelbstStart(stand, h.festtagId);
       const start = selbst !== null ? stand.wettbewerb.offeneStarts.find((x) => x.id === selbst) : undefined;
       if (start) {
-        liste.push({ halt: h, text: `Dein Start mit ${name(stand, start.drachenId)} ist noch offen.` });
+        const wer = name(stand, start.drachenId);
+        liste.push({ halt: h, text: start.angetreten ? `Dein abgebrochener Lauf mit ${wer} ist noch nicht gewertet.` : `Dein Start mit ${wer} ist noch offen.` });
       } else if (nennungen(stand, h.festtagId).starts.length === 0) {
         liste.push({ halt: h, text: 'Festtag, und noch kein Drache angemeldet.' });
       }

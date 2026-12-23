@@ -6,20 +6,21 @@
 
   Ein eigenes Fenster statt eines dritten Einsatzes im Start- oder Übungsfenster: Aufgabe, Abschluss und Rückweg sind
   andere (die Probe gehört zum Ausflug, nicht zu einem Festtag oder einer Anlage); gemeinsam sind nur Einbetten und
-  Ausstieg (`Minispiel.svelte`, `ausstieg.svelte.ts`). Nicht wegklickbar (`WEGKLICKBAR`): „Zurück zur Wahl“ führt ohne
-  Folgen zur Szene zurück, die Wahl bleibt offen. Adresszeile: `test=gut|mittel|schwach`, `halt=<s>` (Aufnahmen).
+  Ausstieg (`Minispiel.svelte`, `ausstieg.svelte.ts`). Nicht wegklickbar (`WEGKLICKBAR`): „Zurück zur Wahl“ führt vor
+  dem Lauf ohne Folgen zur Szene zurück. Läuft er, zählt er: Wer aufgibt, dem ist die Probe misslungen. Nur beim Karte
+  lesen (ohne Zeit, nichts zeigt sich vor dem Graben) bleibt der Weg zurück offen. Adresszeile: `test=gut|mittel|schwach`, `halt=<s>` (Aufnahmen).
 -->
 <script lang="ts">
   import { untrack } from 'svelte';
   import {
     type Ausfuehrung, type ProbeAufgabe, type ProbenAusfuehrung, REFERENZ_AUSSEHEN, auspraegung, ausflugsProbe, aussehenVon, laufenderAusflug,
-    type WahlIndex, waehleImAusflug,
+    type WahlIndex, beginneProbe, pruefeProbenbeginn, waehleImAusflug,
   } from '@drachen/kern';
   import Fenster from './Fenster.svelte';
   import Minispiel from '../minispiele/Minispiel.svelte';
   import type { Einsatz } from '../minispiele/laden.ts';
   import { type MinispielErgebnis, istTestmodus } from '../minispiele/typen.ts';
-  import { Ausstieg, ausstiegBereitstellen } from '../minispiele/ausstieg.svelte.ts';
+  import { Ausstieg, type Ausstiegsfolgen, ausstiegBereitstellen } from '../minispiele/ausstieg.svelte.ts';
   import { spiel } from '../lib/spiel.svelte.ts';
   import { oberflaeche } from '../lib/oberflaeche.svelte.ts';
   import { navigation } from '../lib/navigation.svelte.ts';
@@ -37,7 +38,8 @@
     const st = spiel.stand;
     const szene = laufenderAusflug(st);
     const d = szene ? st.drachen[szene.drachenId] : undefined;
-    const aufgabe = ausflugsProbe(st, wahl);
+    // Eine schon begonnene Probe hat keinen zweiten Versuch; die Szene wertet sie (AusflugFenster)
+    const aufgabe = st.zuwendung.ausflug?.probeBegonnen === undefined ? ausflugsProbe(st, wahl) : null;
     return szene && d && aufgabe ? { szene, drache: d, aufgabe, aussehen: aussehenVon(d, st.woche), werte: auspraegung(d, st.woche) } : null;
   });
 
@@ -46,18 +48,28 @@
     if (fest) oberflaeche.ersetze({ art: 'ausflug', drachenId: fest.szene.drachenId });
     else schliessen();
   }
-  // Solange das Spiel läuft, steht „Zurück zur Wahl“ neben der Pause und das Fenster hat keinen Fuß
-  const aus = ausstiegBereitstellen(new Ausstieg('Zurück zur Wahl', zurueck));
+  /** Der Lauf ist zu Ende und wird gleich gewertet: Das Fenster bleibt so lange. */
+  let gewertet = $state(false);
+  /** Folgen eines begonnenen Laufs; Karte lesen hat keine. */
+  const folgen: Ausstiegsfolgen | null = untrack(() => fest?.aufgabe.art === 'disziplin' ? {
+    frage: 'Die Probe ist dann misslungen.',
+    beginn: () => { if (pruefeProbenbeginn(spiel.stand, wahl) === null) spiel.tue((st) => beginneProbe(st, wahl)); },
+    aufgeben: () => werteAus('aufgegeben'),
+  } : null);
+  // Solange das Spiel läuft, steht der Ausstieg neben der Pause und das Fenster hat keinen Fuß
+  const aus = ausstiegBereitstellen(new Ausstieg('Zurück zur Wahl', () => { if (!gewertet) zurueck(); }, folgen));
   const abfrage = untrack(() => navigation.route.abfrage);
   const testmodus = istTestmodus(abfrage['test']) ? abfrage['test'] : undefined;
   const haltBei = abfrage['halt'] ? Number(abfrage['halt']) : undefined;
 
   /** Die Wahl mit dem Ausgang der Probe an den Kern; danach der Bericht des Tags an Stelle dieses Fensters. */
   function fertig(ausfuehrung: ProbenAusfuehrung): void {
-    setTimeout(() => {
-      const r = spiel.tueMit((st) => waehleImAusflug(st, wahl, ausfuehrung));
-      if (r) oberflaeche.ersetze({ art: 'tag', ergebnis: r.ergebnis, ausflug: r.ergebnis });
-    }, 900);
+    gewertet = true;
+    setTimeout(() => werteAus(ausfuehrung), 900);
+  }
+  function werteAus(ausfuehrung: ProbenAusfuehrung): void {
+    const r = spiel.tueMit((st) => waehleImAusflug(st, wahl, ausfuehrung));
+    if (r) oberflaeche.ersetze({ art: 'tag', ergebnis: r.ergebnis, ausflug: r.ergebnis });
   }
 
   /** Ergebnis eines Wettbewerbsspiels: Rennzeit, Punkte, gefallene Ziele oder Kampf-Züge; ohne Spiel (Assistenzmodus) versucht es der Drache allein. */
@@ -134,10 +146,10 @@
   }
 </script>
 
-{#snippet fuss()}<button class="knopf leise" type="button" onclick={aus.aktion}>{aus.text}</button>{/snippet}
+{#snippet fuss()}<button class="knopf leise" type="button" onclick={() => aus.verlassen()}>{aus.text}</button>{/snippet}
 
 {#if fest}
-  <Fenster breite="voll" klasse="mit-minispiel" titel={fest.szene.titel} untertitel="{fest.aufgabe.name} · {kurzname(fest.drache)} · {fest.szene.ziel.name}" fuss={aus.laeuft ? undefined : fuss} onschliessen={zurueck}>
+  <Fenster breite="voll" klasse="mit-minispiel" titel={fest.szene.titel} untertitel="{fest.aufgabe.name} · {kurzname(fest.drache)} · {fest.szene.ziel.name}" fuss={aus.laeuft || gewertet ? undefined : fuss} onschliessen={() => aus.verlassen()}>
     <div class="probe-spiel" data-probe={fest.aufgabe.art} data-versuch={fest.aufgabe.versuch}>
       <Minispiel einsatz={einsatz(fest.aufgabe)} aussehen={fest.aussehen} werte={fest.werte} drache={kurzname(fest.drache)} {testmodus} {haltBei} />
     </div>

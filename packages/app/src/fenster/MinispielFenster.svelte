@@ -9,7 +9,7 @@
   import { untrack } from 'svelte';
   import {
     ARTEN, ATTRIBUTE, type AttributId, REFERENZ_AUSSEHEN, type Startvorbereitung, TURNIERRUNDE,
-    aushaengeschilderImFeld, gestuetsName, rennart, startvorbereitung,
+    aushaengeschilderImFeld, gestuetsName, pruefeAntreten, rennart, startvorbereitung, treteAn, type Ausfuehrung,
   } from '@drachen/kern';
   import Fenster from './Fenster.svelte';
   import Info from '../lib/komponenten/Info.svelte';
@@ -29,8 +29,15 @@
   }
 
   let { startId, schliessen }: Props = $props();
-  // Solange das Spiel läuft, steht „Später antreten“ neben der Pause (ausstieg.svelte.ts) und das Fenster hat keinen Fuß
-  const aus = ausstiegBereitstellen(new Ausstieg('Später antreten', () => schliessen()));
+  /** Der Lauf ist zu Ende und wird gleich gewertet: Das Fenster bleibt so lange. */
+  let gewertet = $state(false);
+  // Vor dem Lauf führt „Später antreten“ ohne Folgen hinaus. Läuft er, zählt er (kein zweiter Versuch): Dann steht
+  // „Aufgeben“ neben der Pause (ausstieg.svelte.ts), und das Fenster hat keinen Fuß
+  const aus = ausstiegBereitstellen(new Ausstieg('Später antreten', () => { if (!gewertet) schliessen(); }, {
+    frage: 'Der Lauf zählt dann als schwacher Lauf.',
+    beginn: () => { if (pruefeAntreten(spiel.stand, startId) === null) spiel.tue((st) => treteAn(st, startId)); },
+    aufgeben: () => { if (fest) werteAus(fest, 'aufgegeben'); },
+  }));
   const ladeVorbereitung = (id: string): Startvorbereitung | null => {
     try {
       return startvorbereitung(spiel.stand, id);
@@ -126,23 +133,34 @@
   function fertig(e: MinispielErgebnis): void {
     const v = fest;
     if (!v) return;
-    setTimeout(() => {
-      if (v.start.turnier) {
-        if (oberflaeche.werteTurnierRunde(v.start.festtag, startId, e.ausfuehrung)) {
-          aus.laeuft = false;
-          fest = ladeVorbereitung(startId);
-          turnierKampf = false;
-        }
-      } else {
-        oberflaeche.trageAus(v.start.festtag, { startId, ausfuehrung: e.ausfuehrung });
-      }
-    }, 900);
+    gewertet = true;
+    setTimeout(() => werteAus(v, e.ausfuehrung), 900);
+  }
+
+  /** Gibt den Lauf an den Kern; danach folgen die nächste Turnierrunde, der nächste eigene Start oder die Ergebnisse. */
+  function werteAus(v: Startvorbereitung, ausfuehrung: Ausfuehrung): void {
+    if (!v.start.turnier) {
+      oberflaeche.trageAus(v.start.festtag, { startId, ausfuehrung });
+      return;
+    }
+    if (oberflaeche.werteTurnierRunde(v.start.festtag, startId, ausfuehrung)) {
+      aus.endet();
+      gewertet = false;
+      fest = ladeVorbereitung(startId);
+      turnierKampf = false;
+    }
   }
 </script>
 
-{#snippet fuss()}<button class="knopf leise" type="button" onclick={aus.aktion}>{aus.text}</button>{/snippet}
+{#snippet fuss()}<button class="knopf leise" type="button" onclick={() => aus.verlassen()}>{aus.text}</button>{/snippet}
 
-{#if fest && fest.fuehrung === 'selbst'}
+{#if fest?.start.angetreten}
+  {@const v = fest}
+  <Fenster breite="schmal" titel={v.veranstaltung.name} untertitel="Start von {v.drache.name}" onschliessen={schliessen}>
+    <p data-abgebrochen>Abgebrochen: Der Lauf zählt als schwacher Lauf.<Info von="abgebrochen" /></p>
+    {#snippet fuss()}<button class="knopf" type="button" onclick={() => werteAus(v, 'aufgegeben')} data-abgebrochen-werten>Lauf werten</button>{/snippet}
+  </Fenster>
+{:else if fest && fest.fuehrung === 'selbst'}
   {#if fest.start.turnier && !turnierKampf}
     {@const t = fest.start.turnier}
     {@const geg = fest.kampfgegner}
@@ -162,7 +180,7 @@
       {/snippet}
     </Fenster>
   {:else}
-    <Fenster breite="voll" klasse="mit-minispiel" titel={fest.veranstaltung.name} untertitel="Start von {fest.drache.name}" fuss={aus.laeuft ? undefined : fuss} onschliessen={schliessen}>
+    <Fenster breite="voll" klasse="mit-minispiel" titel={fest.veranstaltung.name} untertitel="Start von {fest.drache.name}" fuss={aus.laeuft || gewertet ? undefined : fuss} onschliessen={() => aus.verlassen()}>
       {#key fest.start.turnier?.runde ?? 'einzel'}
         <Minispiel einsatz={einsatz(fest)} aussehen={fest.drache.aussehen} werte={werte(fest)} feld={fest.feld} drache={fest.drache.name} gestuet={spiel.stand.gestuet.name} assistenz={fest.assistenzmodus} {testmodus} {haltBei} />
       {/key}

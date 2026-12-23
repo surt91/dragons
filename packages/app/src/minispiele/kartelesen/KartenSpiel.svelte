@@ -63,9 +63,9 @@
   /** Ausstieg des Fensters („Zurück zur Wahl“): steht hier, solange das Spiel läuft; das Fenster lässt dann seinen Fuß weg. */
   const aus = ausstieg();
   onMount(() => {
-    if (aus) aus.laeuft = true;
+    aus?.beginnt();
     return () => {
-      if (aus) aus.laeuft = false;
+      aus?.endet();
     };
   });
 
@@ -198,7 +198,7 @@
     <div class="reihe">
       <Aktionsknopf art="gross" {grund} onclick={graben}>Hier graben</Aktionsknopf>
       <button class="knopf leise" type="button" onclick={() => notiere()} aria-pressed={gewaehlt.notiert}>{gewaehlt.notiert ? 'Strich weg' : 'Durchstreichen'}</button>
-      {#if aus}<button class="knopf leise klein" type="button" onclick={aus.aktion}>{aus.text}</button>{/if}
+      {#if aus}<button class="knopf leise klein" type="button" onclick={() => aus.verlassen()} data-ausstieg>{aus.textImSpiel}</button>{/if}
     </div>
     <ul class="karte-legende liste-schlicht" aria-label="Gelände">
       {#each gelaendeDerKarte(aufgabe) as l (l)}

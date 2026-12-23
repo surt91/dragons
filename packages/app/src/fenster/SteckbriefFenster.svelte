@@ -13,7 +13,7 @@
   import {
     bestleistungen, ehrentitel, laufbahn, lehrauftraege, startAusgangText, trainingsplatz, trainingsstand, DISZIPLIN_NAMEN, TRAINING,
     BESCHAEFTIGUNGEN, ERBKRANKHEITEN, FUTTER, LEISTUNGSATTRIBUTE, type BeinameId, type HortQuelle, type LocusId, pruefeBeinameWahl, pruefeRuhestand,
-    pruefeVermittlung, pruefeVerkauf, schickeInRuhestand, schonungsGrund, unterwegs, sichtbareInfo, technikInfo, veranstaltung, verkaufeDrache, verkaufspreis, vermittleDrache, vermittlungspreis,
+    pruefeVermittlung, pruefeVerkauf, schickeInRuhestand, schonungsGrund, unterwegs, sichtbareInfo, technikInfo, veranstaltung, verkaufeDrache, verkaufspreis, verkaufsRuf, vermittleDrache, vermittlungspreis,
     waehleBeiname, zuchtnotizbuch,
   } from '@drachen/kern';
   import Fenster from './Fenster.svelte';
@@ -31,7 +31,7 @@
   import type { SteckbriefReiter } from '../lib/fenster.ts';
   import { genZusatz } from '../lib/katalog.ts';
   import {
-    alterText, attributName, bestleistungOrt, bestleistungText, datumText, formatAnteil, formatEins, formatGold, genotypText, geschlechtText, geschlechtZeichen, krankheitName,
+    alterText, attributName, bestleistungOrt, bestleistungText, datumText, formatAnteil, formatEins, formatGold, genotypText, rufText, verkauftText, geschlechtText, geschlechtZeichen, krankheitName,
     locusName, phaseName, quelleText, traegerText, zertifikatText,
   } from '../lib/texte.ts';
 
@@ -129,8 +129,8 @@
 
   function verkaufen(): void {
     verkaufFragen = false;
-    const name = info?.rufname;
-    const r = spiel.tueMit((st) => verkaufeDrache(st, drachenId), (r) => `${name} verkauft für ${formatGold(r.erloes)}.`);
+    const name = info?.rufname ?? 'Der Drache';
+    const r = spiel.tueMit((st) => verkaufeDrache(st, drachenId), (r) => verkauftText(name, r));
     if (r) oberflaeche.betrete('stall');
   }
   function beinameWaehlen(id: BeinameId): void {
@@ -235,7 +235,7 @@
           <Aktionsknopf art="leise" grund={pruefeRuhestand(s, drachenId)} onclick={() => spiel.tue((st) => schickeInRuhestand(st, drachenId), `${info.rufname} zieht auf die Sonnenwiese.`)}>In den Ruhestand</Aktionsknopf>
           {#if verkaufFragen}
             <span class="reihe" role="group" aria-label="Verkauf bestätigen">
-              <span>{info.rufname} für {formatGold(verkaufspreis(s, drachenId))} verkaufen?</span>
+              <span>{info.rufname} für {formatGold(verkaufspreis(s, drachenId))} verkaufen?{#if verkaufsRuf(s, drachenId) !== 0} <span data-verkauf-ruf>({rufText(verkaufsRuf(s, drachenId))})</span>{/if}</span>
               <button class="knopf" type="button" onclick={verkaufen}>Ja</button>
               <button class="knopf leise" type="button" onclick={() => (verkaufFragen = false)}>Nein</button>
             </span>

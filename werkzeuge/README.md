@@ -9,6 +9,10 @@ Regeln: [`AGENTS.md`](AGENTS.md). Jeder Unterordner hat eine eigene README mit s
 - **Prüfungen und Rechnen fallen auf lokal zurück.** `abschluss.sh` tut das von selbst. Langzeit-Proben laufen lokal mit weniger Seeds; das steht dann im Ergebnis.
 - **Bilderzeugung über die lokale Pipeline** (Panoramen, Kachel-Abschnitte, pixelgenaue In-situ-Raumumbauten, Batch-Serien) hat keinen lokalen Ersatz: den Auftraggeber bitten, den Server einzuschalten. Für freigestellte Einzelobjekte/Figuren (mit nativer RGBA-Transparenz), Porträts, Abenteuer-Szenenbilder und Minispiel-Kulissen siehe Skill `bilder-erzeugen` (Nano Banana 3 über `image-generator`); keine anderen externen Bild-APIs ohne Rückfrage.
 
+## Serien über Nano Banana (`nano_banana.py`)
+
+`python3 werkzeuge/nano_banana.py design/grafik/bilder-offen.md --aus input/offen` arbeitet die Liste [Offene Bilder](../design/grafik/bilder-offen.md) über `agy -p` ab. Regeln, Kontingent und Prüfung: Skill `bilder-erzeugen`.
+
 ## Siegel der Rivalen (`siegel/`)
 
 `werkzeuge/siegel/siegel.py` malt die Wachssiegel der Rivalen über den lokalen Bildserver; die Aufträge stehen als Tabelle im Skript. Verfahren: [`siegel/README.md`](siegel/README.md).

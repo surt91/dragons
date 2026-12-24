@@ -4,6 +4,16 @@ Im Auftrag des Auftraggebers, geprüft von Claude Opus 5.6 auf Stand `f094a277`.
 
 **Kennzeichnung:** *nachgespielt* = mit Aufrufen des Kerns ausgelöst; *gesehen* = am Bild oder im laufenden Spiel angesehen; *gezählt* = Auswertung der Daten oder Bilddateien; *gelesen* = nur aus Code und Texten geschlossen.
 
+## Stand der Behebung (2026-12-24)
+
+- **Abenteuerlogik:** A1–A13 behoben. „Umkehren zählt als Versuch“ und „alle Drachen speien Feuer“ bleiben wie entschieden.
+- **Bilder behoben:** B1, B5–B12 und B15, bis auf eine schwache Schneekante der Übersicht (B1) und die Spitze des Leuchters in Laborstufe 2 (B12).
+- **Bilder teilweise:** B2 (Spiel wählt Winterfassungen, 27 Bilder fehlen), B3 (7 Bilder fehlen), B4 (5 Bilder noch klein). Sie stehen mit Prompts in [Offene Bilder](../grafik/bilder-offen.md); das Kontingent von Nano Banana war erschöpft.
+- **Nicht nachvollzogen:** B13 und die Tonkante im Regal aus B14 waren in den Bilddateien nicht zu erkennen.
+- **Offen:** Vitrine aus B14 und B16, beide brauchen den Rechenserver ([Beobachtungen](../beobachtungen/raeume-und-bilder.md)).
+
+Der Bericht darunter gibt den Stand vor der Behebung wieder.
+
 ## Urteil
 
 Die Abenteuer sind technisch heil: Jedes Gerücht hat mindestens eine Quelle, keine Kette ist tot, kein Fassungsbild fehlt. Zwei Regeln lassen sich aber aushebeln oder führen ohne Hinweis ins Leere (A1, A2).

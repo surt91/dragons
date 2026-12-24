@@ -140,9 +140,11 @@ const QUELLEN = {
     .map((f) => moment('farbschlag', f.woche, stand.drachen[f.tiere[0] ?? ''] ?? null, null, { farbschlag: f.name })),
   seelenband: bindungsQuelle('seelenband'),
   expedition: (stand, jahr) => Object.entries(stand.expeditionen.erlebt).flatMap(([id, e]) => {
-    if (e.gelungen === undefined || !imJahr(e.gelungen, jahr)) return [];
+    // Eine Wildfang-Reise gelingt immer wieder (ADR 0051): In die Chronik kommt nur das erste Mal.
+    const erstes = e.erstmalsGelungen ?? e.gelungen;
+    if (erstes === undefined || !imJahr(erstes, jahr)) return [];
     for (const d of Object.values(stand.drachen)) {
-      const l = d.lebensbuch.find((x) => x.art === 'expedition' && x.woche === e.gelungen && x.bezug === `expedition:${id}`);
+      const l = d.lebensbuch.find((x) => x.art === 'expedition' && x.woche === erstes && x.bezug === `expedition:${id}`);
       if (l) return [moment('expedition', l.woche, d, l)];
     }
     return [];

@@ -36,7 +36,7 @@ export const CHRONIK_MOMENT = {
  */
 export const CHRONIK_LEBENSBUCH = {
   beiname: 'beiname', fundstueck: 'fundstueck',
-  bindung: null, ausflug: null, expedition: null,
+  bindung: null, ausflug: null, expedition: null, besuch: null,
   schlupf: null, sieg: null, titel: null, abschied: null, abgabe: null,
   ankunft: null, namensgebung: null, phasenwechsel: null, zuchtreif: null, eigenheit: null, vorliebe: null, ersterStart: null,
   nachkommen: null, ruhestand: null, kinderstube: null, zuchtbuch: null, erfolg: null, technik: null, werkbank: null, blessur: null,

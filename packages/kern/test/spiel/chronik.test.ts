@@ -43,6 +43,19 @@ describe('Gestütschronik (ADR 0052)', () => {
     } satisfies ChronikSeite);
   });
 
+  it('das erste Gelingen einer Wildfang-Reise bleibt in seinem Jahr, auch wenn eine spätere wieder gelingt', () => {
+    const basis = wochen(reich(leeresGestuet(5)), 2 * WOCHEN_JE_JAHR);
+    const t = fuegeTierHinzu(basis, { geschlecht: 'weiblich' });
+    const erste = absoluteWoche(1, 5);
+    const zweite = absoluteWoche(2, 5);
+    const eintrag = (woche: number) => ({ woche, art: 'expedition' as const, bezug: 'expedition:glutkluefte', text: 'Von der Reise zurück.' });
+    let s = aendereDrache(t.stand, t.id, { lebensbuch: [eintrag(erste), eintrag(zweite)] });
+    const glutkluefte = { versuche: 2, ersteWoche: erste, ersterDrache: t.id, gelungen: zweite, erstmalsGelungen: erste };
+    s = { ...s, expeditionen: { ...s.expeditionen, erlebt: { glutkluefte } } };
+    const reisen = (jahr: number): number => chronik(s, jahr).momente.filter((m) => m.art === 'expedition').length;
+    expect([reisen(1), reisen(2)]).toEqual([1, 0]);
+  });
+
   it('zählt auch Tiere, die das Archiv später entfernt: selbst wer in Woche 1 schlüpft und geht, ist beim Festhalten noch da', () => {
     expect(LEBENSBUCH_ARCHIV.drachenNachWochen).toBeGreaterThanOrEqual(WOCHEN_JE_JAHR);
     let s = wochen(reich(leeresGestuet(4)), WOCHEN_JE_JAHR);

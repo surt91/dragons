@@ -339,7 +339,7 @@ export { rivalenPost } from './rivalen-post.ts';
 /** Verhältnis zu den Rivalen und eigener Festtag (ADR 0049). */
 export { rivalenVerhaeltnis, verhaeltnisMindestens, mitVerhaeltnis, type RivalenVerhaeltnis } from './rivalen-verhaeltnis.ts';
 export {
-  festkosten, naechsterFesttermin, moeglicheGaeste, festGrund, festStufeGrund, pruefeEigenesFest, richteFestAus, angesetztesFest, type Festkosten,
+  festkosten, festRuf, naechsterFesttermin, moeglicheGaeste, festGrund, festStufeGrund, pruefeEigenesFest, richteFestAus, angesetztesFest, type Festkosten,
 } from './eigenes-fest.ts';
 export {
   FEST_STUFEN, FEST_STUFE, FEST_ARTEN, FEST_ART, FEST_NAME, FEST_VORLAUF, type FestStufe, type FestStufeDef, type FestArt, type FestArtDef, type Ausschreibung,

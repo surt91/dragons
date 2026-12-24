@@ -7,10 +7,11 @@
 import {
   type Ausschreibung, FEST_ART, FEST_BRIEF, FEST_GRUENDE, FEST_STUFE, FEST_STUFEN, FEST_VORLAUF, type FestStufe,
 } from './daten/eigenes-fest.ts';
+import { JOST_BRIEF } from './daten/post.ts';
 import type { RivaleId } from './daten/wettbewerb.ts';
 import { baueEigenesFest, festtagInWoche } from './festtage.ts';
 import { aufzaehlung, festerZufall, kalender } from './grundlagen.ts';
-import { ABSENDER, schreibeBrief } from './post.ts';
+import { ABSENDER, briefschluss, schreibeBrief } from './post.ts';
 import { RIVALEN_MIT_GESICHT, rivaleBegegnet, rivalenGestuet, zuechter, zuechterName } from './rivalen.ts';
 import { schreibeFestdank } from './rivalen-post.ts';
 import { mitVerhaeltnis, rivalenVerhaeltnis } from './rivalen-verhaeltnis.ts';
@@ -33,6 +34,11 @@ export function festkosten(stand: Pick<Spielstand, 'schwierigkeit'>, stufe: Fest
   const bewirtung = preisNachGrad(w, def.bewirtung);
   const unterbringung = gaeste * preisNachGrad(w, def.jeGast);
   return { preisgeld, bewirtung, gaeste: unterbringung, gesamt: preisgeld + bewirtung + unterbringung };
+}
+
+/** Ruf, den ein Fest beim jetzigen Ruf bringt: höchstens bis zum Deckel seiner Liga. */
+export function festRuf(stand: Spielstand, stufe: FestStufe): number {
+  return ligaRuf(stand.gestuet.ruf, FEST_STUFE[stufe].liga, FEST_STUFE[stufe].ruf).ruf;
 }
 
 /** Woche, in der ein Fest stattfände, zu dem jetzt eingeladen wird: nach `FEST_VORLAUF`, nie auf einem Festtag. */
@@ -103,7 +109,7 @@ export function meldeEigenesFest(stand: Spielstand): Spielstand {
   if (e?.woche !== stand.woche) return stand;
   return schreibeBrief(stand, {
     art: 'einladung', absender: ABSENDER.stallbursche, betreff: FEST_BRIEF.betreff, festtagId: baueEigenesFest(e.woche, e).id,
-    text: FEST_BRIEF.text.replace('{gaeste}', aufzaehlung(e.gaeste.map(gastName))),
+    text: `${FEST_BRIEF.text.replace('{gaeste}', aufzaehlung(e.gaeste.map(gastName)))}\n\n${briefschluss(JOST_BRIEF.gruss, JOST_BRIEF.name)}`,
   });
 }
 
@@ -115,11 +121,11 @@ export function beendeEigenesFest(stand: Spielstand, woche: number): Spielstand 
   const e = stand.eigenesFest;
   if (e?.woche !== woche) return stand;
   const def = FEST_STUFE[e.stufe];
-  const r = ligaRuf(stand.gestuet.ruf, def.liga, def.ruf);
-  let s: Spielstand = { ...stand, gestuet: { ...stand.gestuet, ruf: stand.gestuet.ruf + r.ruf } };
+  const ruf = festRuf(stand, e.stufe);
+  let s: Spielstand = { ...stand, gestuet: { ...stand.gestuet, ruf: stand.gestuet.ruf + ruf } };
   for (const id of e.gaeste) s = mitVerhaeltnis(s, id, def.verhaeltnis);
   const folgen = [
-    ...(r.ruf > 0 ? [`Ruf +${r.ruf}`] : [rufDeckelFolge(def.liga)]),
+    ...(ruf > 0 ? [`Ruf +${ruf}`] : [rufDeckelFolge(def.liga)]),
     ...e.gaeste.flatMap((id) => {
       const v = rivalenVerhaeltnis(s, id);
       return v ? [`${gastName(id)}: Verhältnis +${def.verhaeltnis}, ${v.name}`] : [];

@@ -158,6 +158,8 @@ export type FensterAuftrag =
   | { art: 'pinnwand' }
   /** Aktenschrank im Kontor (ADR 0030): die Dossiers der Rivalen, denen das Gestüt begegnet ist. */
   | { art: 'aktenschrank' }
+  /** Zum eigenen Hoffest einladen (ADR 0049) */
+  | { art: 'hoffest' }
   | { art: 'training' }
   | { art: 'sonnenwiese' }
   | { art: 'menue' }
@@ -196,7 +198,7 @@ const WEGKLICKBAR: { readonly [A in FensterArt]: boolean } = {
   // der Übungslauf hat keine Folgen und lässt sich jederzeit beenden
   uebungslauf: true,
   ergebnis: true, preisverleihung: true, post: true, brief: true, kalender: true, einraeumen: true, truhe: true, schubladenschrank: true,
-  erinnerung: true, wandstueck: true, stueck: true, finanzen: true, notizbuch: true, rivale: true, rivalenVorstellung: true, pinnwand: true, aktenschrank: true, training: true, sonnenwiese: true,
+  erinnerung: true, wandstueck: true, stueck: true, finanzen: true, notizbuch: true, rivale: true, rivalenVorstellung: true, pinnwand: true, aktenschrank: true, hoffest: true, training: true, sonnenwiese: true,
   menue: true, einstieg: true,
   // Gründen ohne Siegel: Beim ersten Start geht es klassisch weiter, sonst bleibt der laufende Stand
   gruenden: true,
@@ -350,6 +352,7 @@ const KURZTEXT: { readonly [A in FensterArt]: KurztextLeser<A> } = {
   rivalenVorstellung: (wert) => (istRivaleId(wert) ? { art: 'rivalenVorstellung', rivaleId: wert } : null),
   pinnwand: nurArt('pinnwand'),
   aktenschrank: nurArt('aktenschrank'),
+  hoffest: nurArt('hoffest'),
   training: nurArt('training'),
   sonnenwiese: nurArt('sonnenwiese'),
   menue: nurArt('menue'),

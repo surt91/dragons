@@ -10,7 +10,7 @@
  */
 import {
   GEBAEUDE, type GebaeudeId, type Spielstand, type Zettelform, ZUCHTBUCH, abenteuerbuch, freieZuchtbuchPlaetze, gebaeudeInfo, gebaeudeStufe,
-  kalender, naechsterFesttag, pinnwand, pruefeAusbau, ungelesenePost,
+  kalender, naechsterFesttagFuer, pinnwand, pruefeAusbau, ungelesenePost,
 } from '@drachen/kern';
 import { fenster, zumRaum } from '../lib/fenster.ts';
 import { bild, gibtBild, istPlatzhalter } from './bilder.ts';
@@ -89,7 +89,7 @@ function aufbauenKontor(k: RaumKontext, v: Variante): Szene {
   }, { typ: 'buch' }, (za.h ?? 100) * 0.8, za.h ?? 100, gibtBild('kontor/zuchtbuch') ? 'kontor/zuchtbuch' : 'requisiten/lebensbuch'));
   flaechen.push({ id: 'schreibtisch', punkte: flaeche(v, 'schreibtisch'), hotspot: postHotspot });
 
-  const festtag = naechsterFesttag(s.woche);
+  const festtag = naechsterFesttagFuer(s);
   const bis = festtag.woche - s.woche;
   const kalenderText = `Wandkalender: ${festtag.name} ${bis === 0 ? 'diese Woche' : `in ${anzahl(bis, 'Woche', 'Wochen')}`} – öffnen`;
   const ka = anker(v, 'kalender');

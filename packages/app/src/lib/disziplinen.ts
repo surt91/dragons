@@ -5,7 +5,7 @@
  * Was nur einen Raum betrifft (Aushang in der Stadt, gemalte Pokale im Kontor), steht im Raum.
  */
 import {
-  ARTIKEL, DISZIPLIN, DISZIPLINEN, DISZIPLIN_NAMEN, type Disziplin, type Festtag, STRECKENPROFILE, TRAINING, ZIELBAHNEN, erfahrungsStufe,
+  ARTIKEL, DISZIPLIN, DISZIPLINEN, FEST_ART, DISZIPLIN_NAMEN, type Disziplin, type Festtag, STRECKENPROFILE, TRAINING, ZIELBAHNEN, erfahrungsStufe,
 } from '@drachen/kern';
 import type { InfoSchluessel } from './katalog.ts';
 import { attributName } from './texte.ts';
@@ -65,8 +65,12 @@ function festtagArt(f: Pick<Festtag, 'strecke' | 'zielbahn' | 'kampf'>, d: Diszi
   }
 }
 
-/** Alle Disziplinen eines Festtags in einer Zeile: „Schau, Rennen Sprint, Schießen auf Tonkrüge, Kampfliga“. */
-export function festtagText(f: Pick<Festtag, 'strecke' | 'zielbahn' | 'kampf'>): string {
+/**
+ * Alle Disziplinen eines Festtags in einer Zeile: „Schau, Rennen Sprint, Schießen auf Tonkrüge, Kampfliga“; beim eigenen
+ * Hoffest (ADR 0049) der eine Wettbewerb.
+ */
+export function festtagText(f: Pick<Festtag, 'strecke' | 'zielbahn' | 'kampf' | 'eigenes'>): string {
+  if (f.eigenes) return FEST_ART[f.eigenes.art].name;
   return DISZIPLINEN.map((d) => festtagArt(f, d)).join(', ');
 }
 

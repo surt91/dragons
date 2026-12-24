@@ -1,11 +1,12 @@
 <!--
   Wandkalender (Kontor): Datum, Jahreszeit mit ihren besonderen Tagen, die nächsten Festtage (mit Meisterschaft),
-  was gerade ansteht (Halt-Anlässe, offene Starts, Eier, die bald an einen Halter gehen) und „Weiter“ bzw. „Nur eine
+  das eigene Hoffest (ADR 0049), was gerade ansteht (Halt-Anlässe, offene Starts, Eier, die bald an einen Halter gehen) und „Weiter“ bzw. „Nur eine
   Woche“ – dieselben Funktionen wie in der Leiste. Von hier aus auch der Plan der Jahreszeit.
 -->
 <script lang="ts">
-  import { BRUT, besondereTage, festtagVorschau, kalender, zuwendungsplan } from '@drachen/kern';
+  import { BRUT, angesetztesFest, besondereTage, festGrund, festtagVorschau, kalender, zuwendungsplan } from '@drachen/kern';
   import Fenster from './Fenster.svelte';
+  import Aktionsknopf from '../lib/komponenten/Aktionsknopf.svelte';
   import Info from '../lib/komponenten/Info.svelte';
   import Piktogramm from '../lib/komponenten/Piktogramm.svelte';
   import { spiel } from '../lib/spiel.svelte.ts';
@@ -20,6 +21,7 @@
   const tage = $derived(besondereTage(s));
   const plan = $derived(zuwendungsplan(s));
   const festtage = $derived(festtagVorschau(s, 4));
+  const hoffest = $derived(angesetztesFest(s));
   const offen = $derived(offeneHalte(s));
   const starts = $derived(s.wettbewerb.offeneStarts.length);
   const abgabe = $derived(Object.values(s.eier).filter((e) => e.zustand === 'gelagert' && e.gelegt + BRUT.lagerWochen - s.woche <= 1).length);
@@ -46,6 +48,12 @@
       </li>
     {/each}
   </ul>
+  <h3><Piktogramm name="gestuet" /> Eigenes Hoffest<Info von="hoffest" /></h3>
+  {#if hoffest}
+    <p data-hoffest-angesetzt><strong>{wann(hoffest.woche)}</strong>: {hoffest.name}, {hoffest.art}</p>
+  {:else}
+    <Aktionsknopf art="leise" grund={festGrund(s)} onclick={() => oberflaeche.oeffne({ art: 'hoffest' })}><Piktogramm name="person" /> Zum Hoffest einladen</Aktionsknopf>
+  {/if}
   {#if grund}<p class="klein"><Piktogramm name="warnung" /> {grund}</p>{/if}
   {#snippet fuss()}
     <button class="knopf leise" type="button" onclick={() => oberflaeche.oeffne({ art: 'jahreszeit' })}><Piktogramm name="kalender" /> Plan der Jahreszeit</button>

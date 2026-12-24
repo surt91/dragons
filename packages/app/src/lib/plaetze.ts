@@ -24,6 +24,8 @@ export interface Aufschrift {
   readonly woche: number;
   /** Zuletzt gespielt (ms seit 1970). */
   readonly gespielt: number;
+  /** Name des geschafften Szenarios (ADR 0056); fehlt = keines geschafft. */
+  readonly stern?: string;
 }
 
 export interface Platz {
@@ -66,7 +68,7 @@ export function schreibeGeprueft(speicher: Speicher, schluessel: string, wert: s
 function alsAufschrift(roh: unknown): Aufschrift | null {
   const a = roh as Partial<Aufschrift> | null | undefined;
   return a && typeof a.gestuet === 'string' && typeof a.woche === 'number' && typeof a.gespielt === 'number'
-    ? { gestuet: a.gestuet, woche: a.woche, gespielt: a.gespielt }
+    ? { gestuet: a.gestuet, woche: a.woche, gespielt: a.gespielt, ...(typeof a.stern === 'string' ? { stern: a.stern } : {}) }
     : null;
 }
 

@@ -281,6 +281,7 @@ export const KATALOG = {
   voreinstellung: e('gruendung', 'Voreinstellung', 'Normal oder Sandbox legt deine Gründungspunkte fest. In der Sandbox ist alles erlaubt, auch seltene Arten. Preise und Gegner sind in beiden gleich.', ['gruendungspunkte']),
   klassischerStart: e('gruendung', 'Klassischer Start', 'Zwei Funkendrachen und ihr erstes Ei. An ihnen lernst du die Zucht kennen. Für dein erstes Spiel genügt dieser Start.'),
   gruendungsmarkt: e('gruendung', 'Gründungsmarkt', 'Du wählst zwei oder drei Drachen aus einem Angebot. Jeder kostet Gründungspunkte nach seinen Anlagen. Du siehst nur, was man mit bloßem Auge erkennt, und die Zertifikate.', ['gruendungspunkte', 'zertifikat']),
+  szenario: e('gruendung', 'Szenario', 'Ein vorgegebenes Gestüt mit einem Ziel und einer Frist. Schaffst du es bis zum Ende der Frist, bekommt das Gestüt einen Stern in der Liste. Danach spielst du in jedem Fall ohne Frist weiter.', ['mehrereGestuete', 'pinnwand']),
   gruenderwerkstatt: e('gruendung', 'Gründerwerkstatt', 'Du stellst dein Gründerpaar selbst zusammen, Gen für Gen. Jede Abweichung vom Wildtyp kostet Gründungspunkte. Sie nützt vor allem, wenn du das Spiel schon kennst.', ['gruendungspunkte', 'wildtyp', 'idealAllel']),
   gruendungspunkte: e('gruendung', 'Gründungspunkte', 'Damit bezahlst du deine Gründer. Seltene Anlagen und Ideal-Allele kosten mehr, Nachteile geben Punkte zurück.', ['rueckgabe', 'voreinstellung']),
   wildtyp: e('gruendung', 'Wildtyp', 'Ein gewöhnliches Tier der Art: an jedem Gen die häufigste Anlage. Er kostet keine Punkte.'),

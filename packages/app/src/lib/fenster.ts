@@ -34,7 +34,7 @@ export type NotizbuchReiter = (typeof NOTIZBUCH_REITER)[number];
 const istNotizbuchReiter = (x: string): x is NotizbuchReiter => (NOTIZBUCH_REITER as readonly string[]).includes(x);
 
 /** Schritte beim Gründen: Urkunde, Startweg, dann Gründungsmarkt oder Gründerwerkstatt. */
-const GRUENDEN_SCHRITTE = ['urkunde', 'start', 'markt', 'werkstatt'] as const;
+const GRUENDEN_SCHRITTE = ['urkunde', 'start', 'markt', 'werkstatt', 'szenario'] as const;
 export type GruendenSchritt = (typeof GRUENDEN_SCHRITTE)[number];
 const istGruendenSchritt = (x: string): x is GruendenSchritt => (GRUENDEN_SCHRITTE as readonly string[]).includes(x);
 
@@ -169,12 +169,14 @@ export type FensterAuftrag =
   | { art: 'zuchttausch'; rivaleId: RivaleId }
   /** Der angekündigte Besuch und wem er begegnen möchte (ADR 0054) */
   | { art: 'besuch' }
+  /** Ziel, Restzeit und Ausgang des Szenarios (ADR 0056) */
+  | { art: 'szenario' }
   | { art: 'training' }
   | { art: 'sonnenwiese' }
   | { art: 'menue' }
   | { art: 'einstieg' }
   /**
-   * Gestüt gründen (ADR 0031): Urkunde, Startweg, Gründungsmarkt bzw. Gründerwerkstatt. `schritt` und `grad` schlagen
+   * Gestüt gründen (ADR 0031): Urkunde, Startweg, Gründungsmarkt, Gründerwerkstatt bzw. Szenario. `schritt` und `grad` schlagen
    * einen Schritt mit einer Voreinstellung auf (Vorführadressen `?gruenden=werkstatt&voreinstellung=normal`).
    */
   | { art: 'gruenden'; schritt?: GruendenSchritt; grad?: Schwierigkeit }
@@ -207,7 +209,7 @@ const WEGKLICKBAR: { readonly [A in FensterArt]: boolean } = {
   // der Übungslauf hat keine Folgen und lässt sich jederzeit beenden
   uebungslauf: true,
   ergebnis: true, preisverleihung: true, post: true, brief: true, kalender: true, einraeumen: true, truhe: true, schubladenschrank: true,
-  erinnerung: true, wandstueck: true, stueck: true, finanzen: true, notizbuch: true, rivale: true, rivalenVorstellung: true, pinnwand: true, aktenschrank: true, hoffest: true, zuchttausch: true, besuch: true, training: true, sonnenwiese: true,
+  erinnerung: true, wandstueck: true, stueck: true, finanzen: true, notizbuch: true, rivale: true, rivalenVorstellung: true, pinnwand: true, aktenschrank: true, hoffest: true, zuchttausch: true, besuch: true, szenario: true, training: true, sonnenwiese: true,
   menue: true, einstieg: true,
   // Gründen ohne Siegel: Beim ersten Start geht es klassisch weiter, sonst bleibt der laufende Stand
   gruenden: true,
@@ -369,6 +371,7 @@ const KURZTEXT: { readonly [A in FensterArt]: KurztextLeser<A> } = {
   hoffest: nurArt('hoffest'),
   zuchttausch: (wert) => (istRivaleId(wert) ? { art: 'zuchttausch', rivaleId: wert } : null),
   besuch: nurArt('besuch'),
+  szenario: nurArt('szenario'),
   training: nurArt('training'),
   sonnenwiese: nurArt('sonnenwiese'),
   menue: nurArt('menue'),

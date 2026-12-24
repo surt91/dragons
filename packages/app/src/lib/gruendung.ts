@@ -16,7 +16,7 @@ export const GENGRUPPE_NAME = {
 
 /** Erklärung je Startweg. */
 export const GRUENDUNGSWEG_INFO = {
-  klassisch: 'klassischerStart', markt: 'gruendungsmarkt', werkstatt: 'gruenderwerkstatt',
+  klassisch: 'klassischerStart', markt: 'gruendungsmarkt', werkstatt: 'gruenderwerkstatt', szenario: 'szenario',
 } as const satisfies Record<Gruendungsweg, InfoSchluessel>;
 
 /** Was der Startweg in einem Satz bietet (Zustand, keine Erklärung). */
@@ -24,6 +24,7 @@ export const GRUENDUNGSWEG_SATZ = {
   klassisch: 'Zwei Funkendrachen und ihr erstes Ei.',
   markt: `Wähle ${GRUENDUNGSMARKT.auswahl[0]} oder ${GRUENDUNGSMARKT.auswahl[1]} Drachen aus einem Angebot.`,
   werkstatt: 'Stelle dein Gründerpaar selbst zusammen.',
+  szenario: 'Ein vorgegebenes Gestüt mit Ziel und Frist.',
 } as const satisfies Record<Gruendungsweg, string>;
 
 /** Voreinstellung in einem Satz (Zustand), aus ihrer Zeile in `GRUENDUNG_JE_GRAD`. */

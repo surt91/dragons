@@ -40,6 +40,7 @@
     { raum: 'hof', ort: 'Übersicht', eintraege: [
       { name: 'Sonnenwiese', fenster: { art: 'sonnenwiese' } },
       { name: 'Was ansteht', fenster: { art: 'halt' } },
+      ...(spiel.stand.szenario ? [{ name: 'Szenario', fenster: { art: 'szenario' } } as const] : []),
       { name: 'Atelier der Malerin', fenster: { art: 'atelier' } },
     ] },
     { raum: 'stall', ort: 'Stall', eintraege: [

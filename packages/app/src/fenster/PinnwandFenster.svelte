@@ -1,7 +1,7 @@
 <!--
   Pinnwand im Kontor (ADR 0030): die Übersicht über alles, was gerade läuft, in Gruppen (Aufträge, Hinweise, Unterwegs,
   Nächster Festtag, Laufendes, Aus der Zeitung). Jede Zeile ist ein Knopf zur Quelle (Abenteuerbuch, Steckbrief,
-  Anschlagbrett, Lehrauftrag, Ei, Brief, Dossier); das neue Fenster legt sich darüber, Schließen führt hierher zurück.
+  Anschlagbrett, Lehrauftrag, Ei, Brief, Besuch, Dossier); das neue Fenster legt sich darüber, Schließen führt hierher zurück.
   Gruppen ohne Einträge erscheinen nicht. Alles kommt aus `pinnwand` im Kern.
 
   Gesehen: Beim Öffnen merkt der Kern die Einträge (`sehePinnwandAn`); was dabei neu war, bleibt im Fenster markiert.

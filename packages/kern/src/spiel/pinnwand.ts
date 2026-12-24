@@ -19,6 +19,7 @@ import {
   type PinnwandArt, type PinnwandGruppe, type Zettelform,
 } from './daten/pinnwand.ts';
 import { LIGA_REIHENFOLGE, LIGEN, NENNUNGSLIMIT, type RivaleId, WETTBEWERBSMODUS } from './daten/wettbewerb.ts';
+import { besuchInfo } from './besuch.ts';
 import { eigeneLiga, eigeneZeile, ligatabelle, naechsterSpieltag } from './kampfliga.ts';
 import { SPIELTAG_WOCHEN } from './kampfliga-plan.ts';
 import { turnierStatusImJahr } from './kampfturnier.ts';
@@ -48,6 +49,7 @@ export type PinnwandZiel =
   | { readonly art: 'person'; readonly personalId: string }
   | { readonly art: 'ei'; readonly eiId: string }
   | { readonly art: 'brief'; readonly briefId: string }
+  | { readonly art: 'besuch' }
   | { readonly art: 'dossier'; readonly rivale: RivaleId };
 
 export interface PinnwandEintrag {
@@ -289,6 +291,21 @@ function schonungQuelle(stand: Spielstand): Roh[] {
     }));
 }
 
+function besuchQuelle(stand: Spielstand): Roh[] {
+  const b = besuchInfo(stand);
+  if (b?.status !== 'offen') return [];
+  const bis = b.bis - stand.woche;
+  return [{
+    art: 'besuch', schluessel: `besuch:${b.woche}`, signatur: '', frist: b.bis,
+    titel: text(PINNWAND_TEXTE.besuchTitel, { name: b.name }),
+    zeilen: [
+      text(b.rivale ? PINNWAND_TEXTE.besuchWunsch : PINNWAND_TEXTE.besuchWunschMehrere, { wunsch: b.wunsch }),
+      bis === 0 ? PINNWAND_TEXTE.besuchFristJetzt : text(PINNWAND_TEXTE.besuchFrist, { wochen: wochen(bis) }),
+    ],
+    ziel: { art: 'besuch' },
+  }];
+}
+
 function briefQuelle(stand: Spielstand): Roh[] {
   return stand.post.filter((b) => !b.gelesen && PINNWAND_BRIEF[b.art]).map((b) => ({
     art: 'brief', schluessel: `brief:${b.id}`, signatur: '', frist: null, titel: b.betreff,
@@ -399,6 +416,7 @@ const QUELLEN = {
   fortbildung: fortbildungQuelle,
   schlupf: schlupfQuelle,
   schonung: schonungQuelle,
+  besuch: besuchQuelle,
   brief: briefQuelle,
   ausschnitt: ausschnittQuelle,
 } as const satisfies Readonly<Record<PinnwandArt, (stand: Spielstand) => readonly Roh[]>>;

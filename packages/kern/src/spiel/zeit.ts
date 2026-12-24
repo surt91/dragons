@@ -223,7 +223,7 @@ const BERICHT_RANG = {
   insolvenz: 0, warnung: 1, mangel: 1, abschied: 2, schlupf: 3, taubesEi: 3, eiVerfallen: 3, mutation: 3, bindung: 4,
   wettbewerb: 5, lehrauftrag: 5, personal: 5, phasenwechsel: 6, kinderstube: 6, schlupfbrief: 7, zuchtbuch: 7, eiAbgegeben: 8, neuesJahr: 9,
   besondererTag: 10, entdeckung: 11, notizbuch: 12, markt: 13, jahreszeit: 99, tagewerk: 99, kosten: 99, expedition: 4, werkbank: 10,
-  blessur: 4, auftrag: 6, deckdienst: 6,
+  blessur: 4, auftrag: 6, deckdienst: 6, besuch: 10,
 } as const satisfies Readonly<Record<EreignisArt, number>>;
 
 /** Höchstzahl der Zeilen im Bericht; der Rest wird als „noch N Neuigkeiten“ zusammengefasst. */

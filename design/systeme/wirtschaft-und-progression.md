@@ -74,7 +74,7 @@ Entschieden in [ADR 0035](../entscheidungen/0035-lieferauftraege-und-deckanfrage
 - Für das Kern-1.0 reicht eine einfache Simulation: Die Linien der Rivalen „driften“ über Tabellenwerte, statt wirklich gezüchtet zu werden ([Roadmap](../roadmap.md)).
 - Die Jahreswertung des Langzeit-Slice führt acht Rivalen-Gestüte ([ADR 0013](../entscheidungen/0013-zeit-im-fluss-saisonkalender-und-halte.md)). Fünf davon haben einen Züchter mit Gesicht, die übrigen drei bleiben Feldfüller (entschieden 2026-11-17, [ADR 0027](../entscheidungen/0027-rivalen-mit-gesichtern.md)). Beziehungswert, Deckdienste der Rivalen und Abwerben gehören nicht zu diesem Umfang; die Rivalen werden über die Jahre nicht stärker.
 
-**Verhältnis:** Jeder Züchter, dem das Gestüt begegnet ist, steht in einer Stufe: bekannt, geschätzt oder befreundet ([ADR 0049](../entscheidungen/0049-eigener-festtag.md)). Es wächst durch das eigene Hoffest und durch den Zuchttausch. Es steht im Dossier und ist von der Bilanz unabhängig. Schwellen: `VERHAELTNIS_STUFE` in `daten/rivalen.ts`.
+**Verhältnis:** Jeder Züchter, dem das Gestüt begegnet ist, steht in einer Stufe: bekannt, geschätzt oder befreundet ([ADR 0049](../entscheidungen/0049-eigener-festtag.md)). Es wächst durch das eigene Hoffest, durch den Zuchttausch und durch Besuche auf dem Gestüt ([ADR 0054](../entscheidungen/0054-besuch-auf-dem-gestuet.md)). Es steht im Dossier und ist von der Bilanz unabhängig. Schwellen: `VERHAELTNIS_STUFE` in `daten/rivalen.ts`.
 
 **Zuchttausch:** Ab „geschätzt“ gibt ein Züchter ein Ei aus seiner Linie gegen eines aus eigener Zucht ([ADR 0053](../entscheidungen/0053-zuchttausch-mit-rivalen.md), [Aufzucht](aufzucht.md)). Die Gegengabe muss beim Halter mindestens so viel bringen; so ist der Tausch keine Goldquelle.
 

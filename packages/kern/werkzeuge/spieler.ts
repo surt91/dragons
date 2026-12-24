@@ -58,7 +58,7 @@ import {
   zuchtbuch, zuchtnotizbuch, haltInfo, neuesSpiel, type NeuesSpielOptionen, type WeiterErgebnis, type SpielArt, erzeugeGruender, rassestandard,
   AUSFLUG_SZENEN, type AusflugSzene, type GeruechtId, type WahlIndex, wahlAn, abenteuerbuch, abenteuerbuchSeite, alsLeistung, ausflugsProbe, ergebnisBeiP, gegenstandsAngebot, geheGeruechtNach, geruechtSpuren, kaufeGegenstand,
   type ProbenAusfuehrung, type ProbenErgebnis, type ProbenEinschaetzung, zieleBeiFuehrung, werkbank, pruefeFertigen, fertige, expeditionen, expeditionsPlanung, brecheAuf,
-  schonungsGrund, wertetAlsLiga, type Ligaausgang,
+  besuchInfo, zeigeBesuch, schonungsGrund, wertetAlsLiga, type Ligaausgang,
 } from '../src/index.ts';
 
 export type Haltung = 'bindung' | 'zucht';
@@ -82,6 +82,8 @@ export interface Spielerprofil {
   readonly ohneKampf?: boolean;
   /** Lädt jedes Jahr zum eigenen Hoffest, sobald es geht (ADR 0049); sonst nie. */
   readonly hoffest?: boolean;
+  /** Zeigt jedem Besuch den ersten passenden Drachen (ADR 0054); sonst lässt er die Frist verstreichen. */
+  readonly besuche?: boolean;
   /** Gründung statt des klassischen Starts (Probe des Spielstarts, `gruenderpaare.ts`): Optionen für `neuesSpiel` je Seed. */
   readonly gruendung?: (seed: number) => NeuesSpielOptionen;
 }
@@ -90,7 +92,7 @@ export interface Spielerprofil {
 export type HandlungsArt =
   | 'name' | 'plan' | 'training' | 'tag' | 'start' | 'verpaarung' | 'brut' | 'eiAbgabe' | 'kinderstube' | 'zuchtbuch'
   | 'farbschlag' | 'kauf' | 'ausbau' | 'personal' | 'ruhestand' | 'vermittlung' | 'verkauf' | 'drachenkauf' | 'ausruestung'
-  | 'werkbank' | 'expedition' | 'schonung' | 'hoffest';
+  | 'werkbank' | 'expedition' | 'schonung' | 'hoffest' | 'besuch';
 
 export interface StartProtokoll {
   readonly liga: Liga;
@@ -304,8 +306,16 @@ export function erzeugeSpieler(profil: Spielerprofil, seed: number): Spieler {
     if (!profil.ohneExpeditionen) s = werkbankUndExpeditionen(s, tue);
     s = drachenkauf(s, tue);
     if (profil.hoffest) s = hoffest(s, tue);
+    if (profil.besuche) s = besuch(s, tue);
     s = geldnot(s, tue);
     return { stand: s, handlungen: h };
+  }
+
+  function besuch(s: Spielstand, tue: Tue): Spielstand {
+    const wahl = besuchInfo(s)?.kandidaten.find((k) => k.grund === null);
+    if (!wahl) return s;
+    tue('besuch');
+    return zeigeBesuch(s, wahl.drachenId);
   }
 
   /** Hoffest: die höchste mögliche Stufe mit so vielen Gästen wie erlaubt, jedes Jahr eine andere Ausschreibung. */

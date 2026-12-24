@@ -54,6 +54,7 @@ Verbindliche Designentscheidungen im Format *Architecture Decision Record*: kurz
 | [0048](0048-eigene-zuchtziele.md) | Eigene Zuchtziele: je Merkmal ein Wunsch, das Spiel zeigt passende Drachen und Eier (am Ei nur, was die Geräte zeigen) | angenommen (Einzelheiten abzunehmen) | 2026-12-24 |
 | [0049](0049-eigener-festtag.md) | Eigener Festtag: einmal im Jahr lädt das Gestüt Rivalen zum Hoffest; Gold wird zu Ruf und Verhältnis (ergänzt 0013 und 0027) | angenommen; Einzelheiten abzunehmen | 2026-12-24 |
 | [0053](0053-zuchttausch-mit-rivalen.md) | Zuchttausch mit Rivalen: ein Ei gegen ein Ei aus der Linie eines Züchters, je nach Verhältnis (ergänzt 0027, baut auf 0049 auf) | angenommen; Einzelheiten abzunehmen | 2026-12-24 |
+| [0054](0054-besuch-auf-dem-gestuet.md) | Besuch auf dem Gestüt: Rivalen oder Dorfkinder wollen einen bestimmten Drachen sehen; Bindung, Verhältnis und ein Eintrag im Lebensbuch (ergänzt 0027, 0030 und 0049) | angenommen; Einzelheiten abzunehmen | 2026-12-24 |
 
 Die Entscheidungen 0011–0014 stammen aus der [Konzept-Überarbeitung vom 2026-11-11](../reviews/2026-11-11-konzept-ueberarbeitung.md). Der Auftraggeber hat sie am selben Tag angenommen; jede enthält einen Abschnitt mit den Startwerten für die Umsetzung.
 

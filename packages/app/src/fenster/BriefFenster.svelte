@@ -15,7 +15,7 @@
 -->
 <script lang="ts">
   import {
-    type BriefArt, type LocusId, type SchlupfbriefInfo, auftragInfo, aushaengeschildImBrief, beiGestuet, briefTon, deckanfrageInfo,
+    type BriefArt, type LocusId, type SchlupfbriefInfo, auftragInfo, aushaengeschildImBrief, beiGestuet, type BesuchsStatus, besuchInfo, briefTon, deckanfrageInfo,
     gebeAuftragAuf, lehneAuftragAb, lehneDeckanfrageAb, liefereAuftrag, markiereGelesen, nehmeAuftragAn, nehmeDeckanfrageAn,
     schlupfbriefInfo, sichtbareInfo, stallDrachen, kalender, preiseAmFesttag, preiseDerEhrung, ungelesenePost, urkundeVon, veranstaltung,
   } from '@drachen/kern';
@@ -61,10 +61,12 @@
     readonly ehrung: boolean;
     /** Führt zum Anschlagbrett in der Stadt. */
     readonly anschlagbrett: boolean;
+    /** Kündigt einen Besuch an und führt zu ihm, solange er der jüngste ist (`besuchInfo`). */
+    readonly besuch: boolean;
   }
 
   const STANDARD: BriefAnzeige = {
-    tierBild: false, urkunde: null, zeitraum: false, namenHinweis: false, schlupf: false, ehrung: false, anschlagbrett: false,
+    tierBild: false, urkunde: null, zeitraum: false, namenHinweis: false, schlupf: false, ehrung: false, anschlagbrett: false, besuch: false,
   };
 
   /** Darstellung und Zusatzaktionen je Briefart – vollständig, damit eine neue BriefArt hier einen Typfehler meldet. */
@@ -85,6 +87,7 @@
     auftrag: STANDARD,
     deckanfrage: { ...STANDARD, tierBild: true },
     abenteuerbrief: STANDARD,
+    besuch: { ...STANDARD, besuch: true },
     ehreneinladung: { ...STANDARD, tierBild: true, urkunde: { titel: 'Einladung an den Hof', farbe: 'gold' } },
   } as const satisfies Readonly<Record<BriefArt, BriefAnzeige>>;
 
@@ -157,6 +160,14 @@
   /** Lebt als Halter-Tier: im Zuchtbuch nachschlagen. */
   const inDerLinie = $derived(drache && drache.status !== 'verkauft' && drache.status !== 'fremd' ? drache : undefined);
   /** Lieferauftrag (ADR 0035): Details, Status, passende Drachen. */
+  /** Angekündigter Besuch: Knopf zu seinem Fenster, nur solange es etwas zu tun oder zu sehen gibt. */
+  const BESUCH_KNOPF = {
+    offen: 'Drachen zeigen', gezeigt: 'Moment ansehen', abgesagt: null, verstrichen: null,
+  } as const satisfies Readonly<Record<BesuchsStatus, string | null>>;
+  const besuchKnopf = $derived.by(() => {
+    const b = art?.besuch ? besuchInfo(s) : null;
+    return b && b.woche === brief?.woche ? BESUCH_KNOPF[b.status] : null;
+  });
   const auftrag = $derived(brief?.auftragId ? auftragInfo(s, brief.auftragId) : null);
   /** Deckanfrage (ADR 0035): Details, Status, Prüfgrund. */
   const deckanfrage = $derived(brief?.deckanfrageId ? deckanfrageInfo(s, brief.deckanfrageId) : null);
@@ -338,6 +349,7 @@
       {/if}
       {#if aktuell}<button class="knopf leise" type="button" onclick={() => oberflaeche.ersetze({ art: 'halt' })}>Was jetzt ansteht</button>{/if}
       {#if brief.rivale}<button class="knopf leise" type="button" onclick={() => oberflaeche.oeffne({ art: 'rivale', rivaleId: brief.rivale!.id })}><Piktogramm name="person" /> Dossier</button>{/if}
+      {#if besuchKnopf}<button class="knopf leise" type="button" data-zum-besuch onclick={() => oberflaeche.oeffne({ art: 'besuch' })}><Piktogramm name="person" /> {besuchKnopf}</button>{/if}
       {#if art?.ehrung}<button class="knopf leise" type="button" onclick={() => oberflaeche.oeffne({ art: 'jahreswertung' })}>Jahreswertung</button>{/if}
       {#if ehrungsJahr !== null}{@const jahr = ehrungsJahr}<button class="knopf leise" type="button" data-zur-preisverleihung onclick={() => oberflaeche.oeffne({ art: 'preisverleihung', anlass: { art: 'ehrung', jahr } })}>Preisverleihung</button>{/if}
       {#if urkundenFesttag}{@const festtagId = urkundenFesttag}<button class="knopf leise" type="button" data-zur-preisverleihung onclick={() => oberflaeche.oeffne({ art: 'preisverleihung', anlass: { art: 'festtag', festtagId } })}>Preisverleihung</button>{/if}

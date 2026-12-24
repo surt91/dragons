@@ -195,6 +195,12 @@ Entschieden in [ADR 0012](../entscheidungen/0012-jedes-ei-erzaehlt.md). Damit wi
 - Die Simulation der Rivalen bleibt im Kern-1.0 einfach: Ihre Linien „driften“ über Tabellenwerte ([Wirtschaft](wirtschaft-und-progression.md#rivalen)). Ihre Aushängeschilder sind aber echte, vollständig erzeugte Drachen.
 - **Umgesetzt (2026-11-17, [ADR 0027](../entscheidungen/0027-rivalen-mit-gesichtern.md), Einzelheiten vorläufig):** fünf Züchter, je ein Aushängeschild zur Zeit. Es ist abgeleitet aus Weltsamen, Gestüt und Spieljahr (nichts im Spielstand): vier Jahre Laufbahn – im ersten Jahr jung und eine Liga tiefer, dann auf der Höhe, im letzten Jahr der Abschied –, danach folgt ein Nachkomme aus derselben Linie, dessen Partner dem Ideal etwas näher steht. Altern zeigt sich nur in Erzählung und Aussehen, nie in der Stärke. Briefe: Glückwunsch, Stichelei, Abschied, Vorstellung des Nachfolgers, je im Ton des Züchters. Deckdienst-Angebote der Rivalen folgen erst mit dem Markt.
 
+## Besuch auf dem Gestüt
+
+Ein- bis zweimal im Spieljahr kündigt sich ein Gast an und möchte einen bestimmten Drachen sehen ([ADR 0054](../entscheidungen/0054-besuch-auf-dem-gestuet.md)): die Kinder aus dem Dorf oder ein Züchter, dem das Gestüt schon begegnet ist. Wer dem Gestüt nähersteht, kommt öfter. Gewünscht wird nur, was gerade ein anwesender Drache erfüllt, etwa eine Farbe, ein sanftes Wesen, ein Jungtier oder ein Sieger.
+
+Der Spieler zeigt einen passenden Drachen. Das stärkt die Bindung, bei einem Züchter auch das Verhältnis, und steht im Lebensbuch. Absagen und Verpassen haben keine Folgen, „Weiter“ hält für einen Besuch nicht an. Er kommt als Brief und hängt bis zum Ende der Frist an der Pinnwand. Zahlen, Gäste und Texte: `daten/besuch.ts`.
+
 ## Was im Kern neu gebraucht wird
 
 Für die Umsetzung in `packages/kern/src/spiel`:

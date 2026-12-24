@@ -78,6 +78,8 @@
  *   ist niemand angemeldet
  * - `zuchttausch`: der Stand `rivalen`, mit Ammerland befreundet und von Wolkenweid geschätzt (ADR 0053); in der
  *   Eierkiste liegt ein eigenes Gelege
+ * - `besuch`: der Stand `rivalen`, weitergespielt, bis sich der erste Züchter zu Besuch ankündigt (ADR 0054)
+ * - `besuchMoment`: ebenso mit den Dorfkindern, denen sich schon ein Drache gezeigt hat
  */
 import {
   DISZIPLINEN, type Disziplin, GERAETE, type GeraetId, type PartnerArt, SPIEL_ART, type SpielArt, type Spielstand, type StartErgebnis, type Zeitraumbericht, baueAus, behalteJungtier, benenneDrache,
@@ -87,12 +89,12 @@ import {
   standardArtVon, stellePersonalEin, type AusflugszielId, type GeruechtId, type ProbenAusfuehrung, ausflugsProbe, beginneAusflug, besondereTage,
   kaufeGegenstand, waehleTraining, pruefeAusflug, schatzkarte, waehleImAusflug, brecheAuf, fertige, gebaeudeStufe, istUnterwegs, pruefeExpedition, werkbank, LEHRAUFTRAG, ausstellbareStuecke, BESONDERE_FUNDSTUECKE, erinnerungen, type FundstueckId, haengeAuf, legeInsLager, nimmFundstueckAuf, stelleAuf, widmeGedenktafel, TECHNIKEN, beginneLehrauftrag, lehrauftraege, pruefeLehrauftrag, veranstaltungFuer, trageInZuchtbuchEin, verpaareDrachen, vermittleDrache, werteStartAus, zuchtbuch, zuwendungsplan, mitBlessur, pruefeTechnik, uebeTechnik, ligaGegner, type Liga, type Veranstaltung, nennungen, belegtNennung, DISZIPLIN,
   auftraegeVon, type Deckanfrage, type Lieferauftrag,
-  absoluteWoche, meisterschaftsWoche, richteFestAus, VERHAELTNIS_STUFE, mitVerhaeltnis,
+  absoluteWoche, meisterschaftsWoche, richteFestAus, VERHAELTNIS_STUFE, mitVerhaeltnis, besuchInfo, zeigeBesuch,
 } from '@drachen/kern';
 
 const DEMO_NAMEN = [
   'start', 'schlupf', 'kinderstube', 'erwachsen', 'ausgebaut', 'zucht', 'jungtiere', 'lindwurm', 'zielschiessen', 'trainingsplatz', 'trophaeenzimmer',
-  'abenteuer', 'proben', 'horn', 'grauschwinge', 'expedition', 'rivalen', 'kampf', 'turnier', 'himmelsdrache', 'kontor', 'auftraege', 'hoffest', 'zuchttausch',
+  'abenteuer', 'proben', 'horn', 'grauschwinge', 'expedition', 'rivalen', 'kampf', 'turnier', 'himmelsdrache', 'kontor', 'auftraege', 'hoffest', 'zuchttausch', 'besuch', 'besuchMoment',
 ] as const;
 export type DemoName = (typeof DEMO_NAMEN)[number];
 
@@ -917,6 +919,23 @@ function zuchttauschDemo(): Demo {
   return { stand: s, bericht };
 }
 
+/** Spielt weiter, bis ein Gast da ist: ein Züchter oder (`dorf`) die Dorfkinder. */
+function besuchDemo(dorf: boolean): Demo {
+  let { stand: s, bericht } = rivalenDemo();
+  for (let i = 0; i < 240; i++) {
+    const b = besuchInfo(s);
+    if (b?.status === 'offen' && (b.rivale === null) === dorf) break;
+    ({ stand: s, bericht } = woche(s));
+  }
+  return { stand: s, bericht };
+}
+
+function besuchMomentDemo(): Demo {
+  const { stand, bericht } = besuchDemo(true);
+  const wahl = besuchInfo(stand)?.kandidaten.find((k) => k.grund === null);
+  return { stand: wahl ? zeigeBesuch(stand, wahl.drachenId) : stand, bericht };
+}
+
 function kontorDemo(): Demo {
   let { stand: s, bericht } = rivalenDemo();
   // Genau ein Rivale ohne Akte (vier bekannt inkl. Kaltfurt, einer unbekannt; nachgetragen).
@@ -1168,7 +1187,7 @@ export const DEMOS: Readonly<Record<DemoName, () => Demo>> = {
   start, schlupf, kinderstube, erwachsen, ausgebaut, zucht, jungtiere, lindwurm, zielschiessen, trainingsplatz: trainingsplatzDemo,
   trophaeenzimmer: trophaeenzimmerDemo, abenteuer: abenteuerDemo, proben: probenDemo, horn: hornDemo, grauschwinge: grauschwingeDemo,
   expedition: expeditionDemo, rivalen: rivalenDemo, kampf: kampfDemo, turnier: turnierDemo,
-  himmelsdrache, kontor: kontorDemo, auftraege: auftraegeDemo, hoffest: hoffestDemo, zuchttausch: zuchttauschDemo,
+  himmelsdrache, kontor: kontorDemo, auftraege: auftraegeDemo, hoffest: hoffestDemo, zuchttausch: zuchttauschDemo, besuch: () => besuchDemo(false), besuchMoment: besuchMomentDemo,
 };
 
 /**

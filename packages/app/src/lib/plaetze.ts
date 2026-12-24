@@ -275,6 +275,8 @@ export async function loescheGestuet({ speicher, ablage, darfSchreiben }: Umgebu
     // Ohne IndexedDB liegt dort auch nichts; der Stand im Speicher lässt sich trotzdem löschen
     if (!datenImSpeicher(speicher, id)) throw e;
   }
+  // Während des Wartens kann ein anderer Tab übernommen und genau dieses Gestüt geöffnet haben
+  if (!darfSchreiben()) return FREMDER_TAB;
   raeumeSpeicher(speicher, id);
   return aendereVerzeichnis(speicher, (v) => ({ ...v, plaetze: v.plaetze.filter((p) => p.id !== id) }));
 }

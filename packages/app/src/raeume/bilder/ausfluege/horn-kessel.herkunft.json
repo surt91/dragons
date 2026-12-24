@@ -7,13 +7,14 @@
   "modell": "Nano Banana (Antigravity image-generator)",
   "datum": "2026-11-24",
   "groesse": [
-    960,
-    640
+    1500,
+    1000
   ],
   "roh_groesse": [
     1264,
     848
   ],
   "prompt": "A hand-coloured pen drawing like a naturalist's study, filling the whole image from edge to edge, 3:2 horizontal landscape composition: firm, lively line work in warm brown ink with fine parallel hatching in the shadows, washed over with transparent watercolour in natural colours so that the ink lines show through everywhere, on cream paper that is left open for the lights. Everything is washed in clear, light watercolour colours – bright and airy with the paper showing through, no dark heavy areas, no opaque paint, no smooth digital shading, no painted light effects, no white borders, no frame and no text. Match the exact pen-and-watercolour style of the attached reference images. Subject: A serene sunlit high-alpine rocky basin surrounded by pale mountain peaks above the clouds. Resting peacefully on a broad flat rock shelf in the RIGHT half of the image is a huge, ancient wild mountain dragon with weathered granite-grey and mossy scales and two large curved horns, looking calmly toward the left. Leave the entire LEFT half and the entire lower foreground strip completely empty, flat pale alpine rock and sparse moss as open stage space. Seen from a slightly elevated frontal view like a flat paper-theatre backdrop; keep the entire lower foreground strip and the entire left half clear and unobstructed as a stage floor. Only the single ancient wild dragon on the right side described above; strictly no second dragon, no people, no other animals.",
-  "entscheidung": "Auftraggeber 2026-11-24 (direkte Bilderzeugung mit Nano Banana, Bauabschnitt 3 / L3)"
+  "entscheidung": "Auftraggeber 2026-11-24 (direkte Bilderzeugung mit Nano Banana, Bauabschnitt 3 / L3)",
+  "neu_geliefert": "2026-12-24"
 }

@@ -3,5 +3,14 @@
   "szene": "post-forsthaus",
   "modell": "nano-banana (Auftraggeber)",
   "geliefert": "2026-11-28",
-  "webp_qualitaet": 82
+  "webp_qualitaet": 82,
+  "groesse": [
+    1500,
+    1000
+  ],
+  "roh_groesse": [
+    2528,
+    1696
+  ],
+  "neu_geliefert": "2026-12-24"
 }

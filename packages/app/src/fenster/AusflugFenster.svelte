@@ -29,7 +29,7 @@
   import { spiel } from '../lib/spiel.svelte.ts';
   import { oberflaeche } from '../lib/oberflaeche.svelte.ts';
   import { anzahl } from '../lib/texte.ts';
-  import { SZENEN_LAGEN, ausflugSzeneBild, szenenbildLage } from '../raeume/ausfluege.ts';
+  import { SZENEN_LAGEN, ausflugSzeneBild, szenenbildInWoche, szenenbildLage } from '../raeume/ausfluege.ts';
   import { drachenAussehen, kurzname } from '../raeume/hilfen.ts';
   import { briefAbsaetze } from './hilfen.ts';
   import { PROBEN_ART } from '../minispiele/proben.ts';
@@ -96,7 +96,8 @@
   const allein = $derived(probenAufgaben.map(einschaetzungVon));
   const bannGeloest = $derived(geloesteBannstuecke(s));
   /** Szenenbild (ADR 0032): 3:2-Kulisse mit passender Drachendarstellung (`ganz` | `nah` | `ohne`); `null`, solange die Szene noch keines hat. */
-  const szenenbild = $derived(szene ? ausflugSzeneBild(szene.bild, szene.ziel.id) : null);
+  const grundbild = $derived(szene ? ausflugSzeneBild(szene.bild, szene.ziel.id) : null);
+  const szenenbild = $derived(grundbild ? szenenbildInWoche(grundbild, s.woche) : null);
   const szenenDrache = $derived(szenenbild ? SZENEN_LAGEN[szenenbildLage(szenenbild)].drache : 'ohne');
   const ODILA_PORTRAET = { bild: 'portraets/odila', name: 'Odila vom Bergsee', rolle: 'Chronistin' } as const;
   const JOST_PORTRAET = { bild: 'portraets/stallbursche', name: 'Stallbursche Jost', rolle: 'Stallbursche' } as const;

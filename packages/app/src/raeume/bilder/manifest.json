@@ -2,57 +2,57 @@
   "ausfluege/bergsee-bad": {
     "datei": "ausfluege/bergsee-bad.webp",
     "art": "hintergrund",
-    "breite": 960,
-    "hoehe": 640,
+    "breite": 1500,
+    "hoehe": 1000,
     "vorladen": "bedarf"
   },
   "ausfluege/bergsee-einsiedelei": {
     "datei": "ausfluege/bergsee-einsiedelei.webp",
     "art": "hintergrund",
-    "breite": 960,
-    "hoehe": 640,
+    "breite": 1500,
+    "hoehe": 1000,
     "vorladen": "bedarf"
   },
   "ausfluege/bergsee-kristall": {
     "datei": "ausfluege/bergsee-kristall.webp",
     "art": "hintergrund",
-    "breite": 960,
-    "hoehe": 640,
+    "breite": 1500,
+    "hoehe": 1000,
     "vorladen": "bedarf"
   },
   "ausfluege/bergsee-spiegel": {
     "datei": "ausfluege/bergsee-spiegel.webp",
     "art": "hintergrund",
-    "breite": 960,
-    "hoehe": 640,
+    "breite": 1500,
+    "hoehe": 1000,
     "vorladen": "bedarf"
   },
   "ausfluege/bruch-geruecht": {
     "datei": "ausfluege/bruch-geruecht.webp",
     "art": "hintergrund",
-    "breite": 960,
-    "hoehe": 640,
+    "breite": 1500,
+    "hoehe": 1000,
     "vorladen": "bedarf"
   },
   "ausfluege/bruch-karren": {
     "datei": "ausfluege/bruch-karren.webp",
     "art": "hintergrund",
-    "breite": 960,
-    "hoehe": 640,
+    "breite": 1500,
+    "hoehe": 1000,
     "vorladen": "bedarf"
   },
   "ausfluege/bruch-mitte": {
     "datei": "ausfluege/bruch-mitte.webp",
     "art": "hintergrund",
-    "breite": 960,
-    "hoehe": 640,
+    "breite": 1500,
+    "hoehe": 1000,
     "vorladen": "bedarf"
   },
   "ausfluege/bruch-rand": {
     "datei": "ausfluege/bruch-rand.webp",
     "art": "hintergrund",
-    "breite": 960,
-    "hoehe": 640,
+    "breite": 1500,
+    "hoehe": 1000,
     "vorladen": "bedarf"
   },
   "ausfluege/brunnen-geruecht": {
@@ -72,15 +72,15 @@
   "ausfluege/brunnen-schreihals": {
     "datei": "ausfluege/brunnen-schreihals.webp",
     "art": "hintergrund",
-    "breite": 960,
-    "hoehe": 640,
+    "breite": 1500,
+    "hoehe": 1000,
     "vorladen": "bedarf"
   },
   "ausfluege/brunnen-stimmen": {
     "datei": "ausfluege/brunnen-stimmen.webp",
     "art": "hintergrund",
-    "breite": 960,
-    "hoehe": 640,
+    "breite": 1500,
+    "hoehe": 1000,
     "vorladen": "bedarf"
   },
   "ausfluege/drachenruh": {
@@ -169,25 +169,25 @@
   "ausfluege/glocke-heimweg": {
     "datei": "ausfluege/glocke-heimweg.webp",
     "art": "hintergrund",
-    "breite": 960,
-    "hoehe": 640,
-    "vorladen": "bedarf",
-    "quelle": "image-generator (Nano Banana): glocke-heimweg"
+    "breite": 1500,
+    "hoehe": 1000,
+    "quelle": "image-generator (Nano Banana): glocke-heimweg",
+    "vorladen": "bedarf"
   },
   "ausfluege/glocke-kapelle": {
     "datei": "ausfluege/glocke-kapelle.webp",
     "art": "hintergrund",
-    "breite": 960,
-    "hoehe": 640,
+    "breite": 1500,
+    "hoehe": 1000,
     "vorladen": "bedarf"
   },
   "ausfluege/glocke-mittag": {
     "datei": "ausfluege/glocke-mittag.webp",
     "art": "hintergrund",
-    "breite": 960,
-    "hoehe": 640,
-    "vorladen": "bedarf",
-    "quelle": "image-generator (Nano Banana): glocke-mittag"
+    "breite": 1500,
+    "hoehe": 1000,
+    "quelle": "image-generator (Nano Banana): glocke-mittag",
+    "vorladen": "bedarf"
   },
   "ausfluege/glocke-mittag-ruhe": {
     "datei": "ausfluege/glocke-mittag-ruhe.webp",
@@ -199,15 +199,15 @@
   "ausfluege/glocke-schlucht": {
     "datei": "ausfluege/glocke-schlucht.webp",
     "art": "hintergrund",
-    "breite": 960,
-    "hoehe": 640,
+    "breite": 1500,
+    "hoehe": 1000,
     "vorladen": "bedarf"
   },
   "ausfluege/glocke-sichtung": {
     "datei": "ausfluege/glocke-sichtung.webp",
     "art": "hintergrund",
-    "breite": 960,
-    "hoehe": 640,
+    "breite": 1500,
+    "hoehe": 1000,
     "vorladen": "bedarf"
   },
   "ausfluege/glocke-sichtung-ruhe": {
@@ -220,15 +220,15 @@
   "ausfluege/gruft-abstieg": {
     "datei": "ausfluege/gruft-abstieg.webp",
     "art": "hintergrund",
-    "breite": 960,
-    "hoehe": 640,
+    "breite": 1500,
+    "hoehe": 1000,
     "vorladen": "bedarf"
   },
   "ausfluege/gruft-begegnung": {
     "datei": "ausfluege/gruft-begegnung.webp",
     "art": "hintergrund",
-    "breite": 960,
-    "hoehe": 640,
+    "breite": 1500,
+    "hoehe": 1000,
     "vorladen": "bedarf"
   },
   "ausfluege/gruft-epilog": {
@@ -236,16 +236,16 @@
     "art": "hintergrund",
     "breite": 960,
     "hoehe": 640,
-    "vorladen": "bedarf",
-    "quelle": "image-generator (Nano Banana): gruft-epilog"
+    "quelle": "image-generator (Nano Banana): gruft-epilog",
+    "vorladen": "bedarf"
   },
   "ausfluege/gruft-ruhe": {
     "datei": "ausfluege/gruft-ruhe.webp",
     "art": "hintergrund",
     "breite": 960,
     "hoehe": 640,
-    "vorladen": "bedarf",
-    "quelle": "image-generator (Nano Banana): gruft-ruhe"
+    "quelle": "image-generator (Nano Banana): gruft-ruhe",
+    "vorladen": "bedarf"
   },
   "ausfluege/handschuh-bode": {
     "datei": "ausfluege/handschuh-bode.webp",
@@ -274,15 +274,15 @@
   "ausfluege/handschuh-spalte": {
     "datei": "ausfluege/handschuh-spalte.webp",
     "art": "hintergrund",
-    "breite": 960,
-    "hoehe": 640,
+    "breite": 1500,
+    "hoehe": 1000,
     "vorladen": "bedarf"
   },
   "ausfluege/handschuh-ufer": {
     "datei": "ausfluege/handschuh-ufer.webp",
     "art": "hintergrund",
-    "breite": 960,
-    "hoehe": 640,
+    "breite": 1500,
+    "hoehe": 1000,
     "vorladen": "bedarf"
   },
   "ausfluege/harfe-saiten": {
@@ -296,22 +296,22 @@
   "ausfluege/horn-geschenk": {
     "datei": "ausfluege/horn-geschenk.webp",
     "art": "hintergrund",
-    "breite": 960,
-    "hoehe": 640,
+    "breite": 1500,
+    "hoehe": 1000,
     "vorladen": "bedarf"
   },
   "ausfluege/horn-kessel": {
     "datei": "ausfluege/horn-kessel.webp",
     "art": "hintergrund",
-    "breite": 960,
-    "hoehe": 640,
+    "breite": 1500,
+    "hoehe": 1000,
     "vorladen": "bedarf"
   },
   "ausfluege/horn-pruefung": {
     "datei": "ausfluege/horn-pruefung.webp",
     "art": "hintergrund",
-    "breite": 960,
-    "hoehe": 640,
+    "breite": 1500,
+    "hoehe": 1000,
     "vorladen": "bedarf"
   },
   "ausfluege/horn-scharte-heimweg": {
@@ -324,22 +324,22 @@
   "ausfluege/horn-windscharte": {
     "datei": "ausfluege/horn-windscharte.webp",
     "art": "hintergrund",
-    "breite": 960,
-    "hoehe": 640,
+    "breite": 1500,
+    "hoehe": 1000,
     "vorladen": "bedarf"
   },
   "ausfluege/horn-wolkenwand": {
     "datei": "ausfluege/horn-wolkenwand.webp",
     "art": "hintergrund",
-    "breite": 960,
-    "hoehe": 640,
+    "breite": 1500,
+    "hoehe": 1000,
     "vorladen": "bedarf"
   },
   "ausfluege/koehlerin-huette": {
     "datei": "ausfluege/koehlerin-huette.webp",
     "art": "hintergrund",
-    "breite": 960,
-    "hoehe": 640,
+    "breite": 1500,
+    "hoehe": 1000,
     "vorladen": "bedarf"
   },
   "ausfluege/koehlerin-kaestchen": {
@@ -352,8 +352,8 @@
   "ausfluege/koehlerin-meiler": {
     "datei": "ausfluege/koehlerin-meiler.webp",
     "art": "hintergrund",
-    "breite": 960,
-    "hoehe": 640,
+    "breite": 1500,
+    "hoehe": 1000,
     "vorladen": "bedarf"
   },
   "ausfluege/krone-horst": {
@@ -380,8 +380,8 @@
   "ausfluege/krone-steinkreis": {
     "datei": "ausfluege/krone-steinkreis.webp",
     "art": "hintergrund",
-    "breite": 960,
-    "hoehe": 640,
+    "breite": 1500,
+    "hoehe": 1000,
     "vorladen": "bedarf"
   },
   "ausfluege/kueste-duenen": {
@@ -389,21 +389,21 @@
     "art": "hintergrund",
     "breite": 1500,
     "hoehe": 1000,
-    "vorladen": "bedarf",
-    "quelle": "image-generator (Nano Banana): kueste-duenen"
+    "quelle": "image-generator (Nano Banana): kueste-duenen",
+    "vorladen": "bedarf"
   },
   "ausfluege/kueste-ebbe": {
     "datei": "ausfluege/kueste-ebbe.webp",
     "art": "hintergrund",
-    "breite": 960,
-    "hoehe": 640,
+    "breite": 1500,
+    "hoehe": 1000,
     "vorladen": "bedarf"
   },
   "ausfluege/kueste-fischer": {
     "datei": "ausfluege/kueste-fischer.webp",
     "art": "hintergrund",
-    "breite": 960,
-    "hoehe": 640,
+    "breite": 1500,
+    "hoehe": 1000,
     "vorladen": "bedarf"
   },
   "ausfluege/kueste-gezeitenbecken": {
@@ -411,21 +411,21 @@
     "art": "hintergrund",
     "breite": 1500,
     "hoehe": 1000,
-    "vorladen": "bedarf",
-    "quelle": "image-generator (Nano Banana): kueste-gezeitenbecken"
+    "quelle": "image-generator (Nano Banana): kueste-gezeitenbecken",
+    "vorladen": "bedarf"
   },
   "ausfluege/kueste-strandgut": {
     "datei": "ausfluege/kueste-strandgut.webp",
     "art": "hintergrund",
-    "breite": 960,
-    "hoehe": 640,
+    "breite": 1500,
+    "hoehe": 1000,
     "vorladen": "bedarf"
   },
   "ausfluege/kueste-wellen": {
     "datei": "ausfluege/kueste-wellen.webp",
     "art": "hintergrund",
-    "breite": 960,
-    "hoehe": 640,
+    "breite": 1500,
+    "hoehe": 1000,
     "vorladen": "bedarf"
   },
   "ausfluege/laterne-bernstein": {
@@ -443,25 +443,32 @@
     "hoehe": 1000,
     "vorladen": "bedarf"
   },
+  "ausfluege/laterne-kessel": {
+    "datei": "ausfluege/laterne-kessel.webp",
+    "art": "hintergrund",
+    "breite": 1500,
+    "hoehe": 1000,
+    "vorladen": "bedarf"
+  },
   "ausfluege/laterne-klippe": {
     "datei": "ausfluege/laterne-klippe.webp",
     "art": "hintergrund",
-    "breite": 960,
-    "hoehe": 640,
+    "breite": 1500,
+    "hoehe": 1000,
     "vorladen": "bedarf"
   },
   "ausfluege/laterne-licht": {
     "datei": "ausfluege/laterne-licht.webp",
     "art": "hintergrund",
-    "breite": 960,
-    "hoehe": 640,
+    "breite": 1500,
+    "hoehe": 1000,
     "vorladen": "bedarf"
   },
   "ausfluege/laterne-turm": {
     "datei": "ausfluege/laterne-turm.webp",
     "art": "hintergrund",
-    "breite": 960,
-    "hoehe": 640,
+    "breite": 1500,
+    "hoehe": 1000,
     "vorladen": "bedarf"
   },
   "ausfluege/laterne-wiebke": {
@@ -496,29 +503,29 @@
   "ausfluege/lichterfest-eis": {
     "datei": "ausfluege/lichterfest-eis.webp",
     "art": "hintergrund",
-    "breite": 960,
-    "hoehe": 640,
+    "breite": 1500,
+    "hoehe": 1000,
     "vorladen": "bedarf"
   },
   "ausfluege/lichterfest-geruecht": {
     "datei": "ausfluege/lichterfest-geruecht.webp",
     "art": "hintergrund",
-    "breite": 960,
-    "hoehe": 640,
+    "breite": 1500,
+    "hoehe": 1000,
     "vorladen": "bedarf"
   },
   "ausfluege/lichterfest-nacht": {
     "datei": "ausfluege/lichterfest-nacht.webp",
     "art": "hintergrund",
-    "breite": 960,
-    "hoehe": 640,
+    "breite": 1500,
+    "hoehe": 1000,
     "vorladen": "bedarf"
   },
   "ausfluege/lichterfest-spirale": {
     "datei": "ausfluege/lichterfest-spirale.webp",
     "art": "hintergrund",
-    "breite": 960,
-    "hoehe": 640,
+    "breite": 1500,
+    "hoehe": 1000,
     "vorladen": "bedarf"
   },
   "ausfluege/namensband-fund": {
@@ -540,15 +547,15 @@
   "ausfluege/namensband-lichtung": {
     "datei": "ausfluege/namensband-lichtung.webp",
     "art": "hintergrund",
-    "breite": 960,
-    "hoehe": 640,
+    "breite": 1500,
+    "hoehe": 1000,
     "vorladen": "bedarf"
   },
   "ausfluege/namensband-wurzel": {
     "datei": "ausfluege/namensband-wurzel.webp",
     "art": "hintergrund",
-    "breite": 960,
-    "hoehe": 640,
+    "breite": 1500,
+    "hoehe": 1000,
     "vorladen": "bedarf"
   },
   "ausfluege/nebelinseln-basalt": {
@@ -556,22 +563,22 @@
     "art": "hintergrund",
     "breite": 1500,
     "hoehe": 1000,
-    "vorladen": "bedarf",
-    "quelle": "image-generator (Nano Banana): nebelinseln-basalt"
+    "quelle": "image-generator (Nano Banana): nebelinseln-basalt",
+    "vorladen": "bedarf"
   },
   "ausfluege/nebelinseln-heide": {
     "datei": "ausfluege/nebelinseln-heide.webp",
     "art": "hintergrund",
     "breite": 1500,
     "hoehe": 1000,
-    "vorladen": "bedarf",
-    "quelle": "image-generator (Nano Banana): nebelinseln-heide"
+    "quelle": "image-generator (Nano Banana): nebelinseln-heide",
+    "vorladen": "bedarf"
   },
   "ausfluege/nebelinseln-landung": {
     "datei": "ausfluege/nebelinseln-landung.webp",
     "art": "hintergrund",
-    "breite": 960,
-    "hoehe": 640,
+    "breite": 1500,
+    "hoehe": 1000,
     "vorladen": "bedarf"
   },
   "ausfluege/nebelinseln-lichtung": {
@@ -579,42 +586,42 @@
     "art": "hintergrund",
     "breite": 1500,
     "hoehe": 1000,
-    "vorladen": "bedarf",
-    "quelle": "image-generator (Nano Banana): nebelinseln-lichtung"
+    "quelle": "image-generator (Nano Banana): nebelinseln-lichtung",
+    "vorladen": "bedarf"
   },
   "ausfluege/nebelinseln-lied": {
     "datei": "ausfluege/nebelinseln-lied.webp",
     "art": "hintergrund",
-    "breite": 960,
-    "hoehe": 640,
+    "breite": 1500,
+    "hoehe": 1000,
     "vorladen": "bedarf"
   },
   "ausfluege/nebelinseln-moewen": {
     "datei": "ausfluege/nebelinseln-moewen.webp",
     "art": "hintergrund",
-    "breite": 960,
-    "hoehe": 640,
+    "breite": 1500,
+    "hoehe": 1000,
     "vorladen": "bedarf"
   },
   "ausfluege/netzdieb-brandung": {
     "datei": "ausfluege/netzdieb-brandung.webp",
     "art": "hintergrund",
-    "breite": 960,
-    "hoehe": 640,
+    "breite": 1500,
+    "hoehe": 1000,
     "vorladen": "bedarf"
   },
   "ausfluege/netzdieb-geruecht": {
     "datei": "ausfluege/netzdieb-geruecht.webp",
     "art": "hintergrund",
-    "breite": 960,
-    "hoehe": 640,
+    "breite": 1500,
+    "hoehe": 1000,
     "vorladen": "bedarf"
   },
   "ausfluege/netzdieb-grotte": {
     "datei": "ausfluege/netzdieb-grotte.webp",
     "art": "hintergrund",
-    "breite": 960,
-    "hoehe": 640,
+    "breite": 1500,
+    "hoehe": 1000,
     "vorladen": "bedarf"
   },
   "ausfluege/netzdieb-klippe": {
@@ -627,8 +634,8 @@
   "ausfluege/netzdieb-steg": {
     "datei": "ausfluege/netzdieb-steg.webp",
     "art": "hintergrund",
-    "breite": 960,
-    "hoehe": 640,
+    "breite": 1500,
+    "hoehe": 1000,
     "vorladen": "bedarf"
   },
   "ausfluege/odila-harfe": {
@@ -664,22 +671,22 @@
   "ausfluege/post-forsthaus": {
     "datei": "ausfluege/post-forsthaus.webp",
     "art": "hintergrund",
-    "breite": 960,
-    "hoehe": 640,
+    "breite": 1500,
+    "hoehe": 1000,
     "vorladen": "bedarf"
   },
   "ausfluege/post-hafen": {
     "datei": "ausfluege/post-hafen.webp",
     "art": "hintergrund",
-    "breite": 960,
-    "hoehe": 640,
+    "breite": 1500,
+    "hoehe": 1000,
     "vorladen": "bedarf"
   },
   "ausfluege/post-hohlweg": {
     "datei": "ausfluege/post-hohlweg.webp",
     "art": "hintergrund",
-    "breite": 960,
-    "hoehe": 640,
+    "breite": 1500,
+    "hoehe": 1000,
     "vorladen": "bedarf"
   },
   "ausfluege/post-poststube": {
@@ -692,8 +699,8 @@
   "ausfluege/post-sennhuette": {
     "datei": "ausfluege/post-sennhuette.webp",
     "art": "hintergrund",
-    "breite": 960,
-    "hoehe": 640,
+    "breite": 1500,
+    "hoehe": 1000,
     "vorladen": "bedarf"
   },
   "ausfluege/reiter-burghof": {
@@ -706,8 +713,8 @@
   "ausfluege/reiter-graben": {
     "datei": "ausfluege/reiter-graben.webp",
     "art": "hintergrund",
-    "breite": 960,
-    "hoehe": 640,
+    "breite": 1500,
+    "hoehe": 1000,
     "vorladen": "bedarf"
   },
   "ausfluege/reiter-helm": {
@@ -727,29 +734,29 @@
   "ausfluege/ruinen-dohlen": {
     "datei": "ausfluege/ruinen-dohlen.webp",
     "art": "hintergrund",
-    "breite": 960,
-    "hoehe": 640,
+    "breite": 1500,
+    "hoehe": 1000,
     "vorladen": "bedarf"
   },
   "ausfluege/ruinen-gewitter": {
     "datei": "ausfluege/ruinen-gewitter.webp",
     "art": "hintergrund",
-    "breite": 960,
-    "hoehe": 640,
+    "breite": 1500,
+    "hoehe": 1000,
     "vorladen": "bedarf"
   },
   "ausfluege/ruinen-mosaik": {
     "datei": "ausfluege/ruinen-mosaik.webp",
     "art": "hintergrund",
-    "breite": 960,
-    "hoehe": 640,
+    "breite": 1500,
+    "hoehe": 1000,
     "vorladen": "bedarf"
   },
   "ausfluege/ruinen-truhe": {
     "datei": "ausfluege/ruinen-truhe.webp",
     "art": "hintergrund",
-    "breite": 960,
-    "hoehe": 640,
+    "breite": 1500,
+    "hoehe": 1000,
     "vorladen": "bedarf"
   },
   "ausfluege/ruinen-turm": {
@@ -762,29 +769,29 @@
   "ausfluege/ruinen-warme-steine": {
     "datei": "ausfluege/ruinen-warme-steine.webp",
     "art": "hintergrund",
-    "breite": 960,
-    "hoehe": 640,
+    "breite": 1500,
+    "hoehe": 1000,
     "vorladen": "bedarf"
   },
   "ausfluege/schlitten-drache": {
     "datei": "ausfluege/schlitten-drache.webp",
     "art": "hintergrund",
-    "breite": 960,
-    "hoehe": 640,
+    "breite": 1500,
+    "hoehe": 1000,
     "vorladen": "bedarf"
   },
   "ausfluege/schlitten-geruecht": {
     "datei": "ausfluege/schlitten-geruecht.webp",
     "art": "hintergrund",
-    "breite": 960,
-    "hoehe": 640,
+    "breite": 1500,
+    "hoehe": 1000,
     "vorladen": "bedarf"
   },
   "ausfluege/schlitten-hang": {
     "datei": "ausfluege/schlitten-hang.webp",
     "art": "hintergrund",
-    "breite": 960,
-    "hoehe": 640,
+    "breite": 1500,
+    "hoehe": 1000,
     "vorladen": "bedarf"
   },
   "ausfluege/steinei-asche": {
@@ -798,22 +805,22 @@
   "ausfluege/steinei-firn": {
     "datei": "ausfluege/steinei-firn.webp",
     "art": "hintergrund",
-    "breite": 960,
-    "hoehe": 640,
+    "breite": 1500,
+    "hoehe": 1000,
     "vorladen": "bedarf"
   },
   "ausfluege/steinei-fund": {
     "datei": "ausfluege/steinei-fund.webp",
     "art": "hintergrund",
-    "breite": 960,
-    "hoehe": 640,
+    "breite": 1500,
+    "hoehe": 1000,
     "vorladen": "bedarf"
   },
   "ausfluege/steinei-grat": {
     "datei": "ausfluege/steinei-grat.webp",
     "art": "hintergrund",
-    "breite": 960,
-    "hoehe": 640,
+    "breite": 1500,
+    "hoehe": 1000,
     "vorladen": "bedarf"
   },
   "ausfluege/steinei-meiler": {
@@ -884,36 +891,36 @@
   "ausfluege/wald-baumstamm": {
     "datei": "ausfluege/wald-baumstamm.webp",
     "art": "hintergrund",
-    "breite": 960,
-    "hoehe": 640,
+    "breite": 1500,
+    "hoehe": 1000,
     "vorladen": "bedarf"
   },
   "ausfluege/wald-eichhoernchen": {
     "datei": "ausfluege/wald-eichhoernchen.webp",
     "art": "hintergrund",
-    "breite": 960,
-    "hoehe": 640,
+    "breite": 1500,
+    "hoehe": 1000,
     "vorladen": "bedarf"
   },
   "ausfluege/wald-pilze": {
     "datei": "ausfluege/wald-pilze.webp",
     "art": "hintergrund",
-    "breite": 960,
-    "hoehe": 640,
+    "breite": 1500,
+    "hoehe": 1000,
     "vorladen": "bedarf"
   },
   "ausfluege/wald-vogelsang": {
     "datei": "ausfluege/wald-vogelsang.webp",
     "art": "hintergrund",
-    "breite": 960,
-    "hoehe": 640,
+    "breite": 1500,
+    "hoehe": 1000,
     "vorladen": "bedarf"
   },
   "ausfluege/wolkenkamm-abdruck": {
     "datei": "ausfluege/wolkenkamm-abdruck.webp",
     "art": "hintergrund",
-    "breite": 960,
-    "hoehe": 640,
+    "breite": 1500,
+    "hoehe": 1000,
     "vorladen": "bedarf"
   },
   "ausfluege/wolkenkamm-adler": {
@@ -921,14 +928,14 @@
     "art": "hintergrund",
     "breite": 1500,
     "hoehe": 1000,
-    "vorladen": "bedarf",
-    "quelle": "image-generator (Nano Banana): wolkenkamm-adler"
+    "quelle": "image-generator (Nano Banana): wolkenkamm-adler",
+    "vorladen": "bedarf"
   },
   "ausfluege/wolkenkamm-aufstieg": {
     "datei": "ausfluege/wolkenkamm-aufstieg.webp",
     "art": "hintergrund",
-    "breite": 960,
-    "hoehe": 640,
+    "breite": 1500,
+    "hoehe": 1000,
     "vorladen": "bedarf"
   },
   "ausfluege/wolkenkamm-aufwind": {
@@ -936,16 +943,16 @@
     "art": "hintergrund",
     "breite": 1500,
     "hoehe": 1000,
-    "vorladen": "bedarf",
-    "quelle": "image-generator (Nano Banana): wolkenkamm-aufwind"
+    "quelle": "image-generator (Nano Banana): wolkenkamm-aufwind",
+    "vorladen": "bedarf"
   },
   "ausfluege/wolkenkamm-gletscherbach": {
     "datei": "ausfluege/wolkenkamm-gletscherbach.webp",
     "art": "hintergrund",
     "breite": 1500,
     "hoehe": 1000,
-    "vorladen": "bedarf",
-    "quelle": "image-generator (Nano Banana): wolkenkamm-gletscherbach"
+    "quelle": "image-generator (Nano Banana): wolkenkamm-gletscherbach",
+    "vorladen": "bedarf"
   },
   "ausfluege/wolkenkamm-horst": {
     "datei": "ausfluege/wolkenkamm-horst.webp",
@@ -957,8 +964,8 @@
   "ausfluege/wrack-ebbe": {
     "datei": "ausfluege/wrack-ebbe.webp",
     "art": "hintergrund",
-    "breite": 960,
-    "hoehe": 640,
+    "breite": 1500,
+    "hoehe": 1000,
     "vorladen": "bedarf"
   },
   "ausfluege/wrack-kompass": {
@@ -971,8 +978,8 @@
   "ausfluege/wrack-sandbank": {
     "datei": "ausfluege/wrack-sandbank.webp",
     "art": "hintergrund",
-    "breite": 960,
-    "hoehe": 640,
+    "breite": 1500,
+    "hoehe": 1000,
     "vorladen": "bedarf"
   },
   "box/box-nest": {
@@ -1033,11 +1040,11 @@
       0.5238
     ],
     "quelle": "werkzeuge/raeume/insitu.py: box-hort-1 s4",
+    "schatten": "box/hort-1-schatten",
     "schattenVersatz": [
       -7,
       -4
-    ],
-    "schatten": "box/hort-1-schatten"
+    ]
   },
   "box/hort-1-schatten": {
     "datei": "box/hort-1-schatten.webp",
@@ -1063,11 +1070,11 @@
       0.5678
     ],
     "quelle": "werkzeuge/raeume/insitu.py: box-hort-2 s4",
+    "schatten": "box/hort-2-schatten",
     "schattenVersatz": [
       -6,
       -3
-    ],
-    "schatten": "box/hort-2-schatten"
+    ]
   },
   "box/hort-2-schatten": {
     "datei": "box/hort-2-schatten.webp",
@@ -1093,11 +1100,11 @@
       0.5911
     ],
     "quelle": "werkzeuge/raeume/insitu.py: box-hort-3 s5",
+    "schatten": "box/hort-3-schatten",
     "schattenVersatz": [
       -4,
       -2
-    ],
-    "schatten": "box/hort-3-schatten"
+    ]
   },
   "box/hort-3-schatten": {
     "datei": "box/hort-3-schatten.webp",
@@ -1123,11 +1130,11 @@
       0.5527
     ],
     "quelle": "werkzeuge/raeume/insitu.py: box-wiese-hort-1 s4",
+    "schatten": "box/wiese-hort-1-schatten",
     "schattenVersatz": [
       -7,
       -4
-    ],
-    "schatten": "box/wiese-hort-1-schatten"
+    ]
   },
   "box/wiese-hort-1-schatten": {
     "datei": "box/wiese-hort-1-schatten.webp",
@@ -1153,11 +1160,11 @@
       0.5874
     ],
     "quelle": "werkzeuge/raeume/insitu.py: box-wiese-hort-2 s5",
+    "schatten": "box/wiese-hort-2-schatten",
     "schattenVersatz": [
       -6,
       -3
-    ],
-    "schatten": "box/wiese-hort-2-schatten"
+    ]
   },
   "box/wiese-hort-2-schatten": {
     "datei": "box/wiese-hort-2-schatten.webp",
@@ -1183,11 +1190,11 @@
       0.5967
     ],
     "quelle": "werkzeuge/raeume/insitu.py: box-wiese-hort-3 s5",
+    "schatten": "box/wiese-hort-3-schatten",
     "schattenVersatz": [
       -5,
       -2
-    ],
-    "schatten": "box/wiese-hort-3-schatten"
+    ]
   },
   "box/wiese-hort-3-schatten": {
     "datei": "box/wiese-hort-3-schatten.webp",
@@ -1370,11 +1377,11 @@
       0.4802
     ],
     "quelle": "werkzeuge/raeume/insitu.py: bruthaus-nest-1 s5-hinten",
+    "schatten": "bruthaus/nest-1-hinten-schatten",
     "schattenVersatz": [
       -5,
       -4
-    ],
-    "schatten": "bruthaus/nest-1-hinten-schatten"
+    ]
   },
   "bruthaus/nest-1-hinten-schatten": {
     "datei": "bruthaus/nest-1-hinten-schatten.webp",
@@ -1419,11 +1426,11 @@
       0.4989
     ],
     "quelle": "werkzeuge/raeume/insitu.py: bruthaus-nest-2 s5-hinten",
+    "schatten": "bruthaus/nest-2-hinten-schatten",
     "schattenVersatz": [
       -2,
       -3
-    ],
-    "schatten": "bruthaus/nest-2-hinten-schatten"
+    ]
   },
   "bruthaus/nest-2-hinten-schatten": {
     "datei": "bruthaus/nest-2-hinten-schatten.webp",
@@ -1468,11 +1475,11 @@
       0.4787
     ],
     "quelle": "werkzeuge/raeume/insitu.py: bruthaus-nest-3 s5-hinten",
+    "schatten": "bruthaus/nest-3-hinten-schatten",
     "schattenVersatz": [
       -3,
       -3
-    ],
-    "schatten": "bruthaus/nest-3-hinten-schatten"
+    ]
   },
   "bruthaus/nest-3-hinten-schatten": {
     "datei": "bruthaus/nest-3-hinten-schatten.webp",
@@ -1517,11 +1524,11 @@
       0.5869
     ],
     "quelle": "werkzeuge/raeume/insitu.py: bruthaus-schierlampe s3",
+    "schatten": "bruthaus/schierlampe-schatten",
     "schattenVersatz": [
       -14,
       -10
-    ],
-    "schatten": "bruthaus/schierlampe-schatten"
+    ]
   },
   "bruthaus/schierlampe-schatten": {
     "datei": "bruthaus/schierlampe-schatten.webp",
@@ -1547,11 +1554,11 @@
       0.4987
     ],
     "quelle": "werkzeuge/raeume/insitu.py: bruthaus-thermometer-leer s3",
+    "schatten": "bruthaus/thermometer-leer-schatten",
     "schattenVersatz": [
       -11,
       -7
-    ],
-    "schatten": "bruthaus/thermometer-leer-schatten"
+    ]
   },
   "bruthaus/thermometer-leer-schatten": {
     "datei": "bruthaus/thermometer-leer-schatten.webp",
@@ -1596,11 +1603,11 @@
       0.4886
     ],
     "quelle": "Nano Banana (Antigravity image-generator): figuren/arenameister-bruno, werkzeuge/raeume/figuren_freistellen.py papiergrund",
+    "schatten": "figuren/arenameister-bruno-schatten",
     "schattenVersatz": [
       -6,
       -4
-    ],
-    "schatten": "figuren/arenameister-bruno-schatten"
+    ]
   },
   "figuren/arenameister-bruno-schatten": {
     "datei": "figuren/arenameister-bruno-schatten.webp",
@@ -1626,11 +1633,11 @@
       0.4598
     ],
     "quelle": "werkzeuge/raeume/figuren_freistellen.py: figuren/flugjockey-ilka objekt-s3",
+    "schatten": "figuren/flugjockey-ilka-schatten",
     "schattenVersatz": [
       -6,
       -4
-    ],
-    "schatten": "figuren/flugjockey-ilka-schatten"
+    ]
   },
   "figuren/flugjockey-ilka-schatten": {
     "datei": "figuren/flugjockey-ilka-schatten.webp",
@@ -1656,11 +1663,11 @@
       0.4673
     ],
     "quelle": "werkzeuge/raeume/figuren_freistellen.py: figuren/flugjockey-wendel objekt-s3",
+    "schatten": "figuren/flugjockey-wendel-schatten",
     "schattenVersatz": [
       -7,
       -5
-    ],
-    "schatten": "figuren/flugjockey-wendel-schatten"
+    ]
   },
   "figuren/flugjockey-wendel-schatten": {
     "datei": "figuren/flugjockey-wendel-schatten.webp",
@@ -1712,11 +1719,11 @@
       0.4626
     ],
     "quelle": "werkzeuge/raeume/figuren_freistellen.py: figuren/handlerin-ammerland objekt-s3",
+    "schatten": "figuren/handlerin-ammerland-schatten",
     "schattenVersatz": [
       -6,
       -5
-    ],
-    "schatten": "figuren/handlerin-ammerland-schatten"
+    ]
   },
   "figuren/handlerin-ammerland-schatten": {
     "datei": "figuren/handlerin-ammerland-schatten.webp",
@@ -1742,11 +1749,11 @@
       0.4992
     ],
     "quelle": "Nano Banana: figuren/kraemer",
+    "schatten": "figuren/kraemer-schatten",
     "schattenVersatz": [
       -7,
       -2
-    ],
-    "schatten": "figuren/kraemer-schatten"
+    ]
   },
   "figuren/kraemer-schatten": {
     "datei": "figuren/kraemer-schatten.webp",
@@ -1810,11 +1817,11 @@
       0.4917
     ],
     "quelle": "Nano Banana (Antigravity image-generator): figuren/schiessmeister-konrad, werkzeuge/raeume/figuren_freistellen.py papiergrund",
+    "schatten": "figuren/schiessmeister-konrad-schatten",
     "schattenVersatz": [
       -6,
       -4
-    ],
-    "schatten": "figuren/schiessmeister-konrad-schatten"
+    ]
   },
   "figuren/schiessmeister-konrad-schatten": {
     "datei": "figuren/schiessmeister-konrad-schatten.webp",
@@ -1840,11 +1847,11 @@
       0.4863
     ],
     "quelle": "Nano Banana: v1.0-augenhoehe",
+    "schatten": "figuren/stallbursche-schatten",
     "schattenVersatz": [
       -6,
       -5
-    ],
-    "schatten": "figuren/stallbursche-schatten"
+    ]
   },
   "figuren/stallbursche-schatten": {
     "datei": "figuren/stallbursche-schatten.webp",
@@ -1870,11 +1877,11 @@
       0.4836
     ],
     "quelle": "Nano Banana: v1.0-augenhoehe",
+    "schatten": "figuren/talentspaeher-rudi-schatten",
     "schattenVersatz": [
       -5,
       -4
-    ],
-    "schatten": "figuren/talentspaeher-rudi-schatten"
+    ]
   },
   "figuren/talentspaeher-rudi-schatten": {
     "datei": "figuren/talentspaeher-rudi-schatten.webp",
@@ -1900,11 +1907,11 @@
       0.5128
     ],
     "quelle": "werkzeuge/raeume/figuren_freistellen.py: figuren/talentspaeherin-marga objekt-s3",
+    "schatten": "figuren/talentspaeherin-marga-schatten",
     "schattenVersatz": [
       -5,
       -4
-    ],
-    "schatten": "figuren/talentspaeherin-marga-schatten"
+    ]
   },
   "figuren/talentspaeherin-marga-schatten": {
     "datei": "figuren/talentspaeherin-marga-schatten.webp",
@@ -1930,11 +1937,11 @@
       0.5289
     ],
     "quelle": "Nano Banana: v1.0-augenhoehe",
+    "schatten": "figuren/tieraerztin-hella-schatten",
     "schattenVersatz": [
       -5,
       -3
-    ],
-    "schatten": "figuren/tieraerztin-hella-schatten"
+    ]
   },
   "figuren/tieraerztin-hella-schatten": {
     "datei": "figuren/tieraerztin-hella-schatten.webp",
@@ -2508,11 +2515,11 @@
       0.5152
     ],
     "quelle": "werkzeuge/raeume/insitu.py: hof-trainingsplatz s5",
+    "schatten": "hof/trainingsplatz-schatten",
     "schattenVersatz": [
       -11,
       -3
-    ],
-    "schatten": "hof/trainingsplatz-schatten"
+    ]
   },
   "hof/trainingsplatz-fruehling": {
     "datei": "hof/trainingsplatz-fruehling.webp",
@@ -2574,11 +2581,11 @@
       0.5303
     ],
     "quelle": "werkzeuge/raeume/insitu.py: hof-trainingsplatz-winter s4",
+    "schatten": "hof/trainingsplatz-winter-schatten",
     "schattenVersatz": [
       -11,
       -3
-    ],
-    "schatten": "hof/trainingsplatz-winter-schatten"
+    ]
   },
   "hof/trainingsplatz-winter-schatten": {
     "datei": "hof/trainingsplatz-winter-schatten.webp",
@@ -3060,11 +3067,11 @@
       0.5136
     ],
     "quelle": "werkzeuge/raeume/insitu.py: kontor-abreisskalender s5",
+    "schatten": "kontor/abreisskalender-schatten",
     "schattenVersatz": [
       -5,
       -2
-    ],
-    "schatten": "kontor/abreisskalender-schatten"
+    ]
   },
   "kontor/abreisskalender-schatten": {
     "datei": "kontor/abreisskalender-schatten.webp",
@@ -3137,11 +3144,11 @@
       0.4984
     ],
     "quelle": "werkzeuge/raeume/insitu.py: kontor-handbuch s3",
+    "schatten": "kontor/handbuch-schatten",
     "schattenVersatz": [
       -11,
       -7
-    ],
-    "schatten": "kontor/handbuch-schatten"
+    ]
   },
   "kontor/handbuch-schatten": {
     "datei": "kontor/handbuch-schatten.webp",
@@ -3218,11 +3225,11 @@
       0.7245
     ],
     "quelle": "werkzeuge/raeume/insitu.py: kontor-post-mittel s3-gemeinsam",
+    "schatten": "kontor/post-mittel-schatten",
     "schattenVersatz": [
       95,
       87
-    ],
-    "schatten": "kontor/post-mittel-schatten"
+    ]
   },
   "kontor/post-mittel-schatten": {
     "datei": "kontor/post-mittel-schatten.webp",
@@ -3248,11 +3255,11 @@
       0.5354
     ],
     "quelle": "werkzeuge/raeume/insitu.py: kontor-post-viel s4-gemeinsam",
+    "schatten": "kontor/post-viel-schatten",
     "schattenVersatz": [
       -7,
       -4
-    ],
-    "schatten": "kontor/post-viel-schatten"
+    ]
   },
   "kontor/post-viel-schatten": {
     "datei": "kontor/post-viel-schatten.webp",
@@ -3278,11 +3285,11 @@
       0.7207
     ],
     "quelle": "werkzeuge/raeume/insitu.py: kontor-post-wenig s4-gemeinsam",
+    "schatten": "kontor/post-wenig-schatten",
     "schattenVersatz": [
       108,
       93
-    ],
-    "schatten": "kontor/post-wenig-schatten"
+    ]
   },
   "kontor/post-wenig-schatten": {
     "datei": "kontor/post-wenig-schatten.webp",
@@ -3365,11 +3372,11 @@
       0.427
     ],
     "quelle": "werkzeuge/raeume/insitu.py: kontor-zuchtbuch s4",
+    "schatten": "kontor/zuchtbuch-schatten",
     "schattenVersatz": [
       -6,
       -6
-    ],
-    "schatten": "kontor/zuchtbuch-schatten"
+    ]
   },
   "kontor/zuchtbuch-schatten": {
     "datei": "kontor/zuchtbuch-schatten.webp",
@@ -3395,11 +3402,11 @@
       0.49
     ],
     "quelle": "werkzeuge/raeume/insitu.py: labor-abakus s4",
+    "schatten": "labor/abakus-schatten",
     "schattenVersatz": [
       -5,
       -5
-    ],
-    "schatten": "labor/abakus-schatten"
+    ]
   },
   "labor/abakus-schatten": {
     "datei": "labor/abakus-schatten.webp",
@@ -3455,11 +3462,11 @@
       0.5042
     ],
     "quelle": "werkzeuge/raeume/insitu.py: labor-blutprobenkasten s4",
+    "schatten": "labor/blutprobenkasten-schatten",
     "schattenVersatz": [
       -7,
       -5
-    ],
-    "schatten": "labor/blutprobenkasten-schatten"
+    ]
   },
   "labor/blutprobenkasten-schatten": {
     "datei": "labor/blutprobenkasten-schatten.webp",
@@ -3485,11 +3492,11 @@
       0.5603
     ],
     "quelle": "image-generator (Nano Banana): labor/elementarResonator",
+    "schatten": "labor/elementarResonator-schatten",
     "schattenVersatz": [
       -11,
       -11
-    ],
-    "schatten": "labor/elementarResonator-schatten"
+    ]
   },
   "labor/elementarResonator-schatten": {
     "datei": "labor/elementarResonator-schatten.webp",
@@ -3515,11 +3522,11 @@
       0.4921
     ],
     "quelle": "Nano Banana: v1.0-augenhoehe",
+    "schatten": "labor/farbkundler-schatten",
     "schattenVersatz": [
       -5,
       -4
-    ],
-    "schatten": "labor/farbkundler-schatten"
+    ]
   },
   "labor/farbkundler-schatten": {
     "datei": "labor/farbkundler-schatten.webp",
@@ -3545,11 +3552,11 @@
       0.6692
     ],
     "quelle": "input/pendel.jpg (Nano Banana): labor/gemuetspendel",
+    "schatten": "labor/gemuetspendel-schatten",
     "schattenVersatz": [
       -11,
       -11
-    ],
-    "schatten": "labor/gemuetspendel-schatten"
+    ]
   },
   "labor/gemuetspendel-schatten": {
     "datei": "labor/gemuetspendel-schatten.webp",
@@ -3575,11 +3582,11 @@
       0.5396
     ],
     "quelle": "werkzeuge/raeume/insitu.py: labor-knochenleuchte s5",
+    "schatten": "labor/knochenleuchte-schatten",
     "schattenVersatz": [
       -6,
       -5
-    ],
-    "schatten": "labor/knochenleuchte-schatten"
+    ]
   },
   "labor/knochenleuchte-schatten": {
     "datei": "labor/knochenleuchte-schatten.webp",
@@ -3629,11 +3636,11 @@
       0.5395
     ],
     "quelle": "werkzeuge/raeume/insitu.py: labor-messstand s4",
+    "schatten": "labor/messstand-schatten",
     "schattenVersatz": [
       -5,
       -3
-    ],
-    "schatten": "labor/messstand-schatten"
+    ]
   },
   "labor/messstand-schatten": {
     "datei": "labor/messstand-schatten.webp",
@@ -3659,11 +3666,11 @@
       0.5014
     ],
     "quelle": "werkzeuge/raeume/insitu.py: labor-musterlinse s5",
+    "schatten": "labor/musterlinse-schatten",
     "schattenVersatz": [
       -8,
       -5
-    ],
-    "schatten": "labor/musterlinse-schatten"
+    ]
   },
   "labor/musterlinse-schatten": {
     "datei": "labor/musterlinse-schatten.webp",
@@ -3689,11 +3696,11 @@
       0.5201
     ],
     "quelle": "werkzeuge/raeume/insitu.py: labor-pigmentprisma s4",
+    "schatten": "labor/pigmentprisma-schatten",
     "schattenVersatz": [
       -7,
       -4
-    ],
-    "schatten": "labor/pigmentprisma-schatten"
+    ]
   },
   "labor/pigmentprisma-schatten": {
     "datei": "labor/pigmentprisma-schatten.webp",
@@ -3719,11 +3726,11 @@
       0.4641
     ],
     "quelle": "werkzeuge/raeume/insitu.py: labor-schierlampe s4",
+    "schatten": "labor/schierlampe-schatten",
     "schattenVersatz": [
       -7,
       -6
-    ],
-    "schatten": "labor/schierlampe-schatten"
+    ]
   },
   "labor/schierlampe-schatten": {
     "datei": "labor/schierlampe-schatten.webp",
@@ -3749,11 +3756,11 @@
       0.5846
     ],
     "quelle": "werkzeuge/raeume/insitu.py: labor-skelettspiegel s4",
+    "schatten": "labor/skelettspiegel-schatten",
     "schattenVersatz": [
       -6,
       -3
-    ],
-    "schatten": "labor/skelettspiegel-schatten"
+    ]
   },
   "labor/skelettspiegel-schatten": {
     "datei": "labor/skelettspiegel-schatten.webp",
@@ -3779,11 +3786,11 @@
       0.4836
     ],
     "quelle": "Nano Banana: v1.0-augenhoehe",
+    "schatten": "labor/talentspaeher-schatten",
     "schattenVersatz": [
       -5,
       -3
-    ],
-    "schatten": "labor/talentspaeher-schatten"
+    ]
   },
   "labor/talentspaeher-schatten": {
     "datei": "labor/talentspaeher-schatten.webp",
@@ -3809,11 +3816,11 @@
       0.5289
     ],
     "quelle": "Nano Banana: v1.0-augenhoehe",
+    "schatten": "labor/tieraerztin-schatten",
     "schattenVersatz": [
       -4,
       -2
-    ],
-    "schatten": "labor/tieraerztin-schatten"
+    ]
   },
   "labor/tieraerztin-schatten": {
     "datei": "labor/tieraerztin-schatten.webp",
@@ -3839,11 +3846,11 @@
       0.4756
     ],
     "quelle": "werkzeuge/raeume/schaustuecke.py: werkbank s4",
+    "schatten": "labor/werkbank-schatten",
     "schattenVersatz": [
       -3,
       -2
-    ],
-    "schatten": "labor/werkbank-schatten"
+    ]
   },
   "labor/werkbank-1": {
     "datei": "labor/werkbank-1.webp",
@@ -4100,8 +4107,6 @@
     "art": "sprite",
     "breite": 1920,
     "hoehe": 331,
-    "quelle": "werkzeuge/raeume/boden_parallax.py: brandung-gischt s503/s513 (nahtlos kachelbar)",
-    "vorladen": "bedarf",
     "fuss": [
       0.5,
       1.0
@@ -4113,15 +4118,15 @@
     "schwerpunkt": [
       0.5,
       0.6
-    ]
+    ],
+    "quelle": "werkzeuge/raeume/boden_parallax.py: brandung-gischt s503/s513 (nahtlos kachelbar)",
+    "vorladen": "bedarf"
   },
   "minispiele/brandung-grotte": {
     "datei": "minispiele/brandung-grotte.webp",
     "art": "sprite",
     "breite": 640,
     "hoehe": 692,
-    "quelle": "werkzeuge/raeume/boden_parallax.py: brandung-grotte s1584/s1592",
-    "vorladen": "bedarf",
     "fuss": [
       0.5,
       1.0
@@ -4133,7 +4138,9 @@
     "schwerpunkt": [
       0.5,
       0.6
-    ]
+    ],
+    "quelle": "werkzeuge/raeume/boden_parallax.py: brandung-grotte s1584/s1592",
+    "vorladen": "bedarf"
   },
   "minispiele/brandung-himmel": {
     "datei": "minispiele/brandung-himmel.webp",
@@ -4148,8 +4155,6 @@
     "art": "sprite",
     "breite": 1920,
     "hoehe": 172,
-    "quelle": "werkzeuge/raeume/boden_parallax.py: brandung-klippen-fern s502/s512 (nahtlos kachelbar)",
-    "vorladen": "bedarf",
     "fuss": [
       0.5,
       1.0
@@ -4161,15 +4166,15 @@
     "schwerpunkt": [
       0.5,
       0.6
-    ]
+    ],
+    "quelle": "werkzeuge/raeume/boden_parallax.py: brandung-klippen-fern s502/s512 (nahtlos kachelbar)",
+    "vorladen": "bedarf"
   },
   "minispiele/brandung-strand": {
     "datei": "minispiele/brandung-strand.webp",
     "art": "sprite",
     "breite": 1000,
     "hoehe": 352,
-    "quelle": "werkzeuge/raeume/boden_parallax.py: brandung-strand s1606/s1591",
-    "vorladen": "bedarf",
     "fuss": [
       0.5,
       1.0
@@ -4181,15 +4186,15 @@
     "schwerpunkt": [
       0.5,
       0.6
-    ]
+    ],
+    "quelle": "werkzeuge/raeume/boden_parallax.py: brandung-strand s1606/s1591",
+    "vorladen": "bedarf"
   },
   "minispiele/brandung-vorne-start": {
     "datei": "minispiele/brandung-vorne-start.webp",
     "art": "sprite",
     "breite": 3450,
     "hoehe": 162,
-    "quelle": "nano-banana-3: brandung-vorne-start (Anfangsstück Strand -> Ufer -> Wasser, Q9)",
-    "vorladen": "bedarf",
     "fuss": [
       0.5,
       1.0
@@ -4201,15 +4206,15 @@
     "schwerpunkt": [
       0.5,
       0.6
-    ]
+    ],
+    "quelle": "nano-banana-3: brandung-vorne-start (Anfangsstück Strand -> Ufer -> Wasser, Q9)",
+    "vorladen": "bedarf"
   },
   "minispiele/brandung-wasser-nah": {
     "datei": "minispiele/brandung-wasser-nah.webp",
     "art": "sprite",
     "breite": 600,
     "hoehe": 162,
-    "quelle": "nano-banana-3: brandung-wasser-nah (nahtlos kachelbar, Q9)",
-    "vorladen": "bedarf",
     "fuss": [
       0.5,
       1.0
@@ -4221,15 +4226,15 @@
     "schwerpunkt": [
       0.5,
       0.6
-    ]
+    ],
+    "quelle": "nano-banana-3: brandung-wasser-nah (nahtlos kachelbar, Q9)",
+    "vorladen": "bedarf"
   },
   "minispiele/firn-eis-1": {
     "datei": "minispiele/firn-eis-1.webp",
     "art": "sprite",
     "breite": 320,
     "hoehe": 395,
-    "quelle": "werkzeuge/raeume/boden_parallax.py: firn-eis-1 s3150/s3160",
-    "vorladen": "bedarf",
     "fuss": [
       0.5,
       1.0
@@ -4241,15 +4246,15 @@
     "schwerpunkt": [
       0.5,
       0.6
-    ]
+    ],
+    "quelle": "werkzeuge/raeume/boden_parallax.py: firn-eis-1 s3150/s3160",
+    "vorladen": "bedarf"
   },
   "minispiele/firn-eis-2": {
     "datei": "minispiele/firn-eis-2.webp",
     "art": "sprite",
     "breite": 320,
     "hoehe": 304,
-    "quelle": "werkzeuge/raeume/boden_parallax.py: firn-eis-2 s3257/s3267",
-    "vorladen": "bedarf",
     "fuss": [
       0.5,
       1.0
@@ -4261,15 +4266,15 @@
     "schwerpunkt": [
       0.5,
       0.6
-    ]
+    ],
+    "quelle": "werkzeuge/raeume/boden_parallax.py: firn-eis-2 s3257/s3267",
+    "vorladen": "bedarf"
   },
   "minispiele/firn-eis-3": {
     "datei": "minispiele/firn-eis-3.webp",
     "art": "sprite",
     "breite": 320,
     "hoehe": 416,
-    "quelle": "werkzeuge/raeume/boden_parallax.py: firn-eis-3 s3350/s3360",
-    "vorladen": "bedarf",
     "fuss": [
       0.5,
       1.0
@@ -4281,7 +4286,9 @@
     "schwerpunkt": [
       0.5,
       0.6
-    ]
+    ],
+    "quelle": "werkzeuge/raeume/boden_parallax.py: firn-eis-3 s3350/s3360",
+    "vorladen": "bedarf"
   },
   "minispiele/flug-berge-fern": {
     "datei": "minispiele/flug-berge-fern.webp",
@@ -4421,8 +4428,6 @@
     "art": "sprite",
     "breite": 560,
     "hoehe": 666,
-    "quelle": "werkzeuge/raeume/boden_parallax.py: hafen-kutter s2541/s2551",
-    "vorladen": "bedarf",
     "fuss": [
       0.5,
       1.0
@@ -4434,15 +4439,15 @@
     "schwerpunkt": [
       0.5,
       0.6
-    ]
+    ],
+    "quelle": "werkzeuge/raeume/boden_parallax.py: hafen-kutter s2541/s2551",
+    "vorladen": "bedarf"
   },
   "minispiele/hafen-mole-nah": {
     "datei": "minispiele/hafen-mole-nah.webp",
     "art": "sprite",
     "breite": 1920,
     "hoehe": 144,
-    "quelle": "werkzeuge/raeume/boden_parallax.py: hafen-mole-nah s523/s533 (nahtlos kachelbar)",
-    "vorladen": "bedarf",
     "fuss": [
       0.5,
       1.0
@@ -4454,15 +4459,15 @@
     "schwerpunkt": [
       0.5,
       0.6
-    ]
+    ],
+    "quelle": "werkzeuge/raeume/boden_parallax.py: hafen-mole-nah s523/s533 (nahtlos kachelbar)",
+    "vorladen": "bedarf"
   },
   "minispiele/hafen-stadt-fern": {
     "datei": "minispiele/hafen-stadt-fern.webp",
     "art": "sprite",
     "breite": 1920,
     "hoehe": 230,
-    "quelle": "werkzeuge/raeume/boden_parallax.py: hafen-stadt-fern s1522/s1532 (nahtlos kachelbar)",
-    "vorladen": "bedarf",
     "fuss": [
       0.5,
       1.0
@@ -4474,7 +4479,9 @@
     "schwerpunkt": [
       0.5,
       0.6
-    ]
+    ],
+    "quelle": "werkzeuge/raeume/boden_parallax.py: hafen-stadt-fern s1522/s1532 (nahtlos kachelbar)",
+    "vorladen": "bedarf"
   },
   "minispiele/karte-fels": {
     "datei": "minispiele/karte-fels.webp",
@@ -4845,8 +4852,6 @@
     "art": "sprite",
     "breite": 1920,
     "hoehe": 366,
-    "quelle": "werkzeuge/raeume/boden_parallax.py: klamm-decke s343/s353 (nahtlos kachelbar)",
-    "vorladen": "bedarf",
     "fuss": [
       0.5,
       1.0
@@ -4858,15 +4863,15 @@
     "schwerpunkt": [
       0.5,
       0.6
-    ]
+    ],
+    "quelle": "werkzeuge/raeume/boden_parallax.py: klamm-decke s343/s353 (nahtlos kachelbar)",
+    "vorladen": "bedarf"
   },
   "minispiele/klamm-einflug": {
     "datei": "minispiele/klamm-einflug.webp",
     "art": "sprite",
     "breite": 720,
     "hoehe": 1201,
-    "quelle": "werkzeuge/raeume/boden_parallax.py: klamm-einflug s361/s371",
-    "vorladen": "bedarf",
     "fuss": [
       0.5,
       1.0
@@ -4878,15 +4883,15 @@
     "schwerpunkt": [
       0.5,
       0.6
-    ]
+    ],
+    "quelle": "werkzeuge/raeume/boden_parallax.py: klamm-einflug s361/s371",
+    "vorladen": "bedarf"
   },
   "minispiele/klamm-grund-nah": {
     "datei": "minispiele/klamm-grund-nah.webp",
     "art": "sprite",
     "breite": 1920,
     "hoehe": 127,
-    "quelle": "werkzeuge/raeume/boden_parallax.py: klamm-grund-nah s344/s354 (nahtlos kachelbar)",
-    "vorladen": "bedarf",
     "fuss": [
       0.5,
       1.0
@@ -4898,15 +4903,15 @@
     "schwerpunkt": [
       0.5,
       0.6
-    ]
+    ],
+    "quelle": "werkzeuge/raeume/boden_parallax.py: klamm-grund-nah s344/s354 (nahtlos kachelbar)",
+    "vorladen": "bedarf"
   },
   "minispiele/klamm-horst": {
     "datei": "minispiele/klamm-horst.webp",
     "art": "sprite",
     "breite": 640,
     "hoehe": 1156,
-    "quelle": "werkzeuge/raeume/boden_parallax.py: klamm-horst s362/s372",
-    "vorladen": "bedarf",
     "fuss": [
       0.5,
       1.0
@@ -4918,15 +4923,15 @@
     "schwerpunkt": [
       0.5,
       0.6
-    ]
+    ],
+    "quelle": "werkzeuge/raeume/boden_parallax.py: klamm-horst s362/s372",
+    "vorladen": "bedarf"
   },
   "minispiele/klamm-pfeiler-fern": {
     "datei": "minispiele/klamm-pfeiler-fern.webp",
     "art": "sprite",
     "breite": 1920,
     "hoehe": 278,
-    "quelle": "werkzeuge/raeume/boden_parallax.py: klamm-pfeiler-fern s342/s352 (nahtlos kachelbar)",
-    "vorladen": "bedarf",
     "fuss": [
       0.5,
       1.0
@@ -4938,7 +4943,9 @@
     "schwerpunkt": [
       0.5,
       0.6
-    ]
+    ],
+    "quelle": "werkzeuge/raeume/boden_parallax.py: klamm-pfeiler-fern s342/s352 (nahtlos kachelbar)",
+    "vorladen": "bedarf"
   },
   "minispiele/klamm-tiefe": {
     "datei": "minispiele/klamm-tiefe.webp",
@@ -5038,9 +5045,21 @@
   },
   "minispiele/nebel-ausgang": {
     "datei": "minispiele/nebel-ausgang.webp",
-    "art": "hintergrund",
+    "art": "sprite",
     "breite": 1120,
     "hoehe": 640,
+    "fuss": [
+      0.6129,
+      1.0
+    ],
+    "stand": [
+      0.2268,
+      1.0
+    ],
+    "schwerpunkt": [
+      0.6059,
+      0.4992
+    ],
     "quelle": "werkzeuge/raeume/boden_parallax.py: nebel-ausgang s515/s492",
     "vorladen": "bedarf"
   },
@@ -5125,8 +5144,6 @@
     "art": "sprite",
     "breite": 1920,
     "hoehe": 631,
-    "quelle": "werkzeuge/raeume/boden_parallax.py: nebel-hang s421/s461 (nahtlos kachelbar)",
-    "vorladen": "bedarf",
     "fuss": [
       0.5,
       1.0
@@ -5138,15 +5155,15 @@
     "schwerpunkt": [
       0.5,
       0.6
-    ]
+    ],
+    "quelle": "werkzeuge/raeume/boden_parallax.py: nebel-hang s421/s461 (nahtlos kachelbar)",
+    "vorladen": "bedarf"
   },
   "minispiele/nebel-rand-nah": {
     "datei": "minispiele/nebel-rand-nah.webp",
     "art": "sprite",
     "breite": 1920,
     "hoehe": 146,
-    "quelle": "werkzeuge/raeume/boden_parallax.py: nebel-rand-nah s421/s431 (nahtlos kachelbar)",
-    "vorladen": "bedarf",
     "fuss": [
       0.5,
       1.0
@@ -5158,15 +5175,15 @@
     "schwerpunkt": [
       0.5,
       0.6
-    ]
+    ],
+    "quelle": "werkzeuge/raeume/boden_parallax.py: nebel-rand-nah s421/s431 (nahtlos kachelbar)",
+    "vorladen": "bedarf"
   },
   "minispiele/nebel-schwaden": {
     "datei": "minispiele/nebel-schwaden.webp",
     "art": "sprite",
     "breite": 1920,
     "hoehe": 370,
-    "quelle": "werkzeuge/raeume/boden_parallax.py: nebel-schwaden s401/s411 (nahtlos kachelbar)",
-    "vorladen": "bedarf",
     "fuss": [
       0.5,
       1.0
@@ -5178,7 +5195,9 @@
     "schwerpunkt": [
       0.5,
       0.6
-    ]
+    ],
+    "quelle": "werkzeuge/raeume/boden_parallax.py: nebel-schwaden s401/s411 (nahtlos kachelbar)",
+    "vorladen": "bedarf"
   },
   "minispiele/nebel-tiefe": {
     "datei": "minispiele/nebel-tiefe.webp",
@@ -5193,8 +5212,6 @@
     "art": "sprite",
     "breite": 640,
     "hoehe": 835,
-    "quelle": "werkzeuge/raeume/boden_parallax.py: nebel-torbogen s524/s491",
-    "vorladen": "bedarf",
     "fuss": [
       0.5,
       1.0
@@ -5206,15 +5223,15 @@
     "schwerpunkt": [
       0.5,
       0.6
-    ]
+    ],
+    "quelle": "werkzeuge/raeume/boden_parallax.py: nebel-torbogen s524/s491",
+    "vorladen": "bedarf"
   },
   "minispiele/nebel-torbogen-vorne": {
     "datei": "minispiele/nebel-torbogen-vorne.webp",
     "art": "sprite",
     "breite": 640,
     "hoehe": 835,
-    "quelle": "werkzeuge/raeume/boden_parallax.py: nebel-torbogen s524/s491",
-    "vorladen": "bedarf",
     "fuss": [
       0.5,
       1.0
@@ -5226,15 +5243,15 @@
     "schwerpunkt": [
       0.5,
       0.6
-    ]
+    ],
+    "quelle": "werkzeuge/raeume/boden_parallax.py: nebel-torbogen s524/s491",
+    "vorladen": "bedarf"
   },
   "minispiele/nebel-waende-fern": {
     "datei": "minispiele/nebel-waende-fern.webp",
     "art": "sprite",
     "breite": 1920,
     "hoehe": 311,
-    "quelle": "werkzeuge/raeume/boden_parallax.py: nebel-waende-fern s401/s411 (nahtlos kachelbar)",
-    "vorladen": "bedarf",
     "fuss": [
       0.5,
       1.0
@@ -5246,15 +5263,15 @@
     "schwerpunkt": [
       0.5,
       0.6
-    ]
+    ],
+    "quelle": "werkzeuge/raeume/boden_parallax.py: nebel-waende-fern s401/s411 (nahtlos kachelbar)",
+    "vorladen": "bedarf"
   },
   "minispiele/scharte-flanken": {
     "datei": "minispiele/scharte-flanken.webp",
     "art": "sprite",
     "breite": 1920,
     "hoehe": 615,
-    "quelle": "werkzeuge/raeume/boden_parallax.py: scharte-flanken s262/s272 (nahtlos kachelbar)",
-    "vorladen": "bedarf",
     "fuss": [
       0.5,
       1.0
@@ -5266,15 +5283,15 @@
     "schwerpunkt": [
       0.5,
       0.6
-    ]
+    ],
+    "quelle": "werkzeuge/raeume/boden_parallax.py: scharte-flanken s262/s272 (nahtlos kachelbar)",
+    "vorladen": "bedarf"
   },
   "minispiele/scharte-gipfel-fern": {
     "datei": "minispiele/scharte-gipfel-fern.webp",
     "art": "sprite",
     "breite": 1920,
     "hoehe": 273,
-    "quelle": "werkzeuge/raeume/boden_parallax.py: scharte-gipfel-fern s242/s252 (nahtlos kachelbar)",
-    "vorladen": "bedarf",
     "fuss": [
       0.5,
       1.0
@@ -5286,7 +5303,9 @@
     "schwerpunkt": [
       0.5,
       0.6
-    ]
+    ],
+    "quelle": "werkzeuge/raeume/boden_parallax.py: scharte-gipfel-fern s242/s252 (nahtlos kachelbar)",
+    "vorladen": "bedarf"
   },
   "minispiele/scharte-himmel": {
     "datei": "minispiele/scharte-himmel.webp",
@@ -5301,8 +5320,6 @@
     "art": "sprite",
     "breite": 900,
     "hoehe": 451,
-    "quelle": "werkzeuge/raeume/boden_parallax.py: scharte-kessel s281/s291",
-    "vorladen": "bedarf",
     "fuss": [
       0.5,
       1.0
@@ -5314,15 +5331,15 @@
     "schwerpunkt": [
       0.5,
       0.6
-    ]
+    ],
+    "quelle": "werkzeuge/raeume/boden_parallax.py: scharte-kessel s281/s291",
+    "vorladen": "bedarf"
   },
   "minispiele/scharte-zacken-nah": {
     "datei": "minispiele/scharte-zacken-nah.webp",
     "art": "sprite",
     "breite": 1920,
     "hoehe": 115,
-    "quelle": "werkzeuge/raeume/boden_parallax.py: scharte-zacken-nah s234/s244 (nahtlos kachelbar)",
-    "vorladen": "bedarf",
     "fuss": [
       0.5,
       1.0
@@ -5334,15 +5351,15 @@
     "schwerpunkt": [
       0.5,
       0.6
-    ]
+    ],
+    "quelle": "werkzeuge/raeume/boden_parallax.py: scharte-zacken-nah s234/s244 (nahtlos kachelbar)",
+    "vorladen": "bedarf"
   },
   "minispiele/spalte-absatz": {
     "datei": "minispiele/spalte-absatz.webp",
     "art": "sprite",
     "breite": 640,
     "hoehe": 583,
-    "quelle": "werkzeuge/raeume/boden_parallax.py: spalte-absatz s181/s191",
-    "vorladen": "bedarf",
     "fuss": [
       0.5,
       1.0
@@ -5354,15 +5371,15 @@
     "schwerpunkt": [
       0.5,
       0.6
-    ]
+    ],
+    "quelle": "werkzeuge/raeume/boden_parallax.py: spalte-absatz s181/s191",
+    "vorladen": "bedarf"
   },
   "minispiele/spalte-decke": {
     "datei": "minispiele/spalte-decke.webp",
     "art": "sprite",
     "breite": 1920,
     "hoehe": 268,
-    "quelle": "werkzeuge/raeume/boden_parallax.py: spalte-decke s101/s111 (nahtlos kachelbar)",
-    "vorladen": "bedarf",
     "fuss": [
       0.5,
       1.0
@@ -5374,15 +5391,15 @@
     "schwerpunkt": [
       0.5,
       0.6
-    ]
+    ],
+    "quelle": "werkzeuge/raeume/boden_parallax.py: spalte-decke s101/s111 (nahtlos kachelbar)",
+    "vorladen": "bedarf"
   },
   "minispiele/spalte-grund-nah": {
     "datei": "minispiele/spalte-grund-nah.webp",
     "art": "sprite",
     "breite": 1920,
     "hoehe": 120,
-    "quelle": "werkzeuge/raeume/boden_parallax.py: spalte-grund-nah s102/s112 (nahtlos kachelbar)",
-    "vorladen": "bedarf",
     "fuss": [
       0.5,
       1.0
@@ -5394,15 +5411,15 @@
     "schwerpunkt": [
       0.5,
       0.6
-    ]
+    ],
+    "quelle": "werkzeuge/raeume/boden_parallax.py: spalte-grund-nah s102/s112 (nahtlos kachelbar)",
+    "vorladen": "bedarf"
   },
   "minispiele/spalte-rippen-fern": {
     "datei": "minispiele/spalte-rippen-fern.webp",
     "art": "sprite",
     "breite": 1920,
     "hoehe": 376,
-    "quelle": "werkzeuge/raeume/boden_parallax.py: spalte-rippen-fern s103/s113 (nahtlos kachelbar)",
-    "vorladen": "bedarf",
     "fuss": [
       0.5,
       1.0
@@ -5414,7 +5431,9 @@
     "schwerpunkt": [
       0.5,
       0.6
-    ]
+    ],
+    "quelle": "werkzeuge/raeume/boden_parallax.py: spalte-rippen-fern s103/s113 (nahtlos kachelbar)",
+    "vorladen": "bedarf"
   },
   "minispiele/spalte-tiefe": {
     "datei": "minispiele/spalte-tiefe.webp",
@@ -5898,11 +5917,11 @@
       0.4972
     ],
     "quelle": "werkzeuge/raeume/insitu.py: box-ball s3",
+    "schatten": "requisiten/ball-schatten",
     "schattenVersatz": [
       -8,
       -6
-    ],
-    "schatten": "requisiten/ball-schatten"
+    ]
   },
   "requisiten/ball-schatten": {
     "datei": "requisiten/ball-schatten.webp",
@@ -5928,11 +5947,11 @@
       0.4997
     ],
     "quelle": "werkzeuge/raeume/schaustuecke.py: bilderrahmen s6",
+    "schatten": "requisiten/bilderrahmen-schatten",
     "schattenVersatz": [
       -15,
       -11
-    ],
-    "schatten": "requisiten/bilderrahmen-schatten"
+    ]
   },
   "requisiten/bilderrahmen-schatten": {
     "datei": "requisiten/bilderrahmen-schatten.webp",
@@ -5958,11 +5977,11 @@
       0.5755
     ],
     "quelle": "werkzeuge/raeume/insitu.py: box-buerste s4",
+    "schatten": "requisiten/buerste-schatten",
     "schattenVersatz": [
       -10,
       -7
-    ],
-    "schatten": "requisiten/buerste-schatten"
+    ]
   },
   "requisiten/buerste-schatten": {
     "datei": "requisiten/buerste-schatten.webp",
@@ -5988,11 +6007,11 @@
       0.431
     ],
     "quelle": "werkzeuge/raeume/insitu.py: box-lebensbuch s4",
+    "schatten": "requisiten/lebensbuch-schatten",
     "schattenVersatz": [
       -11,
       -6
-    ],
-    "schatten": "requisiten/lebensbuch-schatten"
+    ]
   },
   "requisiten/lebensbuch-schatten": {
     "datei": "requisiten/lebensbuch-schatten.webp",
@@ -6018,11 +6037,11 @@
       0.4854
     ],
     "quelle": "werkzeuge/raeume/insitu.py: box-nest s5",
+    "schatten": "requisiten/nest-hinten-schatten",
     "schattenVersatz": [
       -3,
       -2
-    ],
-    "schatten": "requisiten/nest-hinten-schatten"
+    ]
   },
   "requisiten/nest-hinten-schatten": {
     "datei": "requisiten/nest-hinten-schatten.webp",
@@ -6067,11 +6086,11 @@
       0.5001
     ],
     "quelle": "werkzeuge/raeume/insitu.py: box-pergament s3",
+    "schatten": "requisiten/pergament-schatten",
     "schattenVersatz": [
       -9,
       -7
-    ],
-    "schatten": "requisiten/pergament-schatten"
+    ]
   },
   "requisiten/pergament-schatten": {
     "datei": "requisiten/pergament-schatten.webp",
@@ -6097,11 +6116,11 @@
       0.4374
     ],
     "quelle": "werkzeuge/raeume/insitu.py: stall-rosette-bronze s3",
+    "schatten": "requisiten/rosette-bronze-schatten",
     "schattenVersatz": [
       -11,
       -7
-    ],
-    "schatten": "requisiten/rosette-bronze-schatten"
+    ]
   },
   "requisiten/rosette-bronze-schatten": {
     "datei": "requisiten/rosette-bronze-schatten.webp",
@@ -6127,11 +6146,11 @@
       0.4377
     ],
     "quelle": "werkzeuge/raeume/insitu.py: stall-rosette-gold s4",
+    "schatten": "requisiten/rosette-gold-schatten",
     "schattenVersatz": [
       -11,
       -7
-    ],
-    "schatten": "requisiten/rosette-gold-schatten"
+    ]
   },
   "requisiten/rosette-gold-schatten": {
     "datei": "requisiten/rosette-gold-schatten.webp",
@@ -6157,11 +6176,11 @@
       0.4392
     ],
     "quelle": "werkzeuge/raeume/insitu.py: stall-rosette-silber s3",
+    "schatten": "requisiten/rosette-silber-schatten",
     "schattenVersatz": [
       -11,
       -7
-    ],
-    "schatten": "requisiten/rosette-silber-schatten"
+    ]
   },
   "requisiten/rosette-silber-schatten": {
     "datei": "requisiten/rosette-silber-schatten.webp",
@@ -6187,11 +6206,11 @@
       0.4944
     ],
     "quelle": "werkzeuge/raeume/insitu.py: box-sattel s4",
+    "schatten": "requisiten/sattel-schatten",
     "schattenVersatz": [
       -7,
       -4
-    ],
-    "schatten": "requisiten/sattel-schatten"
+    ]
   },
   "requisiten/sattel-schatten": {
     "datei": "requisiten/sattel-schatten.webp",
@@ -6217,11 +6236,11 @@
       0.4967
     ],
     "quelle": "werkzeuge/raeume/insitu.py: stall-strohlager s5",
+    "schatten": "requisiten/strohlager-schatten",
     "schattenVersatz": [
       -2,
       -1
-    ],
-    "schatten": "requisiten/strohlager-schatten"
+    ]
   },
   "requisiten/strohlager-schatten": {
     "datei": "requisiten/strohlager-schatten.webp",
@@ -6253,11 +6272,11 @@
       0.4992
     ],
     "quelle": "werkzeuge/raeume/insitu.py: stadt-aushang-kampf s9",
+    "schatten": "stadt/aushang-kampf-schatten",
     "schattenVersatz": [
       -15,
       -10
-    ],
-    "schatten": "stadt/aushang-kampf-schatten"
+    ]
   },
   "stadt/aushang-kampf-schatten": {
     "datei": "stadt/aushang-kampf-schatten.webp",
@@ -6283,11 +6302,11 @@
       0.498
     ],
     "quelle": "werkzeuge/raeume/insitu.py: stadt-aushang-rennen s5",
+    "schatten": "stadt/aushang-rennen-schatten",
     "schattenVersatz": [
       -15,
       -11
-    ],
-    "schatten": "stadt/aushang-rennen-schatten"
+    ]
   },
   "stadt/aushang-rennen-schatten": {
     "datei": "stadt/aushang-rennen-schatten.webp",
@@ -6313,11 +6332,11 @@
       0.5018
     ],
     "quelle": "werkzeuge/raeume/insitu.py: stadt-aushang-schau s3",
+    "schatten": "stadt/aushang-schau-schatten",
     "schattenVersatz": [
       -15,
       -10
-    ],
-    "schatten": "stadt/aushang-schau-schatten"
+    ]
   },
   "stadt/aushang-schau-schatten": {
     "datei": "stadt/aushang-schau-schatten.webp",
@@ -6343,11 +6362,11 @@
       0.4983
     ],
     "quelle": "werkzeuge/raeume/insitu.py: stadt-aushang-zielschiessen s6",
+    "schatten": "stadt/aushang-zielschiessen-schatten",
     "schattenVersatz": [
       -14,
       -11
-    ],
-    "schatten": "stadt/aushang-zielschiessen-schatten"
+    ]
   },
   "stadt/aushang-zielschiessen-schatten": {
     "datei": "stadt/aushang-zielschiessen-schatten.webp",
@@ -6397,11 +6416,11 @@
       0.5248
     ],
     "quelle": "werkzeuge/raeume/insitu.py: stall-namensschild s4-oben",
+    "schatten": "stall/namensschild-schatten",
     "schattenVersatz": [
       -7,
       1
-    ],
-    "schatten": "stall/namensschild-schatten"
+    ]
   },
   "stall/namensschild-schatten": {
     "datei": "stall/namensschild-schatten.webp",
@@ -6427,11 +6446,11 @@
       0.6154
     ],
     "quelle": "werkzeuge/raeume/insitu.py: stall-schiefertafel s3",
+    "schatten": "stall/schiefertafel-schatten",
     "schattenVersatz": [
       -8,
       -4
-    ],
-    "schatten": "stall/schiefertafel-schatten"
+    ]
   },
   "stall/schiefertafel-schatten": {
     "datei": "stall/schiefertafel-schatten.webp",
@@ -6481,11 +6500,11 @@
       0.5644
     ],
     "quelle": "werkzeuge/raeume/insitu.py: box-trog-beeren s4-gemeinsam",
+    "schatten": "stall/trog-beeren-schatten",
     "schattenVersatz": [
       -3,
       0
-    ],
-    "schatten": "stall/trog-beeren-schatten"
+    ]
   },
   "stall/trog-beeren-schatten": {
     "datei": "stall/trog-beeren-schatten.webp",
@@ -6511,11 +6530,11 @@
       0.578
     ],
     "quelle": "werkzeuge/raeume/insitu.py: box-trog-erz s4-gemeinsam",
+    "schatten": "stall/trog-erz-schatten",
     "schattenVersatz": [
       -3,
       11
-    ],
-    "schatten": "stall/trog-erz-schatten"
+    ]
   },
   "stall/trog-erz-schatten": {
     "datei": "stall/trog-erz-schatten.webp",
@@ -6541,11 +6560,11 @@
       0.5868
     ],
     "quelle": "werkzeuge/raeume/insitu.py: box-trog-fisch s4-gemeinsam",
+    "schatten": "stall/trog-fisch-schatten",
     "schattenVersatz": [
       -3,
       25
-    ],
-    "schatten": "stall/trog-fisch-schatten"
+    ]
   },
   "stall/trog-fisch-schatten": {
     "datei": "stall/trog-fisch-schatten.webp",
@@ -6571,11 +6590,11 @@
       0.5097
     ],
     "quelle": "werkzeuge/raeume/insitu.py: box-trog-hammel s4-gemeinsam",
+    "schatten": "stall/trog-hammel-schatten",
     "schattenVersatz": [
       -4,
       -3
-    ],
-    "schatten": "stall/trog-hammel-schatten"
+    ]
   },
   "stall/trog-hammel-schatten": {
     "datei": "stall/trog-hammel-schatten.webp",
@@ -6601,11 +6620,11 @@
       0.5921
     ],
     "quelle": "werkzeuge/raeume/insitu.py: box-trog-kohle s4-gemeinsam",
+    "schatten": "stall/trog-kohle-schatten",
     "schattenVersatz": [
       -5,
       23
-    ],
-    "schatten": "stall/trog-kohle-schatten"
+    ]
   },
   "stall/trog-kohle-schatten": {
     "datei": "stall/trog-kohle-schatten.webp",
@@ -6631,11 +6650,11 @@
       0.5867
     ],
     "quelle": "werkzeuge/raeume/insitu.py: box-trog-leer s4-gemeinsam",
+    "schatten": "stall/trog-leer-schatten",
     "schattenVersatz": [
       -3,
       46
-    ],
-    "schatten": "stall/trog-leer-schatten"
+    ]
   },
   "stall/trog-leer-schatten": {
     "datei": "stall/trog-leer-schatten.webp",
@@ -6661,11 +6680,11 @@
       0.5416
     ],
     "quelle": "werkzeuge/raeume/insitu.py: stall-trog-beeren s5-gemeinsam",
+    "schatten": "stall/tuertrog-beeren-schatten",
     "schattenVersatz": [
       9,
       -1
-    ],
-    "schatten": "stall/tuertrog-beeren-schatten"
+    ]
   },
   "stall/tuertrog-beeren-schatten": {
     "datei": "stall/tuertrog-beeren-schatten.webp",
@@ -6691,11 +6710,11 @@
       0.5777
     ],
     "quelle": "werkzeuge/raeume/insitu.py: stall-trog-erz s4-gemeinsam",
+    "schatten": "stall/tuertrog-erz-schatten",
     "schattenVersatz": [
       10,
       -4
-    ],
-    "schatten": "stall/tuertrog-erz-schatten"
+    ]
   },
   "stall/tuertrog-erz-schatten": {
     "datei": "stall/tuertrog-erz-schatten.webp",
@@ -6721,11 +6740,11 @@
       0.595
     ],
     "quelle": "werkzeuge/raeume/insitu.py: stall-trog-fisch s4-gemeinsam",
+    "schatten": "stall/tuertrog-fisch-schatten",
     "schattenVersatz": [
       -5,
       14
-    ],
-    "schatten": "stall/tuertrog-fisch-schatten"
+    ]
   },
   "stall/tuertrog-fisch-schatten": {
     "datei": "stall/tuertrog-fisch-schatten.webp",
@@ -6751,11 +6770,11 @@
       0.5529
     ],
     "quelle": "werkzeuge/raeume/insitu.py: stall-trog-hammel s4-gemeinsam",
+    "schatten": "stall/tuertrog-hammel-schatten",
     "schattenVersatz": [
       2,
       -3
-    ],
-    "schatten": "stall/tuertrog-hammel-schatten"
+    ]
   },
   "stall/tuertrog-hammel-schatten": {
     "datei": "stall/tuertrog-hammel-schatten.webp",
@@ -6781,11 +6800,11 @@
       0.6188
     ],
     "quelle": "werkzeuge/raeume/insitu.py: stall-trog-kohle s4-gemeinsam",
+    "schatten": "stall/tuertrog-kohle-schatten",
     "schattenVersatz": [
       13,
       8
-    ],
-    "schatten": "stall/tuertrog-kohle-schatten"
+    ]
   },
   "stall/tuertrog-kohle-schatten": {
     "datei": "stall/tuertrog-kohle-schatten.webp",
@@ -6811,11 +6830,11 @@
       0.6593
     ],
     "quelle": "werkzeuge/raeume/insitu.py: stall-trog-leer s4-gemeinsam",
+    "schatten": "stall/tuertrog-leer-schatten",
     "schattenVersatz": [
       13,
       50
-    ],
-    "schatten": "stall/tuertrog-leer-schatten"
+    ]
   },
   "stall/tuertrog-leer-schatten": {
     "datei": "stall/tuertrog-leer-schatten.webp",
@@ -6860,11 +6879,11 @@
       0.5752
     ],
     "quelle": "werkzeuge/raeume/insitu.py: stall-warnschild s6",
+    "schatten": "stall/warnschild-schatten",
     "schattenVersatz": [
       -7,
       -4
-    ],
-    "schatten": "stall/warnschild-schatten"
+    ]
   },
   "stall/warnschild-schatten": {
     "datei": "stall/warnschild-schatten.webp",
@@ -6890,11 +6909,11 @@
       0.7865
     ],
     "quelle": "werkzeuge/raeume/insitu.py: tp-flugparcours-1 s3",
+    "schatten": "trainingsplatz/flugparcours-1-schatten",
     "schattenVersatz": [
       -4,
       -2
-    ],
-    "schatten": "trainingsplatz/flugparcours-1-schatten"
+    ]
   },
   "trainingsplatz/flugparcours-1-schatten": {
     "datei": "trainingsplatz/flugparcours-1-schatten.webp",
@@ -6920,11 +6939,11 @@
       0.7078
     ],
     "quelle": "werkzeuge/raeume/insitu.py: tp-flugparcours-2 s8",
+    "schatten": "trainingsplatz/flugparcours-2-schatten",
     "schattenVersatz": [
       -4,
       -3
-    ],
-    "schatten": "trainingsplatz/flugparcours-2-schatten"
+    ]
   },
   "trainingsplatz/flugparcours-2-schatten": {
     "datei": "trainingsplatz/flugparcours-2-schatten.webp",
@@ -6950,11 +6969,11 @@
       0.6117
     ],
     "quelle": "werkzeuge/raeume/insitu.py: tp-kampfring-1 s3",
+    "schatten": "trainingsplatz/kampfring-1-schatten",
     "schattenVersatz": [
       -6,
       -4
-    ],
-    "schatten": "trainingsplatz/kampfring-1-schatten"
+    ]
   },
   "trainingsplatz/kampfring-1-schatten": {
     "datei": "trainingsplatz/kampfring-1-schatten.webp",
@@ -6980,11 +6999,11 @@
       0.6108
     ],
     "quelle": "werkzeuge/raeume/insitu.py: tp-kampfring-2 s8",
+    "schatten": "trainingsplatz/kampfring-2-schatten",
     "schattenVersatz": [
       -5,
       -3
-    ],
-    "schatten": "trainingsplatz/kampfring-2-schatten"
+    ]
   },
   "trainingsplatz/kampfring-2-schatten": {
     "datei": "trainingsplatz/kampfring-2-schatten.webp",
@@ -7010,11 +7029,11 @@
       0.5238
     ],
     "quelle": "werkzeuge/raeume/insitu.py: tp-praesentationsring-1 s4",
+    "schatten": "trainingsplatz/praesentationsring-1-schatten",
     "schattenVersatz": [
       -5,
       -3
-    ],
-    "schatten": "trainingsplatz/praesentationsring-1-schatten"
+    ]
   },
   "trainingsplatz/praesentationsring-1-schatten": {
     "datei": "trainingsplatz/praesentationsring-1-schatten.webp",
@@ -7040,11 +7059,11 @@
       0.5818
     ],
     "quelle": "werkzeuge/raeume/insitu.py: tp-praesentationsring-2 s5",
+    "schatten": "trainingsplatz/praesentationsring-2-schatten",
     "schattenVersatz": [
       -5,
       -3
-    ],
-    "schatten": "trainingsplatz/praesentationsring-2-schatten"
+    ]
   },
   "trainingsplatz/praesentationsring-2-schatten": {
     "datei": "trainingsplatz/praesentationsring-2-schatten.webp",
@@ -7070,11 +7089,11 @@
       0.4391
     ],
     "quelle": "werkzeuge/raeume/insitu.py: tp-schiessstand-1 s3",
+    "schatten": "trainingsplatz/schiessstand-1-schatten",
     "schattenVersatz": [
       -6,
       -4
-    ],
-    "schatten": "trainingsplatz/schiessstand-1-schatten"
+    ]
   },
   "trainingsplatz/schiessstand-1-schatten": {
     "datei": "trainingsplatz/schiessstand-1-schatten.webp",
@@ -7100,11 +7119,11 @@
       0.3997
     ],
     "quelle": "werkzeuge/raeume/insitu.py: tp-schiessstand-2 s3",
+    "schatten": "trainingsplatz/schiessstand-2-schatten",
     "schattenVersatz": [
       -6,
       -3
-    ],
-    "schatten": "trainingsplatz/schiessstand-2-schatten"
+    ]
   },
   "trainingsplatz/schiessstand-2-schatten": {
     "datei": "trainingsplatz/schiessstand-2-schatten.webp",
@@ -7160,11 +7179,11 @@
       0.411
     ],
     "quelle": "werkzeuge/raeume/insitu.py: tp-trainingstafel s6",
+    "schatten": "trainingsplatz/trainingstafel-schatten",
     "schattenVersatz": [
       -5,
       -3
-    ],
-    "schatten": "trainingsplatz/trainingstafel-schatten"
+    ]
   },
   "trainingsplatz/trainingstafel-schatten": {
     "datei": "trainingsplatz/trainingstafel-schatten.webp",
@@ -7554,11 +7573,11 @@
       0.5443
     ],
     "quelle": "werkzeuge/raeume/schaustuecke.py: gletscherkristall s4",
+    "schatten": "trophaeenzimmer/fundstueck-gletscherkristall-schatten",
     "schattenVersatz": [
       -17,
       -12
-    ],
-    "schatten": "trophaeenzimmer/fundstueck-gletscherkristall-schatten"
+    ]
   },
   "trophaeenzimmer/fundstueck-gletscherkristall-schatten": {
     "datei": "trophaeenzimmer/fundstueck-gletscherkristall-schatten.webp",
@@ -7602,11 +7621,11 @@
       0.5614
     ],
     "quelle": "werkzeuge/raeume/schaustuecke.py: holzdrache s6",
+    "schatten": "trophaeenzimmer/fundstueck-holzdrache-schatten",
     "schattenVersatz": [
       -30,
       -15
-    ],
-    "schatten": "trophaeenzimmer/fundstueck-holzdrache-schatten"
+    ]
   },
   "trophaeenzimmer/fundstueck-holzdrache-schatten": {
     "datei": "trophaeenzimmer/fundstueck-holzdrache-schatten.webp",
@@ -7632,11 +7651,11 @@
       0.503
     ],
     "quelle": "werkzeuge/raeume/schaustuecke.py: kompass s3",
+    "schatten": "trophaeenzimmer/fundstueck-kompass-schatten",
     "schattenVersatz": [
       -15,
       -12
-    ],
-    "schatten": "trophaeenzimmer/fundstueck-kompass-schatten"
+    ]
   },
   "trophaeenzimmer/fundstueck-kompass-schatten": {
     "datei": "trophaeenzimmer/fundstueck-kompass-schatten.webp",
@@ -7662,11 +7681,11 @@
       0.619
     ],
     "quelle": "werkzeuge/raeume/schaustuecke.py: nebelkrone s6",
+    "schatten": "trophaeenzimmer/fundstueck-nebelkrone-schatten",
     "schattenVersatz": [
       -9,
       -5
-    ],
-    "schatten": "trophaeenzimmer/fundstueck-nebelkrone-schatten"
+    ]
   },
   "trophaeenzimmer/fundstueck-nebelkrone-schatten": {
     "datei": "trophaeenzimmer/fundstueck-nebelkrone-schatten.webp",
@@ -7728,11 +7747,11 @@
       0.5981
     ],
     "quelle": "werkzeuge/raeume/schaustuecke.py: reiterhelm s6",
+    "schatten": "trophaeenzimmer/fundstueck-reiterhelm-schatten",
     "schattenVersatz": [
       -15,
       -11
-    ],
-    "schatten": "trophaeenzimmer/fundstueck-reiterhelm-schatten"
+    ]
   },
   "trophaeenzimmer/fundstueck-reiterhelm-schatten": {
     "datei": "trophaeenzimmer/fundstueck-reiterhelm-schatten.webp",
@@ -7794,11 +7813,11 @@
       0.5782
     ],
     "quelle": "werkzeuge/raeume/schaustuecke.py: wilddrachenhorn s4",
+    "schatten": "trophaeenzimmer/fundstueck-wilddrachenhorn-schatten",
     "schattenVersatz": [
       -15,
       -9
-    ],
-    "schatten": "trophaeenzimmer/fundstueck-wilddrachenhorn-schatten"
+    ]
   },
   "trophaeenzimmer/fundstueck-wilddrachenhorn-schatten": {
     "datei": "trophaeenzimmer/fundstueck-wilddrachenhorn-schatten.webp",
@@ -7862,11 +7881,11 @@
       0.5063
     ],
     "quelle": "werkzeuge/raeume/schaustuecke.py: championpokal s4",
+    "schatten": "trophaeenzimmer/trophaee-championpokal-schatten",
     "schattenVersatz": [
       -8,
       -1
-    ],
-    "schatten": "trophaeenzimmer/trophaee-championpokal-schatten"
+    ]
   },
   "trophaeenzimmer/trophaee-championpokal-schatten": {
     "datei": "trophaeenzimmer/trophaee-championpokal-schatten.webp",
@@ -7892,11 +7911,11 @@
       0.4632
     ],
     "quelle": "image-generator (Nano Banana): ehrenrosette-dorf",
+    "schatten": "trophaeenzimmer/trophaee-ehrenrosette-dorf-schatten",
     "schattenVersatz": [
       43,
       578
-    ],
-    "schatten": "trophaeenzimmer/trophaee-ehrenrosette-dorf-schatten"
+    ]
   },
   "trophaeenzimmer/trophaee-ehrenrosette-dorf-schatten": {
     "datei": "trophaeenzimmer/trophaee-ehrenrosette-dorf-schatten.webp",
@@ -7922,11 +7941,11 @@
       0.5386
     ],
     "quelle": "image-generator (Nano Banana): ehrenrosette-koeniglich",
+    "schatten": "trophaeenzimmer/trophaee-ehrenrosette-koeniglich-schatten",
     "schattenVersatz": [
       -9,
       576
-    ],
-    "schatten": "trophaeenzimmer/trophaee-ehrenrosette-koeniglich-schatten"
+    ]
   },
   "trophaeenzimmer/trophaee-ehrenrosette-koeniglich-schatten": {
     "datei": "trophaeenzimmer/trophaee-ehrenrosette-koeniglich-schatten.webp",
@@ -7952,11 +7971,11 @@
       0.4454
     ],
     "quelle": "image-generator (Nano Banana): ehrenrosette-regional",
+    "schatten": "trophaeenzimmer/trophaee-ehrenrosette-regional-schatten",
     "schattenVersatz": [
       20,
       572
-    ],
-    "schatten": "trophaeenzimmer/trophaee-ehrenrosette-regional-schatten"
+    ]
   },
   "trophaeenzimmer/trophaee-ehrenrosette-regional-schatten": {
     "datei": "trophaeenzimmer/trophaee-ehrenrosette-regional-schatten.webp",
@@ -7982,11 +8001,11 @@
       0.504
     ],
     "quelle": "werkzeuge/raeume/schaustuecke.py: ehrenteller s3",
+    "schatten": "trophaeenzimmer/trophaee-ehrenteller-schatten",
     "schattenVersatz": [
       -21,
       -16
-    ],
-    "schatten": "trophaeenzimmer/trophaee-ehrenteller-schatten"
+    ]
   },
   "trophaeenzimmer/trophaee-ehrenteller-schatten": {
     "datei": "trophaeenzimmer/trophaee-ehrenteller-schatten.webp",
@@ -8090,11 +8109,11 @@
       0.5055
     ],
     "quelle": "werkzeuge/raeume/schaustuecke.py: rennen-gold s5",
+    "schatten": "trophaeenzimmer/trophaee-rennen-gold-schatten",
     "schattenVersatz": [
       -11,
       -5
-    ],
-    "schatten": "trophaeenzimmer/trophaee-rennen-gold-schatten"
+    ]
   },
   "trophaeenzimmer/trophaee-rennen-gold-schatten": {
     "datei": "trophaeenzimmer/trophaee-rennen-gold-schatten.webp",
@@ -8120,11 +8139,11 @@
       0.5037
     ],
     "quelle": "werkzeuge/raeume/schaustuecke.py: rennen-messing s5-s3",
+    "schatten": "trophaeenzimmer/trophaee-rennen-messing-schatten",
     "schattenVersatz": [
       -12,
       -6
-    ],
-    "schatten": "trophaeenzimmer/trophaee-rennen-messing-schatten"
+    ]
   },
   "trophaeenzimmer/trophaee-rennen-messing-schatten": {
     "datei": "trophaeenzimmer/trophaee-rennen-messing-schatten.webp",
@@ -8150,11 +8169,11 @@
       0.5038
     ],
     "quelle": "werkzeuge/raeume/schaustuecke.py: rennen-zinn s5-s3",
+    "schatten": "trophaeenzimmer/trophaee-rennen-zinn-schatten",
     "schattenVersatz": [
       -12,
       -6
-    ],
-    "schatten": "trophaeenzimmer/trophaee-rennen-zinn-schatten"
+    ]
   },
   "trophaeenzimmer/trophaee-rennen-zinn-schatten": {
     "datei": "trophaeenzimmer/trophaee-rennen-zinn-schatten.webp",
@@ -8180,11 +8199,11 @@
       0.4052
     ],
     "quelle": "image-generator (Nano Banana): rennpokal-dorf",
+    "schatten": "trophaeenzimmer/trophaee-rennpokal-dorf-schatten",
     "schattenVersatz": [
       -19,
       -12
-    ],
-    "schatten": "trophaeenzimmer/trophaee-rennpokal-dorf-schatten"
+    ]
   },
   "trophaeenzimmer/trophaee-rennpokal-dorf-schatten": {
     "datei": "trophaeenzimmer/trophaee-rennpokal-dorf-schatten.webp",
@@ -8210,11 +8229,11 @@
       0.4828
     ],
     "quelle": "image-generator (Nano Banana): rennpokal-koeniglich",
+    "schatten": "trophaeenzimmer/trophaee-rennpokal-koeniglich-schatten",
     "schattenVersatz": [
       -6,
       -5
-    ],
-    "schatten": "trophaeenzimmer/trophaee-rennpokal-koeniglich-schatten"
+    ]
   },
   "trophaeenzimmer/trophaee-rennpokal-koeniglich-schatten": {
     "datei": "trophaeenzimmer/trophaee-rennpokal-koeniglich-schatten.webp",
@@ -8240,11 +8259,11 @@
       0.4337
     ],
     "quelle": "image-generator (Nano Banana): rennpokal-regional",
+    "schatten": "trophaeenzimmer/trophaee-rennpokal-regional-schatten",
     "schattenVersatz": [
       -8,
       -6
-    ],
-    "schatten": "trophaeenzimmer/trophaee-rennpokal-regional-schatten"
+    ]
   },
   "trophaeenzimmer/trophaee-rennpokal-regional-schatten": {
     "datei": "trophaeenzimmer/trophaee-rennpokal-regional-schatten.webp",
@@ -8270,11 +8289,11 @@
       0.5425
     ],
     "quelle": "werkzeuge/raeume/schaustuecke.py: rosette-bronze s3-s3",
+    "schatten": "trophaeenzimmer/trophaee-rosette-bronze-schatten",
     "schattenVersatz": [
       -19,
       -12
-    ],
-    "schatten": "trophaeenzimmer/trophaee-rosette-bronze-schatten"
+    ]
   },
   "trophaeenzimmer/trophaee-rosette-bronze-schatten": {
     "datei": "trophaeenzimmer/trophaee-rosette-bronze-schatten.webp",
@@ -8300,11 +8319,11 @@
       0.5423
     ],
     "quelle": "werkzeuge/raeume/schaustuecke.py: rosette-silber s3",
+    "schatten": "trophaeenzimmer/trophaee-rosette-silber-schatten",
     "schattenVersatz": [
       -19,
       -12
-    ],
-    "schatten": "trophaeenzimmer/trophaee-rosette-silber-schatten"
+    ]
   },
   "trophaeenzimmer/trophaee-rosette-silber-schatten": {
     "datei": "trophaeenzimmer/trophaee-rosette-silber-schatten.webp",
@@ -8330,11 +8349,11 @@
       0.5354
     ],
     "quelle": "werkzeuge/raeume/schaustuecke.py: schau-gold s9",
+    "schatten": "trophaeenzimmer/trophaee-schau-gold-schatten",
     "schattenVersatz": [
       -19,
       -6
-    ],
-    "schatten": "trophaeenzimmer/trophaee-schau-gold-schatten"
+    ]
   },
   "trophaeenzimmer/trophaee-schau-gold-schatten": {
     "datei": "trophaeenzimmer/trophaee-schau-gold-schatten.webp",
@@ -8360,11 +8379,11 @@
       0.4741
     ],
     "quelle": "werkzeuge/raeume/schaustuecke.py: schau-messing s9-s3",
+    "schatten": "trophaeenzimmer/trophaee-schau-messing-schatten",
     "schattenVersatz": [
       -21,
       -16
-    ],
-    "schatten": "trophaeenzimmer/trophaee-schau-messing-schatten"
+    ]
   },
   "trophaeenzimmer/trophaee-schau-messing-schatten": {
     "datei": "trophaeenzimmer/trophaee-schau-messing-schatten.webp",
@@ -8390,11 +8409,11 @@
       0.4723
     ],
     "quelle": "werkzeuge/raeume/schaustuecke.py: schau-zinn s9-s4",
+    "schatten": "trophaeenzimmer/trophaee-schau-zinn-schatten",
     "schattenVersatz": [
       -21,
       -16
-    ],
-    "schatten": "trophaeenzimmer/trophaee-schau-zinn-schatten"
+    ]
   },
   "trophaeenzimmer/trophaee-schau-zinn-schatten": {
     "datei": "trophaeenzimmer/trophaee-schau-zinn-schatten.webp",
@@ -8420,11 +8439,11 @@
       0.41
     ],
     "quelle": "image-generator (Nano Banana): schuetzenpokal-dorf",
+    "schatten": "trophaeenzimmer/trophaee-schuetzenpokal-dorf-schatten",
     "schattenVersatz": [
       92,
       575
-    ],
-    "schatten": "trophaeenzimmer/trophaee-schuetzenpokal-dorf-schatten"
+    ]
   },
   "trophaeenzimmer/trophaee-schuetzenpokal-dorf-schatten": {
     "datei": "trophaeenzimmer/trophaee-schuetzenpokal-dorf-schatten.webp",
@@ -8450,11 +8469,11 @@
       0.5164
     ],
     "quelle": "image-generator (Nano Banana): schuetzenpokal-koeniglich",
+    "schatten": "trophaeenzimmer/trophaee-schuetzenpokal-koeniglich-schatten",
     "schattenVersatz": [
       82,
       578
-    ],
-    "schatten": "trophaeenzimmer/trophaee-schuetzenpokal-koeniglich-schatten"
+    ]
   },
   "trophaeenzimmer/trophaee-schuetzenpokal-koeniglich-schatten": {
     "datei": "trophaeenzimmer/trophaee-schuetzenpokal-koeniglich-schatten.webp",
@@ -8480,11 +8499,11 @@
       0.4453
     ],
     "quelle": "image-generator (Nano Banana): schuetzenpokal-regional",
+    "schatten": "trophaeenzimmer/trophaee-schuetzenpokal-regional-schatten",
     "schattenVersatz": [
       94,
       580
-    ],
-    "schatten": "trophaeenzimmer/trophaee-schuetzenpokal-regional-schatten"
+    ]
   },
   "trophaeenzimmer/trophaee-schuetzenpokal-regional-schatten": {
     "datei": "trophaeenzimmer/trophaee-schuetzenpokal-regional-schatten.webp",
@@ -8510,11 +8529,11 @@
       0.3895
     ],
     "quelle": "image-generator (Nano Banana): turnierpokal-dorf",
+    "schatten": "trophaeenzimmer/trophaee-turnierpokal-dorf-schatten",
     "schattenVersatz": [
       -25,
       -19
-    ],
-    "schatten": "trophaeenzimmer/trophaee-turnierpokal-dorf-schatten"
+    ]
   },
   "trophaeenzimmer/trophaee-turnierpokal-dorf-schatten": {
     "datei": "trophaeenzimmer/trophaee-turnierpokal-dorf-schatten.webp",
@@ -8540,11 +8559,11 @@
       0.5064
     ],
     "quelle": "image-generator (Nano Banana): turnierpokal-koeniglich",
+    "schatten": "trophaeenzimmer/trophaee-turnierpokal-koeniglich-schatten",
     "schattenVersatz": [
       -8,
       -6
-    ],
-    "schatten": "trophaeenzimmer/trophaee-turnierpokal-koeniglich-schatten"
+    ]
   },
   "trophaeenzimmer/trophaee-turnierpokal-koeniglich-schatten": {
     "datei": "trophaeenzimmer/trophaee-turnierpokal-koeniglich-schatten.webp",
@@ -8570,11 +8589,11 @@
       0.4431
     ],
     "quelle": "image-generator (Nano Banana): turnierpokal-regional",
+    "schatten": "trophaeenzimmer/trophaee-turnierpokal-regional-schatten",
     "schattenVersatz": [
       -9,
       -6
-    ],
-    "schatten": "trophaeenzimmer/trophaee-turnierpokal-regional-schatten"
+    ]
   },
   "trophaeenzimmer/trophaee-turnierpokal-regional-schatten": {
     "datei": "trophaeenzimmer/trophaee-turnierpokal-regional-schatten.webp",
@@ -8600,11 +8619,11 @@
       0.5334
     ],
     "quelle": "werkzeuge/raeume/schaustuecke.py: zielschiessen-gold s9",
+    "schatten": "trophaeenzimmer/trophaee-zielschiessen-gold-schatten",
     "schattenVersatz": [
       -20,
       -8
-    ],
-    "schatten": "trophaeenzimmer/trophaee-zielschiessen-gold-schatten"
+    ]
   },
   "trophaeenzimmer/trophaee-zielschiessen-gold-schatten": {
     "datei": "trophaeenzimmer/trophaee-zielschiessen-gold-schatten.webp",
@@ -8630,11 +8649,11 @@
       0.4854
     ],
     "quelle": "werkzeuge/raeume/schaustuecke.py: zielschiessen-messing s9-s3",
+    "schatten": "trophaeenzimmer/trophaee-zielschiessen-messing-schatten",
     "schattenVersatz": [
       -20,
       -14
-    ],
-    "schatten": "trophaeenzimmer/trophaee-zielschiessen-messing-schatten"
+    ]
   },
   "trophaeenzimmer/trophaee-zielschiessen-messing-schatten": {
     "datei": "trophaeenzimmer/trophaee-zielschiessen-messing-schatten.webp",
@@ -8660,11 +8679,11 @@
       0.4855
     ],
     "quelle": "werkzeuge/raeume/schaustuecke.py: zielschiessen-zinn s9-s3",
+    "schatten": "trophaeenzimmer/trophaee-zielschiessen-zinn-schatten",
     "schattenVersatz": [
       -19,
       -14
-    ],
-    "schatten": "trophaeenzimmer/trophaee-zielschiessen-zinn-schatten"
+    ]
   },
   "trophaeenzimmer/trophaee-zielschiessen-zinn-schatten": {
     "datei": "trophaeenzimmer/trophaee-zielschiessen-zinn-schatten.webp",
@@ -8760,11 +8779,11 @@
       0.5617
     ],
     "quelle": "werkzeuge/raeume/insitu.py: tz-wandstueck-meisterurkunde s4",
+    "schatten": "trophaeenzimmer/wandstueck-meisterurkunde-schatten",
     "schattenVersatz": [
       -11,
       -6
-    ],
-    "schatten": "trophaeenzimmer/wandstueck-meisterurkunde-schatten"
+    ]
   },
   "trophaeenzimmer/wandstueck-meisterurkunde-schatten": {
     "datei": "trophaeenzimmer/wandstueck-meisterurkunde-schatten.webp",

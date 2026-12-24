@@ -1,7 +1,17 @@
 {
   "schluessel": "ausfluege/glocke-heimweg",
   "szene": "glocke-heimweg",
-  "modell": "nano-banana (image-generator)",
+  "modell": "nano-banana-3 (agy -p)",
   "geliefert": "2026-12-06",
-  "webp_qualitaet": 82
+  "webp_qualitaet": 82,
+  "groesse": [
+    1500,
+    1000
+  ],
+  "datum": "2026-12-24",
+  "roh_groesse": [
+    1248,
+    832
+  ],
+  "prompt": "Hand-drawn European picture-book illustration: warm dark-brown ink outlines, fine hatching, translucent but saturated watercolour with a fully painted sky, soft irregular watercolour edge fading into cream paper. No text, no lettering, no frame. Repaint the FIRST attached image in the richer, fuller colouring of the SECOND attached image (style reference only – do not take over its objects). Keep the composition, camera, place and every object of the first image exactly where they are and at the same size. Paint the empty cream paper areas (sky, distance, ground) as real watercolour landscape. Keep the lower foreground and the free side empty – a dragon figure is placed there later. Sunny green meadows behind the gorge, the green bronze bell lying on a flat stone at the right."
 }

@@ -4,15 +4,16 @@
   "szene": "laterne-klippe",
   "ziel": "kueste",
   "stil": "papier-federaquarell",
-  "modell": "Nano Banana (Gemini)",
-  "datum": "2026-11-28",
+  "modell": "nano-banana-3 (agy -p)",
+  "datum": "2026-12-24",
   "groesse": [
-    960,
-    640
+    1500,
+    1000
   ],
   "roh_groesse": [
-    1264,
-    848
+    1248,
+    832
   ],
-  "entscheidung": "Auftraggeber 2026-11-28 (L4 Abenteuer B Station 1, ADR 0032)"
+  "entscheidung": "Auftraggeber 2026-11-28 (L4 Abenteuer B Station 1, ADR 0032)",
+  "prompt": "Hand-drawn European picture-book illustration: warm dark-brown ink outlines, fine hatching, translucent but saturated watercolour with a fully painted sky, soft irregular watercolour edge fading into cream paper. No text, no lettering, no frame. Repaint the FIRST attached image in the richer, fuller colouring of the SECOND attached image (style reference only – do not take over its objects). Keep the composition, camera, place and every object of the first image exactly where they are and at the same size. Paint the empty cream paper areas (sky, distance, ground) as real watercolour landscape. Keep the lower foreground and the free side empty – a dragon figure is placed there later. Lighthouse on a rocky coast on the right, calm sea, coastal flowers."
 }

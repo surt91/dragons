@@ -13,7 +13,7 @@
  * Der Drache verdeckt nie das Hauptmotiv (Auftraggeber 2026-12-04). Vollständigkeit gegen alle Bilder unter
  * `ausfluege/` im Manifest prüft `packages/app/test/abenteuer.test.ts`.
  */
-import type { AusflugszielId } from '@drachen/kern';
+import { type AusflugszielId, kalender } from '@drachen/kern';
 import { gibtBild } from './bilder.ts';
 import type { BildId } from './typen.ts';
 
@@ -65,11 +65,11 @@ export const SZENENBILD_LAGE: Readonly<Record<string, SzenenLage>> = {
   'glocke-barren': 'ganz-links', // Werkbank mit Lehmformen und Bronzebarren rechts; linker Boden frei
   'glocke-giesshuette': 'ganz-links', // Alte Gießhütte rechts am Bach; linkes Ufer frei
   'glocke-heimweg': 'ganz-links',
-  'glocke-kapelle': 'nah-rechts', // Kapellenbogen links, Glocke in der Mitte; rechts nur ein Mauerrest
-  'glocke-mittag': 'nah-links', // Glockenrahmen über die ganze Bildmitte
+  'glocke-kapelle': 'nah-links', // Kapelle über Mitte und rechte Hälfte; links unten frei
+  'glocke-mittag': 'ganz-links', // Glockenrahmen und Torbogen rechts der Mitte, linke Hälfte frei
   'glocke-mittag-ruhe': 'ganz-links', // Glockenrahmen und Torbogen rechts der Mitte, linke Hälfte frei
   'glocke-schlucht': 'nah-links', // Torbogen mitten im Bild
-  'glocke-sichtung': 'nah-links', // Grauschwinge auf der Mauer rechts oben
+  'glocke-sichtung': 'ganz-links', // Grauschwinge auf der Mauer rechts oben, linke Hälfte frei
   'glocke-sichtung-ruhe': 'ganz-links', // Mauer rechts leer mit Amseln, linke Hälfte frei im Morgennebel
   'gruft-abstieg': 'ganz-links',
   'gruft-begegnung': 'nah-links', // Skelett mit Kopf links der Mitte
@@ -102,6 +102,7 @@ export const SZENENBILD_LAGE: Readonly<Record<string, SzenenLage>> = {
   'kueste-wellen': 'ganz-links',
   'laterne-bernstein': 'ganz-links', // Basaltfelsen und Bernstein rechts; linker Strand frei
   'laterne-heimweg': 'ganz-links',
+  'laterne-kessel': 'ganz-links', // Wiebke mit Harzkessel rechts; linker Steg frei
   'laterne-klippe': 'ganz-links',
   'laterne-licht': 'ohne', // Enge verglaste Laternen-Galerie oben im Leuchtturm
   'laterne-turm': 'ohne', // Enge runde Steinkammer im Inneren des Leuchtturms
@@ -156,7 +157,7 @@ export const SZENENBILD_LAGE: Readonly<Record<string, SzenenLage>> = {
   'steinei-grat': 'ganz-links',
   'steinei-meiler': 'ganz-links', // Rauchender Kohlenmeiler und Köhler rechts; linke Lichtung frei
   'steinkreis-harfe': 'ganz-rechts', // Steinkreis mit gerissener Windharfe links der Mitte; rechter Heidepfad frei
-  'steinkreis-nebel': 'ganz-links',
+  'steinkreis-nebel': 'nah-links', // Steine über die ganze Breite
   'steinkreis-waechter': 'ganz-links',
   'stern-abend': 'nah-links',
   'stern-geruecht': 'nah-rechts', // Fernrohr links, Turm rechts der Mitte
@@ -198,8 +199,11 @@ export const SZENENBILD_FIGUR: Readonly<Record<string, Partial<SzenenFigur>>> = 
   'post-forsthaus': { groesse: 1.25, rand: -4 },
 };
 
-/** Schlüssel eines Szenenbilds in den Tabellen (`ausfluege/<schlüssel>`). */
-const bildSchluessel = (bildId: BildId): string => bildId.replace(/^ausfluege\//, '');
+/** Endung der Winterfassung eines Szenenbilds: gleicher Bildaufbau im Schnee, daher gleiche Lage des Drachen. */
+export const WINTERFASSUNG = '-winter';
+
+/** Schlüssel eines Szenenbilds in den Tabellen (`ausfluege/<schlüssel>`); eine Winterfassung zählt als ihr Grundbild. */
+const bildSchluessel = (bildId: BildId): string => bildId.replace(/^ausfluege\//, '').replace(new RegExp(`${WINTERFASSUNG}$`), '');
 
 /** Darstellung und Lage des Drachen vor diesem Szenenbild; wirft bei Bildern ohne Eintrag (Test deckt alle ab). */
 export function szenenbildLage(bildId: BildId): SzenenLage {
@@ -219,9 +223,13 @@ export function szenenbildFigur(bildId: BildId): SzenenFigur {
  * Manifest steht (geprüft in `test/abenteuer.test.ts`; Platzhalter, App-Regel 10).
  */
 export const AUSFLUG_SZENEN_ERSATZBILD: Readonly<Record<string, string>> = {
-  // Wiebkes Harzöl-Kessel nutzt das gemeinsame Hafenbild mit Wiebke (harzoel.ts):
-  'laterne-kessel': 'laterne-wiebke',
 };
+
+/** Das Szenenbild, wie es in dieser Woche aussieht: im Winter seine Winterfassung, falls es sie gibt. */
+export function szenenbildInWoche(bildId: BildId, woche: number, gibt: (id: string) => boolean = gibtBild): BildId {
+  const winter = `${bildId}${WINTERFASSUNG}`;
+  return kalender(woche).jahreszeit === 'winter' && gibt(winter) ? winter : bildId;
+}
 
 /**
  * Manifest-Schlüssel des Szenenbilds für eine Ausflugsszene bzw. Bildfassung (`AusflugSzene.bild`), sonst ihr

@@ -5,7 +5,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   AUSFLUG_SZENEN, AUSFLUGSZIELE, type AusflugszielId, BESONDERE_FUNDSTUECKE, type FundstueckId, SELTENHEIT, type Spielstand, abenteuerbuch, abenteuerbuchSeite,
-  ausflugsProbe, ausruestung, baueAus, beginneAusflug, besondereTage, besitztFundstueck, gebaeudeStufe, geheGeruechtNach, geruechtSpuren, kartelesen, karte,
+  ausflugsProbe, ausruestung, baueAus, beginneAusflug, besondereTage, besitztFundstueck, gebaeudeStufe, geheGeruechtNach, geruechtSpuren, kalender, kartelesen, karte,
   laufenderAusflug, moeglicheLagen, neuesSpiel, nimmFundstueckAuf, sichtbareInfo, stelleAuf, trophaeenzimmer, waehleImAusflug, zuchtnotizbuch,
 } from '@drachen/kern';
 import { DEMOS } from '../src/lib/demo.ts';
@@ -13,7 +13,7 @@ import { fensterAusText } from '../src/lib/fenster.ts';
 import { GESTUET_LAGE, KARTE_BILD, STADT_LAGE, ZIEL_LAGE, kartenAnsicht } from '../src/lib/karte.ts';
 import { feldBeschreibung, feldName, felder, gelaendeDerKarte, spaltenNamen } from '../src/minispiele/kartelesen/ansicht.ts';
 import { BILDER, bild, gibtBild, istBedarfsbild, istPlatzhalter } from '../src/raeume/bilder.ts';
-import { AUSFLUG_SZENEN_ERSATZBILD, SZENENBILD_FIGUR, SZENENBILD_LAGE, SZENEN_FIGUR_GRUND, SZENEN_LAGEN, ausflugSzeneBild, szenenbildFigur, szenenbildLage } from '../src/raeume/ausfluege.ts';
+import { WINTERFASSUNG, AUSFLUG_SZENEN_ERSATZBILD, SZENENBILD_FIGUR, SZENENBILD_LAGE, SZENEN_FIGUR_GRUND, SZENEN_LAGEN, ausflugSzeneBild, szenenbildFigur, szenenbildInWoche, szenenbildLage } from '../src/raeume/ausfluege.ts';
 import { erinnerungAnsicht } from '../src/raeume/trophaeen.ts';
 import { szeneFuer } from '../src/raeume/index.ts';
 
@@ -228,13 +228,15 @@ describe('Szenenbilder (ADR 0032)', () => {
   it('jede bestehende Ausflugs- und Schatzsuchen-Szene liegt als 3:2-Bedarfsbild vor und ersetzt den Platzhalter in den Erinnerungen', () => {
     expect(AUSFLUG_SZENEN.length).toBeGreaterThanOrEqual(37);
     for (const szene of AUSFLUG_SZENEN) {
-      const id = ausflugSzeneBild(szene.id, szene.ziel);
+      // Ein Ausklang spielt an einem schon gemalten Ort (`AusflugSzeneDef.bild`).
+      const schluessel = szene.bild ?? szene.id;
+      const id = ausflugSzeneBild(schluessel, szene.ziel);
       // Neue Stationen (C1/C3) zeigen bis zu ihrem eigenen Bild ein vorläufiges Ersatzbild.
-      expect(id, szene.id).toBe(`ausfluege/${AUSFLUG_SZENEN_ERSATZBILD[szene.id] ?? szene.id}`);
+      expect(id, szene.id).toBe(`ausfluege/${AUSFLUG_SZENEN_ERSATZBILD[schluessel] ?? schluessel}`);
       expect(istBedarfsbild(id!), szene.id).toBe(true);
       expect(bild(id!).breite / bild(id!).hoehe, szene.id).toBeCloseTo(3 / 2);
       expect(erinnerungAnsicht({
-        erinnerung: { art: 'moment', herkunft: 'ausflug', drachenId: 'D1', woche: 5, szene: szene.id },
+        erinnerung: { art: 'moment', herkunft: 'ausflug', drachenId: 'D1', woche: 5, szene: szene.id, ...(szene.bild ? { bild: szene.bild } : {}) },
         gedenktafel: false,
       }), szene.id).toEqual({ art: 'bild', bild: id, platzhalter: false });
     }
@@ -260,11 +262,14 @@ describe('Szenenbilder (ADR 0032)', () => {
 
   it('jedes Szenenbild hat eine bewusste Lage des Drachen – kein vergessenes oder verwaistes Bild (H3)', () => {
     const bilder = Object.keys(BILDER).filter((k) => k.startsWith('ausfluege/')).map((k) => k.slice('ausfluege/'.length));
-    expect(Object.keys(SZENENBILD_LAGE).sort()).toEqual(bilder.sort());
+    // Winterfassungen erben die Lage ihres Grundbilds
+    const grundbilder = bilder.filter((k) => !k.endsWith(WINTERFASSUNG));
+    for (const k of bilder) expect(bilder, k).toContain(k.replace(new RegExp(`${WINTERFASSUNG}$`), ''));
+    expect(Object.keys(SZENENBILD_LAGE).sort()).toEqual(grundbilder.sort());
     for (const [id, lage] of Object.entries(SZENENBILD_LAGE)) expect(Object.keys(SZENEN_LAGEN), id).toContain(lage);
     // Jede Szene zeigt ein Bild mit Lage, auch über Ersatzbilder
     for (const sz of AUSFLUG_SZENEN) {
-      const bild = ausflugSzeneBild(sz.id, sz.ziel);
+      const bild = ausflugSzeneBild(sz.bild ?? sz.id, sz.ziel);
       expect(bild, sz.id).not.toBeNull();
       expect(() => szenenbildLage(bild!), sz.id).not.toThrow();
     }
@@ -272,12 +277,22 @@ describe('Szenenbilder (ADR 0032)', () => {
     // Bekannte Bildaufbauten (Kurzbeleg der Sichtung): eng → ohne; Hauptmotiv in der Mitte → nah am Rand
     expect(szenenbildLage('ausfluege/odila-stube')).toBe('ohne');
     expect(szenenbildLage('ausfluege/laterne-turm')).toBe('ohne');
-    expect(szenenbildLage('ausfluege/glocke-sichtung')).toBe('nah-links');
+    expect(szenenbildLage('ausfluege/glocke-schlucht')).toBe('nah-links');
     expect(szenenbildLage('ausfluege/bruch-geruecht')).toBe('ganz-rechts');
     // Ersatzbilder: die Lage folgt dem gezeigten Bild
     for (const [id, ersatz] of Object.entries(AUSFLUG_SZENEN_ERSATZBILD)) {
       expect(ausflugSzeneBild(id)).toBe(`ausfluege/${ersatz}`);
     }
+  });
+
+  it('im Winter erscheint die Winterfassung, falls es sie gibt, mit der Lage des Grundbilds', () => {
+    const winter = Array.from({ length: 60 }, (_, w) => w).find((w) => kalender(w).jahreszeit === 'winter')!;
+    const sommer = Array.from({ length: 60 }, (_, w) => w).find((w) => kalender(w).jahreszeit === 'sommer')!;
+    const bild = 'ausfluege/ruinen-turm';
+    expect(szenenbildInWoche(bild, winter, () => true)).toBe(`${bild}${WINTERFASSUNG}`);
+    expect(szenenbildInWoche(bild, winter, () => false)).toBe(bild);
+    expect(szenenbildInWoche(bild, sommer, () => true)).toBe(bild);
+    expect(szenenbildLage(`${bild}${WINTERFASSUNG}`)).toBe(szenenbildLage(bild));
   });
 
   it('Größe und Lage der Figur gelten nur für Szenenbilder mit ganzer Figur und bleiben in vernünftigen Grenzen', () => {

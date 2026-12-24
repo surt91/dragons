@@ -1,0 +1,16 @@
+{
+  "art": "szenenbild",
+  "schluessel": "ausfluege/laterne-kessel",
+  "groesse": [
+    1500,
+    1000
+  ],
+  "szene": "laterne-kessel",
+  "modell": "nano-banana-3 (agy -p)",
+  "datum": "2026-12-24",
+  "roh_groesse": [
+    1248,
+    832
+  ],
+  "prompt": "Hand-drawn European picture-book illustration: warm dark-brown ink outlines, fine hatching, translucent but saturated watercolour with a fully painted sky, soft irregular watercolour edge fading into cream paper. No text, no lettering, no frame. Keep the FIRST attached image exactly as it is (woman in yellow oilskin, copper kettle over embers, stone wall, barrel with flask and amber, empty quay planks on the left) with one change: replace the modern motor boat in the middle by a small old wooden sailing fishing boat with one mast and a furled brown sail, no cabin, no antenna. Historic, pre-industrial harbour."
+}

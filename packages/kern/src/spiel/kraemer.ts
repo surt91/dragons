@@ -1,6 +1,6 @@
 /**
  * Ankauf beim Krämer (ADR 0055): Kaspar sucht in jeder Jahreszeit eine einfache Ware an einem Nahziel (`KRAEMER_WAREN`).
- * Freie Ausflüge dorthin bringen nebenbei Portionen mit (`mitKraemerfund`), im Laden kauft er alles auf einmal an
+ * Ausflüge dorthin bringen nebenbei Portionen mit (`mitKraemerfund`), im Laden kauft er alles auf einmal an
  * (`verkaufeFunde`). Gegenstände, Fundstücke, Andenken und Glücksbringer sind einmalig und nie verkäuflich.
  */
 import { AUSFLUGSZIELE, type AusflugszielId } from './daten/ausfluege.ts';
@@ -54,7 +54,7 @@ export function kraemerGesuch(stand: Spielstand): KraemerGesuch {
 }
 
 /**
- * Ein freier Ausflug zu `ziel` ist zu Ende: Sucht Kaspar dort gerade etwas und nimmt er noch mehr, bringt das Gestüt
+ * Ein Ausflug zu `ziel` ist zu Ende: Sucht Kaspar dort gerade etwas und nimmt er noch mehr, bringt das Gestüt
  * eine Portion mit. `zeile` ist die Wirkung für den Bericht oder `null`.
  */
 export function mitKraemerfund(stand: Spielstand, ziel: AusflugszielId): { stand: Spielstand; zeile: string | null } {

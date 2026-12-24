@@ -555,7 +555,7 @@ export function waehleImAusflug(
     },
     ausfluege,
   };
-  // Ware für den Krämer (ADR 0055): einmal je freiem Ausflug, nicht noch einmal in der Folgeszene.
+  // Ware für den Krämer (ADR 0055): einmal je Ausflug, nicht noch einmal in der Folgeszene.
   if (!a.folge) {
     const ware = mitKraemerfund(s, ziel.id);
     s = ware.stand;

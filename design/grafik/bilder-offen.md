@@ -71,3 +71,17 @@ Das Fest nutzt bisher die vorhandenen Bilder der Stadt und der Minispiele. Ein S
 ```text
 Hand-drawn European picture-book illustration: warm dark-brown ink outlines, fine hatching, translucent but saturated watercolour with a fully painted sky, soft irregular watercolour edge fading into cream paper. No text, no lettering, no frame. The courtyard from the attached picture, a half-timbered dragon stud farm, now decorated for a private feast: garlands and paper lanterns between stable and house, long wooden tables with bread, cakes and jugs, a small roped-off show ring in the middle. A few well-dressed guests chat at the tables, two calm dragons with folded wings rest beside the ring. Late afternoon light, cheerful and welcoming.
 ```
+
+## Besuch auf dem Gestüt (ADR 0054)
+
+Die Züchter zeigen im Fenster „Besuch“ ihr vorhandenes Porträt. Für die Dorfkinder gibt es keines; bis dahin steht dort nur ihr Name. Das Fenster nimmt das Bild, sobald es unter `portraets/dorfkinder` im Manifest steht; dazu braucht es einen Eintrag in `PORTRAET_KOPF`.
+
+### Porträt der Dorfkinder
+
+- Schlüssel: portraets/dorfkinder
+- Format: Hochformat wie die übrigen Porträts, freigestellt (RGBA)
+- Referenzen: packages/app/src/raeume/bilder/portraets/zuechter-wolkenweid.webp
+
+```text
+Hand-drawn European picture-book portrait in the style of the attached picture: warm dark-brown ink outlines, fine hatching, translucent but saturated watercolour. Two village children, head and shoulders, close together: a curious girl of about nine with brown braids and a linen apron, and a shy younger boy with tousled fair hair holding an apple, half hidden behind her shoulder. Simple rural clothes of a storybook past. Friendly, wide-eyed. Fully transparent background, no frame, no text, no lettering.
+```

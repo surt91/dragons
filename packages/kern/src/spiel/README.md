@@ -414,6 +414,7 @@ Das Gelege liegt immer zu Hause; die Deckgebühr ist nur bei einem Gelege fälli
 
 - **Rückdeckung** (`RUECKDECKUNG`: Zahl je Spieljahr für das ganze Gestüt, Gebühr): eingetragene, zuchtreife Männchen bei Haltern decken ein eigenes Weibchen (`rueckdeckungenImJahr`).
 - **Deckkatalog des Verbands** (`DECKKATALOG`): je Jahreszeit einige Rüden aus den verbreiteten Arten, fest aus dem Weltsamen (ohne den Zufallszustand zu verbrauchen), aus den Rivalen-Gestüten, mit Ideal-Allelen ihrer Art; dazu je seltener Art ein Rüde, den `deckkatalog` und `pruefePartner` erst ab ihrem Ruf zeigen bzw. zulassen. Deckgebühr nach Güte. **Ein Gelege je Rüde und Jahreszeit** (`deckruedGenutzt`). Nach dem ersten Gelege steht der Rüde als fremdes Tier (`status: 'fremd'`, `deckkatalog`) in Spielstand und Stammbaum.
+- **Zuchttausch mit Rivalen** (ADR 0053, `zuchttausch.ts`, Zahlen in `TAUSCH`): `tauschangebot(stand, rivale)` zeigt Schale, Art und Eltern der angebotenen Eier (kein Genom), fest aus Weltsamen, Rivale und Spieljahr; `tauschGrund` sagt, warum es keines gibt, `gegengaben` prüft die eigenen Eier. `pruefeZuchttausch`/`tauscheEi` tauschen. Erst dann kommen die Eltern als fremde Tiere in den Stand und die Linie der Aushängeschilder in den Stammbaum.
 
 | Funktion | Zweck |
 |---|---|

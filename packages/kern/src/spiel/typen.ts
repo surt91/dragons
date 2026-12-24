@@ -1130,6 +1130,8 @@ export interface ErlebteExpedition {
   readonly ersterDrache: string;
   /** Woche der gelungenen Rückkehr; fehlt = noch nicht gelungen. */
   readonly gelungen?: number;
+  /** Woche des ersten Gelingens einer Wildfang-Reise (ADR 0051), deren `gelungen` mitwandert; fehlt = `gelungen` ist das erste. */
+  readonly erstmalsGelungen?: number;
   /** Güte des Gelingens; fehlt bei nicht gelungenen. */
   readonly guete?: ExpeditionsGuete;
   /** Woche der letzten Rückkehr einer Wildfang-Reise (ADR 0051), für die Pause; fehlt = keine Pause. */

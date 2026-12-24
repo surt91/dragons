@@ -116,6 +116,25 @@ describe('Wildfang-Reisen: Ausgang und Pause', () => {
     expect(ausgaenge).toEqual(new Set([true, false]));
   });
 
+  it('das erste Gelingen bleibt festgehalten, auch wenn spätere Reisen gelingen', () => {
+    let mehrfach = 0;
+    for (let seed = 1; seed <= 6; seed++) {
+      const { s, a } = bereit(seed);
+      let x = s;
+      const erfolge: number[] = [];
+      for (let i = 0; i < 4; i++) {
+        x = ohnePause(reise(x, 'glutkluefte', a), 'glutkluefte');
+        const e = x.expeditionen.erlebt['glutkluefte']!;
+        if (e.gelungen === x.woche) erfolge.push(x.woche);
+        for (const d of wildfaenge(x)) x = verkaufeDrache(x, d.id).stand;
+        if (erfolge.length > 0) expect(e.erstmalsGelungen ?? e.gelungen, `Seed ${seed}`).toBe(erfolge[0]);
+        expect(e.gelungen).toBe(erfolge.at(-1));
+      }
+      if (erfolge.length > 1) mehrfach++;
+    }
+    expect(mehrfach).toBeGreaterThan(0);
+  });
+
   it('frühere Versuche helfen nicht', () => {
     const { s, a } = bereit(2, WILDFANGREISE.mindestTraining);
     for (const id of REISEN) {

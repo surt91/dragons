@@ -522,6 +522,7 @@ function kehreZurueck(stand: Spielstand, u: LaufendeExpedition, d0: Drache): { s
     versuche: versuche + 1, ersteWoche: alt?.ersteWoche ?? u.aufbruch, ersterDrache: alt?.ersterDrache ?? d.id,
     ...(guete !== null ? { gelungen: s.woche, guete } : alt?.gelungen !== undefined ? { gelungen: alt.gelungen, ...(alt.guete ? { guete: alt.guete } : {}) } : {}),
     ...(def.wiederholbar ? { zuletzt: s.woche } : {}),
+    ...(def.wiederholbar && alt?.gelungen !== undefined ? { erstmalsGelungen: alt.erstmalsGelungen ?? alt.gelungen } : {}),
   };
   const jetzt = expeditionenVon(s);
   s = mitExpeditionen(s, { ...ohne(jetzt, u), erlebt: { ...jetzt.erlebt, [id]: erlebt } });

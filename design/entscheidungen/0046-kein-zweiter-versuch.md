@@ -1,6 +1,6 @@
 # 0046 – Ein begonnenes Minispiel zählt: kein zweiter Versuch
 
-- Status: angenommen (Auftraggeber am 2026-12-23: „Minispiele sollten nicht wiederholbar sein“; die Einzelheiten hat er dem Agenten überlassen, abzunehmen)
+- Status: angenommen (Auftraggeber am 2026-12-23: „Minispiele sollten nicht wiederholbar sein“; die Einzelheiten hat er dem Agenten überlassen; dass Aufgeben wie schwaches Spiel zählt, am 2026-12-24 abgenommen)
 - Datum: 2026-12-23
 - Ändert: [ADR 0002](0002-minispiele-leistungskorridor-und-coaches.md) (Führungsgüte beim Abbruch), [ADR 0024](0024-schatzsuchen-proben-abenteuerbuch.md) (Ausstieg aus einer Probe)
 - Betrifft: [Wettbewerbe](../systeme/wettbewerbe.md), [Abenteuer](../systeme/abenteuer.md#proben)

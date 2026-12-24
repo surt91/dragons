@@ -16,7 +16,7 @@ Stand: 2026-12-23. Kern-1.0, Phase 6, die Notizen 10, Block J, die Taskliste Abn
 ## Liegt beim Auftraggeber
 
 - **Abnahme vor 1.0:** [Abnahme im Devserver](abnahme-1-0-devserver.md) (Teile 1–3 abgenommen am 2026-12-11, offen dort nur der Raumumbau im Atelier, seit 2026-12-11 mit freierem Verfahren); lokale Bildliste `packages/app/screenshots/zur-abnahme-2026-12-11.md` (K und H abgenommen am 2026-12-11; offen nur Teil G ohne Bild). Bildliste `zur-abnahme-2026-12-14.md` und Bildbogen Q1–Q9 `zur-abnahme-2026-12-15-proben.md` vollständig abgenommen (Brandung Q9 am 2026-12-16).
-- **Abzunehmen seit 2026-12-23:** Einzelheiten zu [ADR 0046](entscheidungen/0046-kein-zweiter-versuch.md) (Aufgeben zählt wie schwaches Spiel), Ruf-Deckel für Aufträge (Nachtrag in ADR 0035), neue Punkte der [Roadmap](roadmap.md).
+- **Abzunehmen seit 2026-12-23:** Ruf-Deckel für Aufträge (Nachtrag in ADR 0035), neue Punkte der [Roadmap](roadmap.md).
 - **Spieltest:** Punkte 7–12 des Spieltests vom 2026-11-13; Gründungspunkte Normal (25) im Spieltest; Texte der 24 behobenen Abenteuer-Lücken (C5/C7) prüfen ([Spielgefühl und Balancing](beobachtungen/spielgefuehl-und-balancing.md)).
 - Freiwillig: Repo öffentlich stellen und Pages-Quelle „GitHub Actions“; Dependabot.
 

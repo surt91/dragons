@@ -28,6 +28,13 @@ export const glockenklang = {
             bindung: 2.5, stimmung: 1, schliesstAb: true,
           },
         },
+        {
+          text: 'Durchs Fenster einsteigen',
+          ergebnis: {
+            text: 'Du zwängst dich durch das schmale Fenster und schiebst den Riegel von innen zurück. {name} streckt sofort die Schnauze herein. Es riecht nach altem Lehm.',
+            bindung: 1.5, schliesstAb: true,
+          },
+        },
       ],
     },
     {
@@ -51,6 +58,13 @@ export const glockenklang = {
           ergebnis: {
             text: '{name} hält den morschen Balken behutsam im Blick, während du den Barren ohne einen Ruck herausziehst. Odila nickt dankbar: Jetzt findet die Glocke ihren Klang zurück.',
             bindung: 2.5, stimmung: 1, gegenstand: 'glockenbronze', schliesstAb: true,
+          },
+        },
+        {
+          text: 'Erst den Tisch wegrücken',
+          ergebnis: {
+            text: 'Stück für Stück zieht ihr den Tisch unter dem morschen Balken hervor. Dann lässt sich der Barren gefahrlos heben. An der Werkbank wird daraus ein neuer Klöppel.',
+            bindung: 2, erschoepfung: 0.02, gegenstand: 'glockenbronze', schliesstAb: true,
           },
         },
       ],

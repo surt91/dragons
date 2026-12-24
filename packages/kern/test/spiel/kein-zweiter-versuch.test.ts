@@ -73,4 +73,21 @@ describe('Ein angetretenes Minispiel lässt sich nicht wiederholen', () => {
     }
     expect(geprueft).toBeGreaterThan(0);
   });
+
+  it('Aufgeben im K.-o.-Kampf schützt nicht vor der Blessur: Der Drache schlägt sich allein durch (über Seeds)', () => {
+    let blessuren = 0;
+    for (let seed = 1; seed <= 25; seed++) {
+      const n = neuesSpiel(seed);
+      const d = eigeneDrachen(n)[0]!;
+      const reif = aendereDrache(n, d.id, { bindung: 20, geschluepft: n.woche - 60 });
+      const s: Spielstand = { ...reif, zuwendung: { ...reif.zuwendung, ausflug: { drachenId: d.id, ziel: 'nebelinseln', szene: 'steinkreis-waechter', woche: reif.woche } } };
+      const allein = waehleImAusflug(s, 0, 'allein');
+      const auf = waehleImAusflug(beginneProbe(s, 0), 0, 'aufgegeben');
+      const blessur = (w: readonly string[]) => w.filter((x) => x.startsWith('Blessur:'));
+      expect(auf.ergebnis.probe?.gelungen).toBe(false);
+      expect(blessur(auf.ergebnis.wirkungen)).toEqual(blessur(allein.ergebnis.wirkungen));
+      blessuren += blessur(auf.ergebnis.wirkungen).length;
+    }
+    expect(blessuren).toBeGreaterThan(0);
+  });
 });

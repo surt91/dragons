@@ -1,5 +1,4 @@
 import type { AbenteuerDef } from '../abenteuerketten.ts';
-import { GRAUSCHWINGE_RUHT } from './gemeinsam.ts';
 
 // L4 Abenteuer C (ADR 0032, vorläufig, abzunehmen): Odila vom Bergsee erklärt die Bannstücke.
 export const odilasEinsiedelei = {
@@ -30,6 +29,13 @@ export const odilasEinsiedelei = {
             bindung: 2, stimmung: 1, geruecht: 'gruft', schliesstAb: true,
           },
         },
+        {
+          text: 'An der Schwelle warten',
+          ergebnis: {
+            text: 'Ihr wartet, bis die Dohle euch gemustert hat. Odila lacht und winkt euch heran. Eines sagt sie gleich: Niemand gehe in die Gruft unter den Ruinen, ehe die Bannstücke des Fahlen gelöst sind.',
+            bindung: 1.5, geruecht: 'gruft', schliesstAb: true,
+          },
+        },
       ],
     },
     {
@@ -37,12 +43,6 @@ export const odilasEinsiedelei = {
       ziel: 'bergsee',
       titel: 'Odilas Steinstube',
       text: 'In der schlichten Stube liegen alte Pergamentrollen, Glockenguss-Skizzen und ein geschliffener Bergkristall. Odila erzählt leise vom Fahlen, dem alten Wächter, und seinen sieben erstarrten Erinnerungsstücken. Das erste ist die stumme Glocke der Burgkapelle, die sie einst selbst gegossen hat. „Der Reif hält sie, solange er wacht“, sagt sie. „Geht zur Mittagsstunde, wenn er döst, und löst ihn mit warmem Atem.“',
-      textJe: [
-        {
-          wenn: [GRAUSCHWINGE_RUHT],
-          text: 'In der schlichten Stube liegen alte Pergamentrollen, Glockenguss-Skizzen und ein geschliffener Bergkristall. Odila nickt dankbar: „Ihr habt den Fahlen schon zur Ruhe gebracht. Doch der Reif auf der stummen Glocke der Burgkapelle, die ich einst gegossen habe, weicht erst vor warmem Atem – geht zur Mittagsstunde dorthin.“',
-        },
-      ],
       // Wer Odila vor der Kapelle besucht (über `bergsee-einsiedelei`), hört hier zuerst von der Glocke (K10).
       erzaehlt: 'glocke',
       amSelbenTag: true,
@@ -61,6 +61,13 @@ export const odilasEinsiedelei = {
           ergebnis: {
             text: 'Durch das Fenster streckt {name} die Schnauze zu den Zeichnungen. Odila schmunzelt, gibt dir eine Skizze mit und erklärt, wie sich der Frost an deiner Werkbank lösen lässt.',
             bindung: 2.5, stimmung: 2, fundstueck: 'bannstueckZeichnung', schliesstAb: true,
+          },
+        },
+        {
+          text: 'Nach der Werkbank fragen',
+          ergebnis: {
+            text: 'Odila zeichnet dir auf, wie Frost aus altem Metall und Leder weicht. „Mit dem rechten Stoff und Geduld“, sagt sie, „bringst du jedes der sieben Stücke zurück.“',
+            bindung: 2, stimmung: 1, fundstueck: 'bannstueckZeichnung', schliesstAb: true,
           },
         },
       ],

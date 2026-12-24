@@ -67,7 +67,8 @@ export function voraussetzungErfuellt(v: AusflugVoraussetzung, a: Ausflugsstand,
     case 'bannstuecke': return lage === undefined ? true : lage.bannstueckeGeloest >= v.mindestens;
     case 'bannstueckGeloest': return lage === undefined ? true : (lage.geloesteBannstuecke?.has(v.fundstueck) ?? false);
     case 'mindestPhase': return lage?.drachenPhase === undefined ? true : PHASEN_RANG[lage.drachenPhase] >= PHASEN_RANG[v.phase];
-    case 'nicht': return !voraussetzungErfuellt(v.voraussetzung, a, lage);
+    // Ohne Lage gilt jede Zeit als möglich, auch „nicht im Winter“
+    case 'nicht': return lage === undefined && v.voraussetzung.art === 'jahreszeit' ? true : !voraussetzungErfuellt(v.voraussetzung, a, lage);
     default: {
       const unbekannt: never = v;
       throw new Error(`Unbekannte Voraussetzung ${JSON.stringify(unbekannt)}`);
@@ -139,7 +140,7 @@ export function szenenText(def: AusflugSzeneDef, a: Ausflugsstand, lage?: Lage):
 
 /** Schlüssel des Szenenbilds in dieser Lage: das Bild der passenden Fassung (`SzenenTextFassung.bild`), sonst die Szene. */
 export function szenenBild(def: AusflugSzeneDef, a: Ausflugsstand, lage?: Lage): string {
-  return szenenFassung(def, a, lage)?.bild ?? def.id;
+  return szenenFassung(def, a, lage)?.bild ?? def.bild ?? def.id;
 }
 
 /**
@@ -162,6 +163,10 @@ export function szeneFehlt(def: AusflugSzeneDef, a: Ausflugsstand, lage?: Lage):
       (v): v is Extract<AusflugVoraussetzung, { art: 'jahreszeit' }> => v.art === 'jahreszeit' && !voraussetzungErfuellt(v, a, lage),
     );
     if (fehlZeit) return `Erst im ${JAHRESZEIT_NAMEN[fehlZeit.jahreszeit]}.`;
+    const falscheZeit = (def.voraussetzungen ?? []).find(
+      (v): v is Extract<AusflugVoraussetzung, { art: 'nicht' }> => v.art === 'nicht' && v.voraussetzung.art === 'jahreszeit' && !voraussetzungErfuellt(v, a, lage),
+    );
+    if (falscheZeit?.voraussetzung.art === 'jahreszeit') return `Nicht im ${JAHRESZEIT_NAMEN[falscheZeit.voraussetzung.jahreszeit]}.`;
     const fehlBann = (def.voraussetzungen ?? []).find(
       (v): v is Extract<AusflugVoraussetzung, { art: 'bannstueckGeloest' }> => v.art === 'bannstueckGeloest' && !voraussetzungErfuellt(v, a, lage),
     );

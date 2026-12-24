@@ -13,6 +13,7 @@ import { GRUNDARTEN, type GrundartId, HYBRIDE, HYBRID_MINDESTANTEIL, type Hybrid
 import { type Zufall, erzeugeZufall } from '../zufall.ts';
 import { AUFZUCHT, LEBENSPHASEN } from './daten/aufzucht.ts';
 import { LEBEN } from './daten/drachenleben.ts';
+import { EXPEDITIONEN, type ExpeditionDef, type ExpeditionId } from './daten/expeditionen.ts';
 import { NAMEN_HINTEN, NAMEN_VORNE } from './daten/namen.ts';
 import { ANLAGE_DER_DISZIPLIN, GEBAEUDE, GERAETE, TRAININGSANLAGE } from './daten/wirtschaft.ts';
 import { BODENLAEUFER, RENNEN, RENNKLASSE_REIHENFOLGE, RENNKLASSEN } from './daten/wettbewerb.ts';
@@ -436,8 +437,19 @@ export function belegteBoxen(stand: Spielstand): number {
   return boxDrachen(stand).length;
 }
 
+/** Boxen, die für den Wildfang laufender Expeditionen frei gehalten werden (beim Aufbruch verlangt sie eine freie Box). */
+export function reservierteBoxen(stand: Spielstand): number {
+  return stand.expeditionen.unterwegs.filter((u) => (EXPEDITIONEN[u.expedition as ExpeditionId] as ExpeditionDef | undefined)?.erfolg.wildfang).length;
+}
+
+/** Freie Boxen, ohne die für einen Wildfang frei gehaltenen. */
 export function freieBoxen(stand: Spielstand): number {
-  return Math.max(0, kapazitaet(stand, 'stall') - belegteBoxen(stand));
+  return Math.max(0, kapazitaet(stand, 'stall') - belegteBoxen(stand) - reservierteBoxen(stand));
+}
+
+/** Warum keine Box frei ist: Der Stall ist voll, oder die letzte Box wartet auf den Wildfang einer Expedition. */
+export function keineBoxText(stand: Spielstand): string {
+  return belegteBoxen(stand) < kapazitaet(stand, 'stall') ? 'Die freie Box wartet auf den Wildfang der Expedition.' : 'Keine freie Box im Stall.';
 }
 
 /** Schlüpflinge im Bruthaus (belegen ihr Nest, bis sie zum Jungdrachen werden). */

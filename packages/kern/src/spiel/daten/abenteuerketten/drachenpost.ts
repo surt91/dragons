@@ -1,4 +1,5 @@
 import type { AbenteuerDef } from '../abenteuerketten.ts';
+import { IM_WINTER } from './gemeinsam.ts';
 
 /** Brief des Postmeisters nach der Drachenpost (beide Wahlen der Schlussstation). */
 const BRIEF_DRACHENPOST = {
@@ -47,6 +48,12 @@ export const drachenpost = {
       ziel: 'bergsee',
       titel: 'Der Steig zur Sennhütte',
       text: 'Hoch über dem Bergsee klebt die Sennhütte am grünen Hang. Der Steig windet sich in engen Kehren bergauf, während Kühe gemütlich den Weg kreuzen.',
+      textJe: [
+        {
+          wenn: [IM_WINTER],
+          text: 'Hoch über dem Bergsee liegt die Sennhütte tief im Schnee. Nur der Rauch aus dem Schornstein verrät, dass jemand da ist. Der Steig ist ausgetreten, aber glatt.',
+        },
+      ],
       nebenDerVorigen: true,
       passtZu: { wesen: ['ehrgeizig', 'gelassen'] },
       wahl: [
@@ -81,6 +88,22 @@ export const drachenpost = {
       text: 'Im Hafen von Salzhafen löst Kapitänin Wiebke Strand eben die Leinen ihres Kutters. Ihr Brief ist von Postmeister Fritz selbst und liegt noch in der Tasche.',
       nebenDerVorigen: true,
       passtZu: { wesen: ['ehrgeizig', 'mutig'], beschaeftigung: ['fliegen'] },
+      ausklang: {
+        id: 'post-hafen-ausklang',
+        titel: 'Zurück am Hafen',
+        bild: 'post-hafen',
+        misslungen: 'Das Segel wird kleiner und verschwindet hinter der Landzunge. Der Brief steckt noch in der Tasche. Der Hafenmeister tröstet euch: Wiebke legt bald wieder an.',
+        wahl: [
+          {
+            text: 'Den Brief gut verwahren',
+            ergebnis: { text: 'Du schiebst den Brief tief in die Posttasche, und ihr macht euch auf den Heimweg.', bindung: 0.5 },
+          },
+          {
+            text: 'Am Steg etwas essen',
+            ergebnis: { text: 'Ein Fischer teilt sein Brot mit euch. {name} bekommt den größeren Teil.', bindung: 0.5, stimmung: 1 },
+          },
+        ],
+      },
       wahl: [
         {
           text: 'Vom Steg aus rufen',
@@ -136,6 +159,13 @@ export const drachenpost = {
             text: '{name} landet mit Wiebkes Antwort vor der Poststube, ehe Fritz die Tür aufhat. „Ein Eilbote!“, ruft er begeistert und hängt {name} die alte Posttasche um.',
             bindung: 2.5, stimmung: 2, besonderesFundstueck: 'posttasche', beiname: 'eilbote', brief: BRIEF_DRACHENPOST,
             schliesstAb: true,
+          },
+        },
+        {
+          text: 'Fritz in Ruhe lesen lassen',
+          ergebnis: {
+            text: 'Fritz geht mit Wiebkes Antwort ans Fenster und kommt lange nicht zurück. Dann räuspert er sich und hängt {name} feierlich die alte lederne Posttasche um.',
+            bindung: 2.5, stimmung: 1, besonderesFundstueck: 'posttasche', brief: BRIEF_DRACHENPOST, schliesstAb: true,
           },
         },
       ],

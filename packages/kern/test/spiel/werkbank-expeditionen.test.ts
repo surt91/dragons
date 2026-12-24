@@ -12,6 +12,7 @@ import {
   pruefeAusflug, pruefeExpedition, pruefeFertigen, pruefeRuhestand, pruefeSchwerpunktZiel, pruefeStart, pruefeTechnik,
   pruefeUebungslauf, pruefeVerpaarung, pruefeVermittlung, serialisiere, startaussicht, szeneMoeglich, unterwegs, verkaufeDrache,
   waehleImAusflug, werkbank, weiter, alleErfuellt, GLUECK_IDS, GLUECKSBRINGER, pruefeVerkauf, neuesSpiel,
+  freieBoxen,
 } from '../../src/index.ts';
 import type { AusflugErgebnisDef, AusflugSzeneDef } from '../../src/spiel/daten/ausfluege.ts';
 import { vermerkeSzene } from '../../src/spiel/ausflug.ts';
@@ -494,6 +495,8 @@ describe('Expeditionen: Einflüsse, Güte, Glücksbringer, Wildfang', () => {
     const voll = { ...s, gebaeude: { ...s.gebaeude, stall: 1 } };
     const fueller = fuegeTierHinzu(voll, { geschlecht: 'maennlich' });
     expect(pruefeExpedition(fueller.stand, 'wildweiden', a, 3)).toMatch(/freie Box/);
+    // Unterwegs bleibt die Box für den Wildfang frei: Kein Kauf füllt sie.
+    expect(freieBoxen(brecheAuf(s, 'wildweiden', a, 4))).toBe(freieBoxen(s) - 1);
     const vorher = eigeneDrachen(s).length;
     let n = 0;
     while (s.expeditionen.erlebt.wildweiden?.gelungen === undefined && n < 10) {

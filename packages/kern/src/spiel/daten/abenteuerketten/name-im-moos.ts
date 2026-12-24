@@ -27,6 +27,13 @@ export const nameImMoos = {
             bindung: 2, stimmung: 1, schliesstAb: true,
           },
         },
+        {
+          text: 'Den Baumring umrunden',
+          ergebnis: {
+            text: 'Ihr geht von Eiche zu Eiche. Erst unter der ältesten bleibt {name} stehen: Zwischen ihren Wurzeln sperren dichte Dornenranken eine Höhlung.',
+            bindung: 1.5, schliesstAb: true,
+          },
+        },
       ],
     },
     {
@@ -36,6 +43,22 @@ export const nameImMoos = {
       text: 'Ein dichtes Geflecht aus bereiften Dornenranken sperrt den Zugang zur Stammhöhlung. Dahinter schimmert mattes, grün angelaufenes Messing.',
       amSelbenTag: true,
       passtZu: { wesen: ['mutig', 'ehrgeizig'] },
+      ausklang: {
+        id: 'namensband-wurzel-ausklang',
+        titel: 'Zwischen den sieben Eichen',
+        bild: 'namensband-lichtung',
+        misslungen: 'Ein wenig Rauch hängt noch zwischen den Stämmen. Die alte Eiche hat keinen Schaden genommen, und die Ranken sitzen fest. Mit Messer und Geduld ließen sie sich auch lösen.',
+        wahl: [
+          {
+            text: 'Leise heimgehen',
+            ergebnis: { text: 'Ihr verlasst den Ring so still, wie ihr gekommen seid.', bindung: 0.5 },
+          },
+          {
+            text: 'Kurz im Moos rasten',
+            ergebnis: { text: '{name} legt den Kopf ins Moos, und eine Weile hört man nur euren Atem.', bindung: 0.5, stimmung: 1 },
+          },
+        ],
+      },
       wahl: [
         {
           text: 'Die Dornenranken wegbrennen',

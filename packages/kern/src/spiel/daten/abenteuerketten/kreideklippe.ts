@@ -30,6 +30,13 @@ export const kreideklippe = {
             bindung: 2.5, stimmung: 1, gegenstand: 'polierkreide', schliesstAb: true,
           },
         },
+        {
+          text: 'Von unten Kreide auflesen',
+          ergebnis: {
+            text: 'Du sicherst dich am Seil gegen die Brandung und sammelst reine Brocken vom Fuß der Klippe. Zerrieben poliert die Kreide das Messingschild an der Werkbank blank. Den Namen zeigst du dann am besten Odila.',
+            bindung: 1.5, erschoepfung: 0.04, gegenstand: 'polierkreide', schliesstAb: true,
+          },
+        },
       ],
     },
     {
@@ -53,6 +60,13 @@ export const kreideklippe = {
           ergebnis: {
             text: '{name} legt den Kopf behutsam auf Odilas Knie. Mit feuchten Augen findet sie Grauschwinges Eintrag im Reiterregister: ein kaltes Steinei in seinem letzten Horst hoch am Wachgrat des Wolkenkamms.',
             bindung: 3, stimmung: 2, geruecht: 'steinei', schliesstAb: true,
+          },
+        },
+        {
+          text: 'Den Namen laut vorlesen',
+          ergebnis: {
+            text: '„Grauschwinge“, sagst du in die stille Stube. Odila nickt und blättert, bis ihr Finger auf einer Zeile ruht: Sein letzter Horst lag am Wachgrat des Wolkenkamms, darin ein steinernes Ei.',
+            bindung: 2.5, stimmung: 1, geruecht: 'steinei', schliesstAb: true,
           },
         },
       ],

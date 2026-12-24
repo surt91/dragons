@@ -28,6 +28,13 @@ export const waechterSteinkreis = {
             bindung: 2, stimmung: 1, schliesstAb: true,
           },
         },
+        {
+          text: 'Dem Klang der Saiten folgen',
+          ergebnis: {
+            text: 'Das Klirren führt euch von Stein zu Stein bis in die Mitte. Dort hebt auf dem Moosfelsen rechts ein wilder, grauer Wyvern den Kopf.',
+            bindung: 1.5, schliesstAb: true,
+          },
+        },
       ],
     },
     {
@@ -37,6 +44,22 @@ export const waechterSteinkreis = {
       text: 'Auf dem bemoosten Felsblock breitet ein wilder Wyvern warnend die Schwingen aus. Er bewacht den Steinkreis wie sein eigenes Revier, und {name} spannt die Muskeln.',
       amSelbenTag: true,
       passtZu: { wesen: ['mutig', 'ehrgeizig'] },
+      ausklang: {
+        id: 'steinkreis-waechter-ausklang',
+        titel: 'Vor dem Steinkreis',
+        bild: 'steinkreis-nebel',
+        misslungen: 'Zwischen den äußeren Steinen kommt ihr zur Ruhe. Der Wyvern ist euch nicht gefolgt. Er wollte euch vertreiben, nicht verletzen. Vielleicht genügt beim nächsten Mal ruhiges Verharren.',
+        wahl: [
+          {
+            text: '{name} in Ruhe versorgen',
+            ergebnis: { text: 'Du siehst nach jeder Schramme, dann macht ihr euch langsam auf den Heimweg.', bindung: 0.5 },
+          },
+          {
+            text: 'Den Saiten lauschen',
+            ergebnis: { text: 'Aus dem Nebel klirren die Saiten herüber. Ihr hört zu, bis {name} ruhig atmet.', bindung: 0.5, stimmung: 1 },
+          },
+        ],
+      },
       wahl: [
         {
           text: 'Den wilden Wyvern herausfordern',

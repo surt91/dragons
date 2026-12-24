@@ -13,7 +13,7 @@ import { abwesenheitsGrund } from './unterwegs.ts';
 import { mitLebensbuch } from './drachenleben.ts';
 import { erzeugeWildDrache } from './erzeugung.ts';
 import {
-  artBezeichnung, artMischung, auspraegung, aussehenVon, eigenerDrache, erfahrungsSumme, festerZufall, freieBoxen, hauptart, idNummer, kalender, lebensphase,
+  artBezeichnung, artMischung, auspraegung, aussehenVon, eigenerDrache, erfahrungsSumme, festerZufall, freieBoxen, hauptart, keineBoxText, idNummer, kalender, lebensphase,
   gibZuwendungFrei, istEigen, letzterImStall, mitDrache, phaenotypVon, zufallsname, zufallsstrom,
 } from './grundlagen.ts';
 import { SELTENE_ARTEN, type SpielArt, VERBREITETE_ARTEN } from './daten/arten.ts';
@@ -181,7 +181,7 @@ export function pruefeKauf(stand: Spielstand, angebotId: string): string | null 
   if (!a) return 'Dieses Angebot gibt es nicht mehr.';
   const preis = kaufpreis(stand, a);
   if (stand.gestuet.geld < preis) return `Dir fehlen ${Math.ceil(preis - stand.gestuet.geld)} Gold.`;
-  if (freieBoxen(stand) <= 0) return 'Keine freie Box im Stall.';
+  if (freieBoxen(stand) <= 0) return keineBoxText(stand);
   return null;
 }
 
@@ -191,7 +191,7 @@ export function kaufeDrache(stand: Spielstand, angebotId: string): Spielstand {
   if (!a) throw new Spielfehler('unbekanntesAngebot', `Angebot ${angebotId} gibt es nicht (mehr).`);
   const preis = kaufpreis(stand, a);
   if (stand.gestuet.geld < preis) throw new Spielfehler('zuWenigGeld', `Für ${a.drache.name} fehlen dir ${preis - stand.gestuet.geld} Gold.`);
-  if (freieBoxen(stand) <= 0) throw new Spielfehler('stallVoll', 'Keine freie Box im Stall.');
+  if (freieBoxen(stand) <= 0) throw new Spielfehler('stallVoll', keineBoxText(stand));
   const s: Spielstand = {
     ...stand,
     gestuet: { ...stand.gestuet, geld: stand.gestuet.geld - preis },

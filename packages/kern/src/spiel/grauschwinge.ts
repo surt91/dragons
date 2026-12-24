@@ -24,6 +24,11 @@ export function artMassGegenGrauschwinge(d: Pick<Drache, 'artanteile'>): number 
   return gewicht > 0 ? summe / gewicht : 1;
 }
 
+/** Wie der alte Wächter heißt: „Der Fahle“, bis Odila seinen Namen in der Chronik gefunden hat (`odila-name`). */
+export function waechterName(stand: Spielstand): string {
+  return stand.ausfluege.erlebt['odila-name']?.abgeschlossen !== undefined ? 'Grauschwinge' : 'Der Fahle';
+}
+
 /** Grauschwinges Stärke gegen diesen Drachen bei der Zahl gelöster Bannstücke des Stands. */
 export function grauschwingeStaerke(stand: Spielstand, d: Pick<Drache, 'artanteile'>): GrauschwingeStaerke {
   const tabelle: readonly GrauschwingeStaerke[] = GRAUSCHWINGE_STAERKE;

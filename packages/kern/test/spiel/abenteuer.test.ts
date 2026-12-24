@@ -17,6 +17,9 @@ import { vermerkeSzene } from '../../src/spiel/ausflug.ts';
 import { kurzeStrecke } from '../../src/spiel/abenteuer-probe.ts';
 import { ASSISTENZ_P, PROBEN_KULISSEN, P_SAUBER, RENNKLASSEN, STRECKENHILFEN, type Rennwerte, alsLeistung, pAusErgebnis, rennlauf, rennwert } from '../../src/index.ts';
 import { alleErfuellt } from '../../src/spiel/voraussetzungen.ts';
+import { WARTET_AUF } from '../../src/spiel/daten/abenteuerketten.ts';
+import { SZENEN_KETTEN } from '../../src/spiel/daten/schatzsuchen.ts';
+import { offeneSzenenDesGeruechts } from '../../src/spiel/geruecht-folge.ts';
 import { fuelleText, kannFliegen, phaenotypVon } from '../../src/spiel/grundlagen.ts';
 import { aendereDrache, fuegeTierHinzu, leeresGestuet, reich } from './hilfen.ts';
 
@@ -546,16 +549,20 @@ describe('Proben in Szenen', () => {
     }
   });
 
-  it('Ausklänge (K9): Gelingen und Misslingen nennen denselben, keine seiner Wahlen schließt ab oder hat eine Probe', () => {
+  it('Ausklänge (K9): Auf jede misslungene Probe einer Kette folgt einer; gelungen folgt derselbe oder die nächste Station; keine seiner Wahlen schließt ab oder hat eine Probe', () => {
     const ausklaenge = new Set<string>();
     for (const szene of AUSFLUG_SZENEN) {
       for (const w of szene.wahl) {
-        if (!w.misslungen?.folge) continue;
-        expect(w.ergebnis.folge, szene.id).toBe(w.misslungen.folge);
+        if (!w.misslungen) continue;
+        // Alltag und Werkbank haben keine Kette, in der der Tag weitergeht
+        if (!SZENEN_KETTEN.some((k) => k.szenen.includes(szene))) continue;
+        expect(w.misslungen.folge, szene.id).toBeDefined();
+        expect(w.ergebnis.folge, szene.id).toBeDefined();
+        if (!w.misslungen.folge) continue;
         ausklaenge.add(w.misslungen.folge);
       }
     }
-    expect([...ausklaenge].sort()).toEqual(['horn-scharte-heimweg', 'krone-horst', 'reiter-burghof']);
+    expect([...ausklaenge]).toEqual(expect.arrayContaining(['horn-scharte-heimweg', 'krone-horst', 'reiter-burghof', 'gruft-begegnung-ausklang']));
     for (const id of ausklaenge) {
       const def = AUSFLUG_SZENEN.find((x) => x.id === id)!;
       expect(def.nurUeberSpur, id).toBe(true);
@@ -748,7 +755,8 @@ describe('Eine Schatzsuche Schritt für Schritt (Wrack in der Bucht)', () => {
     expect(daneben.stand.ausfluege.erlebt['wrack-sandbank']!.abgeschlossen).toBeUndefined();
     expect(besitztFundstueck(daneben.stand, 'kompass')).toBe(false);
     // Nächster Versuch: dieselbe Karte, eine falsche Stelle weniger.
-    s = naechsteSaison(daneben.stand);
+    expect(daneben.ergebnis.folge?.szeneId).toBe('wrack-sandbank-ausklang');
+    s = naechsteSaison(waehleImAusflug(daneben.stand, 0).stand);
     const g2 = beginneAusflug(s, a, 'kueste');
     const p2 = ausflugsProbe(g2.stand, 0)!;
     if (p2.art !== 'karte') throw new Error('Karte erwartet');
@@ -1075,5 +1083,24 @@ describe('Das Horn-Abenteuer (ADR 0032)', () => {
     expect(r2.stand.ausfluege.erlebt['gewoelbe-halle']?.abgeschlossen).toBeDefined();
     const briefe = r2.stand.post.filter((b) => b.betreff === 'Das alte Gewölbe unter deinem Haus');
     expect(briefe).toHaveLength(1);
+  });
+});
+
+describe('Prüfung 2026-12-24: Wahlen, Spuren und Boxen', () => {
+  it('jede Szene bietet jedem Drachen zwei Wahlen ohne Eigenschaft, Flug oder Kettenlage', () => {
+    for (const sz of AUSFLUG_SZENEN) {
+      const frei = sz.wahl.filter((w) => !w.oeffnetDurch && !w.brauchtFlug);
+      expect(frei.length, sz.id).toBeGreaterThanOrEqual(2);
+    }
+  });
+
+  it('eine Kette, die auf Odila wartet, sagt das beim Gerücht und im Abenteuerbuch', () => {
+    const { s: s0 } = gestuet(3);
+    for (const g of ['harzoel', 'odilaHarfe', 'bienenwachs', 'kreideklippe', 'meilerasche'] as const) {
+      const s: Spielstand = { ...s0, ausfluege: { ...s0.ausfluege, geruechte: [g] } };
+      expect(offeneSzenenDesGeruechts(s.ausfluege, g), g).toBe(WARTET_AUF['odila-stube']);
+      const texte = abenteuerbuch(s).seiten.flatMap((x) => x.eintraege).flatMap((e) => (e.art === 'abenteuer' ? [e.naechsteText] : []));
+      expect(texte, g).toContain(WARTET_AUF['odila-stube']);
+    }
   });
 });

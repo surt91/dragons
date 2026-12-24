@@ -28,6 +28,13 @@ export const erstarrterHandschuh = {
             bindung: 2, stimmung: 1, schliesstAb: true,
           },
         },
+        {
+          text: 'Am Geröll entlangsuchen',
+          ergebnis: {
+            text: 'Ihr sucht Stein für Stein ab. Wo der Reif am dicksten liegt, bleibt {name} stehen: Dahinter öffnet sich eine enge, blau schimmernde Felsspalte.',
+            bindung: 1.5, erschoepfung: 0.02, schliesstAb: true,
+          },
+        },
       ],
     },
     {
@@ -37,6 +44,22 @@ export const erstarrterHandschuh = {
       text: 'Hinter dem Eingang weitet sich die Felskluft zu einer schmalen, eisglatten Schlucht. Ganz hinten auf einem Felsabsatz schimmert dunkles Leder im blassen Licht.',
       amSelbenTag: true,
       passtZu: { wesen: ['mutig', 'gelassen'] },
+      ausklang: {
+        id: 'handschuh-spalte-ausklang',
+        titel: 'Wieder am Nordufer',
+        bild: 'handschuh-ufer',
+        misslungen: 'Draußen am Ufer riecht die Luft nach Wasser und Stein. In der Spalte schimmert noch immer das dunkle Leder. Ein schmaler Sims führt an der Wand entlang; langsam käme man auch dort hin.',
+        wahl: [
+          {
+            text: 'Den Rückweg antreten',
+            ergebnis: { text: '{name} schüttelt sich das Eis von den Schuppen, und ihr geht am Ufer entlang heim.', bindung: 0.5 },
+          },
+          {
+            text: 'Einen Stein springen lassen',
+            ergebnis: { text: 'Dein Stein springt viermal über den See. {name} schaut den Ringen lange nach.', bindung: 0.5, stimmung: 1 },
+          },
+        ],
+      },
       wahl: [
         {
           text: 'Durch die Felsspalte fliegen',
@@ -89,6 +112,13 @@ export const erstarrterHandschuh = {
           ergebnis: {
             text: 'Auf der Stulpe prangt ein geprägtes Eichenblatt, das Zeichen des letzten Reiters. {name} schnuppert leise am steifen Leder; Imker Bode am Waldrand kennt das rechte Bienenwachs-Sattelfett dafür.',
             bindung: 3, stimmung: 2, besonderesFundstueck: 'bannstueckHandschuh', geruecht: 'bienenwachs', schliesstAb: true,
+          },
+        },
+        {
+          text: 'Den Absatz erst absuchen',
+          ergebnis: {
+            text: 'Außer dem Handschuh liegt nur Eis auf dem Fels. Du schlägst ihn behutsam in ein Tuch. Imker Bode in Lindenau am Waldrand hat vielleicht das Fett, das solches Leder rettet.',
+            bindung: 2.5, besonderesFundstueck: 'bannstueckHandschuh', geruecht: 'bienenwachs', schliesstAb: true,
           },
         },
       ],

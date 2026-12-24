@@ -127,8 +127,11 @@ export type ProbenErgebnis = {
     readonly eigenLp?: { readonly eigen: number; readonly max: number };
   }
   | { readonly art: 'karte'; readonly gegraben: Lage }
-  /** Begonnen und abgebrochen: misslungen, ohne Ergebnis. */
-  | { readonly art: 'aufgegeben' }
+  /**
+   * Begonnen und abgebrochen: misslungen, ohne Ergebnis. Einen K.-o.-Kampf führt der Drache allein zu Ende (wie im
+   * Kampfturnier, ADR 0046); `eigenLp` zählt für die Blessur, sonst wäre Aufgeben kurz vor dem K. o. die beste Wahl.
+   */
+  | { readonly art: 'aufgegeben'; readonly eigenLp?: { readonly eigen: number; readonly max: number } }
 );
 
 // ---------------------------------------------------------------- Laufender Ausflug
@@ -173,7 +176,10 @@ export function ausflugsProbe(stand: Spielstand, wahl: number): ProbeAufgabe | n
 export function werteProbeAus(stand: Spielstand, wahl: number, ausfuehrung: ProbenAusfuehrung): ProbenErgebnis {
   const aufgabe = ausflugsProbe(stand, wahl);
   if (!aufgabe) throw new Spielfehler('keineProbe', ABENTEUER_TEXTE.probeFehlt);
-  if (ausfuehrung === 'aufgegeben') return { art: 'aufgegeben', name: aufgabe.name, allein: false, gelungen: false };
+  if (ausfuehrung === 'aufgegeben') {
+    const eigenLp = aufgabe.art === 'disziplin' && aufgabe.disziplin === 'kampf' ? restLp(aufgabe, kampfAllein(aufgabe)) : undefined;
+    return { art: 'aufgegeben', name: aufgabe.name, allein: false, gelungen: false, ...(eigenLp ? { eigenLp } : {}) };
+  }
   switch (aufgabe.art) {
     case 'disziplin': return werteDisziplinAus(aufgabe, ausfuehrung);
     case 'karte': return werteKarteAus(stand, aufgabe, ausfuehrung);
@@ -377,6 +383,18 @@ function disziplinProbe(stand: Spielstand, lage: ProbenLage, p: Extract<AusflugP
   }
 }
 
+type KampfProbe = Extract<DisziplinProbe, { disziplin: 'kampf' }>;
+
+/** Der Drache kämpft allein (abgewählt oder nach dem Aufgeben). */
+function kampfAllein(p: KampfProbe): ReturnType<typeof spieleKampf> {
+  return spieleKampf(p.aufgabe, erzeugePilot(ASSISTENZ_P, p.seed ^ 0x51));
+}
+
+/** Eigene Lebenspunkte am Ende eines K.-o.-Kampfs (für die Blessur, ADR 0037), sonst `undefined`. */
+function restLp(p: KampfProbe, ende: ReturnType<typeof spieleKampf>): { readonly eigen: number; readonly max: number } | undefined {
+  return p.aufgabe.art === 'ko' ? { eigen: ende.eigen.lp, max: p.aufgabe.eigen.werte.lp } : undefined;
+}
+
 function werteDisziplinAus(p: DisziplinProbe, ausfuehrung: BeendeteProbe): ProbenErgebnis {
   const allein = ausfuehrung === 'allein';
   if (typeof ausfuehrung === 'object' && 'grabung' in ausfuehrung) throw new Spielfehler('falscheProbe', ABENTEUER_TEXTE.keineKarte);
@@ -397,14 +415,14 @@ function werteDisziplinAus(p: DisziplinProbe, ausfuehrung: BeendeteProbe): Probe
       mass = 'ergebnis';
       let zustand;
       if (allein) {
-        zustand = spieleKampf(p.aufgabe, erzeugePilot(ASSISTENZ_P, p.seed ^ 0x51));
+        zustand = kampfAllein(p);
       } else if (typeof ausfuehrung === 'object' && 'zuege' in ausfuehrung) {
         zustand = kampfVerlauf(p.aufgabe, ausfuehrung.zuege);
       } else {
         throw new Spielfehler('falscheProbe', 'Für die Kampfprobe fehlen die Züge.');
       }
       ergebnis = zustand.ergebnis?.wertung.eigen ?? 0;
-      if (p.aufgabe.art === 'ko') eigenLp = { eigen: zustand.eigen.lp, max: p.aufgabe.eigen.werte.lp };
+      eigenLp = restLp(p, zustand);
       break;
     }
     default: return p satisfies never;

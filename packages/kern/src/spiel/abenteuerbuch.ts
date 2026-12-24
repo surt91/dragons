@@ -35,7 +35,7 @@ import {
 import { BESONDERE_FUNDSTUECKE, type FundstueckId, type Seltenheit } from './daten/trophaeenzimmer.ts';
 import { zimmerVon } from './fundstuecke.ts';
 import { fuelleText } from './grundlagen.ts';
-import { SCHATZSUCHE_DES_GERUECHTS, freieSzeneZurueckgestellt } from './geruecht-folge.ts';
+import { SCHATZSUCHE_DES_GERUECHTS, freieSzeneZurueckgestellt, wartetText } from './geruecht-folge.ts';
 import { fehlendeGegenstandIds, lageVon, offeneSzenenDerKette, szeneMoeglich } from './voraussetzungen.ts';
 import { type Ausflugsstand, type ErlebteSzene, type ExpeditionsGuete, type Spielstand, Spielfehler } from './typen.ts';
 
@@ -291,9 +291,9 @@ function naechsterSchritt(stand: Spielstand, szene: AusflugSzeneDef): NaechsterS
   };
 }
 
-/** Anmerkung zu den nächsten Schritten: eine Spur, mehrere Orte zugleich (C1) oder nichts. */
-function naechsteText(naechste: readonly NaechsterSchritt[]): string | null {
-  if (naechste.length === 0) return null;
+/** Anmerkung zu den nächsten Schritten: eine Spur, mehrere Orte zugleich (C1), sonst worauf die Kette wartet, oder nichts. */
+function naechsteText(naechste: readonly NaechsterSchritt[], wartet: string | null): string | null {
+  if (naechste.length === 0) return wartet;
   if (naechste.length === 1) return naechste[0]!.text;
   const orte = naechste.map((n) => AUSFLUGSZIELE[n.ziel].name);
   return ABENTEUER_TEXTE.spurenFuehren.replaceAll('{orte}', `${orte.slice(0, -1).join(', ')} und ${orte.at(-1)!}`);
@@ -338,7 +338,7 @@ function schatzsucheEintrag(stand: Spielstand, id: SchatzsucheId): Omit<Schatzsu
     art: 'schatzsuche', schluessel: `schatzsuche:${id}`,
     signatur: [zustand, schritte.length, schritte.filter((s) => s.zustand === 'abgeschlossen').length, geruechte.length, funde.length].join('|'),
     id, name: def.name, zustand, geruechte: geruechte.map((g) => GERUECHTE[g].text), schritte, funde, naechste,
-    naechsteText: naechsteText(naechste), schatz,
+    naechsteText: naechsteText(naechste, null), schatz,
     erstesMal: ersteSchritte[0]?.erstesMal ?? null,
   };
 }
@@ -375,7 +375,7 @@ function abenteuerEintrag(stand: Spielstand, id: AbenteuerId): Omit<AbenteuerEin
   return {
     art: 'abenteuer', schluessel: `abenteuer:${id}`,
     signatur: [zustand, schritte.length, schritte.filter((x) => x.zustand === 'abgeschlossen').length].join('|'),
-    id, name: def.name, zustand, geruechte: bekannt ? [GERUECHTE[def.geruecht].text] : [], schritte, naechste, naechsteText: naechsteText(naechste), fund, ...notizen,
+    id, name: def.name, zustand, geruechte: bekannt ? [GERUECHTE[def.geruecht].text] : [], schritte, naechste, naechsteText: naechsteText(naechste, bekannt && !abgeschlossen ? wartetText(szenen, a) : null), fund, ...notizen,
     erstesMal: ersteSchritte[0]?.erstesMal ?? null,
   };
 }

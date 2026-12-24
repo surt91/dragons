@@ -68,9 +68,9 @@ describe('C1: ungeordnete Stationen', () => {
           expect(geruechtSpuren(s, a).filter((x) => x.geruecht === 'drachenpost')).toHaveLength(2 - i);
           expect(pruefeGeruechtNachgehen(s, a, 'drachenpost', brief.ziel)).not.toBeNull();
         } else {
-          // Nach dem dritten Brief: die Schlussstation am selben Tag, dort, wo der Ausflug ist.
-          expect(r.ergebnis.folge).toMatchObject({ szeneId: 'post-poststube', ziel: { id: brief.ziel } });
-          expect(laufenderAusflug(s)?.ziel.id).toBe(brief.ziel);
+          // Nach dem dritten Brief: die Schlussstation am selben Tag, an ihrem eigenen Ort (Wegscheid am Wald).
+          expect(r.ergebnis.folge).toMatchObject({ szeneId: 'post-poststube', ziel: { id: 'wald' } });
+          expect(laufenderAusflug(s)?.ziel.id).toBe('wald');
           const schluss = waehleImAusflug(s, 0);
           s = schluss.stand;
           expect(besitztFundstueck(s, 'posttasche')).toBe(true);

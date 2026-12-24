@@ -14,7 +14,7 @@
   import { untrack } from 'svelte';
   import {
     type Ausfuehrung, type ProbeAufgabe, type ProbenAusfuehrung, REFERENZ_AUSSEHEN, auspraegung, ausflugsProbe, aussehenVon, laufenderAusflug,
-    type WahlIndex, beginneProbe, pruefeProbenbeginn, waehleImAusflug,
+    type WahlIndex, beginneProbe, pruefeProbenbeginn, waechterName, waehleImAusflug,
   } from '@drachen/kern';
   import Fenster from './Fenster.svelte';
   import Minispiel from '../minispiele/Minispiel.svelte';
@@ -52,7 +52,9 @@
   let gewertet = $state(false);
   /** Folgen eines begonnenen Laufs; Karte lesen hat keine. */
   const folgen: Ausstiegsfolgen | null = untrack(() => fest?.aufgabe.art === 'disziplin' ? {
-    frage: 'Die Probe ist dann misslungen.',
+    frage: fest.aufgabe.disziplin === 'kampf'
+      ? 'Die Probe ist dann misslungen. Dein Drache schlägt sich allein durch und kann sich verletzen.'
+      : 'Die Probe ist dann misslungen.',
     beginn: () => { if (pruefeProbenbeginn(spiel.stand, wahl) === null) spiel.tue((st) => beginneProbe(st, wahl)); },
     aufgeben: () => werteAus('aufgegeben'),
   } : null);
@@ -90,7 +92,7 @@
 
   /** Gegner-Darstellung für das Finale gegen Grauschwinge in der Gruft (ADR 0032, Skelett-Teilesatz). */
   const GRAUSCHWINGE_GEGNER = {
-    name: 'Grauschwinge',
+    name: untrack(() => waechterName(spiel.stand)),
     gestuet: 'Ruinen',
     art: 'glutdrache' as const,
     teilesatz: 'skelett' as const,

@@ -97,12 +97,28 @@ export const SCHATZSUCHEN = {
       {
         id: 'koehlerin-meiler', ziel: 'wald', titel: 'Der alte Meiler', braucht: ['spaten'],
         text: 'Auf der Skizze ist eine Lichtung eingezeichnet. Dort stand einst der Meiler der Köhlerin. {name} schnuppert am verkohlten Boden.',
+        ausklang: {
+          id: 'koehlerin-meiler-ausklang',
+          titel: 'Rast an der Hütte',
+          bild: 'koehlerin-huette',
+          misslungen: 'An der alten Hütte klopft ihr euch die Asche ab. Irgendwo auf der Lichtung muss es liegen. Du streichst die falsche Stelle auf der Skizze durch.',
+          wahl: [
+            {
+              text: 'Den Spaten schultern',
+              ergebnis: { text: 'Ihr geht heim, und {name} trägt Asche auf der Nase.', bindung: 0.5 },
+            },
+            {
+              text: 'Auf der Schwelle sitzen',
+              ergebnis: { text: 'Ihr teilt euch ein Stück Brot, bis es im Wald dunkel wird.', bindung: 0.5, stimmung: 1 },
+            },
+          ],
+        },
         wahl: [
           grabung(
             'Der Spaten stößt auf Holz. In einem Kästchen liegt ein kleiner geschnitzter Drache, dunkel vom Rauch.',
             'Ihr grabt ein tiefes Loch und findet nur Asche. {name} schaut dich schief an. Ein andermal.',
           ),
-          { text: 'Über die Lichtung streifen', ergebnis: { text: 'Ihr lasst den Spaten liegen und streift über die Lichtung. {name} jagt einen Falter.', stimmung: 1, bindung: 1 } },
+          { text: 'Über die Lichtung streifen', ergebnis: { text: 'Ihr lasst den Spaten liegen und streift über die Lichtung. {name} jagt einem wirbelnden Blatt nach.', stimmung: 1, bindung: 1 } },
         ],
       },
       {
@@ -150,6 +166,22 @@ export const SCHATZSUCHEN = {
       {
         id: 'wrack-sandbank', ziel: 'kueste', titel: 'Die Sandbank', braucht: ['spaten'],
         text: 'Die Seekarte zeigt die Sandbank vor der Bucht. Bei Ebbe watet ihr hinaus, und {name} scharrt schon im nassen Sand.',
+        ausklang: {
+          id: 'wrack-sandbank-ausklang',
+          titel: 'Vor der Flut',
+          bild: 'wrack-ebbe',
+          misslungen: 'Mit nassen Füßen erreicht ihr den Strand. Hinter euch schließt sich das Wasser über dem Loch. Auf der Seekarte ist nun eine Stelle weniger offen.',
+          wahl: [
+            {
+              text: 'Heimgehen',
+              ergebnis: { text: '{name} trabt voraus und schüttelt bei jedem Schritt Sand ab.', bindung: 0.5 },
+            },
+            {
+              text: 'Dem Wasser zusehen',
+              ergebnis: { text: 'Ihr seht zu, wie die Sandbank verschwindet. Morgen liegt sie wieder da.', bindung: 0.5, stimmung: 1 },
+            },
+          ],
+        },
         wahl: [
           grabung(
             'Unter einer Handbreit Sand glänzt Messing: ein Kompass, grün angelaufen. Die Nadel zittert und zeigt nach Norden.',
@@ -217,6 +249,22 @@ export const SCHATZSUCHEN = {
       {
         id: 'reiter-graben', ziel: 'ruinen', titel: 'Im Burggraben', braucht: ['spaten'],
         text: 'Der Plan zeigt den alten Burggraben. Heute wachsen dort Heide und Moos. {name} läuft den Graben ab, die Nase am Boden.',
+        ausklang: {
+          id: 'reiter-graben-ausklang',
+          titel: 'Am Rand des Grabens',
+          bild: 'reiter-graben',
+          misslungen: 'Du schüttest das Loch wieder zu und setzt dich auf den Wall. Auf dem Plan streichst du die Stelle durch. Der Graben ist lang, aber nicht endlos.',
+          wahl: [
+            {
+              text: 'Den Heimweg antreten',
+              ergebnis: { text: '{name} schüttelt sich die Erde aus den Schuppen und geht voran.', bindung: 0.5 },
+            },
+            {
+              text: 'Den Dohlen zusehen',
+              ergebnis: { text: 'Über den Mauern kreisen die Dohlen. {name} folgt ihnen mit dem ganzen Kopf.', bindung: 0.5, stimmung: 1 },
+            },
+          ],
+        },
         wahl: [
           grabung(
             'Der Spaten trifft Metall. Ihr hebt einen Helm mit Flügelkamm aus der Erde. {name} betrachtet ihn lange.',
@@ -284,6 +332,22 @@ export const SCHATZSUCHEN = {
       {
         id: 'krone-steinkreis', ziel: 'nebelinseln', titel: 'Der Steinkreis', braucht: ['spaten', 'laterne'],
         text: 'Im Nebel stehen die Steine im Kreis. Die Laterne macht einen kleinen hellen Raum, und die Sterne der Tafel passen zu den Steinen.',
+        ausklang: {
+          id: 'krone-steinkreis-ausklang',
+          titel: 'Heimflug durch den Nebel',
+          bild: 'krone-steinkreis',
+          misslungen: 'Die Laterne leuchtet nur noch bis zum nächsten Stein. Du merkst dir die Stelle, an der ihr gegraben habt. Beim nächsten Mal sucht ihr woanders.',
+          wahl: [
+            {
+              text: 'Heimfliegen',
+              ergebnis: { text: 'Über dem Nebel ist der Himmel klar, und {name} findet den Weg von allein.', bindung: 0.5 },
+            },
+            {
+              text: 'Den Stein berühren',
+              ergebnis: { text: 'Der Menhir ist kühl und feucht. Für einen Moment ist es ganz still.', bindung: 0.5, stimmung: 1 },
+            },
+          ],
+        },
         wahl: [
           grabung(
             'Unter dem Moos liegt eine flache Kiste. Darin eine Krone, leicht wie Glas. {name} legt den Kopf auf deine Schulter, ganz still.',

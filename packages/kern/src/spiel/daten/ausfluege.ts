@@ -267,10 +267,15 @@ export interface ProbenAusklang {
   /** ID der Szene (gespeichert in `stand.ausfluege.erlebt`). */
   readonly id: string;
   readonly titel: string;
-  /** Text, wenn die Probe gelungen und die Station abgeschlossen ist. */
-  readonly gelungen: string;
+  /**
+   * Text, wenn die Probe gelungen und die Station abgeschlossen ist. Fehlt er, folgt der Ausklang nur auf das
+   * Misslingen: Gelungen geht der Tag mit der nächsten Station weiter.
+   */
+  readonly gelungen?: string;
   /** Text, wenn die Probe misslungen ist. */
   readonly misslungen: string;
+  /** Vorhandenes Szenenbild des Orts, an dem der Ausklang spielt (Schlüssel unter `ausfluege/`); fehlt = eigenes Bild. */
+  readonly bild?: string;
   readonly wahl: AusflugWahlen;
 }
 
@@ -286,8 +291,8 @@ export function mitAusklang(
   const a = station.ausklang;
   if (!a) return { wahl, szenen: [] };
   const folge = (w: AusflugWahlDef): AusflugWahlDef => {
-    if (w.probe) return { ...w, ergebnis: { ...w.ergebnis, folge: a.id }, misslungen: { ...w.misslungen, folge: a.id } };
-    if (w.oeffnetDurch && w.ergebnis.schliesstAb && w.ergebnis.folge === undefined) {
+    if (w.probe) return { ...w, ergebnis: a.gelungen ? { ...w.ergebnis, folge: a.id } : w.ergebnis, misslungen: { ...w.misslungen, folge: a.id } };
+    if (a.gelungen && w.oeffnetDurch && w.ergebnis.schliesstAb && w.ergebnis.folge === undefined) {
       return { ...w, ergebnis: { ...w.ergebnis, folge: a.id } };
     }
     return w;
@@ -296,7 +301,8 @@ export function mitAusklang(
     wahl: bildeWahlenAb(wahl, folge),
     szenen: [{
       id: a.id, ziel: station.ziel, titel: a.titel, text: a.misslungen, nurUeberSpur: true,
-      textJe: [{ wenn: [{ art: 'abgeschlossen', szene: station.id }], text: a.gelungen }],
+      ...(a.bild ? { bild: a.bild } : {}),
+      ...(a.gelungen ? { textJe: [{ wenn: [{ art: 'abgeschlossen' as const, szene: station.id }], text: a.gelungen }] } : {}),
       wahl: a.wahl,
     }],
   };
@@ -313,6 +319,8 @@ export interface AusflugSzeneDef {
    * auch, außer die Fassung nennt ein eigenes (`SzenenTextFassung.bild`, K10).
    */
   readonly textJe?: readonly SzenenTextFassung[];
+  /** Szenenbild dieser Szene, wenn sie an einem schon gemalten Ort spielt (Schlüssel unter `ausfluege/`); fehlt = `id`. */
+  readonly bild?: string;
   /**
    * Gerücht, von dem der Szenentext selbst erzählt (K10: Odila von der stummen Glocke): Das Gestüt hört es mit jeder
    * Wahl der Szene, vor dem Gerücht der Wahl (`AusflugErgebnisDef.geruecht`).
@@ -348,6 +356,11 @@ export interface SzenenTextFassung {
   readonly bild?: string;
 }
 
+/** Voraussetzung „nicht in dieser Jahreszeit“ (Sperrgrund in `szeneFehlt`). */
+export function nichtIm(jahreszeit: Jahreszeit): AusflugVoraussetzung {
+  return { art: 'nicht', voraussetzung: { art: 'jahreszeit', jahreszeit } };
+}
+
 const S = (d: AusflugSzeneDef): AusflugSzeneDef => d;
 
 /**
@@ -359,6 +372,7 @@ export const ALLTAGSSZENEN: readonly AusflugSzeneDef[] = [
   S({
     id: 'wald-pilze', ziel: 'wald', titel: 'Die Lichtung mit den Pilzen',
     text: 'Mitten im Wald liegt eine Lichtung voller Pilze. {name} schnuppert und stupst einen roten Hut mit der Schnauze an.',
+    textJe: [{ wenn: [{ art: 'jahreszeit', jahreszeit: 'winter' }], text: 'Auf der verschneiten Lichtung wachsen Winterpilze an den alten Stämmen. {name} schnuppert und stupst einen Hut mit der Schnauze an.' }],
     passtZu: { wesen: ['neugierig'] },
     wahl: [
       {
@@ -857,13 +871,14 @@ export const ALLTAGSSZENEN: readonly AusflugSzeneDef[] = [
     ],
   }),
   S({
-    id: 'nebelinseln-heide', ziel: 'nebelinseln', titel: 'Blühende Inselheide',
+    id: 'nebelinseln-heide', ziel: 'nebelinseln', titel: 'Die Inselheide',
     text: 'Hinter den Klippen öffnet sich ein sanfter Hügel voller violetter Heide. Der Nebel hängt tief über dem Meer, doch hier oben wärmt blasse Sonne das Gras.',
+    textJe: [{ wenn: [{ art: 'jahreszeit', jahreszeit: 'winter' }], text: 'Hinter den Klippen öffnet sich ein sanfter Hügel voller Heide, überzuckert vom Schnee. Der Nebel hängt tief über dem Meer, doch hier oben scheint eine blasse Sonne.' }],
     passtZu: { wesen: ['gelassen', 'vorsichtig'], eigenheiten: ['sternengucker'] },
     wahl: [
       {
         text: 'Durch die Heide streifen',
-        ergebnis: { text: 'Der Boden federt unter euren Schritten, und Bienen summen in den Blüten. {name} schnauft zufrieden in den weichen Wind.', bindung: 2, stimmung: 2 },
+        ergebnis: { text: 'Der Boden federt unter euren Schritten, und das Kraut duftet herb. {name} schnauft zufrieden in den weichen Wind.', bindung: 2, stimmung: 2 },
       },
       {
         text: 'Heidekraut sammeln',

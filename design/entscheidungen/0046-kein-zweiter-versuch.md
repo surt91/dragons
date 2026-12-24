@@ -12,7 +12,7 @@
 ## Entscheidung
 
 1. **Der Lauf zählt, sobald die Spielbühne erscheint.** Der Kern merkt sich das im Spielstand (`treteAn` am Start, `beginneProbe` am Ausflug), deshalb hilft auch Neuladen nicht. Einführung und Vorbereitung davor bleiben folgenlos.
-2. **Abbruch heißt „aufgegeben“.** Am Festtag zählt er wie schwaches Spiel (`AUFGEGEBEN_P`) und stärkt die Bindung nicht. Eine Probe ist misslungen; beim nächsten Ausflug darf man es wieder versuchen. Im Kampfturnier gilt das nur für die laufende Runde.
+2. **Abbruch heißt „aufgegeben“.** Am Festtag zählt er wie schwaches Spiel (`AUFGEGEBEN_P`) und stärkt die Bindung nicht. Eine Probe ist misslungen; beim nächsten Ausflug darf man es wieder versuchen. Im Kampfturnier gilt das nur für die laufende Runde. Im K.-o.-Kampf eines Abenteuers schlägt sich der Drache wie im Turnier allein durch; sonst wäre Aufgeben der sichere Weg an der Blessur vorbei (Nachtrag 2026-12-24, [Prüfung](../reviews/2026-12-24-abenteuer-und-bilder.md) A1).
 3. **Nach dem Antreten übernimmt das Personal nicht mehr.** Sonst wäre die Übergabe der neue Ausweg.
 4. **Der Knopf im Lauf heißt „Aufgeben“** und fragt nach; das Spiel hält dafür an. Pause geht jederzeit.
 5. **Ausgenommen:** der Übungslauf (dafür ist er da) und „Karte lesen“ (ohne Zeitdruck, vor dem Graben zeigt sich nichts).

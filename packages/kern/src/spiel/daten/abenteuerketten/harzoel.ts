@@ -29,6 +29,13 @@ export const harzoel = {
             bindung: 2.5, stimmung: 1, schliesstAb: true,
           },
         },
+        {
+          text: 'Nach der Küstenwache fragen',
+          ergebnis: {
+            text: 'Wiebke erzählt von Winternächten, in denen nur diese Laternen brannten. Dann zeigt sie zur Basaltbank: „Holt mir den Bernstein vor der Flut, dann siede ich euch das Öl.“',
+            bindung: 2, schliesstAb: true,
+          },
+        },
       ],
     },
     {
@@ -38,6 +45,22 @@ export const harzoel = {
       text: 'Zwischen dunklen Basaltrippen und nassem Tang schimmern goldene Bernsteinstücke im Morgenlicht. Schon rollen die ersten größeren Wellen der wiederkehrenden Flut heran.',
       amSelbenTag: true,
       passtZu: { wesen: ['ehrgeizig', 'mutig'] },
+      ausklang: {
+        id: 'laterne-bernstein-ausklang',
+        titel: 'Nasse Stiefel am Kai',
+        bild: 'laterne-wiebke',
+        misslungen: 'Am Kai reicht Wiebke dir ein trockenes Tuch. „Die Flut wartet auf niemanden“, sagt sie. „Aber die nächste Ebbe kommt bestimmt. Am oberen Saum liegt auch Bernstein.“',
+        wahl: [
+          {
+            text: 'Wiebke danken',
+            ergebnis: { text: 'Sie winkt euch nach, bis ihr hinter den Fischerhütten verschwindet.', bindung: 0.5 },
+          },
+          {
+            text: '{name} trockenreiben',
+            ergebnis: { text: 'Du reibst {name} den Tang aus den Schuppen, und Wiebke lacht über das zufriedene Brummen.', bindung: 0.5, stimmung: 1 },
+          },
+        ],
+      },
       wahl: [
         {
           text: 'Am oberen Saum sicher sammeln',

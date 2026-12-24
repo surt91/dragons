@@ -31,6 +31,13 @@ export const stummeGlocke = {
             bindung: 2, stimmung: 1, schliesstAb: true,
           },
         },
+        {
+          text: 'Die Mauern der Kapelle absuchen',
+          ergebnis: {
+            text: 'Unter dem Efeu findet ihr nur leere Nischen und kalten Stein. Keine Spur, wer die Glocke hier hängte – nur das Zeichen mit der Dohle prägst du dir gut ein.',
+            bindung: 1.5, erschoepfung: 0.02, schliesstAb: true,
+          },
+        },
       ],
     },
     {
@@ -62,6 +69,13 @@ export const stummeGlocke = {
           ergebnis: {
             text: '{name} senkt ruhig den Kopf. Für einen Atemzug wirkt der Fahle nicht drohend, sondern bloß unendlich müde. Auf dem Heimweg denkst du an die Dohle am Glockenrand, das Zeichen der Glockengießerin vom Bergsee.',
             bindung: 2.5, stimmung: 1, geruecht: 'odila', schliesstAb: true,
+          },
+        },
+        {
+          text: 'Hinter die Mauer ducken',
+          ergebnis: {
+            text: 'Eng aneinandergedrückt wartet ihr hinter den Steinen, bis der Nebel dichter wird. Dann schleicht ihr davon. Unterwegs fällt dir die Dohle über der Welle ein: So zeichnet die alte Glockengießerin vom Bergsee.',
+            bindung: 2, geruecht: 'odila', schliesstAb: true,
           },
         },
       ],
@@ -97,6 +111,13 @@ export const stummeGlocke = {
             bindung: 2.5, stimmung: 1, schliesstAb: true,
           },
         },
+        {
+          text: 'Reif mit den Händen wärmen',
+          ergebnis: {
+            text: 'Du legst beide Hände ans kalte Eisen, und {name} schiebt sich dicht neben dich. Es dauert fast die ganze Mittagsstunde, dann gleitet die Glocke in deine Arme.',
+            bindung: 2, erschoepfung: 0.03, schliesstAb: true,
+          },
+        },
       ],
     },
     {
@@ -107,6 +128,22 @@ export const stummeGlocke = {
       amSelbenTag: true,
       mindestPhase: 'halbstarker',
       passtZu: { wesen: ['mutig', 'ehrgeizig'] },
+      ausklang: {
+        id: 'glocke-schlucht-ausklang',
+        titel: 'Vor der Schlucht',
+        bild: 'glocke-schlucht',
+        misslungen: 'Außer Atem steht ihr wieder im Licht. Hinter euch zieht der Nebel durch die Schlucht, und irgendwo am Torbogen liegt die Glocke. Es gibt auch einen sicheren Randpfad.',
+        wahl: [
+          {
+            text: 'Den Heimweg antreten',
+            ergebnis: { text: 'Ihr geht langsam heim. {name} bleibt noch lange dicht an deiner Seite.', bindung: 0.5 },
+          },
+          {
+            text: 'Kurz in der Sonne sitzen',
+            ergebnis: { text: 'Ihr wärmt euch auf den Steinen, bis die Kälte aus den Gliedern weicht.', bindung: 0.5, stimmung: 1 },
+          },
+        ],
+      },
       wahl: [
         {
           text: 'Mit der Glocke hindurcheilen',

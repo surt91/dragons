@@ -210,7 +210,7 @@ export const GERUECHTE = {
     text: 'Hoch auf dem vereisten Wachgrat am Wolkenkamm bewahrt ein alter Horst ein klirrend kaltes Steinei.',
   },
   gruft: {
-    text: 'Unter dem Burghof der Ruinen liegt die Gruft des Fahlen. Odila warnt: Erst wenn seine sechs Bannstücke gelöst sind, weicht der Frost von ihm.',
+    text: 'Unter dem Burghof der Ruinen liegt die Gruft des Fahlen. Odila warnt: Erst wenn sechs seiner sieben Bannstücke gelöst sind, weicht der Frost von ihm.',
   },
   // Grauschwinge-Überarbeitung (entschieden 2026-12-12): Gewölbe-Quest & Materialbeschaffung je Bannstück.
   gewoelbe: {

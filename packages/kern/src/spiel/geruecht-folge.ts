@@ -11,7 +11,7 @@
  */
 import { ABENTEUER_TEXTE, type GeruechtId } from './daten/abenteuer.ts';
 import type { AusflugSzeneDef } from './daten/ausfluege.ts';
-import { ABENTEUER_IDS, type AbenteuerId, abenteuerDef } from './daten/abenteuerketten.ts';
+import { ABENTEUER_IDS, type AbenteuerId, WARTET_AUF, abenteuerDef } from './daten/abenteuerketten.ts';
 import { EXPEDITIONEN, EXPEDITION_IDS, type ExpeditionId } from './daten/expeditionen.ts';
 import { type KettenInfo, SCHATZSUCHEN, SCHATZSUCHE_IDS, type SchatzsucheDef, type SchatzsucheId, SZENEN_KETTEN } from './daten/schatzsuchen.ts';
 import { type Lage, offeneSzenenDerKette, szeneFehlt } from './voraussetzungen.ts';
@@ -67,7 +67,22 @@ export function offeneSzenenDesGeruechts(a: Ausflugsstand, g: GeruechtId): reado
   if (!a.geruechte.includes(g)) return ABENTEUER_TEXTE.geruechtUnbekannt;
   if (kette.szenen.every((x) => a.erlebt[x.id]?.abgeschlossen !== undefined)) return ABENTEUER_TEXTE.geruechtErledigt;
   const offen = offeneSzenenDerKette(kette.szenen, a);
-  return offen.length > 0 ? offen : ABENTEUER_TEXTE.geruechtNochNicht;
+  return offen.length > 0 ? offen : wartetText(kette.szenen, a);
+}
+
+/**
+ * Worauf eine Kette ohne offene Szene wartet: der Hinweis zur Station eines anderen Abenteuers (`WARTET_AUF`), die
+ * ihrer nächsten Szene fehlt.
+ */
+export function wartetText(szenen: readonly AusflugSzeneDef[], a: Ausflugsstand): string {
+  const hinweise: Readonly<Record<string, string | undefined>> = WARTET_AUF;
+  const naechste = szenen.find((x) => a.erlebt[x.id]?.abgeschlossen === undefined);
+  for (const v of naechste?.voraussetzungen ?? []) {
+    if (v.art !== 'abgeschlossen' || a.erlebt[v.szene]?.abgeschlossen !== undefined) continue;
+    const hinweis = hinweise[v.szene];
+    if (hinweis) return hinweis;
+  }
+  return ABENTEUER_TEXTE.geruechtNochNicht;
 }
 
 /**

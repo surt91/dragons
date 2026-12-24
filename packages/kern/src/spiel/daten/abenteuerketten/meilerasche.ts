@@ -29,6 +29,13 @@ export const meilerasche = {
             bindung: 2.5, stimmung: 1, schliesstAb: true,
           },
         },
+        {
+          text: 'Nassen Lehm vom Bach holen',
+          ergebnis: {
+            text: 'Ihr schleppt Eimer um Eimer herbei, und der Köhler streicht die Risse zu. Endlich steigt der Rauch wieder ruhig auf. „Das war knapp“, brummt er zufrieden.',
+            bindung: 2, erschoepfung: 0.04, schliesstAb: true,
+          },
+        },
       ],
     },
     {

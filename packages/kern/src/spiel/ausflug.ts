@@ -242,11 +242,11 @@ export function wahlOffen(stand: Spielstand, d: Drache, w: AusflugWahlDef): { re
 }
 
 /**
- * Die Szene, wie der Spieler sie sieht. `zielId` ist das Ziel des Ausflugs: Eine Folgeszene am selben Tag spielt dort,
- * wo der Ausflug ist (die Schlussstation nach einer ungeordneten Gruppe kann an jedes ihrer Ziele folgen, C1).
+ * Die Szene, wie der Spieler sie sieht. Als Ort steht der Ort der Szene da: Die Schlussstation nach einer ungeordneten
+ * Gruppe (C1) kann auf jedes ihrer Ziele folgen und spielt trotzdem an ihrem eigenen (Wegscheid liegt am Wald).
  */
-function szeneAnzeige(stand: Spielstand, d: Drache, def: AusflugSzeneDef, zielId: string): AusflugSzene {
-  const ziel = AUSFLUGSZIELE[zielId as AusflugszielId] ?? AUSFLUGSZIELE[def.ziel];
+function szeneAnzeige(stand: Spielstand, d: Drache, def: AusflugSzeneDef): AusflugSzene {
+  const ziel = AUSFLUGSZIELE[def.ziel];
   const a = stand.ausfluege;
   const lage = lageVon(stand, d);
   const schonung = schonungsGrund(stand, d.id);
@@ -296,7 +296,7 @@ export function brichAuf(
       szenen: [...s.zuwendung.szenen, def.id].slice(-2 * AUSFLUG.erinnerung),
     },
   };
-  return { stand: s, szene: szeneAnzeige(s, d, def, def.ziel) };
+  return { stand: s, szene: szeneAnzeige(s, d, def) };
 }
 
 /** Die Szene des begonnenen Ausflugs (Wahl steht noch aus) oder `null`. */
@@ -304,7 +304,7 @@ export function laufenderAusflug(stand: Spielstand): AusflugSzene | null {
   const a = stand.zuwendung.ausflug;
   const d = a ? stand.drachen[a.drachenId] : undefined;
   const def = a ? AUSFLUG_SZENEN.find((x) => x.id === a.szene) : undefined;
-  return a && d && def ? szeneAnzeige(stand, d, def, a.ziel) : null;
+  return a && d && def ? szeneAnzeige(stand, d, def) : null;
 }
 
 /**
@@ -525,7 +525,7 @@ export function waehleImAusflug(
   if (!ziel.amHof || (e.stimmung ?? 0) > 0) d = froher(d);
   // K.-o.-Kampfproben (Grauschwinge, Steinkreis) prüfen Blessuren nach eigenem Rest-LP-Anteil (ADR 0037).
   let blessurEreignis: string | null = null;
-  if (probe?.art === 'disziplin' && probe.disziplin === 'kampf' && probe.eigenLp) {
+  if (probe && 'eigenLp' in probe && probe.eigenLp) {
     const aerztin = anwesendeTieraerztin(s);
     const restAnteil = probe.eigenLp.eigen / Math.max(1, probe.eigenLp.max);
     const bis = ziehKoBlessur(s.zufall.seed, `ausflug:${def.id}:${s.woche}:${d.id}`, d, restAnteil, s.woche, aerztin !== null);
@@ -576,7 +576,7 @@ export function waehleImAusflug(
     ergebnis: {
       art: 'ausflug', zielId: d.id, titel: fuelleText(def.titel, d), text: fuelleText(e.text, d), wirkungen,
       bindungsmomente: fertig.bindungsmomente, wahl: fuelleText(w.text, d), entdeckung, fundstueck: e.fundstueck ? HORTSTUECKE[e.fundstueck].text : null, probe,
-      folge: folge ? szeneAnzeige(fertig.stand, fertig.stand.drachen[d.id]!, folge, a.ziel) : null,
+      folge: folge ? szeneAnzeige(fertig.stand, fertig.stand.drachen[d.id]!, folge) : null,
       geruechte: aufgenommen.neu.map((g) => GERUECHTE[g].text),
     },
   };

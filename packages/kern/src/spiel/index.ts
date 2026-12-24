@@ -183,7 +183,7 @@ export {
   ausflugsProbe, probenSchwierigkeit, schatzkarte, sichereHinweise, quellenName,
   type ProbenAusfuehrung, type ProbenEinschaetzung, zieleBeiFuehrung, mindestRingDerProbe, type ProbeAufgabe, type DisziplinProbe, type KartenProbe, type ProbenErgebnis,
 } from './abenteuer-probe.ts';
-export { grauschwingeStaerke, artMassGegenGrauschwinge } from './grauschwinge.ts';
+export { waechterName, grauschwingeStaerke, artMassGegenGrauschwinge } from './grauschwinge.ts';
 export { GRAUSCHWINGE_STAERKE, GRAUSCHWINGE_ART_MASS, type GrauschwingeStaerke } from './daten/grauschwinge.ts';
 export {
   abenteuerbuch, abenteuerbuchSeite, pruefeAbenteuerbuchSeite, liesAbenteuerbuchSeite, karte, schatzsucheAbgeschlossen, andererWeg, geoeffneterWeg,

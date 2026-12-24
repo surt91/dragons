@@ -6,6 +6,7 @@ import {
   kampf, laufenderAusflug, neuesSpiel, pruefeFertigen, pruefeGeruechtNachgehen, trophaeenzimmer, waechterhalleOffen, waehleImAusflug, werkbank,
   AUSFLUG_SZENEN, erinnerungen, szenenBild, szenenText,
 } from '../../src/index.ts';
+import { WARTET_AUF } from '../../src/spiel/daten/abenteuerketten.ts';
 import { fuegeTierHinzu, reich } from './hilfen.ts';
 
 function loeseBannstuecke(stand: Spielstand, dracheId: string, anzahl: number): Spielstand {
@@ -124,7 +125,7 @@ describe('Skelettdrachen-Quest (Grauschwinge, ADR 0032, C4 & C12)', () => {
     expect(waechterhalleOffen(ende.stand)).toBe(false);
     // R1: Solange `gewoelbe-halle` nicht abgeschlossen ist, bleibt die Gruft noch gesperrt; danach ist sie auch bei 0 Bannstücken offen.
     const naechsteSaison: Spielstand = { ...ende.stand, woche: ende.stand.woche + 6 };
-    expect(pruefeGeruechtNachgehen(naechsteSaison, dracheId, 'gruft', 'ruinen')).toBe('Diese Spur führt erst später weiter.');
+    expect(pruefeGeruechtNachgehen(naechsteSaison, dracheId, 'gruft', 'ruinen')).toBe(WARTET_AUF['gewoelbe-halle']);
     const mitGewoelbe: Spielstand = {
       ...naechsteSaison,
       ausfluege: {

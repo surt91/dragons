@@ -28,6 +28,13 @@ export const kaltesLicht = {
             bindung: 2, stimmung: 1, schliesstAb: true,
           },
         },
+        {
+          text: 'An der Tür erst lauschen',
+          ergebnis: {
+            text: 'Drinnen ist es still, nur der Wind summt in der Treppe. {name} drängt sich an deine Seite, und gemeinsam steigt ihr hinauf in die Kälte.',
+            bindung: 1.5, schliesstAb: true,
+          },
+        },
       ],
     },
     {
@@ -58,14 +65,30 @@ export const kaltesLicht = {
       id: 'laterne-licht',
       ziel: 'kueste',
       titel: 'Wärme über dem Meer',
-      text: 'Oben in der hohen Glasgalerie weht salzige Seeluft herein. Auf dem Messingständer steht die Laterne – mit einem gezielten Funken oder an der Werkbank lässt sich ihr Licht wandeln.',
+      text: 'Oben in der hohen Glasgalerie weht salzige Seeluft herein. Auf dem Messingständer steht die Laterne – kalt und stumm. Vielleicht nimmt ihr ein gezielter Funke den Frost.',
       amSelbenTag: true,
       passtZu: { wesen: ['ehrgeizig', 'mutig'] },
+      ausklang: {
+        id: 'laterne-licht-ausklang',
+        titel: 'Am Fuß des Turms',
+        bild: 'laterne-klippe',
+        misslungen: 'Unten am Turm weht milde Seeluft. Oben in der Galerie steht die Laterne noch im Reif. Sie läuft euch nicht davon, und mitnehmen ließe sie sich auch ohne Funken.',
+        wahl: [
+          {
+            text: 'Heimgehen',
+            ergebnis: { text: 'Auf dem Klippenweg schnaubt {name} leise, als wollte {er} es gleich noch einmal versuchen.', bindung: 0.5 },
+          },
+          {
+            text: 'Den Möwen zusehen',
+            ergebnis: { text: 'Ihr setzt euch ins Gras und seht den Möwen zu, bis der Ärger verflogen ist.', bindung: 0.5, stimmung: 1 },
+          },
+        ],
+      },
       wahl: [
         {
           text: 'Die Laterne mitnehmen',
           ergebnis: {
-            text: 'Du packst die Laterne sorgsam ein und steigst den Turm hinab zu {name}. An der Werkbank kann {er} sie in Ruhe mit warmem Odem entzünden.',
+            text: 'Du packst die Laterne sorgsam ein und steigst den Turm hinab zu {name}. Zu Hause wird sich zeigen, was ihr fehlt.',
             bindung: 2, schliesstAb: true,
           },
         },
@@ -73,7 +96,7 @@ export const kaltesLicht = {
           text: 'Mit einem Funken wärmen',
           probe: { art: 'disziplin', kulisse: 'laterne', schwierigkeit: 36 },
           ergebnis: {
-            text: 'Durch die offene Galerietür setzt {name} einen feinen Funken an den Docht. Ein erster warmer Schimmer flackert auf – an der Werkbank vollendet ihr das Werk.',
+            text: 'Durch die offene Galerietür setzt {name} einen feinen Funken an die Laterne. Der Reif springt vom Glas, doch der Docht glimmt nur kurz und erlischt. Ihr nehmt sie mit.',
             bindung: 3, erfahrung: { disziplin: 'zielschiessen', wert: 1 }, schliesstAb: true,
           },
           misslungen: {
@@ -85,7 +108,7 @@ export const kaltesLicht = {
           text: 'Den Frost mit Odem tauen',
           oeffnetDurch: { art: 'wert', attribut: 'odemKraft', ab: 35 },
           ergebnis: {
-            text: 'Von der offenen Brüstung draußen lässt ein ruhiger, warmer Atemzug von {name} den Frost perlen. An der Werkbank gebt ihr der Laterne endgültig ihr warmes Licht zurück.',
+            text: 'Von der offenen Brüstung draußen lässt ein ruhiger, warmer Atemzug von {name} den Frost perlen. Der Docht bleibt dunkel, aber nun lässt sich die Laterne gut tragen.',
             bindung: 3, stimmung: 1, erfahrung: { disziplin: 'zielschiessen', wert: 1 }, schliesstAb: true,
           },
         },

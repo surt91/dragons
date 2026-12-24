@@ -29,6 +29,13 @@ export const odilaHarfe = {
             bindung: 2.5, stimmung: 2, schliesstAb: true,
           },
         },
+        {
+          text: 'Nach dem Harfenlied fragen',
+          ergebnis: {
+            text: 'Odila summt eine alte, langsame Weise, und {name} hört mit schiefem Kopf zu. Dann schreibt sie dir die Maße der Saiten für Schmiedin Gerda in Eisenbach auf.',
+            bindung: 2.5, schliesstAb: true,
+          },
+        },
       ],
     },
     {
@@ -52,6 +59,13 @@ export const odilaHarfe = {
           ergebnis: {
             text: '{name} stemmt sich mit ruhiger Wucht gegen den Balken, bis das Schleusenrad mühelos anläuft. Schmiedin Gerda lacht laut und überreicht dir das frisch gezogene Bündel Messing-Harfensaiten.',
             bindung: 2.5, stimmung: 1, erfahrung: { disziplin: 'kampf', wert: 1 }, gegenstand: 'harfensaiten', schliesstAb: true,
+          },
+        },
+        {
+          text: 'Erst den Schlamm wegräumen',
+          ergebnis: {
+            text: 'Du bindest dich am Seil fest und räumst Schlamm und Äste aus dem Bach, bis das Rad von selbst anläuft. Gerda hält Wort und zieht dir ein Bündel Messing-Harfensaiten.',
+            bindung: 2, erschoepfung: 0.02, gegenstand: 'harfensaiten', schliesstAb: true,
           },
         },
       ],

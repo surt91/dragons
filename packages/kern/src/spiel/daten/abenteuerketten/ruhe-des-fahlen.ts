@@ -82,6 +82,22 @@ export const ruheDesFahlen = {
       amSelbenTag: true,
       mindestPhase: 'adult',
       passtZu: { wesen: ['mutig', 'gelassen', 'ehrgeizig'] },
+      ausklang: {
+        id: 'gruft-begegnung-ausklang',
+        titel: 'Zurück im Tageslicht',
+        bild: 'gruft-abstieg',
+        misslungen: 'Oben auf der Treppe wird die Luft wieder warm. Der alte Wächter ist euch nicht gefolgt. {name} atmet schwer, aber hält den Kopf hoch. Ihr könnt wiederkommen, wenn ihr stärker seid.',
+        wahl: [
+          {
+            text: '{name} nach Hause führen',
+            ergebnis: { text: 'Ihr geht ohne Eile. Heute gibt es die größte Portion im Stall.', bindung: 0.5 },
+          },
+          {
+            text: 'Noch einmal hinunterlauschen',
+            ergebnis: { text: 'Aus der Tiefe kommt kein Laut. Nur ein kalter Hauch streicht die Stufen herauf, fast wie ein Gruß.', bindung: 0.5, stimmung: 1 },
+          },
+        ],
+      },
       wahl: [
         {
           text: 'Dem Fahlen im Kampf entgegentreten',

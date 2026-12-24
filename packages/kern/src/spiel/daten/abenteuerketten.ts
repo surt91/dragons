@@ -28,7 +28,7 @@ import type { GegenstandId, GeruechtId } from './abenteuer.ts';
 import type { FundstueckId } from './trophaeenzimmer.ts';
 import {
   type AusflugSzeneDef, type AusflugVoraussetzung, type AusflugWahlDef, type AusflugWahlen, type AusflugszielId,
-  type ProbenAusklang, type SzenenTextFassung, bildeWahlenAb, mitAusklang,
+  type ProbenAusklang, type SzenenTextFassung, bildeWahlenAb, mitAusklang, nichtIm,
 } from './ausfluege.ts';
 import { wilddrachenhorn } from './abenteuerketten/wilddrachenhorn.ts';
 import { stummeGlocke } from './abenteuerketten/stumme-glocke.ts';
@@ -57,6 +57,16 @@ import { kreideklippe } from './abenteuerketten/kreideklippe.ts';
 import { meilerasche } from './abenteuerketten/meilerasche.ts';
 
 /** Eine Station eines Abenteuers; ihre `id` ist die ID der Szene (gespeichert in `stand.ausfluege.erlebt`). */
+/**
+ * Was das Gestüt erfährt, solange eine Station auf eine Station eines anderen Abenteuers wartet (`nachStationen`):
+ * Nur Stationen mit einem solchen Hinweis dürfen dort stehen, sonst endete die Spur ohne Rat.
+ */
+export const WARTET_AUF = {
+  'odila-stube': 'Dafür braucht ihr erst Rat: Odila, die alte Glockengießerin am Bergsee, kennt solche erstarrten Stücke.',
+  'gewoelbe-halle': 'Erst das alte Gewölbe unter eurem Herrenhaus öffnen.',
+} as const satisfies Readonly<Record<string, string>>;
+export type WartetAuf = keyof typeof WARTET_AUF;
+
 export type AbenteuerStation = AbenteuerStationBasis & (
   | {
     /** Folgt am selben Tag auf die vorige Station; fehlt = beginnt einen neuen Ausflugstag. */
@@ -90,11 +100,13 @@ interface AbenteuerStationBasis {
    * Weitere Stationen anderer Abenteuer, die abgeschlossen sein müssen (C4: Die Glocke holt man erst, nachdem Odila
    * erzählt hat). Gehört zur Kette: Das Buch nennt den Schritt erst, wenn sie erfüllt sind.
    */
-  readonly nachStationen?: readonly string[];
+  readonly nachStationen?: readonly WartetAuf[];
   /** Bannstücke, die vor dieser Station bereits an der Werkbank gelöst sein müssen (R3: `odila-name`). */
   readonly nachBannstuecken?: readonly FundstueckId[];
   /** Jahreszeit, in der die Station nur stattfindet (E1, z. B. Winter für Feste auf Schnee und Eis). */
   readonly jahreszeit?: Jahreszeit;
+  /** Jahreszeit, in der die Station nicht stattfindet (z. B. Bienen im Winter). */
+  readonly nichtIm?: Jahreszeit;
   /** Mindest-Lebensphase des Drachen für körperlich schwere Stationen (R5). */
   readonly mindestPhase?: Lebensphase;
   readonly passtZu?: AusflugSzeneDef['passtZu'];
@@ -189,6 +201,7 @@ export function abenteuerSzenen(def: AbenteuerDef): AusflugSzeneDef[] {
         ...(station.nachBannstuecken ?? []).map((fundstueck): AusflugVoraussetzung => ({ art: 'bannstueckGeloest', fundstueck })),
         ...(station.braucht ?? []).map((gegenstand): AusflugVoraussetzung => ({ art: 'gegenstand', gegenstand })),
         ...(station.jahreszeit ? [{ art: 'jahreszeit' as const, jahreszeit: station.jahreszeit }] : []),
+        ...(station.nichtIm ? [nichtIm(station.nichtIm)] : []),
         ...(station.mindestPhase ? [{ art: 'mindestPhase' as const, phase: station.mindestPhase }] : []),
       ],
       wahl: ausklang.wahl,

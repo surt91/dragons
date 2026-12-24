@@ -35,6 +35,13 @@ export const vergessenesGewoelbe = {
             bindung: 2, stimmung: 1, schliesstAb: true,
           },
         },
+        {
+          text: 'Die Steinregale durchsuchen',
+          ergebnis: {
+            text: 'Ganz hinten im Regal steckt eine Rolle mit dem Wappen deines Hauses. Sie zeigt eine Pforte hinter der Vertäfelung des Trophäenzimmers und das Maß ihres Vierkantriegels.',
+            bindung: 1.5, schliesstAb: true,
+          },
+        },
       ],
     },
     {
@@ -59,6 +66,13 @@ export const vergessenesGewoelbe = {
             bindung: 2.5, stimmung: 1, erfahrung: { disziplin: 'zielschiessen', wert: 1 }, schliesstAb: true,
           },
         },
+        {
+          text: 'Das glühende Eisen halten',
+          ergebnis: {
+            text: 'Du führst die Zange, Gerda schlägt, und {name} facht zwischen den Schlägen die Glut an. Am Ende liegt ein schwerer Vierkantschlüssel im Wasserbad.',
+            bindung: 2, erschoepfung: 0.02, schliesstAb: true,
+          },
+        },
       ],
     },
     {
@@ -81,6 +95,13 @@ export const vergessenesGewoelbe = {
           ergebnis: {
             text: '{name} prüft erst die feuchte Luft hinter dem Paneel und nickt ruhig. Dann drehst du Gerdas Schlüssel, und die verborgene Eichentür schwingt ohne Knarren auf.',
             bindung: 2.5, stimmung: 1, schliesstAb: true,
+          },
+        },
+        {
+          text: 'Jost die Lampe halten lassen',
+          ergebnis: {
+            text: 'Im Lampenlicht findest du das Schloss auf Anhieb. Gerdas Schlüssel dreht sich schwer, dann gleitet das Paneel zur Seite und gibt eine niedrige Eichentür mit Eisengitter frei.',
+            bindung: 2, schliesstAb: true,
           },
         },
       ],

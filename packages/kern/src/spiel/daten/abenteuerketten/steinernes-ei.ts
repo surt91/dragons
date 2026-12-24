@@ -27,6 +27,13 @@ export const steinernesEi = {
             bindung: 2, stimmung: 1, schliesstAb: true,
           },
         },
+        {
+          text: 'Erst über dem Grat kreisen',
+          ergebnis: {
+            text: 'Ihr zieht zwei weite Kreise, bis der Wind kurz nachlässt. Dann setzt {name} neben der Steinkuhle auf. Unter dem Firn zeichnet sich etwas Rundes ab.',
+            bindung: 1.5, erschoepfung: 0.02, schliesstAb: true,
+          },
+        },
       ],
     },
     {
@@ -36,6 +43,22 @@ export const steinernesEi = {
       text: 'Der jahrzehntealte Firn über dem Horst ist hart wie Glas. Darunter schimmert die glatte Rundung eines steinernen Eis.',
       amSelbenTag: true,
       passtZu: { wesen: ['ehrgeizig', 'mutig'] },
+      ausklang: {
+        id: 'steinei-firn-ausklang',
+        titel: 'Im Windschatten',
+        bild: 'steinei-grat',
+        misslungen: 'Hinter einem Felsen lässt der Wind endlich nach. Der Firn liegt noch über dem Horst, hart wie Glas. Von Hand ließe er sich am Rand vielleicht abtragen.',
+        wahl: [
+          {
+            text: 'Vorsichtig hinabfliegen',
+            ergebnis: { text: 'In weiten Bögen gleitet ihr ins Tal, wo es wieder nach Erde riecht.', bindung: 0.5 },
+          },
+          {
+            text: 'Euch aneinander wärmen',
+            ergebnis: { text: '{name} rückt ganz dicht heran, bis deine Finger wieder warm sind.', bindung: 0.5, stimmung: 1 },
+          },
+        ],
+      },
       wahl: [
         {
           text: 'Den Firn gezielt schmelzen',

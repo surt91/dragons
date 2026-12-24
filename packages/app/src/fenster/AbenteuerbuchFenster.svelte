@@ -317,6 +317,8 @@
         </li>
       {/each}
     </ul>
+  {:else if e.naechsteText}
+    <p class="naechster" data-wartet>{e.naechsteText}</p>
   {/if}
 {/snippet}
 

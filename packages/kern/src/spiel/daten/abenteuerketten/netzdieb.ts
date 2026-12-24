@@ -50,6 +50,22 @@ export const netzdieb = {
       text: 'Im Morgengrauen zieht eine nasse Schleifspur über den Sand in die schäumende Brandung. Draußen tanzen grüne Glaskugeln auf eine Klippe zu.',
       amSelbenTag: true,
       passtZu: { wesen: ['neugierig', 'ehrgeizig'] },
+      ausklang: {
+        id: 'netzdieb-brandung-ausklang',
+        titel: 'Am Klippenfuß',
+        bild: 'netzdieb-klippe',
+        misslungen: 'Durchnässt steht ihr am Fuß der Klippe. Von irgendwo pfeift es vergnügt. Der kleine Dieb kennt hier jeden Winkel, aber die Schleifspur im Sand hat er vergessen.',
+        wahl: [
+          {
+            text: 'Heimgehen und trocknen',
+            ergebnis: { text: 'Ihr trottet tropfend heim. {name} schaut sich noch dreimal um.', bindung: 0.5 },
+          },
+          {
+            text: 'Zurückpfeifen',
+            ergebnis: { text: 'Du pfeifst zurück. Nach einer Pause antwortet es aus den Klippen, und {name} spitzt die Ohren.', bindung: 0.5, stimmung: 1 },
+          },
+        ],
+      },
       wahl: [
         {
           text: 'Der Schleifspur folgen',

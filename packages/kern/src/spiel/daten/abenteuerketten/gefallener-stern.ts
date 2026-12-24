@@ -76,6 +76,22 @@ export const gefallenerStern = {
       text: 'Im klaren Eis des Kraters liegt ein faustgroßer schwarzer Stein. Als du dein Messer näherst, springt die Klinge mit einem Klacken an das Metall.',
       amSelbenTag: true,
       passtZu: { wesen: ['mutig', 'neugierig'] },
+      ausklang: {
+        id: 'stern-krater-ausklang',
+        titel: 'Am Rand des Kraters',
+        bild: 'stern-krater',
+        misslungen: 'Der Dampf verzieht sich, und der schwarze Stein liegt noch immer fest im Eis. Er hat einen weiten Weg hinter sich und wartet auch noch länger. Mit Geduld ließe er sich freihacken.',
+        wahl: [
+          {
+            text: 'Ins Tal zurückkehren',
+            ergebnis: { text: 'Ihr steigt ab, ehe die Kälte in die Glieder kriecht.', bindung: 0.5 },
+          },
+          {
+            text: 'Den Himmel betrachten',
+            ergebnis: { text: 'Ihr seht zu, wie der erste Stern erscheint. Dieser bleibt oben.', bindung: 0.5, stimmung: 1 },
+          },
+        ],
+      },
       wahl: [
         {
           text: 'Das Eis aufhacken',

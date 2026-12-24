@@ -113,7 +113,7 @@ const SCHATZSUCHE_ART = {
 } as const satisfies Readonly<Record<EintragZustand, 'geruecht' | 'schatzsuche' | null>>;
 
 
-/** Hinweise aus dem Abenteuerbuch: offene Schatzsuchen und Abenteuer (Gerücht oder begonnen) und unversuchte Expeditionen. */
+/** Hinweise aus dem Abenteuerbuch: offene Schatzsuchen und Abenteuer (Gerücht oder begonnen) und unversuchte einmalige Expeditionen. */
 function ausDemBuch(stand: Spielstand, art: 'geruecht' | 'schatzsuche' | 'expedition'): Roh[] {
   const liste: Roh[] = [];
   for (const seite of abenteuerbuch(stand).seiten) {
@@ -133,7 +133,8 @@ function ausDemBuch(stand: Spielstand, art: 'geruecht' | 'schatzsuche' | 'expedi
           break;
         }
         case 'expedition': {
-          if (art !== 'expedition' || e.zustand !== 'geruecht' || e.versuche > 0 || e.unterwegs !== null) break;
+          // Wildfang-Reisen sind ein Angebot, keine Aufgabe (ADR 0051).
+          if (art !== 'expedition' || e.wiederholbar || e.zustand !== 'geruecht' || e.versuche > 0 || e.unterwegs !== null) break;
           const zeilen = e.fehlt.length > 0 ? [text(PINNWAND_TEXTE.fehlt, { liste: e.fehlt.join(', ') })] : [PINNWAND_TEXTE.bereit];
           liste.push({ art, schluessel: e.schluessel, signatur: e.signatur, frist: null, titel: e.name, zeilen, ziel });
           break;

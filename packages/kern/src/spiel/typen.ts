@@ -208,6 +208,8 @@ export interface Drache {
   readonly id: string;
   /** Kauf beim Händler (Woche und Preis); fehlt bei allen anderen. Begrenzt den Erlös kurz danach (`verkaufspreis`). */
   readonly gekauft?: { readonly woche: number; readonly preis: number };
+  /** Mehr zahlt niemand für dieses Tier, auch nicht später (Wildfang einer Reise, ADR 0051); fehlt = keine Grenze. */
+  readonly hoechsterloes?: number;
   /** Voller Name (bei eigener Zucht mit Zwingername, z. B. „Funkel vom Aschenhorst“). */
   readonly name: string;
   /** Rufname für knappe Anzeigen („Funkel“). */
@@ -1130,6 +1132,8 @@ export interface ErlebteExpedition {
   readonly gelungen?: number;
   /** Güte des Gelingens; fehlt bei nicht gelungenen. */
   readonly guete?: ExpeditionsGuete;
+  /** Woche der letzten Rückkehr einer Wildfang-Reise (ADR 0051), für die Pause; fehlt = keine Pause. */
+  readonly zuletzt?: number;
 }
 
 /** Wie eine gelungene Expedition ausging: knapp, gelungen, glänzend. */

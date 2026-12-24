@@ -86,7 +86,7 @@ export {
   REZEPTE, REZEPT_IDS, WERKBANK_TEXTE, WERKBANK_SZENEN, type RezeptDef, type RezeptId, type RezeptErgebnis,
 } from './daten/werkbank.ts';
 export {
-  EXPEDITIONEN, EXPEDITION_IDS, EXPEDITION, EXPEDITION_TEXTE, EINFLUSS_NAMEN, GUETE_NAMEN, WERTE_STUFEN, type ExpeditionDef,
+  EXPEDITIONEN, EXPEDITION_IDS, EXPEDITION, EXPEDITION_TEXTE, EINFLUSS_NAMEN, GUETE_NAMEN, WERTE_STUFEN, WILDFANGREISE, type ExpeditionDef,
   type ExpeditionId, type ExpeditionErfolgDef, type ExpeditionZugabeDef, type EinflussArt,
 } from './daten/expeditionen.ts';
 export {

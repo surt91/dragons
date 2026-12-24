@@ -352,3 +352,14 @@ it('Schlüssel und Platz passen zusammen; der erste Platz behält die alten', ()
   expect(platzZumStand('drachengestuet.spielstand.beschaedigt')).toBeNull();
   expect(new Set(PLATZ_DATEN.flatMap((w) => [platzSchluessel(w, ERSTER_PLATZ), platzSchluessel(w, 'x')])).size).toBe(PLATZ_DATEN.length * 2);
 });
+
+it('Löschen räumt den Browserspeicher nicht, wenn inzwischen ein anderer Tab dieses Gestüt geöffnet hat', async () => {
+  const b = await zweiGestuete();
+  const loesche = async (id: string): Promise<void> => {
+    await oeffneGestuet(b.u, ERSTER_PLATZ);
+    b.idb.delete(id);
+    b.fremderTab = true;
+  };
+  expect(await loescheGestuet({ ...b.u, ablage: { ...b.ablage, loesche } }, ERSTER_PLATZ)).not.toBeNull();
+  expect(b.ls.get(platzSchluessel('spielstand', ERSTER_PLATZ))).toBe(A);
+});

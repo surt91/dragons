@@ -88,5 +88,5 @@ Vorschläge des Agenten, nach Nutzen geordnet:
 - **Weg zur Königlichen Liga über Bindung:** eine Einladung für einen Drachen mit Seelenband, bestandenen Abenteuern und langer Laufbahn. Wer seine Drachen vor allem liebt, bleibt heute beim Ruf um 60 stehen ([Beobachtung](beobachtungen/spielgefuehl-und-balancing.md)). → in der [Roadmap](roadmap.md), vor 1.0.
 - **Zuchttausch mit Rivalen:** ein Ei gegen ein Ei, abhängig vom Verhältnis. Frisches Blut mit Geschichte statt aus dem Katalog. → in der [Roadmap](roadmap.md), nach 1.0.
 - **Gestütschronik:** zum Jahresende eine Doppelseite mit Geburten, Abschieden, Siegen und schönsten Momenten. Vieles davon steht schon in den Lebensbüchern. → in der [Roadmap](roadmap.md), nach 1.0.
-- **Mehr Barrierefreiheit:** Zeichen statt nur Farben für Farbsehschwache, dazu ein langsameres Tempo in den Minispielen als Stufe zwischen vollem Spiel und Assistenzmodus. → in der [Roadmap](roadmap.md), vor 1.0.
+- **Mehr Barrierefreiheit:** Zeichen statt nur Farben für Farbsehschwache. Ein langsameres Tempo in den Minispielen ist verworfen (Auftraggeber 2026-12-24). → in der [Roadmap](roadmap.md), vor 1.0.
 - **Mehrere Gestüte nebeneinander:** benannte Plätze für Spielstände. Die automatischen Sicherungen decken bisher nur das Zurückholen ab. → in der [Roadmap](roadmap.md), nach 1.0.

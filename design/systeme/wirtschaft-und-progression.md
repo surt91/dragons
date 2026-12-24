@@ -18,6 +18,7 @@ Grundsatz: **Leistung statt Masse.** Mit 3–8 Drachen verdient man sein Geld du
   | Jungtier beim Händler | voller Händlerpreis | verschwindet aus der Linie |
 
 - **Lieferaufträge und Deckanfragen** per Brief (siehe [Aufträge](#aufträge)).
+- **Ankauf beim Krämer** ([ADR 0055](../entscheidungen/0055-verkauf-beim-kraemer.md)): ein kleiner Zuverdienst aus Ausflügen, je Jahreszeit begrenzt (`KRAEMER_ANKAUF`). Er bleibt unter den Kosten des kleinsten Hoffests; ein Test hält das fest.
 - **Ausflugsfunde** (Kräuter, seltenes Futter; Hortschätze nur gegen den Willen des Drachen).
 - Später: Überschüsse der Futterproduktion.
 

@@ -28,7 +28,7 @@ Vom Auftraggeber: Der Krämer kauft an, dauerhaft und in kleinem Umfang.
 Festgelegt beim Bau, **abzunehmen** (Zahlen und Texte in `daten/kraemer.ts`):
 
 1. **Kaspar sucht in jeder Jahreszeit eine einfache Ware**, etwa Morcheln aus dem Wald oder Treibholz von der Küste. Der Katalog hat sechzehn: vier Jahreszeiten mal die vier Ziele, die jeder Drache zu Fuß erreicht.
-2. **Man bringt sie nebenbei mit:** Jeder freie Ausflug an den gesuchten Ort bringt eine Portion, gleich welcher Drache mitgeht, welche Szene kommt und wie sie ausgeht. Es gibt keine eigene Aktion und keine Suche.
+2. **Man bringt sie nebenbei mit:** Jeder Ausflug an den gesuchten Ort bringt eine Portion, auch wenn man dort einem Gerücht nachgeht, gleich welcher Drache mitgeht, welche Szene kommt und wie sie ausgeht. Es gibt keine eigene Aktion und keine Suche.
 3. **Höchstens zwei Portionen je Jahreszeit.** So bleibt immer ein besonderer Tag für etwas anderes.
 4. **15 Gold je Portion** auf jedem Schwierigkeitsgrad, also höchstens 120 Gold für die Funde eines Spieljahrs.
 5. **Nichts verfällt sofort:** Kaspar nimmt eine Ware auch noch in der folgenden Jahreszeit. Ein Knopf verkauft alles auf einmal.

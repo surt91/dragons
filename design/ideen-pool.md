@@ -65,7 +65,7 @@ Lose Ideen, die noch keinen festen Platz im Design haben. Was übernommen wird, 
 
 ## Vom Auftraggeber (2026-11-25)
 
-- **Dinge beim Krämer verkaufen:** Beim Krämer Kaspar in der Stadt künftig nicht nur Abenteuerausrüstung kaufen, sondern auch bestimmte Funde, Andenken oder überschüssige Gegenstände verkaufen können (gibt dem Krämerladen auch nach dem Kauf der vier Grundausrüstungen dauerhaft einen Zweck). → in der [Roadmap](roadmap.md), nach 1.0.
+- **Dinge beim Krämer verkaufen:** Beim Krämer Kaspar in der Stadt künftig nicht nur Abenteuerausrüstung kaufen, sondern auch bestimmte Funde, Andenken oder überschüssige Gegenstände verkaufen können (gibt dem Krämerladen auch nach dem Kauf der vier Grundausrüstungen dauerhaft einen Zweck). → gebaut nach [ADR 0055](entscheidungen/0055-verkauf-beim-kraemer.md).
 
 ## Vom Auftraggeber (2026-12-01)
 

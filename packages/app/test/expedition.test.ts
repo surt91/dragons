@@ -50,6 +50,16 @@ describe('Vorführstand „expedition“', () => {
   });
 });
 
+describe('Vorführstand „wildfang“ (ADR 0051)', () => {
+  it('ein Wildfang im Stall, seine Region ruht, die anderen Reisen gehen', () => {
+    const { stand: s } = DEMOS.wildfang();
+    expect(eigeneDrachen(s).some((d) => d.hoechsterloes !== undefined)).toBe(true);
+    const reisen = expeditionen(s).filter((x) => x.wiederholbar);
+    expect(reisen.find((x) => x.id === 'glutkluefte')!.grund).toMatch(/ruht noch/);
+    expect(reisen.filter((x) => x.id !== 'glutkluefte').map((x) => x.grund)).toEqual([null, null, null, null]);
+  });
+});
+
 describe('Labor als Panorama mit Werkecke', () => {
   it('jede Stufe: alter Raum links, Werkecke rechts, lückenlos bis zur Breite; Anker und Fläche der Werkbank in der Werkecke', () => {
     for (const v of LABOR_VARIANTEN) {

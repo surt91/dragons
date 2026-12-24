@@ -10,7 +10,7 @@
  * führt im Zettel zum Handbuch.
  */
 
-import { type AuspraegungArt, KAMPFLIGA, type LocusId, SPIELTAG_WOCHEN, type SpielArt, type WerkstattGen } from '@drachen/kern';
+import { type AuspraegungArt, KAMPFLIGA, type LocusId, SPIELTAG_WOCHEN, type SpielArt, WILDFANGREISE, type WerkstattGen } from '@drachen/kern';
 import { aufzaehlung, punkteText, wirkungText, zahlwort } from './texte.ts';
 
 export type Thema = 'zeit' | 'drachen' | 'arten' | 'festtage' | 'abenteuer' | 'zucht' | 'brut' | 'labor' | 'gestuet' | 'gruendung' | 'bedienung';
@@ -168,7 +168,8 @@ export const KATALOG = {
   werkbank: e('abenteuer', 'Werkbank', 'An der Werkbank im Labor machst du aus Gefundenem ein Einzelstück, etwa einen Schlüssel. Jedes Rezept gibt es nur einmal. Die Zutaten werden dabei umgearbeitet.', ['esse', 'ausruestung']),
   esse: e('abenteuer', 'Esse', 'Manche Rezepte brauchen Feuer. Die Esse heizt ein anwesender Drache mit Odem, dann ist das Stück sofort fertig.', ['werkbank']),
   expedition: e('abenteuer', 'Expedition', 'Ein Drache zieht mit Kundschafterin Merle für einige Wochen los. So lange ist er nicht im Gestüt. Zur Halbzeit kommt ein Brief, danach kehrt er zurück.', ['expeditionEinschaetzung', 'ausruestung']),
-  expeditionEinschaetzung: e('abenteuer', 'Aussicht der Expedition', 'Es zählen die Werte und das Wesen deines Drachen, mehr Zeit und frühere Versuche. Leicht, machbar oder schwer fasst das zusammen.', ['expedition', 'kundschafterin', 'guete']),
+  expeditionEinschaetzung: e('abenteuer', 'Aussicht der Expedition', 'Es zählen die Werte und das Wesen deines Drachen, mehr Zeit und, außer bei Wildfang-Reisen, frühere Versuche. Leicht, machbar oder schwer fasst das zusammen.', ['expedition', 'kundschafterin', 'guete']),
+  wildfangReise: e('abenteuer', 'Wildfang-Reise', `Das Tier ist mit keinem deiner Drachen verwandt und trägt seltene Merkmale verborgen. Danach ruht die Region ${zahlwort(WILDFANGREISE.pauseWochen)} Wochen, gelungen oder nicht. Ein Verkauf deckt die Reisekosten nie.`, ['expedition', 'expeditionEinschaetzung', 'inzucht']),
   kundschafterin: e('abenteuer', 'Kundschafterin', 'Kundschafterin Merle begleitet jeden Drachen fest auf Expedition. Ihr Honorar ist in den Expeditionskosten enthalten, ein Wochengehalt fällt nicht an.', ['expedition']),
   gluecksbringer: e('abenteuer', 'Glücksbringer', 'Ein besonderes Andenken wie das vierblättrige Kleeblatt oder das Sturmglas. Es ruht als Erinnerung im Hort des Drachen oder am Gestüt.', ['expedition']),
   guete: e('abenteuer', 'Knapp, gelungen, glänzend', 'Wie gut eine Expedition gelingt. Glänzend bringt eine Zugabe und mehr Bindung, knapp kostet mehr Kraft. Was die Expedition sicher bringt, gibt es immer.', ['expedition']),

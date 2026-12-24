@@ -256,6 +256,7 @@
             <Aktionsknopf art="leise" grund={pruefeVerkauf(s, drachenId)} onclick={() => (verkaufFragen = true)}>
               <Piktogramm name="waage" /> Verkaufen · {formatGold(verkaufspreis(s, drachenId))}
             </Aktionsknopf>
+            {#if s.drachen[drachenId]?.hoechsterloes !== undefined}<Info von="wildfangReise" />{/if}
           {/if}
         {/if}
         {#if imGestuet}

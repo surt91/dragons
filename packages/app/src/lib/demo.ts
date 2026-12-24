@@ -69,6 +69,9 @@
  *   weitergespielt, bis eine erwachsene Himmelsdrachen-Stute und ein junger Himmelsdrache vom Händler im Stall stehen;
  *   die Stute hat mit dem Himmelsdrachen-Rüden des Deckkatalogs ein Ei gelegt, das im Nest liegt. Bei der Händlerin
  *   steht ein weiterer Himmelsdrache; am Festtag ist die Stute für das Flugrennen genannt und tritt selbst an
+ * - `wildfang`: der Stand `ausgebaut` mit Wildfang-Reisen (ADR 0051; nachgetragen: die wilden Weiden sind gelungen,
+ *   Ausrüstung, Ruf, Gold und ein fertig trainierter Begleiter). Ein Glutdrache aus den Glutklüften steht im Stall, die
+ *   Region ruht; die anderen Reisen sind frei
  * - `kontor`: der Stand `rivalen` mit voller Pinnwand und Aktenschrank (ADR 0030): Zeitungsausschnitte über Rivalen
  *   (Jahreswechsel und letzter Festtag), heute Festtag mit offenem Selbst-Führen, ein laufender Lehrauftrag, ein Drache
  *   auf Expedition zu den Kristallhöhlen, der Himmelsgletscher bekannt und das Wrack als Gerücht (nachgetragen: die
@@ -78,7 +81,7 @@
 import {
   DISZIPLINEN, type Disziplin, GERAETE, type GeraetId, type PartnerArt, SPIEL_ART, type SpielArt, type Spielstand, type StartErgebnis, type Zeitraumbericht, baueAus, behalteJungtier, benenneDrache,
   RIVALEN, RIVALEN_MIT_GESICHT, type RivaleId, rivaleVon, aushaengeschilderImFeld, deckruedAusKatalog, feldBesetzung, merkeRivalenBegegnungen, rivaleBegegnet, veranstaltung, bereiteStartVor, bestaetigeZuwendung, kalender, bruteAus, bruthausInfo, deckkatalog, eigeneDrachen, festtagInWoche, freieBoxen,
-  freieZuchtbuchPlaetze, gibEiAb, kaufeDrache, kaufeGeraet, istZuchtreif, kinderstubeInfo, lebensphase, markiereGelesen, naechsteWoche,
+  freieZuchtbuchPlaetze, gibEiAb, verkaufeDrache, kaufeDrache, kaufeGeraet, istZuchtreif, kinderstubeInfo, lebensphase, markiereGelesen, naechsteWoche,
   neuesSpiel, pruefeAusbrueten, pruefeEintragung, pruefeKauf, pruefeStart, pruefeVerpaarung, setzeSchwerpunkt, stallDrachen,
   standardArtVon, stellePersonalEin, type AusflugszielId, type GeruechtId, type ProbenAusfuehrung, ausflugsProbe, beginneAusflug, besondereTage,
   kaufeGegenstand, waehleTraining, pruefeAusflug, schatzkarte, waehleImAusflug, brecheAuf, fertige, gebaeudeStufe, istUnterwegs, pruefeExpedition, werkbank, LEHRAUFTRAG, ausstellbareStuecke, BESONDERE_FUNDSTUECKE, erinnerungen, type FundstueckId, haengeAuf, legeInsLager, nimmFundstueckAuf, stelleAuf, widmeGedenktafel, TECHNIKEN, beginneLehrauftrag, lehrauftraege, pruefeLehrauftrag, veranstaltungFuer, trageInZuchtbuchEin, verpaareDrachen, vermittleDrache, werteStartAus, zuchtbuch, zuwendungsplan, mitBlessur, pruefeTechnik, uebeTechnik, ligaGegner, type Liga, type Veranstaltung, nennungen, belegtNennung, DISZIPLIN,
@@ -88,7 +91,7 @@ import {
 
 const DEMO_NAMEN = [
   'start', 'schlupf', 'kinderstube', 'erwachsen', 'ausgebaut', 'zucht', 'jungtiere', 'lindwurm', 'zielschiessen', 'trainingsplatz', 'trophaeenzimmer',
-  'abenteuer', 'proben', 'horn', 'grauschwinge', 'expedition', 'rivalen', 'kampf', 'turnier', 'himmelsdrache', 'kontor', 'auftraege',
+  'abenteuer', 'proben', 'horn', 'grauschwinge', 'expedition', 'wildfang', 'rivalen', 'kampf', 'turnier', 'himmelsdrache', 'kontor', 'auftraege',
 ] as const;
 export type DemoName = (typeof DEMO_NAMEN)[number];
 
@@ -806,6 +809,34 @@ function expeditionDemo(): Demo {
   return { stand: s, bericht };
 }
 
+function wildfangDemo(): Demo {
+  let { stand: s, bericht } = ausgebaut();
+  for (const st of s.wettbewerb.offeneStarts) s = versuche(s, (x) => werteStartAus(x, st.id, 'coach').stand);
+  s = reich(s, 9000);
+  for (let i = 0; i < 2; i++) s = versuche(s, (x) => baueAus(x, 'stall'));
+  const a = eigeneDrachen(s).filter((d) => d.status === 'stall' && lebensphase(d, s.woche) === 'adult').sort((x, y) => y.bindung - x.bindung)[0];
+  if (!a) return { stand: s, bericht };
+  const trainiert = (x: Spielstand): Spielstand => {
+    const d = x.drachen[a.id]!;
+    return { ...x, drachen: { ...x.drachen, [a.id]: { ...d, erschoepfung: 0, entwicklung: { ...d.entwicklung, staerke: 1, geschwindigkeit: 1, ausdauer: 1, wendigkeit: 1 } } } };
+  };
+  s = {
+    ...s, gestuet: { ...s.gestuet, ruf: Math.max(s.gestuet.ruf, 45) },
+    ausfluege: { ...s.ausfluege, gegenstaende: [...new Set([...s.ausfluege.gegenstaende, 'seil' as const, 'proviant' as const, 'laterne' as const, 'fernrohr' as const])] },
+    expeditionen: { ...s.expeditionen, erlebt: { ...s.expeditionen.erlebt, wildweiden: { versuche: 1, ersteWoche: s.woche, ersterDrache: a.id, gelungen: s.woche, guete: 'gelungen' } } },
+  };
+  for (let i = 0; i < 6 && s.expeditionen.erlebt.glutkluefte?.gelungen === undefined; i++) {
+    ({ stand: s, bericht } = bisDahin({ stand: trainiert(s), bericht }, (x) => pruefeExpedition(trainiert(x), 'glutkluefte', a.id, 5) === null));
+    const vorher = s;
+    s = versuche(trainiert(s), (x) => brecheAuf(x, 'glutkluefte', a.id, 5));
+    if (!istUnterwegs(s, a.id)) return { stand: vorher, bericht };
+    ({ stand: s, bericht } = bisDahin({ stand: s, bericht }, (x) => !istUnterwegs(x, a.id)));
+  }
+  // Unbenannte Jungtiere sind inzwischen erwachsen und füllen den Stall: verkauft, damit eine Box für die nächste Reise frei ist
+  for (const d of eigeneDrachen(s).filter((x) => !x.benannt)) s = versuche(s, (x) => verkaufeDrache(x, d.id).stand);
+  return { stand: trainiert(s), bericht };
+}
+
 function probenDemo(): Demo {
   let { stand: s, bericht } = ausgebaut();
   for (const st of s.wettbewerb.offeneStarts) s = versuche(s, (x) => werteStartAus(x, st.id, 'coach').stand);
@@ -1142,7 +1173,7 @@ function grauschwingeDemo(): Demo {
 export const DEMOS: Readonly<Record<DemoName, () => Demo>> = {
   start, schlupf, kinderstube, erwachsen, ausgebaut, zucht, jungtiere, lindwurm, zielschiessen, trainingsplatz: trainingsplatzDemo,
   trophaeenzimmer: trophaeenzimmerDemo, abenteuer: abenteuerDemo, proben: probenDemo, horn: hornDemo, grauschwinge: grauschwingeDemo,
-  expedition: expeditionDemo, rivalen: rivalenDemo, kampf: kampfDemo, turnier: turnierDemo,
+  expedition: expeditionDemo, wildfang: wildfangDemo, rivalen: rivalenDemo, kampf: kampfDemo, turnier: turnierDemo,
   himmelsdrache, kontor: kontorDemo, auftraege: auftraegeDemo,
 };
 

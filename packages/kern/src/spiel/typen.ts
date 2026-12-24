@@ -7,6 +7,7 @@ import type { Stammbaum } from '../abstammung.ts';
 import type { ArtId } from '../daten/referenz-aussehen.ts';
 import type { SpielArt } from './daten/arten.ts';
 import type { Farbfamilie, MusterWunsch } from './daten/auftraege.ts';
+import type { BesuchsGast, BesuchsWunsch } from './daten/besuch.ts';
 import type { Ausschreibung } from './daten/eigenes-fest.ts';
 import type { BegegnungsAnlass, RivalenAnlass } from './daten/rivalen.ts';
 import type { Ligaausgang, RivaleId, Turnierrunde } from './daten/wettbewerb.ts';
@@ -154,7 +155,7 @@ export type LebensbuchArt =
   | 'schlupf' | 'ankunft' | 'namensgebung' | 'phasenwechsel' | 'zuchtreif' | 'eigenheit' | 'vorliebe' | 'bindung'
   | 'ersterStart' | 'sieg' | 'titel' | 'nachkommen' | 'abgabe' | 'ruhestand' | 'abschied'
   | 'kinderstube' | 'zuchtbuch' | 'erfolg' | 'ausflug' | 'fundstueck' | 'technik' | 'expedition' | 'werkbank' | 'blessur'
-  | 'beiname' | 'laufbahn';
+  | 'beiname' | 'laufbahn' | 'besuch';
 
 /**
  * Was ein Fund im Hort eines Drachen ist (ADR 0038): ein Andenken (`HORTSTUECKE`), ein besonderes Fundstück des
@@ -801,7 +802,7 @@ export interface LaufenderAusflug {
  */
 export type BriefArt =
   | 'zeitraum' | 'einladung' | 'urkunde' | 'verband' | 'ehrung' | 'abschied' | 'mitteilung' | 'schlupfbrief'
-  | 'halterbrief' | 'bindungsmoment' | 'unterwegs' | 'rueckkehr' | 'rivale' | 'auftrag' | 'deckanfrage' | 'abenteuerbrief' | 'ehreneinladung';
+  | 'halterbrief' | 'bindungsmoment' | 'unterwegs' | 'rueckkehr' | 'rivale' | 'auftrag' | 'deckanfrage' | 'abenteuerbrief' | 'ehreneinladung' | 'besuch';
 
 /**
  * Ton eines Briefs (Texte und Hilfen, „Ton der Briefe“): `amtlich` siezt und ist gehoben formuliert (Urkunden,
@@ -1027,6 +1028,8 @@ export interface Spielstand {
   readonly rivalen: RivalenStand;
   /** Das letzte oder angesetzte eigene Hoffest (ADR 0049) mit seiner absoluten Woche; fehlt = noch nie eingeladen. */
   readonly eigenesFest?: EigenesFest;
+  /** Der letzte Besuch auf dem Gestüt (ADR 0054), auch wenn er vorbei ist; fehlt = es kam noch keiner. */
+  readonly besuch?: Besuch;
   /**
    * Lieferaufträge und Deckanfragen per Brief (ADR 0035). Im neuen Spiel gibt es noch keine Aufträge, keine
    * Deckanfragen und keine freien Deckrechte (`KEINE_AUFTRAEGE`).
@@ -1269,6 +1272,16 @@ export interface EigenesFest extends Ausschreibung {
   readonly woche: number;
 }
 
+/** Ein Besuch auf dem Gestüt (ADR 0054): wer kommt, was er sehen möchte, wann er sich angekündigt hat und wie es ausging. */
+export interface Besuch {
+  readonly gast: BesuchsGast;
+  readonly wunsch: BesuchsWunsch;
+  /** Woche der Ankündigung (absolut). Die Frist folgt daraus (`besuchBis`). */
+  readonly woche: number;
+  /** `offen` bleibt auch nach Ablauf der Frist stehen; verstrichen ist abgeleitet. */
+  readonly ausgang: { readonly art: 'offen' } | { readonly art: 'abgesagt' } | { readonly art: 'gezeigt'; readonly drachenId: string };
+}
+
 /** Begehbare Haupträume, die die Malerin über den Bildserver umdekorieren kann (ADR 0010, Entscheidung 2026-11-29). */
 export const DEKO_RAEUME = ['kontor', 'stall', 'bruthaus', 'labor', 'box', 'trainingsplatz', 'trophaeenzimmer'] as const;
 export type DekoRaumId = (typeof DEKO_RAEUME)[number];
@@ -1350,7 +1363,7 @@ export type EreignisArt =
   | 'schlupf' | 'taubesEi' | 'eiVerfallen' | 'phasenwechsel' | 'jahreszeit' | 'neuesJahr' | 'markt' | 'wettbewerb'
   | 'warnung' | 'mangel' | 'insolvenz' | 'notizbuch' | 'kosten' | 'tagewerk' | 'entdeckung' | 'bindung' | 'abschied'
   | 'eiAbgegeben' | 'schlupfbrief' | 'kinderstube' | 'zuchtbuch' | 'mutation' | 'besondererTag' | 'lehrauftrag'
-  | 'personal' | 'expedition' | 'werkbank' | 'blessur' | 'auftrag' | 'deckdienst';
+  | 'personal' | 'expedition' | 'werkbank' | 'blessur' | 'auftrag' | 'deckdienst' | 'besuch';
 
 export interface Ereignis {
   readonly art: EreignisArt;

@@ -33,11 +33,12 @@ export const PINNWAND_GRUPPE = {
  * - `lehrauftrag`: ein laufender Lehrauftrag.
  * - `schlupf`: ein Ei kurz vor dem Schlupf.
  * - `schonung`: ein Drache, der nach einer Blessur geschont wird (ersetzt den Verband an der Box, Spieltest 10, Nr. 8).
+ * - `besuch`: ein Gast, der einen Drachen sehen möchte (ADR 0054), bis zum Ende der Frist.
  * - `brief`: ein ungelesener Brief, der etwas verlangt (`PINNWAND_BRIEF`).
  * - `ausschnitt`: Zeitungsausschnitt über einen Rivalen (`AUSSCHNITT_ANLAESSE`).
  */
 export const PINNWAND_ARTEN = [
-  'auftrag', 'geruecht', 'schatzsuche', 'expedition', 'unterwegs', 'festtag', 'lehrauftrag', 'fortbildung', 'schlupf', 'schonung', 'brief', 'ausschnitt',
+  'auftrag', 'geruecht', 'schatzsuche', 'expedition', 'unterwegs', 'festtag', 'lehrauftrag', 'fortbildung', 'schlupf', 'schonung', 'besuch', 'brief', 'ausschnitt',
 ] as const;
 export type PinnwandArt = (typeof PINNWAND_ARTEN)[number];
 
@@ -60,6 +61,7 @@ export const PINNWAND_ART = {
   fortbildung: { gruppe: 'laufendes', form: 'zettel', dringlichkeit: 25 },
   schlupf: { gruppe: 'laufendes', form: 'zettel', dringlichkeit: 45 },
   schonung: { gruppe: 'laufendes', form: 'zettel', dringlichkeit: 30 },
+  besuch: { gruppe: 'laufendes', form: 'brief', dringlichkeit: 25 },
   brief: { gruppe: 'laufendes', form: 'brief', dringlichkeit: 35 },
   ausschnitt: { gruppe: 'zeitung', form: 'ausschnitt', dringlichkeit: 10 },
 } as const satisfies Readonly<Record<PinnwandArt, { readonly gruppe: PinnwandGruppe; readonly form: Zettelform; readonly dringlichkeit: number }>>;
@@ -89,6 +91,8 @@ export const PINNWAND_BRIEF = {
   urkunde: false, ehrung: false, einladung: false, schlupfbrief: false, halterbrief: false, abschied: false, zeitraum: false,
   mitteilung: false, bindungsmoment: false, unterwegs: false, rivale: false, abenteuerbrief: false,
   ehreneinladung: false,
+  // hat einen eigenen Eintrag (`besuch`)
+  besuch: false,
 } as const satisfies Readonly<Record<BriefArt, boolean>>;
 
 /** Anlass eines Zeitungsausschnitts über das Aushängeschild eines Rivalen. */
@@ -145,5 +149,10 @@ export const PINNWAND_TEXTE = {
   /** Schonung (A5): Wortlaut vom Auftraggeber abgenommen, 2026-12-04. */
   schonungTitel: '{name} wird geschont',
   schonung: 'Einsatzbereit ab Woche {woche}.',
+  besuchTitel: 'Besuch: {name}',
+  besuchWunsch: 'Möchte {wunsch} sehen.',
+  besuchWunschMehrere: 'Möchten {wunsch} sehen.',
+  besuchFrist: 'Noch {wochen}.',
+  besuchFristJetzt: 'Nur noch diese Woche.',
   briefVon: 'Von {absender}.',
 } as const;

@@ -336,6 +336,12 @@ export {
   type RivalenBegegnung, type RivalenBilanz, type RivalenKarte, type RivalenVorstellung,
 } from './rivalen.ts';
 export { rivalenPost } from './rivalen-post.ts';
+/** Besuch auf dem Gestüt (ADR 0054). */
+export {
+  besuchInfo, offenerBesuch, besuchBis, besuchsRivale, besuchsWunschText, erfuelltBesuchswunsch, pruefeBesuchZeigen, zeigeBesuch, pruefeBesuchAbsagen, sageBesuchAb,
+  type BesuchInfo, type BesuchsKandidat, type BesuchsStatus,
+} from './besuch.ts';
+export { BESUCH_REGELN, BESUCH_GAESTE, BESUCH_GAESTE_IDS, type BesuchsGast, type BesuchsWunsch } from './daten/besuch.ts';
 /** Verhältnis zu den Rivalen und eigener Festtag (ADR 0049). */
 export { rivalenVerhaeltnis, verhaeltnisMindestens, mitVerhaeltnis, type RivalenVerhaeltnis } from './rivalen-verhaeltnis.ts';
 export {

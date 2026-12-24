@@ -4,7 +4,6 @@ Zucht, Wirtschaft, Ruf, Ablauf des Jahres, Ergebnisse der Langzeit-Proben und de
 
 | Punkt | Quelle | Status | Idee |
 |---|---|---|---|
-| **Bindungsorientierte Spieler** stagnieren beim Ruf um 60 und erreichen die Königliche Liga kaum | [Spiel-Review 2026-12-23](../reviews/2026-12-23-spiel-review.md) Balance | offen | Weg über Bindung; mit mehr Seeds nachmessen |
 | Gründungspunkte Normal 25, Sandbox ohne Grenze (vom Auftraggeber am 2026-11-17 entschieden, ADR 0031). Normal liegt mit gezielten Paaren um den klassischen Start (Dorf-Siegquote 38–46 % gegen 39 %); nach Geschmack gewürfelte Paare sind schwächer als klassisch | Spielstart 2026-11-17 ([ADR 0031](../entscheidungen/0031-spielstart-gruendung-werkstatt-markt.md)) | beobachten | **Auftraggeber 2026-12-07:** „klingt gut, aber noch nicht spielgetestet“. Im Spieltest: Fühlt sich Normal (25 Punkte) wie „ein guter eigener Anfang“ an? |
 | Werkstatt-Gründer sind an allen nicht gewählten Genen reinerbig Wildtyp: Die Nachkommen spalten dort nicht auf, die ersten Generationen sind eintöniger als mit Wildtieren | Spielstart 2026-11-17 | beobachten | Ausgangspunkt „Wildtier aus dem Weltsamen“ statt Wildtyp (Kosten dann gegenüber diesem Tier) |
 | Reichen 5 Tagewerke auch bei 8 Boxen, ohne zur Pflicht zu werden? | Konzept, Probe | beobachten | im Spieltest mit vollem Stall prüfen |

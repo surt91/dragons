@@ -76,6 +76,10 @@ Entschieden in [ADR 0012](../entscheidungen/0012-jedes-ei-erzaehlt.md). Mit der 
 | Schierlampe, Messstand, Pigmentprisma, Blutprobenkasten, Erbfolge-Abakus | vorhanden seit dem zweiten Vertical Slice |
 | **Knochenleuchte** (Potenzial), **Musterlinse** (Mustergene), **Skelettspiegel** (Bauplan- und Kopfgene) | neu im Langzeit-Slice, jeweils mit Platzhalterbild |
 
+### Eigene Zuchtziele am Ei
+
+Wer eigene Zuchtziele gewählt hat ([ADR 0048](../entscheidungen/0048-eigene-zuchtziele.md)), sieht im Gelege, welche ein Ei erfüllt. Gezeigt wird nur, was die Geräte zeigen (`WUNSCHZIEL_GERAETE`); sonst steht dort „noch unbekannt“.
+
 ## Wissenschaftler
 
 Wissenschaftler sind der **alternative Weg** zu denselben Informationen. Sie haben ein Fachgebiet, das meist mehrere Gerätebereiche abdeckt.

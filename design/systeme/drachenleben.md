@@ -64,6 +64,8 @@ Die Bindung ist ein Wert von 0 bis 100. Sie wächst durch Zuwendung, gemeinsame 
 - Coaches trainieren wirksam, bauen aber keine Bindung zum Spieler auf. Das ist ein bewusster Zielkonflikt: Trainiert wird in der gewählten Disziplin mit dem Coach; Bindung bringen Pflegen, Spielen und die besonderen Tage. Ein eigenes „Selbst trainieren“ gibt es nicht mehr ([ADR 0037](../entscheidungen/0037-mechanik-entschlackung-vor-1-0.md)).
 - **Bindungsmomente** ([ADR 0013](../entscheidungen/0013-zeit-im-fluss-saisonkalender-und-halte.md), Vorschlag 7 der [Konzept-Überarbeitung](../reviews/2026-11-11-konzept-ueberarbeitung.md#zu-7--drachenleben-zuerst-als-text)): Erreicht ein Drache „Verbunden“ oder „Seelenband“, gibt es eine kurze Szene und eine neue Möglichkeit – bei „Verbunden“ das Reiten mit weiteren Ausflugszielen, bei „Seelenband“ das Begleiten in der Gestütsübersicht. Eine Stufe ist damit ein Moment, nicht nur zwei Prozentpunkte Korridor.
 
+**Ehrengast der Königlichen Liga** ([ADR 0047](../entscheidungen/0047-ehrengast-der-koeniglichen-liga.md)): Wer das Seelenband hat, gemeinsam Abenteuer bestanden und lange gestartet ist, wird an den Hof eingeladen ([Wettbewerbe](wettbewerbe.md#ligen-als-leiter)).
+
 ## Zuwendung je Jahreszeit
 
 Entschieden in [ADR 0013](../entscheidungen/0013-zeit-im-fluss-saisonkalender-und-halte.md). Sie ersetzt die fünf Tagewerke je Woche, die der Spieler bisher jede Woche neu vergab, obwohl es dafür selten einen Anlass gab. Die Grundversorgung (Futterplan und Training durch Personal) braucht weiterhin keine Zuwendung. Startwerte im Langzeit-Slice:

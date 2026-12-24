@@ -46,6 +46,8 @@ Ohne Grenzen und Senken explodieren Drachenzahl und Kontostand, und es gäbe kei
   - **Angeschriebenes Nenngeld (Entscheidung 2026-11-07):** Damit ein Gestüt mit leerer Truhe nicht festsitzt, schreibt das Festkomitee der Dorfliga die Startgebühr an und behält sie vom Preisgeld ein. Ohne Preisgeld bleibt sie als Schuld, die am Wochenende notfalls der Gönner übernimmt. So kann man sich über Leistung wieder herausarbeiten, ohne einen Drachen verkaufen zu müssen. Die Regionalliga schreibt nicht an.
   - Verworfen wurde ein Notgroschen vom Gönner: Er brächte bei jedem Einspringen Geld ohne Gegenleistung und würde die Notlage eher verlängern.
 
+**Eigenes Hoffest** ([ADR 0049](../entscheidungen/0049-eigener-festtag.md)): die Geldsenke des späten Spiels. Preisgeld, Bewirtung und Gäste zahlt das Gestüt; das Preisgeld kann es selbst gewinnen, Bewirtung und Gäste sind weg. Ein Test hält fest, dass auch das beste eigene Ergebnis eine spürbare Ausgabe bleibt.
+
 ## Markt
 
 - **Dynamische Preise** nach Angebot, Nachfrage, Mode und Marktsättigung (siehe oben).
@@ -71,6 +73,8 @@ Entschieden in [ADR 0035](../entscheidungen/0035-lieferauftraege-und-deckanfrage
 - **Beziehungswert**: Rivalen tauschen Deckdienste, werben Coaches ab oder verweigern Geschäfte, je nachdem, wie man mit ihnen umgeht.
 - Für das Kern-1.0 reicht eine einfache Simulation: Die Linien der Rivalen „driften“ über Tabellenwerte, statt wirklich gezüchtet zu werden ([Roadmap](../roadmap.md)).
 - Die Jahreswertung des Langzeit-Slice führt acht Rivalen-Gestüte ([ADR 0013](../entscheidungen/0013-zeit-im-fluss-saisonkalender-und-halte.md)). Fünf davon haben einen Züchter mit Gesicht, die übrigen drei bleiben Feldfüller (entschieden 2026-11-17, [ADR 0027](../entscheidungen/0027-rivalen-mit-gesichtern.md)). Beziehungswert, Deckdienste der Rivalen und Abwerben gehören nicht zu diesem Umfang; die Rivalen werden über die Jahre nicht stärker.
+
+**Verhältnis:** Jeder Züchter, dem das Gestüt begegnet ist, steht in einer Stufe: bekannt, geschätzt oder befreundet ([ADR 0049](../entscheidungen/0049-eigener-festtag.md)). Bisher hebt es nur das eigene Hoffest. Es steht im Dossier und ist von der Bilanz unabhängig. Schwellen: `VERHAELTNIS_STUFE` in `daten/rivalen.ts`.
 
 ## Ruf
 

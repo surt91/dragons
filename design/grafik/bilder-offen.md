@@ -57,3 +57,17 @@ Diese Bilder liegen nur in 960 × 640 vor und wirken auf großen Bildschirmen we
 ```text
 Hand-drawn European picture-book illustration: warm dark-brown ink outlines, fine hatching, translucent but saturated watercolour with a fully painted sky, soft irregular watercolour edge fading into cream paper. No text, no lettering, no frame. Redraw the attached picture as faithfully as possible at the highest available resolution: same composition, camera, objects, colours and light, only with crisper ink lines and finer watercolour texture. Do not add or remove anything.
 ```
+
+## Eigenes Hoffest (ADR 0049)
+
+Das Fest nutzt bisher die vorhandenen Bilder der Stadt und der Minispiele. Ein Szenenbild für die Einladung fehlt; beim Einbau bekommt es einen Platz im Fenster „Hoffest“.
+
+### Hoffest auf dem Gestüt
+
+- Schlüssel: hoffest
+- Format: 3:2 landscape
+- Referenzen: packages/app/src/raeume/bilder/hof/hof-sommer.webp
+
+```text
+Hand-drawn European picture-book illustration: warm dark-brown ink outlines, fine hatching, translucent but saturated watercolour with a fully painted sky, soft irregular watercolour edge fading into cream paper. No text, no lettering, no frame. The courtyard from the attached picture, a half-timbered dragon stud farm, now decorated for a private feast: garlands and paper lanterns between stable and house, long wooden tables with bread, cakes and jugs, a small roped-off show ring in the middle. A few well-dressed guests chat at the tables, two calm dragons with folded wings rest beside the ring. Late afternoon light, cheerful and welcoming.
+```

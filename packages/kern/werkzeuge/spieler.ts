@@ -308,12 +308,12 @@ export function erzeugeSpieler(profil: Spielerprofil, seed: number): Spieler {
     return { stand: s, handlungen: h };
   }
 
-  /** Hoffest: die höchste mögliche Stufe mit so vielen Gästen wie erlaubt, jedes Jahr eine andere Ausschreibung. */
+  /** Hoffest: die höchste Stufe, nach der die Reserve bleibt, mit so vielen Gästen wie erlaubt, jedes Jahr eine andere Ausschreibung. */
   function hoffest(s: Spielstand, tue: Tue): Spielstand {
     for (const stufe of [...FEST_STUFEN].reverse()) {
       const gaeste = moeglicheGaeste(s).slice(0, FEST_STUFE[stufe].gaesteHoechstens);
       const a = { stufe, art: FEST_ARTEN[kalender(s.woche).jahr % FEST_ARTEN.length]!, gaeste };
-      if (pruefeEigenesFest(s, a) !== null) continue;
+      if (pruefeEigenesFest(s, a) !== null || s.gestuet.geld - festkosten(s, stufe, gaeste.length).gesamt < reserve(s)) continue;
       tue('hoffest', { gold: -festkosten(s, stufe, gaeste.length).gesamt });
       return richteFestAus(s, a);
     }

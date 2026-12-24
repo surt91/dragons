@@ -116,7 +116,7 @@ export const BESUCH_GAESTE = {
       'Die Kinder stehen erst mucksmäuschenstill am Zaun. Dann senkt {name} den Kopf, und Lene legt {ihm} vorsichtig die Hand auf die Schuppen. '
         + '„Ganz warm!“, flüstert sie. Am Ende will keines nach Hause.',
       'Till versteckt sich hinter den anderen, bis {name} ihm den Apfel aus der Hand nimmt. Da lacht er so laut, dass die Tauben auffliegen. '
-        + 'Den ganzen Heimweg hört man ihn von {ihm} erzählen.',
+        + 'Den ganzen Heimweg hört man ihn von {name} erzählen.',
     ],
     lebensbuch: 'Besuch aus dem Dorf: Die Kinder wollten gar nicht mehr nach Hause.',
   },

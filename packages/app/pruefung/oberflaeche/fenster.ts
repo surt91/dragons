@@ -259,6 +259,13 @@ export const FENSTER: Eintrag[] = [
   ['66l-hoffest-einladung-1280', '?demo=rivalen#/kontor?fenster=hoffest', [1280, 720]],
   ['66m-hoffest-kalender', '?demo=hoffest#/kontor?fenster=kalender'],
   ['66n-hoffest-anschlagbrett', '?demo=hoffest#/stadt?fenster=anschlagbrett'],
+  // Besuch auf dem Gestüt (ADR 0054): Ankündigung, Wunsch, Pinnwand, Moment
+  ['66o-besuch', '?demo=besuch#/kontor?fenster=besuch'],
+  ['66p-besuch-1280', '?demo=besuch#/kontor?fenster=besuch', [1280, 720]],
+  ['66q-besuch-brief', '?demo=besuch#/kontor?fenster=brief:besuch'],
+  ['66r-besuch-pinnwand', '?demo=besuch#/kontor?fenster=pinnwand'],
+  ['66s-besuch-moment', '?demo=besuchMoment#/kontor?fenster=besuch'],
+  ['66t-besuch-moment-1280', '?demo=besuchMoment#/kontor?fenster=besuch', [1280, 720]],
   ['66j-rivalen-karte-unbekannt', '?demo=start#/kontor?fenster=rivale:glutgrund'],
   // Himmelsdrache (ADR 0029, Vorführstand `himmelsdrache`): Händlerin, Händlerhof, Deckkatalog, Standardtafel, Handbuch,
   // Stall, Box, Bruthaus, Kinderstube, Steckbrief, Anschlagbrett, Rivalin Kaltfurt, Flugrennen ohne Flügel

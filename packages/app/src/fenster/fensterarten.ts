@@ -9,6 +9,7 @@ import { spiel } from '../lib/spiel.svelte.ts';
 import AbschiedFenster from './AbschiedFenster.svelte';
 import AbenteuerbuchFenster from './AbenteuerbuchFenster.svelte';
 import AktenschrankFenster from './AktenschrankFenster.svelte';
+import BesuchFenster from './BesuchFenster.svelte';
 import HoffestFenster from './HoffestFenster.svelte';
 import TrainingFenster from './TrainingFenster.svelte';
 import AnlageFenster from './AnlageFenster.svelte';
@@ -179,6 +180,7 @@ const FENSTER: { readonly [A in FensterArt]: Eintrag<A> } = {
   pinnwand: (_, schliessen) => zeige(PinnwandFenster, { schliessen }),
   aktenschrank: (_, schliessen) => zeige(AktenschrankFenster, { schliessen }),
   hoffest: (_, schliessen) => zeige(HoffestFenster, { schliessen }),
+  besuch: (_, schliessen) => zeige(BesuchFenster, { schliessen }),
   training: (_, schliessen) => zeige(TrainingFenster, { schliessen }),
   sonnenwiese: (_, schliessen) => zeige(SonnenwieseFenster, { schliessen }),
   menue: (_, schliessen) => zeige(MenueFenster, { schliessen }),

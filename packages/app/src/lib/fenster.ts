@@ -160,6 +160,8 @@ export type FensterAuftrag =
   | { art: 'aktenschrank' }
   /** Zum eigenen Hoffest einladen (ADR 0049) */
   | { art: 'hoffest' }
+  /** Der angekündigte Besuch und wem er begegnen möchte (ADR 0054) */
+  | { art: 'besuch' }
   | { art: 'training' }
   | { art: 'sonnenwiese' }
   | { art: 'menue' }
@@ -198,7 +200,7 @@ const WEGKLICKBAR: { readonly [A in FensterArt]: boolean } = {
   // der Übungslauf hat keine Folgen und lässt sich jederzeit beenden
   uebungslauf: true,
   ergebnis: true, preisverleihung: true, post: true, brief: true, kalender: true, einraeumen: true, truhe: true, schubladenschrank: true,
-  erinnerung: true, wandstueck: true, stueck: true, finanzen: true, notizbuch: true, rivale: true, rivalenVorstellung: true, pinnwand: true, aktenschrank: true, hoffest: true, training: true, sonnenwiese: true,
+  erinnerung: true, wandstueck: true, stueck: true, finanzen: true, notizbuch: true, rivale: true, rivalenVorstellung: true, pinnwand: true, aktenschrank: true, hoffest: true, besuch: true, training: true, sonnenwiese: true,
   menue: true, einstieg: true,
   // Gründen ohne Siegel: Beim ersten Start geht es klassisch weiter, sonst bleibt der laufende Stand
   gruenden: true,
@@ -224,7 +226,7 @@ export const fenster = (f: FensterAuftrag): Aktion => ({ art: 'fenster', fenster
 type KurztextLeser<A extends FensterArt> = (wert: string, zusatz: string | undefined, stand: Spielstand) => AuftragVon<A> | null;
 
 /** Briefarten, deren neuester Brief sich als `brief:<art>` öffnen lässt. */
-const BRIEF_KURZFORMEN: readonly BriefArt[] = ['zeitraum', 'schlupfbrief', 'urkunde', 'ehrung', 'verband', 'einladung', 'unterwegs', 'rueckkehr', 'rivale', 'auftrag', 'deckanfrage', 'abenteuerbrief'];
+const BRIEF_KURZFORMEN: readonly BriefArt[] = ['zeitraum', 'schlupfbrief', 'urkunde', 'ehrung', 'verband', 'einladung', 'unterwegs', 'rueckkehr', 'rivale', 'auftrag', 'deckanfrage', 'abenteuerbrief', 'besuch'];
 const istBriefKurzform = (x: string): x is BriefArt => (BRIEF_KURZFORMEN as readonly string[]).includes(x);
 const neuesterBrief = (st: Spielstand, art: BriefArt) => st.post.findLast((b) => b.art === art);
 
@@ -353,6 +355,7 @@ const KURZTEXT: { readonly [A in FensterArt]: KurztextLeser<A> } = {
   pinnwand: nurArt('pinnwand'),
   aktenschrank: nurArt('aktenschrank'),
   hoffest: nurArt('hoffest'),
+  besuch: nurArt('besuch'),
   training: nurArt('training'),
   sonnenwiese: nurArt('sonnenwiese'),
   menue: nurArt('menue'),

@@ -12,7 +12,7 @@ Abgeschlossene Phasen (0–5, Langzeit-Slice) und die erledigten Punkte von Phas
 
 Erledigt: siehe [Roadmap-Archiv, Phase 6](roadmap-archiv.md#phase-6--feinschliff-und-veröffentlichung-erledigte-punkte).
 
-- Veröffentlichung (je nach Projektziel)
+- Veröffentlichung: Das Spiel heißt „Drachengestüt“ und bleibt vorerst privat, bis Spieltest und Abnahme durch sind (Auftraggeber 2026-12-24)
   - Stand 2026-11-15: Vorladen in zwei Stufen mit Ladebildschirm für die statische Auslieferung ([ADR 0020](entscheidungen/0020-vorladen-in-zwei-stufen.md)); Nachtrag: Teile nach Bedarf und als verlustfreies WebP, Stufe 1 lädt nur die Teile des Stands (Start auf langsamer Leitung etwa halb so lang)
 
 ## Nach 1.0

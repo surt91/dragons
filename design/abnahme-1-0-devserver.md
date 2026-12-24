@@ -79,8 +79,8 @@ Abgenommen am 2026-12-11.
 
 ## 8. Entscheidungen & Abschluss
 
-- [ ] **Spieltitel wählen** → [Titelideen](titelideen.md).
-- [ ] **Veröffentlichung:** Repo öffentlich stellen? GitHub Pages auf Quelle „GitHub Actions“? Dependabot aktivieren?
+- [x] **Spieltitel:** „Drachengestüt“ (Auftraggeber 2026-12-24).
+- [x] **Veröffentlichung:** vorerst privat, bis Spieltest und Abnahme durch sind (Auftraggeber 2026-12-24). Bei einer späteren Veröffentlichung klären: Lizenz (fehlt noch), Repo öffentlich, Pages-Quelle „GitHub Actions“, Dependabot.
 - [ ] **Danach (Entwicklung):** Befunde umsetzen und den Firefox-Lauf `./werkzeuge/abschluss.sh --firefox` fahren.
 
 *Entfallen durch ADR 0038:* „Alte Titel beim Laden umgeschrieben“. Alte Stände laden nicht mehr, Titel werden als Kennung gespeichert.

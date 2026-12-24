@@ -1,6 +1,6 @@
 # Titelideen
 
-Status: zur Entscheidung · Runde 1 vom 2026-11-07, Runde 2 vom 2026-11-29 (passend zur fertigen 1.0-Identität: Papiertheater in kolorierter Federzeichnung, Zuchtbuch, Briefe & Wachssiegel, Generationen-Genetik, Abenteuer & Trophäenzimmer). *Hinweis: „keine Kollision gefunden“ beruht auf Websuche, keine Markenregisterprüfung.*
+Status: **entschieden am 2026-12-24 (Auftraggeber): Das Spiel heißt „Drachengestüt“.** Die Vorschläge bleiben als Beleg stehen · Runde 1 vom 2026-11-07, Runde 2 vom 2026-11-29 (passend zur fertigen 1.0-Identität: Papiertheater in kolorierter Federzeichnung, Zuchtbuch, Briefe & Wachssiegel, Generationen-Genetik, Abenteuer & Trophäenzimmer). *Hinweis: „keine Kollision gefunden“ beruht auf Websuche, keine Markenregisterprüfung.*
 
 ## Top-Vorschläge (Stand 2026-11-29)
 

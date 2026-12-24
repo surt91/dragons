@@ -38,7 +38,7 @@ Einstiegspunkt für alle Konzept- und Designdokumente.
 | | [ideen-pool.md](ideen-pool.md) | Lose Ideen ohne festen Platz | laufend |
 | | [beobachtungen/](beobachtungen/README.md) | Alles, was beobachtet oder verbessert werden muss: eine Datei je Thema mit Status, Erledigtes im Archiv | laufend |
 | | [balancing.md](balancing.md) | Befunde aus Spieldurchläufen | laufend |
-| | [titelideen.md](titelideen.md) | Titelvorschläge mit Kollisionsprüfung | zur Entscheidung |
+| | [titelideen.md](titelideen.md) | Titelvorschläge mit Kollisionsprüfung | entschieden: „Drachengestüt“ |
 | Entscheidungen | [entscheidungen/](entscheidungen/README.md) | Verbindliche Designentscheidungen (ADRs) | laufend |
 | Reviews | [Abenteuer und Bilder 2026-12-24](reviews/2026-12-24-abenteuer-und-bilder.md) | Abenteuerlogik und Bildqualität, Befunde nach Schwere | offen |
 | | [Spiel-Review 2026-12-23](reviews/2026-12-23-spiel-review.md) | Fehler, Balance, Lücken und Vorschläge vor 1.0 | Befunde F1–F11 behoben, Vorschläge im Ideen-Pool |

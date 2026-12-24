@@ -156,7 +156,7 @@
     const wuensche = wunschziele(s);
     if (wuensche.length > 0) {
       liste.push({
-        titel: 'Eigene Zuchtziele', info: 'wunschziel', zeichen: 'stern', fehlt: null, filtern: true,
+        titel: 'Eigene Zuchtziele', info: 'wunschziel', zeichen: 'stern', fehlt: null, filtern: false,
         zeilen: wuensche.map((z, i) => ({
           name: WUNSCHZIEL_ART_NAME[z.art], zusatz: wunschText(z),
           werte: eigene.map((e) => (e ? `${WUNSCHZIEL_ZEICHEN[e[i]!.stufe].zeichen} ${WUNSCHZIEL_ZEICHEN[e[i]!.stufe].text}` : '–')),

@@ -4,6 +4,7 @@
   und einen Knopf zum Laden. Escape pausiert.
 -->
 <script lang="ts">
+  import EigenMarke from '../../lib/komponenten/EigenMarke.svelte';
   import { untrack } from 'svelte';
   import {
     DISZIPLIN_NAMEN, type Platzierung, SCHIESSFORMAT, SCHIESSSTAND, SCHIESSSTAND_BREITE, SCHIESSSTAND_HOEHE,
@@ -463,7 +464,7 @@
             {#each cutZeilen as zeile, idx (zeile.name + zeile.gestuet)}
               <li class:eigen={zeile.eigen} class:cut-grenze={idx === cutGrenze - 1} class:raus={idx >= cutGrenze}>
                 <span>{idx + 1}.</span>
-                <span>{zeile.name} <small class="leise">({zeile.gestuet})</small></span>
+                <span>{#if zeile.eigen}<EigenMarke />{/if}{zeile.name} <small class="leise">({zeile.gestuet})</small></span>
                 <strong>{ergebnisText('zielschiessen', zeile.punkte)}</strong>
               </li>
             {/each}

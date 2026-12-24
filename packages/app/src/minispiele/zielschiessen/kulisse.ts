@@ -72,14 +72,14 @@ const ZIEL_GESTALT = {
   ranke: {
     benennung: {
       ziel: 'Ranke', ziele: 'Ranken',
-      hinweis: 'Die Ranken versperren den Torbogen: Brenn sie in beliebiger Reihenfolge weg. Je näher der roten Knospe, desto stärker der Treffer.',
+      hinweis: 'Die Ranken versperren den Torbogen: Brenn sie in beliebiger Reihenfolge weg. Je näher der hell umrandeten Knospe, desto stärker der Treffer.',
       bild: 'Burgkeller mit Torbögen, den vorderen versperren Dornenranken, die wie ein Vorhang vom Gewölbe bis fast auf den Boden hängen, an jeder eine rote Knospe auf anderer Höhe; vorn links dein Drache.',
     },
   },
   eichenranke: {
     benennung: {
       ziel: 'Ranke', ziele: 'Ranken',
-      hinweis: 'Die Ranken versperren die Höhlung der alten Eiche: Brenn sie in beliebiger Reihenfolge weg. Je näher der roten Knospe, desto stärker der Treffer.',
+      hinweis: 'Die Ranken versperren die Höhlung der alten Eiche: Brenn sie in beliebiger Reihenfolge weg. Je näher der hell umrandeten Knospe, desto stärker der Treffer.',
       bild: 'Bereifte alte Eiche im Winterwald, vor ihrer großen Stammhöhlung hängen Dornenranken wie ein Vorhang bis fast auf den Boden, an jeder eine rote Knospe auf anderer Höhe; vorn links dein Drache.',
     },
   },

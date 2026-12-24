@@ -5,6 +5,7 @@
   `data-schau-pause` mit `data-countdown`).
 -->
 <script lang="ts">
+  import EigenMarke from '../../lib/komponenten/EigenMarke.svelte';
   import { onMount, untrack } from 'svelte';
   import Piktogramm from '../../lib/komponenten/Piktogramm.svelte';
   import { bewegungReduziert, einstellungen } from '../../lib/einstellungen.svelte.ts';
@@ -469,7 +470,7 @@
         <ol class="ziffern">
           {#each finalRingStand as f, idx (f.name)}
             <li class:eigen={f.eigen}>
-              <span>{idx + 1}. {f.name}</span>
+              <span>{idx + 1}. {#if f.eigen}<EigenMarke />{/if}{f.name}</span>
               <span>{ergebnisText('schau', f.punkte)}</span>
             </li>
           {/each}
@@ -489,7 +490,7 @@
             {#each cutZeilen as z, idx (z.name + z.gestuet)}
               <li class:eigen={z.eigen} class:cut-grenze={idx === finalistenZahl - 1} class:raus={idx >= finalistenZahl}>
                 <span class="cut-platz">{idx + 1}.</span>
-                <span class="cut-name">{z.name} <small class="leise">({z.gestuet})</small></span>
+                <span class="cut-name">{#if z.eigen}<EigenMarke />{/if}{z.name} <small class="leise">({z.gestuet})</small></span>
                 <strong>{ergebnisText('schau', z.punkte)}</strong>
               </li>
             {/each}

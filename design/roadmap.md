@@ -22,7 +22,6 @@ Erledigt: siehe [Roadmap-Archiv, Phase 6](roadmap-archiv.md#phase-6--feinschliff
 - **Neue Funktionen vor 1.0** (Auswahl aus dem Ideen-Pool, Auftraggeber 2026-12-24):
   - [ ] **Weg zur Königlichen Liga über Bindung:** Einladung für einen Drachen mit Seelenband, bestandenen Abenteuern und langer Laufbahn; danach mit mehr Seeds nachmessen ([Ideen-Pool](ideen-pool.md#aus-dem-spiel-review-2026-12-23), [Beobachtung](beobachtungen/spielgefuehl-und-balancing.md))
   - [ ] **Eigene Zuchtziele markieren:** Wunschmerkmale wählen, das Spiel zeigt passende Drachen und Eier ([Ideen-Pool](ideen-pool.md#komfort))
-  - [ ] **Mehr Barrierefreiheit:** Zeichen statt nur Farben für Farbsehschwache. Kein langsameres Tempo in den Minispielen (Auftraggeber 2026-12-24): Das gäbe zu viele Kombinationen; es genügt, einen Angestellten spielen zu lassen ([Ideen-Pool](ideen-pool.md#aus-dem-spiel-review-2026-12-23))
 - Veröffentlichung (je nach Projektziel)
   - Stand 2026-11-15: Vorladen in zwei Stufen mit Ladebildschirm für die statische Auslieferung ([ADR 0020](entscheidungen/0020-vorladen-in-zwei-stufen.md)); Nachtrag: Teile nach Bedarf und als verlustfreies WebP, Stufe 1 lädt nur die Teile des Stands (Start auf langsamer Leitung etwa halb so lang)
 

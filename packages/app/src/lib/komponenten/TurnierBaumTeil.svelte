@@ -4,6 +4,7 @@
   Haken: `data-turnierbaum`, `data-turnier-runde`, `data-turnier-match`, `data-turnier-aktiv`.
 -->
 <script lang="ts">
+  import EigenMarke from './EigenMarke.svelte';
   import {
     TURNIERRUNDE, TURNIERRUNDEN, type TurnierMatch, type TurnierTeilnehmer, type Turnierrunde, gestuetsName,
   } from '@drachen/kern';
@@ -56,7 +57,7 @@
                   <div class="turnier-seite" class:eigen={t.eigen} class:sieger={gewinner} class:verlierer={verlierer}>
                     <span class="turnier-seed ziffern" title="Setzplatz {t.setzplatz}">#{t.setzplatz}</span>
                     <span class="turnier-wer">
-                      <strong>{t.name}</strong>
+                      <strong>{#if t.eigen}<EigenMarke />{/if}{t.name}</strong>
                       <span class="klein leise">{gestuetsName(t)}</span>
                     </span>
                     <span class="turnier-band ziffern">

@@ -8,6 +8,7 @@
   Dossier (ADR 0027, ADR 0030; nur bei Rivalen, denen das Gestüt begegnet ist). Dazu die bisherigen Ehrungen.
 -->
 <script lang="ts">
+  import EigenMarke from '../lib/komponenten/EigenMarke.svelte';
   import { DISZIPLINEN, DISZIPLIN_NAMEN, JAHRESWERTUNG, LIGEN, eigeneZeile, jahreswertung, kalender, rivaleBegegnet, wertungsTitel, zuechter, type Wertungstabelle } from '@drachen/kern';
   import LigaTabelle from '../lib/komponenten/LigaTabelle.svelte';
   import type { InfoSchluessel } from '../lib/katalog.ts';
@@ -119,7 +120,7 @@
             {@const rivale = mitGesicht && rivaleBegegnet(spiel.stand, mitGesicht) ? mitGesicht : null}
             <tr class:eigen={r.eigen}>
               <td class="rang"><span class="medaille {r.punkte > 0 ? (MEDAILLE[r.rang - 1] ?? 'ohne') : 'ohne'}">{r.rang}.</span></td>
-              <th scope="row">{#if rivale}<button type="button" class="gestuet-knopf" data-rivale-link={rivale} onclick={() => oberflaeche.oeffne({ art: 'rivale', rivaleId: rivale })}>{r.gestuet}</button>{:else}{r.gestuet}{/if}{#if r.eigen}<span class="unsichtbar"> (dein Gestüt)</span>{/if}</th>
+              <th scope="row">{#if r.eigen}<EigenMarke text="dein Gestüt" />{/if}{#if rivale}<button type="button" class="gestuet-knopf" data-rivale-link={rivale} onclick={() => oberflaeche.oeffne({ art: 'rivale', rivaleId: rivale })}>{r.gestuet}</button>{:else}{r.gestuet}{/if}</th>
               <td class="ziffern punkte spalte">{r.punkte}</td>
               <td class="balkenzelle" aria-hidden="true"><span class="balken" style:width="{(r.punkte / hoechste) * 100}%"></span></td>
               {#each r.plaetze as n, i (i)}<td class="ziffern platz" class:spalte={i === 0} class:null={n === 0}>{n === 0 ? '–' : n}</td>{/each}

@@ -68,9 +68,9 @@ function lodern(seit: number): number {
 }
 
 const FARBEN = {
-  frisch: { tusche: 'rgba(30, 24, 12, 0.95)', ranke: '#4b5426', hell: '#7d8644', blatt: '#5f6d30', knospe: '#9a2230', dorn: '#2e2212' },
-  kohle: { tusche: 'rgba(14, 9, 6, 0.95)', ranke: '#2b1e15', hell: '#3a2a1f', blatt: '#30231a', knospe: '#2a1712', dorn: '#140d08' },
-  glut: { tusche: 'rgba(120, 30, 6, 0.9)', ranke: '#f08a2c', hell: '#ffc35a', blatt: '#e8662a', knospe: '#ffd27a', dorn: '#b8400e' },
+  frisch: { tusche: 'rgba(30, 24, 12, 0.95)', ranke: '#4b5426', hell: '#7d8644', blatt: '#5f6d30', knospe: '#9a2230', rand: 'rgba(255, 240, 205, 0.95)', dorn: '#2e2212' },
+  kohle: { tusche: 'rgba(14, 9, 6, 0.95)', ranke: '#2b1e15', hell: '#3a2a1f', blatt: '#30231a', knospe: '#2a1712', rand: null, dorn: '#140d08' },
+  glut: { tusche: 'rgba(120, 30, 6, 0.9)', ranke: '#f08a2c', hell: '#ffc35a', blatt: '#e8662a', knospe: '#ffd27a', rand: null, dorn: '#b8400e' },
 } as const;
 type Farben = (typeof FARBEN)[keyof typeof FARBEN];
 
@@ -263,6 +263,12 @@ function knospe(ctx: CanvasRenderingContext2D, l: schiessstand.ZielLage, k: numb
     ctx.closePath();
   };
   tropfen();
+  // heller Rand hinter dem Tropfen: Rot auf Grün allein trennt die Knospe bei Rot-Grün-Schwäche nicht von der Ranke
+  if (c.rand) {
+    ctx.strokeStyle = c.rand;
+    ctx.lineWidth = Math.max(5, k * 0.5);
+    ctx.stroke();
+  }
   ctx.fillStyle = c.knospe;
   ctx.fill();
   ctx.strokeStyle = c.tusche;

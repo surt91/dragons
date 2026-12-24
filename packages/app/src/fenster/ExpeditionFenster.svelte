@@ -59,6 +59,10 @@
   <Fenster titel="Expedition" untertitel={x.name} breite="breit" onschliessen={schliessen}>
     {#snippet portraet()}<Portraet bild="portraets/kundschafterin-merle" name={planung.begleitung} rolle="Begleitung" />{/snippet}
     <p class="beschreibung">{x.beschreibung}<Info von="expedition" /></p>
+    {#if x.wiederholbar}
+      <p class="klein" data-wiederholbar><strong>Wildfang-Reise</strong><Info von="wildfangReise" />{x.versuche > 0 ? ` · ${anzahl(x.versuche, 'Reise', 'Reisen')} bisher` : ''}</p>
+      {#if x.grund && !weg}<p class="hinweis-zeile" data-reise-grund>{x.grund}</p>{/if}
+    {/if}
     {#if weg}
       <p class="unterwegs" data-unterwegs={weg.drachenId}>
         <Piktogramm name="karte" /> {s.drachen[weg.drachenId]?.rufname ?? 'Ein Drache'} ist unterwegs: {weg.name}. {weg.zurueckText}
@@ -152,6 +156,7 @@
     font-family: var(--schrift-titel);
     font-style: italic;
   }
+  .hinweis-zeile,
   .unterwegs {
     font-weight: 600;
     color: var(--glut-tief);

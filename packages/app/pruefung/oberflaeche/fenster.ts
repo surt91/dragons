@@ -226,6 +226,10 @@ export const FENSTER: Eintrag[] = [
   ['59y-steckbrief-unterwegs', '?demo=expedition#/stall?fenster=steckbrief:D1'],
   ['59z-brief-unterwegs', '?demo=expedition#/kontor?fenster=brief:unterwegs'],
   ['59z2-brief-rueckkehr', '?demo=expedition#/kontor?fenster=brief:rueckkehr'],
+  // Wildfang-Reisen (ADR 0051, Vorführstand `wildfang`): Region in der Pause, freie Reise, Buch
+  ['59z4-wildfang-pause', '?demo=wildfang#/kontor?fenster=expedition:glutkluefte'],
+  ['59z5-wildfang-planung-1280', '?demo=wildfang#/kontor?fenster=expedition:steinmoor', [1280, 720]],
+  ['59z6-abenteuerbuch-wildfang', '?demo=wildfang#/kontor?fenster=abenteuerbuch:ruinen'],
   ['59z3-bauplaene-werkbank', '?demo=ausgebaut#/kontor?fenster=bauplaene'],
   // „abenteuer Buch ist abgeschnitten“ (Rückmeldung 2026-11-17): das Buch in allen Prüfformaten, auch mit Expeditionen
   ...(([[1280, 720], [1920, 1080], [2560, 1080]] as [number, number][]).flatMap(([b, h]): Eintrag[] => [

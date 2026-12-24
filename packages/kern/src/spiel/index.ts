@@ -215,6 +215,7 @@ export {
   zuchtbuch, trageInZuchtbuchEin, pruefeEintragung, trageAusZuchtbuch, pruefeAustragung, istEingetragen,
   freieZuchtbuchPlaetze, zuchtbuchGebuehr, generation, anlagen, erfolgsChance, type LinienEintrag, type LinienOrt,
 } from './zuchtbuch.ts';
+export { merkmalsspur, type AllelSpur, type SpurEnde } from './merkmalsspur.ts';
 export {
   behalteJungtier, pruefeBehalten, kinderstubeInfo, kinderstubeEntscheidungBis, ERWACHSEN_AB_WOCHE,
   type KinderstubeInfo, type KinderstubenPlatz,

@@ -157,7 +157,7 @@ export function locusName(locus: LocusId): string {
   }
 }
 
-function allelName(locus: LocusId, allel: string): string {
+export function allelName(locus: LocusId, allel: string): string {
   try {
     return allelDef(locus, allel).name;
   } catch {

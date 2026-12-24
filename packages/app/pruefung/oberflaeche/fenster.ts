@@ -48,6 +48,7 @@ export const FENSTER: Eintrag[] = [
   ['24-geraet', '?demo=zucht#/labor?fenster=geraet:musterlinse'],
   ['25-labortafel', '?demo=zucht#/labor?fenster=geraete'],
   ['26-zuchtbuch', '?demo=zucht#/kontor?fenster=zuchtbuch:D3'],
+  ['26b-zuchtbuch-merkmalsspur', '?demo=zucht#/kontor?fenster=zuchtbuch:D3:PAT', [1600, 900], { zeige: '[data-spuren]' }],
   ['27-zuchtbuch-plaetze', '?demo=zucht#/kontor?fenster=zuchtbuch:eingetragen'],
   ['28-deckkatalog', '?demo=zucht#/stadt?fenster=deckkatalog'],
   ['29-farbschlaege', '?demo=zucht#/stadt?fenster=farbschlag'],

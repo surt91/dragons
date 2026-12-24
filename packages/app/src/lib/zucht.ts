@@ -6,7 +6,7 @@
  * Spielstands dienen hier nur für das, was der Spieler ohnehin sieht (Aussehen, Geschlecht, Wohnort, Stammbaum).
  */
 import {
-  type Artanteile, type Aussehen, type EiAussehen, type EiInfo, type LinienEintrag, type LinienOrt, type PartnerArt, type Spielstand, RUECKDECKUNG,
+  type AllelSpur, type Artanteile, type Aussehen, type Drache, type EiAussehen, type EiInfo, type LinienEintrag, type LinienOrt, type PartnerArt, type Spielstand, RUECKDECKUNG,
   SPIEL_ART, artanteileNachwuchs, aussehenVon, bruthausInfo, deckkatalog, erwarteteInzucht, istZuchtreif, lebensphase, mitPartner, rueckdeckungenImJahr, stallDrachen,
   standardArtVon, zuchtbuch, istUnterwegs,
 } from '@drachen/kern';
@@ -194,6 +194,21 @@ export function inzuchtEinesKindes(stand: Spielstand, mutter: string, vater: str
     return erwarteteInzucht(mitPartner(stand, vater).stammbaum, mutter, vater);
   } catch {
     return 0;
+  }
+}
+
+const URSPRUNG = { start: 'Gründer', markt: 'Zukauf', zucht: 'Ursprung' } as const satisfies Readonly<Record<Drache['herkunft'], string>>;
+
+/** Wie die Spur eines Allels endet, in Worten: Ursprung, Mutation oder die Grenze des Wissens. */
+export function spurEndeText(stand: Spielstand, spur: AllelSpur): string {
+  switch (spur.ende) {
+    case 'ursprung': {
+      const d = stand.drachen[spur.stationen.at(-1)?.id ?? ''];
+      return !d ? 'Ursprung' : d.status === 'fremd' ? 'Deckrüde' : URSPRUNG[d.herkunft];
+    }
+    case 'mutation': return 'hier neu entstanden';
+    case 'unbekannt': return 'davor unbekannt';
+    default: return spur.ende satisfies never;
   }
 }
 

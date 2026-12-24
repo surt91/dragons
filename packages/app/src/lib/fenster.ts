@@ -6,8 +6,8 @@
  * `WEGKLICKBAR` (unten) und in der Registrierung der Komponenten (fenster/fensterarten.ts).
  */
 import {
-  type AnlageId, type AusflugErgebnis, type BriefArt, type Schwierigkeit, type GebaeudeId, type GeraetId, type RivaleId, type SpielArt, type Spielstand, type TagErgebnis,
-  type Taetigkeit, type Uebungsziel, type WahlIndex, type WandstueckId, ausstellbareStuecke, ehrenplatz, istRivaleId, istSpielArt,
+  type AnlageId, type AusflugErgebnis, type BriefArt, type Schwierigkeit, type GebaeudeId, type GeraetId, type LocusId, type RivaleId, type SpielArt, type Spielstand, type TagErgebnis,
+  type Taetigkeit, type Uebungsziel, type WahlIndex, type WandstueckId, ausstellbareStuecke, ehrenplatz, istRivaleId, istSpielArt, LOCI,
 } from '@drachen/kern';
 import { istAnlage, uebungszielAusText } from './trainingsplatz.ts';
 import { type Raster, istRaster, istWandstueck } from './trophaeenzimmer.ts';
@@ -96,8 +96,8 @@ export type FensterAuftrag =
   | { art: 'geraete' }
   | { art: 'codex' }
   | { art: 'atelier' }
-  /** Zuchtbuch (Kontor; früher „Stammbaum“ im Archivregal): die Linie, die zwölf Plätze, ein gewähltes Tier. */
-  | { art: 'zuchtbuch'; drachenId?: string; reiter?: ZuchtbuchReiter }
+  /** Zuchtbuch (Kontor; früher „Stammbaum“ im Archivregal): die Linie, die zwölf Plätze, ein gewähltes Tier, die Spur eines Merkmals. */
+  | { art: 'zuchtbuch'; drachenId?: string; reiter?: ZuchtbuchReiter; merkmal?: LocusId }
   /** Deckkatalog des Verbands (Verbandshaus, Paarungsbuch), optional für ein Weibchen. */
   | { art: 'deckkatalog'; mutter?: string }
   | { art: 'farbschlag'; artId?: SpielArt }
@@ -286,7 +286,9 @@ const KURZTEXT: { readonly [A in FensterArt]: KurztextLeser<A> } = {
   zuchtbuch: (wert, zusatz) => {
     const reiter = zusatz === 'eingetragen' || wert === 'eingetragen' ? 'eingetragen' : zusatz === 'stammbaum' ? 'stammbaum' : undefined;
     const id = wert && wert !== 'eingetragen' ? wert : undefined;
-    return { art: 'zuchtbuch', ...(id ? { drachenId: id } : {}), ...(reiter ? { reiter } : {}) };
+    // `zuchtbuch:D7:HUE` – mit der Spur eines Merkmals
+    const merkmal = LOCI.find((l) => l.id === zusatz)?.id;
+    return { art: 'zuchtbuch', ...(id ? { drachenId: id } : {}), ...(reiter ? { reiter } : {}), ...(merkmal ? { merkmal } : {}) };
   },
   deckkatalog: (wert) => (wert ? { art: 'deckkatalog', mutter: wert } : { art: 'deckkatalog' }),
   farbschlag: (wert) => (istSpielArt(wert) ? { art: 'farbschlag', artId: wert } : { art: 'farbschlag' }),

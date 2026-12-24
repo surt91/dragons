@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   type Artanteile, type Halt, type LinienEintrag, ZUCHTBUCH, bruthausInfo, deckkatalog, eigeneDrachen, eiInfo, festtagInWoche,
-  freieBoxen, freieZuchtbuchPlaetze, genotyp, haltInfo, kinderstubeInfo, lebensphase, neuesSpiel, pruefeVerpaarung, schlupfbriefInfo, stallDrachen, standardArtVon,
+  freieBoxen, freieZuchtbuchPlaetze, genotyp, haltInfo, kinderstubeInfo, lebensphase, merkmalsspur, neuesSpiel, pruefeVerpaarung, schlupfbriefInfo, stallDrachen, standardArtVon,
   veranstaltung, verpaarungsvorschau, zuchtbuch,
 } from '@drachen/kern';
 import { DEMOS, istDemo } from '../src/lib/demo.ts';
@@ -9,7 +9,7 @@ import { fensterAusText } from '../src/lib/fenster.ts';
 import { haltZiel } from '../src/lib/halte.ts';
 import { ladeIndex, ladeVorbereitetenStand, leseIndex } from '../src/lib/spielstaende.ts';
 import {
-  beziehung, ersatzVorschlag, gelegeVon, inzuchtStufe, nachGeneration, ortText, partnerListe, schaleText,
+  beziehung, ersatzVorschlag, gelegeVon, inzuchtStufe, nachGeneration, ortText, partnerListe, schaleText, spurEndeText,
 } from '../src/lib/zucht.ts';
 import { szeneFuer } from '../src/raeume/index.ts';
 
@@ -52,6 +52,34 @@ describe('Vorführstände der Zucht', () => {
     expect(t[0]!.entscheidungFaellig).toBe(true);
     const h = haltInfo(erwachsen).halte.find((x) => x.art === 'kinderstube');
     if (h) expect(haltZiel(erwachsen, h).fenster).toEqual({ art: 'kinderstube', drachenId: t[0]!.drachenId });
+  });
+});
+
+describe('Merkmalsspur', () => {
+  it('im Vorführstand: jede Station ist Elternteil der vorigen, jede Spur hat ein Ende in Worten', () => {
+    const enden = new Set<string>();
+    let schritte = 0;
+    for (const e of zuchtbuch(zucht)) {
+      for (const [locus, g] of Object.entries(e.gene)) {
+        const spuren = merkmalsspur(zucht, e.id, locus);
+        if (g.sicherheit < 1) {
+          expect(spuren).toBeNull();
+          continue;
+        }
+        expect(spuren!.map((x) => x.allel).sort()).toEqual([...g.allele].sort());
+        for (const x of spuren!) {
+          expect(x.stationen[0]!.id).toBe(e.id);
+          x.stationen.slice(1).forEach((st, i) => {
+            const kind = zucht.drachen[x.stationen[i]!.id]!;
+            expect([kind.mutter, kind.vater]).toContain(st.id);
+            schritte++;
+          });
+          enden.add(spurEndeText(zucht, x));
+        }
+      }
+    }
+    expect(schritte).toBeGreaterThan(0);
+    expect(enden).toContain('Gründer');
   });
 });
 
@@ -220,6 +248,7 @@ describe('Fenster-Kurztexte der Zucht', () => {
     expect(fensterAusText('zuchtbuch:D7', stand0)).toEqual({ art: 'zuchtbuch', drachenId: 'D7' });
     expect(fensterAusText('zuchtbuch:eingetragen', stand0)).toEqual({ art: 'zuchtbuch', reiter: 'eingetragen' });
     expect(fensterAusText('zuchtbuch:D7:eingetragen', stand0)).toEqual({ art: 'zuchtbuch', drachenId: 'D7', reiter: 'eingetragen' });
+    expect(fensterAusText('zuchtbuch:D7:HUE', stand0)).toEqual({ art: 'zuchtbuch', drachenId: 'D7', merkmal: 'HUE' });
     expect(fensterAusText('stammbaum:D3', stand0)).toEqual({ art: 'zuchtbuch', drachenId: 'D3' });
     expect(fensterAusText('deckkatalog:D1', stand0)).toEqual({ art: 'deckkatalog', mutter: 'D1' });
     expect(fensterAusText('farbschlag:wyvern', stand0)).toEqual({ art: 'farbschlag', artId: 'wyvern' });

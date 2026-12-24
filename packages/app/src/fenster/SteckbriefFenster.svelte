@@ -375,7 +375,7 @@
               <tbody>
                 {#each genotypen as [locus, g] (locus)}
                   {@const zusatz = genZusatz(locus, g)}
-                  <tr><th scope="row">{locusName(locus)}</th><td>{genotypText(locus, g)}{#if zusatz}<br /><span class="klein" data-gen-zusatz>{zusatz.text}{#if zusatz.info}<Info von={zusatz.info} />{/if}</span>{/if}</td><td title={g.grund}>{quelleText(g.quelle)}</td><td>{g.sicherheit >= 1 ? 'sicher' : formatAnteil(g.sicherheit)}</td></tr>
+                  <tr><th scope="row">{#if g.sicherheit >= 1 && info.ort !== null}<button type="button" class="sb-spur" title="Spur im Stammbaum" data-merkmalsspur={locus} onclick={() => oberflaeche.oeffne({ art: 'zuchtbuch', drachenId, merkmal: locus })}>{locusName(locus)}</button>{:else}{locusName(locus)}{/if}</th><td>{genotypText(locus, g)}{#if zusatz}<br /><span class="klein" data-gen-zusatz>{zusatz.text}{#if zusatz.info}<Info von={zusatz.info} />{/if}</span>{/if}</td><td title={g.grund}>{quelleText(g.quelle)}</td><td>{g.sicherheit >= 1 ? 'sicher' : formatAnteil(g.sicherheit)}</td></tr>
                 {/each}
               </tbody>
             </table>
@@ -547,6 +547,16 @@
     border-radius: var(--rund-klein);
     padding: 0.15rem 0.45rem;
     cursor: var(--zeiger-hand);
+  }
+  .sb-spur {
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    text-align: left;
+    color: var(--glut-tief);
+    text-decoration: underline;
+    cursor: var(--zeiger-benutzen);
   }
   .link-knopf {
     background: none;

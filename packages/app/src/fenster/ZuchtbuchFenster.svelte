@@ -8,7 +8,7 @@
 -->
 <script lang="ts">
   import {
-    HALTER, type LinienEintrag, type LocusId, RUECKDECKUNG, ZUCHTBUCH, freieZuchtbuchPlaetze, pruefeAustragung, sichtbareInfo,
+    HALTER, type LinienEintrag, type LocusId, RUECKDECKUNG, ZUCHTBUCH, freieZuchtbuchPlaetze, merkmalsspur, pruefeAustragung, sichtbareInfo,
     trageAusZuchtbuch, zuchtbuch, zuchtnotizbuch,
   } from '@drachen/kern';
   import Fenster from './Fenster.svelte';
@@ -25,20 +25,22 @@
   import type { ZuchtbuchReiter } from '../lib/fenster.ts';
   import { drachenAussehen } from '../raeume/hilfen.ts';
   import {
-    beziehung, generationText, inzuchtEinesKindes, inzuchtStufe, kinderVon, nachGeneration, ortText, rueckdeckungenUebrig,
+    beziehung, generationText, inzuchtEinesKindes, inzuchtStufe, kinderVon, nachGeneration, ortText, rueckdeckungenUebrig, spurEndeText,
   } from '../lib/zucht.ts';
   import {
-    alterText, attributName, datumText, formatAnteil, geschlechtText, geschlechtZeichen, krankheitName, traegerText,
+    allelName, alterText, attributName, datumText, formatAnteil, geschlechtText, geschlechtZeichen, krankheitName, locusName, traegerText,
     zertifikatText,
   } from '../lib/texte.ts';
 
   interface Props {
     drachenId?: string;
     reiter?: ZuchtbuchReiter;
+    /** Spur dieses Merkmals beim gewählten Tier zeigen. */
+    merkmal?: LocusId;
     schliessen: () => void;
   }
 
-  let { drachenId, reiter: startReiter, schliessen }: Props = $props();
+  let { drachenId, reiter: startReiter, merkmal: startMerkmal, schliessen }: Props = $props();
   const s = $derived(spiel.stand);
   const linie = $derived(zuchtbuch(s));
   const nach = $derived(new Map(linie.map((e) => [e.id, e])));
@@ -56,6 +58,24 @@
   const info = $derived(wahl && s.drachen[wahl] ? sichtbareInfo(s, wahl, notizbuch) : undefined);
   const kinder = $derived(sel ? kinderVon(linie, sel.id) : []);
   const gene = $derived(info ? (Object.entries(info.genotyp) as [LocusId, (typeof info.genotyp)[string]][]) : []);
+  /** Merkmale mit sicher bekanntem Genotyp: nur ihnen lässt sich nachgehen. Die Wahl bleibt beim Wechsel des Tiers. */
+  const spurMerkmale = $derived(gene.filter(([, g]) => g.sicherheit === 1).map(([l]) => l));
+  const anfangsMerkmal = (): LocusId => startMerkmal ?? '';
+  let merkmal = $state<LocusId>(anfangsMerkmal());
+  const spurMerkmal = $derived(spurMerkmale.includes(merkmal) ? merkmal : '');
+  const spuren = $derived(wahl && spurMerkmal ? merkmalsspur(s, wahl, spurMerkmal, notizbuch) ?? [] : []);
+  /** Tiere auf der Spur mit den Allelen, die über sie kamen. */
+  const aufSpur = $derived.by(() => {
+    const m = new Map<string, string>();
+    for (const x of spuren) {
+      const name = allelName(spurMerkmal, x.allel);
+      for (const { id } of x.stationen) {
+        const bisher = m.get(id);
+        if (bisher !== name) m.set(id, bisher ? `${bisher} / ${name}` : name);
+      }
+    }
+    return m;
+  });
   const halterProfil = $derived(sel?.halter ? HALTER.find((h) => h.id === sel.halter!.id) : undefined);
   const lebende = $derived(linie.filter((e) => e.lebt));
   const mittlereInzucht = $derived(lebende.length ? lebende.reduce((a, e) => a + e.inzucht, 0) / lebende.length : 0);
@@ -103,11 +123,16 @@
         {#if e.eingetragen}<span class="abzeichen moos"><Piktogramm name="buch" groesse="0.9em" /> Zuchtbuch</span>{/if}
         {#if e.rueckdecker}<span class="abzeichen">Rückdecker</span>{/if}
         {#if iz.stufe !== 'keine'}<span class="abzeichen inzucht {iz.stufe}">Inzucht {formatAnteil(e.inzucht)}</span>{/if}
+        {#if aufSpur.has(e.id)}<span class="abzeichen spur" data-spur={e.id}><Piktogramm name="gene" groesse="0.9em" /> {aufSpur.get(e.id)}</span>{/if}
         {#if v.wort}<span class="abzeichen glut">{v.wort}</span>{/if}
         {#if v.kind !== null}<span class="abzeichen kind" aria-label="Inzucht eines gemeinsamen Kindes: {formatAnteil(v.kind)}">Kind: {formatAnteil(v.kind)}</span>{/if}
       </span>
     </span>
   </button>
+{/snippet}
+
+{#snippet spurZeile(id: string | undefined)}
+  {#if id && aufSpur.has(id)}<span class="spur-allel"><Piktogramm name="gene" groesse="0.9em" /> {aufSpur.get(id)}</span>{/if}
 {/snippet}
 
 <Fenster art="buch" breite="voll" titel="Zuchtbuch" untertitel="Gestüt {s.gestuet.name} · {linie.length} Tiere" onschliessen={schliessen}>
@@ -188,18 +213,37 @@
 
         <h3>Abstammung</h3>
         <div class="stammbaum">
-          <div class="knoten selbst">{sel.rufname}</div>
+          <div class="knoten selbst">{sel.rufname}{@render spurZeile(sel.id)}</div>
           {#each [info.eltern.mutter, info.eltern.vater] as e, i (i)}
-            <button type="button" class="knoten elter" style:grid-row="{i * 2 + 1} / span 2" disabled={!e} onclick={() => e && waehle(e.id)}>
-              <span class="rolle">{i === 0 ? 'Mutter' : 'Vater'}</span>{e?.name ?? 'unbekannt'}
+            <button type="button" class="knoten elter" class:auf-spur={e && aufSpur.has(e.id)} style:grid-row="{i * 2 + 1} / span 2" disabled={!e} onclick={() => e && waehle(e.id)}>
+              <span class="rolle">{i === 0 ? 'Mutter' : 'Vater'}</span>{e?.name ?? 'unbekannt'}{@render spurZeile(e?.id)}
             </button>
           {/each}
           {#each info.grosseltern as g, i (i)}
-            <button type="button" class="knoten grosselter" style:grid-row={i + 1} disabled={!g} onclick={() => g && waehle(g.id)}>
-              <span class="rolle">{ROLLE_GROSS[i]}</span>{g?.name ?? 'unbekannt'}
+            <button type="button" class="knoten grosselter" class:auf-spur={g && aufSpur.has(g.id)} style:grid-row={i + 1} disabled={!g} onclick={() => g && waehle(g.id)}>
+              <span class="rolle">{ROLLE_GROSS[i]}</span>{g?.name ?? 'unbekannt'}{@render spurZeile(g?.id)}
             </button>
           {/each}
         </div>
+        {#if spurMerkmale.length > 0}
+          <div class="spur-wahl klein">
+            <label><span>Spur eines Merkmals</span>
+              <select value={spurMerkmal} onchange={(e) => (merkmal = e.currentTarget.value)} data-spur-wahl>
+                <option value="">keine</option>
+                {#each spurMerkmale as l (l)}<option value={l}>{locusName(l)}</option>{/each}
+              </select>
+            </label><Info von="merkmalsspur" />
+          </div>
+          {#if spuren.length > 0}
+            <ul class="spuren klein" data-spuren={spurMerkmal}>
+              {#each spuren as x, i (i)}
+                <li data-spur-ende={x.ende}><strong>{allelName(spurMerkmal, x.allel)}:</strong>
+                  {#each x.stationen as st, j (j)}{j > 0 ? ' ← ' : ' '}{#if j === 0}{sel.rufname}{:else}<button type="button" class="verweis" onclick={() => waehle(st.id)}>{s.drachen[st.id]?.rufname ?? st.name}</button>{/if}{/each}
+                  <span class="leise">· {spurEndeText(s, x)}</span></li>
+              {/each}
+            </ul>
+          {/if}
+        {/if}
         <p class="klein">Inzucht{#if reiter !== 'stammbaum'}<Info von="inzucht" />{/if}: <strong>{formatAnteil(sel.inzucht)}, {iz.text}</strong></p>
         {#if kinder.length > 0}
           <p class="klein"><strong>Kinder, {kinder.length}:</strong>
@@ -443,6 +487,34 @@
   }
   .grosselter {
     grid-column: 3;
+  }
+  .knoten.auf-spur {
+    border-color: var(--glut);
+    box-shadow: inset 0 0 0 1px var(--glut);
+  }
+  .spur-allel {
+    font-weight: 400;
+    font-size: 0.85rem;
+  }
+  .abzeichen.spur {
+    background: var(--glut-hauch);
+  }
+  .spur-wahl {
+    display: flex;
+    align-items: center;
+    margin-top: var(--a3);
+  }
+  .spur-wahl label {
+    display: flex;
+    gap: var(--a2);
+    align-items: center;
+  }
+  .spuren {
+    list-style: none;
+    margin: var(--a2) 0;
+    padding: 0;
+    display: grid;
+    gap: var(--a1);
   }
   .rolle {
     font-weight: 400;

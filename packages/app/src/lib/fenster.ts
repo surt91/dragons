@@ -29,7 +29,7 @@ export type HaendlerReiter = (typeof HAENDLER_REITER)[number];
 const istHaendlerReiter = (x: string): x is HaendlerReiter => (HAENDLER_REITER as readonly string[]).includes(x);
 
 /** Bücher im Regal des Kontors (die Rivalen stehen seit ADR 0030 im Aktenschrank). */
-const NOTIZBUCH_REITER = ['notizbuch', 'ahnen'] as const;
+const NOTIZBUCH_REITER = ['notizbuch', 'ziele', 'ahnen'] as const;
 export type NotizbuchReiter = (typeof NOTIZBUCH_REITER)[number];
 const istNotizbuchReiter = (x: string): x is NotizbuchReiter => (NOTIZBUCH_REITER as readonly string[]).includes(x);
 

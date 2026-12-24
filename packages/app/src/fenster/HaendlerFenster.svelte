@@ -6,11 +6,13 @@
   import {
     MARKT, angebotsInfo, belegteBoxen, kapazitaet, kaufeDrache, pruefeKauf, pruefeVerkauf, stallDrachen,
     standardArtVon, verkaufeDrache, verkaufspreis, verkaufsRuf,
+    wunschzielStand,
   } from '@drachen/kern';
   import { untrack } from 'svelte';
   import Fenster from './Fenster.svelte';
   import { HAENDLER_REITER, type HaendlerReiter } from '../lib/fenster.ts';
   import Portraet from './Portraet.svelte';
+  import Wunschzielmarke from '../lib/komponenten/Wunschzielmarke.svelte';
   import ArtAngabe from '../lib/komponenten/ArtAngabe.svelte';
   import DrachenBild from '../lib/komponenten/DrachenBild.svelte';
   import Aktionsknopf from '../lib/komponenten/Aktionsknopf.svelte';
@@ -50,6 +52,7 @@
           <span>
             <ArtAngabe artanteile={a.artanteile} fett /> · {geschlechtZeichen(a.geschlecht)} {geschlechtText(a.geschlecht)} · {phaseName(a.lebensphase)}, {alterText(a.alterWochen)}<br />
             <span class="klein">{a.quelle === 'wildfang' ? 'Wildfang' : 'vom Züchter'}{a.zertifikate.length ? ` · ${a.zertifikate.map(zertifikatText).join(', ')}` : ' · keine Zertifikate'}</span>
+            <Wunschzielmarke stand={wunschzielStand(s, a.aussehen)} />
           </span>
           <span class="preis"><strong>{formatGold(a.preis)}</strong>
             <Aktionsknopf art="klein" grund={pruefeKauf(s, a.id)} onclick={() => spiel.tue((st) => kaufeDrache(st, a.id), `Der Drache gehört jetzt zu deinem Gestüt (${formatGold(a.preis)}).`)}><Piktogramm name="waage" /> Kaufen</Aktionsknopf>

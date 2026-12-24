@@ -15,6 +15,7 @@
     BESCHAEFTIGUNGEN, ERBKRANKHEITEN, FUTTER, LEISTUNGSATTRIBUTE, type BeinameId, type HortQuelle, type LocusId, pruefeBeinameWahl, pruefeRuhestand,
     pruefeVermittlung, pruefeVerkauf, schickeInRuhestand, schonungsGrund, unterwegs, sichtbareInfo, technikInfo, veranstaltung, verkaufeDrache, verkaufspreis, verkaufsRuf, vermittleDrache, vermittlungspreis,
     waehleBeiname, zuchtnotizbuch,
+    wunschzielStand,
   } from '@drachen/kern';
   import Fenster from './Fenster.svelte';
   import WertZeile from '../lib/komponenten/WertZeile.svelte';
@@ -25,6 +26,7 @@
   import Info from '../lib/komponenten/Info.svelte';
   import { gibtBild } from '../raeume/bilder.ts';
   import { bildUrl } from '../raeume/bildquellen.ts';
+  import Wunschzielmarke from '../lib/komponenten/Wunschzielmarke.svelte';
   import ArtAngabe from '../lib/komponenten/ArtAngabe.svelte';
   import { spiel } from '../lib/spiel.svelte.ts';
   import { oberflaeche } from '../lib/oberflaeche.svelte.ts';
@@ -152,6 +154,7 @@
 
     {#if reiter === 'steckbrief'}
       <p class="klein art"><ArtAngabe artanteile={info.artanteile} artInfo /></p>
+      <Wunschzielmarke stand={wunschzielStand(s, info.aussehen)} info />
       {#if info.beiname}
         <p class="klein sb-beiname" data-beiname>
           Beiname<Info von="beiname" />:

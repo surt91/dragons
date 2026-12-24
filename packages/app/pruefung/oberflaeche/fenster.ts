@@ -72,6 +72,7 @@ export const FENSTER: Eintrag[] = [
   ['45-pokalschrank', '?demo=ausgebaut&trophaeen=viele#/trophaeenzimmer?fenster=einraeumen:pokalschrank'],
   ['46-truhe', '?demo=ausgebaut#/kontor?fenster=finanzen'],
   ['47-notizbuch', '?demo=zucht#/kontor?fenster=notizbuch'],
+  ['47b-eigene-zuchtziele', '?demo=zucht#/kontor?fenster=notizbuch:ziele', [1600, 900], { waehle: ['[data-wunschziel="farbe"]', 'Gold- oder Bernsteinton'] }],
   ['48-ahnengalerie', '?demo=zucht#/kontor?fenster=notizbuch:ahnen'],
   ['49-sonnenwiese', '?demo=ausgebaut#/hof?fenster=sonnenwiese'],
   ['50-menue', '?demo=ausgebaut#/hof?fenster=menue'],

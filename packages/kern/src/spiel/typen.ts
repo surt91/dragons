@@ -851,15 +851,17 @@ export interface Brief {
 
 // ---------------------------------------------------------------- Lieferaufträge & Deckanfragen (ADR 0035)
 
-/** Einzelner Merkmalswunsch eines Lieferauftrags (rein über sichtbares Aussehen oder Geschlecht). */
-export type AuftragWunsch =
+/** Wunsch an das sichtbare Aussehen (Lieferaufträge und eigene Zuchtziele). */
+export type AussehensWunsch =
   | { readonly art: 'farbe'; readonly wert: Farbfamilie }
   | { readonly art: 'muster'; readonly wert: MusterWunsch }
   | { readonly art: 'horn'; readonly wert: HornTyp }
   | { readonly art: 'ruecken'; readonly wert: RueckenTyp }
   | { readonly art: 'schwanz'; readonly wert: SchwanzSpitze }
-  | { readonly art: 'schillern' }
-  | { readonly art: 'geschlecht'; readonly wert: Geschlecht };
+  | { readonly art: 'schillern' };
+
+/** Einzelner Merkmalswunsch eines Lieferauftrags (rein über sichtbares Aussehen oder Geschlecht). */
+export type AuftragWunsch = AussehensWunsch | { readonly art: 'geschlecht'; readonly wert: Geschlecht };
 
 /** Besondere Dreingabe eines Lieferauftrags neben Gold und Ruf. */
 export type AuftragDreingabe =
@@ -1027,6 +1029,8 @@ export interface Spielstand {
    * Deckanfragen und keine freien Deckrechte (`KEINE_AUFTRAEGE`).
    */
   readonly auftraege: AuftragsStand;
+  /** Eigene Zuchtziele (ADR 0048), je Merkmal höchstens eines, in fester Reihenfolge; fehlt = keine. */
+  readonly wunschziele?: readonly AussehensWunsch[];
   /** Atelier der Malerin (ADR 0010, Entscheidung 2026-11-29): gemerkte Raum-Umdekorationen für kostenlose Ausbau-Anpassung. */
   readonly atelier: AtelierStand;
   /** Briefe, neueste zuletzt. */

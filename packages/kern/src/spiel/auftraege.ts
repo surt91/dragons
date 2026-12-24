@@ -40,7 +40,7 @@ import { briefschluss, schreibeBrief } from './post.ts';
 import { preisNachGrad, stellwerte } from './stellwerte.ts';
 import { zuchtRuf } from './wettbewerb-ruf.ts';
 import {
-  type AuftragDreingabe, type AuftragLohn, type AuftragsStand, type AuftragWunsch, type Deckanfrage,
+  type AuftragDreingabe, type AuftragLohn, type AuftragsStand, type AuftragWunsch, type AussehensWunsch, type Deckanfrage,
   type Drache, type Ei, type Ereignis, type Lieferauftrag,
   type Spielstand, Spielfehler,
 } from './typen.ts';
@@ -102,7 +102,11 @@ export function trifftFarbfamilie(aussehen: Aussehen, familie: Farbfamilie): boo
 
 /** Prüft, ob ein Drache einen einzelnen Merkmalswunsch erfüllt (nur sichtbares Aussehen / Geschlecht). */
 export function erfuelltWunsch(d: Drache, woche: number, wunsch: AuftragWunsch): boolean {
-  const a = aussehenVon(d, woche);
+  return wunsch.art === 'geschlecht' ? d.geschlecht === wunsch.wert : trifftAussehen(aussehenVon(d, woche), wunsch);
+}
+
+/** Prüft einen Wunsch an ein sichtbares Aussehen. */
+export function trifftAussehen(a: Aussehen, wunsch: AussehensWunsch): boolean {
   switch (wunsch.art) {
     case 'farbe': return trifftFarbfamilie(a, wunsch.wert);
     case 'muster':
@@ -113,7 +117,6 @@ export function erfuelltWunsch(d: Drache, woche: number, wunsch: AuftragWunsch):
     case 'ruecken': return a.rueckenTyp === wunsch.wert;
     case 'schwanz': return a.schwanzSpitze === wunsch.wert;
     case 'schillern': return a.schillern >= 0.2;
-    case 'geschlecht': return d.geschlecht === wunsch.wert;
     default: return wunsch satisfies never;
   }
 }

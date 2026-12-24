@@ -8,10 +8,12 @@
   import {
     ARTEN, type ArtId, JAHRESZEIT_NAMEN, RUECKDECKUNG, type SpielArt, type Verpaarungsvorschau, deckkatalog, deckrechteVon, istSpielArt, istZuchtreif, kalender,
     lebensphase, pruefeVerpaarung, sichtbareInfo, stallDrachen, standardArtVon, vergleicheAussehen, verpaarungsvorschau, zuchtbuch,
+    wunschzielStand,
   } from '@drachen/kern';
   import Fenster from './Fenster.svelte';
   import PaarVorschau from './PaarVorschau.svelte';
   import Aktionsknopf from '../lib/komponenten/Aktionsknopf.svelte';
+  import Wunschzielmarke from '../lib/komponenten/Wunschzielmarke.svelte';
   import ArtAngabe from '../lib/komponenten/ArtAngabe.svelte';
   import DrachenBild from '../lib/komponenten/DrachenBild.svelte';
   import DrachenKopf from '../lib/komponenten/DrachenKopf.svelte';
@@ -121,7 +123,8 @@
             <button type="button" class="ruede klein-karte" class:gewaehlt={ruede === r.id} aria-pressed={ruede === r.id} onclick={() => (ruede = ruede === r.id ? undefined : r.id)}>
               <DrachenKopf aussehen={r.aussehen} groesse={56} />
               <span><strong>{r.rufname}</strong><br /><span class="klein">bei {r.halter?.name ?? 'einem Halter'}, {alterText(r.alterWochen)}</span>
-                {#if standard(r.aussehen, artVon(r.id))}<br /><span class="klein leise">{standard(r.aussehen, artVon(r.id))}</span>{/if}</span>
+                {#if standard(r.aussehen, artVon(r.id))}<br /><span class="klein leise">{standard(r.aussehen, artVon(r.id))}</span>{/if}
+                <br /><Wunschzielmarke stand={wunschzielStand(s, r.aussehen)} kurz /></span>
             </button>
           {/each}
         </div>
@@ -141,6 +144,7 @@
               <strong>{d.name}</strong>
               <span class="klein"><ArtAngabe artanteile={d.artanteile} /> · {alterText(d.alterWochen)}</span>
               {#if standard(d.aussehen, d.artId)}<span class="klein leise">{standard(d.aussehen, d.artId)}{#if i === 0}<Info von="standardtreue" />{/if}</span>{/if}
+              <Wunschzielmarke stand={wunschzielStand(s, d.aussehen)} />
               <ul class="liste-schlicht klein zert">
                 {#each d.zertifikate as z, j (j)}<li><Piktogramm name="haken" /> {zertifikatText(z)}{#if i === 0 && j === 0}<Info von="zertifikat" />{/if}</li>{/each}
                 {#if d.zertifikate.length === 0}<li class="leise">ohne Zertifikat</li>{/if}

@@ -10,7 +10,9 @@
   import {
     BRUT, ERBKRANKHEITEN, type EiInfo, GERAET_LOCI, GERAETE, type GeraetId, LEISTUNGSATTRIBUTE, bruteAus, eiInfo,
     eiPreis, gibEiAb, halterFuerEi, type LocusId, pruefeAusbrueten, pruefeEiAbgabe,
+    WUNSCHZIEL_ART_NAME, wunschText, wunschziele, wunschzielStandEi,
   } from '@drachen/kern';
+  import { WUNSCHZIEL_ZEICHEN } from '../lib/wunschziele.ts';
   import { untrack } from 'svelte';
   import Fenster from './Fenster.svelte';
   import EiBild from '../lib/komponenten/EiBild.svelte';
@@ -147,6 +149,17 @@
             const k = e.zuchtziele[i]?.kopien;
             return k === null || k === undefined ? '?' : KOPIEN[Math.max(0, Math.min(2, k))]!;
           }),
+        })),
+      });
+    }
+    const eigene = spalten.map((x) => (x.da ? wunschzielStandEi(s, x.id) : null));
+    const wuensche = wunschziele(s);
+    if (wuensche.length > 0) {
+      liste.push({
+        titel: 'Eigene Zuchtziele', info: 'wunschziel', zeichen: 'stern', fehlt: null, filtern: true,
+        zeilen: wuensche.map((z, i) => ({
+          name: WUNSCHZIEL_ART_NAME[z.art], zusatz: wunschText(z),
+          werte: eigene.map((e) => (e ? `${WUNSCHZIEL_ZEICHEN[e[i]!.stufe].zeichen} ${WUNSCHZIEL_ZEICHEN[e[i]!.stufe].text}` : '–')),
         })),
       });
     }

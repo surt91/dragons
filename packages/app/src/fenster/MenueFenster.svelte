@@ -66,6 +66,7 @@
       { name: 'Jahreswertung', fenster: { art: 'jahreswertung' } },
       { name: 'Truhe', fenster: { art: 'finanzen' } },
       { name: 'Zuchtnotizbuch', fenster: { art: 'notizbuch' } },
+      { name: 'Eigene Zuchtziele', fenster: { art: 'notizbuch', reiter: 'ziele' } },
       { name: 'Ahnengalerie', fenster: { art: 'notizbuch', reiter: 'ahnen' } },
       { name: 'Aktenschrank', fenster: { art: 'aktenschrank' } },
       { name: 'Pinnwand', fenster: { art: 'pinnwand' } },

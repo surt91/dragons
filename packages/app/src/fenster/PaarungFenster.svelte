@@ -8,6 +8,7 @@
   import {
     type PartnerArt, type Verpaarungsvorschau, belegteBoxen, istZuchtreif, kapazitaet, lebensphase, istUnterwegs, pruefeVerpaarung, stallDrachen,
     verpaarungsvorschau,
+    wunschzielStand,
   } from '@drachen/kern';
   import Fenster from './Fenster.svelte';
   import PaarVorschau from './PaarVorschau.svelte';
@@ -21,6 +22,7 @@
   import type { InfoSchluessel } from '../lib/katalog.ts';
   import { spiel } from '../lib/spiel.svelte.ts';
   import { oberflaeche } from '../lib/oberflaeche.svelte.ts';
+  import Wunschzielmarke from '../lib/komponenten/Wunschzielmarke.svelte';
   import { drachenAussehen, kurzname } from '../raeume/hilfen.ts';
   import { PARTNER_GRUPPE, nachwuchsAnteile, partnerListe } from '../lib/zucht.ts';
   import { anzahl, phaseName } from '../lib/texte.ts';
@@ -83,6 +85,7 @@
             </select>
           </label>
           <div class="bildplatz">{#if mutterId}<DrachenBild aussehen={drachenAussehen(s, mutterId)} alt="Mutter" breite={240} hoehe={90} grund="keiner" />{/if}</div>
+          {#if mutterId}<Wunschzielmarke stand={wunschzielStand(s, drachenAussehen(s, mutterId))} info />{/if}
         </div>
         {#if vorschau}
           <p class="klein"><Piktogramm name="ei" /> Frei: {anzahl(vorschau.freieNester, 'Nest', 'Nester')}, {anzahl(boxenFrei, 'Box', 'Boxen')} · danach Legepause<Info von="legepause" /></p>
@@ -102,6 +105,7 @@
             </select>
           </label>
           <div class="bildplatz">{#if vater}<DrachenBild aussehen={vater.aussehen} alt="Vater: {vater.name}" breite={240} hoehe={90} grund="keiner" />{/if}</div>
+          {#if vater}<Wunschzielmarke stand={wunschzielStand(s, vater.aussehen)} />{/if}
         </div>
         {#if vorschau && mutterId && vaterId}<PaarVorschau {vorschau} nachwuchs={nachwuchsAnteile(s, mutterId, vaterId)} mutter={s.drachen[mutterId]?.artanteile ?? null} />{/if}
         <h3><Piktogramm name="kolben" /> Prognose</h3>

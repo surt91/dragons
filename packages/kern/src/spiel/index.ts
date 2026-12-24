@@ -119,6 +119,11 @@ export {
   type Farbfamilie, type MusterWunsch, type AuftraggeberDef, type DeckAnfragerDef,
 } from './daten/auftraege.ts';
 export { hortInfo, hortName, type HortEintrag, type HortGroesse, type HortInfo } from './hort.ts';
+export {
+  WUNSCHZIEL_AUSWAHL, loescheWunschziel, pruefeWunschziel, setzeWunschziel, wunschzielStand, wunschzielStandEi, wunschziele,
+  type WunschzielArt, type WunschzielStand, type WunschzielStufe,
+} from './wunschziele.ts';
+export { WUNSCHZIEL_ARTEN, WUNSCHZIEL_ART_NAME } from './daten/wunschziele.ts';
 export { BINDUNGSMOMENTE, BINDUNGSMOMENT_MOEGLICHKEIT, BINDUNGSMOMENT_ABSENDER, type MomentWesen } from './daten/bindungsmomente.ts';
 export { HALTE, HALT_TEXTE } from './daten/halte.ts';
 export {

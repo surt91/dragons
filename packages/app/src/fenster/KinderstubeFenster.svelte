@@ -10,7 +10,9 @@
   import {
     ARTEN, VERMITTLUNG, zuchtRuf, zuchtRufText, behalteJungtier, freieBoxen, kalender, kinderstubeInfo, pruefeBehalten, pruefeVerkauf, sichtbareInfo,
     standardvergleich, vermittleDrache, verkaufeDrache, verkaufsRuf,
+    wunschzielStand,
   } from '@drachen/kern';
+  import Wunschzielmarke from '../lib/komponenten/Wunschzielmarke.svelte';
   import ArtAngabe from '../lib/komponenten/ArtAngabe.svelte';
   import Fenster from './Fenster.svelte';
   import Aktionsknopf from '../lib/komponenten/Aktionsknopf.svelte';
@@ -86,6 +88,7 @@
           <div>
             <h3 class="name">{kurzname(d)}</h3>
             <p class="klein"><ArtAngabe artanteile={sicht.artanteile} /> · {geschlechtZeichen(sicht.geschlecht)} {geschlechtText(sicht.geschlecht)} · {phaseName(tier.lebensphase)}, {tier.alterWochen} Wochen</p>
+            <Wunschzielmarke stand={wunschzielStand(s, drachenAussehen(s, d.id))} info />
             {#if tier.entscheidungFaellig}
               <p class="frist"><Piktogramm name="uhr" /> <strong>Erwachsen: Entscheide bis Woche {kalender(tier.entscheidungBis - 1).wocheImJahr}.</strong><Info von="kinderstube" /></p>
               <p class="klein">Sonst zieht {kurzname(d)} {tier.boxFrei ? 'in den Stall' : 'ohne freie Box in die Notunterbringung'}.</p>

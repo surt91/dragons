@@ -6,8 +6,10 @@
 <script lang="ts">
   import {
     ERBKRANKHEITEN, LEISTUNGSATTRIBUTE, type SichtbareInfo, type WertAnzeige, sichtbareInfo, zuchtbuch, zuchtnotizbuch,
+    wunschzielStand,
   } from '@drachen/kern';
   import Fenster from './Fenster.svelte';
+  import Wunschzielmarke from '../lib/komponenten/Wunschzielmarke.svelte';
   import ArtAngabe from '../lib/komponenten/ArtAngabe.svelte';
   import DrachenBild from '../lib/komponenten/DrachenBild.svelte';
   import Info from '../lib/komponenten/Info.svelte';
@@ -127,6 +129,7 @@
     </select>
     <DrachenBild aussehen={info.aussehen} alt={info.rufname} breite={260} hoehe={130} />
     <p class="klein"><ArtAngabe artanteile={info.artanteile} /> · {geschlechtZeichen(info.geschlecht)} {geschlechtText(info.geschlecht)}{#if eintrag}{` · ${ortText(eintrag).text}`}{/if}</p>
+    <Wunschzielmarke stand={wunschzielStand(s, info.aussehen)} info />
   </div>
 {/snippet}
 

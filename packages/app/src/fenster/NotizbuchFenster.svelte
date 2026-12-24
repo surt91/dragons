@@ -1,5 +1,5 @@
 <!--
-  Bücherregal im Kontor (Buch): Zuchtnotizbuch mit erschlossenen Genotypen und die Ahnengalerie der verabschiedeten
+  Bücherregal im Kontor (Buch): Zuchtnotizbuch mit erschlossenen Genotypen, eigene Zuchtziele (ADR 0048) und die Ahnengalerie der verabschiedeten
   Drachen (Rahmen nach Titeln, Lebensbuch zum Nachlesen). Die Rivalen stehen seit ADR 0030 im Aktenschrank.
 -->
 <script lang="ts">
@@ -8,6 +8,7 @@
   import Fenster from './Fenster.svelte';
   import Info from '../lib/komponenten/Info.svelte';
   import Piktogramm from '../lib/komponenten/Piktogramm.svelte';
+  import WunschzieleTeil from './WunschzieleTeil.svelte';
   import Register from '../lib/komponenten/Register.svelte';
   import { spiel } from '../lib/spiel.svelte.ts';
   import { oberflaeche } from '../lib/oberflaeche.svelte.ts';
@@ -22,9 +23,10 @@
   let reiter = $state<NotizbuchReiter>('notizbuch');
   const REITER = [
     { id: 'notizbuch', name: 'Zuchtnotizbuch', symbol: 'notizbuch' },
+    { id: 'ziele', name: 'Eigene Zuchtziele', symbol: 'stern' },
     { id: 'ahnen', name: 'Ahnengalerie', symbol: 'ahnen' },
   ] as const satisfies readonly { id: NotizbuchReiter; name: string; symbol: string }[];
-  const TITEL = { notizbuch: 'Zuchtnotizbuch', ahnen: 'Ahnengalerie' } as const satisfies Record<NotizbuchReiter, string>;
+  const TITEL = { notizbuch: 'Zuchtnotizbuch', ziele: 'Eigene Zuchtziele', ahnen: 'Ahnengalerie' } as const satisfies Record<NotizbuchReiter, string>;
   $effect.pre(() => {
     reiter = start;
   });
@@ -69,6 +71,8 @@
         {/each}
       </ul>
     {/if}
+  {:else if reiter === 'ziele'}
+    <WunschzieleTeil />
   {:else if reiter === 'ahnen' && ahnen.length === 0}
     <p class="leise">Noch hängt hier kein Porträt.<Info von="ahnengalerie" /></p>
   {:else if reiter === 'ahnen'}

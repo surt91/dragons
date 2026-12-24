@@ -199,6 +199,7 @@ export const KATALOG = {
   deckruede: e('zucht', 'Deckrüde', 'Ein fremdes Männchen aus dem Katalog des Verbands. Es bringt neues Blut gegen eine Gebühr.', ['inzucht']),
   verpaarung: e('zucht', 'Verpaarung', 'Ein zuchtreifes Paar legt ein Gelege. Das Weibchen braucht danach eine Legepause.', ['legepause', 'gelege']),
   legepause: e('zucht', 'Legepause', 'Nach einem Gelege ruht ein Weibchen zwölf Wochen. Ohne Gelege gibt es keine Legepause.'),
+  wunschziel: e('zucht', 'Eigenes Zuchtziel', 'Ein Merkmal, auf das du züchten willst; du wählst es im Regal im Kontor. Bei Drachen und Eiern steht dann, ob sie es haben. In der Schau zählt weiter nur der Standard.', ['zuchtziel', 'standard']),
   zuchtnotizbuch: e('zucht', 'Zuchtnotizbuch', 'Hier erschließt du Gene aus dem Nachwuchs. Ein Albino-Junges verrät zum Beispiel, dass beide Eltern das Albino-Gen tragen.', ['gene']),
   kreuzbarkeit: e('zucht', 'Verwandtschaft der Arten', 'Je näher zwei Arten verwandt sind, desto größer ist die Chance auf ein Gelege. Sehr ferne Arten lassen sich noch nicht kreuzen.', ['mischling', 'kriechwyvern']),
   deckgebuehr: e('zucht', 'Deckgebühr', 'Du zahlst nur, wenn ein Gelege entsteht; sonst zählt auch die Rückdeckung nicht. Ein Deckrüde bleibt bis zum Ende der Jahreszeit im Katalog.', ['deckruede', 'rueckdeckung']),

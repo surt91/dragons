@@ -161,6 +161,8 @@ Der Entwurf nannte nur die Mechanik und als Beispiele den zerbrochenen Schlüsse
 | Der Himmelsgletscher | Wolkenkamm (nur im Flug) | Gerücht aus der eisernen Truhe | Fernrohr, Proviantbeutel, Seil | 3–4 Wochen, 60 Gold | Ausdauer, Geschwindigkeit, Konstitution; mutig, ehrgeizig | Eisblume vom Himmelsgletscher (besonderes Fundstück, selten) |
 | Die wilden Weiden | Nebelinseln (nur im Flug) | Gerücht aus den Kristallhöhlen | Seil, Proviantbeutel | 3–4 Wochen, 120 Gold | Geschwindigkeit, Stärke, Ausdauer; mutig, gelassen | ein junger, scheuer Wyvern (Wildfang, einmalig) |
 
+Dazu kommen nach den wilden Weiden die wiederholbaren **Wildfang-Reisen**, je Art eine Region ([ADR 0051](../entscheidungen/0051-wiederholbare-wildfang-reisen.md); Vorführstand `?demo=wildfang`).
+
 Zugaben bei glänzendem Ausgang: Nordklippen das Sturmglas (Gestüt), Kristallhöhlen der Kristallsplitter (Hort), Himmelsgletscher eine Schuppe aus blauem Eis, wilde Weiden eine Kammfeder (beide Hort). Die Kristallhöhlen bringen dazu das Gerücht von den wilden Weiden.
 
 | Rezept | Zutaten | Zeit, Gold, Esse | ergibt | öffnet |
@@ -187,7 +189,7 @@ Die eiserne Truhe steht im Abenteuerbuch als bekannt, sobald der Schlüssel da i
 - **Karte:** ob das vorhandene Kartenbild im Kontor groß genug ist oder neu gezeichnet wird. Vorläufig drei Zustände je Ziel und je gehobenem Schatz eine Einzelheit.
 - **Proben:** Zählt „Karte lesen“ zur Grenze „höchstens eine Probe je Abenteuer“? Vorläufig nein: Je Schatzsuche höchstens eine Probe in einer Disziplin, dazu die Grabung.
 - **Werkbank:** ob ein Rezept scheitern kann (vorläufig nie), ob Reparieren und Verbessern als eigene Art kommen.
-- **Expeditionen:** Verletzungen (mit dem Kampf), weitere Wildfänge, eine Entscheidung im Brief von unterwegs, Kundschafter als Personal.
+- **Expeditionen:** Verletzungen (mit dem Kampf), eine Entscheidung im Brief von unterwegs, Kundschafter als Personal.
 - **Vertrautheit je Ziel:** ob, und wie stark sie Szenen und Funde verschiebt.
 
 ## Zuschnitt für 1.0: Horn, Bannstücke, Szenenbilder (ADR 0032)

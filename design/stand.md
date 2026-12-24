@@ -11,7 +11,7 @@ Stand: 2026-12-24. Kern-1.0, Phase 6, die Notizen 10, Block J, die Taskliste Abn
 ## Hier weitermachen
 
 1. **Abnahme vor 1.0:** Punkte „zur Abnahme“ in den [Beobachtungen](beobachtungen/README.md) (P7) und [Abnahme im Devserver](abnahme-1-0-devserver.md); Titelvorschläge in [Titelideen](titelideen.md).
-2. **Offene Bilder:** [Liste mit Prompts](grafik/bilder-offen.md) abarbeiten, sobald Nano Banana wieder Kontingent hat (oder der Auftraggeber erzeugt sie von Hand); Vitrine und doppelte Auflösungen auf dem Rechenserver ([Räume und Bilder](beobachtungen/raeume-und-bilder.md)).
+2. **Offene Bilder:** [Liste mit Prompts](grafik/bilder-offen.md) abarbeiten, sobald Nano Banana wieder Kontingent hat (oder der Auftraggeber erzeugt sie von Hand).
 3. **Neue Funktionen vor 1.0:** Bindungsweg zur Königlichen Liga, eigene Zuchtziele, Barrierefreiheit ([Roadmap, Phase 6](roadmap.md#phase-6--feinschliff-und-veröffentlichung)).
 4. **Abschluss:** Befunde umsetzen, Spieltitel & Veröffentlichung klären, mit 1.0 `version-7.json` einfrieren ([Technik und Pflege](beobachtungen/technik-und-pflege.md)), danach **Firefox-Prüflauf** (`./werkzeuge/abschluss.sh --firefox`).
 

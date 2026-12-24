@@ -204,7 +204,7 @@ export function chronik(stand: Spielstand, jahr: number): ChronikSeite {
       tiere: abschiede.slice(0, CHRONIK.abschiede).map((a) => {
         const d = stand.drachen[a.drachenId];
         return {
-          drachenId: a.drachenId, name: a.name, alterJahre: Math.floor(alterInWochen(a, a.verabschiedet) / WOCHEN_JE_JAHR),
+          drachenId: a.drachenId, name: d?.rufname ?? a.name, alterJahre: Math.floor(alterInWochen(a, a.verabschiedet) / WOCHEN_JE_JAHR),
           siege: a.siege, rahmen: a.rahmen, woche: a.verabschiedet, aussehen: d ? aussehenVon(d, a.verabschiedet) : null,
         };
       }),

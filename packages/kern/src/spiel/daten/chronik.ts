@@ -10,7 +10,7 @@ import type { HortQuelle, LebensbuchArt } from '../typen.ts';
  * - `geburten`, `abschiede`, `siege`: so viele stehen höchstens einzeln da; der Rest wird nur gezählt.
  * - `zettelWochen`: so lange hängt am Jahresanfang der Zettel an der Pinnwand.
  */
-export const CHRONIK = { jahreMax: 100, momente: 4, geburten: 6, abschiede: 4, siege: 4, zettelWochen: 4 } as const;
+export const CHRONIK = { jahreMax: 100, momente: 3, geburten: 4, abschiede: 4, siege: 3, zettelWochen: 4 } as const;
 
 export const CHRONIK_MOMENT_ARTEN = ['gruendung', 'farbschlag', 'seelenband', 'expedition', 'beiname', 'fundstueck', 'verbunden', 'ausflug'] as const;
 export type ChronikMomentArt = (typeof CHRONIK_MOMENT_ARTEN)[number];

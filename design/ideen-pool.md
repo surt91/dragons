@@ -28,7 +28,6 @@ Lose Ideen, die noch keinen festen Platz im Design haben. Was übernommen wird, 
 
 - Zuchtnotizbuch für eigene Hypothesen
 - Zuchtziele definieren und vom Spiel markieren lassen, welche Drachen passen
-- Vergleichsansicht für zwei Drachen nebeneinander
 
 ## Aus dem Konzept-Review (2026-11-06)
 

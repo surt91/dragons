@@ -120,6 +120,7 @@ Mit [ADR 0011](../entscheidungen/0011-zucht-mit-ertrag.md)–[0014](../entscheid
 | **Aktenschrank, Dossier** | Kontor (Arbeitswand), Menü; Dossier auch aus Rangliste, Anschlagbrett, Brief, Jahreswertung | Blatt | je begegnetem Rivalen eine Akte (Züchter, Aushängeschild, Bilanz), unbekannte als leere Mappe; das Dossier ist die frühere Rivalen-Karte |
 | **Wandkarte** | Kontor | Pergament | die Gegend mit Gestüt und Stadt; bekannte Ziele, gehobene Schätze mit Kreuz, nur gehörte gestrichelt; Klick → Seite im Abenteuerbuch |
 | **Deckkatalog** | Verbandshaus | Buch | vier bis fünf fremde Deckrüden je Jahreszeit mit Aussehen, Zertifikaten und Deckgebühr |
+| **Vergleich** | Steckbrief und Kinderstube | Blatt | zwei frei wählbare Drachen der Linie nebeneinander: Werte, Potenzial, Wesen und Zucht, Leben und Unterschiede der bekannten Gene |
 | **Kinderstube** | Bruthaus | Holz | das Jungtier bis zum Erwachsenwerden; danach die Entscheidung: behalten, an einen Halter vermitteln oder verkaufen |
 | **Schlupfbrief** | Post im Kontor | Brief | das Bild des Schlüpflings, sein Halter und sein Rufname; Eintragen ins Zuchtbuch |
 | **Plan der Jahreszeit** | Wandkalender im Kontor; die einzelnen Schwerpunkte auch in der Boxansicht | Pergament | fünf Schwerpunkte und drei besondere Tage; öffnet sich beim Halt zu Beginn jeder Jahreszeit |

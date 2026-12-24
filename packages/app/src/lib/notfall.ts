@@ -4,8 +4,9 @@
  * Bewusst ohne Svelte, damit sie auch dann funktioniert, wenn die Oberfläche nicht aufgebaut werden kann.
  */
 
-const SPIELSTAND = 'drachengestuet.spielstand.v1';
-const SICHERUNG = 'drachengestuet.spielstand.notfall-sicherung';
+import { type Umgebung, alleGestuete, oeffneGestuet, schalteUm, verzeichnisJetzt } from './plaetze.ts';
+import { browserAblage } from './platz-ablage.ts';
+import { neuePlatzId, platzSchluessel } from './platz-schluessel.ts';
 
 let angezeigt = false;
 
@@ -34,7 +35,7 @@ export function zeigeNotfall(fehler: unknown): void {
   const erklaerung = document.createElement('p');
   erklaerung.textContent =
     'Beim Start ist ein Fehler aufgetreten. Häufig liegt es an einem Spielstand aus einer älteren Entwicklungsversion. ' +
-    'Du kannst neu laden, den Spielstand herunterladen oder ihn beiseitelegen und neu beginnen.';
+    'Du kannst neu laden, den Spielstand herunterladen, ein anderes Gestüt öffnen oder ein neues beginnen. Der Spielstand bleibt dabei erhalten.';
   const details = document.createElement('pre');
   details.textContent = fehlerText(fehler);
   details.style.cssText =
@@ -50,23 +51,35 @@ export function zeigeNotfall(fehler: unknown): void {
     k.addEventListener('click', aktion);
     return k;
   };
+  /** Schaltet um und lädt neu; bei einem Fehler bleibt alles, wie es war, und die Anzeige nennt ihn. */
+  const wechsle = async (vorgang: (u: Umgebung) => string | null | Promise<string | null>): Promise<void> => {
+    try {
+      const meldung = await vorgang({ speicher: localStorage, ablage: browserAblage, darfSchreiben: () => true });
+      if (meldung === null) location.reload();
+      else details.textContent = meldung;
+    } catch (e) {
+      console.error(e);
+      details.textContent = fehlerText(e);
+    }
+  };
   knoepfe.append(
     knopf('Neu laden', () => location.reload()),
     knopf('Spielstand herunterladen', () => {
-      const roh = localStorage.getItem(SPIELSTAND);
+      const roh = localStorage.getItem(platzSchluessel('spielstand', verzeichnisJetzt(localStorage).aktiv));
       if (!roh) return;
       const a = document.createElement('a');
       a.href = URL.createObjectURL(new Blob([roh], { type: 'application/json' }));
       a.download = 'drachengestuet-spielstand.json';
       a.click();
     }),
-    knopf('Spielstand beiseitelegen und neu beginnen', () => {
-      const roh = localStorage.getItem(SPIELSTAND);
-      if (roh) localStorage.setItem(SICHERUNG, roh);
-      localStorage.removeItem(SPIELSTAND);
-      location.reload();
-    }),
+    knopf('Neues Gestüt beginnen', () => void wechsle((u) => schalteUm(u.speicher, neuePlatzId()))),
   );
+  void alleGestuete(localStorage, browserAblage).then(({ aktiv, plaetze }) => {
+    for (const p of plaetze) {
+      if (p.id === aktiv) continue;
+      knoepfe.append(knopf(`„${p.name ?? p.aufschrift?.gestuet ?? 'Anderes Gestüt'}“ öffnen`, () => void wechsle((u) => oeffneGestuet(u, p.id))));
+    }
+  }).catch((e: unknown) => console.warn('Andere Gestüte nicht lesbar', e));
   kasten.append(titel, erklaerung, details, knoepfe);
   document.body.append(kasten);
 }

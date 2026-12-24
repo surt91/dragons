@@ -5,8 +5,11 @@
  * deterministisch bleibt und ohne lokale Bilder sauber auf die Standardbilder zurückfällt.
  */
 import type { DekoRaumId } from '@drachen/kern';
+import { offenerPlatz } from './offener-platz.ts';
+import { type PlatzId, jePlatz } from './platz-schluessel.ts';
 
-const DB_NAME = 'drachen-atelier-v1';
+/** Jedes Gestüt hat seine eigene Datenbank (ADR 0050). */
+const dbName = (platz: PlatzId): string => jePlatz('drachen-atelier-v1', platz);
 const DB_VERSION = 1;
 const STORE_DEKO = 'deko';
 const MAX_FASSUNGEN_JE_BILD = 12;
@@ -28,11 +31,11 @@ export interface BildDekoDatensatz {
   readonly fassungen: readonly MusterbuchFassung[];
 }
 
-function oeffneDb(): Promise<IDBDatabase | null> {
+function oeffneDb(platz: PlatzId = offenerPlatz()): Promise<IDBDatabase | null> {
   if (typeof indexedDB === 'undefined') return Promise.resolve(null);
   return new Promise((ok) => {
     try {
-      const req = indexedDB.open(DB_NAME, DB_VERSION);
+      const req = indexedDB.open(dbName(platz), DB_VERSION);
       req.onupgradeneeded = () => {
         const db = req.result;
         if (!db.objectStoreNames.contains(STORE_DEKO)) {
@@ -56,9 +59,14 @@ function transaktion<T>(db: IDBDatabase, modus: IDBTransactionMode, arbeit: (sto
   });
 }
 
-/** Lädt alle gespeicherten Deko-Datensätze (je BildId aktive Fassung + Musterbuch). */
-export async function ladeAlleDekos(): Promise<BildDekoDatensatz[]> {
-  const db = await oeffneDb();
+/** Entfernt alle Raumbilder eines gelöschten Gestüts. */
+export function loescheAtelier(platz: PlatzId): void {
+  if (typeof indexedDB !== 'undefined') indexedDB.deleteDatabase(dbName(platz));
+}
+
+/** Lädt alle gespeicherten Deko-Datensätze eines Gestüts (je BildId aktive Fassung + Musterbuch). */
+export async function ladeAlleDekos(platz: PlatzId = offenerPlatz()): Promise<BildDekoDatensatz[]> {
+  const db = await oeffneDb(platz);
   if (!db) return [];
   try {
     return (await transaktion(db, 'readonly', (s) => s.getAll())) as BildDekoDatensatz[];
@@ -136,8 +144,8 @@ export async function loescheFassung(bildId: string, fassungId: string): Promise
 }
 
 /** Ersetzt alle gespeicherten Deko-Datensätze atomar (für den Import eines Spielstand-Pakets). */
-export async function ersetzeAlleDekos(saetze: readonly BildDekoDatensatz[]): Promise<boolean> {
-  const db = await oeffneDb();
+export async function ersetzeAlleDekos(saetze: readonly BildDekoDatensatz[], platz: PlatzId = offenerPlatz()): Promise<boolean> {
+  const db = await oeffneDb(platz);
   if (!db) return saetze.length === 0;
   try {
     await new Promise<void>((resolve, reject) => {

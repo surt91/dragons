@@ -1,13 +1,15 @@
 <!--
   Vorschau und Sicherheitsabfrage beim Import eines Spielstands aus einer Datei (Menü, Spielstände, Einstieg, Gründung):
   zeigt Wappen, Gestütsname, Datum, Schwierigkeitsgrad, Bestand und enthaltene Atelier-Bilder, bevor der laufende Stand
-  überschrieben wird, und bietet an, diesen zuerst als Datei zu sichern.
+  überschrieben wird. Bietet an, diesen zuerst als Datei zu sichern oder den neuen als weiteres Gestüt anzulegen (ADR 0050).
 -->
 <script lang="ts">
   import { SCHWIERIGKEIT_NAME } from '@drachen/kern';
+  import Aktionsknopf from '../lib/komponenten/Aktionsknopf.svelte';
   import Piktogramm from '../lib/komponenten/Piktogramm.svelte';
   import WappenBild from '../lib/komponenten/WappenBild.svelte';
   import { speichereAlsDatei, uebernehmeSpielstandPaket } from '../lib/datei.ts';
+  import { uebernimmAlsWeiteres, weiteresGestuetGrund } from '../lib/gestuete.ts';
   import { spiel } from '../lib/spiel.svelte.ts';
   import { type GelesenesPaket, paketVorschau } from '../lib/spielstand-paket.ts';
   import { anzahl, datumText, formatGold } from '../lib/texte.ts';
@@ -52,6 +54,12 @@
     } finally {
       sichert = false;
     }
+  }
+
+  /** Gelingt es, lädt die Seite mit dem neuen Gestüt neu. */
+  async function alsWeiteres(): Promise<void> {
+    laedt = true;
+    laedt = await uebernimmAlsWeiteres(paket);
   }
 
   async function bestaetigen(): Promise<void> {
@@ -104,7 +112,10 @@
         <Piktogramm name="herunterladen" /> {sichert ? 'Wird gesichert …' : gesichert ? 'Noch einmal sichern' : 'Erst sichern'}
       </button>
     {/if}
-    <button class="knopf" type="button" disabled={laedt} onclick={bestaetigen} data-import-bestaetigen>
+    {#if mitWarnung && spiel.speichert}
+      <span data-import-weiteres><Aktionsknopf grund={laedt ? 'Wird geladen …' : weiteresGestuetGrund()} onclick={alsWeiteres}><Piktogramm name="plus" /> Als weiteres Gestüt</Aktionsknopf></span>
+    {/if}
+    <button class="knopf" class:leise={mitWarnung && spiel.speichert} type="button" disabled={laedt} onclick={bestaetigen} data-import-bestaetigen>
       <Piktogramm name="laden" /> {laedt ? 'Wird geladen …' : mitWarnung ? 'Laden und ersetzen' : 'Spielstand laden'}
     </button>
     <button class="knopf leise" type="button" disabled={laedt} onclick={onabbrechen} data-import-abbrechen>Abbrechen</button>

@@ -1,11 +1,13 @@
 <!--
   Menü (Zahnrad in der Leiste, Taste M): alle Funktionen mit ihrem Ort, Einstellungen (Assistenzmodus, Ton, große
   Schrift, Bewegung reduzieren), Spielstand speichern, laden, exportieren, vorbereitete Spielstände für den Spieltest,
-  neues Spiel, Tastaturhilfe.
+  eigene Gestüte, Tastaturhilfe.
 -->
 <script lang="ts">
   import { SCHWIERIGKEIT_NAME, setzeAssistenzmodus, setzeOhneAbschied, urkundeVon } from '@drachen/kern';
   import Gruendungsurkunde from '../lib/komponenten/Gruendungsurkunde.svelte';
+  import Aktionsknopf from '../lib/komponenten/Aktionsknopf.svelte';
+  import { weiteresGestuetGrund } from '../lib/gestuete.ts';
   import Fenster from './Fenster.svelte';
   import SicherungenTeil from './SicherungenTeil.svelte';
   import SpielstandImportTeil from './SpielstandImportTeil.svelte';
@@ -26,7 +28,6 @@
   let { schliessen }: { schliessen: () => void } = $props();
   const s = $derived(spiel.stand);
   let reiter = $state<'funktionen' | 'einstellungen' | 'spielstand' | 'tastatur'>('funktionen');
-  let neuFragen = $state(false);
   const urkunde = $derived(urkundeVon(s));
   let dateiFeld = $state<HTMLInputElement | null>(null);
   let exportiert = $state(false);
@@ -115,12 +116,6 @@
     if (!datei) return;
     importVorschau = await pruefeImportDatei(datei);
   }
-
-  /** Neues Spiel: „Gestüt gründen“ öffnen; der laufende Stand bleibt, bis die neue Urkunde gesiegelt ist. */
-  function neuesSpiel(): void {
-    neuFragen = false;
-    oberflaeche.oeffne({ art: 'gruenden' });
-  }
 </script>
 
 <Fenster breite="breit" titel="Menü" untertitel="Gestüt {s.gestuet.name} · {datumText(s.woche)} · {SCHWIERIGKEIT_NAME[urkunde.grad]}" onschliessen={schliessen}>
@@ -189,6 +184,11 @@
   {:else if reiter === 'spielstand'}
     {#if spiel.demo}<p><strong>Vorführstand: wird nicht gespeichert.</strong></p>
     {:else}<p>Automatisch gespeichert{spiel.gesichert ? ` um ${zeit.format(spiel.gesichert)} Uhr` : ''}.</p>{/if}
+    <h3>Deine Gestüte<Info von="mehrereGestuete" /></h3>
+    <div class="reihe">
+      <button class="knopf" type="button" onclick={() => oberflaeche.oeffne({ art: 'gestuete' })} data-gestuete-oeffnen><Piktogramm name="gestuet" /> Gestüte …</button>
+      <span data-neues-spiel><Aktionsknopf grund={spiel.speichert ? weiteresGestuetGrund() : null} art="leise" onclick={() => oberflaeche.oeffne({ art: 'gruenden' })}><Piktogramm name="neu" /> Neues Spiel …</Aktionsknopf></span>
+    </div>
     <h3>Sicherung als Datei<Info von="spielstandSicherung" /></h3>
     {#if atelierPortraets > 0 || atelierDekos > 0}
       <p class="klein leise">Im Paket enthalten: Spielstand, Wappen{#if atelierPortraets > 0}, {anzahl(atelierPortraets, 'Atelier-Porträt', 'Atelier-Porträts')}{/if}{#if atelierDekos > 0}, {anzahl(atelierDekos, 'umdekorierter Raum', 'umdekorierte Räume')}{/if}.</p>
@@ -212,21 +212,9 @@
     <h3>Vorbereitete Spielstände</h3>
     <p>Spätere Jahre zum Ausprobieren; sie ersetzen deinen Stand.</p>
     <button class="knopf leise" type="button" onclick={() => oberflaeche.oeffne({ art: 'spielstaende' })}><Piktogramm name="buch" /> Spielstände …</button>
-    <h3>Neues Spiel</h3>
-    {#if neuFragen}
-      <p><strong>Wirklich neu beginnen?</strong></p>
-      <p>Mit dem Siegel der neuen Urkunde wird dein Spielstand überschrieben.</p>
-      <div class="reihe">
-        <button class="knopf" type="button" onclick={neuesSpiel} data-neues-spiel>Gestüt gründen …</button>
-        <button class="knopf leise" type="button" onclick={() => (neuFragen = false)}>Abbrechen</button>
-      </div>
-    {:else}
-      <p>Du gründest ein neues Gestüt und wählst, wie es beginnt.</p>
-      <div class="reihe">
-        <button class="knopf leise" type="button" onclick={() => (neuFragen = true)}><Piktogramm name="neu" /> Neues Spiel …</button>
-        <button class="knopf leise" type="button" onclick={() => oberflaeche.oeffne({ art: 'einstieg' })}><Piktogramm name="buch" /> Einstieg zeigen</button>
-      </div>
-    {/if}
+    <div class="reihe">
+      <button class="knopf leise" type="button" onclick={() => oberflaeche.oeffne({ art: 'einstieg' })}><Piktogramm name="buch" /> Einstieg zeigen</button>
+    </div>
   {:else}
     <dl class="steckbrief">
       <dt><kbd>1</kbd> … <kbd>6</kbd></dt><dd>Übersicht, Stall, Bruthaus, Labor, Kontor, Stadt</dd>

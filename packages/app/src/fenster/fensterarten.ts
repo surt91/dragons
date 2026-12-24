@@ -34,6 +34,7 @@ import FarbschlagFenster from './FarbschlagFenster.svelte';
 import FinanzenFenster from './FinanzenFenster.svelte';
 import FutterplanFenster from './FutterplanFenster.svelte';
 import GeraetFenster from './GeraetFenster.svelte';
+import GestueteFenster from './GestueteFenster.svelte';
 import GruendenFenster from './GruendenFenster.svelte';
 import GeraeteFenster from './GeraeteFenster.svelte';
 import GeraetehaendlerFenster from './GeraetehaendlerFenster.svelte';
@@ -151,6 +152,7 @@ const FENSTER: { readonly [A in FensterArt]: Eintrag<A> } = {
   farbschlag: (f, schliessen) => zeige(FarbschlagFenster, { artId: f.artId, schliessen }),
   verbandshaus: (_, schliessen) => zeige(VerbandshausFenster, { schliessen }),
   spielstaende: (_, schliessen) => zeige(SpielstaendeFenster, { schliessen }),
+  gestuete: (_, schliessen) => zeige(GestueteFenster, { schliessen }),
   person: (f, schliessen) => zeige(PersonFenster, { personalId: f.personalId, schliessen }),
   gesinde: (_, schliessen) => zeige(GesindeFenster, { schliessen }),
   haendler: (f, schliessen) => zeige(HaendlerFenster, { reiter: f.reiter, schliessen }),

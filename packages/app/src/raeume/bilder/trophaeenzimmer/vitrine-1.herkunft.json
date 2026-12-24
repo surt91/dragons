@@ -2,8 +2,8 @@
   "raum": "trophaeenzimmer",
   "stufe": 1,
   "abschnitt": "vitrine",
-  "seed": 10,
-  "stem": "s10",
+  "seed": 12,
+  "stem": "s12",
   "verfahren": "wandvorlage",
   "wandvorlage": {
     "datei": "werkzeuge/raeume/vorlagen/trophaeenzimmer-wand-1.webp",
@@ -17,39 +17,39 @@
   ],
   "stil": "papier-federaquarell",
   "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
-  "prompt": "This picture shows the bare wall of a solemn, festive trophy hall in an old manor house, already finished, with a few rough flat blocks of colour in front of it. Turn the blocks into finished furniture and lamps with exactly the layout and proportions of the blocks, drawn in exactly the same technique, colours and light as the wall. In the middle a glass display case on a low wooden stand with four legs. Inside, deep blue velvet fills the whole case exactly where the blue block is: one large velvet board like a jeweller's display, gently tilted towards the viewer, seen almost straight from the front, so that it appears as a rectangle: its upper edge is as wide as its lower edge and it reaches from the left glass to the right glass and from the bottom to the top of the case. The case is completely empty. A brass chandelier with candles hangs from the ceiling exactly where the blocks show. The wall above the furniture stays bare wallpaper: no pictures, no frames, no hooks, no lighter patches. Everything is empty: no trophies, no cups, no objects, no candlesticks on the furniture, no people, no animals, no signs, no lettering. Keep the wall exactly as it is, with exactly the same colours and brightness: the wallpaper, the ceiling, the mouldings, the panelling and the floor stay unchanged; only add soft contact shadows where furniture stands. Same hand-coloured pen drawing: warm brown ink line work with fine hatching, transparent watercolour washes and cream paper left open for the lights; no opaque paint, no smooth digital shading, no white borders or white outlines around anything.",
-  "dauer": 4.1,
+  "prompt": "This picture shows the bare wall of a solemn, festive trophy hall in an old manor house, already finished, with a few rough flat blocks of colour in front of it. Turn the blocks into finished furniture and lamps with exactly the layout and proportions of the blocks, drawn in exactly the same technique, colours and light as the wall. In the middle a glass display case on a low wooden stand with four legs. Inside, deep blue velvet fills the whole case exactly where the blue block is: one large velvet board like a jeweller's display, gently tilted towards the viewer, seen almost straight from the front, so that it appears as a rectangle: its upper edge is as wide as its lower edge and it reaches from the left glass to the right glass and from the bottom to the top of the case. The case is seen exactly from the front and perfectly symmetrical left and right: a plain rectangular box with a thin, even brass frame, vertical sides and a horizontal top. The stand is a straight wooden table with upright legs of equal length whose feet stand firmly on the floorboards. The case is completely empty. A symmetrical antique brass chandelier with glowing white candles hanging on a slender brass chain well below the ceiling moulding hangs from the ceiling exactly where the blocks show. The wall above the furniture stays bare wallpaper: no pictures, no frames, no hooks, no lighter patches. Everything is empty: no trophies, no cups, no objects, no candlesticks on the furniture, no people, no animals, no signs, no lettering. Keep the wall exactly as it is, with exactly the same colours and brightness: the wallpaper, the ceiling, the mouldings, the panelling and the floor stay unchanged; only add soft contact shadows where furniture stands. Same hand-coloured pen drawing: warm brown ink line work with fine hatching, transparent watercolour washes and cream paper left open for the lights; no opaque paint, no smooth digital shading, no white borders or white outlines around anything.",
+  "dauer": 8.1,
   "werkzeug": "werkzeuge/raeume/abschnitte.py",
   "ausgleich": {
     "matrix": [
       [
-        0.98611,
-        0.00207,
-        -0.15308
+        0.99206,
+        0.00076,
+        1.27076
       ],
       [
-        -0.00093,
-        1.00402,
-        -0.49748
+        -0.00042,
+        1.00299,
+        0.16458
       ]
     ],
     "rest": {
-      "wiedergefunden": 1.0,
-      "versatz_median_px": 1.0,
-      "versatz_p90_px": 4.4,
-      "anteil_bis_3px": 0.81
+      "wiedergefunden": 0.905,
+      "versatz_median_px": 0.0,
+      "versatz_p90_px": 8.7,
+      "anteil_bis_3px": 0.762
     },
     "nieten": []
   },
   "farbe": {
     "faktor_mittel": [
-      0.996,
-      1.015,
-      1.054
+      0.984,
+      0.904,
+      0.868
     ],
     "faktor_spanne": [
-      0.908,
-      1.1
+      0.772,
+      1.029
     ]
   },
   "schnitt": {
@@ -58,14 +58,14 @@
         2,
         47
       ],
-      "abweichung": 25.4
+      "abweichung": 23.0
     },
     "rechts": {
       "spalten": [
         2,
         47
       ],
-      "abweichung": 25.1
+      "abweichung": 21.3
     }
   },
   "messung": {
@@ -76,13 +76,12 @@
       "rechts": 4.5
     },
     "farbflaechen": {
-      "Samt unter dem Raster": 0.992
+      "Samt unter dem Raster": 1.0
     },
-    "saettigung": 0.635,
-    "helligkeit": 153.2
+    "saettigung": 0.638,
+    "helligkeit": 151.8
   },
   "naehte": {},
-  "geliefert": "2026-11-16 23:07",
-  "webp_qualitaet": 82,
-  "nachgebessert": "werkzeuge/raeume/nachbessern.py"
+  "geliefert": "2026-12-24 17:27",
+  "webp_qualitaet": 82
 }

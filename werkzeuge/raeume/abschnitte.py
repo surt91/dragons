@@ -223,6 +223,9 @@ def _tz_inhalt(a: str, s: int) -> str:
                     "jeweller's display, gently tilted towards the viewer, seen almost straight from the front, so "
                     "that it appears as a rectangle: its upper edge is as wide as its lower edge and it reaches from "
                     "the left glass to the right glass and from the bottom to the top of the case. The case is "
+                    "seen exactly from the front and perfectly symmetrical left and right: a plain rectangular box with "
+                    "a thin, even brass frame, vertical sides and a horizontal top. The stand is a straight wooden "
+                    "table with upright legs of equal length whose feet stand firmly on the floorboards. The case is "
                     "completely empty."),
         # (v1 „rising from the front glass at the bottom to the back of the case at the top“: ein Trapez, das sich nach
         # oben verjüngt – die Felder oben links und rechts lagen auf dem Glas statt auf dem Samt)

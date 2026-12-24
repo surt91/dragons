@@ -182,6 +182,10 @@ Entschieden in [ADR 0012](../entscheidungen/0012-jedes-ei-erzaehlt.md). Damit wi
 - **Ahnengalerie** (Ort: die [Erinnerungswand im Trophäenzimmer](trophaeenzimmer.md#trophäenzimmer-als-ort)):
   - ein Porträt mit Rahmen nach Titeln (Holz, Silber, Gold) und Plakette
   - das Lebensbuch zum Nachlesen
+- **Gestütschronik** ([ADR 0052](../entscheidungen/0052-gestuetschronik.md)): Zum Jahresende kommt eine Doppelseite dazu.
+  - links Zahlen des Jahres, Geburten und Abschiede; rechts das Bild des Jahres, Momente und die größten Erfolge
+  - frühere Jahre zum Nachblättern; zu finden im Menü, in der Jahreswertung und am Jahresanfang an der Pinnwand
+  - Gewichte der Momente und Höchstzahlen: `daten/chronik.ts`
 - **Vermächtnis:**
   - Champions geben dauerhaft Ruf und einen Mentor-Bonus an ihre Linie weiter.
   - Die Titel-Ahnenreihe erscheint im Namen („Glutherz, Enkel der Ch. Aschenflamme“).

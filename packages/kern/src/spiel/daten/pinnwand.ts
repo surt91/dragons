@@ -36,9 +36,10 @@ export const PINNWAND_GRUPPE = {
  * - `besuch`: ein Gast, der einen Drachen sehen möchte (ADR 0054), bis zum Ende der Frist.
  * - `brief`: ein ungelesener Brief, der etwas verlangt (`PINNWAND_BRIEF`).
  * - `ausschnitt`: Zeitungsausschnitt über einen Rivalen (`AUSSCHNITT_ANLAESSE`).
+ * - `chronik`: am Jahresanfang die neue Seite der Gestütschronik (ADR 0052, `CHRONIK.zettelWochen`).
  */
 export const PINNWAND_ARTEN = [
-  'auftrag', 'geruecht', 'schatzsuche', 'expedition', 'unterwegs', 'festtag', 'lehrauftrag', 'fortbildung', 'schlupf', 'schonung', 'besuch', 'brief', 'ausschnitt',
+  'auftrag', 'geruecht', 'schatzsuche', 'expedition', 'unterwegs', 'festtag', 'lehrauftrag', 'fortbildung', 'schlupf', 'schonung', 'besuch', 'brief', 'ausschnitt', 'chronik',
 ] as const;
 export type PinnwandArt = (typeof PINNWAND_ARTEN)[number];
 
@@ -64,6 +65,7 @@ export const PINNWAND_ART = {
   besuch: { gruppe: 'laufendes', form: 'brief', dringlichkeit: 25 },
   brief: { gruppe: 'laufendes', form: 'brief', dringlichkeit: 35 },
   ausschnitt: { gruppe: 'zeitung', form: 'ausschnitt', dringlichkeit: 10 },
+  chronik: { gruppe: 'laufendes', form: 'zettel', dringlichkeit: 20 },
 } as const satisfies Readonly<Record<PinnwandArt, { readonly gruppe: PinnwandGruppe; readonly form: Zettelform; readonly dringlichkeit: number }>>;
 
 /**
@@ -116,6 +118,8 @@ export const AUSSCHNITT_TEXTE = {
 /** Zeilen der Einträge (Zustände, kurz; design/oberflaeche/texte-und-hilfen.md). Vorläufig, abzunehmen. */
 export const PINNWAND_TEXTE = {
   fehlt: 'Fehlt: {liste}.',
+  chronikTitel: 'Gestütschronik',
+  chronik: 'Die Seite für Jahr {jahr} ist fertig.',
   /** Erste Zeile einer Schatzsuche je Art: wohin der nächste Schritt führt. */
   ort: { geruecht: 'Gerücht: {ort}.', schatzsuche: 'Weiter: {ort}.' },
   spurOffen: 'Die Spur ist noch offen.',

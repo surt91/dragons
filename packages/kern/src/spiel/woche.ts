@@ -37,6 +37,7 @@ import { ehreGestuete } from './jahreswertung.ts';
 import { startAusgangText } from './kampfliga.ts';
 import { archiviereWettbewerb, besterCoach, werteStartAus } from './wettbewerb.ts';
 import { archiviereDrachen } from './archiv.ts';
+import { mitChronikEintrag } from './chronik.ts';
 import { zuchtnotizbuch } from './wissen.ts';
 import { brutWoche } from './zucht.ts';
 import { beendeEigenesFest, meldeEigenesFest } from './eigenes-fest.ts';
@@ -466,6 +467,9 @@ export function beendeWoche(stand: Spielstand): { stand: Spielstand; bericht: Wo
 
   // 9. Zuwendung: neue Jahreszeit – neue besondere Tage.
   if (neu.jahreszeit !== datum.jahreszeit) s = { ...s, zuwendung: { ...s.zuwendung, tage: { saison: saisonSchluessel(s.woche), genutzt: [] } } };
+
+  // Gestütschronik (ADR 0052): Zahlen des alten Jahres festhalten, bevor das Archiv Tiere entfernt.
+  s = mitChronikEintrag(s);
 
   // 10. Archiv (Speicherplatz): Ranglisten älter als ein Spieljahr kürzen, Einladungen zu lange vergangenen Festtagen entfernen, lange Lebensbücher und unreferenzierte verabschiedete Tiere bereinigen.
   s = archiviereDrachen(raeumeEinladungenAuf(archiviereWettbewerb(s)));

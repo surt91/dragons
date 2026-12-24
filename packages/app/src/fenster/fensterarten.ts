@@ -21,6 +21,7 @@ import AusflugFenster from './AusflugFenster.svelte';
 import BauplaeneFenster from './BauplaeneFenster.svelte';
 import BindungsmomentFenster from './BindungsmomentFenster.svelte';
 import BriefFenster from './BriefFenster.svelte';
+import ChronikFenster from './ChronikFenster.svelte';
 import CodexFenster from './CodexFenster.svelte';
 import DeckkatalogFenster from './DeckkatalogFenster.svelte';
 import EiFenster from './EiFenster.svelte';
@@ -135,7 +136,8 @@ const FENSTER: { readonly [A in FensterArt]: Eintrag<A> } = {
   abschied: (f, schliessen) => zeige(AbschiedFenster, { briefId: f.briefId, schliessen }),
   kinderstube: (f, schliessen) => zeige(KinderstubeFenster, { drachenId: f.drachenId, schliessen }),
   standardtafel: (f, schliessen) => zeige(StandardtafelFenster, { artId: f.artId, drachenId: f.drachenId, schliessen }),
-  jahreswertung: (_, schliessen) => zeige(JahreswertungFenster, { schliessen }),
+  jahreswertung: (f, schliessen) => zeige(JahreswertungFenster, { jahr: f.jahr, schliessen }),
+  chronik: (f, schliessen) => zeige(ChronikFenster, { jahr: f.jahr, schliessen }),
   ei: (f, schliessen) => zeige(EiFenster, { eiId: f.eiId, schliessen }),
   eierkiste: (_, schliessen) => zeige(EierkisteFenster, { schliessen }),
   temperatur: (_, schliessen) => zeige(TemperaturFenster, { schliessen }),

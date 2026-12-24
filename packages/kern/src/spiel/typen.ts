@@ -953,6 +953,19 @@ export interface AhnenEintrag {
   readonly rahmen: 'holz' | 'silber' | 'gold';
 }
 
+/** Zahlen eines abgeschlossenen Jahres (ADR 0052), die sich später nicht mehr ableiten lassen. */
+export interface ChronikEintrag {
+  readonly jahr: number;
+  /** Am Hof geschlüpfte Drachen. */
+  readonly geburten: number;
+  /** Bei Haltern geschlüpfte Drachen aus eigenen Eiern. */
+  readonly beiHaltern: number;
+  /** Verkaufte, vermittelte und für Aufträge übergebene Drachen. */
+  readonly abgegeben: number;
+  /** Ruf am Jahresende. */
+  readonly ruf: number;
+}
+
 export interface Spielstand {
   readonly version: number;
   /** Zustand des Zufallsgenerators: jede zufällige Aktion verbraucht einen Strom (Seed + Zähler). */
@@ -1039,6 +1052,11 @@ export interface Spielstand {
   readonly auftraege: AuftragsStand;
   /** Eigene Zuchtziele (ADR 0048), je Merkmal höchstens eines, in fester Reihenfolge; fehlt = keine. */
   readonly wunschziele?: readonly AussehensWunsch[];
+  /**
+   * Gestütschronik (ADR 0052): Zahlen je abgeschlossenem Jahr, ältestes zuerst, höchstens `CHRONIK.jahreMax`. Fehlt das
+   * Feld oder ein Jahr, wurde es nicht festgehalten (Stand von vor der Chronik oder noch im ersten Jahr).
+   */
+  readonly chronik?: readonly ChronikEintrag[];
   /** Atelier der Malerin (ADR 0010, Entscheidung 2026-11-29): gemerkte Raum-Umdekorationen für kostenlose Ausbau-Anpassung. */
   readonly atelier: AtelierStand;
   /** Briefe, neueste zuletzt. */

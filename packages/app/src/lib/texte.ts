@@ -50,6 +50,9 @@ export function datumText(woche: number): string {
   return `Jahr ${k.jahr}, Woche ${k.wocheImJahr} · ${JAHRESZEIT_NAMEN[k.jahreszeit]}`;
 }
 
+/** Woche ohne Jahr, wo das Jahr schon dasteht: „Woche 7“. */
+export const wocheText = (woche: number): string => `Woche ${kalender(woche).wocheImJahr}`;
+
 export const jahreszeitName = (j: Jahreszeit): string => JAHRESZEIT_NAMEN[j];
 
 const PHASEN: Record<string, string> = Object.fromEntries(LEBENSPHASEN.map((p) => [p.phase, p.name]));

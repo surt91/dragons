@@ -4373,7 +4373,8 @@
       0.5159,
       0.5
     ],
-    "quelle": "werkzeuge/comfyui/qwen.py: labor-werkbank-1 s4 (in situ unter Schornstein)"
+    "quelle": "werkzeuge/comfyui/qwen.py: labor-werkbank-1 s4 (in situ unter Schornstein)",
+    "zweiX": "labor/werkbank-1@2x.webp"
   },
   "labor/werkbank-2": {
     "datei": "labor/werkbank-2.webp",
@@ -4392,7 +4393,8 @@
       0.5159,
       0.5
     ],
-    "quelle": "werkzeuge/comfyui/qwen.py: labor-werkbank-2 s4 (in situ unter Schornstein)"
+    "quelle": "werkzeuge/comfyui/qwen.py: labor-werkbank-2 s4 (in situ unter Schornstein)",
+    "zweiX": "labor/werkbank-2@2x.webp"
   },
   "labor/werkbank-3": {
     "datei": "labor/werkbank-3.webp",
@@ -4411,7 +4413,8 @@
       0.5,
       0.5
     ],
-    "quelle": "werkzeuge/comfyui/qwen.py: labor-werkbank-3 s4 (in situ unter Schornstein)"
+    "quelle": "werkzeuge/comfyui/qwen.py: labor-werkbank-3 s4 (in situ unter Schornstein)",
+    "zweiX": "labor/werkbank-3@2x.webp"
   },
   "labor/werkbank-schatten": {
     "datei": "labor/werkbank-schatten.webp",
@@ -5465,7 +5468,8 @@
     "breite": 1920,
     "hoehe": 1080,
     "quelle": "nano-banana: phase-6-feinschliff",
-    "vorladen": "bedarf"
+    "vorladen": "bedarf",
+    "zweiX": "minispiele/kulisse-kampf@2x.webp"
   },
   "minispiele/kulisse-probe-eiche": {
     "datei": "minispiele/kulisse-probe-eiche.webp",
@@ -5473,7 +5477,8 @@
     "breite": 1920,
     "hoehe": 1080,
     "quelle": "werkzeuge/raeume: papier/kulisse-probe-eiche-v3-s2",
-    "vorladen": "bedarf"
+    "vorladen": "bedarf",
+    "zweiX": "minispiele/kulisse-probe-eiche@2x.webp"
   },
   "minispiele/kulisse-probe-firn": {
     "datei": "minispiele/kulisse-probe-firn.webp",
@@ -5481,7 +5486,8 @@
     "breite": 1920,
     "hoehe": 1080,
     "quelle": "Nano Banana: v1.0-abrundung",
-    "vorladen": "bedarf"
+    "vorladen": "bedarf",
+    "zweiX": "minispiele/kulisse-probe-firn@2x.webp"
   },
   "minispiele/kulisse-probe-gruft": {
     "datei": "minispiele/kulisse-probe-gruft.webp",
@@ -5489,7 +5495,8 @@
     "breite": 1920,
     "hoehe": 1080,
     "quelle": "werkzeuge/raeume: papier/kulisse-probe-gruft-v3-s3",
-    "vorladen": "bedarf"
+    "vorladen": "bedarf",
+    "zweiX": "minispiele/kulisse-probe-gruft@2x.webp"
   },
   "minispiele/kulisse-probe-laterne": {
     "datei": "minispiele/kulisse-probe-laterne.webp",
@@ -5497,7 +5504,8 @@
     "breite": 1920,
     "hoehe": 1080,
     "quelle": "werkzeuge/raeume: papier/kulisse-probe-laterne-v2-s2",
-    "vorladen": "bedarf"
+    "vorladen": "bedarf",
+    "zweiX": "minispiele/kulisse-probe-laterne@2x.webp"
   },
   "minispiele/kulisse-probe-ranken": {
     "datei": "minispiele/kulisse-probe-ranken.webp",
@@ -5505,7 +5513,8 @@
     "breite": 1920,
     "hoehe": 1080,
     "quelle": "nano-banana: phase-6-feinschliff",
-    "vorladen": "bedarf"
+    "vorladen": "bedarf",
+    "zweiX": "minispiele/kulisse-probe-ranken@2x.webp"
   },
   "minispiele/kulisse-probe-steinkreis": {
     "datei": "minispiele/kulisse-probe-steinkreis.webp",
@@ -5513,7 +5522,8 @@
     "breite": 1920,
     "hoehe": 1080,
     "quelle": "Nano Banana: v1.0-abrundung",
-    "vorladen": "bedarf"
+    "vorladen": "bedarf",
+    "zweiX": "minispiele/kulisse-probe-steinkreis@2x.webp"
   },
   "minispiele/kulisse-schau": {
     "datei": "minispiele/kulisse-schau.webp",
@@ -5521,7 +5531,8 @@
     "breite": 1920,
     "hoehe": 1080,
     "quelle": "nano-banana: phase-6-feinschliff",
-    "vorladen": "bedarf"
+    "vorladen": "bedarf",
+    "zweiX": "minispiele/kulisse-schau@2x.webp"
   },
   "minispiele/kulisse-zielschiessen-kruege": {
     "datei": "minispiele/kulisse-zielschiessen-kruege.webp",
@@ -5529,7 +5540,8 @@
     "breite": 1920,
     "hoehe": 1080,
     "quelle": "Nano Banana: v1.0-abrundung",
-    "vorladen": "bedarf"
+    "vorladen": "bedarf",
+    "zweiX": "minispiele/kulisse-zielschiessen-kruege@2x.webp"
   },
   "minispiele/kulisse-zielschiessen-scheiben": {
     "datei": "minispiele/kulisse-zielschiessen-scheiben.webp",
@@ -5537,7 +5549,8 @@
     "breite": 1920,
     "hoehe": 1080,
     "quelle": "Nano Banana: v1.0-abrundung",
-    "vorladen": "bedarf"
+    "vorladen": "bedarf",
+    "zweiX": "minispiele/kulisse-zielschiessen-scheiben@2x.webp"
   },
   "minispiele/kulisse-zielschiessen-weite": {
     "datei": "minispiele/kulisse-zielschiessen-weite.webp",
@@ -5545,7 +5558,8 @@
     "breite": 1920,
     "hoehe": 1080,
     "quelle": "Nano Banana: v1.0-abrundung",
-    "vorladen": "bedarf"
+    "vorladen": "bedarf",
+    "zweiX": "minispiele/kulisse-zielschiessen-weite@2x.webp"
   },
   "minispiele/nebel-ausgang": {
     "datei": "minispiele/nebel-ausgang.webp",
@@ -7413,6 +7427,7 @@
       0.7865
     ],
     "quelle": "werkzeuge/raeume/insitu.py: tp-flugparcours-1 s3",
+    "zweiX": "trainingsplatz/flugparcours-1@2x.webp",
     "schatten": "trainingsplatz/flugparcours-1-schatten",
     "schattenVersatz": [
       -4,
@@ -7443,6 +7458,7 @@
       0.7078
     ],
     "quelle": "werkzeuge/raeume/insitu.py: tp-flugparcours-2 s8",
+    "zweiX": "trainingsplatz/flugparcours-2@2x.webp",
     "schatten": "trainingsplatz/flugparcours-2-schatten",
     "schattenVersatz": [
       -4,
@@ -7473,6 +7489,7 @@
       0.6117
     ],
     "quelle": "werkzeuge/raeume/insitu.py: tp-kampfring-1 s3",
+    "zweiX": "trainingsplatz/kampfring-1@2x.webp",
     "schatten": "trainingsplatz/kampfring-1-schatten",
     "schattenVersatz": [
       -6,
@@ -7503,6 +7520,7 @@
       0.6108
     ],
     "quelle": "werkzeuge/raeume/insitu.py: tp-kampfring-2 s8",
+    "zweiX": "trainingsplatz/kampfring-2@2x.webp",
     "schatten": "trainingsplatz/kampfring-2-schatten",
     "schattenVersatz": [
       -5,
@@ -7533,6 +7551,7 @@
       0.5238
     ],
     "quelle": "werkzeuge/raeume/insitu.py: tp-praesentationsring-1 s4",
+    "zweiX": "trainingsplatz/praesentationsring-1@2x.webp",
     "schatten": "trainingsplatz/praesentationsring-1-schatten",
     "schattenVersatz": [
       -5,
@@ -7563,6 +7582,7 @@
       0.5818
     ],
     "quelle": "werkzeuge/raeume/insitu.py: tp-praesentationsring-2 s5",
+    "zweiX": "trainingsplatz/praesentationsring-2@2x.webp",
     "schatten": "trainingsplatz/praesentationsring-2-schatten",
     "schattenVersatz": [
       -5,
@@ -7593,6 +7613,7 @@
       0.4391
     ],
     "quelle": "werkzeuge/raeume/insitu.py: tp-schiessstand-1 s3",
+    "zweiX": "trainingsplatz/schiessstand-1@2x.webp",
     "schatten": "trainingsplatz/schiessstand-1-schatten",
     "schattenVersatz": [
       -6,
@@ -7623,6 +7644,7 @@
       0.3997
     ],
     "quelle": "werkzeuge/raeume/insitu.py: tp-schiessstand-2 s3",
+    "zweiX": "trainingsplatz/schiessstand-2@2x.webp",
     "schatten": "trainingsplatz/schiessstand-2-schatten",
     "schattenVersatz": [
       -6,
@@ -9200,7 +9222,7 @@
     "art": "hintergrund",
     "breite": 800,
     "hoehe": 900,
-    "quelle": "werkzeuge/raeume/abschnitte.py: trophaeenzimmer-1 vitrine s10",
+    "quelle": "werkzeuge/raeume/abschnitte.py: trophaeenzimmer-1 vitrine s12",
     "zweiX": "trophaeenzimmer/vitrine-1@2x.webp"
   },
   "trophaeenzimmer/vitrine-2": {
@@ -9216,7 +9238,7 @@
     "art": "hintergrund",
     "breite": 800,
     "hoehe": 900,
-    "quelle": "werkzeuge/raeume/abschnitte.py: trophaeenzimmer-3 vitrine s9",
+    "quelle": "werkzeuge/raeume/abschnitte.py: trophaeenzimmer-3 vitrine s12",
     "zweiX": "trophaeenzimmer/vitrine-3@2x.webp"
   },
   "trophaeenzimmer/waechtertuer-1": {

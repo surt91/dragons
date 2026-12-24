@@ -14,7 +14,7 @@
  */
 import { standardRenderer } from '@drachen/darstellung';
 import type { Spielstand } from '@drachen/kern';
-import { bildUrl } from '../../raeume/bildquellen.ts';
+import { scharfeBildUrl } from '../../raeume/bildquellen.ts';
 import type { BildId } from '../../raeume/typen.ts';
 import type { Route } from '../routen.ts';
 import { raumDerRoute } from '../routen.ts';
@@ -178,7 +178,7 @@ export async function ladeBedarfsbilder(
     readonly erledigt?: Set<string>;
   },
 ): Promise<Ladefehler[]> {
-  const posten = bedarfsPosten(schluessel, optionen?.zuUrl ?? bildUrl, optionen?.dekodieren ?? true);
+  const posten = bedarfsPosten(schluessel, optionen?.zuUrl ?? scharfeBildUrl, optionen?.dekodieren ?? true);
   if (posten.length === 0) return [];
   const lader = optionen?.lader ?? ((p: Posten) => ladePosten(p, false));
   const erledigt = optionen?.erledigt ?? erledigtBedarf;

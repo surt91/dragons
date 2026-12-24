@@ -9,7 +9,7 @@
 -->
 <script lang="ts">
   import { bild as bildEintrag, kachelLagen } from '../raeume/bilder.ts';
-  import { hintergrundUrl } from '../raeume/bildquellen.ts';
+  import { scharfeBildUrl } from '../raeume/bildquellen.ts';
   import type { HintergrundBild } from '../raeume/typen.ts';
   import { atelierDeko } from '../lib/atelier-deko.svelte.ts';
 
@@ -25,7 +25,7 @@
       const e = bildEintrag(k.bild);
       const fx = k.breite / (k.ausschnitt[2] - k.ausschnitt[0]);
       const fy = k.hoehe / (k.ausschnitt[3] - k.ausschnitt[1]);
-      return { ...k, url: atelierDeko.urlFuer(k.bild) ?? hintergrundUrl(k.bild), b: e.breite * fx, h: e.hoehe * fy, links: -k.ausschnitt[0] * fx, oben: -k.ausschnitt[1] * fy };
+      return { ...k, url: atelierDeko.urlFuer(k.bild) ?? scharfeBildUrl(k.bild), b: e.breite * fx, h: e.hoehe * fy, links: -k.ausschnitt[0] * fx, oben: -k.ausschnitt[1] * fy };
     }),
   );
 </script>

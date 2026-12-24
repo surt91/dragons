@@ -3,7 +3,7 @@
  * Solange ein Bild noch lädt (oder außerhalb des Browsers), liefert `kulissenBild` `null`, und das Minispiel fällt
  * nahtlos auf seine prozedurale Zeichnung zurück.
  */
-import { bildUrl } from '../raeume/bildquellen.ts';
+import { scharfeBildUrl } from '../raeume/bildquellen.ts';
 import type { BildId } from '../raeume/typen.ts';
 
 const cache = new Map<BildId, HTMLImageElement>();
@@ -14,7 +14,7 @@ export function kulissenBild(id: BildId): HTMLImageElement | null {
   if (!img) {
     img = new Image();
     img.decoding = 'async';
-    img.src = bildUrl(id);
+    img.src = scharfeBildUrl(id);
     cache.set(id, img);
   }
   return img.complete && img.naturalWidth > 0 ? img : null;

@@ -6,7 +6,7 @@ Fertige Raumbilder ohne neue Bilderzeugung nachbessern: Farbbrüche ausgleichen,
     python3 werkzeuge/raeume/nachbessern.py --liefern [--nur …]                     # überschreibt die Bilder
 
 Was wo gemacht wird, steht in `AUFTRAEGE` (Koordinaten in 1x-Pixeln, gelten für `<bild>.webp` und `<bild>@2x.webp`).
-Jeder Auftrag geht vom Stand der Dateien in Git-Revision `VORHER` aus, ein zweiter Lauf bessert also nicht doppelt nach.
+Jeder Auftrag geht vom Stand der Dateien in Git-Revision `VORHER` (bzw. `NEU_GEMALT`) aus, ein zweiter Lauf bessert also nicht doppelt nach.
 """
 from __future__ import annotations
 
@@ -25,6 +25,8 @@ from scipy.ndimage import binary_fill_holes, gaussian_filter, label, zoom
 WURZEL = Path(__file__).resolve().parents[2]
 BILDER = Path('packages/app/src/raeume/bilder')
 VORHER = '300a5f0f'
+#: Seither neu gemalte Bilder: Stand, ab dem ihr Auftrag gilt
+NEU_GEMALT = {'trophaeenzimmer/vitrine-1': '5cf4a1ea', 'trophaeenzimmer/vitrine-3': '5cf4a1ea'}
 Punkt = tuple[float, float]
 HELL = np.array([0.299, 0.587, 0.114])
 
@@ -357,6 +359,7 @@ TROPHAEEN = {
     'waechtertuer-1': leuchter(1, LEUCHTER_TUER, 502),
     'ehrenhalle-2': leuchter(2, LEUCHTER_BREIT, 214, 794),
     'ehrenhalle-3': leuchter(3, LEUCHTER_GROSS, 214, 794),
+    'vitrine-1': leuchter(1, LEUCHTER_KLEIN, 402),
     'vitrine-3': leuchter(3, LEUCHTER_GROSS, 402),
     'waechtertuer-3': [kristall_neutral([(380, 0, 625, 300)])],
 }
@@ -412,7 +415,8 @@ AUFTRAEGE: dict[str, list[Callable[[np.ndarray, int], np.ndarray]]] = {
 
 
 def lade(pfad: Path) -> np.ndarray:
-    roh = subprocess.run(['git', 'show', f'{VORHER}:{pfad}'], cwd=WURZEL, capture_output=True, check=True).stdout
+    name = pfad.relative_to(BILDER).with_suffix('').as_posix().removesuffix('@2x')
+    roh = subprocess.run(['git', 'show', f'{NEU_GEMALT.get(name, VORHER)}:{pfad}'], cwd=WURZEL, capture_output=True, check=True).stdout
     return np.asarray(Image.open(BytesIO(roh)).convert('RGB'), dtype=float)
 
 

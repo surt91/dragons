@@ -19,7 +19,7 @@
   import SchattenEbenen from './SchattenEbenen.svelte';
   import { bildSchatten, maskenEbene, objektEbene, requisitSchatten, schattenEbene, umfangMitSchatten } from '../raeume/ebenen.ts';
   import { bildMaske } from './masken.ts';
-  import { bildUrl } from '../raeume/bildquellen.ts';
+  import { bildUrl, scharfeBildUrl } from '../raeume/bildquellen.ts';
   import {
     type Alphamaske, type Lage, type Rechteck, beschriftungGroesse, figurRahmenGeschaetzt, objektRahmen, objektZ,
     polygonRahmen, sucheTreffer,
@@ -447,7 +447,7 @@
                 style:border-image-repeat="stretch"
               ></div>
             {:else}
-              <img class="bild" src={bildUrl(o.bild)} alt="" draggable="false" style:transform={o.spiegeln ? 'scaleX(-1)' : undefined} />
+              <img class="bild" src={scharfeBildUrl(o.bild)} alt="" draggable="false" style:transform={o.spiegeln ? 'scaleX(-1)' : undefined} />
             {/if}
             {#if o.fuellung}
               {@const f = o.fuellung}

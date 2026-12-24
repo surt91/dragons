@@ -14,7 +14,7 @@ export function bildUrl(id: BildId): string {
   return url;
 }
 
-/** 2×-Fassung eines Raum-Hintergrunds für 4K/HiDPI, falls im Manifest vorhanden. */
+/** 2×-Fassung eines Bilds für 4K/HiDPI, falls im Manifest vorhanden. */
 function bildUrl2x(id: BildId): string | null {
   const datei = bild(id).zweiX;
   if (!datei) return null;
@@ -22,10 +22,10 @@ function bildUrl2x(id: BildId): string | null {
 }
 
 /**
- * URL eines Raum-Hintergrunds: auf 4K-/HiDPI-Bildschirmen (effektive Höhe > 1100 physische Pixel) die 2×-Fassung
- * (1800 px), auf 720p/1080p-1×-Bildschirmen die kompakte 900-px-Fassung.
+ * URL eines großflächig gezeigten Bilds (Raum-Hintergrund, Minispiel-Kulisse, großes Bildteil): auf 4K-/HiDPI-Bildschirmen
+ * (effektive Höhe > 1100 physische Pixel) die 2×-Fassung, sonst oder ohne eine solche die kompakte einfache.
  */
-export function hintergrundUrl(id: BildId): string {
+export function scharfeBildUrl(id: BildId): string {
   if (typeof window !== 'undefined' && window.innerHeight * (window.devicePixelRatio || 1) > 1100) {
     const gross = bildUrl2x(id);
     if (gross) return gross;

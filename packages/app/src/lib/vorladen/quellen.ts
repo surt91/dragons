@@ -13,7 +13,7 @@
 import { TEIL_DATEIEN, teilDateienFuer, teilDateienFuerEi } from '@drachen/darstellung';
 import { type Spielstand, aussehenVon, eiAussehen, kalender, stallDrachen, urkundeVon } from '@drachen/kern';
 import { BILDER, ladeklasse } from '../../raeume/bilder.ts';
-import { bildUrl } from '../../raeume/bildquellen.ts';
+import { bildUrl, scharfeBildUrl } from '../../raeume/bildquellen.ts';
 import { NAVIGATION, RAEUME, type Szene, szeneBilder, szeneFuer } from '../../raeume/index.ts';
 import type { BildEintrag, BildId } from '../../raeume/typen.ts';
 import { RIVALEN_SIEGEL_NAMEN, eigenesSiegelUrls } from '../komponenten/siegel.ts';
@@ -103,7 +103,7 @@ export function stufenBilder(
 /** Baut Posten zum gezielten Nachladen von Bedarfsbildern (Manifest-Schlüssel, ohne Doppelte und Daten-URLs). */
 export function bedarfsPosten(
   schluessel: readonly BildId[],
-  zuUrl: (id: BildId) => string = bildUrl,
+  zuUrl: (id: BildId) => string = scharfeBildUrl,
   dekodieren = true,
 ): Posten[] {
   const gesehen = new Set<string>();
@@ -129,7 +129,7 @@ export function vorladeEingabe(
     oberflaeche: OBERFLAECHE,
     // dazu das Siegel des eigenen Gestüts: nur das der gewählten Figur (stil/siegel/, je Figur ein Bild)
     spaeteOberflaeche: [...OBERFLAECHE_SPAETER, ...eigenesSiegelUrls(urkundeVon(stand).wappen)],
-    ersteSzene: szene ? szeneBilder(szene).map(bildUrl) : [],
+    ersteSzene: szene ? szeneBilder(szene).map(scharfeBildUrl) : [],
     teile: szeneTeile(szene),
     standTeile: standTeile(stand),
     weitereTeile: [...stand.markt.angebot.flatMap((a) => teilDateienFuer(aussehenVon(a.drache, stand.woche))), ...TEIL_DATEIEN],

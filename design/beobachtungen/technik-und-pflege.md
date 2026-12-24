@@ -25,6 +25,7 @@ Messung und Verfahren: [`werkzeuge/leistung/`](../../werkzeuge/leistung/README.m
 
 | Punkt | Quelle | Status | Idee |
 |---|---|---|---|
+| Firefox hat auf dem Rechenserver kein WebGL2; `abschluss.sh --firefox` ist dort in allen Tests rot, ohne etwas über das Spiel zu sagen. Bis das behoben ist, `--firefox --lokal` nehmen (am selben Tag 448 von 448 grün); dafür braucht `/tmp` einige GB frei, sonst entstehen leere Bilder und Tests scheitern ohne klare Meldung | Firefox-Lauf 2026-12-24 | offen | `einrichtung.ts` könnte bei Firefox ohne WebGL sofort abbrechen, statt alle Tests laufen zu lassen; auf dem Server Grafiktreiber für Firefox prüfen |
 | Firefox (Kontrolle, 2026-11-15): Im Zuchtnotizbuch (`47-notizbuch`, normal und groß) bricht die Tabelle der erschlossenen Gene nicht über die Spalten des Buchs um – am 2026-11-22 auf Grid-Zeilenblöcke (`NotizbuchFenster.svelte`) umgestellt | Firefox-Lauf der Oberflächenprüfung 2026-11-15 | zur Abnahme | beim nächsten `--firefox`-Lauf (`47-notizbuch`) gegenprüfen |
 | Firefox (Kontrolle, 2026-11-15): Im Ei-Fenster des Lindwurms (`54e-lindwurm-ei`) war die Zeile „Potenzial · Knochenleuchte“ halb angeschnitten – am 2026-11-22 `schnittkante.ts` um Debounce-Fallback & ganzzahlige Schritte erweitert | Firefox-Lauf der Oberflächenprüfung 2026-11-15 | zur Abnahme | beim nächsten `--firefox`-Lauf (`54e-lindwurm-ei`) gegenprüfen |
 

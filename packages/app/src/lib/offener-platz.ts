@@ -3,7 +3,7 @@
  * was die Seite schreibt, gehört diesem Platz, auch wenn inzwischen umgeschaltet wurde.
  */
 import { type Ladeergebnis, type Speicher, ladeSpielstand } from './speicher.ts';
-import { leseVerzeichnis, verzeichnisJetzt } from './plaetze.ts';
+import { type Umgebung, leseVerzeichnis, oeffneGestuet, schalteUm, verzeichnisJetzt } from './plaetze.ts';
 import { ERSTER_PLATZ, type PlatzId, neuePlatzId } from './platz-schluessel.ts';
 
 export interface Start {
@@ -34,6 +34,52 @@ export function bestimmeStart(speicher: Speicher | null, neueId: () => PlatzId =
     }
     default: return geladen satisfies never;
   }
+}
+
+export interface Suchergebnis {
+  /** Der nächste Start öffnet einen anderen Platz: neu laden, bevor hier etwas gespeichert ist. */
+  readonly neuLaden: boolean;
+  readonly hinweis: string | null;
+}
+
+/** So lange wartet der Start auf die Ablage. */
+const ABLAGE_WARTEN_MS = 3000;
+
+/**
+ * Sucht vor dem ersten Speichern in der Ablage nach dem vermissten Gestüt und öffnet es. Geht das nicht, beginnt das neue
+ * Spiel an einem Platz, unter dem dort nichts ruht: Sonst überschriebe es beim nächsten Auslagern den alten Stand.
+ */
+export async function sucheVermisstes(
+  u: Umgebung,
+  { platz, vermisst }: Pick<Start, 'platz' | 'vermisst'>,
+  pruefe: (stand: string) => string | null,
+  neueId: () => PlatzId = neuePlatzId,
+  wartenMs = ABLAGE_WARTEN_MS,
+): Promise<Suchergebnis> {
+  if (vermisst === null) return { neuLaden: false, hinweis: null };
+  // Nur die Liste hat eine Frist: Ein begonnenes Öffnen läuft zu Ende, sonst schaltete es mitten im Spiel um
+  const ruhend = await Promise.race([
+    u.ablage.liste().catch((e: unknown) => {
+      console.warn('Ruhende Gestüte nicht lesbar', e);
+      return null;
+    }),
+    new Promise<null>((ok) => setTimeout(() => ok(null), wartenMs)),
+  ]);
+  const id = vermisst === 'irgendeiner' ? ruhend?.[0] : ruhend?.find((x) => x === vermisst);
+  let hinweis: string | null = null;
+  if (id !== undefined) {
+    const fehler = await oeffneGestuet(u, id, pruefe).catch((e: unknown) => (e instanceof Error ? e.message : String(e)));
+    if (fehler === null) return { neuLaden: true, hinweis: null };
+    hinweis = `Ein früheres Gestüt ließ sich nicht öffnen (${fehler.replace(/\.$/, '')}). Du findest es im Menü unter „Deine Gestüte“.`;
+  }
+  if (vermisst !== 'irgendeiner') {
+    // `platz` ist schon ein neuer. Ohne Umschalten begänne jeder Start ein weiteres Gestüt
+    return { neuLaden: false, hinweis: schalteUm(u.speicher, platz) ?? hinweis };
+  }
+  if (ruhend !== null && !ruhend.includes(platz)) return { neuLaden: false, hinweis };
+  // Die Kennung der Seite steht fest, deshalb neu laden. Danach gibt es ein Verzeichnis, und die Suche wiederholt sich nicht
+  const fehler = schalteUm(u.speicher, neueId());
+  return { neuLaden: fehler === null, hinweis: fehler ?? hinweis };
 }
 
 /** `localStorage` oder `null`, wenn der Browser ihn nicht hergibt. */

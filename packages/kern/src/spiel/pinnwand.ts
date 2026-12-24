@@ -14,6 +14,7 @@
  *   nicht geändert hat. Gemerkt wird das in `stand.pinnwand` (`sehePinnwandAn`); sonst wird nichts gespeichert.
  */
 import { AUSFLUGSZIELE, type AusflugszielId } from './daten/ausfluege.ts';
+import { CHRONIK } from './daten/chronik.ts';
 import {
   AUSSCHNITT_TEXTE, type AusschnittAnlass, PINNWAND, PINNWAND_ART, PINNWAND_BRIEF, PINNWAND_GRUPPE, PINNWAND_GRUPPEN, PINNWAND_TEXTE,
   type PinnwandArt, type PinnwandGruppe, type Zettelform,
@@ -48,7 +49,8 @@ export type PinnwandZiel =
   | { readonly art: 'person'; readonly personalId: string }
   | { readonly art: 'ei'; readonly eiId: string }
   | { readonly art: 'brief'; readonly briefId: string }
-  | { readonly art: 'dossier'; readonly rivale: RivaleId };
+  | { readonly art: 'dossier'; readonly rivale: RivaleId }
+  | { readonly art: 'chronik'; readonly jahr: number };
 
 export interface PinnwandEintrag {
   readonly art: PinnwandArt;
@@ -296,6 +298,16 @@ function briefQuelle(stand: Spielstand): Roh[] {
   }));
 }
 
+/** Am Jahresanfang die neue Seite der Gestütschronik (ADR 0052). */
+function chronikQuelle(stand: Spielstand): Roh[] {
+  const { jahr, wocheImJahr } = kalender(stand.woche);
+  if (jahr === 1 || wocheImJahr > CHRONIK.zettelWochen) return [];
+  return [{
+    art: 'chronik', schluessel: `chronik:${jahr - 1}`, signatur: '', frist: null, titel: PINNWAND_TEXTE.chronikTitel,
+    zeilen: [text(PINNWAND_TEXTE.chronik, { jahr: String(jahr - 1) })], ziel: { art: 'chronik', jahr: jahr - 1 },
+  }];
+}
+
 // ---------------------------------------------------------------- Zeitungsausschnitte
 
 /** Ein Zeitungsausschnitt über das Aushängeschild eines Rivalen. */
@@ -401,6 +413,7 @@ const QUELLEN = {
   schonung: schonungQuelle,
   brief: briefQuelle,
   ausschnitt: ausschnittQuelle,
+  chronik: chronikQuelle,
 } as const satisfies Readonly<Record<PinnwandArt, (stand: Spielstand) => readonly Roh[]>>;
 
 // ---------------------------------------------------------------- Abfrage und Aktion

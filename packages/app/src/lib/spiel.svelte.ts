@@ -174,6 +174,7 @@ class Spiel {
       return;
     }
     if (hinweis) merkeHinweis(hinweis);
+    this.wechselt = true;
     neuLadenImHof();
     // Die Seite lädt neu; bis dahin nichts mehr aufbauen und nichts speichern
     await new Promise(() => undefined);

@@ -1528,6 +1528,10 @@ test('Abenteuer: Schatzsuche vom Gerücht bis in die Vitrine, mit „Karte lesen
     pruefe(await s.warteAuf(`!!document.querySelector('[data-fensterschicht] [data-probe-ergebnis="misslungen"]')`, 6000), 'Karte lesen misslungen');
     pruefe((await s.zaehle('[data-fensterschicht] [data-nochmal]')) === 1, 'der Bericht sagt, dass es wieder geht');
     await s.foto('a4-karte-lesen-daneben');
+    // Auch nach der misslungenen Grabung klingt der Tag aus; erst danach ist ein neuer Ausflug möglich
+    pruefe(await s.klickeSelektor('[data-fensterschicht] [data-folgeszene]'), 'weiter zum Ausklang');
+    pruefe(await s.warteAufText('Am Rand des Grabens'), 'Ausklang „Am Rand des Grabens“');
+    pruefe(await s.klickeSelektor('[data-fensterschicht] [data-ausflug-wahl] button:has-text("Den Heimweg antreten")'), 'Den Heimweg antreten');
     await s.schliesseAlles();
     const text = await seiteRuinen();
     pruefe(text.includes('auf der Spur') && text.includes('Ich vermute, die Spur führt weiter: Ruinen') && !text.includes('Gehoben'), 'die Schatzsuche ist noch offen');

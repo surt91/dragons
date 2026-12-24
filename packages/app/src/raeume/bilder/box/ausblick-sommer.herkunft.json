@@ -1,0 +1,15 @@
+{
+  "art": "requisit",
+  "schluessel": "box/ausblick-sommer",
+  "abgeleitet_von": [
+    "kontor/ausblick-sommer",
+    "box/box-stall"
+  ],
+  "bbox_buehne": [
+    738,
+    204,
+    880,
+    344
+  ],
+  "werkzeug": "werkzeuge/raeume/nachbessern.py"
+}

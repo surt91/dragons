@@ -15,5 +15,6 @@
   "groesse": [
     2800,
     900
-  ]
+  ],
+  "nachgebessert": "werkzeuge/raeume/nachbessern.py"
 }

@@ -102,5 +102,6 @@
       900
     ],
     "hinweis": "Truhe in situ mit durchgehend gewölbtem Deckel, Messingbändern und Füßen neu gemalt (2026-11-29)"
-  }
+  },
+  "nachgebessert": "werkzeuge/raeume/nachbessern.py"
 }

@@ -1,0 +1,15 @@
+{
+  "art": "requisit",
+  "schluessel": "labor/ausblick-1-links-herbst",
+  "abgeleitet_von": [
+    "kontor/ausblick-herbst",
+    "labor/labor-1"
+  ],
+  "bbox_buehne": [
+    722,
+    68,
+    893,
+    368
+  ],
+  "werkzeug": "werkzeuge/raeume/nachbessern.py"
+}

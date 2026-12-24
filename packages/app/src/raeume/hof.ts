@@ -55,7 +55,7 @@ function aufbauenHof(k: RaumKontext, v: Variante): Szene {
       bild: mitZeit ? zeitBild : bild,
       ...(winter && !mitZeit ? { winterFilter: true } : {}),
       ...(ersatz ? { platzhalter: true } : {}),
-      schatten: { breite: 0.92, hoehe: 0.36, dx: 0.08, dy: -0.12, deckung: winter ? 0.24 : 0.36 },
+      schatten: { breite: 1, hoehe: 0.38, dx: 0.1, dy: -0.11, deckung: winter ? 0.36 : 0.54 },
       hotspot: { text: `${info.stufenName}${belegung} – betreten`, aktion: zumRaum(g.raum), zeiger: 'gehen' },
     });
   }

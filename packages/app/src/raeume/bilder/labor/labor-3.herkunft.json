@@ -111,5 +111,6 @@
     "urteil": "ansehen"
   },
   "stem_erweitert": "grau-s4",
-  "geliefert_erweitert": "2026-11-15 00:09"
+  "geliefert_erweitert": "2026-11-15 00:09",
+  "nachgebessert": "werkzeuge/raeume/nachbessern.py"
 }

@@ -101,5 +101,6 @@
     }
   },
   "geliefert": "2026-11-16 13:24",
-  "webp_qualitaet": 82
+  "webp_qualitaet": 82,
+  "nachgebessert": "werkzeuge/raeume/nachbessern.py"
 }

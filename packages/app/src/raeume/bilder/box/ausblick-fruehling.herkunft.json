@@ -1,0 +1,15 @@
+{
+  "art": "requisit",
+  "schluessel": "box/ausblick-fruehling",
+  "abgeleitet_von": [
+    "kontor/ausblick-fruehling",
+    "box/box-stall"
+  ],
+  "bbox_buehne": [
+    738,
+    204,
+    880,
+    344
+  ],
+  "werkzeug": "werkzeuge/raeume/nachbessern.py"
+}

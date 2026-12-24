@@ -94,6 +94,17 @@ export function requisite(
   return { ...basis, art: 'requisit', requisit, b, h, platzhalter: true };
 }
 
+/**
+ * Ausblick je Jahreszeit in einem gemalten Fenster: freigestellte Scheiben (`<bild>-<jahreszeit>`, werkzeuge/raeume/
+ * nachbessern.py), deckungsgleich über dem Raumbild. Fehlt das Bild, bleibt die gemalte Scheibe, wie sie ist.
+ */
+export function fensterAusblick(v: Variante, stand: Spielstand, name: string, bild: string): Objekt[] {
+  const a = v.anker[name];
+  const schluessel = `${bild}-${jahreszeitVon(stand)}`;
+  if (!a || !gibtBild(schluessel)) return [];
+  return [{ art: 'bild', id: name, anker: name, bild: schluessel, x: a.x, y: a.y, z: 1, h: a.h ?? 100, schatten: false }];
+}
+
 /** Lichte Weite eines Rahmens auf der Bühne (Rechteck, in dem das Bild darin bleibt). */
 export interface LichteWeite {
   readonly x0: number;

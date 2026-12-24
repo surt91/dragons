@@ -8,7 +8,7 @@ import { type Drache, ehrentitel, lebensphase, pokale, schonungsGrund, sichtbare
 import { fenster, zumRaum, type RaumId } from '../lib/fenster.ts';
 import { BOX_NEST, BOX_STALL, BOX_VARIANTEN, BOX_WIESE } from './daten/box.ts';
 import {
-  anker, bilderrahmen, boxGrenzen, drachenAussehen, flaeche, futterName, grundSzene, kurzname, massstabFuer, requisite, stimmungName,
+  anker, bilderrahmen, boxGrenzen, drachenAussehen, fensterAusblick, flaeche, futterName, grundSzene, kurzname, massstabFuer, requisite, stimmungName,
   trogFutter,
 } from './hilfen.ts';
 import { bild, gibtBild } from './bilder.ts';
@@ -43,6 +43,7 @@ function aufbauenBox(k: RaumKontext, v: Variante): Szene {
   const objekte: Objekt[] = [];
   const flaechen: Flaeche[] = [];
   const schilder: Schild[] = [];
+  objekte.push(...fensterAusblick(v, s, 'ausblick', 'box/ausblick'));
   const ausgangText = zurueck === 'hof' ? 'Zurück zur Übersicht' : zurueck === 'bruthaus' ? 'Zurück ins Bruthaus' : 'Zurück in den Stall';
   flaechen.push({ id: 'ausgang', punkte: flaeche(v, 'ausgang'), hotspot: { text: ausgangText, aktion: zumRaum(zurueck), zeiger: 'gehen' } });
   if (!d) {

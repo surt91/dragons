@@ -44,6 +44,13 @@ function werkbankFlaeche(a: Anker): Polygon {
   return [[a.x - b / 2, a.y - h], [a.x + b / 2, a.y - h], [a.x + b / 2, a.y], [a.x - b / 2, a.y]];
 }
 
+/** Scheiben der beiden Fenster je Stufe (werkzeuge/raeume/nachbessern.py `FENSTER`), im Raum statt im Bild gemessen. */
+const AUSBLICK: Readonly<Record<1 | 2 | 3, Readonly<Record<'ausblick-links' | 'ausblick-rechts', Anker>>>> = {
+  1: { 'ausblick-links': { x: 463.5, y: 368, b: 171, h: 300 }, 'ausblick-rechts': { x: 1137, y: 368, b: 170, h: 300 } },
+  2: { 'ausblick-links': { x: 464, y: 368, b: 160, h: 298 }, 'ausblick-rechts': { x: 1132, y: 368, b: 160, h: 298 } },
+  3: { 'ausblick-links': { x: 505, y: 548, b: 132, h: 200 }, 'ausblick-rechts': { x: 1100, y: 548, b: 136, h: 200 } },
+};
+
 /** Macht aus einer Laborstufe das Panorama mit Werkecke. */
 function mitWerkecke(stufe: 1 | 2 | 3, v: Variante, bild: string): Variante {
   return {
@@ -52,7 +59,7 @@ function mitWerkecke(stufe: 1 | 2 | 3, v: Variante, bild: string): Variante {
     breite: LABOR_BREITE,
     seitenreserve: { links: RESERVE, rechts: 0 },
     blickStart: 800,
-    anker: { ...v.anker, werkbank: WERKBANK[stufe] },
+    anker: { ...v.anker, ...AUSBLICK[stufe], werkbank: WERKBANK[stufe] },
     flaechen: { ...v.flaechen, werkbank: werkbankFlaeche(WERKBANK[stufe]), ...AUSGANG },
     platzhalter: v.platzhalter ?? (istPlatzhalter(`labor/werkecke-${stufe}`) ? 'Labor: Werkecke als Platzhalter-Skizze' : undefined),
   };

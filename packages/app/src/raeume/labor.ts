@@ -14,7 +14,7 @@ import { type GeraetId, type WissenschaftlerFach, GERAETE, belegteStellplaetze, 
 import { fenster, zumRaum } from '../lib/fenster.ts';
 import { gibtBild, istPlatzhalter } from './bilder.ts';
 import { LABOR_VARIANTEN } from './daten/labor.ts';
-import { anker, ankerRechteck, anzahl, flaeche, grundSzene, personalFigur } from './hilfen.ts';
+import { anker, ankerRechteck, anzahl, fensterAusblick, flaeche, grundSzene, personalFigur } from './hilfen.ts';
 import type { Flaeche, Objekt, RaumDef, RaumKontext, Schild, Szene, Variante } from './typen.ts';
 
 export type LaborGeraet = Exclude<GeraetId, 'schierlampe'>;
@@ -78,6 +78,9 @@ function aufbauenLabor(k: RaumKontext, v: Variante): Szene {
   const objekte: Objekt[] = [];
   const flaechen: Flaeche[] = [];
   const schilder: Schild[] = [];
+
+  const stufe = LABOR_VARIANTEN.indexOf(v) + 1;
+  for (const seite of ['links', 'rechts']) objekte.push(...fensterAusblick(v, s, `ausblick-${seite}`, `labor/ausblick-${stufe}-${seite}`));
 
   for (const [g, def] of Object.entries(LABOR_GERAETE) as [LaborGeraet, (typeof LABOR_GERAETE)[LaborGeraet]][]) {
     const a = anker(v, g);

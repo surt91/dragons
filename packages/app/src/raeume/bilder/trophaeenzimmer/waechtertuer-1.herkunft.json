@@ -9,5 +9,6 @@
     1000,
     900
   ],
-  "geliefert": "2026-12-01"
+  "geliefert": "2026-12-01",
+  "nachgebessert": "werkzeuge/raeume/nachbessern.py"
 }

@@ -982,6 +982,78 @@
     "hoehe": 1000,
     "vorladen": "bedarf"
   },
+  "box/ausblick-fruehling": {
+    "datei": "box/ausblick-fruehling.webp",
+    "art": "sprite",
+    "breite": 284,
+    "hoehe": 280,
+    "fuss": [
+      0.5,
+      1.0
+    ],
+    "stand": [
+      0.0,
+      1.0
+    ],
+    "schwerpunkt": [
+      0.5,
+      0.5
+    ]
+  },
+  "box/ausblick-herbst": {
+    "datei": "box/ausblick-herbst.webp",
+    "art": "sprite",
+    "breite": 284,
+    "hoehe": 280,
+    "fuss": [
+      0.5,
+      1.0
+    ],
+    "stand": [
+      0.0,
+      1.0
+    ],
+    "schwerpunkt": [
+      0.5,
+      0.5
+    ]
+  },
+  "box/ausblick-sommer": {
+    "datei": "box/ausblick-sommer.webp",
+    "art": "sprite",
+    "breite": 284,
+    "hoehe": 280,
+    "fuss": [
+      0.5,
+      1.0
+    ],
+    "stand": [
+      0.0,
+      1.0
+    ],
+    "schwerpunkt": [
+      0.5,
+      0.5
+    ]
+  },
+  "box/ausblick-winter": {
+    "datei": "box/ausblick-winter.webp",
+    "art": "sprite",
+    "breite": 284,
+    "hoehe": 280,
+    "fuss": [
+      0.5,
+      1.0
+    ],
+    "stand": [
+      0.0,
+      1.0
+    ],
+    "schwerpunkt": [
+      0.5,
+      0.5
+    ]
+  },
   "box/box-nest": {
     "datei": "box/box-nest.webp",
     "art": "hintergrund",
@@ -3443,6 +3515,438 @@
     "art": "schatten",
     "breite": 285,
     "hoehe": 717
+  },
+  "labor/ausblick-1-links-fruehling": {
+    "datei": "labor/ausblick-1-links-fruehling.webp",
+    "art": "sprite",
+    "breite": 342,
+    "hoehe": 600,
+    "fuss": [
+      0.5,
+      1.0
+    ],
+    "stand": [
+      0.0,
+      1.0
+    ],
+    "schwerpunkt": [
+      0.5,
+      0.5
+    ]
+  },
+  "labor/ausblick-1-links-herbst": {
+    "datei": "labor/ausblick-1-links-herbst.webp",
+    "art": "sprite",
+    "breite": 342,
+    "hoehe": 600,
+    "fuss": [
+      0.5,
+      1.0
+    ],
+    "stand": [
+      0.0,
+      1.0
+    ],
+    "schwerpunkt": [
+      0.5,
+      0.5
+    ]
+  },
+  "labor/ausblick-1-links-sommer": {
+    "datei": "labor/ausblick-1-links-sommer.webp",
+    "art": "sprite",
+    "breite": 342,
+    "hoehe": 600,
+    "fuss": [
+      0.5,
+      1.0
+    ],
+    "stand": [
+      0.0,
+      1.0
+    ],
+    "schwerpunkt": [
+      0.5,
+      0.5
+    ]
+  },
+  "labor/ausblick-1-links-winter": {
+    "datei": "labor/ausblick-1-links-winter.webp",
+    "art": "sprite",
+    "breite": 342,
+    "hoehe": 600,
+    "fuss": [
+      0.5,
+      1.0
+    ],
+    "stand": [
+      0.0,
+      1.0
+    ],
+    "schwerpunkt": [
+      0.5,
+      0.5
+    ]
+  },
+  "labor/ausblick-1-rechts-fruehling": {
+    "datei": "labor/ausblick-1-rechts-fruehling.webp",
+    "art": "sprite",
+    "breite": 340,
+    "hoehe": 600,
+    "fuss": [
+      0.5,
+      1.0
+    ],
+    "stand": [
+      0.0,
+      1.0
+    ],
+    "schwerpunkt": [
+      0.5,
+      0.5
+    ]
+  },
+  "labor/ausblick-1-rechts-herbst": {
+    "datei": "labor/ausblick-1-rechts-herbst.webp",
+    "art": "sprite",
+    "breite": 340,
+    "hoehe": 600,
+    "fuss": [
+      0.5,
+      1.0
+    ],
+    "stand": [
+      0.0,
+      1.0
+    ],
+    "schwerpunkt": [
+      0.5,
+      0.5
+    ]
+  },
+  "labor/ausblick-1-rechts-sommer": {
+    "datei": "labor/ausblick-1-rechts-sommer.webp",
+    "art": "sprite",
+    "breite": 340,
+    "hoehe": 600,
+    "fuss": [
+      0.5,
+      1.0
+    ],
+    "stand": [
+      0.0,
+      1.0
+    ],
+    "schwerpunkt": [
+      0.5,
+      0.5
+    ]
+  },
+  "labor/ausblick-1-rechts-winter": {
+    "datei": "labor/ausblick-1-rechts-winter.webp",
+    "art": "sprite",
+    "breite": 340,
+    "hoehe": 600,
+    "fuss": [
+      0.5,
+      1.0
+    ],
+    "stand": [
+      0.0,
+      1.0
+    ],
+    "schwerpunkt": [
+      0.5,
+      0.5
+    ]
+  },
+  "labor/ausblick-2-links-fruehling": {
+    "datei": "labor/ausblick-2-links-fruehling.webp",
+    "art": "sprite",
+    "breite": 320,
+    "hoehe": 596,
+    "fuss": [
+      0.5,
+      1.0
+    ],
+    "stand": [
+      0.0,
+      1.0
+    ],
+    "schwerpunkt": [
+      0.5,
+      0.5
+    ]
+  },
+  "labor/ausblick-2-links-herbst": {
+    "datei": "labor/ausblick-2-links-herbst.webp",
+    "art": "sprite",
+    "breite": 320,
+    "hoehe": 596,
+    "fuss": [
+      0.5,
+      1.0
+    ],
+    "stand": [
+      0.0,
+      1.0
+    ],
+    "schwerpunkt": [
+      0.5,
+      0.5
+    ]
+  },
+  "labor/ausblick-2-links-sommer": {
+    "datei": "labor/ausblick-2-links-sommer.webp",
+    "art": "sprite",
+    "breite": 320,
+    "hoehe": 596,
+    "fuss": [
+      0.5,
+      1.0
+    ],
+    "stand": [
+      0.0,
+      1.0
+    ],
+    "schwerpunkt": [
+      0.5,
+      0.5
+    ]
+  },
+  "labor/ausblick-2-links-winter": {
+    "datei": "labor/ausblick-2-links-winter.webp",
+    "art": "sprite",
+    "breite": 320,
+    "hoehe": 596,
+    "fuss": [
+      0.5,
+      1.0
+    ],
+    "stand": [
+      0.0,
+      1.0
+    ],
+    "schwerpunkt": [
+      0.5,
+      0.5
+    ]
+  },
+  "labor/ausblick-2-rechts-fruehling": {
+    "datei": "labor/ausblick-2-rechts-fruehling.webp",
+    "art": "sprite",
+    "breite": 320,
+    "hoehe": 596,
+    "fuss": [
+      0.5,
+      1.0
+    ],
+    "stand": [
+      0.0,
+      1.0
+    ],
+    "schwerpunkt": [
+      0.5,
+      0.5
+    ]
+  },
+  "labor/ausblick-2-rechts-herbst": {
+    "datei": "labor/ausblick-2-rechts-herbst.webp",
+    "art": "sprite",
+    "breite": 320,
+    "hoehe": 596,
+    "fuss": [
+      0.5,
+      1.0
+    ],
+    "stand": [
+      0.0,
+      1.0
+    ],
+    "schwerpunkt": [
+      0.5,
+      0.5
+    ]
+  },
+  "labor/ausblick-2-rechts-sommer": {
+    "datei": "labor/ausblick-2-rechts-sommer.webp",
+    "art": "sprite",
+    "breite": 320,
+    "hoehe": 596,
+    "fuss": [
+      0.5,
+      1.0
+    ],
+    "stand": [
+      0.0,
+      1.0
+    ],
+    "schwerpunkt": [
+      0.5,
+      0.5
+    ]
+  },
+  "labor/ausblick-2-rechts-winter": {
+    "datei": "labor/ausblick-2-rechts-winter.webp",
+    "art": "sprite",
+    "breite": 320,
+    "hoehe": 596,
+    "fuss": [
+      0.5,
+      1.0
+    ],
+    "stand": [
+      0.0,
+      1.0
+    ],
+    "schwerpunkt": [
+      0.5,
+      0.5
+    ]
+  },
+  "labor/ausblick-3-links-fruehling": {
+    "datei": "labor/ausblick-3-links-fruehling.webp",
+    "art": "sprite",
+    "breite": 264,
+    "hoehe": 400,
+    "fuss": [
+      0.5,
+      1.0
+    ],
+    "stand": [
+      0.0,
+      1.0
+    ],
+    "schwerpunkt": [
+      0.5,
+      0.5
+    ]
+  },
+  "labor/ausblick-3-links-herbst": {
+    "datei": "labor/ausblick-3-links-herbst.webp",
+    "art": "sprite",
+    "breite": 264,
+    "hoehe": 400,
+    "fuss": [
+      0.5,
+      1.0
+    ],
+    "stand": [
+      0.0,
+      1.0
+    ],
+    "schwerpunkt": [
+      0.5,
+      0.5
+    ]
+  },
+  "labor/ausblick-3-links-sommer": {
+    "datei": "labor/ausblick-3-links-sommer.webp",
+    "art": "sprite",
+    "breite": 264,
+    "hoehe": 400,
+    "fuss": [
+      0.5,
+      1.0
+    ],
+    "stand": [
+      0.0,
+      1.0
+    ],
+    "schwerpunkt": [
+      0.5,
+      0.5
+    ]
+  },
+  "labor/ausblick-3-links-winter": {
+    "datei": "labor/ausblick-3-links-winter.webp",
+    "art": "sprite",
+    "breite": 264,
+    "hoehe": 400,
+    "fuss": [
+      0.5,
+      1.0
+    ],
+    "stand": [
+      0.0,
+      1.0
+    ],
+    "schwerpunkt": [
+      0.5,
+      0.5
+    ]
+  },
+  "labor/ausblick-3-rechts-fruehling": {
+    "datei": "labor/ausblick-3-rechts-fruehling.webp",
+    "art": "sprite",
+    "breite": 272,
+    "hoehe": 400,
+    "fuss": [
+      0.5,
+      1.0
+    ],
+    "stand": [
+      0.0,
+      1.0
+    ],
+    "schwerpunkt": [
+      0.5,
+      0.5
+    ]
+  },
+  "labor/ausblick-3-rechts-herbst": {
+    "datei": "labor/ausblick-3-rechts-herbst.webp",
+    "art": "sprite",
+    "breite": 272,
+    "hoehe": 400,
+    "fuss": [
+      0.5,
+      1.0
+    ],
+    "stand": [
+      0.0,
+      1.0
+    ],
+    "schwerpunkt": [
+      0.5,
+      0.5
+    ]
+  },
+  "labor/ausblick-3-rechts-sommer": {
+    "datei": "labor/ausblick-3-rechts-sommer.webp",
+    "art": "sprite",
+    "breite": 272,
+    "hoehe": 400,
+    "fuss": [
+      0.5,
+      1.0
+    ],
+    "stand": [
+      0.0,
+      1.0
+    ],
+    "schwerpunkt": [
+      0.5,
+      0.5
+    ]
+  },
+  "labor/ausblick-3-rechts-winter": {
+    "datei": "labor/ausblick-3-rechts-winter.webp",
+    "art": "sprite",
+    "breite": 272,
+    "hoehe": 400,
+    "fuss": [
+      0.5,
+      1.0
+    ],
+    "stand": [
+      0.0,
+      1.0
+    ],
+    "schwerpunkt": [
+      0.5,
+      0.5
+    ]
   },
   "labor/blutprobenkasten": {
     "datei": "labor/blutprobenkasten.webp",

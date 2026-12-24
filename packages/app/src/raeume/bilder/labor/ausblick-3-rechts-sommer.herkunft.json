@@ -1,0 +1,15 @@
+{
+  "art": "requisit",
+  "schluessel": "labor/ausblick-3-rechts-sommer",
+  "abgeleitet_von": [
+    "kontor/ausblick-sommer",
+    "labor/labor-3"
+  ],
+  "bbox_buehne": [
+    1376,
+    348,
+    1512,
+    548
+  ],
+  "werkzeug": "werkzeuge/raeume/nachbessern.py"
+}

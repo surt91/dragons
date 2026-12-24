@@ -9,6 +9,7 @@ import type { Objekt, Szene, Variante } from '../src/raeume/typen.ts';
 import { BUEHNE } from '../src/raeume/typen.ts';
 import { STALL_MASSE, STALL_VARIANTEN } from '../src/raeume/daten/stall.ts';
 import { BRUTHAUS_VARIANTEN } from '../src/raeume/daten/bruthaus.ts';
+import { BOX_NEST, BOX_STALL } from '../src/raeume/daten/box.ts';
 import { LABOR_VARIANTEN } from '../src/raeume/daten/labor.ts';
 import { HOF } from '../src/raeume/daten/hof.ts';
 import { LABOR_GERAETE } from '../src/raeume/labor.ts';
@@ -858,6 +859,25 @@ describe('Platzhalter-Vollprüfung (Vor-1.0-Absicherung)', () => {
       expect(szeneFuer('stadt', s).winter).toBe(jz === 'winter');
       expect(szeneFuer('haendlerhof', s).winter).toBe(jz === 'winter');
       expect(szeneFuer('box', s, a!.id).winter).toBe(jz === 'winter');
+    }
+  });
+});
+
+describe('Fenster zeigen die Jahreszeit (Prüfung 2026-12-24, B9)', () => {
+  it('Box und Labor: je Fenster und Jahreszeit ein Ausblick, deckungsgleich mit dem Raumbild', () => {
+    const faelle: [Variante, string, string, number][] = [
+      [BOX_STALL, 'ausblick', 'box/ausblick', 0], [BOX_NEST, 'ausblick', 'box/ausblick', 0],
+      ...LABOR_VARIANTEN.flatMap((v, i) => ['links', 'rechts'].map((seite): [Variante, string, string, number] => [
+        v, `ausblick-${seite}`, `labor/ausblick-${i + 1}-${seite}`, 344,
+      ])),
+    ];
+    for (const [v, name, bildName, reserve] of faelle) {
+      for (const j of ['fruehling', 'sommer', 'herbst', 'winter']) {
+        const id = `${bildName}-${j}`;
+        pruefeBildteil(id, v.anker[name]!, reserve);
+        // Fußpunkt unten in der Mitte: Die Glasfläche endet über dem Bildrand, gemessen läge das Bild verschoben
+        expect(bild(id).fuss, id).toEqual([0.5, 1]);
+      }
     }
   });
 });

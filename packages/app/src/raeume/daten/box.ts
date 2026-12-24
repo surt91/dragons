@@ -38,6 +38,8 @@ const ph = (schluessel: string, text: string): string | undefined => (gibtBild(s
  * die Schwanzspitze hinter dem Trog.
  */
 const GEGENSTAENDE_STALL = {
+  // Scheiben des Fensters an der Rückwand (werkzeuge/raeume/nachbessern.py `FENSTER`)
+  ausblick: { x: 809, y: 344, b: 142, h: 140 },
   schild: { x: 800, y: 118 },
   // in situ gezeichnet (werkzeuge/raeume/insitu.py, box-*), in der Größe ihres Platzes: An der Rückwand (0,58-fach,
   // Mensch dort ≈ 133 px) misst das Bild ≈ 1,5 m, der Sattel auf dem Bock ≈ 1,2 m, vorn der Ball ≈ 0,6 m

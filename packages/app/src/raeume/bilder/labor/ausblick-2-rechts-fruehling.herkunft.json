@@ -1,0 +1,15 @@
+{
+  "art": "requisit",
+  "schluessel": "labor/ausblick-2-rechts-fruehling",
+  "abgeleitet_von": [
+    "kontor/ausblick-fruehling",
+    "labor/labor-2"
+  ],
+  "bbox_buehne": [
+    1396,
+    70,
+    1556,
+    368
+  ],
+  "werkzeug": "werkzeuge/raeume/nachbessern.py"
+}

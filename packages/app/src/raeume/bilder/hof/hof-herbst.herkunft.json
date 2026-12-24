@@ -111,5 +111,6 @@
     "urteil": "ansehen"
   },
   "stem_erweitert": "spiegel-s4",
-  "geliefert_erweitert": "2026-11-14 15:05"
+  "geliefert_erweitert": "2026-11-14 15:05",
+  "nachgebessert": "werkzeuge/raeume/nachbessern.py"
 }

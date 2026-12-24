@@ -156,7 +156,9 @@
     {/each}
     <text x={b / 2} y={h * 0.72} text-anchor="middle" font-size={Math.min(15, b * 0.1)} fill="#fff1c8">{r.name}</text>
   {:else if r.typ === 'staubumriss'}
-    <ellipse cx={b / 2} cy={h * 0.6} rx={b * 0.46} ry={h * 0.36} fill="#fff" fill-opacity=".08" stroke="#f4e8c8" stroke-opacity=".45" stroke-width="2" stroke-dasharray="7 6" />
+    <!-- Staubrand, wo ein Gerät stehen könnte: hell in der Mitte, weich auslaufend -->
+    <ellipse cx={b / 2} cy={h * 0.6} rx={b * 0.46} ry={h * 0.36} fill="#5a3d1e" fill-opacity=".16" style:filter="blur({Math.max(2, h * 0.09)}px)" />
+    <ellipse cx={b / 2} cy={h * 0.6} rx={b * 0.38} ry={h * 0.27} fill="#fff6dc" fill-opacity=".42" style:filter="blur({Math.max(1.5, h * 0.07)}px)" />
   {:else if r.typ === 'strohlager'}
     <ellipse cx={b / 2} cy={h * 0.6} rx={b * 0.5} ry={h * 0.38} fill="#c9a24e" />
     {#each Array.from({ length: 22 }, (_, i) => i) as i (i)}

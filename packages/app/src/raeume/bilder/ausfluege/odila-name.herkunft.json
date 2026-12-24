@@ -1,10 +1,17 @@
 {
   "raum": "ausfluege",
   "teil": "odila-name",
-  "modell": "nano-banana-3",
+  "modell": "nano-banana-3 (agy -p)",
   "groesse": [
     1500,
     1000
   ],
-  "geliefert": "2026-12-13"
+  "geliefert": "2026-12-13",
+  "szene": "odila-name",
+  "datum": "2026-12-24",
+  "roh_groesse": [
+    1248,
+    832
+  ],
+  "prompt": "Hand-drawn European picture-book illustration: warm dark-brown ink outlines, fine hatching, translucent but saturated watercolour with a fully painted sky, soft irregular watercolour edge fading into cream paper. No text, no lettering, no frame. Keep the composition of the FIRST attached image (Odila at the table, leather collar with a shining brass plate, open book, quill, jackdaw at the window, fireplace). Change only her appearance so that she is clearly the SAME woman as in the SECOND image: short loose silver-grey hair, brown fringed wool shawl over a cream long-sleeved dress, same friendly old face. The brass plate carries no readable text."
 }

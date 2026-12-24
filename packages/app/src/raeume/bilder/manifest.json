@@ -234,16 +234,16 @@
   "ausfluege/gruft-epilog": {
     "datei": "ausfluege/gruft-epilog.webp",
     "art": "hintergrund",
-    "breite": 960,
-    "hoehe": 640,
+    "breite": 1500,
+    "hoehe": 1000,
     "quelle": "image-generator (Nano Banana): gruft-epilog",
     "vorladen": "bedarf"
   },
   "ausfluege/gruft-ruhe": {
     "datei": "ausfluege/gruft-ruhe.webp",
     "art": "hintergrund",
-    "breite": 960,
-    "hoehe": 640,
+    "breite": 1500,
+    "hoehe": 1000,
     "quelle": "image-generator (Nano Banana): gruft-ruhe",
     "vorladen": "bedarf"
   },
@@ -752,6 +752,13 @@
     "hoehe": 1000,
     "vorladen": "bedarf"
   },
+  "ausfluege/ruinen-mosaik-winter": {
+    "datei": "ausfluege/ruinen-mosaik-winter.webp",
+    "art": "hintergrund",
+    "breite": 1500,
+    "hoehe": 1000,
+    "vorladen": "bedarf"
+  },
   "ausfluege/ruinen-truhe": {
     "datei": "ausfluege/ruinen-truhe.webp",
     "art": "hintergrund",
@@ -764,6 +771,13 @@
     "art": "hintergrund",
     "breite": 960,
     "hoehe": 640,
+    "vorladen": "bedarf"
+  },
+  "ausfluege/ruinen-turm-winter": {
+    "datei": "ausfluege/ruinen-turm-winter.webp",
+    "art": "hintergrund",
+    "breite": 1500,
+    "hoehe": 1000,
     "vorladen": "bedarf"
   },
   "ausfluege/ruinen-warme-steine": {
@@ -895,8 +909,22 @@
     "hoehe": 1000,
     "vorladen": "bedarf"
   },
+  "ausfluege/wald-baumstamm-winter": {
+    "datei": "ausfluege/wald-baumstamm-winter.webp",
+    "art": "hintergrund",
+    "breite": 1500,
+    "hoehe": 1000,
+    "vorladen": "bedarf"
+  },
   "ausfluege/wald-eichhoernchen": {
     "datei": "ausfluege/wald-eichhoernchen.webp",
+    "art": "hintergrund",
+    "breite": 1500,
+    "hoehe": 1000,
+    "vorladen": "bedarf"
+  },
+  "ausfluege/wald-eichhoernchen-winter": {
+    "datei": "ausfluege/wald-eichhoernchen-winter.webp",
     "art": "hintergrund",
     "breite": 1500,
     "hoehe": 1000,
@@ -911,6 +939,13 @@
   },
   "ausfluege/wald-vogelsang": {
     "datei": "ausfluege/wald-vogelsang.webp",
+    "art": "hintergrund",
+    "breite": 1500,
+    "hoehe": 1000,
+    "vorladen": "bedarf"
+  },
+  "ausfluege/wald-vogelsang-winter": {
+    "datei": "ausfluege/wald-vogelsang-winter.webp",
     "art": "hintergrund",
     "breite": 1500,
     "hoehe": 1000,

@@ -4,17 +4,17 @@
   "szene": "gruft-abstieg",
   "ziel": "ruinen",
   "stil": "papier-federaquarell",
-  "modell": "Qwen-Image 2.1 (lokaler Bildserver)",
-  "datum": "2026-11-29",
+  "modell": "nano-banana-3 (agy -p)",
+  "datum": "2026-12-24",
   "groesse": [
     1500,
     1000
   ],
   "roh_groesse": [
-    1200,
-    800
+    1248,
+    832
   ],
-  "prompt": "A hand-coloured pen drawing like a naturalist's study, filling the whole image from edge to edge, 3:2 horizontal landscape composition: firm, lively line work in warm brown ink with fine parallel hatching in the shadows, washed over with transparent watercolour in natural colours so that the ink lines show through everywhere, on cream paper that is left open for the lights. Everything is washed in clear, light watercolour colours – bright and airy with the paper showing through, no dark heavy areas, no opaque paint, no smooth digital shading, no painted light effects, no white borders, no frame and no text. Match the exact pen-and-watercolour style of the attached reference images. Subject: Beneath the broken vaulted stone arches of a ruined hilltop castle, a broad weathered stone staircase dusted with delicate white hoarfrost descends gently toward an open medieval stone hall below; soft pale daylight streams down from the broken upper arches keeping all colours bright, light and transparent watercolour. The lower foreground is a flat open strip of worn pale castle flagstones. Seen from a slightly elevated frontal view like a flat paper-theatre backdrop; keep the entire lower foreground strip clear and unobstructed as a stage floor. Empty scene: strictly no dragons, no people, no animals.",
+  "prompt": "Hand-drawn European picture-book illustration: warm dark-brown ink outlines, fine hatching, translucent but saturated watercolour with a fully painted sky, soft irregular watercolour edge fading into cream paper. No text, no lettering, no frame. Repaint the FIRST attached image in the richer, fuller colouring of the SECOND attached image (style reference only – do not take over its objects). Keep the composition, camera, place and every object of the first image exactly where they are and at the same size. Paint the empty cream paper areas (sky, distance, ground) as real watercolour landscape. Keep the lower foreground and the free side empty – a dragon figure is placed there later. Stone stairway down into a frosty crypt beneath castle ruins, cold blue light below.",
   "entscheidung": "Auftraggeber 2026-11-29 (Skelettdrachen-Quest Abenteuer E–H, ADR 0032)",
   "neu_geliefert": "2026-12-24"
 }

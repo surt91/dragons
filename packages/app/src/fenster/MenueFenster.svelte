@@ -64,6 +64,7 @@
       { name: 'Standardtafel', fenster: { art: 'standardtafel' } },
       { name: 'Baupläne', fenster: { art: 'bauplaene' } },
       { name: 'Jahreswertung', fenster: { art: 'jahreswertung' } },
+      { name: 'Gestütschronik', fenster: { art: 'chronik' } },
       { name: 'Truhe', fenster: { art: 'finanzen' } },
       { name: 'Zuchtnotizbuch', fenster: { art: 'notizbuch' } },
       { name: 'Eigene Zuchtziele', fenster: { art: 'notizbuch', reiter: 'ziele' } },

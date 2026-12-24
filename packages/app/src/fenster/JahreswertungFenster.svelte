@@ -5,11 +5,12 @@
   Tabelle der Kampfliga (ADR 0033, `LigaTabelle`); ihr Erster bekommt am Jahresende den Ligapokal. Darunter steht nur
   die gewählte Rangliste aller neun Gestüte: Rang (Platz 1 bis 3 als Medaille), Punkte mit Balken und die Plätze
   1 bis 4 in eigenen Spalten. Das eigene Gestüt ist hervorgehoben; die Gestüte der Rivalen mit Züchter öffnen ihre
-  Dossier (ADR 0027, ADR 0030; nur bei Rivalen, denen das Gestüt begegnet ist). Dazu die bisherigen Ehrungen.
+  Dossier (ADR 0027, ADR 0030; nur bei Rivalen, denen das Gestüt begegnet ist). Dazu die bisherigen Ehrungen. Bei
+  abgeschlossenen Jahren führt ein Knopf zur Seite der Gestütschronik (ADR 0052).
 -->
 <script lang="ts">
   import EigenMarke from '../lib/komponenten/EigenMarke.svelte';
-  import { DISZIPLINEN, DISZIPLIN_NAMEN, JAHRESWERTUNG, LIGEN, eigeneZeile, jahreswertung, kalender, rivaleBegegnet, wertungsTitel, zuechter, type Wertungstabelle } from '@drachen/kern';
+  import { DISZIPLINEN, DISZIPLIN_NAMEN, JAHRESWERTUNG, LIGEN, chronikJahre, eigeneZeile, jahreswertung, kalender, rivaleBegegnet, wertungsTitel, zuechter, type Wertungstabelle } from '@drachen/kern';
   import LigaTabelle from '../lib/komponenten/LigaTabelle.svelte';
   import type { InfoSchluessel } from '../lib/katalog.ts';
   import { oberflaeche } from '../lib/oberflaeche.svelte.ts';
@@ -19,13 +20,13 @@
   import { spiel } from '../lib/spiel.svelte.ts';
   import { DISZIPLIN_ANZEIGE } from '../lib/disziplinen.ts';
 
-  let { schliessen }: { schliessen: () => void } = $props();
+  let { jahr: jahrStart, schliessen }: { jahr?: number; schliessen: () => void } = $props();
   const s = $derived(spiel.stand);
   const jahr = $derived(kalender(s.woche).jahr);
   let gewaehlt = $state<number | null>(null);
   /** Zu Jahresbeginn (noch nichts gewertet) zeigt das Fenster zuerst das abgelaufene Jahr. */
   const vorgabe = $derived(jahr > 1 && jahreswertung(s, jahr).gewertet === 0 ? jahr - 1 : jahr);
-  const wertung = $derived(jahreswertung(s, gewaehlt ?? vorgabe));
+  const wertung = $derived(jahreswertung(s, gewaehlt ?? jahrStart ?? vorgabe));
   const ehrungen = $derived([...s.wettbewerb.ehrungen].reverse());
 
   const schluessel = (t: Wertungstabelle) => `${t.liga}-${t.disziplin}`;
@@ -137,7 +138,7 @@
       {#each ehrungen as e, i (i)}<li>Jahr {e.jahr}: {e.rang === 1 ? wertungsTitel(e.liga, e.disziplin) : `Platz ${e.rang}, ${LIGEN[e.liga].bezeichnung} ${DISZIPLIN_NAMEN[e.disziplin]}`} · {e.punkte} Punkte · {e.preisgeld} Gold · Ruf +{e.ruf}</li>{/each}
     </ul>
   {/if}
-  {#snippet fuss()}<button class="knopf" type="button" onclick={schliessen}>Schließen</button>{/snippet}
+  {#snippet fuss()}{#if chronikJahre(s).includes(wertung.jahr)}<button class="knopf leise" type="button" data-zur-chronik onclick={() => oberflaeche.ersetze({ art: 'chronik', jahr: wertung.jahr })}><Piktogramm name="buch" /> Chronik</button>{/if}<button class="knopf" type="button" onclick={schliessen}>Schließen</button>{/snippet}
 </Fenster>
 
 <style>

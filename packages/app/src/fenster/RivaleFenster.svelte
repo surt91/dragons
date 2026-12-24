@@ -5,12 +5,12 @@
   steht klein das Siegel, mit dem der Züchter seine Briefe siegelt, mit Bändern wie auf den Briefen (ohne Bänder schnitt
   der Zuschnitt das Wachs unten ab, Spieltest 2, Nr. 13). Alles kommt aus `rivalenKarte` im Kern. Eine
   Akte gibt es erst, wenn das Gestüt dem Rivalen begegnet ist (`rivaleBegegnet`); vorher sagt das Fenster nur das.
-  Haken: `data-rivalenkarte`, `data-bilanz`, `data-verhaeltnis`, `data-frueher`.
+  Haken: `data-rivalenkarte`, `data-bilanz`, `data-verhaeltnis`, `data-zuchttausch`, `data-frueher`.
 -->
 <script lang="ts">
   import {
     ARTEN, AUSHAENGESCHILD, type Ausgang, DISZIPLIN_NAMEN, LAUFBAHN, LIGEN, type RivaleId, kalender, JAHRESZEIT_NAMEN, rivaleBegegnet,
-    rivalenKarte, rivalenVerhaeltnis, rivalenVorstellung,
+    rivalenKarte, rivalenVerhaeltnis, rivalenVorstellung, tauschGrund,
   } from '@drachen/kern';
   import Fenster from './Fenster.svelte';
   import Portraet from './Portraet.svelte';
@@ -63,6 +63,12 @@
       {#if vorstellung}<p class="klein leise" data-erstbegegnung>Erste Begegnung: {vorstellung.anlassLabel} · {wann(vorstellung.begegnung.woche)}</p>{/if}
       {#if verhaeltnis}
         <p class="klein" data-verhaeltnis={verhaeltnis.stufe}><Piktogramm name="herz" /> Verhältnis: <strong>{verhaeltnis.name}</strong><Info von="verhaeltnis" />{#if verhaeltnis.naechste}<span class="leise">&nbsp;· noch {anzahl(verhaeltnis.naechste.fehlen, 'Punkt', 'Punkte')} bis {verhaeltnis.naechste.name}</span>{/if}</p>
+        {@const zu = tauschGrund(s, rivaleId)}
+        <p class="klein rivale-tausch" data-zuchttausch={zu === null ? 'offen' : 'zu'}>
+          <span><Piktogramm name="ei" /> Zuchttausch<Info von="zuchttausch" />:</span>
+          {#if zu}<span class="leise">{zu}</span>
+          {:else}<button class="knopf klein" type="button" onclick={() => oberflaeche.oeffne({ art: 'zuchttausch', rivaleId })}>Ei tauschen</button>{/if}
+        </p>
       {/if}
 
       <section class="rivale-schild" aria-label="Aushängeschild">
@@ -144,6 +150,13 @@
     font-family: var(--schrift-titel);
     font-style: italic;
     font-size: 1.05em;
+  }
+  .rivale-tausch {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.3rem 0.5rem;
+    align-items: center;
+    margin: 0;
   }
   .rivale-schildzeile {
     display: flex;

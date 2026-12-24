@@ -60,7 +60,7 @@
     <br />
     <span class="klein">
       {#if e.unlesbar}<Piktogramm name="warnung" /> Der Spielstand lässt sich nicht laden.
-      {:else}{#if e.name !== null && e.gestuet !== null}Gestüt {e.gestuet} · {/if}{e.woche === null ? '' : datumText(e.woche)}{/if}
+      {:else}{#if e.name !== null && e.gestuet !== null}Gestüt {e.gestuet} ·{' '}{/if}{e.woche === null ? '' : datumText(e.woche)}{/if}
     </span>
     {#if e.gespielt !== null && !e.offen}<span class="klein leise"> · zuletzt gespielt {zeit.format(e.gespielt)} Uhr</span>{/if}
   </span>

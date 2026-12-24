@@ -128,4 +128,4 @@ Die **Schwierigkeitsgrade** sind die Voreinstellungen Normal und Sandbox (eine A
 
 ## Ideen für später
 
-- **Idee des Auftraggebers (2026-11-17):** „vielleicht kann die Malerin einen Dienst anbieten das Symbol zu ändern“ ([Künstler](kuenstler.md)). Nicht gebaut. Vorbereitet ist es: Das Wappen wird überall aus dem Stand gelesen (Urkunde in Menü und Trophäenzimmer, Kopf amtlicher Briefe, Siegel), nichts ist beim Gründen eingebrannt. Heute zeigen auch alte Briefe das aktuelle Wappen. Eine Kern-Aktion „Wappen ändern“ braucht die Aktion, die aus `pruefeUrkunde` herausgezogene Prüfung des Wappens und einen Preis; die Wahl auf der Urkunde lässt sich wiederverwenden. Zu entscheiden wäre, ob die Gründungsurkunde dann das alte Wappen behält.
+- ~~**Idee des Auftraggebers (2026-11-17):** „vielleicht kann die Malerin einen Dienst anbieten das Symbol zu ändern“~~ → umgesetzt: Das Wappen lässt sich bei der Malerin gegen Gold ändern ([Künstler](kuenstler.md)).

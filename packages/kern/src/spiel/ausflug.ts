@@ -56,6 +56,7 @@ import {
 import { auspraegung, festerZufall, fuelleText, hauptart, istEigen, kalender, kannFliegen, lebensphase, mitDrache, mitZeitraumEreignis, phaenotypVon, zufallsstrom } from './grundlagen.ts';
 import { BESONDERE_FUNDSTUECKE, type FundstueckDef } from './daten/trophaeenzimmer.ts';
 import { nimmFundstueckAuf } from './fundstuecke.ts';
+import { mitKraemerfund } from './kraemer.ts';
 import { nimmGluecksbringerAuf } from './gluecksbringer.ts';
 import { anwesendeTieraerztin, blessurText, mitBlessur, ziehKoBlessur } from './blessur.ts';
 import { type Ausflugsstand, type Drache, type Spielstand, Spielfehler } from './typen.ts';
@@ -554,6 +555,12 @@ export function waehleImAusflug(
     },
     ausfluege,
   };
+  // Ware für den Krämer (ADR 0055): einmal je freiem Ausflug, nicht noch einmal in der Folgeszene.
+  if (!a.folge) {
+    const ware = mitKraemerfund(s, ziel.id);
+    s = ware.stand;
+    if (ware.zeile) wirkungen.push(ware.zeile);
+  }
   // E3: Einmaliges wildes Ei ins Bruthaus (Eierkiste)
   if (e.wildesEi && !stand.ausfluege.erlebt[def.id]?.abgeschlossen) {
     const zEi = festerZufall(s.zufall.seed, `ausflug-ei:${def.id}`);

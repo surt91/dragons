@@ -12,6 +12,10 @@ Verfahren:
 
 Aufruf:
     python3 -I werkzeuge/raeume/upscale_2x.py [muster …] [--guete=76]
+
+Außer den Raumhintergründen gelten die Muster in `WEITERE` (Minispiel-Kulissen, große freigestellte Objekte). Freigestelltes
+wird vor dem Verfeinern über seine eigenen Randfarben hinaus gefüllt; der Alphakanal ist der doppelt vergrößerte alte, der
+Umriss bleibt also gleich.
 """
 
 from __future__ import annotations
@@ -39,6 +43,11 @@ APP_BILDER = WURZEL / "packages" / "app" / "src" / "raeume" / "bilder"
 MANIFEST = APP_BILDER / "manifest.json"
 ROH = PAPIER / "upscale2x"
 
+# Bilder außer den 900 px hohen Raumhintergründen, die eine doppelte Auflösung bekommen
+WEITERE = ("minispiele/kulisse-*", "labor/werkbank-[123]", "trainingsplatz/*-[12]")
+
+TON_SIGMA = 12   # px in 2×: gröbere Töne kommen aus dem 1×-Bild
+
 PROMPT = (
     "Upscale and refine this exact hand-coloured pen-and-watercolour drawing to crisp high resolution. "
     "Keep every single object, line, wood grain, wall edge, foliage, roof tile, proportion, colour, tone and shadow "
@@ -62,7 +71,17 @@ def _zeilen(hoehe: int) -> list[tuple[int, int]]:
     # 900 px in 2 überlappende Reihen (0..550 und 350..900 -> 200 px Überlappung, 2x = 1100 px)
     if hoehe <= 560:
         return [(0, hoehe)]
-    return [(0, 550), (hoehe - 550, hoehe)]
+    if hoehe <= 900:
+        return [(0, 550), (hoehe - 550, hoehe)]
+    mitte = (hoehe - 550) // 2
+    return [(0, 550), (mitte, mitte + 550), (hoehe - 550, hoehe)]
+
+
+def _randfarben(im: Image.Image) -> Image.Image:
+    """Freigestelltes Bild deckend: Durchsichtige Pixel bekommen die Farbe des nächsten deckenden."""
+    a = np.asarray(im)
+    naechste = ndimage.distance_transform_edt(a[..., 3] < 200, return_distances=False, return_indices=True)
+    return Image.fromarray(a[..., :3][tuple(naechste)])
 
 
 def _versatz(a: np.ndarray, b: np.ndarray) -> tuple[int, int]:
@@ -94,7 +113,8 @@ def _gewicht(h: int, w: int, rand_x: int, rand_y: int, links: bool, rechts: bool
 def _kachel_upscale(quelle: Image.Image, roh_ordner: Path, name: str) -> Image.Image:
     inp = roh_ordner / f"{name}-in.png"
     out = roh_ordner / f"{name}-2x.png"
-    if not out.exists():
+    # Rohkacheln eines inzwischen geänderten Bilds gelten nicht mehr
+    if not out.exists() or not inp.exists() or np.any(np.asarray(Image.open(inp).convert("RGB")) != np.asarray(quelle)):
         quelle.save(inp)
         b2 = (quelle.width * 2 + 15) // 16 * 16
         h2 = (quelle.height * 2 + 15) // 16 * 16
@@ -119,10 +139,10 @@ def _kachel_richten(ref2: Image.Image, k2: Image.Image) -> np.ndarray:
         grau = lambda x: np.asarray(x.convert("L"), np.float32)  # noqa: E731
         dy, dx = _versatz(grau(ref2), grau(k2))
         k2_a = ndimage.shift(np.asarray(k2, np.float32), (dy, dx, 0), order=1, mode="nearest")
-    # Leichte Farb-/Helligkeitsbindung an ref2 im Mittel (verhindert Kachelsprünge)
-    ref_a = np.asarray(ref2, np.float32)
-    diff_m = ref_a.mean(axis=(0, 1)) - k2_a.mean(axis=(0, 1))
-    return np.clip(k2_a + diff_m[None, None, :], 0, 255)
+    # Farbe und Helligkeit örtlich an ref2 binden: Nur die feinen Striche kommen vom Modell. Ein Ausgleich im Mittel der
+    # Kachel ließ Tonstufen an den Grenzen im Himmel und hellte dunkle Kulissen auf.
+    unterschied = np.asarray(ref2, np.float32) - k2_a
+    return np.clip(k2_a + ndimage.gaussian_filter(unterschied, (TON_SIGMA, TON_SIGMA, 0)), 0, 255)
 
 
 def verarbeite(schluessel: str, datei: str, guete: int, neu: bool = False) -> None:
@@ -132,7 +152,9 @@ def verarbeite(schluessel: str, datei: str, guete: int, neu: bool = False) -> No
         print(f"übersprungen (existiert): {schluessel}@2x ({dst_pfad.stat().st_size // 1024} KB)", flush=True)
         return
     t0 = time.time()
-    im = Image.open(src_pfad).convert("RGB")
+    quelle = Image.open(src_pfad)
+    alpha = quelle.getchannel("A") if quelle.mode == "RGBA" else None
+    im = quelle.convert("RGB") if alpha is None else _randfarben(quelle)
     W, H = im.size
     W2, H2 = W * 2, H * 2
     spalten = _spalten(W)
@@ -184,6 +206,8 @@ def verarbeite(schluessel: str, datei: str, guete: int, neu: bool = False) -> No
             aus[ov1:y1, :] = zb[ov1 - ov0:, :]
 
     fertig = Image.fromarray(np.clip(aus, 0, 255).astype(np.uint8))
+    if alpha is not None:
+        fertig.putalpha(alpha.resize(fertig.size, Image.LANCZOS))
     fertig.save(dst_pfad, quality=guete, method=6)
     kb = dst_pfad.stat().st_size // 1024
     print(f"{schluessel}@2x: {W2}x{H2}, {len(spalten) * len(zeilen)} Kacheln, {kb} KB ({time.time() - t0:.1f}s)", flush=True)
@@ -208,10 +232,10 @@ def main() -> None:
     ziele = [
         (k, v["datei"])
         for k, v in sorted(m.items())
-        if v.get("art") == "hintergrund" and v.get("hoehe") == 900
+        if ((v.get("art") == "hintergrund" and v.get("hoehe") == 900) or any(fnmatch.fnmatch(k, w) for w in WEITERE))
         and (not muster or any(fnmatch.fnmatch(k, p) for p in muster))
     ]
-    print(f"Starte 2x-Upscale für {len(ziele)} Hintergründe (WebP q{guete}, neu={neu}, parallel={parallel}) …", flush=True)
+    print(f"Starte 2x-Upscale für {len(ziele)} Bilder (WebP q{guete}, neu={neu}, parallel={parallel}) …", flush=True)
     if parallel > 1:
         with ProcessPoolExecutor(max_workers=parallel) as pool:
             futs = [pool.submit(verarbeite, k, d, guete, neu) for k, d in ziele]

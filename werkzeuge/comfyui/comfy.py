@@ -12,6 +12,7 @@ Kommandozeile (aus dem Projektwurzelverzeichnis):
 
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import sys
@@ -75,9 +76,13 @@ def modelle(ordner: str) -> list[str]:
 
 
 def bild_hochladen(pfad: Path, name: str | None = None) -> str:
-    """Lädt ein Bild in den input-Ordner von ComfyUI und gibt den Dateinamen zurück."""
+    """Lädt ein Bild in den input-Ordner von ComfyUI und gibt den Dateinamen zurück.
+
+    Der Name trägt eine Prüfsumme des Inhalts: Gleichnamige Referenzen gleichzeitiger Läufe überschrieben sich sonst auf
+    dem Server, und ein Auftrag bekam die Vorlage eines anderen.
+    """
     grenze = uuid.uuid4().hex
-    name = name or pfad.name
+    name = f"{hashlib.sha256(pfad.read_bytes()).hexdigest()[:12]}-{name or pfad.name}"
     koerper = (
         f"--{grenze}\r\nContent-Disposition: form-data; name=\"image\"; filename=\"{name}\"\r\n"
         f"Content-Type: image/png\r\n\r\n").encode() + pfad.read_bytes() + (

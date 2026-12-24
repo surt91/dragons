@@ -6,7 +6,8 @@
   import Info from '../lib/komponenten/Info.svelte';
   import Piktogramm from '../lib/komponenten/Piktogramm.svelte';
   import { ladeHerunter, pruefeImportText } from '../lib/datei.ts';
-  import { type Sicherung, type SicherungsAnlass, ladeSicherungen } from '../lib/sicherungen.ts';
+  import { offenerPlatz } from '../lib/offener-platz.ts';
+  import { type Sicherung, type SicherungsAnlass, ladeSicherungen, sichtbareSicherungen } from '../lib/sicherungen.ts';
   import { spiel } from '../lib/spiel.svelte.ts';
   import type { GelesenesPaket } from '../lib/spielstand-paket.ts';
   import { datumText } from '../lib/texte.ts';
@@ -17,12 +18,12 @@
   }
   let { onwahl }: Props = $props();
 
-  const ANLASS: Record<SicherungsAnlass, string> = { jahr: 'Jahresbeginn', ersetzt: 'vor dem Ersetzen' };
+  const ANLASS: Record<SicherungsAnlass, string> = { jahr: 'Jahresbeginn', ersetzt: 'vor dem Ersetzen', geloescht: 'gelöschtes Gestüt' };
   const zeit = new Intl.DateTimeFormat('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
   const titel = (x: Sicherung): string => `${x.gestuet}, ${datumText(x.woche)}`;
 
   let liste = $state.raw<readonly Sicherung[]>([]);
-  void ladeSicherungen().then((l) => (liste = l));
+  void ladeSicherungen().then((l) => (liste = sichtbareSicherungen(l, offenerPlatz())));
   const beschaedigt = spiel.beschaedigterStand();
 
   function waehle(x: Sicherung): void {

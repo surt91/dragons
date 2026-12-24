@@ -1,22 +1,24 @@
 /**
  * Automatische Sicherungen des Spielstands (IndexedDB, getrennt vom laufenden Stand im Browserspeicher): zu jedem
- * Jahresbeginn und immer, bevor ein anderer Stand den laufenden ersetzt (neues Spiel, Laden). Das Menü zeigt sie und lädt
- * sie über dieselbe Vorschau wie eine Datei. Atelier-Bilder sind nicht dabei; dafür gibt es die Sicherung als Datei.
+ * Jahresbeginn und immer, bevor ein anderer Stand den laufenden ersetzt (Laden), dazu der letzte Stand gelöschter Gestüte.
+ * Jede gehört zu einem Gestüt (ADR 0050). Das Menü zeigt sie und lädt sie über dieselbe Vorschau wie eine Datei. Atelier-Bilder sind nicht dabei; dafür gibt es die Sicherung als Datei.
  */
 import { type Spielstand, serialisiere } from '@drachen/kern';
+import { mitFach } from './idb.ts';
+import { ERSTER_PLATZ, type PlatzId, jePlatz } from './platz-schluessel.ts';
 
-const DB_NAME = 'drachen-sicherungen-v1';
-const DB_VERSION = 1;
-const STORE = 'sicherungen';
+const FACH = { db: 'drachen-sicherungen-v1', store: 'sicherungen', keyPath: 'id' };
 
-export type SicherungsAnlass = 'jahr' | 'ersetzt';
+export type SicherungsAnlass = 'jahr' | 'ersetzt' | 'geloescht';
 
-/** So viele Sicherungen je Anlass bleiben; ältere fallen weg. */
-export const SICHERUNGEN_JE_ANLASS = { jahr: 5, ersetzt: 5 } as const satisfies Record<SicherungsAnlass, number>;
+/** So viele Sicherungen je Gestüt und Anlass bleiben (`geloescht`: über alle Gestüte); ältere fallen weg. */
+export const SICHERUNGEN_JE_ANLASS = { jahr: 5, ersetzt: 5, geloescht: 3 } as const satisfies Record<SicherungsAnlass, number>;
 
 export interface Sicherung {
   readonly id: string;
   readonly anlass: SicherungsAnlass;
+  /** Gestüt, zu dem sie gehört; fehlt bei Sicherungen von vor ADR 0050 (erster Platz). */
+  readonly platz?: PlatzId;
   /** Zeitpunkt (ms seit 1970). */
   readonly erstelltAm: number;
   readonly gestuet: string;
@@ -25,55 +27,38 @@ export interface Sicherung {
   readonly text: string;
 }
 
-export function alsSicherung(stand: Spielstand, anlass: SicherungsAnlass, erstelltAm: number): Sicherung {
-  return { id: `${erstelltAm}-${anlass}`, anlass, erstelltAm, gestuet: stand.gestuet.name, woche: stand.woche, text: serialisiere(stand) };
+export function alsSicherung(stand: Spielstand, anlass: SicherungsAnlass, erstelltAm: number, platz: PlatzId): Sicherung {
+  return { id: jePlatz(`${erstelltAm}-${anlass}`, platz), anlass, platz, erstelltAm, gestuet: stand.gestuet.name, woche: stand.woche, text: serialisiere(stand) };
 }
 
-/** Die IDs, die über `SICHERUNGEN_JE_ANLASS` hinausgehen: je Anlass die ältesten. */
+/** Die IDs, die über `SICHERUNGEN_JE_ANLASS` hinausgehen: je Gestüt und Anlass die ältesten. */
 export function ueberzaehlige(liste: readonly Sicherung[]): string[] {
-  const zahl: Record<SicherungsAnlass, number> = { jahr: 0, ersetzt: 0 };
-  return neuesteZuerst(liste).filter((x) => ++zahl[x.anlass] > SICHERUNGEN_JE_ANLASS[x.anlass]).map((x) => x.id);
+  const zahl = new Map<string, number>();
+  return neuesteZuerst(liste).filter((x) => {
+    const gruppe = x.anlass === 'geloescht' ? x.anlass : jePlatz(x.anlass, platzVon(x));
+    const n = (zahl.get(gruppe) ?? 0) + 1;
+    zahl.set(gruppe, n);
+    return n > SICHERUNGEN_JE_ANLASS[x.anlass];
+  }).map((x) => x.id);
+}
+
+function platzVon(x: Sicherung): PlatzId {
+  return x.platz ?? ERSTER_PLATZ;
+}
+
+/** Sicherungen, die das Menü in diesem Gestüt zeigt: die eigenen und die gelöschter Gestüte. */
+export function sichtbareSicherungen(liste: readonly Sicherung[], platz: PlatzId): Sicherung[] {
+  return neuesteZuerst(liste).filter((x) => x.anlass === 'geloescht' || platzVon(x) === platz);
 }
 
 function neuesteZuerst(liste: readonly Sicherung[]): Sicherung[] {
   return [...liste].sort((a, b) => b.erstelltAm - a.erstelltAm);
 }
 
-function oeffneDb(): Promise<IDBDatabase> {
-  return new Promise((ok, fehler) => {
-    if (typeof indexedDB === 'undefined') {
-      fehler(new Error('Kein IndexedDB'));
-      return;
-    }
-    const req = indexedDB.open(DB_NAME, DB_VERSION);
-    req.onupgradeneeded = () => {
-      if (!req.result.objectStoreNames.contains(STORE)) req.result.createObjectStore(STORE, { keyPath: 'id' });
-    };
-    req.onsuccess = () => ok(req.result);
-    req.onerror = () => fehler(req.error ?? new Error('IndexedDB-Fehler'));
-  });
-}
-
-/** Führt `arbeit` in einer Transaktion aus und wartet, bis sie abgeschlossen ist. */
-async function mitStore<T>(modus: IDBTransactionMode, arbeit: (store: IDBObjectStore) => IDBRequest<T>): Promise<T> {
-  const db = await oeffneDb();
-  try {
-    return await new Promise<T>((ok, fehler) => {
-      const tx = db.transaction(STORE, modus);
-      const req = arbeit(tx.objectStore(STORE));
-      tx.oncomplete = () => ok(req.result);
-      tx.onerror = () => fehler(tx.error ?? new Error('IndexedDB-Fehler'));
-      tx.onabort = () => fehler(tx.error ?? new Error('IndexedDB-Abbruch'));
-    });
-  } finally {
-    db.close();
-  }
-}
-
 /** Alle Sicherungen, die neueste zuerst; leer, wenn der Browser keine Datenbank erlaubt. */
 export async function ladeSicherungen(): Promise<Sicherung[]> {
   try {
-    return neuesteZuerst(await mitStore('readonly', (s) => s.getAll() as IDBRequest<Sicherung[]>));
+    return neuesteZuerst(await mitFach(FACH, 'readonly', (s) => s.getAll() as IDBRequest<Sicherung[]>));
   } catch {
     return [];
   }
@@ -82,11 +67,18 @@ export async function ladeSicherungen(): Promise<Sicherung[]> {
 /** Legt eine Sicherung an und räumt ältere weg. Liefert, ob sie gespeichert ist. */
 export async function sichere(sicherung: Sicherung): Promise<boolean> {
   try {
-    await mitStore('readwrite', (s) => s.put(sicherung));
+    await mitFach(FACH, 'readwrite', (s) => s.put(sicherung));
   } catch (e) {
     console.warn('Sicherung nicht möglich', e);
     return false;
   }
-  for (const id of ueberzaehlige(await ladeSicherungen())) await mitStore('readwrite', (s) => s.delete(id)).catch(() => undefined);
+  for (const id of ueberzaehlige(await ladeSicherungen())) await mitFach(FACH, 'readwrite', (s) => s.delete(id)).catch(() => undefined);
   return true;
+}
+
+/** Entfernt die Sicherungen eines gelöschten Gestüts; sein letzter Stand (`geloescht`) bleibt. */
+export async function loescheSicherungen(platz: PlatzId): Promise<void> {
+  for (const x of await ladeSicherungen()) {
+    if (platzVon(x) === platz && x.anlass !== 'geloescht') await mitFach(FACH, 'readwrite', (s) => s.delete(x.id)).catch(() => undefined);
+  }
 }

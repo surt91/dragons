@@ -8,9 +8,12 @@ import type { Aussehen } from '@drachen/kern';
 import {
   baueQwenWorkflow, fuehreComfyWorkflowAus, pruefeQwenFaehigkeit, serverBasisUrl, serverHeader,
 } from './comfyui.ts';
+import { offenerPlatz } from './offener-platz.ts';
+import { platzSchluessel } from './platz-schluessel.ts';
 
 const KONFIG_SCHLUESSEL = 'drachen:bildserver-v1';
-const PORTRAET_SCHLUESSEL = 'drachen:atelier-portraets-v1';
+/** Porträts gehören zum Gestüt (ADR 0050), der Bildserver nicht. */
+const portraetSchluessel = (): string => platzSchluessel('portraets', offenerPlatz());
 
 export interface BildserverKonfig {
   readonly adresse: string;
@@ -59,7 +62,11 @@ export function speichereBildserver(konfig: BildserverKonfig | null): void {
 }
 
 export function ladePortraets(): Record<string, string> {
-  const raw = speicher()?.getItem(PORTRAET_SCHLUESSEL);
+  return lesePortraets(speicher()?.getItem(portraetSchluessel()));
+}
+
+/** Porträts aus dem Rohtext im Browserspeicher; Unbrauchbares fällt weg. */
+export function lesePortraets(raw: string | null | undefined): Record<string, string> {
   if (!raw) return {};
   try {
     const parsed = JSON.parse(raw) as Record<string, unknown>;
@@ -79,7 +86,7 @@ function speicherePortraet(drachenId: string, dataUrl: string): void {
   const alle = ladePortraets();
   alle[drachenId] = dataUrl;
   try {
-    s.setItem(PORTRAET_SCHLUESSEL, JSON.stringify(alle));
+    s.setItem(portraetSchluessel(), JSON.stringify(alle));
   } catch {
     // Speicher voll: still ignorieren, Original-Renderer bleibt verfügbar
   }
@@ -90,7 +97,7 @@ export function entfernePortraet(drachenId: string): void {
   if (!s) return;
   const alle = ladePortraets();
   delete alle[drachenId];
-  s.setItem(PORTRAET_SCHLUESSEL, JSON.stringify(alle));
+  s.setItem(portraetSchluessel(), JSON.stringify(alle));
 }
 
 /** Ersetzt alle lokal gespeicherten Drachen-Porträts (z. B. beim Import eines Spielstand-Pakets). Liefert `false`, wenn der Speicher voll ist. */
@@ -102,8 +109,8 @@ export function ersetzePortraets(portraets: Readonly<Record<string, string>>): b
     if (typeof v === 'string' && v.startsWith('data:image/')) sauber[k] = v;
   }
   try {
-    if (Object.keys(sauber).length === 0) s.removeItem(PORTRAET_SCHLUESSEL);
-    else s.setItem(PORTRAET_SCHLUESSEL, JSON.stringify(sauber));
+    if (Object.keys(sauber).length === 0) s.removeItem(portraetSchluessel());
+    else s.setItem(portraetSchluessel(), JSON.stringify(sauber));
     return true;
   } catch {
     return false;

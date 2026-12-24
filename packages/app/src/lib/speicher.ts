@@ -3,10 +3,11 @@
  * Das Format selbst (Version, Migrationen, Prüfung) liefert der Kern: `serialisiere`/`deserialisiere`.
  */
 import { type Spielstand, Spielfehler, deserialisiere, kalender, serialisiere } from '@drachen/kern';
+import { schreibeGeprueft } from './plaetze.ts';
+import { ERSTER_PLATZ, type PlatzId, platzSchluessel } from './platz-schluessel.ts';
 import { leseSpielstandPaket } from './spielstand-paket.ts';
 
-export const SPEICHER_SCHLUESSEL = 'drachengestuet.spielstand.v1';
-/** Rohtext eines Stands, der sich nicht laden ließ; das Menü bietet ihn als Datei an. */
+/** Hier lag vor ADR 0050 der Rohtext eines Stands, der sich nicht laden ließ; das Menü bietet ihn weiter als Datei an. */
 export const BESCHAEDIGT_SCHLUESSEL = 'drachengestuet.spielstand.beschaedigt';
 /** Angenommene Obergrenze des Browserspeichers (5 MB). */
 export const SPEICHER_GRENZE = 5 * 1024 * 1024;
@@ -63,7 +64,7 @@ export function speicherAuslastung(storage?: Speicher | null, grenze = SPEICHER_
         if (v !== null) bytes += byteLaenge(v);
       }
     } else {
-      const roh = quelle.getItem(SPEICHER_SCHLUESSEL);
+      const roh = quelle.getItem(platzSchluessel('spielstand', ERSTER_PLATZ));
       if (roh !== null) bytes = byteLaenge(roh);
     }
   } catch {
@@ -78,11 +79,11 @@ export type Ladeergebnis =
   | { art: 'geladen'; stand: Spielstand }
   | { art: 'fehler'; fehler: string; roh: string };
 
-/** Lädt den automatisch gespeicherten Spielstand. Beschädigte Stände werden gemeldet, nicht gelöscht. */
-export function ladeSpielstand(speicher: Speicher): Ladeergebnis {
+/** Lädt den automatisch gespeicherten Spielstand eines Gestüts. Beschädigte Stände werden gemeldet, nicht gelöscht. */
+export function ladeSpielstand(speicher: Speicher, platz: PlatzId): Ladeergebnis {
   let roh: string | null;
   try {
-    roh = speicher.getItem(SPEICHER_SCHLUESSEL);
+    roh = speicher.getItem(platzSchluessel('spielstand', platz));
   } catch {
     return { art: 'leer' };
   }
@@ -94,17 +95,15 @@ export function ladeSpielstand(speicher: Speicher): Ladeergebnis {
   }
 }
 
-/** Speichert den Spielstand; liefert eine Fehlermeldung oder `null`. */
-export function speichereSpielstand(speicher: Speicher, stand: Spielstand): string | null {
+/** Speichert den Spielstand eines Gestüts; liefert eine Fehlermeldung (der alte Stand bleibt) oder `null`. */
+export function speichereSpielstand(speicher: Speicher, platz: PlatzId, stand: Spielstand): string | null {
+  let text: string;
   try {
-    speicher.setItem(SPEICHER_SCHLUESSEL, serialisiere(stand));
-    return null;
+    text = serialisiere(stand);
   } catch (e) {
-    const voll = e instanceof Error && /quota/i.test(`${e.name} ${e.message}`);
-    return voll
-      ? 'Der Browserspeicher ist voll – bitte den Spielstand als Datei sichern.'
-      : 'Der Spielstand konnte nicht im Browser gespeichert werden.';
+    return `Der Spielstand konnte nicht gespeichert werden. ${fehlerMelden(e)}`;
   }
+  return schreibeGeprueft(speicher, platzSchluessel('spielstand', platz), text);
 }
 
 /** Liest einen Spielstand aus einer Datei (reiner Spielstand oder Vollpaket). Wirft `Spielfehler` mit lesbarer Meldung. */

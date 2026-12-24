@@ -1,7 +1,6 @@
 <!--
   Gestüt gründen (ADR 0031): Urkunde ausfüllen (Name, Züchter, Kennzeichen, Wappen, Voreinstellung) → Startweg wählen →
-  Gründungsmarkt bzw. Gründerwerkstatt → siegeln. Erst das Siegel ersetzt den laufenden Stand (`spiel.gruende`); wer das
-  Fenster vorher schließt, behält ihn. Beim ersten Start geht es nach dem Schließen klassisch weiter (Einstieg).
+  Gründungsmarkt bzw. Gründerwerkstatt → siegeln. Neben einem laufenden Gestüt legt das Siegel ein weiteres an (ADR 0050). Beim ersten Start geht es nach dem Schließen klassisch weiter (Einstieg).
   Prüfungen kommen aus dem Kern (`pruefeUrkunde`, `pruefeNeuesSpiel`). Haken: `data-gruenden` (Schritt),
   `data-voreinstellung`, `data-startweg`, `data-gruenden-weiter`, `data-siegeln`.
 -->
@@ -26,9 +25,10 @@
   import type { GelesenesPaket } from '../lib/spielstand-paket.ts';
   import { GRUENDUNGSWEG_INFO, GRUENDUNGSWEG_SATZ, gradSatz, gradSpielSatz } from '../lib/gruendung.ts';
   import { oberflaeche } from '../lib/oberflaeche.svelte.ts';
+  import { gruendeWeiteres, weiteresGestuetGrund } from '../lib/gestuete.ts';
   import { zufallsSeed } from '../lib/speicher.ts';
   import { spiel } from '../lib/spiel.svelte.ts';
-  import { tutorial } from '../lib/tutorial.svelte.ts';
+  import { neuesTutorial, tutorial } from '../lib/tutorial.svelte.ts';
 
   let { schritt: schrittStart, grad: gradStart, schliessen }: { schritt?: GruendenSchritt; grad?: Schwierigkeit; schliessen: () => void } = $props();
 
@@ -84,7 +84,9 @@
     gestuetName: name.trim(), kuerzel, zuechter: zuechter.trim(), wappen, schwierigkeit: grad, gruender: wahl,
     ...(ohneAbschied ? { ohneAbschied: true } : {}),
   });
-  const grund = $derived(pruefeNeuesSpiel(seed, optionen));
+  let gruendet = $state(false);
+  const daneben = spiel.gruendetDaneben;
+  const grund = $derived((daneben ? weiteresGestuetGrund() : null) ?? pruefeNeuesSpiel(seed, optionen));
 
   const TITEL = {
     urkunde: 'Gestüt gründen', start: 'Wie beginnt dein Gestüt?', markt: 'Gründungsmarkt', werkstatt: 'Gründerwerkstatt',
@@ -120,15 +122,22 @@
       case 'start': {
         const naechster = GRUENDUNGSWEG_EIGENER_SCHRITT[weg];
         if (naechster) schritt = naechster;
-        else siegeln();
+        else void siegeln();
         return;
       }
-      case 'markt': case 'werkstatt': siegeln(); return;
+      case 'markt': case 'werkstatt': void siegeln(); return;
       default: schritt satisfies never;
     }
   }
 
-  function siegeln(): void {
+  async function siegeln(): Promise<void> {
+    if (gruendet) return;
+    if (daneben) {
+      // Gelingt es, lädt die Seite mit dem neuen Gestüt neu und zeigt den Einstieg
+      gruendet = true;
+      gruendet = await gruendeWeiteres(seed, optionen, mitTutorial ? neuesTutorial(seed) : null);
+      return;
+    }
     if (!spiel.gruende(seed, optionen)) return;
     if (mitTutorial) tutorial.starte(seed);
     else tutorial.beende();

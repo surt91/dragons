@@ -41,4 +41,4 @@ In der Richtung für Kern-1.0 (Entscheidung des Auftraggebers vom 2026-11-17) en
 
 ## Nachtrag 2026-12-23: Ruf unter dem Deckel
 
-Der Ruf aus Lieferaufträgen und Deckdiensten lief am Deckel für Zucht und Handel vorbei ([Spiel-Review](../reviews/2026-12-23-spiel-review.md) F5). Der Auftraggeber hat die Frage dem Agenten überlassen: Beide zählen jetzt wie jeder andere Ruf aus Zucht und Handel (`zuchtRuf`). Über den Deckel hinaus führen nur Wettbewerbe, bis zur Obergrenze 100 über die Königliche Liga. Gold und Dreingabe bleiben unverändert; der Auftrag zeigt nur den Ruf, den er wirklich bringt.
+Der Ruf aus Lieferaufträgen und Deckdiensten lief am Deckel für Zucht und Handel vorbei ([Spiel-Review](../reviews/2026-12-23-spiel-review.md) F5). Der Auftraggeber hat die Frage dem Agenten überlassen und das Ergebnis am 2026-12-24 abgenommen: Beide zählen jetzt wie jeder andere Ruf aus Zucht und Handel (`zuchtRuf`). Über den Deckel hinaus führen nur Wettbewerbe, bis zur Obergrenze 100 über die Königliche Liga. Gold und Dreingabe bleiben unverändert; der Auftrag zeigt nur den Ruf, den er wirklich bringt.

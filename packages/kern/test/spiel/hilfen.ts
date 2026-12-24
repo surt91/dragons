@@ -1,7 +1,9 @@
 import {
-  type AllelId, type AnlageId, type ArtId, type Drache, type Geschlecht, type LocusId, type Schwerpunkt, type Spielstand, beendeWoche, brutdauer,
-  erzeugeZufall, neuesSpiel, setzeZuwendung, stellwerte, trageEin,
+  type AllelId, type AnlageId, type ArtId, type Drache, type EhrengastBedingung, type Geschlecht, type LocusId, type Schwerpunkt, type Spielstand, type StartErgebnis, beendeWoche, brutdauer,
+  erzeugeZufall, festtageImJahr, neuesSpiel, setzeZuwendung, stellwerte, trageEin,
 } from '../../src/index.ts';
+import { EHRENGAST } from '../../src/spiel/daten/wettbewerb.ts';
+import { HORTSTUECKE } from '../../src/spiel/daten/hortstuecke.ts';
 import { erzeugeWildDrache } from '../../src/spiel/erzeugung.ts';
 
 /** Stellwerte eines Spiels ohne gewählten Grad (also „Ausgewogen“), für Abfragen ohne Spielstand. */
@@ -100,4 +102,23 @@ export function tiefFrieren<T>(x: T): T {
 /** Eine Anlage des Trainingsplatzes auf mindestens dieser Stufe, ohne Kosten: Ohne sie lässt sich ihre Disziplin nicht trainieren (ADR 0039). */
 export function mitAnlage(stand: Spielstand, anlage: AnlageId, stufe = 1): Spielstand {
   return { ...stand, gebaeude: { ...stand.gebaeude, [anlage]: Math.max(stufe, stand.gebaeude[anlage]) } };
+}
+
+/** Gestüt mit einem Drachen, der alle Bedingungen eines Ehrengasts (ADR 0047) erfüllt, bis auf die genannte. */
+export function ehrengastKandidat(ohne?: EhrengastBedingung, seed = 5): { s: Spielstand; id: string } {
+  const r = fuegeTierHinzu({ ...leeresGestuet(seed), woche: festtageImJahr(1)[0]!.woche }, { art: 'wyvern', geschlecht: 'weiblich', entwicklung: 1 });
+  const andenken = Object.keys(HORTSTUECKE) as (keyof typeof HORTSTUECKE)[];
+  const d: Drache = {
+    ...r.stand.drachen[r.id]!,
+    bindungsmomente: ohne === 'seelenband' ? [] : [{ stufe: 'seelenband', woche: 0, briefId: 'B0-1' }],
+    lebensbuch: andenken.slice(0, ohne === 'hort' ? EHRENGAST.hortstuecke - 1 : EHRENGAST.hortstuecke)
+      .map((id) => ({ woche: 0, art: 'fundstueck' as const, text: 'Fund', hort: { art: 'andenken' as const, id } })),
+  };
+  const start = (i: number): StartErgebnis => ({
+    startId: `S-probe-${i}`, veranstaltungId: 'J1-W5-dorf-schau', veranstaltung: 'Probe', liga: 'dorf', disziplin: 'schau', festtag: `probe-${i}`,
+    meisterschaft: false, fuehrung: 'personal', drachenId: r.id, woche: 0, p: 0.5, quelleP: 'coach', ergebnis: 60, platz: 6,
+    teilnehmer: 8, rangliste: [], preisgeld: 0, rufAenderung: 0, erfahrung: 0,
+  });
+  const ergebnisse = Array.from({ length: ohne === 'starts' ? EHRENGAST.starts - 1 : EHRENGAST.starts }, (_, i) => start(i));
+  return { s: { ...r.stand, drachen: { ...r.stand.drachen, [r.id]: d }, wettbewerb: { ...r.stand.wettbewerb, ergebnisse } }, id: r.id };
 }

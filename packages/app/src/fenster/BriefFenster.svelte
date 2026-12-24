@@ -85,6 +85,7 @@
     auftrag: STANDARD,
     deckanfrage: { ...STANDARD, tierBild: true },
     abenteuerbrief: STANDARD,
+    ehreneinladung: { ...STANDARD, tierBild: true, urkunde: { titel: 'Einladung an den Hof', farbe: 'gold' } },
   } as const satisfies Readonly<Record<BriefArt, BriefAnzeige>>;
 
   let { briefId, schliessen }: Props = $props();

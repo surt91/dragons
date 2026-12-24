@@ -557,6 +557,32 @@ export const LIGEN: Readonly<Record<Liga, LigaDef>> = {
   },
 };
 
+/**
+ * Ehrengast der Königlichen Liga (ADR 0047): Bedingungen neben dem Seelenband (verschiedene Stücke im Hort, Starts in
+ * allen Disziplinen) und `ruf` für jeden Platz in der oberen Hälfte.
+ */
+export const EHRENGAST = {
+  liga: 'koeniglich',
+  hortstuecke: 3,
+  starts: 60,
+  ruf: 1,
+  lebensbuch: 'Vom Königshaus als Ehrengast eingeladen.',
+  brief: {
+    absender: 'Hofmarschallamt',
+    betreff: 'Einladung an den Hof für {name}',
+    text: 'man spricht bei Hofe von {name}. Nicht von Preisen, sondern davon, wie vertraut Sie beide miteinander sind '
+      + 'und was Sie gemeinsam erlebt haben.\n\nSeine Majestät wünscht, {name} mit eigenen Augen zu sehen. '
+      + 'Wir laden Sie beide herzlich als Ehrengäste zu den Königlichen Wettbewerben ein.\n\nMit vorzüglicher Hochachtung\nDas Hofmarschallamt',
+    folgen: [
+      '{name} darf in der Königlichen Liga starten: Schau, Rennen und Zielschießen',
+      'Dort bringt {name} schon ein Platz in der oberen Hälfte Ruf',
+    ],
+  },
+} as const satisfies {
+  readonly liga: Liga; readonly hortstuecke: number; readonly starts: number; readonly ruf: number; readonly lebensbuch: string;
+  readonly brief: { readonly absender: string; readonly betreff: string; readonly text: string; readonly folgen: readonly string[] };
+};
+
 export interface FesttagDef {
   /** Woche im Jahr (1–24). */
   readonly wocheImJahr: number;

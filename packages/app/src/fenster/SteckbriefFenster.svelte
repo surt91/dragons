@@ -11,7 +11,7 @@
 
 <script lang="ts">
   import {
-    bestleistungen, ehrentitel, laufbahn, lehrauftraege, startAusgangText, trainingsplatz, trainingsstand, DISZIPLIN_NAMEN, TRAINING,
+    bestleistungen, type EhrengastBedingung, type EhrengastSchritt, ehrengastWeg, ehrentitel, laufbahn, lehrauftraege, startAusgangText, trainingsplatz, trainingsstand, DISZIPLIN_NAMEN, TRAINING,
     BESCHAEFTIGUNGEN, ERBKRANKHEITEN, FUTTER, LEISTUNGSATTRIBUTE, type BeinameId, type HortQuelle, type LocusId, pruefeBeinameWahl, pruefeRuhestand,
     pruefeVermittlung, pruefeVerkauf, schickeInRuhestand, schonungsGrund, unterwegs, sichtbareInfo, technikInfo, veranstaltung, verkaufeDrache, verkaufspreis, verkaufsRuf, vermittleDrache, vermittlungspreis,
     waehleBeiname, zuchtnotizbuch,
@@ -59,6 +59,13 @@
   /** Training dieses Drachen (ADR 0039), nur im Stall; Lehrauftrag eines Coaches, falls einer läuft. */
   const training = $derived(trainingsstand(s).filter((z) => z.drachenId === drachenId));
   const lauf = $derived(laufbahn(s, drachenId));
+  /** Weg zur Einladung als Ehrengast der Königlichen Liga (ADR 0047). */
+  const ehrengast = $derived(s.drachen[drachenId] ? ehrengastWeg(s, s.drachen[drachenId]!) : null);
+  const EHRENGAST_SCHRITT = {
+    seelenband: () => 'Seelenband erreicht',
+    hort: (x: EhrengastSchritt) => `${x.ist} von ${x.soll} Stücken im Hort`,
+    starts: (x: EhrengastSchritt) => `${x.ist} von ${x.soll} Starts`,
+  } as const satisfies Record<EhrengastBedingung, (x: EhrengastSchritt) => string>;
   const besten = $derived(bestleistungen(s, drachenId));
   const lehrauftrag = $derived(lehrauftraege(s).find((a) => a.drachenId === drachenId) ?? null);
   /** Attribute, die das gewählte Training hebt, stärkstes Gewicht zuerst. */
@@ -313,6 +320,16 @@
           </tbody>
         </table>
       </section>
+          {#if ehrengast && (imStall || ehrengast.eingeladen !== null)}
+            <h3>Ehrengast der Königlichen Liga<Info von="ehrengast" /></h3>
+            {#if ehrengast.eingeladen !== null}
+              <p class="klein" data-ehrengast="eingeladen"><Piktogramm name="haken" /> Eingeladen seit {datumText(ehrengast.eingeladen).split(' · ')[0]}</p>
+            {:else}
+              <ul class="liste-schlicht klein" data-ehrengast="offen">
+                {#each ehrengast.schritte as x (x.art)}<li class:leise={!x.erfuellt}><Piktogramm name={x.erfuellt ? 'haken' : 'uhr'} /> {x.art === 'seelenband' && !x.erfuellt ? 'Seelenband fehlt noch' : EHRENGAST_SCHRITT[x.art](x)}</li>{/each}
+              </ul>
+            {/if}
+          {/if}
           {#if fruehereTitel.length > 0}
             <h3>Frühere Titel</h3>
             <ul class="liste-schlicht klein">{#each fruehereTitel as t (t)}<li class="leise"><Piktogramm name="pokal" /> {t}</li>{/each}</ul>

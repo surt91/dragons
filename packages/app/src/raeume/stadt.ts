@@ -4,7 +4,7 @@
  * wartenden Bewerbern, das Anschlagbrett mit gemalten Aushängen der Festtage, das Verbandshaus (Deckkatalog,
  * Farbschläge, Standardtafel, Register des Zuchtbuchs) und ganz rechts der Krämer Kaspar mit Abenteuerausrüstung.
  */
-import { DISZIPLINEN, DISZIPLIN_NAMEN, type Disziplin, type GeraetId, type Veranstaltung, GERAETE, LIGEN, festtagVorschau, personalKandidaten } from '@drachen/kern';
+import { DISZIPLINEN, DISZIPLIN_NAMEN, type Disziplin, type GeraetId, type Veranstaltung, GERAETE, LIGEN, festtagVorschau, personalKandidaten, veranstaltungsGrund } from '@drachen/kern';
 import { fenster, zumRaum } from '../lib/fenster.ts';
 import { gibtBild } from './bilder.ts';
 import { STADT } from './daten/stadt.ts';
@@ -96,7 +96,7 @@ function aufbauenStadt(k: RaumKontext, v: Variante): Szene {
   const [naechster, danach] = festtagVorschau(s, 2);
   // Je Liga und Disziplin ein Aushang.
   const termine = [naechster!, danach!].flatMap((f) => f.veranstaltungen
-    .filter((x) => x.liga === 'dorf' || s.gestuet.ruf >= x.rufMindestens)
+    .filter((x) => veranstaltungsGrund(s, x) === null)
     .filter((x, i, alle) => alle.findIndex((y) => y.liga === x.liga && y.disziplin === x.disziplin) === i)
     .slice(0, DISZIPLINEN.length));
   ankerReihe(v, 'plakat').forEach((a, i) => {

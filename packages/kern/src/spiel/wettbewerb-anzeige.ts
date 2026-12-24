@@ -17,10 +17,11 @@ import { erzeugePilot } from './minispiele/kampf.ts';
 import { stellwerte } from './stellwerte.ts';
 import { ehrenplatz, gestuetsName, ordnung, ordnungFuer, platzUnter, rivaleVon } from './wettbewerb-einheit.ts';
 import { aufgabenSeed, ergebnisBeiP } from './wettbewerb-leistung.ts';
+import { veranstaltungsGrund } from './ehrengast.ts';
 import { ligaausgangAus } from './wettbewerb-kampf.ts';
 import {
   type GegnerAnzeige, type Nennung, type Nennungen, gegnerAnzeigen, gestundeteGebuehr, nennungen, personalFuer, pruefeSelbstFuehren,
-  pruefeStart, rufDeckelText, startzahlenSichtbar, zugangsGrund,
+  pruefeStart, rufDeckelText, startzahlenSichtbar,
 } from './wettbewerb.ts';
 
 // ---------------------------------------------------------------- Startaussicht
@@ -275,7 +276,7 @@ export function anschlagbrett(stand: Spielstand): Anschlagbrett {
     festtag: f, heute: heute !== null, nennungen: n,
     eintraege: f.veranstaltungen.map((v) => ({
       veranstaltung: v,
-      zugang: stand.gestuet.ruf < v.rufMindestens ? zugangsGrund(v) : null,
+      zugang: veranstaltungsGrund(stand, v),
       rufHinweis: rufDeckelText(stand.gestuet.ruf, v.liga),
       genannt: n.starts.filter((x) => x.veranstaltungId === v.id),
       kampf: kampfAushang(stand, v),

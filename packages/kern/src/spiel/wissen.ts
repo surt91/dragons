@@ -23,20 +23,18 @@ import { berechnePotenzial } from '../genetik/potenzial.ts';
 import { type BeinameId, beinameDef } from './daten/abenteuer.ts';
 import { AUFZUCHT, BRUT } from './daten/aufzucht.ts';
 import { BINDUNGSSTUFEN, EIGENHEITEN } from './daten/drachenleben.ts';
-import { GLUECKSBRINGER } from './daten/gluecksbringer.ts';
-import { HORTSTUECKE } from './daten/hortstuecke.ts';
-import { BESONDERE_FUNDSTUECKE } from './daten/trophaeenzimmer.ts';
 import { FACHGEBIETE, type FachgebietDef, GERAET_LOCI, GERAETE, SPANNE_JE_STUFE } from './daten/wirtschaft.ts';
 import { HALTER } from './daten/zucht.ts';
 import { mitPartner } from './deckdienst.ts';
 import { beinameVon, beinamenIdsVon, bindungsstufeDef, stimmungDef } from './drachenleben.ts';
+import { type HortInfo, hortInfo } from './hort.ts';
 import { personalAbwesend } from './gestuet.ts';
 import {
   WOCHEN_JE_JAHR, alterInWochen, artBezeichnung, artMischung, auspraegung, aussehenVon, drache, festerWert, glanzAuspraegung,
   istEigen, istZuchtreif, jeDisziplin, lebensabschnitt, lebensphase, phaenotypVon, planVon, symmetrieAuspraegung, unterbringung,
 } from './grundlagen.ts';
 import {
-  type Beschaeftigung, type Bindungsstufe, type Disziplin, type Drache, type EiBesonderheit, type EigenheitId, type FutterId, type GeraetId, type HortQuelle,
+  type Beschaeftigung, type Bindungsstufe, type Disziplin, type Drache, type EiBesonderheit, type EigenheitId, type FutterId, type GeraetId,
   LEISTUNGSATTRIBUTE,
   type Lebensabschnitt, type LebensbuchEintrag, type Lebensphase, type Leistungsattribut, type Spielstand,
   Spielfehler, type StartErgebnis, type Stimmung, type WissenschaftlerFach, type Zertifikat,
@@ -49,59 +47,6 @@ import { titelName } from './titel.ts';
 
 /** Mendel-Loci mit sichtbarem Merkmal, die das Zuchtnotizbuch auswertet. */
 export const NOTIZBUCH_LOCI: readonly LocusId[] = ['ALB', 'HORN', 'PAT', 'DORS', 'TAIL'];
-
-export type HortGroesse = 0 | 1 | 2 | 3;
-
-export interface HortEintrag {
-  readonly quelle: HortQuelle;
-  readonly name: string;
-  readonly woche?: number;
-}
-
-export interface HortInfo {
-  readonly anzahl: number;
-  readonly groesse: HortGroesse;
-  readonly stuecke: readonly string[];
-  readonly eintraege: readonly HortEintrag[];
-}
-
-/**
- * Hort eines Drachen (Entscheidung 2026-11-17: sichtbare Andenken in der Box in drei Größen, ohne Regeln).
- * Rein abgeleitet aus Fundstück-Einträgen im Lebensbuch und persönlichen Glücksbringern.
- */
-/** Anzeigename eines Hort-Stücks. */
-export function hortName(q: HortQuelle): string {
-  switch (q.art) {
-    case 'andenken': return HORTSTUECKE[q.id].text;
-    case 'fundstueck': return BESONDERE_FUNDSTUECKE[q.id].name;
-    case 'gluecksbringer': return GLUECKSBRINGER[q.id].name;
-    default: return q satisfies never;
-  }
-}
-
-export function hortInfo(d: Pick<Drache, 'lebensbuch' | 'gluecksbringer'>): HortInfo {
-  const stuecke: string[] = [];
-  const eintraege: HortEintrag[] = [];
-  for (const e of d.lebensbuch) {
-    if (e.hort) {
-      const name = hortName(e.hort);
-      if (!stuecke.includes(name)) {
-        stuecke.push(name);
-        eintraege.push({ quelle: e.hort, name, woche: e.woche });
-      }
-    }
-  }
-  for (const g of d.gluecksbringer ?? []) {
-    const name = GLUECKSBRINGER[g].name;
-    if (!stuecke.includes(name)) {
-      stuecke.push(name);
-      eintraege.push({ quelle: { art: 'gluecksbringer', id: g }, name });
-    }
-  }
-  const n = stuecke.length;
-  const groesse: HortGroesse = n === 0 ? 0 : n <= 2 ? 1 : n <= 5 ? 2 : 3;
-  return { anzahl: n, groesse, stuecke, eintraege };
-}
 
 export interface BekannterGenotyp {
   readonly allele: readonly AllelId[];

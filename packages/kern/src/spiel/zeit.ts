@@ -155,6 +155,9 @@ function ereignisHalte(vorher: Spielstand, nachher: Spielstand, bericht: Wochenb
       briefId: b.id, ...(b.drachenId ? { drachenId: b.drachenId } : {}),
     }));
   }
+  for (const b of neueBriefe.filter((x) => x.art === 'ehreneinladung')) {
+    liste.push(halt('brief', `brief:${b.id}`, `${b.betreff}.`, 'post', { briefId: b.id, ...(b.drachenId ? { drachenId: b.drachenId } : {}) }));
+  }
   for (const b of neueBriefe.filter((x) => x.art === 'auftrag' || x.art === 'deckanfrage')) {
     liste.push(halt('brief', `brief:${b.id}`, `${b.betreff}.`, 'post', {
       briefId: b.id, entscheidung: true, ...(b.drachenId ? { drachenId: b.drachenId } : {}),

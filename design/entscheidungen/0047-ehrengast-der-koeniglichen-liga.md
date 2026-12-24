@@ -1,0 +1,40 @@
+# 0047 – Ehrengast: der Weg zur Königlichen Liga über Bindung
+
+- Status: angenommen (Auftraggeber am 2026-12-24: „Einladung für einen Drachen mit Seelenband, bestandenen Abenteuern und langer Laufbahn“, vor 1.0); Schwellen, Name und Brieftext sind abzunehmen
+- Datum: 2026-12-24
+- Ergänzt: [ADR 0011](0011-zucht-mit-ertrag.md) (Ligen als Leiter)
+- Betrifft: [Wettbewerbe](../systeme/wettbewerbe.md#ligen-als-leiter), [Drachenleben](../systeme/drachenleben.md#bindung)
+
+## Kontext
+
+Wer seine Drachen lange behält und liebt, statt durchzuzüchten, blieb beim Ruf um 60 stehen. In der Langzeit-Probe standen solche Spieler in 20 Jahren nur in 1 bis 3 von 8 Läufen auf einem königlichen Podest, züchtende in allen ([Spiel-Review](../reviews/2026-12-23-spiel-review.md)).
+
+## Entscheidung
+
+1. **Ein Drache kann Ehrengast werden.** Er braucht das Seelenband, einige Stücke im Hort und eine lange Laufbahn (Schwellen: `EHRENGAST` in `daten/wettbewerb.ts`). Die Hortstücke stehen für bestandene Abenteuer: Sie sind schon sichtbar und brauchen keinen eigenen Zähler.
+2. **Die Einladung kommt als amtlicher Brief** des Hofmarschallamts und gilt für sein ganzes Leben. Der Steckbrief zeigt vorher unter „Laufbahn“, was noch fehlt.
+3. **Er darf in der Königlichen Liga starten, auch wenn dem Gestüt der Ruf fehlt:** Schau, Rennen und Zielschießen. Der Kampf bleibt ausgenommen; dort gehört ein fester Spielplan zur Liga.
+4. **Jeder Platz in der oberen Hälfte bringt Ruf**, nicht nur die üblichen Plätze. Der Zugang allein hätte wenig geändert, denn ein geliebter, aber nicht durchgezüchteter Drache gewinnt dort selten.
+5. **Seine Werte und die Gegner bleiben, wie sie sind.** Bindung macht einen Drachen willkommen, nicht stärker.
+
+## Messung (8 Seeds, 20 Jahre, sechs Profile)
+
+| Bindungsorientiert, p = 0,3 / 0,55 / 0,85 | vorher | nachher |
+|---|---|---|
+| Läufe mit königlichem Podest | 1 / 2 / 3 von 8 | 8 / 8 / 7 von 8 |
+| erstes königliches Podest (Jahr, Median) | 16 / 10 / 9 | 9 / 9 / 9 |
+| Ruf in Jahr 20 | 60 / 60 / 60 | 66 / 69 / 98 |
+
+Züchtende Spieler erfüllen die Bedingungen fast nie; ihre Werte bleiben gleich. Den Zeitpunkt bestimmt die Zahl der Starts: Bei 20 Starts kam die Einladung schon um Jahr 4, noch vor der Regionalliga. Mehr verlangte Hortstücke verschieben sie kaum, sperren aber einen Teil der Läufe aus.
+
+## Verworfen
+
+- *Zugang für das ganze Gestüt:* macht den Ruf als Leiter wertlos.
+- *Bonus auf die Wertung:* Bindung wirkt schon in den Minispielen; ein Aufschlag entwertete die Zucht.
+- *Zwei Ruf je Platz in der oberen Hälfte:* gemessen; starke Spieler erreichten Ruf 100 dann fast so früh wie züchtende (Jahr 14).
+- *Eigene Liga für Ehrengäste:* eine vierte Leiter mit eigenen Gegnern, ohne Mehrwert.
+
+## Folgen
+
+- Neues optionales Feld `Drache.ehrengast` (Woche der Einladung); ältere Stände laden weiter und bekommen die Einladung nachträglich, sobald ein Drache alles erfüllt.
+- Neue Briefart `ehreneinladung`.

@@ -42,6 +42,7 @@ export const BRIEF_TON: Readonly<Record<BriefArt, { readonly ton: BriefTon; read
   auftrag: { ton: 'alltag', grund: 'Ein Kunde wünscht sich einen bestimmten Drachen aus dem Gestüt.' },
   deckanfrage: { ton: 'alltag', grund: 'Ein befreundetes Gestüt fragt nach einem Deckdienst.' },
   abenteuerbrief: { ton: 'alltag', grund: 'Persönlicher Brief aus einem Abenteuer, etwa von Odila oder Postmeister Fritz.' },
+  ehreneinladung: { ton: 'amtlich', grund: 'Einladung des Königshauses an einen Drachen und seinen Züchter.' },
 };
 
 /**
@@ -118,6 +119,7 @@ export const BRIEF_ANREDE = {
   auftrag: 'alltag',
   deckanfrage: 'alltag',
   abenteuerbrief: 'alltag',
+  ehreneinladung: 'amtlich',
 } as const satisfies Readonly<Record<BriefArt, BriefAnredeArt>>;
 
 /** Vorlagen für die Briefanrede (`{zuechter}` aus der Gründungsurkunde, `{gestuet}` Gestütsname). */
@@ -148,4 +150,5 @@ export const BRIEF_STAPEL = {
   auftrag: 'post',
   deckanfrage: 'post',
   abenteuerbrief: 'post',
+  ehreneinladung: 'post',
 } as const satisfies Readonly<Record<BriefArt, Poststapel>>;

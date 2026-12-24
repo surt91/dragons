@@ -57,8 +57,9 @@ import { ligaGegner } from './kampfliga.ts';
 import { alsLeistung, ergebnisBeiP } from './wettbewerb-leistung.ts';
 import {
   EINER_JE_GESTUET_TEXT, RUF_JE_FESTTAG_TEXT, belegtNennung, einerJeGestuet, einerJeGestuetText, gestundeteGebuehr, istMeistersieg,
-  klassenGrund, ligaRuf, meistertitel, mitChampiontitel, mitTitel, rufDeckelFolge, selbstGruppe, zugangsGrund,
+  klassenGrund, ligaRuf, meistertitel, mitChampiontitel, mitTitel, rufDeckelFolge, selbstGruppe,
 } from './wettbewerb-ruf.ts';
+import { ligaGrund, platzRuf } from './ehrengast.ts';
 import {
   aktuellesTurnierMatch, neuesTurnier, schliesseTurnierRunde, turnierKampfaufgabe,
 } from './kampfturnier.ts';
@@ -323,7 +324,8 @@ export function pruefeStart(stand: Spielstand, veranstaltungId: string, drachenI
   if (v.woche !== stand.woche) return 'Dieser Wettbewerb ist nicht in dieser Woche.';
   const phase = lebensphase(d, stand.woche);
   if (phase !== 'halbstarker' && phase !== 'adult' && phase !== 'alt') return `${d.rufname} ist noch zu jung zum Starten.`;
-  if (stand.gestuet.ruf < v.rufMindestens) return zugangsGrund(v);
+  const zugang = ligaGrund(stand, v, d);
+  if (zugang) return zugang;
   const klasse = klassenGrund(d, v);
   if (klasse) return klasse;
   const n = nennungen(stand, v.festtag);
@@ -843,12 +845,13 @@ interface Wertung {
   readonly feld: readonly Platzierung[] | null;
 }
 
-function platzRufBerechnen(s: Spielstand, v: Veranstaltung, platz: number): {
+/** Ruf eines Starts aus den Punkten seines Platzes (`platzRuf`): unter dem Deckel der Liga, je Festtag nur für den besten Platz. */
+function platzRufBerechnen(s: Spielstand, v: Veranstaltung, punkte: number): {
   readonly rufAenderung: number;
   readonly rufGedeckelt?: true;
   readonly rufAmFesttagVergeben?: true;
 } {
-  const ligaZuwachs = ligaRuf(s.gestuet.ruf, v.liga, LIGEN[v.liga].ruf[platz - 1] ?? 0);
+  const ligaZuwachs = ligaRuf(s.gestuet.ruf, v.liga, punkte);
   const amFesttag = s.wettbewerb.ergebnisse.filter((e) => e.festtag === v.festtag).reduce((x, e) => x + e.rufAenderung, 0);
   const rufAenderung = Math.max(0, ligaZuwachs.ruf - amFesttag);
   const rufSchonVergeben = ligaZuwachs.ruf > 0 && rufAenderung < ligaZuwachs.ruf;
@@ -869,7 +872,7 @@ function feldWertung(s: Spielstand, v: Veranstaltung, d: Drache, wert: number, m
   ].sort(ordnung(v.disziplin));
   const platz = platzUnter(v.disziplin, wert, andere.map((x) => x.ergebnis));
   const platzMittel = platzUnter(v.disziplin, mittel, andere.map((x) => x.ergebnis));
-  const ruf = platzRufBerechnen(s, v, platz);
+  const ruf = platzRufBerechnen(s, v, platzRuf(d, v, platz, feld.length));
   return {
     felder: {
       platzMittel, platz, teilnehmer: feld.length, rangliste: feld, ...ruf,
@@ -885,7 +888,7 @@ function feldWertung(s: Spielstand, v: Veranstaltung, d: Drache, wert: number, m
 function turnierWertung(
   s: Spielstand, v: Veranstaltung, platz: number, turnier: TurnierErgebnis, rangliste: readonly Platzierung[],
 ): Wertung {
-  const ruf = platz <= 3 ? platzRufBerechnen(s, v, platz) : { rufAenderung: 0 };
+  const ruf = platz <= 3 ? platzRufBerechnen(s, v, LIGEN[v.liga].ruf[platz - 1] ?? 0) : { rufAenderung: 0 };
   const preisgeld = platz <= 3 ? (v.preisgeld[platz - 1] ?? 0) : 0;
   const kurz = platz === 1 ? 'Turniersieg' : platz === 2 ? 'Finale (Platz 2)' : platz === 3 ? 'Halbfinale (Platz 3)' : 'Viertelfinale';
   return {

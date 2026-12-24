@@ -303,6 +303,8 @@ export interface Drache {
   readonly techniken?: Readonly<Record<string, number>>;
   /** Erreichte Bindungsmomente (Verbunden, Seelenband); `briefId: null`, solange die Szene noch nicht geschrieben ist. */
   readonly bindungsmomente?: readonly BindungsmomentEintrag[];
+  /** Woche der Einladung als Ehrengast der Königlichen Liga (ADR 0047, `ehrengast.ts`); fehlt = nicht eingeladen. */
+  readonly ehrengast?: number;
   /** Glücksbringer im Hort (`GLUECKSBRINGER`, wirken nur auf Expeditionen dieses Drachen); fehlt = keine. */
   readonly gluecksbringer?: readonly GlueckId[];
   /**
@@ -798,7 +800,7 @@ export interface LaufenderAusflug {
  */
 export type BriefArt =
   | 'zeitraum' | 'einladung' | 'urkunde' | 'verband' | 'ehrung' | 'abschied' | 'mitteilung' | 'schlupfbrief'
-  | 'halterbrief' | 'bindungsmoment' | 'unterwegs' | 'rueckkehr' | 'rivale' | 'auftrag' | 'deckanfrage' | 'abenteuerbrief';
+  | 'halterbrief' | 'bindungsmoment' | 'unterwegs' | 'rueckkehr' | 'rivale' | 'auftrag' | 'deckanfrage' | 'abenteuerbrief' | 'ehreneinladung';
 
 /**
  * Ton eines Briefs (Texte und Hilfen, „Ton der Briefe“): `amtlich` siezt und ist gehoben formuliert (Urkunden,

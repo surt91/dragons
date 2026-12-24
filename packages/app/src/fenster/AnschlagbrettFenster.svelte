@@ -14,7 +14,7 @@
     artBezeichnung, bereiteStartVor, besterCoach, eigeneDrachen, eigeneZeile, festtagVorschau, jahreswertung, kalender,
     ergebnisText, istUnterwegs, offeneSelbstStarts, pruefeAntreten, pruefeFuehrung, rennGewichte, rennformatVon, schauformatVon, schiessformatVon, setzeFuehrung,
     startaussicht, zielGewichte, aushaengeschilderImFeld, schonungsGrund, zuechter, zuechterName,
-    belegtNennung, startAusgangText, type RivaleId,
+    belegtNennung, startAusgangText, type RivaleId, veranstaltungsGrund,
   } from '@drachen/kern';
   import KampfligaTeil from './KampfligaTeil.svelte';
   import AushaengeschildMarke from '../lib/komponenten/AushaengeschildMarke.svelte';
@@ -164,6 +164,8 @@
   }
 
   const ligaZu = (l: Liga): boolean => s.gestuet.ruf < LIGEN[l].rufMindestens;
+  /** Unter dem nötigen Ruf, aber ein Ehrengast darf hinein (ADR 0047). */
+  const nurEhrengast = (l: Liga): boolean => ligaZu(l) && f.veranstaltungen.some((v) => v.liga === l && veranstaltungsGrund(s, v) === null);
   function zuechterVon(rivale: RivaleId | null): string | null {
     const z = rivale ? zuechter(rivale) : null;
     return z ? zuechterName(z) : null;
@@ -187,7 +189,7 @@
       <div class="reiter" role="tablist" aria-label="Ligen">
         {#each LIGA_REIHENFOLGE as l (l)}
           <button type="button" role="tab" aria-selected={liga === l} data-liga-reiter={l} onclick={() => (liga = l)}>
-            {LIGEN[l].bezeichnung}{#if ligaZu(l)}<span class="klein">&nbsp;(ab Ruf {LIGEN[l].rufMindestens})</span>{/if}
+            {LIGEN[l].bezeichnung}{#if nurEhrengast(l)}<span class="klein">&nbsp;(nur Ehrengäste)</span>{:else if ligaZu(l)}<span class="klein">&nbsp;(ab Ruf {LIGEN[l].rufMindestens})</span>{/if}
           </button>
         {/each}
       </div>

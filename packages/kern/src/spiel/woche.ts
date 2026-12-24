@@ -27,6 +27,7 @@ import { stellwerte } from './stellwerte.ts';
 import { ABSENDER, AMTLICHER_GRUSS, briefschluss, raeumeEinladungenAuf, schreibeBrief } from './post.ts';
 import { type Zuwendung, eigenheitErschoepfungsFaktor, eigenheitTrainingsFaktor, werteZuwendungAus } from './zuwendung.ts';
 import { schreibeBindungsmomente } from './bindungsmomente.ts';
+import { ladeEhrengaesteEin } from './ehrengast.ts';
 import { saisonSchluessel } from './drachenleben.ts';
 import { type Festtag, festtagInWoche, imWettbewerb } from './festtage.ts';
 import { FESTTAGE, type FesttagDef, JAHRESWERTUNG } from './daten/wettbewerb.ts';
@@ -449,7 +450,7 @@ export function beendeWoche(stand: Spielstand): { stand: Spielstand; bericht: Wo
 
   // 8. Bindungsmomente als Briefe; Einladung zum Festtag der neuen Woche.
   const momente = schreibeBindungsmomente(s);
-  s = momente.stand;
+  s = ladeEhrengaesteEin(momente.stand);
   const finanzen: Finanzen = { futter, unterhalt, personal, notunterbringung, verbandsgebuehr, ausgaben, kontostand: s.gestuet.geld };
   const fest = festtagInWoche(s.woche);
   if (fest) s = schreibeBrief(s, einladung(fest));

@@ -11,7 +11,7 @@ import {
 } from '../../src/index.ts';
 import type { GebaeudeId, GeraetId } from '../../src/index.ts';
 import { spiele } from '../../werkzeuge/spieler.ts';
-import { aendereDrache, fuegeTierHinzu, leeresGestuet, reich, wochen } from './hilfen.ts';
+import { ehrengastKandidat, aendereDrache, fuegeTierHinzu, leeresGestuet, reich, wochen } from './hilfen.ts';
 
 /**
  * Textregeln (ADR 0016, design/oberflaeche/texte-und-hilfen.md), mit etwas Luft: Briefe erzählen kurz (etwa 60 Wörter),
@@ -31,7 +31,7 @@ function saetze(text: string): number {
 
 const BRIEF_WOERTER: Readonly<Record<BriefArt, number>> = {
   zeitraum: 70, einladung: 65, urkunde: 50, verband: 60, ehrung: 50, abschied: 70, mitteilung: 65,
-  schlupfbrief: 60, halterbrief: 50, bindungsmoment: 70, unterwegs: 60, rueckkehr: 70, rivale: 60, auftrag: 75, deckanfrage: 65, abenteuerbrief: 80,
+  schlupfbrief: 60, halterbrief: 50, bindungsmoment: 70, unterwegs: 60, rueckkehr: 70, rivale: 60, auftrag: 75, deckanfrage: 65, abenteuerbrief: 80, ehreneinladung: 70,
 };
 const FOLGE_WOERTER = 15;
 const BERICHT_ZEILEN = 7;
@@ -370,6 +370,8 @@ function seltene(): { briefe: Brief[]; namen: Set<string> } {
     }
     merke(s);
   }
+  // Einladung an den Hof (ADR 0047).
+  merke(beendeWoche(ehrengastKandidat().s).stand);
   return { briefe, namen };
 }
 

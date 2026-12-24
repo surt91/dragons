@@ -51,7 +51,7 @@ import {
   festtagInWoche, freieBoxen, freieKinderstubenPlaetze, freieNester, freieZuchtbuchPlaetze, gebaeudeStufe, gibEiAb, hauptart,
   istZuchtreif, kalender, kapazitaet, kaufeDrache, kaufeGeraet, kinderstubenTiere, lebensphase, meldeFarbschlagAn,
   nennungen, pruefeAusbau, pruefeAusflug, pruefeBehalten, pruefeEintragung, pruefeFarbschlag,
-  pruefeKauf, pruefeName, pruefeRuhestand, pruefeSchwerpunktZiel, pruefeStart,
+  istEhrengastBei, pruefeKauf, pruefeName, pruefeRuhestand, pruefeSchwerpunktZiel, pruefeStart,
   pruefeTechnik, pruefeVerpaarung, pruefeVermittlung, ruhestaendler, schickeInRuhestand, stallDrachen, standardvergleich,
   startaussicht, stellePersonalEin, trageAusZuchtbuch, trageInZuchtbuchEin, uebeTechnik, vergleicheAussehen,
   verkaufeDrache, vermittleDrache, verpaareDrachen, verpaarungsvorschau, waehleImAusflug, waehleTraining, pruefeTrainingswahl, weisePlanZu, weiter, werteStartAus,
@@ -615,9 +615,10 @@ export function erzeugeSpieler(profil: Spielerprofil, seed: number): Spieler {
   // -------------------------------------------------------------- Festtag
 
   /** Rang einer Aussicht für die Liga-Wahl: höchste Liga mit Podestchance, sonst die beste Einschätzung. */
-  function aussichtsRang(a: Startaussicht): number {
+  function aussichtsRang(a: Startaussicht, ehrenstart = false): number {
     const e = EINSCHAETZUNG_RANG[a.einschaetzung] ?? 0;
     const l = LIGA_RANG[a.veranstaltung.liga];
+    if (ehrenstart) return 1000 * (1 + l) + 100 * e;
     if (a.zahlen) {
       // Mit Messstand: Platz und Preisgeld bei durchschnittlichem Spiel, dazu der Ruf.
       const stufe = a.zahlen.stufen[1]!;
@@ -626,6 +627,10 @@ export function erzeugeSpieler(profil: Spielerprofil, seed: number): Spieler {
     }
     return e >= 2 ? 1000 * (1 + l) + 100 * e : 100 * e - 10 * l;
   }
+
+  /** Rang im heutigen Stand; ein Ehrengast zieht die Königliche Liga vor, solange dort Ruf zu holen ist. */
+  const rangHeute = (s: Spielstand, a: Startaussicht): number =>
+    aussichtsRang(a, s.gestuet.ruf < 100 && istEhrengastBei(s.drachen[a.drachenId]!, a.veranstaltung));
 
   /** Beste Veranstaltung des Festtags für einen Drachen (nach Aussicht); merkt die bessere Disziplin. */
   function bestesZiel(s: Spielstand, f: Festtag, d: Drache): Startaussicht | null {
@@ -643,12 +648,13 @@ export function erzeugeSpieler(profil: Spielerprofil, seed: number): Spieler {
       if (wertetAlsLiga(v.disziplin)) continue;
       if (a.einschaetzung === 'chancenlos') continue;
       // Außenseiter nur in der Dorfliga (billig, bringt Erfahrung).
-      if (a.einschaetzung === 'aussenseiter' && v.liga !== 'dorf') continue;
+      // Ein Ehrengast (ADR 0047) lohnt sich auch als Außenseiter: Ihm bringt schon die obere Hälfte Ruf.
+      if (a.einschaetzung === 'aussenseiter' && v.liga !== 'dorf' && !istEhrengastBei(d, v)) continue;
       moeglich.push(a);
     }
     // Die beste Disziplin (bei Gleichstand die frühere in `DISZIPLINEN`), sobald mindestens zwei zur Wahl stehen.
     if (beste.size >= 2) disziplin.set(d.id, [...beste].reduce((a, b) => (b[1] > a[1] || (b[1] === a[1] && DISZIPLINEN.indexOf(b[0]) < DISZIPLINEN.indexOf(a[0])) ? b : a))[0]);
-    return moeglich.sort((a, b) => aussichtsRang(b) - aussichtsRang(a))[0] ?? null;
+    return moeglich.sort((a, b) => rangHeute(s, b) - rangHeute(s, a))[0] ?? null;
   }
 
   function festtag(s0: Spielstand, tue: Tue): Spielstand {
@@ -659,7 +665,7 @@ export function erzeugeSpieler(profil: Spielerprofil, seed: number): Spieler {
     for (const d of stallDrachen(s)) if (stammstarter(s).has(d.id) && schonungsGrund(s, d.id) !== null) tue('schonung', { drachenId: d.id });
     const kandidaten = (x: Spielstand) => stallDrachen(x).filter((d) => ['halbstarker', 'adult', 'alt'].includes(lebensphase(d, x.woche)))
       .map((d) => bestesZiel(x, f, d)).filter((a): a is Startaussicht => a !== null)
-      .sort((a, b) => aussichtsRang(b) - aussichtsRang(a)).slice(0, nennungen(x, f.id).frei);
+      .sort((a, b) => rangHeute(x, b) - rangHeute(x, a)).slice(0, nennungen(x, f.id).frei);
     let liste = kandidaten(s);
     if (liste.length === 0) return s;
     // Selbst führen: wo das Spiel den Platz entscheidet (mit Zahlen), sonst der unsicherste Podestplatz der höchsten Liga;

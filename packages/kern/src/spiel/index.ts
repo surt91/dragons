@@ -118,6 +118,7 @@ export {
   AUFTRAGGEBER, DECK_ANFRAGER, AUFTRAG_ANDENKEN, AUFTRAG_TEXTE, beiGestuet,
   type Farbfamilie, type MusterWunsch, type AuftraggeberDef, type DeckAnfragerDef,
 } from './daten/auftraege.ts';
+export { hortInfo, hortName, type HortEintrag, type HortGroesse, type HortInfo } from './hort.ts';
 export { BINDUNGSMOMENTE, BINDUNGSMOMENT_MOEGLICHKEIT, BINDUNGSMOMENT_ABSENDER, type MomentWesen } from './daten/bindungsmomente.ts';
 export { HALTE, HALT_TEXTE } from './daten/halte.ts';
 export {
@@ -233,6 +234,9 @@ export {
   bindungsstufe, bindungsstufeDef, stimmungDef, hatEigenheit, verborgenes, benenneDrache, pruefeName,
   schickeInRuhestand, pruefeRuhestand, ahnengalerie, abschiedInfo, type AbschiedInfo, erfahrungsFaktor, erfahrungsStufe, mitErfahrung, type ErfahrungsStufe, istGepraegt, wesenZuege, beinameVon, beinamenIdsVon, pruefeBeinameWahl, waehleBeiname, staerksterWesenszug, type Verborgenes,
 } from './drachenleben.ts';
+export {
+  ehrengaeste, ehrengastWeg, istEhrengastBei, veranstaltungsGrund, type EhrengastBedingung, type EhrengastSchritt, type EhrengastWeg,
+} from './ehrengast.ts';
 export { bestleistungen, laufbahn, type Bestleistung, type Laufbahn, type LaufbahnDisziplin } from './laufbahn.ts';
 export { markiereGelesen, markiereAlleGelesen, ungelesenePost, raeumeEinladungenAuf, briefAnrede, briefTon, ABSENDER } from './post.ts';
 export { POST_MAX, ZEITRAUM_BRIEFE_MAX, EINLADUNG_AUFBEWAHREN_WOCHEN, BRIEF_ANREDE, BRIEF_TON, AMTLICHER_GRUSS, type BriefAnredeArt } from './daten/post.ts';
@@ -357,8 +361,7 @@ export {
 export { stellwerte, startgeld, preisNachGrad, futterpreis, gegnerStaerke, gegnerFuehrungHoechstens, type GegnerStaerke } from './stellwerte.ts';
 export {
   sichtbareInfo, artmass, zuchtnotizbuch, bekannteGenotypen, prognose, fuenfStufen, NOTIZBUCH_LOCI, PROGNOSE_LOCI, hatGeraet,
-  wissenschaftlerStufe, bekannteGeraete, genGeraete, phaenotypLabel, verdecktIm, auspraegungImTier, hortInfo, hortName, type AuspraegungArt,
-  type HortEintrag, type HortGroesse, type HortInfo,
+  wissenschaftlerStufe, bekannteGeraete, genGeraete, phaenotypLabel, verdecktIm, auspraegungImTier, type AuspraegungArt,
   type SichtbareInfo, type WertAnzeige, type TraegerAnzeige, type BekannterGenotyp, type Prognose, type LocusPrognose,
   type Verweis, type BindungsAnzeige, type EigenheitAnzeige,
 } from './wissen.ts';

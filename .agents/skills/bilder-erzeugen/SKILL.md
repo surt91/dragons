@@ -39,7 +39,7 @@ Aufbau von `serie.json` und Verhalten stehen im Kopf des Werkzeugs. Was man wiss
 
 Das Kontingent (Rate-Limit) ist **relativ eng**. Deshalb zuerst die wichtigsten Bilder, wenige gleichzeitig (Vorgabe 2), keine Varianten auf Vorrat, und vorher prüfen, ob ein hochaufgelöstes Original schon in `input/` oder `werkzeuge/raeume/roh/` liegt.
 
-Ist es erschöpft, nicht weiter probieren und nicht auf einen anderen Bilddienst ausweichen: **Jedes Bild, das deshalb nicht mehr entsteht, kommt auf die Todo-Liste [`design/grafik/bilder-offen.md`](../../../design/grafik/bilder-offen.md)**, mit vollständigem Prompt, Referenzbildern und Format. So lässt es sich später über `agy` oder vom Auftraggeber von Hand erstellen. Bis dahin zeigt das Spiel ein vorhandenes Bild. Wer eine neue Bildserie beginnt, schaut zuerst in diese Liste.
+Ist es erschöpft, nicht weiter probieren und nicht auf einen anderen Bilddienst ausweichen: **Jedes Bild, das deshalb nicht mehr entsteht, kommt auf die Todo-Liste [`design/grafik/bilder-offen.md`](../../../design/grafik/bilder-offen.md)**, mit vollständigem Prompt, Referenzbildern und Format. Das Werkzeug liest die Liste direkt (`python3 werkzeuge/nano_banana.py design/grafik/bilder-offen.md --aus input/offen`); Szenenbilder liefert danach `werkzeuge/raeume/szenen_nachliefern.py` aus. So lässt es sich später über `agy` oder vom Auftraggeber von Hand erstellen. Bis dahin zeigt das Spiel ein vorhandenes Bild. Wer eine neue Bildserie beginnt, schaut zuerst in diese Liste.
 
 ## Freigestellte Assets mit Nano Banana 3 (`image-generator`)
 

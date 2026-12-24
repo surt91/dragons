@@ -17,8 +17,8 @@ import {
 import {
   BESCHAEDIGT_SCHLUESSEL, type Speicher, dateiname, fehlerMelden, fehlerText, speichereSpielstand, spielstandAusDatei, zufallsSeed,
 } from './speicher.ts';
-import { browserSpeicher, platzStart } from './offener-platz.ts';
-import { type Umgebung, oeffneGestuet, schalteUm, vermerkeAufschrift } from './plaetze.ts';
+import { browserSpeicher, platzStart, sucheVermisstes } from './offener-platz.ts';
+import { type Umgebung, schalteUm, vermerkeAufschrift } from './plaetze.ts';
 import { browserAblage } from './platz-ablage.ts';
 import { ERSTER_PLATZ, type PlatzId, platzSchluessel } from './platz-schluessel.ts';
 import { neuLadenImHof } from './routen.ts';
@@ -31,9 +31,6 @@ export interface Meldung {
   art: 'fehler' | 'erfolg' | 'info';
   text: string;
 }
-
-/** Länger wartet der Start nicht auf die Ablage der ruhenden Gestüte. */
-const ABLAGE_WARTEN_MS = 3000;
 
 /** Suchparameter aus `location.search` (Vorrang) und dem Abfrageteil des Hash. */
 function adressParameter(): URLSearchParams {
@@ -55,6 +52,27 @@ function seedAusAdresse(): number | null {
   const roh = new URLSearchParams(globalThis.location?.search ?? '').get('seed');
   const seed = roh === null ? Number.NaN : Number(roh);
   return Number.isInteger(seed) && seed >= 0 && seed < 2 ** 32 ? seed : null;
+}
+
+/** Eine Meldung, die das Neuladen beim Start überdauert (nur dieser Tab). */
+const HINWEIS_SCHLUESSEL = 'drachengestuet.hinweis-nach-neuladen';
+
+function merkeHinweis(text: string): void {
+  try {
+    sessionStorage.setItem(HINWEIS_SCHLUESSEL, text);
+  } catch (e) {
+    console.warn(text, e);
+  }
+}
+
+function nimmHinweis(): string | null {
+  try {
+    const text = sessionStorage.getItem(HINWEIS_SCHLUESSEL);
+    if (text !== null) sessionStorage.removeItem(HINWEIS_SCHLUESSEL);
+    return text;
+  } catch {
+    return null;
+  }
 }
 
 /** Lässt sich dieser Stand laden? Sonst die Meldung. */
@@ -145,24 +163,20 @@ class Spiel {
     await this.findeRuhende();
   }
 
-  /** Der Browserspeicher ist leer, aber ein Gestüt ruht noch in der Ablage: dieses öffnen statt neu zu beginnen. */
+  /** Der Browserspeicher ist leer, aber vielleicht ruht ein Gestüt in der Ablage: dieses öffnen statt neu zu beginnen. */
   private async findeRuhende(): Promise<void> {
-    const { vermisst } = platzStart();
-    if (vermisst === null || !this.speicher) return;
-    const suche = async (): Promise<void> => {
-      const ruhend = await browserAblage.liste();
-      const id = vermisst === 'irgendeiner' ? ruhend[0] : ruhend.find((x) => x === vermisst);
-      if (id === undefined) return;
-      const fehler = await oeffneGestuet(this.umgebung(), id, standFehler);
-      if (fehler) this.melde(`Ein früheres Gestüt ließ sich nicht öffnen (${fehler.replace(/\.$/, '')}). Du findest es im Menü unter „Deine Gestüte“.`, 'fehler');
-      else {
-        neuLadenImHof();
-        // Die Seite lädt neu; bis dahin nichts mehr aufbauen und nichts speichern
-        await new Promise(() => undefined);
-      }
-    };
-    const zeit = new Promise<void>((ok) => setTimeout(ok, ABLAGE_WARTEN_MS));
-    await Promise.race([suche().catch((e: unknown) => console.warn('Ruhende Gestüte nicht lesbar', e)), zeit]);
+    if (!this.speicher) return;
+    const mitgebracht = nimmHinweis();
+    if (mitgebracht) this.melde(mitgebracht, 'fehler');
+    const { neuLaden, hinweis } = await sucheVermisstes(this.umgebung(), platzStart(), standFehler);
+    if (!neuLaden) {
+      if (hinweis) this.melde(hinweis, 'fehler');
+      return;
+    }
+    if (hinweis) merkeHinweis(hinweis);
+    neuLadenImHof();
+    // Die Seite lädt neu; bis dahin nichts mehr aufbauen und nichts speichern
+    await new Promise(() => undefined);
   }
 
   private umgebung(): Umgebung {

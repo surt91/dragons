@@ -24,6 +24,7 @@ Es gab genau einen laufenden Stand im Browserspeicher (`localStorage`). Ein neue
 5. **Das Verzeichnis ist nur ein Register** (offenes Gestüt, eigene Namen, Aufschrift für die Liste). Fehlt es oder ist es kaputt, entsteht es aus den vorhandenen Ständen neu; verloren gehen dann höchstens die eigenen Namen.
 6. **„Neues Spiel“ überschreibt nichts mehr**, es legt ein weiteres Gestüt an. Ein Stand aus einer Datei oder Sicherung ersetzt den laufenden oder kommt als weiteres Gestüt dazu.
 7. **Ein Stand, der sich nicht laden lässt, bleibt an seinem Platz.** Das Spiel öffnet dafür einen neuen. Auch die Notfallanzeige legt den Stand nicht mehr um, sondern öffnet ein anderes oder ein neues Gestüt.
+8. **Fehlen Stand und Verzeichnis im `localStorage`, sucht der Start zuerst in der Ablage** und öffnet, was dort ruht. Der erste Platz wird nur dann neu bespielt, wenn die Ablage geantwortet hat und dort nichts unter ihm ruht. Sonst (Stand nicht ladbar, Ablage antwortet nicht) beginnt das neue Spiel an einem anderen Platz, damit es den ruhenden Stand nie überschreibt.
 
 ### Was getrennt ist und was gemeinsam
 

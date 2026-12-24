@@ -25,6 +25,7 @@ export const PINNWAND_GRUPPE = {
  * Eintrag hier und eine Quelle dort.
  *
  * - `auftrag`: angenommener Lieferauftrag mit Frist (ADR 0035).
+ * - `szenario`: Ziel und Restzeit eines laufenden Szenarios (ADR 0056).
  * - `geruecht`: eine Schatzsuche, von der das Gestüt nur ein Gerücht kennt.
  * - `schatzsuche`: eine begonnene Schatzsuche mit ihrem nächsten Schritt.
  * - `expedition`: eine bekannte Expedition, die noch niemand versucht hat.
@@ -39,7 +40,7 @@ export const PINNWAND_GRUPPE = {
  * - `chronik`: am Jahresanfang die neue Seite der Gestütschronik (ADR 0052, `CHRONIK.zettelWochen`).
  */
 export const PINNWAND_ARTEN = [
-  'auftrag', 'geruecht', 'schatzsuche', 'expedition', 'unterwegs', 'festtag', 'lehrauftrag', 'fortbildung', 'schlupf', 'schonung', 'besuch', 'brief', 'ausschnitt', 'chronik',
+  'auftrag', 'szenario', 'geruecht', 'schatzsuche', 'expedition', 'unterwegs', 'festtag', 'lehrauftrag', 'fortbildung', 'schlupf', 'schonung', 'besuch', 'brief', 'ausschnitt', 'chronik',
 ] as const;
 export type PinnwandArt = (typeof PINNWAND_ARTEN)[number];
 
@@ -53,6 +54,7 @@ export type Zettelform = (typeof ZETTELFORMEN)[number];
  */
 export const PINNWAND_ART = {
   auftrag: { gruppe: 'auftraege', form: 'brief', dringlichkeit: 60 },
+  szenario: { gruppe: 'auftraege', form: 'brief', dringlichkeit: 50 },
   geruecht: { gruppe: 'hinweise', form: 'zettel', dringlichkeit: 20 },
   schatzsuche: { gruppe: 'hinweise', form: 'zettel', dringlichkeit: 30 },
   expedition: { gruppe: 'hinweise', form: 'zettel', dringlichkeit: 15 },
@@ -126,6 +128,8 @@ export const PINNWAND_TEXTE = {
   bereit: 'Bereit zum Aufbruch.',
   unterwegsTitel: '{name} auf Expedition',
   deckdienstTitel: '{name} zum Decken auswärts',
+  szenarioTitel: 'Szenario: {name}',
+  szenarioFrist: 'Noch {wochen}.',
   auftragTitel: 'Auftrag: {kunde}',
   auftragFrist: 'Noch {wochen} (bis Woche {woche}, Jahr {jahr}).',
   auftragFristJetzt: 'Letzte Woche der Frist.',

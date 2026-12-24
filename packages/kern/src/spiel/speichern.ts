@@ -30,6 +30,7 @@ import { AUSFLUG_SZENEN } from './daten/schatzsuchen.ts';
 import { BESONDERE_FUNDSTUECKE } from './daten/trophaeenzimmer.ts';
 import { SCHWIERIGKEITEN } from './daten/schwierigkeit.ts';
 import { GRUENDUNGSWEG_NAME, WAPPEN_FARBEN, WAPPEN_SYMBOLE } from './daten/gruendung.ts';
+import { SZENARIEN } from './daten/szenarien.ts';
 import { DISZIPLINEN, type Drache, type GebaeudeId, type HortQuelle, SPIELSTAND_VERSION, type Spielstand, Spielfehler } from './typen.ts';
 
 const FORMAT = 'drachengestuet-spielstand';
@@ -106,6 +107,10 @@ export function deserialisiere(text: string, migrationen: Readonly<Record<number
   // Ebenso Startweg und Wappen der Gründung (ADR 0031): Fehlen sie, gelten die Vorgaben; Unbekanntes lädt nicht.
   if (!Object.hasOwn(GRUENDUNGSWEG_NAME, stand.gruendung.weg)) {
     throw new Spielfehler('ungueltigerSpielstand', `Unbekannter Startweg „${String(stand.gruendung.weg)}“.`);
+  }
+  // Ein unbekanntes Szenario hätte weder Ziel noch Frist; fehlt das Feld, ist es ein gewöhnliches Spiel.
+  if (stand.szenario && !Object.hasOwn(SZENARIEN, stand.szenario.id)) {
+    throw new Spielfehler('ungueltigerSpielstand', `Unbekanntes Szenario „${String(stand.szenario.id)}“.`);
   }
   const wappen = stand.gestuet.wappen;
   if (!(Object.hasOwn(WAPPEN_FARBEN, wappen.feld) && Object.hasOwn(WAPPEN_FARBEN, wappen.figur) && Object.hasOwn(WAPPEN_SYMBOLE, wappen.symbol))) {

@@ -20,6 +20,8 @@ import { aufzaehlung,
   JAHRESZEIT_NAMEN, WOCHEN_JE_JAHR, fuelleText, idNummer, kalender, lebensphase,
   unterbringung,
 } from './grundlagen.ts';
+import { szenarioInfo } from './szenario.ts';
+import { SZENARIO_TEXTE } from './daten/szenarien.ts';
 import { ABSENDER, schreibeBrief } from './post.ts';
 import { RIVALEN_MIT_GESICHT, rivaleBegegnet, rivalenGestuet, zuechter, zuechterName } from './rivalen.ts';
 import {
@@ -168,6 +170,11 @@ function ereignisHalte(vorher: Spielstand, nachher: Spielstand, bericht: Wochenb
       const text = fuelleText(HALT_TEXTE.rivalenBegegnung, null, { zuechter: zuechterName(zuechter(id)!), gestuet: rivalenGestuet(id) });
       liste.push(halt('rivalenBegegnung', `rivale:${id}`, text, 'rivale', { rivaleId: id }));
     }
+  }
+  const szenario = szenarioInfo(nachher);
+  if (szenario?.ausgang && !vorher.szenario?.ausgang) {
+    const vorlage = { geschafft: SZENARIO_TEXTE.haltGeschafft, verfehlt: SZENARIO_TEXTE.haltVerfehlt }[szenario.ausgang.art];
+    liste.push(halt('szenario', `szenario:${szenario.id}`, fuelleText(vorlage, null, { name: szenario.name }), 'szenario'));
   }
   return liste;
 }

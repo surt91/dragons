@@ -70,6 +70,7 @@ import TemperaturFenster from './TemperaturFenster.svelte';
 import TruheFenster from './TruheFenster.svelte';
 import UebungslaufFenster from './UebungslaufFenster.svelte';
 import VerbandshausFenster from './VerbandshausFenster.svelte';
+import VergleichFenster from './VergleichFenster.svelte';
 import WandstueckFenster from './WandstueckFenster.svelte';
 import WeiterFragenFenster from './WeiterFragenFenster.svelte';
 import WerkbankFenster from './WerkbankFenster.svelte';
@@ -111,6 +112,7 @@ const FENSTER: { readonly [A in FensterArt]: Eintrag<A> } = {
     titel: 'Freie Box', text: 'Neue Drachen gibt es bei der Drachenhändlerin in der Stadt.', ziel: 'stadt', zielText: 'Zur Stadt', schliessen,
   }),
   steckbrief: (f, schliessen) => zeige(SteckbriefFenster, { drachenId: f.drachenId, reiter: f.reiter, schliessen }),
+  vergleich: (f, schliessen) => zeige(VergleichFenster, { drachenId: f.drachenId, mit: f.mit, schliessen }),
   zuwendung: (f, schliessen) => zeige(ZuwendungFenster, { zielId: f.zielId, taetigkeit: f.taetigkeit, schliessen }),
   name: (f, schliessen) => zeige(NameFenster, { drachenId: f.drachenId, schliessen }),
   futterplan: (f, schliessen) => zeige(FutterplanFenster, { drachenId: f.drachenId, schliessen }),

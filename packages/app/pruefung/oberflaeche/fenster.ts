@@ -25,6 +25,8 @@ export const FENSTER: Eintrag[] = [
   // Daumenregister mit Tastaturfokus: Zettel mit dem Namen und Statuszeile
   ['04b-steckbrief-register-fokus', '?demo=ausgebaut#/box/D3?fenster=steckbrief:D3:gene', [1600, 900], { fokus: '[data-daumenregister] [role="tab"]:nth-child(5)' }],
   ['05-steckbrief-abstammung', '?demo=ausgebaut#/box/D3?fenster=steckbrief:D3:abstammung'],
+  ['05b-vergleich', '?demo=ausgebaut#/box/D3?fenster=vergleich:D3'],
+  ['05c-vergleich-gene', '?demo=zucht#/kontor?fenster=vergleich:D1:D3', [1600, 900], { zeige: '[data-vergleich-gene]' }],
   ['06-zuwendung', '?demo=ausgebaut#/box/D3?fenster=zuwendung:D3'],
   ['07-name', '?demo=ausgebaut#/box/D3?fenster=name:D3'],
   ['08-futterplan', '?demo=ausgebaut#/stall?fenster=futterplan:D3'],

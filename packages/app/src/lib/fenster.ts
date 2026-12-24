@@ -56,6 +56,8 @@ export type FensterAuftrag =
   /** Baupläne am Bautisch im Kontor: alle Gebäude mit nächster Stufe, Kosten, Nutzen. */
   | { art: 'bauplaene' }
   | { art: 'steckbrief'; drachenId: string; reiter?: SteckbriefReiter }
+  /** Zwei Drachen nebeneinander; ohne `mit` schlägt das Fenster einen zweiten vor. */
+  | { art: 'vergleich'; drachenId: string; mit?: string }
   | { art: 'zuwendung'; zielId: string; taetigkeit?: Taetigkeit }
   | { art: 'name'; drachenId: string }
   | { art: 'futterplan'; drachenId?: string }
@@ -186,7 +188,7 @@ const WEGKLICKBAR: { readonly [A in FensterArt]: boolean } = {
   // die Probe hat Folgen (ihr Ergebnis entscheidet die Wahl); ein begonnener Lauf zählt
   probe: false,
   abenteuerbuch: true, karte: true, werkbank: true, expedition: true,
-  ausbau: true, bauplaene: true, steckbrief: true, zuwendung: true, name: true, futterplan: true, plaene: true, jahreszeit: true,
+  ausbau: true, bauplaene: true, steckbrief: true, vergleich: true, zuwendung: true, name: true, futterplan: true, plaene: true, jahreszeit: true,
   halt: true, weiterFragen: true, ausflug: true, technik: true, tag: true, bindungsmoment: true, abschied: true, kinderstube: true,
   standardtafel: true, jahreswertung: true, freieBox: true, ei: true, eierkiste: true, temperatur: true, paarung: true,
   geraet: true, geraete: true, codex: true, atelier: true, zuchtbuch: true, deckkatalog: true, farbschlag: true, verbandshaus: true, spielstaende: true,
@@ -235,6 +237,7 @@ const KURZTEXT: { readonly [A in FensterArt]: KurztextLeser<A> } = {
   ausbau: (wert) => (wert ? { art: 'ausbau', gebaeude: wert as GebaeudeId } : null),
   bauplaene: nurArt('bauplaene'),
   steckbrief: (wert, zusatz) => (wert ? { art: 'steckbrief', drachenId: wert, ...(zusatz ? { reiter: zusatz as SteckbriefReiter } : {}) } : null),
+  vergleich: (wert, zusatz) => (wert ? { art: 'vergleich', drachenId: wert, ...(zusatz ? { mit: zusatz } : {}) } : null),
   zuwendung: (wert) => (wert ? { art: 'zuwendung', zielId: wert } : null),
   name: (wert) => (wert ? { art: 'name', drachenId: wert } : null),
   futterplan: (wert) => (wert ? { art: 'futterplan', drachenId: wert } : { art: 'futterplan' }),

@@ -228,6 +228,9 @@
         {#if !fort && (info.ort === 'box' || info.ort === 'notunterbringung' || info.ort === 'bruthaus' || info.ort === 'kinderstube' || info.ort === 'sonnenwiese')}
           <button class="knopf" type="button" onclick={() => oberflaeche.oeffne({ art: 'zuwendung', zielId: drachenId })}><Piktogramm name="herz" /> Zuwendung</button>
         {/if}
+        {#if info.ort !== null}
+          <button class="knopf leise" type="button" data-vergleichen onclick={() => oberflaeche.oeffne({ art: 'vergleich', drachenId })}><Piktogramm name="waage" /> Vergleichen</button>
+        {/if}
         {#if imStall && info.plan}
           <button class="knopf leise" type="button" onclick={() => oberflaeche.oeffne({ art: 'futterplan', drachenId })}><Piktogramm name="futter" /> Plan: {info.plan.name}</button>
         {/if}

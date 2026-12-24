@@ -96,6 +96,7 @@
               {#if !d.benannt}<button class="knopf klein" type="button" onclick={() => oberflaeche.oeffne({ art: 'name', drachenId: d.id })}><Piktogramm name="stift" /> Namen geben</button>{/if}
               <button class="knopf leise klein" type="button" onclick={() => oberflaeche.oeffne({ art: 'zuwendung', zielId: d.id })}><Piktogramm name="herz" /> Zuwendung</button>
               <button class="knopf leise klein" type="button" onclick={() => oberflaeche.oeffne({ art: 'steckbrief', drachenId: d.id })}>Steckbrief</button>
+              <button class="knopf leise klein" type="button" onclick={() => oberflaeche.oeffne({ art: 'vergleich', drachenId: d.id })}><Piktogramm name="waage" /> Vergleichen</button>
             </div>
           </div>
         </div>

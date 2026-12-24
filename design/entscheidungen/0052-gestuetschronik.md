@@ -17,7 +17,7 @@ Die Frage dahinter: Was weiß der Spielstand nach vielen Jahren noch?
 | Farbschläge, besondere Fundstücke, erste Male auf Ausflügen, gelungene Expeditionen | ja, mit Woche und Drache |
 | Seelenband und Verbunden | ja: am Drachen, den der Brief im Stand hält |
 | Einträge `sieg` und `nachkommen` im Lebensbuch | **nein**: werden gekappt (`LEBENSBUCH_ARCHIV`) |
-| Geburten und Abgaben | **nein**: Verkaufte Tiere und bei Haltern verstorbene Tiere verlassen nach einer Schonfrist den Stand |
+| Geburten und Abgaben | **nein**: Verkaufte Tiere und bei Haltern verstorbene Tiere verlassen nach einer Schonfrist den Stand (`archiviereDrachen`) |
 | Ruf am Jahresende | **nein**: Es gibt nur den heutigen |
 
 ## Entscheidung

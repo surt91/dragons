@@ -530,7 +530,9 @@ test('Gestüt gründen über die Werkstatt mit der Tastatur', async ({ page }) =
   pruefe(rest >= 0, `„Überrasch mich“ bleibt in den Punkten (noch ${rest})`);
   await s.foto('gruenden-2-werkstatt');
   await page.focus('[data-siegeln] button');
-  await s.taste('Enter');
+  // Neben dem Gestüt aus `?seed=` entsteht ein weiteres: Die Seite lädt neu (ADR 0050)
+  await page.keyboard.press('Enter');
+  await page.getByText('Willkommen im Gestüt Wolkenfels').first().waitFor();
   pruefe((await s.warteAufFenster((t) => !!t?.startsWith('Willkommen'), 8000))?.startsWith('Willkommen im Gestüt Wolkenfels'), 'gegründet: Einstieg des neuen Gestüts');
   pruefe(await s.klickeKnopf('Plan festlegen'), 'Einstieg schließen');
   pruefe((await s.warteAufFenster((t) => t === 'Plan der Jahreszeit', 3000)) === 'Plan der Jahreszeit', 'danach der Plan des Frühlings');
@@ -1968,6 +1970,7 @@ test('Spielstand-Export und -Import als Vollpaket mit Vorschau und Sicherheitsab
   await page.locator('[data-gruenden-weiter] button').click();
   pruefe(await s.warteAuf(`document.querySelector('[data-gruenden]')?.dataset.gruenden === 'start'`, 3000), 'Startweg offen');
   await page.locator('[data-siegeln] button').click();
+  await page.getByText('Willkommen im Gestüt Anderes Gestüt').first().waitFor();
   pruefe((await s.warteAufFenster((t) => !!t?.includes('Anderes Gestüt'), 5000))?.includes('Anderes Gestüt'), 'Anderes Gestüt gegründet');
   await s.schliesseAlles();
 
@@ -1992,8 +1995,10 @@ test('Spielstand-Export und -Import als Vollpaket mit Vorschau und Sicherheitsab
   pruefe((await s.warteAufMeldung('geladen', 5000)).includes('Atelier-Bildern geladen'), 'Import-Meldung bestätigt Atelier-Bilder');
 
   const wieder = await page.evaluate(async () => {
-    const portraets = JSON.parse(localStorage.getItem('drachen:atelier-portraets-v1') ?? '{}') as Record<string, string>;
-    const req = indexedDB.open('drachen-atelier-v1', 1);
+    // „Anderes Gestüt“ ist ein eigener Platz (ADR 0050): Seine Bilder liegen neben denen des ersten
+    const { aktiv } = JSON.parse(localStorage.getItem('drachengestuet.plaetze.v1') ?? '{}') as { aktiv: string };
+    const portraets = JSON.parse(localStorage.getItem(`drachen:atelier-portraets-v1@${aktiv}`) ?? '{}') as Record<string, string>;
+    const req = indexedDB.open(`drachen-atelier-v1@${aktiv}`, 1);
     const db = await new Promise<IDBDatabase>((resolve, reject) => {
       req.onsuccess = () => resolve(req.result);
       req.onerror = () => reject(req.error);
@@ -2008,4 +2013,151 @@ test('Spielstand-Export und -Import als Vollpaket mit Vorschau und Sicherheitsab
     return { portraets: Object.keys(portraets).length, dekos: alle.length };
   });
   pruefe(wieder.portraets === 1 && wieder.dekos === 1, `Atelier-Bilder wiederhergestellt (${JSON.stringify(wieder)})`);
+});
+
+test('Mehrere Gestüte: alten Einzelstand übernehmen, zweites gründen, wechseln, umbenennen, löschen', async ({ page }) => {
+  const s = await neuerSpieler(page);
+  const ALT = 'drachengestuet.spielstand.v1';
+  await s.gehe(`/?seed=${SEED}#/hof`);
+  await s.warteAufFenster((t) => !!t?.startsWith('Willkommen'), 5000);
+  await s.schliesseAlles();
+  pruefe(await s.warteAuf(`!!localStorage.getItem('${ALT}')`, 3000), 'Stand gespeichert');
+  // Zustand wie vor ADR 0050: nur der Einzelstand, kein Verzeichnis
+  const alt = await page.evaluate((k) => {
+    localStorage.removeItem('drachengestuet.plaetze.v1');
+    return localStorage.getItem(k);
+  }, ALT);
+  await s.gehe('/#/hof');
+  await page.reload();
+  const liste = async (): Promise<void> => {
+    await s.taste('m');
+    await page.getByRole('tab', { name: 'Spielstand' }).click();
+    await page.locator('[data-gestuete-oeffnen]').click();
+    await page.locator('[data-gestuete]').waitFor();
+  };
+  await page.locator('.raumbuehne').waitFor();
+  await liste();
+  pruefe((await s.zaehle('[data-gestuet]')) === 1 && (await s.zaehle('[data-gestuet="erster"][data-offen="true"]')) === 1, 'Einzelstand ist das erste Gestüt');
+
+  await page.locator('[data-gestuet-neu] button').click();
+  await page.locator('[data-feld="name"]').fill('Zweitgestüt');
+  await page.locator('[data-gruenden-weiter] button').click();
+  await page.locator('[data-siegeln] button').click();
+  await page.getByText('Willkommen im Gestüt Zweitgestüt').first().waitFor();
+  pruefe((await s.warteAufFenster((t) => !!t?.includes('Zweitgestüt'), 5000))?.includes('Zweitgestüt'), 'Zweites Gestüt mit Einstieg offen');
+  await s.schliesseAlles();
+  pruefe(await s.warteAuf(`localStorage.getItem('${ALT}') === null`, 3000), 'Das erste Gestüt ruht nicht mehr im Browserspeicher');
+  await page.reload();
+  await page.locator('.raumbuehne').waitFor();
+  await liste();
+  pruefe((await s.zaehle('[data-gestuet]')) === 2, 'Zwei Gestüte nach dem Neuladen');
+  await s.foto('gestuete-liste');
+
+  const erstes = page.locator('[data-gestuet="erster"]');
+  await erstes.locator('[data-gestuet-umbenennen]').click();
+  await page.locator('[data-gestuet-name]').fill('Mein Erstes');
+  await page.keyboard.press('Enter');
+  await erstes.getByText('Mein Erstes', { exact: true }).waitFor();
+  await erstes.locator('[data-gestuet-oeffnen]').click();
+  await page.waitForFunction((k) => localStorage.getItem(k) !== null, ALT);
+  await page.locator('.raumbuehne').waitFor();
+  pruefe((await page.evaluate((k) => localStorage.getItem(k), ALT)) === alt, 'Das erste Gestüt ist unverändert zurück');
+  await liste();
+  pruefe((await s.zaehle('[data-gestuet="erster"][data-offen="true"]')) === 1, 'Das erste Gestüt ist offen');
+
+  const zweites = page.locator('[data-gestuet][data-offen="false"]');
+  await zweites.locator('[data-gestuet-loeschen]').click();
+  await page.locator('[data-gestuet-frage]').waitFor();
+  await s.foto('gestuete-loeschen');
+  await page.locator('[data-gestuet-loeschen-ja]').click();
+  await zweites.waitFor({ state: 'detached' });
+  await s.schliesseAlles();
+  await s.taste('m');
+  await page.getByRole('tab', { name: 'Spielstand' }).click();
+  await page.locator('[data-sicherungen]').getByText('Zweitgestüt').waitFor();
+});
+
+test('Mehrere Gestüte: Import als weiteres, zwei Tabs, geleerter Browserspeicher, unlesbarer Stand, Notfallanzeige', async ({ page, konsole }) => {
+  const s = await neuerSpieler(page);
+  const buehne = page.locator('.raumbuehne');
+  const spielstandReiter = async (): Promise<void> => {
+    await buehne.waitFor();
+    await s.schliesseAlles();
+    await s.taste('m');
+    await page.getByRole('tab', { name: 'Spielstand' }).click();
+  };
+  await s.gehe(`/?seed=${SEED}#/hof`);
+  await buehne.waitFor();
+  const bild = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
+  await spielstandReiter();
+  const [download] = await Promise.all([page.waitForEvent('download'), page.locator('[data-export-datei]').click()]);
+  const paket = JSON.parse(readFileSync(await download.path(), 'utf8')) as { atelier: { portraets: Record<string, string>; dekos: unknown[] } };
+  paket.atelier.portraets = { D1: bild };
+  paket.atelier.dekos = [{ bildId: 'kontor/kontor-1', aktivId: 'f1', fassungen: [{ id: 'f1', bildId: 'kontor/kontor-1', raum: 'kontor', beschreibung: 'Test', seed: 1, erstelltAm: 1, dataUrl: bild }] }];
+  await page.locator('[data-fensterschicht] input[type="file"]').setInputFiles({ name: 'paket.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(paket)) });
+  await page.locator('[data-import-weiteres] button').click();
+  await page.waitForFunction(() => localStorage.getItem('drachengestuet.spielstand.v1') === null);
+  await spielstandReiter();
+  pruefe((await s.fensterText()).includes('1 Atelier-Porträt, 1 umdekorierter Raum'), 'Atelier-Bilder kamen mit dem weiteren Gestüt');
+  await page.locator('[data-gestuete-oeffnen]').click();
+  await page.locator('[data-gestuet="erster"] [data-gestuet-oeffnen]').click();
+  await page.waitForFunction(() => localStorage.getItem('drachengestuet.spielstand.v1') !== null);
+  await spielstandReiter();
+  pruefe(!(await s.fensterText()).includes('Atelier-Porträt'), 'Das erste Gestüt hat keine Atelier-Bilder');
+
+  // Zweiter Tab übernimmt, der erste ist gesperrt; nach dem Schließen geht es hier weiter
+  const tab = await page.context().newPage();
+  await tab.goto('/#/hof');
+  await tab.locator('.raumbuehne').waitFor();
+  await page.locator('[data-tab-gesperrt]').waitFor();
+  await tab.close();
+
+  // Browserspeicher leer, die Ablage nicht: ein ruhendes Gestüt geht auf, statt dass ein neues beginnt
+  await page.addInitScript(() => {
+    if (sessionStorage.getItem('leeren') === '1') {
+      sessionStorage.removeItem('leeren');
+      localStorage.clear();
+    }
+  });
+  await page.evaluate(() => sessionStorage.setItem('leeren', '1'));
+  await page.reload();
+  await page.waitForFunction(() => localStorage.getItem('drachengestuet.plaetze.v1') !== null);
+  await spielstandReiter();
+  await page.locator('[data-gestuete-oeffnen]').click();
+  await page.locator('[data-gestuete="2"]').waitFor();
+
+  // Unlesbarer Stand: bleibt liegen und steht als solcher in der Liste
+  const kaputt = await page.evaluate(() => {
+    const k = Object.keys(localStorage).find((x) => x.startsWith('drachengestuet.spielstand.v1'))!;
+    sessionStorage.setItem('kaputt', k);
+    return k;
+  });
+  await page.addInitScript(() => {
+    const k = sessionStorage.getItem('kaputt');
+    if (k) localStorage.setItem(k, 'kaputt');
+    sessionStorage.removeItem('kaputt');
+  });
+  await page.reload();
+  await spielstandReiter();
+  await page.locator('[data-gestuete-oeffnen]').click();
+  await page.locator('[data-gestuete="3"]').waitFor();
+  pruefe((await page.evaluate((k) => localStorage.getItem(k), kaputt)) === 'kaputt', 'Der unlesbare Stand liegt unverändert da');
+
+  // Startet die App nicht, führt die Notfallanzeige in ein anderes Gestüt
+  await page.route('**/*', async (route) => {
+    if (route.request().resourceType() !== 'document') return route.fallback();
+    const antwort = await route.fetch();
+    return route.fulfill({ response: antwort, body: (await antwort.text()).replace('id="app"', 'id="weg"') });
+  });
+  await page.reload();
+  const vorher = await page.evaluate(() => localStorage.getItem('drachengestuet.plaetze.v1'));
+  const oeffnen = page.getByRole('alert').getByRole('button', { name: /öffnen$/ }).first();
+  await oeffnen.waitFor();
+  await s.foto('gestuete-notfall');
+  // Dieser eine Fehler ist hier gewollt
+  konsole.splice(0, konsole.length, ...konsole.filter((z) => !z.includes('Element #app fehlt')));
+  await page.unroute('**/*');
+  await oeffnen.click();
+  await page.waitForFunction((v) => localStorage.getItem('drachengestuet.plaetze.v1') !== v, vorher);
+  await buehne.waitFor();
 });

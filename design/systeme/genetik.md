@@ -97,7 +97,7 @@ Status: Entwurf · Überarbeitet nach dem [Konzept-Review](../reviews/2026-11-06
 
 ## Herkunft der Allele
 
-Jedes Allel trägt seine Herkunft, z. B. „Wildfang Nebelmoor, Jahr 3“ oder „Mutation bei Glutherz, Jahr 7“. Die Stammbaum-Ansicht zeigt, woher ein Merkmal stammt. Das gibt Stoff für Geschichten und den Codex und kostet kaum Aufwand.
+Jedes Allel trägt seine Herkunft, z. B. „Wildfang Nebelmoor, Jahr 3“ oder „Mutation bei Glutherz, Jahr 7“. Das Zuchtbuch zeigt, über welche Ahnen ein Merkmal kam (`merkmalsspur`): Schritt für Schritt nur so weit, wie die Genotypen der Ahnen sicher bekannt sind; eine Mutation nur, wenn beide Eltern bekannt sind. Das gibt Stoff für Geschichten und den Codex und kostet kaum Aufwand.
 
 ## Gen-Katalog (erster Entwurf)
 

@@ -86,7 +86,6 @@ Vorschläge des Agenten, nach Nutzen geordnet:
 
 - **Eigener Festtag auf dem Gestüt:** Einmal im Jahr lädt das Gestüt ein: Disziplin, Preisgeld und Gäste wählen, Rivalen kommen zu Besuch. Gibt dem Spätspiel ein Ziel und dem Gold einen Zweck, mit Räumen, Rivalen und Minispielen, die es schon gibt.
 - **Weg zur Königlichen Liga über Bindung:** eine Einladung für einen Drachen mit Seelenband, bestandenen Abenteuern und langer Laufbahn. Wer seine Drachen vor allem liebt, bleibt heute beim Ruf um 60 stehen ([Beobachtung](beobachtungen/spielgefuehl-und-balancing.md)).
-- **Spur eines Merkmals im Stammbaum:** ein Merkmal antippen und sehen, über welche Ahnen es kam. Der Kern speichert die [Herkunft der Allele](systeme/genetik.md#herkunft-der-allele) schon; gezeigt werden dürfte sie nur für bekannte Gene.
 - **Zuchttausch mit Rivalen:** ein Ei gegen ein Ei, abhängig vom Verhältnis. Frisches Blut mit Geschichte statt aus dem Katalog.
 - **Gestütschronik:** zum Jahresende eine Doppelseite mit Geburten, Abschieden, Siegen und schönsten Momenten. Vieles davon steht schon in den Lebensbüchern.
 - **Mehr Barrierefreiheit:** Zeichen statt nur Farben für Farbsehschwache, dazu ein langsameres Tempo in den Minispielen als Stufe zwischen vollem Spiel und Assistenzmodus.

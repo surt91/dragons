@@ -113,7 +113,7 @@ Gebaut ist: zu Beginn stehen Kontor, Stall, Bruthaus und Sonnenwiese, das Labor 
 
 ## Gebaut (2026-11-17, ADR 0031)
 
-Ein neues Spiel beginnt mit **„Gestüt gründen“**: beim ersten Start ohne Spielstand, aus dem Menü („Neues Spiel“, der laufende Stand bleibt bis zum Siegel) und über `?gruenden=1` (Schritt und Voreinstellung: `?gruenden=werkstatt&voreinstellung=normal`, Weltsamen mit `?seed=`). `?seed=<n>` ohne weitere Angaben startet wie bisher sofort klassisch.
+Ein neues Spiel beginnt mit **„Gestüt gründen“**: beim ersten Start ohne Spielstand, aus dem Menü („Neues Spiel“; das neue Gestüt entsteht neben dem laufenden, [ADR 0050](../entscheidungen/0050-mehrere-gestuete.md)) und über `?gruenden=1` (Schritt und Voreinstellung: `?gruenden=werkstatt&voreinstellung=normal`, Weltsamen mit `?seed=`). `?seed=<n>` ohne weitere Angaben startet wie bisher sofort klassisch.
 
 1. **Urkunde:** Name des Gestüts (Zwingername), Name des Züchters (freiwillig), Kürzel der Kennzeichen, Wappen (Feld und Figur aus einem Raster von zwanzig Farben, eine von vierundzwanzig Figuren, vom Programm gezeichnet; Nachtrag 2026-11-17 in ADR 0031), Voreinstellung. Die Urkunde steht im Menü, hängt als Wandstück im Trophäenzimmer und ihr Wappen im Kopf amtlicher Briefe. Gesiegelt wird sie mit dem Siegel des Gestüts: gemalt je Figur, getönt in den Farben des Wappens.
 2. **Startweg:** klassisch (empfohlen), Gründungsmarkt oder Gründerwerkstatt.

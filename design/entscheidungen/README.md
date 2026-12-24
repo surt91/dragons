@@ -52,6 +52,7 @@ Verbindliche Designentscheidungen im Format *Architecture Decision Record*: kurz
 | [0046](0046-kein-zweiter-versuch.md) | Ein begonnenes Minispiel zählt: Abbruch und Neuladen gelten als aufgegeben, ausgenommen Übungslauf und „Karte lesen“ (ändert 0002, 0024) | angenommen (Wertung beim Aufgeben abgenommen 2026-12-24) | 2026-12-23 |
 | [0047](0047-ehrengast-der-koeniglichen-liga.md) | Ehrengast: Einladung in die Königliche Liga für einen Drachen mit Seelenband, Hortstücken und langer Laufbahn (ergänzt 0011) | angenommen (Schwellen und Texte abzunehmen) | 2026-12-24 |
 | [0048](0048-eigene-zuchtziele.md) | Eigene Zuchtziele: je Merkmal ein Wunsch, das Spiel zeigt passende Drachen und Eier (am Ei nur, was die Geräte zeigen) | angenommen (Einzelheiten abzunehmen) | 2026-12-24 |
+| [0049](0049-eigener-festtag.md) | Eigener Festtag: einmal im Jahr lädt das Gestüt Rivalen zum Hoffest; Gold wird zu Ruf und Verhältnis (ergänzt 0013 und 0027) | angenommen; Einzelheiten abzunehmen | 2026-12-24 |
 
 Die Entscheidungen 0011–0014 stammen aus der [Konzept-Überarbeitung vom 2026-11-11](../reviews/2026-11-11-konzept-ueberarbeitung.md). Der Auftraggeber hat sie am selben Tag angenommen; jede enthält einen Abschnitt mit den Startwerten für die Umsetzung.
 

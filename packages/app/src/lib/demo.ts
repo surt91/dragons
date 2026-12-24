@@ -74,6 +74,8 @@
  *   auf Expedition zu den Kristallhöhlen, der Himmelsgletscher bekannt und das Wrack als Gerücht (nachgetragen: die
  *   Gerüchte; das Seil fehlt). Einem Rivalen mit Züchter ist das Gestüt noch nicht begegnet: Ergebnisse aus Feldern mit
  *   ihm sind weggelassen (nachgetragen), er hat noch keine Akte. Die Pinnwand ist ungesehen (alle Zettel neu)
+ * - `hoffest`: der Stand `rivalen` in der Woche des eigenen Hoffests (ADR 0049), Zielschießen mit zwei Gästen; noch
+ *   ist niemand angemeldet
  */
 import {
   DISZIPLINEN, type Disziplin, GERAETE, type GeraetId, type PartnerArt, SPIEL_ART, type SpielArt, type Spielstand, type StartErgebnis, type Zeitraumbericht, baueAus, behalteJungtier, benenneDrache,
@@ -83,12 +85,12 @@ import {
   standardArtVon, stellePersonalEin, type AusflugszielId, type GeruechtId, type ProbenAusfuehrung, ausflugsProbe, beginneAusflug, besondereTage,
   kaufeGegenstand, waehleTraining, pruefeAusflug, schatzkarte, waehleImAusflug, brecheAuf, fertige, gebaeudeStufe, istUnterwegs, pruefeExpedition, werkbank, LEHRAUFTRAG, ausstellbareStuecke, BESONDERE_FUNDSTUECKE, erinnerungen, type FundstueckId, haengeAuf, legeInsLager, nimmFundstueckAuf, stelleAuf, widmeGedenktafel, TECHNIKEN, beginneLehrauftrag, lehrauftraege, pruefeLehrauftrag, veranstaltungFuer, trageInZuchtbuchEin, verpaareDrachen, vermittleDrache, werteStartAus, zuchtbuch, zuwendungsplan, mitBlessur, pruefeTechnik, uebeTechnik, ligaGegner, type Liga, type Veranstaltung, nennungen, belegtNennung, DISZIPLIN,
   auftraegeVon, type Deckanfrage, type Lieferauftrag,
-  absoluteWoche, meisterschaftsWoche,
+  absoluteWoche, meisterschaftsWoche, richteFestAus,
 } from '@drachen/kern';
 
 const DEMO_NAMEN = [
   'start', 'schlupf', 'kinderstube', 'erwachsen', 'ausgebaut', 'zucht', 'jungtiere', 'lindwurm', 'zielschiessen', 'trainingsplatz', 'trophaeenzimmer',
-  'abenteuer', 'proben', 'horn', 'grauschwinge', 'expedition', 'rivalen', 'kampf', 'turnier', 'himmelsdrache', 'kontor', 'auftraege',
+  'abenteuer', 'proben', 'horn', 'grauschwinge', 'expedition', 'rivalen', 'kampf', 'turnier', 'himmelsdrache', 'kontor', 'auftraege', 'hoffest',
 ] as const;
 export type DemoName = (typeof DEMO_NAMEN)[number];
 
@@ -892,6 +894,16 @@ function rivalenDemo(): Demo {
   return { stand: s, bericht };
 }
 
+function hoffestDemo(): Demo {
+  const { stand } = rivalenDemo();
+  let s = richteFestAus({ ...stand, gestuet: { ...stand.gestuet, geld: 6000, ruf: Math.max(stand.gestuet.ruf, 30) } }, {
+    stufe: 'mittel', art: 'zielschiessen', gaeste: ['ammerland', 'wolkenweid'],
+  });
+  let bericht: Zeitraumbericht | null = null;
+  while (s.woche < s.eigenesFest!.woche) ({ stand: s, bericht } = woche(s));
+  return { stand: s, bericht };
+}
+
 function kontorDemo(): Demo {
   let { stand: s, bericht } = rivalenDemo();
   // Genau ein Rivale ohne Akte (vier bekannt inkl. Kaltfurt, einer unbekannt; nachgetragen).
@@ -1143,7 +1155,7 @@ export const DEMOS: Readonly<Record<DemoName, () => Demo>> = {
   start, schlupf, kinderstube, erwachsen, ausgebaut, zucht, jungtiere, lindwurm, zielschiessen, trainingsplatz: trainingsplatzDemo,
   trophaeenzimmer: trophaeenzimmerDemo, abenteuer: abenteuerDemo, proben: probenDemo, horn: hornDemo, grauschwinge: grauschwingeDemo,
   expedition: expeditionDemo, rivalen: rivalenDemo, kampf: kampfDemo, turnier: turnierDemo,
-  himmelsdrache, kontor: kontorDemo, auftraege: auftraegeDemo,
+  himmelsdrache, kontor: kontorDemo, auftraege: auftraegeDemo, hoffest: hoffestDemo,
 };
 
 /**

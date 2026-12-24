@@ -3,17 +3,23 @@
  * Mischlinge), Flug- und Bodenrennen (ADR 0017) auf derselben Strecke, ein Zielschießen (ADR 0018) auf der Zielbahn
  * des Festtags sowie der Kampf (7 Spieltage der Kampfliga, K.-o.-Kampfturnier zur Kampfmeisterschaft). Je Disziplin
  * ist ein Festtag im Jahr ihre Meisterschaft (`FesttagDef.meisterschaft`, ADR 0041).
- * Alles ist eine reine Funktion der Woche – der Kalender steht im Spielstand nicht.
+ * Diese Festtage sind eine reine Funktion der Woche und stehen nicht im Spielstand. Dazu kommt höchstens einmal im Jahr
+ * das eigene Hoffest (ADR 0049): Dass es stattfindet, steht im Stand (`Spielstand.eigenesFest`); was es ist, folgt allein
+ * aus seiner Kennung. Wer wissen will, was in einer Woche ansteht, fragt deshalb mit dem Stand: `festtagDerWoche`.
  *
  * Für das Anschlagbrett und die Vorschau:
+ * - `festtagDerWoche(stand, woche)` – Festtag des Kalenders oder eigenes Hoffest
  * - `festtagInWoche(woche)` bzw. `festtag(id)` – ein Festtag mit seinen Veranstaltungen (oder `null`)
  * - `naechsterFesttag(woche)`, `festtagVorschau(stand, anzahl)`, `festtageImJahr(jahr)`
  * - `veranstaltungenInWoche(woche)`, `kalenderVorschau(stand, wochen)`, `veranstaltung(id)`
  */
+import {
+  AUSSCHREIBUNGEN, type Ausschreibung, FEST_ART, FEST_NAME, FEST_STUFE, ausschreibungsSchluessel,
+} from './daten/eigenes-fest.ts';
 import type { Rennformat, Schauformat, Schiessformat } from './daten/minispiele.ts';
 import {
   ARTIKEL, DISZIPLIN, FESTTAGE, type FesttagDef, type Genus, LIGA_REIHENFOLGE, LIGEN, MEISTERSCHAFT,
-  RENNKLASSE_REIHENFOLGE, RENNKLASSEN, STRECKENPROFILE, type Wettbewerbsmodus, ZIELBAHN_REIHENFOLGE, ZIELBAHNEN,
+  RENNKLASSE_REIHENFOLGE, RENNKLASSEN, type RivaleId, STRECKENPROFILE, type Wettbewerbsmodus, ZIELBAHN_REIHENFOLGE, ZIELBAHNEN,
 } from './daten/wettbewerb.ts';
 import { WOCHEN_JE_JAHR, absoluteWoche, kalender } from './grundlagen.ts';
 import {
@@ -50,6 +56,8 @@ export interface Veranstaltung {
   readonly festtag: string;
   /** Meisterschaft dieser Disziplin (ADR 0041): höheres Preisgeld, Meistertitel für den Sieger. */
   readonly meisterschaft: boolean;
+  /** Geladene Rivalen beim eigenen Hoffest (ADR 0049): Sie stehen sicher im Feld. Fehlt an den Festtagen des Kalenders. */
+  readonly gaeste?: readonly RivaleId[];
 }
 
 export interface Festtag {
@@ -69,6 +77,8 @@ export interface Festtag {
   readonly kampf: FesttagDef['kampf'];
   /** Je Liga (Dorf, Regional, Königlich) eine Schau, je Rennklasse ein Rennen, ein Zielschießen und ein Kampf. */
   readonly veranstaltungen: readonly Veranstaltung[];
+  /** Das eigene Hoffest (ADR 0049): was ausgeschrieben ist; an den Festtagen des Kalenders `null`. */
+  readonly eigenes: Ausschreibung | null;
 }
 
 function festtagId(jahr: number, wocheImJahr: number): string {
@@ -77,18 +87,18 @@ function festtagId(jahr: number, wocheImJahr: number): string {
 
 /**
  * Was eine Veranstaltung im Jahreskalender ist, ohne Jahr (ADR 0038, für Siegertitel): Festtag (Woche im Jahr), Liga,
- * Disziplin und beim Rennen die Rennklasse (sonst `null`).
+ * Disziplin und beim Rennen die Rennklasse (sonst `null`). Das eigene Hoffest hat keine feste Woche: `'eigen'`.
  */
 export interface VeranstaltungsArt {
-  readonly festtag: number;
+  readonly festtag: number | 'eigen';
   readonly liga: Liga;
   readonly disziplin: Disziplin;
   readonly rennklasse: Rennklasse | null;
 }
 
 /** Die Art einer Veranstaltung (ohne Jahr). */
-export function veranstaltungsArt(v: Pick<Veranstaltung, 'woche' | 'liga' | 'disziplin' | 'rennklasse'>): VeranstaltungsArt {
-  return { festtag: kalender(v.woche).wocheImJahr, liga: v.liga, disziplin: v.disziplin, rennklasse: v.rennklasse ?? null };
+export function veranstaltungsArt(v: Pick<Veranstaltung, 'woche' | 'liga' | 'disziplin' | 'rennklasse' | 'gaeste'>): VeranstaltungsArt {
+  return { festtag: v.gaeste ? 'eigen' : kalender(v.woche).wocheImJahr, liga: v.liga, disziplin: v.disziplin, rennklasse: v.rennklasse ?? null };
 }
 
 /**
@@ -96,12 +106,16 @@ export function veranstaltungsArt(v: Pick<Veranstaltung, 'woche' | 'liga' | 'dis
  * „Wintersonnwende: Dorfrennen am Boden“. Wirft bei einem unbekannten Festtag oder einer Art, die es dort nicht gibt.
  */
 export function grundname(a: VeranstaltungsArt): string {
+  if (a.festtag === 'eigen') return grundnameVon(EIGENES_FEST, a.liga, a.disziplin, a.rennklasse);
   const def = FESTTAGE.find((f) => f.wocheImJahr === a.festtag);
   if (!def) throw new Spielfehler('unbekannteVeranstaltung', `Keinen Festtag in Woche ${a.festtag}.`);
   return grundnameVon(def, a.liga, a.disziplin, a.rennklasse);
 }
 
-function grundnameVon(def: FesttagDef, liga: Liga, disziplin: Disziplin, rennklasse: Rennklasse | null): string {
+/** Das eigene Hoffest für die Namen seiner Veranstaltungen; gekämpft wird im Turnier. */
+const EIGENES_FEST = { name: FEST_NAME, kampf: 'turnier' } as const satisfies Pick<FesttagDef, 'name' | 'kampf'>;
+
+function grundnameVon(def: Pick<FesttagDef, 'name' | 'kampf'>, liga: Liga, disziplin: Disziplin, rennklasse: Rennklasse | null): string {
   const l = LIGEN[liga];
   switch (disziplin) {
     case 'schau': return `${def.name}: ${l.schau}`;
@@ -192,7 +206,42 @@ function baueFesttag(jahr: number, def: FesttagDef): Festtag {
   }
   return {
     id, woche, jahr, wocheImJahr: def.wocheImJahr, jahreszeit: kalender(woche).jahreszeit, name: def.name, meisterschaft,
-    strecke, zielbahn, kampf: def.kampf, veranstaltungen,
+    strecke, zielbahn, kampf: def.kampf, veranstaltungen, eigenes: null,
+  };
+}
+
+/** Kennung des eigenen Hoffests: Woche und Schlüssel der Ausschreibung. Sie wird in Ergebnissen gespeichert. */
+export function eigenesFestId(woche: number, a: Ausschreibung): string {
+  const { jahr, wocheImJahr } = kalender(woche);
+  return `${festtagId(jahr, wocheImJahr)}-hof-${ausschreibungsSchluessel(a)}`;
+}
+
+/** Das eigene Hoffest (ADR 0049) als Festtag mit seiner einen Veranstaltung: allein aus Woche und Ausschreibung. */
+export function baueEigenesFest(woche: number, a: Ausschreibung): Festtag {
+  const { jahr, wocheImJahr, jahreszeit } = kalender(woche);
+  const id = eigenesFestId(woche, a);
+  const stufe = FEST_STUFE[a.stufe];
+  const { disziplin, rennklasse, modus } = FEST_ART[a.art];
+  const profile = Object.keys(STRECKENPROFILE) as Streckenprofil[];
+  const strecke = profile[(jahr - 1) % profile.length]!;
+  const zielbahn = ZIELBAHN_REIHENFOLGE[(jahr - 1) % ZIELBAHN_REIHENFOLGE.length]!;
+  const name = grundnameVon(EIGENES_FEST, stufe.liga, disziplin, rennklasse);
+  const gemeinsam = {
+    id: `${id}-wettbewerb`, woche, disziplin, modus, liga: stufe.liga, startgebuehr: 0, preisgeld: stufe.preisgeld,
+    rufMindestens: 0, festtag: id, meisterschaft: false, gaeste: a.gaeste,
+  };
+  const v = ((): Veranstaltung => {
+    switch (disziplin) {
+      case 'schau': return { ...gemeinsam, name, schauformat: 'einzel' };
+      case 'rennen': return { ...gemeinsam, name: `${name} (${STRECKENPROFILE[strecke].name})`, rennklasse, strecke, rennformat: 'zeit' };
+      case 'zielschiessen': return { ...gemeinsam, name: `${name} (${ZIELBAHNEN[zielbahn].name})`, zielbahn, schiessformat: 'einzelbahn' };
+      case 'kampf': return { ...gemeinsam, name };
+      default: return disziplin satisfies never;
+    }
+  })();
+  return {
+    id, woche, jahr, wocheImJahr, jahreszeit, name: FEST_NAME, meisterschaft: null, strecke, zielbahn,
+    kampf: modus === 'turnier' ? EIGENES_FEST.kampf : 'frei', veranstaltungen: [v], eigenes: a,
   };
 }
 
@@ -203,10 +252,21 @@ export function festtagInWoche(woche: number): Festtag | null {
   return def ? baueFesttag(jahr, def) : null;
 }
 
-/** Festtag nach ID („J1-W2“). */
+/**
+ * Was in einer Woche ansteht: der Festtag des Kalenders oder das eigene Hoffest (ADR 0049), sonst `null`. Beide fallen
+ * nie zusammen (`naechsterFesttermin`).
+ */
+export function festtagDerWoche(stand: Pick<Spielstand, 'eigenesFest'>, woche: number): Festtag | null {
+  const eigenes = stand.eigenesFest;
+  return festtagInWoche(woche) ?? (eigenes?.woche === woche ? baueEigenesFest(woche, eigenes) : null);
+}
+
+/** Festtag nach ID („J1-W2“, das eigene Hoffest mit dem Schlüssel seiner Ausschreibung dahinter). */
 export function festtag(id: string): Festtag {
-  const m = /^J(\d+)-W(\d+)$/.exec(id);
-  const f = m ? festtagInWoche(absoluteWoche(Number(m[1]), Number(m[2]))) : null;
+  const m = /^J(\d+)-W(\d+)(?:-hof-(.+))?$/.exec(id);
+  const woche = m ? absoluteWoche(Number(m[1]), Number(m[2])) : 0;
+  const a = m?.[3] === undefined ? null : AUSSCHREIBUNGEN.get(m[3]) ?? null;
+  const f = !m ? null : m[3] === undefined ? festtagInWoche(woche) : a && baueEigenesFest(woche, a);
   if (!f || f.id !== id) throw new Spielfehler('unbekannterFesttag', `Einen Festtag ${id} gibt es nicht.`);
   return f;
 }
@@ -287,9 +347,16 @@ export interface NaechsterAnlass {
   readonly inWochen: number;
 }
 
+/** Nächster Festtag ab der Woche `woche` (einschließlich), auch das eigene Hoffest (ADR 0049). */
+export function naechsterFesttagFuer(stand: Pick<Spielstand, 'woche' | 'eigenesFest'>, woche = stand.woche): Festtag {
+  const f = naechsterFesttag(woche);
+  const eigenes = stand.eigenesFest;
+  return eigenes && eigenes.woche >= woche && eigenes.woche < f.woche ? baueEigenesFest(eigenes.woche, eigenes) : f;
+}
+
 /** Nächster Anlass ab der aktuellen Woche (einschließlich). */
 export function naechsterAnlass(stand: Spielstand): NaechsterAnlass {
-  const f = naechsterFesttag(stand.woche);
+  const f = naechsterFesttagFuer(stand);
   return { art: 'festtag', festtagId: f.id, name: f.name, inWochen: f.woche - stand.woche };
 }
 
@@ -298,26 +365,26 @@ export function festtagVorschau(stand: Spielstand, anzahl = 3): Festtag[] {
   const ergebnis: Festtag[] = [];
   let w = stand.woche;
   while (ergebnis.length < anzahl) {
-    const f = naechsterFesttag(w);
+    const f = naechsterFesttagFuer(stand, w);
     ergebnis.push(f);
     w = f.woche + 1;
   }
   return ergebnis;
 }
 
-/** Veranstaltungen einer Woche (die des Festtags, sonst keine). */
+/** Veranstaltungen einer Woche laut Kalender, ohne das eigene Hoffest (die des Festtags, sonst keine). */
 export function veranstaltungenInWoche(woche: number): Veranstaltung[] {
   return [...(festtagInWoche(woche)?.veranstaltungen ?? [])];
 }
 
 /** Veranstaltungen der nächsten Wochen (inklusive der aktuellen). */
 export function kalenderVorschau(stand: Spielstand, wochen = 6): Veranstaltung[] {
-  return Array.from({ length: wochen }, (_, i) => veranstaltungenInWoche(stand.woche + i)).flat();
+  return Array.from({ length: wochen }, (_, i) => festtagDerWoche(stand, stand.woche + i)?.veranstaltungen ?? []).flat();
 }
 
 /** Veranstaltung nach ID; der Festtag steht vorn in der ID, die Veranstaltung selbst wird gesucht, nicht zerlegt. */
 export function veranstaltung(id: string): Veranstaltung {
-  const m = /^(J\d+-W\d+)-/.exec(id);
+  const m = /^(J\d+-W\d+-hof-.+)-wettbewerb$/.exec(id) ?? /^(J\d+-W\d+)-/.exec(id);
   let v: Veranstaltung | undefined;
   if (m) {
     try {

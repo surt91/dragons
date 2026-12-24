@@ -252,7 +252,7 @@ export {
 } from './aufzucht.ts';
 export {
   veranstaltungenInWoche, kalenderVorschau, veranstaltung, veranstaltungsArt, grundname, type VeranstaltungsArt, festtag, festtagInWoche, festtageImJahr, naechsterFesttag,
-  festtagVorschau, naechsterAnlass, type NaechsterAnlass, rennart, rennformatVon, schauformatVon, schiessformatVon, zielbahnVon, imWettbewerb, wettbewerbImAkkusativ, meisterschaftsWoche, naechsteMeisterschaft,
+  festtagDerWoche, naechsterFesttagFuer, festtagVorschau, naechsterAnlass, type NaechsterAnlass, rennart, rennformatVon, schauformatVon, schiessformatVon, zielbahnVon, imWettbewerb, wettbewerbImAkkusativ, meisterschaftsWoche, naechsteMeisterschaft,
   type Veranstaltung, type Festtag,
 } from './festtage.ts';
 export {
@@ -324,6 +324,7 @@ export {
 } from './daten/trophaeenzimmer.ts';
 export {
   ZUECHTER, LAUFBAHN, AUSHAENGESCHILD, RIVALEN_POST, RIVALEN_BRIEFE, RIVALEN_ANLASS, BEGEGNUNGS_ANLAESSE, BEGEGNUNG_LABEL, RIVALEN_VORSTELLUNG,
+  VERHAELTNIS_STUFEN, VERHAELTNIS_STUFE, VERHAELTNIS_HOECHSTENS, type Verhaeltnisstufe,
   type ZuechterDef, type Charakterzug, type Laufbahnphase, type LaufbahnDef, type RivalenAnlass, type BriefVorlage,
   type BegegnungsAnlass, type VorstellungsVorlage,
 } from './daten/rivalen.ts';
@@ -335,6 +336,14 @@ export {
   type RivalenBegegnung, type RivalenBilanz, type RivalenKarte, type RivalenVorstellung,
 } from './rivalen.ts';
 export { rivalenPost } from './rivalen-post.ts';
+/** Verhältnis zu den Rivalen und eigener Festtag (ADR 0049). */
+export { rivalenVerhaeltnis, verhaeltnisMindestens, mitVerhaeltnis, type RivalenVerhaeltnis } from './rivalen-verhaeltnis.ts';
+export {
+  festkosten, festRuf, naechsterFesttermin, moeglicheGaeste, festGrund, festStufeGrund, pruefeEigenesFest, richteFestAus, angesetztesFest, type Festkosten,
+} from './eigenes-fest.ts';
+export {
+  FEST_STUFEN, FEST_STUFE, FEST_ARTEN, FEST_ART, FEST_NAME, FEST_VORLAUF, type FestStufe, type FestStufeDef, type FestArt, type FestArtDef, type Ausschreibung,
+} from './daten/eigenes-fest.ts';
 export {
   PINNWAND, PINNWAND_ART, PINNWAND_ARTEN, PINNWAND_GRUPPE, PINNWAND_GRUPPEN, PINNWAND_BRIEF, ZETTELFORMEN, AUSSCHNITT_ANLAESSE, AUSSCHNITT_TEXTE,
   PINNWAND_TEXTE, type PinnwandArt, type PinnwandGruppe, type Zettelform, type AusschnittAnlass,

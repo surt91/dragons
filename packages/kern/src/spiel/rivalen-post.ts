@@ -7,7 +7,7 @@
  */
 import { type BriefFassungen, RIVALEN_ANLASS, RIVALEN_BRIEFE, RIVALEN_POST, type RivalenAnlass } from './daten/rivalen.ts';
 import { type Ligaausgang, RIVALEN, type RivaleId } from './daten/wettbewerb.ts';
-import { type Festtag, festtageImJahr, festtagInWoche, imWettbewerb, ligaImDativ, mitFesttag, veranstaltung, wettbewerbImAkkusativ } from './festtage.ts';
+import { type Festtag, festtag, festtagDerWoche, festtageImJahr, imWettbewerb, ligaImDativ, mitFesttag, veranstaltung, wettbewerbImAkkusativ } from './festtage.ts';
 import { festerZufall, fuelleText, kalender } from './grundlagen.ts';
 import { briefschluss, schreibeBrief } from './post.ts';
 import {
@@ -95,7 +95,7 @@ function anlassAmFesttag(stand: Spielstand, f: Festtag, id: RivaleId): Anlass | 
 
 function schreibe(
   stand: Spielstand, id: RivaleId, anlass: RivalenAnlass, schild: AushaengeschildImJahr, extra: Readonly<Record<string, string>>,
-  e?: StartErgebnis,
+  e?: StartErgebnis, folgen: readonly string[] = [],
 ): Spielstand {
   const z = zuechter(id)!;
   const fassungen: BriefFassungen = RIVALEN_BRIEFE[z.zug][anlass];
@@ -108,7 +108,7 @@ function schreibe(
     ...(v ? {
       dieVeranstaltung: wettbewerbImAkkusativ(v.liga, v.disziplin),
       imWettbewerb: imWettbewerb(v.liga, v.disziplin),
-      beimFest: mitFesttag('bei', festtagInWoche(v.woche)?.name ?? ''),
+      beimFest: mitFesttag('bei', festtag(v.festtag).name),
     } : {}),
   };
   const d = schild.schild.drache;
@@ -117,8 +117,14 @@ function schreibe(
     betreff: fuelleText(vorlage.betreff, d, werte),
     text: `${fuelleText(vorlage.text, d, werte)}\n\n${briefschluss(z.gruss, z.unterschrift)}`,
     rivale: { id, anlass, fassung },
+    ...(folgen.length > 0 ? { folgen } : {}),
     ...(e ? { drachenId: e.drachenId, veranstaltungId: e.veranstaltungId } : {}),
   });
+}
+
+/** Dank eines Gasts nach dem eigenen Hoffest (ADR 0049) mit den Folgen des Fests. */
+export function schreibeFestdank(stand: Spielstand, id: RivaleId, folgen: readonly string[]): Spielstand {
+  return schreibe(stand, id, 'festdank', aushaengeschild(stand.zufall.seed, id, kalender(stand.woche).jahr)!, {}, undefined, folgen);
 }
 
 /**
@@ -131,7 +137,7 @@ export function rivalenPost(stand: Spielstand, woche: number): Spielstand {
   const seed = stand.zufall.seed;
   const jahr = kalender(woche).jahr;
   const neuesJahr = kalender(stand.woche).jahr;
-  const f = festtagInWoche(woche);
+  const f = festtagDerWoche(stand, woche);
   let s = stand;
   if (f) {
     let bereit = RIVALEN_MIT_GESICHT.flatMap((id) => {

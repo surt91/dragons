@@ -254,6 +254,11 @@ export const FENSTER: Eintrag[] = [
   ['66h-rivalen-brief', '?demo=rivalen#/kontor?fenster=brief:rivale'],
   ...([[1280, 720], [1920, 1080]] as [number, number][]).map(([b, h]): Eintrag => [`66h-rivalen-brief-${b}x${h}`, '?demo=rivalen#/kontor?fenster=brief:rivale', [b, h]]),
   ['66i-rivalen-jahreswertung', '?demo=rivalen#/kontor?fenster=jahreswertung'],
+  // Eigenes Hoffest (ADR 0049): Einladung, Kalender, Fest am Anschlagbrett
+  ['66k-hoffest-einladung', '?demo=rivalen#/kontor?fenster=hoffest'],
+  ['66l-hoffest-einladung-1280', '?demo=rivalen#/kontor?fenster=hoffest', [1280, 720]],
+  ['66m-hoffest-kalender', '?demo=hoffest#/kontor?fenster=kalender'],
+  ['66n-hoffest-anschlagbrett', '?demo=hoffest#/stadt?fenster=anschlagbrett'],
   ['66j-rivalen-karte-unbekannt', '?demo=start#/kontor?fenster=rivale:glutgrund'],
   // Himmelsdrache (ADR 0029, Vorführstand `himmelsdrache`): Händlerin, Händlerhof, Deckkatalog, Standardtafel, Handbuch,
   // Stall, Box, Bruthaus, Kinderstube, Steckbrief, Anschlagbrett, Rivalin Kaltfurt, Flugrennen ohne Flügel

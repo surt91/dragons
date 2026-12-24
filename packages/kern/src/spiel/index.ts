@@ -204,7 +204,7 @@ export {
 } from './bindungsmomente.ts';
 export {
   gelegeSpanne, gelegeChance, elternFruchtbarkeit, setzeBrutmodus, brutdauer, schlupfchance, bruteAus, pruefeAusbrueten, pruefeEiAbgabe,
-  eiPreis, kennzeichenFuer, rufFaktor, bemerkenswerteMutation,
+  eiPreis, eiErloes, kennzeichenFuer, rufFaktor, bemerkenswerteMutation,
 } from './zucht.ts';
 export {
   verpaareDrachen, pruefeVerpaarung, verpaarungsvorschau, type Verpaarungsergebnis, type Verpaarungsvorschau,
@@ -341,6 +341,11 @@ export { rivalenVerhaeltnis, verhaeltnisMindestens, mitVerhaeltnis, type Rivalen
 export {
   festkosten, festRuf, naechsterFesttermin, moeglicheGaeste, festGrund, festStufeGrund, pruefeEigenesFest, richteFestAus, angesetztesFest, type Festkosten,
 } from './eigenes-fest.ts';
+/** Zuchttausch mit Rivalen (ADR 0053). */
+export { TAUSCH } from './daten/zuchttausch.ts';
+export {
+  tauschGrund, tauschangebot, gegengaben, pruefeGegengabe, pruefeZuchttausch, tauscheEi, type Tauschangebot, type TauschEiInfo,
+} from './zuchttausch.ts';
 export {
   FEST_STUFEN, FEST_STUFE, FEST_ARTEN, FEST_ART, FEST_NAME, FEST_VORLAUF, type FestStufe, type FestStufeDef, type FestArt, type FestArtDef, type Ausschreibung,
 } from './daten/eigenes-fest.ts';

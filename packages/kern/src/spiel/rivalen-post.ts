@@ -127,6 +127,11 @@ export function schreibeFestdank(stand: Spielstand, id: RivaleId, folgen: readon
   return schreibe(stand, id, 'festdank', aushaengeschild(stand.zufall.seed, id, kalender(stand.woche).jahr)!, {}, undefined, folgen);
 }
 
+/** Begleitbrief zum getauschten Ei (ADR 0053): Eltern sind das Aushängeschild und `partner`. */
+export function schreibeTauschbrief(stand: Spielstand, id: RivaleId, partner: string, folgen: readonly string[]): Spielstand {
+  return schreibe(stand, id, 'tausch', aushaengeschild(stand.zufall.seed, id, kalender(stand.woche).jahr)!, { partner }, undefined, folgen);
+}
+
 /**
  * Briefe der Rivalen nach einer Woche (`beendeWoche`): `woche` ist die eben beendete Woche, `stand` der Stand danach
  * (die Briefe tragen die neue Woche). Nach einem Festtag schreibt jeder Rivale mit Anlass mit `RIVALEN_POST.chance`,

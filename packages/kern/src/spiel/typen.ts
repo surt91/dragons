@@ -1262,6 +1262,8 @@ export interface RivalenStand {
   readonly begegnet: Readonly<Partial<Record<RivaleId, RivalenErstbegegnung>>>;
   /** Punkte im Verhältnis je Rivale (ADR 0049, `rivalenVerhaeltnis`); fehlt das Feld oder ein Rivale, sind es 0. */
   readonly verhaeltnis?: Readonly<Partial<Record<RivaleId, number>>>;
+  /** Woche des letzten Zuchttauschs je Rivale (ADR 0053); fehlt das Feld oder ein Rivale, gab es noch keinen. */
+  readonly tausch?: Readonly<Partial<Record<RivaleId, number>>>;
 }
 
 /** Ein eigenes Hoffest (ADR 0049): was ausgeschrieben ist und wann. */

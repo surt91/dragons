@@ -262,13 +262,30 @@ export function erloesFaktor(stand: Spielstand): number {
   return kontorFaktor(stand) * rufFaktor(stand.gestuet.ruf);
 }
 
-/** Erlös für ein Ei beim Verband: kleiner Anteil am Grundwert der Art, mehr bei Eltern mit Titeln, Kontor und Ruf. */
-export function eiPreis(stand: Spielstand, eiId: string): number {
-  const e = ei(stand, eiId);
+/**
+ * Erlös für ein Ei nach Art und Eltern: kleiner Anteil am Grundwert der Art, mehr bei Eltern mit Titeln, Kontor und Ruf.
+ * Kennt keine Gene; so lassen sich auch Eier vergleichen, die nicht im Bruthaus liegen (Zuchttausch).
+ */
+export function eiErloes(stand: Spielstand, e: Pick<Ei, 'artanteile' | 'mutter' | 'vater'>): number {
   const art = hauptart(e.artanteile) ?? 'mischling';
-  const grund = MARKT.grundwert[art] ?? MARKT.grundwert.mischling!;
+  const grund = MARKT.grundwert[art];
   const titel = (stand.drachen[e.mutter]?.titel.length ?? 0) + (stand.drachen[e.vater]?.titel.length ?? 0);
   return Math.round(grund * MARKT.eiFaktor * (1 + Math.min(MARKT.eiTitelMax, MARKT.eiJeTitel * titel)) * erloesFaktor(stand));
+}
+
+/** Erlös für ein Ei im Bruthaus beim Verband (`eiErloes`). */
+export function eiPreis(stand: Spielstand, eiId: string): number {
+  return eiErloes(stand, ei(stand, eiId));
+}
+
+/** Ein ungebrütetes Ei zweier fremder Tiere einer Art (Auftragslohn, wildes Ei, Zuchttausch), wie es in die Eierkiste kommt. */
+export function fremdesEi(
+  e: Pick<Ei, 'id' | 'genom' | 'musterSeed' | 'mutter' | 'vater'>, art: ArtId, woche: number,
+): Ei {
+  return {
+    ...e, artanteile: { [art]: 1 }, gelegt: woche, zustand: 'gelagert', brutBeginn: null, schlupfWoche: null, brutmodus: null,
+    vitalitaet: Math.max(BRUT.vitalitaetFremdesEi, ausdruecken(e.genom).zucht.schlupfchance), fruchtbarkeitsFaktor: 1,
+  };
 }
 
 /** Prüft die Abgabe eines Eis an einen Halter (`gibEiAb`); liefert den Grund oder `null`. */

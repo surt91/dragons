@@ -16,7 +16,6 @@ import { ARTEN } from '../daten/arten.ts';
 import { HORN_TYP_JE_ALLEL } from '../daten/loci.ts';
 import { artFrequenzen } from '../genetik/gruender.ts';
 import { GEN_KATALOG } from '../genetik/katalog.ts';
-import { ausdruecken } from '../genetik/phaenotyp.ts';
 import { verpaare } from '../genetik/vererbung.ts';
 import type { Zufall } from '../zufall.ts';
 import { GEGENSTAENDE, GEGENSTAND_IDS, type GegenstandId } from './daten/abenteuer.ts';
@@ -45,6 +44,7 @@ import {
   type Spielstand, Spielfehler,
 } from './typen.ts';
 import { abwesenheitsGrund } from './unterwegs.ts';
+import { fremdesEi } from './zucht.ts';
 
 /** Bedeutung des fehlenden Felds `Spielstand.auftraege`. */
 export const KEINE_AUFTRAEGE: AuftragsStand = {
@@ -325,22 +325,7 @@ export function erzeugeBelohnungsEi(stand: Spielstand, art: SpielArt, z: Zufall)
     status: 'fremd',
   };
   const zeugung = verpaare(mutter.genom, vater.genom, z, { kindId: idEi });
-  const embryo = ausdruecken(zeugungsGenom(zeugung.genom));
-  const ei: Ei = {
-    id: idEi,
-    genom: zeugung.genom,
-    musterSeed: Math.floor(z.zahl() * 2 ** 31),
-    mutter: idM,
-    vater: idV,
-    artanteile: { [art]: 1 },
-    gelegt: s.woche,
-    zustand: 'gelagert',
-    brutBeginn: null,
-    schlupfWoche: null,
-    brutmodus: null,
-    vitalitaet: Math.max(0.75, embryo.zucht.schlupfchance),
-    fruchtbarkeitsFaktor: 1,
-  };
+  const ei = fremdesEi({ id: idEi, genom: zeugung.genom, musterSeed: Math.floor(z.zahl() * 2 ** 31), mutter: idM, vater: idV }, art, s.woche);
   s = {
     ...s,
     drachen: { ...s.drachen, [idM]: mutter, [idV]: vater },
@@ -349,8 +334,6 @@ export function erzeugeBelohnungsEi(stand: Spielstand, art: SpielArt, z: Zufall)
   };
   return { stand: s, ei };
 }
-
-function zeugungsGenom<T>(g: T): T { return g; }
 
 /** Liefert den gewählten Drachen, zahlt Gold, Ruf und Dreingabe aus und markiert den Auftrag als erfüllt. */
 export function liefereAuftrag(stand: Spielstand, auftragId: string, drachenId: string): { stand: Spielstand; meldung: string } {

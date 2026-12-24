@@ -20,6 +20,27 @@ Welche Bildquelle wofür gilt, steht knapp in der Wurzel-`AGENTS.md`. Dieser Ski
 
 Keine anderen externen Bild-APIs (z. B. OpenAI) ohne ausdrückliche Rückfrage beim Auftraggeber. Für den lokalen Bildserver zuerst den Skill `rechenserver` lesen (`werkzeuge/server-status.sh`).
 
+## Nano Banana über die Befehlszeile (`agy -p`)
+
+Wer keinen eingebauten `image-generator` hat, ruft Antigravity über die Befehlszeile auf (Auftraggeber, 2026-12-24). Für mehr als ein Bild und für jede Serie:
+
+```bash
+python3 werkzeuge/nano_banana.py serie.json --aus input/<serie>
+```
+
+Aufbau von `serie.json` und Verhalten stehen im Kopf des Werkzeugs. Was man wissen muss:
+
+- **Nur das Bild erzeugen lassen.** Ohne Rückfragemöglichkeit lehnt `agy -p` Shell-Befehle ab und liefert dann nichts. Der Auftrag verbietet deshalb Kopieren und Prüfen und verlangt nur den absoluten Pfad der Datei (sie liegt unter `~/.gemini/antigravity-cli/brain/…`); das Werkzeug kopiert sie selbst. `--dangerously-skip-permissions` ist nicht nötig.
+- **Referenzen als PNG** mit absolutem Pfad; beim Überarbeiten sagen, was genau gleich bleibt und was sich ändert.
+- **Ausgabe** etwa 1248 × 832 (3:2), rund 45 Sekunden je Bild. Nach jedem Lauf jedes Bild ansehen: Zahl der Figuren, erfundene Schrift, Gegenstände aus der falschen Zeit, freie Seite für den Drachen.
+- **Zwei verschiedene Fehler:** `503 UNAVAILABLE` („No capacity“) ist vorübergehend, ein neuer Versuch nach 20 Sekunden hilft meist. Ein erschöpftes Kontingent (`429`, `RESOURCE_EXHAUSTED`, „quota“) hält länger an.
+
+### Enges Kontingent und Todo-Liste
+
+Das Kontingent (Rate-Limit) ist **relativ eng**. Deshalb zuerst die wichtigsten Bilder, wenige gleichzeitig (Vorgabe 2), keine Varianten auf Vorrat, und vorher prüfen, ob ein hochaufgelöstes Original schon in `input/` oder `werkzeuge/raeume/roh/` liegt.
+
+Ist es erschöpft, nicht weiter probieren und nicht auf einen anderen Bilddienst ausweichen: **Jedes Bild, das deshalb nicht mehr entsteht, kommt auf die Todo-Liste [`design/grafik/bilder-offen.md`](../../../design/grafik/bilder-offen.md)**, mit vollständigem Prompt, Referenzbildern und Format. So lässt es sich später über `agy` oder vom Auftraggeber von Hand erstellen. Bis dahin zeigt das Spiel ein vorhandenes Bild. Wer eine neue Bildserie beginnt, schaut zuerst in diese Liste.
+
 ## Freigestellte Assets mit Nano Banana 3 (`image-generator`)
 
 ### 1. Prompt für echte RGBA-Transparenz

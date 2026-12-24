@@ -1046,6 +1046,11 @@ export interface Spielstand {
   /** Der letzte Besuch auf dem Gestüt (ADR 0054), auch wenn er vorbei ist; fehlt = es kam noch keiner. */
   readonly besuch?: Besuch;
   /**
+   * Für Krämer Kaspar mitgebrachte Ware (ADR 0055), je Jahreszeit ein Eintrag; fehlt = noch nichts mitgebracht. Behält
+   * nur, was er noch annimmt (`KRAEMER_ANKAUF.nachfrist`), also höchstens zwei Einträge.
+   */
+  readonly kraemer?: readonly KraemerFund[];
+  /**
    * Lieferaufträge und Deckanfragen per Brief (ADR 0035). Im neuen Spiel gibt es noch keine Aufträge, keine
    * Deckanfragen und keine freien Deckrechte (`KEINE_AUFTRAEGE`).
    */
@@ -1296,6 +1301,14 @@ export interface RivalenStand {
 /** Ein eigenes Hoffest (ADR 0049): was ausgeschrieben ist und wann. */
 export interface EigenesFest extends Ausschreibung {
   readonly woche: number;
+}
+
+/** Ware einer Jahreszeit für den Krämer (ADR 0055); welche es ist, folgt aus der Woche (`kraemer.ts`). */
+export interface KraemerFund {
+  /** Woche des letzten Funds; sie bestimmt die Jahreszeit. */
+  readonly woche: number;
+  readonly gefunden: number;
+  readonly verkauft: number;
 }
 
 /** Ein Besuch auf dem Gestüt (ADR 0054): wer kommt, was er sehen möchte, wann er sich angekündigt hat und wie es ausging. */

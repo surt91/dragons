@@ -214,6 +214,11 @@ export const FENSTER: Eintrag[] = [
   ...([[1280, 720], [1920, 1080]] as [number, number][]).map(([b, h]): Eintrag => [`59p-karte-lesen-${b}x${h}`, '?demo=abenteuer&ausflug=D1:ruinen#/box/D1?fenster=probe:0&test=gut', [b, h], { fokus: '[data-minispiel="kartelesen"] [role="grid"]' }]),
   ['59q-karte-lesen-spuernase', '?demo=abenteuer#/minispiele?spiel=karte-wrack&hinweise=sicher&spuernase=2&test=gut', [1600, 900], { fokus: '[data-minispiel="kartelesen"] [role="grid"]' }],
   ['59r-kraemer-ausruestung', '?demo=abenteuer#/stadt?fenster=kraemer'],
+  // Ankauf beim Krämer (ADR 0055): Ware bereit, ganze Ausrüstung im Besitz; Hinweis bei der Wahl des Ausflugsziels
+  ['59r2-kraemer-ankauf', '?demo=kraemer#/stadt?fenster=kraemer'],
+  ['59r3-kraemer-ankauf-1280', '?demo=kraemer#/stadt?fenster=kraemer', [1280, 720]],
+  ['59r4-kraemer-ausflugsziel', '?demo=kraemer#/box/D1?fenster=ausflug:D1'],
+  ['59r5-kraemer-ausflugsziel-1280', '?demo=kraemer#/box/D1?fenster=ausflug:D1', [1280, 720]],
   // Abenteuer Teil 3 (ADR 0025, Vorführstand `expedition`): Werkbank, Planung, Abenteuerbuch und Karte mit Expeditionen,
   // der Drache D1 unterwegs (Stall, Box, Steckbrief), Briefe von unterwegs und der Rückkehr
   ['59s-werkbank', '?demo=expedition#/labor?fenster=werkbank'],

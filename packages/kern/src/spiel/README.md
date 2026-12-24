@@ -276,6 +276,8 @@ Daten: `AUSFLUGSZIELE`, `AUSFLUG_SZENEN` (je zwei Wahlmöglichkeiten; die alltä
 | `karte(stand)` | **Karte im Kontor:** je Ziel `KartenOrt` `{ zustand: 'unbekannt' \| 'besucht' \| 'abgeschlossen', gehoben, offen }` aus demselben Stand wie das Buch | |
 | `gegenstandsAngebot(stand)`, `ausruestung(stand)` | Händlerware mit Preis und Grund; was das Gestüt besitzt | |
 | `kaufeGegenstand(stand, id)` | Händlerware kaufen (gehört dem Gestüt, wird nie verbraucht) | `pruefeGegenstandkauf` |
+| `kraemerGesuch(stand)`, `kraemerAnkauf(stand)` | was Krämer Kaspar in dieser Jahreszeit sucht (Ware, Ort, Portionen, Preis; ADR 0055); was zum Verkauf bereitliegt. Die Portionen bringt `waehleImAusflug` am gesuchten Ort nebenbei mit | |
+| `verkaufeFunde(stand)` | alle mitgebrachten Portionen verkaufen; ändert nur Gold und `stand.kraemer` | `pruefeFundverkauf` |
 | `schatzkarte(seed, id)`, `sichereHinweise(def)` | Karte einer Schatzsuche (nur Kern und Tests), Zahl der Hinweise, die die Kette sicher mitbringt | |
 
 **Proben:** Schwelle = Ergebnis eines Bezugsdrachen mit allen Werten gleich der Schwierigkeit bei `P_SAUBER`; gelungen, wenn das eigene Ergebnis mindestens so gut ist. Allein: Lauf bei `ASSISTENZ_P`. Schwierigkeit sinkt bei früheren Versuchen gedeckelt bis `PROBE.maxErleichterung` (`probenSchwierigkeit`; bei Kulissen mit `versuchsErleichterung: false`, etwa `gruft`/Grauschwinge, kein Nachlass). Die kurzen Aufgaben: Rennen auf den ersten Sekunden einer Strecke, Zielschießen mit wenigen Zielen.

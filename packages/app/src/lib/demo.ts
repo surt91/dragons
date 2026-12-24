@@ -83,6 +83,7 @@
  *   Eierkiste liegt ein eigenes Gelege
  * - `besuch`: der Stand `rivalen`, weitergespielt, bis sich der erste Züchter zu Besuch ankündigt (ADR 0054)
  * - `besuchMoment`: ebenso mit den Dorfkindern, denen sich schon ein Drache gezeigt hat
+ * - `kraemer`: der Stand `ausgebaut` mit gekaufter Ausrüstung und einer Portion von dem, was Krämer Kaspar sucht (ADR 0055)
  */
 import {
   DISZIPLINEN, type Disziplin, GERAETE, type GeraetId, type PartnerArt, SPIEL_ART, type SpielArt, type Spielstand, type StartErgebnis, type Zeitraumbericht, baueAus, behalteJungtier, benenneDrache,
@@ -92,12 +93,12 @@ import {
   standardArtVon, stellePersonalEin, type AusflugszielId, type GeruechtId, type ProbenAusfuehrung, ausflugsProbe, beginneAusflug, besondereTage,
   kaufeGegenstand, waehleTraining, pruefeAusflug, schatzkarte, waehleImAusflug, brecheAuf, fertige, gebaeudeStufe, istUnterwegs, pruefeExpedition, werkbank, LEHRAUFTRAG, ausstellbareStuecke, BESONDERE_FUNDSTUECKE, erinnerungen, type FundstueckId, haengeAuf, legeInsLager, nimmFundstueckAuf, stelleAuf, widmeGedenktafel, TECHNIKEN, beginneLehrauftrag, lehrauftraege, pruefeLehrauftrag, veranstaltungFuer, trageInZuchtbuchEin, verpaareDrachen, vermittleDrache, werteStartAus, zuchtbuch, zuwendungsplan, mitBlessur, pruefeTechnik, uebeTechnik, ligaGegner, type Liga, type Veranstaltung, nennungen, belegtNennung, DISZIPLIN,
   auftraegeVon, type Deckanfrage, type Lieferauftrag,
-  absoluteWoche, meisterschaftsWoche, richteFestAus, VERHAELTNIS_STUFE, mitVerhaeltnis, besuchInfo, zeigeBesuch,
+  absoluteWoche, meisterschaftsWoche, richteFestAus, VERHAELTNIS_STUFE, mitVerhaeltnis, besuchInfo, zeigeBesuch, gegenstandsAngebot, kraemerGesuch,
 } from '@drachen/kern';
 
 const DEMO_NAMEN = [
   'start', 'schlupf', 'kinderstube', 'erwachsen', 'ausgebaut', 'zucht', 'jungtiere', 'lindwurm', 'zielschiessen', 'trainingsplatz', 'trophaeenzimmer',
-  'abenteuer', 'proben', 'horn', 'grauschwinge', 'expedition', 'wildfang', 'rivalen', 'kampf', 'turnier', 'himmelsdrache', 'kontor', 'auftraege', 'hoffest', 'zuchttausch', 'besuch', 'besuchMoment',
+  'abenteuer', 'proben', 'horn', 'grauschwinge', 'expedition', 'wildfang', 'rivalen', 'kampf', 'turnier', 'himmelsdrache', 'kontor', 'auftraege', 'hoffest', 'zuchttausch', 'besuch', 'besuchMoment', 'kraemer',
 ] as const;
 export type DemoName = (typeof DEMO_NAMEN)[number];
 
@@ -754,6 +755,19 @@ function abenteuerDemo(): Demo {
   return { stand: s, bericht };
 }
 
+function kraemerDemo(): Demo {
+  const { stand, bericht } = ausgebaut();
+  let s = stand;
+  for (const st of s.wettbewerb.offeneStarts) s = versuche(s, (x) => werteStartAus(x, st.id, 'coach').stand);
+  s = reich(s, 400);
+  for (const g of gegenstandsAngebot(s)) s = versuche(s, (x) => kaufeGegenstand(x, g.id));
+  const { ziel } = kraemerGesuch(s);
+  const drache = eigeneDrachen(s).find((d) => pruefeAusflug(s, d.id, ziel) === null);
+  if (!drache) return { stand: s, bericht };
+  const r = ausflugMit(s, drache.id, ziel);
+  return { stand: r.stand, bericht: r.bericht ?? bericht };
+}
+
 /** Wochen weiter, bis `fertig` gilt (höchstens `max`). */
 function bisDahin(d: Demo, fertig: (s: Spielstand) => boolean, max = 12): Demo {
   let r = d;
@@ -1218,7 +1232,7 @@ export const DEMOS: Readonly<Record<DemoName, () => Demo>> = {
   start, schlupf, kinderstube, erwachsen, ausgebaut, zucht, jungtiere, lindwurm, zielschiessen, trainingsplatz: trainingsplatzDemo,
   trophaeenzimmer: trophaeenzimmerDemo, abenteuer: abenteuerDemo, proben: probenDemo, horn: hornDemo, grauschwinge: grauschwingeDemo,
   expedition: expeditionDemo, wildfang: wildfangDemo, rivalen: rivalenDemo, kampf: kampfDemo, turnier: turnierDemo,
-  himmelsdrache, kontor: kontorDemo, auftraege: auftraegeDemo, hoffest: hoffestDemo, zuchttausch: zuchttauschDemo, besuch: () => besuchDemo(false), besuchMoment: besuchMomentDemo,
+  himmelsdrache, kontor: kontorDemo, auftraege: auftraegeDemo, hoffest: hoffestDemo, zuchttausch: zuchttauschDemo, besuch: () => besuchDemo(false), besuchMoment: besuchMomentDemo, kraemer: kraemerDemo,
 };
 
 /**

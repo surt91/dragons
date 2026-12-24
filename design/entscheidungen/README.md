@@ -58,6 +58,7 @@ Verbindliche Designentscheidungen im Format *Architecture Decision Record*: kurz
 | [0052](0052-gestuetschronik.md) | Gestütschronik: je Jahr eine Doppelseite, berechnet; festgehalten werden nur vier Zahlen je Jahr | angenommen (Auswahl, Ort und Texte abzunehmen) | 2026-12-24 |
 | [0053](0053-zuchttausch-mit-rivalen.md) | Zuchttausch mit Rivalen: ein Ei gegen ein Ei aus der Linie eines Züchters, je nach Verhältnis (ergänzt 0027, baut auf 0049 auf) | angenommen; Einzelheiten abzunehmen | 2026-12-24 |
 | [0054](0054-besuch-auf-dem-gestuet.md) | Besuch auf dem Gestüt: Rivalen oder Dorfkinder wollen einen bestimmten Drachen sehen; Bindung, Verhältnis und ein Eintrag im Lebensbuch (ergänzt 0027, 0030 und 0049) | angenommen; Einzelheiten abzunehmen | 2026-12-24 |
+| [0055](0055-verkauf-beim-kraemer.md) | Verkauf beim Krämer: Kaspar sucht je Jahreszeit eine einfache Ware, die Ausflüge nebenbei bringen; alles Einmalige bleibt unverkäuflich (ergänzt 0024) | angenommen; Einzelheiten abzunehmen | 2026-12-25 |
 
 Die Entscheidungen 0011–0014 stammen aus der [Konzept-Überarbeitung vom 2026-11-11](../reviews/2026-11-11-konzept-ueberarbeitung.md). Der Auftraggeber hat sie am selben Tag angenommen; jede enthält einen Abschnitt mit den Startwerten für die Umsetzung.
 

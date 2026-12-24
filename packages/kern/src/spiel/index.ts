@@ -351,6 +351,9 @@ export { rivalenVerhaeltnis, verhaeltnisMindestens, mitVerhaeltnis, type Rivalen
 export {
   festkosten, festRuf, naechsterFesttermin, moeglicheGaeste, festGrund, festStufeGrund, pruefeEigenesFest, richteFestAus, angesetztesFest, type Festkosten,
 } from './eigenes-fest.ts';
+/** Ankauf beim Krämer (ADR 0055). */
+export { kraemerGesuch, kraemerAnkauf, pruefeFundverkauf, verkaufeFunde, type KraemerGesuch, type KraemerAnkauf } from './kraemer.ts';
+export { KRAEMER_ANKAUF, type KraemerWare, type KraemerZiel } from './daten/kraemer.ts';
 /** Zuchttausch mit Rivalen (ADR 0053). */
 export { TAUSCH } from './daten/zuchttausch.ts';
 export {

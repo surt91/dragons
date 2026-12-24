@@ -39,6 +39,7 @@ import { archiviereWettbewerb, besterCoach, werteStartAus } from './wettbewerb.t
 import { archiviereDrachen } from './archiv.ts';
 import { zuchtnotizbuch } from './wissen.ts';
 import { brutWoche } from './zucht.ts';
+import { beendeEigenesFest, meldeEigenesFest } from './eigenes-fest.ts';
 import { rivalenPost } from './rivalen-post.ts';
 import { abschiedBeiHaltern, halterWoche } from './halter.ts';
 import { kinderstubeImWochenwechsel } from './kinderstube.ts';
@@ -454,8 +455,11 @@ export function beendeWoche(stand: Spielstand): { stand: Spielstand; bericht: Wo
   const finanzen: Finanzen = { futter, unterhalt, personal, notunterbringung, verbandsgebuehr, ausgaben, kontostand: s.gestuet.geld };
   const fest = festtagInWoche(s.woche);
   if (fest) s = schreibeBrief(s, einladung(fest));
+  s = meldeEigenesFest(s);
   // Briefe der Rivalen nach dem Festtag der beendeten Woche bzw. zum Jahreswechsel (eigener Zufallsstrom, ADR 0027).
   s = rivalenPost(s, stand.woche);
+  // Nach dem eigenen Hoffest: Ruf, Verhältnis zu den Gästen, Dankesbrief (ADR 0049).
+  s = beendeEigenesFest(s, stand.woche);
 
   // 9. Zuwendung: neue Jahreszeit – neue besondere Tage.
   if (neu.jahreszeit !== datum.jahreszeit) s = { ...s, zuwendung: { ...s.zuwendung, tage: { saison: saisonSchluessel(s.woche), genutzt: [] } } };

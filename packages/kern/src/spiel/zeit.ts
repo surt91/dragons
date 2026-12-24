@@ -15,8 +15,8 @@ import { HALTE, HALT_TEXTE } from './daten/halte.ts';
 import { DISZIPLIN } from './daten/wettbewerb.ts';
 import { saisonSchluessel } from './drachenleben.ts';
 import { offeneEntscheidungen } from './entscheidungen.ts';
-import { festtagInWoche } from './festtage.ts';
-import {
+import { festtagDerWoche } from './festtage.ts';
+import { aufzaehlung,
   JAHRESZEIT_NAMEN, WOCHEN_JE_JAHR, fuelleText, idNummer, kalender, lebensphase,
   unterbringung,
 } from './grundlagen.ts';
@@ -56,7 +56,7 @@ function zustandsHalte(stand: Spielstand, ausgaben: number): Halt[] {
   }
 
   // Festtag: nur, wenn mindestens ein eigener Drache starten könnte.
-  const f = festtagInWoche(stand.woche);
+  const f = festtagDerWoche(stand, stand.woche);
   if (f) {
     const genannt = nennungen(stand, f.id).starts.length > 0;
     if (genannt || festtagNennbar(stand, f.id)) {
@@ -228,10 +228,6 @@ const BERICHT_RANG = {
 
 /** Höchstzahl der Zeilen im Bericht; der Rest wird als „noch N Neuigkeiten“ zusammengefasst. */
 const BERICHT_ZEILEN_MAX = 6;
-
-function aufzaehlung(namen: readonly string[]): string {
-  return namen.length <= 1 ? (namen[0] ?? '') : `${namen.slice(0, -1).join(', ')} und ${namen[namen.length - 1]}`;
-}
 
 /**
  * Zeilen des Berichts (ADR 0016): wenige kurze Zeilen, Wichtiges zuerst, Gleichartiges zusammengefasst – gleiche

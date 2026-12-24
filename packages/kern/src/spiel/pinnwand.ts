@@ -24,7 +24,7 @@ import { SPIELTAG_WOCHEN } from './kampfliga-plan.ts';
 import { turnierStatusImJahr } from './kampfturnier.ts';
 import { angenommeneLieferauftraege, auftragWuenscheText, passendeDrachenFuerAuftrag } from './auftraege.ts';
 import { type EintragZustand, abenteuerbuch } from './abenteuerbuch.ts';
-import { type Veranstaltung, festtageImJahr, imWettbewerb, mitFesttag, naechsterFesttag, wettbewerbImAkkusativ } from './festtage.ts';
+import { type Veranstaltung, festtageImJahr, imWettbewerb, mitFesttag, naechsterFesttagFuer, wettbewerbImAkkusativ } from './festtage.ts';
 import { absoluteWoche, eigeneDrachen, fuelleText, kalender } from './grundlagen.ts';
 import {
   type AushaengeschildImFeld, type AushaengeschildImJahr, RIVALEN_MIT_GESICHT, aushaengeschild, aushaengeschilderImFeld, istAushaengeschild, rivaleBegegnet,
@@ -197,7 +197,7 @@ function unterwegsQuelle(stand: Spielstand): Roh[] {
 }
 
 function festtagQuelle(stand: Spielstand): Roh[] {
-  const f = naechsterFesttag(stand.woche);
+  const f = naechsterFesttagFuer(stand);
   const bis = f.woche - stand.woche;
   const zeilen: string[] = [bis === 0 ? PINNWAND_TEXTE.festtagHeute : text(PINNWAND_TEXTE.festtagIn, { wochen: wochen(bis) })];
   let signatur = String(bis === 0);

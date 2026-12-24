@@ -63,6 +63,16 @@ function gesetzt(seed: number, jahr: number, liga: Liga): RivaleId[] {
   return RIVALEN_IDS.filter((id) => istGesetztImKampf(seed, id, jahr, liga));
 }
 
+/**
+ * Kämpfende Gestüte mit den Geladenen eines Hoffests (ADR 0049): Wer geladen ist und fehlt, nimmt den Platz des letzten
+ * Ungeladenen ein. Ohne Geladene unverändert.
+ */
+export function mitGeladenen(gestuete: readonly RivaleId[], geladen: readonly RivaleId[]): readonly RivaleId[] {
+  const x = [...gestuete];
+  for (const id of geladen) if (!x.includes(id)) x[x.findLastIndex((g) => !geladen.includes(g))] = id;
+  return x;
+}
+
 const MITGLIEDER = begrenzteMap<string, readonly RivaleId[]>(200);
 
 /**

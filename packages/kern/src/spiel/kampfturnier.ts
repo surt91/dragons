@@ -14,7 +14,7 @@ import { type Veranstaltung, festtageImJahr } from './festtage.ts';
 import { hauptart, kalender } from './grundlagen.ts';
 import { standardArtVon } from './standard.ts';
 import { ligatabelleBisWoche } from './kampfliga.ts';
-import { istGesetztImKampf } from './kampfliga-plan.ts';
+import { istGesetztImKampf, mitGeladenen } from './kampfliga-plan.ts';
 import { aushaengeschild } from './rivalen.ts';
 import { gegnerFuehrungHoechstens, gegnerStaerke, stellwerte } from './stellwerte.ts';
 import type {
@@ -57,7 +57,11 @@ function rivaleAlsTeilnehmer(
 export function turnierTeilnehmerListe(
   stand: Spielstand, v: Veranstaltung, w: Stellwerte, eigen?: Pick<Drache, 'rufname' | 'artanteile'>,
 ): readonly TurnierTeilnehmer[] {
-  return turnierSetzliste(stand, v.liga, v.woche).map((e): TurnierTeilnehmer => {
+  const liste = turnierSetzliste(stand, v.liga, v.woche);
+  // Beim eigenen Hoffest kämpfen die Geladenen sicher mit; sie erben den Setzplatz des Gestüts, das ihnen weicht.
+  const rivalen = liste.flatMap((e) => (e.team === 'eigen' ? [] : [e.team]));
+  const dabei = mitGeladenen(rivalen, v.gaeste ?? []);
+  return liste.map((e): TurnierTeilnehmer => {
     if (e.team === 'eigen') {
       return {
         setzplatz: e.setzplatz,
@@ -67,7 +71,7 @@ export function turnierTeilnehmerListe(
         art: (eigen ? standardArtVon(eigen.artanteile) ?? hauptart(eigen.artanteile) : null) ?? 'glutdrache',
       };
     }
-    return rivaleAlsTeilnehmer(stand.zufall.seed, v, w, e.setzplatz, e.team);
+    return rivaleAlsTeilnehmer(stand.zufall.seed, v, w, e.setzplatz, dabei[rivalen.indexOf(e.team)]!);
   });
 }
 

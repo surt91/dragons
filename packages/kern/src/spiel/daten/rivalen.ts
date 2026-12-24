@@ -7,7 +7,7 @@
  * Alle Namen, Charaktere und Texte sind vorläufig und vom Auftraggeber abzunehmen.
  */
 import type { Disziplin, Liga } from '../id-typen.ts';
-import type { RivaleId } from './wettbewerb.ts';
+import { RIVALEN_IDS, type RivaleId } from './wettbewerb.ts';
 
 /**
  * Charakterzug eines Züchters: bestimmt seine Briefe (`RIVALEN_BRIEFE`). Je Züchter ein eigener Zug, damit sich die
@@ -133,6 +133,24 @@ export const LAUFBAHN = {
   abschied: { name: 'im letzten Jahr', ligenTiefer: 0, saettigung: 0.82 },
 } as const satisfies Readonly<Record<Laufbahnphase, LaufbahnDef>>;
 
+/** Die Rivalen-Gestüte mit Züchter, in der Reihenfolge von `RIVALEN`. */
+export const RIVALEN_MIT_GESICHT: readonly RivaleId[] = RIVALEN_IDS.filter((id) => ZUECHTER[id] !== null);
+
+/**
+ * Verhältnis zu einem Rivalen mit Züchter (ADR 0049): Punkte, die nur durch Taten wachsen, höchstens
+ * `VERHAELTNIS_HOECHSTENS`. Die Stufe zeigt das Dossier; Schwellen vorläufig, abzunehmen.
+ */
+export const VERHAELTNIS_STUFEN = ['bekannt', 'geschaetzt', 'befreundet'] as const;
+export type Verhaeltnisstufe = (typeof VERHAELTNIS_STUFEN)[number];
+
+export const VERHAELTNIS_STUFE = {
+  bekannt: { name: 'bekannt', ab: 0 },
+  geschaetzt: { name: 'geschätzt', ab: 3 },
+  befreundet: { name: 'befreundet', ab: 8 },
+} as const satisfies Readonly<Record<Verhaeltnisstufe, { readonly name: string; readonly ab: number }>>;
+
+export const VERHAELTNIS_HOECHSTENS = 12;
+
 /**
  * Aushängeschilder: `jahre` aktive Spieljahre je Drache (erstes Jahr jung, letztes Jahr Abschied, dazwischen auf der
  * Höhe); wann die Laufbahn des ersten beginnt, folgt je Gestüt aus dem Weltsamen. Beim ersten Start sind sie
@@ -155,9 +173,10 @@ export const AUSHAENGESCHILD = {
 
 /**
  * Wozu ein Züchter schreibt. `ligasieg` und `liganiederlage` (ADR 0033): nach dem direkten Ligakampf gegen sein Gestüt –
- * ein eigener Sieg gegen seinen Kämpfer bzw. eine Niederlage gegen sein Aushängeschild.
+ * ein eigener Sieg gegen seinen Kämpfer bzw. eine Niederlage gegen sein Aushängeschild. `festdank` (ADR 0049): Dank eines
+ * Gasts nach dem eigenen Hoffest.
  */
-export type RivalenAnlass = 'glueckwunsch' | 'stichelei' | 'ligasieg' | 'liganiederlage' | 'abschied' | 'vorstellung';
+export type RivalenAnlass = 'glueckwunsch' | 'stichelei' | 'ligasieg' | 'liganiederlage' | 'abschied' | 'vorstellung' | 'festdank';
 
 /** Je Anlass: Zählt der Brief zur Grenze `RIVALEN_POST.jeRivaleUndJahr`? Abschied und Vorstellung kommen ohnehin einmal je Aushängeschild. */
 export const RIVALEN_ANLASS = {
@@ -167,6 +186,7 @@ export const RIVALEN_ANLASS = {
   liganiederlage: { zaehltZurGrenze: true },
   abschied: { zaehltZurGrenze: false },
   vorstellung: { zaehltZurGrenze: false },
+  festdank: { zaehltZurGrenze: false },
 } as const satisfies Readonly<Record<RivalenAnlass, { readonly zaehltZurGrenze: boolean }>>;
 
 /**
@@ -311,6 +331,18 @@ export type BriefFassungen = readonly [BriefVorlage, ...BriefVorlage[]];
  */
 export const RIVALEN_BRIEFE = {
   stolz: {
+    festdank: [
+      {
+        betreff: 'Dank aus Haus Ammerland',
+        text: 'Ich habe schon schlechter organisierte Feste bei Hofe erlebt. Dein Hoffest war würdig, und die Tafel ließ nichts zu wünschen übrig.\n\n'
+          + 'Haus Ammerland dankt für die Einladung. Wir vergessen so etwas nicht.',
+      },
+      {
+        betreff: 'Ein gelungenes Fest',
+        text: 'Auf {gestuet} weiß man, wie man Gäste empfängt. Das ist seltener, als du denkst.\n\n'
+          + 'Ich habe mich nicht einen Augenblick gelangweilt. Mehr sage ich dazu nicht.',
+      },
+    ],
     glueckwunsch: [
       {
         betreff: 'Glückwunsch aus Haus Ammerland',
@@ -377,6 +409,18 @@ export const RIVALEN_BRIEFE = {
     }],
   },
   altmeister: {
+    festdank: [
+      {
+        betreff: 'Dank vom Brutfeuer',
+        text: 'Es war ein schöner Tag auf {gestuet}. Gutes Essen, ruhige Drachen und Leute, die einander zuhören.\n\n'
+          + 'So sollte es öfter sein. Danke, dass du an mich gedacht hast.',
+      },
+      {
+        betreff: 'Gut heimgekommen',
+        text: 'Wir sind gut heimgekommen. Unterwegs habe ich an die alten Hoffeste gedacht, die es früher überall gab.\n\n'
+          + 'Schön, dass du eines ausrichtest. Mein Feuer brennt auch für dich.',
+      },
+    ],
     glueckwunsch: [
       {
         betreff: 'Gut gemacht',
@@ -442,6 +486,18 @@ export const RIVALEN_BRIEFE = {
     }],
   },
   ehrgeizig: {
+    festdank: [
+      {
+        betreff: 'Notiert',
+        text: 'Ich habe mir bei deinem Hoffest vieles notiert. Die Bahn war sauber, die Zeiten stimmten, das Essen auch.\n\n'
+          + 'Danke für die Einladung. Nächstes Mal komme ich früher und schaue mir deine Ställe an.',
+      },
+      {
+        betreff: 'Kaltfurt bedankt sich',
+        text: 'Auf {gestuet} zu starten ist etwas anderes, als dir auf dem Festplatz zu begegnen. Ich weiß jetzt, wogegen ich arbeite.\n\n'
+          + 'Das war großzügig von dir. Danke.',
+      },
+    ],
     glueckwunsch: [
       {
         betreff: 'Diesmal du',
@@ -506,6 +562,18 @@ export const RIVALEN_BRIEFE = {
     }],
   },
   gelehrt: {
+    festdank: [
+      {
+        betreff: 'Dank und drei Seiten Notizen',
+        text: 'Ich habe auf deinem Hoffest mehr gelernt als in einem Winter am Schreibtisch. Selten sieht man so viele Linien an einem Ort.\n\n'
+          + 'Herzlichen Dank für die Einladung. Meine Tabellen stehen dir jederzeit offen.',
+      },
+      {
+        betreff: 'Eine erfreuliche Beobachtung',
+        text: 'Drachen sind gelassener, wenn ihre Züchter gut gegessen haben. Dein Hoffest hat das eindeutig belegt.\n\n'
+          + 'Ich danke dir herzlich und hoffe auf eine Wiederholung. Ein einzelner Befund genügt ja nie.',
+      },
+    ],
     glueckwunsch: [
       {
         betreff: 'Eine Frage zu {unser}',
@@ -571,6 +639,18 @@ export const RIVALEN_BRIEFE = {
     }],
   },
   gemuetlich: {
+    festdank: [
+      {
+        betreff: 'Was für ein Fest bei dir',
+        text: 'Meine Frau redet noch immer von eurem Kuchen, und die Enkel wollen am liebsten gleich zurück nach {gestuet}.\n\n'
+          + 'Danke für den schönen Tag. Bei uns steht immer ein Becher Most für dich bereit.',
+      },
+      {
+        betreff: 'Dank von Hof Wolkenweid',
+        text: 'Ich bin als Letzter gegangen, das hast du sicher gemerkt. Es war einfach zu gemütlich.\n\n'
+          + 'Hab Dank für alles. Nachbarn wie dich wünscht man sich.',
+      },
+    ],
     glueckwunsch: [
       {
         betreff: 'Herzlichen Glückwunsch',

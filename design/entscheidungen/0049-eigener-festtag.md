@@ -2,7 +2,7 @@
 
 - Status: angenommen (Auftraggeber am 2026-12-24, nach 1.0); die Einzelheiten sind abzunehmen
 - Datum: 2026-12-24
-- Betrifft: [Wettbewerbe](../systeme/wettbewerbe.md), [Wirtschaft](../systeme/wirtschaft-und-gestuet.md); ergänzt 0013 (Saisonkalender) und 0027 (Rivalen mit Gesichtern)
+- Betrifft: [Wettbewerbe](../systeme/wettbewerbe.md), [Wirtschaft](../systeme/wirtschaft-und-progression.md); ergänzt 0013 (Saisonkalender) und 0027 (Rivalen mit Gesichtern)
 
 ## Kontext
 
@@ -39,4 +39,4 @@ Festgelegt beim Bau, **abzunehmen** (Zahlen in `daten/eigenes-fest.ts` und `date
 - Die Kennung des Fests enthält den Schlüssel der Ausschreibung (Stufe, Art, Gäste). Er wird in einer festen Tabelle aller möglichen Ausschreibungen gesucht, nicht zerlegt. So bleibt `veranstaltung(id)` eine reine Funktion. Die Schlüssel gehören zur gespeicherten Form.
 - Neue optionale Felder `Spielstand.eigenesFest` (fehlt = noch nie eingeladen) und `RivalenStand.verhaeltnis` (fehlt = 0 Punkte); ältere Stände laden weiter, die Version bleibt.
 - Neuer Siegertitel „Sieger Hoffest: …“ (`festtag: 'eigen'`).
-- Der simulierte Spieler richtet kein Fest aus, trägt ein angesetztes aber aus.
+- Der simulierte Spieler lädt nur mit dem Profil `hoffest` ein; die übrigen Proben bleiben vergleichbar.

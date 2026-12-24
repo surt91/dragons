@@ -48,7 +48,7 @@ import {
   alterInWochen, angebotsInfo, laborSperre, artBezeichnung, ausbauPreis, ausflugsziele, aussehenVon, baueAus, behalteJungtier,
   beginneAusflug, bekannteGenotypen, benenneDrache, bereiteStartVor, besondereTage, bestaetigeZuwendung,
   bruteAus, deckkatalog, eiAussehen, eiInfo, eigeneDrachen, entlassePersonal, erzeugeZufall, farbschlagFortschritt,
-  festtagInWoche, freieBoxen, freieKinderstubenPlaetze, freieNester, freieZuchtbuchPlaetze, gebaeudeStufe, gibEiAb, hauptart,
+  FEST_ARTEN, FEST_STUFE, FEST_STUFEN, festkosten, festtagDerWoche, moeglicheGaeste, pruefeEigenesFest, richteFestAus, freieBoxen, freieKinderstubenPlaetze, freieNester, freieZuchtbuchPlaetze, gebaeudeStufe, gibEiAb, hauptart,
   istZuchtreif, kalender, kapazitaet, kaufeDrache, kaufeGeraet, kinderstubenTiere, lebensphase, meldeFarbschlagAn,
   nennungen, pruefeAusbau, pruefeAusflug, pruefeBehalten, pruefeEintragung, pruefeFarbschlag,
   istEhrengastBei, pruefeKauf, pruefeName, pruefeRuhestand, pruefeSchwerpunktZiel, pruefeStart,
@@ -80,6 +80,8 @@ export interface Spielerprofil {
   readonly ohneExpeditionen?: boolean;
   /** Ohne Kampf: nennt keinen Drachen im Kampf (Vergleich mit dem Stand vor dem Kampf). */
   readonly ohneKampf?: boolean;
+  /** Lädt jedes Jahr zum eigenen Hoffest, sobald es geht (ADR 0049); sonst nie. */
+  readonly hoffest?: boolean;
   /** Gründung statt des klassischen Starts (Probe des Spielstarts, `gruenderpaare.ts`): Optionen für `neuesSpiel` je Seed. */
   readonly gruendung?: (seed: number) => NeuesSpielOptionen;
 }
@@ -88,7 +90,7 @@ export interface Spielerprofil {
 export type HandlungsArt =
   | 'name' | 'plan' | 'training' | 'tag' | 'start' | 'verpaarung' | 'brut' | 'eiAbgabe' | 'kinderstube' | 'zuchtbuch'
   | 'farbschlag' | 'kauf' | 'ausbau' | 'personal' | 'ruhestand' | 'vermittlung' | 'verkauf' | 'drachenkauf' | 'ausruestung'
-  | 'werkbank' | 'expedition' | 'schonung';
+  | 'werkbank' | 'expedition' | 'schonung' | 'hoffest';
 
 export interface StartProtokoll {
   readonly liga: Liga;
@@ -301,8 +303,21 @@ export function erzeugeSpieler(profil: Spielerprofil, seed: number): Spieler {
     s = kaeufe(s, tue);
     if (!profil.ohneExpeditionen) s = werkbankUndExpeditionen(s, tue);
     s = drachenkauf(s, tue);
+    if (profil.hoffest) s = hoffest(s, tue);
     s = geldnot(s, tue);
     return { stand: s, handlungen: h };
+  }
+
+  /** Hoffest: die höchste mögliche Stufe mit so vielen Gästen wie erlaubt, jedes Jahr eine andere Ausschreibung. */
+  function hoffest(s: Spielstand, tue: Tue): Spielstand {
+    for (const stufe of [...FEST_STUFEN].reverse()) {
+      const gaeste = moeglicheGaeste(s).slice(0, FEST_STUFE[stufe].gaesteHoechstens);
+      const a = { stufe, art: FEST_ARTEN[kalender(s.woche).jahr % FEST_ARTEN.length]!, gaeste };
+      if (pruefeEigenesFest(s, a) !== null) continue;
+      tue('hoffest', { gold: -festkosten(s, stufe, gaeste.length).gesamt });
+      return richteFestAus(s, a);
+    }
+    return s;
   }
 
   // -------------------------------------------------------------- Namen
@@ -659,7 +674,7 @@ export function erzeugeSpieler(profil: Spielerprofil, seed: number): Spieler {
 
   function festtag(s0: Spielstand, tue: Tue): Spielstand {
     let s = s0;
-    const f = festtagInWoche(s.woche);
+    const f = festtagDerWoche(s, s.woche);
     if (!f || nennungen(s, f.id).frei <= 0) return s;
     // Geschonte Stammstarter (Blessur aus dem Kampf) fehlen heute: für die Messung.
     for (const d of stallDrachen(s)) if (stammstarter(s).has(d.id) && schonungsGrund(s, d.id) !== null) tue('schonung', { drachenId: d.id });
@@ -705,7 +720,7 @@ export function erzeugeSpieler(profil: Spielerprofil, seed: number): Spieler {
    */
   function ligakampf(s0: Spielstand, tue: Tue, nurStarke: boolean): Spielstand {
     let s = s0;
-    const f = festtagInWoche(s.woche);
+    const f = festtagDerWoche(s, s.woche);
     if (!f) return s;
     const mindestens = nurStarke ? EINSCHAETZUNG_RANG['podium']! : 0;
     for (const v of [...f.veranstaltungen].filter((x) => wertetAlsLiga(x.disziplin)).sort((a, b) => LIGA_RANG[b.liga] - LIGA_RANG[a.liga])) {

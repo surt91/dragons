@@ -7,6 +7,7 @@ import type { Stammbaum } from '../abstammung.ts';
 import type { ArtId } from '../daten/referenz-aussehen.ts';
 import type { SpielArt } from './daten/arten.ts';
 import type { Farbfamilie, MusterWunsch } from './daten/auftraege.ts';
+import type { Ausschreibung } from './daten/eigenes-fest.ts';
 import type { BegegnungsAnlass, RivalenAnlass } from './daten/rivalen.ts';
 import type { Ligaausgang, RivaleId, Turnierrunde } from './daten/wettbewerb.ts';
 import type { FundstueckId } from './daten/trophaeenzimmer.ts';
@@ -933,7 +934,7 @@ export interface AuftragsStand {
  * `VeranstaltungsArt`), Meister einer Liga und Disziplin oder Champion einer Disziplin. Gespeichert wird die Bedeutung, der Text entsteht beim Anzeigen (`titelName`).
  */
 export type DrachenTitel =
-  | { readonly art: 'sieger'; readonly festtag: number; readonly liga: Liga; readonly disziplin: Disziplin; readonly rennklasse: Rennklasse | null }
+  | { readonly art: 'sieger'; readonly festtag: number | 'eigen'; readonly liga: Liga; readonly disziplin: Disziplin; readonly rennklasse: Rennklasse | null }
   | { readonly art: 'meister'; readonly liga: Liga; readonly disziplin: Disziplin }
   | { readonly art: 'champion'; readonly disziplin: Disziplin };
 
@@ -1024,6 +1025,8 @@ export interface Spielstand {
    * Erste persönliche Begegnungen mit Rivalen-Gestüten (Zweikampf, gemeinsames Podest, Deckdienst).
    */
   readonly rivalen: RivalenStand;
+  /** Das letzte oder angesetzte eigene Hoffest (ADR 0049) mit seiner absoluten Woche; fehlt = noch nie eingeladen. */
+  readonly eigenesFest?: EigenesFest;
   /**
    * Lieferaufträge und Deckanfragen per Brief (ADR 0035). Im neuen Spiel gibt es noch keine Aufträge, keine
    * Deckanfragen und keine freien Deckrechte (`KEINE_AUFTRAEGE`).
@@ -1257,6 +1260,13 @@ export interface RivalenErstbegegnung {
 /** Gespeicherte Erstbegegnungen mit Rivalen. */
 export interface RivalenStand {
   readonly begegnet: Readonly<Partial<Record<RivaleId, RivalenErstbegegnung>>>;
+  /** Punkte im Verhältnis je Rivale (ADR 0049, `rivalenVerhaeltnis`); fehlt das Feld oder ein Rivale, sind es 0. */
+  readonly verhaeltnis?: Readonly<Partial<Record<RivaleId, number>>>;
+}
+
+/** Ein eigenes Hoffest (ADR 0049): was ausgeschrieben ist und wann. */
+export interface EigenesFest extends Ausschreibung {
+  readonly woche: number;
 }
 
 /** Begehbare Haupträume, die die Malerin über den Bildserver umdekorieren kann (ADR 0010, Entscheidung 2026-11-29). */

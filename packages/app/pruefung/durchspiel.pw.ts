@@ -1873,6 +1873,8 @@ test('Lehrjahr-Tutorial: beim Gründen wählen, Ziel auf der Bühne, Fortschritt
   await page.locator('[data-gruenden-weiter] button').click();
   pruefe(await s.warteAuf(`document.querySelector('[data-gruenden]')?.dataset.gruenden === 'start'`, 3000), 'Schritt Startweg');
   await page.locator('[data-siegeln] button').click();
+  // Das neue Gestüt lädt die Seite neu (ADR 0050): erst danach in der Seite nachsehen
+  await page.getByText('Willkommen im Gestüt').first().waitFor();
   pruefe((await s.warteAufFenster((t) => !!t?.startsWith('Willkommen'), 5000))?.startsWith('Willkommen'), 'Einstieg erscheint');
   await s.schliesseAlles();
   pruefe(await s.raumBereit(), 'Hof bereit');

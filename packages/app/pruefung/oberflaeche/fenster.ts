@@ -259,6 +259,12 @@ export const FENSTER: Eintrag[] = [
   ['66l-hoffest-einladung-1280', '?demo=rivalen#/kontor?fenster=hoffest', [1280, 720]],
   ['66m-hoffest-kalender', '?demo=hoffest#/kontor?fenster=kalender'],
   ['66n-hoffest-anschlagbrett', '?demo=hoffest#/stadt?fenster=anschlagbrett'],
+  // Zuchttausch (ADR 0053): Dossier mit Angebot, Tausch mit zwei Eiern zur Wahl und mit einem, gesperrt
+  ['66o-zuchttausch-dossier', '?demo=zuchttausch#/kontor?fenster=rivale:ammerland'],
+  ['66p-zuchttausch-befreundet', '?demo=zuchttausch#/kontor?fenster=zuchttausch:ammerland'],
+  ['66q-zuchttausch-befreundet-1280', '?demo=zuchttausch#/kontor?fenster=zuchttausch:ammerland', [1280, 720]],
+  ['66r-zuchttausch-geschaetzt', '?demo=zuchttausch#/kontor?fenster=zuchttausch:wolkenweid'],
+  ['66s-zuchttausch-zu', '?demo=rivalen#/kontor?fenster=zuchttausch:ammerland'],
   ['66j-rivalen-karte-unbekannt', '?demo=start#/kontor?fenster=rivale:glutgrund'],
   // Himmelsdrache (ADR 0029, Vorführstand `himmelsdrache`): Händlerin, Händlerhof, Deckkatalog, Standardtafel, Handbuch,
   // Stall, Box, Bruthaus, Kinderstube, Steckbrief, Anschlagbrett, Rivalin Kaltfurt, Flugrennen ohne Flügel

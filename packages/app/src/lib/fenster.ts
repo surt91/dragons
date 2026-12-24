@@ -160,6 +160,8 @@ export type FensterAuftrag =
   | { art: 'aktenschrank' }
   /** Zum eigenen Hoffest einladen (ADR 0049) */
   | { art: 'hoffest' }
+  /** Ein Ei mit einem Rivalen tauschen (ADR 0053), aus seinem Dossier */
+  | { art: 'zuchttausch'; rivaleId: RivaleId }
   | { art: 'training' }
   | { art: 'sonnenwiese' }
   | { art: 'menue' }
@@ -198,7 +200,7 @@ const WEGKLICKBAR: { readonly [A in FensterArt]: boolean } = {
   // der Übungslauf hat keine Folgen und lässt sich jederzeit beenden
   uebungslauf: true,
   ergebnis: true, preisverleihung: true, post: true, brief: true, kalender: true, einraeumen: true, truhe: true, schubladenschrank: true,
-  erinnerung: true, wandstueck: true, stueck: true, finanzen: true, notizbuch: true, rivale: true, rivalenVorstellung: true, pinnwand: true, aktenschrank: true, hoffest: true, training: true, sonnenwiese: true,
+  erinnerung: true, wandstueck: true, stueck: true, finanzen: true, notizbuch: true, rivale: true, rivalenVorstellung: true, pinnwand: true, aktenschrank: true, hoffest: true, zuchttausch: true, training: true, sonnenwiese: true,
   menue: true, einstieg: true,
   // Gründen ohne Siegel: Beim ersten Start geht es klassisch weiter, sonst bleibt der laufende Stand
   gruenden: true,
@@ -353,6 +355,7 @@ const KURZTEXT: { readonly [A in FensterArt]: KurztextLeser<A> } = {
   pinnwand: nurArt('pinnwand'),
   aktenschrank: nurArt('aktenschrank'),
   hoffest: nurArt('hoffest'),
+  zuchttausch: (wert) => (istRivaleId(wert) ? { art: 'zuchttausch', rivaleId: wert } : null),
   training: nurArt('training'),
   sonnenwiese: nurArt('sonnenwiese'),
   menue: nurArt('menue'),

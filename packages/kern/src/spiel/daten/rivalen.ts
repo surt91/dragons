@@ -174,9 +174,9 @@ export const AUSHAENGESCHILD = {
 /**
  * Wozu ein Züchter schreibt. `ligasieg` und `liganiederlage` (ADR 0033): nach dem direkten Ligakampf gegen sein Gestüt –
  * ein eigener Sieg gegen seinen Kämpfer bzw. eine Niederlage gegen sein Aushängeschild. `festdank` (ADR 0049): Dank eines
- * Gasts nach dem eigenen Hoffest.
+ * Gasts nach dem eigenen Hoffest. `tausch` (ADR 0053): Begleitbrief zum getauschten Ei.
  */
-export type RivalenAnlass = 'glueckwunsch' | 'stichelei' | 'ligasieg' | 'liganiederlage' | 'abschied' | 'vorstellung' | 'festdank';
+export type RivalenAnlass = 'glueckwunsch' | 'stichelei' | 'ligasieg' | 'liganiederlage' | 'abschied' | 'vorstellung' | 'festdank' | 'tausch';
 
 /** Je Anlass: Zählt der Brief zur Grenze `RIVALEN_POST.jeRivaleUndJahr`? Abschied und Vorstellung kommen ohnehin einmal je Aushängeschild. */
 export const RIVALEN_ANLASS = {
@@ -187,6 +187,7 @@ export const RIVALEN_ANLASS = {
   abschied: { zaehltZurGrenze: false },
   vorstellung: { zaehltZurGrenze: false },
   festdank: { zaehltZurGrenze: false },
+  tausch: { zaehltZurGrenze: false },
 } as const satisfies Readonly<Record<RivalenAnlass, { readonly zaehltZurGrenze: boolean }>>;
 
 /**
@@ -325,12 +326,24 @@ export type BriefFassungen = readonly [BriefVorlage, ...BriefVorlage[]];
  * Briefe je Charakterzug und Anlass, je Anlass eine oder mehrere Fassungen (Ton: Alltag, siehe texte-und-hilfen.md).
  * Platzhalter: `{name}`, `{er}`, `{ihn}`, `{ihm}` für den Drachen des Rivalen (bei der Vorstellung der Nachfolger),
  * `{vorgaenger}`, `{unser}` (Rufname des eigenen Drachen), `{gegner}` (sein Kämpfer im Ligakampf), `{gestuet}` (eigenes
- * Gestüt), `{dieVeranstaltung}` („die Dorfschau“, „das Dorfrennen“), `{imWettbewerb}` („in der Dorfschau“), `{beimFest}`
+ * Gestüt), `{partner}` (beim Tausch das andere Elternteil des Eis), `{dieVeranstaltung}` („die Dorfschau“, „das Dorfrennen“), `{imWettbewerb}` („in der Dorfschau“), `{beimFest}`
  * („beim Frühlingsfest“), `{liga}` (Liga des Nachfolgers im ersten Jahr). Grußformel und Unterschrift setzt der Kern
  * darunter. Glückwünsche passen zu jeder Disziplin; vom Kämpfen sprechen nur die Briefe zum Ligakampf.
  */
 export const RIVALEN_BRIEFE = {
   stolz: {
+    tausch: [
+      {
+        betreff: 'Ein Ei aus unserem Haus',
+        text: 'In diesem Ei steckt Haus Ammerland: Es stammt von {name} und {partner}. Behandle es entsprechend.\n\n'
+          + 'Dein Ei liegt schon im Nest, neben den unseren. Das gestatte ich nicht jedem.',
+      },
+      {
+        betreff: 'Unser Tausch',
+        text: 'Das Ei von {name} und {partner} ist bei dir. So etwas verlässt unser Haus selten.\n\n'
+          + 'Deines wird hier aufwachsen, wie es sich gehört. Enttäusche unser Stammbuch nicht.',
+      },
+    ],
     festdank: [
       {
         betreff: 'Dank aus Haus Ammerland',
@@ -409,6 +422,18 @@ export const RIVALEN_BRIEFE = {
     }],
   },
   altmeister: {
+    tausch: [
+      {
+        betreff: 'Ei gegen Ei',
+        text: '{name} und {partner} sind die Eltern. Mehr musst du nicht wissen.\n\n'
+          + 'Halte es warm und dreh es nicht zu oft. Deines liegt bei mir am Feuer, da liegt es gut.',
+      },
+      {
+        betreff: 'Vom Brutfeuer',
+        text: 'Das Ei von {name} und {partner} ist gut angekommen, hoffe ich. Gute Linie, ruhiges Blut.\n\n'
+          + 'Dein Ei gefällt mir. Ich sage dir, wenn etwas daraus wird.',
+      },
+    ],
     festdank: [
       {
         betreff: 'Dank vom Brutfeuer',
@@ -486,6 +511,18 @@ export const RIVALEN_BRIEFE = {
     }],
   },
   ehrgeizig: {
+    tausch: [
+      {
+        betreff: 'Der Tausch ist eingetragen',
+        text: 'Eltern: {name} und {partner}. Ich habe alles notiert, damit später niemand streitet.\n\n'
+          + 'Dein Ei bekommt bei uns einen festen Platz im Plan. Mal sehen, wessen Tier zuerst gewinnt.',
+      },
+      {
+        betreff: 'Ei gegen Ei, sauber abgerechnet',
+        text: 'Du hast jetzt ein Ei von {name} und {partner}. Mach etwas daraus, sonst ärgere ich mich.\n\n'
+          + 'Was aus deinem schlüpft, trainiere ich selbst. Wir sehen uns im Ring.',
+      },
+    ],
     festdank: [
       {
         betreff: 'Notiert',
@@ -562,6 +599,18 @@ export const RIVALEN_BRIEFE = {
     }],
   },
   gelehrt: {
+    tausch: [
+      {
+        betreff: 'Ein Ei für deine Aufzeichnungen',
+        text: 'Das Ei stammt von {name} und {partner}. Ich hätte zu gern gesehen, was daraus schlüpft, aber nun ist es an dir.\n\n'
+          + 'Deines liegt vor mir auf dem Tisch, und ich habe schon zwei Seiten über die Schale geschrieben.',
+      },
+      {
+        betreff: 'Zwei Linien, zwei Eier',
+        text: '{name} und {partner} sind die Eltern deines neuen Eis. Bewahre den Zettel auf, sonst fehlt er dir später im Stammbaum.\n\n'
+          + 'Über dein Ei freue ich mich sehr. Fremde Linien sind mir die liebsten.',
+      },
+    ],
     festdank: [
       {
         betreff: 'Dank und drei Seiten Notizen',
@@ -639,6 +688,18 @@ export const RIVALEN_BRIEFE = {
     }],
   },
   gemuetlich: {
+    tausch: [
+      {
+        betreff: 'Ein Ei von Hof zu Hof',
+        text: 'Die Enkel haben das Ei von {name} und {partner} eigenhändig in Stroh gepackt. Hoffentlich ist es heil bei dir angekommen.\n\n'
+          + 'Deines liegt bei uns am warmen Ofen. Wenn es schlüpft, gibt es Kuchen.',
+      },
+      {
+        betreff: 'Getauscht ist getauscht',
+        text: 'Jetzt habt ihr auf {gestuet} auch etwas von {name} und {partner}. Das freut mich mehr als jeder Pokal.\n\n'
+          + 'Auf dein Ei passt meine Frau persönlich auf. Besser kann es nicht liegen.',
+      },
+    ],
     festdank: [
       {
         betreff: 'Was für ein Fest bei dir',

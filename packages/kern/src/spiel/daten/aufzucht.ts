@@ -170,4 +170,6 @@ export const BRUT = {
   brutpflegeBasis: 0.9,
   brutpflegeAnteil: 0.1,
   vitalitaetMax: 0.99,
+  /** Eier fremder Eltern (Auftragslohn, wildes Ei, Zuchttausch) haben mindestens diese Vitalität. */
+  vitalitaetFremdesEi: 0.75,
 } as const;

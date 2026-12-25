@@ -8,7 +8,7 @@ Im Auftrag des Auftraggebers, geprüft von Claude Opus 5.6 auf Stand `f094a277`.
 
 - **Abenteuerlogik:** A1–A13 behoben. „Umkehren zählt als Versuch“ und „alle Drachen speien Feuer“ bleiben wie entschieden.
 - **Bilder behoben:** B1, B3, B5–B12 und B14–B16, bis auf eine schwache Schneekante der Übersicht (B1) und die Spitze des Leuchters in Laborstufe 2 (B12).
-- **Bilder teilweise:** B2 (Spiel wählt Winterfassungen, 22 Bilder fehlen), B4 (5 Bilder noch klein). Sie stehen mit Prompts in [Offene Bilder](../grafik/bilder-offen.md); das Kontingent von Nano Banana war erschöpft.
+- **Bilder teilweise:** B2 (Spiel wählt Winterfassungen, 10 Bilder fehlen), B4 (5 Bilder noch klein). Sie stehen mit Prompts in [Offene Bilder](../grafik/bilder-offen.md); das Kontingent von Nano Banana war erschöpft.
 - **Nicht nachvollzogen:** B13 und die Tonkante im Regal aus B14 waren in den Bilddateien nicht zu erkennen.
 
 Der Bericht darunter gibt den Stand vor der Behebung wieder.

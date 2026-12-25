@@ -18,7 +18,7 @@ Erledigt: siehe [Roadmap-Archiv, Phase 6](roadmap-archiv.md#phase-6--feinschliff
 ## Nach 1.0
 
 - **Spätspiel zuerst** (Vorschlag 2026-12-23, abgenommen 2026-12-24): eigener Festtag auf dem Gestüt; er gibt Gold und Ruf im späten Spiel wieder einen Zweck ([Ideen-Pool](ideen-pool.md#aus-dem-spiel-review-2026-12-23)). Der Bindungsweg zur Königlichen Liga ist umgesetzt ([ADR 0047](entscheidungen/0047-ehrengast-der-koeniglichen-liga.md))
-- **Umgesetzt auf dem Probe-Branch `post-1.0/integration`, Einzelheiten abzunehmen** (2026-12-25): Festtag und die Punkte 1–6 der folgenden Liste ([ADR 0049](entscheidungen/0049-eigener-festtag.md) bis [0055](entscheidungen/0055-verkauf-beim-kraemer.md)). Punkt 7 liegt als Spike auf `post-1.0/fotomodus`
+- **Umgesetzt auf dem Probe-Branch `post-1.0/integration`, Einzelheiten abzunehmen** (2026-12-25): Festtag und die Punkte 1–6 der folgenden Liste ([ADR 0049](entscheidungen/0049-eigener-festtag.md) bis [0055](entscheidungen/0055-verkauf-beim-kraemer.md)) und der Szenario-Modus ([ADR 0056](entscheidungen/0056-szenario-modus.md)). Punkt 7 liegt als Spike auf `post-1.0/fotomodus`
 - **Aus dem Ideen-Pool, in dieser Reihenfolge** (Auftraggeber 2026-12-24):
   1. Mehrere Gestüte nebeneinander: benannte Plätze für Spielstände ([Ideen-Pool](ideen-pool.md#aus-dem-spiel-review-2026-12-23))
   2. Gestütschronik: Jahresrückblick als Doppelseite ([Ideen-Pool](ideen-pool.md#aus-dem-spiel-review-2026-12-23))

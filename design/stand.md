@@ -6,7 +6,7 @@ Stand: 2026-12-24. Kern-1.0, Phase 6, die Notizen 10, Block J, die Taskliste Abn
 
 ## Gerade in Arbeit
 
-- **Dies ist der Probe-Branch `post-1.0/integration`**, nicht `main`: sieben Post-1.0-Features zusammengeführt (ADR 0049–0055), je Feature ein eigener Branch `post-1.0/…`. Lokal, nicht gepusht; nach `main` erst nach 1.0 und nach der Abnahme. Kleine Korrekturen kommen auf den Feature-Branch und werden hierher gemergt.
+- **Dies ist der Probe-Branch `post-1.0/integration`**, nicht `main`: acht Post-1.0-Features zusammengeführt (ADR 0049–0056), je Feature ein eigener Branch `post-1.0/…`. Lokal, nicht gepusht; nach `main` erst nach 1.0 und nach der Abnahme. Kleine Korrekturen kommen auf den Feature-Branch und werden hierher gemergt.
 - Vor 1.0 bleibt der Spielstand bei Version 7. Kommt das hier erst nach dem Einfrieren von `version-7.json` dazu, sind alle neuen Felder optional und brauchen keine Migration.
 
 ## Hier weitermachen
@@ -18,7 +18,7 @@ Stand: 2026-12-24. Kern-1.0, Phase 6, die Notizen 10, Block J, die Taskliste Abn
 ## Liegt beim Auftraggeber
 
 - **Abnahme vor 1.0:** [Abnahme im Devserver](abnahme-1-0-devserver.md) (Teile 1–3 abgenommen am 2026-12-11, offen dort nur der Raumumbau im Atelier, seit 2026-12-11 mit freierem Verfahren); lokale Bildliste `packages/app/screenshots/zur-abnahme-2026-12-11.md` (K und H abgenommen am 2026-12-11; offen nur Teil G ohne Bild). Bildliste `zur-abnahme-2026-12-14.md` und Bildbogen Q1–Q9 `zur-abnahme-2026-12-15-proben.md` vollständig abgenommen (Brandung Q9 am 2026-12-16).
-- **Post-1.0 zur Abnahme (2026-12-25):** Zahlen und Texte in ADR 0049–0055; Fragen zum Fotomodus auf `post-1.0/fotomodus` (`design/vorschlaege/fotomodus.md`).
+- **Post-1.0 zur Abnahme (2026-12-25):** Zahlen und Texte in ADR 0049–0056 (beim Hoffest auch: soll es mehr Ruf bringen?); Fragen zum Fotomodus auf `post-1.0/fotomodus` (`design/vorschlaege/fotomodus.md`).
 - **Neu zur Abnahme (2026-12-24):** Schwellen, Name und Brieftext der Ehrengäste ([ADR 0047](entscheidungen/0047-ehrengast-der-koeniglichen-liga.md)), Einzelheiten der eigenen Zuchtziele ([ADR 0048](entscheidungen/0048-eigene-zuchtziele.md)).
 - **Spieltest:** Punkte 7–12 des Spieltests vom 2026-11-13; Gründungspunkte Normal (25) im Spieltest; Texte der 24 behobenen Abenteuer-Lücken (C5/C7) prüfen ([Spielgefühl und Balancing](beobachtungen/spielgefuehl-und-balancing.md)).
 - Titel „Drachengestüt“, Veröffentlichung vorerst nicht (entschieden 2026-12-24, [Roadmap](roadmap.md)).

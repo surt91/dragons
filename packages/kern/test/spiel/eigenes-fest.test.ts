@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  type Ausschreibung, FEST_ARTEN, FEST_ART, FEST_STUFE, FEST_STUFEN, LIGEN, NENNUNGSLIMIT, RIVALEN_MIT_GESICHT, type RivaleId, type SpielArt, type Spielstand,
+  type Ausschreibung, FEST_ARTEN, FEST_ART, FEST_STUFE, FEST_STUFEN, NENNUNGSLIMIT, RIVALEN_MIT_GESICHT, type RivaleId, type SpielArt, type Spielstand,
   VERHAELTNIS_STUFE, VERHAELTNIS_STUFEN, anschlagbrett, beendeWoche, bereiteStartVor, feldBesetzung, festGrund, festkosten, festtag, festtagDerWoche,
   festtagInWoche, kalender, kalenderVorschau, deserialisiere, naechsterAnlass, naechsterFesttermin, pruefeEigenesFest, pruefeStart, richteFestAus,
   rivaleVon, rivalenBilanz, rivalenVerhaeltnis, serialisiere, titelName, turnierTeilnehmerListe, veranstaltung, verhaeltnisMindestens, weiter, werteStartAus,
@@ -152,12 +152,12 @@ describe('Eigener Festtag (ADR 0049)', () => {
     }
   });
 
-  it('bringt danach Ruf bis zum Deckel der Liga, ein besseres Verhältnis und genau einen Dankesbrief', () => {
-    for (const [stufe, ruf] of [['klein', 24], ['klein', 70], ['mittel', 30], ['gross', 99]] as const) {
+  it('bringt danach Ruf bis zum Deckel der Stufe, ein besseres Verhältnis und genau einen Dankesbrief', () => {
+    for (const [stufe, ruf] of [['klein', 30], ['klein', 39], ['klein', 70], ['mittel', 30], ['gross', 99]] as const) {
       const def = FEST_STUFE[stufe];
       const s = bisZumFest(richteFestAus(gastgeber(3, ruf).s, fest({ stufe })));
       const nachher = beendeWoche(s).stand;
-      expect(nachher.gestuet.ruf - s.gestuet.ruf).toBe(Math.max(0, Math.min(def.ruf, LIGEN[def.liga].rufBis - ruf)));
+      expect(nachher.gestuet.ruf - s.gestuet.ruf).toBe(Math.max(0, Math.min(def.ruf, def.rufBis - ruf)));
       for (const g of RIVALEN_MIT_GESICHT) expect(rivalenVerhaeltnis(nachher, g)!.punkte).toBe(gaeste.includes(g) ? def.verhaeltnis : 0);
       const dank = nachher.post.filter((b) => b.rivale?.anlass === 'festdank');
       expect(dank).toHaveLength(1);

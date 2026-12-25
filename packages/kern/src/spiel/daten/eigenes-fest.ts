@@ -4,14 +4,14 @@
  */
 import type { Disziplin, Liga, Rennklasse } from '../id-typen.ts';
 import { RIVALEN_MIT_GESICHT } from './rivalen.ts';
-import type { RivaleId, Wettbewerbsmodus } from './wettbewerb.ts';
+import { LIGEN, type RivaleId, type Wettbewerbsmodus } from './wettbewerb.ts';
 
 export const FEST_STUFEN = ['klein', 'mittel', 'gross'] as const;
 export type FestStufe = (typeof FEST_STUFEN)[number];
 
 export interface FestStufeDef {
   readonly name: string;
-  /** Liga, als deren Wettbewerb das Fest ausgeschrieben ist: bestimmt Gegner und Ruf-Deckel. */
+  /** Liga, als deren Wettbewerb das Fest ausgeschrieben ist: bestimmt die Gegner. */
   readonly liga: Liga;
   readonly rufMindestens: number;
   /** Preisgeld für Platz 1, 2, 3; das Gestüt stiftet die Summe. */
@@ -21,8 +21,10 @@ export interface FestStufeDef {
   /** Unterbringung je Gast: Grundpreis (`preisNachGrad`). */
   readonly jeGast: number;
   readonly gaesteHoechstens: number;
-  /** Ruf nach dem Fest, höchstens bis zum Deckel der Liga (`ligaRuf`). */
+  /** Ruf nach dem Fest, höchstens bis `rufBis`. */
   readonly ruf: number;
+  /** Ab diesem Ruf bringt das Fest keinen mehr: der Deckel der Liga, nur beim Kleinen Hoffest höher. */
+  readonly rufBis: number;
   /** Punkte im Verhältnis zu jedem Gast (`VERHAELTNIS_STUFEN`). */
   readonly verhaeltnis: number;
 }
@@ -32,9 +34,9 @@ export interface FestStufeDef {
  * ersten Preis holt (Test „bleibt immer eine Ausgabe“).
  */
 export const FEST_STUFE = {
-  klein: { name: 'Kleines Hoffest', liga: 'dorf', rufMindestens: 15, preisgeld: [200, 120, 80], bewirtung: 500, jeGast: 60, gaesteHoechstens: 2, ruf: 2, verhaeltnis: 2 },
-  mittel: { name: 'Großes Hoffest', liga: 'regional', rufMindestens: 25, preisgeld: [400, 240, 160], bewirtung: 1000, jeGast: 120, gaesteHoechstens: 3, ruf: 3, verhaeltnis: 3 },
-  gross: { name: 'Prunkfest', liga: 'koeniglich', rufMindestens: 60, preisgeld: [800, 480, 320], bewirtung: 2000, jeGast: 250, gaesteHoechstens: 4, ruf: 4, verhaeltnis: 4 },
+  klein: { name: 'Kleines Hoffest', liga: 'dorf', rufMindestens: 15, preisgeld: [200, 120, 80], bewirtung: 500, jeGast: 60, gaesteHoechstens: 2, ruf: 2, rufBis: 40, verhaeltnis: 2 },
+  mittel: { name: 'Großes Hoffest', liga: 'regional', rufMindestens: 25, preisgeld: [400, 240, 160], bewirtung: 1000, jeGast: 120, gaesteHoechstens: 3, ruf: 5, rufBis: LIGEN.regional.rufBis, verhaeltnis: 3 },
+  gross: { name: 'Prunkfest', liga: 'koeniglich', rufMindestens: 60, preisgeld: [800, 480, 320], bewirtung: 2000, jeGast: 250, gaesteHoechstens: 4, ruf: 7, rufBis: LIGEN.koeniglich.rufBis, verhaeltnis: 4 },
 } as const satisfies Readonly<Record<FestStufe, FestStufeDef>>;
 
 export const FEST_ARTEN = ['schau', 'flugrennen', 'bodenrennen', 'zielschiessen', 'kampf'] as const;
@@ -96,6 +98,9 @@ export const FEST_GRUENDE = {
   unbekannterGast: 'Diesen Züchter kennst du noch nicht.',
   geld: 'Nicht genug Geld für das Fest.',
 } as const;
+
+/** Folge-Zeile im Dankesbrief, wenn das Fest keinen Ruf mehr bringt. */
+export const FEST_OHNE_RUF = 'Kein Ruf mehr aus einem Fest dieser Größe';
 
 /** Brief des Stallburschen in der Woche des Fests. */
 export const FEST_BRIEF = {

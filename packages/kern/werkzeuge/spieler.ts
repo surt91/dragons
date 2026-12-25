@@ -48,7 +48,7 @@ import {
   alterInWochen, angebotsInfo, laborSperre, artBezeichnung, ausbauPreis, ausflugsziele, aussehenVon, baueAus, behalteJungtier,
   beginneAusflug, bekannteGenotypen, benenneDrache, bereiteStartVor, besondereTage, bestaetigeZuwendung,
   bruteAus, deckkatalog, eiAussehen, eiInfo, eigeneDrachen, entlassePersonal, erzeugeZufall, farbschlagFortschritt,
-  FEST_ARTEN, FEST_STUFE, FEST_STUFEN, festkosten, festtagDerWoche, moeglicheGaeste, pruefeEigenesFest, richteFestAus, freieBoxen, freieKinderstubenPlaetze, freieNester, freieZuchtbuchPlaetze, gebaeudeStufe, gibEiAb, hauptart,
+  FEST_ARTEN, FEST_STUFE, FEST_STUFEN, festRuf, festkosten, festtagDerWoche, moeglicheGaeste, pruefeEigenesFest, richteFestAus, freieBoxen, freieKinderstubenPlaetze, freieNester, freieZuchtbuchPlaetze, gebaeudeStufe, gibEiAb, hauptart,
   istZuchtreif, kalender, kapazitaet, kaufeDrache, kaufeGeraet, kinderstubenTiere, lebensphase, meldeFarbschlagAn,
   nennungen, pruefeAusbau, pruefeAusflug, pruefeBehalten, pruefeEintragung, pruefeFarbschlag,
   istEhrengastBei, pruefeKauf, pruefeName, pruefeRuhestand, pruefeSchwerpunktZiel, pruefeStart,
@@ -308,12 +308,12 @@ export function erzeugeSpieler(profil: Spielerprofil, seed: number): Spieler {
     return { stand: s, handlungen: h };
   }
 
-  /** Hoffest: die höchste Stufe, nach der die Reserve bleibt, mit so vielen Gästen wie erlaubt, jedes Jahr eine andere Ausschreibung. */
+  /** Hoffest: die höchste Stufe, die Ruf bringt und nach der die Reserve bleibt, mit so vielen Gästen wie erlaubt, jedes Jahr eine andere Ausschreibung. */
   function hoffest(s: Spielstand, tue: Tue): Spielstand {
     for (const stufe of [...FEST_STUFEN].reverse()) {
       const gaeste = moeglicheGaeste(s).slice(0, FEST_STUFE[stufe].gaesteHoechstens);
       const a = { stufe, art: FEST_ARTEN[kalender(s.woche).jahr % FEST_ARTEN.length]!, gaeste };
-      if (pruefeEigenesFest(s, a) !== null || s.gestuet.geld - festkosten(s, stufe, gaeste.length).gesamt < reserve(s)) continue;
+      if (festRuf(s, stufe) === 0 || pruefeEigenesFest(s, a) !== null || s.gestuet.geld - festkosten(s, stufe, gaeste.length).gesamt < reserve(s)) continue;
       tue('hoffest', { gold: -festkosten(s, stufe, gaeste.length).gesamt });
       return richteFestAus(s, a);
     }

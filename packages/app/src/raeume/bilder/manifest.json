@@ -6,8 +6,22 @@
     "hoehe": 1000,
     "vorladen": "bedarf"
   },
+  "ausfluege/bergsee-bad-winter": {
+    "datei": "ausfluege/bergsee-bad-winter.webp",
+    "art": "hintergrund",
+    "breite": 1500,
+    "hoehe": 1000,
+    "vorladen": "bedarf"
+  },
   "ausfluege/bergsee-einsiedelei": {
     "datei": "ausfluege/bergsee-einsiedelei.webp",
+    "art": "hintergrund",
+    "breite": 1500,
+    "hoehe": 1000,
+    "vorladen": "bedarf"
+  },
+  "ausfluege/bergsee-einsiedelei-winter": {
+    "datei": "ausfluege/bergsee-einsiedelei-winter.webp",
     "art": "hintergrund",
     "breite": 1500,
     "hoehe": 1000,
@@ -22,6 +36,13 @@
   },
   "ausfluege/bergsee-spiegel": {
     "datei": "ausfluege/bergsee-spiegel.webp",
+    "art": "hintergrund",
+    "breite": 1500,
+    "hoehe": 1000,
+    "vorladen": "bedarf"
+  },
+  "ausfluege/bergsee-spiegel-winter": {
+    "datei": "ausfluege/bergsee-spiegel-winter.webp",
     "art": "hintergrund",
     "breite": 1500,
     "hoehe": 1000,
@@ -574,8 +595,22 @@
     "quelle": "image-generator (Nano Banana): nebelinseln-heide",
     "vorladen": "bedarf"
   },
+  "ausfluege/nebelinseln-heide-winter": {
+    "datei": "ausfluege/nebelinseln-heide-winter.webp",
+    "art": "hintergrund",
+    "breite": 1500,
+    "hoehe": 1000,
+    "vorladen": "bedarf"
+  },
   "ausfluege/nebelinseln-landung": {
     "datei": "ausfluege/nebelinseln-landung.webp",
+    "art": "hintergrund",
+    "breite": 1500,
+    "hoehe": 1000,
+    "vorladen": "bedarf"
+  },
+  "ausfluege/nebelinseln-landung-winter": {
+    "datei": "ausfluege/nebelinseln-landung-winter.webp",
     "art": "hintergrund",
     "breite": 1500,
     "hoehe": 1000,
@@ -675,6 +710,13 @@
     "hoehe": 1000,
     "vorladen": "bedarf"
   },
+  "ausfluege/post-forsthaus-winter": {
+    "datei": "ausfluege/post-forsthaus-winter.webp",
+    "art": "hintergrund",
+    "breite": 1500,
+    "hoehe": 1000,
+    "vorladen": "bedarf"
+  },
   "ausfluege/post-hafen": {
     "datei": "ausfluege/post-hafen.webp",
     "art": "hintergrund",
@@ -689,6 +731,13 @@
     "hoehe": 1000,
     "vorladen": "bedarf"
   },
+  "ausfluege/post-hohlweg-winter": {
+    "datei": "ausfluege/post-hohlweg-winter.webp",
+    "art": "hintergrund",
+    "breite": 1500,
+    "hoehe": 1000,
+    "vorladen": "bedarf"
+  },
   "ausfluege/post-poststube": {
     "datei": "ausfluege/post-poststube.webp",
     "art": "hintergrund",
@@ -698,6 +747,13 @@
   },
   "ausfluege/post-sennhuette": {
     "datei": "ausfluege/post-sennhuette.webp",
+    "art": "hintergrund",
+    "breite": 1500,
+    "hoehe": 1000,
+    "vorladen": "bedarf"
+  },
+  "ausfluege/post-sennhuette-winter": {
+    "datei": "ausfluege/post-sennhuette-winter.webp",
     "art": "hintergrund",
     "breite": 1500,
     "hoehe": 1000,
@@ -738,8 +794,22 @@
     "hoehe": 1000,
     "vorladen": "bedarf"
   },
+  "ausfluege/ruinen-dohlen-winter": {
+    "datei": "ausfluege/ruinen-dohlen-winter.webp",
+    "art": "hintergrund",
+    "breite": 1500,
+    "hoehe": 1000,
+    "vorladen": "bedarf"
+  },
   "ausfluege/ruinen-gewitter": {
     "datei": "ausfluege/ruinen-gewitter.webp",
+    "art": "hintergrund",
+    "breite": 1500,
+    "hoehe": 1000,
+    "vorladen": "bedarf"
+  },
+  "ausfluege/ruinen-gewitter-winter": {
+    "datei": "ausfluege/ruinen-gewitter-winter.webp",
     "art": "hintergrund",
     "breite": 1500,
     "hoehe": 1000,
@@ -782,6 +852,13 @@
   },
   "ausfluege/ruinen-warme-steine": {
     "datei": "ausfluege/ruinen-warme-steine.webp",
+    "art": "hintergrund",
+    "breite": 1500,
+    "hoehe": 1000,
+    "vorladen": "bedarf"
+  },
+  "ausfluege/ruinen-warme-steine-winter": {
+    "datei": "ausfluege/ruinen-warme-steine-winter.webp",
     "art": "hintergrund",
     "breite": 1500,
     "hoehe": 1000,
@@ -932,6 +1009,13 @@
   },
   "ausfluege/wald-pilze": {
     "datei": "ausfluege/wald-pilze.webp",
+    "art": "hintergrund",
+    "breite": 1500,
+    "hoehe": 1000,
+    "vorladen": "bedarf"
+  },
+  "ausfluege/wald-pilze-winter": {
+    "datei": "ausfluege/wald-pilze-winter.webp",
     "art": "hintergrund",
     "breite": 1500,
     "hoehe": 1000,

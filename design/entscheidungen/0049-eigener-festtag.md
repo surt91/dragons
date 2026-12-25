@@ -19,11 +19,11 @@ Vom Auftraggeber (2026-12-24):
 
 Festgelegt beim Bau, **abzunehmen** (Zahlen in `daten/eigenes-fest.ts` und `daten/rivalen.ts`):
 
-5. **Drei Stufen, je Liga eine.** Die Stufe bestimmt Preisgeld, Bewirtung, Zahl der Gäste und die Klasse der Ausschreibung (Dorf, Regional, Königlich). Damit stehen Gegnerstärke und Ruf-Deckel fest, ohne eigene Regeln.
+5. **Drei Stufen, je Liga eine.** Die Stufe bestimmt Preisgeld, Bewirtung, Zahl der Gäste und die Klasse der Ausschreibung (Dorf, Regional, Königlich). Damit steht die Gegnerstärke fest, ohne eigene Regeln.
 6. **Termin:** zwei Wochen nach der Einladung; fällt das auf einen Festtag, eine Woche später. Je Spieljahr ein Fest. Bezahlt wird mit der Einladung, abgesagt wird nicht.
 7. **Fünf Ausschreibungen:** Schau, Flugrennen, Bodenrennen, Zielschießen, Kampf (als K.-o.-Turnier). Es gibt nur diesen einen Wettbewerb, ohne Meisterschaft und ohne Startgebühr. Er zählt nicht in Jahreswertung und Kampfliga.
 8. **Gäste treten sicher an** und bringen ihre Lieblingsart mit, wo die Klasse es zulässt. Die übrigen Plätze füllt das Land wie sonst.
-9. **Ruf nach dem Fest** höchstens bis zum Deckel der Liga. Sonst höbe Gold ein Gestüt an der Leiter der Ligen vorbei.
+9. **Ruf nach dem Fest** höchstens bis zum Deckel der Stufe (`rufBis`). Beim Großen Hoffest und beim Prunkfest ist das der Deckel der Liga, sonst höbe Gold ein Gestüt an der Leiter der Ligen vorbei. Das Kleine Hoffest wirkt weiter als die Dorfliga: Deren Deckel ist nach etwa zwei Jahren erreicht. Höhe des Rufs und dieser Deckel: vom Auftraggeber am 2026-12-25 entschieden.
 10. **Verhältnis:** Punkte je Rivale mit den Stufen „bekannt“, „geschätzt“ und „befreundet“, zu sehen im Dossier. Bisher bringt nur das Fest Punkte. Abgefragt wird es über `rivalenVerhaeltnis` und `verhaeltnisMindestens`; Zuchttausch und Besuche bauen darauf auf.
 11. **Nach dem Fest schreibt ein Gast** einen Dankesbrief; darunter stehen Ruf und Verhältnis.
 

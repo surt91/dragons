@@ -956,6 +956,7 @@ export const ALLTAGSSZENEN: readonly AusflugSzeneDef[] = [
   S({
     id: 'bruch-geruecht', ziel: 'wald', titel: 'Die Pilzsammlerin am Bruch',
     text: 'Am Rand des nebligen Erlenbruchs füllt eine ältere Frau ihren Weidenkorb mit Pfifferlingen. Weiter hinein ins Moor setzt sie keinen Fuß.',
+    textJe: [{ wenn: [{ art: 'jahreszeit', jahreszeit: 'winter' }], text: 'Am Rand des verschneiten Erlenbruchs sammelt eine ältere Frau Winterpilze in ihren Weidenkorb. Weiter hinein ins Moor setzt sie keinen Fuß.' }],
     passtZu: { wesen: ['vorsichtig', 'gelassen'] },
     wahl: [
       {

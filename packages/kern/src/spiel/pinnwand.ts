@@ -21,6 +21,7 @@ import {
 } from './daten/pinnwand.ts';
 import { LIGA_REIHENFOLGE, LIGEN, NENNUNGSLIMIT, type RivaleId, WETTBEWERBSMODUS } from './daten/wettbewerb.ts';
 import { besuchInfo } from './besuch.ts';
+import { szenarioInfo } from './szenario.ts';
 import { eigeneLiga, eigeneZeile, ligatabelle, naechsterSpieltag } from './kampfliga.ts';
 import { SPIELTAG_WOCHEN } from './kampfliga-plan.ts';
 import { turnierStatusImJahr } from './kampfturnier.ts';
@@ -51,6 +52,7 @@ export type PinnwandZiel =
   | { readonly art: 'ei'; readonly eiId: string }
   | { readonly art: 'brief'; readonly briefId: string }
   | { readonly art: 'besuch' }
+  | { readonly art: 'szenario' }
   | { readonly art: 'dossier'; readonly rivale: RivaleId }
   | { readonly art: 'chronik'; readonly jahr: number };
 
@@ -294,6 +296,18 @@ function schonungQuelle(stand: Spielstand): Roh[] {
     }));
 }
 
+/** Ziel und Restzeit, solange das Szenario läuft. */
+function szenarioQuelle(stand: Spielstand): Roh[] {
+  const s = szenarioInfo(stand);
+  if (!s || s.ausgang) return [];
+  return [{
+    art: 'szenario', schluessel: `szenario:${s.id}`, signatur: '', frist: s.fristWoche,
+    titel: text(PINNWAND_TEXTE.szenarioTitel, { name: s.name }),
+    zeilen: [s.ziel, text(PINNWAND_TEXTE.szenarioFrist, { wochen: wochen(s.restWochen) })],
+    ziel: { art: 'szenario' },
+  }];
+}
+
 function besuchQuelle(stand: Spielstand): Roh[] {
   const b = besuchInfo(stand);
   if (b?.status !== 'offen') return [];
@@ -430,6 +444,7 @@ const QUELLEN = {
   schlupf: schlupfQuelle,
   schonung: schonungQuelle,
   besuch: besuchQuelle,
+  szenario: szenarioQuelle,
   brief: briefQuelle,
   ausschnitt: ausschnittQuelle,
   chronik: chronikQuelle,

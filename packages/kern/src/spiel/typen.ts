@@ -18,6 +18,7 @@ import type { BrutModus } from './daten/aufzucht.ts';
 import type { WahlIndex } from './daten/ausfluege.ts';
 import type { HortstueckId } from './daten/hortstuecke.ts';
 import type { ErbkrankheitId } from '../daten/erbkrankheiten.ts';
+import type { SzenarioId } from './daten/szenarien.ts';
 import type { AllelId, Genom, Geschlecht, LocusId } from '../genetik/typen.ts';
 import type { Artanteile } from '../kreuzbarkeit.ts';
 import {
@@ -71,7 +72,7 @@ export type WissenschaftlerFach = 'talentspaeher' | 'tieraerztin' | 'farbkundler
 export type Schwierigkeit = 'ausgewogen' | 'sandbox';
 
 /** Wie das Gestüt zu seinen ersten Drachen kam (design/systeme/spielstart.md, „Startvarianten“). */
-export type Gruendungsweg = 'klassisch' | 'markt' | 'werkstatt';
+export type Gruendungsweg = 'klassisch' | 'markt' | 'werkstatt' | 'szenario';
 
 /**
  * Farben des Wappens (Werte in der App als `--wappen-<kennung>`). Die sieben ersten sind die Tinkturen der ersten
@@ -966,6 +967,17 @@ export interface ChronikEintrag {
   readonly ruf: number;
 }
 
+/** Wie ein Szenario ausging, `woche`: die Woche, an deren Ende es entschieden war; `drachenId`: der Drache, der das Ziel erfüllt hat (vielleicht nicht mehr im Stand). */
+export type SzenarioAusgang =
+  | { readonly art: 'geschafft'; readonly woche: number; readonly drachenId: string }
+  | { readonly art: 'verfehlt'; readonly woche: number };
+
+export interface SzenarioStand {
+  readonly id: SzenarioId;
+  /** Fehlt, solange das Szenario läuft. */
+  readonly ausgang?: SzenarioAusgang;
+}
+
 export interface Spielstand {
   readonly version: number;
   /** Zustand des Zufallsgenerators: jede zufällige Aktion verbraucht einen Strom (Seed + Zähler). */
@@ -1090,6 +1102,8 @@ export interface Spielstand {
    * Gründung (Gründungsurkunde): wie das Gestüt zu seinen ersten Drachen kam; ohne Wahl (`?seed=`) der klassische Start.
    */
   readonly gruendung: { readonly weg: Gruendungsweg };
+  /** Szenario dieses Gestüts (ADR 0056); fehlt = gewöhnliches Spiel ohne Ziel und Frist. */
+  readonly szenario?: SzenarioStand;
   /** Laufende Nummer für IDs. */
   readonly naechsteNummer: number;
 }
@@ -1340,12 +1354,12 @@ export interface AtelierStand {
 /** Warum „Weiter“ anhält (ADR 0013). */
 export type HaltArt =
   | 'festtag' | 'jahreszeit' | 'verpaarung' | 'gelege' | 'schlupf' | 'namenGeben' | 'kinderstube' | 'brief' | 'farbschlag'
-  | 'warnung' | 'abschied' | 'bindungsmoment' | 'rueckkehr' | 'rivalenBegegnung';
+  | 'warnung' | 'abschied' | 'bindungsmoment' | 'rueckkehr' | 'rivalenBegegnung' | 'szenario';
 
 /** Wohin die App führt, um den Halt zu behandeln. */
 export type HaltOrt =
   | 'anschlagbrett' | 'jahreszeitplan' | 'bruthaus' | 'kinderstube' | 'box' | 'post' | 'verbandshaus' | 'kontor' | 'stall'
-  | 'rivale';
+  | 'rivale' | 'szenario';
 
 export interface Halt {
   readonly art: HaltArt;

@@ -42,6 +42,7 @@ import { zuchtnotizbuch } from './wissen.ts';
 import { brutWoche } from './zucht.ts';
 import { beendeEigenesFest, meldeEigenesFest } from './eigenes-fest.ts';
 import { besuchImWochenwechsel } from './besuch.ts';
+import { szenarioImWochenwechsel } from './szenario.ts';
 import { rivalenPost } from './rivalen-post.ts';
 import { abschiedBeiHaltern, halterWoche } from './halter.ts';
 import { kinderstubeImWochenwechsel } from './kinderstube.ts';
@@ -470,6 +471,9 @@ export function beendeWoche(stand: Spielstand): { stand: Spielstand; bericht: Wo
 
   // Gestütschronik (ADR 0052): Zahlen des alten Jahres festhalten, bevor das Archiv Tiere entfernt.
   s = mitChronikEintrag(s);
+
+  // Szenario (ADR 0056): Ziel erreicht oder Frist vorbei? Vor dem Archiv, ohne Zufall.
+  s = szenarioImWochenwechsel(s);
 
   // 10. Archiv (Speicherplatz): Ranglisten älter als ein Spieljahr kürzen, Einladungen zu lange vergangenen Festtagen entfernen, lange Lebensbücher und unreferenzierte verabschiedete Tiere bereinigen.
   s = archiviereDrachen(raeumeEinladungenAuf(archiviereWettbewerb(s)));

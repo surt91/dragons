@@ -83,6 +83,7 @@
  *   Eierkiste liegt ein eigenes Gelege
  * - `besuch`: der Stand `rivalen`, weitergespielt, bis sich der erste Züchter zu Besuch ankündigt (ADR 0054)
  * - `besuchMoment`: ebenso mit den Dorfkindern, denen sich schon ein Drache gezeigt hat
+ * - `szenario`, `szenarioGeschafft`, `szenarioVerfehlt`: ein laufendes, ein geschafftes und ein verfehltes Szenario (ADR 0056)
  * - `kraemer`: der Stand `ausgebaut` mit gekaufter Ausrüstung und einer Portion von dem, was Krämer Kaspar sucht (ADR 0055)
  */
 import {
@@ -93,12 +94,12 @@ import {
   standardArtVon, stellePersonalEin, type AusflugszielId, type GeruechtId, type ProbenAusfuehrung, ausflugsProbe, beginneAusflug, besondereTage,
   kaufeGegenstand, waehleTraining, pruefeAusflug, schatzkarte, waehleImAusflug, brecheAuf, fertige, gebaeudeStufe, istUnterwegs, pruefeExpedition, werkbank, LEHRAUFTRAG, ausstellbareStuecke, BESONDERE_FUNDSTUECKE, erinnerungen, type FundstueckId, haengeAuf, legeInsLager, nimmFundstueckAuf, stelleAuf, widmeGedenktafel, TECHNIKEN, beginneLehrauftrag, lehrauftraege, pruefeLehrauftrag, veranstaltungFuer, trageInZuchtbuchEin, verpaareDrachen, vermittleDrache, werteStartAus, zuchtbuch, zuwendungsplan, mitBlessur, pruefeTechnik, uebeTechnik, ligaGegner, type Liga, type Veranstaltung, nennungen, belegtNennung, DISZIPLIN,
   auftraegeVon, type Deckanfrage, type Lieferauftrag,
-  absoluteWoche, meisterschaftsWoche, richteFestAus, VERHAELTNIS_STUFE, mitVerhaeltnis, besuchInfo, zeigeBesuch, gegenstandsAngebot, kraemerGesuch,
+  absoluteWoche, meisterschaftsWoche, richteFestAus, VERHAELTNIS_STUFE, mitVerhaeltnis, besuchInfo, zeigeBesuch, gegenstandsAngebot, kraemerGesuch, SZENARIEN, type SzenarioId,
 } from '@drachen/kern';
 
 const DEMO_NAMEN = [
   'start', 'schlupf', 'kinderstube', 'erwachsen', 'ausgebaut', 'zucht', 'jungtiere', 'lindwurm', 'zielschiessen', 'trainingsplatz', 'trophaeenzimmer',
-  'abenteuer', 'proben', 'horn', 'grauschwinge', 'expedition', 'wildfang', 'rivalen', 'kampf', 'turnier', 'himmelsdrache', 'kontor', 'auftraege', 'hoffest', 'zuchttausch', 'besuch', 'besuchMoment', 'kraemer',
+  'abenteuer', 'proben', 'horn', 'grauschwinge', 'expedition', 'wildfang', 'rivalen', 'kampf', 'turnier', 'himmelsdrache', 'kontor', 'auftraege', 'hoffest', 'zuchttausch', 'besuch', 'besuchMoment', 'kraemer', 'szenario', 'szenarioGeschafft', 'szenarioVerfehlt',
 ] as const;
 export type DemoName = (typeof DEMO_NAMEN)[number];
 
@@ -981,6 +982,14 @@ function besuchMomentDemo(): Demo {
   return { stand: wahl ? zeigeBesuch(stand, wahl.drachenId) : stand, bericht };
 }
 
+/** Ein Szenario nach so vielen Wochen; `vor` ändert den Start (etwa ein schon erreichtes Ziel). */
+function szenarioDemo(szenario: SzenarioId, vor: (s: Spielstand) => Spielstand, wochen: number): Demo {
+  let s = vor(bestaetigeZuwendung(neuesSpiel(SZENARIEN[szenario].weltsamen, { gestuetName: 'Aschenhorst', gruender: { weg: 'szenario', szenario } })));
+  let bericht: Demo['bericht'] = null;
+  for (let i = 0; i < wochen; i++) ({ stand: s, bericht } = woche(s));
+  return { stand: s, bericht };
+}
+
 function kontorDemo(): Demo {
   let { stand: s, bericht } = rivalenDemo();
   // Genau ein Rivale ohne Akte (vier bekannt inkl. Kaltfurt, einer unbekannt; nachgetragen).
@@ -1233,6 +1242,8 @@ export const DEMOS: Readonly<Record<DemoName, () => Demo>> = {
   trophaeenzimmer: trophaeenzimmerDemo, abenteuer: abenteuerDemo, proben: probenDemo, horn: hornDemo, grauschwinge: grauschwingeDemo,
   expedition: expeditionDemo, wildfang: wildfangDemo, rivalen: rivalenDemo, kampf: kampfDemo, turnier: turnierDemo,
   himmelsdrache, kontor: kontorDemo, auftraege: auftraegeDemo, hoffest: hoffestDemo, zuchttausch: zuchttauschDemo, besuch: () => besuchDemo(false), besuchMoment: besuchMomentDemo, kraemer: kraemerDemo,
+  szenario: () => szenarioDemo('maerchengeweih', (s) => s, 5), szenarioVerfehlt: () => szenarioDemo('schleife', (s) => s, 24),
+  szenarioGeschafft: () => szenarioDemo('vertrauen', (s) => ({ ...s, drachen: { ...s.drachen, D1: { ...s.drachen.D1!, bindung: 60 } } }), 3),
 };
 
 /**

@@ -285,6 +285,16 @@ export const FENSTER: Eintrag[] = [
   ['66r-besuch-pinnwand', '?demo=besuch#/kontor?fenster=pinnwand'],
   ['66s-besuch-moment', '?demo=besuchMoment#/kontor?fenster=besuch'],
   ['66t-besuch-moment-1280', '?demo=besuchMoment#/kontor?fenster=besuch', [1280, 720]],
+  // Szenario (ADR 0056): Auswahl, laufendes Ziel, Pinnwand, Schlussfenster, Halt
+  ['66u-szenario', '?demo=szenario#/kontor?fenster=szenario'],
+  ['66u-szenario-1280', '?demo=szenario#/kontor?fenster=szenario', [1280, 720]],
+  ['66u-szenario-pinnwand', '?demo=szenario#/kontor?fenster=pinnwand'],
+  ['66u-szenario-geschafft', '?demo=szenarioGeschafft#/kontor?fenster=szenario'],
+  ['66u-szenario-geschafft-1280', '?demo=szenarioGeschafft#/kontor?fenster=szenario', [1280, 720]],
+  ['66u-szenario-verfehlt', '?demo=szenarioVerfehlt#/kontor?fenster=szenario'],
+  ['66u-szenario-halt', '?demo=szenarioVerfehlt#/hof?fenster=halt', [1280, 720]],
+  ['66u-szenario-wahl', '?demo=start&seed=7#/hof?fenster=gruenden:szenario'],
+  ['66u-szenario-wahl-1280', '?demo=start&seed=7#/hof?fenster=gruenden:szenario', [1280, 720]],
   ['66j-rivalen-karte-unbekannt', '?demo=start#/kontor?fenster=rivale:glutgrund'],
   // Himmelsdrache (ADR 0029, Vorführstand `himmelsdrache`): Händlerin, Händlerhof, Deckkatalog, Standardtafel, Handbuch,
   // Stall, Box, Bruthaus, Kinderstube, Steckbrief, Anschlagbrett, Rivalin Kaltfurt, Flugrennen ohne Flügel

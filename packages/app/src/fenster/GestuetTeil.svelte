@@ -57,6 +57,7 @@
   <span>
     <strong>{e.titel}</strong>
     {#if e.offen}<span class="abzeichen moos"><Piktogramm name="haken" /> offen</span>{/if}
+    {#if e.stern !== null}<span class="abzeichen" data-gestuet-stern><Piktogramm name="stern" /> {e.stern}<span class="unsichtbar"> geschafft</span></span>{/if}
     <br />
     <span class="klein">
       {#if e.unlesbar}<Piktogramm name="warnung" /> Der Spielstand lässt sich nicht laden.

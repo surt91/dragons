@@ -74,6 +74,8 @@ export function haltZiel(stand: Spielstand, h: Halt): HaltZiel {
       return h.rivaleId
         ? { fenster: { art: 'rivalenVorstellung', rivaleId: h.rivaleId }, knopf: 'Begegnung ansehen' }
         : { raum: 'kontor', fenster: { art: 'aktenschrank' }, knopf: 'Aktenschrank' };
+    case 'szenario':
+      return { fenster: { art: 'szenario' }, knopf: 'Ausgang ansehen' };
     default:
       return h.ort satisfies never;
   }
@@ -174,6 +176,7 @@ export function haltKurz(stand: Spielstand, h: Halt): string {
     case 'bindungsmoment': return 'Bindungsmoment';
     case 'rueckkehr': return `${name(stand, h.drachenId)}: zurück`;
     case 'rivalenBegegnung': return h.rivaleId ? rivalenGestuet(h.rivaleId) : 'Begegnung';
+    case 'szenario': return 'Szenario entschieden';
     default: return h.art satisfies never;
   }
 }

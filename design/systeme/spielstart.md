@@ -88,9 +88,13 @@ Die Kosten werden aus den Daten **berechnet**, nicht von Hand je Allel gepflegt.
 
 Der Spieler kennt den vollständigen Genotyp seiner selbst erschaffenen Gründer, denn er hat ihn ja entworfen. Das Zuchtnotizbuch führt ihn mit der Quelle „Gründung“. Die Nachkommen sind wieder unbekannt: Ihr tatsächlicher Genotyp erschließt sich wie gewohnt über Beobachtung, Testverpaarungen und das Labor ([ADR 0001](../entscheidungen/0001-genetik-sichtbar-durch-geraete-und-wissenschaftler.md)). Die Prognose des Erbfolge-Abakus ist für die Gründer dadurch von Anfang an vollständig, sofern man ihn besitzt.
 
-### 4 – Später: Szenario und New Game+
+### 4 – Szenario
 
-Szenarien (vorgegebenes Gestüt mit Ziel in N Jahren) und New Game+ (die eigene Rasse wird Grundart der nächsten Partie) kommen nach 1.0 ([Ideen-Pool](../ideen-pool.md)).
+Gebaut ([ADR 0056](../entscheidungen/0056-szenario-modus.md)): ein vorgegebenes Gestüt mit einem Ziel und einer Frist, als vierter Startweg. Der Katalog steht in [`daten/szenarien.ts`](../../packages/kern/src/spiel/daten/szenarien.ts). Ziel und Restzeit hängen an der Pinnwand und stehen im Menü unter „Szenario“. Ist das Ziel erreicht oder die Frist vorbei, hält das Spiel an und zeigt den Ausgang; danach geht es ohne Frist weiter. Ein geschafftes Szenario trägt einen Stern in der Liste „Deine Gestüte“.
+
+### 5 – Später: New Game+
+
+Die eigene Rasse wird Grundart der nächsten Partie ([Ideen-Pool](../ideen-pool.md)).
 
 ## Ausgangslage des Gestüts
 
@@ -116,7 +120,7 @@ Gebaut ist: zu Beginn stehen Kontor, Stall, Bruthaus und Sonnenwiese, das Labor 
 Ein neues Spiel beginnt mit **„Gestüt gründen“**: beim ersten Start ohne Spielstand, aus dem Menü („Neues Spiel“; das neue Gestüt entsteht neben dem laufenden, [ADR 0050](../entscheidungen/0050-mehrere-gestuete.md)) und über `?gruenden=1` (Schritt und Voreinstellung: `?gruenden=werkstatt&voreinstellung=normal`, Weltsamen mit `?seed=`). `?seed=<n>` ohne weitere Angaben startet wie bisher sofort klassisch.
 
 1. **Urkunde:** Name des Gestüts (Zwingername), Name des Züchters (freiwillig), Kürzel der Kennzeichen, Wappen (Feld und Figur aus einem Raster von zwanzig Farben, eine von vierundzwanzig Figuren, vom Programm gezeichnet; Nachtrag 2026-11-17 in ADR 0031), Voreinstellung. Die Urkunde steht im Menü, hängt als Wandstück im Trophäenzimmer und ihr Wappen im Kopf amtlicher Briefe. Gesiegelt wird sie mit dem Siegel des Gestüts: gemalt je Figur, getönt in den Farben des Wappens.
-2. **Startweg:** klassisch (empfohlen), Gründungsmarkt oder Gründerwerkstatt.
+2. **Startweg:** klassisch (empfohlen), Gründungsmarkt, Gründerwerkstatt oder Szenario.
 3. **Gründungsmarkt:** acht Angebote aus dem Weltsamen, zwei oder drei wählen (Weibchen und Männchen), Preis in Gründungspunkten aus den Anlagen, nie über den Punkten der Voreinstellung; ein Wildfang-Paar kostet nichts. „Neu würfeln“ ersetzt alle nicht gewählten Angebote (Auftraggeber 2026-12-05).
 4. **Gründerwerkstatt:** ein Paar derselben Art; je Gen-Gruppe die Anlagen beider Kopien mit Punkten, Vorschau beider Drachen, Punktestand, „Überrasch mich“, Zurücksetzen.
 

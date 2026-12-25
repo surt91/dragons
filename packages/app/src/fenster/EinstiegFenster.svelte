@@ -4,7 +4,7 @@
   den Info-Zeichen und im Handbuch. Danach zeigt das Spiel den Plan des Frühlings.
 -->
 <script lang="ts">
-  import { type Gruendungsweg, stallDrachen, urkundeVon } from '@drachen/kern';
+  import { type Gruendungsweg, stallDrachen, szenarioInfo, urkundeVon } from '@drachen/kern';
   import Fenster from './Fenster.svelte';
   import SpielstandImportTeil from './SpielstandImportTeil.svelte';
   import Info from '../lib/komponenten/Info.svelte';
@@ -20,10 +20,11 @@
   let dateiFeld = $state<HTMLInputElement | null>(null);
   let importVorschau = $state.raw<{ paket: GelesenesPaket; dateiname: string } | null>(null);
   /** Nur der klassische Start hat das Lehrgen am Grundton (ADR 0012). */
-  const LEHRGEN = { klassisch: true, markt: false, werkstatt: false } as const satisfies Record<Gruendungsweg, boolean>;
+  const LEHRGEN = { klassisch: true, markt: false, werkstatt: false, szenario: false } as const satisfies Record<Gruendungsweg, boolean>;
   const gruender = $derived(stallDrachen(s).filter((d) => d.herkunft === 'start'));
   const namen = $derived(gruender.map((d) => d.rufname));
   const lehrgen = $derived(LEHRGEN[urkundeVon(s).weg]);
+  const szenario = $derived(szenarioInfo(s));
   const mitEi = $derived(Object.keys(s.eier).length > 0);
   const willkommen = $derived(s.post.find((b) => b.art === 'mitteilung'));
   const planOffen = $derived(offeneHalte(s).some((h) => h.art === 'jahreszeit'));
@@ -56,6 +57,7 @@
   {:else}
     <p>Du führst jetzt ein kleines Drachengestüt.</p>
     {#if namen.length >= 2}<p>Es beginnt mit {#each namen as n, i (i)}{#if i > 0}{i === namen.length - 1 ? ' und ' : ', '}{/if}<strong>{n}</strong>{/each}{mitEi ? ', ihrem ersten Ei' : ''} und Stallbursche Jost.</p>{/if}
+    {#if szenario}<p data-einstieg-szenario><strong>{szenario.ziel}</strong><Info von="szenario" /></p>{/if}
     {#if lehrgen}<p>Ihre Jungen werden bernsteinfarben, golden oder zitronengelb.<Info von="grundton" /></p>{/if}
     <ol class="schritte">
       <li><strong>Plan der Jahreszeit</strong><Info von="planDerJahreszeit" />: Verteile deine fünf Schwerpunkte<Info von="schwerpunkt" />.</li>

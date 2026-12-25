@@ -10,6 +10,7 @@ import AbschiedFenster from './AbschiedFenster.svelte';
 import AbenteuerbuchFenster from './AbenteuerbuchFenster.svelte';
 import AktenschrankFenster from './AktenschrankFenster.svelte';
 import BesuchFenster from './BesuchFenster.svelte';
+import SzenarioFenster from './SzenarioFenster.svelte';
 import HoffestFenster from './HoffestFenster.svelte';
 import ZuchttauschFenster from './ZuchttauschFenster.svelte';
 import TrainingFenster from './TrainingFenster.svelte';
@@ -187,6 +188,7 @@ const FENSTER: { readonly [A in FensterArt]: Eintrag<A> } = {
   hoffest: (_, schliessen) => zeige(HoffestFenster, { schliessen }),
   zuchttausch: (f, schliessen) => zeige(ZuchttauschFenster, { rivaleId: f.rivaleId, schliessen }),
   besuch: (_, schliessen) => zeige(BesuchFenster, { schliessen }),
+  szenario: (_, schliessen) => zeige(SzenarioFenster, { schliessen }),
   training: (_, schliessen) => zeige(TrainingFenster, { schliessen }),
   sonnenwiese: (_, schliessen) => zeige(SonnenwieseFenster, { schliessen }),
   menue: (_, schliessen) => zeige(MenueFenster, { schliessen }),

@@ -105,7 +105,7 @@ export {
 } from './unterwegs.ts';
 export {
   KEINE_AUFTRAEGE, auftraegeVon, deckrechteVon, aktiveLieferauftraege, angenommeneLieferauftraege, aktiveDeckanfragen,
-  trifftFarbfamilie, erfuelltWunsch, erfuelltAuftrag, wunschText, auftragWuenscheText, dreingabeText, auftragLohnText,
+  trifftFarbfamilie, erfuelltWunsch, erfuelltAuftrag, trifftAussehen, wunschText, auftragWuenscheText, dreingabeText, auftragLohnText,
   passendeDrachenFuerAuftrag, auftragInfo, deckanfrageInfo,
   pruefeAuftragAnnehmen, nehmeAuftragAn, lehneAuftragAb, gebeAuftragAuf, pruefeAuftragLiefern, liefereAuftrag,
   pruefeDeckanfrageAnnehmen, nehmeDeckanfrageAn, lehneDeckanfrageAb, verbraucheDeckrecht, auftraegeImWochenwechsel,
@@ -351,6 +351,11 @@ export { rivalenVerhaeltnis, verhaeltnisMindestens, mitVerhaeltnis, type Rivalen
 export {
   festkosten, festRuf, naechsterFesttermin, moeglicheGaeste, festGrund, festStufeGrund, pruefeEigenesFest, richteFestAus, angesetztesFest, type Festkosten,
 } from './eigenes-fest.ts';
+/** Szenario-Modus (ADR 0056). */
+export { szenarioInfo, szenarioKarte, szenarioKarten, szenarioZielText, zielErreicht, type SzenarioInfo, type SzenarioKarte } from './szenario.ts';
+export {
+  SZENARIEN, SZENARIO_IDS, SZENARIO_STUFEN, type SzenarioDef, type SzenarioId, type SzenarioStufe, type SzenarioZiel,
+} from './daten/szenarien.ts';
 /** Ankauf beim Krämer (ADR 0055). */
 export { kraemerGesuch, kraemerAnkauf, pruefeFundverkauf, verkaufeFunde, type KraemerGesuch, type KraemerAnkauf } from './kraemer.ts';
 export { KRAEMER_ANKAUF, type KraemerWare, type KraemerZiel } from './daten/kraemer.ts';

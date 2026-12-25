@@ -14,6 +14,7 @@ import {
   type NeuesSpielOptionen, type Spielstand, type WeiterErgebnis, type Zeitraumbericht, kalender, naechsteWoche, neuesSpiel as kernNeuesSpiel,
   serialisiere, weiter as kernWeiter,
 } from '@drachen/kern';
+import { aufschriftVon } from './aufschrift.ts';
 import {
   BESCHAEDIGT_SCHLUESSEL, type Speicher, dateiname, fehlerMelden, fehlerText, speichereSpielstand, spielstandAusDatei, zufallsSeed,
 } from './speicher.ts';
@@ -366,8 +367,7 @@ class Spiel {
       return false;
     }
     this.gesichert = jetzt;
-    const { gestuet, woche } = this.stand;
-    const ohneAufschrift = vermerkeAufschrift(this.speicher, this.platz, { gestuet: gestuet.name, woche, gespielt: jetzt.getTime() });
+    const ohneAufschrift = vermerkeAufschrift(this.speicher, this.platz, aufschriftVon(this.stand, jetzt.getTime()));
     if (ohneAufschrift) console.warn('Gestüt gespeichert, Liste nicht erneuert:', ohneAufschrift);
     return true;
   }

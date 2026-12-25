@@ -58,7 +58,7 @@ import {
   zuchtbuch, zuchtnotizbuch, haltInfo, neuesSpiel, type NeuesSpielOptionen, type WeiterErgebnis, type SpielArt, erzeugeGruender, rassestandard,
   AUSFLUG_SZENEN, type AusflugSzene, type GeruechtId, type WahlIndex, wahlAn, abenteuerbuch, abenteuerbuchSeite, alsLeistung, ausflugsProbe, ergebnisBeiP, gegenstandsAngebot, geheGeruechtNach, geruechtSpuren, kaufeGegenstand,
   type ProbenAusfuehrung, type ProbenErgebnis, type ProbenEinschaetzung, zieleBeiFuehrung, werkbank, pruefeFertigen, fertige, expeditionen, expeditionsPlanung, brecheAuf,
-  besuchInfo, zeigeBesuch, schonungsGrund, wertetAlsLiga, type Ligaausgang,
+  type AussehensWunsch, ausdruecken, trifftAussehen, besuchInfo, zeigeBesuch, schonungsGrund, wertetAlsLiga, type Ligaausgang,
 } from '../src/index.ts';
 
 export type Haltung = 'bindung' | 'zucht';
@@ -84,6 +84,12 @@ export interface Spielerprofil {
   readonly hoffest?: boolean;
   /** Zeigt jedem Besuch den ersten passenden Drachen (ADR 0054); sonst lässt er die Frist verstreichen. */
   readonly besuche?: boolean;
+  /**
+   * Züchtet gezielt auf ein Aussehen statt auf den Standard (Szenarien, ADR 0056): die Merkmale und das Gen, an dem jedes
+   * hängt. Der Spieler nutzt nur, was er sieht, was das Zuchtnotizbuch weiß, und den Stammbaum. Alle Merkmale sind
+   * verdeckt vererbt.
+   */
+  readonly zuchtziel?: { readonly art: SpielArt; readonly merkmale: readonly { readonly wunsch: AussehensWunsch; readonly locus: string; readonly allel: string }[] };
   /** Gründung statt des klassischen Starts (Probe des Spielstarts, `gruenderpaare.ts`): Optionen für `neuesSpiel` je Seed. */
   readonly gruendung?: (seed: number) => NeuesSpielOptionen;
 }
@@ -261,6 +267,7 @@ export function erzeugeSpieler(profil: Spielerprofil, seed: number): Spieler {
 
     // 2. Kinderstube, Ruhestand.
     s = kinderstube(s, tue);
+    if (profil.zuchtziel) s = aussortieren(s, tue);
     s = ruhestand(s, tue);
 
     // 3. Training: Halbstarke, Erwachsene und Alte trainieren ihre Disziplin, Pause, wenn sie erschöpft wirken.
@@ -344,7 +351,36 @@ export function erzeugeSpieler(profil: Spielerprofil, seed: number): Spieler {
 
   // -------------------------------------------------------------- Bewertung eigener Drachen (sichtbar)
 
+  /** Erwartete Kopien je Zielmerkmal: sichtbar 2, sonst nach Notizbuch, sonst nach den Eltern; Gründer im Zweifel eine halbe. */
+  function erwarteteKopien(s: Spielstand, id: string | null, notizbuch: Notizbuch, tiefe = 0): number[] {
+    const d = id === null ? undefined : s.drachen[id];
+    const merkmale = profil.zuchtziel!.merkmale;
+    // Fremde Deckrüden tragen ein seltenes Merkmal kaum.
+    if (!d) return merkmale.map(() => 0.02);
+    const aussehen = ausdruecken(d.genom, { musterSeed: d.musterSeed }).aussehen;
+    const bekannt = bekannteGenotypen(s, d.id, notizbuch);
+    const eltern = s.stammbaum[d.id];
+    const vonEltern = d.herkunft === 'zucht' && eltern && tiefe < 6
+      ? [erwarteteKopien(s, eltern.mutter, notizbuch, tiefe + 1), erwarteteKopien(s, eltern.vater, notizbuch, tiefe + 1)] as const : null;
+    return merkmale.map((m, i) => {
+      if (trifftAussehen(aussehen, m.wunsch)) return 2;
+      const g = bekannt[m.locus];
+      if (g && g.sicherheit === 1) return g.allele.filter((a) => a === m.allel).length;
+      if (!vonEltern) return 0.5;
+      const [a, b] = [vonEltern[0][i]! / 2, vonEltern[1][i]! / 2];
+      // Reinerbig wäre sichtbar: bleibt „eine Kopie“, gegeben höchstens eine.
+      return (a + b - 2 * a * b) / Math.max(0.05, 1 - a * b);
+    });
+  }
+
   function guete(s: Spielstand, d: Drache, notizbuch: Notizbuch): number {
+    if (profil.zuchtziel) {
+      if (hauptart(d.artanteile) !== profil.zuchtziel.art) return -100;
+      const kopien = erwarteteKopien(s, d.id, notizbuch);
+      // Beide Geschlechter braucht es: Das letzte seines Geschlechts zählt mehr.
+      const einzig = stallDrachen(s).filter((x) => x.id !== d.id && x.geschlecht === d.geschlecht && istZuchtreif(x, s.woche)).length === 0;
+      return 20 * kopien.reduce((x, k) => x + k, 0) + (einzig ? 40 : 0);
+    }
     const art = hauptart(d.artanteile) ?? zielart;
     return sichtbarerZuchtwert(aussehenVon(d, s.woche), art, bekannteIdealKopien(s, d.id, art, notizbuch));
   }
@@ -412,6 +448,23 @@ export function erzeugeSpieler(profil: Spielerprofil, seed: number): Spieler {
     return s;
   }
 
+  /** Gezielte Zucht: hält zwei Boxen für Nachwuchs frei und gibt dafür die schwächsten Erwachsenen ab, nie die letzten Zuchttiere. */
+  function aussortieren(s0: Spielstand, tue: Tue): Spielstand {
+    let s = s0;
+    const notiz = zuchtnotizbuch(s);
+    const reihe = stallDrachen(s).filter((d) => !d.kinderstube && lebensphase(d, s.woche) === 'adult' && pruefeVermittlung(s, d.id) === null)
+      .sort((a, b) => guete(s, a, notiz) - guete(s, b, notiz));
+    for (const d of reihe) {
+      if (freieBoxen(s) >= 2) break;
+      const uebrige = stallDrachen(s).filter((x) => x.id !== d.id && x.geschlecht === d.geschlecht && istZuchtreif(x, s.woche)).length;
+      if (uebrige < (d.geschlecht === 'weiblich' ? 2 : 1)) continue;
+      const r = vermittleDrache(s, d.id);
+      s = r.stand;
+      tue('vermittlung', { gold: r.erloes, drachenId: d.id, text: 'Platz für Nachwuchs' });
+    }
+    return s;
+  }
+
   function ruhestand(s0: Spielstand, tue: Tue): Spielstand {
     let s = s0;
     const stamm = stammstarter(s);
@@ -464,7 +517,7 @@ export function erzeugeSpieler(profil: Spielerprofil, seed: number): Spieler {
       const kandidaten: Kandidat[] = [];
       const bewerte = (id: string, aussehen: Aussehen, kopien: Record<string, number | null>, vArt: string, vZiel: number | null) => {
         const v = verpaarungsvorschau(s, w.id, id);
-        if (v.grund !== null || v.partner === null || v.inzucht >= 0.13) return;
+        if (v.grund !== null || v.partner === null || v.inzucht >= (profil.zuchtziel ? 0.4 : 0.13)) return;
         // Nur dieselbe Art: Mischlinge haben keinen Standard.
         if (vArt !== artBezeichnung(w.artanteile)) return;
         const pTreffer = trefferJeMerkmal(aussehen, art);
@@ -482,6 +535,12 @@ export function erzeugeSpieler(profil: Spielerprofil, seed: number): Spieler {
         let wert = gewichte > 0 ? (100 * summe) / gewichte : 0;
         // Farbschlag als Ziel: Träger × Träger (oder Merkmalsträger) bringt Tiere für den Farbschlag.
         if (ziel && ziel.art === art && (wZiel ?? 0) > 0 && (vZiel ?? 0) > 0) wert += zucht ? 3 : 4;
+        if (profil.zuchtziel) {
+          const w2 = erwarteteKopien(s, w.id, notizbuch);
+          const v2 = erwarteteKopien(s, id, notizbuch);
+          // Fortschritt für alle Merkmale zugleich; der kleine Sockel hält Paarungen vergleichbar, denen noch eines fehlt.
+          wert = 1000 * w2.reduce((x, k, i) => x * (0.1 + (k / 2) * (v2[i]! / 2)), 1) + 5 * [...w2, ...v2].reduce((x, k) => x + k, 0);
+        }
         wert -= 30 * v.inzucht;
         kandidaten.push({ id, wert, gebuehr: v.gebuehr, partner: v.partner });
       };
@@ -511,6 +570,19 @@ export function erzeugeSpieler(profil: Spielerprofil, seed: number): Spieler {
     const art = hauptart(e.artanteile) ?? zielart;
     const gewichte = idealstandardVon(art)?.gewichte ?? {};
     let wert = 0;
+    if (profil.zuchtziel) {
+      // Weiß sieht man der Schale an, was die Geräte zeigen, dem Ei; sonst zählt, was die Eltern erwarten lassen.
+      const hell = eiAussehen(e).schale;
+      const notizbuch = zuchtnotizbuch(s);
+      const eltern = [erwarteteKopien(s, e.mutter, notizbuch), erwarteteKopien(s, e.vater, notizbuch)];
+      profil.zuchtziel.merkmale.forEach((m, i) => {
+        const gen = info.gene.find((x) => x.locus === m.locus);
+        if (m.locus === 'ALB' && hell.s < 0.1 && hell.l > 0.9) wert += 200;
+        else if (gen) wert += 50 * gen.allele.filter((x) => x === m.allel).length ** 2;
+        else wert += 25 * (eltern[0]![i]! + eltern[1]![i]!);
+      });
+      return wert + 10 * (info.schierlampe?.schlupfchance ?? 0) + 0.01 * zufall.zahl();
+    }
     for (const z of info.zuchtziele) {
       if (z.kopien === null) continue;
       const g = gewichte[z.merkmal] ?? 1;
@@ -538,7 +610,7 @@ export function erzeugeSpieler(profil: Spielerprofil, seed: number): Spieler {
       const unterwegs = Object.values(s.eier).filter((x) => x.zustand === 'nest').length
         + stallDrachen(s).filter((d) => lebensphase(d, s.woche) === 'schluepfling').length;
       // Platz zu Hause: die Kinderstube, beim bindungsorientierten auch freie Boxen (eine bleibt frei).
-      const plaetze = freieKinderstubenPlaetze(s) + (zucht ? 0 : Math.max(0, freieBoxen(s) - 1));
+      const plaetze = freieKinderstubenPlaetze(s) + (profil.zuchtziel ? freieBoxen(s) : zucht ? 0 : Math.max(0, freieBoxen(s) - 1));
       if (freieNester(s) > 0 && plaetze - unterwegs > 0) {
         s = bruteAus(s, e.id);
         tue('brut', { text: e.id });
@@ -557,6 +629,7 @@ export function erzeugeSpieler(profil: Spielerprofil, seed: number): Spieler {
     if (neu.length === 0) return s;
     const notiz = zuchtnotizbuch(s);
     const wertVon = (d: Drache): number => {
+      if (profil.zuchtziel) return 45 + guete(s, d, notiz) / 3 + (d.geschlecht === 'maennlich' ? 2 : -20);
       const art = hauptart(d.artanteile) ?? zielart;
       const aussehen = aussehenVon(d, s.woche);
       let w = sichtbarerZuchtwert(aussehen, art, bekannteIdealKopien(s, d.id, art, notiz));
@@ -1178,7 +1251,7 @@ function umsiedeln(s: Spielstand, art: SpielArt, seed: number): Spielstand {
 /** Spielt einen Lauf mit dem simulierten Spieler: am Halt handeln, „Weiter“, bis die Jahre um sind. */
 export function spiele(seed: number, profil: Spielerprofil, optionen: LaufOptionen): Spielstand {
   let s = neuesSpiel(seed, { ...(optionen.gestuetName ? { gestuetName: optionen.gestuetName } : {}), ...(profil.gruendung?.(seed) ?? {}) });
-  if (profil.zielart && profil.zielart !== 'funkendrache') s = umsiedeln(s, profil.zielart, seed);
+  if (profil.zielart && profil.zielart !== 'funkendrache' && !s.szenario) s = umsiedeln(s, profil.zielart, seed);
   const spieler = erzeugeSpieler(profil, seed);
   let halte: readonly Halt[] = haltInfo(s).halte;
   while (s.woche < optionen.jahre * 24) {

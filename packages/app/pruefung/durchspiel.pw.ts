@@ -2079,6 +2079,38 @@ test('Mehrere Gestüte: alten Einzelstand übernehmen, zweites gründen, wechsel
   await page.locator('[data-sicherungen]').getByText('Zweitgestüt').waitFor();
 });
 
+test('Szenario neben einem laufenden Gestüt gründen: eigener Platz, bleibt nach dem Neuladen', async ({ page }) => {
+  const s = await neuerSpieler(page);
+  await s.gehe(`/?seed=${SEED}#/hof`);
+  await s.warteAufFenster((t) => !!t?.startsWith('Willkommen'), 5000);
+  await s.schliesseAlles();
+  await s.taste('m');
+  await page.getByRole('tab', { name: 'Spielstand' }).click();
+  await page.locator('[data-gestuete-oeffnen]').click();
+  await page.locator('[data-gestuet-neu] button').click();
+  await page.locator('[data-feld="name"]').fill('Schneegestüt');
+  await page.locator('[data-gruenden-weiter] button').click();
+  await page.locator('[data-weg="szenario"]').check();
+  await page.locator('[data-gruenden-weiter] button').click();
+  await page.locator('[data-szenario-wahl="schneekleid"]').check();
+  await page.locator('[data-siegeln] button').click();
+  await page.getByText('Willkommen im Gestüt Schneegestüt').first().waitFor();
+  await page.locator('[data-einstieg-szenario]').waitFor();
+  await s.schliesseAlles();
+  await page.reload();
+  await page.locator('.raumbuehne').waitFor();
+  await s.taste('m');
+  await page.getByRole('tab', { name: 'Spielstand' }).click();
+  await page.locator('[data-gestuete-oeffnen]').click();
+  await page.locator('[data-gestuete="2"]').waitFor();
+  await s.schliesseAlles();
+  await s.taste('m');
+  await page.getByRole('button', { name: /^Szenario/ }).click();
+  await page.locator('[data-szenario="offen"]').waitFor();
+  await page.getByRole('dialog').getByText('Das Schneekleid').first().waitFor();
+  await s.foto('szenario-zweites-gestuet');
+});
+
 test('Mehrere Gestüte: Import als weiteres, zwei Tabs, geleerter Browserspeicher, unlesbarer Stand, Notfallanzeige', async ({ page, konsole }) => {
   const s = await neuerSpieler(page);
   const buehne = page.locator('.raumbuehne');

@@ -5,7 +5,7 @@
  * Gästen (`beendeEigenesFest`, im Wochenablauf).
  */
 import {
-  type Ausschreibung, FEST_ART, FEST_BRIEF, FEST_GRUENDE, FEST_STUFE, FEST_STUFEN, FEST_VORLAUF, type FestStufe,
+  type Ausschreibung, FEST_ART, FEST_BRIEF, FEST_GRUENDE, FEST_OHNE_RUF, FEST_STUFE, FEST_STUFEN, FEST_VORLAUF, type FestStufe,
 } from './daten/eigenes-fest.ts';
 import { JOST_BRIEF } from './daten/post.ts';
 import type { RivaleId } from './daten/wettbewerb.ts';
@@ -17,7 +17,6 @@ import { schreibeFestdank } from './rivalen-post.ts';
 import { mitVerhaeltnis, rivalenVerhaeltnis } from './rivalen-verhaeltnis.ts';
 import { preisNachGrad, stellwerte } from './stellwerte.ts';
 import { Spielfehler, type Spielstand } from './typen.ts';
-import { ligaRuf, rufDeckelFolge } from './wettbewerb-ruf.ts';
 
 /** Was ein Fest kostet. Das Preisgeld kann das eigene Gestüt gewinnen, Bewirtung und Gäste sind weg. */
 export interface Festkosten {
@@ -36,9 +35,10 @@ export function festkosten(stand: Pick<Spielstand, 'schwierigkeit'>, stufe: Fest
   return { preisgeld, bewirtung, gaeste: unterbringung, gesamt: preisgeld + bewirtung + unterbringung };
 }
 
-/** Ruf, den ein Fest beim jetzigen Ruf bringt: höchstens bis zum Deckel seiner Liga. */
+/** Ruf, den ein Fest beim jetzigen Ruf bringt: höchstens bis zum Deckel seiner Stufe (`rufBis`). */
 export function festRuf(stand: Spielstand, stufe: FestStufe): number {
-  return ligaRuf(stand.gestuet.ruf, FEST_STUFE[stufe].liga, FEST_STUFE[stufe].ruf).ruf;
+  const { ruf, rufBis } = FEST_STUFE[stufe];
+  return Math.max(0, Math.min(ruf, rufBis - stand.gestuet.ruf));
 }
 
 /** Woche, in der ein Fest stattfände, zu dem jetzt eingeladen wird: nach `FEST_VORLAUF`, nie auf einem Festtag. */
@@ -114,7 +114,7 @@ export function meldeEigenesFest(stand: Spielstand): Spielstand {
 }
 
 /**
- * Nach dem Fest (`woche` ist die eben beendete Woche): Ruf bis zum Deckel der Liga, ein besseres Verhältnis zu allen
+ * Nach dem Fest (`woche` ist die eben beendete Woche): Ruf bis zum Deckel der Stufe, ein besseres Verhältnis zu allen
  * Gästen und der Dankesbrief eines Gasts (eigener Zufallsstrom).
  */
 export function beendeEigenesFest(stand: Spielstand, woche: number): Spielstand {
@@ -125,7 +125,7 @@ export function beendeEigenesFest(stand: Spielstand, woche: number): Spielstand 
   let s: Spielstand = { ...stand, gestuet: { ...stand.gestuet, ruf: stand.gestuet.ruf + ruf } };
   for (const id of e.gaeste) s = mitVerhaeltnis(s, id, def.verhaeltnis);
   const folgen = [
-    ...(ruf > 0 ? [`Ruf +${ruf}`] : [rufDeckelFolge(def.liga)]),
+    ...(ruf > 0 ? [`Ruf +${ruf}`] : [FEST_OHNE_RUF]),
     ...e.gaeste.flatMap((id) => {
       const v = rivalenVerhaeltnis(s, id);
       return v ? [`${gastName(id)}: Verhältnis +${def.verhaeltnis}, ${v.name}`] : [];

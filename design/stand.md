@@ -2,7 +2,7 @@
 
 Zuerst lesen, wenn eine Sitzung neu einsteigt. Kurz halten nach den Regeln für Arbeitsdokumente in [AGENTS.md](../AGENTS.md#aufbau).
 
-Stand: 2026-12-24. Kern-1.0, Phase 6, die Notizen 10, Block J, die Taskliste Abnahme 1.0 (Blöcke F–K), die Leibhaut und die Einheitlichen Drachen (E1–E7, F1–F8) sind auf `main`. Seit E1 (ADR 0038) laden Spielstände von vor dem 2026-12-04 nicht mehr; bis 1.0 können Formänderungen Stände erneut ungültig machen.
+Stand: 2026-12-25. Kern-1.0, Phase 6, die Notizen 10, Block J, die Taskliste Abnahme 1.0 (Blöcke F–K), die Leibhaut und die Einheitlichen Drachen (E1–E7, F1–F8) sind auf `main`. Seit E1 (ADR 0038) laden Spielstände von vor dem 2026-12-04 nicht mehr; bis 1.0 können Formänderungen Stände erneut ungültig machen.
 
 ## Gerade in Arbeit
 
@@ -10,15 +10,13 @@ Stand: 2026-12-24. Kern-1.0, Phase 6, die Notizen 10, Block J, die Taskliste Abn
 
 ## Hier weitermachen
 
-1. **Abnahme vor 1.0:** Punkte „zur Abnahme“ in den [Beobachtungen](beobachtungen/README.md) (P7) und [Abnahme im Devserver](abnahme-1-0-devserver.md).
+1. **Abnahme vor 1.0:** Antworten des Auftraggebers zur [Abnahme im Devserver](abnahme-1-0-devserver.md) (Kennungen A1–F4) aufnehmen und umsetzen.
 2. **Offene Bilder:** [Liste mit Prompts](grafik/bilder-offen.md) abarbeiten, sobald Nano Banana wieder Kontingent hat (oder der Auftraggeber erzeugt sie von Hand).
 3. **Abschluss:** Alle Funktionen vor 1.0 sind umgesetzt, Chromium- und Firefox-Lauf grün (2026-12-24). Offen: Befunde der Abnahme umsetzen, mit 1.0 `version-7.json` einfrieren ([Technik und Pflege](beobachtungen/technik-und-pflege.md)).
 
 ## Liegt beim Auftraggeber
 
-- **Abnahme vor 1.0:** [Abnahme im Devserver](abnahme-1-0-devserver.md) (Teile 1–3 abgenommen am 2026-12-11, offen dort nur der Raumumbau im Atelier, seit 2026-12-11 mit freierem Verfahren); lokale Bildliste `packages/app/screenshots/zur-abnahme-2026-12-11.md` (K und H abgenommen am 2026-12-11; offen nur Teil G ohne Bild). Bildliste `zur-abnahme-2026-12-14.md` und Bildbogen Q1–Q9 `zur-abnahme-2026-12-15-proben.md` vollständig abgenommen (Brandung Q9 am 2026-12-16).
-- **Neu zur Abnahme (2026-12-24):** Schwellen, Name und Brieftext der Ehrengäste ([ADR 0047](entscheidungen/0047-ehrengast-der-koeniglichen-liga.md)), Einzelheiten der eigenen Zuchtziele ([ADR 0048](entscheidungen/0048-eigene-zuchtziele.md)).
-- **Spieltest:** Punkte 7–12 des Spieltests vom 2026-11-13; Gründungspunkte Normal (25) im Spieltest; Texte der 24 behobenen Abenteuer-Lücken (C5/C7) prüfen ([Spielgefühl und Balancing](beobachtungen/spielgefuehl-und-balancing.md)).
+- **Abnahme vor 1.0 und Spieltest:** alles Offene als Liste mit Links und Fragen in [Abnahme im Devserver](abnahme-1-0-devserver.md) (Teile A–F; A sind die Neuerungen vom 2026-12-24). Die lokalen Bildlisten unter `packages/app/screenshots/` sind abgenommen.
 - Titel „Drachengestüt“, Veröffentlichung vorerst nicht (entschieden 2026-12-24, [Roadmap](roadmap.md)).
 
 Offene Balancefragen (Spieltest-Feinabstimmung, Spätspiel-Gold): [Balancing](balancing.md), [Spielgefühl und Balancing](beobachtungen/spielgefuehl-und-balancing.md), [Wettbewerbe](beobachtungen/wettbewerbe.md).

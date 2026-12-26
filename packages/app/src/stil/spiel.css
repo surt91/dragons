@@ -1163,6 +1163,26 @@ body.spiel-aktiv {
   padding-left: calc(50% + var(--steg));
   border-top: 0;
 }
+/* Fuß über beide Seiten: je Seite eine Gruppe von Knöpfen, die rechte am Außenrand (SteckbriefFuss.svelte) */
+.fenster.buch .fenster-fuss:has(> .fussseiten) {
+  padding-left: 0;
+}
+.fussseiten {
+  flex: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  column-gap: calc(2 * var(--steg));
+  align-items: end;
+}
+.fussseiten > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--a2);
+  align-items: center;
+}
+.fussseiten > div:last-child {
+  justify-content: flex-end;
+}
 
 /* Minispiel im Fenster (MinispielFenster.svelte): Der Inhalt ist mindestens so hoch wie der Körper, damit das laufende
    Spiel die ganze Höhe füllen kann (Minispielrahmen.svelte, Spielbuehne.svelte) */

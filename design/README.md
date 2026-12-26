@@ -41,7 +41,8 @@ Einstiegspunkt für alle Konzept- und Designdokumente.
 | | [balancing.md](balancing.md) | Befunde aus Spieldurchläufen | laufend |
 | | [titelideen.md](titelideen.md) | Titelvorschläge mit Kollisionsprüfung | entschieden: „Drachengestüt“ |
 | Entscheidungen | [entscheidungen/](entscheidungen/README.md) | Verbindliche Designentscheidungen (ADRs) | laufend |
-| Reviews | [Game-Design-Review 2026-12-26](reviews/2026-12-26-game-design-review.md) | Entscheidungen, Anreize, Spannungsbogen und Spätspiel: neun Probleme mit Gegenmaßnahmen und Empfehlung | G4 und G8 umgesetzt (zur Abnahme), übrige Empfehlungen abzunehmen |
+| Reviews | [UI/UX-Review 2026-12-26](reviews/2026-12-26-ui-ux-review.md) | Erreichbarkeit, Menüs und Wege (U1–U13), Minispiele (M1–M4) und Ästhetik (A1–A8) mit Vorschlägen | Vorschläge abzunehmen |
+| | [Game-Design-Review 2026-12-26](reviews/2026-12-26-game-design-review.md) | Entscheidungen, Anreize, Spannungsbogen und Spätspiel: neun Probleme mit Gegenmaßnahmen und Empfehlung | G4 und G8 umgesetzt (zur Abnahme), übrige Empfehlungen abzunehmen |
 | | [Abenteuer und Bilder 2026-12-24](reviews/2026-12-24-abenteuer-und-bilder.md) | Abenteuerlogik und Bildqualität, Befunde nach Schwere | offen |
 | | [Spiel-Review 2026-12-23](reviews/2026-12-23-spiel-review.md) | Fehler, Balance, Lücken und Vorschläge vor 1.0 | Befunde F1–F11 behoben, Vorschläge im Ideen-Pool |
 | | [Konzept-Review 2026-11-06](reviews/2026-11-06-konzept-review.md) | Externes Review mit Bewertung und Einarbeitung | eingearbeitet |

@@ -12,12 +12,17 @@
  * `assetsInlineLimit`: Raumbilder (`src/raeume/bilder/`) bettet Vite nicht als Daten-URL in den Hauptchunk ein, auch
  * kleine nicht. Sie laden über das Vorladen nach Bedarf; eingebettet lagen sie alle beim Start im Hauptchunk
  * (Leistungsmessung K8, 2026-12-07: 138 Bilder, 316 kB Base64).
+ *
+ * `VITE_SPIELVERSION`: die Versionsnummer aus package.json, ihrer einzigen Stelle (ADR 0057); das Menü zeigt sie.
  */
+import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { svelte } from '@sveltejs/vite-plugin-svelte';
 import { type Plugin, defineConfig } from 'vite';
 
 const pfad = (p: string): string => fileURLToPath(new URL(p, import.meta.url));
+
+const { version } = JSON.parse(readFileSync(pfad('package.json'), 'utf8')) as { version: string };
 
 function dateigroessen(): Plugin {
   return {
@@ -42,6 +47,7 @@ function dateigroessen(): Plugin {
 export default defineConfig({
   root: pfad('.'),
   base: './',
+  define: { 'import.meta.env.VITE_SPIELVERSION': JSON.stringify(version) },
   plugins: [svelte(), dateigroessen()],
   build: {
     outDir: pfad('dist'),

@@ -1,7 +1,7 @@
 <!--
   Menü (Zahnrad in der Leiste, Taste M): alle Funktionen mit ihrem Ort, Einstellungen (Assistenzmodus, Ton, große
   Schrift, Bewegung reduzieren), Spielstand speichern, laden, exportieren, vorbereitete Spielstände für den Spieltest,
-  eigene Gestüte, Tastaturhilfe.
+  eigene Gestüte, Tastaturhilfe; unten die Version des Spiels (ADR 0057).
 -->
 <script lang="ts">
   import { SCHWIERIGKEIT_NAME, setzeAssistenzmodus, setzeOhneAbschied, urkundeVon } from '@drachen/kern';
@@ -26,6 +26,7 @@
   import type { GelesenesPaket } from '../lib/spielstand-paket.ts';
 
   let { schliessen }: { schliessen: () => void } = $props();
+  const version: string = import.meta.env.VITE_SPIELVERSION;
   const s = $derived(spiel.stand);
   let reiter = $state<'funktionen' | 'einstellungen' | 'spielstand' | 'tastatur'>('funktionen');
   const urkunde = $derived(urkundeVon(s));
@@ -232,7 +233,7 @@
     </dl>
     {#if import.meta.env.DEV}<p class="klein leise">Entwicklung: <a href="#/minispiele">Minispiele ausprobieren</a> · Editor der Bühne mit <code>?editor</code> hinter der Raumadresse.</p>{/if}
   {/if}
-  {#snippet fuss()}<button class="knopf" type="button" onclick={schliessen}>Weiterspielen</button>{/snippet}
+  {#snippet fuss()}<span class="klein leise" data-version={version}>Version {version}</span><button class="knopf" type="button" onclick={schliessen}>Weiterspielen</button>{/snippet}
 </Fenster>
 
 <style>

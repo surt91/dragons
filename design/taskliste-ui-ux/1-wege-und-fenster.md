@@ -10,7 +10,7 @@ Pfade ab `packages/app/src/`.
   - Aus der Abnahme von U1: Auch ein Raumwechsel (Tasten 1–7, Leiste) darf Gründung, Einstieg und Tagesbericht nicht überspringen, und ein per Taste geöffnetes Fenster darf Eingaben im Fenster darunter nicht verwerfen.
 - [x] **U11 · Browser-Zurück schließt das oberste Fenster** (nach U1, U8). `lib/navigation.svelte.ts` kennt bisher nur den Raum. Mit Rückfrage aus U8. Im laufenden Minispiel (`wegklickbar` in `lib/fenster.ts`) ohne Wirkung.
   - *Fertig, wenn* ein Test Fensterstapel, Raumwechsel und Neuladen abdeckt und kein Zurück aus dem Spiel führt, solange ein Fenster offen ist.
-- [ ] **U3 · Handlungen in den Fuß des Steckbriefs.** Zuwendung, Futterplan, Vergleichen und „Abgeben …“ fest im Fuß von `SteckbriefFenster`. Hinter „Abgeben …“ stehen Ruhestand, Vermitteln und Verkaufen mit ihren bisherigen Rückfragen und Sperrgründen.
+- [x] **U3 · Handlungen in den Fuß des Steckbriefs.** Zuwendung, Futterplan, Vergleichen und „Abgeben …“ fest im Fuß von `SteckbriefFenster`. Hinter „Abgeben …“ stehen Ruhestand, Vermitteln und Verkaufen mit ihren bisherigen Rückfragen und Sperrgründen.
   - Den Punkt „Vermitteln“ in den [Beobachtungen](../beobachtungen/oberflaeche-und-texte.md) schließen.
 - [ ] **U4 · Menü ordnen** (`MenueFenster`).
   - Einträge wechseln weiterhin den Raum.

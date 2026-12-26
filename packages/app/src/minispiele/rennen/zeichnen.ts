@@ -9,7 +9,6 @@ import { RENNLAUF, RENN_WELT_HOEHE, type Rennklasse, SCHRITTMACHER, rennlauf } f
 import type { FlugAnimation } from './flug.ts';
 import { type FelsBild, bodenLandschaft, gelaende } from './felspfad.ts';
 import { type EbenenSatz, type Linien, type Luftstrich, type SatzJeKlasse, ebenenBilder, kachelEbenen, satzBilder, zeichneStreckenStuecke } from './ebenen.ts';
-import { RENN_KULISSE } from './kulisse.ts';
 import { kulissenBild, ladeKulisse } from '../kulissenbild.ts';
 import type { BildId } from '../../raeume/typen.ts';
 
@@ -207,11 +206,6 @@ function thermiken(ctx: CanvasRenderingContext2D, b: RennBild, kameraX: number):
         ctx.stroke();
       }
     }
-    ctx.fillStyle = '#7d2c10';
-    ctx.font = '700 14px "Atkinson Hyperlegible Next Variable", sans-serif';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'bottom';
-    ctx.fillText(RENN_KULISSE.flug.thermik, (x0 + x1) / 2, oben - 4);
   }
 }
 
@@ -298,8 +292,7 @@ const ZEICHNER: { readonly [K in Rennklasse]: Zeichner<SatzJeKlasse[K]> } = {
       bodenLandschaft(ctx, fels(b), satz, kameraX * S, linien(b, kameraX));
     },
     strecke: (ctx, b, satz, kameraX) => {
-      const k = RENN_KULISSE.boden;
-      gelaende(ctx, fels(b), b.strecke, b.zustand, kameraX, satz.gelaende, { ...k.hindernis, sonnenstein: k.thermik });
+      gelaende(ctx, fels(b), b.strecke, b.zustand, kameraX, satz.gelaende);
     },
   },
 };
@@ -338,21 +331,13 @@ function tore(ctx: CanvasRenderingContext2D, b: RennBild, kameraX: number): void
     wimpel(ctx, b, x, oben, -1, naechstes, i, torZustand);
     wimpel(ctx, b, x, unten, 1, naechstes, i, torZustand);
 
-    // Nummer bzw. Ergebnis als Zeichen
-    const beschriftungY = oben - 86;
-    ctx.font = '700 15px "Atkinson Hyperlegible Next Variable", sans-serif';
+    // Kein Schild am Tor (Auftraggeber 2026-12-26). Nur das Ergebnis bleibt als Zeichen: Die Wimpel unterscheidet allein die Farbe
+    if (!ergebnis) return;
+    ctx.font = '700 18px "Atkinson Hyperlegible Next Variable", sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'bottom';
-    if (ergebnis === 'durch') {
-      ctx.fillStyle = '#2f4419';
-      ctx.fillText(`✓ ${i + 1}`, x, beschriftungY);
-    } else if (ergebnis === 'verpasst') {
-      ctx.fillStyle = '#a1261b';
-      ctx.fillText(`✗ ${i + 1}`, x, beschriftungY);
-    } else {
-      ctx.fillStyle = naechstes ? '#7d2c10' : '#5b4936';
-      ctx.fillText(`${RENN_KULISSE.flug.hindernis.tor} ${i + 1}`, x, beschriftungY);
-    }
+    ctx.fillStyle = ergebnis === 'durch' ? '#2f4419' : '#a1261b';
+    ctx.fillText(ergebnis === 'durch' ? '✓' : '✗', x, oben - 86);
   });
 }
 
@@ -521,11 +506,6 @@ export function zeichneRennen(ctx: CanvasRenderingContext2D, massstab: number, b
     const ry = rennlauf.linienHoehe(b.strecke, z.rivaleX) * S;
     if (rx > -150 && rx < BREITE + 150) {
       drache(ctx, b.rivale, rx, ry, 0, 0.9, b.bewegung ? Math.sin(b.zeit * 9) : 0, b.flug?.rivale, b.bewegung, b.zeit);
-      ctx.fillStyle = '#4a321c';
-      ctx.font = '600 13px "Atkinson Hyperlegible Next Variable", sans-serif';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'bottom';
-      ctx.fillText('Schrittmacher', rx, ry - 52);
     }
   }
 

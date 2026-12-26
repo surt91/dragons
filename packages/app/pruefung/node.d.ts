@@ -19,5 +19,6 @@ declare module 'node:url' {
   export function fileURLToPath(url: string | URL): string;
 }
 
+declare const Buffer: { from(text: string): Uint8Array };
 declare const process: { readonly env: Record<string, string | undefined> };
 declare const console: { log(...werte: unknown[]): void; error(...werte: unknown[]): void };

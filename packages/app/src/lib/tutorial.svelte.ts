@@ -3,6 +3,8 @@
  */
 import type { Spielstand } from '@drachen/kern';
 import type { FensterArt, RaumId } from './fenster.ts';
+import { offenerPlatz } from './offener-platz.ts';
+import { platzSchluessel } from './platz-schluessel.ts';
 import {
   TUTORIAL_SCHRITTE,
   TUTORIAL_SCHRITT_IDS,
@@ -18,13 +20,14 @@ interface GespeichertesTutorial {
   readonly erledigt: readonly TutorialSchrittId[];
 }
 
-const SCHLUESSEL = 'drachengestuet.tutorial.v1';
+/** Der Fortschritt gehört zum Gestüt (ADR 0050). */
+const schluessel = (): string => platzSchluessel('tutorial', offenerPlatz());
 
 const LEER: GespeichertesTutorial = { aktiv: false, seed: null, erledigt: [] };
 
 function laden(): GespeichertesTutorial {
   try {
-    const roh = localStorage.getItem(SCHLUESSEL);
+    const roh = localStorage.getItem(schluessel());
     if (!roh) return LEER;
     const g = JSON.parse(roh) as Partial<GespeichertesTutorial>;
     const gueltig = new Set<string>(TUTORIAL_SCHRITT_IDS);
@@ -43,10 +46,15 @@ function laden(): GespeichertesTutorial {
 
 function sichern(wert: GespeichertesTutorial): void {
   try {
-    localStorage.setItem(SCHLUESSEL, JSON.stringify(wert));
+    localStorage.setItem(schluessel(), JSON.stringify(wert));
   } catch {
     // Privater Modus o. Ä.
   }
+}
+
+/** Ein frisch begonnenes Lehrjahr, wie es im Browserspeicher steht (für ein Gestüt, das erst angelegt wird). */
+export function neuesTutorial(weltsamen: number): string {
+  return JSON.stringify({ aktiv: true, seed: weltsamen, erledigt: [] } satisfies GespeichertesTutorial);
 }
 
 function erzeugeTutorialStore() {

@@ -289,8 +289,9 @@ export const KATALOG = {
   hotspots: e('bedienung', 'Hotspots', 'Alles, was du im Raum anklicken kannst. Taste H hebt alle hervor.'),
   handbuch: e('bedienung', 'Handbuch', 'Alle Erklärungen nach Themen. Du findest es im Regal im Kontor, im Menü und mit Taste B.'),
   drachenbilder: e('bedienung', 'Drachenbilder', 'Drachen und Eier malt dein Browser mit der Grafikkarte. Ist sie gerade nicht erreichbar, fehlen nur die Bilder; das Spiel läuft weiter. „Erneut versuchen“ malt sie neu.'),
-  automatischeSicherung: e('bedienung', 'Automatische Sicherung', 'Zu jedem Jahresbeginn und bevor ein anderer Stand deinen ersetzt, legt das Spiel eine Sicherung in diesem Browser ab. Die letzten fünf je Anlass bleiben. Atelier-Bilder sind nur in der Datei enthalten.', ['spielstandSicherung']),
+  automatischeSicherung: e('bedienung', 'Automatische Sicherung', 'Zu jedem Jahresbeginn und bevor ein anderer Stand deinen ersetzt, legt das Spiel eine Sicherung in diesem Browser ab. Die letzten fünf je Anlass bleiben, für jedes Gestüt eigene. Atelier-Bilder sind nur in der Datei enthalten.', ['spielstandSicherung', 'mehrereGestuete']),
   spielstandSicherung: e('bedienung', 'Spielstand sichern', '„Als Datei speichern“ legt dein Gestüt samt Wappen, gemalten Drachen-Porträts und Raum-Umdekorationen in einer Datei ab. Beim Laden siehst du zuerst eine Vorschau und kannst deinen laufenden Stand vorher sichern.'),
+  mehrereGestuete: e('bedienung', 'Mehrere Gestüte', 'Du kannst mehrere Gestüte nebeneinander führen. Jedes hat eigene Drachen, Bilder und Sicherungen; die Einstellungen im Menü gelten für alle. Ein eigener Name ändert nur die Liste, nicht das Gestüt.', ['spielstandSicherung', 'automatischeSicherung']),
 } as const satisfies Record<string, Eintrag>;
 
 export type InfoSchluessel = keyof typeof KATALOG;

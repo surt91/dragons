@@ -53,3 +53,12 @@ export function linkMitAbfrage(ziel: Ziel, abfrage: Record<string, string | numb
   const q = new URLSearchParams(Object.entries(abfrage).map(([k, v]) => [k, String(v)]));
   return `${link(ziel, parameter)}?${q.toString()}`;
 }
+
+/** Lädt die Seite im Hof neu, ohne Fenster- und Startangaben aus der Adresse (nach dem Wechsel des Gestüts). */
+export function neuLadenImHof(): void {
+  const params = new URLSearchParams(location.search);
+  for (const p of ['fenster', 'gruenden', 'voreinstellung', 'seed']) params.delete(p);
+  const suche = params.toString();
+  history.replaceState(null, '', `${location.pathname}${suche ? `?${suche}` : ''}#/hof`);
+  location.reload();
+}

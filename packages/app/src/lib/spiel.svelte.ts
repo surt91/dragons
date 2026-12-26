@@ -6,6 +6,8 @@
  * ab und zeigt sie als Meldung, speichert automatisch im Browser und merkt sich den Bericht über den letzten
  * Zeitraum („Weiter“ bzw. „Nur eine Woche“; Finanzen für die Truhe im Kontor).
  *
+ * Der Store schreibt nur das Gestüt, das diese Seite offen hat (`platz`); ein Wechsel lädt die Seite neu (ADR 0050).
+ *
  * Vorführstände (`?demo=start|ausgebaut|zucht|…`, siehe demo.ts) werden nicht gespeichert – für Aufnahmen und Tests.
  */
 import {
@@ -13,8 +15,13 @@ import {
   serialisiere, weiter as kernWeiter,
 } from '@drachen/kern';
 import {
-  BESCHAEDIGT_SCHLUESSEL, type Speicher, dateiname, fehlerMelden, fehlerText, ladeSpielstand, speichereSpielstand, spielstandAusDatei, zufallsSeed,
+  BESCHAEDIGT_SCHLUESSEL, type Speicher, dateiname, fehlerMelden, fehlerText, speichereSpielstand, spielstandAusDatei, zufallsSeed,
 } from './speicher.ts';
+import { browserSpeicher, platzStart, sucheVermisstes } from './offener-platz.ts';
+import { type Umgebung, schalteUm, vermerkeAufschrift } from './plaetze.ts';
+import { browserAblage } from './platz-ablage.ts';
+import { ERSTER_PLATZ, type PlatzId, platzSchluessel } from './platz-schluessel.ts';
+import { neuLadenImHof } from './routen.ts';
 import type { DemoName } from './demo.ts';
 import { type SicherungsAnlass, alsSicherung, sichere } from './sicherungen.ts';
 import { TAB_SCHLUESSEL, Tabwache } from './tabwache.ts';
@@ -23,17 +30,6 @@ export interface Meldung {
   id: number;
   art: 'fehler' | 'erfolg' | 'info';
   text: string;
-}
-
-const EINSTIEG_SCHLUESSEL = 'drachengestuet.einstieg-gesehen.v2';
-const BERICHT_SCHLUESSEL = 'drachengestuet.letzter-bericht.v3';
-
-function browserSpeicher(): Speicher | null {
-  try {
-    return globalThis.localStorage ?? null;
-  } catch {
-    return null;
-  }
 }
 
 /** Suchparameter aus `location.search` (Vorrang) und dem Abfrageteil des Hash. */
@@ -58,6 +54,37 @@ function seedAusAdresse(): number | null {
   return Number.isInteger(seed) && seed >= 0 && seed < 2 ** 32 ? seed : null;
 }
 
+/** Eine Meldung, die das Neuladen beim Start überdauert (nur dieser Tab). */
+const HINWEIS_SCHLUESSEL = 'drachengestuet.hinweis-nach-neuladen';
+
+function merkeHinweis(text: string): void {
+  try {
+    sessionStorage.setItem(HINWEIS_SCHLUESSEL, text);
+  } catch (e) {
+    console.warn(text, e);
+  }
+}
+
+function nimmHinweis(): string | null {
+  try {
+    const text = sessionStorage.getItem(HINWEIS_SCHLUESSEL);
+    if (text !== null) sessionStorage.removeItem(HINWEIS_SCHLUESSEL);
+    return text;
+  } catch {
+    return null;
+  }
+}
+
+/** Lässt sich dieser Stand laden? Sonst die Meldung. */
+export function standFehler(text: string): string | null {
+  try {
+    spielstandAusDatei(text);
+    return null;
+  } catch (e) {
+    return fehlerText(e);
+  }
+}
+
 class Spiel {
   /** Aktueller Spielstand (wird bei jeder Aktion ersetzt). */
   stand = $state.raw<Spielstand>(null as unknown as Spielstand);
@@ -79,6 +106,9 @@ class Spiel {
   /** Ein anderer Tab hat das Speichern übernommen: Dieser speichert nicht mehr und ist gesperrt (`TabHinweis`). */
   verdraengt = $state(false);
 
+  /** Ein Wechsel des Gestüts läuft: Bis zum Neuladen ändert sich nichts mehr. */
+  wechselt = $state(false);
+
   private _demo = $state<DemoName | null>(null);
   private readonly demoParam: string | null = demoParamAusAdresse();
   private bereit = false;
@@ -86,10 +116,17 @@ class Spiel {
   private speicherTimer: ReturnType<typeof setTimeout> | null = null;
   private speicher: Speicher | null = null;
   private tabwache: Tabwache | null = null;
+  /** Das Gestüt, das diese Seite offen hat (im Vorführstand ohne Bedeutung). */
+  private platz: PlatzId = ERSTER_PLATZ;
 
   /** Vorführstand: wird nicht gespeichert. */
   get demo(): DemoName | null {
     return this._demo;
+  }
+
+  /** Wird gespeichert? Nein im Vorführstand und ohne Browserspeicher; dann gibt es auch nur dieses eine Gestüt. */
+  get speichert(): boolean {
+    return this.speicher !== null;
   }
 
   constructor() {
@@ -105,7 +142,10 @@ class Spiel {
    * dynamisch nachgeladen und der Vorführstand samt Adressschaltern (`mitAdresse`) aufgebaut.
    */
   async vorbereiten(): Promise<void> {
-    if (this.bereit) return;
+    if (this.bereit) {
+      await this.findeRuhende();
+      return;
+    }
     if (this.demoParam) {
       const { DEMOS, istDemo, mitAdresse } = await import('./demo.ts');
       if (istDemo(this.demoParam)) {
@@ -120,6 +160,29 @@ class Spiel {
     }
     this.ladeNormal();
     this.bereit = true;
+    await this.findeRuhende();
+  }
+
+  /** Der Browserspeicher ist leer, aber vielleicht ruht ein Gestüt in der Ablage: dieses öffnen statt neu zu beginnen. */
+  private async findeRuhende(): Promise<void> {
+    if (!this.speicher) return;
+    const mitgebracht = nimmHinweis();
+    if (mitgebracht) this.melde(mitgebracht, 'fehler');
+    const { neuLaden, hinweis } = await sucheVermisstes(this.umgebung(), platzStart(), standFehler);
+    if (!neuLaden) {
+      if (hinweis) this.melde(hinweis, 'fehler');
+      return;
+    }
+    if (hinweis) merkeHinweis(hinweis);
+    this.wechselt = true;
+    neuLadenImHof();
+    // Die Seite lädt neu; bis dahin nichts mehr aufbauen und nichts speichern
+    await new Promise(() => undefined);
+  }
+
+  private umgebung(): Umgebung {
+    if (!this.speicher) throw new Error('Ohne Browserspeicher gibt es keine Plätze');
+    return { speicher: this.speicher, ablage: browserAblage, darfSchreiben: () => this.pruefeTab() };
   }
 
   private ladeNormal(): void {
@@ -129,7 +192,8 @@ class Spiel {
       this.tabwache = new Tabwache(this.speicher, `${Date.now()}-${zufallsSeed()}`);
       this.tabwache.uebernimm();
     }
-    const geladen = this.speicher ? ladeSpielstand(this.speicher) : ({ art: 'leer' } as const);
+    const { platz, geladen, unlesbar } = platzStart();
+    this.platz = platz;
     if (geladen.art === 'geladen') {
       this.stand = geladen.stand;
       this.einstieg = this.leseEinstieg() === false;
@@ -138,14 +202,11 @@ class Spiel {
       this.stand = kernNeuesSpiel(this.adressSeed ?? zufallsSeed());
       this.einstieg = true;
       this.gruendungAnbieten = this.adressSeed === null;
-      if (geladen.art === 'fehler') {
-        // Beschädigten Stand nicht stillschweigend überschreiben: als Sicherung ablegen
-        try {
-          this.speicher?.setItem(BESCHAEDIGT_SCHLUESSEL, geladen.roh);
-        } catch {
-          // ignorieren
-        }
-        this.melde(`Der gespeicherte Spielstand ließ sich nicht laden (${geladen.fehler.replace(/\.$/, '')}). Im Menü unter „Spielstand“ findest du ihn als Datei und deine automatischen Sicherungen.`, 'fehler');
+      if (unlesbar !== null && this.speicher) {
+        // Der Stand bleibt an seinem Platz; hier beginnt ein anderes Gestüt (ADR 0050)
+        const fehler = schalteUm(this.speicher, platz);
+        if (fehler) this.melde(fehler, 'fehler');
+        this.melde(`Der gespeicherte Spielstand ließ sich nicht laden (${unlesbar.replace(/\.$/, '')}). Im Menü unter „Deine Gestüte“ findest du ihn als Datei.`, 'fehler');
       }
     }
   }
@@ -157,6 +218,7 @@ class Spiel {
    * unverändert und es erscheint eine Meldung. Liefert, ob die Aktion gelang.
    */
   tue(aktion: (stand: Spielstand) => Spielstand, erfolg?: string): boolean {
+    if (this.wechselt) return false;
     try {
       this.stand = aktion(this.stand);
       if (erfolg) this.melde(erfolg, 'erfolg');
@@ -169,6 +231,7 @@ class Spiel {
 
   /** Wie `tue`, für Aktionen mit Zusatzergebnis `{ stand, … }`; liefert das Zusatzergebnis oder `null`. */
   tueMit<T extends { stand: Spielstand }>(aktion: (stand: Spielstand) => T, erfolg?: (ergebnis: T) => string): T | null {
+    if (this.wechselt) return null;
     try {
       const ergebnis = aktion(this.stand);
       this.stand = ergebnis.stand;
@@ -191,22 +254,25 @@ class Spiel {
     if (kalender(r.stand.woche).jahr > vorher) this.sichereAutomatisch('jahr');
     this.bericht = r.bericht;
     try {
-      this.speicher?.setItem(BERICHT_SCHLUESSEL, JSON.stringify(r.bericht));
+      this.speicher?.setItem(platzSchluessel('bericht', this.platz), JSON.stringify(r.bericht));
     } catch {
       // ignorieren
     }
     return r;
   }
 
+  /** Gibt es ein eigenes Gestüt, das eine Gründung nicht ersetzen darf? Nein beim ersten Start und im Vorführstand. */
+  get gruendetDaneben(): boolean {
+    return this.speichert && !this.gruendungAnbieten;
+  }
+
   /**
-   * Gründet ein neues Gestüt (ADR 0031): Urkunde, Voreinstellung, Startweg mit Gründern. Erst hier wird der laufende Stand
-   * ersetzt; bei einem Spielfehler bleibt er unberührt und die Meldung erscheint. Liefert, ob es gelang.
+   * Gründet das Gestüt dieser Seite (ADR 0031): Urkunde, Voreinstellung, Startweg mit Gründern. Bei einem Spielfehler
+   * bleibt alles unberührt und die Meldung erscheint. Liefert, ob es gelang. Ein weiteres Gestüt legt `gestuete.ts` an.
    */
   gruende(seed: number, optionen: NeuesSpielOptionen): boolean {
     try {
-      const neu = kernNeuesSpiel(seed, optionen);
-      this.sichereAutomatisch('ersetzt');
-      this.stand = neu;
+      this.stand = kernNeuesSpiel(seed, optionen);
     } catch (e) {
       this.melde(fehlerMelden(e), 'fehler');
       return false;
@@ -271,10 +337,10 @@ class Spiel {
   /** Automatische Sicherung des laufenden Stands (nicht im Vorführstand, nicht vor dem ersten „Weiter“ des Erststarts). */
   private sichereAutomatisch(anlass: SicherungsAnlass): void {
     if (!this.speicher || (this.gruendungAnbieten && this.stand.woche === 0)) return;
-    void sichere(alsSicherung(this.stand, anlass, Date.now()));
+    void sichere(alsSicherung(this.stand, anlass, Date.now(), this.platz));
   }
 
-  /** Rohtext eines Stands, der sich beim Start nicht laden ließ; sonst `null`. */
+  /** Rohtext eines Stands, der sich vor ADR 0050 beim Start nicht laden ließ; sonst `null`. */
   beschaedigterStand(): string | null {
     try {
       return this.speicher?.getItem(BESCHAEDIGT_SCHLUESSEL) ?? null;
@@ -288,18 +354,62 @@ class Spiel {
     return !this.verdraengt;
   }
 
+  /** Speichert sofort. Liefert, ob der Stand im Browser steht; sonst erscheint eine Meldung (oder `TabHinweis`). */
+  private speichereJetzt(): boolean {
+    if (this.speicherTimer) clearTimeout(this.speicherTimer);
+    this.speicherTimer = null;
+    if (!this.speicher || this.wechselt || !this.pruefeTab()) return false;
+    const jetzt = new Date();
+    const fehler = speichereSpielstand(this.speicher, this.platz, this.stand);
+    if (fehler) {
+      this.melde(fehler, 'fehler');
+      return false;
+    }
+    this.gesichert = jetzt;
+    const { gestuet, woche } = this.stand;
+    const ohneAufschrift = vermerkeAufschrift(this.speicher, this.platz, { gestuet: gestuet.name, woche, gespielt: jetzt.getTime() });
+    if (ohneAufschrift) console.warn('Gestüt gespeichert, Liste nicht erneuert:', ohneAufschrift);
+    return true;
+  }
+
+  /**
+   * Speichert den laufenden Stand und führt dann einen Wechsel des Gestüts aus (`plaetze.ts`). Gelingt er, lädt die Seite
+   * neu; sonst erscheint die Meldung und es geht weiter wie vorher. Liefert, ob die Seite neu lädt.
+   */
+  async wechsle(vorgang: (u: Umgebung) => Promise<string | null>): Promise<boolean> {
+    if (this.wechselt || !this.speichereJetzt()) return false;
+    this.wechselt = true;
+    try {
+      const fehler = await vorgang(this.umgebung());
+      if (fehler === null) {
+        neuLadenImHof();
+        return true;
+      }
+      this.melde(fehler, 'fehler');
+    } catch (e) {
+      this.melde(fehlerMelden(e), 'fehler');
+    }
+    this.wechselt = false;
+    return false;
+  }
+
+  /** Ändert an den Plätzen etwas, ohne das Gestüt zu wechseln (Umbenennen, Löschen). Liefert, ob es gelang. */
+  async verwalte(vorgang: (u: Umgebung) => Promise<string | null>): Promise<boolean> {
+    if (this.wechselt || !this.speicher || !this.pruefeTab()) return false;
+    try {
+      const fehler = await vorgang(this.umgebung());
+      if (fehler === null) return true;
+      this.melde(fehler, 'fehler');
+    } catch (e) {
+      this.melde(fehlerMelden(e), 'fehler');
+    }
+    return false;
+  }
+
   /** Startet das automatische Speichern (einmal beim Start der App aufrufen). */
   autospeichernVerbinden(): () => void {
-    const jetztSpeichern = (): void => {
-      if (this.speicherTimer) clearTimeout(this.speicherTimer);
-      this.speicherTimer = null;
-      if (!this.speicher || !this.pruefeTab()) return;
-      const fehler = speichereSpielstand(this.speicher, this.stand);
-      if (fehler) this.melde(fehler, 'fehler');
-      else this.gesichert = new Date();
-    };
     const beimVerlassen = (): void => {
-      if (this.speicherTimer) jetztSpeichern();
+      if (this.speicherTimer) this.speichereJetzt();
     };
     const beiSpeicher = (e: StorageEvent): void => {
       if (e.key === TAB_SCHLUESSEL) this.pruefeTab();
@@ -313,7 +423,7 @@ class Spiel {
       $effect(() => {
         void this.stand;
         if (this.speicherTimer) clearTimeout(this.speicherTimer);
-        this.speicherTimer = setTimeout(jetztSpeichern, 300);
+        this.speicherTimer = setTimeout(() => void this.speichereJetzt(), 300);
       });
     });
     return () => {
@@ -326,7 +436,7 @@ class Spiel {
 
   private leseEinstieg(): boolean {
     try {
-      return this.speicher?.getItem(EINSTIEG_SCHLUESSEL) === '1';
+      return this.speicher?.getItem(platzSchluessel('einstieg', this.platz)) === '1';
     } catch {
       return false;
     }
@@ -334,7 +444,7 @@ class Spiel {
 
   private leseBericht(): Zeitraumbericht | null {
     try {
-      const roh = this.speicher?.getItem(BERICHT_SCHLUESSEL);
+      const roh = this.speicher?.getItem(platzSchluessel('bericht', this.platz));
       const b = roh ? (JSON.parse(roh) as Zeitraumbericht) : null;
       return b && b.bis === this.stand.woche ? b : null;
     } catch {
@@ -344,8 +454,8 @@ class Spiel {
 
   private schreibeEinstieg(gesehen: boolean): void {
     try {
-      if (gesehen) this.speicher?.setItem(EINSTIEG_SCHLUESSEL, '1');
-      else this.speicher?.removeItem(EINSTIEG_SCHLUESSEL);
+      if (gesehen) this.speicher?.setItem(platzSchluessel('einstieg', this.platz), '1');
+      else this.speicher?.removeItem(platzSchluessel('einstieg', this.platz));
     } catch {
       // ignorieren
     }

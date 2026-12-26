@@ -54,6 +54,7 @@ export const FENSTER: Eintrag[] = [
   ['29-farbschlaege', '?demo=zucht#/stadt?fenster=farbschlag'],
   ['30-verbandshaus', '?demo=zucht#/stadt?fenster=verbandshaus'],
   ['31-spielstaende', '?demo=zucht#/hof?fenster=spielstaende'],
+  ['31b-gestuete', '?demo=zucht#/hof?fenster=gestuete'],
   ['32-person', '?demo=ausgebaut#/stall?fenster=person:stallbursche'],
   ['33-gesindeboerse', '?demo=ausgebaut#/stadt?fenster=gesinde'],
   ['34-drachenhaendlerin', '?demo=ausgebaut#/haendlerhof?fenster=haendler'],

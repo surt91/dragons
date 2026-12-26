@@ -104,6 +104,8 @@ export type FensterAuftrag =
   | { art: 'verbandshaus' }
   /** Vorbereitete Spielstände für den Spieltest (Menü). */
   | { art: 'spielstaende' }
+  /** Alle eigenen Gestüte: öffnen, anlegen, umbenennen, löschen (ADR 0050). */
+  | { art: 'gestuete' }
   | { art: 'person'; personalId: string }
   | { art: 'gesinde' }
   /** Drachenhändlerin, optional bei einem Reiter aufgeschlagen (Kaufen, Verkaufen). */
@@ -191,7 +193,7 @@ const WEGKLICKBAR: { readonly [A in FensterArt]: boolean } = {
   ausbau: true, bauplaene: true, steckbrief: true, vergleich: true, zuwendung: true, name: true, futterplan: true, plaene: true, jahreszeit: true,
   halt: true, weiterFragen: true, ausflug: true, technik: true, tag: true, bindungsmoment: true, abschied: true, kinderstube: true,
   standardtafel: true, jahreswertung: true, freieBox: true, ei: true, eierkiste: true, temperatur: true, paarung: true,
-  geraet: true, geraete: true, codex: true, atelier: true, zuchtbuch: true, deckkatalog: true, farbschlag: true, verbandshaus: true, spielstaende: true,
+  geraet: true, geraete: true, codex: true, atelier: true, zuchtbuch: true, deckkatalog: true, farbschlag: true, verbandshaus: true, spielstaende: true, gestuete: true,
   person: true, gesinde: true, haendler: true, geraetehaendler: true, kraemer: true, anschlagbrett: true, anlage: true, lehrauftrag: true,
   // der Übungslauf hat keine Folgen und lässt sich jederzeit beenden
   uebungslauf: true,
@@ -294,6 +296,7 @@ const KURZTEXT: { readonly [A in FensterArt]: KurztextLeser<A> } = {
   farbschlag: (wert) => (istSpielArt(wert) ? { art: 'farbschlag', artId: wert } : { art: 'farbschlag' }),
   verbandshaus: nurArt('verbandshaus'),
   spielstaende: nurArt('spielstaende'),
+  gestuete: nurArt('gestuete'),
   person: (wert) => (wert ? { art: 'person', personalId: wert } : null),
   gesinde: nurArt('gesinde'),
   haendler: (wert) => (istHaendlerReiter(wert) ? { art: 'haendler', reiter: wert } : { art: 'haendler' }),

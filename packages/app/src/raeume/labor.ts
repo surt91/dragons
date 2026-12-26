@@ -107,7 +107,7 @@ function aufbauenLabor(k: RaumKontext, v: Variante): Szene {
       const b = a.b ?? (a.h ?? 150) * 0.9, h = a.h ?? 120;
       objekte.push({ art: 'requisit', id: `frei-${g}`, anker: g, x: a.x, y: a.y + 2, z: a.y - 1, b: Math.min(b, 180), h: 24, requisit: { typ: 'staubumriss' }, schatten: false });
       flaechen.push({
-        id: `frei-${g}`, punkte: ankerRechteck(a, Math.max(120, b), h),
+        id: `frei-${g}`, punkte: ankerRechteck(a, Math.max(96, b), h),
         hotspot: {
           text: `Freier Stellplatz – ${geraet.name} kaufen`,
           aktion: fenster({ art: 'geraet', geraet: g }), zeiger: 'benutzen',

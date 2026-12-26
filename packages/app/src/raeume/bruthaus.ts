@@ -189,7 +189,7 @@ function aufbauenBruthaus(k: RaumKontext, v: Variante): Szene {
       hotspot: { text: 'Schierlampe – Eier ansehen', aktion: fenster({ art: 'geraet', geraet: 'schierlampe' }), zeiger: 'benutzen' },
     });
   } else {
-    objekte.push({ art: 'requisit', id: 'schierlampe-frei', anker: 'schierlampe', x: sl.x, y: sl.y, b: 110, h: 26, requisit: { typ: 'staubumriss' }, schatten: false });
+    // Das leere Bord spricht für sich, eine Standspur darauf wäre zu klein zum Erkennen
     flaechen.push({
       id: 'schierlampe-frei', punkte: ankerRechteck(sl, 150, sl.h ?? 175),
       hotspot: { text: `Freies Bord – Schierlampe kaufen`, aktion: fenster({ art: 'geraet', geraet: 'schierlampe' }), zeiger: 'benutzen' },

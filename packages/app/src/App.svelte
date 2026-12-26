@@ -3,7 +3,7 @@
   freie Fläche mit gezeichneter Füllung),
   Fenster über der leicht abgedunkelten Bühne, Leiste unten. Räume sind Hash-Routen (`#/stall`, `#/box/D3`); Fenster liegen als Stapel im
   Oberflächenzustand. Tastatur: 1–6 Räume, H Hotspots, M Menü, P Post, W „Weiter“ (Umschalt + W: nur eine Woche),
-  J Plan der Jahreszeit, A Anlässe des Halts, Z Zuchtbuch, B Handbuch, Esc schließt (zuerst einen offenen Erklärzettel)
+  J Plan der Jahreszeit, A Anlässe des Halts, Z Zuchtbuch, B Handbuch, E Abenteuerbuch (außer B alle über `oberflaeche.vomSpieler`), Esc schließt (zuerst einen offenen Erklärzettel)
   bzw. geht zurück, ←/→ Panorama.
 
   Entwicklung: `#/…?editor` öffnet den Editor der Bühne, `?demo=start|schlupf|kinderstube|erwachsen|ausgebaut|zucht|jungtiere|lindwurm|himmelsdrache|zielschiessen` lädt einen Vorführstand,
@@ -23,10 +23,10 @@
   import Meldungen from './lib/komponenten/Meldungen.svelte';
   import TabHinweis from './lib/komponenten/TabHinweis.svelte';
   import TutorialLeiste from './lib/komponenten/TutorialLeiste.svelte';
-  import { sichtbareNavigation, szeneFuer, zurueckAus } from './raeume/index.ts';
+  import { RAEUME, sichtbareNavigation, szeneFuer, zurueckAus } from './raeume/index.ts';
   import type { Variante } from './raeume/typen.ts';
   import { buehnePassen, weltBreite } from './lib/komponenten/buehnenpassung.ts';
-  import { type Aktion, type RaumId, fensterAusText, wegklickbar } from './lib/fenster.ts';
+  import { type Aktion, type FensterAuftrag, type RaumId, fensterAusText, wegklickbar } from './lib/fenster.ts';
   import { navigation, raumDerRoute } from './lib/navigation.svelte.ts';
   import { oberflaeche } from './lib/oberflaeche.svelte.ts';
   import { spiel } from './lib/spiel.svelte.ts';
@@ -132,18 +132,20 @@
       e.preventDefault();
       return;
     }
+    const oeffne = (name: string, f: FensterAuftrag): void => oberflaeche.vomSpieler(name, () => oberflaeche.oeffne(f));
     const nav = sichtbareNavigation(spiel.stand).find((n) => n.taste === e.key);
     if (nav) {
-      oberflaeche.betrete(nav.raum);
+      oberflaeche.vomSpieler(RAEUME[nav.raum].name, () => oberflaeche.betrete(nav.raum));
       e.preventDefault();
     } else if (e.key === 'h' || e.key === 'H') oberflaeche.hotspotsZeigen = !oberflaeche.hotspotsZeigen;
-    else if (e.key === 'm' || e.key === 'M') oberflaeche.oeffne({ art: 'menue' });
-    else if (e.key === 'p' || e.key === 'P') oberflaeche.oeffne({ art: 'post' });
-    else if (e.key === 'j' || e.key === 'J') oberflaeche.oeffne({ art: 'jahreszeit' });
-    else if (e.key === 'a' || e.key === 'A') oberflaeche.oeffne({ art: 'halt' });
-    else if (e.key === 'z' || e.key === 'Z') oberflaeche.oeffne({ art: 'zuchtbuch' });
+    else if (e.key === 'm' || e.key === 'M') oeffne('Menü', { art: 'menue' });
+    else if (e.key === 'p' || e.key === 'P') oeffne('Post', { art: 'post' });
+    else if (e.key === 'j' || e.key === 'J') oeffne('Plan der Jahreszeit', { art: 'jahreszeit' });
+    else if (e.key === 'a' || e.key === 'A') oeffne('Halt', { art: 'halt' });
+    else if (e.key === 'z' || e.key === 'Z') oeffne('Zuchtbuch', { art: 'zuchtbuch' });
+    // Nachschlagen geht immer: Das Handbuch führt nirgends hin, und was darunter hält, bleibt stehen (`aufgebaut`)
     else if (e.key === 'b' || e.key === 'B') oberflaeche.oeffne({ art: 'handbuch' });
-    else if (e.key === 'e' || e.key === 'E') oberflaeche.oeffne({ art: 'abenteuerbuch' });
+    else if (e.key === 'e' || e.key === 'E') oeffne('Abenteuerbuch', { art: 'abenteuerbuch' });
     else if ((e.key === 'w' || e.key === 'W') && !oben) oberflaeche.weiter(e.shiftKey);
   }
 </script>

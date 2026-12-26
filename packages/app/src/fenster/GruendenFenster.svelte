@@ -2,12 +2,13 @@
   Gestüt gründen (ADR 0031): Urkunde ausfüllen (Name, Züchter, Kennzeichen, Wappen, Voreinstellung) → Startweg wählen →
   Gründungsmarkt bzw. Gründerwerkstatt → siegeln. Neben einem laufenden Gestüt legt das Siegel ein weiteres an
   (ADR 0050). Beim ersten Start geht es nach dem Schließen klassisch weiter (Einstieg); der Knopf auf der Urkunde heißt
-  dann „Klassisch beginnen“ statt „Abbrechen“. Schließkreuz und Esc tun in jedem Schritt dasselbe wie dieser Knopf, ein Klick neben das Fenster schließt nicht (`WEGKLICKBAR`).
+  dann „Klassisch beginnen“ statt „Abbrechen“. Schließkreuz und Esc tun in jedem Schritt dasselbe wie dieser Knopf, fragen nach
+  Eingaben aber erst nach (`oberflaeche.meldeEntwurf`); ein Klick neben das Fenster schließt nicht (`WEGKLICKBAR`).
   Prüfungen kommen aus dem Kern (`pruefeUrkunde`, `pruefeNeuesSpiel`). Haken: `data-gruenden` (Schritt),
   `data-voreinstellung`, `data-startweg`, `data-gruenden-weiter`, `data-gruenden-zurueck`, `data-siegeln`.
 -->
 <script lang="ts">
-  import { untrack } from 'svelte';
+  import { onMount, untrack } from 'svelte';
   import {
     GRUENDUNGSWEGE, GRUENDUNGSWEG_NAME, SCHWIERIGKEIT_NAME, SCHWIERIGKEIT_OHNE_WAHL, SCHWIERIGKEIT_REIHENFOLGE, START, URKUNDE,
     WAPPEN_VORGABE, gestuetKuerzel, gruenderNamenVorschlag, gruendungsmarkt, pruefeNeuesSpiel, pruefeUrkunde, wildtypEntwurf,
@@ -86,6 +87,13 @@
     gestuetName: name.trim(), kuerzel, zuechter: zuechter.trim(), wappen, schwierigkeit: grad, gruender: wahl,
     ...(ohneAbschied ? { ohneAbschied: true } : {}),
   });
+  // Entwurf: Urkunde, Startweg und Gründer weichen vom Anfang ab (der Schritt zählt nicht)
+  const inhalt = $derived(JSON.stringify([name, zuechter, kuerzel, wappen, grad, weg, ohneAbschied, mitTutorial, gewaehlt, wuerfe, paar]));
+  const inhaltAnfang = untrack(() => inhalt);
+  onMount(() => oberflaeche.meldeEntwurf(
+    () => inhalt !== inhaltAnfang,
+    () => (spiel.gruendungAnbieten ? 'Deine Eingaben gehen verloren. Dein Gestüt beginnt dann klassisch.' : 'Deine Eingaben gehen verloren.'),
+  ));
   let gruendet = $state(false);
   const daneben = spiel.gruendetDaneben;
   const grund = $derived((daneben ? weiteresGestuetGrund() : null) ?? pruefeNeuesSpiel(seed, optionen));

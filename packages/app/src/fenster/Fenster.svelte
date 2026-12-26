@@ -9,12 +9,15 @@
   „weiter unten ▾“; die Sicht endet über einer ganzen Zeile, im Buch je Seite, mit `schnitt="spalten"` je markierter
   Spalte (`data-schnittspalte`, schnittkante.ts).
   `onschliessen` meldet das Fenster beim Aufbau an (`oberflaeche.meldeSchliessweg`): Schließkreuz, Esc und Klick daneben
-  gehen alle über `oberflaeche.schliesseOberstes` und tun deshalb dasselbe.
+  gehen alle über `oberflaeche.schliesseOberstes` und tun deshalb dasselbe. Hat das Fenster einen ungespeicherten Entwurf
+  (`oberflaeche.meldeEntwurf`), steht dann statt des Fußes die Frage „Entwurf verwerfen?“, der Rest ruht. Haken: `data-entwurf-frage`.
 -->
 <script lang="ts">
-  import { onMount, type Snippet } from 'svelte';
+  import { onMount, tick, type Snippet } from 'svelte';
+  import Rueckfrage from '../lib/komponenten/Rueckfrage.svelte';
   import { kapKlasse } from '../lib/komponenten/kapitaelchen.ts';
   import { ABDECKEN, SCHNITT_LEER, type Schnittart, type Schnittzustand, schnittBeobachten } from '../lib/komponenten/schnittkante.ts';
+  import { fensterSchluessel } from '../lib/fenster.ts';
   import { oberflaeche } from '../lib/oberflaeche.svelte.ts';
 
   type Fensterart = 'blatt' | 'pergament' | 'buch';
@@ -44,6 +47,24 @@
 
   onMount(() => oberflaeche.meldeSchliessweg(() => onschliessen()));
 
+  // Die Frage „Entwurf verwerfen?“ gehört dem obersten Fenster; der Fokus liegt auf dem ungefährlichen Knopf und kehrt danach zurück
+  const eigener = oberflaeche.oben ? fensterSchluessel(oberflaeche.oben) : null;
+  const frage = $derived(oberflaeche.oben && fensterSchluessel(oberflaeche.oben) === eigener ? oberflaeche.verwerfenFrage : null);
+  const gefragt = $derived(frage !== null);
+  let fensterEl = $state<HTMLElement | null>(null);
+  let sicherer = $state<HTMLButtonElement | null>(null);
+  $effect.pre(() => {
+    if (!gefragt) return;
+    const vorher = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    void tick().then(() => sicherer?.focus());
+    return () => {
+      void tick().then(() => {
+        const ziel = vorher?.isConnected && fensterEl?.contains(vorher) ? vorher : fensterEl?.querySelector<HTMLElement>('[data-fenstertitel]');
+        ziel?.focus({ preventScroll: true });
+      });
+    };
+  });
+
   // Scrollzustand des Körpers: Läuft der Inhalt unten weiter, endet die Sicht über einer ganzen Zeile (im Buch je
   // Spalte unter einer Abdeckung), darunter steht „weiter unten ▾“ (schnittkante.ts)
   const schnitt = $derived(schnittWahl ?? SCHNITT[art]);
@@ -56,14 +77,14 @@
   });
 </script>
 
-<div class="fenster {art} {breite} {klasse}" data-fensterart={art} role="dialog" aria-modal="true" aria-labelledby="{id}-titel">
-  <header class="fenster-kopf">
+<div class="fenster {art} {breite} {klasse}" data-fensterart={art} role="dialog" aria-modal="true" aria-labelledby="{id}-titel" bind:this={fensterEl}>
+  <header class="fenster-kopf" inert={gefragt}>
     {#if briefkopf}<div class="briefkopf">{@render briefkopf()}</div>{/if}
     <h2 id="{id}-titel" class={kapKlasse(titel)} tabindex="-1" data-fenstertitel>{titel}</h2>
     {#if untertitel}<p class="untertitel">{untertitel}</p>{/if}
     <button type="button" class="schliessen" aria-label="Schließen (Esc)" title="Schließen (Esc)" onclick={() => oberflaeche.schliesseOberstes()}><span aria-hidden="true">×</span></button>
   </header>
-  <div class="fenster-koerper" class:mit-portraet={portraet !== undefined} class:mehr-oben={zustand.mehrOben} class:mehr-unten={zustand.mehrUnten} style:margin-bottom={zustand.rest ? `${zustand.rest}px` : undefined} data-schnitt={schnitt} bind:this={koerper}>
+  <div class="fenster-koerper" class:mit-portraet={portraet !== undefined} class:mehr-oben={zustand.mehrOben} class:mehr-unten={zustand.mehrUnten} style:margin-bottom={zustand.rest ? `${zustand.rest}px` : undefined} data-schnitt={schnitt} inert={gefragt} bind:this={koerper}>
     {#if portraet}<aside class="portraet-spalte">{@render portraet()}</aside>{/if}
     <div class="fenster-inhalt" data-fensterinhalt>{@render children()}</div>
     {#if ABDECKEN[schnitt]}
@@ -75,5 +96,12 @@
     {/if}
   </div>
   {#if zustand.ueberlauf}<div class="mehr-hinweis" class:sichtbar={zustand.mehrUnten} data-mehr-hinweis={zustand.mehrUnten ? 'sichtbar' : 'verborgen'} aria-hidden="true">weiter unten ▾</div>{/if}
-  {#if fuss}<footer class="fenster-fuss">{@render fuss()}</footer>{/if}
+  {#if frage !== null}
+    <div data-entwurf-frage>
+      <Rueckfrage frage="Entwurf verwerfen?" text={frage}>
+        <button class="knopf leise" type="button" onclick={() => oberflaeche.verwerfeEntwurf()}>Verwerfen</button>
+        <button class="knopf" type="button" bind:this={sicherer} onclick={() => oberflaeche.behalteEntwurf()}>Weiter bearbeiten</button>
+      </Rueckfrage>
+    </div>
+  {:else if fuss}<footer class="fenster-fuss">{@render fuss()}</footer>{/if}
 </div>

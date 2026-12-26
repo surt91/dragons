@@ -698,7 +698,7 @@ body.spiel-aktiv {
   filter: var(--schatten-etikett-flach) brightness(0.93);
 }
 :where(.spielleiste) .leistenknopf:disabled,
-:where(.spielleiste) .leistenknopf[aria-disabled='true'] {
+:where(.spielleiste) :is(.leistenknopf, .tage-knopf)[aria-disabled='true'] {
   color: var(--tinte-leise);
   filter: grayscale(0.6) opacity(0.72);
   cursor: var(--zeiger-gesperrt);
@@ -818,6 +818,9 @@ body.spiel-aktiv {
   background: var(--abdunkeln);
   cursor: var(--zeiger-pfeil);
   font-size: clamp(1.03rem, 0.7rem + 0.42vw, 1.2rem);
+}
+.fensterschicht[hidden] {
+  display: none;
 }
 
 .fenster {
@@ -944,6 +947,10 @@ body.spiel-aktiv {
 }
 .fenster.voll .fenster-koerper {
   flex: 1 1 auto;
+}
+/* Unter der Frage „Entwurf verwerfen?“ ruht das Fenster */
+.fenster-koerper[inert] {
+  opacity: 0.5;
 }
 .fenster-koerper.mit-portraet {
   display: grid;

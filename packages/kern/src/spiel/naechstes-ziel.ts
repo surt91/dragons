@@ -6,6 +6,8 @@
  *   Spielers, `farbschlagFortschritt`) und der Drache, der dem Ehrengast am nächsten ist. Jedes erst ab `ZIEL_AB`.
  * - **Wahl:** das Ziel mit dem größten erfüllten Anteil, bei Gleichstand das frühere in `ZIEL_ARTEN`. Die Anteile folgen
  *   den Zahlen auf dem Zettel und wachsen meist nur; deshalb wechselt er selten, ohne dass etwas gespeichert wird.
+ * - **Anmeldbarer Farbschlag:** Er ist fertig gezüchtet und steht zurück, solange noch ein Farbschlag in Arbeit oder eine
+ *   Liga offen ist. Sonst hinge er, bis der Spieler ihn anmeldet, auch wenn er ihn gar nicht will.
  */
 import { FARBSCHLAG } from './daten/zucht.ts';
 import { ZIEL_AB, ZIEL_ARTEN, type ZielArt } from './daten/pinnwand.ts';
@@ -34,10 +36,12 @@ function ligaZiel(stand: Spielstand): NaechstesZiel | null {
   return { art: 'liga', anteil: ruf / soll, liga, ist: ruf, soll };
 }
 
-/** Tiere und Generationen müssen beide reichen; der schwächere Teil zählt. */
+/** Tiere und Generationen müssen beide reichen; der schwächere Teil zählt. Anmeldbares nur, wenn sonst nichts offen ist. */
 function farbschlagZiel(stand: Spielstand): NaechstesZiel | null {
-  return weitestes(farbschlagFortschritt(stand)
-    .filter((f) => !f.anerkannt && f.tiere.length >= ZIEL_AB.farbschlag)
+  const begonnen = farbschlagFortschritt(stand).filter((f) => !f.anerkannt && f.tiere.length >= ZIEL_AB.farbschlag);
+  const inArbeit = begonnen.filter((f) => !f.bereit);
+  const zeigbar = inArbeit.length > 0 || ligaZiel(stand) ? inArbeit : begonnen;
+  return weitestes(zeigbar
     .map((f) => ({
       art: 'farbschlag' as const, farbschlag: f,
       anteil: Math.min(1, f.tiere.length / FARBSCHLAG.mindestTiere, f.generationen / FARBSCHLAG.mindestGenerationen),

@@ -70,6 +70,15 @@ describe('Nächstes Ziel', () => {
     expect(z?.art === 'farbschlag' && z.farbschlag.locus === 'ALB').toBe(false);
   });
 
+  it('ein anmeldbarer Farbschlag steht hinter einer offenen Liga zurück, einer in Arbeit nicht', () => {
+    const { ergebnisse } = nurLiga(0).wettbewerb;
+    const gestartet = (s: Spielstand, ruf: number) => mitRuf({ ...s, wettbewerb: { ...s.wettbewerb, ergebnisse } }, ruf);
+    const hoechste = LIGEN[LIGA_REIHENFOLGE.at(-1)!].rufMindestens;
+    expect(naechstesZiel(gestartet(albinos(2), 1))).toMatchObject({ art: 'farbschlag', farbschlag: { bereit: false } });
+    expect(naechstesZiel(gestartet(albinos(3), 1))).toMatchObject({ art: 'liga' });
+    expect(naechstesZiel(gestartet(albinos(3), hoechste))).toMatchObject({ art: 'farbschlag', farbschlag: { bereit: true } });
+  });
+
   it('Ehrengast: der Drache auf dem Weg, solange die Königliche Liga zu ist und er keine Einladung hat', () => {
     const { s, id } = ehrengastKandidat('hort');
     const vorher = mitRuf(s, LIGEN.regional.rufMindestens);

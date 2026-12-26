@@ -6,6 +6,9 @@ Stand: 2026-12-26. Kern-1.0, Phase 6, die Notizen 10, Block J, die Taskliste Abn
 
 ## Gerade in Arbeit
 
+- **Game-Design-Review G4 und G8** ([Review](reviews/2026-12-26-game-design-review.md), Auftraggeber 2026-12-26: beide vor 1.0), nacheinander je ein Unteragent:
+  - G4 Zuchtziele in der Prognose: `kern/src/spiel/wissen.ts`, `app/src/fenster/PrognoseTeil.svelte`
+  - G8 Zettel „Nächstes Ziel“: `kern/src/spiel/pinnwand.ts`, `kern/src/spiel/daten/pinnwand.ts`, `PinnwandFenster.svelte`
 - **Labor-Bilder (Auftraggeber 2026-12-26):** Acht Geräte neu, Papierreste an Figuren und Porträts gelöst. Offen: Werkecke (Esse, Rückwand, Pfosten), Resonator, vier Figuren, Porträt Wolkenweid; Prompts oben in der [Bilderliste](grafik/bilder-offen.md), Rohbilder lokal unter `input/*-2026-12-26/`.
 
 ## Hier weitermachen

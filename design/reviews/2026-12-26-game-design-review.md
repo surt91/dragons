@@ -1,6 +1,6 @@
 # Game-Design-Review 2026-12-26
 
-Im Auftrag des Auftraggebers, geprüft von Claude Opus 5.6 auf Stand `bc6cd8dc`. Schwerpunkt: Entscheidungen, Anreize, Lernkurve, Spannungsbogen und Spätspiel. Am Spiel wurde nichts geändert. Alle Empfehlungen sind Vorschläge und **abzunehmen**.
+Im Auftrag des Auftraggebers, geprüft von Claude Opus 5.6 auf Stand `bc6cd8dc`. Schwerpunkt: Entscheidungen, Anreize, Lernkurve, Spannungsbogen und Spätspiel. Am Spiel wurde beim Prüfen nichts geändert. Die Empfehlungen sind Vorschläge; was daraus wurde, steht unter [Entscheidungen](#entscheidungen-des-auftraggebers-2026-12-26).
 
 **Kennzeichnung:** *gemessen* = aus simulierten Partien oder mit dem Kern berechnet; *gesehen* = im laufenden Spiel angesehen; *gelesen* = aus Code und Dokumenten geschlossen; *Einschätzung* = Urteil ohne Messung.
 
@@ -16,6 +16,16 @@ Danach lässt die Spannung nach. Zwischen Jahr 8 und 18 enden nacheinander die I
 2. **Als Erstes nach 1.0:** der schon beschlossene eigene Festtag (G3) und die Zuchtschau im Herbst mit eigenem Ideal je Farbschlag (G1, G2).
 3. **Danach:** Siegprämie des Personals (G5) und wiederkehrende Ausflüge mit neuem Anlass (G6).
 4. **Nur beobachten:** Plan der Jahreszeit (G7) und später Abschied (G9).
+
+## Entscheidungen des Auftraggebers (2026-12-26)
+
+- **G1, G2:** wie empfohlen, Zuchtschau mit eigenem Ideal je Farbschlag und Kundenbriefe, nach 1.0
+- **G3:** eigener Festtag zuerst, die Zuchtschau direkt danach
+- **G4, G8:** umgesetzt, Abnahme steht aus
+- **G5:** nichts ändern
+- **G6:** wie empfohlen, erst die Andeutung, dann der Rückblick, nach 1.0
+- **G7:** offen; erst überlegen, ob andere Tätigkeiten den Plan sinnvoll machen, sonst weniger prominent platzieren
+- **G9:** wie empfohlen, Würdigung in der Gestütschronik; die Lebensdauer bleibt
 
 ## Messwerte
 

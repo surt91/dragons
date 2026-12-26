@@ -7388,7 +7388,7 @@
     "art": "hintergrund",
     "breite": 1598,
     "hoehe": 900,
-    "quelle": "werkzeuge/raeume/umzeichnen.py: stall/stall-1 dunkel-s13",
+    "quelle": "werkzeuge/raeume/boxinneres.py: stall/stall-1 s3",
     "zweiX": "stall/stall-1@2x.webp"
   },
   "stall/stall-2": {
@@ -7396,7 +7396,7 @@
     "art": "hintergrund",
     "breite": 2498,
     "hoehe": 900,
-    "quelle": "werkzeuge/raeume/umzeichnen.py: stall/stall-2 dunkel-s14",
+    "quelle": "werkzeuge/raeume/boxinneres.py: stall/stall-2 s3",
     "zweiX": "stall/stall-2@2x.webp"
   },
   "stall/stall-3": {
@@ -7404,7 +7404,7 @@
     "art": "hintergrund",
     "breite": 3802,
     "hoehe": 900,
-    "quelle": "werkzeuge/raeume/umzeichnen.py: stall/stall-3 dunkel-s9",
+    "quelle": "werkzeuge/raeume/boxinneres.py: stall/stall-3 s3",
     "zweiX": "stall/stall-3@2x.webp"
   },
   "stall/trog-beeren": {

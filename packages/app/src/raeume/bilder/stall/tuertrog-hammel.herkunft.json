@@ -110,5 +110,9 @@
       ]
     }
   },
-  "geliefert": "2026-11-13 22:33"
+  "geliefert": "2026-11-13 22:33",
+  "saum_geschaelt": {
+    "werkzeug": "werkzeuge/raeume/boxinneres.py",
+    "vorlage": "28556a6d6b3a8de1017d9fa2000cafcd21f2c65f"
+  }
 }

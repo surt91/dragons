@@ -152,7 +152,10 @@
   }
 </script>
 
-{#snippet fuss()}<button class="knopf leise" type="button" onclick={() => aus.verlassen()}>{aus.text}</button>{/snippet}
+{#snippet fuss()}
+  <button class="knopf leise" type="button" onclick={() => aus.verlassen()}>{aus.text}</button>
+  {@render aus.start?.()}
+{/snippet}
 
 {#if fest?.start.angetreten}
   {@const v = fest}

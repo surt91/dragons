@@ -119,9 +119,10 @@ function kontor(stufe: number, l: Lage): Variante {
   };
 }
 
-const sprossen = (x0: number, x1: number, y0: number, y1: number, senkrecht: number, waagrecht: readonly number[]): Polygon[] => [
-  rechteck(senkrecht - 4, y0, senkrecht + 4, y1),
-  ...waagrecht.map((y) => rechteck(x0, y - 4, x1, y + 4)),
+/** Sprossen vor der Scheibe; `halb` ist ihre halbe Breite, wie sie gemalt ist. */
+const sprossen = (x0: number, x1: number, y0: number, y1: number, senkrecht: number, waagrecht: readonly number[], halb = 4): Polygon[] => [
+  rechteck(senkrecht - halb, y0, senkrecht + halb, y1),
+  ...waagrecht.map((y) => rechteck(x0, y - halb, x1, y + halb)),
 ];
 
 const KONTOR_1: Variante = kontor(1, {
@@ -129,22 +130,24 @@ const KONTOR_1: Variante = kontor(1, {
   truhe: [15, 570, 275, 810], regal: [0, 90, 135, 600], schrank: 0, handbuch: [70, 239],
   vor_der_scheibe: sprossen(617, 763, 117, 383, 690, [205, 301]),
 });
+// Stufe 2 und 3: Die Vorhänge folgen der gemalten Kante bis zum Raffband und darunter; die Scheibe beginnt unter dem
+// Rahmen. Laufen sie zu weit außen, stehen Reste der gemalten Vorhänge neben den Sprossen vor dem Ausblick.
 const KONTOR_2: Variante = kontor(2, {
-  tisch: [613, 514], kalender: [856, 125, 1026, 330], fenster: [617, 117, 763, 386], karte: [245, 93, 543, 380],
+  tisch: [613, 514], kalender: [856, 125, 1026, 330], fenster: [620, 124, 770, 384], karte: [245, 93, 543, 380],
   truhe: [30, 565, 285, 805], regal: [0, 95, 110, 600], schrank: -3, handbuch: [80, 239],
   vor_der_scheibe: [
-    ...sprossen(617, 763, 107, 386, 694, [206, 296]),
-    [[595, 100], [660, 100], [655, 180], [637, 250], [622, 320], [630, 392], [595, 392]],
-    [[718, 100], [775, 100], [775, 392], [760, 392], [762, 330], [750, 260], [735, 180]],
+    ...sprossen(620, 770, 124, 384, 691.7, [207.7, 297.7], 4.3),
+    [[595, 100], [676, 100], [674, 136], [665, 192], [652, 254], [641, 301], [625, 343], [630, 363], [635, 397], [595, 397]],
+    [[720, 100], [785, 100], [785, 397], [757, 397], [763, 366], [767, 343], [753.5, 301], [742.5, 254], [731.5, 192], [722, 136]],
   ],
 });
 const KONTOR_3: Variante = kontor(3, {
-  tisch: [602, 517], kalender: [849, 125, 1019, 330], fenster: [617, 117, 763, 388], karte: [256, 94, 530, 380],
+  tisch: [602, 517], kalender: [849, 125, 1019, 330], fenster: [610, 123, 764, 387], karte: [256, 94, 530, 380],
   truhe: [0, 570, 270, 800], regal: [0, 10, 250, 580], schrank: 2, handbuch: [55, 228],
   vor_der_scheibe: [
-    ...sprossen(617, 763, 100, 388, 684, [205, 298]),
-    [[590, 95], [662, 95], [645, 180], [622, 250], [606, 330], [615, 394], [590, 394]],
-    [[708, 95], [775, 95], [775, 394], [760, 394], [757, 330], [748, 265], [728, 180]],
+    ...sprossen(610, 764, 123, 387, 683, [207.5, 297.7], 4.7),
+    [[585, 95], [665, 95], [663.5, 136], [655.5, 192], [644.5, 254], [632, 301], [614.5, 344], [619, 366], [623, 398], [585, 398]],
+    [[710.5, 95], [780, 95], [780, 398], [752, 398], [757.5, 366], [760, 344], [743, 301], [731.5, 254], [721.5, 192], [713, 136]],
   ],
 });
 

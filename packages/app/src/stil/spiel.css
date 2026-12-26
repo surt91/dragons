@@ -1485,23 +1485,9 @@ table.tabelle tr.eigen {
 .fenster.amtlich .fenster-fuss {
   border-top: 1px solid var(--rand-rot);
 }
-/* Alltagspost: schlichtes Pergament ohne Kopf, verschlossen mit Wachssiegel am Fuß */
-.fenster.alltag .fenster-fuss {
+/* Alltagspost: schlichtes Pergament ohne Kopf; gesiegelte Briefe (Festkomitee, Rivalen) halten links im Fuß Platz fürs Wachs */
+.fenster.alltag.gesiegelt .fenster-fuss {
   position: relative;
   min-height: 4rem;
   padding-left: 4.4rem;
-}
-.fenster.alltag .fenster-fuss::before {
-  content: '';
-  position: absolute;
-  left: 0;
-  top: -0.5rem;
-  width: 3.6rem;
-  height: 5rem;
-  background: var(--siegel-rot) center top / contain no-repeat;
-  pointer-events: none;
-}
-/* Brief mit eigenem Siegel (Rivalen): BriefFenster setzt es selbst an dieselbe Stelle */
-.fenster.alltag.eigenes-siegel .fenster-fuss::before {
-  content: none;
 }

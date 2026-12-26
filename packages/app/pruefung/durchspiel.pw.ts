@@ -1070,7 +1070,7 @@ test('Rivalen: Aushängeschild am Anschlagbrett und in der Rangliste, Dossier, B
     const brief = [...document.querySelectorAll('[data-fensterschicht] [data-briefsiegel]')][0];
     const bild = brief?.querySelector('img');
     const rivale = document.querySelector('[data-fensterschicht] [data-aushaengeschild]')?.getAttribute('data-aushaengeschild');
-    return !!bild && bild.complete && bild.naturalWidth > 0 && brief.getAttribute('data-briefsiegel') === rivale
+    return !!bild && bild.complete && bild.naturalWidth > 0 && brief.getAttribute('data-briefsiegel') === 'siegel-' + rivale
       && brief.querySelector('[data-siegel]')?.getAttribute('data-siegel') === 'siegel-' + rivale;
   })()`, 5000), 'Brief eines Rivalen mit dem Siegel seines Absenders');
   pruefe(await s.klickeKnopf('Dossier'), 'Brief → Dossier');

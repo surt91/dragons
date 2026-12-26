@@ -21,7 +21,7 @@ Erledigt: siehe [Roadmap-Archiv, Phase 6](roadmap-archiv.md#phase-6--feinschliff
 - **Direkt nach dem Festtag: Zuchtschau im Herbst** mit eigenem Ideal je anerkanntem Farbschlag, dazu Kundenbriefe, die nach den eigenen Farbschlägen fragen (Auftraggeber 2026-12-26; G1 und G2 im [Game-Design-Review](reviews/2026-12-26-game-design-review.md)); ein jährliches Motto später
 - **Ausflüge im Spätspiel** (Auftraggeber 2026-12-26; G6): zuerst bei der Ortswahl andeuten, wo noch etwas zu entdecken ist, danach Rückblicke in bekannten Szenen
 - **Aus dem Ideen-Pool, in dieser Reihenfolge** (Auftraggeber 2026-12-24):
-  1. Gestütschronik: Jahresrückblick als Doppelseite, der auch vermittelte und pensionierte Drachen würdigt (Auftraggeber 2026-12-26; [Ideen-Pool](ideen-pool.md#aus-dem-spiel-review-2026-12-23))
+  1. Gestütschronik: Jahresrückblick als Doppelseite, der auch vermittelte und pensionierte Drachen würdigt; die Zahlen je Jahr hält das Spiel schon ab 1.0 fest ([ADR 0052](entscheidungen/0052-gestuetschronik.md), Auftraggeber 2026-12-26; [Ideen-Pool](ideen-pool.md#aus-dem-spiel-review-2026-12-23))
   2. Wiederholbare Wildfang-Expeditionen als Geldsenke ([Ideen-Pool](ideen-pool.md#vom-auftraggeber-2026-12-01))
   3. Zuchttausch mit Rivalen: Ei gegen Ei ([Ideen-Pool](ideen-pool.md#aus-dem-spiel-review-2026-12-23))
   4. Besuch auf dem Gestüt, passend zum eigenen Festtag ([Ideen-Pool](ideen-pool.md#zur-neuausrichtung-2026-11-07))

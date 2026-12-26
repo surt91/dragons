@@ -613,6 +613,10 @@ Je Liga und Disziplin bekommen das eigene Gestüt und die Rivalen bei jeder Vera
 
 **Ehrung am Ende des Jahres** (in `beendeWoche`): Brief des Verbands (`art: 'ehrung'`) mit den Besten jeder Wertung. Ist das eigene Gestüt darunter, gibt es Preisgeld und Ruf (`JAHRESWERTUNG.ehrung`; Ruf nur unter dem Deckel der Liga), gemerkt in `stand.wettbewerb.ehrungen` (`Ehrung` = `{ jahr, liga, disziplin, rang, punkte, preisgeld, ruf, rufGedeckelt? }`).
 
+### Gestütschronik: Zahlen je Jahr
+
+Beim Jahreswechsel hält `mitChronikEintrag` im Wochenablauf vor dem Archiv fest, was sich später nicht mehr ableiten lässt: Geburten am Hof und bei Haltern, Abgaben, Ruf und Gold (`Spielstand.chronik`, höchstens `CHRONIK.jahreMax` Jahre, [ADR 0052](../../../../design/entscheidungen/0052-gestuetschronik.md)). Angezeigt wird davon noch nichts.
+
 ### Archiv der Ergebnisse
 
 Im Wochenablauf kürzt `archiviereWettbewerb` die `rangliste` jedes Ergebnisses, das mindestens `ERGEBNIS_ARCHIV.nachWochen` alt ist: Es bleiben das Podest (`ERGEBNIS_ARCHIV.podest`) und die eigenen Drachen, jeweils mit **`Platzierung.platz`** (Platz in der vollständigen Liste). Die Starter der Rivalen, die wegfallen, behalten Platz, Name und Art in `StartErgebnis.archivierteRivalen` (für die Bilanz). Platz, Teilnehmerzahl, Pokale, Titel, Begegnungen (`letzteBegegnung`) und Jahreswertung hängen nicht an der vollständigen Liste. **Anzeige:** `ranglistenZeilen(ergebnis) → { zeilen: [{ platz, eintrag, lueckeDavor }], gekuerzt, lueckeDanach }` – nie `index + 1` annehmen. Einzeln: `archivierteRangliste(rangliste)`, `archiviereErgebnisse(ergebnisse, woche)`.

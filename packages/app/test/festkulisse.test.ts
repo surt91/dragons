@@ -1,6 +1,6 @@
 /** Kulissen der Schau, des Kampfs und der Schießbahnen je Jahreszeit (minispiele/festkulisse.ts). */
 import { describe, expect, it } from 'vitest';
-import { FESTTAGE, JAHRESZEIT_NAMEN, type Jahreszeit, kalender } from '@drachen/kern';
+import { FESTTAGE, kalender } from '@drachen/kern';
 import { FESTKULISSEN, type Festkulisse, festkulisse } from '../src/minispiele/festkulisse.ts';
 import { bild, gibtBild } from '../src/raeume/bilder.ts';
 
@@ -17,16 +17,13 @@ describe('Festkulissen je Jahreszeit', () => {
     }
   });
 
-  it('eine offene Fassung zeigt das Grundbild; Herbst und Winter haben sonst ihr eigenes', () => {
+  it('Herbst und Winter haben ihr eigenes Bild, die Schau blüht nur im Frühling', () => {
     for (const kulisse of KULISSEN) {
       const grund = `minispiele/kulisse-${kulisse}`;
       expect(festkulisse(kulisse, 'fruehling')).toBe(grund);
-      for (const jz of Object.keys(JAHRESZEIT_NAMEN) as Jahreszeit[]) {
-        const { bild: id, offen } = FESTKULISSEN[kulisse][jz];
-        if (offen) expect(id).toBe(grund);
-        else if (jz === 'herbst' || jz === 'winter') expect(id).toBe(`${grund}-${jz}`);
-        else expect([grund, `${grund}-${jz}`]).toContain(id);
-      }
+      expect(festkulisse(kulisse, 'sommer')).toBe(kulisse === 'schau' ? `${grund}-sommer` : grund);
+      expect(festkulisse(kulisse, 'herbst')).toBe(`${grund}-herbst`);
+      expect(festkulisse(kulisse, 'winter')).toBe(`${grund}-winter`);
     }
   });
 });

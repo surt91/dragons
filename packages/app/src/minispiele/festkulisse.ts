@@ -11,49 +11,40 @@ import type { BildId } from '../raeume/typen.ts';
 
 export type Festkulisse = Exclude<Disziplin, 'rennen' | 'zielschiessen'> | `zielschiessen-${Zielbahn}`;
 
-/** Fassung einer Jahreszeit; `offen`: Das eigene Bild fehlt noch (design/grafik/bilder-offen.md), solange steht `bild` da. */
-export interface Fassung {
-  readonly bild: BildId;
-  readonly offen: boolean;
-}
-
-const gemalt = (bild: BildId): Fassung => ({ bild, offen: false });
-const offen = (bild: BildId): Fassung => ({ bild, offen: true });
-
 export const FESTKULISSEN = {
   schau: {
-    fruehling: gemalt('minispiele/kulisse-schau'),
-    sommer: offen('minispiele/kulisse-schau'),
-    herbst: offen('minispiele/kulisse-schau'),
-    winter: offen('minispiele/kulisse-schau'),
+    fruehling: 'minispiele/kulisse-schau',
+    sommer: 'minispiele/kulisse-schau-sommer',
+    herbst: 'minispiele/kulisse-schau-herbst',
+    winter: 'minispiele/kulisse-schau-winter',
   },
   kampf: {
-    fruehling: gemalt('minispiele/kulisse-kampf'),
-    sommer: gemalt('minispiele/kulisse-kampf'),
-    herbst: offen('minispiele/kulisse-kampf'),
-    winter: offen('minispiele/kulisse-kampf'),
+    fruehling: 'minispiele/kulisse-kampf',
+    sommer: 'minispiele/kulisse-kampf',
+    herbst: 'minispiele/kulisse-kampf-herbst',
+    winter: 'minispiele/kulisse-kampf-winter',
   },
   'zielschiessen-scheiben': {
-    fruehling: gemalt('minispiele/kulisse-zielschiessen-scheiben'),
-    sommer: gemalt('minispiele/kulisse-zielschiessen-scheiben'),
-    herbst: offen('minispiele/kulisse-zielschiessen-scheiben'),
-    winter: offen('minispiele/kulisse-zielschiessen-scheiben'),
+    fruehling: 'minispiele/kulisse-zielschiessen-scheiben',
+    sommer: 'minispiele/kulisse-zielschiessen-scheiben',
+    herbst: 'minispiele/kulisse-zielschiessen-scheiben-herbst',
+    winter: 'minispiele/kulisse-zielschiessen-scheiben-winter',
   },
   'zielschiessen-weite': {
-    fruehling: gemalt('minispiele/kulisse-zielschiessen-weite'),
-    sommer: gemalt('minispiele/kulisse-zielschiessen-weite'),
-    herbst: offen('minispiele/kulisse-zielschiessen-weite'),
-    winter: offen('minispiele/kulisse-zielschiessen-weite'),
+    fruehling: 'minispiele/kulisse-zielschiessen-weite',
+    sommer: 'minispiele/kulisse-zielschiessen-weite',
+    herbst: 'minispiele/kulisse-zielschiessen-weite-herbst',
+    winter: 'minispiele/kulisse-zielschiessen-weite-winter',
   },
   'zielschiessen-kruege': {
-    fruehling: gemalt('minispiele/kulisse-zielschiessen-kruege'),
-    sommer: gemalt('minispiele/kulisse-zielschiessen-kruege'),
-    herbst: offen('minispiele/kulisse-zielschiessen-kruege'),
-    winter: offen('minispiele/kulisse-zielschiessen-kruege'),
+    fruehling: 'minispiele/kulisse-zielschiessen-kruege',
+    sommer: 'minispiele/kulisse-zielschiessen-kruege',
+    herbst: 'minispiele/kulisse-zielschiessen-kruege-herbst',
+    winter: 'minispiele/kulisse-zielschiessen-kruege-winter',
   },
-} as const satisfies Readonly<Record<Festkulisse, Readonly<Record<Jahreszeit, Fassung>>>>;
+} as const satisfies Readonly<Record<Festkulisse, Readonly<Record<Jahreszeit, BildId>>>>;
 
 /** Bild der Kulisse in dieser Jahreszeit. */
 export function festkulisse(kulisse: Festkulisse, jahreszeit: Jahreszeit): BildId {
-  return FESTKULISSEN[kulisse][jahreszeit].bild;
+  return FESTKULISSEN[kulisse][jahreszeit];
 }

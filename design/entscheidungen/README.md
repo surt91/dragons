@@ -51,8 +51,8 @@ Verbindliche Designentscheidungen im Format *Architecture Decision Record*: kurz
 | [0045](0045-proben-alle-ziele.md) | Zielschieß-Proben „alle Ziele“ (Ranken, Laternen): alle Ziele müssen fallen, ein Treffer ab dem Mindest-Ring (aus der Schwierigkeit) fällt eins, vier Schüsse; Schussbrett zeigt die übrigen Versuche wie im Zielschießen (ändert 0024, 0032) | angenommen (Stellwerte vorläufig) | 2026-12-07 |
 | [0046](0046-kein-zweiter-versuch.md) | Ein begonnenes Minispiel zählt: Abbruch und Neuladen gelten als aufgegeben, ausgenommen Übungslauf und „Karte lesen“ (ändert 0002, 0024) | angenommen (Wertung beim Aufgeben abgenommen 2026-12-24) | 2026-12-23 |
 | [0047](0047-ehrengast-der-koeniglichen-liga.md) | Ehrengast: Einladung in die Königliche Liga für einen Drachen mit Seelenband, Hortstücken und langer Laufbahn (ergänzt 0011) | angenommen (Schwellen und Texte abzunehmen) | 2026-12-24 |
-| [0048](0048-eigene-zuchtziele.md) | Eigene Zuchtziele: je Merkmal ein Wunsch, das Spiel zeigt passende Drachen und Eier (am Ei nur, was die Geräte zeigen) | angenommen (Einzelheiten abzunehmen) | 2026-12-24 |
-| [0050](0050-mehrere-gestuete.md) | Mehrere Gestüte nebeneinander: Plätze in der App, das offene Gestüt im `localStorage`, ruhende in IndexedDB; „Neues Spiel“ überschreibt nichts mehr (ergänzt 0031) | angenommen (Einzelheiten abzunehmen) | 2026-12-24 |
+| [0048](0048-eigene-zuchtziele.md) | Eigene Zuchtziele: je Merkmal ein Wunsch, das Spiel zeigt passende Drachen und Eier (am Ei nur, was die Geräte zeigen) | angenommen | 2026-12-24 |
+| [0050](0050-mehrere-gestuete.md) | Mehrere Gestüte nebeneinander: Plätze in der App, das offene Gestüt im `localStorage`, ruhende in IndexedDB; „Neues Spiel“ überschreibt nichts mehr (ergänzt 0031) | angenommen | 2026-12-24 |
 
 Die Entscheidungen 0011–0014 stammen aus der [Konzept-Überarbeitung vom 2026-11-11](../reviews/2026-11-11-konzept-ueberarbeitung.md). Der Auftraggeber hat sie am selben Tag angenommen; jede enthält einen Abschnitt mit den Startwerten für die Umsetzung.
 

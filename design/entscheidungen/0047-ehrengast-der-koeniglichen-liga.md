@@ -1,6 +1,6 @@
 # 0047 – Ehrengast: der Weg zur Königlichen Liga über Bindung
 
-- Status: angenommen (Auftraggeber am 2026-12-24: „Einladung für einen Drachen mit Seelenband, bestandenen Abenteuern und langer Laufbahn“, vor 1.0); Schwellen, Name und Brieftext sind abzunehmen
+- Status: angenommen (Auftraggeber am 2026-12-24: „Einladung für einen Drachen mit Seelenband, bestandenen Abenteuern und langer Laufbahn“, vor 1.0); Name und Brieftext am 2026-12-26 abgenommen, Schwellen sind noch zu besprechen
 - Datum: 2026-12-24
 - Ergänzt: [ADR 0011](0011-zucht-mit-ertrag.md) (Ligen als Leiter)
 - Betrifft: [Wettbewerbe](../systeme/wettbewerbe.md#ligen-als-leiter), [Drachenleben](../systeme/drachenleben.md#bindung)

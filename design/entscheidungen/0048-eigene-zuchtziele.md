@@ -1,6 +1,6 @@
 # 0048 – Eigene Zuchtziele: wählen, was das Spiel anzeigt
 
-- Status: angenommen (Auftraggeber am 2026-12-24: „Wunschmerkmale wählen, das Spiel zeigt passende Drachen und Eier“, vor 1.0); die Einzelheiten sind abzunehmen
+- Status: angenommen (Auftraggeber am 2026-12-24: „Wunschmerkmale wählen, das Spiel zeigt passende Drachen und Eier“, vor 1.0); Einzelheiten am 2026-12-26 abgenommen
 - Datum: 2026-12-24
 - Betrifft: [Genetik](../systeme/genetik.md), [Forschung und Wissen](../systeme/forschung-und-wissen.md)
 

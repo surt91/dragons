@@ -641,6 +641,8 @@ function trophaeenzimmerDemo(): Demo {
   (Object.keys(BESONDERE_FUNDSTUECKE) as FundstueckId[]).forEach((id, i) => {
     s = nimmFundstueckAuf(s, id, i % 2 === 0 ? erster : zweiter).stand;
   });
+  // neue Stücke stellen sich von selbst in die Vitrine; hier räumt der Vorführstand sie selbst ein (weiter unten)
+  s = { ...s, trophaeenzimmer: { ...s.trophaeenzimmer, vitrine: [] } };
   // alle sechs Bannstück-Lösungen an der Werkbank sind abgeschlossen → Halle des Wächters mit 7 gelösten Stücken
   const geloestEintrag = { woche: Math.max(1, s.woche - 1), drachenId: erster };
   s = {

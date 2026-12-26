@@ -69,3 +69,11 @@ Im Kontor gibt es keinen Blick mehr auf den Pokalschrank und keine kleine Bildfa
 1. **Wilddrachenhorn flexibel ausstellbar:** Das Horn des uralten Wilddrachen darf sowohl an der **Wand** (Wandstück) als auch auf einem **Podest** (Ehrenplatz) oder in der **Vitrine** ausgestellt werden (noch umzusetzen).
 2. **Passende Trophäen an die Wand:** Passende Trophäen und Schaustücke sollen ebenfalls an der Wand hängen können – je nach Stück wahlweise (wie das Horn) oder ausschließlich (noch umzusetzen).
 3. **Farbschlag-Urkunde:** Bleibt bestätigt als Erinnerung „Zuchterfolg“ an der Erinnerungswand.
+
+## Nachtrag 2026-12-26: Fundstücke stellen sich von selbst aus
+
+Entscheidung des Auftraggebers: „Trophäen für die Vitrine sollen automatisch ausgestellt werden so wie die Pokale, solange noch Plätze frei sind.“ Ersetzt für Fundstücke den Satz „Neue Trophäen und Fundstücke liegen so von selbst im Lager“ ([ADR 0023](0023-trophaeenzimmer-im-kern.md), Punkt 3).
+
+- Ein neues Fundstück kommt beim Fund auf die erste freie Stelle der Vitrine (`nimmFundstueckAuf`), sonst in die Truhe. Anders als beim Pokalschrank gibt es keinen Zustand „automatisch“: Die Stelle wird gespeichert wie eine selbst gewählte. So rückt nie etwas, die Regel gilt auch nach eigenem Umräumen, und das Spielstandsformat bleibt gleich.
+- Was der Spieler in die Truhe legt, bleibt dort. Stücke, die vor dieser Änderung in der Truhe lagen, stellt das Spiel nicht nachträglich auf.
+- Bannstücke sind ausgenommen: Sie stehen von selbst auf ihren Sockeln in der Halle des Wächters.

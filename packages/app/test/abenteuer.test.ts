@@ -24,10 +24,10 @@ describe('Vorführstand abenteuer', () => {
   const buch = abenteuerbuch(abenteuer);
   const schatzsuche = (ziel: AusflugszielId) => buch.seiten.find((x) => x.ziel === ziel)?.eintraege.find((e) => e.art === 'schatzsuche');
 
-  it('Köhlerin abgeschlossen mit dem Holzdrachen in der Truhe; Drachenreiter mit Plan der Burg; Wrack nur Gerücht, das Seil fehlt', () => {
+  it('Köhlerin abgeschlossen mit dem Holzdrachen in der Vitrine; Drachenreiter mit Plan der Burg; Wrack nur Gerücht, das Seil fehlt', () => {
     const koehlerin = schatzsuche('wald');
     expect(koehlerin?.zustand).toBe('abgeschlossen');
-    expect(trophaeenzimmer(abenteuer).truhe.some((x) => x.art === 'fundstueck' && x.fundstueck.id === 'holzdrache')).toBe(true);
+    expect(trophaeenzimmer(abenteuer).vitrine.stuecke.some((x) => x.art === 'fundstueck' && x.fundstueck.id === 'holzdrache')).toBe(true);
     const reiter = schatzsuche('ruinen');
     expect(reiter?.zustand).toBe('erlebt');
     expect(reiter?.art === 'schatzsuche' && reiter.funde).toContain('Plan der Burg');
@@ -144,23 +144,11 @@ describe('Karte lesen: Ansicht', () => {
 describe('Schätze in der Vitrine', () => {
   const schaetze = (Object.keys(BESONDERE_FUNDSTUECKE) as FundstueckId[]).filter((id) => BESONDERE_FUNDSTUECKE[id].herkunft === 'schatzsuche');
 
-  it('alle vier Schätze (je eine Seltenheit, 1×1 bis 3×2) liegen nach dem Fund in der Truhe und passen ab Kontor-Stufe 2 zusammen in die Vitrine', () => {
+  it('alle vier Schätze (je eine Seltenheit, 1×1 bis 3×2) stehen ab Kontor-Stufe 2 nach dem Fund zusammen in der Vitrine', () => {
     expect(new Set(schaetze.map((id) => BESONDERE_FUNDSTUECKE[id].seltenheit))).toEqual(new Set(Object.keys(SELTENHEIT)));
     let s: Spielstand = { ...abenteuer, gestuet: { ...abenteuer.gestuet, geld: 99999 } };
     while (gebaeudeStufe(s, 'kontor') < 2) s = baueAus(s, 'kontor');
     for (const id of schaetze) s = nimmFundstueckAuf(s, id, 'D1').stand;
-    expect(trophaeenzimmer(s).truhe.filter((x) => x.art === 'fundstueck' && schaetze.includes(x.fundstueck.id))).toHaveLength(4);
-    // die größten zuerst, jedes an die erste freie Lage
-    const nachGroesse = [...schaetze].sort((a, b) => {
-      const g = (id: FundstueckId) => SELTENHEIT[BESONDERE_FUNDSTUECKE[id].seltenheit].groesse;
-      return g(b).breite * g(b).hoehe - g(a).breite * g(a).hoehe;
-    });
-    for (const id of nachGroesse) {
-      const stueck = { art: 'fundstueck', id } as const;
-      const lage = moeglicheLagen(s, stueck, 'vitrine')[0];
-      expect(lage, id).toBeDefined();
-      s = stelleAuf(s, stueck, { ort: 'vitrine', lage: lage! });
-    }
     expect(trophaeenzimmer(s).vitrine.stuecke.filter((x) => x.art === 'fundstueck')).toHaveLength(4);
     // in der Vitrine des Raums stehen sie als gemaltes Bild
     const sz = szeneFuer('trophaeenzimmer', s);

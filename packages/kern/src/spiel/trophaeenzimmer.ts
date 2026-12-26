@@ -7,7 +7,8 @@
  * - **Verweise statt Kopien:** Ein Stück zeigt auf Vorhandenes (Trophäe, Fundstück, Drache, Ergebnis, Farbschlag, Brief,
  *   Jahr). Name, Bild und Erfolge kommen beim Lesen aus diesen Daten.
  * - **Das Lager wird abgeleitet:** Was das Gestüt besitzt und nicht ausgestellt bzw. aufgehängt ist, liegt in der Truhe
- *   (Gegenständliches) oder im Schubladenschrank (Flaches). Neue Trophäen und Fundstücke liegen so von selbst im Lager.
+ *   (Gegenständliches) oder im Schubladenschrank (Flaches). Neue Fundstücke
+ *   kommen gleich in die Vitrine, solange dort Platz ist (`nimmFundstueckAuf`).
  * - **Nichts geht verloren:** Passt eine gespeicherte Stelle nicht mehr (Größe, Raster, unbekanntes Stück), zählt sie beim
  *   Lesen nicht, und das Stück liegt im Lager. Die Raster wachsen mit dem Kontor nur nach rechts und unten.
  */
@@ -18,11 +19,11 @@ import { AUSFLUG_SZENEN } from './daten/schatzsuchen.ts';
 import {
   AUSSTELLORT, type Ausstellort, BESONDERE_FUNDSTUECKE, ERINNERUNGSART, ERINNERUNGSARTEN, type ErinnerungsArt,
   ERINNERUNGSWAND, ERINNERUNGSWUERDIGER_BRIEF, type FundstueckDef, type FundstueckHerkunft, type FundstueckId, type Groesse, type Rastermass,
-  type Rasterort, SELTENHEIT, type Seltenheit, TROPHAEENZIMMER_GRUENDE as GRUND, TROPHAEENZIMMER_STUFEN, TROPHAEEN_FORM, WANDSTUECKE,
+  type Rasterort, SELTENHEIT, type Seltenheit, TROPHAEENZIMMER_GRUENDE as GRUND, TROPHAEEN_FORM, WANDSTUECKE,
   type WandstueckBedingung, type WandstueckId, type Wandtauglich,
 } from './daten/trophaeenzimmer.ts';
 import { DISZIPLIN_NAMEN, JAHRESWERTUNG, LIGA_REIHENFOLGE } from './daten/wettbewerb.ts';
-import { mitZimmer, zimmerVon } from './fundstuecke.ts';
+import { mitZimmer, zimmerMasse, zimmerVon } from './fundstuecke.ts';
 import { AUFZUCHT } from './daten/aufzucht.ts';
 import { absoluteWoche, fuelleText, gebaeudeStufe, hauptart, phaenotypVon } from './grundlagen.ts';
 import { eigenerLigaausgang } from './kampfliga.ts';
@@ -36,14 +37,6 @@ import {
   type Aufstellung, type Ausstellstueck, type Disziplin, type Drache, type Ereignis, type Erinnerung, type Liga, type Rasterlage,
   type Spielstand, Spielfehler, type StartErgebnis, type TrophaeenzimmerStand, type Wappen,
 } from './typen.ts';
-
-// ---------------------------------------------------------------- Größe je Kontor-Stufe
-
-/** Pokalschrank, Vitrine, Rahmen und Ehrenplätze bei der heutigen Ausbaustufe des Kontors (`TROPHAEENZIMMER_STUFEN`). */
-export function zimmerMasse(stand: Spielstand): (typeof TROPHAEENZIMMER_STUFEN)[number] {
-  const i = Math.min(TROPHAEENZIMMER_STUFEN.length, Math.max(1, gebaeudeStufe(stand, 'kontor'))) - 1;
-  return TROPHAEENZIMMER_STUFEN[i]!;
-}
 
 // ---------------------------------------------------------------- Schlüssel
 

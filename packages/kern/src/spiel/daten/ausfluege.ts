@@ -96,8 +96,8 @@ export interface AusflugErgebnisDef {
   /** Andenken für den Hort des Drachen (`HORTSTUECKE`, Lebensbuch). */
   readonly fundstueck?: HortstueckId;
   /**
-   * Besonderes Fundstück für die Vitrine (`BESONDERE_FUNDSTUECKE`): Es gehört dem Gestüt, nicht dem Drachen, und liegt danach
-   * in der Truhe des Trophäenzimmers. Jedes gibt es nur einmal. Die Schatzsuchen vergeben es mit ihrer Grabung.
+   * Besonderes Fundstück für die Vitrine (`BESONDERE_FUNDSTUECKE`): Es gehört dem Gestüt, nicht dem Drachen, und kommt
+   * ins Trophäenzimmer (`nimmFundstueckAuf`). Jedes gibt es nur einmal. Die Schatzsuchen vergeben es mit ihrer Grabung.
    */
   readonly besonderesFundstueck?: FundstueckId;
   /** Das Gestüt hört ein Gerücht (`GERUECHTE`); schon bekannte bleiben, wie sie sind. */

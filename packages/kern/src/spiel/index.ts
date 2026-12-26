@@ -301,7 +301,7 @@ export {
   championtitel, trophaeenGroesse, trophaeenHerkunft, trophaeenAnlass, preiseAmFesttag, preiseDerEhrung, ehrentitel, type TrophaeenGewinn, type Preis,
 } from './trophaeen.ts';
 export {
-  trophaeenzimmer, zimmerMasse, ausstellbareStuecke, darfAnOrt, erinnerungen, groessteErfolge, wandstuecke, ahnentafel, meisterurkundeVon, moeglicheLagen, moeglicheEhrenplaetze, moeglicheWandplaetze, hatEhrentitel,
+  trophaeenzimmer, ausstellbareStuecke, darfAnOrt, erinnerungen, groessteErfolge, wandstuecke, ahnentafel, meisterurkundeVon, moeglicheLagen, moeglicheEhrenplaetze, moeglicheWandplaetze, hatEhrentitel,
   grauschwingeZurRuhe,
   waechterhalleOffen,
   stueckSchluessel, erinnerungsSchluessel,
@@ -312,7 +312,7 @@ export {
   type Ausstellplatz, type RasterMoebel, type ErinnerungInfo, type SchleifenAnlass, type WandstueckInfo, type MeisterurkundeInfo,
 } from './trophaeenzimmer.ts';
 export {
-  besitztFundstueck, nimmFundstueckAuf, aufbewahrteBriefe, LEERES_TROPHAEENZIMMER, geloesteBannstuecke,
+  besitztFundstueck, nimmFundstueckAuf, zimmerMasse, aufbewahrteBriefe, LEERES_TROPHAEENZIMMER, geloesteBannstuecke,
 } from './fundstuecke.ts';
 export { pruefeLage, freieLagen, gueltigeBelegung, type Belegung, type RasterGrund } from './raster.ts';
 export {

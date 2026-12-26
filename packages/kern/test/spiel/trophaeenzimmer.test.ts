@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  type Ausstellstueck, BESONDERE_FUNDSTUECKE, type Brief, type Disziplin, ERINNERUNGSWAND, ERINNERUNGSWUERDIGER_BRIEF, GEBAEUDE, type Liga, POST_MAX, RASTER_ORTE, SELTENHEIT,
+  type Ausstellstueck, BESONDERE_FUNDSTUECKE, type Brief, type Disziplin, type FundstueckDef, type FundstueckId, ERINNERUNGSWAND, ERINNERUNGSWUERDIGER_BRIEF, GEBAEUDE, type Liga, POST_MAX, RASTER_ORTE, SELTENHEIT,
   SELTENHEITEN, type Spielstand, type StartErgebnis, TROPHAEEN, TROPHAEENZIMMER_GRUENDE as GRUND, TROPHAEENZIMMER_STUFEN,
   TROPHAEEN_FORM, TROPHAEEN_GROESSE, ausstellbareStuecke, beendeWoche, darfAnOrt, deserialisiere, erinnerungen, freieLagen, gibBriefFrei, groessteErfolge, gueltigeBelegung,
   haengeAuf, legeInsLager, lebensendeAlter, moeglicheLagen, moeglicheWandplaetze, nimmAb, nimmFundstueckAuf, pruefeAbnehmen, pruefeAufhaengen,
@@ -208,14 +208,39 @@ describe('Pokalschrank', () => {
 });
 
 describe('Vitrine, Truhe und Ehrenplatz', () => {
-  it('ein besonderes Fundstück liegt erst in der Truhe, jedes gibt es nur einmal', () => {
+  it('ein besonderes Fundstück kommt von selbst in die Vitrine, jedes gibt es nur einmal', () => {
     const r = nimmFundstueckAuf(gestuet(), 'wilddrachenhorn', 'T1');
     expect(r.neu).toBe(true);
-    expect(trophaeenzimmer(r.stand).truhe.map((x) => x.schluessel)).toEqual(['fundstueck:wilddrachenhorn']);
-    const info = trophaeenzimmer(r.stand).truhe[0]!;
+    expect(r.zeile).toMatch(/^Neu in der Vitrine: /);
+    expect(trophaeenzimmer(r.stand).truhe).toEqual([]);
+    const info = trophaeenzimmer(r.stand).vitrine.stuecke[0]!;
+    expect(info).toMatchObject({ schluessel: 'fundstueck:wilddrachenhorn', ort: { ort: 'vitrine', lage: { spalte: 0, zeile: 0 } } });
     expect(info).toMatchObject({ groesse: SELTENHEIT[BESONDERE_FUNDSTUECKE.wilddrachenhorn.seltenheit].groesse });
     if (info.art === 'fundstueck') expect(info.fundstueck).toMatchObject({ drachenId: 'T1', drache: 'Funkel vom Hof', woche: 30 });
     expect(nimmFundstueckAuf(r.stand, 'wilddrachenhorn', 'T2').neu).toBe(false);
+  });
+
+  it('neue Fundstücke füllen nur freie Plätze: Eingeräumtes bleibt stehen, Herausgenommenes draußen, der Rest liegt in der Truhe', () => {
+    const vitrinenIds = (Object.keys(BESONDERE_FUNDSTUECKE) as FundstueckId[]).filter((id) => !(BESONDERE_FUNDSTUECKE[id] as FundstueckDef).bannstueck);
+    // selbst umgestellt: das Horn steht rechts, der nächste Fund kommt daneben
+    let s = stelleAuf(nimmFundstueckAuf(gestuet(), 'wilddrachenhorn', 'T1').stand, horn, { ort: 'vitrine', lage: { spalte: 1, zeile: 0 } });
+    for (const id of vitrinenIds) s = nimmFundstueckAuf(tiefFrieren(s), id, 'T1').stand;
+    const z = trophaeenzimmer(s);
+    expect(z.vitrine.stuecke.find((x) => x.schluessel === 'fundstueck:wilddrachenhorn')?.ort).toEqual({ ort: 'vitrine', lage: { spalte: 1, zeile: 0 } });
+    expect(z.vitrine.stuecke.length).toBeGreaterThan(1);
+    expect(z.truhe.length).toBeGreaterThan(0);
+    expect(z.vitrine.stuecke.length + z.truhe.length).toBe(vitrinenIds.length);
+    // in die Truhe gelegt bleibt in der Truhe, auch wenn danach ein anderes Stück kommt
+    const weg = legeInsLager(nimmFundstueckAuf(gestuet(), 'wilddrachenhorn', 'T1').stand, horn);
+    const danach = trophaeenzimmer(nimmFundstueckAuf(weg, 'kompass', 'T1').stand);
+    expect(danach.truhe.map((x) => x.schluessel)).toEqual(['fundstueck:wilddrachenhorn']);
+    expect(danach.vitrine.stuecke.map((x) => x.schluessel)).toEqual(['fundstueck:kompass']);
+  });
+
+  it('ein Bannstück bleibt der Vitrine fern: Es steht auf seinem Sockel in der Halle des Wächters', () => {
+    const r = nimmFundstueckAuf(gestuet(), 'bannstueckGlocke', 'T1');
+    expect(r.zeile).toMatch(/liegt in der Truhe/);
+    expect(trophaeenzimmer(r.stand).vitrine.stuecke).toEqual([]);
   });
 
   it('in die Vitrine, nicht in den Pokalschrank; ein Ehrenplatz für genau ein Stück; ins Lager zurück', () => {

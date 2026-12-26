@@ -28,7 +28,7 @@
  *   die Ranken allein weg, Ausklang im Burghof → Spaten beim Krämer → Grabung mit „Karte lesen“ daneben (Maus), die
  *   Szene bleibt offen → beim nächsten Ausflug richtig (Tastatur; die Stelle liest der Test aus den Hinweisen, wie ein Spieler), am selben
  *   Tag die Schlussstation mit dem Helm →
- *   Wandkarte → der Helm aus der Truhe in die Vitrine.
+ *   Wandkarte → der Helm steht in der Vitrine.
  * - Kampf (ADR 0028, Kampfliga ADR 0033) im Vorführstand `kampf`: Plakat mit Spieltag, Ringregel und Gegner laut
  *   Spielplan, Tabelle und Spielplan der Liga → Starts austragen → der Kampf mit der Tastatur bis zum Ende (einmal mit dem
  *   Ruhigen Auge); die Ansage liest der Test aus der Ansage für Bildschirmleser und die Antwort vom Spickzettel, wie ein
@@ -39,7 +39,7 @@
  *   fertigen → Himmelsgletscher planen und aufbrechen → Wochen weiter bis zur Rückkehr → Buch.
  * - Horn-Abenteuer (ADR 0032) im Vorführstand `horn`: Gerücht im Abenteuerbuch → Gerücht nachgehen auf den Wolkenkamm
  *   (Wolkenwand → Windscharte am selben Tag, 1. Probe allein misslingt, 2. am nächsten Tag gelingt → Kessel → Prüfung →
- *   Geschenk am dritten Tag mit geöffneten Wesenswahlen) → Beiname im Steckbrief, Fundstück in Buch und Truhe, Wandkarte.
+ *   Geschenk am dritten Tag mit geöffneten Wesenswahlen) → Beiname im Steckbrief, Fundstück in Buch und Vitrine, Wandkarte.
  *
  * Jeder Test endet ohne Fehler in der Browser-Konsole (`fixtures.ts`). Der Ablauf hängt am Seed, nicht an der Uhr:
  * Das eigene Spiel beginnt mit `?seed=<SEED>`; gewartet wird auf Zustände (`data-raum`, `data-fenster`, `data-woche`,
@@ -1587,15 +1587,11 @@ test('Abenteuer: Schatzsuche vom Gerücht bis in die Vitrine, mit „Karte lesen
     await s.schliesseAlles();
   });
 
-  await test.step('Der Schatz liegt in der Truhe und kommt in die Vitrine', async () => {
+  await test.step('Der Schatz steht von selbst in der Vitrine', async () => {
     await s.setzeHash('#/trophaeenzimmer');
     pruefe(await s.raumBereit(), 'Trophäenzimmer bereit');
     pruefe(await perTastatur(s, /^Vitrine/), 'Vitrine über die Tastatur öffnen');
     const helm = (ort: string) => `[data-fensterschicht] [data-stueck="fundstueck:reiterhelm"][data-ort="${ort}"]`;
-    pruefe(await s.warteAuf(`!!document.querySelector(${JSON.stringify(helm('lager'))})`, 5000), 'Helm in der Truhe');
-    await page.focus(helm('lager'));
-    await s.taste('Enter');
-    await s.taste('Enter');
     pruefe(await s.warteAuf(`!!document.querySelector(${JSON.stringify(helm('raster'))})`, 4000), 'Helm in der Vitrine');
     await s.foto('a7-vitrine-helm');
     await s.schliesseAlles();
@@ -1747,7 +1743,7 @@ test('Werkbank und Expedition: Rezept fertigen, planen, aufbrechen, Brief von un
 /**
  * Horn-Abenteuer (ADR 0032) im Vorführstand `horn`: mit Funkel (D3) vom Gerücht auf dem Wolkenkamm über die
  * Windscharten-Probe (erster Versuch allein misslingt, zweiter gelingt; je ein Ausklang am selben Tag, K9) und die geöffneten Wesenswahlen im Kessel
- * und bei der Prüfung bis zum Wilddrachenhorn in Buch, Steckbrief, Wandkarte und Truhe.
+ * und bei der Prüfung bis zum Wilddrachenhorn in Buch, Steckbrief, Wandkarte und Vitrine.
  */
 test('Horn-Abenteuer auf dem Wolkenkamm: Gerücht, Probe, geöffnete Wahlen, Beiname, Fundstück', async ({ page }, info) => {
   test.setTimeout(info.timeout * 3);
@@ -1833,7 +1829,7 @@ test('Horn-Abenteuer auf dem Wolkenkamm: Gerücht, Probe, geöffnete Wahlen, Bei
     await s.schliesseAlles();
   });
 
-  await test.step('Abenteuerbuch, Steckbrief, Wandkarte und Truhe zeigen den Abschluss', async () => {
+  await test.step('Abenteuerbuch, Steckbrief, Wandkarte und Vitrine zeigen den Abschluss', async () => {
     const buchText = await buchseite('wolkenkamm');
     pruefe(buchText.includes('abgeschlossen'), 'Abenteuerbuch zeigt Abschluss');
     pruefe((await s.zaehle('[data-fensterschicht] [data-eintrag="abenteuer:wilddrachenhorn"][data-zustand="abgeschlossen"]')) === 1, 'Abenteuer als abgeschlossen markiert');
@@ -1857,7 +1853,7 @@ test('Horn-Abenteuer auf dem Wolkenkamm: Gerücht, Probe, geöffnete Wahlen, Bei
     await s.setzeHash('#/trophaeenzimmer');
     pruefe(await s.raumBereit(), 'Trophäenzimmer bereit');
     pruefe(await perTastatur(s, /^Vitrine/), 'Vitrine über die Tastatur öffnen');
-    pruefe(await s.warteAuf(`!!document.querySelector('[data-fensterschicht] [data-stueck="fundstueck:wilddrachenhorn"][data-ort="lager"]')`, 5000), 'Wilddrachenhorn liegt in der Truhe');
+    pruefe(await s.warteAuf(`!!document.querySelector('[data-fensterschicht] [data-stueck="fundstueck:wilddrachenhorn"][data-ort="raster"]')`, 5000), 'Wilddrachenhorn steht in der Vitrine');
     await s.schliesseAlles();
   });
 });

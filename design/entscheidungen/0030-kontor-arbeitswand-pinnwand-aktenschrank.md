@@ -46,3 +46,9 @@ Nachweis: Die Langzeit-Probe ist vor und nach der Änderung byte-gleich (4 Seeds
 ## Nachtrag 2026-11-17: gemalt
 
 Das Kontor ist je Stufe neu gemalt (`werkzeuge/raeume/umbau.py`: nur das Fenster um den alten Schrank bearbeitet, außerhalb gleich): Stufe 1 schlichte helle Eiche, Stufe 2 Nussbaum mit Profil und Konsolfüßen, Stufe 3 Mahagoni mit Rollverschluss über drei Schubladen; die Pinnwand ist leer. Skizze `kontor/arbeitswand` und die Zettel-Skizzen sind weg; Zettel und rote Nadel sind kleine gemalte Teile (`schaustuecke.py`), die Plakette heißt jetzt `trophaeenzimmer/plakette`. Die Nadel eines neuen Zettels sitzt über seiner gemalten Reißzwecke (`ZETTEL.<form>.nadel` aus der Herkunft, Test). Der Bautisch (Kern-x ≈ 1600–2090) steht 46 px rechts der Pinnwand; links von ihm wird nichts frei.
+
+## Nachtrag 2026-12-26: Nächstes Ziel (vorläufig, abzunehmen)
+
+Die Pinnwand bekommt höchstens einen Zettel mit einem langfristigen Ziel (Art `ziel`, eigene Gruppe „Nächstes Ziel“; G8 im [Game-Design-Review](../reviews/2026-12-26-game-design-review.md)). Kandidaten sind die nächste Liga, ein Farbschlag nach dem Wissen des Spielers und der Weg zum Ehrengast ([ADR 0047](0047-ehrengast-der-koeniglichen-liga.md)). Es hängt das begonnene Ziel mit dem größten erfüllten Anteil; Schwellen und Reihenfolge stehen in `ZIEL_AB` und `ZIEL_ARTEN`. Vor dem ersten Start hängt kein Liga-Ziel, damit die Einführung ruhig bleibt.
+
+Der Zettel eilt am wenigsten von allen und verdrängt deshalb nichts im Raum. Er gilt nur als neu, wenn das Ziel wechselt, nicht bei jedem Rufpunkt. Bewusst nicht: Zielliste, Belohnung, selbst angeheftete Ziele, neues Feld im Spielstand.

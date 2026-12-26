@@ -317,6 +317,11 @@ interface BoxtuerAngabe {
    * Ohne Angabe gibt es keine Kopfebene.
    */
   readonly kopfZ?: number;
+  /**
+   * Bühnen-y, unter dem vom Drachen nichts mehr zu sehen ist (beim Fressen hinter der Vorderwand des Trogs): Eine lange
+   * Schnauze schaute sonst unter dem Trog hervor.
+   */
+  readonly sichtbarBis?: number;
 }
 
 /** Ei aus dem Renderer. */

@@ -35,6 +35,9 @@ const WARNSCHILD_FLAECHE = [0.12, 0.35, 0.85, 0.84] as const;
 /** Höchstens so viele Rosetten passen auf eine Tür (weitere nennt die Statuszeile). */
 const ROSETTEN_JE_TUER = 3;
 
+/** So weit (Bühnenpixel) über dem Fuß des Trogs endet der Kopf des fressenden Drachen: mitten hinter der Vorderwand. */
+const TROG_WAND = 14;
+
 function stallVariante(stufe: number): Variante {
   return STALL_VARIANTEN[Math.min(STALL_VARIANTEN.length, Math.max(1, stufe)) - 1]!;
 }
@@ -131,7 +134,7 @@ function aufbauenStall(k: RaumKontext, v: Variante): Szene {
       massstab: massstabFuer(v, d, tuer), spiegeln: zustand.links, schatten: false,
       boxtuer: {
         variante: zustand.variante, kante: tuer.y, tuer: tuerX, ...(jung !== undefined ? { tuerHoehe: Math.round(jung * 10) / 10 } : {}),
-        ...(zustand.variante === 'fressen' ? { schnauze: [anker(v, `fressen-${n}`).x, anker(v, `fressen-${n}`).y] as const, kopfZ: trogEbenen(anker(v, `trog-${n}`)).kopf } : {}),
+        ...(zustand.variante === 'fressen' ? { schnauze: [anker(v, `fressen-${n}`).x, anker(v, `fressen-${n}`).y] as const, kopfZ: trogEbenen(anker(v, `trog-${n}`)).kopf, sichtbarBis: anker(v, `trog-${n}`).y - TROG_WAND } : {}),
       },
       hotspot: { text: `${name}, ${stimmungName(d)} – Box betreten`, aktion: zurBox, zeiger: 'ansehen' },
     });

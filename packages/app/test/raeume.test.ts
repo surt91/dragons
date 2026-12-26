@@ -358,6 +358,8 @@ describe('Szenen aus dem Spielstand', () => {
         if (d.boxtuer?.variante === 'fressen') {
           expect(d.boxtuer.kopfZ, `${w} ${n}`).toBeGreaterThan(hinten.z ?? hinten.y);
           expect(d.boxtuer.kopfZ, `${w} ${n}`).toBeLessThan(vorn.z ?? vorn.y);
+          // Unter dem Trog schaut keine Schnauze hervor
+          expect(d.boxtuer.sichtbarBis, `${w} ${n}`).toBeLessThan(objektRahmen(vorn)!.y1);
         } else expect(d.boxtuer?.kopfZ).toBeUndefined();
         expect([vorn.x, vorn.y, vorn.b]).toEqual([hinten.x, hinten.y, hinten.b]);
         expect(vorn.bild).toBe('stall/tuertrog-rand');

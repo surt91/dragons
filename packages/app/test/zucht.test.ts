@@ -9,7 +9,7 @@ import { fensterAusText } from '../src/lib/fenster.ts';
 import { haltZiel } from '../src/lib/halte.ts';
 import { ladeIndex, ladeVorbereitetenStand, leseIndex } from '../src/lib/spielstaende.ts';
 import {
-  beziehung, ersatzVorschlag, gelegeVon, inzuchtStufe, nachGeneration, ortText, partnerListe, schaleText, spurEndeText,
+  anlagenText, aussichtZeilen, beziehung, ersatzVorschlag, gelegeVon, inzuchtStufe, nachGeneration, ortText, partnerListe, schaleText, spurEndeText,
 } from '../src/lib/zucht.ts';
 import { szeneFuer } from '../src/raeume/index.ts';
 
@@ -80,6 +80,20 @@ describe('Merkmalsspur', () => {
     }
     expect(schritte).toBeGreaterThan(0);
     expect(enden).toContain('Gründer');
+  });
+});
+
+describe('Prognose in Worten', () => {
+  it('nennt nur, was vorkommt, und bei Z-gebundenen Genen Söhne und Töchter getrennt', () => {
+    expect(aussichtZeilen({ art: 'alle', doppelt: 0.25, einfach: 0.5, ohne: 0.25 })).toEqual(['doppelt 25 % · einfach 50 % · gar nicht 25 %']);
+    expect(aussichtZeilen({ art: 'alle', doppelt: 0, einfach: 0, ohne: 1 })).toEqual(['gar nicht 100 %']);
+    expect(aussichtZeilen({ art: 'nachGeschlecht', soehne: { doppelt: 0.5, einfach: 0.5, ohne: 0 }, toechter: { voll: 0.5, ohne: 0.5 } }))
+      .toEqual(['Söhne: doppelt 50 % · einfach 50 %', 'Töchter: einfach 50 %, wirkt voll · gar nicht 50 %']);
+  });
+
+  it('fasst Mengengene nach Eltern zusammen', () => {
+    expect(anlagenText({ mutter: ['scheu', 'mutig'], vater: ['vorsichtig'], mutterNurSoehne: false })).toBe('von der Mutter scheu oder mutig · vom Vater vorsichtig');
+    expect(anlagenText({ mutter: ['träge'], vater: ['bequem'], mutterNurSoehne: true })).toBe('von der Mutter träge, nur an Söhne · vom Vater bequem');
   });
 });
 

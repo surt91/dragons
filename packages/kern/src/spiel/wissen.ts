@@ -8,14 +8,15 @@
  */
 import type { Aussehen } from '../aussehen.ts';
 import { erwarteteInzucht, erzeugeVerwandtschaftsrechner } from '../abstammung.ts';
+import { ELEMENTE } from '../daten/elemente.ts';
 import { ERBKRANKHEITEN, type ErbkrankheitId } from '../daten/erbkrankheiten.ts';
 import { werteLociAus, ausgepraegteIds } from '../genetik/ausdruck.ts';
 import { elementAuspraegung } from '../genetik/element.ts';
 import { dominanzRang, erbweise } from '../genetik/erbgang.ts';
 import { genotyp } from '../genetik/genom.ts';
-import { GEN_KATALOG, locusDef } from '../genetik/katalog.ts';
-import type { AllelId, Genom, LocusId } from '../genetik/typen.ts';
-import { type Kreuzbarkeit, type Artanteile, kreuzbarkeit } from '../kreuzbarkeit.ts';
+import { GEN_KATALOG, allelDef, locusDef } from '../genetik/katalog.ts';
+import type { AllelId, ElementId, Genom, LocusId } from '../genetik/typen.ts';
+import { type Kreuzbarkeit, type Artanteile, artanteileNachwuchs, kreuzbarkeit } from '../kreuzbarkeit.ts';
 import { ARTEN } from '../daten/arten.ts';
 import type { ArtId } from '../daten/referenz-aussehen.ts';
 import { erzeugeReferenztier } from '../genetik/gruender.ts';
@@ -43,6 +44,7 @@ import { type Pokal, pokale } from './wettbewerb-anzeige.ts';
 import { TECHNIK, TECHNIKEN } from './daten/zuwendung.ts';
 import { reitGrund } from './bindungsmomente.ts';
 import { schwerpunktText } from './zuwendung.ts';
+import { type Zuchtziel, standardArtVon, zuchtzieleVon } from './standard.ts';
 import { titelName } from './titel.ts';
 
 /** Mendel-Loci mit sichtbarem Merkmal, die das Zuchtnotizbuch auswertet. */
@@ -569,10 +571,13 @@ export function sichtbareInfo(
 export interface LocusPrognose {
   readonly locus: LocusId;
   readonly name: string;
-  /** Genotypen der Nachkommen; bei Z-Loci mit ♀ für hemizygote Töchter. */
-  readonly genotypen: readonly { readonly genotyp: string; readonly anteil: number }[];
   /**
-   * Ausprägungen (nur Mendel-, Element- und Parameter-Loci); verdeckte Anlagen mit „verdeckt: …“, wenn das verdeckende
+   * Nur additive Loci (Mengengene), sonst `null`: Welche Anlagen jeder Elternteil weitergeben kann, in Worten.
+   * Statt einer Ausprägung, denn dort zählt erst die Summe vieler Gene.
+   */
+  readonly anlagen: ElternAnlagen | null;
+  /**
+   * Ausprägungen (nur Mendel-, Element- und Parameter-Loci, sonst leer); verdeckte Anlagen mit „verdeckt: …“, wenn das verdeckende
    * Gen bei beiden Eltern bekannt ist (Flügelform bei flügellosen Kindern).
    */
   readonly phaenotypen: readonly { readonly auspraegung: string; readonly anteil: number }[];
@@ -580,7 +585,45 @@ export interface LocusPrognose {
   readonly unsicher: boolean;
 }
 
+export interface ElternAnlagen {
+  /** Namen der verschiedenen Allele der Mutter (eines, wenn sie reinerbig ist). */
+  readonly mutter: readonly string[];
+  readonly vater: readonly string[];
+  /** Z-gebundenes Gen einer ZW-Mutter: Töchter bekommen von ihr nichts. */
+  readonly mutterNurSoehne: boolean;
+}
+
+/** Anteile der Kinder nach Kopien des Ideal-Allels; zusammen 1. */
+export interface KopienAnteile {
+  readonly doppelt: number;
+  readonly einfach: number;
+  readonly ohne: number;
+}
+
+/**
+ * Aussicht eines Paares auf ein Ideal-Allel. Bei Z-gebundenen Genen einer ZW-Mutter getrennt nach Geschlecht: Töchter
+ * haben nur ein Z, dort wirkt ein einzelnes Ideal-Gen voll. Söhne und Töchter summieren sich je für sich zu 1.
+ */
+export type ZuchtzielAussicht =
+  | ({ readonly art: 'alle' } & KopienAnteile)
+  | {
+    readonly art: 'nachGeschlecht';
+    readonly soehne: KopienAnteile;
+    readonly toechter: { readonly voll: number; readonly ohne: number };
+  };
+
+export interface ZuchtzielPrognose extends Zuchtziel {
+  /** `null` = das Gen ist bei mindestens einem Elternteil unbekannt. */
+  readonly aussicht: ZuchtzielAussicht | null;
+  /** Mindestens ein Elterngenotyp ist nur „wahrscheinlich“ erschlossen. */
+  readonly unsicher: boolean;
+}
+
 export interface Prognose {
+  /** Artanteile der Kinder; danach richtet sich ihr Standard. */
+  readonly artanteile: Artanteile;
+  /** Zuchtziele des Standards der Kinder; leer, wenn sie keinen haben (Mischlinge). */
+  readonly zuchtziele: readonly ZuchtzielPrognose[];
   readonly inzucht: number;
   readonly kreuzbarkeit: Kreuzbarkeit;
   readonly loci: readonly LocusPrognose[];
@@ -618,7 +661,16 @@ export function prognose(stand0: Spielstand, mutterId: string, vaterId: string):
     loci.push(locusPrognose(locus, gm, gv, zmutterW, verdecktAnteil(locus, bm, bv, zmutterW)));
   }
   for (const l of GEN_KATALOG.loci) if (!PROGNOSE_LOCI.includes(l.id) && !l.verdeckt) unbekannteLoci.push(l.id);
+  const artanteile = artanteileNachwuchs(m.artanteile, v.artanteile);
   return {
+    artanteile,
+    zuchtziele: zuchtzieleVon(standardArtVon(artanteile)).map((z) => {
+      const gm = bm[z.locus];
+      const gv = bv[z.locus];
+      return gm && gv
+        ? { ...z, aussicht: zuchtzielAussicht(z, gm, gv, zmutterW), unsicher: istUnsicher(gm, gv) }
+        : { ...z, aussicht: null, unsicher: false };
+    }),
     inzucht: erwarteteInzucht(stand.stammbaum, mutterId, vaterId),
     kreuzbarkeit: kreuzbarkeit(m.artanteile, v.artanteile),
     loci,
@@ -638,6 +690,22 @@ function nachkommenGenotypen(locus: LocusId, gm: BekannterGenotyp, gv: Bekannter
     e === 'W' ? { allele: [s], hemizygot: true, anteil: pe * ps } : { allele: [e, s].sort(), hemizygot: false, anteil: pe * ps })));
 }
 
+const istUnsicher = (gm: BekannterGenotyp, gv: BekannterGenotyp): boolean => gm.sicherheit < 1 || gv.sicherheit < 1;
+
+function zuchtzielAussicht(z: Zuchtziel, gm: BekannterGenotyp, gv: BekannterGenotyp, mutterZW: boolean): ZuchtzielAussicht {
+  const kinder = nachkommenGenotypen(z.locus, gm, gv, mutterZW);
+  /** Anteil mit `n` Ideal-Allelen unter den Kindern mit einem (hemizygot) bzw. zwei Allelen. */
+  const anteil = (hemizygot: boolean, n: number): number => {
+    const gruppe = kinder.filter((k) => k.hemizygot === hemizygot);
+    const summe = (liste: typeof kinder) => liste.reduce((x, k) => x + k.anteil, 0);
+    return summe(gruppe.filter((k) => k.allele.filter((a) => a === z.ideal).length === n)) / summe(gruppe);
+  };
+  const kopien: KopienAnteile = { doppelt: anteil(false, 2), einfach: anteil(false, 1), ohne: anteil(false, 0) };
+  return kinder.some((k) => k.hemizygot)
+    ? { art: 'nachGeschlecht', soehne: kopien, toechter: { voll: anteil(true, 1), ohne: anteil(true, 0) } }
+    : { art: 'alle', ...kopien };
+}
+
 /**
  * Anteil der Nachkommen, bei denen ein Gen durch Epistasie verdeckt ist (Flügelform bei flügellosen Kindern), wenn das
  * verdeckende Gen bei beiden Eltern bekannt ist; sonst `null`. Die Kopplung beider Gene bleibt unberücksichtigt.
@@ -653,24 +721,23 @@ function verdecktAnteil(
 
 function locusPrognose(locus: LocusId, gm: BekannterGenotyp, gv: BekannterGenotyp, mutterZW: boolean, verdeckt: number | null): LocusPrognose {
   const def = locusDef(locus);
-  const genotypen = new Map<string, number>();
   const phaenotypen = new Map<string, number>();
   const zaehle = (text: string | null, anteil: number) => {
     if (text && anteil > 0) phaenotypen.set(text, (phaenotypen.get(text) ?? 0) + anteil);
   };
   for (const k of nachkommenGenotypen(locus, gm, gv, mutterZW)) {
-    const schluessel = k.hemizygot ? `${k.allele[0]} ♀` : k.allele.join('/');
-    genotypen.set(schluessel, (genotypen.get(schluessel) ?? 0) + k.anteil);
     zaehle(phaenotypLabel(locus, k.allele), k.anteil * (1 - (verdeckt ?? 0)));
     zaehle(phaenotypLabel(locus, k.allele, true), k.anteil * (verdeckt ?? 0));
   }
-  const liste = (m: Map<string, number>) => [...m.entries()].map(([k, anteil]) => ({ k, anteil })).sort((a, b) => b.anteil - a.anteil);
+  /** Verschiedene Anlagen, die schwächste zuerst. */
+  const namen = (g: BekannterGenotyp) => [...new Set(g.allele)].map((a) => allelDef(locus, a)).sort((a, b) => (a.wert ?? 0) - (b.wert ?? 0)).map((a) => a.name);
   return {
     locus,
     name: def.name,
-    genotypen: liste(genotypen).map(({ k, anteil }) => ({ genotyp: k, anteil })),
-    phaenotypen: liste(phaenotypen).map(({ k, anteil }) => ({ auspraegung: k, anteil })),
-    unsicher: gm.sicherheit < 1 || gv.sicherheit < 1,
+    anlagen: def.art === 'additiv'
+      ? { mutter: namen(gm), vater: namen(gv), mutterNurSoehne: def.chromosom === 'Z' && mutterZW } : null,
+    phaenotypen: [...phaenotypen.entries()].map(([auspraegung, anteil]) => ({ auspraegung, anteil })).sort((a, b) => b.anteil - a.anteil),
+    unsicher: istUnsicher(gm, gv),
   };
 }
 
@@ -692,11 +759,16 @@ export function verdecktIm(genom: Genom, locus: LocusId): boolean {
   return e !== undefined && genotyp(genom, e.locus).every((a) => a === e.allel);
 }
 
+/** Element in Worten: „Feuer“, „Magma“ oder bei zwei Elementen ohne Hybrid „Doppel Feuer/Wind“. */
+export function elementName(e: { readonly element: ElementId | null; readonly elemente: readonly ElementId[] }): string {
+  const name = (id: ElementId) => ELEMENTE.find((x) => x.id === id)?.name ?? id;
+  return e.element ? name(e.element) : `Doppel ${e.elemente.map(name).join('/')}`;
+}
+
 function auspraegungText(locus: LocusId, allele: readonly AllelId[]): string | null {
   const def = locusDef(locus);
   if (def.art === 'element') {
-    const e = elementAuspraegung(allele);
-    return e.element ?? `Doppel ${e.elemente.join('/')}`;
+    return elementName(elementAuspraegung(allele));
   }
   if (def.art === 'parameter') {
     const namen = [...new Set(allele.map((id) => def.allele.find((a) => a.id === id)?.name ?? id))];

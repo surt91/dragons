@@ -166,8 +166,4 @@
   .seiten :global(.kinder ~ p) {
     margin: 0.15rem 0 0;
   }
-  /* Prognose in kleiner Schrift, hängend eingezogen hinter dem Punkt */
-  .seiten :global(.loci) {
-    font-size: var(--groesse-klein);
-  }
 </style>

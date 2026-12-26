@@ -6,11 +6,12 @@
  * Spielstands dienen hier nur für das, was der Spieler ohnehin sieht (Aussehen, Geschlecht, Wohnort, Stammbaum).
  */
 import {
-  type AllelSpur, type Artanteile, type Aussehen, type Drache, type EiAussehen, type EiInfo, type LinienEintrag, type LinienOrt, type PartnerArt, type Spielstand, RUECKDECKUNG,
+  type AllelSpur, type Artanteile, type ElternAnlagen, type KopienAnteile, type ZuchtzielAussicht, type Aussehen, type Drache, type EiAussehen, type EiInfo, type LinienEintrag, type LinienOrt, type PartnerArt, type Spielstand, RUECKDECKUNG,
   SPIEL_ART, artanteileNachwuchs, aussehenVon, bruthausInfo, deckkatalog, erwarteteInzucht, istZuchtreif, lebensphase, mitPartner, rueckdeckungenImJahr, stallDrachen,
   standardArtVon, zuchtbuch, istUnterwegs,
 } from '@drachen/kern';
 import { kurzname } from '../raeume/hilfen.ts';
+import { formatAnteil } from './texte.ts';
 
 // ---------------------------------------------------------------- Arten
 
@@ -33,6 +34,37 @@ export function nachwuchsAnteile(stand: Spielstand, mutterId: string, vaterId: s
   const s = mitPartner(stand, vaterId);
   const m = s.drachen[mutterId], v = s.drachen[vaterId];
   return m && v ? artanteileNachwuchs(m.artanteile, v.artanteile) : null;
+}
+
+// ---------------------------------------------------------------- Prognose
+
+/** Warum es keine Zuchtziele gibt (`artBezeichnung`, `artMischung`): Mischlinge und Arten ohne Standard. */
+export function ohneZuchtzieleText(art: string, mischung: string | null): string {
+  return mischung !== null ? `Ein ${art} hat keine Zuchtziele.` : `Für ${art} gibt es noch keinen Standard.`;
+}
+
+/** „doppelt 25 % · einfach 50 %“; was nicht vorkommt, fehlt. */
+const anteileText = (teile: readonly { wort: string; anteil: number; zusatz?: string }[]): string =>
+  teile.filter((t) => t.anteil > 0).map((t) => `${t.wort} ${formatAnteil(t.anteil)}${t.zusatz ?? ''}`).join(' · ');
+
+const kopienText = (k: KopienAnteile): string =>
+  anteileText([{ wort: 'doppelt', anteil: k.doppelt }, { wort: 'einfach', anteil: k.einfach }, { wort: 'gar nicht', anteil: k.ohne }]);
+
+/** Wie oft ein Kind das Ideal-Gen trägt, je Zeile ein Text: eine für alle Kinder oder je eine für Söhne und Töchter. */
+export function aussichtZeilen(a: ZuchtzielAussicht): string[] {
+  switch (a.art) {
+    case 'alle': return [kopienText(a)];
+    case 'nachGeschlecht': return [
+      `Söhne: ${kopienText(a.soehne)}`,
+      `Töchter: ${anteileText([{ wort: 'einfach', anteil: a.toechter.voll, zusatz: ', wirkt voll' }, { wort: 'gar nicht', anteil: a.toechter.ohne }])}`,
+    ];
+    default: return a satisfies never;
+  }
+}
+
+/** Mengengene: „von der Mutter scheu oder mutig · vom Vater vorsichtig“. */
+export function anlagenText(a: ElternAnlagen): string {
+  return `von der Mutter ${a.mutter.join(' oder ')}${a.mutterNurSoehne ? ', nur an Söhne' : ''} · vom Vater ${a.vater.join(' oder ')}`;
 }
 
 // ---------------------------------------------------------------- Gelege

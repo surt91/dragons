@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   AUFZUCHT, LEISTUNGSATTRIBUTE, artmass, berechnePotenzial, erzeugeReferenztier, FACHGEBIETE, GERAET_LOCI, GERAETE, PROGNOSE_LOCI, SPANNE_JE_STUFE, type Spielstand, auspraegung, baueAus,
   belegteStellplaetze, deserialisiere, pruefeGeraetekauf, entlassePersonal, fuenfStufen, glanzAuspraegung, kaufeGeraet,
-  personalKandidaten, prognose, serialisiere, sichtbareInfo, stellePersonalEin, symmetrieAuspraegung, zuchtnotizbuch,
+  IDEALSTANDARD, SPIEL_ARTEN, type GeraetId, type Prognose, type SpielArt, bekannteGenotypen, locusDef, personalKandidaten, prognose, serialisiere, sichtbareInfo, stellePersonalEin, symmetrieAuspraegung, zuchtnotizbuch,
 } from '../../src/index.ts';
 import { direktBekannt, genauigkeit } from '../../src/spiel/wissen.ts';
 import { aendereDrache, fuegeTierHinzu, leeresGestuet, reich, mitLabor } from './hilfen.ts';
@@ -223,15 +223,92 @@ describe('Prognose (Erbfolge-Abakus)', () => {
 
     const voll = prognose(kaufeGeraet(kaufeGeraet(s, 'erbfolgeAbakus'), 'pigmentprisma'), w, m);
     const alb = voll.loci.find((l) => l.locus === 'ALB')!;
-    expect(alb.genotypen).toEqual([{ genotyp: 'A/a', anteil: 0.5 }, { genotyp: 'A/A', anteil: 0.25 }, { genotyp: 'a/a', anteil: 0.25 }]);
     expect(alb.phaenotypen).toEqual([{ auspraegung: 'pigmentiert', anteil: 0.75 }, { auspraegung: 'Albino', anteil: 0.25 }]);
     expect(alb.unsicher).toBe(false);
-    // Z-gebunden: Töchter (♀) bekommen nur das Z des Vaters.
-    const iri = voll.loci.find((l) => l.locus === 'IRI')!;
-    expect(iri.genotypen.reduce((x, g) => x + g.anteil, 0)).toBeCloseTo(1, 9);
-    expect(iri.genotypen.some((g) => g.genotyp.endsWith('♀'))).toBe(true);
+    for (const l of voll.loci) {
+      if (l.anlagen) expect(l.phaenotypen).toEqual([]);
+      else expect(l.phaenotypen.reduce((x, p) => x + p.anteil, 0)).toBeCloseTo(1, 9);
+    }
     expect(voll.inzucht).toBe(0);
     expect(voll.kreuzbarkeit.stufe).toBe('gleich');
+  });
+
+  const GENGERAETE = ['pigmentprisma', 'musterlinse', 'skelettspiegel', 'elementarResonator', 'gemuetspendel'] as const;
+  /** Paar mit Abakus und den genannten Geräten. */
+  function paar(
+    mutter: { art: SpielArt; genotypen?: Record<string, string[]> }, vater: { art: SpielArt; genotypen?: Record<string, string[]> },
+    geraete: readonly GeraetId[] = GENGERAETE, seed = 4,
+  ) {
+    const m = fuegeTierHinzu(mitLabor(reich(leeresGestuet(seed))), { ...mutter, geschlecht: 'weiblich' });
+    const v = fuegeTierHinzu(m.stand, { ...vater, geschlecht: 'maennlich' });
+    return { s: { ...v.stand, geraete: ['erbfolgeAbakus' as const, ...geraete] }, m: m.id, v: v.id };
+  }
+  const ziel = (p: Prognose, locus: string) => p.zuchtziele.find((z) => z.locus === locus)!;
+
+  it('nennt alle Zuchtziele des Standards der Kinder; die Anteile summieren sich zu 1', () => {
+    for (const art of SPIEL_ARTEN) {
+      for (let seed = 1; seed <= 5; seed++) {
+        const { s, m, v } = paar({ art }, { art }, GENGERAETE, seed);
+        const p = prognose(s, m, v);
+        expect(Object.fromEntries(p.zuchtziele.map((z) => [z.locus, z.ideal]))).toEqual(IDEALSTANDARD[art].ideal);
+        for (const { aussicht: a } of p.zuchtziele) {
+          expect(a).not.toBeNull();
+          if (a!.art === 'alle') expect(a!.doppelt + a!.einfach + a!.ohne).toBeCloseTo(1, 9);
+          else {
+            expect(a!.soehne.doppelt + a!.soehne.einfach + a!.soehne.ohne).toBeCloseTo(1, 9);
+            expect(a!.toechter.voll + a!.toechter.ohne).toBeCloseTo(1, 9);
+          }
+        }
+      }
+    }
+  });
+
+  it('zählt die Kopien des Ideal-Gens; Töchter tragen ein Z-gebundenes nur einmal, aber voll', () => {
+    const f = paar({ art: 'funkendrache', genotypen: { HUE: ['bernstein', 'zitrin'] } }, { art: 'funkendrache', genotypen: { HUE: ['bernstein', 'zitrin'] } });
+    expect(ziel(prognose(f.s, f.m, f.v), 'HUE').aussicht).toEqual({ art: 'alle', doppelt: 0.25, einfach: 0.5, ohne: 0.25 });
+    // Die Mutter gibt ihr Z nur an Söhne, der Vater ist mischerbig.
+    const h = paar({ art: 'himmelsdrache', genotypen: { IRI: ['opal'] } }, { art: 'himmelsdrache', genotypen: { IRI: ['opal', 'matt'] } });
+    expect(ziel(prognose(h.s, h.m, h.v), 'IRI').aussicht).toEqual({
+      art: 'nachGeschlecht', soehne: { doppelt: 0.5, einfach: 0.5, ohne: 0 }, toechter: { voll: 0.5, ohne: 0.5 },
+    });
+  });
+
+  it('unbekannte Gene liefern keine Aussicht, auch wenn nur ein Elternteil unbekannt ist', () => {
+    const { s, m, v } = paar({ art: 'funkendrache' }, { art: 'funkendrache' }, []);
+    // Ein früherer Befund macht nur die Farbgene der Mutter bekannt.
+    const p = prognose(aendereDrache(s, m, { befund: ['pigmentprisma'] }), m, v);
+    expect(bekannteGenotypen(aendereDrache(s, m, { befund: ['pigmentprisma'] }), m)).toHaveProperty('HUE');
+    expect(ziel(p, 'HUE')).toMatchObject({ aussicht: null, unsicher: false });
+    for (const z of p.zuchtziele) expect(z.aussicht === null).toBe(p.unbekannteLoci.includes(z.locus));
+  });
+
+  it('nur erschlossene Gene bleiben auch beim Zuchtziel unsicher', () => {
+    const { s, m, v } = paar({ art: 'funkendrache' }, { art: 'funkendrache' });
+    const p = prognose(s, m, v);
+    for (const z of p.zuchtziele) expect(z.unsicher).toBe(p.loci.find((l) => l.locus === z.locus)!.unsicher);
+  });
+
+  it('Zuchtziele richten sich nach der Art der Kinder: Mischlinge haben keine, bei drei Vierteln zählt die Hauptart', () => {
+    const { s, m, v } = paar({ art: 'funkendrache' }, { art: 'glutdrache' });
+    expect(prognose(s, m, v).zuchtziele).toEqual([]);
+    const rueckkreuzung = aendereDrache(s, m, { artanteile: { funkendrache: 0.5, glutdrache: 0.5 } });
+    expect(Object.fromEntries(prognose(rueckkreuzung, m, v).zuchtziele.map((z) => [z.locus, z.ideal]))).toEqual(IDEALSTANDARD.glutdrache.ideal);
+  });
+
+  it('Anzeigetexte nennen Namen statt Allel-IDs, auch bei Elementen und Mengengenen', () => {
+    for (const art of SPIEL_ARTEN) {
+      const { s, m, v } = paar({ art, genotypen: { ELEM: ['feuer', 'gift'] } }, { art, genotypen: { ELEM: ['eis', 'gift'], CALM: ['s0', 's3'] } });
+      for (const l of prognose(s, m, v).loci) {
+        // Nach Abzug der Namen darf keine Allel-ID als Wort übrig bleiben.
+        const def = locusDef(l.locus);
+        const namen = new Set(def.allele.map((a) => a.name));
+        const ohneNamen = (t: string) => [...namen].sort((a, b) => b.length - a.length).reduce((rest, n) => rest.replaceAll(n, ' '), t);
+        const texte = [...l.phaenotypen.map((p) => p.auspraegung), ...(l.anlagen ? [...l.anlagen.mutter, ...l.anlagen.vater] : [])];
+        expect(texte.length).toBeGreaterThan(0);
+        if (l.anlagen) for (const t of texte) expect(namen).toContain(t);
+        for (const t of texte) for (const { id } of def.allele) expect(ohneNamen(t).split(/[ /]+/)).not.toContain(id);
+      }
+    }
   });
 });
 

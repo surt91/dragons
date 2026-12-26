@@ -256,7 +256,7 @@ export {
   type Veranstaltung, type Festtag,
 } from './festtage.ts';
 export {
-  rassestandard, standardtreue, standardvergleich, vergleicheAussehen, idealPhaenotyp, idealstandardVon, standardArtVon,
+  rassestandard, standardtreue, standardvergleich, vergleicheAussehen, idealPhaenotyp, idealstandardVon, standardArtVon, type Zuchtziel,
   ERBGANG_NAMEN, type Rassestandard,
   type StandardEintrag, type Standardvergleich, type MerkmalVergleich, type Erbgang,
 } from './standard.ts';
@@ -368,6 +368,7 @@ export {
   sichtbareInfo, artmass, zuchtnotizbuch, bekannteGenotypen, prognose, fuenfStufen, NOTIZBUCH_LOCI, PROGNOSE_LOCI, hatGeraet,
   wissenschaftlerStufe, bekannteGeraete, genGeraete, phaenotypLabel, verdecktIm, auspraegungImTier, type AuspraegungArt,
   type SichtbareInfo, type WertAnzeige, type TraegerAnzeige, type BekannterGenotyp, type Prognose, type LocusPrognose,
+  type ElternAnlagen, type KopienAnteile, type ZuchtzielAussicht, type ZuchtzielPrognose,
   type Verweis, type BindungsAnzeige, type EigenheitAnzeige,
 } from './wissen.ts';
 export {

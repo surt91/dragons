@@ -22,7 +22,7 @@
   import { type InfoSchluessel, genZusatz } from '../lib/katalog.ts';
   import { spiel } from '../lib/spiel.svelte.ts';
   import { oberflaeche } from '../lib/oberflaeche.svelte.ts';
-  import { gelegeVon, schaleText } from '../lib/zucht.ts';
+  import { gelegeVon, ohneZuchtzieleText, schaleText } from '../lib/zucht.ts';
   import { anzahl, attributName, datumText, formatAnteil, formatGold } from '../lib/texte.ts';
 
   interface Props {
@@ -135,9 +135,7 @@
       // Mischlinge (und Arten ohne Idealstandard) haben keinen Rassestandard, also auch keine Zuchtziele.
       liste.push({
         titel: 'Zuchtziele', info: 'zuchtziel', zeichen: 'stern', filtern: false, zeilen: [], fehltZeichen: 'kreuz',
-        fehlt: erstes.mischung !== null
-          ? `Ein ${erstes.art} hat keine Zuchtziele.`
-          : `Für ${erstes.art} gibt es noch keinen Standard.`,
+        fehlt: ohneZuchtzieleText(erstes.art, erstes.mischung),
       });
     }
     if (ziele.length) {

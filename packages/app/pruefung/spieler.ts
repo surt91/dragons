@@ -267,6 +267,17 @@ export class Spieler {
     return this.auswerten(`(() => { const s = document.querySelector('[data-raum]')?.dataset ?? {}; return { raum: s.raum, fenster: s.fenster, woche: Number(s.woche), beschaeftigt: s.beschaeftigt === 'ja' }; })()`);
   }
 
+  async klickeKreuz(): Promise<void> {
+    await this.page.locator('[data-fensterschicht]').getByRole('button', { name: 'Schließen (Esc)' }).click();
+    await this.ruhe();
+  }
+
+  /** Klick auf die abgedunkelte Bühne neben dem Fenster. */
+  async klickeDaneben(): Promise<void> {
+    await this.page.locator('[data-fensterschicht]').click({ position: { x: 4, y: 4 } });
+    await this.ruhe();
+  }
+
   /** Schließt Fenster mit Escape, bis keins mehr offen ist (die Rückfrage „Weiter?“ bleibt). */
   async schliesseAlles(): Promise<void> {
     for (let i = 0; i < 6; i++) {

@@ -183,9 +183,9 @@ export type AuftragVon<A extends FensterArt> = Extract<FensterAuftrag, { art: A 
 /**
  * Ob sich ein Fenster wegklicken lässt (Esc, Klick neben das Fenster). Nicht wegklickbar ist ein laufendes Minispiel mit
  * Folgen: Solange es offen ist, wirken auch die Tasten der App nicht, es endet nur über seine eigenen Knöpfe, und das
- * Ergebnis ersetzt es (`Oberflaeche.trageAus`). Vollständig über alle Fensterarten.
+ * Ergebnis ersetzt es (`Oberflaeche.trageAus`). `nurEsc`: Esc schließt, ein Klick daneben nicht. Vollständig über alle Fensterarten.
  */
-const WEGKLICKBAR: { readonly [A in FensterArt]: boolean } = {
+const WEGKLICKBAR: { readonly [A in FensterArt]: boolean | 'nurEsc' } = {
   minispiel: false,
   // die Probe hat Folgen (ihr Ergebnis entscheidet die Wahl); ein begonnener Lauf zählt
   probe: false,
@@ -200,13 +200,23 @@ const WEGKLICKBAR: { readonly [A in FensterArt]: boolean } = {
   ergebnis: true, preisverleihung: true, post: true, brief: true, kalender: true, einraeumen: true, truhe: true, schubladenschrank: true,
   erinnerung: true, wandstueck: true, stueck: true, finanzen: true, notizbuch: true, rivale: true, rivalenVorstellung: true, pinnwand: true, aktenschrank: true, training: true, sonnenwiese: true,
   menue: true, einstieg: true,
-  // Gründen ohne Siegel: Beim ersten Start geht es klassisch weiter, sonst bleibt der laufende Stand
-  gruenden: true,
+  // Ein Klick daneben verwürfe eine halb ausgefüllte Urkunde; Esc bricht ab wie das Schließkreuz
+  gruenden: 'nurEsc',
   handbuch: true,
 };
 
 export function wegklickbar(f: FensterAuftrag): boolean {
-  return WEGKLICKBAR[f.art];
+  return WEGKLICKBAR[f.art] !== false;
+}
+
+/** Schließt auch ein Klick neben das Fenster? Sonst nur Esc und seine eigenen Knöpfe. */
+export function danebenSchliesst(f: FensterAuftrag): boolean {
+  return WEGKLICKBAR[f.art] === true;
+}
+
+/** Kennung eines Fensters im Stapel: Gleiche Aufträge sind dasselbe Fenster. */
+export function fensterSchluessel(f: FensterAuftrag): string {
+  return JSON.stringify(f);
 }
 
 /** Was ein Klick auf einen Hotspot tut. */

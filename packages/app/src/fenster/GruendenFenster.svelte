@@ -1,8 +1,10 @@
 <!--
   Gestüt gründen (ADR 0031): Urkunde ausfüllen (Name, Züchter, Kennzeichen, Wappen, Voreinstellung) → Startweg wählen →
-  Gründungsmarkt bzw. Gründerwerkstatt → siegeln. Neben einem laufenden Gestüt legt das Siegel ein weiteres an (ADR 0050). Beim ersten Start geht es nach dem Schließen klassisch weiter (Einstieg).
+  Gründungsmarkt bzw. Gründerwerkstatt → siegeln. Neben einem laufenden Gestüt legt das Siegel ein weiteres an
+  (ADR 0050). Beim ersten Start geht es nach dem Schließen klassisch weiter (Einstieg); der Knopf auf der Urkunde heißt
+  dann „Klassisch beginnen“ statt „Abbrechen“. Schließkreuz und Esc tun in jedem Schritt dasselbe wie dieser Knopf, ein Klick neben das Fenster schließt nicht (`WEGKLICKBAR`).
   Prüfungen kommen aus dem Kern (`pruefeUrkunde`, `pruefeNeuesSpiel`). Haken: `data-gruenden` (Schritt),
-  `data-voreinstellung`, `data-startweg`, `data-gruenden-weiter`, `data-siegeln`.
+  `data-voreinstellung`, `data-startweg`, `data-gruenden-weiter`, `data-gruenden-zurueck`, `data-siegeln`.
 -->
 <script lang="ts">
   import { untrack } from 'svelte';
@@ -109,7 +111,7 @@
 
   function zurueck(): void {
     switch (schritt) {
-      case 'urkunde': schliessen(); return;
+      case 'urkunde': abbrechen(); return;
       case 'start': schritt = 'urkunde'; return;
       case 'markt': case 'werkstatt': schritt = 'start'; return;
       default: schritt satisfies never;
@@ -144,6 +146,15 @@
     // betreten schließt alle Fenster, auch dieses
     oberflaeche.betrete('hof');
     oberflaeche.oeffne({ art: 'einstieg' });
+  }
+
+  /** Der Knopf links neben „Weiter“; ohne Siegel beginnt beim ersten Start das klassische Spiel (`abbrechen`). */
+  function zurueckText(sch: GruendenSchritt): string {
+    switch (sch) {
+      case 'urkunde': return spiel.gruendungAnbieten ? 'Klassisch beginnen' : 'Abbrechen';
+      case 'start': case 'markt': case 'werkstatt': return 'Zurück';
+      default: return sch satisfies never;
+    }
   }
 
   /** Schließen ohne Siegel: Beim ersten Start geht es mit dem klassischen Spiel weiter. */
@@ -240,7 +251,7 @@
       {#if schritt === 'urkunde'}
         <button type="button" class="knopf leise" onclick={() => dateiFeld?.click()} data-gruenden-laden><Piktogramm name="laden" /> Spielstand laden …</button>
       {/if}
-      <button type="button" class="knopf leise" onclick={zurueck}>{schritt === 'urkunde' ? 'Abbrechen' : 'Zurück'}</button>
+      <button type="button" class="knopf leise" onclick={zurueck} data-gruenden-zurueck>{zurueckText(schritt)}</button>
       {#if knopf === 'weiter'}
         <span data-gruenden-weiter><Aktionsknopf grund={weiterGrund} onclick={weiter}>Weiter</Aktionsknopf></span>
       {:else}

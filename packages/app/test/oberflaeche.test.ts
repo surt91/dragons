@@ -210,6 +210,65 @@ describe('Fensterstapel und Oberfläche (oberflaeche.svelte.ts)', () => {
     expect(oberflaeche.oben).toBeUndefined();
   });
 
+  it('schliesseOberstes nutzt die Logik, die das gezeigte Fenster angemeldet hat', () => {
+    // wie der Einstieg: schließt und öffnet das nächste Fenster
+    oberflaeche.oeffne({ art: 'einstieg' });
+    const abmelden = oberflaeche.meldeSchliessweg(() => {
+      oberflaeche.schliesse();
+      oberflaeche.oeffne({ art: 'jahreszeit' });
+    });
+    oberflaeche.schliesseOberstes();
+    expect(oberflaeche.fenster).toEqual([{ art: 'jahreszeit' }]);
+
+    // Der Einstieg ist noch nicht abgebaut: Seine Logik gilt nicht für das nachgerückte Fenster
+    oberflaeche.schliesseOberstes();
+    expect(oberflaeche.fenster).toEqual([]);
+    abmelden();
+  });
+
+  it('die Logik eines abgebauten Fensters bleibt nicht hängen, seine späte Abmeldung löscht keine neue', () => {
+    let alt = 0;
+    let neu = 0;
+    oberflaeche.oeffne({ art: 'post' });
+    const altAb = oberflaeche.meldeSchliessweg(() => alt++);
+    altAb();
+    oberflaeche.schliesseOberstes();
+    expect([alt, oberflaeche.fenster.length]).toEqual([0, 0]);
+
+    oberflaeche.oeffne({ art: 'post' });
+    const zweitesAb = oberflaeche.meldeSchliessweg(() => alt++);
+    oberflaeche.ersetze({ art: 'kalender' });
+    const neuAb = oberflaeche.meldeSchliessweg(() => neu++);
+    zweitesAb();
+    oberflaeche.schliesseOberstes();
+    expect([alt, neu]).toEqual([0, 1]);
+    neuAb();
+  });
+
+  it('ein Fenster darüber verdeckt die Logik des unteren, bis es wieder oben liegt und sich neu anmeldet', () => {
+    let unten = 0;
+    oberflaeche.oeffne({ art: 'gruenden' });
+    const ab = oberflaeche.meldeSchliessweg(() => unten++);
+    oberflaeche.oeffne({ art: 'handbuch' });
+    oberflaeche.schliesseOberstes();
+    expect(oberflaeche.fenster).toEqual([{ art: 'gruenden' }]);
+    expect(unten).toBe(0);
+    ab();
+    const wiederAb = oberflaeche.meldeSchliessweg(() => unten++);
+    oberflaeche.schliesseOberstes();
+    expect(unten).toBe(1);
+    wiederAb();
+  });
+
+  it('jedes Fenster steckt in Fenster.svelte und meldet so seinen Schließweg an; Esc und Klick daneben umgehen ihn nicht', () => {
+    const fenster = SVELTE.filter(([p]) => /^fenster\/.+Fenster\.svelte$/.test(p));
+    expect(fenster.length).toBeGreaterThan(50);
+    for (const [datei, text] of fenster) expect(text, datei).toMatch(/<Fenster\s/);
+    const quelle = (name: string): string => SVELTE.find(([p]) => p === name)![1];
+    expect(quelle('App.svelte')).not.toContain('oberflaeche.schliesse()');
+    expect(quelle('fenster/Fenster.svelte')).not.toMatch(/onclick=\{onschliessen\}/);
+  });
+
   it('dedupliziert identische Fenster und holt sie nach oben', () => {
     oberflaeche.oeffne({ art: 'post' });
     oberflaeche.oeffne({ art: 'kalender' });

@@ -14,6 +14,7 @@
  * - Zucht (ADR 0012) im Vorführstand `zucht`: Verbandshaus → Deckkatalog → Verpaarung mit einem Deckrüden → Vergleich
  *   der Eier (eines selbst ausbrüten, eines an einen Halter) → Paarungsbuch mit Nachwuchs-Vorschau → Schlupfbrief ins
  *   Zuchtbuch → Zuchtbuch (Verwandtschaft, Plätze) → Farbschläge → Knochenleuchte.
+ * - Steckbrief im Vorführstand `ausgebaut`: Handlungen im Fuß ohne Scrollen, „Abgeben …“ mit Rückfrage und Esc, Verkauf.
  * - Kinderstube im Vorführstand `erwachsen`: Jungtier im Bruthaus anklicken, vermitteln.
  * - Vorbereiteter Spielstand laden (Menü), einmal „Weiter“, archivierte Rangliste eines alten Festtags.
  * - Zielschießen (ADR 0018) im Vorführstand `zielschiessen`: drittes Plakat, Minispiel im Testmodus, Ergebnis.
@@ -890,6 +891,43 @@ test('Zucht: Deckrüde, Eier, Paarungsbuch, Schlupfbrief, Zuchtbuch', async ({ p
     pruefe(await s.warteAufText('Potenzial', 3000), 'Knochenleuchte zeigt das Potenzial');
     await s.schliesseAlles();
   });
+});
+
+/** Handlungen im Fuß des Steckbriefs: ohne Scrollen sichtbar, „Abgeben …“ fragt an Ort und Stelle, Esc geht je einen Schritt zurück. */
+test('Steckbrief: Handlungen im Fuß, Abgeben mit Rückfrage', async ({ page }) => {
+  const s = await neuerSpieler(page);
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await s.gehe('/?demo=ausgebaut#/box/D3?fenster=steckbrief:D3');
+  await s.warteAufFenster((t) => t !== null, 5000);
+  const fenster = page.locator('[data-fensterschicht]');
+  const zuwendung = fenster.getByRole('button', { name: 'Zuwendung' });
+  const abgeben = fenster.getByRole('button', { name: 'Abgeben …' });
+  for (const gross of [false, true]) {
+    await page.evaluate((g) => (document.documentElement.dataset['schrift'] = g ? 'gross' : 'normal'), gross);
+    await s.ruhe();
+    for (const knopf of [zuwendung, abgeben]) await expect(knopf).toBeInViewport({ ratio: 1 });
+  }
+  await fenster.getByRole('tab', { name: 'Gene' }).click();
+  await expect(zuwendung).toBeInViewport({ ratio: 1 });
+
+  await abgeben.click();
+  const zurueck = fenster.getByRole('button', { name: 'Zurück' });
+  await expect(zurueck).toBeFocused();
+  await expect(fenster.locator('[data-abgabe]')).toHaveCount(3);
+  await fenster.locator('[data-abgabe="verkaufen"] button').click();
+  const frage = fenster.getByRole('alertdialog', { name: /verkaufen\?$/ });
+  await expect(frage.getByRole('button', { name: 'Nein' })).toBeFocused();
+  await s.taste('Escape');
+  await expect(frage).toHaveCount(0);
+  await expect(fenster.locator('[data-abgabe="verkaufen"] button')).toBeFocused();
+  await s.taste('Escape');
+  await expect(abgeben).toBeFocused();
+
+  await abgeben.click();
+  await fenster.locator('[data-abgabe="verkaufen"] button').click();
+  await frage.getByRole('button', { name: 'Ja, verkaufen' }).click();
+  pruefe((await s.warteAufMeldung('verkauft für', 5000)).includes('verkauft für'), `verkauft: ${await s.meldungsText()}`);
+  await expect.poll(() => s.zustand()).toMatchObject({ raum: 'stall', fenster: '' });
 });
 
 test('Kinderstube: Jungtier vermitteln', async ({ page }) => {

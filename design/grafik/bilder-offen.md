@@ -10,8 +10,6 @@ Bilder, die gebraucht werden, aber noch nicht entstanden sind, meist weil das en
 
 **Aufbau eines Eintrags** (das Werkzeug liest ihn): Überschrift dritter Stufe, die drei Zeilen, dann der Prompt als Codeblock. Stehen mehrere Schlüssel in einem Eintrag, gilt der Prompt für jeden; `{grund}` ist der Schlüssel ohne `-winter`.
 
-**Noch ohne Prompt:** die Bilder aus dem UI/UX-Review (Laterne, Schießstand, Richterpult, Gatter), siehe [Taskliste, Block 3](../taskliste-ui-ux/3-bilder.md). Sie kommen als Einträge hierher, sobald ihr Prompt steht.
-
 ## Labor: Werkecke, Resonator und Figuren (Auftraggeber 2026-12-26)
 
 Weiße Ränder an Freigestelltem, Esse nicht am Schornstein, Rückwand mit falscher Perspektive. Die übrigen Laborgeräte sind geliefert. Vorlagen und fertige Rohbilder liegen lokal unter `input/werkecke-2026-12-26/`; `esse-3` braucht zuerst `leer-3`. Freigestelltes liefert `werkzeuge/raeume/nano_liefern.py` aus.

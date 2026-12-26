@@ -1,0 +1,27 @@
+{
+  "art": "einzelbild",
+  "schluessel": "hof/gatter-winter",
+  "stil": "papier-federaquarell",
+  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+  "werkzeug": "werkzeuge/raeume/einzelbilder.py",
+  "seed": 3,
+  "vorlage": "gatter s4",
+  "stilbild": null,
+  "umriss_von": null,
+  "ton": [
+    1.0,
+    1.0,
+    1.0
+  ],
+  "beschreibung": "Gatter der Sonnenwiese, verschneit",
+  "prompt": "This is an RGBA format image with transparency. Winter version of this pasture fence with its gate: soft white snow lies in a thin, uneven layer on top of every rail, on the diagonal brace and as small caps on every post, drawn with fine blue-grey ink outlines and pale blue shading. Keep the fence itself exactly as it is, at exactly the same position and size, with the same posts, rails, gate and bold dark brown ink outlines. No snow on the ground, no ground, no shadow. Same hand-coloured pen drawing: warm brown ink line work with fine hatching, transparent watercolour washes and cream paper left open for the lights; no opaque paint, no smooth digital shading, no white borders or white outlines around anything. The image has an alpha channel and a transparent background.",
+  "datum": "2026-12-26",
+  "groesse": [
+    520,
+    107
+  ],
+  "zuschnitt_roh": [
+    1218,
+    250
+  ]
+}

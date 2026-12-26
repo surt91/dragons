@@ -1,0 +1,27 @@
+{
+  "art": "einzelbild",
+  "schluessel": "hof/gatter",
+  "stil": "papier-federaquarell",
+  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+  "werkzeug": "werkzeuge/raeume/einzelbilder.py",
+  "seed": 4,
+  "vorlage": null,
+  "stilbild": "hof/stall-1",
+  "umriss_von": null,
+  "ton": [
+    1.0,
+    1.0,
+    1.0
+  ],
+  "beschreibung": "Gatter der Sonnenwiese",
+  "prompt": "This is an RGBA format image with transparency. Draw only one single new object in exactly the same drawing technique, from the same elevated three-quarter bird's-eye viewpoint and in the same light as the barn in the attached picture, but no barn: a straight piece of rustic pasture fence made of light weathered wood, running horizontally from left to right. In its middle is one wide wooden field gate with two horizontal bars and one diagonal brace, standing half open towards the viewer between two strong, taller gate posts; on the left and on the right of the gate the fence continues with three thin upright posts and two horizontal rails each and simply ends. One can see through between all rails. Few, thick, clearly separated parts with bold dark brown ink outlines, because the object is shown very small. The object is centred and completely visible with clear margins on all sides. Nothing else in the picture: no ground, no cast shadow, no scenery, no person, no animal, no lettering, no numbers. Same hand-coloured pen drawing: warm brown ink line work with fine hatching, transparent watercolour washes and cream paper left open for the lights; no opaque paint, no smooth digital shading, no white borders or white outlines around anything. The image has an alpha channel and a transparent background.",
+  "datum": "2026-12-26",
+  "groesse": [
+    520,
+    102
+  ],
+  "zuschnitt_roh": [
+    1216,
+    239
+  ]
+}

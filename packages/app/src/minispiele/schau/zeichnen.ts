@@ -6,6 +6,7 @@ import type { SchauTeil } from '@drachen/kern';
 import { MERKMAL_INFO, type Programm, type RichterFigur, SCHAU, type SchauMerkmal, type Treffer, erscheinungsphase, wertungspause } from './logik.ts';
 import type { BildId } from '../../raeume/typen.ts';
 import { kulissenBild } from '../kulissenbild.ts';
+import { zeichnePult } from '../richterpult.ts';
 
 export const BREITE = 960;
 export const HOEHE = 540;
@@ -233,13 +234,8 @@ function zeichneRichter(ctx: CanvasRenderingContext2D, b: SchauBild): void {
   // Schilder in der Hand des Richters / Gremiums (die Stäbe enden hinter dem Pult)
   zeichneRichterSchilder(ctx, b);
 
-  // Pult mit Namensschild(ern)
-  const pultHalb = mehr ? 262 : 92;
-  ctx.fillStyle = '#6b4a2b';
-  abgerundet(ctx, 480 - pultHalb, boden - 52, pultHalb * 2, 56, 8);
-  ctx.fill();
-  ctx.fillStyle = '#8a6239';
-  ctx.fillRect(480 - pultHalb + 6, boden - 46, pultHalb * 2 - 12, 7);
+  // Pult mit Namensschild(ern); im Gremium hat jeder sein eigenes, sie stehen Kante an Kante
+  for (const x of lagen) zeichnePult(ctx, x, boden - 52, mehr ? GREMIUM_X[1] - GREMIUM_X[0] : 184);
   programm.gremium.forEach((r, idx) => {
     const x = lagen[idx] ?? 480;
     const schildB = mehr ? 156 : 160;

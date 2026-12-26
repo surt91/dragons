@@ -2344,6 +2344,66 @@
     "breite": 696,
     "hoehe": 349
   },
+  "hof/gatter": {
+    "datei": "hof/gatter.webp",
+    "art": "sprite",
+    "breite": 520,
+    "hoehe": 102,
+    "fuss": [
+      0.5,
+      0.9902
+    ],
+    "stand": [
+      0.0058,
+      0.8962
+    ],
+    "schwerpunkt": [
+      0.4895,
+      0.5391
+    ],
+    "quelle": "werkzeuge/raeume/einzelbilder.py: gatter s4",
+    "schatten": "hof/gatter-schatten",
+    "schattenVersatz": [
+      2,
+      86
+    ]
+  },
+  "hof/gatter-schatten": {
+    "datei": "hof/gatter-schatten.webp",
+    "art": "schatten",
+    "breite": 556,
+    "hoehe": 44
+  },
+  "hof/gatter-winter": {
+    "datei": "hof/gatter-winter.webp",
+    "art": "sprite",
+    "breite": 520,
+    "hoehe": 107,
+    "fuss": [
+      0.5,
+      0.9907
+    ],
+    "stand": [
+      0.0077,
+      0.8962
+    ],
+    "schwerpunkt": [
+      0.4905,
+      0.5425
+    ],
+    "schatten": "hof/gatter-winter-schatten",
+    "quelle": "werkzeuge/raeume/einzelbilder.py: gatter-winter s3",
+    "schattenVersatz": [
+      2,
+      91
+    ]
+  },
+  "hof/gatter-winter-schatten": {
+    "datei": "hof/gatter-winter-schatten.webp",
+    "art": "schatten",
+    "breite": 558,
+    "hoehe": 45
+  },
   "hof/hof-fruehling": {
     "datei": "hof/hof-fruehling.webp",
     "art": "hintergrund",
@@ -6279,6 +6339,46 @@
     "vorladen": "bedarf",
     "zweiX": "minispiele/kulisse-zielschiessen-weite-winter@2x.webp"
   },
+  "minispiele/laterne-brennend": {
+    "datei": "minispiele/laterne-brennend.webp",
+    "art": "sprite",
+    "breite": 240,
+    "hoehe": 512,
+    "fuss": [
+      0.4979,
+      0.998
+    ],
+    "stand": [
+      0.0042,
+      0.9958
+    ],
+    "schwerpunkt": [
+      0.4991,
+      0.6181
+    ],
+    "quelle": "werkzeuge/raeume/einzelbilder.py: laterne-brennend s4",
+    "vorladen": "bedarf"
+  },
+  "minispiele/laterne-kalt": {
+    "datei": "minispiele/laterne-kalt.webp",
+    "art": "sprite",
+    "breite": 240,
+    "hoehe": 512,
+    "fuss": [
+      0.4979,
+      0.998
+    ],
+    "stand": [
+      0.0042,
+      0.9958
+    ],
+    "schwerpunkt": [
+      0.4991,
+      0.6181
+    ],
+    "quelle": "werkzeuge/raeume/einzelbilder.py: laterne-kalt s13",
+    "vorladen": "bedarf"
+  },
   "minispiele/nebel-ausgang": {
     "datei": "minispiele/nebel-ausgang.webp",
     "art": "sprite",
@@ -6503,6 +6603,26 @@
     "quelle": "werkzeuge/raeume/boden_parallax.py: nebel-waende-fern s401/s411 (nahtlos kachelbar)",
     "vorladen": "bedarf"
   },
+  "minispiele/richterpult": {
+    "datei": "minispiele/richterpult.webp",
+    "art": "sprite",
+    "breite": 520,
+    "hoehe": 176,
+    "fuss": [
+      0.5,
+      0.9943
+    ],
+    "stand": [
+      0.0231,
+      0.9769
+    ],
+    "schwerpunkt": [
+      0.4991,
+      0.494
+    ],
+    "quelle": "werkzeuge/raeume/einzelbilder.py: richterpult s14",
+    "vorladen": "bedarf"
+  },
   "minispiele/scharte-flanken": {
     "datei": "minispiele/scharte-flanken.webp",
     "art": "sprite",
@@ -6589,6 +6709,26 @@
       0.6
     ],
     "quelle": "werkzeuge/raeume/boden_parallax.py: scharte-zacken-nah s234/s244 (nahtlos kachelbar)",
+    "vorladen": "bedarf"
+  },
+  "minispiele/schiessstand": {
+    "datei": "minispiele/schiessstand.webp",
+    "art": "sprite",
+    "breite": 1000,
+    "hoehe": 222,
+    "fuss": [
+      0.621,
+      0.9955
+    ],
+    "stand": [
+      0.01,
+      0.99
+    ],
+    "schwerpunkt": [
+      0.5122,
+      0.5646
+    ],
+    "quelle": "werkzeuge/raeume/einzelbilder.py: schiessstand s14",
     "vorladen": "bedarf"
   },
   "minispiele/spalte-absatz": {

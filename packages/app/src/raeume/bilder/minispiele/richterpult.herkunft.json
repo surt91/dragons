@@ -1,0 +1,27 @@
+{
+  "art": "einzelbild",
+  "schluessel": "minispiele/richterpult",
+  "stil": "papier-federaquarell",
+  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+  "werkzeug": "werkzeuge/raeume/einzelbilder.py",
+  "seed": 14,
+  "vorlage": null,
+  "stilbild": "trophaeenzimmer/bannstueck-laterne-geloest",
+  "umriss_von": null,
+  "ton": [
+    1.0,
+    1.0,
+    1.0
+  ],
+  "beschreibung": "Richterpult für Schau und Kampf",
+  "prompt": "This is an RGBA format image with transparency. Draw a completely different object in exactly the same drawing technique as the attached picture: lively dark brown ink outlines of varying width, clearly visible cross-hatching and parallel pen strokes in all shadows, thin transparent watercolour washes, bare paper for the lights, no smooth gradients. The object is the front of a judge's desk at a country fair, no lantern: seen exactly from the front at eye level, flat and symmetrical, three and a half times as wide as it is high. A thick overhanging desk top of warm medium brown oak forms the straight upper edge; below it hangs a narrow scalloped valance of red cloth with a golden braid; below that the closed front of plain, low wooden panels with visible grain; a skirting board forms the straight lower edge. The upper side of the desk top is not visible. No legs, no chair, nothing lies on the desk. The object is centred and completely visible with clear margins on all sides. Nothing else in the picture: no ground, no cast shadow, no scenery, no person, no animal, no lettering, no numbers. Same hand-coloured pen drawing: warm brown ink line work with fine hatching, transparent watercolour washes and cream paper left open for the lights; no opaque paint, no smooth digital shading, no white borders or white outlines around anything. The image has an alpha channel and a transparent background.",
+  "datum": "2026-12-26",
+  "groesse": [
+    520,
+    176
+  ],
+  "zuschnitt_roh": [
+    1066,
+    360
+  ]
+}

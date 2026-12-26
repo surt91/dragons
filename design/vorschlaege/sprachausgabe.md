@@ -1,6 +1,6 @@
 # Sprachausgabe: Figuren sprechen, Briefe werden vorgelesen
 
-Status: nach 1.0 geplant (Auftraggeber 2026-12-26: feste Aufnahmen als Grundlage, der eigene Server spricht Texte mit Namen). Modell offen bis zur Evaluation; die Entscheidung kommt danach in ein ADR. Es gibt noch keine Hörprobe.
+Status: nach 1.0 geplant (Auftraggeber 2026-12-26: feste Aufnahmen als Grundlage, der eigene Server spricht Texte mit Namen). Modell offen bis zur Evaluation; die Entscheidung kommt danach in ein ADR. Der erste Durchlauf mit allen vier Modellen ist gemacht (2026-12-27), das Urteil des Auftraggebers nach der Hörprobe steht aus.
 
 ## Konzept
 
@@ -40,7 +40,7 @@ Recherche vom 2026-12-26; vor dem Start auffrischen, das Feld ändert sich monat
 
 | Kandidat | Fehlerrate Deutsch | Stimme aus Beschreibung | Klonen | Lizenz | Speicher |
 |---|---|---|---|---|---|
-| [ZONOS3-Mini](https://huggingface.co/Zyphra/ZONOS3-Mini) (November 2026) | 1,08 % | nicht klar angegeben | ja | Apache 2.0 | etwa 9 GB (CUDA) |
+| [ZONOS3-Mini](https://huggingface.co/Zyphra/ZONOS3-Mini) (November 2026) | 1,08 % | nicht klar angegeben | ja | Apache 2.0 | etwa 9 GB (CUDA); die Fassung für Transformers ist 2,4 GB groß |
 | [MOSS-TTS v1.5](https://github.com/OpenMOSS/MOSS-TTS) (Mai 2026) | 1,4 % (Fassung nicht genannt) | über MOSS-VoiceGenerator | ja | Apache 2.0 | ab 8 GB im Sparmodus |
 | [VoxCPM2](https://huggingface.co/openbmb/VoxCPM2) (April 2026) | 2,12 % | ja | ja | Apache 2.0 | etwa 8 GB |
 | [Qwen3-TTS 1.7B](https://github.com/QwenLM/Qwen3-TTS) (Januar 2026) | 3,35 % (CustomVoice) | ja | ja | Apache 2.0 | Quellen uneinig, 2 bis über 16 GB |
@@ -65,6 +65,19 @@ Ausgeschieden:
 
 Überzeugt keines, endet das Vorhaben hier.
 
+**Erster Durchlauf (2026-12-27):** Fünf Texte, vier Stimmen, jedes Modell spricht mit derselben Vorlage. Die Vorlagen hat Qwen3-TTS VoiceDesign aus Beschreibungen entworfen; das kann Qwen beim Klonen bevorteilen. Gerechnet auf der CPU des Rechenservers neben der Bilderzeugung (höchstens 12 Kerne), die Zeiten gelten also nicht für die Grafikkarte.
+
+| Modell | Eigene Versprecher (Whisper medium) | Ähnlichkeit zur Vorlage (ECAPA, Mittel) | Rechenzeit je Sekunde Ton |
+|---|---|---|---|
+| Qwen3-TTS 1.7B Base | keine | 0,84 | 6 bis 10 s |
+| VoxCPM2 | keine | 0,84 | 7 bis 8 s |
+| ZONOS3-Mini | drei („Funkenade“, „Wildfänger“, „erstaaten“) | 0,79 | 1 bis 2 s |
+| MOSS-TTS Local v1.5 | zwei bis drei („Funk Nadel“, „Heiligenbrunn“, „Bohrkapelle“) | 0,79 | 6 s |
+
+Nicht gezählt sind Hörfehler der Spracherkennung, die bei allen vier gleich auftreten, und reine Schreibweisen. Eine einzige Fassung je Text ist wenig: Die Zahlen ordnen grob, den Klang beurteilt nur das Ohr. MOSS lief in der kleineren Fassung (9 statt 17 GB), weil beide Teile in den Speicher passen mussten.
+
+Hörseite (blind, mit Auflösung), Aufnahmen und Skripte liegen lokal unter `input/stimmen-2026-12-27/`. Noch offen: ein Brief über viele Sätze, mehrere Fassungen je Satz, eigener Stimmentwurf von VoxCPM2, Zeit und Speicher auf der Grafikkarte.
+
 ## Weitere Schritte
 
 2. **Sprüche beim Anklicken:** die 17 Sätze, auf je drei Fassungen erweitert, damit sie sich nicht abnutzen. Etwa 1 bis 2 MB.
@@ -82,5 +95,5 @@ Ausgeschieden:
 
 ## Offen
 
-- Darf auf dem Rechenserver die TTS Audio Suite samt Modellen eingerichtet werden? Der Agent installiert dort nach den Regeln nichts selbst.
+- Darf auf dem Rechenserver die TTS Audio Suite samt Modellen eingerichtet werden? Das braucht einen Neustart von ComfyUI und Platz auf der Grafikkarte: Das Bildmodell belegt bis zu 15 von 16 GB. Der Testlauf ging ohne, in einer eigenen Umgebung unter `/tmp/drachen/` (dort gilt ein Kontingent von rund 25 GB).
 - Vor einer Veröffentlichung: Kennzeichnung künstlicher Stimmen (KI-Verordnung, Artikel 50; Regeln der Shops) und Weitergabe der Referenzclips klären.

@@ -73,6 +73,9 @@
     programm, kulisseBild, sprite, richterBild, richterBilder, schauGegner = [], dracheName = 'Dein Drache', seed, punkteBei, erscheinungTeile = [], testmodus, haltBei, onfertig,
   }: Props = $props();
 
+  /** Himmel über Zylinder und Schildern des Richters, Sand unter der Taktleiste (zeichnen.ts). */
+  const BEDECKBAR = { oben: 20, unten: 12 };
+
   let canvas = $state<HTMLCanvasElement | null>(null);
 
   // Spielstand (für die Anzeige reaktiv)
@@ -421,6 +424,7 @@
   format={{ breite: BREITE, hoehe: HOEHE }}
   grund="var(--leinwand-ring)"
   abstand="var(--a3)"
+  fuellend={BEDECKBAR}
   zeiger={{
     onpointerdown: (e) => {
       e.preventDefault();
@@ -517,7 +521,7 @@
         <div class="praesentation" role="group" aria-labelledby="praes-titel">
           <div id="praes-titel" class="frage">
             <strong>Was zeigst du?</strong>
-            <span>{programm.richter.name} achtet auf <strong>{MERKMAL_INFO[aktuellerMoment.blick].name}</strong>.</span>
+            <span>Achtet auf: <strong>{MERKMAL_INFO[aktuellerMoment.blick].name}</strong></span>
             {#if wahlOffen}<span class="abzeichen ziffern"><Piktogramm name="uhr" /> {restzeit.toFixed(1)} s</span>{/if}
           </div>
           <div class="optionen">
@@ -558,6 +562,7 @@
           type="button"
           class="knopf gross takt"
           tabindex="-1"
+          disabled={schleife.pausiert}
           onpointerdown={(e) => {
             e.preventDefault();
             takt(e.timeStamp);
@@ -580,8 +585,10 @@
     justify-content: space-between;
   }
   .richter {
-    display: grid;
-    gap: 0.1rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    column-gap: var(--a3);
   }
   .vorlieben {
     display: flex;
@@ -600,7 +607,7 @@
   /* Der Richter hält seine Tafel über den Ring (oben rechts in der Bühne) */
   .richtertafeln {
     position: absolute;
-    top: var(--a2);
+    top: calc(var(--a2) + var(--spielbuehne-bedeckt-oben, 0%));
     right: var(--a2);
     display: flex;
     gap: var(--a2);
@@ -613,20 +620,23 @@
     gap: var(--a3);
     align-items: center;
     justify-content: center;
-    min-height: 4rem;
     font-size: var(--groesse-gross);
   }
   .schau-pause strong {
     font-family: var(--schrift-titel);
     font-size: 1.6rem;
   }
+  /* Takt, Präsentation und Wertungspause wechseln sich ab; die Höhe der Präsentation (drei Zeilen je Wahl) gilt für alle,
+     damit das Bild nicht springt */
   .steuerung {
-    min-height: 7.5rem;
+    --schau-wahl-hoehe: calc(1.5em + 3 * var(--groesse-klein) + 2 * var(--a3) + 4px);
+    min-height: var(--schau-wahl-hoehe);
     display: grid;
     align-items: center;
   }
   .takt {
-    width: 100%;
+    justify-self: center;
+    width: min(22rem, 100%);
     min-height: 4rem;
     touch-action: manipulation;
   }
@@ -635,20 +645,30 @@
   }
   .praesentation {
     display: grid;
-    gap: var(--a2);
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: var(--a2) var(--a3);
+    align-items: center;
   }
   .frage {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--a3);
-    align-items: center;
-    margin: 0;
-    max-width: none;
+    display: grid;
+    justify-items: start;
+    gap: 0.1rem;
   }
   .optionen {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
-    gap: var(--a3);
+    gap: var(--a2);
+  }
+  /* Schmale Fläche: die Frage in einer Zeile über den Wahlen */
+  @container (max-width: 62rem) {
+    .praesentation {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .frage {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0 var(--a3);
+    }
   }
   .option {
     display: flex;
@@ -661,7 +681,7 @@
     background: var(--papier-hell);
     box-shadow: inset 0 -3px 0 rgb(90 62 30 / 0.25);
     cursor: var(--zeiger-benutzen);
-    min-height: 4.2rem;
+    min-height: var(--schau-wahl-hoehe);
   }
   .option:hover:not(:disabled) {
     background: #fff;
@@ -678,7 +698,7 @@
   .option.gewaehlt {
     opacity: 1;
     border-color: var(--moos);
-    border-width: 3px;
+    box-shadow: inset 0 0 0 2px var(--moos);
     background: var(--moos-hauch);
   }
   .option-text {
@@ -697,7 +717,7 @@
   }
   .finalring-stand {
     position: absolute;
-    top: var(--a2);
+    top: calc(var(--a2) + var(--spielbuehne-bedeckt-oben, 0%));
     left: var(--a2);
     background: rgb(251 246 234 / 0.92);
     border: var(--rand-kraeftig);
@@ -707,7 +727,9 @@
     pointer-events: none;
     display: grid;
     gap: 0.25rem;
-    min-width: 12rem;
+    /* Links neben dem Schild des ersten Richters im Gremium (`GREMIUM_X`); lange Namen schieben die Punkte in eine zweite Zeile */
+    min-width: 10rem;
+    max-width: max(10rem, 20%);
   }
   .finalring-stand ol {
     list-style: none;
@@ -718,8 +740,12 @@
   }
   .finalring-stand li {
     display: flex;
+    flex-wrap: wrap;
     justify-content: space-between;
-    gap: var(--a3);
+    gap: 0 var(--a3);
+  }
+  .finalring-stand li > :last-child {
+    margin-left: auto;
   }
   .finalring-stand li.eigen {
     font-weight: 700;

@@ -92,6 +92,8 @@ class Spiel {
   /** Bericht über den Zeitraum bis zum letzten Halt bzw. Einzelschritt (Finanzen, Ereignisse). */
   bericht = $state.raw<Zeitraumbericht | null>(null);
   meldungen = $state<Meldung[]>([]);
+  /** Meldungen werden gerade nicht gezeigt (`haltMeldungenAn`). */
+  meldungenWarten = $state(false);
   /** Einstieg (Willkommen, Lehrgen) zeigen? */
   einstieg = $state(false);
   /** Zeitpunkt der letzten automatischen Sicherung. */
@@ -358,7 +360,23 @@ class Spiel {
   melde(text: string, art: Meldung['art'] = 'info'): void {
     const meldung: Meldung = { id: this.naechsteMeldung++, art, text };
     this.meldungen = [...this.meldungen.slice(-3), meldung];
-    if (art !== 'fehler') setTimeout(() => this.entferneMeldung(meldung.id), 6000);
+    if (art !== 'fehler') this.laesstAblaufen(meldung.id);
+  }
+
+  private laesstAblaufen(id: number): void {
+    setTimeout(() => { if (!this.meldungenWarten) this.entferneMeldung(id); }, 6000);
+  }
+
+  /**
+   * Meldungen warten, solange eine Spielbühne den Bildschirm füllt: Sie erscheinen erst danach und bleiben dann ihre volle
+   * Zeit stehen. Liefert, was sie wieder freigibt.
+   */
+  haltMeldungenAn(): () => void {
+    this.meldungenWarten = true;
+    return () => {
+      this.meldungenWarten = false;
+      for (const m of this.meldungen) if (m.art !== 'fehler') this.laesstAblaufen(m.id);
+    };
   }
 
   entferneMeldung(id: number): void {

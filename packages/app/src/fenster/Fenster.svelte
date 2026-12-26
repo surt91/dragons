@@ -34,6 +34,8 @@
     /** Anders schneiden als die Fensterart: `spalten`, wenn der Inhalt Spalten nebeneinander hat (`data-schnittspalte`) */
     schnitt?: Schnittart;
     portraet?: Snippet;
+    /** Der Inhalt füllt gerade den ganzen Bildschirm (laufendes Minispiel, ADR 0058): Vom Rahmen bleibt nur das Schließkreuz. */
+    fuellend?: boolean;
     /** Gedruckter Briefkopf über dem Titel (amtliches Briefpapier). */
     briefkopf?: Snippet;
     fuss?: Snippet;
@@ -42,10 +44,13 @@
     onschliessen: () => void;
   }
 
-  let { art = 'blatt', klasse = '', titel, untertitel, breite = 'mittel', schnitt: schnittWahl, portraet, briefkopf, fuss, children, onschliessen }: Props = $props();
+  let { art = 'blatt', klasse = '', titel, untertitel, breite = 'mittel', schnitt: schnittWahl, fuellend = false, portraet, briefkopf, fuss, children, onschliessen }: Props = $props();
   const id = `fenster-${Math.random().toString(36).slice(2, 9)}`;
 
   onMount(() => oberflaeche.meldeSchliessweg(() => onschliessen()));
+  $effect(() => {
+    if (fuellend) return oberflaeche.meldeFuellend();
+  });
 
   // Die Frage „Entwurf verwerfen?“ gehört dem obersten Fenster; der Fokus liegt auf dem ungefährlichen Knopf und kehrt danach zurück
   const eigener = oberflaeche.oben ? fensterSchluessel(oberflaeche.oben) : null;
@@ -80,8 +85,8 @@
 <div class="fenster {art} {breite} {klasse}" data-fensterart={art} role="dialog" aria-modal="true" aria-labelledby="{id}-titel" bind:this={fensterEl}>
   <header class="fenster-kopf" inert={gefragt}>
     {#if briefkopf}<div class="briefkopf">{@render briefkopf()}</div>{/if}
-    <h2 id="{id}-titel" class={kapKlasse(titel)} tabindex="-1" data-fenstertitel>{titel}</h2>
-    {#if untertitel}<p class="untertitel">{untertitel}</p>{/if}
+    <h2 id="{id}-titel" class={[kapKlasse(titel), fuellend && 'unsichtbar']} tabindex="-1" data-fenstertitel>{titel}</h2>
+    {#if untertitel}<p class="untertitel" class:unsichtbar={fuellend}>{untertitel}</p>{/if}
     <button type="button" class="schliessen" aria-label="Schließen (Esc)" title="Schließen (Esc)" onclick={() => oberflaeche.schliesseOberstes()}><span aria-hidden="true">×</span></button>
   </header>
   <div class="fenster-koerper" class:mit-portraet={portraet !== undefined} class:mehr-oben={zustand.mehrOben} class:mehr-unten={zustand.mehrUnten} style:margin-bottom={zustand.rest ? `${zustand.rest}px` : undefined} data-schnitt={schnitt} inert={gefragt} bind:this={koerper}>

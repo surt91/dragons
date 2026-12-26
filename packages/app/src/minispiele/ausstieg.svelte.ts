@@ -5,6 +5,9 @@
  * zeigt ihn die Spielbühne neben der Pause, und das Fenster lässt seinen Fuß weg. So bekommt die Bühne dessen Höhe.
  * Ohne Ausstieg (Entwicklerseite) zeigt die Bühne keinen Knopf.
  *
+ * Füllende Bühne (ADR 0058): Verlangt das laufende Spiel es (`fuellend` der Spielbühne), füllt es mit dem Fenster den ganzen
+ * Bildschirm; das Fenster gibt `fuellt` an `Fenster.svelte` weiter.
+ *
  * Startknopf: Der Minispielrahmen reicht ihn dem Fenster (`zeigeStart`), solange die Einführung steht. Das Fenster setzt ihn in
  * seine Fußzeile neben den Ausstieg; dort ist er ohne Bildlauf zu sehen, so lang die Einführung auch ist.
  *
@@ -24,6 +27,8 @@ export interface Ausstiegsfolgen {
 export class Ausstieg {
   /** Ein Spiel läuft (die Spielbühne ist zu sehen). */
   laeuft = $state(false);
+  /** Das laufende Spiel füllt den ganzen Bildschirm, ohne Fenstertitel und Spielleiste. */
+  fuellt = $state(false);
   /** Die Nachfrage steht offen; die Spielbühne hält das Spiel dafür an. */
   fragt = $state(false);
   /** Der Startknopf für die Fußzeile des Fensters; `null`, wenn gerade keine Einführung steht. */
@@ -53,13 +58,15 @@ export class Ausstieg {
     };
   }
 
-  beginnt(): void {
+  beginnt(fuellt: boolean): void {
     this.laeuft = true;
+    this.fuellt = fuellt;
     this.folgen?.beginn();
   }
 
   endet(): void {
     this.laeuft = false;
+    this.fuellt = false;
     this.fragt = false;
   }
 

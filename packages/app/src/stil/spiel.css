@@ -852,9 +852,44 @@ body.spiel-aktiv {
 .fensterschicht[hidden] {
   display: none;
 }
+/* Eine Spielbühne füllt den Bildschirm (`oberflaeche.buehneFuellt`, ADR 0058): Die Schicht liegt auch über der Leiste, vom
+   Fenster bleibt nur das Schließkreuz, das im oberen Band der Bühne sitzt (Spielbuehne.svelte) */
+.fensterschicht.fuellend {
+  position: fixed;
+  z-index: 30;
+  padding: 0;
+  background: var(--buehnenfuellung);
+}
+.fensterschicht.fuellend > .fenster {
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  filter: none;
+}
+.fensterschicht.fuellend > .fenster::before {
+  display: none;
+}
+.fensterschicht.fuellend .fenster-kopf {
+  position: absolute;
+  inset: 0 0 auto auto;
+  z-index: 2;
+  padding: 0;
+  border: 0;
+}
+.fensterschicht.fuellend .schliessen {
+  right: var(--a3);
+  top: 0.4rem;
+}
+.fensterschicht.fuellend .fenster-koerper {
+  margin: 0;
+  padding: 0;
+}
 
 .fenster {
   --fenster-breite: 46rem;
+  --kreuz-groesse: 2.2rem;
   position: relative;
   display: flex;
   flex-direction: column;
@@ -918,8 +953,8 @@ body.spiel-aktiv {
   z-index: 2;
   display: grid;
   place-items: center;
-  width: 2.2rem;
-  height: 2.2rem;
+  width: var(--kreuz-groesse);
+  height: var(--kreuz-groesse);
   padding: 0;
   border: 0;
   border-radius: 50%;

@@ -3,7 +3,7 @@
  * sich ohne Browser prüfen lassen. Die Prüfung am Bildschirm (Lineatur gegen Schrift, Zeiger je Element, Kontrast)
  * macht die Oberflächenprüfung mit Playwright (`pruefung/oberflaeche.pw.ts`).
  */
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { bereiteStartVor, festtagInWoche, neuesSpiel, veranstaltungFuer } from '@drachen/kern';
 import { Browserverlauf } from './browserverlauf.ts';
 import { kapitaelchenErlaubt, kapKlasse } from '../src/lib/komponenten/kapitaelchen.ts';
@@ -420,6 +420,35 @@ describe('Fensterstapel und Oberfläche (oberflaeche.svelte.ts)', () => {
     // dasselbe Ergebnis, später am Anschlagbrett nachgeschlagen
     oberflaeche.oeffne({ art: 'ergebnis', festtagId: f.id });
     expect(versuche()).toBe(2);
+  });
+
+  it('Füllt eine Spielbühne den Bildschirm, warten Meldungen und bleiben danach ihre volle Zeit stehen', () => {
+    vi.useFakeTimers();
+    try {
+      for (const m of spiel.meldungen) spiel.entferneMeldung(m.id);
+      oberflaeche.schliesseAlle();
+      expect(() => oberflaeche.meldeFuellend()).toThrow();
+      oberflaeche.oeffne({ art: 'minispiel', startId: 'S1' });
+      expect(oberflaeche.buehneFuellt).toBe(false);
+      const zurueck = oberflaeche.meldeFuellend();
+      expect([oberflaeche.buehneFuellt, spiel.meldungenWarten]).toEqual([true, true]);
+      spiel.melde('Unterwegs', 'erfolg');
+      vi.advanceTimersByTime(60_000);
+      expect(spiel.meldungen.map((m) => m.text)).toEqual(['Unterwegs']);
+      // Ein Fenster über dem Spiel holt die Leiste zurück
+      oberflaeche.oeffne({ art: 'handbuch' });
+      expect(oberflaeche.buehneFuellt).toBe(false);
+      oberflaeche.schliesse();
+      zurueck();
+      expect([oberflaeche.buehneFuellt, spiel.meldungenWarten]).toEqual([false, false]);
+      vi.advanceTimersByTime(5000);
+      expect(spiel.meldungen).toHaveLength(1);
+      vi.advanceTimersByTime(1500);
+      expect(spiel.meldungen).toHaveLength(0);
+    } finally {
+      vi.useRealTimers();
+      oberflaeche.schliesseAlle();
+    }
   });
 
   it('Meldungen werden auf höchstens 4 begrenzt und lassen sich einzeln entfernen', () => {

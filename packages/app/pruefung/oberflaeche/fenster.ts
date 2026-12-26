@@ -62,6 +62,7 @@ export const FENSTER: Eintrag[] = [
   ['36-anschlagbrett', '?demo=ausgebaut#/stadt?fenster=anschlagbrett'],
   // Testmodus und Halt stehen hinter dem Hash (die Fensterschicht liest nur dort); vorn wirkten sie nicht
   ['37-minispiel', '?demo=ausgebaut#/stadt?fenster=minispiel:erster&test=gut&halt=4', [1600, 900], { minispiel: true }],
+  ['37b-ringvorfuehrung-praesentation', '?demo=ausgebaut#/stadt?fenster=minispiel:erster&test=gut&halt=18', [1280, 720], { minispiel: true }],
   ['38-ergebnis', '?demo=ausgebaut#/kontor?fenster=ergebnis:letzter'],
   ['39-post', '?demo=ausgebaut#/kontor?fenster=post'],
   ['40-brief-bericht', '?demo=schlupf#/kontor?fenster=brief:zeitraum'],

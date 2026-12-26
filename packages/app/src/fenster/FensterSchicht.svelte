@@ -3,6 +3,7 @@
   außer ihre Eingaben gingen dabei verloren (`oberflaeche.aufgebaut`): Sie bleiben verborgen stehen. Esc (App), ein Klick neben das Fenster und das Schließkreuz (Fenster.svelte) gehen denselben Weg, `oberflaeche.schliesseOberstes`: Es
   gilt die Schließen-Logik, die das Fenster angemeldet hat. Welche Fenster ein Klick daneben bzw. auch Esc nicht
   schließt, steht in `WEGKLICKBAR` (lib/fenster.ts). Beim Öffnen wandert der Fokus auf den Fenstertitel, beim Schließen zurück.
+  Füllt ein laufendes Minispiel den Bildschirm (`oberflaeche.buehneFuellt`), liegt die Schicht auch über der Leiste.
   Welche Komponente zu welcher Fensterart gehört, steht in fensterarten.ts.
 -->
 <script lang="ts">
@@ -41,7 +42,7 @@
   {@const a = anzeige(g, schliessen)}
   {@const oben = g === f}
   <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions (Esc schließt über die App) -->
-  <div class="fensterschicht" data-fensterschicht={oben ? '' : undefined} hidden={!oben} bind:this={schichten[fensterSchluessel(g)]} onclick={daneben}>
+  <div class="fensterschicht" class:fuellend={oben && oberflaeche.buehneFuellt} data-fensterschicht={oben ? '' : undefined} data-fuellend={oben && oberflaeche.buehneFuellt ? '' : undefined} hidden={!oben} bind:this={schichten[fensterSchluessel(g)]} onclick={daneben}>
     <a.komponente {...a.eigenschaften} />
   </div>
 {/each}

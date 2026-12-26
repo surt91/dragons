@@ -1,13 +1,13 @@
 # Abnahme vor 1.0 – im Spiel prüfen (Devserver)
 
-Stand: 2026-12-25. Alles, was vor 1.0 noch beim Auftraggeber liegt, in der Reihenfolge, in der es am schnellsten geht: erst die neuen Entscheidungen, dann Texte, dann das Spielen.
+Stand: 2026-12-26. Alles, was vor 1.0 noch beim Auftraggeber liegt, in der Reihenfolge, in der es am schnellsten geht: erst die neuen Entscheidungen, dann Mechanik und Stimmen, dann das Spielen.
 
 **Starten:** `npm run -w packages/app dev`. Jeder Link öffnet den passenden Vorführstand auf <http://localhost:5180>.
 **Tasten:** `W` weiter bis zum nächsten Halt (`Umschalt+W` +1 Woche) · `P` Post · `Z` Zuchtbuch · `E` Abenteuerbuch · `B` Handbuch · `J` Plan der Jahreszeit · `H` Hotspots · `M` Menü.
 **Eigener Stand:** Vor einem vorbereiteten Spielstand (Teile A, E und F) den eigenen über das Menü sichern; er wird ersetzt.
 **Antworten:** Kennung und Urteil genügen, etwa „A1 gut, A2: 40 statt 60 Starts“. Abhaken = abgenommen, sonst eine Zeile darunter. Befunde wandern danach in die Datei des Themas unter [`beobachtungen/`](beobachtungen/README.md).
 
-Schon abgenommen am 2026-12-11: Einstieg und Gründung, Räume, Minispiele und Kampf (Einzelheiten im Git-Log dieser Datei).
+Schon abgenommen am 2026-12-11: Einstieg und Gründung, Räume, Minispiele und Kampf (Einzelheiten im Git-Log dieser Datei); am 2026-12-26: Block B, alle Abenteuertexte (Ausklang nach misslungener Probe, behobene Lücken, Abenteuer und Gerüchte, Werkbank und Expeditionen, Grauschwinge-Finale).
 
 ---
 
@@ -18,14 +18,6 @@ Schon abgenommen am 2026-12-11: Einstieg und Gründung, Räume, Minispiele und K
 - [ ] **A3 Eigene Zuchtziele** ([ADR 0048](entscheidungen/0048-eigene-zuchtziele.md)) → [Reiter im Regal](http://localhost:5180/?demo=zucht#/kontor?fenster=notizbuch:ziele): zwei Ziele wählen, dann Steckbrief, Paarungsbuch und Gelege öffnen. Reicht ein Ziel je Merkmal? Ist die Anzeige dort hilfreich oder zu viel?
 - [ ] **A4 Vergleich zweier Drachen** → [Vergleich](http://localhost:5180/?demo=zucht#/kontor?fenster=vergleich:D1:D3), im Spiel über „Vergleichen“ im Steckbrief und in der Kinderstube. Fehlt ein Wert, ist einer überflüssig?
 - [ ] **A5 Spur eines Merkmals** → [Zuchtbuch](http://localhost:5180/?demo=zucht#/kontor?fenster=zuchtbuch:D3:PAT), im Spiel über einen Gennamen im Steckbrief. Ist klar, warum eine Spur mit „davor unbekannt“ endet?
-
-## B. Abenteuertexte lesen
-
-- [ ] **B1 Ausklang nach einer misslungenen Probe:** Soll er auch dann kommen, und stimmt der Ton? → [Über den Wolken](http://localhost:5180/?demo=horn&ausflug=D3:wolkenkamm:horn-scharte-heimweg#/hof?fenster=ausflug:D3) · [Im Burghof](http://localhost:5180/?demo=horn&ausflug=D1:ruinen:reiter-burghof#/hof?fenster=ausflug:D1) · [Nasse Stiefel am Kai](http://localhost:5180/?demo=horn&ausflug=D1:kueste:laterne-bernstein-ausklang#/hof?fenster=ausflug:D1) · [Am Klippenfuß](http://localhost:5180/?demo=horn&ausflug=D1:kueste:netzdieb-brandung-ausklang#/hof?fenster=ausflug:D1) · [Am Fuß des Turms](http://localhost:5180/?demo=horn&ausflug=D1:kueste:laterne-licht-ausklang#/hof?fenster=ausflug:D1)
-- [ ] **B2 Behobene Lücken in den Abenteuern** (24 Stellen, [Liste](beobachtungen/drachenleben-und-abenteuer.md#abenteuer-und-lebensbuch)), als Stichprobe: [Das Geschenk des Alten](http://localhost:5180/?demo=horn&ausflug=D3:wolkenkamm:horn-geschenk#/hof?fenster=ausflug:D3) · [Odilas Steinstube](http://localhost:5180/?demo=horn&ausflug=D1:bergsee:odila-stube#/hof?fenster=ausflug:D1) · [Wärme über dem Meer](http://localhost:5180/?demo=proben&ausflug=D1:kueste:laterne-licht#/hof?fenster=ausflug:D1). Ist jetzt schlüssig, woher man etwas weiß oder hat?
-- [ ] **B3 Abenteuer und Gerüchte** → [Horn](http://localhost:5180/?demo=horn#/hof) · [Schatzsuchen](http://localhost:5180/?demo=abenteuer#/hof): Knopf „Gerücht nachgehen“, Alltagsszenen, vom Drachen geöffnete Wahlen, Beinamen, Texte im Abenteuerbuch.
-- [ ] **B4 Werkbank und Expeditionen** → [Expedition](http://localhost:5180/?demo=expedition#/labor): Kundschafterin Merle gegen Honorar und ihre Briefe, Fertigung an der Werkbank.
-- [ ] **B5 Grauschwinge-Finale** → [Halle vor dem Finale](http://localhost:5180/?demo=grauschwinge#/waechterhalle) · [Begegnung direkt](http://localhost:5180/?demo=grauschwinge&ausflug=D1:ruinen:gruft-begegnung#/hof?fenster=ausflug:D1): Kampf gegen den Skelettdrachen, danach Beiname *Wächterfreund*, Odilas Brief und die vollständige Halle.
 
 ## C. Mechanik, Personal und Wertung
 

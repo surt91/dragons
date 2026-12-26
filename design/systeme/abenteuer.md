@@ -99,7 +99,7 @@ Eine Wahl kann eine Probe verlangen: eine kurze Fassung eines vorhandenen Minisp
 - **Renn-Proben ohne Tore ([ADR 0045](../entscheidungen/0045-proben-alle-ziele.md), Nachtrag P1):** Es zählt nur, ob der Drache in der Zeit durchkommt. Die Aufgabe nennt die Rennklasse: nach dem Drachen (Flieger fliegen, die anderen laufen) oder fest – „Durch die Nebelschlucht“ (Glocke) ist ein Bodenrennen auf der Langstrecke für jeden Drachen, ohne Sonnensteine (`hilfen: 'ohne'`, Nachtrag Q2).
 - **Kurze Fassungen (vorläufig):** „Durch die Schlucht“ (Rennen auf den ersten 14 Sekunden einer Bergpass-Strecke) und „Ranken wegbrennen“ (Zielschießen auf drei Weitziele; auf Scheiben träfe fast jeder Drache gleich gut, bei Weitzielen zählt die Reichweite). Seit K3 (2026-12-07) hängen drei große Ranken auf verschiedenen Höhen im Torbogen des Burgkellers (`STEHENDE_ZIELE`), windstill; der Spieler wählt frei, welche er wegbrennt (gewertet wird die getroffene, so viele Schüsse wie Ranken), und die Zeit läuft für die ganze Probe. Seit L1 (2026-12-07) hängen die Ranken wie ein Vorhang vom Gewölbe bis fast auf den Boden und versperren den Bogen; Ziel ist je Ranke eine rote Dornenknospe auf anderer Höhe, ein Treffer setzt die ganze Ranke in Brand. Die Ranken-Probe ist schwerer als die Laternen: ein Ring mehr (`ringZuschlag` in `PROBEN_KULISSEN`); halbwüchsige Drachen schaffen sie allein nach einigen Versuchen. Seit ADR 0045 zählen nicht mehr Punkte, sondern dass alle Ranken verbrennen (siehe oben).
 
-### „Karte lesen“ (vorläufig, abzunehmen)
+### „Karte lesen“
 
 Spielidee für die App, Logik im Kern (`kartelesen` im Index):
 
@@ -110,7 +110,7 @@ Spielidee für die App, Logik im Kern (`kartelesen` im Index):
 - **Ausgang:** Trifft die Grabung, ist der Schatz gehoben. Sonst ist der Versuch gescheitert; beim nächsten Ausflug dorthin kommt dieselbe Karte mit einer falschen Stelle weniger. Die Karte ist fest je Spiel und Schatzsuche.
 - **Abgewählt** gräbt der Drache an einer der Stellen, die zu allen bekannten Hinweisen passen und nicht gestrichen sind – im Mittel so gut wie ein Spieler, der richtig liest und dann rät.
 
-### Inhalte (vorläufig, vom Auftraggeber abzunehmen)
+### Inhalte (abgenommen, Auftraggeber 2026-12-26)
 
 Namen, Texte und Preise sind Vorschläge; der Entwurf nannte nur die Mechanik.
 
@@ -127,7 +127,7 @@ Nicht gebaut: das lange Abenteuer mit drei bis fünf Entscheidungen, Beinamen, v
 
 ## In der App gebaut
 
-Die App zeigt, was der Kern liefert, und rechnet nichts nach (Abnahme offen; einzeln in [Beobachtungen](../beobachtungen/drachenleben-und-abenteuer.md#abenteuer-und-lebensbuch)).
+Die App zeigt, was der Kern liefert, und rechnet nichts nach (abgenommen, Auftraggeber 2026-12-26; offene Punkte in [Beobachtungen](../beobachtungen/drachenleben-und-abenteuer.md#abenteuer-und-lebensbuch)).
 
 - **Abenteuerbuch** (Fenster `abenteuerbuch`): ein Buch wie Zuchtbuch und Paarungsbuch mit zwei Seiten. Links die Ziele, die das Gestüt kennt (ein „nur gehört“ für Ziele, an denen man noch nicht war), mit „neu“, darunter die Ausrüstung samt gefundenen Kartenstücken; rechts die Seite des Ziels. Wer eine Seite aufschlägt, liest sie (`liesAbenteuerbuchSeite`); die Marke bleibt auf der offenen Seite stehen, bis man umblättert. Es liegt links auf dem Schreibtisch im Kontor, unter der Wandkarte (gemalt), steht im Menü, Taste E.
 - **Wandkarte:** Der Klick auf die gemalte Karte im Kontor öffnet sie groß (Fenster `karte`, gemalte alte Landkarte ohne Schrift; unbekannte Ziele bleiben unbeschriftet). Bekannte Ziele stehen darauf, ein gehobener Schatz als Kreuz, eine offene Schatzsuche mit Fragezeichen, ein Ziel, von dem man nur gehört hat, gestrichelt; ein Klick schlägt seine Seite auf. Der Weg in die Stadt, den die Wandkarte bisher öffnete, bleibt über die Stadt auf der Karte und einen Knopf. Die gemalte Karte im Raum selbst ändert sich noch nicht.
@@ -139,7 +139,7 @@ Die App zeigt, was der Kern liefert, und rechnet nichts nach (Abnahme offen; ein
 
 ## Gebaut in Teil 3: Werkbank und Expeditionen
 
-Kern und App ([ADR 0025](../entscheidungen/0025-werkbank-und-expeditionen.md); Funktionen in der [README des Kerns](../../packages/kern/src/spiel/README.md#werkbank-und-expeditionen-adr-0025); Vorführstand `?demo=expedition`). Alles mit „vorläufig“ wartet auf die Abnahme (einzeln in den [Beobachtungen](../beobachtungen/drachenleben-und-abenteuer.md#abenteuer-und-lebensbuch)).
+Kern und App ([ADR 0025](../entscheidungen/0025-werkbank-und-expeditionen.md); Funktionen in der [README des Kerns](../../packages/kern/src/spiel/README.md#werkbank-und-expeditionen-adr-0025); Vorführstand `?demo=expedition`). Abgenommen (Auftraggeber 2026-12-26; offene Punkte in den [Beobachtungen](../beobachtungen/drachenleben-und-abenteuer.md#abenteuer-und-lebensbuch)).
 
 - **Werkbank mit Esse:** ein Gebäude im Labor, baubar ab der Werkstatt (vorläufig 400 Gold). Das Labor ist dafür ein Panorama geworden: Rechts schließt die Werkecke an, in der die Werkbank als eigenes Bild steht (beides Platzhalter). Ein Klick öffnet das Fenster „Werkbank“.
 - **Rezepte** (`REZEPTE`) sind Einzelstücke: Ein Rezept erscheint, sobald sein Ausgangsgegenstand da ist, und bleibt danach als „gefertigt“ stehen. Es braucht bestimmte Gegenstände (sie werden umgearbeitet), manchmal Gold für Zugekauftes, manchmal einen Drachen mit Odem an der Esse; gefertigt wird sofort ([ADR 0037](../entscheidungen/0037-mechanik-entschlackung-vor-1-0.md)). Ergebnis ist ein Werkzeug des Gestüts, ein Stück für die Vitrine (Granatring) oder ein gelöstes Bannstück. Fertigen fragt einmal nach.
@@ -151,7 +151,7 @@ Kern und App ([ADR 0025](../entscheidungen/0025-werkbank-und-expeditionen.md); F
 - **Kundschafterin:** Merle begleitet jeden Drachen fest; ihr Honorar steckt in den Kosten der Expedition. Sie ist kein angestelltes Personal und hat keine Stufe ([ADR 0037](../entscheidungen/0037-mechanik-entschlackung-vor-1-0.md)).
 - **Wildfang (Muster):** „Die wilden Weiden“ auf den Nebelinseln bringen einmalig einen jungen, scheuen Wyvern mit; Aufbruch nur mit freier Box.
 
-### Inhalte (vorläufig, vom Auftraggeber abzunehmen)
+### Inhalte (abgenommen, Auftraggeber 2026-12-26)
 
 Der Entwurf nannte nur die Mechanik und als Beispiele den zerbrochenen Schlüssel, der die Truhe in den Ruinen öffnet, und den Ring aus einem Edelstein. Namen, Texte, Kosten und Schwellen sind Vorschläge.
 
@@ -220,7 +220,7 @@ Konzept in [ADR 0032](../entscheidungen/0032-abenteuer-fuer-1-0-horn-bannstuecke
 - **Anatomie & Lebensphasen:** Reine Flug-Wahlen an Fuß-Zielen stehen flugunfähigen Drachen nicht offen, Flügel-Formulierungen passen auch zu Lindwurm und Himmelsdrache, und körperlich schwere Abenteuer/Stationen verlangen mindestens `halbstarker` bzw. `adult`.
 - **Beinamen, Abenteuerbriefe & Einzelabenteuer:** Drachen merken sich alle verdienten Beinamen (der erste wird gesetzt, im Steckbrief ist unter den verdienten frei wählbar); persönliche Briefe aus Abenteuern sind im Trophäenzimmer aufbewahr- und rahmbar; in `geroellEi` wird das verwaiste zweite Ei in jedem Ende gerettet; `mitAusklang` greift auch bei Öffner-Wahlen ohne Probe.
 
-## Weitere Abenteuer mit mehreren Szenen (Katalog, abzunehmen)
+## Weitere Abenteuer mit mehreren Szenen (Katalog; Texte abgenommen, Auftraggeber 2026-12-26)
 
 Nach [Spieltest 2](../reviews/2026-11-17-spieltest-2-befunde.md) wünschte sich der Auftraggeber mehr Abenteuer mit mehr als einer Szene. Der [Abenteuer-Katalog](abenteuer-katalog.md) schlägt neun vor, die neben dem Horn-Abenteuer und den Abenteuern A–D stehen: sechs mittellange und drei kurze Ketten, über alle Ziele und Jahreszeiten, je mit Stationen, Wahlen, Belohnungen, Bildmotiven und Beispieltexten. Dort steht auch, welche als reine Daten in die vorhandene Mechanik passen, welche eine kleine Erweiterung bräuchten und was der Auftraggeber noch entscheiden muss. Nichts davon ist gebaut.
 

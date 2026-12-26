@@ -17,6 +17,9 @@ export const formatGold = (x: number): string => `${ganz.format(Math.round(x))} 
 /** Änderung am Ruf mit Vorzeichen: „Ruf +1“, „Ruf −1“. */
 export const rufText = (x: number): string => `Ruf ${x < 0 ? '−' : '+'}${Math.abs(x)}`;
 /** Meldung nach einem Verkauf: „Funkel verkauft für 420 Gold, Ruf −1.“ */
+/** Was der Ruhestand bedeutet, für die Rückfrage davor (Steckbrief, Sonnenwiese). */
+export const RUHESTAND_FOLGE = 'Bleibt dann auf der Sonnenwiese: keine Wettbewerbe, kein Training, keine Zucht mehr.';
+
 export const verkauftText = (name: string, r: { readonly erloes: number; readonly rufAenderung: number }): string =>
   `${name} verkauft für ${formatGold(r.erloes)}${r.rufAenderung !== 0 ? `, ${rufText(r.rufAenderung)}` : ''}.`;
 export const formatEins = (x: number): string => eins.format(x);

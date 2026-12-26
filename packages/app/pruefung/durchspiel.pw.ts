@@ -53,7 +53,7 @@
  * fährt alle Tests.
  */
 import { readFileSync } from 'node:fs';
-import type { Page } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
 import { expect, test } from './fixtures.ts';
 import { RAUM_DER_ADRESSE, Spieler } from './spieler.ts';
 
@@ -1005,6 +1005,46 @@ test('Steckbrief: Handlungen im Fuß, Abgeben mit Rückfrage', async ({ page }) 
   await frage.getByRole('button', { name: 'Ja, verkaufen' }).click();
   pruefe((await s.warteAufMeldung('verkauft für', 5000)).includes('verkauft für'), `verkauft: ${await s.meldungsText()}`);
   await expect.poll(() => s.zustand()).toMatchObject({ raum: 'stall', fenster: '' });
+});
+
+/** Rückfrage vor dem Ruhestand mit ihrem „Nein“, das den Fokus bekommt. */
+function ruhestandsfrage(page: Page): { frage: Locator; nein: Locator } {
+  const frage = page.locator('[data-fensterschicht]').getByRole('alertdialog', { name: /in den Ruhestand schicken\?$/ });
+  return { frage, nein: frage.getByRole('button', { name: 'Nein' }) };
+}
+
+test('Sonnenwiese: Ruhestand mit Rückfrage', async ({ page }) => {
+  const s = await neuerSpieler(page);
+  const { frage, nein } = ruhestandsfrage(page);
+  await s.gehe('/?demo=ausgebaut&ruhestandsreif=D3#/hof?fenster=sonnenwiese');
+  const zeile = page.locator('[data-fensterschicht] [data-ruhestand="D3"]');
+  await zeile.getByRole('button').click();
+  await expect(nein).toBeFocused();
+  await s.taste('Escape');
+  await expect(frage).toHaveCount(0);
+  await expect(zeile.getByRole('button')).toBeFocused();
+  await zeile.getByRole('button').click();
+  await frage.getByRole('button', { name: 'Ja, in den Ruhestand' }).click();
+  await expect(zeile).toHaveCount(0);
+  pruefe((await s.warteAufMeldung('zieht auf die Sonnenwiese', 5000)).includes('zieht auf die Sonnenwiese'), 'in den Ruhestand');
+});
+
+test('Steckbrief: Ruhestand mit Rückfrage', async ({ page }) => {
+  const s = await neuerSpieler(page);
+  const { frage, nein } = ruhestandsfrage(page);
+  await s.gehe('/?demo=ausgebaut&ruhestandsreif=D3#/box/D3?fenster=steckbrief:D3');
+  const fenster = page.locator('[data-fensterschicht]');
+  const ruhestand = fenster.locator('[data-abgabe="ruhestand"] button');
+  await fenster.getByRole('button', { name: 'Abgeben …' }).click();
+  await ruhestand.click();
+  await expect(nein).toBeFocused();
+  await nein.click();
+  await expect(ruhestand).toBeFocused();
+  await ruhestand.click();
+  await s.foto('ruhestand-rueckfrage');
+  await frage.getByRole('button', { name: 'Ja, in den Ruhestand' }).click();
+  await expect(fenster.locator('[data-steckbrief-fuss]')).toHaveAttribute('data-steckbrief-fuss', 'zu');
+  pruefe((await s.warteAufMeldung('zieht auf die Sonnenwiese', 5000)).includes('zieht auf die Sonnenwiese'), 'in den Ruhestand');
 });
 
 test('Kinderstube: Jungtier vermitteln', async ({ page }) => {

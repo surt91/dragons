@@ -76,6 +76,7 @@
  *   ihm sind weggelassen (nachgetragen), er hat noch keine Akte. Die Pinnwand ist ungesehen (alle Zettel neu)
  */
 import {
+  LEBEN, WOCHEN_JE_JAHR,
   DISZIPLINEN, type Disziplin, GERAETE, type GeraetId, type PartnerArt, SPIEL_ART, type SpielArt, type Spielstand, type StartErgebnis, type Zeitraumbericht, baueAus, behalteJungtier, benenneDrache,
   RIVALEN, RIVALEN_MIT_GESICHT, type RivaleId, rivaleVon, aushaengeschilderImFeld, deckruedAusKatalog, feldBesetzung, merkeRivalenBegegnungen, rivaleBegegnet, veranstaltung, bereiteStartVor, bestaetigeZuwendung, kalender, bruteAus, bruthausInfo, deckkatalog, eigeneDrachen, festtagInWoche, freieBoxen,
   freieZuchtbuchPlaetze, gibEiAb, kaufeDrache, kaufeGeraet, istZuchtreif, kinderstubeInfo, lebensphase, markiereGelesen, naechsteWoche,
@@ -1280,7 +1281,7 @@ function verschiebeWoche(stand: Spielstand, zielWoche: number): Spielstand {
 
 /**
  * Wendet die Adressschalter der Vorführstände auf einen Spielstand an (nur für Aufnahmen und Tests, App-Regel 9):
- * `?woche=<n>`, `?stufen=labor:1,stall:2`, `?gold=0`, `?ruhestand=D1`, `?geraete=keine|…`, `?trophaeen=viele`,
+ * `?woche=<n>`, `?stufen=labor:1,stall:2`, `?gold=0`, `?ruhestand=D1`, `?ruhestandsreif=D3`, `?geraete=keine|…`, `?trophaeen=viele`,
  * `?saison=ende`, `?ausflug=D1:ruinen`.
  */
 export function mitAdresse(stand0: Spielstand, params: URLSearchParams): Spielstand {
@@ -1301,6 +1302,11 @@ export function mitAdresse(stand0: Spielstand, params: URLSearchParams): Spielst
   for (const id of (params.get('ruhestand') ?? '').split(',').filter(Boolean)) {
     const d = stand.drachen[id];
     if (d) stand = { ...stand, drachen: { ...stand.drachen, [id]: { ...d, status: 'ruhestand' } } };
+  }
+  // Drachen so alt machen, dass sie in den Ruhestand dürfen, `?ruhestandsreif=D3` (Rückfrage davor)
+  for (const id of (params.get('ruhestandsreif') ?? '').split(',').filter(Boolean)) {
+    const d = stand.drachen[id];
+    if (d) stand = { ...stand, drachen: { ...stand.drachen, [id]: { ...d, geschluepft: stand.woche - LEBEN.ruhestandAbJahre * WOCHEN_JE_JAHR } } };
   }
   // Geräte setzen, `?geraete=keine` bzw. `?geraete=schierlampe,pigmentprisma` (Ei-Fenster ohne Geräte …)
   const geraete = params.get('geraete');

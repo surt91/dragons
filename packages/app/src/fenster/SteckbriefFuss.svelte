@@ -5,8 +5,8 @@
   Haken: `data-steckbrief-fuss` (Schritt), `data-abgabe` (Weg).
 -->
 <script module lang="ts">
-  /** Wege, nach denen gefragt wird; der Ruhestand kommt ohne Rückfrage aus. */
-  type Abgabefrage = 'vermitteln' | 'verkaufen';
+  /** Die Wege; jeder ist endgültig und fragt erst nach. */
+  type Abgabefrage = 'ruhestand' | 'vermitteln' | 'verkaufen';
   /** Wie weit „Abgeben …“ ist: zu, die Auswahl der Wege oder die Rückfrage zu einem davon. */
   export type Abgabeschritt = 'zu' | 'auswahl' | Abgabefrage;
 
@@ -15,6 +15,7 @@
     switch (schritt) {
       case 'zu': return null;
       case 'auswahl': return 'zu';
+      case 'ruhestand':
       case 'vermitteln':
       case 'verkaufen': return 'auswahl';
       default: return schritt satisfies never;
@@ -33,7 +34,7 @@
   import Rueckfrage from '../lib/komponenten/Rueckfrage.svelte';
   import { spiel } from '../lib/spiel.svelte.ts';
   import { oberflaeche } from '../lib/oberflaeche.svelte.ts';
-  import { formatGold, rufText, verkauftText } from '../lib/texte.ts';
+  import { RUHESTAND_FOLGE, formatGold, rufText, verkauftText } from '../lib/texte.ts';
 
   interface Props {
     drachenId: string;
@@ -50,6 +51,7 @@
 
   function inRuhestand(): void {
     if (spiel.tue((st) => schickeInRuhestand(st, drachenId), `${info.rufname} zieht auf die Sonnenwiese.`)) schritt = 'zu';
+    else schritt = 'auswahl';
   }
   function vermitteln(): void {
     const name = info.rufname;
@@ -67,6 +69,7 @@
   interface Fragetext { readonly frage: string; readonly folge: string; readonly ja: string; readonly tun: () => void }
   /** Erst beim Fragen gelesen: Preis und Halter gibt es nur für eigene Drachen. */
   const FRAGEN = {
+    ruhestand: () => ({ frage: `${info.rufname} in den Ruhestand schicken?`, folge: RUHESTAND_FOLGE, ja: 'Ja, in den Ruhestand', tun: inRuhestand }),
     vermitteln: () => {
       const halter = halterFuerVermittlung(s, drachenId);
       return { frage: `${info.rufname} für ${formatGold(vermittlungspreis(s, drachenId))} vermitteln?`, folge: `Lebt dann bei ${halter.name} in ${halter.ort}.`, ja: 'Ja, vermitteln', tun: vermitteln };
@@ -109,7 +112,7 @@
   {:else if schritt === 'auswahl'}
     <div>
       {#if imStall}
-        <span data-abgabe="ruhestand"><Aktionsknopf art="leise" grund={pruefeRuhestand(s, drachenId)} onclick={inRuhestand}>In den Ruhestand</Aktionsknopf></span>
+        <span data-abgabe="ruhestand"><Aktionsknopf art="leise" grund={pruefeRuhestand(s, drachenId)} onclick={() => (schritt = 'ruhestand')}>In den Ruhestand</Aktionsknopf></span>
       {/if}
       <span data-abgabe="vermitteln"><Aktionsknopf art="leise" grund={pruefeVermittlung(s, drachenId)} onclick={() => (schritt = 'vermitteln')}><Piktogramm name="person" /> Vermitteln · {formatGold(vermittlungspreis(s, drachenId))}</Aktionsknopf><Info von="vermitteln" /></span>
     </div>

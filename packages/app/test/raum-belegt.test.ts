@@ -45,6 +45,8 @@ const AM_BILD_GEPRUEFT = new Set([
   'haendlerhof: platz-4 → heuballen',
   // 2026-12-11: Bewerber stehen auf der Veranda vor der Bank
   'stadt: bewerber-2 → bank', 'stadt: bewerber-3 → bank',
+  // 2026-12-26: dieselbe Veranda im Herbst- und im Winterbild
+  'stadt-herbst: bewerber-2 → bank', 'stadt-herbst: bewerber-3 → bank', 'stadt-winter: bewerber-2 → bank', 'stadt-winter: bewerber-3 → bank',
 ]);
 /** Bildteile, die wie Figuren frei auf den Boden gestellt sind (nicht in ein gemaltes Möbel, Regal oder an die Wand). */
 const FREI_GESTELLT = /^(sonnenwiese-unterstand|nest-\d+-(hinten|vorn)|gebaeude-|trainingsplatz|anlage-|werkbank)/;

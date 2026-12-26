@@ -114,5 +114,6 @@ describe('Nächstes Ziel', () => {
     });
     expect(mit).toBeGreaterThan(0);
     expect(wechsel).toBeLessThan(halte / 5);
-  });
+    // vier Spieljahre: allein etwa 5 s, auf einem ausgelasteten Rechner ein Vielfaches
+  }, 120_000);
 });

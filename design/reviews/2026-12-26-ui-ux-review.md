@@ -41,6 +41,7 @@ Die Schwächen liegen beim **Finden**. Beschriftungen fehlen, wo Neulinge sie br
 | U12 Tutorial | Bleibt, wie es ist |
 | U13 „+1“ | Schlichter Knopf „1 Woche“ |
 | M2 Spielfläche | Die Bühne füllt das Fenster; kein eigener Vollbildmodus |
+| M3 Rennen | Kein Umriss um den eigenen Drachen, er ist gut genug zu erkennen (gegen den Vorschlag) |
 | A1 Jahreszeit | Gleich neue Bilder, keine Farbanpassung. Schau, Kampf und Schießbahnen für Herbst und Winter, die Schau auch für den Sommer. Rennen nur Winter |
 | A2 Stallschild | Nur der Name, Zustände als Fähnchen |
 | A4 Flache Formen | Laterne, Schießstand und Richterpult malen |

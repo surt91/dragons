@@ -52,7 +52,7 @@
   /** Ausstieg des Fensters („Zurück zur Wahl“): steht hier, solange das Spiel läuft; das Fenster lässt dann seinen Fuß weg. */
   const aus = ausstieg();
   onMount(() => {
-    aus?.beginnt();
+    aus?.beginnt(false);
     return () => {
       aus?.endet();
     };

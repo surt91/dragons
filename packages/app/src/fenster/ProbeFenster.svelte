@@ -154,7 +154,7 @@
 {/snippet}
 
 {#if fest}
-  <Fenster breite="voll" klasse="mit-minispiel" titel={fest.szene.titel} untertitel="{fest.aufgabe.name} · {kurzname(fest.drache)} · {fest.szene.ziel.name}" fuss={aus.laeuft || gewertet ? undefined : fuss} onschliessen={() => aus.verlassen()}>
+  <Fenster breite="voll" klasse="mit-minispiel" fuellend={aus.fuellt} titel={fest.szene.titel} untertitel="{fest.aufgabe.name} · {kurzname(fest.drache)} · {fest.szene.ziel.name}" fuss={aus.laeuft || gewertet ? undefined : fuss} onschliessen={() => aus.verlassen()}>
     <div class="probe-spiel" data-probe={fest.aufgabe.art} data-versuch={fest.aufgabe.versuch}>
       <Minispiel einsatz={einsatz(fest.aufgabe)} jahreszeit={fest.jahreszeit} aussehen={fest.aussehen} werte={fest.werte} drache={kurzname(fest.drache)} {testmodus} {haltBei} />
     </div>

@@ -2,7 +2,8 @@
   Meldungen: Rückmeldungen zu Aktionen (Erfolg, Hinweis, Fehler). Fehler werden als „alert“
   vorgelesen und bleiben, bis sie geschlossen werden. Die Zettel stehen in der Ecke, in der sie nichts Bedienbares
   verdecken (meldungsplatz.ts); Klicks gehen trotzdem durch sie hindurch, nur das Kreuz fängt sie. Im selben Stapel
-  steht der Grafikhinweis, solange Drachenbilder nicht gemalt werden können.
+  steht der Grafikhinweis, solange Drachenbilder nicht gemalt werden können. Füllt eine Spielbühne den Bildschirm, warten
+  alle Zettel bis nach dem Lauf (`spiel.meldungenWarten`): Dort gibt es keine Ecke, in der sie nichts verdecken.
 -->
 <script lang="ts">
   import Grafikhinweis from './Grafikhinweis.svelte';
@@ -58,7 +59,7 @@
 
   // Solange Zettel stehen, regelmäßig nachsehen: Fenster gehen auf und zu, Räume wechseln, die Sicht ändert sich
   $effect(() => {
-    if (!spiel.meldungen.length && grafik.zustand !== 'fehlt') {
+    if (spiel.meldungenWarten || (!spiel.meldungen.length && grafik.zustand !== 'fehlt')) {
       ecke = ERSTE_ECKE;
       return;
     }
@@ -69,19 +70,21 @@
 </script>
 
 <div class="meldungen" class:oben={ecke.startsWith('oben')} class:links={ecke.endsWith('links')} aria-live="polite" data-meldungen={ecke} bind:this={stapel}>
-  {#each spiel.meldungen as m (m.id)}
-    <div class="meldung {m.art}" role={m.art === 'fehler' ? 'alert' : 'status'}>
-      <Piktogramm name={m.art === 'fehler' ? 'warnung' : m.art === 'erfolg' ? 'haken' : 'info'} />
-      <p>
-        {#if m.art === 'fehler'}<strong>Das geht gerade nicht.</strong>{/if}
-        {m.text}
-      </p>
-      <button type="button" class="schliessen" onclick={() => spiel.entferneMeldung(m.id)} aria-label="Meldung schließen">
-        <Piktogramm name="kreuz" />
-      </button>
-    </div>
-  {/each}
-  <Grafikhinweis />
+  {#if !spiel.meldungenWarten}
+    {#each spiel.meldungen as m (m.id)}
+      <div class="meldung {m.art}" role={m.art === 'fehler' ? 'alert' : 'status'}>
+        <Piktogramm name={m.art === 'fehler' ? 'warnung' : m.art === 'erfolg' ? 'haken' : 'info'} />
+        <p>
+          {#if m.art === 'fehler'}<strong>Das geht gerade nicht.</strong>{/if}
+          {m.text}
+        </p>
+        <button type="button" class="schliessen" onclick={() => spiel.entferneMeldung(m.id)} aria-label="Meldung schließen">
+          <Piktogramm name="kreuz" />
+        </button>
+      </div>
+    {/each}
+    <Grafikhinweis />
+  {/if}
 </div>
 
 <style>

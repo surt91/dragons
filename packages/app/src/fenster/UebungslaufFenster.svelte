@@ -94,7 +94,7 @@
 {/snippet}
 
 {#if lauf && drache && aussehen}
-  <Fenster breite="voll" klasse="mit-minispiel" {titel}
+  <Fenster breite="voll" klasse="mit-minispiel" fuellend={aus.fuellt} {titel}
     untertitel="{kurzname(drache)}{bestes !== null ? ` · bester Lauf ${ergebnisText(ziel.disziplin, bestes)}` : ''}"
     fuss={aus.laeuft ? undefined : fuss} onschliessen={schliessen}>
     <div class="uebungslauf" data-uebungslauf={nr}>

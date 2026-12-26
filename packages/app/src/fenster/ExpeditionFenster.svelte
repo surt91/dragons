@@ -4,7 +4,7 @@
   Wort, Wesen, Dauer, Versuche), die feste Begleitung (ADR 0037), die Ausrüstung des Gestüts (vorhanden oder nicht, was die Werkbank
   macht), die Kosten. „Aufbrechen“ fragt einmal nach, weil der Drache dann wochenlang fort ist. Ist schon ein Drache
   unterwegs, sagt das Fenster, wohin und bis wann. Alles kommt aus dem Kern (`expeditionsPlanung`, `pruefeExpedition`,
-  `brecheAuf`, `unterwegs`). Erreichbar aus dem Abenteuerbuch (Knopf „Planen“ an der Expedition).
+  `brecheAuf`, `unterwegs`). Erreichbar aus dem Abenteuerbuch (Knopf „Planen“ an der Expedition) und von der Wandkarte (Ort mit Fähnchen).
 -->
 <script lang="ts">
   import {

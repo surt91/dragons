@@ -3,7 +3,7 @@
   Ausflugsziel, an dem das Gestüt war, steht darauf, eines mit gehobenem Schatz mit Kreuz, eines, von dem man nur gehört
   hat, gestrichelt. Unbekanntes bleibt unbeschriftet – die Karte verrät nicht mehr als das Abenteuerbuch (`karte(stand)`).
   Ein Klick auf einen Ort öffnet unterhalb der Karte eine schlanke Aktionszeile (offene Spuren, Drache, Aufbrechen,
-  Im Buch lesen); die Stadt bleibt über die Karte erreichbar. Das Kartenbild ist gemalt, ohne Schrift (`lib/karte.ts`).
+  Expedition planen, Im Buch lesen); die Stadt bleibt über die Karte erreichbar. Das Kartenbild ist gemalt, ohne Schrift (`lib/karte.ts`).
 -->
 <script lang="ts">
   import {
@@ -145,6 +145,17 @@
           </Aktionsknopf>
         </span>
       {/if}
+      {#each orte[ausgewaehlt].expeditionen as x (x.id)}
+        {#if x.unterwegs}
+          <span class="klein leise" data-karte-unterwegs={x.id}><span class="fahne unterwegs" aria-hidden="true">⚑</span> {x.name}: unterwegs</span>
+        {:else if x.zustand === 'abgeschlossen'}
+          <span class="klein leise"><span class="fahne gelungen" aria-hidden="true">⚑</span> {x.name}: gelungen</span>
+        {:else}
+          <button class="knopf klein" type="button" data-karte-expedition-planen={x.id} onclick={() => oberflaeche.oeffne({ art: 'expedition', expedition: x.id })}>
+            <span class="fahne" aria-hidden="true">⚑</span> Expedition planen: {x.name}
+          </button>
+        {/if}
+      {/each}
       {#if hatBuchseite}
         <button class="knopf klein leise" type="button" data-karte-buch onclick={() => oberflaeche.oeffne({ art: 'abenteuerbuch', ziel: ausgewaehlt! })}>
           <Piktogramm name="buch" /> Im Buch lesen
@@ -213,7 +224,11 @@
     background: var(--wasch-tief);
     box-shadow: 0 0 0 2px var(--glut);
   }
+  /* bleibt am unteren Rand sichtbar, auch wenn die Karte die Höhe füllt: Sonst scheint ein Klick auf einen Ort nichts zu tun */
   .karten-aktion {
+    position: sticky;
+    bottom: 0;
+    z-index: 1;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -223,7 +238,8 @@
     padding: 0.45rem 0.75rem;
     border: 1px solid var(--tinte-hauch);
     border-radius: 3px;
-    background: var(--wasch);
+    background: var(--papier-hell);
+    box-shadow: var(--schatten-etikett-flach);
   }
   .aktion-ort {
     font-family: var(--schrift-titel);
@@ -258,6 +274,9 @@
   .fahne {
     font-style: normal;
     color: var(--tinte-leise);
+  }
+  .knopf .fahne {
+    color: inherit;
   }
   .fahne.gelungen {
     color: var(--moos);

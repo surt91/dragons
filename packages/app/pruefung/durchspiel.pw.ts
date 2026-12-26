@@ -1710,8 +1710,14 @@ test('Werkbank und Expedition: Rezept fertigen, planen, aufbrechen, Brief von un
     await werkbank();
     await fertigen('fernrohr');
     pruefe(await s.warteAuf(`!!document.querySelector('[data-fensterschicht] [data-rezept-gefertigt="fernrohr"]')`, 4000), 'Fernrohr direkt gefertigt');
-    await buchseite('wolkenkamm');
-    pruefe(await s.klickeSelektor('[data-fensterschicht] [data-expedition-planen="himmelsgletscher"]'), 'Planen');
+    // diesmal von der Wandkarte aus: Der Ort mit dem Fähnchen bietet die Expedition an
+    await s.schliesseAlles();
+    await s.setzeHash('#/kontor');
+    pruefe(await s.raumBereit(), 'Kontor bereit für die Wandkarte');
+    pruefe(await s.hotspot('Wandkarte'), 'Wandkarte anklicken');
+    pruefe(await s.warteAuf(`!!document.querySelector('[data-fensterschicht] [data-karte-expedition="himmelsgletscher"]')`, 4000), 'Fähnchen am Wolkenkamm');
+    pruefe(await s.klickeSelektor('[data-fensterschicht] [data-karte-ziel="wolkenkamm"]'), 'Wolkenkamm anklicken');
+    pruefe(await s.klickeSelektor('[data-fensterschicht] [data-karte-expedition-planen="himmelsgletscher"]'), 'Expedition planen');
     pruefe((await s.warteAufFenster((t) => t === 'Expedition', 4000)) === 'Expedition', 'Planungsfenster');
     await s.foto('w9-planung');
     const wer = await s.auswerten<string | null>(`document.querySelector('[data-fensterschicht] [data-kandidat] input:checked')?.closest('[data-kandidat]')?.dataset.kandidat ?? null`);

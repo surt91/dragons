@@ -34,14 +34,14 @@ Die Schwächen liegen beim **Finden**. Beschriftungen fehlen, wo Neulinge sie br
 |---|---|
 | U2 Leiste | Ortsnamen neben dem Symbol, unter etwa 1600 px klein darunter |
 | U2 Übersicht | Namen der Gebäude nur bei Taste H |
-| U3 Steckbrief | Zuwendung, Futterplan und Vergleichen im Fuß; Ruhestand, Vermitteln und Verkaufen hinter „Abgeben …“ |
+| U3 Steckbrief | Zuwendung, Futterplan und Vergleichen im Fuß; Ruhestand, Vermitteln und Verkaufen hinter „Abgeben …“, alle drei mit Rückfrage |
 | U4 Menü | Ein Eintrag wechselt weiterhin auch den Raum (gegen den Vorschlag) |
 | U6 Bauen | Nur das Titelschild wird anklickbar, der Ausschnitt des Kontors bleibt |
 | U11 Browser-Zurück | Schließt das oberste Fenster |
 | U12 Tutorial | Bleibt, wie es ist |
 | U13 „+1“ | Schlichter Knopf „1 Woche“ |
 | M2 Spielfläche | Die Bühne füllt das Fenster; kein eigener Vollbildmodus |
-| M3 Rennen | Kein Umriss um den eigenen Drachen, er ist gut genug zu erkennen (gegen den Vorschlag) |
+| M3 Rennen | Kein Umriss um den eigenen Drachen, er ist gut genug zu erkennen; keine Schilder an Thermik, Sonnenstein, Schrittmacher und Toren (beides gegen den Vorschlag) |
 | A1 Jahreszeit | Gleich neue Bilder, keine Farbanpassung. Schau, Kampf und Schießbahnen für Herbst und Winter, die Schau auch für den Sommer. Rennen nur Winter |
 | A2 Stallschild | Nur der Name, Zustände als Fähnchen |
 | A4 Flache Formen | Laterne, Schießstand und Richterpult malen |

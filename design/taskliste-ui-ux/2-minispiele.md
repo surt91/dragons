@@ -9,7 +9,7 @@ Pfade ab `packages/app/src/minispiele/`. Angesehen wird mit den Vorführständen
   - Die Einführung vor dem Lauf und das Ergebnis danach behalten den gewohnten Rahmen.
   - Zuerst an der Ringvorführung bauen und dem Auftraggeber zeigen, dann die übrigen Spiele.
   - Die Aufteilung kommt in ein ADR. Den Punkt in den [Beobachtungen](../beobachtungen/wettbewerbe.md) schließen.
-- [ ] **M3 · Rennen besser lesbar** (nach M2). Der eigene Drache bekommt keinen Umriss (Auftraggeber 2026-12-26: gut genug zu erkennen). „Tor 3“, „Sonnenstein“ und andere Beschriftungen bleiben im Bild. Zustände wie „Spur“ oder „Erschöpft“ erscheinen erst, wenn sie gelten.
+- [ ] **M3 · Rennen besser lesbar** (nach M2). Der eigene Drache bekommt keinen Umriss (Auftraggeber 2026-12-26: gut genug zu erkennen). Thermik, Sonnenstein, Schrittmacher und Tore tragen kein Schild mehr, an durchflogenen Toren steht nur ✓ oder ✗ (Auftraggeber 2026-12-26, erledigt). Zustände wie „Spur“ oder „Erschöpft“ erscheinen erst, wenn sie gelten.
 - [ ] **M4 · Kleinigkeiten** (nach M2)
   - [ ] Kampf: Rahmen um das gewählte Kommando nicht mehr abgeschnitten.
   - [ ] Proben: Statuszeile kürzen, „Erst den Ausflug beenden“.

@@ -1,13 +1,13 @@
 # Abnahme vor 1.0 – im Spiel prüfen (Devserver)
 
-Stand: 2026-12-26. Alles, was vor 1.0 noch beim Auftraggeber liegt, in der Reihenfolge, in der es am schnellsten geht: erst die neuen Entscheidungen, dann Mechanik und Stimmen, dann das Spielen.
+Stand: 2026-12-26. Alles, was vor 1.0 noch beim Auftraggeber liegt, in der Reihenfolge, in der es am schnellsten geht: erst die neuen Entscheidungen, dann Stimmen und Technik, dann das Spielen.
 
 **Starten:** `npm run -w packages/app dev`. Jeder Link öffnet den passenden Vorführstand auf <http://localhost:5180>.
 **Tasten:** `W` weiter bis zum nächsten Halt (`Umschalt+W` +1 Woche) · `P` Post · `Z` Zuchtbuch · `E` Abenteuerbuch · `B` Handbuch · `J` Plan der Jahreszeit · `H` Hotspots · `M` Menü.
 **Eigener Stand:** Vor einem vorbereiteten Spielstand (Teile A, E und F) den eigenen über das Menü sichern; er wird ersetzt.
 **Antworten:** Kennung und Urteil genügen, etwa „A1 gut, A2: 40 statt 60 Starts“. Abhaken = abgenommen, sonst eine Zeile darunter. Befunde wandern danach in die Datei des Themas unter [`beobachtungen/`](beobachtungen/README.md).
 
-Schon abgenommen am 2026-12-11: Einstieg und Gründung, Räume, Minispiele und Kampf (Einzelheiten im Git-Log dieser Datei); am 2026-12-26: Block B, alle Abenteuertexte (Ausklang nach misslungener Probe, behobene Lücken, Abenteuer und Gerüchte, Werkbank und Expeditionen, Grauschwinge-Finale).
+Schon abgenommen am 2026-12-11: Einstieg und Gründung, Räume, Minispiele und Kampf (Einzelheiten im Git-Log dieser Datei); am 2026-12-26: Block B, alle Abenteuertexte (Ausklang nach misslungener Probe, behobene Lücken, Abenteuer und Gerüchte, Werkbank und Expeditionen, Grauschwinge-Finale), und Block C, Mechanik, Personal und Wertung (Plan der Jahreszeit, Anlagen und Meistertechniken, Angestellte ohne eigene Höchststufe, Aufträge und Deckanfragen, Ruf und Preisverleihung, Schwierigkeit der Proben).
 
 ---
 
@@ -18,15 +18,6 @@ Schon abgenommen am 2026-12-11: Einstieg und Gründung, Räume, Minispiele und K
 - [ ] **A3 Eigene Zuchtziele** ([ADR 0048](entscheidungen/0048-eigene-zuchtziele.md)) → [Reiter im Regal](http://localhost:5180/?demo=zucht#/kontor?fenster=notizbuch:ziele): zwei Ziele wählen, dann Steckbrief, Paarungsbuch und Gelege öffnen. Reicht ein Ziel je Merkmal? Ist die Anzeige dort hilfreich oder zu viel?
 - [ ] **A4 Vergleich zweier Drachen** → [Vergleich](http://localhost:5180/?demo=zucht#/kontor?fenster=vergleich:D1:D3), im Spiel über „Vergleichen“ im Steckbrief und in der Kinderstube. Fehlt ein Wert, ist einer überflüssig?
 - [ ] **A5 Spur eines Merkmals** → [Zuchtbuch](http://localhost:5180/?demo=zucht#/kontor?fenster=zuchtbuch:D3:PAT), im Spiel über einen Gennamen im Steckbrief. Ist klar, warum eine Spur mit „davor unbekannt“ endet?
-
-## C. Mechanik, Personal und Wertung
-
-- [ ] **C1 Plan der Jahreszeit** → [Plan](http://localhost:5180/?demo=ausgebaut#/hof?fenster=jahreszeit): nur noch Pflegen und Spielen, besondere Tage nur noch Ausflug und Kampftechnik. Fehlt etwas? Sieht man Erschöpfung früh genug?
-- [ ] **C2 Anlagen und Meistertechniken** → [Trainingsplatz](http://localhost:5180/?demo=trainingsplatz#/trainingsplatz): Lohnen sich Stufe 2 der Anlagen und die Meistertechniken?
-- [ ] **C3 Angestellte und Wissenschaftler** → [Labor](http://localhost:5180/?demo=ausgebaut#/labor), Person anklicken: Sind Erfahrung und Fortbildung verständlich? Spürt man die Dauerboni?
-- [ ] **C4 Aufträge und Deckanfragen** → [Post](http://localhost:5180/?demo=auftraege#/hof?fenster=post) · [Pinnwand](http://localhost:5180/?demo=auftraege#/kontor?fenster=pinnwand): Sind die Wünsche züchtbar und der Lohn fair?
-- [ ] **C5 Ruf und Preisverleihung** → [Kampfliga, Saisonende](http://localhost:5180/?demo=kampf&saison=ende#/hof): Ist die Ruf-Grenze je Liga verständlich? Passt die Preisverleihung?
-- [ ] **C6 Schwierigkeit der Proben** → [Ranken](http://localhost:5180/?demo=proben&ausflug=D1:ruinen#/hof?fenster=ausflug:D1) · [Laternen](http://localhost:5180/?demo=proben&ausflug=D1:kueste:laterne-licht#/hof?fenster=ausflug:D1) · [Firn](http://localhost:5180/?demo=proben&ausflug=D2:wolkenkamm:steinei-firn#/hof?fenster=ausflug:D2) (alle drei Ziele müssen fallen) · [Windscharte](http://localhost:5180/?demo=horn&ausflug=D3:wolkenkamm:horn-windscharte#/hof?fenster=ausflug:D3) (Flug): zu leicht, richtig oder zu streng?
 
 ## D. Stimmen, Hilfen, Klang
 

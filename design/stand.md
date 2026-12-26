@@ -10,13 +10,13 @@ Stand: 2026-12-26. Kern-1.0, Phase 6, die Notizen 10, Block J, die Taskliste Abn
 
 ## Hier weitermachen
 
-1. **Abnahme vor 1.0:** Antworten des Auftraggebers zur [Abnahme im Devserver](abnahme-1-0-devserver.md) (Kennungen A1–A5, C1–F4; Block B ist abgenommen) aufnehmen und umsetzen.
+1. **Abnahme vor 1.0:** Antworten des Auftraggebers zur [Abnahme im Devserver](abnahme-1-0-devserver.md) (Kennungen A1–A5 und D1–F4; B und C sind abgenommen) aufnehmen und umsetzen.
 2. **Offene Bilder:** [Liste mit Prompts](grafik/bilder-offen.md) abarbeiten, sobald Nano Banana wieder Kontingent hat (oder der Auftraggeber erzeugt sie von Hand).
 3. **Abschluss:** Alle Funktionen vor 1.0 sind umgesetzt, Chromium- und Firefox-Lauf grün (2026-12-24). Offen: Befunde der Abnahme umsetzen, mit 1.0 `version-7.json` einfrieren ([Technik und Pflege](beobachtungen/technik-und-pflege.md)).
 
 ## Liegt beim Auftraggeber
 
-- **Abnahme vor 1.0 und Spieltest:** alles Offene als Liste mit Links und Fragen in [Abnahme im Devserver](abnahme-1-0-devserver.md) (Teile A und C–F; A sind die Neuerungen vom 2026-12-24). Die lokalen Bildlisten unter `packages/app/screenshots/` sind abgenommen.
+- **Abnahme vor 1.0 und Spieltest:** alles Offene als Liste mit Links und Fragen in [Abnahme im Devserver](abnahme-1-0-devserver.md) (Teile A und D–F; A sind die Neuerungen vom 2026-12-24). Die lokalen Bildlisten unter `packages/app/screenshots/` sind abgenommen.
 - Titel „Drachengestüt“, Veröffentlichung vorerst nicht (entschieden 2026-12-24, [Roadmap](roadmap.md)).
 
 Offene Balancefragen (Spieltest-Feinabstimmung, Spätspiel-Gold): [Balancing](balancing.md), [Spielgefühl und Balancing](beobachtungen/spielgefuehl-und-balancing.md), [Wettbewerbe](beobachtungen/wettbewerbe.md).

@@ -16,13 +16,12 @@ Erledigt: siehe [Roadmap-Archiv, Phase 6](roadmap-archiv.md#phase-6--feinschliff
 
 - **Spätspiel zuerst** (Vorschlag 2026-12-23, abgenommen 2026-12-24): eigener Festtag auf dem Gestüt; er gibt Gold und Ruf im späten Spiel wieder einen Zweck ([Ideen-Pool](ideen-pool.md#aus-dem-spiel-review-2026-12-23)). Der Bindungsweg zur Königlichen Liga ist umgesetzt ([ADR 0047](entscheidungen/0047-ehrengast-der-koeniglichen-liga.md))
 - **Aus dem Ideen-Pool, in dieser Reihenfolge** (Auftraggeber 2026-12-24):
-  1. Mehrere Gestüte nebeneinander: benannte Plätze für Spielstände ([Ideen-Pool](ideen-pool.md#aus-dem-spiel-review-2026-12-23))
-  2. Gestütschronik: Jahresrückblick als Doppelseite ([Ideen-Pool](ideen-pool.md#aus-dem-spiel-review-2026-12-23))
-  3. Wiederholbare Wildfang-Expeditionen als Geldsenke ([Ideen-Pool](ideen-pool.md#vom-auftraggeber-2026-12-01))
-  4. Zuchttausch mit Rivalen: Ei gegen Ei ([Ideen-Pool](ideen-pool.md#aus-dem-spiel-review-2026-12-23))
-  5. Besuch auf dem Gestüt, passend zum eigenen Festtag ([Ideen-Pool](ideen-pool.md#zur-neuausrichtung-2026-11-07))
-  6. Verkauf beim Krämer, erst nach den Geldsenken ([Ideen-Pool](ideen-pool.md#vom-auftraggeber-2026-11-25))
-  7. Fotomodus, zuerst als kleiner Spike zum Posieren ([Ideen-Pool](ideen-pool.md#vom-auftraggeber-2026-11-11))
+  1. Gestütschronik: Jahresrückblick als Doppelseite ([Ideen-Pool](ideen-pool.md#aus-dem-spiel-review-2026-12-23))
+  2. Wiederholbare Wildfang-Expeditionen als Geldsenke ([Ideen-Pool](ideen-pool.md#vom-auftraggeber-2026-12-01))
+  3. Zuchttausch mit Rivalen: Ei gegen Ei ([Ideen-Pool](ideen-pool.md#aus-dem-spiel-review-2026-12-23))
+  4. Besuch auf dem Gestüt, passend zum eigenen Festtag ([Ideen-Pool](ideen-pool.md#zur-neuausrichtung-2026-11-07))
+  5. Verkauf beim Krämer, erst nach den Geldsenken ([Ideen-Pool](ideen-pool.md#vom-auftraggeber-2026-11-25))
+  6. Fotomodus, zuerst als kleiner Spike zum Posieren ([Ideen-Pool](ideen-pool.md#vom-auftraggeber-2026-11-11))
 - Szenario-Modus, der auch als Einstieg taugt ([Ideen-Pool](ideen-pool.md#aus-dem-konzept-review-2026-11-06))
 - Telefon und Tablet: „cool, aber keine Priorität“ (Auftraggeber 2026-12-23). Heute passt das Spiel ab etwa 1280 × 720; darunter erscheint beim Start ein Hinweis
 - Königliche Aufträge, mit ihnen das Wandstück „Dankschreiben des Königs“ (Auftraggeber 2026-12-10)

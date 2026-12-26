@@ -90,7 +90,7 @@ Vorschläge des Agenten, nach Nutzen geordnet:
 
 ## Vorhaben der Jahreszeit (2026-12-26)
 
-Aus dem Gespräch mit dem Auftraggeber zu G7 im [Game-Design-Review](reviews/2026-12-26-game-design-review.md). Gewünscht sind ein Vorhaben je Jahreszeit und Angebote, die mit der Jahreszeit wechseln; → in der [Roadmap](roadmap.md), nach 1.0. Die einzelnen Vorhaben, ihre Wirkungen und der Umgang mit Pflegen und Spielen sind Vorschläge des Agenten **(abzunehmen)**.
+Aus dem Gespräch mit dem Auftraggeber zu G7 im [Game-Design-Review](reviews/2026-12-26-game-design-review.md). Gewünscht sind ein Vorhaben je Jahreszeit und Angebote, die mit der Jahreszeit wechseln; → in der [Roadmap](roadmap.md), nach 1.0. Den Entwurf hat der Auftraggeber am 2026-12-26 abgenommen, auch dass Pflegen und Spielen entfallen.
 
 **Ablauf:** Zu Beginn der Jahreszeit hält das Spiel an und zeigt vier Vorhaben: zwei feste und zwei der Jahreszeit. Der Spieler wählt eines, meist mit einem Drachen. Am Ende kommt ein kleiner Moment oder Brief dazu.
 

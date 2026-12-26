@@ -17,7 +17,7 @@ Erledigt: siehe [Roadmap-Archiv, Phase 6](roadmap-archiv.md#phase-6--feinschliff
 ## Nach 1.0
 
 - **Spätspiel zuerst** (Vorschlag 2026-12-23, abgenommen 2026-12-24): eigener Festtag auf dem Gestüt; er gibt Gold und Ruf im späten Spiel wieder einen Zweck ([Ideen-Pool](ideen-pool.md#aus-dem-spiel-review-2026-12-23)). Der Bindungsweg zur Königlichen Liga ist umgesetzt ([ADR 0047](entscheidungen/0047-ehrengast-der-koeniglichen-liga.md))
-- **Zusammen mit dem Festtag: Vorhaben der Jahreszeit** statt der fünf Plätze im Plan der Jahreszeit (Auftraggeber 2026-12-26; G7; Entwurf im [Ideen-Pool](ideen-pool.md#vorhaben-der-jahreszeit-2026-12-26), Einzelheiten abzunehmen)
+- **Zusammen mit dem Festtag: Vorhaben der Jahreszeit** statt der fünf Plätze im Plan der Jahreszeit; Pflegen und Spielen entfallen (Auftraggeber 2026-12-26; G7; Entwurf im [Ideen-Pool](ideen-pool.md#vorhaben-der-jahreszeit-2026-12-26))
 - **Direkt nach dem Festtag: Zuchtschau im Herbst** mit eigenem Ideal je anerkanntem Farbschlag, dazu Kundenbriefe, die nach den eigenen Farbschlägen fragen (Auftraggeber 2026-12-26; G1 und G2 im [Game-Design-Review](reviews/2026-12-26-game-design-review.md)); ein jährliches Motto später
 - **Ausflüge im Spätspiel** (Auftraggeber 2026-12-26; G6): zuerst bei der Ortswahl andeuten, wo noch etwas zu entdecken ist, danach Rückblicke in bekannten Szenen
 - **Aus dem Ideen-Pool, in dieser Reihenfolge** (Auftraggeber 2026-12-24):

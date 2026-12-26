@@ -65,7 +65,7 @@
   async function bestaetigen(): Promise<void> {
     laedt = true;
     try {
-      if (await uebernehmeSpielstandPaket(paket)) ongeladen();
+      if (await uebernehmeSpielstandPaket(paket, gesichert)) ongeladen();
     } finally {
       laedt = false;
     }

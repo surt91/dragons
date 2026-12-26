@@ -376,6 +376,6 @@ export {
   type CodexZaehler, type CodexInfo,
 } from './codex.ts';
 export {
-  serialisiere, deserialisiere, migriere, MIGRATIONEN, AELTESTE_LADBARE_VERSION, type Migration,
+  serialisiere, deserialisiere, leseSpielstand, migriere, MIGRATIONEN, AELTESTE_LADBARE_VERSION, type GelesenerSpielstand, type Migration,
 } from './speichern.ts';
 export { genschema, kompaktesGenom, leseKompaktesGenom, type Genschema } from './speicherform.ts';

@@ -75,6 +75,8 @@ class AtelierDekoZustand {
   /** Ersetzt alle gespeicherten Raum-Dekorationen (z. B. nach dem Import eines Vollpakets) und aktualisiert alle Object-URLs live. */
   async ersetzeAlle(saetze: readonly BildDekoDatensatz[]): Promise<boolean> {
     const ok = await ersetzeAlleDekos(saetze);
+    // Passen die neuen nicht hinein, bleiben auch die alten nicht: Sie gehören zu einem anderen Gestüt
+    if (!ok) await ersetzeAlleDekos([]);
     for (const url of Object.values(this.aktiveUrls)) URL.revokeObjectURL(url);
     const urls: Record<string, string> = {};
     const neuSaetze: Record<string, BildDekoDatensatz> = {};

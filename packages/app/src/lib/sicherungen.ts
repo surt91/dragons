@@ -1,6 +1,7 @@
 /**
  * Automatische Sicherungen des Spielstands (IndexedDB, getrennt vom laufenden Stand im Browserspeicher): zu jedem
- * Jahresbeginn und immer, bevor ein anderer Stand den laufenden ersetzt (Laden), dazu der letzte Stand gelöschter Gestüte.
+ * Jahresbeginn und immer, bevor ein anderer Stand den laufenden ersetzt (Laden) oder eine neue Fassung des Spiels ihn
+ * umstellt (Migration), dazu der letzte Stand gelöschter Gestüte.
  * Jede gehört zu einem Gestüt (ADR 0050). Das Menü zeigt sie und lädt sie über dieselbe Vorschau wie eine Datei. Atelier-Bilder sind nicht dabei; dafür gibt es die Sicherung als Datei.
  */
 import { type Spielstand, serialisiere } from '@drachen/kern';
@@ -9,10 +10,10 @@ import { ERSTER_PLATZ, type PlatzId, jePlatz } from './platz-schluessel.ts';
 
 const FACH = { db: 'drachen-sicherungen-v1', store: 'sicherungen', keyPath: 'id' };
 
-export type SicherungsAnlass = 'jahr' | 'ersetzt' | 'geloescht';
+export type SicherungsAnlass = 'jahr' | 'ersetzt' | 'umstellung' | 'geloescht';
 
 /** So viele Sicherungen je Gestüt und Anlass bleiben (`geloescht`: über alle Gestüte); ältere fallen weg. */
-export const SICHERUNGEN_JE_ANLASS = { jahr: 5, ersetzt: 5, geloescht: 3 } as const satisfies Record<SicherungsAnlass, number>;
+export const SICHERUNGEN_JE_ANLASS = { jahr: 5, ersetzt: 5, umstellung: 5, geloescht: 3 } as const satisfies Record<SicherungsAnlass, number>;
 
 export interface Sicherung {
   readonly id: string;
@@ -27,8 +28,9 @@ export interface Sicherung {
   readonly text: string;
 }
 
-export function alsSicherung(stand: Spielstand, anlass: SicherungsAnlass, erstelltAm: number, platz: PlatzId): Sicherung {
-  return { id: jePlatz(`${erstelltAm}-${anlass}`, platz), anlass, platz, erstelltAm, gestuet: stand.gestuet.name, woche: stand.woche, text: serialisiere(stand) };
+/** `text`: der gespeicherte Text, wenn er vom Stand abweicht (vor einer Umstellung). */
+export function alsSicherung(stand: Spielstand, anlass: SicherungsAnlass, erstelltAm: number, platz: PlatzId, text = serialisiere(stand)): Sicherung {
+  return { id: jePlatz(`${erstelltAm}-${anlass}`, platz), anlass, platz, erstelltAm, gestuet: stand.gestuet.name, woche: stand.woche, text };
 }
 
 /** Die IDs, die über `SICHERUNGEN_JE_ANLASS` hinausgehen: je Gestüt und Anlass die ältesten. */
@@ -62,6 +64,14 @@ export async function ladeSicherungen(): Promise<Sicherung[]> {
   } catch {
     return [];
   }
+}
+
+/** So lange wartet das Laden auf eine Sicherung; antwortet die Datenbank nicht, gilt sie als misslungen. */
+const SICHERN_WARTEN_MS = 3000;
+
+/** Wie `sichere`, mit Frist: für Abläufe, die ohne Sicherung nicht weitergehen sollen. */
+export function sichereMitFrist(sicherung: Sicherung, wartenMs = SICHERN_WARTEN_MS): Promise<boolean> {
+  return Promise.race([sichere(sicherung), new Promise<boolean>((ok) => setTimeout(() => ok(false), wartenMs))]);
 }
 
 /** Legt eine Sicherung an und räumt ältere weg. Liefert, ob sie gespeichert ist. */

@@ -60,7 +60,7 @@
     laedt = true;
     try {
       const text = await ladeVorbereitetenStand(e.datei);
-      if (spiel.ladeAusText(text, e.titel)) {
+      if (await spiel.ladeAusText(text, e.titel, gesichert)) {
         oberflaeche.betrete('hof');
         oberflaeche.oeffne({ art: 'halt' });
       }

@@ -18,7 +18,7 @@
   }
   let { onwahl }: Props = $props();
 
-  const ANLASS: Record<SicherungsAnlass, string> = { jahr: 'Jahresbeginn', ersetzt: 'vor dem Ersetzen', geloescht: 'gelöschtes Gestüt' };
+  const ANLASS: Record<SicherungsAnlass, string> = { jahr: 'Jahresbeginn', ersetzt: 'vor dem Ersetzen', umstellung: 'vor einer neuen Spielversion', geloescht: 'gelöschtes Gestüt' };
   const zeit = new Intl.DateTimeFormat('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
   const titel = (x: Sicherung): string => `${x.gestuet}, ${datumText(x.woche)}`;
 

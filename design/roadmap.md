@@ -33,5 +33,11 @@ Erledigt: siehe [Roadmap-Archiv, Phase 6](roadmap-archiv.md#phase-6--feinschliff
 - Idee des Auftraggebers (2026-11-17): epische Abenteuer, etwa ein langer Weg gegen einen Skelettdrachen mit sieben Phylakterien und einem Weisen, der es erklärt; als Belohnung ein neuer Abschnitt des Trophäenzimmers ([Abenteuer](systeme/abenteuer.md#ideen-für-später), [Trophäenzimmer](systeme/trophaeenzimmer.md#ideen-für-später); der Raum ist dafür schon aus Abschnitten gebaut, [ADR 0026](entscheidungen/0026-trophaeenzimmer-abschnitte-ehrenplaetze.md))
 - weitere Aufträge an den Künstler (Siegerbild, Familienbild, Rassetafel, Postkarten, Drachenkurier …)
 - Geldsenken des Spätspiels (Habitate, weitere Künstleraufträge); *Auftraggeber 2026-12-10: keine Senke vor 1.0*
+- **Sprachausgabe mit eigener Stimme je Figur** (Auftraggeber 2026-12-26: nach 1.0; [Konzept](vorschlaege/sprachausgabe.md)): Figuren sprechen beim Anklicken, Abenteuer und Briefe werden vorgelesen. Texte ohne Namen kommen immer aus mitgelieferten Aufnahmen; Texte mit Namen spricht der eigene ComfyUI-Server, ohne ihn die Aufnahme mit „dein Drache“
+  1. Modell-Evaluation: ZONOS3-Mini, MOSS-TTS, VoxCPM2 und Qwen3-TTS im blinden Hörvergleich; Recherche vorher auffrischen
+  2. Sprüche beim Anklicken
+  3. Erzähler für die Abenteuer
+  4. Briefe als Aufnahmen
+  5. Texte mit Namen über den Server
 - Schnee- und Regenpartikel, Postbote als Figur (*Auftraggeber 2026-12-10: nach 1.0*)
 - New Game+ und weitere Ideen aus dem [Ideen-Pool](ideen-pool.md)

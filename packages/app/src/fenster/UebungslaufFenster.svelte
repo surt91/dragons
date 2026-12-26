@@ -88,8 +88,9 @@
 
 {#snippet fuss()}
   {#if ergebnisse.length > 1}<span class="klein" data-laeufe>Deine Läufe: {ergebnisse.map((x) => ergebnisText(ziel.disziplin, x)).join(' · ')}</span>{/if}
-  {#if fertig}<button class="knopf" type="button" onclick={nochEinmal} data-noch-einmal>Noch einmal</button>{/if}
   <button class="knopf leise" type="button" onclick={schliessen}>Fertig</button>
+  {#if fertig}<button class="knopf" type="button" onclick={nochEinmal} data-noch-einmal>Noch einmal</button>{/if}
+  {@render aus.start?.()}
 {/snippet}
 
 {#if lauf && drache && aussehen}

@@ -148,7 +148,10 @@
   }
 </script>
 
-{#snippet fuss()}<button class="knopf leise" type="button" onclick={() => aus.verlassen()}>{aus.text}</button>{/snippet}
+{#snippet fuss()}
+  <button class="knopf leise" type="button" onclick={() => aus.verlassen()}>{aus.text}</button>
+  {@render aus.start?.()}
+{/snippet}
 
 {#if fest}
   <Fenster breite="voll" klasse="mit-minispiel" titel={fest.szene.titel} untertitel="{fest.aufgabe.name} · {kurzname(fest.drache)} · {fest.szene.ziel.name}" fuss={aus.laeuft || gewertet ? undefined : fuss} onschliessen={() => aus.verlassen()}>

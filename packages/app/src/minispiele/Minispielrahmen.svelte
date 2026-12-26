@@ -3,6 +3,8 @@
 
   bereit → (Start) → läuft → fertig
 
+  - Der Startknopf steht in der Fußzeile des umgebenden Fensters (`ausstieg.svelte.ts`), ohne Fenster (Entwicklerseite)
+    unter der Einführung.
   - Assistenzmodus: kein Spiel, sofort p = 0,5 (ADR 0002, Ergänzung); das Ergebnis rechnet der Kern.
   - Das Ergebnis wird genau einmal über `onergebnis` gemeldet.
   - Der Abschluss zeigt das Ergebnis in der Einheit der Disziplin und den Platz unter den anderen Startern, die schon
@@ -19,6 +21,7 @@
   import Piktogramm from '../lib/komponenten/Piktogramm.svelte';
   import Wertungsliste from '../lib/komponenten/Wertungsliste.svelte';
   import Tafel from './Tafel.svelte';
+  import { ausstieg } from './ausstieg.svelte.ts';
   import type { InfoSchluessel } from '../lib/katalog.ts';
   import { formatSekunden } from '../lib/format.ts';
   import type { MinispielErgebnis } from './typen.ts';
@@ -50,7 +53,7 @@
     onergebnis: (ergebnis: MinispielErgebnis<A>) => void;
     /** Einführung: Ziel und Steuerung. */
     anleitung: Snippet;
-    /** Bild neben der Einführung. */
+    /** Neben der Einführung: das Bild, im Kampf darunter der Kräftevergleich. */
     vorschau?: Snippet;
     /** Das laufende Spiel; ruft `beenden` mit dem Ergebnis auf. */
     spiel: Snippet<[(ergebnis: MinispielErgebnis<A>) => void]>;
@@ -93,6 +96,9 @@
   let ergebnis = $state<MinispielErgebnis<A> | null>(null);
   let durchgang = $state(0);
   let ergebnisTitel = $state<HTMLElement | null>(null);
+  let startKnopf = $state<HTMLButtonElement | null>(null);
+  /** Fenster um das Spiel; seine Fußzeile zeigt den Startknopf. */
+  const aus = ausstieg();
 
   async function beenden(e: MinispielErgebnis<A>): Promise<void> {
     if (phase === 'fertig') return;
@@ -113,6 +119,17 @@
     ergebnis = null;
     phase = 'bereit';
   }
+
+  $effect(() => {
+    if (aus && phase === 'bereit' && !assistenz) return aus.zeigeStart(start);
+  });
+
+  // Im Fenster bekommt der Startknopf den Fokus, sobald er bereit ist – außer der Spieler ist schon woanders
+  $effect(() => {
+    if (!aus || !bereit || !startKnopf) return;
+    const jetzt = document.activeElement;
+    if (!jetzt || jetzt === document.body || jetzt.matches('[data-fenstertitel]')) startKnopf.focus({ preventScroll: true });
+  });
 
   // Assistenzmodus: sofort p = 0,5, kein Spiel
   $effect(() => {
@@ -136,6 +153,13 @@
   });
 </script>
 
+{#snippet start()}
+  <button class="knopf gross" type="button" onclick={starten} disabled={!bereit} aria-describedby={pausierbar ? 'hinweis-start' : undefined} bind:this={startKnopf} data-minispiel-start>
+    <Piktogramm name="start" />
+    {bereit ? startText : 'Wird vorbereitet …'}
+  </button>
+{/snippet}
+
 <section class="minispiel" class:laeuft={phase === 'laeuft'} aria-label={titel}>
   {#if phase === 'bereit'}
     <div class="blatt pergament einfuehrung">
@@ -153,13 +177,8 @@
             {#if feld[2]}<Tafel titel="Fürs Podest" wert={ergebnisText(disziplin, feld[2].ergebnis)} zeile="schlage {feld[2].name}" haken="podest" />{/if}
           </div>
         {/if}
-        <div class="reihe">
-          <button class="knopf gross" type="button" onclick={starten} disabled={!bereit} aria-describedby={pausierbar ? 'hinweis-start' : undefined}>
-            <Piktogramm name="start" />
-            {bereit ? startText : 'Wird vorbereitet …'}
-          </button>
-          {#if pausierbar}<span id="hinweis-start" class="leise klein">Pause jederzeit mit <kbd>Esc</kbd>.</span>{/if}
-        </div>
+        {#if pausierbar}<p id="hinweis-start" class="leise klein">Pause jederzeit mit <kbd>Esc</kbd>.</p>{/if}
+        {#if !aus}<div class="reihe">{@render start()}</div>{/if}
       </div>
     </div>
   {:else if phase === 'laeuft'}
@@ -213,7 +232,7 @@
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
     gap: var(--a5);
-    align-items: center;
+    align-items: start;
   }
   @media (max-width: 760px) {
     .einfuehrung {

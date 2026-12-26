@@ -6,7 +6,7 @@ Stand: 2026-12-26. Kern-1.0, Phase 6, die Notizen 10, Block J, die Taskliste Abn
 
 ## Gerade in Arbeit
 
-- **UI/UX vor 1.0** (Auftraggeber 2026-12-26: alle Punkte umsetzen, Hauptsitzung nimmt ab und führt zusammen): [Taskliste](taskliste-ui-ux/README.md), ein Unteragent nach dem anderen. Gerade: **U11** (`lib/navigation.svelte.ts`, `lib/oberflaeche.svelte.ts`). Daneben auf Wunsch des Auftraggebers parallel die Bilder: **A1** (Kulissen, `minispiele/{schau,kampf,zielschiessen}`) und **A8-Karte** (`minispiele/kartelesen`, Bildserver).
+- **UI/UX vor 1.0** (Auftraggeber 2026-12-26: alle Punkte umsetzen, Hauptsitzung nimmt ab und führt zusammen): [Taskliste](taskliste-ui-ux/README.md), ein Unteragent nach dem anderen. Gerade: **U11** (`lib/navigation.svelte.ts`, `lib/oberflaeche.svelte.ts`). Daneben auf Wunsch des Auftraggebers parallel die Bilder: **A1** (Kulissen, `minispiele/{schau,kampf,zielschiessen}`) und **A8-Stall** (`raeume/stall.ts`, Bildserver).
 - **Labor-Bilder (Auftraggeber 2026-12-26):** Acht Geräte neu, Papierreste an Figuren und Porträts gelöst. Offen: Werkecke (Esse, Rückwand, Pfosten), Resonator, vier Figuren, Porträt Wolkenweid; Prompts oben in der [Bilderliste](grafik/bilder-offen.md), Rohbilder lokal unter `input/*-2026-12-26/`.
 
 ## Hier weitermachen

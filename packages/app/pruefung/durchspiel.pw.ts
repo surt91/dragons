@@ -422,6 +422,7 @@ const SCHLIESSWEGE: readonly { name: string; schliesse: (s: Spieler) => Promise<
   { name: 'Schließkreuz', schliesse: (s) => s.klickeKreuz() },
   { name: 'Esc', schliesse: (s) => s.taste('Escape') },
   { name: 'Klick daneben', schliesse: (s) => s.klickeDaneben() },
+  { name: 'Zurück im Browser', schliesse: async (s) => { await s.page.goBack(); await s.ruhe(); } },
 ];
 
 for (const { name: weg, schliesse } of SCHLIESSWEGE) {
@@ -541,6 +542,82 @@ test('Futterplan: ein Entwurf geht nicht stillschweigend verloren', async ({ pag
   await page.getByRole('button', { name: 'Fertig' }).click();
   await frage.getByRole('button', { name: 'Verwerfen' }).click();
   pruefe((await s.warteAufFenster((t) => t === null, 3000)) === null, 'verworfen: Fenster zu');
+});
+
+test('Zurück im Browser schließt zuerst das oberste Fenster', { tag: '@rauch' }, async ({ page }) => {
+  const s = await neuerSpieler(page);
+  await s.gehe('/?demo=erwachsen#/hof');
+  await s.taste('2');
+  await expect.poll(() => s.zustand()).toMatchObject({ raum: 'stall', fenster: '' });
+
+  // Zwei Fenster: erst das obere, dann das untere, dann der Raum
+  await s.taste('z');
+  await s.taste('b');
+  await expect.poll(() => s.zustand()).toMatchObject({ raum: 'stall', fenster: 'handbuch' });
+  await page.goBack();
+  await expect.poll(() => s.zustand()).toMatchObject({ raum: 'stall', fenster: 'zuchtbuch' });
+  await page.goBack();
+  await expect.poll(() => s.zustand()).toMatchObject({ raum: 'stall', fenster: '' });
+
+  // Mit × geschlossen: kein toter Eintrag, ein Zurück wechselt den Raum; Vor öffnet nichts wieder
+  await s.taste('z');
+  await s.klickeKreuz();
+  await page.goBack();
+  await expect.poll(() => s.zustand()).toMatchObject({ raum: 'hof', fenster: '' });
+  await page.goForward();
+  await expect.poll(() => s.zustand()).toMatchObject({ raum: 'stall', fenster: '' });
+
+  // Neuladen mit offenem Fenster
+  await s.taste('z');
+  await expect.poll(() => s.zustand()).toMatchObject({ fenster: 'zuchtbuch' });
+  await page.reload();
+  await s.raumBereit();
+  await expect.poll(() => s.zustand()).toMatchObject({ raum: 'stall', fenster: '' });
+  await page.goBack();
+  await expect.poll(() => s.zustand()).toMatchObject({ raum: 'hof', fenster: '' });
+  pruefe((await s.hash()) === '#/hof', 'die Adresse zeigt nur den Raum');
+});
+
+test('Zurück im Browser fragt bei einem Entwurf nach', async ({ page }) => {
+  const s = await neuerSpieler(page);
+  await s.gehe('/?demo=erwachsen&fenster=plaene#/stall');
+  await page.getByRole('button', { name: 'Neuer Plan' }).click();
+  const name = page.getByLabel('Name', { exact: true });
+  const frage = page.getByRole('alertdialog', { name: 'Entwurf verwerfen?' });
+  await name.fill('Winterkost');
+  await page.goBack();
+  await expect(frage).toBeVisible();
+  await page.goBack();
+  await expect(frage).toHaveCount(0);
+  await expect(name).toHaveValue('Winterkost');
+  await page.goBack();
+  await frage.getByRole('button', { name: 'Verwerfen' }).click();
+  await expect.poll(() => s.zustand()).toMatchObject({ raum: 'stall', fenster: '' });
+});
+
+test('Zurück im Browser: Das laufende Minispiel bleibt unberührt', async ({ page }) => {
+  const s = await neuerSpieler(page);
+  await s.gehe('/?demo=zielschiessen&fenster=anschlagbrett#/stadt');
+  await page.getByRole('button', { name: 'Starts austragen' }).click();
+  await page.getByRole('button', { name: 'Schießen beginnen' }).click();
+  const spiel = page.locator('[data-minispiel="zielschiessen"]');
+  await expect(spiel).toBeVisible();
+  const eintraege = await s.auswerten<number>('history.length');
+  /** Zurück ist abgeschlossen, wenn die Historie wieder auf dem Eintrag des Fensters steht. */
+  const vorn = await s.auswerten<number>('history.state.platz');
+  for (let i = 0; i < 2; i++) {
+    await page.goBack();
+    await expect.poll(() => s.auswerten('history.state.platz')).toBe(vorn);
+  }
+  await expect.poll(() => s.zustand()).toMatchObject({ raum: 'stadt', fenster: 'minispiel' });
+  // Der Lauf geht weiter; ist er angehalten, bleibt er es (der Knopf sagt es)
+  await spiel.getByRole('button', { name: 'Pause' }).click();
+  const angehalten = spiel.getByRole('button', { name: 'Weiter', pressed: true });
+  await expect(angehalten).toBeVisible();
+  await page.goBack();
+  await expect.poll(() => s.auswerten('history.state.platz')).toBe(vorn);
+  await expect(angehalten).toBeVisible();
+  pruefe((await s.auswerten<number>('history.length')) === eintraege, 'die Historie ist nicht gewachsen');
 });
 
 /**

@@ -89,7 +89,7 @@ Alle wiederkehrenden Figuren sprechen in einer klaren, wiedererkennbaren Stimme 
 
 - **Ein Zeichen überall:** ein kleines „i“ im Kreis, direkt hinter dem Begriff oder der Überschrift, die es erklärt.
 - **Der Erklärzettel:** Das Zeichen öffnet einen kleinen Zettel mit Titel und ein bis drei kurzen Sätzen (höchstens 240 Zeichen). Wo es mehr zu sagen gibt, führt ein Verweis ins Handbuch.
-- **Bedienung:** Klick, Tippen oder die Eingabetaste öffnen den Zettel; Zeigen mit der Maus öffnet ihn nach kurzer Verzögerung. Escape oder ein Klick daneben schließt ihn. Es ist immer nur ein Zettel offen.
+- **Bedienung:** Klick, Tippen oder die Eingabetaste öffnen den Zettel; Zeigen mit der Maus öffnet ihn nach kurzer Verzögerung. Escape, Zurück im Browser oder ein Klick daneben schließt ihn. Es ist immer nur ein Zettel offen.
 - **Ein Eintrag je Begriff:** Jede Erklärung steht genau einmal in einem Katalog. Dieselbe Sache wird überall mit denselben Worten erklärt.
 - **Handbuch:** Alle Erklärungen stehen, nach Themen geordnet, in einem Buch im Kontor und im Menü.
 - **Sparsam setzen:** Ein Info-Zeichen bekommt, was ein Begriff des Spiels ist oder eine Regel hat (Standardtreue, Schwerpunkt, Rückdeckung). Alltagswörter bekommen keines. Je Fenster steht das Zeichen beim ersten Vorkommen des Begriffs.

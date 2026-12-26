@@ -1,9 +1,48 @@
 /**
- * Navigation: reaktiver Routen-Zustand (Svelte 5) auf Basis der Hash-Routen aus routen.ts.
+ * Navigation: reaktiver Routen-Zustand (Svelte 5) auf Basis der Hash-Routen aus routen.ts, und was „Zurück“ im Browser tut.
+ *
+ * **Zurück schließt zuerst das oberste Fenster**, wie Esc (`Oberflaeche.zurueck`); der Raum dahinter bleibt. Dazu liegt
+ * je offenem Fenster ein weiterer Eintrag in der Browser-Historie, mit derselben Adresse wie der Raum. Jeder Eintrag
+ * trägt in `history.state` seinen Platz (daran ist die Richtung zu erkennen) und seine Tiefe (über wie vielen
+ * Fenster-Einträgen er liegt; 0 = Eintrag des Raums). Er sagt nicht, welches Fenster offen war: Vor und Neuladen öffnen
+ * nichts wieder.
+ *
+ * Schließt ein Fenster anders (×, Esc, Knopf), bleibt sein Eintrag liegen, statt mit dem asynchronen `history.back()` zu
+ * verschwinden. Er schadet nicht: Das nächste Fenster nutzt ihn, der nächste Raum tritt an seine Stelle, und Zurück und Vor
+ * laufen über ihn hinweg, weil sich der Raum nicht ändert.
+ *
+ * Bleibt nach Zurück ein Fenster offen (Rückfrage, laufendes Minispiel, ein neues Fenster), geht es mit `history.go`
+ * wieder vor. Neu gelegt wird der Eintrag nicht: Chromium überspringt beim nächsten Zurück, was ohne eine Eingabe des
+ * Spielers entstand.
  */
-import { type Route, type Ziel, istZiel, link, zerlegeHash } from './routen.ts';
+import { type Route, type Ziel, istZiel, link, raumDerRoute, zerlegeHash } from './routen.ts';
 
 export { raumDerRoute } from './routen.ts';
+
+/** Vermerk an jedem Eintrag der Browser-Historie, den die App kennt (`history.state`). */
+interface Eintrag {
+  readonly platz: number;
+  readonly tiefe: number;
+}
+
+/** Was die Navigation von den Fenstern wissen muss (`Oberflaeche` schließt sich an). */
+interface FensterAnschluss {
+  /** Zahl der offenen Fenster. */
+  readonly offen: () => number;
+  /** Zurück im Browser bei offenem Fenster. */
+  readonly zurueck: () => void;
+}
+
+function gelesen(): Eintrag | null {
+  const s = history.state as Partial<Eintrag> | null;
+  return typeof s?.platz === 'number' && typeof s.tiefe === 'number' ? { platz: s.platz, tiefe: s.tiefe } : null;
+}
+
+/** Zeigen beide Routen denselben Raum (Box desselben Drachen)? Die Entwicklerseite unterscheidet sich nur in der Abfrage. */
+function gleicherRaum(a: Route, b: Route): boolean {
+  const raum = raumDerRoute(a);
+  return raum !== null && raum === raumDerRoute(b) && a.parameter === b.parameter;
+}
 
 /**
  * Leitet Pfad-Aufrufe wie `/minispiele` auf die Hash-Route um (Bequemlichkeit für Entwickler;
@@ -16,26 +55,103 @@ export function pfadZuHashUmleiten(): void {
   if (!letzter || !istZiel(letzter)) return;
   const basis = location.pathname.slice(0, location.pathname.lastIndexOf(letzter));
   const abfrage = location.search ? `?${location.search.slice(1)}` : '';
-  history.replaceState(null, '', `${basis}#/${letzter}${abfrage}`);
+  history.replaceState(history.state, '', `${basis}#/${letzter}${abfrage}`);
   navigation.route = zerlegeHash(location.hash);
 }
 
 class Navigation {
   route = $state<Route>(zerlegeHash(location.hash));
+  /** Der Eintrag, auf dem die App steht (während `unterwegs`: zu dem sie zurückkehrt). */
+  private eintrag: Eintrag;
+  /** Zurück wird gerade behandelt, oder die Historie kehrt danach zu `eintrag` zurück. */
+  private unterwegs = false;
+  private fenster: FensterAnschluss = { offen: () => 0, zurueck: () => {} };
 
   constructor() {
-    window.addEventListener('hashchange', () => {
-      this.route = zerlegeHash(location.hash);
-    });
+    this.eintrag = gelesen() ?? this.vermerke({ platz: 0, tiefe: 0 });
+    // kommt bei Zurück und Vor, bei Links und bei Eingaben in der Adresszeile; eigene Einträge lösen es nicht aus
+    window.addEventListener('popstate', () => this.angekommen());
   }
 
-  gehe(ziel: string): void {
-    location.hash = ziel.replace(/^#/, '');
+  verbindeFenster(anschluss: FensterAnschluss): void {
+    this.fenster = anschluss;
   }
 
   /** Raum betreten (ohne Abfrageparameter). */
   betrete(ziel: Ziel, parameter?: string): void {
-    this.gehe(link(ziel, parameter));
+    const adresse = link(ziel, parameter);
+    const route = zerlegeHash(adresse);
+    const bleibt = gleicherRaum(this.route, route);
+    if (bleibt && location.hash === adresse) return;
+    // nicht `this.eintrag`: Mitten in einem Zurück steht der Browser schon woanders
+    const hier = gelesen() ?? this.eintrag;
+    if (bleibt) this.eintrag = this.vermerke(hier, adresse);
+    else if (hier.tiefe > 0) this.eintrag = this.vermerke({ platz: hier.platz, tiefe: 0 }, adresse);
+    else this.lege({ platz: hier.platz + 1, tiefe: 0 }, adresse);
+    this.unterwegs = false;
+    this.route = route;
+  }
+
+  /** Nach jeder Änderung des Fensterstapels: Für jedes offene Fenster liegt ein Eintrag bereit. */
+  fensterGeaendert(): void {
+    if (this.unterwegs) return;
+    while (this.eintrag.tiefe < this.fenster.offen()) this.lege({ platz: this.eintrag.platz + 1, tiefe: this.eintrag.tiefe + 1 });
+  }
+
+  /** Der Browser steht auf einem anderen Eintrag. */
+  private angekommen(): void {
+    const vorher = this.eintrag;
+    const neu = gelesen();
+    const route = zerlegeHash(location.hash);
+    if (!neu) {
+      // neue Adresse (Link, Adresszeile): Der Raum wechselt, auch hinter einem offenen Fenster
+      this.unterwegs = false;
+      this.eintrag = this.vermerke({ platz: vorher.platz + 1, tiefe: 0 });
+      this.route = route;
+      this.fensterGeaendert();
+      return;
+    }
+    const schritt = neu.platz - vorher.platz;
+    if (schritt === 0) {
+      this.unterwegs = false;
+      this.fensterGeaendert();
+      return;
+    }
+    if (this.unterwegs) {
+      // noch einmal Zurück, bevor die Historie wieder vorn war: gehört zum selben Zurück
+      history.go(-schritt);
+      return;
+    }
+    const bleibt = gleicherRaum(this.route, route);
+    if (this.fenster.offen() === 0) {
+      this.eintrag = neu;
+      this.route = route;
+      // Eintrag eines geschlossenen Fensters: weiter in derselben Richtung (am Ende der Historie ohne Wirkung)
+      if (bleibt) history.go(Math.sign(schritt));
+      return;
+    }
+    this.unterwegs = true;
+    if (schritt < 0) {
+      this.eintrag = neu;
+      this.fenster.zurueck();
+      if (this.eintrag !== neu) return; // das Schließen führte in einen anderen Raum (`betrete`)
+      if (bleibt && this.fenster.offen() <= neu.tiefe) {
+        this.unterwegs = false;
+        return;
+      }
+      this.eintrag = vorher;
+    }
+    history.go(-schritt);
+  }
+
+  private vermerke(eintrag: Eintrag, adresse?: string): Eintrag {
+    history.replaceState(eintrag, '', adresse);
+    return eintrag;
+  }
+
+  private lege(eintrag: Eintrag, adresse?: string): void {
+    history.pushState(eintrag, '', adresse);
+    this.eintrag = eintrag;
   }
 }
 

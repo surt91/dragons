@@ -5,6 +5,7 @@
  */
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { bereiteStartVor, festtagInWoche, neuesSpiel, veranstaltungFuer } from '@drachen/kern';
+import { Browserverlauf } from './browserverlauf.ts';
 import { kapitaelchenErlaubt, kapKlasse } from '../src/lib/komponenten/kapitaelchen.ts';
 
 const roh = (q: Record<string, string>): [string, string][] => Object.entries(q).map(([p, t]) => [p.replace('../src/', ''), t]);
@@ -148,7 +149,7 @@ describe('Fensterstapel und Oberfläche (oberflaeche.svelte.ts)', () => {
   type SpielTyp = typeof import('../src/lib/spiel.svelte.ts').spiel;
   let oberflaeche: OberflaecheTyp;
   let spiel: SpielTyp;
-  let letzterHash = '';
+  const browser = new Browserverlauf('');
   const gesichert = new Map<string, unknown>();
 
   const merkeUndSetze = (schluessel: string, wert: unknown): void => {
@@ -161,16 +162,7 @@ describe('Fensterstapel und Oberfläche (oberflaeche.svelte.ts)', () => {
     // Minimale Laufzeit-Stubs für Svelte-5-Runes und Browser-Globals ohne DOM
     const stateStub = Object.assign(<T>(v: T): T => v, { raw: <T>(v: T): T => v });
     merkeUndSetze('$state', stateStub);
-    merkeUndSetze('location', {
-      get hash() { return letzterHash; },
-      set hash(v: string) { letzterHash = v.startsWith('#') ? v : `#${v}`; },
-      search: '',
-      pathname: '/',
-    });
-    merkeUndSetze('window', {
-      addEventListener: () => {},
-      removeEventListener: () => {},
-    });
+    for (const [k, v] of Object.entries(browser.globale)) merkeUndSetze(k, v);
     merkeUndSetze('matchMedia', () => ({ matches: true }));
     ({ oberflaeche } = await import('../src/lib/oberflaeche.svelte.ts'));
     ({ spiel } = await import('../src/lib/spiel.svelte.ts'));
@@ -188,7 +180,6 @@ describe('Fensterstapel und Oberfläche (oberflaeche.svelte.ts)', () => {
     oberflaeche.schliesseAlle();
     oberflaeche.status = null;
     spiel.meldungen = [];
-    letzterHash = '';
   });
 
   it('oeffne, oben, schliesse und schliesseAlle verwalten den Stapel in LIFO-Reihenfolge', () => {
@@ -364,10 +355,10 @@ describe('Fensterstapel und Oberfläche (oberflaeche.svelte.ts)', () => {
     oberflaeche.oeffne({ art: 'finanzen' });
     oberflaeche.fuehreAus({ art: 'raum', raum: 'kontor' });
     expect(oberflaeche.fenster).toEqual([]);
-    expect(letzterHash).toBe('#/kontor');
+    expect(browser.adresse).toBe('#/kontor');
 
     oberflaeche.gehe({ raum: 'stall', fenster: { art: 'anschlagbrett' } });
-    expect(letzterHash).toBe('#/stall');
+    expect(browser.adresse).toBe('#/stall');
     expect(oberflaeche.fenster).toEqual([{ art: 'anschlagbrett' }]);
   });
 

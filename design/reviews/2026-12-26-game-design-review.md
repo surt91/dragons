@@ -24,7 +24,7 @@ Danach lässt die Spannung nach. Zwischen Jahr 8 und 18 enden nacheinander die I
 - **G4, G8:** umgesetzt, Abnahme steht aus
 - **G5:** nichts ändern
 - **G6:** wie empfohlen, erst die Andeutung, dann der Rückblick, nach 1.0
-- **G7:** offen; erst überlegen, ob andere Tätigkeiten den Plan sinnvoll machen, sonst weniger prominent platzieren
+- **G7:** anders als empfohlen: [Vorhaben der Jahreszeit](../ideen-pool.md#vorhaben-der-jahreszeit-2026-12-26) statt der fünf Plätze, nach 1.0 mit dem Festtag; Einzelheiten abzunehmen
 - **G9:** wie empfohlen, Würdigung in der Gestütschronik; die Lebensdauer bleibt
 
 ## Messwerte

@@ -18,7 +18,7 @@ Stand: 2026-12-26. Kern-1.0, Phase 6, die Notizen 10, Block J, die Taskliste Abn
 
 ## Liegt beim Auftraggeber
 
-- **Abnahme G4 und G8** ([Game-Design-Review](reviews/2026-12-26-game-design-review.md)): Zuchtziele im Paarungsbuch, Zettel „Nächstes Ziel“; Einzelheiten in [Spielgefühl und Balancing](beobachtungen/spielgefuehl-und-balancing.md). Offen ist auch G7: was aus dem Plan der Jahreszeit wird.
+- **Abnahme G4 und G8** ([Game-Design-Review](reviews/2026-12-26-game-design-review.md)): Zuchtziele im Paarungsbuch, Zettel „Nächstes Ziel“; Einzelheiten in [Spielgefühl und Balancing](beobachtungen/spielgefuehl-und-balancing.md). Dazu die Einzelheiten der [Vorhaben der Jahreszeit](ideen-pool.md#vorhaben-der-jahreszeit-2026-12-26) (nach 1.0).
 - **Abnahme vor 1.0:** alles Offene als Liste mit Links und Fragen in [Abnahme im Devserver](abnahme-1-0-devserver.md) (nur noch E3; der Spieltest ist abgenommen). Die lokalen Bildlisten unter `packages/app/screenshots/` sind abgenommen.
 - Titel „Drachengestüt“, Veröffentlichung vorerst nicht (entschieden 2026-12-24, [Roadmap](roadmap.md)).
 

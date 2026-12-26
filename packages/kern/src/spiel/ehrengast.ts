@@ -1,23 +1,24 @@
 /**
  * Ehrengast der Königlichen Liga (ADR 0047): der Weg nach oben über die Bindung statt über die Zucht. Ein Drache, der
- * das Seelenband erreicht hat, Stücke aus Abenteuern in seinem Hort hütet und eine lange Laufbahn hinter sich hat,
- * bekommt einmal eine Einladung des Königshauses (Brief `ehreneinladung`). Sie gilt für sein ganzes Leben:
+ * das Seelenband erreicht hat, Stücke aus Abenteuern in seinem Hort hütet, eine lange Laufbahn hinter sich hat und ab der
+ * Regionalliga mehrmals oder eine Meisterschaft gewonnen hat, bekommt einmal eine Einladung des Königshauses (Brief `ehreneinladung`). Sie gilt für sein ganzes Leben:
  * - Er darf in der Königlichen Liga im Feld starten (Schau, Rennen, Zielschießen), auch wenn dem Gestüt der Ruf fehlt.
  * - Dort bringt ihm jeder Platz in der oberen Hälfte Ruf, nicht nur der Sieg.
  *
- * Alle drei Bedingungen können nur wachsen; der Stand (`ehrengastWeg`) ist abgeleitet, gespeichert ist nur die Woche der
+ * Alle Bedingungen können nur wachsen; der Stand (`ehrengastWeg`) ist abgeleitet, gespeichert ist nur die Woche der
  * Einladung (`Drache.ehrengast`).
  */
-import { EHRENGAST, LIGEN } from './daten/wettbewerb.ts';
+import { EHRENGAST, LIGA_REIHENFOLGE, LIGEN } from './daten/wettbewerb.ts';
 import { mitLebensbuch } from './drachenleben.ts';
 import type { Veranstaltung } from './festtage.ts';
 import { eigeneDrachen, fuelleText, idNummer, mitDrache, stallDrachen } from './grundlagen.ts';
 import { hortInfo } from './hort.ts';
 import { schreibeBrief } from './post.ts';
 import type { Drache, Spielstand } from './typen.ts';
-import { zugangsGrund } from './wettbewerb-ruf.ts';
+import { ehrenplatz } from './wettbewerb-einheit.ts';
+import { istMeistersieg, zugangsGrund } from './wettbewerb-ruf.ts';
 
-export type EhrengastBedingung = 'seelenband' | 'hort' | 'starts';
+export type EhrengastBedingung = 'seelenband' | 'hort' | 'starts' | 'erfolg';
 
 export interface EhrengastSchritt {
   readonly art: EhrengastBedingung;
@@ -34,12 +35,16 @@ export interface EhrengastWeg {
 
 export function ehrengastWeg(stand: Spielstand, d: Drache): EhrengastWeg {
   const schritt = (art: EhrengastBedingung, ist: number, soll: number): EhrengastSchritt => ({ art, ist: Math.min(ist, soll), soll, erfuellt: ist >= soll });
+  const ergebnisse = stand.wettbewerb.ergebnisse.filter((e) => e.drachenId === d.id);
+  const siege = ergebnisse.filter((e) => ehrenplatz(e) === 1 && LIGA_REIHENFOLGE.indexOf(e.liga) >= LIGA_REIHENFOLGE.indexOf(EHRENGAST.erfolgAb));
   return {
     eingeladen: d.ehrengast ?? null,
     schritte: [
       schritt('seelenband', (d.bindungsmomente ?? []).some((m) => m.stufe === 'seelenband') ? 1 : 0, 1),
       schritt('hort', hortInfo(d).anzahl, EHRENGAST.hortstuecke),
-      schritt('starts', stand.wettbewerb.ergebnisse.filter((e) => e.drachenId === d.id).length, EHRENGAST.starts),
+      schritt('starts', ergebnisse.length, EHRENGAST.starts),
+      // Eine gewonnene Meisterschaft zählt so viel wie alle verlangten Siege
+      schritt('erfolg', siege.some(istMeistersieg) ? EHRENGAST.siege : siege.length, EHRENGAST.siege),
     ],
   };
 }

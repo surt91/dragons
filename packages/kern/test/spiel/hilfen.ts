@@ -119,6 +119,7 @@ export function ehrengastKandidat(ohne?: EhrengastBedingung, seed = 5): { s: Spi
     meisterschaft: false, fuehrung: 'personal', drachenId: r.id, woche: 0, p: 0.5, quelleP: 'coach', ergebnis: 60, platz: 6,
     teilnehmer: 8, rangliste: [], preisgeld: 0, rufAenderung: 0, erfahrung: 0,
   });
-  const ergebnisse = Array.from({ length: ohne === 'starts' ? EHRENGAST.starts - 1 : EHRENGAST.starts }, (_, i) => start(i));
+  const ergebnisse = Array.from({ length: ohne === 'starts' ? EHRENGAST.starts - 1 : EHRENGAST.starts }, (_, i) => start(i))
+    .map((e, i) => (ohne !== 'erfolg' && i < EHRENGAST.siege ? { ...e, liga: EHRENGAST.erfolgAb, platz: 1 } : e));
   return { s: { ...r.stand, drachen: { ...r.stand.drachen, [r.id]: d }, wettbewerb: { ...r.stand.wettbewerb, ergebnisse } }, id: r.id };
 }

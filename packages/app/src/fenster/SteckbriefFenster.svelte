@@ -67,6 +67,7 @@
     seelenband: () => 'Seelenband erreicht',
     hort: (x: EhrengastSchritt) => `${x.ist} von ${x.soll} Stücken im Hort`,
     starts: (x: EhrengastSchritt) => `${x.ist} von ${x.soll} Starts`,
+    erfolg: (x: EhrengastSchritt) => (x.erfuellt ? 'Siege oder Meisterschaft ab der Regionalliga' : `${x.ist} von ${x.soll} Siegen ab der Regionalliga, oder eine Meisterschaft`),
   } as const satisfies Record<EhrengastBedingung, (x: EhrengastSchritt) => string>;
   const besten = $derived(bestleistungen(s, drachenId));
   const lehrauftrag = $derived(lehrauftraege(s).find((a) => a.drachenId === drachenId) ?? null);

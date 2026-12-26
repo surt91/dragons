@@ -241,7 +241,7 @@ Drei Ligen bilden eine Leiter, die auf den Idealstandard abgestimmt ist ([ADR 00
 | Regional | 25 | ein bis zwei Generationen gezielter Zucht voraus | Regionalarena |
 | Königlich | 60 | eine fast durchgezüchtete Linie | Königliche Arena |
 
-**Ehrengäste** ([ADR 0047](../entscheidungen/0047-ehrengast-der-koeniglichen-liga.md)): Ein Drache mit Seelenband, Hortstücken und langer Laufbahn wird in die Königliche Liga eingeladen und startet dort auch ohne den nötigen Ruf (nicht im Kampf). Jeder Platz in der oberen Hälfte bringt ihm Ruf. Schwellen: `EHRENGAST` in `packages/kern/src/spiel/daten/wettbewerb.ts`.
+**Ehrengäste** ([ADR 0047](../entscheidungen/0047-ehrengast-der-koeniglichen-liga.md)): Ein Drache mit Seelenband, Hortstücken, langer Laufbahn und Erfolgen ab der Regionalliga (mehrere Siege oder eine Meisterschaft) wird in die Königliche Liga eingeladen und startet dort auch ohne den nötigen Ruf (nicht im Kampf). Jeder Platz in der oberen Hälfte bringt ihm Ruf. Schwellen: `EHRENGAST` in `packages/kern/src/spiel/daten/wettbewerb.ts`.
 
 **Balancing-Ziele** ([ADR 0011](../entscheidungen/0011-zucht-mit-ertrag.md)), gemessen mit der Langzeit-Probe:
 

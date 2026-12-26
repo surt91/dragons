@@ -3,7 +3,8 @@
  *
  * Räume beschreiben ihre Hotspots mit einer `Aktion`; eine Aktion öffnet entweder einen anderen Raum oder ein Fenster.
  * Ein neues Fenster: Auftrag hier in `FensterAuftrag`, dann verlangt der Compiler einen Eintrag in `KURZTEXT`,
- * `WEGKLICKBAR` und `HAELT_AUF` (unten) und in der Registrierung der Komponenten (fenster/fensterarten.ts).
+ * `WEGKLICKBAR` und `HAELT_AUF` (unten), in der Registrierung der Komponenten (fenster/fensterarten.ts) und in
+ * `NICHT_IM_MENUE` (lib/menue.ts: im Menü oder warum nicht).
  */
 import {
   type AnlageId, type AusflugErgebnis, type BriefArt, type Schwierigkeit, type GebaeudeId, type GeraetId, type LocusId, type RivaleId, type SpielArt, type Spielstand, type TagErgebnis,

@@ -181,6 +181,8 @@ export const EXPEDITION_IDS = Object.keys(EXPEDITIONEN) as readonly ExpeditionId
 export const EXPEDITION_TEXTE = {
   unbekannt: 'Diese Expedition kennt ihr noch nicht.',
   gelungen: 'Diese Expedition ist schon gelungen.',
+  keineBekannt: 'Ihr kennt noch keine Expedition.',
+  alleGelungen: 'Alle bekannten Expeditionen sind gelungen.',
   schonUnterwegs: 'Dorthin ist schon jemand unterwegs.',
   falscheDauer: 'Diese Dauer passt nicht zur Expedition.',
   nichtEigen: 'Der Drache gehört nicht zum Gestüt.',

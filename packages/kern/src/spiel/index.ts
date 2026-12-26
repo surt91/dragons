@@ -97,7 +97,7 @@ export {
   type WerkbankInfo, type RezeptInfo, type RezeptZustand, type ZutatInfo, type EsseDrache,
 } from './werkbank.ts';
 export {
-  expeditionen, expeditionsPlanung, pruefeExpedition, brecheAuf,
+  expeditionen, expeditionsPlanung, pruefeExpedition, pruefeExpeditionsplanung, brecheAuf,
   type EinflussPosten, type ExpeditionInfo, type ExpeditionZustand, type ExpeditionsPlanung, type ExpeditionsKandidat, type AusruestungsZeile,
 } from './expedition.ts';
 export {

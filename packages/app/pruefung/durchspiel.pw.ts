@@ -442,7 +442,14 @@ for (const { name: weg, schliesse } of SCHLIESSWEGE) {
       await page.locator('[data-gruenden-zurueck]').click();
       pruefe((await page.locator('[data-feld="name"]').inputValue()) === 'Nebelhof', 'der Name steht noch da');
       await page.locator('[data-gruenden-zurueck]').click();
-    } else await schliesse(s);
+    } else {
+      await schliesse(s);
+      pruefe((await s.fensterText()).includes('Dein Gestüt beginnt dann klassisch.'), 'die Rückfrage nennt die Folge');
+      await s.taste('Escape');
+      pruefe((await s.zaehle('[data-entwurf-frage]')) === 0 && (await s.zaehle('[data-gruenden]')) === 1, 'Esc in der Rückfrage: weiter bearbeiten');
+      await schliesse(s);
+      await page.getByRole('button', { name: 'Verwerfen' }).click();
+    }
     pruefe((await s.warteAufFenster((t) => !!t?.startsWith('Willkommen'), 3000))?.startsWith('Willkommen'), 'danach die Begrüßung');
 
     await schliesse(s);
@@ -464,6 +471,77 @@ for (const { name: weg, schliesse } of SCHLIESSWEGE) {
     pruefe((await s.fensterTitel()) === null, 'die Begrüßung gilt als gesehen');
   });
 }
+
+test('Erster Start: Raumwechsel und Fenstertasten überspringen Gründung und Begrüßung nicht', async ({ page }) => {
+  const s = await neuerSpieler(page);
+  await s.gehe('/#/hof');
+  pruefe((await s.warteAufFenster((t) => t === 'Gestüt gründen', 5000)) === 'Gestüt gründen', 'Gründung erscheint beim ersten Start');
+  const stall = page.getByRole('navigation', { name: 'Schnellnavigation' }).getByRole('button', { name: /Taste 2$/ });
+
+  await s.taste('2');
+  pruefe((await s.zustand()).fenster === 'gruenden' && (await s.hash()) === '#/hof', 'Taste 2 lässt die Gründung stehen');
+  pruefe((await s.status()) === '„Stall“ geht gerade nicht: Gründung noch offen.', `die Statuszeile sagt warum („${await s.status()}“)`);
+  await s.taste('p');
+  pruefe((await s.zustand()).fenster === 'gruenden' && (await s.status()).startsWith('„Post“'), 'Taste P öffnet nichts darüber');
+  await expect(stall).toHaveAttribute('aria-disabled', 'true');
+
+  await page.locator('[data-feld="name"]').fill('Nebelhof');
+  await page.locator('[data-gruenden-weiter] button').click();
+  await page.locator('[data-gruenden="start"]').waitFor();
+  await s.taste('b');
+  pruefe((await s.warteAufFenster((t) => t === 'Handbuch', 3000)) === 'Handbuch', 'Nachschlagen geht über der Gründung');
+  await s.taste('Escape');
+  await page.locator('[data-gruenden="start"]').waitFor();
+  await page.locator('[data-gruenden-zurueck]').click();
+  await expect(page.locator('[data-feld="name"]')).toHaveValue('Nebelhof');
+  await page.locator('[data-gruenden-zurueck]').click();
+
+  pruefe((await s.warteAufFenster((t) => !!t?.startsWith('Willkommen'), 3000))?.startsWith('Willkommen'), 'danach die Begrüßung');
+  // gesperrte Knöpfe bleiben klickbar und nennen den Grund; Playwright hielte `aria-disabled` für nicht bedienbar
+  await stall.click({ force: true });
+  pruefe((await s.zustand()).fenster === 'einstieg' && (await s.status()).includes('Begrüßung noch offen.'), 'die Leiste überspringt die Begrüßung nicht');
+  await s.taste('Escape');
+  pruefe((await s.warteAufFenster((t) => t === 'Plan der Jahreszeit', 3000)) === 'Plan der Jahreszeit', 'der Plan der Jahreszeit folgt');
+  await stall.click();
+  await expect.poll(() => s.zustand()).toMatchObject({ raum: 'stall', fenster: '' });
+});
+
+test('Futterplan: ein Entwurf geht nicht stillschweigend verloren', async ({ page }) => {
+  const s = await neuerSpieler(page);
+  await s.gehe('/?demo=erwachsen&fenster=plaene#/stall');
+  pruefe((await s.warteAufFenster((t) => t === 'Futterpläne', 5000)) === 'Futterpläne', 'Futterpläne offen');
+  const neuerPlan = page.getByRole('button', { name: 'Neuer Plan' });
+  const name = page.getByLabel('Name', { exact: true });
+  const frage = page.getByRole('alertdialog', { name: 'Entwurf verwerfen?' });
+
+  await neuerPlan.click();
+  await s.klickeDaneben();
+  pruefe((await s.fensterTitel()) === null, 'ein unberührter Plan schließt ohne Frage');
+
+  await page.reload();
+  await neuerPlan.click();
+  await name.fill('Winterkost');
+  await s.klickeDaneben();
+  await expect(name).toHaveValue('Winterkost');
+  await expect(frage).toHaveCount(0);
+
+  await s.klickeKreuz();
+  await expect(frage.getByRole('button', { name: 'Weiter bearbeiten' })).toBeFocused();
+  await s.taste('Escape');
+  await expect(frage).toHaveCount(0);
+  await expect(name).toHaveValue('Winterkost');
+
+  // Taste und Zuweisung lassen den Entwurf stehen (der Fokus liegt auf dem Schließkreuz, nicht im Feld)
+  await s.taste('1');
+  pruefe((await s.status()) === '„Übersicht“ geht gerade nicht: Entwurf noch offen.', `die Statuszeile sagt warum („${await s.status()}“)`);
+  await page.getByRole('tab', { name: 'Zuweisung' }).click();
+  await page.getByRole('tab', { name: 'Pläne', exact: true }).click();
+  await expect(name).toHaveValue('Winterkost');
+
+  await page.getByRole('button', { name: 'Fertig' }).click();
+  await frage.getByRole('button', { name: 'Verwerfen' }).click();
+  pruefe((await s.warteAufFenster((t) => t === null, 3000)) === null, 'verworfen: Fenster zu');
+});
 
 /**
  * Rückfrage vor „Weiter“, gezielt herbeigeführt: Im Spieljahr kam sie nur zufällig vor (je nach Tempo des Rechners

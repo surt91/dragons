@@ -269,6 +269,76 @@ describe('Fensterstapel und Oberfläche (oberflaeche.svelte.ts)', () => {
     expect(quelle('fenster/Fenster.svelte')).not.toMatch(/onclick=\{onschliessen\}/);
   });
 
+  it('ein geänderter Entwurf: Klick daneben schließt nicht, × und Esc fragen, „Verwerfen“ geht den Weg des Fensters', () => {
+    let geaendert = false;
+    let geschlossen = 0;
+    oberflaeche.oeffne({ art: 'plaene' });
+    const ab = oberflaeche.meldeSchliessweg(() => { geschlossen++; oberflaeche.schliesse(); });
+    const entwurfAb = oberflaeche.meldeEntwurf(() => geaendert);
+
+    geaendert = true;
+    oberflaeche.klickDaneben();
+    expect([oberflaeche.fenster.length, oberflaeche.verwerfenFrage]).toEqual([1, null]);
+    oberflaeche.schliesseOberstes();
+    expect([geschlossen, oberflaeche.verwerfenFrage]).toEqual([0, 'Deine Eingaben gehen verloren.']);
+    // derselbe Weg noch einmal (Esc in der Rückfrage) heißt „weiter bearbeiten“
+    oberflaeche.schliesseOberstes();
+    expect([oberflaeche.fenster.length, oberflaeche.verwerfenFrage]).toEqual([1, null]);
+    oberflaeche.schliesseOberstes();
+    oberflaeche.verwerfeEntwurf();
+    expect([geschlossen, oberflaeche.fenster.length, oberflaeche.verwerfenFrage]).toEqual([1, 0, null]);
+
+    // Wieder auf dem Anfang: nichts zu fragen
+    geaendert = false;
+    oberflaeche.oeffne({ art: 'plaene' });
+    oberflaeche.klickDaneben();
+    expect([geschlossen, oberflaeche.fenster.length]).toEqual([2, 0]);
+    entwurfAb();
+    ab();
+  });
+
+  it('der Weg des Spielers überspringt keine Folge und keinen Entwurf, der des Programms gilt immer', () => {
+    let getan = 0;
+    const versuche = (): number => { oberflaeche.vomSpieler('Stall', () => getan++); return getan; };
+    expect(versuche()).toBe(1);
+    oberflaeche.oeffne({ art: 'post' });
+    expect(versuche()).toBe(2);
+
+    // auch unter einem anderen Fenster hält die Begrüßung auf
+    oberflaeche.oeffne({ art: 'einstieg' });
+    oberflaeche.oeffne({ art: 'brief', briefId: 'B1' });
+    expect(oberflaeche.abweisung).toBeNull();
+    expect(versuche()).toBe(2);
+    expect(oberflaeche.abweisung).toBe('„Stall“ geht gerade nicht: Begrüßung noch offen.');
+    oberflaeche.betrete('stall');
+    expect([oberflaeche.fenster.length, oberflaeche.sperre, oberflaeche.abweisung]).toEqual([0, null, null]);
+
+    let geaendert = false;
+    oberflaeche.oeffne({ art: 'plaene' });
+    const ab = oberflaeche.meldeEntwurf(() => geaendert);
+    expect(versuche()).toBe(3);
+    geaendert = true;
+    expect(versuche()).toBe(3);
+    expect(oberflaeche.abweisung).toBe('„Stall“ geht gerade nicht: Entwurf noch offen.');
+    ab();
+  });
+
+  it('unter einem anderen Fenster bleibt nur aufgebaut, was sonst Eingaben oder Folgen verlöre', () => {
+    oberflaeche.oeffne({ art: 'post' });
+    oberflaeche.oeffne({ art: 'gruenden' });
+    oberflaeche.oeffne({ art: 'minispiel', startId: 'S1' });
+    oberflaeche.oeffne({ art: 'handbuch' });
+    expect(oberflaeche.aufgebaut.map((f) => f.art)).toEqual(['gruenden', 'handbuch']);
+  });
+
+  it('Tasten, Leiste und Tutorial-Karte gehen den Weg des Spielers', () => {
+    const quelle = (name: string): string => SVELTE.find(([p]) => p === name)![1];
+    for (const name of ['App.svelte', 'buehne/Leiste.svelte', 'lib/komponenten/TutorialLeiste.svelte']) {
+      expect(quelle(name), name).not.toMatch(/on(click|keydown)=\{\(\) => oberflaeche\.(betrete|oeffne|gehe|weiter)\(/);
+      expect(quelle(name), name).toContain('oberflaeche.vomSpieler(');
+    }
+  });
+
   it('dedupliziert identische Fenster und holt sie nach oben', () => {
     oberflaeche.oeffne({ art: 'post' });
     oberflaeche.oeffne({ art: 'kalender' });

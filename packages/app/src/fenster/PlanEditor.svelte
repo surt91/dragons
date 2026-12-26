@@ -1,13 +1,16 @@
 <!--
   Plan-Editor (Futterplan): Portionen je Futtersorte und Vorschau der Versorgung für eine Lebensphase in der aktuellen
-  Jahreszeit, mit oder ohne Training (das Training steht am Drachen, ADR 0039).
+  Jahreszeit, mit oder ohne Training (das Training steht am Drachen, ADR 0039). Ein geänderter Plan ist ein Entwurf
+  (`oberflaeche.meldeEntwurf`), bis er gespeichert oder abgebrochen ist.
 -->
 <script lang="ts">
+  import { onMount } from 'svelte';
   import {
     type FutterId, type Lebensphase, type Plan, type PlanEingabe, aenderePlan, futterpreis, kalender, legePlanAn, stellwerte, versorgung,
   } from '@drachen/kern';
   import Versorgung from '../lib/komponenten/Versorgung.svelte';
   import Piktogramm from '../lib/komponenten/Piktogramm.svelte';
+  import { oberflaeche } from '../lib/oberflaeche.svelte.ts';
   import { spiel } from '../lib/spiel.svelte.ts';
   import { FUTTER_LISTE, formatEins, jahreszeitName, phaseName } from '../lib/texte.ts';
 
@@ -37,10 +40,13 @@
     entwurf = anfang(plan);
   });
 
-  const eingabe = $derived<PlanEingabe>({
-    name: entwurf.name.trim() || 'Plan',
-    futter: Object.fromEntries(Object.entries(entwurf.futter).filter(([, n]) => n > 0)),
+  const eingabeVon = (e: Entwurf): PlanEingabe => ({
+    name: e.name.trim() || 'Plan',
+    futter: Object.fromEntries(Object.entries(e.futter).filter(([, n]) => n > 0)),
   });
+  const eingabe = $derived(eingabeVon(entwurf));
+  const geaendert = $derived(JSON.stringify(eingabe) !== JSON.stringify(eingabeVon(anfang(plan))));
+  onMount(() => oberflaeche.meldeEntwurf(() => geaendert));
 
   function speichern(): void {
     const e = eingabe;

@@ -7,12 +7,21 @@ import {
   type Ausfuehrung, type Brief, type Halt, type RivaleId, type RivalenErstbegegnung, laufenderAusflug, offenerSelbstStart, preiseAmFesttag,
   pruefeWeiter, ungelesenePost, verpaareDrachen, werteStartAus, werteTurnierRundeAus,
 } from '@drachen/kern';
-import { type Aktion, type FensterAuftrag, type RaumId, fensterSchluessel, wegklickbar } from './fenster.ts';
+import { type Aktion, type FensterAuftrag, type RaumId, danebenSchliesst, fensterSchluessel, haeltAuf, wegklickbar } from './fenster.ts';
 import { haltZiel, rueckfragen } from './halte.ts';
 import { navigation } from './navigation.svelte.ts';
 import { spiel } from './spiel.svelte.ts';
 import { bewegungReduziert, einstellungen } from './einstellungen.svelte.ts';
 import { klang } from './klang.ts';
+
+/** Ein ungespeicherter Entwurf in einem Fenster (`meldeEntwurf`). */
+interface Entwurf {
+  readonly schluessel: string;
+  /** Weicht der Inhalt gerade vom Anfang ab? */
+  readonly geaendert: () => boolean;
+  /** Was mit dem Verwerfen geschieht, ein Satz für die Rückfrage. */
+  readonly folge: () => string;
+}
 
 class Oberflaeche {
   /** Offene Fenster, oberstes zuletzt. */
@@ -27,8 +36,14 @@ class Oberflaeche {
   editor = $state(false);
   /** Rivalen aus dem laufenden Festtag, deren Vorstellungs-Szene am Ende unter Ergebnis/Preisverleihung erscheint. */
   private wartendeVorstellungen: RivaleId[] = [];
-  /** Schließen-Logik des gezeigten Fensters (`meldeSchliessweg`); sie gilt nur, solange dieses Fenster oben liegt. */
-  private schliessweg: { readonly schluessel: string; readonly schliessen: () => void } | null = null;
+  /** Schließen-Logik der aufgebauten Fenster (`meldeSchliessweg`); sie gilt nur, solange ihr Fenster oben liegt. */
+  private schliesswege: readonly { readonly schluessel: string; readonly schliessen: () => void }[] = [];
+  /** Entwürfe der aufgebauten Fenster (`meldeEntwurf`). */
+  private entwuerfe = $state.raw<readonly Entwurf[]>([]);
+  /** Das oberste Fenster fragt „Entwurf verwerfen?“. */
+  private fragtVerwerfen = $state(false);
+  /** Was der Spieler zuletzt vergeblich wollte (`vomSpieler`), etwa „Stall“. */
+  private abgewiesen = $state<string | null>(null);
 
   get oben(): FensterAuftrag | undefined {
     return this.fenster.at(-1);
@@ -38,13 +53,13 @@ class Oberflaeche {
     this.status = null;
     // dasselbe Fenster nicht doppelt stapeln
     const gleich = (a: FensterAuftrag) => fensterSchluessel(a) === fensterSchluessel(f);
-    this.fenster = [...this.fenster.filter((a) => !gleich(a)), f];
+    this.setzeStapel([...this.fenster.filter((a) => !gleich(a)), f]);
     klang.spiele(f.art === 'preisverleihung' ? 'erfolg' : 'blatt', einstellungen.ton);
   }
 
   /** Ersetzt das oberste Fenster (z. B. Post → Brief ohne Rückweg). */
   ersetze(f: FensterAuftrag): void {
-    this.fenster = [...this.fenster.slice(0, -1), f];
+    this.setzeStapel([...this.fenster.slice(0, -1), f]);
     klang.spiele('blatt', einstellungen.ton);
   }
 
@@ -55,30 +70,116 @@ class Oberflaeche {
   meldeSchliessweg(schliessen: () => void): () => void {
     if (!this.oben) throw new Error('Ein Fenster meldet seinen Schließweg an, aber keines ist offen.');
     const weg = { schluessel: fensterSchluessel(this.oben), schliessen };
-    this.schliessweg = weg;
+    this.schliesswege = [...this.schliesswege, weg];
     return () => {
-      if (this.schliessweg === weg) this.schliessweg = null;
+      this.schliesswege = this.schliesswege.filter((w) => w !== weg);
     };
   }
 
   /**
-   * Der eine Weg, auf dem der Spieler das oberste Fenster schließt: Schließkreuz, Esc und Klick daneben. Es gilt die
-   * Logik, die das Fenster angemeldet hat. Hat das oberste Fenster keine (es wird noch aufgebaut), geht es einfach zu.
+   * Das gezeigte Fenster (oder ein Teil davon, etwa der Plan-Editor) meldet einen Entwurf an. Solange `geaendert` wahr
+   * ist – der Inhalt weicht vom Anfang ab –, schließt ein Klick daneben nicht, × und Esc fragen „Entwurf verwerfen?“, und
+   * Tasten wie Leiste führen nicht daran vorbei (`vomSpieler`). Liefert die Abmeldung.
+   */
+  meldeEntwurf(geaendert: () => boolean, folge: () => string = () => 'Deine Eingaben gehen verloren.'): () => void {
+    if (!this.oben) throw new Error('Ein Fenster meldet einen Entwurf an, aber keines ist offen.');
+    const entwurf: Entwurf = { schluessel: fensterSchluessel(this.oben), geaendert, folge };
+    this.entwuerfe = [...this.entwuerfe, entwurf];
+    return () => {
+      this.entwuerfe = this.entwuerfe.filter((e) => e !== entwurf);
+    };
+  }
+
+  private entwurfVon(f: FensterAuftrag): Entwurf | undefined {
+    return this.entwuerfe.find((e) => e.schluessel === fensterSchluessel(f) && e.geaendert());
+  }
+
+  /**
+   * Fenster, die aufgebaut sind: das oberste und darunter jene, deren Eingaben oder Folgen sonst verloren gingen (etwa die
+   * Gründung unter dem Handbuch). Ein Minispiel gehört nicht dazu: Es soll nicht verdeckt beginnen oder weiterlaufen.
+   */
+  get aufgebaut(): readonly FensterAuftrag[] {
+    return this.fenster.filter((f) => f === this.oben || (wegklickbar(f) && (haeltAuf(f) !== null || this.entwurfVon(f) !== undefined)));
+  }
+
+  /**
+   * Der eine Weg, auf dem der Spieler das oberste Fenster schließt: Schließkreuz, Esc und Klick daneben. Hat es einen
+   * ungespeicherten Entwurf, fragt es erst nach; steht die Frage schon da, heißt derselbe Weg „weiter bearbeiten“.
    */
   schliesseOberstes(): void {
     if (!this.oben) return;
-    if (this.schliessweg?.schluessel === fensterSchluessel(this.oben)) this.schliessweg.schliessen();
+    if (this.fragtVerwerfen) this.behalteEntwurf();
+    else if (this.entwurfVon(this.oben)) this.fragtVerwerfen = true;
+    else this.geheSchliessweg(this.oben);
+  }
+
+  /** Klick neben das Fenster: schließt nur, wenn das Fenster es erlaubt und nichts verloren geht. */
+  klickDaneben(): void {
+    if (this.oben && danebenSchliesst(this.oben) && !this.entwurfVon(this.oben)) this.schliesseOberstes();
+  }
+
+  /** Die Rückfrage „Entwurf verwerfen?“ des obersten Fensters: ihr Satz zur Folge, sonst `null`. */
+  get verwerfenFrage(): string | null {
+    return this.fragtVerwerfen && this.oben ? this.entwurfVon(this.oben)?.folge() ?? null : null;
+  }
+
+  /** Antwort „Weiter bearbeiten“. */
+  behalteEntwurf(): void {
+    this.fragtVerwerfen = false;
+  }
+
+  /** Antwort „Verwerfen“: Das Fenster geht auf seinem gewöhnlichen Weg zu. */
+  verwerfeEntwurf(): void {
+    this.fragtVerwerfen = false;
+    if (this.oben) this.geheSchliessweg(this.oben);
+  }
+
+  /** Es gilt die Logik, die das Fenster angemeldet hat. Hat es keine (es wird noch aufgebaut), geht es einfach zu. */
+  private geheSchliessweg(f: FensterAuftrag): void {
+    const weg = this.schliesswege.findLast((w) => w.schluessel === fensterSchluessel(f));
+    if (weg) weg.schliessen();
     else this.schliesse();
   }
 
   /** Nimmt das oberste Fenster vom Stapel, ohne dessen Schließen-Logik (die ruft selbst hierher). */
   schliesse(): void {
     if (this.fenster.length > 0) klang.spiele('zu', einstellungen.ton);
-    this.fenster = this.fenster.slice(0, -1);
+    this.setzeStapel(this.fenster.slice(0, -1));
   }
 
   schliesseAlle(): void {
-    this.fenster = [];
+    this.setzeStapel([]);
+  }
+
+  private setzeStapel(fenster: FensterAuftrag[]): void {
+    this.fenster = fenster;
+    this.fragtVerwerfen = false;
+    this.abgewiesen = null;
+  }
+
+  /** Warum Tasten und Leiste den Spieler gerade nicht weiterführen (oberstes Fenster zuerst), sonst `null`. */
+  get sperre(): string | null {
+    for (const f of this.fenster.toReversed()) {
+      const grund = haeltAuf(f) ?? (this.entwurfVon(f) ? 'Entwurf noch offen.' : null);
+      if (grund) return grund;
+    }
+    return null;
+  }
+
+  /**
+   * Der Weg des Spielers an den offenen Fenstern vorbei: Tasten, Leiste, Tutorial-Karte. Er überspringt keine Folge und
+   * verwirft keinen Entwurf; hält ein Fenster auf (`sperre`), geschieht nichts, und die Statuszeile sagt warum. Was Fenster
+   * und Abläufe selbst auslösen (`betrete`, `oeffne`, `gehe`, `weiter`), geht nicht hier entlang und gilt immer.
+   */
+  vomSpieler(name: string, tun: () => void): void {
+    if (this.sperre === null) tun();
+    else this.abgewiesen = name;
+  }
+
+  /** Satz der Statuszeile, wenn der Spieler gerade aufgehalten wurde; er verschwindet mit dem Grund. */
+  get abweisung(): string | null {
+    const grund = this.sperre;
+    return this.abgewiesen !== null && grund !== null ? `„${this.abgewiesen}“ geht gerade nicht: ${grund}` : null;
   }
 
   /** Aktion eines Hotspots ausführen: Raum betreten oder Fenster öffnen. */

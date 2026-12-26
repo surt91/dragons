@@ -1,6 +1,6 @@
 <!--
-  Fensterschicht über der abgedunkelten Bühne: zeigt das oberste Fenster des Stapels. Esc (App), ein
-  Klick neben das Fenster und das Schließkreuz (Fenster.svelte) gehen denselben Weg, `oberflaeche.schliesseOberstes`: Es
+  Fensterschicht über der abgedunkelten Bühne: zeigt das oberste Fenster des Stapels. Fenster darunter sind abgebaut,
+  außer ihre Eingaben gingen dabei verloren (`oberflaeche.aufgebaut`): Sie bleiben verborgen stehen. Esc (App), ein Klick neben das Fenster und das Schließkreuz (Fenster.svelte) gehen denselben Weg, `oberflaeche.schliesseOberstes`: Es
   gilt die Schließen-Logik, die das Fenster angemeldet hat. Welche Fenster ein Klick daneben bzw. auch Esc nicht
   schließt, steht in `WEGKLICKBAR` (lib/fenster.ts). Beim Öffnen wandert der Fokus auf den Fenstertitel, beim Schließen zurück.
   Welche Komponente zu welcher Fensterart gehört, steht in fensterarten.ts.
@@ -9,20 +9,22 @@
   import { tick } from 'svelte';
   import { oberflaeche } from '../lib/oberflaeche.svelte.ts';
   import { anzeige } from './fensterarten.ts';
-  import { danebenSchliesst, fensterSchluessel } from '../lib/fenster.ts';
+  import { fensterSchluessel } from '../lib/fenster.ts';
 
   const f = $derived(oberflaeche.oben);
   const schliessen = (): void => oberflaeche.schliesse();
-  let schicht = $state<HTMLElement | null>(null);
+  const schichten = $state<Record<string, HTMLElement | null>>({});
   let vorherFokus: HTMLElement | null = null;
 
   $effect(() => {
     const offen = f !== undefined;
     const schluessel = f ? fensterSchluessel(f) : '';
-    void schluessel;
     if (offen) {
       if (!vorherFokus) vorherFokus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-      void tick().then(() => (schicht?.querySelector<HTMLElement>('[autofocus]') ?? schicht?.querySelector<HTMLElement>('[data-fenstertitel]'))?.focus({ preventScroll: true }));
+      void tick().then(() => {
+        const schicht = schichten[schluessel];
+        (schicht?.querySelector<HTMLElement>('[autofocus]') ?? schicht?.querySelector<HTMLElement>('[data-fenstertitel]'))?.focus({ preventScroll: true });
+      });
     } else if (vorherFokus) {
       const ziel = vorherFokus;
       vorherFokus = null;
@@ -31,16 +33,15 @@
   });
 
   function daneben(e: MouseEvent): void {
-    if (e.target === e.currentTarget && f && danebenSchliesst(f)) oberflaeche.schliesseOberstes();
+    if (e.target === e.currentTarget) oberflaeche.klickDaneben();
   }
 </script>
 
-{#if f}
+{#each oberflaeche.aufgebaut as g (fensterSchluessel(g))}
+  {@const a = anzeige(g, schliessen)}
+  {@const oben = g === f}
   <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions (Esc schließt über die App) -->
-  <div class="fensterschicht" data-fensterschicht bind:this={schicht} onclick={daneben}>
-    {#key fensterSchluessel(f)}
-      {@const a = anzeige(f, schliessen)}
-      <a.komponente {...a.eigenschaften} />
-    {/key}
+  <div class="fensterschicht" data-fensterschicht={oben ? '' : undefined} hidden={!oben} bind:this={schichten[fensterSchluessel(g)]} onclick={daneben}>
+    <a.komponente {...a.eigenschaften} />
   </div>
-{/if}
+{/each}

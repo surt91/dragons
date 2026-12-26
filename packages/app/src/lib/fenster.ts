@@ -2,8 +2,8 @@
  * Fenster-Aufträge: welches Fenster über der Bühne geöffnet wird und mit welchen Daten (rein, ohne Svelte).
  *
  * Räume beschreiben ihre Hotspots mit einer `Aktion`; eine Aktion öffnet entweder einen anderen Raum oder ein Fenster.
- * Ein neues Fenster: Auftrag hier in `FensterAuftrag`, dann verlangt der Compiler einen Eintrag in `KURZTEXT` und
- * `WEGKLICKBAR` (unten) und in der Registrierung der Komponenten (fenster/fensterarten.ts).
+ * Ein neues Fenster: Auftrag hier in `FensterAuftrag`, dann verlangt der Compiler einen Eintrag in `KURZTEXT`,
+ * `WEGKLICKBAR` und `HAELT_AUF` (unten) und in der Registrierung der Komponenten (fenster/fensterarten.ts).
  */
 import {
   type AnlageId, type AusflugErgebnis, type BriefArt, type Schwierigkeit, type GebaeudeId, type GeraetId, type LocusId, type RivaleId, type SpielArt, type Spielstand, type TagErgebnis,
@@ -183,7 +183,8 @@ export type AuftragVon<A extends FensterArt> = Extract<FensterAuftrag, { art: A 
 /**
  * Ob sich ein Fenster wegklicken lässt (Esc, Klick neben das Fenster). Nicht wegklickbar ist ein laufendes Minispiel mit
  * Folgen: Solange es offen ist, wirken auch die Tasten der App nicht, es endet nur über seine eigenen Knöpfe, und das
- * Ergebnis ersetzt es (`Oberflaeche.trageAus`). `nurEsc`: Esc schließt, ein Klick daneben nicht. Vollständig über alle Fensterarten.
+ * Ergebnis ersetzt es (`Oberflaeche.trageAus`). `nurEsc`: Esc schließt, ein Klick daneben nicht. Hat ein Fenster einen
+ * ungespeicherten Entwurf, gilt außerdem `Oberflaeche.meldeEntwurf`. Vollständig über alle Fensterarten.
  */
 const WEGKLICKBAR: { readonly [A in FensterArt]: boolean | 'nurEsc' } = {
   minispiel: false,
@@ -200,7 +201,7 @@ const WEGKLICKBAR: { readonly [A in FensterArt]: boolean | 'nurEsc' } = {
   ergebnis: true, preisverleihung: true, post: true, brief: true, kalender: true, einraeumen: true, truhe: true, schubladenschrank: true,
   erinnerung: true, wandstueck: true, stueck: true, finanzen: true, notizbuch: true, rivale: true, rivalenVorstellung: true, pinnwand: true, aktenschrank: true, training: true, sonnenwiese: true,
   menue: true, einstieg: true,
-  // Ein Klick daneben verwürfe eine halb ausgefüllte Urkunde; Esc bricht ab wie das Schließkreuz
+  // Ein Klick daneben schlösse sie auch leer, und das klassische Spiel begänne; Esc bricht ab wie das Schließkreuz
   gruenden: 'nurEsc',
   handbuch: true,
 };
@@ -212,6 +213,33 @@ export function wegklickbar(f: FensterAuftrag): boolean {
 /** Schließt auch ein Klick neben das Fenster? Sonst nur Esc und seine eigenen Knöpfe. */
 export function danebenSchliesst(f: FensterAuftrag): boolean {
   return WEGKLICKBAR[f.art] === true;
+}
+
+/**
+ * Fenster, auf deren Schließen etwas folgt (Begrüßung, Plan der Jahreszeit, Bindungsmoment, Ergebnis …): Solange eines im
+ * Stapel liegt, führt den Spieler weder Taste noch Leiste daran vorbei (`Oberflaeche.vomSpieler`). Der Text nennt den
+ * Grund in der Statuszeile (kurz, bei 1280 px passen dort etwa 48 Zeichen); `null`: hält nichts auf. Vollständig über alle Fensterarten.
+ */
+const HAELT_AUF: { readonly [A in FensterArt]: string | null } = {
+  gruenden: 'Gründung noch offen.',
+  einstieg: 'Begrüßung noch offen.',
+  tag: 'Besonderer Tag noch offen.',
+  minispiel: 'Minispiel läuft noch.',
+  probe: 'Probe läuft noch.',
+  abenteuerbuch: null, karte: null, werkbank: null, expedition: null, ausbau: null, bauplaene: null, steckbrief: null, vergleich: null,
+  zuwendung: null, name: null, futterplan: null, plaene: null, jahreszeit: null, halt: null, weiterFragen: null, ausflug: null, technik: null,
+  bindungsmoment: null, abschied: null, kinderstube: null, standardtafel: null, jahreswertung: null, freieBox: null, ei: null, eierkiste: null,
+  temperatur: null, paarung: null, geraet: null, geraete: null, codex: null, atelier: null, zuchtbuch: null, deckkatalog: null, farbschlag: null,
+  verbandshaus: null, spielstaende: null, gestuete: null, person: null, gesinde: null, haendler: null, geraetehaendler: null, kraemer: null,
+  anschlagbrett: null, anlage: null, lehrauftrag: null, uebungslauf: null, ergebnis: null, preisverleihung: null, post: null, brief: null,
+  kalender: null, einraeumen: null, truhe: null, schubladenschrank: null, erinnerung: null, wandstueck: null, stueck: null, finanzen: null,
+  notizbuch: null, rivale: null, rivalenVorstellung: null, pinnwand: null, aktenschrank: null, training: null, sonnenwiese: null, menue: null,
+  handbuch: null,
+};
+
+/** Warum der Spieler an diesem Fenster gerade nicht vorbeikommt, sonst `null`. */
+export function haeltAuf(f: FensterAuftrag): string | null {
+  return HAELT_AUF[f.art];
 }
 
 /** Kennung eines Fensters im Stapel: Gleiche Aufträge sind dasselbe Fenster. */

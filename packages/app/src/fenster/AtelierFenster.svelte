@@ -13,6 +13,7 @@
     istUmdekorierenKostenlosNachAusbau, pruefeUmdekorieren, pruefeWappenAenderung, sichtbareInfo, umdekorierPreis,
     wappenAendernPreis,
   } from '@drachen/kern';
+  import { onMount } from 'svelte';
   import Fenster from './Fenster.svelte';
   import Portraet from './Portraet.svelte';
   import Aktionsknopf from '../lib/komponenten/Aktionsknopf.svelte';
@@ -24,6 +25,7 @@
     bauePortraetPrompt, entfernePortraet, ladeBildserver, ladePortraets, maleDrachenPortraet, pruefeBildserver,
     speichereBildserver,
   } from '../lib/bildserver.ts';
+  import { oberflaeche } from '../lib/oberflaeche.svelte.ts';
   import { spiel } from '../lib/spiel.svelte.ts';
   import { formatGold } from '../lib/texte.ts';
   import {
@@ -102,6 +104,9 @@
     const gemerkt = s.atelier.deko[dekoRaum]?.beschreibung;
     if (!dekoBeschreibung.trim() && gemerkt) dekoBeschreibung = gemerkt;
   });
+
+  // Bezahlte Entwürfe der Malerin sind weg, wenn das Fenster zugeht, auch solange sie noch malt
+  onMount(() => oberflaeche.meldeEntwurf(() => dekoLaeuft || vorschauen.length > 0, () => 'Die Entwürfe der Malerin gehen verloren.'));
 
   // Object-URLs beim Verlassen des Fensters freigeben
   $effect(() => () => {

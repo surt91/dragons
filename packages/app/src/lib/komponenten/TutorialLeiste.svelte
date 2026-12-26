@@ -13,8 +13,8 @@
   function dorthin(): void {
     const ziel = schritt?.sprung;
     if (!ziel) return;
-    oberflaeche.betrete(ziel.raum);
-    if (ziel.fenster) oberflaeche.oeffne(ziel.fenster);
+    // Die Karte liegt über den Fenstern: Auch dieser Weg überspringt keines, das aufhält
+    oberflaeche.vomSpieler('Dorthin', () => oberflaeche.gehe(ziel));
   }
 </script>
 
@@ -33,7 +33,7 @@
       <p class="tutorial-aufgabe">{schritt.aufgabe}</p>
       <div class="tutorial-aktionen">
         {#if schritt.sprung}
-          <button type="button" class="knopf klein" onclick={dorthin} data-tutorial-dorthin>Dorthin</button>
+          <button type="button" class="knopf klein" aria-disabled={oberflaeche.sperre !== null} title={oberflaeche.sperre} onclick={dorthin} data-tutorial-dorthin>Dorthin</button>
         {/if}
         <button type="button" class="knopf leise klein" onclick={() => tutorial.ueberspringe()} data-tutorial-weiter>Überspringen</button>
         <button type="button" class="knopf leise klein" onclick={() => tutorial.beende()} data-tutorial-beenden>Beenden</button>

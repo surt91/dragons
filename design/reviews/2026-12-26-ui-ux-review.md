@@ -40,6 +40,7 @@ Die Schwächen liegen beim **Finden**. Beschriftungen fehlen, wo Neulinge sie br
 | U11 Browser-Zurück | Schließt das oberste Fenster |
 | U12 Tutorial | Bleibt, wie es ist |
 | U13 „+1“ | Schlichter Knopf „1 Woche“ |
+| U13 Sonnenwiese | Bleibt auf der Übersicht ohne eigenes Bild, kein Gatter (gegen den Vorschlag, 2026-12-27) |
 | M2 Spielfläche | Die Bühne füllt das Fenster; kein eigener Vollbildmodus |
 | M3 Rennen | Kein Umriss um den eigenen Drachen, er ist gut genug zu erkennen; keine Schilder an Thermik, Sonnenstein, Schrittmacher und Toren (beides gegen den Vorschlag) |
 | A1 Jahreszeit | Gleich neue Bilder, keine Farbanpassung. Schau, Kampf und Schießbahnen für Herbst und Winter, die Schau auch für den Sommer. Rennen nur Winter |

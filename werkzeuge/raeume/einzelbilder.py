@@ -1,4 +1,4 @@
-"""Freigestellte Einzelbilder für Minispiele und Übersicht, über den lokalen Bildserver (Bildversuch 2026-12-26).
+"""Freigestellte Einzelbilder für Minispiele, über den lokalen Bildserver (Bildversuch 2026-12-26).
 
 Verfahren: Qwen-Image Turbo gibt über die Prompt-Hülle selbst RGBA aus; ein Schlüsselbild ist nicht nötig. Ein Bild der App
 hängt als `stilbild` an, damit Kontur und Schraffur übernommen werden – ohne Vorbild malt Qwen Metall und Holz glatt.
@@ -30,15 +30,12 @@ from scipy import ndimage
 HIER = Path(__file__).resolve().parent
 sys.path.insert(0, str(HIER))
 sys.path.insert(0, str(HIER.parent / "comfyui"))
-import gebaeudeschatten  # noqa: E402
-from ebenen import faktor_bild  # noqa: E402
 from bausteine import PAPIER, PROBEBILDER, SATZ, VERWEIS, WURZEL, herkunft_schreiben, transparent_huelle  # noqa: E402
 
 APP_BILDER = WURZEL / "packages" / "app" / "src" / "raeume" / "bilder"
 ORDNER = PAPIER / "einzelbilder"
 WERKZEUG = "werkzeuge/raeume/einzelbilder.py"
 GUETE = 88
-SCHATTEN = (0.55, 0.3)                      # Schlagschatten: Anteil der Höhe nach rechts und nach unten
 SAUM = 1                                     # Pixel des Rohbilds, die am Rand wegfallen
 GRUENDE = ((244, 236, 214), (34, 30, 44))    # heller und dunkler Grund der Bögen
 
@@ -52,8 +49,6 @@ class Lieferung:
     umriss_von: str = ""     # Name des Bilds, dessen Rahmen und Alphakanal gelten
     ton: tuple[float, float, float] = (1.0, 1.0, 1.0)    # Farbfaktor (rot, grün, blau)
     rand: int = 4            # Breite des Randstreifens, der die Tuschekontur schließt (Pixel des Rohbilds)
-    schatten: tuple[float, float, float] | None = None   # Schlagschatten auf den Boden (nur Übersicht): Farbe des vollen
-                                                         # Schattens als Faktor, wie `gebaeudeschatten.FARBE`
 
 
 @dataclass(frozen=True)
@@ -125,27 +120,6 @@ BILDER: dict[str, Einzelbild] = {
                "with a golden braid; below that the closed front of plain, low wooden panels with visible grain; a skirting "
                "board forms the straight lower edge. The upper side of the desk top is not visible. No legs, no chair, "
                "nothing lies on the desk." + _FREI),
-    "gatter": Einzelbild(
-        lieferung=Lieferung("hof/gatter", 4, 520, "Gatter der Sonnenwiese",
-                            schatten=gebaeudeschatten.FARBE[""]),
-        groesse=(1536, 640), stilbild="hof/stall-1",
-        prompt="Draw only one single new object in exactly the same drawing technique, from the same elevated three-quarter "
-               "bird's-eye viewpoint and in the same light as the barn in the attached picture, but no barn: a straight "
-               "piece of rustic pasture fence made of light weathered wood, running horizontally from left to right. In "
-               "its middle is one wide wooden field gate with two horizontal bars and one diagonal brace, standing half "
-               "open towards the viewer between two strong, taller gate posts; on the left and on the right of the gate "
-               "the fence continues with three thin upright posts and two horizontal rails each and simply ends. One can "
-               "see through between all rails. Few, thick, clearly separated parts with bold dark brown ink outlines, because "
-               "the object is shown very small." + _FREI),
-    "gatter-winter": Einzelbild(
-        # ohne Randstreifen: Der Schnee läuft bis an den Umriss
-        lieferung=Lieferung("hof/gatter-winter", 3, 520, "Gatter der Sonnenwiese, verschneit", rand=0,
-                            schatten=gebaeudeschatten.FARBE["-winter"]),
-        groesse=(1536, 640), vorlage=("gatter", 4),
-        prompt="Winter version of this pasture fence with its gate: soft white snow lies in a thin, uneven layer on top of "
-               "every rail, on the diagonal brace and as small caps on every post, drawn with fine blue-grey ink outlines "
-               "and pale blue shading. Keep the fence itself exactly as it is, at exactly the same position and size, with "
-               "the same posts, rails, gate and bold dark brown ink outlines. No snow on the ground, no ground, no shadow."),
 }
 
 
@@ -246,27 +220,6 @@ def freigestellt(name: str) -> Image.Image:
     return Image.fromarray(rgba[max(0, y0 - 2):y1 + 2, max(0, x0 - 2):x1 + 2])
 
 
-def zaunschatten(bild: Image.Image, farbe: tuple[float, float, float]) -> tuple[Image.Image, list[int]]:
-    """Schatten eines schmalen, stehenden Bildteils auf der Übersicht: die Silhouette um den Fuß nach rechts unten auf den
-    Boden geklappt (Licht von links oben, wie bei den Gebäuden). Rückgabe: Faktorbild und Versatz zum Objektbild."""
-    a = np.asarray(bild.getchannel("A"), np.float32) / 255
-    h, w = a.shape
-    seite, tief = round(h * SCHATTEN[0]) + 12, round(h * SCHATTEN[1]) + 12
-    feld = np.zeros((h + tief, w + seite), np.float32)
-    # Fuß je Spalte aus der geglätteten Unterkante: Das Gatter steht etwas schräg im Bild
-    unten = np.where(a.max(0) > 0.5, h - 1 - np.argmax(a[::-1] > 0.5, axis=0), 0)
-    fuss = ndimage.gaussian_filter1d(ndimage.maximum_filter1d(unten, 121).astype(np.float32), 30)
-    ys, xs = np.where(a > 0.5)
-    hoch = np.maximum(0, fuss[xs] - ys)
-    feld[(fuss[xs] - 2 + hoch * SCHATTEN[1]).astype(int), (xs + hoch * SCHATTEN[0]).astype(int)] = 1
-    d = np.clip(ndimage.gaussian_filter(ndimage.grey_closing(feld, 3), 1.6) * 0.9, 0, 1)[..., None]
-    faktor = 1 - d * (1 - np.asarray(farbe, np.float32))
-    belegt = (faktor < 0.99).any(axis=2)
-    zeilen, spalten = np.where(belegt.any(1))[0], np.where(belegt.any(0))[0]
-    y0, x0 = int(zeilen[0]), int(spalten[0])
-    return faktor_bild(faktor[y0:zeilen[-1] + 1, x0:spalten[-1] + 1]), [x0, y0]
-
-
 def liefern(name: str) -> None:
     b = BILDER[name]
     if not b.lieferung:
@@ -283,17 +236,10 @@ def liefern(name: str) -> None:
         "werkzeug": WERKZEUG, "seed": li.seed, "vorlage": f"{b.vorlage[0]} s{b.vorlage[1]}" if b.vorlage else None, "stilbild": b.stilbild or None,
         "umriss_von": li.umriss_von or None, "ton": list(li.ton), "beschreibung": li.beschreibung, "prompt": auftrag(b),
         "datum": date.today().isoformat(), "groesse": list(bild.size), "zuschnitt_roh": list(roh_groesse)})
-    versatz = None
-    if li.schatten:
-        schatten, versatz = zaunschatten(bild, li.schatten)
-        schatten.save(APP_BILDER / f"{li.schluessel}-schatten.webp", quality=80, method=6)
     subprocess.run([sys.executable, "-I", str(WURZEL / "packages/app/werkzeuge/raumbilder.py"), f"--nur={li.schluessel}"], check=True,
                    stdout=subprocess.DEVNULL)
     manifest = json.loads((APP_BILDER / "manifest.json").read_text())
     manifest[li.schluessel]["quelle"] = f"{WERKZEUG}: {name} s{li.seed}"
-    if versatz:
-        # Mitte statt tiefster Pixel, damit Sommer und Winter am selben Fleck stehen
-        manifest[li.schluessel] |= {"schattenVersatz": versatz, "fuss": [0.5, manifest[li.schluessel]["fuss"][1]]}
     if li.schluessel.startswith("minispiele/"):
         manifest[li.schluessel]["vorladen"] = "bedarf"
     (APP_BILDER / "manifest.json").write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + "\n")

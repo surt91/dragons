@@ -1,6 +1,6 @@
 /**
  * Gestütsübersicht (Hub): Gebäude in ihrer Ausbaustufe (gebaut wird am Bautisch im Kontor; ein ungebautes Gebäude wie
- * das Labor zu Spielbeginn fehlt), Trainingsplatz ab der ersten Anlage, Sonnenwiese mit Gatter und Ruheständlern (ohne Schild),
+ * das Labor zu Spielbeginn fehlt), Trainingsplatz ab der ersten Anlage, Sonnenwiese mit Ruheständlern (ohne Schild),
  * Drache mit Seelenband, Tor zur Stadt. Briefe liegen im Kontor auf dem Tisch; einen Briefkasten gibt es nicht mehr
  * (Spieltest 2, Nr. 9).
  */
@@ -76,12 +76,6 @@ function aufbauenHof(k: RaumKontext, v: Variante): Szene {
   // Sonnenwiese mit Ruheständlern (ab Stufe 2 „Große Sonnenwiese“ mit Unterstand)
   const wiese = gebaeudeInfo(s, 'sonnenwiese');
   const alte = ruhestaendler(s);
-  // Das Gatter zeigt die Wiese von Beginn an als Ort; anklickbar ist die Fläche darunter
-  const gatter = anker(v, 'sonnenwiese-gatter');
-  objekte.push({
-    art: 'bild', id: 'sonnenwiese-gatter', anker: 'sonnenwiese-gatter', bild: winter ? 'hof/gatter-winter' : 'hof/gatter',
-    x: gatter.x, y: gatter.y, b: gatter.b!,
-  });
   if (wiese.stufe >= 2) {
     const a = anker(v, 'sonnenwiese-unterstand');
     objekte.push({

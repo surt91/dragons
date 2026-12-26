@@ -12,7 +12,7 @@ Pfade ab `packages/app/src/`.
   - *Fertig, wenn* ein Test Fensterstapel, Raumwechsel und Neuladen abdeckt und kein Zurück aus dem Spiel führt, solange ein Fenster offen ist.
 - [x] **U3 · Handlungen in den Fuß des Steckbriefs.** Zuwendung, Futterplan, Vergleichen und „Abgeben …“ fest im Fuß von `SteckbriefFenster`. Hinter „Abgeben …“ stehen Ruhestand, Vermitteln und Verkaufen mit ihren bisherigen Rückfragen und Sperrgründen.
   - Den Punkt „Vermitteln“ in den [Beobachtungen](../beobachtungen/oberflaeche-und-texte.md) schließen.
-- [ ] **U4 · Menü ordnen** (`MenueFenster`).
+- [x] **U4 · Menü ordnen** (`MenueFenster`).
   - Einträge wechseln weiterhin den Raum.
   - Oben „Häufig“: Plan der Jahreszeit, Anschlagbrett, Paarungsbuch, Zuchtbuch, Baupläne, Post. Darunter die Orte in der Reihenfolge der Leiste **(abzunehmen)**.
   - Neuer Abschnitt „Drachen“ mit allen eigenen Tieren, Klick öffnet den Steckbrief.

@@ -564,7 +564,7 @@ export const LIGEN: Readonly<Record<Liga, LigaDef>> = {
 export const EHRENGAST = {
   liga: 'koeniglich',
   hortstuecke: 3,
-  starts: 60,
+  starts: 50,
   ruf: 1,
   lebensbuch: 'Vom Königshaus als Ehrengast eingeladen.',
   brief: {

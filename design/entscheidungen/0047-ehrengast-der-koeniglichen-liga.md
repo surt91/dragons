@@ -1,6 +1,6 @@
 # 0047 – Ehrengast: der Weg zur Königlichen Liga über Bindung
 
-- Status: angenommen (Auftraggeber am 2026-12-24: „Einladung für einen Drachen mit Seelenband, bestandenen Abenteuern und langer Laufbahn“, vor 1.0); Name und Brieftext am 2026-12-26 abgenommen, Schwellen sind noch zu besprechen
+- Status: angenommen (Auftraggeber am 2026-12-24: „Einladung für einen Drachen mit Seelenband, bestandenen Abenteuern und langer Laufbahn“, vor 1.0); Name und Brieftext am 2026-12-26 abgenommen, die Zahl der Starts hat er der Entwicklung überlassen (50 statt 60); offen ist ein Erfolg in der Regionalliga als weitere Bedingung
 - Datum: 2026-12-24
 - Ergänzt: [ADR 0011](0011-zucht-mit-ertrag.md) (Ligen als Leiter)
 - Betrifft: [Wettbewerbe](../systeme/wettbewerbe.md#ligen-als-leiter), [Drachenleben](../systeme/drachenleben.md#bindung)
@@ -26,6 +26,28 @@ Wer seine Drachen lange behält und liebt, statt durchzuzüchten, blieb beim Ruf
 | Ruf in Jahr 20 | 60 / 60 / 60 | 66 / 69 / 98 |
 
 Züchtende Spieler erfüllen die Bedingungen fast nie; ihre Werte bleiben gleich. Den Zeitpunkt bestimmt die Zahl der Starts: Bei 20 Starts kam die Einladung schon um Jahr 4, noch vor der Regionalliga. Mehr verlangte Hortstücke verschieben sie kaum, sperren aber einen Teil der Läufe aus.
+
+### Nachmessung 2026-12-26 (bindungsorientiert, 20 Jahre, 8 Seeds)
+
+Mittleres Spieljahr, p = 0,3 / 0,55:
+
+| nötige Starts | erster königlicher Start | erstes königliches Podest | Ruf 60 |
+|---|---|---|---|
+| 40 | 6,5 / 6,5 | 8,7 / 6,7 | 9,1 / 9,9 |
+| 50 | 7,7 / 7,7 | 9,2 / 8,4 | 10,4 / 9,6 |
+| 60 | 9,1 / 9,0 | 10,2 / 9,5 | 10,5 / 9,5 |
+| 80 | 11,5 / 11,0 | 12,7 / 11,7 | 10,9 / 9,5 |
+
+Bei 60 kam die Einladung kaum vor dem Ruf 60, der die Liga ohnehin öffnet; bei 40 lag das erste Podest vor dem Zielbereich (Jahr 8 bis 12). Darum 50.
+
+Zusätzlicher Erfolg des Drachen in der Regionalliga oder höher (Vorschlag des Auftraggebers, bei 50 Starts): Läufe mit Einladung und mittleres Jahr der Einladung, p = 0,3 / 0,55 / 0,85.
+
+| Bedingung | Läufe von 8 | Jahr |
+|---|---|---|
+| keine | 8 / 8 / 7 | 7,6 / 7,5 / 7,3 |
+| ein Sieg | 4 / 7 / 7 | 10,8 / 7,6 / 7,5 |
+| Meisterschaft oder Platz 1 am Jahresende | 4 / 7 / 7 | 8,5 / 10,0 / 8,0 |
+| nur Meisterschaft | 2 / 5 / 5 | 10,7 / 12,2 / 10,6 |
 
 ## Verworfen
 

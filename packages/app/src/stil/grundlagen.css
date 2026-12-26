@@ -67,15 +67,14 @@
   --platz-moeglich-rand: rgb(240 200 90 / 0.75);
   --platz-vorschau: rgb(240 200 90 / 0.5);
 
-  /* ---- Karte lesen (KarteLesen.svelte): Gelände der Felder, aquarelliert; die Muster unterscheiden sie auch ohne Farbe */
-  --gelaende-wiese: #d6d79a;
-  --gelaende-wald: #93a866;
-  --gelaende-fels: #c4b8a4;
-  --gelaende-sand: #eedcab;
-  --gelaende-heide: #d3b3bd;
-  --gelaende-moos: #a6c7b4;
-  --gelaende-muster: rgb(70 50 25 / 0.26);
-  --gelaende-gestrichen: rgb(90 70 50 / 0.45);
+  /* ---- Karte lesen (KartenSpiel.svelte): Papierton der Kacheln (wie `grund` in werkzeuge/raeume/grabungskarte.py) */
+  --gelaende-wiese: #e8e5ac;
+  --gelaende-wald: #c9cd96;
+  --gelaende-fels: #ddd2bc;
+  --gelaende-sand: #f3e1ac;
+  --gelaende-heide: #e1d0c8;
+  --gelaende-moos: #c0ccac;
+  --gelaende-linie: rgb(70 50 25 / 0.3);
 
   /* ---- Minispiele (Spielbuehne.svelte): Leinwand vor dem ersten Bild, Schleier über der Pause */
   --leinwand-grund: #ecdfc4; /* Himmel bzw. Prospekt von Rennen und Zielschießen */

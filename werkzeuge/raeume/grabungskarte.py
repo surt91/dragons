@@ -1,16 +1,19 @@
-"""Grabungskarte (D6, 2026-12-06): 6 randlose Geländekacheln + 46 integrierte Kombi-Kacheln.
+"""Kacheln für „Karte lesen“ (A8, 2026-12-26): Geländekacheln und Landmarken im Stil der Wandkarte im Kontor.
 
-Verfahren (vom Auftraggeber am 2026-12-06 anhand von `d6-probe-v2` freigegeben):
-1. Zuerst entstehen die 6 reinen Geländekacheln (`wiese`, `wald`, `fels`, `sand`, `heide`, `moos`) per Text-zu-Bild
-   (512 × 512 px, ohne Rand/Vignette).
-2. Danach entsteht jede der 46 in den vier Schatzsuchen (`packages/kern/src/spiel/daten/schatzsuchen.ts`) real
-   vorkommenden `(Gelände, Landmarke)`-Kombinationen per **Qwen-Image 2.1 Edit** direkt auf der fertigen Geländekachel,
-   damit Farbton, Papierstruktur und Beleuchtung zu 100 % mit den umgebenden Geländefeldern übereinstimmen.
-3. Auslieferung nach `packages/app/src/raeume/bilder/minispiele/karte-<gelaende>.webp` bzw.
-   `karte-<gelaende>-<landmarke>.webp` (256 × 256, WebP q82, `vorladen: "bedarf"`).
+Eine alte Landkarte setzt gemalte Zeichen auf getöntes Papier. Genauso entstehen die Kacheln:
+1. **Malen** (`erzeugen`): Der Bildserver malt je Gelände einen Bogen mit einzelnen Kartenzeichen und je Landmarke ein
+   Zeichen, auf Weiß, mit der Wandkarte `kontor/karte` als Stilreferenz (Qwen-Image 2.1 Edit).
+2. **Freistellen**: Weiß wird durchsichtig wie bei Aquarell auf Papier (`_frei`): Deckung aus dem Abstand zu Weiß, die
+   Farbe entsprechend zurückgerechnet, kein heller Saum. Geschlossene Körper (Krone, Fels) decken ganz.
+3. **Setzen** (`_kachel`): Die Zeichen kommen in Reihen auf einen Grund, der in jeder Kachel eines Geländes gleich ist und
+   sich nahtlos wiederholt. Die Zeichen am Rand laufen über die Kante und stehen in jeder Kachel des Geländes gleich,
+   nur das Innere wechselt; so passt jede Variante an jede Seite jeder anderen. Je Gelände drei Varianten und eine
+   Lichtung (Mitte frei) für die Landmarken.
+4. **Ausliefern** (`liefern`): `minispiele/karte-<gelaende>-<1…3|lichtung>` und `minispiele/karte-landmarke-<landmarke>`.
 
-Aufruf:
-    python3 -I werkzeuge/raeume/grabungskarte.py erzeugen
+Aufruf (im Wurzelverzeichnis):
+    python3 -I werkzeuge/raeume/grabungskarte.py erzeugen [wald,eiche,…]   # Rohbilder, vorhandene bleiben
+    python3 -I werkzeuge/raeume/grabungskarte.py bogen                    # probebilder/grabungskarte.jpg (auch grau)
     python3 -I werkzeuge/raeume/grabungskarte.py liefern
 """
 
@@ -20,192 +23,320 @@ import json
 import subprocess
 import sys
 import time
+from dataclasses import dataclass
 from pathlib import Path
 
-from PIL import Image, ImageDraw
+import numpy as np
+from PIL import Image
+from scipy import ndimage
 
 HIER = Path(__file__).resolve().parent
 sys.path.insert(0, str(HIER))
 sys.path.insert(0, str(HIER.parent / "comfyui"))
-from bausteine import PAPIER, PROBEBILDER, VERWEIS, WURZEL, herkunft_schreiben  # noqa: E402
-import qwen  # noqa: E402
+from bausteine import PAPIER, PROBEBILDER, WURZEL, herkunft_schreiben  # noqa: E402
 
-APP_BILDER = WURZEL / "packages" / "app" / "src" / "raeume" / "bilder" / "minispiele"
-MANIFEST = WURZEL / "packages" / "app" / "src" / "raeume" / "bilder" / "manifest.json"
-ROH = PAPIER / "grabungskarte"
-ZIEL_KANTE = 256
+WERKZEUG = "werkzeuge/raeume/grabungskarte.py"
+BILDER = WURZEL / "packages" / "app" / "src" / "raeume" / "bilder"
+MANIFEST = BILDER / "manifest.json"
+STILREFERENZ = "kontor/karte"
+ROH = PAPIER / "kartenkacheln"
+KANTE = 256           # Kachel und Landmarke, ausgeliefert
+ARBEIT = 2 * KANTE    # Kacheln werden doppelt so groß gesetzt
+STREUUNG = 44         # so weit weichen Randzeichen von der Kante ab, sonst stünden sie in Reih und Glied
+VARIANTEN = 3
 
-STIL_BASIS = (
-    "Hand-coloured pen drawing in warm brown ink line work with crisp fine parallel hatching and transparent "
-    "watercolour washes, charming vintage fantasy cartography map tile seen from above at a slight bird-eye angle, "
-    "rich hand-drawn detail, filling the ENTIRE square frame completely from edge to edge with NO margin, "
-    "NO pale fade at the borders, NO vignette, NO frame, NO text, NO letters, NO numbers. "
-)
+STIL = ("Use the attached old map only as the reference for the drawing style: the same brown ink outlines, sparse "
+        "hatching and soft watercolour washes. Do not copy the map itself. Draw a new picture: ")
+LEER = (" No ground, no shadow, nothing else. Plain pure white background. No text, no letters, no numbers, no frame, "
+        "no parchment.")
+BOGEN = ("a sheet with twelve separate small map symbols in three rows of four with wide empty white gaps, none touching "
+         "another: ")
+EINZELN = "one single large map symbol, centred with empty white margin on all sides: "
 
-GELAENDE: dict[str, str] = {
-    "wiese": (
-        "Lush sunlit rolling meadow with drawn green grass tufts, clover patches, tiny wildflowers and warm ochre "
-        "earth hints, uniform coverage all the way to all four edges."
-    ),
-    "wald": (
-        "Dense hand-drawn deciduous woodland canopy seen from above: layered rounded green and olive treetops with "
-        "crisp brown ink outlines and hatched woodland shadows, covering all four edges evenly."
-    ),
-    "fels": (
-        "Rugged pale grey-ochre mountain rock outcrops, terraced stone ledges and scree slopes drawn with crisp "
-        "cartographic ink hachures and warm sandstone washes, covering all four edges evenly."
-    ),
-    "sand": (
-        "Warm golden coastal sand dunes and fine rippled beach sand with scattered tiny pebbles and sparse tufts "
-        "of pale sea grass, drawn with delicate brown ink stippling and sandy watercolour washes, covering all four edges evenly."
-    ),
-    "heide": (
-        "Sweeping moorland heath with low purple-heather shrubs, dry russet-ochre grasses and small mossy patches "
-        "drawn in fine brown ink and muted violet-ochre watercolour washes, covering all four edges evenly."
-    ),
-    "moos": (
-        "Soft damp emerald and olive forest moss carpet with small ferns, tiny fallen twigs and smooth mossy stones "
-        "drawn in fine brown ink and lush muted green watercolour washes, covering all four edges evenly."
-    ),
+
+@dataclass(frozen=True)
+class Gelaende:
+    """Zeichen eines Geländes und wie sie auf der Kachel stehen (Maße im Arbeitsmaß)."""
+
+    zeichen: str                 # Prompt: was auf dem Bogen steht
+    grund: tuple[int, int, int]  # Papier mit zarter Lasur
+    breite: int                  # Breite des mittleren Zeichens
+    abstand: int                 # so weit stehen die Mitten zweier Zeichen mindestens auseinander
+    hoch: float = 1.4            # senkrechter Abstand zählt so viel mehr als waagerechter (flache Zeichen: mehr)
+    deckt: bool = True           # geschlossene Körper decken; Halme bleiben durchsichtig
+    seed: int = 3
+
+
+GELAENDE: dict[str, Gelaende] = {
+    "wiese": Gelaende("small tufts of meadow grass, each only five or six bold inked fresh green blades fanning out, "
+                      "every second tuft with one little yellow flower, light and airy, each a little different.",
+                      (232, 229, 172), 92, 128, deckt=False),
+    "wald": Gelaende("small deciduous trees with broad round billowing leafy crowns in soft olive green reaching almost "
+                     "down to the ground, only a stub of brown trunk, each a little different.",
+                     (201, 205, 150), 150, 118),
+    "fels": Gelaende("small jagged grey-brown rocky peaks and boulders with sharp angular edges and hatched shaded sides, "
+                     "each a little different.", (221, 210, 188), 220, 178),
+    "sand": Gelaende("low sand dunes, each only two or three long thin flowing curved ink lines like ripples, with a soft "
+                     "pale ochre wash and a few fine dots of sand, very flat and wide, each a little different.",
+                     (243, 225, 172), 226, 190, hoch=2.6, deckt=False),
+    "heide": Gelaende("low heather shrubs, each a small bushy tuft of thin upright sprigs with many tiny purple-pink "
+                      "blossoms, each a little different.", (225, 208, 200), 150, 128, deckt=False),
+    "moos": Gelaende("soft moss cushions, each two or three low rounded mounds in soft pale sage green thickly stippled with "
+                     "tiny ink dots, with two or three upright fern fronds growing between the mounds, each a little "
+                     "different.", (192, 204, 172), 176, 152, hoch=1.7),
 }
 
-LANDMARKEN: dict[str, str] = {
-    "eiche": "a magnificent gnarled ancient oak tree with a wide leafy crown casting a soft hatched shadow",
-    "quelle": "a clear bubbling natural spring pool rimmed with smooth mossy stones and a tiny winding trickle of blue water",
-    "huette": "a small rustic timber forester's hut with a pitched shingled roof and stone chimney",
-    "meiler": "a traditional domed charcoal burner's earth mound kiln (Meiler) with stacked wood billets and a wisp of pale smoke",
-    "wrack": "the weathered broken timber hull and ribs of an old wooden shipwreck half-buried in the ground",
-    "pfahl": "a weathered tall wooden mooring post and navigation stake bound with coiled rope",
-    "felsnadel": "a dramatic tall slender jagged stone pinnacle spire (rock needle) rising sharply upwards",
-    "turm": "a weathered round medieval stone watchtower ruin with crumbled battlements",
-    "brunnen": "an old circular stone village well topped with a small pitched wooden roof and bucket winch",
-    "tor": "a weathered mossy medieval stone archway gate ruin standing freely",
-    "menhir": "a tall ancient standing monolith stone (menhir) weathered with subtle lichen",
-    "kiefer": "a wind-sculpted solitary old Scots pine tree with a gnarled reddish trunk and tufted green needles",
+
+@dataclass(frozen=True)
+class Landmarke:
+    was: str
+    seed: int = 3
+
+
+LANDMARKEN: dict[str, Landmarke] = {
+    "eiche": Landmarke("a huge old gnarled oak tree with a very broad leafy green crown and a thick twisted trunk."),
+    "quelle": Landmarke("a small round spring pool of clear light blue water rimmed with grey stones, seen slightly from "
+                        "above, the water bubbling up in rings in the middle and running out in a little winding brook."),
+    "huette": Landmarke("a small timber forester's hut with a pitched shingled roof, a door, a window and a stone chimney."),
+    "meiler": Landmarke("a charcoal burner's kiln: a dark brown dome-shaped mound of earth and stacked logs with a thick "
+                        "plume of grey smoke rising from its top."),
+    "wrack": Landmarke("the wreck of an old wooden sailing ship lying tilted on its side, with broken hull planks, bare "
+                       "ribs and a snapped mast."),
+    "pfahl": Landmarke("a tall weathered wooden mooring post standing upright, with a thick rope wound around its "
+                       "middle and a loose rope end hanging down, a small mound of earth at its foot."),
+    "felsnadel": Landmarke("one tall narrow craggy pinnacle of layered grey rock with a broader base, a jagged pointed top, "
+                           "cracks and hatched ledges, and a few boulders at its foot."),
+    "turm": Landmarke("a weathered round medieval stone watchtower ruin with crumbled battlements and a small doorway."),
+    "brunnen": Landmarke("an old round stone well with a small pitched wooden roof on two posts, a winch and a bucket."),
+    "tor": Landmarke("a freestanding ruined medieval stone archway gate with a wide open arch between two thick pillars."),
+    "menhir": Landmarke("one ancient standing stone, a tall smooth rounded grey monolith with carved spirals and a little "
+                        "lichen."),
+    "kiefer": Landmarke("one lonely wind-bent old Scots pine with a tall bare leaning light brown trunk and flat dark green "
+                        "cloud-like tufts of needles at the top."),
 }
 
-# Alle 46 real in packages/kern/src/spiel/daten/schatzsuchen.ts vorkommenden (Gelände, Landmarke)-Paare
-SCHATZSUCHEN_PAARE: list[tuple[str, str]] = sorted({
-    (g, l)
-    for gs, ls in (
-        (("wald", "wiese", "moos"), ("huette", "eiche", "quelle", "meiler")),
-        (("sand", "fels", "wiese"), ("wrack", "pfahl", "felsnadel", "kiefer")),
-        (("heide", "moos", "fels"), ("turm", "tor", "brunnen", "eiche")),
-        (("moos", "fels", "sand", "heide"), ("menhir", "felsnadel", "quelle", "kiefer")),
-    )
-    for g in gs
-    for l in ls
-})
 
-KOMBI_PROMPT = (
-    "{stil}{gelaende} Standing prominently in the centre of the tile, clearly visible and large enough to recognise "
-    "at a glance, naturally embedded into the terrain with a soft hatched shadow: {landmarke}."
-)
+def _auftrag(name: str) -> tuple[str, int, int, int]:
+    """Prompt, Breite, Höhe, Seed eines Rohbilds."""
+    if name in GELAENDE:
+        return STIL + BOGEN + GELAENDE[name].zeichen + LEER, 1024, 768, GELAENDE[name].seed
+    return STIL + EINZELN + LANDMARKEN[name].was + LEER, 768, 768, LANDMARKEN[name].seed
 
 
-def _farbabgleich(im: Image.Image, ref: Image.Image) -> Image.Image:
-    """Gleicht den Grundton der Kombi-Kachel sanft am Rand (äußere 15 %) an die reine Geländekachel an."""
-    import numpy as np
-    a = np.asarray(im, np.float32)
-    r = np.asarray(ref, np.float32)
-    h, w, _ = a.shape
-    m = max(8, h // 7)
-    rand_a = np.concatenate([a[:m].reshape(-1, 3), a[-m:].reshape(-1, 3), a[m:-m, :m].reshape(-1, 3), a[m:-m, -m:].reshape(-1, 3)])
-    rand_r = np.concatenate([r[:m].reshape(-1, 3), r[-m:].reshape(-1, 3), r[m:-m, :m].reshape(-1, 3), r[m:-m, -m:].reshape(-1, 3)])
-    # Sanfter 65-%-Farbtonabgleich, damit die Landmarke ihre eigene Farbe behält, der Rand aber nahtlos passt
-    diff = (rand_r.mean(axis=0) - rand_a.mean(axis=0)) * 0.65
-    return Image.fromarray(np.clip(a + diff[None, None, :], 0, 255).astype(np.uint8))
+def _roh(name: str) -> Path:
+    return ROH / f"{name}-s{_auftrag(name)[3]}.png"
 
 
-def _lauf(fn, *args, **kwargs) -> float:
-    for v in range(4):
-        try:
-            return fn(*args, **kwargs)
-        except Exception as err:  # noqa: BLE001
-            print(f"  Versuch {v + 1}: {err}", flush=True)
-            time.sleep(10)
-    raise SystemExit("Bildserver antwortet nicht")
-
-
-def erzeugen() -> None:
+def erzeugen(namen: list[str]) -> None:
+    import qwen  # noqa: PLC0415
+    referenz = ROH / "stilreferenz.png"
     ROH.mkdir(parents=True, exist_ok=True)
-    # 1. Die 6 reinen Geländekacheln
-    for g, desc in GELAENDE.items():
-        ziel = ROH / f"{g}.png"
-        if not ziel.exists():
-            d = _lauf(qwen.erzeugen, STIL_BASIS + desc, ziel, breite=512, hoehe=512, seed=7, turbo=True)
-            print(f"gelaende {g}: {d:.1f}s", flush=True)
+    Image.open(BILDER / f"{STILREFERENZ}.webp").convert("RGB").save(referenz)
+    for name in namen or [*GELAENDE, *LANDMARKEN]:
+        ziel = _roh(name)
+        if ziel.exists():
+            continue
+        prompt, breite, hoehe, seed = _auftrag(name)
+        for versuch in range(4):
+            try:
+                dauer = qwen.erzeugen(prompt, ziel, breite=breite, hoehe=hoehe, seed=seed, turbo=True, referenzen=[referenz])
+                print(f"{ziel.name}: {dauer:.1f} s", flush=True)
+                break
+            except Exception as fehler:  # noqa: BLE001 – GPU geteilt: Zeitüberschreitungen wiederholen
+                print(f"  {ziel.name}: Versuch {versuch + 1}: {fehler}", flush=True)
+                time.sleep(15)
+        else:
+            raise SystemExit("Bildserver antwortet nicht – abgebrochen")
 
-    # 2. Alle 46 Kombi-Kacheln per t2i im exakt selben Aquarell-Stil + sanfter Rand-Farbabgleich
-    for g, l in SCHATZSUCHEN_PAARE:
-        ziel = ROH / f"{g}-{l}.png"
-        if not ziel.exists():
-            prompt = KOMBI_PROMPT.format(stil=STIL_BASIS, gelaende=GELAENDE[g], landmarke=LANDMARKEN[l])
-            d = _lauf(qwen.erzeugen, prompt, ziel, breite=512, hoehe=512, seed=7, turbo=True)
-            print(f"kombi {g}-{l}: {d:.1f}s", flush=True)
 
-    # Kontaktbogen aller 52 Kacheln (8 Spalten x 7 Reihen), Kombi-Kacheln mit Rand-Farbabgleich
-    refs = {g: Image.open(ROH / f"{g}.png").convert("RGB") for g in GELAENDE}
-    alle = [(g, ROH / f"{g}.png", None) for g in GELAENDE] + [(f"{g}-{l}", ROH / f"{g}-{l}.png", g) for g, l in SCHATZSUCHEN_PAARE]
-    T = 160
-    cols = 8
-    rows = (len(alle) + cols - 1) // cols
-    bogen = Image.new("RGB", (cols * T, rows * (T + 22)), (242, 234, 215))
-    dr = ImageDraw.Draw(bogen)
-    for i, (name, pfad, g_ref) in enumerate(alle):
-        c, r = i % cols, i // cols
-        x0, y0 = c * T, r * (T + 22)
-        im = Image.open(pfad).convert("RGB")
-        if g_ref:
-            im = _farbabgleich(im, refs[g_ref])
-        im = im.resize((T, T), Image.LANCZOS)
-        bogen.paste(im, (x0, y0))
-        dr.rectangle([x0, y0, x0 + T - 1, y0 + T - 1], outline=(80, 60, 40))
-        dr.text((x0 + 4, y0 + T + 3), name, fill=(35, 25, 15))
-    out = PROBEBILDER / "grabungskarte-alle-52.jpg"
-    out.parent.mkdir(parents=True, exist_ok=True)
-    bogen.save(out, quality=88)
-    print(f"Bogen gespeichert: {out} ({len(alle)} Kacheln)")
+def _frei(bild: Image.Image, deckt: bool) -> np.ndarray:
+    """Zeichen auf Weiß → RGBA (float, 0–1). Deckung ist die dunkelste Farbe je Pixel (Aquarell auf Papier), die Farbe
+    wird entsprechend zurückgerechnet. `deckt`: kleine und mittlere helle Stellen im Umriss decken voll; große Öffnungen
+    (Torbogen, zwischen den Pfosten des Brunnens) bleiben offen."""
+    x = np.asarray(bild.convert("RGB"), np.float32) / 255
+    # Der Grund ist nicht ganz weiß: der häufigste helle Wert zählt als Papier, alles darüber als leer.
+    papier = np.median(np.concatenate([x[:8].reshape(-1, 3), x[-8:].reshape(-1, 3)]), axis=0) - 0.02
+    x = np.clip(x / papier, 0, 1)
+    a = 1 - x.min(axis=2)
+    a = np.where(a < 0.035, 0, a)
+    farbe = np.clip((x - (1 - a[..., None])) / np.maximum(a[..., None], 1e-3), 0, 1)
+    if deckt:
+        # In Kronen und Fels zählt das Papier als Farbe mit, sonst schiene der Grund durch.
+        koerper = ndimage.binary_closing(a > 0.16, iterations=3)
+        loecher, n = ndimage.label(~koerper)
+        if n:
+            flaeche = ndimage.sum(~koerper, loecher, range(1, n + 1))
+            koerper |= np.isin(loecher, [i + 1 for i, f in enumerate(flaeche) if f < 0.0006 * a.size])
+        innen = np.clip(ndimage.gaussian_filter(ndimage.binary_erosion(koerper, iterations=2).astype(np.float32), 1), 0, 1)
+        voll = np.maximum(a, innen)
+        farbe = np.clip((x - (1 - voll[..., None])) / np.maximum(voll[..., None], 1e-3), 0, 1)
+        a = voll
+    return np.dstack([farbe, a])
+
+
+def _bild(rgba: np.ndarray) -> Image.Image:
+    return Image.fromarray((rgba * 255).round().astype(np.uint8), "RGBA")
+
+
+def _zeichen(name: str) -> list[Image.Image]:
+    """Die einzelnen Zeichen des Bogens, zugeschnitten, von oben links nach unten rechts."""
+    rgba = _frei(Image.open(_roh(name)), GELAENDE[name].deckt)
+    # Was näher als etwa 20 px beisammenliegt, gehört zu einem Zeichen (Halme, Steinchen).
+    flecken, _ = ndimage.label(ndimage.binary_dilation(rgba[..., 3] > 0.1, iterations=9))
+    teile = [s for i, s in enumerate(ndimage.find_objects(flecken))
+             if rgba[..., 3][s][flecken[s] == i + 1].sum() > 150]
+    if len(teile) < 8:
+        raise SystemExit(f"{name}: nur {len(teile)} einzelne Zeichen auf dem Bogen, anderen Seed nehmen")
+    ergebnis = []
+    for s in teile:
+        teil = _bild(rgba[s])
+        ergebnis.append(teil.crop(teil.getchannel("A").point(lambda v: 255 if v > 12 else 0).getbbox()))
+    return ergebnis
+
+
+def _grund(farbe: tuple[int, int, int]) -> np.ndarray:
+    """Papier mit zarter Lasur, nahtlos (Rauschen auf dem Torus) und für alle Kacheln gleich; so schwach, dass die
+    Wiederholung nicht auffällt."""
+    rng = np.random.default_rng(8)
+    korn = ndimage.gaussian_filter(rng.standard_normal((ARBEIT, ARBEIT)), 1.6, mode="wrap")
+    wolke = ndimage.gaussian_filter(rng.standard_normal((ARBEIT, ARBEIT)), 22, mode="wrap")
+    ton = 1 + 0.012 * korn / korn.std() + 0.010 * wolke / wolke.std()
+    return np.clip(np.array(farbe, np.float32) * ton[..., None], 0, 255).astype(np.uint8)
+
+
+def _kachel(name: str, variante: int, zeichen: list[Image.Image], lichtung: bool = False) -> Image.Image:
+    """Zeichen locker verstreut, die hinteren zuerst; alles fest je Gelände und Variante. Zuerst die Zeichen auf den
+    Kanten (für alle Varianten gleich gewürfelt, jede Kante trifft sich selbst wieder), dann das Innere."""
+    g = GELAENDE[name]
+    nummer = list(GELAENDE).index(name)
+    mass = g.breite / np.median([z.width for z in zeichen])
+    plaetze: list[tuple[np.ndarray, Image.Image]] = []
+
+    def setze(rng: np.random.Generator, am_rand: bool) -> None:
+        folge = rng.permutation(len(zeichen))
+        for nr in range(60):
+            z = zeichen[folge[nr % len(folge)]]
+            faktor = mass * rng.uniform(0.8, 1.15)
+            z = z.resize((round(z.width * faktor), round(z.height * faktor)), Image.LANCZOS)
+            halb = np.array([z.width, z.height]) / 2
+            if am_rand:
+                orte = rng.uniform(0, ARBEIT, (40, 2))
+                orte[np.arange(40), rng.integers(0, 2, 40)] = 0
+                orte = orte + rng.uniform(-STREUUNG, STREUUNG, (40, 2))
+            else:
+                orte = rng.uniform(halb + 2, ARBEIT - halb - 2, (40, 2))
+            if plaetze:
+                d = np.abs(orte[:, None] - np.array([m for m, _ in plaetze])[None]) % ARBEIT
+                d = np.minimum(d, ARBEIT - d) * (1, g.hoch)
+                frei = np.hypot(d[..., 0], d[..., 1]).min(axis=1)
+                if frei.max() < g.abstand:
+                    continue
+                ort = orte[np.flatnonzero(frei >= g.abstand)[0]]
+            else:
+                ort = orte[0]
+            plaetze.append((ort, z))
+
+    setze(np.random.default_rng([nummer, 0]), am_rand=True)
+    am_rand = len(plaetze)
+    setze(np.random.default_rng([nummer, variante]), am_rand=False)
+    kachel = Image.fromarray(_grund(g.grund)).convert("RGBA")
+    stempel = []
+    for nr, (ort, z) in enumerate(plaetze):
+        u, v = ort / ARBEIT - 0.5
+        if lichtung and nr >= am_rand and abs(u) < 0.36 and abs(v) < 0.42:
+            continue
+        x, y = np.round(ort - np.array([z.width, z.height]) / 2).astype(int)
+        for dx in (-ARBEIT, 0, ARBEIT) if nr < am_rand else (0,):
+            for dy in (-ARBEIT, 0, ARBEIT) if nr < am_rand else (0,):
+                if -z.width < x + dx < ARBEIT and -z.height < y + dy < ARBEIT:
+                    stempel.append((y + dy + z.height, x + dx, y + dy, z))
+    for _, x, y, z in sorted(stempel, key=lambda p: p[:2]):
+        ebene = Image.new("RGBA", kachel.size, (0, 0, 0, 0))
+        ebene.paste(z, (x, y))
+        kachel.alpha_composite(ebene)
+    return kachel.convert("RGB").resize((KANTE, KANTE), Image.LANCZOS)
+
+
+def _landmarke(name: str) -> Image.Image:
+    """Freigestelltes Zeichen, mittig im Quadrat, unten bündig."""
+    teil = _bild(_frei(Image.open(_roh(name)), deckt=True))
+    teil = teil.crop(teil.getchannel("A").point(lambda v: 255 if v > 12 else 0).getbbox())
+    teil.thumbnail((KANTE - 4, KANTE - 4), Image.LANCZOS)
+    quadrat = Image.new("RGBA", (KANTE, KANTE), (0, 0, 0, 0))
+    quadrat.paste(teil, ((KANTE - teil.width) // 2, KANTE - 2 - teil.height))
+    return quadrat
+
+
+def _gelaendekacheln(name: str) -> dict[str, Image.Image]:
+    zeichen = _zeichen(name)
+    return {**{f"{v}": _kachel(name, v, zeichen) for v in range(1, VARIANTEN + 1)},
+            "lichtung": _kachel(name, 1, zeichen, lichtung=True)}
+
+
+def bogen() -> None:
+    """Je Gelände ein Feld 6 × 5, wie das Spiel es legt (ansicht.ts), mit zwei Landmarken; darunter dasselbe grau."""
+    t = 100
+    da = [n for n in GELAENDE if _roh(n).exists()]
+    orte = [n for n in LANDMARKEN if _roh(n).exists()]
+    felder = []
+    for i, name in enumerate(da):
+        k = _gelaendekacheln(name)
+        feld = Image.new("RGB", (6 * t, 5 * t))
+        for z in range(5):
+            for s in range(6):
+                ort = orte[(2 * i + (z > 2)) % len(orte)] if orte and (s, z) in ((1, 1), (4, 3)) else None
+                kachel = k["lichtung" if ort else str((s + 2 * z) % VARIANTEN + 1)].resize((t, t), Image.LANCZOS)
+                if ort:
+                    m = _landmarke(ort).resize((76, 76), Image.LANCZOS)
+                    kachel.paste(m, (12, 6), m)
+                feld.paste(kachel, (s * t, z * t))
+        felder.append(feld)
+    spalten = min(3, len(felder))
+    reihen = -(-len(felder) // spalten)
+    blatt = Image.new("RGB", (spalten * 610, reihen * 510), "white")
+    for i, f in enumerate(felder):
+        blatt.paste(f, (i % spalten * 610, i // spalten * 510))
+    ganz = Image.new("RGB", (blatt.width, 2 * blatt.height), "white")
+    ganz.paste(blatt, (0, 0))
+    ganz.paste(blatt.convert("L").convert("RGB"), (0, blatt.height))
+    PROBEBILDER.mkdir(parents=True, exist_ok=True)
+    ganz.save(PROBEBILDER / "grabungskarte.jpg", quality=90)
+    print(PROBEBILDER / "grabungskarte.jpg")
 
 
 def liefern() -> None:
-    APP_BILDER.mkdir(parents=True, exist_ok=True)
-    refs = {g: Image.open(ROH / f"{g}.png").convert("RGB") for g in GELAENDE}
-    alle = [(g, ROH / f"{g}.png", STIL_BASIS + GELAENDE[g], None) for g in GELAENDE] + [
-        (f"{g}-{l}", ROH / f"{g}-{l}.png", KOMBI_PROMPT.format(stil=STIL_BASIS, gelaende=GELAENDE[g], landmarke=LANDMARKEN[l]), g)
-        for g, l in SCHATZSUCHEN_PAARE
-    ]
+    bilder: dict[str, tuple[str, Image.Image]] = {}
+    for name in GELAENDE:
+        bilder |= {f"karte-{name}-{v}": (name, b) for v, b in _gelaendekacheln(name).items()}
+    bilder |= {f"karte-landmarke-{name}": (name, _landmarke(name)) for name in LANDMARKEN}
     gesamt = 0
-    for name, src, prompt, g_ref in alle:
-        dst = APP_BILDER / f"karte-{name}.webp"
-        im = Image.open(src).convert("RGB")
-        if g_ref:
-            im = _farbabgleich(im, refs[g_ref])
-        im = im.resize((ZIEL_KANTE, ZIEL_KANTE), Image.LANCZOS)
-        im.save(dst, quality=82, method=6)
-        gesamt += dst.stat().st_size
-        herkunft_schreiben(dst, {
-            "art": "t2i", "werkzeug": "werkzeuge/raeume/grabungskarte.py",
-            "schluessel": f"minispiele/karte-{name}", "seed": 7,
-            "breite": ZIEL_KANTE, "hoehe": ZIEL_KANTE, "prompt": prompt,
-            "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors", "stil": "papier-federaquarell",
+    for datei, (name, bild) in bilder.items():
+        ziel = BILDER / "minispiele" / f"{datei}.webp"
+        bild.save(ziel, quality=82, method=6)
+        gesamt += ziel.stat().st_size
+        prompt, _, _, seed = _auftrag(name)
+        herkunft_schreiben(ziel, {
+            "art": "edit", "werkzeug": WERKZEUG, "schluessel": f"minispiele/{datei}", "rohbild": _roh(name).stem,
+            "seed": seed, "breite": KANTE, "hoehe": KANTE, "referenzen": [STILREFERENZ], "prompt": prompt,
+            "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
         })
-    print(f"Geliefert: {len(alle)} Kacheln, gesamt {gesamt / 1024:.0f} KB")
-    subprocess.run([sys.executable, "-I", str(WURZEL / "packages/app/werkzeuge/raumbilder.py")], check=True)
-    # Alle karte-* im Manifest auf vorladen: "bedarf" setzen (wie ausfluege/ und Minispiel-Kulissen)
-    m = json.loads(MANIFEST.read_text(encoding="utf-8"))
-    for k, v in m.items():
-        if k.startswith("minispiele/karte-"):
-            v["vorladen"] = "bedarf"
-    MANIFEST.write_text(json.dumps(m, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-    print("Manifest: alle minispiele/karte-* auf vorladen='bedarf' gesetzt")
+    print(f"{len(bilder)} Bilder, {gesamt / 1024:.0f} KB")
+    subprocess.run([sys.executable, "-I", str(WURZEL / "packages/app/werkzeuge/raumbilder.py"), "--nur=minispiele/karte-"],
+                   check=True)
+    manifest = json.loads(MANIFEST.read_text(encoding="utf-8"))
+    for schluessel, eintrag in manifest.items():
+        if schluessel.startswith("minispiele/karte-"):
+            eintrag["vorladen"] = "bedarf"
+    MANIFEST.write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
 
 if __name__ == "__main__":
-    cmd = sys.argv[1] if len(sys.argv) > 1 else ""
-    if cmd == "erzeugen":
-        erzeugen()
-    elif cmd == "liefern":
+    befehl = sys.argv[1] if len(sys.argv) > 1 else ""
+    if befehl == "erzeugen":
+        erzeugen(sys.argv[2].split(",") if len(sys.argv) > 2 else [])
+    elif befehl == "bogen":
+        bogen()
+    elif befehl == "liefern":
         liefern()
     else:
-        raise SystemExit("Befehl: erzeugen | liefern")
+        raise SystemExit("Befehl: erzeugen | bogen | liefern")

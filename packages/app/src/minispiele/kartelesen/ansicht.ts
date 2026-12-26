@@ -59,20 +59,3 @@ export function feldBeschreibung(f: FeldAnsicht): string {
 export function gelaendeDerKarte(a: Pick<kartelesen.KartenAufgabe, 'gelaende'>): GelaendeId[] {
   return (Object.keys(GELAENDE) as GelaendeId[]).filter((g) => a.gelaende.includes(g));
 }
-
-/**
- * Wie ein Gelände gezeichnet wird: Farbe (Stilvariable) und Muster (Halme, Bäumchen, Schraffur, Punkte, Striche,
- * Tupfen), damit es sich auch ohne Farbe unterscheidet. Ein neues Gelände im Kern meldet hier einen Typfehler.
- */
-export const GELAENDE_ANSICHT: Readonly<Record<GelaendeId, { readonly farbe: string; readonly muster: string; readonly groesse: string }>> = {
-  wiese: { farbe: 'var(--gelaende-wiese)', muster: 'repeating-linear-gradient(80deg, transparent 0 9px, var(--gelaende-muster) 9px 10.5px, transparent 10.5px 22px)', groesse: '22px 11px' },
-  wald: { farbe: 'var(--gelaende-wald)', muster: 'radial-gradient(circle at 50% 45%, var(--gelaende-muster) 0 4px, transparent 4.5px)', groesse: '14px 14px' },
-  fels: {
-    farbe: 'var(--gelaende-fels)',
-    muster: 'repeating-linear-gradient(45deg, transparent 0 7px, var(--gelaende-muster) 7px 8.5px), repeating-linear-gradient(-45deg, transparent 0 7px, var(--gelaende-muster) 7px 8.5px)',
-    groesse: 'auto',
-  },
-  sand: { farbe: 'var(--gelaende-sand)', muster: 'radial-gradient(circle, var(--gelaende-muster) 0 1.2px, transparent 1.6px)', groesse: '7px 7px' },
-  heide: { farbe: 'var(--gelaende-heide)', muster: 'repeating-linear-gradient(135deg, transparent 0 6px, var(--gelaende-muster) 6px 7.5px, transparent 7.5px 12px)', groesse: '12px 12px' },
-  moos: { farbe: 'var(--gelaende-moos)', muster: 'radial-gradient(ellipse 5px 3px at 50% 50%, var(--gelaende-muster) 0 2.5px, transparent 3px)', groesse: '12px 9px' },
-};

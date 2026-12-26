@@ -127,7 +127,7 @@
     // ein Fenster, das sich nicht wegklicken lässt (laufendes Minispiel), sperrt auch die Tasten der App
     if (oben && !wegklickbar(oben)) return;
     if (e.key === 'Escape') {
-      if (oben) oberflaeche.schliesse();
+      if (oben) oberflaeche.schliesseOberstes();
       else if (zurueck && !oberflaeche.editor) oberflaeche.betrete(zurueck);
       e.preventDefault();
       return;

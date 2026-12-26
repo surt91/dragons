@@ -417,6 +417,54 @@ test('Einstieg: Info-Zeichen und Handbuch', async ({ page }) => {
   });
 });
 
+/** Alle Wege, ein Fenster zu schließen; sie tun dasselbe (`oberflaeche.schliesseOberstes`). */
+const SCHLIESSWEGE: readonly { name: string; schliesse: (s: Spieler) => Promise<void> }[] = [
+  { name: 'Schließkreuz', schliesse: (s) => s.klickeKreuz() },
+  { name: 'Esc', schliesse: (s) => s.taste('Escape') },
+  { name: 'Klick daneben', schliesse: (s) => s.klickeDaneben() },
+];
+
+for (const { name: weg, schliesse } of SCHLIESSWEGE) {
+  test(`Erster Start: Gründung und Einstieg schließen mit „${weg}“`, async ({ page }) => {
+    const s = await neuerSpieler(page);
+    // ohne `?seed=`: Das Spiel bietet die Gründung an
+    await s.gehe('/#/hof');
+    pruefe((await s.warteAufFenster((t) => t === 'Gestüt gründen', 5000)) === 'Gestüt gründen', 'Gründung erscheint beim ersten Start');
+    pruefe((await page.locator('[data-gruenden-zurueck]').textContent()) === 'Klassisch beginnen', 'der Knopf sagt, was geschieht');
+    await page.locator('[data-feld="name"]').fill('Nebelhof');
+    // im Eingabefeld gehört Esc dem Feld; aus einem mittleren Schritt schließt es wie das Kreuz
+    await page.locator('[data-gruenden-weiter] button').click();
+    pruefe(await s.warteAuf(`document.querySelector('[data-gruenden]')?.dataset.gruenden === 'start'`, 3000), 'Schritt Startweg');
+
+    await s.klickeDaneben();
+    pruefe((await s.auswerten(`document.querySelector('[data-gruenden]')?.dataset.gruenden`)) === 'start', 'ein Klick daneben schließt die Gründung nicht');
+    if (weg === 'Klick daneben') {
+      await page.locator('[data-gruenden-zurueck]').click();
+      pruefe((await page.locator('[data-feld="name"]').inputValue()) === 'Nebelhof', 'der Name steht noch da');
+      await page.locator('[data-gruenden-zurueck]').click();
+    } else await schliesse(s);
+    pruefe((await s.warteAufFenster((t) => !!t?.startsWith('Willkommen'), 3000))?.startsWith('Willkommen'), 'danach die Begrüßung');
+
+    await schliesse(s);
+    pruefe((await s.warteAufFenster((t) => t === 'Plan der Jahreszeit', 3000)) === 'Plan der Jahreszeit', 'danach der Plan der Jahreszeit');
+    await schliesse(s);
+    pruefe((await s.warteAufFenster((t) => t === null, 3000)) === null, 'kein Fenster mehr offen');
+
+    // Neben einem vorhandenen Gestüt bricht die Gründung nur ab
+    await s.taste('m');
+    await page.getByRole('tab', { name: 'Spielstand' }).click();
+    await page.locator('[data-neues-spiel] button').click();
+    pruefe((await s.warteAufFenster((t) => t === 'Gestüt gründen', 3000)) === 'Gestüt gründen', 'Gründung aus dem Menü');
+    pruefe((await page.locator('[data-gruenden-zurueck]').textContent()) === 'Abbrechen', 'dort heißt der Knopf „Abbrechen“');
+    await page.locator('[data-gruenden-zurueck]').click();
+    pruefe((await s.warteAufFenster((t) => t === 'Menü', 3000)) === 'Menü', 'zurück im Menü, ohne Begrüßung');
+
+    await page.reload();
+    await s.raumBereit();
+    pruefe((await s.fensterTitel()) === null, 'die Begrüßung gilt als gesehen');
+  });
+}
+
 /**
  * Rückfrage vor „Weiter“, gezielt herbeigeführt: Im Spieljahr kam sie nur zufällig vor (je nach Tempo des Rechners
  * erreichte der alte Ablauf „Weiter“ mal vor, mal nach dem Bestätigen eines Plans).
@@ -1496,7 +1544,9 @@ test('Abenteuer: Schatzsuche vom Gerücht bis in die Vitrine, mit „Karte lesen
     pruefe(gelungen === 1, 'die Probe gelingt allein (Einschätzung leicht)');
     pruefe(await s.warteAufText('Plan der Burg'), 'Plan der Burg gefunden');
     // Ausklang am selben Tag (K9): Text des Gelingens, danach endet der Tag
-    pruefe(await s.klickeSelektor('[data-fensterschicht] [data-folgeszene]'), 'weiter zum Ausklang');
+    // Esc tut im Tagesbericht dasselbe wie „Weiter“: Die Folgeszene geht nicht verloren
+    pruefe(await s.warteAuf(`!!document.querySelector('[data-fensterschicht] [data-folgeszene]')`, 5000), 'der Tag geht weiter');
+    await s.taste('Escape');
     pruefe(await s.warteAufText('Im Burghof'), 'Ausklang „Im Burghof“');
     pruefe(await s.warteAufText('kleines Kreuz'), 'Ausklang nach gelungener Probe');
     pruefe(await s.klickeSelektor('[data-fensterschicht] [data-ausflug-wahl] button:has-text("Heimkehren")'), 'Heimkehren');
@@ -1531,7 +1581,9 @@ test('Abenteuer: Schatzsuche vom Gerücht bis in die Vitrine, mit „Karte lesen
     pruefe((await s.zaehle('[data-fensterschicht] [data-nochmal]')) === 1, 'der Bericht sagt, dass es wieder geht');
     await s.foto('a4-karte-lesen-daneben');
     // Auch nach der misslungenen Grabung klingt der Tag aus; erst danach ist ein neuer Ausflug möglich
-    pruefe(await s.klickeSelektor('[data-fensterschicht] [data-folgeszene]'), 'weiter zum Ausklang');
+    // Auch ein Klick neben den Tagesbericht führt weiter
+    pruefe(await s.warteAuf(`!!document.querySelector('[data-fensterschicht] [data-folgeszene]')`, 5000), 'der Tag geht weiter');
+    await s.klickeDaneben();
     pruefe(await s.warteAufText('Am Rand des Grabens'), 'Ausklang „Am Rand des Grabens“');
     pruefe(await s.klickeSelektor('[data-fensterschicht] [data-ausflug-wahl] button:has-text("Den Heimweg antreten")'), 'Den Heimweg antreten');
     await s.schliesseAlles();

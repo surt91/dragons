@@ -7,7 +7,7 @@ import {
   type Ausfuehrung, type Brief, type Halt, type RivaleId, type RivalenErstbegegnung, laufenderAusflug, offenerSelbstStart, preiseAmFesttag,
   pruefeWeiter, ungelesenePost, verpaareDrachen, werteStartAus, werteTurnierRundeAus,
 } from '@drachen/kern';
-import { type Aktion, type FensterAuftrag, type RaumId, wegklickbar } from './fenster.ts';
+import { type Aktion, type FensterAuftrag, type RaumId, fensterSchluessel, wegklickbar } from './fenster.ts';
 import { haltZiel, rueckfragen } from './halte.ts';
 import { navigation } from './navigation.svelte.ts';
 import { spiel } from './spiel.svelte.ts';
@@ -27,6 +27,8 @@ class Oberflaeche {
   editor = $state(false);
   /** Rivalen aus dem laufenden Festtag, deren Vorstellungs-Szene am Ende unter Ergebnis/Preisverleihung erscheint. */
   private wartendeVorstellungen: RivaleId[] = [];
+  /** Schließen-Logik des gezeigten Fensters (`meldeSchliessweg`); sie gilt nur, solange dieses Fenster oben liegt. */
+  private schliessweg: { readonly schluessel: string; readonly schliessen: () => void } | null = null;
 
   get oben(): FensterAuftrag | undefined {
     return this.fenster.at(-1);
@@ -35,7 +37,7 @@ class Oberflaeche {
   oeffne(f: FensterAuftrag): void {
     this.status = null;
     // dasselbe Fenster nicht doppelt stapeln
-    const gleich = (a: FensterAuftrag) => JSON.stringify(a) === JSON.stringify(f);
+    const gleich = (a: FensterAuftrag) => fensterSchluessel(a) === fensterSchluessel(f);
     this.fenster = [...this.fenster.filter((a) => !gleich(a)), f];
     klang.spiele(f.art === 'preisverleihung' ? 'erfolg' : 'blatt', einstellungen.ton);
   }
@@ -46,6 +48,30 @@ class Oberflaeche {
     klang.spiele('blatt', einstellungen.ton);
   }
 
+  /**
+   * Das gezeigte Fenster meldet an, was beim Schließen geschieht (`Fenster.svelte`, `onschliessen`). Liefert die
+   * Abmeldung; sie lässt die Logik eines Fensters stehen, das inzwischen nachgerückt ist.
+   */
+  meldeSchliessweg(schliessen: () => void): () => void {
+    if (!this.oben) throw new Error('Ein Fenster meldet seinen Schließweg an, aber keines ist offen.');
+    const weg = { schluessel: fensterSchluessel(this.oben), schliessen };
+    this.schliessweg = weg;
+    return () => {
+      if (this.schliessweg === weg) this.schliessweg = null;
+    };
+  }
+
+  /**
+   * Der eine Weg, auf dem der Spieler das oberste Fenster schließt: Schließkreuz, Esc und Klick daneben. Es gilt die
+   * Logik, die das Fenster angemeldet hat. Hat das oberste Fenster keine (es wird noch aufgebaut), geht es einfach zu.
+   */
+  schliesseOberstes(): void {
+    if (!this.oben) return;
+    if (this.schliessweg?.schluessel === fensterSchluessel(this.oben)) this.schliessweg.schliessen();
+    else this.schliesse();
+  }
+
+  /** Nimmt das oberste Fenster vom Stapel, ohne dessen Schließen-Logik (die ruft selbst hierher). */
   schliesse(): void {
     if (this.fenster.length > 0) klang.spiele('zu', einstellungen.ton);
     this.fenster = this.fenster.slice(0, -1);

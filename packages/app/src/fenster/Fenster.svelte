@@ -8,11 +8,14 @@
   Kapitälchen, außer sie enthalten „ß“. Scrollt der Inhalt, zeigt der Körper das an: kräftigere Bildlaufleiste und
   „weiter unten ▾“; die Sicht endet über einer ganzen Zeile, im Buch je Seite, mit `schnitt="spalten"` je markierter
   Spalte (`data-schnittspalte`, schnittkante.ts).
+  `onschliessen` meldet das Fenster beim Aufbau an (`oberflaeche.meldeSchliessweg`): Schließkreuz, Esc und Klick daneben
+  gehen alle über `oberflaeche.schliesseOberstes` und tun deshalb dasselbe.
 -->
 <script lang="ts">
-  import type { Snippet } from 'svelte';
+  import { onMount, type Snippet } from 'svelte';
   import { kapKlasse } from '../lib/komponenten/kapitaelchen.ts';
   import { ABDECKEN, SCHNITT_LEER, type Schnittart, type Schnittzustand, schnittBeobachten } from '../lib/komponenten/schnittkante.ts';
+  import { oberflaeche } from '../lib/oberflaeche.svelte.ts';
 
   type Fensterart = 'blatt' | 'pergament' | 'buch';
   /** Wie der Körper je Fensterart schneidet: Das Buch hat zwei Seiten (schnittkante.ts) */
@@ -32,11 +35,14 @@
     briefkopf?: Snippet;
     fuss?: Snippet;
     children: Snippet;
+    /** Was beim Schließen geschieht, gleich auf welchem Weg (×, Esc, Klick daneben). */
     onschliessen: () => void;
   }
 
   let { art = 'blatt', klasse = '', titel, untertitel, breite = 'mittel', schnitt: schnittWahl, portraet, briefkopf, fuss, children, onschliessen }: Props = $props();
   const id = `fenster-${Math.random().toString(36).slice(2, 9)}`;
+
+  onMount(() => oberflaeche.meldeSchliessweg(() => onschliessen()));
 
   // Scrollzustand des Körpers: Läuft der Inhalt unten weiter, endet die Sicht über einer ganzen Zeile (im Buch je
   // Spalte unter einer Abdeckung), darunter steht „weiter unten ▾“ (schnittkante.ts)
@@ -55,7 +61,7 @@
     {#if briefkopf}<div class="briefkopf">{@render briefkopf()}</div>{/if}
     <h2 id="{id}-titel" class={kapKlasse(titel)} tabindex="-1" data-fenstertitel>{titel}</h2>
     {#if untertitel}<p class="untertitel">{untertitel}</p>{/if}
-    <button type="button" class="schliessen" aria-label="Schließen (Esc)" title="Schließen (Esc)" onclick={onschliessen}><span aria-hidden="true">×</span></button>
+    <button type="button" class="schliessen" aria-label="Schließen (Esc)" title="Schließen (Esc)" onclick={() => oberflaeche.schliesseOberstes()}><span aria-hidden="true">×</span></button>
   </header>
   <div class="fenster-koerper" class:mit-portraet={portraet !== undefined} class:mehr-oben={zustand.mehrOben} class:mehr-unten={zustand.mehrUnten} style:margin-bottom={zustand.rest ? `${zustand.rest}px` : undefined} data-schnitt={schnitt} bind:this={koerper}>
     {#if portraet}<aside class="portraet-spalte">{@render portraet()}</aside>{/if}

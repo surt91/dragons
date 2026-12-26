@@ -2170,18 +2170,29 @@
     "breite": 380,
     "hoehe": 452,
     "fuss": [
-      0.3845,
+      0.3816,
       0.9978
     ],
     "stand": [
-      0.1895,
-      0.8
+      0.1158,
+      0.8947
     ],
     "schwerpunkt": [
       0.4912,
-      0.5962
+      0.5967
     ],
-    "quelle": "nano-banana-3: input/hof-bruthaus-1.png"
+    "quelle": "nano-banana-3: input/hof-bruthaus-1.png",
+    "schatten": "hof/bruthaus-1-schatten",
+    "schattenVersatz": [
+      10,
+      267
+    ]
+  },
+  "hof/bruthaus-1-schatten": {
+    "datei": "hof/bruthaus-1-schatten.webp",
+    "art": "schatten",
+    "breite": 445,
+    "hoehe": 211
   },
   "hof/bruthaus-1-winter": {
     "datei": "hof/bruthaus-1-winter.webp",
@@ -2189,18 +2200,29 @@
     "breite": 380,
     "hoehe": 443,
     "fuss": [
-      0.4796,
+      0.4793,
       0.9977
     ],
     "stand": [
-      0.1658,
-      0.7974
+      0.0974,
+      0.8974
     ],
     "schwerpunkt": [
-      0.4933,
-      0.6016
+      0.4935,
+      0.6019
     ],
-    "quelle": "nano-banana-3: input/hof-bruthaus-1-winter.png"
+    "quelle": "nano-banana-3: input/hof-bruthaus-1-winter.png",
+    "schatten": "hof/bruthaus-1-winter-schatten",
+    "schattenVersatz": [
+      12,
+      279
+    ]
+  },
+  "hof/bruthaus-1-winter-schatten": {
+    "datei": "hof/bruthaus-1-winter-schatten.webp",
+    "art": "schatten",
+    "breite": 440,
+    "hoehe": 190
   },
   "hof/bruthaus-2": {
     "datei": "hof/bruthaus-2.webp",
@@ -2208,18 +2230,29 @@
     "breite": 450,
     "hoehe": 637,
     "fuss": [
-      0.5645,
-      0.9984
+      0.5667,
+      0.9969
     ],
     "stand": [
-      0.2733,
-      0.7133
+      0.1622,
+      0.8378
     ],
     "schwerpunkt": [
-      0.4935,
-      0.5647
+      0.4937,
+      0.5652
     ],
-    "quelle": "nano-banana-3: input/hof-bruthaus-2.png"
+    "quelle": "nano-banana-3: input/hof-bruthaus-2.png",
+    "schatten": "hof/bruthaus-2-schatten",
+    "schattenVersatz": [
+      -13,
+      246
+    ]
+  },
+  "hof/bruthaus-2-schatten": {
+    "datei": "hof/bruthaus-2-schatten.webp",
+    "art": "schatten",
+    "breite": 578,
+    "hoehe": 417
   },
   "hof/bruthaus-2-winter": {
     "datei": "hof/bruthaus-2-winter.webp",
@@ -2227,18 +2260,29 @@
     "breite": 450,
     "hoehe": 621,
     "fuss": [
-      0.5714,
-      0.9984
+      0.5733,
+      0.9968
     ],
     "stand": [
-      0.28,
-      0.72
+      0.1778,
+      0.8689
     ],
     "schwerpunkt": [
-      0.4944,
-      0.5627
+      0.4945,
+      0.563
     ],
-    "quelle": "nano-banana-3: input/hof-bruthaus-2-winter.png"
+    "quelle": "nano-banana-3: input/hof-bruthaus-2-winter.png",
+    "schatten": "hof/bruthaus-2-winter-schatten",
+    "schattenVersatz": [
+      -11,
+      272
+    ]
+  },
+  "hof/bruthaus-2-winter-schatten": {
+    "datei": "hof/bruthaus-2-winter-schatten.webp",
+    "art": "schatten",
+    "breite": 570,
+    "hoehe": 372
   },
   "hof/bruthaus-3": {
     "datei": "hof/bruthaus-3.webp",
@@ -2246,18 +2290,29 @@
     "breite": 550,
     "hoehe": 659,
     "fuss": [
-      0.544,
-      0.9985
+      0.5491,
+      0.997
     ],
     "stand": [
-      0.2473,
-      0.7727
+      0.1382,
+      0.9255
     ],
     "schwerpunkt": [
-      0.4864,
-      0.5851
+      0.4865,
+      0.5854
     ],
-    "quelle": "nano-banana-3: input/hof-bruthaus-3.png"
+    "quelle": "nano-banana-3: input/hof-bruthaus-3.png",
+    "schatten": "hof/bruthaus-3-schatten",
+    "schattenVersatz": [
+      -19,
+      193
+    ]
+  },
+  "hof/bruthaus-3-schatten": {
+    "datei": "hof/bruthaus-3-schatten.webp",
+    "art": "schatten",
+    "breite": 707,
+    "hoehe": 494
   },
   "hof/bruthaus-3-winter": {
     "datei": "hof/bruthaus-3-winter.webp",
@@ -2265,18 +2320,29 @@
     "breite": 550,
     "hoehe": 648,
     "fuss": [
-      0.5356,
-      0.9985
+      0.5391,
+      0.9969
     ],
     "stand": [
-      0.2418,
-      0.7691
+      0.1618,
+      0.9164
     ],
     "schwerpunkt": [
-      0.4851,
-      0.5792
+      0.4852,
+      0.5795
     ],
-    "quelle": "nano-banana-3: input/hof-bruthaus-3-winter.png"
+    "quelle": "nano-banana-3: input/hof-bruthaus-3-winter.png",
+    "schatten": "hof/bruthaus-3-winter-schatten",
+    "schattenVersatz": [
+      -12,
+      326
+    ]
+  },
+  "hof/bruthaus-3-winter-schatten": {
+    "datei": "hof/bruthaus-3-winter-schatten.webp",
+    "art": "schatten",
+    "breite": 696,
+    "hoehe": 349
   },
   "hof/hof-fruehling": {
     "datei": "hof/hof-fruehling.webp",
@@ -2316,18 +2382,29 @@
     "breite": 450,
     "hoehe": 594,
     "fuss": [
-      0.6249,
-      0.9983
+      0.6233,
+      0.9966
     ],
     "stand": [
-      0.2356,
-      0.7044
+      0.1422,
+      0.7889
     ],
     "schwerpunkt": [
-      0.4866,
-      0.5468
+      0.4864,
+      0.5472
     ],
-    "quelle": "nano-banana-3: input/hof-kontor-1.png"
+    "quelle": "nano-banana-3: input/hof-kontor-1.png",
+    "schatten": "hof/kontor-1-schatten",
+    "schattenVersatz": [
+      -4,
+      283
+    ]
+  },
+  "hof/kontor-1-schatten": {
+    "datei": "hof/kontor-1-schatten.webp",
+    "art": "schatten",
+    "breite": 547,
+    "hoehe": 334
   },
   "hof/kontor-1-winter": {
     "datei": "hof/kontor-1-winter.webp",
@@ -2335,18 +2412,29 @@
     "breite": 450,
     "hoehe": 581,
     "fuss": [
-      0.6263,
-      0.9983
+      0.6256,
+      0.9966
     ],
     "stand": [
-      0.2889,
-      0.7178
+      0.1578,
+      0.8111
     ],
     "schwerpunkt": [
-      0.4904,
-      0.5427
+      0.4901,
+      0.5431
     ],
-    "quelle": "nano-banana-3: input/hof-kontor-1-winter.png"
+    "quelle": "nano-banana-3: input/hof-kontor-1-winter.png",
+    "schatten": "hof/kontor-1-winter-schatten",
+    "schattenVersatz": [
+      -7,
+      254
+    ]
+  },
+  "hof/kontor-1-winter-schatten": {
+    "datei": "hof/kontor-1-winter-schatten.webp",
+    "art": "schatten",
+    "breite": 548,
+    "hoehe": 350
   },
   "hof/kontor-2": {
     "datei": "hof/kontor-2.webp",
@@ -2354,18 +2442,29 @@
     "breite": 500,
     "hoehe": 522,
     "fuss": [
-      0.6715,
+      0.671,
       0.9981
     ],
     "stand": [
-      0.32,
-      0.756
+      0.258,
+      0.836
     ],
     "schwerpunkt": [
       0.5289,
-      0.5581
+      0.5585
     ],
-    "quelle": "nano-banana-3: input/hof-kontor-2.png"
+    "quelle": "nano-banana-3: input/hof-kontor-2.png",
+    "schatten": "hof/kontor-2-schatten",
+    "schattenVersatz": [
+      116,
+      321
+    ]
+  },
+  "hof/kontor-2-schatten": {
+    "datei": "hof/kontor-2-schatten.webp",
+    "art": "schatten",
+    "breite": 496,
+    "hoehe": 226
   },
   "hof/kontor-2-winter": {
     "datei": "hof/kontor-2-winter.webp",
@@ -2373,18 +2472,29 @@
     "breite": 500,
     "hoehe": 516,
     "fuss": [
-      0.6772,
-      0.9981
+      0.678,
+      0.9961
     ],
     "stand": [
-      0.364,
-      0.744
+      0.274,
+      0.836
     ],
     "schwerpunkt": [
-      0.5319,
-      0.553
+      0.5318,
+      0.5534
     ],
-    "quelle": "nano-banana-3: input/hof-kontor-2-winter.png"
+    "quelle": "nano-banana-3: input/hof-kontor-2-winter.png",
+    "schatten": "hof/kontor-2-winter-schatten",
+    "schattenVersatz": [
+      0,
+      236
+    ]
+  },
+  "hof/kontor-2-winter-schatten": {
+    "datei": "hof/kontor-2-winter-schatten.webp",
+    "art": "schatten",
+    "breite": 609,
+    "hoehe": 305
   },
   "hof/kontor-3": {
     "datei": "hof/kontor-3.webp",
@@ -2392,18 +2502,29 @@
     "breite": 570,
     "hoehe": 593,
     "fuss": [
-      0.6701,
+      0.6702,
       0.9966
     ],
     "stand": [
-      0.3193,
-      0.7544
+      0.2737,
+      0.8404
     ],
     "schwerpunkt": [
-      0.5117,
-      0.5533
+      0.5118,
+      0.5538
     ],
-    "quelle": "nano-banana-3: input/hof-kontor-3.png"
+    "quelle": "nano-banana-3: input/hof-kontor-3.png",
+    "schatten": "hof/kontor-3-schatten",
+    "schattenVersatz": [
+      2,
+      261
+    ]
+  },
+  "hof/kontor-3-schatten": {
+    "datei": "hof/kontor-3-schatten.webp",
+    "art": "schatten",
+    "breite": 694,
+    "hoehe": 360
   },
   "hof/kontor-3-winter": {
     "datei": "hof/kontor-3-winter.webp",
@@ -2411,18 +2532,29 @@
     "breite": 570,
     "hoehe": 610,
     "fuss": [
-      0.6627,
-      0.9984
+      0.6623,
+      0.9967
     ],
     "stand": [
-      0.3404,
-      0.7439
+      0.2667,
+      0.8333
     ],
     "schwerpunkt": [
-      0.4993,
-      0.5506
+      0.4992,
+      0.551
     ],
-    "quelle": "nano-banana-3: input/hof-kontor-3-winter.png"
+    "quelle": "nano-banana-3: input/hof-kontor-3-winter.png",
+    "schatten": "hof/kontor-3-winter-schatten",
+    "schattenVersatz": [
+      -8,
+      312
+    ]
+  },
+  "hof/kontor-3-winter-schatten": {
+    "datei": "hof/kontor-3-winter-schatten.webp",
+    "art": "schatten",
+    "breite": 701,
+    "hoehe": 325
   },
   "hof/labor-1": {
     "datei": "hof/labor-1.webp",
@@ -2430,18 +2562,29 @@
     "breite": 430,
     "hoehe": 592,
     "fuss": [
-      0.5815,
+      0.5814,
       0.9983
     ],
     "stand": [
-      0.2326,
-      0.6721
+      0.0907,
+      0.7814
     ],
     "schwerpunkt": [
-      0.5049,
-      0.5785
+      0.5056,
+      0.5804
     ],
-    "quelle": "nano-banana-3: input/hof-labor-1.png"
+    "quelle": "nano-banana-3: input/hof-labor-1.png",
+    "schatten": "hof/labor-1-schatten",
+    "schattenVersatz": [
+      13,
+      288
+    ]
+  },
+  "hof/labor-1-schatten": {
+    "datei": "hof/labor-1-schatten.webp",
+    "art": "schatten",
+    "breite": 511,
+    "hoehe": 327
   },
   "hof/labor-1-winter": {
     "datei": "hof/labor-1-winter.webp",
@@ -2449,18 +2592,29 @@
     "breite": 430,
     "hoehe": 577,
     "fuss": [
-      0.5811,
-      0.9983
+      0.5826,
+      0.9965
     ],
     "stand": [
-      0.4907,
-      0.6767
+      0.1512,
+      0.7837
     ],
     "schwerpunkt": [
-      0.5098,
-      0.5632
+      0.5104,
+      0.5647
     ],
-    "quelle": "nano-banana-3: input/hof-labor-1-winter.png"
+    "quelle": "nano-banana-3: input/hof-labor-1-winter.png",
+    "schatten": "hof/labor-1-winter-schatten",
+    "schattenVersatz": [
+      17,
+      273
+    ]
+  },
+  "hof/labor-1-winter-schatten": {
+    "datei": "hof/labor-1-winter-schatten.webp",
+    "art": "schatten",
+    "breite": 504,
+    "hoehe": 326
   },
   "hof/labor-2": {
     "datei": "hof/labor-2.webp",
@@ -2468,18 +2622,29 @@
     "breite": 530,
     "hoehe": 694,
     "fuss": [
-      0.5959,
+      0.5962,
       0.9986
     ],
     "stand": [
-      0.4849,
-      0.6868
+      0.2019,
+      0.7906
     ],
     "schwerpunkt": [
-      0.4827,
-      0.5073
+      0.4828,
+      0.5079
     ],
-    "quelle": "nano-banana-3: input/hof-labor-2.png"
+    "quelle": "nano-banana-3: input/hof-labor-2.png",
+    "schatten": "hof/labor-2-schatten",
+    "schattenVersatz": [
+      -5,
+      334
+    ]
+  },
+  "hof/labor-2-schatten": {
+    "datei": "hof/labor-2-schatten.webp",
+    "art": "schatten",
+    "breite": 646,
+    "hoehe": 387
   },
   "hof/labor-2-winter": {
     "datei": "hof/labor-2-winter.webp",
@@ -2487,18 +2652,29 @@
     "breite": 530,
     "hoehe": 697,
     "fuss": [
-      0.5994,
-      0.9986
+      0.5991,
+      0.9971
     ],
     "stand": [
-      0.2415,
-      0.6906
+      0.1623,
+      0.7962
     ],
     "schwerpunkt": [
-      0.4814,
-      0.5115
+      0.4816,
+      0.5124
     ],
-    "quelle": "nano-banana-3: input/hof-labor-2-winter.png"
+    "quelle": "nano-banana-3: input/hof-labor-2-winter.png",
+    "schatten": "hof/labor-2-winter-schatten",
+    "schattenVersatz": [
+      1,
+      312
+    ]
+  },
+  "hof/labor-2-winter-schatten": {
+    "datei": "hof/labor-2-winter-schatten.webp",
+    "art": "schatten",
+    "breite": 641,
+    "hoehe": 411
   },
   "hof/labor-3": {
     "datei": "hof/labor-3.webp",
@@ -2506,18 +2682,29 @@
     "breite": 600,
     "hoehe": 669,
     "fuss": [
-      0.5864,
+      0.5858,
       0.997
     ],
     "stand": [
-      0.3983,
-      0.6667
+      0.29,
+      0.8433
     ],
     "schwerpunkt": [
-      0.499,
-      0.5207
+      0.4991,
+      0.5215
     ],
-    "quelle": "nano-banana-3: input/hof-labor-3.png"
+    "quelle": "nano-banana-3: input/hof-labor-3.png",
+    "schatten": "hof/labor-3-schatten",
+    "schattenVersatz": [
+      -15,
+      281
+    ]
+  },
+  "hof/labor-3-schatten": {
+    "datei": "hof/labor-3-schatten.webp",
+    "art": "schatten",
+    "breite": 750,
+    "hoehe": 417
   },
   "hof/labor-3-winter": {
     "datei": "hof/labor-3-winter.webp",
@@ -2525,18 +2712,29 @@
     "breite": 600,
     "hoehe": 663,
     "fuss": [
-      0.5803,
+      0.5792,
       0.997
     ],
     "stand": [
-      0.39,
-      0.655
+      0.29,
+      0.84
     ],
     "schwerpunkt": [
-      0.4954,
-      0.5186
+      0.4955,
+      0.5194
     ],
-    "quelle": "nano-banana-3: input/hof-labor-3-winter.png"
+    "quelle": "nano-banana-3: input/hof-labor-3-winter.png",
+    "schatten": "hof/labor-3-winter-schatten",
+    "schattenVersatz": [
+      -14,
+      279
+    ]
+  },
+  "hof/labor-3-winter-schatten": {
+    "datei": "hof/labor-3-winter-schatten.webp",
+    "art": "schatten",
+    "breite": 750,
+    "hoehe": 412
   },
   "hof/sonnenwiese-unterstand": {
     "datei": "hof/sonnenwiese-unterstand.webp",
@@ -2554,7 +2752,19 @@
     "schwerpunkt": [
       0.5296,
       0.5274
+    ],
+    "quelle": "",
+    "schatten": "hof/sonnenwiese-unterstand-schatten",
+    "schattenVersatz": [
+      -6,
+      136
     ]
+  },
+  "hof/sonnenwiese-unterstand-schatten": {
+    "datei": "hof/sonnenwiese-unterstand-schatten.webp",
+    "art": "schatten",
+    "breite": 453,
+    "hoehe": 211
   },
   "hof/sonnenwiese-unterstand-winter": {
     "datei": "hof/sonnenwiese-unterstand-winter.webp",
@@ -2572,7 +2782,19 @@
     "schwerpunkt": [
       0.5296,
       0.5274
+    ],
+    "quelle": "",
+    "schatten": "hof/sonnenwiese-unterstand-winter-schatten",
+    "schattenVersatz": [
+      -4,
+      138
     ]
+  },
+  "hof/sonnenwiese-unterstand-winter-schatten": {
+    "datei": "hof/sonnenwiese-unterstand-winter-schatten.webp",
+    "art": "schatten",
+    "breite": 450,
+    "hoehe": 207
   },
   "hof/stall-1": {
     "datei": "hof/stall-1.webp",
@@ -2580,18 +2802,29 @@
     "breite": 574,
     "hoehe": 499,
     "fuss": [
-      0.5389,
-      0.998
+      0.5375,
+      0.996
     ],
     "stand": [
-      0.4582,
-      0.6638
+      0.2753,
+      0.7334
     ],
     "schwerpunkt": [
-      0.521,
-      0.5331
+      0.5212,
+      0.533
     ],
-    "quelle": "nano-banana-3: input/hof-stall-1.png"
+    "quelle": "nano-banana-3: input/hof-stall-1.png",
+    "schatten": "hof/stall-1-schatten",
+    "schattenVersatz": [
+      9,
+      224
+    ]
+  },
+  "hof/stall-1-schatten": {
+    "datei": "hof/stall-1-schatten.webp",
+    "art": "schatten",
+    "breite": 696,
+    "hoehe": 303
   },
   "hof/stall-1-winter": {
     "datei": "hof/stall-1-winter.webp",
@@ -2599,18 +2832,29 @@
     "breite": 574,
     "hoehe": 495,
     "fuss": [
-      0.5398,
-      0.998
+      0.5375,
+      0.996
     ],
     "stand": [
-      0.4652,
-      0.669
+      0.0836,
+      0.7352
     ],
     "schwerpunkt": [
-      0.5204,
-      0.5271
+      0.5205,
+      0.527
     ],
-    "quelle": "nano-banana-3: input/hof-stall-1-winter.png"
+    "quelle": "nano-banana-3: input/hof-stall-1-winter.png",
+    "schatten": "hof/stall-1-winter-schatten",
+    "schattenVersatz": [
+      11,
+      214
+    ]
+  },
+  "hof/stall-1-winter-schatten": {
+    "datei": "hof/stall-1-winter-schatten.webp",
+    "art": "schatten",
+    "breite": 695,
+    "hoehe": 308
   },
   "hof/stall-2": {
     "datei": "hof/stall-2.webp",
@@ -2618,18 +2862,29 @@
     "breite": 614,
     "hoehe": 553,
     "fuss": [
-      0.6046,
-      0.9982
+      0.5945,
+      0.9964
     ],
     "stand": [
-      0.4332,
-      0.6889
+      0.2671,
+      0.7541
     ],
     "schwerpunkt": [
-      0.5265,
-      0.5402
+      0.5266,
+      0.5403
     ],
-    "quelle": "nano-banana-3: input/hof-stall-2.png"
+    "quelle": "nano-banana-3: input/hof-stall-2.png",
+    "schatten": "hof/stall-2-schatten",
+    "schattenVersatz": [
+      3,
+      248
+    ]
+  },
+  "hof/stall-2-schatten": {
+    "datei": "hof/stall-2-schatten.webp",
+    "art": "schatten",
+    "breite": 746,
+    "hoehe": 335
   },
   "hof/stall-2-winter": {
     "datei": "hof/stall-2-winter.webp",
@@ -2637,18 +2892,29 @@
     "breite": 614,
     "hoehe": 530,
     "fuss": [
-      0.6228,
-      0.9981
+      0.623,
+      0.9962
     ],
     "stand": [
-      0.456,
-      0.6971
+      0.3078,
+      0.759
     ],
     "schwerpunkt": [
-      0.5318,
+      0.5317,
       0.5318
     ],
-    "quelle": "nano-banana-3: input/hof-stall-2-winter.png"
+    "quelle": "nano-banana-3: input/hof-stall-2-winter.png",
+    "schatten": "hof/stall-2-winter-schatten",
+    "schattenVersatz": [
+      8,
+      232
+    ]
+  },
+  "hof/stall-2-winter-schatten": {
+    "datei": "hof/stall-2-winter-schatten.webp",
+    "art": "schatten",
+    "breite": 742,
+    "hoehe": 327
   },
   "hof/stall-3": {
     "datei": "hof/stall-3.webp",
@@ -2656,18 +2922,29 @@
     "breite": 626,
     "hoehe": 625,
     "fuss": [
-      0.4683,
+      0.4673,
       0.9968
     ],
     "stand": [
-      0.4569,
-      0.5144
+      0.3403,
+      0.6773
     ],
     "schwerpunkt": [
-      0.5141,
-      0.5492
+      0.5142,
+      0.5496
     ],
-    "quelle": "nano-banana-3: input/hof-stall-3.png"
+    "quelle": "nano-banana-3: input/hof-stall-3.png",
+    "schatten": "hof/stall-3-schatten",
+    "schattenVersatz": [
+      275,
+      363
+    ]
+  },
+  "hof/stall-3-schatten": {
+    "datei": "hof/stall-3-schatten.webp",
+    "art": "schatten",
+    "breite": 503,
+    "hoehe": 292
   },
   "hof/stall-3-winter": {
     "datei": "hof/stall-3-winter.webp",
@@ -2675,18 +2952,29 @@
     "breite": 626,
     "hoehe": 633,
     "fuss": [
-      0.4676,
+      0.4681,
       0.9968
     ],
     "stand": [
-      0.4601,
-      0.5144
+      0.3626,
+      0.6709
     ],
     "schwerpunkt": [
       0.5134,
-      0.5474
+      0.5478
     ],
-    "quelle": "nano-banana-3: input/hof-stall-3-winter.png"
+    "quelle": "nano-banana-3: input/hof-stall-3-winter.png",
+    "schatten": "hof/stall-3-winter-schatten",
+    "schattenVersatz": [
+      278,
+      372
+    ]
+  },
+  "hof/stall-3-winter-schatten": {
+    "datei": "hof/stall-3-winter-schatten.webp",
+    "art": "schatten",
+    "breite": 500,
+    "hoehe": 291
   },
   "hof/trainingsplatz": {
     "datei": "hof/trainingsplatz.webp",

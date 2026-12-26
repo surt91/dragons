@@ -55,6 +55,7 @@ Gestufte Ketten (Stufe 1 → 2 → 3, Sommer → Winter) entstehen in mehreren L
 | `vorlagen/` | versionierte Vorlagen, die ein späterer Lauf genau so wieder braucht: die Wandkacheln des Trophäenzimmers (`<raum>-wand-<stufe>.webp` mit Herkunft) |
 | `stadt_haendler.py` | Teilneubau der Stadt: Abschnitt Drachenhändler in Drachenmaß in die umgezeichnete Stadt einblenden |
 | `massstab.py` | Maßstab eines Raumbilds prüfen: Messbogen mit Bezugsmenschen und Horizont (Maßstabs-Durchsicht) |
+| `gebaeudeschatten.py` | **Schatten der Gebäude auf der Übersicht** als eigene Ebene aus dem Grundriss: dunkler Sockel, kurzer Schlagschatten nach rechts, im Schnee bläulich; nach jedem neuen Gebäudebild neu laufen lassen, `--probe=` zeigt alle auf der Wiese |
 | `bodenkontakt.py` | Bodenkontakt der Gebäude auf der Übersicht: Gras bzw. Schnee am Sockel, Kontaktschatten, Erde vor der Tür; je Gebäude, Stufe und Jahreszeit (Abschnitt „Bodenkontakt der Gebäude“) |
 | `umrisse.py` | Umrisse (Alpha > 24, Raster 2 px) aller Sprites unter `hof/` und weiterer Bildteile (`WEITERE`, z. B. Abenteuerbuch) nach `packages/app/test/umrisse.json`, mit SHA-256 und Randanteil je Bild: Grundlage der Tests, dass sich Bildteile der Übersicht in keiner Stufe und Jahreszeit unzulässig überdecken (`test/hof-ueberdeckung.test.ts`) und dass ein Bildteil nicht vom Ausschnitt abgeschnitten ist (`test/kontor-bildteile.test.ts`). **Nach jedem Liefern eines dieser Bilder neu laufen lassen**, sonst schlägt der Test an der Prüfsumme fehl |
 | `raeume.py` | **Raumbeschreibungen als Daten** (Anker je Hintergrundvariante, Masken, Hotspots, Licht, Weltmaßstab) → `export/<raum>.json` |
@@ -299,6 +300,8 @@ python3 -I werkzeuge/raeume/schaustuecke.py liefern                     # alle g
 **Eine Fassung der Trophäen** (ADR 0030). Die kleinen In-situ-Bilder des Kontor-Schranks (`kontor/trophaee-<id>`) sind entfallen: Die Trophäen stehen nur im Trophäenzimmer; Truhe und Fenster zeigen das Einzelbild verkleinert (`trophaeenBild(t)` in `packages/app/src/raeume/trophaeen.ts`, Test: jede Trophäe außer der flachen Urkunde hat ihr Bild).
 
 ### Bodenkontakt der Gebäude (Übersicht, 2026-11-14)
+
+**Abgelöst:** Seit die Gebäude mit Nano Banana freigestellt sind, liefert `gebaeudeschatten.py` ihren Schatten als eigene Ebene (2026-12-26). Das Folgende beschreibt das frühere Verfahren.
 
 Freigestellte Gebäude lagen „oben auf der Wiese drauf“: harte Unterkante, mitgebrachter Bodenfleck. `bodenkontakt.py` zeichnet den Übergang je Gebäude, Ausbaustufe und Jahreszeit neu (48 Bilder, Schlüssel `hof/<gebäude>-<stufe>` für den Sommer, `-fruehling`, `-herbst`, `-winter`):
 

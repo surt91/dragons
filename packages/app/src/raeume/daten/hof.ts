@@ -29,7 +29,8 @@ export const HOF: Variante = {
   weltmassstab: 0.15,
   licht: { art: 'tag', x: 0.1, y: 0 },
   anker: {
-    // Freigestellte Gebäude je Stufe (Sommer/Neutral + `-winter` teilen denselben Bauplatz; Kontaktschatten zeichnet die Bühne).
+    // Freigestellte Gebäude je Stufe (Sommer/Neutral + `-winter` teilen denselben Bauplatz; Schatten-Ebene:
+    // werkzeuge/raeume/gebaeudeschatten.py, dort steht `b` noch einmal).
     // 2026-11-14 gegenüber dem oberen Rand und dem Raumtitel versetzt: Labor, Kontor, Stall 40 px tiefer, Bruthaus
     // 45 px tiefer und 70 px nach rechts (frei vom Raumtitel).
     'stall-1': { x: 1047, y: 622, b: 287 },

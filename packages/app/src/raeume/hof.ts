@@ -55,7 +55,7 @@ function aufbauenHof(k: RaumKontext, v: Variante): Szene {
       bild: mitZeit ? zeitBild : bild,
       ...(winter && !mitZeit ? { winterFilter: true } : {}),
       ...(ersatz ? { platzhalter: true } : {}),
-      schatten: { breite: 1, hoehe: 0.38, dx: 0.1, dy: -0.11, deckung: winter ? 0.36 : 0.54 },
+      // Schatten-Ebene aus dem Grundriss (Manifest; werkzeuge/raeume/gebaeudeschatten.py)
       hotspot: { text: `${info.stufenName}${belegung} – betreten`, aktion: zumRaum(g.raum), zeiger: 'gehen' },
     });
   }
@@ -82,7 +82,6 @@ function aufbauenHof(k: RaumKontext, v: Variante): Szene {
       art: 'bild', id: 'sonnenwiese-unterstand', anker: 'sonnenwiese-unterstand',
       bild: winter && gibtBild('hof/sonnenwiese-unterstand-winter') ? 'hof/sonnenwiese-unterstand-winter' : 'hof/sonnenwiese-unterstand',
       x: a.x, y: a.y, ...(a.b !== undefined ? { b: a.b } : {}),
-      schatten: { breite: 0.9, hoehe: 0.3, dx: 0.08, dy: -0.1, deckung: 0.32 },
       hotspot: {
         text: `${wiese.stufenName}: ${anzahl(alte.length, 'Ruheständler', 'Ruheständler')}, ${wiese.kapazitaet} Plätze`,
         aktion: fenster({ art: 'sonnenwiese' }), zeiger: 'ansehen',

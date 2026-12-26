@@ -7,7 +7,8 @@
  * breiter Gang), Menschen an der Boxfront sind ≈ 245 px hoch (`MENSCH_IN_DRACHENRAEUMEN`). Etwa vier Boxen je
  * Bildschirmbreite; der Holzstall passt auf eine Bühne (1598 px), Fachwerk- (2498 px) und Steinstall (3802 px) sind
  * Panoramen. Gemalt in werkzeuge/raeume aus Blockout-Skizzen (layout.STALL_FRONT, skizze-stall-front-<stufe>) im Stil
- * der bisherigen Stufen; die Türen sind am Bild gemessen (`anker.py tueren`, layout.STALL_FRONT_GEMESSEN).
+ * der bisherigen Stufen; das dunkle Innere der Boxen (Bretter, Balken, Stroh; je Stufe eines für alle Boxen) ist
+ * eingemalt (boxinneres.py). Die Türen sind am Bild gemessen (`anker.py tueren`, layout.STALL_FRONT_GEMESSEN).
  *
  * Anker je Box i:
  * - `tuer-i` – **Türkanten-Anker**: Mitte der Türöffnung auf der Oberkante der Halbtür (`b` = lichte Türbreite). Hier

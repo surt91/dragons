@@ -1,70 +1,107 @@
 {
-  "art": "umgezeichnet",
+  "art": "boxinneres",
   "schluessel": "stall/stall-3",
-  "fassung": "dunkel",
-  "seed": 9,
-  "vorlage": "packages/app/src/raeume/bilder/stall/stall-3.webp",
-  "vorlage_blob": "cc0f3b8c6f61b89dfe5e84cb29fccc491e164874",
-  "vorlage_aufgehellt": false,
-  "vorlage_groesse": [
-    3802,
-    900
-  ],
-  "arbeitsgroesse": [
-    3920,
-    928
-  ],
-  "stil": "papier-federaquarell",
-  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
-  "werkzeug": "werkzeuge/raeume/umzeichnen.py",
-  "prompt": "Redraw this picture in a completely different technique. A 19th-century paper toy theatre seen exactly from the front, in sharp focus and soft even light, filling the whole image from edge to edge: the whole world is built from flat sheets of paper, and every sheet is drawn as a hand-coloured pen drawing like a naturalist's study: firm, lively line work in warm brown ink with fine parallel hatching in the shadows, washed over with transparent watercolour in natural colours so that the ink lines show through everywhere, on cream paper that is left open for the lights; rooms and scenery are tinted in pale, restrained washes, no opaque paint and no smooth digital shading. The stage consists of one flat backdrop sheet at the back and a few flat cut-out pieces standing upright in front of it. The pieces are cut cleanly along their drawn outlines, without any white border, white outline or sticker edge around them; a soft, narrow drop shadow on the sheet behind them is the only thing that separates the layers. Nothing is modelled in three dimensions. No modern rendering, no white background around the stage. The tall door openings above the half doors stay dark and empty: filled edge to edge with dense dark brown ink cross-hatching, evenly dark without any glow, nothing visible inside them. Keep exactly the same scene, composition, viewpoint, objects and proportions as in the picture; only the technique changes.",
-  "dauer": 14.3,
-  "urteil": "ansehen",
-  "stem": "dunkel-s9",
-  "messung": {
-    "stil": {
-      "helligkeit": 177.1,
-      "saettigung": 86.3,
-      "dunkel_anteil": 0.226,
-      "dunkel_ausserhalb": 0.025
-    },
-    "kanten_roh": {
-      "wiederkehr_3px": 0.697,
-      "zufall_3px": 0.177
-    },
-    "farbdrift": {
-      "median": 10.0,
-      "p90": 22.3
-    },
-    "ausgleich": {
-      "massstab_x": 0.9925,
-      "massstab_y": 1.0082,
-      "matrix": [
-        [
-          0.99246,
-          -0.0006,
-          15.39897
-        ],
-        [
-          3e-05,
-          1.00816,
-          -3.3013
-        ]
-      ]
-    },
-    "gerichtet": {
-      "kanten": {
-        "wiederkehr_3px": 0.91,
-        "zufall_3px": 0.162
-      },
-      "rest": {
-        "wiedergefunden": 1.0,
-        "versatz_median_px": 2.0,
-        "versatz_p90_px": 4.0,
-        "anteil_bis_3px": 0.851
-      }
-    }
+  "stufe": 3,
+  "vorlage": {
+    "1x": "3d4724abad947c7ce9d86ab83988d22404dc70b8",
+    "zweiX": "0eae41b7506bdd4c48b80ec4ea7a6b9755a2f7c1"
   },
-  "geliefert": "2026-11-13 21:02",
-  "nachgebessert": "werkzeuge/raeume/nachbessern.py"
+  "lauf": {
+    "seed": 3,
+    "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+    "prompt": "Edit this illustration of a stable box front. Replace only the flat black area inside the tall door opening above the half door: there we now look into the dim, empty inside of the box. The back wall is clad with smooth dark oak boards; one thick upright oak beam and one horizontal oak beam stand in front of it, and the narrow strip of side wall next to them is built of large dark brown stone blocks. A loose heap of straw rises in the lower corner, with a few stalks lying on the horizontal beam. The light comes softly from the front and falls off towards the back, so the inside is dark, warm brown and low in contrast, a quiet background, much darker than the door and the posts. Same technique as the rest of the picture: warm brown ink pen lines, fine parallel hatching, transparent watercolour washes. No window, no lamp, no tools, no animal, no person, no writing. Keep everything outside the opening exactly unchanged: the half door, its hinges, the frame, the posts and the wall.",
+    "ausschnitt": [
+      680,
+      200,
+      1448,
+      1096
+    ],
+    "dauer": 4.1
+  },
+  "ton": {
+    "zeichnung": 0.8,
+    "dunst": [
+      78,
+      53,
+      34
+    ],
+    "helligkeit": 66,
+    "lichter": 84
+  },
+  "werkzeug": "werkzeuge/raeume/boxinneres.py",
+  "geliefert": "2026-12-26 23:17",
+  "lieferung": {
+    "guete": 86,
+    "guete_2x": 82
+  },
+  "herkunft_davor": {
+    "art": "umgezeichnet",
+    "schluessel": "stall/stall-3",
+    "fassung": "dunkel",
+    "seed": 9,
+    "vorlage": "packages/app/src/raeume/bilder/stall/stall-3.webp",
+    "vorlage_blob": "cc0f3b8c6f61b89dfe5e84cb29fccc491e164874",
+    "vorlage_aufgehellt": false,
+    "vorlage_groesse": [
+      3802,
+      900
+    ],
+    "arbeitsgroesse": [
+      3920,
+      928
+    ],
+    "stil": "papier-federaquarell",
+    "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+    "werkzeug": "werkzeuge/raeume/umzeichnen.py",
+    "prompt": "Redraw this picture in a completely different technique. A 19th-century paper toy theatre seen exactly from the front, in sharp focus and soft even light, filling the whole image from edge to edge: the whole world is built from flat sheets of paper, and every sheet is drawn as a hand-coloured pen drawing like a naturalist's study: firm, lively line work in warm brown ink with fine parallel hatching in the shadows, washed over with transparent watercolour in natural colours so that the ink lines show through everywhere, on cream paper that is left open for the lights; rooms and scenery are tinted in pale, restrained washes, no opaque paint and no smooth digital shading. The stage consists of one flat backdrop sheet at the back and a few flat cut-out pieces standing upright in front of it. The pieces are cut cleanly along their drawn outlines, without any white border, white outline or sticker edge around them; a soft, narrow drop shadow on the sheet behind them is the only thing that separates the layers. Nothing is modelled in three dimensions. No modern rendering, no white background around the stage. The tall door openings above the half doors stay dark and empty: filled edge to edge with dense dark brown ink cross-hatching, evenly dark without any glow, nothing visible inside them. Keep exactly the same scene, composition, viewpoint, objects and proportions as in the picture; only the technique changes.",
+    "dauer": 14.3,
+    "urteil": "ansehen",
+    "stem": "dunkel-s9",
+    "messung": {
+      "stil": {
+        "helligkeit": 177.1,
+        "saettigung": 86.3,
+        "dunkel_anteil": 0.226,
+        "dunkel_ausserhalb": 0.025
+      },
+      "kanten_roh": {
+        "wiederkehr_3px": 0.697,
+        "zufall_3px": 0.177
+      },
+      "farbdrift": {
+        "median": 10.0,
+        "p90": 22.3
+      },
+      "ausgleich": {
+        "massstab_x": 0.9925,
+        "massstab_y": 1.0082,
+        "matrix": [
+          [
+            0.99246,
+            -0.0006,
+            15.39897
+          ],
+          [
+            3e-05,
+            1.00816,
+            -3.3013
+          ]
+        ]
+      },
+      "gerichtet": {
+        "kanten": {
+          "wiederkehr_3px": 0.91,
+          "zufall_3px": 0.162
+        },
+        "rest": {
+          "wiedergefunden": 1.0,
+          "versatz_median_px": 2.0,
+          "versatz_p90_px": 4.0,
+          "anteil_bis_3px": 0.851
+        }
+      }
+    },
+    "geliefert": "2026-11-13 21:02",
+    "nachgebessert": "werkzeuge/raeume/nachbessern.py"
+  }
 }

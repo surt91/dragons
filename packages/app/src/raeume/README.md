@@ -75,8 +75,10 @@ Namensschild. Jeder Drache schaut mit Hals und Kopf über seine Tür (`DrachenOb
   massstab, kauStufe, tuerHoehe })` → `BoxtuerBild` mit `tuerkante`, `halsBreite` und beim Fressen `schnauze`).
 - **An der Tür** (alles gemalt): Namensschild `stall/namensschild` mit Gravur (Name, Art; ohne Namen Kennzeichen und
   „Namen geben“), bis zu drei Rosetten der Titel (`requisiten/rosette-<gold|silber|bronze>`, ohne Bodenschatten),
-  Trog außen an der Halbtür mit dem Futter laut Plan (`stall/tuertrog-<futter>`). Eine **freie Box** bleibt dunkel und
-  leer – kein Schild, kein Trog; die Tür nennt „Freie Box“.
+  Trog außen an der Halbtür mit dem Futter laut Plan (`stall/tuertrog-<futter>`). Eine **freie Box** ist leer –
+  kein Schild, kein Trog; die Tür nennt „Freie Box“.
+- **Inneres der Boxen:** dunkle Bretterwand mit Balken und Stroh, je Stallstufe eines für alle Boxen, fest im Raumbild
+  (`werkzeuge/raeume/boxinneres.py`); so malt es der Raumumbau der Künstlerin mit.
 - **Notunterbringung:** Strohlager und Drache im Gang, gemaltes Warnschild `stall/warnschild` an der linken Stirnwand
   (Tinte: „Notunterbringung“, „n Tiere ohne Box“), die Zahl steht auch im Raumtitel.
 - **Klick:** Drache oder Tür → Boxansicht; Schild → Steckbrief bzw. Namen geben; Rosette → Steckbrief; Trog →

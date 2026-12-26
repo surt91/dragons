@@ -2,9 +2,9 @@
  * Stall von vorn (raumansichten.md, Entscheidung 2026-11-08): Boxen aus `unterbringung(stand).boxen` nebeneinander,
  * jeder Drache schaut mit Hals und Kopf über seine Halbtür (Boxtür-Pose: wach mit Blick nach links oder rechts,
  * dösend, fressend am Trog). An der Tür hängen das gemalte Namensschild, die Rosetten der Titel und der Trog mit dem
- * Futter laut Plan; eine freie Box bleibt dunkel und leer. Notunterbringung im Gang mit Warnschild, gemalte
- * Schiefertafel mit dem Plan der Jahreszeit (Schwerpunkte, besondere Tage), Stallbursche und Coaches im Gang (Coaches
- * mit gebauter Anlage stehen auf dem Trainingsplatz).
+ * Futter laut Plan; eine freie Box bleibt leer (das dunkle Innere mit Balken und Stroh gehört zum Raumbild).
+ * Notunterbringung im Gang mit Warnschild, gemalte Schiefertafel mit dem Plan der Jahreszeit (Schwerpunkte, besondere
+ * Tage), Stallbursche und Coaches im Gang (Coaches mit gebauter Anlage stehen auf dem Trainingsplatz).
  *
  * Die Drachen folgen dem zentralen Darstellungsmaßstab (drachenmassstab.ts, Raumklasse `nah`). Klick auf Drache oder
  * Tür öffnet die Boxansicht. Ein Drache auf Expedition behält seine Box: Sie steht leer, das Schild sagt „unterwegs“, und
@@ -97,7 +97,7 @@ function aufbauenStall(k: RaumKontext, v: Variante): Szene {
     const tuerX: readonly [number, number] = [tuer.x - b / 2, tuer.x + b / 2];
     const tuerFlaeche = flaeche(v, `tuer-${n}`);
     if (!d) {
-      // Freie Box: Tür zu, dahinter dunkel und leer – kein Schild, kein Trog
+      // Freie Box: Tür zu, dahinter nur das leere Innere des Raumbilds – kein Schild, kein Trog
       flaechen.push({
         id: `tuer-${n}`, punkte: tuerFlaeche,
         hotspot: { text: 'Freie Box – ansehen', aktion: fenster({ art: 'freieBox' }), zeiger: 'ansehen' },

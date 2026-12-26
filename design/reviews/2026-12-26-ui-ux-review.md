@@ -1,6 +1,6 @@
 # UI/UX-Review 2026-12-26
 
-Im Auftrag des Auftraggebers, geprüft auf Stand `629ad484`. Schwerpunkt: Erreichbarkeit der Funktionen, Aufbau der Menüs, Klarheit der Wege (U1–U13). Auf Nachfrage des Auftraggebers am selben Tag ergänzt: Minispiele (M1–M4) und Ästhetik (A1–A8). Am Spiel wurde nichts geändert. Alle Vorschläge sind **abzunehmen**.
+Im Auftrag des Auftraggebers, geprüft auf Stand `629ad484`. Schwerpunkt: Erreichbarkeit der Funktionen, Aufbau der Menüs, Klarheit der Wege (U1–U13). Auf Nachfrage des Auftraggebers am selben Tag ergänzt: Minispiele (M1–M4) und Ästhetik (A1–A8). Am Spiel wurde nichts geändert. Der Auftraggeber will alle Befunde vor 1.0 eingeplant (2026-12-26): [Taskliste](../taskliste-ui-ux/README.md). Seine Entscheidungen stehen [unten](#entscheidungen-des-auftraggebers-2026-12-26) und gehen den Vorschlägen vor; alles Übrige bleibt **abzunehmen**.
 
 **Kennzeichnung:** *nachgestellt* = im laufenden Spiel ausgelöst oder gemessen; *gesehen* = am Bildschirmfoto beurteilt; *gelesen* = aus dem Code geschlossen; *Einschätzung* = Urteil ohne Messung.
 
@@ -27,6 +27,30 @@ Die Schwächen liegen beim **Finden**. Beschriftungen fehlen, wo Neulinge sie br
 1. **Vor 1.0:** U1 bis U4, M1 und A1. U1 ist ein Fehler; U2 bis U4, M1 und A1 sind kleine bis mittlere Änderungen mit großer Wirkung.
 2. **Vor 1.0, falls noch Platz ist:** U5, U6, U8, U10, M3 und A2 bis A5.
 3. **Danach:** U7, U9, U11 bis U13, M2, M4 und A6 bis A8.
+
+## Entscheidungen des Auftraggebers (2026-12-26)
+
+| Befund | Entscheidung |
+|---|---|
+| U2 Leiste | Ortsnamen neben dem Symbol, unter etwa 1600 px klein darunter |
+| U2 Übersicht | Namen der Gebäude nur bei Taste H |
+| U3 Steckbrief | Zuwendung, Futterplan und Vergleichen im Fuß; Ruhestand, Vermitteln und Verkaufen hinter „Abgeben …“ |
+| U4 Menü | Ein Eintrag wechselt weiterhin auch den Raum (gegen den Vorschlag) |
+| U6 Bauen | Nur das Titelschild wird anklickbar, der Ausschnitt des Kontors bleibt |
+| U11 Browser-Zurück | Schließt das oberste Fenster |
+| U12 Tutorial | Bleibt, wie es ist |
+| U13 „+1“ | Schlichter Knopf „1 Woche“ |
+| M2 Spielfläche | Die Bühne füllt das Fenster; kein eigener Vollbildmodus |
+| A1 Jahreszeit | Gleich neue Bilder, keine Farbanpassung. Schau, Kampf und Schießbahnen für Herbst und Winter, die Schau auch für den Sommer. Rennen nur Winter |
+| A2 Stallschild | Nur der Name, Zustände als Fähnchen |
+| A4 Flache Formen | Laterne, Schießstand und Richterpult malen |
+| A5 Schriften | Schriften der Oberfläche, unter 14 px Atkinson |
+| A8 Stallboxen | Dunkles Inneres mit Balken |
+| A8 Richter | Der Schaurichter mit den hochgehaltenen Tafeln gefällt und bleibt; er wirkt nicht schwebend. Der Kampfrichter verhält sich künftig wie er. Ein Versuch zeigt den Richter außerhalb des Bildes |
+| A8 Karte lesen | Neue Kacheln malen |
+| A8 Knopffarben | Rot nur für die Haupthandlung, Grün nur zum Bestätigen in Rückfragen, „Schließen“ schlicht |
+
+**Nachtrag zu A1** (*gesehen* beim Planen): Auch die Flug- und Bodenrennen haben nur grüne Kulissen.
 
 ## Hoch
 

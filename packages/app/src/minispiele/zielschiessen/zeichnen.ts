@@ -386,22 +386,16 @@ function russ(ctx: CanvasRenderingContext2D, s: schiessstand.Schuss, l: schiesss
   ctx.stroke();
 }
 
-/** Brüstung des Stands vorn (das vorderste Papierteil). */
+/**
+ * Gemalte Brüstung des Stands vorn (das vorderste Papierteil, `werkzeuge/raeume/einzelbilder.py`): links läuft sie aus der
+ * Bühne, rechts endet sie mit dem Pfosten. Die Höhe folgt dem Bild; was unter die Bühne reicht, ist nicht zu sehen.
+ */
+const BRUESTUNG = { bild: 'minispiele/schiessstand', links: -14, rechts: 426, oben: 468 } as const satisfies { bild: BildId; links: number; rechts: number; oben: number };
 function bruestung(ctx: CanvasRenderingContext2D): void {
-  const p = new Path2D();
-  p.rect(0, 486, 420, 54);
-  papier(ctx, p, '#9a7246', 1.4);
-  ctx.strokeStyle = 'rgba(62, 40, 18, 0.45)';
-  ctx.lineWidth = 1;
-  for (let y = 500; y < 540; y += 13) {
-    ctx.beginPath();
-    ctx.moveTo(2, y);
-    ctx.lineTo(418, y);
-    ctx.stroke();
-  }
-  const pfosten = new Path2D();
-  pfosten.rect(404, 470, 22, 70);
-  papier(ctx, pfosten, '#7d5a34', 1.2);
+  const bild = kulissenBild(BRUESTUNG.bild);
+  if (!bild) return;
+  const b = BRUESTUNG.rechts - BRUESTUNG.links;
+  ctx.drawImage(bild, BRUESTUNG.links, BRUESTUNG.oben, b, (b * bild.naturalHeight) / bild.naturalWidth);
 }
 
 /** Der Odem im Flug: ein Feuerball auf der Flugbahn (`schiessstand.flugpunkt`) vom Maul zum Einschlag, mit der Tiefe kleiner. */

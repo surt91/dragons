@@ -15,6 +15,7 @@ export const RING_DEKO_BAENDER: readonly RingDeko[] = ['kreidekreis', 'feuerscha
 export const RING_DEKO_KO: readonly RingDeko[] = ['kreidekreis', 'feuerschalen'];
 import { type Abriss, BAND_FAELLT, type Bewegungswunsch, type FigurenPlatz, type Kampffigur } from './figur.ts';
 import { kulissenBild } from '../kulissenbild.ts';
+import { zeichnePult } from '../richterpult.ts';
 import type { BildId } from '../../raeume/typen.ts';
 
 export const KAMPF_BREITE = 960;
@@ -39,7 +40,7 @@ export const FIGUREN_PLATZ: FigurenPlatz = { breite: KAMPF_BREITE - 2 * FIGUREN_
 const BANDE_Y = 262;
 /**
  * Richterpult wie bei der Schau hoch über dem Ring (der Richter steht nicht im Ring, er ist nur sinnbildlich da);
- * `y` ist die Unterkante der Pultplatte.
+ * die Oberkante der Pultplatte liegt `h` über `y`.
  */
 const PULT = { x: 480, y: 168, b: 150, h: 46 } as const;
 /** Richterfigur hinter dem Pult als Brustbild: Oberkante und Höhe der ganzen Figur; unter dem Pult wird sie abgeschnitten. */
@@ -240,15 +241,7 @@ function richterpult(ctx: CanvasRenderingContext2D, b: KampfBild): void {
       papier(ctx, p, farbe, 1.2);
     }
   }
-  const p = new Path2D();
-  p.moveTo(PULT.x - PULT.b / 2, PULT.y - PULT.h);
-  p.lineTo(PULT.x + PULT.b / 2, PULT.y - PULT.h);
-  p.lineTo(PULT.x + PULT.b / 2 - 8, PULT.y + 6);
-  p.lineTo(PULT.x - PULT.b / 2 + 8, PULT.y + 6);
-  p.closePath();
-  papier(ctx, p, '#7a4e2a', 1.4);
-  ctx.fillStyle = '#e0a030';
-  ctx.fillRect(PULT.x - PULT.b / 2 + 10, PULT.y - PULT.h + 8, PULT.b - 20, 5);
+  zeichnePult(ctx, PULT.x, PULT.y - PULT.h, PULT.b);
 }
 
 /** Der Sandring mit seinen dekorativen Requisiten. */

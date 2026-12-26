@@ -1,0 +1,27 @@
+{
+  "art": "einzelbild",
+  "schluessel": "minispiele/schiessstand",
+  "stil": "papier-federaquarell",
+  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+  "werkzeug": "werkzeuge/raeume/einzelbilder.py",
+  "seed": 14,
+  "vorlage": "schiessstand-kurz s3",
+  "stilbild": null,
+  "umriss_von": null,
+  "ton": [
+    1.0,
+    1.0,
+    1.0
+  ],
+  "beschreibung": "Brüstung des Schießstands",
+  "prompt": "This is an RGBA format image with transparency. Turn this wooden barrier into a much longer one, seen exactly from the front, straight and flat, about six times as wide as it is high: the planks lie directly on top of each other without any gaps, so that the front is one closed wall of boards and one cannot see through anywhere. Keep the thick hand rail on top along the whole length, the strong square post with its flat cap at the right end, the nail heads, the wood colour, the grain and the bold dark brown ink outlines. The object is centred and completely visible with clear margins on all sides. Nothing else in the picture: no ground, no cast shadow, no scenery, no person, no animal, no lettering, no numbers. Same hand-coloured pen drawing: warm brown ink line work with fine hatching, transparent watercolour washes and cream paper left open for the lights; no opaque paint, no smooth digital shading, no white borders or white outlines around anything. The image has an alpha channel and a transparent background.",
+  "datum": "2026-12-26",
+  "groesse": [
+    1000,
+    222
+  ],
+  "zuschnitt_roh": [
+    1682,
+    373
+  ]
+}

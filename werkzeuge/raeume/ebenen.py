@@ -100,7 +100,34 @@ PAPIER = {"papier": {"dx": 1.5, "dy": 2.5, "weich": 2.5, "deckung": 0.28, "farbe
 LICHT_PAPIER = {
     "papier": PAPIER,
     "papier-boden": {**PAPIER, "kontakt": {"w": 0.9, "h": 0.14, "deckung": 0.3}},
+    # Kleines, das frei am Boden liegt (Ball, Buch): Seine Standfläche ist nur ein Punkt, der Schatten geht darum von
+    # der ganzen Breite aus und ragt unter dem Umriss hervor
+    "papier-liegend": {**PAPIER, "kontakt": {"w": 1.05, "h": 0.3, "deckung": 0.6, "hoch": 0.2, "flaeche": "ganz"}},
+    # Personen: je Fuß ein eigener Kontaktschatten, auch wenn einer weiter hinten steht
+    "papier-figur": {**PAPIER, "kontakt": {"w": 1.25, "h": 0.32, "deckung": 0.5, "hoch": 0.15, "flaeche": "fuesse"}},
 }
+
+
+def standflaechen(alpha: np.ndarray, fuss: tuple[float, float], stand: tuple[float, float],
+                  art: str) -> list[tuple[float, float, float]]:
+    """Wo ein Kontaktschatten liegt, als (links, rechts, Bodenlinie) in Bildpixeln: `stand` – die Standfläche aus dem
+    Manifest; `ganz` – die ganze Breite, am untersten Rand ohne dünne Anhängsel (Lesebändchen); `fuesse` – jeder Fuß
+    für sich, ohne Dünnes wie eine Gerte."""
+    h, w = alpha.shape
+    deckt = alpha > 0.5
+    if art == "stand":
+        mitte, halb = (stand[0] + stand[1]) / 2 * w, max(0.05, stand[1] - stand[0]) * w / 2
+        return [(mitte - halb, mitte + halb, fuss[1])]
+    if art == "ganz":
+        return [(0.0, float(w), float(np.where(deckt.sum(axis=1) > 0.25 * w)[0].max() + 1))]
+    if art == "fuesse":
+        # Spalten, in denen das unterste Zwölftel deckt, in Abschnitte zerlegt; schmale (Gerte) zählen nicht
+        ab = int(h * 11 / 12)
+        spalten = np.concatenate([[False], (deckt[ab:].sum(axis=0) > 0.02 * h), [False]])
+        grenzen = np.flatnonzero(np.diff(spalten.astype(int)))
+        fuesse = [(int(a), int(b)) for a, b in zip(grenzen[::2], grenzen[1::2]) if b - a > 0.08 * w]
+        return [(float(a), float(b), float(ab + np.where(deckt[ab:, a:b].any(axis=1))[0].max() + 1)) for a, b in fuesse]
+    raise ValueError(f"unbekannte Standfläche: {art}")
 
 
 def papier_schatten(alpha: np.ndarray, fuss: tuple[float, float], stand: tuple[float, float], licht: dict,
@@ -110,19 +137,19 @@ def papier_schatten(alpha: np.ndarray, fuss: tuple[float, float], stand: tuple[f
     faktor, ox, oy = wand_schatten(alpha, licht["papier"], skala)
     k = licht.get("kontakt")
     if k:
-        h, w = alpha.shape
-        # Leinwand nach unten erweitern, damit die Ellipse unter dem Fuß Platz hat
-        sw = k["w"] * max(0.05, stand[1] - stand[0]) * w
-        sh = max(4 * skala, k["h"] * sw)
-        unten = int(fuss[1] - oy + sh) + 2
-        if unten > faktor.shape[0]:
-            faktor = np.concatenate([faktor, np.ones((unten - faktor.shape[0], *faktor.shape[1:]), np.float32)])
-        cx, cy = (stand[0] + stand[1]) / 2 * w - ox, fuss[1] - oy
-        yy, xx = np.ogrid[0:faktor.shape[0], 0:faktor.shape[1]]
-        r = np.sqrt(((xx - cx) / max(1, sw / 2)) ** 2 + ((yy - cy) / max(1, sh / 2)) ** 2)
-        kontakt = np.clip(1 - r, 0, 1) ** 1.3
-        faktor = faktor * (1 - (k["deckung"] * kontakt)[..., None] * (1 - np.asarray(licht["papier"]["farbe"],
-                                                                                    np.float32) / 255))
+        for links, rechts, boden in standflaechen(alpha, fuss, stand, k.get("flaeche", "stand")):
+            sw = k["w"] * (rechts - links)
+            sh = max(4 * skala, k["h"] * sw)
+            # Leinwand nach unten erweitern, damit die Ellipse unter dem Fuß Platz hat
+            unten = int(boden - oy + sh) + 2
+            if unten > faktor.shape[0]:
+                faktor = np.concatenate([faktor, np.ones((unten - faktor.shape[0], *faktor.shape[1:]), np.float32)])
+            cx, cy = (links + rechts) / 2 - ox, boden - oy - k.get("hoch", 0) * sh
+            yy, xx = np.ogrid[0:faktor.shape[0], 0:faktor.shape[1]]
+            r = np.sqrt(((xx - cx) / max(1, sw / 2)) ** 2 + ((yy - cy) / max(1, sh / 2)) ** 2)
+            kontakt = np.clip(1 - r, 0, 1) ** 1.3
+            faktor = faktor * (1 - (k["deckung"] * kontakt)[..., None] * (1 - np.asarray(licht["papier"]["farbe"],
+                                                                                        np.float32) / 255))
     wirk = (faktor < 0.996).any(axis=2)
     if not wirk.any():
         return np.ones((1, 1, 3), np.float32), 0, 0

@@ -521,7 +521,7 @@ def ausschneiden() -> None:
 # 2. Erzeugen (Seeds ab 3) mit MARKE_APP; Bearbeitungen eines Ergebnisses (`basis`, z. B. Futter im Trog) mit INHALT_APP
 #    auf dem gerichteten Fenster der Basis.
 # 3. Ausschneiden wie oben (Registrierung, Differenzmaske, Nieten-Filter), nur die Objekt-Ebene wird verwendet: gemalte
-#    Schatten gibt es nicht, die Schatten-Ebene rechnet ebenen.py (`papier`, `papier-boden`). Bei Bearbeitungen kommt
+#    Schatten gibt es nicht, die Schatten-Ebene rechnet ebenen.py (`LICHT_PAPIER`). Bei Bearbeitungen kommt
 #    zur Basis hinzu, was sich geändert hat (gleiche Form, deckungsgleich).
 # 4. Liefern: Objekt-Ebene unter dem Schlüssel der App, Herkunft daneben, Schatten-Ebene, Manifest-Einträge nur
 #    dieser Schlüssel (Sperre /tmp/dg-raumdaten.lock nehmen, siehe Aufruf im Bericht von Arbeitspaket 5).

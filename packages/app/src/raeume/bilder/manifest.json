@@ -1850,21 +1850,21 @@
       0.8648
     ],
     "schwerpunkt": [
-      0.5566,
-      0.4673
+      0.5567,
+      0.4672
     ],
     "quelle": "werkzeuge/raeume/figuren_freistellen.py: figuren/flugjockey-wendel objekt-s3",
     "schatten": "figuren/flugjockey-wendel-schatten",
     "schattenVersatz": [
-      -7,
-      -5
+      -10,
+      -7
     ]
   },
   "figuren/flugjockey-wendel-schatten": {
     "datei": "figuren/flugjockey-wendel-schatten.webp",
     "art": "schatten",
-    "breite": 300,
-    "hoehe": 720
+    "breite": 308,
+    "hoehe": 730
   },
   "figuren/haendlerin": {
     "datei": "figuren/haendlerin.webp",

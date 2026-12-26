@@ -5,7 +5,7 @@ umzeichnen.py: Deckung der Silhouette ≥ 0,96) passt dann nicht. Figuren müsse
 App setzt sie über Fußpunkt und Höhe (Anker `h`), Porträts über ihren Rahmen. Deshalb hier: das Rohbild der
 Umzeichnung (roh/papier/umzeichnen/<schlüssel>/<stem>.png) mit derselben Grün-Bearbeitung wie bei den In-situ-Teilen
 (insitu.KEY_APP) freistellen, auf den Umriss zuschneiden und liefern. Kein gemalter Schatten (der Bodenschatten der
-Umzeichnung liegt im Grün); die Schatten-Ebene rechnet ebenen.py (`papier-boden` für Figuren, keine für Porträts).
+Umzeichnung liegt im Grün); die Schatten-Ebene rechnet ebenen.py (`papier-figur` für Figuren, keine für Porträts).
 
     python3 -I werkzeuge/raeume/figuren_freistellen.py freistellen <schlüssel>=<stem> …   # Grün, Alpha, Bogen
     python3 -I werkzeuge/raeume/figuren_freistellen.py liefern <schlüssel>=<stem> … [--ohne-schatten] # in die App (Sperre!)
@@ -101,7 +101,7 @@ def liefern(paare: list[str], ohne_schatten: bool = False) -> None:
             insitu.schatten_ebene(k, "-", 1)
         else:
             # Anzeigehöhe der Figuren ≈ 180–380 px bei 700 px Bildhöhe: Weichzeichnung für Bildpixel × 2
-            v = insitu.schatten_ebene(k, "papier-boden", 2)
+            v = insitu.schatten_ebene(k, "papier-figur", 2)
             if v is not None:
                 versaetze[k] = v
         quellen[k] = f"{WERKZEUG}: {k} {stem}"
@@ -132,7 +132,7 @@ def papiergrund(paar: str, angaben: dict[str, str], ohne_schatten: bool = False)
     if ohne_schatten or ist_portraet:
         insitu.schatten_ebene(k, "-", 1)
     else:
-        v = insitu.schatten_ebene(k, "papier-boden", 2)
+        v = insitu.schatten_ebene(k, "papier-figur", 2)
         if v is not None:
             versaetze[k] = v
     insitu._manifest_eintraege([k], versaetze, {k: f"{angaben.get('modell', '')}: {k}, {WERKZEUG} papiergrund"})

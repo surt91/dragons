@@ -4,7 +4,7 @@
  * Kulisse ihres Spiels mit Vermerk (`platzhalter`, App-Regel 10, design/beobachtungen/raeume-und-bilder.md). Eine neue
  * Kulisse meldet hier einen Typfehler.
  */
-import type { ProbenDisziplin, ProbenErgebnis, ProbenKulisse, Rennklasse } from '@drachen/kern';
+import type { Jahreszeit, ProbenDisziplin, ProbenErgebnis, ProbenKulisse, Rennklasse } from '@drachen/kern';
 import type { InfoSchluessel } from '../lib/katalog.ts';
 import type { BildId } from '../raeume/typen.ts';
 import { BRANDUNG, type EbenenSatz, FESTTAG_EBENEN, HAFENAUSFAHRT, KLAMM, KRISTALLSPALTE, NEBELSCHLUCHT, WINDSCHARTE } from './rennen/ebenen.ts';
@@ -64,15 +64,16 @@ export const PROBEN_STRECKE = {
 } as const satisfies Readonly<Record<ProbenKulisse, EbenenSatz | null>>;
 
 /**
- * Was ein Rennen hinter die Strecke malt: Ebenen (Ort der Probe, sonst Festtag) und ggf. ein stehendes Bild. Der Satz
- * des Orts gilt nur, wenn er zur Rennklasse passt (ein Flug-Satz hat kein Gelände für ein Bodenrennen); die Proben
- * legen ihre Rennklasse im Kern fest, der Test `rennen-ebenen.test.ts` gleicht beides ab.
+ * Was ein Rennen hinter die Strecke malt: Ebenen (Ort der Probe, sonst Festtag in seiner Jahreszeit) und ggf. ein
+ * stehendes Bild. Der Satz des Orts gilt nur, wenn er zur Rennklasse passt (ein Flug-Satz hat kein Gelände für ein
+ * Bodenrennen); die Proben legen ihre Rennklasse im Kern fest, der Test `rennen-ebenen.test.ts` gleicht beides ab.
  */
-export function rennHintergrund(kulisse: ProbenKulisse | null, rennklasse: Rennklasse): { readonly ebenen: EbenenSatz; readonly bild: BildId | null } {
-  if (kulisse === null) return { ebenen: FESTTAG_EBENEN[rennklasse], bild: null };
+export function rennHintergrund(kulisse: ProbenKulisse | null, rennklasse: Rennklasse, jahreszeit: Jahreszeit): { readonly ebenen: EbenenSatz; readonly bild: BildId | null } {
+  if (kulisse === null) return { ebenen: FESTTAG_EBENEN[rennklasse][jahreszeit], bild: null };
   const satz: EbenenSatz | null = PROBEN_STRECKE[kulisse];
   if (satz?.klasse === rennklasse) return { ebenen: satz, bild: null };
-  return { ebenen: FESTTAG_EBENEN[rennklasse], bild: PROBEN_ANSICHT[kulisse].bild };
+  // Das stehende Bild des Orts kennt keine Jahreszeit: grünes Gelände
+  return { ebenen: FESTTAG_EBENEN[rennklasse].fruehling, bild: PROBEN_ANSICHT[kulisse].bild };
 }
 
 /** Art einer Probe, wie die Wahl im Ausflug sie nennt: ein Wettbewerbsspiel oder „Karte lesen“. */

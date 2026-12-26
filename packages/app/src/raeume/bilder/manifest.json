@@ -4872,6 +4872,26 @@
     ],
     "quelle": "werkzeuge/raeume/schaustuecke.py: boden-brocken-1 s11"
   },
+  "minispiele/boden-brocken-1-winter": {
+    "datei": "minispiele/boden-brocken-1-winter.webp",
+    "art": "sprite",
+    "breite": 240,
+    "hoehe": 183,
+    "fuss": [
+      0.3812,
+      1.0
+    ],
+    "stand": [
+      0.1208,
+      0.7
+    ],
+    "schwerpunkt": [
+      0.499,
+      0.5179
+    ],
+    "quelle": "werkzeuge/raeume/rennen_winter.py: boden-brocken-1 s86",
+    "vorladen": "bedarf"
+  },
   "minispiele/boden-brocken-2": {
     "datei": "minispiele/boden-brocken-2.webp",
     "art": "sprite",
@@ -4890,6 +4910,26 @@
       0.5475
     ],
     "quelle": "werkzeuge/raeume/schaustuecke.py: boden-brocken-2 s12"
+  },
+  "minispiele/boden-brocken-2-winter": {
+    "datei": "minispiele/boden-brocken-2-winter.webp",
+    "art": "sprite",
+    "breite": 240,
+    "hoehe": 157,
+    "fuss": [
+      0.4,
+      1.0
+    ],
+    "stand": [
+      0.0708,
+      0.8917
+    ],
+    "schwerpunkt": [
+      0.5216,
+      0.5475
+    ],
+    "quelle": "werkzeuge/raeume/rennen_winter.py: boden-brocken-2 s76",
+    "vorladen": "bedarf"
   },
   "minispiele/boden-felsplatte": {
     "datei": "minispiele/boden-felsplatte.webp",
@@ -4910,6 +4950,26 @@
     ],
     "quelle": "werkzeuge/raeume/schaustuecke.py: boden-felsplatte s13"
   },
+  "minispiele/boden-felsplatte-winter": {
+    "datei": "minispiele/boden-felsplatte-winter.webp",
+    "art": "sprite",
+    "breite": 360,
+    "hoehe": 139,
+    "fuss": [
+      0.2917,
+      1.0
+    ],
+    "stand": [
+      0.1861,
+      0.5056
+    ],
+    "schwerpunkt": [
+      0.4914,
+      0.4527
+    ],
+    "quelle": "werkzeuge/raeume/rennen_winter.py: boden-felsplatte s78",
+    "vorladen": "bedarf"
+  },
   "minispiele/boden-geroell": {
     "datei": "minispiele/boden-geroell.webp",
     "art": "sprite",
@@ -4928,6 +4988,26 @@
       0.5279
     ],
     "quelle": "werkzeuge/raeume/schaustuecke.py: boden-geroell s11"
+  },
+  "minispiele/boden-geroell-winter": {
+    "datei": "minispiele/boden-geroell-winter.webp",
+    "art": "sprite",
+    "breite": 360,
+    "hoehe": 149,
+    "fuss": [
+      0.478,
+      1.0
+    ],
+    "stand": [
+      0.1694,
+      0.8361
+    ],
+    "schwerpunkt": [
+      0.5074,
+      0.5279
+    ],
+    "quelle": "werkzeuge/raeume/rennen_winter.py: boden-geroell s77",
+    "vorladen": "bedarf"
   },
   "minispiele/boden-grate-fern": {
     "datei": "minispiele/boden-grate-fern.webp",
@@ -4949,6 +5029,26 @@
     "quelle": "werkzeuge/raeume/boden_parallax.py: boden-grate-fern s42/s52 (nahtlos kachelbar)",
     "vorladen": "bedarf"
   },
+  "minispiele/boden-grate-fern-winter": {
+    "datei": "minispiele/boden-grate-fern-winter.webp",
+    "art": "sprite",
+    "breite": 1920,
+    "hoehe": 260,
+    "fuss": [
+      0.4997,
+      1.0
+    ],
+    "stand": [
+      0.0,
+      1.0
+    ],
+    "schwerpunkt": [
+      0.4894,
+      0.6013
+    ],
+    "quelle": "werkzeuge/raeume/rennen_winter.py: boden-grate-fern s90",
+    "vorladen": "bedarf"
+  },
   "minispiele/boden-hang": {
     "datei": "minispiele/boden-hang.webp",
     "art": "sprite",
@@ -4967,6 +5067,26 @@
       0.5302
     ],
     "quelle": "werkzeuge/raeume/boden_parallax.py: boden-hang s43/s53 (nahtlos kachelbar)",
+    "vorladen": "bedarf"
+  },
+  "minispiele/boden-hang-winter": {
+    "datei": "minispiele/boden-hang-winter.webp",
+    "art": "sprite",
+    "breite": 1920,
+    "hoehe": 640,
+    "fuss": [
+      0.4997,
+      1.0
+    ],
+    "stand": [
+      0.0,
+      1.0
+    ],
+    "schwerpunkt": [
+      0.4955,
+      0.5302
+    ],
+    "quelle": "werkzeuge/raeume/rennen_winter.py: boden-hang s73",
     "vorladen": "bedarf"
   },
   "minispiele/boden-himmel": {
@@ -4995,6 +5115,26 @@
       0.6465
     ],
     "quelle": "werkzeuge/raeume/boden_parallax.py: boden-rand-nah s44/s54 (nahtlos kachelbar)",
+    "vorladen": "bedarf"
+  },
+  "minispiele/boden-rand-nah-winter": {
+    "datei": "minispiele/boden-rand-nah-winter.webp",
+    "art": "sprite",
+    "breite": 1920,
+    "hoehe": 140,
+    "fuss": [
+      0.4997,
+      1.0
+    ],
+    "stand": [
+      0.0,
+      1.0
+    ],
+    "schwerpunkt": [
+      0.4992,
+      0.6465
+    ],
+    "quelle": "werkzeuge/raeume/rennen_winter.py: boden-rand-nah s74",
     "vorladen": "bedarf"
   },
   "minispiele/boden-sonnenstein": {
@@ -5252,6 +5392,26 @@
     "quelle": "werkzeuge/comfyui/qwen.py: flug-huegel-mittel s23/s33 (nahtlos kachelbar)",
     "vorladen": "bedarf"
   },
+  "minispiele/flug-huegel-mittel-winter": {
+    "datei": "minispiele/flug-huegel-mittel-winter.webp",
+    "art": "sprite",
+    "breite": 1920,
+    "hoehe": 260,
+    "fuss": [
+      0.4997,
+      1.0
+    ],
+    "stand": [
+      0.0,
+      1.0
+    ],
+    "schwerpunkt": [
+      0.4969,
+      0.609
+    ],
+    "quelle": "werkzeuge/raeume/rennen_winter.py: flug-huegel-mittel s71",
+    "vorladen": "bedarf"
+  },
   "minispiele/flug-tor-durch": {
     "datei": "minispiele/flug-tor-durch.webp",
     "art": "sprite",
@@ -5327,6 +5487,26 @@
       0.6576
     ],
     "quelle": "werkzeuge/comfyui/qwen.py: flug-wiese-nah s24/s34 (nahtlos kachelbar)",
+    "vorladen": "bedarf"
+  },
+  "minispiele/flug-wiese-nah-winter": {
+    "datei": "minispiele/flug-wiese-nah-winter.webp",
+    "art": "sprite",
+    "breite": 1920,
+    "hoehe": 160,
+    "fuss": [
+      0.4997,
+      1.0
+    ],
+    "stand": [
+      0.0,
+      1.0
+    ],
+    "schwerpunkt": [
+      0.4935,
+      0.6576
+    ],
+    "quelle": "werkzeuge/raeume/rennen_winter.py: flug-wiese-nah s72",
     "vorladen": "bedarf"
   },
   "minispiele/hafen-himmel": {

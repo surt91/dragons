@@ -1,0 +1,22 @@
+{
+  "art": "minispiel-gelaende",
+  "schluessel": "minispiele/boden-brocken-2-winter",
+  "stil": "papier-federaquarell",
+  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+  "werkzeug": "werkzeuge/raeume/rennen_winter.py",
+  "seed": 76,
+  "verfahren": "Bearbeitung des Grundbilds (Qwen-Edit) -> ausgerichtet -> Ton -> Alphakanal des Grundbilds",
+  "ton": [
+    1.0,
+    1.0,
+    1.0
+  ],
+  "beschreibung": "Breiter Felsbrocken mit Schneehaube für das Bodenrennen im Winter",
+  "grundbild": "minispiele/boden-brocken-2",
+  "prompt": "Repaint this very same picture in deep winter. Overlay-exact edit: every contour, tree, stone and ink line stays at exactly the same position, size and shape; the outline against the plain pale blue background does not change and the background stays plain and empty. The wide boulder stays dark grey rock with strong ink lines on all its side faces, a snow cap lies only on its top. The grass at its foot is dry brown and frosted. The snow is not paper white: it is a soft pale blue-grey watercolour wash with calm blue-grey shadows and fine ink hatching, only the crests are lighter. No green and no yellow anywhere. Same hand-coloured pen drawing technique: warm brown ink outlines, fine hatching, transparent watercolour. No new objects, no animals, no people, no text.",
+  "datum": "2026-12-26",
+  "groesse": [
+    240,
+    157
+  ]
+}

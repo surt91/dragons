@@ -114,6 +114,204 @@ Redraw the full-body figure of the first attached image as a clean, high-resolut
 Repair the attached portrait and keep everything else exactly the same: the same man, face, straw hat with flowers, red neckerchief, brown waistcoat, drawing technique and colours. The white shirt sleeve on the right side of the picture has a ragged hole: paint this shoulder and sleeve complete, as a cream linen sleeve with fine brown hatching, mirroring the other sleeve. The bust fades out at the bottom in the same soft watercolour edge. Generate on a true transparent background (RGBA PNG with alpha channel transparency - no white backdrop, no checkerboard pattern, no solid-background drop shadow). Everything outside the figure is fully transparent, ALSO the gaps enclosed by the figure: between arm and body, between hand, bag or tool and body, and inside loops of hair. The dark ink outline is the outermost edge, no white or cream halo. No floor, no cast shadow, no text. Clear margins, nothing cropped.
 ```
 
+## Aus der Bildprüfung 2026-12-26
+
+Durchsicht aller Räume und Fenster am Bildschirmfoto. Wichtigstes zuerst; was ohne neues Bild zu beheben ist, steht in den [Beobachtungen](../beobachtungen/raeume-und-bilder.md). Freigestelltes liefert `werkzeuge/raeume/nano_liefern.py` aus; Bildmaße, Fußpunkt und Schatten danach gegen das alte Bild prüfen. Von den Anlagen gibt es auch `@2x`-Fassungen, sie werden mit ersetzt.
+
+**Über den Bildserver** (Panoramen, Abschnitte und Kulissen; keine Einträge für `nano_banana.py`). Werkzeuge unter `werkzeuge/raeume/`, die genauen Schritte stehen in der `herkunft.json` neben dem Bild.
+
+| Bild | Fehler | Was sich ändern soll | Werkzeug |
+|---|---|---|---|
+| `trophaeenzimmer/waechtertuer-1…3` | Täfelung und Sockelleiste links und rechts der Wächtertür sind verschmiert und in Stufen abgesetzt; der Leuchter hat andere Form, Höhe und Flamme als die der Nachbarabschnitte (Stufe 3: Kristall statt Gold) | Täfelung läuft gerade und auf gleicher Höhe bis an den Türrahmen; Leuchter wie in `ehrenhalle` derselben Stufe | `abschnitte.py` |
+| `trophaeenzimmer/eingang-1`, `eingang-2` | Leuchter weicht in Form, Höhe und Brennzustand vom Nachbarabschnitt ab | gleicher Leuchter wie in `ehrenhalle` derselben Stufe | `abschnitte.py` |
+| `kontor/kontor-1…3` und Winterfassungen | Naht im Boden zwischen Arbeitszimmer und Bauwinkel: Dielenfugen versetzt, Ton und Maserung wechseln | Dielen laufen durch; Ton links und rechts gleich | `einmalen.py`, `umzeichnen.py` |
+| `labor/labor-1` und Winterfassung | Linker Raumteil: Pfosten steht schräg, das gerahmte Bild hängt perspektivisch verzerrt auf der geraden Wand | Pfosten senkrecht, Bild in reiner Vorderansicht; zusammen mit der Werkecke (`esse-1`) erledigen, sonst bringt die Vorlage den Fehler wieder mit | `umzeichnen.py` (`flicken`) |
+| `kontor/kontor-1` und Winterfassung | Aktenschrank glatt und flach gemalt, ohne die Tusche und Schraffur des Schreibtischs daneben | Schrank im Strich des Raums nachzeichnen | `umzeichnen.py` (`flicken`) |
+| `hof/hof-fruehling`, `hof-sommer`, `hof-herbst` | Linker Wegrand unten (etwa 45 % der Breite, 83 % der Höhe des Ausschnitts) ist verwischt, der Weg reißt dort ab | Wegrand mit Steinen und Gras fortsetzen, in allen drei Jahreszeiten an derselben Stelle | `umzeichnen.py` (`flicken`) |
+| `minispiele/klamm-einflug` | Dampf rechts am Felsen endet in einer harten weißen Kante, wirkt wie ausgeschnitten | Dampf weglassen oder weich in den Nebel der Klamm auslaufen lassen | `boden_parallax.py` |
+| `minispiele/brandung-klippen-fern` | Unterer Teil der rechten Insel ist halb durchsichtig, der Horizont scheint durch den Fels | Fels bis zur Wasserlinie deckend, darunter kurze Gischtkante | `boden_parallax.py` |
+| `kontor/karte` | Das Land um den Bergsee endet links und rechts in senkrechten Kanten und wirkt wie eingeklebt (geringer Vorrang) | Hänge unregelmäßig ins Papier auslaufen lassen; danach die Karte im Kontor neu einmalen (`wandkarte_kontor.py`) | `umzeichnen.py` (`flicken`) |
+
+### Schießstand, Stufe 2
+
+Weg: Nano Banana 3. Falsch: Rückwand ohne Pfosten schwebt über dem Boden, Scheiben und Bank haben ausgefranste, überschärfte Ränder.
+
+- Schlüssel: schiessstand-2
+- Format: 4:3 landscape
+- Referenzen: packages/app/src/raeume/bilder/trainingsplatz/schiessstand-2.webp, packages/app/src/raeume/bilder/trainingsplatz/schiessstand-1.webp
+
+```text
+Redraw the object from the first attached image as a clean, high-resolution game asset: a shooting range for dragons: at the back a wide wall of upright wooden planks with four small round straw targets on wooden stands in front of it, a tall pole with a long white pennant at each end of the wall; in front of it three larger round straw targets with red and cream rings on three-legged wooden stands; at the front left a low wooden bench with five brown clay jugs. CORRECT ONE MISTAKE: the plank wall must not float. It stands on the ground on four sturdy wooden posts that are clearly visible below the planks, its two flag poles stand on the same ground line. Keep the same design, the same arrangement, the same proportions, the same viewing angle and the same colours as in the first image; repair its ragged cut-out edges and remove every remnant of green grass and every green or white fringe. The gaps between the targets, between the legs of the stands, under the bench, between the jugs and below the plank wall are EMPTY and fully transparent. The second attached image shows the matching smaller version, use the same line quality for targets and jugs. There is NO grass, meadow or ground around or under the object, so that it can stand on green grass, autumn leaves and snow alike. Hand-coloured pen drawing in European picture-book style: firm warm dark-brown ink outlines, fine hatching, translucent watercolour washes, warm light from the upper left. Generate on a true transparent background (RGBA PNG with alpha channel transparency - no white backdrop, no checkerboard pattern, no solid-background drop shadow). The dark ink outline is the outermost edge: no white, cream or green halo. No cast shadow, no text. Clear margins, nothing cropped at the edges.
+```
+
+### Präsentationsring, Stufe 2
+
+Weg: Nano Banana 3. Falsch: grüne Grasreste zwischen den Latten und an Tribüne und Richterpult, im Schnee grell.
+
+- Schlüssel: praesentationsring-2
+- Format: 3:2 landscape
+- Referenzen: packages/app/src/raeume/bilder/trainingsplatz/praesentationsring-2.webp, packages/app/src/raeume/bilder/trainingsplatz/praesentationsring-1.webp
+
+```text
+Redraw the object from the first attached image as a clean, high-resolution game asset: an oval show ring with pale sand, enclosed by a low brown wooden rail fence that is open at the front centre; behind it a wooden grandstand with rows of benches under a red-and-white striped awning on wooden posts; to the right of it a small raised wooden platform with a judge's desk and one step. Keep the same design, the same arrangement, the same proportions, the same viewing angle and the same colours as in the first image; repair its ragged cut-out edges and remove every remnant of green grass and every green or white fringe. The gaps between the fence rails outside the sand, between the awning posts above the benches and around the platform are EMPTY and fully transparent. The second attached image shows the matching smaller version of the same ring. There is NO grass, meadow or ground around or under the object, so that it can stand on green grass, autumn leaves and snow alike. Hand-coloured pen drawing in European picture-book style: firm warm dark-brown ink outlines, fine hatching, translucent watercolour washes, warm light from the upper left. Generate on a true transparent background (RGBA PNG with alpha channel transparency - no white backdrop, no checkerboard pattern, no solid-background drop shadow). The dark ink outline is the outermost edge: no white, cream or green halo. No cast shadow, no text. Clear margins, nothing cropped at the edges.
+```
+
+### Kampfring, Stufe 2
+
+Weg: Nano Banana 3. Falsch: grüne Ränder um Bänder, Pfosten, Pavillon und Feuerschalen.
+
+- Schlüssel: kampfring-2
+- Format: 16:9 landscape
+- Referenzen: packages/app/src/raeume/bilder/trainingsplatz/kampfring-2.webp, packages/app/src/raeume/bilder/trainingsplatz/kampfring-1.webp
+
+```text
+Redraw the object from the first attached image as a clean, high-resolution game asset: a round fighting ring with red-brown sand, edged by short round wooden logs and open at the front centre; six wooden posts with blue, red and white ribbons around it; behind it a small wooden grandstand with a carved front table under a dark green canvas roof on four posts; at the far left and the far right one dark iron fire bowl with a small flame on a round stone base. Keep the same design, the same arrangement, the same proportions, the same viewing angle and the same colours as in the first image; repair its ragged cut-out edges and remove every remnant of green grass and every green or white fringe. The spaces between the ribbons, between the posts, under the canvas roof and between ring and fire bowls are EMPTY and fully transparent. The second attached image shows the matching smaller version of the same ring. There is NO grass, meadow or ground around or under the object, so that it can stand on green grass, autumn leaves and snow alike. Hand-coloured pen drawing in European picture-book style: firm warm dark-brown ink outlines, fine hatching, translucent watercolour washes, warm light from the upper left. Generate on a true transparent background (RGBA PNG with alpha channel transparency - no white backdrop, no checkerboard pattern, no solid-background drop shadow). The dark ink outline is the outermost edge: no white, cream or green halo. No cast shadow, no text. Clear margins, nothing cropped at the edges.
+```
+
+### Flugparcours, Stufe 2
+
+Weg: Nano Banana 3. Falsch: breite hellgrüne Streifen neben Masten und Wimpeln, Schotterfläche und Steinhügel hängen nicht zusammen.
+
+- Schlüssel: flugparcours-2
+- Format: 16:9 landscape
+- Referenzen: packages/app/src/raeume/bilder/trainingsplatz/flugparcours-2.webp, packages/app/src/raeume/bilder/trainingsplatz/flugparcours-1.webp
+
+```text
+Redraw the object from the first attached image as a clean, high-resolution game asset: a flying course for dragons: a flat oval bed of grey gravel with a low mound of grey boulders and gravel directly behind it, and five slender wooden masts standing in the gravel, two with red, one with blue and two with yellow swallow-tailed pennants. The mound rests on the gravel bed without any gap between them. Keep the same design, the same arrangement, the same proportions, the same viewing angle and the same colours as in the first image; repair its ragged cut-out edges and remove every remnant of green grass and every green or white fringe. The space between the masts above the stones is EMPTY and fully transparent; no light strip runs along any mast or pennant. The second attached image shows the matching smaller version. There is NO grass, meadow or ground around or under the object, so that it can stand on green grass, autumn leaves and snow alike. Hand-coloured pen drawing in European picture-book style: firm warm dark-brown ink outlines, fine hatching, translucent watercolour washes, warm light from the upper left. Generate on a true transparent background (RGBA PNG with alpha channel transparency - no white backdrop, no checkerboard pattern, no solid-background drop shadow). The dark ink outline is the outermost edge: no white, cream or green halo. No cast shadow, no text. Clear margins, nothing cropped at the edges.
+```
+
+### Präsentationsring, Stufe 1
+
+Weg: Nano Banana 3. Falsch: Grasreste hinter dem Zaun, grüner Rand.
+
+- Schlüssel: praesentationsring-1
+- Format: 16:9 landscape
+- Referenzen: packages/app/src/raeume/bilder/trainingsplatz/praesentationsring-1.webp
+
+```text
+Redraw the object from the first attached image as a clean, high-resolution game asset: an oval show ring with pale sand, enclosed by a low brown wooden rail fence that is open at the front centre. Keep the same design, the same arrangement, the same proportions, the same viewing angle and the same colours as in the first image; repair its ragged cut-out edges and remove every remnant of green grass and every green or white fringe. The gaps between the fence rails outside the sand are EMPTY and fully transparent. There is NO grass, meadow or ground around or under the object, so that it can stand on green grass, autumn leaves and snow alike. Hand-coloured pen drawing in European picture-book style: firm warm dark-brown ink outlines, fine hatching, translucent watercolour washes, warm light from the upper left. Generate on a true transparent background (RGBA PNG with alpha channel transparency - no white backdrop, no checkerboard pattern, no solid-background drop shadow). The dark ink outline is the outermost edge: no white, cream or green halo. No cast shadow, no text. Clear margins, nothing cropped at the edges.
+```
+
+### Kampfring, Stufe 1
+
+Weg: Nano Banana 3. Falsch: grüne Ränder um Pfosten, Bänder und Einfassung.
+
+- Schlüssel: kampfring-1
+- Format: 16:9 landscape
+- Referenzen: packages/app/src/raeume/bilder/trainingsplatz/kampfring-1.webp
+
+```text
+Redraw the object from the first attached image as a clean, high-resolution game asset: a round fighting ring with red-brown sand, edged by short round wooden logs and open at the front centre; seven wooden posts with blue, red and white ribbons around it. Keep the same design, the same arrangement, the same proportions, the same viewing angle and the same colours as in the first image; repair its ragged cut-out edges and remove every remnant of green grass and every green or white fringe. The spaces between the ribbons and between the posts are EMPTY and fully transparent. There is NO grass, meadow or ground around or under the object, so that it can stand on green grass, autumn leaves and snow alike. Hand-coloured pen drawing in European picture-book style: firm warm dark-brown ink outlines, fine hatching, translucent watercolour washes, warm light from the upper left. Generate on a true transparent background (RGBA PNG with alpha channel transparency - no white backdrop, no checkerboard pattern, no solid-background drop shadow). The dark ink outline is the outermost edge: no white, cream or green halo. No cast shadow, no text. Clear margins, nothing cropped at the edges.
+```
+
+### Schießstand, Stufe 1
+
+Weg: Nano Banana 3. Falsch: grüne Ränder um Scheiben und Krüge, Grasreste an den Füßen.
+
+- Schlüssel: schiessstand-1
+- Format: 16:9 landscape
+- Referenzen: packages/app/src/raeume/bilder/trainingsplatz/schiessstand-1.webp
+
+```text
+Redraw the object from the first attached image as a clean, high-resolution game asset: three large round straw targets with red and cream rings on three-legged wooden stands, side by side; at the front left a low wooden bench with five brown clay jugs. Keep the same design, the same arrangement, the same proportions, the same viewing angle and the same colours as in the first image; repair its ragged cut-out edges and remove every remnant of green grass and every green or white fringe. The gaps between the targets, between the legs of the stands, under the bench and between the jugs and their handles are EMPTY and fully transparent. There is NO grass, meadow or ground around or under the object, so that it can stand on green grass, autumn leaves and snow alike. Hand-coloured pen drawing in European picture-book style: firm warm dark-brown ink outlines, fine hatching, translucent watercolour washes, warm light from the upper left. Generate on a true transparent background (RGBA PNG with alpha channel transparency - no white backdrop, no checkerboard pattern, no solid-background drop shadow). The dark ink outline is the outermost edge: no white, cream or green halo. No cast shadow, no text. Clear margins, nothing cropped at the edges.
+```
+
+### Flugparcours, Stufe 1
+
+Weg: Nano Banana 3. Falsch: hellgrüne Ränder an Masten und Schotterfläche.
+
+- Schlüssel: flugparcours-1
+- Format: 16:9 landscape
+- Referenzen: packages/app/src/raeume/bilder/trainingsplatz/flugparcours-1.webp
+
+```text
+Redraw the object from the first attached image as a clean, high-resolution game asset: a flying course for dragons: a flat oval bed of grey gravel with three slender wooden masts standing in it, with one red, one blue and one yellow swallow-tailed pennant. Keep the same design, the same arrangement, the same proportions, the same viewing angle and the same colours as in the first image; repair its ragged cut-out edges and remove every remnant of green grass and every green or white fringe. The space between the masts above the gravel is EMPTY and fully transparent. There is NO grass, meadow or ground around or under the object, so that it can stand on green grass, autumn leaves and snow alike. Hand-coloured pen drawing in European picture-book style: firm warm dark-brown ink outlines, fine hatching, translucent watercolour washes, warm light from the upper left. Generate on a true transparent background (RGBA PNG with alpha channel transparency - no white backdrop, no checkerboard pattern, no solid-background drop shadow). The dark ink outline is the outermost edge: no white, cream or green halo. No cast shadow, no text. Clear margins, nothing cropped at the edges.
+```
+
+### Feuer im Bruthaus
+
+Weg: Nano Banana 3. Falsch: blasse Holzstücke und wandfarbene Reste neben und unter den Flammen (eines liegt lose auf dem Steinrand), heller Fleck mitten in der Flamme. Die Bilder einer Stufe sind Phasen derselben Flamme: Beim Ausliefern gleiche Leinwand und gleiche Fußlinie behalten, also nicht jedes für sich zuschneiden. `flammen-schwach` ist ebenso grob, gehört aber zu keinem Brutmodus mehr und fehlt hier deshalb.
+
+- Schlüssel: flammen-mittel, flammen-mittel-2, flammen-mittel-3, flammen-stark, flammen-stark-2
+- Format: 1:1 square
+- Referenzen: packages/app/src/raeume/bilder/bruthaus/{grund}.webp
+
+```text
+Redraw the fire from the attached image as a clean, high-resolution game asset: a wood fire with orange and yellow flames rising from a low bed of dark glowing embers. Keep exactly the same flame shape, the same height and width, the same position in the picture and the same colours as in the attached image. Remove all pale, beige and wall-coloured remnants beside, behind and below the flames, also the pale log ends on the left and right and the loose piece of wood below the fire; the flames are closed, without pale holes inside. The lower edge is the soft irregular edge of the dark embers. No fireplace, no stones, no bowl. Hand-coloured pen drawing in European picture-book style: fine warm brown ink lines, translucent watercolour washes. Generate on a true transparent background (RGBA PNG with alpha channel transparency - no white backdrop, no checkerboard pattern). The space between the flame tongues is fully transparent. No glow around the fire, no white or cream halo, no smoke, no shadow, no text. Clear margins, nothing cropped at the edges.
+```
+
+### Rosette in Bronze
+
+Weg: Nano Banana 3. Falsch: überschärft gezeichnet, gezackter weißer Rand, Stilbruch gegen die Ehrenrosetten und Pokale. Am auffälligsten, sie steht groß im Schrank.
+
+- Schlüssel: trophaee-rosette-bronze
+- Format: 2:3 portrait
+- Referenzen: packages/app/src/raeume/bilder/trophaeenzimmer/trophaee-rosette-bronze.webp, packages/app/src/raeume/bilder/trophaeenzimmer/trophaee-ehrenrosette-regional.webp
+
+```text
+Redraw the object from the first attached image as a clean, high-resolution game asset: a prize rosette of pleated bronze-coloured satin with a plain bronze button in the centre and two broad ribbon tails, mounted on an upright dark wooden board on a flat dark wooden base. Keep the same design, the same arrangement, the same proportions, the same viewing angle and the same colours as in the first image; repair its ragged cut-out edges and remove every remnant of green grass and every green or white fringe. The space beside and between ribbons and board outside the object is EMPTY and fully transparent. The second attached image shows only the required finish and line quality, do not draw that object. Soft watercolour shading instead of harsh, over-sharpened black strokes. Hand-coloured pen drawing in European picture-book style: firm warm dark-brown ink outlines, fine hatching, translucent watercolour washes, warm light from the upper left. Generate on a true transparent background (RGBA PNG with alpha channel transparency - no white backdrop, no checkerboard pattern, no solid-background drop shadow). The dark ink outline is the outermost edge: no white, cream or green halo. No cast shadow, no text. Clear margins, nothing cropped at the edges.
+```
+
+### Rosette in Silber
+
+Weg: Nano Banana 3. Falsch: überschärft gezeichnet, gezackter weißer Rand, Stilbruch gegen die Ehrenrosetten und Pokale. Schwächer als bei Bronze, gehört aber zur selben Reihe.
+
+- Schlüssel: trophaee-rosette-silber
+- Format: 2:3 portrait
+- Referenzen: packages/app/src/raeume/bilder/trophaeenzimmer/trophaee-rosette-silber.webp, packages/app/src/raeume/bilder/trophaeenzimmer/trophaee-ehrenrosette-regional.webp
+
+```text
+Redraw the object from the first attached image as a clean, high-resolution game asset: a prize rosette of pleated silver-white satin with a plain silver button in the centre and two broad ribbon tails, mounted on an upright dark wooden board on a flat dark wooden base. Keep the same design, the same arrangement, the same proportions, the same viewing angle and the same colours as in the first image; repair its ragged cut-out edges and remove every remnant of green grass and every green or white fringe. The space beside and between ribbons and board outside the object is EMPTY and fully transparent. The second attached image shows only the required finish and line quality, do not draw that object. Soft watercolour shading instead of harsh, over-sharpened black strokes. Hand-coloured pen drawing in European picture-book style: firm warm dark-brown ink outlines, fine hatching, translucent watercolour washes, warm light from the upper left. Generate on a true transparent background (RGBA PNG with alpha channel transparency - no white backdrop, no checkerboard pattern, no solid-background drop shadow). The dark ink outline is the outermost edge: no white, cream or green halo. No cast shadow, no text. Clear margins, nothing cropped at the edges.
+```
+
+### Pokal Rennen in Gold
+
+Weg: Nano Banana 3. Falsch: heller Rand an Flügeln und Säule, nur auf dunklem Schrankgrund zu sehen; geringer Vorrang.
+
+- Schlüssel: trophaee-rennen-gold
+- Format: 2:3 portrait
+- Referenzen: packages/app/src/raeume/bilder/trophaeenzimmer/trophaee-rennen-gold.webp
+
+```text
+Redraw the object from the first attached image as a clean, high-resolution game asset: a golden trophy: a seated dragon with spread wings on a crowned golden column on a dark wooden block. Keep the same design, the same arrangement, the same proportions, the same viewing angle and the same colours as in the first image; repair its ragged cut-out edges and remove every remnant of green grass and every green or white fringe. The spaces between wings, head and body are EMPTY and fully transparent. Hand-coloured pen drawing in European picture-book style: firm warm dark-brown ink outlines, fine hatching, translucent watercolour washes, warm light from the upper left. Generate on a true transparent background (RGBA PNG with alpha channel transparency - no white backdrop, no checkerboard pattern, no solid-background drop shadow). The dark ink outline is the outermost edge: no white, cream or green halo. No cast shadow, no text. Clear margins, nothing cropped at the edges.
+```
+
+### Trainingsplatz auf der Übersicht
+
+Weg: Nano Banana 3. Falsch: Zaun und Masten mit weißen und grünen Rändern (im Herbst sind die Masten zur Hälfte weiß). Eine Fassung ohne Gras reicht für Frühling, Sommer und Herbst (`hof/trainingsplatz`, `-fruehling`, `-herbst`).
+
+- Schlüssel: hof-trainingsplatz
+- Format: 3:2 landscape
+- Referenzen: packages/app/src/raeume/bilder/hof/trainingsplatz.webp, packages/app/src/raeume/bilder/hof/stall-1.webp
+
+```text
+Redraw the object from the first attached image as a clean, high-resolution game asset: a small training ground seen from above at an angle: a rectangular paddock with a low brown wooden rail fence, an oval sand pit in the middle, two tall wooden poles with red swallow-tailed pennants, and one round straw target on a wooden stand in the back corner. Keep the same design, the same arrangement, the same proportions, the same viewing angle and the same colours as in the first image; repair its ragged cut-out edges and remove every remnant of green grass and every green or white fringe. Inside the paddock, between the rails and around the sand pit everything is EMPTY and fully transparent. The second attached image shows only the required finish of the neighbouring building, do not draw it. There is NO grass, meadow or ground around or under the object, so that it can stand on green grass, autumn leaves and snow alike. Hand-coloured pen drawing in European picture-book style: firm warm dark-brown ink outlines, fine hatching, translucent watercolour washes, warm light from the upper left. Generate on a true transparent background (RGBA PNG with alpha channel transparency - no white backdrop, no checkerboard pattern, no solid-background drop shadow). The dark ink outline is the outermost edge: no white, cream or green halo. No cast shadow, no text. Clear margins, nothing cropped at the edges.
+```
+
+### Trainingsplatz auf der Übersicht im Winter
+
+Weg: Nano Banana 3. Falsch: weiße Doppelbilder neben Pfosten und Masten, grüne Kanten, als einziger Bau ohne Schnee.
+
+- Schlüssel: hof-trainingsplatz-winter
+- Format: 3:2 landscape
+- Referenzen: packages/app/src/raeume/bilder/hof/trainingsplatz.webp, packages/app/src/raeume/bilder/hof/stall-1-winter.webp
+
+```text
+Redraw the object from the first attached image as a clean, high-resolution game asset: a small training ground seen from above at an angle: a rectangular paddock with a low brown wooden rail fence, an oval sand pit in the middle, two tall wooden poles with red swallow-tailed pennants, and one round straw target on a wooden stand in the back corner. It is WINTER: thin caps of snow with cool blue-grey shading lie on the fence rails, on the posts, on the pole tops and on the target, and a little snow lies along the edge of the sand pit. Keep the same design, the same arrangement, the same proportions, the same viewing angle and the same colours as in the first image; repair its ragged cut-out edges and remove every remnant of green grass and every green or white fringe. Inside the paddock, between the rails and around the sand pit everything is EMPTY and fully transparent, there is no snow surface on the ground. Every post and pole appears exactly once, without a pale double beside it. The second attached image shows only how snow is drawn on the neighbouring building, do not draw it. There is NO grass, meadow or ground around or under the object, so that it can stand on green grass, autumn leaves and snow alike. Hand-coloured pen drawing in European picture-book style: firm warm dark-brown ink outlines, fine hatching, translucent watercolour washes, warm light from the upper left. Generate on a true transparent background (RGBA PNG with alpha channel transparency - no white backdrop, no checkerboard pattern, no solid-background drop shadow). The dark ink outline is the outermost edge: no white, cream or green halo. No cast shadow, no text. Clear margins, nothing cropped at the edges.
+```
+
+### Glasprisma
+
+Weg: Nano Banana 3. Falsch: kleines Loch in der rechten Fläche; geringer Vorrang.
+
+- Schlüssel: glasprisma
+- Format: 1:1 square
+- Referenzen: packages/app/src/raeume/bilder/hort/glasprisma.webp
+
+```text
+Redraw the object from the first attached image as a clean, high-resolution game asset: a three-sided glass pyramid prism with rainbow light along its edges and a small brass cap at the lower right corner. Keep the same design, the same arrangement, the same proportions, the same viewing angle and the same colours as in the first image; repair its ragged cut-out edges and remove every remnant of green grass and every green or white fringe. The rainbow-coloured right face of the prism has a small ragged hole: close it. The whole glass body is opaque and painted, without any transparent spot inside. Hand-coloured pen drawing in European picture-book style: firm warm dark-brown ink outlines, fine hatching, translucent watercolour washes, warm light from the upper left. Generate on a true transparent background (RGBA PNG with alpha channel transparency - no white backdrop, no checkerboard pattern, no solid-background drop shadow). The dark ink outline is the outermost edge: no white, cream or green halo. No cast shadow, no text. Clear margins, nothing cropped at the edges.
+```
+
 ## Winterfassungen (B2)
 
 Im Winter liegt der Hof im Schnee, die Ausflugsbilder sind sommergrün. Bis dahin erscheint das Grundbild. Erst die häufigen Alltagsszenen, dann die Ketten. Beim Ansehen prüfen, ob das Motiv der Szene noch da ist und zum Wintertext passt (ein erster Versuch verlor die Pilze, an der Sennhütte standen Kühe im Schnee).

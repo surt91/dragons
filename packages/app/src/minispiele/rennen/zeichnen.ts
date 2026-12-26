@@ -8,9 +8,9 @@
 import { RENNLAUF, RENN_WELT_HOEHE, type Rennklasse, SCHRITTMACHER, rennlauf } from '@drachen/kern';
 import type { FlugAnimation } from './flug.ts';
 import { type FelsBild, bodenLandschaft, gelaende } from './felspfad.ts';
-import { type EbenenSatz, type Linien, type SatzJeKlasse, ebenenBilder, kachelEbenen, zeichneStreckenStuecke } from './ebenen.ts';
+import { type EbenenSatz, type Linien, type Luftstrich, type SatzJeKlasse, ebenenBilder, kachelEbenen, satzBilder, zeichneStreckenStuecke } from './ebenen.ts';
 import { RENN_KULISSE } from './kulisse.ts';
-import { kulissenBild } from '../kulissenbild.ts';
+import { kulissenBild, ladeKulisse } from '../kulissenbild.ts';
 import type { BildId } from '../../raeume/typen.ts';
 
 export const BREITE = 960;
@@ -67,7 +67,7 @@ export interface RennBild {
   /** Im Feldrennen (C8): alle Gegner mit aktuellem Zustand, Sprite, Flügelschlag und Tiefenebene. */
   feldgegner?: readonly FeldgegnerBild[];
   /**
-   * Gemalte Parallax-Ebenen der Strecke (Festtag je Rennklasse oder Ort der Renn-Probe, `ebenen.ts`). Ihre `klasse`
+   * Gemalte Parallax-Ebenen der Strecke (Festtag je Rennklasse und Jahreszeit oder Ort der Renn-Probe, `ebenen.ts`). Ihre `klasse`
    * entscheidet Flug- oder Bodenrennen; der Boden-Satz bringt sein Gelände mit.
    */
   ebenen: EbenenSatz;
@@ -94,6 +94,17 @@ const FLUG_TORE = {
   durch: 'minispiele/flug-tor-durch' as BildId,
   verpasst: 'minispiele/flug-tor-verfehlt' as BildId,
 } as const;
+
+/** Lädt die Bilder eines Satzes (und nur seine) schon mit der Vorschau, damit sie beim Start stehen. */
+export function ladeRennbilder(satz: EbenenSatz): void {
+  for (const id of satzBilder(satz)) ladeKulisse(id);
+}
+
+/** Farbe und Deckkraft der Luftlinien (Windschatten, darin fliegend, Sprint) je Strich des Satzes. */
+const LUFTLINIEN = {
+  weiss: { spur: 'rgba(255, 255, 255, 0.5)', drin: 'rgba(255, 255, 255, 0.9)', sprint: 'rgba(255, 250, 238, 0.85)' },
+  tusche: { spur: 'rgba(58, 74, 98, 0.4)', drin: 'rgba(58, 74, 98, 0.8)', sprint: 'rgba(58, 74, 98, 0.65)' },
+} as const satisfies Readonly<Record<Luftstrich, { readonly spur: string; readonly drin: string; readonly sprint: string }>>;
 
 /** Rückfall, solange die gemalten Parallax-Ebenen noch nachladen: Himmel, Sonne, Wolken und Bergketten. */
 function landschaft(ctx: CanvasRenderingContext2D, kameraX: number, zeit: number): void {
@@ -405,7 +416,8 @@ function windschattenSpur(ctx: CanvasRenderingContext2D, b: RennBild, kameraX: n
   const von = rx - RENNLAUF.windschattenAbstand[1] * b.reise * S;
   const bis = rx - RENNLAUF.windschattenAbstand[0] * b.reise * S;
   if (bis < -10 || von > BREITE + 10) return;
-  ctx.strokeStyle = drin ? 'rgba(255, 255, 255, 0.9)' : 'rgba(255, 255, 255, 0.5)';
+  const farben = LUFTLINIEN[b.ebenen.luftstrich];
+  ctx.strokeStyle = drin ? farben.drin : farben.spur;
   ctx.lineWidth = drin ? 3 : 2;
   const versatz = b.bewegung ? (b.zeit * 160) % 40 : 0;
   for (const dy of [-34, -12, 12, 34]) {
@@ -423,8 +435,8 @@ function windschattenSpur(ctx: CanvasRenderingContext2D, b: RennBild, kameraX: n
   ctx.lineDashOffset = 0;
 }
 
-function geschwindigkeitsLinien(ctx: CanvasRenderingContext2D, x: number, y: number, zeit: number): void {
-  ctx.strokeStyle = 'rgba(255, 250, 238, 0.85)';
+function geschwindigkeitsLinien(ctx: CanvasRenderingContext2D, x: number, y: number, zeit: number, farbe: string): void {
+  ctx.strokeStyle = farbe;
   ctx.lineWidth = 2.5;
   ctx.lineCap = 'round';
   for (let i = 0; i < 5; i++) {
@@ -526,7 +538,7 @@ export function zeichneRennen(ctx: CanvasRenderingContext2D, massstab: number, b
   // Eigener Drache
   const px = DRACHE_X;
   const py = z.y * S;
-  if (z.sprintet) geschwindigkeitsLinien(ctx, px, py, b.zeit);
+  if (z.sprintet) geschwindigkeitsLinien(ctx, px, py, b.zeit, LUFTLINIEN[b.ebenen.luftstrich].sprint);
   if (z.erschoepft) erschoepfung(ctx, px, py, b.zeit);
   if (b.sprite) {
     const neigung = Math.atan2(z.vy, z.tempo) * 0.8;

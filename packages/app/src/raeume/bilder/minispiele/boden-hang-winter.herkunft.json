@@ -1,0 +1,22 @@
+{
+  "art": "minispiel-parallax",
+  "schluessel": "minispiele/boden-hang-winter",
+  "stil": "papier-federaquarell",
+  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+  "werkzeug": "werkzeuge/raeume/rennen_winter.py",
+  "seed": 73,
+  "verfahren": "Bearbeitung des Grundbilds (Qwen-Edit) -> ausgerichtet -> Kachelrand überblendet -> Ton -> Alphakanal des Grundbilds",
+  "ton": [
+    0.91,
+    0.913,
+    0.9
+  ],
+  "beschreibung": "Verschneiter Geröllhang für das Bodenrennen im Winter",
+  "grundbild": "minispiele/boden-hang",
+  "prompt": "Repaint this very same picture in deep winter. Overlay-exact edit: every contour, tree, stone and ink line stays at exactly the same position, size and shape; the outline against the plain pale blue background does not change and the background stays plain and empty. The whole slope is covered with calm, even, trodden snow; the slanted strata lines remain as faint blue-grey shadow lines and hatching, a few small stones and dry brown grass tufts poke through. The rocky ridge at the top is bare grey rock with snow on its ledges. Keep the slope calm and uncluttered. The snow is not paper white: it is a soft pale blue-grey watercolour wash with calm blue-grey shadows and fine ink hatching, only the crests are lighter. No green and no yellow anywhere. Same hand-coloured pen drawing technique: warm brown ink outlines, fine hatching, transparent watercolour. No new objects, no animals, no people, no text.",
+  "datum": "2026-12-26",
+  "groesse": [
+    1920,
+    640
+  ]
+}

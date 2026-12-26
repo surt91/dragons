@@ -1,29 +1,44 @@
 /**
  * Ebenen-Sätze der Rennen (P8, Q3, Q5/Q6): Jedes Bild eines Satzes – Ebenen, Start- und Zielstück, beim Bodenrennen
- * das Gelände – steht im Manifest, und der Satz eines Probenorts passt zur Rennklasse seiner Probe.
+ * das Gelände – steht im Manifest, der Festtag folgt im Winter der Jahreszeit, und der Satz eines Probenorts passt zur Rennklasse seiner Probe.
  */
 import { describe, expect, it } from 'vitest';
-import { PROBEN_KULISSEN, type ProbenKulisse } from '@drachen/kern';
+import { type Jahreszeit, PROBEN_KULISSEN, type ProbenKulisse, type Rennklasse } from '@drachen/kern';
 import MANIFEST from '../src/raeume/bilder/manifest.json';
-import { BRANDUNG, type EbenenBild, type EbenenSatz, FESTTAG_EBENEN, kachelEbenen } from '../src/minispiele/rennen/ebenen.ts';
-import { PROBEN_STRECKE } from '../src/minispiele/proben.ts';
+import { BRANDUNG, type EbenenBild, type EbenenSatz, FESTTAG_EBENEN, kachelEbenen, satzBilder } from '../src/minispiele/rennen/ebenen.ts';
+import { bild } from '../src/raeume/bilder.ts';
+import type { BildId } from '../src/raeume/typen.ts';
+import { PROBEN_STRECKE, rennHintergrund } from '../src/minispiele/proben.ts';
 
 const SAETZE: readonly [string, EbenenSatz][] = [
-  ...Object.entries(FESTTAG_EBENEN).map(([k, s]): [string, EbenenSatz] => [`festtag-${k}`, s]),
+  ...Object.entries(FESTTAG_EBENEN).flatMap(([k, je]) => Object.entries(je).map(([j, s]): [string, EbenenSatz] => [`festtag-${k}-${j}`, s])),
   ...Object.entries(PROBEN_STRECKE).flatMap(([k, s]): [string, EbenenSatz][] => (s ? [[`probe-${k}`, s]] : [])),
 ];
 
 describe('Ebenen-Sätze der Rennen', () => {
   it.each(SAETZE)('%s: alle Bilder stehen im Manifest', (_, satz) => {
-    const gelaende = satz.klasse === 'boden' ? Object.values(satz.gelaende).flat() : [];
-    const anfaenge = satz.ebenen.flatMap((e) => (e.anfang ? [e.anfang.bild] : []));
-    const ids = [
-      ...satz.ebenen.map((e) => e.bild),
-      ...anfaenge,
-      ...[...(satz.start ?? []), ...(satz.ziel ?? [])].map((st) => st.bild),
-      ...gelaende,
-    ];
-    expect(ids.filter((id) => !(id in MANIFEST))).toEqual([]);
+    expect(satzBilder(satz).filter((id) => !(id in MANIFEST))).toEqual([]);
+  });
+
+  describe.each(Object.keys(FESTTAG_EBENEN) as Rennklasse[])('Festtag, %s', (klasse) => {
+    const satz = (j: Jahreszeit): EbenenSatz => rennHintergrund(null, klasse, j).ebenen;
+
+    it('Herbst und Sommer zeigen dieselben Bilder wie der Frühling, nur der Winter eigene', () => {
+      expect(satz('sommer')).toBe(satz('fruehling'));
+      expect(satz('herbst')).toBe(satz('fruehling'));
+      const gruen = satzBilder(satz('fruehling'));
+      expect(gruen.filter((id) => id.endsWith('-winter'))).toEqual([]);
+      for (const [i, id] of satzBilder(satz('winter')).entries()) expect([gruen[i], `${gruen[i]}-winter`]).toContain(id);
+    });
+
+    it('Winterbilder sind deckungsgleich mit ihrem Grundbild und laden nur bei Bedarf', () => {
+      const winter = satzBilder(satz('winter')).filter((id) => id.endsWith('-winter'));
+      expect(winter.length).toBeGreaterThan(0);
+      for (const id of winter) {
+        const { breite, hoehe, fuss } = bild(id.slice(0, -'-winter'.length) as BildId);
+        expect(bild(id), id).toMatchObject({ breite, hoehe, fuss, vorladen: 'bedarf' });
+      }
+    });
   });
 
   it.each(Object.entries(PROBEN_STRECKE).filter(([, s]) => s !== null))('probe-%s: Satz passt zur Rennklasse der Probe', (k, satz) => {
@@ -38,6 +53,7 @@ describe('Ebenen-Sätze der Rennen', () => {
 
     const aufrufe: Array<{ img: unknown; x: number; w: number }> = [];
     const ctx = {
+      getTransform: () => ({ a: 1.5 }),
       drawImage(img: unknown, x: number, _y: number, w: number) {
         aufrufe.push({ img, x, w });
       },

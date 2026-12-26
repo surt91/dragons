@@ -19,3 +19,8 @@ export function kulissenBild(id: BildId): HTMLImageElement | null {
   }
   return img.complete && img.naturalWidth > 0 ? img : null;
 }
+
+/** Lädt die Kulisse schon vor dem Start (Vorschau des Minispiels), damit sie im ersten Bild steht; `null`: keine gemalte. */
+export function ladeKulisse(id: BildId | null): void {
+  if (id) kulissenBild(id);
+}

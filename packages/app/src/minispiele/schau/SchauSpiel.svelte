@@ -13,6 +13,7 @@
   import Spielbuehne from '../Spielbuehne.svelte';
   import { Spielschleife, canvasAnpassen } from '../spielschleife.svelte.ts';
   import { Taktgeber } from '../ton.ts';
+  import type { BildId } from '../../raeume/typen.ts';
   import type { MinispielErgebnis, Testmodus } from '../typen.ts';
   import {
     MERKMAL_INFO,
@@ -47,6 +48,8 @@
 
   interface Props {
     programm: Programm;
+    /** Gemalte 16:9-Kulisse: der Schauring der Jahreszeit. */
+    kulisseBild: BildId;
     sprite: Sprite | null;
     /** Gemalte Figur des Richters; `null`, solange sie lädt (dann steht nur das Pult da). */
     richterBild: RichterBild | null;
@@ -67,7 +70,7 @@
   }
 
   let {
-    programm, sprite, richterBild, richterBilder, schauGegner = [], dracheName = 'Dein Drache', seed, punkteBei, erscheinungTeile = [], testmodus, haltBei, onfertig,
+    programm, kulisseBild, sprite, richterBild, richterBilder, schauGegner = [], dracheName = 'Dein Drache', seed, punkteBei, erscheinungTeile = [], testmodus, haltBei, onfertig,
   }: Props = $props();
 
   let canvas = $state<HTMLCanvasElement | null>(null);
@@ -317,6 +320,7 @@
         zeichneSchau(ctx, canvasAnpassen(canvas, BREITE), {
           zeit: t,
           programm,
+          kulisseBild,
           sprite,
           treffer,
           rueckmeldung,

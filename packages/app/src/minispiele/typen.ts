@@ -8,7 +8,7 @@
  *
  * Diese Datei ist frei von DOM und Svelte, damit Logik und Tests sie nutzen können.
  */
-import { ASSISTENZ_P, type Aussehen, type Ausfuehrung, type Platzierung, type ProbenKulisse, type ProbenMass, SPIELSTAERKEN, type Spielstaerke, type kartelesen } from '@drachen/kern';
+import { ASSISTENZ_P, type Aussehen, type Ausfuehrung, type Jahreszeit, type Platzierung, type ProbenKulisse, type ProbenMass, SPIELSTAERKEN, type Spielstaerke, type kartelesen } from '@drachen/kern';
 
 export { type Leistungswerte, P_SAUBER, auf01, wert } from '@drachen/kern';
 import type { Leistungswerte } from '@drachen/kern';
@@ -18,6 +18,8 @@ interface MinispielEingabe {
   werte: Leistungswerte;
   /** Bestimmt Strecke, Richter, Takt usw.; gleicher Seed → gleiches Spiel. */
   seed: number;
+  /** Jahreszeit, in der gespielt wird: die des Festtags, im Übungslauf und in der Probe die des Spielstands. */
+  jahreszeit: Jahreszeit;
   /** Assistenzmodus: kein Spiel, sofort `p = 0,5`. */
   assistenz?: boolean;
   /** Die anderen Starter mit ihrem Ergebnis (aus der Startvorbereitung); leer auf der Entwicklerseite. */

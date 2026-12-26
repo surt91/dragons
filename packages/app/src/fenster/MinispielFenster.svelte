@@ -9,7 +9,7 @@
   import { untrack } from 'svelte';
   import {
     ARTEN, ATTRIBUTE, type AttributId, REFERENZ_AUSSEHEN, type Startvorbereitung, TURNIERRUNDE,
-    aushaengeschilderImFeld, gestuetsName, pruefeAntreten, rennart, startvorbereitung, treteAn, type Ausfuehrung,
+    aushaengeschilderImFeld, gestuetsName, kalender, pruefeAntreten, rennart, startvorbereitung, treteAn, type Ausfuehrung,
   } from '@drachen/kern';
   import Fenster from './Fenster.svelte';
   import Info from '../lib/komponenten/Info.svelte';
@@ -182,7 +182,7 @@
   {:else}
     <Fenster breite="voll" klasse="mit-minispiel" titel={fest.veranstaltung.name} untertitel="Start von {fest.drache.name}" fuss={aus.laeuft || gewertet ? undefined : fuss} onschliessen={() => aus.verlassen()}>
       {#key fest.start.turnier?.runde ?? 'einzel'}
-        <Minispiel einsatz={einsatz(fest)} aussehen={fest.drache.aussehen} werte={werte(fest)} feld={fest.feld} drache={fest.drache.name} gestuet={spiel.stand.gestuet.name} assistenz={fest.assistenzmodus} {testmodus} {haltBei} />
+        <Minispiel einsatz={einsatz(fest)} jahreszeit={kalender(fest.veranstaltung.woche).jahreszeit} aussehen={fest.drache.aussehen} werte={werte(fest)} feld={fest.feld} drache={fest.drache.name} gestuet={spiel.stand.gestuet.name} assistenz={fest.assistenzmodus} {testmodus} {haltBei} />
       {/key}
     </Fenster>
   {/if}

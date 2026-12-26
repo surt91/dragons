@@ -44,15 +44,15 @@
     paar: Kampfpaar | null;
     /** Richter im Turnier/Ligakampf (`null` bei einer Abenteuer-Probe ohne Turnierrichter). */
     richter: { readonly name: string; readonly bild: RichterBild | null } | null;
-    /** Optionale gemalte 16:9-Kulisse (z. B. Steinkreis oder Gruft bei Abenteuer-Proben). */
-    kulisseBild?: BildId | null;
+    /** Gemalte 16:9-Kulisse: Kampfring der Jahreszeit bzw. Ort der Abenteuer-Probe (`null`: gezeichneter Kampfring). */
+    kulisseBild: BildId | null;
     seed: number;
     testmodus?: Testmodus;
     haltBei?: number;
     onfertig: (ergebnis: MinispielErgebnis) => void;
   }
 
-  let { aufgabe, drache, gegner, paar, richter, kulisseBild = null, seed, testmodus, haltBei, onfertig }: Props = $props();
+  let { aufgabe, drache, gegner, paar, richter, kulisseBild, seed, testmodus, haltBei, onfertig }: Props = $props();
 
   let canvas = $state<HTMLCanvasElement | null>(null);
   let ab = $state.raw<Ablauf>(untrack(() => beginne(aufgabe, 0)));
@@ -76,7 +76,7 @@
   const andererName = $derived(aktiverSeite === 'gegner' ? drache : gegner.name);
   /** Lage je Kommando (Kern): wie stark beide sind – was der Ausgang mitbestimmt, ohne die Absicht. */
   const ringDeko = $derived.by((): RingDeko | null => {
-    if (kulisseBild) return null;
+    if (richter === null) return null;
     const pool = kampfart === 'ko' ? RING_DEKO_KO : RING_DEKO_BAENDER;
     return pool[Math.abs(aufgabe.seed) % pool.length]!;
   });

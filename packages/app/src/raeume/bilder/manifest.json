@@ -5910,6 +5910,24 @@
     "vorladen": "bedarf",
     "zweiX": "minispiele/kulisse-kampf@2x.webp"
   },
+  "minispiele/kulisse-kampf-herbst": {
+    "datei": "minispiele/kulisse-kampf-herbst.webp",
+    "art": "hintergrund",
+    "breite": 1920,
+    "hoehe": 1080,
+    "quelle": "nano-banana: kulissen-jahreszeit",
+    "vorladen": "bedarf",
+    "zweiX": "minispiele/kulisse-kampf-herbst@2x.webp"
+  },
+  "minispiele/kulisse-kampf-winter": {
+    "datei": "minispiele/kulisse-kampf-winter.webp",
+    "art": "hintergrund",
+    "breite": 1920,
+    "hoehe": 1080,
+    "quelle": "nano-banana: kulissen-jahreszeit",
+    "vorladen": "bedarf",
+    "zweiX": "minispiele/kulisse-kampf-winter@2x.webp"
+  },
   "minispiele/kulisse-probe-eiche": {
     "datei": "minispiele/kulisse-probe-eiche.webp",
     "art": "hintergrund",
@@ -5973,6 +5991,33 @@
     "vorladen": "bedarf",
     "zweiX": "minispiele/kulisse-schau@2x.webp"
   },
+  "minispiele/kulisse-schau-herbst": {
+    "datei": "minispiele/kulisse-schau-herbst.webp",
+    "art": "hintergrund",
+    "breite": 1920,
+    "hoehe": 1080,
+    "quelle": "nano-banana: kulissen-jahreszeit",
+    "vorladen": "bedarf",
+    "zweiX": "minispiele/kulisse-schau-herbst@2x.webp"
+  },
+  "minispiele/kulisse-schau-sommer": {
+    "datei": "minispiele/kulisse-schau-sommer.webp",
+    "art": "hintergrund",
+    "breite": 1920,
+    "hoehe": 1080,
+    "quelle": "nano-banana: kulissen-jahreszeit",
+    "vorladen": "bedarf",
+    "zweiX": "minispiele/kulisse-schau-sommer@2x.webp"
+  },
+  "minispiele/kulisse-schau-winter": {
+    "datei": "minispiele/kulisse-schau-winter.webp",
+    "art": "hintergrund",
+    "breite": 1920,
+    "hoehe": 1080,
+    "quelle": "nano-banana: kulissen-jahreszeit",
+    "vorladen": "bedarf",
+    "zweiX": "minispiele/kulisse-schau-winter@2x.webp"
+  },
   "minispiele/kulisse-zielschiessen-kruege": {
     "datei": "minispiele/kulisse-zielschiessen-kruege.webp",
     "art": "hintergrund",
@@ -5981,6 +6026,24 @@
     "quelle": "Nano Banana: v1.0-abrundung",
     "vorladen": "bedarf",
     "zweiX": "minispiele/kulisse-zielschiessen-kruege@2x.webp"
+  },
+  "minispiele/kulisse-zielschiessen-kruege-herbst": {
+    "datei": "minispiele/kulisse-zielschiessen-kruege-herbst.webp",
+    "art": "hintergrund",
+    "breite": 1920,
+    "hoehe": 1080,
+    "quelle": "nano-banana: kulissen-jahreszeit",
+    "vorladen": "bedarf",
+    "zweiX": "minispiele/kulisse-zielschiessen-kruege-herbst@2x.webp"
+  },
+  "minispiele/kulisse-zielschiessen-kruege-winter": {
+    "datei": "minispiele/kulisse-zielschiessen-kruege-winter.webp",
+    "art": "hintergrund",
+    "breite": 1920,
+    "hoehe": 1080,
+    "quelle": "nano-banana: kulissen-jahreszeit",
+    "vorladen": "bedarf",
+    "zweiX": "minispiele/kulisse-zielschiessen-kruege-winter@2x.webp"
   },
   "minispiele/kulisse-zielschiessen-scheiben": {
     "datei": "minispiele/kulisse-zielschiessen-scheiben.webp",
@@ -5991,6 +6054,24 @@
     "vorladen": "bedarf",
     "zweiX": "minispiele/kulisse-zielschiessen-scheiben@2x.webp"
   },
+  "minispiele/kulisse-zielschiessen-scheiben-herbst": {
+    "datei": "minispiele/kulisse-zielschiessen-scheiben-herbst.webp",
+    "art": "hintergrund",
+    "breite": 1920,
+    "hoehe": 1080,
+    "quelle": "nano-banana: kulissen-jahreszeit",
+    "vorladen": "bedarf",
+    "zweiX": "minispiele/kulisse-zielschiessen-scheiben-herbst@2x.webp"
+  },
+  "minispiele/kulisse-zielschiessen-scheiben-winter": {
+    "datei": "minispiele/kulisse-zielschiessen-scheiben-winter.webp",
+    "art": "hintergrund",
+    "breite": 1920,
+    "hoehe": 1080,
+    "quelle": "nano-banana: kulissen-jahreszeit",
+    "vorladen": "bedarf",
+    "zweiX": "minispiele/kulisse-zielschiessen-scheiben-winter@2x.webp"
+  },
   "minispiele/kulisse-zielschiessen-weite": {
     "datei": "minispiele/kulisse-zielschiessen-weite.webp",
     "art": "hintergrund",
@@ -5999,6 +6080,24 @@
     "quelle": "Nano Banana: v1.0-abrundung",
     "vorladen": "bedarf",
     "zweiX": "minispiele/kulisse-zielschiessen-weite@2x.webp"
+  },
+  "minispiele/kulisse-zielschiessen-weite-herbst": {
+    "datei": "minispiele/kulisse-zielschiessen-weite-herbst.webp",
+    "art": "hintergrund",
+    "breite": 1920,
+    "hoehe": 1080,
+    "quelle": "nano-banana: kulissen-jahreszeit",
+    "vorladen": "bedarf",
+    "zweiX": "minispiele/kulisse-zielschiessen-weite-herbst@2x.webp"
+  },
+  "minispiele/kulisse-zielschiessen-weite-winter": {
+    "datei": "minispiele/kulisse-zielschiessen-weite-winter.webp",
+    "art": "hintergrund",
+    "breite": 1920,
+    "hoehe": 1080,
+    "quelle": "nano-banana: kulissen-jahreszeit",
+    "vorladen": "bedarf",
+    "zweiX": "minispiele/kulisse-zielschiessen-weite-winter@2x.webp"
   },
   "minispiele/nebel-ausgang": {
     "datei": "minispiele/nebel-ausgang.webp",

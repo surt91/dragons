@@ -82,7 +82,7 @@
         {/each}
       </ul>
       {#each anerkannt.filter((f) => f.id === urkunde) as f (f.id)}
-        <Urkunde aussteller="Züchterverband · {datumText(f.woche)}">
+        <Urkunde aussteller="Verband der Drachenzüchter · {datumText(f.woche)}">
           <p>Der Verband erkennt an den Farbschlag</p>
           <p class="gross">„{f.name}“</p>
           <p>des {genitiv(f.art)} – {f.auspraegung} –,<br />gezüchtet vom Gestüt {s.gestuet.name}.</p>

@@ -4,15 +4,12 @@ Status: Entwurf
 
 Abgeschlossene Phasen (0–5, Langzeit-Slice) und die erledigten Punkte von Phase 6 stehen im [Roadmap-Archiv](roadmap-archiv.md). Hier bleibt nur, was noch offen ist.
 
-## Offen aus früheren Phasen
-
-- [ ] **Spieltest durch den Auftraggeber** (erste Runde am 2026-11-13, [Befunde](reviews/2026-11-13-spieltest-befunde.md); offen bleiben die Zeit je Spieljahr und die Fragen zu Texten und Ruf; [Anleitung und Fragen](spieltest-langzeit-slice.md); vorbereitete Spielstände für Jahr 3, Jahr 8 und kurz vor einem Abschied liegen bereit): die ersten zwei Stunden, dazu ein vorbereiteter Spielstand im achten Jahr, damit Ruhestand und Abschied spielbar werden. Dabei messen, wie viele echte Stunden ein Drachenleben dauert (entschieden am 2026-11-13: [lange Drachenleben](balancing.md#lange-drachenleben-2026-11-13)).
-
 ## Phase 6 – Feinschliff und Veröffentlichung
 
 Erledigt: siehe [Roadmap-Archiv, Phase 6](roadmap-archiv.md#phase-6--feinschliff-und-veröffentlichung-erledigte-punkte).
 
-- Veröffentlichung: Das Spiel heißt „Drachengestüt“ und bleibt vorerst privat, bis Spieltest und Abnahme durch sind (Auftraggeber 2026-12-24)
+- [ ] **Offene Bilder vor 1.0 abarbeiten** *(Auftraggeber 2026-12-26)*: alles in der [Bilderliste](grafik/bilder-offen.md) neu machen und einbauen, mit Nano Banana 3 (freigestellt mit Transparenz) oder dem Bildserver. Dazu gehören die Funde der Bildprüfung aller Räume vom 2026-12-26 (Aufsätze ohne Anschluss, uneinheitliche Raumteile, weiße Ränder). Erledigt ist der Punkt, wenn die Liste leer ist und jedes Bild im Spiel angesehen wurde.
+- Veröffentlichung: Das Spiel heißt „Drachengestüt“ und bleibt vorerst privat, bis Spieltest und Abnahme durch sind (Auftraggeber 2026-12-24); der Spieltest ist am 2026-12-26 abgenommen
   - Stand 2026-11-15: Vorladen in zwei Stufen mit Ladebildschirm für die statische Auslieferung ([ADR 0020](entscheidungen/0020-vorladen-in-zwei-stufen.md)); Nachtrag: Teile nach Bedarf und als verlustfreies WebP, Stufe 1 lädt nur die Teile des Stands (Start auf langsamer Leitung etwa halb so lang)
 
 ## Nach 1.0

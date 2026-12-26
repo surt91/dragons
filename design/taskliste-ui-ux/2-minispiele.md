@@ -2,7 +2,7 @@
 
 Pfade ab `packages/app/src/minispiele/`. Angesehen wird mit den Vorführständen (`?fenster=minispiel:…&test=gut&halt=<s>`).
 
-- [ ] **M1 · Startknopf des Kampfes sofort sichtbar.** „Kampf beginnen“ in die feste Fußzeile neben „Später antreten“. Der Spickzettel ist eingeklappt (im Kampf auf Taste H), die beiden Drachen stehen oben neben den Regeln.
+- [x] **M1 · Startknopf des Kampfes sofort sichtbar.** „Kampf beginnen“ in die feste Fußzeile neben „Später antreten“. Der Spickzettel ist eingeklappt (im Kampf auf Taste H), die beiden Drachen stehen oben neben den Regeln.
   - *Fertig, wenn* der Knopf in allen drei Größen und mit großer Schrift ohne Scrollen zu sehen ist.
 - [ ] **M2 · Die Bühne füllt das Fenster.** Im Lauf verschwinden Fenstertitel und Spielleiste. Anzeigen und Steuerung liegen als schmale Bänder auf der Bühne. Gilt für alle Minispiele und Proben (`Minispielrahmen.svelte`, `Spielbuehne.svelte`).
   - ×, „Aufgeben“ und Esc bleiben so sicher wie heute (Rückfrage mit Folge, Esc pausiert). Alle Tastenhinweise bleiben sichtbar.

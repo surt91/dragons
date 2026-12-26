@@ -12,6 +12,7 @@ import { DEMOS } from '../src/lib/demo.ts';
 import { fensterAusText } from '../src/lib/fenster.ts';
 import { GESTUET_LAGE, KARTE_BILD, STADT_LAGE, ZIEL_LAGE, kartenAnsicht } from '../src/lib/karte.ts';
 import { feldBeschreibung, feldName, felder, gelaendeDerKarte, spaltenNamen } from '../src/minispiele/kartelesen/ansicht.ts';
+import { GELAENDE_BILDER, LANDMARKEN_BILDER, kachelFuer } from '../src/minispiele/kartelesen/kacheln.ts';
 import { BILDER, bild, gibtBild, istBedarfsbild, istPlatzhalter } from '../src/raeume/bilder.ts';
 import { WINTERFASSUNG, AUSFLUG_SZENEN_ERSATZBILD, SZENENBILD_FIGUR, SZENENBILD_LAGE, SZENEN_FIGUR_GRUND, SZENEN_LAGEN, ausflugSzeneBild, szenenbildFigur, szenenbildInWoche, szenenbildLage } from '../src/raeume/ausfluege.ts';
 import { erinnerungAnsicht } from '../src/raeume/trophaeen.ts';
@@ -138,6 +139,17 @@ describe('Karte lesen: Ansicht', () => {
     expect(feldBeschreibung(z[4]![5]!)).toBe('F5, Sand, die Spürnase wittert hier nichts');
     expect(z[0]![1]!.zeiger).toBe(true);
     expect(gelaendeDerKarte(aufgabe)).toEqual(['wiese', 'sand']);
+  });
+
+  it('jede Kachel und Landmarke ist gemalt; gleiche Kacheln liegen nie neben- oder untereinander', () => {
+    for (const { lichtung, varianten } of Object.values(GELAENDE_BILDER)) for (const b of [lichtung, ...varianten]) expect(gibtBild(b), b).toBe(true);
+    for (const b of Object.values(LANDMARKEN_BILDER)) expect(gibtBild(b), b).toBe(true);
+    const kachel = (spalte: number, zeile: number) => kachelFuer({ lage: { spalte, zeile }, gelaende: 'wald', landmarke: null });
+    for (let z = 0; z < 5; z++) for (let s = 0; s < 6; s++) {
+      expect(kachel(s, z)).not.toBe(kachel(s + 1, z));
+      expect(kachel(s, z)).not.toBe(kachel(s, z + 1));
+    }
+    expect(kachelFuer({ lage: { spalte: 0, zeile: 0 }, gelaende: 'wald', landmarke: 'eiche' })).toBe(GELAENDE_BILDER.wald.lichtung);
   });
 });
 

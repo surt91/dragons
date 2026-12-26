@@ -337,12 +337,13 @@ export {
 export { rivalenPost } from './rivalen-post.ts';
 export {
   PINNWAND, PINNWAND_ART, PINNWAND_ARTEN, PINNWAND_GRUPPE, PINNWAND_GRUPPEN, PINNWAND_BRIEF, ZETTELFORMEN, AUSSCHNITT_ANLAESSE, AUSSCHNITT_TEXTE,
-  PINNWAND_TEXTE, type PinnwandArt, type PinnwandGruppe, type Zettelform, type AusschnittAnlass,
+  PINNWAND_TEXTE, ZIEL_AB, ZIEL_ARTEN, type ZielArt, type PinnwandArt, type PinnwandGruppe, type Zettelform, type AusschnittAnlass,
 } from './daten/pinnwand.ts';
 export {
   pinnwand, sehePinnwandAn, zeitungsausschnitte, type Pinnwand, type PinnwandEintrag, type PinnwandGruppeInfo, type PinnwandZiel,
   type Zeitungsausschnitt,
 } from './pinnwand.ts';
+export { naechstesZiel, type NaechstesZiel } from './naechstes-ziel.ts';
 export {
   jahreswertung, wertungsRangliste, wertungsTitel, ehreGestuete, ehrenSiege, type Jahreswertung, type Wertungstabelle, type GestuetPunkte,
 } from './jahreswertung.ts';

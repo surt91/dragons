@@ -10,21 +10,27 @@
  * - **Zeitungsausschnitte:** Gewinnt das Aushängeschild eines Rivalen, dem das Gestüt schon begegnet ist, eine
  *   Veranstaltung, tritt es ab oder wird ein Nachfolger vorgestellt, hängt ein Ausschnitt `PINNWAND.ausschnittWochen`
  *   lang. Abgeleitet aus Ergebnissen, Gegnerfeld und Laufbahn – ohne neuen Zufallszug.
+ * - **Nächstes Ziel** (G8): höchstens ein Zettel mit einem langfristigen Ziel (`naechstes-ziel.ts`), der am wenigsten eilt.
  * - **Neu:** Ein Eintrag ist neu, bis die Übersicht ihn gezeigt hat und solange sich sein Stand (`signatur`) seitdem
  *   nicht geändert hat. Gemerkt wird das in `stand.pinnwand` (`sehePinnwandAn`); sonst wird nichts gespeichert.
  */
+import { ARTEN } from '../daten/arten.ts';
+import type { ArtId } from '../daten/referenz-aussehen.ts';
 import { AUSFLUGSZIELE, type AusflugszielId } from './daten/ausfluege.ts';
 import {
   AUSSCHNITT_TEXTE, type AusschnittAnlass, PINNWAND, PINNWAND_ART, PINNWAND_BRIEF, PINNWAND_GRUPPE, PINNWAND_GRUPPEN, PINNWAND_TEXTE,
   type PinnwandArt, type PinnwandGruppe, type Zettelform,
 } from './daten/pinnwand.ts';
 import { LIGA_REIHENFOLGE, LIGEN, NENNUNGSLIMIT, type RivaleId, WETTBEWERBSMODUS } from './daten/wettbewerb.ts';
+import { FARBSCHLAG } from './daten/zucht.ts';
 import { eigeneLiga, eigeneZeile, ligatabelle, naechsterSpieltag } from './kampfliga.ts';
 import { SPIELTAG_WOCHEN } from './kampfliga-plan.ts';
 import { turnierStatusImJahr } from './kampfturnier.ts';
 import { angenommeneLieferauftraege, auftragWuenscheText, passendeDrachenFuerAuftrag } from './auftraege.ts';
 import { type EintragZustand, abenteuerbuch } from './abenteuerbuch.ts';
-import { type Veranstaltung, festtageImJahr, imWettbewerb, mitFesttag, naechsterFesttag, wettbewerbImAkkusativ } from './festtage.ts';
+import { type Veranstaltung, festtageImJahr, imWettbewerb, ligaImDativ, mitFesttag, naechsterFesttag, wettbewerbImAkkusativ } from './festtage.ts';
+import { naechstesZiel } from './naechstes-ziel.ts';
+import { rufDeckelText } from './wettbewerb-ruf.ts';
 import { absoluteWoche, eigeneDrachen, fuelleText, kalender } from './grundlagen.ts';
 import {
   type AushaengeschildImFeld, type AushaengeschildImJahr, RIVALEN_MIT_GESICHT, aushaengeschild, aushaengeschilderImFeld, istAushaengeschild, rivaleBegegnet,
@@ -48,7 +54,9 @@ export type PinnwandZiel =
   | { readonly art: 'person'; readonly personalId: string }
   | { readonly art: 'ei'; readonly eiId: string }
   | { readonly art: 'brief'; readonly briefId: string }
-  | { readonly art: 'dossier'; readonly rivale: RivaleId };
+  | { readonly art: 'dossier'; readonly rivale: RivaleId }
+  | { readonly art: 'farbschlag'; readonly artId: ArtId }
+  | { readonly art: 'ehrengast'; readonly drachenId: string };
 
 export interface PinnwandEintrag {
   readonly art: PinnwandArt;
@@ -387,6 +395,36 @@ function ausschnittQuelle(stand: Spielstand): Roh[] {
   }));
 }
 
+/** Das eine langfristige Ziel. Die Signatur nennt nur, welches es ist: Fortschritt allein macht den Zettel nicht neu. */
+function zielQuelle(stand: Spielstand): Roh[] {
+  const z = naechstesZiel(stand);
+  if (!z) return [];
+  const T = PINNWAND_TEXTE;
+  const roh = (signatur: string, titel: string, zeilen: readonly string[], ziel: PinnwandZiel): Roh[] =>
+    [{ art: 'ziel', schluessel: 'ziel', signatur, frist: null, titel, zeilen, ziel }];
+  switch (z.art) {
+    case 'liga': {
+      // Die höchste Liga, die bei diesem Ruf keinen mehr bringt: Weiter geht es nur in der nächsten
+      const deckel = LIGA_REIHENFOLGE.map((l) => rufDeckelText(z.ist, l)).filter((t) => t !== null).at(-1);
+      return roh(`liga:${z.liga}`, text(T.zielLigaTitel, { fehlt: `${z.soll - z.ist}`, liga: ligaImDativ(z.liga) }),
+        [text(T.zielLiga, { ist: `${z.ist}`, soll: `${z.soll}` }), ...(deckel ? [deckel] : [])], { art: 'anschlagbrett' });
+    }
+    case 'farbschlag': {
+      const f = z.farbschlag;
+      const bis = (ist: number, soll: number) => ({ ist: `${Math.min(ist, soll)}`, soll: `${soll}` });
+      return roh(`farbschlag:${f.art}:${f.locus}:${f.allel}`,
+        text(T.zielFarbschlagTitel, { auspraegung: f.auspraegung, ...bis(f.tiere.length, FARBSCHLAG.mindestTiere) }),
+        [text(T.zielFarbschlagMerkmal, { art: ARTEN[f.art].name, merkmal: f.merkmal }),
+          text(T.zielFarbschlag, bis(f.generationen, FARBSCHLAG.mindestGenerationen)), ...(f.bereit ? [T.zielFarbschlagBereit] : [])],
+        { art: 'farbschlag', artId: f.art });
+    }
+    case 'ehrengast':
+      return roh(`ehrengast:${z.drache.id}`, text(T.zielEhrengastTitel, { name: z.drache.rufname }),
+        [text(T.zielEhrengast, { ist: `${z.ist}`, soll: `${z.soll}` })], { art: 'ehrengast', drachenId: z.drache.id });
+    default: return z satisfies never;
+  }
+}
+
 /** Je Art die eine Quelle; `auftrag` zeigt die angenommenen Lieferaufträge (ADR 0035). */
 const QUELLEN = {
   auftrag: auftragQuelle,
@@ -400,6 +438,7 @@ const QUELLEN = {
   schlupf: schlupfQuelle,
   schonung: schonungQuelle,
   brief: briefQuelle,
+  ziel: zielQuelle,
   ausschnitt: ausschnittQuelle,
 } as const satisfies Readonly<Record<PinnwandArt, (stand: Spielstand) => readonly Roh[]>>;
 

@@ -108,7 +108,7 @@
         data-karte-ziel={z.id}
         data-ansicht={z.ansicht}
         aria-pressed={ausgewaehlt === z.id}
-        aria-label="{z.name}{KARTEN_ANSICHT_TEXT[z.ansicht] ? `: ${KARTEN_ANSICHT_TEXT[z.ansicht]}` : ''}{z.ort.offen ? ', Spur offen' : ''}{z.ort.expeditionen.filter((x) => x.offen).map((x) => `, Expedition ${x.name} möglich`).join('')}"
+        aria-label="{z.name}{KARTEN_ANSICHT_TEXT[z.ansicht] ? `: ${KARTEN_ANSICHT_TEXT[z.ansicht]}` : ''}{z.ort.offen ? ', Spur offen' : ''}{z.ort.expeditionen.filter((x) => x.offen).map((x) => `, Expedition ${x.name}`).join('')}"
         onclick={() => waehleOrt(z.id)}
       >
         {#each z.ort.gehoben as g (g)}<span class="kreuz" aria-hidden="true" data-gehoben={g}>✕</span>{/each}
@@ -164,7 +164,7 @@
   <p class="klein leise legende">
     <span><span class="kreuz" aria-hidden="true">✕</span> Schatz gehoben</span>
     <span><span class="offen" aria-hidden="true">?</span> Spur offen</span>
-    <span><span class="fahne" aria-hidden="true">⚑</span> Expedition möglich<Info von="expedition" /></span>
+    <span><span class="fahne" aria-hidden="true">⚑</span> Expedition<Info von="expedition" /></span>
     <span>gestrichelt: nur gehört<Info von="wandkarte" /></span>
   </p>
   {#snippet fuss()}

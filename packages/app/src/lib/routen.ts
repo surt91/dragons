@@ -54,11 +54,14 @@ export function linkMitAbfrage(ziel: Ziel, abfrage: Record<string, string | numb
   return `${link(ziel, parameter)}?${q.toString()}`;
 }
 
-/** Lädt die Seite im Hof neu, ohne Fenster- und Startangaben aus der Adresse (nach dem Wechsel des Gestüts). */
+/**
+ * Lädt die Seite im Hof neu, ohne Fenster- und Startangaben aus der Adresse (nach dem Wechsel des Gestüts). Der Vermerk der
+ * Navigation bleibt am Eintrag, sonst kennte sie nach dem Laden die Richtung zu den älteren Einträgen nicht.
+ */
 export function neuLadenImHof(): void {
   const params = new URLSearchParams(location.search);
   for (const p of ['fenster', 'gruenden', 'voreinstellung', 'seed']) params.delete(p);
   const suche = params.toString();
-  history.replaceState(null, '', `${location.pathname}${suche ? `?${suche}` : ''}#/hof`);
+  history.replaceState(history.state, '', `${location.pathname}${suche ? `?${suche}` : ''}#/hof`);
   location.reload();
 }

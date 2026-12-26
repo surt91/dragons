@@ -1,7 +1,7 @@
 <!--
   Info-Zeichen mit Erklärzettel (ADR 0016, design/oberflaeche/texte-und-hilfen.md): ein kleines „i“ im Kreis direkt
   hinter dem Begriff, den es erklärt. Klick, Tippen oder Eingabetaste öffnen den Zettel; Zeigen mit der Maus öffnet ihn
-  nach kurzer Verzögerung. Escape oder ein Klick daneben schließt ihn. Es ist immer nur ein Zettel offen
+  nach kurzer Verzögerung. Escape, Zurück im Browser oder ein Klick daneben schließt ihn. Es ist immer nur ein Zettel offen
   (`erklaerung.svelte.ts`). Der Text kommt aus dem Katalog (`katalog.ts`) – nie aus dem Fenster selbst.
 
   Der Zettel steht unter (oder, wenn dort kein Platz ist, über) der Zeile mit dem Begriff, damit er ihn nicht verdeckt,
@@ -136,7 +136,9 @@
     window.addEventListener('pointerdown', daneben, true);
     window.addEventListener('scroll', verschoben, true);
     window.addEventListener('resize', groesse);
+    const abmelden = oberflaeche.meldeEbene(() => schliessen());
     return () => {
+      abmelden();
       window.removeEventListener('keydown', taste, true);
       window.removeEventListener('pointerdown', daneben, true);
       window.removeEventListener('scroll', verschoben, true);

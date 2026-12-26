@@ -44,6 +44,12 @@ class Oberflaeche {
   private fragtVerwerfen = $state(false);
   /** Was der Spieler zuletzt vergeblich wollte (`vomSpieler`), etwa „Stall“. */
   private abgewiesen = $state<string | null>(null);
+  /** Was über dem obersten Fenster liegt und vor ihm zugeht (`meldeEbene`), oberstes zuletzt. */
+  private ebenen: readonly (() => void)[] = [];
+
+  constructor() {
+    navigation.verbindeFenster({ offen: () => this.fenster.length, zurueck: () => this.zurueck() });
+  }
 
   get oben(): FensterAuftrag | undefined {
     return this.fenster.at(-1);
@@ -103,14 +109,34 @@ class Oberflaeche {
   }
 
   /**
-   * Der eine Weg, auf dem der Spieler das oberste Fenster schließt: Schließkreuz, Esc und Klick daneben. Hat es einen
-   * ungespeicherten Entwurf, fragt es erst nach; steht die Frage schon da, heißt derselbe Weg „weiter bearbeiten“.
+   * Der eine Weg, auf dem der Spieler das oberste Fenster schließt: Schließkreuz, Esc, Klick daneben und Zurück im
+   * Browser. Hat es einen ungespeicherten Entwurf, fragt es erst nach; steht die Frage schon da, heißt derselbe Weg
+   * „weiter bearbeiten“.
    */
   schliesseOberstes(): void {
     if (!this.oben) return;
     if (this.fragtVerwerfen) this.behalteEntwurf();
     else if (this.entwurfVon(this.oben)) this.fragtVerwerfen = true;
     else this.geheSchliessweg(this.oben);
+  }
+
+  /**
+   * Eine Großansicht oder ein Erklärzettel über dem Fenster meldet sich an: Zurück im Browser schließt sie zuerst. (Esc
+   * fangen sie selbst ab.) Liefert die Abmeldung.
+   */
+  meldeEbene(schliessen: () => void): () => void {
+    this.ebenen = [...this.ebenen, schliessen];
+    return () => {
+      this.ebenen = this.ebenen.filter((e) => e !== schliessen);
+    };
+  }
+
+  /** Zurück im Browser bei offenem Fenster (navigation.svelte.ts): was Esc täte; im laufenden Minispiel nichts. */
+  private zurueck(): void {
+    if (!this.oben || !wegklickbar(this.oben) || spiel.verdraengt) return;
+    const ebene = this.ebenen.at(-1);
+    if (ebene) ebene();
+    else this.schliesseOberstes();
   }
 
   /** Klick neben das Fenster: schließt nur, wenn das Fenster es erlaubt und nichts verloren geht. */
@@ -155,6 +181,7 @@ class Oberflaeche {
     this.fenster = fenster;
     this.fragtVerwerfen = false;
     this.abgewiesen = null;
+    navigation.fensterGeaendert();
   }
 
   /** Warum Tasten und Leiste den Spieler gerade nicht weiterführen (oberstes Fenster zuerst), sonst `null`. */

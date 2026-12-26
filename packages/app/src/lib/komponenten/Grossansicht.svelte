@@ -1,10 +1,11 @@
 <!--
   Großansicht: zeigt ein Bild im Querformat groß über allem (oberste Ebene des Browsers, `<dialog>`), etwa einen Drachen der
   Gründerwerkstatt. Escape, ein Klick irgendwohin oder der Knopf „Schließen“ schließen sie; danach kehrt der Fokus
-  zurück. Escape schließt nur die Großansicht, nicht das Fenster darunter. Haken: `data-grossansicht`.
+  zurück. Escape und Zurück im Browser schließen nur die Großansicht, nicht das Fenster darunter. Haken: `data-grossansicht`.
 -->
 <script lang="ts">
   import type { Snippet } from 'svelte';
+  import { oberflaeche } from '../oberflaeche.svelte.ts';
 
   let { titel, schliessen, children }: { titel: string; schliessen: () => void; children: Snippet } = $props();
 
@@ -21,7 +22,9 @@
       schliessen();
     };
     window.addEventListener('keydown', taste, true);
+    const abmelden = oberflaeche.meldeEbene(() => schliessen());
     return () => {
+      abmelden();
       window.removeEventListener('keydown', taste, true);
       vorher?.focus({ preventScroll: true });
     };

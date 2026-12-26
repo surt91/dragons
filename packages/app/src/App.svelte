@@ -4,7 +4,7 @@
   Fenster über der leicht abgedunkelten Bühne, Leiste unten. Räume sind Hash-Routen (`#/stall`, `#/box/D3`); Fenster liegen als Stapel im
   Oberflächenzustand. Tastatur: 1–6 Räume, H Hotspots, M Menü, P Post, W „Weiter“ (Umschalt + W: nur eine Woche),
   J Plan der Jahreszeit, A Anlässe des Halts, Z Zuchtbuch, B Handbuch, E Abenteuerbuch (außer B alle über `oberflaeche.vomSpieler`), Esc schließt (zuerst einen offenen Erklärzettel)
-  bzw. geht zurück, ←/→ Panorama.
+  bzw. geht zurück, ←/→ Panorama. Zurück im Browser schließt ebenso zuerst das oberste Fenster (lib/navigation.svelte.ts).
 
   Entwicklung: `#/…?editor` öffnet den Editor der Bühne, `?demo=start|schlupf|kinderstube|erwachsen|ausgebaut|zucht|jungtiere|lindwurm|himmelsdrache|zielschiessen` lädt einen Vorführstand,
   `?fenster=ei:D5` öffnet ein Fenster (`minispiel:erster`, `brief:zeitraum`, `bindungsmoment:erster` als Kurzformen, lib/fenster.ts), `?blick=0..1` scrollt ein

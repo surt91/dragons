@@ -15,6 +15,7 @@
  *   der Eier (eines selbst ausbrüten, eines an einen Halter) → Paarungsbuch mit Nachwuchs-Vorschau → Schlupfbrief ins
  *   Zuchtbuch → Zuchtbuch (Verwandtschaft, Plätze) → Farbschläge → Knochenleuchte.
  * - Steckbrief im Vorführstand `ausgebaut`: Handlungen im Fuß ohne Scrollen, „Abgeben …“ mit Rückfrage und Esc, Verkauf.
+ * - Menü in den Vorführständen `ausgebaut` und `expedition`: „Häufig“, „Drachen“ und Orte ohne Scrollen, Raumwechsel mit Fenster, Tastaturhilfe.
  * - Kinderstube im Vorführstand `erwachsen`: Jungtier im Bruthaus anklicken, vermitteln.
  * - Vorbereiteter Spielstand laden (Menü), einmal „Weiter“, archivierte Rangliste eines alten Festtags.
  * - Zielschießen (ADR 0018) im Vorführstand `zielschiessen`: drittes Plakat, Minispiel im Testmodus, Ergebnis.
@@ -1005,6 +1006,32 @@ test('Steckbrief: Handlungen im Fuß, Abgeben mit Rückfrage', async ({ page }) 
   await frage.getByRole('button', { name: 'Ja, verkaufen' }).click();
   pruefe((await s.warteAufMeldung('verkauft für', 5000)).includes('verkauft für'), `verkauft: ${await s.meldungsText()}`);
   await expect.poll(() => s.zustand()).toMatchObject({ raum: 'stall', fenster: '' });
+});
+
+test('Menü: Häufig und Drachen ohne Scrollen, Einträge wechseln Raum und Fenster, Tastaturhilfe', async ({ page }) => {
+  const s = await neuerSpieler(page);
+  const fenster = page.locator('[data-fensterschicht]');
+  const menue = async (stand: string): Promise<void> => {
+    await s.gehe(`/?demo=${stand}#/hof?fenster=menue`);
+    await s.warteAufFenster((t) => t === 'Menü', 5000);
+  };
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await menue('ausgebaut&stufen=schiessstand:1');
+  for (const teil of ['[data-menue-haeufig]', '[data-menue-drachen]']) await expect(fenster.locator(teil)).toBeInViewport({ ratio: 1 });
+  await expect(fenster.locator('[data-menue-ort="kontor"]').getByRole('button', { name: 'Expedition' })).toBeDisabled();
+  await fenster.getByRole('tab', { name: 'Tastatur' }).click();
+  await expect(fenster.locator('[data-raumtasten] dt')).toHaveText(['1', '2', '3', '4', '5', '6', '7']);
+  await expect(fenster.locator('[data-raumtasten] dd').last()).toHaveText('Trainingsplatz');
+  await fenster.getByRole('tab', { name: 'Alle Funktionen' }).click();
+  await fenster.locator('[data-menue-drache="D3"]').press('Enter');
+  await expect.poll(() => s.zustand()).toMatchObject({ raum: 'box', fenster: 'steckbrief' });
+
+  await page.setViewportSize({ width: 1920, height: 1080 });
+  await menue('expedition');
+  for (const ort of await fenster.locator('[data-menue-ort]').all()) await expect(ort).toBeInViewport({ ratio: 1 });
+  await expect(fenster.locator('[data-menue-drachen] li').filter({ hasText: 'unterwegs' })).toHaveCount(1);
+  await fenster.locator('[data-menue-ort="labor"]').getByRole('button', { name: 'Werkbank' }).click();
+  await expect.poll(() => s.zustand()).toMatchObject({ raum: 'labor', fenster: 'werkbank' });
 });
 
 test('Kinderstube: Jungtier vermitteln', async ({ page }) => {

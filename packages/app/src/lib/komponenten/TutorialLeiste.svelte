@@ -1,6 +1,7 @@
 <!--
   Lehrjahr-Tutorial auf der Bühne: kompakte Pergament-Karte oben links. Zeigt die aktuelle Aufgabe in einem Satz,
-  nutzt den Erklärungskatalog über `<Info>` und bietet Sprung, Überspringen und Beenden.
+  nutzt den Erklärungskatalog über `<Info>` und bietet Sprung, Überspringen und Beenden. Über dem Menü ruht sie: Sie läge
+  auf dessen Reitern und Einträgen, und das Menü schaltet sie selbst an und ab.
 -->
 <script lang="ts">
   import Info from './Info.svelte';
@@ -18,7 +19,7 @@
   }
 </script>
 
-{#if tutorial.aktiv}
+{#if tutorial.aktiv && oberflaeche.oben?.art !== 'menue'}
   <aside
     class="tutorial-karte"
     data-tutorial={schritt?.id ?? 'fertig'}

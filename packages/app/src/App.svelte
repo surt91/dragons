@@ -2,7 +2,7 @@
   App: das begehbare Gestüt. Bühne ohne Rahmen und ohne Beschnitt (volle Höhe, breite Formate zeigen mehr vom Raum;
   freie Fläche mit gezeichneter Füllung),
   Fenster über der leicht abgedunkelten Bühne, Leiste unten. Räume sind Hash-Routen (`#/stall`, `#/box/D3`); Fenster liegen als Stapel im
-  Oberflächenzustand. Tastatur: 1–6 Räume, H Hotspots, M Menü, P Post, W „Weiter“ (Umschalt + W: nur eine Woche),
+  Oberflächenzustand. Tastatur: 1–7 Räume, H Hotspots, M Menü, P Post, W „Weiter“ (Umschalt + W: nur eine Woche),
   J Plan der Jahreszeit, A Anlässe des Halts, Z Zuchtbuch, B Handbuch, E Abenteuerbuch (außer B alle über `oberflaeche.vomSpieler`), Esc schließt (zuerst einen offenen Erklärzettel)
   bzw. geht zurück, ←/→ Panorama. Zurück im Browser schließt ebenso zuerst das oberste Fenster (lib/navigation.svelte.ts).
 

@@ -273,6 +273,13 @@ export function expeditionen(stand: Spielstand): ExpeditionInfo[] {
   return EXPEDITION_IDS.filter((id) => bekannt(stand, id)).map((id) => info(stand, id));
 }
 
+/** Warum es gerade nichts zu planen gibt (keine Expedition bekannt oder alle gelungen), oder `null`. */
+export function pruefeExpeditionsplanung(stand: Spielstand): string | null {
+  const alle = expeditionen(stand);
+  if (alle.length === 0) return EXPEDITION_TEXTE.keineBekannt;
+  return alle.every((x) => x.zustand === 'gelungen') ? EXPEDITION_TEXTE.alleGelungen : null;
+}
+
 /** Planung: je eigenem Drachen im Stall Grund, Einschätzung und was hilft. Wirft bei unbekannter Expedition. */
 export function expeditionsPlanung(stand: Spielstand, expeditionId: string, wochen?: number): ExpeditionsPlanung {
   if (!istExpedition(expeditionId) || !bekannt(stand, expeditionId)) throw new Spielfehler('expeditionUnbekannt', EXPEDITION_TEXTE.unbekannt);

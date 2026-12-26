@@ -1,11 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import fc from 'fast-check';
+import { stallDrachen } from '@drachen/kern';
 import {
   type Alphamaske, begrenzeBlick, blickFuer, buehnenPunkt, drachenRahmen, einpassen, imPolygon, maskenZ, maxBlick,
-  objektRahmen, randRichtung, rechteck, stabilerWert, sucheTreffer, trifftMaske,
+  LESEGRENZE, objektRahmen, randRichtung, rechteck, setzeBeschriftung, stabilerWert, sucheTreffer, trifftMaske, umbrochen,
 } from '../src/raeume/geometrie.ts';
 import { ERSCHOEPFT_AB, waehlePose } from '../src/raeume/posen.ts';
 import { bild } from '../src/raeume/bilder.ts';
+import { szeneFuer } from '../src/raeume/index.ts';
+import { DEMOS } from '../src/lib/demo.ts';
 
 describe('Skalierung und Letterbox', () => {
   it('passt 16:9 in breitere und höhere Flächen ein', () => {
@@ -27,6 +30,59 @@ describe('Skalierung und Letterbox', () => {
 
   it('rechnet Bildschirmpunkte in Weltpunkte um (mit Panorama-Blick)', () => {
     expect(buehnenPunkt(600, 450, 0.5, 300)).toEqual([1500, 900]);
+  });
+});
+
+describe('Lesegrenze: Schrift auf der Bühne ist mindestens 12 CSS-Pixel hoch (Auftraggeber 2026-12-26)', () => {
+  /** Skala der Bühne bei 1280 × 720 (über der Leiste). */
+  const KLEIN = 0.72;
+  const mindestens = LESEGRENZE / KLEIN;
+
+  it('gilt für jede Beschriftung in allen Räumen der Vorführstände; Zierschrift tragen nur die Aushänge der Stadt', { timeout: 120_000 }, () => {
+    const zier = new Set<string>();
+    for (const demo of ['start', 'ausgebaut', 'kampf', 'expedition', 'trophaeenzimmer'] as const) {
+      const { stand } = DEMOS[demo]();
+      const szenen = [
+        ...(['hof', 'stall', 'bruthaus', 'labor', 'kontor', 'trainingsplatz', 'trophaeenzimmer', 'stadt', 'haendlerhof'] as const).map((r) => szeneFuer(r, stand)),
+        ...[1, 2].map((stall) => szeneFuer('stall', { ...stand, gebaeude: { ...stand.gebaeude, stall } })),
+        szeneFuer('box', stand, stallDrachen(stand)[0]!.id),
+      ];
+      for (const sz of szenen) for (const o of sz.objekte) {
+        if (o.art !== 'bild' || !o.beschriftung) continue;
+        const t = o.beschriftung, r = objektRahmen(o)!;
+        if (t.zierschrift) {
+          zier.add(`${sz.raum}:${o.anker?.split('-')[0]}`);
+          continue;
+        }
+        const zeilen = setzeBeschriftung(t, (t.flaeche[2] - t.flaeche[0]) * (r.x1 - r.x0), (t.flaeche[3] - t.flaeche[1]) * (r.y1 - r.y0), mindestens);
+        for (const z of zeilen) expect(z.groesse, `${sz.raum} ${o.id} „${z.text}“`).toBeGreaterThanOrEqual(mindestens - 1e-9);
+        // nichts entfällt und nichts wird gekürzt, solange die Namen gewöhnlich lang sind
+        expect(zeilen.map((z) => z.text).join(' '), `${sz.raum} ${o.id}`).toBe(t.zeilen.map((z) => z.text).join(' '));
+      }
+    }
+    expect([...zier]).toEqual(['stadt:plakat']);
+  });
+
+  it('ein langer Name wird umbrochen oder gekürzt, nie kleiner; die Zeilen passen in die Höhe', () => {
+    const t = (text: string) => ({ flaeche: [0, 0, 1, 1], schrift: 'gravur', zeilen: [{ text, gross: true, groesse: 1 }] }) as const;
+    expect(setzeBeschriftung(t('Donner vom Hohenberg'), 157, 41, mindestens).map((z) => z.text)).toEqual(['Donner vom', 'Hohenberg']);
+    expect(setzeBeschriftung(t('Schattenschwingerich'), 157, 41, mindestens).map((z) => z.text)).toEqual(['Schattenschwi…']);
+    fc.assert(fc.property(fc.string({ minLength: 1, maxLength: 20 }), fc.integer({ min: 60, max: 300 }), fc.integer({ min: 20, max: 120 }), (name, b, h) => {
+      const zeilen = setzeBeschriftung(t(name), b, h, mindestens);
+      const hoehe = zeilen.reduce((n, z) => n + z.groesse, 0);
+      return zeilen.length >= 1 && zeilen.every((z) => z.groesse >= mindestens - 1e-9) && (zeilen.length === 1 || hoehe <= h);
+    }));
+  });
+
+  it('reicht die Höhe nicht, entfallen Zeilen vom Ende her', () => {
+    const tafel = { flaeche: [0, 0, 1, 1], schrift: 'kreide', zeilen: [{ text: 'Herbst' }, { text: '5/5', gross: true }, { text: 'Tage: 3' }] } as const;
+    expect(setzeBeschriftung(tafel, 80, 40, mindestens).map((z) => z.text)).toEqual(['Herbst', '5/5']);
+  });
+
+  it('umbrochen: an Leerzeichen, sonst gekürzt', () => {
+    expect(umbrochen('eins zwei drei', 9, 2)).toEqual(['eins zwei', 'drei']);
+    expect(umbrochen('eins zwei drei', 9, 1)).toEqual(['eins zwe…']);
+    expect(umbrochen('kurz', 9, 1)).toEqual(['kurz']);
   });
 });
 

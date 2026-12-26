@@ -17,11 +17,12 @@
   import Requisite from './Requisite.svelte';
   import Figur from './Figur.svelte';
   import SchattenEbenen from './SchattenEbenen.svelte';
+  import Piktogramm from '../lib/komponenten/Piktogramm.svelte';
   import { bildSchatten, maskenEbene, objektEbene, requisitSchatten, schattenEbene, umfangMitSchatten } from '../raeume/ebenen.ts';
   import { bildMaske } from './masken.ts';
   import { bildUrl, scharfeBildUrl } from '../raeume/bildquellen.ts';
   import {
-    type Alphamaske, type Lage, type Rechteck, beschriftungGroesse, figurRahmenGeschaetzt, objektRahmen, objektZ,
+    type Alphamaske, type Lage, type Rechteck, LESEGRENZE, figurRahmenGeschaetzt, objektRahmen, objektZ, setzeBeschriftung,
     polygonRahmen, sucheTreffer,
   } from '../raeume/geometrie.ts';
   import type { Flaeche, Hotspot, Objekt, Schild, Szene, Variante, Zeiger } from '../raeume/typen.ts';
@@ -55,6 +56,8 @@
   /** Seitenreserve des Raumbilds (Bühnenpixel links und rechts über den Kern hinaus; Raumdaten `seitenreserve`, optional). */
   const reserve = $derived(szene.variante.seitenreserve ?? 0);
   const reserveLinks = $derived(reserveSeiten(reserve).links);
+  /** Kleinste Schrift der Bühne in Bühnenpixeln (im Stil: `--schrift-mindestens`). */
+  const lesegrenze = $derived(LESEGRENZE / skala);
   // Nur Panoramen (Kern breiter als 1600) wandern; die Seitenreserve ist Zierde: Räume ohne Panorama stehen mittig,
   // ohne Schiebepfeile und ohne Scrollen, und zeigen von der Reserve so viel, wie das Format hergibt.
   const kernPanorama = $derived(szene.breite > BUEHNE.breite);
@@ -403,6 +406,7 @@
   class:panorama
   class:ruht
   style:width="{sicht}px"
+  style:--schrift-mindestens="{lesegrenze}px"
   class:editor
   data-zeiger={zeiger}
   data-buehne
@@ -471,9 +475,8 @@
                 style:width="{fb}px"
                 style:height="{fh}px"
                 style:rotate="{t.drehung ?? 0}deg"
-                style:font-size="{beschriftungGroesse(t, fb, fh)}px"
               >
-                {#each t.zeilen as z, i (i)}<span class:gross={z.gross} style:font-size={z.groesse ? `${z.groesse}em` : undefined}>{z.text}</span>{/each}
+                {#each setzeBeschriftung(t, fb, fh, lesegrenze) as z, i (i)}<span class:gross={z.gross} style:font-size="{z.groesse}px">{z.text}</span>{/each}
               </div>
             {/if}
           </div>
@@ -559,6 +562,7 @@
             if (s.hotspot && !editor) onaktion(s.hotspot.aktion);
           }}
         >
+          {#if s.zeichen}<Piktogramm name={s.zeichen} />{/if}
           <span class="schild-text">{s.text}</span>
           {#if s.klein}<small>{s.klein}</small>{/if}
           {#if s.rosetten?.length}

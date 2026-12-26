@@ -203,14 +203,80 @@ const SCHRIFT_MASS: Readonly<Record<Beschriftung['schrift'], { zeichen: number; 
  * Grundschriftgröße (Bühnenpixel) einer Beschriftung in einer Fläche `fb` × `fh`: nach der Zeilenzahl, höchstens
  * ein Sechstel der Breite, und so klein, dass die längste Zeile (auch ein langer Name) ohne Umbruch hineinpasst.
  */
-export function beschriftungGroesse(t: Beschriftung, fb: number, fh: number): number {
+function beschriftungGroesse(t: Beschriftung, fb: number, fh: number): number {
   const mass = SCHRIFT_MASS[t.schrift];
   let g = Math.min(fh / (t.zeilen.length + 0.8), fb / 6.5);
   for (const z of t.zeilen) {
     const em = z.groesse ?? (z.gross ? mass.gross : 1);
-    g = Math.min(g, fb / (Math.max(1, z.text.length) * mass.zeichen * em));
+    // Druck setzt große Zeilen in Großbuchstaben („ß“ wird „SS“)
+    const text = t.schrift === 'druck' && z.gross ? z.text.toLocaleUpperCase('de') : z.text;
+    g = Math.min(g, fb / (Math.max(1, text.length) * mass.zeichen * em));
   }
   return g;
+}
+
+/** Kleinste Schrift auf der Bühne in CSS-Pixeln (Auftraggeber 2026-12-26); in Bühnenpixeln: geteilt durch die Skala. */
+export const LESEGRENZE = 12;
+
+/** Zeilenhöhe (em) samt Abstand, mit der gesetzte Zeilen in die Fläche passen müssen. */
+const ZEILENHOEHE = 1.08;
+
+/** Eine gesetzte Zeile: der Text, wie er auf dem Träger steht, mit seiner Schriftgröße in Bühnenpixeln. */
+export interface GesetzteZeile {
+  readonly text: string;
+  readonly gross: boolean;
+  readonly groesse: number;
+}
+
+/** Bricht einen Text an Leerzeichen in höchstens `zeilen` Zeilen zu je `zeichen` Zeichen; was nicht passt, endet mit „…“. */
+export function umbrochen(text: string, zeichen: number, zeilen: number): string[] {
+  const kuerzen = (t: string): string => (t.length <= zeichen ? t : `${t.slice(0, Math.max(1, zeichen - 1)).trimEnd()}…`);
+  const fertig: string[] = [];
+  let rest = text;
+  while (rest.length > zeichen && fertig.length < zeilen - 1) {
+    const schnitt = rest.lastIndexOf(' ', zeichen);
+    if (schnitt <= 0) break;
+    fertig.push(rest.slice(0, schnitt));
+    rest = rest.slice(schnitt + 1);
+  }
+  return [...fertig, kuerzen(rest)];
+}
+
+/** Eine einzelne Zeile, am Leerzeichen nahe der Mitte auf zwei verteilt, wenn sie so größer steht (langer Name). */
+function verteilt(t: Beschriftung, fb: number, fh: number): Beschriftung {
+  const [z, ...weitere] = t.zeilen;
+  if (!z || weitere.length) return t;
+  const mitte = z.text.length / 2;
+  const luecken = [...z.text.matchAll(/ /g)].map((m) => m.index).sort((a, b) => Math.abs(a - mitte) - Math.abs(b - mitte));
+  if (luecken[0] === undefined) return t;
+  const zwei = { ...t, zeilen: [{ ...z, text: z.text.slice(0, luecken[0]) }, { ...z, text: z.text.slice(luecken[0] + 1) }] };
+  return beschriftungGroesse(zwei, fb, fh) > beschriftungGroesse(t, fb, fh) ? zwei : t;
+}
+
+/**
+ * Setzt eine Beschriftung in eine Fläche `fb` × `fh` (Bühnenpixel): so groß wie möglich (`beschriftungGroesse`), aber
+ * keine Zeile unter `mindestens`. Reicht der Platz dafür nicht, werden erst die größeren Zeilen kleiner, dann entfallen
+ * Zeilen vom Ende her; eine zu lange Zeile wird umbrochen, solange die Höhe reicht, sonst gekürzt. Den vollen Text nennt
+ * der Hinweistext des Hotspots. Nur `zierschrift` darf kleiner sein.
+ */
+export function setzeBeschriftung(beschriftung: Beschriftung, fb: number, fh: number, mindestens: number): GesetzteZeile[] {
+  const t = verteilt(beschriftung, fb, fh);
+  const mass = SCHRIFT_MASS[t.schrift];
+  const g = beschriftungGroesse(t, fb, fh);
+  const wunsch = t.zeilen.map((z) => ({ text: z.text, gross: z.gross === true, groesse: g * (z.groesse ?? (z.gross ? mass.gross : 1)) }));
+  if (t.zierschrift || wunsch.every((z) => z.groesse >= mindestens)) return wunsch;
+  const platz = fh / ZEILENHOEHE;
+  const zeilen = wunsch.slice(0, Math.max(1, Math.floor(platz / mindestens))).map((z) => ({ ...z, groesse: Math.max(z.groesse, mindestens) }));
+  const summe = zeilen.reduce((n, z) => n + z.groesse, 0);
+  const ueber = summe - zeilen.length * mindestens;
+  const anteil = summe > platz && ueber > 0 ? Math.max(0, (platz - zeilen.length * mindestens) / ueber) : 1;
+  let frei = Math.max(0, platz - zeilen.length * mindestens - ueber * anteil);
+  return zeilen.flatMap((z) => {
+    const groesse = mindestens + (z.groesse - mindestens) * anteil;
+    const teile = umbrochen(z.text, Math.floor(fb / (mass.zeichen * groesse)), 1 + Math.floor(frei / groesse));
+    frei -= (teile.length - 1) * groesse;
+    return teile.map((text) => ({ text, gross: z.gross, groesse }));
+  });
 }
 
 /** Zeichenreihenfolge eines Objekts. */

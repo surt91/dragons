@@ -243,6 +243,11 @@ export interface Beschriftung {
   readonly schrift: 'kreide' | 'tinte' | 'druck' | 'gravur';
   /** Drehung in Grad (leicht schräg angepinnt). */
   readonly drehung?: number;
+  /**
+   * Schrift nur als Zierde des Bildes: Sie darf unter die Lesegrenze (`LESEGRENZE`, geometrie.ts) fallen, weil der
+   * Träger zu klein ist. Was dort steht, sagt der Hinweistext des Hotspots.
+   */
+  readonly zierschrift?: true;
 }
 
 /** Füllung: `bild` deckt sich mit dem Grundbild; sichtbar ist es von unten bis `anteil` zwischen v1 (leer) und v0 (voll). */
@@ -386,15 +391,18 @@ export interface Flaeche {
   readonly hotspot: Hotspot;
 }
 
-/** Namensschild bzw. Beschriftung (HTML, gut lesbar). */
+/** Namensschild, Fähnchen bzw. Beschriftung (HTML, gut lesbar). */
 export interface Schild {
   readonly id: string;
-  /** Mitte des Schilds. */
+  /** Mitte des Schilds; beim Fähnchen die Aufhängung (Mitte der Oberkante). */
   readonly x: number;
   readonly y: number;
   readonly text: string;
   readonly klein?: string;
-  readonly art?: 'messing' | 'holz' | 'leer' | 'warnung';
+  /** `faehnchen`: Stoffanhänger unter einem Namensschild mit dem Zustand des Drachen (Stall). */
+  readonly art?: 'messing' | 'holz' | 'leer' | 'warnung' | 'faehnchen';
+  /** Piktogramm vor dem Text. */
+  readonly zeichen?: 'karte' | 'verband' | 'pokal';
   readonly rosetten?: readonly ('gold' | 'silber' | 'bronze')[];
   readonly hotspot?: Hotspot;
 }

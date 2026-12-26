@@ -1,103 +1,18 @@
 {
-  "art": "insitu",
-  "auftrag": "labor-knochenleuchte",
-  "seed": 5,
-  "prompt": "Image 1 shows a bright laboratory room with plastered walls, two arched windows, long plain wooden work tables along the back wall and a wooden plank floor with a red rectangular frame drawn on it. Draw a glowing bone lantern exactly inside the red frame, filling it: a small square lantern of dark iron with panes of milky glass, inside it a pale bone faintly glowing in warm light, standing on the table top. It carries no letters, numbers, symbols or writing of any kind. Draw it from the same viewpoint as the room, in the same light, at the size of the frame and with the same line width as the room around it. It casts no shadow, and no shadow is painted anywhere. Then remove the red frame completely and keep everything else in image 1 exactly unchanged. Same hand-coloured pen drawing: warm brown ink line work with fine hatching, transparent watercolour washes and cream paper left open for the lights; no opaque paint, no smooth digital shading, no white borders or white outlines around anything.",
-  "referenzen": [
-    "app:labor/labor-1 (Ausschnitt ab 595,217, 2-fach, roter Zielrahmen (940, 396, 1050, 488))"
-  ],
-  "hintergrund": "labor/labor-1",
-  "hintergrund_blob": "1328792330e1cbcc62138879ad1d7a3c1cf143e6",
-  "rahmen": [
-    940,
-    396,
-    1050,
-    488
-  ],
-  "fenster": [
-    595,
-    217,
-    2.0
-  ],
+  "art": "objekt",
+  "schluessel": "labor/knochenleuchte",
   "stil": "papier-federaquarell",
-  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
-  "werkzeug": "werkzeuge/raeume/insitu.py",
-  "dauer": 16.1,
-  "freistellen": {
-    "prompt": "Keep the lantern exactly as it is, with all its parts and colours. Paint everything else in the picture – the background, the walls, the floor and everything around it – in one flat, uniform pure green colour (#00FF00) without any texture, lines or shading. Nothing else changes.",
-    "seed": 3,
-    "ausschnitt": [
-      522,
-      294,
-      1078,
-      606
-    ]
-  },
-  "registrierung": {
-    "massstab": 1.0,
-    "dx": 0,
-    "dy": 0,
-    "korrelation": 0.9204
-  },
-  "urteil": "ok",
-  "bbox_buehne": [
-    973.0,
-    402.0,
-    1021.5,
-    477.0
+  "modell": "Nano Banana 3 (Antigravity image-generator, RGBA)",
+  "datum": "2026-12-26",
+  "prompt": "Redraw the object from the first attached image as a clean, high-resolution game asset: a small dark metal table lantern with a pitched roof and a short chimney cap, glass panes glowing in warm yellow light. Keep the same object, the same design, the same proportions, the same viewing angle and the same colours as in the first image; repair its ragged cut-out edges and white fringes. The second attached image shows only the required finish and line quality, do not draw that object. Hand-coloured pen drawing in European picture-book style: firm warm dark-brown ink outlines, fine hatching, translucent watercolour washes, warm light from the upper left. Generate on a true transparent background (RGBA PNG with alpha channel transparency - no white backdrop, no checkerboard pattern, no solid-background drop shadow). The dark ink outline is the outermost edge: no white or cream halo around it. Centered composition with clear margins so nothing is cropped. No table, no floor, no cast shadow, no letters, no numbers, no text.",
+  "groesse": [
+    260,
+    400
   ],
-  "zoom": 2.0,
-  "guete": 9.71,
-  "stem": "labor-knochenleuchte:s5",
-  "messung": {
-    "rechteck": [
-      561,
-      283,
-      1126,
-      642
-    ],
-    "drift_ring": 9.43,
-    "drift_global": 16.65,
-    "registrierung": {
-      "massstab": 1.0,
-      "dx": 0,
-      "dy": 0,
-      "korrelation": 0.9188
-    },
-    "flaeche_geraet": 13032,
-    "soll_flaeche": 22264,
-    "flaeche_objekt": 13415,
-    "flaeche_umfeld": 16172,
-    "randberuehrung": 0.0,
-    "hintergrund_anteil": 0.0,
-    "unten": 519,
-    "oben": 371,
-    "mitte_x": 806,
-    "hoehe": 151,
-    "breite": 150,
-    "fuss_abstand": -23,
-    "mitte_abstand": 6,
-    "ok": true,
-    "schatten_bbox": [
-      727,
-      359,
-      907,
-      549
-    ],
-    "glanz_bbox": [
-      735,
-      359,
-      903,
-      529
-    ],
-    "freistellen": {
-      "iou_differenzmaske": 0.792,
-      "versatz": [
-        0,
-        -4
-      ]
-    },
-    "massstab_ist": 0.93
-  },
-  "geliefert": "2026-11-13 22:47"
+  "roh": "laborgeraete-2026-12-26/knochenleuchte.png",
+  "roh_groesse": [
+    832,
+    1248
+  ],
+  "werkzeug": "werkzeuge/raeume/nano_liefern.py"
 }

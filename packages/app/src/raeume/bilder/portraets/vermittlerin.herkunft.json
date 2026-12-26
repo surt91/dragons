@@ -35,5 +35,9 @@
   },
   "urteil": "ok (freigestellt)",
   "stem": "portraets/vermittlerin:objekt-s4",
-  "geliefert": "2026-11-13 23:33"
+  "geliefert": "2026-11-13 23:33",
+  "papierreste": {
+    "werkzeug": "werkzeuge/raeume/papierreste.py",
+    "datum": "2026-12-26"
+  }
 }

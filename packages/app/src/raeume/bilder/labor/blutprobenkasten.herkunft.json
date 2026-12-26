@@ -1,103 +1,18 @@
 {
-  "art": "insitu",
-  "auftrag": "labor-blutprobenkasten",
-  "seed": 4,
-  "prompt": "Image 1 shows a bright laboratory room with plastered walls, two arched windows, long plain wooden work tables along the back wall and a wooden plank floor with a red rectangular frame drawn on it. Draw a box of blood sample vials exactly inside the red frame, filling it: a small open wooden case with a hinged lid standing up at the back, holding two rows of slim glass vials with dark red contents and cork stoppers, standing on the back part of the table top. It carries no letters, numbers, symbols or writing of any kind. Draw it from the same viewpoint as the room, in the same light, at the size of the frame and with the same line width as the room around it. It casts no shadow, and no shadow is painted anywhere. Then remove the red frame completely and keep everything else in image 1 exactly unchanged. Same hand-coloured pen drawing: warm brown ink line work with fine hatching, transparent watercolour washes and cream paper left open for the lights; no opaque paint, no smooth digital shading, no white borders or white outlines around anything.",
-  "referenzen": [
-    "app:labor/labor-1 (Ausschnitt ab 0,216, 2-fach, roter Zielrahmen (186, 400, 278, 482))"
-  ],
-  "hintergrund": "labor/labor-1",
-  "hintergrund_blob": "1328792330e1cbcc62138879ad1d7a3c1cf143e6",
-  "rahmen": [
-    186,
-    400,
-    278,
-    482
-  ],
-  "fenster": [
-    0,
-    216,
-    2.0
-  ],
+  "art": "objekt",
+  "schluessel": "labor/blutprobenkasten",
   "stil": "papier-federaquarell",
-  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
-  "werkzeug": "werkzeuge/raeume/insitu.py",
-  "dauer": 16.4,
-  "freistellen": {
-    "prompt": "Keep the box of blood sample vials exactly as it is, with all its parts and colours. Paint everything else in the picture – the background, the walls, the floor and everything around it – in one flat, uniform pure green colour (#00FF00) without any texture, lines or shading. Nothing else changes.",
-    "seed": 3,
-    "ausschnitt": [
-      216,
-      311,
-      712,
-      589
-    ]
-  },
-  "registrierung": {
-    "massstab": 1.01,
-    "dx": 4,
-    "dy": 0,
-    "korrelation": 0.8488
-  },
-  "urteil": "ok",
-  "bbox_buehne": [
-    188.0,
-    402.5,
-    271.0,
-    473.5
+  "modell": "Nano Banana 3 (Antigravity image-generator, RGBA)",
+  "datum": "2026-12-26",
+  "prompt": "Redraw the object from the first attached image as a clean, high-resolution game asset: an open wooden sample case with its lid folded up at the back, holding five corked glass vials filled with dark red liquid in a row. The lid behind the vials is solid wood. Keep the same object, the same design, the same proportions, the same viewing angle and the same colours as in the first image; repair its ragged cut-out edges and white fringes. The second attached image shows only the required finish and line quality, do not draw that object. Hand-coloured pen drawing in European picture-book style: firm warm dark-brown ink outlines, fine hatching, translucent watercolour washes, warm light from the upper left. Generate on a true transparent background (RGBA PNG with alpha channel transparency - no white backdrop, no checkerboard pattern, no solid-background drop shadow). The dark ink outline is the outermost edge: no white or cream halo around it. Centered composition with clear margins so nothing is cropped. No table, no floor, no cast shadow, no letters, no numbers, no text.",
+  "groesse": [
+    376,
+    320
   ],
-  "zoom": 2.0,
-  "guete": 14.6,
-  "stem": "labor-blutprobenkasten:s4",
-  "messung": {
-    "rechteck": [
-      259,
-      299,
-      743,
-      632
-    ],
-    "drift_ring": 14.44,
-    "drift_global": 24.41,
-    "registrierung": {
-      "massstab": 1.0,
-      "dx": 0,
-      "dy": 0,
-      "korrelation": 0.8307
-    },
-    "flaeche_geraet": 25284,
-    "soll_flaeche": 16596,
-    "flaeche_objekt": 23614,
-    "flaeche_umfeld": 43044,
-    "randberuehrung": 0.0,
-    "hintergrund_anteil": 0.001,
-    "unten": 514,
-    "oben": 374,
-    "mitte_x": 451,
-    "hoehe": 144,
-    "breite": 217,
-    "fuss_abstand": -20,
-    "mitte_abstand": -13,
-    "ok": true,
-    "schatten_bbox": [
-      299,
-      303,
-      612,
-      587
-    ],
-    "glanz_bbox": [
-      327,
-      360,
-      562,
-      522
-    ],
-    "freistellen": {
-      "iou_differenzmaske": 0.887,
-      "versatz": [
-        0,
-        -6
-      ]
-    },
-    "massstab_ist": 0.96
-  },
-  "geliefert": "2026-11-13 22:47"
+  "roh": "laborgeraete-2026-12-26/blutprobenkasten.png",
+  "roh_groesse": [
+    1248,
+    832
+  ],
+  "werkzeug": "werkzeuge/raeume/nano_liefern.py"
 }

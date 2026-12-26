@@ -19,5 +19,9 @@
     "verfahren": "Papiergrund lokal (freistellen.alpha_papier)",
     "werkzeug": "werkzeuge/raeume/figuren_freistellen.py",
     "datum": "2026-12-07"
+  },
+  "papierreste": {
+    "werkzeug": "werkzeuge/raeume/papierreste.py",
+    "datum": "2026-12-26"
   }
 }

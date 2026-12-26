@@ -3578,32 +3578,32 @@
   "labor/abakus": {
     "datei": "labor/abakus.webp",
     "art": "sprite",
-    "breite": 223,
-    "hoehe": 219,
+    "breite": 450,
+    "hoehe": 440,
     "fuss": [
       0.4963,
-      0.9954
+      0.9977
     ],
     "stand": [
-      0.0045,
-      0.9955
+      0.0067,
+      0.9978
     ],
     "schwerpunkt": [
-      0.4988,
-      0.49
+      0.4985,
+      0.4952
     ],
-    "quelle": "werkzeuge/raeume/insitu.py: labor-abakus s4",
+    "quelle": "Nano Banana 3: labor/abakus, werkzeuge/raeume/nano_liefern.py",
     "schatten": "labor/abakus-schatten",
     "schattenVersatz": [
-      -5,
-      -5
+      -10,
+      -9
     ]
   },
   "labor/abakus-schatten": {
     "datei": "labor/abakus-schatten.webp",
     "art": "schatten",
-    "breite": 240,
-    "hoehe": 239
+    "breite": 484,
+    "hoehe": 479
   },
   "labor/anatomin": {
     "datei": "labor/anatomin.webp",
@@ -4070,32 +4070,32 @@
   "labor/blutprobenkasten": {
     "datei": "labor/blutprobenkasten.webp",
     "art": "sprite",
-    "breite": 166,
-    "hoehe": 142,
+    "breite": 376,
+    "hoehe": 320,
     "fuss": [
       0.5361,
-      1.0
+      0.9969
     ],
     "stand": [
-      0.0482,
-      0.988
+      0.0479,
+      0.992
     ],
     "schwerpunkt": [
-      0.4724,
+      0.4736,
       0.5042
     ],
-    "quelle": "werkzeuge/raeume/insitu.py: labor-blutprobenkasten s4",
+    "quelle": "Nano Banana 3: labor/blutprobenkasten, werkzeuge/raeume/nano_liefern.py",
     "schatten": "labor/blutprobenkasten-schatten",
     "schattenVersatz": [
-      -7,
-      -5
+      -16,
+      -12
     ]
   },
   "labor/blutprobenkasten-schatten": {
     "datei": "labor/blutprobenkasten-schatten.webp",
     "art": "schatten",
-    "breite": 185,
-    "hoehe": 162
+    "breite": 421,
+    "hoehe": 366
   },
   "labor/elementarResonator": {
     "datei": "labor/elementarResonator.webp",
@@ -4190,32 +4190,32 @@
   "labor/knochenleuchte": {
     "datei": "labor/knochenleuchte.webp",
     "art": "sprite",
-    "breite": 97,
-    "hoehe": 150,
+    "breite": 260,
+    "hoehe": 400,
     "fuss": [
       0.4691,
-      1.0
+      0.9975
     ],
     "stand": [
-      0.0619,
-      0.9691
+      0.0654,
+      0.9615
     ],
     "schwerpunkt": [
-      0.4839,
+      0.4878,
       0.5396
     ],
-    "quelle": "werkzeuge/raeume/insitu.py: labor-knochenleuchte s5",
+    "quelle": "Nano Banana 3: labor/knochenleuchte, werkzeuge/raeume/nano_liefern.py",
     "schatten": "labor/knochenleuchte-schatten",
     "schattenVersatz": [
-      -6,
-      -5
+      -15,
+      -14
     ]
   },
   "labor/knochenleuchte-schatten": {
     "datei": "labor/knochenleuchte-schatten.webp",
     "art": "schatten",
-    "breite": 115,
-    "hoehe": 170
+    "breite": 306,
+    "hoehe": 453
   },
   "labor/labor-1": {
     "datei": "labor/labor-1.webp",
@@ -4244,152 +4244,152 @@
   "labor/messstand": {
     "datei": "labor/messstand.webp",
     "art": "sprite",
-    "breite": 241,
-    "hoehe": 395,
+    "breite": 430,
+    "hoehe": 700,
     "fuss": [
       0.7739,
-      0.9975
+      1.0
     ],
     "stand": [
-      0.0041,
-      0.9917
+      0.0,
+      0.9953
     ],
     "schwerpunkt": [
-      0.5024,
-      0.5395
+      0.5039,
+      0.5447
     ],
-    "quelle": "werkzeuge/raeume/insitu.py: labor-messstand s4",
+    "quelle": "Nano Banana 3: labor/messstand, werkzeuge/raeume/nano_liefern.py",
     "schatten": "labor/messstand-schatten",
     "schattenVersatz": [
-      -5,
+      -9,
       -3
     ]
   },
   "labor/messstand-schatten": {
     "datei": "labor/messstand-schatten.webp",
     "art": "schatten",
-    "breite": 255,
-    "hoehe": 412
+    "breite": 455,
+    "hoehe": 729
   },
   "labor/musterlinse": {
     "datei": "labor/musterlinse.webp",
     "art": "sprite",
-    "breite": 186,
-    "hoehe": 218,
+    "breite": 374,
+    "hoehe": 440,
     "fuss": [
       0.5914,
       1.0
     ],
     "stand": [
-      0.2204,
-      0.9892
+      0.2273,
+      0.9947
     ],
     "schwerpunkt": [
-      0.4814,
-      0.5014
+      0.4793,
+      0.506
     ],
-    "quelle": "werkzeuge/raeume/insitu.py: labor-musterlinse s5",
+    "quelle": "Nano Banana 3: labor/musterlinse, werkzeuge/raeume/nano_liefern.py",
     "schatten": "labor/musterlinse-schatten",
     "schattenVersatz": [
-      -8,
-      -5
+      -14,
+      -6
     ]
   },
   "labor/musterlinse-schatten": {
     "datei": "labor/musterlinse-schatten.webp",
     "art": "schatten",
-    "breite": 206,
-    "hoehe": 239
+    "breite": 413,
+    "hoehe": 477
   },
   "labor/pigmentprisma": {
     "datei": "labor/pigmentprisma.webp",
     "art": "sprite",
-    "breite": 128,
-    "hoehe": 236,
+    "breite": 240,
+    "hoehe": 440,
     "fuss": [
       0.4805,
-      1.0
+      0.9977
     ],
     "stand": [
-      0.1406,
-      0.8359
+      0.1458,
+      0.8333
     ],
     "schwerpunkt": [
-      0.5079,
-      0.5201
+      0.508,
+      0.5093
     ],
-    "quelle": "werkzeuge/raeume/insitu.py: labor-pigmentprisma s4",
+    "quelle": "Nano Banana 3: labor/pigmentprisma, werkzeuge/raeume/nano_liefern.py",
     "schatten": "labor/pigmentprisma-schatten",
     "schattenVersatz": [
-      -7,
-      -4
+      -10,
+      -8
     ]
   },
   "labor/pigmentprisma-schatten": {
     "datei": "labor/pigmentprisma-schatten.webp",
     "art": "schatten",
-    "breite": 148,
-    "hoehe": 255
+    "breite": 272,
+    "hoehe": 476
   },
   "labor/schierlampe": {
     "datei": "labor/schierlampe.webp",
     "art": "sprite",
-    "breite": 100,
-    "hoehe": 228,
+    "breite": 187,
+    "hoehe": 440,
     "fuss": [
       0.48,
-      1.0
+      0.9977
     ],
     "stand": [
-      0.05,
-      0.93
+      0.0588,
+      0.9198
     ],
     "schwerpunkt": [
-      0.4888,
-      0.4641
+      0.4951,
+      0.4594
     ],
-    "quelle": "werkzeuge/raeume/insitu.py: labor-schierlampe s4",
+    "quelle": "Nano Banana 3: labor/schierlampe, werkzeuge/raeume/nano_liefern.py",
     "schatten": "labor/schierlampe-schatten",
     "schattenVersatz": [
-      -7,
-      -6
+      -11,
+      -10
     ]
   },
   "labor/schierlampe-schatten": {
     "datei": "labor/schierlampe-schatten.webp",
     "art": "schatten",
-    "breite": 119,
-    "hoehe": 250
+    "breite": 221,
+    "hoehe": 477
   },
   "labor/skelettspiegel": {
     "datei": "labor/skelettspiegel.webp",
     "art": "sprite",
-    "breite": 345,
-    "hoehe": 241,
+    "breite": 633,
+    "hoehe": 420,
     "fuss": [
       0.6914,
-      0.9959
+      0.9976
     ],
     "stand": [
-      0.3362,
-      0.8029
+      0.2654,
+      0.8167
     ],
     "schwerpunkt": [
-      0.423,
-      0.5846
+      0.4223,
+      0.5861
     ],
-    "quelle": "werkzeuge/raeume/insitu.py: labor-skelettspiegel s4",
+    "quelle": "Nano Banana 3: labor/skelettspiegel, werkzeuge/raeume/nano_liefern.py",
     "schatten": "labor/skelettspiegel-schatten",
     "schattenVersatz": [
-      -6,
-      -3
+      -11,
+      -7
     ]
   },
   "labor/skelettspiegel-schatten": {
     "datei": "labor/skelettspiegel-schatten.webp",
     "art": "schatten",
-    "breite": 361,
-    "hoehe": 258
+    "breite": 660,
+    "hoehe": 452
   },
   "labor/talentspaeher": {
     "datei": "labor/talentspaeher.webp",

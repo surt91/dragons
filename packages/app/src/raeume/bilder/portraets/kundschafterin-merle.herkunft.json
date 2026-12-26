@@ -12,5 +12,9 @@
     896,
     1200
   ],
-  "entscheidung": "Auftraggeber 2026-11-25 (Kundschafterin Merle als einstellbares Personal)"
+  "entscheidung": "Auftraggeber 2026-11-25 (Kundschafterin Merle als einstellbares Personal)",
+  "papierreste": {
+    "werkzeug": "werkzeuge/raeume/papierreste.py",
+    "datum": "2026-12-26"
+  }
 }

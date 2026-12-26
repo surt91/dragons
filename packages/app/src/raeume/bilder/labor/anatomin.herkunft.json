@@ -18,5 +18,9 @@
   "freistellen": {
     "verfahren": "nativer RGBA-Alpha-Kanal (Alpha-Rauschen < 4 bereinigt, BBox alpha >= 8 + 2 px)",
     "datum": "2026-12-11"
+  },
+  "papierreste": {
+    "werkzeug": "werkzeuge/raeume/papierreste.py",
+    "datum": "2026-12-26"
   }
 }

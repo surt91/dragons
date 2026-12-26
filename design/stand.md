@@ -12,7 +12,7 @@ Stand: 2026-12-26. Kern-1.0, Phase 6, die Notizen 10, Block J, die Taskliste Abn
 
 1. **Abnahme vor 1.0:** Antworten des Auftraggebers zur [Abnahme im Devserver](abnahme-1-0-devserver.md) (offen: E3) aufnehmen und umsetzen.
 2. **Offene Bilder** (Pflicht vor 1.0, [Roadmap](roadmap.md)): [Liste mit Prompts](grafik/bilder-offen.md) abarbeiten, sobald Nano Banana wieder Kontingent hat (oder der Auftraggeber erzeugt sie von Hand).
-3. **Abschluss:** Alle Funktionen vor 1.0 sind umgesetzt, Chromium- und Firefox-Lauf grün (2026-12-24). Offen: Befunde der Abnahme umsetzen, mit 1.0 `version-7.json` einfrieren ([Technik und Pflege](beobachtungen/technik-und-pflege.md)).
+3. **Abschluss:** Alle Funktionen vor 1.0 sind umgesetzt, Chromium- und Firefox-Lauf grün (2026-12-24). Offen: Befunde der Abnahme umsetzen, mit 1.0 `version-7.json` einfrieren ([Technik und Pflege](beobachtungen/technik-und-pflege.md)) und auf `develop` und Releases umstellen ([ADR 0057](entscheidungen/0057-zweige-und-releases-ab-1-0.md)).
 
 ## Liegt beim Auftraggeber
 

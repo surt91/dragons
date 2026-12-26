@@ -53,6 +53,7 @@ Verbindliche Designentscheidungen im Format *Architecture Decision Record*: kurz
 | [0047](0047-ehrengast-der-koeniglichen-liga.md) | Ehrengast: Einladung in die Königliche Liga für einen Drachen mit Seelenband, Hortstücken, langer Laufbahn und Erfolgen ab der Regionalliga (ergänzt 0011) | angenommen | 2026-12-24 |
 | [0048](0048-eigene-zuchtziele.md) | Eigene Zuchtziele: je Merkmal ein Wunsch, das Spiel zeigt passende Drachen und Eier (am Ei nur, was die Geräte zeigen) | angenommen | 2026-12-24 |
 | [0050](0050-mehrere-gestuete.md) | Mehrere Gestüte nebeneinander: Plätze in der App, das offene Gestüt im `localStorage`, ruhende in IndexedDB; „Neues Spiel“ überschreibt nichts mehr (ergänzt 0031) | angenommen | 2026-12-24 |
+| [0057](0057-zweige-und-releases-ab-1-0.md) | Zweige und Releases ab 1.0: Alltag auf `develop`, jeder Merge auf `main` ist ein Release | angenommen (gilt ab 1.0) | 2026-12-26 |
 
 Die Entscheidungen 0011–0014 stammen aus der [Konzept-Überarbeitung vom 2026-11-11](../reviews/2026-11-11-konzept-ueberarbeitung.md). Der Auftraggeber hat sie am selben Tag angenommen; jede enthält einen Abschnitt mit den Startwerten für die Umsetzung.
 

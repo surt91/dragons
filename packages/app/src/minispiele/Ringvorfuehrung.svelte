@@ -22,6 +22,8 @@
   import { type MinispielProps, assistenzErgebnis } from './typen.ts';
   import { type Richter, type RichterFigur, type Staerken, erzeugeProgramm } from './schau/logik.ts';
   import type { RichterBild, Sprite } from './schau/zeichnen.ts';
+  import { festkulisse } from './festkulisse.ts';
+  import { ladeKulisse } from './kulissenbild.ts';
   import { bildUrl } from '../raeume/bildquellen.ts';
 
   export interface RingvorfuehrungGegner extends SchauGegner {
@@ -47,8 +49,11 @@
   }
 
   let {
-    aussehen, werte, seed, assistenz = false, onergebnis, testmodus, haltBei, wiederholbar = false, richter, richterKennung, schauformat = 'einzel', schauGegner = [], staerken, wertung, feld = [], drache, gestuet,
+    aussehen, werte, seed, jahreszeit, assistenz = false, onergebnis, testmodus, haltBei, wiederholbar = false, richter, richterKennung, schauformat = 'einzel', schauGegner = [], staerken, wertung, feld = [], drache, gestuet,
   }: Props = $props();
+
+  const kulisseBild = $derived(festkulisse('schau', jahreszeit));
+  $effect(() => { if (!assistenz) ladeKulisse(kulisseBild); });
 
   /** Beispiel für die Entwicklerseite: ein Drache mit Basiswert 70. */
   const BEISPIEL = {
@@ -202,7 +207,7 @@
     </div>
   {/snippet}
   {#snippet spiel(beenden)}
-    <SchauSpiel {programm} {sprite} {richterBild} {richterBilder} schauGegner={schauSpielGegner} dracheName={drache} {seed} {punkteBei} {erscheinungTeile} {testmodus} {haltBei} onfertig={beenden} />
+    <SchauSpiel {programm} {kulisseBild} {sprite} {richterBild} {richterBilder} schauGegner={schauSpielGegner} dracheName={drache} {seed} {punkteBei} {erscheinungTeile} {testmodus} {haltBei} onfertig={beenden} />
   {/snippet}
   {#snippet details(e)}
     <dl class="steckbrief">

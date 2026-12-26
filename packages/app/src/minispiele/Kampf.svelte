@@ -22,6 +22,8 @@
   import { bildUrl } from '../raeume/bildquellen.ts';
   import type { MinispielErgebnis, MinispielProps, ProbenZiel } from './typen.ts';
   import { PROBEN_ANSICHT } from './proben.ts';
+  import { festkulisse } from './festkulisse.ts';
+  import { ladeKulisse } from './kulissenbild.ts';
   import { richterDerVeranstaltung } from './schau/logik.ts';
   import KampfSpiel from './kampf/KampfSpiel.svelte';
   import Spickzettel from './kampf/Spickzettel.svelte';
@@ -40,8 +42,10 @@
     probe?: ProbenZiel;
   }
 
-  let { aussehen, seed, assistenz = false, onergebnis, testmodus, haltBei, wiederholbar = false, aufgabe, gegner, richterKennung, feld = [], drache = 'Dein Drache', gestuet, probe }: Props = $props();
+  let { aussehen, seed, jahreszeit, assistenz = false, onergebnis, testmodus, haltBei, wiederholbar = false, aufgabe, gegner, richterKennung, feld = [], drache = 'Dein Drache', gestuet, probe }: Props = $props();
 
+  const kulisseBild = $derived(probe ? PROBEN_ANSICHT[probe.kulisse].bild : festkulisse('kampf', jahreszeit));
+  $effect(() => { if (!assistenz) ladeKulisse(kulisseBild); });
   const richter = $derived(richterDerVeranstaltung(richterKennung ?? seed));
   const kampfart = $derived(kampfartVon(aufgabe));
   const artRegel = $derived(KAMPFART_REGEL[kampfart]);
@@ -192,7 +196,7 @@
     {#if !zweispieler}<Spickzettel figur={paar?.gegner ?? null} />{/if}
   {/snippet}
   {#snippet spiel(beenden)}
-    <KampfSpiel {aufgabe} {drache} {gegner} {paar} richter={probe ? null : { name: richter.name, bild: richterBild }} kulisseBild={probe ? PROBEN_ANSICHT[probe.kulisse].bild : null} {seed} {testmodus} {haltBei}
+    <KampfSpiel {aufgabe} {drache} {gegner} {paar} richter={probe ? null : { name: richter.name, bild: richterBild }} {kulisseBild} {seed} {testmodus} {haltBei}
       onfertig={beenden} />
   {/snippet}
   {#snippet zusatz(e)}

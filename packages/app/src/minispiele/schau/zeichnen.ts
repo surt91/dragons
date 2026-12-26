@@ -4,6 +4,7 @@
  */
 import type { SchauTeil } from '@drachen/kern';
 import { MERKMAL_INFO, type Programm, type RichterFigur, SCHAU, type SchauMerkmal, type Treffer, erscheinungsphase, wertungspause } from './logik.ts';
+import type { BildId } from '../../raeume/typen.ts';
 import { kulissenBild } from '../kulissenbild.ts';
 
 export const BREITE = 960;
@@ -44,6 +45,8 @@ export interface Sprite {
 export interface SchauBild {
   zeit: number;
   programm: Programm;
+  /** Gemalte 16:9-Kulisse (bis sie geladen ist, steht der gezeichnete Ring da). */
+  kulisseBild: BildId;
   sprite: Sprite | null;
   /** Treffer je Schritt-Index. */
   treffer: ReadonlyMap<number, Treffer>;
@@ -815,7 +818,7 @@ export function zeichneSchau(ctx: CanvasRenderingContext2D, massstab: number, b:
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height);
   ctx.setTransform(massstab, 0, 0, massstab, 0, 0);
-  const gemalt = kulissenBild('minispiele/kulisse-schau');
+  const gemalt = kulissenBild(b.kulisseBild);
   if (gemalt) {
     ctx.drawImage(gemalt, 0, 0, BREITE, HOEHE);
     zeichneRichter(ctx, b);

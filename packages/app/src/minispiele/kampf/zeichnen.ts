@@ -78,8 +78,8 @@ export interface KampfBild {
   readonly richter: RichterBild | null;
   /** Ohne Richterpult und Turnierrichter (z. B. Abenteuer-Proben am Steinkreis oder in der Gruft). */
   readonly ohneRichter?: boolean;
-  /** Optionale gemalte 16:9-Kulisse (`null`/fehlend: regulärer Kampfring). */
-  readonly kulisseBild?: BildId | null;
+  /** Gemalte 16:9-Kulisse (`null`: gezeichneter Kampfring). */
+  readonly kulisseBild: BildId | null;
   /** Wem der Richter gerade den Punkt zeigt (`keiner`: beide halten stand), mit Sekunden seit dem Zeigen. */
   readonly punkt: { readonly fuer: KampfSeite | 'keiner'; readonly t: number } | null;
   /** Abstand der Bodenpunkte beider Drachen (logische Pixel, aus `kampfPaar`). */
@@ -451,7 +451,7 @@ export function zeichneKampf(ctx: CanvasRenderingContext2D, massstab: number, b:
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height);
   ctx.setTransform(massstab, 0, 0, massstab, 0, 0);
-  const gemalt = kulissenBild(b.kulisseBild ?? 'minispiele/kulisse-kampf');
+  const gemalt = b.kulisseBild ? kulissenBild(b.kulisseBild) : null;
   if (gemalt) {
     ctx.drawImage(gemalt, 0, 0, KAMPF_BREITE, KAMPF_HOEHE);
     if (!b.ohneRichter) richterpult(ctx, b);

@@ -8,7 +8,7 @@
 <script lang="ts">
   import { untrack } from 'svelte';
   import {
-    ATTRIBUTE, type AttributId, type Uebungslauf, type Uebungsziel, aussehenVon, ergebnisText, ordnung, pruefeUebungslauf, uebungsErgebnis, uebungslauf,
+    ATTRIBUTE, type AttributId, type Uebungslauf, type Uebungsziel, aussehenVon, ergebnisText, kalender, ordnung, pruefeUebungslauf, uebungsErgebnis, uebungslauf,
   } from '@drachen/kern';
   import Fenster from './Fenster.svelte';
   import Info from '../lib/komponenten/Info.svelte';
@@ -108,7 +108,7 @@
       {#key nr}
         {@const e = einsatz(lauf, nr + 1)}
         {#if e}
-          <Minispiel einsatz={e} {aussehen} werte={werte(lauf)} drache={kurzname(drache)} {testmodus} {haltBei} />
+          <Minispiel einsatz={e} jahreszeit={kalender(spiel.stand.woche).jahreszeit} {aussehen} werte={werte(lauf)} drache={kurzname(drache)} {testmodus} {haltBei} />
         {:else}
           <p>Dieser Übungslauf geht nicht.</p>
         {/if}

@@ -21,6 +21,8 @@
   import Info from '../lib/komponenten/Info.svelte';
   import { type MinispielErgebnis, type MinispielProps, type ZielProbe, assistenzErgebnis } from './typen.ts';
   import { PROBEN_ANSICHT } from './proben.ts';
+  import { festkulisse } from './festkulisse.ts';
+  import { ladeKulisse } from './kulissenbild.ts';
   import { formatEins } from '../lib/texte.ts';
   import { STAND_AUSSTATTUNG, ZIEL_KULISSE, zielBenennung } from './zielschiessen/kulisse.ts';
   import { FIGUR_MALGROESSE, type Schuetzenfigur } from './zielschiessen/zeichnen.ts';
@@ -42,10 +44,12 @@
   }
 
   let {
-    aussehen, seed, assistenz = false, onergebnis, testmodus, haltBei, wiederholbar = false, aufgabe, schiessformat = 'einzelbahn', schiessGegner = [], feld = [], drache, gestuet, probe,
+    aussehen, seed, jahreszeit, assistenz = false, onergebnis, testmodus, haltBei, wiederholbar = false, aufgabe, schiessformat = 'einzelbahn', schiessGegner = [], feld = [], drache, gestuet, probe,
   }: Props = $props();
 
   const kulisse = $derived(ZIEL_KULISSE[aufgabe.bahn]);
+  const kulisseBild = $derived(probe ? PROBEN_ANSICHT[probe.kulisse].bild : festkulisse(`zielschiessen-${aufgabe.bahn}`, jahreszeit));
+  $effect(() => { if (!assistenz) ladeKulisse(kulisseBild); });
   /** Wie die Ziele aussehen: in der Ranken-Probe als Dornenranken, sonst wie die Zielbahn. */
   const gestalt = $derived(probe ? PROBEN_ANSICHT[probe.kulisse].ziele : 'bahn');
   const benennung = $derived(zielBenennung(aufgabe.bahn, gestalt));
@@ -195,7 +199,7 @@
     {#if probe && PROBEN_ANSICHT[probe.kulisse].platzhalter}<p class="klein leise" data-platzhalter-kulisse>{PROBEN_ANSICHT[probe.kulisse].platzhalter}</p>{/if}
   {/snippet}
   {#snippet spiel(beenden)}
-    <ZielSpiel {stand} {feld} {figur} schiessGegner={spielGegner} dracheName={drache} {seed} {gestalt} {probe} kulisseBild={probe ? PROBEN_ANSICHT[probe.kulisse].bild : `minispiele/kulisse-zielschiessen-${aufgabe.bahn}`} {ausstattung} {testmodus} {haltBei} onfertig={beenden} />
+    <ZielSpiel {stand} {feld} {figur} schiessGegner={spielGegner} dracheName={drache} {seed} {gestalt} {probe} {kulisseBild} {ausstattung} {testmodus} {haltBei} onfertig={beenden} />
   {/snippet}
   {#snippet details(e)}
     <dl class="steckbrief">

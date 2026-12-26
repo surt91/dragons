@@ -19,7 +19,7 @@
 <script lang="ts">
   import {
     type ArtId, type Aussehen, type AttributId, ARTEN, type Disziplin, type Rennklasse, REFERENZ_AUSSEHEN, SCHATZSUCHEN, type SchatzsucheId, type Zielbahn,
-    type Zielschiessaufgabe, auspraegung, aussehenVon, ergebnisText, kartelesen, phaenotypVon, quellenName, rennlauf, rennwert, schatzkarte,
+    type Zielschiessaufgabe, auspraegung, aussehenVon, ergebnisText, kalender, kartelesen, phaenotypVon, quellenName, rennlauf, rennwert, schatzkarte,
     sichereHinweise, stallDrachen, zielfuehrung, zielscheiben, zielwind, meisterschaftsWoche, schiessMeisterschaftsGegner, stellwerte, veranstaltungenInWoche, type Kampfart, SPIEL_ARTEN, type SpielArt, probeKampfaufgabe,
   } from '@drachen/kern';
   import Seitenkopf from '../lib/komponenten/Seitenkopf.svelte';
@@ -361,7 +361,7 @@
 
   <div class="spielflaeche">
     {#key schluessel}
-      <Minispiel einsatz={einsatz(SPIELE[spiel].art, seed, werte)} aussehen={drache.aussehen} {werte} {assistenz} {testmodus} {haltBei} wiederholbar />
+      <Minispiel einsatz={einsatz(SPIELE[spiel].art, seed, werte)} jahreszeit={kalender(spielstand.stand.woche).jahreszeit} aussehen={drache.aussehen} {werte} {assistenz} {testmodus} {haltBei} wiederholbar />
     {/key}
   </div>
 </div>

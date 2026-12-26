@@ -67,7 +67,7 @@ Eine Werkbank mit Esse im Labor, mit eigenem Bild (entschieden 2026-11-15). Reic
 
 - Technisch eine Grundkarte mit einer festen Zahl gemalter Schichten je Ziel und Zustand (unbekannt, besucht, abgeschlossen), abgeleitet aus `stand.ausfluege.erlebt`. Kein eigener Speicherstand.
 - Ein Klick öffnet die Karte groß; von einem Ziel aus führt sie auf dessen Seite im Abenteuerbuch. Die Karte ist das Bild, das Buch der Text zur selben Sache.
-- Ein Fähnchen an einem Ort heißt: Hier beginnt eine bekannte Expedition. Ein Klick auf den Ort bietet neben den Ausflügen auch „Expedition planen“ an (Rückmeldung des Auftraggebers, 2026-12-26); vorher ging das nur aus dem Abenteuerbuch.
+- Ein Fähnchen an einem Ort heißt: Hier lässt sich eine Expedition unternehmen. Ist sie gelungen oder gerade unterwegs, trägt der Ort kein Zeichen, auch keinen Haken, damit spätere weitere oder wiederholbare Expeditionen nicht verwirren (Auftraggeber, 2026-12-26). Ein Klick auf den Ort bietet neben den Ausflügen auch „Expedition planen“ an (Rückmeldung des Auftraggebers, 2026-12-26); vorher ging das nur aus dem Abenteuerbuch.
 - Sie kann dieselbe Karte sein, auf der man im Minispiel „Karte lesen“ gräbt.
 
 ## Vertrautheit je Ziel (Idee, offen)

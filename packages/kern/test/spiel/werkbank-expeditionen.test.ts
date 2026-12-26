@@ -246,7 +246,7 @@ describe('Expeditionen', () => {
       expect(r.stand.ausfluege.gegenstaende).toEqual(expect.arrayContaining(['bruchschluessel', 'rohgranat']));
       expect(r.stand.ausfluege.geruechte).toContain('kristallhoehlen');
       expect(pruefeExpedition(r.stand, 'nordklippen', a, 2)).toMatch(/schon gelungen/);
-      expect(karte(r.stand).kueste.expeditionen[0]).toMatchObject({ zustand: 'abgeschlossen' });
+      expect(karte(r.stand).kueste.expeditionen[0]).toMatchObject({ zustand: 'abgeschlossen', offen: false });
     } else {
       expect(r.stand.drachen[a]!.erschoepfung).toBeGreaterThanOrEqual(EXPEDITION.erschoepfungMisserfolg);
     }

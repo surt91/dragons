@@ -519,8 +519,13 @@ export interface KartenOrt {
   readonly gehoben: readonly SchatzsucheId[];
   /** Eine bekannte Schatzsuche oder ein bekanntes Abenteuer ist hier noch offen (das Buch nennt sie schon). */
   readonly offen: boolean;
-  /** Bekannte Expeditionen, die hier beginnen: Zustand im Buch und ob gerade ein Drache dorthin unterwegs ist. */
-  readonly expeditionen: readonly { readonly id: ExpeditionId; readonly name: string; readonly zustand: EintragZustand; readonly unterwegs: boolean }[];
+  /**
+   * Bekannte Expeditionen, die hier beginnen: Zustand im Buch, ob gerade ein Drache dorthin unterwegs ist und ob sie noch
+   * zu unternehmen ist (`offen`: weder gelungen noch unterwegs; was für den Aufbruch noch fehlt, sagt die Planung).
+   */
+  readonly expeditionen: readonly {
+    readonly id: ExpeditionId; readonly name: string; readonly zustand: EintragZustand; readonly unterwegs: boolean; readonly offen: boolean;
+  }[];
 }
 
 /** Hat eine bekannte Kette (Schatzsuche oder Abenteuer) gerade eine offene Station an diesem Ziel? */
@@ -546,7 +551,10 @@ export function karte(stand: Spielstand): Readonly<Record<AusflugszielId, Karten
         || l.abenteuer.some((x) => x.zustand !== 'abgeschlossen')
         || l.szenen.some((s) => s.zustand === 'geruecht')
         || offeneSpurAmZiel(stand, ziel),
-      expeditionen: l.expeditionen.map((x) => ({ id: x.id, name: x.name, zustand: x.zustand, unterwegs: x.unterwegs !== null })),
+      expeditionen: l.expeditionen.map((x) => {
+        const unterwegs = x.unterwegs !== null;
+        return { id: x.id, name: x.name, zustand: x.zustand, unterwegs, offen: !unterwegs && x.zustand !== 'abgeschlossen' };
+      }),
     };
   };
   return Object.fromEntries(ZIELE.map((z) => [z, ort(z)])) as Record<AusflugszielId, KartenOrt>;

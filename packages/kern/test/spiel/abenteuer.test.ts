@@ -780,7 +780,7 @@ describe('Eine Schatzsuche Schritt für Schritt (Wrack in der Bucht)', () => {
     // Mit dem Wrack kennt das Gestüt die Expedition zu den Nordklippen (Teil 3); sie steht auf der Karte an der Küste.
     expect(karte(s).kueste).toEqual({
       zustand: 'abgeschlossen', gehoben: ['wrack'], offen: false,
-      expeditionen: [{ id: 'nordklippen', name: 'Die Nordklippen', zustand: 'geruecht', unterwegs: false }],
+      expeditionen: [{ id: 'nordklippen', name: 'Die Nordklippen', zustand: 'geruecht', unterwegs: false, offen: true }],
     });
     // Danach kommt der Schritt nicht wieder; die Küste bietet wieder Alltägliches.
     expect(SCHATZSUCHEN.wrack.schritte.every((x) => !szeneMoeglich(SZENE(x.id), s.ausfluege))).toBe(true);

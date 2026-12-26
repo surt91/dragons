@@ -108,13 +108,13 @@
         data-karte-ziel={z.id}
         data-ansicht={z.ansicht}
         aria-pressed={ausgewaehlt === z.id}
-        aria-label="{z.name}{KARTEN_ANSICHT_TEXT[z.ansicht] ? `: ${KARTEN_ANSICHT_TEXT[z.ansicht]}` : ''}{z.ort.offen ? ', Spur offen' : ''}{z.ort.expeditionen.map((x) => `, Expedition ${x.name}${x.unterwegs ? ' unterwegs' : x.zustand === 'abgeschlossen' ? ' gelungen' : ''}`).join('')}"
+        aria-label="{z.name}{KARTEN_ANSICHT_TEXT[z.ansicht] ? `: ${KARTEN_ANSICHT_TEXT[z.ansicht]}` : ''}{z.ort.offen ? ', Spur offen' : ''}{z.ort.expeditionen.filter((x) => x.offen).map((x) => `, Expedition ${x.name} möglich`).join('')}"
         onclick={() => waehleOrt(z.id)}
       >
         {#each z.ort.gehoben as g (g)}<span class="kreuz" aria-hidden="true" data-gehoben={g}>✕</span>{/each}
         <span class="ziel-name">{z.name}</span>
         {#if z.ort.offen}<span class="offen" aria-hidden="true">?</span>{/if}
-        {#each z.ort.expeditionen as x (x.id)}<span class="fahne" class:gelungen={x.zustand === 'abgeschlossen'} class:unterwegs={x.unterwegs} aria-hidden="true" data-karte-expedition={x.id} data-zustand={x.zustand}>⚑{x.zustand === 'abgeschlossen' ? '✓' : x.unterwegs ? '…' : ''}</span>{/each}
+        {#each z.ort.expeditionen.filter((x) => x.offen) as x (x.id)}<span class="fahne" aria-hidden="true" data-karte-expedition={x.id}>⚑</span>{/each}
       </button>
     {/each}
   </figure>
@@ -147,10 +147,8 @@
       {/if}
       {#each orte[ausgewaehlt].expeditionen as x (x.id)}
         {#if x.unterwegs}
-          <span class="klein leise" data-karte-unterwegs={x.id}><span class="fahne unterwegs" aria-hidden="true">⚑…</span> Expedition {x.name}: unterwegs</span>
-        {:else if x.zustand === 'abgeschlossen'}
-          <span class="klein leise"><span class="fahne gelungen" aria-hidden="true">⚑✓</span> Expedition {x.name}: schon gelungen</span>
-        {:else}
+          <span class="klein leise" data-karte-unterwegs={x.id}>Expedition {x.name}: unterwegs</span>
+        {:else if x.offen}
           <button class="knopf klein" type="button" data-karte-expedition-planen={x.id} onclick={() => oberflaeche.oeffne({ art: 'expedition', expedition: x.id })}>
             <span class="fahne" aria-hidden="true">⚑</span> Expedition planen: {x.name}
           </button>
@@ -166,9 +164,7 @@
   <p class="klein leise legende">
     <span><span class="kreuz" aria-hidden="true">✕</span> Schatz gehoben</span>
     <span><span class="offen" aria-hidden="true">?</span> Spur offen</span>
-    <span><span class="fahne" aria-hidden="true">⚑</span> Expedition<Info von="expedition" /></span>
-    <span><span class="fahne unterwegs" aria-hidden="true">⚑…</span> unterwegs</span>
-    <span><span class="fahne gelungen" aria-hidden="true">⚑✓</span> gelungen</span>
+    <span><span class="fahne" aria-hidden="true">⚑</span> Expedition möglich<Info von="expedition" /></span>
     <span>gestrichelt: nur gehört<Info von="wandkarte" /></span>
   </p>
   {#snippet fuss()}
@@ -280,12 +276,6 @@
   }
   .knopf .fahne {
     color: inherit;
-  }
-  .fahne.gelungen {
-    color: var(--moos);
-  }
-  .fahne.unterwegs {
-    color: var(--glut-tief);
   }
   .legende {
     display: flex;

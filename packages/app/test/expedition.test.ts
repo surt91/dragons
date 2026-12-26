@@ -29,10 +29,10 @@ describe('Vorführstand „expedition“', () => {
     expect(weg[0]).toMatchObject({ expedition: 'kristallhoehlen', halbzeit: false });
     expect(expeditionen(s).map((x) => x.id)).toEqual(['nordklippen', 'kristallhoehlen', 'himmelsgletscher']);
     expect(expeditionen(s).find((x) => x.id === 'himmelsgletscher')!.grund).toMatch(/Fernrohr/);
-    // Das Buch nennt das Fernrohr als Werk der Werkbank; die Karte zeigt die Fahne am Bergsee „unterwegs“.
+    // Das Buch nennt das Fernrohr als Werk der Werkbank; am Bergsee ist die Expedition unterwegs, also steht dort kein Fähnchen.
     const gletscher = abenteuerbuch(s).seiten.find((p) => p.ziel === 'wolkenkamm')!.eintraege[0]!;
     expect(gletscher).toMatchObject({ art: 'expedition', ausWerkbank: ['Fernrohr'] });
-    expect(karte(s).bergsee.expeditionen[0]).toMatchObject({ id: 'kristallhoehlen', unterwegs: true });
+    expect(karte(s).bergsee.expeditionen[0]).toMatchObject({ id: 'kristallhoehlen', unterwegs: true, offen: false });
     expect(kartenAnsicht(karte(s).wolkenkamm)).not.toBe('verborgen');
     // Nächste Woche ist Festtag (der Abwesende steht am Anschlagbrett), und mit dem Fernrohr kann ein anderer zum Gletscher.
     expect(festtagInWoche(s.woche + 1)).not.toBeNull();

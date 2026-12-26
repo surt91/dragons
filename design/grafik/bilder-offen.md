@@ -10,7 +10,7 @@ Bilder, die gebraucht werden, aber noch nicht entstanden sind, meist weil das en
 
 **Aufbau eines Eintrags** (das Werkzeug liest ihn): Überschrift dritter Stufe, die drei Zeilen, dann der Prompt als Codeblock. Stehen mehrere Schlüssel in einem Eintrag, gilt der Prompt für jeden; `{grund}` ist der Schlüssel ohne `-winter`.
 
-**Noch ohne Prompt:** die Bilder aus dem UI/UX-Review (Kulissen nach Jahreszeit, Laterne, Schießstand, Richterpult, Stallboxen, Kartenkacheln, Gatter), siehe [Taskliste, Block 3](../taskliste-ui-ux/3-bilder.md). Sie kommen als Einträge hierher, sobald ihr Prompt steht.
+**Noch ohne Prompt:** die Bilder aus dem UI/UX-Review (Rennstrecken im Winter, Laterne, Schießstand, Richterpult, Stallboxen, Kartenkacheln, Gatter), siehe [Taskliste, Block 3](../taskliste-ui-ux/3-bilder.md). Sie kommen als Einträge hierher, sobald ihr Prompt steht.
 
 ## Labor: Werkecke, Resonator und Figuren (Auftraggeber 2026-12-26)
 
@@ -312,6 +312,20 @@ Weg: Nano Banana 3. Falsch: kleines Loch in der rechten Fläche; geringer Vorran
 
 ```text
 Redraw the object from the first attached image as a clean, high-resolution game asset: a three-sided glass pyramid prism with rainbow light along its edges and a small brass cap at the lower right corner. Keep the same design, the same arrangement, the same proportions, the same viewing angle and the same colours as in the first image; repair its ragged cut-out edges and remove every remnant of green grass and every green or white fringe. The rainbow-coloured right face of the prism has a small ragged hole: close it. The whole glass body is opaque and painted, without any transparent spot inside. Hand-coloured pen drawing in European picture-book style: firm warm dark-brown ink outlines, fine hatching, translucent watercolour washes, warm light from the upper left. Generate on a true transparent background (RGBA PNG with alpha channel transparency - no white backdrop, no checkerboard pattern, no solid-background drop shadow). The dark ink outline is the outermost edge: no white, cream or green halo. No cast shadow, no text. Clear margins, nothing cropped at the edges.
+```
+
+## Nachbesserung: Schießbahn Tonkrüge im Winter (A1)
+
+Eine Fassung ist ausgeliefert. Ihr Laub ist nur umrissen statt kahl, und das Feld ist fast papierweiß. Ein neues Bild ersetzt `minispiele/kulisse-zielschiessen-kruege-winter` (1920 × 1080, danach `werkzeuge/raeume/upscale_2x.py`). Es muss deckungsgleich mit der Referenz bleiben.
+
+### Tonkrüge im Winter, kahle Büsche
+
+- Schlüssel: kulisse-zielschiessen-kruege-winter
+- Format: 16:9 landscape
+- Referenzen: input/kulisse-zielschiessen-kruege.jpg
+
+```text
+Edit the attached picture: repaint the very same scene in winter. This is an overlay-exact edit: keep the camera, framing, crop, horizon line and EVERY built object exactly as it is, at exactly the same position, size, shape and perspective, line for line: the dry-stone walls on the left and right, every wooden post, the leaning beam at the lower left, the stones, the wide open field between them, the tree line and the hills behind. Tree trunks, the outlines of the hills and the edges of the ground stay in the same places too. Change ONLY season, foliage, ground cover, light and sky: Deep winter. Every bush and tree has lost ALL its leaves: replace the leaf outlines by bare dark brown twigs and branches carrying soft caps of snow, with blue-grey shadow between them; no leaf shapes remain anywhere. The field is an even, calm blanket of snow, painted all over in a pale blue-grey wash, slightly darker towards the lower edge and a few dry blades of grass at the lower edge. Snow lies on the hills and as a thin cap on the stone walls, posts and the leaning beam. Cool, bright winter daylight, pale blue sky with light clouds. The snow of the field is slightly shaded pale blue-grey, clearly darker than the paper white of the clouds. The field in the middle is where the game is played: keep it calm, even and uncluttered, without strong patterns or high contrast. Same hand-coloured pen drawing technique as the attached picture: warm brown ink outlines, fine hatching, transparent watercolour on cream paper, soft light. No new objects, no additional people, no animals, no dragons, no lettering, no frame.
 ```
 
 ## Winterfassungen (B2)

@@ -2,11 +2,12 @@
 
 Pfade ab `packages/app/src/`.
 
-- [ ] **U1 · Ein einziger Weg zu schließen.** ×, Esc (`App.svelte`, `taste`) und Klick daneben (`fenster/FensterSchicht.svelte`) laufen über dieselbe Schließen-Logik, die das oberste Fenster anmeldet.
+- [x] **U1 · Ein einziger Weg zu schließen.** ×, Esc (`App.svelte`, `taste`) und Klick daneben (`fenster/FensterSchicht.svelte`) laufen über dieselbe Schließen-Logik, die das oberste Fenster anmeldet.
   - Betroffen: `GruendenFenster`, `EinstiegFenster`, `TagFenster`; alle übrigen Fenster mit eigenem `onschliessen` durchsehen.
   - Die Gründung schließt nicht durch einen Klick daneben. „Abbrechen“ heißt beim ersten Start „Klassisch beginnen“.
   - *Fertig, wenn* je Fenster mit eigener Logik ein Test Esc und Klick daneben prüft und nach der Gründung immer die Begrüßung folgt.
 - [ ] **U8 · Entwürfe nicht stillschweigend verwerfen** (nach U1). Ein Schalter am Fenster meldet ungespeicherte Eingaben. Dann schließt der Klick daneben nicht, Esc und × fragen „Entwurf verwerfen?“. Mindestens Futterplan und Gründung; weitere Formulare suchen.
+  - Aus der Abnahme von U1: Auch ein Raumwechsel (Tasten 1–7, Leiste) darf Gründung, Einstieg und Tagesbericht nicht überspringen, und ein per Taste geöffnetes Fenster darf Eingaben im Fenster darunter nicht verwerfen.
 - [ ] **U11 · Browser-Zurück schließt das oberste Fenster** (nach U1, U8). `lib/navigation.svelte.ts` kennt bisher nur den Raum. Mit Rückfrage aus U8. Im laufenden Minispiel (`wegklickbar` in `lib/fenster.ts`) ohne Wirkung.
   - *Fertig, wenn* ein Test Fensterstapel, Raumwechsel und Neuladen abdeckt und kein Zurück aus dem Spiel führt, solange ein Fenster offen ist.
 - [ ] **U3 · Handlungen in den Fuß des Steckbriefs.** Zuwendung, Futterplan, Vergleichen und „Abgeben …“ fest im Fuß von `SteckbriefFenster`. Hinter „Abgeben …“ stehen Ruhestand, Vermitteln und Verkaufen mit ihren bisherigen Rückfragen und Sperrgründen.

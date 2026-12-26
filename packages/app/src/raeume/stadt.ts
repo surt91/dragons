@@ -42,7 +42,7 @@ const DREHUNG = [-2.5, 1.8, -1.2, 2.6] as const;
 /** Holzschnitt-Druck auf dem Aushang: Disziplin groß, Liga, Termin. */
 function aushangText(t: Veranstaltung, wann: string, flaeche: Beschriftung['flaeche'], drehung: number): Beschriftung {
   return {
-    flaeche, schrift: 'druck', drehung,
+    flaeche, schrift: 'druck', drehung, zierschrift: true,
     zeilen: [{ text: DISZIPLIN_NAMEN[t.disziplin], gross: true }, { text: `${LIGEN[t.liga].name}-Liga` }, { text: wann }],
   };
 }

@@ -150,13 +150,13 @@ function aufbauenBox(k: RaumKontext, v: Variante): Szene {
       art: 'bild', id: 'namensschild', anker: 'schild', bild: 'stall/namensschild', x: sa.x, y: sa.y + (b * e.hoehe) / e.breite / 2, z: 4, b,
       beschriftung: {
         flaeche: NAMENSSCHILD_FLAECHE, schrift: 'gravur',
-        zeilen: d.benannt ? [{ text: name, gross: true }, { text: `${info.art} · ${info.bindung.name}`, groesse: 0.7 }] : [{ text: d.kennzeichen, gross: true }, { text: 'Namen geben', groesse: 0.7 }],
+        zeilen: d.benannt ? [{ text: name, gross: true }, { text: info.bindung.name, groesse: 0.7 }] : [{ text: d.kennzeichen, gross: true }, { text: 'Namen geben', groesse: 0.7 }],
       },
       hotspot: schildHotspot,
     });
   } else {
     schilder.push({
-      id: 'namensschild', x: sa.x, y: sa.y, text: d.benannt ? name : 'Namen geben', klein: d.benannt ? `${info.art} · ${info.bindung.name}` : d.kennzeichen,
+      id: 'namensschild', x: sa.x, y: sa.y, text: d.benannt ? name : 'Namen geben', klein: d.benannt ? info.bindung.name : d.kennzeichen,
       art: d.benannt ? 'messing' : 'leer', ...(rosetten.length ? { rosetten } : {}), hotspot: schildHotspot,
     });
   }

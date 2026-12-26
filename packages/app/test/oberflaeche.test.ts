@@ -78,6 +78,12 @@ describe('Mauszeiger im Stil (Abnahmekriterium „Oberfläche“ 6)', () => {
     }
   });
 
+  it('Schilder und Fähnchen (HTML) der Bühne bleiben über der Lesegrenze (--schrift-mindestens, Buehne.svelte)', () => {
+    const schriften = [...stil('spiel.css').matchAll(/^\.raumbuehne (?:\.ebene\.schilder > )?\.schild[^{]*\{([^}]*)\}/gm)].flatMap((m) => [...m[1]!.matchAll(/font: ([^;]+);/g)].map((f) => f[1]!));
+    expect(schriften.length).toBeGreaterThanOrEqual(4);
+    for (const f of schriften) expect(f).toContain('var(--schrift-mindestens');
+  });
+
   it('gesperrte Bedienelemente, Beschriftungen und Textfelder haben eigene Zeiger', () => {
     expect(grundlagen).toMatch(/:disabled[^{]*\{\s*cursor: var\(--zeiger-gesperrt\)/);
     expect(grundlagen).toMatch(/input\[type='text'\][^{]*\{\s*cursor: var\(--zeiger-text\)/);

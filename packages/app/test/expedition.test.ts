@@ -81,12 +81,16 @@ describe('Labor als Panorama mit Werkecke', () => {
 describe('Der Drache auf Expedition', () => {
   const weg = unterwegs(s)[0]!.drachenId;
 
-  it('Stall: Box leer, Schild „unterwegs“, Klick öffnet den Steckbrief; Box und Hof zeigen ihn nicht', () => {
+  it('Stall: Box leer, Fähnchen „unterwegs“, Klick öffnet den Steckbrief; Box und Hof zeigen ihn nicht', () => {
     expect(istUnterwegs(s, weg)).toBe(true);
     const stall = szeneFuer('stall', s);
     expect(stall.objekte.some((o) => o.art === 'drache' && o.drachenId === weg)).toBe(false);
     const tuer = stall.flaechen.find((f) => f.hotspot.aktion.art === 'fenster' && 'drachenId' in f.hotspot.aktion.fenster && f.hotspot.aktion.fenster.drachenId === weg);
     expect(tuer?.hotspot.text).toMatch(/unterwegs/);
+    // „unterwegs“ geht dem Ehrentitel vor; auf dem Schild steht nur der Name
+    expect(stall.schilder.filter((x) => x.art === 'faehnchen' && x.hotspot === tuer?.hotspot)).toMatchObject([{ zeichen: 'karte', text: 'unterwegs' }]);
+    const schild = stall.objekte.find((o) => o.art === 'bild' && o.id.startsWith('schild-') && o.hotspot === tuer?.hotspot);
+    expect(schild?.art === 'bild' && schild.beschriftung?.zeilen.map((z) => z.text)).toEqual([s.drachen[weg]!.rufname]);
     const box = szeneFuer('box', s, weg);
     expect(box.objekte.some((o) => o.art === 'drache')).toBe(false);
     const hof = szeneFuer('hof', s);

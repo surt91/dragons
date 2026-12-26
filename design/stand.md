@@ -6,8 +6,6 @@ Stand: 2026-12-26. Kern-1.0, Phase 6, die Notizen 10, Block J, die Taskliste Abn
 
 ## Gerade in Arbeit
 
-- **Game-Design-Review G8** ([Review](reviews/2026-12-26-game-design-review.md), Auftraggeber 2026-12-26: G4 und G8 vor 1.0; G4 ist umgesetzt, zur Abnahme), ein Unteragent:
-  - G8 Zettel „Nächstes Ziel“: `kern/src/spiel/pinnwand.ts`, `kern/src/spiel/daten/pinnwand.ts`, `PinnwandFenster.svelte`
 - **Labor-Bilder (Auftraggeber 2026-12-26):** Acht Geräte neu, Papierreste an Figuren und Porträts gelöst. Offen: Werkecke (Esse, Rückwand, Pfosten), Resonator, vier Figuren, Porträt Wolkenweid; Prompts oben in der [Bilderliste](grafik/bilder-offen.md), Rohbilder lokal unter `input/*-2026-12-26/`.
 
 ## Hier weitermachen
@@ -18,6 +16,7 @@ Stand: 2026-12-26. Kern-1.0, Phase 6, die Notizen 10, Block J, die Taskliste Abn
 
 ## Liegt beim Auftraggeber
 
+- **Abnahme G4 und G8** ([Game-Design-Review](reviews/2026-12-26-game-design-review.md)): Zuchtziele im Paarungsbuch, Zettel „Nächstes Ziel“; Einzelheiten in [Spielgefühl und Balancing](beobachtungen/spielgefuehl-und-balancing.md). Die übrigen Empfehlungen des Reviews sind noch nicht entschieden.
 - **Abnahme vor 1.0:** alles Offene als Liste mit Links und Fragen in [Abnahme im Devserver](abnahme-1-0-devserver.md) (nur noch E3; der Spieltest ist abgenommen). Die lokalen Bildlisten unter `packages/app/screenshots/` sind abgenommen.
 - Titel „Drachengestüt“, Veröffentlichung vorerst nicht (entschieden 2026-12-24, [Roadmap](roadmap.md)).
 

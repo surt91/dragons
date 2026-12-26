@@ -50,7 +50,7 @@
     /** Zeigt das Tierbild (`drache`), sofern kein Schlupfbrief. */
     readonly tierBild: boolean;
     /** Urkundenblatt statt Briefpapier (Überschrift und Siegelfarbe). */
-    readonly urkunde: { readonly titel: string; readonly farbe: 'rot' | 'gold' } | null;
+    readonly urkunde: { readonly titel: string; readonly farbe: 'rot' | 'gold' | 'hof' } | null;
     /** Bericht über einen Zeitraum (Finanzen, „Was jetzt ansteht“). */
     readonly zeitraum: boolean;
     /** Nennt unbenannte Jungtiere mit „Namen geben“. */
@@ -87,7 +87,7 @@
     auftrag: STANDARD,
     deckanfrage: { ...STANDARD, tierBild: true },
     abenteuerbrief: STANDARD,
-    ehreneinladung: { ...STANDARD, tierBild: true, urkunde: { titel: 'Einladung an den Hof', farbe: 'gold' } },
+    ehreneinladung: { ...STANDARD, tierBild: true, urkunde: { titel: 'Einladung an den Hof', farbe: 'hof' } },
   } as const satisfies Readonly<Record<BriefArt, BriefAnzeige>>;
 
   let { briefId, schliessen }: Props = $props();

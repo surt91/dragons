@@ -1,6 +1,6 @@
 # UI/UX-Review 2026-12-26
 
-Im Auftrag des Auftraggebers, geprüft auf Stand `629ad484`. Schwerpunkt: Erreichbarkeit der Funktionen, Aufbau der Menüs, Klarheit der Wege. Am Spiel wurde nichts geändert. Alle Vorschläge sind **abzunehmen**.
+Im Auftrag des Auftraggebers, geprüft auf Stand `629ad484`. Schwerpunkt: Erreichbarkeit der Funktionen, Aufbau der Menüs, Klarheit der Wege (U1–U13). Auf Nachfrage des Auftraggebers am selben Tag ergänzt: Minispiele (M1–M4) und Ästhetik (A1–A8). Am Spiel wurde nichts geändert. Alle Vorschläge sind **abzunehmen**.
 
 **Kennzeichnung:** *nachgestellt* = im laufenden Spiel ausgelöst oder gemessen; *gesehen* = am Bildschirmfoto beurteilt; *gelesen* = aus dem Code geschlossen; *Einschätzung* = Urteil ohne Messung.
 
@@ -9,6 +9,10 @@ Im Auftrag des Auftraggebers, geprüft auf Stand `629ad484`. Schwerpunkt: Erreic
 Das Grundprinzip trägt: Fast jede Funktion hat einen passenden Ort, und ein Zustand führt meist direkt zur Handlung (Halt → Anschlagbrett, leeres Nest → Eierkiste, gesperrtes Training → Baupläne). Eine Funktion ganz ohne Zugang habe ich nicht gefunden.
 
 Die Schwächen liegen beim **Finden**. Beschriftungen fehlen, wo Neulinge sie brauchen, wichtige Knöpfe liegen unter der Sichtkante, und das Menü als Rückfallweg ist lang, unvollständig und teils falsch sortiert. Dazu kommt ein echter Fehler beim ersten Start (U1).
+
+**Minispiele:** Die Bedienung ist überall mit Tasten und Knöpfen beschrieben, und niemand verliert einen Lauf aus Versehen. Am schwächsten ist der Einstieg in den Kampf (M1).
+
+**Ästhetik:** Räume, Szenenbilder und Fenster wirken wie aus einem Guss. Die Brüche liegen fast alle in den Minispielen: falsche Jahreszeit, andere Schriften, flache Formen vor gemalten Kulissen.
 
 | Frage | Antwort |
 |---|---|
@@ -20,9 +24,9 @@ Die Schwächen liegen beim **Finden**. Beschriftungen fehlen, wo Neulinge sie br
 
 **Empfohlene Reihenfolge:**
 
-1. **Vor 1.0:** U1 bis U4. U1 ist ein Fehler, die drei anderen sind kleine Änderungen mit großer Wirkung.
-2. **Vor 1.0, falls noch Platz ist:** U5, U6, U8 und U10.
-3. **Danach:** U7, U9, U11 bis U13.
+1. **Vor 1.0:** U1 bis U4, M1 und A1. U1 ist ein Fehler; U2 bis U4, M1 und A1 sind kleine bis mittlere Änderungen mit großer Wirkung.
+2. **Vor 1.0, falls noch Platz ist:** U5, U6, U8, U10, M3 und A2 bis A5.
+3. **Danach:** U7, U9, U11 bis U13, M2, M4 und A6 bis A8.
 
 ## Hoch
 
@@ -134,6 +138,102 @@ Die Schwächen liegen beim **Finden**. Beschriftungen fehlen, wo Neulinge sie br
 | Steckbrief und Zuchtnotizbuch: Register zeigt nur Symbole | gesehen | Name des gewählten Abschnitts neben dem Symbol |
 | Die leere Kinderstube füllt den ganzen Bildschirm | gesehen | Ohne Tiere schmales Fenster mit Weg zum Paarungsbuch |
 
+## Minispiele
+
+Angesehen: Ringvorführung, Flug- und Bodenrennen, Zielschießen, Kampf, Karte lesen und die Proben Ranken, Laternen, Firn, Klamm, Nebelschlucht und Gruft.
+
+### M1 – Der Startknopf des Kampfes ist beim Öffnen nicht zu sehen (hoch)
+
+- **Beleg** (*nachgestellt*): „Kampf beginnen“ endet 190 px (1920 × 1080) bis 525 px (1280 × 720) unter der Sichtkante; auch bei 1440 × 900 ist er verdeckt. Davor stehen Regeln, Tasten, Kräftevergleich und der ganze Spickzettel. Sichtbar ist nur „Später antreten“. Links ist eine große leere Fläche, bei großer Schrift fehlen dort auch die Drachen.
+- **Vorschlag:** „Kampf beginnen“ in die feste Fußzeile neben „Später antreten“. Der Spickzettel ist eingeklappt; im Kampf selbst gibt es ihn schon auf Taste H. Die beiden Drachen stehen oben neben den Regeln.
+- **Aufwand:** klein.
+
+### M2 – Die Spielfläche ist klein (mittel)
+
+- **Beleg** (*nachgestellt*), Anteil der Bühne am Bildschirm:
+
+| Spiel | 1280 × 720 | 1920 × 1080 |
+|---|---|---|
+| Ringvorführung | 16 % | 35 % |
+| Bodenrennen | 22 % | 41 % |
+| Kampf | 29 % | 48 % |
+
+- Für die Ringvorführung steht das schon in den [Beobachtungen](../beobachtungen/wettbewerbe.md). Der Rest ist Fensterrand, Kopfzeile, leeres Papier links und rechts und die Spielleiste, die im Lauf keinen Nutzen hat.
+- **Vorschlag:** Während des Laufs verschwinden Fenstertitel und Spielleiste. Anzeigen und Steuerung liegen als schmale Bänder auf der Bühne.
+- **Aufwand:** mittel.
+
+### M3 – Im Rennen ist Wichtiges schlecht zu erkennen (mittel)
+
+- **Beleg** (*gesehen*): Der braune Lindwurm verschwindet vor dem braunen Geröllhaufen. Der Schrittmacher sieht ihm sehr ähnlich (schon beobachtet). Beschriftungen werden am Bildrand abgeschnitten: „Tor 3“ oben, „Sonnenstein“ links. Über der Bühne stehen bis zu zehn Anzeigen gleichzeitig.
+- **Vorschlag:** Heller Umriss um den eigenen Drachen. Beschriftungen bleiben immer im Bild. Inaktive Zustände („Spur“, „Erschöpft“ …) erscheinen erst, wenn sie gelten.
+- **Aufwand:** klein.
+
+### M4 – Kleinigkeiten (niedrig)
+
+- Kampf: Der Rahmen um das gewählte Kommando ist links abgeschnitten (*gesehen*).
+- Proben: Die Statuszeile bricht mitten im Grund ab: „‚Weiter‘ geht gerade nicht: Erst den begonnenen Ausflu…“ (*gesehen*). Kürzer: „Erst den Ausflug beenden“.
+- Ringvorführung: Der rote Knopf „Takt“ geht über die ganze Fensterbreite und ist auffälliger als die Taktleiste, auf die man schauen soll (*Einschätzung*).
+
+**Gut:** ×, „Aufgeben“ und Esc sind sicher. × und „Aufgeben“ halten an, fragen nach und nennen die Folge; Esc pausiert nur (*nachgestellt*). Im Kampf gibt es keinen Zeitdruck, und jede Taste hat auch einen Knopf.
+
+## Ästhetik
+
+### A1 – Wettbewerbe finden in der falschen Jahreszeit statt (hoch)
+
+- **Beleg** (*gesehen*): Die Schau am Herbstmarkt zeigt blühende Kirschbäume, das Schießen zur Wintersonnwende eine grüne Sommerwiese. Am Fensterrand sieht man gleichzeitig Herbstlaub und Schnee. Die Minispiele werten die Jahreszeit nicht aus (*gelesen*). Räume und Abenteuerbilder machen es richtig; umso mehr fällt es hier auf.
+- **Vorschlag:**
+  - A: Winter- und Herbstfassung für Schauring, Schießbahn und Kampfring. Das ist die saubere Lösung, kostet aber Bilder aus dem engen Kontingent.
+  - B: Bis dahin eine Farbanpassung wie bei Räumen ohne Winterbild.
+- **Empfehlung:** B vor 1.0, A auf die [Bilderliste](../grafik/bilder-offen.md). **Aufwand:** B klein, A mittel.
+
+### A2 – Schrift auf Schildern ist unlesbar klein (mittel)
+
+- **Beleg** (*nachgestellt*): Die zweite Zeile der Namensschilder im Stall ist 5,5 px (1280 × 720), 6,9 px (1440 × 900) und 8,6 px (1920 × 1080) hoch gesetzt. Dort steht auch Wichtiges wie „geschont · ab W. 16“. Die Plantafel daneben hat 8 bis 10 px.
+- **Vorschlag:** Die Art weglassen, sie ist am Drachen zu sehen. Zustände wie „geschont“ als eigenes Fähnchen in lesbarer Größe. Untergrenze für Text im Raum: etwa 12 px.
+- **Aufwand:** klein.
+
+### A3 – Weiße Ränder an ausgeschnittenen Bildteilen in der Klamm (mittel)
+
+- **Beleg** (*gesehen, vergrößert*): Farne und Moos an der Decke, Gras und Bäumchen am Boden haben weiße Säume und weiße Flecken. Die Bilderliste nennt bisher nur den Dampf in `klamm-einflug`.
+- **Vorschlag:** Ränder von `klamm-decke` und den vorderen Ebenen nachbearbeiten (Weiß aus halb durchsichtigen Pixeln rechnen), danach die übrigen Ebenen der Rennen mit demselben Verfahren prüfen.
+- **Aufwand:** klein bis mittel.
+
+### A4 – Flache Formen vor gemalten Kulissen (mittel)
+
+- **Beleg** (*gesehen*): Laternen, Schießstand, Schussanzeige, Wasserlache im Firn, Richterpult und Thermikfeld sind einfarbige Flächen mit glatten Kanten. Daneben stehen Tusche, Schraffur und Schuppen. Am stärksten fällt es bei den Laternen auf, weil sie das Ziel sind.
+- **Vorschlag:** In dieser Reihenfolge durch gemalte Einzelbilder ersetzen: Laterne (kalt, brennend), Schießstand, Richterpult. Thermik als aufsteigende Luftschlieren statt als Kasten mit Pfeilen.
+- **Aufwand:** mittel.
+
+### A5 – Minispiele benutzen andere Schriften als die Oberfläche (mittel)
+
+- **Beleg** (*gelesen, gesehen*): Auf der Leinwand stehen Atkinson Hyperlegible, Fraunces und im Kampf Georgia. Fenster und Leiste nutzen IM Fell English und EB Garamond. „Schrittmacher“, „Thermik“ und die Sprechblase des Richters wirken dadurch wie aus einem anderen Programm.
+- **Vorschlag:** Eine gemeinsame Tabelle für Leinwandschriften mit den Schriften der Oberfläche. Kleine Angaben unter 14 px dürfen bei der gut lesbaren Atkinson bleiben.
+- **Aufwand:** klein.
+
+### A6 – Große Leere unten in scrollenden Fenstern (mittel)
+
+- **Beleg** (*nachgestellt*): Fenster enden absichtlich an einer ganzen Zeile. Bei hohen Inhalten bleibt dadurch viel Papier leer: in der Kampf-Einführung 55 bis 66 px, mit großer Schrift 116 px. Mit großer Schrift endet auch das Plakat am Anschlagbrett weit über dem Fuß. Es sieht aus, als sei dort Schluss, obwohl es weitergeht.
+- **Vorschlag:** Höchstens eine Zeilenhöhe Leere zulassen; sonst den Inhalt anschneiden und weich ausblenden.
+- **Aufwand:** klein.
+
+### A7 – Drachenschwanz am Bildrand abgeschnitten (niedrig)
+
+- **Beleg** (*gesehen*): In Zielschießen, Ranken, Laternen und Firn endet der Schwanz am linken Bildrand; die Spitze schaut als kleiner Fleck wieder herein.
+- **Vorschlag:** Den Drachen nach seiner Breite ausrichten statt nach einem festen Punkt, oder etwas kleiner zeichnen.
+- **Aufwand:** klein.
+
+### A8 – Geschmacksfragen (niedrig, *Einschätzung*)
+
+| Befund | Vorschlag |
+|---|---|
+| Stall: Hinter jeder Tür ist eine fast schwarze Fläche. Sie macht den hellen Raum hart und die Köpfe wirken aufgeklebt | Boxen innen dunkel, aber mit Balken und Stroh andeuten |
+| Kampf: Der Richter schwebt mit seinem Pult über den Bäumen. Das ist sinnbildlich gemeint und im Code so begründet, wirkt aber wie ein Fehler | Pult an den Rand des Rings oder auf eine Tribüne |
+| Karte lesen: fotoähnliche Kacheln, die sich sichtbar wiederholen, in einem sonst getuschten Spiel | Kacheln im Stil der Wandkarte, je Gelände zwei bis drei Varianten |
+| Rot und Grün sind beide Hauptknöpfe; am Anschlagbrett stehen „Antreten“ (rot) und „Starts austragen“ (grün) nebeneinander | Rot für die Haupthandlung, Grün nur für Bestätigen |
+| Schiebepfeile sind graue, halb durchsichtige Dreiecke | Pfeil im Stil der Holz- oder Papierschilder; hilft zugleich bei U6 |
+
+**Schön und unbedingt so lassen:** Übersicht in allen gesehenen Jahreszeiten, Abenteuerbilder (Wachturm im Schnee), Trophäenzimmer, Halle des Wächters, Gruft und Burgkeller, dazu das einheitliche Papier der Fenster.
+
 ## Wege zu den wichtigsten Funktionen
 
 Klicks ab der Übersicht über Leiste und Räume; Schieben und Scrollen extra. Gezählt nach Code und Bildschirmfotos, nicht mit Testpersonen.
@@ -163,7 +263,16 @@ Klicks ab der Übersicht über Leiste und Räume; Schieben und Scrollen extra. G
 
 ## Prüfumfang
 
-- Gebaute App in Chromium; 10 Räume und rund 30 Fenster, meist im Vorführstand `ausgebaut`, dazu `start`, `zucht` und `trainingsplatz`.
+- Gebaute App in Chromium; 11 Räume und rund 35 Fenster, meist im Vorführstand `ausgebaut`, dazu weitere Vorführstände bis Jahr 3.
 - Sichtbarkeit von Hotspots und Knöpfen in 1280 × 720, 1440 × 900 und 1920 × 1080; alle Verweise zwischen Räumen und Fenstern im Code.
+- Minispiele: Einführung und Standbilder aus dem Testmodus, dazu Pause, Aufgeben und Schließen im laufenden Spiel.
+- Große Schrift: Anschlagbrett, Kampf-Einführung, Paarungsbuch, Plan der Jahreszeit.
 
-**Nicht geprüft:** echte Spieler, die Wächterhalle, ein spätes Spiel mit sehr vielen Drachen, Minispiele von innen, Touch und Telefon (nach 1.0), große Schrift, Vorlesesoftware, Firefox. Der Zettel „Nächstes Ziel“ (G8) war noch in Arbeit und fehlt hier.
+**Nicht geprüft:**
+
+- Spielgefühl, Schwierigkeit und Takt der Minispiele; ich habe keinen Lauf selbst zu Ende gespielt.
+- Animationen, Übergänge und Ton. Alle Aufnahmen liefen mit „weniger Bewegung“.
+- Die Proben Kristallspalte, Windscharte, Brandung, Hafenausfahrt und Eiche; der K.-o.-Baum des Turniers.
+- Ein spätes Spiel ab Jahr 4 mit sehr vielen Drachen.
+- Echte Spieler, Touch und Telefon (nach 1.0), Vorlesesoftware, Firefox.
+- Der Zettel „Nächstes Ziel“ (G8), der erst nach dem geprüften Stand dazukam.

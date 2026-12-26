@@ -8846,15 +8846,15 @@
     "quelle": "image-generator (Nano Banana): ehrenrosette-dorf",
     "schatten": "trophaeenzimmer/trophaee-ehrenrosette-dorf-schatten",
     "schattenVersatz": [
-      43,
-      578
+      -13,
+      -9
     ]
   },
   "trophaeenzimmer/trophaee-ehrenrosette-dorf-schatten": {
     "datei": "trophaeenzimmer/trophaee-ehrenrosette-dorf-schatten.webp",
     "art": "schatten",
-    "breite": 408,
-    "hoehe": 134
+    "breite": 373,
+    "hoehe": 639
   },
   "trophaeenzimmer/trophaee-ehrenrosette-koeniglich": {
     "datei": "trophaeenzimmer/trophaee-ehrenrosette-koeniglich.webp",
@@ -8876,15 +8876,15 @@
     "quelle": "image-generator (Nano Banana): ehrenrosette-koeniglich",
     "schatten": "trophaeenzimmer/trophaee-ehrenrosette-koeniglich-schatten",
     "schattenVersatz": [
-      -9,
-      576
+      -12,
+      -4
     ]
   },
   "trophaeenzimmer/trophaee-ehrenrosette-koeniglich-schatten": {
     "datei": "trophaeenzimmer/trophaee-ehrenrosette-koeniglich-schatten.webp",
     "art": "schatten",
-    "breite": 376,
-    "hoehe": 136
+    "breite": 305,
+    "hoehe": 634
   },
   "trophaeenzimmer/trophaee-ehrenrosette-regional": {
     "datei": "trophaeenzimmer/trophaee-ehrenrosette-regional.webp",
@@ -8906,15 +8906,15 @@
     "quelle": "image-generator (Nano Banana): ehrenrosette-regional",
     "schatten": "trophaeenzimmer/trophaee-ehrenrosette-regional-schatten",
     "schattenVersatz": [
-      20,
-      572
+      -7,
+      -9
     ]
   },
   "trophaeenzimmer/trophaee-ehrenrosette-regional-schatten": {
     "datei": "trophaeenzimmer/trophaee-ehrenrosette-regional-schatten.webp",
     "art": "schatten",
-    "breite": 450,
-    "hoehe": 141
+    "breite": 420,
+    "hoehe": 639
   },
   "trophaeenzimmer/trophaee-ehrenteller": {
     "datei": "trophaeenzimmer/trophaee-ehrenteller.webp",
@@ -9374,15 +9374,15 @@
     "quelle": "image-generator (Nano Banana): schuetzenpokal-dorf",
     "schatten": "trophaeenzimmer/trophaee-schuetzenpokal-dorf-schatten",
     "schattenVersatz": [
-      92,
-      575
+      -13,
+      -9
     ]
   },
   "trophaeenzimmer/trophaee-schuetzenpokal-dorf-schatten": {
     "datei": "trophaeenzimmer/trophaee-schuetzenpokal-dorf-schatten.webp",
     "art": "schatten",
-    "breite": 538,
-    "hoehe": 138
+    "breite": 543,
+    "hoehe": 639
   },
   "trophaeenzimmer/trophaee-schuetzenpokal-koeniglich": {
     "datei": "trophaeenzimmer/trophaee-schuetzenpokal-koeniglich.webp",
@@ -9404,15 +9404,15 @@
     "quelle": "image-generator (Nano Banana): schuetzenpokal-koeniglich",
     "schatten": "trophaeenzimmer/trophaee-schuetzenpokal-koeniglich-schatten",
     "schattenVersatz": [
-      82,
-      578
+      -12,
+      -6
     ]
   },
   "trophaeenzimmer/trophaee-schuetzenpokal-koeniglich-schatten": {
     "datei": "trophaeenzimmer/trophaee-schuetzenpokal-koeniglich-schatten.webp",
     "art": "schatten",
-    "breite": 458,
-    "hoehe": 134
+    "breite": 457,
+    "hoehe": 636
   },
   "trophaeenzimmer/trophaee-schuetzenpokal-regional": {
     "datei": "trophaeenzimmer/trophaee-schuetzenpokal-regional.webp",
@@ -9434,15 +9434,15 @@
     "quelle": "image-generator (Nano Banana): schuetzenpokal-regional",
     "schatten": "trophaeenzimmer/trophaee-schuetzenpokal-regional-schatten",
     "schattenVersatz": [
-      94,
-      580
+      -9,
+      -3
     ]
   },
   "trophaeenzimmer/trophaee-schuetzenpokal-regional-schatten": {
     "datei": "trophaeenzimmer/trophaee-schuetzenpokal-regional-schatten.webp",
     "art": "schatten",
-    "breite": 458,
-    "hoehe": 131
+    "breite": 460,
+    "hoehe": 633
   },
   "trophaeenzimmer/trophaee-turnierpokal-dorf": {
     "datei": "trophaeenzimmer/trophaee-turnierpokal-dorf.webp",

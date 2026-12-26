@@ -256,8 +256,8 @@ export const ABSCHNITTE: readonly Abschnitt[] = [
     moebel: [
       { art: 'tuer', rechteck: [60, 230, 240, 800] },
       { art: 'pokalschrank', mitte: 620, unten: 740, boden: 800, lichteJeStufe: [null, null, [385, 116, 857, 735]] },
-      // Gründungsurkunde (ADR 0031): zwischen Tür und Pokalschrank
-      { art: 'wandstueck', id: 'gruendungsurkunde', x: 330, y: 420, h: 140 },
+      // Gründungsurkunde (ADR 0031): zwischen Tür und Pokalschrank, schmal genug für den breiten Schrank der Stufe 3
+      { art: 'wandstueck', id: 'gruendungsurkunde', x: 320, y: 412, h: 120 },
       // Schild und Schwert: über der Tür, unter der Deckenleiste
       { art: 'wandstueck', id: 'schildUndSchwert', x: 150, y: 165, h: 105 },
     ],
@@ -277,7 +277,8 @@ export const ABSCHNITTE: readonly Abschnitt[] = [
   {
     id: 'vitrine', breite: 800, bild: 'trophaeenzimmer/vitrine', bedingung: { art: 'immer' },
     moebel: [
-      { art: 'vitrine', mitte: 400, unten: 700, boden: 800 },
+      // Stufe 3 füllt das gemalte Tuch: Das Raster bleibt darauf, sonst ragen Stücke am Rand über die Kante
+      { art: 'vitrine', mitte: 400, unten: 700, boden: 800, lichteJeStufe: [null, null, [174, 368, 626, 688]] },
       { art: 'wandplatz', platz: 0, abStufe: 1, x: 190, y: 300 },
       { art: 'wandplatz', platz: 1, abStufe: 1, x: 610, y: 300 },
     ],

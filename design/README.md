@@ -29,6 +29,7 @@ Einstiegspunkt für alle Konzept- und Designdokumente.
 | | [animationssystem.md](vorschlaege/animationssystem.md) | Animationssystem der Drachen: Varianten, Leib als verformte Haut, Vergleiche zu Halsstumpf (L3) und Posenbildern (L7) | B umgesetzt (ADR 0015, Punkt 7); L3, L7 zur Entscheidung |
 | | [einheitliche-drachen.md](vorschlaege/einheitliche-drachen.md) | Einheitliche Drachen: Ursachen (Kopfansatz, Schärfe, Verkleinerung), Ansätze, Taskliste-Entwurf; Bogen `demo/einheit.html` (mit E6 entfernt) | zur Entscheidung |
 | Oberfläche | [texte-und-hilfen.md](oberflaeche/texte-und-hilfen.md) | Textregeln, Erklärungen bei Bedarf über das Info-Zeichen, feste Begriffe, geplantes Tutorial | Entwurf (ADR 0016) |
+| | [sprachausgabe.md](vorschlaege/sprachausgabe.md) | Sprachausgabe: Sprüche beim Anklicken, Erzähler, vorgelesene Briefe; Textmengen, Modelle, Stufen | zur Entscheidung |
 | | [raumansichten.md](oberflaeche/raumansichten.md) | Begehbares Gestüt: Übersicht, Raumkatalog, neue Fenster, Platzhalterbilder, 90er-Rahmen, Asset-Bedarf | Entwurf (ADR 0008) |
 | Technik | [technik-optionen.md](technik/technik-optionen.md) | Engines/Frameworks im Vergleich, Architekturgrundsätze | entschieden (ADR 0004, bestätigt durch ADR 0009) |
 | Planung | [roadmap.md](roadmap.md) | Was bis 1.0 noch offen ist und was danach kommt | Entwurf |

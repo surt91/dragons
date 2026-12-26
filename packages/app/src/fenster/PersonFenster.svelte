@@ -1,7 +1,7 @@
 <!-- Gespräch mit einer angestellten Person: Rolle, Stufe, Erfahrung, Fortbildung, Gehalt, Wirkung; entlassen (außer dem Stallburschen). -->
 <script lang="ts">
   import {
-    type Personal, STALLBURSCHE, entlassePersonal, kalender, personalStatus, pruefeEntlassen, schickeAufFortbildung,
+    PERSONAL_HOECHSTSTUFE, type Personal, STALLBURSCHE, entlassePersonal, kalender, personalStatus, pruefeEntlassen, schickeAufFortbildung,
   } from '@drachen/kern';
   import Fenster from './Fenster.svelte';
   import Portraet from './Portraet.svelte';
@@ -38,14 +38,14 @@
     coach: {
       gruss: '„Schick mich zu den Starts, wenn du selbst nicht führen willst.“',
       info: 'coach',
-      koennen: (person: Personal, maxStufe: number) => `${person.stufe} von 10${maxStufe > person.stufe ? `, höchstens ${maxStufe}` : ', höchstes Können'}`,
+      koennen: (person: Personal) => `${person.stufe} von ${PERSONAL_HOECHSTSTUFE.coach}`,
     },
     wissenschaftler: {
       gruss: '„Ich sage dir, was ich in deinen Tieren sehe.“',
       info: 'wissenschaftler',
-      koennen: (person: Personal, maxStufe: number) => `${stufeText(person)}${maxStufe > person.stufe ? `, höchstens ${maxStufe}` : ', höchstes Können'}`,
+      koennen: stufeText,
     },
-  } as const satisfies Readonly<Record<Personal['rolle'], { readonly gruss: string; readonly info: InfoSchluessel; readonly koennen: (person: Personal, maxStufe: number) => string }>>;
+  } as const satisfies Readonly<Record<Personal['rolle'], { readonly gruss: string; readonly info: InfoSchluessel; readonly koennen: (person: Personal) => string }>>;
 
   const grussFuer = (person: Personal): string => GRUSS_NACH_ID[person.id] ?? ROLLE_ANZEIGE[person.rolle].gruss;
 
@@ -62,8 +62,8 @@
     {#snippet portraet()}<Portraet name={p.name} rolle={rolleText(p)} bild={personBild(p)} />{/snippet}
     <p class="rede">{status.fortbildung ? `„Ich bin auf Fortbildung, ab Woche ${kalender(status.fortbildung.bisWoche).wocheImJahr} wieder da.“` : grussFuer(p)}</p>
     <dl class="steckbrief">
-      <dt>Können</dt><dd data-personal-stufe={status.stufe}>{anzeige.koennen(p, status.maxStufe)}</dd>
-      {#if status.stufe < status.maxStufe}
+      <dt>Können</dt><dd data-personal-stufe={status.stufe}>{anzeige.koennen(p)}</dd>
+      {#if !status.ausgelernt}
         <dt>Erfahrung</dt><dd data-personal-erfahrung="{status.erfahrung}/{status.erfahrungBisStufe}">{status.erfahrung} von {status.erfahrungBisStufe} bis zur nächsten Stufe</dd>
       {/if}
       {#if status.fortbildung}
@@ -81,7 +81,7 @@
         <button class="knopf leise" type="button" onclick={() => (fragen = false)}>Nein</button>
       {:else}
         <Aktionsknopf art="leise" grund={pruefeEntlassen(s, p.id)} onclick={() => (fragen = true)}>Entlassen …</Aktionsknopf>
-        {#if !status.fortbildung && status.stufe < status.maxStufe && p.id !== STALLBURSCHE.id}
+        {#if !status.fortbildung && !status.ausgelernt && p.id !== STALLBURSCHE.id}
           <Aktionsknopf grund={status.fortbildungGrund} onclick={() => spiel.tue((st) => schickeAufFortbildung(st, p.id), `${p.name} reist zur Fortbildung ab.`)}>Fortbildung</Aktionsknopf>
         {/if}
         <button class="knopf" type="button" onclick={schliessen}>Danke</button>

@@ -300,8 +300,6 @@ export interface PersonalKandidat {
   readonly disziplin?: Disziplin | 'alle';
   readonly fach?: WissenschaftlerFach;
   readonly stufe: number;
-  /** Obergrenze des Könnens bzw. der Stufe dieser Person (Spieltest 2, Nr. 32). */
-  readonly maxStufe: number;
   readonly gehalt: number;
   /** Einstellungsgebühr (Handgeld). */
   readonly handgeld: number;
@@ -312,7 +310,7 @@ export const KUNDSCHAFTERIN_ID = 'kundschafterin-merle';
 export const KUNDSCHAFTERIN_NAME = 'Kundschafterin Merle';
 
 export const STALLBURSCHE: PersonalKandidat = {
-  id: 'stallbursche', name: 'Stallbursche Jost', rolle: 'coach', disziplin: 'alle', stufe: 0, maxStufe: 2, gehalt: 5, handgeld: 0,
+  id: 'stallbursche', name: 'Stallbursche Jost', rolle: 'coach', disziplin: 'alle', stufe: 0, gehalt: 5, handgeld: 0,
 };
 
 /**
@@ -320,31 +318,36 @@ export const STALLBURSCHE: PersonalKandidat = {
  * Dorf-Starter etwa 25 Gold mehr Preisgeld je Start; mit zwei regelmäßigen Startern an acht Festtagen sind das
  * rund 400 Gold im Jahr – gut das Gehalt von 15 Gold je Woche (360 im Jahr). In höheren Ligen lohnt er mehr.
  *
- * Obergrenzen (`maxStufe`, Spieltest 2, Nr. 32; vorläufig, abzunehmen): Angestellte wachsen über Erfahrung und
- * Fortbildung bis zu ihrer eigenen Grenze, bessere Kräfte zum Einstellen bleiben darüber (Ilka bis 9, Marga startet
- * auf 3).
+ * Eine eigene Obergrenze je Person gibt es nicht (Auftraggeber 2026-12-26): Mit genug Zeit erreicht jeder die
+ * Höchststufe seiner Rolle (`PERSONAL_HOECHSTSTUFE`). Wer mehr Handgeld und Gehalt kostet, fängt weiter oben an.
  */
 export const PERSONAL_KANDIDATEN: readonly PersonalKandidat[] = [
-  { id: 'flugjockey-wendel', name: 'Flugjockey Wendel', rolle: 'coach', disziplin: 'rennen', stufe: 3, maxStufe: 6, gehalt: 15, handgeld: 100 },
-  { id: 'flugjockey-ilka', name: 'Flugjockey Ilka', rolle: 'coach', disziplin: 'rennen', stufe: 6, maxStufe: 9, gehalt: 30, handgeld: 300 },
-  { id: 'handlerin-ammerland', name: 'Schau-Handlerin Ammerland', rolle: 'coach', disziplin: 'schau', stufe: 3, maxStufe: 6, gehalt: 15, handgeld: 100 },
-  { id: 'schiessmeister-konrad', name: 'Schießmeister Konrad', rolle: 'coach', disziplin: 'zielschiessen', stufe: 3, maxStufe: 6, gehalt: 15, handgeld: 100 },
+  { id: 'flugjockey-wendel', name: 'Flugjockey Wendel', rolle: 'coach', disziplin: 'rennen', stufe: 3, gehalt: 15, handgeld: 100 },
+  { id: 'flugjockey-ilka', name: 'Flugjockey Ilka', rolle: 'coach', disziplin: 'rennen', stufe: 6, gehalt: 30, handgeld: 300 },
+  { id: 'handlerin-ammerland', name: 'Schau-Handlerin Ammerland', rolle: 'coach', disziplin: 'schau', stufe: 3, gehalt: 15, handgeld: 100 },
+  { id: 'schiessmeister-konrad', name: 'Schießmeister Konrad', rolle: 'coach', disziplin: 'zielschiessen', stufe: 3, gehalt: 15, handgeld: 100 },
   // Name vorläufig, abzunehmen.
-  { id: 'arenameister-bruno', name: 'Arenameister Bruno', rolle: 'coach', disziplin: 'kampf', stufe: 3, maxStufe: 6, gehalt: 15, handgeld: 100 },
-  { id: 'talentspaeher-rudi', name: 'Talentspäher Rudi', rolle: 'wissenschaftler', fach: 'talentspaeher', stufe: 1, maxStufe: 2, gehalt: 6, handgeld: 30 },
-  { id: 'talentspaeherin-marga', name: 'Talentspäherin Marga', rolle: 'wissenschaftler', fach: 'talentspaeher', stufe: 3, maxStufe: 3, gehalt: 16, handgeld: 140 },
-  { id: 'tieraerztin-hella', name: 'Tierärztin Hella', rolle: 'wissenschaftler', fach: 'tieraerztin', stufe: 2, maxStufe: 3, gehalt: 10, handgeld: 70 },
+  { id: 'arenameister-bruno', name: 'Arenameister Bruno', rolle: 'coach', disziplin: 'kampf', stufe: 3, gehalt: 15, handgeld: 100 },
+  { id: 'talentspaeher-rudi', name: 'Talentspäher Rudi', rolle: 'wissenschaftler', fach: 'talentspaeher', stufe: 1, gehalt: 6, handgeld: 30 },
+  { id: 'talentspaeherin-marga', name: 'Talentspäherin Marga', rolle: 'wissenschaftler', fach: 'talentspaeher', stufe: 3, gehalt: 16, handgeld: 140 },
+  { id: 'tieraerztin-hella', name: 'Tierärztin Hella', rolle: 'wissenschaftler', fach: 'tieraerztin', stufe: 2, gehalt: 10, handgeld: 70 },
   // 1.0-Fachleute (Namen und Werte vorläufig, abzunehmen).
-  { id: 'farbkundler-lorenz', name: 'Farbkundler Lorenz', rolle: 'wissenschaftler', fach: 'farbkundler', stufe: 2, maxStufe: 3, gehalt: 11, handgeld: 80 },
-  { id: 'anatomin-verena', name: 'Anatomin Verena', rolle: 'wissenschaftler', fach: 'anatomin', stufe: 2, maxStufe: 3, gehalt: 12, handgeld: 90 },
+  { id: 'farbkundler-lorenz', name: 'Farbkundler Lorenz', rolle: 'wissenschaftler', fach: 'farbkundler', stufe: 2, gehalt: 11, handgeld: 80 },
+  { id: 'anatomin-verena', name: 'Anatomin Verena', rolle: 'wissenschaftler', fach: 'anatomin', stufe: 2, gehalt: 12, handgeld: 90 },
 ];
 
+/** Höchste Stufe je Rolle; jede angestellte Person kann sie erreichen (Auftraggeber 2026-12-26). */
+export const PERSONAL_HOECHSTSTUFE = {
+  coach: 10,
+  wissenschaftler: 3,
+} as const satisfies Readonly<Record<PersonalKandidat['rolle'], number>>;
+
 /**
- * Erfahrung des Personals im Alltag (Spieltest 2, Nr. 32; vorläufig, abzunehmen):
+ * Erfahrung des Personals im Alltag (Spieltest 2, Nr. 32; abgenommen 2026-12-26):
  * - Coaches sammeln `jeStart` bei jedem geführten Start und `jeLehrauftrag` je abgeschlossenem Lehrauftrag; alle
- *   `coachJeStufe` Punkte steigt ihr Können um 1 (bis `maxStufe`).
+ *   `coachJeStufe` Punkte steigt ihr Können um 1 (bis `PERSONAL_HOECHSTSTUFE`).
  * - Wissenschaftler sammeln `jeWoche` je anwesender Woche im Gestüt; alle `wissenschaftlerJeStufe` Punkte steigt ihre
- *   Stufe um 1 (bis `maxStufe`).
+ *   Stufe um 1 (bis `PERSONAL_HOECHSTSTUFE`).
  */
 export const PERSONAL_ENTWICKLUNG = {
   jeStart: 1,
@@ -355,7 +358,7 @@ export const PERSONAL_ENTWICKLUNG = {
 } as const;
 
 /**
- * Fortbildung gegen Gold (Spieltest 2, Nr. 32; vorläufig, abzunehmen): Die angestellte Person fehlt `wochen` Wochen und
+ * Fortbildung gegen Gold (Spieltest 2, Nr. 32; abgenommen 2026-12-26): Die angestellte Person fehlt `wochen` Wochen und
  * kehrt eine Stufe stärker zurück. Grundpreis = `preisBasis + stufe · preisJeStufe`, nach dem Grad (`preisNachGrad`).
  * Das Gehalt läuft weiter und steigt nach dem Aufstieg nicht (Treue lohnt sich).
  */

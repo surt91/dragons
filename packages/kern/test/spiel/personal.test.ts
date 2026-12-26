@@ -1,28 +1,27 @@
 import { describe, expect, it } from 'vitest';
 import {
-  FORTBILDUNG, KUNDSCHAFTERIN_ID, LEHRAUFTRAG, PERSONAL_ENTWICKLUNG, PERSONAL_KANDIDATEN, STALLBURSCHE, WISSENSCHAFTLER_BONUS,
+  FORTBILDUNG, KUNDSCHAFTERIN_ID, LEHRAUFTRAG, PERSONAL_ENTWICKLUNG, PERSONAL_HOECHSTSTUFE, PERSONAL_KANDIDATEN, STALLBURSCHE, WISSENSCHAFTLER_BONUS,
   baueAus, beendeWoche, beginneLehrauftrag, bereiteStartVor, besterCoach, deserialisiere, festtagInWoche,
-  fortbildungPreis, legePlanAn, neuesSpiel, personalAbwesend, personalMaxStufe, personalStatus, pinnwand,
+  fortbildungPreis, legePlanAn, neuesSpiel, personalAbwesend, personalStatus, pinnwand,
   pruefeFortbildung, pruefeLehrauftrag, schickeAufFortbildung, serialisiere, startzahlenSichtbar,
   stellePersonalEin, trainingsplatz, verpaareDrachen, weisePlanZu, waehleTraining, werteStartAus, wissenschaftlerStufe,
 } from '../../src/index.ts';
 import { aendereDrache, fuegeTierHinzu, reich, wochen, mitAnlage } from './hilfen.ts';
 
 describe('Angestellte werden besser (Spieltest 2, Nr. 32)', () => {
-  it('jede Person hat eine Obergrenze; bessere Kandidaten bleiben darüber', () => {
-    expect(STALLBURSCHE.maxStufe).toBeGreaterThan(STALLBURSCHE.stufe);
+  it('jede Person kann die Höchststufe ihrer Rolle erreichen, auch durch Fortbildung', () => {
     for (const k of PERSONAL_KANDIDATEN) {
-      expect(k.maxStufe, k.id).toBeGreaterThanOrEqual(k.stufe);
+      let s = stellePersonalEin(reich(neuesSpiel(17)), k.id);
+      for (let stufe = k.stufe; stufe < PERSONAL_HOECHSTSTUFE[k.rolle]; stufe++) {
+        s = wochen(schickeAufFortbildung(reich(s), k.id), FORTBILDUNG[k.rolle].wochen);
+      }
+      expect(s.personal.find((p) => p.id === k.id)!.stufe, k.id).toBe(PERSONAL_HOECHSTSTUFE[k.rolle]);
+      expect(personalStatus(s, k.id)!.ausgelernt, k.id).toBe(true);
+      expect(pruefeFortbildung(s, k.id), k.id).toContain('höchste Können');
     }
-    const wendel = PERSONAL_KANDIDATEN.find((k) => k.id === 'flugjockey-wendel')!;
-    const ilka = PERSONAL_KANDIDATEN.find((k) => k.id === 'flugjockey-ilka')!;
-    const rudi = PERSONAL_KANDIDATEN.find((k) => k.id === 'talentspaeher-rudi')!;
-    const marga = PERSONAL_KANDIDATEN.find((k) => k.id === 'talentspaeherin-marga')!;
-    expect(ilka.maxStufe).toBeGreaterThan(wendel.maxStufe);
-    expect(marga.stufe).toBeGreaterThan(rudi.maxStufe);
   });
 
-  it('Coaches sammeln Erfahrung bei geführten Starts und steigen langsam bis zur Obergrenze', () => {
+  it('Coaches sammeln Erfahrung bei geführten Starts und steigen langsam bis zur Höchststufe', () => {
     let s = stellePersonalEin(reich(neuesSpiel(17)), 'flugjockey-wendel');
     const dracheId = Object.keys(s.drachen)[0]!;
     // Spule zum ersten Festtag und lasse Wendel wiederholt Rennen führen.
@@ -43,8 +42,8 @@ describe('Angestellte werden besser (Spieltest 2, Nr. 32)', () => {
     expect(wendel.stufe).toBe(startStufe + 1);
     expect(personalStatus(s, wendel.id)!.erfahrung).toBe(0);
 
-    // An der Obergrenze wächst das Können nicht weiter.
-    const max = personalMaxStufe(wendel);
+    // Auf der Höchststufe wächst das Können nicht weiter.
+    const max = PERSONAL_HOECHSTSTUFE.coach;
     s = { ...s, personal: s.personal.map((p) => (p.id === wendel.id ? { ...p, stufe: max } : p)) };
     while (!festtagInWoche(s.woche)) s = beendeWoche(s).stand;
     const rennen = festtagInWoche(s.woche)!.veranstaltungen.find((v) => v.liga === 'dorf' && v.disziplin === 'rennen' && v.rennklasse === 'flug')!;
@@ -78,16 +77,16 @@ describe('Angestellte werden besser (Spieltest 2, Nr. 32)', () => {
     expect(ereignisText).toContain('Flugjockey Wendel');
   });
 
-  it('Wissenschaftler sammeln wöchentlich Erfahrung bis zu ihrer Obergrenze', () => {
+  it('Wissenschaftler sammeln wöchentlich Erfahrung bis zur Höchststufe', () => {
     let s = stellePersonalEin(reich(neuesSpiel(31)), 'talentspaeher-rudi');
     expect(wissenschaftlerStufe(s, 'talentspaeher')).toBe(1);
     s = wochen(s, PERSONAL_ENTWICKLUNG.wissenschaftlerJeStufe);
     const rudi = s.personal.find((p) => p.id === 'talentspaeher-rudi')!;
     expect(rudi.stufe).toBe(2);
     expect(wissenschaftlerStufe(s, 'talentspaeher')).toBe(2);
-    // Über seine Obergrenze (2) hinaus wächst er nicht.
-    s = wochen(s, PERSONAL_ENTWICKLUNG.wissenschaftlerJeStufe);
-    expect(s.personal.find((p) => p.id === 'talentspaeher-rudi')!.stufe).toBe(2);
+    // Weiter bis zur Höchststufe, darüber hinaus nicht.
+    s = wochen(s, 2 * PERSONAL_ENTWICKLUNG.wissenschaftlerJeStufe);
+    expect(s.personal.find((p) => p.id === 'talentspaeher-rudi')!.stufe).toBe(PERSONAL_HOECHSTSTUFE.wissenschaftler);
   });
 
   it('Fortbildung gegen Gold: Sperren, Abwesenheit im Spiel, Pinnwand, Rückkehr eine Stufe stärker', () => {

@@ -65,7 +65,7 @@ def referenz(pfad: str, ordner: Path) -> str:
 
 def erzeuge(auftrag: dict, aus: Path, arbeit: Path, modell: str) -> tuple[str, str]:
     kennung = auftrag['id']
-    if any(aus.glob(f'{kennung}.*')):
+    if any(x.suffix in ('.png', '.jpg', '.jpeg', '.webp') for x in aus.glob(f'{kennung}.*')):
         return kennung, 'vorhanden'
     refs = ', '.join(referenz(r, arbeit) for r in auftrag.get('ref', []))
     text = (

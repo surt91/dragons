@@ -387,6 +387,35 @@ describe('Fensterstapel und Oberfläche (oberflaeche.svelte.ts)', () => {
     expect(oberflaeche.oben).toEqual({ art: 'ergebnis', festtagId: f.id });
   });
 
+  it('nach einem Festtag führt kein Raumwechsel an Ergebnis und Szenen vorbei, beim Nachschlagen schon', () => {
+    const basis = { ...neuesSpiel(42), woche: 1 };
+    const f = festtagInWoche(basis.woche)!;
+    const drache = Object.values(basis.drachen).find((d) => d.status === 'stall')!;
+    const v = veranstaltungFuer(basis, f.id, 'dorf', 'schau', drache.id)!;
+    const { stand, vorbereitung } = bereiteStartVor(basis, v.id, drache.id, { fuehrung: 'selbst' });
+    spiel.stand = stand;
+    let getan = 0;
+    const versuche = (): number => { oberflaeche.vomSpieler('Stall', () => getan++); return getan; };
+
+    oberflaeche.oeffne({ art: 'minispiel', startId: vorbereitung.start.id });
+    oberflaeche.trageAus(f.id, { startId: vorbereitung.start.id, ausfuehrung: 1 });
+    expect(versuche()).toBe(0);
+    expect(oberflaeche.abweisung).toBe('„Stall“ geht gerade nicht: Festtag noch nicht zu Ende.');
+    // verdeckte Szenen werden erst aufgebaut, wenn sie an der Reihe sind
+    expect(oberflaeche.aufgebaut).toHaveLength(1);
+    while (oberflaeche.fenster.length > 1) {
+      expect([oberflaeche.festtagWartet, versuche()]).toEqual([true, 0]);
+      oberflaeche.schliesseOberstes();
+    }
+    expect([oberflaeche.festtagWartet, versuche()]).toEqual([false, 0]);
+    oberflaeche.schliesseOberstes();
+    expect([oberflaeche.sperre, versuche()]).toEqual([null, 1]);
+
+    // dasselbe Ergebnis, später am Anschlagbrett nachgeschlagen
+    oberflaeche.oeffne({ art: 'ergebnis', festtagId: f.id });
+    expect(versuche()).toBe(2);
+  });
+
   it('Meldungen werden auf höchstens 4 begrenzt und lassen sich einzeln entfernen', () => {
     for (let i = 1; i <= 6; i++) spiel.melde(`Meldung ${i}`, 'fehler');
     expect(spiel.meldungen.map((m) => m.text)).toEqual(['Meldung 3', 'Meldung 4', 'Meldung 5', 'Meldung 6']);

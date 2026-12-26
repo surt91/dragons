@@ -38,6 +38,11 @@ class Oberflaeche {
   private wartendeVorstellungen: RivaleId[] = [];
   /** Schließen-Logik der aufgebauten Fenster (`meldeSchliessweg`); sie gilt nur, solange ihr Fenster oben liegt. */
   private schliesswege: readonly { readonly schluessel: string; readonly schliessen: () => void }[] = [];
+  /**
+   * Schlüssel der noch offenen Fenster, die ein gerade beendeter Festtag geöffnet hat (`schliesseFesttagAb`). Sie halten auf
+   * wie `HAELT_AUF`, aber nur dieses eine Mal: Ein Ergebnis, das der Spieler später nachschlägt, sperrt nichts.
+   */
+  private festtagsfenster = $state<readonly string[]>([]);
   /** Entwürfe der aufgebauten Fenster (`meldeEntwurf`). */
   private entwuerfe = $state.raw<readonly Entwurf[]>([]);
   /** Das oberste Fenster fragt „Entwurf verwerfen?“. */
@@ -179,6 +184,7 @@ class Oberflaeche {
 
   private setzeStapel(fenster: FensterAuftrag[]): void {
     this.fenster = fenster;
+    this.festtagsfenster = this.festtagsfenster.filter((k) => fenster.some((f) => fensterSchluessel(f) === k));
     this.fragtVerwerfen = false;
     this.abgewiesen = null;
     navigation.fensterGeaendert();
@@ -187,10 +193,19 @@ class Oberflaeche {
   /** Warum Tasten und Leiste den Spieler gerade nicht weiterführen (oberstes Fenster zuerst), sonst `null`. */
   get sperre(): string | null {
     for (const f of this.fenster.toReversed()) {
-      const grund = haeltAuf(f) ?? (this.entwurfVon(f) ? 'Entwurf noch offen.' : null);
+      const grund = haeltAuf(f) ?? (this.entwurfVon(f) ? 'Entwurf noch offen.' : null)
+        ?? (this.festtagsfenster.includes(fensterSchluessel(f)) ? 'Festtag noch nicht zu Ende.' : null);
       if (grund) return grund;
     }
     return null;
+  }
+
+  /**
+   * Liegt unter dem obersten Fenster noch etwas vom gerade beendeten Festtag? Dann bieten seine Szenen keinen Knopf an, der in
+   * einen anderen Raum führt und den Rest ungesehen schlösse.
+   */
+  get festtagWartet(): boolean {
+    return this.fenster.slice(0, -1).some((f) => this.festtagsfenster.includes(fensterSchluessel(f)));
   }
 
   /**
@@ -351,6 +366,7 @@ class Oberflaeche {
       ...momente.map((briefId): FensterAuftrag => ({ art: 'bindungsmoment', briefId })),
     ];
     this.oeffneStapel(stapel);
+    this.festtagsfenster = stapel.map(fensterSchluessel);
   }
 
   private merkeVorstellungen(neue: readonly RivalenErstbegegnung[]): void {

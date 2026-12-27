@@ -18,8 +18,6 @@ export const ECHTZEIT_BILD = {
   schlagAnteil: 0.5,
   /** Die Abwehr beginnt schon in der Bewegung, weil sie sofort wirkt. */
   schutzAb: 0.15,
-  /** So lange steht nach dem Umschwenken „Finte!“ am Ring. */
-  finteMelden: 0.6,
   ende: 2.6,
 } as const;
 
@@ -48,9 +46,9 @@ export interface Zaehler {
   readonly eigeneAngriffe: number;
   /** Schritte vom Beginn eines Gegnerangriffs bis zur ersten Abwehr des Spielers. */
   readonly reaktionen: readonly number[];
-  /** Angriffe des Gegners, die umgeschwenkt sind, und wie viele davon der Spieler gekontert hat. */
+  /** Finten des Gegners, und bei wie vielen der Spieler vergebens abgewehrt hat. */
   readonly finten: number;
-  readonly fintenGekontert: number;
+  readonly hereingefallen: number;
 }
 
 export interface EchtzeitAblauf {
@@ -71,7 +69,7 @@ export function beginne(a: ek.Echtzeitaufgabe): EchtzeitAblauf {
   return {
     zustand: ek.beginneEchtzeit(a), zuege: [], zeit: 0, rest: 0, wunsch: null, nachklang: { eigen: null, gegner: null },
     getroffen: { eigen: null, gegner: null }, letzter: null,
-    zaehler: { gekontert: 0, falsch: 0, offen: 0, durchgekommen: 0, eigeneAngriffe: 0, reaktionen: [], finten: 0, fintenGekontert: 0 },
+    zaehler: { gekontert: 0, falsch: 0, offen: 0, durchgekommen: 0, eigeneAngriffe: 0, reaktionen: [], finten: 0, hereingefallen: 0 },
   };
 }
 
@@ -90,7 +88,11 @@ function einSchritt(a: ek.Echtzeitaufgabe, ab: EchtzeitAblauf, gegner: ek.Echtze
   const er = z.gegner.haltung;
   if (eingabe !== null && eingabe !== 'ruhigesAuge') {
     if (typeof eingabe !== 'string' || ek.istAngriff(eingabe)) n = { ...n, eigeneAngriffe: n.eigeneAngriffe + 1 };
+    else if (er.art === 'abbruch') n = { ...n, hereingefallen: n.hereingefallen + 1 };
     else if (er.art === 'anlauf') n = { ...n, reaktionen: [...n.reaktionen, z.schritt - er.beginn] };
+  }
+  if (er.art !== 'abbruch' && neu.gegner.haltung.art === 'abbruch') {
+    n = { ...n, finten: n.finten + 1, hereingefallen: n.hereingefallen + (neu.eigen.haltung.art === 'schutz' ? 1 : 0) };
   }
   // Eine Abwehr ohne Treffer läuft als Bewegung aus
   for (const seite of ek.KAMPFSEITEN) {
@@ -103,10 +105,7 @@ function einSchritt(a: ek.Echtzeitaufgabe, ab: EchtzeitAblauf, gegner: ek.Echtze
     const ziel = ek.andereSeite(t.angreifer);
     nachklang[t.angreifer] = { wunsch: { art: 'ausfuehrung', kommando: t.kommando }, ab: neu.schritt, t: HOEHEPUNKT[t.kommando] };
     getroffen[ziel] = t;
-    if (t.angreifer === 'gegner') {
-      const finte = er.art === 'anlauf' && er.finte.art === 'umgeschwenkt' ? 1 : 0;
-      n = { ...n, [t.antwort]: n[t.antwort] + 1, finten: n.finten + finte, fintenGekontert: n.fintenGekontert + (t.antwort === 'gekontert' ? finte : 0) };
-    }
+    if (t.angreifer === 'gegner') n = { ...n, [t.antwort]: n[t.antwort] + 1 };
     else if (t.antwort !== 'gekontert') n = { ...n, durchgekommen: n.durchgekommen + 1 };
   }
   // Wer selbst gerade zuschlug, führt den Schlag zu Ende; sonst zuckt der Getroffene
@@ -136,26 +135,27 @@ export function weiter(
   return { ...neu, rest: neu.zustand.sieger === null ? offen : 0 };
 }
 
-/** Ring eines Anlaufs: 1 = gerade begonnen, 0 = trifft. */
+/** Ring eines Anlaufs. */
 export interface Anlaufring {
   readonly kommando: Angriffskommando;
+  /** Anlauf: 1 = gerade begonnen, 0 = trifft. Zersprungen: 1 = gerade eben, 0 = vorbei. */
   readonly rest: number;
-  /** `erkannt`: Das Ruhige Auge sieht eine Finte kommen; `umgeschwenkt`: Sie ist gerade geschehen. */
-  readonly finte: 'erkannt' | 'umgeschwenkt' | null;
+  /** `erkannt`: Das Ruhige Auge sieht eine Finte kommen; `zersprungen`: Sie ist gerade abgebrochen. */
+  readonly finte: 'erkannt' | 'zersprungen' | null;
 }
 
 export function anlaufRing(ab: EchtzeitAblauf, seite: ek.Kampfseite): Anlaufring | null {
   const z = ab.zustand;
   const h = z[seite].haltung;
-  if (h.art !== 'anlauf' || z.sieger !== null) return null;
-  let finte: Anlaufring['finte'] = null;
-  switch (h.finte.art) {
-    case 'keine': break;
-    case 'geplant': if (seite === 'gegner' && augeRest(ab) > 0) finte = 'erkannt'; break;
-    case 'umgeschwenkt': if (z.schritt - h.beginn < ECHTZEIT_BILD.finteMelden * HZ) finte = 'umgeschwenkt'; break;
-    default: h.finte satisfies never;
+  if (z.sieger !== null) return null;
+  switch (h.art) {
+    case 'frei': case 'schutz': case 'nachlauf': return null;
+    case 'anlauf': case 'abbruch': return {
+      kommando: h.kommando, rest: Math.max(0, h.ende - z.schritt - ab.rest) / (h.ende - h.beginn),
+      finte: h.art === 'abbruch' ? 'zersprungen' : h.abbruch !== null && seite === 'gegner' && augeRest(ab) > 0 ? 'erkannt' : null,
+    };
+    default: return h satisfies never;
   }
-  return { kommando: h.kommando, rest: Math.max(0, h.ende - z.schritt - ab.rest) / (h.ende - h.beginn), finte };
 }
 
 /** So viele Sekunden wirkt das Ruhige Auge des Spielers noch. */
@@ -164,6 +164,9 @@ export function augeRest(ab: EchtzeitAblauf): number {
 }
 
 const ZEICHEN_DES_ANGRIFFS = { vorstoss: 'ducken', odem: 'luftholen' } as const satisfies Readonly<Record<Angriffskommando, Zeichen>>;
+
+/** Zeit der Ansage-Bewegung nach so vielen Schritten Anlauf; sie läuft schneller als im rundenweisen Kampf. */
+const ansageZeit = (vergangen: number): number => 1.6 * vergangen / HZ;
 
 /** Was eine Figur zeigt und wie weit die Bewegung ist. `seitEnde`: Sekunden seit dem Ende des Kampfs. */
 export function figurBild(ab: EchtzeitAblauf, seite: ek.Kampfseite, uhr: number, seitEnde: number): { readonly wunsch: Bewegungswunsch; readonly t: number } {
@@ -181,12 +184,14 @@ export function figurBild(ab: EchtzeitAblauf, seite: ek.Kampfseite, uhr: number,
       const rest = (h.ende - jetzt) / HZ;
       const schlag = Math.min(HOEHEPUNKT[h.kommando], ECHTZEIT_BILD.schlagAnteil * (h.ende - h.beginn) / HZ);
       return rest > schlag
-        ? { wunsch: {
-          art: 'ansage', zeichen: ZEICHEN_DES_ANGRIFFS[h.kommando], fein: null,
-          ...(h.finte.art === 'umgeschwenkt' ? { aus: ZEICHEN_DES_ANGRIFFS[ek.andererAngriff(h.kommando)] } : {}),
-        }, t: 1.6 * (jetzt - h.beginn) / HZ }
+        ? { wunsch: { art: 'ansage', zeichen: ZEICHEN_DES_ANGRIFFS[h.kommando], fein: null }, t: ansageZeit(jetzt - h.beginn) }
         : { wunsch: { art: 'ausfuehrung', kommando: h.kommando }, t: HOEHEPUNKT[h.kommando] * (1 - Math.max(0, rest) / schlag) };
     }
+    // Er löst sich aus der Ansage zurück in den Stand
+    case 'abbruch': return {
+      wunsch: { art: 'ansage', zeichen: ZEICHEN_DES_ANGRIFFS[h.kommando], fein: null, geloest: Math.min(1, (jetzt - h.beginn) / (h.ende - h.beginn)) },
+      t: 1,
+    };
     case 'schutz': return { wunsch: { art: 'ausfuehrung', kommando: h.kommando }, t: ECHTZEIT_BILD.schutzAb + (jetzt - h.beginn) / HZ };
     case 'frei': case 'nachlauf': {
       const n = ab.nachklang[seite];

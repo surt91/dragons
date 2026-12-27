@@ -98,25 +98,34 @@ describe('Echtzeit-Kampf', () => {
     }
   });
 
-  describe('Finte (Umschwenken)', () => {
-    it('zeigt den einen Angriff und trifft mit dem anderen; vom Wechsel bis zum Treffer bleibt Zeit zum Reagieren', () => {
+  describe('Finte (Abbruch)', () => {
+    it('trifft nie, kostet weniger Kraft als ein Angriff und lässt den Angreifer kurz offen', () => {
       for (const art of SPIEL_ARTEN) for (const gegen of SPIEL_ARTEN) for (const gezeigt of ['vorstoss', 'odem'] as const) {
         const a = aufgabe(art, gegen);
         const alle = ablauf(a, {}, { 0: { finte: gezeigt } }, 240);
-        const folge = alle.flatMap((z) => (z.gegner.haltung.art === 'anlauf' ? [z.gegner.haltung] : []));
-        expect(folge[0]!.kommando).toBe(gezeigt);
-        const t = treffer(alle);
-        expect(t).toHaveLength(1);
-        expect(t[0]!.kommando).toBe(ek.andererAngriff(gezeigt));
-        const wechsel = folge.find((h) => h.finte.art === 'umgeschwenkt')!.beginn;
-        expect(t[0]!.schritt - wechsel).toBeGreaterThanOrEqual(KAMPF_ECHTZEIT.finte.mindestens * KAMPF_ECHTZEIT.schritteJeSekunde);
+        expect(treffer(alle)).toHaveLength(0);
+        const offen = alle.filter((z) => z.gegner.haltung.art === 'abbruch');
+        expect(offen).toHaveLength(KAMPF_ECHTZEIT.finte.offen * KAMPF_ECHTZEIT.schritteJeSekunde);
+        expect(alle.at(-1)!.gegner.haltung.art).toBe('frei');
       }
+      expect(KAMPF_ECHTZEIT.finte.kosten).toBeLessThan(Math.min(KAMPF_ECHTZEIT.kosten.vorstoss, KAMPF_ECHTZEIT.kosten.odem));
     });
 
-    it('wer nach dem Umschwenken passend abwehrt, kontert', () => {
-      const a = aufgabe();
-      const t = treffer(ablauf(a, {}, { 0: { finte: 'vorstoss' } }, 240))[0]!;
-      expect(treffer(ablauf(a, { [t.schritt - 10]: 'abwehr' }, { 0: { finte: 'vorstoss' } }, 240))[0]!.antwort).toBe('gekontert');
+    it('nach dem Abbruch folgt der echte Angriff sofort und mit vollem Anlauf', () => {
+      let finten = 0;
+      for (let seed = 1; seed <= 20; seed++) {
+        const a = aufgabe('glutdrache', 'glutdrache', seed, 0.85);
+        const alle: ek.Echtzeitzustand[] = [];
+        ek.spieleEchtzeit(a, () => null, ek.gegnerPilot(a), (z) => alle.push(z));
+        alle.forEach((z, i) => {
+          if (z.gegner.haltung.art !== 'frei' || alle[i - 1]?.gegner.haltung.art !== 'abbruch' || z.sieger !== null) return;
+          finten++;
+          const danach = alle[i + 1]!.gegner.haltung;
+          expect(danach).toMatchObject({ art: 'anlauf', abbruch: null });
+          if (danach.art === 'anlauf') expect(danach.ende - danach.beginn).toBe(ek.anlaufDauer(danach.kommando, a.gegner, a.eigen));
+        });
+      }
+      expect(finten).toBeGreaterThan(5);
     });
 
     it('schwache Gegner finten nicht, starke manchmal', () => {

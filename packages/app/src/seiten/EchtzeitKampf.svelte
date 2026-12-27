@@ -159,7 +159,7 @@
             <dt>Dauer</dt><dd>{komma(ergebnis.zustand.schritt / KAMPF_ECHTZEIT.schritteJeSekunde)} s Kampfzeit</dd>
             <dt>Übrig</dt><dd>{ergebnis.zustand.eigen.lp} LP gegen {ergebnis.zustand.gegner.lp} LP</dd>
             <dt>Angriffe des Gegners</dt><dd>{n.gekontert} gekontert, {n.falsch} falsch abgewehrt, {n.offen} voll getroffen</dd>
-            {#if n.finten > 0}<dt>Davon Finten</dt><dd>{n.finten}, durchschaut {n.fintenGekontert}</dd>{/if}
+            {#if n.finten > 0}<dt>Finten des Gegners</dt><dd>{n.finten}, darauf hereingefallen {n.hereingefallen}</dd>{/if}
             <dt>Deine Angriffe</dt><dd>{n.eigeneAngriffe}, davon {n.durchgekommen} durchgekommen</dd>
             {#if reaktion !== null}<dt>Deine Reaktion im Mittel</dt><dd>{sekunden(reaktion)} nach Beginn des Anlaufs</dd>{/if}
           </dl>
@@ -170,7 +170,7 @@
             <li><strong>Er holt Luft</strong> (Flamme im Ring): Odem. Wehr ab mit <kbd>↓</kbd> oder <kbd>S</kbd>.</li>
             <li><strong>Du greifst an</strong> mit <kbd>→</kbd> oder <kbd>D</kbd> (Vorstoß), <kbd>↑</kbd> oder <kbd>W</kbd> (Odem). Am besten gleich nach einem Konter.</li>
             <li>Die Abwehr hält nur kurz: nicht zu früh drücken.</li>
-            <li><strong>Finte:</strong> Ab mittlerem Können wird mitten im Anlauf manchmal aus dem Pfeil eine Flamme oder umgekehrt. Dann zählt das neue Zeichen.</li>
+            <li><strong>Finte:</strong> Ab mittlerem Können bricht der Gegner manchmal mitten im Anlauf ab, der Ring zerspringt. Der echte Angriff folgt sofort. Warte mit der Abwehr, bis der Ring gut halb leer ist.</li>
             {#if mitAuge}<li><strong>Ruhiges Auge</strong> (<kbd>Leertaste</kbd>, einmal): Der Gegner wird kurz langsamer, seine Finten sind gestrichelt.</li>{/if}
             <li><strong>Mut:</strong> Ist ein Drache fast besiegt, füllt sich seine Kraft schneller, wenn er mutig ist, sonst langsamer.</li>
           </ul>

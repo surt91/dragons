@@ -693,10 +693,10 @@ export const KAMPF_ECHTZEIT = {
   /** Kraft je Sekunde als Anteil von `Kampfwerte.erholung`. */
   nachfuellen: 0.7,
   /**
-   * Umschwenken (Auftraggeber 2026-12-27): Nach dem Anteil `ab` des Anlaufs wird aus dem gezeigten Angriff der andere;
-   * der hat dann noch `rest` seines eigenen Anlaufs vor sich, nie unter `mindestens` Sekunden. Kostet zusätzlich Kraft.
+   * Finte (Auftraggeber 2026-12-27): Nach dem Anteil `ab` des Anlaufs bricht der Angriff ab; danach ist der Angreifer
+   * `offen` Sekunden lang ohne Deckung. Kostet weniger Kraft als ein Angriff.
    */
-  finte: { ab: 0.55, rest: 0.75, mindestens: 0.65, kosten: 1 },
+  finte: { ab: 0.55, offen: 0.35, kosten: 1.5 },
   /** Ruhiges Auge: So lange (s) dauern Anläufe des Gegners `faktor` mal so lang, und seine Finten sind zu erkennen. */
   auge: { dauer: 5, faktor: 1.5 },
   /**

@@ -36,20 +36,20 @@ describe('Ablauf des Echtzeit-Kampfs', () => {
     expect(nach(sperre(puffer + 5)).zuege).toEqual([]);
   });
 
-  it('meldet eine Finte erst nach dem Umschwenken, mit dem Ruhigen Auge schon vorher', () => {
+  it('meldet eine Finte erst beim Abbruch, mit dem Ruhigen Auge schon vorher', () => {
     const mitAuge = probeEchtzeitaufgabe({ seed: 5, eigen: NPC_ARTWERTE.glutdrache, gegnerart: 'lindwurm', niveau: 1, fuehrung: 0.5, auge: 1 });
     const lauf = (auge: boolean): (string | null)[] => {
       let ab = auge ? druecke(beginne(mitAuge), 'ruhigesAuge') : beginne(mitAuge);
       const folge: (string | null)[] = [];
-      for (let i = 1; i < 60; i++) {
+      for (let i = 1; i < 75; i++) {
         ab = weiter(mitAuge, ab, i / 60, 1, (z) => (z.schritt === 2 ? { finte: 'vorstoss' } : null));
         const r = anlaufRing(ab, 'gegner');
         if (r && (folge.length === 0 || folge.at(-1) !== r.finte)) folge.push(r.finte);
       }
       return folge;
     };
-    expect(lauf(false)).toEqual([null, 'umgeschwenkt']);
-    expect(lauf(true)[0]).toBe('erkannt');
+    expect(lauf(false)).toEqual([null, 'zersprungen']);
+    expect(lauf(true)).toEqual(['erkannt', 'zersprungen']);
   });
 
   it('zeigt im Anlauf erst die Haltung, dann den Schlag; der Ring läuft ab', () => {

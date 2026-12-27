@@ -490,9 +490,23 @@ function anlaufRing(ctx: CanvasRenderingContext2D, b: KampfBild, seite: KampfSei
   ctx.lineWidth = 7;
   // Vom Ruhigen Auge erkannte Finte: gestrichelt, dazu das Wort
   ctx.setLineDash(s.anlauf.finte === 'erkannt' ? [7, 7] : []);
-  ctx.beginPath();
-  ctx.arc(0, 0, 30, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * Math.max(0, s.anlauf.rest));
-  ctx.stroke();
+  if (s.anlauf.finte === 'zersprungen') {
+    // Der Ring springt in Stücken auseinander und verblasst
+    const weg = 1 - s.anlauf.rest;
+    ctx.save();
+    ctx.globalAlpha *= 1 - weg * weg;
+    for (let i = 0; i < 6; i++) {
+      const mitte = (i + 0.5) * Math.PI / 3;
+      ctx.beginPath();
+      ctx.arc(Math.cos(mitte) * 22 * weg, Math.sin(mitte) * 22 * weg, 30, mitte - 0.34, mitte + 0.34);
+      ctx.stroke();
+    }
+    ctx.restore();
+  } else {
+    ctx.beginPath();
+    ctx.arc(0, 0, 30, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * Math.max(0, s.anlauf.rest));
+    ctx.stroke();
+  }
   const z = new Path2D();
   switch (s.anlauf.kommando) {
     case 'vorstoss':
@@ -508,7 +522,8 @@ function anlaufRing(ctx: CanvasRenderingContext2D, b: KampfBild, seite: KampfSei
     default: s.anlauf.kommando satisfies never;
   }
   z.closePath();
-  ctx.fillStyle = s.anlauf.kommando === 'odem' ? '#d2601c' : '#2a1f16';
+  // Das Zeichen einer geplatzten Finte ist grau: Hier kommt nichts mehr
+  ctx.fillStyle = s.anlauf.finte === 'zersprungen' ? '#a89a84' : s.anlauf.kommando === 'odem' ? '#d2601c' : '#2a1f16';
   ctx.fill(z);
   if (s.anlauf.finte) {
     const wort = s.anlauf.finte === 'erkannt' ? 'Finte' : 'Finte!';

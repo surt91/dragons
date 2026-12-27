@@ -9,7 +9,7 @@
  * - **Abwehr** (Ausweichen, Abwehr): wirkt ab dem Schritt des Kommandos, hält kurz, danach eine Sperre. Beim Treffer
  *   zählt, ob gerade die passende Haltung steht (`KAMPF_ECHTZEIT.konter`). Wer kontert, ist sofort wieder frei, der
  *   Angreifer bleibt länger offen.
- * - **Finte** (nur Piloten): Der Angriff schwenkt im Anlauf auf den anderen um. Danach zählt er wie neu begonnen.
+ * - **Finte** (nur Piloten): Der Anlauf bricht ab, ohne zu treffen; danach ist der Angreifer kurz offen.
  * - **Ruhiges Auge:** streckt für einige Sekunden die Anläufe des anderen, auch den laufenden; geht jederzeit.
  * - **Mut** ändert bei wenig Lebenspunkten, wie schnell sich die Kraft füllt (`aufbaeumen`).
  *
@@ -52,13 +52,12 @@ export function andereSeite(s: Kampfseite): Kampfseite {
   }
 }
 
-/** Im Anlauf: ehrlich, eine Finte vor dem Umschwenken (im Schritt `wechsel`) oder schon umgeschwenkt. */
-export type Finte = { readonly art: 'keine' } | { readonly art: 'geplant'; readonly wechsel: number } | { readonly art: 'umgeschwenkt' };
-
 /** Was ein Drache gerade tut; `beginn` und `ende` in Schritten. */
 export type Haltung =
   | { readonly art: 'frei' }
-  | { readonly art: 'anlauf'; readonly kommando: Angriffskommando; readonly beginn: number; readonly ende: number; readonly finte: Finte }
+  | { readonly art: 'anlauf'; readonly kommando: Angriffskommando; readonly beginn: number; readonly ende: number; /** Finte: In diesem Schritt bricht er ab. */ readonly abbruch: number | null }
+  /** Nach einer Finte mit `kommando`: kurz offen. */
+  | { readonly art: 'abbruch'; readonly kommando: Angriffskommando; readonly beginn: number; readonly ende: number }
   /** `matt`: Für das Manöver fehlte Kraft, es wirkt schwächer. */
   | { readonly art: 'schutz'; readonly kommando: Schutzkommando; readonly beginn: number; readonly ende: number; readonly matt: boolean }
   | { readonly art: 'nachlauf'; readonly beginn: number; readonly ende: number; readonly gekontert: boolean };
@@ -99,7 +98,7 @@ export interface Echtzeitzustand {
 
 /** Was der Spieler geben kann. */
 export type Spielereingabe = Kommando | 'ruhigesAuge';
-/** Was ein Pilot geben kann: dazu ein Angriff als Finte (`finte`: der gezeigte, getroffen wird mit dem anderen). */
+/** Was ein Pilot geben kann: dazu eine Finte (`finte`: der gezeigte Angriff). */
 export type Eingabe = Spielereingabe | { readonly finte: Angriffskommando };
 export type Eingaben = Readonly<Record<Kampfseite, Eingabe | null>>;
 export const KEINE_EINGABE: Eingaben = { eigen: null, gegner: null };
@@ -111,14 +110,6 @@ export function istAngriff(k: Kommando): k is Angriffskommando {
   switch (k) {
     case 'vorstoss': case 'odem': return true;
     case 'ausweichen': case 'abwehr': return false;
-    default: return k satisfies never;
-  }
-}
-
-export function andererAngriff(k: Angriffskommando): Angriffskommando {
-  switch (k) {
-    case 'vorstoss': return 'odem';
-    case 'odem': return 'vorstoss';
     default: return k satisfies never;
   }
 }
@@ -153,7 +144,7 @@ export function aufbaeumen(k: EchtzeitKaempfer, lp: number): number {
 }
 
 const kostenVon = (e: Kommando | { readonly finte: Angriffskommando }): number =>
-  typeof e === 'string' ? KAMPF_ECHTZEIT.kosten[e] : KAMPF_ECHTZEIT.kosten[e.finte] + KAMPF_ECHTZEIT.finte.kosten;
+  typeof e === 'string' ? KAMPF_ECHTZEIT.kosten[e] : KAMPF_ECHTZEIT.finte.kosten;
 
 /** Warum eine Eingabe gerade nicht geht; `null`, wenn sie geht. */
 export function pruefeEingabe(z: Echtzeitzustand, seite: Kampfseite, k: Eingabe): 'vorbei' | 'beschaeftigt' | 'sperre' | 'kraft' | 'verbraucht' | null {
@@ -180,7 +171,7 @@ function anlauf(a: Echtzeitaufgabe, z: Echtzeitzustand, seite: Kampfseite, komma
   const dauer = z.schritt < augeBis ? gestreckt(normal) : normal;
   return {
     art: 'anlauf', kommando, beginn: z.schritt, ende: z.schritt + dauer,
-    finte: istFinte ? { art: 'geplant', wechsel: z.schritt + Math.round(KAMPF_ECHTZEIT.finte.ab * dauer) } : { art: 'keine' },
+    abbruch: istFinte ? z.schritt + Math.round(KAMPF_ECHTZEIT.finte.ab * dauer) : null,
   };
 }
 
@@ -207,21 +198,18 @@ function mitAuge(z: Echtzeitzustand, eingaben: Eingaben): Echtzeitzustand {
       ...neu,
       [seite]: { ...neu[seite], augeUebrig: neu[seite].augeUebrig - 1, augeBis: z.schritt + schritte(KAMPF_ECHTZEIT.auge.dauer) },
       [ziel]: h.art !== 'anlauf' ? neu[ziel] : {
-        ...neu[ziel], haltung: { ...h, ende: spaeter(h.ende), finte: h.finte.art === 'geplant' ? { art: 'geplant', wechsel: spaeter(h.finte.wechsel) } : h.finte },
+        ...neu[ziel], haltung: { ...h, ende: spaeter(h.ende), abbruch: h.abbruch === null ? null : spaeter(h.abbruch) },
       },
     };
   }
   return neu;
 }
 
-/** Eine geplante Finte schwenkt um: Der andere Angriff beginnt, mit weniger Anlauf, aber nie zu kurz zum Reagieren. */
-function mitUmschwenken(a: Echtzeitaufgabe, seite: Kampfseite, s: EchtzeitSeite, jetzt: number, augeBis: number): EchtzeitSeite {
+/** Eine Finte bricht ab, sobald ihr Schritt gekommen ist. */
+function mitAbbruch(s: EchtzeitSeite, jetzt: number): EchtzeitSeite {
   const h = s.haltung;
-  if (h.art !== 'anlauf' || h.finte.art !== 'geplant' || jetzt < h.finte.wechsel) return s;
-  const kommando = andererAngriff(h.kommando);
-  const F = KAMPF_ECHTZEIT.finte;
-  const normal = Math.max(schritte(F.mindestens), Math.round(F.rest * anlaufDauer(kommando, a[seite], a[andereSeite(seite)])));
-  return { ...s, haltung: { art: 'anlauf', kommando, beginn: jetzt, ende: jetzt + (jetzt < augeBis ? gestreckt(normal) : normal), finte: { art: 'umgeschwenkt' } } };
+  if (h.art !== 'anlauf' || h.abbruch === null || jetzt < h.abbruch) return s;
+  return { ...s, haltung: { art: 'abbruch', kommando: h.kommando, beginn: jetzt, ende: jetzt + schritte(KAMPF_ECHTZEIT.finte.offen) } };
 }
 
 /** Kraft füllt sich laufend, nur nicht im eigenen Anlauf; abgelaufene Haltungen enden. */
@@ -231,7 +219,7 @@ function mitZeit(k: EchtzeitKaempfer, s: EchtzeitSeite, jetzt: number): Echtzeit
   switch (s.haltung.art) {
     case 'frei': case 'anlauf': return { ...s, kraft };
     case 'schutz': return jetzt < s.haltung.ende ? { ...s, kraft } : { ...s, kraft, haltung: { art: 'frei' }, sperreBis: jetzt + schritte(KAMPF_ECHTZEIT.sperre) };
-    case 'nachlauf': return jetzt < s.haltung.ende ? { ...s, kraft } : { ...s, kraft, haltung: { art: 'frei' } };
+    case 'nachlauf': case 'abbruch': return jetzt < s.haltung.ende ? { ...s, kraft } : { ...s, kraft, haltung: { art: 'frei' } };
     default: return s.haltung satisfies never;
   }
 }
@@ -251,8 +239,8 @@ export function echtzeitSchritt(a: Echtzeitaufgabe, vorher: Echtzeitzustand, ein
   const jetzt = vorher.schritt + 1;
   const z = mitAuge(vorher, eingaben);
   const mit = {
-    eigen: mitUmschwenken(a, 'eigen', mitEingabe(a, z, 'eigen', eingaben.eigen, z.gegner.augeBis), jetzt, z.gegner.augeBis),
-    gegner: mitUmschwenken(a, 'gegner', mitEingabe(a, z, 'gegner', eingaben.gegner, z.eigen.augeBis), jetzt, z.eigen.augeBis),
+    eigen: mitAbbruch(mitEingabe(a, z, 'eigen', eingaben.eigen, z.gegner.augeBis), jetzt),
+    gegner: mitAbbruch(mitEingabe(a, z, 'gegner', eingaben.gegner, z.eigen.augeBis), jetzt),
   };
   const treffer: Treffer[] = [];
   for (const seite of KAMPFSEITEN) {
@@ -295,13 +283,13 @@ export function erzeugeEchtzeitpilot(a: Echtzeitaufgabe, seite: Kampfseite, fueh
   let angriffAb = schritte(P.auftakt + zufall.zahl());
   let vorher: Haltung['art'] = 'frei';
   let angriffe = 0, gekontert = 0;
-  /** Der nächste Angriff, schon beschlossen: Für eine Finte wartet er, bis auch deren Kraft reicht. */
-  let geplant: Eingabe | null = null;
-  /** Finte oder ehrlicher Angriff: Wer oft gekontert wird, täuscht öfter. */
-  const planen = (): Eingabe => {
-    const k = zufall.zahl() * (gewicht.vorstoss + gewicht.odem) < gewicht.vorstoss ? 'vorstoss' : 'odem';
+  /** Der nächste Angriff, schon beschlossen; `finte`: Vorher täuscht er mit diesem an. */
+  let geplant: { readonly angriff: Angriffskommando; readonly finte: Angriffskommando | null } | null = null;
+  const waehle = (): Angriffskommando => (zufall.zahl() * (gewicht.vorstoss + gewicht.odem) < gewicht.vorstoss ? 'vorstoss' : 'odem');
+  /** Wer oft gekontert wird, täuscht öfter. */
+  const planen = (): NonNullable<typeof geplant> => {
     const neigung = a[seite].finte * klemme(linear(P.finte.fuehrung), [0, 1]) * (1 + P.finte.jeKonter * (angriffe === 0 ? 0 : gekontert / angriffe));
-    return zufall.zahl() < Math.min(P.finte.hoechstens, neigung) ? { finte: andererAngriff(k) } : k;
+    return { angriff: waehle(), finte: zufall.zahl() < Math.min(P.finte.hoechstens, neigung) ? waehle() : null };
   };
   return (z) => {
     const ich = z[seite], er = z[andereSeite(seite)].haltung;
@@ -312,6 +300,8 @@ export function erzeugeEchtzeitpilot(a: Echtzeitaufgabe, seite: Kampfseite, fueh
     }
     if (ich.augeUebrig > 0 && ich.lp < P.augeUnter * a[seite].werte.lp && pruefeEingabe(z, seite, 'ruhigesAuge') === null) return 'ruhigesAuge';
     if (vorher === 'nachlauf' && ich.haltung.art === 'frei') angriffAb = z.schritt + schritte(P.pause.min + zufall.zahl() * linear(P.pause.spanne));
+    // Der echte Angriff folgt der Finte auf dem Fuß
+    if (vorher === 'abbruch' && ich.haltung.art === 'frei') angriffAb = z.schritt;
     vorher = ich.haltung.art;
     if (er.art === 'anlauf' && er.beginn !== gesehen) {
       gesehen = er.beginn;
@@ -323,7 +313,7 @@ export function erzeugeEchtzeitpilot(a: Echtzeitaufgabe, seite: Kampfseite, fueh
       // Nicht zu früh: Die Haltung muss den Treffer noch erleben
       abwehr = bemerkt ? { ab: Math.max(er.beginn + schritte(reaktion), er.ende - schritte(P.vorhalt)), bis: er.ende, kommando: richtig ? passend : falsch } : null;
     }
-    if (abwehr && z.schritt >= abwehr.bis) abwehr = null;
+    if (abwehr && (z.schritt >= abwehr.bis || er.art === 'abbruch')) abwehr = null;
     if (ich.haltung.art !== 'frei') return null;
     if (abwehr) {
       if (z.schritt < abwehr.ab || pruefeEingabe(z, seite, abwehr.kommando) !== null) return null;
@@ -336,10 +326,17 @@ export function erzeugeEchtzeitpilot(a: Echtzeitaufgabe, seite: Kampfseite, fueh
     if (z.schritt < angriffAb && !chance) return null;
     geplant ??= planen();
     // Die Gelegenheit nach einem Konter nutzt er ohne Umweg
-    const wahl = chance && typeof geplant !== 'string' ? andererAngriff(geplant.finte) : geplant;
-    if (pruefeEingabe(z, seite, wahl) !== null) return null;
+    if (geplant.finte !== null && !chance) {
+      const finte = { finte: geplant.finte };
+      // Er täuscht nur, wenn die Kraft auch für den Angriff danach reicht
+      if (ich.kraft < kostenVon(finte) + kostenVon(geplant.angriff) || pruefeEingabe(z, seite, finte) !== null) return null;
+      geplant = { ...geplant, finte: null };
+      return finte;
+    }
+    const angriff = geplant.angriff;
+    if (pruefeEingabe(z, seite, angriff) !== null) return null;
     geplant = null;
-    return wahl;
+    return angriff;
   };
 }
 

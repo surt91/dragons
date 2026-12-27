@@ -1,6 +1,6 @@
 # 0058 – Die Spielbühne füllt im Lauf den Bildschirm
 
-- Status: angenommen (Auftraggeber am 2026-12-26); Ringvorführung am 2026-12-27 abgenommen mit zwei Änderungen (kein Rahmen um die ganze Bühne, flacheres unteres Band), die übrigen Spiele folgen
+- Status: angenommen (Auftraggeber am 2026-12-26); Ringvorführung am 2026-12-27 abgenommen mit zwei Änderungen (kein Rahmen um die ganze Bühne, flacheres unteres Band); Rennen gebaut am 2026-12-27, Zielschießen und Kampf folgen
 - Datum: 2026-12-27
 - Betrifft: [Wettbewerbe](../systeme/wettbewerbe.md), [ADR 0046](0046-kein-zweiter-versuch.md) (Aufgeben mit Rückfrage bleibt)
 
@@ -22,6 +22,13 @@ In der Ringvorführung nahm das Bild 16 % des Bildschirms ein (1280 × 720), bei
    - Solange `oberflaeche.buehneFuellt` gilt, ruhen Leiste (mit Statuszeile) und Tutorial-Karte. Die Leiste behält ihren Platz, damit der Raum dahinter nicht springt.
    - Meldungen und der Grafikhinweis warten bis nach dem Lauf und stehen dann ihre volle Zeit. Auf der Bühne gäbe es keine Ecke, in der sie nichts verdecken.
 
+## Rennen (Flug, Boden, Feldrennen, Proben, Übungslauf)
+
+- **Oben eine Zeile:** Ausdauer, Uhr, Tempo, Platz, Tore bzw. Gelände, Pause, „Aufgeben“. Was im Lauf dazukommt (verpasste Tore), steht zuletzt vor dem freien Platz, damit nichts rückt. Auf schmaler Fläche oder mit großer Schrift entfallen erst die Strafzeit in Klammern (die Uhr zählt sie mit), dann das Tempo.
+- **Die Streckenleiste liegt am oberen Bildrand**, die Wimpel der Gegner hängen an ihr. Im Band hätte sie eine zweite Zeile gebraucht. Tore, Brocken und Thermik beginnen darunter.
+- **Zustände stehen nur da, wenn sie gelten**, links oben im Bild, hinter dem eigenen Drachen, wo nichts mehr kommt. Jeder hat seine feste Zeile und steht mindestens so lange, dass man ihn lesen kann.
+- **Bedeckt** wird nur unten ein Streifen Boden (`BEDECKBAR` in `RennSpiel.svelte`).
+
 ## Weitere Spiele
 
 Ein Spiel folgt, indem es `fuellend` angibt und seine Anzeigen und Steuerung in schmale Bänder bringt. Proben und Übungsläufe folgen damit von selbst, denn ihre Fenster reichen die Angabe schon weiter. Im Kampf steht die Spalte `neben` rechts vom Bild; sie braucht dann einen eigenen Papiergrund. Ohne Fenster (Entwicklerseite) bleibt die Bühne, wie sie ist.
@@ -35,4 +42,4 @@ Ein Spiel folgt, indem es `fuellend` angibt und seine Anzeigen und Steuerung in 
 
 - Im Lauf ist nichts aus der Leiste zu sehen, auch Gold und Datum nicht. Räume, Post und Menü waren dort schon vorher gesperrt („Minispiel läuft noch“).
 - Eine Fehlermeldung aus dem Lauf erscheint erst danach.
-- `pruefung/oberflaeche-fuellend.pw.ts` hält Mindestanteil, Bänder, die Höhe des unteren Bandes, den Fokus ohne Rahmen und die Rückkehr des Rahmens fest.
+- `pruefung/oberflaeche-fuellend.pw.ts` hält Mindestanteil, Bänder und ihre Höhe, das Stehenbleiben von Bild und Anzeigen, den Fokus ohne Rahmen und die Rückkehr des Rahmens fest.

@@ -57,6 +57,14 @@
   const istFeldrennen = $derived(gegnerFeld.length > 0);
 
   const COUNTDOWN = 3;
+  /**
+   * Was das untere Band vom Bild bedecken darf (Einheiten der Leinwand): Tore, Brocken und Thermik enden darüber, und
+   * auch am tiefsten Punkt (`RENNLAUF.boden`) sieht man den Drachen bis zu den Füßen. Am oberen Rand liegt schon die
+   * Streckenleiste.
+   */
+  const BEDECKBAR = { oben: 0, unten: 8 } as const;
+  /** So lange steht ein Zustand mindestens (s), damit er auch dann lesbar ist, wenn er nur kurz galt. */
+  const ZUSTAND_STEHT = 0.8;
   const TIEFEN = [-0.85, -0.58, -0.34, -0.14, 0.22, 0.48, 0.74] as const;
 
   let canvas = $state<HTMLCanvasElement | null>(null);
@@ -65,7 +73,7 @@
   // Anzeige (reaktiv, aus dem Simulationszustand abgeleitet)
   let anzeige = $state({
     zeit: 0, uhr: 0, energie: 1, tempo: 1, fortschritt: 0, tore: 0, verpasst: 0, gestreift: 0,
-    sprint: false, windschatten: false, thermik: false, erschoepft: false,
+    zustaende: { sprint: false, windschatten: false, thermik: false, erschoepft: false },
     feldPlatz: null as number | null,
     feldPunkte: [] as { readonly name: string; readonly anteil: number; readonly platz: number }[],
   });
@@ -86,6 +94,8 @@
   let knopfSprint = false;
   let zeigerY: number | null = null;
   let fertigSeit: number | null = null;
+  /** Bis zu welcher Spielzeit jeder Zustand angezeigt wird. */
+  const zustandBis = { sprint: 0, windschatten: 0, thermik: 0, erschoepft: 0 };
   // Flügelschlag (nur Darstellung): Phase je Drache, mit der Bildzeit weitergeführt
   let flugEigen: FlugAnimation = FLUG_START;
   let flugRivale: FlugAnimation = { phase: 0.5, gleiten: false };
@@ -162,6 +172,12 @@
         .map(({ name, anteil, platz }) => ({ name, anteil, platz }));
     }
 
+    /** Gilt der Zustand, oder galt er eben noch? */
+    const steht = (art: keyof typeof zustandBis, gilt: boolean): boolean => {
+      if (imRennen && gilt) zustandBis[art] = spielzeit + ZUSTAND_STEHT;
+      return spielzeit < zustandBis[art];
+    };
+
     anzeige = {
       zeit: Math.max(0, z.t),
       // Die Uhr zeigt die Rennzeit: gelaufene Zeit plus Strafzeit; im Ziel genau die Zeit der Rangliste.
@@ -172,10 +188,12 @@
       tore: z.tore.length - rennlauf.verpassteTore(z),
       verpasst: rennlauf.verpassteTore(z),
       gestreift: z.gestreift.length,
-      sprint: z.sprintet,
-      windschatten: z.windschatten,
-      thermik: z.thermik,
-      erschoepft: z.erschoepft,
+      zustaende: {
+        sprint: steht('sprint', z.sprintet),
+        windschatten: steht('windschatten', z.windschatten),
+        thermik: steht('thermik', z.thermik),
+        erschoepft: steht('erschoepft', z.erschoepft),
+      },
       feldPlatz,
       feldPunkte,
     };
@@ -225,13 +243,13 @@
     }
   }
 
-  /** Abzeichen der laufenden Anzeige je Hindernisart. */
-  function hindernisAbzeichen(h: RennHindernis, a: typeof anzeige): { readonly art: 'moos' | 'glut'; readonly symbol: 'haken' | 'kreuz'; readonly text: string }[] {
+  /** Abzeichen der laufenden Anzeige je Hindernisart; `zusatz` (die Strafzeit, die auch die Uhr zählt) entfällt auf schmaler Fläche. */
+  function hindernisAbzeichen(h: RennHindernis, a: typeof anzeige): { readonly art: 'moos' | 'glut'; readonly symbol: 'haken' | 'kreuz'; readonly text: string; readonly zusatz?: string }[] {
     switch (h.art) {
       // Ohne Tore (Renn-Proben, P1) kein Abzeichen: Es zählt nur die Zeit.
       case 'tore': return strecke.tore.length === 0 ? [] : [
         { art: 'moos', symbol: 'haken', text: `${a.tore} / ${strecke.tore.length} ${h.tore}` },
-        ...(a.verpasst > 0 ? [{ art: 'glut' as const, symbol: 'kreuz' as const, text: `${a.verpasst} verpasst (+${formatSekunden(a.verpasst * RENNLAUF.torStrafe)})` }] : []),
+        ...(a.verpasst > 0 ? [{ art: 'glut' as const, symbol: 'kreuz' as const, text: `${a.verpasst} verpasst`, zusatz: `(+${formatSekunden(a.verpasst * RENNLAUF.torStrafe)})` }] : []),
       ];
       case 'gelaende': return a.gestreift === 0
         ? [{ art: 'moos', symbol: 'haken', text: 'saubere Linie' }]
@@ -267,6 +285,8 @@
    */
   // Nur das Podest bekommt eine Marke, sonst drängen sich die Wimpel; die Hochrechnung nennt den Platz im ganzen Feld.
   const marken = $derived(feld.slice(0, 3).map((g, i) => ({ name: g.name, platz: i + 1, anteil: Math.min(1, anzeige.zeit / Math.max(0.1, g.ergebnis)) })));
+  /** Alle Marken der Streckenleiste: die Gegner im Feld, wo sie sind, sonst das Podest, wo es bei der jetzigen Zeit wäre. */
+  const streckenmarken = $derived(istFeldrennen ? anzeige.feldPunkte : marken);
   const kurs = $derived(
     anzeige.fortschritt > 0.1 && anzeige.fortschritt < 1 && feld.length > 0
       ? platzUnter('rennen', anzeige.zeit / anzeige.fortschritt + RENNLAUF.torStrafe * anzeige.verpasst, feld.map((g) => g.ergebnis))
@@ -289,6 +309,12 @@
   });
 </script>
 
+{#snippet zustand(art: keyof typeof zustandBis, symbol: string, name: string)}
+  <span class="zustand" class:an={anzeige.zustaende[art]} class:warnung={art === 'erschoepft'} data-zustand={art} data-an={anzeige.zustaende[art] ? '' : undefined}>
+    <Piktogramm name={symbol} /> {name}
+  </span>
+{/snippet}
+
 <Spielbuehne
   {schleife}
   minispiel="rennen"
@@ -298,6 +324,7 @@
   bind:leinwand={canvas}
   mauszeiger="var(--zeiger-hoehe)"
   format={{ breite: BREITE, hoehe: HOEHE }}
+  fuellend={BEDECKBAR}
   zeiger={{
     onpointerdown: (e) => {
       e.preventDefault();
@@ -324,36 +351,34 @@
       </div>
       <div class="werte ziffern">
         <span class="abzeichen uhr" data-uhr><Piktogramm name="uhr" /> {ergebnisText('rennen', anzeige.uhr)}</span>
-        {#if istFeldrennen && anzeige.feldPlatz !== null}
-          <span class="abzeichen see" data-kurs>Platz {anzeige.feldPlatz} / {gegnerFeld.length + 1}</span>
-        {:else if kurs !== null}
-          <span class="abzeichen see" data-kurs>auf Kurs für Platz {kurs}</span>
+        <span class="abzeichen tempo">Tempo {prozent(anzeige.tempo)}</span>
+        {#if istFeldrennen}
+          {#if anzeige.feldPlatz !== null}<span class="abzeichen see" data-kurs>Platz {anzeige.feldPlatz} / {gegnerFeld.length + 1}</span>{/if}
+        {:else if feld.length > 0}
+          <!-- Der Platz bleibt frei, solange noch nichts hochzurechnen ist: Die Tore daneben rücken nicht -->
+          <span class="abzeichen see kurs" class:offen={kurs === null} data-kurs={kurs === null ? undefined : ''}>auf Kurs für Platz {kurs ?? feld.length + 1}</span>
         {/if}
-        {#each hindernisAbzeichen(k.hindernis, anzeige) as h (h.text)}
-          <span class="abzeichen {h.art}" data-hindernis><Piktogramm name={h.symbol} /> {h.text}</span>
+        {#each hindernisAbzeichen(k.hindernis, anzeige) as h (h.art)}
+          <span class="abzeichen {h.art}" data-hindernis><Piktogramm name={h.symbol} /> {h.text}{#if h.zusatz} <span class="zusatz">{h.zusatz}</span>{/if}</span>
         {/each}
-        <span class="abzeichen">Tempo {prozent(anzeige.tempo)}</span>
       </div>
       {@render pause()}
     </div>
+  {/snippet}
 
+  {#snippet ueberlagerung()}
+    <div class="strecke" title="Strecke" aria-hidden="true" data-strecke>
+      <span class="geschafft" style:width={breite(anzeige.fortschritt)}></span>
+      {#each streckenmarken as m (m.name)}
+        <span class="marke" class:vorn={m.anteil > anzeige.fortschritt} style:left={breite(m.anteil)} title="{m.platz}. {m.name}" data-marke={m.platz}>{m.platz}</span>
+      {/each}
+    </div>
+    <!-- Hinter dem eigenen Drachen, wo nichts mehr kommt. Jeder Zustand hat seine feste Zeile. -->
     <div class="zustaende" aria-hidden="true">
-      <span class="zustand" class:an={anzeige.sprint}><Piktogramm name="blitz" /> {k.sprint}</span>
-      {#if mitSchrittmacher}<span class="zustand" class:an={anzeige.windschatten}><Piktogramm name="wind" /> {k.windschatten}</span>{/if}
-      {#if mitHilfen}<span class="zustand" class:an={anzeige.thermik}><Piktogramm name="thermik" /> {k.thermik}</span>{/if}
-      <span class="zustand warnung" class:an={anzeige.erschoepft}><Piktogramm name="kreuz" /> Erschöpft</span>
-      <span class="fortschritt" title="Strecke">
-        <span style:width={breite(anzeige.fortschritt)}></span>
-        {#if istFeldrennen}
-          {#each anzeige.feldPunkte as m (m.name)}
-            <span class="marke" class:vorn={m.anteil > anzeige.fortschritt} style:left={breite(m.anteil)} title="{m.platz}. {m.name}" data-marke={m.platz}>{m.platz}</span>
-          {/each}
-        {:else}
-          {#each marken as m (m.name)}
-            <span class="marke" class:vorn={m.anteil > anzeige.fortschritt} style:left={breite(m.anteil)} title="{m.platz}. {m.name}" data-marke={m.platz}>{m.platz}</span>
-          {/each}
-        {/if}
-      </span>
+      {@render zustand('sprint', 'blitz', k.sprint)}
+      {#if mitSchrittmacher}{@render zustand('windschatten', 'wind', k.windschatten)}{/if}
+      {#if mitHilfen}{@render zustand('thermik', 'thermik', k.thermik)}{/if}
+      {@render zustand('erschoepft', 'kreuz', 'Erschöpft')}
     </div>
   {/snippet}
 
@@ -365,7 +390,7 @@
       <button type="button" class="knopf leise" tabindex="-1" {...halten((an) => (tasten.runter = an))}>
         <Piktogramm name="pfeilRunter" /> {k.runter}
       </button>
-      <button type="button" class="knopf gross sprint" tabindex="-1" {...halten((an) => (knopfSprint = an))}>
+      <button type="button" class="knopf" tabindex="-1" {...halten((an) => (knopfSprint = an))}>
         <Piktogramm name="blitz" /> {k.sprint} halten
       </button>
       <p class="klein leise tipp">
@@ -376,18 +401,21 @@
 </Spielbuehne>
 
 <style>
+  /* Eine Zeile. Was im Lauf dazukommt oder breiter wird (verpasste Tore), steht als Letztes vor dem freien Platz:
+     Die übrigen Anzeigen rücken nicht. */
   .anzeigen {
     display: flex;
     flex-wrap: wrap;
-    gap: var(--a3);
+    gap: var(--a2) var(--a3);
     align-items: center;
-    justify-content: space-between;
+  }
+  .anzeigen > :global(:last-child) {
+    margin-left: auto;
   }
   .energie {
     display: flex;
     align-items: center;
     gap: var(--a2);
-    flex: 1 1 16rem;
     font-weight: 650;
   }
   .anzeigename {
@@ -397,7 +425,7 @@
   }
   .energiebalken {
     position: relative;
-    flex: 1;
+    width: clamp(6rem, 10.5cqw, 18rem);
     height: 1rem;
     border-radius: 999px;
     border: 1px solid rgb(90 62 30 / 0.5);
@@ -415,64 +443,52 @@
     border-width: 2px;
   }
   .wert {
-    min-width: 3.4rem;
+    min-width: 2.9rem;
     text-align: right;
   }
   .werte {
     display: flex;
     gap: var(--a2);
     flex-wrap: wrap;
+    white-space: nowrap;
   }
-  .zustaende {
-    display: flex;
-    gap: var(--a2);
-    flex-wrap: wrap;
-    align-items: center;
+  /* Platz für die längste Zahl, damit die Abzeichen daneben stehen bleiben */
+  .uhr {
+    min-width: 6.4rem;
   }
-  .zustand {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.3em;
-    padding: 0.1rem 0.6rem;
-    border-radius: 999px;
-    border: 1px dashed rgb(90 62 30 / 0.35);
-    /* aus, aber lesbar (WCAG 4,5 : 1): durchgestrichen und gestrichelt statt blass */
-    color: var(--tinte-leise);
-    font-size: var(--groesse-klein);
-    font-weight: 600;
-    text-decoration: line-through;
-    text-decoration-color: rgb(91 73 54 / 0.35);
+  .tempo {
+    min-width: 7.7rem;
   }
-  .zustand.an {
-    border-style: solid;
-    border-color: var(--see);
-    background: var(--see-hauch);
-    color: #183e4b;
-    text-decoration: none;
+  .kurs.offen {
+    visibility: hidden;
   }
-  .zustand.warnung.an {
-    border-color: var(--fehler);
-    background: var(--fehler-hauch);
-    color: var(--fehler);
+  /* Schmale Fläche oder große Schrift: Entbehrliches weicht, damit es bei einer Zeile bleibt */
+  @container (max-width: 84rem) {
+    .zusatz { display: none; }
   }
-  .fortschritt {
-    position: relative;
-    flex: 1 1 12rem;
-    height: 0.6rem;
-    margin-top: 0.6rem;
-    border-radius: 999px;
-    background: rgb(90 62 30 / 0.15);
+  @container (max-width: 78rem) {
+    .tempo { display: none; }
   }
-  .fortschritt > span:first-child {
+
+  /* Streckenleiste am oberen Bildrand; die Wimpel der Gegner hängen an ihr. Der höchste Flug bleibt darunter. */
+  .strecke {
+    position: absolute;
+    inset: var(--spielbuehne-bedeckt-oben, 0%) 0 auto;
+    height: 0.5rem;
+    background: var(--papier-hell);
+    border-bottom: 1px solid var(--holz-tief);
+    pointer-events: none;
+  }
+  .geschafft {
     display: block;
     height: 100%;
-    border-radius: 999px;
     background: var(--moos);
+    border-right: 3px solid var(--tinte);
   }
   /* Marke eines Gegners: kleiner Papierwimpel mit seinem Platz in der Rangliste */
-  .fortschritt .marke {
+  .marke {
     position: absolute;
-    bottom: 0.25rem;
+    top: 0.3rem;
     transform: translateX(-50%);
     min-width: 1.05rem;
     padding: 0 0.15rem;
@@ -485,25 +501,65 @@
     border: 1px solid var(--holz-tief);
     clip-path: polygon(0 0, 100% 0, 100% 75%, 50% 100%, 0 75%);
     transition: left 0.1s linear;
+    pointer-events: auto;
   }
-  .fortschritt .marke.vorn {
+  .marke.vorn {
     background: var(--glut-hauch);
   }
+
+  .zustaende {
+    position: absolute;
+    top: calc(1.9rem + var(--spielbuehne-bedeckt-oben, 0%));
+    left: var(--a2);
+    display: grid;
+    gap: 0.3rem;
+    justify-items: start;
+    pointer-events: none;
+  }
+  .zustand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3em;
+    padding: 0.1rem 0.6rem;
+    border-radius: 999px;
+    border: 1px solid var(--see);
+    background: var(--see-hauch);
+    color: #183e4b;
+    font-size: var(--groesse-klein);
+    font-weight: 600;
+    visibility: hidden;
+    opacity: 0;
+    transition: opacity 0.15s ease-out, visibility 0.15s;
+  }
+  .zustand.warnung {
+    border-color: var(--fehler);
+    background: var(--fehler-hauch);
+    color: var(--fehler);
+  }
+  .zustand.an {
+    visibility: visible;
+    opacity: 1;
+  }
+  :global([data-bewegung='wenig']) .zustand {
+    transition: none;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .zustand { transition: none; }
+  }
+
   .steuerung {
     display: flex;
     flex-wrap: wrap;
-    gap: var(--a3);
+    gap: var(--a2) var(--a3);
     align-items: center;
+    justify-content: center;
   }
   .steuerung button {
+    height: var(--spielbuehne-zeile);
     touch-action: none;
     user-select: none;
   }
-  .sprint {
-    flex: 1 1 12rem;
-  }
   .tipp {
     margin: 0;
-    flex-basis: 100%;
   }
 </style>

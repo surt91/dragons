@@ -2,7 +2,7 @@
   Entwicklerseite: Prototyp des Echtzeit-Kampfs zum Probespielen (ADR 0061). Wertet nichts aus und ändert keinen Stand.
 
   URL: #/minispiele?prototyp=echtzeit, dazu eigen=<Art oder Drachen-Id>, gegner=<Art>, fuehrung=leicht|mittel|stark,
-  tempo=ruhig|normal|flott, seed=<Zahl>, ringe=0, selbst=<0–1> (ein Pilot kämpft, startet sofort), halt=<Sekunden>.
+  tempo=ruhig|normal|flott, seed=<Zahl>, ringe=0, auge=0, selbst=<0–1> (ein Pilot kämpft, startet sofort), halt=<Sekunden>.
 -->
 <script lang="ts">
   import {
@@ -53,7 +53,7 @@
     return {
       eigen: aus(auswahl.map((x) => x.id), a['eigen'], 'glutdrache'), gegner: aus<SpielArt>(SPIEL_ARTEN, a['gegner'], 'glutdrache'),
       staerke: aus(STAERKEN, a['fuehrung'], 'leicht'), tempo: aus(TEMPI, a['tempo'], 'normal'), seed: zahl(a['seed']) ?? 1,
-      ringe: a['ringe'] !== '0', selbst: zahl(a['selbst']), halt: zahl(a['halt']),
+      ringe: a['ringe'] !== '0', auge: a['auge'] !== '0', selbst: zahl(a['selbst']), halt: zahl(a['halt']),
     };
   })();
 
@@ -62,11 +62,12 @@
   let staerke = $state<Staerke>(start.staerke);
   let tempo = $state<Kampftempo>(start.tempo);
   let ringe = $state(start.ringe);
+  let mitAuge = $state(start.auge);
   let seed = $state(start.seed);
 
   const eigen = $derived(auswahl.find((x) => x.id === eigenId) ?? auswahl[0]!);
   const gegner = $derived(kampfGegner({ name: `Gegner (${ARTEN[gegnerart].name})`, gestuet: 'Entwicklerseite', art: gegnerart }));
-  const aufgabe = $derived(probeEchtzeitaufgabe({ seed, eigen: eigen.werte, gegnerart, niveau: 1, fuehrung: FUEHRUNG[staerke].p }));
+  const aufgabe = $derived(probeEchtzeitaufgabe({ seed, eigen: eigen.werte, gegnerart, niveau: 1, fuehrung: FUEHRUNG[staerke].p, auge: mitAuge ? 1 : 0 }));
   const kulisse = $derived(festkulisse('kampf', kalender(spielstand.stand.woche).jahreszeit));
   $effect(() => { ladeKulisse(kulisse); });
 
@@ -111,7 +112,7 @@
 </script>
 
 <Seitenkopf titel="Prototyp: Echtzeit-Kampf" symbol="wuerfel">
-  {#if !laeuft}<p>Zum Probespielen, ohne Wertung. Finten, Ruhiges Auge, Mut und Ton fehlen noch. <a href="#/minispiele">Alle Minispiele</a></p>{/if}
+  {#if !laeuft}<p>Zum Probespielen, ohne Wertung. Ton und Zweispieler fehlen noch. <a href="#/minispiele">Alle Minispiele</a></p>{/if}
 </Seitenkopf>
 
 <div class="aufbau" class:laeuft>
@@ -131,6 +132,7 @@
         <select bind:value={tempo}>{#each TEMPI as t (t)}<option value={t}>{KAMPFTEMPO[t].name}</option>{/each}</select>
       </label>
       <label class="schalter"><input type="checkbox" bind:checked={ringe} /> <span>Ringe über Angreifern</span></label>
+      <label class="schalter"><input type="checkbox" bind:checked={mitAuge} /> <span>Ruhiges Auge</span></label>
     </fieldset>
     <dl class="klein" data-reflexe>
       <dt>Reflexe</dt>
@@ -157,6 +159,7 @@
             <dt>Dauer</dt><dd>{komma(ergebnis.zustand.schritt / KAMPF_ECHTZEIT.schritteJeSekunde)} s Kampfzeit</dd>
             <dt>Übrig</dt><dd>{ergebnis.zustand.eigen.lp} LP gegen {ergebnis.zustand.gegner.lp} LP</dd>
             <dt>Angriffe des Gegners</dt><dd>{n.gekontert} gekontert, {n.falsch} falsch abgewehrt, {n.offen} voll getroffen</dd>
+            {#if n.finten > 0}<dt>Davon Finten</dt><dd>{n.finten}, durchschaut {n.fintenGekontert}</dd>{/if}
             <dt>Deine Angriffe</dt><dd>{n.eigeneAngriffe}, davon {n.durchgekommen} durchgekommen</dd>
             {#if reaktion !== null}<dt>Deine Reaktion im Mittel</dt><dd>{sekunden(reaktion)} nach Beginn des Anlaufs</dd>{/if}
           </dl>
@@ -167,6 +170,9 @@
             <li><strong>Er holt Luft</strong> (Flamme im Ring): Odem. Wehr ab mit <kbd>↓</kbd> oder <kbd>S</kbd>.</li>
             <li><strong>Du greifst an</strong> mit <kbd>→</kbd> oder <kbd>D</kbd> (Vorstoß), <kbd>↑</kbd> oder <kbd>W</kbd> (Odem). Am besten gleich nach einem Konter.</li>
             <li>Die Abwehr hält nur kurz: nicht zu früh drücken.</li>
+            <li><strong>Finte:</strong> Ab mittlerem Können wird mitten im Anlauf manchmal aus dem Pfeil eine Flamme oder umgekehrt. Dann zählt das neue Zeichen.</li>
+            {#if mitAuge}<li><strong>Ruhiges Auge</strong> (<kbd>Leertaste</kbd>, einmal): Der Gegner wird kurz langsamer, seine Finten sind gestrichelt.</li>{/if}
+            <li><strong>Mut:</strong> Ist ein Drache fast besiegt, füllt sich seine Kraft schneller, wenn er mutig ist, sonst langsamer.</li>
           </ul>
         {/if}
         <p><button class="knopf" type="button" onclick={beginnen} disabled={!geladen} data-start>{ergebnis ? 'Noch einmal' : 'Los geht’s'}</button></p>

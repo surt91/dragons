@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { KAMPF_ECHTZEIT, NPC_ARTWERTE, echtzeitkampf as ek, probeEchtzeitaufgabe } from '@drachen/kern';
-import { ECHTZEIT_BILD, type EchtzeitAblauf, anlaufRest, beginne, druecke, figurBild, weiter } from '../src/minispiele/kampf/echtzeit/ablauf.ts';
+import { ECHTZEIT_BILD, type EchtzeitAblauf, anlaufRing, beginne, druecke, figurBild, weiter } from '../src/minispiele/kampf/echtzeit/ablauf.ts';
 
 const aufgabe = probeEchtzeitaufgabe({ seed: 5, eigen: NPC_ARTWERTE.glutdrache, gegnerart: 'lindwurm', niveau: 1, fuehrung: 0.5 });
 
@@ -32,8 +32,24 @@ describe('Ablauf des Echtzeit-Kampfs', () => {
       for (let i = 1; i <= 40; i++) x = weiter(aufgabe, x, i / 60, 1, still);
       return x;
     };
-    expect(nach(sperre(puffer - 2)).zuege).toEqual([{ schritt: puffer - 2, kommando: 'abwehr' }]);
+    expect(nach(sperre(puffer - 2)).zuege).toEqual([{ schritt: puffer - 2, eingabe: 'abwehr' }]);
     expect(nach(sperre(puffer + 5)).zuege).toEqual([]);
+  });
+
+  it('meldet eine Finte erst nach dem Umschwenken, mit dem Ruhigen Auge schon vorher', () => {
+    const mitAuge = probeEchtzeitaufgabe({ seed: 5, eigen: NPC_ARTWERTE.glutdrache, gegnerart: 'lindwurm', niveau: 1, fuehrung: 0.5, auge: 1 });
+    const lauf = (auge: boolean): (string | null)[] => {
+      let ab = auge ? druecke(beginne(mitAuge), 'ruhigesAuge') : beginne(mitAuge);
+      const folge: (string | null)[] = [];
+      for (let i = 1; i < 60; i++) {
+        ab = weiter(mitAuge, ab, i / 60, 1, (z) => (z.schritt === 2 ? { finte: 'vorstoss' } : null));
+        const r = anlaufRing(ab, 'gegner');
+        if (r && (folge.length === 0 || folge.at(-1) !== r.finte)) folge.push(r.finte);
+      }
+      return folge;
+    };
+    expect(lauf(false)).toEqual([null, 'umgeschwenkt']);
+    expect(lauf(true)[0]).toBe('erkannt');
   });
 
   it('zeigt im Anlauf erst die Haltung, dann den Schlag; der Ring läuft ab', () => {
@@ -42,7 +58,7 @@ describe('Ablauf des Echtzeit-Kampfs', () => {
     let ring = 1;
     for (let i = 1; i < 60; i++) {
       ab = weiter(aufgabe, ab, i / 60, 1, () => null);
-      const r = anlaufRest(ab, 'eigen');
+      const r = anlaufRing(ab, 'eigen');
       if (!r) break;
       expect(r.rest).toBeLessThanOrEqual(ring);
       ring = r.rest;

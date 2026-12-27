@@ -17,7 +17,7 @@ import { BAND_REIHENFOLGE, type Band } from './texte.ts';
 export type Bewegungswunsch =
   | { readonly art: 'bereit' }
   /** Ansage: Haltung des groben Zeichens; das feine Zeichen kommt nach dem Anlauf dazu. */
-  | { readonly art: 'ansage'; readonly zeichen: Zeichen; readonly fein: FeinesZeichen | null }
+  | { readonly art: 'ansage'; readonly zeichen: Zeichen; readonly fein: FeinesZeichen | null; /** Finte im Echtzeit-Kampf: die Haltung, aus der er umschwenkt. */ readonly aus?: Zeichen }
   | { readonly art: 'ausfuehrung'; readonly kommando: Kommando }
   /** Nach gelungenem Ausweichen: der Schweifhieb, der das Band holt. */
   | { readonly art: 'konter' }
@@ -106,6 +106,8 @@ function bandZustand(haengen: readonly Band[], abriss: Abriss | null): Record<Ba
 
 /** Übergang aus der Ansage in eine Ausführung (Sekunden), damit die Figur nicht springt. */
 const UEBERGANG = 0.18;
+/** Übergang von einer Ansage in die andere, wenn eine Finte umschwenkt (Zeit der Bewegung). */
+const UMSCHWENKEN = 0.3;
 
 /** Eine Figur im gemeinsamen Maßstab `m` (logische Pixel je Welt-Einheit) mit der Weite ihres Vorstoßes (Welt). */
 function alsKampffigur(sf: SpielFigur, m: number, weite: number): Kampffigur {
@@ -122,6 +124,7 @@ function alsKampffigur(sf: SpielFigur, m: number, weite: number): Kampffigur {
     zeichne(ctx, w, t, haengen, seite, abriss) {
       let p = kampfStellung(f, bewegungFuer(w), t, { weite, fein: w.art === 'ansage' ? w.fein : null });
       if (w.art !== 'ansage' && w.art !== 'bereit' && t < UEBERGANG) p = mische(kampfStellung(f, 'kampfstand', t), p, weich(t / UEBERGANG));
+      if (w.art === 'ansage' && w.aus && t < UMSCHWENKEN) p = mische(kampfStellung(f, w.aus, 1), p, weich(t / UMSCHWENKEN));
       p.band = bandZustand(haengen, abriss);
       ctx.save();
       ctx.scale(s, s);

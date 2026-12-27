@@ -17,7 +17,7 @@ import { type Abriss, BAND_FAELLT, type Bewegungswunsch, type FigurenPlatz, type
 import { kulissenBild } from '../kulissenbild.ts';
 import { HALTEN, PULT_RAND, RICHTER_X, type RichterBild, hochgehalten, papptafel, zeichnePult, zeichneRichterfigur } from '../richterpult.ts';
 import { schriftImBild } from '../schrift.ts';
-import type { Angriffskommando } from '@drachen/kern';
+import type { Anlaufring } from './echtzeit/ablauf.ts';
 import type { BildId } from '../../raeume/typen.ts';
 
 export const KAMPF_BREITE = 960;
@@ -63,7 +63,7 @@ interface KampfSeiteBild {
   /** Schwebende Schadensanzeige über dem getroffenen Drachen (K.-o.-Kampf). */
   readonly schaden?: { readonly wert: number; readonly streif: boolean; readonly t: number; readonly wort?: string } | null;
   /** Echtzeit-Kampf: Ring über dem Angreifer, der bis zum Treffer schrumpft (`rest` 1 bis 0), mit dem Zeichen des Angriffs. */
-  readonly anlauf?: { readonly kommando: Angriffskommando; readonly rest: number } | null;
+  readonly anlauf?: Anlaufring | null;
   /** Die Kraft reicht für kein starkes Kommando: Er keucht (Dampfwölkchen am Maul). */
   readonly keucht: boolean;
 }
@@ -488,6 +488,8 @@ function anlaufRing(ctx: CanvasRenderingContext2D, b: KampfBild, seite: KampfSei
   papier(ctx, scheibe, '#f7e9cf', 1.4);
   ctx.strokeStyle = '#9c2419';
   ctx.lineWidth = 7;
+  // Vom Ruhigen Auge erkannte Finte: gestrichelt, dazu das Wort
+  ctx.setLineDash(s.anlauf.finte === 'erkannt' ? [7, 7] : []);
   ctx.beginPath();
   ctx.arc(0, 0, 30, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * Math.max(0, s.anlauf.rest));
   ctx.stroke();
@@ -508,6 +510,19 @@ function anlaufRing(ctx: CanvasRenderingContext2D, b: KampfBild, seite: KampfSei
   z.closePath();
   ctx.fillStyle = s.anlauf.kommando === 'odem' ? '#d2601c' : '#2a1f16';
   ctx.fill(z);
+  if (s.anlauf.finte) {
+    const wort = s.anlauf.finte === 'erkannt' ? 'Finte' : 'Finte!';
+    ctx.setLineDash([]);
+    ctx.font = schriftImBild('schild', 18);
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    const breite = ctx.measureText(wort).width + 18;
+    const schild = new Path2D();
+    schild.roundRect(-breite / 2, -64, breite, 26, 6);
+    papier(ctx, schild, '#f7e9cf', 1.4);
+    ctx.fillStyle = '#9c2419';
+    ctx.fillText(wort, 0, -50);
+  }
   ctx.restore();
 }
 

@@ -16,7 +16,7 @@
   import type { Kampfpaar } from '../figur.ts';
   import type { KampfGegner } from '../gegner.ts';
   import { KAMPF_BREITE, KAMPF_HOEHE, OHNE_FIGUR_ABSTAND, zeichneKampf } from '../zeichnen.ts';
-  import { ECHTZEIT_BILD, type EchtzeitAblauf, anlaufRest, beginne, druecke, figurBild, weiter } from './ablauf.ts';
+  import { ECHTZEIT_BILD, type EchtzeitAblauf, anlaufRing, augeRest, beginne, druecke, figurBild, weiter } from './ablauf.ts';
 
   interface Props {
     aufgabe: ek.Echtzeitaufgabe;
@@ -37,7 +37,8 @@
   let { aufgabe, drache, gegner, paar, kulisseBild, tempo, ringe, selbstlauf, haltBei, onfertig }: Props = $props();
 
   const HZ = KAMPF_ECHTZEIT.schritteJeSekunde;
-  const TASTEN: Readonly<Record<string, Kommando>> = {
+  const TASTEN: Readonly<Record<string, ek.Spielereingabe>> = {
+    ' ': 'ruhigesAuge',
     arrowright: 'vorstoss', d: 'vorstoss', arrowup: 'odem', w: 'odem', arrowleft: 'ausweichen', a: 'ausweichen', arrowdown: 'abwehr', s: 'abwehr',
   };
   const KNOPF: Readonly<Record<Kommando, { readonly pfeil: string; readonly taste: string; readonly gegen: string }>> = {
@@ -47,8 +48,12 @@
     abwehr: { pfeil: 'pfeilRunter', taste: 'S', gegen: 'gegen Odem' },
   };
 
+  const mitAuge = $derived(aufgabe.eigen.auge > 0);
+  const komma = (x: number): string => x.toFixed(1).replace('.', ',');
+
   let canvas = $state<HTMLCanvasElement | null>(null);
   let ab = $state.raw<EchtzeitAblauf>(untrack(() => beginne(aufgabe)));
+  const auge = $derived(augeRest(ab));
   let phase = $state<'vorlauf' | 'kampf' | 'ende'>('vorlauf');
   let countdown = $state(3);
   let endeAb = 0;
@@ -99,7 +104,7 @@
           wert: g.schaden, streif: g.antwort === 'gekontert', t: phase === 'ende' ? spielzeit - endeAb : (ab.zustand.schritt + ab.rest - g.schritt) / HZ,
           ...(g.antwort === 'gekontert' ? { wort: 'Gekontert' } : {}),
         } : null,
-        keucht: ab.zustand[s].kraft < KAMPF_ECHTZEIT.kosten.vorstoss, anlauf: ringe ? anlaufRest(ab, s) : null,
+        keucht: ab.zustand[s].kraft < KAMPF_ECHTZEIT.kosten.vorstoss, anlauf: ringe ? anlaufRing(ab, s) : null,
       };
     };
     zeichneKampf(ctx, massstab, {
@@ -108,7 +113,7 @@
     });
   }
 
-  function befehl(k: Kommando): void {
+  function befehl(k: ek.Spielereingabe): void {
     if (phase !== 'kampf' || schleife.pausiert || selbst) return;
     ab = druecke(ab, k);
   }
@@ -124,6 +129,7 @@
 {#snippet leiste(seite: ek.Kampfseite, name: string)}
   {@const s = ab.zustand[seite]}
   {@const max = aufgabe[seite].werte}
+  {@const mut = Math.round(100 * (ek.aufbaeumen(aufgabe[seite], s.lp) - 1))}
   <div class="partei {seite}">
     <strong>{name}</strong>
     <span class="balken lp" role="progressbar" aria-label="{name}: Lebenspunkte" aria-valuenow={s.lp} aria-valuemin={0} aria-valuemax={max.lp}>
@@ -137,6 +143,11 @@
         <span style:width="{100 * s.kraft / max.kraft}%"></span>
         <i style:left="{100 * KAMPF_ECHTZEIT.kosten.vorstoss / max.kraft}%"></i>
       </span>
+      {#if mut !== 0 && s.lp > 0}
+        <span class="klein mut" data-mut={mut} title="Mut: Bei wenig Lebenspunkten füllt sich die Kraft {mut > 0 ? 'schneller' : 'langsamer'}">
+          {mut > 0 ? 'bäumt sich auf' : 'verzagt'} {mut > 0 ? '+' : '−'}{Math.abs(mut)} %
+        </span>
+      {/if}
     </span>
   </div>
 {/snippet}
@@ -144,7 +155,7 @@
 <Spielbuehne
   {schleife}
   minispiel="kampf"
-  beschreibung="Echtzeit-Kampf gegen {gegner.name}. Pfeil rechts oder D Vorstoß, Pfeil hoch oder W Odem, Pfeil links oder A Ausweichen, Pfeil runter oder S Abwehr, Escape pausiert."
+  beschreibung="Echtzeit-Kampf gegen {gegner.name}. Pfeil rechts oder D Vorstoß, Pfeil hoch oder W Odem, Pfeil links oder A Ausweichen, Pfeil runter oder S Abwehr{mitAuge ? ', Leertaste Ruhiges Auge' : ''}, Escape pausiert."
   bild="Kampfring: links {drache}, rechts {gegner.name}."
   ansage={phase === 'ende' ? bericht : ''}
   bind:leinwand={canvas}
@@ -152,6 +163,7 @@
   format={{ breite: KAMPF_BREITE, hoehe: KAMPF_HOEHE }}
   ontaste={taste}
   data-phase={phase}
+  data-finte-gegner={anlaufRing(ab, 'gegner')?.finte ?? undefined}
   data-lp-eigen={ab.zustand.eigen.lp}
   data-lp-gegner={ab.zustand.gegner.lp}
   data-haltung-gegner={ab.zustand.gegner.haltung.art}
@@ -167,6 +179,10 @@
 
   {#snippet ueberlagerung()}
     {#if phase === 'vorlauf'}<p class="countdown ziffern" aria-hidden="true">{countdown}</p>{/if}
+    {#if auge > 0 && phase === 'kampf'}
+      <div class="auge-schleier"></div>
+      <p class="auge-marke" data-auge><Piktogramm name="auge" /> Ruhiges Auge <span class="ziffern">{komma(auge)} s</span></p>
+    {/if}
   {/snippet}
 
   {#snippet unten()}
@@ -184,6 +200,17 @@
           <span class="klein">{zuWenig ? (ek.istAngriff(k) ? 'zu wenig Kraft' : 'wirkt halb') : KNOPF[k].gegen}</span>
         </button>
       {/each}
+      {#if mitAuge}
+        {@const uebrig = ab.zustand.eigen.augeUebrig > 0}
+        <button
+          type="button" class="knopf leise" style:grid-area="auge" class:blass={!uebrig} data-ruhiges-auge
+          onpointerdown={(e) => { e.preventDefault(); befehl('ruhigesAuge'); }}
+          onclick={(e) => { if (e.detail === 0) befehl('ruhigesAuge'); }}
+        >
+          <span><Piktogramm name="auge" /> <strong>Ruhiges Auge</strong></span>
+          <span class="klein">{auge > 0 ? 'wirkt' : uebrig ? 'Leertaste · einmal' : 'verbraucht'}</span>
+        </button>
+      {/if}
     </div>
   {/snippet}
 </Spielbuehne>
@@ -230,7 +257,7 @@
   }
   .kraftzeile {
     display: grid;
-    grid-template-columns: auto 1fr;
+    grid-template-columns: auto 1fr auto;
     gap: var(--a1);
     align-items: center;
   }
@@ -261,6 +288,29 @@
     text-shadow: 0 0 12px var(--tinte), 0 0 4px var(--tinte);
     pointer-events: none;
   }
+  .mut {
+    font-weight: 600;
+  }
+  /* Ruhiges Auge: Der Rand dunkelt ab, der Blick liegt auf den Drachen */
+  .auge-schleier {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at 50% 65%, transparent 45%, rgb(30 40 60 / 0.55));
+    pointer-events: none;
+  }
+  .auge-marke {
+    position: absolute;
+    top: var(--a2);
+    left: 50%;
+    transform: translateX(-50%);
+    margin: 0;
+    max-width: none;
+    padding: 0 var(--a3);
+    border-radius: var(--rund-klein);
+    background: var(--papier-hell);
+    white-space: nowrap;
+    pointer-events: none;
+  }
   .bericht {
     margin: 0;
     max-width: none;
@@ -269,7 +319,7 @@
   }
   .kreuz {
     display: grid;
-    grid-template-areas: '. odem .' 'ausweichen abwehr vorstoss';
+    grid-template-areas: '. odem auge' 'ausweichen abwehr vorstoss';
     grid-template-columns: repeat(3, minmax(0, 13rem));
     gap: var(--a1);
     justify-content: center;

@@ -9,8 +9,8 @@ Pfade ab `packages/app/src/minispiele/`. Angesehen wird mit den Vorführständen
   - Die Einführung vor dem Lauf und das Ergebnis danach behalten den gewohnten Rahmen.
   - Aufteilung: [ADR 0058](../entscheidungen/0058-spielbuehne-fuellt-den-bildschirm.md). Alle Spiele folgen, ohne Rahmen um die ganze Bühne und mit flacherem unteren Band (Auftraggeber 2026-12-27).
   - [x] Ringvorführung gebaut
-  - [ ] Ringvorführung: Rahmen weg, unteres Band flacher (dabei M4 „Takt“)
-  - [ ] Rennen samt Schlucht-Proben
+  - [x] Ringvorführung: Rahmen weg, unteres Band flacher (dabei M4 „Takt“)
+  - [ ] Rennen samt Schlucht-Proben (dabei M3, Zustände nur, wenn sie gelten)
   - [ ] Zielschießen samt Proben
   - [ ] Kampf
   - [ ] Übrige Proben, falls sie die Bühne nicht schon erben
@@ -19,7 +19,7 @@ Pfade ab `packages/app/src/minispiele/`. Angesehen wird mit den Vorführständen
 - [ ] **M4 · Kleinigkeiten** (nach M2)
   - [ ] Kampf: Rahmen um das gewählte Kommando nicht mehr abgeschnitten.
   - [ ] Proben: Statuszeile kürzen, „Erst den Ausflug beenden“.
-  - [ ] Ringvorführung: Knopf „Takt“ in normaler Breite, sodass die Taktleiste den Blick führt.
+  - [x] Ringvorführung: Knopf „Takt“ in normaler Breite, sodass die Taktleiste den Blick führt.
 - [ ] **A5 · Schriften der Oberfläche auf der Leinwand** (nach M2). Eine gemeinsame Tabelle mit IM Fell English und EB Garamond ersetzt die einzelnen `ctx.font`-Angaben mit Atkinson, Fraunces und Georgia. Unter 14 px bleibt Atkinson. Erst zeichnen, wenn die Schriften geladen sind.
 - [ ] **A7 · Drachenschwanz im Bild** (nach M2). In Zielschießen, Ranken, Laternen und Firn den Drachen nach seiner Breite ausrichten statt nach einem festen Punkt **(abzunehmen)**. Mit der längsten Art prüfen.
 - [ ] **A8 · Kampfrichter wie in der Schau** (nach M2).

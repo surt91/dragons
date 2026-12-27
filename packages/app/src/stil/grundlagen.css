@@ -327,7 +327,7 @@ kbd {
 :where(a[href], button, summary, select, label:has(input[type='checkbox'], input[type='radio']), input[type='checkbox'], input[type='radio'], input[type='range'], input[type='file'], [role='button'], [role='tab'], [role='link'], [role='option']) {
   cursor: var(--zeiger-benutzen);
 }
-:where(input:not([type]), input[type='text'], input[type='number'], input[type='search'], textarea, [contenteditable='true']) {
+:where(input:not([type]), input[type='text'], input[type='number'], input[type='search'], input[type='url'], textarea, [contenteditable='true']) {
   cursor: var(--zeiger-text);
 }
 :where(button, input, select, textarea, [role='button'], [role='tab']):is(:disabled, [aria-disabled='true']),

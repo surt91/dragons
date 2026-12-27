@@ -329,6 +329,18 @@ export const FENSTER: Eintrag[] = [
   ['71b-auftraege-brief-auftrag', '?demo=auftraege#/kontor?fenster=brief:auftrag'],
   ['71c-auftraege-brief-deckanfrage', '?demo=auftraege#/kontor?fenster=brief:deckanfrage'],
   ['71d-auftraege-deckkatalog', '?demo=auftraege#/stadt?fenster=deckkatalog'],
+  // Codex im Labor: je Reiter, mit entdeckten und unbekannten Einträgen; am Anfang ohne Hybride
+  ['72-codex', '?demo=ausgebaut#/labor?fenster=codex'],
+  ['72b-codex-gene', '?demo=ausgebaut#/labor?fenster=codex', [1600, 900], { klick: '[data-codex-reiter="gene"]' }],
+  ['72c-codex-besonderheiten', '?demo=ausgebaut#/labor?fenster=codex', [1600, 900], { klick: '[data-codex-reiter="besonderheiten"]' }],
+  ['72d-codex-start-1280', '?demo=start#/labor?fenster=codex', [1280, 720]],
+  // Atelier: verreist (ohne Bildserver) und offen. „Speichern“ übernimmt nur die Vorgabe des Felds im Browserspeicher und
+  // verbindet nicht; „Verbindung prüfen“ und das Malen lösen die Einträge nie aus
+  ['73-atelier-verreist', '?demo=ausgebaut#/stadt?fenster=atelier'],
+  ['73b-atelier-wappen', '?demo=ausgebaut#/stadt?fenster=atelier', [1600, 900], { klick: '[data-atelier-reiter="wappen"]' }],
+  ['73c-atelier-umdekorieren', '?demo=ausgebaut#/stadt?fenster=atelier', [1600, 900], { klick: ['[data-atelier-speichern]', '[data-atelier-reiter="umdekorieren"]'] }],
+  ['73d-atelier-portraets', '?demo=ausgebaut#/stadt?fenster=atelier', [1600, 900], { klick: ['[data-atelier-speichern]', '[data-atelier-reiter="portraets"]'] }],
+  ['73e-atelier-bildserver-1280', '?demo=ausgebaut#/stadt?fenster=atelier', [1280, 720], { klick: '[data-atelier-speichern]' }],
   // Gestüt gründen (ADR 0031): Urkunde, Startweg, Gründungsmarkt, Werkstatt je Voreinstellung und mit zu wenig Punkten;
   // der Weltsamen kommt aus `seed` (Markt und Muster gleich bei jedem Lauf)
   ...([[1600, 900], [1280, 720], [1920, 1080]] as [number, number][]).flatMap(([b, h]): Eintrag[] => [

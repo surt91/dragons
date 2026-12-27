@@ -1,8 +1,6 @@
 # Fotomodus: Ergebnis des Posier-Spikes
 
-Stand 2026-12-25, Zweig `post-1.0/fotomodus`. Auftrag: „zuerst als kleiner Spike zum Posieren“ ([Ideen-Pool](../ideen-pool.md)). Kein fertiges Feature.
-
-**Ansehen:** Entwicklerseite `#/fotomodus` (in keinem Menü, ändert den Spielstand nicht). Alle Einstellungen gehen auch über die Adresse, siehe Kopf von `packages/app/src/seiten/Fotomodus.svelte`. Die Pose rechnet `packages/darstellung/src/figur/fotopose.ts`.
+**Gebaut:** [ADR 0063](../entscheidungen/0063-fotomodus-und-album.md). Hier steht, was der Spike vom 2026-12-25 ergeben hat ([Ideen-Pool](../ideen-pool.md)). Seine Entwicklerseite ist nicht übernommen.
 
 ## Urteil
 
@@ -17,29 +15,14 @@ Freies Posieren trägt. Die Figur hält auch an den Anschlägen der Regler zusam
 
 ## Was nicht gut aussieht
 
-- **Wyvern im Triumph:** Die gehobenen Flügelarme stehen schon in der vorhandenen Pose dicht vor dem Kopf. Man muss Hals und Flügel senken, um das Gesicht zu sehen. Im Spiel nutzt der Jubel im Kampf dieselbe Haltung.
-- **Fliegen:** Zwischen „Flügel oben“ und „Flügel unten“ stünde ein Flügel auf der Kante. Der Regler überspringt das; über „Augenblick“ kommt man noch hinein. Der ferne Flügel wirkt bei tiefem Schlag losgelöst.
-- **Lindwurm in der Luft** sieht aus wie ein stehender Lindwurm ohne Boden.
+- **Wyvern im Triumph:** Die gehobenen Flügelarme stehen schon in der vorhandenen Pose dicht vor dem Kopf. Man muss Hals und Flügel senken, um das Gesicht zu sehen. Im Spiel nutzt der Jubel im Kampf dieselbe Haltung. *(behoben)*
+- **Fliegen:** Zwischen „Flügel oben“ und „Flügel unten“ stünde ein Flügel auf der Kante. Der Regler überspringt das; über „Augenblick“ kommt man noch hinein. *(behoben)* Der ferne Flügel wirkt bei tiefem Schlag losgelöst.
+- **Lindwurm in der Luft** sieht aus wie ein stehender Lindwurm ohne Boden. *(Flugposen gibt es jetzt nur für Drachen, die fliegen.)*
 - **Himmelsdrache** schwebt auch im Stand ohne Schatten; vor hellem Fels wirkt er aufgeklebt.
 - **Nahaufnahmen:** Der Drache bleibt scharf, der Hintergrund wird weich und seine Striche werden dick.
 - **Kein Blick:** Die Pupille ist Teil des gemalten Kopfs. „Blick“ heißt nur Kopfhaltung und Spiegeln.
 - **Beine** haben keinen Regler; sie kommen aus der Ausgangspose.
 
-## Vorschlag für den richtigen Fotomodus
+## Entscheidungen und Umsetzung
 
-1. **Griffe statt Regler:** Kopf, Schweifspitze und Flügel direkt am Drachen ziehen; Regler bleiben für Tastatur und Feinheiten. Das ist der größte offene Teil, der Spike hat es nicht erprobt.
-2. **Weniger auf einmal:** erst Drache, Ort und Pose, dann Feinheiten, dann Ausschnitt.
-3. **Hintergründe als Daten:** freigespielte Orte, mit Bodenhöhe je Bild; für Nahaufnahmen größere Fassungen.
-4. **Speichern als Rezept** (Drache, Aussehen zum Zeitpunkt, Pose, Ort, Ausschnitt) statt als Bilddatei: klein im Spielstand und jederzeit neu zu malen. Das berührt das Speicherformat und braucht ein ADR.
-5. Vorher Triumph des Wyvern und die Flügel im Flug nachbessern.
-
-## Entschieden (Auftraggeber 2026-12-27)
-
-1. **Pose:** Eine Pose wählen und anpassen reicht erst einmal; die Beine bleiben ohne Regler.
-2. **Ablage:** ein Album im Spiel, dazu jedes Bild als Datei zum Herunterladen.
-3. **Orte:** nur besuchte, gegebenenfalls nur erfolgreich abgeschlossene. Beispiel: die Gruft erst, wenn der Skelettdrache besiegt ist. Der Spielstand kennt beides schon (`ErlebteSzene.abgeschlossen`).
-
-## Noch offen
-
-1. Bestimmt der Drache mit, was er mitmacht (Bindung, Gelassenheit, erschöpft), oder ist der Fotomodus frei von Spielregeln? Vorschlag: frei.
-2. Soll derselbe Baukasten später die Gesten der Schau ersetzen? Dann braucht er Zielposen und eine Wertung. Für die erste Fassung nicht nötig.
+Stehen in [ADR 0063](../entscheidungen/0063-fotomodus-und-album.md).

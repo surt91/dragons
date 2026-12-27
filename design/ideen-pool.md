@@ -55,7 +55,7 @@ Lose Ideen, die noch keinen festen Platz im Design haben. Was übernommen wird, 
 
 ## Vom Auftraggeber (2026-11-11)
 
-- **Fotomodus**: Der Spieler stellt einen Drachen selbst in Pose und macht ein Bild davon. Anknüpfungspunkte: Die Darstellung kennt schon Posen und Haltungsprofile je Bauplan; die Bilder könnten ins Fotoalbum und ins Lebensbuch wandern oder der Malerin als Vorlage dienen ([Künstler](systeme/kuenstler.md)). → in der [Roadmap](roadmap.md), nach 1.0.
+- **Fotomodus** (gebaut, [ADR 0063](entscheidungen/0063-fotomodus-und-album.md)): Der Spieler stellt einen Drachen selbst in Pose und macht ein Bild davon. Anknüpfungspunkte: Die Darstellung kennt schon Posen und Haltungsprofile je Bauplan; die Bilder könnten ins Fotoalbum und ins Lebensbuch wandern oder der Malerin als Vorlage dienen ([Künstler](systeme/kuenstler.md)). → in der [Roadmap](roadmap.md), nach 1.0.
   - **Als Minispiel** (Idee des Auftraggebers): Der Drache muss eine vorgegebene Pose einnehmen. Einschätzung dazu:
     - Am besten passt es als Präsentationsteil der Schau. Dort wählt der Spieler heute nur aus drei Gesten („Kopf heben“, „Flügel spreizen“, „Schwanz fächern“ …); stattdessen könnte er sie selbst stellen. Die Trefferquote liefert das `p` des Leistungskorridors ([ADR 0002](entscheidungen/0002-minispiele-leistungskorridor-und-coaches.md); für die Schau gilt er nach [ADR 0021](entscheidungen/0021-anschauliche-wertung.md) weiter).
     - Der Drache prägt die Schwierigkeit: Gelassenheit hält die Pose ruhig, Bindung lässt ihn Kommandos genauer umsetzen, eine gelernte Schaugeste nimmt er von selbst ein.

@@ -7,7 +7,7 @@ Verfahren: Skill `bilder-erzeugen`. **Erster Schritt jeder Bildaufgabe:** Prompt
 - [x] **A2 · Lesbare Schilder im Stall** (`packages/app/src/raeume/stall.ts`). Auf dem Namensschild steht nur der Name. Zustände und Ehrentitel, die heute in der zweiten Zeile stehen („geschont · ab W. 16“, „unterwegs“), hängen als eigenes Fähnchen darunter. Die Art entfällt.
   - Text im Raum ist mindestens 12 px hoch, auch bei 1280 × 720 und auf der Plantafel. Dabei die Schilder der übrigen Räume messen.
 - [x] **A3 · Weiße Ränder in der Klamm.** `klamm-decke`, `klamm-grund-nah` und die übrigen vorderen Ebenen nachbearbeiten; zuerst prüfen, ob `werkzeuge/raeume/papierreste.py` dafür passt. Danach alle Ebenen der Rennen durchsehen.
-- [ ] **A8 · Schiebepfeile** als kleine Papier- oder Holzschilder statt grauer Dreiecke (`.buehne-pfeil` in `stil/spiel.css`) **(abzunehmen)**.
+- [x] **A8 · Schiebepfeile** als kleine Papier- oder Holzschilder statt grauer Dreiecke (`.buehne-pfeil` in `stil/spiel.css`) **(abzunehmen)**.
 
 ## Mit neuen Bildern
 

@@ -37,7 +37,8 @@
   } from './logik.ts';
   import { type SchauTeil, SCHAUFORMAT, ergebnisText } from '@drachen/kern';
   import Tafel from '../Tafel.svelte';
-  import { BREITE, ERSCHEINUNG_TEIL, HOEHE, type RichterBild, type Sprite, punkteText, richterSatz, zeichneSchau } from './zeichnen.ts';
+  import { BREITE, ERSCHEINUNG_TEIL, HOEHE, type Sprite, punkteText, richterSatz, zeichneSchau } from './zeichnen.ts';
+  import type { RichterBild } from '../richterpult.ts';
 
   export interface SchauSpielGegner {
     readonly name: string;

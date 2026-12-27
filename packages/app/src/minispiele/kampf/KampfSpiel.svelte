@@ -36,9 +36,10 @@
   import type { Abriss, Bewegungswunsch, Kampfpaar } from './figur.ts';
   import type { KampfGegner } from './gegner.ts';
   import {
-    KAMPFAUSGANG, type Sieger, siegerDesKampfs, ansageText, ausgangText, fallendesBand, finteText, kommandoErklaerung, haengendeBaender, lageFuer, lageText, mattText, werteText,
+    KAMPFAUSGANG, type RichterTafel, type Sieger, siegerDesKampfs, ansageText, ausgangText, endTafel, fallendesBand, gangTafel, finteText, kommandoErklaerung, haengendeBaender, lageFuer, lageText, mattText, werteText,
   } from './texte.ts';
-  import { KAMPF_BREITE, KAMPF_HOEHE, type KampfSeite, OHNE_FIGUR_ABSTAND, RING_DEKO_BAENDER, RING_DEKO_KO, type RingDeko, type RichterBild, zeichneKampf } from './zeichnen.ts';
+  import { KAMPF_BREITE, KAMPF_HOEHE, type KampfSeite, OHNE_FIGUR_ABSTAND, RING_DEKO_BAENDER, RING_DEKO_KO, type RingDeko, zeichneKampf } from './zeichnen.ts';
+  import { HEBEN, type RichterBild } from '../richterpult.ts';
   import type { BildId } from '../../raeume/typen.ts';
 
   interface Props {
@@ -206,7 +207,7 @@
   /** Reicht die Kraft für keines der starken Kommandos (Vorstoß, Odem), keucht der Drache (Kern: `fehltKraft`). */
   const keucht = (k: Kampfaufgabe['eigen'], seite: Seite): boolean => kampf.fehltKraft(k, seite, 'vorstoss') && kampf.fehltKraft(k, seite, 'odem');
 
-  /** Was die Figuren gerade tun, welche Bänder hängen, ob eines fällt und wem der Richter den Punkt zeigt. */
+  /** Was die Figuren gerade tun, welche Bänder hängen, ob eines fällt und welche Tafel der Richter hebt. */
   function bildDaten(t: number) {
     const a = ab;
     const seit = t - a.seit;
@@ -216,7 +217,8 @@
     let eigen: Bewegungswunsch = { art: 'bereit' }, gegnerW: Bewegungswunsch = { art: 'bereit' };
     let tE = seit;
     let tG = seit;
-    let punkt: { fuer: KampfSeite | 'keiner'; t: number } | null = null;
+    const namen = { eigen: drache, gegner: gegner.name };
+    let tafel: { inhalt: RichterTafel; t: number; senken: number } | null = null;
     let abrissE: Abriss | null = null, abrissG: Abriss | null = null;
     let schadenE: { readonly wert: number; readonly streif: boolean; readonly t: number } | null = null;
     let schadenG: { readonly wert: number; readonly streif: boolean; readonly t: number } | null = null;
@@ -257,21 +259,22 @@
             if (g.schaden.eigen > 0) schadenE = { wert: g.schaden.eigen, streif, t: seit };
             if (g.schaden.gegner > 0) schadenG = { wert: g.schaden.gegner, streif, t: seit };
           }
-          punkt = { fuer: g.ausgang === 'gewonnen' ? 'eigen' : g.ausgang === 'verloren' ? 'gegner' : 'keiner', t: seit };
+          // unten, bevor die nächste Ansage beginnt
+          tafel = { inhalt: gangTafel(g, namen, kampfart), t: seit, senken: KAMPF_TEMPO.treffer - HEBEN };
         }
         break;
       case 'ende': {
         const sieger = siegerDesKampfs(aufgabe, a.zustand);
         eigen = ENDE[kampfart][sieger].eigen;
         gegnerW = ENDE[kampfart][sieger].gegner;
-        punkt = { fuer: sieger, t: seit };
+        tafel = { inhalt: endTafel(sieger, namen), t: seit, senken: Infinity };
         break;
       }
       default:
         a.phase satisfies never;
     }
     return {
-      ringDeko, zeit: t, bewegung: !bewegungReduziert(), richter: richter?.bild ?? null, ohneRichter: richter === null, kulisseBild, punkt,
+      ringDeko, zeit: t, bewegung: !bewegungReduziert(), richter, kulisseBild, tafel,
       abstand: paar?.abstand ?? OHNE_FIGUR_ABSTAND,
       versatz: paar?.versatz ?? 0,
       eigen: {
@@ -753,12 +756,12 @@
     margin: 0;
   }
   /* Obere Ecke über dem eigenen Drachen: Spickzettel und Ruhiges Auge, weit weg von der Ansage des Gegners. Bis zum
-     Pult des Richters (`PULT` in zeichnen.ts). */
+     Pult des Richters (`PULT_RAND` in richterpult.ts). */
   .kampf-ecke {
     position: absolute;
     top: var(--a2);
     left: var(--a2);
-    width: calc(41% - var(--a2));
+    width: calc(40% - var(--a2));
     display: grid;
     justify-items: start;
     gap: var(--a2);
@@ -771,6 +774,11 @@
     border-radius: var(--rund);
     background: var(--papier-hell);
     box-shadow: var(--schatten);
+  }
+  /* Steht die Marke „Ruhiges Auge“ darunter, bleibt jede Ansage in einer Zeile (große Schrift auf kleinem Bildschirm,
+     `cqi` misst die Breite des Bildes): Mit Umbrüchen reichte die Marke bis auf den Drachen */
+  .kampf-ecke:has(.kampf-auge-marke) .kampf-spickzettel-zettel :global(.klein) {
+    font-size: min(var(--groesse-klein), 1.58cqi);
   }
   .kampf-spickzettel-zettel.spalte {
     display: none;

@@ -20,7 +20,7 @@ Pfade ab `packages/app/src/minispiele/`. Angesehen wird mit den Vorführständen
   - [x] Kampf: Rahmen um das gewählte Kommando nicht mehr abgeschnitten.
   - [x] Proben: Statuszeile kürzen, „Erst den Ausflug beenden“.
   - [x] Ringvorführung: Knopf „Takt“ in normaler Breite, sodass die Taktleiste den Blick führt.
-- [ ] **A5 · Schriften der Oberfläche auf der Leinwand** (nach M2). Eine gemeinsame Tabelle mit IM Fell English und EB Garamond ersetzt die einzelnen `ctx.font`-Angaben mit Atkinson, Fraunces und Georgia. Unter 14 px bleibt Atkinson. Erst zeichnen, wenn die Schriften geladen sind.
+- [x] **A5 · Schriften der Oberfläche auf der Leinwand** (nach M2). Eine gemeinsame Tabelle mit IM Fell English und EB Garamond ersetzt die einzelnen `ctx.font`-Angaben mit Atkinson, Fraunces und Georgia. Unter 14 px bleibt Atkinson. Erst zeichnen, wenn die Schriften geladen sind.
 - [x] **A7 · Drachenschwanz im Bild:** entfällt. Der Drache steht in angemessener Größe da und darf dafür am Bildrand angeschnitten sein (Auftraggeber 2026-11-17 und 2026-12-27, `FIGUR_HOECHSTENS_ANGESCHNITTEN`).
 - [ ] **A8 · Kampfrichter wie in der Schau** (nach M2).
   - Der Schaurichter mit den hochgehaltenen Tafeln ist das Vorbild und bleibt. Der Kampfrichter verhält sich genauso: gleiches Pult, gleiche Größe, und nach jedem Gang hält er eine Tafel hoch statt der Fahne.

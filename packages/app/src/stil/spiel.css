@@ -536,40 +536,21 @@ body.spiel-aktiv {
 .raumbuehne .ebene.schilder > .schild.warnung small {
   color: var(--hell);
 }
-/* Fähnchen unter dem Namensschild: Leinen mit Schwalbenschwanz an zwei Schnüren, Oberkante auf dem Anker */
-.raumbuehne .ebene.schilder > .schild.faehnchen {
-  --schnur: 13px;
-  --zipfel: 9px;
+/* Hängeschild unter dem Namensschild: gemaltes Holzbrett an zwei Ketten, Oberkante auf dem Anker. Das Bild ist 660 × 289,
+   das Brett beginnt nach einem Fünftel der Höhe */
+.raumbuehne .ebene.schilder > .schild.haengeschild {
   transform: translate(-50%, 0);
   box-sizing: border-box;
-  width: max-content;
-  min-width: 0;
-  max-width: 236px;
-  padding: calc(var(--schnur) + 5px) 14px calc(var(--zipfel) + 4px);
+  align-content: center;
+  width: 192px;
+  min-height: 84px;
+  padding: 22px 12px 7px;
   border: 0;
-  background: none;
+  background: var(--haengeschild) center / 100% 100% no-repeat;
   white-space: normal;
   text-wrap: balance;
   font: 600 max(17px, var(--schrift-mindestens, 0px))/1.15 var(--schrift-text);
   letter-spacing: 0;
-}
-.raumbuehne .ebene.schilder > .schild.faehnchen::before {
-  content: '';
-  position: absolute;
-  z-index: -1;
-  inset: var(--schnur) 0 0;
-  background:
-    linear-gradient(var(--rote-tinte), var(--rote-tinte)) 0 0 / 100% 3px no-repeat,
-    linear-gradient(var(--papier-hell), var(--pergament));
-  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% calc(100% - var(--zipfel)), 0 100%);
-}
-.raumbuehne .ebene.schilder > .schild.faehnchen::after {
-  content: '';
-  position: absolute;
-  inset: 0 18% auto;
-  height: var(--schnur);
-  border: solid var(--tinte-leise);
-  border-width: 0 2px;
 }
 /* Pfeile: zum vorigen bzw. nächsten Drachen neben dem Namensschild der Box und am Rand von Panoramen */
 .raumbuehne .ebene.schilder > .schild.pfeil,

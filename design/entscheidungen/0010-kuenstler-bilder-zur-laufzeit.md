@@ -51,3 +51,4 @@ Wunsch des Auftraggebers (2026-12-27): Nach dem Auftrag kann man gehen und bekom
 - **Lieferung sofort statt mit der Post der nächsten Woche** (ändert „Aufträge statt Knopfdruck“ oben): Die Malerin schreibt (`BriefArt` `atelier`), wenn die Entwürfe oder ein Porträt fertig sind oder kein Entwurf gelungen ist, dann mit Erstattung. Ist das Atelier gerade offen, genügt die Meldung.
 - **Entwürfe warten** in IndexedDB beim Datensatz des Bilds, bis einer gewählt ist oder alle verworfen sind. In die Datei des Gestüts (Vollpaket) kommen sie nicht.
 - Ein Porträt kostet nichts und steht nicht im Spielstand: Wird die Seite währenddessen neu geladen, ist es neu zu bestellen.
+- **Volle Auflösung:** Umdekorierte Räume malt sie in der Größe des Raumbilds (`UMDEKORIEREN.maxKante`), abgelegt als WebP. Das dauert je Entwurf ein bis drei Minuten statt 20 Sekunden; weil niemand mehr davor wartet, geht Schärfe vor (Auftraggeber 2026-12-27: „deutlich verbessern“).

@@ -44,9 +44,9 @@ export function serverHeader(konfig: BildserverKonfig): Record<string, string> {
 
 /**
  * Skaliert eine Original-Raumgröße unter Beibehaltung des Seitenverhältnisses auf Vielfache von 16
- * (maximal `maxKante` px an der langen Kante, mindestens 512 px).
+ * (maximal `maxKante` px an der langen Kante).
  */
-export function berechneZielgroesse(breite: number, hoehe: number, maxKante = 1536): { readonly breite: number; readonly hoehe: number } {
+export function berechneZielgroesse(breite: number, hoehe: number, maxKante: number): { readonly breite: number; readonly hoehe: number } {
   if (!(breite > 0 && hoehe > 0)) return { breite: 1024, hoehe: 1024 };
   const skala = Math.min(1, maxKante / Math.max(breite, hoehe));
   const runde16 = (v: number) => Math.max(256, Math.round((v * skala) / 16) * 16);
@@ -110,14 +110,16 @@ export function baueQwenWorkflow(o: QwenWorkflowOptionen): Record<string, { clas
 /**
  * Einstellungen des Umdekorierens: Grundmodell mit Prompt-Führung über 1, sonst bleibt der Entwurf beim Vorbild (mit
  * Turbo und cfg 1 kamen nur Ranken dazu, Möbel, Wände und Farben blieben gleich; Versuche 2026-12-11 in
- * `design/beobachtungen/bild-pipeline.md`). Bei cfg 2,5 gestaltet es die Möbel stärker um, verliert aber öfter die
+ * `design/beobachtungen/bild-pipeline.md`). `maxKante`: volle Größe der Raumbilder (der breiteste Raum misst 3802 px); mit
+ * 1536 px zog das Spiel den Entwurf auf das 2,5-Fache auf, er war unscharf (Auftraggeber 2026-12-27). Bei cfg 2,5 gestaltet es die Möbel stärker um, verliert aber öfter die
  * Raumaufteilung (zugewachsene Boxöffnungen im Stall).
  */
 export const UMDEKORIEREN = {
   turbo: false,
   schritte: 30,
   cfg: 2,
-  negativ: 'identical copy of the reference image, unchanged room, changed perspective, corridor, vanishing point, extra furniture, objects standing on the open floor, people, dragons, text',
+  maxKante: 4096,
+  negativ: 'identical copy of the reference image, unchanged room, changed perspective, corridor, vanishing point, extra furniture, objects standing on the open floor, people, dragons, text, picture frame, white border, paper edge around the picture',
 } as const;
 
 /** Bettet den Wunsch des Spielers in den Papiertheater-Hausstil ein und schützt Struktur & Ankerplätze. */
@@ -128,6 +130,7 @@ export function baueUmdekorierPrompt(raumName: string, beschreibung: string): st
     'Transform the look to fit the theme: wall surfaces, floor, colour palette, lighting, decorations and the materials and ornaments of every piece of furniture, so the room is unmistakably a different place.',
     'Keep the layout exactly: the same frontal camera and perspective, the same floor line, every wall, door, window, opening and large piece of furniture at the same place with the same outline, dark openings stay dark, and the open floor areas stay empty.',
     'Style: warm brown ink pen linework and transparent watercolour washes on cream paper, paper toy theatre storybook illustration, soft daylight from upper left.',
+    'The room fills the whole picture up to all four edges, without frame, border or margin.',
     'No dragons, people, animals, readable text or logos.',
   ].join(' ');
 }

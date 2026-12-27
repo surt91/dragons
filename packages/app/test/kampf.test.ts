@@ -195,7 +195,7 @@ describe('Vorführstand kampf', () => {
     expect(Object.values(s.drachen).some((d) => schonungsGrund(s, d.id) !== null)).toBe(true);
   });
 
-  it('ein geschonter Drache trägt keinen Verband mehr (Spieltest 10, Nr. 8): „geschont“ steht auf dem Fähnchen unter dem Namensschild und in der Statuszeile der Box', { timeout: 60_000 }, () => {
+  it('ein geschonter Drache trägt keinen Verband mehr (Spieltest 10, Nr. 8): „geschont“ steht auf dem Hängeschild unter dem Namensschild und in der Statuszeile der Box', { timeout: 60_000 }, () => {
     const s = DEMOS.kampf().stand;
     const geschont = Object.values(s.drachen).find((d) => schonungsGrund(s, d.id) !== null)!;
     const verbaende = (o: readonly Objekt[]) => o.filter((x) => x.id.startsWith('verband') || (x.art === 'bild' && x.bild === 'stall/verband'));
@@ -204,10 +204,10 @@ describe('Vorführstand kampf', () => {
     const box = szeneFuer('box', s, geschont.id);
     expect(verbaende(box.objekte)).toHaveLength(0);
     // Rangfolge (Auftraggeber 2026-12-26): Rauchfang trägt auch einen Ehrentitel, „geschont“ geht vor
-    const faehnchen = stall.schilder.filter((x) => x.art === 'faehnchen' && x.hotspot?.text.startsWith(geschont.rufname));
-    expect(faehnchen).toHaveLength(1);
-    expect(faehnchen[0]).toMatchObject({ zeichen: 'verband', text: expect.stringMatching(/^geschont/) });
-    expect(faehnchen[0]!.hotspot!.text).toContain(schonungsGrund(s, geschont.id)!);
+    const haengeschild = stall.schilder.filter((x) => x.art === 'haengeschild' && x.hotspot?.text.startsWith(geschont.rufname));
+    expect(haengeschild).toHaveLength(1);
+    expect(haengeschild[0]).toMatchObject({ zeichen: 'verband', text: expect.stringMatching(/^geschont/) });
+    expect(haengeschild[0]!.hotspot!.text).toContain(schonungsGrund(s, geschont.id)!);
     const { blessur: _blessur, ...gesund } = geschont;
     const mitTitel = { ...s, drachen: { ...s.drachen, [geschont.id]: gesund } };
     const schild = szeneFuer('stall', mitTitel).schilder.find((x) => x.hotspot?.text.startsWith(geschont.rufname));

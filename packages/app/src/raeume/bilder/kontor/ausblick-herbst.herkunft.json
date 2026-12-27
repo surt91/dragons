@@ -1,13 +1,11 @@
 {
   "art": "abgeleitet",
   "aus": "hof/hof-herbst",
-  "stem": "c-herbst-s4",
   "ausschnitt": [
-    1200,
+    1544,
     0,
-    1365,
+    1709,
     300
   ],
-  "werkzeug": "werkzeuge/raeume/umzeichnen.py",
-  "geliefert": "2026-11-13 22:02"
+  "werkzeug": "werkzeuge/raeume/nachbessern.py --ausblick"
 }

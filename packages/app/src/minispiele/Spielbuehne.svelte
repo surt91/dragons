@@ -239,6 +239,9 @@
   /* Die Spielfläche füllt den Platz, den sie bekommt (im Minispielfenster die ganze Höhe, Minispielrahmen.svelte);
      Anzeigen und Steuerung nehmen, was sie brauchen, die Bühne den Rest. */
   .spielbuehne {
+    /* Höhe der Steuerung unter der Bühne: eine Zeile Knöpfe. Was sich dort im Lauf abwechselt, passt hinein, damit das
+       Bild groß bleibt und nicht springt. */
+    --spielbuehne-zeile: 2.9rem;
     display: flex;
     flex-direction: column;
     justify-content: center;
@@ -378,17 +381,10 @@
   @media (prefers-reduced-motion: reduce) {
     .spielbuehne.fuellend { animation: none; }
   }
-  /* Außen läge der Ring neben dem Bildschirm, innen unter den Bändern */
+  /* Kein Rahmen um den ganzen Bildschirm (ADR 0058): Die Tasten hört das Spiel ohnehin fensterweit; Knöpfe in den
+     Bändern behalten ihren Ring */
   .spielbuehne.fuellend:focus-visible {
     outline: none;
-  }
-  .spielbuehne.fuellend:focus-visible::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    z-index: 2;
-    border: 3px solid var(--fokus);
-    pointer-events: none;
   }
   .spielbuehne-band {
     flex: none;

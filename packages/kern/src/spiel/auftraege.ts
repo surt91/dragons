@@ -36,6 +36,8 @@ import {
 } from './grundlagen.ts';
 import { qualitaet } from './markt.ts';
 import { briefschluss, schreibeBrief } from './post.ts';
+import { aufnahmen } from './sprechen.ts';
+import { sprichAuftrag, sprichDeckanfrage } from './sprechtexte.ts';
 import { preisNachGrad, stellwerte } from './stellwerte.ts';
 import { zuchtRuf } from './wettbewerb-ruf.ts';
 import {
@@ -628,6 +630,7 @@ function erzeugeNeuenAuftrag(stand: Spielstand, z: Zufall): Spielstand {
     betreff: fuelleText(AUFTRAG_TEXTE.betreff, null, { kunde: kunde.name }),
     text,
     auftragId: id,
+    aufnahmen: aufnahmen(sprichAuftrag(kunde)),
   });
   const briefId = mitBrief.post[mitBrief.post.length - 1]!.id;
 
@@ -699,6 +702,7 @@ function erzeugeNeueDeckanfrage(stand: Spielstand, z: Zufall): Spielstand {
     text,
     drachenId: drache.id,
     deckanfrageId: id,
+    aufnahmen: aufnahmen(sprichDeckanfrage(anfrager)),
   });
   const briefId = mitBrief.post[mitBrief.post.length - 1]!.id;
 

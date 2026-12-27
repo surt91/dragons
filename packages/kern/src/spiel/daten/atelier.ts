@@ -19,15 +19,15 @@ export const ATELIER_BRIEF = {
   anlass: {
     entwuerfe: {
       betreff: 'Deine Entwürfe sind fertig',
-      text: 'die Entwürfe für {name} sind trocken und lehnen bei mir an der Wand. Komm vorbei und such dir einen aus. Ich hebe sie auf, bis du dich entschieden hast.',
+      text: 'die Entwürfe für {name|deinen Raum} sind trocken und lehnen bei mir an der Wand. Komm vorbei und such dir einen aus. Ich hebe sie auf, bis du dich entschieden hast.',
     },
     ohneEntwurf: {
       betreff: 'Diesmal ohne Entwurf',
-      text: 'an den Entwürfen für {name} habe ich lange gesessen, aber zufrieden bin ich mit keinem. So etwas gebe ich nicht aus der Hand. Versuch es gern noch einmal, vielleicht mit einem anderen Wunsch.',
+      text: 'an den Entwürfen für {name|deinen Raum} habe ich lange gesessen, aber zufrieden bin ich mit keinem. So etwas gebe ich nicht aus der Hand. Versuch es gern noch einmal, vielleicht mit einem anderen Wunsch.',
     },
     portraet: {
       betreff: 'Das Porträt von {name} ist fertig',
-      text: 'das Porträt von {name} ist trocken. Komm vorbei und sieh es dir an.',
+      text: 'das Porträt von {name|deinem Drachen} ist trocken. Komm vorbei und sieh es dir an.',
     },
   },
 } as const satisfies {

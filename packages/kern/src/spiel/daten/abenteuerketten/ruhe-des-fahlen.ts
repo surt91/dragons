@@ -10,7 +10,7 @@ const NICHT_ALLE_BANNSTUECKE: AusflugVoraussetzung = { art: 'nicht', voraussetzu
 
 /** Odilas Brief am Morgen nach dem Epilog in der Halle des Wächters (alle abschließenden Wahlen, C12). */
 const BRIEF_ODILA_ABSCHIED = {
-  absender: 'Odila vom Bergsee',
+  absender: 'Odila vom Bergsee', stimme: 'odila',
   betreff: 'Über den Ruinen singen wieder die Vögel',
   text: 'Heute Morgen saß meine Dohle auf dem alten Glockenstuhl der Burg – und zum ersten Mal seit Menschengedenken sangen dort wieder Amseln.\n\nDu und dein Drache habt getan, was keine Waffe je vermocht hätte: Ihr habt dem alten Wächter den Frieden wiedergegeben. Die Geschichte der Drachenreiter ist nun zu Ende erzählt. Hüte sie gut in deiner Halle.\n\nIn tiefer Dankbarkeit\nOdila vom Bergsee',
 } as const;
@@ -33,7 +33,7 @@ export const ruheDesFahlen = {
       textJe: [
         {
           wenn: [NICHT_ALLE_BANNSTUECKE],
-          text: 'Unter dem Burghof öffnet sich die bereifte Steintreppe. Odilas Worte klingen dir im Ohr: Niemand suche den Fahlen, ehe seine Bannstücke gelöst sind. Aus der Tiefe steigt eine Kälte, die selbst den Atem von {name} gefrieren lässt, und kein Laut dringt herauf.',
+          text: 'Unter dem Burghof öffnet sich die bereifte Steintreppe. Odilas Worte klingen dir im Ohr: Niemand suche den Fahlen, ehe seine Bannstücke gelöst sind. Aus der Tiefe steigt eine Kälte, die selbst den Atem von {name|deinem Drachen} gefrieren lässt, und kein Laut dringt herauf.',
         },
       ],
       passtZu: { wesen: ['mutig', 'gelassen'] },
@@ -49,7 +49,7 @@ export const ruheDesFahlen = {
           text: 'Erst die Bannstücke lösen',
           voraussetzungen: [NICHT_ALLE_BANNSTUECKE],
           ergebnis: {
-            text: 'Du legst {name} die Hand auf den Hals, und ihr steigt zurück ins Licht. Erst wenn die Bannstücke an der Werkbank gelöst sind, weicht der Frost, hat Odila gesagt.',
+            text: 'Du legst {name|deinem Drachen} die Hand auf den Hals, und ihr steigt zurück ins Licht. Erst wenn die Bannstücke an der Werkbank gelöst sind, weicht der Frost, hat Odila gesagt.',
             bindung: 1,
           },
         },
@@ -103,11 +103,11 @@ export const ruheDesFahlen = {
           text: 'Dem Fahlen im Kampf entgegentreten',
           probe: { art: 'disziplin', kulisse: 'gruft' },
           ergebnis: {
-            text: 'Nach dem letzten Gang hält der Fahle inne. Das Eis fällt als Staub von seinen Schwingen, und er neigt den Kopf vor {name}.',
+            text: 'Nach dem letzten Gang hält der Fahle inne. Das Eis fällt als Staub von seinen Schwingen, und er neigt den Kopf vor {name|deinem Drachen}.',
             bindung: 5, stimmung: 3, erfahrung: { disziplin: 'kampf', wert: 3 }, beiname: 'waechterfreund', schliesstAb: true,
           },
           misslungen: {
-            text: 'Die eisige Wucht des Fahlen ist zu gewaltig. Der alte Wächter drängt {name} ohne Groll zur Treppe zurück, und ihr entkommt ins Tageslicht.',
+            text: 'Die eisige Wucht des Fahlen ist zu gewaltig. Der alte Wächter drängt {name|deinen Drachen} ohne Groll zur Treppe zurück, und ihr entkommt ins Tageslicht.',
             bindung: 1,
             erschoepfung: 0.08,
           },
@@ -115,7 +115,7 @@ export const ruheDesFahlen = {
         {
           text: 'Zur Treppe fliehen',
           ergebnis: {
-            text: 'Ihr weicht Stufe um Stufe zurück, bis das Tageslicht euch wieder hat. Der Fahle folgt euch nicht, doch seine Kälte hängt {name} noch lange in den Schuppen.',
+            text: 'Ihr weicht Stufe um Stufe zurück, bis das Tageslicht euch wieder hat. Der Fahle folgt euch nicht, doch seine Kälte hängt {name|deinem Drachen} noch lange in den Schuppen.',
             bindung: 1, erschoepfung: 0.03,
           },
         },
@@ -142,11 +142,11 @@ export const ruheDesFahlen = {
       id: 'gruft-ruhe',
       ziel: 'ruinen',
       titel: 'Der Wächter findet Ruhe',
-      text: 'Grauschwinge sinkt langsam auf den Steinboden. Zum ersten Mal ist es in der Gruft nicht kalt. Vor {name} rollt eine alte, abgegriffene Holzkugel über die Fliesen.',
+      text: 'Grauschwinge sinkt langsam auf den Steinboden. Zum ersten Mal ist es in der Gruft nicht kalt. Vor {name|deinem Drachen} rollt eine alte, abgegriffene Holzkugel über die Fliesen.',
       textJe: [
         {
           wenn: [NICHT_ALLE_BANNSTUECKE],
-          text: 'Der Fahle sinkt langsam auf den Steinboden. Zum ersten Mal ist es in der Gruft nicht kalt. Vor {name} rollt eine alte, abgegriffene Holzkugel über die Fliesen.',
+          text: 'Der Fahle sinkt langsam auf den Steinboden. Zum ersten Mal ist es in der Gruft nicht kalt. Vor {name|deinem Drachen} rollt eine alte, abgegriffene Holzkugel über die Fliesen.',
         },
       ],
       amSelbenTag: true,
@@ -162,7 +162,7 @@ export const ruheDesFahlen = {
         {
           text: 'Wachen, bis er schläft',
           ergebnis: {
-            text: 'Ihr bleibt bei dem alten Wächter, bis sein letzter Atemzug wie ein Seufzer durch die Halle geht. Dann nimmst du die Holzkugel, die er {name} hingerollt hat.',
+            text: 'Ihr bleibt bei dem alten Wächter, bis sein letzter Atemzug wie ein Seufzer durch die Halle geht. Dann nimmst du die Holzkugel, die er {name|deinem Drachen} hingerollt hat.',
             bindung: 3, stimmung: 1, besonderesFundstueck: 'bannstueckHolzkugel', schliesstAb: true,
           },
         },
@@ -201,7 +201,7 @@ export const ruheDesFahlen = {
         {
           text: 'Odila zuhören',
           ergebnis: {
-            text: 'Odila erzählt vom Tag, an dem der alte Wächter seinen Reiter verlor. „Nun hat er den Abschied gefunden“, sagt sie und streicht {name} über die Stirn. Dann steigt sie mit ihrer Dohle die Stufen hinauf.',
+            text: 'Odila erzählt vom Tag, an dem der alte Wächter seinen Reiter verlor. „Nun hat er den Abschied gefunden“, sagt sie und streicht {name|deinem Drachen} über die Stirn. Dann steigt sie mit ihrer Dohle die Stufen hinauf.',
             bindung: 3, stimmung: 1, brief: BRIEF_ODILA_ABSCHIED, schliesstAb: true,
           },
         },

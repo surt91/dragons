@@ -7,12 +7,14 @@
   import Info from '../lib/komponenten/Info.svelte';
   import { type InfoSchluessel } from '../lib/katalog.ts';
   import { spiel } from '../lib/spiel.svelte.ts';
+  import { stadtspruch } from '../lib/spruchwahl.ts';
   import { oberflaeche } from '../lib/oberflaeche.svelte.ts';
   import { anzahl } from '../raeume/hilfen.ts';
   import { rolleText, stufeText, wirkungText } from './hilfen.ts';
   import { formatGold } from '../lib/texte.ts';
 
   let { schliessen }: { schliessen: () => void } = $props();
+  const spruch = stadtspruch('agathe');
   const s = $derived(spiel.stand);
   const kandidaten = $derived(personalKandidaten(s));
 
@@ -22,9 +24,9 @@
   } as const satisfies Record<Personal['rolle'], InfoSchluessel>;
 </script>
 
-<Fenster breite="breit" titel="Gesindebörse" onschliessen={schliessen}>
+<Fenster breite="breit" titel="Gesindebörse" aufnahmen={spruch.aufnahmen} onschliessen={schliessen}>
   {#snippet portraet()}<Portraet bild="portraets/vermittlerin" name="Vermittlerin Agathe" rolle="Gesindebörse" farbe="#5a3a6e" />{/snippet}
-  <p class="rede">„Coaches führen deine Starts, Gelehrte sehen, was dir sonst verborgen bleibt.“</p>
+  <p class="rede">„{spruch.text}“</p>
   <h3>Bewerbungen</h3>
   {#if kandidaten.length === 0}
     <p class="leise">Gerade sucht niemand eine Stelle.</p>

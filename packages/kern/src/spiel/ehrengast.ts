@@ -14,6 +14,8 @@ import type { Veranstaltung } from './festtage.ts';
 import { eigeneDrachen, fuelleText, idNummer, mitDrache, stallDrachen } from './grundlagen.ts';
 import { hortInfo } from './hort.ts';
 import { schreibeBrief } from './post.ts';
+import { aufnahmen } from './sprechen.ts';
+import { sprichEhreneinladung } from './sprechtexte.ts';
 import type { Drache, Spielstand } from './typen.ts';
 import { ehrenplatz } from './wettbewerb-einheit.ts';
 import { istMeistersieg, zugangsGrund } from './wettbewerb-ruf.ts';
@@ -80,7 +82,7 @@ export function ladeEhrengaesteEin(stand: Spielstand): Spielstand {
     s = mitDrache(s, mitLebensbuch({ ...d, ehrengast: s.woche }, { woche: s.woche, art: 'titel', text: EHRENGAST.lebensbuch }));
     s = schreibeBrief(s, {
       art: 'ehreneinladung', absender: t.absender, betreff: fuelleText(t.betreff, d), text: fuelleText(t.text, d),
-      folgen: t.folgen.map((f) => fuelleText(f, d)), drachenId: d.id,
+      folgen: t.folgen.map((f) => fuelleText(f, d)), drachenId: d.id, aufnahmen: aufnahmen(sprichEhreneinladung()),
     });
   }
   return s;

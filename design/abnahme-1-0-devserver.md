@@ -28,6 +28,7 @@ Je Punkt: Verständlich? Texte gut? Zahlen (Kosten, Fristen, Belohnung) stimmig?
 - [ ] **G6 Verkauf beim Krämer** ([ADR 0055](entscheidungen/0055-verkauf-beim-kraemer.md)) → [Krämer Kaspar](http://localhost:5180/?demo=kraemer#/stadt?fenster=kraemer)
 - [ ] **G7 Szenarien** ([ADR 0056](entscheidungen/0056-szenario-modus.md)) → [Auswahl](http://localhost:5180/?demo=start#/hof?fenster=gruenden:szenario), [laufend](http://localhost:5180/?demo=szenario#/hof?fenster=szenario), [geschafft](http://localhost:5180/?demo=szenarioGeschafft#/hof?fenster=szenario), [verfehlt](http://localhost:5180/?demo=szenarioVerfehlt#/hof?fenster=szenario)
 - [ ] **G8 Spieltest Spätspiel:** ein paar Jahre im eigenen Gestüt spielen. Halten Hoffest und Reisen das Gold in Bewegung, ohne dass es dauernd fehlt? (In 8 von 30 simulierten Läufen lag der Ruf mit Hoffest niedriger als ohne, [Balancing](beobachtungen/spielgefuehl-und-balancing.md).)
+- [ ] **G9 Sprachausgabe** ([ADR 0059](entscheidungen/0059-sprachausgabe-stimmen.md)), Ton an: [Jost](http://localhost:5180/?demo=rivalen#/hof?fenster=person:stallbursche), [Rieke](http://localhost:5180/?demo=rivalen#/stadt?fenster=haendler), [Besuch der Dorfkinder](http://localhost:5180/?demo=besuchMoment#/hof?fenster=besuch), [Post](http://localhost:5180/?demo=rivalen#/kontor?fenster=post), dazu einen Ausflug. Nach dem Laden einmal klicken, vorher erlaubt der Browser keinen Ton. Gefallen die neuen Sätze der Figuren? Stört etwas beim Vorlesen? Der Lautsprecher im Fensterkopf schaltet dauerhaft stumm.
 
 ---
 

@@ -28,6 +28,8 @@ import { erzeugeWildDrache, idealAllele } from './erzeugung.ts';
 import { generationImJahr, ligaIn, phaseIm, vonJahrDerGeneration } from './rivalen-laufbahn.ts';
 import { type Veranstaltung, imWettbewerb, veranstaltung } from './festtage.ts';
 import { absoluteWoche, aussehenVon, begrenzteMap, festerZufall, fuelleText, kalender, zufallsname } from './grundlagen.ts';
+import { aufnahmen } from './sprechen.ts';
+import { sprichSzene } from './sprechtexte.ts';
 import { stellwerte } from './stellwerte.ts';
 import type { Brief, Disziplin, Drache, Liga, Platzierung, RivalenErstbegegnung, Spielstand, StartErgebnis } from './typen.ts';
 import { ehrenplatz, ordnungFuer, platzUnter, rivaleVon } from './wettbewerb-einheit.ts';
@@ -518,6 +520,8 @@ export interface RivalenVorstellung {
   readonly anlassLabel: string;
   readonly titel: string;
   readonly absaetze: readonly string[];
+  /** Aufnahmen zur Szene (ADR 0059). */
+  readonly aufnahmen: readonly string[];
   readonly aktuell: AushaengeschildImJahr;
 }
 
@@ -546,7 +550,7 @@ export function rivalenVorstellung(stand: Spielstand, id: RivaleId): RivalenVors
   return {
     rivale: id, gestuet: rivalenGestuet(id), zuechter: z, zuechterName: zuechterName(z),
     begegnung, anlassLabel: BEGEGNUNG_LABEL[begegnung.anlass], titel: vorlage.titel,
-    absaetze: text.split('\n\n'), aktuell,
+    absaetze: text.split('\n\n'), aufnahmen: aufnahmen(sprichSzene(vorlage.text)), aktuell,
   };
 }
 

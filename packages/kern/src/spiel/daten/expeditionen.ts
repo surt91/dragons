@@ -172,7 +172,7 @@ export const EXPEDITIONEN = {
     probe: { werte: ['geschwindigkeit', 'staerke', 'ausdauer'], wesen: ['mutig', 'gelassen'], schwierigkeit: 40 },
     unterwegs: 'Auf den Weiden grasen wilde Wyvern. {name} legt sich ruhig ins Gras, und ein Junges kommt neugierig näher. Ich glaube, es folgt uns bald.',
     erfolg: {
-      text: 'Der junge Wyvern ist uns bis zur Klippe gefolgt und flog an der Seite von {name} mit uns heim. Noch ist er scheu, aber an {name} hält er sich.',
+      text: 'Der junge Wyvern ist uns bis zur Klippe gefolgt und flog an der Seite von {name|deinem Drachen} mit uns heim. Noch ist er scheu, aber an {name} hält er sich.',
       bindung: 3, wildfang: { art: 'wyvern', alterWochen: 18 },
     },
     glanz: { text: 'Am Abend tanzten die Wyvern im Wind. {name} hat eine Feder ihres Kamms gefunden.', fundstueck: 'wyvernfeder' },
@@ -187,7 +187,7 @@ export const EXPEDITIONEN = {
     probe: { werte: ['wendigkeit', 'ausdauer'], wesen: ['neugierig', 'vorsichtig'], schwierigkeit: 50 },
     unterwegs: 'Abends glimmt es hier zwischen den Zweigen, und niemand bleibt lange sitzen. {name} liegt ganz still im Farn. Ein Funkendrache hat uns heute zum ersten Mal aus der Nähe angesehen.',
     erfolg: {
-      text: 'Er kam in der Dämmerung und fraß neben {name} aus derselben Schale. Am Morgen lief er uns nach, immer drei Bäume hinter uns. Noch traut er keiner Hand.',
+      text: 'Er kam in der Dämmerung und fraß neben {name|deinem Drachen} aus derselben Schale. Am Morgen lief er uns nach, immer drei Bäume hinter uns. Noch traut er keiner Hand.',
       bindung: 3, wildfang: { art: 'funkendrache', alterWochen: 18 },
     },
     glanz: { text: 'So eine Zeichnung habe ich an der Lichtung noch nie gesehen. Schau ihn dir in Ruhe an.' },
@@ -200,7 +200,7 @@ export const EXPEDITIONEN = {
     probe: { werte: ['staerke', 'ausdauer'], wesen: ['mutig', 'gelassen'], schwierigkeit: 52 },
     unterwegs: 'Der Fels ist hier so warm, dass mein Tee nicht kalt wird. {name} hat sich einem alten Glutdrachen gezeigt und ist keinen Schritt gewichen. Seitdem dürfen wir bleiben.',
     erfolg: {
-      text: 'Ein junger Glutdrache hat sich mit {name} im Schieben gemessen, einen ganzen Nachmittag lang. Danach trottete er hinter uns her. Er knurrt noch, wenn ich näher komme.',
+      text: 'Ein junger Glutdrache hat sich mit {name|deinem Drachen} im Schieben gemessen, einen ganzen Nachmittag lang. Danach trottete er hinter uns her. Er knurrt noch, wenn ich näher komme.',
       bindung: 3, wildfang: { art: 'glutdrache', alterWochen: 18 },
     },
     glanz: { text: 'Die Alten der Klüfte sehen anders aus als er. In ihm steckt etwas Seltenes.' },
@@ -213,7 +213,7 @@ export const EXPEDITIONEN = {
     probe: { werte: ['geschwindigkeit', 'ausdauer'], wesen: ['mutig', 'gelassen'], schwierigkeit: 52 },
     unterwegs: 'Wir sind weiter draußen als beim ersten Mal. Die Herde fliegt jeden Morgen eine Runde um die Insel, und {name} fliegt inzwischen mit. Ich zähle vom Ufer aus.',
     erfolg: {
-      text: 'Heute drehte die Herde ab, und ein Junges blieb neben {name}. Es flog mit uns über das offene Wasser, ohne einmal zu landen. An Land hält es noch Abstand.',
+      text: 'Heute drehte die Herde ab, und ein Junges blieb neben {name|deinem Drachen}. Es flog mit uns über das offene Wasser, ohne einmal zu landen. An Land hält es noch Abstand.',
       bindung: 3, wildfang: { art: 'wyvern', alterWochen: 18 },
     },
     glanz: { text: 'Auf den nahen Inseln gibt es keinen wie ihn. Er muss von weit draußen stammen.' },
@@ -239,7 +239,7 @@ export const EXPEDITIONEN = {
     probe: { werte: ['geschwindigkeit', 'wendigkeit', 'ausdauer'], wesen: ['ehrgeizig', 'gelassen'], schwierigkeit: 54 },
     unterwegs: 'Durch das Fernrohr sah ich sie zuerst nur als Streifen im Morgenlicht. {name} hält sich in ihrem Wind, ohne sie zu drängen. Hier oben reden wir beide leise.',
     erfolg: {
-      text: 'Ein junger Himmelsdrache hat sich in den Windschatten von {name} gelegt und ist dort geblieben, bis hinunter ins Tal. Der Boden ist ihm noch nicht geheuer.',
+      text: 'Ein junger Himmelsdrache hat sich in den Windschatten von {name|deinem Drachen} gelegt und ist dort geblieben, bis hinunter ins Tal. Der Boden ist ihm noch nicht geheuer.',
       bindung: 3, wildfang: { art: 'himmelsdrache', alterWochen: 18 },
     },
     glanz: { text: 'Die anderen wichen ihm aus, so ungewöhnlich sieht er aus.' },

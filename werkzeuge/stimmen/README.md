@@ -5,10 +5,27 @@ Entscheidungen: [ADR 0059](../../design/entscheidungen/0059-sprachausgabe-stimme
 | Datei | Aufgabe |
 |---|---|
 | `stimmen.json`, `vorlagen/` | die gewählten Stimmen: Vorlage, ihr genauer Wortlaut, Beschreibung, Seed, Herkunft |
-| `stimmen.sh <auftrag.json> <ziel>` | richtet den Rechenserver ein, entwirft, spricht, prüft, holt zurück, räumt auf |
+| `auftrag.ts <auftrag.json> [--alle]` | schreibt den Auftrag für alle Texte des Spiels, die noch keine Aufnahme haben |
+| `rollen.json` | wer die wörtliche Rede in einem Text spricht; `auftrag.ts` verlangt einen Eintrag je Text mit Anführungszeichen |
+| `stimmen.sh [--karte] <auftrag.json> <ziel>` | richtet den Rechenserver ein, entwirft, spricht, prüft, holt zurück, räumt auf |
+| `ausliefern.py <auftrag.json> <aufnahmen>` | gleicht die Lautstärke an, setzt die wörtliche Rede ein, schreibt Ogg Opus und Herkunft nach `packages/app/src/stimmen/` |
 | `rechnen.py`, `pruefen.py`, `schluss.py` | laufen dort: Qwen3-TTS, Whisper, sauberes Ende der Aufnahmen |
 | `szene.py <szene.json> <ausgabe.wav>` | schneidet Erzähler und Figuren zu einer Hörspielszene |
 | `hoerseite.py <seite.json> <ausgabe.html>` | Hörseite zum Auswählen, auf Wunsch blind |
+
+## Ein Text hat sich geändert
+
+Der Test `packages/app/test/stimmen.test.ts` nennt die Texte ohne Aufnahme und die Aufnahmen ohne Text.
+
+```bash
+node werkzeuge/stimmen/auftrag.ts input/stimmen-neu.auftrag.json
+werkzeuge/stimmen/stimmen.sh input/stimmen-neu.auftrag.json input/stimmen-neu
+python3 werkzeuge/stimmen/ausliefern.py input/stimmen-neu.auftrag.json input/stimmen-neu
+node werkzeuge/stimmen/auftrag.ts input/stimmen-alle.auftrag.json --alle
+python3 werkzeuge/stimmen/ausliefern.py input/stimmen-alle.auftrag.json input/stimmen-neu --aufraeumen
+```
+
+Vor dem Ausliefern `pruefung.json` ansehen: Aufnahmen mit vielen Wortfehlern oder abgeschnittenem Ende mit anderem `seed` im Auftrag wiederholen. Die letzten beiden Zeilen löschen, was kein Text mehr braucht. Einen einzelnen Text neu sprechen: seine Datei löschen, dann von vorn.
 
 ## Auftrag
 
@@ -28,9 +45,12 @@ Entscheidungen: [ADR 0059](../../design/entscheidungen/0059-sprachausgabe-stimme
 
 Dauer: rund eine Minute Vorlauf und Prüfung (fehlen die Modelle, einmalig fünf Minuten mehr), dazu 6 bis 10 Sekunden je Sekunde Ton und Prozess; drei Prozesse laufen gleichzeitig. `--behalten` lässt die Umgebung für den nächsten Lauf liegen. Danach einmal ohne `--behalten` laufen lassen, denn `/tmp` liegt im Arbeitsspeicher.
 
+**Viele Aufnahmen: `--karte`.** Auf der Grafikkarte spricht Qwen bis zu acht Texte einer Stimme auf einmal und braucht je Sekunde Ton etwa eine halbe Sekunde statt 6 bis 10. Dafür bittet das Skript den Bildserver, seine Modelle freizugeben (vom Auftraggeber freigegeben, 2026-12-27); ein laufendes Bild wird fertig, das nächste lädt sein Modell neu. Einmalig kommen rund fünf Minuten für die CUDA-Fassung von torch dazu.
+
 ## Fallen
 
-- **Nur CPU, neben ComfyUI.** Auf der Grafikkarte wäre es gegenüber den drei Prozessen zusammen etwa doppelt so schnell, dafür müsste das Bildmodell vorher entladen werden (Messung in `design/vorschlaege/sprachausgabe.md`). `CUDA_VISIBLE_DEVICES` bleibt leer, sonst fehlt der Bilderzeugung der Speicher.
+- **Ohne `--karte` nur CPU.** `CUDA_VISIBLE_DEVICES` bleibt leer, sonst fehlt der Bilderzeugung der Speicher.
+- **Mit `--karte` ist der Speicher knapp,** solange nebenher Bilder entstehen. Auf der vollen Karte scheitert schon die Anmeldung bei CUDA; `rechnen.py` fragt deshalb `nvidia-smi`, bis Platz ist, belegt ihn dann am Stück und lädt alle Rechenkerne sofort (`CUDA_MODULE_LOADING=EAGER`). Bricht es trotzdem ab, spricht der nächste Versuch nur, was fehlt.
 - **Kontingent:** `/tmp` fasst je Nutzer rund 25 GB, für alle Prozesse zusammen. Deshalb liegen die Gewichte (rund 11 GB) in `~/drachen-sprachmodelle` auf der Platte (Auftraggeber, 2026-12-27) und nicht dort. Ist `/tmp` voll, kann auch ComfyUI dort nicht mehr schreiben.
 - **Speicher:** Der Lauf hat eine Grenze von 18 GB. Andere Modelle brauchen beim Laden oft doppelt so viel wie ihre Datei (VoxCPM2: 8 GB statt 5).
 - **Whisper und torch** nicht im selben Prozess, und `librosa.yin` meiden: Beides stürzt ab.

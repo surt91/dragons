@@ -11,10 +11,12 @@
   import Info from '../lib/komponenten/Info.svelte';
   import Piktogramm from '../lib/komponenten/Piktogramm.svelte';
   import { spiel } from '../lib/spiel.svelte.ts';
+  import { stadtspruch } from '../lib/spruchwahl.ts';
   import { oberflaeche } from '../lib/oberflaeche.svelte.ts';
   import type { FensterAuftrag } from '../lib/fenster.ts';
 
   let { schliessen }: { schliessen: () => void } = $props();
+  const spruch = stadtspruch('siegelmann');
   const s = $derived(spiel.stand);
   const katalog = $derived(deckkatalog(s));
   const frei = $derived(katalog.filter((d) => !d.genutzt).length);
@@ -32,9 +34,9 @@
   ]);
 </script>
 
-<Fenster breite="breit" titel="Verbandshaus" onschliessen={schliessen}>
+<Fenster breite="breit" titel="Verbandshaus" aufnahmen={spruch.aufnahmen} onschliessen={schliessen}>
   {#snippet portraet()}<Portraet bild="portraets/verband" name="Frau Siegelmann" rolle="Schreiberin des Verbands" farbe="#3a5a3a" />{/snippet}
-  <p class="rede">„Willkommen im Verbandshaus<Info von="verbandshaus" />, womit kann ich dir heute helfen?“</p>
+  <p class="rede">„{spruch.text}“<Info von="verbandshaus" /></p>
   <ul class="liste-schlicht wege">
     {#each WEGE as w (w.titel)}
       <li>

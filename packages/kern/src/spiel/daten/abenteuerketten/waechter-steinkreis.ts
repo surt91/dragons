@@ -69,7 +69,7 @@ export const waechterSteinkreis = {
             bindung: 3, erfahrung: { disziplin: 'kampf', wert: 1.5 }, schliesstAb: true,
           },
           misslungen: {
-            text: 'Der wilde Wyvern drängt {name} mit scharfen Finten zurück. Ihr weicht aus dem Kreis zurück und kehrt ein andermal wieder.',
+            text: 'Der wilde Wyvern drängt {name|deinen Drachen} mit scharfen Finten zurück. Ihr weicht aus dem Kreis zurück und kehrt ein andermal wieder.',
             bindung: 0.5, erschoepfung: 0.05,
           },
         },

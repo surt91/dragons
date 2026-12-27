@@ -3,7 +3,7 @@ import { IM_WINTER } from './gemeinsam.ts';
 
 /** Brief des Postmeisters nach der Drachenpost (beide Wahlen der Schlussstation). */
 const BRIEF_DRACHENPOST = {
-  absender: 'Postmeister Fritz, Wegscheid', betreff: 'Die erste Drachenpost',
+  absender: 'Postmeister Fritz, Wegscheid', stimme: 'fritz', betreff: 'Die erste Drachenpost',
   text: 'Alle drei Briefe sind angekommen, und die Antwort aus Salzhafen auch. Sie hat Ja gesagt – zum Tanz jedenfalls. Dreißig Jahre lang habe ich gesagt, ein Drache trägt die Post besser als jedes Maultier. Die Tasche gehört deinem Drachen.\n\nEilige Grüße aus Wegscheid\nPostmeister Fritz',
 } as const;
 
@@ -29,7 +29,7 @@ export const drachenpost = {
         {
           text: '{name} vorangehen lassen',
           ergebnis: {
-            text: '{name} schiebt das Tor mit der Schnauze auf. Der Hund verstummt und bellt unter der Bank weiter. Der Förster krault {name} den Hals.',
+            text: '{name} schiebt das Tor mit der Schnauze auf. Der Hund verstummt und bellt unter der Bank weiter. Der Förster krault {name|deinem Drachen} den Hals.',
             bindung: 2, stimmung: 1, schliesstAb: true,
           },
         },
@@ -116,11 +116,11 @@ export const drachenpost = {
           text: 'Dem Kutter nachfliegen',
           probe: { art: 'disziplin', kulisse: 'hafenausfahrt', schwierigkeit: 40 },
           ergebnis: {
-            text: '{name} schießt über die Brandung und landet punktgenau auf dem Vorschiff! Wiebke lacht, liest den Brief und steckt {name} eine Antwort für Fritz zu.',
+            text: '{name} schießt über die Brandung und landet punktgenau auf dem Vorschiff! Wiebke lacht, liest den Brief und steckt {name|deinem Drachen} eine Antwort für Fritz zu.',
             bindung: 2.5, stimmung: 2, erfahrung: { disziplin: 'rennen', wert: 1 }, schliesstAb: true,
           },
           misslungen: {
-            text: 'Eine steife Böe drückt {name} zurück ans Ufer. Der Kutter läuft aus – doch beim nächsten Mal passt ihr ihn ab.',
+            text: 'Eine steife Böe drückt {name|deinen Drachen} zurück ans Ufer. Der Kutter läuft aus – doch beim nächsten Mal passt ihr ihn ab.',
             bindung: 0.5, erschoepfung: 0.04,
           },
         },
@@ -146,7 +146,7 @@ export const drachenpost = {
         {
           text: 'Fritz alles erzählen',
           ergebnis: {
-            text: 'Fritz liest Wiebkes Antwort zweimal und wird rot bis unter die Mütze. Dankbar hängt er {name} die alte lederne Posttasche um.',
+            text: 'Fritz liest Wiebkes Antwort zweimal und wird rot bis unter die Mütze. Dankbar hängt er {name|deinem Drachen} die alte lederne Posttasche um.',
             bindung: 2, stimmung: 2, besonderesFundstueck: 'posttasche', brief: BRIEF_DRACHENPOST,
             schliesstAb: true,
           },
@@ -156,7 +156,7 @@ export const drachenpost = {
           oeffnetDurch: { art: 'wert', attribut: 'geschwindigkeit', ab: 55 },
           brauchtFlug: true,
           ergebnis: {
-            text: '{name} landet mit Wiebkes Antwort vor der Poststube, ehe Fritz die Tür aufhat. „Ein Eilbote!“, ruft er begeistert und hängt {name} die alte Posttasche um.',
+            text: '{name} landet mit Wiebkes Antwort vor der Poststube, ehe Fritz die Tür aufhat. „Ein Eilbote!“, ruft er begeistert und hängt {name|deinem Drachen} die alte Posttasche um.',
             bindung: 2.5, stimmung: 2, besonderesFundstueck: 'posttasche', beiname: 'eilbote', brief: BRIEF_DRACHENPOST,
             schliesstAb: true,
           },
@@ -164,7 +164,7 @@ export const drachenpost = {
         {
           text: 'Fritz in Ruhe lesen lassen',
           ergebnis: {
-            text: 'Fritz geht mit Wiebkes Antwort ans Fenster und kommt lange nicht zurück. Dann räuspert er sich und hängt {name} feierlich die alte lederne Posttasche um.',
+            text: 'Fritz geht mit Wiebkes Antwort ans Fenster und kommt lange nicht zurück. Dann räuspert er sich und hängt {name|deinem Drachen} feierlich die alte lederne Posttasche um.',
             bindung: 2.5, stimmung: 1, besonderesFundstueck: 'posttasche', brief: BRIEF_DRACHENPOST, schliesstAb: true,
           },
         },

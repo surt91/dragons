@@ -29,6 +29,7 @@
   import type { WartenderEntwurf } from '../lib/atelier-speicher.ts';
   import { PORTRAET_VERHAELTNIS, entfernePortraet, ladePortraets, pruefeBildserver } from '../lib/bildserver.ts';
   import { spiel } from '../lib/spiel.svelte.ts';
+  import { stadtspruch } from '../lib/spruchwahl.ts';
   import { formatGold } from '../lib/texte.ts';
   import {
     DEKO_RAUM_META, STIL_VORSCHLAEGE, ausbauHinweisFuerRaum, dekoZieleFuerRaum, stilNachHauptdrache,
@@ -46,6 +47,7 @@
   type AtelierReiter = 'umdekorieren' | 'portraets' | 'wappen' | 'server';
 
   let { ziel, schliessen }: Props = $props();
+  const spruch = stadtspruch('malerin');
   const s = $derived(spiel.stand);
   const aktuellesWappen = $derived<Wappen>(s.gestuet.wappen);
 
@@ -203,7 +205,7 @@
   }
 </script>
 
-<Fenster breite="breit" titel="Atelier der Malerin" untertitel={konfig ? 'Geöffnet' : 'Verschlossen – auf Reisen'} onschliessen={schliessen}>
+<Fenster breite="breit" titel="Atelier der Malerin" untertitel={konfig ? 'Geöffnet' : 'Verschlossen – auf Reisen'} aufnahmen={konfig ? spruch.aufnahmen : undefined} onschliessen={schliessen}>
   {#snippet portraet()}<Portraet name="Malerin" rolle={konfig ? 'Atelier in der Stadt' : 'Auf Reisen'} bild="portraets/malerin" />{/snippet}
 
   {#if !konfig}
@@ -216,7 +218,7 @@
     {#if auftrag}<p data-atelier-auftrag={auftrag.raum}>Dein Auftrag für {DEKO_RAUM_AKKUSATIV[auftrag.raum]} wartet, bis sie zurück ist.</p>{/if}
   {:else}
     <p class="klein" data-atelier-zustand="offen">
-      „Sag mir, was ich dir malen darf: Räume, Porträts oder ein neues Wappen.“ <Info von="atelier" />
+      „{spruch.text}“ <Info von="atelier" />
     </p>
   {/if}
 

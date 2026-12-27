@@ -4,16 +4,18 @@
   Preis und Sperrgrund aus dem Kern, `gegenstandsAngebot`), was das Gestüt schon hat, ist als im Besitz markiert.
 -->
 <script lang="ts">
-  import { gegenstandsAngebot, kaufeGegenstand, kraemerAnkauf, kraemerGesuch, pruefeFundverkauf, verkaufeFunde } from '@drachen/kern';
+  import { aufnahmen, gegenstandsAngebot, kaufeGegenstand, kraemerAnkauf, kraemerGesuch, pruefeFundverkauf, sprichGesuch, verkaufeFunde } from '@drachen/kern';
   import Fenster from './Fenster.svelte';
   import Portraet from './Portraet.svelte';
   import Aktionsknopf from '../lib/komponenten/Aktionsknopf.svelte';
   import Piktogramm from '../lib/komponenten/Piktogramm.svelte';
   import Info from '../lib/komponenten/Info.svelte';
   import { spiel } from '../lib/spiel.svelte.ts';
+  import { stadtspruch } from '../lib/spruchwahl.ts';
   import { formatGold } from '../lib/texte.ts';
 
   let { schliessen }: { schliessen: () => void } = $props();
+  const spruch = stadtspruch('kaspar');
   const s = $derived(spiel.stand);
   const ausruestung = $derived(gegenstandsAngebot(s));
   const imBesitz = $derived(ausruestung.filter((g) => g.besessen).length);
@@ -21,7 +23,7 @@
   const ankauf = $derived(kraemerAnkauf(s));
 </script>
 
-<Fenster breite="breit" titel="Krämer Kaspar" untertitel="{imBesitz} von {ausruestung.length} Stücken im Besitz" onschliessen={schliessen}>
+<Fenster breite="breit" titel="Krämer Kaspar" untertitel="{imBesitz} von {ausruestung.length} Stücken im Besitz" aufnahmen={[...aufnahmen(sprichGesuch(gesuch.wunsch)), ...spruch.aufnahmen]} onschliessen={schliessen}>
   {#snippet portraet()}<Portraet bild="portraets/kraemer" name="Kaspar" rolle="Krämer" farbe="#6b5632" />{/snippet}
   <section data-kraemer-gesuch>
     <h3>Kaspar sucht: {gesuch.name}<Info von="kraemerAnkauf" /></h3>
@@ -39,7 +41,7 @@
     </div>
   </section>
   <h3>Ausrüstung<Info von="ausruestung" /></h3>
-  <p class="rede">„Laterne, Seil, Spaten – alles für unterwegs, fest und wetterfest.“</p>
+  <p class="rede">„{spruch.text}“</p>
   <p class="klein leise">Für Ausflüge und Expeditionen, gehört dem Gestüt.</p>
   <ul class="liste-schlicht" data-ausruestung-angebot>
     {#each ausruestung as g (g.id)}

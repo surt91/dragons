@@ -705,6 +705,14 @@ Sperrgründe: `TROPHAEENZIMMER_GRUENDE`; Aktionen werfen `Spielfehler` `trophaee
 
 `markiereGelesen(stand, briefId)`, `markiereAlleGelesen(stand)`, `ungelesenePost(stand)` (Höhe des Poststapels, Zahl am Postsymbol).
 
+## Sprachausgabe (ADR 0059, `sprechen.ts`, `sprechtexte.ts`)
+
+Der Kern spielt nichts ab. Er sagt, welche festen Aufnahmen zu einem Text gehören: `Brief.aufnahmen`, `AusflugSzene.aufnahmen`, `AusflugErgebnis.aufnahmen`, `RivalenVorstellung.aufnahmen` und der Moment eines Besuchs, jeweils in der Reihenfolge des Vorlesens. Fehlt das Feld, gibt es keine Aufnahme (Brief über den Zeitraum).
+
+- **Sprechfassung** (`sprechfassung`): der Text ohne Namen. `{name}` wird „dein Drache“ (`SPRECHWORTE`); wo ein anderer Fall nötig ist, steht er im Platzhalter: `{name|deinem Drachen}`. Was hinter `|` steht, sagt nur die Aufnahme, der Brief zeigt den Namen. Ein Platzhalter ohne Sprechwort ist ein Fehler. Im Code zusammengesetzte Briefe haben eine eigene, allgemeine Fassung in `BRIEF_SPRECHFASSUNG`. Die Anrede wird nicht gesprochen.
+- **Kennung** (`aufnahmeId`): Prüfsumme aus Stimme und Sprechfassung, zugleich der Dateiname. Wer einen Text ändert, bekommt eine neue Kennung ohne Datei; der Test der App meldet sie, bis neu aufgenommen ist.
+- **`alleSprechtexte()`** ist die Aufnahmeliste. Sie und die Stellen, die Aufnahmen nennen, benutzen dieselben Bausteine (`sprich…`). Invariante (Test): Jede genannte Kennung steht auf der Liste.
+
 ## Lieferaufträge und Deckanfragen (ADR 0035, `auftraege.ts`)
 
 Regeln und Texte in `daten/auftraege.ts` (`AUFTRAG_REGELN`, `DECKANFRAGE_REGELN`, `AUFTRAGGEBER`, `DECK_ANFRAGER`, `AUFTRAG_ANDENKEN`, `AUFTRAG_TEXTE`). Stand im optionalen `Spielstand.auftraege` (fehlt es, gilt `KEINE_AUFTRAEGE`); neue Briefe und Anfragen würfelt `auftraegeImWochenwechsel` aus eigenen benannten Zufallsströmen.

@@ -854,6 +854,8 @@ export interface Brief {
   readonly deckanfrageId?: string;
   /** Brief der Malerin (`art` = `atelier`, ADR 0010): worum es geht. */
   readonly atelier?: AtelierBriefziel;
+  /** Aufnahmen zum Vorlesen (ADR 0059, `aufnahmeId`), in dieser Reihenfolge. Fehlt bei Briefen, die niemand vorliest. */
+  readonly aufnahmen?: readonly string[];
 }
 
 // ---------------------------------------------------------------- Lieferaufträge & Deckanfragen (ADR 0035)

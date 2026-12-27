@@ -10,6 +10,8 @@
   `onschliessen` meldet das Fenster beim Aufbau an (`oberflaeche.meldeSchliessweg`): Schließkreuz, Esc und Klick daneben
   gehen alle über `oberflaeche.schliesseOberstes` und tun deshalb dasselbe. Hat das Fenster einen ungespeicherten Entwurf
   (`oberflaeche.meldeEntwurf`), steht dann statt des Fußes die Frage „Entwurf verwerfen?“, der Rest ruht. Haken: `data-entwurf-frage`.
+  Hat der Inhalt Sprachaufnahmen (`aufnahmen`), liest das Fenster sie vor; der Knopf im Kopf schaltet das Vorlesen
+  dauerhaft um (`einstellungen.stimmen`), nicht nur hier. Haken: `data-stimmknopf` (an, aus).
 -->
 <script lang="ts">
   import { onMount, tick, type Snippet } from 'svelte';
@@ -17,8 +19,11 @@
   import { kapKlasse } from '../lib/komponenten/kapitaelchen.ts';
   import { BILDLAUF_LEER, type Bildlauf, bildlaufBeobachten } from '../lib/komponenten/bildlauf.ts';
   import Schnittrand from '../lib/komponenten/Schnittrand.svelte';
+  import Piktogramm from '../lib/komponenten/Piktogramm.svelte';
+  import { einstellungen } from '../lib/einstellungen.svelte.ts';
   import { fensterSchluessel } from '../lib/fenster.ts';
   import { oberflaeche } from '../lib/oberflaeche.svelte.ts';
+  import { vorleser } from '../lib/vorleser.ts';
 
   type Fensterart = 'blatt' | 'pergament' | 'buch';
 
@@ -36,13 +41,15 @@
     briefkopf?: Snippet;
     /** Knöpfe neben dem Titel (Steckbrief: zum vorigen und nächsten Drachen). */
     titelknoepfe?: Snippet;
+    /** Sprachaufnahmen des Inhalts: Das Fenster liest sie beim Öffnen vor und zeigt den Knopf zum Stummschalten. */
+    aufnahmen?: readonly string[];
     fuss?: Snippet;
     children: Snippet;
     /** Was beim Schließen geschieht, gleich auf welchem Weg (×, Esc, Klick daneben). */
     onschliessen: () => void;
   }
 
-  let { art = 'blatt', klasse = '', titel, untertitel, breite = 'mittel', fuellend = false, portraet, briefkopf, titelknoepfe, fuss, children, onschliessen }: Props = $props();
+  let { art = 'blatt', klasse = '', titel, untertitel, breite = 'mittel', fuellend = false, portraet, briefkopf, titelknoepfe, aufnahmen = [], fuss, children, onschliessen }: Props = $props();
   const id = `fenster-${Math.random().toString(36).slice(2, 9)}`;
 
   onMount(() => oberflaeche.meldeSchliessweg(() => onschliessen()));
@@ -68,6 +75,15 @@
     };
   });
 
+  // Vorlesen beim Öffnen und sobald etwas Neues dasteht (vorleser.ts, ADR 0059)
+  const oeffnung: object = oberflaeche.oben ?? {};
+  const zuLesen = $derived(aufnahmen.join(' '));
+  $effect(() => {
+    if (zuLesen === '') return;
+    if (einstellungen.stimmen) return vorleser.lies(zuLesen.split(' '), oeffnung);
+    vorleser.vergiss(oeffnung);
+  });
+
   // Bildlauf des Körpers: ob oben und unten noch Inhalt folgt (bildlauf.ts, Schnittrand.svelte)
   let koerper = $state<HTMLElement | null>(null);
   let bildlauf = $state<Bildlauf>(BILDLAUF_LEER);
@@ -82,7 +98,15 @@
   <header class="fenster-kopf" inert={gefragt}>
     {#if briefkopf}<div class="briefkopf">{@render briefkopf()}</div>{/if}
     <h2 id="{id}-titel" class={[kapKlasse(titel), fuellend && 'unsichtbar']} tabindex="-1" data-fenstertitel>{titel}</h2>
-    {#if titelknoepfe}<div class="titelknoepfe">{@render titelknoepfe()}</div>{/if}
+    {#if titelknoepfe || zuLesen}
+      <div class="titelknoepfe">
+        {@render titelknoepfe?.()}
+        {#if zuLesen}
+          {@const hinweis = einstellungen.stimmen ? 'Vorlesen ausschalten' : 'Vorlesen einschalten'}
+          <button type="button" class="stimmknopf" aria-label={hinweis} title={hinweis} data-stimmknopf={einstellungen.stimmen ? 'an' : 'aus'} onclick={() => (einstellungen.stimmen = !einstellungen.stimmen)}><Piktogramm name={einstellungen.stimmen ? 'stimme' : 'stumm'} /></button>
+        {/if}
+      </div>
+    {/if}
     {#if untertitel}<p class="untertitel" class:unsichtbar={fuellend}>{untertitel}</p>{/if}
     <button type="button" class="schliessen" aria-label="Schließen (Esc)" title="Schließen (Esc)" onclick={() => oberflaeche.schliesseOberstes()}><span aria-hidden="true">×</span></button>
   </header>

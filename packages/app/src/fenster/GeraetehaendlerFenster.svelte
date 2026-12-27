@@ -10,16 +10,18 @@
   import Piktogramm from '../lib/komponenten/Piktogramm.svelte';
   import Info from '../lib/komponenten/Info.svelte';
   import { spiel } from '../lib/spiel.svelte.ts';
+  import { stadtspruch } from '../lib/spruchwahl.ts';
   import { anzahl, formatGold } from '../lib/texte.ts';
 
   let { schliessen }: { schliessen: () => void } = $props();
+  const spruch = stadtspruch('zahnrad');
   const s = $derived(spiel.stand);
   const laborText = $derived(gebaeudeStufe(s, 'labor') > 0 ? `Labor: ${belegteStellplaetze(s)} von ${kapazitaet(s, 'labor')} Stellplätzen belegt` : 'Noch kein Labor gebaut');
 </script>
 
-<Fenster breite="breit" titel="Feinmechaniker Zahnrad & Sohn" untertitel={laborText} onschliessen={schliessen}>
+<Fenster breite="breit" titel="Feinmechaniker Zahnrad & Sohn" untertitel={laborText} aufnahmen={spruch.aufnahmen} onschliessen={schliessen}>
   {#snippet portraet()}<Portraet bild="portraets/feinmechaniker" name="Meister Zahnrad" rolle="Feinmechaniker" farbe="#3a4e6e" />{/snippet}
-  <p class="rede">„Jedes meiner Geräte zeigt dir, was tief in deinen Drachen steckt.“</p>
+  <p class="rede">„{spruch.text}“</p>
   <ul class="liste-schlicht">
     {#each Object.values(GERAETE) as g (g.id)}
       {@const da = s.geraete.includes(g.id)}

@@ -321,7 +321,7 @@ export const SCHATZSUCHEN = {
               text: '{name} jagt zwischen den Felswänden hindurch und landet am Horst. Zwischen alten Ästen liegt eine Tafel aus Bernstein voller Sterne.',
               gegenstand: 'sternkarte', bindung: 2, erfahrung: { disziplin: 'rennen', wert: 1 }, erschoepfung: 0.04, schliesstAb: true,
             },
-            misslungen: { text: 'Eine Böe drückt {name} gegen die Wand. {Er} dreht ab, und ihr landet erschöpft auf dem Kamm. Ein andermal.', bindung: 0.5, erschoepfung: 0.04 },
+            misslungen: { text: 'Eine Böe drückt {name|deinen Drachen} gegen die Wand. {Er} dreht ab, und ihr landet erschöpft auf dem Kamm. Ein andermal.', bindung: 0.5, erschoepfung: 0.04 },
           },
           {
             text: 'Über dem Kamm kreisen',

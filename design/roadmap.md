@@ -10,6 +10,8 @@ Erledigt: siehe [Roadmap-Archiv, Phase 6](roadmap-archiv.md#phase-6--feinschliff
 
 - [ ] **Offene Bilder vor 1.0 abarbeiten** *(Auftraggeber 2026-12-26)*: alles in der [Bilderliste](grafik/bilder-offen.md) neu machen und einbauen, mit Nano Banana 3 (freigestellt mit Transparenz) oder dem Bildserver. Dazu gehören die Funde der Bildprüfung aller Räume vom 2026-12-26 (Aufsätze ohne Anschluss, uneinheitliche Raumteile, weiße Ränder). Erledigt ist der Punkt, wenn die Liste leer ist und jedes Bild im Spiel angesehen wurde.
 - [ ] **Vorgezogene Features abnehmen** *(Auftraggeber 2026-12-27: die Wartezeit auf die Bilder nutzen)*: Hoffest, Gestütschronik, Wildfang-Reisen, Zuchttausch, Besuch, Verkauf beim Krämer und Szenarien sind eingebaut ([ADR 0049](entscheidungen/0049-eigener-festtag.md), [0051](entscheidungen/0051-wiederholbare-wildfang-reisen.md) bis [0056](entscheidungen/0056-szenario-modus.md)); offen sind Zahlen, Texte und ein Spieltest des Spätspiels ([Abnahme](abnahme-1-0-devserver.md))
+- [ ] **Sprachausgabe fertigstellen** *(Auftraggeber 2026-12-27: vor 1.0)*: Vorlesen und Sprüche sind eingebaut ([ADR 0059](entscheidungen/0059-sprachausgabe-stimmen.md)); es fehlen die Aufnahmen aller Texte (Lauf vom 2026-12-27) und die Abnahme ([Block G, G9](abnahme-1-0-devserver.md))
+
 - [ ] **Umstellung auf Releases mit 1.0:** Schritte in [ADR 0057](entscheidungen/0057-zweige-und-releases-ab-1-0.md#umstellung-mit-10) *(Ablauf vom Auftraggeber 2026-12-26)*; die GitHub Action ist vorbereitet und veröffentlicht unter 1.0.0 nichts
 - Veröffentlichung: Das Spiel heißt „Drachengestüt“ und bleibt vorerst privat, bis Spieltest und Abnahme durch sind (Auftraggeber 2026-12-24); der Spieltest ist am 2026-12-26 abgenommen
   - Stand 2026-11-15: Vorladen in zwei Stufen mit Ladebildschirm für die statische Auslieferung ([ADR 0020](entscheidungen/0020-vorladen-in-zwei-stufen.md)); Nachtrag: Teile nach Bedarf und als verlustfreies WebP, Stufe 1 lädt nur die Teile des Stands (Start auf langsamer Leitung etwa halb so lang)
@@ -35,11 +37,5 @@ Erledigt: siehe [Roadmap-Archiv, Phase 6](roadmap-archiv.md#phase-6--feinschliff
   2. Kern fertig: Finten, Ruhiges Auge, Mut, Abstimmung der Arten und des reinen Konterns
   3. Oberfläche: Töne, Berührung, Zweispieler, Kampftempo in den Einstellungen
   4. Einbau in Turnier, beide Proben und Übungskampf; der rundenweise K.-o.-Zweig entfällt
-- **Sprachausgabe mit eigener Stimme je Figur** (Auftraggeber 2026-12-26: nach 1.0; [Konzept](vorschlaege/sprachausgabe.md)): Figuren sprechen beim Anklicken, Abenteuer und Briefe werden vorgelesen. Texte ohne Namen kommen immer aus mitgelieferten Aufnahmen; Texte mit Namen spricht der eigene ComfyUI-Server, ohne ihn die Aufnahme mit „dein Drache“
-  1. ~~Modell-Evaluation~~ (erledigt 2026-12-27: Qwen3-TTS, Stimmen für alle 36 Sprecher gewählt, [ADR 0059](entscheidungen/0059-sprachausgabe-stimmen.md))
-  2. Sprüche beim Anklicken
-  3. Erzähler für die Abenteuer, wörtliche Rede mit der Stimme der Figur
-  4. Briefe als Aufnahmen
-  5. Texte mit Namen über den Server
 - Schnee- und Regenpartikel, Postbote als Figur (*Auftraggeber 2026-12-10: nach 1.0*)
 - New Game+ und weitere Ideen aus dem [Ideen-Pool](ideen-pool.md)

@@ -1,6 +1,6 @@
 <!--
   Wandkarte im Kontor, groß (design/systeme/abenteuer.md, „Karte im Kontor“): die Gegend mit Gestüt und Stadt und
-  alle Ziele, die auch das Ausflugsfenster anbietet: vor dem ersten Besuch blass mit Kreis und „noch nicht besucht“, eines, von dem
+  alle Ziele, die auch das Ausflugsfenster anbietet: vor dem ersten Besuch blass mit Kreis (die Legende erklärt ihn), eines, von dem
   man nur gehört hat, gestrichelt, eines mit gehobenem Schatz mit Kreuz. Was dort wartet, verrät die Karte nicht (`karte(stand)`).
   Ein Klick auf einen Ort öffnet unterhalb der Karte eine schlanke Aktionszeile (offene Spuren, Drache, Aufbrechen,
   Expedition planen, Im Buch lesen; am noch nicht besuchten Ziel „Ausflug planen“ zum Plan der Jahreszeit); die Stadt bleibt über die Karte erreichbar. Das Kartenbild ist gemalt, ohne Schrift (`lib/karte.ts`).
@@ -113,7 +113,7 @@
         onclick={() => waehleOrt(z.id)}
       >
         {#each z.ort.gehoben as g (g)}<span class="kreuz" aria-hidden="true" data-gehoben={g}>✕</span>{/each}
-        <span class="ziel-name">{#if z.ansicht === 'unbesucht'}<span class="kreis" aria-hidden="true">○</span>{' '}{/if}{z.name}{#if z.ansicht === 'unbesucht'}<span class="ziel-stand">{KARTEN_ANSICHT_TEXT.unbesucht}</span>{/if}</span>
+        <span class="ziel-name">{#if z.ansicht === 'unbesucht'}<span class="kreis" aria-hidden="true">○</span>{' '}{/if}{z.name}</span>
         {#if z.ort.offen}<span class="offen" aria-hidden="true">?</span>{/if}
         {#each z.ort.expeditionen.filter((x) => x.offen) as x (x.id)}<span class="fahne" aria-hidden="true" data-karte-expedition={x.id}>⚑</span>{/each}
       </button>
@@ -179,7 +179,6 @@
 
 <style>
   .wandkarte {
-    container-type: inline-size;
     position: relative;
     margin: 0 auto;
     width: min(100%, calc((100svh - 22rem) * 4 / 3));
@@ -261,16 +260,6 @@
     border-color: var(--tinte-hauch);
     font-weight: 400;
     color: var(--tinte-leise);
-  }
-  .ziel-stand {
-    display: block;
-    font: 400 var(--groesse-klein) var(--schrift-text);
-  }
-  /* kleine Karte (große Schrift im niedrigen Fenster): Die Etiketten überdeckten sich; der Kreis und die Legende sagen es */
-  @container (max-width: 26rem) {
-    .ziel-stand {
-      display: none;
-    }
   }
   .ziel[data-ansicht='gehoert'] {
     border-style: dashed;

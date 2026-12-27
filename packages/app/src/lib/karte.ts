@@ -53,7 +53,7 @@ export function kartenAnsicht(o: KartenOrt): KartenAnsicht {
   }
 }
 
-/** Zustand in Worten (für Bildschirmleser; „noch nicht besucht“ steht auch auf dem Etikett). */
+/** Zustand in Worten (für Bildschirmleser; „noch nicht besucht“ steht auch in der Legende). */
 export const KARTEN_ANSICHT_TEXT = {
   verborgen: '',
   unbesucht: 'noch nicht besucht',

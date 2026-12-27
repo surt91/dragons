@@ -421,6 +421,9 @@ def lade(pfad: Path) -> np.ndarray:
 
 
 def bearbeite(name: str, liefern: bool, aus: Path | None) -> str:
+    herkunft = WURZEL / BILDER / f'{name}.herkunft.json'
+    if liefern and herkunft.exists() and 'ausgebessert' in json.loads(herkunft.read_text()) and name not in NEU_GEMALT:
+        raise SystemExit(f'{name}: später ausgebessert (ausbessern.py), ein Lauf würde das zurücksetzen. Auftrag löschen oder NEU_GEMALT setzen.')
     for s in (1, 2) if liefern else (1,):
         pfad = BILDER / f'{name}{"@2x" if s == 2 else ""}.webp'
         if not (WURZEL / pfad).exists():
@@ -434,7 +437,6 @@ def bearbeite(name: str, liefern: bool, aus: Path | None) -> str:
         elif aus:
             aus.mkdir(parents=True, exist_ok=True)
             fertig.save(aus / f'{pfad.stem}.png')
-    herkunft = WURZEL / BILDER / f'{name}.herkunft.json'
     if liefern and herkunft.exists():
         alt = json.loads(herkunft.read_text())
         herkunft.write_text(json.dumps({**alt, 'nachgebessert': 'werkzeuge/raeume/nachbessern.py'}, ensure_ascii=False, indent=2) + '\n')

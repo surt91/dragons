@@ -4,7 +4,7 @@ import { IM_WINTER } from './gemeinsam.ts';
 /** Brief des Postmeisters nach der Drachenpost (beide Wahlen der Schlussstation). */
 const BRIEF_DRACHENPOST = {
   absender: 'Postmeister Fritz, Wegscheid', stimme: 'fritz', betreff: 'Die erste Drachenpost',
-  text: 'Alle drei Briefe sind angekommen, und die Antwort aus Salzhafen auch. Sie hat Ja gesagt – zum Tanz jedenfalls. Dreißig Jahre lang habe ich gesagt, ein Drache trägt die Post besser als jedes Maultier. Die Tasche gehört deinem Drachen.\n\nEilige Grüße aus Wegscheid\nPostmeister Fritz',
+  text: 'Alle drei Briefe sind angekommen, und die Antwort aus Salzhafen auch. Sie hat Ja gesagt, zum Tanz jedenfalls. Jahrelang habe ich gesagt, ein Drache trägt die Post besser als jedes Maultier. Die Tasche gehört deinem Drachen.\n\nEilige Grüße aus Wegscheid\nPostmeister Fritz',
 } as const;
 
 export const drachenpost = {

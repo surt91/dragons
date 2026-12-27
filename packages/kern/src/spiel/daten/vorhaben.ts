@@ -136,7 +136,7 @@ export const VORHABEN: Readonly<Record<VorhabenId, VorhabenDef>> = {
     jeWoche: { bindung: 4, stimmung: 1 }, spur: true, vorliebe: { beschaeftigung: 'graben', faktor: 1.5 },
     abschluss: {
       betreff: 'Immer der Nase nach',
-      text: '{name} hat dich in diesem Herbst auf Wege geführt, die ich seit dreißig Jahren nicht kenne. Eure Spuren reichen bis hinter den Wald.',
+      text: '{name} hat dich in diesem Herbst auf Wege geführt, die ich noch nie gesehen habe. Eure Spuren reichen bis hinter den Wald.',
       folgen: ['Mehr Bindung mit {name}'],
     },
   },

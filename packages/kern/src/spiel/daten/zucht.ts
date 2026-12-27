@@ -52,7 +52,7 @@ export const HALTER: readonly HalterDef[] = [
     id: 'schmiedin-gerda', stimme: 'gerda', name: 'Schmiedin Gerda', ort: 'Eisenbach', vorliebe: 'rennen',
     profil: 'Braucht Drachen fürs Schmiedefeuer und fürs Herbstrennen.',
     schlupfSatz: 'Vor der warmen Esse fühlt {er} sich schon wie zu Hause.',
-    erfolgSatz: 'Kräftige Flügel und ein gutes Feuer – genau nach meinem Geschmack.',
+    erfolgSatz: 'Kräftige Flügel und ein gutes Feuer, genau nach meinem Geschmack.',
     gruss: 'Kräftige Grüße aus Eisenbach',
   },
   {
@@ -80,7 +80,7 @@ export const HALTER: readonly HalterDef[] = [
     id: 'gaertner-ole', stimme: 'ole', name: 'Hofgärtner Ole', ort: 'Schloss Rosenhag', vorliebe: 'schau',
     profil: 'Pflegt die Schlossdrachen so sorgfältig wie die Rosen.',
     schlupfSatz: 'Ein stattliches Tier, würdig der Rosenbeete von Schloss Rosenhag.',
-    erfolgSatz: 'Haltung und Glanz wurden allseits gelobt – deine Linie macht sich bezahlt.',
+    erfolgSatz: 'Haltung und Glanz wurden allseits gelobt. Deine Linie macht sich bezahlt.',
     gruss: 'Mit höflichem Gruß aus Schloss Rosenhag',
   },
   {
@@ -94,7 +94,7 @@ export const HALTER: readonly HalterDef[] = [
     id: 'postmeister-fritz', stimme: 'fritz', name: 'Postmeister Fritz', ort: 'Wegscheid', vorliebe: 'rennen',
     profil: 'Träumt von der Drachenpost und trainiert dafür jeden Tag.',
     schlupfSatz: 'Wenn {er} so wächst, trägt {er} mir bald die Eilpost über den Pass.',
-    erfolgSatz: 'So schnell kommt keine Kutsche über den Pass – ein Gewinn für die Post.',
+    erfolgSatz: 'So schnell kommt keine Kutsche über den Pass. Ein Gewinn für die Post!',
     gruss: 'Eilige Grüße aus Wegscheid',
   },
 ];

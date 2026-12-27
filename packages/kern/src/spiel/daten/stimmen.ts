@@ -35,7 +35,7 @@ export const BRIEF_SPRECHFASSUNG = {
     markt: ['Willkommen auf deinem Gestüt! Deine Drachen sind vom Gründungsmarkt gut angekommen und stehen im Stall.'],
     szenario: ['Willkommen auf deinem Gestüt! Deine Drachen stehen schon im Stall.'],
     mitEi: 'Im Bruthaus liegt ihr erstes Ei, bald schlüpft es.',
-    mitPaar: 'Das Bruthaus ist noch leer, doch die Gründer sind zuchtreif: Wenn du magst, verpaarst du gleich diese Woche ein Paar.',
+    mitPaar: 'Das Bruthaus ist noch leer, aber deine Gründer sind zuchtreif. Wenn du magst, kannst du gleich diese Woche zwei von ihnen verpaaren.',
     stroh: 'Ich habe frisches Stroh eingestreut. Sag mir, womit wir anfangen.',
     vorhaben: 'Du hast dir viel vorgenommen. Was genau, steht hier im Brief.',
   },

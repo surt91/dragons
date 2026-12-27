@@ -13,7 +13,7 @@ export const bienenwachs = {
       nichtIm: 'winter', // Bienen fliegen nicht, der Schwarm hängt im Grünen
       mindestPhase: 'halbstarker',
       titel: 'Imker Bodes Bienenstand',
-      text: 'Am sonnigen Waldrand vor Lindenau stehen Imker Bodes geflochtene Strohkörbe. Er prüft den steifen Reiterhandschuh. „Mein Bienenwachs-Sattelfett macht selbst hundertjähriges Leder wieder weich – doch mein stärkstes Volk ist geschwärmt und hängt hoch in einer Linde über dem Bach.“',
+      text: 'Am sonnigen Waldrand vor Lindenau stehen Imker Bodes geflochtene Strohkörbe. Er prüft den steifen Reiterhandschuh. „Mein Bienenwachs-Sattelfett macht selbst hundertjähriges Leder wieder weich. Aber mein stärkstes Volk ist geschwärmt. Es hängt hoch in einer Linde über dem Bach.“',
       passtZu: { wesen: ['gelassen', 'vorsichtig'] },
       wahl: [
         {

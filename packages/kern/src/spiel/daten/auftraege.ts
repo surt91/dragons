@@ -162,7 +162,7 @@ export const AUFTRAGGEBER: readonly AuftraggeberDef[] = [
     id: 'malermeister',
     name: 'Malermeister Tobias',
     ort: 'Kupfertal',
-    anlass: 'Für meine Werkstatt suche ich einen Drachen mit ganz besonderem Erscheinungsbild.',
+    anlass: 'Für meine Werkstatt suche ich einen Drachen mit ganz besonderem Aussehen.',
     gruss: 'Mit bunten Grüßen',
   },
   {

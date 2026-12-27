@@ -302,7 +302,7 @@ function willkommen(stand: Spielstand, weg: Gruenderwahl['weg'], ids: readonly s
   const wochen = brutdauer(stand.bruthaus.modus);
   const dauerText = wochen === 1 ? 'einer Woche' : `etwa ${wochen} Wochen`;
   const ei = mitEi ? `Im Bruthaus liegt ihr erstes Ei, in ${dauerText} schlüpft es.\n\n`
-    : mitPaar ? 'Das Bruthaus ist noch leer, doch die Gründer sind zuchtreif: Wenn du magst, verpaarst du gleich diese Woche ein Paar.\n\n' : '';
+    : mitPaar ? 'Das Bruthaus ist noch leer, aber deine Gründer sind zuchtreif. Wenn du magst, kannst du gleich diese Woche zwei von ihnen verpaaren.\n\n' : '';
   switch (weg) {
     case 'klassisch': {
       const [m, v] = namen;

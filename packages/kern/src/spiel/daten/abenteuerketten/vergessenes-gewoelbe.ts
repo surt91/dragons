@@ -48,7 +48,7 @@ export const vergessenesGewoelbe = {
       id: 'gewoelbe-schluessel',
       ziel: 'wald',
       titel: 'Der Vierkantschlüssel',
-      text: 'In Eisenbach am Waldrand klirrt der Hammer von Schmiedin Gerda. Sie hält deinen Grundriss gegen das Licht der Esse und nickt: „Einen alten Wachtschlüssel schmiede ich dir – wenn dein Drache mir die Glut ruhig hält.“',
+      text: 'In Eisenbach am Waldrand klirrt der Hammer von Schmiedin Gerda. Sie hält deinen Grundriss gegen das Licht der Esse und nickt: „Einen alten Wachtschlüssel schmiede ich dir, wenn dein Drache mir die Glut ruhig hält.“',
       passtZu: { wesen: ['mutig', 'ehrgeizig'] },
       wahl: [
         {

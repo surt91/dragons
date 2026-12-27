@@ -51,7 +51,7 @@ export const odilasEinsiedelei = {
         {
           text: 'Nach dem Fahlen fragen',
           ergebnis: {
-            text: '„Er ist kein Feind“, sagt Odila, „nur ein alter Wächter der Drachenwarte. Sieben erstarrte Stücke halten ihn im Frost – jedes an der Werkbank gelöste bringt ihn der Ruhe näher.“',
+            text: '„Er ist kein Feind“, sagt Odila, „nur ein alter Wächter der Drachenwarte. Sieben erstarrte Stücke halten ihn im Frost – jedes Stück, das du aus dem Frost löst, bringt ihn der Ruhe näher.“',
             bindung: 2, stimmung: 1, fundstueck: 'chronikAbschrift', schliesstAb: true,
           },
         },
@@ -66,7 +66,7 @@ export const odilasEinsiedelei = {
         {
           text: 'Nach der Werkbank fragen',
           ergebnis: {
-            text: 'Odila zeichnet dir auf, wie Frost aus altem Metall und Leder weicht. „Mit dem rechten Stoff und Geduld“, sagt sie, „bringst du jedes der sieben Stücke zurück.“',
+            text: 'Odila zeichnet dir auf, wie Frost aus altem Metall und Leder weicht. „Mit dem rechten Stoff und Geduld“, sagt sie, „bringst du die erstarrten Stücke zurück.“',
             bindung: 2, stimmung: 1, fundstueck: 'bannstueckZeichnung', schliesstAb: true,
           },
         },

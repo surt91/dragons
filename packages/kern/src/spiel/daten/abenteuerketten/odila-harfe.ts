@@ -43,7 +43,7 @@ export const odilaHarfe = {
       ziel: 'wald',
       braucht: ['seil'],
       titel: 'Messingdraht in Eisenbach',
-      text: 'In Eisenbach am Waldrand mustert Schmiedin Gerda Odilas Saitenmaße und das schwere Drahtzieheisen. „Feines Glockenmessing habe ich da“, sagt sie. „Hilf mir erst, das klemmende Schleusenrad am Hammerbach zu lösen – dann ziehe ich dir ein reines Bündel Saiten.“',
+      text: 'In Eisenbach am Waldrand mustert Schmiedin Gerda Odilas Saitenmaße und das schwere Drahtzieheisen. „Feines Glockenmessing habe ich da“, sagt sie. „Hilf mir erst, das klemmende Schleusenrad am Hammerbach zu lösen. Dann ziehe ich dir ein reines Bündel Saiten.“',
       passtZu: { wesen: ['mutig', 'ehrgeizig'] },
       wahl: [
         {

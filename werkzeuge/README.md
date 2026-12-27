@@ -17,6 +17,10 @@ Regeln: [`AGENTS.md`](AGENTS.md). Jeder Unterordner hat eine eigene README mit s
 
 `werkzeuge/siegel/siegel.py` malt die Wachssiegel der Rivalen über den lokalen Bildserver; die Aufträge stehen als Tabelle im Skript. Verfahren: [`siegel/README.md`](siegel/README.md).
 
+## Sprachaufnahmen (`stimmen/`)
+
+`werkzeuge/stimmen/stimmen.sh <auftrag.json> <zielordner>` entwirft Stimmen und spricht Texte mit Qwen3-TTS auf dem Rechenserver, ohne die Bilderzeugung zu stören. Verfahren und Fallen: [`stimmen/README.md`](stimmen/README.md), Ablauf: Skill `sprachaufnahmen`.
+
 ## Leistung messen (`leistung/`)
 
 `node werkzeuge/leistung/messen.mjs` fährt feste Szenen im Browser (CPU-Profil, Spur, Grafikspeicher, Netz), das Bundle und mit `--nur kern` die langsamsten Tests und die Langzeit-Probe unter `--cpu-prof`; Kennzahlen als JSON und Tabelle in `werkzeuge/leistung/ergebnis/`. Verfahren, Vorher/Nachher und Fallen: [`leistung/README.md`](leistung/README.md).

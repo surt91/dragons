@@ -1,0 +1,26 @@
+{
+  "adelheid": {
+    "figur": "Gräfin Adelheid", "spielweise": "langsam, kühl, sparsam betont",
+    "text": "Man hat mir von deinem Gestüt berichtet. Unser Stammbuch reicht vier Generationen zurück. Nicht jeder Name findet darin einen Platz. Wir werden sehen.",
+    "herkunft": { "modell": "Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign", "seed": 2, "beschreibung": "A noble German countess, woman around sixty, elegant low alto. Slow, cool and controlled, almost flat intonation with very restrained emphasis, crisp articulation, short deliberate pauses, distant politeness, native German speaker." },
+    "gewaehlt": "Auftraggeber 2026-12-27, Runde 2"
+  },
+  "erzaehler": {
+    "figur": "Erzähler", "spielweise": "tiefer Märchenonkel, ruhig und ausdrucksvoll",
+    "text": "Es war einmal, vor langer, langer Zeit, da lebte hinter den sieben Bergen ein uralter Drache. Und wenn der Mond aufging, ja, dann hörte man ihn leise singen. Wollt ihr wissen, was er sang?",
+    "herkunft": { "modell": "openbmb/VoxCPM2", "seed": 1, "beschreibung": "An old German grandfather with a very deep warm bass voice, slowly telling a fairy tale by the fireplace, expressive storytelling" },
+    "gewaehlt": "Auftraggeber 2026-12-27, Runde 2 und 3"
+  },
+  "jost": {
+    "figur": "Stallbursche Jost", "spielweise": "jung, gemütlich, mittleres Tempo",
+    "text": "Na, da bist du ja! Komm rein, komm rein. Die Ställe sind ausgemistet, das Heu ist trocken, und deine Drachen haben schon gefressen. Alles gut, lass dir ruhig Zeit.",
+    "herkunft": { "modell": "Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign", "seed": 3, "beschreibung": "A young German man, twenty-three years old, soft youthful baritone, cozy, warm and natural, medium pace, moderate emphasis, native German speaker." },
+    "gewaehlt": "Auftraggeber 2026-12-27, Runde 3"
+  },
+  "rieke": {
+    "figur": "Drachenhändlerin Rieke", "spielweise": "flott und kräftig betont, aber nicht hoch",
+    "text": "Na, wen haben wir denn da? Komm näher, anschauen kostet nichts! Der kleine Grüne hat Feuer im Blut, und der Große, der frisst dir aus der Hand! Also, welcher darf es sein?",
+    "herkunft": { "modell": "Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign", "seed": 3, "beschreibung": "A sturdy German market woman around fifty, deep full chest voice, hearty and direct, brisk pace, lively emphasis but low pitch, native German speaker." },
+    "gewaehlt": "Auftraggeber 2026-12-27, Runde 3"
+  }
+}

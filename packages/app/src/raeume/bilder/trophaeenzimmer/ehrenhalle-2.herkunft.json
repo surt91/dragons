@@ -122,7 +122,7 @@
   "nachgebessert": "werkzeuge/raeume/nachbessern.py",
   "naehte_geschlossen": {
     "werkzeug": "werkzeuge/raeume/naehte.py",
-    "vorlage_revision": "224f4140",
+    "vorlage_revision": "2e617a7e",
     "geliefert": "2026-12-27",
     "laeufe": [
       {
@@ -188,6 +188,39 @@
           ]
         ],
         "saum": 25.4
+      },
+      {
+        "stelle": "ehrenhalle-tapete-links",
+        "seed": null,
+        "modell": null,
+        "verfahren": "tapete",
+        "ausschnitt": [
+          40,
+          200,
+          312,
+          376
+        ],
+        "umriss": [
+          [
+            [
+              104,
+              258
+            ],
+            [
+              250,
+              258
+            ],
+            [
+              250,
+              312
+            ],
+            [
+              104,
+              312
+            ]
+          ]
+        ],
+        "saum": 28.3
       }
     ]
   }

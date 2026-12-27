@@ -436,34 +436,54 @@ def _vitrine_fuesse(ref: Image.Image) -> Image.Image:
     return aus
 
 
-# Ehrenhalle Stufe 2, links unter dem rechten Leuchter: Das mit dem Leuchter eingesetzte Tapetenstück (nachbessern.py) sitzt gut 50 px (2×)
-# weiter rechts im Muster als die Wand links davon, das Blatt dazwischen stand doppelt und verwischt da. Dasselbe Motiv eine Spalte weiter
-# links ist sauber; es wird herübergeholt und so weit gedehnt, dass es an beide Seiten anschließt. Ohne Modell.
-_TAPETE_KASTEN = (536, 56, 808, 384)
-#: Je Zeile y: wo der Abstand zum Vorbild von links auf rechts übergeht (x von, x bis), alles in 2×-Pixeln
-_TAPETE_ABSTAND = (391, 442)
-_TAPETE_UEBERGANG = ((390, 1190, 1390), (450, 1190, 1470), (560, 1190, 1470), (640, 1290, 1470))
+# Ehrenhalle Stufe 2, unter beiden Leuchtern: Das mit dem Leuchter eingesetzte Tapetenstück (nachbessern.py) schließt nicht an die Wand
+# darunter und daneben an; Blätter standen doppelt oder verwischt da. Dasselbe Motiv zwischen den Leuchtern ist sauber; es wird
+# herübergeholt und, wo die Spalten ungleich breit sind, so weit gedehnt, dass es an beide Seiten anschließt. Ohne Modell.
+@dataclass(frozen=True)
+class Motiv:
+    """Woher das Muster kommt, alles in 2×-Pixeln."""
+    abstand: tuple[int, int]            # Abstand zum Vorbild (positiv: es liegt links) an der linken und der rechten Seite
+    uebergang: tuple[tuple[int, int, int], ...]   # je Zeile y: von x bis x geht der Abstand von links auf rechts über
+    leuchter: Kasten | None = None      # zählt weder beim Richten noch beim Ton
 
 
-def _tapete(ref: Image.Image) -> Image.Image:
-    s = STELLEN["ehrenhalle-tapete"]
-    x0, y0, x1, y1 = _mal(s.ausschnitt, 2)
-    bild = np.asarray(vorlage(s.schluessel, 2), np.float32)
-    ys, xs = np.mgrid[y0:y1, x0:x1].astype(np.float32)
-    zeilen, von, bis = zip(*_TAPETE_UEBERGANG)
-    a, b = (np.interp(ys[:, 0], zeilen, w)[:, None] for w in (von, bis))
-    links, rechts = _TAPETE_ABSTAND
-    qx = xs - links - (rechts - links) * _stufe(xs, a, b)
-    neu = np.stack([ndimage.map_coordinates(bild[..., k], (ys, qx), order=3, mode="nearest") for k in range(3)], -1).astype(np.float32)
-    alt, aussen = np.asarray(ref, np.float32), (maske(s) == 0).astype(np.float32)
-    aussen[:, 1450 - x0:][:420 - y0] = 0      # der Leuchter zählt weder beim Richten noch beim Ton
-    neu = feinrichten(alt, neu, aussen)
-    return Image.fromarray((neu + tonfeld(alt - neu, aussen)).clip(0, 255).round().astype(np.uint8))
+def _tapete(name: str, m: Motiv) -> Callable[[Image.Image], Image.Image]:
+    def tu(ref: Image.Image) -> Image.Image:
+        s = STELLEN[name]
+        x0, y0, x1, y1 = _mal(s.ausschnitt, 2)
+        bild = np.asarray(vorlage(s.schluessel, 2), np.float32)
+        ys, xs = np.mgrid[y0:y1, x0:x1].astype(np.float32)
+        zeilen, von, bis = zip(*m.uebergang)
+        a, b = (np.interp(ys[:, 0], zeilen, w)[:, None] for w in (von, bis))
+        links, rechts = m.abstand
+        qx = xs - links - (rechts - links) * _stufe(xs, a, b)
+        neu = np.stack([ndimage.map_coordinates(bild[..., k], (ys, qx), order=3, mode="nearest") for k in range(3)], -1).astype(np.float32)
+        alt, aussen = np.asarray(ref, np.float32), (maske(s) == 0).astype(np.float32)
+        if m.leuchter:
+            lx0, ly0, lx1, ly1 = m.leuchter
+            aussen[max(0, ly0 - y0):max(0, ly1 - y0), max(0, lx0 - x0):max(0, lx1 - x0)] = 0
+        neu = feinrichten(alt, neu, aussen)
+        return Image.fromarray((neu + tonfeld(alt - neu, aussen)).clip(0, 255).round().astype(np.uint8))
+    return tu
+
+
+#: Bilder, deren 1×-Fassung ganz aus der ausgebesserten 2×-Fassung entsteht (im Ton der alten 1×-Fassung): In der Ehrenhalle hängt der
+#: rechte Leuchter in 1× 24 px weiter links als in 2×, eine in 2× passende Stelle schnitt dort eine Kerze an
+EINFACH_AUS_DOPPELT = {"trophaeenzimmer/ehrenhalle-2"}
+
+
+def einfach_aus_doppelt(vor1: Image.Image, vor2: Image.Image, bild2: Image.Image) -> Image.Image:
+    alt, war, neu = (np.asarray(b.resize(vor1.size, Image.LANCZOS), np.float32) for b in (vor1, vor2, bild2))
+    ton = ndimage.gaussian_filter(alt - war, (60, 60, 0))
+    return Image.fromarray((neu + ton).clip(0, 255).round().astype(np.uint8))
 
 
 STELLEN: dict[str, Stelle] = {
-    "ehrenhalle-tapete": Stelle("trophaeenzimmer/ehrenhalle-2", _TAPETE_KASTEN, (((598, 112), (724, 112), (724, 172), (752, 215), (778, 260), (778, 312), (690, 322), (598, 312)),),
-                                None, seed=0, weich=4, vorarbeit=_tapete),
+    "ehrenhalle-tapete": Stelle("trophaeenzimmer/ehrenhalle-2", (536, 56, 808, 384), (((598, 112), (724, 112), (724, 172), (752, 215), (778, 260), (778, 312), (690, 322), (598, 312)),),
+                                None, seed=0, weich=4, vorarbeit=_tapete("ehrenhalle-tapete", Motiv(
+                                    (391, 442), ((390, 1190, 1390), (450, 1190, 1470), (560, 1190, 1470), (640, 1290, 1470)), (1450, 0, 1616, 420)))),
+    "ehrenhalle-tapete-links": Stelle("trophaeenzimmer/ehrenhalle-2", (40, 200, 312, 376), (((104, 258), (250, 258), (250, 312), (104, 312)),),
+                                      None, seed=0, weich=4, vorarbeit=_tapete("ehrenhalle-tapete-links", Motiv((-392, -398), ((516, 240, 440),), (380, 0, 480, 415)))),
     "vitrine-fuesse": Stelle("trophaeenzimmer/vitrine-2", _VITRINE_KASTEN, (((153, 722), (648, 722), (648, 835), (153, 835)),),
                              _VITRINE_PROMPT, seed=1, weich=4, vorarbeit=_vitrine_fuesse),
     **{f"weg-{j}": Stelle(f"hof/hof-{j}", _WEG_KASTEN, (((1005, 758), (1112, 758), (1112, 875), (1005, 875)),), None, seed=0, weich=4, vorarbeit=_wegrand) for j in ("fruehling", "sommer", "herbst")},
@@ -707,6 +727,8 @@ def liefern(schluessel: str) -> None:
     m1 = Image.fromarray((gesamt * 255).astype(np.uint8)).filter(ImageFilter.MaxFilter(3)).resize(vor1.size, Image.BOX)
     bild1 = vor1.copy()
     bild1.paste(bild2.resize(vor1.size, Image.LANCZOS), (0, 0), m1)
+    if schluessel in EINFACH_AUS_DOPPELT:
+        bild1 = einfach_aus_doppelt(vor1, vorlage(schluessel, 2), bild2)
     ziel = WURZEL / BILDER / f"{schluessel}.webp"
     bild1.save(ziel, quality=GUETE[1], method=6)
     bild2.save(ziel.with_name(f"{ziel.stem}@2x.webp"), quality=GUETE[2], method=6)

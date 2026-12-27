@@ -88,6 +88,12 @@ Vorschläge des Agenten, nach Nutzen geordnet:
 - **Gestütschronik:** zum Jahresende eine Doppelseite mit Geburten, Abschieden, Siegen und schönsten Momenten. Vieles davon steht schon in den Lebensbüchern. → in der [Roadmap](roadmap.md), nach 1.0.
 - **Mehrere Gestüte nebeneinander:** benannte Plätze für Spielstände. Die automatischen Sicherungen decken bisher nur das Zurückholen ab. → umgesetzt, vorgezogen vor 1.0 (Auftraggeber 2026-12-26, [ADR 0050](entscheidungen/0050-mehrere-gestuete.md)).
 
+## Vom Auftraggeber (2026-12-27)
+
+- **Dem Coach beim Führen zuschauen:** Lässt man einen Coach führen, gibt es zwei Schaltflächen: eine zum Zuschauen und eine, die gleich das Ergebnis zeigt. Das gilt für alle Wettbewerbe (Schau, Rennen, Zielschießen, Kampf). Es muss auch optisch klar sein, dass man zuschaut und nicht selbst führt.
+  - *Aus dem Code:* Der K.-o.-Kampf rechnet schon jeden Schritt des Coaches (`echtzeitEingaben` liefert seine Eingaben), der Bänderkampf Gang für Gang. In Schau, Rennen und Zielschießen steht das Ergebnis nach der Führungsgüte des Coaches fest; dort bräuchte es einen Lauf, der zu diesem Ergebnis passt. Der Testmodus der Minispiele kann als Grundlage dienen.
+  - *Offen:* Wie das Zuschauen aussieht, etwa ohne Kommandoknöpfe, mit dem Coach im Bild und einer Zeile „Bruno führt“, dazu ein Knopf „Zum Ergebnis“.
+
 ## Vorhaben der Jahreszeit (2026-12-26)
 
 Aus dem Gespräch mit dem Auftraggeber zu G7 im [Game-Design-Review](reviews/2026-12-26-game-design-review.md). Gewünscht sind ein Vorhaben je Jahreszeit und Angebote, die mit der Jahreszeit wechseln; → in der [Roadmap](roadmap.md), nach 1.0. Den Entwurf hat der Auftraggeber am 2026-12-26 abgenommen, auch dass Pflegen und Spielen entfallen.

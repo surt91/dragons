@@ -1,6 +1,6 @@
 # 0062 – Ein Vorhaben je Jahreszeit statt fünf Schwerpunkten
 
-- Status: angenommen (Auftraggeber: Entwurf am 2026-12-26 abgenommen, Bau vor 1.0 am 2026-12-27); Zahlen und Texte abzunehmen
+- Status: angenommen (Auftraggeber: Entwurf am 2026-12-26 abgenommen, Bau vor 1.0 am 2026-12-27, abgenommen am 2026-12-27)
 - Datum: 2026-12-27
 - Ändert: [ADR 0013](0013-zeit-im-fluss-saisonkalender-und-halte.md) (Schwerpunkte der Zuwendung), [ADR 0037](0037-mechanik-entschlackung-vor-1-0.md) (Schwerpunkte Pflegen und Spielen)
 - Betrifft: [Drachenleben](../systeme/drachenleben.md), [Aufzucht](../systeme/aufzucht.md), [Raumansichten](../oberflaeche/raumansichten.md)

@@ -2,6 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { alleSprechtexte, aufnahmeId, sprechfassung, STIMMEN } from '../../src/index.ts';
 import { fuelleText } from '../../src/spiel/grundlagen.ts';
+import { spiele } from '../../werkzeuge/spieler.ts';
 
 describe('Sprechfassung', () => {
   it('setzt „dein Drache“ ein, am Satzanfang groß, und den gebeugten Fall aus dem Platzhalter', () => {
@@ -30,6 +31,19 @@ describe('Aufnahmeliste', () => {
       expect(sprechfassung(e.text), e.ort).toMatch(/^[^{}|]{8,}$/);
     }
   });
+
+  it('kennt jede Aufnahme, die ein Brief im gespielten Spiel nennt', () => {
+    const bekannt = new Set(liste.map((e) => e.id));
+    const genannt = new Map<string, string>();
+    for (const [seed, haltung] of [[3, 'bindung'], [4, 'zucht']] as const) {
+      spiele(seed, { haltung, p: 0.6 }, {
+        jahre: 2,
+        schritt: (x) => { for (const b of [...x.amHalt.post, ...x.nachZug.post]) for (const id of b.aufnahmen ?? []) genannt.set(id, `${b.art}: ${b.betreff}`); },
+      });
+    }
+    expect(genannt.size).toBeGreaterThan(20);
+    expect([...genannt].filter(([id]) => !bekannt.has(id))).toEqual([]);
+  }, 60000);
 
   it('beugt „dein Drache“ nach Präpositionen richtig', () => {
     for (const e of liste) expect(sprechfassung(e.text), e.ort).not.toMatch(/\b(von|mit|bei|zu|vor|neben|für|ohne|gegen) (dein|unser) Drache\b/);

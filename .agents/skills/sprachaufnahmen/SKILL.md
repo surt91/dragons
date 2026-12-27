@@ -40,7 +40,7 @@ Wünsche in die Beschreibung übersetzen, zum Beispiel:
 ## Wörtliche Rede als Hörspiel
 
 1. Den ganzen Text vom Erzähler sprechen lassen und die Rede am Stück von der Figur.
-2. Mit `szene.py` die Zitate durch die Figur ersetzen. „Sagt sie“ aus der ganzen Erzähleraufnahme schneiden: Zwei einzeln gesprochene Wörter hätten keinen Satz, an den sie anschließen.
+2. Mit `szene.py` die Zitate durch die Figur ersetzen. „Sagt sie“ bleibt stehen (Auftraggeber, 2026-12-27) und kommt aus der ganzen Erzähleraufnahme: Zwei einzeln gesprochene Wörter hätten keinen Satz, an den sie anschließen.
 3. Schnitte in Sprechpausen legen, vor der Rede etwa 0,35 s Stille.
 
 ## Wechsel des Modells

@@ -13,13 +13,13 @@ Figuren sollen beim Anklicken sprechen, Briefe und Abenteuer sollen vorgelesen w
 1. **Feste Aufnahmen sind die Grundlage.** Texte ohne Namen nutzen immer die mitgelieferte Aufnahme.
 2. **Texte mit Namen** spricht der Server, wenn er erreichbar ist. Sonst läuft die Aufnahme mit „dein Drache“.
 3. **Aufgenommen wird mit Qwen3-TTS 1.7B in der Standardeinstellung.** Der Auftraggeber hat es in den Hörproben mehrfach blind gewählt.
-4. **Jede Figur hat eine eigene Stimme, die ihren Charakter zeigt:** Tempo und Stärke der Betonung sind je Figur verschieden. Die Stimmen sind aus Beschreibungen entworfen, keine echte Person wird nachgeahmt. Die gewählten Vorlagen stehen in `werkzeuge/stimmen/stimmen.json`: Gräfin Adelheid, Stallbursche Jost, Drachenhändlerin Rieke und der Erzähler, ein tiefer „Märchenonkel“.
-5. **Wörtliche Rede in Abenteuern spricht die Figur selbst,** wie im Hörspiel (Wunsch des Auftraggebers am 2026-12-27 am Beispiel Odila). Ob „sagt sie“ dabei stehen bleibt, ist abzunehmen.
+4. **Jede Figur hat eine eigene Stimme, die ihren Charakter zeigt:** Tempo und Stärke der Betonung sind je Figur verschieden. Die Stimmen sind aus Beschreibungen entworfen, keine echte Person wird nachgeahmt. Die gewählten Vorlagen stehen in `werkzeuge/stimmen/stimmen.json`: Gräfin Adelheid, Stallbursche Jost, Drachenhändlerin Rieke, Odila vom Bergsee, Imker Bode und der Erzähler, ein tiefer „Märchenonkel“.
+5. **Wörtliche Rede in Abenteuern spricht die Figur selbst,** wie im Hörspiel (Auftraggeber am 2026-12-27, an zwei Szenen gehört). Begleitsätze wie „sagt sie“ spricht der Erzähler mit: Ton und gezeigter Text bleiben gleich.
 6. **Ein Text kommt ganz aus einer Quelle, und Aufnahmen lassen die Anrede weg** (abzunehmen).
 
 ## Konsequenzen
 
-- Die Vorlagen liegen im Repo (rund 1,3 MB): Ohne sie lässt sich keine Stimme genau wiederherstellen.
+- Die Vorlagen liegen im Repo (je Figur rund 0,3 MB): Ohne sie lässt sich keine Stimme genau wiederherstellen.
 - Aufnahme und Server müssen dasselbe Modell nutzen, sonst wechselt die Stimme. Ob Qwen neben dem Bildmodell auf die Grafikkarte passt, ist noch zu messen.
 - Neue Figuren brauchen Entwurf und Hörprobe; der Weg steht im Skill `sprachaufnahmen`.
 - Verworfen: Namen in fertige Aufnahmen schneiden (die Satzmelodie bricht) und die Stimme des Browsers (je nach Gerät anders).

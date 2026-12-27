@@ -77,5 +77,4 @@ Aufnahmen und Hörseiten der drei Runden liegen lokal unter `input/stimmen-2026-
 
 - **Qwen3-TTS auf der Grafikkarte neben dem Bildmodell:** nicht gemessen. Das Bildmodell belegt bis zu 15 von 16 GB; auf der CPU ist Qwen für Texte mit Namen zu langsam. Geht es nicht nebeneinander, kommt ZONOS3 für diesen Weg wieder infrage, müsste dann aber auch die Aufnahmen sprechen (gleiche Stimme auf beiden Wegen).
 - Darf auf dem Rechenserver die ComfyUI-Erweiterung [TTS Audio Suite](https://github.com/diodiogod/TTS-Audio-Suite) samt Modellen eingerichtet werden (braucht einen Neustart von ComfyUI)? Die Aufnahmen brauchen sie nicht, nur der Weg zur Laufzeit.
-- Darf ein dauerhafter Ordner auf dem Rechenserver die Gewichte (rund 11 GB) behalten? Sonst lädt sie jeder Lauf neu, etwa fünf Minuten.
 - Vor einer Veröffentlichung: Kennzeichnung künstlicher Stimmen (KI-Verordnung, Artikel 50; Regeln der Shops) und Weitergabe der Referenzclips klären.

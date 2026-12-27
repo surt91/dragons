@@ -1240,7 +1240,7 @@ test('Ausflug und Technik: kurze Wege aus Plan und Box, zurück dorthin, gesperr
     await expect(fenster.locator('[data-ausflug-wahl]')).toBeVisible();
     await s.taste('Escape');
     await erwarte('stall', 'jahreszeit');
-    await expect(zeile('D1').getByRole('button', { name: 'Ausflug …' })).toHaveAccessibleDescription(/begonnenen Ausflug/);
+    await expect(zeile('D1').getByRole('button', { name: 'Ausflug …' })).toHaveAccessibleDescription(/Erst den Ausflug beenden/);
     await zeile('D3').getByRole('button', { name: 'Fortsetzen' }).click();
     await expect(fenster.locator('[data-ausflug-wahl]')).toBeVisible();
   });
@@ -1249,11 +1249,11 @@ test('Ausflug und Technik: kurze Wege aus Plan und Box, zurück dorthin, gesperr
     await s.schliesseAlles();
     await s.setzeHash('#/box/D3');
     await s.raumBereit();
-    const sattel = await s.treffer('sattel', 'Erst den begonnenen Ausflug zu Ende bringen.');
+    const sattel = await s.treffer('sattel', 'Erst den Ausflug beenden.');
     pruefe(sattel, 'die Statuszeile nennt am Sattel den Grund');
     if (sattel) await s.klickeBuehne(sattel[0], sattel[1]);
     await erwarte('box', 'technik');
-    await expect(fenster.locator('[data-technik-grund]')).toContainText('Erst den begonnenen Ausflug zu Ende bringen.');
+    await expect(fenster.locator('[data-technik-grund]')).toContainText('Erst den Ausflug beenden.');
     await s.taste('Escape');
     await erwarte('box', '');
   });

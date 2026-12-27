@@ -11,6 +11,7 @@
  * (`stand.zeit.gesehen`). Ein legebereites Weibchen hält deshalb einmal je Legepause, nicht jede Woche.
  * `weiter` ist genau eine Folge von `naechsteWoche`-Schritten bis zum ersten Halt.
  */
+import { pruefeKeinAusflugOffen } from './besondere-tage.ts';
 import { HALTE, HALT_TEXTE } from './daten/halte.ts';
 import { DISZIPLIN } from './daten/wettbewerb.ts';
 import { saisonSchluessel } from './drachenleben.ts';
@@ -315,8 +316,7 @@ export interface WeiterErgebnis {
 
 /** Prüft „Weiter“ bzw. „Nur eine Woche“; Grund oder `null`. */
 export function pruefeWeiter(stand: Spielstand): string | null {
-  if (stand.zuwendung.ausflug) return 'Erst den begonnenen Ausflug zu Ende bringen.';
-  return null;
+  return pruefeKeinAusflugOffen(stand);
 }
 
 /**

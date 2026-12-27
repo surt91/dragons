@@ -60,9 +60,9 @@ export function besondereTage(stand: Spielstand): BesondereTage {
   };
 }
 
-/** Prüft, ob kein begonnener Ausflug auf eine Wahl wartet; Grund oder `null`. */
+/** Prüft, ob kein begonnener Ausflug auf eine Wahl wartet; Grund (kurz, er steht in der Statuszeile) oder `null`. */
 export function pruefeKeinAusflugOffen(stand: Spielstand): string | null {
-  return stand.zuwendung.ausflug ? 'Erst den begonnenen Ausflug zu Ende bringen.' : null;
+  return stand.zuwendung.ausflug ? 'Erst den Ausflug beenden.' : null;
 }
 
 /** Prüft, ob gerade ein besonderer Tag möglich ist (noch einer übrig, kein Ausflug offen); Grund oder `null`. */

@@ -88,7 +88,7 @@ Reflexe erscheinen vor dem Kampf in der Lage („deine Reflexe: besser“).
 
 ### Finten und Ruhiges Auge (Auftraggeber 2026-12-27)
 
-- **Finte = Umschwenken:** Mitten im Anlauf wird aus dem gezeigten Angriff der andere; der Ring wechselt das Zeichen und beginnt neu, mit genug Zeit zum Reagieren. Sie kostet zusätzlich Kraft. Schwache Gegner finten nicht, starke öfter, vor allem wenn sie oft gekontert werden. Ein Abbruch des Anlaufs als zweite Art der Finte ist nicht gewählt.
+- **Finte = Abbruch:** Mitten im Anlauf bricht der Gegner ab, der Ring zerspringt; er ist kurz offen, dann folgt sofort der echte Angriff mit vollem Anlauf. Wer schon abgewehrt hat, hat Kraft verschenkt. Schwache Gegner finten nicht, starke öfter, vor allem wenn sie oft gekontert werden. Das zuerst gebaute Umschwenken (Vorstoß wird Odem oder umgekehrt) war beim zweiten Probespiel zu schwer.
 - **Ruhiges Auge:** einmal je Kampf auf Knopfdruck (Leertaste). Einige Sekunden lang dauern die Anläufe des Gegners länger, auch der laufende, und seine Finten haben einen gestrichelten Ring. Die eigenen Angriffe bleiben schnell.
 - **Feine Zeichen entfallen**, sie gehen in Echtzeit unter. Finten des Spielers gibt es zunächst nicht.
 
@@ -140,16 +140,18 @@ Was daraus folgt:
 - **Ohne Ring nicht zu schaffen:** Der Ring gehört fest zum Spiel. Haltungen und feine Zeichen allein reichen in Echtzeit nicht; keine Regel darf davon abhängen, sie zu erkennen.
 - **Offene Zeit nach einem Konter etwas verlängert.** In der Simulation trifft der sofortige Gegenangriff bei mittlerem Können nun in rund 75 % statt 40 % der Fälle. Dafür gewinnt reines Kontern bei hohem Können über 90 % der Kämpfe (vorher gut 40 %; der simulierte Konterer schlägt immer 0,25 s nach dem Konter zu). Finten müssen das auffangen.
 
-### Messung mit Finten, Ruhigem Auge und Mut (2026-12-27)
+### Zweites Probespiel und Messung mit Finten, Ruhigem Auge und Mut (2026-12-27)
 
-Simulierter Spieler mit menschenähnlicher Reaktion (0,45 s, 15 % falsche Taste), der nur kontert, bei gleichen Drachen:
+Der Auftraggeber gewann gegen „mittel“, nicht gegen „stark“, und fand das Umschwenken zu schwierig. Simulierter Spieler mit menschenähnlicher Reaktion (0,45 s, 15 % falsche Taste), der nur kontert, bei gleichen Drachen:
 
-| Gegner | drückt, sobald er den Angriff erkennt | wartet, bis der Ring fast leer ist |
-|---|---|---|
-| mittel | 87 % Siege ohne Finten, 60 % mit | 90 % ohne, 90 % mit |
-| stark | 85 % ohne, 28 % mit | 86 % ohne, 85 % mit |
+| Gegner, Verhalten des Spielers | ohne Finten | Umschwenken (verworfen) | Abbruch |
+|---|---|---|---|
+| mittel, drückt früh | 87 % Siege | 60 % | 88 % |
+| stark, drückt früh | 85 % | 28 % | 86 % |
+| stark, wartet bis zuletzt | 86 % | 85 % | 84 % |
 
-- Umschwenken bestraft zu frühes Drücken deutlich. Gegen Spieler, die bis zuletzt warten, hilft es nicht; dafür bräuchte es ein weiteres Mittel. Erst das Probespiel zeigt, ob Menschen das überhaupt durchhalten.
+- Der Abbruch bestraft reines Kontern nicht: Die verschenkte Abwehr kostet nur etwas Kraft, und bis zum echten Angriff ist die nächste wieder möglich. Gegen reines Kontern braucht es also ein anderes Mittel (offen).
+- Die Messungen zu Mut und Ruhigem Auge stammen aus der Fassung mit Umschwenken.
 - Mut verschiebt die Rangfolge der Arten kaum (höchstens 3 Prozentpunkte). Der Lindwurm bleibt mit rund 90 % zu stark, der Wyvern mit unter 30 % zu schwach.
 - Das Ruhige Auge bringt zwischen gleichen simulierten Kämpfern etwa 7 Prozentpunkte.
 

@@ -45,7 +45,7 @@
               <li data-besuch-kandidat={k.drachenId}>
                 <DrachenKopf aussehen={drachenAussehen(s, k.drachenId)} groesse={44} />
                 <span><strong>{k.name}</strong><br /><span class="klein leise">{k.art}</span></span>
-                <Aktionsknopf art="moos" grund={k.grund} onclick={() => spiel.tue((st) => zeigeBesuch(st, k.drachenId))}>Zeigen</Aktionsknopf>
+                <Aktionsknopf art="leise" grund={k.grund} onclick={() => spiel.tue((st) => zeigeBesuch(st, k.drachenId))}>Zeigen</Aktionsknopf>
               </li>
             {/each}
           </ul>

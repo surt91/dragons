@@ -95,7 +95,7 @@
   </div>
   {#snippet fuss()}
     <button class="knopf leise" type="button" onclick={schliessen}>Abbrechen</button>
-    <Aktionsknopf art="moos" {grund} onclick={einladen}><Piktogramm name="haken" /> Gäste einladen</Aktionsknopf>
+    <Aktionsknopf {grund} onclick={einladen}><Piktogramm name="haken" /> Gäste einladen</Aktionsknopf>
   {/snippet}
 </Fenster>
 

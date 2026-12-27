@@ -80,7 +80,7 @@
     {#if angebot}
       <span class="klein leise">{haus.freieNester} von {haus.nester} Nestern frei</span>
       <button class="knopf leise" type="button" onclick={schliessen}>Abbrechen</button>
-      <Aktionsknopf art="moos" {grund} onclick={tauschen}><Piktogramm name="haken" /> Eier tauschen</Aktionsknopf>
+      <Aktionsknopf {grund} onclick={tauschen}><Piktogramm name="haken" /> Eier tauschen</Aktionsknopf>
     {:else}<button class="knopf leise" type="button" onclick={schliessen}>Schließen</button>{/if}
   {/snippet}
 </Fenster>

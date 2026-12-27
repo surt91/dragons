@@ -1,40 +1,27 @@
 # Sprachausgabe: Figuren sprechen, Briefe werden vorgelesen
 
-Status: nach 1.0 geplant. Modell, Stimmen und Aufnahmeweg sind entschieden ([ADR 0059](../entscheidungen/0059-sprachausgabe-stimmen.md)); hier stehen Umfang, Belege und die nächsten Schritte.
+Status: Aufnahmen und Vorlesen sind eingebaut ([ADR 0059](../entscheidungen/0059-sprachausgabe-stimmen.md)). Offen ist der Weg über den Server für Texte mit Namen; dazu steht hier das Konzept, dazu die Belege der Modellwahl. Wie die Aufnahmen den Texten zugeordnet sind: [Spielregeln, Abschnitt Sprachausgabe](../../packages/kern/src/spiel/README.md#sprachausgabe-adr-0059-sprechents-sprechtextets).
 
 ## Konzept
 
-Jede Figur hat eine eigene Stimme, Abenteuer liest ein Erzähler. Für jeden Text gilt diese Reihenfolge:
+Für jeden Text gilt diese Reihenfolge:
 
-1. **Text ohne Namen:** immer die mitgelieferte Aufnahme.
-2. **Text mit Namen, Server bereit:** Der eigene ComfyUI-Server spricht den gezeigten Text wörtlich, mit derselben Stimme.
-3. **Text mit Namen, kein Server (oder noch nicht fertig):** die mitgelieferte Aufnahme der Sprechfassung mit „dein Drache“.
-4. **Weder Aufnahme noch Server** (Berichte, Halterbriefe, Urkunden): kein Vorleseknopf.
+1. **Text ohne Namen:** immer die mitgelieferte Aufnahme. *Eingebaut.*
+2. **Text mit Namen, Server bereit:** Der eigene ComfyUI-Server spricht den gezeigten Text wörtlich, mit derselben Stimme. *Offen.*
+3. **Text mit Namen, kein Server (oder noch nicht fertig):** die mitgelieferte Aufnahme der Sprechfassung mit „dein Drache“. *Eingebaut.*
+4. **Weder Aufnahme noch Server** (Brief über den Zeitraum): Es bleibt still, der Knopf fehlt. *Eingebaut.*
 
 Festlegungen dazu, vorgeschlagen und abzunehmen:
 
 - **Ganzer Text aus einer Quelle.** Aufnahme und frisch Erzeugtes werden nicht innerhalb eines Briefs gemischt.
 - **Die Anrede zählt nicht als Name.** Alltagsbriefe beginnen mit dem frei gewählten Züchter- oder Gestütsnamen; Aufnahmen lassen die Anrede weg. Sonst gäbe es fast keinen Brief ohne Namen.
-- **Eine Sprechfassung je Text genügt.** „Dein Drache … er“ stimmt grammatisch auch für Weibchen. Wo das Einsetzen kein gutes Deutsch ergibt, steht eine eigene Sprechfassung in den Daten.
-- **Nicht warten lassen.** Der Server erzeugt den Text, wenn der Brief ankommt. Ist er beim Klick nicht fertig, spielt die Aufnahme.
-- **Gleiche Stimme auf beiden Wegen.** Die Referenzclips der Stimmen liegen dem Spiel bei. Der Server braucht dasselbe Modell wie die Aufnahmen; fehlt es, bleibt es bei den Aufnahmen.
+- **Eine Sprechfassung je Text genügt.** „Dein Drache … er“ stimmt grammatisch auch für Weibchen. Zusammengesetzte Briefe haben eine eigene, allgemeine Fassung.
+- **Nicht warten lassen.** Der Server erzeugt den Text, wenn der Brief ankommt. Ist er beim Öffnen nicht fertig, spielt die Aufnahme.
+- **Gleiche Stimme auf beiden Wegen.** Der Server braucht dasselbe Modell und dieselben Vorlagen wie die Aufnahmen; fehlt etwas davon, bleibt es bei den Aufnahmen.
 
 Verworfen: Namen in fertige Aufnahmen schneiden (die Satzmelodie bricht) und die Stimme des Browsers (`speechSynthesis`: je nach Gerät anders, nicht nach Figur).
 
-## Umfang
-
-Gezählt am 2026-12-26 in `packages/kern/src/spiel/daten`; „fest“ heißt ohne Platzhalter. Dauer geschätzt mit 14 bis 15 Zeichen je Sekunde.
-
-| Text | Umfang | Fest |
-|---|---|---|
-| Sprüche beim Anklicken (`PersonFenster`, Stadtfenster, Atelier) | 17 Sätze | alle |
-| Abenteuer, Ausflüge, Schatzsuchen (Erzähler) | rund 92.000 Zeichen, etwa 1¾ Stunden | 74 % der Zeichen (in ganz festen Sätzen) |
-| Abenteuerbriefe (Odila, Fritz) | 4 Briefe | 3 von 4 |
-| Merle (Expeditionen) | 18 Texte | 4 von 18 |
-| Briefe der Rivalen | 55 Briefe | keiner; 55 % der Sätze |
-| Halter, Aufträge, Berichte, Verband, Urkunden | im Code zusammengesetzt | kaum, nur über den Server |
-
-## Schritt 1: Modell-Evaluation (abgeschlossen 2026-12-27)
+## Modell-Evaluation (abgeschlossen 2026-12-27)
 
 Vier Modelle mit Apache-2.0-Lizenz, dieselben fünf Texte, blind benotet vom Auftraggeber (1 ist am besten):
 
@@ -58,19 +45,10 @@ Ausgeschieden ohne Hörprobe: [Reverb-TTS](https://huggingface.co/software-mansi
 
 Aufnahmen und Hörseiten der fünf Runden liegen lokal unter `input/stimmen-2026-12-27/`.
 
-## Weitere Schritte
+## Offener Schritt: Texte mit Namen über den Server
 
-2. **Sprüche beim Anklicken:** die 17 Sätze, auf je drei Fassungen erweitert, damit sie sich nicht abnutzen. Etwa 1 bis 2 MB.
-3. **Erzähler für die Abenteuer:** Aufnahmen mit Sprechfassung, etwa 25 MB als Opus mit 32 kbit/s. Wörtliche Rede spricht die Figur selbst: rund 46 der etwa 800 Texte mit gut 60 Redeteilen (grob gezählt 2026-12-27). Dafür braucht ein Text Angaben, wer welchen Teil spricht.
-4. **Briefe:** Aufnahmen für Rivalen, Merle, Odila und Fritz.
-5. **Server:** Texte mit Namen wörtlich, danach auch Halterbriefe, Berichte und Urkunden.
-
-## Technik
-
-- **Aufnahmen:** Werkzeug und Verfahren in [`werkzeuge/stimmen/`](../../werkzeuge/stimmen/README.md), Ablauf im Skill `sprachaufnahmen`. Ausgeliefert als Opus mit Herkunfts-JSON. Darin steht eine Prüfsumme des Textes; ein Test meldet veraltete Aufnahmen. Bei Bedarf laden, nicht vorladen.
-- **Zuordnung:** Ein Brief speichert heute nur den fertigen Text. Er braucht zusätzlich eine optionale Kennung der Vorlage, damit das Spiel die Aufnahme findet; Rivalenbriefe haben mit Anlass und Fassung schon fast alles.
-- **Server:** dieselbe Einstellung wie bei der Malerin ([ADR 0010](../entscheidungen/0010-kuenstler-bilder-zur-laufzeit.md)), eigene Prüfung der Fähigkeit. `fuehreComfyWorkflowAus` holt bisher nur Bilder ab und muss Ton lernen. Erzeugtes liegt in IndexedDB, nicht im Spielstand.
-- **Abspielen:** über den `AudioContext` in `klang.ts`, eigener Schalter „Stimmen“ neben „Ton“. Briefe und Abenteuer lesen nur auf Knopfdruck vor. Der Text bleibt immer sichtbar.
+- **Anbindung:** dieselbe Einstellung wie bei der Malerin ([ADR 0010](../entscheidungen/0010-kuenstler-bilder-zur-laufzeit.md)), eigene Prüfung der Fähigkeit. `fuehreComfyWorkflowAus` holt bisher nur Bilder ab und muss Ton lernen. Erzeugtes liegt in IndexedDB, nicht im Spielstand; der Vorleser fragt zuerst dort.
+- **Vorlagen:** Die Referenzclips (`werkzeuge/stimmen/vorlagen/`) müssen auf den Server oder mit dem Auftrag hochgeladen werden.
 - **Später denkbar:** ZONOS3-Mini läuft laut Modellkarte auch ganz im Browser (WebGPU). Der Ordner dafür ist 5,7 GB groß, für ein Webspiel heute zu viel.
 
 ## Offen

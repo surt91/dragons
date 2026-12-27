@@ -11,9 +11,10 @@ Pfade ab `packages/app/src/minispiele/`. Angesehen wird mit den Vorführständen
   - [x] Ringvorführung gebaut
   - [x] Ringvorführung: Rahmen weg, unteres Band flacher (dabei M4 „Takt“)
   - [x] Rennen samt Schlucht-Proben (dabei M3, Zustände nur, wenn sie gelten)
-  - [ ] Zielschießen samt Proben
+  - [x] Zielschießen samt Proben
+  - [ ] Schaumeisterschaft: Esc bei der Zwischenwertung lässt die Schau hinter der Tafel weiterlaufen (im Zielschießen behoben)
   - [ ] Kampf
-  - [ ] Übrige Proben, falls sie die Bühne nicht schon erben
+  - [ ] „Karte lesen“ (DOM-Raster ohne Leinwand); die Kampf-Proben erben die Bühne
   - Den Punkt in den [Beobachtungen](../beobachtungen/wettbewerbe.md) schließen.
 - [x] **M3 · Rennen besser lesbar**. Der eigene Drache bekommt keinen Umriss (Auftraggeber 2026-12-26: gut genug zu erkennen). Thermik, Sonnenstein, Schrittmacher und Tore tragen kein Schild mehr, an durchflogenen Toren steht nur ✓ oder ✗ (Auftraggeber 2026-12-26, erledigt). Zustände wie „Spur“ oder „Erschöpft“ erscheinen erst, wenn sie gelten.
 - [ ] **M4 · Kleinigkeiten** (nach M2)

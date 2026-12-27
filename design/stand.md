@@ -6,7 +6,7 @@ Stand: 2026-12-26. Kern-1.0, Phase 6, die Notizen 10, Block J, die Taskliste Abn
 
 ## Gerade in Arbeit
 
-- **UI/UX vor 1.0** (Auftraggeber 2026-12-26: alle Punkte umsetzen, Hauptsitzung nimmt ab und führt zusammen): [Taskliste](taskliste-ui-ux/README.md), ein Unteragent nach dem anderen. Block 1 und 3 sind gebaut, einiges wartet auf die Abnahme. Gerade: Abschlussprüfung von Block 3, dann Push. **M2** ist für die Ringvorführung gebaut (ADR 0058); die übrigen Spiele folgen, wenn der Auftraggeber zustimmt.
+- **UI/UX vor 1.0** (Auftraggeber 2026-12-26: alle Punkte umsetzen, Hauptsitzung nimmt ab und führt zusammen): [Taskliste](taskliste-ui-ux/README.md), ein Unteragent nach dem anderen. Block 1 und 3 sind gebaut, geprüft und gepusht, einiges wartet auf die Abnahme. Block 2 wartet auf die Zustimmung zur Bühne. **M2** ist für die Ringvorführung gebaut (ADR 0058); die übrigen Spiele folgen, wenn der Auftraggeber zustimmt.
 - **Labor-Bilder (Auftraggeber 2026-12-26):** Acht Geräte neu, Papierreste an Figuren und Porträts gelöst. Offen: Werkecke (Esse, Rückwand, Pfosten), Resonator, vier Figuren, Porträt Wolkenweid; Prompts oben in der [Bilderliste](grafik/bilder-offen.md), Rohbilder lokal unter `input/*-2026-12-26/`.
 
 ## Hier weitermachen

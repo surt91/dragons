@@ -42,7 +42,7 @@
   let importVorschau = $state.raw<{ paket: GelesenesPaket; dateiname: string } | null>(null);
   const zeit = new Intl.DateTimeFormat('de-DE', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
   const atelierPortraets = $derived(reiter === 'spielstand' ? Object.keys(ladePortraets()).length : 0);
-  const atelierDekos = $derived(Object.keys(atelierDeko.datensaetze).length);
+  const atelierDekos = $derived(Object.values(atelierDeko.datensaetze).filter((d) => d.fassungen.length > 0).length);
 
   /** Alle eigenen Drachen nach Wohnort, in der Reihenfolge, in der auch Box und Steckbrief blättern. */
   const wohnorte = $derived(reiter !== 'funktionen' ? [] : drachenNachWohnort(s).map(({ ort, drachen }) => ({
@@ -134,6 +134,10 @@
       <label class="schalter" data-einstellung="raumklang">
         <input type="checkbox" bind:checked={einstellungen.raumklang} />
         <strong>Raumklang</strong>
+      </label>
+      <label class="schalter" data-einstellung="stimmen">
+        <input type="checkbox" bind:checked={einstellungen.stimmen} />
+        <strong>Stimmen und Vorlesen</strong>
       </label>
       <label class="schalter">
         <input type="checkbox" bind:checked={einstellungen.grosseSchrift} />

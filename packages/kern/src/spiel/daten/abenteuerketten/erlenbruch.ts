@@ -63,7 +63,7 @@ export const erlenbruch = {
           text: '{name} still stehen lassen',
           oeffnetDurch: { art: 'wesen', zug: 'gelassen' },
           ergebnis: {
-            text: 'Ein Licht setzt sich auf das Horn von {name}, bald sind es zwanzig. Ruhig geht {er} voran, bis der Enkel der Pilzsammlerin lacht: „Ich bin Till!“',
+            text: 'Ein Licht setzt sich auf das Horn von {name|deinem Drachen}, bald sind es zwanzig. Ruhig geht {er} voran, bis der Enkel der Pilzsammlerin lacht: „Ich bin Till!“',
             bindung: 3, stimmung: 2, beiname: 'moorlicht', schliesstAb: true,
           },
         },

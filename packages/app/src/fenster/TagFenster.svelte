@@ -62,7 +62,7 @@
   }
 </script>
 
-<Fenster titel={e.titel} untertitel="Ein besonderer Tag" onschliessen={weiter}>
+<Fenster titel={e.titel} untertitel="Ein besonderer Tag" aufnahmen={ausflug?.aufnahmen} onschliessen={weiter}>
   <div class="szene">
     {#if drache}
       <DrachenBild aussehen={drachenAussehen(s, drache.id)} alt={drache.rufname} groesse="klein" />

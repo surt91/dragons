@@ -171,6 +171,8 @@ export async function erzeugeDekoEntwuerfe(
     readonly onFortschritt?: (text: string) => void;
     readonly fetchFn?: typeof fetch;
     readonly pruefeFn?: (originalUrl: string, entwurfBlob: Blob) => Promise<DekoPruefErgebnis>;
+    /** Bricht vor dem nächsten Schritt ab (Auftrag zurückgezogen, anderer Stand geladen). */
+    readonly signal?: AbortSignal;
   } = {},
 ): Promise<EntwurfsErgebnis> {
   const anzahl = optionen.anzahl ?? 3;
@@ -196,6 +198,7 @@ export async function erzeugeDekoEntwuerfe(
   for (let i = 0; i < anzahl; i++) {
     let gefunden = false;
     for (let versuch = 1; versuch <= DEKO_PRUEFUNG.maxVersucheJeEntwurf && !gefunden; versuch++) {
+      optionen.signal?.throwIfAborted();
       const seed = basisSeed + seedVersatz * 997 + 17;
       seedVersatz++;
       optionen.onFortschritt?.(
@@ -206,7 +209,9 @@ export async function erzeugeDekoEntwuerfe(
       const wf = baueQwenWorkflow({
         prompt, breite, hoehe, seed, ...UMDEKORIEREN, referenzen: [refName], praefix: `drachen-deko-${ziel.raum}`,
       });
-      const blob = await fuehreComfyWorkflowAus(konfig, wf, `drachen-deko-${ziel.raum}-${seed}`, { fetchFn });
+      const blob = await fuehreComfyWorkflowAus(konfig, wf, `drachen-deko-${ziel.raum}-${seed}`, {
+        fetchFn, ...(optionen.signal ? { signal: optionen.signal } : {}),
+      });
       const pruefung = await pruefeFn(originalUrl, blob);
       if (pruefung.ok) {
         entwuerfe.push({ id: `${ziel.bildId}:${Date.now()}:${seed}`, seed, blob, pruefung });

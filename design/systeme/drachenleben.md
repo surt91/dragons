@@ -100,7 +100,7 @@ Schauvorbereitung und Brutpflege als besondere Tage sind entfallen ([ADR 0037](.
 - **Erfahrung je Disziplin** (0–100) wächst mit Starts und, etwas langsamer, mit Training, Technik-Tagen und Ausflügen (alle über `mitErfahrung`). Sie erhöht den Basiswert B stetig bis zum Höchstwert `ERFAHRUNG.bonus` ([Wettbewerbe](wettbewerbe.md#grundprinzip-zucht-entscheidet-können-verfeinert)). Die Gene bleiben bestimmend, aber ein erfahrener Drache schlägt einen gleich begabten Neuling.
 - **Erfahrungsstufen** ([ADR 0040](../entscheidungen/0040-erfahrungsstufen-und-laufbahn.md)): Die Stufen (`ERFAHRUNGS_STUFEN`) benennen die Erfahrung je Disziplin; die Wirkung bleibt stetig. Beim Aufstieg schreibt das Lebensbuch einen Eintrag (Art `laufbahn`). Die Seite „Laufbahn“ im Steckbrief zeigt Training, Techniken, Erfahrung (`laufbahn`: Stufe, Wirkung, Starts, Siege je Disziplin) und Wettbewerbe.
 - **Techniken:** Kampfmanöver, Flugfiguren, Schaugesten und Schusstechniken.
-  - Ein Drache beherrscht dauerhaft bis zu 4 aktive Techniken.
+  - Ein Drache kann beliebig viele Techniken lernen und behält sie ([ADR 0060](../entscheidungen/0060-techniken-ohne-grenze.md)).
   - Er lernt sie durch Üben an besonderen Tagen oder als Meistertechnik vom Coach ([ADR 0022](../entscheidungen/0022-trainingsplatz-und-meistertechniken.md)). Ein **Mentor** (ein Ruheständler des Gestüts, der die Technik beherrscht) verkürzt das Üben für Jüngere (`TECHNIK.tageMitMentor`).
   - Manche Techniken setzen Gene voraus (Stachel, Odem-Typ).
   - **Kampftechniken** (Rammstoß, Kurzer Atem, Schweiffinte; seit [ADR 0037](../entscheidungen/0037-mechanik-entschlackung-vor-1-0.md)): an besonderen Tagen geübt, ein Tag „Technik üben“ bringt einen Teil des Wegs (`TECHNIK`); sie wirken in jedem Kampf. Die früheren Übungstechniken, die den Basiswert in Schau, Rennen und Zielschießen hoben, sind entfallen.
@@ -182,6 +182,10 @@ Entschieden in [ADR 0012](../entscheidungen/0012-jedes-ei-erzaehlt.md). Damit wi
 - **Ahnengalerie** (Ort: die [Erinnerungswand im Trophäenzimmer](trophaeenzimmer.md#trophäenzimmer-als-ort)):
   - ein Porträt mit Rahmen nach Titeln (Holz, Silber, Gold) und Plakette
   - das Lebensbuch zum Nachlesen
+- **Gestütschronik** ([ADR 0052](../entscheidungen/0052-gestuetschronik.md)): Zum Jahresende kommt eine Doppelseite dazu.
+  - links Zahlen des Jahres, Geburten und Abschiede; rechts das Bild des Jahres, Momente und die größten Erfolge
+  - frühere Jahre zum Nachblättern; zu finden im Menü, in der Jahreswertung und am Jahresanfang an der Pinnwand
+  - Gewichte der Momente und Höchstzahlen: `daten/chronik.ts`
 - **Vermächtnis:**
   - Champions geben dauerhaft Ruf und einen Mentor-Bonus an ihre Linie weiter.
   - Die Titel-Ahnenreihe erscheint im Namen („Glutherz, Enkel der Ch. Aschenflamme“).
@@ -194,6 +198,12 @@ Entschieden in [ADR 0012](../entscheidungen/0012-jedes-ei-erzaehlt.md). Damit wi
 - Man trifft sie auf Festplätzen wieder, sie schreiben Briefe (Glückwünsche, Sticheleien, Angebote für Deckdienste) und reagieren auf die Erfolge des Spielers.
 - Die Simulation der Rivalen bleibt im Kern-1.0 einfach: Ihre Linien „driften“ über Tabellenwerte ([Wirtschaft](wirtschaft-und-progression.md#rivalen)). Ihre Aushängeschilder sind aber echte, vollständig erzeugte Drachen.
 - **Umgesetzt (2026-11-17, [ADR 0027](../entscheidungen/0027-rivalen-mit-gesichtern.md), Einzelheiten vorläufig):** fünf Züchter, je ein Aushängeschild zur Zeit. Es ist abgeleitet aus Weltsamen, Gestüt und Spieljahr (nichts im Spielstand): vier Jahre Laufbahn – im ersten Jahr jung und eine Liga tiefer, dann auf der Höhe, im letzten Jahr der Abschied –, danach folgt ein Nachkomme aus derselben Linie, dessen Partner dem Ideal etwas näher steht. Altern zeigt sich nur in Erzählung und Aussehen, nie in der Stärke. Briefe: Glückwunsch, Stichelei, Abschied, Vorstellung des Nachfolgers, je im Ton des Züchters. Deckdienst-Angebote der Rivalen folgen erst mit dem Markt.
+
+## Besuch auf dem Gestüt
+
+Ein- bis zweimal im Spieljahr kündigt sich ein Gast an und möchte einen bestimmten Drachen sehen ([ADR 0054](../entscheidungen/0054-besuch-auf-dem-gestuet.md)): die Kinder aus dem Dorf oder ein Züchter, dem das Gestüt schon begegnet ist. Wer dem Gestüt nähersteht, kommt öfter. Gewünscht wird nur, was gerade ein anwesender Drache erfüllt, etwa eine Farbe, ein sanftes Wesen, ein Jungtier oder ein Sieger.
+
+Der Spieler zeigt einen passenden Drachen. Das stärkt die Bindung, bei einem Züchter auch das Verhältnis, und steht im Lebensbuch. Absagen und Verpassen haben keine Folgen, „Weiter“ hält für einen Besuch nicht an. Er kommt als Brief und hängt bis zum Ende der Frist an der Pinnwand. Zahlen, Gäste und Texte: `daten/besuch.ts`.
 
 ## Was im Kern neu gebraucht wird
 

@@ -1,6 +1,6 @@
 # 0061 – Echtzeit-Kampf mit Lebensleiste
 
-- Status: angenommen (Auftraggeber 2026-12-27); umgesetzt auf dem Zweig `post-1.0/echtzeit-kampf`, Abnahme offen
+- Status: angenommen (Auftraggeber 2026-12-27); umgesetzt, Spieltest vom Auftraggeber am 2026-12-27 abgenommen
 - Datum: 2026-12-27
 - Ersetzt: die rundenweise Kampfart `ko` aus [ADR 0036](0036-ko-kampf-lebenspunkte.md); der Bänderkampf ([ADR 0028](0028-kampf-baenderkampf.md)) bleibt
 
@@ -14,7 +14,7 @@ Bänder- und K.-o.-Kampf spielen sich gleich. Der Auftraggeber möchte den Kampf
 2. **Reflexe** sind aus Wendigkeit und Gelassenheit abgeleitet, kein neues Attribut mit Genen.
 3. Ohne genug Kraft ist ein **Angriff gesperrt**; Abwehr geht immer, dann schwächer.
 4. **Finten** sind ein Abbruch des Anlaufs, dem der echte Angriff folgt (das Umschwenken auf den anderen Angriff war im Probespiel zu schwer); der Spieler täuscht, indem er im eigenen Anlauf eine Abwehrtaste drückt. Das **Ruhige Auge** ist eine Zeitlupe auf Knopfdruck, **Mut** bestimmt bei wenig Lebenspunkten, wie schnell sich die Kraft füllt. Der Ring über dem Angreifer gehört fest zum Spiel.
-5. Es kommt **nach 1.0**, auf dem Zweig `post-1.0/echtzeit-kampf`.
+5. Es war für **nach 1.0** geplant; der Auftraggeber hat es nach dem Spieltest vorgezogen (2026-12-27).
 
 ## Umsetzung
 

@@ -34,6 +34,8 @@ import {
 } from './grundlagen.ts';
 import { ABSENDER, schreibeBrief } from './post.ts';
 import { schreibeBindungsmomente } from './bindungsmomente.ts';
+import { aufnahmen } from './sprechen.ts';
+import { sprichSiegerurkunde } from './sprechtexte.ts';
 import {
   type Begegnung, type Bindungsstufe, type Brief, type Disziplin, type Drache, type Fuehrung, type Gegner, type Korridor, type Liga,
   type GestuetVerweis, type Personal, type Platzierung, type RivalenErstbegegnung, type SchauNennung, type Spielstand, Spielfehler, type Start, type StartErgebnis, type Stimmung,
@@ -784,7 +786,7 @@ function schliesseStartAb(
     ];
     s = schreibeBrief(s, {
       art: 'urkunde', absender: `${ABSENDER.festkomitee} ${v.name}`, betreff: `Siegerurkunde für ${d.rufname}`,
-      drachenId: d.id, veranstaltungId: v.id,
+      drachenId: d.id, veranstaltungId: v.id, aufnahmen: aufnahmen(sprichSiegerurkunde()),
       text: `Hiermit wird beurkundet: ${d.name} gewinnt ${wettbewerbImAkkusativ(v.liga, v.disziplin, v.modus)} `
         + `${mitFesttag('bei', fest)}, Jahr ${jahr}. Ergebnis: ${ergebnisText(v.disziplin, wert)}.`
         + (feld.length > 2 ? ` ${feld.length - 1} Drachen hatten das Nachsehen.` : feld.length === 2 ? ' Ein Drache hatte das Nachsehen.' : '')

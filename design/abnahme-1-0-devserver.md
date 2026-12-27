@@ -1,6 +1,6 @@
 # Abnahme vor 1.0 – im Spiel prüfen (Devserver)
 
-Stand: 2026-12-26. Offen ist nur noch E3, das Umdekorieren der Räume.
+Stand: 2026-12-27. Offen sind E3, das Umdekorieren der Räume, und Block G, die vorgezogenen Features.
 
 **Starten:** `npm run -w packages/app dev`. Jeder Link öffnet den passenden Vorführstand auf <http://localhost:5180>.
 **Tasten:** `W` weiter bis zum nächsten Halt (`Umschalt+W` +1 Woche) · `P` Post · `Z` Zuchtbuch · `E` Abenteuerbuch · `B` Handbuch · `J` Plan der Jahreszeit · `H` Hotspots · `M` Menü.
@@ -13,6 +13,22 @@ Schon abgenommen am 2026-12-11: Einstieg und Gründung, Räume, Minispiele und K
 ## E. Technik am eigenen Rechner
 
 - [ ] **E3 Räume umdekorieren** → [Atelier](http://localhost:5180/?demo=ausgebaut#/hof?fenster=atelier), nur mit laufendem Bildserver: Kommt das gewählte Thema mit dem Verfahren vom 2026-12-11 deutlich genug an?
+
+---
+
+## G. Vorgezogene Features (2026-12-27)
+
+Je Punkt: Verständlich? Texte gut? Zahlen (Kosten, Fristen, Belohnung) stimmig? Hintergrund im jeweiligen ADR.
+
+- [ ] **G1 Hoffest** ([ADR 0049](entscheidungen/0049-eigener-festtag.md)) → [Einladung](http://localhost:5180/?demo=rivalen#/kontor?fenster=hoffest), [Woche des Fests](http://localhost:5180/?demo=hoffest#/stadt?fenster=anschlagbrett)
+- [ ] **G2 Gestütschronik** ([ADR 0052](entscheidungen/0052-gestuetschronik.md)) → [Doppelseite](http://localhost:5180/?demo=zucht#/kontor?fenster=chronik): Auswahl der Momente, Bild des Jahres, Ort im Menü statt eines Buchs im Kontor
+- [ ] **G3 Wildfang-Reisen** ([ADR 0051](entscheidungen/0051-wiederholbare-wildfang-reisen.md)) → [Wandkarte](http://localhost:5180/?demo=wildfang#/kontor?fenster=karte): Lohnt sich eine Reise im Spätspiel?
+- [ ] **G4 Zuchttausch** ([ADR 0053](entscheidungen/0053-zuchttausch-mit-rivalen.md)) → [Aktenschrank](http://localhost:5180/?demo=zuchttausch#/kontor?fenster=aktenschrank), dort Ammerland oder Wolkenweid
+- [ ] **G5 Besuch** ([ADR 0054](entscheidungen/0054-besuch-auf-dem-gestuet.md)) → [Ein Züchter kommt](http://localhost:5180/?demo=besuch#/hof?fenster=besuch), [die Dorfkinder](http://localhost:5180/?demo=besuchMoment#/hof?fenster=besuch)
+- [ ] **G6 Verkauf beim Krämer** ([ADR 0055](entscheidungen/0055-verkauf-beim-kraemer.md)) → [Krämer Kaspar](http://localhost:5180/?demo=kraemer#/stadt?fenster=kraemer)
+- [ ] **G7 Szenarien** ([ADR 0056](entscheidungen/0056-szenario-modus.md)) → [Auswahl](http://localhost:5180/?demo=start#/hof?fenster=gruenden:szenario), [laufend](http://localhost:5180/?demo=szenario#/hof?fenster=szenario), [geschafft](http://localhost:5180/?demo=szenarioGeschafft#/hof?fenster=szenario), [verfehlt](http://localhost:5180/?demo=szenarioVerfehlt#/hof?fenster=szenario)
+- [ ] **G8 Spieltest Spätspiel:** ein paar Jahre im eigenen Gestüt spielen. Halten Hoffest und Reisen das Gold in Bewegung, ohne dass es dauernd fehlt? (In 8 von 30 simulierten Läufen lag der Ruf mit Hoffest niedriger als ohne, [Balancing](beobachtungen/spielgefuehl-und-balancing.md).)
+- [ ] **G9 Sprachausgabe** ([ADR 0059](entscheidungen/0059-sprachausgabe-stimmen.md)), Ton an: [Jost](http://localhost:5180/?demo=rivalen#/hof?fenster=person:stallbursche), [Rieke](http://localhost:5180/?demo=rivalen#/stadt?fenster=haendler), [Besuch der Dorfkinder](http://localhost:5180/?demo=besuchMoment#/hof?fenster=besuch), [Post](http://localhost:5180/?demo=rivalen#/kontor?fenster=post), dazu einen Ausflug. Nach dem Laden einmal klicken, vorher erlaubt der Browser keinen Ton. Gefallen die neuen Sätze der Figuren? Stört etwas beim Vorlesen? Der Lautsprecher im Fensterkopf schaltet dauerhaft stumm.
 
 ---
 

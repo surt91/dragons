@@ -15,7 +15,7 @@
 -->
 <script lang="ts">
   import {
-    type BriefArt, type LocusId, type SchlupfbriefInfo, auftragInfo, aushaengeschildImBrief, beiGestuet, briefTon, deckanfrageInfo,
+    type BriefArt, type LocusId, type SchlupfbriefInfo, auftragInfo, aushaengeschildImBrief, beiGestuet, type BesuchsStatus, besuchInfo, briefTon, deckanfrageInfo,
     gebeAuftragAuf, lehneAuftragAb, lehneDeckanfrageAb, liefereAuftrag, markiereGelesen, nehmeAuftragAn, nehmeDeckanfrageAn,
     schlupfbriefInfo, sichtbareInfo, stallDrachen, kalender, preiseAmFesttag, preiseDerEhrung, ungelesenePost, urkundeVon, veranstaltung,
   } from '@drachen/kern';
@@ -61,12 +61,14 @@
     readonly ehrung: boolean;
     /** Führt zum Anschlagbrett in der Stadt. */
     readonly anschlagbrett: boolean;
+    /** Kündigt einen Besuch an und führt zu ihm, solange er der jüngste ist (`besuchInfo`). */
+    readonly besuch: boolean;
     /** Alltagspost mit dem roten Siegel: nur, was Verband oder Festkomitee schickt. Private Briefe tragen keines. */
     readonly rotesSiegel: boolean;
   }
 
   const STANDARD: BriefAnzeige = {
-    tierBild: false, urkunde: null, zeitraum: false, namenHinweis: false, schlupf: false, ehrung: false, anschlagbrett: false, rotesSiegel: false,
+    tierBild: false, urkunde: null, zeitraum: false, namenHinweis: false, schlupf: false, ehrung: false, anschlagbrett: false, besuch: false, rotesSiegel: false,
   };
 
   /** Darstellung und Zusatzaktionen je Briefart – vollständig, damit eine neue BriefArt hier einen Typfehler meldet. */
@@ -87,7 +89,9 @@
     auftrag: STANDARD,
     deckanfrage: { ...STANDARD, tierBild: true },
     abenteuerbrief: STANDARD,
+    besuch: { ...STANDARD, besuch: true },
     ehreneinladung: { ...STANDARD, tierBild: true, urkunde: { titel: 'Einladung an den Hof', farbe: 'hof' } },
+    atelier: STANDARD,
   } as const satisfies Readonly<Record<BriefArt, BriefAnzeige>>;
 
   let { briefId, schliessen }: Props = $props();
@@ -133,6 +137,7 @@
   /** Wiederkehrende Briefabsender mit eigenem Porträt (Daten statt Fallunterscheidung). */
   const ABSENDER_PORTRAET: Readonly<Record<string, { readonly bild: string; readonly name: string; readonly rolle: string }>> = {
     'Odila vom Bergsee': { bild: 'portraets/odila', name: 'Odila vom Bergsee', rolle: 'Chronistin' },
+    'Die Malerin': { bild: 'portraets/malerin', name: 'Malerin', rolle: 'Atelier in der Stadt' },
   };
   const absenderPortraet = $derived(brief ? (ABSENDER_PORTRAET[brief.absender] ?? null) : null);
   /** Urkunden und Ehrungen stehen als Urkundenblatt mit Rahmen, Überschrift und Siegel im Brief. */
@@ -159,6 +164,14 @@
   /** Lebt als Halter-Tier: im Zuchtbuch nachschlagen. */
   const inDerLinie = $derived(drache && drache.status !== 'verkauft' && drache.status !== 'fremd' ? drache : undefined);
   /** Lieferauftrag (ADR 0035): Details, Status, passende Drachen. */
+  /** Angekündigter Besuch: Knopf zu seinem Fenster, nur solange es etwas zu tun oder zu sehen gibt. */
+  const BESUCH_KNOPF = {
+    offen: 'Drachen zeigen', gezeigt: 'Moment ansehen', abgesagt: null, verstrichen: null,
+  } as const satisfies Readonly<Record<BesuchsStatus, string | null>>;
+  const besuchKnopf = $derived.by(() => {
+    const b = art?.besuch ? besuchInfo(s) : null;
+    return b && b.woche === brief?.woche ? BESUCH_KNOPF[b.status] : null;
+  });
   const auftrag = $derived(brief?.auftragId ? auftragInfo(s, brief.auftragId) : null);
   /** Deckanfrage (ADR 0035): Details, Status, Prüfgrund. */
   const deckanfrage = $derived(brief?.deckanfrageId ? deckanfrageInfo(s, brief.deckanfrageId) : null);
@@ -182,7 +195,7 @@
 {/snippet}
 
 {#if brief}
-  <Fenster art="pergament" klasse={amtlich ? 'amtlich' : urkunde ? 'urkundenblatt' : absenderSiegel ? 'alltag gesiegelt' : 'alltag'} titel={brief.betreff} untertitel={amtlich ? datumText(brief.woche) : undefined} portraet={absenderPortraet ? briefPortraet : undefined} onschliessen={schliessen}>
+  <Fenster art="pergament" klasse={amtlich ? 'amtlich' : urkunde ? 'urkundenblatt' : absenderSiegel ? 'alltag gesiegelt' : 'alltag'} titel={brief.betreff} untertitel={amtlich ? datumText(brief.woche) : undefined} portraet={absenderPortraet ? briefPortraet : undefined} aufnahmen={brief.aufnahmen} onschliessen={schliessen}>
     {#snippet briefkopf()}
       {#if amtlich}
         <Siegel groesse="3.2rem" baender={false} />
@@ -340,6 +353,7 @@
       {/if}
       {#if aktuell}<button class="knopf leise" type="button" onclick={() => oberflaeche.ersetze({ art: 'halt' })}>Was jetzt ansteht</button>{/if}
       {#if brief.rivale}<button class="knopf leise" type="button" onclick={() => oberflaeche.oeffne({ art: 'rivale', rivaleId: brief.rivale!.id })}><Piktogramm name="person" /> Dossier</button>{/if}
+      {#if besuchKnopf}<button class="knopf leise" type="button" data-zum-besuch onclick={() => oberflaeche.oeffne({ art: 'besuch' })}><Piktogramm name="person" /> {besuchKnopf}</button>{/if}
       {#if art?.ehrung}<button class="knopf leise" type="button" onclick={() => oberflaeche.oeffne({ art: 'jahreswertung' })}>Jahreswertung</button>{/if}
       {#if ehrungsJahr !== null}{@const jahr = ehrungsJahr}<button class="knopf leise" type="button" data-zur-preisverleihung onclick={() => oberflaeche.oeffne({ art: 'preisverleihung', anlass: { art: 'ehrung', jahr } })}>Preisverleihung</button>{/if}
       {#if urkundenFesttag}{@const festtagId = urkundenFesttag}<button class="knopf leise" type="button" data-zur-preisverleihung onclick={() => oberflaeche.oeffne({ art: 'preisverleihung', anlass: { art: 'festtag', festtagId } })}>Preisverleihung</button>{/if}
@@ -348,6 +362,7 @@
           <button class="knopf" class:leise={unbenannt.length > 1} type="button" onclick={() => oberflaeche.oeffne({ art: 'name', drachenId: d.id })}><Piktogramm name="stift" /> {kurzname(d)}: Namen geben</button>
         {/each}
       {/if}
+      {#if brief.atelier}{@const ziel = brief.atelier}<button class="knopf leise" type="button" data-ins-atelier onclick={() => oberflaeche.ersetze({ art: 'atelier', ziel })}>Ins Atelier</button>{/if}
       {#if art?.anschlagbrett}<button class="knopf leise" type="button" onclick={() => { oberflaeche.betrete('stadt'); oberflaeche.oeffne({ art: 'anschlagbrett' }); }}>Zum Anschlagbrett</button>{/if}
       {#if drache && (drache.status === 'stall' || drache.status === 'ruhestand')}<button class="knopf leise" type="button" onclick={() => oberflaeche.betrete('box', drache.id)}>Zu {kurzname(drache)}</button>{/if}
       {#if naechster}<button class="knopf leise" type="button" onclick={() => { oberflaeche.schliesse(); oberflaeche.oeffneBrief(naechster); }}>Nächster Brief ({ungelesenePost(s)})</button>{/if}

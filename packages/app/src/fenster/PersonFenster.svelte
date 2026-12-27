@@ -1,14 +1,16 @@
 <!-- Gespräch mit einer angestellten Person: Rolle, Stufe, Erfahrung, Fortbildung, Gehalt, Wirkung; entlassen (außer dem Stallburschen). -->
 <script lang="ts">
   import {
-    PERSONAL_HOECHSTSTUFE, type Personal, STALLBURSCHE, entlassePersonal, kalender, personalStatus, pruefeEntlassen, schickeAufFortbildung,
+    PERSONAL_HOECHSTSTUFE, type Personal, STALLBURSCHE,  entlassePersonal, kalender, personalStatus, pruefeEntlassen, schickeAufFortbildung,
   } from '@drachen/kern';
+  import { untrack } from 'svelte';
   import Fenster from './Fenster.svelte';
   import Portraet from './Portraet.svelte';
   import Aktionsknopf from '../lib/komponenten/Aktionsknopf.svelte';
   import Info from '../lib/komponenten/Info.svelte';
   import type { InfoSchluessel } from '../lib/katalog.ts';
   import { spiel } from '../lib/spiel.svelte.ts';
+  import { fortbildungsspruch, personalspruch } from '../lib/spruchwahl.ts';
   import { anzahl } from '../raeume/hilfen.ts';
   import { personBild, rolleText, stufeText, wirkungText } from './hilfen.ts';
   import { formatGold } from '../lib/texte.ts';
@@ -18,49 +20,32 @@
     schliessen: () => void;
   }
 
-  /** Persönlicher Gruß je angestellter Person (alle im „du“-Ton, klar unterscheidbare Stimmen). */
-  const GRUSS_NACH_ID: Readonly<Partial<Record<string, string>>> = {
-    [STALLBURSCHE.id]: '„Die Tröge sind voll, und deine Starts übernehme ich jederzeit gern.“',
-    'flugjockey-wendel': '„Mit gutem Wind holen wir aus jedem deiner Flieger noch ein Stück heraus.“',
-    'flugjockey-ilka': '„Ich fliege nur auf Bestzeit – gib mir deine schnellsten Tiere.“',
-    'handlerin-ammerland': '„Haltung, Gang und Glanz entscheiden im Ring – ich mache deine Drachen vorzeigbar.“',
-    'schiessmeister-konrad': '„Ruhig atmen, sauber anlegen – am Schießstand zählt jeder Funke.“',
-    'arenameister-bruno': '„Im Ring schaut man dem Gegner in die Augen, nicht auf die Bänder.“',
-    'talentspaeher-rudi': '„Ich schaue mir deine Drachen genau an – ein paar Stufen erkenne ich immer.“',
-    'talentspaeherin-marga': '„Keine groben Schätzungen bei mir: Ich nenne dir jeden Wert auf den Punkt.“',
-    'tieraerztin-hella': '„Ich prüfe das Blut auf Erbkrankheiten und pflege Blessuren rasch wieder gesund.“',
-    'farbkundler-lorenz': '„Jeder Schimmer verrät sich in den Schuppen – ich lese Farbe und Muster ab.“',
-    'anatomin-verena': '„Knochenbau, verdeckte Flügelanlagen und das Potenzial zeigen sich mir schon am Wuchs.“',
-  };
-
-  /** Standard-Gruß und Darstellung je Rolle – vollständig, damit eine neue Personalrolle hier einen Typfehler meldet. */
+  /** Darstellung je Rolle – vollständig, damit eine neue Personalrolle hier einen Typfehler meldet. */
   const ROLLE_ANZEIGE = {
     coach: {
-      gruss: '„Schick mich zu den Starts, wenn du selbst nicht führen willst.“',
       info: 'coach',
       koennen: (person: Personal) => `${person.stufe} von ${PERSONAL_HOECHSTSTUFE.coach}`,
     },
     wissenschaftler: {
-      gruss: '„Ich sage dir, was ich in deinen Tieren sehe.“',
       info: 'wissenschaftler',
       koennen: stufeText,
     },
-  } as const satisfies Readonly<Record<Personal['rolle'], { readonly gruss: string; readonly info: InfoSchluessel; readonly koennen: (person: Personal) => string }>>;
-
-  const grussFuer = (person: Personal): string => GRUSS_NACH_ID[person.id] ?? ROLLE_ANZEIGE[person.rolle].gruss;
+  } as const satisfies Readonly<Record<Personal['rolle'], { readonly info: InfoSchluessel; readonly koennen: (person: Personal) => string }>>;
 
   let { personalId, schliessen }: Props = $props();
   const s = $derived(spiel.stand);
   const p = $derived(s.personal.find((x) => x.id === personalId));
   const status = $derived(p ? personalStatus(s, p.id) : null);
+  const gruss = untrack(() => (p ? personalspruch(p) : null));
+  const spruch = $derived(p && status?.fortbildung ? fortbildungsspruch(p, kalender(status.fortbildung.bisWoche).wocheImJahr) : gruss);
   let fragen = $state(false);
 </script>
 
 {#if p && status}
   {@const anzeige = ROLLE_ANZEIGE[p.rolle]}
-  <Fenster titel={p.name} untertitel={rolleText(p)} onschliessen={schliessen}>
+  <Fenster titel={p.name} untertitel={rolleText(p)} aufnahmen={spruch?.aufnahmen} onschliessen={schliessen}>
     {#snippet portraet()}<Portraet name={p.name} rolle={rolleText(p)} bild={personBild(p)} />{/snippet}
-    <p class="rede">{status.fortbildung ? `„Ich bin auf Fortbildung, ab Woche ${kalender(status.fortbildung.bisWoche).wocheImJahr} wieder da.“` : grussFuer(p)}</p>
+    <p class="rede">„{spruch?.text}“</p>
     <dl class="steckbrief">
       <dt>Können</dt><dd data-personal-stufe={status.stufe}>{anzeige.koennen(p)}</dd>
       {#if !status.ausgelernt}

@@ -23,6 +23,8 @@ import {
 } from './grundlagen.ts';
 import { verkaufspreis } from './markt.ts';
 import { briefschluss, schreibeBrief } from './post.ts';
+import { aufnahmen } from './sprechen.ts';
+import { sprichHalterbrief } from './sprechtexte.ts';
 import { zuchtRuf } from './wettbewerb.ts';
 import {
   type Brief, type Drache, type Ei, type EiBesonderheit, type Ereignis, type GeraetId, type HalterEi, type Spielstand,
@@ -132,7 +134,7 @@ function schluepfeBeimHalter(stand: Spielstand, h: HalterEi, zufall: Zufall): { 
   if (!e.schlupfSicher && !zufall.chance(schlupfchance(e))) {
     s = schreibeBrief(s, {
       art: 'schlupfbrief', absender: halter.name, betreff: `Ein taubes Ei von ${mutterName}`, eiId: e.id, halterId: halter.id,
-      text: schlupfText(s, h, halter, null, undefined),
+      text: schlupfText(s, h, halter, null, undefined), aufnahmen: aufnahmen(sprichHalterbrief(halter, 'taub')),
     });
     return { stand: s, ereignisse: [{ art: 'taubesEi', text: `Bei ${halter.name} ist ein Ei von ${mutterName} taub geblieben.` }] };
   }
@@ -157,7 +159,7 @@ function schluepfeBeimHalter(stand: Spielstand, h: HalterEi, zufall: Zufall): { 
   }
   s = schreibeBrief(s, {
     art: 'schlupfbrief', absender: halter.name, betreff: `${rufname} ist geschlüpft`, drachenId: kind.id, eiId: e.id, halterId: halter.id,
-    text: schlupfText(s, h, halter, kind, e.besonderheit),
+    text: schlupfText(s, h, halter, kind, e.besonderheit), aufnahmen: aufnahmen(sprichHalterbrief(halter, 'schlupf')),
   });
   const ereignisse: Ereignis[] = [{ art: 'schlupfbrief', text: `Bei ${halter.name} ist ${rufname} geschlüpft.`, drachenId: kind.id }];
   if (e.besonderheit) ereignisse.push({ art: 'mutation', text: `Etwas Besonderes bei ${rufname}: ${e.besonderheit.text}`, drachenId: kind.id });
@@ -207,6 +209,7 @@ export function abschiedBeiHaltern(stand: Spielstand): { stand: Spielstand; erei
         + `Danke, dass ${d.geschlecht === 'weiblich' ? 'sie' : 'er'} bei uns sein durfte.\n\n`
         + (halter ? briefschluss(`In Dankbarkeit grüßt aus ${halter.ort}`, halter.name) : 'In Dankbarkeit'),
       folgen: ['Ein Platz im Zuchtbuch ist frei'],
+      ...(halter ? { aufnahmen: aufnahmen(sprichHalterbrief(halter, 'abschied')) } : {}),
     });
     ereignisse.push({ art: 'abschied', text: `${d.rufname} ist bei ${halter?.name ?? 'einem Halter'} zur Drachenruh geflogen.`, drachenId: d.id });
   }

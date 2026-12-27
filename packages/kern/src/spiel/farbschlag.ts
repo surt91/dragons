@@ -22,8 +22,10 @@ import { GEN_KATALOG } from '../genetik/katalog.ts';
 import { ausdruecken } from '../genetik/phaenotyp.ts';
 import type { AllelId, LocusId } from '../genetik/typen.ts';
 import { FARBSCHLAG } from './daten/zucht.ts';
-import { hauptart, idNummer, istEigen } from './grundlagen.ts';
+import { aufzaehlung, hauptart, idNummer, istEigen } from './grundlagen.ts';
 import { ABSENDER, AMTLICHER_GRUSS, briefschluss, schreibeBrief } from './post.ts';
+import { aufnahmen } from './sprechen.ts';
+import { sprichVerband } from './sprechtexte.ts';
 import { idealstandardVon } from './standard.ts';
 import { ART_GENITIV, SPIEL_ARTEN } from './daten/arten.ts';
 import { type AnerkannterFarbschlag, type Drache, type Spielstand, Spielfehler } from './typen.ts';
@@ -184,6 +186,7 @@ export function meldeFarbschlagAn(stand: Spielstand, a: FarbschlagAnmeldung): Fa
         + `Zu unserem Bedauern kann er derzeit nicht anerkannt werden. ${ablehnung}\n\n`
         + `Eine erneute Anmeldung steht Ihnen jederzeit offen.\n\n${briefschluss(AMTLICHER_GRUSS, ABSENDER.verband)}`,
       folgen: [`Prüfgebühr ${FARBSCHLAG.gebuehr} Gold einbehalten`],
+      aufnahmen: aufnahmen(sprichVerband('farbschlagAbgelehnt')),
     });
     return { stand: s, farbschlag: null, ablehnung, gebuehr: FARBSCHLAG.gebuehr, rufAenderung: 0, rufGedeckelt: false };
   }
@@ -203,13 +206,10 @@ export function meldeFarbschlagAn(stand: Spielstand, a: FarbschlagAnmeldung): Fa
     text: `Hiermit erkennt der Verband der Drachenzüchter den Farbschlag „${name}“ des ${ART_GENITIV[a.art]} an. `
       + `Gezüchtet wurde er vom Gestüt ${stand.gestuet.name}, begründet mit ${aufzaehlung(tiere.map((d) => d.rufname))}.\n\n`
       + 'Der Farbschlag wird fortan auf der Standardtafel geführt. Der Verband beglückwünscht Sie herzlich.',
+    aufnahmen: aufnahmen(sprichVerband('farbschlag')),
     ...(ruf.ruf > 0 || ruf.gedeckelt ? { folgen: [...(ruf.ruf > 0 ? [`Ruf +${ruf.ruf}`] : []), ...(ruf.gedeckelt ? ['Kein Ruf mehr aus der Zucht'] : [])] } : {}),
   });
   return { stand: s, farbschlag, ablehnung: null, gebuehr: FARBSCHLAG.gebuehr, rufAenderung: ruf.ruf, rufGedeckelt: ruf.gedeckelt };
-}
-
-function aufzaehlung(namen: readonly string[]): string {
-  return namen.length <= 1 ? (namen[0] ?? '') : `${namen.slice(0, -1).join(', ')} und ${namen[namen.length - 1]}`;
 }
 
 /** Anerkannte Farbschläge (für Standardtafel und Kontor), optional nur einer Art. */

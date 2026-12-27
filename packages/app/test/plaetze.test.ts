@@ -163,20 +163,20 @@ describe('Suche nach dem vermissten Gestüt', () => {
 
   it('ganz neuer Spieler: beginnt am ersten Platz, ohne Neuladen und ohne Schreibzugriff', async () => {
     const b = new Browser();
-    expect(await suche(b)).toEqual({ neuLaden: false, hinweis: null });
+    expect(await suche(b)).toEqual({ neuLaden: null, hinweis: null });
     expect(b.ls.size).toBe(0);
   });
 
   it('ein ladbares Gestüt geht auf', async () => {
     const b = ruhtErster(A);
-    expect(await suche(b)).toEqual({ neuLaden: true, hinweis: null });
+    expect(await suche(b)).toEqual({ neuLaden: 'gestuet', hinweis: null });
     expect(bestimmeStart(b.speicher)).toMatchObject({ platz: ERSTER_PLATZ, geladen: { art: 'geladen' } });
   });
 
   it('ein nicht ladbares bleibt in der Ablage unberührt', async () => {
     const b = ruhtErster('kaputt');
     const e = await suche(b);
-    expect(e.neuLaden).toBe(true);
+    expect(e.neuLaden).toBe('neuesSpiel');
     expect(e.hinweis).toContain('Unlesbar');
     await spieleWeiter(b);
     expect(b.idb.get(ERSTER_PLATZ)?.daten.spielstand).toBe('kaputt');
@@ -187,7 +187,7 @@ describe('Suche nach dem vermissten Gestüt', () => {
     ['wirft', () => Promise.reject(new Error('Kein IndexedDB'))],
   ])('Ablage %s: der Stand dort überlebt, und niemand schaltet nachträglich um', async (_, liste) => {
     const b = ruhtErster(A);
-    expect(await suche(b, { ...b.u, ablage: { ...b.ablage, liste } })).toMatchObject({ neuLaden: true });
+    expect(await suche(b, { ...b.u, ablage: { ...b.ablage, liste } })).toMatchObject({ neuLaden: 'neuesSpiel' });
     await new Promise((ok) => setTimeout(ok, 40));
     await spieleWeiter(b);
     expect(b.idb.get(ERSTER_PLATZ)?.daten.spielstand).toBe(A);
@@ -197,7 +197,7 @@ describe('Suche nach dem vermissten Gestüt', () => {
     const b = alterEinzelstand();
     vermerkeAufschrift(b.speicher, ERSTER_PLATZ, auf('A'));
     b.ls.delete(platzSchluessel('spielstand', ERSTER_PLATZ));
-    expect(await suche(b)).toEqual({ neuLaden: false, hinweis: null });
+    expect(await suche(b)).toEqual({ neuLaden: null, hinweis: null });
     await spieleWeiter(b);
   });
 });

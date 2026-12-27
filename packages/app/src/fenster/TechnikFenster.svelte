@@ -1,15 +1,14 @@
 <!--
   Technik üben (besonderer Tag; Sattel in der Boxansicht, Plan der Jahreszeit, Zuwendung): alle Techniken je Disziplin
   mit Fortschritt (ein Tag = ein Drittel des Wegs, mit Mentor die Hälfte: `t.tage`), gelernt bzw. begonnen,
-  Anwendungsfall, Üben und Vergessen (höchstens vier begonnene oder gelernte Techniken je Drache, ein laufender
-  Lehrauftrag belegt einen Platz; Vergessen kostet keinen Tag). Meistertechniken (ADR 0022) übt man nicht: Sie zeigen ihre
+  Anwendungsfall, Üben (beliebig viele Techniken je Drache, ADR 0060). Meistertechniken (ADR 0022) übt man nicht: Sie zeigen ihre
   Wirkung im Minispiel und führen zum Trainingsplatz, wo ein Coach sie lehrt; läuft ein Lehrauftrag, steht sein
   Fortschritt hier. Was man üben kann, steht zuerst. Kann der Drache gerade gar nicht üben, steht der Grund oben; das Fenster bleibt trotzdem nutzbar.
 -->
 <script lang="ts">
   import {
-    DISZIPLINEN, DISZIPLIN_NAMEN, RENNKLASSEN, RENNKLASSE_REIHENFOLGE, TECHNIK, type TechnikInfo, type TechnikLernart, belegteTechnikPlaetze,
-    besondereTage, lehrauftraege, pruefeTechnikUeben, pruefeVergessen, technikInfo, uebeTechnik, vergesseTechnik,
+    DISZIPLINEN, DISZIPLIN_NAMEN, RENNKLASSEN, RENNKLASSE_REIHENFOLGE, type TechnikInfo, type TechnikLernart,
+    besondereTage, lehrauftraege, pruefeTechnikUeben, technikInfo, uebeTechnik,
   } from '@drachen/kern';
   import Fenster from './Fenster.svelte';
   import Aktionsknopf from '../lib/komponenten/Aktionsknopf.svelte';
@@ -33,7 +32,6 @@
   const d = $derived(s.drachen[drachenId]);
   const liste = $derived(d ? technikInfo(s, drachenId) : []);
   const tage = $derived(besondereTage(s));
-  const aktiv = $derived(d ? belegteTechnikPlaetze(s, d) : 0);
   const grund = $derived(pruefeTechnikUeben(s, drachenId));
   const auftrag = $derived(lehrauftraege(s).find((a) => a.drachenId === drachenId));
   /** Abzeichen je Lernart (Kampftechniken aus besonderen Tagen tragen keins) und Reihenfolge: Übbare Techniken stehen vor den Meistertechniken. */
@@ -61,7 +59,8 @@
   });
   /** Das Info-Zeichen der Meistertechnik steht nur beim ersten Vorkommen im Fenster. */
   const ersteMeister = $derived(gruppen.flatMap((g) => g.techniken).find((t) => LERNART[t.lernart].abzeichen !== null)?.id);
-  let vergessenFragen = $state<string | null>(null);
+  /** Ebenso das Info-Zeichen zum Üben: am ersten Knopf „Üben“. */
+  const ersteUebung = $derived(gruppen.flatMap((g) => g.techniken).find((t) => t.lernart === 'uebung' && !t.gelernt)?.id);
 
   function ueben(t: TechnikInfo): void {
     const r = spiel.tueMit((st) => uebeTechnik(st, drachenId, t.id));
@@ -71,15 +70,10 @@
   function zumTrainingsplatz(): void {
     oberflaeche.betrete('trainingsplatz');
   }
-  function vergessen(t: TechnikInfo): void {
-    vergessenFragen = null;
-    spiel.tue((st) => vergesseTechnik(st, drachenId, t.id), `${d ? kurzname(d) : 'Der Drache'} hat ${t.name} vergessen.`);
-  }
 </script>
 
 {#if d}
   <Fenster breite="breit" titel="Technik üben: {kurzname(d)}" untertitel="{anzahl(tage.uebrig, 'besonderer Tag', 'besondere Tage')} übrig" onschliessen={schliessen}>
-    <p class="klein">{aktiv} von {TECHNIK.maxAktiv} Techniken begonnen oder gelernt<Info von="technikUeben" />.</p>
     {#if grund}<p data-technik-grund><Piktogramm name="warnung" /> {grund}</p>{/if}
     {#if auftrag}<p class="klein" data-lehrauftrag-hinweis>{auftrag.coach} lehrt {auftrag.technik}, {auftrag.wochen} von {auftrag.gesamt} Wochen<Info von="lehrauftrag" />.</p>{/if}
     <div class="zwei-spalten gruppen">
@@ -107,20 +101,11 @@
                       <span class="klein">{t.fortschritt} von {t.tage} Tagen</span>
                     </div>
                     {#if t.mentor && !t.gelernt}<span class="klein">Mentor: {t.mentor}<Info von="mentor" /></span>{/if}
-                    {#if !t.gelernt}<Aktionsknopf art="leise klein" grund={t.grund} onclick={() => ueben(t)}>Üben (1 Tag)</Aktionsknopf>{/if}
+                    {#if !t.gelernt}<Aktionsknopf art="leise klein" grund={t.grund} onclick={() => ueben(t)}>Üben (1 Tag)</Aktionsknopf>{#if ersteUebung === t.id}<Info von="technikUeben" />{/if}{/if}
                   {:else if t.lernart === 'lehrauftrag'}
                     {#if !t.gelernt && auftrag?.technikId !== t.id}<button class="knopf klein leise" type="button" data-zum-trainingsplatz onclick={zumTrainingsplatz}>Zum Trainingsplatz</button>{/if}
                   {:else}
                     <span>{unbekannt(t.lernart)}</span>
-                  {/if}
-                  {#if t.aktiv}
-                    {#if vergessenFragen === t.id}
-                      <span class="klein">{t.name} wirklich vergessen?</span>
-                      <button class="knopf moos klein" type="button" onclick={() => vergessen(t)}>Ja, vergessen</button>
-                      <button class="knopf leise klein" type="button" onclick={() => (vergessenFragen = null)}>Nein</button>
-                    {:else}
-                      <Aktionsknopf art="leise klein" grund={pruefeVergessen(s, drachenId, t.id)} onclick={() => (vergessenFragen = t.id)}>Vergessen</Aktionsknopf>
-                    {/if}
                   {/if}
                 </div>
               </article>

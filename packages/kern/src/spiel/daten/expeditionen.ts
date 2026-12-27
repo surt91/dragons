@@ -73,6 +73,11 @@ export interface ExpeditionDef {
   readonly glanz: ExpeditionZugabeDef;
   /** Brief bei Misserfolg: Der Drache kehrt erschöpft um; man kann es später wieder versuchen. */
   readonly misserfolg: string;
+  /**
+   * Wildfang-Reise (ADR 0051): geht immer wieder, auch nachdem sie gelungen ist. Dafür gelten die Regeln in
+   * `WILDFANGREISE` (bekannt nach, Pause, Training, keine Hilfe durch frühere Versuche). Fehlt = einmalig.
+   */
+  readonly wiederholbar?: true;
 }
 
 /**
@@ -167,15 +172,100 @@ export const EXPEDITIONEN = {
     probe: { werte: ['geschwindigkeit', 'staerke', 'ausdauer'], wesen: ['mutig', 'gelassen'], schwierigkeit: 40 },
     unterwegs: 'Auf den Weiden grasen wilde Wyvern. {name} legt sich ruhig ins Gras, und ein Junges kommt neugierig näher. Ich glaube, es folgt uns bald.',
     erfolg: {
-      text: 'Der junge Wyvern ist uns bis zur Klippe gefolgt und flog an der Seite von {name} mit uns heim. Noch ist er scheu, aber an {name} hält er sich.',
+      text: 'Der junge Wyvern ist uns bis zur Klippe gefolgt und flog an der Seite von {name|deinem Drachen} mit uns heim. Noch ist er scheu, aber an {name} hält er sich.',
       bindung: 3, wildfang: { art: 'wyvern', alterWochen: 18 },
     },
     glanz: { text: 'Am Abend tanzten die Wyvern im Wind. {name} hat eine Feder ihres Kamms gefunden.', fundstueck: 'wyvernfeder' },
     misserfolg: 'Die Herde hat uns früh gewittert und wich aufs offene Meer aus. {name} ist müde vom weiten Flug, doch die Inseln laufen uns nicht davon.',
   },
+  // Wildfang-Reisen (ADR 0051): je Art eine Region, wiederholbar nach `WILDFANGREISE`. Die Kosten liegen über dem
+  // höchsten Goldlohn eines Lieferauftrags (Test), damit ein Wildfang auch dort keinen Gewinn bringt.
+  funkenlichtung: {
+    name: 'Die Funkenlichtung', region: 'wald', wiederholbar: true,
+    beschreibung: 'Eine Lichtung tief im Wald, wo wilde Funkendrachen zwischen Blüten schlafen.',
+    bekannt: [], braucht: ['seil', 'proviant'], reiten: false, wochen: [4, 5], kosten: 800,
+    probe: { werte: ['wendigkeit', 'ausdauer'], wesen: ['neugierig', 'vorsichtig'], schwierigkeit: 50 },
+    unterwegs: 'Abends glimmt es hier zwischen den Zweigen, und niemand bleibt lange sitzen. {name} liegt ganz still im Farn. Ein Funkendrache hat uns heute zum ersten Mal aus der Nähe angesehen.',
+    erfolg: {
+      text: 'Er kam in der Dämmerung und fraß neben {name|deinem Drachen} aus derselben Schale. Am Morgen lief er uns nach, immer drei Bäume hinter uns. Noch traut er keiner Hand.',
+      bindung: 3, wildfang: { art: 'funkendrache', alterWochen: 18 },
+    },
+    glanz: { text: 'So eine Zeichnung habe ich an der Lichtung noch nie gesehen. Schau ihn dir in Ruhe an.' },
+    misserfolg: 'Ein Gewitter hat die Lichtung leer gefegt, und danach blieb jeder Zweig dunkel. {name} hat lange mit mir gewartet. Wir geben dem Wald jetzt Ruhe.',
+  },
+  glutkluefte: {
+    name: 'Die Glutklüfte', region: 'ruinen', wiederholbar: true,
+    beschreibung: 'Warme Felsspalten hinter den Ruinen, in denen wilde Glutdrachen hausen.',
+    bekannt: [], braucht: ['seil', 'proviant'], reiten: false, wochen: [4, 5], kosten: 800,
+    probe: { werte: ['staerke', 'ausdauer'], wesen: ['mutig', 'gelassen'], schwierigkeit: 52 },
+    unterwegs: 'Der Fels ist hier so warm, dass mein Tee nicht kalt wird. {name} hat sich einem alten Glutdrachen gezeigt und ist keinen Schritt gewichen. Seitdem dürfen wir bleiben.',
+    erfolg: {
+      text: 'Ein junger Glutdrache hat sich mit {name|deinem Drachen} im Schieben gemessen, einen ganzen Nachmittag lang. Danach trottete er hinter uns her. Er knurrt noch, wenn ich näher komme.',
+      bindung: 3, wildfang: { art: 'glutdrache', alterWochen: 18 },
+    },
+    glanz: { text: 'Die Alten der Klüfte sehen anders aus als er. In ihm steckt etwas Seltenes.' },
+    misserfolg: 'Die Klüfte rauchten stärker als sonst, und die Herde zog tiefer in den Berg. Dorthin folge ich niemandem. {name} ist rußig und müde, aber heil.',
+  },
+  ferneWeiden: {
+    name: 'Die fernen Weiden', region: 'nebelinseln', wiederholbar: true,
+    beschreibung: 'Die äußersten Inseln im Nebel, wo die großen Herden der Wyvern ziehen.',
+    bekannt: [], braucht: ['seil', 'proviant'], reiten: true, wochen: [4, 5], kosten: 800,
+    probe: { werte: ['geschwindigkeit', 'ausdauer'], wesen: ['mutig', 'gelassen'], schwierigkeit: 52 },
+    unterwegs: 'Wir sind weiter draußen als beim ersten Mal. Die Herde fliegt jeden Morgen eine Runde um die Insel, und {name} fliegt inzwischen mit. Ich zähle vom Ufer aus.',
+    erfolg: {
+      text: 'Heute drehte die Herde ab, und ein Junges blieb neben {name|deinem Drachen}. Es flog mit uns über das offene Wasser, ohne einmal zu landen. An Land hält es noch Abstand.',
+      bindung: 3, wildfang: { art: 'wyvern', alterWochen: 18 },
+    },
+    glanz: { text: 'Auf den nahen Inseln gibt es keinen wie ihn. Er muss von weit draußen stammen.' },
+    misserfolg: 'Die Herde war schneller als wir, drei Tage lang. {name} hat alles gegeben und schläft jetzt im Heu. Lass die Tiere erst wieder ruhig werden.',
+  },
+  steinmoor: {
+    name: 'Das Steinmoor', region: 'bergsee', wiederholbar: true,
+    beschreibung: 'Ein Moor hinter dem Bergsee, unter dessen Steinen wilde Lindwürmer graben.',
+    bekannt: [], braucht: ['laterne', 'seil', 'proviant'], reiten: false, wochen: [4, 5], kosten: 1000,
+    probe: { werte: ['staerke', 'ausdauer'], wesen: ['gelassen', 'vorsichtig'], schwierigkeit: 50 },
+    unterwegs: 'Nachts bebt der Boden, dann ziehen sie unter uns vorbei. {name} legt das Ohr auf die Steine und weiß vor mir, wo der nächste auftaucht. Meine Stiefel werden nie wieder trocken.',
+    erfolg: {
+      text: 'Ein junger Lindwurm steckte unter einer Steinplatte fest. {name} hat sie angehoben, und er kroch heraus und blieb. Den ganzen Heimweg grub er sich nachts neben uns ein.',
+      bindung: 3, wildfang: { art: 'lindwurm', alterWochen: 18 },
+    },
+    glanz: { text: 'Sein Rücken ist anders als bei allen, die ich im Moor gesehen habe.' },
+    misserfolg: 'Nach dem Regen stand das Moor zu hoch, und die Gänge waren leer. {name} hat mich zweimal aus dem Schlamm gezogen. Wir kommen wieder, wenn es trockener ist.',
+  },
+  wolkenterrassen: {
+    name: 'Die Wolkenterrassen', region: 'wolkenkamm', wiederholbar: true,
+    beschreibung: 'Schwebende Nebelstufen über dem Wolkenkamm, wo wilde Himmelsdrachen rasten.',
+    bekannt: [], braucht: ['fernrohr', 'seil', 'proviant'], reiten: true, wochen: [4, 5], kosten: 1200,
+    probe: { werte: ['geschwindigkeit', 'wendigkeit', 'ausdauer'], wesen: ['ehrgeizig', 'gelassen'], schwierigkeit: 54 },
+    unterwegs: 'Durch das Fernrohr sah ich sie zuerst nur als Streifen im Morgenlicht. {name} hält sich in ihrem Wind, ohne sie zu drängen. Hier oben reden wir beide leise.',
+    erfolg: {
+      text: 'Ein junger Himmelsdrache hat sich in den Windschatten von {name|deinem Drachen} gelegt und ist dort geblieben, bis hinunter ins Tal. Der Boden ist ihm noch nicht geheuer.',
+      bindung: 3, wildfang: { art: 'himmelsdrache', alterWochen: 18 },
+    },
+    glanz: { text: 'Die anderen wichen ihm aus, so ungewöhnlich sieht er aus.' },
+    misserfolg: 'Der Wind drehte, und über Nacht waren die Terrassen leer. {name} fand keine Spur mehr am Himmel. So hohe Gäste kommen, wann sie wollen.',
+  },
 } as const satisfies Readonly<Record<string, ExpeditionDef>>;
 export type ExpeditionId = keyof typeof EXPEDITIONEN;
 export const EXPEDITION_IDS = Object.keys(EXPEDITIONEN) as readonly ExpeditionId[];
+
+/** Regeln aller Wildfang-Reisen (`ExpeditionDef.wiederholbar`, ADR 0051; Zahlen vorläufig, abzunehmen). */
+export const WILDFANGREISE = {
+  /** Bekannt, sobald diese Expedition gelungen ist. */
+  bekanntNach: 'wildweiden',
+  /** So viele Wochen nach der Rückkehr ruht die Region, gelungen oder nicht. */
+  pauseWochen: 8,
+  /** Trainingsstand (0–1), den der Begleiter in jedem zählenden Wert braucht; Reifen allein bringt `AUFZUCHT.reifeOhneTraining`. */
+  mindestTraining: 0.8,
+  /** Höchsterlös des Wildfangs als Anteil der Reisekosten. */
+  hoechsterloesAnteil: 0.5,
+  /** Seltene Allele des Wildfangs je Ausgang. */
+  selteneAllele: { knapp: 1, gelungen: 2, glaenzend: 3 } satisfies Readonly<Record<ExpeditionsGuete, number>>,
+  /** Selten ist ein Allel bis zu dieser Häufigkeit in der Wildpopulation der Art. */
+  seltenBis: 0.12,
+  /** Loci der seltenen Allele: sichtbare Merkmale ohne Erbkrankheiten. */
+  selteneLoci: ['WSHAPE', 'DORS', 'TAIL', 'HORN', 'CREST', 'PAT', 'SAT', 'MEL', 'IRI'],
+} as const satisfies { readonly bekanntNach: ExpeditionId; readonly [feld: string]: unknown };
 
 /** Sperrgründe und kurze Zustände (design/oberflaeche/texte-und-hilfen.md). */
 export const EXPEDITION_TEXTE = {
@@ -210,6 +300,10 @@ export const EXPEDITION_TEXTE = {
   gluecksbringer: 'Andenken für {wem}: {name}',
   hort: 'Für den Hort: {fundstueck}',
   neuerVersuch: 'Ein neuer Versuch geht später.',
+  pause: 'Die Region ruht noch, wieder ab Woche {woche}.',
+  wiederAb: 'Neue Reise ab Woche {woche}',
+  zuWenigRuf: 'Dafür braucht ihr Ruf {ruf}.',
+  untrainiert: '{name} braucht mehr Training: {werte}.',
 } as const;
 
 /** Woraus die Aussicht einer Expedition besteht (Aufschlüsselung in der Planung, Brief der Rückkehr; gestrafft nach ADR 0037). */

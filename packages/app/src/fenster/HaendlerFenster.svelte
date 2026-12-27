@@ -19,11 +19,13 @@
   import Piktogramm from '../lib/komponenten/Piktogramm.svelte';
   import Info from '../lib/komponenten/Info.svelte';
   import { spiel } from '../lib/spiel.svelte.ts';
+  import { stadtspruch } from '../lib/spruchwahl.ts';
   import { seltenZuerst } from '../lib/zucht.ts';
   import { drachenAussehen, kurzname } from '../raeume/hilfen.ts';
   import { alterText, anzahl, formatGold, geschlechtText, geschlechtZeichen, phaseName, rufText, verkauftText, zertifikatText } from '../lib/texte.ts';
 
   let { reiter: reiterStart, schliessen }: { reiter?: HaendlerReiter; schliessen: () => void } = $props();
+  const spruch = stadtspruch('rieke');
   const s = $derived(spiel.stand);
   /** Angebote (seltene Arten zuerst, wie im Gehege) mit den Artanteilen des Tiers für Info und Abzeichen der seltenen Art. */
   const angebote = $derived(seltenZuerst(s.markt.angebot, (a) => a.drache.artanteile).map((a) => ({ ...angebotsInfo(s, a.id), artanteile: a.drache.artanteile })));
@@ -34,9 +36,9 @@
   let verkaufFragen = $state<string | null>(null);
 </script>
 
-<Fenster breite="breit" titel="Drachenhändlerin Rieke" untertitel="Boxen: {belegteBoxen(s)} von {kapazitaet(s, 'stall')} belegt" onschliessen={schliessen}>
+<Fenster breite="breit" titel="Drachenhändlerin Rieke" untertitel="Boxen: {belegteBoxen(s)} von {kapazitaet(s, 'stall')} belegt" aufnahmen={spruch.aufnahmen} onschliessen={schliessen}>
   {#snippet portraet()}<Portraet bild="portraets/haendlerin" name="Rieke" rolle="Drachenhändlerin" farbe="#7a3a2a" />{/snippet}
-  <p class="rede">„Wildfänge und Züchtertiere! Die Zertifikate<Info von="zertifikat" /> lügen nicht.“</p>
+  <p class="rede">„{spruch.text}“<Info von="zertifikat" /></p>
   <div class="reiter" role="tablist" aria-label="Handel">
     {#each HAENDLER_REITER as r (r)}
       <button type="button" role="tab" aria-selected={reiter === r} onclick={() => (reiter = r)} data-reiter={r}>{REITER_NAME[r]}</button>

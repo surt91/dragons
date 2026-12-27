@@ -1,20 +1,26 @@
 """Läuft auf dem Rechenserver (gestartet von stimmen.sh): hört die Aufnahmen mit Whisper ab und misst Tempo und Tonhöhe.
 
-Schreibt aus/pruefung.json: je Aufnahme Wortfehler, verstandener Text, Silben je Sekunde, Grundton und Wortzeiten (für
-den Schnitt). Kommt ohne torch aus: Whisper und torch stürzen im selben Prozess ab.
+pruefen.py <teil>/<teile> schreibt aus/pruefung-<teil>.json: je Aufnahme Wortfehler, verstandener Text, Silben je Sekunde, Grundton, Pegel am Schluss,
+Wortzeiten (für den Schnitt) und der wirklich benutzte Seed. Hängt danach jeder Aufnahme den Nachklang an; Entwürfe
+bleiben, wie sie sind. Kommt ohne torch aus: Whisper und torch stürzen im selben Prozess ab.
 """
 import glob
 import json
 import os
 import re
+import sys
 
 import jiwer
 import librosa
 import numpy as np
+import soundfile as sf
 from faster_whisper import WhisperModel
 
+from schluss import ABGESCHNITTEN, mit_nachklang, schlusspegel
+
 auftrag = json.load(open("auftrag.json"))
-hoerer = WhisperModel(glob.glob(f"{os.environ['HF_HUB_CACHE']}/models--Systran--faster-whisper-medium/snapshots/*")[0], device="cpu", compute_type="int8", cpu_threads=10)
+teil = [int(x) for x in sys.argv[1].split("/")]
+hoerer = WhisperModel(glob.glob(f"{os.environ['HF_HUB_CACHE']}/models--Systran--faster-whisper-medium/snapshots/*")[0], device="cpu", compute_type="int8", cpu_threads=4)
 
 
 def glatt(s):
@@ -37,8 +43,10 @@ def grundton(y):
 
 
 ergebnis = {}
-for a in auftrag.get("entwuerfe", []) + auftrag.get("aufnahmen", []):
-    y, _ = librosa.load(f"aus/{a['name']}.wav", sr=16000, mono=True)
+for a in (auftrag.get("entwuerfe", []) + auftrag.get("aufnahmen", []))[teil[0] :: teil[1]]:
+    datei = f"aus/{a['name']}.wav"
+    roh, rate = sf.read(datei)
+    y, _ = librosa.load(datei, sr=16000, mono=True)
     worte = [w for s in hoerer.transcribe(y, language="de", word_timestamps=True)[0] for w in s.words]
     gehoert, dauer = "".join(w.word for w in worte).strip(), len(y) / 16000
     e = ergebnis[a["name"]] = {
@@ -46,8 +54,13 @@ for a in auftrag.get("entwuerfe", []) + auftrag.get("aufnahmen", []):
         "silben_je_s": round(len(re.findall("[aeiouyäöü]+", a["text"].lower())) / dauer, 1),
         "grundton": round(grundton(y)),
         "dauer": round(dauer, 1),
+        "schlusspegel": round(schlusspegel(roh, rate)),
         "gehoert": gehoert,
         "worte": [[round(w.start, 2), round(w.end, 2), w.word.strip()] for w in worte],
     }
-    print(f"{a['name']:28} {e['dauer']:5.1f} s  Wortfehler {e['wortfehler']:4.1f} %  {e['silben_je_s']} Silben/s  {e['grundton']} Hz" + (f"\n    gehört: {gehoert}" if e["wortfehler"] else ""), flush=True)
-json.dump(ergebnis, open("aus/pruefung.json", "w"), ensure_ascii=False, indent=1)
+    print(f"{a['name']:28} {e['dauer']:5.1f} s  Wortfehler {e['wortfehler']:4.1f} %  {e['silben_je_s']} Silben/s  {e['grundton']} Hz" + (f"\n    gehört: {gehoert}" if e["wortfehler"] else "") + ("\n    ENDE ABGESCHNITTEN trotz mehrerer Versuche" if e["schlusspegel"] > ABGESCHNITTEN else ""), flush=True)
+    if "stimme" in a:
+        e["seed"] = int(open(f"aus/{a['name']}.seed").read())
+        os.remove(f"aus/{a['name']}.seed")
+        sf.write(datei, mit_nachklang(roh, rate), rate)
+json.dump(ergebnis, open(f"aus/pruefung-{teil[0]}.json", "w"), ensure_ascii=False, indent=1)

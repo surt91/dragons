@@ -96,7 +96,7 @@ const WIRKUNG = {
     // Atelier (Wappen & Umdekorieren).
     expect(wappenAendernPreis(b)).toBe(p(KOSTEN.wappenAendern));
     expect(umdekorierPreis(b, 'kontor')).toBe(p(KOSTEN.umdekorieren));
-    expect(beauftrageUmdekorieren(b, 'kontor', 'Warme Holztäfelung').bezahlt).toBe(p(KOSTEN.umdekorieren));
+    expect(beauftrageUmdekorieren(b, 'kontor', 'kontor/a', 'Warme Holztäfelung').atelier.auftrag?.bezahlt).toBe(p(KOSTEN.umdekorieren));
     // Futter: je Portion und je Woche.
     expect(futterpreis(stellwerte(b), 'hammel', 'winter')).toBeCloseTo(futterpreis(stellwerte(a), 'hammel', 'winter') * PROBE.preise, 10);
     const plan = START_PLAENE.find((x) => x.id === 'plan-ausgewogen')!;

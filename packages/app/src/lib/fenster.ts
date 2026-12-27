@@ -8,7 +8,7 @@
  * `NICHT_IM_MENUE` (lib/menue.ts: im Menü oder warum nicht).
  */
 import {
-  type AnlageId, type AusflugErgebnis, type BriefArt, type Schwierigkeit, type GebaeudeId, type GeraetId, type LocusId, type RivaleId, type SpielArt, type Spielstand, type TagErgebnis,
+  type AnlageId, type AtelierBriefziel, type AusflugErgebnis, type BriefArt, type Schwierigkeit, type GebaeudeId, type GeraetId, type LocusId, type RivaleId, type SpielArt, type Spielstand, type TagErgebnis,
   type SchwerpunktArt, type Uebungsziel, type WahlIndex, type WandstueckId, ausstellbareStuecke, ehrenplatz, istRivaleId, istSpielArt, LOCI,
 } from '@drachen/kern';
 import { istAnlage, uebungszielAusText } from './trainingsplatz.ts';
@@ -36,7 +36,7 @@ export type NotizbuchReiter = (typeof NOTIZBUCH_REITER)[number];
 const istNotizbuchReiter = (x: string): x is NotizbuchReiter => (NOTIZBUCH_REITER as readonly string[]).includes(x);
 
 /** Schritte beim Gründen: Urkunde, Startweg, dann Gründungsmarkt oder Gründerwerkstatt. */
-const GRUENDEN_SCHRITTE = ['urkunde', 'start', 'markt', 'werkstatt'] as const;
+const GRUENDEN_SCHRITTE = ['urkunde', 'start', 'markt', 'werkstatt', 'szenario'] as const;
 export type GruendenSchritt = (typeof GRUENDEN_SCHRITTE)[number];
 const istGruendenSchritt = (x: string): x is GruendenSchritt => (GRUENDEN_SCHRITTE as readonly string[]).includes(x);
 
@@ -88,7 +88,10 @@ export type FensterAuftrag =
   | { art: 'abschied'; briefId: string }
   | { art: 'kinderstube'; drachenId?: string }
   | { art: 'standardtafel'; artId?: SpielArt; drachenId?: string }
-  | { art: 'jahreswertung' }
+  /** `jahr`: aufgeschlagenes Jahr, sonst das laufende (zu Jahresbeginn das abgelaufene). */
+  | { art: 'jahreswertung'; jahr?: number }
+  /** `jahr`: aufgeschlagene Seite, sonst die jüngste. */
+  | { art: 'chronik'; jahr?: number }
   | { art: 'freieBox' }
   | { art: 'ei'; eiId: string }
   | { art: 'eierkiste' }
@@ -97,7 +100,8 @@ export type FensterAuftrag =
   | { art: 'geraet'; geraet: GeraetId }
   | { art: 'geraete' }
   | { art: 'codex' }
-  | { art: 'atelier' }
+  /** Atelier der Malerin; `ziel` schlägt auf, wovon ihr Brief handelt. */
+  | { art: 'atelier'; ziel?: AtelierBriefziel }
   /** Zuchtbuch (Kontor; früher „Stammbaum“ im Archivregal): die Linie, die zwölf Plätze, ein gewähltes Tier, die Spur eines Merkmals. */
   | { art: 'zuchtbuch'; drachenId?: string; reiter?: ZuchtbuchReiter; merkmal?: LocusId }
   /** Deckkatalog des Verbands (Verbandshaus, Paarungsbuch), optional für ein Weibchen. */
@@ -162,12 +166,20 @@ export type FensterAuftrag =
   | { art: 'pinnwand' }
   /** Aktenschrank im Kontor (ADR 0030): die Dossiers der Rivalen, denen das Gestüt begegnet ist. */
   | { art: 'aktenschrank' }
+  /** Zum eigenen Hoffest einladen (ADR 0049) */
+  | { art: 'hoffest' }
+  /** Ein Ei mit einem Rivalen tauschen (ADR 0053), aus seinem Dossier */
+  | { art: 'zuchttausch'; rivaleId: RivaleId }
+  /** Der angekündigte Besuch und wem er begegnen möchte (ADR 0054) */
+  | { art: 'besuch' }
+  /** Ziel, Restzeit und Ausgang des Szenarios (ADR 0056) */
+  | { art: 'szenario' }
   | { art: 'training' }
   | { art: 'sonnenwiese' }
   | { art: 'menue' }
   | { art: 'einstieg' }
   /**
-   * Gestüt gründen (ADR 0031): Urkunde, Startweg, Gründungsmarkt bzw. Gründerwerkstatt. `schritt` und `grad` schlagen
+   * Gestüt gründen (ADR 0031): Urkunde, Startweg, Gründungsmarkt, Gründerwerkstatt bzw. Szenario. `schritt` und `grad` schlagen
    * einen Schritt mit einer Voreinstellung auf (Vorführadressen `?gruenden=werkstatt&voreinstellung=normal`).
    */
   | { art: 'gruenden'; schritt?: GruendenSchritt; grad?: Schwierigkeit }
@@ -195,13 +207,13 @@ const WEGKLICKBAR: { readonly [A in FensterArt]: boolean | 'nurEsc' } = {
   abenteuerbuch: true, karte: true, werkbank: true, expedition: true,
   ausbau: true, bauplaene: true, steckbrief: true, vergleich: true, zuwendung: true, name: true, futterplan: true, plaene: true, jahreszeit: true,
   halt: true, weiterFragen: true, ausflug: true, technik: true, tag: true, bindungsmoment: true, abschied: true, kinderstube: true,
-  standardtafel: true, jahreswertung: true, freieBox: true, ei: true, eierkiste: true, temperatur: true, paarung: true,
+  standardtafel: true, jahreswertung: true, chronik: true, freieBox: true, ei: true, eierkiste: true, temperatur: true, paarung: true,
   geraet: true, geraete: true, codex: true, atelier: true, zuchtbuch: true, deckkatalog: true, farbschlag: true, verbandshaus: true, spielstaende: true, gestuete: true,
   person: true, gesinde: true, haendler: true, geraetehaendler: true, kraemer: true, anschlagbrett: true, anlage: true, lehrauftrag: true,
   // der Übungslauf hat keine Folgen und lässt sich jederzeit beenden
   uebungslauf: true,
   ergebnis: true, preisverleihung: true, post: true, brief: true, kalender: true, einraeumen: true, truhe: true, schubladenschrank: true,
-  erinnerung: true, wandstueck: true, stueck: true, finanzen: true, notizbuch: true, rivale: true, rivalenVorstellung: true, pinnwand: true, aktenschrank: true, training: true, sonnenwiese: true,
+  erinnerung: true, wandstueck: true, stueck: true, finanzen: true, notizbuch: true, rivale: true, rivalenVorstellung: true, pinnwand: true, aktenschrank: true, hoffest: true, zuchttausch: true, besuch: true, szenario: true, training: true, sonnenwiese: true,
   menue: true, einstieg: true,
   // Ein Klick daneben schlösse sie auch leer, und das klassische Spiel begänne; Esc bricht ab wie das Schließkreuz
   gruenden: 'nurEsc',
@@ -236,7 +248,7 @@ const HAELT_AUF: { readonly [A in FensterArt]: string | null } = {
   anschlagbrett: null, anlage: null, lehrauftrag: null, uebungslauf: null, ergebnis: null, preisverleihung: null, post: null, brief: null,
   kalender: null, einraeumen: null, truhe: null, schubladenschrank: null, erinnerung: null, wandstueck: null, stueck: null, finanzen: null,
   notizbuch: null, rivale: null, rivalenVorstellung: null, pinnwand: null, aktenschrank: null, training: null, sonnenwiese: null, menue: null,
-  handbuch: null,
+  handbuch: null, chronik: null, hoffest: null, zuchttausch: null, besuch: null, szenario: null,
 };
 
 /** Warum der Spieler an diesem Fenster gerade nicht vorbeikommt, sonst `null`. */
@@ -266,9 +278,12 @@ export const fenster = (f: FensterAuftrag): Aktion => ({ art: 'fenster', fenster
 type KurztextLeser<A extends FensterArt> = (wert: string, zusatz: string | undefined, stand: Spielstand) => AuftragVon<A> | null;
 
 /** Briefarten, deren neuester Brief sich als `brief:<art>` öffnen lässt. */
-const BRIEF_KURZFORMEN: readonly BriefArt[] = ['zeitraum', 'schlupfbrief', 'urkunde', 'ehrung', 'verband', 'einladung', 'unterwegs', 'rueckkehr', 'rivale', 'auftrag', 'deckanfrage', 'abenteuerbrief'];
+const BRIEF_KURZFORMEN: readonly BriefArt[] = ['zeitraum', 'schlupfbrief', 'urkunde', 'ehrung', 'verband', 'einladung', 'unterwegs', 'rueckkehr', 'rivale', 'auftrag', 'deckanfrage', 'abenteuerbrief', 'besuch'];
 const istBriefKurzform = (x: string): x is BriefArt => (BRIEF_KURZFORMEN as readonly string[]).includes(x);
 const neuesterBrief = (st: Spielstand, art: BriefArt) => st.post.findLast((b) => b.art === art);
+
+/** Kurztext eines Fensters mit Jahr, z. B. `chronik:2`; ohne Zahl kein Jahr. */
+const mitJahr = (wert: string | undefined): { jahr?: number } => (wert && Number.isInteger(Number(wert)) ? { jahr: Number(wert) } : {});
 
 /** Fenster ohne Angaben: der Kurztext ist nur die Art. */
 const nurArt = <A extends FensterArt>(art: A) => (): { art: A } => ({ art });
@@ -312,7 +327,8 @@ const KURZTEXT: { readonly [A in FensterArt]: KurztextLeser<A> } = {
   },
   kinderstube: (wert) => (wert ? { art: 'kinderstube', drachenId: wert } : { art: 'kinderstube' }),
   standardtafel: (wert, zusatz) => ({ art: 'standardtafel', ...(istSpielArt(wert) ? { artId: wert } : {}), ...(zusatz ? { drachenId: zusatz } : {}) }),
-  jahreswertung: nurArt('jahreswertung'),
+  jahreswertung: (wert) => ({ art: 'jahreswertung', ...mitJahr(wert) }),
+  chronik: (wert) => ({ art: 'chronik', ...mitJahr(wert) }),
   freieBox: nurArt('freieBox'),
   ei: (wert, _, st) => {
     if (wert !== 'gelege') return wert ? { art: 'ei', eiId: wert } : null;
@@ -395,6 +411,10 @@ const KURZTEXT: { readonly [A in FensterArt]: KurztextLeser<A> } = {
   rivalenVorstellung: (wert) => (istRivaleId(wert) ? { art: 'rivalenVorstellung', rivaleId: wert } : null),
   pinnwand: nurArt('pinnwand'),
   aktenschrank: nurArt('aktenschrank'),
+  hoffest: nurArt('hoffest'),
+  zuchttausch: (wert) => (istRivaleId(wert) ? { art: 'zuchttausch', rivaleId: wert } : null),
+  besuch: nurArt('besuch'),
+  szenario: nurArt('szenario'),
   training: nurArt('training'),
   sonnenwiese: nurArt('sonnenwiese'),
   menue: nurArt('menue'),

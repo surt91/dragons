@@ -118,7 +118,7 @@
     </div>
     <div>
       {#if imStall}
-        <span data-abgabe="verkaufen"><Aktionsknopf art="leise" grund={pruefeVerkauf(s, drachenId)} onclick={() => (schritt = 'verkaufen')}><Piktogramm name="waage" /> Verkaufen · {formatGold(verkaufspreis(s, drachenId))}</Aktionsknopf></span>
+        <span data-abgabe="verkaufen"><Aktionsknopf art="leise" grund={pruefeVerkauf(s, drachenId)} onclick={() => (schritt = 'verkaufen')}><Piktogramm name="waage" /> Verkaufen · {formatGold(verkaufspreis(s, drachenId))}</Aktionsknopf>{#if s.drachen[drachenId]?.hoechsterloes !== undefined}<Info von="wildfangReise" />{/if}</span>
       {/if}
       <button class="knopf leise" type="button" data-abgabe-zurueck onclick={() => (schritt = 'zu')}>Zurück</button>
     </div>

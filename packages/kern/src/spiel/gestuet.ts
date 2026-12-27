@@ -9,7 +9,7 @@ import {
 import { preisNachGrad, stellwerte } from './stellwerte.ts';
 import type { Stellwerte } from './daten/schwierigkeit.ts';
 import {
-  type AtelierDekoEintrag, type DekoRaumId, type Ereignis, type GebaeudeId, type GeraetId, type Personal, type Spielstand,
+  type Ereignis, type GebaeudeId, type GeraetId, type Personal, type Spielstand,
   Spielfehler, type Wappen,
 } from './typen.ts';
 
@@ -394,87 +394,4 @@ export function aendereWappen(stand: Spielstand, wappen: Wappen): Spielstand {
   if (grund) throw new Spielfehler('wappenNichtMoeglich', grund);
   const s = zahle(stand, wappenAendernPreis(stand), 'das neue Gestütswappen');
   return { ...s, gestuet: { ...s.gestuet, wappen } };
-}
-
-// ---------------------------------------------------------------- Atelier: Räume umdekorieren (ADR 0010, 2026-11-29)
-
-/** Zugehöriges Gebäude je umdekorierbarem Raum (für Ausbaustufe & kostenloses Neumalen nach Ausbau; `null` = immer Stufe 1). */
-export const DEKO_RAUM_GEBAEUDE = {
-  kontor: 'kontor',
-  stall: 'stall',
-  bruthaus: 'bruthaus',
-  labor: 'labor',
-  box: 'stall',
-  trainingsplatz: null,
-  trophaeenzimmer: 'kontor',
-} as const satisfies Readonly<Record<DekoRaumId, GebaeudeId | null>>;
-
-/** Aktuelle Ausbaustufe eines umdekorierbaren Raums (0 = zugehöriges Gebäude noch nicht gebaut). */
-export function dekoRaumStufe(stand: Spielstand, raum: DekoRaumId): number {
-  const gebaeude = DEKO_RAUM_GEBAEUDE[raum];
-  if (gebaeude === null) return 1;
-  return gebaeudeStufe(stand, gebaeude);
-}
-
-/** Wurde der Raum auf einer niedrigeren Stufe umdekoriert, sodass das Neumalen der neuen Ausbaustufe kostenlos ist? */
-export function istUmdekorierenKostenlosNachAusbau(stand: Spielstand, raum: DekoRaumId): boolean {
-  const eintrag = stand.atelier.deko[raum];
-  if (!eintrag) return false;
-  return dekoRaumStufe(stand, raum) > eintrag.stufe;
-}
-
-/** Gebühr der Malerin für das Umdekorieren eines Raums (0 Gold nach Gebäude-Ausbau, sonst `KOSTEN.umdekorieren` nach Grad). */
-export function umdekorierPreis(stand: Spielstand, raum: DekoRaumId): number {
-  if (istUmdekorierenKostenlosNachAusbau(stand, raum)) return 0;
-  return preisNachGrad(stellwerte(stand), KOSTEN.umdekorieren);
-}
-
-/** Prüft einen Umdekorier-Auftrag; liefert den Sperrgrund oder `null`. */
-export function pruefeUmdekorieren(stand: Spielstand, raum: DekoRaumId, beschreibung: string): string | null {
-  if (!(raum in DEKO_RAUM_GEBAEUDE)) return 'Unbekannter Raum.';
-  if (dekoRaumStufe(stand, raum) < 1) {
-    const g = DEKO_RAUM_GEBAEUDE[raum]!;
-    return `${GEBAEUDE[g].name} muss zuerst gebaut werden.`;
-  }
-  if (beschreibung.trim().length < 3) return 'Bitte beschreibe kurz, wie der Raum aussehen soll.';
-  const preis = umdekorierPreis(stand, raum);
-  if (stand.gestuet.geld < preis) return `Dir fehlen ${Math.ceil(preis - stand.gestuet.geld)} Gold.`;
-  return null;
-}
-
-/**
- * Beauftragt die Malerin mit dem Umdekorieren eines Raums: zieht die Gebühr ab (0 Gold nach Ausbau) und merkt
- * Ausbaustufe und Beschreibung. Scheitern alle Entwürfe, stellt `erstatteUmdekorieren` den Betrag und Vorzustand wieder her.
- */
-export function beauftrageUmdekorieren(
-  stand: Spielstand, raum: DekoRaumId, beschreibung: string,
-): { readonly stand: Spielstand; readonly bezahlt: number; readonly vorher: AtelierDekoEintrag | null } {
-  const grund = pruefeUmdekorieren(stand, raum, beschreibung);
-  if (grund) throw new Spielfehler('umdekorierenNichtMoeglich', grund);
-  const preis = umdekorierPreis(stand, raum);
-  const vorher = stand.atelier.deko[raum] ?? null;
-  const bezahltStand = preis > 0 ? zahle(stand, preis, 'das Umdekorieren') : stand;
-  const eintrag: AtelierDekoEintrag = { stufe: dekoRaumStufe(stand, raum), beschreibung: beschreibung.trim() };
-  return {
-    stand: {
-      ...bezahltStand,
-      atelier: { deko: { ...bezahltStand.atelier.deko, [raum]: eintrag } },
-    },
-    bezahlt: preis,
-    vorher,
-  };
-}
-
-/** Erstattet einen fehlgeschlagenen Umdekorier-Auftrag („Damit bin ich nicht zufrieden“) samt Vorzustand. */
-export function erstatteUmdekorieren(
-  stand: Spielstand, raum: DekoRaumId, bezahlt: number, vorher: AtelierDekoEintrag | null,
-): Spielstand {
-  const deko = { ...stand.atelier.deko };
-  if (vorher) deko[raum] = vorher;
-  else delete deko[raum];
-  return {
-    ...stand,
-    gestuet: { ...stand.gestuet, geld: stand.gestuet.geld + Math.max(0, bezahlt) },
-    atelier: { deko },
-  };
 }

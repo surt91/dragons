@@ -7,6 +7,8 @@ import type { Stammbaum } from '../abstammung.ts';
 import type { ArtId } from '../daten/referenz-aussehen.ts';
 import type { SpielArt } from './daten/arten.ts';
 import type { Farbfamilie, MusterWunsch } from './daten/auftraege.ts';
+import type { BesuchsGast, BesuchsWunsch } from './daten/besuch.ts';
+import type { Ausschreibung } from './daten/eigenes-fest.ts';
 import type { BegegnungsAnlass, RivalenAnlass } from './daten/rivalen.ts';
 import type { Ligaausgang, RivaleId, Turnierrunde } from './daten/wettbewerb.ts';
 import type { FundstueckId } from './daten/trophaeenzimmer.ts';
@@ -16,6 +18,7 @@ import type { BrutModus } from './daten/aufzucht.ts';
 import type { WahlIndex } from './daten/ausfluege.ts';
 import type { HortstueckId } from './daten/hortstuecke.ts';
 import type { ErbkrankheitId } from '../daten/erbkrankheiten.ts';
+import type { SzenarioId } from './daten/szenarien.ts';
 import type { AllelId, Genom, Geschlecht, LocusId } from '../genetik/typen.ts';
 import type { Artanteile } from '../kreuzbarkeit.ts';
 import {
@@ -69,7 +72,7 @@ export type WissenschaftlerFach = 'talentspaeher' | 'tieraerztin' | 'farbkundler
 export type Schwierigkeit = 'ausgewogen' | 'sandbox';
 
 /** Wie das Gestüt zu seinen ersten Drachen kam (design/systeme/spielstart.md, „Startvarianten“). */
-export type Gruendungsweg = 'klassisch' | 'markt' | 'werkstatt';
+export type Gruendungsweg = 'klassisch' | 'markt' | 'werkstatt' | 'szenario';
 
 /**
  * Farben des Wappens (Werte in der App als `--wappen-<kennung>`). Die sieben ersten sind die Tinkturen der ersten
@@ -153,7 +156,7 @@ export type LebensbuchArt =
   | 'schlupf' | 'ankunft' | 'namensgebung' | 'phasenwechsel' | 'zuchtreif' | 'eigenheit' | 'vorliebe' | 'bindung'
   | 'ersterStart' | 'sieg' | 'titel' | 'nachkommen' | 'abgabe' | 'ruhestand' | 'abschied'
   | 'kinderstube' | 'zuchtbuch' | 'erfolg' | 'ausflug' | 'fundstueck' | 'technik' | 'expedition' | 'werkbank' | 'blessur'
-  | 'beiname' | 'laufbahn';
+  | 'beiname' | 'laufbahn' | 'besuch';
 
 /**
  * Was ein Fund im Hort eines Drachen ist (ADR 0038): ein Andenken (`HORTSTUECKE`), ein besonderes Fundstück des
@@ -208,6 +211,8 @@ export interface Drache {
   readonly id: string;
   /** Kauf beim Händler (Woche und Preis); fehlt bei allen anderen. Begrenzt den Erlös kurz danach (`verkaufspreis`). */
   readonly gekauft?: { readonly woche: number; readonly preis: number };
+  /** Mehr zahlt niemand für dieses Tier, auch nicht später (Wildfang einer Reise, ADR 0051); fehlt = keine Grenze. */
+  readonly hoechsterloes?: number;
   /** Voller Name (bei eigener Zucht mit Zwingername, z. B. „Funkel vom Aschenhorst“). */
   readonly name: string;
   /** Rufname für knappe Anzeigen („Funkel“). */
@@ -798,7 +803,7 @@ export interface LaufenderAusflug {
  */
 export type BriefArt =
   | 'zeitraum' | 'einladung' | 'urkunde' | 'verband' | 'ehrung' | 'abschied' | 'mitteilung' | 'schlupfbrief'
-  | 'halterbrief' | 'bindungsmoment' | 'unterwegs' | 'rueckkehr' | 'rivale' | 'auftrag' | 'deckanfrage' | 'abenteuerbrief' | 'ehreneinladung';
+  | 'halterbrief' | 'bindungsmoment' | 'unterwegs' | 'rueckkehr' | 'rivale' | 'auftrag' | 'deckanfrage' | 'abenteuerbrief' | 'ehreneinladung' | 'besuch' | 'atelier';
 
 /**
  * Ton eines Briefs (Texte und Hilfen, „Ton der Briefe“): `amtlich` siezt und ist gehoben formuliert (Urkunden,
@@ -845,6 +850,10 @@ export interface Brief {
   readonly auftragId?: string;
   /** Deckanfrage (`art` = `deckanfrage`, ADR 0035): ID der Anfrage in `stand.auftraege`. */
   readonly deckanfrageId?: string;
+  /** Brief der Malerin (`art` = `atelier`, ADR 0010): worum es geht. */
+  readonly atelier?: AtelierBriefziel;
+  /** Aufnahmen zum Vorlesen (ADR 0059, `aufnahmeId`), in dieser Reihenfolge. Fehlt bei Briefen, die niemand vorliest. */
+  readonly aufnahmen?: readonly string[];
 }
 
 // ---------------------------------------------------------------- Lieferaufträge & Deckanfragen (ADR 0035)
@@ -931,7 +940,7 @@ export interface AuftragsStand {
  * `VeranstaltungsArt`), Meister einer Liga und Disziplin oder Champion einer Disziplin. Gespeichert wird die Bedeutung, der Text entsteht beim Anzeigen (`titelName`).
  */
 export type DrachenTitel =
-  | { readonly art: 'sieger'; readonly festtag: number; readonly liga: Liga; readonly disziplin: Disziplin; readonly rennklasse: Rennklasse | null }
+  | { readonly art: 'sieger'; readonly festtag: number | 'eigen'; readonly liga: Liga; readonly disziplin: Disziplin; readonly rennklasse: Rennklasse | null }
   | { readonly art: 'meister'; readonly liga: Liga; readonly disziplin: Disziplin }
   | { readonly art: 'champion'; readonly disziplin: Disziplin };
 
@@ -960,6 +969,17 @@ export interface ChronikEintrag {
   readonly ruf: number;
   /** Gold am Jahresende, nach der Abrechnung der letzten Woche samt Jahresbeitrag. */
   readonly gold: number;
+}
+
+/** Wie ein Szenario ausging, `woche`: die Woche, an deren Ende es entschieden war; `drachenId`: der Drache, der das Ziel erfüllt hat (vielleicht nicht mehr im Stand). */
+export type SzenarioAusgang =
+  | { readonly art: 'geschafft'; readonly woche: number; readonly drachenId: string }
+  | { readonly art: 'verfehlt'; readonly woche: number };
+
+export interface SzenarioStand {
+  readonly id: SzenarioId;
+  /** Fehlt, solange das Szenario läuft. */
+  readonly ausgang?: SzenarioAusgang;
 }
 
 export interface Spielstand {
@@ -1037,6 +1057,15 @@ export interface Spielstand {
    * Erste persönliche Begegnungen mit Rivalen-Gestüten (Zweikampf, gemeinsames Podest, Deckdienst).
    */
   readonly rivalen: RivalenStand;
+  /** Das letzte oder angesetzte eigene Hoffest (ADR 0049) mit seiner absoluten Woche; fehlt = noch nie eingeladen. */
+  readonly eigenesFest?: EigenesFest;
+  /** Der letzte Besuch auf dem Gestüt (ADR 0054), auch wenn er vorbei ist; fehlt = es kam noch keiner. */
+  readonly besuch?: Besuch;
+  /**
+   * Für Krämer Kaspar mitgebrachte Ware (ADR 0055), je Jahreszeit ein Eintrag; fehlt = noch nichts mitgebracht. Behält
+   * nur, was er noch annimmt (`KRAEMER_ANKAUF.nachfrist`), also höchstens zwei Einträge.
+   */
+  readonly kraemer?: readonly KraemerFund[];
   /**
    * Lieferaufträge und Deckanfragen per Brief (ADR 0035). Im neuen Spiel gibt es noch keine Aufträge, keine
    * Deckanfragen und keine freien Deckrechte (`KEINE_AUFTRAEGE`).
@@ -1077,6 +1106,8 @@ export interface Spielstand {
    * Gründung (Gründungsurkunde): wie das Gestüt zu seinen ersten Drachen kam; ohne Wahl (`?seed=`) der klassische Start.
    */
   readonly gruendung: { readonly weg: Gruendungsweg };
+  /** Szenario dieses Gestüts (ADR 0056); fehlt = gewöhnliches Spiel ohne Ziel und Frist. */
+  readonly szenario?: SzenarioStand;
   /** Laufende Nummer für IDs. */
   readonly naechsteNummer: number;
 }
@@ -1146,8 +1177,12 @@ export interface ErlebteExpedition {
   readonly ersterDrache: string;
   /** Woche der gelungenen Rückkehr; fehlt = noch nicht gelungen. */
   readonly gelungen?: number;
+  /** Woche des ersten Gelingens einer Wildfang-Reise (ADR 0051), deren `gelungen` mitwandert; fehlt = `gelungen` ist das erste. */
+  readonly erstmalsGelungen?: number;
   /** Güte des Gelingens; fehlt bei nicht gelungenen. */
   readonly guete?: ExpeditionsGuete;
+  /** Woche der letzten Rückkehr einer Wildfang-Reise (ADR 0051), für die Pause; fehlt = keine Pause. */
+  readonly zuletzt?: number;
 }
 
 /** Wie eine gelungene Expedition ausging: knapp, gelungen, glänzend. */
@@ -1275,6 +1310,33 @@ export interface RivalenErstbegegnung {
 /** Gespeicherte Erstbegegnungen mit Rivalen. */
 export interface RivalenStand {
   readonly begegnet: Readonly<Partial<Record<RivaleId, RivalenErstbegegnung>>>;
+  /** Punkte im Verhältnis je Rivale (ADR 0049, `rivalenVerhaeltnis`); fehlt das Feld oder ein Rivale, sind es 0. */
+  readonly verhaeltnis?: Readonly<Partial<Record<RivaleId, number>>>;
+  /** Woche des letzten Zuchttauschs je Rivale (ADR 0053); fehlt das Feld oder ein Rivale, gab es noch keinen. */
+  readonly tausch?: Readonly<Partial<Record<RivaleId, number>>>;
+}
+
+/** Ein eigenes Hoffest (ADR 0049): was ausgeschrieben ist und wann. */
+export interface EigenesFest extends Ausschreibung {
+  readonly woche: number;
+}
+
+/** Ware einer Jahreszeit für den Krämer (ADR 0055); welche es ist, folgt aus der Woche (`kraemer.ts`). */
+export interface KraemerFund {
+  /** Woche des letzten Funds; sie bestimmt die Jahreszeit. */
+  readonly woche: number;
+  readonly gefunden: number;
+  readonly verkauft: number;
+}
+
+/** Ein Besuch auf dem Gestüt (ADR 0054): wer kommt, was er sehen möchte, wann er sich angekündigt hat und wie es ausging. */
+export interface Besuch {
+  readonly gast: BesuchsGast;
+  readonly wunsch: BesuchsWunsch;
+  /** Woche der Ankündigung (absolut). Die Frist folgt daraus (`besuchBis`). */
+  readonly woche: number;
+  /** `offen` bleibt auch nach Ablauf der Frist stehen; verstrichen ist abgeleitet. */
+  readonly ausgang: { readonly art: 'offen' } | { readonly art: 'abgesagt' } | { readonly art: 'gezeigt'; readonly drachenId: string };
 }
 
 /** Begehbare Haupträume, die die Malerin über den Bildserver umdekorieren kann (ADR 0010, Entscheidung 2026-11-29). */
@@ -1289,19 +1351,38 @@ export interface AtelierDekoEintrag {
   readonly beschreibung: string;
 }
 
+/** Bezahlter Auftrag, an dem die Malerin gerade arbeitet. */
+export interface AtelierAuftrag {
+  readonly raum: DekoRaumId;
+  /** Welches Bild des Raums (Schlüssel der App; der Kern deutet ihn nicht). */
+  readonly ansicht: string;
+  readonly beschreibung: string;
+  readonly bezahlt: number;
+  /** Eintrag des Raums vor dem Auftrag; gilt wieder, wenn der Auftrag ohne Entwürfe endet. */
+  readonly vorher: AtelierDekoEintrag | null;
+}
+
 export interface AtelierStand {
   readonly deko: Readonly<Partial<Record<DekoRaumId, AtelierDekoEintrag>>>;
+  /** Laufender Auftrag, höchstens einer; fehlt = die Malerin hat nichts zu tun. */
+  readonly auftrag?: AtelierAuftrag;
 }
+
+/** Worum es in einem Brief der Malerin geht und was das Atelier dazu aufschlägt. */
+export type AtelierBriefziel =
+  | { readonly art: 'entwuerfe'; readonly raum: DekoRaumId; readonly ansicht: string }
+  | { readonly art: 'ohneEntwurf'; readonly raum: DekoRaumId; readonly ansicht: string }
+  | { readonly art: 'portraet' };
 
 /** Warum „Weiter“ anhält (ADR 0013). */
 export type HaltArt =
   | 'festtag' | 'jahreszeit' | 'verpaarung' | 'gelege' | 'schlupf' | 'namenGeben' | 'kinderstube' | 'brief' | 'farbschlag'
-  | 'warnung' | 'abschied' | 'bindungsmoment' | 'rueckkehr' | 'rivalenBegegnung';
+  | 'warnung' | 'abschied' | 'bindungsmoment' | 'rueckkehr' | 'rivalenBegegnung' | 'szenario';
 
 /** Wohin die App führt, um den Halt zu behandeln. */
 export type HaltOrt =
   | 'anschlagbrett' | 'jahreszeitplan' | 'bruthaus' | 'kinderstube' | 'box' | 'post' | 'verbandshaus' | 'kontor' | 'stall'
-  | 'rivale';
+  | 'rivale' | 'szenario';
 
 export interface Halt {
   readonly art: HaltArt;
@@ -1358,7 +1439,7 @@ export type EreignisArt =
   | 'schlupf' | 'taubesEi' | 'eiVerfallen' | 'phasenwechsel' | 'jahreszeit' | 'neuesJahr' | 'markt' | 'wettbewerb'
   | 'warnung' | 'mangel' | 'insolvenz' | 'notizbuch' | 'kosten' | 'tagewerk' | 'entdeckung' | 'bindung' | 'abschied'
   | 'eiAbgegeben' | 'schlupfbrief' | 'kinderstube' | 'zuchtbuch' | 'mutation' | 'besondererTag' | 'lehrauftrag'
-  | 'personal' | 'expedition' | 'werkbank' | 'blessur' | 'auftrag' | 'deckdienst';
+  | 'personal' | 'expedition' | 'werkbank' | 'blessur' | 'auftrag' | 'deckdienst' | 'besuch';
 
 export interface Ereignis {
   readonly art: EreignisArt;

@@ -1,0 +1,45 @@
+/**
+ * Welchen ihrer Sprüche (`sprueche.ts`) eine Figur gerade sagt: bei jedem Öffnen ihres Fensters den nächsten. Kehrt man
+ * aus einem anderen Fenster zurück, steht noch derselbe da.
+ */
+import { type Personal, aufnahmeId } from '@drachen/kern';
+import { oberflaeche } from './oberflaeche.svelte.ts';
+import { FORTBILDUNG, type Figurensprueche, PERSONAL_SPRUECHE, ROLLEN_SPRUECHE, STADT_SPRUECHE, type Stadtfigur } from './sprueche.ts';
+
+/** Ein Satz fürs Fenster und seine Aufnahme (leer: keine). */
+export interface Spruch {
+  readonly text: string;
+  readonly aufnahmen: readonly string[];
+}
+
+/** Wie oft eine Figur in dieser Sitzung schon gesprochen hat; so wechseln sich ihre Sätze ab. */
+const gesagt = new Map<Figurensprueche, number>();
+/** Der Satz je geöffnetem Fenster (nach seinem Auftrag). */
+const steht = new WeakMap<object, Spruch>();
+
+function naechster(f: Figurensprueche): Spruch {
+  const oeffnung = oberflaeche.oben;
+  const schon = oeffnung && steht.get(oeffnung);
+  if (schon) return schon;
+  const n = gesagt.get(f) ?? 0;
+  gesagt.set(f, n + 1);
+  const text = f.saetze[n % f.saetze.length]!;
+  const spruch = { text, aufnahmen: [aufnahmeId({ stimme: f.stimme, text })] };
+  if (oeffnung) steht.set(oeffnung, spruch);
+  return spruch;
+}
+
+/** Beim Aufbau des Fensters aufrufen, nicht in einem `$derived`: Es zählt das Fenster, das dann oben liegt. */
+export const stadtspruch = (figur: Stadtfigur): Spruch => naechster(STADT_SPRUECHE[figur]);
+
+/** Wie `stadtspruch` für Angestellte. */
+export function personalspruch(p: Pick<Personal, 'id' | 'rolle'>): Spruch {
+  const f = PERSONAL_SPRUECHE[p.id];
+  return f ? naechster(f) : { text: ROLLEN_SPRUECHE[p.rolle], aufnahmen: [] };
+}
+
+/** Während der Fortbildung nennt das Fenster die Woche im Jahr, ab der jemand zurück ist; die Aufnahme sagt nur „bald“. */
+export function fortbildungsspruch(p: Pick<Personal, 'id'>, zurueckAb: number): Spruch {
+  const f = PERSONAL_SPRUECHE[p.id];
+  return { text: `Ich bin auf Fortbildung, ab Woche ${zurueckAb} wieder da.`, aufnahmen: f ? [aufnahmeId({ stimme: f.stimme, text: FORTBILDUNG })] : [] };
+}

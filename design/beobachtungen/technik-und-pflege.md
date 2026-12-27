@@ -12,6 +12,8 @@ Code-Struktur, Spielstand und Migration, Prüfungen (Abschlussprüfung, Playwrig
 | Mehrere Gestüte: Das offene Gestüt liegt samt gemalter Porträts im `localStorage` (etwa 5 MB). Viele Porträts und ein später Stand (bis 1,6 MB) können ihn allein füllen; dann scheitern Speichern und Wechseln mit Meldung. | ADR 0050, 2026-12-24 | beobachten | Porträts wie die Raumbilder in IndexedDB legen |
 | Mehrere Gestüte: Ein Export aller Gestüte in einer Datei fehlt. Der Browser wird gebeten, die Daten zu behalten (`dauerspeicher.ts`), kann das aber ablehnen | ADR 0050, 2026-12-24 | offen | eine Datei mit allen Gestüten |
 | Mehrere Gestüte: Liegt derselbe Stand im `localStorage` und in der Ablage, gelten beim Öffnen auch Porträts, Bericht und Lehrjahr aus der Ablage; ein danach gemaltes Porträt könnte fehlen (`datenVon`) | Fehlersuche, 2026-12-25 | offen, nicht nachgestellt | Nachstellen: Porträt malen, ohne dass sich der Stand ändert, dann wechseln |
+| Zuchttausch: Die fremden Partner werden nie archiviert; nach 20 Jahren mit 40 Täuschen ist der Stand 313 KB groß statt 127 KB | Fehlersuche, 2026-12-25 ([ADR 0053](../entscheidungen/0053-zuchttausch-mit-rivalen.md)) | beobachten | Wenn es stört: Tiere ohne lebende Nachkommen in `archiviereDrachen` aufnehmen, Stammbaum dabei erhalten |
+| „Laden und ersetzen“ tauscht zuerst die Atelier-Bilder und speichert dann den Stand: Bei vollem Browserspeicher bleibt der alte Stand mit den Bildern des neuen zurück. Die Sicherung vor dem Ersetzen wird nicht abgewartet (beides schon vor ADR 0050 so) | ADR 0050, 2026-12-24 | offen | Erst sichern und Stand speichern, dann Bilder; „Als weiteres Gestüt“ ist nicht betroffen |
 
 ## Leistung
 
@@ -45,3 +47,4 @@ Messung und Verfahren: [`werkzeuge/leistung/`](../../werkzeuge/leistung/README.m
 ## Test unter Volllast (2026-12-27)
 
 - `stellwerte.test.ts` („gegnerNiveau“) braucht allein gut 8 s, reißt aber das Zeitlimit von 30 s, wenn alle Testteile und die Typprüfung gleichzeitig laufen. Bei fremder oder paralleler Last traf es auch `zeit.test.ts` („Post läuft nicht über“) und `vorladen.test.ts`; einzeln sind alle grün. Beobachten; bei Wiederholung den Test verkleinern statt das Limit zu erhöhen.
+| Lokale Abschlussprüfung scheitert, wenn das Benutzerkontingent von `/tmp` (tmpfs) voll ist: „Unknown system error -122“, leere Fotos. Dazu verlor der Browser bei acht Workern mehrfach die Grafikkarte. Mit Temp-Ordner auf der Platte und vier Workern waren dieselben 34 Tests grün | Abschlussprüfung 2026-12-27 | offen | lokalen Lauf (`/tmp/dg-abschluss*`) auf die Platte legen und weniger Worker nehmen; alte Ordner in `/tmp` aufräumen |

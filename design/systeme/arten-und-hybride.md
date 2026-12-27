@@ -111,3 +111,4 @@ Im Spiel tragen Mischlinge diesen Namen, wenn die beiden Arten des Hybrids zusam
 
 - Expeditionen in verschiedene Regionen bringen **wilde Drachen** mit unbekannten Genen. Auf eigenen [Ausflügen](drachenleben.md#ausflüge) findet man selten auch ein Wildei.
 - Wilde Drachen sind schwer zu zähmen (sie beginnen mit der Bindungsstufe „Scheu“), aber genetisch vielfältig: frisches Blut gegen Inzucht und eine Quelle für seltene Allele und Atavismen.
+- **Wildfang-Reisen (gebaut, [ADR 0051](../entscheidungen/0051-wiederholbare-wildfang-reisen.md)):** Sind „Die wilden Weiden“ gelungen, gibt es je Art eine Region, in die immer wieder ein trainierter Drache ziehen kann. Die Reise ist teuer, das Gold ist auch bei einem Fehlschlag weg, und danach ruht die Region. Das Tier trägt verdeckt seltene Allele; sein Verkauf deckt die Kosten nie. Regeln: `WILDFANGREISE`, Regionen: `EXPEDITIONEN`.

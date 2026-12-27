@@ -5,7 +5,7 @@ description: Sprachaufnahmen für das Spiel machen – neue Stimme für eine Fig
 
 # Sprachaufnahmen
 
-Entschieden ist: Qwen3-TTS in der Standardeinstellung, eine Stimme je Figur ([ADR 0059](../../../design/entscheidungen/0059-sprachausgabe-stimmen.md)). Umfang und nächste Schritte: [Konzept](../../../design/vorschlaege/sprachausgabe.md). Befehle, Auftragsformat und technische Fallen: [`werkzeuge/stimmen/README.md`](../../../werkzeuge/stimmen/README.md). Gerechnet wird auf dem Rechenserver, vorher den Skill `rechenserver` lesen; ist er aus, den Auftraggeber bitten, ihn einzuschalten.
+Entschieden ist: Qwen3-TTS in der Standardeinstellung, eine Stimme je Figur ([ADR 0059](../../../design/entscheidungen/0059-sprachausgabe-stimmen.md)). Texte, Aufnahmekennungen und Sprechfassungen: [Spielregeln, Abschnitt Sprachausgabe](../../../packages/kern/src/spiel/README.md). Belege der Modellwahl und die zurückgestellte Idee, Namen über den Server zu sprechen: [Konzept](../../../design/vorschlaege/sprachausgabe.md). Befehle, Auftragsformat und technische Fallen: [`werkzeuge/stimmen/README.md`](../../../werkzeuge/stimmen/README.md). Gerechnet wird auf dem Rechenserver, vorher den Skill `rechenserver` lesen; ist er aus, den Auftraggeber bitten, ihn einzuschalten.
 
 Der Klang ist Sache des Auftraggebers. Ein Agent kann Aufnahmen nicht hören, nur messen: Verständlichkeit, Tempo, Tonhöhe. Nie behaupten, eine Aufnahme klinge gut.
 
@@ -33,15 +33,16 @@ Wünsche in die Beschreibung übersetzen, zum Beispiel:
 
 ## Texte aufnehmen
 
-1. **Sprechfassung klären:** Text ohne Platzhalter; aus Namen des Drachen wird „dein Drache“, die Anrede entfällt. Der Wortlaut kommt aus den Spieldaten, nicht aus dem Gedächtnis.
-2. **Wichtige Sätze in drei Fassungen** (Seeds 1 bis 3). Fassungen mit Wortfehlern fallen weg, sofern sich nicht nur die Spracherkennung verhört.
-3. **Lange Texte am Stück sprechen,** nicht Satz für Satz, damit Stimme und Satzmelodie zusammenhängen.
-4. **Rohaufnahmen bleiben außerhalb von Git** in `input/stimmen-<datum>/` und werden nicht gelöscht.
+1. **Texte des Spiels kommen aus den Spieldaten.** `auftrag.ts` sammelt, was noch keine Aufnahme hat, samt Sprechfassung (aus dem Namen wird „dein Drache“, die Anrede entfällt); Befehle in der README, Abschnitt „Ein Text hat sich geändert“. Klingt die Sprechfassung schief, den Platzhalter beugen (`{name|deinem Drachen}`), nicht den Auftrag von Hand ändern.
+2. **Neuer Spruch oder neues Personal:** Sätze in `packages/app/src/lib/sprueche.ts` eintragen, je Figur mindestens drei.
+3. **Wichtige Sätze in drei Fassungen** (Seeds 1 bis 3). Fassungen mit Wortfehlern fallen weg, sofern sich nicht nur die Spracherkennung verhört, ebenso alle mit „ENDE ABGESCHNITTEN“.
+4. **Lange Texte am Stück sprechen,** nicht Satz für Satz, damit Stimme und Satzmelodie zusammenhängen.
+5. **Rohaufnahmen bleiben außerhalb von Git** in `input/stimmen-<datum>/` und werden nicht gelöscht.
 
 ## Wörtliche Rede als Hörspiel
 
-1. Den ganzen Text vom Erzähler sprechen lassen und die Rede am Stück von der Figur.
-2. Mit `szene.py` die Zitate durch die Figur ersetzen. „Sagt sie“ bleibt stehen (Auftraggeber, 2026-12-27) und kommt aus der ganzen Erzähleraufnahme: Zwei einzeln gesprochene Wörter hätten keinen Satz, an den sie anschließen.
+1. Sprecher in `werkzeuge/stimmen/rollen.json` eintragen; wer keine eigene Stimme hat, bekommt `erzaehler`. `auftrag.ts` lässt dann den ganzen Text vom Erzähler sprechen und die Rede am Stück von der Figur.
+2. `ausliefern.py` ersetzt die Zitate durch die Figur (`szene.py` tut dasselbe für frei gebaute Szenen). „Sagt sie“ bleibt stehen (Auftraggeber, 2026-12-27) und kommt aus der ganzen Erzähleraufnahme: Zwei einzeln gesprochene Wörter hätten keinen Satz, an den sie anschließen.
 3. Schnitte in Sprechpausen legen, vor der Rede etwa 0,35 s Stille.
 
 ## Wechsel des Modells

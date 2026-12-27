@@ -7,7 +7,8 @@
  * Alle Namen, Charaktere und Texte sind vorläufig und vom Auftraggeber abzunehmen.
  */
 import type { Disziplin, Liga } from '../id-typen.ts';
-import type { RivaleId } from './wettbewerb.ts';
+import type { StimmeId } from './stimmen.ts';
+import { RIVALEN_IDS, type RivaleId } from './wettbewerb.ts';
 
 /**
  * Charakterzug eines Züchters: bestimmt seine Briefe (`RIVALEN_BRIEFE`). Je Züchter ein eigener Zug, damit sich die
@@ -21,6 +22,8 @@ export interface ZuechterDef {
   /** Anrede vor dem Namen, z. B. „Gräfin“; leer, wenn er keine führt. */
   readonly anrede: string;
   readonly zug: Charakterzug;
+  /** Wer seine Briefe und seine Worte spricht (ADR 0059). */
+  readonly sprecher: StimmeId;
   /** Kurz, z. B. „die stolze Erbin“ (Rivalen-Karte, Übersicht). */
   readonly rolle: string;
   /** Zwei bis drei Sätze Persönlichkeit (Rivalen-Karte). */
@@ -60,7 +63,7 @@ export interface ZuechterDef {
  */
 export const ZUECHTER = {
   ammerland: {
-    name: 'Adelheid von Ammerland', anrede: 'Gräfin', zug: 'stolz', rolle: 'die stolze Erbin',
+    name: 'Adelheid von Ammerland', anrede: 'Gräfin', zug: 'stolz', sprecher: 'adelheid', rolle: 'die stolze Erbin',
     beschreibung: 'Haus Ammerland ist das älteste Gestüt im Land, und die Gräfin lässt es jeden spüren. Sie züchtet '
       + 'Funkendrachen nach einem Stammbuch, das vier Generationen zurückreicht. Sie verliert mit vollendeter Haltung, '
       + 'aber nicht gern.',
@@ -71,7 +74,7 @@ export const ZUECHTER = {
   },
   nebelmoor: null,
   kaltfurt: {
-    name: 'Ricarda Kaltfurt', anrede: '', zug: 'ehrgeizig', rolle: 'die ehrgeizige Aufsteigerin',
+    name: 'Ricarda Kaltfurt', anrede: '', zug: 'ehrgeizig', sprecher: 'ricarda', rolle: 'die ehrgeizige Aufsteigerin',
     beschreibung: 'Sie hat den Zwinger vom Vater übernommen und will ihn ganz nach oben bringen. Als Einzige im Land '
       + 'züchtet sie Himmelsdrachen, ausdauernd und hart trainiert. Sie führt Buch über jede Niederlage, auch über deine.',
     stimme: 'knapp und spitz, zählt Siege und Niederlagen',
@@ -81,7 +84,7 @@ export const ZUECHTER = {
   },
   rabenstein: null,
   silberquell: {
-    name: 'Ottilie Silberquell', anrede: 'Doktor', zug: 'gelehrt', rolle: 'die Gelehrte',
+    name: 'Ottilie Silberquell', anrede: 'Doktor', zug: 'gelehrt', sprecher: 'ottilie', rolle: 'die Gelehrte',
     beschreibung: 'Sie züchtet nach Tabellen und schreibt über jedes Gelege eine Abhandlung. Ein Sieg interessiert sie '
       + 'weniger als die Frage, warum er gelang.',
     stimme: 'neugierig und genau, fragt nach Linien und Gründen',
@@ -91,7 +94,7 @@ export const ZUECHTER = {
   },
   dornenhag: null,
   wolkenweid: {
-    name: 'Jakob Wolkenweid', anrede: '', zug: 'gemuetlich', rolle: 'der fröhliche Bauer',
+    name: 'Jakob Wolkenweid', anrede: '', zug: 'gemuetlich', sprecher: 'jakob', rolle: 'der fröhliche Bauer',
     beschreibung: 'Ein Bauer mit großem Herzen, der Wyvern züchtet, weil sie ihm Freude machen. Er gewinnt selten und '
       + 'feiert trotzdem jedes Fest bis zum letzten Tanz.',
     stimme: 'herzlich und gutmütig, lädt gern auf einen Becher Most ein',
@@ -100,7 +103,7 @@ export const ZUECHTER = {
     namen: ['Butterblume', 'Wolkenkind', 'Hummel', 'Löwenzahn', 'Sonnenfleck', 'Distelchen'],
   },
   glutgrund: {
-    name: 'Bertram Glutgrund', anrede: 'Meister', zug: 'altmeister', rolle: 'der alte Meister',
+    name: 'Bertram Glutgrund', anrede: 'Meister', zug: 'altmeister', sprecher: 'bertram', rolle: 'der alte Meister',
     beschreibung: 'Seit fünfzig Jahren steht er am Brutfeuer, die Hände voller Brandnarben. Er redet wenig, sieht alles '
       + 'und lobt nur, was es verdient. Seine Glutdrachen gehen in den Ring, wie er selbst redet: ohne Umschweife.',
     stimme: 'wortkarg und ehrlich, gibt Ratschläge statt Komplimente',
@@ -133,6 +136,24 @@ export const LAUFBAHN = {
   abschied: { name: 'im letzten Jahr', ligenTiefer: 0, saettigung: 0.82 },
 } as const satisfies Readonly<Record<Laufbahnphase, LaufbahnDef>>;
 
+/** Die Rivalen-Gestüte mit Züchter, in der Reihenfolge von `RIVALEN`. */
+export const RIVALEN_MIT_GESICHT: readonly RivaleId[] = RIVALEN_IDS.filter((id) => ZUECHTER[id] !== null);
+
+/**
+ * Verhältnis zu einem Rivalen mit Züchter (ADR 0049): Punkte, die nur durch Taten wachsen, höchstens
+ * `VERHAELTNIS_HOECHSTENS`. Die Stufe zeigt das Dossier; Schwellen vorläufig, abzunehmen.
+ */
+export const VERHAELTNIS_STUFEN = ['bekannt', 'geschaetzt', 'befreundet'] as const;
+export type Verhaeltnisstufe = (typeof VERHAELTNIS_STUFEN)[number];
+
+export const VERHAELTNIS_STUFE = {
+  bekannt: { name: 'bekannt', ab: 0 },
+  geschaetzt: { name: 'geschätzt', ab: 3 },
+  befreundet: { name: 'befreundet', ab: 8 },
+} as const satisfies Readonly<Record<Verhaeltnisstufe, { readonly name: string; readonly ab: number }>>;
+
+export const VERHAELTNIS_HOECHSTENS = 12;
+
 /**
  * Aushängeschilder: `jahre` aktive Spieljahre je Drache (erstes Jahr jung, letztes Jahr Abschied, dazwischen auf der
  * Höhe); wann die Laufbahn des ersten beginnt, folgt je Gestüt aus dem Weltsamen. Beim ersten Start sind sie
@@ -155,9 +176,10 @@ export const AUSHAENGESCHILD = {
 
 /**
  * Wozu ein Züchter schreibt. `ligasieg` und `liganiederlage` (ADR 0033): nach dem direkten Ligakampf gegen sein Gestüt –
- * ein eigener Sieg gegen seinen Kämpfer bzw. eine Niederlage gegen sein Aushängeschild.
+ * ein eigener Sieg gegen seinen Kämpfer bzw. eine Niederlage gegen sein Aushängeschild. `festdank` (ADR 0049): Dank eines
+ * Gasts nach dem eigenen Hoffest. `tausch` (ADR 0053): Begleitbrief zum getauschten Ei.
  */
-export type RivalenAnlass = 'glueckwunsch' | 'stichelei' | 'ligasieg' | 'liganiederlage' | 'abschied' | 'vorstellung';
+export type RivalenAnlass = 'glueckwunsch' | 'stichelei' | 'ligasieg' | 'liganiederlage' | 'abschied' | 'vorstellung' | 'festdank' | 'tausch';
 
 /** Je Anlass: Zählt der Brief zur Grenze `RIVALEN_POST.jeRivaleUndJahr`? Abschied und Vorstellung kommen ohnehin einmal je Aushängeschild. */
 export const RIVALEN_ANLASS = {
@@ -167,6 +189,8 @@ export const RIVALEN_ANLASS = {
   liganiederlage: { zaehltZurGrenze: true },
   abschied: { zaehltZurGrenze: false },
   vorstellung: { zaehltZurGrenze: false },
+  festdank: { zaehltZurGrenze: false },
+  tausch: { zaehltZurGrenze: false },
 } as const satisfies Readonly<Record<RivalenAnlass, { readonly zaehltZurGrenze: boolean }>>;
 
 /**
@@ -214,86 +238,86 @@ export const RIVALEN_VORSTELLUNG = {
   stolz: {
     zweikampf: {
       titel: 'Am Kampfring',
-      text: 'Nach dem letzten Gong tritt Gräfin Adelheid an die Brüstung und mustert {unser} mit kühlem Blick.\n\n'
-        + '„Ich bin Adelheid von Ammerland. Wer {imWettbewerb} gegen {drache} im Ring besteht, dessen Namen behält man sich in Haus Ammerland – {gestuet}, nicht wahr?“',
+      text: 'Nach dem letzten Gong tritt Gräfin Adelheid an die Brüstung und mustert {unser|deinen Drachen} mit kühlem Blick.\n\n'
+        + '„Ich bin Adelheid von Ammerland. Wer {imWettbewerb} gegen {drache|unseren Drachen} im Ring besteht, dessen Namen behält man sich in Haus Ammerland – {gestuet|dein Gestüt}, nicht wahr?“',
     },
     podest: {
       titel: 'Auf dem Siegertreppchen',
-      text: 'Am Rand des Podests neigt Gräfin Adelheid knapp den Kopf, während {drache} und {unser} {imWettbewerb} nebeneinander geehrt werden.\n\n'
-        + '„Haus Ammerland teilt das Podest nicht mit jedem, {gestuet}. Dein {unser} zeigt Haltung – wir werden uns noch oft sehen.“',
+      text: 'Am Rand des Podests neigt Gräfin Adelheid knapp den Kopf, während {drache|ihr Drache} und {unser|deiner} {imWettbewerb} nebeneinander geehrt werden.\n\n'
+        + '„Haus Ammerland teilt das Podest nicht mit jedem, {gestuet|merk dir das}. Dein {unser} zeigt Haltung – wir werden uns noch oft sehen.“',
     },
     deckdienst: {
       titel: 'Ein Wort zum Stammbuch',
       text: 'Mit der Bestätigung des Verbands trifft eine knappe Botschaft aus Haus Ammerland auf {gestuet} ein.\n\n'
-        + '„{drache} stammt aus unserer ältesten Linie. Ich bin gespannt, was deine {unser} daraus macht – auf einen würdigen Jahrgang.“',
+        + '„{drache|unser Drache} stammt aus unserer ältesten Linie. Ich bin gespannt, was deine {unser|Drachendame} daraus macht – auf einen würdigen Jahrgang.“',
     },
   },
   altmeister: {
     zweikampf: {
       titel: 'Am Rand des Rings',
-      text: 'Bertram Glutgrund lehnt gelassen am Pfosten, als {unser} und {drache} {imWettbewerb} den Ring verlassen.\n\n'
-        + '„Guter Gang, {gestuet}. Ich heiße Bertram Glutgrund. Wer mit meinem {drache} die Bänder kreuzt, gehört für mich von heute an dazu.“',
+      text: 'Bertram Glutgrund lehnt gelassen am Pfosten, als {unser|dein Drache} und {drache|seiner} {imWettbewerb} den Ring verlassen.\n\n'
+        + '„Guter Gang, {gestuet|ihr beiden}. Ich heiße Bertram Glutgrund. Wer mit meinem {drache|Drachen} die Bänder kreuzt, gehört für mich von heute an dazu.“',
     },
     podest: {
       titel: 'Nach der Ehrung',
-      text: 'Als ihr {imWettbewerb} vom Podest steigt, nickt Bertram Glutgrund {unser} anerkennend zu und streicht seinem {drache} über den Kamm.\n\n'
+      text: 'Als ihr {imWettbewerb} vom Podest steigt, nickt Bertram Glutgrund {unser|deinem Drachen} anerkennend zu und streicht seinem {drache|eigenen} über den Kamm.\n\n'
         + '„Man sieht selten zwei so ruhige Drachen oben stehen. Ich bin Bertram aus Glutgrund – gut gemacht.“',
     },
     deckdienst: {
       titel: 'Gruß vom Brutfeuer',
-      text: 'Ein kurzer Zettel in derber Handschrift begleitet den Verbandsvermerk für {drache}.\n\n'
-        + '„Bertram Glutgrund hier. Deine {unser} und unser {drache} passen gut zusammen – halte den Brutofen warm, {gestuet}.“',
+      text: 'Ein kurzer Zettel in derber Handschrift begleitet den Verbandsvermerk für {drache|den Deckrüden}.\n\n'
+        + '„Bertram Glutgrund hier. Deine {unser|Drachendame} und unser {drache|Drache} passen gut zusammen – halte den Brutofen warm, {gestuet|hörst du}.“',
     },
   },
   ehrgeizig: {
     zweikampf: {
       titel: 'Nach dem Schlussgong',
       text: 'Ricarda Kaltfurt klappt ihr kleines Notizbuch zu und tritt rasch neben deinen Stallplatz {imWettbewerb}.\n\n'
-        + '„Ricarda Kaltfurt. {unser} gegen {drache} steht jetzt in meinem Buch – ab heute merke ich mir jedes Ergebnis von {gestuet}.“',
+        + '„Ricarda Kaltfurt. {unser|dein Drache} gegen {drache|meinen} steht jetzt in meinem Buch – ab heute merke ich mir jedes Ergebnis von {gestuet|deinem Gestüt}.“',
     },
     podest: {
       titel: 'Ein Blick nach vorn',
-      text: 'Noch während {drache} und {unser} {imWettbewerb} ihre Schleifen tragen, zieht Ricarda Kaltfurt ihre Handschuhe fest.\n\n'
-        + '„Starker Auftritt, {gestuet}. Ich bin Ricarda vom Zwinger Kaltfurt – genießt den Platz, denn beim nächsten Fest stehen wir davor.“',
+      text: 'Noch während {drache|ihr Drache} und {unser|deiner} {imWettbewerb} ihre Schleifen tragen, zieht Ricarda Kaltfurt ihre Handschuhe fest.\n\n'
+        + '„Starker Auftritt, {gestuet|ihr zwei}. Ich bin Ricarda vom Zwinger Kaltfurt – genießt den Platz, denn beim nächsten Fest stehen wir davor.“',
     },
     deckdienst: {
       titel: 'Ein Blutband zwischen den Ställen',
-      text: 'Aus Zwinger Kaltfurt erreicht {gestuet} eine knappe Nachricht zur Verpaarung mit {drache}.\n\n'
-        + '„Ricarda Kaltfurt hier. Mit {drache} bekommst du bestes Blut für {unser} – vergiss nicht, mir zu zeigen, was daraus wird.“',
+      text: 'Aus Zwinger Kaltfurt erreicht {gestuet|dein Gestüt} eine knappe Nachricht zur Verpaarung mit {drache|ihrem Drachen}.\n\n'
+        + '„Ricarda Kaltfurt hier. Mit {drache|unserem Drachen} bekommst du bestes Blut für {unser|deine Linie} – vergiss nicht, mir zu zeigen, was daraus wird.“',
     },
   },
   gelehrt: {
     zweikampf: {
       titel: 'Mit Feder und Maßband',
       text: 'Dr. Ottilie Silberquell steckt ihren Stift weg und tritt {imWettbewerb} höflich auf dich zu.\n\n'
-        + '„Dr. Ottilie Silberquell, sehr erfreut. Der Kampf zwischen {unser} und {drache} wirft interessante Fragen über deine Zucht auf {gestuet} auf.“',
+        + '„Dr. Ottilie Silberquell, sehr erfreut. Der Kampf zwischen {unser|deinem Drachen} und {drache|meinem} wirft interessante Fragen über deine Zucht auf {gestuet} auf.“',
     },
     podest: {
       titel: 'Neben dem Podest',
-      text: 'Nach der Siegerehrung {imWettbewerb} notiert Dr. Ottilie Silberquell noch schnell die Abstände zwischen {unser} und {drache}.\n\n'
-        + '„Gestatte, Ottilie Silberquell. Zwei solche Ergebnisse auf einem Podest sind kein Zufall – über {gestuet} werde ich künftig genau Buch führen.“',
+      text: 'Nach der Siegerehrung {imWettbewerb} notiert Dr. Ottilie Silberquell noch schnell die Abstände zwischen {unser|deinem Drachen} und {drache|ihrem}.\n\n'
+        + '„Gestatte, Ottilie Silberquell. Zwei solche Ergebnisse auf einem Podest sind kein Zufall – über {gestuet|dein Gestüt} werde ich künftig genau Buch führen.“',
     },
     deckdienst: {
       titel: 'Zur Linienführung',
-      text: 'Zusammen mit dem Deckschein von {drache} schickt Dr. Ottilie Silberquell eine sauber beschriftete Karte.\n\n'
-        + '„Die Paarung zwischen {unser} und unserem {drache} verspricht aufschlussreiche Merkmale. Ich bin Ottilie Silberquell – berichte mir gern vom Gelege!“',
+      text: 'Zusammen mit dem Deckschein von {drache|ihrem Drachen} schickt Dr. Ottilie Silberquell eine sauber beschriftete Karte.\n\n'
+        + '„Die Paarung zwischen {unser|deiner Drachendame} und unserem {drache|Drachen} verspricht aufschlussreiche Merkmale. Ich bin Ottilie Silberquell – berichte mir gern vom Gelege!“',
     },
   },
   gemuetlich: {
     zweikampf: {
       titel: 'Handschlag am Ring',
       text: 'Jakob Wolkenweid lacht breit und klopft dir {imWettbewerb} herzlich auf die Schulter.\n\n'
-        + '„Das hat gekracht zwischen {unser} und unserem {drache}! Ich bin Jakob Wolkenweid – nach so einem Kampf sind wir keine Fremden mehr.“',
+        + '„Das hat gekracht zwischen {unser|deinem Drachen} und unserem {drache|Drachen}! Ich bin Jakob Wolkenweid – nach so einem Kampf sind wir keine Fremden mehr.“',
     },
     podest: {
       titel: 'Oben auf dem Treppchen',
-      text: 'Jakob Wolkenweid strahlt übers ganze Gesicht, als {drache} und {unser} {imWettbewerb} auf dem Podest stehen.\n\n'
-        + '„Schau einer an, Hof Wolkenweid und {gestuet} Seite an Seite! Ich bin der Jakob – beim nächsten Fest trinken wir einen Most darauf.“',
+      text: 'Jakob Wolkenweid strahlt übers ganze Gesicht, als {drache|sein Drache} und {unser|deiner} {imWettbewerb} auf dem Podest stehen.\n\n'
+        + '„Schau einer an, Hof Wolkenweid und {gestuet|dein Gestüt} Seite an Seite! Ich bin der Jakob – beim nächsten Fest trinken wir einen Most darauf.“',
     },
     deckdienst: {
       titel: 'Gute Nachbarschaft',
-      text: 'Aus Hof Wolkenweid kommt mit der Deckbestätigung für {drache} ein warmer Gruß nach {gestuet}.\n\n'
-        + '„Schön, dass deine {unser} sich unseren {drache} ausgesucht hat! Ich bin Jakob Wolkenweid – auf prächtige Eier im Nest.“',
+      text: 'Aus Hof Wolkenweid kommt mit der Deckbestätigung für {drache|seinen Drachen} ein warmer Gruß nach {gestuet|Hause}.\n\n'
+        + '„Schön, dass deine {unser|Drachendame} sich unseren {drache|Drachen} ausgesucht hat! Ich bin Jakob Wolkenweid – auf prächtige Eier im Nest.“',
     },
   },
 } as const satisfies Readonly<Record<Charakterzug, Readonly<Record<BegegnungsAnlass, VorstellungsVorlage>>>>;
@@ -305,21 +329,45 @@ export type BriefFassungen = readonly [BriefVorlage, ...BriefVorlage[]];
  * Briefe je Charakterzug und Anlass, je Anlass eine oder mehrere Fassungen (Ton: Alltag, siehe texte-und-hilfen.md).
  * Platzhalter: `{name}`, `{er}`, `{ihn}`, `{ihm}` für den Drachen des Rivalen (bei der Vorstellung der Nachfolger),
  * `{vorgaenger}`, `{unser}` (Rufname des eigenen Drachen), `{gegner}` (sein Kämpfer im Ligakampf), `{gestuet}` (eigenes
- * Gestüt), `{dieVeranstaltung}` („die Dorfschau“, „das Dorfrennen“), `{imWettbewerb}` („in der Dorfschau“), `{beimFest}`
+ * Gestüt), `{partner}` (beim Tausch das andere Elternteil des Eis), `{dieVeranstaltung}` („die Dorfschau“, „das Dorfrennen“), `{imWettbewerb}` („in der Dorfschau“), `{beimFest}`
  * („beim Frühlingsfest“), `{liga}` (Liga des Nachfolgers im ersten Jahr). Grußformel und Unterschrift setzt der Kern
  * darunter. Glückwünsche passen zu jeder Disziplin; vom Kämpfen sprechen nur die Briefe zum Ligakampf.
  */
 export const RIVALEN_BRIEFE = {
   stolz: {
+    tausch: [
+      {
+        betreff: 'Ein Ei aus unserem Haus',
+        text: 'In diesem Ei steckt Haus Ammerland: Es stammt von {name|unserer Besten} und {partner|unserem Besten}. Behandle es entsprechend.\n\n'
+          + 'Dein Ei liegt schon im Nest, neben den unseren. Das gestatte ich nicht jedem.',
+      },
+      {
+        betreff: 'Unser Tausch',
+        text: 'Das Ei von {name|unserer Besten} und {partner|unserem Besten} ist bei dir. So etwas verlässt unser Haus selten.\n\n'
+          + 'Deines wird hier aufwachsen, wie es sich gehört. Enttäusche unser Stammbuch nicht.',
+      },
+    ],
+    festdank: [
+      {
+        betreff: 'Dank aus Haus Ammerland',
+        text: 'Ich habe schon schlechter organisierte Feste bei Hofe erlebt. Dein Hoffest war würdig, und die Tafel ließ nichts zu wünschen übrig.\n\n'
+          + 'Haus Ammerland dankt für die Einladung. Wir vergessen so etwas nicht.',
+      },
+      {
+        betreff: 'Ein gelungenes Fest',
+        text: 'Auf {gestuet} weiß man, wie man Gäste empfängt. Das ist seltener, als du denkst.\n\n'
+          + 'Ich habe mich nicht einen Augenblick gelangweilt. Mehr sage ich dazu nicht.',
+      },
+    ],
     glueckwunsch: [
       {
         betreff: 'Glückwunsch aus Haus Ammerland',
         text: 'Dein {unser} hat {beimFest} {dieVeranstaltung} gewonnen. Ich gestehe, dass ich das nicht erwartet hatte.\n\n'
-          + 'Haus Ammerland erkennt gute Zucht an, auch wenn sie aus einem fremden Stall kommt. Beim nächsten Fest steht {name} wieder im Ring.',
+          + 'Haus Ammerland erkennt gute Zucht an, auch wenn sie aus einem fremden Stall kommt. Beim nächsten Fest steht {name|unser Drache} wieder im Ring.',
       },
       {
         betreff: 'Ein Wort der Anerkennung',
-        text: 'Man sprach {beimFest} viel über deinen {unser}. Der Sieg {imWettbewerb} war sauber errungen, das gestehe ich zu.\n\n'
+        text: 'Man sprach {beimFest} viel über deinen {unser|Drachen}. Der Sieg {imWettbewerb} war sauber errungen, das gestehe ich zu.\n\n'
           + 'In Haus Ammerland schreibt man solche Briefe selten. Bewahre ihn gut auf.',
       },
       {
@@ -331,52 +379,76 @@ export const RIVALEN_BRIEFE = {
     stichelei: [
       {
         betreff: 'Ein Wort nach dem Fest',
-        text: '{name} hat {beimFest} {dieVeranstaltung} gewonnen, wie es sich für ein Tier aus Haus Ammerland gehört. '
+        text: '{name|unser Drache} hat {beimFest} {dieVeranstaltung} gewonnen, wie es sich für ein Tier aus Haus Ammerland gehört. '
           + 'Dein {unser} hat sich wacker geschlagen.\n\nVier Generationen Stammbuch holt man nicht in ein paar Jahren auf. '
           + 'Ich bin gespannt, ob du es dennoch versuchst.',
       },
       {
         betreff: 'Die Ordnung der Dinge',
-        text: '{name} hat {beimFest} {dieVeranstaltung} gewonnen. Dein {unser} war nah dran, das sei zugestanden.\n\n'
+        text: '{name|unser Drache} hat {beimFest} {dieVeranstaltung} gewonnen. Dein {unser} war nah dran, das sei zugestanden.\n\n'
           + 'Aber Nähe ist kein Sieg. Haus Ammerland zählt nur, was oben steht.',
       },
     ],
     ligasieg: [
       {
         betreff: 'Zum Kampf {beimFest}',
-        text: 'Dein {unser} hat {imWettbewerb} gegen unseren {gegner} gewonnen. Haus Ammerland nimmt eine Niederlage mit Haltung hin.\n\n'
+        text: 'Dein {unser} hat {imWettbewerb} gegen unseren {gegner|Drachen} gewonnen. Haus Ammerland nimmt eine Niederlage mit Haltung hin.\n\n'
           + 'Die Tabelle ist lang, das Jahr auch. Wir sprechen uns am Ende der Saison.',
       },
       {
         betreff: 'Haltung im Ring',
-        text: 'Unser {gegner} hat {beimFest} gegen deinen {unser} verloren. Ich habe mit unserem Ausbilder ein ernstes Wort gesprochen.\n\n'
+        text: 'Unser {gegner|Drache} hat {beimFest} gegen deinen {unser|Drachen} verloren. Ich habe mit unserem Ausbilder ein ernstes Wort gesprochen.\n\n'
           + 'Dir gratuliere ich, wenn auch ungern.',
       },
     ],
     liganiederlage: [
       {
         betreff: 'Ein Wort zum Ligakampf',
-        text: '{name} hat deinen {unser} {beimFest} geschlagen, wie es sich für ein Tier aus Haus Ammerland gehört.\n\n'
+        text: '{name|unser Drache} hat deinen {unser|Drachen} {beimFest} geschlagen, wie es sich für ein Tier aus Haus Ammerland gehört.\n\n'
           + 'Ein Punkt in der Tabelle ist schnell verloren und schwer zurückgeholt.',
       },
       {
         betreff: 'Wie zu erwarten',
-        text: '{name} hat deinen {unser} {beimFest} besiegt. Es lag kein Zufall darin, nur gute Zucht.\n\n'
+        text: '{name|unser Drache} hat deinen {unser|Drachen} {beimFest} besiegt. Es lag kein Zufall darin, nur gute Zucht.\n\n'
           + 'Die Tabelle wird es am Jahresende bestätigen.',
       },
     ],
     abschied: [{
       betreff: '{name} verlässt den Ring',
-      text: 'Nach diesem Jahr tritt {name} nicht mehr an. {Er} hat Haus Ammerland würdig vertreten und geht nun in die Zucht.\n\n'
+      text: 'Nach diesem Jahr tritt {name|unser Drache} nicht mehr an. {Er} hat Haus Ammerland würdig vertreten und geht nun in die Zucht.\n\n'
         + 'Du bist {ihm} oft begegnet. Ich dachte, du solltest es von mir erfahren.',
     }],
     vorstellung: [{
       betreff: 'Haus Ammerland stellt vor',
-      text: 'In diesem Jahr tritt {name} für Haus Ammerland an, ein Nachkomme von {vorgaenger}. {Er} beginnt in der {liga}, '
+      text: 'In diesem Jahr tritt {name|unser Drache} für Haus Ammerland an, ein Nachkomme von {vorgaenger|unserem alten Kämpfer}. {Er} beginnt in der {liga}, '
         + 'wie es bei uns Brauch ist.\n\nIch erwarte, dass du {ihn} bald kennenlernst.',
     }],
   },
   altmeister: {
+    tausch: [
+      {
+        betreff: 'Ei gegen Ei',
+        text: '{name|unsere Beste} und {partner|unser Bester} sind die Eltern. Mehr musst du nicht wissen.\n\n'
+          + 'Halte es warm und dreh es nicht zu oft. Deines liegt bei mir am Feuer, da liegt es gut.',
+      },
+      {
+        betreff: 'Vom Brutfeuer',
+        text: 'Das Ei von {name|unserer Besten} und {partner|unserem Besten} ist gut angekommen, hoffe ich. Gute Linie, ruhiges Blut.\n\n'
+          + 'Dein Ei gefällt mir. Ich sage dir, wenn etwas daraus wird.',
+      },
+    ],
+    festdank: [
+      {
+        betreff: 'Dank vom Brutfeuer',
+        text: 'Es war ein schöner Tag auf {gestuet}. Gutes Essen, ruhige Drachen und Leute, die einander zuhören.\n\n'
+          + 'So sollte es öfter sein. Danke, dass du an mich gedacht hast.',
+      },
+      {
+        betreff: 'Gut heimgekommen',
+        text: 'Wir sind gut heimgekommen. Unterwegs habe ich an die alten Hoffeste gedacht, die es früher überall gab.\n\n'
+          + 'Schön, dass du eines ausrichtest. Mein Feuer brennt auch für dich.',
+      },
+    ],
     glueckwunsch: [
       {
         betreff: 'Gut gemacht',
@@ -397,51 +469,75 @@ export const RIVALEN_BRIEFE = {
     stichelei: [
       {
         betreff: 'Nach dem Fest',
-        text: '{name} hat {dieVeranstaltung} gewonnen. Dein {unser} hat sich gut gehalten. Aber im Ring reicht gut gehalten nicht.\n\n'
+        text: '{name|unser Drache} hat {dieVeranstaltung} gewonnen. Dein {unser} hat sich gut gehalten. Aber im Ring reicht gut gehalten nicht.\n\n'
           + 'Komm wieder. Ich sehe mir gern an, was du dazulernst.',
       },
       {
         betreff: 'Ein Rat nach dem Fest',
-        text: '{name} war {beimFest} vorn, dein {unser} dahinter. Kein Grund zur Sorge, aber ein Grund zum Üben.\n\n'
+        text: '{name|unser Drache} war {beimFest} vorn, dein {unser} dahinter. Kein Grund zur Sorge, aber ein Grund zum Üben.\n\n'
           + 'Ein Drache lernt aus jeder Niederlage. Sein Züchter auch.',
       },
     ],
     ligasieg: [
       {
         betreff: 'Guter Kampf',
-        text: 'Dein {unser} hat {beimFest} unseren {gegner} geschlagen. Sauber gekämpft, das war verdient.\n\n'
+        text: 'Dein {unser} hat {beimFest} unseren {gegner|Drachen} geschlagen. Sauber gekämpft, das war verdient.\n\n'
           + 'In der Liga zählt jeder Spieltag. Bleib dran.',
       },
       {
         betreff: 'Verdient',
-        text: 'Unser {gegner} hat {beimFest} gegen deinen {unser} verloren. Ich habe nichts daran auszusetzen, es war ein ehrlicher Kampf.\n\n'
+        text: 'Unser {gegner|Drache} hat {beimFest} gegen deinen {unser|Drachen} verloren. Ich habe nichts daran auszusetzen, es war ein ehrlicher Kampf.\n\n'
           + 'Wir sehen uns im nächsten Jahr wieder.',
       },
     ],
     liganiederlage: [
       {
         betreff: 'Nach dem Ligakampf',
-        text: '{name} hat deinen {unser} {beimFest} geschlagen. Dein Drache hat sich gut gehalten, aber in der Tabelle zählt der Sieg.\n\n'
+        text: '{name|unser Drache} hat deinen {unser|Drachen} {beimFest} geschlagen. Dein Drache hat sich gut gehalten, aber in der Tabelle zählt der Sieg.\n\n'
           + 'Abgerechnet wird am Jahresende.',
       },
       {
         betreff: 'Kopf hoch',
-        text: '{name} hat deinen {unser} {beimFest} geschlagen. Dein Drache hat nicht aufgegeben, das habe ich gesehen.\n\n'
+        text: '{name|unser Drache} hat deinen {unser|Drachen} {beimFest} geschlagen. Dein Drache hat nicht aufgegeben, das habe ich gesehen.\n\n'
           + 'Der Rest kommt mit der Zeit.',
       },
     ],
     abschied: [{
       betreff: '{name} hört auf',
-      text: '{name} tritt nach diesem Jahr ab. {Er} war der beste Kämpfer, den ich in zehn Jahren gezogen habe.\n\n'
+      text: '{name|unser Drache} tritt nach diesem Jahr ab. {Er} war der beste Kämpfer, den ich in zehn Jahren gezogen habe.\n\n'
         + '{Er} bleibt bei mir am Brutfeuer.',
     }],
     vorstellung: [{
       betreff: 'Ein Neuer aus Glutgrund',
-      text: 'Im neuen Jahr steigt {name} für uns in den Ring. Ein Nachkomme von {vorgaenger}, noch roh, aber mit gutem Feuer.\n\n'
+      text: 'Im neuen Jahr steigt {name|ein junger Drache} für uns in den Ring. Ein Nachkomme von {vorgaenger|unserem alten Kämpfer}, noch roh, aber mit gutem Feuer.\n\n'
         + 'Du wirst {ihn} in der {liga} sehen.',
     }],
   },
   ehrgeizig: {
+    tausch: [
+      {
+        betreff: 'Der Tausch ist eingetragen',
+        text: 'Eltern: {name|unsere Beste} und {partner|unser Bester}. Ich habe alles notiert, damit später niemand streitet.\n\n'
+          + 'Dein Ei bekommt bei uns einen festen Platz im Plan. Mal sehen, wessen Tier zuerst gewinnt.',
+      },
+      {
+        betreff: 'Ei gegen Ei, sauber abgerechnet',
+        text: 'Du hast jetzt ein Ei von {name|unserer Besten} und {partner|unserem Besten}. Mach etwas daraus, sonst ärgere ich mich.\n\n'
+          + 'Was aus deinem schlüpft, trainiere ich selbst. Wir sehen uns im Ring.',
+      },
+    ],
+    festdank: [
+      {
+        betreff: 'Notiert',
+        text: 'Ich habe mir bei deinem Hoffest vieles notiert. Die Bahn war sauber, die Zeiten stimmten, das Essen auch.\n\n'
+          + 'Danke für die Einladung. Nächstes Mal komme ich früher und schaue mir deine Ställe an.',
+      },
+      {
+        betreff: 'Kaltfurt bedankt sich',
+        text: 'Auf {gestuet} zu starten ist etwas anderes, als dir auf dem Festplatz zu begegnen. Ich weiß jetzt, wogegen ich arbeite.\n\n'
+          + 'Das war großzügig von dir. Danke.',
+      },
+    ],
     glueckwunsch: [
       {
         betreff: 'Diesmal du',
@@ -462,115 +558,163 @@ export const RIVALEN_BRIEFE = {
     stichelei: [
       {
         betreff: 'Wie angekündigt',
-        text: '{name} hat {dieVeranstaltung} gewonnen, und dein {unser} stand hinter {ihm}. In meinem Buch steht jetzt '
-          + 'Kaltfurt vor {gestuet}.\n\nDabei bleibt es. Zwinger Kaltfurt will nach oben, und du stehst im Weg.',
+        text: '{name|unser Drache} hat {dieVeranstaltung} gewonnen, und dein {unser} stand hinter {ihm}. In meinem Buch steht jetzt '
+          + 'Kaltfurt vor {gestuet|deinem Gestüt}.\n\nDabei bleibt es. Zwinger Kaltfurt will nach oben, und du stehst im Weg.',
       },
       {
         betreff: 'Die Liste stimmt wieder',
-        text: '{name} hat {beimFest} gewonnen, dein {unser} kam dahinter. So gehört die Liste geordnet.\n\n'
+        text: '{name|unser Drache} hat {beimFest} gewonnen, dein {unser} kam dahinter. So gehört die Liste geordnet.\n\n'
           + 'Gewöhn dich daran. Kaltfurt bleibt jetzt vorn.',
       },
     ],
     ligasieg: [
       {
         betreff: 'Notiert',
-        text: 'Dein {unser} hat {beimFest} gegen unseren {gegner} gewonnen. Ich habe es eingetragen.\n\n'
+        text: 'Dein {unser} hat {beimFest} gegen unseren {gegner|Drachen} gewonnen. Ich habe es eingetragen.\n\n'
           + 'Zwei Punkte für dich. Am Ende der Saison rechne ich nach.',
       },
       {
         betreff: 'Gelernt',
-        text: 'Dein {unser} hat unseren {gegner} {beimFest} geschlagen. Ich bin den Kampf dreimal in Gedanken durchgegangen.\n\n'
-          + 'Beim nächsten Mal wählt {gegner} anders.',
+        text: 'Dein {unser} hat unseren {gegner|Drachen} {beimFest} geschlagen. Ich bin den Kampf dreimal in Gedanken durchgegangen.\n\n'
+          + 'Beim nächsten Mal wählt {gegner|unser Drache} anders.',
       },
     ],
     liganiederlage: [
       {
         betreff: 'Zwei Punkte für uns',
-        text: '{name} hat deinen {unser} {beimFest} geschlagen. Ich habe es eingetragen.\n\nDie Tabelle lügt nicht.',
+        text: '{name|unser Drache} hat deinen {unser|Drachen} {beimFest} geschlagen. Ich habe es eingetragen.\n\nDie Tabelle lügt nicht.',
       },
       {
         betreff: 'Wie geplant',
-        text: '{name} hat deinen {unser} {beimFest} besiegt. Genau so hatte ich es mir aufgeschrieben.\n\n'
+        text: '{name|unser Drache} hat deinen {unser|Drachen} {beimFest} besiegt. Genau so hatte ich es mir aufgeschrieben.\n\n'
           + 'Die nächste Seite in meinem Buch gehört auch uns.',
       },
     ],
     abschied: [{
       betreff: '{name} geht',
-      text: '{name} läuft dieses Jahr zum letzten Mal. {Er} hat uns weit gebracht, weiter als mein Vater je kam.\n\n'
+      text: '{name|unser Drache} läuft dieses Jahr zum letzten Mal. {Er} hat uns weit gebracht, weiter als mein Vater je kam.\n\n'
         + 'Der Nächste wird schneller. Das verspreche ich dir.',
     }],
     vorstellung: [{
       betreff: 'Merk dir diesen Namen',
-      text: '{name}, ein Nachkomme von {vorgaenger}, startet ab jetzt für Zwinger Kaltfurt, zuerst in der {liga}.\n\n'
+      text: '{name|unser Drache}, ein Nachkomme von {vorgaenger|unserem alten Kämpfer}, startet ab jetzt für Zwinger Kaltfurt, zuerst in der {liga}.\n\n'
         + 'Merk dir den Namen. Du wirst ihn noch oft vor deinem lesen.',
     }],
   },
   gelehrt: {
+    tausch: [
+      {
+        betreff: 'Ein Ei für deine Aufzeichnungen',
+        text: 'Das Ei stammt von {name|unserer Besten} und {partner|unserem Besten}. Ich hätte zu gern gesehen, was daraus schlüpft, aber nun ist es an dir.\n\n'
+          + 'Deines liegt vor mir auf dem Tisch, und ich habe schon zwei Seiten über die Schale geschrieben.',
+      },
+      {
+        betreff: 'Zwei Linien, zwei Eier',
+        text: '{name|unsere Beste} und {partner|unser Bester} sind die Eltern deines neuen Eis. Bewahre den Zettel auf, sonst fehlt er dir später im Stammbaum.\n\n'
+          + 'Über dein Ei freue ich mich sehr. Fremde Linien sind mir die liebsten.',
+      },
+    ],
+    festdank: [
+      {
+        betreff: 'Dank und drei Seiten Notizen',
+        text: 'Ich habe auf deinem Hoffest mehr gelernt als in einem Winter am Schreibtisch. Selten sieht man so viele Linien an einem Ort.\n\n'
+          + 'Herzlichen Dank für die Einladung. Meine Tabellen stehen dir jederzeit offen.',
+      },
+      {
+        betreff: 'Eine erfreuliche Beobachtung',
+        text: 'Drachen sind gelassener, wenn ihre Züchter gut gegessen haben. Dein Hoffest hat das eindeutig belegt.\n\n'
+          + 'Ich danke dir herzlich und hoffe auf eine Wiederholung. Ein einzelner Befund genügt ja nie.',
+      },
+    ],
     glueckwunsch: [
       {
         betreff: 'Eine Frage zu {unser}',
-        text: 'Ich gratuliere zum Sieg {imWettbewerb}. Mich würde brennend interessieren, wie du {unser} aufgezogen '
+        text: 'Ich gratuliere zum Sieg {imWettbewerb}. Mich würde brennend interessieren, wie du {unser|deinen Drachen} aufgezogen '
           + 'hast. Liegt es an der Linie oder an der Ausbildung?\n\nZeigst du mir einmal den Stammbaum, revanchiere ich mich mit meinen Tabellen.',
       },
       {
         betreff: 'Ein bemerkenswerter Befund',
         text: 'Der Sieg {imWettbewerb} passt in keine meiner Tabellen. Das freut mich, denn Ausnahmen lehren am meisten.\n\n'
-          + 'Ich gratuliere dir und {unser} herzlich und trage den Befund in meine Aufzeichnungen ein.',
+          + 'Ich gratuliere dir und {unser|deinem Drachen} herzlich und trage den Befund in meine Aufzeichnungen ein.',
       },
       {
         betreff: 'Glückwunsch und eine Bitte',
-        text: 'Ich gratuliere zum Sieg {beimFest}. Darf ich bei Gelegenheit die Schuppen von {unser} unter meiner Linse ansehen?\n\n'
+        text: 'Ich gratuliere zum Sieg {beimFest}. Darf ich bei Gelegenheit die Schuppen von {unser|deinem Drachen} unter meiner Linse ansehen?\n\n'
           + 'Ich verspreche, behutsam zu sein. Die Wissenschaft wäre dir dankbar.',
       },
     ],
     stichelei: [
       {
         betreff: 'Eine Beobachtung',
-        text: '{name} hat {dieVeranstaltung} gewonnen, ganz wie meine Rechnung es vorhersagte. Dein {unser} lag dahinter.\n\n'
+        text: '{name|unser Drache} hat {dieVeranstaltung} gewonnen, ganz wie meine Rechnung es vorhersagte. Dein {unser} lag dahinter.\n\n'
           + 'Ich habe eine Vermutung, woran es lag. Sie betrifft die Linie, nicht deine Führung. Mehr verrate ich noch nicht.',
       },
       {
         betreff: 'Wie berechnet',
-        text: '{name} lag {beimFest} vor deinem {unser}, genau so, wie ich es berechnet hatte.\n\n'
+        text: '{name|unser Drache} lag {beimFest} vor deinem {unser|Drachen}, genau so, wie ich es berechnet hatte.\n\n'
           + 'Nimm es nicht persönlich. Zahlen sind nicht gehässig.',
       },
     ],
     ligasieg: [
       {
         betreff: 'Eine Beobachtung zum Kampf',
-        text: 'Dein {unser} hat {beimFest} unseren {gegner} geschlagen. Die Bänder sprachen eine klare Sprache.\n\n'
+        text: 'Dein {unser} hat {beimFest} unseren {gegner|Drachen} geschlagen. Die Bänder sprachen eine klare Sprache.\n\n'
           + 'Ich werde die Gänge in meinen Aufzeichnungen nachlesen.',
       },
       {
         betreff: 'Eine Korrektur',
-        text: 'Dein {unser} hat unseren {gegner} {beimFest} geschlagen. Meine Vorhersage lag falsch, und ich korrigiere sie gern.\n\n'
+        text: 'Dein {unser} hat unseren {gegner|Drachen} {beimFest} geschlagen. Meine Vorhersage lag falsch, und ich korrigiere sie gern.\n\n'
           + 'Ich gratuliere. Es war lehrreich.',
       },
     ],
     liganiederlage: [
       {
         betreff: 'Zum Ligakampf',
-        text: '{name} hat deinen {unser} {beimFest} geschlagen. Die Bänder sprachen eine klare Sprache.\n\n'
+        text: '{name|unser Drache} hat deinen {unser|Drachen} {beimFest} geschlagen. Die Bänder sprachen eine klare Sprache.\n\n'
           + 'Ich empfehle, die Ansagen genauer zu lesen.',
       },
       {
         betreff: 'Ergebnis des Kampfs',
-        text: '{name} hat deinen {unser} {beimFest} besiegt, wie es meine Rechnung erwarten ließ.\n\n'
+        text: '{name|unser Drache} hat deinen {unser|Drachen} {beimFest} besiegt, wie es meine Rechnung erwarten ließ.\n\n'
           + 'Falls es dich tröstet: Der Abstand war kleiner als vermutet.',
       },
     ],
     abschied: [{
       betreff: 'Abschluss einer Versuchsreihe',
-      text: '{name} tritt nach diesem Jahr ab. Ich habe jeden Start festgehalten, die Aufzeichnungen füllen zwei Bände.\n\n'
+      text: '{name|unser Drache} tritt nach diesem Jahr ab. Ich habe jeden Start festgehalten, die Aufzeichnungen füllen zwei Bände.\n\n'
         + '{Er} bleibt in der Zucht. Die Fortsetzung folgt im nächsten Jahr.',
     }],
     vorstellung: [{
       betreff: 'Die nächste Generation',
-      text: 'Darf ich vorstellen: {name}, ein Nachkomme von {vorgaenger}. Nach meinen Berechnungen steht {er} dem Ideal '
+      text: 'Darf ich vorstellen: {name|unser Drache}, ein Nachkomme von {vorgaenger|unserem alten Kämpfer}. Nach meinen Berechnungen steht {er} dem Ideal '
         + 'näher als alle vor {ihm}.\n\nDie ersten Starts in der {liga} werden zeigen, ob die Rechnung aufgeht.',
     }],
   },
   gemuetlich: {
+    tausch: [
+      {
+        betreff: 'Ein Ei von Hof zu Hof',
+        text: 'Die Enkel haben das Ei von {name|unserer Besten} und {partner|unserem Besten} eigenhändig in Stroh gepackt. Hoffentlich ist es heil bei dir angekommen.\n\n'
+          + 'Deines liegt bei uns am warmen Ofen. Wenn es schlüpft, gibt es Kuchen.',
+      },
+      {
+        betreff: 'Getauscht ist getauscht',
+        text: 'Jetzt habt ihr auf {gestuet|eurem Gestüt} auch etwas von {name|unserer Besten} und {partner|unserem Besten}. Das freut mich mehr als jeder Pokal.\n\n'
+          + 'Auf dein Ei passt meine Frau persönlich auf. Besser kann es nicht liegen.',
+      },
+    ],
+    festdank: [
+      {
+        betreff: 'Was für ein Fest bei dir',
+        text: 'Meine Frau redet noch immer von eurem Kuchen, und die Enkel wollen am liebsten gleich zurück nach {gestuet|Hause zu dir}.\n\n'
+          + 'Danke für den schönen Tag. Bei uns steht immer ein Becher Most für dich bereit.',
+      },
+      {
+        betreff: 'Dank von Hof Wolkenweid',
+        text: 'Ich bin als Letzter gegangen, das hast du sicher gemerkt. Es war einfach zu gemütlich.\n\n'
+          + 'Hab Dank für alles. Nachbarn wie dich wünscht man sich.',
+      },
+    ],
     glueckwunsch: [
       {
         betreff: 'Herzlichen Glückwunsch',
@@ -591,47 +735,47 @@ export const RIVALEN_BRIEFE = {
     stichelei: [
       {
         betreff: 'Ausnahmsweise wir',
-        text: 'Kaum zu glauben: {name} hat {dieVeranstaltung} gewonnen. Ich kann es selbst kaum fassen. Dein {unser} wird es '
+        text: 'Kaum zu glauben: {name|unser Drache} hat {dieVeranstaltung} gewonnen. Ich kann es selbst kaum fassen. Dein {unser} wird es '
           + 'verschmerzen, hoffe ich.\n\nDen Becher Most bezahlst diesmal du. So ist es Sitte auf dem Land.',
       },
       {
         betreff: 'Ein seltener Tag',
-        text: 'Unser {name} hat {beimFest} vor deinem {unser} gewonnen. Das kommt nicht oft vor, also feiern wir es ausgiebig.\n\n'
+        text: 'Unser {name|Drache} hat {beimFest} vor deinem {unser|Drachen} gewonnen. Das kommt nicht oft vor, also feiern wir es ausgiebig.\n\n'
           + 'Dein Drache war trotzdem schön anzusehen.',
       },
     ],
     ligasieg: [
       {
         betreff: 'Da staunt der ganze Hof',
-        text: 'Dein {unser} hat {beimFest} unseren {gegner} sauber aus dem Ring gedrängt. Danach war erst einmal eine Portion frischer Beeren fällig.\n\n'
+        text: 'Dein {unser} hat {beimFest} unseren {gegner|Drachen} sauber aus dem Ring gedrängt. Danach war erst einmal eine Portion frischer Beeren fällig.\n\n'
           + 'Gönn deinem Drachen etwas Gutes, es ist wohlverdient.',
       },
       {
         betreff: 'Beim nächsten Mal',
-        text: 'Dein {unser} hat unseren {gegner} {beimFest} geschlagen. {gegner} hat es mit Fassung getragen und gleich eine Extraportion Fisch verlangt.\n\n'
+        text: 'Dein {unser} hat unseren {gegner|Drachen} {beimFest} geschlagen. {gegner|unser Drache} hat es mit Fassung getragen und gleich eine Extraportion Fisch verlangt.\n\n'
           + 'Glückwunsch vom ganzen Hof.',
       },
     ],
     liganiederlage: [
       {
         betreff: 'Unser {name} war heute dran',
-        text: '{name} hat deinen {unser} {beimFest} erwischt. Das kommt vor, beim nächsten Mal ist es umgekehrt.\n\n'
+        text: '{name|unser Drache} hat deinen {unser|Drachen} {beimFest} erwischt. Das kommt vor, beim nächsten Mal ist es umgekehrt.\n\n'
           + 'Schöne Grüße vom Hof.',
       },
       {
         betreff: 'Nichts für ungut',
-        text: 'Unser {name} hat deinen {unser} {beimFest} geschlagen. Ich hoffe, dein Drache ist nicht gekränkt.\n\n'
+        text: 'Unser {name|Drache} hat deinen {unser|Drachen} {beimFest} geschlagen. Ich hoffe, dein Drache ist nicht gekränkt.\n\n'
           + 'Bring deinen Drachen beim nächsten Fest vorbei. Bei uns gibt es Waldbeeren für alle.',
       },
     ],
     abschied: [{
       betreff: '{name} geht auf die Weide',
-      text: 'Nach diesem Jahr tritt {name} nicht mehr an. {Er} hat selten gewonnen, aber jedes Fest genossen.\n\n'
+      text: 'Nach diesem Jahr tritt {name|unser Drache} nicht mehr an. {Er} hat selten gewonnen, aber jedes Fest genossen.\n\n'
         + 'Ab jetzt gehört {ihm} die beste Wiese am Hof.',
     }],
     vorstellung: [{
       betreff: 'Neu auf Hof Wolkenweid',
-      text: 'Unser {name} ist so weit, ein Nachkomme von {vorgaenger}. {Er} frisst für zwei und ist für jeden Unsinn zu haben.\n\n'
+      text: 'Unser {name|Drache} ist so weit, ein Nachkomme von {vorgaenger|unserem alten Kämpfer}. {Er} frisst für zwei und ist für jeden Unsinn zu haben.\n\n'
         + 'In der {liga} siehst du {ihn} bald. Sei nachsichtig mit {ihm}.',
     }],
   },

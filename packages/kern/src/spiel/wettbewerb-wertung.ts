@@ -38,7 +38,7 @@ import {
   type JedeKampfaufgabe, type KampfNpc, type Kampfgegnerdaten, eigeneKampfaufgabe, eigenerGegner, gastkaempfer, npcGegner, kampfBasiswert,
   kampfattributeVon, kampfdauer, kampfreflexe, kampfwerte, ligaFeld,
 } from './wettbewerb-kampf.ts';
-import { type Ligateam, istGesetztImKampf, ligaMitglieder, ligaPaarungen, spieltagIndex } from './kampfliga-plan.ts';
+import { type Ligateam, istGesetztImKampf, ligaMitglieder, ligaPaarungen, mitGeladenen, spieltagIndex } from './kampfliga-plan.ts';
 import { gestuetVerweis, kampfwertung, rundeErgebnis } from './wettbewerb-einheit.ts';
 import {
   aufgabenSeed, alsLeistung, ergebnisBeiP, pAusErgebnis, pruefePunkte, pruefeRennzeit, rennbezug, rennstrecke, schiessaufgabe, schiessbezug,
@@ -543,11 +543,12 @@ function feldZuege(seed: number, v: Veranstaltung): readonly NpcZug[] {
   const gaeste = gemischt(rennGaeste, zufall).slice(0, rennGaesteAnzahl(v));
   const starter = [
     ...gaeste.map((rivale) => ({ rivale, gast: true })),
-    ...gemischt(gestuete, zufall).slice(0, TEILNEHMER - 1 - gaeste.length).map((rivale) => ({ rivale, gast })),
+    ...geladeneZuerst(gemischt(gestuete, zufall), v).slice(0, TEILNEHMER - 1 - gaeste.length).map((rivale) => ({ rivale, gast })),
   ];
   // Nur Felder mit Gästen werden noch einmal gemischt; alle anderen ziehen genau wie bisher.
   return (gaeste.length > 0 ? gemischt(starter, zufall) : starter).map(({ rivale, gast: istGast }): NpcZug => {
-    const art = istGast && rennGaeste.includes(rivale) ? rivale.schwerpunkt : npcArt(v, rivale, zufall);
+    const gezogen = istGast && rennGaeste.includes(rivale) ? rivale.schwerpunkt : npcArt(v, rivale, zufall);
+    const art = istGeladen(rivale, v) && artenDerKlasse(v).includes(rivale.schwerpunkt) ? rivale.schwerpunkt : gezogen;
     const niveauZug = zufall.gauss();
     const erfahrungZug = zufall.zahl();
     const bindung = gewichtet(zufall, feld.bindung);
@@ -557,6 +558,17 @@ function feldZuege(seed: number, v: Veranstaltung): readonly NpcZug[] {
     const rauschen = zufall.gauss();
     return { rivale, gast: istGast, art, niveauZug, erfahrungZug, bindung, p, tagesformZug, name, rauschen };
   });
+}
+
+/** Ist dieses Gestüt zum eigenen Hoffest geladen (ADR 0049)? */
+function istGeladen(g: RivaleDef, v: Veranstaltung): boolean {
+  const id = rivalenKennung(g);
+  return id !== null && (v.gaeste?.includes(id) ?? false);
+}
+
+/** Geladene Gestüte nach vorn, sonst dieselbe Reihenfolge: So stehen sie sicher im Feld. */
+function geladeneZuerst(gestuete: readonly RivaleDef[], v: Veranstaltung): RivaleDef[] {
+  return [...gestuete.filter((g) => istGeladen(g, v)), ...gestuete.filter((g) => !istGeladen(g, v))];
 }
 
 /** Gastgestüte, die im Rennen mit ihrer Gastart mitlaufen (`RENNKLASSEN[k].gastArt`), sonst keine. */
@@ -593,7 +605,7 @@ function ligaNpcZug(seed: number, jahr: number, liga: Liga, id: RivaleId, verans
  */
 function ligaZuege(seed: number, v: Veranstaltung): NpcZug[] {
   const jahr = kalender(v.woche).jahr;
-  return ligaMitglieder(seed, jahr, v.liga).map((id) => ligaNpcZug(seed, jahr, v.liga, id, v.id));
+  return mitGeladenen(ligaMitglieder(seed, jahr, v.liga), v.gaeste ?? []).map((id) => ligaNpcZug(seed, jahr, v.liga, id, v.id));
 }
 
 function npcDatenAusZug(v: Veranstaltung, w: Stellwerte, z: NpcZug): Npc {

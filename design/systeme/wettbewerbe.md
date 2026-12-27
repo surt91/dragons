@@ -263,6 +263,10 @@ Entschieden in [ADR 0013](../entscheidungen/0013-zeit-im-fluss-saisonkalender-un
   - *Schießmeisterschaft* (ADR 0043): Ausscheidung über Etappen auf wechselnden Bahnen, im Finale ein Scheibenduell gegen den sichtbaren Gegner, bei Gleichstand ein Stechschuss.
   - Der Sieg bringt neben dem Meistertitel eine eigene Trophäe je Liga statt des Meisterpokals: Rennpokal, Ehrenrosette, Schützenpokal (im Kampf der Turnierpokal; `TROPHAEEN_ARTEN`).
 
+### Eigenes Hoffest
+
+Einmal im Spieljahr lädt das Gestüt selbst ein ([ADR 0049](../entscheidungen/0049-eigener-festtag.md)), vom Wandkalender aus. Der Spieler wählt Größe, Wettbewerb und Gäste unter den bekannten Rivalen und zahlt alles mit der Einladung. Das Fest hat genau einen Wettbewerb in der Liga seiner Größe, ohne Startgebühr und ohne Meisterschaft. Eigene Drachen treten an wie an jedem Festtag. Geladene Rivalen stehen sicher im Feld. In Jahreswertung und Kampfliga zählt es nicht. Zahlen: `packages/kern/src/spiel/daten/eigenes-fest.ts`.
+
 ### Jahreswertung der Gestüte
 
 - Je Liga und Disziplin sammeln das eigene Gestüt und die acht Rivalen-Gestüte Punkte: 5 / 3 / 2 / 1 für Platz 1–4. Gibt es an einem Festtag mehrere Klassen (Flug- und Bodenrennen), zählt je Gestüt der beste Platz. Im Kampf ist die Wertung die Tabelle der Kampfliga; ihr Erster bekommt statt des Ehrentellers den Ligapokal ([ADR 0033](../entscheidungen/0033-kampfliga.md)).

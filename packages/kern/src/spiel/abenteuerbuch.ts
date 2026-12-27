@@ -138,6 +138,8 @@ export interface ExpeditionEintrag extends EintragBasis {
   readonly id: ExpeditionId;
   readonly name: string;
   readonly beschreibung: string;
+  /** Wildfang-Reise, die immer wieder geht (ADR 0051); sie bleibt auch gelungen `erlebt`. */
+  readonly wiederholbar: boolean;
   /** Bekannt (noch nicht versucht), versucht (`erlebt`) oder gelungen (`abgeschlossen`). */
   readonly zustand: EintragZustand;
   readonly versuche: number;
@@ -151,7 +153,7 @@ export interface ExpeditionEintrag extends EintragBasis {
   /** Name des Drachen, der gerade dorthin unterwegs ist, sonst `null`. */
   readonly unterwegs: string | null;
   readonly erstesMal: ErstesMal | null;
-  /** Woche des Gelingens, sonst `null`. */
+  /** Woche des Gelingens (bei Wildfang-Reisen des letzten), sonst `null`. */
   readonly gelungen: number | null;
   /** Güte des Gelingens, sonst `null`. */
   readonly guete: ExpeditionsGuete | null;
@@ -395,7 +397,7 @@ function expeditionEintrag(stand: Spielstand, x: ExpeditionInfo): Omit<Expeditio
   const e = x.erlebt;
   return {
     art: 'expedition', schluessel: `expedition:${x.id}`, signatur: [zustand, x.versuche, fehlt.length, x.unterwegs ?? ''].join('|'),
-    id: x.id, name: x.name, beschreibung: x.beschreibung, zustand, versuche: x.versuche,
+    id: x.id, name: x.name, beschreibung: x.beschreibung, wiederholbar: x.wiederholbar, zustand, versuche: x.versuche,
     fehlt, ausWerkbank,
     fehltText: fehlt.length > 0 ? ABENTEUER_TEXTE.mirFehlt.replaceAll('{liste}', fehlt.join(', ')) : null,
     werkbankText: ausWerkbank.length > 0 ? ABENTEUER_TEXTE.werkbankLiesse.replaceAll('{liste}', ausWerkbank.join(', ')) : null,

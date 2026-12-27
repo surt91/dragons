@@ -16,7 +16,10 @@ export function pinnwandFenster(z: PinnwandZiel): FensterAuftrag {
     case 'person': return { art: 'person', personalId: z.personalId };
     case 'ei': return { art: 'ei', eiId: z.eiId };
     case 'brief': return { art: 'brief', briefId: z.briefId };
+    case 'besuch': return { art: 'besuch' };
+    case 'szenario': return { art: 'szenario' };
     case 'dossier': return { art: 'rivale', rivaleId: z.rivale };
+    case 'chronik': return { art: 'chronik', jahr: z.jahr };
     case 'farbschlag': return { art: 'farbschlag', artId: z.artId };
     case 'ehrengast': return { art: 'steckbrief', drachenId: z.drachenId, reiter: 'laufbahn' };
     default: return z satisfies never;
@@ -26,8 +29,8 @@ export function pinnwandFenster(z: PinnwandZiel): FensterAuftrag {
 /** Handlung einer Zeile in Worten (für Bildschirmleser, nach dem Titel). */
 export const ZIEL_HANDLUNG = {
   abenteuerbuch: 'im Abenteuerbuch', steckbrief: 'Steckbrief', anschlagbrett: 'zum Anschlagbrett', lehrauftrag: 'Lehrauftrag',
-  person: 'Gespräch', ei: 'Ei ansehen', brief: 'Brief lesen', dossier: 'Dossier',
-  farbschlag: 'Farbschläge', ehrengast: 'Laufbahn',
+  person: 'Gespräch', ei: 'Ei ansehen', brief: 'Brief lesen', dossier: 'Dossier', besuch: 'Besuch empfangen',
+  chronik: 'Seite aufschlagen', szenario: 'Szenario ansehen', farbschlag: 'Farbschläge', ehrengast: 'Laufbahn',
 } as const satisfies Readonly<Record<PinnwandZiel['art'], string>>;
 
 /** Piktogramm je Gruppe der Übersicht. */

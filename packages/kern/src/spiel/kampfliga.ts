@@ -335,7 +335,7 @@ export function startAusgangText(e: StartErgebnis): string {
  */
 export function eigeneLiga(stand: Spielstand): Liga {
   const jahr = kalender(stand.woche).jahr;
-  const letzter = stand.wettbewerb.ergebnisse.findLast((e) => wertetAlsLiga(e.disziplin) && kalender(e.woche).jahr === jahr);
+  const letzter = stand.wettbewerb.ergebnisse.findLast((e) => (e.ligakampf !== undefined || e.meisterschaft) && wertetAlsLiga(e.disziplin) && kalender(e.woche).jahr === jahr);
   if (letzter) return letzter.liga;
   return [...LIGA_REIHENFOLGE].reverse().find((l) => stand.gestuet.ruf >= LIGEN[l].rufMindestens) ?? LIGA_REIHENFOLGE[0]!;
 }

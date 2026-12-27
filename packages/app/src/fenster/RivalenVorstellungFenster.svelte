@@ -35,7 +35,7 @@
 
 {#if v}
   {@const a = v.aktuell}
-  <Fenster art="pergament" breite="mittel" titel={v.zuechterName} untertitel="{v.gestuet} · {v.zuechter.rolle}" onschliessen={schliessen}>
+  <Fenster art="pergament" breite="mittel" titel={v.zuechterName} untertitel="{v.gestuet} · {v.zuechter.rolle}" aufnahmen={v.aufnahmen} onschliessen={schliessen}>
     {#snippet portraet()}
       <Portraet name={v.zuechterName} rolle={v.gestuet} bild={zuechterBild(v.rivale)}>
         {#snippet marke()}{#if siegel}<span class="vorstellung-siegel" data-kartensiegel={v.rivale}><Siegel {siegel} groesse="2.4rem" /></span>{/if}{/snippet}

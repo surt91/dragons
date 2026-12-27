@@ -16,7 +16,7 @@
 <script lang="ts">
   import {
     type AusflugWahl, DISZIPLIN_NAMEN, type Lebensphase, type ProbeAufgabe, type ProbenAusfuehrung, type ProbenEinschaetzung, ausflugsProbe, ausflugsziele, beginneAusflug,
-    besondereTage, geheGeruechtNach, geloesteBannstuecke, type GeruechtId, type GeruechtSpur, geruechtSpuren, laufenderAusflug, lebensphase, pruefeAusflugswahl, type WahlIndex,
+    besondereTage, geheGeruechtNach, geloesteBannstuecke, type GeruechtId, type GeruechtSpur, geruechtSpuren, kraemerGesuch, laufenderAusflug, lebensphase, pruefeAusflugswahl, type WahlIndex,
     waehleImAusflug,
   } from '@drachen/kern';
   import Fenster from './Fenster.svelte';
@@ -49,6 +49,7 @@
   const d = $derived(s.drachen[id]);
   const ziele = $derived(d ? ausflugsziele(s, id) : []);
   const tage = $derived(besondereTage(s));
+  const gesuch = $derived(kraemerGesuch(s));
   const spuren = $derived(d ? geruechtSpuren(s, id) : []);
   /** Gewähltes Gerücht je Ziel (bei mehreren am selben Ziel). */
   let spurWahl = $state<Partial<Record<string, GeruechtId>>>({});
@@ -126,6 +127,7 @@
     klasse={szenenbild ? 'szene' : ''}
     titel={szene ? szene.titel : `Ausflug mit ${kurzname(d)}`}
     untertitel={szene ? `${szene.name} · ${szene.ziel.name}${szene.ziel.reiten ? ' (im Flug)' : ''}` : `Reisekarte · noch ${anzahl(tage.uebrig, 'besonderer Tag', 'besondere Tage')} übrig`}
+    aufnahmen={szene?.aufnahmen}
     onschliessen={schliessen}
   >
     <div class="aufbau" class:mit-szene={szenenbild !== null}>
@@ -194,6 +196,7 @@
                 <span>
                   <strong>{z.name}</strong>{#if z.reiten} <span class="abzeichen see"><Piktogramm name="fluegel" /> im Flug</span>{/if}<br />
                   <span class="klein">{z.beschreibung}</span>
+                  {#if gesuch.ziel === z.id && gesuch.gefunden < gesuch.hoechstens}<br /><span class="klein" data-kraemer-ziel={z.id}><Piktogramm name="waage" /> Krämer Kaspar sucht hier: {gesuch.name}</span>{/if}
                 </span>
                 <Aktionsknopf art="leise klein" grund={z.grund} onclick={() => los(z.id)}>Aufbrechen</Aktionsknopf>
                 {#if spur.gewaehlt}

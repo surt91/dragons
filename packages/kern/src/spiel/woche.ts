@@ -3,7 +3,7 @@
  * auswerten, füttern, wachsen, trainieren, Bindung und Stimmung, Eigenheiten beim Halbstarken, Kinderstube,
  * Entdeckungen, Kosten, Brut (Schlupf), Halter (abgelaufene Eier, Schlupfbriefe), Abschied am Lebensende (auch bei
  * Haltern), Lehraufträge der Coaches, Jahreswechsel (Verbands- und Zuchtbuchgebühr), Briefe der Halter, Markt, Bindungsmomente, Einladung,
- * Briefe der Rivalen,
+ * Briefe der Rivalen, Besuch auf dem Gestüt,
  * Archiv (alte Ranglisten gekürzt, alte Einladungen entfernt).
  *
  * `beendeWoche` ist der Rechenschritt einer Woche. Die App nutzt `weiter` bzw. `naechsteWoche` (`zeit.ts`): Sie
@@ -24,6 +24,8 @@ import {
 } from './grundlagen.ts';
 import { marktWoche } from './markt.ts';
 import { personalAbwesend, personalImWochenwechsel } from './gestuet.ts';
+import { aufnahmen } from './sprechen.ts';
+import { sprichEinladung, sprichVerband } from './sprechtexte.ts';
 import { stellwerte } from './stellwerte.ts';
 import { ABSENDER, AMTLICHER_GRUSS, briefschluss, raeumeEinladungenAuf, schreibeBrief } from './post.ts';
 import { type Zuwendung, eigenheitErschoepfungsFaktor, eigenheitTrainingsFaktor, werteZuwendungAus } from './zuwendung.ts';
@@ -41,6 +43,9 @@ import { archiviereDrachen } from './archiv.ts';
 import { mitChronikEintrag } from './chronik.ts';
 import { zuchtnotizbuch } from './wissen.ts';
 import { brutWoche } from './zucht.ts';
+import { beendeEigenesFest, meldeEigenesFest } from './eigenes-fest.ts';
+import { besuchImWochenwechsel } from './besuch.ts';
+import { szenarioImWochenwechsel } from './szenario.ts';
 import { rivalenPost } from './rivalen-post.ts';
 import { abschiedBeiHaltern, halterWoche } from './halter.ts';
 import { kinderstubeImWochenwechsel } from './kinderstube.ts';
@@ -183,10 +188,13 @@ function einladung(fest: Festtag): BriefEntwurf {
   const def = FESTTAGE[nr]!;
   const i = fest.jahr + nr;
   const komitee = `${ABSENDER.festkomitee} ${fest.name}`;
+  const glanzpunkt = hoehepunkt(fest, einladungsDisziplin(fest.jahr, nr));
+  const schluss = EINLADUNG.schluss[i % EINLADUNG.schluss.length]!;
   return {
     art: 'einladung', absender: komitee, betreff: `Einladung: ${fest.name}`, festtagId: fest.id,
-    text: `${def.einladung}\n\n${hoehepunkt(fest, einladungsDisziplin(fest.jahr, nr))} ${EINLADUNG.schluss[i % EINLADUNG.schluss.length]}`
+    text: `${def.einladung}\n\n${glanzpunkt} ${schluss}`
       + `\n\n${briefschluss(EINLADUNG.gruss, `Das ${komitee}`)}`,
+    aufnahmen: aufnahmen(sprichEinladung(def.einladung, glanzpunkt, schluss)),
   };
 }
 
@@ -412,7 +420,7 @@ export function beendeWoche(stand: Spielstand): { stand: Spielstand; bericht: Wo
     verbandsgebuehr = KOSTEN.verbandsgebuehr * zuchttiere + zuchtbuchGebuehr(s);
     ereignisse.push({ art: 'neuesJahr', text: `Jahr ${neu.jahr} beginnt, der Jahresbeitrag kostet ${verbandsgebuehr} Gold.` });
     s = schreibeBrief(s, {
-      art: 'verband', absender: ABSENDER.verband, betreff: `Jahresbeitrag für das Jahr ${neu.jahr}`,
+      art: 'verband', absender: ABSENDER.verband, betreff: `Jahresbeitrag für das Jahr ${neu.jahr}`, aufnahmen: aufnahmen(sprichVerband('jahresbeitrag')),
       text: `Mit dem Jahr ${neu.jahr} beginnt ein neues Zuchtjahr. Der Verband dankt Ihnen für Ihre Treue. `
         + `Wir wünschen Ihnen und Ihren Drachen ein gedeihliches Jahr.\n\n${briefschluss(AMTLICHER_GRUSS, ABSENDER.verband)}`,
       folgen: [
@@ -457,14 +465,22 @@ export function beendeWoche(stand: Spielstand): { stand: Spielstand; bericht: Wo
   const finanzen: Finanzen = { futter, unterhalt, personal, notunterbringung, verbandsgebuehr, ausgaben, kontostand: s.gestuet.geld };
   const fest = festtagInWoche(s.woche);
   if (fest) s = schreibeBrief(s, einladung(fest));
+  s = meldeEigenesFest(s);
   // Briefe der Rivalen nach dem Festtag der beendeten Woche bzw. zum Jahreswechsel (eigener Zufallsstrom, ADR 0027).
   s = rivalenPost(s, stand.woche);
+  // Nach dem eigenen Hoffest: Ruf, Verhältnis zu den Gästen, Dankesbrief (ADR 0049).
+  s = beendeEigenesFest(s, stand.woche);
+  // Vielleicht kündigt sich ein Besuch an (eigener Zufallsstrom, eigener Briefstapel, ADR 0054).
+  s = besuchImWochenwechsel(s);
 
   // 9. Zuwendung: neue Jahreszeit – neue besondere Tage.
   if (neu.jahreszeit !== datum.jahreszeit) s = { ...s, zuwendung: { ...s.zuwendung, tage: { saison: saisonSchluessel(s.woche), genutzt: [] } } };
 
   // Gestütschronik (ADR 0052): Zahlen des alten Jahres festhalten, bevor das Archiv Tiere entfernt.
   s = mitChronikEintrag(s);
+
+  // Szenario (ADR 0056): Ziel erreicht oder Frist vorbei? Vor dem Archiv, ohne Zufall.
+  s = szenarioImWochenwechsel(s);
 
   // 10. Archiv (Speicherplatz): Ranglisten älter als ein Spieljahr kürzen, Einladungen zu lange vergangenen Festtagen entfernen, lange Lebensbücher und unreferenzierte verabschiedete Tiere bereinigen.
   s = archiviereDrachen(raeumeEinladungenAuf(archiviereWettbewerb(s)));

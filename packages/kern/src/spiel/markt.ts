@@ -50,13 +50,14 @@ function saettigungsSchluessel(d: Drache): string {
   return hauptart(d.artanteile) ?? 'mischling';
 }
 
-/** Erlös beim Verkauf an den Händler (mit Marktsättigung, Kontor- und Ruf-Aufschlag). */
+/** Erlös beim Verkauf an den Händler (mit Marktsättigung, Kontor- und Ruf-Aufschlag; höchstens `Drache.hoechsterloes`). */
 export function verkaufspreis(stand: Spielstand, drachenId: string): number {
   const d = eigenerDrache(stand, drachenId);
   const saettigung = stand.markt.saettigung[saettigungsSchluessel(d)] ?? 0;
   const preis = Math.round(marktwert(d, stand.woche) * (1 - saettigung) * erloesFaktor(stand));
   const kauf = d.gekauft;
-  return kauf && stand.woche - kauf.woche < MARKT.rueckkaufWochen ? Math.min(preis, kauf.preis) : preis;
+  const nachKauf = kauf && stand.woche - kauf.woche < MARKT.rueckkaufWochen ? Math.min(preis, kauf.preis) : preis;
+  return Math.min(nachKauf, d.hoechsterloes ?? Infinity);
 }
 
 /** Steht das Gestüt ohne Drachen im Stall und ohne Eier da (etwa nach dem Abschied des letzten)? */

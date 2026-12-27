@@ -10,6 +10,8 @@ export interface Einstellungen {
   ton: boolean;
   /** Leiser Raumklang je Raum (Hof, Stall, Bruthaus, Kontor, Stadt …). */
   raumklang: boolean;
+  /** Briefe, Abenteuer und Sprüche vorlesen; auch der Knopf im Fensterkopf stellt das um. */
+  stimmen: boolean;
   /** Größere Grundschrift. */
   grosseSchrift: boolean;
   /** Dekorative Bewegungen reduzieren (zusätzlich zur Systemvorgabe). */
@@ -27,6 +29,7 @@ const SCHLUESSEL = 'drachengestuet.einstellungen.v1';
 const STANDARD: Einstellungen = {
   ton: true,
   raumklang: true,
+  stimmen: true,
   grosseSchrift: false,
   wenigBewegung: false,
   kampfZeichenAnsagen: false,
@@ -42,6 +45,7 @@ function laden(): Einstellungen {
     return {
       ton: gelesen.ton !== false,
       raumklang: gelesen.raumklang !== false,
+      stimmen: gelesen.stimmen !== false,
       grosseSchrift: gelesen.grosseSchrift === true,
       wenigBewegung: gelesen.wenigBewegung === true,
       kampfZeichenAnsagen: gelesen.kampfZeichenAnsagen === true,

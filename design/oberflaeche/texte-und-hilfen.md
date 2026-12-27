@@ -54,6 +54,7 @@ Der Ton hängt an der Briefart. Er steht an einer Stelle im Kern (`BRIEF_TON` in
 | Einladung | Festkomitee | Alltag | Einladung zum Fest, herzlich statt förmlich. |
 | Schlupfbrief, Erfolg, Abschied | Halter | Alltag | Persönliche Post. |
 | Bericht, Abschied, Willkommen | Stallbursche Jost | Alltag | Er gehört zum Hof. |
+| Besuch | Züchter, Dorfkinder | Alltag | Ein Gast kündigt sich persönlich an. |
 | Bindungsmoment | Aus dem Lebensbuch | Alltag | Eine nahe, persönliche Szene. |
 | Von unterwegs, Rückkehr | Kundschafterin Merle | Alltag | Sie begleitet den Drachen auf der Expedition und erzählt; Funde stehen in den Folgen. |
 
@@ -75,7 +76,7 @@ Beispiel Alltag:
 
 ## Figurenstimmen
 
-Alle wiederkehrenden Figuren sprechen in einer klaren, wiedererkennbaren Stimme – in der Oberfläche und in Alltagsbriefen im „du“-Ton (ohne „Ihrzen“), nur der Verband und amtliche Urkunden siezen gehoben:
+Alle wiederkehrenden Figuren sprechen in einer klaren, wiedererkennbaren Stimme – in der Oberfläche und in Alltagsbriefen im „du“-Ton (ohne „Ihrzen“), nur der Verband und amtliche Urkunden siezen gehoben. Jede Figur hat auch eine hörbare Stimme, und Briefe und Abenteuer werden vorgelesen ([ADR 0059](../entscheidungen/0059-sprachausgabe-stimmen.md)): Texte so schreiben, dass sie laut gelesen gut klingen, und nach einer Änderung neu aufnehmen (Skill `sprachaufnahmen`).
 
 - **Stallbursche Jost:** bodenständig, warm, hilfsbereit („Die Tröge sind voll …“, „Herzliche Grüße aus dem Stall“).
 - **Verband der Drachenzüchter & Festkomitee:** amtliche Schreiben gehoben im „Sie“-Ton (`AMTLICHER_GRUSS`); Festtags-Einladungen herzlich im „du“-Ton ohne Regeln oder Zahlen.
@@ -83,7 +84,7 @@ Alle wiederkehrenden Figuren sprechen in einer klaren, wiedererkennbaren Stimme 
 - **Die neun Halter (`daten/zucht.ts`):** jeder mit eigenem Schlupf-Akzent, Erfolgs-Akzent und Briefgruß passend zu Beruf und Ort (Kräutergarten, Imkerei, Schmiede, Pfarrgarten, Hof Moosgrund, Salzhafen, Schloss Rosenhag, Schule Birkenried, Post Wegscheid).
 - **Kundschafterin Merle (`daten/expeditionen.ts`):** trocken-praktisch, scharfblickend, besonnen gegenüber Wetter und Gefahren.
 - **Odila vom Bergsee & Autor des Abenteuerbuchs:** Odila ruhig, chronistisch, mit Blick für alte Geschichten; der Buchautor schreibt knappe Vermutungen in der Ich-Form, keine Spielhinweise.
-- **Personal & Stadtfiguren (`PersonFenster`, Stadt-Fenster, Atelier):** jedes Mitglied des Personals (alle elf Angestellten), Drachenhändlerin Rieke, Krämer Kaspar, Meister Zahnrad, Vermittlerin Agathe, Frau Siegelmann und die Malerin sprechen in einem eigenen, kurzen Satz im „du“-Ton.
+- **Personal & Stadtfiguren (`PersonFenster`, Stadt-Fenster, Atelier):** jedes Mitglied des Personals (alle elf Angestellten), Drachenhändlerin Rieke, Krämer Kaspar, Meister Zahnrad, Vermittlerin Agathe, Frau Siegelmann und die Malerin sprechen in je drei eigenen, kurzen Sätzen im „du“-Ton, die sich abwechseln (`lib/sprueche.ts` in der App).
 
 ## Erklärungen bei Bedarf: das Info-Zeichen
 

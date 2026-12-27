@@ -357,6 +357,9 @@ function nach(a: Ausflugsstand, def: AusflugSzeneDef, wahl: 0 | 1, e: AusflugErg
   }, def, wahl, 'D', 0, e.schliesstAb === true));
 }
 
+/** Wildfang-Reisen (ADR 0051) bringen weder Gerüchte noch Gegenstände; sie ändern an der Erreichbarkeit nichts. */
+const EINMALIGE: readonly ExpeditionId[] = EXPEDITION_IDS.filter((id) => !(EXPEDITIONEN[id] as ExpeditionDef).wiederholbar);
+
 /** Folgestände: Szenen (beide Ausgänge), Händler, Expeditionen (gelungen oder umgekehrt), Rezepte. */
 function schritte(a: Ausflugsstand, szenen: readonly AusflugSzeneDef[]): Ausflugsstand[] {
   const neu: Ausflugsstand[] = [];
@@ -371,7 +374,7 @@ function schritte(a: Ausflugsstand, szenen: readonly AusflugSzeneDef[]): Ausflug
   for (const g of GEGENSTAND_IDS) {
     if (GEGENSTAENDE[g].herkunft.art === 'haendler' && !a.gegenstaende.includes(g)) neu.push(norm({ ...a, gegenstaende: [...a.gegenstaende, g] }));
   }
-  for (const id of EXPEDITION_IDS) {
+  for (const id of EINMALIGE) {
     const def: ExpeditionDef = EXPEDITIONEN[id];
     if (a.erlebt[`expedition:${id}`] || !alleErfuellt(def.bekannt, a) || !def.braucht.every((g) => a.gegenstaende.includes(g))) continue;
     neu.push(a); // umgekehrt: nichts ändert sich
@@ -397,7 +400,7 @@ describe('Erreichbarkeit in Teil 3: keine Sackgasse, kein Kreis', () => {
     const szenen = AUSFLUG_SZENEN.filter((x) => x.id.startsWith('wrack-') || WERKBANK_SZENEN.some((w) => w.id === x.id)
       || x.wahl.some((w) => w.ergebnis.geruecht === 'wrack' || (w.ergebnis.geruecht !== undefined && angekuendigt.has(w.ergebnis.geruecht))));
     const teil3Rezepte = REZEPT_IDS.filter((id) => REZEPTE[id].ergebnis.art !== 'bannstueck' && id !== 'magnetangel');
-    const ziel = [...EXPEDITION_IDS.map((id: ExpeditionId) => `expedition:${id}`), ...teil3Rezepte.map((id) => `rezept:${id}`)];
+    const ziel = [...EINMALIGE.map((id) => `expedition:${id}`), ...teil3Rezepte.map((id) => `rezept:${id}`)];
     const start = norm({ erlebt: {}, geruechte: [], gegenstaende: [] });
     const staende = new Map([[key(start), start]]);
     const kanten = new Map<string, string[]>();

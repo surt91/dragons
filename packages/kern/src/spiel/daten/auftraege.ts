@@ -226,7 +226,7 @@ export const AUFTRAG_TEXTE = {
   geliefertEreignis: 'Lieferauftrag für {kunde} erfüllt: {name} übergeben ({lohn}).',
   abgelaufenEreignis: 'Die Frist für den Lieferauftrag von {kunde} ist abgelaufen.',
   deckBetreff: 'Deckanfrage für {name}',
-  deckText: 'Dein {name} hat sich in der Gegend einen Namen gemacht. Dürften wir ihn für eine Woche {ort} zum Decken ausleihen? Wir sorgen bestens für ihn und schicken ihn nach einer Woche wohlbehalten zurück.',
+  deckText: 'Dein {name|Drache} hat sich in der Gegend einen Namen gemacht. Dürften wir ihn für eine Woche {ort|auf unserem Hof} zum Decken ausleihen? Wir sorgen bestens für ihn und schicken ihn nach einer Woche wohlbehalten zurück.',
   deckNichtGefunden: 'Diese Deckanfrage gibt es nicht.',
   deckNichtOffen: 'Diese Deckanfrage ist nicht mehr offen.',
   deckDracheWeg: '{name} steht nicht mehr im Stall.',

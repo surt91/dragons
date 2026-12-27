@@ -12,6 +12,7 @@
  * - **werkstatt**: das selbst entworfene Gründerpaar (`gruendung.ts`), ohne Ei (`GRUENDUNG_START_EI`), aber sofort
  *   verpaarbar.
  * - **markt**: zwei oder drei Tiere vom Gründungsmarkt, ebenfalls ohne Ei.
+ * - **szenario** (ADR 0056): Gründer, Gold, Ruf und Gebäude aus dem Katalog (`SZENARIEN`), ohne Ei.
  */
 import { leererStammbaum, trageEin } from '../abstammung.ts';
 import { BRUT } from './daten/aufzucht.ts';
@@ -22,10 +23,12 @@ import { personalAusKandidat } from './gestuet.ts';
 import {
   type GruenderEntwurf, type GruenderPaar, entwurfIndividuum, gruendungsmarkt, pruefeGruenderpaar, pruefeMarktwahl, pruefeUrkunde,
 } from './gruendung.ts';
-import { bereinigeRufname, hauptart, idNummer, mitDrache, zufallsname, zufallsstrom } from './grundlagen.ts';
+import { bereinigeRufname, fuelleText, hauptart, idNummer, mitDrache, zufallsname, zufallsstrom } from './grundlagen.ts';
 import { frischesAngebot } from './markt.ts';
 import { ABSENDER, briefschluss, schreibeBrief } from './post.ts';
 import { JOST_BRIEF } from './daten/post.ts';
+import { aufnahmen } from './sprechen.ts';
+import { sprichWillkommen } from './sprechtexte.ts';
 import { startgeld, stellwerte } from './stellwerte.ts';
 import {
   type Drache, type GebaeudeId, type Lebensphase, type Plan, type Schwierigkeit, SPIELSTAND_VERSION, Spielfehler, type Spielstand, type Wappen,
@@ -40,6 +43,8 @@ import { LEERES_TROPHAEENZIMMER } from './fundstuecke.ts';
 import { LEERE_WERKBANK } from './werkbank.ts';
 import { KEINE_EXPEDITIONEN } from './unterwegs.ts';
 import { KEINE_AUFTRAEGE } from './auftraege.ts';
+import { szenarioInfo } from './szenario.ts';
+import { SZENARIEN, SZENARIO_TEXTE, type SzenarioDef, type SzenarioId } from './daten/szenarien.ts';
 
 /** Wie das Gestüt zu seinen Gründern kommt (`weg` wie `Gruendungsweg`). */
 export type Gruenderwahl =
@@ -49,7 +54,12 @@ export type Gruenderwahl =
    * `wuerfe` wie dort, ohne Angabe ungewürfelt.
    */
   | { readonly weg: 'markt'; readonly angebote: readonly string[]; readonly wuerfe?: readonly number[] }
-  | { readonly weg: 'werkstatt'; readonly paar: GruenderPaar };
+  | { readonly weg: 'werkstatt'; readonly paar: GruenderPaar }
+  /**
+   * Ein Szenario; der Grad ist immer Normal. Zu ihm gehört sein Weltsamen (`SZENARIEN[id].weltsamen`): Die App gründet
+   * nur damit, Proben spielen es auch mit anderen.
+   */
+  | { readonly weg: 'szenario'; readonly szenario: SzenarioId };
 
 export interface NeuesSpielOptionen {
   /** Zwingername des Gestüts. */
@@ -116,6 +126,9 @@ export function pruefeNeuesSpiel(seed: number, optionen: NeuesSpielOptionen): st
     case 'klassisch': return null;
     case 'werkstatt': return pruefeGruenderpaar(g.paar, grad);
     case 'markt': return pruefeMarktwahl(gruendungsmarkt(seed, grad, g.wuerfe), g.angebote, grad);
+    case 'szenario':
+      if (!Object.hasOwn(SZENARIEN, g.szenario)) return 'Dieses Szenario gibt es nicht.';
+      return grad === SCHWIERIGKEIT_OHNE_WAHL ? null : 'Ein Szenario hat seine feste Voreinstellung.';
     default: return g satisfies never;
   }
 }
@@ -135,14 +148,15 @@ export function neuesSpiel(seed: number, optionen: NeuesSpielOptionen = {}): Spi
   const name = optionen.gestuetName ?? START.gestuetName;
   const schwierigkeit = optionen.schwierigkeit ?? SCHWIERIGKEIT_OHNE_WAHL;
   const w = stellwerte({ schwierigkeit });
-  const geld = startgeld(w);
+  const vorgabe: SzenarioDef | null = optionen.gruender?.weg === 'szenario' ? SZENARIEN[optionen.gruender.szenario] : null;
+  const geld = vorgabe?.geld ?? startgeld(w);
   const zuechter = optionen.zuechter?.trim() ? { zuechter: optionen.zuechter.trim() } : {};
   let stand: Spielstand = {
     version: SPIELSTAND_VERSION,
     zufall: { seed: seed >>> 0, zaehler: 0 },
     woche: 0,
-    gestuet: { name, kuerzel: optionen.kuerzel ?? gestuetKuerzel(name), geld, ruf: START.ruf, goennerHilfen: 0, ...zuechter, wappen: optionen.wappen ?? WAPPEN_VORGABE },
-    gebaeude: Object.fromEntries((Object.keys(GEBAEUDE) as GebaeudeId[]).map((g) => [g, GEBAEUDE[g].start])) as Record<GebaeudeId, number>,
+    gestuet: { name, kuerzel: optionen.kuerzel ?? gestuetKuerzel(name), geld, ruf: vorgabe?.ruf ?? START.ruf, goennerHilfen: 0, ...zuechter, wappen: optionen.wappen ?? WAPPEN_VORGABE },
+    gebaeude: Object.fromEntries((Object.keys(GEBAEUDE) as GebaeudeId[]).map((g) => [g, vorgabe?.gebaeude[g] ?? GEBAEUDE[g].start])) as Record<GebaeudeId, number>,
     drachen: {},
     eier: {},
     stammbaum: leererStammbaum(),
@@ -172,6 +186,7 @@ export function neuesSpiel(seed: number, optionen: NeuesSpielOptionen = {}): Spi
     einstellungen: { assistenzmodus: false, ...(optionen.ohneAbschied ? { ohneAbschied: true } : {}) },
     schwierigkeit,
     gruendung: { weg: optionen.gruender?.weg ?? 'klassisch' },
+    ...(optionen.gruender?.weg === 'szenario' ? { szenario: { id: optionen.gruender.szenario } } : {}),
     naechsteNummer: 1,
   };
 
@@ -214,6 +229,13 @@ export function neuesSpiel(seed: number, optionen: NeuesSpielOptionen = {}): Spi
       ({ stand, ids } = setzeGruender(stand, vorlagen, z));
       break;
     }
+    case 'szenario': {
+      const vorlagen = SZENARIEN[wahl.szenario].gruender.map((entwurf): GruenderVorlage => ({
+        entwurf, rufname: entwurf.name, alter: null, zertifikate: [], ankunft: 'Gründer des Gestüts.',
+      }));
+      ({ stand, ids } = setzeGruender(stand, vorlagen, z));
+      break;
+    }
     default: return wahl satisfies never;
   }
 
@@ -247,7 +269,9 @@ export function neuesSpiel(seed: number, optionen: NeuesSpielOptionen = {}): Spi
     };
   }
 
-  stand = schreibeBrief(stand, { art: 'mitteilung', absender: ABSENDER.stallbursche, betreff: 'Willkommen im Gestüt', text: willkommen(stand, wahl.weg, ids, paar !== null, mitEi) });
+  stand = schreibeBrief(stand, { art: 'mitteilung', absender: ABSENDER.stallbursche, betreff: 'Willkommen im Gestüt', text: willkommen(stand, wahl.weg, ids, paar !== null, mitEi),
+    aufnahmen: aufnahmen(sprichWillkommen(wahl.weg, mitEi ? 'ei' : paar !== null ? 'paar' : 'leer')),
+  });
 
   const marktStrom = zufallsstrom(stand);
   return starteZeit(frischesAngebot(marktStrom.stand, marktStrom.zufall));
@@ -308,6 +332,11 @@ function willkommen(stand: Spielstand, weg: Gruenderwahl['weg'], ids: readonly s
     case 'markt':
       return `Willkommen auf dem ${name}! ${aufzaehlung} sind vom Gründungsmarkt gut angekommen und stehen im Stall. ${ei}`
         + `Ich habe frisches Stroh eingestreut. Sag mir, womit wir anfangen.\n\n${jostSchluss}`;
+    case 'szenario': {
+      const s = szenarioInfo(stand)!;
+      return `${fuelleText(SZENARIO_TEXTE.brief, null, { gestuet: name, gruender: aufzaehlung, lage: s.lage })}\n\n`
+        + `${fuelleText(SZENARIO_TEXTE.briefZiel, null, { ziel: s.ziel, jahr: String(s.jahre) })}\n\n${jostSchluss}`;
+    }
     default: return weg satisfies never;
   }
 }

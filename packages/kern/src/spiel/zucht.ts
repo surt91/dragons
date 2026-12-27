@@ -32,6 +32,8 @@ import {
   freieNester, gebaeudeStufe, geraeteAmEi, hauptart, idNummer, kalender, mitDrache, phaenotypVon,
 } from './grundlagen.ts';
 import { ABSENDER, AMTLICHER_GRUSS, briefschluss, schreibeBrief } from './post.ts';
+import { aufnahmen } from './sprechen.ts';
+import { sprichVerband } from './sprechtexte.ts';
 import { type Drache, type Ei, type EiBesonderheit, type Ereignis, type Spielstand, Spielfehler } from './typen.ts';
 
 /** Brutdauer im Nest in Wochen je Brutmodus. */
@@ -262,13 +264,30 @@ export function erloesFaktor(stand: Spielstand): number {
   return kontorFaktor(stand) * rufFaktor(stand.gestuet.ruf);
 }
 
-/** Erlös für ein Ei beim Verband: kleiner Anteil am Grundwert der Art, mehr bei Eltern mit Titeln, Kontor und Ruf. */
-export function eiPreis(stand: Spielstand, eiId: string): number {
-  const e = ei(stand, eiId);
+/**
+ * Erlös für ein Ei nach Art und Eltern: kleiner Anteil am Grundwert der Art, mehr bei Eltern mit Titeln, Kontor und Ruf.
+ * Kennt keine Gene; so lassen sich auch Eier vergleichen, die nicht im Bruthaus liegen (Zuchttausch).
+ */
+export function eiErloes(stand: Spielstand, e: Pick<Ei, 'artanteile' | 'mutter' | 'vater'>): number {
   const art = hauptart(e.artanteile) ?? 'mischling';
-  const grund = MARKT.grundwert[art] ?? MARKT.grundwert.mischling!;
+  const grund = MARKT.grundwert[art];
   const titel = (stand.drachen[e.mutter]?.titel.length ?? 0) + (stand.drachen[e.vater]?.titel.length ?? 0);
   return Math.round(grund * MARKT.eiFaktor * (1 + Math.min(MARKT.eiTitelMax, MARKT.eiJeTitel * titel)) * erloesFaktor(stand));
+}
+
+/** Erlös für ein Ei im Bruthaus beim Verband (`eiErloes`). */
+export function eiPreis(stand: Spielstand, eiId: string): number {
+  return eiErloes(stand, ei(stand, eiId));
+}
+
+/** Ein ungebrütetes Ei zweier fremder Tiere einer Art (Auftragslohn, wildes Ei, Zuchttausch), wie es in die Eierkiste kommt. */
+export function fremdesEi(
+  e: Pick<Ei, 'id' | 'genom' | 'musterSeed' | 'mutter' | 'vater'>, art: ArtId, woche: number,
+): Ei {
+  return {
+    ...e, artanteile: { [art]: 1 }, gelegt: woche, zustand: 'gelagert', brutBeginn: null, schlupfWoche: null, brutmodus: null,
+    vitalitaet: Math.max(BRUT.vitalitaetFremdesEi, ausdruecken(e.genom).zucht.schlupfchance), fruchtbarkeitsFaktor: 1,
+  };
 }
 
 /** Prüft die Abgabe eines Eis an einen Halter (`gibEiAb`); liefert den Grund oder `null`. */
@@ -322,7 +341,7 @@ export function brutWoche(stand: Spielstand, zufall: Zufall): { stand: Spielstan
     ereignisse.push({ art: 'schlupf', text: `Im Bruthaus ist ${geschlechtText} geschlüpft.`, drachenId: kind.id });
     if (e.besonderheit) ereignisse.push({ art: 'mutation', text: `Etwas Besonderes bei ${kennzeichen}: ${e.besonderheit.text}`, drachenId: kind.id });
     s = schreibeBrief(s, {
-      art: 'verband', absender: ABSENDER.verband, betreff: `Eintragung ${kennzeichen}`, drachenId: kind.id,
+      art: 'verband', absender: ABSENDER.verband, betreff: `Eintragung ${kennzeichen}`, drachenId: kind.id, aufnahmen: aufnahmen(sprichVerband('eintragung')),
       text: `Der Verband beglückwünscht Sie zum Nachwuchs. Das ${geschlecht === 'weiblich' ? 'Weibchen' : 'Männchen'} von ${mutterName(e)} `
         + `und ${s.drachen[e.vater]?.rufname ?? e.vater} ist unter dem Kennzeichen ${kennzeichen} im Zuchtbuch eingetragen.`
         + (e.besonderheit ? ` Besonders vermerkt sei: ${e.besonderheit.text}` : '')

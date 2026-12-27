@@ -83,7 +83,7 @@ export const steinernesEi = {
           text: 'Das Eis mit Odem schmelzen',
           oeffnetDurch: { art: 'wert', attribut: 'odemKraft', ab: 45 },
           ergebnis: {
-            text: 'Ein einziger, gleichmäßig heißer Odemstoß von {name} lässt den Firn zu silbernen Bächen schmelzen.',
+            text: 'Ein einziger, gleichmäßig heißer Odemstoß von {name|deinem Drachen} lässt den Firn zu silbernen Bächen schmelzen.',
             bindung: 2.5, stimmung: 1, erfahrung: { disziplin: 'zielschiessen', wert: 1 }, schliesstAb: true,
           },
         },

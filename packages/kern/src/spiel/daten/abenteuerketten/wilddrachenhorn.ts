@@ -68,7 +68,7 @@ export const wilddrachenhorn = {
             bindung: 2, erfahrung: { disziplin: 'rennen', wert: 1 }, erschoepfung: 0.04, schliesstAb: true,
           },
           misslungen: {
-            text: 'Eine Fallböe drückt {name} gegen den Fels. {Er} dreht rechtzeitig ab, und ihr kehrt erschöpft auf den Kamm zurück. Ein andermal.',
+            text: 'Eine Fallböe drückt {name|deinen Drachen} gegen den Fels. {Er} dreht rechtzeitig ab, und ihr kehrt erschöpft auf den Kamm zurück. Ein andermal.',
             bindung: 0.5, erschoepfung: 0.04,
           },
         },
@@ -93,13 +93,13 @@ export const wilddrachenhorn = {
       id: 'horn-kessel',
       ziel: 'wolkenkamm',
       titel: 'Der Kessel des Alten',
-      text: 'Im windstillen Kessel ruht auf einer Steinplatte ein uralter Wilddrache mit grauen Schuppen und gewundenen Hörnern. Er öffnet ein goldenes Auge und mustert {name}.',
+      text: 'Im windstillen Kessel ruht auf einer Steinplatte ein uralter Wilddrache mit grauen Schuppen und gewundenen Hörnern. Er öffnet ein goldenes Auge und mustert {name|deinen Drachen}.',
       passtZu: { wesen: ['gelassen', 'vorsichtig'] },
       wahl: [
         {
           text: 'Still am Rand landen',
           ergebnis: {
-            text: 'Du bleibst mit {name} am Rand des Kessels stehen. Der Alte senkt langsam den Kopf und prüft euch schweigend.',
+            text: 'Du bleibst mit {name|deinem Drachen} am Rand des Kessels stehen. Der Alte senkt langsam den Kopf und prüft euch schweigend.',
             bindung: 1.5, schliesstAb: true,
           },
         },

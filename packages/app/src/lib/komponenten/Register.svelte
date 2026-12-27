@@ -1,7 +1,7 @@
 <!--
   Register eines Buchs (Steckbrief, Notizbuch): je Abschnitt ein Reiter. Im Buch als Daumenregister – kurze
-  Halbkreis-Mulden mit Symbol (spiel.css); der Name steht als aria-label, als Zettel beim Zeigen und Fokussieren und
-  in der Statuszeile. Außerhalb eines Buchs wirkt dieselbe Leiste als Karteireiter mit Symbol und Namen.
+  Halbkreis-Mulden mit Symbol (spiel.css). Der Name des gewählten Abschnitts steht hochkant unter seinem Symbol; die
+  übrigen Namen stehen als aria-label, als Zettel beim Zeigen und Fokussieren und in der Statuszeile. Außerhalb eines Buchs wirkt dieselbe Leiste als Karteireiter mit Symbol und Namen.
 -->
 <script lang="ts" generics="T extends string">
   import Piktogramm from './Piktogramm.svelte';

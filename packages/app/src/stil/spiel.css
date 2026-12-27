@@ -1399,8 +1399,9 @@ body.spiel-aktiv {
    Seitenrand (Auftraggeber: „kürzer machen und ein Symbol statt Text“). In der Mulde liegt das Papier der Seiten
    darunter frei (dunkler, mit Schatten an der Schnittkante), darauf das Symbol des Abschnitts. Die Mulden sind
    gestaffelt, spätere greifen tiefer in den Block. Der gewählte Abschnitt liegt aufgeschlagen obenauf: unversehrter
-   Rand, das Symbol in roter Tinte. Der Name steht als aria-label, als Zettel beim Zeigen oder Fokussieren und in der
-   Statuszeile (Register.svelte); sichtbar als Überschrift im Kopf des Fensters. */
+   Rand, Symbol und Name in roter Tinte, der Name hochkant wie auf einem Buchrücken, damit das Register schmal bleibt.
+   Die übrigen Namen stehen als aria-label, als Zettel beim Zeigen oder Fokussieren und in der Statuszeile
+   (Register.svelte). */
 .fenster.buch .daumenregister {
   position: absolute;
   right: 0;
@@ -1409,7 +1410,7 @@ body.spiel-aktiv {
   display: flex;
   flex-direction: column;
   align-items: flex-end;
-  gap: 0.5rem;
+  gap: 0.4rem;
   margin: 0;
   padding: 0;
   border: 0;
@@ -1458,13 +1459,27 @@ body.spiel-aktiv {
   background: none;
   box-shadow: none;
   color: var(--rote-tinte);
+  flex-direction: column;
+  align-items: center;
+  gap: var(--a1);
+  height: auto;
+  padding: 0.35rem 0;
+}
+.fenster.buch .daumenregister button[aria-selected='true'] .register-name {
+  position: static;
+  width: auto;
+  height: auto;
+  overflow: visible;
+  clip-path: none;
+  writing-mode: vertical-rl;
+  font: 400 var(--groesse-klein) / 1.2 var(--schrift-text);
 }
 .fenster.buch .daumenregister button:focus-visible {
   outline: 3px solid var(--fokus);
   outline-offset: -3px;
 }
-/* Zettel mit dem Namen beim Zeigen und Fokussieren, links neben der Mulde */
-.fenster.buch .daumenregister button::after {
+/* Zettel mit dem Namen beim Zeigen und Fokussieren, links neben der Mulde; der gewählte Name steht schon da */
+.fenster.buch .daumenregister button:not([aria-selected='true'])::after {
   content: attr(data-name);
   position: absolute;
   right: calc(100% + 0.35rem);

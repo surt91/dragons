@@ -23,7 +23,7 @@ export const FENSTER: Eintrag[] = [
   ['03-steckbrief-lebensbuch', '?demo=ausgebaut#/box/D3?fenster=steckbrief:D3:lebensbuch'],
   ['04-steckbrief-gene', '?demo=ausgebaut#/box/D3?fenster=steckbrief:D3:gene'],
   // Daumenregister mit Tastaturfokus: Zettel mit dem Namen und Statuszeile
-  ['04b-steckbrief-register-fokus', '?demo=ausgebaut#/box/D3?fenster=steckbrief:D3:gene', [1600, 900], { fokus: '[data-daumenregister] [role="tab"]:nth-child(5)' }],
+  ['04b-steckbrief-register-fokus', '?demo=ausgebaut#/box/D3?fenster=steckbrief:D3:gene', [1600, 900], { fokus: '[data-daumenregister] [role="tab"]:nth-child(4)' }],
   ['05-steckbrief-abstammung', '?demo=ausgebaut#/box/D3?fenster=steckbrief:D3:abstammung'],
   ['05b-vergleich', '?demo=ausgebaut#/box/D3?fenster=vergleich:D3'],
   ['05c-vergleich-gene', '?demo=zucht#/kontor?fenster=vergleich:D1:D3', [1600, 900], { zeige: '[data-vergleich-gene]' }],
@@ -39,6 +39,7 @@ export const FENSTER: Eintrag[] = [
   ['14-technik', '?demo=ausgebaut#/box/D3?fenster=technik:D3'],
   ['15-bindungsmoment', '?demo=ausgebaut#/kontor?fenster=bindungsmoment:erster'],
   ['16-kinderstube', '?demo=kinderstube#/bruthaus?fenster=kinderstube'],
+  ['16b-kinderstube-leer', '?demo=ausgebaut#/bruthaus?fenster=kinderstube'],
   ['17-standardtafel', '?demo=ausgebaut#/kontor?fenster=standardtafel:funkendrache:D3'],
   ['18-jahreswertung', '?demo=ausgebaut#/kontor?fenster=jahreswertung'],
   ['19-freie-box', '?demo=ausgebaut#/stall?fenster=freieBox'],

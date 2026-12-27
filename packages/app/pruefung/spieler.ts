@@ -70,6 +70,7 @@ export class Spieler {
   /**
    * Wartet, bis die Seite nach einem Ereignis ruht: zwei Bilder (Svelte-Effekte, Fokus nach `tick`) und das Ende aller
    * endlichen CSS-Animationen und Übergänge (Fenster blenden ein). Endlose Animationen (Flackern, Flammen) zählen nicht.
+   * Ebenso wenig, was am Bildlauf statt an der Uhr hängt (Kopf des Ei-Fensters): Das endet nie von selbst.
    */
   async ruhe(): Promise<void> {
     await this.page.evaluate(
@@ -77,7 +78,7 @@ export class Spieler {
         new Promise<boolean>((ok) =>
           requestAnimationFrame(() =>
             requestAnimationFrame(() => {
-              const endlich = document.getAnimations().filter((a) => a.playState === 'running' && a.effect?.getComputedTiming().endTime !== Infinity);
+              const endlich = document.getAnimations().filter((a) => a.timeline === document.timeline && a.playState === 'running' && a.effect?.getComputedTiming().endTime !== Infinity);
               void Promise.race([Promise.all(endlich.map((a) => a.finished.catch(() => null))), new Promise((z) => setTimeout(z, maxMs))]).then(() =>
                 requestAnimationFrame(() => ok(true)),
               );

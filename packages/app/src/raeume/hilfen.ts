@@ -139,13 +139,15 @@ export function bilderrahmen9Slice(ax: number, ay: number, b: number, h: number)
 
 /**
  * Gemalter Bilderrahmen (`requisiten/bilderrahmen`) mit Fußpunkt (ax, ay) und Höhe h: Breite nach dem Bild (es wird
- * nur über die Höhe gesetzt) und lichte Weite nach `RAHMEN.innen`. Gilt für das Porträt in der Box.
+ * nur über die Höhe gesetzt), lichte Weite nach `RAHMEN.innen` und Kante der Holzleisten (`RAHMEN.holzkante`). Gilt für
+ * das Porträt in der Box.
  */
-export function bilderrahmen(ax: number, ay: number, h: number): { b: number; h: number; innen: LichteWeite } {
+export function bilderrahmen(ax: number, ay: number, h: number): { b: number; h: number; innen: LichteWeite; holzkante: LichteWeite } {
   const e = gibtBild('requisiten/bilderrahmen') ? bild('requisiten/bilderrahmen') : null;
   const b = e ? (h * e.breite) / e.hoehe : (h * RAHMEN.b) / RAHMEN.h;
-  const [u0, v0, u1, v1] = RAHMEN.innen;
-  return { b, h, innen: { x0: ax - b / 2 + u0 * b, x1: ax - b / 2 + u1 * b, y0: ay - h + v0 * h, y1: ay - h + v1 * h } };
+  const feld = ([u0, v0, u1, v1]: readonly [number, number, number, number]): LichteWeite =>
+    ({ x0: ax - b / 2 + u0 * b, x1: ax - b / 2 + u1 * b, y0: ay - h + v0 * h, y1: ay - h + v1 * h });
+  return { b, h, innen: feld(RAHMEN.innen), holzkante: feld(RAHMEN.holzkante) };
 }
 
 // ------------------------------------------------------------------ Texte

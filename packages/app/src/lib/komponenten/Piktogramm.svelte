@@ -58,6 +58,7 @@
     pause: '<path d="M9 5v14M15 5v14"/>',
     start: '<path d="M7 4.5v15l12-7.5-12-7.5Z"/>',
     neu: '<path d="M4 12a8 8 0 1 0 2.6-5.9"/><path d="M4 4v4.5h4.5"/>',
+    brief: '<rect x="3" y="5.5" width="18" height="13" rx="1.5"/><path d="m3.6 6.6 8.4 7 8.4-7"/>',
     pfeilLinks: '<path d="M20 12H5M11 6l-6 6 6 6"/>',
     pfeilRechts: '<path d="M4 12h15M13 6l6 6-6 6"/>',
     pfeilHoch: '<path d="M12 20V5M6 11l6-6 6 6"/>',

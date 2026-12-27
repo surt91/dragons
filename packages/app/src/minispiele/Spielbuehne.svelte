@@ -440,6 +440,18 @@
     translate: 0 calc((var(--bedeckt-unten) - var(--bedeckt-oben)) / var(--leinwand-hoehe) * 50%);
     box-shadow: 0 0 2px rgb(30 18 6 / 0.6), 0 0 16px rgb(30 18 6 / 0.45);
   }
+  /* Neben der Spalte ist die Fläche oft fast 16:9. Fehlen dem Bild dann nur ein paar Pixel Höhe, füllt es sie und
+     reicht rechts um höchstens ein gutes Hundertstel unter die Spalte; sonst bliebe oben und unten ein Haarstreifen
+     der Tapete stehen */
+  .fuellend .mit-neben .spielbuehne-flaeche {
+    overflow: clip;
+  }
+  @container (min-aspect-ratio: 1756 / 1000) and (max-aspect-ratio: 16 / 9) {
+    .fuellend .mit-neben .spielbuehne-bild {
+      justify-self: start;
+      width: calc(100cqh / (1 - var(--bedeckt)) * var(--leinwand-breite) / var(--leinwand-hoehe));
+    }
+  }
   .fuellend :is(canvas, .spielbuehne-pause) {
     border-radius: 0;
   }

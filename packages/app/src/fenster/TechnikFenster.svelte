@@ -86,7 +86,7 @@
       {#each gruppen as g (g.schluessel)}
         <section data-techniken={g.schluessel}>
           <h3><Piktogramm name={g.zeichen} /> {g.titel}{#if g.info}<Info von={g.info} />{/if}</h3>
-          <div class="liste-schlicht">
+          <div class="liste-schlicht karten">
             {#each g.techniken as t (t.id)}
               <article class="technik" class:gelernt={t.gelernt} data-technik={t.id} data-lernart={t.lernart} data-gelernt={t.gelernt ? 'ja' : 'nein'}>
                 <div class="kopf">
@@ -140,6 +140,11 @@
   .gruppen {
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
     gap: 0.8rem;
+  }
+  /* Karten einer Gruppe stehen getrennt, sonst liegen ihre Ränder doppelt aneinander */
+  .karten {
+    display: grid;
+    gap: 0.5rem;
   }
   .technik {
     display: grid;

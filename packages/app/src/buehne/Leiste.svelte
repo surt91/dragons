@@ -70,7 +70,7 @@
         title={zurueck ? oderSperre('Zurück', `Zurück: ${RAEUME[zurueck].name} (Esc)`) : 'Du bist auf der Übersicht'}
         onclick={() => zurueck && geheZu(zurueck, 'Zurück')}
       >
-        <span class="leisten-zeichen" aria-hidden="true">◄</span><span class="leisten-name">Zurück</span>
+        <Piktogramm name="pfeilLinks" /><span class="leisten-name">Zurück</span>
       </button>
     </div>
 
@@ -142,7 +142,7 @@
         <span class="tage-zahl" aria-hidden="true">{tage.uebrig}</span>
       </button>
       <button type="button" class="leistenknopf" aria-disabled={sperre !== null} title={oderSperre('Post', 'Post (Taste P)')} onclick={() => oeffne('Post', { art: 'post' })}>
-        <span aria-hidden="true">✉</span><span class="unsichtbar">Post, {ungelesen} ungelesen</span>
+        <Piktogramm name="brief" /><span class="unsichtbar">Post, {ungelesen} ungelesen</span>
         {#if ungelesen > 0}<span class="zahl" aria-hidden="true">{ungelesen}</span>{/if}
       </button>
       <button

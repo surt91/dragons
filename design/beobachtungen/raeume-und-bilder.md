@@ -23,6 +23,8 @@ Raumbilder im Spiel: Maßstab, Requisiten in situ, Jahreszeiten, Platzhalter. Wi
 
 | Punkt | Quelle | Status | Idee |
 |---|---|---|---|
+| Kleine Freistellreste (helle Ränder) an `kontor/zuchtbuch` und den Trögen Beeren, Erz, Fisch und Kohle; nur stark vergrößert zu sehen | Fehlersuche an den Abnahmebildern 2026-12-27 | offen | wie Bürste, Sattel und Trog mit Hammelkeulen nachbearbeiten (Commit `348cb9a8`) |
+| Labor, Werkecke: Die Kante der Schrankplatte neben dem Glas ist seit der Nahtreparatur ganz leicht gebogen | Fehlersuche an den Abnahmebildern 2026-12-27 | beobachten | erledigt sich mit der neuen Werkecke ([offene Bilder](../grafik/bilder-offen.md)) |
 | Im Labor der Stufen 1 und 2 steht die Mütze des Talentspähers knapp vor dem Abakus | Umsetzung offene Punkte | beobachten | – |
 | Drachen auf der Übersicht stehen 2,2-fach größer als maßstabsgetreu | Spieltest 2026-11-13 | beobachten | Faktor `HOF_FIGUREN` in `raeume/hof.ts` |
 | Händlerhof hat vier Plätze: Ab Ruf 50 bringt die Händlerin im Frühling und Herbst sechs Tiere (vier, Lindwurm, namhafte Zucht); zwei warten dann in der Scheune (Statuszeile sagt es, das Fenster zeigt alle). Tiere seltener Arten stehen vorn auf Platz 1 | Lindwurm in der App | beobachten | fünfter Platz nur mit neuem Hintergrund (Panorama ist mit vier großen Drachen voll) |

@@ -90,11 +90,10 @@ function aufbauenBox(k: RaumKontext, v: Variante): Szene {
     hotspot: { text: `${name}, ${stimmungName(d)} – Zuwendung`, aktion: fenster({ art: 'zuwendung', zielId: d.id }), zeiger: 'benutzen' },
   });
 
-  // Porträt im Rahmen
-  // Porträt im Rahmen, in dessen lichter Weite (Spieltest 10, Nr. 3)
+  // Porträt im Rahmen, bis an dessen Holzleisten: Der abgeschnittene Hals endet am Rahmen, nicht auf der Leinwand
   const pa = anker(v, 'portraet');
   const rahmen = bilderrahmen(pa.x, pa.y, pa.h ?? 270);
-  const { innen } = rahmen;
+  const innen = rahmen.holzkante;
   objekte.push(requisite({ id: 'rahmen', anker: 'portraet', x: pa.x, y: pa.y, z: 5, schatten: false }, { typ: 'rahmen' }, rahmen.b, rahmen.h, 'requisiten/bilderrahmen'));
   objekte.push({
     art: 'drache', id: 'portraet', anker: 'portraet', drachenId: d.id, aussehen: drachenAussehen(s, d.id), pose: 'stehend',

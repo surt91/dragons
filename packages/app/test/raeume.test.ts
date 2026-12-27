@@ -739,7 +739,7 @@ describe('Szenen aus dem Spielstand', () => {
     expect(sattel(ruhe)).toMatchObject({ text: `Sattel: Kampftechnik üben – ${pruefeTechnikUeben(ruhe, d.id)}`, aktion: technik });
   });
 
-  it('Box: das Porträt bleibt in allen drei Varianten in der lichten Weite des Rahmens', () => {
+  it('Box: das Porträt bleibt in allen drei Varianten zwischen den Holzleisten des Rahmens', () => {
     const [a] = stallDrachen(start);
     const ruhe: Spielstand = { ...start, drachen: { ...start.drachen, [a!.id]: { ...a!, status: 'ruhestand' } } };
     const nest: Spielstand = { ...start, drachen: { ...start.drachen, [a!.id]: { ...a!, kinderstube: true } } };
@@ -751,12 +751,12 @@ describe('Szenen aus dem Spielstand', () => {
       if (rahmen?.art !== 'bild' || rahmen.h === undefined) throw new Error('Rahmen fehlt');
       const portraet = sz.objekte.find((o) => o.id === 'portraet');
       if (portraet?.art !== 'drache' || !portraet.portraet) throw new Error('Porträt fehlt');
-      const { innen } = bilderrahmen(rahmen.x, rahmen.y, rahmen.h);
+      const { innen, holzkante } = bilderrahmen(rahmen.x, rahmen.y, rahmen.h);
       const p = portraet.portraet;
-      expect(portraet.x - p.breite / 2).toBeGreaterThanOrEqual(innen.x0 - 0.01);
-      expect(portraet.x + p.breite / 2).toBeLessThanOrEqual(innen.x1 + 0.01);
-      expect(portraet.y - p.hoehe).toBeGreaterThanOrEqual(innen.y0 - 0.01);
-      expect(portraet.y).toBeLessThanOrEqual(innen.y1 + 0.01);
+      expect(portraet.x - p.breite / 2).toBeGreaterThanOrEqual(holzkante.x0 - 0.01);
+      expect(portraet.x + p.breite / 2).toBeLessThanOrEqual(holzkante.x1 + 0.01);
+      expect(portraet.y - p.hoehe).toBeGreaterThanOrEqual(holzkante.y0 - 0.01);
+      expect(portraet.y).toBeLessThanOrEqual(holzkante.y1 + 0.01);
       // die lichte Weite liegt im gezeichneten Rahmen (das Bild wird nur über die Höhe gesetzt)
       const g = bild('requisiten/bilderrahmen');
       const rb = (rahmen.h * g.breite) / g.hoehe;

@@ -67,6 +67,10 @@
     gap: 0.6rem 1.2rem;
     align-items: start;
   }
+  /* „neu“ bündig mit den Zeilen darunter; der Abstand zum Titel steht hier, weil das Leerzeichen vor `{/if}` wegfällt */
+  .pinnwand-titel > .abzeichen {
+    margin-inline: 0 0.45em;
+  }
   .pinnwand-gruppe h3 {
     display: flex;
     gap: 0.35rem;

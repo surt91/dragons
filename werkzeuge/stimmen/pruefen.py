@@ -1,6 +1,6 @@
 """Läuft auf dem Rechenserver (gestartet von stimmen.sh): hört die Aufnahmen mit Whisper ab und misst Tempo und Tonhöhe.
 
-Schreibt aus/pruefung.json: je Aufnahme Wortfehler, verstandener Text, Silben je Sekunde, Grundton, Pegel am Schluss,
+pruefen.py <teil>/<teile> schreibt aus/pruefung-<teil>.json: je Aufnahme Wortfehler, verstandener Text, Silben je Sekunde, Grundton, Pegel am Schluss,
 Wortzeiten (für den Schnitt) und der wirklich benutzte Seed. Hängt danach jeder Aufnahme den Nachklang an; Entwürfe
 bleiben, wie sie sind. Kommt ohne torch aus: Whisper und torch stürzen im selben Prozess ab.
 """
@@ -8,6 +8,7 @@ import glob
 import json
 import os
 import re
+import sys
 
 import jiwer
 import librosa
@@ -18,7 +19,8 @@ from faster_whisper import WhisperModel
 from schluss import ABGESCHNITTEN, mit_nachklang, schlusspegel
 
 auftrag = json.load(open("auftrag.json"))
-hoerer = WhisperModel(glob.glob(f"{os.environ['HF_HUB_CACHE']}/models--Systran--faster-whisper-medium/snapshots/*")[0], device="cpu", compute_type="int8", cpu_threads=10)
+teil = [int(x) for x in sys.argv[1].split("/")]
+hoerer = WhisperModel(glob.glob(f"{os.environ['HF_HUB_CACHE']}/models--Systran--faster-whisper-medium/snapshots/*")[0], device="cpu", compute_type="int8", cpu_threads=4)
 
 
 def glatt(s):
@@ -41,7 +43,7 @@ def grundton(y):
 
 
 ergebnis = {}
-for a in auftrag.get("entwuerfe", []) + auftrag.get("aufnahmen", []):
+for a in (auftrag.get("entwuerfe", []) + auftrag.get("aufnahmen", []))[teil[0] :: teil[1]]:
     datei = f"aus/{a['name']}.wav"
     roh, rate = sf.read(datei)
     y, _ = librosa.load(datei, sr=16000, mono=True)
@@ -61,4 +63,4 @@ for a in auftrag.get("entwuerfe", []) + auftrag.get("aufnahmen", []):
         e["seed"] = int(open(f"aus/{a['name']}.seed").read())
         os.remove(f"aus/{a['name']}.seed")
         sf.write(datei, mit_nachklang(roh, rate), rate)
-json.dump(ergebnis, open("aus/pruefung.json", "w"), ensure_ascii=False, indent=1)
+json.dump(ergebnis, open(f"aus/pruefung-{teil[0]}.json", "w"), ensure_ascii=False, indent=1)

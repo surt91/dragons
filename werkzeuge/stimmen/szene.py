@@ -32,8 +32,14 @@ def teil(t, ordner):
     return np.concatenate([y, np.zeros(int(t.get("pause", 0) * RATE), dtype=np.float32)])
 
 
-quelle, ziel = pathlib.Path(sys.argv[1]), sys.argv[2]
-ton = np.concatenate([teil(t, quelle.parent) for t in json.loads(quelle.read_text())] + [np.zeros(int(NACHKLANG * RATE), dtype=np.float32)])
-ton *= min(1, 0.95 / abs(ton).max())
-subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "f32le", "-ar", str(RATE), "-ac", "1", "-i", "-", ziel], input=ton.astype(np.float32).tobytes(), check=True)
-print(f"{ziel}: {len(ton) / RATE:.1f} s")
+def schreibe(teile, ordner, ziel, *format):
+    """Fügt die Teile zusammen und schreibt sie im Format der Endung (zusätzliche ffmpeg-Angaben in `format`); liefert die Dauer."""
+    ton = np.concatenate([teil(t, ordner) for t in teile] + [np.zeros(int(NACHKLANG * RATE), dtype=np.float32)])
+    ton *= min(1, 0.95 / abs(ton).max())
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "f32le", "-ar", str(RATE), "-ac", "1", "-i", "-", *format, str(ziel)], input=ton.astype(np.float32).tobytes(), check=True)
+    return len(ton) / RATE
+
+
+if __name__ == "__main__":
+    quelle, ziel = pathlib.Path(sys.argv[1]), sys.argv[2]
+    print(f"{ziel}: {schreibe(json.loads(quelle.read_text()), quelle.parent, ziel):.1f} s")

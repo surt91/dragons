@@ -4,7 +4,7 @@
  * Je sichtbarer Textzeile: berechnete Schriftfarbe (Deckkraft der Vorfahren eingerechnet) gegen das 10. Perzentil der
  * Helligkeit des Grundes unter der Zeile (bei heller Schrift das 90.), also gegen die ungünstigsten Stellen des Papiers.
  * Der Grund kommt aus einem zweiten Bildschirmfoto mit unsichtbarer Schrift; Striche in Schriftfarbe im Kasten der Zeile
- * (Rand eines Stempels, Kreis des Info-Zeichens) zählen nicht zum Grund. Einzelne Symbole (✉, ⚑, ×) und das
+ * (Rand eines Stempels, Kreis des Info-Zeichens) zählen nicht zum Grund. Einzelne Symbole (⚑, ×) und das
  * Info-Zeichen (Kreis mit „i“ in roter Tinte) sind kein Text. Grenze: 4,5 : 1 für nicht gesperrte Bedienelemente.
  *
  * `kontrastInDerSeite` läuft im Browser (Bild über eine Leinwand dekodiert) und ist darum in sich geschlossen.
@@ -45,7 +45,7 @@ export async function kontrastInDerSeite({ bild, texte }: { bild: string; texte:
   const ergebnis: Kontrastzeile[] = [];
   for (const t of texte) {
     const zeichen = [...t.text];
-    // einzelne Zeichen ohne Buchstaben (✉, ⚑, ◄, ×) sind Symbole: Nicht-Text-Kontrast, hier nicht gezählt
+    // einzelne Zeichen ohne Buchstaben (⚑, ×) sind Symbole: Nicht-Text-Kontrast, hier nicht gezählt
     if ((zeichen.length === 1 && !/[\p{L}\p{N}]/u.test(t.text)) || t.el.includes('info-zeichen')) continue;
     const x0 = Math.max(0, Math.trunc(t.x) + 1);
     const y0 = Math.max(0, Math.trunc(t.y) + 1);

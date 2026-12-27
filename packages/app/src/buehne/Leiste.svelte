@@ -70,7 +70,7 @@
         title={zurueck ? oderSperre('Zurück', `Zurück: ${RAEUME[zurueck].name} (Esc)`) : 'Du bist auf der Übersicht'}
         onclick={() => zurueck && geheZu(zurueck, 'Zurück')}
       >
-        <span class="leisten-zeichen" aria-hidden="true">◄</span><span class="leisten-name">Zurück</span>
+        <Piktogramm name="pfeilLinks" /><span class="leisten-name">Zurück</span>
       </button>
     </div>
 

@@ -9,7 +9,7 @@
   import { onMount, untrack } from 'svelte';
   import Piktogramm from '../../lib/komponenten/Piktogramm.svelte';
   import { bewegungReduziert, einstellungen } from '../../lib/einstellungen.svelte.ts';
-  import { stufe } from '../../lib/format.ts';
+  import { formatSekunden, stufe } from '../../lib/format.ts';
   import Spielbuehne from '../Spielbuehne.svelte';
   import { ausstieg } from '../ausstieg.svelte.ts';
   import { Spielschleife, canvasAnpassen } from '../spielschleife.svelte.ts';
@@ -540,7 +540,7 @@
               <strong>Was zeigst du?</strong>
               <span>Achtet auf: <strong>{MERKMAL_INFO[aktuellerMoment.blick].name}</strong></span>
             </span>
-            <span class="abzeichen ziffern" class:abgelaufen={!wahlOffen}><Piktogramm name="uhr" /> {restzeit.toFixed(1)} s</span>
+            <span class="abzeichen ziffern" class:abgelaufen={!wahlOffen}><Piktogramm name="uhr" /> {formatSekunden(restzeit)}</span>
           </div>
           <div class="optionen">
             {#each aktuellerMoment.optionen as option, i (option)}

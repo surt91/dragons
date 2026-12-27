@@ -32,7 +32,7 @@ Langzeit-Probe über sechs Jahre mit zwölf Seeds, alte gegen neue Regeln:
 | Bindung | 11 → 10 | 55 → 56 |
 | Zucht | 12 → 13 | 61 → 52 |
 
-Die mittlere Bindung (77 → 78), Gold, Ruf und Siege bleiben vergleichbar. Gibt ein Spieler immer demselben Vorhaben den Vorrang (fünf Jahre, acht Seeds), liegen alle dicht beieinander. Nur der Winterbesuch brachte deutlich mehr Ruf; sein Ruf ist danach halbiert und nicht nachgemessen.
+Die mittlere Bindung (77 → 78), Gold, Ruf und Siege bleiben vergleichbar. Gibt ein Spieler immer demselben Vorhaben den Vorrang (fünf Jahre, acht Seeds), liegen alle dicht beieinander. Nur der Winterbesuch bringt mehr Ruf; nach dem Halbieren sind es im Mittel 42 statt 46, gegen 37 bei „Kennenlernen“.
 
 ## Folgen
 

@@ -107,7 +107,7 @@ Startwerte zum Ausprobieren; nach dem Bau stehen sie nur noch im Code.
 | Anlauf Vorstoß / Odem | 0,9 s / 1,1 s |
 | Einfluss der Reflexe | Exponent 0,4; Faktor 0,7 bis 1,45 |
 | Haltung Ausweichen / Abwehr | 0,45 s / 0,7 s; danach 0,35 s Sperre |
-| Nachlauf normal / gekontert | 0,5 s / 0,9 s |
+| Nachlauf normal / gekontert | 0,5 s / 0,9 s (nach dem ersten Probespiel 1,15 s) |
 | Grundschaden, Exponent, Grenzen | 22; 0,5; 8 bis 45 |
 | Rest bei passender Abwehr | 20 % bei gleichen Werten (Grenzen 8 bis 40 %) |
 | Falsche Abwehr | 85 % des Schadens |
@@ -134,6 +134,12 @@ Was daraus folgt:
 - Die Rangfolge der Arten ähnelt dem heutigen K.-o.-Kampf, in dem Glutdrache und Lindwurm die übrigen fast immer schlagen. Der Lindwurm liegt nun aber deutlich vor dem Glutdrachen. Das gehört in die Abstimmung.
 - Reines Kontern darf bei gutem Spiel nicht die beste Lösung bleiben. Stellschrauben sind Finten und ein kürzerer Nachlauf nach Kontern.
 - Simulierte Piloten ersetzen keinen Menschen. Ob 0,7 s fair wirken, zeigt nur ein spielbarer Prototyp.
+
+### Erstes Probespiel (Auftraggeber 2026-12-27)
+
+- Das Spielgefühl stimmt; der zweite Versuch gegen einen mittleren Gegner war gewonnen.
+- **Ohne Ring nicht zu schaffen:** Der Ring gehört fest zum Spiel. Haltungen und feine Zeichen allein reichen in Echtzeit nicht; keine Regel darf davon abhängen, sie zu erkennen.
+- **Offene Zeit nach einem Konter etwas verlängert.** In der Simulation trifft der sofortige Gegenangriff bei mittlerem Können nun in rund 75 % statt 40 % der Fälle. Dafür gewinnt reines Kontern bei hohem Können über 90 % der Kämpfe (vorher gut 40 %; der simulierte Konterer schlägt immer 0,25 s nach dem Konter zu). Finten müssen das auffangen.
 
 ## Gegner und Personal
 

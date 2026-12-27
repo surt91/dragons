@@ -67,6 +67,7 @@ Disziplinen, Klassen, Lindwurm und Bodenrennen (ADR 0017), Zielschießen (ADR 00
 
 | Punkt | Quelle | Status | Idee |
 |---|---|---|---|
+| Bei 1280 × 720 mit großer Schrift passen Kommandos und Bericht nicht zusammen neben die Bühne: Nach dem Treffer steht der Bericht da, ab der nächsten Ansage wieder die Kommandos; dann liest man den Bericht nur durch Scrollen | Oberflächenprüfung 2026-12-27 | offen | mit dem Umbau der Bühne (M2, ADR 0058) mehr Platz schaffen |
 | Je Gestüt kämpft ein Drache je Veranstaltung | Kampf im Kern 2026-11-17 | gewollt | in der Kampfliga je Gestüt und Spieltag ein Kämpfer (Auftraggeber 2026-11-17: „ja, je Gestüt“, ADR 0033) |
 | Der Spieler antwortet immer, der Gegner sagt immer an. „Der Gegner liest den Spieler“ heißt im Kern: Er meidet, was die letzten Kommandos des Spielers schlagen, sucht, was sie schlägt, sagt lieber an, was die Lehrbuch-Antwort des Spielerdrachen nicht kontern kann, und fintet öfter gegen Lehrbuch-Antworten (alles mit seiner Führungsgüte). Unter Gegnern antwortet der erste einer Paarung | Kampf im Kern 2026-11-17 | beobachten | im Spieltest prüfen, ob der Gegner lesbar bleibt |
 | Unter Gleichen entscheidet das Lesen stark: bestmöglich 83 % Siege, geübt 62 %, durchschnittlich 26 %, nach Lehrbuch 15 % (Funkendrache gegen Funkendrache, 400 Kämpfe). Gegen 1,1-fache Werte gewinnt der bestmögliche Pilot noch die Hälfte, gegen 1,5-fache ein Zehntel | Simulation 2026-11-17 | beobachten | nach dem Spieltest `KAMPF.vorteil`, `ANSAGE.finte` und die Lesart der Gegner stellen |

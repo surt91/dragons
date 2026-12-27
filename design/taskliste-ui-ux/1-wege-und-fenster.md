@@ -31,14 +31,14 @@ Pfade ab `packages/app/src/`.
 - [x] **U5 · Ausflugsziele auf der Wandkarte.** Was `AusflugFenster` anbietet, steht auch auf der Karte: blass, mit „noch nicht besucht“. Das leere Abenteuerbuch bekommt „Ausflug planen“ **(abzunehmen)**. Katalogtext `wandkarte` anpassen; er sagt heute, die Karte zeige nur besuchte Ziele.
 - [x] **A8 · Eine Regel für Knopffarben.** Rot nur für die Haupthandlung, höchstens einmal je Fenster. Grün (`knopf moos`) nur zum Bestätigen in Rückfragen. Alles andere samt „Schließen“ schlicht. Regel in `packages/app/AGENTS.md` ergänzen.
 - [x] **A6 · Weniger Leere unten in Fenstern.** Solange Inhalt folgt, blendet jedes Fenster unten weich ins Papier aus (`lib/komponenten/Schnittrand.svelte`) **(abzunehmen)**.
-- [ ] **U13 · Kleinigkeiten** **(abzunehmen)**
+- [x] **U13 · Kleinigkeiten** **(abzunehmen)**
   - [x] „Weiter?“ (`WeiterFragenFenster`): Knopf „Noch nicht“.
   - [x] „Technik üben“: Übbare Kampftechniken stehen vor den Meistertechniken (`TechnikFenster`).
   - [x] Anschlagbrett: Solange ein eigener Start offen ist, nur „Antreten“, nicht auch „Starts austragen“.
   - [x] Codex: Das rechte Bücherregal im Labor öffnet ihn; der Knopf an der Labortafel bleibt.
   - [x] Anschlagbrett und Steckbrief: je Begriff ein Info-Zeichen, Alltagswörter ohne.
   - [x] Steckbrief und Zuchtnotizbuch: Name des gewählten Abschnitts neben dem Symbol im Register.
-  - [ ] Codex und Atelier in die Oberflächenprüfung aufnehmen und die beiden Mängel dort beheben (`design/beobachtungen/oberflaeche-und-texte.md`).
-  - [ ] Vor der Abschlussprüfung: `68b-kampf-treffer-1280x720` grün bekommen (`design/beobachtungen/technik-und-pflege.md`), `oberflaeche-ei.pw.ts` kürzen (drei Tests brauchen je knapp eine Minute).
+  - [x] Codex und Atelier in die Oberflächenprüfung aufnehmen und die beiden Mängel dort beheben (`design/beobachtungen/oberflaeche-und-texte.md`).
+  - [x] Vor der Abschlussprüfung: `68b-kampf-treffer-1280x720` grün bekommen (`design/beobachtungen/technik-und-pflege.md`), `oberflaeche-ei.pw.ts` kürzen (drei Tests brauchen je knapp eine Minute).
   - [x] Leere Kinderstube: schmales Fenster mit Weg zum Paarungsbuch.
   - Die leere Sonnenwiese steht in [Block 3](3-bilder.md).

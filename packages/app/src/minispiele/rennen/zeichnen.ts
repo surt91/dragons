@@ -11,6 +11,7 @@ import { type FelsBild, bodenLandschaft, gelaende } from './felspfad.ts';
 import { type EbenenSatz, type Linien, type Luftstrich, type SatzJeKlasse, ebenenBilder, kachelEbenen, satzBilder, zeichneStreckenStuecke } from './ebenen.ts';
 import { type Luftlinie, type ThermikFarben, linienDer, zeichneThermik } from './thermik.ts';
 import { kulissenBild, ladeKulisse } from '../kulissenbild.ts';
+import { schriftImBild } from '../schrift.ts';
 import type { BildId } from '../../raeume/typen.ts';
 
 export const BREITE = 960;
@@ -319,12 +320,30 @@ function tore(ctx: CanvasRenderingContext2D, b: RennBild, kameraX: number): void
 
     // Kein Schild am Tor (Auftraggeber 2026-12-26). Nur das Ergebnis bleibt als Zeichen: Die Wimpel unterscheidet allein die Farbe
     if (!ergebnis) return;
-    ctx.font = '700 18px "Atkinson Hyperlegible Next Variable", sans-serif';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'bottom';
-    ctx.fillStyle = ergebnis === 'durch' ? '#2f4419' : '#a1261b';
-    ctx.fillText(ergebnis === 'durch' ? '✓' : '✗', x, oben - 86);
+    torZeichen(ctx, x, oben - 96, ergebnis === 'durch');
   });
+}
+
+/** Haken oder Kreuz über einem Tor, gemalt: Die Schriften haben diese Zeichen nicht. */
+function torZeichen(ctx: CanvasRenderingContext2D, x: number, y: number, durch: boolean): void {
+  ctx.save();
+  ctx.strokeStyle = durch ? '#2f4419' : '#a1261b';
+  ctx.lineWidth = 3;
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  ctx.beginPath();
+  if (durch) {
+    ctx.moveTo(x - 6, y);
+    ctx.lineTo(x - 1.5, y + 5);
+    ctx.lineTo(x + 7, y - 6);
+  } else {
+    ctx.moveTo(x - 5.5, y - 5.5);
+    ctx.lineTo(x + 5.5, y + 5.5);
+    ctx.moveTo(x + 5.5, y - 5.5);
+    ctx.lineTo(x - 5.5, y + 5.5);
+  }
+  ctx.stroke();
+  ctx.restore();
 }
 
 function ziel(ctx: CanvasRenderingContext2D, b: RennBild, kameraX: number): void {
@@ -338,7 +357,7 @@ function ziel(ctx: CanvasRenderingContext2D, b: RennBild, kameraX: number): void
     }
   }
   ctx.fillStyle = '#2a1f16';
-  ctx.font = '700 18px "Fraunces Variable", Georgia, serif';
+  ctx.font = schriftImBild('titel', 18);
   ctx.textAlign = 'left';
   ctx.textBaseline = 'top';
   ctx.fillText('Ziel', x + 20, 16);
@@ -455,7 +474,7 @@ function zeichneFeldgegner(ctx: CanvasRenderingContext2D, g: FeldgegnerBild, kam
     ctx.fill();
   }
   // Kompaktes Namensfähnchen über dem Gegner
-  ctx.font = '600 11px "Atkinson Hyperlegible Next Variable", sans-serif';
+  ctx.font = schriftImBild('schild', 11);
   const breite = ctx.measureText(g.name).width + 10;
   const fx = gx - breite / 2;
   const fy = gy - 54 * skala;
@@ -528,7 +547,7 @@ export function zeichneRennen(ctx: CanvasRenderingContext2D, massstab: number, b
   if (text) {
     const a = b.zeit >= 0 && b.zeit < 0.8 ? 1 - glatt(b.zeit / 0.8) : 1;
     ctx.globalAlpha = a;
-    ctx.font = '700 80px "Fraunces Variable", Georgia, serif';
+    ctx.font = schriftImBild(b.zeit < 0 ? 'ziffern' : 'titel', 80);
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.lineWidth = 7;

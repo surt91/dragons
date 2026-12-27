@@ -6,8 +6,8 @@
  * Etiketten, Stempel. Alle Text-Farbpaare sind an Bildschirmfotos gemessen (≥ 4,5 : 1 gegen die dunkelsten Stellen
  * des Papiers, siehe prototypen/stilproben/oberflaeche/README.md); die Werte stehen dahinter.
  */
-/* Fraunces und Atkinson bleiben für die Beschriftungen auf der Bühne (Maße in raeume/geometrie.ts) und die
-   Zeichnungen der Minispiele (Canvas). */
+/* Fraunces bleibt für die Beschriftungen auf der Bühne (Maße in raeume/geometrie.ts), Atkinson für kleine Angaben im
+   Bild der Minispiele (minispiele/schrift.ts). */
 @import '@fontsource-variable/fraunces/soft.css';
 @import '@fontsource-variable/fraunces/soft-italic.css';
 @import '@fontsource-variable/atkinson-hyperlegible-next/index.css';
@@ -113,11 +113,11 @@
   --fokus: #1d4f91;
   --fokus-ring: 0 0 0 2px var(--papier-hell), 0 0 0 5px var(--fokus);
 
-  /* ---- Schriften */
+  /* ---- Schriften; Titel und Text auch im Bild der Minispiele (minispiele/schrift.ts, ein Test hält beides gleich) */
   --schrift-titel: 'Ziffern', 'IM Fell English', 'P052', 'Palatino Linotype', Georgia, serif;
   --schrift-kap: 'Ziffern', 'IM Fell English SC', 'IM Fell English', 'P052', Georgia, serif;
   --schrift-text: 'EB Garamond', 'P052', 'Palatino Linotype', Georgia, serif;
-  /* Beschriftungen auf der Bühne und Minispiele: Maße hängen an Fraunces (raeume/geometrie.ts) */
+  /* Beschriftungen auf der Bühne: Maße hängen an Fraunces (raeume/geometrie.ts) */
   --schrift-buehne: 'Fraunces Variable', 'Iowan Old Style', 'Palatino Linotype', Georgia, serif;
   --schrift-ziffern: tabular-nums;
 

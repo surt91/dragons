@@ -20,11 +20,11 @@ import { zeichneLaterne } from './laternen.ts';
 import { zeichneRanke } from './ranken.ts';
 import { AUFTAKT, brettZeichen } from './texte.ts';
 import { kulissenBild } from '../kulissenbild.ts';
+import { schriftImBild } from '../schrift.ts';
 import type { BildId } from '../../raeume/typen.ts';
 
 const TUSCHE = 'rgba(62, 40, 18, 0.9)';
 const SCHATTEN = { farbe: 'rgba(50, 32, 10, 0.28)', weich: 5, dx: 1.5, dy: 2.5 } as const;
-const SCHRIFT = '"Atkinson Hyperlegible Next Variable", sans-serif';
 
 /** Der Drache als Papierfigur: zeichnet sich in seinen Rahmen; `flamme` sagt, wo der Odem ansetzt. */
 export interface Schuetzenfigur {
@@ -552,7 +552,7 @@ function auftakt(ctx: CanvasRenderingContext2D, b: ZielBild): void {
   if (!schiessstand.istAuftakt(b.stand, z) || (z.phase !== 'zielen' && z.phase !== 'laden')) return;
   const text = z.phase === 'zielen' ? AUFTAKT.zielen : z.vollSeit !== null ? AUFTAKT.voll : AUFTAKT.laden;
   const [x, y] = schiessstand.einschlag(b.stand, z);
-  ctx.font = `700 16px ${SCHRIFT}`;
+  ctx.font = schriftImBild('schild', 16);
   const w = ctx.measureText(text).width + 20;
   // unter dem Kreuz (dort steht kein Ziel: das Kreuz liegt beim Zielen auf ihm), über dem Kreuz, wenn unten kein Platz ist
   const px = Math.max(8, Math.min(SCHIESSSTAND_BREITE - 8 - w, x - w / 2));
@@ -582,7 +582,7 @@ function schussbrett(ctx: CanvasRenderingContext2D, b: ZielBild): void {
   papier(ctx, brett, '#9a7246', 1.2);
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.font = `800 14px ${SCHRIFT}`;
+  ctx.font = schriftImBild('ziffern', 14);
   for (let i = 0; i < n; i++) {
     const x = x0 + 6 + abstand / 2 + i * abstand;
     const { schuss, dran } = schiessstand.brettPlatz(s, z, i);
@@ -616,9 +616,9 @@ function schussbrett(ctx: CanvasRenderingContext2D, b: ZielBild): void {
 function banner(ctx: CanvasRenderingContext2D, m: Meldung): void {
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.font = '700 30px "Fraunces Variable", serif';
+  ctx.font = schriftImBild('titel', 30);
   const wTitel = ctx.measureText(m.titel).width;
-  ctx.font = `600 18px ${SCHRIFT}`;
+  ctx.font = schriftImBild('schild', 18);
   const wGrund = m.grund ? ctx.measureText(m.grund).width : 0;
   const w = Math.max(wTitel, wGrund) + 44, h = m.grund ? 80 : 50;
   const mitte = SCHIESSSTAND_BREITE / 2 + 60;
@@ -626,10 +626,10 @@ function banner(ctx: CanvasRenderingContext2D, m: Meldung): void {
   p.rect(mitte - w / 2, 60, w, h);
   papier(ctx, p, '#f4ead0', 1.4);
   ctx.fillStyle = '#4a2410';
-  ctx.font = '700 30px "Fraunces Variable", serif';
+  ctx.font = schriftImBild('titel', 30);
   ctx.fillText(m.titel, mitte, 86);
   if (m.grund) {
-    ctx.font = `600 18px ${SCHRIFT}`;
+    ctx.font = schriftImBild('schild', 18);
     ctx.fillText(m.grund, mitte, 120);
   }
 }
@@ -800,7 +800,7 @@ export function zeichneZielschiessen(ctx: CanvasRenderingContext2D, skala: numbe
     ctx.restore();
     // Namensschild über dem Gegner rechts
     ctx.save();
-    ctx.font = `700 13px ${SCHRIFT}`;
+    ctx.font = schriftImBild('schild', 13);
     const tw = Math.min(180, ctx.measureText(b.duell.gegnerName).width + 20);
     ctx.fillStyle = 'rgba(251, 246, 234, 0.92)';
     ctx.strokeStyle = '#2a5ca8';

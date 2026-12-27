@@ -134,5 +134,61 @@
         "seed": 1
       }
     ]
+  },
+  "ausgebessert": {
+    "werkzeug": "werkzeuge/raeume/ausbessern.py",
+    "vorlage_revision": "23527f27",
+    "geliefert": "2026-12-27",
+    "stellen": [
+      {
+        "stelle": "ehrenhalle-tapete",
+        "seed": null,
+        "modell": null,
+        "verfahren": "tapete",
+        "ausschnitt": [
+          536,
+          56,
+          808,
+          384
+        ],
+        "umriss": [
+          [
+            [
+              598,
+              112
+            ],
+            [
+              724,
+              112
+            ],
+            [
+              724,
+              172
+            ],
+            [
+              752,
+              215
+            ],
+            [
+              778,
+              260
+            ],
+            [
+              778,
+              312
+            ],
+            [
+              690,
+              322
+            ],
+            [
+              598,
+              312
+            ]
+          ]
+        ],
+        "saum": 25.4
+      }
+    ]
   }
 }

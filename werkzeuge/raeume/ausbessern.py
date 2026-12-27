@@ -436,7 +436,34 @@ def _vitrine_fuesse(ref: Image.Image) -> Image.Image:
     return aus
 
 
+# Ehrenhalle Stufe 2, links unter dem rechten Leuchter: Das mit dem Leuchter eingesetzte Tapetenstück (nachbessern.py) sitzt gut 50 px (2×)
+# weiter rechts im Muster als die Wand links davon, das Blatt dazwischen stand doppelt und verwischt da. Dasselbe Motiv eine Spalte weiter
+# links ist sauber; es wird herübergeholt und so weit gedehnt, dass es an beide Seiten anschließt. Ohne Modell.
+_TAPETE_KASTEN = (536, 56, 808, 384)
+#: Je Zeile y: wo der Abstand zum Vorbild von links auf rechts übergeht (x von, x bis), alles in 2×-Pixeln
+_TAPETE_ABSTAND = (391, 442)
+_TAPETE_UEBERGANG = ((390, 1190, 1390), (450, 1190, 1470), (560, 1190, 1470), (640, 1290, 1470))
+
+
+def _tapete(ref: Image.Image) -> Image.Image:
+    s = STELLEN["ehrenhalle-tapete"]
+    x0, y0, x1, y1 = _mal(s.ausschnitt, 2)
+    bild = np.asarray(vorlage(s.schluessel, 2), np.float32)
+    ys, xs = np.mgrid[y0:y1, x0:x1].astype(np.float32)
+    zeilen, von, bis = zip(*_TAPETE_UEBERGANG)
+    a, b = (np.interp(ys[:, 0], zeilen, w)[:, None] for w in (von, bis))
+    links, rechts = _TAPETE_ABSTAND
+    qx = xs - links - (rechts - links) * _stufe(xs, a, b)
+    neu = np.stack([ndimage.map_coordinates(bild[..., k], (ys, qx), order=3, mode="nearest") for k in range(3)], -1).astype(np.float32)
+    alt, aussen = np.asarray(ref, np.float32), (maske(s) == 0).astype(np.float32)
+    aussen[:, 1450 - x0:][:420 - y0] = 0      # der Leuchter zählt weder beim Richten noch beim Ton
+    neu = feinrichten(alt, neu, aussen)
+    return Image.fromarray((neu + tonfeld(alt - neu, aussen)).clip(0, 255).round().astype(np.uint8))
+
+
 STELLEN: dict[str, Stelle] = {
+    "ehrenhalle-tapete": Stelle("trophaeenzimmer/ehrenhalle-2", _TAPETE_KASTEN, (((598, 112), (724, 112), (724, 172), (752, 215), (778, 260), (778, 312), (690, 322), (598, 312)),),
+                                None, seed=0, weich=4, vorarbeit=_tapete),
     "vitrine-fuesse": Stelle("trophaeenzimmer/vitrine-2", _VITRINE_KASTEN, (((153, 722), (648, 722), (648, 835), (153, 835)),),
                              _VITRINE_PROMPT, seed=1, weich=4, vorarbeit=_vitrine_fuesse),
     **{f"weg-{j}": Stelle(f"hof/hof-{j}", _WEG_KASTEN, (((1005, 758), (1112, 758), (1112, 875), (1005, 875)),), None, seed=0, weich=4, vorarbeit=_wegrand) for j in ("fruehling", "sommer", "herbst")},

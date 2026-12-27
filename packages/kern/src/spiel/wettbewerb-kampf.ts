@@ -275,13 +275,16 @@ export function kampfreflexe(a: { readonly wendigkeit: number; readonly gelassen
 /** Echtzeit-Kampf ohne Start (Prototyp auf der Entwicklerseite): eigene Attribute gegen einen Gegner aus den Artwerten. */
 export function probeEchtzeitaufgabe(o: {
   readonly seed: number; readonly eigen: Kampfattribute & { readonly gelassenheit: number }; readonly gegnerart: SpielArt; readonly niveau: number; readonly fuehrung: number;
+  /** Wie oft der eigene Drache das Ruhige Auge hat. */
+  readonly auge?: number;
 }): Echtzeitaufgabe {
   const npc: KampfNpc = { art: o.gegnerart, niveau: o.niveau, erfahrung: 0, bindungO: 0, p: o.fuehrung, tagesform: 0, schluessel: `probe:${o.gegnerart}` };
   return {
     seed: o.seed,
-    eigen: { werte: kampfwerte(o.eigen), reflexe: kampfreflexe(o.eigen) },
+    eigen: { werte: kampfwerte(o.eigen), reflexe: kampfreflexe(o.eigen), auge: o.auge ?? 0, finte: 0 },
     gegner: {
-      werte: npcKampfwerte(npc, false), fuehrung: o.fuehrung,
+      werte: npcKampfwerte(npc, false), fuehrung: o.fuehrung, auge: 0,
+      finte: neigung(o.seed, npc.schluessel, npcKampfwerte(npc, false), npc.art).finte,
       reflexe: kampfreflexe({ wendigkeit: npcAttribute(npc).wendigkeit, gelassenheit: NPC_ARTWERTE[o.gegnerart].gelassenheit }),
     },
   };

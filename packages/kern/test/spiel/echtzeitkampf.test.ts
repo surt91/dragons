@@ -5,7 +5,7 @@ const aufgabe = (eigen: SpielArt = 'glutdrache', gegner: SpielArt = eigen, seed 
   probeEchtzeitaufgabe({ seed, eigen: NPC_ARTWERTE[eigen], gegnerart: gegner, niveau: 1, fuehrung });
 
 /** Spielt feste Kommandos beider Seiten bis zu einem Schritt; liefert alle Zustände. */
-function ablauf(a: ek.Echtzeitaufgabe, eigen: Record<number, Kommando>, gegner: Record<number, Kommando>, bis: number): ek.Echtzeitzustand[] {
+function ablauf(a: ek.Echtzeitaufgabe, eigen: Record<number, ek.Eingabe>, gegner: Record<number, ek.Eingabe>, bis: number): ek.Echtzeitzustand[] {
   const alle = [ek.beginneEchtzeit(a)];
   for (let i = 0; i < bis; i++) alle.push(ek.echtzeitSchritt(a, alle.at(-1)!, { eigen: eigen[i] ?? null, gegner: gegner[i] ?? null }));
   return alle;
@@ -72,8 +72,8 @@ describe('Echtzeit-Kampf', () => {
     const a = aufgabe();
     const z = ek.beginneEchtzeit(a);
     const leer: ek.Echtzeitzustand = { ...z, eigen: { ...z.eigen, kraft: 0 } };
-    expect(ek.pruefeKommando(leer, 'eigen', 'vorstoss')).toBe('kraft');
-    expect(ek.pruefeKommando(leer, 'eigen', 'abwehr')).toBeNull();
+    expect(ek.pruefeEingabe(leer, 'eigen', 'vorstoss')).toBe('kraft');
+    expect(ek.pruefeEingabe(leer, 'eigen', 'abwehr')).toBeNull();
     let x = leer;
     let vorher = 0;
     for (let i = 0; i < 1200; i++) {
@@ -86,16 +86,82 @@ describe('Echtzeit-Kampf', () => {
 
   it('gleiche Kommandos ergeben beim Nachspielen denselben Kampf', () => {
     for (let seed = 1; seed <= 20; seed++) {
-      const a = aufgabe('lindwurm', 'wyvern', seed);
+      const a = { ...aufgabe('lindwurm', 'wyvern', seed, 0.8), eigen: { ...aufgabe('lindwurm').eigen, auge: 1 } };
       const zuege: ek.Echtzeitzug[] = [];
       const pilot = ek.erzeugeEchtzeitpilot(a, 'eigen', 0.6, seed);
       const z = ek.spieleEchtzeit(a, (s) => {
         const k = pilot(s);
-        if (k) zuege.push({ schritt: s.schritt, kommando: k });
+        if (typeof k === 'string') zuege.push({ schritt: s.schritt, eingabe: k });
         return k;
       }, ek.gegnerPilot(a));
       expect(ek.spieleNach(a, zuege)).toEqual(z);
     }
+  });
+
+  describe('Finte (Umschwenken)', () => {
+    it('zeigt den einen Angriff und trifft mit dem anderen; vom Wechsel bis zum Treffer bleibt Zeit zum Reagieren', () => {
+      for (const art of SPIEL_ARTEN) for (const gegen of SPIEL_ARTEN) for (const gezeigt of ['vorstoss', 'odem'] as const) {
+        const a = aufgabe(art, gegen);
+        const alle = ablauf(a, {}, { 0: { finte: gezeigt } }, 240);
+        const folge = alle.flatMap((z) => (z.gegner.haltung.art === 'anlauf' ? [z.gegner.haltung] : []));
+        expect(folge[0]!.kommando).toBe(gezeigt);
+        const t = treffer(alle);
+        expect(t).toHaveLength(1);
+        expect(t[0]!.kommando).toBe(ek.andererAngriff(gezeigt));
+        const wechsel = folge.find((h) => h.finte.art === 'umgeschwenkt')!.beginn;
+        expect(t[0]!.schritt - wechsel).toBeGreaterThanOrEqual(KAMPF_ECHTZEIT.finte.mindestens * KAMPF_ECHTZEIT.schritteJeSekunde);
+      }
+    });
+
+    it('wer nach dem Umschwenken passend abwehrt, kontert', () => {
+      const a = aufgabe();
+      const t = treffer(ablauf(a, {}, { 0: { finte: 'vorstoss' } }, 240))[0]!;
+      expect(treffer(ablauf(a, { [t.schritt - 10]: 'abwehr' }, { 0: { finte: 'vorstoss' } }, 240))[0]!.antwort).toBe('gekontert');
+    });
+
+    it('schwache Gegner finten nicht, starke manchmal', () => {
+      const finten = (fuehrung: number): number => {
+        let n = 0;
+        for (let seed = 1; seed <= 30; seed++) {
+          const a = aufgabe('glutdrache', 'glutdrache', seed, fuehrung);
+          const g = ek.gegnerPilot(a);
+          ek.spieleEchtzeit(a, () => null, (z) => { const k = g(z); if (k !== null && typeof k !== 'string') n++; return k; });
+        }
+        return n;
+      };
+      expect(finten(0.15)).toBe(0);
+      expect(finten(0.85)).toBeGreaterThan(10);
+    });
+  });
+
+  describe('Ruhiges Auge', () => {
+    const mitAuge = { ...aufgabe(), eigen: { ...aufgabe().eigen, auge: 1 } };
+    const trefferNach = (eigen: Record<number, ek.Eingabe>) => treffer(ablauf(mitAuge, eigen, { 10: 'vorstoss' }, 240))[0]!.schritt - 10;
+
+    it('streckt spätere und laufende Anläufe des Gegners, aber nicht die eigenen', () => {
+      const normal = trefferNach({});
+      expect(trefferNach({ 0: 'ruhigesAuge' })).toBeCloseTo(normal * KAMPF_ECHTZEIT.auge.faktor, -1);
+      const mitten = trefferNach({ 30: 'ruhigesAuge' });
+      expect(mitten).toBeGreaterThan(normal);
+      expect(mitten).toBeLessThan(normal * KAMPF_ECHTZEIT.auge.faktor);
+      expect(treffer(ablauf(mitAuge, { 0: 'ruhigesAuge', 1: 'vorstoss' }, {}, 120))[0]!.schritt - 1).toBe(ek.anlaufDauer('vorstoss', mitAuge.eigen, mitAuge.gegner));
+    });
+
+    it('geht nur so oft, wie der Drache es hat, und auch im eigenen Anlauf', () => {
+      const alle = ablauf(mitAuge, { 0: 'vorstoss', 5: 'ruhigesAuge' }, {}, 10);
+      expect(alle.at(-1)!.eigen).toMatchObject({ augeUebrig: 0, haltung: { art: 'anlauf' } });
+      expect(ek.pruefeEingabe(alle.at(-1)!, 'eigen', 'ruhigesAuge')).toBe('verbraucht');
+    });
+  });
+
+  it('Mut wirkt erst bei wenig Lebenspunkten und höchstens um ein Viertel', () => {
+    const k = aufgabe().eigen;
+    const mit = (mut: number) => ({ ...k, werte: { ...k.werte, mut } });
+    const wenig = k.werte.lp * KAMPF_ECHTZEIT.aufbaeumen.unter - 1;
+    expect(ek.aufbaeumen(mit(100), k.werte.lp)).toBe(1);
+    expect(ek.aufbaeumen(mit(100), wenig)).toBe(1.25);
+    expect(ek.aufbaeumen(mit(50), wenig)).toBe(1);
+    expect(ek.aufbaeumen(mit(0), wenig)).toBe(0.75);
   });
 
   it('Führung lohnt sich, blindes Angreifen nicht, und Kämpfe enden vor der Höchstdauer', () => {

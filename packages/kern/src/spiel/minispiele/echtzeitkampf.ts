@@ -1,7 +1,7 @@
 /**
  * Echtzeit-Kampf mit Lebensleiste (design/vorschlaege/echtzeit-kampf.md, ADR 0061) – reine Logik ohne DOM.
  *
- * Prototyp: Finten, Ruhiges Auge und Mut fehlen noch; Turnier und Proben laufen weiter rundenweise (`kampf.ts`).
+ * Prototyp: Turnier und Proben laufen weiter rundenweise (`kampf.ts`).
  *
  * Der Kampf läuft in festen Schritten (`KAMPF_ECHTZEIT.schritteJeSekunde`). Je Schritt darf jede Seite ein Kommando geben:
  * - **Angriff** (Vorstoß, Odem): Anlauf → Treffer → Nachlauf. Im Anlauf kann der Drache nichts anderes tun. Wie lange er
@@ -9,6 +9,9 @@
  * - **Abwehr** (Ausweichen, Abwehr): wirkt ab dem Schritt des Kommandos, hält kurz, danach eine Sperre. Beim Treffer
  *   zählt, ob gerade die passende Haltung steht (`KAMPF_ECHTZEIT.konter`). Wer kontert, ist sofort wieder frei, der
  *   Angreifer bleibt länger offen.
+ * - **Finte** (nur Piloten): Der Angriff schwenkt im Anlauf auf den anderen um. Danach zählt er wie neu begonnen.
+ * - **Ruhiges Auge:** streckt für einige Sekunden die Anläufe des anderen, auch den laufenden; geht jederzeit.
+ * - **Mut** ändert bei wenig Lebenspunkten, wie schnell sich die Kraft füllt (`aufbaeumen`).
  *
  * Alles ist deterministisch aus Aufgabe und Eingaben: Die App merkt sich nur angenommene Kommandos mit ihrem Schritt
  * (`Echtzeitzug`), der Kern spielt sie nach (`spieleNach`). Gegner geben ihre Kommandos über einen `Echtzeitpilot`, nach
@@ -25,6 +28,10 @@ export interface EchtzeitKaempfer {
   readonly werte: Kampfwerte;
   /** Reflexe 0–100 (`KAMPF_ECHTZEIT.reflexe`): bestimmen im Verhältnis zum anderen die Länge der Anläufe. */
   readonly reflexe: number;
+  /** Wie oft er das Ruhige Auge einsetzen kann. */
+  readonly auge: number;
+  /** Neigung zu Finten 0–1 (nur für Piloten). */
+  readonly finte: number;
 }
 
 export interface Echtzeitaufgabe {
@@ -45,10 +52,13 @@ export function andereSeite(s: Kampfseite): Kampfseite {
   }
 }
 
+/** Im Anlauf: ehrlich, eine Finte vor dem Umschwenken (im Schritt `wechsel`) oder schon umgeschwenkt. */
+export type Finte = { readonly art: 'keine' } | { readonly art: 'geplant'; readonly wechsel: number } | { readonly art: 'umgeschwenkt' };
+
 /** Was ein Drache gerade tut; `beginn` und `ende` in Schritten. */
 export type Haltung =
   | { readonly art: 'frei' }
-  | { readonly art: 'anlauf'; readonly kommando: Angriffskommando; readonly beginn: number; readonly ende: number }
+  | { readonly art: 'anlauf'; readonly kommando: Angriffskommando; readonly beginn: number; readonly ende: number; readonly finte: Finte }
   /** `matt`: Für das Manöver fehlte Kraft, es wirkt schwächer. */
   | { readonly art: 'schutz'; readonly kommando: Schutzkommando; readonly beginn: number; readonly ende: number; readonly matt: boolean }
   | { readonly art: 'nachlauf'; readonly beginn: number; readonly ende: number; readonly gekontert: boolean };
@@ -59,6 +69,9 @@ export interface EchtzeitSeite {
   readonly haltung: Haltung;
   /** Bis zu diesem Schritt ist keine neue Abwehr möglich. */
   readonly sperreBis: number;
+  readonly augeUebrig: number;
+  /** Bis zu diesem Schritt wirkt sein Ruhiges Auge. */
+  readonly augeBis: number;
 }
 
 /** Wie der Getroffene geantwortet hat. */
@@ -84,7 +97,11 @@ export interface Echtzeitzustand {
   readonly sieger: Echtzeitsieger | null;
 }
 
-export type Eingaben = Readonly<Record<Kampfseite, Kommando | null>>;
+/** Was der Spieler geben kann. */
+export type Spielereingabe = Kommando | 'ruhigesAuge';
+/** Was ein Pilot geben kann: dazu ein Angriff als Finte (`finte`: der gezeigte, getroffen wird mit dem anderen). */
+export type Eingabe = Spielereingabe | { readonly finte: Angriffskommando };
+export type Eingaben = Readonly<Record<Kampfseite, Eingabe | null>>;
 export const KEINE_EINGABE: Eingaben = { eigen: null, gegner: null };
 
 const schritte = (sekunden: number): number => Math.max(1, Math.round(sekunden * KAMPF_ECHTZEIT.schritteJeSekunde));
@@ -94,6 +111,14 @@ export function istAngriff(k: Kommando): k is Angriffskommando {
   switch (k) {
     case 'vorstoss': case 'odem': return true;
     case 'ausweichen': case 'abwehr': return false;
+    default: return k satisfies never;
+  }
+}
+
+export function andererAngriff(k: Angriffskommando): Angriffskommando {
+  switch (k) {
+    case 'vorstoss': return 'odem';
+    case 'odem': return 'vorstoss';
     default: return k satisfies never;
   }
 }
@@ -120,38 +145,89 @@ function trefferAuf(k: Angriffskommando, angreifer: EchtzeitKaempfer, ziel: Echt
   return { antwort: 'gekontert', schaden: Math.max(1, Math.round(voll * rest * (haltung.matt ? KAMPF_ECHTZEIT.rest.matt : 1))) };
 }
 
-/** Warum ein Kommando gerade nicht geht; `null`, wenn es geht. */
-export function pruefeKommando(z: Echtzeitzustand, seite: Kampfseite, k: Kommando): 'vorbei' | 'beschaeftigt' | 'sperre' | 'kraft' | null {
+/** Wie viel schneller (über 1) oder langsamer sich die Kraft gerade füllt: der Mut bei wenig Lebenspunkten. */
+export function aufbaeumen(k: EchtzeitKaempfer, lp: number): number {
+  const A = KAMPF_ECHTZEIT.aufbaeumen;
+  if (lp >= A.unter * k.werte.lp) return 1;
+  return 1 + A.hoechstens * klemme((k.werte.mut - A.mitte) / A.spanne, [-1, 1]);
+}
+
+const kostenVon = (e: Kommando | { readonly finte: Angriffskommando }): number =>
+  typeof e === 'string' ? KAMPF_ECHTZEIT.kosten[e] : KAMPF_ECHTZEIT.kosten[e.finte] + KAMPF_ECHTZEIT.finte.kosten;
+
+/** Warum eine Eingabe gerade nicht geht; `null`, wenn sie geht. */
+export function pruefeEingabe(z: Echtzeitzustand, seite: Kampfseite, k: Eingabe): 'vorbei' | 'beschaeftigt' | 'sperre' | 'kraft' | 'verbraucht' | null {
   const s = z[seite];
   if (z.sieger !== null) return 'vorbei';
+  if (k === 'ruhigesAuge') return s.augeUebrig > 0 ? null : 'verbraucht';
   if (s.haltung.art !== 'frei') return 'beschaeftigt';
-  if (istAngriff(k)) return s.kraft + 1e-9 < KAMPF_ECHTZEIT.kosten[k] ? 'kraft' : null;
+  if (typeof k !== 'string' || istAngriff(k)) return s.kraft + 1e-9 < kostenVon(k) ? 'kraft' : null;
   return z.schritt < s.sperreBis ? 'sperre' : null;
 }
 
 // ---------------------------------------------------------------- Ein Schritt
 
 export function beginneEchtzeit(a: Echtzeitaufgabe): Echtzeitzustand {
-  const seite = (k: EchtzeitKaempfer): EchtzeitSeite => ({ lp: k.werte.lp, kraft: k.werte.kraft, haltung: { art: 'frei' }, sperreBis: 0 });
+  const seite = (k: EchtzeitKaempfer): EchtzeitSeite => ({ lp: k.werte.lp, kraft: k.werte.kraft, haltung: { art: 'frei' }, sperreBis: 0, augeUebrig: k.auge, augeBis: 0 });
   return { schritt: 0, eigen: seite(a.eigen), gegner: seite(a.gegner), treffer: [], sieger: null };
 }
 
-/** Kommando annehmen (geprüft): Kraft zahlen und die Haltung einnehmen. */
-function mitKommando(a: Echtzeitaufgabe, z: Echtzeitzustand, seite: Kampfseite, k: Kommando | null): EchtzeitSeite {
+const gestreckt = (dauer: number): number => Math.round(dauer * KAMPF_ECHTZEIT.auge.faktor);
+
+/** Anlauf ab jetzt; gegen ein wirkendes Ruhiges Auge dauert er länger. */
+function anlauf(a: Echtzeitaufgabe, z: Echtzeitzustand, seite: Kampfseite, kommando: Angriffskommando, istFinte: boolean, augeBis: number): Haltung {
+  const normal = anlaufDauer(kommando, a[seite], a[andereSeite(seite)]);
+  const dauer = z.schritt < augeBis ? gestreckt(normal) : normal;
+  return {
+    art: 'anlauf', kommando, beginn: z.schritt, ende: z.schritt + dauer,
+    finte: istFinte ? { art: 'geplant', wechsel: z.schritt + Math.round(KAMPF_ECHTZEIT.finte.ab * dauer) } : { art: 'keine' },
+  };
+}
+
+/** Eingabe annehmen (geprüft): Kraft zahlen und die Haltung einnehmen. */
+function mitEingabe(a: Echtzeitaufgabe, z: Echtzeitzustand, seite: Kampfseite, k: Eingabe | null, augeDesAnderen: number): EchtzeitSeite {
   const s = z[seite];
-  if (k === null || pruefeKommando(z, seite, k) !== null) return s;
-  const kosten = KAMPF_ECHTZEIT.kosten[k];
+  if (k === null || k === 'ruhigesAuge' || pruefeEingabe(z, seite, k) !== null) return s;
+  const kosten = kostenVon(k);
   const kraft = Math.max(0, s.kraft - kosten);
-  if (istAngriff(k)) {
-    return { ...s, kraft, haltung: { art: 'anlauf', kommando: k, beginn: z.schritt, ende: z.schritt + anlaufDauer(k, a[seite], a[andereSeite(seite)]) } };
-  }
+  if (typeof k !== 'string') return { ...s, kraft, haltung: anlauf(a, z, seite, k.finte, true, augeDesAnderen) };
+  if (istAngriff(k)) return { ...s, kraft, haltung: anlauf(a, z, seite, k, false, augeDesAnderen) };
   return { ...s, kraft, haltung: { art: 'schutz', kommando: k, beginn: z.schritt, ende: z.schritt + schritte(KAMPF_ECHTZEIT.halten[k]), matt: s.kraft + 1e-9 < kosten } };
+}
+
+/** Ruhiges Auge öffnen: Es wirkt sofort, auch auf den Anlauf, der gerade läuft. */
+function mitAuge(z: Echtzeitzustand, eingaben: Eingaben): Echtzeitzustand {
+  let neu = z;
+  for (const seite of KAMPFSEITEN) {
+    if (eingaben[seite] !== 'ruhigesAuge' || pruefeEingabe(z, seite, 'ruhigesAuge') !== null) continue;
+    const ziel = andereSeite(seite);
+    const h = neu[ziel].haltung;
+    const spaeter = (schritt: number): number => z.schritt + gestreckt(schritt - z.schritt);
+    neu = {
+      ...neu,
+      [seite]: { ...neu[seite], augeUebrig: neu[seite].augeUebrig - 1, augeBis: z.schritt + schritte(KAMPF_ECHTZEIT.auge.dauer) },
+      [ziel]: h.art !== 'anlauf' ? neu[ziel] : {
+        ...neu[ziel], haltung: { ...h, ende: spaeter(h.ende), finte: h.finte.art === 'geplant' ? { art: 'geplant', wechsel: spaeter(h.finte.wechsel) } : h.finte },
+      },
+    };
+  }
+  return neu;
+}
+
+/** Eine geplante Finte schwenkt um: Der andere Angriff beginnt, mit weniger Anlauf, aber nie zu kurz zum Reagieren. */
+function mitUmschwenken(a: Echtzeitaufgabe, seite: Kampfseite, s: EchtzeitSeite, jetzt: number, augeBis: number): EchtzeitSeite {
+  const h = s.haltung;
+  if (h.art !== 'anlauf' || h.finte.art !== 'geplant' || jetzt < h.finte.wechsel) return s;
+  const kommando = andererAngriff(h.kommando);
+  const F = KAMPF_ECHTZEIT.finte;
+  const normal = Math.max(schritte(F.mindestens), Math.round(F.rest * anlaufDauer(kommando, a[seite], a[andereSeite(seite)])));
+  return { ...s, haltung: { art: 'anlauf', kommando, beginn: jetzt, ende: jetzt + (jetzt < augeBis ? gestreckt(normal) : normal), finte: { art: 'umgeschwenkt' } } };
 }
 
 /** Kraft füllt sich laufend, nur nicht im eigenen Anlauf; abgelaufene Haltungen enden. */
 function mitZeit(k: EchtzeitKaempfer, s: EchtzeitSeite, jetzt: number): EchtzeitSeite {
   const kraft = s.haltung.art === 'anlauf' ? s.kraft
-    : Math.min(k.werte.kraft, s.kraft + KAMPF_ECHTZEIT.nachfuellen * k.werte.erholung / KAMPF_ECHTZEIT.schritteJeSekunde);
+    : Math.min(k.werte.kraft, s.kraft + KAMPF_ECHTZEIT.nachfuellen * k.werte.erholung * aufbaeumen(k, s.lp) / KAMPF_ECHTZEIT.schritteJeSekunde);
   switch (s.haltung.art) {
     case 'frei': case 'anlauf': return { ...s, kraft };
     case 'schutz': return jetzt < s.haltung.ende ? { ...s, kraft } : { ...s, kraft, haltung: { art: 'frei' }, sperreBis: jetzt + schritte(KAMPF_ECHTZEIT.sperre) };
@@ -170,10 +246,14 @@ function siegerNach(a: Echtzeitaufgabe, eigen: number, gegner: number, schritt: 
 }
 
 /** Ein Schritt (rein). Beide Angriffe eines Schritts treffen gegen den Stand davor, die Reihenfolge der Seiten zählt also nicht. */
-export function echtzeitSchritt(a: Echtzeitaufgabe, z: Echtzeitzustand, eingaben: Eingaben): Echtzeitzustand {
-  if (z.sieger !== null) return z.treffer.length === 0 ? z : { ...z, treffer: [] };
-  const jetzt = z.schritt + 1;
-  const mit = { eigen: mitKommando(a, z, 'eigen', eingaben.eigen), gegner: mitKommando(a, z, 'gegner', eingaben.gegner) };
+export function echtzeitSchritt(a: Echtzeitaufgabe, vorher: Echtzeitzustand, eingaben: Eingaben): Echtzeitzustand {
+  if (vorher.sieger !== null) return vorher.treffer.length === 0 ? vorher : { ...vorher, treffer: [] };
+  const jetzt = vorher.schritt + 1;
+  const z = mitAuge(vorher, eingaben);
+  const mit = {
+    eigen: mitUmschwenken(a, 'eigen', mitEingabe(a, z, 'eigen', eingaben.eigen, z.gegner.augeBis), jetzt, z.gegner.augeBis),
+    gegner: mitUmschwenken(a, 'gegner', mitEingabe(a, z, 'gegner', eingaben.gegner, z.eigen.augeBis), jetzt, z.eigen.augeBis),
+  };
   const treffer: Treffer[] = [];
   for (const seite of KAMPFSEITEN) {
     const h = mit[seite].haltung;
@@ -196,8 +276,8 @@ export function echtzeitSchritt(a: Echtzeitaufgabe, z: Echtzeitzustand, eingaben
 
 // ---------------------------------------------------------------- Piloten
 
-/** Gibt je Schritt ein Kommando oder `null`. Hat ein eigenes Gedächtnis: je Kampf neu erzeugen und jeden Schritt einmal fragen. */
-export type Echtzeitpilot = (z: Echtzeitzustand) => Kommando | null;
+/** Gibt je Schritt eine Eingabe oder `null`. Hat ein eigenes Gedächtnis: je Kampf neu erzeugen und jeden Schritt einmal fragen. */
+export type Echtzeitpilot = (z: Echtzeitzustand) => Eingabe | null;
 
 /**
  * Simulierter Kämpfer: Er sieht nur Haltungen, die auch der Spieler sieht, reagiert mit Verzögerung und irrt sich
@@ -214,8 +294,23 @@ export function erzeugeEchtzeitpilot(a: Echtzeitaufgabe, seite: Kampfseite, fueh
   let abwehr: { readonly ab: number; readonly bis: number; readonly kommando: Schutzkommando } | null = null;
   let angriffAb = schritte(P.auftakt + zufall.zahl());
   let vorher: Haltung['art'] = 'frei';
+  let angriffe = 0, gekontert = 0;
+  /** Der nächste Angriff, schon beschlossen: Für eine Finte wartet er, bis auch deren Kraft reicht. */
+  let geplant: Eingabe | null = null;
+  /** Finte oder ehrlicher Angriff: Wer oft gekontert wird, täuscht öfter. */
+  const planen = (): Eingabe => {
+    const k = zufall.zahl() * (gewicht.vorstoss + gewicht.odem) < gewicht.vorstoss ? 'vorstoss' : 'odem';
+    const neigung = a[seite].finte * klemme(linear(P.finte.fuehrung), [0, 1]) * (1 + P.finte.jeKonter * (angriffe === 0 ? 0 : gekontert / angriffe));
+    return zufall.zahl() < Math.min(P.finte.hoechstens, neigung) ? { finte: andererAngriff(k) } : k;
+  };
   return (z) => {
     const ich = z[seite], er = z[andereSeite(seite)].haltung;
+    for (const t of z.treffer) {
+      if (t.angreifer !== seite) continue;
+      angriffe++;
+      if (t.antwort === 'gekontert') gekontert++;
+    }
+    if (ich.augeUebrig > 0 && ich.lp < P.augeUnter * a[seite].werte.lp && pruefeEingabe(z, seite, 'ruhigesAuge') === null) return 'ruhigesAuge';
     if (vorher === 'nachlauf' && ich.haltung.art === 'frei') angriffAb = z.schritt + schritte(P.pause.min + zufall.zahl() * linear(P.pause.spanne));
     vorher = ich.haltung.art;
     if (er.art === 'anlauf' && er.beginn !== gesehen) {
@@ -231,7 +326,7 @@ export function erzeugeEchtzeitpilot(a: Echtzeitaufgabe, seite: Kampfseite, fueh
     if (abwehr && z.schritt >= abwehr.bis) abwehr = null;
     if (ich.haltung.art !== 'frei') return null;
     if (abwehr) {
-      if (z.schritt < abwehr.ab || pruefeKommando(z, seite, abwehr.kommando) !== null) return null;
+      if (z.schritt < abwehr.ab || pruefeEingabe(z, seite, abwehr.kommando) !== null) return null;
       const k = abwehr.kommando;
       abwehr = null;
       return k;
@@ -239,8 +334,12 @@ export function erzeugeEchtzeitpilot(a: Echtzeitaufgabe, seite: Kampfseite, fueh
     // Den offenen Angreifer nach einem Konter sofort bestrafen
     const chance = er.art === 'nachlauf' && er.gekontert;
     if (z.schritt < angriffAb && !chance) return null;
-    const k = zufall.zahl() * (gewicht.vorstoss + gewicht.odem) < gewicht.vorstoss ? 'vorstoss' : 'odem';
-    return pruefeKommando(z, seite, k) === null ? k : null;
+    geplant ??= planen();
+    // Die Gelegenheit nach einem Konter nutzt er ohne Umweg
+    const wahl = chance && typeof geplant !== 'string' ? andererAngriff(geplant.finte) : geplant;
+    if (pruefeEingabe(z, seite, wahl) !== null) return null;
+    geplant = null;
+    return wahl;
   };
 }
 
@@ -251,10 +350,10 @@ export function gegnerPilot(a: Echtzeitaufgabe): Echtzeitpilot {
 
 // ---------------------------------------------------------------- Ganze Kämpfe
 
-/** Ein angenommenes Kommando des Spielers und der Schritt, in dem er es gab. */
+/** Eine angenommene Eingabe des Spielers und der Schritt, in dem er sie gab. */
 export interface Echtzeitzug {
   readonly schritt: number;
-  readonly kommando: Kommando;
+  readonly eingabe: Spielereingabe;
 }
 
 /** Kampf bis zum Ende mit zwei Piloten. */
@@ -269,6 +368,6 @@ export function spieleEchtzeit(a: Echtzeitaufgabe, eigen: Echtzeitpilot, gegner:
 
 /** Spielt die Kommandos des Spielers nach; danach steht sein Drache nur noch da. */
 export function spieleNach(a: Echtzeitaufgabe, zuege: readonly Echtzeitzug[]): Echtzeitzustand {
-  const jeSchritt = new Map(zuege.map((x) => [x.schritt, x.kommando]));
+  const jeSchritt = new Map(zuege.map((x) => [x.schritt, x.eingabe]));
   return spieleEchtzeit(a, (z) => jeSchritt.get(z.schritt) ?? null, gegnerPilot(a));
 }

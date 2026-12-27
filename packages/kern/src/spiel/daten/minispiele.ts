@@ -692,6 +692,18 @@ export const KAMPF_ECHTZEIT = {
   kosten: { vorstoss: 3, odem: 3, ausweichen: 1.5, abwehr: 1 } as const satisfies Readonly<Record<Kommando, number>>,
   /** Kraft je Sekunde als Anteil von `Kampfwerte.erholung`. */
   nachfuellen: 0.7,
+  /**
+   * Umschwenken (Auftraggeber 2026-12-27): Nach dem Anteil `ab` des Anlaufs wird aus dem gezeigten Angriff der andere;
+   * der hat dann noch `rest` seines eigenen Anlaufs vor sich, nie unter `mindestens` Sekunden. Kostet zusätzlich Kraft.
+   */
+  finte: { ab: 0.55, rest: 0.75, mindestens: 0.65, kosten: 1 },
+  /** Ruhiges Auge: So lange (s) dauern Anläufe des Gegners `faktor` mal so lang, und seine Finten sind zu erkennen. */
+  auge: { dauer: 5, faktor: 1.5 },
+  /**
+   * Mut: Unter diesem Anteil der Lebenspunkte füllt sich die Kraft schneller oder langsamer, je Punkt über oder unter
+   * `mitte` gleichmäßig bis `hoechstens` beim Abstand `spanne`.
+   */
+  aufbaeumen: { unter: 0.3, mitte: 50, spanne: 25, hoechstens: 0.25 },
   pilot: {
     auftakt: 0.6,
     reaktion: { mittel: [0.75, -0.35] as const, streuung: 0.08, min: 0.25 },
@@ -702,6 +714,10 @@ export const KAMPF_ECHTZEIT = {
     pause: { min: 0.2, spanne: [2.2, -1] as const },
     /** Je höher, desto lieber greift er mit dem an, was er besser kann. */
     vorliebe: 3,
+    /** Anteil der Fintenneigung nach Führungsgüte (schwache Gegner finten nicht), mehr, je öfter er gekontert wird. */
+    finte: { fuehrung: [-0.4, 2] as const, jeKonter: 1, hoechstens: 0.6 },
+    /** Ruhiges Auge, sobald er unter diesen Anteil der Lebenspunkte fällt. */
+    augeUnter: 0.6,
   },
 } as const;
 

@@ -53,10 +53,11 @@ export const WANDPLATZ = { breite: 150, hoehe: 140 } as const;
  * Rahmen der Erinnerungswand (gemalter Bilderrahmen `requisiten/bilderrahmen`, eine eigene Ebene): Größe, lichte Weite
  * (`innen`, Anteile des Rahmenbilds u0, v0, u1, v1: die Leinwand, wie sie `schaustuecke.py` beim Liefern misst
  * (`lieferung.innen` in der Herkunft), je Seite etwa 1 % nach innen), Abstand der Rahmen und der Reihen. Das Bild im
- * Rahmen bleibt in der lichten Weite (Tests).
+ * Rahmen bleibt in der lichten Weite (Tests). `holzkante`: wo die Leisten wirklich beginnen; bis dorthin reicht ein
+ * Drachenporträt, dessen Hals am Bildrand abgeschnitten ist, sonst stünde der Schnitt frei auf der Leinwand.
  */
 export const RAHMEN = {
-  b: 120, h: 148, innen: [0.165, 0.123, 0.86, 0.883], abstandX: 140, reiheH: 175,
+  b: 120, h: 148, innen: [0.165, 0.123, 0.86, 0.883], holzkante: [0.137, 0.105, 0.866, 0.9], abstandX: 140, reiheH: 175,
 } as const;
 
 /**

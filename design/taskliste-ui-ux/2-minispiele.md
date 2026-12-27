@@ -10,12 +10,12 @@ Pfade ab `packages/app/src/minispiele/`. Angesehen wird mit den Vorführständen
   - Aufteilung: [ADR 0058](../entscheidungen/0058-spielbuehne-fuellt-den-bildschirm.md). Alle Spiele folgen, ohne Rahmen um die ganze Bühne und mit flacherem unteren Band (Auftraggeber 2026-12-27).
   - [x] Ringvorführung gebaut
   - [x] Ringvorführung: Rahmen weg, unteres Band flacher (dabei M4 „Takt“)
-  - [ ] Rennen samt Schlucht-Proben (dabei M3, Zustände nur, wenn sie gelten)
+  - [x] Rennen samt Schlucht-Proben (dabei M3, Zustände nur, wenn sie gelten)
   - [ ] Zielschießen samt Proben
   - [ ] Kampf
   - [ ] Übrige Proben, falls sie die Bühne nicht schon erben
   - Den Punkt in den [Beobachtungen](../beobachtungen/wettbewerbe.md) schließen.
-- [ ] **M3 · Rennen besser lesbar** (nach M2). Der eigene Drache bekommt keinen Umriss (Auftraggeber 2026-12-26: gut genug zu erkennen). Thermik, Sonnenstein, Schrittmacher und Tore tragen kein Schild mehr, an durchflogenen Toren steht nur ✓ oder ✗ (Auftraggeber 2026-12-26, erledigt). Zustände wie „Spur“ oder „Erschöpft“ erscheinen erst, wenn sie gelten.
+- [x] **M3 · Rennen besser lesbar**. Der eigene Drache bekommt keinen Umriss (Auftraggeber 2026-12-26: gut genug zu erkennen). Thermik, Sonnenstein, Schrittmacher und Tore tragen kein Schild mehr, an durchflogenen Toren steht nur ✓ oder ✗ (Auftraggeber 2026-12-26, erledigt). Zustände wie „Spur“ oder „Erschöpft“ erscheinen erst, wenn sie gelten.
 - [ ] **M4 · Kleinigkeiten** (nach M2)
   - [ ] Kampf: Rahmen um das gewählte Kommando nicht mehr abgeschnitten.
   - [ ] Proben: Statuszeile kürzen, „Erst den Ausflug beenden“.

@@ -185,13 +185,15 @@ class Spiel {
     const mitgebracht = nimmHinweis();
     if (mitgebracht) this.melde(mitgebracht, 'fehler');
     const { neuLaden, hinweis } = await sucheVermisstes(this.umgebung(), platzStart(), standFehler);
-    if (!neuLaden) {
+    if (neuLaden === null) {
       if (hinweis) this.melde(hinweis, 'fehler');
       return;
     }
     if (hinweis) merkeHinweis(hinweis);
     this.wechselt = true;
-    neuLadenImHof();
+    // Ein neues Spiel beginnt nach dem Laden genau so, wie die Adresse es verlangt (`?seed=`, `?gruenden=`)
+    if (neuLaden === 'gestuet') neuLadenImHof();
+    else location.reload();
     // Die Seite lädt neu; bis dahin nichts mehr aufbauen und nichts speichern
     await new Promise(() => undefined);
   }

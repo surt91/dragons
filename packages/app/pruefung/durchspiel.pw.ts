@@ -694,6 +694,25 @@ test('Neues Spiel, kurz', { tag: '@rauch' }, async ({ page }) => {
 });
 
 /**
+ * Antwortet IndexedDB beim ersten Start nicht rechtzeitig (langsamer Rechner), weicht das neue Spiel auf einen anderen
+ * Platz aus und lädt dafür neu (`lib/offener-platz.ts`). Die Angaben der Adresse gelten danach weiter: Mit `?seed=` kommt
+ * der Einstieg, nicht „Gestüt gründen“.
+ */
+test('Neues Spiel, wenn die Ablage der Gestüte nicht antwortet', async ({ page }) => {
+  await page.addInitScript(() => {
+    const oeffne = indexedDB.open.bind(indexedDB);
+    // eine Anfrage, die nie antwortet
+    indexedDB.open = (name, version) => (name === 'drachen-gestuete-v1' ? (new EventTarget() as IDBOpenDBRequest) : oeffne(name, version));
+  });
+  let geladen = 0;
+  page.on('domcontentloaded', () => geladen++);
+  const s = await neuerSpieler(page);
+  await new Jahr(s).neuesSpiel();
+  pruefe(geladen === 2, `einmal neu geladen (Seite ${geladen}-mal geladen)`);
+  pruefe(new URL(page.url()).searchParams.get('seed') === String(SEED), `der Seed bleibt in der Adresse: ${page.url()}`);
+});
+
+/**
  * Gestüt gründen (ADR 0031) über die Werkstatt, nur mit der Tastatur: Urkunde (Name, Kürzel, Wappen aus den Rastern
  * für Feld, Figur und Symbol, Voreinstellung), Startweg, Werkstatt (ein Gen ändern, „Überrasch mich“), siegeln → Einstieg
  * → Plan → erste Woche.

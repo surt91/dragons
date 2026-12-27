@@ -30,7 +30,7 @@ Pfade ab `packages/app/src/`.
 - [x] **U10 · Entscheidung über das Ei nach oben.** „Selbst ausbrüten“ und „An einen Halter“ stehen je Ei unter dem Bild im Kopf der Spalte, der beim Scrollen stehen bleibt (`EiFenster`) **(abzunehmen)**.
 - [x] **U5 · Ausflugsziele auf der Wandkarte.** Was `AusflugFenster` anbietet, steht auch auf der Karte: blass, mit „noch nicht besucht“. Das leere Abenteuerbuch bekommt „Ausflug planen“ **(abzunehmen)**. Katalogtext `wandkarte` anpassen; er sagt heute, die Karte zeige nur besuchte Ziele.
 - [x] **A8 · Eine Regel für Knopffarben.** Rot nur für die Haupthandlung, höchstens einmal je Fenster. Grün (`knopf moos`) nur zum Bestätigen in Rückfragen. Alles andere samt „Schließen“ schlicht. Regel in `packages/app/AGENTS.md` ergänzen.
-- [ ] **A6 · Weniger Leere unten in Fenstern.** `lib/komponenten/schnittkante.ts`: höchstens eine Zeilenhöhe Leere, sonst den Inhalt anschneiden und weich ausblenden **(abzunehmen)**. Auch mit großer Schrift prüfen.
+- [x] **A6 · Weniger Leere unten in Fenstern.** Solange Inhalt folgt, blendet jedes Fenster unten weich ins Papier aus (`lib/komponenten/Schnittrand.svelte`) **(abzunehmen)**.
 - [ ] **U13 · Kleinigkeiten** **(abzunehmen)**
   - [ ] „Weiter?“ (`WeiterFragenFenster`): Knopf „Noch nicht“.
   - [ ] „Technik üben“: Übbare Kampftechniken stehen vor den Meistertechniken (`TechnikFenster`).

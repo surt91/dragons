@@ -1131,6 +1131,13 @@ test('Von einem Drachen zum nächsten: Pfeile in Steckbrief und Box, Browser-Zur
   await expect.poll(() => s.zustand()).toMatchObject({ raum: 'stall' });
   await expect(tuer).toBeInViewport({ ratio: 1 });
 
+  // Die Pfeilschilder am Rand schieben auch auf Klick (Finger: ohne Zeigerbewegung davor)
+  const pfeil = page.locator('[data-buehne-pfeil="rechts"]');
+  const vorKlick = await blick();
+  await expect(pfeil).not.toHaveAttribute('data-ende');
+  await pfeil.dispatchEvent('click');
+  await expect.poll(blick).toBeLessThan(vorKlick);
+
   // Über einem anderen Raum bleibt der Raum stehen
   await s.gehe(`/?demo=ausgebaut&fenster=steckbrief:${erster.id}#/kontor`);
   await vor.click();

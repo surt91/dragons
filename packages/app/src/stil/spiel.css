@@ -415,50 +415,6 @@ body.spiel-aktiv {
   box-shadow: 0 1px 3px rgb(40 25 10 / 0.4);
 }
 
-/* Pfeile am Rand von Panoramen: Federpfeil auf hellem Papiersaum */
-.raumbuehne > .buehne-pfeil {
-  position: absolute;
-  top: var(--sicht-oben, 0px);
-  bottom: var(--sicht-unten, 0px);
-  width: 70px;
-  z-index: 5;
-  pointer-events: none;
-  opacity: 0.6;
-  transition: opacity 0.2s;
-}
-.raumbuehne > .buehne-pfeil::after {
-  content: '';
-  position: absolute;
-  top: 50%;
-  width: 40px;
-  height: 52px;
-  margin-top: -26px;
-  background: var(--tinte);
-  filter: drop-shadow(0 0 1.5px #fff6dc) drop-shadow(0 0 3px #fff6dc);
-}
-.raumbuehne > .buehne-pfeil.links {
-  left: var(--sicht-seite, 0px);
-  background: linear-gradient(to right, rgb(30 20 10 / 0.28), transparent);
-}
-.raumbuehne > .buehne-pfeil.links::after {
-  left: 8px;
-  clip-path: polygon(100% 0, 0 50%, 100% 100%, 72% 50%);
-}
-.raumbuehne > .buehne-pfeil.rechts {
-  right: var(--sicht-seite, 0px);
-  background: linear-gradient(to left, rgb(30 20 10 / 0.28), transparent);
-}
-.raumbuehne > .buehne-pfeil.rechts::after {
-  right: 8px;
-  clip-path: polygon(0 0, 100% 50%, 0 100%, 28% 50%);
-}
-.raumbuehne > .buehne-pfeil.aktiv {
-  opacity: 1;
-}
-.raumbuehne > .buehne-pfeil.ende {
-  opacity: 0;
-}
-
 .raumbuehne > .blende {
   position: absolute;
   inset: 0;
@@ -536,7 +492,8 @@ body.spiel-aktiv {
 
 /* ------------------------------------------------------------------ Namensschilder (Etiketten auf der Bühne) */
 
-.raumbuehne .ebene.schilder > .schild {
+.raumbuehne .ebene.schilder > .schild,
+.raumbuehne > .buehne-pfeil {
   position: absolute;
   transform: translate(-50%, -50%);
   min-width: 150px;
@@ -611,11 +568,37 @@ body.spiel-aktiv {
   border: solid var(--tinte-leise);
   border-width: 0 2px;
 }
-/* Pfeil zum vorigen bzw. nächsten Drachen neben dem Namensschild der Box */
-.raumbuehne .ebene.schilder > .schild.pfeil {
+/* Pfeile: zum vorigen bzw. nächsten Drachen neben dem Namensschild der Box und am Rand von Panoramen */
+.raumbuehne .ebene.schilder > .schild.pfeil,
+.raumbuehne > .buehne-pfeil {
   min-width: 0;
   padding: 2px 8px;
   font-size: max(26px, var(--schrift-mindestens, 0px));
+}
+/* Rand von Panoramen: leise, bis der Zeiger den Rand erreicht; am Ende des Raums weg. Ganz unten am Boden, unterhalb
+   aller Drachenköpfe und Schilder (am tiefsten hängen die der Anlagen auf dem Trainingsplatz), und unter der Einlage
+   (ihre Leiste deckt sie zu) */
+.raumbuehne > .buehne-pfeil {
+  bottom: calc(10px + var(--sicht-unten, 0px));
+  z-index: 4;
+  transform: none;
+  pointer-events: auto;
+  opacity: 0.75;
+  transition: opacity 0.2s;
+}
+.raumbuehne > .buehne-pfeil.links {
+  left: calc(4px + var(--sicht-seite, 0px));
+}
+.raumbuehne > .buehne-pfeil.rechts {
+  right: calc(4px + var(--sicht-seite, 0px));
+}
+.raumbuehne > .buehne-pfeil.aktiv {
+  opacity: 1;
+  filter: var(--schatten-etikett-hoch) brightness(1.05);
+}
+.raumbuehne > .buehne-pfeil.ende {
+  pointer-events: none;
+  opacity: 0;
 }
 .raumbuehne .ebene.schilder > .schild.aktiv,
 .raumbuehne .ebene.schilder > .schild:focus-visible {

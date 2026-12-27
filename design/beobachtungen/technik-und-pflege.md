@@ -44,4 +44,4 @@ Messung und Verfahren: [`werkzeuge/leistung/`](../../werkzeuge/leistung/README.m
 
 ## Test unter Volllast (2026-12-27)
 
-- `stellwerte.test.ts` („gegnerNiveau“) braucht allein gut 8 s, reißt aber das Zeitlimit von 30 s, wenn alle Testteile und die Typprüfung gleichzeitig laufen. Beobachten; bei Wiederholung den Test verkleinern statt das Limit zu erhöhen.
+- `stellwerte.test.ts` („gegnerNiveau“) braucht allein gut 8 s, reißt aber das Zeitlimit von 30 s, wenn alle Testteile und die Typprüfung gleichzeitig laufen. Bei fremder oder paralleler Last traf es auch `zeit.test.ts` („Post läuft nicht über“) und `vorladen.test.ts`; einzeln sind alle grün. Beobachten; bei Wiederholung den Test verkleinern statt das Limit zu erhöhen.

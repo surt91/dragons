@@ -90,7 +90,8 @@ Reflexe erscheinen vor dem Kampf in der Lage („deine Reflexe: besser“).
 
 - **Finte = Abbruch:** Mitten im Anlauf bricht der Gegner ab, der Ring zerspringt; er ist kurz offen, dann folgt sofort der echte Angriff mit vollem Anlauf. Wer schon abgewehrt hat, hat Kraft verschenkt. Schwache Gegner finten nicht, starke öfter, vor allem wenn sie oft gekontert werden. Das zuerst gebaute Umschwenken (Vorstoß wird Odem oder umgekehrt) war beim zweiten Probespiel zu schwer.
 - **Ruhiges Auge:** einmal je Kampf auf Knopfdruck (Leertaste). Einige Sekunden lang dauern die Anläufe des Gegners länger, auch der laufende, und seine Finten haben einen gestrichelten Ring. Die eigenen Angriffe bleiben schnell.
-- **Feine Zeichen entfallen**, sie gehen in Echtzeit unter. Finten des Spielers gibt es zunächst nicht.
+- **Feine Zeichen entfallen**, sie gehen in Echtzeit unter.
+- **Eigene Finte** (Auftraggeber 2026-12-27): Eine Abwehrtaste in der ersten Hälfte des eigenen Anlaufs bricht ihn ab, ein Teil der Kraft kommt zurück. Der Gegner wehrt manchmal voreilig ab und fällt dann herein; je öfter der Spieler täuscht, desto seltener. Wer hereinfällt, kann länger nicht abwehren. Diese längere Sperre gilt vorerst nur für den Gegner; für beide Seiten wäre sie ein Mittel gegen reines Kontern.
 
 ### Mut und Ende
 
@@ -152,6 +153,7 @@ Der Auftraggeber gewann gegen „mittel“, nicht gegen „stark“, und fand da
 
 - Der Abbruch bestraft reines Kontern nicht: Die verschenkte Abwehr kostet nur etwas Kraft, und bis zum echten Angriff ist die nächste wieder möglich. Gegen reines Kontern braucht es also ein anderes Mittel (offen).
 - Die Messungen zu Mut und Ruhigem Auge stammen aus der Fassung mit Umschwenken.
+- **Eigene Finten** (simulierter Spieler, der auch angreift; täuscht bei 70 % seiner freien Angriffe an, sofern die Kraft für Finte und Angriff reicht): Siege gegen „leicht“ 84 % ohne und mit Finten, gegen „mittel“ 55 % → 66 %, gegen „stark“ 20 % → 31 %. Gut 40 % der Finten gelingen gegen „mittel“ und „stark“, knapp 20 % gegen „leicht“, weil schwache Gegner langsamer und seltener reagieren.
 - Mut verschiebt die Rangfolge der Arten kaum (höchstens 3 Prozentpunkte). Der Lindwurm bleibt mit rund 90 % zu stark, der Wyvern mit unter 30 % zu schwach.
 - Das Ruhige Auge bringt zwischen gleichen simulierten Kämpfern etwa 7 Prozentpunkte.
 

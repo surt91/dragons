@@ -13,7 +13,7 @@ Bänder- und K.-o.-Kampf spielen sich gleich. Der Auftraggeber möchte den Kampf
 1. Echtzeit **ersetzt** den rundenweisen K.-o.-Kampf in Turnier, Kampfproben und Übungskampf. Gegen Zeitdruck helfen Kampftempo und Assistenzmodus.
 2. **Reflexe** sind aus Wendigkeit und Gelassenheit abgeleitet, kein neues Attribut mit Genen.
 3. Ohne genug Kraft ist ein **Angriff gesperrt**; Abwehr geht immer, dann schwächer.
-4. **Finten** sind ein Abbruch des Anlaufs, dem der echte Angriff folgt (das Umschwenken auf den anderen Angriff war im Probespiel zu schwer), das **Ruhige Auge** eine Zeitlupe auf Knopfdruck, **Mut** bestimmt bei wenig Lebenspunkten, wie schnell sich die Kraft füllt. Der Ring über dem Angreifer gehört fest zum Spiel.
+4. **Finten** sind ein Abbruch des Anlaufs, dem der echte Angriff folgt (das Umschwenken auf den anderen Angriff war im Probespiel zu schwer); der Spieler täuscht, indem er im eigenen Anlauf eine Abwehrtaste drückt. Das **Ruhige Auge** ist eine Zeitlupe auf Knopfdruck, **Mut** bestimmt bei wenig Lebenspunkten, wie schnell sich die Kraft füllt. Der Ring über dem Angreifer gehört fest zum Spiel.
 5. Es kommt **nach 1.0**, auf dem Zweig `post-1.0/echtzeit-kampf`.
 
 ## Stand des Prototyps

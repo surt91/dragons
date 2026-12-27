@@ -20,7 +20,7 @@ Erledigt: siehe [Roadmap-Archiv, Phase 6](roadmap-archiv.md#phase-6--feinschliff
 - **Zuchtschau im Herbst** mit eigenem Ideal je anerkanntem Farbschlag, dazu Kundenbriefe, die nach den eigenen Farbschlägen fragen (Auftraggeber 2026-12-26; G1 und G2 im [Game-Design-Review](reviews/2026-12-26-game-design-review.md)); ein jährliches Motto später
 - **Ausflüge im Spätspiel** (Auftraggeber 2026-12-26; G6): zuerst bei der Ortswahl andeuten, wo noch etwas zu entdecken ist, danach Rückblicke in bekannten Szenen
 - Gestütschronik: auch vermittelte und pensionierte Drachen würdigen (Auftraggeber 2026-12-26; [ADR 0052](entscheidungen/0052-gestuetschronik.md))
-- Fotomodus, zuerst als kleiner Spike zum Posieren ([Ideen-Pool](ideen-pool.md#vom-auftraggeber-2026-11-11)); liegt auf `post-1.0/fotomodus` mit offenen Fragen an den Auftraggeber
+- Fotomodus, zuerst als kleiner Spike zum Posieren ([Ideen-Pool](ideen-pool.md#vom-auftraggeber-2026-11-11)); der Spike liegt auf `post-1.0/fotomodus`, Pose, Album und Orte sind entschieden ([Fotomodus](vorschlaege/fotomodus.md#entschieden-auftraggeber-2026-12-27))
 - Telefon und Tablet: „cool, aber keine Priorität“ (Auftraggeber 2026-12-23). Heute passt das Spiel ab etwa 1280 × 720; darunter erscheint beim Start ein Hinweis
 - Königliche Aufträge, mit ihnen das Wandstück „Dankschreiben des Königs“ (Auftraggeber 2026-12-10)
 - weitere Arten (Frost-, Gezeitendrache), Rituale für Fernhybride; der Himmelsdrache ist vorgezogen und spielbar ([ADR 0029](entscheidungen/0029-himmelsdrache-als-fuenfte-art.md))

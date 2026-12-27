@@ -2,12 +2,12 @@
 
 Pfade ab `packages/app/src/minispiele/`. Angesehen wird mit den Vorführständen (`?fenster=minispiel:…&test=gut&halt=<s>`).
 
-- [ ] **M1 · Startknopf des Kampfes sofort sichtbar.** „Kampf beginnen“ in die feste Fußzeile neben „Später antreten“. Der Spickzettel ist eingeklappt (im Kampf auf Taste H), die beiden Drachen stehen oben neben den Regeln.
+- [x] **M1 · Startknopf des Kampfes sofort sichtbar.** „Kampf beginnen“ in die feste Fußzeile neben „Später antreten“. Der Spickzettel ist eingeklappt (im Kampf auf Taste H), die beiden Drachen stehen oben neben den Regeln.
   - *Fertig, wenn* der Knopf in allen drei Größen und mit großer Schrift ohne Scrollen zu sehen ist.
 - [ ] **M2 · Die Bühne füllt das Fenster.** Im Lauf verschwinden Fenstertitel und Spielleiste. Anzeigen und Steuerung liegen als schmale Bänder auf der Bühne. Gilt für alle Minispiele und Proben (`Minispielrahmen.svelte`, `Spielbuehne.svelte`).
   - ×, „Aufgeben“ und Esc bleiben so sicher wie heute (Rückfrage mit Folge, Esc pausiert). Alle Tastenhinweise bleiben sichtbar.
   - Die Einführung vor dem Lauf und das Ergebnis danach behalten den gewohnten Rahmen.
-  - Zuerst an der Ringvorführung bauen und dem Auftraggeber zeigen, dann die übrigen Spiele.
+  - Ringvorführung gebaut ([ADR 0058](../entscheidungen/0058-spielbuehne-fuellt-den-bildschirm.md)), Zustimmung des Auftraggebers offen; dann die übrigen Spiele. Vorschlag dabei: kein Fokusrahmen um die ganze Bühne, unteres Band flacher.
   - Die Aufteilung kommt in ein ADR. Den Punkt in den [Beobachtungen](../beobachtungen/wettbewerbe.md) schließen.
 - [ ] **M3 · Rennen besser lesbar** (nach M2). Der eigene Drache bekommt keinen Umriss (Auftraggeber 2026-12-26: gut genug zu erkennen). Thermik, Sonnenstein, Schrittmacher und Tore tragen kein Schild mehr, an durchflogenen Toren steht nur ✓ oder ✗ (Auftraggeber 2026-12-26, erledigt). Zustände wie „Spur“ oder „Erschöpft“ erscheinen erst, wenn sie gelten.
 - [ ] **M4 · Kleinigkeiten** (nach M2)

@@ -1,0 +1,36 @@
+# 0058 – Die Spielbühne füllt im Lauf den Bildschirm
+
+- Status: angenommen (Auftraggeber am 2026-12-26); Ringvorführung gebaut, Abnahme durch den Auftraggeber offen, die übrigen Spiele folgen danach
+- Datum: 2026-12-27
+- Betrifft: [Wettbewerbe](../systeme/wettbewerbe.md), [ADR 0046](0046-kein-zweiter-versuch.md) (Aufgeben mit Rückfrage bleibt)
+
+## Kontext
+
+In der Ringvorführung nahm das Bild 16 % des Bildschirms ein (1280 × 720), bei 1920 × 1080 35 %. Den Rest belegten Fensterrand, Titel, leeres Papier und die Leiste, die im Lauf nichts nützt.
+
+## Entscheidung
+
+1. **Im Lauf füllt die Bühne den ganzen Bildschirm.** Einführung und Ergebnis behalten das gewohnte Fenster. Ein Vollbildmodus des Browsers kommt nicht.
+2. **Aufteilung:** oben ein Band mit den Anzeigen, Pause, „Aufgeben“ und ×, unten ein Band mit der Steuerung, dazwischen das Bild in seinem Seitenverhältnis, so groß es geht. Das untere Band ist immer so hoch wie sein höchster Inhalt, damit das Bild nicht springt.
+3. **Die Bänder dürfen einen Streifen des Bildes bedecken**, in dem nichts zu sehen ist, was man zum Spielen braucht. Wie viel, sagt das Spiel in Einheiten seiner Leinwand.
+4. **Neben dem Bild liegt das Rankenornament**, das auch neben den Räumen liegt (`--buehnenfuellung`).
+5. **Wer was ausblendet:**
+   - Das Spiel verlangt es mit `fuellend` an der `Spielbuehne`; der `Ausstieg` reicht es an das Fenster weiter.
+   - `Fenster.svelte` zeigt den Titel nur noch Bildschirmlesern, das × bleibt. Es meldet sich bei der Oberfläche an (`meldeFuellend`).
+   - Solange `oberflaeche.buehneFuellt` gilt, ruhen Leiste (mit Statuszeile) und Tutorial-Karte. Die Leiste behält ihren Platz, damit der Raum dahinter nicht springt.
+   - Meldungen und der Grafikhinweis warten bis nach dem Lauf und stehen dann ihre volle Zeit. Auf der Bühne gäbe es keine Ecke, in der sie nichts verdecken.
+
+## Weitere Spiele
+
+Ein Spiel folgt, indem es `fuellend` angibt und seine Anzeigen und Steuerung in schmale Bänder bringt. Proben und Übungsläufe folgen damit von selbst, denn ihre Fenster reichen die Angabe schon weiter. Im Kampf steht die Spalte `neben` rechts vom Bild; sie braucht dann einen eigenen Papiergrund. Ohne Fenster (Entwicklerseite) bleibt die Bühne, wie sie ist.
+
+## Verworfen
+
+- *Steuerung frei über dem Bild:* In der Ringvorführung läge sie auf Taktleiste oder Drache.
+- *Leiste im Lauf abbauen:* Der Raum dahinter würde zweimal neu eingepasst.
+
+## Folgen
+
+- Im Lauf ist nichts aus der Leiste zu sehen, auch Gold und Datum nicht. Räume, Post und Menü waren dort schon vorher gesperrt („Minispiel läuft noch“).
+- Eine Fehlermeldung aus dem Lauf erscheint erst danach.
+- `pruefung/oberflaeche-fuellend.pw.ts` hält Mindestanteil, Bänder, Fokus und die Rückkehr des Rahmens fest.

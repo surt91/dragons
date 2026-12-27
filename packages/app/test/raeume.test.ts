@@ -418,7 +418,8 @@ describe('Szenen aus dem Spielstand', () => {
     const sz = szeneFuer('stall', s);
     expect(objekteArt(sz, 'drache')).toHaveLength(4);
     const warnschild = objekteArt(sz, 'bild').find((o) => o.id === 'warnschild');
-    expect(warnschild?.beschriftung?.zeilen.map((z) => z.text)).toEqual(['Notunterbringung', '1 Tier ohne Box']);
+    expect(warnschild?.beschriftung?.zeilen.map((z) => z.text)).toEqual(['1 Tier', 'ohne Box']);
+    expect(warnschild?.hotspot?.text).toBe('Notunterbringung: 1 Tier ohne Box – Stall ausbauen');
     expect(warnschild?.hotspot?.aktion).toEqual({ art: 'fenster', fenster: { art: 'ausbau', gebaeude: 'stall' } });
     expect(ids(sz).filter((i) => i.startsWith('stroh-'))).toHaveLength(1);
     expect(sz.titel).toContain('1 in Notunterbringung');

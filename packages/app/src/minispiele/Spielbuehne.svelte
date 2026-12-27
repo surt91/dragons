@@ -5,6 +5,9 @@
   `data-minispiel` und `data-angehalten`), die Spielschleife (starten, abbauen, Pause mit Knopf, Escape oder P und beim
   Verbergen des Fensters), die Leinwand mit dem Schleier der Pause und die Ansage für Bildschirmleser.
 
+  Mit `fuellend` füllt die Bühne in einem Fenster den ganzen Bildschirm (ADR 0058): `oben` und `unten` liegen als Bänder am
+  Rand, das Bild dazwischen, so groß es geht; Fenstertitel, Leiste und Zettel ruhen so lange (`Ausstieg.fuellt`).
+
   Beim Spiel bleibt, was es selbst hat: Anzeigen über der Bühne (`oben`, mit dem Pause-Knopf an der Stelle, die das
   Spiel wählt), Überlagerungen auf der Bühne, Steuerung darunter (`unten`), Tasten (`ontaste`) und Zeiger (`zeiger`).
 -->
@@ -15,6 +18,12 @@
   import Piktogramm from '../lib/komponenten/Piktogramm.svelte';
   import type { Spielschleife } from './spielschleife.svelte.ts';
   import { ausstieg } from './ausstieg.svelte.ts';
+
+  /** Was die Bänder einer füllenden Bühne vom Bild bedecken dürfen, in Einheiten der Spielwelt: Dort ist nichts zu sehen, was man zum Spielen braucht. */
+  interface Ueberlappung {
+    readonly oben: number;
+    readonly unten: number;
+  }
 
   interface Props {
     /** Weitere Haken des Spiels (z. B. `data-phase`). */
@@ -39,6 +48,8 @@
     abstand?: string;
     /** Logische Größe der Leinwand (Einheiten der Spielwelt); die Bühne zeigt sie in diesem Format, so groß es geht. */
     format: { readonly breite: number; readonly hoehe: number };
+    /** Die Bühne füllt im Lauf den ganzen Bildschirm. Ohne Fenster (Entwicklerseite) bleibt sie, wie sie ist. */
+    fuellend?: Ueberlappung;
     /** Tasten außer der Pause; `gedrueckt` ist bei keyup falsch. */
     ontaste?: (e: KeyboardEvent, gedrueckt: boolean) => void;
     /** Gehaltene Tasten und Knöpfe lösen, wenn der Fokus das Spiel oder das Fenster verlässt. */
@@ -55,12 +66,13 @@
 
   let {
     schleife, minispiel, beschreibung, bild, ansage, leinwand = $bindable(null), zeiger = {}, mauszeiger, grund = 'var(--leinwand-grund)',
-    abstand = 'var(--a2)', format, ontaste, onloesen, oben, ueberlagerung, unten, neben, ...rest
+    abstand = 'var(--a2)', format, fuellend, ontaste, onloesen, oben, ueberlagerung, unten, neben, ...rest
   }: Props = $props();
 
   let wurzel = $state<HTMLDivElement | null>(null);
   /** Ausstieg des umgebenden Fensters („Aufgeben“, „Aufhören“); steht neben der Pause, solange das Spiel läuft. */
   const aus = ausstieg();
+  const voll = $derived(aus !== null && fuellend !== undefined);
 
   /** Pause an oder aus; eine offene Nachfrage zum Aufgeben ist damit verneint. */
   function umschalten(): void {
@@ -110,7 +122,7 @@
 
   onMount(() => {
     schleife.starten();
-    aus?.beginnt();
+    aus?.beginnt(voll);
     const sichtbarkeit = (): void => {
       if (document.hidden) schleife.pausieren();
     };
@@ -148,9 +160,12 @@
 <div
   {...rest}
   class="spielbuehne"
+  class:fuellend={voll}
   style:--spiel-abstand={abstand}
   style:--leinwand-breite={format.breite}
   style:--leinwand-hoehe={format.hoehe}
+  style:--bedeckt-oben={voll ? fuellend?.oben : undefined}
+  style:--bedeckt-unten={voll ? fuellend?.unten : undefined}
   style:--leinwand-farbe={grund}
   style:--zeiger-leinwand={mauszeiger}
   bind:this={wurzel}
@@ -164,7 +179,7 @@
     if (!wurzel?.contains(e.relatedTarget as Node | null)) onloesen?.();
   }}
 >
-  {@render oben(pause)}
+  {#if voll}<div class="spielbuehne-band band-oben" data-band="oben">{@render oben(pause)}</div>{:else}{@render oben(pause)}{/if}
 
   <div class="spielbuehne-mitte" class:mit-neben={!!neben}>
   <div class="spielbuehne-flaeche">
@@ -192,7 +207,7 @@
   {#if neben}<div class="spielbuehne-neben">{@render neben()}</div>{/if}
   </div>
 
-  {@render unten()}
+  {#if voll}<div class="spielbuehne-band band-unten" data-band="unten">{@render unten()}</div>{:else}{@render unten()}{/if}
 
   <div class="unsichtbar" aria-live="polite">{ansage}</div>
 </div>
@@ -302,5 +317,79 @@
     background: var(--pause-schleier);
     border-radius: var(--rund);
     font-size: var(--groesse-gross);
+  }
+
+  /* Füllende Bühne: Bänder am oberen und unteren Rand, dazwischen das Bild; daneben scheint die gezeichnete Füllung
+     durch, die auch neben den Räumen liegt (spiel.css) */
+  .spielbuehne.fuellend {
+    position: relative;
+    gap: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+    animation: buehne-auf 0.2s ease-out both;
+  }
+  @keyframes buehne-auf {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  :global([data-bewegung='wenig']) .spielbuehne.fuellend {
+    animation: none;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .spielbuehne.fuellend { animation: none; }
+  }
+  /* Außen läge der Ring neben dem Bildschirm, innen unter den Bändern */
+  .spielbuehne.fuellend:focus-visible {
+    outline: none;
+  }
+  .spielbuehne.fuellend:focus-visible::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    border: 3px solid var(--fokus);
+    pointer-events: none;
+  }
+  .spielbuehne-band {
+    flex: none;
+    position: relative;
+    z-index: 1;
+    padding: 0.3rem var(--a3);
+    background: var(--papier-hell);
+    box-shadow: var(--schatten-hoch);
+  }
+  /* Rechts oben bleibt Platz für das Schließkreuz des Fensters (spiel.css) */
+  .band-oben {
+    padding-right: calc(var(--kreuz-groesse) + 2 * var(--a3));
+    border-bottom: var(--rand);
+  }
+  .band-unten {
+    border-top: var(--rand);
+  }
+  .fuellend .spielbuehne-mitte:not(.mit-neben) {
+    flex: 1 1 0;
+    max-height: none;
+    min-height: min(9rem, calc(100cqw * var(--leinwand-hoehe) / var(--leinwand-breite)));
+  }
+  .fuellend .spielbuehne-flaeche {
+    max-height: none;
+    min-height: min(9rem, var(--volle-breite));
+    grid-template: 100% / 100%;
+  }
+  /* Das Bild ragt um das, was die Bänder bedecken dürfen, unter sie; ungleiche Anteile verschieben es aus der Mitte */
+  .fuellend .spielbuehne-bild {
+    --leinwand-randbreite: 0px;
+    /* für Überlagerungen des Spiels am oberen Bildrand */
+    --spielbuehne-bedeckt-oben: calc(var(--bedeckt-oben) / var(--leinwand-hoehe) * 100%);
+    --bedeckt: calc((var(--bedeckt-oben) + var(--bedeckt-unten)) / var(--leinwand-hoehe));
+    width: min(100cqw, 100cqh / (1 - var(--bedeckt)) * var(--leinwand-breite) / var(--leinwand-hoehe));
+    translate: 0 calc((var(--bedeckt-unten) - var(--bedeckt-oben)) / var(--leinwand-hoehe) * 50%);
+    box-shadow: 0 0 2px rgb(30 18 6 / 0.6), 0 0 16px rgb(30 18 6 / 0.45);
+  }
+  .fuellend :is(canvas, .spielbuehne-pause) {
+    border-radius: 0;
   }
 </style>

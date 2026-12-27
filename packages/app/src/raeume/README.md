@@ -73,14 +73,15 @@ Namensschild. Jeder Drache schaut mit Hals und Kopf über seine Tür (`DrachenOb
   Prioritätsmasken und kein Ausschnitt der Bühne.
 - **Darstellung:** `drachenbilder.ts` holt das Bild aus der Papierfigur (`figurBoxtuerSchritte(figur, { variante,
   massstab, kauStufe, tuerHoehe })` → `BoxtuerBild` mit `tuerkante`, `halsBreite` und beim Fressen `schnauze`).
-- **An der Tür** (alles gemalt): Namensschild `stall/namensschild` mit Gravur (Name, Art; ohne Namen Kennzeichen und
-  „Namen geben“), bis zu drei Rosetten der Titel (`requisiten/rosette-<gold|silber|bronze>`, ohne Bodenschatten),
+- **An der Tür** (alles gemalt): Namensschild `stall/namensschild` mit Gravur (nur der Name; ohne Namen „Namen
+  geben“), darunter höchstens ein **Fähnchen** (`Schild` mit `art: 'faehnchen'`, Stoff im Stil) mit Piktogramm und Text:
+  unterwegs vor geschont vor Ehrentitel, sonst keines (Auftraggeber 2026-12-26); bis zu drei Rosetten der Titel (`requisiten/rosette-<gold|silber|bronze>`, ohne Bodenschatten),
   Trog außen an der Halbtür mit dem Futter laut Plan (`stall/tuertrog-<futter>`). Eine **freie Box** ist leer –
   kein Schild, kein Trog; die Tür nennt „Freie Box“.
 - **Inneres der Boxen:** dunkle Bretterwand mit Balken und Stroh, je Stallstufe eines für alle Boxen, fest im Raumbild
   (`werkzeuge/raeume/boxinneres.py`); so malt es der Raumumbau der Künstlerin mit.
 - **Notunterbringung:** Strohlager und Drache im Gang, gemaltes Warnschild `stall/warnschild` an der linken Stirnwand
-  (Tinte: „Notunterbringung“, „n Tiere ohne Box“), die Zahl steht auch im Raumtitel.
+  (Tinte: „n Tiere ohne Box“; „Notunterbringung“ nennt der Hinweistext), die Zahl steht auch im Raumtitel.
 - **Klick:** Drache oder Tür → Boxansicht; Schild → Steckbrief bzw. Namen geben; Rosette → Steckbrief; Trog →
   Futterplan; Schiefertafel → Plan der Jahreszeit; Warnschild → Ausbau.
 
@@ -155,7 +156,7 @@ Schlüssel = Pfad ohne Endung relativ zu `bilder/` (z. B. `stall/stall-1`). Feld
 | Requisite | Bilder | Dynamik (Felder von `BildObjekt`) |
 |---|---|---|
 | Schiefertafel im Stall (Plan der Jahreszeit) | `stall/schiefertafel` | `beschriftung` in Kreide (`schrift: 'kreide'`) auf der leeren Tafel |
-| Namensschild an der Box (Stall, Boxansicht) | `stall/namensschild` | `beschriftung` in Gravur (`'gravur'`): Name und Art auf der leeren Messingplatte |
+| Namensschild an der Box (Stall, Boxansicht) | `stall/namensschild` | `beschriftung` in Gravur (`'gravur'`) auf der leeren Messingplatte: im Stall nur der Name, in der Box Name und Bindung |
 | Warnschild der Notunterbringung | `stall/warnschild` | `beschriftung` in Tinte; nur bei Tieren ohne Box |
 | Trog an der Boxtür | `stall/tuertrog-<leer\|hammel\|fisch\|kohle\|erz\|beeren>` | Variante nach dem Futter laut Plan |
 | Aushänge am Anschlagbrett | `stadt/aushang-schau`, `stadt/aushang-rennen` | `beschriftung` im Holzschnitt-Druck (`'druck'`), leicht gedreht; das Brett ist im Hintergrund leer gemalt |
@@ -164,7 +165,7 @@ Schlüssel = Pfad ohne Endung relativ zu `bilder/` (z. B. `stall/stall-1`). Feld
 | Feuer im Bruthaus | `bruthaus/flammen-<schwach\|mittel\|stark>` (+ `-2`, `-3`) | Stärke nach dem Temperaturdrittel; `flackern`: weitere Einzelbilder blenden weich darüber (bei „wenig Bewegung“ ruhig) |
 | Thermometer | `bruthaus/thermometer-leer` + `-voll` (deckungsgleich) | `fuellung`: die gemalte Säule ist bis zur Temperatur sichtbar |
 
-`Beschriftung`: Fläche in Bildanteilen (`flaeche: [u0, v0, u1, v1]`), Zeilen (`gross`, `groesse`), Schrift (`kreide`, `tinte`, `druck`, `gravur` – alle aus Fraunces) und Drehung. Die Schriftgröße folgt der Fläche und der längsten Zeile (`beschriftungGroesse`), lange Namen brechen nicht um. Bild-Objekte mit `schattenEbene: false` zeichnen die Schatten-Ebene ihres Ebenenpaars nicht (Rosetten an der Tür).
+`Beschriftung`: Fläche in Bildanteilen (`flaeche: [u0, v0, u1, v1]`), Zeilen (`gross`, `groesse`), Schrift (`kreide`, `tinte`, `druck`, `gravur` – alle aus Fraunces) und Drehung. Die Schriftgröße folgt der Fläche und der längsten Zeile, unterschreitet aber nie die **Lesegrenze** von 12 CSS-Pixeln (`LESEGRENZE`, `setzeBeschriftung` in `geometrie.ts`): Reicht der Platz nicht, wird umbrochen, gekürzt („…“) oder die letzte Zeile entfällt; der Hinweistext nennt alles. HTML-Schilder halten dieselbe Grenze über `--schrift-mindestens` (`spiel.css`). Ausnahme nur mit `zierschrift: true` (Aushänge der Stadt, zu klein für lesbare Schrift). Bild-Objekte mit `schattenEbene: false` zeichnen die Schatten-Ebene ihres Ebenenpaars nicht (Rosetten an der Tür).
 
 ## Raumbeschreibung: `Variante`
 

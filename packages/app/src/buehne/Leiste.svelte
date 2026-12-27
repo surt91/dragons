@@ -53,7 +53,8 @@
   const oeffne = (name: string, f: FensterAuftrag): void => oberflaeche.vomSpieler(name, () => oberflaeche.oeffne(f));
 </script>
 
-<footer class="spielleiste" aria-label="Leiste" data-leiste>
+<!-- Unter einer Spielbühne, die den Bildschirm füllt, behält die Leiste ihren Platz: So springt der Raum dahinter nicht -->
+<footer class="spielleiste" style:visibility={oberflaeche.buehneFuellt ? 'hidden' : undefined} aria-label="Leiste" data-leiste>
   <div class="leiste-gruppe">
     <button
       type="button"

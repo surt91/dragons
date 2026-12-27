@@ -152,7 +152,10 @@
   }
 </script>
 
-{#snippet fuss()}<button class="knopf leise" type="button" onclick={() => aus.verlassen()}>{aus.text}</button>{/snippet}
+{#snippet fuss()}
+  <button class="knopf leise" type="button" onclick={() => aus.verlassen()}>{aus.text}</button>
+  {@render aus.start?.()}
+{/snippet}
 
 {#if fest?.start.angetreten}
   {@const v = fest}
@@ -180,7 +183,7 @@
       {/snippet}
     </Fenster>
   {:else}
-    <Fenster breite="voll" klasse="mit-minispiel" titel={fest.veranstaltung.name} untertitel="Start von {fest.drache.name}" fuss={aus.laeuft || gewertet ? undefined : fuss} onschliessen={() => aus.verlassen()}>
+    <Fenster breite="voll" klasse="mit-minispiel" fuellend={aus.fuellt} titel={fest.veranstaltung.name} untertitel="Start von {fest.drache.name}" fuss={aus.laeuft || gewertet ? undefined : fuss} onschliessen={() => aus.verlassen()}>
       {#key fest.start.turnier?.runde ?? 'einzel'}
         <Minispiel einsatz={einsatz(fest)} jahreszeit={kalender(fest.veranstaltung.woche).jahreszeit} aussehen={fest.drache.aussehen} werte={werte(fest)} feld={fest.feld} drache={fest.drache.name} gestuet={spiel.stand.gestuet.name} assistenz={fest.assistenzmodus} {testmodus} {haltBei} />
       {/key}

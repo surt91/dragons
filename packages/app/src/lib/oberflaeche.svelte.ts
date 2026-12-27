@@ -43,6 +43,8 @@ class Oberflaeche {
    * wie `HAELT_AUF`, aber nur dieses eine Mal: Ein Ergebnis, das der Spieler später nachschlägt, sperrt nichts.
    */
   private festtagsfenster = $state<readonly string[]>([]);
+  /** Schlüssel des Fensters, dessen Inhalt den ganzen Bildschirm füllt (`meldeFuellend`). */
+  private fuellendes = $state<string | null>(null);
   /** Entwürfe der aufgebauten Fenster (`meldeEntwurf`). */
   private entwuerfe = $state.raw<readonly Entwurf[]>([]);
   /** Das oberste Fenster fragt „Entwurf verwerfen?“. */
@@ -85,6 +87,26 @@ class Oberflaeche {
     return () => {
       this.schliesswege = this.schliesswege.filter((w) => w !== weg);
     };
+  }
+
+  /**
+   * Der Inhalt des gezeigten Fensters füllt ab jetzt den ganzen Bildschirm (laufendes Minispiel, ADR 0058). Zettel warten so
+   * lange. Liefert die Abmeldung.
+   */
+  meldeFuellend(): () => void {
+    if (!this.oben) throw new Error('Ein Fenster will den Bildschirm füllen, aber keines ist offen.');
+    const schluessel = fensterSchluessel(this.oben);
+    this.fuellendes = schluessel;
+    const weiter = spiel.haltMeldungenAn();
+    return () => {
+      if (this.fuellendes === schluessel) this.fuellendes = null;
+      weiter();
+    };
+  }
+
+  /** Eine Spielbühne füllt den ganzen Bildschirm: Leiste und Tutorial-Karte ruhen. Ein Fenster darüber holt sie zurück. */
+  get buehneFuellt(): boolean {
+    return this.fuellendes !== null && this.oben !== undefined && fensterSchluessel(this.oben) === this.fuellendes;
   }
 
   /**

@@ -192,15 +192,16 @@ body.spiel-aktiv {
   text-align: center;
   line-height: 1.05;
   overflow: hidden;
-  hyphens: auto;
-  overflow-wrap: break-word;
   pointer-events: none;
 }
+/* Umbruch, Kürzung und Größe rechnet setzeBeschriftung (geometrie.ts); „…“ hier nur, falls ein Name breiter läuft als geschätzt */
 .raumbuehne .objekt > .beschriftung span {
   max-width: 100%;
-}
-.raumbuehne .objekt > .beschriftung .gross {
-  font-size: 1.35em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  padding-block: 0.15em;
+  margin-block: -0.15em;
 }
 .raumbuehne .objekt > .beschriftung.kreide {
   font-family: var(--schrift-buehne);
@@ -232,9 +233,6 @@ body.spiel-aktiv {
   font-style: italic;
   letter-spacing: 0;
 }
-.raumbuehne .objekt > .beschriftung.druck .gross {
-  font-size: 1.12em;
-}
 
 /* Gravur im Messingschild: dunkel eingeschnitten mit hellem Grat */
 .raumbuehne .objekt > .beschriftung.gravur {
@@ -249,9 +247,6 @@ body.spiel-aktiv {
 .raumbuehne .objekt > .beschriftung.gravur span:not(.gross) {
   font-weight: 600;
   font-style: italic;
-}
-.raumbuehne .objekt > .beschriftung.gravur .gross {
-  font-size: 1.25em;
 }
 
 .raumbuehne.winter .objekt.winterfilter img.bild {
@@ -528,7 +523,8 @@ body.spiel-aktiv {
   border: 12px solid transparent;
   border-image: var(--etikett-hell) 62 fill / 12px stretch;
   background: none;
-  font: 400 21px/1.15 var(--schrift-titel);
+  /* nie unter der Lesegrenze (Buehne.svelte setzt --schrift-mindestens) */
+  font: 400 max(21px, var(--schrift-mindestens, 0px))/1.15 var(--schrift-titel);
   letter-spacing: 0.02em;
   color: var(--tinte);
   filter: var(--schatten-etikett);
@@ -540,7 +536,7 @@ body.spiel-aktiv {
 }
 .raumbuehne .ebene.schilder > .schild small {
   display: block;
-  font: italic 500 15px/1.2 var(--schrift-text);
+  font: italic 500 max(15px, var(--schrift-mindestens, 0px))/1.2 var(--schrift-text);
   color: var(--tinte-leise);
 }
 .raumbuehne .ebene.schilder > .schild.leer {
@@ -557,6 +553,40 @@ body.spiel-aktiv {
 }
 .raumbuehne .ebene.schilder > .schild.warnung small {
   color: var(--hell);
+}
+/* Fähnchen unter dem Namensschild: Leinen mit Schwalbenschwanz an zwei Schnüren, Oberkante auf dem Anker */
+.raumbuehne .ebene.schilder > .schild.faehnchen {
+  --schnur: 13px;
+  --zipfel: 9px;
+  transform: translate(-50%, 0);
+  box-sizing: border-box;
+  width: max-content;
+  min-width: 0;
+  max-width: 236px;
+  padding: calc(var(--schnur) + 5px) 14px calc(var(--zipfel) + 4px);
+  border: 0;
+  white-space: normal;
+  text-wrap: balance;
+  font: 600 max(17px, var(--schrift-mindestens, 0px))/1.15 var(--schrift-text);
+  letter-spacing: 0;
+}
+.raumbuehne .ebene.schilder > .schild.faehnchen::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: var(--schnur) 0 0;
+  background:
+    linear-gradient(var(--rote-tinte), var(--rote-tinte)) 0 0 / 100% 3px no-repeat,
+    linear-gradient(var(--papier-hell), var(--pergament));
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% calc(100% - var(--zipfel)), 0 100%);
+}
+.raumbuehne .ebene.schilder > .schild.faehnchen::after {
+  content: '';
+  position: absolute;
+  inset: 0 18% auto;
+  height: var(--schnur);
+  border: solid var(--tinte-leise);
+  border-width: 0 2px;
 }
 .raumbuehne .ebene.schilder > .schild.aktiv,
 .raumbuehne .ebene.schilder > .schild:focus-visible {
@@ -582,7 +612,7 @@ body.spiel-aktiv {
 .raumbuehne .schild .rosette.gold { background: radial-gradient(circle at 35% 30%, #fff1b0, #e2b23c 55%, #8a5c10); box-shadow: 0 0 0 3px #2c6a3a, 0 2px 3px rgb(0 0 0 / 0.5); }
 .raumbuehne .schild .rosette.silber { background: radial-gradient(circle at 35% 30%, #fff, #c4ccd4 55%, #6a737c); }
 .raumbuehne .schild .rosette.bronze { background: radial-gradient(circle at 35% 30%, #ffd9b0, #c07a3c 55%, #6a3a14); box-shadow: 0 0 0 3px #8a2c2c, 0 2px 3px rgb(0 0 0 / 0.5); }
-.raumbuehne .schild .rosetten .mehr { font: 700 15px var(--schrift-text); color: #fff6dc; text-shadow: 0 1px 2px #000; }
+.raumbuehne .schild .rosetten .mehr { font: 700 max(15px, var(--schrift-mindestens, 0px)) var(--schrift-text); color: #fff6dc; text-shadow: 0 1px 2px #000; }
 
 /* ------------------------------------------------------------------ Hotspot-Liste (Tastatur, Bildschirmleser) */
 
@@ -822,9 +852,44 @@ body.spiel-aktiv {
 .fensterschicht[hidden] {
   display: none;
 }
+/* Eine Spielbühne füllt den Bildschirm (`oberflaeche.buehneFuellt`, ADR 0058): Die Schicht liegt auch über der Leiste, vom
+   Fenster bleibt nur das Schließkreuz, das im oberen Band der Bühne sitzt (Spielbuehne.svelte) */
+.fensterschicht.fuellend {
+  position: fixed;
+  z-index: 30;
+  padding: 0;
+  background: var(--buehnenfuellung);
+}
+.fensterschicht.fuellend > .fenster {
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  filter: none;
+}
+.fensterschicht.fuellend > .fenster::before {
+  display: none;
+}
+.fensterschicht.fuellend .fenster-kopf {
+  position: absolute;
+  inset: 0 0 auto auto;
+  z-index: 2;
+  padding: 0;
+  border: 0;
+}
+.fensterschicht.fuellend .schliessen {
+  right: var(--a3);
+  top: 0.4rem;
+}
+.fensterschicht.fuellend .fenster-koerper {
+  margin: 0;
+  padding: 0;
+}
 
 .fenster {
   --fenster-breite: 46rem;
+  --kreuz-groesse: 2.2rem;
   position: relative;
   display: flex;
   flex-direction: column;
@@ -888,8 +953,8 @@ body.spiel-aktiv {
   z-index: 2;
   display: grid;
   place-items: center;
-  width: 2.2rem;
-  height: 2.2rem;
+  width: var(--kreuz-groesse);
+  height: var(--kreuz-groesse);
   padding: 0;
   border: 0;
   border-radius: 50%;

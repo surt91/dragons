@@ -299,6 +299,8 @@ export const PRUEFEN = `(() => {
     }
   }
   // Rahmen, Schatten und Fokusringe werden vom Fensterkörper (Scrollbereich) nicht seitlich abgeschnitten
+  // Füllt eine Spielbühne den Bildschirm (ADR 0058), reichen sie und ihre Bänder gewollt von Rand zu Rand (der Fokusring
+  // liegt innen); was darin steht, wird gemessen wie sonst
   const abgeschnitten = [];
   for (const k of document.querySelectorAll('[data-fensterart] > [data-schnitt]')) {
     const kr = k.getBoundingClientRect();
@@ -319,6 +321,7 @@ export const PRUEFEN = `(() => {
       if (ausserhalb(el, k)) continue;
       const r = el.getBoundingClientRect();
       if (!r.width || r.right < links || r.left > rechts) continue;
+      if (k.closest('[data-fuellend]') && r.left <= links && r.right >= rechts) continue;
       if (r.left - extra < links - 0.5 || r.right + extra > rechts + 0.5) {
         abgeschnitten.push({ el: pfad(el), r: [r.left, r.top, r.right, r.bottom].map(Math.round), extra: Math.round(extra), koerper: [Math.round(links), Math.round(rechts)] });
       }

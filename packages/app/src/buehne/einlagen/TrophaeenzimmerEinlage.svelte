@@ -490,6 +490,11 @@
     left: 64px;
     pointer-events: auto;
   }
+  /* nie unter der Lesegrenze der Bühne (Buehne.svelte) */
+  .knopf.tz-schalter,
+  .knopf.tz-zuruecklegen {
+    font-size: max(0.94em, var(--schrift-mindestens, 0px));
+  }
   .tz-schalter[aria-pressed='true'] {
     box-shadow: 0 0 0 3px var(--gold);
   }

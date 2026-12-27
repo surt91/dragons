@@ -62,6 +62,7 @@ export const FENSTER: Eintrag[] = [
   ['36-anschlagbrett', '?demo=ausgebaut#/stadt?fenster=anschlagbrett'],
   // Testmodus und Halt stehen hinter dem Hash (die Fensterschicht liest nur dort); vorn wirkten sie nicht
   ['37-minispiel', '?demo=ausgebaut#/stadt?fenster=minispiel:erster&test=gut&halt=4', [1600, 900], { minispiel: true }],
+  ['37b-ringvorfuehrung-praesentation', '?demo=ausgebaut#/stadt?fenster=minispiel:erster&test=gut&halt=18', [1280, 720], { minispiel: true }],
   ['38-ergebnis', '?demo=ausgebaut#/kontor?fenster=ergebnis:letzter'],
   ['39-post', '?demo=ausgebaut#/kontor?fenster=post'],
   ['40-brief-bericht', '?demo=schlupf#/kontor?fenster=brief:zeitraum'],
@@ -272,7 +273,7 @@ export const FENSTER: Eintrag[] = [
   ['67l-himmelsdrache-rivalin-kaltfurt', '?demo=himmelsdrache#/kontor?fenster=rivale:kaltfurt'],
   ['67m-himmelsdrache-ei', '?demo=himmelsdrache#/bruthaus?fenster=ei:gelege'],
   ...[4, 12, 26].map((t): Eintrag => [`67n-flugrennen-himmelsdrache-${t}s`, `?demo=himmelsdrache#/stadt?fenster=minispiel:erster&test=gut&halt=${t}`, [1600, 900], { gross: false, minispiel: true }]),
-  // Kampf (ADR 0028, Vorführstand `kampf`): Plakat, Einführung mit Spickzettel, Minispiel in Ansage, Wahl, Ausführung und
+  // Kampf (ADR 0028, Vorführstand `kampf`): Plakat, Einführung (Spickzettel zu und aufgeklappt), Minispiel in Ansage, Wahl, Ausführung und
   // Treffer (Testmodus), eine aufgedeckte Finte (Entwicklerseite), Ergebnis, Schonung, Kampfring und Übungskampf
   ['68-kampf-anschlagbrett', '?demo=kampf#/stadt?fenster=anschlagbrett'],
   // Kampfliga (ADR 0033): Tabelle und Spielplan unter den Plakaten, Jahresende mit Tabelle, Ligapokal im Pokalschrank
@@ -286,6 +287,7 @@ export const FENSTER: Eintrag[] = [
   ['68p-turnier-pokale-schrank', '?demo=trophaeenzimmer&trophaeen=viele#/trophaeenzimmer?fenster=einraeumen:pokalschrank'],
   ['68q-turnier-pokale-raum', '?demo=trophaeenzimmer&trophaeen=viele#/trophaeenzimmer?blick=0'],
   ['68a-kampf-einfuehrung', '?demo=kampf#/stadt?fenster=minispiel:erster'],
+  ['68a2-kampf-einfuehrung-spickzettel', '?demo=kampf#/stadt?fenster=minispiel:erster', [1600, 900], { aufklappen: '[data-spickzettel-einfuehrung]' }],
   // Der Testmodus setzt im ersten Gang das Ruhige Auge ein: Ansage, Wahl, sichere Ansage, Ausführung, Treffer
   ...([[1, 'ansage'], [1.7, 'wahl'], [2.6, 'ruhiges-auge'], [4, 'ausfuehrung'], [5, 'treffer']] as const).flatMap(([t, phase]): Eintrag[] => ([[1280, 720], [1920, 1080]] as [number, number][]).map(([b, h]) => [
     `68b-kampf-${phase}-${b}x${h}`, `?demo=kampf#/stadt?fenster=minispiel:erster&test=gut&halt=${t}`, [b, h], { minispiel: true },

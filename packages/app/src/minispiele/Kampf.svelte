@@ -156,11 +156,22 @@
   bereit={geladen.figuren && geladen.richter} {wiederholbar} {onergebnis}
 >
   {#snippet vorschau()}
-    <div class="kampf-vorschau">
+    <div class="kampf-vorschau" data-kampfpaar>
       <DrachenBild {aussehen} alt="Dein Drache {drache}" groesse="klein" />
       <span class="kampf-gegen" aria-hidden="true">gegen</span>
       <DrachenBild aussehen={gegner.aussehen} teilesatz={gegner.teilesatz} alt="{gegner.name}, {ARTEN[gegner.art].name}" groesse="klein" class="kampf-gespiegelt" />
     </div>
+    <table class="klein kampf-lagetafel" data-lagetafel>
+      <caption>Lage<Info von="kampfLage" />: {zweispieler ? drache : 'du'} gegen {gegner.name}</caption>
+      <tbody>
+        {#each KOMMANDOS as k (k)}
+          <tr data-lage={lage[k].ueberlegen}>
+            <th scope="row">{KOMMANDO[k].name}</th>
+            <td class="kampf-lage-{lage[k].ueberlegen}">{lageText(lage[k], gegner.name)} <span class="leise">({zweispieler ? drache : 'du'} {lage[k].eigen}, {gegner.name} {lage[k].gegner})</span></td>
+          </tr>
+        {/each}
+      </tbody>
+    </table>
   {/snippet}
   {#snippet anleitung()}
     <p class="kampf-gegner" data-kampfgegner>
@@ -182,18 +193,12 @@
         <li>{drache}: {aufgabe.eigen.werte.lp} LP · {gegner.name}: {aufgabe.gegner.werte.lp} LP{probe ? '' : ` · Richter: ${richter.name}`}</li>
       {/if}
     </ul>
-    <table class="klein kampf-lagetafel" data-lagetafel>
-      <caption>Lage<Info von="kampfLage" />: {zweispieler ? drache : 'du'} gegen {gegner.name}</caption>
-      <tbody>
-        {#each KOMMANDOS as k (k)}
-          <tr data-lage={lage[k].ueberlegen}>
-            <th scope="row">{KOMMANDO[k].name}</th>
-            <td class="kampf-lage-{lage[k].ueberlegen}">{lageText(lage[k], gegner.name)} <span class="leise">({zweispieler ? drache : 'du'} {lage[k].eigen}, {gegner.name} {lage[k].gegner})</span></td>
-          </tr>
-        {/each}
-      </tbody>
-    </table>
-    {#if !zweispieler}<Spickzettel figur={paar?.gegner ?? null} />{/if}
+    {#if !zweispieler}
+      <details data-spickzettel-einfuehrung>
+        <summary>Spickzettel</summary>
+        <Spickzettel figur={paar?.gegner ?? null} />
+      </details>
+    {/if}
   {/snippet}
   {#snippet spiel(beenden)}
     <KampfSpiel {aufgabe} {drache} {gegner} {paar} richter={probe ? null : { name: richter.name, bild: richterBild }} {kulisseBild} {seed} {testmodus} {haltBei}

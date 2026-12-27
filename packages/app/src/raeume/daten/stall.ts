@@ -29,7 +29,8 @@
  * neben der Stirnwand (frei von Tafel und Warnschild), rechts an der Stirnwand bzw. im Holzstall vor dem Pfosten neben
  * dem Strohballen. Drachen der Notunterbringung bleiben vorn im Gang (y 884).
  * Tafel, Warnschild, Strohlager, Trog, Namensschild und Rosetten sind in situ im Holzstall gezeichnet (Arbeitspaket 5,
- * werkzeuge/raeume/insitu.py `stall-*`); Größen und Lagen hier nach den Ausschnitten.
+ * werkzeuge/raeume/insitu.py `stall-*`); Größen und Lagen hier nach den Ausschnitten. Namensschild und Tafel sind
+ * größer als gezeichnet, damit ihre Schrift bei 1280 × 720 über der Lesegrenze bleibt (`LESEGRENZE`, geometrie.ts).
  * Keine Prioritätsmasken: Was vom Hals unter der Türkante liegt, schneidet die Bühne weg (`BoxtuerAngabe`).
  */
 import { MENSCH_IN_DRACHENRAEUMEN } from '../drachenmassstab.ts';
@@ -62,12 +63,12 @@ interface StallFront {
 /** Gemalte Größen in Bühnenpixeln (Drachenmaß: Mensch ≈ 245 px). */
 export const STALL_MASSE = {
   /** Breite des Namensschilds (Messing auf Eiche) und des Trogs an der Tür, Höhe einer Rosette. */
-  schild: 160,
+  schild: 196,
   trog: 146,
   rosette: 70,
   /** Abstand der Rosetten auf der Tür. */
   rosettenAbstand: 35,
-  tafel: 143,
+  tafel: 220,
   warnschild: 124,
   person: MENSCH_IN_DRACHENRAEUMEN,
 } as const;
@@ -118,7 +119,7 @@ export const STALL_1: Variante = stall({
   tueren: [[327, 610], [699, 982], [1082, 1352]],
   sturz: 145, kante: 515, schwelle: 735,
   not: [760, 1200, 430],
-  tafel: [116, 418], warnschild: [118, 611],
+  tafel: [116, 446], warnschild: [118, 611],
   personen: [272, 1415], wandfuss: 742,
 });
 
@@ -128,7 +129,7 @@ const STALL_2: Variante = stall({
   tueren: [[350, 651], [747, 1047], [1146, 1446], [1540, 1843], [1937, 2237]],
   sturz: 150, kante: 508, schwelle: 715,
   not: [1290, 1900, 690],
-  tafel: [135, 403], warnschild: [135, 595],
+  tafel: [135, 426], warnschild: [135, 595],
   personen: [295, 2420], wandfuss: 726,
 });
 
@@ -138,7 +139,7 @@ const STALL_3: Variante = stall({
   tueren: [[395, 667], [800, 1069], [1203, 1471], [1603, 1881], [2009, 2285], [2413, 2685], [2815, 3086], [3220, 3492]],
   sturz: 140, kante: 519, schwelle: 712,
   not: [1440, 2240, 3040],
-  tafel: [130, 418], warnschild: [130, 608],
+  tafel: [104, 446], warnschild: [130, 608],
   personen: [340, 3715], wandfuss: 724,
 });
 

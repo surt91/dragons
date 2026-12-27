@@ -9,7 +9,7 @@ import { RENNLAUF, RENN_WELT_HOEHE, type Rennklasse, SCHRITTMACHER, rennlauf } f
 import type { FlugAnimation } from './flug.ts';
 import { type FelsBild, bodenLandschaft, gelaende } from './felspfad.ts';
 import { type EbenenSatz, type Linien, type Luftstrich, type SatzJeKlasse, ebenenBilder, kachelEbenen, satzBilder, zeichneStreckenStuecke } from './ebenen.ts';
-import { type Schliere, type ThermikFarben, schlierenDer, zeichneThermik } from './thermik.ts';
+import { type Luftlinie, type ThermikFarben, linienDer, zeichneThermik } from './thermik.ts';
 import { kulissenBild, ladeKulisse } from '../kulissenbild.ts';
 import type { BildId } from '../../raeume/typen.ts';
 
@@ -181,17 +181,17 @@ function boden(ctx: CanvasRenderingContext2D, kameraX: number): void {
   }
 }
 
-/** Schlieren je Zone: Ihre Form steht fest, solange das Rennen läuft, und wird nur einmal gerechnet. */
-const SCHLIEREN = new WeakMap<rennlauf.Thermik, readonly Schliere[]>();
+/** Luftlinien je Zone: Platz und Eigenart stehen fest, solange das Rennen läuft; ihre Windungen rechnet jedes Bild neu. */
+const WARME_LINIEN = new WeakMap<rennlauf.Thermik, readonly Luftlinie[]>();
 
-/** Thermiken der Strecke: aufsteigende Luftschlieren genau in der Zone, in der sie wirken (`thermik.ts`). */
+/** Thermiken der Strecke: aufsteigende Luft genau in der Zone, in der sie wirken (`thermik.ts`). */
 function thermiken(ctx: CanvasRenderingContext2D, b: RennBild, kameraX: number): void {
   for (const t of b.strecke.thermiken) {
     const feld = { x: (t.x0 - kameraX) * S, y: (t.mitte - t.hoehe / 2) * S, b: (t.x1 - t.x0) * S, h: t.hoehe * S };
     if (feld.x + feld.b < 0 || feld.x > BREITE) continue;
-    let schlieren = SCHLIEREN.get(t);
-    if (!schlieren) SCHLIEREN.set(t, (schlieren = schlierenDer(feld.b, feld.h, Math.round(t.x0 + t.mitte * 7919))));
-    zeichneThermik(ctx, feld, schlieren, THERMIK_FARBEN, b.bewegung ? b.zeit : 0);
+    let linien = WARME_LINIEN.get(t);
+    if (!linien) WARME_LINIEN.set(t, (linien = linienDer(feld.b, feld.h, Math.round(t.x0 + t.mitte * 7919))));
+    zeichneThermik(ctx, feld, linien, THERMIK_FARBEN, b.bewegung ? b.zeit : 0);
   }
 }
 

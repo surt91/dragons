@@ -259,7 +259,7 @@ Alle Requisiten und Figuren bitte als **Ebenenpaar** (Objekt + `-schatten`, sieh
 (Holzstall 2933 px, Fachwerkstall 4516 px, Steinstall 6888 px aus zweimal derselben Hälfte mit vier offenen Bögen),
 Händlerhof (`haendlerhof/haendlerhof`, 2483 px) als Nahraum der Drachenhändlerin – auf der Stadt bleibt das Gehege leer,
 Gehege, Scheune und Händlerin führen dorthin; Stadt mit leer geflicktem Anschlagbrett; gemalte Wert-Requisiten (Tabelle
-oben); die Labortafel ist entfernt (Belegung im Raumtitel, Geräteübersicht über die Fläche `geraete`: unteres Wandbord bzw.
+oben); die gezeichnete Labortafel im Raum ist entfernt (Belegung und Geräteübersicht im Fenster über die Fläche `geraete`: unteres Wandbord bzw.
 Anatomietafel).
 
 **Geliefert (2026-11-07, Pipeline [`werkzeuge/raeume/`](../../../../werkzeuge/raeume/README.md), `app_liefern.py`):**

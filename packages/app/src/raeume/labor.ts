@@ -1,7 +1,7 @@
 /**
  * Labor: genau die gekauften Geräte an ihren Stellplätzen, freie Plätze mit Staubumriss, angestellte Wissenschaftler
  * an ihren Arbeitsplätzen, Archivregal links mit den Stammbäumen (öffnet das Zuchtbuch), Bücherregal
- * rechts mit dem Codex. Die Belegung der Stellplätze steht im Raumtitel; die
+ * rechts mit dem Codex. Die Belegung der Stellplätze steht auf der Labortafel; die
  * Geräteübersicht öffnet ein gemalter Gegenstand an der Wand (Fläche `geraete`).
  *
  * Geräte-Bilder sind austauschbar: `LABOR_GERAETE[g].bild` nennt den Manifest-Schlüssel (fehlt er, zeichnet die Bühne
@@ -11,7 +11,7 @@
  * Rechts im Panorama die Werkecke (Teil 3): steht die Werkbank, öffnet sie das Fenster „Werkbank“ (Statuszeile: was in
  * Arbeit oder bereit ist); sonst zeigt ein Staubumriss ihren Platz, und ein Klick führt zum Bau.
  */
-import { type GeraetId, type WissenschaftlerFach, GERAETE, belegteStellplaetze, gebaeudeInfo, gebaeudeStufe, personalAbwesend, werkbank } from '@drachen/kern';
+import { type GeraetId, type WissenschaftlerFach, GERAETE, gebaeudeInfo, gebaeudeStufe, personalAbwesend, werkbank } from '@drachen/kern';
 import { fenster, zumRaum } from '../lib/fenster.ts';
 import { gibtBild, istPlatzhalter } from './bilder.ts';
 import { LABOR_VARIANTEN } from './daten/labor.ts';
@@ -143,7 +143,6 @@ function aufbauenLabor(k: RaumKontext, v: Variante): Szene {
   }
 
   const info = gebaeudeInfo(s, 'labor');
-  const belegt = belegteStellplaetze(s);
   const geraete = s.geraete.filter((g) => g !== 'schierlampe').length;
   flaechen.push({
     id: 'geraete', punkte: flaeche(v, 'geraete'),
@@ -179,7 +178,7 @@ function aufbauenLabor(k: RaumKontext, v: Variante): Szene {
   flaechen.push({ id: 'ausgang', punkte: flaeche(v, 'ausgang'), hotspot: { text: 'Hinaus zur Übersicht', aktion: zumRaum('hof'), zeiger: 'gehen' } });
 
   return {
-    ...grundSzene('labor', v, s, `${info.stufenName} · ${belegt} von ${info.kapazitaet} Stellplätzen`),
+    ...grundSzene('labor', v, s, info.stufenName),
     objekte, flaechen, schilder,
   };
 }
